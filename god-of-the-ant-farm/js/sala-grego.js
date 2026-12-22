@@ -66,7 +66,7 @@
   function trono(S, K) {
     const y1 = teto(S, K); paredes(S, K, y1, {}); const e = estrado(S, K); const D = S.D / 2, F = S.lados.fundo;
     // (behind the throne: the aedicule and in it the griffins — where the wall is whole; else, between two windows, the painting framed)
-    const livre = a => !F.aberto && !F.vaos.some(v => v.u1 > -a && v.u0 < a && v.y0 < 6.3); const t = S.itens.find(q => q.kind === 'trono-estado' || q.kind === 'trono'), M = G.Nobre3D.modelo(S.povo, 'edicula');
+    const livre = a => !F.aberto && !F.vaos.some(v => v.u1 > -a && v.u0 < a && v.y0 < 6.3); const t = S.itens.find(q => q.as === 'trono'), M = G.Nobre3D.modelo(S.povo, 'edicula');
     if (t && Math.abs(t.x) < 0.3 && M && livre(M.box[3])) { const y = 0; K.modelo('edicula', { p: [0, y, -D + 0.02], corte: 'olho' }); const c = (M.anc && M.anc.campo) || [0, 2.45, 0.06]; K.parede('fundo', { u0: c[0] - 1.5, u1: c[0] + 1.5, de: y + c[1] - 1.7, ate: y + c[1] + 1.7, mural: 'painel-trono', sai: Math.max(0.05, c[2] + 0.025) }); }
     else if (t && livre(0.9)) K.parede('fundo', { u0: -0.85, u1: 0.85, de: 2.3, ate: 4.2, mural: 'painel-trono', sai: 0.05 });
     pecas(S, K); if (t) { const z = t.z + t.d / 2 + 0.3; if (e) K.modelo('escabelo', { p: [t.x, t.y + 0.012, Math.min(z, e.z1 - 0.8)] }); }
