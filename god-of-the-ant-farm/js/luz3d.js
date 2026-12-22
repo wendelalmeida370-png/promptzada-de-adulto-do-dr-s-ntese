@@ -54,7 +54,7 @@
   // hearth is out), the lamps on their stands and the altar's flame with someone awake inside (G.Atmos.lit), and the lamps and
   // candles the decoration puts (G.Dentro3D.fontes, P5: each with its own cause). Pure: reads the world, writes nothing
   const FIRE_K = { lar: 1, 'fogo-chao': 0.9, fogao: 0.7, forno: 0.5, fogareiro: 0.45, braseiro: 0.6, 'forja-fogo': 1, 'forno-olaria': 0.6, fornalha: 0.5, 'fornalha-banho': 0.55,
-    lareira: 0.9, 'forno-barro': 0.55, 'fogao-comal': 0.6, 'fogo-comprido': 1.2 };
+    lareira: 0.9, 'forno-barro': 0.55, 'fogao-comal': 0.6, 'fogo-comprido': 1.2, 'lar-redondo': 1.3 };
   L.FIRE_K = FIRE_K;
   // the lamps: the light of each — its strength (forca), its reach (raio), its colour (cor), its flicker (tremor) — and the flame drawn
   // (chama: its size; kind: the flame the 3D draws, a candle's, a lamp's, a torch's, a brazier's — Build3D draws a candle's and a lamp's
@@ -72,6 +72,8 @@
     // (the stands that are not an oil lamp's: the candle of the north's post, the brazier on the column of the lake)
     'lampadario-vela': { y: 0.045, forca: 0.36, raio: 6, cor: CANDLE, tremor: 0.07, chama: 0.12, kind: 'vela' },
     'lampadario-brasa': { y: -0.06, forca: 0.6, raio: 8, cor: [1, 0.52, 0.24], tremor: 0.1, chama: 0.3, kind: 'braseira' },
+    // (the brazier of state of a throne hall, a basin of burning wood: D-1220)
+    'braseiro-estado': { peca: 1, y: 0.02, forca: 1.0, raio: 10, cor: [1, 0.56, 0.27], tremor: 0.12, chama: 0.5, kind: 'braseira' },
     // (the decoration's: oleo — its light goes down as the oil does, D-749)
     lamparina: { forca: 0.3, raio: 4.5, cor: LAMP, tremor: 0.05, chama: 0.15, kind: 'lamparina', oleo: 1 },
     'lamparina-foca': { forca: 0.32, raio: 4.5, cor: [1, 0.66, 0.36], tremor: 0.08, chama: 0.17, kind: 'lamparina', oleo: 1 },
@@ -82,17 +84,24 @@
     braseira: { forca: 0.34, raio: 4, cor: [1, 0.44, 0.19], tremor: 0.05, chama: 0.2, kind: 'braseira' },
   };
   L.LAMPS = LAMPS;
+  // (the wide fires — the brazier of state, the round hearth of the first cities, the long one of the north —: not a point but a bed of
+  // embers with its tongues over it. r: its radius (a round one), or w and d its sides, as shares of the piece's; y: the embers' top, a share
+  // of its height; n and alto: how many tongues and how tall (m); queda and real: how its real light falls and how strong it is — a wide
+  // fire's light grows slowly near it and carries far: the marble at arm's length of a basin of fire is lit, never burnt white — D-1247)
+  const LEITO = L.LEITO = { 'braseiro-estado': { r: 0.34, y: 0.97, n: 7, alto: 0.62, queda: 1.35, real: 3.4 }, 'lar-redondo': { r: 0.32, y: 0.46, n: 12, alto: 0.9, queda: 1.3, real: 5 },
+    'fogo-comprido': { w: 0.86, d: 0.5, y: 0.5, n: 11, alto: 0.7, queda: 1.3, real: 4.6 } };
+  const leito = (it, dy) => { const q = LEITO[it.kind]; if (!q) return null; const r = q.r ? q.r * Math.min(it.w, it.d) : 0; return { r, w: r ? r * 2 : q.w * it.w, d: r ? r * 2 : q.d * it.d, ry: it.ry || 0, y: it.h * q.y - dy, n: q.n, alto: q.alto, queda: q.queda, real: q.real }; };
   L.sources = function (b, p) {
     const out = []; if (!b || !p || !p.items) return out;
     const At = G.Atmos; const fire = At && At.fire ? At.fire(b) : null; const lit = At && At.lit ? At.lit(b) : false;
     const lvY = lv => { const l = p.levels.find(q => q.lv === lv); return l ? l.y : 0; };
     for (const it of p.items) {
       if (it.fire) { if (!fire) continue; const k = (FIRE_K[it.kind] || 0.5) * (fire.k || 1);
-        out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + Math.min(it.h, 0.6), z: it.z, lv: it.lv, forca: k, raio: 7 + 3 * k, cor: HEARTH, tremor: 0.12, why: fire.why, kind: it.kind, id: it.id, fire: 1 }); continue; }
+        out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + Math.min(it.h, 0.6), z: it.z, lv: it.lv, forca: k, raio: 7 + 3 * k, cor: HEARTH, tremor: 0.12, why: fire.why, kind: it.kind, id: it.id, fire: 1, leito: leito(it, Math.min(it.h, 0.6)) }); continue; }
       const lp = LAMPS[it.kind]; if (!lp || !lp.peca || !lit) continue;
       // (the stand burns what its people burns in it — its oil, its candle, its embers —, or it is dark: L-2252; the altar's flame as before)
-      const q = At && At.luzPeca ? At.luzPeca(b, it.kind) : undefined; if (q === null) continue; const lm = (q && LAMPS[q.luz]) || lp;
-      out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + it.h + (Number.isFinite(lm.y) ? lm.y : lp.y), z: it.z, lv: it.lv, forca: lm.forca, raio: lm.raio, cor: lm.cor, tremor: lm.tremor, why: q ? q.why : 'acordado', kind: lm.kind || it.kind, id: it.id, fire: 0, chama: lm.chama || 0, luz: q ? q.luz : it.kind });
+      const q = At && At.luzPeca ? At.luzPeca(b, it.kind) : undefined; if (q === null) continue; const lm = (q && LAMPS[q.luz]) || lp; const sobe = Number.isFinite(lm.y) ? lm.y : lp.y;
+      out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + it.h + sobe, z: it.z, lv: it.lv, forca: lm.forca, raio: lm.raio, cor: lm.cor, tremor: lm.tremor, why: q ? q.why : 'acordado', kind: lm.kind || it.kind, id: it.id, fire: 0, chama: lm.chama || 0, luz: q ? q.luz : it.kind, leito: leito(it, it.h + sobe) });
     }
     // (the decoration's lamps and candles, P5: in the lot's frame, each with its cause; on the storey whose floor is under it — the flame
     // it is (kind, chama) and its light (luz) the G.Luz3D.LAMPS's, D-1012)
@@ -284,6 +293,7 @@
   // — their sources read, a volume baked a piece at a time where they changed (the old one drawn until the new is done), the
   // volumes into the slots, the uniforms set. lampOf: which slot each building's lights are in (for FX3D)
   L.frame = function (list, opt) {
+    if (G.Nobre3D && G.Nobre3D.frame) G.Nobre3D.frame(); // (the noble things of the halls: a picture to the card, a face of the hall's reflection — D-1191)
     const R3 = G.Realm; const GX = R3.GX; if (!tex || !GX || !GX.gxVol) return;
     opt = opt || {}; const t = now() / 1000; let budget = L.BUDGET;
     // (the ones open, and the ones about to open — baked ahead with the time left, so an inside never shows a frame of the open sky

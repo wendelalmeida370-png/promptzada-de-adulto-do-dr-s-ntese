@@ -13,7 +13,7 @@
 //   · K: the kit a recipe builds with;
 //   · Sa.estilo(povo, { trono(S, K), conselho(S, K), ... });
 //   · the life of an open inside (build3d.js asks): Sa.due(o),
-//     Sa.make(o), Sa.step(o), Sa.drop(o).
+//     Sa.make(o), Sa.entra(o), Sa.step(o), Sa.drop(o).
 //  What is solid, lit or used is the plan's — its columns, its
 //  dais, its throne, its braziers —: a recipe only gives it its
 //  face. Only seen: nothing here touches the world nor draws on
@@ -22,6 +22,7 @@
 (function (G) {
   const Sa = G.Sala3D = {};
   const RECEITAS = new Map();
+  Sa.MAIS = []; // (more of the kit, told by another file: js/sala-mais.js)
   // a people's recipe: { <fn of the room>: (S, K) => void, ... } — trono, conselho, banquete, audiencia, vestibulo, portico, patio, aposento,
   // escritorio, tesouro, guarda... and fora: the building's outside (its faces, its portal, its gables). A room with no recipe is as before
   Sa.estilo = function (povo, rec) { RECEITAS.set(povo, Object.assign(RECEITAS.get(povo) || {}, rec)); if (G.Nobre3D && !G.Nobre3D.FEITOS.includes(povo)) G.Nobre3D.FEITOS.push(povo); };
@@ -35,7 +36,7 @@
   //   S.lados.fundo | frente | esq | dir — the four faces of the room, each { len, o: [x, z] its middle, u: [ux, uz] along it, left to right for
   //     who looks at it, n: [nx, nz] into the room, h, vaos: [{ tipo: 'porta' | 'janela' | 'vao', u0, u1, y0, y1, rua }] its openings in its own
   //     metres (u from its middle), aberto: true where there is no wall };
-  //   S.itens: the plan's pieces in the room { id, kind, x, y, z, ry, w, d, h, it }; S.colunas: the ones that are columns;
+  //   S.itens: the plan's pieces in the room { id, kind, as (what it serves as: any throne's 'trono'), x, y, z, ry, w, d, h, it }; S.colunas: the ones that are columns;
   //   S.povo, S.tipo (the building's type), S.fn, S.id, S.rico (0..2), S.tem(m) — has the people this material (D-440) —, S.precioso: 'ouro' |
   //     'bronze' | 'tinta'; S.dado(k): a number of [0, 1) by the building's id and k (never a chance)
   const FRENTE = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
@@ -54,24 +55,374 @@
         for (const h of p.holes) { if (h.wall !== w.id) continue; const q = loc(w.a[0] + (w.b[0] - w.a[0]) * h.at / L, w.a[1] + (w.b[1] - w.a[1]) * h.at / L); const u = al(q); if (u + h.w / 2 < -F.len / 2 + 0.02 || u - h.w / 2 > F.len / 2 - 0.02) continue;
           F.vaos.push({ tipo: h.kind === 'janela' ? 'janela' : h.kind === 'vao' ? 'vao' : 'porta', u0: u - h.w / 2, u1: u + h.w / 2, y0: h.sill || 0, y1: (h.sill || 0) + h.h, rua: !!w.outer, porta: h.door }); } }
       F.vaos.sort((a, c) => a.u0 - c.u0); F.aberto = cover < F.len * 0.5; }
-    const itens = p.items.filter(it => it.room === m.id && it.lv === m.lv).map(it => { const q = loc(it.x, it.z); return { id: it.id, kind: it.kind, x: q[0], y: it.y || 0, z: q[1], ry: (it.ry || 0) - yaw, w: it.w, d: it.d, h: it.h, it }; });
+    const itens = p.items.filter(it => it.room === m.id && it.lv === m.lv).map(it => { const q = loc(it.x, it.z); const def = G.Interiors.ITEMS[it.kind]; return { id: it.id, kind: it.kind, as: (def && def.as) || it.kind, x: q[0], y: it.y || 0, z: q[1], ry: (it.ry || 0) - yaw, w: it.w, d: it.d, h: it.h, it }; });
     const mt = G.Nobre3D ? G.Nobre3D.materia(b) : { precioso: 'tinta' }; const lk = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : { rico: 0 };
     const T = G.Space.TILE;
     return { b, p, m, id: b.id, povo: Sa.povoDe(b), tipo: b.type, fn: m.fn, lv: m.lv, W, D, H, area: r, aberta: !!m.open, lados, itens, colunas: itens.filter(q => q.kind === 'coluna'), rico: lk.rico | 0, precioso: mt.precioso, tem: k => !!mt[k],
       dado: k => (G.hash(b.id, k, 77) % 10007) / 10007, yaw, o: [b.x * T + cx, G.Space.plinth(b).y0 + l.y, b.y * T + cz] };
   };
   // (what the drawing of a building's rooms depends on: made again when it changes)
-  Sa.sigOf = b => { const mt = G.Nobre3D.materia(b); return Sa.povoDe(b) + '|' + mt.sig + '|' + (G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b).rico | 0 : 0) + '|' + G.Nobre3D.gen() + '|' + G.Nobre3D.nivel(); };
+  Sa.sigOf = b => { const mt = G.Nobre3D.materia(b); return Sa.povoDe(b) + '|' + mt.sig + '|' + (G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b).rico | 0 : 0) + '|' + G.Nobre3D.gen(Sa.povoDe(b)) + '|' + G.Nobre3D.nivel(); };
+
+  // ------------------------------ K: the kit a recipe builds with ------------------------------
+  // Everything a recipe asks is written down as work to do (ob.fila) and done after it has run, in slices of a frame: so a frame kept
+  // (K.moldura) is known to the walls and the strips that run into it whatever the order the recipe asks in. All in the room's own frame
+  // [m]; what is not a model is gathered in one mesh a (set of pictures, way of being cut), its vertex colour the shade of the corners, of
+  // the cornices, of the feet of what stands on the floor. A name the pack does not have draws nothing and answers false (ob.falta)
+  const ANEL = ['fundo', 'dir', 'frente', 'esq']; // (the four sides left to right for who looks at them: a frieze runs on from one to the next)
+  const VIZ = { fundo: ['esq', 'dir'], dir: ['fundo', 'frente'], frente: ['dir', 'esq'], esq: ['frente', 'fundo'] };
+  const CHAO = 0.012; // (the floor drawn a hair over the storey's: Build3D's FLOOR_UP)
+  const TR = () => (G.Realm && G.Realm.three && G.Realm.three()) || (typeof window !== 'undefined' && window.THREE) || null;
+  const mix = (a, b, t) => a + (b - a) * t; const lim = (x, a, b) => Math.max(a, Math.min(b, x));
+  // (a colour told '#rrggbb' or [r, g, b] of 0..1 linear: linear)
+  const linCor = c => { if (!c) return null; if (Array.isArray(c)) return c; const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map(q => { q /= 255; return q <= 0.04045 ? q / 12.92 : Math.pow((q + 0.055) / 1.055, 2.4); }); };
+  // (the cuts of a length: its ends, the places given, and none longer than the step)
+  function cortes(a, b, passo, xs) {
+    const q = [a, b]; for (const x of xs || []) if (x > a + 0.004 && x < b - 0.004) q.push(x); q.sort((x, y) => x - y);
+    const out = [a]; for (let i = 1; i < q.length; i++) { const d = q[i] - out[out.length - 1]; if (d < 0.004) { if (i === q.length - 1) out[out.length - 1] = b; continue; } const n = Math.max(1, Math.ceil(d / passo - 1e-6)), p0 = out[out.length - 1]; for (let k = 1; k <= n; k++) out.push(k === n ? q[i] : p0 + d * k / n); }
+    return out;
+  }
+  // (a slow unevenness of a wall, of the building's own: lighter and darker by a twentieth over a metre or two — no repeat jumps to the eye)
+  const mancha = (id, x, y, z) => { const h = (i, j, k) => (G.hash(i * 73 + j * 1291 + 17, k * 31 + 5, id & 1023) % 1024) / 1024; const q = [x * 0.7 + 50, y * 0.7 + 50, z * 0.7 + 50], i = q.map(Math.floor), f = q.map((v, k) => { const t = v - i[k]; return t * t * (3 - 2 * t); }); let s = 0;
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let c = 0; c < 2; c++) s += h(i[0] + a, i[1] + b, i[2] + c) * (a ? f[0] : 1 - f[0]) * (b ? f[1] : 1 - f[1]) * (c ? f[2] : 1 - f[2]); return 0.93 + 0.11 * s; };
+  // a mesh in the making
+  function Malha(set, corte, dupla) { this.set = set; this.corte = corte; this.dupla = dupla; this.P = []; this.N = []; this.U = []; this.C = []; this.I = []; this.sombra = false; this.w = null; }
+  Malha.prototype = {
+    v(p, n, u, v, c, cor) { const k = this.P.length / 3; this.P.push(p[0], p[1], p[2]); this.N.push(n[0], n[1], n[2]); this.U.push(u, v); if (cor) this.C.push(c * cor[0], c * cor[1], c * cor[2]); else this.C.push(c, c, c); return k; },
+    tri(a, b, c) { const P = this.P, N = this.N; const A = a * 3, B = b * 3, D = c * 3; const ux = P[B] - P[A], uy = P[B + 1] - P[A + 1], uz = P[B + 2] - P[A + 2], vx = P[D] - P[A], vy = P[D + 1] - P[A + 1], vz = P[D + 2] - P[A + 2];
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; if (x * x + y * y + z * z < 1e-14) return; const s = x * (N[A] + N[B] + N[D]) + y * (N[A + 1] + N[B + 1] + N[D + 1]) + z * (N[A + 2] + N[B + 2] + N[D + 2]); if (s >= 0) this.I.push(a, b, c); else this.I.push(a, c, b); },
+    // (a grid of nu × nv points: f(i, j) → [p, n, u, v, shade]; tem(i, j): is there a cell there)
+    grade(nu, nv, f, tem, cor) { const id = new Int32Array(nu * nv).fill(-1); const at = (i, j) => { const k = j * nu + i; if (id[k] < 0) { const q = f(i, j); id[k] = this.v(q[0], q[1], q[2], q[3], q[4], cor); } return id[k]; };
+      for (let j = 0; j + 1 < nv; j++) for (let i = 0; i + 1 < nu; i++) { if (tem && !tem(i, j)) continue; const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); this.tri(a, b, c); this.tri(a, c, d); } },
+  };
+  // the section of a moulding: [[out, up, (where in the picture, 0 foot – 1 top)], ...] from its foot to its top. Without places given, the
+  // picture runs along it by its length; a plain strip shows the whole picture on its face, its two edges the picture's own edge
+  function secao(perfil, h, sai) {
+    const q = perfil ? perfil.map(p => p.slice()) : [[0, 0, 0], [sai, 0, 0.004], [sai, h, 0.996], [0, h, 1]]; let comp = 0; const L = [0]; for (let i = 1; i < q.length; i++) { comp += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); L.push(comp); }
+    const pin = q.some(p => p.length > 2); let face = comp; if (pin) { if (!perfil) face = h; else { const d = q.map((p, i) => [p[2], L[i]]).filter(p => p[0] !== undefined); const lo = d[0], hi = d[d.length - 1]; face = hi[0] - lo[0] > 0.01 ? (hi[1] - lo[1]) / (hi[0] - lo[0]) : comp; } }
+    // (the segments, their normals [out, up]; two that meet at a gentle angle share theirs: a rounded moulding is round)
+    const seg = []; for (let i = 0; i + 1 < q.length; i++) { const a = q[i][0] - q[i + 1][0], b = q[i + 1][1] - q[i][1], l = Math.hypot(a, b); if (l < 1e-5) continue; seg.push({ i, n: [b / l, a / l], na: null, nb: null }); }
+    for (let k = 0; k < seg.length; k++) { const s = seg[k], p = seg[k - 1], r = seg[k + 1]; const j = (a, b) => { const c = a.n[0] * b.n[0] + a.n[1] * b.n[1]; if (c < 0.77) return a.n; const m = [a.n[0] + b.n[0], a.n[1] + b.n[1]], l = Math.hypot(m[0], m[1]); return [m[0] / l, m[1] / l]; }; s.na = p ? j(s, p) : s.n; s.nb = r ? j(s, r) : s.n; }
+    const v = q.map((p, i) => (p[2] !== undefined ? p[2] : L[i] / comp)); let y0 = 1e9, y1 = -1e9, s1 = 0; for (const p of q) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); s1 = Math.max(s1, p[0]); }
+    return { q, seg, v, face, y0, y1, s1 };
+  }
+  // the common sections, of height h coming out s: a cornice's (out as it goes up), a base's, a rounded band
+  Sa.perfil = function (nome, h, s, s0) {
+    const a = s0 || 0.015, out = []; const curva = (n, f) => { for (let i = 0; i <= n; i++) out.push(f(i / n)); };
+    if (nome === 'cornija') { out.push([0, 0], [a, 0]); curva(5, t => [mix(a, s * 0.42, 1 - Math.cos(t * Math.PI / 2)), h * 0.3 * Math.sin(t * Math.PI / 2)]); out.push([s * 0.46, h * 0.3], [s * 0.86, h * 0.36], [s * 0.86, h * 0.66]); curva(6, t => [s * 0.86 + s * 0.14 * (t - Math.sin(t * Math.PI * 2) / 7), h * (0.66 + 0.26 * t)]); out.push([s, h], [0, h]); }
+    else if (nome === 'gola') { out.push([0, 0], [a, 0]); curva(8, t => [a + (s - a) * (1 - Math.cos(t * Math.PI / 2)), h * 0.86 * Math.sin(t * Math.PI / 2)]); out.push([s, h * 0.86], [s, h], [0, h]); }
+    else if (nome === 'rodape') { out.push([0, 0], [s, 0], [s, h * 0.72]); curva(5, t => [mix(s, s * 0.45, 1 - Math.cos(t * Math.PI / 2)), h * (0.72 + 0.24 * Math.sin(t * Math.PI / 2))]); out.push([s * 0.45, h], [0, h]); }
+    else if (nome === 'toro') { out.push([0, 0]); curva(10, t => [a + (s - a) * Math.sin(t * Math.PI), h * (0.5 - 0.5 * Math.cos(t * Math.PI))]); out.push([0, h]); }
+    else out.push([0, 0], [s, 0], [s, h], [0, h]);
+    return out;
+  };
+
+  // one room's work: ob.K the kit, ob.anda(ms) a slice of the work (true when whole), ob.grp what is drawn (in the world), ob.larga() all
+  // given back, ob.nivel(k) the models' level, ob.quadro(rdt, on) what moves; ob.custo { chamadas, tri }, ob.toma the plan's pieces it draws.
+  // o: { mat(povo, set, opt) — the material (G.Nobre3D.mat) —, sombra(mesh, cast) — the insides' layer and shadow —, lod }. The outside of a
+  // building builds with it too (js/fachada3d.js): a side may say its neighbours (viz: [left, right] names or null) and its corners
+  // (cantos: [left, right], 1 the corner of a room, −1 one that comes out, 0 none)
+  Sa.obra = function (povo, S, o) {
+    o = o || {}; const N = G.Nobre3D; const matOf = o.mat || N.mat; const ob = { povo, S, fila: [], falta: new Set(), toma: new Set(), malhas: new Map(), inst: new Map(), geos: [], grp: null, custo: { chamadas: 0, tri: 0 }, pronto: false, erro: null, lod: o.lod | 0, panos: [], luz: [], ms: 0, fatia: 0 };
+    const MOL = new Map(), SOM = {}; const viz = (F, k) => { const n = F.viz ? F.viz[k] : (VIZ[F.lado] || [])[k]; const V = n && S.lados[n]; return V && !V.aberto ? V : null; }; const canto = (F, k) => (F.cantos ? F.cantos[k] : viz(F, k) ? 1 : 0);
+    const lado = f => (typeof f === 'string' ? S.lados[f] : f); const pt = (F, u, y, s) => [F.o[0] + F.u[0] * u + F.n[0] * s, (F.y || 0) + y, F.o[1] + F.u[1] * u + F.n[1] * s];
+    const nor = (F, a, y, s) => [F.u[0] * a + F.n[0] * s, y, F.u[1] * a + F.n[1] * s];
+    const malha = (set, corte, dupla) => { const k = set + '|' + (corte || '') + (dupla ? '|2' : ''); let M = ob.malhas.get(k); if (!M) ob.malhas.set(k, M = new Malha(set, corte || '', !!dupla)); return M; };
+    const acha = (kind, nome) => { const t = nome && N[kind](povo, nome); if (!t && nome) ob.falta.add(kind + ':' + nome); return t || null; };
+    const faz = f => { ob.fila.push(f); return true; };
+    // (the paint of a run of picture: trim, tile or mural → { set, u(metres along), v(metres up, height of the whole) })
+    const pinta = q => { let T; if (q.mural) { T = acha('mural', q.mural); return T && { set: T.set, mural: T }; } if (q.tile) { T = acha('tile', q.tile); return T && { set: T.set, tile: T }; } if (q.trim) { T = acha('trim', q.trim); return T && { set: T.set, trim: T }; } return null; };
+    // (the openings a band between two heights meets on a side, each grown by its frame; and the runs left between them)
+    const vaosEm = (F, y0, y1, folga) => F.vaos.map(v => { const m = MOL.get(v); const g = m ? Math.max(0, m.w - (folga || 0)) : 0; return { v, m, u0: v.u0 - g, u1: v.u1 + g, y0: v.y0 > 0.01 ? v.y0 - g : v.y0, y1: v.y1 + g }; }).filter(q => q.y1 > y0 + 0.003 && q.y0 < y1 - 0.003);
+    const livres = (F, y0, y1, a, b) => { let out = [[a, b]]; for (const q of vaosEm(F, y0, y1, 0)) { const n = []; for (const [x0, x1] of out) { if (q.u1 <= x0 || q.u0 >= x1) { n.push([x0, x1]); continue; } if (q.u0 > x0 + 0.02) n.push([x0, q.u0]); if (q.u1 < x1 - 0.02) n.push([q.u1, x1]); } out = n; } return out; };
+    // (the shade of a wall's face at a place: its corners, its foot, the ceiling, the cornices over it)
+    const somb = (F, u, y, sai) => { let f = 1; const H = S.H; if (canto(F, 0) > 0) f *= 1 - 0.3 * Math.exp(-(u + F.len / 2) / 0.2); if (canto(F, 1) > 0) f *= 1 - 0.3 * Math.exp(-(F.len / 2 - u) / 0.2); f *= 1 - 0.32 * Math.exp(-y / 0.16); f *= 1 - 0.3 * Math.exp(-(H - y) / 0.3);
+      for (const s of SOM[F.lado] || []) if (s.sai > sai + 0.02 && u > s.a - 0.05 && u < s.b + 0.05 && y <= s.y + 1e-4) { const t = (s.y - y) / (2.6 * (s.sai - sai)); if (t < 1) f *= 1 - 0.42 * (1 - t) * (1 - t); } return f; };
+    const alturas = (F, y0, y1) => { const q = [0.12, 0.35]; for (const s of SOM[F.lado] || []) q.push(s.y - 1e-3, s.y - 0.9 * s.sai, s.y - 2.4 * s.sai); return q.filter(y => y > y0 && y < y1); };
+    const pertos = F => [-F.len / 2 + 0.18, -F.len / 2 + 0.55, F.len / 2 - 0.55, F.len / 2 - 0.18];
+    const peca = { // (the plan's solid pieces that stand on the floor: the shade round their feet)
+      pes: (S.itens || []).filter(q => q.y < 0.05 && q.h > 0.1 && !q.it.niche).map(q => { const t = Math.abs(Math.sin(q.ry)) > 0.7; const w = (t ? q.d : q.w) / 2, d = (t ? q.w : q.d) / 2; return [q.x - w, q.z - d, q.x + w, q.z + d]; }) };
+    const sombChao = (x, z) => { let f = 1; const dW = [x + S.W / 2, S.W / 2 - x, z + S.D / 2, S.D / 2 - z]; const L = [S.lados.esq, S.lados.dir, S.lados.fundo, S.lados.frente]; if (S.W) for (let k = 0; k < 4; k++) if (L[k] && !L[k].aberto) f *= 1 - 0.34 * Math.exp(-Math.max(0, dW[k]) / 0.2);
+      for (const r of peca.pes) { const d = Math.hypot(Math.max(r[0] - x, 0, x - r[2]), Math.max(r[1] - z, 0, z - r[3])); if (d < 0.8) f *= 1 - 0.42 * Math.exp(-d / 0.14); } return f; };
+    const K = ob.K = { S };
+
+    // ---- the pieces of the pack
+    K.modelo = function (nome, q) { q = q || {}; if (!acha('modelo', nome)) return false; const p = q.p || [0, 0, 0], k = q.k === undefined ? [1, 1, 1] : Array.isArray(q.k) ? q.k : [q.k, q.k, q.k]; const c = Math.cos(q.ry || 0), s = Math.sin(q.ry || 0);
+      const corte = q.corte === undefined ? 'trama' : q.corte; const key = nome + '|' + corte + '|' + (q.lod === undefined ? '' : q.lod); let I = ob.inst.get(key); if (!I) ob.inst.set(key, I = { nome, corte, lod: q.lod, list: [], cor: false });
+      const cor = linCor(q.cor); if (cor) I.cor = true; I.list.push({ m: [c * k[0], 0, -s * k[0], 0, 0, k[1], 0, 0, s * k[2], 0, c * k[2], 0, p[0], p[1], p[2], 1], cor: cor || [1, 1, 1] }); return true; };
+    K.tem = (kind, nome) => !!N[kind](povo, nome); // (has the pack this — 'modelo' | 'trim' | 'tile' | 'mural': a recipe with a second way)
+    K.toma = it => { if (it) ob.toma.add(it.id); return true; };
+    // (the plan's piece with a model's face: as big as the model is, or — ajusta — as wide and as deep as the piece)
+    K.item = function (it, nome, q) { if (!it) return false; q = q || {}; const M = acha('modelo', nome); if (!M) return false; const b = M.box; let k = q.k === undefined ? [1, 1, 1] : Array.isArray(q.k) ? q.k.slice() : [q.k, q.k, q.k]; if (q.ajusta) k = [it.w / (b[3] - b[0]), k[1], it.d / (b[5] - b[2])];
+      K.modelo(nome, Object.assign({}, q, { p: [it.x, it.y + (q.y === undefined ? CHAO : q.y), it.z], ry: it.ry + (q.ry || 0), k })); return K.toma(it); };
+    // (a column to the ceiling, or to ate: its base and its capital as they are, its shaft drawn out between them)
+    K.coluna = function (it, q) { q = Object.assign({ base: 'coluna-base', fuste: 'coluna-fuste', capitel: 'coluna-capitel' }, q || {}); const M = ['base', 'fuste', 'capitel'].map(k => (q[k] ? acha('modelo', q[k]) : null)); if (!M[1]) return false; const topo = (q.ate === undefined ? S.H : q.ate) - (q.abaco ? q.abaco.h : 0);
+      const p0 = (it.y || 0) + CHAO, alt = m => (m ? m.box[4] - Math.min(0, m.box[1]) : 0); const hb = alt(M[0]), hc = alt(M[2]), hf = M[1].box[4] - M[1].box[1]; const o2 = { ry: (it.ry || 0) + (q.ry || 0), cor: q.cor, corte: q.corte };
+      if (M[0]) K.modelo(q.base, Object.assign({}, o2, { p: [it.x, p0, it.z] })); K.modelo(q.fuste, Object.assign({}, o2, { p: [it.x, p0 + hb - M[1].box[1] * (topo - hc - p0 - hb) / hf, it.z], k: [1, (topo - hc - p0 - hb) / hf, 1] })); if (M[2]) K.modelo(q.capitel, Object.assign({}, o2, { p: [it.x, topo - hc, it.z] }));
+      if (q.abaco) { const a = q.abaco.w / 2; K.bloco([it.x - a, topo, it.z - a, it.x + a, topo + q.abaco.h, it.z + a], Object.assign({ faces: 'xXzZy' }, q.abaco)); } return it.id !== undefined ? K.toma(it) : true; };
+
+    // ---- along the walls
+    K.vaos = (f, tipo) => lado(f).vaos.filter(v => !tipo || v.tipo === tipo);
+    // (a strip or a moulding: lados — which sides, all of them that are walls —, y its foot, perfil its section, sai, de..ate along the one side
+    // [m from its middle], h the height the picture is drawn at, vaos: false — it runs over the openings —, fase, corte, cor)
+    K.linha = function (nome, q) {
+      q = q || {}; const T = acha('trim', nome); if (!T) return false; const h = q.h || T.h, E = secao(q.perfil && typeof q.perfil === 'string' ? Sa.perfil(q.perfil, h, q.sai || 0.1) : q.perfil, h, q.sai === undefined ? 0.03 : q.sai); const y = q.y || 0, Y0 = y + E.y0, Y1 = y + E.y1;
+      const nomes = (q.lados || ANEL.filter(k => S.lados[k])).filter(k => !lado(k).aberto), lados = nomes.map(lado); const parcial = q.de !== undefined || q.ate !== undefined; const cor = linCor(q.cor), corte = q.corte === undefined ? 'olho' : q.corte;
+      const len = T.len * E.face / T.h; const anel = !parcial && lados.length === 4 && lados.every(F => viz(F, 0) && viz(F, 1)); let L = 0; const s0 = new Map(); if (anel) for (const k of ANEL) { s0.set(S.lados[k], L); L += S.lados[k].len; }
+      const n = anel ? Math.max(1, Math.round(L / len)) : 0, passoU = anel && Math.abs(L / n / len - 1) < 0.14 ? L / n : len; const meio = anel ? s0.get(S.lados.fundo) + S.lados.fundo.len / 2 : 0; const fase = q.fase || 0;
+      const sm = E.q.reduce((a, p) => Math.max(a, p[0]), 0); for (const F of lados) if (sm >= 0.05) (SOM[F.lado] = SOM[F.lado] || []).push({ y: Y0, sai: sm, a: parcial ? (q.de === undefined ? -F.len / 2 : q.de) : -F.len / 2, b: parcial ? (q.ate === undefined ? F.len / 2 : q.ate) : F.len / 2 });
+      const vs = T.v[1] - T.v[0];
+      for (const F of lados) faz(() => {
+        const M = malha(T.set, corte); const a = q.de === undefined ? -F.len / 2 : Math.max(-F.len / 2, q.de), b = q.ate === undefined ? F.len / 2 : Math.min(F.len / 2, q.ate); const tr = q.vaos === false ? [[a, b]] : livres(F, Y0, Y1, a, b); if (!tr.length) return;
+        const c0 = parcial ? (a + b) / 2 : 0; const U = u => (anel ? (s0.get(F) + F.len / 2 + u - meio) / passoU : (u - c0) / len) + fase;
+        for (const [u0, u1] of tr) { const fim = k => { const c = k ? u1 : u0; if (Math.abs(Math.abs(c) - F.len / 2) > 1e-3) return null; const V = viz(F, k), cn = canto(F, k); if (!V || !cn || !nomes.includes(V.lado) || parcial) return 0; const e = k ? -V.len / 2 : V.len / 2; return q.vaos === false || livres(V, Y0, Y1, -V.len / 2, V.len / 2).some(r => Math.abs(r[k ? 0 : 1] - e) < 1e-3) ? cn : 0; };
+          const f0 = fim(0), f1 = fim(1); const us = cortes(u0, u1, 1.0, pertos(F)); const nu = us.length;
+          for (const g of E.seg) { const p0 = E.q[g.i], p1 = E.q[g.i + 1]; const baixo = g.n[1] < -0.35 ? 0.62 : 1;
+            M.grade(nu, 2, (i, j) => { const p = j ? p1 : p0, nn = j ? g.nb : g.na; let u = us[i]; const lo = u0 + (f0 || 0) * p[0], hi = u1 - (f1 || 0) * p[0]; if (i === 0) u = lo; else if (i === nu - 1) u = hi; else u = lim(u, Math.min(lo, hi), Math.max(lo, hi));
+              const c = somb(F, lim(u, -F.len / 2, F.len / 2), y + p[1], sm) * baixo * (p[0] < 0.002 ? 0.8 : 1); return [pt(F, u, y + p[1], p[0]), nor(F, 0, nn[1], nn[0]), U(u), T.v[0] + vs * E.v[g.i + j], c]; }, null, cor); }
+          // (an end in the open — at an opening, at de or ate —: closed by its own section, the picture going on round it)
+          for (const k of [0, 1]) { if ((k ? f1 : f0) !== null) continue; const u = k ? u1 : u0, sg = k ? 1 : -1; tampa(M, E, p => pt(F, u, y + p[1], p[0]), nor(F, sg, 0, 0), p => [U(u) + p[0] / len, 0], T, cor, 0.8); } } });
+      return true; };
+    // (the end of a moulding: its section, filled)
+    function tampa(M, E, at, n, uv, T, cor, c) { const THREE = TR(); const poly = [], pv = []; E.q.forEach((p, i) => { if (poly.length && Math.hypot(poly[poly.length - 1][0] - p[0], poly[poly.length - 1][1] - p[1]) < 1e-5) return; poly.push(p); pv.push(E.v[i]); });
+      if (poly[0][0] > 0.001) { poly.unshift([0, poly[0][1]]); pv.unshift(pv[0]); } const z = poly[poly.length - 1]; if (z[0] > 0.001) { poly.push([0, z[1]]); pv.push(pv[pv.length - 1]); } if (poly.length < 3) return;
+      const f = THREE.ShapeUtils.triangulateShape(poly.map(p => new THREE.Vector2(p[0], p[1])), []); const id = poly.map((p, i) => M.v(at(p), n, uv(p)[0], T.v[0] + (T.v[1] - T.v[0]) * pv[i], c, cor)); for (const t of f) M.tri(id[t[0]], id[t[1]], id[t[2]]); }
+    // (the facing of a side between two heights, cut round every opening; tile — its metres true, from de up, a whole number of them across
+    // and up where a twelfth of stretch makes it so —, or mural — the picture over the rectangle, never stretched: what is over is cut)
+    K.parede = function (f, q) {
+      q = q || {}; const F = lado(f); if (!F || F.aberto) return false; if (q.trim) return K.linha(q.trim, Object.assign({}, q, { lados: [F.lado], y: q.de || 0, h: q.ate !== undefined ? q.ate - (q.de || 0) : undefined, de: q.u0, ate: q.u1 })); const T = pinta(q); if (!T) return false;
+      const y0 = q.de || 0, y1 = q.ate === undefined ? S.H : q.ate, a = q.u0 === undefined ? -F.len / 2 : q.u0, b = q.u1 === undefined ? F.len / 2 : q.u1, sai = q.sai === undefined ? 0.02 : q.sai; const cor = linCor(q.cor), corte = q.corte === undefined ? 'olho' : q.corte;
+      if (sai >= 0.05) (SOM[F.lado] = SOM[F.lado] || []).push({ y: y0, sai, a, b });
+      return faz(() => { const M = malha(T.set, corte); const vs = vaosEm(F, y0, y1, 0.03).filter(v => v.u1 > a && v.u0 < b);
+        const us = cortes(a, b, 1.0, pertos(F).concat(...vs.map(v => [v.u0, v.u1]))), ys = cortes(y0, y1, 1.0, alturas(F, y0, y1).concat(...vs.map(v => [v.y0, v.y1])));
+        let U, V; if (T.mural) { const m = T.mural, w = b - a, h = y1 - y0; const e = Math.max(w / m.m[0], h / m.m[1]); const cu = w / (m.m[0] * e), cv = h / (m.m[1] * e), ax = q.ax === undefined ? 0.5 : q.ax, ay = q.ay === undefined ? 0.5 : q.ay; const du = m.uv[2] - m.uv[0], dv = m.uv[3] - m.uv[1]; U = u => m.uv[0] + du * ((1 - cu) * ax + cu * (u - a) / w); V = y => m.uv[1] + dv * ((1 - cv) * ay + cv * (y - y0) / h); }
+        else { const m = T.tile.m, w = b - a, h = y1 - y0; const cabe = (L, p) => { const n = Math.max(1, Math.round(L / p)); return Math.abs(L / n / p - 1) < 0.085 ? L / n : p; }; const mu = cabe(w, m[0]), mv = cabe(h, m[1]); const c = (a + b) / 2; const imp = Math.round(w / mu) % 2 ? 0.5 : 0; U = u => (u - c) / mu + imp; V = y => (y - y0) / mv; }
+        const sh = (u, y) => somb(F, u, y, sai) * mancha(S.id, F.o[0] + F.u[0] * u, y, F.o[1] + F.u[1] * u); const n = nor(F, 0, 0, 1);
+        M.grade(us.length, ys.length, (i, j) => [pt(F, us[i], ys[j], sai), n, U(us[i]), V(ys[j]), sh(us[i], ys[j])], (i, j) => { const u = (us[i] + us[i + 1]) / 2, y = (ys[j] + ys[j + 1]) / 2; return !vs.some(v => u > v.u0 && u < v.u1 && y > v.y0 && y < v.y1); }, cor);
+        // (its edges: back to the wall at its foot, its top and its free ends; through the wall's thickness at an opening with no frame of its own)
+        const vira = (A, B, n2, dx, c, uv) => M.grade(2, 2, (i, j) => { const p = i ? B : A; return [j ? [p[0] + dx[0], p[1] + dx[1], p[2] + dx[2]] : p, n2, uv(i, j)[0], uv(i, j)[1], c]; }, null, cor); const tras = p => { const z = F.n; return [-z[0] * p, 0, -z[1] * p]; };
+        const corre = (y, up) => { if (y < 0.03 || y > S.H - 0.03 || sai < 0.006) return; for (const [u0, u1] of livres(F, y - 0.005, y + 0.005, a, b)) vira(pt(F, u0, y, sai), pt(F, u1, y, sai), [0, up, 0], tras(sai), up > 0 ? 0.95 : 0.6, (i, j) => [U(i ? u1 : u0), V(y) - (j ? up * 0.004 : 0)]); }; corre(y0, -1); corre(y1, 1);
+        for (const k of [0, 1]) { const u = k ? b : a; if (Math.abs(Math.abs(u) - F.len / 2) < 0.02 || sai < 0.006) continue; vira(pt(F, u, y0, sai), pt(F, u, y1, sai), nor(F, k ? 1 : -1, 0, 0), tras(sai), 0.8, (i, j) => [U(u) - (j ? (k ? 0.004 : -0.004) : 0), V(i ? y1 : y0)]); }
+        for (const v of vs) { if (v.m) continue; const p = sai + (q.fundo === undefined ? 0.12 : q.fundo), i0 = 0.005; const u0 = Math.max(a, v.u0), u1 = Math.min(b, v.u1), e0 = Math.max(y0, v.y0), e1 = Math.min(y1, v.y1);
+          if (v.u0 > a) vira(pt(F, u0 + i0, e0, sai), pt(F, u0 + i0, e1, sai), nor(F, 1, 0, 0), tras(p), 0.82, (i, j) => [U(u0 + (j ? p : 0)), V(i ? e1 : e0)]); if (v.u1 < b) vira(pt(F, u1 - i0, e0, sai), pt(F, u1 - i0, e1, sai), nor(F, -1, 0, 0), tras(p), 0.82, (i, j) => [U(u1 - (j ? p : 0)), V(i ? e1 : e0)]);
+          if (v.y1 < y1) vira(pt(F, u0, e1 - i0, sai), pt(F, u1, e1 - i0, sai), [0, -1, 0], tras(p), 0.62, (i, j) => [U(i ? u1 : u0), V(e1 - (j ? p : 0))]); if (v.y0 > y0) vira(pt(F, u0, e0 + i0, sai), pt(F, u1, e0 + i0, sai), [0, 1, 0], tras(p), 0.95, (i, j) => [U(i ? u1 : u0), V(e0 + (j ? p : 0))]); } }); };
+    // (the frame of an opening — the picture runs up one jamb, over the lintel and down the other, its foot (v0) toward the opening —, wide w,
+    // out sai, turned back into the opening; a window's goes all round. A second section across: perfil [[out, across, (v)], ...])
+    K.moldura = function (f, vao, q) {
+      const F = lado(f); if (!F || F.aberto) return false; if (Array.isArray(vao)) return vao.map(v => K.moldura(f, v, q)).every(Boolean); q = q || {}; const T = acha('trim', q.trim || 'batente'); if (!T || !vao) return false; const jan = vao.y0 > 0.01; const w0 = q.w || T.h;
+      // (never past the corner nor over the next opening's)
+      let w = Math.min(w0, F.len / 2 - Math.abs(vao.u0) - 0.03, F.len / 2 - Math.abs(vao.u1) - 0.03, S.H - vao.y1 - 0.03); if (jan) w = Math.min(w, vao.y0 - 0.02); for (const v of F.vaos) if (v !== vao && v.y1 > vao.y0 - w0 && v.y0 < vao.y1 + w0) { const g = v.u0 >= vao.u1 ? v.u0 - vao.u1 : vao.u0 - v.u1; if (g >= 0) w = Math.min(w, g / 2 - 0.01); }
+      if (w < 0.04) return false; const sai = Math.max(q.sai === undefined ? 0.07 : q.sai, jan ? 0.065 : 0.046); MOL.set(vao, { w, sai }); const pr = q.fundo === undefined ? 0.1 : q.fundo; const cor = linCor(q.cor), corte = q.corte === undefined ? 'olho' : q.corte;
+      return faz(() => { const M = malha(T.set, corte); const q0 = q.perfil ? q.perfil.map(p => [p[0], p[1] * w / w0, p[2]]) : [[-pr, -0.006, 0.004], [sai * 0.78, -0.006, 0.01], [sai * 0.78, w * 0.62, 0.62], [sai, w * 0.64, 0.64], [sai, w, 0.99], [0, w, 1]];
+        // (the section's normals: out of the wall, across away from the opening)
+        const seg = []; for (let i = 0; i + 1 < q0.length; i++) { const a = q0[i], b = q0[i + 1]; const ds = b[0] - a[0], da = b[1] - a[1], l = Math.hypot(ds, da); if (l > 1e-5) seg.push([a, b, da / l, -ds / l]); }
+        const lh = vao.y1 - vao.y0, lw = vao.u1 - vao.u0; const len = T.len * w / T.h, vs = T.v[1] - T.v[0];
+        // (each piece: from a corner to the next; its frame: along [u, y], across [u, y])
+        const L = [[[vao.u0, vao.y0], [0, 1], [-1, 0], lh, 0, jan ? 1 : 0, 1], [[vao.u0, vao.y1], [1, 0], [0, 1], lw, lh, 1, 1], [[vao.u1, vao.y1], [0, -1], [1, 0], lh, lh + lw, 1, jan ? 1 : 0]]; if (jan) L.push([[vao.u1, vao.y0], [-1, 0], [0, -1], lw, 2 * lh + lw, 1, 1]);
+        for (const [c, al, ac, l, s0, m0, m1] of L) { const ts = cortes(0, l, 1.0, [0.2, l - 0.2]); for (const [a, b, ns, na] of seg) M.grade(ts.length, 2, (i, j) => { const p = j ? b : a; let t = ts[i]; if (i === 0) t = -m0 * p[1]; else if (i === ts.length - 1) t = l + m1 * p[1]; const u = c[0] + al[0] * t + ac[0] * p[1], y = c[1] + al[1] * t + ac[1] * p[1];
+          const n = nor(F, ac[0] * na, ac[1] * na, ns); return [pt(F, u, y, p[0]), n, (s0 + t) / len, T.v[0] + vs * p[2], (p[0] < 0 ? 0.62 : p[0] < 0.002 ? 0.75 : 1) * (y < 0.3 ? 0.75 + y * 0.8 : 1)]; }, null, cor); } }); };
+
+    // ---- the floor and the ceiling
+    // (a level face over a rectangle [x0, z0, x1, z1] at y, seen from above (1) or from under it (−1), its shade by sh(x, z))
+    function plano(M, T, r, y, dir, sh, q, cor) { const w = r[2] - r[0], d = r[3] - r[1]; const xs = cortes(r[0], r[2], 0.8, dir > 0 ? [-S.W / 2 + 0.2, S.W / 2 - 0.2].concat(...peca.pes.map(p => [p[0] - 0.3, p[0], p[2], p[2] + 0.3])) : []), zs = cortes(r[1], r[3], 0.8, dir > 0 ? [-S.D / 2 + 0.2, S.D / 2 - 0.2].concat(...peca.pes.map(p => [p[1] - 0.3, p[1], p[3], p[3] + 0.3])) : []);
+      const cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2; let U, V; if (T.mural) { const m = T.mural, e = Math.max(w / m.m[0], d / m.m[1]), cu = w / (m.m[0] * e), cv = d / (m.m[1] * e); U = x => mix(m.uv[0], m.uv[2], 0.5 + ((x - cx) / w) * cu); V = z => mix(m.uv[1], m.uv[3], 0.5 - ((z - cz) / d) * cv); }
+      else { const m = T.tile.m, ax = q.fase ? q.fase[0] : 0, az = q.fase ? q.fase[1] : 0; U = x => (x - cx) / m[0] + ax; V = z => -(z - cz) / m[1] + az; }
+      M.grade(xs.length, zs.length, (i, j) => [[xs[i], y, zs[j]], [0, dir, 0], U(xs[i]), V(zs[j]), sh(xs[i], zs[j])], null, cor); }
+    const inteira = () => [-S.W / 2, -S.D / 2, S.W / 2, S.D / 2];
+    K.piso = function (q) { q = q || {}; const T = pinta(q); if (!T || T.trim) return false; const cor = linCor(q.cor); return faz(() => plano(malha(T.set, q.corte === undefined ? 'olho' : q.corte), T, q.r || inteira(), q.y === undefined ? CHAO + 0.004 : q.y, 1, (x, z) => sombChao(x, z) * mancha(S.id, x, 0, z), q, cor)); };
+    // (the emblem of a floor: the whole mural, turned by ry, k times its size)
+    K.medalhao = function (nome, q) { q = q || {}; const T = acha('mural', nome); if (!T) return false; const k = q.k || 1, w = T.m[0] * k / 2, d = T.m[1] * k / 2, c = Math.cos(q.ry || 0), s = Math.sin(q.ry || 0), y = q.y === undefined ? CHAO + 0.01 : q.y, cor = linCor(q.cor);
+      return faz(() => { const M = malha(T.set, q.corte === undefined ? 'olho' : q.corte); const n = Math.max(2, Math.ceil(2 * w / 0.5)); M.grade(n + 1, n + 1, (i, j) => { const a = i / n, b = j / n, lx = (a * 2 - 1) * w, lz = (1 - b * 2) * d, x = (q.x || 0) + lx * c + lz * s, z = (q.z || 0) - lx * s + lz * c; return [[x, y, z], [0, 1, 0], mix(T.uv[0], T.uv[2], a), mix(T.uv[1], T.uv[3], b), sombChao(x, z)]; }, null, cor); }); };
+    // (a border round a rectangle, in it — of a pavement (or, teto, of a ceiling) —: the strip w wide, its foot to the outside, mitred, a whole
+    // number of its repeats a side)
+    K.cercadura = function (nome, q) { const T = acha('trim', nome); if (!T || !q || !q.r) return false; const r = q.r, w = q.w || T.h, dir = q.teto ? -1 : 1, y = q.y === undefined ? (q.teto ? S.H - 0.03 : CHAO + 0.008) : q.y, cor = linCor(q.cor);
+      return faz(() => { const M = malha(T.set, q.corte === undefined ? 'olho' : q.corte); const C = [[r[0], r[3]], [r[2], r[3]], [r[2], r[1]], [r[0], r[1]]]; const vs = T.v[1] - T.v[0], len0 = T.len * w / T.h;
+        for (let k = 0; k < 4; k++) { const a = C[k], b = C[(k + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [t[1], -t[0]]; const m = Math.max(1, Math.round(L / len0)), len = Math.abs(L / m / len0 - 1) < 0.13 ? L / m : len0; const ts = cortes(0, L, 0.8, [w, L - w]);
+          M.grade(ts.length, 2, (i, j) => { const e = j ? w : 0; const s = lim(ts[i], e, L - e), x = a[0] + t[0] * s + n[0] * e, z = a[1] + t[1] * s + n[1] * e; return [[x, y, z], [0, dir, 0], (s - L / 2) / len, T.v[0] + vs * (j ? 0.996 : 0.004), dir > 0 ? sombChao(x, z) : 0.95]; }, null, cor); } }); };
+    K.teto = function (q) { q = q || {}; const T = pinta(q); if (!T || T.trim) return false; const cor = linCor(q.cor); return faz(() => plano(malha(T.set, q.corte === undefined ? 'olho' : q.corte), T, q.r || inteira(), q.y === undefined ? S.H - 0.03 : q.y, -1, (x, z) => 1 - 0.3 * Math.exp(-Math.min(S.W / 2 - Math.abs(x), S.D / 2 - Math.abs(z)) / 0.3), q, cor)); };
+    // (how many fit both ways: as square as the picture first, then as near its size)
+    const quantos = (a, b) => { let best = null; for (let i = Math.max(1, Math.floor(a)); i <= Math.ceil(a) + 1; i++) for (let j = Math.max(1, Math.floor(b)); j <= Math.ceil(b) + 1; j++) { const x = a / i, y = b / j, c = Math.abs(Math.log(x / y)) * 2 + Math.abs(Math.log(x * y)) / 2; if (!best || c < best.c) best = { c, n: [i, j] }; } return best.n; };
+    // (coffers: nu × nv of them over r — as many as the tile's own size asks —, their soffits fundo under the top (H − desce), stepping in and
+    // up to the back; the tile is one coffer from beam's middle to beam's middle, laid flat on every level face: the picture stays whole; the
+    // steps' sides a strip (trim) or the tile's own edge. quadro: the share of a coffer its half beam takes; modelo: one at the middle)
+    K.caixoes = function (q) { q = q || {}; const T = acha('tile', q.tile || 'caixao'); if (!T) return false; const r = q.r || inteira(), W = r[2] - r[0], D = r[3] - r[1]; const [nu, nv] = q.nu && q.nv ? [q.nu, q.nv] : quantos(W / T.m[0], D / T.m[1]), cw = W / nu, cd = D / nv; const topo = (q.y === undefined ? S.H - 0.03 : q.y) - (q.desce || 0), fu = q.fundo || 0.34, bq = q.quadro === undefined ? 0.13 : q.quadro, dg = q.degrau === undefined ? 0.05 : q.degrau;
+      const R = q.trim ? acha('trim', q.trim) : null, cor = linCor(q.cor), corte = q.corte === undefined ? 'olho' : q.corte; ob.teto = Math.min(ob.teto === undefined ? 1e9 : ob.teto, topo - fu);
+      const niv = [[0, bq, topo - fu], [bq, bq + dg, topo - fu * 0.5], [bq + dg, 0.5, topo]]; // (each level: its ring in shares of the coffer, its height)
+      for (let j = 0; j < nv; j++) faz(() => { const M = malha(T.set, corte), MR = R ? malha(R.set, corte) : M; const n = [0, -1, 0];
+        for (let i = 0; i < nu; i++) { const x0 = r[0] + i * cw, z0 = r[1] + j * cd; const at = (a, b) => [x0 + a * cw, z0 + b * cd]; const borda = (x, z) => 1 - 0.28 * Math.exp(-Math.min(x - r[0], r[2] - x, z - r[1], r[3] - z) / 0.25);
+          const anel = (a, b, y, ca, cb) => { const P = [[a, a], [1 - a, a], [1 - a, 1 - a], [a, 1 - a]], Q = [[b, b], [1 - b, b], [1 - b, 1 - b], [b, 1 - b]]; const id = (p, c) => { const [x, z] = at(p[0], p[1]); return M.v([x, y, z], n, p[0], 1 - p[1], c * borda(x, z), cor); }; const A = P.map(p => id(p, ca)), B = Q.map(p => id(p, cb)); for (let k = 0; k < 4; k++) { const l = (k + 1) % 4; M.tri(A[k], A[l], B[l]); M.tri(A[k], B[l], B[k]); } };
+          anel(niv[0][0], niv[0][1], niv[0][2], 1, 1); anel(niv[1][0], niv[1][1], niv[1][2], 0.72, 0.8);
+          { const a = niv[2][0], y = niv[2][2]; M.grade(5, 5, (u, v) => { const p = a + (1 - 2 * a) * u / 4, s = a + (1 - 2 * a) * v / 4; const [x, z] = at(p, s); const e = Math.min(u, 4 - u, v, 4 - v); return [[x, y, z], n, p, 1 - s, [0.52, 0.8, 0.92][e]]; }, null, cor); }
+          // (the steps' sides, turned to the coffer's middle)
+          const lado2 = (a, y0, y1, c0, c1) => { const P = [[a, a], [1 - a, a], [1 - a, 1 - a], [a, 1 - a]]; for (let k = 0; k < 4; k++) { const p = P[k], s = P[(k + 1) % 4], A = at(p[0], p[1]), B = at(s[0], s[1]); const l = Math.hypot(B[0] - A[0], B[1] - A[1]), t = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], nn = [-t[1], 0, t[0]];
+            MR.grade(2, 2, (u, v) => { const X = u ? B : A, y = v ? y1 : y0; let uu, vv; if (R) { uu = (u ? 0.5 : -0.5) * l / (R.len * (y1 - y0) / R.h); vv = mix(R.v[0], R.v[1], v ? 0.99 : 0.01); } else { const e = v ? 0.035 : 0; const c = u ? s : p; uu = c[0] + (0.5 - c[0] > 0 ? e : -e); vv = 1 - (c[1] + (0.5 - c[1] > 0 ? e : -e)); } return [[X[0], y, X[1]], nn, uu, vv, v ? c1 : c0]; }, null, cor); } };
+          lado2(niv[1][0], niv[0][2], niv[1][2], 0.95, 0.62); lado2(niv[2][0], niv[1][2], niv[2][2], 0.85, 0.5); } });
+      if (q.modelo) for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) K.modelo(q.modelo, { p: [r[0] + (i + 0.5) * cw, topo, r[1] + (j + 0.5) * cd], corte, cor: q.corModelo }); return true; };
+    // (beams: across the room along an axis, sec [wide, high], every passo metres — fitted, the pattern in the middle —, their top at y)
+    K.vigas = function (q) { q = q || {}; const T = pinta(q); if (!T) return false; const x = (q.eixo || 'x') === 'x'; const r = q.r || inteira(), sec = q.sec || [0.24, 0.32], L = x ? r[3] - r[1] : r[2] - r[0], n = q.n || Math.max(1, Math.round(L / (q.passo || 1.6))), y1 = q.y === undefined ? S.H - 0.02 : q.y;
+      for (let k = 0; k < n; k++) { const c = (x ? r[1] : r[0]) + L * (k + 0.5) / n; const b = x ? [r[0], y1 - sec[1], c - sec[0] / 2, r[2], y1, c + sec[0] / 2] : [c - sec[0] / 2, y1 - sec[1], r[1], c + sec[0] / 2, y1, r[3]]; K.bloco(b, { trim: q.trim, tile: q.tile, base: q.base, cor: q.cor, corte: q.corte === undefined ? 'olho' : q.corte, faces: x ? 'zZy' : 'xXy', teto: 1 }); } return true; };
+
+    // ---- simple shapes
+    // (a box [x0, y0, z0, x1, y1, z1]: its sides a strip as high as it, or a tile in metres, its top (topo) and its foot (base) another; faces:
+    // which — x the one toward −x, X toward +x, y under, Y over —; ry turns it about its middle)
+    K.bloco = function (b, q) { q = q || {}; const T = pinta(q); if (!T) return false; const Tt = q.topo ? pinta(typeof q.topo === 'string' ? { tile: q.topo } : q.topo) : null, Tb = q.base ? pinta(typeof q.base === 'string' ? { tile: q.base } : q.base) : null; const cor = linCor(q.cor), corte = q.corte === undefined ? 'trama' : q.corte, faces = q.faces || 'xXzZY'; const c = Math.cos(q.ry || 0), s = Math.sin(q.ry || 0), mx = (b[0] + b[3]) / 2, mz = (b[2] + b[5]) / 2;
+      const gira = p => (q.ry ? [mx + (p[0] - mx) * c + (p[2] - mz) * s, p[1], mz - (p[0] - mx) * s + (p[2] - mz) * c] : p), giran = n => (q.ry ? [n[0] * c + n[2] * s, n[1], -n[0] * s + n[2] * c] : n);
+      return faz(() => { const h = b[4] - b[1]; const uvDe = (P, L, H) => (P.trim ? (a, y) => [(a - L / 2) / (P.trim.len * H / P.trim.h), mix(P.trim.v[0], P.trim.v[1], lim(y / H, 0.004, 0.996))] : P.mural ? (a, y) => [mix(P.mural.uv[0], P.mural.uv[2], a / L), mix(P.mural.uv[1], P.mural.uv[3], y / H)] : (a, y) => [(a - L / 2) / P.tile.m[0], y / P.tile.m[1]]);
+        const face = (P, A, U, V, L, H, n, sh) => { const M = malha(P.set, corte); if (corte === 'trama') M.sombra = true; const uv = uvDe(P, L, H); const us = cortes(0, L, 1.0, [0.12, L - 0.12]), vs = cortes(0, H, 1.0, [0.08]); M.grade(us.length, vs.length, (i, j) => { const p = [A[0] + U[0] * us[i] + V[0] * vs[j], A[1] + U[1] * us[i] + V[1] * vs[j], A[2] + U[2] * us[i] + V[2] * vs[j]]; const t = uv(us[i], vs[j]); return [gira(p), giran(n), t[0], t[1], sh(p, vs[j])]; }, null, cor); };
+        const W = b[3] - b[0], D = b[5] - b[2]; const pe = (p, y) => (q.teto ? 1 - 0.35 * Math.max(0, 1 - (h - y) / 0.2) : 1 - 0.35 * Math.exp(-y / 0.07));
+        if (faces.includes('Z')) face(T, [b[0], b[1], b[5]], [1, 0, 0], [0, 1, 0], W, h, [0, 0, 1], pe); if (faces.includes('z')) face(T, [b[3], b[1], b[2]], [-1, 0, 0], [0, 1, 0], W, h, [0, 0, -1], pe);
+        if (faces.includes('X')) face(T, [b[3], b[1], b[5]], [0, 0, -1], [0, 1, 0], D, h, [1, 0, 0], pe); if (faces.includes('x')) face(T, [b[0], b[1], b[2]], [0, 0, 1], [0, 1, 0], D, h, [-1, 0, 0], pe);
+        const chao = p => 1 - 0.0 * p[0]; if (faces.includes('Y')) face(Tt || T, [b[0], b[4], b[5]], [1, 0, 0], [0, 0, -1], W, D, [0, 1, 0], chao); if (faces.includes('y')) { const lon = D > W; if (lon) face(Tb || T, [b[0], b[1], b[2]], [0, 0, 1], [1, 0, 0], D, W, [0, -1, 0], () => 0.8); else face(Tb || T, [b[0], b[1], b[2]], [1, 0, 0], [0, 0, 1], W, D, [0, -1, 0], () => 0.8); } }); };
+    // (a round turned about its axis: perfil [[radius, up], ...] from the foot up, standing at p; n sides; the strip or the tile round it a whole
+    // number of times)
+    K.torno = function (perfil, q) { q = q || {}; const T = pinta(q); if (!T) return false; const p = q.p || [0, 0, 0], n = q.n || 28, cor = linCor(q.cor), corte = q.corte === undefined ? 'trama' : q.corte; const E = secao(perfil, 1, 0); const R = E.s1, circ = Math.PI * 2 * R;
+      return faz(() => { const M = malha(T.set, corte); if (corte === 'trama') M.sombra = true; const comp = perfil.reduce((a, r, i) => a + (i ? Math.hypot(r[0] - perfil[i - 1][0], r[1] - perfil[i - 1][1]) : 0), 0); const len = T.trim ? T.trim.len * comp / T.trim.h : T.tile ? T.tile.m[0] : circ; const voltas = Math.max(1, Math.round(circ / len)); const V = t => (T.trim ? mix(T.trim.v[0], T.trim.v[1], lim(t, 0.004, 0.996)) : T.tile ? t * comp / T.tile.m[1] : mix(T.mural.uv[1], T.mural.uv[3], t)), U = a => (T.mural ? mix(T.mural.uv[0], T.mural.uv[2], a) : a * voltas);
+        for (const g of E.seg) M.grade(n + 1, 2, (i, j) => { const e = E.q[g.i + j], nn = j ? g.nb : g.na, a = i / n * Math.PI * 2, c = Math.sin(a), s = Math.cos(a); return [[p[0] + c * e[0], p[1] + e[1], p[2] + s * e[0]], [c * nn[0], nn[1], s * nn[0]], U(i / n), V(E.v[g.i + j]), (g.n[1] < -0.5 ? 0.6 : 1) * (1 - 0.35 * Math.exp(-Math.max(0, e[1] + p[1]) / 0.07))]; }, null, cor); }); };
+    // (a section swept along a path of points [x, y, z]: perfil [[to the right, up], ...]; fechado: the path closes; the corners mitred)
+    K.varre = function (perfil, caminho, q) { q = q || {}; const T = pinta(q); if (!T) return false; const cor = linCor(q.cor), corte = q.corte === undefined ? 'trama' : q.corte; const C = caminho, n = C.length, ciclo = !!q.fechado;
+      return faz(() => { const M = malha(T.set, corte); if (corte === 'trama') M.sombra = true; const E = secao(perfil, 1, 0); let comp = 0; for (let i = 1; i < perfil.length; i++) comp += Math.hypot(perfil[i][0] - perfil[i - 1][0], perfil[i][1] - perfil[i - 1][1]); const un = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+        const m = ciclo ? n + 1 : n; const fr = []; let d = 0; for (let i = 0; i < m; i++) { const k = i % n, a = ciclo || k > 0 ? C[(k + n - 1) % n] : null, b = ciclo || k < n - 1 ? C[(k + 1) % n] : null; const t0 = a ? un(sub(C[k], a)) : un(sub(b, C[k])), t1 = b ? un(sub(b, C[k])) : t0; const t = un([t0[0] + t1[0], t0[1] + t1[1], t0[2] + t1[2]]); const cs = Math.max(0.3, t[0] * t0[0] + t[1] * t0[1] + t[2] * t0[2]); const up = Math.abs(t[1]) > 0.95 ? [0, 0, 1] : [0, 1, 0]; const r = un(cruz(t, up)), u2 = cruz(r, t); if (i) d += Math.hypot(...sub(C[k], C[(i - 1) % n])); fr.push({ p: C[k], r, u: u2, e: 1 / cs, d }); }
+        const len = T.trim ? T.trim.len * comp / T.trim.h : T.tile ? T.tile.m[0] : d; const V = t => (T.trim ? mix(T.trim.v[0], T.trim.v[1], lim(t, 0.004, 0.996)) : t * comp / (T.tile ? T.tile.m[1] : comp)); const N1 = ciclo ? Math.max(1, Math.round(d / len)) / d : 1 / len;
+        for (const g of E.seg) for (let i = 0; i + 1 < m; i++) M.grade(2, 2, (a, j) => { const f = fr[i + a], e = E.q[g.i + j], nn = j ? g.nb : g.na; return [[0, 1, 2].map(k => f.p[k] + f.r[k] * e[0] * f.e + f.u[k] * e[1]), [0, 1, 2].map(k => f.r[k] * nn[0] + f.u[k] * nn[1]), f.d * N1, V(E.v[g.i + j]), 1]; }, null, cor); }); };
+    // (a cloth hung by its top edge at y, w × h, its face to ry; it stirs a little, more at its foot)
+    K.pano = function (q) { q = q || {}; const T = pinta(q); if (!T) return false; const cor = linCor(q.cor), w = q.w || (T.mural ? T.mural.m[0] : 1), h = q.h || (T.mural ? T.mural.m[1] : 2), c = Math.cos(q.ry || 0), s = Math.sin(q.ry || 0), am = q.ondas === undefined ? 0.03 : q.ondas, dob = q.dobras === undefined ? 0.025 : q.dobras; const fz = S.dado(ob.panos.length + 40) * 6.28;
+      ob.panos.push(1); return faz(() => { const M = malha(T.set, 'trama', true); M.pano = true; M.w = M.w || []; const nu = Math.max(6, Math.ceil(w / 0.14)), nv = Math.max(5, Math.ceil(h / 0.25)); const uv = T.mural ? T.mural.uv : T.trim ? [0, T.trim.v[0], w / T.trim.len, T.trim.v[1]] : [0, 0, w / T.tile.m[0], h / T.tile.m[1]];
+        M.grade(nu + 1, nv + 1, (i, j) => { const a = i / nu, b = j / nv, lx = (a - 0.5) * w, f = Math.sin(lx / 0.24 + fz) * dob * (0.4 + 0.6 * (1 - b)), fx = Math.cos(lx / 0.24 + fz) * dob / 0.24 * (0.4 + 0.6 * (1 - b)); M.w.push(am * (1 - b) * (1 - b), lx * 1.7 + fz, s, c); const n = [-fx, 0, 1], l = Math.hypot(fx, 1); return [[(q.x || 0) + lx * c + f * s, (q.y || 0) - h * (1 - b), (q.z || 0) - lx * s + f * c], [(n[0] * c + n[2] * s) / l, 0, (-n[0] * s + n[2] * c) / l], mix(uv[0], uv[2], a), mix(uv[1], uv[3], b), 0.9 + 0.1 * f / dob]; }, null, cor); }); };
+    // (the sun that comes in: through the windows of the sides told — all of them that have any)
+    K.fachos = function (q) { q = q || {}; ob.fachos = { lados: q.lados || Object.keys(S.lados), k: q.k === undefined ? 1 : q.k }; return true; };
+
+    // (the kit's other hands — js/sala-mais.js: the vaults, the arches, the slopes of an open roof, a piece at any tilt —: f(K, S, ob, tools))
+    for (const f of Sa.MAIS) f(K, S, ob, { faz, malha, pinta, acha, secao, cortes, lim, mix, linCor, pt, nor, lado, SOM });
+
+    // ------------------------------ the work ------------------------------
+    // (after the recipe: its work in order, then each mesh made, then each model's instances; the pictures handed to the card one a slice)
+    let fase = 0, it = null, minst = null; const THREE = TR(); const G0 = () => { if (!ob.grp) { const g = ob.grp = new THREE.Group(); g.name = 'sala'; g.matrixAutoUpdate = false; g.matrix.makeRotationY(S.yaw || 0); g.matrix.setPosition(S.o[0], S.o[1], S.o[2]); g.matrixWorldNeedsUpdate = true; } return ob.grp; };
+    const branca = g => { if (!g.attributes.color) { const n = g.attributes.position.count, c = new Uint8Array(n * 3).fill(255); g.setAttribute('color', new THREE.BufferAttribute(c, 3, true)); } return g; }; // (the contact shade is in the vertex's colour, and every noble mesh of a room reads it: a model has none — white)
+    const pic = m => { const R = G.Realm && G.Realm.renderer && G.Realm.renderer(); if (R && R.initTexture) for (const k of ['map', 'normalMap', 'aoMap']) if (m[k]) R.initTexture(m[k]); };
+    const pe = m => { m.receiveShadow = true; if (o.sombra) o.sombra(m, m.castShadow); m.matrixAutoUpdate = false; G0().add(m); ob.custo.chamadas++; };
+    function malhaPronta(M) { if (!M.I.length) return; const g = new THREE.BufferGeometry(); const n = M.P.length / 3; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(M.P), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(M.N), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(M.U), 2));
+      const c = new Uint8Array(n * 3); for (let i = 0; i < c.length; i++) c[i] = Math.round(lim(M.C[i], 0, 1) * 255); g.setAttribute('color', new THREE.BufferAttribute(c, 3, true)); g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(M.I) : new Uint16Array(M.I), 1)); g.computeBoundingSphere(); ob.geos.push(g); ob.custo.tri += M.I.length / 3;
+      const mt = matOf(povo, M.set, { corte: M.corte, precioso: S.precioso, dupla: M.dupla, vcor: true }); if (!mt) { ob.falta.add('figuras:' + M.set); return; } pic(mt); const m = new THREE.Mesh(g, mt); m.name = 'sala:' + M.set + '/' + M.corte; m.castShadow = M.sombra || !!M.pano; pe(m);
+      if (M.pano) { g.attributes.position.setUsage(THREE.DynamicDrawUsage); ob.panos.push({ g, base: new Float32Array(M.P), w: M.w }); } if (o.prova) (ob.dados = ob.dados || []).push(M); }
+    function instPronta(I) { const g = N.geo(povo, I.nome, I.lod === undefined ? ob.lod : I.lod), D = N.modelo(povo, I.nome); if (!g) return; branca(g); const mt = matOf(povo, D.set, { corte: I.corte, precioso: S.precioso, dupla: !!D.duplo, vcor: true }); if (!mt) { ob.falta.add('figuras:' + D.set); return; } pic(mt);
+      const m = new THREE.InstancedMesh(g, mt, I.list.length); const MT = new THREE.Matrix4(), CL = new THREE.Color(); I.list.forEach((q, k) => { MT.fromArray(q.m); m.setMatrixAt(k, MT); if (I.cor) m.setColorAt(k, CL.setRGB(q.cor[0], q.cor[1], q.cor[2])); }); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); m.name = 'sala:' + I.nome; m.castShadow = true; pe(m); I.m = m; ob.custo.tri += g.index.count / 3 * I.list.length; }
+    ob.anda = function (ms) { if (ob.pronto) return true; const t0 = performance.now(); let q; do {
+        if (fase === 0) { if (ob.fila.length) ob.fila.shift()(); else { fase = 1; ob.panos = []; it = [...ob.malhas.values()]; minst = [...ob.inst.values()]; } }
+        else if (it.length) malhaPronta(it.shift()); else if (minst.length) instPronta(minst.shift()); else { G0(); ob.pronto = true; }
+        q = performance.now() - t0; } while (!ob.pronto && q < ms); ob.ms += q; ob.fatia = Math.max(ob.fatia, q); return ob.pronto; };
+    ob.nivel = function (k) { k = k | 0; if (k === ob.lod) return; ob.lod = k; for (const I of ob.inst.values()) if (I.m && I.lod === undefined) { const g = N.geo(povo, I.nome, k); if (g) { ob.custo.tri += (g.index.count - I.m.geometry.index.count) / 3 * I.list.length; I.m.geometry = branca(g); } } };
+    ob.quadro = function (rdt, perto) { if (perto && ob.panos.length) { const t = performance.now() / 1000; for (const p of ob.panos) { const A = p.g.attributes.position, a = A.array, w = p.w; for (let i = 0, j = 0, k = 0; i < a.length; i += 3, j += 4, k++) { const d = w[j] * (Math.sin(t * 0.9 + w[j + 1]) + 0.5 * Math.sin(t * 1.7 + w[j + 1] * 0.6)); a[i] = p.base[i] + w[j + 2] * d; a[i + 2] = p.base[i + 2] + w[j + 3] * d; } A.needsUpdate = true; } } if (ob.ar) ob.ar.quadro(rdt, perto); };
+    ob.larga = function () { if (ob.grp && ob.grp.parent) ob.grp.parent.remove(ob.grp); for (const g of ob.geos) g.dispose(); for (const I of ob.inst.values()) if (I.m) I.m.dispose(); if (ob.ar) ob.ar.larga(); ob.geos = []; ob.fila = []; ob.grp = null; };
+    return ob;
+  };
+
+  // ------------------------------ the sun one sees: the shafts and their dust ------------------------------
+  // (a window the sun comes in at lights a slanting prism of the hall's air: on the qualities with a light in the air — Post3D's, that walks
+  // the sun's own picture of the shadows — the hall only tells it how much dust it holds (Sa.ar); on the one without, each prism is drawn, its
+  // light the length of it the eye looks through. The motes drift in the prisms on both. Only with the sun over the horizon, on the window's
+  // side, no roof of a neighbour before it: as strong as the sun is, nothing by night or under the rain)
+  const NV = 16, NG = 220; let ARM = null;
+  function solDe(S) { const R = G.Realm, sk = R && R.skyU, sun = R && R.sun; if (!sk || !sun) return null; const d = sk.sunDir.value; if (d.y < 0.03) return null; const w = G.S.weather || {}; const k = G.smooth(0.03, 0.14, d.y) * (1 - 0.92 * G.clamp(w.rain || 0, 0, 1)) * sun.intensity; if (k < 0.02) return null; const c = Math.cos(S.yaw), s = Math.sin(S.yaw);
+    return { d: [d.x * c - d.z * s, d.y, d.x * s + d.z * c], w: [d.x, d.y, d.z], cor: [sun.color.r * k, sun.color.g * k, sun.color.b * k] }; }
+  // (what stands over a place of the building itself, in the plan's own metres — above the room's floor —: nothing in a court or past its
+  // walls, else its eave: the window over the roof of the low rooms sees the sky, the one onto a neighbouring room does not)
+  function tetoEm(S, x, z) { const c = S.p.shell, r = c && c.r; if (!r || x < r[0] || x > r[2] || z < r[1] || z > r[3]) return 0; if (c.court && x > c.court[0] && x < c.court[2] && z > c.court[1] && z < c.court[3]) return 0; let h = 0, piso = 1e9; for (const l of S.p.levels) if (l.lv === S.lv) piso = l.y;
+    for (const m of S.p.rooms) { const q = m.r; if (x < q[0] - 0.3 || x > q[2] + 0.3 || z < q[1] - 0.3 || z > q[3] + 0.3) continue; if (m.open) return 0; const l = S.p.levels.find(k => k.lv === m.lv); if (l) h = Math.max(h, l.y + l.h - piso); } return h || (c.eave || 0) - piso; }
+  // (is there a roof between a window and the sun — this building's own, another's —, forty metres out)
+  function tapado(S, p, d) { const T = G.Space.TILE, occ = G.S.occ; const h = Math.hypot(d[0], d[2]); if (h < 0.02 || !occ) return false; const c = Math.cos(S.yaw), s = Math.sin(S.yaw), X = S.o[0] + p[0] * c + p[2] * s, Z = S.o[2] - p[0] * s + p[2] * c, Y = S.o[1] + p[1]; const n = Math.round(Math.sqrt(occ.length)); let was = 0;
+    for (let t = 0.9; t < 42; t += 0.7) { const wx = X + d[0] / h * t, wz = Z + d[2] / h * t; const x = Math.floor(wx / T), z = Math.floor(wz / T); if (x < 0 || z < 0 || x >= n || z >= n) return false; const id = occ[z * n + x]; if (!id || id === was) continue;
+      if (id === S.id) { if (tetoEm(S, wx - S.b.x * T, wz - S.b.y * T) > p[1] + d[1] / h * t) return true; continue; }
+      was = id; const b = G.S.buildings.get(id); const q = b && b.built && G.Build3D && G.Build3D.shellOf && G.Build3D.shellOf(b); if (!q) continue; let top = 0; for (const l of q.levels) top = Math.max(top, l.y + (l.h || 0)); if (G.Space.plinth(b).y0 + top > Y + d[1] / h * t) return true; } return false; }
+  function arMat(THREE) {
+    if (ARM) return ARM; const U = { uD: { value: new THREE.Vector3(0, -1, 0) }, uSol: { value: new THREE.Vector3(0, 1, 0) }, uCol: { value: new THREE.Color(0) }, uE: { value: new THREE.Vector3() }, uB: { value: new THREE.Vector3(7, 9, 5) } };
+    const facho = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, uniforms: U,
+      vertexShader: `attribute vec3 aO; attribute vec3 aU; attribute vec4 aS; uniform vec3 uD; varying vec3 vP; varying vec3 vO; varying vec3 vU; varying vec4 vS;
+void main() { vec3 c = aO + aU * (position.x * aS.x) + vec3(0.0, position.y * aS.y, 0.0); float L = (c.y - 0.03) / max(0.02, -uD.y); vP = c + uD * (position.z * min(L, 24.0)); vO = aO; vU = aU; vS = aS; gl_Position = projectionMatrix * modelViewMatrix * vec4(vP, 1.0); }`,
+      fragmentShader: `uniform vec3 uD; uniform vec3 uSol; uniform vec3 uCol; uniform vec3 uE; uniform vec3 uB; varying vec3 vP; varying vec3 vO; varying vec3 vU; varying vec4 vS;
+void corta(float a, float b, float lo, float hi, inout float t0, inout float t1) { if (abs(b) < 1e-5) { if (a < lo || a > hi) t1 = -1.0; return; } float x = (lo - a) / b, y = (hi - a) / b; t0 = max(t0, min(x, y)); t1 = min(t1, max(x, y)); }
+void main() {
+  vec3 n = vec3(-vU.z, 0.0, vU.x); float dn = max(1e-3, dot(uD, n)); vec3 r = normalize(vP - uE), q = uE - vO;
+  float s0 = dot(q, n) / dn, s1 = dot(r, n) / dn; vec3 a0 = q - uD * s0, a1 = r - uD * s1; float ax = dot(a0, vU), bx = dot(a1, vU), ay = a0.y, by = a1.y;
+  bool dentro = s0 > 0.0 && ax > 0.0 && ax < vS.x && ay > 0.0 && ay < vS.y; if (gl_FrontFacing == dentro) discard;
+  float t0 = 0.0, t1 = 60.0; corta(ax, bx, 0.0, vS.x, t0, t1); corta(ay, by, 0.0, vS.y, t0, t1); corta(s0, s1, 0.0, 40.0, t0, t1); corta(uE.x, r.x, -uB.x, uB.x, t0, t1); corta(uE.y, r.y, 0.0, uB.y, t0, t1); corta(uE.z, r.z, -uB.z, uB.z, t0, t1);
+  float l = t1 - t0; if (l <= 0.0) discard; float m = 0.0;
+  for (int i = 0; i < 4; i++) { float t = t0 + l * (float(i) + 0.5) / 4.0; float x = ax + bx * t, y = ay + by * t, s = s0 + s1 * t; float p = 0.03 + s * 0.016; m += smoothstep(0.0, p, min(x, vS.x - x)) * smoothstep(0.0, p, min(y, vS.y - y)) * exp(-s * 0.05); }
+  float c = dot(r, uSol), g = 0.5; float ph = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5);
+  gl_FragColor = vec4(uCol * (m * 0.25 * min(l, 3.5) * ph * vS.z), 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}` });
+    const po = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, uniforms: { uCol: { value: new THREE.Color(0) }, uScale: { value: 500 } },
+      vertexShader: `attribute float aK; uniform float uScale; varying float vK; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; float px = uScale * 0.011 / max(0.3, -mv.z); vK = aK * min(1.0, px * px / 2.2) * (1.0 - smoothstep(7.0, 13.0, -mv.z)) * smoothstep(0.35, 0.8, -mv.z); gl_PointSize = clamp(px, 1.5, 7.0); }`,
+      fragmentShader: `uniform vec3 uCol; varying float vK; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(uCol * vK * smoothstep(1.0, 0.1, d), 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}` });
+    return (ARM = { facho, po, U });
+  }
+  function fazAr(ob, q) {
+    const S = ob.S, THREE = TR(); const J = []; for (const k of q.lados) { const F = S.lados[k]; if (!F || F.aberto) continue; for (const v of F.vaos) if (v.tipo !== 'porta' && J.length < NV) { const m = (v.u0 + v.u1) / 2; J.push({ F, v, p: [F.o[0] + F.u[0] * m, v.y0 + (v.y1 - v.y0) * 0.7, F.o[1] + F.u[1] * m] }); } } if (!J.length) return null;
+    const M = arMat(THREE), g = new THREE.InstancedBufferGeometry(); const cx = new THREE.BoxGeometry(1, 1, 1); cx.translate(0.5, 0.5, 0.5); g.setAttribute('position', cx.attributes.position); g.setIndex(cx.index); const O = new Float32Array(NV * 3), Uu = new Float32Array(NV * 3), Sz = new Float32Array(NV * 4);
+    g.setAttribute('aO', new THREE.InstancedBufferAttribute(O, 3)); g.setAttribute('aU', new THREE.InstancedBufferAttribute(Uu, 3)); g.setAttribute('aS', new THREE.InstancedBufferAttribute(Sz, 4)); g.instanceCount = 0;
+    const facho = new THREE.Mesh(g, M.facho); facho.frustumCulled = false; facho.renderOrder = 3; facho.matrixAutoUpdate = false; facho.name = 'sala:facho'; facho.visible = false;
+    const gp = new THREE.BufferGeometry(), PP = new Float32Array(NG * 3), PK = new Float32Array(NG); gp.setAttribute('position', new THREE.BufferAttribute(PP, 3).setUsage(THREE.DynamicDrawUsage)); gp.setAttribute('aK', new THREE.BufferAttribute(PK, 1).setUsage(THREE.DynamicDrawUsage)); gp.setDrawRange(0, 0);
+    const po = new THREE.Points(gp, M.po); po.frustumCulled = false; po.renderOrder = 4; po.matrixAutoUpdate = false; po.name = 'sala:poeira'; po.visible = false; ob.grp.add(facho); ob.grp.add(po);
+    const A = { on: 0, k: q.k, S }; let t0 = -9, vis = []; const h = (i, k) => (G.hash(S.id, i * 7 + k, 919) % 4096) / 4096;
+    A.quadro = function (rdt, perto) {
+      const R = G.Realm, Q = R.Q(); const now = R.U.time.value; const sol = perto ? solDe(S) : null; A.on = 0; if (!sol) { facho.visible = po.visible = false; vis = []; t0 = -9; return; } const d = [-sol.d[0], -sol.d[1], -sol.d[2]];
+      if (Math.abs(now - t0) > 1.5) { t0 = now; vis = []; J.forEach(({ F, v, p }, j) => { const dn = d[0] * F.n[0] + d[2] * F.n[1]; if (dn < 0.06 || tapado(S, p, sol.d)) return;
+          // (the wall's thickness takes its part: what passes its outer edge and its inner one)
+          const t = 0.34 / dn, su = (d[0] * F.u[0] + d[2] * F.u[1]) * t, sy = d[1] * t; const u0 = Math.max(v.u0, v.u0 + su), u1 = Math.min(v.u1, v.u1 + su), y0 = Math.max(v.y0, v.y0 + sy), y1 = Math.min(v.y1, v.y1 + sy); if (u1 - u0 < 0.05 || y1 - y0 < 0.05) return; vis.push({ F, u0, u1, y0, y1, j }); }); }
+      let n = 0; for (const v of vis) { O[n * 3] = v.F.o[0] + v.F.u[0] * v.u0; O[n * 3 + 1] = v.y0; O[n * 3 + 2] = v.F.o[1] + v.F.u[1] * v.u0; Uu[n * 3] = v.F.u[0]; Uu[n * 3 + 1] = 0; Uu[n * 3 + 2] = v.F.u[1]; Sz[n * 4] = v.u1 - v.u0; Sz[n * 4 + 1] = v.y1 - v.y0; Sz[n * 4 + 2] = 1; n++; }
+      A.on = n; po.visible = n > 0; const desenha = n > 0 && !(Q.vlight | 0); facho.visible = desenha; if (!n) return;
+      if (desenha) { g.instanceCount = n; g.attributes.aO.needsUpdate = g.attributes.aU.needsUpdate = g.attributes.aS.needsUpdate = true; const U = M.U; U.uD.value.set(d[0], d[1], d[2]); U.uSol.value.set(sol.d[0], sol.d[1], sol.d[2]); U.uCol.value.setRGB(sol.cor[0], sol.cor[1], sol.cor[2]).multiplyScalar(0.02 * A.k); U.uB.value.set(S.W / 2, S.H, S.D / 2);
+        const cp = R.camera().position, c = Math.cos(S.yaw), s = Math.sin(S.yaw), ky = R.scene().scale.y, X = cp.x - S.o[0], Z = cp.z - S.o[2]; U.uE.value.set(X * c - Z * s, cp.y / ky - S.o[1], X * s + Z * c); }
+      const nP = (Q.detail ? NG : NG >> 1); for (let i = 0; i < nP; i++) { const v = vis[i % n], F = v.F; const u = v.u0 + (v.u1 - v.u0) * h(i, 1), y = v.y0 + (v.y1 - v.y0) * h(i, 2); const L = Math.min(18, (y - 0.05) / -d[1]), s = L * ((h(i, 3) + now * 0.0035 * (0.5 + h(i, 4))) % 1); const w = now * (0.12 + 0.14 * h(i, 5)) + h(i, 6) * 6.28;
+        PP[i * 3] = F.o[0] + F.u[0] * u + d[0] * s + Math.sin(w) * 0.09; PP[i * 3 + 1] = y + d[1] * s + Math.sin(w * 0.7 + 1) * 0.07; PP[i * 3 + 2] = F.o[1] + F.u[1] * u + d[2] * s + Math.cos(w * 0.9) * 0.09; PK[i] = (0.35 + 0.65 * h(i, 7)) * (0.55 + 0.45 * Math.sin(now * (0.5 + h(i, 8)) + i)) * (Math.abs(PP[i * 3]) < S.W / 2 && Math.abs(PP[i * 3 + 2]) < S.D / 2 ? 1 : 0); }
+      gp.setDrawRange(0, nP); gp.attributes.position.needsUpdate = gp.attributes.aK.needsUpdate = true; M.po.uniforms.uCol.value.setRGB(sol.cor[0], sol.cor[1], sol.cor[2]).multiplyScalar(0.3 * A.k); const cv = R.renderer().domElement; M.po.uniforms.uScale.value = cv.height * 0.5 * R.camera().projectionMatrix.elements[5];
+    };
+    A.larga = function () { cx.dispose(); g.dispose(); gp.dispose(); }; return A;
+  }
+  // (how much dust the air holds where the eye is — Post3D's light in the air asks —: null out of a noble hall with the sun in it)
+  let AR = null; Sa.ar = (X, Y, Z) => (AR && X > AR[0] && X < AR[2] && Z > AR[1] && Z < AR[3] ? AR[4] : null);
 
   // ------------------------------ the life of an open inside (build3d.js) ------------------------------
   // (o: the record of makeOpen — b, p, grp, shade. Until the people's pack is in, or on the leanest quality, or with no recipe: nothing, the
-  // inside as before)
+  // inside as before. The new rooms are made in slices of a frame, out of sight (o.salaN); whole, the furniture is made again without the
+  // pieces they draw, and in that same frame the one goes in and the other out (Sa.entra): the old inside is drawn until then)
+  Sa.FATIA = 3.5; // (milliseconds a frame)
   const nobre = b => !!(G.Nobre3D && G.Nobre3D.on() && RECEITAS.has(Sa.povoDe(b)));
   Sa.rooms = (b, p) => p.rooms.filter(m => Sa.receita(Sa.povoDe(b), m.fn));
-  Sa.due = function (o) { if (!nobre(o.b) || !Sa.rooms(o.b, o.p).length || !G.Nobre3D.want(Sa.povoDe(o.b))) return false; return !o.sala || o.sala.sig !== Sa.sigOf(o.b); };
-  // (does the noble room draw this piece of the plan — then the boxes and the models of the furniture leave it out: Sa.toma in its recipe's K)
-  Sa.owns = (o, it) => !!(o && o.sala && o.sala.toma.has(it.id));
-  Sa.make = function (o) { /* V2: the kit K, the rooms' recipes run, their meshes in o.sala.grp */ };
-  Sa.step = function (o) { /* V2: what moves with the frame — the shafts of the sun, the cloths, the level of the models */ };
-  Sa.drop = function (o) { if (!o.sala) return; const s = o.sala; o.sala = null; if (s.grp && s.grp.parent) s.grp.parent.remove(s.grp); for (const g of s.geos || []) g.dispose(); for (const m of s.inst || []) m.dispose(); };
+  Sa.due = function (o) { if (!nobre(o.b) || !Sa.rooms(o.b, o.p).length || !G.Nobre3D.want(Sa.povoDe(o.b))) return false; const sig = Sa.sigOf(o.b); if (o.salaErro === sig) return false; if (o.salaN && o.salaN.sig === sig) return !o.salaN.inteira; return !o.sala || o.sala.sig !== sig; };
+  // (does the noble room draw this piece of the plan — then the boxes and the models of the furniture leave it out: K.toma, K.item)
+  Sa.owns = (o, it) => { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); return !!(s && s.toma.has(it.id)); };
+  const larga = s => { if (!s) return; for (const ob of s.obras) ob.larga(); if (s.grp && s.grp.parent) s.grp.parent.remove(s.grp); };
+  // (a room's work begun: its recipe run — S told, K given —, nothing made yet)
+  Sa.comeca = function (b, p, m, o) { const S = Sa.sala(b, p, m), ob = Sa.obra(S.povo, S, o); Sa.receita(S.povo, m.fn)(S, ob.K); return ob; };
+  const VIDA = new Map(); // (the insides with noble rooms, by the building: for who waits to look)
+  Sa.make = function (o) {
+    VIDA.set(o.b.id, o);
+    const sig = Sa.sigOf(o.b); let bom = false;
+    G.tryRun('Sala3D', () => {
+      if (!o.salaN || o.salaN.sig !== sig) { larga(o.salaN); o.salaN = null; const s = { sig, obras: [], toma: new Set(), grp: new (TR().Group)(), inteira: false, k: 0 }; s.grp.name = 'salas'; s.grp.matrixAutoUpdate = false; o.salaN = s;
+        for (const m of Sa.rooms(o.b, o.p)) s.obras.push(Sa.comeca(o.b, o.p, m, { sombra: (q, cast) => { if (o.shade) o.shade(q); q.castShadow = cast; }, lod: Math.max(0, o.lod) })); }
+      const s = o.salaN; while (s.k < s.obras.length) { const ob = s.obras[s.k]; if (!ob.anda(Sa.FATIA)) { bom = true; return; } for (const id of ob.toma) s.toma.add(id); if (ob.fachos) ob.ar = fazAr(ob, ob.fachos); s.grp.add(ob.grp); s.k++; if (s.k < s.obras.length) { bom = true; return; } }
+      s.inteira = true; o.itemsDue = true; bom = true; });
+    if (!bom) { larga(o.salaN); o.salaN = null; o.salaErro = sig; } // (counted by tryRun; the inside as before, not tried again until something changes)
+  };
+  // (the furniture has just been made without what the new rooms draw: the new ones in, the old ones out)
+  Sa.entra = function (o) { const s = o.salaN; if (!s || !s.inteira) return; larga(o.sala); o.sala = s; o.salaN = null; o.grp.add(s.grp); };
+  Sa.step = function (o, rdt) {
+    const s = o.sala; if (!s) return; if (!nobre(o.b)) { Sa.drop(o); o.itemsDue = true; return; }
+    const perto = o.lod === 0, v = G.Possess && G.Possess.body && G.Possess.body(); const aqui = !v || v.inside === o.b.id; if (aqui) AR = null;
+    // (the hall the eye is in — or the nearest of them — is the one its gold and its marble reflect: Nobre3D's photograph of it)
+    if (perto && G.Nobre3D.sonda) { const e = G.Realm.camera().position; let q = null, d0 = 1e9; for (const { S } of s.obras) { const X = e.x - S.o[0], Z = e.z - S.o[2], c = Math.cos(S.yaw), t = Math.sin(S.yaw); const d = Math.hypot(Math.max(0, Math.abs(X * c - Z * t) - S.W / 2), Math.max(0, Math.abs(X * t + Z * c) - S.D / 2)); if (d < d0) { d0 = d; q = S; } } if (q) G.Nobre3D.sonda(o, q); }
+    for (const ob of s.obras) { ob.nivel(perto ? 0 : 1); ob.quadro(rdt || 0, perto); if (aqui && ob.ar && ob.ar.on) { const r = ob.S.area, T = G.Space.TILE, X0 = o.b.x * T, Z0 = o.b.y * T; AR = [X0 + r[0] - 0.4, Z0 + r[1] - 0.4, X0 + r[2] + 0.4, Z0 + r[3] + 0.4, ob.ar.k]; } }
+  };
+  Sa.drop = function (o) { if (VIDA.get(o.b.id) === o) VIDA.delete(o.b.id); larga(o.sala); larga(o.salaN); o.sala = o.salaN = null; AR = null; };
+  // (a building's noble rooms whole and drawn, or none to make: for who waits to look — the photos, a proof)
+  Sa.pronta = function (b, p) { if (!nobre(b) || !Sa.rooms(b, p).length) return true; const o = VIDA.get(b.id); return !!o && !o.salaN && (o.salaErro === Sa.sigOf(b) || !!(o.sala && o.sala.sig === Sa.sigOf(b))); };
+  // (does the noble room drawn leave this thing of the inside out — a rug on its pavement, a hanging over its painted wall: Dentro3D asks)
+  Sa.tira = function (o, t) { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); if (!s || !((t.k === 'tapete' && t.on === 'chao') || t.k === 'tapecaria')) return false; return s.obras.some(ob => { const m = ob.S.m, r = m.r; return (m.lv || 0) === (t.lv || 0) && t.x > r[0] - 0.1 && t.x < r[2] + 0.1 && t.z > r[1] - 0.1 && t.z < r[3] + 0.1; }); };
+  G.worldHooks.push(() => { AR = null; VIDA.clear(); });
 })(window.G);

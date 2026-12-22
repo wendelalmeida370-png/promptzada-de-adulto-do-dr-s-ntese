@@ -296,7 +296,7 @@
     // (and a flight of another building, at the point — an open ground's, with no wall round it: the rostra of a square —, as
     // solid: taken only from within its building, at its foot; never where the feet land climbing up to it — L-411)
     if (ins && ins.b !== (b && b.inB)) for (const q of ins.p.stairs) { if (q.kind === 'degraus' || q.lv0 !== ins.lv) continue; if (inBox(flightCells(q.r), ins.x, ins.z)) return 'stair'; }
-    if (ins) { if (!ins.walk) return ins.shell ? 'wall' : 'building'; return ins.y > feet + TUNE.stepUp ? 'ledge' : null; }
+    if (ins) { if (!ins.walk) return ins.shell ? 'wall' : 'building'; return ins.y > feet + (ins.p.estrados ? G.Interiors.BODY.step + 0.02 : TUNE.stepUp) ? 'ledge' : null; } // (a hall with a dais: walked up by its steps, its edge only with the jump — the plan's own rule for a step, D-1220)
     const s = G.Space.surface(X, Z);
     // (water the world does not walk — the sea, a lake, a deep river — is no wall to a body that swims: in it goes)
     if (!s.walk && !(s.kind === 'deep' && b && b.caps && b.caps.swim)) return s.kind;
@@ -333,7 +333,7 @@
   function pieceDepth(X, Z, raw) {
     const B = b.inB, p = b.inP, L = TL(), r = TUNE.radius; const x = X - B.x * L, z = Z - B.y * L; let worst = 0;
     for (const it of p.items) {
-      if (it.lv !== b.lv || it.niche) continue; const slack = raw ? 0 : it.h < TUNE.pieceLowH ? TUNE.pieceLow : TUNE.pieceSlack;
+      if (it.lv !== b.lv || it.niche || it.piso) continue; const slack = raw ? 0 : it.h < TUNE.pieceLowH ? TUNE.pieceLow : TUNE.pieceSlack;
       // (a piece in parts — the masonry counter in an L, D-721 — is its arms: the keeper stands inside the L, the body too)
       for (const R of (it.parts && it.parts.length ? it.parts : [it.r])) {
         if (x < R[0] - r || x > R[2] + r || z < R[1] - r || z > R[3] + r) continue;

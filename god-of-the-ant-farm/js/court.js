@@ -387,7 +387,7 @@
   // (the places of the audience as the plan's table has them — the pieces' and the marks', M2's standing places before the throne
   // being marks, which In.slots does not see —; the throne's seat the ruler's)
   const tableOf = b => { const In = In_(); return In && In.table ? In.table(b) : null; };
-  const throneOf = b => { const t = tableOf(b); return t ? t.items.find(it => it.kind === 'trono') || null : null; };
+  const throneOf = b => { const t = tableOf(b); return t ? t.items.find(it => it.kind === 'trono' || (In_().ITEMS[it.kind] || {}).as === 'trono') || null : null; };
   const audRoom = b => { const t = tableOf(b); if (!t) return 0; let n = 0; for (const u of Co.AUD_USES) n += (t.byUse.get(u) || []).length; return n - 1; };
   Co.audRoom = audRoom; // (for the proofs)
   Co.audiencia = function (f, why) {

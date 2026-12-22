@@ -42,6 +42,8 @@ const HOURS = (process.env.HOURS || '10,21.5').split(',').map(Number); const CAM
   }, { Q: process.env.Q || 'alta', W, CASES: process.env.CASES || '' });
   console.log(JSON.stringify(info));
   if (info.err) { await browser.close(); console.log('FALHOU: ' + info.err); process.exit(1); }
+  // (the noble art of each people — G.Nobre3D's packs, their pictures decoded — in before the first photo: D-1200)
+  await page.waitForFunction(ids => { const N = G.Nobre3D; if (!N || !N.on()) return true; let all = true; for (const id of ids) { const v = G.Sala3D.povoDe(G.S.buildings.get(id)); if (N.FEITOS.includes(v) && !N.want(v)) all = false; } return all; }, info.cases.map(c => c.id), { polling: 200, timeout: 120000 }).catch(() => errs.push('o pacote da arte nobre não chegou'));
   for (const c of info.cases) for (const hour of HOURS) {
     await page.setViewportSize(SMALL);
     const st = await page.evaluate(o => {
@@ -60,8 +62,8 @@ const HOURS = (process.env.HOURS || '10,21.5').split(',').map(Number); const CAM
       G.Avatar.attach(body, 0); G.Cam3D.attach(G.Avatar.pos(), 0); S.time = o.hour / 24; if (G.Atmos.flush) G.Atmos.flush();
       const LZ = G.Luz3D, b0 = LZ ? LZ.BUDGET : 0; if (LZ) LZ.BUDGET = 400; let nf = 0;
       const baked = () => { const q = LZ && LZ.state ? LZ.state(b.id) : null; return !LZ || !!(q && q.sig && !q.jsig); };
-      try { while (nf < o.frames && (nf < 24 || !baked())) { G.Main.frameFor(33); nf++; } } finally { if (LZ) LZ.BUDGET = b0; }
-      window.__shot = { id: b.id, lv, r, door, th: [tx, tz], at, along, h: l ? l.h : 3, nf, baked: baked(), rooms: p.rooms.map(m => m.fn) };
+      try { while (nf < o.frames && (nf < 24 || !baked() || !(G.Sala3D && G.Sala3D.pronta ? G.Sala3D.pronta(b, p) : true))) { G.Main.frameFor(33); nf++; } } finally { if (LZ) LZ.BUDGET = b0; }
+      window.__shot = { id: b.id, lv, r, door, th: [tx, tz], at, along, h: l ? l.h : 3, nf, baked: baked(), nobre: G.Sala3D && G.Sala3D.pronta ? G.Sala3D.pronta(b, p) : null, rooms: p.rooms.map(m => m.fn) };
       // (a chuva não cai debaixo de um teto, L-2490: com o temporal posto só no desenho, as gotas — os riscos do FX3D — dentro da sala)
       { const w = S.weather || (S.weather = {}), r0 = w.rain; w.rain = 0.9; try { for (let k = 0; k < 3; k++) G.Main.frameFor(33); } finally { w.rain = r0; }
         const X0 = b.x * TL + r[0], X1 = b.x * TL + r[2], Z0 = b.y * TL + r[1], Z1 = b.y * TL + r[3], Y0 = Sp.plinth(b).y0 + (l ? l.y : 0), Y1 = Y0 + (l ? l.h : 3); let inn = 0, all = 0;
@@ -70,7 +72,7 @@ const HOURS = (process.env.HOURS || '10,21.5').split(',').map(Number); const CAM
         G.Main.frameFor(33); window.__shot.gotas = [inn, all]; }
       return window.__shot;
     }, Object.assign({ hour, frames: +process.env.FRAMES || 200 }, c));
-    console.log(JSON.stringify({ civ: c.civ, t: c.t, hour, quadros: st.nf, assada: st.baked, sala: st.r.map(x => +x.toFixed(1)), pe: st.h, gotas: st.gotas }));
+    console.log(JSON.stringify({ civ: c.civ, t: c.t, hour, quadros: st.nf, assada: st.baked, nobre: st.nobre, sala: st.r.map(x => +x.toFixed(1)), pe: st.h, gotas: st.gotas }));
     if (st.gotas && st.gotas[0]) errs.push(`${c.civ} ${c.t}: chove dentro da sala — ${st.gotas[0]} de ${st.gotas[1]} gotas debaixo do teto (L-2490)`);
     await page.setViewportSize(BIG);
     for (const cam of CAMS) {
