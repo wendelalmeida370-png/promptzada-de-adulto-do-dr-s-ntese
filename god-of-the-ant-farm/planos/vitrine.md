@@ -75,7 +75,7 @@ G.Nobre3D.receive('grego', {
 - **`trims`** — faixas horizontais de uma figura que se repete ao longo de u: `v` de baixo a cima, `h` a altura em metros, `len` os
   metros de uma repetição. **v = 0 é o pé da figura** (o `flipY` do three).
 - **`tiles`** — a figura inteira se repete a cada `m` metros. **`murais`** — um retângulo da figura, com o seu tamanho em metros.
-- **O orçamento de um povo:** 10 MB de arquivo ao todo (salão, conselho, fachada). Trono ≤ 20 mil triângulos; coluna inteira ≤ 9
+- **O orçamento de um povo:** 14 MB de arquivo ao todo (salão, conselho, fachada, templo; D-1288). Trono ≤ 20 mil triângulos; coluna inteira ≤ 9
   mil; estátua ≤ 12 mil; os outros ≤ 6 mil. A sala inteira ≤ 350 mil triângulos e ≤ 45 chamadas de desenho.
 
 ## 4. O material nobre — `G.Nobre3D` (V1)
@@ -117,6 +117,7 @@ em −z, a frente (a porta) em +z, `S.lados.fundo|frente|esq|dir` com as abertur
 | `K.bloco(r3, { trim, tile, cor })`, `K.torno(perfil, o)`, `K.varre(perfil, caminho, o)` | as formas simples feitas no jogo |
 | `K.pano({ mural, x, y, z, ry, w, h, ondas })` | o pano que pende e mexe de leve |
 | `K.fachos()` | o sol que entra pelas janelas em fachos de luz com poeira, só quando ele entra mesmo |
+| `K.porta(vao, nome, { duas })`, `K.portas({ folha, grande })` | a folha nobre de uma porta da sala no lugar da tábua (D-1283): o motor a pendura nos gonzos da porta do mundo e a vira com ela, do tamanho do vão, em duas folhas num vão de mais de 1,7 m. **Toda sala nobre já a tem sem pedir**, com os modelos `folha-dentro` (as de dentro, 1,2 × 2,6 m) e `porta-folha` (as grandes, 1,2 × 4,2 m: a mesma da fachada); a receita só chama para trocar uma (`K.porta(v, nome)`) ou para não as querer (`K.portas(false)`) |
 
 Tudo o que não é modelo é juntado por material (uma malha por jogo de figuras e modo de corte), com a cor do vértice para a sombra
 dos cantos. `Sa.make` trabalha por fatias: nenhum quadro pára mais que alguns milissegundos. `Sa.step`: o pano, o facho, o nível. As
@@ -169,12 +170,17 @@ Pronto quando: as plantas dos seis povos nos três tamanhos passam no validador 
   a fachada nobre (o pórtico, as colunas, o frontão, a escadaria, as portas, as estátuas) no lugar da massa do quarteirão
   (os cortes do `build3d.js` tiram a de antes), com dois níveis; de longe, a de hoje. `F` é o quadro de fora: os lados para
   fora, as aberturas, as colunas da forma, a escadaria, os beirais e as empenas, os corpos do prédio.
-  O que `F` traz está dito no topo do `Fa.fora` (`js/fachada3d.js`): `F.lados` com os nomes em `F.corpo`, `F.patio` e `F.podio` (servem
+  O que `F` traz está dito no topo do `Fa.fora` (`js/fachada3d.js`): `F.lados` com os nomes em `F.corpo`, `F.patio`, `F.podio` e `F.volta` (as paredes
+  todas: uma linha que dá a volta é pedida uma vez só, com ela, ou as quinas não se acham; servem
   no `K.parede`, `K.linha` e `K.moldura` como os lados de uma sala), `F.colunas`, `F.degraus`, `F.portais`, `F.telhados`, `F.empenas`,
   `F.frontao`, `F.cornijas`, `F.entablamentos`, `F.itens`, `F.roupa`, `F.els`. **O que a receita desenha no lugar da peça de hoje, ela
   toma** (`K.toma(F.colunas)`, `K.toma(F.roupa)`…); o que não toma continua. Quem reveste as paredes toma a `F.roupa` (os caixilhos de
   hoje saltam até 16 cm). As folhas de uma porta vão pelo `K.folha` / `K.folhas`. De longe (`F.longe`) a receita roda outra vez, com o
   kit mais simples, e pode deixar de fora as miudezas — mas toma as mesmas peças. `node qa/visual/fachada.js PASTA_DO_JOGO` confere.
+- **Os fogos da entrada** (D-1285): de noite a fachada vive do fogo. A receita põe uma bacia sobre uma base do seu povo de cada lado
+  da escada, onde ninguém anda, e diz onde fica a borda dela — `K.fogo([x, y, z], { r: o raio, alto: a altura das chamas })`, no
+  quadro de `F`; o motor a acende (só no escuro, com alguém acordado no palácio e a lenha do povo: a mesma causa do braseiro de
+  Estado do salão) e o `fx3d.js` desenha as brasas, as línguas, as faíscas e a luz que sobe pela parede. A receita nunca acende nada.
 
 ## 8. A barra da arte (a lista da crítica)
 

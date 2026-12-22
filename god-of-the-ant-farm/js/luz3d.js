@@ -84,17 +84,24 @@
     braseira: { forca: 0.34, raio: 4, cor: [1, 0.44, 0.19], tremor: 0.05, chama: 0.2, kind: 'braseira' },
   };
   L.LAMPS = LAMPS;
+  // (the wide fires — the brazier of state, the round hearth of the first cities, the long one of the north —: not a point but a bed of
+  // embers with its tongues over it. r: its radius (a round one), or w and d its sides, as shares of the piece's; y: the embers' top, a share
+  // of its height; n and alto: how many tongues and how tall (m); queda and real: how its real light falls and how strong it is — a wide
+  // fire's light grows slowly near it and carries far: the marble at arm's length of a basin of fire is lit, never burnt white — D-1247)
+  const LEITO = L.LEITO = { 'braseiro-estado': { r: 0.34, y: 0.97, n: 7, alto: 0.62, queda: 1.35, real: 3.4 }, 'lar-redondo': { r: 0.32, y: 0.46, n: 12, alto: 0.9, queda: 1.3, real: 5 },
+    'fogo-comprido': { w: 0.86, d: 0.5, y: 0.5, n: 11, alto: 0.7, queda: 1.3, real: 4.6 } };
+  const leito = (it, dy) => { const q = LEITO[it.kind]; if (!q) return null; const r = q.r ? q.r * Math.min(it.w, it.d) : 0; return { r, w: r ? r * 2 : q.w * it.w, d: r ? r * 2 : q.d * it.d, ry: it.ry || 0, y: it.h * q.y - dy, n: q.n, alto: q.alto, queda: q.queda, real: q.real }; };
   L.sources = function (b, p) {
     const out = []; if (!b || !p || !p.items) return out;
     const At = G.Atmos; const fire = At && At.fire ? At.fire(b) : null; const lit = At && At.lit ? At.lit(b) : false;
     const lvY = lv => { const l = p.levels.find(q => q.lv === lv); return l ? l.y : 0; };
     for (const it of p.items) {
       if (it.fire) { if (!fire) continue; const k = (FIRE_K[it.kind] || 0.5) * (fire.k || 1);
-        out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + Math.min(it.h, 0.6), z: it.z, lv: it.lv, forca: k, raio: 7 + 3 * k, cor: HEARTH, tremor: 0.12, why: fire.why, kind: it.kind, id: it.id, fire: 1 }); continue; }
+        out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + Math.min(it.h, 0.6), z: it.z, lv: it.lv, forca: k, raio: 7 + 3 * k, cor: HEARTH, tremor: 0.12, why: fire.why, kind: it.kind, id: it.id, fire: 1, leito: leito(it, Math.min(it.h, 0.6)) }); continue; }
       const lp = LAMPS[it.kind]; if (!lp || !lp.peca || !lit) continue;
       // (the stand burns what its people burns in it — its oil, its candle, its embers —, or it is dark: L-2252; the altar's flame as before)
-      const q = At && At.luzPeca ? At.luzPeca(b, it.kind) : undefined; if (q === null) continue; const lm = (q && LAMPS[q.luz]) || lp;
-      out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + it.h + (Number.isFinite(lm.y) ? lm.y : lp.y), z: it.z, lv: it.lv, forca: lm.forca, raio: lm.raio, cor: lm.cor, tremor: lm.tremor, why: q ? q.why : 'acordado', kind: lm.kind || it.kind, id: it.id, fire: 0, chama: lm.chama || 0, luz: q ? q.luz : it.kind });
+      const q = At && At.luzPeca ? At.luzPeca(b, it.kind) : undefined; if (q === null) continue; const lm = (q && LAMPS[q.luz]) || lp; const sobe = Number.isFinite(lm.y) ? lm.y : lp.y;
+      out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + it.h + sobe, z: it.z, lv: it.lv, forca: lm.forca, raio: lm.raio, cor: lm.cor, tremor: lm.tremor, why: q ? q.why : 'acordado', kind: lm.kind || it.kind, id: it.id, fire: 0, chama: lm.chama || 0, luz: q ? q.luz : it.kind, leito: leito(it, it.h + sobe) });
     }
     // (the decoration's lamps and candles, P5: in the lot's frame, each with its cause; on the storey whose floor is under it — the flame
     // it is (kind, chama) and its light (luz) the G.Luz3D.LAMPS's, D-1012)
@@ -122,6 +129,7 @@
   // the openings of a plan the sky comes in through: every window, arch and open way of a wall with the open air on one side
   // (the street, a court open to the sky), and every door of one standing open (open: the doors' ids, a set) — each cut in
   // patches of half a metre or so, on the room's face of the wall: [x, y, z, area, nx, nz (into the room), lv]
+  L.LANTERN = 1.8; // (a lantern's sky: 0.7 of it past the cap and the posts — and drawn 2.6 times stronger than the sum gives, for the eye to find the hall lit by it)
   function skyPatches(p, open, court) {
     const g = p.grid, n = g.n, cs = g.cs, K = C(); const out = [];
     const at = (lv, x, z) => { const lg = g.lv[lv]; const i = Math.floor(x / cs), j = Math.floor(z / cs); if (!lg || i < 0 || j < 0 || i >= n || j >= n) return K.OUT; return lg[j * n + i]; };
@@ -138,6 +146,12 @@
       for (let u = 0; u < nu; u++) { const s = -h.w / 2 + h.w * (u + 0.5) / nu; const x = cx + tx * s + nx * w.t / 2, z = cz + tz * s + nz * w.t / 2;
         for (let v = 0; v < nv; v++) out.push([x, y0 + h.h * (v + 0.5) / nv, z, a, nx, nz, w.lv, u]); }
     }
+    // (the lantern over a hall's hearth — p.lanternas, D-1245: the opening in patches at its lower rim, looking down (the ninth number, the
+    // normal's y). What comes in at the lantern's open sides goes down its shaft, less the deeper it is; the plan is the volume's key, so
+    // the lantern needs no word in its signature)
+    for (const q of p.lanternas || []) { const m = p.rooms[q.room], W0 = q.r[2] - q.r[0], D0 = q.r[3] - q.r[1], A0 = W0 * D0; if (!m) continue;
+      const k = Math.min(1, (W0 + D0) * (q.yc - q.y1) / A0) * L.LANTERN / (1 + 0.25 * (q.y1 - q.y) / Math.min(W0, D0)); const n0 = 3;
+      for (let i = 0; i < n0; i++) for (let j = 0; j < n0; j++) out.push([q.r[0] + W0 * (i + 0.5) / n0, q.y, q.r[1] + D0 * (j + 0.5) / n0, A0 * k / (n0 * n0), 0, 0, m.lv, i, -1]); }
     return out;
   }
   // a job baking a plan's volume a piece at a time: step(ms) works its columns until the time is up — true once done — and its
@@ -161,6 +175,10 @@
     const storeyAt = (y, x, z) => { let s = null; for (const l of lvs) { if (y < l.y - 0.02) break; const c = s && y < s.y + s.h ? cell(l.lv, x, z) : K.FLOOR; if (c !== K.VOID && c !== K.OUT) s = l; } return s; };
     const capOf = l => (l === top ? yhi : l.y + l.h);
     const patches = skyPatches(p, open, court);
+    // (the shaft of a lantern, from its rim to its cap: its own light, the sky's, stronger the nearer the sill — what a face of it, read a
+    // little into the shaft, shows; and what it throws back goes down into the hall with the rest)
+    const SH = (p.lanternas || []).map(q => [q.r[0] - vs * 0.5, q.r[1] - vs * 0.5, q.r[2] + vs * 0.5, q.r[3] + vs * 0.5, q.y, q.y1, q.yc]);
+    const shaft = (x, y, z) => { for (const q of SH) if (x > q[0] && x < q[2] && z > q[1] && z < q[3] && y > q[4] && y < q[6]) return 0.09 + 0.2 * Math.min(1, (y - q[4]) / (q[5] - q[4])); return 0; };
     // (the line of sight over a storey's plan, from (x0, z0) to (x1, z1): no wall, no outside cell between — the last cells at
     // the far end forgiven, where the opening or the hearth itself stands)
     const seen = (lv, x0, z0, x1, z1, slack) => { const lg = g.lv[lv]; if (!lg) return false; const d = Math.hypot(x1 - x0, z1 - z0); const m = Math.max(1, Math.ceil(d / (cs * 0.6)));
@@ -178,6 +196,7 @@
       const losP = new Map(), losF = new Map();
       for (let j = 0; j < ny; j++) {
         const y = ylo + (j + 0.5) * vy; const v = idx(i, j, k); const l = storeyAt(y, x, z);
+        const po = SH.length ? shaft(x, y, z) : 0; if (po) { kind[v] = 1; sky[v] = po; continue; }
         if (!l) { kind[v] = 0; continue; }
         const c = cell(l.lv, x, z);
         if (inCourt && !(l.lv > 0 && INSIDE(c))) { kind[v] = 0; continue; }
@@ -187,7 +206,7 @@
         if (!INSIDE(c)) { kind[v] = 0; continue; }
         kind[v] = 1;
         let E = 0; for (let q = 0; q < patches.length; q++) { const P = patches[q]; if (P[6] !== l.lv) continue;
-          const dx = x - P[0], dy = y - P[1], dz = z - P[2]; const dd = dx * dx + dy * dy + dz * dz + 0.04; const cos = (dx * P[4] + dz * P[5]) / Math.sqrt(dd); if (cos <= 0.02) continue;
+          const dx = x - P[0], dy = y - P[1], dz = z - P[2]; const dd = dx * dx + dy * dy + dz * dz + 0.04; const cos = (dx * P[4] + dz * P[5] + (P[8] ? dy * P[8] : 0)) / Math.sqrt(dd); if (cos <= 0.02) continue;
           const e = P[3] * cos / (Math.PI * dd); if (e < 2e-5) continue;
           const key = l.lv * 4096 + q; let s = losP.get(key); if (s === undefined) { s = seen(l.lv, x, z, P[0] - P[4] * 0.05, P[2] - P[5] * 0.05, 0); losP.set(key, s); } if (s) E += e; }
         sky[v] = E;

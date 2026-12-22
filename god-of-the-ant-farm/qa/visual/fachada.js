@@ -6,6 +6,8 @@
 //   f3  nada sobra na cena depois do clear, do mundo novo e do prédio que some; toda forma feita é devolvida
 //   f4  sem fachada o desenho do quarteirão é o mesmo de antes, vértice por vértice; a parada do olho (stoneAt) não muda com ela
 //   f5  as receitas `fora` que existirem, com o seu pacote: nada falta, e o orçamento (160 mil triângulos de perto, 40 mil no segundo nível)
+//   f6  os fogos da entrada (K.fogo, D-1285): a bacia que a receita põe arde de noite, com alguém acordado no palácio e lenha do povo — e só
+//       assim —, no lugar dela, virada para os quatro lados; some com a fachada
 //   node qa/visual/fachada.js [PASTA_DO_JOGO]     (com a pasta, as receitas e os pacotes dela: para um ateliê) — ONLY=f1,f2
 'use strict';
 const fs = require('fs'), path = require('path'); const F0 = require('./fidelidade-lib.js'); const { G, THREE, scene } = F0.load(); const JOGO = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -33,7 +35,7 @@ parte('f1', 'o F dos palácios, seis povos, quatro lados', () => {
     let casca = 0; for (const h of S.holes) { const w = S.byId.get(h.wall); if (h.kind !== 'janela') continue; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), X = b.x * T + w.a[0] + (w.b[0] - w.a[0]) * h.at / L, Z = b.y * T + w.a[1] + (w.b[1] - w.a[1]) * h.at / L; const l = S.levels.find(q => q.lv === w.lv); casca++;
       const y = l.y + h.sill - F.risco.Hp; const ha = F.corpo.some(k => { const V = F.lados[k]; return V.vaos.some(v => { const q = mundo(F, [V.o[0] + V.u[0] * (v.u0 + v.u1) / 2, V.o[1] + V.u[1] * (v.u0 + v.u1) / 2]); return Math.hypot(q[0] - X, q[1] - Z) < w.t / 2 + 0.06 && Math.abs(v.y0 - y) < 0.02 && Math.abs(v.y1 - v.y0 - h.h) < 0.02 && Math.abs(v.u1 - v.u0 - h.w) < 0.02; }); }); ok(ha, `${nm}: a janela da casca em ${X.toFixed(1)}, ${Z.toFixed(1)} não está no F`); }
     const meus = F.corpo.reduce((a, k) => a + F.lados[k].vaos.filter(v => v.tipo === 'janela').length, 0); if (tipo !== 'palacio_colossal') ok(meus === casca, `${nm}: ${meus} janelas no F, ${casca} na casca`); vaos += meus;
-    ok(F.degraus.length === F.risco.treads.length && F.escada, nm + ': os degraus'); ok(F.colunas.length === F.risco.cols.reduce((a, c) => a + c.pts.length, 0), nm + ': as colunas'); ok(F.portais.length > 0, nm + ': sem portal'); ok(F.telhados.length === (/egipcio|asteca/.test(povo) ? 0 : F.risco.alas.length), nm + ': os telhados');
+    ok(F.degraus.length === F.risco.treads.length && F.escada, nm + ': os degraus'); ok(F.colunas.length === F.risco.cols.reduce((a, c) => a + c.pts.length, 0), nm + ': as colunas'); ok(F.roupa.ids.length === (/egipcio|asteca/.test(povo) ? 1 + 2 * F.risco.alas.length + (povo === 'asteca' ? 1 : 0) : 1), nm + ': as faixas pintadas na roupa: ' + F.roupa.ids.join(' ')); ok(F.portais.length > 0, nm + ': sem portal'); ok(F.telhados.length === (/egipcio|asteca/.test(povo) ? 0 : F.risco.alas.length), nm + ': os telhados');
     ok(Math.abs(Math.sqrt((F.o[0] - (b.x + b.w / 2) * T) ** 2 + (F.o[2] - (b.y + b.h / 2) * T) ** 2)) < 0.01, nm + ': fora do meio do lote'); ok(JSON.stringify(Fa.fora(b).lados) === JSON.stringify(F.lados), nm + ': o F muda de uma vez para outra'); }
   return `${faces} faces, ${vaos} janelas`;
 });
@@ -95,10 +97,21 @@ parte('f4', 'sem fachada, o de antes; e o que é sólido não muda', () => {
 parte('f5', 'as receitas `fora` e o seu orçamento', () => {
   const ditas = []; if (process.argv[2]) for (const p of POVOS) { const f = path.join(JOGO, 'js', `sala-${p}.js`); if (fs.existsSync(f)) (0, eval)(fs.readFileSync(f, 'utf8')); }
   N.init(THREE, R3); const m = new THREE.MeshBasicMaterial();
-  for (const povo of POVOS) { if (!Sa.receita(povo, 'fora')) continue; for (const f of fs.readdirSync(path.join(JOGO, 'js')).filter(f => f === `nobre-${povo}.js` || f.startsWith(`nobre-${povo}-p`)).sort((a, c) => a.length - c.length)) (0, eval)(fs.readFileSync(path.join(JOGO, 'js', f), 'utf8'));
+  for (const povo of POVOS) { if (!Sa.receita(povo, 'fora')) continue; for (const f of fs.readdirSync(path.join(JOGO, 'js')).filter(f => f === `nobre-${povo}.js` || f.startsWith(`nobre-${povo}-`)).sort((a, c) => a.length - c.length)) (0, eval)(fs.readFileSync(path.join(JOGO, 'js', f), 'utf8'));
     for (const tipo of ['palacio', 'grande_palacio', 'palacio_colossal']) for (const s of ['S', 'W']) { F0.blank(); const b = poe(tipo, povo, s); const q = [0, 1].map(lod => { const c = Fa.comeca(b, { lod, mat: () => m }); for (const ob of c.obras) while (!ob.anda(1000)); const r = { tri: c.obras.reduce((a, o) => a + o.custo.tri, 0), ch: c.obras.reduce((a, o) => a + o.custo.chamadas, 0), falta: c.obras.flatMap(o => [...o.falta]), toma: [...c.toma].sort().join(',') }; for (const o of c.obras) o.larga(); return r; });
       ok(!q[0].falta.length, `${povo} ${tipo}: falta ${q[0].falta.join(', ')}`); ok(q[0].toma === q[1].toma, `${povo} ${tipo}: tira outra coisa no segundo nível`); ok(q[0].tri <= 160000, `${povo} ${tipo}: ${Math.round(q[0].tri)} triângulos de perto (160 mil)`); ok(q[1].tri <= 40000, `${povo} ${tipo}: ${Math.round(q[1].tri)} no segundo nível (40 mil)`); if (s === 'S') ditas.push(`${povo} ${tipo} ${Math.round(q[0].tri / 1000)} mil / ${Math.round(q[1].tri / 1000)} mil, ${q[0].ch} chamadas`); } }
   return ditas.join('; ') || 'nenhum povo tem a sua ainda';
+});
+parte('f6', 'os fogos da entrada: a causa e o lugar', () => {
+  fingePacote(); let n = 0; const A = G.Atmos, R = G.Render, V = { lit: A.lit, luz: A.luzPeca, noite: R.nightness }; const est = { noite: 1, gente: 1, lenha: 1 }; let pediu = '';
+  A.lit = () => !!est.gente; A.luzPeca = (b, k) => { pediu = k; return est.lenha ? { luz: k } : null; }; R.nightness = () => est.noite;
+  for (const s of LADOS) { F0.blank(); Fa.clear(); REC.clear(); const b = poe('palacio', 'grego', s), nm = 'grego ' + s; REC.set('grego', (F, K) => { K.toma(F.colunas); for (const c of F.colunas) K.modelo('coluna', { p: [c.x, c.y, c.z] }); for (const g of [-1, 1]) K.fogo([g * 6, 2.2, 10.6], { r: 0.31, alto: 0.7 }); });
+    const F = Fa.fora(b), Q = Quadra([b]); Q.passo(1); camera.position.x = F.o[0] + Math.sin(F.yaw) * 25; camera.position.z = F.o[2] + Math.cos(F.yaw) * 25; const roda = k => { for (; k > 0; k--) { Q.passo(3); Fa.tick(1 / 30, { X: camera.position.x, Z: camera.position.z }); } }; const fs = () => Fa.flames.length;
+    Object.assign(est, { noite: 1, gente: 1, lenha: 1 }); roda(40); if (!ok(fs() === 2, `${nm}: ${fs()} fogos de noite`)) continue; n += fs(); ok(pediu === 'braseiro-estado', nm + ': a lenha de outro fogo: ' + pediu);
+    Fa.flames.forEach((q, i) => { const w = mundo(F, [(i ? 1 : -1) * 6, 10.6]); ok(Math.hypot(q.x - w[0], q.z - w[1]) < 0.01 && Math.abs(q.y - F.o[1] - 2.2) < 0.01 && q.lt.r === 0.31 && q.lt.alto === 0.7, `${nm}: o fogo ${i} fora do lugar`); }); ok(new Set(Fa.flames.map(q => q.key)).size === 2, nm + ': dois fogos com o mesmo nome');
+    for (const [k, v, m] of [['noite', 0, 'de dia'], ['gente', 0, 'sem ninguém acordado'], ['lenha', 0, 'sem lenha']]) { est[k] = v; roda(1); ok(fs() === 0, `${nm}: arde ${m}`); est[k] = 1; roda(1); ok(fs() === 2, `${nm}: não volta a arder depois de ${m}`); }
+    camera.position.x = F.o[0] + 200; roda(40); ok(fs() === 0, nm + ': arde sem a fachada'); }
+  A.lit = V.lit; A.luzPeca = V.luz; R.nightness = V.noite; Fa.clear(); devolve(); return `${n} fogos`;
 });
 R3.scene = RS.scene; R3.camera = RS.camera; R3.three = RS.three; for (const k in G.modErr || {}) if (G.modErr[k]) { ruins++; console.log('  FALHOU erro de módulo: ' + k + ' ' + G.modErr[k]); }
 console.log(ruins ? `FALHOU: ${ruins}` : `PASSOU (${((agora() - t00) / 1000).toFixed(0)} s)`); process.exit(ruins ? 1 : 0);

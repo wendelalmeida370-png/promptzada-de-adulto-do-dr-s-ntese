@@ -1,8 +1,8 @@
 // estudio: o estúdio ao vivo da vitrine (planos/vitrine.md §7, D-1230): um navegador que fica aberto com o palco (qa/visual/palco.js)
 // carregado e o corpo num salão, e que tira fotos a pedido em segundos, relendo do disco o que o ateliê mudou — as receitas
-// (js/sala-<povo>.js), o pacote do povo (js/nobre-<povo>*.js), o js/sala3d.js, o js/nobre3d.js e o js/fachada3d.js — sem abrir o jogo
+// (js/sala-<povo>.js, js/sala-<povo>-fora.js), o pacote do povo (js/nobre-<povo>*.js), o js/sala3d.js, o js/nobre3d.js e o js/fachada3d.js — sem abrir o jogo
 // de novo. Parado, não segura a vaga do qa/navegador.sh nem gasta processador: toma a vaga só enquanto desenha. No máximo três
-// estúdios abertos na máquina (o quarto é recusado); sem pedido por 60 min, fecha sozinho e devolve a memória.
+// estúdios abertos na máquina (o quarto é recusado; ESTUDIOS=N muda o teto); sem pedido por 60 min, fecha sozinho e devolve a memória.
 //   node qa/visual/estudio.js abre PASTA --mundo PALCO.json [--jogo PASTA_DO_JOGO] [--q media|alta|ultra] [--dorme MIN]
 //        abre (≈ 1 min; volta quando está pronto; o navegador fica, com o diário em PASTA/estudio.log)
 //   node qa/visual/estudio.js pede PASTA "povo=grego sala=trono hora=10 cams=porta,trono,detalhe:0,1.6,1,0,1.2,-4 tag=a1"
@@ -24,7 +24,7 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const [, , CMD, DIR0, ...REST] = process.argv; const USO = 'uso: node qa/visual/estudio.js abre|pede|folha|roda|estado|fecha PASTA …  (veja o cabeçalho do arquivo)';
 if (!CMD || !DIR0) { console.log(USO); process.exit(2); }
-const DIR = path.resolve(DIR0); const F = n => path.join(DIR, n); const POVOS = ['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico']; const MAX = 3;
+const DIR = path.resolve(DIR0); const F = n => path.join(DIR, n); const POVOS = ['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico']; const MAX = +(process.env.ESTUDIOS || 3);
 const opt = k => { const i = REST.indexOf('--' + k); return i >= 0 ? REST[i + 1] : undefined; };
 const lê = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
 const vivo = pid => { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
@@ -115,7 +115,7 @@ function PAGINA(G) {
       if (!fora) { const o = B3.isOpen(b.id); if (!o) { why = 'o interior não abriu'; return false; } const q = LZ && LZ.state ? LZ.state(b.id) : null; if (LZ && !(q && q.sig && !q.jsig)) { why = 'a luz'; return false; } }
       if (G.Movel3D && G.Movel3D.busy && G.Movel3D.busy()) { why = 'os móveis'; return false; }
       if (N && N.on() && N.FEITOS.includes(povo) && !N.ready(povo)) { why = 'o pacote'; return false; }
-      if (!fora) { const q = E.salas.get(b.id); if (q && q.due && !(q.tries > 40 && !q.o.sala)) { why = 'a sala nobre'; return false; } }
+      if (!fora) { const q = E.salas.get(b.id); if (q && q.due && !(q.tries > 40 && !q.o.sala)) { why = 'a sala nobre'; return false; } if (q && q.o && q.o.sala && N && N.sondaPronta && N.nivel() > 1 && !N.sondaPronta(b.id)) { why = 'o reflexo do salão'; return false; } }
       if (fora && G.Fachada3D && G.Fachada3D.busy && G.Fachada3D.busy()) { why = 'a fachada'; return false; } return true; };
     let firme = 0; try { while (n < max && performance.now() - t0 < 90000) { if (fora && G.Fachada3D && n % 5 === 0 && G.Fachada3D.busy()) S().clock += 0.3; /* (the town's chunks look at themselves by the world's clock, stopped here) */ G.Main.frameFor(33); n++; if (pronto()) { if (++firme >= 4) break; } else { firme = 0; await (why === 'o pacote' || why === 'a sala nobre' ? pausa(12) : tick()); } } } finally { if (LZ) LZ.BUDGET = bu; fala(); }
     return { n, ms: Math.round(performance.now() - t0), falta: why };
@@ -171,7 +171,7 @@ async function fica() {
   } catch (e) { console.log(erros.slice(0, 6).join('\n')); await sai(1, 'FALHOU ao abrir: ' + (e.stack || e).toString().slice(0, 900)); return; }
   if (solta) { solta(); solta = null; }
   // (what the page has of each of the game's files: what changed since is run again — the workshop's —, or said: the game's)
-  const JS = path.join(JOGO, 'js'); const carimbo = f => { try { const s = fs.statSync(path.join(JS, f)); return s.mtimeMs + ':' + s.size; } catch (e) { return ''; } }; const VIVOS = /^(nobre3d|sala3d|fachada3d|sala-\w+)\.js$/, PACOTE = /^nobre-[\w-]+\.js$/;
+  const JS = path.join(JOGO, 'js'); const carimbo = f => { try { const s = fs.statSync(path.join(JS, f)); return s.mtimeMs + ':' + s.size; } catch (e) { return ''; } }; const VIVOS = /^(nobre3d|sala3d|fachada3d|sala-[\w-]+)\.js$/, PACOTE = /^nobre-[\w-]+\.js$/;
   const lista = () => fs.readdirSync(JS).filter(f => f.endsWith('.js')); let tem = new Map(lista().map(f => [f, carimbo(f)]));
   const ordem = () => { const h = fs.readFileSync(path.join(JOGO, 'index.html'), 'utf8'); return [...h.matchAll(/<script src="js\/([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => VIVOS.test(f)); };
   async function rele(L) { const mud = lista().filter(f => tem.get(f) !== carimbo(f)); if (!mud.length) return; tem = new Map(lista().map(f => [f, carimbo(f)])); const vivos = mud.filter(f => VIVOS.test(f)), pac = mud.filter(f => PACOTE.test(f)), jogo = mud.filter(f => !VIVOS.test(f) && !PACOTE.test(f));
@@ -190,7 +190,7 @@ async function fica() {
     const cams = (kv.cams || 'porta,trono').split(/,(?=[a-z])/); const o = { povo: kv.povo || 'grego', tipo: kv.tipo || 'palacio', id: kv.id, sala: kv.sala || 'trono', horas: (kv.hora || '10').split(',').map(Number), cams, w: +kv.w || 1280, h: +kv.h || 720, q: kv.q, gente: kv.gente === undefined ? 1 : +kv.gente, chuva: +kv.chuva || 0, limpo: +kv.limpo || 0, refaz: +kv.refaz || 0, fov: +kv.fov || 0, max: +kv.max || 0 };
     const larga = await vaga(); solta = larga; const t2 = Date.now();
     try {
-      if (q.tipo === 'roda') { const v = await page.evaluate(src => { const r = (0, eval)(src); return r === undefined ? null : typeof r === 'string' ? r : JSON.stringify(r); }, fs.readFileSync(q.txt, 'utf8')); L.push('devolveu: ' + v); }
+      if (q.tipo === 'roda') { const v = await page.evaluate(async src => { const r = await (0, eval)(src); return r === undefined ? null : typeof r === 'string' ? r : JSON.stringify(r); }, fs.readFileSync(q.txt, 'utf8')); L.push('devolveu: ' + v); }
       else { await rele(L); const T = await page.evaluate(x => window.__E.fotos(x), o); let k = 0;
         for (const f of T) { if (f.nota) { L.push(`${o.tipo} ${o.povo} #${f.id}, ${f.rua ? 'a rua' : o.sala + ' ' + JSON.stringify(f.sala) + (f.nobre ? ', a sala nobre desenhada' : ', sem sala nobre')}, ${hh(f.hora)}: assentou em ${f.st.n} quadros, ${(f.st.ms / 1000).toFixed(1)} s${f.st.falta ? ' — AINDA FALTAVA: ' + f.st.falta : ''}`); continue; }
           const same = T.filter(x => !x.nota && x.nome === f.nome && x.hora === f.hora).length > 1 ? '-' + (++k) : ''; const file = F(`fotos/${o.povo}-${o.tipo === 'palacio' ? '' : o.tipo + '-'}${/^(rua|fora|volta-lote)/.test(f.nome) ? '' : o.sala.replace(':', '') + '-'}${hh(f.hora)}-${f.nome}${same}${kv.tag ? '-' + kv.tag : ''}.png`); fs.writeFileSync(file, Buffer.from(f.png.split(',')[1], 'base64')); fotos.push({ f: file, tag: kv.tag }); L.push(`foto ${file} (${(f.ms / 1000).toFixed(1)} s, ${f.calls} chamadas, ${Math.round(f.tris / 1000)} mil triângulos)`); } }

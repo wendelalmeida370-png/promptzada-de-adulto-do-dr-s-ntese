@@ -4,11 +4,13 @@
 // palácio, a trilha.
 //   bash qa/navegador.sh node qa/visual/filme.js filma PASTA      os planos (env abaixo); PARTE=1/2 e PARTE=2/2 em duas vagas
 //   node qa/visual/filme.js monta PASTA SAIDA.mp4 [TRILHA.wav]    a montagem (o ffmpeg; as letras pelo navegador, sem vaga: uma página só)
+//   node qa/visual/filme.js tempos PASTA                          só os tempos: PASTA/cenas.json, de que segundo a que segundo cada palácio fica na
+//                                                                 tela — o que a trilha lê (python arte/trilha.py PASTA/cenas.json TRILHA.wav; D-1280)
 //   env: SAVE (um save .json) ou WORLD (um mundo pronto; vitrine), Q (alta), L, A (1280×720), FPS (24), JOGO (a pasta do jogo),
 //        ROTEIRO — «povo[:tipo]=plano@hora,plano@hora;…» (os planos por nome: rua, alto, porta, lado, teto, trono, volta, conselho, audiencia,
 //        banquete, patio; sem isto, o de sempre), RITMO (1: a duração de cada plano multiplicada)
 const path = require('path'), fs = require('fs'), cp = require('child_process');
-const [, , CMD, DIR, ...REST] = process.argv; if (!CMD || !DIR || !/^(filma|monta)$/.test(CMD)) { console.log('uso: node qa/visual/filme.js filma|monta PASTA … (veja o cabeçalho)'); process.exit(2); }
+const [, , CMD, DIR, ...REST] = process.argv; if (!CMD || !DIR || !/^(filma|monta|tempos)$/.test(CMD)) { console.log('uso: node qa/visual/filme.js filma|monta|tempos PASTA … (veja o cabeçalho)'); process.exit(2); }
 const OUT = path.resolve(DIR); fs.mkdirSync(OUT, { recursive: true }); const JOGO = path.resolve(process.env.JOGO || path.join(__dirname, '..', '..'));
 const E = process.env, L = +E.L || 1280, A = +E.A || 720, FPS = +E.FPS || 24, Q = E.Q || 'alta', RITMO = +E.RITMO || 1;
 // (what G.Passeio.planos gives, by its place in the list: the front twice, the hall's five, then the other rooms by their own names)
@@ -59,22 +61,35 @@ async function filma() {
   await nav.close(); for (const e of [...new Set(erros)].slice(0, 8)) bad.push('na página: ' + e); if (bad.length) { console.log('FALHOU:\n' + bad.join('\n')); return 1; } console.log('PASSOU | filme'); return 0;
 }
 
+// the shots made, in their order, each with the second it comes in (one into the next over X, a new palace out of the black over XP), and how long
+// the whole is
+const X = 0.7, XP = 1.1;
+function linha() {
+  const C = JSON.parse(fs.readFileSync(path.join(OUT, 'roteiro.json'), 'utf8')); const dura = f => +cp.execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString(); const P = [];
+  C.forEach((c, k) => c.planos.forEach((p, i) => { const f = path.join(OUT, `${String(k).padStart(2, '0')}-${c.povo}-${i}-${p.n}.mp4`); if (fs.existsSync(f)) P.push({ f, d: dura(f), povo: c.povo, primeiro: !P.length || P[P.length - 1].k !== k, k }); else console.log('falta ' + path.basename(f)); }));
+  let t = 0; P.forEach((p, i) => { p.x = !i ? 0 : p.primeiro ? XP : X; p.t0 = t - p.x; t = p.t0 + p.d; }); return { P, fim: t };
+}
+// (what the music reads: each palace from the first of its picture out of the black)
+function tempos() {
+  const { P, fim } = linha(); if (!P.length) { console.log('FALHOU: nenhum plano em ' + OUT); return 1; } const c = P.filter(p => p.primeiro).map((p, i) => ({ povo: p.povo, t0: +(i ? p.t0 + XP * 0.55 : 0).toFixed(3) })); c.forEach((q, i) => { q.t1 = i < c.length - 1 ? c[i + 1].t0 : +fim.toFixed(3); });
+  fs.writeFileSync(path.join(OUT, 'cenas.json'), JSON.stringify({ fim: +fim.toFixed(3), cenas: c }, null, 1)); console.log(`PASSOU | tempos | ${fim.toFixed(1)} s: ` + c.map(q => `${q.povo} ${q.t0}`).join(', ')); return 0;
+}
+
 // the cut: each palace's shots one into the next, a longer passage between two palaces, its name over its first seconds, the music under it all
 async function monta() {
-  const saida = path.resolve(REST[0] || path.join(OUT, 'filme.mp4')), trilha = REST[1] ? path.resolve(REST[1]) : ''; const C = JSON.parse(fs.readFileSync(path.join(OUT, 'roteiro.json'), 'utf8'));
+  const saida = path.resolve(REST[0] || path.join(OUT, 'filme.mp4')), trilha = REST[1] ? path.resolve(REST[1]) : '';
   const TIT = { grego: ['O palácio grego', 'o marfim e o mar'], egipcio: ['O palácio egípcio', 'a noite de estrelas sobre o papiro'], romano: ['O palácio romano', 'a aula do mármore'], asteca: ['O palácio asteca', 'o jaguar e as plumas'], nordico: ['O salão nórdico', 'a floresta entalhada'], classico: ['As primeiras cidades', 'o salão do grifo'] };
-  const dura = f => +cp.execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString(); const P = [];
-  C.forEach((c, k) => c.planos.forEach((p, i) => { const f = path.join(OUT, `${String(k).padStart(2, '0')}-${c.povo}-${i}-${p.n}.mp4`); if (fs.existsSync(f)) P.push({ f, d: dura(f), povo: c.povo, primeiro: !P.length || P[P.length - 1].k !== k, k }); else console.log('falta ' + path.basename(f)); })); if (!P.length) { console.log('FALHOU: nenhum plano em ' + OUT); return 1; }
+  const { P, fim: t } = linha(); if (!P.length) { console.log('FALHOU: nenhum plano em ' + OUT); return 1; }
   // (the letters: a page of the game's own fonts would need the network: the machine's serif, drawn by the browser on nothing)
   const { chromium } = require(E.PLAYWRIGHT || 'playwright'); const nav = await chromium.launch(); const page = await nav.newPage({ viewport: { width: L, height: A } }); const letra = async (nome, a, b, meio) => { const f = path.join(OUT, `letra-${nome}.png`);
     await page.setContent(`<body style="margin:0;width:${L}px;height:${A}px;display:flex;flex-direction:column;${meio ? 'justify-content:center;align-items:center;text-align:center' : `justify-content:flex-end;align-items:flex-start;padding:0 0 ${A * 0.11}px ${L * 0.06}px;box-sizing:border-box`}"><div style="font:600 ${A * (meio ? 0.085 : 0.058)}px 'Cinzel','Trajan Pro','Liberation Serif',Georgia,serif;letter-spacing:.06em;color:#f6dca2;text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.7)">${a}</div><div style="font:italic ${A * 0.031}px 'Liberation Serif',Georgia,serif;letter-spacing:.04em;color:#f1e8d6;margin-top:${A * 0.012}px;text-shadow:0 1px 12px rgba(0,0,0,.9)">${b}</div></body>`); await page.screenshot({ path: f, omitBackground: true }); return f; };
   const lets = []; for (const p of P) if (p.primeiro) { const t = TIT[p.povo] || [p.povo, '']; lets.push(await letra(p.povo, t[0], t[1])); } await nav.close();
-  const X = 0.7, XP = 1.1, args = ['-y', '-loglevel', 'error']; for (const p of P) args.push('-i', p.f); for (const l of lets) args.push('-loop', '1', '-framerate', String(FPS), '-i', l); if (trilha) args.push('-i', trilha);
-  const fil = []; P.forEach((p, i) => fil.push(`[${i}:v]settb=AVTB,fps=${FPS},format=yuv420p[v${i}]`)); let t = P[0].d, cor = 'v0'; P[0].t0 = 0;
-  for (let i = 1; i < P.length; i++) { const x = P[i].primeiro ? XP : X; const off = t - x; fil.push(`[${cor}][v${i}]xfade=transition=${P[i].primeiro ? 'fadeblack' : 'fade'}:duration=${x}:offset=${off.toFixed(3)}[x${i}]`); cor = 'x' + i; P[i].t0 = off; t = off + P[i].d; }
+  const args = ['-y', '-loglevel', 'error']; for (const p of P) args.push('-i', p.f); for (const l of lets) args.push('-loop', '1', '-framerate', String(FPS), '-i', l); if (trilha) args.push('-i', trilha);
+  const fil = []; P.forEach((p, i) => fil.push(`[${i}:v]settb=AVTB,fps=${FPS},format=yuv420p[v${i}]`)); let cor = 'v0';
+  for (let i = 1; i < P.length; i++) { fil.push(`[${cor}][v${i}]xfade=transition=${P[i].primeiro ? 'fadeblack' : 'fade'}:duration=${P[i].x}:offset=${P[i].t0.toFixed(3)}[x${i}]`); cor = 'x' + i; }
   let j = 0; for (const p of P) if (p.primeiro) { const a = p.t0 + 0.9, b = p.t0 + 4.6; fil.push(`[${P.length + j}:v]format=rgba,fade=t=in:st=${a.toFixed(2)}:d=0.7:alpha=1,fade=t=out:st=${(b - 0.8).toFixed(2)}:d=0.8:alpha=1[l${j}]`); fil.push(`[${cor}][l${j}]overlay=0:0:enable='between(t,${a.toFixed(2)},${b.toFixed(2)})':shortest=0[o${j}]`); cor = 'o' + j; j++; }
   fil.push(`[${cor}]fade=t=in:st=0:d=0.8,fade=t=out:st=${(t - 1.6).toFixed(2)}:d=1.6[vf]`); if (trilha) fil.push(`[${P.length + lets.length}:a]afade=t=out:st=${(t - 2.5).toFixed(2)}:d=2.5[af]`);
   args.push('-filter_complex', fil.join(';'), '-map', '[vf]'); if (trilha) args.push('-map', '[af]', '-c:a', 'aac', '-b:a', '192k'); args.push('-t', t.toFixed(2), '-c:v', 'libx264', '-preset', 'slow', '-crf', E.CRF || '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', saida);
   const r = cp.spawnSync('ffmpeg', args, { stdio: 'inherit' }); if (r.status) { console.log('FALHOU: a montagem'); return 1; } console.log(`PASSOU | filme montado: ${saida} (${t.toFixed(1)} s, ${(fs.statSync(saida).size / 1048576).toFixed(1)} MB)`); return 0;
 }
-(CMD === 'filma' ? filma() : monta()).then(c => process.exit(c)).catch(e => { console.log('FALHOU: ' + (e.stack || e)); process.exit(1); });
+(CMD === 'filma' ? filma() : CMD === 'tempos' ? Promise.resolve(tempos()) : monta()).then(c => process.exit(c)).catch(e => { console.log('FALHOU: ' + (e.stack || e)); process.exit(1); });

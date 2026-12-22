@@ -10,6 +10,7 @@
 #   P.trim('friso', 'faixas', v=(.62, .74), h=.9, len=3.6); P.tile('reboco', 'parede', (2.4, 2.4)); P.mural('emblema', 'piso', (0, 0, .5, .5), (3.2, 3.2))
 #   P.grava()                                    # js/nobre-grego.js, and -2, -3… when it grows past PARTE; says what weighs what
 #   python arte/nobre/pacote.py confere [povo]   # reads the packs back and checks them against the contract
+#   python arte/nobre/pacote.py lista povo       # the first file of the people asks for all the others there are (mais): after a file is born or dies
 import base64, io, json, os, re, sys
 import numpy as np
 from PIL import Image
@@ -17,7 +18,7 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 JS = os.path.join(ROOT, 'js')
 PARTE = 8 * 1024 * 1024    # (a file of the pack at most)
-TOTAL = 10 * 1024 * 1024   # (a people's pack at most: the contract's budget)
+TOTAL = 14 * 1024 * 1024   # (a people's pack at most — palace and temple: the contract's budget, D-1288)
 Q = dict(a=88, n=90, o=84)  # (the pictures' qualities: colour in WebP; relief and ORM in JPEG 4:4:4 — WebP's halved chroma smears both)
 TETO = {'trono': 20000, 'coluna': 9000, 'estatua': 12000}  # (triangles, by the first word of a model's name; the others 6000)
 
@@ -139,8 +140,35 @@ def forma(m, k=0):
     UV = ub[:2] + g(L['t'], '<u2').reshape(-1, 2) / 65535 * (ub[2:] - ub[:2]); return V, N, UV, g(L['i'], '<u4' if L.get('i32') else '<u2').reshape(-1, 3)
 
 
+def _outros(povo, pasta=None): return sorted(f for f in os.listdir(pasta or JS) if re.match(r'nobre-%s-[\w-]+\.js$' % povo, f))
+def _pedidos(povo, pasta=None):
+    """Every file the game comes to ask, beginning by the people's first."""
+    tem = []; fila = ['nobre-%s.js' % povo]
+    while fila:
+        f = fila.pop(0)
+        if f in tem: continue
+        tem.append(f); g = os.path.join(pasta or JS, f)
+        if os.path.exists(g): q = open(g, encoding='utf-8').read(); q = json.loads(q[q.index('receive(') + 8:q.rindex(')')].split(',', 1)[1]); fila += q.get('mais', [])
+    return tem
+
+
+def lista(povo, pasta=None):
+    """The first file asks for all the others of the people on the disk: the workshops write theirs apart, in their own branches."""
+    f = os.path.join(pasta or JS, 'nobre-%s.js' % povo); out = _outros(povo, pasta)
+    if os.path.exists(f): s = open(f, encoding='utf-8').read()
+    else: s = "// nobre-%s.js: made by arte/nobre — never by hand: the pictures and the shapes of the people's noble art (planos/vitrine.md §3)\nG.Nobre3D.receive(%s,{\"v\":1});\n" % (povo, json.dumps(povo))
+    i, j = s.index('receive(') + 8, s.rindex(')'); nome, corpo = s[i:j].split(',', 1); d = json.loads(corpo); d.pop('mais', None)
+    if out: d['mais'] = out
+    with open(f, 'w', encoding='utf-8') as fo: fo.write(s[:i] + nome + ',' + json.dumps(d, separators=(',', ':'), ensure_ascii=False) + s[j:])
+    print('nobre-%s.js pede: %s' % (povo, ', '.join(out) or 'só ele')); return out
+
+
 def confere(povo):
-    d = le(povo); bad = []; say = bad.append
+    d = le(povo); bad = []; say = bad.append; ped = _pedidos(povo)
+    for f in _outros(povo):
+        if f not in ped: say('%s: ninguém o pede, e nunca chega ao jogo (pacote.py lista %s)' % (f, povo))
+    for f in ped:
+        if not os.path.exists(os.path.join(JS, f)): say('%s: pedido, e não existe' % f)
     if d['peso'] > TOTAL: say('o pacote pesa %.1f MB, o teto é %.1f' % (d['peso'] / 1048576, TOTAL / 1048576))
     for n, t in d['tex'].items():
         for k in 'ano':
@@ -164,5 +192,6 @@ def confere(povo):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['lista']: [lista(q) for q in sys.argv[2:]]; sys.exit(0)
     povos = sys.argv[2:] or sorted({re.match(r'nobre-(\w+)', f).group(1) for f in os.listdir(JS) if re.match(r'nobre-\w+(-[\w-]+)?\.js$', f)})
     sys.exit(1 if sum(len(confere(p)) for p in povos) else 0)

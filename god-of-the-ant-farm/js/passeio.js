@@ -14,6 +14,9 @@
 //     way one looks (only read: the plan, the map of the feet);
 //   · Pa.vai(k, id), Pa.visita(b, id): the god goes there;
 //   · Pa.filme(on): the film — Pa.planos(b) its shots.
+//   · Pa.revelacao(b, id): the first sight of a place — arriving
+//     there by the tour, the eye flies through it once and comes
+//     back behind the shoulders (D-1282); any key cuts it short.
 //  Whose body: who rules from that seat, or one of the house, or
 //  of the town (Possess.can) — the god goes from one to another as
 //  from any body to another (Modes.switchTo), and its own hand
@@ -97,7 +100,7 @@
   };
 
   // ------------------------------ going there ------------------------------
-  let card = null, bar = null, sheet = null, sigBar = '', tCard = 0, chegou = null;
+  let card = null, bar = null, sheet = null, leg = null, sigBar = '', tCard = 0, chegou = null; const vistos = new Set(); // (vistos: the places seen for the first time already, this session's)
   // (what the picture waits for behind the title: the people's art loaded and the light of the building's rooms baked — a few seconds at most, the
   // switch's own limit)
   const espera = b => { const N = G.Nobre3D, LZ = G.Luz3D; if (N && N.on && N.on() && N.want && !N.want(povoDe(b))) return true; const q = LZ && LZ.state && G.Possess.body() && G.Possess.body().inside === b.id ? LZ.state(b.id) : null; return !!(q && (!q.sig || q.jsig)); };
@@ -105,8 +108,11 @@
     const L = Pa.sedes(); if (!L.length) return false; k = ((k % L.length) + L.length) % L.length; const b = L[k]; id = id || 'fora';
     let at = Pa.ponto(b, id); if (!at && id !== 'fora') { id = 'trono'; at = Pa.ponto(b, id); } if (!at) { id = 'fora'; at = Pa.ponto(b, id); } if (!at) return false;
     const v = Pa.corpo(b); if (!v) return false;
-    at.espera = () => espera(b); at.chega = () => { titulo(null); if (o && o.chega) o.chega(); };
-    const M3 = G.Modes; const outro = Pa.on !== true || L[Pa.k] !== b || (o && o.titulo);
+    if (filme && filme.um) solta(); const outro = Pa.on !== true || L[Pa.k] !== b || (o && o.titulo);
+    // (the body beside what one looks at, not before it: the eye turned a little past it, and less tilted — the walls and the ceiling in the picture)
+    at.olhar = at.yaw + (id === 'fora' ? 0 : 0.15); at.tomba = id === 'fora' ? 0.16 : 0.1;
+    at.espera = () => espera(b); at.chega = () => { if (o && o.chega) { titulo(null); o.chega(); } else if (revela(b, id) && outro) { if (!card || card.classList.contains('hidden')) titulo(b); tCard = -1.8; } else titulo(null); };
+    const M3 = G.Modes;
     if (M3.state === 'INC') { if (outro) titulo(b); if (!M3.switchTo(v, at)) { titulo(null); return false; } }
     else if (M3.state === 'GOD') { if (!M3.enter(v, at)) return false; chegou = at.chega; } // (the flight down from the god's view: once the eye is in the body)
     else return false;
@@ -121,7 +127,7 @@
   Pa.noite = () => { const t = G.S.time; return t < 0.25 || t > 0.79; };
   Pa.hora = function () { if (!Pa.vitrine()) return; G.S.time = Pa.noite() ? 0.42 : 0.9; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
   const passo = d => { const L = Pa.lugares(G.S.buildings.get(Pa.b)); const i = L.findIndex(q => q.id === Pa.onde); Pa.vai(Pa.k, L[(i + d + L.length) % L.length].id); };
-  G.worldHooks.push(() => { Pa.on = false; Pa.b = 0; filme = null; chegou = null; if (G.Modes && G.Modes.olho === olho) G.Modes.olho = null; tela(false); titulo(null); });
+  G.worldHooks.push(() => { Pa.on = false; Pa.b = 0; filme = null; chegou = null; vistos.clear(); if (G.Modes && G.Modes.olho === olho) G.Modes.olho = null; tela(false); titulo(null); });
 
   // ------------------------------ the film ------------------------------
   // the eye through a palace by itself: each shot a path — the eye, what it looks at, the lens — over its seconds, in the frame of a room or
@@ -148,9 +154,31 @@
       if (e) out.push(plano(id === 'patio' ? 5 : 6, e[0], e[1], Q.pt(t[0], 1.2, t[1]), Q.pt(t[0], 1.4, t[1]), 72, 66, { sala: id })); }
     return out;
   };
+  // the first sight of a place, one shot: before the front, a crane from over its side down to behind the shoulders; in the throne's hall, the
+  // throne close, and then all the hall opening round it as the eye goes back to the way in; in another room, the film's own shot of it
+  Pa.revelacao = function (b, id) {
+    const p = G.Space.planNow(b); if (!p) return null; const T = TL(), n = b.w * T, f = FRENTE[p.side] || FRENTE.S, y0 = G.Space.plinth(b).y0;
+    if (id === 'fora') {
+      const at = Pa.ponto(b, 'fora'); if (!at) return null; const cx = b.x * T + n / 2, cz = b.y * T + n / 2; const X = at.x * T, Z = at.y * T, yb = G.Space.footAt ? G.Space.footAt(at.x, at.y) : y0; const u = [-Math.cos(at.yaw), -Math.sin(at.yaw)];
+      const P = (s, y, d) => [cx + f[0] * (n / 2 + d) - f[1] * s, y0 + y, cz + f[1] * (n / 2 + d) + f[0] * s]; const e1 = [X + u[0] * 4.5, (Number.isFinite(yb) ? yb : y0) + 3.1, Z + u[1] * 4.5];
+      for (const [s, y, d] of [[0.55, 0.6, 0.3], [-0.55, 0.6, 0.3], [0.3, 0.75, 0.45], [-0.3, 0.75, 0.45]]) { const e0 = P(n * s, n * y + 2, n * d + 4); if (limpo(e0, e1)) return plano(6.5, e0, e1, P(0, n * 0.3, -n * 0.15), P(0, n * 0.2, 0), 58, 56, { fora: 1 }); }
+      const e0 = [e1[0], e1[1] + 9, e1[2]]; return limpo(e0, e1) ? plano(5.5, e0, e1, P(0, n * 0.3, -n * 0.15), P(0, n * 0.2, 0), 58, 56, { fora: 1 }) : null;
+    }
+    if (id !== 'trono') return Pa.planos(b).find(q => q.sala === id) || null;
+    const m = salaDe(p, 'trono'); if (!m) return null; const Q = Pa.quadro(b, p, m), F = foco(p, m), [tx, tz] = Q.loc(F.x, F.z), D = Q.D / 2, H = Q.H; const A = (x, y, z) => Q.pt(x, y, z);
+    for (const x of [0.7, -0.7, 0.3, 1.1, -1.1]) for (const y of [2.9, 2.5, 3.4]) { const e0 = A(tx + x, 1.85, tz + 2.3), e1 = A(tx + x * 0.25, y, D - 1.1); if (limpo(e0, e1)) return plano(7.5, e0, e1, A(tx, 1.75, tz), A(tx, Math.min(H * 0.42, 3.4), tz), 42, 64); }
+    return null;
+  };
+  // (once a place: the next time one is simply there)
+  function revela(b, id) {
+    const c = b.id + '|' + id; if (filme || vistos.has(c) || !G.Modes.inc()) return false; vistos.add(c); const q = Pa.revelacao(b, id); if (!q) return false;
+    filme = { um: 1, b: b.id, planos: [q], i: 0, t: 0, volta: -1, de: null }; tela(true); legenda((Pa.lugares(b).find(l => l.id === id) || {}).nome || ''); G.Modes.olho = olho; return true;
+  }
+  const solta = () => { filme = null; tela(false); if (G.Modes.olho === olho) G.Modes.olho = null; };
+  const VOLTA = 1.15; // (s: the way back behind the shoulders)
   Pa.filme = function (on) {
-    if (on === false) { if (!filme) return; filme = null; tela(false); if (G.Modes.olho === olho) G.Modes.olho = null; if (Pa.on) Pa.vai(Pa.k, Pa.onde === 'fora' ? 'fora' : Pa.onde); return; }
-    const L = Pa.sedes(); if (!L.length) return; filme = { k: Pa.on ? Pa.k : 0, n: 0, i: 0, t: 0, planos: null }; cena();
+    if (on === false) { if (!filme) return; if (filme.um) { if (filme.volta < 0) filme.volta = 0; return; } filme = null; tela(false); if (G.Modes.olho === olho) G.Modes.olho = null; if (Pa.on) Pa.vai(Pa.k, Pa.onde === 'fora' ? 'fora' : Pa.onde); return; }
+    const L = Pa.sedes(); if (!L.length) return; if (filme && filme.um) solta(); filme = { k: Pa.on ? Pa.k : 0, n: 0, i: 0, t: 0, planos: null }; cena();
   };
   Pa.filmando = () => filme;
   function cena() {
@@ -159,14 +187,24 @@
     const ok = Pa.vai(fi.k + fi.n, 'trono', { titulo: 1, chega: () => { if (filme !== fi) return; fi.planos = Pa.planos(L[(fi.k + fi.n) % L.length]); fi.i = 0; fi.t = 0; fi.sai = false; G.Modes.olho = olho; } });
     if (!ok) { filme = null; tela(false); }
   }
-  // (the eye of the frame, asked by the modes while the film runs — modes.js: true, the camera placed)
-  function olho(rdt, cam) {
+  // (the lens on a screen upright: the picture as wide as a room asks, 44° of side)
+  const lente = (f, cam) => (cam.aspect >= 1 ? f : Math.min(88, Math.max(f, 2 * Math.atan(Math.tan(22 * Math.PI / 180) / cam.aspect) * 180 / Math.PI)));
+  const poe = (cam, q, t) => { const k = suave(G.clamp(t / q.s, 0, 1)); const e = mix(q.e0, q.e1, k), a = mix(q.a0, q.a1, k); cam.position.set(e[0], e[1], e[2]); cam.fov = lente(G.lerp(q.f0, q.f1, k), cam); cam.near = q.fora ? 0.3 : 0.08; cam.far = 1600; cam.updateProjectionMatrix(); cam.lookAt(a[0], a[1], a[2]); };
+  // (the eye of the frame, asked by the modes while the film runs — modes.js: true, the camera placed; corpo(): the body's own eye)
+  function olho(rdt, cam, corpo) {
     const fi = filme; if (!fi || !fi.planos) return false; G.Cam3D.solta();
     if (!fi.planos.length) { G.Modes.olho = null; fi.n++; cena(); return false; }
-    let q = fi.planos[fi.i]; fi.t += rdt; if (fi.t >= q.s && fi.i + 1 < fi.planos.length) { fi.i++; fi.t = 0; q = fi.planos[fi.i]; }
+    let q = fi.planos[fi.i]; fi.t += rdt;
+    if (fi.um) {
+      if (fi.volta < 0 && fi.t < q.s) { poe(cam, q, fi.t); return true; }
+      // back behind the shoulders: from where the eye was left to the body's own, the lens with it
+      if (!fi.de) { if (fi.volta < 0) { fi.volta = 0; poe(cam, q, q.s); } fi.de = { p: cam.position.clone(), q: cam.quaternion.clone(), f: cam.fov }; tela(false); }
+      fi.volta += rdt; corpo(); const k = suave(Math.min(1, fi.volta / VOLTA)); const p1 = cam.position.clone(), q1 = cam.quaternion.clone();
+      cam.position.copy(fi.de.p).lerp(p1, k); cam.quaternion.copy(fi.de.q).slerp(q1, k); cam.fov = G.lerp(fi.de.f, cam.fov, k); cam.updateProjectionMatrix(); if (k >= 1) solta(); return true;
+    }
+    if (fi.t >= q.s && fi.i + 1 < fi.planos.length) { fi.i++; fi.t = 0; q = fi.planos[fi.i]; }
     if (fi.t >= q.s && !fi.sai) { fi.sai = true; fi.n++; cena(); if (filme !== fi) return false; } // (the last shot's end held in the dark while the next palace comes)
-    const k = suave(G.clamp(fi.t / q.s, 0, 1)); const e = mix(q.e0, q.e1, k), a = mix(q.a0, q.a1, k);
-    cam.position.set(e[0], e[1], e[2]); cam.fov = G.lerp(q.f0, q.f1, k); cam.near = q.fora ? 0.3 : 0.08; cam.far = 1600; cam.updateProjectionMatrix(); cam.lookAt(a[0], a[1], a[2]);
+    poe(cam, q, fi.t);
     if (sheet) sheet.style.opacity = Math.max(0, 1 - Math.min(fi.t, q.s - fi.t) / 0.22).toFixed(2); // (a blink of dark between two shots)
     return true;
   }
@@ -185,6 +223,7 @@
       const p = t.dataset.p; if (p === 'ant') Pa.vai(Pa.k - 1, 'fora'); else if (p === 'prox') Pa.vai(Pa.k + 1, 'fora'); else if (p === 'hora') Pa.hora(); else if (p === 'filme') Pa.filme(true); else if (p === 'fim') Pa.fim(); });
     card = document.createElement('div'); card.className = 'ps-card hidden'; r.appendChild(card);
     sheet = document.createElement('div'); sheet.className = 'ps-film hidden'; r.appendChild(sheet);
+    leg = document.createElement('div'); leg.className = 'ps-leg hidden'; r.appendChild(leg);
     const sai = e => { if (!filme) return; e.stopPropagation(); e.preventDefault(); Pa.filme(false); };
     card.addEventListener('click', sai); sheet.addEventListener('click', sai); card.addEventListener('touchend', sai); sheet.addEventListener('touchend', sai);
   }
@@ -194,7 +233,9 @@
     const N = Pa.nome(b); const r = G.Casa && G.Casa.lordOf ? G.Casa.lordOf(b) : null;
     card.className = 'ps-card'; tCard = 0; card.innerHTML = `<i></i><b>${esc(N.titulo)}</b><span>${esc(N.cidade)}${r ? ` · onde governa ${esc(r.name)}` : ''}</span><i></i>`;
   }
-  const tela = on => { monta(); const r = root(); if (r) r.classList.toggle('ps-on-film', !!on); if (sheet) { sheet.classList.toggle('hidden', !on); sheet.style.opacity = 0; } };
+  const tela = on => { monta(); const r = root(); if (r) r.classList.toggle('ps-on-film', !!on); if (sheet) { sheet.classList.toggle('hidden', !on); sheet.style.opacity = 0; } if (leg && !on) leg.classList.add('hidden'); };
+  // (the place's name in the lower band, and how to go on without waiting)
+  function legenda(t) { if (!leg) return; leg.innerHTML = `<b>${esc(t)}</b><span>${G.Input3D.device === 'touch' ? 'toque para seguir' : 'qualquer tecla para seguir'}</span>`; leg.classList.toggle('hidden', !t); }
   function desenha() {
     monta(); if (!bar) return; const vis = Pa.on && !filme && G.Modes.inc() && !G.IncUI.hudOff(); const r = root(); r.classList.toggle('ps-on', vis);
     const b = vis ? G.S.buildings.get(Pa.b) : null; if (vis && !b) { Pa.on = false; return; }
@@ -207,7 +248,8 @@
   }
   let dT = 0;
   if (G.IncUI && G.IncUI.frames) G.IncUI.frames.push(rdt => {
-    if (tCard > 0) { tCard -= rdt; if (tCard <= 0 && card) card.className = 'ps-card hidden'; }
+    if (tCard < 0) { tCard += rdt; if (tCard >= 0) titulo(null); } // (the title held over the first of the picture)
+    else if (tCard > 0) { tCard -= rdt; if (tCard <= 0 && card) card.className = 'ps-card hidden'; }
     if (chegou && G.Modes.inc()) { const f = chegou; chegou = null; f(); }
     if (!Pa.on && !sigBar) return; if (Pa.on && !G.Modes.inc() && !G.Modes.is('TO_INC')) { Pa.on = false; if (filme) { filme = null; G.Modes.olho = null; tela(false); } }
     dT -= rdt; if (dT > 0) return; dT = 0.2; desenha();

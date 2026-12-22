@@ -2485,6 +2485,7 @@ canvas#game3d { touch-action: none; transition: none; }
 .ps-b { flex: none; width: 38px; font-size: 26px; line-height: 1; font-weight: 700; color: var(--ih-gold-2); background: rgba(255, 255, 255, .06); border: 1px solid var(--ih-edge); border-radius: 9px; cursor: pointer; }
 .ps-b:hover { background: rgba(245, 200, 107, .2); }
 #inc-root.ps-on .ih-news { top: calc(128px + env(safe-area-inset-top, 0px)); }
+#inc-root.ps-on #inc-banner { top: max(22%, calc(132px + env(safe-area-inset-top, 0px))); }
 .ps-card { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; pointer-events: none; animation: psIn .45s ease both; text-align: center; padding: 0 24px; }
 .ps-card.hidden { display: none; }
 .ps-card.sai { opacity: 0; transition: opacity .7s ease; }
@@ -2495,10 +2496,14 @@ canvas#game3d { touch-action: none; transition: none; }
 /* the film: nothing of the body's screen, two dark bands, and the sheet that blinks between two shots (its opacity: js) */
 .ps-film { position: absolute; inset: 0; z-index: 30; background: #000; opacity: 0; pointer-events: auto; }
 .ps-film.hidden { display: none; }
-#inc-root.ps-on-film #inc-hud, #inc-root.ps-on-film #inc-label { visibility: hidden; }
+#inc-root.ps-on-film #inc-hud, #inc-root.ps-on-film #inc-label, #inc-root.ps-on-film #inc-banner { visibility: hidden; }
 #inc-root.ps-on-film::before, #inc-root.ps-on-film::after { content: ''; position: absolute; left: 0; right: 0; height: 7vh; background: #000; z-index: 31; pointer-events: none; }
 #inc-root.ps-on-film::before { top: 0; } #inc-root.ps-on-film::after { bottom: 0; }
+.ps-leg { position: absolute; z-index: 33; left: 0; right: 0; bottom: 0; height: 7vh; min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 max(20px, env(safe-area-inset-left, 0px)); box-sizing: border-box; pointer-events: none; animation: psIn .9s ease .3s both; }
+.ps-leg.hidden { display: none; }
+.ps-leg b { font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: clamp(14px, 2vw, 21px); letter-spacing: .07em; color: #f3d79a; }
+.ps-leg span { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: rgba(244, 236, 220, .62); }
 @media (max-width: 1080px) { .ps-bar { min-width: 0; width: min(440px, calc(100vw - 500px)); } .ps-tit kbd { display: none; } }
 /* (a phone upright: under the two panels of the top, the whole width; lying: between them, the title alone over the chips) */
-@media (max-width: 760px) { .ps-bar { width: calc(100vw - 20px); top: calc(134px + env(safe-area-inset-top, 0px)); padding: 6px; } #inc-root.ps-on .ih-news { top: calc(216px + env(safe-area-inset-top, 0px)); } .ps-chips { justify-content: flex-start; } }
+@media (max-width: 760px) { .ps-bar { width: calc(100vw - 20px); top: calc(134px + env(safe-area-inset-top, 0px)); padding: 6px; } #inc-root.ps-on .ih-news { top: calc(216px + env(safe-area-inset-top, 0px)); } #inc-root.ps-on #inc-banner { top: max(22%, calc(222px + env(safe-area-inset-top, 0px))); } .ps-chips { justify-content: flex-start; } }
 @media (max-height: 499px) { .ps-bar { top: calc(42px + env(safe-area-inset-top, 0px)); padding: 4px; } .ps-chips { margin-top: 3px; } .ps-chips button { min-height: 26px; padding: 3px 8px; font-size: 10.5px; } .ps-tit b { font-size: 12.5px; } }

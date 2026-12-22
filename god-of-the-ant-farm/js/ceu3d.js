@@ -241,6 +241,9 @@ vec3 gxGrade( vec3 c ) {
 		irradiance += gxF.rgb * gxF.w * gxV.g * gxV.g * mix( 1.0, saturate( gxFw * 0.75 + 0.45 ), gxVD.a ) * gxIn;
 	}
 #endif`;
+    // (a flame is a body, not a point: a wall two palms from a lamp was lit eleven times as much as one a metre away, and burnt white. Lit as
+    // by a flame near half a metre wide — three times as much —, and from two metres on as before)
+    rep('lights_pars_begin', 'max( pow( lightDistance, decayExponent ), 0.01 )', 'pow( lightDistance * lightDistance + 0.2, decayExponent * 0.5 )');
     SC.lights_pars_begin += '\nuniform sampler2D gxLM; uniform sampler2D gxLM2; uniform vec4 gxLMB; uniform vec4 gxLMY; uniform vec4 gxAmb;';
     // (the key light — the sun, or the moon — reaches a point as the clouds and the land let it: every lit material, so the
     // trees, the houses, the water and the people darken together when a cloud passes or a ridge hides the low sun; and the
@@ -263,7 +266,9 @@ float gxOut = mix( 1.0, clamp( gxV.r * 1.5, 0.0, 1.0 ), gxIn );
 gxSK *= mix( vec3( 1.0 ), clamp( gxV.r * gxV.r * gxVolK.w + gxV.b * gxV.b, 0.05, 1.1 ) * vec3( 1.05, 0.98, 0.88 ), gxIn );
 gxKS *= gxVolK.y > 0.5 ? 1.0 : gxOut;
 IncidentLight directLight;`);
-    rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g );');
+    // (in a noble hall — the define NOBRE of its material, js/nobre3d.js — a flame is as wide as its basin, not a point: a column two feet
+    // from a brazier is lit, not burnt white)
+    rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g );\n\t\t#ifdef NOBRE\n\t\t{ vec3 nbL = pointLight.position - geometryPosition; float nbD = dot( nbL, nbL ); directLight.color *= nbD / ( nbD + 0.8 ); }\n\t\t#endif');
     rep('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= gxKS;');
     rep('lights_fragment_begin', 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );', 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal ) * gxSK;');
     // (a lightning flash: the whole sky lights up for an instant — what is under the canopy less)

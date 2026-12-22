@@ -181,6 +181,7 @@
     R3._m = new THREE.Matrix4(); R3._m2 = new THREE.Matrix4(); R3._v = new THREE.Vector3(); R3._nm = new THREE.Matrix3();
     SH.box = new THREE.BoxGeometry(1, 1, 1); SH.box.translate(0, 0.5, 0); // (standing on its base)
     SH.cyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 7); SH.cyl.translate(0, 0.5, 0);
+    SH.fuste = new THREE.CylinderGeometry(0.5, 0.5, 1, 18); SH.fuste.translate(0, 0.5, 0); // (a column's shaft, a tower: round, not seven-sided — L-2497)
     SH.cone = new THREE.ConeGeometry(0.5, 1, 8); SH.cone.translate(0, 0.5, 0);
     SH.ico = new THREE.IcosahedronGeometry(0.5, 1);
     SH.ico0 = new THREE.IcosahedronGeometry(0.5, 0);
@@ -759,6 +760,7 @@
     G.Dragon3D && G.Dragon3D.clear && G.Dragon3D.clear();
     G.Things3D && G.Things3D.clear && G.Things3D.clear();
     G.Build3D && G.Build3D.insideClear && G.Build3D.insideClear();
+    G.Nobre3D && G.Nobre3D.sai && G.Nobre3D.sai(); // (the pictures of the halls of power: given back in a minute, if no body is lived by then)
   };
   // a new world, or a save loaded: every picture of the old one goes
   G.worldHooks.push(() => { if (!renderer) return; for (const ch of chunks.values()) { disposeGroup(ch.far); disposeGroup(ch.near); } chunks.clear(); clist = []; R3.built = null; G.Agua3D.dropOcean(scene); G.People3D && G.People3D.clear && G.People3D.clear(); });
@@ -827,9 +829,9 @@
       // (the opening's plane: what lies beyond it from the eye)
       { const ux = q[1][0] - q[0][0], uy = q[1][1] - q[0][1], uz = q[1][2] - q[0][2], vx = q[3][0] - q[0][0], vy = q[3][1] - q[0][1], vz = q[3][2] - q[0][2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
         let d = -(nx * m[0] + ny * m[1] + nz * m[2]); if (nx * c.x + ny * c.y + nz * c.z + d > 0) { nx = -nx; ny = -ny; nz = -nz; d = -d; } pl.push([nx, ny, nz, d]); }
-      PL.push(pl); }
+      pl.alto = q.alto || 900; PL.push(pl); } // (alto: how high what is seen through it stands — a lantern's, over the room)
     const TL = G.Space.TILE, S = C * TL; const out = []; const ccx = Math.floor(c.x / S), ccz = Math.floor(c.z / S);
-    const seen = (x0, z0, x1, z1) => PL.some(pl => pl.every(([nx, ny, nz, d]) => { for (const x of [x0, x1]) for (const y of [-200, 900]) for (const z of [z0, z1]) if (nx * x + ny * y + nz * z + d >= 0) return true; return false; }));
+    const seen = (x0, z0, x1, z1) => PL.some(pl => pl.every(([nx, ny, nz, d]) => { for (const x of [x0, x1]) for (const y of [-200, pl.alto]) for (const z of [z0, z1]) if (nx * x + ny * y + nz * z + d >= 0) return true; return false; }));
     for (const ch of chunks.values()) { if (ch.cx === ccx && ch.cy === ccz) continue; const x0 = ch.cx * S, z0 = ch.cy * S; if (seen(x0, z0, x0 + S, z0 + S)) continue;
       for (const g of [ch.near, ch.far]) if (g && g.visible) { g.visible = false; out.push(g); } }
     R3.culled = out.length; return out;

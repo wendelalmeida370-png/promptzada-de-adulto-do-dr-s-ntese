@@ -27,32 +27,38 @@ const W = process.env.WORLD || 'vitrine'; const N = +process.env.N || 2, FILME =
   // (the frames walked are not drawn — a software card spends seconds on each —, only the last ones before a look at the page)
   const anda = (ate, max, ver) => page.evaluate(([a, m, ver]) => { let k = 0; const t0 = Date.now(); const f = new Function('return ' + a);
     const quiet = on => { const r = G.Realm.renderer && G.Realm.renderer(); if (!r) return; if (!window.__draw) window.__draw = r.render; r.render = on ? () => { } : window.__draw; };
-    while (k < m && !f()) { quiet(true); G.Main.frameFor(33); k++; if (Date.now() - t0 > 240000) break; } quiet(false); for (let i = 0; i < (ver === undefined ? 2 : ver); i++) G.Main.frameFor(33); return { k, ok: !!f(), s: G.Modes.state, ms: Date.now() - t0 }; }, [ate, max, ver]);
+    while (k < m && !f()) { quiet(true); G.Main.frameFor(33); k++; if (Date.now() - t0 > 900000) break; } quiet(false); for (let i = 0; i < (ver === undefined ? 2 : ver); i++) G.Main.frameFor(33); return { k, ok: !!f(), s: G.Modes.state, ms: Date.now() - t0 }; }, [ate, max, ver]);
   const bad = [];
   await page.evaluate(([s, q, cel]) => { G.Realm.setQuality(q); if (G.Audio) G.Audio.mute = true; if (cel) { G.Input3D.touch = true; G.Input3D.device = 'touch'; } G.Main.openSave(JSON.parse(s), ''); }, [str, process.env.Q || 'media', CEL]);
   const comeco = await page.evaluate(() => { G.Main.frameFor(33); return G.Passeio.comeca(); }); if (!comeco) bad.push('o passeio não começou');
   let r = await anda("G.Modes.state === 'INC'", 300); console.log('o voo', JSON.stringify(r)); if (!r.ok) bad.push('o voo não chegou: ' + JSON.stringify(r));
-  await anda('false', FR);
+  // (the first sight of a place — D-1282 —: a look in the middle of it; then to its end, or cut short by a key: the eye back at the body's shoulders)
+  const vista = async (nome, corta) => {
+    r = await anda('G.Passeio.filmando() && G.Passeio.filmando().um && G.Passeio.filmando().t > 3.4', 260); if (!r.ok) { bad.push(`${nome}: a primeira vista não veio (${r.k} quadros, ${(r.ms / 1000).toFixed(0)} s)`); return; } await foto(`${nome}-vista`);
+    if (corta) await page.evaluate(() => G.Input3D.press('interagir')); r = await anda('!G.Passeio.filmando()', corta ? 60 : 320); if (!r.ok) bad.push(`${nome}: a primeira vista não acabou${corta ? ' com a tecla' : ''}`);
+    const c = await page.evaluate(() => { const q = G.Realm.camera().position, p = G.Avatar.pos(); return [Math.hypot(q.x - p.X, q.z - p.Z), !!document.querySelector('#inc-root.ps-on-film')]; }); if (c[0] > 6 || c[1]) bad.push(`${nome}: depois da primeira vista o olho a ${c[0].toFixed(1)} m do corpo${c[1] ? ', as faixas do filme na tela' : ''}`);
+  };
+  await vista('passeio-0-fachada', false); await anda('false', FR);
   const confere = async nome => {
     const q = await page.evaluate(() => {
       const Pa = G.Passeio, b = G.S.buildings.get(Pa.b), v = G.Possess.body(), at = Pa.ponto(b, Pa.onde), T = G.Space.TILE; const X = at.b ? b.x * T + at.x : at.x * T, Z = at.b ? b.y * T + at.z : at.y * T; const p = G.Avatar.pos();
       let d = p.yaw - at.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
       const R = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' ? [r.left, r.top, r.right, r.bottom] : null; };
       const cor = [...document.querySelectorAll('.ps-chips button')].map(e => e.getBoundingClientRect().height);
-      return { onde: Pa.onde, dentro: v.inside === b.id, longe: +Math.hypot(p.X - X, p.Z - Z).toFixed(2), rumo: +d.toFixed(2), bar: R('.ps-bar'), who: R('.ih-who'), clock: R('.ih-clock'), compass: R('.ih-compass'), hot: R('.ih-hotbar'), corner: R('.ih-corner'), tb: [...document.querySelectorAll('.ih-tbtn')].map(e => { const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' ? [r.left, r.top, r.right, r.bottom] : null; }).filter(Boolean), W: innerWidth, H: innerHeight, alt: Math.min(...cor) }; });
+      return { onde: Pa.onde, dentro: v.inside === b.id, longe: +Math.hypot(p.X - X, p.Z - Z).toFixed(2), rumo: +d.toFixed(2), bar: R('.ps-bar'), who: R('.ih-who'), clock: R('.ih-clock'), compass: R('.ih-compass'), hot: R('.ih-hotbar'), corner: R('.ih-corner'), ban: R('#inc-banner'), tb: [...document.querySelectorAll('.ih-tbtn')].map(e => { const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' ? [r.left, r.top, r.right, r.bottom] : null; }).filter(Boolean), W: innerWidth, H: innerHeight, alt: Math.min(...cor) }; });
     const cruza = (a, c) => a && c && a[0] < c[2] - 1 && a[2] > c[0] + 1 && a[1] < c[3] - 1 && a[3] > c[1] + 1;
     console.log(nome, JSON.stringify({ onde: q.onde, dentro: q.dentro, longe: q.longe, rumo: q.rumo, bar: q.bar && q.bar.map(Math.round) }));
     if (q.longe > 0.6) bad.push(`${nome}: o corpo a ${q.longe} m do lugar`); if (Math.abs(q.rumo) > 0.35) bad.push(`${nome}: o corpo olha para outro lado (${q.rumo})`); if ((q.onde !== 'fora') !== q.dentro) bad.push(`${nome}: dentro ${q.dentro}`);
-    if (!q.bar) bad.push(`${nome}: a barra não aparece`); else { for (const k of ['who', 'clock', 'compass', 'hot', 'corner']) if (cruza(q.bar, q[k])) bad.push(`${nome}: a barra cobre ${k} ${q.bar.map(Math.round)} × ${q[k].map(Math.round)}`); if (q.tb.some(t => cruza(q.bar, t))) bad.push(`${nome}: a barra cobre um botão do toque`); if (q.bar[0] < 0 || q.bar[2] > q.W) bad.push(`${nome}: a barra sai da tela`); }
+    if (!q.bar) bad.push(`${nome}: a barra não aparece`); else { for (const k of ['who', 'clock', 'compass', 'hot', 'corner', 'ban']) if (cruza(q.bar, q[k])) bad.push(`${nome}: a barra cobre ${k} ${q.bar.map(Math.round)} × ${q[k].map(Math.round)}`); if (q.tb.some(t => cruza(q.bar, t))) bad.push(`${nome}: a barra cobre um botão do toque`); if (q.bar[0] < 0 || q.bar[2] > q.W) bad.push(`${nome}: a barra sai da tela`); }
   };
   await confere('fachada-0'); await foto('passeio-0-fachada');
   const total = await page.evaluate(() => G.Passeio.sedes().length);
   for (let k = 0; k < Math.min(N, total); k++) {
     for (const lugar of (process.env.LUGARES || 'trono').split(',')) {
       await page.evaluate(l => { const e = document.querySelector(`.ps-chips button[data-l="${l}"]`); if (e) e.click(); }, lugar);
-      await anda('false', 4); if (k === 0) await foto('passeio-titulo'); r = await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`${lugar}-${k}`); await foto(`passeio-${k}-${lugar}`);
+      await anda('false', 4); if (k === 0) await foto('passeio-titulo'); await vista(`passeio-${k}-${lugar}`, k > 0); r = await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`${lugar}-${k}`); await foto(`passeio-${k}-${lugar}`);
     }
-    if (k + 1 < Math.min(N, total)) { await page.evaluate(() => document.querySelector('.ps-b[data-p="prox"]').click()); await anda('false', 14); await foto(`passeio-${k + 1}-titulo`); await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`fachada-${k + 1}`); await foto(`passeio-${k + 1}-fachada`); }
+    if (k + 1 < Math.min(N, total)) { await page.evaluate(() => document.querySelector('.ps-b[data-p="prox"]').click()); await anda('false', 14); await foto(`passeio-${k + 1}-titulo`); await vista(`passeio-${k + 1}-fachada`, true); await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`fachada-${k + 1}`); await foto(`passeio-${k + 1}-fachada`); }
   }
   if (FILME > 0) {
     await page.evaluate(() => G.Passeio.filme(true)); r = await anda('G.Modes.olho && G.Passeio.filmando() && G.Passeio.filmando().planos', 500); if (!r.ok) bad.push('o filme não começou'); let i = 0;

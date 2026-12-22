@@ -79,6 +79,8 @@ class Barro:
                 for s in range(passos):
                     d, t = self._dist(X[viva], Y[viva], Z[viva], ps); bate = d < .0012; out[viva[bate]] = True; tg[viva[bate]] = t[bate]; Z[viva] -= np.maximum(d, .0008) * .92; fica = ~bate & (Z[viva] > zb); viva = viva[fica]
                     if not len(viva): break
+                for s in range(2):   # (from where it was caught onto the clay itself: without this a round thing shows terraces, like a map's contour lines)
+                    if out.any(): Z[out] -= self._dist(X[out], Y[out], Z[out], ps)[0]
                 sh = (len(ys), len(xs)); D[j:j + sh[0], i:i + sh[1]] = np.where(out, Z, -np.inf).reshape(sh); T[j:j + sh[0], i:i + sh[1]] = np.where(out, tg, -1).reshape(sh)
         return D, T
 
