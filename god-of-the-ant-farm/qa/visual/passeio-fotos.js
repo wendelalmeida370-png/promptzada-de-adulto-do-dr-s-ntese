@@ -14,6 +14,8 @@ const W = process.env.WORLD || 'vitrine'; const N = +process.env.N || 2, FILME =
   const ctx = await browser.newContext(CEL ? { viewport: { width: 412, height: 870 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } });
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
   page.on('console', m => { const t = m.text(); if ((m.type() === 'warning' || m.type() === 'error') && !/ERR_FAILED|fonts|GL Driver|GroupMarker|software WebGL/.test(t)) errs.push('console: ' + t.slice(0, 240)); });
+  // (the page's own fades run on the real clock, the frames here on none: a title already gone stayed over four shots of the film — T-2445)
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.ps-card, .ps-film { transition: none !important; animation: none !important; }'; document.head.appendChild(st); }));
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; try { localStorage.clear(); } catch (e) { } });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await page.goto('file://' + path.join(ROOT, 'index.html')); await page.waitForTimeout(700);

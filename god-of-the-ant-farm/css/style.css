@@ -2500,5 +2500,5 @@ canvas#game3d { touch-action: none; transition: none; }
 #inc-root.ps-on-film::before { top: 0; } #inc-root.ps-on-film::after { bottom: 0; }
 @media (max-width: 1080px) { .ps-bar { min-width: 0; width: min(440px, calc(100vw - 500px)); } .ps-tit kbd { display: none; } }
 /* (a phone upright: under the two panels of the top, the whole width; lying: between them, the title alone over the chips) */
-@media (max-width: 760px) { .ps-bar { width: calc(100vw - 20px); top: calc(112px + env(safe-area-inset-top, 0px)); padding: 6px; } #inc-root.ps-on .ih-news { top: calc(196px + env(safe-area-inset-top, 0px)); } .ps-chips { justify-content: flex-start; } }
+@media (max-width: 760px) { .ps-bar { width: calc(100vw - 20px); top: calc(134px + env(safe-area-inset-top, 0px)); padding: 6px; } #inc-root.ps-on .ih-news { top: calc(216px + env(safe-area-inset-top, 0px)); } .ps-chips { justify-content: flex-start; } }
 @media (max-height: 499px) { .ps-bar { top: calc(42px + env(safe-area-inset-top, 0px)); padding: 4px; } .ps-chips { margin-top: 3px; } .ps-chips button { min-height: 26px; padding: 3px 8px; font-size: 10.5px; } .ps-tit b { font-size: 12.5px; } }
