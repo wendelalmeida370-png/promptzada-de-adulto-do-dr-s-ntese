@@ -3379,6 +3379,7 @@ for (const f of files) { if (f === 'possess.js') continue; (src[f] || []).forEac
 // dele solta o corte do olho (Cam3D.solta) — sem isso as paredes ficariam cortadas para um olho que não está ali
 { for (const f of files) if (f !== 'passeio.js') (src[f] || []).forEach((l, k) => { const c = l.replace(/(^|\s)\/\/\s.*$/, ''); if (/\b(?:G\.Modes|M3)\.olho\s*=(?!=)/.test(c) && !(f === 'modes.js' && /M3\.olho = null;/.test(c))) fails.push(`o olho do filme é do passeio: ${f}:${k + 1} põe o Modes.olho (D-1243): ${l.trim().slice(0, 100)}`); });
   const p = (src['passeio.js'] || []).join('\n'); if (p && !/function olho\(rdt, cam\) \{\s*const fi = filme; if \(!fi \|\| !fi\.planos\) return false; G\.Cam3D\.solta\(\);/.test(p)) fails.push('o olho do filme é do passeio: o quadro do filme não solta o corte do olho (Cam3D.solta — D-1243)'); }
+
 // ------------------------------ a vitrine: as salas nobres (js/sala3d.js, D-1200 a D-1204) ------------------------------
 // 690. "a receita só fala pelo kit" (D-1200): a receita de um povo (js/sala-*.js) desenha só pelas portas do K — nem o three.js, nem um
 // material, uma forma ou uma luz por conta própria: é o K que cuida do corte do olho, da sombra, da camada das luzes de dentro, da
@@ -3446,6 +3447,7 @@ for (const [f, L] of Object.entries(src)) L.forEach((t, i) => { if (/^\s*\/\//.t
 // 713. "o estrado se sobe andando, pela frente" (a vitrine, D-1220; regra 125): num prédio com estrado a borda do corpo é o passo da
 // planta (In.BODY.step) — cada degrau de 15 cm se sobe andando, o lado de 45 cm só com o pulo —, a mesma conta que as pessoas do mundo têm
 if (!/ins\.p\.estrados \? G\.Interiors\.BODY\.step \+ 0\.02 : TUNE\.stepUp\) \? 'ledge'/.test((src['avatar.js'] || []).join('\n'))) fails.push('o estrado se sobe andando: a borda do corpo num prédio com estrado não é o passo da planta (In.BODY.step, D-1220)');
+// === a vitrine: o passeio pelos palácios (730–739) ===
 // 708. "o desenho sai sempre o mesmo" (a vitrine, V6, D-1218): a oficina da arte nobre (arte/nobre/**/*.py) não tira do acaso da
 // máquina — todo gerador nasce com a sua semente (nunca default_rng() vazio, np.random.rand… nem o módulo random) — e não busca nada
 // fora (urllib, requests, http): a mesma linha de comando faz a mesma figura, e nenhuma é copiada de uma obra baixada
@@ -3469,5 +3471,6 @@ if (!/ins\.p\.estrados \? G\.Interiors\.BODY\.step \+ 0\.02 : TUNE\.stepUp\) \? 
   for (const f of files) (src[f] || []).forEach((l, k) => { const c = l.replace(/(^|\s)\/\/\s.*$/, ''); const w = c.match(/[\w.]+\.lanternas?\s*=(?!=|\s*function)/g); if (w) for (const e of w) if (!DONO[f] || !DONO[f].test(e)) fails.push(`a lanterna é do risco: ${f}:${k + 1} põe uma lanterna por conta própria (só o risco da forma diz onde há uma — D-1245): ${l.trim().slice(0, 110)}`); });
   if (!/if \(NO \|\| st === 'classico'\) \{[^\n]*\n\s*R\.lanterna = \{/.test(fp) || !/if \(R\.NO && !at\('fogo-comprido'/.test(ip) || !/if \(P\.rec\.c === 'classico' && !at\('lar-redondo'/.test(ip)) fails.push('a lanterna é do risco: uma lanterna sem o fogo do salão debaixo dela, ou o fogo de outro povo (D-1245)');
   if (!/if \(R\.lanterna\) P\.lanternas = \[\{ room: id, r: R\.lanterna\.r\.slice\(\)/.test(ip) || !/for \(const q of p\.lanternas \|\| \[\]\)/.test(lz)) fails.push('a lanterna é do risco: a planta não passa a lanterna do risco, ou a luz de dentro não a lê (D-1245)'); }
+
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
