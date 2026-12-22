@@ -760,6 +760,7 @@
     G.Dragon3D && G.Dragon3D.clear && G.Dragon3D.clear();
     G.Things3D && G.Things3D.clear && G.Things3D.clear();
     G.Build3D && G.Build3D.insideClear && G.Build3D.insideClear();
+    G.Nobre3D && G.Nobre3D.sai && G.Nobre3D.sai(); // (the pictures of the halls of power: given back in a minute, if no body is lived by then)
   };
   // a new world, or a save loaded: every picture of the old one goes
   G.worldHooks.push(() => { if (!renderer) return; for (const ch of chunks.values()) { disposeGroup(ch.far); disposeGroup(ch.near); } chunks.clear(); clist = []; R3.built = null; G.Agua3D.dropOcean(scene); G.People3D && G.People3D.clear && G.People3D.clear(); });
