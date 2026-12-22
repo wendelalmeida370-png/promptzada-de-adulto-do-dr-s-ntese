@@ -5131,7 +5131,7 @@ float m3scale(float p) {
       if (q.ct && X > q.ct[0] && X < q.ct[2] && Z > q.ct[1] && Z < q.ct[3]) continue; return true; }
     return false;
   };
-  B3.insideClear = function () { for (const o of opened.values()) dropOpen(o); opened = new Map(); CUTU.n.value = 0; SUNKU.n.value = 0; EYEU.n.value = 0; KEEPU.n.value = 0; B3.flames.length = 0; placeMemo.clear(); if (G.Fachada3D && !R3.on) G.Fachada3D.clear(); }; // (the noble fronts with the near pictures: gone with the god's view)
+  B3.insideClear = function () { for (const o of opened.values()) dropOpen(o); opened = new Map(); CUTU.n.value = 0; SUNKU.n.value = 0; EYEU.n.value = 0; KEEPU.n.value = 0; B3.flames.length = 0; placeMemo.clear(); if (G.Fachada3D && !(R3 && R3.on)) G.Fachada3D.clear(); }; // (the noble fronts with the near pictures: gone with the god's view)
   B3.insideTick = function (rdt, focus) {
     if (!THREE || !focus || !R3.scene || !R3.mats().inner || !G.Space.plan) return;
     const S = G.S, L = TL(); const v0 = G.Possess && G.Possess.body && G.Possess.body();

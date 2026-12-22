@@ -117,7 +117,7 @@ function PAGINA(G) {
       if (N && N.on() && N.FEITOS.includes(povo) && !N.ready(povo)) { why = 'o pacote'; return false; }
       if (!fora) { const q = E.salas.get(b.id); if (q && q.due && !(q.tries > 40 && !q.o.sala)) { why = 'a sala nobre'; return false; } }
       if (fora && G.Fachada3D && G.Fachada3D.busy && G.Fachada3D.busy()) { why = 'a fachada'; return false; } return true; };
-    let firme = 0; try { while (n < max && performance.now() - t0 < 90000) { G.Main.frameFor(33); n++; if (pronto()) { if (++firme >= 4) break; } else { firme = 0; await (why === 'o pacote' || why === 'a sala nobre' ? pausa(12) : tick()); } } } finally { if (LZ) LZ.BUDGET = bu; fala(); }
+    let firme = 0; try { while (n < max && performance.now() - t0 < 90000) { if (fora && G.Fachada3D && n % 5 === 0 && G.Fachada3D.busy()) S().clock += 0.3; /* (the town's chunks look at themselves by the world's clock, stopped here) */ G.Main.frameFor(33); n++; if (pronto()) { if (++firme >= 4) break; } else { firme = 0; await (why === 'o pacote' || why === 'a sala nobre' ? pausa(12) : tick()); } } } finally { if (LZ) LZ.BUDGET = bu; fala(); }
     return { n, ms: Math.round(performance.now() - t0), falta: why };
   }
   E.fotos = async function (o) {
