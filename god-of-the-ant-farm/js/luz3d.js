@@ -284,6 +284,7 @@
   // — their sources read, a volume baked a piece at a time where they changed (the old one drawn until the new is done), the
   // volumes into the slots, the uniforms set. lampOf: which slot each building's lights are in (for FX3D)
   L.frame = function (list, opt) {
+    if (G.Nobre3D && G.Nobre3D.frame) G.Nobre3D.frame(); // (the noble things of the halls: a picture to the card, a face of the hall's reflection — D-1191)
     const R3 = G.Realm; const GX = R3.GX; if (!tex || !GX || !GX.gxVol) return;
     opt = opt || {}; const t = now() / 1000; let budget = L.BUDGET;
     // (the ones open, and the ones about to open — baked ahead with the time left, so an inside never shows a frame of the open sky
