@@ -530,7 +530,7 @@
   // the rain on a building's roof: the sky's, or a cloud's over it (as the ear has it: audio.js)
   const chuvaEm = (x, y) => { const S = G.S; const N = G.Nature; return r3(Math.max((S.weather && S.weather.rain) || 0, N && N.rainAt ? N.rainAt(x, y) * 0.8 : 0)); };
   // (how loud each fire of a plan crackles: the long fire of the north's hall, the hearth, a stove's covered fire)
-  A.FOGO = { 'fogo-comprido': 1.2, lar: 1, lareira: 0.9, 'fogo-chao': 0.9, braseiro: 0.6, fogao: 0.7, 'fogao-comal': 0.6, forno: 0.5, 'forno-barro': 0.55, fogareiro: 0.45 };
+  A.FOGO = { 'fogo-comprido': 1.2, 'lar-redondo': 1.2, lar: 1, lareira: 0.9, 'fogo-chao': 0.9, braseiro: 0.6, fogao: 0.7, 'fogao-comal': 0.6, forno: 0.5, 'forno-barro': 0.55, fogareiro: 0.45 };
   // a door shut: who passes makes it swing — but the door that stands open by its own rule (the tavern in its hours, the workshop by
   // day with its worker in) swings for nobody: the feet only cross its threshold
   const ficaAberta = (b, quem) => {

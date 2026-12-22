@@ -827,7 +827,7 @@ run('e22', () => {
   const lugares = A.Co.audRoom(b); const chamados = A.f.aud.who.length;
   M.viver(25);
   const dentro = [...S.villagers.values()].filter(v => v.inside === b.id && v.task && v.task.kind === 'audiencia' && !v.task.throne); const usos = dentro.map(v => (A.In.placeOf(v) || {}).use || 'sem lugar');
-  const tr = A.In.placeOf(r); const th = T22.items.find(it => it.kind === 'trono');
+  const tr = A.In.placeOf(r); const th = T22.items.find(it => /^trono(-estado)?$/.test(it.kind));
   if (VERB) { const fe = r.task && r.task.type === 'fest' ? [...S.settlements.values()].map(q => G.Fest.active(q.id)).find(x => x && x.id === r.task.fid) : null; console.log(`  a festa: ${fe ? JSON.stringify({ key: fe.key, set: (S.settlements.get(fe.set) || {}).name, t: fe.t, len: fe.len }) : '-'}; hora ${S.time.toFixed(3)}; plano ${JSON.stringify(A.set.festPlan || null)}`); }
   if (VERB) console.log(`  ${r.name} #${r.id}: tarefa ${r.task ? JSON.stringify(r.task).slice(0, 160) : 'nenhuma'}; dentro de ${r.inside || 'nada'} (o palácio é #${b.id}); em ${r.x.toFixed(1)},${r.y.toFixed(1)}; mora em ${r.home}; dorme ${!!r.sleeping}; fome ${Math.round(r.hunger)}, energia ${Math.round(r.energy)}; a audiência: ${JSON.stringify(A.f.aud).slice(0, 200)}`);
   // (os lugares de pé do M2 diante do trono — marcas da planta, em fileiras a um metro, tantas quantas a sala do trono de cada povo

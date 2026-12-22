@@ -61,7 +61,7 @@
       dado: k => (G.hash(b.id, k, 77) % 10007) / 10007, yaw, o: [b.x * T + cx, G.Space.plinth(b).y0 + l.y, b.y * T + cz] };
   };
   // (what the drawing of a building's rooms depends on: made again when it changes)
-  Sa.sigOf = b => { const mt = G.Nobre3D.materia(b); return Sa.povoDe(b) + '|' + mt.sig + '|' + (G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b).rico | 0 : 0) + '|' + G.Nobre3D.gen() + '|' + G.Nobre3D.nivel(); };
+  Sa.sigOf = b => { const mt = G.Nobre3D.materia(b); return Sa.povoDe(b) + '|' + mt.sig + '|' + (G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b).rico | 0 : 0) + '|' + G.Nobre3D.gen(Sa.povoDe(b)) + '|' + G.Nobre3D.nivel(); };
 
   // ------------------------------ K: the kit a recipe builds with ------------------------------
   // Everything a recipe asks is written down as work to do (ob.fila) and done after it has run, in slices of a frame: so a frame kept
@@ -239,10 +239,12 @@
         for (let k = 0; k < 4; k++) { const a = C[k], b = C[(k + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [t[1], -t[0]]; const m = Math.max(1, Math.round(L / len0)), len = Math.abs(L / m / len0 - 1) < 0.13 ? L / m : len0; const ts = cortes(0, L, 0.8, [w, L - w]);
           M.grade(ts.length, 2, (i, j) => { const e = j ? w : 0; const s = lim(ts[i], e, L - e), x = a[0] + t[0] * s + n[0] * e, z = a[1] + t[1] * s + n[1] * e; return [[x, y, z], [0, dir, 0], (s - L / 2) / len, T.v[0] + vs * (j ? 0.996 : 0.004), dir > 0 ? sombChao(x, z) : 0.95]; }, null, cor); } }); };
     K.teto = function (q) { q = q || {}; const T = pinta(q); if (!T || T.trim) return false; const cor = linCor(q.cor); return faz(() => plano(malha(T.set, q.corte === undefined ? 'olho' : q.corte), T, q.r || inteira(), q.y === undefined ? S.H - 0.03 : q.y, -1, (x, z) => 1 - 0.3 * Math.exp(-Math.min(S.W / 2 - Math.abs(x), S.D / 2 - Math.abs(z)) / 0.3), q, cor)); };
+    // (how many fit both ways: as square as the picture first, then as near its size)
+    const quantos = (a, b) => { let best = null; for (let i = Math.max(1, Math.floor(a)); i <= Math.ceil(a) + 1; i++) for (let j = Math.max(1, Math.floor(b)); j <= Math.ceil(b) + 1; j++) { const x = a / i, y = b / j, c = Math.abs(Math.log(x / y)) * 2 + Math.abs(Math.log(x * y)) / 2; if (!best || c < best.c) best = { c, n: [i, j] }; } return best.n; };
     // (coffers: nu × nv of them over r — as many as the tile's own size asks —, their soffits fundo under the top (H − desce), stepping in and
     // up to the back; the tile is one coffer from beam's middle to beam's middle, laid flat on every level face: the picture stays whole; the
     // steps' sides a strip (trim) or the tile's own edge. quadro: the share of a coffer its half beam takes; modelo: one at the middle)
-    K.caixoes = function (q) { q = q || {}; const T = acha('tile', q.tile || 'caixao'); if (!T) return false; const r = q.r || inteira(), W = r[2] - r[0], D = r[3] - r[1], nu = q.nu || Math.max(1, Math.round(W / T.m[0])), nv = q.nv || Math.max(1, Math.round(D / T.m[1])), cw = W / nu, cd = D / nv; const topo = (q.y === undefined ? S.H - 0.03 : q.y) - (q.desce || 0), fu = q.fundo || 0.34, bq = q.quadro === undefined ? 0.13 : q.quadro, dg = q.degrau === undefined ? 0.05 : q.degrau;
+    K.caixoes = function (q) { q = q || {}; const T = acha('tile', q.tile || 'caixao'); if (!T) return false; const r = q.r || inteira(), W = r[2] - r[0], D = r[3] - r[1]; const [nu, nv] = q.nu && q.nv ? [q.nu, q.nv] : quantos(W / T.m[0], D / T.m[1]), cw = W / nu, cd = D / nv; const topo = (q.y === undefined ? S.H - 0.03 : q.y) - (q.desce || 0), fu = q.fundo || 0.34, bq = q.quadro === undefined ? 0.13 : q.quadro, dg = q.degrau === undefined ? 0.05 : q.degrau;
       const R = q.trim ? acha('trim', q.trim) : null, cor = linCor(q.cor), corte = q.corte === undefined ? 'olho' : q.corte; ob.teto = Math.min(ob.teto === undefined ? 1e9 : ob.teto, topo - fu);
       const niv = [[0, bq, topo - fu], [bq, bq + dg, topo - fu * 0.5], [bq + dg, 0.5, topo]]; // (each level: its ring in shares of the coffer, its height)
       for (let j = 0; j < nv; j++) faz(() => { const M = malha(T.set, corte), MR = R ? malha(R.set, corte) : M; const n = [0, -1, 0];
@@ -291,15 +293,14 @@
     // ------------------------------ the work ------------------------------
     // (after the recipe: its work in order, then each mesh made, then each model's instances; the pictures handed to the card one a slice)
     let fase = 0, it = null, minst = null; const THREE = TR(); const G0 = () => { if (!ob.grp) { const g = ob.grp = new THREE.Group(); g.name = 'sala'; g.matrixAutoUpdate = false; g.matrix.makeRotationY(S.yaw || 0); g.matrix.setPosition(S.o[0], S.o[1], S.o[2]); g.matrixWorldNeedsUpdate = true; } return ob.grp; };
-    const cores = m => { if (m && !m.vertexColors) { m.vertexColors = true; m.needsUpdate = true; } return m; }; // (every noble material reads the shade of the vertex)
-    const branca = g => { if (!g.attributes.color) { const n = g.attributes.position.count, c = new Uint8Array(n * 3).fill(255); g.setAttribute('color', new THREE.BufferAttribute(c, 3, true)); } return g; }; // (a model has none: white)
+    const branca = g => { if (!g.attributes.color) { const n = g.attributes.position.count, c = new Uint8Array(n * 3).fill(255); g.setAttribute('color', new THREE.BufferAttribute(c, 3, true)); } return g; }; // (the contact shade is in the vertex's colour, and every noble mesh of a room reads it: a model has none — white)
     const pic = m => { const R = G.Realm && G.Realm.renderer && G.Realm.renderer(); if (R && R.initTexture) for (const k of ['map', 'normalMap', 'aoMap']) if (m[k]) R.initTexture(m[k]); };
     const pe = m => { m.receiveShadow = true; if (o.sombra) o.sombra(m, m.castShadow); m.matrixAutoUpdate = false; G0().add(m); ob.custo.chamadas++; };
     function malhaPronta(M) { if (!M.I.length) return; const g = new THREE.BufferGeometry(); const n = M.P.length / 3; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(M.P), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(M.N), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(M.U), 2));
       const c = new Uint8Array(n * 3); for (let i = 0; i < c.length; i++) c[i] = Math.round(lim(M.C[i], 0, 1) * 255); g.setAttribute('color', new THREE.BufferAttribute(c, 3, true)); g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(M.I) : new Uint16Array(M.I), 1)); g.computeBoundingSphere(); ob.geos.push(g); ob.custo.tri += M.I.length / 3;
-      const mt = cores(matOf(povo, M.set, { corte: M.corte, precioso: S.precioso, dupla: M.dupla })); if (!mt) { ob.falta.add('figuras:' + M.set); return; } pic(mt); const m = new THREE.Mesh(g, mt); m.name = 'sala:' + M.set + '/' + M.corte; m.castShadow = M.sombra || !!M.pano; pe(m);
+      const mt = matOf(povo, M.set, { corte: M.corte, precioso: S.precioso, dupla: M.dupla, vcor: true }); if (!mt) { ob.falta.add('figuras:' + M.set); return; } pic(mt); const m = new THREE.Mesh(g, mt); m.name = 'sala:' + M.set + '/' + M.corte; m.castShadow = M.sombra || !!M.pano; pe(m);
       if (M.pano) { g.attributes.position.setUsage(THREE.DynamicDrawUsage); ob.panos.push({ g, base: new Float32Array(M.P), w: M.w }); } if (o.prova) (ob.dados = ob.dados || []).push(M); }
-    function instPronta(I) { const g = N.geo(povo, I.nome, I.lod === undefined ? ob.lod : I.lod), D = N.modelo(povo, I.nome); if (!g) return; branca(g); const mt = cores(matOf(povo, D.set, { corte: I.corte, precioso: S.precioso, dupla: !!D.duplo })); if (!mt) { ob.falta.add('figuras:' + D.set); return; } pic(mt);
+    function instPronta(I) { const g = N.geo(povo, I.nome, I.lod === undefined ? ob.lod : I.lod), D = N.modelo(povo, I.nome); if (!g) return; branca(g); const mt = matOf(povo, D.set, { corte: I.corte, precioso: S.precioso, dupla: !!D.duplo, vcor: true }); if (!mt) { ob.falta.add('figuras:' + D.set); return; } pic(mt);
       const m = new THREE.InstancedMesh(g, mt, I.list.length); const MT = new THREE.Matrix4(), CL = new THREE.Color(); I.list.forEach((q, k) => { MT.fromArray(q.m); m.setMatrixAt(k, MT); if (I.cor) m.setColorAt(k, CL.setRGB(q.cor[0], q.cor[1], q.cor[2])); }); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); m.name = 'sala:' + I.nome; m.castShadow = true; pe(m); I.m = m; ob.custo.tri += g.index.count / 3 * I.list.length; }
     ob.anda = function (ms) { if (ob.pronto) return true; const t0 = performance.now(); let q; do {
         if (fase === 0) { if (ob.fila.length) ob.fila.shift()(); else { fase = 1; ob.panos = []; it = [...ob.malhas.values()]; minst = [...ob.inst.values()]; } }
@@ -319,9 +320,15 @@
   const NV = 16, NG = 220; let ARM = null;
   function solDe(S) { const R = G.Realm, sk = R && R.skyU, sun = R && R.sun; if (!sk || !sun) return null; const d = sk.sunDir.value; if (d.y < 0.03) return null; const w = G.S.weather || {}; const k = G.smooth(0.03, 0.14, d.y) * (1 - 0.92 * G.clamp(w.rain || 0, 0, 1)) * sun.intensity; if (k < 0.02) return null; const c = Math.cos(S.yaw), s = Math.sin(S.yaw);
     return { d: [d.x * c - d.z * s, d.y, d.x * s + d.z * c], w: [d.x, d.y, d.z], cor: [sun.color.r * k, sun.color.g * k, sun.color.b * k] }; }
-  // (is there a building between a window and the sun: its roof over the line, forty metres out)
+  // (what stands over a place of the building itself, in the plan's own metres — above the room's floor —: nothing in a court or past its
+  // walls, else its eave: the window over the roof of the low rooms sees the sky, the one onto a neighbouring room does not)
+  function tetoEm(S, x, z) { const c = S.p.shell, r = c && c.r; if (!r || x < r[0] || x > r[2] || z < r[1] || z > r[3]) return 0; if (c.court && x > c.court[0] && x < c.court[2] && z > c.court[1] && z < c.court[3]) return 0; let h = 0, piso = 1e9; for (const l of S.p.levels) if (l.lv === S.lv) piso = l.y;
+    for (const m of S.p.rooms) { const q = m.r; if (x < q[0] - 0.3 || x > q[2] + 0.3 || z < q[1] - 0.3 || z > q[3] + 0.3) continue; if (m.open) return 0; const l = S.p.levels.find(k => k.lv === m.lv); if (l) h = Math.max(h, l.y + l.h - piso); } return h || (c.eave || 0) - piso; }
+  // (is there a roof between a window and the sun — this building's own, another's —, forty metres out)
   function tapado(S, p, d) { const T = G.Space.TILE, occ = G.S.occ; const h = Math.hypot(d[0], d[2]); if (h < 0.02 || !occ) return false; const c = Math.cos(S.yaw), s = Math.sin(S.yaw), X = S.o[0] + p[0] * c + p[2] * s, Z = S.o[2] - p[0] * s + p[2] * c, Y = S.o[1] + p[1]; const n = Math.round(Math.sqrt(occ.length)); let was = 0;
-    for (let t = 0.6; t < 42; t += 0.9) { const x = Math.floor((X + d[0] / h * t) / T), z = Math.floor((Z + d[2] / h * t) / T); if (x < 0 || z < 0 || x >= n || z >= n) return false; const id = occ[z * n + x]; if (!id || id === S.id || id === was) continue; was = id; const b = G.S.buildings.get(id); const q = b && b.built && G.Build3D && G.Build3D.shellOf && G.Build3D.shellOf(b); if (!q) continue; let top = 0; for (const l of q.levels) top = Math.max(top, l.y + (l.h || 0)); if (G.Space.plinth(b).y0 + top > Y + d[1] / h * t) return true; } return false; }
+    for (let t = 0.9; t < 42; t += 0.7) { const wx = X + d[0] / h * t, wz = Z + d[2] / h * t; const x = Math.floor(wx / T), z = Math.floor(wz / T); if (x < 0 || z < 0 || x >= n || z >= n) return false; const id = occ[z * n + x]; if (!id || id === was) continue;
+      if (id === S.id) { if (tetoEm(S, wx - S.b.x * T, wz - S.b.y * T) > p[1] + d[1] / h * t) return true; continue; }
+      was = id; const b = G.S.buildings.get(id); const q = b && b.built && G.Build3D && G.Build3D.shellOf && G.Build3D.shellOf(b); if (!q) continue; let top = 0; for (const l of q.levels) top = Math.max(top, l.y + (l.h || 0)); if (G.Space.plinth(b).y0 + top > Y + d[1] / h * t) return true; } return false; }
   function arMat(THREE) {
     if (ARM) return ARM; const U = { uD: { value: new THREE.Vector3(0, -1, 0) }, uSol: { value: new THREE.Vector3(0, 1, 0) }, uCol: { value: new THREE.Color(0) }, uE: { value: new THREE.Vector3() }, uB: { value: new THREE.Vector3(7, 9, 5) } };
     const facho = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, uniforms: U,
@@ -350,7 +357,7 @@ void main() {
     return (ARM = { facho, po, U });
   }
   function fazAr(ob, q) {
-    const S = ob.S, THREE = TR(); const J = []; for (const k of q.lados) { const F = S.lados[k]; if (!F || F.aberto) continue; for (const v of F.vaos) if (v.rua && v.tipo !== 'porta' && J.length < NV) J.push({ F, v }); } if (!J.length) return null;
+    const S = ob.S, THREE = TR(); const J = []; for (const k of q.lados) { const F = S.lados[k]; if (!F || F.aberto) continue; for (const v of F.vaos) if (v.tipo !== 'porta' && J.length < NV) { const m = (v.u0 + v.u1) / 2; J.push({ F, v, p: [F.o[0] + F.u[0] * m, v.y0 + (v.y1 - v.y0) * 0.7, F.o[1] + F.u[1] * m] }); } } if (!J.length) return null;
     const M = arMat(THREE), g = new THREE.InstancedBufferGeometry(); const cx = new THREE.BoxGeometry(1, 1, 1); cx.translate(0.5, 0.5, 0.5); g.setAttribute('position', cx.attributes.position); g.setIndex(cx.index); const O = new Float32Array(NV * 3), Uu = new Float32Array(NV * 3), Sz = new Float32Array(NV * 4);
     g.setAttribute('aO', new THREE.InstancedBufferAttribute(O, 3)); g.setAttribute('aU', new THREE.InstancedBufferAttribute(Uu, 3)); g.setAttribute('aS', new THREE.InstancedBufferAttribute(Sz, 4)); g.instanceCount = 0;
     const facho = new THREE.Mesh(g, M.facho); facho.frustumCulled = false; facho.renderOrder = 3; facho.matrixAutoUpdate = false; facho.name = 'sala:facho'; facho.visible = false;
@@ -359,7 +366,7 @@ void main() {
     const A = { on: 0, k: q.k, S }; let t0 = -9, vis = []; const h = (i, k) => (G.hash(S.id, i * 7 + k, 919) % 4096) / 4096;
     A.quadro = function (rdt, perto) {
       const R = G.Realm, Q = R.Q(); const now = R.U.time.value; const sol = perto ? solDe(S) : null; A.on = 0; if (!sol) { facho.visible = po.visible = false; vis = []; t0 = -9; return; } const d = [-sol.d[0], -sol.d[1], -sol.d[2]];
-      if (Math.abs(now - t0) > 1.5) { t0 = now; vis = []; J.forEach(({ F, v }, j) => { const dn = d[0] * F.n[0] + d[2] * F.n[1]; if (dn < 0.06) return; const m = (v.u0 + v.u1) / 2, y = v.y0 + (v.y1 - v.y0) * 0.7; if (tapado(S, [F.o[0] + F.u[0] * m, y, F.o[1] + F.u[1] * m], sol.d)) return;
+      if (Math.abs(now - t0) > 1.5) { t0 = now; vis = []; J.forEach(({ F, v, p }, j) => { const dn = d[0] * F.n[0] + d[2] * F.n[1]; if (dn < 0.06 || tapado(S, p, sol.d)) return;
           // (the wall's thickness takes its part: what passes its outer edge and its inner one)
           const t = 0.34 / dn, su = (d[0] * F.u[0] + d[2] * F.u[1]) * t, sy = d[1] * t; const u0 = Math.max(v.u0, v.u0 + su), u1 = Math.min(v.u1, v.u1 + su), y0 = Math.max(v.y0, v.y0 + sy), y1 = Math.min(v.y1, v.y1 + sy); if (u1 - u0 < 0.05 || y1 - y0 < 0.05) return; vis.push({ F, u0, u1, y0, y1, j }); }); }
       let n = 0; for (const v of vis) { O[n * 3] = v.F.o[0] + v.F.u[0] * v.u0; O[n * 3 + 1] = v.y0; O[n * 3 + 2] = v.F.o[1] + v.F.u[1] * v.u0; Uu[n * 3] = v.F.u[0]; Uu[n * 3 + 1] = 0; Uu[n * 3 + 2] = v.F.u[1]; Sz[n * 4] = v.u1 - v.u0; Sz[n * 4 + 1] = v.y1 - v.y0; Sz[n * 4 + 2] = 1; n++; }
@@ -404,6 +411,8 @@ void main() {
   Sa.step = function (o, rdt) {
     const s = o.sala; if (!s) return; if (!nobre(o.b)) { Sa.drop(o); o.itemsDue = true; return; }
     const perto = o.lod === 0, v = G.Possess && G.Possess.body && G.Possess.body(); const aqui = !v || v.inside === o.b.id; if (aqui) AR = null;
+    // (the hall the eye is in — or the nearest of them — is the one its gold and its marble reflect: Nobre3D's photograph of it)
+    if (perto && G.Nobre3D.sonda) { const e = G.Realm.camera().position; let q = null, d0 = 1e9; for (const { S } of s.obras) { const X = e.x - S.o[0], Z = e.z - S.o[2], c = Math.cos(S.yaw), t = Math.sin(S.yaw); const d = Math.hypot(Math.max(0, Math.abs(X * c - Z * t) - S.W / 2), Math.max(0, Math.abs(X * t + Z * c) - S.D / 2)); if (d < d0) { d0 = d; q = S; } } if (q) G.Nobre3D.sonda(o, q); }
     for (const ob of s.obras) { ob.nivel(perto ? 0 : 1); ob.quadro(rdt || 0, perto); if (aqui && ob.ar && ob.ar.on) { const r = ob.S.area, T = G.Space.TILE, X0 = o.b.x * T, Z0 = o.b.y * T; AR = [X0 + r[0] - 0.4, Z0 + r[1] - 0.4, X0 + r[2] + 0.4, Z0 + r[3] + 0.4, ob.ar.k]; } }
   };
   Sa.drop = function (o) { if (VIDA.get(o.b.id) === o) VIDA.delete(o.b.id); larga(o.sala); larga(o.salaN); o.sala = o.salaN = null; AR = null; };

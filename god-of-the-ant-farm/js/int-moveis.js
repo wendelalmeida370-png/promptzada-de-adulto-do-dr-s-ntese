@@ -180,6 +180,23 @@
     fornalha: { name: 'Fornalha', w: 0.6, d: 0.6, h: 0.9, solid: 1, fire: 1, wall: 1, spots: front('fundir', 0.45) },
     cepo: { name: 'Cepo', w: 0.7, d: 0.7, h: 0.8, solid: 1, free: 1, job: 1, spots: front('cortar', 0.45) },
     ganchos: { name: 'Ganchos da carne', w: 1.4, d: 0.4, h: 2.0, solid: 1, wall: 1, tall: 1, store: { dep: 'predio', key: 'inv', cap: 10 }, spots: front('pendurar') },
+    // ---- the hall of state (vitrine §6, D-1220) ----
+    // (the dais: walked over — piso: its steps from its front, each how deep and how high, its top at h —, no obstacle to the walk, only
+    // its heights: Interiors.hAt; what stands on it says so, `sobre`)
+    'estrado-trono': { name: 'Estrado do trono', w: 4.0, d: 2.7, h: 0.45, wall: 1, piso: [{ d: 0.3, y: 0.15 }, { d: 0.3, y: 0.3 }], spots: () => [] },
+    // (the throne of state: a throne to whoever asks for one — as —; its way onto it before it, on the dais; the one who asks the ruler
+    // stands on the floor, before the dais's steps)
+    'trono-estado': { name: 'Trono de Estado', w: 1.2, d: 1.0, h: 2.0, seat: 0.5, solid: 1, wall: 1, as: 'trono', spots: it => [{ use: 'sentar', a: 0, n: 0, on: 1 }, { use: 'acesso', a: 0, n: it.d / 2 + 0.45 }, { use: 'audiencia', a: 0, n: it.d / 2 + 2.2 }] },
+    coluna: { name: 'Coluna', w: 0.9, d: 0.9, h: 4.2, solid: 1, free: 1, spots: () => [] },
+    estatua: { name: 'Estátua', w: 0.9, d: 1.8, h: 1.9, solid: 1, free: 1, spots: () => [] },
+    // (a fire of state: lit as the lamp stands are — by who is awake inside, with what its people burns: G.Atmos.luzPeca)
+    'braseiro-estado': { name: 'Braseiro de Estado', w: 0.7, d: 0.7, h: 1.1, solid: 1, free: 1, spots: () => [] },
+    // (the round hearth of the first cities in the middle of the hall: who warms himself by it at its two sides, off the way to the throne)
+    'lar-redondo': { name: 'Lar redondo', w: 2.4, d: 2.4, h: 0.35, solid: 1, fire: 1, free: 1, chao: 1, spots: it => [{ use: 'aquecer', a: it.w / 2 + 0.45, n: 0 }, { use: 'aquecer', a: -(it.w / 2 + 0.45), n: 0 }] },
+    // (the council's table, long down its hall, and its high seats: the ruler's at its head — cabeceira, by hand 1 —, the counsellors'
+    // along it; who works in the palace confers standing at its foot, at the door's end)
+    'mesa-conselho': { name: 'Mesa do conselho', w: 4.0, d: 1.1, h: 0.76, solid: 1, free: 1, job: 1, spots: it => [{ use: 'conferir', a: it.w / 2 + 0.45, n: 0 }] },
+    'cadeira-alta': { name: 'Cadeira de espaldar alto', w: 0.6, d: 0.6, h: 1.4, seat: 0.48, low: 1, free: 1, spots: it => [{ use: it.hand ? 'cabeceira' : 'conselho', a: 0, n: 0, on: 1 }, { use: 'acesso', a: 0, n: -(it.d / 2 + 0.35) }, { use: 'acesso', a: -(it.w / 2 + 0.35), n: 0 }, { use: 'acesso', a: it.w / 2 + 0.35, n: 0 }] },
     'mesa-escriba': { name: 'Mesa do escriba', w: 1.0, d: 0.6, h: 0.75, solid: 1, wall: 1, job: 1, spots: front('escrever', 0.45) },
     cofre: { name: 'Cofre', w: 0.7, d: 0.6, h: 0.7, solid: 1, wall: 1, store: { dep: 'predio', key: 'inv', cap: 6 }, spots: front('guardar') },
     redes: { name: 'Redes e cestos', w: 1.2, d: 0.5, h: 1.4, solid: 1, wall: 1, tall: 1, job: 1, store: { dep: 'predio', key: 'inv', cap: 6 }, spots: front('remendar', 0.45) },
