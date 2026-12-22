@@ -54,7 +54,7 @@
   // hearth is out), the lamps on their stands and the altar's flame with someone awake inside (G.Atmos.lit), and the lamps and
   // candles the decoration puts (G.Dentro3D.fontes, P5: each with its own cause). Pure: reads the world, writes nothing
   const FIRE_K = { lar: 1, 'fogo-chao': 0.9, fogao: 0.7, forno: 0.5, fogareiro: 0.45, braseiro: 0.6, 'forja-fogo': 1, 'forno-olaria': 0.6, fornalha: 0.5, 'fornalha-banho': 0.55,
-    lareira: 0.9, 'forno-barro': 0.55, 'fogao-comal': 0.6, 'fogo-comprido': 1.2 };
+    lareira: 0.9, 'forno-barro': 0.55, 'fogao-comal': 0.6, 'fogo-comprido': 1.2, 'lar-redondo': 1.3 };
   L.FIRE_K = FIRE_K;
   // the lamps: the light of each — its strength (forca), its reach (raio), its colour (cor), its flicker (tremor) — and the flame drawn
   // (chama: its size; kind: the flame the 3D draws, a candle's, a lamp's, a torch's, a brazier's — Build3D draws a candle's and a lamp's
@@ -72,6 +72,8 @@
     // (the stands that are not an oil lamp's: the candle of the north's post, the brazier on the column of the lake)
     'lampadario-vela': { y: 0.045, forca: 0.36, raio: 6, cor: CANDLE, tremor: 0.07, chama: 0.12, kind: 'vela' },
     'lampadario-brasa': { y: -0.06, forca: 0.6, raio: 8, cor: [1, 0.52, 0.24], tremor: 0.1, chama: 0.3, kind: 'braseira' },
+    // (the brazier of state of a throne hall, a basin of burning wood: D-1220)
+    'braseiro-estado': { peca: 1, y: 0.02, forca: 1.0, raio: 10, cor: [1, 0.56, 0.27], tremor: 0.12, chama: 0.5, kind: 'braseira' },
     // (the decoration's: oleo — its light goes down as the oil does, D-749)
     lamparina: { forca: 0.3, raio: 4.5, cor: LAMP, tremor: 0.05, chama: 0.15, kind: 'lamparina', oleo: 1 },
     'lamparina-foca': { forca: 0.32, raio: 4.5, cor: [1, 0.66, 0.36], tremor: 0.08, chama: 0.17, kind: 'lamparina', oleo: 1 },

@@ -379,7 +379,7 @@
   // 'sentar' (Co.AUD_USES) —, no other ceiling. Each one to the gate (the errand 'assembly', kind 'audiencia'), in by it, the
   // place inside the allotter's by the palace's rule; the first in line before the throne. f.aud keeps it, in the save, until the
   // answer (Co.AUD_DUR seconds of the world), the ruler's death, flight or arrest, or the palace's fall
-  Co.AUD_DUR = 30; Co.AUD_USES = ['audiencia', 'sentar'];
+  Co.AUD_DUR = 30; Co.AUD_USES = ['audiencia', 'corte', 'sentar']; // (standing before the throne; on the court's benches along the hall, D-1220; at the visitors' seats)
   // (the audience is in the seat, where who rules lives (Co.seatOf, D-205): the people's grandest palace — a grander one in works,
   // one of another town — held none, all the years of a great palace's works, with the ruler living in the old one: L-804)
   Co.audPalace = f => { const b = f && Co.seatOf(f); return b && b.ip ? b : null; };
@@ -387,7 +387,7 @@
   // (the places of the audience as the plan's table has them — the pieces' and the marks', M2's standing places before the throne
   // being marks, which In.slots does not see —; the throne's seat the ruler's)
   const tableOf = b => { const In = In_(); return In && In.table ? In.table(b) : null; };
-  const throneOf = b => { const t = tableOf(b); return t ? t.items.find(it => it.kind === 'trono') || null : null; };
+  const throneOf = b => { const t = tableOf(b); return t ? t.items.find(it => it.kind === 'trono' || (In_().ITEMS[it.kind] || {}).as === 'trono') || null : null; };
   const audRoom = b => { const t = tableOf(b); if (!t) return 0; let n = 0; for (const u of Co.AUD_USES) n += (t.byUse.get(u) || []).length; return n - 1; };
   Co.audRoom = audRoom; // (for the proofs)
   Co.audiencia = function (f, why) {

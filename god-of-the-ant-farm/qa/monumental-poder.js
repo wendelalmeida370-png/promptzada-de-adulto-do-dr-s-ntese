@@ -188,7 +188,7 @@ function B4() {
     const lv = p.levels.find(l => l.lv === hall.lv); const over = p.rooms.some(q => q.lv > hall.lv && q.r[0] < hall.r[2] - 0.05 && q.r[2] > hall.r[0] + 0.05 && q.r[1] < hall.r[3] - 0.05 && q.r[3] > hall.r[1] + 0.05);
     const F = Fo.of(m.t, m.c, m.n); const ridge = F.els.filter(e => e.k === 'telhado' && e.r[1] <= R.B[1] + 0.01 && e.r[3] >= R.C[1] - 0.5).reduce((h, e) => Math.max(h, e.y1), 0);
     const pd = R.NO ? ridge - lv.y : p.shell.eave - lv.y; if (over) why.push('um piso sobre ele'); if (pd < 9 - 1e-6) why.push(`o pé-direito de ${pd.toFixed(1)} m`);
-    const th = p.items.find(i => i.kind === 'trono' && i.room === hall.id); const au = th && th.spots.find(q => q.use === 'audiencia');
+    const th = p.items.find(i => /^trono(-estado)?$/.test(i.kind) && i.room === hall.id); const au = th && th.spots.find(q => q.use === 'audiencia');
     if (!th) why.push('sem o trono'); else if (!au || !au.ok) why.push('a audiência diante do trono onde o corpo não fica');
     // (the walk to it from the street's gate: its metres)
     const din = reachOf(p, 'audiencia'); if (!(din < Infinity)) why.push('a audiência que a porta não alcança');
@@ -239,7 +239,8 @@ function B7() {
   for (const m of made.filter(q => q.p.ok)) {
     const p = m.p; const n = (k, use) => p.items.filter(i => i.kind === k && i.spots.some(q => (!use || q.use === use) && q.ok)).length;
     const marks = use => (p.marks || []).filter(q => q.use === use).reduce((a, q) => a + q.pts.filter(x => x.ok).length, 0);
-    const guard = marks('vigiar') + n('armeiro', 'armar'), staff = n('mesa-escriba', 'escrever') + n('mesa-conferencia', 'conferir'), visit = n('banco', 'sentar') + n('trono', 'audiencia'), beds = n('cama-casal') + n('cama');
+    const seats = k => p.items.filter(i => i.kind === k).reduce((q, i) => q + i.spots.filter(x => x.use === 'corte' && x.ok).length, 0); // (the court's benches, long: a place each — D-1220)
+    const guard = marks('vigiar') + n('armeiro', 'armar'), staff = n('mesa-escriba', 'escrever') + n('mesa-conferencia', 'conferir') + n('mesa-conselho', 'conferir'), visit = n('banco', 'sentar') + seats('banco-corte') + n('trono-estado', 'audiencia'), beds = n('cama-casal') + n('cama');
     const why = []; if (marks('vigiar') < 4) why.push(`${marks('vigiar')} lugares de vigia`); if (staff < 2) why.push(`${staff} lugares de funcionário`); if (visit < 6) why.push(`${visit} lugares de visitante`); if (!beds) why.push('sem cama');
     // (each use reached from the door: a place of it where the body stands, the walk to it finite)
     const far = ['vigiar', 'escrever', 'conferir', 'audiencia', 'sentar', 'armar', 'deitar'].filter(u => !(reachOf(p, u) < Infinity));
@@ -425,7 +426,7 @@ function B13() {
   const out = [], sum = [];
   for (const m of made.filter(q => q.p.ok)) {
     const p = m.p; const why = []; const hall = p.rooms.find(q => q.fn === 'trono'), aud = p.rooms.find(q => q.fn === 'audiencia');
-    const th = p.items.find(i => i.kind === 'trono'); const sp = th && th.spots.find(q => q.use === 'audiencia');
+    const th = p.items.find(i => /^trono(-estado)?$/.test(i.kind)); const sp = th && th.spots.find(q => q.use === 'audiencia');
     if (!hall || !th || !sp) { out.push(`${tag(m)}: sem o salão, o trono ou o lugar diante dele`); continue; }
     const pts = room => (p.marks || []).filter(M => M.use === 'audiencia' && room && M.room === room.id).flatMap(M => M.pts.filter(q => q.ok).map(q => ({ lv: M.lv, x: q.x, z: q.z, ry: q.ry })));
     const go = L => L.filter(q => walkTo(p, q.lv, q.x, q.z) < Infinity);

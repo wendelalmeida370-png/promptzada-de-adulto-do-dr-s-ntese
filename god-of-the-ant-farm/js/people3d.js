@@ -1478,7 +1478,9 @@
     const OX = d[0] * TL, OZ = d[1] * TL; return { O: [OX, OZ, npcFloor(OX, OZ), -1], E: [b.x * TL + e.x, b.y * TL + e.z, lotY(sh, f, e.lv || 0), e.lv || 0], lv: e.lv || 0 };
   }
   // (a point of the lot — metres, its storey — in the world's metres with its floor)
-  const ptOf = (b, p, fy, x, z, lv) => [b.x * G.Space.TILE + x, b.y * G.Space.TILE + z, lotY(p, fy, lv), lv];
+  // (on a dais, over its steps: D-1220)
+  const daisY = (p, x, z, lv) => (p && p.estrados && lv >= 0 ? G.Interiors.hAt(p, lv, x, z) : 0);
+  const ptOf = (b, p, fy, x, z, lv) => [b.x * G.Space.TILE + x, b.y * G.Space.TILE + z, lotY(p, fy, lv) + daisY(p, x, z, lv), lv];
   const inLot = (b, X, Z) => { const TL = G.Space.TILE; return X > b.x * TL && Z > b.y * TL && X < (b.x + b.w) * TL && Z < (b.y + b.h) * TL; };
   // the walk of the plan's cells between two points of one storey (lot metres): the cells a body passes (Interiors.passable: the
   // plan's own rule for its walk), the eight neighbours — never across a corner —, then pulled straight where the floor between two
@@ -1500,14 +1502,14 @@
     while (H.length && guard++ < n * n * 2) {
       const k = pop(); if (seen[k]) continue; seen[k] = 1; if (k === t0) { found = true; break; }
       const x = k % n, z = (k - x) / n;
-      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dz) continue; const X = x + dx, Z = z + dz; if (!pass(X, Z) || (dx && dz && (!pass(x + dx, z) || !pass(x, z + dz)))) continue;
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dz) continue; const X = x + dx, Z = z + dz; if (!pass(X, Z) || (dx && dz && (!pass(x + dx, z) || !pass(x, z + dz))) || !In.steps(p, lv, x, z, X, Z)) continue;
         const j = Z * n + X, gj = g[k] + (dx && dz ? Math.SQRT2 : 1) * CS; if (gj < g[j]) { g[j] = gj; from[j] = k; push(j, gj + hh(j)); } }
     }
     if (!found) return null;
     const cells = []; for (let k = t0, q = 0; k >= 0 && q < n * n; k = from[k], q++) cells.push(k); cells.reverse();
     const pts = cells.map(k => [((k % n) + 0.5) * CS, (Math.floor(k / n) + 0.5) * CS]);
     // (pulled straight: from each point, the farthest the floor between is open to — the plan's own test of a line, a tenth of a metre at a time)
-    const clear = (u, w) => { const d = Math.hypot(w[0] - u[0], w[1] - u[1]); const m = Math.max(1, Math.ceil(d / 0.1)); for (let i = 0; i <= m; i++) { const x = u[0] + (w[0] - u[0]) * i / m, z = u[1] + (w[1] - u[1]) * i / m; if (!pass(Math.floor(x / CS), Math.floor(z / CS))) return false; } return true; };
+    const clear = (u, w) => { const d = Math.hypot(w[0] - u[0], w[1] - u[1]); const m = Math.max(1, Math.ceil(d / 0.1)); for (let i = 0; i <= m; i++) { const x = u[0] + (w[0] - u[0]) * i / m, z = u[1] + (w[1] - u[1]) * i / m; if (!pass(Math.floor(x / CS), Math.floor(z / CS))) return false; } return In.stepsLine(p, lv, u, w); };
     const out = [[a[0], a[1]]]; let i = 0; const all = [[a[0], a[1]], ...pts, [c[0], c[1]]];
     while (i < all.length - 1) { let j = all.length - 1; while (j > i + 1 && !clear(all[i], all[j])) j--; out.push(all[j]); i = j; }
     return out;
@@ -1595,7 +1597,7 @@
   // pace of the door, round a corner of its wall too —: walked by the cells instead; the steps onto a seat and off it are the seat's)
   const BLOCK = new Set([2, 3, 4, 7]); // (Interiors.CELL: WALL, SOLID, LOW, VOID)
   function openLine(p, lv, a, c) { const CS = G.Interiors.CS, g = p.grid.lv[lv], n = p.grid.n; if (!g) return true; const d = Math.hypot(c[0] - a[0], c[1] - a[1]); const m = Math.max(1, Math.ceil(d / 0.08));
-    for (let i = 1; i < m; i++) { const x = Math.floor((a[0] + (c[0] - a[0]) * i / m) / CS), z = Math.floor((a[1] + (c[1] - a[1]) * i / m) / CS); if (x >= 0 && z >= 0 && x < n && z < n && BLOCK.has(g[z * n + x])) return false; } return true; }
+    for (let i = 1; i < m; i++) { const x = Math.floor((a[0] + (c[0] - a[0]) * i / m) / CS), z = Math.floor((a[1] + (c[1] - a[1]) * i / m) / CS); if (x >= 0 && z >= 0 && x < n && z < n && BLOCK.has(g[z * n + x])) return false; } return G.Interiors.stepsLine(p, lv, a, c); }
   function mend(b, p, fy, pts) {
     if (!p || !p.grid) return pts; const TL = G.Space.TILE, out = [pts[0]];
     for (let i = 1; i < pts.length; i++) {
@@ -1636,7 +1638,9 @@
     if (w.until && w.len) { const left = w.len - w.d, rs = (w.until - S.clock) / G.Space.TIME; sp = rs > 0.05 ? G.clamp(left / rs, 0.35, 3.2) : Math.max(own, 2.2); }
     if (w.hist) { const h = w.hist[w.hist.length - 1], X = v.x * G.Space.TILE, Z = v.y * G.Space.TILE; if (Math.hypot(X - h[0], Z - h[1]) > 0.12) { w.hist.push([X, Z]); if (w.hist.length > 60) w.hist = w.hist.filter((q, i) => i % 2 === 0 || i === w.hist.length - 1); } }
     const more = Anim.walkWay(s, w, s.waySeat ? Math.min(sp, 0.7) : sp, dt); s.wayY = w.Y;
-    { let i = 0; while (i < w.pts.length - 2 && w.cum[i + 1] <= w.d) i++; const lv = w.pts[i][3]; if (lv !== undefined && lv >= 0) s.wlv = lv; s.waySeat = more ? w.pts[i + 1][4] || '' : ''; } // (the storey the drawn place is on; on the step onto a seat or off it: sat down, got up)
+    { let i = 0; while (i < w.pts.length - 2 && w.cum[i + 1] <= w.d) i++; const lv = w.pts[i][3]; if (lv !== undefined && lv >= 0) s.wlv = lv; s.waySeat = more ? w.pts[i + 1][4] || '' : '';
+      // (over a dais the feet go up and down its steps as they are drawn, never the slope between two points of the way)
+      if (more && w.p && w.p.estrados && lv >= 0 && w.pts[i + 1][3] === lv && !s.waySeat && !w.pts[i][4]) s.wayY = lotY(w.p, G.Space.plinth(w.b).y0 + 0.012, lv) + daisY(w.p, s.X - w.b.x * G.Space.TILE, s.Z - w.b.y * G.Space.TILE, lv); } // (the storey the drawn place is on; on the step onto a seat or off it: sat down, got up)
     if (more) return true;
     // (the way's end: at the place — the view's drawn place begun again there —; out of the door — on along the world's way since —;
     // at a door not drawn open — not drawn any more)
