@@ -181,6 +181,7 @@
     R3._m = new THREE.Matrix4(); R3._m2 = new THREE.Matrix4(); R3._v = new THREE.Vector3(); R3._nm = new THREE.Matrix3();
     SH.box = new THREE.BoxGeometry(1, 1, 1); SH.box.translate(0, 0.5, 0); // (standing on its base)
     SH.cyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 7); SH.cyl.translate(0, 0.5, 0);
+    SH.fuste = new THREE.CylinderGeometry(0.5, 0.5, 1, 18); SH.fuste.translate(0, 0.5, 0); // (a column's shaft, a tower: round, not seven-sided — L-2497)
     SH.cone = new THREE.ConeGeometry(0.5, 1, 8); SH.cone.translate(0, 0.5, 0);
     SH.ico = new THREE.IcosahedronGeometry(0.5, 1);
     SH.ico0 = new THREE.IcosahedronGeometry(0.5, 0);
@@ -759,6 +760,7 @@
     G.Dragon3D && G.Dragon3D.clear && G.Dragon3D.clear();
     G.Things3D && G.Things3D.clear && G.Things3D.clear();
     G.Build3D && G.Build3D.insideClear && G.Build3D.insideClear();
+    G.Nobre3D && G.Nobre3D.sai && G.Nobre3D.sai(); // (the pictures of the halls of power: given back in a minute, if no body is lived by then)
   };
   // a new world, or a save loaded: every picture of the old one goes
   G.worldHooks.push(() => { if (!renderer) return; for (const ch of chunks.values()) { disposeGroup(ch.far); disposeGroup(ch.near); } chunks.clear(); clist = []; R3.built = null; G.Agua3D.dropOcean(scene); G.People3D && G.People3D.clear && G.People3D.clear(); });

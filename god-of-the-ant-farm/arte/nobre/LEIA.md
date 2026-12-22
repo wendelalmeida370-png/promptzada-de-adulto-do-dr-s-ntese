@@ -1,0 +1,84 @@
+# O ateliê do escultor (V3)
+
+As peças nobres dos salões — a coluna, o trono, o leão, os bronzes, os móveis, a edícula — são **esculpidas pelo programa**: uma
+escultura com milhões de faces (a alta), um modelo leve que o jogo desenha, e o relevo, a sombra e as máscaras gravados de uma na
+outra. A cor vem depois, pintada por máscaras. Nada é baixado, nada é copiado de uma obra, nada sorteia fora de uma semente fixa.
+
+| arquivo | o que faz |
+|---|---|
+| `forma.py` | a biblioteca de esculpir e de gravar (numpy + Blender como módulo) |
+| `tinta.py` | a `Tela`: as máscaras gravadas viram mármore, bronze, madeira, marfim, ouro, pano, tinta |
+| `ver.py` (e `ver.c`) | a olhada honesta, em segundos: dia, noite, de perto; a mesma conta de luz do jogo, sem navegador |
+| `pacote.py` | o pacote que o jogo lê (V1) |
+| `povos/grego.py` | o conjunto grego, que é o molde dos outros cinco |
+
+A arte plana (molduras, frisos, mosaicos, pinturas) é outra oficina: `LEIA-desenho.md`.
+
+## Fazer
+
+```
+NOBRE_RASCUNHO=/tmp/x VENV/bin/python arte/nobre/povos/grego.py bronze ver     # esculpe, grava, pinta e põe as folhas em /tmp/x
+NOBRE_RASCUNHO=/tmp/x VENV/bin/python arte/nobre/povos/grego.py bronze tinta   # só pinta de novo (a gravação fica em bronze.assado)
+NOBRE_RASCUNHO=/tmp/x VENV/bin/python arte/nobre/povos/grego.py pacote         # escreve js/nobre-grego.js com o que há no rascunho
+```
+
+(o VENV pede `bpy` 4.x, numpy, scipy, scikit-image, Pillow; o `ver.c` se compila sozinho com o `gcc`)
+
+| conjunto | tela | tempo (máquina cheia, dois núcleos) | pintar de novo |
+|---|---|---|---|
+| `coluna`, `bronze`, `moveis`, `edicula`, `leao` | 1024 | 2,5 a 6 min | 20 a 45 s |
+| `trono` | 2048 | 12 a 15 min, 4,5 GB de memória | 90 s |
+
+## Um modelo, passo a passo
+
+1. **Metros, Y para cima, a frente para +Z, a origem no meio do pé.** Escreva `_nome(tam)`: ela monta uma lista de `Peca`.
+2. **Uma `Peca`** é `Peca(nome, alta, leve, vezes, modelo=…, id=…, gaiola=…, peso=…)`: a escultura, o modelo leve **com o uv em metros**,
+   as matrizes de onde ela fica (uma perna é gravada uma vez e posta quatro), o número da matéria (`T.id(n)` na pintura), a gaiola —
+   até onde a gravação procura a escultura, em metros: pouco mais que o relevo mais alto — e o quanto da tela ela merece.
+3. **A forma alta**, conforme a peça:
+   - torneada: `perfil(('p', r, y), ('r', …) convexo, ('c', …) côncavo, ('s', …) em S)` → `torno(P, 360, relevo)` e, com os cantos do mesmo
+     perfil, `torno_leve(C, 12)`; `relevo(u, v, ang, y)` devolve metros para fora e as máscaras (`dict(ouro=…, azul=…)`);
+   - chapa e caixa: `placa`, `caixa_alta` (leve: `caixa`); os desenhos são figuras lidas por `le_img`: `ovos`, `contas`, `meandro`, `antemio`,
+     `palmeta`, `roseta`, `ondas_v`, `folhas_agua`, `cordao`, `tranca`; o traço que afina é o `risco`, a voluta é a `espiral`;
+   - corpo de bicho e de gente: `barro([...], passo)` — elipsoides, `Tubo`, `u`/`corta`/`tira` com o raio da junta —, depois `mecha`/`juba`
+     para o pelo, `asa` para as asas, `veste` e `dobras` para o pano; o leve sai do `leve_de(alta, triângulos, voxel)`;
+   - recorte (uma palmeta de bronze vazada): `recorte(H, D, …)` dá as duas de uma vez;
+   - o que corre num caminho (um braço, uma haste): `varre(seção, linha)`, alta e leve.
+4. **`empacota(lista, tela)`** arruma os uv e diz a densidade (peça 256 pontos/m; o trono, 512); **`grava(lista, tela, máscaras)`** grava.
+5. **A pintura:** `T = Tela(m, dens)`, a matéria inteira primeiro (`T.poe(marmore(T, …))`), depois cada máscara, `T.suja` (a poeira nos fundos),
+   `T.gasta` (as quinas lustradas), e o ouro por último; `T.fim()` devolve a cor, o relevo e o ORM. O metal sai 0 ou 1.
+6. **`guarda(conjunto, figuras, modelos)`** no rascunho — `lods(peças)` faz o nível de longe — e, na hora, `pacote`.
+
+Um povo novo: um `povos/<povo>.py` com as suas cores, as suas `_nome`/`nome` marcadas com `@feito`, e o fim do arquivo igual ao do grego.
+
+## Olhar
+
+`ver.folha(saida, [(modelo, figuras)], vistas=((giro, altura, zoom), …), perto=[((x, y, z), distância, giro, altura), …], noite=True)`. Olhe **o leve
+sozinho, no barro**, antes de gravar: o que a gravação não conserta é o contorno. Depois a folha pintada, de longe, de perto **e por trás**.
+O que se cobra: o contorno de longe já diz o que é; nada liso em mais de 1,5 m²; toda junta tem moldura; o fundo é escuro e a quina, clara;
+o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
+
+## Armadilhas (todas já custaram uma gravação)
+
+- **Preto onde devia haver ouro:** a sombra (AO) saiu zero. Quase sempre a face da alta está do avesso (`m.normais()` aponta para dentro) ou é uma
+  folha de um lado só vista por trás. Pano, pena e folha precisam de dois lados: `grosso(m, forma, espessura)`, `folha(…, esp=…)`.
+- **O modelo leve perde pedaços:** o `leve_de` estende uma pele de voxels, e a pele não segura uma forma aberta. Feche o pano (`veste(…, tampa=True)`).
+  Triângulos pretos no meio do pelo eram a pele de um oco fechado lá dentro; agora elas saem (o volume é negativo).
+- **Serrilha e borrões na borda de uma matéria:** a máscara é cortada no meio de uma rampa larga. A rampa tem de caber em dois ou três pontos da tela.
+- **O relevo falha em riscas:** a gaiola é menor que o relevo, ou o leve corta para dentro da curva. Mais lados, ou gaiola maior — mas a gaiola que
+  alcança a peça do lado grava a do lado.
+- **Contorno que se fecha sozinho num recorte:** o triângulo passava por cima do vão; a costura (`_costura`) parte a borda até nenhum cruzar.
+- **A máquina mata a gravação de 2048:** a figura inteira em dobro não cabe na memória; acima de 1024 grava-se no tamanho certo, com mais amostras.
+- **Nada de sorteio solto:** só `np.random.default_rng(semente)` (o `guard.js`, regra 708). A mesma receita dá o mesmo pacote.
+- **As ordens dos triângulos contam:** a face vista é a anti-horária; depois de espelhar, `f.ESPELHO` nas `vezes` já vira a face sozinho.
+
+## O grego — «o marfim e o mar»
+
+| modelo | o que é | triângulos |
+|---|---|---|
+| `coluna-base` `coluna-fuste` `coluna-capitel` | a jônica: a base ática com a trança dourada, vinte e quatro caneluras, a gola de palmetas, as volutas | 8,4 mil |
+| `trono` | ébano, marfim e ouro: os cavalos do mar no encosto, as vitórias sobre os montantes, as esfinges sob os braços | ≤ 20 mil |
+| `estatua` | o leão sentado, com a juba dourada, no pedestal da onda | 9,4 mil |
+| `edicula` | a frente de templo atrás do trono, com o campo da pintura (`anc.campo`) e o sol de dezesseis raios | ≤ 6 mil |
+| `braseiro` `lampadario` | a trípode dos grifos; o candelabro da hera, com três bicos | ≈ 5 mil |
+| `mesa-conselho` `cadeira-alta` `banco-corte` `escabelo` | a mesa dos seis leões e os assentos da corte | 2 a 5,5 mil |

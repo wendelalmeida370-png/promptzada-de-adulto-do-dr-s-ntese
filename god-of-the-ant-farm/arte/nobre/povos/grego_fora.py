@@ -2,7 +2,7 @@
 # lions converge on a chariot, the carved metopes, the gilded acroterion and the antefixes, the bronze door with its lions' heads,
 # the couched lion that keeps the steps, the drafted blocks of the walls and the tiles of the roofs.
 #   VENV/bin/python arte/nobre/povos/grego_fora.py [what …] [--pesa | --grava]
-# what: timpano metopas ouro porta leao telha bloco (all of them by default). Each is made and kept in $NOBRE_RASCUNHO (or the
+# what: timpano metopas ouro porta leao telha bloco liso (all of them by default). Each is made and kept in $NOBRE_RASCUNHO (or the
 # machine's scratch folder); --grava writes js/nobre-grego-3.js with what is there; --pesa writes it beside them, only to weigh it.
 # The relief is drawn once as heights (relevo.py, figura.py): its large forms go into the mesh, the fine ones stay in the normal map.
 import os, pickle, sys, time
@@ -224,6 +224,11 @@ def bloco():
     F.c *= cor[..., None] * np.array([1.0, .995, .98]); fu = F.fundos(.012); F.c *= (1 - .42 * fu)[..., None]; F.gasta(k_po=.45, k_qu=.2); F.r = np.clip(F.r + .12, 0, 1); return dict(mapa=F.assa())
 
 
+def liso():
+    """The same marble with no joint: what is turned, a tread, the top of a base (its colour takes any tint)."""
+    F = Folha(1.6, 1.6, 320, 2, em_x=True, em_y=True, W=512, H=512, seed=23); pedra(F, 4, .16); F.gasta(k_po=.3, k_qu=.1); F.r = np.clip(F.r + .06, 0, 1); return dict(mapa=F.assa())
+
+
 def telha():
     """Roof tiles of fired clay: four pans and their covers across, three courses up; each a tone of its own, its lip over the one below."""
     F = Folha(1.68, 1.65, 305, 2, em_x=True, em_y=True, W=512, H=512, seed=22, cor='#a4583a', asp=.82); r = np.random.default_rng(9); X, Y = np.meshgrid((np.arange(F.nx) + .5) / F.px, (F.ny - np.arange(F.ny) - .5) / F.py); u = X % .42; v = Y % .55; ci, cj = (X // .42).astype(int) % 4, (Y // .55).astype(int) % 3; capa = u > .27; tons = r.uniform(.80, 1.16, (4, 3, 2)); quente = r.uniform(-.06, .06, (4, 3, 2)); t = tons[ci, cj, capa.astype(int)]; q = quente[ci, cj, capa.astype(int)]
@@ -292,7 +297,8 @@ def barro_leao():
         B += [E(H(s * .050, -.055, .232), R_(.064, .050, .072), .022, rot_y(s * .2)), E(H(s * .095, -.045, .07), R_(.062, .080, .085), .04), C(H(s * .026, .082, .172), H(s * .118, .074, .112), .025 * e, .018 * e, .018), E(H(s * .062, .040, .146), R_(.026, .018, .020), .006), E(H(s * .132, .112, .010), R_(.044, .048, .022), .016, rot_z(-s * .7))]
         B += [tira(Ellipsoid(H(s * .132, .114, .036), R_(.024, .030, .014), rot_z(-s * .7)), .010), tira(Tubo([H(0, -.080, .310), H(s * .050, -.090, .288), H(s * .095, -.076, .205), H(s * .108, -.055, .130)], [.008, .011, .011, .004]), .008), tira(Tubo([H(s * .022, -.016, .330), H(s * .034, -.012, .308)], [.007, .003]), .004)]
         for k in range(3): B += [tira(Tubo([H(s * (.044 + .018 * k), -.044 - .012 * k, .302 - .012 * k), H(s * (.084 + .014 * k), -.042 - .013 * k, .262 - .018 * k)], [.0035, .0025]), .004)]
-        B += [tira(Tubo([H(s * .038, .036, .172), H(s * .062, .022, .170), H(s * .090, .032, .150)], [.003, .0045, .002]), .004)]
+        B += [tira(Ellipsoid(H(s * .066, .040, .172), R_(.040, .022, .030), rot_y(s * .45)), .008), E(H(s * .064, .038, .146), R_(.027, .019, .021), .002), C(H(s * .022, .070, .190), H(s * .110, .072, .128), .018 * e, .012 * e, .010)]  # (the socket, the eye in it, the brow over it)
+    B += [tira(Tubo([H(-.030, -.012, .322), H(0, -.030, .334), H(.030, -.012, .322)], [.005, .006, .005]), .004), tira(Tubo([H(0, -.030, .334), H(0, -.078, .316)], [.005, .006]), .004)]  # (under the nose)
     # the mane: rings of flames from round the face to the withers and the breast, each lying over the one behind
     eixo0, eixo1 = np.array([0, .98, .50]), np.array([0, .62, .10])
     for fila in range(6):  # (the first a crown standing round the face)
@@ -316,11 +322,20 @@ def leao():
     if '--argila' in sys.argv: w.argila(os.path.join(DIR, 'leao-argila.png'), m); sys.exit()
     leve = f.decima(m, 6400, uv=True, angulo=60); pc = [f.Peca('leao', m, leve, gaiola=.022, id=1)]; dens = f.empacota(pc, 1024, 4, (300 / 1024, 0, 1, 1)); M_ = f.grava(pc, 1024, ('juba', 'base'), ao=14, ao_longe=.8, ao_perto=.05); print('  gravado %.0f s' % (time.time() - t0), flush=True)
     T = Tela(M_, dens if np.isscalar(dens) else 500); T.poe(_mar(T, MARMORE, '#a79c8d', .5, .35, .34)); T.poe((lin(hexa('#c79a55')) * (1 + (t.ruido(T.P, .03, 4, 3)[..., None] - .5) * .3), .62, 0., 0.), T['juba'] * .55 * (.55 + .45 * t.ruido(T.P, .10, 6, 3))); T.suja('#4a3b2a', .75, .15, longe=.5); T.gasta(.5, 1.25)
+    e, o3 = 1.10, np.array([0, .985, .52]); X = (T.P - o3) / e; X[..., 0] = np.abs(X[..., 0]); bola = lambda c, r: np.sqrt((((X - np.array(c)) / np.array(r)) ** 2).sum(-1)); sem = 1 - T['juba']  # (the face as it was painted: the eye's dark line, its gold, the nose)
+    T.poe((lin(hexa('#2b1d16')), .6, 0., 0.), t.passo(1.25, .95, bola((.066, .040, .160), (.046, .027, .036))) * .85 * sem); T.poe((lin(hexa('#d9a845')), .35, 0., 0.), t.passo(1.1, .85, bola((.064, .038, .164), (.021, .014, .020))) * sem); T.poe((lin(hexa('#1a1210')), .3, 0., 0.), t.passo(1.1, .8, bola((.064, .038, .168), (.008, .011, .016))) * sem); T.poe((lin(hexa('#5b3a30')), .5, 0., 0.), t.passo(1.1, .8, bola((0, -.002, .322), (.040, .024, .026))) * .7 * sem)
     chuva = t.passo(.5, .75, t.ruido(T.P * [1, .25, 1], .05, 9, 4)) * (1 - T['juba'] * .5); T.cor = T.cor * (1 - .13 * chuva[..., None]); a, n, o = T.fim(); l = f.lods(pc, None, .12); w.folha(os.path.join(DIR, 'leao-ver.png'), l[0], a, n, o, legenda='leao')
     return dict(mapa=[x[:, 300:] for x in (a, n, o)], lods=l)
 
 
-FAZ = dict(ouro=ouro_, bloco=bloco, telha=telha, porta=porta, metopas=metopas, timpano=timpano, leao=leao)
+def magro(d, nome=None, alvo=5900, leao=False):
+    """The first level brought to its ceiling with its drawing kept; the lion's second level from a coarse clay (his mane does not come down by halves)."""
+    L = d['lods'] if leao else d['modelos'][nome]; V, N, U, T = L[0]; a = f.fecha_normais(f.decima(f.Malha(V, T, uv=U), alvo, uv='mantem'), 60); L[0] = (a.V, a.N, a.uv, a.tri())
+    if leao: from scipy.spatial import cKDTree; P, B, J = barro_leao(); b = f.fecha_normais(f.decima(f.barro(B + J + P, .03), 1150, uv=False), 70); L[1] = (b.V, b.N, np.asarray(U)[cKDTree(V).query(b.V)[1]], b.tri())
+    return d
+
+
+FAZ = dict(ouro=ouro_, bloco=bloco, liso=liso, telha=telha, porta=porta, metopas=metopas, timpano=lambda: magro(timpano(), 'timpano'), leao=lambda: magro(leao(), alvo=5200, leao=True))
 
 
 def leves(a, n, o, sn=.7, so=1.3):
@@ -341,9 +356,10 @@ def monta(P):
     P.tex('fora', *leves(A, N, O), heroi=True, q=dict(a=70, n=44, o=34))
     for k in ('ouro', 'metopas', 'timpano'):
         for n, l in d.get(k, {}).get('modelos', {}).items(): P.modelo(n, 'fora', l)
-    for n, q in (('bloco', dict(a=74, n=46, o=38)), ('telha', dict(a=70, n=48, o=38))):
+    for n, q in (('bloco', dict(a=74, n=46, o=38)), ('liso', dict(a=70, n=42, o=34)), ('telha', dict(a=70, n=48, o=38))):
         if n in d: P.tex(n, *leves(*d[n]['mapa']), q=q)
     if 'bloco' in d: P.tile('bloco', 'bloco', (3.0, 1.5))
+    if 'liso' in d: P.tile('liso', 'liso', (1.6, 1.6))
     if 'telha' in d: P.tile('telha', 'telha', (1.68, 1.65))
     g = [np.zeros((1024, 1024, 3), np.float32) + c for c in ([.5, .4, .3], [0, 0, 1], [1, .6, 0])]
     if 'porta' in d:
