@@ -20,7 +20,7 @@ def torce(h, w, passo, forca, seed, oit=3):
     return ruido(h, w, passo, seed, oit) * forca, ruido(h, w, passo, seed + 1, oit) * forca
 
 
-def veios(h, w, passo, seed=1, larg=.05, inclina=1, torto=.5, redes=((1., 1.), (.45, .55), (.2, .3)), falha=.6, halo=.14):
+def veios(h, w, passo, seed=1, larg=.05, inclina=1, torto=.5, redes=((1., 1.), (.45, .55), (.2, .3)), falha=.6, halo=.07):
     """Veins: the lines where a bent noise crosses nothing — each net finer and fainter than the last, broken where the stone healed.
     inclina: how many times the slab they climb (a whole number: it tiles)."""
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); out = np.zeros((h, w), np.float32)
@@ -46,20 +46,21 @@ class Mural(Folha):
 
     def pincel(self, passo=.035, ang=0., k=1.):
         """The brush's own marks: long threads of thick and thin along an angle (radians from +x), −1..1."""
-        s = max(1, int(self.ss)); h, w = self.ny // s, self.nx // s; r = np.random.default_rng(self.seed * 31 + int(ang * 100) + int(passo * 1e4)); a = r.standard_normal((h, w)).astype(np.float32); L = passo * self.px / s; fino = max(.6, .0011 * self.px / s)
-        if abs(np.sin(ang)) < .3: b = nd.gaussian_filter(a, (fino, L), mode='wrap')
-        elif abs(np.cos(ang)) < .3: b = nd.gaussian_filter(a, (L, fino), mode='wrap')
-        else:
-            b = np.zeros_like(a); m = int(L) + 1
-            for t in np.linspace(-1.5, 1.5, 2 * m + 1): b += np.exp(-t * t) * nd.shift(a, (-np.sin(ang) * t * L, np.cos(ang) * t * L), order=1, mode='wrap')
-        b /= b.std() + 1e-9; return np.repeat(np.repeat(b, s, 0), s, 1) * .33 * k
+        g = self.__dict__.setdefault('_marcas', {}); kk = (round(passo, 4), round(ang, 3))
+        if kk not in g:
+            s = max(1, int(self.ss)); h, w = self.ny // s, self.nx // s; r = np.random.default_rng(self.seed * 31 + int(ang * 100) + int(passo * 1e4)); L = passo * self.px / s; fino = max(.6, .0011 * self.px / s)
+            fy, fx = np.meshgrid(np.fft.fftfreq(h), np.fft.rfftfreq(w), indexing='ij'); u, v = np.cos(ang) * fx - np.sin(ang) * fy, np.sin(ang) * fx + np.cos(ang) * fy; b = np.fft.irfft2(np.fft.rfft2(r.standard_normal((h, w))) * np.exp(-2 * np.pi ** 2 * ((u * L) ** 2 + (v * fino) ** 2)), (h, w)).astype(np.float32); b /= b.std() + 1e-9; g[kk] = np.repeat(np.repeat(b, s, 0), s, 1) * .33
+        return g[kk] * k
 
     def chapa(self, m, cor, ang=0., grosso=.0004, vario=.16, cobre=.96, asp=None, metal=None, passo=.035):
         """An area laid in with a wide brush: its colour never quite even, thin where the brush ran dry, its edge a little raised."""
-        b = self.pincel(passo, ang); n = ruido(self.ny, self.nx, .22 * self.px, self.seed + 41, 3); k = np.clip(cobre + b * .10 - np.clip(n, 0, 1) * .10, 0, 1) * m; col = lin(hexa(cor)) * (1 + (b * .55 + n * .7) * vario)[..., None]
-        self.c += (np.clip(col, 0, 1) - self.c) * k[..., None]; self.z += m * grosso * (1 + b * .5)
-        if asp is not None: self.r += (asp - self.r) * m
-        if metal is not None: self.m = np.where(m > .5, float(metal), self.m)
+        n = self.__dict__.get('_nuvem'); n = self._nuvem = ruido(self.ny, self.nx, .22 * self.px, self.seed + 41, 3) if n is None else n; b = self.pincel(passo, ang); L, C = np.any(m > 0, 1).nonzero()[0], np.any(m > 0, 0).nonzero()[0]
+        if not len(L): return self
+        g = (slice(L[0], L[-1] + 1), slice(C[0], C[-1] + 1)); m, b, n = m[g], b[g], n[g]  # (only the box it fills)
+        k = np.clip(cobre + b * .10 - np.clip(n, 0, 1) * .10, 0, 1) * m; col = lin(hexa(cor)) * (1 + (b * .55 + n * .7) * vario)[..., None]
+        self.c[g] += (np.clip(col, 0, 1) - self.c[g]) * k[..., None]; self.z[g] += m * grosso * (1 + b * .5)
+        if asp is not None: self.r[g] += (asp - self.r[g]) * m
+        if metal is not None: self.m[g] = np.where(m > .5, float(metal), self.m[g])
         return self
 
     def sombra(self, m, cor, k=.6, larg=.02, lado=(-1, 1), modo='borda'):
@@ -95,3 +96,44 @@ def lajes(w, h, ppm, nu, nv, cores, seed=1, junta=.0018, asp=.12, **k):
     # the joints: a hair of dark mortar, the slabs' edges eased
     x = (np.arange(nx) + .5) / F.px; y = (np.arange(ny) + .5) / F.py; dx = np.min([np.abs((x - k_ / F.px + w / 2) % w - w / 2) for k_ in jx[:-1]], 0); dy = np.min([np.abs((y - k_ / F.py + h / 2) % h - h / 2) for k_ in jy[:-1]], 0); d = np.minimum(dx[None], dy[:, None]); m = 1 - suave(junta * .4, junta * 1.2, d); F.c = F.c * (1 - m[..., None]) + lin(hexa('#4a4238')) * m[..., None]; F.r += m * .5
     F.z -= (1 - suave(0, junta * 2.4, d)) * .0016; gasto = np.clip(ruido(ny, nx, .5 * F.px, seed + 5, 3) + .2, 0, 1); F.r = np.clip(F.r + gasto * .10, .05, 1); return F
+
+
+class Quadro:
+    """Figures drawn from the same clay as the reliefs, but as a painter or a mosaicist gives them: flat grounds of tone that follow
+    the light, and a line where one thing passes before another. The colours go on a Folha (or a Mural); `fio` keeps the lines."""
+    def __init__(self, F, luz=(-.52, .62, .58)): self.F = F; self.fio = np.zeros((F.ny, F.nx), np.float32); l = np.array(luz, float); self.l = l / np.linalg.norm(l); self.dono = np.zeros((F.ny, F.nx), np.int16); self.n = 0
+
+    def por(self, P, x, y, e, cores, linha='#2a2024', larg=.008, degraus=(.42, .74), macio=.012, vira=False, relevo=1.6, contorno=True, dentro=.55, mistura=0., traco=0.):
+        """A Peca at (x, y), e its scale. cores: { tag's beginning: (light, middle, dark) }. degraus: where one tone gives way to the next; mistura: 0 flat tones, 1 melted into each other; traco: how far the brush's strokes carry one tone into the next (a Mural only)."""
+        F = self.F; H, W = P.h.shape; h, m, tags = P.h, P.m, P.tags; x0 = P.x0
+        if vira: h, m, tags, x0 = h[:, ::-1], m[:, ::-1], {k: v[:, ::-1] for k, v in tags.items()}, -(P.x0 + W / P.px)
+        ix = int(round((x + x0 * e) * F.px)); iy = F.ny - int(round((y + P.y0 * e) * F.py)) - H; j0, j1, i0, i1 = max(0, -iy), min(H, F.ny - iy), max(0, -ix), min(W, F.nx - ix)
+        if j1 <= j0 or i1 <= i0: return self
+        s = max(.6, macio * F.px); mf = m.astype(np.float32); hs = nd.gaussian_filter(h * mf, s) / np.maximum(nd.gaussian_filter(mf, s), .02); gy, gx = np.gradient(hs, 1 / P.px); n = np.stack([-gx * relevo, gy * relevo, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True); t = np.clip(n @ self.l, 0, 1); t = nd.gaussian_filter(t, s * .7)
+        # (the tones are asked of the figure's own range: every figure has its light and its dark)
+        lo, hi = np.percentile(t[m], (4, 96)); t = np.clip((t - lo) / max(hi - lo, 1e-3), 0, 1); g_ = (slice(iy + j0, iy + j1), slice(ix + i0, ix + i1)); q_ = (slice(j0, j1), slice(i0, i1))
+        if traco: b_ = np.zeros((H, W), np.float32); b_[q_] = (F.pincel(.030, 1.05) + F.pincel(.018, .75) * .7)[g_]; t = t + b_ * traco
+        a, b = degraus; w = .02 + .30 * mistura; k1 = suave(a - w, a + w, t); k2 = suave(b - w, b + w, t); cor = np.zeros((H, W, 3), np.float32)
+        for tg, M in tags.items():
+            c = next((v for k, v in cores.items() if tg.startswith(k)), cores.get('*'))
+            if c is None: continue
+            c = [lin(hexa(q)) for q in ((c,) * 3 if isinstance(c, str) else c)]; q = c[2] + (c[1] - c[2]) * k1[..., None]; q = q + (c[0] - q) * k2[..., None]; cor = np.where(M[..., None], q, cor)
+        # the lines: round it all, and wherever it steps before itself
+        g = np.hypot(*np.gradient(np.where(m, h, 0), 1 / P.px)); salto = (g > 1.3 / dentro) & m; lb, nl = nd.label(salto, np.ones((3, 3))); salto = salto & (np.bincount(lb.ravel())[lb] > (.07 * F.px) * 1.5); borda = np.zeros_like(m); bd = max(1, int(round(larg * F.px * .5))); junto = nd.binary_dilation(salto, iterations=max(1, bd // 2)) & m; ids = np.zeros((H, W), np.int16)
+        for i, M in enumerate(tags.values()): ids[M] = i + 1
+        muda = np.zeros_like(m); muda[:, 1:] |= ids[:, 1:] != ids[:, :-1]; muda[1:] |= ids[1:] != ids[:-1]
+        if contorno: cc = m & ~nd.binary_erosion(m, iterations=bd); junto = junto | cc
+        if traco: M3 = np.maximum(nd.gaussian_filter(mf, .8), .02)[..., None]; cor = nd.gaussian_filter(cor * mf[..., None], (.8, .8, 0)) / M3  # (a brush leaves no staircase)
+        L = junto.astype(np.float32); cl = lin(hexa(linha)); cor = cor + (cl - cor) * np.clip(nd.gaussian_filter(L, .85 if traco else .5) * (1.15 if traco else 1), 0, 1)[..., None]
+        mm = nd.gaussian_filter(mf, .5)[q_] * m[q_]; F.c[g_] += (cor[q_] - F.c[g_]) * mm[..., None]; self.n += 1; self.dono[g_] = np.where(m[q_], self.n, self.dono[g_]); f = self.fio[g_]; self.fio[g_] = np.where(m[q_], 0, f); self.fio[g_] = np.maximum(self.fio[g_], ((junto | (muda & m)) | (nd.binary_dilation(m) & ~m))[q_]); return self
+
+    def traco(self, pts, larg, cor, pontas=(1, 1)):
+        F = self.F; m = F.mascara(lambda c, p: c.drawPath(mo.fita(np.asarray(pts, float), larg, pontas), p)); F.pinta(m, cor); b = m > .5; self.fio = np.where(b, 0, self.fio); self.fio = np.maximum(self.fio, nd.binary_dilation(b) & ~b); return m
+
+    def rosto(self, J, x, y, e, linha='#3a2622', branco='#f3ead8', iris='#4a3026', labio='#9a4a38', maior=1.25, larg=.0085):
+        """The face over the clay: the eyes with their lids, the brows, the side of the nose, the mouth — each where the head turns it, and none on the side turned away."""
+        F = self.F; g = lambda n: np.asarray(J[n])[:, :2] * e + [x, y]; z = lambda n: np.asarray(J[n])[:, 2].mean(); fundo = {l: z('olho' + l) - z('boca') for l in 'ED'}; olhos = [l for l in 'ED' if fundo[l] > -.045]; perto = max('ED', key=lambda l: fundo[l])
+        for l in olhos:
+            P = g('olho' + l); c = P.mean(0); P = c + (P - c) * maior; m = F.mascara(lambda q, p: q.drawPath(mo.via(mo.curva(P, 6, True), True), p)); F.pinta(m, branco); i = g('iris' + l)[0]; r = .0125 * e * maior; m2 = F.mascara(lambda q, p: mo.disco(q, p, *(c + (i - c) * maior), r)) * m; F.pinta(m2, iris)
+            for pts, w in ((mo.curva(P[:5], 6), 1.15), (mo.curva(g('sobr' + l), 6), 1.25)): self.traco(pts, larg * w, linha)
+        self.traco(mo.curva(g('asa' + perto), 6), larg * .8, '#8a5038'); self.traco(mo.curva(g('boca'), 6), larg * 1.1, labio); self.traco(mo.curva(g('queixo'), 6), larg * .7, '#a4674a'); return self

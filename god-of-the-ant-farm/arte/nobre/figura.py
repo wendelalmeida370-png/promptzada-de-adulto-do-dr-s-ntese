@@ -277,6 +277,13 @@ def pano(cima, baixo, dobras=5, alto=.03, seed=1, n=64, k=44, fecha=.5, ponta=0.
     I = np.arange(n * k).reshape(n, k); a, b, c, d = I[:-1, :-1].ravel(), I[1:, :-1].ravel(), I[1:, 1:].ravel(), I[:-1, 1:].ravel(); return P.reshape(-1, 3), np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)])
 
 
+# (the lines of a face, on the game's body at rest: for a painter to draw over the clay; + is the person's left)
+ROSTO = {}
+for _l, _s in (('E', 1), ('D', -1)):
+    ROSTO['olho' + _l] = [(_s * .062, 1.700, .078), (_s * .050, 1.716, .094), (_s * .036, 1.721, .104), (_s * .020, 1.712, .108), (_s * .014, 1.700, .108), (_s * .028, 1.692, .106), (_s * .046, 1.690, .096)]
+    ROSTO['iris' + _l] = [(_s * .036, 1.705, .108)]; ROSTO['sobr' + _l] = [(_s * .070, 1.728, .070), (_s * .050, 1.744, .096), (_s * .030, 1.745, .112), (_s * .012, 1.734, .118)]
+    ROSTO['asa' + _l] = [(_s * .012, 1.734, .116), (_s * .010, 1.690, .124), (_s * .017, 1.656, .124), (_s * .010, 1.650, .130)]
+ROSTO['boca'] = [(-.030, 1.612, .088), (-.014, 1.616, .106), (0, 1.612, .111), (.014, 1.616, .106), (.030, 1.612, .088)]; ROSTO['queixo'] = [(-.018, 1.594, .098), (0, 1.590, .104), (.018, 1.594, .098)]
 ROUPA = ('saia', 'bata', 'capa', 'toga', 'tanga')
 CABELO = ('curto', 'longo', 'coque', 'trancas', 'rabo', 'chanel', 'ondulado', 'crespo', 'cacheado', 'barba', 'bigode', 'curta')
 
@@ -297,13 +304,14 @@ def vulto(fig, px, onde=(0, 0), gira=0., e=1., folga=.35, dobra=.010, seed=1, vi
     def leva(P):
         Q = (P - c0) * e; Q[:, 0] *= -1 if vira else 1  # (vira: walking to the left)
         return np.stack([Q[:, 0] * c - Q[:, 1] * s + onde[0], Q[:, 0] * s + Q[:, 1] * c + onde[1], Q[:, 2]], 1)
+    if fig.mats: M = np.array(fig.mats['head']).reshape(3, 4); J.update({k: olha((np.array(q) @ M[:, :3].T) + M[:, 3]) for k, q in ROSTO.items()})
     Q = leva(olha(np.concatenate(V))); x0, y0 = Q[:, 0].min() - folga * .2, Q[:, 1].min() - .02; nx, ny = int((Q[:, 0].max() - x0 + folga * .2) * px), int((Q[:, 1].max() - y0 + .02) * px); D, I = raster(Q, np.concatenate(F), nx, ny, px, x0, y0, np.concatenate(T)); h, m = achata(D, px, forma=forma)
     tags = {n: I == i for i, n in enumerate(nomes)}; pano_ = np.zeros_like(m)
     for n in nomes: pano_ |= tags[n] & n.startswith(ROUPA)
     if dobra:  # (folds: long threads that hang with the figure, only on the cloth)
         r = np.random.default_rng(seed).standard_normal((ny, nx)); from scipy import ndimage as nd; t = nd.gaussian_filter(r, (.16 * e * px, .013 * e * px)); t /= t.std(); m_ = pano_.astype(np.float32); h = h + np.tanh(t) * dobra * e * nd.gaussian_filter(m_, .01 * px) * m_
         h -= min(0, h[m].min())
-    return Peca(h, m, tags, x0, y0, px), {k: leva(q[None])[0] for k, q in J.items()}
+    return Peca(h, m, tags, x0, y0, px), {k: leva(q[None])[0] if q.ndim == 1 else leva(q) for k, q in J.items()}
 
 
 def molda(B, px, folga=.03, forma=1.):
