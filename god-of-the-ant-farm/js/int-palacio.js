@@ -326,7 +326,7 @@
       for (const s of [-1, 1]) if (!at('estatua', s * 2.67, 1.95, 0.9, 1.8) || !at('braseiro-estado', s * 3.6, 4.6, 0.7, 0.7)) return;
       if (R.NO && !at('fogo-comprido', 0, 5.6, 1.0, 3.2, null, 1)) return;
       if (P.rec.c === 'classico' && !at('lar-redondo', 0, 5.4, 2.4, 2.4)) return;
-      for (const s of [-1, 1]) for (const z of [1.4, 4.0]) if (!at('banco-corte', s * 6.75, z, 0.4, 2.4, null, -s)) return;
+      for (const s of [-1, 1]) for (const z of [1.4, 4.0]) if (!at('banco-corte', s * 6.75, z, 0.4, 2.4, { hand: 1 }, -s)) return;
       later.push(guard(k, [[cu - 2.6, r[1] + 3.5, 0], [cu + 2.6, r[1] + 3.5, 0]]));
       // (the ways kept clear: down the middle from the portal to the dais — round the hall's fire where there is one —, across from
       // side door to side door, and down each side behind the columns)
@@ -351,7 +351,18 @@
     for (const m of R.rooms) {
       const id = ids[m.id], lv = m.lv;
       if (m.fn === 'audiencia' || m.fn === 'vestibulo') P.opt(() => { for (const s of ['esquerda', 'direita', 'fundo']) for (let g = 0; g < 2; g++) P.place('banco', lv, id, { sides: [s] }); if (m.fn === 'audiencia') P.place('lampadario', lv, id, { sides: ['livre'], margin: 0.8 }); });
-      else if (m.fn === 'conselho') { P.opt(() => { P.place('mesa-conferencia', lv, id, { sides: ['livre'], margin: 0.8 }); for (let g = 0; g < 2; g++) P.place('mesa-escriba', lv, id); P.place('cofre', lv, id); }); }
+      // (the council's hall — vitrine §6, D-1223 —: its great table down the hall's length, the ruler's high seat at its head, facing the
+      // door, the counsellors' along it, a metre to walk behind them; who works here confers at its foot. In the palace of 24 m, whose
+      // council's hall is 3.5 m wide, the smaller table by the far wall and the counsellors on the side of the way only: at both sides
+      // no metre would be left to go by. Its scribes and its strongbox where the walls are free)
+      else if (m.fn === 'conselho') {
+        const r = rect(m.id), W = r[2] - r[0], wide = W > 5, tl = wide ? 6 : 4, td = wide ? 1.3 : 1.1, tu = wide ? r2((r[0] + r[2]) / 2) : r2(r[2] - 0.15 - td / 2), v0 = r2(r[1] + (wide ? 1.9 : 1.75));
+        const at = (kind, u, v, w, d, fu, fv, hand) => { const it = P.at(kind, lv, id, [u - w / 2, v - d / 2, u + w / 2, v + d / 2].map(r2), fu, fv, { form: 1, hand }); if (!it) P.errs.push(`sem lugar para: ${In.ITEMS[kind].name} (${u}, ${v})`); return it; };
+        if (!at('mesa-conselho', tu, v0 + tl / 2, td, tl, 1, 0) || !at('cadeira-alta', tu, r2(v0 - 0.35), 0.6, 0.6, 0, 1, 1)) return;
+        const n = wide ? 6 : 4, pitch = (tl - 0.2) / n; for (const s of wide ? [-1, 1] : [-1]) for (let q = 0; q < n; q++) if (!at('cadeira-alta', r2(tu + s * (td / 2 + 0.35)), r2(v0 + 0.1 + pitch * (q + 0.5)), 0.6, 0.6, -s, 0)) return;
+        const out = td / 2 + 0.7; for (const s of wide ? [-1, 1] : [-1]) { const a = tu + s * out, b = tu + s * (out + 1); P.zone(lv, [r2(Math.min(a, b)), r[1], r2(Math.max(a, b)), r[3]], { aisle: 1 }); }
+        P.zone(lv, [r[0], r2(v0 + tl), r[2], r2(v0 + tl + 1)], { aisle: 1 });
+        P.opt(() => { for (let g = 0; g < 2; g++) P.place('mesa-escriba', lv, id); P.place('cofre', lv, id); }); }
       else if (m.fn === 'escritorio' || m.fn === 'estudo') P.opt(() => { for (let g = 0; g < (m.fn === 'estudo' ? 1 : 2); g++) P.place('mesa-escriba', lv, id); P.place('arca', lv, id); });
       else if (m.fn === 'cozinha') { if (!fire(id)) { P.errs.push('sem lugar para o fogo da cozinha'); return; } P.opt(() => { P.place('mesa', lv, id, { sides: ['livre'] }); P.place('jarros', lv, id); }); }
       else if (m.fn === 'banquete') P.opt(() => { for (let g = 0; g < 2; g++) if (P.place('mesa', lv, id, { sides: ['livre'], margin: 0.6 })) P.place('banco', lv, id); P.place('jarros', lv, id); });

@@ -239,7 +239,7 @@ function B7() {
   for (const m of made.filter(q => q.p.ok)) {
     const p = m.p; const n = (k, use) => p.items.filter(i => i.kind === k && i.spots.some(q => (!use || q.use === use) && q.ok)).length;
     const marks = use => (p.marks || []).filter(q => q.use === use).reduce((a, q) => a + q.pts.filter(x => x.ok).length, 0);
-    const seats = k => p.items.filter(i => i.kind === k).reduce((q, i) => q + i.spots.filter(x => x.use === 'corte' && x.ok).length, 0); // (the court's benches, long: a place each — D-1220)
+    const seats = k => p.items.filter(i => i.kind === k).reduce((q, i) => q + i.spots.filter(x => x.use === 'sentar' && x.ok).length, 0); // (the court's benches, long: a place each — D-1220)
     const guard = marks('vigiar') + n('armeiro', 'armar'), staff = n('mesa-escriba', 'escrever') + n('mesa-conferencia', 'conferir') + n('mesa-conselho', 'conferir'), visit = n('banco', 'sentar') + seats('banco-corte') + n('trono-estado', 'audiencia'), beds = n('cama-casal') + n('cama');
     const why = []; if (marks('vigiar') < 4) why.push(`${marks('vigiar')} lugares de vigia`); if (staff < 2) why.push(`${staff} lugares de funcionário`); if (visit < 6) why.push(`${visit} lugares de visitante`); if (!beds) why.push('sem cama');
     // (each use reached from the door: a place of it where the body stands, the walk to it finite)
