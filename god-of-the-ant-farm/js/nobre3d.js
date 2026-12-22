@@ -291,7 +291,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
 		float nbO = saturate( pow( nbNV + nbAO, exp2( - 16.0 * material.roughness - 1.0 ) ) - 1.0 + nbAO ); vec3 nbE = mix( vec3( nbO ), nbM * nbO / max( nbAO, 0.02 ), 0.35 );
 		reflectedLight.indirectSpecular *= min( nbE, vec3( 1.0 ) ); reflectedLight.directSpecular = min( reflectedLight.directSpecular * mix( 1.0, nbAO, 0.8 ), vec3( 12.0 ) );
 	}`;
-  // the patches: [the program, the place, what goes there] — each must find its place, or it is said out loud and counted (Nobre)
+  // the patches: [the program — v, f; p and l: the chunks of the physical light and of its loops, written whole into f —, the place, what goes there] — each must find its place, or it is said out loud and counted (Nobre)
   N.remendos = function (corte) {
     const E = G.Build3D && G.Build3D.eyeGLSL && corte ? G.Build3D.eyeGLSL() : null;
     return [
@@ -311,16 +311,21 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
       // shine, as the true one; and what the reflection loses between the grains of a rough metal it gets back from the reflection itself)
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'float nbNl = dot( geometryNormal, directLight.direction ); reflectedLight.directDiffuse += ( smoothstep( -0.06, 0.4, nbNl ) * 0.8 + saturate( nbNl ) * 0.2 ) * directLight.color * BRDF_Lambert( material.diffuseColor );'],
       ['p', 'reflectedLight.indirectSpecular += multiScattering * cosineWeightedIrradiance;', 'reflectedLight.indirectSpecular += multiScattering * radiance;'],
+      // (the sun through a seam of the roof no wider than a grain of its picture of the shadows: pale crumbs on a polished floor — L-2500. A sun
+      // worth its light comes in by more than a grain)
+      ['f', '#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#ifdef USE_SHADOWMAP\nfloat nbSol( sampler2D m, vec2 s, float i, float b, float r, vec4 c ) { return smoothstep( 0.25, 1.0, getShadow( m, s, i, b, r, c ) ); }\n#endif'],
+      ['l', 'getShadow( directionalShadowMap[ i ]', 'nbSol( directionalShadowMap[ i ]'],
     ];
   };
-  N.CHAO_P = '#include <lights_physical_pars_fragment>';
+  N.CHAO_P = '#include <lights_physical_pars_fragment>'; N.CHAO_L = '#include <lights_fragment_begin>';
   // (written into a program — { vertexShader, fragmentShader }: three's own when the material is compiled, the library's in the proof; how many
   // found no place)
   N.remenda = function (sh, corte) {
     let bad = 0; const nao = a => { bad++; falha('o pedaço do three.js mudou — material nobre incompleto:', a.slice(0, 70)); };
-    let P = THREE.ShaderChunk.lights_physical_pars_fragment;
-    for (const [q, a, b] of N.remendos(corte)) { const s = q === 'v' ? sh.vertexShader : q === 'f' ? sh.fragmentShader : P; if (s.indexOf(a) < 0) { nao(a); continue; } const r = s.replace(a, () => b); if (q === 'v') sh.vertexShader = r; else if (q === 'f') sh.fragmentShader = r; else P = r; }
-    if (sh.fragmentShader.indexOf(N.CHAO_P) < 0) nao(N.CHAO_P); else sh.fragmentShader = sh.fragmentShader.replace(N.CHAO_P, () => P); return bad;
+    let P = THREE.ShaderChunk.lights_physical_pars_fragment, L = THREE.ShaderChunk.lights_fragment_begin;
+    for (const [q, a, b] of N.remendos(corte)) { const s = q === 'v' ? sh.vertexShader : q === 'f' ? sh.fragmentShader : q === 'l' ? L : P; if (s.indexOf(a) < 0) { nao(a); continue; } const r = s.replace(a, () => b); if (q === 'v') sh.vertexShader = r; else if (q === 'f') sh.fragmentShader = r; else if (q === 'l') L = r; else P = r; }
+    if (sh.fragmentShader.indexOf(N.CHAO_P) < 0) nao(N.CHAO_P); else sh.fragmentShader = sh.fragmentShader.replace(N.CHAO_P, () => P);
+    if (sh.fragmentShader.indexOf(N.CHAO_L) < 0) nao(N.CHAO_L); else sh.fragmentShader = sh.fragmentShader.replace(N.CHAO_L, () => L); return bad;
   };
   const MATS = new Map(); const PREC = { ouro: 0, bronze: 1, tinta: 2 };
   function faz(T, o) {
