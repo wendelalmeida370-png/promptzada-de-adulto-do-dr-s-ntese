@@ -331,7 +331,7 @@ def leao():
 def magro(d, nome=None, alvo=5900, leao=False):
     """The first level brought to its ceiling with its drawing kept; the lion's second level from a coarse clay (his mane does not come down by halves)."""
     L = d['lods'] if leao else d['modelos'][nome]; V, N, U, T = L[0]; a = f.fecha_normais(f.decima(f.Malha(V, T, uv=U), alvo, uv='mantem'), 60); L[0] = (a.V, a.N, a.uv, a.tri())
-    if leao: from scipy.spatial import cKDTree; P, B, J = barro_leao(); b = f.fecha_normais(f.decima(f.barro(B + J + P, .03), 1150, uv=False), 70); L[1] = (b.V, b.N, np.asarray(U)[cKDTree(V).query(b.V)[1]], b.tri())
+    if leao: from scipy.spatial import cKDTree; P, B, J = barro_leao(); b = f.fecha_normais(f.decima(f.barro(B + J + P, .034), 1000, uv=False), 70); L[1] = (b.V, b.N, np.asarray(U)[cKDTree(V).query(b.V)[1]], b.tri())
     return d
 
 
