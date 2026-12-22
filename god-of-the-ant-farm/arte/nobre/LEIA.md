@@ -20,6 +20,7 @@ A arte plana (molduras, frisos, mosaicos, pinturas) é outra oficina: `LEIA-dese
 NOBRE_RASCUNHO=/tmp/x VENV/bin/python arte/nobre/povos/grego.py bronze ver     # esculpe, grava, pinta e põe as folhas em /tmp/x
 NOBRE_RASCUNHO=/tmp/x VENV/bin/python arte/nobre/povos/grego.py bronze tinta   # só pinta de novo (a gravação fica em bronze.assado)
 NOBRE_RASCUNHO=/tmp/x VENV/bin/python arte/nobre/povos/grego.py pacote         # escreve js/nobre-grego.js com o que há no rascunho
+VENV/bin/python arte/nobre/povos/grego.py mais     # chegou outro nobre-grego-N.js (a arte plana, a fachada): só refaz a lista dos arquivos
 ```
 
 (o VENV pede `bpy` 4.x, numpy, scipy, scikit-image, Pillow; o `ver.c` se compila sozinho com o `gcc`)
@@ -63,7 +64,7 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 - **Preto onde devia haver ouro:** a sombra (AO) saiu zero. Quase sempre a face da alta está do avesso (`m.normais()` aponta para dentro) ou é uma
   folha de um lado só vista por trás. Pano, pena e folha precisam de dois lados: `grosso(m, forma, espessura)`, `folha(…, esp=…)`.
 - **O modelo leve perde pedaços:** o `leve_de` estende uma pele de voxels, e a pele não segura uma forma aberta. Feche o pano (`veste(…, tampa=True)`).
-  Triângulos pretos no meio do pelo eram a pele de um oco fechado lá dentro; agora elas saem (o volume é negativo).
+  Triângulos pretos no meio do pelo são o forro: um busto cortado aberto é forrado por dentro, e o lado de dentro aparece pelo de fora. Tampe o corte (`tampa(m)`).
 - **Serrilha e borrões na borda de uma matéria:** a máscara é cortada no meio de uma rampa larga. A rampa tem de caber em dois ou três pontos da tela.
 - **O relevo falha em riscas:** a gaiola é menor que o relevo, ou o leve corta para dentro da curva. Mais lados, ou gaiola maior — mas a gaiola que
   alcança a peça do lado grava a do lado.
