@@ -11,6 +11,7 @@
 //   s8 salvo no estrado e salvo no trono, abre no mesmo lugar e na mesma altura
 //   s9 um save de antes: a planta de agora ao abrir, o verificador limpo, ninguém dentro de uma peça
 //   s11 o 3D desenha cada peça das duas salas, no seu retângulo (sem o modelo, a caixa do FURN)
+//   s12 a audiência vivida: quem governa no trono de Estado, a cidade em pé e nos bancos, ninguém no estrado nem numa peça
 //   s10 os fogos: os braseiros de Estado, as lâmpadas e o fogo do salão só com a sua causa, nas suas alturas
 const T = require('./visual/tres-node.js'); // (the 3D's own files, for the light of inside: G.Luz3D)
 const { G, M } = T.load();
@@ -122,7 +123,7 @@ if (want('s6')) {
 }
 // ---------------------------------------------------------------- the world: s7 to s11
 // (a small new world, a palace founded by the god's hand in each people's capital: the body there, the saves, the drawing, the fires)
-if (['s7', 's8', 's9', 's10', 's11'].some(want)) {
+if (['s7', 's8', 's9', 's10', 's11', 's12'].some(want)) {
   M.novo({ seed: 77, type: 'continente', size: 128, tribes: 6, temper: 'pacifico' }); let S = G.S; const Sp = G.Space, TL = Sp.TILE, Av = G.Avatar, IN = Av.input; const RDT = 1 / 30; const st = () => Av.state();
   const frame = () => { G.debug.step(RDT * Sp.TIME); Av.frame(RDT); }; const stop = () => { IN.mx = 0; IN.mz = 0; IN.run = false; IN.jump = false; };
   const pals = []; { const ja = new Set(); for (const f of [...S.factions.values()].sort((a, c) => a.id - c.id)) { const cap = G.Fac.capitalOf(f.id); if (!cap || ja.has(f.civ)) continue; G.inSim++; let b; try { b = G.Village.handFound(cap, 'palacio', 'palacio', { built: true, R: 70 }); } finally { G.inSim--; } if (b) { ja.add(f.civ); pals.push(b); } } }
@@ -160,6 +161,19 @@ if (['s7', 's8', 's9', 's10', 's11'].some(want)) {
       try { G.Atmos.lit = () => false; G.Atmos.fire = () => null; if (de('braseiro-estado').length || de('lampadario').length || de('fogo-comprido').length) out.push('uma chama sem causa'); G.Atmos.lit = () => true; const br = de('braseiro-estado'); if (br.length !== 2) out.push(`${br.length} braseiros acesos com alguém acordado`); const l0 = p.levels.find(q => q.lv === 0).y; if (br.some(q => Math.abs(q.y - l0 - 1.1) > 0.15)) out.push(`a chama do braseiro a ${br.map(q => f2(q.y - l0))}`); const lp = L.sources(b, p).filter(q => { const i = p.items.find(e => e.id === q.id); return i && i.kind === 'lampadario' && i.sobre; }); if (lp.some(q => q.y - l0 < 1.5)) out.push(`a lâmpada do estrado a ${lp.map(q => f2(q.y - l0))}`); sum.push(`${br.length} braseiros (${(br[0] || {}).why}), ${lp.length} lâmpadas no estrado`);
         G.Atmos.fire = () => ({ k: 1, why: 'prova' }); if (de('fogo-comprido').length !== 1) out.push('o fogo do salão não acende'); else sum.push('o fogo comprido'); } finally { G.Atmos.lit = lit; G.Atmos.fire = fire; } }
     void Q; ok('s10 os fogos do salão só com a causa: alguém acordado no escuro, o fogo do prédio', !out.length, some(out) || sum.join('; '));
+  }
+  if (want('s12')) {
+    const out = [], sum = []; const Co = G.Court, sim = fn => { G.inSim++; try { return fn(); } finally { G.inSim--; } };
+    sim(() => { for (const f of S.factions.values()) if (f.alive && !G.Politics.ruler(f)) G.Politics.crown(f, G.Politics.pickLeader(f), 'escolha', true); });
+    if (G.Possess.body()) G.Possess.release('deus'); Av.detach();
+    const L = pals.map(q => S.buildings.get(q.id)).map(b => { const set = S.settlements.get(b.set), f = G.Fac.get(set.fac); return { b, set, f, r: G.Politics.ruler(f) }; });
+    for (const { b, f, r, set } of L) { if (!r) { out.push(`${b.ip.c}: sem quem governe`); continue; } set.festPlan = { day: S.day, key: null, done: true }; f.term = S.day; const dr = G.Vg.door(b); let k = 0; for (const v of [r, ...[...S.villagers.values()].filter(o => o.set === set.id && o.age >= 14 && o !== r).sort((a, c) => a.id - c.id)]) { sim(() => G.Vg.endTask(v)); v.inside = 0; v.sleeping = false; v.hunger = 5; v.energy = 95; v.path = null; if (k++) { v.x = dr[0] + (k % 3) * 0.4; v.y = dr[1] + 0.4 + (k % 4) * 0.4; } else { v.x = dr[0]; v.y = dr[1]; } } }
+    // (the beasts people fear taken out of this small wild world: a wolf at the door calls the whole town off an audience, as it should)
+    sim(() => { for (const a of [...S.animals.values()]) if (G.Vg.dread(a) > 0) G.Animals.remove(a); });
+    S.time = 0.35; for (const q of L) if (q.r && !sim(() => Co.audiencia(q.f, 'teste'))) out.push(`${q.b.ip.c}: a audiência não foi chamada`);
+    const viu = new Map(L.map(q => [q.b.id, { trono: 0, max: 0, usos: new Set() }])); for (let t = 0; t < 26; t++) { M.viver(1); for (const { b, r } of L) { if (!r) continue; const m = viu.get(b.id), p = Sp.planNow(b); const pr = In.placeOf(r); if (r.inside === b.id && pr && pr.use === 'sentar' && (p.items.find(i => i.id === pr.item) || {}).kind === 'trono-estado' && !pr.saida) m.trono++; let n = 0; for (const v of S.villagers.values()) { if (v.inside !== b.id || v === r || !v.task || v.task.kind !== 'audiencia') continue; const q = In.placeOf(v); if (!q) continue; n++; m.usos.add(q.use); if (In.hAt(p, 0, q.x, q.z)) out.push(`${b.ip.c}: alguém da audiência no estrado`); } m.max = Math.max(m.max, n); } }
+    for (const { b } of L) { const m = viu.get(b.id); sum.push(`${b.ip.c}: ${m.trono} s no trono, ${m.max} diante (${[...m.usos].join(', ')})`); if (m.trono < 5) out.push(`${b.ip.c}: quem governa ${m.trono} s no trono`); if (!m.max) out.push(`${b.ip.c}: ninguém diante do trono`); }
+    ok('s12 a audiência vivida: quem governa no trono de Estado, a cidade diante dele, ninguém no estrado', !out.length, `${some(out)}${out.length ? ' — ' : ''}${sum.join('; ')}`);
   }
   if (want('s9')) {
     // (a body the save of before left where a column stands now: put beside it, on the floor — the small world's save with the types' versions taken off it)
