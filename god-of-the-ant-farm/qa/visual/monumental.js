@@ -182,7 +182,7 @@ function HELP(G) {
     const side = B3.formSide(b, B3.shellOf(b)); const W = (u, v) => { const q = G.Forma.toLot(side, F.L, u, v); return [b.x * T + q[0], b.y * T + q[1]]; };
     // (a plan that does not lay out — the Aztec palace's on a lot of Tenochtitlan —: none, said why; the form is there all the same)
     const room = fn => p && p.rooms.find(m => m.fn === fn && m.lv === 0); const why = p ? null : 'a planta não se fez: ' + (((G.Interiors.plan(b) || {}).errs || []).slice(0, 2).join('; ') || '?');
-    return { p, why, F, Rk, side, W, base: G.Space.plinth(b).y0, court: room('patio'), hall: room('trono'), throne: p && p.items.find(it => it.kind === 'trono'), grand: p ? p.stairs.filter(s => G.Interiors.grandWell(s)) : [], e: p && p.entrance };
+    return { p, why, F, Rk, side, W, base: G.Space.plinth(b).y0, court: room('patio'), hall: room('trono'), throne: p && p.items.find(it => /^trono(-estado)?$/.test(it.kind)), grand: p ? p.stairs.filter(s => G.Interiors.grandWell(s)) : [], e: p && p.entrance };
   };
   // (the body walked to a point in a straight line, as the game walks it — the world's step and the body's, no frame drawn: the
   // photos' way in; the flights it runs into taken whole)

@@ -309,16 +309,30 @@
     // (a place to stand with no piece — the guard's —, its room kept clear of furniture first)
     const guard = (k, pts) => { for (const q of pts) P.zones.push({ lv: lvOf(k), r: [q[0] - 0.4, q[1] - 0.4, q[0] + 0.4, q[1] + 0.4].map(r2) }); return () => P.marks(lvOf(k), ids[k], 'vigiar', pts.map(q => [r2(q[0]), r2(q[1]), q[2]]), { st: 'idle' }); };
     const later = [];
-    // the throne: against the back wall in the middle, the audience's room before it kept clear, its two lamps, the guard either
-    // side of it, the benches of the court along the sides
+    // the throne hall (vitrine §6, D-1220): the dais against the back wall in the middle, walked up by its three steps, the throne of
+    // state on it and a lamp at each of its back corners; eight columns to the ceiling, two rows down the hall (the Norse's posts to
+    // the rafters, the hall open to its roof); a statue either side of the dais, facing the door; a brazier of state by each row; the
+    // hall's fire of the Norse (the long hearth) and of the first cities (the round one); the court's benches along the sides, the
+    // guard before the statues. Each at its own measure from the hall's middle and its back wall: the same hall in the three palaces
     { const k = R.throne, r = rect(k), id = ids[k]; const cu = r2((r[0] + r[2]) / 2);
-      const th = P.at('trono', 0, id, [r2(cu - 0.5), r2(r[1] + 0.05), r2(cu + 0.5), r2(r[1] + 0.85)], 0, 1); if (!th) { P.errs.push('sem lugar para o trono'); return; }
-      P.zones.push({ lv: 0, r: [r2(th.r[0] - 0.3), th.r[3], r2(th.r[2] + 0.3), r2(th.r[3] + 1.8)] });
-      later.push(guard(k, [[cu - 2.2, r[1] + 1.0, 0], [cu + 2.2, r[1] + 1.0, 0]]));
-      P.opt(() => { for (const du of [-1.2, 1.2]) P.at('lampadario', 0, id, [r2(cu + du - 0.225), r2(r[1] + 0.05), r2(cu + du + 0.225), r2(r[1] + 0.5)], 0, 1); });
-      if (R.NO) P.opt(() => P.at('lar', 0, id, [r2(cu - 0.6), r2((r[1] + r[3]) / 2 - 0.4), r2(cu + 0.6), r2((r[1] + r[3]) / 2 + 0.4)], 0, 1)); // (the great hall's hearth in its middle)
-      let n = 0; for (const s of ['esquerda', 'direita']) for (let g = 0; g < 3; g++) if (P.place('banco', 0, id, { sides: [s] })) n++;
-      if (n < 4) { P.errs.push(`só ${n} bancos no salão do trono`); return; } }
+      const top = In.ITEMS['estrado-trono'].h, ON = { fixo: 1, y: top, sobre: 1 };
+      // (a piece by its middle — du from the hall's middle, z from its back wall — and its size across and down the hall)
+      const at = (kind, du, z, w, d, o, fu, fv) => { const it = P.at(kind, 0, id, [cu + du - w / 2, r[1] + z - d / 2, cu + du + w / 2, r[1] + z + d / 2].map(r2), fu || 0, fu ? 0 : fv || 1, Object.assign({ fixo: 1 }, o || {})); if (!it) P.errs.push(`sem lugar para: ${In.ITEMS[kind].name} (${du}, ${z})`); return it; };
+      if (!at('estrado-trono', 0, 1.35, 4.0, 2.7) || !at('trono-estado', 0, 0.6, 1.2, 1.0, ON)) return;
+      for (const s of [-1, 1]) if (!at('lampadario', s * 1.75, 0.28, 0.45, 0.45, ON)) return;
+      // (the Norse's hall open to the rafters: what its posts reach, the underside of its wing's roof over each)
+      const ala = R.NO ? P.roofGeo.alas.find(q => q.lado === 'fundo') : null; if (ala) P.abertos = [{ room: id, r: ala.r.slice(), ao: ala.ao, y0: ala.y0, h: ala.h }];
+      const cs = R.NO ? 0.55 : 0.9; for (const z of [0.7, 3.3, 5.9, 8.5]) for (const s of [-1, 1]) { const v = r[1] + z; const h = ala ? Math.min(In.wingUnder(ala, 0, v - cs / 2), In.wingUnder(ala, 0, v + cs / 2)) - R.Hp : R.Hw; if (!at('coluna', s * 3.6, z, cs, cs, { h: r2(h) })) return; }
+      for (const s of [-1, 1]) if (!at('estatua', s * 2.67, 1.95, 0.9, 1.8) || !at('braseiro-estado', s * 3.6, 4.6, 0.7, 0.7)) return;
+      if (R.NO && !at('fogo-comprido', 0, 5.6, 1.0, 3.2, null, 1)) return;
+      if (P.rec.c === 'classico' && !at('lar-redondo', 0, 5.4, 2.4, 2.4)) return;
+      for (const s of [-1, 1]) for (const z of [1.4, 4.0]) if (!at('banco-corte', s * 6.75, z, 0.4, 2.4, { hand: 1 }, -s)) return;
+      later.push(guard(k, [[cu - 2.6, r[1] + 3.5, 0], [cu + 2.6, r[1] + 3.5, 0]]));
+      // (the ways kept clear: down the middle from the portal to the dais — round the hall's fire where there is one —, across from
+      // side door to side door, and down each side behind the columns)
+      const Z = (u0, z0, u1, z1) => P.zone(0, [cu + u0, r[1] + z0, cu + u1, r[1] + z1].map(r2), { aisle: 1 });
+      const hall = R.NO ? 0.5 : P.rec.c === 'classico' ? 1.2 : 0; if (hall) { const f0 = R.NO ? 4.0 : 4.2, f1 = R.NO ? 7.2 : 6.6; Z(-0.6, 2.7, 0.6, f0); Z(-0.6, f1, 0.6, 9.4); for (const s of [-1, 1]) Z(Math.min(s * hall, s * (hall + 1)), f0, Math.max(s * hall, s * (hall + 1)), f1); } else Z(-0.6, 2.7, 0.6, 9.4);
+      Z(-7, 6.7, 7, 7.7); for (const s of [-1, 1]) Z(Math.min(s * 4.05, s * 5.05), 0, Math.max(s * 4.05, s * 5.05), 9.4); }
     // (the guards at the street's gate, inside it: either side of its way — the Egyptian's in the passage between the towers)
     { const open = R.big ? R.yardRoom : R.courtRoom; const r = rect(open); const gw = R.gate.w; const du = R.EG ? Math.max(0.6, gw / 2 - 0.7) : gw / 2 + 0.9;
       later.push(guard(open, [[L / 2 - du, r[3] - 1.0, 0], [L / 2 + du, r[3] - 1.0, 0]])); }
@@ -337,7 +351,18 @@
     for (const m of R.rooms) {
       const id = ids[m.id], lv = m.lv;
       if (m.fn === 'audiencia' || m.fn === 'vestibulo') P.opt(() => { for (const s of ['esquerda', 'direita', 'fundo']) for (let g = 0; g < 2; g++) P.place('banco', lv, id, { sides: [s] }); if (m.fn === 'audiencia') P.place('lampadario', lv, id, { sides: ['livre'], margin: 0.8 }); });
-      else if (m.fn === 'conselho') { P.opt(() => { P.place('mesa-conferencia', lv, id, { sides: ['livre'], margin: 0.8 }); for (let g = 0; g < 2; g++) P.place('mesa-escriba', lv, id); P.place('cofre', lv, id); }); }
+      // (the council's hall — vitrine §6, D-1223 —: its great table down the hall's length, the ruler's high seat at its head, facing the
+      // door, the counsellors' along it, a metre to walk behind them; who works here confers at its foot. In the palace of 24 m, whose
+      // council's hall is 3.5 m wide, the smaller table by the far wall and the counsellors on the side of the way only: at both sides
+      // no metre would be left to go by. Its scribes and its strongbox where the walls are free)
+      else if (m.fn === 'conselho') {
+        const r = rect(m.id), W = r[2] - r[0], wide = W > 5, tl = wide ? 6 : 4, td = wide ? 1.3 : 1.1, tu = wide ? r2((r[0] + r[2]) / 2) : r2(r[2] - 0.15 - td / 2), v0 = r2(r[1] + (wide ? 1.9 : 1.75));
+        const at = (kind, u, v, w, d, fu, fv, hand) => { const it = P.at(kind, lv, id, [u - w / 2, v - d / 2, u + w / 2, v + d / 2].map(r2), fu, fv, { fixo: 1, hand }); if (!it) P.errs.push(`sem lugar para: ${In.ITEMS[kind].name} (${u}, ${v})`); return it; };
+        if (!at('mesa-conselho', tu, v0 + tl / 2, td, tl, 1, 0) || !at('cadeira-alta', tu, r2(v0 - 0.35), 0.6, 0.6, 0, 1, 1)) return;
+        const n = wide ? 6 : 4, pitch = (tl - 0.2) / n; for (const s of wide ? [-1, 1] : [-1]) for (let q = 0; q < n; q++) if (!at('cadeira-alta', r2(tu + s * (td / 2 + 0.35)), r2(v0 + 0.1 + pitch * (q + 0.5)), 0.6, 0.6, -s, 0)) return;
+        const out = td / 2 + 0.7; for (const s of wide ? [-1, 1] : [-1]) { const a = tu + s * out, b = tu + s * (out + 1); P.zone(lv, [r2(Math.min(a, b)), r[1], r2(Math.max(a, b)), r[3]], { aisle: 1 }); }
+        P.zone(lv, [r[0], r2(v0 + tl), r[2], r2(v0 + tl + 1)], { aisle: 1 });
+        P.opt(() => { for (let g = 0; g < 2; g++) P.place('mesa-escriba', lv, id); P.place('cofre', lv, id); }); }
       else if (m.fn === 'escritorio' || m.fn === 'estudo') P.opt(() => { for (let g = 0; g < (m.fn === 'estudo' ? 1 : 2); g++) P.place('mesa-escriba', lv, id); P.place('arca', lv, id); });
       else if (m.fn === 'cozinha') { if (!fire(id)) { P.errs.push('sem lugar para o fogo da cozinha'); return; } P.opt(() => { P.place('mesa', lv, id, { sides: ['livre'] }); P.place('jarros', lv, id); }); }
       else if (m.fn === 'banquete') P.opt(() => { for (let g = 0; g < 2; g++) if (P.place('mesa', lv, id, { sides: ['livre'], margin: 0.6 })) P.place('banco', lv, id); P.place('jarros', lv, id); });
@@ -353,8 +378,12 @@
     // aisle from the portal to the throne free; in the great palace and the colossal, in the hall of audience too, facing the
     // throne hall's door, its front and that door's side kept for the way through. Each clear of what stands there
     const clear = (lv, u, v) => !P.items.some(it => it.lv === lv && In.ITEMS[it.kind].solid && u > it.r[0] - 0.75 && u < it.r[2] + 0.75 && v > it.r[1] - 0.75 && v < it.r[3] + 0.75);
-    { const k = R.throne, r = rect(k), cu = r2((r[0] + r[2]) / 2); const pts = [];
-      for (let v = r2(r[1] + 3.2); v <= r[3] - 1.2 + 1e-6; v = r2(v + 1.1)) for (let d = 1.2; cu + d <= r[2] - 1.2 + 1e-6; d = r2(d + 1.0)) for (const u of [r2(cu - d), r2(cu + d)]) if (clear(0, u, v)) pts.push([u, v, Math.PI]);
+    { const k = R.throne, r = rect(k), cu = r2((r[0] + r[2]) / 2); const pts = []; const row = (z, ds) => { for (const d of ds) for (const u of [r2(cu - d), r2(cu + d)]) if (clear(0, u, r2(r[1] + z))) pts.push([u, r2(r[1] + z), Math.PI]); };
+      // (in the nave a row a metre, two either side of the way — wider where the hall's fire is in the middle —, none on the crossing
+      // from side door to side door; the others behind the columns, down the sides, the ones by the throne's own line only if needed)
+      const nave = P.rec.c === 'classico' ? [2.0] : R.NO ? [1.3, 2.3] : [1.2, 2.2], side = [4.8, 5.8];
+      for (const z of [4.0, 5.0, 6.0]) row(z, nave); row(8.15, P.rec.c === 'classico' ? [1.2, 2.2] : nave);
+      for (const z of [2.0, 3.0, 4.0, 5.0, 6.0, 8.15]) row(z, side); if (pts.length < 40) { row(8.15, [6.6]); row(1.0, side); }
       if (pts.length) P.marks(0, ids[k], 'audiencia', pts); }
     if (R.big || R.mid) { const k = R.audience, r = rect(k); const left = r[2] <= L / 2; const pts = [];
       for (let v = r2(r[1] + 1.2); v <= r[3] - 1.4 + 1e-6; v = r2(v + 1.0)) for (let u = r2(left ? r[0] + 1.2 : r[2] - 1.2); left ? u <= r[2] - 1.4 + 1e-6 : u >= r[0] + 1.4 - 1e-6; u = r2(u + (left ? 1.0 : -1.0))) if (clear(0, u, v)) pts.push([u, v, left ? Math.PI / 2 : -Math.PI / 2]);

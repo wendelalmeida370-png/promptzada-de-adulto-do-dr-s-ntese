@@ -52,6 +52,7 @@ const VW = PC ? 1280 : 411, VH = PC ? 760 : 724;
   async function abre() {
     console.log('(abrindo o jogo: ' + new Date().toISOString().slice(11, 19) + ')');
     await page.goto('file://' + path.join(ROOT, 'index.html')); await page.waitForTimeout(900); await page.waitForFunction(() => !(window.G && G.Ground3D && G.Ground3D.texReady) || G.Ground3D.texReady(), null, { timeout: 120000 });
+    await page.waitForFunction(() => !(window.G && G.Movel3D && G.Movel3D.wantAll) || G.Movel3D.wantAll(), null, { polling: 200 }); // (the models' packs in before an inside is photographed: T-2164)
     await page.addScriptTag({ path: path.join(ROOT, 'qa', 'qa.js') });
     await page.addScriptTag({ path: path.join(ROOT, 'worlds', WORLD + '.js') });
     const r0 = await E(([w, phone]) => {

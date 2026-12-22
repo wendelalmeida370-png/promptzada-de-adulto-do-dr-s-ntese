@@ -30,6 +30,7 @@ const ONLY = (process.env.ONLY || '').split(',').filter(Boolean); const want = k
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; try { localStorage.clear(); } catch (e) { } window.__pad = null; const g0 = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : null; navigator.getGamepads = () => (window.__pad ? [window.__pad] : g0 ? g0() : []); });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await page.goto('file://' + path.join(ROOT, 'index.html')); await page.waitForTimeout(900); await page.waitForFunction(() => !(window.G && G.Ground3D && G.Ground3D.texReady) || G.Ground3D.texReady(), null, { timeout: 120000 });
+  await page.waitForFunction(() => !(window.G && G.Movel3D && G.Movel3D.wantAll) || G.Movel3D.wantAll(), null, { polling: 200 }); // (the models' packs in before an inside is photographed: T-2164)
   await page.addScriptTag({ path: __dirname + '/qa.js' });
   await page.addScriptTag({ path: path.join(ROOT, 'worlds', 'cidade.js') });
   const fails = []; const ok = (name, cond, info) => { console.log(`${cond ? 'PASSOU' : 'FALHOU'} | movimento-tela ${name} | ${info}`); if (!cond) fails.push(name); };

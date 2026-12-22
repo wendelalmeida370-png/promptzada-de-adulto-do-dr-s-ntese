@@ -29,6 +29,7 @@ const ATE = +(process.env.ATE || 5); // (ATE=1: só a barra; 2: e a lista; 3: e 
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   console.log('(abrindo o jogo: ' + new Date().toISOString().slice(11, 19) + ')');
   await page.goto('file://' + path.join(ROOT, 'index.html')); await page.waitForTimeout(900); await page.waitForFunction(() => !(window.G && G.Ground3D && G.Ground3D.texReady) || G.Ground3D.texReady(), null, { timeout: 120000 });
+  await page.waitForFunction(() => !(window.G && G.Movel3D && G.Movel3D.wantAll) || G.Movel3D.wantAll(), null, { polling: 200 }); // (the models' packs in before an inside is photographed: T-2164)
   await page.addScriptTag({ path: path.join(ROOT, 'qa', 'qa.js') });
   await page.addScriptTag({ path: path.join(ROOT, 'worlds', WORLD + '.js') });
   const fails = []; const ok = (name, cond, info) => { console.log(`${cond ? 'PASSOU' : 'FALHOU'} | acoes-fotos ${name} | ${info}`); if (!cond) fails.push(name.split(' ')[0]); };

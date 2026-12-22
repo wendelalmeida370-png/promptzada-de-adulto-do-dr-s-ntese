@@ -11,12 +11,20 @@
 //  polished floor reflecting the hall they stand in.
 //  The contract of the showcase: planos/vitrine.md (D-1190 on).
 //   · the packs: N.receive(povo, dados) — a pack's own file calls
-//     it —, N.want(povo) asks for a people's, N.ready, N.gen;
+//     it —, N.want(povo) asks for a people's (true once all of it can
+//     be drawn), N.ready, N.gen; who holds a noble material without an
+//     open hall — the façade — says so every few seconds, N.uso(povo);
 //   · the shapes: N.modelo, N.geo(povo, nome, lod);
-//   · the material of a set of pictures: N.mat(povo, set, o);
+//   · the material of a set of pictures: N.mat(povo, set, o); N.malha
+//     gives a mesh the shadows and the layer of the insides;
 //   · where a strip, a tile, a mural lies in its set: N.trim,
 //     N.tile, N.mural;
-//   · what the people has to make them of: N.materia(b).
+//   · what the people has to make them of: N.materia(b);
+//   · the reflection: N.sonda(o, caixa) each frame a noble hall is
+//     open — the Alta and the Ultra photograph the hall round the eye,
+//     a face of a cube a frame, and its noble things reflect it (D-1191).
+//  Each frame: N.frame, from the G.Luz3D.frame (the light of the
+//  insides open, before the picture is drawn).
 //  Only seen: nothing here touches the world nor draws on any
 //  chance.
 // ============================================================
@@ -24,58 +32,117 @@
   const N = G.Nobre3D = {};
   let THREE = null, R3 = null;
   // the qualities: nobre — 0 the inside as before (the shell and its boxes), 1 the noble things with small pictures and the still
-  // environment, 2 their pictures at half and the room's own reflection, 3 whole
+  // reflection, 2 their pictures at half and the hall's own reflection, 3 whole
   if (G.Realm && G.Realm.qualAdd) G.Realm.qualAdd('nobre', { baixa: 0, media: 1, alta: 2, ultra: 3 });
   N.POVOS = ['romano', 'grego', 'egipcio', 'asteca', 'nordico', 'classico'];
   N.on = () => !!(THREE && (R3.Q().nobre | 0) > 0);
   N.nivel = () => (R3 ? R3.Q().nobre | 0 : 0);
+  const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : 0);
+  const falha = (...a) => { G.modErr = G.modErr || {}; G.modErr.Nobre = (G.modErr.Nobre || 0) + 1; console.error('[Nobre]', ...a); };
 
   // ------------------------------ the packs ------------------------------
   // (povo → { v, tex, modelos, trims, tiles, murais, mais: [more files of it] }; its files by a script tag, one at a time, as the Movel3D's —
   // the game opens from the disk: never a fetch)
-  const packs = new Map(), files = new Map(), queue = []; let GEN = 0, busy = null;
-  N.gen = () => GEN;
+  const packs = new Map(), files = new Map(), queue = []; let GEN = 0, busy = null; const gens = new Map();
+  // (what a drawing made of the noble things depends on: with no people, a number that changes when any people's pack becomes ready, is
+  // read again or the quality changes; with one, that people's own)
+  N.gen = povo => (povo ? (gens.get(povo) || 0) + QGEN * 1000 : GEN);
+  let QGEN = 0; const bump = povo => { GEN++; if (povo) gens.set(povo, (gens.get(povo) || 0) + 1); };
   const KEYS = ['tex', 'modelos', 'trims', 'tiles', 'murais'];
   N.receive = function (povo, d) {
     let P = packs.get(povo); if (!P) packs.set(povo, P = { v: d.v, tex: {}, modelos: {}, trims: {}, tiles: {}, murais: {}, mais: [] });
+    // (a set or a shape that comes again — the studio reads a pack made anew — takes the old one's place, on the card too)
+    let again = false; for (const s in d.tex || {}) if (P.tex[s]) { again = true; larga(povo, s); } for (const m in d.modelos || {}) if (P.modelos[m]) { again = true; largaGeo(povo, m); }
     for (const k of KEYS) if (d[k]) Object.assign(P[k], d[k]);
     for (const f of d.mais || []) if (!P.mais.includes(f)) { P.mais.push(f); ask(povo, f); }
-    GEN++;
+    PRONTO.delete(povo); if (again) bump(povo);
   };
-  const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : 0);
   N.RETRY = 30000;
-  function ask(povo, f) { const t = files.get(f); if (t !== undefined && (t.ok || t.busy || now() - t.t < N.RETRY)) return; files.set(f, { povo, busy: 1, ok: 0, t: now() }); queue.push(f); pump(); }
+  function ask(povo, f) { const t = files.get(f); if (t !== undefined && (t.ok || t.busy || now() - t.t < N.RETRY)) return; files.set(f, { povo, busy: 1, ok: 0, t: now(), dito: t && t.dito }); queue.push(f); pump(); }
   function pump() {
     while (!busy && queue.length) { const f = queue.shift(); busy = f;
       const script = (G.Movel3D && G.Movel3D.script) || ((x, done) => done(false));
-      script('js/' + f, ran => { busy = null; const q = files.get(f); q.busy = 0; q.ok = ran ? 1 : 0; q.t = now(); if (!ran) { G.modErr = G.modErr || {}; G.modErr.Nobre = (G.modErr.Nobre || 0) + 1; console.error('[Nobre]', f, 'não abriu'); } GEN++; pump(); }); }
+      script('js/' + f, ran => { busy = null; const q = files.get(f); q.busy = 0; q.ok = ran && packs.has(q.povo) ? 1 : 0; q.t = now(); if (!q.ok && !q.dito) { q.dito = 1; falha(f, ran ? 'não trouxe o pacote' : 'não abriu', '— o salão fica como antes'); } pump(); }); }
   }
   // (is there a pack made for this people? the list says which — a people without one is drawn as before, nothing asked for)
   N.FEITOS = []; // (each people whose pack exists: the recipe's own file adds it — G.Nobre3D.FEITOS.push('grego'))
-  N.want = function (povo) { if (!N.FEITOS.includes(povo)) return false; ask(povo, 'nobre-' + povo + '.js'); return N.ready(povo); };
-  // (every file of the people in, and its pictures decoded: until then the inside is drawn as before)
-  N.ready = function (povo) { const P = packs.get(povo); if (!P) return false; for (const [, q] of files) if (q.povo === povo && !q.ok) return false; let all = true; for (const s in P.tex) if (!texOf(povo, s)) all = false; return all; };
+  N.want = function (povo) { if (!N.FEITOS.includes(povo)) return false; N.uso(povo); ask(povo, 'nobre-' + povo + '.js'); return N.ready(povo); };
+  // (every file of the people in, its pictures on the card at the size of the quality, the material's shader made: nothing left that would
+  // stop a frame. Until then the inside is drawn as before)
+  const PRONTO = new Map(); // (povo → the quality it is ready at)
+  N.ready = function (povo) {
+    const P = packs.get(povo); if (!P || !N.on()) return false; if (PRONTO.get(povo) === N.nivel()) return true;
+    for (const [, q] of files) if (q.povo === povo && !q.ok) return false;
+    let all = true, one = null; for (const s in P.tex) { if (!texOf(povo, s)) all = false; else one = s; }
+    if (!all || (one && !aquece(povo, one))) return false;
+    PRONTO.set(povo, N.nivel()); bump(povo); return true;
+  };
   N.pack = povo => packs.get(povo) || null;
+  // (who draws with a people's things says it is using them: given back when no one has for a minute — N.SOLTA)
+  const uso = new Map(); N.SOLTA = 60000; N.uso = povo => { uso.set(povo, now()); };
 
   // ------------------------------ the pictures ------------------------------
   // (a set: a — its colour, sRGB —, n — its relief, OpenGL's way —, o — AO, roughness, metal in R, G, B, the metal 0 or 255. A metal of a warm
-  // colour is the precious one: gold where the people has gold, bronze where only bronze, ochre paint where neither, N.materia; iron stays)
-  const TEX = new Map(); const dec = new Map();
-  const maxSide = () => [0, 512, 1024, 4096][N.nivel()] || 512;
+  // colour is the precious one: gold where the people has gold, bronze where only bronze, ochre paint where neither, N.materia; iron stays.
+  // On the card they are two, not three: the colour with the metal in its fourth channel, the relief's two with the AO and the roughness —
+  // a third of the memory less, two of the sixteen pictures a shader may read less (D-1192). Decoded and scaled off the main thread where the
+  // browser can; one step of the card's work a frame: an upload, or the joining of a set's three)
+  const TEX = new Map(); let abertos = 0;
+  N.LADO = [0, 512, 1024, 2048]; // (the longest side by the quality; a set of the first rank — heroi: the throne, the floor's emblem — one step more)
+  N.lado = (D, nivel) => { const cap = N.LADO[nivel === undefined ? N.nivel() : nivel] || 512; return Math.min(Math.max(D.w, D.h), D.heroi ? cap * 2 : cap); };
+  const chave = (povo, set) => povo + ':' + set + ':' + N.nivel();
   function texOf(povo, set) {
-    const key = povo + ':' + set + ':' + N.nivel(); const t = TEX.get(key); if (t) return t.ok ? t : null; if (!THREE) return null;
+    if (!THREE) return null; const key = chave(povo, set); const t = TEX.get(key); if (t) return t.st === 'pronto' ? t : null;
     const P = packs.get(povo), D = P && P.tex[set]; if (!D) return null;
-    const o = { ok: false, a: null, n: null, o: null, left: 0, w: D.w, h: D.h }; TEX.set(key, o);
-    for (const k of ['a', 'n', 'o']) { if (!D[k]) continue; o.left++;
-      const im = new Image(); im.onload = () => { const M = maxSide(), f = Math.min(1, M / Math.max(im.width, im.height)); let src = im;
-        if (f < 1) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * f)); c.height = Math.max(1, Math.round(im.height * f)); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); src = c; }
-        const T = new THREE.Texture(src); T.wrapS = T.wrapT = THREE.RepeatWrapping; T.anisotropy = R3.Q().aniso || 1; T.generateMipmaps = true; T.minFilter = THREE.LinearMipmapLinearFilter; if (k === 'a') T.colorSpace = THREE.SRGBColorSpace; T.needsUpdate = true;
-        o[k] = T; if (--o.left === 0) { o.ok = true; GEN++; } };
-      im.onerror = () => { G.modErr = G.modErr || {}; G.modErr.Nobre = (G.modErr.Nobre || 0) + 1; console.error('[Nobre]', povo, set, k, 'não decodifica'); }; im.src = D[k]; }
-    if (!o.left) o.ok = true;
-    return o.ok ? o : null;
+    const L = N.lado(D), f = L / Math.max(D.w, D.h); TEX.set(key, { povo, set, nivel: N.nivel(), D, st: 'fila', w: Math.max(1, Math.round(D.w * f)), h: Math.max(1, Math.round(D.h * f)), src: {}, a: null, n: null }); return null;
   }
-  N.tex = texOf;
+  N.tex = texOf; // ({ a: colour and metal, n: relief, AO and roughness, w, h }, or null until it is on the card)
+  function bytes(uri) { const i = uri.indexOf(','); const s = atob(uri.slice(i + 1)); const u = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) u[k] = s.charCodeAt(k); return new Blob([u], { type: uri.slice(5, uri.indexOf(';')) }); }
+  // (a picture decoded, turned the way the card wants it — its foot first — and scaled: done(ImageBitmap | canvas))
+  function decode(uri, w, h, done, fail) {
+    const velho = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.translate(0, h); x.scale(1, -1); x.drawImage(im, 0, 0, w, h); done(c); }; im.onerror = fail; im.src = uri; };
+    if (typeof createImageBitmap !== 'function' || N.semBitmap) return velho();
+    createImageBitmap(bytes(uri), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).then(done, () => { N.semBitmap = true; velho(); }); // (a browser without these options: the way every one has)
+  }
+  const solta = im => { if (im && im.close) im.close(); };
+  function passoTex() { // (one step a frame)
+    for (const t of TEX.values()) { if (t.st !== 'fila' || abertos >= 2) continue; t.st = 'abre'; abertos++; let left = 0;
+      const fim = () => { if (--left > 0) return; abertos--; if (t.st === 'abre') t.st = 'sobe'; else for (const k in t.src) solta(t.src[k]); };
+      for (const k of ['a', 'n', 'o']) if (t.D[k]) left++; if (!left) { left = 1; fim(); continue; }
+      for (const k of ['a', 'n', 'o']) if (t.D[k]) decode(t.D[k], t.w, t.h, im => { t.src[k] = im; fim(); }, () => { if (t.st !== 'fora') { t.st = 'erro'; falha(t.povo, t.set, k, 'não decodifica'); } fim(); }); }
+    const ren = R3.renderer(); if (!ren) return;
+    for (const t of TEX.values()) { if (t.st !== 'sobe') continue; t.tx = t.tx || {};
+      for (const k of ['a', 'n', 'o']) { if (!t.src[k] || t.tx[k]) continue;
+        const T = new THREE.Texture(t.src[k]); T.flipY = false; T.generateMipmaps = false; T.minFilter = T.magFilter = THREE.LinearFilter; T.premultiplyAlpha = false; if (k === 'a') T.colorSpace = THREE.SRGBColorSpace; T.needsUpdate = true;
+        ren.initTexture(T); solta(t.src[k]); T.image = { width: t.w, height: t.h }; T.source.data = T.image; t.tx[k] = T; return; }
+      junta(ren, t); return; }
+  }
+  // the joining: the set's three pictures drawn into its two, with their smaller sizes made by the card
+  let QUAD = null;
+  const TRI = () => { if (QUAD) return QUAD; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = new THREE.Mesh(g); m.frustumCulled = false; const s = new THREE.Scene(); s.add(m); s.matrixWorldAutoUpdate = false; return (QUAD = { s, m, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) }); };
+  const passe = (frag, uniforms) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms, vertexShader: 'in vec3 position; void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'precision highp float; precision highp int; precision highp samplerCube;\nout vec4 cor;\n' + frag, depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false });
+  // (a pass over a picture of our own, everything of the renderer left as it was)
+  function pinta(ren, mat, rt, face) {
+    const q = TRI(); q.m.material = mat; const o = ren.getRenderTarget(), ac = ren.autoClear; ren.autoClear = false;
+    try { quieto(ren, () => { ren.setRenderTarget(rt, face || 0); ren.render(q.s, q.cam); }); } finally { ren.setRenderTarget(o); ren.autoClear = ac; }
+  }
+  let JUNTA = null;
+  function junta(ren, t) {
+    if (!JUNTA) { const pars = 'uniform sampler2D tA; uniform sampler2D tN; uniform sampler2D tO; uniform vec4 uTem;\n'; const u = { tA: { value: null }, tN: { value: null }, tO: { value: null }, uTem: { value: new THREE.Vector4() } };
+      JUNTA = { u, a: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); cor = vec4(uTem.x > 0.5 ? texelFetch(tA, p, 0).rgb : vec3(0.8), uTem.z > 0.5 ? texelFetch(tO, p, 0).b : 0.0); }', u),
+        n: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); vec3 n = uTem.y > 0.5 ? normalize(texelFetch(tN, p, 0).xyz * 2.0 - 1.0) : vec3(0.0, 0.0, 1.0); vec2 o = uTem.z > 0.5 ? texelFetch(tO, p, 0).rg : vec2(1.0, 0.7); cor = vec4(n.xy * 0.5 + 0.5, o); }', u) }; }
+    const X = t.tx; JUNTA.u.tA.value = X.a || null; JUNTA.u.tN.value = X.n || null; JUNTA.u.tO.value = X.o || null; JUNTA.u.uTem.value.set(X.a ? 1 : 0, X.n ? 1 : 0, X.o ? 1 : 0, 0);
+    const alvo = srgb => new THREE.WebGLRenderTarget(t.w, t.h, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: Math.max(4, R3.Q().aniso || 1), colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace });
+    t.ra = alvo(true); t.rn = alvo(false); pinta(ren, JUNTA.a, t.ra); pinta(ren, JUNTA.n, t.rn);
+    for (const k in X) X[k].dispose(); t.tx = null; t.src = {}; t.a = t.ra.texture; t.n = t.rn.texture; t.st = 'pronto';
+  }
+  // (the bytes the pictures hold on the card, their smaller sizes counted — for the measures and the proof)
+  N.pesa = () => { let s = 0; for (const t of TEX.values()) if (t.st === 'pronto') s += t.w * t.h * 8 * 4 / 3; return Math.round(s); };
+  function largaT(key, t) { if (t.st === 'abre') t.st = 'fora'; for (const k in t.src || {}) if (t.st !== 'fora') solta(t.src[k]); if (t.tx) for (const k in t.tx) t.tx[k].dispose(); if (t.ra) t.ra.dispose(); if (t.rn) t.rn.dispose(); TEX.delete(key); }
+  function larga(povo, set) { for (const [k, t] of [...TEX]) if (t.povo === povo && (!set || t.set === set)) largaT(k, t); for (const [k, m] of [...MATS]) if (m.userData.povo === povo && (!set || m.userData.set === set)) { m.dispose(); MATS.delete(k); } }
+  function largaGeo(povo, nome) { for (const [k, g] of [...GEOS]) if (k.startsWith(povo + '/' + (nome ? nome + '@' : ''))) { g.dispose(); GEOS.delete(k); } }
+  // (a people nobody draws any more: its pictures, its materials and its shapes given back; the pack itself stays, to be opened again)
+  N.devolve = function (povo) { larga(povo); largaGeo(povo); PRONTO.delete(povo); uso.delete(povo); };
   const at = (povo, kind, nome) => { const P = packs.get(povo); const d = P && P[kind][nome]; return d || null; };
   N.trim = (povo, nome) => at(povo, 'trims', nome); // { set, v: [v0, v1], h: metres, len: metres of a repeat }
   N.tile = (povo, nome) => at(povo, 'tiles', nome); // { set, m: [w, h] metres of a repeat }
@@ -103,21 +170,268 @@
     const ouro = has('ouro'), bronze = has('bronze'); return { ouro, bronze, ferro: has('ferro'), la: has('la'), couro: has('couro'), precioso: ouro ? 'ouro' : bronze ? 'bronze' : 'tinta', sig: (ouro ? 1 : 0) + (bronze ? 2 : 0) };
   };
 
+  // ------------------------------ the still reflection ------------------------------
+  // (what a polished thing reflects where no hall has been photographed: written as numbers, not as colours — R a hall by day, its tall
+  // windows, its columns and its coffers; G the same by the light of its fires, low and to the sides; B the open air, a bright sky over a
+  // darker ground —, each with a mean of 1, so the material gives it the strength and the hue of the light that is really at the point,
+  // D-1190. Made once, small; the card spreads it for the rough ones)
+  function dia(x, y, z) { // (the way of a direction from the middle of a hall 14 by 9 by 10: what it meets)
+    const lx = 7, hz = 5, y0 = -1.7, y1 = 7.3; const tx = x ? (x > 0 ? lx : -lx) / x : 1e9, tz = z ? (z > 0 ? hz : -hz) / z : 1e9, ty = y ? (y > 0 ? y1 : y0) / y : 1e9; const t = Math.min(tx, ty, tz); const X = x * t, Y = y * t, Z = z * t;
+    const f = v => v - Math.floor(v); let r, g;
+    if (t === ty && y < 0) { const c = (Math.floor(X / 1.6) + Math.floor(Z / 1.6)) & 1; r = 0.95 - 0.28 * c; g = 0.75 - 0.2 * c; const m = f((X + 7) / 2.8); if (m > 0.25 && m < 0.75 && Z < 2.4 && Z > -0.8) r += 2.2; } // (the floor, the light of the windows on it)
+    else if (t === ty) { const a = f((X + 7) / 2), b = f((Z + 5) / 2); const beam = a < 0.24 || b < 0.24; r = beam ? 0.34 : 0.12; g = beam ? 0.2 : 0.07; } // (the coffers)
+    else { const s = t === tx ? Z : X, S0 = t === tx ? 5 : 7, h = (Y - y0) / 9; const a = f((s + S0) / 2.8); const col = a < 0.2; r = col ? 0.85 : 0.42 - 0.16 * h; g = col ? 0.75 - 0.5 * h : 0.55 - 0.42 * h;
+      if (!col && a > 0.38 && a < 0.82 && h > 0.44 && h < 0.86 && t !== tx) r = z < 0 ? 11 : 8; if (h < 0.1) { r *= 0.55; g *= 0.6; } if (h > 0.9) { r *= 1.5; g *= 0.8; }
+      if (t === tx) { const d = Math.hypot(Math.abs(s) - 2.6, (h - 0.24) * 9); g += 26 * Math.exp(-d * d * 5) + 1.4 * Math.exp(-d * d * 0.35); } }
+    const b = y > 0 ? 1.15 + 0.7 * Math.pow(1 - y, 3) : 0.55 * (0.7 + 0.3 * Math.exp(y * 6)); return [r, g, b];
+  }
+  const FACE = [(s, t) => [1, -t, -s], (s, t) => [-1, -t, s], (s, t) => [s, 1, t], (s, t) => [s, -1, -t], (s, t) => [s, -t, 1], (s, t) => [-s, -t, -1]];
+  N.parado = function (n) { // (its six faces, n by n, floats — pure: the proof reads it)
+    const F = [], m = [0, 0, 0]; let w = 0;
+    for (let k = 0; k < 6; k++) { const a = new Float32Array(n * n * 4); F.push(a);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const s = 2 * (i + 0.5) / n - 1, t = 2 * (j + 0.5) / n - 1; const d = FACE[k](s, t); const l = Math.hypot(d[0], d[1], d[2]); const c = dia(d[0] / l, d[1] / l, d[2] / l); const da = 1 / (l * l * l); w += da; const o = (j * n + i) * 4; for (let q = 0; q < 3; q++) { a[o + q] = c[q]; m[q] += c[q] * da; } a[o + 3] = 1; } }
+    for (const a of F) for (let o = 0; o < a.length; o += 4) for (let q = 0; q < 3; q++) a[o + q] *= w / m[q]; return F;
+  };
+  N.LADO_SONDA = [0, 128, 128, 256]; // (the side of a face of the reflection by the quality: the still one is made as large, one reading for both)
+  const ladoS = () => N.LADO_SONDA[N.nivel()] || 128;
+  let STILL = null, PG = null, stillN = 0; const cuboRT = n => new THREE.WebGLCubeRenderTarget(n, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  function parado() {
+    const ren = R3.renderer(), n = ladoS(); if (STILL && stillN === n) return STILL; if (STILL) STILL.dispose(); stillN = n;
+    const tx = new THREE.CubeTexture(N.parado(64).map(a => { const t = new THREE.DataTexture(a, 64, 64, THREE.RGBAFormat, THREE.FloatType); return t; })); tx.format = THREE.RGBAFormat; tx.type = THREE.FloatType; tx.minFilter = tx.magFilter = THREE.NearestFilter; tx.generateMipmaps = false; tx.flipY = false; tx.needsUpdate = true;
+    const rt = cuboRT(n); const m = passe('uniform samplerCube t; uniform float uN; uniform int uF;\nvoid main() { vec2 q = gl_FragCoord.xy / uN * 2.0 - 1.0; vec3 d = uF == 0 ? vec3(1.0, -q.y, -q.x) : uF == 1 ? vec3(-1.0, -q.y, q.x) : uF == 2 ? vec3(q.x, 1.0, q.y) : uF == 3 ? vec3(q.x, -1.0, -q.y) : uF == 4 ? vec3(q.x, -q.y, 1.0) : vec3(-q.x, -q.y, -1.0); cor = vec4(texture(t, d).rgb, 1.0); }', { t: { value: tx }, uN: { value: n }, uF: { value: 0 } });
+    for (let k = 0; k < 6; k++) { m.uniforms.uF.value = k; pinta(ren, m, rt, k); }
+    PG = PG || new THREE.PMREMGenerator(ren); STILL = quieto(ren, () => PG.fromCubemap(rt.texture)); rt.dispose(); tx.dispose(); m.dispose(); return STILL;
+  }
+  // (the renderer's own state round a work of ours: the pictures of the shadows left alone)
+  function quieto(ren, fn) { const S = ren.shadowMap, a = S.autoUpdate, n = S.needsUpdate; S.autoUpdate = false; S.needsUpdate = false; try { return fn(); } finally { S.autoUpdate = a; S.needsUpdate = n; } }
+
   // ------------------------------ the material ------------------------------
-  // (one a set of pictures and a way of being cut: o = { corte: 'olho' | 'trama' | '', precioso: 'ouro' | 'bronze' | 'tinta', dupla })
-  const MATS = new Map(); let ENV = null;
-  function envOf() { // (the still environment: a dim hall, its bright windows, its pale floor, two fires — until the room's own reflection)
-    if (ENV) return ENV; const es = new THREE.Scene(); const box = (w, h, d, x, y, z, c, k) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide, toneMapped: false, fog: false })); m.position.set(x, y, z); es.add(m); };
-    box(14, 9, 10, 0, 4.5, 0, 0x6a5a48, 0.22); box(14, 0.1, 10, 0, 0.05, 0, 0xb8aa94, 0.35);
-    for (let k = -2; k <= 2; k++) { box(1.1, 3.8, 0.1, k * 2.8, 6, -4.9, 0xdfeaff, 7); box(1.1, 3.8, 0.1, k * 2.8, 6, 4.9, 0xfff0d8, 5); } for (const s of [-1, 1]) box(0.5, 0.6, 0.5, s * 5, 1.8, 2.5, 0xff9a40, 16);
-    const pg = new THREE.PMREMGenerator(R3.renderer()); ENV = pg.fromScene(es, 0.02, 0.1, 40).texture; pg.dispose(); return ENV;
+  // (one a set of pictures and a way of being: o = { corte: 'olho' | 'trama' | '', precioso: 'ouro' | 'bronze' | 'tinta', dupla — both faces —,
+  // cor — a hue over its picture —, brilho — its polish, 1 as painted, 2 twice as smooth —, vcor — the shape brings colours of its vertices }.
+  // three's physical material with its reading changed: the light is the room's, the reflection is only its shine)
+  // nbS the still reflection; nbA, nbB the hall photographed, the older and the newer; nbK: (how much of the newer, A on, B on, how strong
+  // the reflections: a dial); nbBr (its polish, its precious metal) and, for each, the hall's box in the world and the point it was taken from
+  const V3 = () => ({ value: { x: 0, y: 0, z: 0 } }); const UN = { nbS: { value: null }, nbA: { value: null }, nbB: { value: null }, nbK: { value: { x: 0, y: 0, z: 0, w: 1 } }, nbAl: V3(), nbAh: V3(), nbAp: V3(), nbBl: V3(), nbBh: V3(), nbBp: V3() };
+  N.UN = UN;
+  const PARS = `uniform sampler2D nbS; uniform sampler2D nbA; uniform sampler2D nbB; uniform vec4 nbK; uniform vec3 nbAl; uniform vec3 nbAh; uniform vec3 nbAp; uniform vec3 nbBl; uniform vec3 nbBh; uniform vec3 nbBp; uniform vec2 nbBr;
+varying vec3 vPP;
+`;
+  // (a direction seen from a point of the hall, as the photograph has it: where it meets the hall's box, from where it was taken)
+  const ENVF = `
+#define ENVMAP_TYPE_CUBE_UV
+#include <cube_uv_reflection_fragment>
+float nbDentro( vec3 p, vec3 lo, vec3 hi ) { vec3 q = min( p - lo, hi - p ); return smoothstep( -0.45, 0.05, min( q.x, min( q.y, q.z ) ) ); }
+vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
+	p = clamp( p, lo + 0.05, hi - 0.05 ); vec3 e = vec3( abs( d.x ) < 1e-4 ? 1e-4 : d.x, abs( d.y ) < 1e-4 ? 1e-4 : d.y, abs( d.z ) < 1e-4 ? 1e-4 : d.z );
+	vec3 m = max( ( hi - p ) / e, ( lo - p ) / e ); return p + d * min( m.x, min( m.y, m.z ) ) - c;
+}
+`;
+  const VERT = `#include <worldpos_vertex>
+	#ifdef USE_INSTANCING
+	vPP = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;
+	#else
+	vPP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+	#endif`;
+  // (the two pictures read once: the metal rides in the colour's fourth channel, the AO and the roughness in the relief's)
+  const MAPA = `vec4 nbC = texture2D( map, vMapUv ); vec4 nbN = texture2D( normalMap, vNormalMapUv ); diffuseColor.rgb *= nbC.rgb;
+	float nbAO = nbN.b;`;
+  // (the warm metals by what the people has; and gold is laid in leaves a palm wide: each a hair smoother or duller than its neighbour)
+  const METAL = `float metalnessFactor = smoothstep( 0.35, 0.65, nbC.a );
+	float nbQ = metalnessFactor * smoothstep( 1.25, 1.6, nbC.r / max( nbC.b, 0.004 ) );
+	if ( nbBr.y > 0.5 && nbBr.y < 1.5 ) {
+	diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 0.68, 0.61, 0.78 ), nbQ ); roughnessFactor = mix( roughnessFactor, min( roughnessFactor + 0.05, 1.0 ), nbQ );
+	} else if ( nbBr.y > 1.5 ) {
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.50, 0.255, 0.06 ) * ( 0.45 + 0.75 * nbC.g ), nbQ ); roughnessFactor = mix( roughnessFactor, 0.72, nbQ ); metalnessFactor *= 1.0 - nbQ;
+	} else {
+	vec3 nbL = floor( vPP * 11.0 + 0.5 * sin( vPP.yzx * 3.0 ) ); float nbH = fract( sin( dot( nbL, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 );
+	roughnessFactor *= 1.0 + ( nbH - 0.5 ) * 0.3 * nbQ;
+	}
+	roughnessFactor = clamp( roughnessFactor / nbBr.x, 0.06, 1.0 );`;
+  const RELEVO = `vec3 mapN; mapN.xy = nbN.rg * 2.0 - 1.0; mapN.z = sqrt( max( 1.0 - dot( mapN.xy, mapN.xy ), 0.0 ) ); mapN.xy *= normalScale; normal = normalize( tbn * mapN );`;
+  // (a relief finer than a pixel is roughness: without it the carved gold sparkles as the eye moves)
+  const LISO = `#include <lights_physical_fragment>
+	{ vec3 du = dFdx( normal ), dv = dFdy( normal ); float a = material.roughness * material.roughness; a = sqrt( min( a * a + min( 0.5 * ( dot( du, du ) + dot( dv, dv ) ), 0.18 ), 1.0 ) ); material.roughness = sqrt( a ); }`;
+  // (the reflection, after all the light of the point is known: the sky's share of the room and its fire's each give the still hall their own;
+  // where the hall has been photographed, the photograph. The fire baked in the room's volume has its own glint: a wide soft lobe from where
+  // it burns)
+  const LUZ = `vec3 nbI0 = irradiance;
+#include <lights_fragment_maps>
+	vec3 nbFogo = max( irradiance - nbI0, 0.0 );
+	{
+		vec3 nbR = reflect( - geometryViewDir, geometryNormal ); float nbHz = saturate( 1.0 + 1.2 * dot( nbR, nonPerturbedNormal ) ); nbHz *= nbHz; nbR = normalize( mix( nbR, geometryNormal, material.roughness * material.roughness ) );
+		vec3 nbW = normalize( ( vec4( nbR, 0.0 ) * viewMatrix ).xyz );
+		vec3 nbP = textureCubeUV( nbS, nbW, material.roughness ).rgb;
+		vec3 nbFora = nbI0 * nbP.b * ( nbW.y > 0.0 ? vec3( 0.94, 1.0, 1.1 ) : vec3( 1.06, 1.0, 0.88 ) );
+		vec3 nbT = mix( nbFora, nbI0 * nbP.r * mix( vec3( 1.1, 1.0, 0.84 ), vec3( 1.0 ), smoothstep( 1.0, 4.0, nbP.r ) ), gxIn ) + nbFogo * mix( 1.0, nbP.g, gxIn );
+		nbT *= RECIPROCAL_PI;
+		// (a rough thing keeps some of the still hall in the photograph's place: no one tells where a blurred window comes from, and gold turned
+		// to a blind wall would be yellow plaster — the painter gives it its window; a polished floor has the photograph alone)
+		float nbFt = 1.0 - 0.45 * smoothstep( 0.14, 0.32, material.roughness );
+		vec4 nbG = vec4( 0.0 );
+		if ( nbK.y > 0.5 && nbK.x < 0.999 ) { float w = nbDentro( vPP, nbAl, nbAh ) * nbFt * ( 1.0 - nbK.x ); if ( w > 0.0 ) nbG += vec4( textureCubeUV( nbA, nbCaixa( vPP, nbW, nbAl, nbAh, nbAp ), material.roughness ).rgb, 1.0 ) * w; }
+		if ( nbK.z > 0.5 ) { float w = nbDentro( vPP, nbBl, nbBh ) * nbK.x * nbFt; if ( w > 0.0 ) nbG += vec4( textureCubeUV( nbB, nbCaixa( vPP, nbW, nbBl, nbBh, nbBp ), material.roughness ).rgb, 1.0 ) * w; }
+		nbT = nbT * ( 1.0 - nbG.a ) + nbG.rgb;
+		// (under a blue light true gold is pewter, and no eye believes it: it knows the gold and takes the blue away — most of it, on the gold alone)
+		nbT = mix( nbT, dot( nbT, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.16, 1.0, 0.78 ), 0.7 * nbQ * metalnessFactor * smoothstep( 0.9, 1.7, nbT.b / max( nbT.r, 1e-4 ) ) );
+		radiance += nbT * nbHz * nbK.w;
+		#ifndef GX_NOVOL
+		if ( gxIn > 0.004 && gxVD.a > 0.02 ) {
+			vec4 nbF = gxVS < 0.5 ? gxVolF[ 0 ] : gxVS < 1.5 ? gxVolF[ 1 ] : gxVolF[ 2 ]; vec3 nbD = gxVD.xyz * 2.0 - 1.0; float nbDl = length( nbD );
+			if ( nbDl > 0.05 ) { nbD = normalize( ( viewMatrix * vec4( nbD, 0.0 ) ).xyz ); float r0 = material.roughness; material.roughness = clamp( sqrt( r0 * r0 + 0.10 + 0.25 * ( 1.0 - gxVD.a ) ), 0.0, 1.0 );
+				reflectedLight.directSpecular += nbF.rgb * nbF.w * gxV.g * gxV.g * gxVD.a * gxIn * saturate( dot( geometryNormal, nbD ) ) * BRDF_GGX( nbD, geometryViewDir, geometryNormal, material ) * nbK.w; material.roughness = r0; }
+		}
+		#endif
+	}`;
+  // (the contact shade: on the light of the room with the colour of the thing in it — light thrown back in a fold of gold is gold —, on the
+  // reflection by how much of its lobe the fold hides, and, less, on the glint of a flame, which a deep fold does not see either)
+  const SOMBRA = `{
+		float nbNV = saturate( dot( geometryNormal, geometryViewDir ) ); vec3 al = mix( material.diffuseColor, material.specularColor, metalnessFactor );
+		vec3 nbM = max( vec3( nbAO ), ( ( nbAO * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * nbAO + ( 2.7552 * al + 0.6903 ) ) * nbAO );
+		reflectedLight.indirectDiffuse *= nbM; reflectedLight.directDiffuse *= mix( 1.0, nbAO, 0.35 );
+		float nbO = saturate( pow( nbNV + nbAO, exp2( - 16.0 * material.roughness - 1.0 ) ) - 1.0 + nbAO ); vec3 nbE = mix( vec3( nbO ), nbM * nbO / max( nbAO, 0.02 ), 0.35 );
+		reflectedLight.indirectSpecular *= min( nbE, vec3( 1.0 ) ); reflectedLight.directSpecular = min( reflectedLight.directSpecular * mix( 1.0, nbAO, 0.8 ), vec3( 12.0 ) );
+	}`;
+  // the patches: [the program — v, f; p and l: the chunks of the physical light and of its loops, written whole into f —, the place, what goes there] — each must find its place, or it is said out loud and counted (Nobre)
+  N.remendos = function (corte) {
+    const E = G.Build3D && G.Build3D.eyeGLSL && corte ? G.Build3D.eyeGLSL() : null;
+    return [
+      ['v', '#include <common>', '#include <common>\nvarying vec3 vPP;'],
+      ['v', '#include <worldpos_vertex>', VERT],
+      ['f', '#include <common>', '#include <common>\n' + PARS + (E ? E.pars : '')],
+      ['f', '#include <cube_uv_reflection_fragment>', ENVF],
+      ['f', '#include <clipping_planes_fragment>', (E ? E.frag : '') + '#include <clipping_planes_fragment>'],
+      ['f', '#include <map_fragment>', MAPA],
+      ['f', '#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * nbN.a;'],
+      ['f', '#include <metalnessmap_fragment>', METAL],
+      ['f', '#include <normal_fragment_maps>', RELEVO],
+      ['f', '#include <lights_physical_fragment>', LISO],
+      ['f', '#include <lights_fragment_maps>', LUZ],
+      ['f', '#include <aomap_fragment>', SOMBRA],
+      // (the diffuse light falls off as the game's own does — ceu3d.js, the painter's: the people and the furniture beside it are lit so —; the
+      // shine, as the true one; and what the reflection loses between the grains of a rough metal it gets back from the reflection itself)
+      ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'float nbNl = dot( geometryNormal, directLight.direction ); reflectedLight.directDiffuse += ( smoothstep( -0.06, 0.4, nbNl ) * 0.8 + saturate( nbNl ) * 0.2 ) * directLight.color * BRDF_Lambert( material.diffuseColor );'],
+      ['p', 'reflectedLight.indirectSpecular += multiScattering * cosineWeightedIrradiance;', 'reflectedLight.indirectSpecular += multiScattering * radiance;'],
+      // (the sun through a seam of the roof no wider than a grain of its picture of the shadows: pale crumbs on a polished floor — L-2500. A sun
+      // worth its light comes in by more than a grain)
+      ['f', '#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#ifdef USE_SHADOWMAP\nfloat nbSol( sampler2D m, vec2 s, float i, float b, float r, vec4 c ) { return smoothstep( 0.25, 1.0, getShadow( m, s, i, b, r, c ) ); }\n#endif'],
+      ['l', 'getShadow( directionalShadowMap[ i ]', 'nbSol( directionalShadowMap[ i ]'],
+    ];
+  };
+  N.CHAO_P = '#include <lights_physical_pars_fragment>'; N.CHAO_L = '#include <lights_fragment_begin>';
+  // (written into a program — { vertexShader, fragmentShader }: three's own when the material is compiled, the library's in the proof; how many
+  // found no place)
+  N.remenda = function (sh, corte) {
+    let bad = 0; const nao = a => { bad++; falha('o pedaço do three.js mudou — material nobre incompleto:', a.slice(0, 70)); };
+    let P = THREE.ShaderChunk.lights_physical_pars_fragment, L = THREE.ShaderChunk.lights_fragment_begin;
+    for (const [q, a, b] of N.remendos(corte)) { const s = q === 'v' ? sh.vertexShader : q === 'f' ? sh.fragmentShader : q === 'l' ? L : P; if (s.indexOf(a) < 0) { nao(a); continue; } const r = s.replace(a, () => b); if (q === 'v') sh.vertexShader = r; else if (q === 'f') sh.fragmentShader = r; else if (q === 'l') L = r; else P = r; }
+    if (sh.fragmentShader.indexOf(N.CHAO_P) < 0) nao(N.CHAO_P); else sh.fragmentShader = sh.fragmentShader.replace(N.CHAO_P, () => P);
+    if (sh.fragmentShader.indexOf(N.CHAO_L) < 0) nao(N.CHAO_L); else sh.fragmentShader = sh.fragmentShader.replace(N.CHAO_L, () => L); return bad;
+  };
+  const MATS = new Map(); const PREC = { ouro: 0, bronze: 1, tinta: 2 };
+  function faz(T, o) {
+    const corte = o.corte || ''; const m = new THREE.MeshStandardMaterial({ map: T.a, normalMap: T.n, roughness: 1, metalness: 1, side: o.dupla ? THREE.DoubleSide : THREE.FrontSide, vertexColors: !!o.vcor }); if (o.cor !== undefined && o.cor !== null) m.color.set(o.cor);
+    m.defines = Object.assign({ STANDARD: '', CUBEUV_TEXEL_WIDTH: (1 / (3 * Math.max(ladoS(), 112))).toFixed(10), CUBEUV_TEXEL_HEIGHT: (1 / (4 * ladoS())).toFixed(10), CUBEUV_MAX_MIP: Math.log2(ladoS()).toFixed(1) }, corte === 'olho' ? { M3EYE: '' } : corte === 'trama' ? { M3FADE: '' } : null);
+    const br = { value: { x: o.brilho > 0 ? +o.brilho : 1, y: PREC[o.precioso] || 0 } }; UN.nbS.value = parado().texture;
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, UN, { nbBr: br }, corte && G.Build3D && G.Build3D.eyeGLSL ? G.Build3D.eyeGLSL().u : null); N.remenda(sh, corte); };
+    m.customProgramCacheKey = () => 'nobre:' + corte; return m;
   }
   N.mat = function (povo, set, o) {
-    o = o || {}; const T = texOf(povo, set); if (!T) return null; const key = [povo, set, N.nivel(), o.corte || '', o.precioso || '', o.dupla ? 2 : 1].join('|'); let m = MATS.get(key); if (m) return m;
-    m = new THREE.MeshStandardMaterial({ map: T.a, normalMap: T.n, aoMap: T.o, roughnessMap: T.o, metalnessMap: T.o, roughness: 1, metalness: 1, envMap: envOf(), envMapIntensity: 0.8, side: o.dupla ? THREE.DoubleSide : THREE.FrontSide });
-    m.name = 'nobre:' + key; MATS.set(key, m); return m;
+    o = o || {}; const T = texOf(povo, set); if (!T) return null; const key = [povo, set, N.nivel(), o.corte || '', o.precioso || 'ouro', o.dupla ? 2 : 1, o.vcor ? 'v' : '', o.cor === undefined || o.cor === null ? '' : new THREE.Color(o.cor).getHexString(), o.brilho > 0 ? +o.brilho : 1].join('|'); let m = MATS.get(key); if (m) return m;
+    m = faz(T, o); m.name = 'nobre:' + key; m.userData.povo = povo; m.userData.set = set; m.userData.nivel = N.nivel(); MATS.set(key, m); return m;
   };
+  // (a mesh of the insides: it throws and takes the shadows of the sun and of the flames, and stands on their layer)
+  N.malha = function (m) { m.castShadow = m.receiveShadow = true; m.layers.enable(G.Luz3D ? G.Luz3D.LAYER : 6); return m; };
+  // (the programs made before the first noble thing is drawn, off the main thread where the card's driver can. Kept: thrown away with their materials they would be made again)
+  const AQ = new Map();
+  function aquece(povo, set) {
+    const ren = R3.renderer(), sc = R3.scene && R3.scene(), cam = R3.camera && R3.camera(); if (!ren || !ren.compileAsync || !sc || !cam) return true; const k = String(N.nivel()); const q = AQ.get(k); if (q) return q.ok;
+    const T = texOf(povo, set); if (!T) return false; const e = { ok: false }; AQ.set(k, e);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(6), 2)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(9), 3));
+    const grp = new THREE.Group(), ms = []; for (const [o, inst] of [[{ corte: 'olho', vcor: 1 }, 0], [{ corte: 'olho' }, 0], [{ corte: 'olho' }, 1], [{ corte: 'trama' }, 1]]) { const m = faz(T, o); ms.push(m); const h = inst ? new THREE.InstancedMesh(g, m, 1) : new THREE.Mesh(g, m); h.receiveShadow = true; grp.add(h); }
+    const rt = ren.getRenderTarget(); if (G.Post3D && G.Post3D.on) ren.setRenderTarget(QUADRO || (QUADRO = new THREE.WebGLRenderTarget(1, 1))); // (as the frame is drawn: into the post-processing's picture, or straight to the screen)
+    e.ms = ms; const fim = () => { e.ok = true; g.dispose(); for (const h of grp.children) if (h.isInstancedMesh) h.dispose(); }; 
+    let pr = null; try { if (ren.extensions.has('KHR_parallel_shader_compile')) pr = ren.compileAsync(grp, cam, sc); else ren.compile(grp, cam, sc); } finally { ren.setRenderTarget(rt); } if (pr) pr.then(fim, () => { falha('o material nobre não compila'); fim(); }); else fim(); return e.ok;
+  }
+  let QUADRO = null;
+
+  // ------------------------------ the hall's own reflection ------------------------------
+  // (D-1191: on the Alta and the Ultra the hall the eye is in is photographed from its middle — six faces, one a frame, only what stands on
+  // the insides' layer, with its light, and the sky's light in the windows —, spread for the rough things, and laid over the one before little by
+  // little. Taken again when its light changes: the volume baked anew, a real light on another flame, the hour a step on, the weather. The
+  // people are not in it. N.sonda(o, caixa), each frame a noble hall is drawn: o the record of the open inside, caixa the hall's box — the S of
+  // the Sala3D, or { min: [x, y, z], max: [x, y, z] } in the world)
+  const SD = { ped: new Map(), cubo: null, cam: null, alvo: [null, null], velho: null, novo: null, job: null, k: 1, t: 0, ms: 0, feitas: 0, calls: 0, on: true }; N.SONDA = SD;
+  SD.FADE = 0.7; SD.PASSO = 96; // (seconds from one to the next; the steps of a day)
+  function caixaDe(c) {
+    const ky = R3.scene().scale.y; let lo, hi; if (c.min) { lo = c.min; hi = c.max; } else { const q = Math.abs(Math.cos(c.yaw)) > 0.7, w = (q ? c.W : c.D) / 2, d = (q ? c.D : c.W) / 2; lo = [c.o[0] - w, c.o[1], c.o[2] - d]; hi = [c.o[0] + w, c.o[1] + c.H, c.o[2] + d]; }
+    return { lo: [lo[0], lo[1] * ky, lo[2]], hi: [hi[0], hi[1] * ky, hi[2]], p: [(lo[0] + hi[0]) / 2, (lo[1] + Math.min(2.4, (hi[1] - lo[1]) * 0.45)) * ky, (lo[2] + hi[2]) / 2] };
+  }
+  N.sonda = function (o, caixa) { if (!THREE || !N.on() || !o || !o.b || !caixa) return; const q = { o, c: caixaDe(caixa), t: now() }; salao.set(o.b.id, q); if (N.nivel() > 1) SD.ped.set(o.b.id, q); };
+  // (the night's eye in a hall: the grade of the night takes the colours out of all that is dim — ceu3d.js, gxGrade: the moonlit land goes
+  // blue-grey —, and takes the gold out of a hall lit by its lamps, where the eye does see colours. How much of it is left for the eye where it
+  // is: all in the open and in a hall with no flame, a third where the flames burn; eased by the clock of what is seen)
+  const salao = new Map(); let nite = 1, niteT = 0;
+  N.noite = function () {
+    const t = now(); let want = 1; if (R3 && salao.size) { const e = R3.camera().position; for (const [id, q] of [...salao]) { if (t - q.t > 1000) { salao.delete(id); continue; }
+      if (e.x < q.c.lo[0] || e.x > q.c.hi[0] || e.y < q.c.lo[1] || e.y > q.c.hi[1] || e.z < q.c.lo[2] || e.z > q.c.hi[2]) continue; const v = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(id) : null; let f = 0;
+      // (the flames of the hall itself, not the kitchen's behind the wall)
+      if (v && v.src) { const b = q.o.b, TL = G.Space.TILE; for (const s of v.src) { const x = b.x * TL + s.x, z = b.y * TL + s.z; if (x > q.c.lo[0] && x < q.c.hi[0] && z > q.c.lo[2] && z < q.c.hi[2]) f += s.forca; } } want = 1 - 0.67 * G.smooth(0.05, 0.8, f); } }
+    const dt = Math.min(0.5, (t - niteT) / 1000); niteT = t; nite += (want - nite) * (1 - Math.exp(-dt * 3)); return nite;
+  };
+  function assina(q) { // (what the hall's light depends on)
+    const S = G.S, id = q.o.b.id; const v = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(id) : null; const w = S.weather || {}; const L = G.FX3D && G.FX3D.lampsIn ? G.FX3D.lampsIn().filter(l => l.bid === id && l.i > 0.3).length : 0;
+    return [v ? v.sig : '', Math.round(S.time * SD.PASSO), Math.round((w.rain || 0) * 4), L, q.o.sala ? q.o.sala.sig : '', q.o.grp ? q.o.grp.children.length : 0].join('~');
+  }
+  const dist = (c, e) => Math.hypot(...[0, 1, 2].map(k => Math.max(0, c.lo[k] - e[k], e[k] - c.hi[k])));
+  const poe = (u, a) => { u.value.x = a[0]; u.value.y = a[1]; u.value.z = a[2]; };
+  function uniformes() {
+    const A = SD.velho, B = SD.novo; UN.nbA.value = A ? SD.alvo[A.i].texture : null; UN.nbB.value = B ? SD.alvo[B.i].texture : null; if (A) { poe(UN.nbAl, A.c.lo); poe(UN.nbAh, A.c.hi); poe(UN.nbAp, A.c.p); } if (B) { poe(UN.nbBl, B.c.lo); poe(UN.nbBh, B.c.hi); poe(UN.nbBp, B.c.p); }
+    const K = UN.nbK.value; K.x = SD.k; K.y = A ? 1 : 0; K.z = B ? 1 : 0;
+  }
+  // (is the photograph of a hall in and of its light now — for the photos and the proofs)
+  N.sondaPronta = id => !!(SD.novo && SD.novo.id === id && SD.k >= 1 && !SD.job && SD.ped.get(id) && SD.novo.sig === assina(SD.ped.get(id)));
+  function largaSonda() { for (const r of SD.alvo) if (r) r.dispose(); if (SD.cubo) SD.cubo.dispose(); SD.alvo = [null, null]; SD.cubo = SD.cam = SD.velho = SD.novo = SD.job = null; SD.k = 1; uniformes(); }
+  // (the sky as the room knows it: the light its windows let in, the Luz3D's own strength of it, G.Luz3D.SKY_GAIN — the sky painted for the eye
+  // is as bright as its own walls, and gold without a window brighter than the wall is yellow plaster —; the ground below, dimmer)
+  let CEU = null; const LCEU = 31;
+  function ceuDaSala(p) {
+    if (!CEU) { CEU = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false, uniforms: { cima: { value: new THREE.Color() }, chao: { value: new THREE.Color() } }, vertexShader: 'varying vec3 vd; void main() { vd = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'varying vec3 vd; uniform vec3 cima; uniform vec3 chao; void main() { float h = normalize(vd).y; gl_FragColor = vec4(mix(chao, cima * (1.25 - 0.45 * max(h, 0.0)), smoothstep(-0.06, 0.04, h)), 1.0); }' })); CEU.layers.set(LCEU); CEU.frustumCulled = false; }
+    const H = R3.hemi, k = (G.Luz3D ? G.Luz3D.SKY_GAIN : 4) / Math.PI * SD.JANELA; if (H) { const U = CEU.material.uniforms; U.cima.value.copy(H.color).multiplyScalar(H.intensity * k); U.chao.value.copy(H.groundColor).multiplyScalar(H.intensity * k * 0.6); } CEU.position.set(p[0], p[1] / R3.scene().scale.y, p[2]); return CEU;
+  }
+  SD.JANELA = 1.5;
+  function face(ren, j) { // (one face: the scene as it stands, seen by the insides' layer)
+    const LY = G.Luz3D ? G.Luz3D.LAYER : 6, sc = R3.scene(); for (const l of sc.children) if (l.isLight && l.layers.isEnabled(0)) l.layers.enable(LY); // (the same lights as the eye's: another count would make every material again)
+    if (!SD.cubo) { SD.cubo = cuboRT(ladoS()); SD.cam = new THREE.CubeCamera(0.1, 1600, SD.cubo); SD.cam.layers.set(LY); SD.cam.layers.enable(LCEU); SD.cam.coordinateSystem = ren.coordinateSystem; SD.cam.updateCoordinateSystem(); }
+    SD.cam.position.set(...j.q.c.p); SD.cam.updateMatrixWorld(true); const cam = SD.cam.children[j.face];
+    const eye = G.Build3D && G.Build3D.eyeGLSL ? G.Build3D.eyeGLSL().u.uEyeN : null, n0 = eye ? eye.value : 0, mw = sc.matrixWorldAutoUpdate, rt = ren.getRenderTarget(); if (eye) eye.value = 0; sc.matrixWorldAutoUpdate = false; // (the hall whole: the walls cut for the eye are there)
+    const ceu = ceuDaSala(j.q.c.p); sc.add(ceu); ceu.updateMatrixWorld(true);
+    try { quieto(ren, () => { ren.setRenderTarget(SD.cubo, j.face); ren.clear(); ren.render(sc, cam); SD.calls = ren.info.render.calls; }); } finally { sc.remove(ceu); ren.setRenderTarget(rt); sc.matrixWorldAutoUpdate = mw; if (eye) eye.value = n0; }
+  }
+  function passoSonda(t) {
+    const dt = Math.min(0.25, (t - SD.t) / 1000); SD.t = t; for (const [id, q] of [...SD.ped]) if (t - q.t > 1500) SD.ped.delete(id);
+    if (SD.k < 1) { SD.k = Math.min(1, SD.k + dt / SD.FADE); uniformes(); }
+    if (N.nivel() < 2 || !SD.on || !SD.ped.size) { SD.job = null; if (SD.cubo && (N.nivel() < 2 || t - SD.uso > 10000)) largaSonda(); return; } SD.uso = t;
+    const ren = R3.renderer(), e = R3.camera().position; const E = [e.x, e.y, e.z];
+    if (!SD.job) { if (SD.k < 1) return; let q = null, d0 = 1e9; for (const p of SD.ped.values()) { const d = dist(p.c, E) - (SD.novo && SD.novo.id === p.o.b.id ? 0.4 : 0); if (d < d0) { d0 = d; q = p; } }
+      const sig = assina(q); if (SD.novo && SD.novo.id === q.o.b.id && SD.novo.sig === sig) return; SD.job = { q, sig, face: 0 }; }
+    const j = SD.job, t0 = now(); if (!SD.ped.has(j.q.o.b.id)) { SD.job = null; return; }
+    if (j.face < 6) { face(ren, j); j.face++; } else { const i = SD.novo ? 1 - SD.novo.i : 0; PG = PG || new THREE.PMREMGenerator(ren); SD.alvo[i] = quieto(ren, () => PG.fromCubemap(SD.cubo.texture, SD.alvo[i])); SD.velho = SD.novo; SD.novo = { id: j.q.o.b.id, sig: j.sig, c: j.q.c, i }; SD.k = 0; SD.job = null; SD.feitas++; uniformes(); }
+    SD.ms = now() - t0;
+  }
+  // (for the measures)
+  N.info = () => ({ nivel: N.nivel(), MB: +(N.pesa() / 1048576).toFixed(1), figuras: TEX.size, materiais: MATS.size, formas: GEOS.size, sonda: { lado: SD.cubo ? SD.cubo.width : 0, feitas: SD.feitas, face_ms: +SD.ms.toFixed(1), chamadas: SD.calls, k: SD.k } });
+
+  // ------------------------------ the frame ------------------------------
+  N.frame = function () {
+    if (!THREE) return; const t = now(); passoTex(); passoSonda(t);
+    // (nobody has drawn with a people's things for a minute: given back. And what is left of another quality, once this one's are ready and
+    // the rooms made anew with them)
+    for (const [p, at0] of [...uso]) if (t - at0 > N.SOLTA) N.devolve(p);
+    if (velhoT && t > velhoT && [...uso.keys()].every(p => !N.on() || PRONTO.get(p) === N.nivel())) { velhoT = 0; const nv = N.nivel(); for (const [k, q] of [...TEX]) if (q.nivel !== nv) largaT(k, q); for (const [k, m] of [...MATS]) if (m.userData.nivel !== nv) { m.dispose(); MATS.delete(k); } }
+  };
+  let velhoT = 0;
   N.init = function (three, realm) { THREE = three; R3 = realm; };
-  // (the quality changed: the pictures of the other sizes and their materials given back, everything drawn again)
-  N.quality = function () { for (const m of MATS.values()) m.dispose(); MATS.clear(); for (const t of TEX.values()) for (const k of ['a', 'n', 'o']) if (t[k]) t[k].dispose(); TEX.clear(); dec.clear(); GEN++; };
+  // (the quality changed: every picture and every material asked for again at its size; the ones in use stay until the new are in)
+  N.quality = function () { if (!THREE) return; velhoT = now() + 5000; if (SD.cubo && SD.cubo.width !== ladoS()) largaSonda(); PRONTO.clear(); QGEN++; bump(); };
 })(window.G);

@@ -21,6 +21,7 @@ const VIEWS = JSON.parse(fs.readFileSync(process.env.VIEWS, 'utf8'));
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; try { localStorage.clear(); } catch (e) { } });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await page.goto('file://' + path.join(ROOT, 'index.html')); await page.waitForTimeout(900); await page.waitForFunction(() => !(window.G && G.Ground3D && G.Ground3D.texReady) || G.Ground3D.texReady(), null, { timeout: 120000 });
+  await page.waitForFunction(() => !(window.G && G.Movel3D && G.Movel3D.wantAll) || G.Movel3D.wantAll(), null, { polling: 200 }); // (the models' packs in before an inside is photographed: T-2164)
   const worlds = [...new Set(VIEWS.filter(v => !ONLY.length || ONLY.includes(v[0])).map(v => v[1]))];
   for (const w of worlds) { if (w === 'save') await page.evaluate(t => { window.__save = t; }, fs.readFileSync(process.env.SAVE, 'utf8')); else await page.addScriptTag({ path: path.join(ROOT, 'worlds', w + '.js') }); }
   let world = null; let pageShots = true;

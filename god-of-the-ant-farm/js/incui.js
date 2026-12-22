@@ -744,6 +744,7 @@
       h += `<div class="im-title">Pausa</div><div class="im-col">
         <button data-m="resume" class="big">Continuar</button>
         <button data-m="god" class="big gold">Voltar ao Modo Deus</button>
+        ${G.Passeio && G.Passeio.sedes().length ? `<button data-m="passeio">${G.Passeio.on ? 'Fechar o passeio' : 'Passeio pelos palácios'}</button><button data-m="filme">Filme dos palácios</button>` : ''}
         <button data-m="save">Salvar o jogo</button></div>
         <div class="im-row"><label><input type="checkbox" data-h="tela" ${hudOff ? '' : 'checked'}> Mostrar a tela — nome, lugar, hora, avisos <kbd>${esc(G.Input3D.label('tela'))}</kbd></label></div>
         <div class="im-note">Enquanto você vive esta vida, o mundo segue no mesmo relógio — só que no passo de uma pessoa (o tempo corre a ${String(G.Space.TIME).replace(".", ",")}× da velocidade normal do Modo Deus).</div>`;
@@ -781,6 +782,8 @@
     if (m === 'tab') { tab = b.dataset.t; renderMenu(); }
     else if (m === 'resume') G.Modes.menu(false);
     else if (m === 'god') { G.Modes.menu(false); G.Modes.leave('deus'); }
+    else if (m === 'passeio') { G.Modes.menu(false); if (G.Passeio.on) G.Passeio.fim(); else G.Passeio.comeca(); }
+    else if (m === 'filme') { G.Modes.menu(false); G.Passeio.filme(true); }
     else if (m === 'save') { G.Save.save(); IU.toast('Jogo salvo — no corpo de ' + (G.Possess.body() || {}).name + '.'); }
     else if (m === 'bind') { b.textContent = b.dataset.pad ? 'Aperte um botão do controle…' : 'Aperte uma tecla ou um botão do mouse…'; G.Input3D.listen(b.dataset.a, () => renderMenu()); }
     else if (m === 'resetkeys') { G.Input3D.resetBinds(); renderMenu(); }
