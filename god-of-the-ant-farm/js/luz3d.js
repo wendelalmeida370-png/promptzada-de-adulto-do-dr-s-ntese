@@ -122,7 +122,7 @@
   // the openings of a plan the sky comes in through: every window, arch and open way of a wall with the open air on one side
   // (the street, a court open to the sky), and every door of one standing open (open: the doors' ids, a set) — each cut in
   // patches of half a metre or so, on the room's face of the wall: [x, y, z, area, nx, nz (into the room), lv]
-  L.LANTERN = 0.7; // (how much of the sky the cap and the posts of a lantern leave)
+  L.LANTERN = 1.8; // (a lantern's sky: 0.7 of it past the cap and the posts — and drawn 2.6 times stronger than the sum gives, for the eye to find the hall lit by it)
   function skyPatches(p, open, court) {
     const g = p.grid, n = g.n, cs = g.cs, K = C(); const out = [];
     const at = (lv, x, z) => { const lg = g.lv[lv]; const i = Math.floor(x / cs), j = Math.floor(z / cs); if (!lg || i < 0 || j < 0 || i >= n || j >= n) return K.OUT; return lg[j * n + i]; };

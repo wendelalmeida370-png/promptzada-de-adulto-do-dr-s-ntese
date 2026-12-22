@@ -71,7 +71,7 @@
   //   mastros    the masts of the awning on the rim: c, r, n round, y0, h
   //   colunata   columns: pts [[u, v], …], r, y0..y1, cor [lit, shaded]
   //   telhado    a roof: r, y0 (the eaves) … y1 (the ridge), ao 'u'|'v' (the ridge's way), ov (the eaves' reach), cor
-//              (furo: a gable open there — [u0, v0, u1, v1], the opening under a lantern, D-1245: the 3D's slopes are laid round it; a bloco with oco, so thick, is the curb round it, hollow — ate: how high it goes seen from afar)
+//              (furo: a gable open there — [u0, v0, u1, v1], the opening under a lantern, D-1245: the 3D's slopes are laid round it; a bloco with oco, so thick, is the curb round it, hollow — ate: how high it goes seen from afar; pe: how high its foot goes under the ridge)
   //              [lit, shaded, gable, edge]; escudos { linhas, n, cor }: a roof of gilded shields (Valhalla)
   //   faixa      a painted band round a block: r, y0..y1, cor
   //   porta      a door or a dark opening on a face: na 'frente' (v = the face's line), u, w, y0..y1, cor; lacrada: seen,

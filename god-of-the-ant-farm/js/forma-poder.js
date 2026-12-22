@@ -275,35 +275,35 @@
     // their middle, and no other people's does — over it the roof is open, on the ridge of the wing of state, under a cap on posts:
     // the smoke goes out at its sides and the day comes in. r: the opening, plumb from the ceiling to the lantern's sill; y0: its
     // lower rim — the flat ceiling at the eaves, the foot of the Norse's open rafters there (Interiors.wingUnder) —; y1: the sill;
-    // yc: the cap's underside; yk: the curb's foot, down in the roof ----
-    if (NO || st === 'classico') { const a = R.alas[0], d = NO ? 0.9 : 1.2, u = L / 2, v = (a.r[1] + a.r[3]) / 2, yr = a.y0 + a.h, dy = a.h / ((a.r[3] - a.r[1]) / 2), y1 = r2(yr + (NO ? 0.15 : 0.3));
-      R.lanterna = { r: [u - d, v - d, u + d, v + d].map(r2), y0: r2(NO ? yr - dy * d - 0.25 : eave), y1, yc: r2(y1 + (NO ? 1.0 : 1.15)), yk: r2(yr - dy * (d + 0.15) - 0.15) }; }
+    // yc: the cap's underside; aba: how far it reaches out of the opening; yk: the curb's foot, down in the roof;
+    // yp: that foot under the ridge itself, over the open hall; t: how thick the curb is ----
+    if (NO || st === 'classico') { const a = R.alas[0], d = 1.2, du = NO ? 0.9 : d, t = NO ? 0.15 : 0.24, u = L / 2, v = (a.r[1] + a.r[3]) / 2, yr = a.y0 + a.h, dy = a.h / ((a.r[3] - a.r[1]) / 2), y1 = r2(yr + (NO ? 0.15 : 0.3));
+      R.lanterna = { r: [u - du, v - d, u + du, v + d].map(r2), y0: r2(NO ? yr - dy * d - 0.25 : eave), y1, yc: r2(y1 + (NO ? 1.0 : 1.15)), yk: r2(yr - dy * (d + t) - 0.15), yp: r2(yr - 0.15), aba: 0.4, t }; }
     R.mat = NO ? 'tabua' : EG ? 'adobe-caiado' : AZ ? 'adobe-estuque' : RO ? 'reboco' : 'adobe-caiado';
     return R;
   }
   Fo.risco = risco; // (for the proofs: the risk of a palace, outside its form)
 
   // the lantern on the ridge (R.lanterna, D-1245): a curb of boards round the opening — hollow: oco —, posts, a cap over them, its
-  // sides open to the wind and the sun. The Norse's a louvred box of planks under a steep roof of shingles, its barge boards crossed at
+  // sides open to the wind and the sun. The Norse's a box of planks, its posts braced, under a steep roof of shingles, its barge boards crossed at
   // the gables; the first cities' a square of posts on a plastered curb with a painted band, under a low cap of tiles. From afar the
   // curb goes up to the cap (ate: its posts are under a pixel there)
   function lanternEls(R) {
-    const Q = R.lanterna, NO = R.NO, [u0, v0, u1, v1] = Q.r, t = 0.15, um = r2((u0 + u1) / 2), vm = r2((v0 + v1) / 2), out = [], w = NO ? 0.16 : 0.22; const o = q => out.push(Object.assign(q, { lanterna: 1 })); const rr = (m, y0, y1, cor, e) => o(Object.assign({ k: 'bloco', r: [u0 - m, v0 - m, u1 + m, v1 + m].map(r2), y0: r2(y0), y1: r2(y1), cor }, e || {}));
+    const Q = R.lanterna, NO = R.NO, [u0, v0, u1, v1] = Q.r, t = Q.t, um = r2((u0 + u1) / 2), vm = r2((v0 + v1) / 2), out = [], w = NO ? 0.13 : 0.22; const o = q => out.push(Object.assign(q, { lanterna: 1 })); const rr = (m, y0, y1, cor, e) => o(Object.assign({ k: 'bloco', r: [u0 - m, v0 - m, u1 + m, v1 + m].map(r2), y0: r2(y0), y1: r2(y1), cor }, e || {}));
     const PL = ['#7a5636', '#5f4228', '#241a12'], PO = ['#5a3a22', '#472d1a', '#5a3a22'];
-    rr(t, Q.yk, Q.y1, NO ? PL : ['wl', 'wr', '#2a241e'], { mat: NO ? 'plankV' : 'parede', tabuas: NO ? 5 : undefined, oco: t, ate: Q.yc });
+    rr(t, Q.yk, Q.y1, NO ? PL : ['wl', 'wr', '#2a241e'], { mat: NO ? 'plankV' : 'parede', tabuas: NO ? 5 : undefined, oco: t, ate: Q.yc, pe: NO ? r2(Q.yp) : undefined });
     if (!NO) o({ k: 'faixa', r: [u0 - t, v0 - t, u1 + t, v1 + t].map(r2), y0: r2(Q.y1 - 0.34), y1: r2(Q.y1 - 0.1), cor: 'acc2' });
     // (the posts: the corners, and one in the middle of each side of the first cities' — nearly plumb with the curb)
     const a = u0 - t + 0.02, b = u1 + t - 0.02 - w, c = v0 - t + 0.02, d = v1 + t - 0.02 - w; const at = [[a, c], [b, c], [a, d], [b, d]]; if (!NO) at.push([um - w / 2, c], [um - w / 2, d], [a, vm - w / 2], [b, vm - w / 2]);
     for (const [u, v] of at) o({ k: 'bloco', r: [u, v, u + w, v + w].map(r2), y0: Q.y1, y1: Q.yc, cor: NO ? PO : COL, mat: NO ? 'beam' : 'marble' });
-    if (NO) { // (the louvres: two boards a side, leaning out — the rain off, the smoke out, the sun between them)
-      for (const f of [0.36, 0.72]) { const y = r2(Q.y1 + (Q.yc - Q.y1) * f), hi = r2(y + 0.1), lo = r2(y - 0.06), i = 0.02, x = t + 0.06; const bd = p => o({ k: 'pano', p: p.map(q => q.map(r2)), cor: PL[0], grosso: 0.025, mat: 'plankH', fino: 1 });
-        bd([[u0 - t, v0 - i, hi], [u1 + t, v0 - i, hi], [u1 + t, v0 - x, lo], [u0 - t, v0 - x, lo]]); bd([[u0 - t, v1 + i, hi], [u1 + t, v1 + i, hi], [u1 + t, v1 + x, lo], [u0 - t, v1 + x, lo]]);
-        bd([[u0 - i, v0 - t, hi], [u0 - i, v1 + t, hi], [u0 - x, v1 + t, lo], [u0 - x, v0 - t, lo]]); bd([[u1 + i, v0 - t, hi], [u1 + i, v1 + t, hi], [u1 + x, v1 + t, lo], [u1 + x, v0 - t, lo]]); }
-      const y0 = r2(Q.yc + 0.1), h = 1.35, ov = 0.28, e = t + ov; rr(e - 0.03, Q.yc, y0, PO, { mat: 'beam' }); o({ k: 'telhado', r: [u0 - t, v0 - t, u1 + t, v1 + t].map(r2), y0, y1: r2(y0 + h), ao: 'u', ov, cor: ['#5a4430', '#46342a', '#6a4a30', '#382a20'], mat: 'shingle' });
+    if (NO) { // (a brace each way from every post to the beams over it: the sides stay open, for the smoke and the sun)
+      const k = 0.42, yb = r2(Q.yc - 0.02), cu = [u0 - t + 0.1, u1 + t - 0.1], cv = [v0 - t + 0.1, v1 + t - 0.1]; const br = (p, q) => o({ k: 'tora', a: [r2(p[0]), r2(p[1]), r2(yb - k)], b: [r2(q[0]), r2(q[1]), yb], r: 0.045, cor: '#5a3a22', fino: 1 });
+      for (const a of [0, 1]) for (const b of [0, 1]) { br([cu[a], cv[b]], [cu[a] + (a ? -k : k), cv[b]]); br([cu[a], cv[b]], [cu[a], cv[b] + (b ? -k : k)]); }
+      const y0 = r2(Q.yc + 0.1), h = 1.35, e = Q.aba + 0.03, ov = r2(e - t); rr(Q.aba, Q.yc, y0, PO, { mat: 'beam' }); o({ k: 'telhado', r: [u0 - t, v0 - t, u1 + t, v1 + t].map(r2), y0, y1: r2(y0 + h), ao: 'u', ov, cor: ['#5a4430', '#46342a', '#6a4a30', '#382a20'], mat: 'shingle' });
       // (the barge boards up its gables, crossed over the ridge)
       for (const u of [u0 - e - 0.04, u1 + e + 0.04]) for (const s of [-1, 1]) { const H = (v1 - v0) / 2 + e, k = 1.32; o({ k: 'tora', a: [r2(u), r2(vm + s * (H + 0.05)), r2(y0 - 0.03)], b: [r2(u), r2(vm - s * H * (k - 1)), r2(y0 + h * k)], r: 0.055, cor: '#3a2616', fino: 1 }); }
-    } else { rr(t + 0.1, Q.yc, Q.yc + 0.16, COL, { mat: 'slab' });
-      const y0 = r2(Q.yc + 0.16); o({ k: 'telhado', r: [u0 - t, v0 - t, u1 + t, v1 + t].map(r2), y0, y1: r2(y0 + 0.62), ao: 'u', ov: 0.22, cor: ROOF, quatro: true }); o({ k: 'bola', c: [um, vm, r2(y0 + 0.72)], r: 0.13, cor: 'acc' }); }
+    } else { rr(Q.aba - 0.05, Q.yc, Q.yc + 0.16, COL, { mat: 'slab' });
+      const y0 = r2(Q.yc + 0.16); o({ k: 'telhado', r: [u0 - t, v0 - t, u1 + t, v1 + t].map(r2), y0, y1: r2(y0 + 0.62), ao: 'u', ov: r2(Q.aba + 0.05 - t), cor: ROOF, quatro: true }); o({ k: 'bola', c: [um, vm, r2(y0 + 0.72)], r: 0.13, cor: 'acc' }); }
     return out;
   }
   // ------------------------------ the outside, painted from the risk ------------------------------

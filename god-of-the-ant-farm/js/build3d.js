@@ -1739,11 +1739,15 @@ float m3scale(float p) {
   // (how far out of its face a form paints a door: a hair, its dark leaf over the wall — the proofs read it)
   const PAINT = B3.PAINT = 0.02;
   // (a curb round an opening — a bloco hollow, oco its boards' thickness: a lantern's, D-1245 —: its four sides out and in, its rim,
-  // nothing over the opening nor under it; its inner faces a hair behind the shaft's, which the inside draws — lanternShaft)
+  // nothing over the opening nor under it; its inner faces a hair behind the shaft's, which the inside draws — lanternShaft;
+  // pe: its foot rises to that height at the middle of the two sides across the ridge, following the slopes: nothing hangs in an open hall)
   function curbInto(K, e, X, r, y0, y1, c) {
     const t = e.oco - 0.012, q = [r[0] + t, r[1] + t, r[2] - t, r[3] - t]; const co = X.col(c[0]);
-    K.as(X.mat(e, e.tabuas && K.st === 'nordico' ? 'plankV' : null), () => { formBox(K, r[0], r[1], r[2], r[3], y0, y1, co, null); for (const p of cutRect(r, [q])) flatQ(K, p, y1, co, 1);
-      const ci = dim(rgbOf(co), 0.7); for (const [x0, z0, x1, z1, nx, nz] of [[q[0], q[1], q[2], q[1], 0, 1], [q[0], q[3], q[2], q[3], 0, -1], [q[0], q[1], q[0], q[3], 1, 0], [q[2], q[1], q[2], q[3], -1, 0]]) K.quad([x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0], ci, [nx, 0, nz]); });
+    K.as(X.mat(e, e.tabuas && K.st === 'nordico' ? 'plankV' : null), () => { for (const p of cutRect(r, [q])) flatQ(K, p, y1, co, 1);
+      const yp = e.pe === undefined ? y0 : X.Y(e.pe), alongX = Math.abs(X.across[0]) > 0.5; // (a side: its foot straight, or peaked where it stands across the ridge)
+      const face = (a, z, b, w, cor, o) => { const pk = alongX === (Math.abs(o[0]) > 0.5) ? yp : y0, m = (a + b) / 2, n = (z + w) / 2; const y = (c, d) => pk - (pk - y0) * Math.max(Math.abs(c - m) / ((r[2] - r[0]) / 2), Math.abs(d - n) / ((r[3] - r[1]) / 2)); for (const [p, q2] of [[[a, z], [m, n]], [[m, n], [b, w]]]) K.quad([p[0], y(...p), p[1]], [q2[0], y(...q2), q2[1]], [q2[0], y1, q2[1]], [p[0], y1, p[1]], cor, o); };
+      for (const [a, z, b, w, nx, nz] of [[r[0], r[3], r[2], r[3], 0, 1], [r[2], r[3], r[2], r[1], 1, 0], [r[2], r[1], r[0], r[1], 0, -1], [r[0], r[1], r[0], r[3], -1, 0]]) face(a, z, b, w, co, [nx, 0, nz]);
+      const ci = dim(rgbOf(co), 0.7); for (const [x0, z0, x1, z1, nx, nz] of [[q[0], q[1], q[2], q[1], 0, 1], [q[0], q[3], q[2], q[3], 0, -1], [q[0], q[1], q[0], q[3], 1, 0], [q[2], q[1], q[2], q[3], -1, 0]]) face(x0, z0, x1, z1, ci, [nx, 0, nz]); });
   }
   const FORMK = {
     bloco(K, e, X) {

@@ -320,8 +320,19 @@
   // (a window the sun comes in at lights a slanting prism of the hall's air: on the qualities with a light in the air — Post3D's, that walks
   // the sun's own picture of the shadows — the hall only tells it how much dust it holds (Sa.ar); on the one without, each prism is drawn, its
   // light the length of it the eye looks through. The motes drift in the prisms on both. Only with the sun over the horizon, on the window's
-  // side, no roof of a neighbour before it: as strong as the sun is, nothing by night or under the rain)
+  // side, no roof of a neighbour before it: as strong as the sun is, nothing by night or under the rain.
+  // The opening of a lantern in the roof (S.lanternas, D-1245) lies flat: its prism goes down from what the sun reaches of it under the cap)
   const NV = 16, NG = 220; let ARM = null;
+  // (what the sun reaches of a lantern's opening, at its lower rim, in rectangles: the points that see it — d, toward it — up the shaft
+  // between its walls and out under the cap at one of its open sides; none when it is too low for the shaft. Pure)
+  Sa.solNaLanterna = function (l, d) {
+    if (!(d[1] > 0.02)) return []; const at = y => [d[0] * (y - l.y) / d[1], d[2] * (y - l.y) / d[1]]; const a = at(l.y1), c = at(l.yc), m = l.aba || 0;
+    const r = [Math.max(l.x0, l.x0 - a[0]), Math.max(l.z0, l.z0 - a[1]), Math.min(l.x1, l.x1 - a[0]), Math.min(l.z1, l.z1 - a[1])]; if (r[2] - r[0] < 0.05 || r[3] - r[1] < 0.05) return [];
+    const h = [l.x0 - m - c[0], l.z0 - m - c[1], l.x1 + m - c[0], l.z1 + m - c[1]]; return Sa.fora(r, [h]).filter(q => q[2] - q[0] > 0.04 && q[3] - q[1] > 0.04);
+  };
+  // (a rectangle [x0, z0, x1, z1] less the ones in hs: the pieces left)
+  Sa.fora = function (r, hs) { let L = [r.slice()]; for (const h of hs) { const N = []; for (const q of L) { if (h[0] >= q[2] || h[2] <= q[0] || h[1] >= q[3] || h[3] <= q[1]) { N.push(q); continue; } const z0 = Math.max(q[1], h[1]), z1 = Math.min(q[3], h[3]);
+    if (h[1] > q[1]) N.push([q[0], q[1], q[2], h[1]]); if (h[3] < q[3]) N.push([q[0], h[3], q[2], q[3]]); if (h[0] > q[0]) N.push([q[0], z0, h[0], z1]); if (h[2] < q[2]) N.push([h[2], z0, q[2], z1]); } L = N; } return L; };
   function solDe(S) { const R = G.Realm, sk = R && R.skyU, sun = R && R.sun; if (!sk || !sun) return null; const d = sk.sunDir.value; if (d.y < 0.03) return null; const w = G.S.weather || {}; const k = G.smooth(0.03, 0.14, d.y) * (1 - 0.92 * G.clamp(w.rain || 0, 0, 1)) * sun.intensity; if (k < 0.02) return null; const c = Math.cos(S.yaw), s = Math.sin(S.yaw);
     return { d: [d.x * c - d.z * s, d.y, d.x * s + d.z * c], w: [d.x, d.y, d.z], cor: [sun.color.r * k, sun.color.g * k, sun.color.b * k] }; }
   // (is there a building between a window and the sun: its roof over the line, forty metres out)
@@ -331,12 +342,12 @@
     if (ARM) return ARM; const U = { uD: { value: new THREE.Vector3(0, -1, 0) }, uSol: { value: new THREE.Vector3(0, 1, 0) }, uCol: { value: new THREE.Color(0) }, uE: { value: new THREE.Vector3() }, uB: { value: new THREE.Vector3(7, 9, 5) } };
     const facho = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, uniforms: U,
       vertexShader: `attribute vec3 aO; attribute vec3 aU; attribute vec4 aS; uniform vec3 uD; varying vec3 vP; varying vec3 vO; varying vec3 vU; varying vec4 vS;
-void main() { vec3 c = aO + aU * (position.x * aS.x) + vec3(0.0, position.y * aS.y, 0.0); float L = (c.y - 0.03) / max(0.02, -uD.y); vP = c + uD * (position.z * min(L, 24.0)); vO = aO; vU = aU; vS = aS; gl_Position = projectionMatrix * modelViewMatrix * vec4(vP, 1.0); }`,
+void main() { vec3 c = aO + aU * (position.x * aS.x) + (aS.w > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0)) * (position.y * aS.y); float L = (c.y - 0.03) / max(0.02, -uD.y); vP = c + uD * (position.z * min(L, 24.0)); vO = aO; vU = aU; vS = aS; gl_Position = projectionMatrix * modelViewMatrix * vec4(vP, 1.0); }`,
       fragmentShader: `uniform vec3 uD; uniform vec3 uSol; uniform vec3 uCol; uniform vec3 uE; uniform vec3 uB; varying vec3 vP; varying vec3 vO; varying vec3 vU; varying vec4 vS;
 void corta(float a, float b, float lo, float hi, inout float t0, inout float t1) { if (abs(b) < 1e-5) { if (a < lo || a > hi) t1 = -1.0; return; } float x = (lo - a) / b, y = (hi - a) / b; t0 = max(t0, min(x, y)); t1 = min(t1, max(x, y)); }
 void main() {
-  vec3 n = vec3(-vU.z, 0.0, vU.x); float dn = max(1e-3, dot(uD, n)); vec3 r = normalize(vP - uE), q = uE - vO;
-  float s0 = dot(q, n) / dn, s1 = dot(r, n) / dn; vec3 a0 = q - uD * s0, a1 = r - uD * s1; float ax = dot(a0, vU), bx = dot(a1, vU), ay = a0.y, by = a1.y;
+  bool deitada = vS.w > 0.5; vec3 n = deitada ? vec3(0.0, -1.0, 0.0) : vec3(-vU.z, 0.0, vU.x); float dn = max(1e-3, dot(uD, n)); vec3 r = normalize(vP - uE), q = uE - vO;
+  float s0 = dot(q, n) / dn, s1 = dot(r, n) / dn; vec3 a0 = q - uD * s0, a1 = r - uD * s1; float ax = dot(a0, vU), bx = dot(a1, vU), ay = deitada ? a0.z : a0.y, by = deitada ? a1.z : a1.y;
   bool dentro = s0 > 0.0 && ax > 0.0 && ax < vS.x && ay > 0.0 && ay < vS.y; if (gl_FrontFacing == dentro) discard;
   float t0 = 0.0, t1 = 60.0; corta(ax, bx, 0.0, vS.x, t0, t1); corta(ay, by, 0.0, vS.y, t0, t1); corta(s0, s1, 0.0, 40.0, t0, t1); corta(uE.x, r.x, -uB.x, uB.x, t0, t1); corta(uE.y, r.y, 0.0, uB.y, t0, t1); corta(uE.z, r.z, -uB.z, uB.z, t0, t1);
   float l = t1 - t0; if (l <= 0.0) discard; float m = 0.0;
@@ -355,7 +366,7 @@ void main() {
     return (ARM = { facho, po, U });
   }
   function fazAr(ob, q) {
-    const S = ob.S, THREE = TR(); const J = []; for (const k of q.lados) { const F = S.lados[k]; if (!F || F.aberto) continue; for (const v of F.vaos) if (v.rua && v.tipo !== 'porta' && J.length < NV) J.push({ F, v }); } if (!J.length) return null;
+    const S = ob.S, THREE = TR(); const J = []; for (const k of q.lados) { const F = S.lados[k]; if (!F || F.aberto) continue; for (const v of F.vaos) if (v.rua && v.tipo !== 'porta' && J.length < NV) J.push({ F, v }); } const LT = q.lanterna === false ? [] : S.lanternas || []; if (!J.length && !LT.length) return null;
     const M = arMat(THREE), g = new THREE.InstancedBufferGeometry(); const cx = new THREE.BoxGeometry(1, 1, 1); cx.translate(0.5, 0.5, 0.5); g.setAttribute('position', cx.attributes.position); g.setIndex(cx.index); const O = new Float32Array(NV * 3), Uu = new Float32Array(NV * 3), Sz = new Float32Array(NV * 4);
     g.setAttribute('aO', new THREE.InstancedBufferAttribute(O, 3)); g.setAttribute('aU', new THREE.InstancedBufferAttribute(Uu, 3)); g.setAttribute('aS', new THREE.InstancedBufferAttribute(Sz, 4)); g.instanceCount = 0;
     const facho = new THREE.Mesh(g, M.facho); facho.frustumCulled = false; facho.renderOrder = 3; facho.matrixAutoUpdate = false; facho.name = 'sala:facho'; facho.visible = false;
@@ -364,15 +375,17 @@ void main() {
     const A = { on: 0, k: q.k, S }; let t0 = -9, vis = []; const h = (i, k) => (G.hash(S.id, i * 7 + k, 919) % 4096) / 4096;
     A.quadro = function (rdt, perto) {
       const R = G.Realm, Q = R.Q(); const now = R.U.time.value; const sol = perto ? solDe(S) : null; A.on = 0; if (!sol) { facho.visible = po.visible = false; vis = []; t0 = -9; return; } const d = [-sol.d[0], -sol.d[1], -sol.d[2]];
-      if (Math.abs(now - t0) > 1.5) { t0 = now; vis = []; J.forEach(({ F, v }, j) => { const dn = d[0] * F.n[0] + d[2] * F.n[1]; if (dn < 0.06) return; const m = (v.u0 + v.u1) / 2, y = v.y0 + (v.y1 - v.y0) * 0.7; if (tapado(S, [F.o[0] + F.u[0] * m, y, F.o[1] + F.u[1] * m], sol.d)) return;
+      if (Math.abs(now - t0) > 1.5) { t0 = now; vis = [];
+          for (const l of LT) if (!tapado(S, [(l.x0 + l.x1) / 2, l.yc, (l.z0 + l.z1) / 2], sol.d)) for (const e of Sa.solNaLanterna(l, sol.d)) vis.push({ o: [e[0], l.y, e[1]], U: [1, 0, 0], V: [0, 0, 1], w: e[2] - e[0], h: e[3] - e[1], k: 1, flat: 1 });
+          J.forEach(({ F, v }, j) => { const dn = d[0] * F.n[0] + d[2] * F.n[1]; if (dn < 0.06) return; const m = (v.u0 + v.u1) / 2, y = v.y0 + (v.y1 - v.y0) * 0.7; if (tapado(S, [F.o[0] + F.u[0] * m, y, F.o[1] + F.u[1] * m], sol.d)) return;
           // (the wall's thickness takes its part: what passes its outer edge and its inner one)
-          const t = 0.34 / dn, su = (d[0] * F.u[0] + d[2] * F.u[1]) * t, sy = d[1] * t; const u0 = Math.max(v.u0, v.u0 + su), u1 = Math.min(v.u1, v.u1 + su), y0 = Math.max(v.y0, v.y0 + sy), y1 = Math.min(v.y1, v.y1 + sy); if (u1 - u0 < 0.05 || y1 - y0 < 0.05) return; vis.push({ F, u0, u1, y0, y1, j }); }); }
-      let n = 0; for (const v of vis) { O[n * 3] = v.F.o[0] + v.F.u[0] * v.u0; O[n * 3 + 1] = v.y0; O[n * 3 + 2] = v.F.o[1] + v.F.u[1] * v.u0; Uu[n * 3] = v.F.u[0]; Uu[n * 3 + 1] = 0; Uu[n * 3 + 2] = v.F.u[1]; Sz[n * 4] = v.u1 - v.u0; Sz[n * 4 + 1] = v.y1 - v.y0; Sz[n * 4 + 2] = 1; n++; }
+          const t = 0.34 / dn, su = (d[0] * F.u[0] + d[2] * F.u[1]) * t, sy = d[1] * t; const u0 = Math.max(v.u0, v.u0 + su), u1 = Math.min(v.u1, v.u1 + su), y0 = Math.max(v.y0, v.y0 + sy), y1 = Math.min(v.y1, v.y1 + sy); if (u1 - u0 < 0.05 || y1 - y0 < 0.05) return; vis.push({ o: [F.o[0] + F.u[0] * u0, y0, F.o[1] + F.u[1] * u0], U: [F.u[0], 0, F.u[1]], V: [0, 1, 0], w: u1 - u0, h: y1 - y0, k: 1, flat: 0 }); }); if (vis.length > NV) vis.length = NV; }
+      let n = 0; for (const v of vis) { for (let c = 0; c < 3; c++) { O[n * 3 + c] = v.o[c]; Uu[n * 3 + c] = v.U[c]; } Sz[n * 4] = v.w; Sz[n * 4 + 1] = v.h; Sz[n * 4 + 2] = v.k; Sz[n * 4 + 3] = v.flat; n++; }
       A.on = n; po.visible = n > 0; const desenha = n > 0 && !(Q.vlight | 0); facho.visible = desenha; if (!n) return;
-      if (desenha) { g.instanceCount = n; g.attributes.aO.needsUpdate = g.attributes.aU.needsUpdate = g.attributes.aS.needsUpdate = true; const U = M.U; U.uD.value.set(d[0], d[1], d[2]); U.uSol.value.set(sol.d[0], sol.d[1], sol.d[2]); U.uCol.value.setRGB(sol.cor[0], sol.cor[1], sol.cor[2]).multiplyScalar(0.02 * A.k); U.uB.value.set(S.W / 2, S.H, S.D / 2);
+      if (desenha) { g.instanceCount = n; g.attributes.aO.needsUpdate = g.attributes.aU.needsUpdate = g.attributes.aS.needsUpdate = true; const U = M.U; U.uD.value.set(d[0], d[1], d[2]); U.uSol.value.set(sol.d[0], sol.d[1], sol.d[2]); U.uCol.value.setRGB(sol.cor[0], sol.cor[1], sol.cor[2]).multiplyScalar(0.02 * A.k); U.uB.value.set(S.W / 2, LT.reduce((y, l) => Math.max(y, l.y), S.H), S.D / 2);
         const cp = R.camera().position, c = Math.cos(S.yaw), s = Math.sin(S.yaw), ky = R.scene().scale.y, X = cp.x - S.o[0], Z = cp.z - S.o[2]; U.uE.value.set(X * c - Z * s, cp.y / ky - S.o[1], X * s + Z * c); }
-      const nP = (Q.detail ? NG : NG >> 1); for (let i = 0; i < nP; i++) { const v = vis[i % n], F = v.F; const u = v.u0 + (v.u1 - v.u0) * h(i, 1), y = v.y0 + (v.y1 - v.y0) * h(i, 2); const L = Math.min(18, (y - 0.05) / -d[1]), s = L * ((h(i, 3) + now * 0.0035 * (0.5 + h(i, 4))) % 1); const w = now * (0.12 + 0.14 * h(i, 5)) + h(i, 6) * 6.28;
-        PP[i * 3] = F.o[0] + F.u[0] * u + d[0] * s + Math.sin(w) * 0.09; PP[i * 3 + 1] = y + d[1] * s + Math.sin(w * 0.7 + 1) * 0.07; PP[i * 3 + 2] = F.o[1] + F.u[1] * u + d[2] * s + Math.cos(w * 0.9) * 0.09; PK[i] = (0.35 + 0.65 * h(i, 7)) * (0.55 + 0.45 * Math.sin(now * (0.5 + h(i, 8)) + i)) * (Math.abs(PP[i * 3]) < S.W / 2 && Math.abs(PP[i * 3 + 2]) < S.D / 2 ? 1 : 0); }
+      const nP = (Q.detail ? NG : NG >> 1); for (let i = 0; i < nP; i++) { const v = vis[i % n], a = v.w * h(i, 1), e = v.h * h(i, 2), y = v.o[1] + v.V[1] * e; const L = Math.min(18, (y - 0.05) / -d[1]), s = L * ((h(i, 3) + now * 0.0035 * (0.5 + h(i, 4))) % 1); const w = now * (0.12 + 0.14 * h(i, 5)) + h(i, 6) * 6.28;
+        PP[i * 3] = v.o[0] + v.U[0] * a + d[0] * s + Math.sin(w) * 0.09; PP[i * 3 + 1] = y + d[1] * s + Math.sin(w * 0.7 + 1) * 0.07; PP[i * 3 + 2] = v.o[2] + v.U[2] * a + v.V[2] * e + d[2] * s + Math.cos(w * 0.9) * 0.09; PK[i] = (0.35 + 0.65 * h(i, 7)) * (0.55 + 0.45 * Math.sin(now * (0.5 + h(i, 8)) + i)) * (Math.abs(PP[i * 3]) < S.W / 2 && Math.abs(PP[i * 3 + 2]) < S.D / 2 ? 1 : 0); }
       gp.setDrawRange(0, nP); gp.attributes.position.needsUpdate = gp.attributes.aK.needsUpdate = true; M.po.uniforms.uCol.value.setRGB(sol.cor[0], sol.cor[1], sol.cor[2]).multiplyScalar(0.3 * A.k); const cv = R.renderer().domElement; M.po.uniforms.uScale.value = cv.height * 0.5 * R.camera().projectionMatrix.elements[5];
     };
     A.larga = function () { cx.dispose(); g.dispose(); gp.dispose(); }; return A;
