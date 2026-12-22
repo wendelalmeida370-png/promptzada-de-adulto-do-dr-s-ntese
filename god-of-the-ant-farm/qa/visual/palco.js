@@ -2,10 +2,12 @@
 // povo (grego, egípcio, romano, asteca, nórdico e o clássico, o povo sem civilização das primeiras cidades) e um grande palácio do grego
 // e do egípcio; quem governa mora neles, com a corte; cada povo teve o ouro, o bronze, o ferro, a lã, o couro e o barro (pelo livro); a
 // praça diante de cada fachada aplainada, calçada e sem árvores, com a rua até a fogueira; casas em volta. Os lados da frente variam (os
-// quatro existem). Só para as fotos (qa/visual/estudio.js) e as provas do que se vê: nunca vai para worlds/ (T-2430).
+// quatro existem). Para as fotos (qa/visual/estudio.js) e as provas do que se vê (T-2430); com MUNDO=1, também o mundo da exposição que vem
+// com o jogo, «A vitrine: os seis palácios» (worlds/vitrine.js e a sua linha no worlds/lista.js; D-1281): o mesmo palco, com a marca que o
+// passeio lê (G.mod('vitrine')). Não é um mundo vivido como os outros prontos, e diz isso na lista (exposicao).
 //   node qa/visual/palco.js SAIDA.json          (≈ 1 min) → SAIDA.json (o save) e SAIDA.ids.json: { palacio: { grego: id, … },
 //                                               grande_palacio: { grego: id, egipcio: id }, frente: { id: 'S'|'N'|'E'|'W' } }
-//   env: SEED (103), ANOS (2: os anos vividos depois de fundar — a corte entra, as roupas vêm do tear)
+//   env: SEED (103), ANOS (2: os anos vividos depois de fundar — a corte entra, as roupas vêm do tear), MUNDO (1: grava também worlds/vitrine.js)
 // As portas são as do jogo: o G.Main.newGame, o G.Village.handFound (a planta e a frente quem as dá é o jogo), o livro (G.Depot), a paz
 // divina, o salto. A mão da prova só escolhe o lote, aplaina o chão, calça a praça e traz gente.
 'use strict';
@@ -107,4 +109,14 @@ const bad = G.QA || global.QA ? global.QA.check().filter(q => q.sev <= 1) : []; 
 const er = M.erros(); if (!M.limpo()) fails.push('erros: ' + JSON.stringify(er.mod) + ' ' + er.console.slice(0, 3).join(' | '));
 fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, G.Save.serialize()); fs.writeFileSync(OUT.replace(/\.json$/, '') + '.ids.json', JSON.stringify(ids, null, 1));
 console.log(`${OUT}: ${(fs.statSync(OUT).size / 1e6).toFixed(1)} MB, ${S.villagers.size} pessoas, ${S.buildings.size} prédios`);
+// (the exhibition's world — only of a stage with nothing wrong in it: marked, checked, and its line in the menu's list)
+if (process.env.MUNDO && !fails.length) {
+  sim(() => G.mod('vitrine', 1)); const viol = (G.QA || global.QA) ? global.QA.check().filter(q => q.sev <= 2) : []; const str = G.Save.serialize(); const W0 = path.join(process.cwd(), 'worlds');
+  let best = null; for (const s of S.settlements.values()) if (!best || (s.tier || 0) * 1000 + V.pop(s.id) > (best.tier || 0) * 1000 + V.pop(best.id)) best = s;
+  const meta = { day: S.day, pop: S.villagers.size, peoples: G.Fac.all().length, towns: S.settlements.size, N: S.N, map: S.mapType, seed: S.seed, city: best ? { name: best.name, tier: best.tier || 0, pop: V.pop(best.id) } : null, wars: (S.wz && S.wz.wars || []).filter(w => !w.end).length, ww: null, world: (S.lore && S.lore.world) || null, bytes: str.length, exposicao: 1 };
+  const t = fs.readFileSync(path.join(W0, 'lista.js'), 'utf8'), m = t.match(/G\.Ready\.list\(([\s\S]*)\);\s*$/); const list = m ? JSON.parse(m[1]) : null;
+  if (!list) fails.push('o worlds/lista.js não se lê'); else if (viol.length) fails.push('o mundo da vitrine: ' + viol.slice(0, 4).map(q => `S${q.sev} ${q.sys} ${q.msg}`).join(' | '));
+  else { delete list.vitrine; fs.writeFileSync(path.join(W0, 'vitrine.js'), `'use strict';\n// O mundo da exposição «A vitrine» — os palácios dos seis povos, postos de pé pela mão do deus (qa/visual/palco.js, MUNDO=1): não é um mundo vivido; ano ${meta.day}, ${meta.pop} habitantes.\nG.Ready.got("vitrine", ${JSON.stringify(str)});\n`);
+    fs.writeFileSync(path.join(W0, 'lista.js'), t.slice(0, m.index) + `G.Ready.list(${JSON.stringify(Object.assign({ vitrine: meta }, list), null, 1)});\n`); console.log(`worlds/vitrine.js: ${(str.length / 1e6).toFixed(1)} MB, na lista`); }
+}
 console.log(fails.length ? 'FALHOU | palco | ' + fails.join(' · ') : `PASSOU | palco | o mundo de prova da vitrine em ${Math.round(ms() / 1000)} s`); process.exit(fails.length ? 1 : 0);
