@@ -115,7 +115,7 @@ function PAGINA(G) {
       if (!fora) { const o = B3.isOpen(b.id); if (!o) { why = 'o interior não abriu'; return false; } const q = LZ && LZ.state ? LZ.state(b.id) : null; if (LZ && !(q && q.sig && !q.jsig)) { why = 'a luz'; return false; } }
       if (G.Movel3D && G.Movel3D.busy && G.Movel3D.busy()) { why = 'os móveis'; return false; }
       if (N && N.on() && N.FEITOS.includes(povo) && !N.ready(povo)) { why = 'o pacote'; return false; }
-      if (!fora) { const q = E.salas.get(b.id); if (q && q.due && !(q.tries > 40 && !q.o.sala)) { why = 'a sala nobre'; return false; } }
+      if (!fora) { const q = E.salas.get(b.id); if (q && q.due && !(q.tries > 40 && !q.o.sala)) { why = 'a sala nobre'; return false; } if (q && q.o && q.o.sala && N && N.sondaPronta && N.nivel() > 1 && !N.sondaPronta(b.id)) { why = 'o reflexo do salão'; return false; } }
       if (fora && G.Fachada3D && G.Fachada3D.busy && G.Fachada3D.busy()) { why = 'a fachada'; return false; } return true; };
     let firme = 0; try { while (n < max && performance.now() - t0 < 90000) { G.Main.frameFor(33); n++; if (pronto()) { if (++firme >= 4) break; } else { firme = 0; await (why === 'o pacote' || why === 'a sala nobre' ? pausa(12) : tick()); } } } finally { if (LZ) LZ.BUDGET = bu; fala(); }
     return { n, ms: Math.round(performance.now() - t0), falta: why };
