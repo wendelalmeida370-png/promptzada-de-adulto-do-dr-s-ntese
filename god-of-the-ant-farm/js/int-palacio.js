@@ -322,6 +322,8 @@
       for (const s of [-1, 1]) if (!at('lampadario', s * 1.75, 0.28, 0.45, 0.45, ON)) return;
       // (the Norse's hall open to the rafters: what its posts reach, the underside of its wing's roof over each)
       const ala = R.NO ? P.roofGeo.alas.find(q => q.lado === 'fundo') : null; if (ala) P.abertos = [{ room: id, r: ala.r.slice(), ao: ala.ao, y0: ala.y0, h: ala.h }];
+      // (open to the sky over its hearth: the lantern the form's risk has on the ridge there — the Norse's, the first cities' —, D-1245)
+      if (R.lanterna) P.lanternas = [{ room: id, r: R.lanterna.r.slice(), y: R.lanterna.y0, y1: R.lanterna.y1, yc: R.lanterna.yc }];
       const cs = R.NO ? 0.55 : 0.9; for (const z of [0.7, 3.3, 5.9, 8.5]) for (const s of [-1, 1]) { const v = r[1] + z; const h = ala ? Math.min(In.wingUnder(ala, 0, v - cs / 2), In.wingUnder(ala, 0, v + cs / 2)) - R.Hp : R.Hw; if (!at('coluna', s * 3.6, z, cs, cs, { h: r2(h) })) return; }
       for (const s of [-1, 1]) if (!at('estatua', s * 2.67, 1.95, 0.9, 1.8) || !at('braseiro-estado', s * 3.6, 4.6, 0.7, 0.7)) return;
       if (R.NO && !at('fogo-comprido', 0, 5.6, 1.0, 3.2, null, 1)) return;

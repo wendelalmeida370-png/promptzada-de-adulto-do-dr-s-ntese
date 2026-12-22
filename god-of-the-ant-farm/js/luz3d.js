@@ -122,6 +122,7 @@
   // the openings of a plan the sky comes in through: every window, arch and open way of a wall with the open air on one side
   // (the street, a court open to the sky), and every door of one standing open (open: the doors' ids, a set) — each cut in
   // patches of half a metre or so, on the room's face of the wall: [x, y, z, area, nx, nz (into the room), lv]
+  L.LANTERN = 0.7; // (how much of the sky the cap and the posts of a lantern leave)
   function skyPatches(p, open, court) {
     const g = p.grid, n = g.n, cs = g.cs, K = C(); const out = [];
     const at = (lv, x, z) => { const lg = g.lv[lv]; const i = Math.floor(x / cs), j = Math.floor(z / cs); if (!lg || i < 0 || j < 0 || i >= n || j >= n) return K.OUT; return lg[j * n + i]; };
@@ -138,6 +139,12 @@
       for (let u = 0; u < nu; u++) { const s = -h.w / 2 + h.w * (u + 0.5) / nu; const x = cx + tx * s + nx * w.t / 2, z = cz + tz * s + nz * w.t / 2;
         for (let v = 0; v < nv; v++) out.push([x, y0 + h.h * (v + 0.5) / nv, z, a, nx, nz, w.lv, u]); }
     }
+    // (the lantern over a hall's hearth — p.lanternas, D-1245: the opening in patches at its lower rim, looking down (the ninth number, the
+    // normal's y). What comes in at the lantern's open sides goes down its shaft, less the deeper it is; the plan is the volume's key, so
+    // the lantern needs no word in its signature)
+    for (const q of p.lanternas || []) { const m = p.rooms[q.room], W0 = q.r[2] - q.r[0], D0 = q.r[3] - q.r[1], A0 = W0 * D0; if (!m) continue;
+      const k = Math.min(1, (W0 + D0) * (q.yc - q.y1) / A0) * L.LANTERN / (1 + 0.25 * (q.y1 - q.y) / Math.min(W0, D0)); const n0 = 3;
+      for (let i = 0; i < n0; i++) for (let j = 0; j < n0; j++) out.push([q.r[0] + W0 * (i + 0.5) / n0, q.y, q.r[1] + D0 * (j + 0.5) / n0, A0 * k / (n0 * n0), 0, 0, m.lv, i, -1]); }
     return out;
   }
   // a job baking a plan's volume a piece at a time: step(ms) works its columns until the time is up — true once done — and its
@@ -187,7 +194,7 @@
         if (!INSIDE(c)) { kind[v] = 0; continue; }
         kind[v] = 1;
         let E = 0; for (let q = 0; q < patches.length; q++) { const P = patches[q]; if (P[6] !== l.lv) continue;
-          const dx = x - P[0], dy = y - P[1], dz = z - P[2]; const dd = dx * dx + dy * dy + dz * dz + 0.04; const cos = (dx * P[4] + dz * P[5]) / Math.sqrt(dd); if (cos <= 0.02) continue;
+          const dx = x - P[0], dy = y - P[1], dz = z - P[2]; const dd = dx * dx + dy * dy + dz * dz + 0.04; const cos = (dx * P[4] + dz * P[5] + (P[8] ? dy * P[8] : 0)) / Math.sqrt(dd); if (cos <= 0.02) continue;
           const e = P[3] * cos / (Math.PI * dd); if (e < 2e-5) continue;
           const key = l.lv * 4096 + q; let s = losP.get(key); if (s === undefined) { s = seen(l.lv, x, z, P[0] - P[4] * 0.05, P[2] - P[5] * 0.05, 0); losP.set(key, s); } if (s) E += e; }
         sky[v] = E;
