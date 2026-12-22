@@ -242,6 +242,7 @@
       else if (b.dataset.act.indexOf('plan') === 0 && G.PlanView) { G.PlanView.act(b.dataset.act, UI.selected); renderInspector(true); } // (C2: the plan)
       else if (b.dataset.act === 'urb') { const d = G.Urban && G.Urban.byId(+b.dataset.id); if (d) UI.select(G.Urban.select(d)); }
       else if (b.dataset.act === 'incarnate') { const s = UI.selected; if (s && !s.dead && G.Modes) G.Modes.enter(s); }
+      else if (b.dataset.act === 'passeio') { const s = UI.selected; if (s && G.Passeio) G.Passeio.visita(s, 'trono'); }
       else if (b.dataset.act === 'tree') UI.openTree(UI.selected.id);
       else if (b.dataset.act === 'bio') UI.openBio(UI.selected.id);
       else if (b.dataset.act === 'diary') UI.openDiary(UI.selected.id);
@@ -674,6 +675,8 @@
     { const qd = G.Urban && b.set && G.Urban.districtAt(b.x + b.w / 2, b.y + b.h / 2); if (qd && qd.set === b.set) body += `<div class="doing">Bairro: <a data-act="urb" data-id="${qd.id}">${esc(qd.name)}</a> <span class="muted">(${esc(G.Urban.kindName(qd.k).toLowerCase())})</span></div>`; }
     if (b.type === 'cercado' && b.built) { const n = [...S.villagers.values()].filter(v => v.captive && v.set === b.set).length; body += `<div class="doing">${n ? n + (n > 1 ? ' cativos vivem' : ' cativo vive') + ' nesta vila.' : 'Vazio, por enquanto.'}</div>`; }
     if (b.type === 'quartel' && b.built && bf) body += `<div class="doing">${G.War.warriorsOf(bf.id)} guerreiros em ${esc(bf.name)}.</div>`;
+    // (a palace one can walk through: the god goes down into it, in the body of who rules from it — js/passeio.js, D-1241)
+    if (G.Passeio && b.built && G.Passeio.sedes().includes(b)) body += `<div class="btns"><button data-act="passeio" class="incarnate">${ICON.eye} Visitar por dentro</button></div>`;
     return `<div class="insp-head"><div class="insp-title"><h3>${esc(title)}</h3><div class="sub">${set ? esc(set.name) + ' · ' + G.City.tierName(set).toLowerCase() : ''}${!b.built && b.type !== 'ruin' ? ' · em construção' : ''}${b.style && G.CIVS[b.style] ? ' · arquitetura ' + G.CIVS[b.style].adj : ''}</div></div><button class="x" data-act="close">${ICON.close}</button></div>${bf ? `<div class="fline">${UI.flag(bf.id, 'mini')}${esc(bf.name)}${set && G.Fac.capitalOf(bf.id) === set ? ' · capital' : ''}${set ? ' · lealdade ' + Math.round(set.loyalty) + '%' : ''}</div>` : ''}${body}`;
   }
 
