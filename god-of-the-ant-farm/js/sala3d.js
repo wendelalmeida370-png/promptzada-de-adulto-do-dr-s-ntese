@@ -321,7 +321,8 @@
   // the sun's own picture of the shadows — the hall only tells it how much dust it holds (Sa.ar); on the one without, each prism is drawn, its
   // light the length of it the eye looks through. The motes drift in the prisms on both. Only with the sun over the horizon, on the window's
   // side, no roof of a neighbour before it: as strong as the sun is, nothing by night or under the rain.
-  // The opening of a lantern in the roof (S.lanternas, D-1245) lies flat: its prism goes down from what the sun reaches of it under the cap)
+  // The opening of a lantern in the roof (S.lanternas, D-1245) lies flat: its prism goes down from what the sun reaches of it under the cap,
+  // twice as thick: the air over a hearth)
   const NV = 16, NG = 220; let ARM = null;
   // (what the sun reaches of a lantern's opening, at its lower rim, in rectangles: the points that see it — d, toward it — up the shaft
   // between its walls and out under the cap at one of its open sides; none when it is too low for the shaft. Pure)
@@ -376,7 +377,7 @@ void main() {
     A.quadro = function (rdt, perto) {
       const R = G.Realm, Q = R.Q(); const now = R.U.time.value; const sol = perto ? solDe(S) : null; A.on = 0; if (!sol) { facho.visible = po.visible = false; vis = []; t0 = -9; return; } const d = [-sol.d[0], -sol.d[1], -sol.d[2]];
       if (Math.abs(now - t0) > 1.5) { t0 = now; vis = [];
-          for (const l of LT) if (!tapado(S, [(l.x0 + l.x1) / 2, l.yc, (l.z0 + l.z1) / 2], sol.d)) for (const e of Sa.solNaLanterna(l, sol.d)) vis.push({ o: [e[0], l.y, e[1]], U: [1, 0, 0], V: [0, 0, 1], w: e[2] - e[0], h: e[3] - e[1], k: 1, flat: 1 });
+          for (const l of LT) if (!tapado(S, [(l.x0 + l.x1) / 2, l.yc, (l.z0 + l.z1) / 2], sol.d)) for (const e of Sa.solNaLanterna(l, sol.d)) vis.push({ o: [e[0], l.y, e[1]], U: [1, 0, 0], V: [0, 0, 1], w: e[2] - e[0], h: e[3] - e[1], k: 2.2, flat: 1 });
           J.forEach(({ F, v }, j) => { const dn = d[0] * F.n[0] + d[2] * F.n[1]; if (dn < 0.06) return; const m = (v.u0 + v.u1) / 2, y = v.y0 + (v.y1 - v.y0) * 0.7; if (tapado(S, [F.o[0] + F.u[0] * m, y, F.o[1] + F.u[1] * m], sol.d)) return;
           // (the wall's thickness takes its part: what passes its outer edge and its inner one)
           const t = 0.34 / dn, su = (d[0] * F.u[0] + d[2] * F.u[1]) * t, sy = d[1] * t; const u0 = Math.max(v.u0, v.u0 + su), u1 = Math.min(v.u1, v.u1 + su), y0 = Math.max(v.y0, v.y0 + sy), y1 = Math.min(v.y1, v.y1 + sy); if (u1 - u0 < 0.05 || y1 - y0 < 0.05) return; vis.push({ o: [F.o[0] + F.u[0] * u0, y0, F.o[1] + F.u[1] * u0], U: [F.u[0], 0, F.u[1]], V: [0, 1, 0], w: u1 - u0, h: y1 - y0, k: 1, flat: 0 }); }); if (vis.length > NV) vis.length = NV; }
