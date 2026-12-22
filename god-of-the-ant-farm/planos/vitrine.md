@@ -290,14 +290,15 @@ bronze dourado.
 | Frente | Arquivos (só dela) | Regras | D- | L- | T- |
 |---|---|---|---|---|---|
 | **V1** o material nobre | `js/nobre3d.js`, `qa/visual/nobre.js`; no `ceu3d.js`/`luz3d.js` só o gancho que o reflexo pedir | 680–689 | 1190–1199 | 2500–2509 | 2390–2399 |
-| **V2** a sala | `js/sala3d.js`, `qa/visual/sala.js`; no `build3d.js`, os ganchos de `makeOpen`/`makeItems`/`stepOpen`; no `dentro3d.js`, o da sala nobre | 690–699 | 1200–1209 | 2510–2519 | 2400–2409 |
-| **V3** o ateliê e o povo-molde | `arte/nobre/**`, `js/nobre-grego*.js`, `js/sala-grego.js` | 700–709 | 1210–1219 | 2520–2529 | 2410–2419 |
+| **V2** a sala | `js/sala3d.js`, `js/sala-grego.js` (a primeira receita, a prova de uso), `qa/visual/sala.js`; no `build3d.js`, os ganchos de `makeOpen`/`makeItems`/`stepOpen`; no `dentro3d.js`, o da sala nobre | 690–699 | 1200–1209 | 2510–2519 | 2400–2409 |
+| **V3** a forma (a escultura) e os modelos do povo-molde | `arte/nobre/forma.py`, `tinta.py`, `ver.py`, `arte/nobre/povos/grego.py`, `js/nobre-grego.js` | 700–704 | 1210–1214 | 2520–2524 | 2410–2414 |
+| **V6** o desenho (os relevos, os mosaicos, os murais) do povo-molde | `arte/nobre/relevo.py`, `motivos.py`, `mosaico.py`, `afresco.py`, `arte/nobre/povos/grego_plano.py`, `js/nobre-grego-2.js` | 705–709 | 1215–1219 | 2525–2529 | 2415–2419 |
 | **V4** a planta do poder | `js/int-palacio.js`, `js/int-moveis.js`, `js/forma-poder.js`, `js/interiors.js`, o catálogo, `js/avatar.js`/`js/space.js` (o estrado), o `FURN` das peças novas no `build3d.js`, `qa/salao-trono.js` | 710–719 | 1220–1229 | 2530–2539 | 2420–2429 |
 | **V5** o palco, o estúdio, a fachada | `qa/visual/palco.js`, `qa/visual/estudio.js`, `js/fachada3d.js`; no `build3d.js`, o gancho da fachada | 720–729 | 1230–1239 | 2540–2549 | 2430–2439 |
 | **Os seis ateliês** (grego, egípcio, romano, asteca, nórdico, clássico) | `arte/nobre/povos/<povo>.py`, `js/nobre-<povo>*.js`, `js/sala-<povo>.js` | 740–759 | 1250–1279, cinco a cada um | 2550–2597, oito a cada um | 2450–2497, oito a cada um |
 | **O supervisor** | a junção, este arquivo, o `CLAUDE.md` | 730–739 | 1240–1249 | 2492–2499 | 2440–2449 |
 
-- **Um ramo por frente** (`vitrine-v1` … `vitrine-v5`, `vitrine-<povo>`), no seu próprio worktree; commits pequenos; ninguém empurra para o
+- **Um ramo por frente** (`vitrine-v1` … `vitrine-v6`, `vitrine-<povo>`), no seu próprio worktree; commits pequenos; ninguém empurra para o
   GitHub (o supervisor junta e empurra). Precisa do que outra frente já fez? `git merge vitrine-v2` no seu ramo.
 - **O pacote pesa no repositório:** commit do `js/nobre-<povo>*.js` só num marco (até quatro vezes), nunca a cada ajuste.
 - **As figuras intermediárias** ficam fora do repositório (na pasta de rascunho); o que as faz fica no `arte/nobre/`.
