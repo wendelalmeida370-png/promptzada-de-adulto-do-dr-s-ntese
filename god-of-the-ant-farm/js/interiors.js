@@ -889,7 +889,7 @@
     // tower, the jambs of a gate, a column, a fountain — stands where the form stands it, in the ways the doors keep for the
     // furniture too: the walk from the door, after it, says whether the way is open)
     at(kind, lv, room, rr, fu, fv, extra) {
-      const D = ITEMS[kind]; if (!D || !this.rooms[room]) return null; let F = this.floorOf(lv); if (extra && extra.form) F = Object.assign({}, F, { zones: [], near: null });
+      const D = ITEMS[kind]; if (!D || !this.rooms[room]) return null; let F = this.floorOf(lv); if (extra && (extra.form || extra.fixo)) F = Object.assign({}, F, { zones: [], near: null }); // (fixo: at its own measure — a hall's, D-1220 —, the ways laid round it after; drawn as any piece, unlike one the form draws)
       const w = fu ? rr[3] - rr[1] : rr[2] - rr[0], d = fu ? rr[2] - rr[0] : rr[3] - rr[1];
       const f = this.fits(rr, lv, room, kind, this.spotsAll({ r: rr, face: [fu, fv], kind, w, d, h: D.h, hand: extra && extra.hand }), null, F); if (!f) return null;
       return this.put(kind, lv, room, rr, fu, fv, f, extra);
