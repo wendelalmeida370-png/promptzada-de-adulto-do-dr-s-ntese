@@ -35,7 +35,9 @@ NOBRE_RASCUNHO=/tmp/x VENV/bin/python arte/nobre/povos/grego_plano.py --grava   
    menor que 2,5 cm — um olho precisa de quatro ou cinco pedras, ou não é um olho.
 5. **A pintura:** o fundo, as figuras (`Quadro.por` com `traco` ≈ 0,25: o pincel leva um tom para dentro do outro), o ouro, a moldura e só
    no fim o `tempo` — a trinca passa por cima de tudo.
-6. **O que o olho pega:** o ouro só nas quinas e nos centros (um décimo, não mais); o fundo escuro atrás do relevo claro; a poeira neutra,
+6. **O peso:** o `GUARDA` diz, por figura, a qualidade em WebP da cor, do relevo e do ORM e quantas vezes a finura é afinada antes (os
+   seixos: 1,8). Um conjunto inteiro cabe em 5 MB; em JPEG 4:4:4 eram 14,7 (T-2418). Compare sempre com o original, na luz e ampliado.
+7. **O que o olho pega:** o ouro só nas quinas e nos centros (um décimo, não mais); o fundo escuro atrás do relevo claro; a poeira neutra,
    nunca amarela; a figura olhada de longe, na luz do salão, antes de ser olhada de perto.
 
 ## O grego
