@@ -271,7 +271,7 @@
       // or a flight going up — a game saved before the plan was made over (L-391), or on its way up a flight —: up beside it)
       const u = G.Possess.useOf(); const pl = u && B && b.inB === B && !v.sleeping && G.Interiors.placeFor ? G.Interiors.placeFor(B, u.it, u.q, X - B.x * TL(), Z - B.y * TL()) : null;
       if (pl && u.st) pl.st = u.st;
-      if (!(pl && Av.seatAt(B, pl, true, v)) && b.inShell && !v.sleeping) { const q = indoorAt(b.X, b.Z); if (!q || !q.walk || onFlight(q)) offBed(); } }
+      if (!(pl && Av.seatAt(B, pl, true, v)) && b.inShell && !v.sleeping) { const q = indoorAt(b.X, b.Z); if (!q || !q.walk || onFlight(q) || (q.p.estrados && !reached(q))) offBed(); } }
     // (thrown down by the world when the body is taken up again — a game loaded under a lion's leap: down still, as the world says)
     if (v.downT > G.S.clock && !v.sleeping && !v.inside && b.loco === 'ground') b.loco = 'down';
     Av.on = true;
@@ -296,7 +296,11 @@
     // (and a flight of another building, at the point — an open ground's, with no wall round it: the rostra of a square —, as
     // solid: taken only from within its building, at its foot; never where the feet land climbing up to it — L-411)
     if (ins && ins.b !== (b && b.inB)) for (const q of ins.p.stairs) { if (q.kind === 'degraus' || q.lv0 !== ins.lv) continue; if (inBox(flightCells(q.r), ins.x, ins.z)) return 'stair'; }
-    if (ins) { if (!ins.walk) return ins.shell ? 'wall' : 'building'; return ins.y > feet + (ins.p.estrados ? G.Interiors.BODY.step + 0.02 : TUNE.stepUp) ? 'ledge' : null; } // (a hall with a dais: walked up by its steps, its edge only with the jump — the plan's own rule for a step, D-1220)
+    // (a hall with a dais: up and down it by its steps, the plan's own rule for a step — D-1220 —; its side is an edge: from the floor
+    // too high to walk up — there is no jump indoors —, and from the top no way down where the plan's walk does not go: off it behind a
+    // statue the body dropped into a nook of a metre shut in on every side, and never came out — L-2532)
+    if (ins) { if (!ins.walk) return ins.shell ? 'wall' : 'building'; const up = ins.p.estrados ? G.Interiors.BODY.step + 0.02 : TUNE.stepUp;
+      return ins.y > feet + up || (ins.p.estrados && ins.shell && ins.y < feet - up && !reached(ins)) ? 'ledge' : null; }
     const s = G.Space.surface(X, Z);
     // (water the world does not walk — the sea, a lake, a deep river — is no wall to a body that swims: in it goes)
     if (!s.walk && !(s.kind === 'deep' && b && b.caps && b.caps.swim)) return s.kind;
