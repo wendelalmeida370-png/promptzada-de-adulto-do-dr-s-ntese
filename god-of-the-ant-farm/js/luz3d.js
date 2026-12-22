@@ -84,17 +84,24 @@
     braseira: { forca: 0.34, raio: 4, cor: [1, 0.44, 0.19], tremor: 0.05, chama: 0.2, kind: 'braseira' },
   };
   L.LAMPS = LAMPS;
+  // (the wide fires — the brazier of state, the round hearth of the first cities, the long one of the north —: not a point but a bed of
+  // embers with its tongues over it. r: its radius (a round one), or w and d its sides, as shares of the piece's; y: the embers' top, a share
+  // of its height; n and alto: how many tongues and how tall (m); queda and real: how its real light falls and how strong it is — a wide
+  // fire's light grows slowly near it and carries far: the marble at arm's length of a basin of fire is lit, never burnt white — D-1247)
+  const LEITO = L.LEITO = { 'braseiro-estado': { r: 0.34, y: 0.97, n: 7, alto: 0.62, queda: 1.35, real: 3.4 }, 'lar-redondo': { r: 0.32, y: 0.46, n: 12, alto: 0.9, queda: 1.3, real: 5 },
+    'fogo-comprido': { w: 0.86, d: 0.5, y: 0.5, n: 11, alto: 0.7, queda: 1.3, real: 4.6 } };
+  const leito = (it, dy) => { const q = LEITO[it.kind]; if (!q) return null; const r = q.r ? q.r * Math.min(it.w, it.d) : 0; return { r, w: r ? r * 2 : q.w * it.w, d: r ? r * 2 : q.d * it.d, ry: it.ry || 0, y: it.h * q.y - dy, n: q.n, alto: q.alto, queda: q.queda, real: q.real }; };
   L.sources = function (b, p) {
     const out = []; if (!b || !p || !p.items) return out;
     const At = G.Atmos; const fire = At && At.fire ? At.fire(b) : null; const lit = At && At.lit ? At.lit(b) : false;
     const lvY = lv => { const l = p.levels.find(q => q.lv === lv); return l ? l.y : 0; };
     for (const it of p.items) {
       if (it.fire) { if (!fire) continue; const k = (FIRE_K[it.kind] || 0.5) * (fire.k || 1);
-        out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + Math.min(it.h, 0.6), z: it.z, lv: it.lv, forca: k, raio: 7 + 3 * k, cor: HEARTH, tremor: 0.12, why: fire.why, kind: it.kind, id: it.id, fire: 1 }); continue; }
+        out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + Math.min(it.h, 0.6), z: it.z, lv: it.lv, forca: k, raio: 7 + 3 * k, cor: HEARTH, tremor: 0.12, why: fire.why, kind: it.kind, id: it.id, fire: 1, leito: leito(it, Math.min(it.h, 0.6)) }); continue; }
       const lp = LAMPS[it.kind]; if (!lp || !lp.peca || !lit) continue;
       // (the stand burns what its people burns in it — its oil, its candle, its embers —, or it is dark: L-2252; the altar's flame as before)
-      const q = At && At.luzPeca ? At.luzPeca(b, it.kind) : undefined; if (q === null) continue; const lm = (q && LAMPS[q.luz]) || lp;
-      out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + it.h + (Number.isFinite(lm.y) ? lm.y : lp.y), z: it.z, lv: it.lv, forca: lm.forca, raio: lm.raio, cor: lm.cor, tremor: lm.tremor, why: q ? q.why : 'acordado', kind: lm.kind || it.kind, id: it.id, fire: 0, chama: lm.chama || 0, luz: q ? q.luz : it.kind });
+      const q = At && At.luzPeca ? At.luzPeca(b, it.kind) : undefined; if (q === null) continue; const lm = (q && LAMPS[q.luz]) || lp; const sobe = Number.isFinite(lm.y) ? lm.y : lp.y;
+      out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + it.h + sobe, z: it.z, lv: it.lv, forca: lm.forca, raio: lm.raio, cor: lm.cor, tremor: lm.tremor, why: q ? q.why : 'acordado', kind: lm.kind || it.kind, id: it.id, fire: 0, chama: lm.chama || 0, luz: q ? q.luz : it.kind, leito: leito(it, it.h + sobe) });
     }
     // (the decoration's lamps and candles, P5: in the lot's frame, each with its cause; on the storey whose floor is under it — the flame
     // it is (kind, chama) and its light (luz) the G.Luz3D.LAMPS's, D-1012)

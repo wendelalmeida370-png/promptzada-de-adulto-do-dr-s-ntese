@@ -1,6 +1,6 @@
 // estudio: o estúdio ao vivo da vitrine (planos/vitrine.md §7, D-1230): um navegador que fica aberto com o palco (qa/visual/palco.js)
 // carregado e o corpo num salão, e que tira fotos a pedido em segundos, relendo do disco o que o ateliê mudou — as receitas
-// (js/sala-<povo>.js), o pacote do povo (js/nobre-<povo>*.js), o js/sala3d.js, o js/nobre3d.js e o js/fachada3d.js — sem abrir o jogo
+// (js/sala-<povo>.js, js/sala-<povo>-fora.js), o pacote do povo (js/nobre-<povo>*.js), o js/sala3d.js, o js/nobre3d.js e o js/fachada3d.js — sem abrir o jogo
 // de novo. Parado, não segura a vaga do qa/navegador.sh nem gasta processador: toma a vaga só enquanto desenha. No máximo três
 // estúdios abertos na máquina (o quarto é recusado); sem pedido por 60 min, fecha sozinho e devolve a memória.
 //   node qa/visual/estudio.js abre PASTA --mundo PALCO.json [--jogo PASTA_DO_JOGO] [--q media|alta|ultra] [--dorme MIN]
@@ -169,7 +169,7 @@ async function fica() {
   } catch (e) { console.log(erros.slice(0, 6).join('\n')); await sai(1, 'FALHOU ao abrir: ' + (e.stack || e).toString().slice(0, 900)); return; }
   if (solta) { solta(); solta = null; }
   // (what the page has of each of the game's files: what changed since is run again — the workshop's —, or said: the game's)
-  const JS = path.join(JOGO, 'js'); const carimbo = f => { try { const s = fs.statSync(path.join(JS, f)); return s.mtimeMs + ':' + s.size; } catch (e) { return ''; } }; const VIVOS = /^(nobre3d|sala3d|fachada3d|sala-\w+)\.js$/, PACOTE = /^nobre-[\w-]+\.js$/;
+  const JS = path.join(JOGO, 'js'); const carimbo = f => { try { const s = fs.statSync(path.join(JS, f)); return s.mtimeMs + ':' + s.size; } catch (e) { return ''; } }; const VIVOS = /^(nobre3d|sala3d|fachada3d|sala-[\w-]+)\.js$/, PACOTE = /^nobre-[\w-]+\.js$/;
   const lista = () => fs.readdirSync(JS).filter(f => f.endsWith('.js')); let tem = new Map(lista().map(f => [f, carimbo(f)]));
   const ordem = () => { const h = fs.readFileSync(path.join(JOGO, 'index.html'), 'utf8'); return [...h.matchAll(/<script src="js\/([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => VIVOS.test(f)); };
   async function rele(L) { const mud = lista().filter(f => tem.get(f) !== carimbo(f)); if (!mud.length) return; tem = new Map(lista().map(f => [f, carimbo(f)])); const vivos = mud.filter(f => VIVOS.test(f)), pac = mud.filter(f => PACOTE.test(f)), jogo = mud.filter(f => !VIVOS.test(f) && !PACOTE.test(f));
