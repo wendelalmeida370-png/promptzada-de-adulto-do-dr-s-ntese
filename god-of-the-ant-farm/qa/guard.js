@@ -3449,7 +3449,7 @@ for (const f of files) { if (f === 'possess.js') continue; (src[f] || []).forEac
 // fora (urllib, requests, http): a mesma linha de comando faz a mesma figura, e nenhuma é copiada de uma obra baixada
 { const base = path.join(__dirname, '..', 'arte', 'nobre'); const anda = d => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? anda(path.join(d, e.name)) : /\.py$/.test(e.name) ? [path.join(d, e.name)] : []) : [];
   for (const f of anda(base)) fs.readFileSync(f, 'utf8').split('\n').forEach((l, k) => { const c = l.replace(/#.*$/, '');
-    if (/default_rng\(\s*\)|np\.random\.(?!default_rng\b)\w+|^\s*from\s+random\b|^\s*import\b[^;]*\brandom\b/.test(c)) fails.push(`o desenho sai sempre o mesmo: ${path.relative(base, f)}:${k + 1} tira do acaso da máquina, sem semente (D-1218): ${l.trim().slice(0, 110)}`);
+    if (/(?:default_rng|RandomState)\(\s*\)|np\.random\.(?!default_rng\b|RandomState\b)\w+|^\s*from\s+random\b|^\s*import\b[^;]*\brandom\b/.test(c)) fails.push(`o desenho sai sempre o mesmo: ${path.relative(base, f)}:${k + 1} tira do acaso da máquina, sem semente (D-1218): ${l.trim().slice(0, 110)}`);
     if (/\b(urllib|requests|http\.client|urlopen)\b/.test(c)) fails.push(`o desenho sai sempre o mesmo: ${path.relative(base, f)}:${k + 1} busca algo fora da máquina (D-1218): ${l.trim().slice(0, 110)}`); }); }
 // 709. "o conjunto plano do grego" (a vitrine, V6, D-1219): o js/nobre-grego-2.js, quando existe, traz os nomes que a receita do salão
 // pede — as doze faixas, os cinco ladrilhos, os dois murais —, cada um numa figura que está nele, e o friso anda 7 m ou mais antes
