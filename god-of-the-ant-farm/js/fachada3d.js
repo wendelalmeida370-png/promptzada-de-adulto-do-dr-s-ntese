@@ -5,7 +5,8 @@
 //  flight of steps, its doors, its statues: the recipe `fora` of
 //  js/sala-<povo>.js, with the pieces of its pack, G.Nobre3D) in
 //  the place of the plain pieces the town's chunk draws; from
-//  afar, the chunk's. The contract: planos/vitrine.md §7 (D-1230 on).
+//  afar, the chunk's. A temple too (the recipe `templo`: D-1286).
+//  The contract: planos/vitrine.md §7 (D-1230 on).
 //   · F = Fa.fora(b): the building's outside told to a recipe,
 //     in its own frame, as S tells a room (js/sala3d.js);
 //   · fora(F, K): K the Sala3D's kit over F.lados, and two doors
@@ -71,16 +72,38 @@
       for (const j of nomes) { if (j === k) continue; const V = L[j], Q = ponta(V, s ? -1 : 1); if (Math.hypot(P[0] - Q[0], P[1] - Q[1]) > 0.06 || Math.abs(V.n[0] * F.n[0] + V.n[1] * F.n[1]) > 0.5) continue; const w = [V.o[0] - P[0], V.o[1] - P[1]]; F.viz[s] = j; F.cantos[s] = w[0] * F.n[0] + w[1] * F.n[1] > 0 ? 1 : -1; } } }
   }
   const face = (f, cx, y, h) => { const ax = f.n[1] !== 0, m = (f.a + f.b) / 2 - cx, l = f.line - cx; return { len: r3(f.b - f.a), o: ax ? [r3(m), r3(l)] : [r3(l), r3(m)], u: [f.n[1], -f.n[0]], n: f.n.slice(), y, h, vaos: [], aberto: false }; };
-  // the form of a palace whose risk is told, or null (another building: none)
-  const riscoDe = F => { const e = F && F.els && F.els[0]; return (e && e.palacio) || null; };
+  // the risk of a building whose outside is told — a palace's, a temple's, the grand library's, the great baths' (D-1286) —, or null
+  // (another building: none), and the recipe that dresses it: `fora` the palace, `templo`, `saber`, `banhos`
+  const riscoDe = F => { const e = F && F.els && F.els[0]; return (e && (e.palacio || e.risco)) || null; };
+  const NOME = { temple: 'templo', biblioteca: 'saber' }; const fnDe = (b, F) => (F.els[0].palacio ? 'fora' : NOME[b.type] || 'banhos');
+  Fa.fn = b => { const F = G.Forma && G.Forma.has(b.type, Sa.povoDe(b), b.w) ? G.Forma.of(b.type, Sa.povoDe(b), b.w) : null; return riscoDe(F) ? fnDe(b, F) : null; };
+  // (its form: the risk's; the Aztec's pyramid is a form with a body — D-093 —, its risk told all the same)
+  const formaDe = b => { const B3 = G.Build3D, f = B3 && B3.riskForm(b); if (f || !B3 || !b.ip || !/^forma\./.test(b.ip.f || '') || !G.Forma) return f || null; const F = G.Forma.of(b.type, Sa.povoDe(b), b.w); return F && F.body && riscoDe(F) ? F : null; };
+  // the pieces of the form, by what they are (the flight's steps, the columns, the doors, the roofs, the flags, the battered towers)
+  function pecas(F, R, c) {
+    const Hp = R.Hp;
+    for (const q of F.els) { const e = q.e;
+      if (e.degrau) F.degraus.push({ id: q.id, x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1, y: q.y1 });
+      else if (e.k === 'colunata') e.pts.forEach((p, j) => F.colunas.push({ id: q.id + '.' + j, kind: 'coluna', x: r3(p[0] - c), y: q.y0, z: r3(p[1] - c), ry: 0, r: e.r, w: e.r * 2, d: e.r * 2, h: r3(q.y1 - q.y0), it: {} }));
+      else if (e.k === 'porta') F.portais.push({ id: q.id, x: (q.x0 + q.x1) / 2, y: q.y0, z: q.z0, w: e.w, h: r3(q.y1 - q.y0), n: DIRV[e.na], rua: !!e.portao });
+      else if (e.k === 'telhado') { const a = (R.alas || []).find(s => s.r.every((v, i) => Math.abs(v - e.r[i]) < 0.3)); /* (a Norse side wing's roof starts a hand further out than its wing: D-1221) */ const t = { id: q.id, ala: a ? a.lado : null, ao: e.ao === 'u' ? 'x' : 'z', x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1, y0: q.y0, y1: q.y1, ov: e.ov || 0, quatro: !!e.quatro }; if (a) F.telhados.push(t); else F.frontao = t; }
+      else if (e.k === 'bandeira') F.mastros.push(Object.assign({ h: e.h }, q));
+      else if (e.k === 'talude') F.torres.push(q); }
+    if (F.degraus.length) F.escada = { x0: Math.min(...F.degraus.map(d => d.x0)), x1: Math.max(...F.degraus.map(d => d.x1)), z0: Math.min(...F.degraus.map(d => d.z0)), z1: Math.max(...F.degraus.map(d => d.z1)), h: Hp, ids: F.degraus.map(d => d.id) };
+  }
   Fa.tem = b => !!(b && b.built && b.type !== 'ruin' && G.Forma && G.Forma.has(b.type, Sa.povoDe(b), b.w) && riscoDe(G.Forma.of(b.type, Sa.povoDe(b), b.w)));
-  Fa.fora = function (b) {
-    const B3 = G.Build3D, povo = Sa.povoDe(b), form = B3 && B3.riskForm(b); const R = riscoDe(form); if (!R) return null;
-    const L = form.L, c = L / 2, side = B3.formSide(b, B3.shellOf(b)), ez = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[side] || [0, 1], T = G.Space.TILE; const Hp = R.Hp;
+  // (what every F has: the building, its people and its means, the frame, the form's pieces one by one)
+  function molde(b, form, R, fn) {
+    const B3 = G.Build3D, povo = Sa.povoDe(b), L = form.L, c = L / 2, side = B3.formSide(b, B3.shellOf(b)), ez = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[side] || [0, 1], T = G.Space.TILE; const Hp = R.Hp;
     const mt = G.Nobre3D ? G.Nobre3D.materia(b) : { precioso: 'tinta' }, lk = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : { rico: 0 };
-    const F = { b, povo, tipo: b.type, fn: 'fora', id: b.id, L, W: L, D: L, H: r3(R.eave - Hp), alto: 0, side, form, risco: R, itens: [], lados: {}, corpo: [], patio: [], podio: [], colunas: [], degraus: [], portais: [], telhados: [], empenas: [], cornijas: [], torres: [], mastros: [], entablamentos: [], parapeitos: [], frontao: null, escada: null,
+    const F = { b, povo, tipo: b.type, fn, id: b.id, L, W: L, D: L, H: r3(R.eave - Hp), alto: 0, side, form, risco: R, itens: [], lados: {}, corpo: [], patio: [], podio: [], colunas: [], degraus: [], portais: [], telhados: [], empenas: [], cornijas: [], torres: [], mastros: [], entablamentos: [], parapeitos: [], frontao: null, escada: null,
       roupa: { id: 'roupa' }, els: [], rico: lk.rico | 0, precioso: mt.precioso, tem: k => !!mt[k], dado: k => (G.hash(b.id, k, 77) % 10007) / 10007, yaw: Math.atan2(ez[0], ez[1]), o: [(b.x + b.w / 2) * T, G.Space.plinth(b).y0, (b.y + b.h / 2) * T] };
     form.els.forEach((e, i) => { const q = Object.assign({ id: 'f' + i, k: e.k, ala: e.ala || null, e }, caixa(e, c)); if (q.y1 > F.alto && e.k !== 'bandeira') F.alto = q.y1; F.els.push(q); });
+    return F;
+  }
+  Fa.fora = function (b) {
+    const form = formaDe(b), R = riscoDe(form); if (!R) return null; if (!form.els[0].palacio) return civil(b, form, R);
+    const F = molde(b, form, R, 'fora'), c = form.L / 2, Hp = R.Hp;
     // ---- the faces: the wings' round about and onto the court, the podium's
     const C = R.C, B = R.B, perto = (x, a) => Math.abs(x - a) < 0.05; const wings = F.els.filter(q => q.ala).map(q => q.e.r);
     const nome = f => { const [x, z] = f.n, v = f.line; if (z < 0 && perto(v, B[1])) return 'fundo'; if (x < 0 && perto(v, B[0])) return 'esq'; if (x > 0 && perto(v, B[2])) return 'dir'; if (z > 0 && perto(v, B[3])) return f.a < c - 0.5 && f.b > c + 0.5 ? 'frente' : f.b <= c ? 'frente-esq' : 'frente-dir';
@@ -99,15 +122,7 @@
         const e = F.els.find(q => pint(q) && DIRV[q.e.na][0] === V.n[0] && DIRV[q.e.na][1] === V.n[1] && Math.abs((q.x0 + q.x1) / 2 - (V.o[0] + V.u[0] * u)) < 0.12 && Math.abs((q.z0 + q.z1) / 2 - (V.o[1] + V.u[1] * u)) < 0.12 && Math.abs(q.y0 - Hp - y0) < 0.05); if (e && !w.outer) { v.id = e.id; v.visto = v.pintada = true; }
         V.vaos.push(v); break; } }
     for (const k in F.lados) F.lados[k].vaos.sort((a, q) => a.u0 - q.u0 || a.y0 - q.y0);
-    // ---- the pieces of the form, by what they are
-    for (const q of F.els) { const e = q.e;
-      if (e.degrau) F.degraus.push({ id: q.id, x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1, y: q.y1 });
-      else if (e.k === 'colunata') e.pts.forEach((p, j) => F.colunas.push({ id: q.id + '.' + j, kind: 'coluna', x: r3(p[0] - c), y: q.y0, z: r3(p[1] - c), ry: 0, r: e.r, w: e.r * 2, d: e.r * 2, h: r3(q.y1 - q.y0), it: {} }));
-      else if (e.k === 'porta') F.portais.push({ id: q.id, x: (q.x0 + q.x1) / 2, y: q.y0, z: q.z0, w: e.w, h: r3(q.y1 - q.y0), n: DIRV[e.na], rua: !!e.portao });
-      else if (e.k === 'telhado') { const a = R.alas.find(s => s.r.every((v, i) => Math.abs(v - e.r[i]) < 0.3)); /* (a Norse side wing's roof starts a hand further out than its wing: D-1221) */ const t = { id: q.id, ala: a ? a.lado : null, ao: e.ao === 'u' ? 'x' : 'z', x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1, y0: q.y0, y1: q.y1, ov: e.ov || 0, quatro: !!e.quatro }; if (a) F.telhados.push(t); else F.frontao = t; }
-      else if (e.k === 'bandeira') F.mastros.push(Object.assign({ h: e.h }, q));
-      else if (e.k === 'talude') F.torres.push(q); }
-    if (F.degraus.length) F.escada = { x0: Math.min(...F.degraus.map(d => d.x0)), x1: Math.max(...F.degraus.map(d => d.x1)), z0: Math.min(...F.degraus.map(d => d.z0)), z1: Math.max(...F.degraus.map(d => d.z1)), h: Hp, ids: F.degraus.map(d => d.id) };
+    pecas(F, R, c);
     for (const t of [...F.telhados, F.frontao]) { if (!t || t.quatro) continue; const x = t.ao === 'x'; for (const s of [-1, 1]) F.empenas.push({ de: t.id, n: x ? [s, 0] : [0, s], c: x ? [s > 0 ? t.x1 : t.x0, (t.z0 + t.z1) / 2] : [(t.x0 + t.x1) / 2, s > 0 ? t.z1 : t.z0], y: t.y0, w: r3(x ? t.z1 - t.z0 : t.x1 - t.x0), h: r3(t.y1 - t.y0), frontao: t === F.frontao }); }
     F.cornijas = F.els.filter(q => q.k === 'bloco' && perto(q.y0, R.eave) && wings.some(w => q.x0 + c <= w[0] && q.z0 + c <= w[1] && q.x1 + c >= w[2] && q.z1 + c >= w[3]));
     // (what lies on the columns, and the balustrades between them; the crests, the shields and the rest are in F.els)
@@ -122,6 +137,54 @@
     return F;
   };
 
+  // ------------------------------ F of a temple, a library, the baths (D-1286) ------------------------------
+  // (one block on its platform — the cella —, its columns, its roof, the precinct round it. The same names as a palace's where the thing is
+  // the same — F.podio, F.colunas, F.degraus, F.escada, F.portais, F.telhados, F.frontao (the roof along the way in), F.empenas (its two
+  // gables), F.entablamentos, F.parapeitos, F.torres, F.mastros, F.itens, F.quintal, F.roupa, F.els —, and its own:
+  //   F.lados: 'cela-fundo', 'cela-esq', 'cela-dir', 'cela-frente' (the wall of the portal: the Greek's at the back of its porch, whose sides
+  //     are 'anta-esq' and 'anta-dir', looking at each other), F.corpo their names round; the podium's 'podio-…'; the Egyptian court's walls,
+  //     'muro-esq', 'muro-dir', 'muro-frente' out, 'patio-esq', 'patio-dir', 'patio-frente' in (F.muro, F.patio); the Aztec pyramid's,
+  //     'nivel1-frente' …, F.niveis [{ y0, y1, s: half its side, lados }] from the foot up, F.podio the topmost's;
+  //   a column's `papel`: 'peristilo', 'anta', 'portico', 'parede' (engaged on the cella), 'estaca' (the gallery's staves), 'patio';
+  //   F.cela, F.estilobata { x0, x1, z0, z1, y }: the cella, what the columns stand round; F.arq the height of the columns' tops, F.cimo the
+  //     walls'; F.cerca { ids } the Norse palisade, F.saia the gallery's skirt roof [{ id, p }], F.torre { ids, x, z, s, y0, y1, y2 } the tower
+  //     and its spire, F.dragoes, F.crista the Aztec's crest, F.disco the gilded round. Pure)
+  function civil(b, form, R) {
+    const F = molde(b, form, R, fnDe(b, form)), c = form.L / 2, Hp = R.Hp, B = R.B, perto = (x, a) => Math.abs(x - a) < 0.05; const cx = r => ({ x0: r3(r[0] - c), x1: r3(r[2] - c), z0: r3(r[1] - c), z1: r3(r[3] - c) });
+    const Hw = R.Hw, dir = f => (f.n[1] < 0 ? 'fundo' : f.n[1] > 0 ? 'frente' : f.n[0] < 0 ? 'esq' : 'dir'); const poe = (k, f, y, h) => { const V = F.lados[k] = face(f, c, y, h); V.lado = k; return k; };
+    F.cela = Object.assign(cx(B), { y: Hp }); F.estilobata = Object.assign(cx(R.T || B), { y: Hp }); F.arq = r3(R.Hc || Hw); F.cimo = r3(Hw); F.muro = []; F.niveis = []; F.saia = []; F.dragoes = []; F.cerca = null; F.torre = null; F.crista = null; F.disco = null;
+    // ---- the faces
+    const gr = R.GR && R.vF !== undefined, t = R.t; for (const f of contorno([B])) { if (gr && f.n[1] > 0) { f.line = R.vF + t / 2; f.a = B[0] + t; f.b = B[2] - t; } F.corpo.push(poe('cela-' + dir(f), f, Hp, Hw)); }
+    if (gr) { liga(F.lados, F.corpo.filter(k => k !== 'cela-frente')); const Q = F.lados['cela-frente']; Q.viz = ['anta-esq', 'anta-dir']; Q.cantos = [1, 1];
+      F.antas = [poe('anta-esq', { n: [1, 0], line: B[0] + t, a: R.vF + t / 2, b: B[3] }, Hp, Hw), poe('anta-dir', { n: [-1, 0], line: B[2] - t, a: R.vF + t / 2, b: B[3] }, Hp, Hw)]; Object.assign(F.lados['anta-esq'], { viz: [null, 'cela-frente'], cantos: [0, 1] }); Object.assign(F.lados['anta-dir'], { viz: ['cela-frente', null], cantos: [1, 0] }); }
+    else liga(F.lados, F.corpo);
+    if (R.AZ) { const N = form.els.find(e => e.k === 'escalonada').niveis; N.forEach(([s, y0, y1], i) => { const nm = contorno([[c - s, c - s, c + s, c + s]]).map(f => poe('nivel' + (i + 1) + '-' + dir(f), f, y0, r3(y1 - y0))); liga(F.lados, nm); F.niveis.push({ y0, y1, s: r3(s), lados: nm }); F.podio = nm; }); }
+    else { F.podio = contorno([R.podium]).map(f => poe('podio-' + dir(f), f, 0, Hp)); liga(F.lados, F.podio); }
+    if (R.EG && R.yard) { const Y = R.yard, w = 0.3; F.muro = [poe('muro-esq', { n: [-1, 0], line: Y[0], a: Y[1], b: Y[3] }, Hp, R.Hy), poe('muro-frente', { n: [0, 1], line: Y[3], a: Y[0], b: Y[2] }, Hp, R.Hy), poe('muro-dir', { n: [1, 0], line: Y[2], a: Y[1], b: Y[3] }, Hp, R.Hy)]; liga(F.lados, F.muro);
+      F.patio = [poe('patio-esq', { n: [1, 0], line: Y[0] + w, a: Y[1], b: Y[3] - w }, Hp, R.Hy), poe('patio-frente', { n: [0, -1], line: Y[3] - w, a: Y[0] + w, b: Y[2] - w }, Hp, R.Hy), poe('patio-dir', { n: [-1, 0], line: Y[2] - w, a: Y[1], b: Y[3] - w }, Hp, R.Hy)]; liga(F.lados, F.patio); }
+    F.volta = F.corpo.slice();
+    // ---- the openings: the plan's
+    for (const w of R.walls) for (const o of w.ops || []) { const along = Math.abs(w.a[1] - w.b[1]) < 1e-6, p = [o.p[0] - c, o.p[1] - c];
+      for (const k of [...F.corpo, ...F.muro, ...F.patio]) { const V = F.lados[k]; if ((V.n[1] !== 0) !== along) continue; const d = (V.o[0] - p[0]) * V.n[0] + (V.o[1] - p[1]) * V.n[1]; if (d < 0 || Math.abs(d - w.t / 2) > 0.12) continue; const u = (p[0] - V.o[0]) * V.u[0] + (p[1] - V.o[1]) * V.u[1]; if (Math.abs(u) > V.len / 2) continue;
+        V.vaos.push({ tipo: o.k === 'janela' ? 'janela' : o.k === 'vao' ? 'vao' : 'porta', u0: r3(u - o.w / 2), u1: r3(u + o.w / 2), y0: r3(o.sill || 0), y1: r3((o.sill || 0) + o.h), rua: !!o.rua, lv: 0, visto: true, pintada: false, id: null }); } }
+    for (const k in F.lados) F.lados[k].vaos.sort((a, q) => a.u0 - q.u0 || a.y0 - q.y0);
+    // ---- the pieces, by what they are, and the temple's own
+    pecas(F, R, c); if (!F.escada && R.treads.length) { const q = F.els.find(e => e.k === 'escada'), T = R.treads.map(r => cx(r.r)); F.escada = { x0: T[0].x0, x1: T[0].x1, z0: r3(R.stair[1] - c), z1: r3(R.stair[3] - c), h: Hp, ids: q ? [q.id] : [] }; F.degraus = R.treads.map((r, i) => Object.assign({ id: null, y: r.y }, T[i])); }
+    const LINHA = l => (l.ante ? 'anta' : l.peri ? 'peristilo' : l.porch ? 'portico' : l.stave ? 'estaca' : 'patio'); const cols = F.els.filter(q => q.k === 'colunata'); for (const k of F.colunas) { const i = cols.findIndex(q => k.id.startsWith(q.id + '.')); k.papel = i < R.cols.length ? LINHA(R.cols[i]) : perto(k.x + c, B[0]) || perto(k.x + c, B[2]) ? 'parede' : R.annexes.some(a => a.fn === 'portico') ? 'portico' : 'patio'; }
+    if (F.frontao) F.telhados.push(F.frontao); for (const q of F.telhados) { if (q.quatro) continue; const x = q.ao === 'x'; for (const s of [-1, 1]) F.empenas.push({ de: q.id, n: x ? [s, 0] : [0, s], c: x ? [s > 0 ? q.x1 : q.x0, (q.z0 + q.z1) / 2] : [(q.x0 + q.x1) / 2, s > 0 ? q.z1 : q.z0], y: q.y0, w: r3(x ? q.z1 - q.z0 : q.x1 - q.x0), h: r3(q.y1 - q.y0), frontao: !x && s > 0 }); }
+    const top = Hp + Hw; F.entablamentos = F.els.filter(q => q.k === 'bloco' && R.Hc && perto(q.y0, Hp + R.Hc)); F.cornijas = F.els.filter(q => q.k === 'bloco' && perto(q.y0, top) && !q.e.crista && q.x1 - q.x0 > 3);
+    F.parapeitos = F.els.filter(q => q.k === 'bloco' && !q.e.piso && !q.e.degrau && perto(q.y0, Hp) && q.y1 - q.y0 < 1.3 && Math.min(q.x1 - q.x0, q.z1 - q.z0) < 0.45 && Math.max(q.x1 - q.x0, q.z1 - q.z0) > 0.8);
+    for (const q of F.els) { const e = q.e; if (e.k === 'dragao') F.dragoes.push({ id: q.id, x: r3(e.p[0] - c), y: e.p[2], z: r3(e.p[1] - c), dir: e.dir }); else if (e.k === 'disco') F.disco = { id: q.id, x: r3(e.u - c), y: e.y, z: r3(e.v - c), r: e.r }; else if (e.crista) F.crista = q; else if (e.k === 'pano' && e.mat === 'shingle') F.saia.push({ id: q.id, p: e.p.map(p => [r3(p[0] - c), p[2], r3(p[1] - c)]) }); }
+    if (R.NO) { const cerca = F.els.filter(q => q.k === 'tora' || (q.k === 'piramide' && q.e.fino) || (q.k === 'pano' && q.e.mat !== 'shingle')); F.cerca = { ids: cerca.map(q => q.id) }; const p = F.els.find(q => q.k === 'piramide' && !q.e.fino), q = p && F.els.find(e => e.k === 'bloco' && perto(e.y1, p.y0)); if (q) F.torre = { ids: [q.id, p.id], x: r3((q.x0 + q.x1) / 2), z: r3((q.z0 + q.z1) / 2), s: r3((q.x1 - q.x0) / 2), y0: q.y0, y1: q.y1, y2: p.y1 }; }
+    F.roupa.ids = ['roupa', ...F.els.filter(q => q.k === 'faixa').map(q => q.id)]; // (the bands painted round the platform, the walls and what lies on the columns)
+    // ---- what stands in the precinct: the altars, the trees, the statues, the stones
+    const dono = r => F.els.filter(q => !q.e.degrau && !q.e.piso && !q.e.risco && q.k !== 'faixa' && q.x0 + c > r[0] - 0.4 && q.x1 + c < r[2] + 0.4 && q.z0 + c > r[1] - 0.4 && q.z1 + c < r[3] + 0.4 && q.x1 - q.x0 < r[2] - r[0] + 0.9).map(q => q.id);
+    const item = (kind, r, h) => F.itens.push({ id: 'i' + F.itens.length, ids: dono(r), kind, x: r3((r[0] + r[2]) / 2 - c), y: Hp, z: r3((r[1] + r[3]) / 2 - c), ry: 0, w: r3(r[2] - r[0]), d: r3(r[3] - r[1]), h, it: {} });
+    for (const p of R.pieces || []) if (!p.inner && p.k !== 'torre' && p.k !== 'coluna' && p.k !== 'papiro') item(p.k, p.r, p.h); for (const f of R.fires || []) item('altar', f.pe, f.h);
+    F.quintal = R.yard ? Object.assign(cx(R.yard), { y: Hp }) : null; F.honra = null;
+    return F;
+  }
+
   // ------------------------------ the recipe run ------------------------------
   // (two works: what is always there, and the leaves — gone while the inside, which turns its own, is drawn)
   // (the second level: the recipe asked again with F.longe — it may leave the small things out, and must take the same pieces —, and the
@@ -135,7 +198,7 @@
     K.moldura = (f, v, q) => { q = q || {}; if (q.perfil) return moldura(f, v, Object.assign({}, q, { perfil: afina(q.perfil, Fa.FINO) })); const T = G.Nobre3D.trim(povo, q.trim || 'batente'), w = q.w || (T ? T.h : 0.2), sai = q.sai === undefined ? 0.07 : q.sai; return moldura(f, v, Object.assign({}, q, { perfil: [[0, -0.006, 0.004], [sai, 0, 0.02], [sai, w, 0.99], [0, w, 1]] })); };
   }
   Fa.comeca = function (b, o) {
-    const rec = Sa.receita(Sa.povoDe(b), 'fora'), F = rec && Fa.fora(b); if (!F) return null; o = o || {};
+    const fn = Fa.fn(b), rec = fn && Sa.receita(Sa.povoDe(b), fn), F = rec && Fa.fora(b); if (!F) return null; o = o || {};
     const a = Sa.obra(F.povo, F, o), f = Sa.obra(F.povo, F, o); const K = a.K; K.toma = it => { if (it) for (const id of Array.isArray(it) ? it.flatMap(q => q.ids || [q.id]) : it.ids || [it.id]) if (id) a.toma.add(id); return true; };
     K.folha = (nome, q) => f.K.modelo(nome, q); K.folhas = f.K;
     // (a fire that stands outside, in a bowl the recipe drew — p: the middle of its rim; r: the bowl's radius; alto: how high it burns —: Fa.arde says when)
@@ -166,7 +229,7 @@
   const VIDA = new Map(); // (building's id → { b, atual, novo, sai, erro })
   let passo = 0, perto = []; const TR = () => (G.Realm && G.Realm.three && G.Realm.three()) || null;
   const larga = s => { if (!s) return; for (const ob of s.obras) ob.larga(); };
-  const nobre = b => !Fa.off && !!(G.Nobre3D && G.Nobre3D.on() && Sa && Sa.receita(Sa.povoDe(b), 'fora') && Fa.tem(b));
+  const nobre = b => !Fa.off && !!(G.Nobre3D && G.Nobre3D.on() && Sa && Fa.tem(b) && Sa.receita(Sa.povoDe(b), Fa.fn(b)));
   const mostra = (s, k) => { if (s) for (const ob of s.obras) if (ob.grp) ob.grp.visible = k; };
   // (what the picture of the chunk agrees with goes in; the old one out)
   function encaixa(o) {
@@ -200,7 +263,7 @@
   Fa.tick = function (rdt, focus, cheio) {
     Fa.flames.length = 0; const R3 = G.Realm; if (!TR() || !focus || !Sa || !G.Nobre3D || (!VIDA.size && (Fa.off || !G.Nobre3D.on()))) return;
     const S = G.S, T = G.Space.TILE, cam = R3.camera && R3.camera(); const X = cam ? cam.position.x : focus.X, Z = cam ? cam.position.z : focus.Z; const dist = b => Math.hypot(Math.max(b.x * T - X, 0, X - (b.x + b.w) * T), Math.max(b.y * T - Z, 0, Z - (b.y + b.h) * T));
-    passo -= rdt || 0; if (passo <= 0) { passo = Fa.OLHA; perto = []; for (const b of S.buildings.values()) { if (b.w < 5 || !b.built) continue; const d = dist(b); if (d < (VIDA.has(b.id) && !VIDA.get(b.id).sai ? Fa.LONGE : Fa.PERTO) && nobre(b)) perto.push([d - (VIDA.has(b.id) ? 6 : 0), b]); }
+    passo -= rdt || 0; if (passo <= 0) { passo = Fa.OLHA; perto = []; for (const b of S.buildings.values()) { if (b.w < 4 || !b.built) continue; const d = dist(b); if (d < (VIDA.has(b.id) && !VIDA.get(b.id).sai ? Fa.LONGE : Fa.PERTO) && nobre(b)) perto.push([d - (VIDA.has(b.id) ? 6 : 0), b]); }
       perto.sort((p, q) => p[0] - q[0] || p[1].id - q[1].id); perto = perto.slice(0, Fa.MAX).map(q => q[1]); }
     perto = perto.filter(b => b.built && S.buildings.get(b.id) === b);
     // (the ones left behind: the chunk whole first, and then gone — at once where there is no near picture to wait for)

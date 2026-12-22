@@ -4497,8 +4497,9 @@ float m3scale(float p) {
       const T = G.Forma.body(FB).telhado; const lid = q => q.k === 'bloco' && q.y0 >= fw.y1 - 0.01 && q.y1 <= T.y0 + 0.01 && q.r[0] <= fr[0] + 0.01 && q.r[1] <= fr[1] + 0.01 && q.r[2] >= fr[2] - 0.01 && q.r[3] >= fr[3] - 0.01;
       // (a temple by its risk with a body — the Aztec's pyramid, its forecourt on the top —: its pavings a finger over the
       // platform, as the risk's own (riskSkip) — the plan's floor is where the feet are; they stood 5 cm in the paving, L-750)
-      const pave = templeOf(FB);
-      top = Math.max(top, formInto(g, gw, K, FB, side, q => q === fw || q.k === 'porta' || (q.k === 'janelas' && face[q.na] !== undefined && Math.abs(q.em - face[q.na]) <= 0.3) || (lid(q) ? Object.assign({}, q, { topCut: fr }) : false) || (pave && q.piso ? Object.assign({}, q, { y1: q.y0 + 0.004 }) : false), true) || 0); K.body = kb; }
+      // (and all but what a noble front near the eye draws in its place: D-1286)
+      const pave = templeOf(FB); const base = q => q === fw || q.k === 'porta' || (q.k === 'janelas' && face[q.na] !== undefined && Math.abs(q.em - face[q.na]) <= 0.3) || (lid(q) ? Object.assign({}, q, { topCut: fr }) : false) || (pave && q.piso ? Object.assign({}, q, { y1: q.y0 + 0.004 }) : false);
+      top = Math.max(top, formInto(g, gw, K, FB, side, G.Fachada3D ? G.Fachada3D.skip(K.b, FB, base) : base, true) || 0); K.body = kb; }
     return top;
   }
   // the yard before a shell's roofed part (B2d: the pottery's, the tavern's): its floor of beaten earth on the plinth's top —
