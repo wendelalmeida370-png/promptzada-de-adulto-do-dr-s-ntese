@@ -38,7 +38,7 @@
   //     metres (u from its middle), aberto: true where there is no wall };
   //   S.itens: the plan's pieces in the room { id, kind, as (what it serves as: any throne's 'trono'), x, y, z, ry, w, d, h, it }; S.colunas: the ones that are columns;
   //   S.povo, S.tipo (the building's type), S.fn, S.id, S.rico (0..2), S.tem(m) — has the people this material (D-440) —, S.precioso: 'ouro' |
-  //     'bronze' | 'tinta'; S.dado(k): a number of [0, 1) by the building's id and k (never a chance)
+  //     'dourado' (gold had, never bronze: what is painted bronze is gilded) | 'bronze' | 'tinta'; S.dado(k): a number of [0, 1) by the building's id and k (never a chance)
   const FRENTE = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
   Sa.sala = function (b, p, m) {
     const l = p.levels.find(q => q.lv === m.lv); const ez = FRENTE[p.side] || FRENTE.S, ex = [ez[1], -ez[0]]; const r = m.r; const cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2;

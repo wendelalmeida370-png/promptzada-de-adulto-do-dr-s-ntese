@@ -224,8 +224,13 @@
   // the reflections: a dial); nbBr (its polish, its precious metal) and, for each, the hall's box in the world and the point it was taken from
   const V3 = () => ({ value: { x: 0, y: 0, z: 0 } }); const UN = { nbS: { value: null }, nbA: { value: null }, nbB: { value: null }, nbK: { value: { x: 0, y: 0, z: 0, w: 1 } }, nbAl: V3(), nbAh: V3(), nbAp: V3(), nbBl: V3(), nbBh: V3(), nbBp: V3() };
   N.UN = UN;
+  // (nbVe: is a light — or the thing reflected — coming at a cosine c to the face seen past the folds round it? The contact shade says how wide
+  // the opening is: a deep fold sees only what is in front of it, never what grazes it. Without this the chin of a marble lion with a lamp behind
+  // it had a line of fire under it, L-2507. An open floor sees down to its own horizon)
   const PARS = `uniform sampler2D nbS; uniform sampler2D nbA; uniform sampler2D nbB; uniform vec4 nbK; uniform vec3 nbAl; uniform vec3 nbAh; uniform vec3 nbAp; uniform vec3 nbBl; uniform vec3 nbBh; uniform vec3 nbBp; uniform vec2 nbBr;
 varying vec3 vPP;
+float nbAOg = 1.0;
+float nbVe( float c, float r ) { float v = 0.85 * sqrt( max( 1.0 - 1.03 * nbAOg, 0.0 ) ); float w = 0.10 + 0.5 * r; return smoothstep( v - w, v + w * min( 1.0, 3.0 * v ), c ); }
 `;
   // (a direction seen from a point of the hall, as the photograph has it: where it meets the hall's box, from where it was taken)
   const ENVF = `
@@ -245,7 +250,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
 	#endif`;
   // (the two pictures read once: the metal rides in the colour's fourth channel, the AO and the roughness in the relief's)
   const MAPA = `vec4 nbC = texture2D( map, vMapUv ); vec4 nbN = texture2D( normalMap, vNormalMapUv ); diffuseColor.rgb *= nbC.rgb;
-	float nbAO = nbN.b;`;
+	float nbAO = nbN.b; nbAOg = nbAO;`;
   // (the warm metals by what the people has; and gold is laid in leaves a palm wide: each a hair smoother or duller than its neighbour)
   const METAL = `float metalnessFactor = smoothstep( 0.35, 0.65, nbC.a );
 	float nbQ = metalnessFactor * smoothstep( 1.25, 1.6, nbC.r / max( nbC.b, 0.004 ) );
@@ -292,7 +297,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
 		if ( gxIn > 0.004 && gxVD.a > 0.02 ) {
 			vec4 nbF = gxVS < 0.5 ? gxVolF[ 0 ] : gxVS < 1.5 ? gxVolF[ 1 ] : gxVolF[ 2 ]; vec3 nbD = gxVD.xyz * 2.0 - 1.0; float nbDl = length( nbD );
 			if ( nbDl > 0.05 ) { nbD = normalize( ( viewMatrix * vec4( nbD, 0.0 ) ).xyz ); float r0 = material.roughness; material.roughness = clamp( sqrt( r0 * r0 + 0.10 + 0.25 * ( 1.0 - gxVD.a ) ), 0.0, 1.0 );
-				reflectedLight.directSpecular += nbF.rgb * nbF.w * gxV.g * gxV.g * gxVD.a * gxIn * saturate( dot( geometryNormal, nbD ) ) * BRDF_GGX( nbD, geometryViewDir, geometryNormal, material ) * nbK.w; material.roughness = r0; }
+				reflectedLight.directSpecular += nbF.rgb * nbF.w * gxV.g * gxV.g * gxVD.a * gxIn * saturate( dot( geometryNormal, nbD ) ) * nbVe( dot( geometryNormal, nbD ), r0 ) * BRDF_GGX( nbD, geometryViewDir, geometryNormal, material ) * nbK.w; material.roughness = r0; }
 		}
 		#endif
 	}`;
@@ -303,7 +308,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
 		vec3 nbM = max( vec3( nbAO ), ( ( nbAO * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * nbAO + ( 2.7552 * al + 0.6903 ) ) * nbAO );
 		reflectedLight.indirectDiffuse *= nbM; reflectedLight.directDiffuse *= mix( 1.0, nbAO, 0.35 );
 		float nbO = saturate( pow( nbNV + nbAO, exp2( - 16.0 * material.roughness - 1.0 ) ) - 1.0 + nbAO ); vec3 nbE = mix( vec3( nbO ), nbM * nbO / max( nbAO, 0.02 ), 0.35 );
-		reflectedLight.indirectSpecular *= min( nbE, vec3( 1.0 ) ); reflectedLight.directSpecular = min( reflectedLight.directSpecular * mix( 1.0, nbAO, 0.8 ), vec3( 12.0 ) );
+		reflectedLight.indirectSpecular *= min( nbE, vec3( 1.0 ) ) * nbVe( nbNV, material.roughness ); reflectedLight.directSpecular = min( reflectedLight.directSpecular * mix( 1.0, nbAO, 0.5 ), vec3( 12.0 ) );
 	}`;
   // the patches: [the program — v, f; p and l: the chunks of the physical light and of its loops, written whole into f —, the place, what goes there] — each must find its place, or it is said out loud and counted (Nobre)
   N.remendos = function (corte) {
@@ -324,6 +329,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
       // (the diffuse light falls off as the game's own does — ceu3d.js, the painter's: the people and the furniture beside it are lit so —; the
       // shine, as the true one; and what the reflection loses between the grains of a rough metal it gets back from the reflection itself)
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'float nbNl = dot( geometryNormal, directLight.direction ); reflectedLight.directDiffuse += ( smoothstep( -0.06, 0.4, nbNl ) * 0.8 + saturate( nbNl ) * 0.2 ) * directLight.color * BRDF_Lambert( material.diffuseColor );'],
+      ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX(', 'reflectedLight.directSpecular += irradiance * nbVe( dotNL, material.roughness ) * BRDF_GGX('],
       ['p', 'reflectedLight.indirectSpecular += multiScattering * cosineWeightedIrradiance;', 'reflectedLight.indirectSpecular += multiScattering * radiance;'],
       // (the sun through a seam of the roof no wider than a grain of its picture of the shadows: pale crumbs on a polished floor — L-2500. A sun
       // worth its light comes in by more than a grain)

@@ -3434,6 +3434,10 @@ for (const f of files) if (/^sala-.*\.js$/.test(f) && f !== 'sala-mais.js') (src
 // lampadários acesos vale o que o G.Nobre3D.noite diz — em nenhum outro lugar
 { for (const f of files) if (f !== 'ceu3d.js' && !TEXA.test(f)) (src[f] || []).forEach((l, k) => { if (l.length < 4000 && /gxGr\.value(\.x)?\s*=[^=]/.test(l.replace(/(^|\s)\/\/\s.*$/, ''))) fails.push(`a cor da noite: ${f}:${k + 1} escreve o gxGr (só o ceu3d.js, regra 684)`); });
   if ((src['nobre3d.js'] || []).length && !/GX\.gxGr\.value\.x = L\.grN \* \(L\.grN > 0 && G\.Nobre3D && G\.Nobre3D\.noite \? G\.Nobre3D\.noite\(\) : 1\);/.test((src['ceu3d.js'] || []).join('\n'))) fails.push('a cor da noite: o ceu3d.js não pergunta ao G.Nobre3D.noite (regra 684)'); }
+// 685. "o que o povo tem, pela porta da origem; e a memória volta" (V1, L-2501, L-2506): o N.materia pergunta o bronze e o ferro ao
+// G.Origem.forged (a arte e o metal), nunca ao matOK sem as artes, que diz sempre que não; e quem sai do corpo avisa o material nobre
+{ const nb = (src['nobre3d.js'] || []).join('\n'); if (nb && (!/bronze = arte\('bronze'\), ferro = arte\('ferro'\)/.test(nb) || !/arte = m => sim && !!O\.forged\(fid, m\)/.test(nb) || /has\('(bronze|ferro)'\)/.test(nb))) fails.push('o material nobre: o bronze ou o ferro do povo sem o G.Origem.forged (regra 685)');
+  if (nb && !/Nobre3D\.sai\(\)/.test((src['realm3d.js'] || []).join('\n'))) fails.push('o material nobre: o realm3d.js (R3.stop) não avisa o G.Nobre3D.sai (regra 685)'); }
 // 710. "o estrado e o salão aberto são da planta" (a vitrine, D-1220, D-1221): os degraus em que se pisa (plan.estrados) e o salão
 // aberto até as águas (plan.abertos) só o interiors.js escreve na planta — da peça do catálogo com «piso», e do P.abertos de uma receita
 // (int-*.js) —; quem anda, quem desenha e quem senta lê
