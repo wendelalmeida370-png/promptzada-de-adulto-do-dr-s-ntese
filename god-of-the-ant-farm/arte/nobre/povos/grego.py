@@ -717,22 +717,29 @@ def edicula(tam=1024):
 
 # ------------------------------ the pack ------------------------------
 SETS = {'trono': 1}  # (the heroes)
-Q = dict(a=66, n=64, o=48)  # (the pictures' weight: three times lighter than the library's own, the same to the eye once the grain finer than a point is off)
-def leva(a, n, o):
-    """The pictures ready for the pack: the grain under a point's size, which costs half the file and is never seen, smoothed away."""
-    s = lambda I, k: nd.gaussian_filter(np.asarray(I, np.float32), (k, k, 0)); o = np.asarray(o, np.float32); return a, s(n, .45), np.stack([nd.gaussian_filter(o[..., 0], .7), nd.gaussian_filter(o[..., 1], 1.0), nd.gaussian_filter(o[..., 2], .7)], -1)
+# the pictures' weight, set by set (the people's whole pack has a ceiling): the throne's points are fine, its picture bears a hard squeeze; the lion's
+# locks do not
+Q = dict(trono=dict(a=50, n=48, o=72), leao=dict(a=56, n=72, o=74)); Q0 = dict(a=50, n=54, o=72)
+def leva(a, n, o, k):
+    """The pictures ready for the pack: the grain under a point's size, half of the file and never seen, smoothed away (k: the relief's)."""
+    s = lambda I, k: nd.gaussian_filter(np.asarray(I, np.float32), (k, k, 0)) if k else I
+    def meia(I):  # (the shadow, the polish and the metal hold no more than half the side's detail)
+        h, w, c = I.shape; I = np.asarray(I, np.float32).reshape(h // 2, 2, w // 2, 2, c).mean((1, 3)); return np.clip(nd.zoom(I, (2, 2, 1), order=1, grid_mode=True, mode='nearest'), 0, 1)
+    return a, s(n, k), meia(o)
 def irmaos(js): return sorted(k for k in os.listdir(js) if re.match(r'nobre-grego-\d+\.js$', k))  # (the flat art and the front, from their own workshops)
 def mais():
     """The list of the other files of this people's pack written again in the one that is there (a new one came: nothing is packed anew)."""
     from pacote import JS
     f_ = os.path.join(JS, 'nobre-grego.js'); s = open(f_, encoding='utf-8').read(); novo = '"mais":' + json.dumps(irmaos(JS), separators=(',', ':')); s, n = re.subn(r'"mais":\[[^\]]*\]', lambda _: novo, s); assert n == 1, 'nobre-grego.js sem a lista'; open(f_, 'w', encoding='utf-8').write(s); print(novo)
 def pacote():
-    from pacote import Pacote, JS
+    from pacote import Pacote, JS, _u8, _uri
+    from PIL import Image
     P = Pacote('grego'); P.mais = irmaos(JS)
     for s in FEITO:
         if not os.path.exists(os.path.join(RASC, s + '.pkl')): print('sem', s); continue
         d = abre(s)
-        for n, x in d['tex'].items(): P.tex(n, *leva(*x['t']), heroi=n in SETS, q=x.get('q') or Q)
+        for n, x in d['tex'].items():
+            a, r, o = leva(*x['t'], .45 if n in SETS else .3); q = Q.get(n, Q0); t = P.tex(n, a, r, o, heroi=n in SETS, q=q); t['o'] = _uri(Image.fromarray(_u8(o)), 'webp', q['o'])  # (its colour is halved already: WebP takes nothing more from it and weighs half)
         for n, x in d['modelos'].items(): x = x if isinstance(x, dict) else dict(lods=x); P.modelo(n, x.get('set', s), x['lods'], x.get('anc'))
     P.grava()
 
