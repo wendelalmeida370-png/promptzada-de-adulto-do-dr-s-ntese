@@ -320,9 +320,15 @@
   const NV = 16, NG = 220; let ARM = null;
   function solDe(S) { const R = G.Realm, sk = R && R.skyU, sun = R && R.sun; if (!sk || !sun) return null; const d = sk.sunDir.value; if (d.y < 0.03) return null; const w = G.S.weather || {}; const k = G.smooth(0.03, 0.14, d.y) * (1 - 0.92 * G.clamp(w.rain || 0, 0, 1)) * sun.intensity; if (k < 0.02) return null; const c = Math.cos(S.yaw), s = Math.sin(S.yaw);
     return { d: [d.x * c - d.z * s, d.y, d.x * s + d.z * c], w: [d.x, d.y, d.z], cor: [sun.color.r * k, sun.color.g * k, sun.color.b * k] }; }
-  // (is there a building between a window and the sun: its roof over the line, forty metres out)
+  // (what stands over a place of the building itself, in the plan's own metres — above the room's floor —: nothing in a court or past its
+  // walls, else its eave: the window over the roof of the low rooms sees the sky, the one onto a neighbouring room does not)
+  function tetoEm(S, x, z) { const c = S.p.shell, r = c && c.r; if (!r || x < r[0] || x > r[2] || z < r[1] || z > r[3]) return 0; if (c.court && x > c.court[0] && x < c.court[2] && z > c.court[1] && z < c.court[3]) return 0; let h = 0, piso = 1e9; for (const l of S.p.levels) if (l.lv === S.lv) piso = l.y;
+    for (const m of S.p.rooms) { const q = m.r; if (x < q[0] - 0.3 || x > q[2] + 0.3 || z < q[1] - 0.3 || z > q[3] + 0.3) continue; if (m.open) return 0; const l = S.p.levels.find(k => k.lv === m.lv); if (l) h = Math.max(h, l.y + l.h - piso); } return h || (c.eave || 0) - piso; }
+  // (is there a roof between a window and the sun — this building's own, another's —, forty metres out)
   function tapado(S, p, d) { const T = G.Space.TILE, occ = G.S.occ; const h = Math.hypot(d[0], d[2]); if (h < 0.02 || !occ) return false; const c = Math.cos(S.yaw), s = Math.sin(S.yaw), X = S.o[0] + p[0] * c + p[2] * s, Z = S.o[2] - p[0] * s + p[2] * c, Y = S.o[1] + p[1]; const n = Math.round(Math.sqrt(occ.length)); let was = 0;
-    for (let t = 0.6; t < 42; t += 0.9) { const x = Math.floor((X + d[0] / h * t) / T), z = Math.floor((Z + d[2] / h * t) / T); if (x < 0 || z < 0 || x >= n || z >= n) return false; const id = occ[z * n + x]; if (!id || id === S.id || id === was) continue; was = id; const b = G.S.buildings.get(id); const q = b && b.built && G.Build3D && G.Build3D.shellOf && G.Build3D.shellOf(b); if (!q) continue; let top = 0; for (const l of q.levels) top = Math.max(top, l.y + (l.h || 0)); if (G.Space.plinth(b).y0 + top > Y + d[1] / h * t) return true; } return false; }
+    for (let t = 0.9; t < 42; t += 0.7) { const wx = X + d[0] / h * t, wz = Z + d[2] / h * t; const x = Math.floor(wx / T), z = Math.floor(wz / T); if (x < 0 || z < 0 || x >= n || z >= n) return false; const id = occ[z * n + x]; if (!id || id === was) continue;
+      if (id === S.id) { if (tetoEm(S, wx - S.b.x * T, wz - S.b.y * T) > p[1] + d[1] / h * t) return true; continue; }
+      was = id; const b = G.S.buildings.get(id); const q = b && b.built && G.Build3D && G.Build3D.shellOf && G.Build3D.shellOf(b); if (!q) continue; let top = 0; for (const l of q.levels) top = Math.max(top, l.y + (l.h || 0)); if (G.Space.plinth(b).y0 + top > Y + d[1] / h * t) return true; } return false; }
   function arMat(THREE) {
     if (ARM) return ARM; const U = { uD: { value: new THREE.Vector3(0, -1, 0) }, uSol: { value: new THREE.Vector3(0, 1, 0) }, uCol: { value: new THREE.Color(0) }, uE: { value: new THREE.Vector3() }, uB: { value: new THREE.Vector3(7, 9, 5) } };
     const facho = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, uniforms: U,
@@ -351,7 +357,7 @@ void main() {
     return (ARM = { facho, po, U });
   }
   function fazAr(ob, q) {
-    const S = ob.S, THREE = TR(); const J = []; for (const k of q.lados) { const F = S.lados[k]; if (!F || F.aberto) continue; for (const v of F.vaos) if (v.rua && v.tipo !== 'porta' && J.length < NV) J.push({ F, v }); } if (!J.length) return null;
+    const S = ob.S, THREE = TR(); const J = []; for (const k of q.lados) { const F = S.lados[k]; if (!F || F.aberto) continue; for (const v of F.vaos) if (v.tipo !== 'porta' && J.length < NV) { const m = (v.u0 + v.u1) / 2; J.push({ F, v, p: [F.o[0] + F.u[0] * m, v.y0 + (v.y1 - v.y0) * 0.7, F.o[1] + F.u[1] * m] }); } } if (!J.length) return null;
     const M = arMat(THREE), g = new THREE.InstancedBufferGeometry(); const cx = new THREE.BoxGeometry(1, 1, 1); cx.translate(0.5, 0.5, 0.5); g.setAttribute('position', cx.attributes.position); g.setIndex(cx.index); const O = new Float32Array(NV * 3), Uu = new Float32Array(NV * 3), Sz = new Float32Array(NV * 4);
     g.setAttribute('aO', new THREE.InstancedBufferAttribute(O, 3)); g.setAttribute('aU', new THREE.InstancedBufferAttribute(Uu, 3)); g.setAttribute('aS', new THREE.InstancedBufferAttribute(Sz, 4)); g.instanceCount = 0;
     const facho = new THREE.Mesh(g, M.facho); facho.frustumCulled = false; facho.renderOrder = 3; facho.matrixAutoUpdate = false; facho.name = 'sala:facho'; facho.visible = false;
@@ -360,7 +366,7 @@ void main() {
     const A = { on: 0, k: q.k, S }; let t0 = -9, vis = []; const h = (i, k) => (G.hash(S.id, i * 7 + k, 919) % 4096) / 4096;
     A.quadro = function (rdt, perto) {
       const R = G.Realm, Q = R.Q(); const now = R.U.time.value; const sol = perto ? solDe(S) : null; A.on = 0; if (!sol) { facho.visible = po.visible = false; vis = []; t0 = -9; return; } const d = [-sol.d[0], -sol.d[1], -sol.d[2]];
-      if (Math.abs(now - t0) > 1.5) { t0 = now; vis = []; J.forEach(({ F, v }, j) => { const dn = d[0] * F.n[0] + d[2] * F.n[1]; if (dn < 0.06) return; const m = (v.u0 + v.u1) / 2, y = v.y0 + (v.y1 - v.y0) * 0.7; if (tapado(S, [F.o[0] + F.u[0] * m, y, F.o[1] + F.u[1] * m], sol.d)) return;
+      if (Math.abs(now - t0) > 1.5) { t0 = now; vis = []; J.forEach(({ F, v, p }, j) => { const dn = d[0] * F.n[0] + d[2] * F.n[1]; if (dn < 0.06 || tapado(S, p, sol.d)) return;
           // (the wall's thickness takes its part: what passes its outer edge and its inner one)
           const t = 0.34 / dn, su = (d[0] * F.u[0] + d[2] * F.u[1]) * t, sy = d[1] * t; const u0 = Math.max(v.u0, v.u0 + su), u1 = Math.min(v.u1, v.u1 + su), y0 = Math.max(v.y0, v.y0 + sy), y1 = Math.min(v.y1, v.y1 + sy); if (u1 - u0 < 0.05 || y1 - y0 < 0.05) return; vis.push({ F, u0, u1, y0, y1, j }); }); }
       let n = 0; for (const v of vis) { O[n * 3] = v.F.o[0] + v.F.u[0] * v.u0; O[n * 3 + 1] = v.y0; O[n * 3 + 2] = v.F.o[1] + v.F.u[1] * v.u0; Uu[n * 3] = v.F.u[0]; Uu[n * 3 + 1] = 0; Uu[n * 3 + 2] = v.F.u[1]; Sz[n * 4] = v.u1 - v.u0; Sz[n * 4 + 1] = v.y1 - v.y0; Sz[n * 4 + 2] = 1; n++; }

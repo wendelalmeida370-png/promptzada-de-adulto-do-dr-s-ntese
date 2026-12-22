@@ -20,7 +20,7 @@
     const alto = y1 > 6.2, friso = alto && o.friso !== false; const yC = y1 - 0.42, yD = yC - 0.3, yO = yD - 0.12;
     // (the procession right under the dentils where it clears the windows; where they climb too high, at the height one reads it best, stopped
     // at their frames, a pale course over it)
-    const cabe = Math.min(1, yO - Math.max(6.2, topo)), junto = friso && cabe > 0.7, hF = junto ? cabe : 1, yF = !friso ? yO : junto ? yO - hF : Math.min(6.3, yO - 1.2), yA = alto ? yF - 0.5 : yF, yM = alto ? Math.max(3.6, Math.min(4.4, yA - 1.4)) : yA - 0.32;
+    const cabe = Math.min(1, yO - Math.max(6.2, topo)), junto = friso && cabe > 0.7, hF = junto ? cabe : 1, yF = !friso ? yO : junto ? yO - hF : Math.min(6.3, yO - 1.2), yA = alto ? yF - 0.5 : yF, porta = LADOS.reduce((a, k) => K.vaos(k).reduce((m, v) => (v.y0 < 0.1 && v.y1 < y1 - 2 ? Math.max(m, v.y1 + 0.33) : m), a), 0), yM = alto ? Math.max(3.6, Math.min(porta || 4.4, yA - 0.9)) : yA - 0.32; // (the meander over the doors' frames)
     K.linha('rodape', { y: 0, perfil: 'rodape', sai: 0.07 });
     for (const k of LADOS) { if (S.lados[k].aberto) continue;
       // (each facing runs on behind the band that covers its joint: over a door the band stops at, the wall is whole)
