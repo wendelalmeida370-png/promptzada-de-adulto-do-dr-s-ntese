@@ -10,6 +10,10 @@
 - **Da planta** (o corpo esbarra, senta, acende): ● `estrado`, ● `trono`, ● `coluna-base` / `coluna-fuste` / `coluna-capitel` (ou `coluna`
   inteira), ● `estatua`, ● `braseiro`, ● `lampadario`, ● `banco-corte`, ● `mesa-conselho`, ● `cadeira-alta`. O fogo do meio: ● `lar`
   (nórdico, clássico).
+- **As folhas das portas** (D-1283): ● `folha-dentro`, 1,2 × 2,6 m — a porta de dentro de todo salão, das que se abrem e se fecham na cara
+  de quem passa: merece o entalhe de uma peça de museu —, e `porta-folha`, 1,2 × 4,2 m, a das portas grandes (a da fachada serve). Um
+  **rosto só**: o gonzo à esquerda (x = 0), o pé em y = 0, tudo em +z a partir do meio da folha — o fundo dos painéis ≥ 1,6 cm, a moldura
+  da borda a 3 cm, os relevos até 7, a aldrava até 10 —; o motor faz o verso (espelhado) e a beirada. ≤ 3 mil triângulos.
 - **O corte do salão** muda de povo para povo — é ele que dá o espanto antes de qualquer detalhe:
 
 | Povo | A nave (|x| < 3,15) | As laterais | A luz |

@@ -117,6 +117,7 @@ em −z, a frente (a porta) em +z, `S.lados.fundo|frente|esq|dir` com as abertur
 | `K.bloco(r3, { trim, tile, cor })`, `K.torno(perfil, o)`, `K.varre(perfil, caminho, o)` | as formas simples feitas no jogo |
 | `K.pano({ mural, x, y, z, ry, w, h, ondas })` | o pano que pende e mexe de leve |
 | `K.fachos()` | o sol que entra pelas janelas em fachos de luz com poeira, só quando ele entra mesmo |
+| `K.porta(vao, nome, { duas })`, `K.portas({ folha, grande })` | a folha nobre de uma porta da sala no lugar da tábua (D-1283): o motor a pendura nos gonzos da porta do mundo e a vira com ela, do tamanho do vão, em duas folhas num vão de mais de 1,7 m. **Toda sala nobre já a tem sem pedir**, com os modelos `folha-dentro` (as de dentro, 1,2 × 2,6 m) e `porta-folha` (as grandes, 1,2 × 4,2 m: a mesma da fachada); a receita só chama para trocar uma (`K.porta(v, nome)`) ou para não as querer (`K.portas(false)`) |
 
 Tudo o que não é modelo é juntado por material (uma malha por jogo de figuras e modo de corte), com a cor do vértice para a sombra
 dos cantos. `Sa.make` trabalha por fatias: nenhum quadro pára mais que alguns milissegundos. `Sa.step`: o pano, o facho, o nível. As

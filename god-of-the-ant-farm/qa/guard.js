@@ -3473,5 +3473,12 @@ if (!/ins\.p\.estrados \? G\.Interiors\.BODY\.step \+ 0\.02 : TUNE\.stepUp\) \? 
   if (!/if \(NO \|\| st === 'classico'\) \{[^\n]*\n\s*R\.lanterna = \{/.test(fp) || !/if \(R\.NO && !at\('fogo-comprido'/.test(ip) || !/if \(P\.rec\.c === 'classico' && !at\('lar-redondo'/.test(ip)) fails.push('a lanterna é do risco: uma lanterna sem o fogo do salão debaixo dela, ou o fogo de outro povo (D-1245)');
   if (!/if \(R\.lanterna\) P\.lanternas = \[\{ room: id, r: R\.lanterna\.r\.slice\(\)/.test(ip) || !/for \(const q of p\.lanternas \|\| \[\]\)/.test(lz)) fails.push('a lanterna é do risco: a planta não passa a lanterna do risco, ou a luz de dentro não a lê (D-1245)'); }
 
+// 736. "a folha nobre pende da porta do mundo" (D-1283): só o sala3d.js diz que uma porta tem a folha de um povo (l.nobre) e só ele a vira — pelo
+// giro que o build3d.js deu à tábua naquele quadro (l.cur), que pergunta ao In.doorState —; o build3d.js esconde a tábua por essa marca, e a
+// marca sai quando a sala se vai: nenhuma porta com duas folhas, nenhuma sem nenhuma
+{ for (const f of files) if (f !== 'sala3d.js') (src[f] || []).forEach((l, k) => { if (/\.nobre\s*=(?!=)/.test(l.replace(/(^|\s)\/\/\s.*$/, '')) && /^(?:build3d|sala-|fachada3d|nobre3d|dentro3d|movel3d)/.test(f)) fails.push(`a folha nobre pende da porta do mundo: ${f}:${k + 1} escreve a marca da folha nobre (D-1283)`); });
+  const b3 = (src['build3d.js'] || []).join('\n'), sa = (src['sala3d.js'] || []).join('\n'); if (!/l\.fora = !!\(st && st\.state === 'arrombada'\); l\.m\.visible = !l\.fora && !l\.nobre;/.test(b3)) fails.push('a folha nobre pende da porta do mundo: o build3d.js não esconde a tábua onde há uma folha nobre (D-1283)');
+  if (!/const larga = s => \{ if \(!s\) return; for \(const q of s\.portas \|\| \[\]\) q\.l\.nobre = false;/.test(sa) || !/folhas\[0\]\.rotation\.y = l\.f\.yaw \+ l\.cur;/.test(sa) || /doorState/.test(sa)) fails.push('a folha nobre pende da porta do mundo: o sala3d.js não devolve a tábua ao largar a sala, ou não vira a folha pelo giro do build3d.js (D-1283)'); }
+
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);

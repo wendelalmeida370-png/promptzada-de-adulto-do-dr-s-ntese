@@ -53,7 +53,7 @@
         if (Math.abs(off(A) + w.t / 2) > 0.12 || Math.abs(off(B) + w.t / 2) > 0.12) continue; const u0 = Math.max(-F.len / 2, Math.min(al(A), al(B))), u1 = Math.min(F.len / 2, Math.max(al(A), al(B))); if (u1 - u0 < 0.05) continue; cover += u1 - u0;
         const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1;
         for (const h of p.holes) { if (h.wall !== w.id) continue; const q = loc(w.a[0] + (w.b[0] - w.a[0]) * h.at / L, w.a[1] + (w.b[1] - w.a[1]) * h.at / L); const u = al(q); if (u + h.w / 2 < -F.len / 2 + 0.02 || u - h.w / 2 > F.len / 2 - 0.02) continue;
-          F.vaos.push({ tipo: h.kind === 'janela' ? 'janela' : h.kind === 'vao' ? 'vao' : 'porta', u0: u - h.w / 2, u1: u + h.w / 2, y0: h.sill || 0, y1: (h.sill || 0) + h.h, rua: !!w.outer, porta: h.door }); } }
+          F.vaos.push({ tipo: h.kind === 'janela' ? 'janela' : h.kind === 'vao' ? 'vao' : 'porta', u0: u - h.w / 2, u1: u + h.w / 2, y0: h.sill || 0, y1: (h.sill || 0) + h.h, rua: !!w.outer, porta: h.door, grade: h.kind === 'grade' }); } }
       F.vaos.sort((a, c) => a.u0 - c.u0); F.aberto = cover < F.len * 0.5; }
     const itens = p.items.filter(it => it.room === m.id && it.lv === m.lv).map(it => { const q = loc(it.x, it.z); const def = G.Interiors.ITEMS[it.kind]; return { id: it.id, kind: it.kind, as: (def && def.as) || it.kind, x: q[0], y: it.y || 0, z: q[1], ry: (it.ry || 0) - yaw, w: it.w, d: it.d, h: it.h, it }; });
     const mt = G.Nobre3D ? G.Nobre3D.materia(b) : { precioso: 'tinta' }; const lk = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : { rico: 0 };
@@ -123,7 +123,7 @@
   // building builds with it too (js/fachada3d.js): a side may say its neighbours (viz: [left, right] names or null) and its corners
   // (cantos: [left, right], 1 the corner of a room, −1 one that comes out, 0 none)
   Sa.obra = function (povo, S, o) {
-    o = o || {}; const N = G.Nobre3D; const matOf = o.mat || N.mat; const ob = { povo, S, fila: [], falta: new Set(), toma: new Set(), malhas: new Map(), inst: new Map(), geos: [], grp: null, custo: { chamadas: 0, tri: 0 }, pronto: false, erro: null, lod: o.lod | 0, panos: [], luz: [], ms: 0, fatia: 0 };
+    o = o || {}; const N = G.Nobre3D; const matOf = o.mat || N.mat; const ob = { povo, S, fila: [], falta: new Set(), toma: new Set(), malhas: new Map(), inst: new Map(), geos: [], grp: null, custo: { chamadas: 0, tri: 0 }, pronto: false, erro: null, lod: o.lod | 0, panos: [], luz: [], portas: new Map(), ms: 0, fatia: 0 };
     const MOL = new Map(), SOM = {}; const viz = (F, k) => { const n = F.viz ? F.viz[k] : (VIZ[F.lado] || [])[k]; const V = n && S.lados[n]; return V && !V.aberto ? V : null; }; const canto = (F, k) => (F.cantos ? F.cantos[k] : viz(F, k) ? 1 : 0);
     const lado = f => (typeof f === 'string' ? S.lados[f] : f); const pt = (F, u, y, s) => [F.o[0] + F.u[0] * u + F.n[0] * s, (F.y || 0) + y, F.o[1] + F.u[1] * u + F.n[1] * s];
     const nor = (F, a, y, s) => [F.u[0] * a + F.n[0] * s, y, F.u[1] * a + F.n[1] * s];
@@ -291,6 +291,13 @@
     K.pano = function (q) { q = q || {}; const T = pinta(q); if (!T) return false; const cor = linCor(q.cor), w = q.w || (T.mural ? T.mural.m[0] : 1), h = q.h || (T.mural ? T.mural.m[1] : 2), c = Math.cos(q.ry || 0), s = Math.sin(q.ry || 0), am = q.ondas === undefined ? 0.03 : q.ondas, dob = q.dobras === undefined ? 0.025 : q.dobras; const fz = S.dado(ob.panos.length + 40) * 6.28;
       ob.panos.push(1); return faz(() => { const M = malha(T.set, 'trama', true); M.pano = true; M.w = M.w || []; const nu = Math.max(6, Math.ceil(w / 0.14)), nv = Math.max(5, Math.ceil(h / 0.25)); const uv = T.mural ? T.mural.uv : T.trim ? [0, T.trim.v[0], w / T.trim.len, T.trim.v[1]] : [0, 0, w / T.tile.m[0], h / T.tile.m[1]];
         M.grade(nu + 1, nv + 1, (i, j) => { const a = i / nu, b = j / nv, lx = (a - 0.5) * w, f = Math.sin(lx / 0.24 + fz) * dob * (0.4 + 0.6 * (1 - b)), fx = Math.cos(lx / 0.24 + fz) * dob / 0.24 * (0.4 + 0.6 * (1 - b)); M.w.push(am * (1 - b) * (1 - b), lx * 1.7 + fz, s, c); const n = [-fx, 0, 1], l = Math.hypot(fx, 1); return [[(q.x || 0) + lx * c + f * s, (q.y || 0) - h * (1 - b), (q.z || 0) - lx * s + f * c], [(n[0] * c + n[2] * s) / l, 0, (-n[0] * s + n[2] * c) / l], mix(uv[0], uv[2], a), mix(uv[1], uv[3], b), 0.9 + 0.1 * f / dob]; }, null, cor); }); };
+    // (the leaf of a door of the room, in the place of the planks' — D-1283 —: nome, a slab carved on both faces, in any frame: it is fitted to
+    // the opening by its box. A wide opening has two of them, one on each jamb. The world turns them: Sa.entra hangs them, Sa.step. K.portas():
+    // every door of the room the recipe has not told, with the people's own leaves — the great ones' (porta-folha, the outside's), the inner
+    // ones' (folha-dentro) —; false: the room's doors stay the planks')
+    K.porta = function (v, nome, q) { if (!v || v.porta === undefined || v.porta === null || v.tipo !== 'porta' || v.grade || !acha('modelo', nome)) return false; const w = v.u1 - v.u0; ob.portas.set(v.porta, { nome, duas: q && q.duas !== undefined ? !!q.duas : w > 1.7, w, h: v.y1 - v.y0 }); return true; };
+    K.portas = function (q) { if (q === false) { ob.semPortas = true; return true; } if (ob.semPortas) return false; const tem = nm => (N.modelo(povo, nm) ? nm : null), dentro = tem((q && q.folha) || 'folha-dentro'), grande = tem((q && q.grande) || 'porta-folha') || dentro; let n = 0;
+      for (const F of Object.values(S.lados)) for (const v of F.vaos) { if (ob.portas.has(v.porta)) continue; const nm = v.u1 - v.u0 > 1.7 ? grande : dentro; if (nm && K.porta(v, nm)) n++; } return n > 0; };
     // (the sun that comes in: through the windows of the sides told — all of them that have any)
     K.fachos = function (q) { q = q || {}; ob.fachos = { lados: q.lados || Object.keys(S.lados), k: q.k === undefined ? 1 : q.k }; return true; };
 
@@ -299,7 +306,7 @@
 
     // ------------------------------ the work ------------------------------
     // (after the recipe: its work in order, then each mesh made, then each model's instances; the pictures handed to the card one a slice)
-    let fase = 0, it = null, minst = null; const THREE = TR(); const G0 = () => { if (!ob.grp) { const g = ob.grp = new THREE.Group(); g.name = 'sala'; g.matrixAutoUpdate = false; g.matrix.makeRotationY(S.yaw || 0); g.matrix.setPosition(S.o[0], S.o[1], S.o[2]); g.matrixWorldNeedsUpdate = true; } return ob.grp; };
+    let fase = 0, it = null, minst = null, mport = null; const THREE = TR(); const G0 = () => { if (!ob.grp) { const g = ob.grp = new THREE.Group(); g.name = 'sala'; g.matrixAutoUpdate = false; g.matrix.makeRotationY(S.yaw || 0); g.matrix.setPosition(S.o[0], S.o[1], S.o[2]); g.matrixWorldNeedsUpdate = true; } return ob.grp; };
     const branca = g => { if (!g.attributes.color) { const n = g.attributes.position.count, c = new Uint8Array(n * 3).fill(255); g.setAttribute('color', new THREE.BufferAttribute(c, 3, true)); } return g; }; // (the contact shade is in the vertex's colour, and every noble mesh of a room reads it: a model has none — white)
     const pic = m => { const R = G.Realm && G.Realm.renderer && G.Realm.renderer(); if (R && R.initTexture) for (const k of ['map', 'normalMap', 'aoMap']) if (m[k]) R.initTexture(m[k]); };
     const pe = m => { m.receiveShadow = true; if (o.sombra) o.sombra(m, m.castShadow); m.matrixAutoUpdate = false; G0().add(m); ob.custo.chamadas++; };
@@ -309,11 +316,20 @@
       if (M.pano) { g.attributes.position.setUsage(THREE.DynamicDrawUsage); ob.panos.push({ g, base: new Float32Array(M.P), w: M.w }); } if (o.prova) (ob.dados = ob.dados || []).push(M); }
     function instPronta(I) { const g = N.geo(povo, I.nome, I.lod === undefined ? ob.lod : I.lod), D = N.modelo(povo, I.nome); if (!g) return; branca(g); const mt = matOf(povo, D.set, { corte: I.corte, precioso: S.precioso, dupla: !!D.duplo, vcor: true }); if (!mt) { ob.falta.add('figuras:' + D.set); return; } pic(mt);
       const m = new THREE.InstancedMesh(g, mt, I.list.length); const MT = new THREE.Matrix4(), CL = new THREE.Color(); I.list.forEach((q, k) => { MT.fromArray(q.m); m.setMatrixAt(k, MT); if (I.cor) m.setColorAt(k, CL.setRGB(q.cor[0], q.cor[1], q.cor[2])); }); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); m.name = 'sala:' + I.nome; m.castShadow = true; pe(m); I.m = m; ob.custo.tri += g.index.count / 3 * I.list.length; }
+    // (a door's leaves, each on its own pivot — the hinge —, not hung yet: Sa.entra. A model told as one face — its box all on +z, as the
+    // outside's leaves, laid on their wall — is a leaf's front: its back is its mirror, and between the two the leaf's own edge, as deep as the
+    // face's rim, in the colour the picture has there)
+    const costas = B => B[2] > -1e-3;
+    function beirada(g, B) { const p = g.attributes.position, u = g.attributes.uv; let e = 0, k = 0; for (let i = 0; i < p.count; i++) if (p.getX(i) < B[0] + 2e-3 && p.getZ(i) > e) { e = p.getZ(i); k = i; } const q = new THREE.BoxGeometry(B[3] - B[0], B[4] - B[1], 2 * e, 1, 1, 1); q.translate((B[0] + B[3]) / 2, (B[1] + B[4]) / 2, 0); q.setIndex(new THREE.BufferAttribute(q.index.array.slice(0, 24), 1));
+      const U = q.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, u.getX(k), u.getY(k)); q.clearGroups(); ob.geos.push(q); return branca(q); } // (a box's first four sides: +x, −x, +y, −y — the faces are the model's)
+    function portaPronta(P) { const g = N.geo(povo, P.nome, ob.lod), D = N.modelo(povo, P.nome); if (!g) return; branca(g); const mt = matOf(povo, D.set, { corte: 'olho', precioso: S.precioso, dupla: !!D.duplo, vcor: true }); if (!mt) { ob.falta.add('figuras:' + D.set); return; } pic(mt); P.box = D.box; P.folhas = []; const face = costas(D.box), aro = face ? beirada(g, D.box) : null;
+      const poe = (gz, geo, vira) => { const m = new THREE.Mesh(geo, mt); m.name = 'sala:' + P.nome + (geo === aro ? '/aro' : ''); m.castShadow = m.receiveShadow = true; m.userData.vira = vira; if (o.sombra) o.sombra(m, true); gz.add(m); ob.custo.chamadas++; ob.custo.tri += geo.index.count / 3; };
+      for (let k = 0; k < (P.duas ? 2 : 1); k++) { const gz = new THREE.Group(); poe(gz, g, 1); if (face) { poe(gz, g, -1); poe(gz, aro, 1); } P.folhas.push(gz); } }
     ob.anda = function (ms) { if (ob.pronto) return true; const t0 = performance.now(); let q; do {
-        if (fase === 0) { if (ob.fila.length) ob.fila.shift()(); else { fase = 1; ob.panos = []; it = [...ob.malhas.values()]; minst = [...ob.inst.values()]; } }
-        else if (it.length) malhaPronta(it.shift()); else if (minst.length) instPronta(minst.shift()); else { G0(); ob.pronto = true; }
+        if (fase === 0) { if (ob.fila.length) ob.fila.shift()(); else { fase = 1; ob.panos = []; it = [...ob.malhas.values()]; minst = [...ob.inst.values()]; mport = [...ob.portas.values()]; } }
+        else if (it.length) malhaPronta(it.shift()); else if (minst.length) instPronta(minst.shift()); else if (mport.length) portaPronta(mport.shift()); else { G0(); ob.pronto = true; }
         q = performance.now() - t0; } while (!ob.pronto && q < ms); ob.ms += q; ob.fatia = Math.max(ob.fatia, q); return ob.pronto; };
-    ob.nivel = function (k) { k = k | 0; if (k === ob.lod) return; ob.lod = k; for (const I of ob.inst.values()) if (I.m && I.lod === undefined) { const g = N.geo(povo, I.nome, k); if (g) { ob.custo.tri += (g.index.count - I.m.geometry.index.count) / 3 * I.list.length; I.m.geometry = branca(g); } } };
+    ob.nivel = function (k) { k = k | 0; if (k === ob.lod) return; ob.lod = k; for (const I of ob.inst.values()) if (I.m && I.lod === undefined) { const g = N.geo(povo, I.nome, k); if (g) { ob.custo.tri += (g.index.count - I.m.geometry.index.count) / 3 * I.list.length; I.m.geometry = branca(g); } } for (const P of ob.portas.values()) if (P.folhas) { const g = N.geo(povo, P.nome, k); if (g) for (const gz of P.folhas) for (const m of gz.children) if (!/aro$/.test(m.name)) { ob.custo.tri += (g.index.count - m.geometry.index.count) / 3; m.geometry = branca(g); } } };
     ob.quadro = function (rdt, perto) { if (perto && ob.panos.length) { const t = performance.now() / 1000; for (const p of ob.panos) { const A = p.g.attributes.position, a = A.array, w = p.w; for (let i = 0, j = 0, k = 0; i < a.length; i += 3, j += 4, k++) { const d = w[j] * (Math.sin(t * 0.9 + w[j + 1]) + 0.5 * Math.sin(t * 1.7 + w[j + 1] * 0.6)); a[i] = p.base[i] + w[j + 2] * d; a[i + 2] = p.base[i + 2] + w[j + 3] * d; } A.needsUpdate = true; } } if (ob.ar) ob.ar.quadro(rdt, perto); };
     ob.larga = function () { if (ob.grp && ob.grp.parent) ob.grp.parent.remove(ob.grp); for (const g of ob.geos) g.dispose(); for (const I of ob.inst.values()) if (I.m) I.m.dispose(); if (ob.ar) ob.ar.larga(); ob.geos = []; ob.fila = []; ob.grp = null; };
     return ob;
@@ -412,9 +428,9 @@ void main() {
   Sa.due = function (o) { if (!nobre(o.b) || !Sa.rooms(o.b, o.p).length || !G.Nobre3D.want(Sa.povoDe(o.b))) return false; const sig = Sa.sigOf(o.b); if (o.salaErro === sig) return false; if (o.salaN && o.salaN.sig === sig) return !o.salaN.inteira; return !o.sala || o.sala.sig !== sig; };
   // (does the noble room draw this piece of the plan — then the boxes and the models of the furniture leave it out: K.toma, K.item)
   Sa.owns = (o, it) => { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); return !!(s && s.toma.has(it.id)); };
-  const larga = s => { if (!s) return; for (const ob of s.obras) ob.larga(); if (s.grp && s.grp.parent) s.grp.parent.remove(s.grp); };
+  const larga = s => { if (!s) return; for (const q of s.portas || []) q.l.nobre = false; s.portas = null; for (const ob of s.obras) ob.larga(); if (s.grp && s.grp.parent) s.grp.parent.remove(s.grp); };
   // (a room's work begun: its recipe run — S told, K given —, nothing made yet)
-  Sa.comeca = function (b, p, m, o) { const S = Sa.sala(b, p, m), ob = Sa.obra(S.povo, S, o); Sa.receita(S.povo, m.fn)(S, ob.K); return ob; };
+  Sa.comeca = function (b, p, m, o) { const S = Sa.sala(b, p, m), ob = Sa.obra(S.povo, S, o); Sa.receita(S.povo, m.fn)(S, ob.K); ob.K.portas(); return ob; };
   const VIDA = new Map(); // (the insides with noble rooms, by the building: for who waits to look)
   Sa.make = function (o) {
     VIDA.set(o.b.id, o);
@@ -427,9 +443,15 @@ void main() {
     if (!bom) { larga(o.salaN); o.salaN = null; o.salaErro = sig; } // (counted by tryRun; the inside as before, not tried again until something changes)
   };
   // (the furniture has just been made without what the new rooms draw: the new ones in, the old ones out)
-  Sa.entra = function (o) { const s = o.salaN; if (!s || !s.inteira) return; larga(o.sala); o.sala = s; o.salaN = null; o.grp.add(s.grp); };
+  Sa.entra = function (o) { const s = o.salaN; if (!s || !s.inteira) return; larga(o.sala); o.sala = s; o.salaN = null; pendura(o, s); o.grp.add(s.grp); };
+  // (the noble leaves on the hinges of the doors build3d turns — its planks' out of sight while they hang there: l.nobre —: the first jamb's as the
+  // planks' leaf stands, the second's from the other jamb, facing it. A door between two noble rooms: the first room's that told it)
+  function pendura(o, s) { s.portas = []; for (const ob of s.obras) for (const [id, P] of ob.portas) { const l = P.folhas && (o.leaves || []).find(q => q.f.id === id); if (!l || l.nobre) continue; const f = l.f, B = P.box, lw = (f.w - 0.03) / P.folhas.length, sx = lw / (B[3] - B[0]), sy = (f.h - 0.02) / (B[4] - B[1]);
+      P.folhas.forEach((gz, k) => { const z = gz.children.length > 1 ? 0 : -(B[2] + B[5]) / 2; for (const m of gz.children) { m.scale.set(sx, sy, m.userData.vira); m.position.set(0.015 - B[0] * sx, 0.01 - B[1] * sy, z); } gz.position.set(f.at[0] + (k ? Math.cos(f.yaw) * f.w : 0), f.at[1], f.at[2] - (k ? Math.sin(f.yaw) * f.w : 0)); s.grp.add(gz); }); l.nobre = true; l.m.visible = false; s.portas.push({ l, folhas: P.folhas }); } gira(s); }
+  // (as the world has the door: build3d's own turn of it this frame; a door broken in has no leaf in its frame)
+  const gira = s => { for (const { l, folhas } of s.portas || []) { folhas[0].rotation.y = l.f.yaw + l.cur; if (folhas[1]) folhas[1].rotation.y = l.f.yaw + Math.PI - l.cur; for (const gz of folhas) gz.visible = !l.fora; } };
   Sa.step = function (o, rdt) {
-    const s = o.sala; if (!s) return; if (!nobre(o.b)) { Sa.drop(o); o.itemsDue = true; return; }
+    const s = o.sala; if (!s) return; if (!nobre(o.b)) { Sa.drop(o); o.itemsDue = true; return; } gira(s);
     const perto = o.lod === 0, v = G.Possess && G.Possess.body && G.Possess.body(); const aqui = !v || v.inside === o.b.id; if (aqui) AR = null;
     // (the hall the eye is in — or the nearest of them — is the one its gold and its marble reflect: Nobre3D's photograph of it)
     if (perto && G.Nobre3D.sonda) { const e = G.Realm.camera().position; let q = null, d0 = 1e9; for (const { S } of s.obras) { const X = e.x - S.o[0], Z = e.z - S.o[2], c = Math.cos(S.yaw), t = Math.sin(S.yaw); const d = Math.hypot(Math.max(0, Math.abs(X * c - Z * t) - S.W / 2), Math.max(0, Math.abs(X * t + Z * c) - S.D / 2)); if (d < d0) { d0 = d; q = S; } } if (q) G.Nobre3D.sonda(o, q); }
