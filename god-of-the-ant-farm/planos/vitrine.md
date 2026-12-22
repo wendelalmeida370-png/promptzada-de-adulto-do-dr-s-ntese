@@ -189,7 +189,8 @@ A crítica olha as fotos do jogo — nunca o que o autor diz — e reprova por q
 
 ## 9. A direção de arte, povo por povo
 
-As referências (o que existia, com as fontes) estão no `levantamentos/interiores3-D-referencias.md` (§2). As alturas são do chão do
+As referências (o que existia, com as fontes) estão no `levantamentos/interiores3-D-referencias.md` (§2). As peças de cada povo, com o corte do
+salão e as medidas: [`vitrine-pecas.md`](vitrine-pecas.md). As alturas são do chão do
 salão (9,4 m). Os nomes das peças do pacote são os mesmos em todo povo: `trono`, `estrado` (as peças do estrado), `coluna` (inteira, ou
 `base`, `fuste`, `capitel`), `estatua`, `braseiro`, `lampadario`, `banco-corte`, `mesa-conselho`, `cadeira-alta`; e os do povo.
 
