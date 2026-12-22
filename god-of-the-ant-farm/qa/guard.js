@@ -2095,7 +2095,7 @@ for (const f of files) { if (f === 'movel3d.js' || MOVELIB.test(f)) continue; (s
   if (!fs.existsSync(path.join(root, 'arte', 'tex_alta.py'))) fails.push('as texturas altas: falta o arte/tex_alta.py que as faz (D-770)');
   if (!/<script src="js\/tex3d-alta\.js"><\/script>/.test(html)) fails.push('as texturas altas: o index.html sem o manifesto js/tex3d-alta.js (D-772)');
   if (/<script src="js\/tex3d-alta-/.test(html)) fails.push('as texturas altas: um arquivo de material no index.html — carregaria no começo do jogo, também no celular (só o G.Ground3D o pede, na Alta e na Ultra: D-772)');
-  const data = fs.readdirSync(dir).filter(f => TEXA.test(f)); let tot = 0; const names = new Set(mats.map(x => x.n));
+  const data = fs.readdirSync(dir).filter(f => /^tex3d-alta-.+\.js$/.test(f)); let tot = 0; const names = new Set(mats.map(x => x.n));
   for (const f of data) { const sz = fs.statSync(path.join(dir, f)).size; tot += sz; const n = f.slice('tex3d-alta-'.length, -3);
     if (sz > 15e6) fails.push(`as texturas altas: js/${f} tem ${(sz / 1e6).toFixed(1)} MB — passa dos 15 MB de um arquivo (D-772)`);
     if (!names.has(n)) fails.push(`as texturas altas: js/${f} não está no manifesto js/tex3d-alta.js (D-770)`);
