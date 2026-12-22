@@ -46,7 +46,7 @@ const HOURS = (process.env.HOURS || '10,21.5').split(',').map(Number); const CAM
   await page.waitForFunction(ids => { const N = G.Nobre3D; if (!N || !N.on()) return true; let all = true; for (const id of ids) { const v = G.Sala3D.povoDe(G.S.buildings.get(id)); if (N.FEITOS.includes(v) && !N.want(v)) all = false; } return all; }, info.cases.map(c => c.id), { polling: 200, timeout: 120000 }).catch(() => errs.push('o pacote da arte nobre não chegou'));
   for (const c of info.cases) for (const hour of HOURS) {
     await page.setViewportSize(SMALL);
-    const st = await page.evaluate(o => {
+    const st = await page.evaluate(async o => {
       window.dispatchEvent(new Event('resize'));
       const S = G.S, In = G.Interiors, Sp = G.Space, TL = Sp.TILE; const b = S.buildings.get(o.id); const p = Sp.planNow(b); const body = S.villagers.get(window.__body);
       const th = p.items.find(it => /^trono/.test(it.kind)); const room = p.rooms.find(m => th && m.id === th.room) || p.rooms.find(m => m.fn === 'trono') || p.rooms[0]; const lv = room.lv; const l = p.levels.find(q => q.lv === lv);
@@ -62,7 +62,8 @@ const HOURS = (process.env.HOURS || '10,21.5').split(',').map(Number); const CAM
       G.Avatar.attach(body, 0); G.Cam3D.attach(G.Avatar.pos(), 0); S.time = o.hour / 24; if (G.Atmos.flush) G.Atmos.flush();
       const LZ = G.Luz3D, b0 = LZ ? LZ.BUDGET : 0; if (LZ) LZ.BUDGET = 400; let nf = 0;
       const baked = () => { const q = LZ && LZ.state ? LZ.state(b.id) : null; return !LZ || !!(q && q.sig && !q.jsig); };
-      try { while (nf < o.frames && (nf < 24 || !baked() || !(G.Sala3D && G.Sala3D.pronta ? G.Sala3D.pronta(b, p) : true))) { G.Main.frameFor(33); nf++; } } finally { if (LZ) LZ.BUDGET = b0; }
+      // (a breath between the frames: the pictures of a pack are opened by the page, never inside one long call — T-2403)
+      try { while (nf < o.frames && (nf < 24 || !baked() || !(G.Sala3D && G.Sala3D.pronta ? G.Sala3D.pronta(b, p) : true))) { G.Main.frameFor(33); nf++; if (nf % 4 === 0) await new Promise(r => setTimeout(r, 15)); } } finally { if (LZ) LZ.BUDGET = b0; }
       window.__shot = { id: b.id, lv, r, door, th: [tx, tz], at, along, h: l ? l.h : 3, nf, baked: baked(), nobre: G.Sala3D && G.Sala3D.pronta ? G.Sala3D.pronta(b, p) : null, rooms: p.rooms.map(m => m.fn) };
       // (a chuva não cai debaixo de um teto, L-2490: com o temporal posto só no desenho, as gotas — os riscos do FX3D — dentro da sala)
       { const w = S.weather || (S.weather = {}), r0 = w.rain; w.rain = 0.9; try { for (let k = 0; k < 3; k++) G.Main.frameFor(33); } finally { w.rain = r0; }
