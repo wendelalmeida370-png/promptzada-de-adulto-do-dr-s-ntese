@@ -36,6 +36,7 @@ const fails = []; const ok = (name, cond, info) => { console.log(`${cond ? 'PASS
     await page.addInitScript(() => { window.requestAnimationFrame = () => 0; try { localStorage.clear(); } catch (e) { } });
     await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     await page.goto('file://' + path.join(ROOT, 'index.html')); await page.waitForTimeout(800);
+    await page.waitForFunction(() => !(window.G && G.Movel3D && G.Movel3D.wantAll) || G.Movel3D.wantAll(), null, { polling: 200 }); // (the models' packs in before an inside is photographed: T-2164)
     await page.addScriptTag({ path: path.join(ROOT, 'worlds', 'metropole.js') });
     const minF = await page.evaluate(() => { const d = document.createElement('div'); d.style.fontSize = '3px'; d.textContent = 'x'; document.body.appendChild(d); const f = parseFloat(getComputedStyle(d).fontSize); d.remove(); return f; });
     await page.evaluate(([phone]) => {
