@@ -1,0 +1,220 @@
+'use strict';
+// ============================================================
+//  O passeio — the tour of the palaces (D-1241 to D-1243). Any
+//  world with a palace standing can be walked through as an
+//  exhibition: a small bar over the body's screen names the
+//  palace one is at — its people, its town, who rules from it —,
+//  steps to the one before and the one after, and to each of its
+//  places (the façade, the hall of the throne, the council, the
+//  audience, the banquet, the court, a chamber); and the film
+//  shows it all by itself, the eye flying through each hall.
+//   · Pa.sedes(): the palaces of this world, by people;
+//   · Pa.lugares(b): the places of one, from its plan;
+//   · Pa.ponto(b, id): where one stands to see a place, and the
+//     way one looks (only read: the plan, the map of the feet);
+//   · Pa.vai(k, id), Pa.visita(b, id): the god goes there;
+//   · Pa.filme(on): the film — Pa.planos(b) its shots.
+//  Whose body: who rules from that seat, or one of the house, or
+//  of the town (Possess.can) — the god goes from one to another as
+//  from any body to another (Modes.switchTo), and its own hand
+//  sets the body down at the place (Possess.pousa): nothing else
+//  of the world is touched, and none of this draws on any chance.
+//  The day and the night at a touch only in the exhibition world
+//  (worlds/vitrine.js: G.mod('vitrine')), as the photo mode does.
+// ============================================================
+(function (G) {
+  const Pa = G.Passeio = { on: false, k: 0, onde: 'fora' };
+  const SEDE = /^(palacio|grande_palacio|palacio_colossal)$/;
+  const ORDEM = ['egipcio', 'grego', 'romano', 'asteca', 'nordico', 'classico'];
+  // (the places worth the walk, in the order one would show a house in; the rest of the plan — the kitchen, the guards — one finds on foot)
+  const NOMES = { patio: 'Pátio', trono: 'Salão do trono', conselho: 'Conselho', audiencia: 'Audiência', banquete: 'Banquete', vestibulo: 'Vestíbulo', aposento: 'Aposentos' };
+  const FRENTE = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
+  const TL = () => G.Space.TILE;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const povoDe = b => b.style || (b.ip && b.ip.c) || 'classico';
+
+  // ------------------------------ the palaces, and their places ------------------------------
+  Pa.sedes = function () {
+    const S = G.S; if (!S || !S.buildings) return []; const L = [];
+    for (const b of S.buildings.values()) if (b.built && SEDE.test(b.type) && G.Interiors.has(b)) L.push(b);
+    const o = b => { const k = ORDEM.indexOf(povoDe(b)); return k < 0 ? ORDEM.length : k; };
+    return L.sort((a, b) => o(a) - o(b) || a.w - b.w || a.id - b.id);
+  };
+  Pa.nome = function (b) {
+    const C = G.CIVS[povoDe(b)]; const n = G.BDEF[b.type].name; const set = G.S.settlements.get(b.set);
+    return { titulo: C ? `${n} ${C.sing[0].toLowerCase()}` : `${n} das primeiras cidades`, cidade: set ? set.name : '' };
+  };
+  const salaDe = (p, id) => { const L = p.rooms.filter(m => m.fn === id); return L.sort((a, c) => (c.r[2] - c.r[0]) * (c.r[3] - c.r[1]) - (a.r[2] - a.r[0]) * (a.r[3] - a.r[1]) || a.id - c.id)[0] || null; };
+  Pa.lugares = function (b) {
+    const p = G.Space.planNow(b); const L = [{ id: 'fora', nome: 'Fachada' }]; if (!p) return L;
+    for (const id in NOMES) if (salaDe(p, id)) L.push({ id, nome: NOMES[id] });
+    return L;
+  };
+  // a room in its own frame: the origin the middle of its floor (world metres), ez toward the street, ex across, its size
+  Pa.quadro = function (b, p, m) {
+    const ez = FRENTE[p.side] || FRENTE.S, ex = [ez[1], -ez[0]], r = m.r, l = p.levels.find(q => q.lv === m.lv) || { y: 0, h: 3 }; const T = TL();
+    const w = r[2] - r[0], d = r[3] - r[1]; const o = [b.x * T + (r[0] + r[2]) / 2, G.Space.plinth(b).y0 + l.y, b.y * T + (r[1] + r[3]) / 2];
+    const pt = (x, y, z) => [o[0] + ex[0] * x + ez[0] * z, o[1] + y, o[2] + ex[1] * x + ez[1] * z];
+    const loc = (x, z) => { const dx = b.x * T + x - o[0], dz = b.y * T + z - o[2]; return [dx * ex[0] + dz * ex[1], dx * ez[0] + dz * ez[1]]; };
+    return { o, ex, ez, W: Math.abs(w * ex[0] + d * ex[1]), D: Math.abs(w * ez[0] + d * ez[1]), H: l.h, pt, loc };
+  };
+  // what a room is looked at for: its throne, its table, its bed — else its middle
+  const FOCO = { trono: /^trono/, conselho: /^mesa/, audiencia: /^(trono|cadeira|mesa)/, banquete: /^(leito|mesa|triclinio)/, aposento: /^(cama|leito)/ };
+  function foco(p, m) {
+    const re = FOCO[m.fn]; let best = null, ba = 0;
+    if (re) for (const it of p.items) if (it.room === m.id && it.r && re.test(it.kind)) { const a = (it.r[2] - it.r[0]) * (it.r[3] - it.r[1]); if (a > ba) { ba = a; best = it; } }
+    return best ? { x: (best.r[0] + best.r[2]) / 2, z: (best.r[1] + best.r[3]) / 2, it: best } : { x: (m.r[0] + m.r[2]) / 2, z: (m.r[1] + m.r[3]) / 2, it: null };
+  }
+  // where one stands to see a place, and the way one looks (yaw: the body's, the world's plane). The façade: out before the entrance, as
+  // far as the front asks and nothing built in between; the throne's hall: by the way in, on the throne's own axis; another room: the free
+  // place of it farthest from what it is looked at for
+  Pa.ponto = function (b, id) {
+    const p = G.Space.planNow(b); if (!p) return null; const T = TL(), n = b.w * T; const f = FRENTE[p.side] || FRENTE.S;
+    if (id === 'fora') {
+      const S = G.S, W = G.W; const cx = b.x * T + n / 2, cz = b.y * T + n / 2; let best = null, bs = 1e9; const alvo = n * 0.62 + 5;
+      const livre = (X, Z) => { const x0 = cx + f[0] * n / 2, z0 = cz + f[1] * n / 2, d = Math.hypot(X - x0, Z - z0), k = Math.ceil(d / 1.5); let c = 0;
+        for (let i = 1; i < k; i++) { const tx = Math.floor((x0 + (X - x0) * i / k) / T), ty = Math.floor((z0 + (Z - z0) * i / k) / T); if (!W.inb(tx, ty)) return 9; const q = S.occ[W.idx(tx, ty)]; if (q && q !== b.id) { const o = S.buildings.get(q); if (o && !/^(square|road|well|farm|garden)$/.test(o.type)) c++; } } return c; };
+      for (let d = 3; d <= n * 1.1 + 12; d += 1) for (let s = -8; s <= 8; s += 1) {
+        const X = cx + f[0] * (n / 2 + d) - f[1] * s, Z = cz + f[1] * (n / 2 + d) + f[0] * s; const x = X / T, y = Z / T;
+        if (!W.inb(Math.floor(x), Math.floor(y)) || !W.walkableXY(x, y)) continue; const sc = Math.abs(d - alvo) + Math.abs(s) * 0.7 + livre(X, Z) * 6; if (sc < bs) { bs = sc; best = { x, y, yaw: Math.atan2(cz - Z, cx - X) }; } }
+      return best;
+    }
+    const m = salaDe(p, id); if (!m) return null; const F = foco(p, m); const C = G.Interiors.CELL; const lv = m.lv;
+    const livre = (x, z) => { for (const [dx, dz] of [[0, 0], [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]]) if (G.Interiors.cell(b, lv, x + dx, z + dz) !== C.FLOOR) return false; const ins = G.Space.indoor(b.x * T + x, b.y * T + z, lv, b.id); return !!(ins && ins.b === b && ins.walk && ins.shell); };
+    let best = null, bs = -1e9; const r = m.r;
+    for (let z = r[1] + 0.45; z <= r[3] - 0.45; z += 0.25) for (let x = r[0] + 0.45; x <= r[2] - 0.45; x += 0.25) {
+      const dx = x - F.x, dz = z - F.z, along = dx * f[0] + dz * f[1], side = Math.abs(dx * f[1] - dz * f[0]);
+      const sc = id === 'trono' ? along - side * 3 : Math.hypot(dx, dz); if (sc <= bs || !livre(x, z)) continue; bs = sc; best = { b: b.id, x, z, lv, yaw: Math.atan2(F.z - z, F.x - x) }; }
+    return best;
+  };
+  // whose body the god lives there: who rules from the seat; else one of its house, else the nearest grown one of the town who can be lived
+  // and sent (nobody in the middle of a work, a voyage, a sickbed); else the body of now
+  Pa.corpo = function (b) {
+    const S = G.S, me = G.Possess.body(); const pode = v => !!v && v.age >= 16 && ((me && v.id === me.id) || G.Possess.can(v).ok);
+    const l = G.Casa && G.Casa.lordOf ? G.Casa.lordOf(b) : null; if (pode(l)) return l; if (me && me.set === b.set) return me;
+    let best = null, bd = 1e9; for (const v of S.villagers.values()) { if (v.set !== b.set || !pode(v) || !G.Vg.canSend(v)) continue; const d = (v.home === b.id ? 0 : 1e4) + Math.hypot(v.x - b.x, v.y - b.y); if (d < bd || (d === bd && v.id < best.id)) { bd = d; best = v; } }
+    return best || me;
+  };
+
+  // ------------------------------ going there ------------------------------
+  let card = null, bar = null, sheet = null, sigBar = '', tCard = 0, chegou = null;
+  // (what the picture waits for behind the title: the people's art loaded and the light of the building's rooms baked — a few seconds at most, the
+  // switch's own limit)
+  const espera = b => { const N = G.Nobre3D, LZ = G.Luz3D; if (N && N.on && N.on() && N.want && !N.want(povoDe(b))) return true; const q = LZ && LZ.state && G.Possess.body() && G.Possess.body().inside === b.id ? LZ.state(b.id) : null; return !!(q && (!q.sig || q.jsig)); };
+  Pa.vai = function (k, id, o) {
+    const L = Pa.sedes(); if (!L.length) return false; k = ((k % L.length) + L.length) % L.length; const b = L[k]; id = id || 'fora';
+    let at = Pa.ponto(b, id); if (!at && id !== 'fora') { id = 'trono'; at = Pa.ponto(b, id); } if (!at) { id = 'fora'; at = Pa.ponto(b, id); } if (!at) return false;
+    const v = Pa.corpo(b); if (!v) return false;
+    at.espera = () => espera(b); at.chega = () => { titulo(null); if (o && o.chega) o.chega(); };
+    const M3 = G.Modes; const outro = Pa.on !== true || L[Pa.k] !== b || (o && o.titulo);
+    if (M3.state === 'INC') { if (outro) titulo(b); if (!M3.switchTo(v, at)) { titulo(null); return false; } }
+    else if (M3.state === 'GOD') { if (!M3.enter(v, at)) return false; chegou = at.chega; } // (the flight down from the god's view: once the eye is in the body)
+    else return false;
+    Pa.on = true; Pa.k = k; Pa.onde = id; Pa.b = b.id; sigBar = '';
+    if (G.Nobre3D && G.Nobre3D.want) { const nx = L[(k + 1) % L.length]; G.Nobre3D.want(povoDe(b)); if (nx !== b) G.Nobre3D.want(povoDe(nx)); } // (the next one's art on its way)
+    return true;
+  };
+  Pa.visita = function (b, id) { const k = Pa.sedes().indexOf(b); return k >= 0 && Pa.vai(k, id); };
+  Pa.comeca = function () { const L = Pa.sedes(); if (!L.length) { G.IncUI && G.Modes.is('INC') ? G.IncUI.toast('Nenhum palácio de pé neste mundo.') : G.UI.notice('Nenhum palácio de pé neste mundo ainda.', 'eye'); return false; } return Pa.vai(0, 'fora'); };
+  Pa.fim = function () { Pa.on = false; if (filme) Pa.filme(false); desenha(); };
+  Pa.vitrine = () => !!(G.S && G.mod('vitrine')); // (the exhibition world: the day and the night at a touch)
+  Pa.noite = () => { const t = G.S.time; return t < 0.25 || t > 0.79; };
+  Pa.hora = function () { if (!Pa.vitrine()) return; G.S.time = Pa.noite() ? 0.42 : 0.9; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
+  const passo = d => { const L = Pa.lugares(G.S.buildings.get(Pa.b)); const i = L.findIndex(q => q.id === Pa.onde); Pa.vai(Pa.k, L[(i + d + L.length) % L.length].id); };
+  G.worldHooks.push(() => { Pa.on = false; Pa.b = 0; filme = null; chegou = null; if (G.Modes && G.Modes.olho === olho) G.Modes.olho = null; tela(false); titulo(null); });
+
+  // ------------------------------ the film ------------------------------
+  // the eye through a palace by itself: each shot a path — the eye, what it looks at, the lens — over its seconds, in the frame of a room or
+  // of the building's front. A path that crosses something solid is moved to the side that is clear (Cam3D.solidAll: what is drawn)
+  let filme = null; const suave = t => t * t * (3 - 2 * t);
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  function limpo(e0, e1) { const C3 = G.Cam3D; if (!C3.solidAll) return true; const n = Math.max(2, Math.ceil(Math.hypot(e1[0] - e0[0], e1[1] - e0[1], e1[2] - e0[2]) / 0.25)); for (let i = 0; i <= n; i++) { const q = mix(e0, e1, i / n); for (const [x, y, z] of [[0, 0, 0], [0.25, 0, 0], [-0.25, 0, 0], [0, 0, 0.25], [0, 0, -0.25], [0, 0.2, 0]]) if (C3.solidAll(q[0] + x, q[1] + y, q[2] + z)) return false; } return true; }
+  const plano = (s, e0, e1, a0, a1, f0, f1, o) => Object.assign({ s, e0, e1, a0, a1, f0, f1: f1 === undefined ? f0 : f1 }, o || {});
+  Pa.planos = function (b) {
+    const p = G.Space.planNow(b); if (!p) return []; const T = TL(), n = b.w * T, f = FRENTE[p.side] || FRENTE.S, y0 = G.Space.plinth(b).y0; const out = [];
+    { const cx = b.x * T + n / 2, cz = b.y * T + n / 2; const P = (s, y, d) => { const X = cx + f[0] * (n / 2 + d) - f[1] * s, Z = cz + f[1] * (n / 2 + d) + f[0] * s; return [X, y0 + y, Z]; };
+      out.push(plano(7, P(-n * 0.42, 2.6, n * 0.5 + 5), P(0, 1.9, n * 0.22 + 4), P(0, n * 0.2, -n * 0.1), P(0, 3.2, -n * 0.05), 52, 46, { fora: 1 }));
+      out.push(plano(6, P(n * 0.75, n * 0.5, n * 0.55), P(n * 0.3, n * 0.62, n * 0.8), P(0, n * 0.12, -n * 0.45), P(0, n * 0.14, -n * 0.35), 50, 46, { fora: 1 })); }
+    const m = salaDe(p, 'trono');
+    if (m) { const Q = Pa.quadro(b, p, m), F = foco(p, m), t = Q.loc(F.x, F.z); const W = Q.W / 2, D = Q.D / 2, H = Q.H; const A = (x, y, z) => Q.pt(x, y, z); const tz = t[1], tx = t[0];
+      const lado = (fn, L) => { for (const x of L) { const [e0, e1] = fn(x); if (limpo(e0, e1)) return [e0, e1, x]; } const [e0, e1] = fn(L[0]); return [e0, e1, L[0]]; };
+      { const [e0, e1] = lado(x => [A(x, 1.65, D - 0.75), A(x * 0.6, 1.8, D - 0.75 - Q.D * 0.36)], [0, 0.5, -0.5, 1, -1]); out.push(plano(8, e0, e1, A(tx, H * 0.55, tz), A(tx, 1.7, tz), 66, 50)); }
+      { const [e0, e1] = lado(x => [A(x, 1.5, D - 1.3), A(x, 2.4, tz + 2.6)], [-W + 1.6, -W + 2.2, -W + 1.1, W - 1.6, W - 2.2, W - 1.1]); out.push(plano(7, e0, e1, A(tx, 2.2, tz - 0.2), A(tx, 1.6, tz), 56, 50)); }
+      { const [e0, e1] = lado(x => [A(x, 1.3, D * 0.5), A(-x, 1.5, D * 0.25)], [1.2, 0.8, 0.4, 0]); out.push(plano(6, e0, e1, A(tx, H * 0.7, tz), A(0, H + 1.5, -D * 0.2), 68, 74)); }
+      { const [e0, e1] = lado(x => [A(tx + x, 1.6, tz + 3.0), A(tx - x, 1.75, tz + 3.0)], [2, 1.4, 0.8]); out.push(plano(7, e0, e1, A(tx, 1.75, tz), A(tx, 1.55, tz), 44, 40)); }
+      { const [e0, e1] = lado(x => [A(x, 2.3, tz + 1.5), A(x, 2.6, tz + 2.6)], [0, 0.9, -0.9, 1.6, -1.6]); out.push(plano(6, e0, e1, A(0, 1.9, D), A(0, 2.6, D), 70, 64)); } }
+    for (const id of ['conselho', 'audiencia', 'banquete', 'patio']) { const q = salaDe(p, id); if (!q) continue; const Q = Pa.quadro(b, p, q), W = Q.W / 2, D = Q.D / 2; const F = foco(p, q), t = Q.loc(F.x, F.z);
+      let e = null; for (const [sx, sz] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { const a = Q.pt(sx * (W - 0.7), 1.9, sz * (D - 0.7)), c = Q.pt(sx * (W - 0.8), 2.2, sz * (D - 0.7) * 0.35); if (limpo(a, c)) { e = [a, c]; break; } }
+      if (e) out.push(plano(id === 'patio' ? 5 : 6, e[0], e[1], Q.pt(t[0], 1.2, t[1]), Q.pt(t[0], 1.4, t[1]), 72, 66, { sala: id })); }
+    return out;
+  };
+  Pa.filme = function (on) {
+    if (on === false) { if (!filme) return; filme = null; tela(false); if (G.Modes.olho === olho) G.Modes.olho = null; if (Pa.on) Pa.vai(Pa.k, Pa.onde === 'fora' ? 'fora' : Pa.onde); return; }
+    const L = Pa.sedes(); if (!L.length) return; filme = { k: Pa.on ? Pa.k : 0, n: 0, i: 0, t: 0, planos: null }; cena();
+  };
+  Pa.filmando = () => filme;
+  function cena() {
+    const fi = filme; if (!fi) return; const L = Pa.sedes(); if (fi.n >= L.length) { Pa.filme(false); return; }
+    tela(true);
+    const ok = Pa.vai(fi.k + fi.n, 'trono', { titulo: 1, chega: () => { if (filme !== fi) return; fi.planos = Pa.planos(L[(fi.k + fi.n) % L.length]); fi.i = 0; fi.t = 0; fi.sai = false; G.Modes.olho = olho; } });
+    if (!ok) { filme = null; tela(false); }
+  }
+  // (the eye of the frame, asked by the modes while the film runs — modes.js: true, the camera placed)
+  function olho(rdt, cam) {
+    const fi = filme; if (!fi || !fi.planos) return false; G.Cam3D.solta();
+    if (!fi.planos.length) { G.Modes.olho = null; fi.n++; cena(); return false; }
+    let q = fi.planos[fi.i]; fi.t += rdt; if (fi.t >= q.s && fi.i + 1 < fi.planos.length) { fi.i++; fi.t = 0; q = fi.planos[fi.i]; }
+    if (fi.t >= q.s && !fi.sai) { fi.sai = true; fi.n++; cena(); if (filme !== fi) return false; } // (the last shot's end held in the dark while the next palace comes)
+    const k = suave(G.clamp(fi.t / q.s, 0, 1)); const e = mix(q.e0, q.e1, k), a = mix(q.a0, q.a1, k);
+    cam.position.set(e[0], e[1], e[2]); cam.fov = G.lerp(q.f0, q.f1, k); cam.near = q.fora ? 0.3 : 0.08; cam.far = 1600; cam.updateProjectionMatrix(); cam.lookAt(a[0], a[1], a[2]);
+    if (sheet) sheet.style.opacity = Math.max(0, 1 - Math.min(fi.t, q.s - fi.t) / 0.22).toFixed(2); // (a blink of dark between two shots)
+    return true;
+  }
+  Pa.olho = olho;
+
+  // ------------------------------ the screen ------------------------------
+  const root = () => document.getElementById('inc-root');
+  function monta() {
+    const r = root(), hud = document.getElementById('inc-hud'); if (!r || !hud || bar) return;
+    bar = document.createElement('div'); bar.className = 'ps-bar panel hidden';
+    bar.innerHTML = `<button class="ps-b" data-p="ant" title="Palácio anterior" aria-label="Palácio anterior">‹</button><div class="ps-mid"><div class="ps-tit"></div><div class="ps-chips"></div></div><button class="ps-b" data-p="prox" title="Próximo palácio" aria-label="Próximo palácio">›</button>`;
+    hud.appendChild(bar);
+    bar.addEventListener('mousedown', e => e.stopPropagation());
+    bar.addEventListener('click', e => { const t = e.target.closest('[data-p],[data-l]'); if (!t) return; e.stopPropagation(); if (G.Audio) G.Audio.play('click');
+      if (t.dataset.l) { Pa.vai(Pa.k, t.dataset.l); return; }
+      const p = t.dataset.p; if (p === 'ant') Pa.vai(Pa.k - 1, 'fora'); else if (p === 'prox') Pa.vai(Pa.k + 1, 'fora'); else if (p === 'hora') Pa.hora(); else if (p === 'filme') Pa.filme(true); else if (p === 'fim') Pa.fim(); });
+    card = document.createElement('div'); card.className = 'ps-card hidden'; r.appendChild(card);
+    sheet = document.createElement('div'); sheet.className = 'ps-film hidden'; r.appendChild(sheet);
+    const sai = e => { if (!filme) return; e.stopPropagation(); e.preventDefault(); Pa.filme(false); };
+    card.addEventListener('click', sai); sheet.addEventListener('click', sai); card.addEventListener('touchend', sai); sheet.addEventListener('touchend', sai);
+  }
+  // the title over the dark, while the hall is made behind it
+  function titulo(b) {
+    monta(); if (!card) return; if (!b) { card.classList.add('sai'); tCard = 0.8; return; }
+    const N = Pa.nome(b); const r = G.Casa && G.Casa.lordOf ? G.Casa.lordOf(b) : null;
+    card.className = 'ps-card'; tCard = 0; card.innerHTML = `<i></i><b>${esc(N.titulo)}</b><span>${esc(N.cidade)}${r ? ` · onde governa ${esc(r.name)}` : ''}</span><i></i>`;
+  }
+  const tela = on => { monta(); const r = root(); if (r) r.classList.toggle('ps-on-film', !!on); if (sheet) { sheet.classList.toggle('hidden', !on); sheet.style.opacity = 0; } };
+  function desenha() {
+    monta(); if (!bar) return; const vis = Pa.on && !filme && G.Modes.inc() && !G.IncUI.hudOff(); const r = root(); r.classList.toggle('ps-on', vis);
+    const b = vis ? G.S.buildings.get(Pa.b) : null; if (vis && !b) { Pa.on = false; return; }
+    const sig = vis ? [Pa.b, Pa.onde, Pa.vitrine() ? (Pa.noite() ? 'n' : 'd') : '-', G.Input3D.device].join('|') : ''; if (sig === sigBar) return; sigBar = sig;
+    bar.classList.toggle('hidden', !vis); if (!vis) return; const N = Pa.nome(b), n = Pa.sedes().length;
+    const k = a => (G.Input3D.device === 'touch' ? '' : `<kbd>${esc(G.Input3D.label(a))}</kbd>`);
+    bar.querySelector('.ps-tit').innerHTML = `<b>${esc(N.titulo)}</b><small>${esc(N.cidade)} · ${Pa.k + 1} de ${n}</small>${k('passeioAnt')}${k('passeioProx')}`;
+    bar.querySelector('.ps-chips').innerHTML = Pa.lugares(b).map(q => `<button data-l="${q.id}" class="${q.id === Pa.onde ? 'on' : ''}">${q.nome}</button>`).join('') +
+      (Pa.vitrine() ? `<button data-p="hora">${Pa.noite() ? '☀ Dia' : '☾ Noite'}</button>` : '') + `<button data-p="filme">▶ Filme</button><button data-p="fim" title="Fechar o passeio" aria-label="Fechar o passeio">✕</button>`;
+  }
+  let dT = 0;
+  if (G.IncUI && G.IncUI.frames) G.IncUI.frames.push(rdt => {
+    if (tCard > 0) { tCard -= rdt; if (tCard <= 0 && card) card.className = 'ps-card hidden'; }
+    if (chegou && G.Modes.inc()) { const f = chegou; chegou = null; f(); }
+    if (!Pa.on && !sigBar) return; if (Pa.on && !G.Modes.inc() && !G.Modes.is('TO_INC')) { Pa.on = false; if (filme) { filme = null; G.Modes.olho = null; tela(false); } }
+    dT -= rdt; if (dT > 0) return; dT = 0.2; desenha();
+  });
+  if (G.Input3D && G.Input3D.def) {
+    const In = G.Input3D; In.def('passeioAnt', 'Passeio pelos palácios: o anterior', ['pageup']); In.def('passeioProx', 'Passeio pelos palácios: o próximo', ['pagedown']); In.def('passeioLugar', 'Passeio pelos palácios: outro lugar do palácio', ['home']); In.def('passeioHora', 'Passeio pelos palácios: dia ou noite (no mundo da vitrine)', ['end']);
+    In.on('passeioAnt', () => { if (Pa.on) Pa.vai(Pa.k - 1, 'fora'); return Pa.on; }); In.on('passeioProx', () => { if (Pa.on) Pa.vai(Pa.k + 1, 'fora'); else Pa.comeca(); return true; });
+    In.on('passeioLugar', () => { if (Pa.on) passo(1); return Pa.on; }); In.on('passeioHora', () => { if (Pa.on) Pa.hora(); return Pa.on; });
+  }
+})(window.G);
