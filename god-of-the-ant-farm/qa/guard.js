@@ -3445,5 +3445,20 @@ for (const [f, L] of Object.entries(src)) L.forEach((t, i) => { if (/^\s*\/\//.t
 // 713. "o estrado se sobe andando, pela frente" (a vitrine, D-1220; regra 125): num prédio com estrado a borda do corpo é o passo da
 // planta (In.BODY.step) — cada degrau de 15 cm se sobe andando, o lado de 45 cm só com o pulo —, a mesma conta que as pessoas do mundo têm
 if (!/ins\.p\.estrados \? G\.Interiors\.BODY\.step \+ 0\.02 : TUNE\.stepUp\) \? 'ledge'/.test((src['avatar.js'] || []).join('\n'))) fails.push('o estrado se sobe andando: a borda do corpo num prédio com estrado não é o passo da planta (In.BODY.step, D-1220)');
+// 708. "o desenho sai sempre o mesmo" (a vitrine, V6, D-1218): a oficina da arte nobre (arte/nobre/**/*.py) não tira do acaso da
+// máquina — todo gerador nasce com a sua semente (nunca default_rng() vazio, np.random.rand… nem o módulo random) — e não busca nada
+// fora (urllib, requests, http): a mesma linha de comando faz a mesma figura, e nenhuma é copiada de uma obra baixada
+{ const base = path.join(__dirname, '..', 'arte', 'nobre'); const anda = d => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? anda(path.join(d, e.name)) : /\.py$/.test(e.name) ? [path.join(d, e.name)] : []) : [];
+  for (const f of anda(base)) fs.readFileSync(f, 'utf8').split('\n').forEach((l, k) => { const c = l.replace(/#.*$/, '');
+    if (/default_rng\(\s*\)|np\.random\.(?!default_rng\b)\w+|^\s*from\s+random\b|^\s*import\b[^;]*\brandom\b/.test(c)) fails.push(`o desenho sai sempre o mesmo: ${path.relative(base, f)}:${k + 1} tira do acaso da máquina, sem semente (D-1218): ${l.trim().slice(0, 110)}`);
+    if (/\b(urllib|requests|http\.client|urlopen)\b/.test(c)) fails.push(`o desenho sai sempre o mesmo: ${path.relative(base, f)}:${k + 1} busca algo fora da máquina (D-1218): ${l.trim().slice(0, 110)}`); }); }
+// 709. "o conjunto plano do grego" (a vitrine, V6, D-1219): o js/nobre-grego-2.js, quando existe, traz os nomes que a receita do salão
+// pede — as doze faixas, os cinco ladrilhos, os dois murais —, cada um numa figura que está nele, e o friso anda 7 m ou mais antes
+// de repetir (a cavalgada não pode parecer papel de parede)
+{ const f = path.join(dir, 'nobre-grego-2.js'); if (fs.existsSync(f)) { const t = fs.readdirSync(dir).filter(x => /^nobre-grego-2(-p\d+)?\.js$/.test(x)).map(x => fs.readFileSync(path.join(dir, x), 'utf8')); const d = { tex: {}, trims: {}, tiles: {}, murais: {} };
+  for (const s of t) { let o = null; try { o = JSON.parse(s.slice(s.indexOf(',', s.indexOf('receive(')) + 1, s.lastIndexOf(')'))); } catch (e) { fails.push('o conjunto plano do grego: um arquivo do nobre-grego-2 não se lê: ' + e.message); } if (o) for (const k in d) Object.assign(d[k], o[k] || {}); }
+  const pede = { trims: ['rodape', 'moldura', 'meandro', 'friso', 'denticulo', 'cornija', 'ovos', 'arquitrave', 'batente', 'degrau', 'borda-ondas', 'borda-flores'], tiles: ['ortostato', 'reboco', 'marmore', 'caixao', 'seixo'], murais: ['emblema', 'painel-trono'] };
+  for (const k in pede) for (const n of pede[k]) { const x = d[k][n]; if (!x) fails.push(`o conjunto plano do grego: falta ${k}.${n} no nobre-grego-2.js (D-1219)`); else if (!d.tex[x.set]) fails.push(`o conjunto plano do grego: ${k}.${n} pede a figura '${x.set}', que não está no pacote (D-1219)`); }
+  if (d.trims.friso && !(d.trims.friso.len >= 7)) fails.push(`o conjunto plano do grego: o friso repete a cada ${d.trims.friso.len} m (menos de 7: D-1219)`); } }
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
