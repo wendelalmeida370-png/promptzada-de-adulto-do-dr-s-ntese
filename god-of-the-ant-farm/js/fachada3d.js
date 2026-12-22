@@ -102,7 +102,7 @@
       if (e.degrau) F.degraus.push({ id: q.id, x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1, y: q.y1 });
       else if (e.k === 'colunata') e.pts.forEach((p, j) => F.colunas.push({ id: q.id + '.' + j, kind: 'coluna', x: r3(p[0] - c), y: q.y0, z: r3(p[1] - c), ry: 0, r: e.r, w: e.r * 2, d: e.r * 2, h: r3(q.y1 - q.y0), it: {} }));
       else if (e.k === 'porta') F.portais.push({ id: q.id, x: (q.x0 + q.x1) / 2, y: q.y0, z: q.z0, w: e.w, h: r3(q.y1 - q.y0), n: DIRV[e.na], rua: !!e.portao });
-      else if (e.k === 'telhado') { const a = R.alas.find(s => s.r.every((v, i) => perto(v, e.r[i]))); const t = { id: q.id, ala: a ? a.lado : null, ao: e.ao === 'u' ? 'x' : 'z', x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1, y0: q.y0, y1: q.y1, ov: e.ov || 0, quatro: !!e.quatro }; if (a) F.telhados.push(t); else F.frontao = t; }
+      else if (e.k === 'telhado') { const a = R.alas.find(s => s.r.every((v, i) => Math.abs(v - e.r[i]) < 0.3)); /* (a Norse side wing's roof starts a hand further out than its wing: D-1221) */ const t = { id: q.id, ala: a ? a.lado : null, ao: e.ao === 'u' ? 'x' : 'z', x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1, y0: q.y0, y1: q.y1, ov: e.ov || 0, quatro: !!e.quatro }; if (a) F.telhados.push(t); else F.frontao = t; }
       else if (e.k === 'bandeira') F.mastros.push(Object.assign({ h: e.h }, q));
       else if (e.k === 'talude') F.torres.push(q); }
     if (F.degraus.length) F.escada = { x0: Math.min(...F.degraus.map(d => d.x0)), x1: Math.max(...F.degraus.map(d => d.x1)), z0: Math.min(...F.degraus.map(d => d.z0)), z1: Math.max(...F.degraus.map(d => d.z1)), h: Hp, ids: F.degraus.map(d => d.id) };

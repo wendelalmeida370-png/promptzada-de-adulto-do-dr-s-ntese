@@ -32,7 +32,13 @@ const W = process.env.WORLD || 'vitrine'; const N = +process.env.N || 2, FILME =
   await page.evaluate(([s, q, cel]) => { G.Realm.setQuality(q); if (G.Audio) G.Audio.mute = true; if (cel) { G.Input3D.touch = true; G.Input3D.device = 'touch'; } G.Main.openSave(JSON.parse(s), ''); }, [str, process.env.Q || 'media', CEL]);
   const comeco = await page.evaluate(() => { G.Main.frameFor(33); return G.Passeio.comeca(); }); if (!comeco) bad.push('o passeio não começou');
   let r = await anda("G.Modes.state === 'INC'", 300); console.log('o voo', JSON.stringify(r)); if (!r.ok) bad.push('o voo não chegou: ' + JSON.stringify(r));
-  await anda('false', FR);
+  // (the first sight of a place — D-1282 —: a look in the middle of it; then to its end, or cut short by a key: the eye back at the body's shoulders)
+  const vista = async (nome, corta) => {
+    r = await anda('G.Passeio.filmando() && G.Passeio.filmando().um && G.Passeio.filmando().t > 3.4', 260); if (!r.ok) { bad.push(`${nome}: a primeira vista não veio`); return; } await foto(`${nome}-vista`);
+    if (corta) await page.evaluate(() => G.Input3D.press('interagir')); r = await anda('!G.Passeio.filmando()', corta ? 60 : 320); if (!r.ok) bad.push(`${nome}: a primeira vista não acabou${corta ? ' com a tecla' : ''}`);
+    const c = await page.evaluate(() => { const q = G.Realm.camera().position, p = G.Avatar.pos(); return [Math.hypot(q.x - p.X, q.z - p.Z), !!document.querySelector('#inc-root.ps-on-film')]; }); if (c[0] > 6 || c[1]) bad.push(`${nome}: depois da primeira vista o olho a ${c[0].toFixed(1)} m do corpo${c[1] ? ', as faixas do filme na tela' : ''}`);
+  };
+  await vista('passeio-0-fachada', false); await anda('false', FR);
   const confere = async nome => {
     const q = await page.evaluate(() => {
       const Pa = G.Passeio, b = G.S.buildings.get(Pa.b), v = G.Possess.body(), at = Pa.ponto(b, Pa.onde), T = G.Space.TILE; const X = at.b ? b.x * T + at.x : at.x * T, Z = at.b ? b.y * T + at.z : at.y * T; const p = G.Avatar.pos();
@@ -50,9 +56,9 @@ const W = process.env.WORLD || 'vitrine'; const N = +process.env.N || 2, FILME =
   for (let k = 0; k < Math.min(N, total); k++) {
     for (const lugar of (process.env.LUGARES || 'trono').split(',')) {
       await page.evaluate(l => { const e = document.querySelector(`.ps-chips button[data-l="${l}"]`); if (e) e.click(); }, lugar);
-      await anda('false', 4); if (k === 0) await foto('passeio-titulo'); r = await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`${lugar}-${k}`); await foto(`passeio-${k}-${lugar}`);
+      await anda('false', 4); if (k === 0) await foto('passeio-titulo'); await vista(`passeio-${k}-${lugar}`, k > 0); r = await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`${lugar}-${k}`); await foto(`passeio-${k}-${lugar}`);
     }
-    if (k + 1 < Math.min(N, total)) { await page.evaluate(() => document.querySelector('.ps-b[data-p="prox"]').click()); await anda('false', 14); await foto(`passeio-${k + 1}-titulo`); await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`fachada-${k + 1}`); await foto(`passeio-${k + 1}-fachada`); }
+    if (k + 1 < Math.min(N, total)) { await page.evaluate(() => document.querySelector('.ps-b[data-p="prox"]').click()); await anda('false', 14); await foto(`passeio-${k + 1}-titulo`); await vista(`passeio-${k + 1}-fachada`, true); await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`fachada-${k + 1}`); await foto(`passeio-${k + 1}-fachada`); }
   }
   if (FILME > 0) {
     await page.evaluate(() => G.Passeio.filme(true)); r = await anda('G.Modes.olho && G.Passeio.filmando() && G.Passeio.filmando().planos', 500); if (!r.ok) bad.push('o filme não começou'); let i = 0;

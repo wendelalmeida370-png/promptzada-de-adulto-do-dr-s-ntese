@@ -31,7 +31,8 @@
   M3.god = () => M3.state === 'GOD';
   M3.inc = () => M3.state === 'INC';
   M3.panel = () => !!(panel || menuOpen || filmando());
-  // (the film of the tour, js/passeio.js: M3.olho(rdt, cam) places the eye instead of Cam3D while it runs — the body stays still, any key ends it)
+  // (the film of the tour, js/passeio.js: M3.olho(rdt, cam, corpo) places the eye instead of Cam3D while it runs — corpo() the body's own eye,
+  // for the way back to it —; the body stays still, any key ends it)
   M3.olho = null; const filmando = () => !!(G.Passeio && G.Passeio.filmando());
   // (a panel shut — none open after it, nor the menu —: the mouse is taken back where it was held, without another click where the
   // browser lets it, and the keys still held go on walking: D-355)
@@ -191,7 +192,8 @@
   });
   // another body, from inside one (the card of the person spoken to): a quick fade, no flight. at: where the god's hand sets it down
   // (Possess.pousa's place, yaw the way it looks) — the tour of the palaces, D-1241: the same body too, carried to another place —, espera():
-  // while it says so the picture stays dark (the hall being made behind the title), at most 9 s; chega(): once it is seen
+  // while it says so the picture stays dark (the hall being made behind the title), at most 9 s; chega(): once it is seen; olhar, tomba: the
+  // eye's own way to look and tilt there (a body before a throne would stand between the eye and it), else the body's
   M3.switchTo = function (o, at) {
     if (M3.state !== 'INC') return false;
     const same = !!at && G.Possess.id() === o.id;
@@ -202,7 +204,7 @@
       const r = same ? c : G.Possess.take(o); if (!r.ok) { G.IncUI.toast(r.why); G.IncUI.fade(1, 0, 0.4); return; }
       if (at) G.Possess.pousa(at);
       person = o.id; M3.n++;
-      const yaw = at && Number.isFinite(at.yaw) ? at.yaw : G.Cam3D.yaw; G.Avatar.attach(o, yaw); G.Cam3D.attach(G.Avatar.pos(), yaw);
+      const yaw = at && Number.isFinite(at.yaw) ? at.yaw : G.Cam3D.yaw; G.Avatar.attach(o, yaw); G.Cam3D.attach(G.Avatar.pos(), at && Number.isFinite(at.olhar) ? at.olhar : yaw); if (at && Number.isFinite(at.tomba)) G.Cam3D.pitch = at.tomba;
       const mostra = () => { G.IncUI.fade(1, 0, at ? 0.9 : 0.5); if (at && at.chega) at.chega(); else G.IncUI.toast(`Agora você vive a vida de ${o.name}.`); };
       if (!at || !at.espera) { mostra(); return; }
       const t0 = M3.t; const olha = () => { if (M3.state !== 'INC') return; const t = M3.t - t0; if (t > 0.3 && (t > 9 || !at.espera())) mostra(); else G.IncUI.fade(1, 1, 0.12, olha); }; olha();
@@ -262,7 +264,7 @@
         if (k >= TIN[2]) { M3.state = 'INC'; toPose = null; G.IncUI.show(true); G.IncUI.hello(v); }
       }
     } else if (M3.state === 'INC') {
-      if (body) { if (!(M3.olho && M3.olho(rdt, cam))) G.Cam3D.update(rdt, Object.assign({ h: (G.Possess.body() ? G.People3D.look(G.Possess.body()).s * 1.75 : 1.75) }, body), cam); focus = body; }
+      if (body) { const corpo = () => G.Cam3D.update(rdt, Object.assign({ h: (G.Possess.body() ? G.People3D.look(G.Possess.body()).s * 1.75 : 1.75) }, body), cam); if (!(M3.olho && M3.olho(rdt, cam, corpo))) corpo(); focus = body; }
       if (quickT > 0) quickT -= rdt;
     } else if (M3.state === 'DYING') {
       const d = dying, k = M3.t, L = G.Space.TILE; const dt = Math.min(rdt, 0.05);

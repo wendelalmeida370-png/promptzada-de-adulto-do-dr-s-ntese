@@ -3376,9 +3376,10 @@ for (const f of files) { if (f === 'possess.js') continue; (src[f] || []).forEac
 { const L = src['passeio.js'] || []; L.forEach((l, k) => { const c = l.replace(/(^|\s)\/\/\s.*$/, ''); const w = /\b(?:G\.S|S)\.(?:\w+\.)*\w+\s*(?:=(?!=)|\+=|-=|\+\+|--)/.test(c) || /\bG\.mod\(\s*'[^']+'\s*,/.test(c);
     if (w && !/^\s*Pa\.hora = function \(\) \{ if \(!Pa\.vitrine\(\)\) return; G\.S\.time = Pa\.noite\(\) \? [\d.]+ : [\d.]+; /.test(c)) fails.push(`a hora só na vitrine: passeio.js:${k + 1} escreve no mundo (D-1243): ${l.trim().slice(0, 110)}`); }); }
 // 732. "o olho do filme é do passeio" (D-1243): só o js/passeio.js põe o Modes.olho (a câmera de outra mão, no lugar do Cam3D), e o quadro
-// dele solta o corte do olho (Cam3D.solta) — sem isso as paredes ficariam cortadas para um olho que não está ali
+// dele solta o corte do olho (Cam3D.solta) — sem isso as paredes ficariam cortadas para um olho que não está ali; só na volta aos ombros
+// (D-1282) o olho do corpo é perguntado (corpo()), e o corte é o dele
 { for (const f of files) if (f !== 'passeio.js') (src[f] || []).forEach((l, k) => { const c = l.replace(/(^|\s)\/\/\s.*$/, ''); if (/\b(?:G\.Modes|M3)\.olho\s*=(?!=)/.test(c) && !(f === 'modes.js' && /M3\.olho = null;/.test(c))) fails.push(`o olho do filme é do passeio: ${f}:${k + 1} põe o Modes.olho (D-1243): ${l.trim().slice(0, 100)}`); });
-  const p = (src['passeio.js'] || []).join('\n'); if (p && !/function olho\(rdt, cam\) \{\s*const fi = filme; if \(!fi \|\| !fi\.planos\) return false; G\.Cam3D\.solta\(\);/.test(p)) fails.push('o olho do filme é do passeio: o quadro do filme não solta o corte do olho (Cam3D.solta — D-1243)'); }
+  const p = (src['passeio.js'] || []).join('\n'); if (p && !/function olho\(rdt, cam, corpo\) \{\s*const fi = filme; if \(!fi \|\| !fi\.planos\) return false; G\.Cam3D\.solta\(\);/.test(p)) fails.push('o olho do filme é do passeio: o quadro do filme não solta o corte do olho (Cam3D.solta — D-1243)'); }
 
 // ------------------------------ a vitrine: as salas nobres (js/sala3d.js, D-1200 a D-1204) ------------------------------
 // 690. "a receita só fala pelo kit" (D-1200): a receita de um povo (js/sala-*.js) desenha só pelas portas do K — nem o three.js, nem um
