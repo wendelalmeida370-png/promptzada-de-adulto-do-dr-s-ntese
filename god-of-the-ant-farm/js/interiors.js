@@ -1451,6 +1451,9 @@
     plan.head = P.headAt ? P.headAt : null; void plan.head; delete plan.head;
     // (the rooms with no ceiling, open to the rafters of their wing: the room, the wing's roof in the lot's frame — In.wingUnder)
     if (P.abertos) plan.abertos = P.abertos.map(q => ({ room: q.room, r: R(q.r), ao: (q.ao === 'u') === (s === 'S' || s === 'N') ? 'x' : 'z', y0: r2(q.y0), h: r2(q.h) }));
+    // (the openings to the sky over a hall's hearth, D-1245: the room, the opening in the lot's frame, its lower rim, its sill and the
+    // underside of the cap over it — over the plinth, as the levels' y —, and how far the cap reaches out of the opening)
+    if (P.lanternas) plan.lanternas = P.lanternas.map(q => ({ room: q.room, r: R(q.r), y: r2(q.y), y1: r2(q.y1), yc: r2(q.yc), aba: q.aba }));
     plan.roofGeo = P.roofGeo || null; // (canonical: what the loft's headroom is measured under)
     if (P.tierList.length) { plan.tiers = tiersOut(P, true); plan.cap.watch = 0; } // (the rows of seats: B4 — the places to watch, counted below)
     // (the places with no piece: their points and the way one faces turned to the lot — fitted to the body by the validator)

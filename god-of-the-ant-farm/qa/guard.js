@@ -3384,6 +3384,7 @@ for (const f of files) { if (f === 'possess.js') continue; (src[f] || []).forEac
 // material, uma forma ou uma luz por conta própria: é o K que cuida do corte do olho, da sombra, da camada das luzes de dentro, da
 // medida da figura e de devolver tudo —, nunca escreve no S nem no mundo, e não sorteia (o acaso dela é o S.dado, do id do prédio)
 // (sala-mais.js é a outra metade do kit — a abóbada, a viga, o telhado de dentro: D-1244 —, não a receita de um povo)
+// — o sala-mais.js não é receita: é o resto do kit
 for (const f of files) if (/^sala-.*\.js$/.test(f) && f !== 'sala-mais.js') (src[f] || []).forEach((l, k) => { const c = l.replace(/(^|\s)\/\/\s.*$/, '');
   if (/\bTHREE\b|\bNobre3D\.(?:mat|geo|malha|sonda|receive)\b|\bG\.(?:Realm|Build3D|FX3D|Luz3D)\b/.test(c)) fails.push(`a receita só fala pelo kit: ${f}:${k + 1} desenha por conta própria (D-1200): ${l.trim().slice(0, 110)}`);
   if (/\bG\.(?:S|R|rr|ri|pick|chance|VR|vrr|vri|vpick|vchance|Depot|Eco|Fac)\b|Math\.random/.test(c)) fails.push(`a receita só fala pelo kit: ${f}:${k + 1} lê o mundo ou sorteia fora do S (S.dado — D-1200): ${l.trim().slice(0, 110)}`);
@@ -3460,5 +3461,13 @@ if (!/ins\.p\.estrados \? G\.Interiors\.BODY\.step \+ 0\.02 : TUNE\.stepUp\) \? 
   const pede = { trims: ['rodape', 'moldura', 'meandro', 'friso', 'denticulo', 'cornija', 'ovos', 'arquitrave', 'batente', 'degrau', 'borda-ondas', 'borda-flores'], tiles: ['ortostato', 'reboco', 'marmore', 'caixao', 'seixo'], murais: ['emblema', 'painel-trono'] };
   for (const k in pede) for (const n of pede[k]) { const x = d[k][n]; if (!x) fails.push(`o conjunto plano do grego: falta ${k}.${n} no nobre-grego-2.js (D-1219)`); else if (!d.tex[x.set]) fails.push(`o conjunto plano do grego: ${k}.${n} pede a figura '${x.set}', que não está no pacote (D-1219)`); }
   if (d.trims.friso && !(d.trims.friso.len >= 7)) fails.push(`o conjunto plano do grego: o friso repete a cada ${d.trims.friso.len} m (menos de 7: D-1219)`); } }
+// 733. "a lanterna é do risco" (D-1245): onde há uma lanterna no telhado de um salão, só o risco da forma diz (R.lanterna, no forma-poder.js),
+// e só onde o salão queima um fogo no chão — os povos cujo fogo a planta acende (o fogo-comprido do nórdico, o lar-redondo das primeiras
+// cidades); a planta a passa adiante (int-palacio.js → plan.lanternas, no interiors.js) e todos os outros só a leem: o furo, o poço, a
+// luz, o sol e o kit são da mesma abertura
+{ const fp = (src['forma-poder.js'] || []).join('\n'), ip = (src['int-palacio.js'] || []).join('\n'), lz = (src['luz3d.js'] || []).join('\n'); const DONO = { 'forma-poder.js': /\bR\.lanterna\s*=(?!=)/, 'int-palacio.js': /\bP\.lanternas\s*=(?!=)/, 'interiors.js': /\bplan\.lanternas\s*=(?!=)/, 'sala-mais.js': /\bS\.lanternas\s*=(?!=)/ };
+  for (const f of files) (src[f] || []).forEach((l, k) => { const c = l.replace(/(^|\s)\/\/\s.*$/, ''); const w = c.match(/[\w.]+\.lanternas?\s*=(?!=|\s*function)/g); if (w) for (const e of w) if (!DONO[f] || !DONO[f].test(e)) fails.push(`a lanterna é do risco: ${f}:${k + 1} põe uma lanterna por conta própria (só o risco da forma diz onde há uma — D-1245): ${l.trim().slice(0, 110)}`); });
+  if (!/if \(NO \|\| st === 'classico'\) \{[^\n]*\n\s*R\.lanterna = \{/.test(fp) || !/if \(R\.NO && !at\('fogo-comprido'/.test(ip) || !/if \(P\.rec\.c === 'classico' && !at\('lar-redondo'/.test(ip)) fails.push('a lanterna é do risco: uma lanterna sem o fogo do salão debaixo dela, ou o fogo de outro povo (D-1245)');
+  if (!/if \(R\.lanterna\) P\.lanternas = \[\{ room: id, r: R\.lanterna\.r\.slice\(\)/.test(ip) || !/for \(const q of p\.lanternas \|\| \[\]\)/.test(lz)) fails.push('a lanterna é do risco: a planta não passa a lanterna do risco, ou a luz de dentro não a lê (D-1245)'); }
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);

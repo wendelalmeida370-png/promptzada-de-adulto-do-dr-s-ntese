@@ -1738,9 +1738,21 @@ float m3scale(float p) {
   }
   // (how far out of its face a form paints a door: a hair, its dark leaf over the wall — the proofs read it)
   const PAINT = B3.PAINT = 0.02;
+  // (a curb round an opening — a bloco hollow, oco its boards' thickness: a lantern's, D-1245 —: its four sides out and in, its rim,
+  // nothing over the opening nor under it; its inner faces a hair behind the shaft's, which the inside draws — lanternShaft;
+  // pe: its foot rises to that height at the middle of the two sides across the ridge, following the slopes: nothing hangs in an open hall)
+  function curbInto(K, e, X, r, y0, y1, c) {
+    const t = e.oco - 0.012, q = [r[0] + t, r[1] + t, r[2] - t, r[3] - t]; const co = X.col(c[0]);
+    K.as(X.mat(e, e.tabuas && K.st === 'nordico' ? 'plankV' : null), () => { for (const p of cutRect(r, [q])) flatQ(K, p, y1, co, 1);
+      const yp = e.pe === undefined ? y0 : X.Y(e.pe), alongX = Math.abs(X.across[0]) > 0.5; // (a side: its foot straight, or peaked where it stands across the ridge)
+      const face = (a, z, b, w, cor, o) => { const pk = alongX === (Math.abs(o[0]) > 0.5) ? yp : y0, m = (a + b) / 2, n = (z + w) / 2; const y = (c, d) => pk - (pk - y0) * Math.max(Math.abs(c - m) / ((r[2] - r[0]) / 2), Math.abs(d - n) / ((r[3] - r[1]) / 2)); for (const [p, q2] of [[[a, z], [m, n]], [[m, n], [b, w]]]) K.quad([p[0], y(...p), p[1]], [q2[0], y(...q2), q2[1]], [q2[0], y1, q2[1]], [p[0], y1, p[1]], cor, o); };
+      for (const [a, z, b, w, nx, nz] of [[r[0], r[3], r[2], r[3], 0, 1], [r[2], r[3], r[2], r[1], 1, 0], [r[2], r[1], r[0], r[1], 0, -1], [r[0], r[1], r[0], r[3], -1, 0]]) face(a, z, b, w, co, [nx, 0, nz]);
+      const ci = dim(rgbOf(co), 0.7); for (const [x0, z0, x1, z1, nx, nz] of [[q[0], q[1], q[2], q[1], 0, 1], [q[0], q[3], q[2], q[3], 0, -1], [q[0], q[1], q[0], q[3], 1, 0], [q[2], q[1], q[2], q[3], -1, 0]]) face(x0, z0, x1, z1, ci, [nx, 0, nz]); });
+  }
   const FORMK = {
     bloco(K, e, X) {
       const r = X.rect(e.r), y0 = X.foot(e.y0), y1 = X.Y(e.y1); const c = e.cor || ['wl', 'wr', 'top']; const cut = e.topCut ? X.rect(e.topCut) : null;
+      if (e.oco) return curbInto(K, e, X, r, y0, y1, c);
       K.as(e.crista ? 'stucco' : X.mat(e, e.tabuas ? (K.st === 'nordico' ? 'plankV' : stuff(K.b).wall) : null), () => { formBox(K, r[0], r[1], r[2], r[3], y0, y1, X.col(c[0]), cut ? null : X.col(c[2] || c[0]));
         // (a cornice out over a palace's walls — sob: its wings; a temple's entablature, its cella —: its underside where it stands
         // out of them, over the street, the court, the porch; over the rooms, the inside's ceiling)
@@ -2083,7 +2095,10 @@ float m3scale(float p) {
       if (e.quatro) return hipInto(K, e, X);
       const r = X.rect(e.r), y0 = X.Y(e.y0), y1 = X.Y(e.y1); const along = e.ao === 'u' ? X.across : X.front; const alongX = Math.abs(along[0]) > 0.5;
       const ov = e.ov || 0; const x0 = r[0] - ov, x1 = r[2] + ov, z0 = r[1] - ov, z1 = r[3] + ov; const c = e.cor;
-      K.as(e.escudos ? 'slab' : X.mat(e, stuff(K.b).tile), () => K.gable((x0 + x1) / 2, y0, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, X.col(c[0]), !alongX));
+      // (open under a lantern — furo, D-1245 —: its two slopes laid round the opening, so the sun's light goes in by it)
+      if (e.furo) { const h = X.rect(e.furo), m = alongX ? (z0 + z1) / 2 : (x0 + x1) / 2, w = alongX ? z1 - m : x1 - m; const y = (x, z) => y1 - (y1 - y0) * Math.abs((alongX ? z : x) - m) / w; const n = w / Math.hypot(w, y1 - y0), k = (y1 - y0) / Math.hypot(w, y1 - y0);
+        K.as(X.mat(e, stuff(K.b).tile), () => { for (const s of [-1, 1]) for (const q of cutRect(alongX ? [x0, s < 0 ? z0 : m, x1, s < 0 ? m : z1] : [s < 0 ? x0 : m, z0, s < 0 ? m : x1, z1], [h])) K.quad([q[0], y(q[0], q[1]), q[1]], [q[2], y(q[2], q[1]), q[1]], [q[2], y(q[2], q[3]), q[3]], [q[0], y(q[0], q[3]), q[3]], X.col(c[0]), alongX ? [0, n, s * k] : [s * k, n, 0]); });
+      } else K.as(e.escudos ? 'slab' : X.mat(e, stuff(K.b).tile), () => K.gable((x0 + x1) / 2, y0, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, X.col(c[0]), !alongX));
       // (the gables: the triangles at the ridge's two ends, a hair out)
       const g2 = X.col(c[2] || c[0]); K.as(X.mat(e, 'marble'), () => {
         if (alongX) for (const [xx, s] of [[x0 - 0.01, -1], [x1 + 0.01, 1]]) K.tri([xx, y0, z0], [xx, y0, z1], [xx, y1, (z0 + z1) / 2], g2, [s, 0, 0]);
@@ -3554,7 +3569,9 @@ float m3scale(float p) {
     const court = sh.court || R.court || null; const covered = court && courtCovered(plan, court);
     // (a palace by its risk: the ceiling flat at the eaves — the form's cornices and roofs stand over the walls' tops)
     // (— but over a hall open to its rafters: hallRoof)
-    if (court && riskForm(K.b)) { const open = (plan.abertos || []).map(q => ({ q, r: (plan.rooms[q.room] || {}).r })).filter(o => o.r); K.as('tabuado', () => { for (const q of cutRect(I, [court].concat(open.map(o => o.r)))) flatQ(K, q, eave, dim(wood, 0.95), -1); }); for (const o of open) hallRoof(K, o.q, o.r, eave, wall); return; }
+    if (court && riskForm(K.b)) { const open = (plan.abertos || []).map(q => ({ q, r: (plan.rooms[q.room] || {}).r })).filter(o => o.r); const lan = plan.lanternas || [];
+      K.as('tabuado', () => { for (const q of cutRect(I, [court].concat(open.map(o => o.r), lan.map(q => q.r)))) flatQ(K, q, eave, dim(wood, 0.95), -1); }); for (const o of open) hallRoof(K, o.q, o.r, eave, wall, lan.filter(q => q.room === o.q.room));
+      for (const q of lan) if (!open.some(o => o.q.room === q.room)) lanternShaft(K, q, () => eave, wall); return; }
     if (rise <= DN || R.kind === 'plano') {
       // (a flat roof: the ceiling under it — unless a terrace's floor is the ceiling)
       if (!plan.levels.some(l => l.kind === 'terraco')) K.as('tabuado', () => { for (const q of court ? cutRect(I, [court]) : [I]) flatQ(K, q, eave, dim(wood, 0.95), -1); });
@@ -3600,19 +3617,31 @@ float m3scale(float p) {
       for (let k = 0; k <= n; k++) { const u = u0 + 0.05 + (u1 - u0 - 0.1) * k / n; if (u < r0 - 0.01 || u > r1 + 0.01) continue; for (const v of [v0, v1]) { const p = P2(u, v); K.log([p[0], p[1] - dn, p[2]], Pt(u, yr - dn, vm), 0.04, IDARK); } }
       if (r1 - r0 > 0.05) K.log(Pt(r0, yr - 0.1, vm), Pt(r1, yr - 0.1, vm), 0.07, IDARK); });
   }
+  // the shaft of a lantern (plan.lanternas, D-1245): its four sides from the hall's roof seen from under it — the flat ceiling, the
+  // slopes of the open hall: yAt(x, z), a straight line but at its peak, the middle — up to the lantern's sill, facing in; round
+  // the opening a frame of four boards
+  function lanternShaft(K, q, yAt, wall, wood) {
+    const [x0, z0, x1, z1] = q.r, y1 = q.y1, xm = (x0 + x1) / 2, zm = (z0 + z1) / 2; const [pat, col] = wood ? ['plankV', dim(ICEIL, 0.86)] : wall;
+    K.as(pat, () => { for (const [a, m, b2, o] of [[[x0, z0], [xm, z0], [x1, z0], [0, 0, 1]], [[x0, z1], [xm, z1], [x1, z1], [0, 0, -1]], [[x0, z0], [x0, zm], [x0, z1], [1, 0, 0]], [[x1, z0], [x1, zm], [x1, z1], [-1, 0, 0]]])
+      for (const [p, e] of [[a, m], [m, b2]]) K.quad([p[0], yAt(p[0], p[1]), p[1]], [e[0], yAt(e[0], e[1]), e[1]], [e[0], y1, e[1]], [p[0], y1, p[1]], col, o); });
+    if (!K.fine) return; const w = 0.09;
+    K.as('beam', () => { for (const [a, m, b2] of [[[x0 - w, z0 - w], [xm, z0 - w], [x1 + w, z0 - w]], [[x0 - w, z1 + w], [xm, z1 + w], [x1 + w, z1 + w]], [[x0 - w, z0 - w], [x0 - w, zm], [x0 - w, z1 + w]], [[x1 + w, z0 - w], [x1 + w, zm], [x1 + w, z1 + w]]])
+      for (const [p, e] of [[a, m], [m, b2]]) K.log([p[0], yAt(p[0], p[1]) - 0.05, p[1]], [e[0], yAt(e[0], e[1]) - 0.05, e[1]], 0.08, IDARK); });
+  }
   // a hall of a palace open to its rafters — the great hall of the Norse, D-1221 —: the underside of its wing's gable over the room (q:
   // plan.abertos, Interiors.wingUnder), the walls' faces taken up to it from the eaves, the rafters, the ridge, a tie-beam over each pair
-  // of posts
-  function hallRoof(K, q, r, eave, wall) {
+  // of posts; open under its lanterns (lan), the rafters and the ridge ending at the frame round each
+  function hallRoof(K, q, r, eave, wall, lan) {
     const ax = q.ao === 'x', i = ax ? 1 : 0, u0 = r[1 - i], u1 = r[3 - i], v0 = r[i], v1 = r[i + 2], vm = (q.r[i] + q.r[i + 2]) / 2; const y = v => G.Interiors.wingUnder(q, ax ? 0 : v, ax ? v : 0); const Pt = (u, h, v) => (ax ? [u, h, v] : [v, h, u]); const yr = y(vm);
-    const Vin = ax ? [0, 0, 1] : [1, 0, 0], Uin = ax ? [1, 0, 0] : [0, 0, 1], neg = d => d.map(k => -k); const wd = dim(ICEIL, 0.8);
-    K.as('plankH', () => { K.quad(Pt(u0, y(v0), v0), Pt(u1, y(v0), v0), Pt(u1, yr, vm), Pt(u0, yr, vm), wd, DOWN); K.quad(Pt(u0, y(v1), v1), Pt(u1, y(v1), v1), Pt(u1, yr, vm), Pt(u0, yr, vm), wd, DOWN); });
+    const Vin = ax ? [0, 0, 1] : [1, 0, 0], Uin = ax ? [1, 0, 0] : [0, 0, 1], neg = d => d.map(k => -k); const wd = dim(ICEIL, 0.8); const H = (lan || []).map(l => (ax ? l.r : [l.r[1], l.r[0], l.r[3], l.r[2]])); // (the openings, along the ridge and across it)
+    K.as('plankH', () => { for (const [a, b2] of [[v0, vm], [vm, v1]]) for (const p of cutRect([u0, a, u1, b2], H)) K.quad(Pt(p[0], y(p[1]), p[1]), Pt(p[2], y(p[1]), p[1]), Pt(p[2], y(p[3]), p[3]), Pt(p[0], y(p[3]), p[3]), wd, DOWN); });
+    for (const l of lan || []) lanternShaft(K, l, (x, z) => y(ax ? z : x), wall, 1);
     K.as(wall[0], () => {
       for (const [v, o] of [[v0, Vin], [v1, neg(Vin)]]) if (y(v) > eave + 0.005) K.quad(Pt(u0, eave, v), Pt(u1, eave, v), Pt(u1, y(v), v), Pt(u0, y(v), v), wall[1], o);
       for (const [u, o] of [[u0, Uin], [u1, neg(Uin)]]) { K.quad(Pt(u, eave, v0), Pt(u, eave, v1), Pt(u, y(v1), v1), Pt(u, y(v0), v0), wall[1], o); K.tri(Pt(u, y(v0), v0), Pt(u, y(v1), v1), Pt(u, yr, vm), wall[1], o); } });
     if (!K.fine) return;
-    K.as('beam', () => { const n = Math.max(2, Math.round((u1 - u0) / 0.8)); for (let k = 0; k <= n; k++) { const u = u0 + 0.06 + (u1 - u0 - 0.12) * k / n; for (const v of [v0, v1]) K.log(Pt(u, y(v) - 0.07, v), Pt(u, yr - 0.07, vm), 0.055, IDARK); }
-      K.log(Pt(u0, yr - 0.14, vm), Pt(u1, yr - 0.14, vm), 0.12, IDARK); });
+    K.as('beam', () => { const n = Math.max(2, Math.round((u1 - u0) / 0.8)); for (let k = 0; k <= n; k++) { const u = u0 + 0.06 + (u1 - u0 - 0.12) * k / n, h = H.find(p => u > p[0] - 0.12 && u < p[2] + 0.12); for (const v of [v0, v1]) { const e = h ? (v < vm ? h[1] - 0.09 : h[3] + 0.09) : vm; K.log(Pt(u, y(v) - 0.07, v), Pt(u, y(e) - 0.07, e), 0.055, IDARK); } }
+      let a = u0; for (const p of H.slice().sort((p, q2) => p[0] - q2[0])) { K.log(Pt(a, yr - 0.14, vm), Pt(p[0] - 0.05, yr - 0.14, vm), 0.12, IDARK); a = p[2] + 0.05; } K.log(Pt(a, yr - 0.14, vm), Pt(u1, yr - 0.14, vm), 0.12, IDARK); });
   }
   // (a storey whose grid has nothing to stand on over the court — no floor, stair nor hatch there: the court is open through it)
   function courtOpenOn(plan, l, c) {
@@ -4361,7 +4390,7 @@ float m3scale(float p) {
   function inStone(e, u, v, y) {
     const lo = y0 => (y0 <= 0.001 ? -Infinity : y0); const inR = r => u >= r[0] && u <= r[2] && v >= r[1] && v <= r[3];
     switch (e.k) {
-      case 'bloco': return y >= lo(e.y0) && y <= e.y1 && inR(e.r);
+      case 'bloco': return y >= lo(e.y0) && y <= e.y1 && inR(e.r) && !(e.oco && inR([e.r[0] + e.oco, e.r[1] + e.oco, e.r[2] - e.oco, e.r[3] - e.oco]));
       case 'talude': { if (y > e.y1 || y < lo(e.y0)) return false; const f = G.clamp((y - e.y0) / ((e.y1 - e.y0) || 1), 0, 1); return inR(e.r.map((q, k) => q + (e.r1[k] - q) * f)); }
       case 'piramide': { if (y > e.y1 || y < lo(e.y0)) return false; const s = e.e * (1 - G.clamp((y - e.y0) / ((e.y1 - e.y0) || 1), 0, 1)); return Math.abs(u - e.c[0]) <= s && Math.abs(v - e.c[1]) <= s; }
       case 'escalonada': { const N0 = e.niveis; if (y > N0[N0.length - 1][2]) return false; let s = N0[0][0]; for (const [ss, ya, yb] of N0) if (y >= ya && y <= yb) { s = ss; break; } return y >= lo(N0[0][1]) && Math.abs(u - e.c[0]) <= s && Math.abs(v - e.c[1]) <= s; }
@@ -4443,7 +4472,9 @@ float m3scale(float p) {
     // shell's, the plan's —; the bands wrapped round each wing only on the outer faces and the court's, not where two wings meet
     // inside — they stood in the rooms —; the windows on the court's faces painted, as the god's, till the inside is drawn — the
     // court's sides give way to it then, B3.cuts —; the pavings a finger over the podium: the plan's floors are where the feet are)
-    if (RF) { const kb = K.body; top = Math.max(top, formInto(g, gw, K, RF, side, G.Fachada3D ? G.Fachada3D.skip(K.b, RF, riskSkip(RF)) : riskSkip(RF), true) || 0); K.body = kb; } // (and all but what the noble front near the eye draws in its place: D-1231)
+    if (RF) { const kb = K.body; top = Math.max(top, formInto(g, gw, K, RF, side, G.Fachada3D ? G.Fachada3D.skip(K.b, RF, riskSkip(RF)) : riskSkip(RF), true) || 0); K.body = kb; // (and all but what the noble front near the eye draws in its place: D-1231)
+      // (the smoke of the hall's hearth out by its lantern, under the cap — D-1245: FX3D)
+      const la = riskOf(RF).lanterna; if (la) { const q = G.Forma.toLot(side, RF.L, (la.r[0] + la.r[2]) / 2, (la.r[1] + la.r[3]) / 2); B3.chim.set(K.b.id, [K.x0 + q[0], K.y0 + (la.y1 + la.yc) / 2, K.z0 + q[1]]); } }
     // (the form, all but its walls and the door and the windows on them: the shell's own, with the plan's openings)
     if (FB) { const kb = K.body, fw = FB.body.walls, fr = fw.r; const face = { frente: fr[3], fundo: fr[1], direita: fr[2], esquerda: fr[0] };
       // (a block from the walls' top up to the roof over them — the entablature —: its top only out of the walls, under the roof)
@@ -4854,11 +4885,12 @@ float m3scale(float p) {
       return out; };
     f = q => {
       if (q.ala) return true;
+      if (q.lanterna) return false; // (the lantern on the ridge, whole: D-1245)
       if (q.k === 'porta' && q.portao) return false; // (the gate it paints shut — the court's front's, the court of honour's —: its own, where the inside's leaf turns: B3.cuts, T-461)
       if (q.k === 'janelas' || q.k === 'porta') return outer(q) ? true : q.k === 'janelas' ? Object.assign({}, q, { tinta: '#2a3440' }) : false;
       if (q.piso) return Object.assign({}, q, { y1: q.y0 + 0.004 });
       if (q.k === 'faixa') return Object.assign({}, q, { lados: faces(q.r) });
-      if (q.k === 'bloco' && Math.abs(q.y0 - R.eave) < 0.01 && wings.some(w => q.r[0] <= w[0] && q.r[1] <= w[1] && q.r[2] >= w[2] && q.r[3] >= w[3])) return Object.assign({}, q, { sob: wings });
+      if (q.k === 'bloco' && Math.abs(q.y0 - R.eave) < 0.01 && wings.some(w => q.r[0] <= w[0] && q.r[1] <= w[1] && q.r[2] >= w[2] && q.r[3] >= w[3])) return Object.assign({}, q, { sob: wings, topCut: R.lanterna && inRect(q.r, (R.lanterna.r[0] + R.lanterna.r[2]) / 2, (R.lanterna.r[1] + R.lanterna.r[3]) / 2) ? R.lanterna.r : undefined }); // (the cornice's top open under the lantern)
       return false;
     };
     riskSkips.set(F, f); return f;
@@ -5124,6 +5156,8 @@ float m3scale(float p) {
       else dryMemo.push({ r: [c.at[0], c.at[2], c.at[3], c.at[5]], y: c.at[4], ct, c: null });
       // (a hall open to its rafters: dry up to its ridge, D-1221)
       for (const q of p.abertos || []) { const m = p.rooms[q.room]; const l = m && p.levels.find(e => e.lv === m.lv); if (l) dryMemo.push({ r: [X0 + m.r[0], Z0 + m.r[1], X0 + m.r[2], Z0 + m.r[3]], y: G.Space.plinth(o.b).y0 + G.Interiors.wingUnder(q, (q.r[0] + q.r[2]) / 2, (q.r[1] + q.r[3]) / 2), ct: null, c: null }); }
+      // (the shaft of a lantern: dry up to its cap, D-1245)
+      for (const q of p.lanternas || []) dryMemo.push({ r: [X0 + q.r[0], Z0 + q.r[1], X0 + q.r[2], Z0 + q.r[3]], y: G.Space.plinth(o.b).y0 + q.yc, ct: null, c: null });
     }
     return dryMemo;
   };
@@ -5288,6 +5322,8 @@ float m3scale(float p) {
           out.push({ door: h.door >= 0 && p.doors[h.door] && p.doors[h.door].kind !== 'vao' && p.doors[h.door].kind !== 'grade' ? h.door : -1,
             q: [[X0 + cx - tx * a, y0, Z0 + cz - tz * a], [X0 + cx + tx * a, y0, Z0 + cz + tz * a], [X0 + cx + tx * a, y1, Z0 + cz + tz * a], [X0 + cx - tx * a, y1, Z0 + cz - tz * a]] }); }
         const ct = p.shell.court; if (ct) { const y = Y0 + p.shell.eave; out.push({ door: -1, q: [[X0 + ct[0], y, Z0 + ct[1]], [X0 + ct[2], y, Z0 + ct[1]], [X0 + ct[2], y, Z0 + ct[3]], [X0 + ct[0], y, Z0 + ct[3]]] }); }
+        // (the opening of a lantern, D-1245: what is seen up through it is its own shaft and cap, on the roof of this very building, and the sky)
+        for (const l of p.lanternas || []) { const y = Y0 + l.y, q = [[X0 + l.r[0], y, Z0 + l.r[1]], [X0 + l.r[2], y, Z0 + l.r[1]], [X0 + l.r[2], y, Z0 + l.r[3]], [X0 + l.r[0], y, Z0 + l.r[3]]]; q.alto = Y0 + l.yc + 3; out.push({ door: -1, q }); }
         o.portalSet = out; }
       return o.portalSet.filter(q => q.door < 0 || (o.open && o.open.has(q.door))).map(q => q.q);
     }

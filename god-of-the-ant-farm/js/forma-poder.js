@@ -271,11 +271,41 @@
     R.alas = wingR.map(([lado, r]) => { const across = lado === 'fundo' || lado === 'frente'; const d = across ? r[3] - r[1] : r[2] - r[0];
       return { lado, r: r.map(r2), ao: across ? 'u' : 'v', y0: r2(eave + cornice), h: EG || AZ ? 0 : NO ? (lado === 'fundo' ? 6.4 : 3.6) : r2(Math.min(3.4, d * (RO ? 0.27 : 0.24))), ov: NO ? 0.5 : EG || AZ ? 0 : 0.3 }; });
     R.roof = { kind: NO ? 'turfa' : EG || AZ ? 'plano' : RO ? 'quatro-aguas' : 'duas-aguas', h: Math.max(...R.alas.map(a => a.h)), over: R.alas[0].ov, cornice };
+    // ---- the lantern over the hearth of the hall (D-1245): the Norse's and the first cities' throne halls burn an open hearth in
+    // their middle, and no other people's does — over it the roof is open, on the ridge of the wing of state, under a cap on posts:
+    // the smoke goes out at its sides and the day comes in. r: the opening, plumb from the ceiling to the lantern's sill; y0: its
+    // lower rim — the flat ceiling at the eaves, the foot of the Norse's open rafters there (Interiors.wingUnder) —; y1: the sill;
+    // yc: the cap's underside; aba: how far it reaches out of the opening; yk: the curb's foot, down in the roof;
+    // yp: that foot under the ridge itself, over the open hall; t: how thick the curb is ----
+    if (NO || st === 'classico') { const a = R.alas[0], d = 1.2, du = NO ? 0.9 : d, t = NO ? 0.15 : 0.24, u = L / 2, v = (a.r[1] + a.r[3]) / 2, yr = a.y0 + a.h, dy = a.h / ((a.r[3] - a.r[1]) / 2), y1 = r2(yr + (NO ? 0.15 : 0.3));
+      R.lanterna = { r: [u - du, v - d, u + du, v + d].map(r2), y0: r2(NO ? yr - dy * d - 0.25 : eave), y1, yc: r2(y1 + (NO ? 1.0 : 1.15)), yk: r2(yr - dy * (d + t) - 0.15), yp: r2(yr - 0.15), aba: 0.4, t }; }
     R.mat = NO ? 'tabua' : EG ? 'adobe-caiado' : AZ ? 'adobe-estuque' : RO ? 'reboco' : 'adobe-caiado';
     return R;
   }
   Fo.risco = risco; // (for the proofs: the risk of a palace, outside its form)
 
+  // the lantern on the ridge (R.lanterna, D-1245): a curb of boards round the opening — hollow: oco —, posts, a cap over them, its
+  // sides open to the wind and the sun. The Norse's a box of planks, its posts braced, under a steep roof of shingles, its barge boards crossed at
+  // the gables; the first cities' a square of posts on a plastered curb with a painted band, under a low cap of tiles. From afar the
+  // curb goes up to the cap (ate: its posts are under a pixel there)
+  function lanternEls(R) {
+    const Q = R.lanterna, NO = R.NO, [u0, v0, u1, v1] = Q.r, t = Q.t, um = r2((u0 + u1) / 2), vm = r2((v0 + v1) / 2), out = [], w = NO ? 0.13 : 0.22; const o = q => out.push(Object.assign(q, { lanterna: 1 })); const rr = (m, y0, y1, cor, e) => o(Object.assign({ k: 'bloco', r: [u0 - m, v0 - m, u1 + m, v1 + m].map(r2), y0: r2(y0), y1: r2(y1), cor }, e || {}));
+    const PL = ['#7a5636', '#5f4228', '#241a12'], PO = ['#5a3a22', '#472d1a', '#5a3a22'];
+    rr(t, Q.yk, Q.y1, NO ? PL : ['wl', 'wr', '#2a241e'], { mat: NO ? 'plankV' : 'parede', tabuas: NO ? 5 : undefined, oco: t, ate: Q.yc, pe: NO ? r2(Q.yp) : undefined });
+    if (!NO) o({ k: 'faixa', r: [u0 - t, v0 - t, u1 + t, v1 + t].map(r2), y0: r2(Q.y1 - 0.34), y1: r2(Q.y1 - 0.1), cor: 'acc2' });
+    // (the posts: the corners, and one in the middle of each side of the first cities' — nearly plumb with the curb)
+    const a = u0 - t + 0.02, b = u1 + t - 0.02 - w, c = v0 - t + 0.02, d = v1 + t - 0.02 - w; const at = [[a, c], [b, c], [a, d], [b, d]]; if (!NO) at.push([um - w / 2, c], [um - w / 2, d], [a, vm - w / 2], [b, vm - w / 2]);
+    for (const [u, v] of at) o({ k: 'bloco', r: [u, v, u + w, v + w].map(r2), y0: Q.y1, y1: Q.yc, cor: NO ? PO : COL, mat: NO ? 'beam' : 'marble' });
+    if (NO) { // (a brace each way from every post to the beams over it: the sides stay open, for the smoke and the sun)
+      const k = 0.42, yb = r2(Q.yc - 0.02), cu = [u0 - t + 0.1, u1 + t - 0.1], cv = [v0 - t + 0.1, v1 + t - 0.1]; const br = (p, q) => o({ k: 'tora', a: [r2(p[0]), r2(p[1]), r2(yb - k)], b: [r2(q[0]), r2(q[1]), yb], r: 0.045, cor: '#5a3a22', fino: 1 });
+      for (const a of [0, 1]) for (const b of [0, 1]) { br([cu[a], cv[b]], [cu[a] + (a ? -k : k), cv[b]]); br([cu[a], cv[b]], [cu[a], cv[b] + (b ? -k : k)]); }
+      const y0 = r2(Q.yc + 0.1), h = 1.35, e = Q.aba + 0.03, ov = r2(e - t); rr(Q.aba, Q.yc, y0, PO, { mat: 'beam' }); o({ k: 'telhado', r: [u0 - t, v0 - t, u1 + t, v1 + t].map(r2), y0, y1: r2(y0 + h), ao: 'u', ov, cor: ['#5a4430', '#46342a', '#6a4a30', '#382a20'], mat: 'shingle' });
+      // (the barge boards up its gables, crossed over the ridge)
+      for (const u of [u0 - e - 0.04, u1 + e + 0.04]) for (const s of [-1, 1]) { const H = (v1 - v0) / 2 + e, k = 1.32; o({ k: 'tora', a: [r2(u), r2(vm + s * (H + 0.05)), r2(y0 - 0.03)], b: [r2(u), r2(vm - s * H * (k - 1)), r2(y0 + h * k)], r: 0.055, cor: '#3a2616', fino: 1 }); }
+    } else { rr(Q.aba - 0.05, Q.yc, Q.yc + 0.16, COL, { mat: 'slab' });
+      const y0 = r2(Q.yc + 0.16); o({ k: 'telhado', r: [u0 - t, v0 - t, u1 + t, v1 + t].map(r2), y0, y1: r2(y0 + 0.62), ao: 'u', ov: r2(Q.aba + 0.05 - t), cor: ROOF, quatro: true }); o({ k: 'bola', c: [um, vm, r2(y0 + 0.72)], r: 0.13, cor: 'acc' }); }
+    return out;
+  }
   // ------------------------------ the outside, painted from the risk ------------------------------
   // the wings as blocks of the people's walls from the podium to the eaves — the Greek's and the Roman's under the cornice of
   // columns' stone and the roofs along each wing (the Roman's hips, the Greek's gables), the Egyptian's flat under the two painted
@@ -304,7 +334,7 @@
       const ent = 0.7; // (the cornice: the stone of the columns over the walls, 0.12 out)
       for (const [, r] of wings) els.push(bloco([r[0] - 0.12, r[1] - 0.12, r[2] + 0.12, r[3] + 0.12], eave, eave + ent, COL, { mat: 'slab' }));
       const y0 = r2(eave + ent);
-      for (const a of R.alas) { els.push({ k: 'telhado', r: a.r.slice(), y0, y1: r2(y0 + a.h), ao: a.ao, ov: a.ov, cor: ROOF, quatro: RO ? true : undefined }); roofTop = Math.max(roofTop, y0 + a.h); }
+      for (const a of R.alas) { els.push({ k: 'telhado', r: a.r.slice(), y0, y1: r2(y0 + a.h), ao: a.ao, ov: a.ov, cor: ROOF, quatro: RO ? true : undefined, furo: a.lado === 'fundo' && R.lanterna ? R.lanterna.r.slice() : undefined }); roofTop = Math.max(roofTop, y0 + a.h); }
     } else if (EG || AZ) { // (the Egyptian's and the Aztec's flat roofs under their two painted bands, as the god draws their palaces)
       for (const [, r] of wings) els.push({ k: 'faixa', r: r.map(r2), y0: r2(eave - 1.3), y1: r2(eave - 0.7), cor: 'trim' }, { k: 'faixa', r: r.map(r2), y0: r2(eave - 0.7), y1: r2(eave - 0.25), cor: 'trim2' },
         bloco([r[0] - 0.15, r[1] - 0.15, r[2] + 0.15, r[3] + 0.15], eave, r2(eave + 0.45), ['top', 'top', 'top'], { mat: 'slab' }));
@@ -314,11 +344,12 @@
     } else {
       // (a side wing's roof starts a hand further out, so that its overhang ends in the thickness of the great hall's front wall and
       // never under the hall's rafters, open to the ridge: D-1221)
-      for (const a of R.alas) { const w = a.ao === 'v'; els.push({ k: 'telhado', r: w ? [a.r[0], r2(a.r[1] + 0.25), a.r[2], a.r[3]] : a.r.slice(), y0: eave, y1: r2(eave + a.h), ao: a.ao, ov: a.ov, cor: ROOF, mat: 'turf' }); roofTop = Math.max(roofTop, eave + a.h); }
+      for (const a of R.alas) { const w = a.ao === 'v'; els.push({ k: 'telhado', r: w ? [a.r[0], r2(a.r[1] + 0.25), a.r[2], a.r[3]] : a.r.slice(), y0: eave, y1: r2(eave + a.h), ao: a.ao, ov: a.ov, cor: ROOF, mat: 'turf', furo: a.lado === 'fundo' && R.lanterna ? R.lanterna.r.slice() : undefined }); roofTop = Math.max(roofTop, eave + a.h); }
       // (the great hall's dragons at its gables, its three shields on the court's face)
       const yr = r2(eave + 6.4); els.push({ k: 'dragao', p: [r2(B[0] - 0.5), r2((B[1] + cut) / 2), yr], dir: -1, cor: '#3a2616' }, { k: 'dragao', p: [r2(B[2] + 0.5), r2((B[1] + cut) / 2), yr], dir: 1, cor: '#3a2616' });
       for (const du of [-4, 0, 4]) els.push({ k: 'disco', na: 'frente', u: r2(L / 2 + du), v: r2(cut + 0.02), y: r2(Hp + 3.3), r: 0.55, cor: '#a23c2a' });
     }
+    if (R.lanterna) els.push(...lanternEls(R));
     // the windows and the doors on the outer faces and the court's (the face each looks to: the risk's walls, by their side)
     const face = w => { const along = Math.abs(w.a[1] - w.b[1]) < 1e-6; const line = along ? w.a[1] : w.a[0];
       if (w.outer) return along ? (line < L / 2 ? ['fundo', r2(line - w.t / 2)] : ['frente', r2(line + w.t / 2)]) : (line < L / 2 ? ['esquerda', r2(line - w.t / 2)] : ['direita', r2(line + w.t / 2)]);

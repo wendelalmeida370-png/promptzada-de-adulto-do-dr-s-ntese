@@ -13,7 +13,11 @@
 //   · K.arco(side, { u, y, raio, trim, ... }): an archivolt;
 //   · K.trave(a, b, [w, h], { trim | tile }): a beam at any slant;
 //   · S.telhado (null under a ceiling) and K.aguas({ tile, ... }),
-//     K.caibros({ passo, sec, ... }): the hall open to its rafters.
+//     K.caibros({ passo, sec, ... }): the hall open to its rafters;
+//   · S.lanternas: the openings to the sky over the hearth (none: []),
+//     K.lanterna({ tile, trim, ... }): the shaft and the frame round
+//     each, K.emVolta(r, f, folga): what is left of r round them —
+//     K.aguas and K.caibros leave them open by themselves (D-1245).
 //  Only seen.
 // ============================================================
 (function (G) {
@@ -28,6 +32,14 @@
     const ez = [Math.sin(S.yaw), Math.cos(S.yaw)], ex = [ez[1], -ez[0]]; const cx = (m.r[0] + m.r[2]) / 2, cz = (m.r[1] + m.r[3]) / 2; const y = (x, z) => In.wingUnder(q, cx + ex[0] * x + ez[0] * z, cz + ex[1] * x + ez[1] * z) - l.y;
     const lx = Math.abs(ex[0]) > 0.5; const ao = (q.ao === 'x') === lx ? 'x' : 'z'; const rx = (q.r[0] + q.r[2]) / 2 - cx, rz = (q.r[1] + q.r[3]) / 2 - cz; const at = ao === 'x' ? rx * ez[0] + rz * ez[1] : rx * ex[0] + rz * ex[1];
     const W = S.W / 2, D = S.D / 2; return { ao, y, at, cume: ao === 'x' ? y(0, at) : y(at, 0), u0: ao === 'x' ? -W : -D, u1: ao === 'x' ? W : D, v0: ao === 'x' ? -D : -W, v1: ao === 'x' ? D : W };
+  };
+
+  // the lanterns over a room (the plan's lanternas, D-1245), in its frame, heights over its floor: [{ x0, z0, x1, z1 — the opening, plumb from
+  // the ceiling to the sill —, y — its lower rim: the ceiling's, or the open slopes' at its two sides across the ridge —, y1 — the sill —, yc —
+  // the cap's underside: between the two the sides are open —, aba — how far the cap reaches out of the opening }]
+  Sa.lanternas = function (p, m, S) {
+    const l = p.levels.find(e => e.lv === m.lv) || { y: 0 }, ez = [Math.sin(S.yaw), Math.cos(S.yaw)], ex = [ez[1], -ez[0]], cx = (m.r[0] + m.r[2]) / 2, cz = (m.r[1] + m.r[3]) / 2; const loc = (x, z) => [(x - cx) * ex[0] + (z - cz) * ex[1], (x - cx) * ez[0] + (z - cz) * ez[1]];
+    return (p.lanternas || []).filter(q => q.room === m.id).map(q => { const a = loc(q.r[0], q.r[1]), b = loc(q.r[2], q.r[3]); return { x0: Math.min(a[0], b[0]), z0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), z1: Math.max(a[1], b[1]), y: q.y - l.y, y1: q.y1 - l.y, yc: q.yc - l.y, aba: q.aba || 0 }; });
   };
 
   Sa.MAIS.push(function (K, S, ob, f) {
@@ -102,12 +114,15 @@
 
     // ---- the hall open to its rafters: the two slopes from the walls to the ridge, the walls' faces taken up to them over the eaves
     if (S.telhado === undefined) S.telhado = S.p && S.m ? Sa.telhado(S.p, S.m, S) : null; const Te = S.telhado; const Pt = (u, y, v) => (Te.ao === 'x' ? [u, y, v] : [v, y, u]), hT = v => (Te.ao === 'x' ? Te.y(0, v) : Te.y(v, 0));
+    // (the lanterns: their openings along the ridge and across it — [u0, v0, u1, v1] —, for the slopes and the rafters)
+    if (S.lanternas === undefined) S.lanternas = S.p && S.m ? Sa.lanternas(S.p, S.m, S) : []; const Lz = S.lanternas, vao = l => (Te && Te.ao === 'z' ? [l.z0, l.x0, l.z1, l.x1] : [l.x0, l.z0, l.x1, l.z1]);
     // (tile: the planks, their own way along the slope — v up it —; desce: a hair under what the shell draws; empena: the tile of the gables and of
     // the knees over the eaves)
     K.aguas = function (q) {
       q = q || {}; if (!Te) return false; const T = pinta(q); if (!T || T.trim) return false; const cor = linCor(q.cor), corte = q.corte === undefined ? 'olho' : q.corte, dn = q.desce === undefined ? 0.05 : q.desce;
       faz(() => { const M = malha(T.set, corte), m = T.tile ? T.tile.m : T.mural.m; for (const s of [-1, 1]) { const vb = s < 0 ? Te.v0 : Te.v1, yb = hT(vb), dv = Te.at - vb, dy = Te.cume - yb, L = Math.hypot(dv, dy); let n = [0, 0, 0]; { const k = Pt(0, -Math.abs(dv) / L, (dy * Math.sign(dv)) / L); n = k; }
-          const us = cortes(Te.u0, Te.u1, 1.0), ks = cortes(0, L, 1.0); M.grade(us.length, ks.length, (i, j) => { const t = ks[j] / L; return [Pt(us[i], yb + dy * t - dn, vb + dv * t), n, us[i] / m[0], ks[j] / m[1], 1 - 0.3 * Math.exp(-ks[j] / 0.4) - 0.18 * Math.exp(-(L - ks[j]) / 0.5)]; }, null, cor); } });
+          const H = Lz.map(l => { const q = vao(l), e = [q[1], q[3]].map(v => lim((v - vb) / dv, 0, 1) * L); return [q[0], Math.min(...e), q[2], Math.max(...e)]; }); const us = cortes(Te.u0, Te.u1, 1.0, H.flatMap(h => [h[0], h[2]])), ks = cortes(0, L, 1.0, H.flatMap(h => [h[1], h[3]]));
+          M.grade(us.length, ks.length, (i, j) => { const t = ks[j] / L; return [Pt(us[i], yb + dy * t - dn, vb + dv * t), n, us[i] / m[0], ks[j] / m[1], 1 - 0.3 * Math.exp(-ks[j] / 0.4) - 0.18 * Math.exp(-(L - ks[j]) / 0.5)]; }, H.length ? (i, j) => { const u = (us[i] + us[i + 1]) / 2, k = (ks[j] + ks[j + 1]) / 2; return !H.some(h => u > h[0] && u < h[2] && k > h[1] && k < h[3]); } : null, cor); } });
       const Tg = q.empena === false ? null : pinta({ tile: q.empena || q.tile }); if (Tg && Tg.tile) faz(() => { const M = malha(Tg.set, corte), m = Tg.tile.m, s0 = q.sai === undefined ? 0.02 : q.sai;
         // (each gable: its field up from the eaves in standing strips, cut by the slope)
         for (const e of [-1, 1]) { const u = (e < 0 ? Te.u0 : Te.u1) - e * s0, n = Pt(-e, 0, 0); const vs = cortes(Te.v0, Te.v1, 0.6, [Te.at]); M.grade(vs.length, 2, (i, j) => { const v = vs[i], y = j ? Math.max(S.H, hT(v) - dn + 0.01) : S.H; return [Pt(u, y, v), n, -e * v / m[0], y / m[1], j ? 0.82 : 1]; }, null, cor); }
@@ -116,8 +131,29 @@
     // (the rafters under them, a pair every passo metres — or at the places us along the ridge —, and the ridge's own beam)
     K.caibros = function (q) {
       q = q || {}; if (!Te) return false; const sec = q.sec || [0.12, 0.16], L = Te.u1 - Te.u0; const n = Math.max(1, Math.round(L / (q.passo || 1.2))), us = q.us || Array.from({ length: n + 1 }, (_, i) => Te.u0 + 0.1 + (L - 0.2) * i / n), dn = (q.desce === undefined ? 0.05 : q.desce) + sec[1] / 2; let ok = true;
-      const o = { tile: q.tile, trim: q.trim, cor: q.cor, corte: q.corte }; for (const u of us) for (const vb of [Te.v0, Te.v1]) ok = K.trave(Pt(u, hT(vb) - dn, vb), Pt(u, Te.cume - dn, Te.at), sec, o) && ok;
-      if (q.cumeeira !== false) ok = K.trave(Pt(Te.u0, Te.cume - dn - sec[1] * 0.7, Te.at), Pt(Te.u1, Te.cume - dn - sec[1] * 0.7, Te.at), q.secCume || [sec[0] * 1.8, sec[1] * 1.8], Object.assign({}, o, q.trimCume ? { trim: q.trimCume, tile: undefined } : {})) && ok; return ok; };
+      // (at a lantern the rafters end at the trimmers round it — two along the ridge's way, a pair down the slopes at its ends —, and the ridge's beam too)
+      const o = { tile: q.tile, trim: q.trim, cor: q.cor, corte: q.corte }, H = Lz.map(vao), e = sec[0] / 2; const viga = (a, b, s, w) => { ok = K.trave(a, b, s, w) && ok; };
+      for (const u of us) { const h = H.find(p => u > p[0] - sec[0] * 1.5 && u < p[2] + sec[0] * 1.5); for (const vb of [Te.v0, Te.v1]) { const v = h ? (vb < Te.at ? h[1] - e : h[3] + e) : Te.at; viga(Pt(u, hT(vb) - dn, vb), Pt(u, (h ? hT(v) : Te.cume) - dn, v), sec, o); } }
+      for (const h of H) { for (const v of [h[1] - e, h[3] + e]) viga(Pt(h[0] - sec[0], hT(v) - dn, v), Pt(h[2] + sec[0], hT(v) - dn, v), sec, o); for (const u of [h[0] - e, h[2] + e]) for (const v of [h[1] - e, h[3] + e]) viga(Pt(u, hT(v) - dn, v), Pt(u, Te.cume - dn, Te.at), sec, o); }
+      if (q.cumeeira !== false) { const y = Te.cume - dn - sec[1] * 0.7; let a = Te.u0; const w = Object.assign({}, o, q.trimCume ? { trim: q.trimCume, tile: undefined } : {}); for (const [b, c] of H.slice().sort((p, k) => p[0] - k[0]).map(h => [h[0] - e, h[2] + e]).concat([[Te.u1, 0]])) { viga(Pt(a, y, Te.at), Pt(b, y, Te.at), q.secCume || [sec[0] * 1.8, sec[1] * 1.8], w); a = c; } }
+      return ok; };
+    // ---- the lantern: its shaft's four faces, from the ceiling — or the open slopes — up to the sill, in a tile or a wall's painting (tile, cor); a
+    // band under the sill (faixa: a strip, hFaixa its height, corFaixa); a frame of four beams round its rim, under the ceiling (trim or
+    // tileAro, corTrim, sec [across, down])
+    const borda = (x, z) => (Te ? (Te.ao === 'x' ? hT(z) : hT(x)) : S.H);
+    K.lanterna = function (q) {
+      q = q || {}; if (!Lz.length) return false; let ok = false; const corte = q.corte === undefined ? 'olho' : q.corte, dn = q.desce === undefined ? 0.03 : q.desce, i0 = 0.012;
+      for (const l of Lz) { const xm = (l.x0 + l.x1) / 2, zm = (l.z0 + l.z1) / 2; const a = l.x0 + i0, b = l.x1 - i0, c = l.z0 + i0, d = l.z1 - i0; const T = pinta(q), cor = linCor(q.cor), Fx = q.faixa ? pinta({ trim: q.faixa }) : null, hf = q.hFaixa || 0.3;
+        const lados = [[[a, c], [b, c], [0, 0, 1]], [[b, c], [b, d], [-1, 0, 0]], [[b, d], [a, d], [0, 0, -1]], [[a, d], [a, c], [1, 0, 0]]];
+        if (T && !T.trim) { ok = true; faz(() => { const M = malha(T.set, corte); for (const [p, e, n] of lados) { const L = Math.hypot(e[0] - p[0], e[1] - p[1]), us = cortes(0, L, 0.6, [L / 2]), P = u => [p[0] + (e[0] - p[0]) * u / L, p[1] + (e[1] - p[1]) * u / L]; const m = T.tile ? T.tile.m : null, U = T.mural ? T.mural.uv : null, H = l.y1 - l.y;
+            M.grade(us.length, 5, (i, j) => { const [x, z] = P(us[i]), y0 = borda(x, z) - dn, y = mix(y0, l.y1, j / 4); return [[x, y, z], n, m ? us[i] / m[0] : mix(U[0], U[2], us[i] / L), m ? (y - l.y) / m[1] : mix(U[1], U[3], lim((y - l.y) / H, 0, 1)), 1 - 0.1 * (1 - j / 4)]; }, null, cor); } }); }
+        if (Fx) { ok = true; faz(() => { const M = malha(Fx.set, corte), cf = linCor(q.corFaixa); for (const [p, e, n] of lados) { const L = Math.hypot(e[0] - p[0], e[1] - p[1]), n0 = Math.max(1, Math.round(L / (Fx.trim.len * hf / Fx.trim.h))); M.grade(2, 2, (i, j) => [[mix(p[0], e[0], i) + n[0] * 0.01, l.y1 - (j ? 0.02 : hf + 0.02), mix(p[1], e[1], i) + n[2] * 0.01], n, i * n0, mix(Fx.trim.v[0], Fx.trim.v[1], j ? 0.996 : 0.004), 1], null, cf); } }); }
+        if (q.trim || q.tileAro) { const sec = q.sec || [0.2, 0.16], w = sec[0] / 2, h = sec[1] / 2, o = { trim: q.trim, tile: q.trim ? undefined : q.tileAro, cor: q.corTrim, corte, pontas: 1 }; const A = [l.x0 - w, l.z0 - w, l.x1 + w, l.z1 + w], y = (x, z) => borda(x, z) - dn - h; const linha = pts => { for (let k = 0; k + 1 < pts.length; k++) ok = K.trave([pts[k][0], y(...pts[k]), pts[k][1]], [pts[k + 1][0], y(...pts[k + 1]), pts[k + 1][1]], sec, o) || ok; };
+          // (the beams across the slopes break at the ridge; the two along it go over their ends)
+          const rx = Te && Te.ao === 'x'; for (const x of [A[0], A[2]]) linha(rx ? [[x, A[1] + w], [x, zm], [x, A[3] - w]] : [[x, A[1] - w], [x, A[3] + w]]); for (const z of [A[1], A[3]]) linha(rx || !Te ? [[rx ? A[0] - w : A[0] + w, z], [rx ? A[2] + w : A[2] - w, z]] : [[A[0] + w, z], [xm, z], [A[2] - w, z]]); } }
+      return ok; };
+    // (what is left of the rectangle r — a ceiling's field, a panel — round the lanterns, a margin folga round each, piece by piece to f)
+    K.emVolta = function (r, f, folga) { const e = folga || 0, L = Sa.fora(r, Lz.map(l => [l.x0 - e, l.z0 - e, l.x1 + e, l.z1 + e])); if (f) for (const q of L) f(q); return L; };
     void nor; void secao; void pto;
   });
 })(window.G);
