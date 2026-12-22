@@ -277,8 +277,8 @@
     // lower rim — the flat ceiling at the eaves, the foot of the Norse's open rafters there (Interiors.wingUnder) —; y1: the sill;
     // yc: the cap's underside; aba: how far it reaches out of the opening; yk: the curb's foot, down in the roof;
     // yp: that foot under the ridge itself, over the open hall; t: how thick the curb is ----
-    if (NO || st === 'classico') { const a = R.alas[0], d = 1.2, du = NO ? 0.9 : d, t = NO ? 0.15 : 0.24, u = L / 2, v = (a.r[1] + a.r[3]) / 2, yr = a.y0 + a.h, dy = a.h / ((a.r[3] - a.r[1]) / 2), y1 = r2(yr + (NO ? 0.15 : 0.3));
-      R.lanterna = { r: [u - du, v - d, u + du, v + d].map(r2), y0: r2(NO ? yr - dy * d - 0.25 : eave), y1, yc: r2(y1 + (NO ? 1.0 : 1.15)), yk: r2(yr - dy * (d + t) - 0.15), yp: r2(yr - 0.15), aba: 0.4, t }; }
+    if (NO || st === 'classico') { const a = R.alas[0], d = NO ? 1.2 : 1.5, du = NO ? 0.9 : d, t = NO ? 0.15 : 0.24, u = L / 2, v = (a.r[1] + a.r[3]) / 2, yr = a.y0 + a.h, dy = a.h / ((a.r[3] - a.r[1]) / 2), y1 = r2(yr + (NO ? 0.15 : 0.3));
+      R.lanterna = { r: [u - du, v - d, u + du, v + d].map(r2), y0: r2(NO ? yr - dy * d - 0.25 : eave), y1, yc: r2(y1 + (NO ? 1.0 : 1.3)), yk: r2(yr - dy * (d + t) - 0.15), yp: r2(yr - 0.15), aba: 0.4, t }; }
     R.mat = NO ? 'tabua' : EG ? 'adobe-caiado' : AZ ? 'adobe-estuque' : RO ? 'reboco' : 'adobe-caiado';
     return R;
   }
@@ -302,7 +302,7 @@
       const y0 = r2(Q.yc + 0.1), h = 1.35, e = Q.aba + 0.03, ov = r2(e - t); rr(Q.aba, Q.yc, y0, PO, { mat: 'beam' }); o({ k: 'telhado', r: [u0 - t, v0 - t, u1 + t, v1 + t].map(r2), y0, y1: r2(y0 + h), ao: 'u', ov, cor: ['#5a4430', '#46342a', '#6a4a30', '#382a20'], mat: 'shingle' });
       // (the barge boards up its gables, crossed over the ridge)
       for (const u of [u0 - e - 0.04, u1 + e + 0.04]) for (const s of [-1, 1]) { const H = (v1 - v0) / 2 + e, k = 1.32; o({ k: 'tora', a: [r2(u), r2(vm + s * (H + 0.05)), r2(y0 - 0.03)], b: [r2(u), r2(vm - s * H * (k - 1)), r2(y0 + h * k)], r: 0.055, cor: '#3a2616', fino: 1 }); }
-    } else { rr(Q.aba - 0.05, Q.yc, Q.yc + 0.16, COL, { mat: 'slab' });
+    } else { rr(Q.aba - 0.05, Q.yc, Q.yc + 0.16, COL, { mat: 'marble' });
       const y0 = r2(Q.yc + 0.16); o({ k: 'telhado', r: [u0 - t, v0 - t, u1 + t, v1 + t].map(r2), y0, y1: r2(y0 + 0.62), ao: 'u', ov: r2(Q.aba + 0.05 - t), cor: ROOF, quatro: true }); o({ k: 'bola', c: [um, vm, r2(y0 + 0.72)], r: 0.13, cor: 'acc' }); }
     return out;
   }

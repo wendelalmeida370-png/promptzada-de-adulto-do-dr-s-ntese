@@ -175,6 +175,10 @@
     const storeyAt = (y, x, z) => { let s = null; for (const l of lvs) { if (y < l.y - 0.02) break; const c = s && y < s.y + s.h ? cell(l.lv, x, z) : K.FLOOR; if (c !== K.VOID && c !== K.OUT) s = l; } return s; };
     const capOf = l => (l === top ? yhi : l.y + l.h);
     const patches = skyPatches(p, open, court);
+    // (the shaft of a lantern, from its rim to its cap: its own light, the sky's, stronger the nearer the sill — what a face of it, read a
+    // little into the shaft, shows; and what it throws back goes down into the hall with the rest)
+    const SH = (p.lanternas || []).map(q => [q.r[0] - vs * 0.5, q.r[1] - vs * 0.5, q.r[2] + vs * 0.5, q.r[3] + vs * 0.5, q.y, q.y1, q.yc]);
+    const shaft = (x, y, z) => { for (const q of SH) if (x > q[0] && x < q[2] && z > q[1] && z < q[3] && y > q[4] && y < q[6]) return 0.09 + 0.2 * Math.min(1, (y - q[4]) / (q[5] - q[4])); return 0; };
     // (the line of sight over a storey's plan, from (x0, z0) to (x1, z1): no wall, no outside cell between — the last cells at
     // the far end forgiven, where the opening or the hearth itself stands)
     const seen = (lv, x0, z0, x1, z1, slack) => { const lg = g.lv[lv]; if (!lg) return false; const d = Math.hypot(x1 - x0, z1 - z0); const m = Math.max(1, Math.ceil(d / (cs * 0.6)));
@@ -192,6 +196,7 @@
       const losP = new Map(), losF = new Map();
       for (let j = 0; j < ny; j++) {
         const y = ylo + (j + 0.5) * vy; const v = idx(i, j, k); const l = storeyAt(y, x, z);
+        const po = SH.length ? shaft(x, y, z) : 0; if (po) { kind[v] = 1; sky[v] = po; continue; }
         if (!l) { kind[v] = 0; continue; }
         const c = cell(l.lv, x, z);
         if (inCourt && !(l.lv > 0 && INSIDE(c))) { kind[v] = 0; continue; }
