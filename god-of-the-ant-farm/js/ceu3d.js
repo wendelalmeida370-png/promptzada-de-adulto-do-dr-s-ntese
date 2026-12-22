@@ -241,6 +241,9 @@ vec3 gxGrade( vec3 c ) {
 		irradiance += gxF.rgb * gxF.w * gxV.g * gxV.g * mix( 1.0, saturate( gxFw * 0.75 + 0.45 ), gxVD.a ) * gxIn;
 	}
 #endif`;
+    // (a flame is a body, not a point: a wall two palms from a lamp was lit eleven times as much as one a metre away, and burnt white. Lit as
+    // by a flame near half a metre wide — three times as much —, and from two metres on as before)
+    rep('lights_pars_begin', 'max( pow( lightDistance, decayExponent ), 0.01 )', 'pow( lightDistance * lightDistance + 0.2, decayExponent * 0.5 )');
     SC.lights_pars_begin += '\nuniform sampler2D gxLM; uniform sampler2D gxLM2; uniform vec4 gxLMB; uniform vec4 gxLMY; uniform vec4 gxAmb;';
     // (the key light — the sun, or the moon — reaches a point as the clouds and the land let it: every lit material, so the
     // trees, the houses, the water and the people darken together when a cloud passes or a ridge hides the low sun; and the
