@@ -3366,5 +3366,19 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
 { const ir = (src['interiors.js'] || []).join('\n'), tw = (src['int-trabalho.js'] || []).join('\n');
   if (!/    axes\(fn\) \{ const m = this\._axes \|\| \(this\._axes = new Map\(\)\); if \(!m\.has\(fn\)\) m\.set\(fn, fn\(In\.kitOn\(bare\(this\)\)\) \|\| null\); return m\.get\(fn\); \},/.test(ir) || !/const bare = P => \(\{ b: P\.b, L: P\.L, rec: P\.rec, tr: P\.tr, T: P\.T, famId: P\.famId \}\);/.test(ir) || !/In\.axesOf = \(fn, o\) => fn\(In\.kitOn\(bare\(o && o\.ip && !o\.rec \? \{ b: o, L: o\.w \* TILE, rec: o\.ip, tr: TRAD\[o\.ip\.c\] \|\| TRAD\.classico \|\| \{\}, T: TYPES\[o\.ip\.t\], famId: o\.ip\.f \} : o\)\)\) \|\| null;/.test(ir)) fails.push('as escolhas do registro: o P.axes do kit não pede as escolhas sobre o registro sozinho (In.kitOn: o id, o lote, o registro, os costumes, o tipo, a família), ou o In.axesOf não faz a mesma conta (F1, D-994)');
   if (!/const X = P\.axes\(tavAxes\);/.test(tw) || !/In\.tavAxes = o => In\.axesOf\(tavAxes, o\);/.test(tw)) fails.push('as escolhas do registro: a taverna não pede as suas pelo P.axes (o tavAxes sobre o registro sozinho), ou a prova não as lê pelo In.axesOf (F1, D-994)'); }
+// 710. "o estrado e o salão aberto são da planta" (a vitrine, D-1220, D-1221): os degraus em que se pisa (plan.estrados) e o salão
+// aberto até as águas (plan.abertos) só o interiors.js escreve na planta — da peça do catálogo com «piso», e do P.abertos de uma receita
+// (int-*.js) —; quem anda, quem desenha e quem senta lê
+for (const [f, L] of Object.entries(src)) if (f !== 'interiors.js') L.forEach((t, i) => { if (/^\s*\/\//.test(t)) return; if (/\.estrados\s*=[^=]/.test(t) || (/\.abertos\s*=[^=]/.test(t) && !/^int-/.test(f))) fails.push(`o estrado e o salão aberto: ${f}:${i + 1} escreve a planta fora do interiors.js (D-1220, D-1221)`); });
+// 711. "um trono é qualquer trono" (a vitrine, D-1220): quem procura o assento de quem governa pergunta ao catálogo (o «as» do tipo da
+// peça) e acha também o trono de Estado — nunca só pelo nome 'trono'
+for (const [f, L] of Object.entries(src)) L.forEach((t, i) => { if (/^\s*\/\//.test(t)) return; if (/kind === 'trono'/.test(t) && !/\.as === 'trono'/.test(t)) fails.push(`um trono é qualquer trono: ${f}:${i + 1} procura só o 'trono' (D-1220)`); });
+// 712. "a peça de medida fixa se desenha" (a vitrine, D-1224, L-2530): no int-palacio.js só os sólidos que a forma do prédio já desenha
+// vão com form: 1 (o 3D os pula); a peça posta na medida do contrato vai com fixo, e o P.at a encaixa sem perguntar às zonas
+{ const ip = src['int-palacio.js'] || []; ip.forEach((t, i) => { const n = (t.replace(/\/\/.*$/, '').match(/form: 1/g) || []).length; if (n && !/const FM = \{ form: 1 \}/.test(t) && !/P\.at\('solido'/.test(t)) fails.push(`a peça de medida fixa se desenha: int-palacio.js:${i + 1} põe com form: 1 uma peça que a forma não desenha (L-2530)`); });
+  if (!/if \(extra && \(extra\.form \|\| extra\.fixo\)\)/.test((src['interiors.js'] || []).join('\n'))) fails.push('a peça de medida fixa se desenha: o P.at não conhece o fixo (D-1224)'); }
+// 713. "o estrado se sobe andando, pela frente" (a vitrine, D-1220; regra 125): num prédio com estrado a borda do corpo é o passo da
+// planta (In.BODY.step) — cada degrau de 15 cm se sobe andando, o lado de 45 cm só com o pulo —, a mesma conta que as pessoas do mundo têm
+if (!/ins\.p\.estrados \? G\.Interiors\.BODY\.step \+ 0\.02 : TUNE\.stepUp\) \? 'ledge'/.test((src['avatar.js'] || []).join('\n'))) fails.push('o estrado se sobe andando: a borda do corpo num prédio com estrado não é o passo da planta (In.BODY.step, D-1220)');
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
