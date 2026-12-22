@@ -1547,7 +1547,7 @@
       // (a piece inside a mass — the pyramid's corridor, gallery and chamber, D-108: oculto —, seen only by whoever goes in: the
       // 3D's; the god does not paint it, as Forma.mass has no part of it)
       if (e.oculto) { out.hidden++; return; }
-      const put = (q, paint, j) => { q.i = i; q.j = j || 0; q.paint = paint; if (e.furo) q.furo = 1; if (e.lanterna) q.lanterna = 1; out.push(q); return q; };
+      const put = (q, paint, j) => { q.i = i; q.j = j || 0; q.paint = paint; if (e.furo) q.furo = 1; if (e.lanterna) q.lant = 1; out.push(q); return q; };
       switch (e.k) {
         case 'bloco': {
           const x0 = T(e.r[0]), y0 = T(e.r[1]), x1 = T(e.r[2]), y1 = T(e.r[3]), z0 = Z(e.y0), z1 = Z(e.y1); const cc = e.cor || ['wl', 'wr', 'top'];
@@ -1949,7 +1949,7 @@
     // (an arena's floor and a piece of the seats round it: the piece whose rows rise toward the eye after it, the others before)
     if (A.bowl && A.bowl.a0 !== undefined && B.floor) return A.bowl.fwd ? 1 : -1; if (B.bowl && B.bowl.a0 !== undefined && A.floor) return B.bowl.fwd ? -1 : 1;
     // (a roof with a lantern's opening and what stands in it — its curb goes down into the roof, no plane between the two —: the roof first, D-1245)
-    if (A.furo && B.lanterna) return -1; if (B.furo && A.lanterna) return 1;
+    if (A.furo && B.lant) return -1; if (B.furo && A.lant) return 1;
     return 0;
   }
   // (two outlines on the screen cover each other: no line between them)
