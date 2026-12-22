@@ -330,7 +330,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
   const MATS = new Map(); const PREC = { ouro: 0, bronze: 1, tinta: 2 };
   function faz(T, o) {
     const corte = o.corte || ''; const m = new THREE.MeshStandardMaterial({ map: T.a, normalMap: T.n, roughness: 1, metalness: 1, side: o.dupla ? THREE.DoubleSide : THREE.FrontSide, vertexColors: !!o.vcor }); if (o.cor !== undefined && o.cor !== null) m.color.set(o.cor);
-    m.defines = Object.assign({ STANDARD: '', CUBEUV_TEXEL_WIDTH: (1 / (3 * Math.max(ladoS(), 112))).toFixed(10), CUBEUV_TEXEL_HEIGHT: (1 / (4 * ladoS())).toFixed(10), CUBEUV_MAX_MIP: Math.log2(ladoS()).toFixed(1) }, corte === 'olho' ? { M3EYE: '' } : corte === 'trama' ? { M3FADE: '' } : null);
+    m.defines = Object.assign({ STANDARD: '', NOBRE: '', CUBEUV_TEXEL_WIDTH: (1 / (3 * Math.max(ladoS(), 112))).toFixed(10), CUBEUV_TEXEL_HEIGHT: (1 / (4 * ladoS())).toFixed(10), CUBEUV_MAX_MIP: Math.log2(ladoS()).toFixed(1) }, corte === 'olho' ? { M3EYE: '' } : corte === 'trama' ? { M3FADE: '' } : null);
     const br = { value: { x: o.brilho > 0 ? +o.brilho : 1, y: PREC[o.precioso] || 0 } }; UN.nbS.value = parado().texture;
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, UN, { nbBr: br }, corte && G.Build3D && G.Build3D.eyeGLSL ? G.Build3D.eyeGLSL().u : null); N.remenda(sh, corte); };
     m.customProgramCacheKey = () => 'nobre:' + corte; return m;
