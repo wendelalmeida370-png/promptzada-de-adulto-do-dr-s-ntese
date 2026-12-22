@@ -27,7 +27,7 @@
   Fa.off = false; // (the studio's: every palace as the town draws it)
   Fa.PERTO = 60; Fa.LONGE = 68; Fa.MAX = 2; // (metres from the lot to the eye: made within, given back beyond; how many at once)
   Fa.NIVEL = [26, 32]; // (the finest front within the first, the second level beyond the other)
-  Fa.FATIA = 3; Fa.OLHA = 0.4; Fa.ESPERA = 4; // (ms of work a frame; seconds between two looks round; seconds a front left behind waits for its chunk)
+  Fa.FATIA = 3; Fa.OLHA = 0.4; Fa.ESPERA = 4; // (ms of work a frame; seconds between two looks round; seconds of the world — the chunks are looked at by them — a front left behind waits for its chunk)
   const r3 = v => Math.round(v * 1000) / 1000;
 
   // ------------------------------ F: the outside, in the building's own frame ------------------------------
@@ -187,7 +187,7 @@
     perto = perto.filter(b => b.built && S.buildings.get(b.id) === b);
     // (the ones left behind: the chunk whole first, and then gone — at once where there is no near picture to wait for)
     for (const o of [...VIDA.values()]) { const b = S.buildings.get(o.b.id); if (b !== o.b || !b.built) { fora(o); feito.delete(o.b.id); continue; }
-      if (perto.includes(b) && nobre(b)) { if (o.sai) { o.sai = 0; if (o.atual) pede.set(b.id, o.atual.tira); } } else if (!o.sai) { o.sai = Fa.ESPERA; larga(o.novo); o.novo = null; pede.delete(b.id); if (feito.get(b.id) === '' || !o.atual) fora(o); } else if ((o.sai -= rdt || 0) <= 0) fora(o); }
+      if (perto.includes(b) && nobre(b)) { if (o.sai) { o.sai = 0; if (o.atual) pede.set(b.id, o.atual.tira); } } else if (!o.sai) { o.sai = S.clock + Fa.ESPERA; larga(o.novo); o.novo = null; pede.delete(b.id); if (feito.get(b.id) === '' || !o.atual) fora(o); } else if (S.clock > o.sai) fora(o); }
     let feitoJa = !!cheio;
     for (const b of perto) { if (!nobre(b)) continue; let o = VIDA.get(b.id); const pronto = G.Nobre3D.want(Sa.povoDe(b)); if (!o) { if (!pronto) continue; VIDA.set(b.id, o = { b, atual: null, novo: null, sai: 0, erro: null, nivel: 1 }); }
       const d = dist(b); if (d < Fa.NIVEL[0]) o.nivel = 0; else if (d > Fa.NIVEL[1]) o.nivel = 1;
@@ -197,6 +197,6 @@
   Fa.clear = function () { for (const o of [...VIDA.values()]) fora(o); VIDA.clear(); pede = new Map(); feito = new Map(); vez++; passo = 0; perto = []; };
   // (is a front being made, or waiting for its chunk — for who waits to look: the studio, the proofs)
   Fa.busy = () => { for (const b of perto) if (nobre(b)) { const o = VIDA.get(b.id); if (!o) return true; if (o.novo || deve(o)) return true; } for (const o of VIDA.values()) if (o.sai) return true; return false; };
-  Fa.info = () => [...VIDA.values()].map(o => ({ id: o.b.id, povo: Sa.povoDe(o.b), nivel: o.nivel, mostra: !!o.atual, sai: o.sai, chave: o.atual ? o.atual.tira.chave : null, tri: o.atual ? Math.round(o.atual.obras.reduce((a, q) => a + q.custo.tri, 0)) : 0, chamadas: o.atual ? o.atual.obras.reduce((a, q) => a + q.custo.chamadas, 0) : 0, falta: o.atual ? [...o.atual.obras[0].falta, ...o.atual.obras[1].falta] : [], fatia: o.atual ? Math.max(...o.atual.obras.map(q => q.fatia)) : 0 }));
+  Fa.info = () => [...VIDA.values()].map(o => ({ id: o.b.id, povo: Sa.povoDe(o.b), nivel: o.nivel, mostra: !!o.atual, falta_fazer: o.novo ? o.novo.obras.reduce((a, q) => a + q.fila.length, 0) + (o.novo.inteira ? 0 : 1) : 0, espera: !!(o.novo && o.novo.inteira), erro: o.erro, sai: o.sai, chave: o.atual ? o.atual.tira.chave : null, tri: o.atual ? Math.round(o.atual.obras.reduce((a, q) => a + q.custo.tri, 0)) : 0, chamadas: o.atual ? o.atual.obras.reduce((a, q) => a + q.custo.chamadas, 0) : 0, falta: o.atual ? [...o.atual.obras[0].falta, ...o.atual.obras[1].falta] : [], fatia: o.atual ? Math.max(...o.atual.obras.map(q => q.fatia)) : 0 }));
   G.worldHooks.push(() => Fa.clear());
 })(window.G);
