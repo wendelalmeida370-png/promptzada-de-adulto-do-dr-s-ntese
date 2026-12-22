@@ -3370,7 +3370,8 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
 // 690. "a receita só fala pelo kit" (D-1200): a receita de um povo (js/sala-*.js) desenha só pelas portas do K — nem o three.js, nem um
 // material, uma forma ou uma luz por conta própria: é o K que cuida do corte do olho, da sombra, da camada das luzes de dentro, da
 // medida da figura e de devolver tudo —, nunca escreve no S nem no mundo, e não sorteia (o acaso dela é o S.dado, do id do prédio)
-for (const f of files) if (/^sala-.*\.js$/.test(f)) (src[f] || []).forEach((l, k) => { const c = l.replace(/(^|\s)\/\/\s.*$/, '');
+// — o sala-mais.js não é receita: é o resto do kit
+for (const f of files) if (/^sala-.*\.js$/.test(f) && f !== 'sala-mais.js') (src[f] || []).forEach((l, k) => { const c = l.replace(/(^|\s)\/\/\s.*$/, '');
   if (/\bTHREE\b|\bNobre3D\.(?:mat|geo|malha|sonda|receive)\b|\bG\.(?:Realm|Build3D|FX3D|Luz3D)\b/.test(c)) fails.push(`a receita só fala pelo kit: ${f}:${k + 1} desenha por conta própria (D-1200): ${l.trim().slice(0, 110)}`);
   if (/\bG\.(?:S|R|rr|ri|pick|chance|VR|vrr|vri|vpick|vchance|Depot|Eco|Fac)\b|Math\.random/.test(c)) fails.push(`a receita só fala pelo kit: ${f}:${k + 1} lê o mundo ou sorteia fora do S (S.dado — D-1200): ${l.trim().slice(0, 110)}`);
   if (/\bS\.[\w.[\]]+\s*(?:=(?!=)|\+=|-=|\+\+|--)/.test(c)) fails.push(`a receita só fala pelo kit: ${f}:${k + 1} escreve no quadro da sala (D-1200): ${l.trim().slice(0, 110)}`); });
@@ -3379,5 +3380,13 @@ for (const f of files) if (/^sala-.*\.js$/.test(f)) (src[f] || []).forEach((l, k
 // receita (a peça que some e a que entra, no mesmo quadro), e o dropOpen a devolve
 { for (const f of files) if (f !== 'sala3d.js') (src[f] || []).forEach((l, k) => { const c = l.replace(/(^|\s)\/\/\s.*$/, ''); if (/\.sala(?:N|Erro)?\s*=(?!=)/.test(c) && /^(?:build3d|dentro3d|nobre3d|post3d|luz3d|sala-)/.test(f)) fails.push(`a sala troca num quadro só: ${f}:${k + 1} escreve a sala nobre de um interior (D-1201)`); if (f !== 'build3d.js' && /Sala3D\.(?:entra|make|drop)\(/.test(c)) fails.push(`a sala troca num quadro só: ${f}:${k + 1} faz, troca ou devolve uma sala fora do build3d.js (D-1201)`); });
   const b3 = (src['build3d.js'] || []).join('\n'); if (!/sem: G\.Sala3D \? it => G\.Sala3D\.owns\(o, it\) : null/.test(b3) || (b3.match(/G\.Sala3D\.entra\(o\)/g) || []).length !== 2 || !/function dropOpen\(o\) \{ if \(G\.Sala3D\) G\.Sala3D\.drop\(o\);/.test(b3)) fails.push('a sala troca num quadro só: o makeItems não refaz a mobília sem as peças da receita (sem: owns) e troca (Sa.entra), ou o dropOpen não a devolve (Sa.drop) (D-1201)'); }
+// 733. "a lanterna é do risco" (D-1245): onde há uma lanterna no telhado de um salão, só o risco da forma diz (R.lanterna, no forma-poder.js),
+// e só onde o salão queima um fogo no chão — os povos cujo fogo a planta acende (o fogo-comprido do nórdico, o lar-redondo das primeiras
+// cidades); a planta a passa adiante (int-palacio.js → plan.lanternas, no interiors.js) e todos os outros só a leem: o furo, o poço, a
+// luz, o sol e o kit são da mesma abertura
+{ const fp = (src['forma-poder.js'] || []).join('\n'), ip = (src['int-palacio.js'] || []).join('\n'), lz = (src['luz3d.js'] || []).join('\n'); const DONO = { 'forma-poder.js': /\bR\.lanterna\s*=(?!=)/, 'int-palacio.js': /\bP\.lanternas\s*=(?!=)/, 'interiors.js': /\bplan\.lanternas\s*=(?!=)/, 'sala-mais.js': /\bS\.lanternas\s*=(?!=)/ };
+  for (const f of files) (src[f] || []).forEach((l, k) => { const c = l.replace(/(^|\s)\/\/\s.*$/, ''); const w = c.match(/[\w.]+\.lanternas?\s*=(?!=|\s*function)/g); if (w) for (const e of w) if (!DONO[f] || !DONO[f].test(e)) fails.push(`a lanterna é do risco: ${f}:${k + 1} põe uma lanterna por conta própria (só o risco da forma diz onde há uma — D-1245): ${l.trim().slice(0, 110)}`); });
+  if (!/if \(NO \|\| st === 'classico'\) \{[^\n]*\n\s*R\.lanterna = \{/.test(fp) || !/if \(R\.NO && !at\('fogo-comprido'/.test(ip) || !/if \(P\.rec\.c === 'classico' && !at\('lar-redondo'/.test(ip)) fails.push('a lanterna é do risco: uma lanterna sem o fogo do salão debaixo dela, ou o fogo de outro povo (D-1245)');
+  if (!/if \(R\.lanterna\) P\.lanternas = \[\{ room: id, r: R\.lanterna\.r\.slice\(\)/.test(ip) || !/for \(const q of p\.lanternas \|\| \[\]\)/.test(lz)) fails.push('a lanterna é do risco: a planta não passa a lanterna do risco, ou a luz de dentro não a lê (D-1245)'); }
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
