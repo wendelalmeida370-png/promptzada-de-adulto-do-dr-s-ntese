@@ -4,6 +4,7 @@
 //   t2  uma receita `templo` de mentira que toma as colunas, a escada e o telhado: o quarteirão deixa de desenhá-los no quadro em que a
 //       fachada entra, e volta a desenhá-los quando ela vai embora — a forma com corpo do asteca também
 //   t3  as receitas `templo` que existirem, com o seu pacote: nada falta, e o orçamento (160 mil triângulos de perto, 40 mil no segundo nível)
+//   t4  aberto por dentro, o templo tem nas portas as folhas do povo, no mesmo lugar em que a fachada tinha as dela, fechadas (D-1289)
 //   node qa/visual/fachada-templo.js [PASTA_DO_JOGO] — ONLY=t1,t2
 'use strict';
 const path = require('path'); const F0 = require('./fidelidade-lib.js'); const { G, THREE } = F0.load(); const JOGO = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -45,11 +46,23 @@ parte('t2', 'a vida da fachada de um templo: ou as peças de antes, ou as nobres
   finally { for (const k in REAL) N[k] = REAL[k]; Sa.receita = RCT; Object.assign(R3, RS); }
   return `${vistos} quadros`; });
 
+const vm = require('vm'), fs = require('fs'), js = path.join(JOGO, 'js'); const VEIO = new Set(); // (a people's pack in, once)
+const pacote = povo => { N.init(THREE, R3); if (VEIO.has(povo)) return; VEIO.add(povo); for (const f of fs.readdirSync(js).filter(f => new RegExp('^nobre-' + povo + '(-\\d+)?(-p\\d+)?\\.js$').test(f))) vm.runInThisContext(fs.readFileSync(path.join(js, f), 'utf8'), { filename: f }); };
 parte('t3', 'as receitas `templo` e o seu orçamento', () => {
-  const vm = require('vm'), fs = require('fs'); const out = []; const js = path.join(JOGO, 'js'); if (JOGO !== path.resolve(__dirname, '..', '..')) for (const f of fs.readdirSync(js).filter(f => /^sala-\w+(-fora|-templo)?\.js$/.test(f) && f !== 'sala-mais.js')) vm.runInThisContext(fs.readFileSync(path.join(js, f), 'utf8'), { filename: f });
-  N.init(THREE, R3); const mat = new THREE.MeshBasicMaterial();
-  for (const povo of POVOS) { if (!Sa.receita(povo, 'templo')) continue; const packs = fs.readdirSync(js).filter(f => new RegExp('^nobre-' + povo + '(-\\d+)?(-p\\d+)?\\.js$').test(f)); for (const f of packs) vm.runInThisContext(fs.readFileSync(path.join(js, f), 'utf8'), { filename: f });
+  const out = []; if (JOGO !== path.resolve(__dirname, '..', '..')) for (const f of fs.readdirSync(js).filter(f => /^sala-\w+(-fora|-templo)?\.js$/.test(f) && f !== 'sala-mais.js')) vm.runInThisContext(fs.readFileSync(path.join(js, f), 'utf8'), { filename: f });
+  const mat = new THREE.MeshBasicMaterial(); for (const povo of POVOS) { if (!Sa.receita(povo, 'templo')) continue; pacote(povo);
     for (const n of [4, 6, 8]) { const q = [], tomas = []; for (const lod of [0, 1]) { F0.blank(); const b = poe(povo, n, 'S'); const s = Fa.comeca(b, { lod, mat: () => mat }); if (!ok(s, `${povo} ${n}: a receita não começou`)) continue; for (const ob of s.obras) while (!ob.anda(1000)); const tri = Math.round(s.obras.reduce((a, o) => a + o.custo.tri, 0)), ch = s.obras.reduce((a, o) => a + o.custo.chamadas, 0), falta = [...s.obras[0].falta, ...s.obras[1].falta]; ok(!falta.length, `${povo} ${n}: falta ${falta.join(', ')}`); ok(tri < (lod ? 40000 : 160000), `${povo} ${n}: ${tri} triângulos ${lod ? 'no segundo nível (40 mil)' : 'de perto (160 mil)'}`); tomas.push([...s.toma].sort().join(',')); q.push(Math.round(tri / 1000) + ' mil'); if (!lod) q.push(ch + ' chamadas'); for (const o of s.obras) o.larga(); } ok(tomas[0] === tomas[1], `${povo} ${n}: tira outra coisa no segundo nível`); out.push(`${povo} ${n}: ${q.join(' / ')}`); } }
+  return out.join('; ') || 'nenhuma ainda'; });
+
+parte('t4', 'as folhas do povo nas portas do templo aberto por dentro (D-1289)', () => {
+  const out = [], mat = new THREE.MeshBasicMaterial(), guarda = [N.on, N.nivel, N.want, N.ready, N.mat]; N.on = () => true; N.nivel = () => 2; N.want = N.ready = () => true; N.mat = () => mat;
+  try { for (const povo of POVOS) { if (!Sa.receita(povo, 'templo')) continue; pacote(povo); for (const n of [4, 6, 8]) { F0.blank(); const b = poe(povo, n, 'E'), nm = `${povo} ${n}`; const p = G.Space.planNow(b), casca = B3.interior(p, b, { part: 'shell' }), o = { b, p, grp: new THREE.Group(), shade: () => {}, lod: 0, itemsDue: false, leaves: casca.leaf.map(f => ({ f, m: new THREE.Object3D(), cur: 0 })) };
+      if (!ok(o.leaves.length > 0, nm + ': a planta não tem porta')) continue; ok(!Sa.penduradas(b.id), nm + ': a fachada larga as suas antes da hora'); let q = 0; for (; Sa.due(o) && q < 400; q++) Sa.make(o); const S1 = o.folhas ? o.folhas.portas : []; ok(S1.length === o.leaves.filter(l => p.doors.find(d => d.id === l.f.id).kind !== 'grade').length && S1.every(x => x.l.nobre), `${nm}: ${S1.length} folhas em ${o.leaves.length} portas`); ok(Sa.penduradas(b.id) && !Sa.due(o), nm + ': não acaba'); Sa.step(o, 0.016);
+      // (as the front has them, shut: the same boxes in the world, to a hair)
+      const cx = g => { g.updateMatrixWorld(true); const B = new THREE.Box3(); g.traverse(m => { if (m.isInstancedMesh) { const M = new THREE.Matrix4(); for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); m.geometry.computeBoundingBox(); B.union(m.geometry.boundingBox.clone().applyMatrix4(M.premultiply(m.matrixWorld))); } } else if (m.isMesh) { m.geometry.computeBoundingBox(); B.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); } }); return B; };
+      const s = Fa.comeca(b, { lod: 0, mat: () => mat }), ob = s.obras[1]; while (!ob.anda(1000)); const rua = S1.filter(x => x.l.f.w > Sa.LARGA).map(x => { const g = new THREE.Group(); const B = new THREE.Box3(); for (const z of x.folhas) B.union(cx(z)); void g; return B; }); const F = cx(ob.grp); ok(rua.some(B => Math.abs(B.min.y - F.min.y) < 0.03 && Math.abs(B.max.y - F.max.y) < 0.03 && Math.abs(B.max.z - F.max.z) < 0.03 && Math.abs(B.min.z - F.min.z) < 0.03 && Math.abs((B.max.x + B.min.x) / 2 - (F.max.x + F.min.x) / 2) < 0.35), `${nm}: a folha da fachada e a de dentro não são a mesma porta: ${JSON.stringify([F.min, F.max, ...rua.flatMap(B => [B.min, B.max])].map(v => [v.x, v.y, v.z].map(a => +a.toFixed(2))))}`);
+      for (const w of s.obras) w.larga(); Sa.drop(o); ok(o.leaves.every(l => !l.nobre), nm + ': a tábua não volta'); out.push(`${nm}: ${S1.length} em ${q} quadros`); } } }
+  finally { [N.on, N.nivel, N.want, N.ready, N.mat] = guarda; }
   return out.join('; ') || 'nenhuma ainda'; });
 
 console.log(ruins ? 'FALHOU: ' + ruins : 'PASSOU'); process.exit(ruins ? 1 : 0);

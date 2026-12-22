@@ -5246,7 +5246,7 @@ float m3scale(float p) {
     { const ks = G.Modes && G.Modes.inc && G.Modes.inc() && G.Cam3D && G.Cam3D.keepBoxes ? G.Cam3D.keepBoxes() : []; let n = 0; // (the pieces the body uses: whole in the weave)
       for (const c of ks) { if (n >= KEEP_N) break; KEEPU.a.value[n].set(c[0], c[1], c[2]); KEEPU.b.value[n].set(c[3], c[4], c[5]); n++; } KEEPU.n.value = n; }
     // (the one the body is in first: its cut is never the one left out)
-    for (const o of [...opened.values()].sort((a, c) => (c.b.id === (inB && inB.id)) - (a.b.id === (inB && inB.id)))) { stepOpen(o, rdt, focus); if (G.Dentro3D && G.Dentro3D.step) G.Dentro3D.step(o); if (G.Sala3D && o.sala) G.Sala3D.step(o, rdt); for (const c of o.cuts) if (boxes.length < CUT_MAX) boxes.push(c);
+    for (const o of [...opened.values()].sort((a, c) => (c.b.id === (inB && inB.id)) - (a.b.id === (inB && inB.id)))) { stepOpen(o, rdt, focus); if (G.Dentro3D && G.Dentro3D.step) G.Dentro3D.step(o); if (G.Sala3D) G.Sala3D.step(o, rdt); for (const c of o.cuts) if (boxes.length < CUT_MAX) boxes.push(c);
       for (const c of o.sunk) if (ns < 4) { SUNKU.a.value[ns].set(c[0], c[1], c[2]); SUNKU.b.value[ns].set(c[3], c[4], c[5]); ns++; } }
     setCut(boxes); SUNKU.n.value = ns;
     if (G.Fachada3D) G.Fachada3D.tick(rdt, focus, made); // (the noble fronts near the eye: a slice of their work in a frame the insides made nothing in)

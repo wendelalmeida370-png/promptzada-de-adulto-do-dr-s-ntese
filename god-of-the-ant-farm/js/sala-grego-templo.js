@@ -63,8 +63,7 @@
     for (const d of F.degraus) K.bloco([d.x0, 0.01, d.z0 - 0.025, d.x1, d.y + 0.012, d.z1], { trim: 'degrau', topo: 'liso', faces: 'xXZY' });
     const bacia = (x, y, z, k) => { // (a fire's bowl: the sculptor's brazier, or one turned in bronze on a foot; the world lights it)
       if (K.tem('modelo', 'braseiro')) { K.modelo('braseiro', { p: [x, y, z], k, corte: 'trama', lod }); K.fogo([x, y + 1.02 * k, z], { r: 0.34 * k, alto: 0.80 * k }); return; }
-      K.torno(vezes([[0.26, 0], [0.26, 0.05], [0.10, 0.12], [0.07, 0.30], [0.13, 0.38], [0.30, 0.46], [0.43, 0.60], [0.48, 0.74], [0.54, 0.77], [0.54, 0.81], [0.47, 0.81], [0.38, 0.64], [0.02, 0.56]], k), { p: [x, y, z], tile: 'liso', cor: BRONZE, n: 28 }); K.fogo([x, y + 0.66 * k, z], { r: 0.38 * k, alto: 0.80 * k });
-      if (!longe) for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; K.modelo('antefixa', { p: [x + Math.sin(a) * 0.48 * k, y + 0.46 * k, z + Math.cos(a) * 0.48 * k], ry: a, k: 0.62 * k, corte: 'trama', lod: 1 }); } };
+      K.torno(vezes([[0.26, 0], [0.26, 0.05], [0.10, 0.12], [0.07, 0.30], [0.13, 0.38], [0.30, 0.46], [0.43, 0.60], [0.48, 0.74], [0.54, 0.77], [0.54, 0.81], [0.47, 0.81], [0.38, 0.64], [0.02, 0.56]], k), { p: [x, y, z], tile: 'liso', cor: BRONZE, n: 28 }); K.fogo([x, y + 0.66 * k, z], { r: 0.38 * k, alto: 0.80 * k }); };
     if (L) for (const s of [-1, 1]) { const x = s > 0 ? L.x1 + 0.70 : L.x0 - 0.70, z0 = L.z0 + 0.02, z1 = L.z1 - 0.04, y = L.h; const cx = (a, y0, y1, q) => K.bloco([x - 0.54 - a, y0, z0, x + 0.54 + a, y1, z1 + a], q);
       cx(0.07, 0.01, 0.20, { trim: 'rodape', topo: 'liso', faces: 'xXZY' }); cx(0, 0.20, y - 0.16, { tile: 'liso', faces: 'xXZ' }); cx(0.08, y - 0.16, y + 0.02, { trim: 'moldura', topo: 'liso', faces: 'xXZYy' }); if (y > 0.8) K.modelo('escudo', { p: [x, 0.24, z1], ry: 0, k: (y - 0.46) / 1.49, corte: 'trama', lod }); bacia(x, y + 0.02, (z0 + z1) / 2, 1); }
 
@@ -101,7 +100,7 @@
 
     // ---- the great door: its frame of rosettes, the consoles under its cornice, two leaves of bronze
     for (const p of F.portais) { const v = V.vaos.find(q => q.tipo === 'porta'), u = p.w / 2, wB = p.w * 0.16; if (v) { K.moldura('cela-frente', v, { trim: 'batente', w: wB, sai: 0.15, corte: 'trama' }); const y = v.y1 + wB; K.linha('denticulo', { lados: ['cela-frente'], de: v.u0 - wB, ate: v.u1 + wB, y, h: 0.15, sai: 0.14, corte: 'trama' }); K.linha('cornija', { lados: ['cela-frente'], de: v.u0 - wB - 0.12, ate: v.u1 + wB + 0.12, y: y + 0.15, h: 0.36, perfil: longe ? undefined : 'cornija', sai: 0.30, corte: 'trama' }); }
-      for (const g of [-1, 1]) { K.folha('porta-folha', { p: [p.x + g * u / 2, p.y + 0.01, p.z + 0.02], ry: 0, k: [(u - 0.012) / 1.2, (p.h - 0.01) / 4.2, 1], corte: 'trama', lod }); K.modelo('console', { p: [p.x + g * (u + wB + 0.10), p.y + p.h - 0.02, p.z + 0.13], ry: 0, k: 1.05, corte: 'trama', lod }); } }
+      K.fecha([p.x, p.y, p.z], 0, p.w, p.h, { lod }); for (const g of [-1, 1]) { K.modelo('console', { p: [p.x + g * (u + wB + 0.10), p.y + p.h - 0.02, p.z + 0.13], ry: 0, k: 1.05, corte: 'trama', lod }); } }
 
     // ---- the precinct's wall: panels of waves and rosettes between piers, a coping of eggs
     for (const q of F.parapeitos) { const x = q.x1 - q.x0 > q.z1 - q.z0, a0 = x ? q.x0 : q.z0, a1 = x ? q.x1 : q.z1, m = x ? (q.z0 + q.z1) / 2 : (q.x0 + q.x1) / 2, e = (x ? q.z1 - q.z0 : q.x1 - q.x0) / 2, at = (l0, y0, l1, y1, h, o) => K.bloco(x ? [l0, y0, m - h, l1, y1, m + h] : [m - h, y0, l0, m + h, y1, l1], o);

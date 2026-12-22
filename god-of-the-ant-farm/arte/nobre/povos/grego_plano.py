@@ -11,7 +11,7 @@ import skia
 from scipy import ndimage as nd
 import motivos as mo
 from afresco import marmore, veios, lajes, Mural
-from pacote import Pacote, _uri
+from pacote import Pacote, _uri, vetores
 from PIL import Image
 
 MARMORE, AZUL, VERM, OURO, ESCURO, CREME = '#e9e3d8', '#1c3d72', '#8f3a28', '#f0c674', '#2b2b2e', '#e4dac4'

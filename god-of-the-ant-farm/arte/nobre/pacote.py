@@ -30,12 +30,17 @@ def _u8(a):
     return a[..., :3]
 
 
+def vetores(n):
+    """A relief as unit vectors, whether it came as vectors or as a picture (0..1, 0..255). Told by the length — a vector's is 1 —, never by
+    its least number: a relief quite flat, (0, 0, 1), has nothing below nought and was taken for a picture, every face of it lit from a corner (L-2499)."""
+    n = np.asarray(n); n = n[..., :3].astype(np.float32) / (255. if n.dtype == np.uint8 else 1.); l = np.linalg.norm(n, axis=-1, keepdims=True)
+    if np.median(np.abs(l - 1)) > .02: n = n * 2 - 1; l = np.linalg.norm(n, axis=-1, keepdims=True)
+    return n / np.maximum(l, 1e-6)
+
+
 def _nor8(n):
-    n = np.asarray(n)
-    if n.dtype == np.uint8: return n[..., :3]
-    n = n.astype(np.float32)
-    if n.min() < -1e-3: n = n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6) * .5 + .5
-    return np.clip(np.round(n * 255), 0, 255).astype(np.uint8)
+    if np.asarray(n).dtype == np.uint8: return np.asarray(n)[..., :3]
+    return np.clip(np.round((vetores(n) * .5 + .5) * 255), 0, 255).astype(np.uint8)
 
 
 def _uri(im, fmt, q):
@@ -174,6 +179,9 @@ def confere(povo):
         for k in 'ano':
             im = figura(t[k])
             if im.shape[:2] != (t['h'], t['w']): say('%s.%s: %s, o pacote diz %dx%d' % (n, k, im.shape, t['w'], t['h']))
+            if k == 'n':
+                q = im[..., :3].reshape(-1, 3).mean(0)
+                if abs(q[0] - 128) > 20 or abs(q[1] - 128) > 20 or q[2] < 170: say('%s.n: o relevo pende para um lado (a média é %s; a de um relevo certo, perto de 128 128 240)' % (n, q.round().astype(int).tolist()))
     for n, m in d['modelos'].items():
         if m['set'] not in d['tex']: say('%s: sem as figuras %s' % (n, m['set']))
         teto = TETO.get(n.split('-')[0], 6000)

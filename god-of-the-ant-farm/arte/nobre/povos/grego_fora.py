@@ -226,7 +226,7 @@ def bloco():
 
 def liso():
     """The same marble with no joint: what is turned, a tread, the top of a base (its colour takes any tint)."""
-    F = Folha(1.6, 1.6, 320, 2, em_x=True, em_y=True, W=512, H=512, seed=23); pedra(F, 4, .16); F.gasta(k_po=.3, k_qu=.1); F.r = np.clip(F.r + .06, 0, 1); return dict(mapa=F.assa())
+    F = Folha(1.6, 1.6, 320, 2, em_x=True, em_y=True, W=512, H=512, seed=23); pedra(F, 4, .16); F.z += ruido(F.ny, F.nx, 11, 4, 5) * .0008 + ruido(F.ny, F.nx, 60, 3, 7) * .0003; F.gasta(k_po=.3, k_qu=.1); F.r = np.clip(F.r + .06, 0, 1); return dict(mapa=F.assa())
 
 
 def telha():
@@ -340,7 +340,7 @@ FAZ = dict(ouro=ouro_, bloco=bloco, liso=liso, telha=telha, porta=porta, metopas
 
 def leves(a, n, o, sn=.7, so=1.3):
     """The grain a file cannot afford taken out of the relief and of the shadows: a third of the weight, nothing that the eye finds at a pace."""
-    from scipy.ndimage import gaussian_filter as g; n = np.asarray(n, np.float32); n = n * 2 - 1 if n.min() >= 0 else n; q = np.stack([g(n[..., i], sn) for i in range(3)], -1); q /= np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-6)
+    from scipy.ndimage import gaussian_filter as g; n = vetores(n); q = np.stack([g(n[..., i], sn) for i in range(3)], -1); q /= np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-6)
     return a, q, np.stack([g(np.asarray(o, np.float32)[..., i], s_) for i, s_ in enumerate((so, so, .5))], -1)
 
 
