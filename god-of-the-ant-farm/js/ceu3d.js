@@ -830,8 +830,8 @@ ${GXAIR}`;
     skyU.cloudCol.value.setRGB(L.cloudCol[0], L.cloudCol[1], L.cloudCol[2]);
     skyU.cloudSh.value.setRGB(L.cloudSh[0], L.cloudSh[1], L.cloudSh[2]);
     { const st = L.stars; stars.material.uniforms.uStars.value = st; stars.material.uniforms.uPx.value = renderer.getPixelRatio(); skyU.uStars.value = st * (1 - skyU.cover.value * 0.6); }
-    // (the night's grade: the dim colours going out as the sun goes down)
-    GX.gxGr.value.x = L.grN; GX.gxGr.value.y = TUNE.gsat; GX.gxGr.value.z = TUNE.gs; GX.gxGr.value.w = TUNE.gsplit;
+    // (the night's grade: the dim colours going out as the sun goes down — less in a hall lit by its lamps, G.Nobre3D: the eye sees its gold)
+    GX.gxGr.value.x = L.grN * (L.grN > 0 && G.Nobre3D && G.Nobre3D.noite ? G.Nobre3D.noite() : 1); GX.gxGr.value.y = TUNE.gsat; GX.gxGr.value.z = TUNE.gs; GX.gxGr.value.w = TUNE.gsplit;
     GX.gxTn.value.x = L.toe; // (the toe given back: by day, and under the moon)
     // the air (every material reads it: GX)
     const q = R3.Q();

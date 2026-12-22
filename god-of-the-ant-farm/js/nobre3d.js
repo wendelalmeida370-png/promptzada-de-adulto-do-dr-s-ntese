@@ -210,10 +210,10 @@
   // cor — a hue over its picture —, brilho — its polish, 1 as painted, 2 twice as smooth —, vcor — the shape brings colours of its vertices }.
   // three's physical material with its reading changed: the light is the room's, the reflection is only its shine)
   // nbS the still reflection; nbA, nbB the hall photographed, the older and the newer; nbK: (how much of the newer, A on, B on, how strong
-  // the reflections: a dial) and, for each, the hall's box in the world and the point it was taken from
+  // the reflections: a dial); nbBr (its polish, its precious metal) and, for each, the hall's box in the world and the point it was taken from
   const V3 = () => ({ value: { x: 0, y: 0, z: 0 } }); const UN = { nbS: { value: null }, nbA: { value: null }, nbB: { value: null }, nbK: { value: { x: 0, y: 0, z: 0, w: 1 } }, nbAl: V3(), nbAh: V3(), nbAp: V3(), nbBl: V3(), nbBh: V3(), nbBp: V3() };
   N.UN = UN;
-  const PARS = `uniform sampler2D nbS; uniform sampler2D nbA; uniform sampler2D nbB; uniform vec4 nbK; uniform vec3 nbAl; uniform vec3 nbAh; uniform vec3 nbAp; uniform vec3 nbBl; uniform vec3 nbBh; uniform vec3 nbBp; uniform float nbBr;
+  const PARS = `uniform sampler2D nbS; uniform sampler2D nbA; uniform sampler2D nbB; uniform vec4 nbK; uniform vec3 nbAl; uniform vec3 nbAh; uniform vec3 nbAp; uniform vec3 nbBl; uniform vec3 nbBh; uniform vec3 nbBp; uniform vec2 nbBr;
 varying vec3 vPP;
 `;
   // (a direction seen from a point of the hall, as the photograph has it: where it meets the hall's box, from where it was taken)
@@ -238,15 +238,15 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
   // (the warm metals by what the people has; and gold is laid in leaves a palm wide: each a hair smoother or duller than its neighbour)
   const METAL = `float metalnessFactor = smoothstep( 0.35, 0.65, nbC.a );
 	float nbQ = metalnessFactor * smoothstep( 1.25, 1.6, nbC.r / max( nbC.b, 0.004 ) );
-	#if NB_PREC == 1
+	if ( nbBr.y > 0.5 && nbBr.y < 1.5 ) {
 	diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 0.68, 0.61, 0.78 ), nbQ ); roughnessFactor = mix( roughnessFactor, min( roughnessFactor + 0.05, 1.0 ), nbQ );
-	#elif NB_PREC == 2
+	} else if ( nbBr.y > 1.5 ) {
 	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.50, 0.255, 0.06 ) * ( 0.45 + 0.75 * nbC.g ), nbQ ); roughnessFactor = mix( roughnessFactor, 0.72, nbQ ); metalnessFactor *= 1.0 - nbQ;
-	#else
+	} else {
 	vec3 nbL = floor( vPP * 11.0 + 0.5 * sin( vPP.yzx * 3.0 ) ); float nbH = fract( sin( dot( nbL, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 );
 	roughnessFactor *= 1.0 + ( nbH - 0.5 ) * 0.3 * nbQ;
-	#endif
-	roughnessFactor = clamp( roughnessFactor / nbBr, 0.06, 1.0 );`;
+	}
+	roughnessFactor = clamp( roughnessFactor / nbBr.x, 0.06, 1.0 );`;
   const RELEVO = `vec3 mapN; mapN.xy = nbN.rg * 2.0 - 1.0; mapN.z = sqrt( max( 1.0 - dot( mapN.xy, mapN.xy ), 0.0 ) ); mapN.xy *= normalScale; normal = normalize( tbn * mapN );`;
   // (a relief finer than a pixel is roughness: without it the carved gold sparkles as the eye moves)
   const LISO = `#include <lights_physical_fragment>
@@ -264,8 +264,15 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
 		vec3 nbFora = nbI0 * nbP.b * ( nbW.y > 0.0 ? vec3( 0.94, 1.0, 1.1 ) : vec3( 1.06, 1.0, 0.88 ) );
 		vec3 nbT = mix( nbFora, nbI0 * nbP.r * mix( vec3( 1.1, 1.0, 0.84 ), vec3( 1.0 ), smoothstep( 1.0, 4.0, nbP.r ) ), gxIn ) + nbFogo * mix( 1.0, nbP.g, gxIn );
 		nbT *= RECIPROCAL_PI;
-		if ( nbK.y > 0.5 ) { float w = nbDentro( vPP, nbAl, nbAh ); if ( w > 0.0 && ( nbK.x < 0.999 || nbK.z < 0.5 ) ) nbT = mix( nbT, textureCubeUV( nbA, nbCaixa( vPP, nbW, nbAl, nbAh, nbAp ), material.roughness ).rgb, w ); }
-		if ( nbK.z > 0.5 ) { float w = nbDentro( vPP, nbBl, nbBh ) * nbK.x; if ( w > 0.0 ) nbT = mix( nbT, textureCubeUV( nbB, nbCaixa( vPP, nbW, nbBl, nbBh, nbBp ), material.roughness ).rgb, w ); }
+		// (a rough thing keeps some of the still hall in the photograph's place: no one tells where a blurred window comes from, and gold turned
+		// to a blind wall would be yellow plaster — the painter gives it its window; a polished floor has the photograph alone)
+		float nbFt = 1.0 - 0.45 * smoothstep( 0.14, 0.32, material.roughness );
+		vec4 nbG = vec4( 0.0 );
+		if ( nbK.y > 0.5 && nbK.x < 0.999 ) { float w = nbDentro( vPP, nbAl, nbAh ) * nbFt * ( 1.0 - nbK.x ); if ( w > 0.0 ) nbG += vec4( textureCubeUV( nbA, nbCaixa( vPP, nbW, nbAl, nbAh, nbAp ), material.roughness ).rgb, 1.0 ) * w; }
+		if ( nbK.z > 0.5 ) { float w = nbDentro( vPP, nbBl, nbBh ) * nbK.x * nbFt; if ( w > 0.0 ) nbG += vec4( textureCubeUV( nbB, nbCaixa( vPP, nbW, nbBl, nbBh, nbBp ), material.roughness ).rgb, 1.0 ) * w; }
+		nbT = nbT * ( 1.0 - nbG.a ) + nbG.rgb;
+		// (under a blue light true gold is pewter, and no eye believes it: it knows the gold and takes the blue away — most of it, on the gold alone)
+		nbT = mix( nbT, dot( nbT, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.16, 1.0, 0.78 ), 0.7 * nbQ * metalnessFactor * smoothstep( 0.9, 1.7, nbT.b / max( nbT.r, 1e-4 ) ) );
 		radiance += nbT * nbHz * nbK.w;
 		#ifndef GX_NOVOL
 		if ( gxIn > 0.004 && gxVD.a > 0.02 ) {
@@ -318,8 +325,8 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
   const MATS = new Map(); const PREC = { ouro: 0, bronze: 1, tinta: 2 };
   function faz(T, o) {
     const corte = o.corte || ''; const m = new THREE.MeshStandardMaterial({ map: T.a, normalMap: T.n, roughness: 1, metalness: 1, side: o.dupla ? THREE.DoubleSide : THREE.FrontSide, vertexColors: !!o.vcor }); if (o.cor !== undefined && o.cor !== null) m.color.set(o.cor);
-    m.defines = Object.assign({ STANDARD: '', NB_PREC: PREC[o.precioso] || 0, CUBEUV_TEXEL_WIDTH: (1 / (3 * Math.max(ladoS(), 112))).toFixed(10), CUBEUV_TEXEL_HEIGHT: (1 / (4 * ladoS())).toFixed(10), CUBEUV_MAX_MIP: Math.log2(ladoS()).toFixed(1) }, corte === 'olho' ? { M3EYE: '' } : corte === 'trama' ? { M3FADE: '' } : null);
-    const br = { value: o.brilho > 0 ? +o.brilho : 1 }; UN.nbS.value = parado().texture;
+    m.defines = Object.assign({ STANDARD: '', CUBEUV_TEXEL_WIDTH: (1 / (3 * Math.max(ladoS(), 112))).toFixed(10), CUBEUV_TEXEL_HEIGHT: (1 / (4 * ladoS())).toFixed(10), CUBEUV_MAX_MIP: Math.log2(ladoS()).toFixed(1) }, corte === 'olho' ? { M3EYE: '' } : corte === 'trama' ? { M3FADE: '' } : null);
+    const br = { value: { x: o.brilho > 0 ? +o.brilho : 1, y: PREC[o.precioso] || 0 } }; UN.nbS.value = parado().texture;
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, UN, { nbBr: br }, corte && G.Build3D && G.Build3D.eyeGLSL ? G.Build3D.eyeGLSL().u : null); N.remenda(sh, corte); };
     m.customProgramCacheKey = () => 'nobre:' + corte; return m;
   }
@@ -344,7 +351,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
 
   // ------------------------------ the hall's own reflection ------------------------------
   // (D-1191: on the Alta and the Ultra the hall the eye is in is photographed from its middle — six faces, one a frame, only what stands on
-  // the insides' layer, with its light, and the sky through the windows —, spread for the rough things, and laid over the one before little by
+  // the insides' layer, with its light, and the sky's light in the windows —, spread for the rough things, and laid over the one before little by
   // little. Taken again when its light changes: the volume baked anew, a real light on another flame, the hour a step on, the weather. The
   // people are not in it. N.sonda(o, caixa), each frame a noble hall is drawn: o the record of the open inside, caixa the hall's box — the S of
   // the Sala3D, or { min: [x, y, z], max: [x, y, z] } in the world)
@@ -354,7 +361,18 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     const ky = R3.scene().scale.y; let lo, hi; if (c.min) { lo = c.min; hi = c.max; } else { const q = Math.abs(Math.cos(c.yaw)) > 0.7, w = (q ? c.W : c.D) / 2, d = (q ? c.D : c.W) / 2; lo = [c.o[0] - w, c.o[1], c.o[2] - d]; hi = [c.o[0] + w, c.o[1] + c.H, c.o[2] + d]; }
     return { lo: [lo[0], lo[1] * ky, lo[2]], hi: [hi[0], hi[1] * ky, hi[2]], p: [(lo[0] + hi[0]) / 2, (lo[1] + Math.min(2.4, (hi[1] - lo[1]) * 0.45)) * ky, (lo[2] + hi[2]) / 2] };
   }
-  N.sonda = function (o, caixa) { if (!THREE || N.nivel() < 2 || !o || !o.b || !caixa) return; SD.ped.set(o.b.id, { o, c: caixaDe(caixa), t: now() }); };
+  N.sonda = function (o, caixa) { if (!THREE || !N.on() || !o || !o.b || !caixa) return; const q = { o, c: caixaDe(caixa), t: now() }; salao.set(o.b.id, q); if (N.nivel() > 1) SD.ped.set(o.b.id, q); };
+  // (the night's eye in a hall: the grade of the night takes the colours out of all that is dim — ceu3d.js, gxGrade: the moonlit land goes
+  // blue-grey —, and takes the gold out of a hall lit by its lamps, where the eye does see colours. How much of it is left for the eye where it
+  // is: all in the open and in a hall with no flame, a third where the flames burn; eased by the clock of what is seen)
+  const salao = new Map(); let nite = 1, niteT = 0;
+  N.noite = function () {
+    const t = now(); let want = 1; if (R3 && salao.size) { const e = R3.camera().position; for (const [id, q] of [...salao]) { if (t - q.t > 1000) { salao.delete(id); continue; }
+      if (e.x < q.c.lo[0] || e.x > q.c.hi[0] || e.y < q.c.lo[1] || e.y > q.c.hi[1] || e.z < q.c.lo[2] || e.z > q.c.hi[2]) continue; const v = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(id) : null; let f = 0;
+      // (the flames of the hall itself, not the kitchen's behind the wall)
+      if (v && v.src) { const b = q.o.b, TL = G.Space.TILE; for (const s of v.src) { const x = b.x * TL + s.x, z = b.y * TL + s.z; if (x > q.c.lo[0] && x < q.c.hi[0] && z > q.c.lo[2] && z < q.c.hi[2]) f += s.forca; } } want = 1 - 0.67 * G.smooth(0.05, 0.8, f); } }
+    const dt = Math.min(0.5, (t - niteT) / 1000); niteT = t; nite += (want - nite) * (1 - Math.exp(-dt * 3)); return nite;
+  };
   function assina(q) { // (what the hall's light depends on)
     const S = G.S, id = q.o.b.id; const v = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(id) : null; const w = S.weather || {}; const L = G.FX3D && G.FX3D.lampsIn ? G.FX3D.lampsIn().filter(l => l.bid === id && l.i > 0.3).length : 0;
     return [v ? v.sig : '', Math.round(S.time * SD.PASSO), Math.round((w.rain || 0) * 4), L, q.o.sala ? q.o.sala.sig : '', q.o.grp ? q.o.grp.children.length : 0].join('~');
@@ -368,12 +386,22 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
   // (is the photograph of a hall in and of its light now — for the photos and the proofs)
   N.sondaPronta = id => !!(SD.novo && SD.novo.id === id && SD.k >= 1 && !SD.job && SD.ped.get(id) && SD.novo.sig === assina(SD.ped.get(id)));
   function largaSonda() { for (const r of SD.alvo) if (r) r.dispose(); if (SD.cubo) SD.cubo.dispose(); SD.alvo = [null, null]; SD.cubo = SD.cam = SD.velho = SD.novo = SD.job = null; SD.k = 1; uniformes(); }
+  // (the sky as the room knows it: the light its windows let in, the Luz3D's own strength of it, G.Luz3D.SKY_GAIN — the sky painted for the eye
+  // is as bright as its own walls, and gold without a window brighter than the wall is yellow plaster —; the ground below, dimmer)
+  let CEU = null; const LCEU = 31;
+  function ceuDaSala(p) {
+    if (!CEU) { CEU = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false, uniforms: { cima: { value: new THREE.Color() }, chao: { value: new THREE.Color() } }, vertexShader: 'varying vec3 vd; void main() { vd = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'varying vec3 vd; uniform vec3 cima; uniform vec3 chao; void main() { float h = normalize(vd).y; gl_FragColor = vec4(mix(chao, cima * (1.25 - 0.45 * max(h, 0.0)), smoothstep(-0.06, 0.04, h)), 1.0); }' })); CEU.layers.set(LCEU); CEU.frustumCulled = false; }
+    const H = R3.hemi, k = (G.Luz3D ? G.Luz3D.SKY_GAIN : 4) / Math.PI * SD.JANELA; if (H) { const U = CEU.material.uniforms; U.cima.value.copy(H.color).multiplyScalar(H.intensity * k); U.chao.value.copy(H.groundColor).multiplyScalar(H.intensity * k * 0.6); } CEU.position.set(p[0], p[1] / R3.scene().scale.y, p[2]); return CEU;
+  }
+  SD.JANELA = 1.5;
   function face(ren, j) { // (one face: the scene as it stands, seen by the insides' layer)
-    const LY = G.Luz3D ? G.Luz3D.LAYER : 6, sc = R3.scene(); for (const l of sc.children) if (l.isLight && l.layers.isEnabled(0)) l.layers.enable(LY); if (R3.skyMesh) R3.skyMesh.layers.enable(LY); // (the same lights as the eye's: another count would make every material again)
-    if (!SD.cubo) { SD.cubo = cuboRT(ladoS()); SD.cam = new THREE.CubeCamera(0.1, 1600, SD.cubo); SD.cam.layers.set(LY); SD.cam.coordinateSystem = ren.coordinateSystem; SD.cam.updateCoordinateSystem(); }
+    const LY = G.Luz3D ? G.Luz3D.LAYER : 6, sc = R3.scene(); for (const l of sc.children) if (l.isLight && l.layers.isEnabled(0)) l.layers.enable(LY); // (the same lights as the eye's: another count would make every material again)
+    if (!SD.cubo) { SD.cubo = cuboRT(ladoS()); SD.cam = new THREE.CubeCamera(0.1, 1600, SD.cubo); SD.cam.layers.set(LY); SD.cam.layers.enable(LCEU); SD.cam.coordinateSystem = ren.coordinateSystem; SD.cam.updateCoordinateSystem(); }
     SD.cam.position.set(...j.q.c.p); SD.cam.updateMatrixWorld(true); const cam = SD.cam.children[j.face];
     const eye = G.Build3D && G.Build3D.eyeGLSL ? G.Build3D.eyeGLSL().u.uEyeN : null, n0 = eye ? eye.value : 0, mw = sc.matrixWorldAutoUpdate, rt = ren.getRenderTarget(); if (eye) eye.value = 0; sc.matrixWorldAutoUpdate = false; // (the hall whole: the walls cut for the eye are there)
-    try { quieto(ren, () => { ren.setRenderTarget(SD.cubo, j.face); ren.clear(); ren.render(sc, cam); SD.calls = ren.info.render.calls; }); } finally { ren.setRenderTarget(rt); sc.matrixWorldAutoUpdate = mw; if (eye) eye.value = n0; }
+    const ceu = ceuDaSala(j.q.c.p); sc.add(ceu); ceu.updateMatrixWorld(true);
+    try { quieto(ren, () => { ren.setRenderTarget(SD.cubo, j.face); ren.clear(); ren.render(sc, cam); SD.calls = ren.info.render.calls; }); } finally { sc.remove(ceu); ren.setRenderTarget(rt); sc.matrixWorldAutoUpdate = mw; if (eye) eye.value = n0; }
   }
   function passoSonda(t) {
     const dt = Math.min(0.25, (t - SD.t) / 1000); SD.t = t; for (const [id, q] of [...SD.ped]) if (t - q.t > 1500) SD.ped.delete(id);
