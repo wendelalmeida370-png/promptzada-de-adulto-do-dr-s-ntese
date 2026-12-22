@@ -291,6 +291,22 @@
   const openShell = B => { const p = G.Space.planNow ? G.Space.planNow(B) : null; return !!(p && p.shell && p.shell.kind === 'aberta'); };
   const openOn = (v, B) => { if (!openShell(B)) return false; const ins = planAt(v, G.S.avatar); return !!(ins && ins.b === B && ins.shell); };
   Po.openShell = openShell; // (for the controller: an open ground is entered by a place of it, never by walking on it)
+  // the god's hand sets the body it lives down somewhere — the tour of the palaces (js/passeio.js, D-1241): { b, x, z, lv }, in a room of
+  // a building, metres of its lot, where its plan lets the feet stand; or { x, y }, out on the ground, tiles the world walks —. What the hands
+  // held on to is let go. False, and nobody moved, where one cannot stand (a wall, a piece, the water)
+  Po.pousa = function (at) {
+    const a = G.S.avatar, v = a && G.S.villagers.get(a.id); if (!v || !at) return false; const TL = G.Space.TILE;
+    if (at.b) {
+      const B = G.S.buildings.get(at.b); if (!B || !B.built || !G.Space.planNow || !G.Space.planNow(B) || openShell(B)) return false;
+      const ins = G.Space.indoor(B.x * TL + at.x, B.y * TL + at.z, at.lv, B.id); if (!ins || ins.b !== B || !ins.walk || !ins.shell) return false;
+      Po.unuse(v); v.inside = B.id; v.x = B.x + at.x / TL; v.y = B.y + at.z / TL; a.lv = ins.lv; a.via = B.id;
+    } else {
+      if (!Number.isFinite(at.x) || !Number.isFinite(at.y) || !W.walkableXY(at.x, at.y)) return false;
+      Po.unuse(v); v.inside = 0; v.x = at.x; v.y = at.y; a.lv = null; a.via = 0;
+    }
+    v.path = null; v.moving = false; v.sleeping = false; v.z = 0;
+    return true;
+  };
   Po.useOf = () => { const a = G.S.avatar; return a && a.use ? a.use : null; };
   const useHolds = (v, a) => { const u = a.use; const B = u && G.S.buildings.get(u.b); return !!(B && v.inside === u.b && G.Interiors.keyOf && G.Interiors.keyOf(B) === u.key); };
   Po.onPlan = v => { const a = G.S.avatar; return !!(v && a && a.id === v.id) && onPlan(v, a); };

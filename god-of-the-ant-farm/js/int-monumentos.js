@@ -142,7 +142,7 @@
     // (the emperor's box of the Colosseum — D-125 —: the throne, one to sit on it, 'trono'; the court's bench, four, 'corte' —
     // who sits there at the games is the games' to say (C); the pieces the form's, FM)
     'trono-camarote': { name: 'Trono do camarote', w: 1.0, d: 0.8, h: 1.6, seat: 0.5, solid: 1, spots: it => [{ use: 'trono', a: 0, n: 0, on: 1 }, { use: 'acesso', a: 0, n: it.d / 2 + 0.45 }] },
-    'banco-corte': { name: 'Banco da corte', w: 2.4, d: 0.4, h: 0.45, low: 1, spots: it => [-0.9, -0.3, 0.3, 0.9].map(a => ({ use: 'corte', a, n: 0, on: 1 })).concat([{ use: 'acesso', a: -0.6, n: it.d / 2 + 0.35 }, { use: 'acesso', a: 0.6, n: it.d / 2 + 0.35 }]) },
+    'banco-corte': { name: 'Banco da corte', w: 2.4, d: 0.4, h: 0.45, low: 1, spots: it => [-0.9, -0.3, 0.3, 0.9].map(a => ({ use: it.hand ? 'sentar' : 'corte', a, n: 0, on: 1 })).concat([{ use: 'acesso', a: -0.6, n: it.d / 2 + 0.35 }, { use: 'acesso', a: 0.6, n: it.d / 2 + 0.35 }]) },
   });
   const jobsOf = P => { const T = In.TYPES[P.rec.t]; return (T && T.jobs !== undefined ? T.jobs : (G.BDEF[P.rec.t] || {}).jobs) || 0; };
   // (the places of a stage — [u, v, ry] as P.marks has them —: the posts first, then the marks; one stands at a post facing away

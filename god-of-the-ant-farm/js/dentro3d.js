@@ -1065,7 +1065,8 @@
     const THREE = (G.Realm && G.Realm.three && G.Realm.three()) || window.THREE; if (!THREE) return;
     const near = nearOf(o.b); const pl = D.plan(o.b, o.p, near); const at = o.out && o.out.at ? o.out.at : [o.b.x * G.Space.TILE, G.Space.plinth(o.b).y0, o.b.y * G.Space.TILE];
     const dg = new THREE.Group(); dg.matrixAutoUpdate = false; dg.name = 'dentro'; const mine = [], steam = [], words = [];
-    const MT = new THREE.Matrix4(), CL = new THREE.Color(); const GR = groupsOf(pl, o.b, at, near ? 0 : 1);
+    const MT = new THREE.Matrix4(), CL = new THREE.Color(); // (a noble room has its own pavement and its own walls: the house's rug and hanging are left out of it — D-1202; its lamps stay)
+    const nb = G.Sala3D && G.Sala3D.tira && (o.sala || o.salaN); const GR = groupsOf(nb ? Object.assign({}, pl, { list: pl.list.filter(t => !G.Sala3D.tira(o, t)) }) : pl, o.b, at, near ? 0 : 1);
     for (const g of GR) {
       const geo = G.Movel3D.partGeo(g.name, g.pt, g.pat); if (!geo) continue;
       const m = new THREE.InstancedMesh(geo, o.MI, g.list.length); m.name = 'dentro:' + g.name + '/' + g.pt; m.receiveShadow = true; if (o.shade) o.shade(m); m.matrixAutoUpdate = false;

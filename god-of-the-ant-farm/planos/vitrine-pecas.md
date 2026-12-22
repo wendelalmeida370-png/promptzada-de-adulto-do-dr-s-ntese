@@ -1,0 +1,154 @@
+# A vitrine — as peças de cada povo
+
+> A continuação do contrato [`vitrine.md`](vitrine.md) para os ateliês: o corte do salão (o que há em cada altura), as peças do pacote
+> com o nome e a medida, e as ideias que fazem cada salão **ser outro lugar**, não a mesma sala com outra tinta. O ateliê pode mudar
+> uma medida ou trocar uma peça por outra melhor; os nomes marcados com ● são os da planta e têm de existir em todo pacote.
+> Alturas do chão do salão (o pé-direito é 9,4 m; no nórdico, o telhado aberto). x é o través, z a profundidade; o trono em −z.
+
+## 0. O que é igual em todos
+
+- **Da planta** (o corpo esbarra, senta, acende): ● `estrado`, ● `trono`, ● `coluna-base` / `coluna-fuste` / `coluna-capitel` (ou `coluna`
+  inteira), ● `estatua`, ● `braseiro`, ● `lampadario`, ● `banco-corte`, ● `mesa-conselho`, ● `cadeira-alta`. O fogo do meio: ● `lar`
+  (nórdico, clássico).
+- **O corte do salão** muda de povo para povo — é ele que dá o espanto antes de qualquer detalhe:
+
+| Povo | A nave (|x| < 3,15) | As laterais | A luz |
+|---|---|---|---|
+| grego | teto plano de caixotões a 8,8 m | o mesmo teto, viga por viga | clara, azulada; as janelas altas das laterais, a fileira sobre a porta |
+| romano | **abóbada de berço de caixotões dourados**, nascendo a 6,2 m, 3,1 m de raio | teto plano a 7,7 m | a **janela termal** (três luzes em meia-lua) sobre a porta: o sol corre pela abóbada |
+| egípcio | teto de estrelas a 9,2 m entre arquitraves de 1 m de altura | mais baixo e escuro, o céu entre as colunas grossas | fachos oblíquos pelas grades de pedra; o resto na penumbra colorida |
+| asteca | vigas de cedro a 7,6 m, grossas, com as pontas lavradas | as mesmas vigas | baixa e quente; a frente ilumina o disco do sol no chão |
+| nórdico | o telhado aberto, tesouras, cavername de barco | as águas do telhado descem até a parede | o fogo comprido e o facho da lanterna de fumaça; as pontas no escuro |
+| clássico | vigas pintadas e a **lanterna** quadrada sobre o lar | tábuas pintadas a 8,2 m | a coluna de luz e de fumaça sobre o lar redondo |
+
+- **De pé, à altura dos olhos** (até 2,4 m), a figura mais nítida; acima de 5 m, a metade basta.
+- **O verso e o alto de cada peça** também se veem (a câmera sobe): nada oco à vista.
+
+## 1. Romano — «a aula do mármore»
+
+**O corte:** rodapé de pórfiro 0–0,3; dado de painéis de serpentina com moldura branca 0,3–1,4; o grande painel de amarelo antigo entre
+pilastras de candelabros 1,4–5,4 (com o nicho no meio de cada lado); entablamento 5,4–6,2 (arquitrave, friso de guirlandas, modilhões),
+correndo sobre as colunas e a parede; a abóbada na nave.
+**Atrás do trono:** a abside — o arco de 4,2 m de vão sobre duas colunas de amarelo antigo de 3,6 m, a concha dourada em meia-cúpula
+rasa (0,55 m de fundo) no alto e, na lua do fundo da abóbada, a coroa de louro com fitas em estuque dourado.
+
+| Peça | Medida (m) | O que é |
+|---|---|---|
+| ● `coluna-base`, `-fuste`, `-capitel` | base 0,42; capitel 0,95; ⌀ 0,84 | ática sobre plinto; 24 caneluras cheias no terço de baixo; o acanto em duas ordens de oito folhas soltas, hastes, a flor do ábaco |
+| `abside` | 5,0 × 6,1 × 0,55 | o arco, as duas colunas menores, a concha de vinte gomos, os ombros com Vitórias vestidas em relevo |
+| ● `trono` | 1,2 × 1,0 × 2,6 | mármore branco; braços de grifo alado; pernas de garra; o espaldar em arco com a coroa; a águia de asas abertas no topo, dourada; almofada púrpura com borlas |
+| ● `estatua` | 0,9 × 1,8 × 1,9 | leão de basalto verde, uma pata sobre a esfera dourada, no pedestal com inscrição de louros (sem letras) |
+| `estatua-nicho` × 2 | 0,8 × 0,6 × 2,3 | a Vitória vestida que estende a coroa; o troféu de armas |
+| ● `lampadario` | 0,45 × 0,45 × 1,8 | o candelabro de bronze: pé de garras, haste canelada, cálice |
+| ● `braseiro` | 0,7 × 0,7 × 1,1 | a trípode de bronze de esfinges, a borda de ovos |
+| ● `estrado`, `banco-corte`, `mesa-conselho`, `cadeira-alta` | §6 do contrato | degraus de mármore com a espelheira de pórfiro; bancos de pés de leão; a mesa de tampo de mármore sobre grifos; a cadeira curul de marfim e bronze |
+| `quadriga`, `frontao`, `porta-bronze` | da fachada | a quadriga de bronze dourado; a águia na coroa entre armas; as folhas de painéis com cabeças de leão |
+
+**Faixas:** `rodape`, `moldura`, `arquitrave`, `friso` (guirlandas, bucrânios, águias; 1 repetição de 4 m), `modilhao` (a cornija), `ovos`, `batente`,
+`degrau`, `borda-piso` (trança). **Ladrilhos:** `porfiro`, `serpentina`, `amarelo`, `pavonazzetto` (cada um um mármore com veios e brechas de
+verdade), `caixao-oito` (o caixotão oitavado com roseta), `piso` (*opus sectile*: discos em quadrados). **Murais:** `candelabro` (a pilastra em
+relevo, 0,8 × 4,0), `emblema` (a roda de pórfiro e serpentina, 3,2 × 3,2).
+
+## 2. Egípcio — «a noite de estrelas sobre o papiro»
+
+**O corte:** faixa preta 0–0,25; a «fachada de palácio» 0,25–1,3 (nichos em relevo pintado); **o mural do pântano** 1,3–5,6; a faixa de signos
+(inventados: aves, juncos, olhos, ondas) 5,6–6,2; a procissão das ofertas 6,2–7,8; o *kheker* 7,8–8,4; toro e gola 8,4–9,0.
+**Atrás do trono:** o grande falcão de asas abertas em relevo rebaixado, com o disco, 5 m de ponta a ponta, sob a gola com o sol alado.
+
+| Peça | Medida (m) | O que é |
+|---|---|---|
+| ● `coluna-base`, `-fuste`, `-capitel` | base 0,35 (⌀ 1,3); capitel 1,35; ⌀ 1,05 | o disco de pedra; as sépalas, as faixas, os três registros em relevo rebaixado pintado; a umbela aberta com os talos pintados em ocre, azul e verde |
+| `dossel` | 3,2 × 2,2 × 4,0 | duas colunas finas de lótus douradas, a gola dupla, a fileira de onze cobras com o disco, o sol alado; o pano listrado atrás |
+| ● `trono` | 1,2 × 1,0 × 2,2 | folha de ouro; patas e cabeças de leão; cobras aladas nos braços; o espaldar com o sol de raios sobre o casal real sentado; o emblema dos dois talos amarrados entre as pernas |
+| `escabelo` | 0,5 × 0,35 × 0,16 | os nove arcos |
+| ● `estatua` | 0,9 × 1,8 × 1,9 | o chacal deitado sobre a arca-santuário, preto polido, orelhas e coleira de ouro |
+| ● `braseiro`, ● `lampadario` | 0,7; 0,45 × 1,7 | o cálice de lótus de bronze em pedestal de alabastro; a haste de papiro com a tigela |
+| `leque` × 2 | 2,4 de alto | a haste dourada e o meio-disco de penas pintadas |
+| ● `estrado`, `banco-corte`, `mesa-conselho`, `cadeira-alta` | §6 | alabastro; bancos de patas de touro; a mesa de tampo de ébano e marfim; a cadeira de espaldar inclinado com o sol |
+| `pilono-mastro`, `colosso`, `esfinge` | da fachada | os mastros com fitas; o rei sentado, 4,5 m, vestido; a esfinge deitada, 1,2 × 3,4 |
+
+**Faixas:** `rodape`, `nichos` (a fachada de palácio), `signos`, `procissao` (1 repetição ≥ 7 m: portadores, bois enfeitados, garças, vasos), `kheker`,
+`toro`, `gola`, `degrau`, `borda-piso` (lótus e botões). **Ladrilhos:** `estrelas`, `espirais` (o teto das laterais: espirais e rosetas), `reboco`,
+`alabastro`, `ondas` (a água em zigue-zague). **Murais:** `pantano` (7,0 × 4,3, continua de um lado ao outro), `abutre` (2,4 × 1,2), `passadeira`
+(2,2 × 6,0: os nove arcos e o lótus), `tanque` (4,0 × 4,0: peixes, lótus, patos), `falcao` (5,0 × 2,6).
+
+## 3. Asteca — «o jaguar e as plumas»
+
+**O corte:** a banqueta 0–1,0 (a marcha dos guerreiros em relevo pintado, a cornija de serpentes ondulantes); o talude branco 1,0–1,6; **o mural
+do códice** 1,6–5,2; a faixa de discos 5,2–5,7; a greca escalonada em relevo fundo 5,7–6,6; as mênsulas e as vigas a 7,6.
+**Atrás do trono:** **o leque de plumas**: 4,4 m de través, 3 m de alto, as penas compridas verdes em relevo uma sobre a outra, as faixas de azul, vermelho
+e discos de ouro, sobre um painel vermelho; dos dois lados, a serpente de fogo que desce.
+
+| Peça | Medida (m) | O que é |
+|---|---|---|
+| ● `coluna` da frente (`-base`, `-fuste`, `-capitel`) | 0,95 de lado | o pilar-serpente: a cabeça de boca aberta (0,95 × 1,3), o fuste de escamas e plumas, o rabo de guizos dobrado em capitel |
+| `pilar` (as do fundo) | 0,9 × 0,9 | quatro faces em relevo pintado: guerreiro águia, guerreiro onça, vestidos com os seus trajes |
+| ● `trono` | 1,2 × 1,0 × 2,3 | o assento de junco trançado, espaldar alto levemente inclinado, a pele de onça que cai até o estrado, o remate de plumas e discos |
+| ● `estrado` | 4,0 × 2,7 × 0,45 | reboco e pedra, a alfarda de cada lado com a cabeça de serpente |
+| `biombo` | 1,8 × 0,1 × 1,9 | quatro folhas douradas em relevo |
+| ● `estatua` | 0,9 × 1,8 × 1,9 | a onça sentada, pedra pintada, manchas em rosetas, olhos de concha |
+| ● `braseiro` | 0,75 × 0,75 × 1,1 | o braseiro de barro com o rosto de um deus da chuva (desenho próprio), as argolas, os dentes |
+| ● `lampadario` | 0,45 × 1,5 | o porta-tocha de pedra: o homem-águia vestido que segura o ocote |
+| ● `banco-corte`, `mesa-conselho`, `cadeira-alta` | §6 | assentos de junco; a mesa baixa vira laje com pés de garra; assentos de espaldar |
+| `cabeca-serpente`, `ameia`, `estandarte` | da fachada | 1,6 m; a ameia de búzio cortado; a bandeira de plumas de 3 m |
+
+**Faixas:** `rodape`, `marcha` (1 repetição ≥ 6 m), `serpentes`, `discos`, `greca`, `viga` (o cedro lavrado), `batente` (joias e fitas), `degrau`, `borda-piso`.
+**Ladrilhos:** `reboco-polido` (vermelho e branco, espelhado de leve), `tabuas` (o teto pintado de rosetas), `esteira`. **Murais:** `codice` (7,0 × 3,6: a
+serpente emplumada, a onça que sopra o búzio, a montanha de água, as árvores floridas), `sol` (o disco de 3,2 m em relevo fundo), `penacho` (4,4 × 3,0).
+
+## 4. Nórdico — «a floresta entalhada»
+
+**O corte:** a soleira de pedra 0–0,3; as pranchas em pé 0,3–2,0 com os escudos em fila; **a tapeçaria comprida** 2,0–2,9; a faixa entalhada 2,9–3,3; o
+frechal lavrado; daí para cima, as águas do telhado de tábuas e as tesouras até a cumeeira.
+**Atrás do trono:** a proa de dragão, 3 m, entre os dois postes do assento alto.
+
+| Peça | Medida (m) | O que é |
+|---|---|---|
+| ● `coluna` (o poste inteiro) | 0,55; até o frechal | o entrelaço de bichos de alto a baixo em relevo fundo, a cor nos fundos, o pé cintado de ferro |
+| `cabeca-dragao` | 0,9 | a mísula que segura cada viga |
+| `tesoura` | 14 de vão | o tirante lavrado, os braços curvos, o pendural com a cabeça de bicho |
+| ● `trono` | 1,3 × 1,0 × 2,0 | o assento largo de honra; os lados em bichos; o espaldar com o grande bicho; peles de ovelha e de urso |
+| `poste-alto` × 2 | 0,3 × 3,4 | os postes do assento, a cabeça de guerreiro barbado com o elmo no topo, o ouro nos sulcos |
+| `proa` | 1,0 × 1,6 × 3,0 | a cabeça de dragão do navio, a crina de volutas, os dentes, a língua |
+| ● `estatua` | 0,9 × 1,8 × 1,9 | o lobo sentado de carvalho entalhado, o pelo em volutas |
+| ● `lar` | 3,2 × 1,0 × 0,3 | a moldura de lajes, a brasa, as achas, a trempe com o caldeirão |
+| ● `braseiro`, ● `lampadario` | 0,7; 0,45 × 1,7 | a cesta de ferro torcido; a haste de ferro com três lamparinas de pedra |
+| `roda-luz` | ⌀ 1,8 | a roda de ferro pendurada das vigas, com as lamparinas (só o que a planta acende, acende) |
+| ● `banco-corte`, `mesa-conselho`, `cadeira-alta`, `escudo` (quatro) | §6 | bancos de testeira entalhada; a mesa de cavaletes de cabeça de bicho; a cadeira do jarl; os escudos com umbo de ferro |
+| `portal`, `dragao-empena`, `pedra-runas` | da fachada | o portal de 3,4 m em entrelaço; o dragão da empena; a pedra de 2,2 m |
+
+**Faixas:** `soleira`, `entalhe`, `tapete-longo` (1 repetição ≥ 8 m: navios, cavalos, guerreiros, a árvore, os corvos; lã), `frechal`, `cordao`, `batente`, `degrau`.
+**Ladrilhos:** `prancha` (em pé, alcatroada, nós, pregos), `tabua-chao`, `tabua-teto`, `junco`. **Murais:** `grande-bicho` (2,4 × 1,6).
+
+## 5. Clássico (as primeiras cidades) — «o salão do grifo»
+
+**O corte:** ortostatos de gesso com veios 0–1,1; a espiral corrida 1,1–1,4; **o afresco** 1,4–5,2 (o fundo em bandas onduladas de ocre, creme e
+vermelho; lírios, papiros, andorinhas; os grifos junto ao trono, a procissão dos portadores nos lados); o friso de meias-rosetas 5,2–5,9; a
+segunda faixa, com cabeças de touro e escudos de oito, 5,9–7,2; os discos de viga 7,2–7,6; as vigas pintadas a 8,2.
+**Atrás do trono:** a gruta: uma moldura ondulada de rocha pintada em azul e ouro, e dentro dela a palmeira de tâmaras.
+
+| Peça | Medida (m) | O que é |
+|---|---|---|
+| ● `coluna-base`, `-fuste`, `-capitel` | base 0,2; capitel 0,75; ⌀ 0,72 em baixo, 0,9 em cima | o disco de pedra rajada; o fuste vermelho liso que alarga; a almofada preta, o toro de ouro, o ábaco azul |
+| `pilar-cones` (as do fundo) | ⌀ 0,95 | a meia-coluna do pé revestida de mosaico de cones em zigue-zague e losango |
+| ● `trono` | 1,2 × 1,0 × 2,1 | gesso-alabastro; o espaldar em folha ondulada; o assento cavado; o arco gótico talhado na frente; o friso de rosetas pintado |
+| `grifo` × 2 | 1,4 × 1,1 (relevo de 0,25) | o grifo deitado de cada lado, sem asas, a crista de plumas de pavão, colar de flores |
+| ● `estatua` | 0,9 × 1,8 × 1,9 | o touro de pedra escura, os chifres e a roseta da testa de ouro, no pedestal de espirais |
+| ● `lar` | ⌀ 2,4 × 0,22 | o anel de gesso pintado: a espiral corrida em cima, as línguas de fogo no lado |
+| ● `braseiro`, ● `lampadario` | 0,7; 0,45 × 1,3 | a trípode de caldeirão; a lamparina de pedra de pé alto com folhas |
+| `jarro-chao` | 0,5 × 1,0 | o jarro de três alças com o polvo |
+| ● `estrado`, `banco-corte`, `mesa-conselho`, `cadeira-alta` | §6 | gesso; bancos corridos de painel; a mesa de pedra com rosetas de marfim; a cadeira de espaldar com figuras |
+| `touro-alado`, `relevo-porta`, `chifres` | da fachada | o touro alado de rosto barbado e coroa, 3,2 m; os dois grifos da porta; os chifres de pedra de 1,2 m |
+
+**Faixas:** `rodape`, `espiral`, `rosetas`, `escudos`, `discos`, `viga`, `batente` (rosetas), `degrau`, `borda-piso`. **Ladrilhos:** `gesso` (o alabastro com
+veios e luz por dentro), `ondas-fresco`, `quadros` (o chão: dezesseis padrões), `teto-espiral`. **Murais:** `lirios` (7,0 × 3,8), `procissao` (7,0 × 3,8),
+`polvo` (1,8 × 1,8), `golfinhos` (3,6 × 1,8), `palmeira` (3,0 × 3,6).
+
+## 6. As outras salas (depois do salão, com as mesmas peças)
+
+- **O conselho:** a mesa gigante é a heroína: o tampo com desenho, os pés esculpidos; as cadeiras altas; na ponta, atrás do governante, o painel
+  do povo; um tapete ou emblema no chão; o teto mais baixo e mais quente. Luz de lampadários.
+- **A audiência** (a antessala): o friso e o chão do salão em tom mais calmo, bancos, um emblema; faz a pessoa esperar vendo a porta do trono.
+- **O banquete:** a parede mais viva de cada povo, a mesa comprida, os leitos do romano e do grego.
+- **O pátio e o pórtico:** a colunata do povo, a fonte, os vasos com plantas, o piso; é por onde se chega.
+- **Os aposentos:** a cama de quem governa, um mural pequeno, o baú, o tapete.
