@@ -79,7 +79,7 @@ if (quer('v5')) { for (const { nome, S, ob } of salas) ok('v5', ob.custo.chamada
 // (every port of the kit the other peoples will use, each alone in a work of its own: something drawn, all of it finite, the triangles turned
 // as their normals say, and a name the pack does not have answered false with nothing broken)
 if (quer('v8')) { const S = salas[0].S; const P = {
-    linha: K => K.linha('rodape', { y: 0, perfil: 'toro', sai: 0.1 }), 'linha com as portas': K => K.linha('meandro', { y: 1, vaos: false, lados: ['fundo'], de: -2, ate: 2 }), 'parede de mural': K => K.parede('fundo', { u0: -1.5, u1: 1.5, de: 1, ate: 4.4, mural: 'painel-trono', sai: 0.04 }),
+    linha: K => K.linha('rodape', { y: 0, perfil: 'toro', sai: 0.1 }), 'linha de dois quadros': K => K.linha('friso', { y: 6, mais: ['friso'] }), 'linha com as portas': K => K.linha('meandro', { y: 1, vaos: false, lados: ['fundo'], de: -2, ate: 2 }), 'parede de mural': K => K.parede('fundo', { u0: -1.5, u1: 1.5, de: 1, ate: 4.4, mural: 'painel-trono', sai: 0.04 }),
     piso: K => K.piso({ mural: 'emblema', r: [-2, -2, 2, 2] }), medalhao: K => K.medalhao('emblema', { x: 1, z: 0, ry: 0.5, k: 1.1 }), 'teto de ladrilho': K => K.teto({ tile: 'caixao' }), 'teto de mural': K => K.teto({ mural: 'emblema', r: [-3, -3, 3, 3] }),
     caixoes: K => K.caixoes({ nu: 5, nv: 4, fundo: 0.3, trim: 'ovos', modelo: 'escabelo' }), 'vigas ao comprido': K => K.vigas({ eixo: 'z', n: 5, sec: [0.3, 0.4], trim: 'arquitrave' }), 'vigas de través': K => K.vigas({ eixo: 'x', passo: 1.4, sec: [0.25, 0.3], tile: 'marmore' }),
     bloco: K => K.bloco([-1, 0, -1, 1, 0.6, 0.4], { tile: 'marmore', faces: 'xXzZyY', ry: 0.4 }), 'bloco com base e topo': K => K.bloco([-1, 0, -1, 1, 1.2, 1], { tile: 'reboco', topo: 'marmore' }),

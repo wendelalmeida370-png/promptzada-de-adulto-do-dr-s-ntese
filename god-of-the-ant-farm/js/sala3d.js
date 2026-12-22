@@ -164,22 +164,25 @@
     // ---- along the walls
     K.vaos = (f, tipo) => lado(f).vaos.filter(v => !tipo || v.tipo === tipo);
     // (a strip or a moulding: lados — which sides, all of them that are walls —, y its foot, perfil its section, sai, de..ate along the one side
-    // [m from its middle], h the height the picture is drawn at, vaos: false — it runs over the openings —, fase, corte, cor)
+    // [m from its middle], h the height the picture is drawn at, vaos: false — it runs over the openings —, fase, corte, cor;
+    // mais — the names of more pictures of the same set and height, drawn one after the other: a procession that does not come round again)
     K.linha = function (nome, q) {
-      q = q || {}; const T = acha('trim', nome); if (!T) return false; const h = q.h || T.h, E = secao(q.perfil && typeof q.perfil === 'string' ? Sa.perfil(q.perfil, h, q.sai || 0.1) : q.perfil, h, q.sai === undefined ? 0.03 : q.sai); const y = q.y || 0, Y0 = y + E.y0, Y1 = y + E.y1;
+      q = q || {}; const T = acha('trim', nome); if (!T) return false; const TS = [T, ...(q.mais || []).map(m => acha('trim', m)).filter(t => t && t.set === T.set && t.len === T.len)], nt = TS.length; const h = q.h || T.h, E = secao(q.perfil && typeof q.perfil === 'string' ? Sa.perfil(q.perfil, h, q.sai || 0.1) : q.perfil, h, q.sai === undefined ? 0.03 : q.sai); const y = q.y || 0, Y0 = y + E.y0, Y1 = y + E.y1;
       const nomes = (q.lados || ANEL.filter(k => S.lados[k])).filter(k => !lado(k).aberto), lados = nomes.map(lado); const parcial = q.de !== undefined || q.ate !== undefined; const cor = linCor(q.cor), corte = q.corte === undefined ? 'olho' : q.corte;
       const len = T.len * E.face / T.h; const anel = !parcial && lados.length === 4 && lados.every(F => viz(F, 0) && viz(F, 1)); let L = 0; const s0 = new Map(); if (anel) for (const k of ANEL) { s0.set(S.lados[k], L); L += S.lados[k].len; }
       const n = anel ? Math.max(1, Math.round(L / len)) : 0, passoU = anel && Math.abs(L / n / len - 1) < 0.14 ? L / n : len; const meio = anel ? s0.get(S.lados.fundo) + S.lados.fundo.len / 2 : 0; const fase = q.fase || 0;
       const sm = E.q.reduce((a, p) => Math.max(a, p[0]), 0); for (const F of lados) if (sm >= 0.05) (SOM[F.lado] = SOM[F.lado] || []).push({ y: Y0, sai: sm, a: parcial ? (q.de === undefined ? -F.len / 2 : q.de) : -F.len / 2, b: parcial ? (q.ate === undefined ? F.len / 2 : q.ate) : F.len / 2 });
-      const vs = T.v[1] - T.v[0];
       for (const F of lados) faz(() => {
         const M = malha(T.set, corte); const a = q.de === undefined ? -F.len / 2 : Math.max(-F.len / 2, q.de), b = q.ate === undefined ? F.len / 2 : Math.min(F.len / 2, q.ate); const tr = q.vaos === false ? [[a, b]] : livres(F, Y0, Y1, a, b); if (!tr.length) return;
         const c0 = parcial ? (a + b) / 2 : 0; const U = u => (anel ? (s0.get(F) + F.len / 2 + u - meio) / passoU : (u - c0) / len) + fase;
         for (const [u0, u1] of tr) { const fim = k => { const c = k ? u1 : u0; if (Math.abs(Math.abs(c) - F.len / 2) > 1e-3) return null; const V = viz(F, k), cn = canto(F, k); if (!V || !cn || !nomes.includes(V.lado) || parcial) return 0; const e = k ? -V.len / 2 : V.len / 2; return q.vaos === false || livres(V, Y0, Y1, -V.len / 2, V.len / 2).some(r => Math.abs(r[k ? 0 : 1] - e) < 1e-3) ? cn : 0; };
-          const f0 = fim(0), f1 = fim(1); const us = cortes(u0, u1, 1.0, pertos(F)); const nu = us.length;
+          const f0 = fim(0), f1 = fim(1); const us0 = cortes(u0, u1, 1.0, pertos(F));
+          // (with more than one picture, a cut where one ends and the next begins: each stretch between is drawn from its own)
+          const grupos = []; if (nt < 2) grupos.push([us0, T]); else { const du = anel ? passoU : len, uDe = k => u0 + (k - U(u0)) * du; let us = [us0[0]], k = Math.floor(U(u0) + 1e-6); const qual = k => TS[((k % nt) + nt) % nt]; for (const u of us0.slice(1)) { while (uDe(k + 1) < u - 1e-6) { const c = uDe(++k); if (c - us[us.length - 1] > 1e-6) us.push(c); if (us.length > 1) grupos.push([us, qual(k - 1)]); us = [c]; } us.push(u); } if (us.length > 1) grupos.push([us, qual(k)]); }
+          for (const [us, Tq] of grupos) { const nu = us.length, vs = Tq.v[1] - Tq.v[0];
           for (const g of E.seg) { const p0 = E.q[g.i], p1 = E.q[g.i + 1]; const baixo = g.n[1] < -0.35 ? 0.62 : 1;
-            M.grade(nu, 2, (i, j) => { const p = j ? p1 : p0, nn = j ? g.nb : g.na; let u = us[i]; const lo = u0 + (f0 || 0) * p[0], hi = u1 - (f1 || 0) * p[0]; if (i === 0) u = lo; else if (i === nu - 1) u = hi; else u = lim(u, Math.min(lo, hi), Math.max(lo, hi));
-              const c = somb(F, lim(u, -F.len / 2, F.len / 2), y + p[1], sm) * baixo * (p[0] < 0.002 ? 0.8 : 1); return [pt(F, u, y + p[1], p[0]), nor(F, 0, nn[1], nn[0]), U(u), T.v[0] + vs * E.v[g.i + j], c]; }, null, cor); }
+            M.grade(nu, 2, (i, j) => { const p = j ? p1 : p0, nn = j ? g.nb : g.na; let u = us[i]; const lo = u0 + (f0 || 0) * p[0], hi = u1 - (f1 || 0) * p[0]; if (us[i] === u0) u = lo; else if (us[i] === u1) u = hi; else u = lim(u, Math.min(lo, hi), Math.max(lo, hi));
+              const c = somb(F, lim(u, -F.len / 2, F.len / 2), y + p[1], sm) * baixo * (p[0] < 0.002 ? 0.8 : 1); return [pt(F, u, y + p[1], p[0]), nor(F, 0, nn[1], nn[0]), U(u), Tq.v[0] + vs * E.v[g.i + j], c]; }, null, cor); } }
           // (an end in the open — at an opening, at de or ate —: closed by its own section, the picture going on round it)
           for (const k of [0, 1]) { if ((k ? f1 : f0) !== null) continue; const u = k ? u1 : u0, sg = k ? 1 : -1; tampa(M, E, p => pt(F, u, y + p[1], p[0]), nor(F, sg, 0, 0), p => [U(u) + p[0] / len, 0], T, cor, 0.8); } } });
       return true; };
