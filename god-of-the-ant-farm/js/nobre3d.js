@@ -38,6 +38,9 @@
   N.on = () => !!(THREE && (R3.Q().nobre | 0) > 0);
   N.nivel = () => (R3 ? R3.Q().nobre | 0 : 0);
   const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : 0);
+  // (the clock of what is drawn: a frame counts half a second at most — a page hidden for a minute with a hall open is not a minute with no hall,
+  // L-2502; the 3D left whole counts by the browser's, N.sai)
+  let VIDA = 0, vidaT = -1; const andou = t => { if (vidaT >= 0) VIDA += Math.max(0, Math.min(500, t - vidaT)); vidaT = t; };
   const falha = (...a) => { G.modErr = G.modErr || {}; G.modErr.Nobre = (G.modErr.Nobre || 0) + 1; console.error('[Nobre]', ...a); };
 
   // ------------------------------ the packs ------------------------------
@@ -66,7 +69,7 @@
   }
   // (is there a pack made for this people? the list says which — a people without one is drawn as before, nothing asked for)
   N.FEITOS = []; // (each people whose pack exists: the recipe's own file adds it — G.Nobre3D.FEITOS.push('grego'))
-  N.want = function (povo) { if (!N.FEITOS.includes(povo)) return false; N.uso(povo); ask(povo, 'nobre-' + povo + '.js'); return N.ready(povo); };
+  N.want = function (povo) { if (!N.FEITOS.includes(povo)) return false; N.uso(povo); ask(povo, 'nobre-' + povo + '.js'); const P = packs.get(povo); if (P) for (const f of P.mais) ask(povo, f); return N.ready(povo); }; // (each of its files that did not come is asked for again: L-2503)
   // (every file of the people in, its pictures on the card at the size of the quality, the material's shader made: nothing left that would
   // stop a frame. Until then the inside is drawn as before)
   const PRONTO = new Map(); // (povo → the quality it is ready at)
@@ -79,7 +82,7 @@
   };
   N.pack = povo => packs.get(povo) || null;
   // (who draws with a people's things says it is using them: given back when no one has for a minute — N.SOLTA)
-  const uso = new Map(); N.SOLTA = 60000; N.uso = povo => { uso.set(povo, now()); };
+  const uso = new Map(); N.SOLTA = 60000; N.uso = povo => { uso.set(povo, VIDA); };
 
   // ------------------------------ the pictures ------------------------------
   // (a set: a — its colour, sRGB —, n — its relief, OpenGL's way —, o — AO, roughness, metal in R, G, B, the metal 0 or 255. A metal of a warm
@@ -97,12 +100,16 @@
     const L = N.lado(D), f = L / Math.max(D.w, D.h); TEX.set(key, { povo, set, nivel: N.nivel(), D, st: 'fila', w: Math.max(1, Math.round(D.w * f)), h: Math.max(1, Math.round(D.h * f)), src: {}, a: null, n: null }); return null;
   }
   N.tex = texOf; // ({ a: colour and metal, n: relief, AO and roughness, w, h }, or null until it is on the card)
-  function bytes(uri) { const i = uri.indexOf(','); const s = atob(uri.slice(i + 1)); const u = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) u[k] = s.charCodeAt(k); return new Blob([u], { type: uri.slice(5, uri.indexOf(';')) }); }
+  // (the letters of the pictures turned into bytes a slice a frame, never a whole set in one: four million of them stopped a frame, L-2504)
+  N.LETRAS = 1 << 19; const ABRE = []; const crus = b => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(b); const s = atob(b); const u = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) u[k] = s.charCodeAt(k); return u; };
+  function bytes(uri, done, fail) { ABRE.push({ uri, i: uri.indexOf(',') + 1, parts: [], done, fail }); }
+  function passoAbre() { let resta = N.LETRAS; while (resta > 3 && ABRE.length) { const j = ABRE[0], n = Math.min(resta, j.uri.length - j.i) & ~3 || j.uri.length - j.i; let bom = true;
+    try { if (n > 0) j.parts.push(crus(j.uri.substr(j.i, n))); } catch (e) { bom = false; } j.i += n; resta -= Math.max(n, 4); if (!bom) { ABRE.shift(); j.fail(); } else if (j.i >= j.uri.length) { ABRE.shift(); j.done(new Blob(j.parts, { type: j.uri.slice(5, j.uri.indexOf(';')) })); } } }
   // (a picture decoded, turned the way the card wants it — its foot first — and scaled: done(ImageBitmap | canvas))
   function decode(uri, w, h, done, fail) {
     const velho = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.translate(0, h); x.scale(1, -1); x.drawImage(im, 0, 0, w, h); done(c); }; im.onerror = fail; im.src = uri; };
     if (typeof createImageBitmap !== 'function' || N.semBitmap) return velho();
-    createImageBitmap(bytes(uri), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).then(done, () => { N.semBitmap = true; velho(); }); // (a browser without these options: the way every one has)
+    bytes(uri, blob => { createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).then(done, () => { N.semBitmap = true; velho(); }); }, fail); // (a browser without these options: the way every one has)
   }
   const solta = im => { if (im && im.close) im.close(); };
   function passoTex() { // (one step a frame)
@@ -110,6 +117,7 @@
       const fim = () => { if (--left > 0) return; abertos--; if (t.st === 'abre') t.st = 'sobe'; else for (const k in t.src) solta(t.src[k]); };
       for (const k of ['a', 'n', 'o']) if (t.D[k]) left++; if (!left) { left = 1; fim(); continue; }
       for (const k of ['a', 'n', 'o']) if (t.D[k]) decode(t.D[k], t.w, t.h, im => { t.src[k] = im; fim(); }, () => { if (t.st !== 'fora') { t.st = 'erro'; falha(t.povo, t.set, k, 'não decodifica'); } fim(); }); }
+    passoAbre();
     const ren = R3.renderer(); if (!ren) return;
     for (const t of TEX.values()) { if (t.st !== 'sobe') continue; t.tx = t.tx || {};
       for (const k of ['a', 'n', 'o']) { if (!t.src[k] || t.tx[k]) continue;
@@ -164,10 +172,13 @@
   };
 
   // ------------------------------ what the people has ------------------------------
-  // (pure: the materials of what is drawn — D-440 — by what the people has had: G.Origem.matOK / had)
+  // (pure: the materials of what is drawn — D-440 — by what the people has had: G.Origem.matOK; the two metals of an art by the art and the
+  // metal both, G.Origem.forged, L-2501. precioso, what its warm metals are: 'ouro' as painted, gold and bronze; 'dourado' — gold had, never
+  // bronze: what is painted as bronze is gilded (D-1194) —; 'bronze'; 'tinta', ochre paint. sig: all of it, for who holds a room made of it)
   N.materia = function (b) {
-    const f = b && b.set ? G.Fac && G.Fac.ofSet && G.Fac.ofSet(b.set) : null; const fid = f ? f.id : null; const O = G.Origem; const has = m => !!(O && fid !== null && O.matOK && O.matOK(fid, m));
-    const ouro = has('ouro'), bronze = has('bronze'); return { ouro, bronze, ferro: has('ferro'), la: has('la'), couro: has('couro'), precioso: ouro ? 'ouro' : bronze ? 'bronze' : 'tinta', sig: (ouro ? 1 : 0) + (bronze ? 2 : 0) };
+    const f = b && b.set ? G.Fac && G.Fac.ofSet && G.Fac.ofSet(b.set) : null; const fid = f ? f.id : null; const O = G.Origem, sim = !!O && fid !== null; const has = m => sim && !!O.matOK(fid, m), arte = m => sim && !!O.forged(fid, m);
+    const ouro = has('ouro'), bronze = arte('bronze'), ferro = arte('ferro'), la = has('la'), couro = has('couro');
+    return { ouro, bronze, ferro, la, couro, precioso: ouro ? (bronze ? 'ouro' : 'dourado') : bronze ? 'bronze' : 'tinta', sig: (ouro ? 1 : 0) + (bronze ? 2 : 0) + (ferro ? 4 : 0) + (la ? 8 : 0) + (couro ? 16 : 0) };
   };
 
   // ------------------------------ the still reflection ------------------------------
@@ -206,7 +217,7 @@
   function quieto(ren, fn) { const S = ren.shadowMap, a = S.autoUpdate, n = S.needsUpdate; S.autoUpdate = false; S.needsUpdate = false; try { return fn(); } finally { S.autoUpdate = a; S.needsUpdate = n; } }
 
   // ------------------------------ the material ------------------------------
-  // (one a set of pictures and a way of being: o = { corte: 'olho' | 'trama' | '', precioso: 'ouro' | 'bronze' | 'tinta', dupla — both faces —,
+  // (one a set of pictures and a way of being: o = { corte: 'olho' | 'trama' | '', precioso: 'ouro' | 'dourado' | 'bronze' | 'tinta', dupla — both faces —,
   // cor — a hue over its picture —, brilho — its polish, 1 as painted, 2 twice as smooth —, vcor — the shape brings colours of its vertices }.
   // three's physical material with its reading changed: the light is the room's, the reflection is only its shine)
   // nbS the still reflection; nbA, nbB the hall photographed, the older and the newer; nbK: (how much of the newer, A on, B on, how strong
@@ -238,9 +249,12 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
   // (the warm metals by what the people has; and gold is laid in leaves a palm wide: each a hair smoother or duller than its neighbour)
   const METAL = `float metalnessFactor = smoothstep( 0.35, 0.65, nbC.a );
 	float nbQ = metalnessFactor * smoothstep( 1.25, 1.6, nbC.r / max( nbC.b, 0.004 ) );
+	if ( nbBr.y > 2.5 ) {
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1.0, 0.70, 0.29 ) * pow( clamp( nbC.r * 1.6, 0.02, 1.0 ), 0.6 ), nbQ * ( 1.0 - smoothstep( 0.6, 0.85, nbC.r ) ) );
+	}
 	if ( nbBr.y > 0.5 && nbBr.y < 1.5 ) {
-	diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 0.68, 0.61, 0.78 ), nbQ ); roughnessFactor = mix( roughnessFactor, min( roughnessFactor + 0.05, 1.0 ), nbQ );
-	} else if ( nbBr.y > 1.5 ) {
+	diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 0.68, 0.61, 0.78 ), nbQ * smoothstep( 0.45, 0.8, nbC.r ) ); roughnessFactor = mix( roughnessFactor, min( roughnessFactor + 0.05, 1.0 ), nbQ );
+	} else if ( nbBr.y > 1.5 && nbBr.y < 2.5 ) {
 	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.50, 0.255, 0.06 ) * ( 0.45 + 0.75 * nbC.g ), nbQ ); roughnessFactor = mix( roughnessFactor, 0.72, nbQ ); metalnessFactor *= 1.0 - nbQ;
 	} else {
 	vec3 nbL = floor( vPP * 11.0 + 0.5 * sin( vPP.yzx * 3.0 ) ); float nbH = fract( sin( dot( nbL, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 );
@@ -327,7 +341,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     if (sh.fragmentShader.indexOf(N.CHAO_P) < 0) nao(N.CHAO_P); else sh.fragmentShader = sh.fragmentShader.replace(N.CHAO_P, () => P);
     if (sh.fragmentShader.indexOf(N.CHAO_L) < 0) nao(N.CHAO_L); else sh.fragmentShader = sh.fragmentShader.replace(N.CHAO_L, () => L); return bad;
   };
-  const MATS = new Map(); const PREC = { ouro: 0, bronze: 1, tinta: 2 };
+  const MATS = new Map(); const PREC = { ouro: 0, bronze: 1, tinta: 2, dourado: 3 };
   function faz(T, o) {
     const corte = o.corte || ''; const m = new THREE.MeshStandardMaterial({ map: T.a, normalMap: T.n, roughness: 1, metalness: 1, side: o.dupla ? THREE.DoubleSide : THREE.FrontSide, vertexColors: !!o.vcor }); if (o.cor !== undefined && o.cor !== null) m.color.set(o.cor);
     m.defines = Object.assign({ STANDARD: '', NOBRE: '', CUBEUV_TEXEL_WIDTH: (1 / (3 * Math.max(ladoS(), 112))).toFixed(10), CUBEUV_TEXEL_HEIGHT: (1 / (4 * ladoS())).toFixed(10), CUBEUV_MAX_MIP: Math.log2(ladoS()).toFixed(1) }, corte === 'olho' ? { M3EYE: '' } : corte === 'trama' ? { M3FADE: '' } : null);
@@ -366,13 +380,14 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     const ky = R3.scene().scale.y; let lo, hi; if (c.min) { lo = c.min; hi = c.max; } else { const q = Math.abs(Math.cos(c.yaw)) > 0.7, w = (q ? c.W : c.D) / 2, d = (q ? c.D : c.W) / 2; lo = [c.o[0] - w, c.o[1], c.o[2] - d]; hi = [c.o[0] + w, c.o[1] + c.H, c.o[2] + d]; }
     return { lo: [lo[0], lo[1] * ky, lo[2]], hi: [hi[0], hi[1] * ky, hi[2]], p: [(lo[0] + hi[0]) / 2, (lo[1] + Math.min(2.4, (hi[1] - lo[1]) * 0.45)) * ky, (lo[2] + hi[2]) / 2] };
   }
-  N.sonda = function (o, caixa) { if (!THREE || !N.on() || !o || !o.b || !caixa) return; const q = { o, c: caixaDe(caixa), t: now() }; salao.set(o.b.id, q); if (N.nivel() > 1) SD.ped.set(o.b.id, q); };
+  N.sonda = function (o, caixa) { if (!THREE || !N.on() || !o || !o.b || !caixa) return; const c = caixaDe(caixa); const q = { o, c, k: [o.b.id, ...c.lo, ...c.hi].map(v => Math.round(v * 10)).join(','), t: VIDA }; // (k: which hall — a palace has more than one, L-2505)
+    salao.set(o.b.id, q); if (N.nivel() > 1) SD.ped.set(o.b.id, q); };
   // (the night's eye in a hall: the grade of the night takes the colours out of all that is dim — ceu3d.js, gxGrade: the moonlit land goes
   // blue-grey —, and takes the gold out of a hall lit by its lamps, where the eye does see colours. How much of it is left for the eye where it
   // is: all in the open and in a hall with no flame, a third where the flames burn; eased by the clock of what is seen)
   const salao = new Map(); let nite = 1, niteT = 0;
   N.noite = function () {
-    const t = now(); let want = 1; if (R3 && salao.size) { const e = R3.camera().position; for (const [id, q] of [...salao]) { if (t - q.t > 1000) { salao.delete(id); continue; }
+    const t = now(); let want = 1; if (R3 && salao.size) { const e = R3.camera().position; for (const [id, q] of [...salao]) { if (VIDA - q.t > 1000) { salao.delete(id); continue; }
       if (e.x < q.c.lo[0] || e.x > q.c.hi[0] || e.y < q.c.lo[1] || e.y > q.c.hi[1] || e.z < q.c.lo[2] || e.z > q.c.hi[2]) continue; const v = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(id) : null; let f = 0;
       // (the flames of the hall itself, not the kitchen's behind the wall)
       if (v && v.src) { const b = q.o.b, TL = G.Space.TILE; for (const s of v.src) { const x = b.x * TL + s.x, z = b.y * TL + s.z; if (x > q.c.lo[0] && x < q.c.hi[0] && z > q.c.lo[2] && z < q.c.hi[2]) f += s.forca; } } want = 1 - 0.67 * G.smooth(0.05, 0.8, f); } }
@@ -389,7 +404,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     const K = UN.nbK.value; K.x = SD.k; K.y = A ? 1 : 0; K.z = B ? 1 : 0;
   }
   // (is the photograph of a hall in and of its light now — for the photos and the proofs)
-  N.sondaPronta = id => !!(SD.novo && SD.novo.id === id && SD.k >= 1 && !SD.job && SD.ped.get(id) && SD.novo.sig === assina(SD.ped.get(id)));
+  N.sondaPronta = id => !!(SD.novo && SD.ped.get(id) && SD.novo.k === SD.ped.get(id).k && SD.k >= 1 && !SD.job && SD.novo.sig === assina(SD.ped.get(id)));
   function largaSonda() { for (const r of SD.alvo) if (r) r.dispose(); if (SD.cubo) SD.cubo.dispose(); SD.alvo = [null, null]; SD.cubo = SD.cam = SD.velho = SD.novo = SD.job = null; SD.k = 1; uniformes(); }
   // (the sky as the room knows it: the light its windows let in, the Luz3D's own strength of it, G.Luz3D.SKY_GAIN — the sky painted for the eye
   // is as bright as its own walls, and gold without a window brighter than the wall is yellow plaster —; the ground below, dimmer)
@@ -409,14 +424,14 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     try { quieto(ren, () => { ren.setRenderTarget(SD.cubo, j.face); ren.clear(); ren.render(sc, cam); SD.calls = ren.info.render.calls; }); } finally { sc.remove(ceu); ren.setRenderTarget(rt); sc.matrixWorldAutoUpdate = mw; if (eye) eye.value = n0; }
   }
   function passoSonda(t) {
-    const dt = Math.min(0.25, (t - SD.t) / 1000); SD.t = t; for (const [id, q] of [...SD.ped]) if (t - q.t > 1500) SD.ped.delete(id);
+    const dt = Math.min(0.25, (t - SD.t) / 1000); SD.t = t; for (const [id, q] of [...SD.ped]) if (VIDA - q.t > 1500) SD.ped.delete(id);
     if (SD.k < 1) { SD.k = Math.min(1, SD.k + dt / SD.FADE); uniformes(); }
-    if (N.nivel() < 2 || !SD.on || !SD.ped.size) { SD.job = null; if (SD.cubo && (N.nivel() < 2 || t - SD.uso > 10000)) largaSonda(); return; } SD.uso = t;
+    if (N.nivel() < 2 || !SD.on || !SD.ped.size) { SD.job = null; if (SD.cubo && (N.nivel() < 2 || VIDA - SD.uso > 10000)) largaSonda(); return; } SD.uso = VIDA;
     const ren = R3.renderer(), e = R3.camera().position; const E = [e.x, e.y, e.z];
-    if (!SD.job) { if (SD.k < 1) return; let q = null, d0 = 1e9; for (const p of SD.ped.values()) { const d = dist(p.c, E) - (SD.novo && SD.novo.id === p.o.b.id ? 0.4 : 0); if (d < d0) { d0 = d; q = p; } }
-      const sig = assina(q); if (SD.novo && SD.novo.id === q.o.b.id && SD.novo.sig === sig) return; SD.job = { q, sig, face: 0 }; }
-    const j = SD.job, t0 = now(); if (!SD.ped.has(j.q.o.b.id)) { SD.job = null; return; }
-    if (j.face < 6) { face(ren, j); j.face++; } else { const i = SD.novo ? 1 - SD.novo.i : 0; PG = PG || new THREE.PMREMGenerator(ren); SD.alvo[i] = quieto(ren, () => PG.fromCubemap(SD.cubo.texture, SD.alvo[i])); SD.velho = SD.novo; SD.novo = { id: j.q.o.b.id, sig: j.sig, c: j.q.c, i }; SD.k = 0; SD.job = null; SD.feitas++; uniformes(); }
+    if (!SD.job) { if (SD.k < 1) return; let q = null, d0 = 1e9; for (const p of SD.ped.values()) { const d = dist(p.c, E) - (SD.novo && SD.novo.k === p.k ? 0.4 : 0); if (d < d0) { d0 = d; q = p; } }
+      const sig = assina(q); if (SD.novo && SD.novo.k === q.k && SD.novo.sig === sig) return; SD.job = { q, sig, face: 0 }; }
+    const j = SD.job, t0 = now(); const agora = SD.ped.get(j.q.o.b.id); if (!agora || agora.k !== j.q.k) { SD.job = null; return; } // (the eye went on to another hall: begun again there)
+    if (j.face < 6) { face(ren, j); j.face++; } else { const i = SD.novo ? 1 - SD.novo.i : 0; PG = PG || new THREE.PMREMGenerator(ren); SD.alvo[i] = quieto(ren, () => PG.fromCubemap(SD.cubo.texture, SD.alvo[i])); SD.velho = SD.novo; SD.novo = { id: j.q.o.b.id, k: j.q.k, sig: j.sig, c: j.q.c, i }; SD.k = 0; SD.job = null; SD.feitas++; uniformes(); }
     SD.ms = now() - t0;
   }
   // (for the measures)
@@ -424,13 +439,18 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
 
   // ------------------------------ the frame ------------------------------
   N.frame = function () {
-    if (!THREE) return; const t = now(); passoTex(); passoSonda(t);
+    if (!THREE) return; const t = now(); andou(t); if (adeus) { clearTimeout(adeus); adeus = 0; } passoTex(); passoSonda(t);
     // (nobody has drawn with a people's things for a minute: given back. And what is left of another quality, once this one's are ready and
     // the rooms made anew with them)
-    for (const [p, at0] of [...uso]) if (t - at0 > N.SOLTA) N.devolve(p);
+    for (const [p, at0] of [...uso]) if (VIDA - at0 > N.SOLTA) N.devolve(p);
     if (velhoT && t > velhoT && [...uso.keys()].every(p => !N.on() || PRONTO.get(p) === N.nivel())) { velhoT = 0; const nv = N.nivel(); for (const [k, q] of [...TEX]) if (q.nivel !== nv) largaT(k, q); for (const [k, m] of [...MATS]) if (m.userData.nivel !== nv) { m.dispose(); MATS.delete(k); } }
   };
   let velhoT = 0;
+  // (the 3D left — the god's view again, realm3d.js R3.stop: no frame will come to count the minute, so the browser's clock does; back in a
+  // body before it, all is still there. L-2506)
+  let adeus = 0; N.sai = function () { if (THREE && !adeus) adeus = setTimeout(N.clear, N.SOLTA); };
+  // (all of it given back, the packs kept: to be opened again)
+  N.clear = function () { adeus = 0; for (const p of packs.keys()) N.devolve(p); largaSonda(); SD.ped.clear(); salao.clear(); if (STILL) { STILL.dispose(); STILL = null; UN.nbS.value = null; } if (PG) { PG.dispose(); PG = null; } bump(); };
   N.init = function (three, realm) { THREE = three; R3 = realm; };
   // (the quality changed: every picture and every material asked for again at its size; the ones in use stay until the new are in)
   N.quality = function () { if (!THREE) return; velhoT = now() + 5000; if (SD.cubo && SD.cubo.width !== ladoS()) largaSonda(); PRONTO.clear(); QGEN++; bump(); };
