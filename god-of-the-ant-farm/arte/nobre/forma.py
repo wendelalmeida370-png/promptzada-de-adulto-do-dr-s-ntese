@@ -1,5 +1,5 @@
 # forma: the sculptor's workshop of the noble art — shapes with their relief as true geometry (the high model), the light
-# model the game draws, and the bake from one to the other (Cycles): relief, shade of the hollows, curvature, masks.
+# model the game draws, and the bake from one to the other (forno.py): relief, shade of the hollows, curvature, masks.
 # Metres, Y up, the front toward +Z (the pack's frame: planos/vitrine.md §3). Deterministic: no chance drawn anywhere but
 # from seeded tables. How to make a model with it, the times and the traps: arte/nobre/LEIA.md.
 #
@@ -728,60 +728,7 @@ def empacota(pecas, lado, margem=5, area=(0, 0, 1, 1), gira=True):
     return s / G * lado
 
 
-def _dilata(I, ok):
-    """What lies outside the islands filled from the nearest point inside (the mip levels never drink the dark)."""
-    if ok.all(): return I
-    i = nd.distance_transform_edt(~ok, return_distances=False, return_indices=True); return I[i[0], i[1]]
-
-
-def grava(pecas, lado, mascaras=(), super=2, ao=20, ao_longe=.6, ao_perto=.03, diz=print, curva_r=2):
-    """The high onto the light, in the atlas: returns the maps (lado × lado, the first row the top): N (tangent, unit), AO, AOP (the near
-    hollows alone), P (the place in metres), NO (the normal in the model's frame), C (curvature −1..1), id, and each mask by name; ok where a
-    piece is. Cycles gives the relief, the place and the shades; the masks are read at the place from the high's nearest point."""
-    bpy = _limpo(); import mathutils; t0 = time.time(); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.render.threads_mode = 'FIXED'; sc.render.threads = 3; sc.cycles.use_denoising = False; sc.cycles.samples = 1; sc.cycles.use_adaptive_sampling = False; sc.world = bpy.data.worlds.new('w'); D = 8.0
-    grupos = {}  # (the pieces of one cage baked at once, far from each other: a ray never meets its neighbour)
-    for i, p in enumerate(pecas): grupos.setdefault(round(p.gaiola, 4), []).append(i)
-    lev = [Malha(p.leve.V, p.leve.tri(), uv=p.leve.uv, N=p.leve.N) for p in pecas]; hi, lo = {}, {}
-    for g, k in grupos.items(): hi[g] = para_bl(junta([Malha(pecas[i].alta.V, pecas[i].alta.F).t(D * i) for i in k]), 'h'); lo[g] = para_bl(junta([lev[i].t(D * i) for i in k]), 'l')
-    diz('  na bancada: %.1f M faces, %.0f s' % (sum(len(p.alta.F) for p in pecas) / 1e6, time.time() - t0))
-    def material(img, kind):
-        m = bpy.data.materials.new('b'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); out = nt.nodes.new('ShaderNodeOutputMaterial')
-        if kind == 'EMIT': e = nt.nodes.new('ShaderNodeEmission'); nt.links.new(e.outputs[0], out.inputs[0]); q = nt.nodes.new('ShaderNodeNewGeometry'); nt.links.new(q.outputs['Position'], e.inputs[0])
-        else: d = nt.nodes.new('ShaderNodeBsdfDiffuse'); nt.links.new(d.outputs[0], out.inputs[0])
-        if img is not None: t = nt.nodes.new('ShaderNodeTexImage'); t.image = img; nt.nodes.active = t
-        return m
-    def imagem(tam): img = bpy.data.images.new('i', tam, tam, alpha=True, float_buffer=True); img.colorspace_settings.name = 'Non-Color'; img.generated_color = (0, 0, 0, 0); return img
-    def tira_img(img, tam): a = np.empty(tam * tam * 4, np.float32); img.pixels.foreach_get(a); bpy.data.images.remove(img); return a.reshape(tam, tam, 4)[::-1]
-    def bota(o, m): o.data.materials.clear(); o.data.materials.append(m)
-    def assa(h, l, kind, g, ml, mh, **kw):
-        bota(h, mh); bota(l, ml); bpy.ops.object.select_all(action='DESELECT'); h.select_set(True); l.select_set(True); bpy.context.view_layer.objects.active = l; h.hide_render = l.hide_render = False
-        bpy.ops.object.bake(type=kind, use_selected_to_active=True, cage_extrusion=g, max_ray_distance=g * 2.6, margin=0, use_clear=False, **kw); h.hide_render = l.hide_render = True
-    def juntos(kind, tam, am=1, **kw):
-        sc.cycles.samples = am; img = imagem(tam); ml, mh = material(img, kind), material(None, kind); [assa(hi[g], lo[g], kind, g, ml, mh, **kw) for g in grupos]; return tira_img(img, tam)
-    for o in (*hi.values(), *lo.values()): o.hide_render = True
-    if lado > 1024: super = 1  # (four times the points of a great picture eat 3 GB: there the samples do the smoothing)
-    G = lado * super; out = {}; a = juntos('NORMAL', G, 1 if super > 1 else 6, normal_space='TANGENT').reshape(lado, super, lado, super, 4); w = (a[..., 3:] > .5).astype(np.float32); n = w.sum((1, 3)); a = ((a[..., :3] * 2 - 1) * w).sum((1, 3)); ok = n[..., 0] > 0; out['N'] = _dilata(nrm(np.where(ok[..., None], a, [0, 0, 1])).astype(np.float32), ok); diz('  relevo: %.0f s' % (time.time() - t0))
-    a = juntos('EMIT', lado); okp = a[..., 3] > .5; X = a[..., :3].astype(np.float64); qual = np.clip(np.round(X[..., 0] / D), 0, len(pecas) - 1).astype(int); X[..., 0] -= qual * D; mk = {k: np.zeros((lado, lado), np.float32) for k in ('C', *mascaras)}; NO = np.zeros((lado, lado, 3), np.float32); ID = np.zeros((lado, lado), np.int16)
-    for i, p in enumerate(pecas):
-        m = okp & (qual == i)
-        if not m.any(): continue
-        h = p.alta; cu = h.A['curva'] if 'curva' in h.A else h.curva(curva_r); hn = h.normais(); _, j = spatial.cKDTree(h.V, balanced_tree=False, compact_nodes=False).query(X[m], k=3, workers=3); mk['C'][m] = np.asarray(cu)[j].mean(1); NO[m] = hn[j[:, 0]]; ID[m] = p.id
-        for k in mascaras:
-            if k in h.A: mk[k][m] = h.A[k][j].mean(1)
-    out['P'] = _dilata(X.astype(np.float32), okp); out['NO'] = _dilata(NO, okp); out['id'] = _dilata(ID, okp); out.update({k: _dilata(v, okp) for k, v in mk.items()}); diz('  máscaras: %.0f s' % (time.time() - t0))
-    meio = lado if lado <= 1024 else lado // 2
-    def sombra(a, sg): m = len(a); w = (a[..., 3] > .5).astype(np.float32); s = nd.gaussian_filter(w, sg); v = _dilata(nd.gaussian_filter(a[..., 0] * w, sg) / np.maximum(s, 1e-4), w > 0); return np.clip(v if m == lado else nd.zoom(v, lado / m, order=1, grid_mode=True, mode='nearest'), 0, 1).astype(np.float32)
-    sc.world.light_settings.distance = ao_perto; out['AOP'] = sombra(juntos('AO', meio, max(6, ao // 3)), .8); meio = lado // 2
-    for o in (*hi.values(), *lo.values()): _fora(o)
-    # the shade of the whole: each piece's high where it first stands, all the others about it as their light ones
-    sc.world.light_settings.distance = ao_longe; sc.cycles.samples = ao; img = imagem(meio); ml, mh = material(img, 'AO'), material(None, 'AO'); vul = [[para_bl(Malha(lev[i].V, lev[i].F), 'v', M) for M in (p.vezes if not p.inteira else p.vezes[:1])] if p.sombra else [] for i, p in enumerate(pecas)]
-    for i, p in enumerate(pecas):
-        M = p.vezes[0]; h, l = para_bl(Malha(p.alta.V, p.alta.F).move(M), 'h'), para_bl(lev[i].move(M), 'l')
-        for q, vs in zip(pecas, vul):
-            for v in vs: v.hide_render = q.modelo != p.modelo
-        if vul[i]: vul[i][0].hide_render = True
-        assa(h, l, 'AO', p.gaiola, ml, mh); _fora(h); _fora(l)
-    out['AO'] = sombra(tira_img(img, meio), .8); diz('  sombras: %.0f s' % (time.time() - t0)); out['ok'] = ok; _limpo(); return out
+from forno import grava  # noqa: E402,F401 (the oven: the high onto the light in the atlas — the relief, the place, the masks, the shades: grava(pecas, lado, mascaras, ao, ao_longe, ao_perto))
 
 
 def lods(pecas, tri1=None, frac=.22):
