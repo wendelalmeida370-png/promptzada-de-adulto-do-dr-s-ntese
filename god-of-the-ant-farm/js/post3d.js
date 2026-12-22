@@ -245,7 +245,7 @@ void main() {
     const U = M.vlU; U.tShadow.value = sun.shadow.map.texture; U.uShadowM.value.copy(sun.shadow.matrix); U.uSunDir.value.copy(sd); U.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity);
     // (in a room the air holds its dust, the first metres of it: the sun through a window a beam one sees — the eye in an inside, G.Luz3D)
     const cp = camera.position; const inn = G.Luz3D && G.Luz3D.at ? G.Luz3D.at(cp.x, cp.y, cp.z) : null; const ar = G.Sala3D && G.Sala3D.ar ? G.Sala3D.ar(cp.x, cp.y, cp.z) : null; // (a great hall's air is deeper, and its shafts are its art: D-1203)
-    U.uDust.value = ar ? 0.05 * ar : inn && inn.dentro > 0.5 ? 0.012 : 0; U.uDustR.value.set(ar ? 9 : 6, ar ? 20 : 12);
+    U.uDust.value = ar ? 0.1 * ar : inn && inn.dentro > 0.5 ? 0.012 : 0; U.uDustR.value.set(ar ? 9 : 6, ar ? 20 : 12);
     return k * 0.32;
   }
   function pass(mat, target) { quad.material = mat; ren.setRenderTarget(target); ren.render(quad, qcam); P3.passes++; }

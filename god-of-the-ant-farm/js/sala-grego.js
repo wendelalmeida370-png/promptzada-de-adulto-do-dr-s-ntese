@@ -24,7 +24,7 @@
     K.linha('rodape', { y: 0, perfil: 'rodape', sai: 0.07 });
     for (const k of LADOS) { if (S.lados[k].aberto) continue;
       // (each facing runs on behind the band that covers its joint: over a door the band stops at, the wall is whole)
-      K.parede(k, { de: 0.2, ate: 1.42, tile: 'ortostato', sai: 0.045 }); K.parede(k, { de: 1.42, ate: yM + (alto ? 0.31 : 0.34), tile: 'reboco', sai: 0.02 }); if (alto) K.parede(k, { de: yM + 0.31, ate: yO + 0.02, tile: 'marmore', sai: 0.02, cor: '#f6f1e8' });
+      K.parede(k, { de: 0.2, ate: 1.42, tile: 'ortostato', sai: 0.045 }); K.parede(k, { de: 1.42, ate: yM + (alto ? 0.31 : 0.34), tile: 'reboco', sai: 0.02 }); if (alto) K.parede(k, { de: yM + 0.31, ate: yC + 0.1, tile: 'marmore', sai: 0.02, cor: '#f6f1e8' });
       for (const v of K.vaos(k)) if (v.tipo === 'janela') K.moldura(k, v, { trim: 'batente', w: 0.24, sai: 0.075 }); else K.moldura(k, v, { trim: 'batente', w: 0.32, sai: 0.09 }); }
     K.linha('moldura', { y: 1.34, sai: 0.075, perfil: [[0, 0], [0.05, 0.005], [0.075, 0.03, 0.12], [0.075, 0.13, 0.92], [0.06, 0.155], [0, 0.16]] });
     K.linha('meandro', { y: yM, sai: 0.04 });

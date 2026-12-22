@@ -72,8 +72,9 @@ if (quer('v4')) for (const { nome, S, ob } of salas) { let n = 0, onde = ''; con
   ok('v4', !n, `${nome}: nada além das folgas onde um corpo anda${n ? ` — ${n} pontos (${onde})` : ''}`); }
 
 if (quer('v5')) { for (const { nome, S, ob } of salas) ok('v5', ob.custo.chamadas <= 45 && ob.custo.tri <= 350000, `${nome}: ${ob.custo.chamadas} chamadas, ${Math.round(ob.custo.tri)} triângulos`);
-  // (the slices once the code is warm: the last rooms made — the longest work between two looks at the clock)
-  const q = salas[salas.length - 2] || salas[0]; let pior = 0; for (let k = 0; k < 4; k++) { const ob = Sa.obra(POVO, q.S, {}); Sa.receita(POVO, q.m.fn)(q.S, ob.K); while (!ob.anda(Sa.FATIA)); if (k > 1) pior = Math.max(pior, 0) || ob.fatia; if (k > 1) pior = Math.min(pior, ob.fatia); ob.larga(); } ok('v5', pior < 12, `a fatia mais longa, com a máquina quente: ${pior.toFixed(1)} ms`); }
+  // (a slice: as long as the kit is told, and the one piece of work it is in when the time is up. That piece, with the code warm, in the
+  // processor's own time — the clock's counts what the machine gives to others: T-2401)
+  const q = salas[salas.length - 2] || salas[0]; let pior = 1e9, soma = 0; for (let k = 0; k < 6; k++) { const ob = Sa.obra(POVO, q.S, {}); Sa.receita(POVO, q.m.fn)(q.S, ob.K); let m = 0, t = 0; while (!ob.pronto) { const c = process.cpuUsage(); ob.anda(0); const d = process.cpuUsage(c), u = (d.user + d.system) / 1000; m = Math.max(m, u); t += u; } if (m < pior) { pior = m; soma = t; } ob.larga(); } ok('v5', pior < 5, `o salão inteiro em ${soma.toFixed(0)} ms de trabalho, o pedaço maior ${pior.toFixed(1)} ms`); }
 
 // ------------------------------ the life ------------------------------
 if (quer('v6')) { const p = Sp.planNow(b); let vivas = 0; const feitas = new Set(); const grp = new THREE.Group(); const o = { b, p, grp, shade: m => { m.castShadow = true; m.layers.enable(6); }, lod: 0, itemsDue: false };
