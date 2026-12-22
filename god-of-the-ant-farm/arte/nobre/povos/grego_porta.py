@@ -54,10 +54,21 @@ def polvo():
     return B
 
 
-def redondo(B, px, folga=.02):
+def redondo(B, px, folga=.02, cinzel=None):
     """A heap of clay → Peca with its true roundness (fg.molda presses it flat, as a frieze wants: here one is close enough to touch it)."""
     C = [B._caixa(q) for q in B.p if q[0] != 'fora']; lo = np.min([c[0] for c in C], 0) - folga; hi = np.max([c[1] for c in C], 0) + folga; D, T = B.ver(px, lo[0], lo[1], int((hi[0] - lo[0]) * px), int((hi[1] - lo[1]) * px)); m = np.isfinite(D); h = np.where(m, D - np.percentile(D[m], .5), 0)
-    return fg.Peca(np.maximum(h, 0).astype(np.float32), m, B.tags(T), lo[0], lo[1], px)
+    tags = B.tags(T)
+    if cinzel is not None:  # (what the chisel writes on the bronze: metres over the clay, and where the gold goes)
+        ys, xs = np.mgrid[0:m.shape[0], 0:m.shape[1]]; add, ouro = cinzel(lo[0] + (xs + .5) / px, lo[1] + (m.shape[0] - ys - .5) / px); so = m & tags.get('corpo', m); h = h + add * so; tags['ouro'] = so & ouro
+    return fg.Peca(np.maximum(h, 0).astype(np.float32), m, tags, lo[0], lo[1], px)
+
+
+def aneis(x, y):
+    """The rings of the octopus's skin, chased and gilded, bigger on the crown and smaller toward the eyes; and the folds between them."""
+    a = np.zeros(x.shape, np.float32); g = np.zeros(x.shape, bool)
+    for cx, cy, r in ((-.024, .232, .0185), (-.066, .206, .0135), (.022, .214, .0145), (-.030, .180, .0125), (.012, .166, .0100), (-.070, .160, .0100), (-.030, .137, .0085), (.042, .172, .0080), (.010, .131, .0070)):
+        d = np.hypot(x - cx, y - cy); a += .0034 * np.exp(-((d - r) / (r * .20)) ** 2) - .0022 * np.exp(-(d / (r * .62)) ** 4) + .0030 * np.exp(-(d / (r * .26)) ** 2); g |= (np.abs(d - r) < r * .27) | (d < r * .30)
+    return a, g
 
 
 def folha():
@@ -83,7 +94,7 @@ def folha():
     e = .78; P = fg.molda(golfinho(), F.px * e); fg.Cena(F).por(P, .632, mar + .395, e, .042, .010, {'corpo': (MARFIM, 1, .34, 0), 'nadadeira': (OURO, 1, .33, 1), 'olho': ('#1d1612', 1, .25, 0)}, ref=P.h[P.m].max())
     for par, cor, al, me in ((0, '#6f7d4e', .006, 0), (1, '#93a06a', .009, 0), (2, OURO, .012, 1), (3, OURO, .006, 1)): q = F.mascara(lambda c, p: mo.guirlanda(c, p, .225, .975, 2.368, .110, .086, par)) * chao['alto'] * (F.z < .040); F.poe(q, al, 'folha' if par < 2 else 'redondo', .010, 'soma'); F.pinta(q, cor, .95, .45 if not me else OURO_ASP, me)
     # below: the deep, the octopus in bronze with ivory suckers, a few bubbles and two shells
-    P = redondo(polvo(), F.px); fg.Cena(F).por(P, .60, (BAIXO[1] + BAIXO[3]) / 2 - .005, 1., .052, .002, {'corpo': (BRONZE_C, 1, .36, 1), 'braco': (BRONZE_C, 1, .36, 1), 'ventosa': (MARFIM, 1, .36, 0), 'olho': (MARFIM, 1, .28, 0)}, ref=P.h[P.m].max())
+    P = redondo(polvo(), F.px, cinzel=aneis); fg.Cena(F).por(P, .60, (BAIXO[1] + BAIXO[3]) / 2 - .005, 1., .052, .002, {'corpo': (BRONZE_C, 1, .36, 1), 'braco': (BRONZE_C, 1, .36, 1), 'ventosa': (MARFIM, 1, .36, 0), 'olho': (MARFIM, 1, .28, 0), 'ouro': (OURO, 1, OURO_ASP, 1)}, ref=P.h[P.m].max())
     pup = F.mascara(lambda c, p: [mo.oval(c, p, .60 + s * .053, (BAIXO[1] + BAIXO[3]) / 2 + .055, .0085, .0038) for s in (-1, 1)]); F.pinta(pup, '#1d1612', 1, .25, 0); F.cava(pup, .002, 'redondo', .003)
     bolhas = F.mascara(lambda c, p: [mo.disco(c, p, x, y, r) for x, y, r in ((.262, .828, .012), (.300, .796, .008), (.266, .762, .006), (.938, .832, .013), (.902, .800, .008), (.940, .770, .006))]) * chao['baixo']; F.poe(bolhas, .007, 'redondo', .011, 'soma'); F.pinta(bolhas, MARFIM, .9, .3)
     # the bronze: a plate on each rail, its nails with gilded heads; on the middle one the running spirals
