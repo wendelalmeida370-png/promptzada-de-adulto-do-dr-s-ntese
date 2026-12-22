@@ -17,14 +17,18 @@
   // the procession runs whole over their frames
   function paredes(S, K, y1, o) {
     let topo = 0; for (const k of LADOS) for (const v of K.vaos(k)) if (v.y1 < y1 - 0.9) topo = Math.max(topo, v.y1 + (v.tipo === 'janela' ? 0.26 : 0.34));
-    const alto = y1 > 6.2, hF = alto ? Math.min(1, (y1 - 0.86 - Math.max(6.3, topo)) / 1) : 0, friso = o.friso !== false && hF > 0.62; const yC = y1 - 0.42, yD = yC - 0.3, yO = yD - 0.12, yF = friso ? yO - Math.min(1, hF) : yO, yA = alto ? yF - 0.5 : yF; const yM = alto ? Math.max(3.6, Math.min(4.4, yA - 1.6)) : yA - 0.32;
+    const alto = y1 > 6.2, friso = alto && o.friso !== false; const yC = y1 - 0.42, yD = yC - 0.3, yO = yD - 0.12;
+    // (the procession right under the dentils where it clears the windows; where they climb too high, at the height one reads it best, stopped
+    // at their frames, a pale course over it)
+    const cabe = Math.min(1, yO - Math.max(6.2, topo)), junto = friso && cabe > 0.7, hF = junto ? cabe : 1, yF = !friso ? yO : junto ? yO - hF : Math.min(6.3, yO - 1.2), yA = alto ? yF - 0.5 : yF, yM = alto ? Math.max(3.6, Math.min(4.4, yA - 1.4)) : yA - 0.32;
     K.linha('rodape', { y: 0, perfil: 'rodape', sai: 0.07 });
     for (const k of LADOS) { if (S.lados[k].aberto) continue;
-      K.parede(k, { de: 0.2, ate: 1.36, tile: 'ortostato', sai: 0.045 }); K.parede(k, { de: 1.46, ate: yM + 0.02, tile: 'reboco', sai: 0.02 }); if (alto) K.parede(k, { de: yM + 0.3, ate: yA + 0.02, tile: 'marmore', sai: 0.02, cor: '#f6f1e8' });
+      // (each facing runs on behind the band that covers its joint: over a door the band stops at, the wall is whole)
+      K.parede(k, { de: 0.2, ate: 1.42, tile: 'ortostato', sai: 0.045 }); K.parede(k, { de: 1.42, ate: yM + (alto ? 0.31 : 0.34), tile: 'reboco', sai: 0.02 }); if (alto) K.parede(k, { de: yM + 0.31, ate: yO + 0.02, tile: 'marmore', sai: 0.02, cor: '#f6f1e8' });
       for (const v of K.vaos(k)) if (v.tipo === 'janela') K.moldura(k, v, { trim: 'batente', w: 0.24, sai: 0.075 }); else K.moldura(k, v, { trim: 'batente', w: 0.32, sai: 0.09 }); }
     K.linha('moldura', { y: 1.34, sai: 0.075, perfil: [[0, 0], [0.05, 0.005], [0.075, 0.03, 0.12], [0.075, 0.13, 0.92], [0.06, 0.155], [0, 0.16]] });
     K.linha('meandro', { y: yM, sai: 0.04 });
-    if (alto) K.linha('arquitrave', { y: yA, sai: 0.07 }); if (friso) K.linha('friso', { y: yF, h: yO - yF, sai: 0.035 });
+    if (alto) K.linha('arquitrave', { y: yA, sai: 0.07 }); if (friso) { K.linha('friso', { y: yF, h: hF, sai: 0.035 }); if (!junto) K.linha('moldura', { y: yF + hF, sai: 0.06 }); }
     K.linha('ovos', { y: yO, perfil: [[0, 0, 0], [0.045, 0.005, 0.04], [0.075, 0.04], [0.095, 0.085], [0.1, 0.12, 0.97], [0, 0.12, 1]] }); K.linha('denticulo', { y: yD, sai: 0.17 });
     K.linha('cornija', { y: yC, perfil: Sa.perfil('gola', 0.42, 0.38, 0.19) });
     return { yM, yA, yF, yC };
@@ -65,7 +69,7 @@
     const livre = a => !F.aberto && !F.vaos.some(v => v.u1 > -a && v.u0 < a && v.y0 < 6.3); const t = S.itens.find(q => q.kind === 'trono-estado' || q.kind === 'trono'), M = G.Nobre3D.modelo(S.povo, 'edicula');
     if (t && Math.abs(t.x) < 0.3 && M && livre(M.box[3])) { const y = 0; K.modelo('edicula', { p: [0, y, -D + 0.02], corte: 'olho' }); const c = (M.anc && M.anc.campo) || [0, 2.45, 0.06]; K.parede('fundo', { u0: c[0] - 1.5, u1: c[0] + 1.5, de: y + c[1] - 1.7, ate: y + c[1] + 1.7, mural: 'painel-trono', sai: Math.max(0.05, c[2] + 0.025) }); }
     else if (t && livre(0.9)) K.parede('fundo', { u0: -0.85, u1: 0.85, de: 2.3, ate: 4.2, mural: 'painel-trono', sai: 0.05 });
-    pecas(S, K); if (t) { const z = t.z + t.d / 2 + 0.3; K.modelo('escabelo', { p: [t.x, t.y + 0.012, Math.min(z, e ? e.z1 - 0.8 : z)] }); }
+    pecas(S, K); if (t) { const z = t.z + t.d / 2 + 0.3; if (e) K.modelo('escabelo', { p: [t.x, t.y + 0.012, Math.min(z, e.z1 - 0.8)] }); }
     const xs = S.colunas.map(c => Math.abs(c.x)).filter(x => x > 1); const nx = xs.length ? Math.min(...xs) - 0.62 : 3.1; const z0 = e ? e.z1 + 0.12 : (t ? t.z + t.d / 2 + 0.7 : -D + 1); chao(S, K, [-nx, z0, nx, D - 0.35], [0, (z0 + D - 0.35) / 2]);
     K.fachos();
   }
