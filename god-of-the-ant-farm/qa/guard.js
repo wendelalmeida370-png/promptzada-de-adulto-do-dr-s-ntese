@@ -3366,5 +3366,19 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
 { const ir = (src['interiors.js'] || []).join('\n'), tw = (src['int-trabalho.js'] || []).join('\n');
   if (!/    axes\(fn\) \{ const m = this\._axes \|\| \(this\._axes = new Map\(\)\); if \(!m\.has\(fn\)\) m\.set\(fn, fn\(In\.kitOn\(bare\(this\)\)\) \|\| null\); return m\.get\(fn\); \},/.test(ir) || !/const bare = P => \(\{ b: P\.b, L: P\.L, rec: P\.rec, tr: P\.tr, T: P\.T, famId: P\.famId \}\);/.test(ir) || !/In\.axesOf = \(fn, o\) => fn\(In\.kitOn\(bare\(o && o\.ip && !o\.rec \? \{ b: o, L: o\.w \* TILE, rec: o\.ip, tr: TRAD\[o\.ip\.c\] \|\| TRAD\.classico \|\| \{\}, T: TYPES\[o\.ip\.t\], famId: o\.ip\.f \} : o\)\)\) \|\| null;/.test(ir)) fails.push('as escolhas do registro: o P.axes do kit não pede as escolhas sobre o registro sozinho (In.kitOn: o id, o lote, o registro, os costumes, o tipo, a família), ou o In.axesOf não faz a mesma conta (F1, D-994)');
   if (!/const X = P\.axes\(tavAxes\);/.test(tw) || !/In\.tavAxes = o => In\.axesOf\(tavAxes, o\);/.test(tw)) fails.push('as escolhas do registro: a taverna não pede as suas pelo P.axes (o tavAxes sobre o registro sozinho), ou a prova não as lê pelo In.axesOf (F1, D-994)'); }
+// === a vitrine, a fachada (720–729) ===
+// 720. "o aperto de mão da fachada" (V5, D-1231): o quarteirão deixa de desenhar as peças que a fachada nobre toma, e ela entra, no mesmo
+// quadro — (a) o que ela toma está na assinatura do quarteirão (B3.sig lê o Fachada3D.codigo); (b) o nearGeo avisa na mesma chamada em que
+// desenhou (Fachada3D.desenhou); (c) a massa de uma forma guardada leva a chave do que foi tomado (skip.chave), ou o quarteirão refeito
+// sairia com o desenho de antes; (d) só o build3d.js pergunta pelas portas do quarteirão (skip, nua, codigo, desenhou): outro que lesse
+// desenharia o palácio de um jeito próprio
+{ const bd = (src['build3d.js'] || []).join('\n');
+  if (!/s = \(s \+ G\.Fachada3D\.codigo\(b\) \* 37\) \| 0;/.test(bd)) fails.push('o aperto de mão da fachada: a assinatura do quarteirão (B3.sig) não lê o G.Fachada3D.codigo (D-1231)');
+  if (!/B3\.tops\.set\(b\.id, top\);[^\n]*\n\s*if \(G\.Fachada3D\) G\.Fachada3D\.desenhou\(b\);/.test(bd)) fails.push('o aperto de mão da fachada: o nearGeo não avisa o G.Fachada3D.desenhou de cada prédio que desenhou (D-1231)');
+  if (!/skip \? 'r' \+ \(skip\.chave \|\| ''\) : '-'/.test(bd)) fails.push('o aperto de mão da fachada: a forma guardada não leva na chave o que a fachada tomou (skip.chave, D-1231)');
+  for (const f of files) if (f !== 'build3d.js' && f !== 'fachada3d.js') (src[f] || []).forEach((l, k) => { if (/\bFachada3D\.(skip|nua|codigo|desenhou)\b/.test(l.replace(/(^|\s)\/\/\s.*$/, ''))) fails.push(`o aperto de mão da fachada: ${f}:${k + 1} usa uma porta que é do quarteirão (só o build3d.js, D-1231): ${l.trim().slice(0, 110)}`); }); }
+// 721. "o F é da forma" (V5, D-1232): o que a fachada diz a uma receita vem do risco da forma do prédio — nenhum povo pelo nome no
+// fachada3d.js, nem uma medida de um deles: a planta nova de um palácio muda o F sozinha
+(src['fachada3d.js'] || []).forEach((l, k) => { const m = /'(romano|grego|egipcio|asteca|nordico|classico)'/.exec(l.replace(/(^|\s)\/\/\s.*$/, '')); if (m) fails.push(`o F é da forma: fachada3d.js:${k + 1} conhece o povo «${m[1]}» pelo nome (D-1232)`); });
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
