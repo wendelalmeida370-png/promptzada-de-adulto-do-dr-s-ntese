@@ -254,6 +254,7 @@
     if (G.Build3D && G.Build3D.dress) for (const m of [MAT.innerHi, MAT.innerFHi]) { G.Build3D.dress(m); const ob = m.onBeforeCompile;
       m.onBeforeCompile = (sh, rn) => { ob(sh, rn); sh.fragmentShader = sh.fragmentShader.replace('#include <lights_phong_pars_fragment>', THREE.ShaderChunk.lights_phong_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
         'float nl = dot( geometryNormal, directLight.direction ); float dotNL = smoothstep( -0.06, 0.4, nl ) * 0.8 + saturate( nl ) * 0.2;')); }; }
+    G.Nobre3D && G.Nobre3D.init(THREE, R3); // (the noble things of the halls of power: their pictures and their material)
     G.People3D && G.People3D.init && G.People3D.init(THREE, R3);
     G.FX3D && G.FX3D.init && G.FX3D.init(THREE, R3);
     G.Dragon3D && G.Dragon3D.init && G.Dragon3D.init(THREE, R3);
@@ -284,6 +285,7 @@
     G.Ground3D.quality();
     G.Agua3D.quality(q); // (the water's ways by the quality: its cheap one, the clouds and the scene in its face — 21c)
     G.FX3D && G.FX3D.quality && G.FX3D.quality(q);
+    G.Nobre3D && G.Nobre3D.quality(q);
     G.Post3D && G.Post3D.quality && G.Post3D.quality(q);
     // (what is near the body was made at the last quality: each near picture is asked to be made again — the stream does it,
     // the nearest first, a few a frame — so the quality chosen is the one seen, not only in the pictures made after it)

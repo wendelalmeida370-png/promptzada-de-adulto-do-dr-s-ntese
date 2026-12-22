@@ -409,6 +409,9 @@ float m3scale(float p) {
   }
   #endif
   `;
+  // (the eye's boxes and their reading, for the noble material — G.Nobre3D: its walls and its ceilings give way as the shell does, M3EYE, its
+  // furniture stands in a weave, M3FADE; the varying vPP, the point in the world, is the material's own to write)
+  B3.eyeGLSL = () => ({ u: { uEyeA: EYEU.a, uEyeB: EYEU.b, uEyeN: EYEU.n, uKeepA: KEEPU.a, uKeepB: KEEPU.b, uKeepN: KEEPU.n }, pars: `uniform vec3 uEyeA[${EYE_N}]; uniform vec3 uEyeB[${EYE_N}]; uniform int uEyeN; uniform vec3 uKeepA[${KEEP_N}]; uniform vec3 uKeepB[${KEEP_N}]; uniform int uKeepN;\n`, frag: EYEFRAG });
   B3.dress = function (mat) {
     mat.onBeforeCompile = sh => {
       sh.uniforms.uDet = { value: G.Ground3D.detail() }; Object.assign(sh.uniforms, G.Ground3D.U3());
@@ -4015,7 +4018,7 @@ float m3scale(float p) {
         for (const s of plan.stairs) if (s.lv1 === l.lv && grandWell(s) && inCP(l.lv, s.r)) wellRail(K, plan, s, l);
       }
       if (itemsOn) for (const it of plan.items) {
-        if (it.lv !== l.lv || (it.form && Fm) || !inCP(it.lv, it.r)) continue; const from = g.p.length / 3; const foot = l.y + (it.y || 0) + FLOOR_UP; const F = piece(K, it, foot);
+        if (it.lv !== l.lv || (it.form && Fm) || !inCP(it.lv, it.r) || (o.sem && o.sem(it))) continue; const from = g.p.length / 3; const foot = l.y + (it.y || 0) + FLOOR_UP; const F = piece(K, it, foot);
         // (the ceiling a piece reaches up to from its foot — a hood, a flue: the storey's own, or the eaves; in a closed part of a
         // ground open to the sky, its storey's)
         const ceil = (CP ? l.y + l.h : Math.min(l.y + l.h, sh.eave)) - foot;
@@ -5111,7 +5114,9 @@ float m3scale(float p) {
     // (one piece of work a frame, at most — a shell, or a furniture —: a few milliseconds; the one the body is in first)
     let made = false;
     for (const [, b, p] of want.slice(0, OPEN_MAX)) if (!opened.has(b.id) && opened.size < OPEN_MAX) { const o = makeOpen(b, p); if (o) opened.set(b.id, o); made = true; break; }
-    if (!made) for (const [, b] of want.slice(0, OPEN_MAX)) { const o = opened.get(b.id); if (o && o.itemsDue) { makeItems(o); break; } }
+    if (!made) for (const [, b] of want.slice(0, OPEN_MAX)) { const o = opened.get(b.id); if (o && o.itemsDue) { makeItems(o); made = true; break; } }
+    // (the noble rooms over it — the halls of power, G.Sala3D: the people's art from its pack —, one building's a frame)
+    if (!made && G.Sala3D) for (const [, b] of want.slice(0, OPEN_MAX)) { const o = opened.get(b.id); if (o && G.Sala3D.due(o)) { G.Sala3D.make(o); break; } }
     B3.flames.length = 0; const boxes = []; let ns = 0; moving = false;
     // (the eye's own cut first — the fourth wall, D-655, D-730: what of the building the body is in stands between the eye and the
     // room, G.Cam3D.cutBoxes, and the contract's B3.eyeBox —: the town's material and the inside's give way in them (M3CUT, M3EYE),
@@ -5123,7 +5128,7 @@ float m3scale(float p) {
     { const ks = G.Modes && G.Modes.inc && G.Modes.inc() && G.Cam3D && G.Cam3D.keepBoxes ? G.Cam3D.keepBoxes() : []; let n = 0; // (the pieces the body uses: whole in the weave)
       for (const c of ks) { if (n >= KEEP_N) break; KEEPU.a.value[n].set(c[0], c[1], c[2]); KEEPU.b.value[n].set(c[3], c[4], c[5]); n++; } KEEPU.n.value = n; }
     // (the one the body is in first: its cut is never the one left out)
-    for (const o of [...opened.values()].sort((a, c) => (c.b.id === (inB && inB.id)) - (a.b.id === (inB && inB.id)))) { stepOpen(o, rdt, focus); if (G.Dentro3D && G.Dentro3D.step) G.Dentro3D.step(o); for (const c of o.cuts) if (boxes.length < CUT_MAX) boxes.push(c);
+    for (const o of [...opened.values()].sort((a, c) => (c.b.id === (inB && inB.id)) - (a.b.id === (inB && inB.id)))) { stepOpen(o, rdt, focus); if (G.Dentro3D && G.Dentro3D.step) G.Dentro3D.step(o); if (G.Sala3D && o.sala) G.Sala3D.step(o, rdt); for (const c of o.cuts) if (boxes.length < CUT_MAX) boxes.push(c);
       for (const c of o.sunk) if (ns < 4) { SUNKU.a.value[ns].set(c[0], c[1], c[2]); SUNKU.b.value[ns].set(c[3], c[4], c[5]); ns++; } }
     setCut(boxes); SUNKU.n.value = ns;
     // (the light of the insides open: baked from their plans, the one the body is in first — G.Luz3D)
@@ -5161,7 +5166,7 @@ float m3scale(float p) {
   // what it is made of or the level it is wanted at changes (the old one drawn until the new one is in: D-708, D-712)
   function makeItems(o) {
     const q = R3.Q(); const fill = B3.fillOf(o.b); const lod = furnLod(o.b);
-    const out = B3.interior(o.p, o.b, { fine: q.detail ? undefined : false, fill, part: 'items' }); o.itemsDue = false; if (!out) return;
+    const out = B3.interior(o.p, o.b, { fine: q.detail ? undefined : false, fill, part: 'items', sem: G.Sala3D ? it => G.Sala3D.owns(o, it) : null }); o.itemsDue = false; if (!out) return;
     const grp = new THREE.Group(); grp.matrixAutoUpdate = false; const geos = [], meshes = [];
     for (const k in out.lv) { const g = out.lv[k]; if (!g || g.empty) continue; const geo = g.build(true); geos.push(geo); const m = new THREE.Mesh(geo, o.MI); m.receiveShadow = true; o.shade(m); m.matrixAutoUpdate = false; grp.add(m); }
     // (the furniture modelled: one instanced mesh a model's part and pattern, every piece of that model one instance of it, its
@@ -5192,7 +5197,7 @@ float m3scale(float p) {
     return Math.hypot(Math.max(b.x * L - X, 0, X - (b.x + b.w) * L), Math.max(b.y * L - Z, 0, Z - (b.y + b.h) * L)) < 3 ? 0 : 1;
   }
   // (the furniture's shapes are shared — Movel3D.partGeo —, never thrown away; each instanced mesh's own frames and colours are)
-  function dropOpen(o) { if (o.grp.parent) o.grp.parent.remove(o.grp); for (const g of o.geos) g.dispose(); if (o.items) { for (const g of o.items.geos) g.dispose(); for (const m of o.items.meshes) m.dispose(); } }
+  function dropOpen(o) { if (G.Sala3D) G.Sala3D.drop(o); if (o.grp.parent) o.grp.parent.remove(o.grp); for (const g of o.geos) g.dispose(); if (o.items) { for (const g of o.items.geos) g.dispose(); for (const m of o.items.meshes) m.dispose(); } }
   let moving = false; // (a leaf of a door turning this frame: the flames' pictures of the shadows made again — FX3D)
   B3.leavesMoving = () => moving;
   function stepOpen(o, rdt, focus) {
