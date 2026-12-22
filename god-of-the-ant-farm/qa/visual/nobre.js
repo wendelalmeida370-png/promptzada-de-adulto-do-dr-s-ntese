@@ -42,8 +42,9 @@ function forma(povo, nome, k) { const bad = []; const g = N.geo(povo, nome, k); 
 if (on('n1')) {
   N.receive('caixote', DADOS()); const q = forma('caixote', 'caixote', 0); ok('n1 a leitura', !q.bad.length && q.tri === 12 && N.geo('caixote', 'caixote', 0) === N.geo('caixote', 'caixote', 3) && N.trim('caixote', 'friso').h === 0.4, `o caixote da prova: ${q.tri} triângulos${q.bad.length ? ' — ' + q.bad.join('; ') : ', as normais e as faces para fora'}`); N.devolve('caixote');
   const arqs = process.env.PACOTES ? process.env.PACOTES.split(',') : fs.readdirSync(JS).filter(f => /^nobre-.+\.js$/.test(f)).map(f => path.join(JS, f)); const vistos = new Map(); const rec = N.receive;
-  // (each file read by itself, its more files by the disk: the script tags are the browser's)
-  const scr = G.Movel3D.script; G.Movel3D.script = () => { }; const mais = new Set(); let atual = null; N.receive = (povo, d) => { const V = vistos.get(povo) || vistos.set(povo, { kb: 0, arqs: [] }).get(povo); V.kb += atual.kb; V.arqs.push(atual.nome); for (const f of d.mais || []) mais.add(f); rec(povo, d); };
+  // (each file read by itself, its more files by the disk: the script tags are the browser's — answered at once, or the queue of the
+  // files waited for ever and n5 with it: T-2447)
+  const scr = G.Movel3D.script; G.Movel3D.script = (f, done) => done(true); const mais = new Set(); let atual = null; N.receive = (povo, d) => { const V = vistos.get(povo) || vistos.set(povo, { kb: 0, arqs: [] }).get(povo); V.kb += atual.kb; V.arqs.push(atual.nome); for (const f of d.mais || []) mais.add(f); rec(povo, d); };
   for (const f of arqs) { atual = { nome: path.basename(f), kb: fs.statSync(f).size / 1024 }; (0, eval)(fs.readFileSync(f, 'utf8')); if (atual.kb > 8 * 1024) ok(`n1 ${atual.nome}`, false, `${(atual.kb / 1024).toFixed(1)} MB num arquivo (o teto é 8)`); } N.receive = rec; G.Movel3D.script = scr;
   for (const f of mais) if (!arqs.some(a => path.basename(a) === f)) ok('n1 mais', false, `o pacote promete ${f}, que não existe`);
   for (const [povo, V] of vistos) { const P = N.pack(povo), bad = []; let tris = 0, figs = 0; if (V.kb > 10 * 1024) bad.push(`${(V.kb / 1024).toFixed(1)} MB no povo (o teto é 10)`);

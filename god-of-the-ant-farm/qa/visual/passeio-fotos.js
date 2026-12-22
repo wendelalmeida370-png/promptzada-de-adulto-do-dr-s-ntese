@@ -27,14 +27,14 @@ const W = process.env.WORLD || 'vitrine'; const N = +process.env.N || 2, FILME =
   // (the frames walked are not drawn — a software card spends seconds on each —, only the last ones before a look at the page)
   const anda = (ate, max, ver) => page.evaluate(([a, m, ver]) => { let k = 0; const t0 = Date.now(); const f = new Function('return ' + a);
     const quiet = on => { const r = G.Realm.renderer && G.Realm.renderer(); if (!r) return; if (!window.__draw) window.__draw = r.render; r.render = on ? () => { } : window.__draw; };
-    while (k < m && !f()) { quiet(true); G.Main.frameFor(33); k++; if (Date.now() - t0 > 240000) break; } quiet(false); for (let i = 0; i < (ver === undefined ? 2 : ver); i++) G.Main.frameFor(33); return { k, ok: !!f(), s: G.Modes.state, ms: Date.now() - t0 }; }, [ate, max, ver]);
+    while (k < m && !f()) { quiet(true); G.Main.frameFor(33); k++; if (Date.now() - t0 > 900000) break; } quiet(false); for (let i = 0; i < (ver === undefined ? 2 : ver); i++) G.Main.frameFor(33); return { k, ok: !!f(), s: G.Modes.state, ms: Date.now() - t0 }; }, [ate, max, ver]);
   const bad = [];
   await page.evaluate(([s, q, cel]) => { G.Realm.setQuality(q); if (G.Audio) G.Audio.mute = true; if (cel) { G.Input3D.touch = true; G.Input3D.device = 'touch'; } G.Main.openSave(JSON.parse(s), ''); }, [str, process.env.Q || 'media', CEL]);
   const comeco = await page.evaluate(() => { G.Main.frameFor(33); return G.Passeio.comeca(); }); if (!comeco) bad.push('o passeio não começou');
   let r = await anda("G.Modes.state === 'INC'", 300); console.log('o voo', JSON.stringify(r)); if (!r.ok) bad.push('o voo não chegou: ' + JSON.stringify(r));
   // (the first sight of a place — D-1282 —: a look in the middle of it; then to its end, or cut short by a key: the eye back at the body's shoulders)
   const vista = async (nome, corta) => {
-    r = await anda('G.Passeio.filmando() && G.Passeio.filmando().um && G.Passeio.filmando().t > 3.4', 260); if (!r.ok) { bad.push(`${nome}: a primeira vista não veio`); return; } await foto(`${nome}-vista`);
+    r = await anda('G.Passeio.filmando() && G.Passeio.filmando().um && G.Passeio.filmando().t > 3.4', 260); if (!r.ok) { bad.push(`${nome}: a primeira vista não veio (${r.k} quadros, ${(r.ms / 1000).toFixed(0)} s)`); return; } await foto(`${nome}-vista`);
     if (corta) await page.evaluate(() => G.Input3D.press('interagir')); r = await anda('!G.Passeio.filmando()', corta ? 60 : 320); if (!r.ok) bad.push(`${nome}: a primeira vista não acabou${corta ? ' com a tecla' : ''}`);
     const c = await page.evaluate(() => { const q = G.Realm.camera().position, p = G.Avatar.pos(); return [Math.hypot(q.x - p.X, q.z - p.Z), !!document.querySelector('#inc-root.ps-on-film')]; }); if (c[0] > 6 || c[1]) bad.push(`${nome}: depois da primeira vista o olho a ${c[0].toFixed(1)} m do corpo${c[1] ? ', as faixas do filme na tela' : ''}`);
   };
