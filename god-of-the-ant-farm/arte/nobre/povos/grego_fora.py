@@ -297,7 +297,8 @@ def barro_leao():
         B += [E(H(s * .050, -.055, .232), R_(.064, .050, .072), .022, rot_y(s * .2)), E(H(s * .095, -.045, .07), R_(.062, .080, .085), .04), C(H(s * .026, .082, .172), H(s * .118, .074, .112), .025 * e, .018 * e, .018), E(H(s * .062, .040, .146), R_(.026, .018, .020), .006), E(H(s * .132, .112, .010), R_(.044, .048, .022), .016, rot_z(-s * .7))]
         B += [tira(Ellipsoid(H(s * .132, .114, .036), R_(.024, .030, .014), rot_z(-s * .7)), .010), tira(Tubo([H(0, -.080, .310), H(s * .050, -.090, .288), H(s * .095, -.076, .205), H(s * .108, -.055, .130)], [.008, .011, .011, .004]), .008), tira(Tubo([H(s * .022, -.016, .330), H(s * .034, -.012, .308)], [.007, .003]), .004)]
         for k in range(3): B += [tira(Tubo([H(s * (.044 + .018 * k), -.044 - .012 * k, .302 - .012 * k), H(s * (.084 + .014 * k), -.042 - .013 * k, .262 - .018 * k)], [.0035, .0025]), .004)]
-        B += [tira(Tubo([H(s * .038, .036, .172), H(s * .062, .022, .170), H(s * .090, .032, .150)], [.003, .0045, .002]), .004)]
+        B += [tira(Ellipsoid(H(s * .066, .040, .172), R_(.040, .022, .030), rot_y(s * .45)), .008), E(H(s * .064, .038, .146), R_(.027, .019, .021), .002), C(H(s * .022, .070, .190), H(s * .110, .072, .128), .018 * e, .012 * e, .010)]  # (the socket, the eye in it, the brow over it)
+    B += [tira(Tubo([H(-.030, -.012, .322), H(0, -.030, .334), H(.030, -.012, .322)], [.005, .006, .005]), .004), tira(Tubo([H(0, -.030, .334), H(0, -.078, .316)], [.005, .006]), .004)]  # (under the nose)
     # the mane: rings of flames from round the face to the withers and the breast, each lying over the one behind
     eixo0, eixo1 = np.array([0, .98, .50]), np.array([0, .62, .10])
     for fila in range(6):  # (the first a crown standing round the face)
@@ -321,6 +322,8 @@ def leao():
     if '--argila' in sys.argv: w.argila(os.path.join(DIR, 'leao-argila.png'), m); sys.exit()
     leve = f.decima(m, 6400, uv=True, angulo=60); pc = [f.Peca('leao', m, leve, gaiola=.022, id=1)]; dens = f.empacota(pc, 1024, 4, (300 / 1024, 0, 1, 1)); M_ = f.grava(pc, 1024, ('juba', 'base'), ao=14, ao_longe=.8, ao_perto=.05); print('  gravado %.0f s' % (time.time() - t0), flush=True)
     T = Tela(M_, dens if np.isscalar(dens) else 500); T.poe(_mar(T, MARMORE, '#a79c8d', .5, .35, .34)); T.poe((lin(hexa('#c79a55')) * (1 + (t.ruido(T.P, .03, 4, 3)[..., None] - .5) * .3), .62, 0., 0.), T['juba'] * .55 * (.55 + .45 * t.ruido(T.P, .10, 6, 3))); T.suja('#4a3b2a', .75, .15, longe=.5); T.gasta(.5, 1.25)
+    e, o3 = 1.10, np.array([0, .985, .52]); X = (T.P - o3) / e; X[..., 0] = np.abs(X[..., 0]); bola = lambda c, r: np.sqrt((((X - np.array(c)) / np.array(r)) ** 2).sum(-1)); sem = 1 - T['juba']  # (the face as it was painted: the eye's dark line, its gold, the nose)
+    T.poe((lin(hexa('#2b1d16')), .6, 0., 0.), t.passo(1.25, .95, bola((.066, .040, .160), (.046, .027, .036))) * .85 * sem); T.poe((lin(hexa('#d9a845')), .35, 0., 0.), t.passo(1.1, .85, bola((.064, .038, .164), (.021, .014, .020))) * sem); T.poe((lin(hexa('#1a1210')), .3, 0., 0.), t.passo(1.1, .8, bola((.064, .038, .168), (.008, .011, .016))) * sem); T.poe((lin(hexa('#5b3a30')), .5, 0., 0.), t.passo(1.1, .8, bola((0, -.002, .322), (.040, .024, .026))) * .7 * sem)
     chuva = t.passo(.5, .75, t.ruido(T.P * [1, .25, 1], .05, 9, 4)) * (1 - T['juba'] * .5); T.cor = T.cor * (1 - .13 * chuva[..., None]); a, n, o = T.fim(); l = f.lods(pc, None, .12); w.folha(os.path.join(DIR, 'leao-ver.png'), l[0], a, n, o, legenda='leao')
     return dict(mapa=[x[:, 300:] for x in (a, n, o)], lods=l)
 
