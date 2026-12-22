@@ -75,7 +75,7 @@ G.Nobre3D.receive('grego', {
 - **`trims`** — faixas horizontais de uma figura que se repete ao longo de u: `v` de baixo a cima, `h` a altura em metros, `len` os
   metros de uma repetição. **v = 0 é o pé da figura** (o `flipY` do three).
 - **`tiles`** — a figura inteira se repete a cada `m` metros. **`murais`** — um retângulo da figura, com o seu tamanho em metros.
-- **O orçamento de um povo:** 10 MB de arquivo ao todo (salão, conselho, fachada). Trono ≤ 20 mil triângulos; coluna inteira ≤ 9
+- **O orçamento de um povo:** 14 MB de arquivo ao todo (salão, conselho, fachada, templo; D-1288). Trono ≤ 20 mil triângulos; coluna inteira ≤ 9
   mil; estátua ≤ 12 mil; os outros ≤ 6 mil. A sala inteira ≤ 350 mil triângulos e ≤ 45 chamadas de desenho.
 
 ## 4. O material nobre — `G.Nobre3D` (V1)

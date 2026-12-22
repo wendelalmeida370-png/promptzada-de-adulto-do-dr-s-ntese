@@ -18,7 +18,7 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 JS = os.path.join(ROOT, 'js')
 PARTE = 8 * 1024 * 1024    # (a file of the pack at most)
-TOTAL = 10 * 1024 * 1024   # (a people's pack at most: the contract's budget)
+TOTAL = 14 * 1024 * 1024   # (a people's pack at most — palace and temple: the contract's budget, D-1288)
 Q = dict(a=88, n=90, o=84)  # (the pictures' qualities: colour in WebP; relief and ORM in JPEG 4:4:4 — WebP's halved chroma smears both)
 TETO = {'trono': 20000, 'coluna': 9000, 'estatua': 12000}  # (triangles, by the first word of a model's name; the others 6000)
 
