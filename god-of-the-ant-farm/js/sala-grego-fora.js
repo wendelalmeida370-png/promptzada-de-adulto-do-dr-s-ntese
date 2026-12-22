@@ -90,12 +90,6 @@
       cx(0.07, 0.01, 0.20, { trim: 'rodape', topo: 'reboco', faces: 'xXZY' }); cx(0, 0.20, y - 0.16, { tile: 'bloco', faces: 'xXZ' }); cx(0.08, y - 0.16, y + 0.02, { trim: 'moldura', topo: 'reboco', faces: 'xXZYy' });
       if (K.tem('modelo', 'escudo')) K.modelo('escudo', { p: [x, 0.30, z1], ry: 0, k: 0.62, corte: 'trama', lod }); K.modelo('leao', { p: [x, y + 0.02, zm + 0.02], ry: -s * 0.10, corte: 'trama', lod }); }
 
-    // ---- by the flight, either side, the hall's bronze brazier on a marble base: they burn by night (K.fogo, D-1285)
-    const BR = K.tem('modelo', 'braseiro') ? G.Nobre3D.modelo('grego', 'braseiro') : null, pf = F.podio.map(k => F.lados[k]).find(V => V.n[1] > 0);
-    if (BR && F.escada && pf) for (const s of [-1, 1]) { const m = 0.46, y = 1.02, x = s * (F.escada.x1 + 2.2), z = pf.o[1] + 0.98; if (z + m + 0.08 > F.D / 2) continue; const bl = (a, y0, y1, q) => K.bloco([x - m - a, y0, z - m - a, x + m + a, y1, z + m + a], q);
-      bl(0.07, 0.01, 0.18, { trim: 'rodape', topo: 'bloco', faces: 'xXzZY' }); bl(0, 0.18, y - 0.16, { tile: 'bloco', faces: 'xXzZ' }); bl(0.08, y - 0.16, y, { trim: 'moldura', topo: 'bloco', faces: 'xXzZYy' });
-      K.modelo('braseiro', { p: [x, y, z], ry: 0, corte: 'trama', lod }); const f = (BR.anc && BR.anc.fogo) || [0, BR.box[4] - 0.1, 0]; K.fogo([x + f[0], y + f[1], z + f[2]], { r: 0.30, alto: 0.85 }); }
-
     // ---- the columns: the hall's own, a third larger
     const E0 = F.entablamentos[0], y2 = E0 ? E0.y1 : 9.2, y0 = y2 - 1.25, kc = 1.27; const cb = 0.45 * kc, cc = 0.75 * kc;
     for (const c of F.colunas) { const topoF = Math.min(y0, c.y + c.h), k = c.r / 0.45 * kc; if (longe) K.torno([[0.484, 0], [0.484, 0.12], [0.40, 0.20], [0.42, 0.33], [0.34, 0.45]].map(q => [q[0] * k, q[1] * k]), { p: [c.x, c.y + 0.005, c.z], tile: 'reboco', n: 28 }); else K.modelo('coluna-base', { p: [c.x, c.y + 0.005, c.z], k, corte: 'trama', lod: perto(c.z, c.x) }); K.modelo('coluna-fuste', { p: [c.x, c.y + cb, c.z], k: [k, topoF - cc - c.y - cb, k], corte: 'trama', lod: perto(c.z, c.x) }); K.modelo('coluna-capitel', { p: [c.x, topoF - cc, c.z], k, corte: 'trama', lod: perto(c.z, c.x) }); K.toma(c); }
