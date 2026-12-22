@@ -155,10 +155,12 @@ async function fica() {
   const diz = (est, mais) => { fs.writeFileSync(F('estudio.tmp'), JSON.stringify(Object.assign({ pid: process.pid, estado: est, jogo: JOGO, q: Q }, mais || {}))); fs.renameSync(F('estudio.tmp'), F('estudio.json')); }; diz('abrindo');
   // (the queue's slot — the same two locks as qa/navegador.sh —, held only while drawing)
   const VAGAS = +(process.env.VAGAS || 2); const vaga = async () => { for (let v = 0; ; v++) { for (let i = 1; i <= VAGAS; i++) { const l = await tranca(`/tmp/gotaf-navegador-${i}.lock`); if (l) return l; } if (!v) console.log('esperando uma vaga do navegador…'); await espera(700); } };
+  // (a studio is about 2 GB: with less than 3 free on the machine it waits, or the system takes some program down)
+  const livre = () => { try { return +/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))[1] / 1048576; } catch (e) { return 99; } }; for (let v = 0; livre() < 3; v++) { if (!v) console.log(`esperando memória (${livre().toFixed(1)} GB livres, precisa de 3)…`); await espera(3000); }
   const { chromium } = require(process.env.PLAYWRIGHT || 'playwright'); let solta = await vaga(); const tv = Date.now();
   const nav = await chromium.launch({ args: ['--js-flags=--max-old-space-size=4096', '--enable-unsafe-swiftshader'] }); const page = await nav.newPage({ viewport: { width: 320, height: 180 } }); const erros = []; let fim = false;
   const sai = async (c, why) => { if (fim) return; fim = true; console.log(why); try { await nav.close(); } catch (e) { } if (solta) solta(); sala(); try { fs.unlinkSync(F('estudio.json')); } catch (e) { } process.exit(c); };
-  process.on('SIGTERM', () => sai(0, 'fechado')); process.on('SIGINT', () => sai(0, 'fechado')); nav.on('disconnected', () => sai(1, 'o navegador caiu'));
+  process.on('SIGTERM', () => sai(0, 'fechado')); process.on('SIGINT', () => sai(0, 'fechado')); nav.on('disconnected', () => sai(1, 'o navegador caiu')); page.on('crash', () => sai(1, 'FALHOU: a página do estúdio caiu (quase sempre a máquina sem memória: feche o que sobra) — abra de novo'));
   page.on('pageerror', e => erros.push(e.message)); page.on('console', m => { const t = m.text(); if ((m.type() === 'warning' || m.type() === 'error') && !/ERR_FAILED|fonts|GL Driver|GroupMarker|software WebGL/.test(t)) erros.push(t.slice(0, 1200)); });
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; try { localStorage.clear(); } catch (e) { } }); await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   try {
