@@ -5166,7 +5166,7 @@ float m3scale(float p) {
   // what it is made of or the level it is wanted at changes (the old one drawn until the new one is in: D-708, D-712)
   function makeItems(o) {
     const q = R3.Q(); const fill = B3.fillOf(o.b); const lod = furnLod(o.b);
-    const out = B3.interior(o.p, o.b, { fine: q.detail ? undefined : false, fill, part: 'items', sem: G.Sala3D ? it => G.Sala3D.owns(o, it) : null }); o.itemsDue = false; if (!out) return;
+    const out = B3.interior(o.p, o.b, { fine: q.detail ? undefined : false, fill, part: 'items', sem: G.Sala3D ? it => G.Sala3D.owns(o, it) : null }); o.itemsDue = false; if (!out) { if (G.Sala3D) G.Sala3D.troca(o); return; }
     const grp = new THREE.Group(); grp.matrixAutoUpdate = false; const geos = [], meshes = [];
     for (const k in out.lv) { const g = out.lv[k]; if (!g || g.empty) continue; const geo = g.build(true); geos.push(geo); const m = new THREE.Mesh(geo, o.MI); m.receiveShadow = true; o.shade(m); m.matrixAutoUpdate = false; grp.add(m); }
     // (the furniture modelled: one instanced mesh a model's part and pattern, every piece of that model one instance of it, its
@@ -5179,6 +5179,7 @@ float m3scale(float p) {
     if (G.Dentro3D && G.Dentro3D.draw) G.Dentro3D.draw(o, grp, meshes); // (what the building shows, with its cause: its own meshes among these — P5, D-740)
     if (o.items) { o.grp.remove(o.items.grp); for (const g of o.items.geos) g.dispose(); for (const m of o.items.meshes) m.dispose(); }
     o.grp.add(grp); o.items = { grp, geos, meshes, item: out.item }; o.fill = fillSig(fill); o.fillT = G.S.clock; o.look = out.look; o.lod = lod;
+    if (G.Sala3D) G.Sala3D.troca(o); // (a noble room just made whole: in, in the frame its pieces left the furniture — D-1201)
   }
   // (the instanced meshes an inside's furniture makes: one a model's part and pattern — at a level —, each with its pieces' frames and
   // colours: the draw calls the furniture costs. For the proofs too)
