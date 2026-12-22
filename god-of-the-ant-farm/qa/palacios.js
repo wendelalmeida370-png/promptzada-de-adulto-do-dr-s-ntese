@@ -119,7 +119,7 @@ const formOf = m => G.Forma.of(m.t, m.c), body = m => G.Forma.body(formOf(m));
     const go = (i, j) => { if (i < 0 || j < 0 || i >= nn || j >= nn || seen[j * nn + i]) return; const x = (i + 0.5) * st, z = (j + 0.5) * st; seen[j * nn + i] = 1; if (In.walk(b, 0, x, z, In.BODY.r) && Sp.inBody(p.shell, 0, x, z)) q.push(i, j); else seen[j * nn + i] = 2; };
     for (let j = 0; j < nn; j++) for (let i = 0; i < nn; i++) if (Math.hypot((i + 0.5) * st - e.x, (j + 0.5) * st - e.z) <= 1.0) go(i, j);
     for (let k = 0; k < q.length; k += 2) { const i = q[k], j = q[k + 1]; go(i + 1, j); go(i - 1, j); go(i, j + 1); go(i, j - 1); }
-    const goals = m.t === 'banhos' ? [['fornalha-banho', 'alimentar'], [null, 'entrar']] : [['trono', 'audiencia']];
+    const goals = m.t === 'banhos' ? [['fornalha-banho', 'alimentar'], [null, 'entrar']] : [[m.p.items.some(i => i.kind === 'trono-estado') ? 'trono-estado' : 'trono', 'audiencia']];
     for (const [kind, use] of goals) {
       const sp = p.items.filter(i => !kind || i.kind === kind).flatMap(i => (i.spots || []).filter(x => x.use === use && x.ok))[0];
       const got = sp && q.some((x, k) => k % 2 === 0 && Math.hypot((x + 0.5) * st - sp.x, (q[k + 1] + 0.5) * st - sp.z) < 0.1);
@@ -140,9 +140,9 @@ const formOf = m => G.Forma.of(m.t, m.c), body = m => G.Forma.body(formOf(m));
       const despir = n('cabide') + (p.marks || []).filter(q => q.use === 'despir').reduce((a, q) => a + q.pts.filter(x => x.ok).length, 0); if (!despir) why.push('sem onde tirar a roupa');
       if (!(p.cap && p.cap.jobs >= 1)) why.push('sem o posto de trabalho');
     } else {
-      if (n('trono') !== 1 || !spot('trono', 'audiencia')) why.push('o assento sem quem pede audiência');
-      if (!['lar', 'fogao', 'braseiro', 'fogareiro', 'forno'].some(k => n(k))) why.push('sem fogo');
-      if (n('banco') < 2) why.push(`${n('banco')} bancos`);
+      const tk = n('trono-estado') ? 'trono-estado' : 'trono'; if (n(tk) !== 1 || !spot(tk, 'audiencia')) why.push('o assento sem quem pede audiência');
+      if (!['lar', 'fogao', 'braseiro', 'fogareiro', 'forno', 'fogo-comprido', 'lar-redondo', 'braseiro-estado'].some(k => n(k))) why.push('sem fogo');
+      if (n('banco') + n('banco-corte') < 2) why.push(`${n('banco')} bancos`);
       if (m.t === 'palacio' && !p.items.some(i => (i.kind === 'cama-casal' || i.kind === 'cama') && p.rooms[i.room] && p.rooms[i.room].fn === 'aposento')) why.push('o aposento sem a cama');
     }
     const uses = m.t === 'banhos' ? ['despir', 'banhar', 'alimentar'] : ['sentar', 'audiencia']; const free = uses.filter(u => !In.freePlace(m.b, u)); if (free.length) why.push(`sem lugar livre de ${free.join(', ')}`);

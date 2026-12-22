@@ -3551,7 +3551,8 @@ float m3scale(float p) {
     // (a court: the sky over it, the roof all round it — the court's walls taken up to the roof's underside)
     const court = sh.court || R.court || null; const covered = court && courtCovered(plan, court);
     // (a palace by its risk: the ceiling flat at the eaves — the form's cornices and roofs stand over the walls' tops)
-    if (court && riskForm(K.b)) { K.as('tabuado', () => { for (const q of cutRect(I, [court])) flatQ(K, q, eave, dim(wood, 0.95), -1); }); return; }
+    // (— but over a hall open to its rafters: hallRoof)
+    if (court && riskForm(K.b)) { const open = (plan.abertos || []).map(q => ({ q, r: (plan.rooms[q.room] || {}).r })).filter(o => o.r); K.as('tabuado', () => { for (const q of cutRect(I, [court].concat(open.map(o => o.r)))) flatQ(K, q, eave, dim(wood, 0.95), -1); }); for (const o of open) hallRoof(K, o.q, o.r, eave, wall); return; }
     if (rise <= DN || R.kind === 'plano') {
       // (a flat roof: the ceiling under it — unless a terrace's floor is the ceiling)
       if (!plan.levels.some(l => l.kind === 'terraco')) K.as('tabuado', () => { for (const q of court ? cutRect(I, [court]) : [I]) flatQ(K, q, eave, dim(wood, 0.95), -1); });
@@ -3596,6 +3597,20 @@ float m3scale(float p) {
     K.as('beam', () => { const n = Math.max(2, Math.round((u1 - u0) / 0.6)); const dn = 0.06;
       for (let k = 0; k <= n; k++) { const u = u0 + 0.05 + (u1 - u0 - 0.1) * k / n; if (u < r0 - 0.01 || u > r1 + 0.01) continue; for (const v of [v0, v1]) { const p = P2(u, v); K.log([p[0], p[1] - dn, p[2]], Pt(u, yr - dn, vm), 0.04, IDARK); } }
       if (r1 - r0 > 0.05) K.log(Pt(r0, yr - 0.1, vm), Pt(r1, yr - 0.1, vm), 0.07, IDARK); });
+  }
+  // a hall of a palace open to its rafters — the great hall of the Norse, D-1221 —: the underside of its wing's gable over the room (q:
+  // plan.abertos, Interiors.wingUnder), the walls' faces taken up to it from the eaves, the rafters, the ridge, a tie-beam over each pair
+  // of posts
+  function hallRoof(K, q, r, eave, wall) {
+    const ax = q.ao === 'x', i = ax ? 1 : 0, u0 = r[1 - i], u1 = r[3 - i], v0 = r[i], v1 = r[i + 2], vm = (q.r[i] + q.r[i + 2]) / 2; const y = v => G.Interiors.wingUnder(q, ax ? 0 : v, ax ? v : 0); const Pt = (u, h, v) => (ax ? [u, h, v] : [v, h, u]); const yr = y(vm);
+    const Vin = ax ? [0, 0, 1] : [1, 0, 0], Uin = ax ? [1, 0, 0] : [0, 0, 1], neg = d => d.map(k => -k); const wd = dim(ICEIL, 0.8);
+    K.as('plankH', () => { K.quad(Pt(u0, y(v0), v0), Pt(u1, y(v0), v0), Pt(u1, yr, vm), Pt(u0, yr, vm), wd, DOWN); K.quad(Pt(u0, y(v1), v1), Pt(u1, y(v1), v1), Pt(u1, yr, vm), Pt(u0, yr, vm), wd, DOWN); });
+    K.as(wall[0], () => {
+      for (const [v, o] of [[v0, Vin], [v1, neg(Vin)]]) if (y(v) > eave + 0.005) K.quad(Pt(u0, eave, v), Pt(u1, eave, v), Pt(u1, y(v), v), Pt(u0, y(v), v), wall[1], o);
+      for (const [u, o] of [[u0, Uin], [u1, neg(Uin)]]) { K.quad(Pt(u, eave, v0), Pt(u, eave, v1), Pt(u, y(v1), v1), Pt(u, y(v0), v0), wall[1], o); K.tri(Pt(u, y(v0), v0), Pt(u, y(v1), v1), Pt(u, yr, vm), wall[1], o); } });
+    if (!K.fine) return;
+    K.as('beam', () => { const n = Math.max(2, Math.round((u1 - u0) / 0.8)); for (let k = 0; k <= n; k++) { const u = u0 + 0.06 + (u1 - u0 - 0.12) * k / n; for (const v of [v0, v1]) K.log(Pt(u, y(v) - 0.07, v), Pt(u, yr - 0.07, vm), 0.055, IDARK); }
+      K.log(Pt(u0, yr - 0.14, vm), Pt(u1, yr - 0.14, vm), 0.12, IDARK); });
   }
   // (a storey whose grid has nothing to stand on over the court — no floor, stair nor hatch there: the court is open through it)
   function courtOpenOn(plan, l, c) {
@@ -3897,11 +3912,35 @@ float m3scale(float p) {
     cuba(F, it) { const { w, h } = it; const r = w / 2 - 0.03; F.cyl(0, 0, 0, r, h - 0.05, IWOOD, 'plankV'); for (const y of [0.1, h * 0.5, h - 0.2]) F.cyl(0, y, 0, r + 0.008, 0.035, IIRON, 'iron'); F.cyl(0, h - 0.08, 0, r - 0.04, 0.02, [118, 72, 46]); },
     trono(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, 0.12, d, IDARK, 'plankH'); F.box(0, 0.12, 0.04, w - 0.12, 0.36, d - 0.14, IWOOD, 'plankV'); F.box(0, 0.48, 0.05, w - 0.16, 0.08, d - 0.2, IRUG, 'wool');
       F.box(0, 0.12, -d / 2 + 0.07, w, h - 0.12, 0.12, IWOOD, 'plankV'); F.box(0, h - 0.1, -d / 2 + 0.07, w + 0.06, 0.1, 0.16, dim(IGOLD, 0.85)); for (const e of [-1, 1]) F.box(e * (w / 2 - 0.05), 0.48, 0.02, 0.1, 0.32, d - 0.1, IDARK, 'beam'); },
+    // ---- the hall of state (D-1220): each piece's plain shape, drawn where its people's own model is not
+    // (the dais: its three steps of stone, as the plan's own — Interiors' piso —, a runner of wool up its middle)
+    'estrado-trono'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, 0.15, d, dim(ISTONE, 0.94), 'stone'); F.box(0, 0.15, -0.15, w, 0.15, d - 0.3, ISTONE, 'stone'); F.box(0, 0.3, -0.3, w, h - 0.3, d - 0.6, dim(ISTONE, 1.06), 'stone');
+      F.box(0, h, -0.3, 1.3, 0.008, d - 0.6, IRUG, 'wool'); F.box(0, 0.3, d / 2 - 0.45, 1.3, 0.008, 0.3, IRUG, 'wool'); F.box(0, 0.15, d / 2 - 0.15, 1.3, 0.008, 0.3, IRUG, 'wool'); },
+    'trono-estado'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, 0.1, d, dim(ISTONE, 0.85), 'stone'); F.box(0, 0.1, 0.02, w - 0.14, 0.34, d - 0.14, IWOOD, 'plankV'); F.box(0, 0.44, 0.06, w - 0.26, 0.06, d - 0.24, IRUG, 'wool');
+      F.box(0, 0.1, -d / 2 + 0.09, w - 0.06, h - 0.32, 0.14, IWOOD, 'plankV'); F.box(0, h - 0.22, -d / 2 + 0.09, w + 0.04, 0.09, 0.2, dim(IGOLD, 0.9)); F.box(0, h - 0.13, -d / 2 + 0.09, w * 0.5, 0.13, 0.12, dim(IGOLD, 0.8));
+      for (const e of [-1, 1]) { F.box(e * (w / 2 - 0.09), 0.44, 0.04, 0.14, 0.3, d - 0.2, IDARK, 'beam'); F.sph(e * (w / 2 - 0.09), 0.76, d / 2 - 0.14, 0.09, dim(IGOLD, 0.9), 0.08); } },
+    // (a column: its base, its shaft in two drums, its head under the ceiling; the posts of the hall of planks — thinner — of wood)
+    coluna(F, it) { const { w, h } = it; const post = w < 0.7, st = post ? IDARK : dim(ISTONE, 1.08), pt = post ? 'bark' : 'stone', r = w / 2;
+      F.box(0, 0, 0, w, post ? 0.18 : 0.24, w, post ? ISTONE : dim(ISTONE, 0.95), 'stone'); F.cyl(0, post ? 0.18 : 0.24, 0, r * 0.82, h - (post ? 0.4 : 0.8), st, pt); if (post) { F.box(0, h - 0.22, 0, w * 0.8, 0.22, w * 0.8, IDARK, 'beam'); return; }
+      F.cyl(0, 0.24, 0, r * 0.92, 0.12, dim(ISTONE, 1.0), 'stone'); F.cyl(0, h - 0.56, 0, r * 0.94, 0.28, dim(ISTONE, 1.0), 'stone'); F.box(0, h - 0.28, 0, w, 0.28, w, dim(ISTONE, 1.1), 'stone'); },
+    // (a statue lying watch on its plinth: a great cat at rest, facing the door)
+    estatua(F, it) { const { w, d, h } = it; const p = h * 0.32, c = dim(ISTONE, 1.05); F.box(0, 0, 0, w, p, d, ISTONE, 'stone'); F.box(0, p, -d * 0.08, w * 0.62, h * 0.3, d * 0.72, c, 'stone'); F.box(0, p, d * 0.12, w * 0.5, h * 0.42, d * 0.28, c, 'stone');
+      for (const e of [-1, 1]) F.box(e * w * 0.2, p, d * 0.33, w * 0.16, h * 0.12, d * 0.3, c, 'stone'); F.sph(0, p + h * 0.52, d * 0.2, w * 0.24, c, h * 0.15, 'stone'); F.box(0, p + h * 0.42, d * 0.33, w * 0.2, h * 0.12, d * 0.08, c, 'stone'); },
+    'braseiro-estado'(F, it) { const { w, h } = it; for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.5; F.log(Math.cos(a) * w * 0.4, 0, Math.sin(a) * w * 0.4, Math.cos(a) * w * 0.26, h - 0.22, Math.sin(a) * w * 0.26, 0.03, IIRON, 'iron'); }
+      F.cyl(0, h * 0.35, 0, w * 0.3, 0.03, IIRON, 'iron'); F.cyl(0, h - 0.26, 0, w * 0.36, 0.1, IIRON, 'iron'); F.cyl(0, h - 0.16, 0, w * 0.48, 0.13, IIRON, 'iron'); F.cyl(0, h - 0.05, 0, w * 0.4, 0.05, IASH); F.cyl(0, h - 0.02, 0, w * 0.26, 0.03, IEMBER); },
+    'banco-corte'(F, it) { const { w, d, h } = it; F.box(0, h - 0.07, 0, w, 0.07, d, IWOOD, 'plankH'); for (const e of [-1, 0, 1]) F.box(e * (w / 2 - 0.16), 0, 0, 0.1, h - 0.07, d - 0.06, IDARK, 'plankV'); },
+    'lar-redondo'(F, it) { const { w, h } = it; const r = w / 2; F.cyl(0, 0, 0, r - 0.12, h * 0.4, IASH, 'soil'); const n = 16; for (let k = 0; k < n; k++) { const a = TAU * k / n; F.box(Math.cos(a) * (r - 0.16), 0, Math.sin(a) * (r - 0.16), 0.3, h * (0.92 + F.hv(k) * 0.08), TAU * (r - 0.16) / n - 0.02, dim(ISTONE, 0.92 + F.hv(k + 5) * 0.14), 'stone', -a); }
+      F.cyl(0, h * 0.4, 0, r * 0.42, 0.05, IEMBER); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4 + 0.3; F.log(Math.cos(a) * r * 0.5, h * 0.4 + 0.06, Math.sin(a) * r * 0.5, -Math.cos(a) * r * 0.5, h * 0.4 + 0.1 + k * 0.03, -Math.sin(a) * r * 0.5, 0.06, IDARK, 'bark'); } },
+    // ---- the hall of the council: its table on trestles, its high-backed seats
+    'mesa-conselho'(F, it) { const { w, d, h } = it; const n = Math.max(2, Math.round(w / 2) + 1); for (let k = 0; k < n; k++) { const a = -w / 2 + 0.4 + (w - 0.8) * k / (n - 1); F.box(a, 0, 0, 0.12, 0.08, d - 0.24, IDARK, 'beam'); F.box(a, 0.08, 0, 0.1, h - 0.2, d * 0.42, IDARK, 'plankV'); F.box(a, h - 0.12, 0, 0.12, 0.05, d - 0.2, IDARK, 'beam'); }
+      F.box(0, 0.2, 0, w - 0.9, 0.08, 0.08, IDARK, 'beam'); F.box(0, h - 0.07, 0, w, 0.07, d, IWOOD, 'plankH'); },
+    'cadeira-alta'(F, it) { const { w, d, h } = it; F.legs(w - 0.06, d - 0.06, 0.42, 0.035, IDARK); F.box(0, 0.42, 0, w - 0.04, 0.05, d - 0.04, IWOOD, 'plankH'); F.box(0, 0.47, -d / 2 + 0.05, w - 0.06, h - 0.47, 0.06, IWOOD, 'plankV'); F.box(0, h - 0.06, -d / 2 + 0.05, w, 0.06, 0.08, IDARK, 'beam');
+      for (const e of [-1, 1]) { F.box(e * (w / 2 - 0.04), 0.66, 0, 0.05, 0.05, d - 0.08, IDARK, 'beam'); F.box(e * (w / 2 - 0.04), 0.47, d / 2 - 0.07, 0.05, 0.19, 0.05, IDARK, 'beam'); } },
     fonte(F, it) { const { w, h } = it; const r = w / 2 - 0.02; F.cyl(0, 0, 0, r, h - 0.1, ISTONE, 'stone'); F.cyl(0, h - 0.1, 0, r + 0.02, 0.06, dim(ISTONE, 1.08), 'stone'); F.cyl(0, h - 0.12, 0, r - 0.1, 0.02, IWATER);
       F.cyl(0, h - 0.1, 0, 0.09, 0.45, dim(ISTONE, 0.95), 'stone'); F.sph(0, h + 0.38, 0, 0.13, dim(ISTONE, 0.95), 0.07, 'stone'); },
   };
   B3.FURN = FURN; // (for the tests: the kinds the 3D knows how to draw)
-  const FIRE_K = { lar: 1, 'fogo-chao': 0.9, fogao: 0.7, forno: 0.5, fogareiro: 0.45, braseiro: 0.6, 'forja-fogo': 1, 'forno-olaria': 0.6, fornalha: 0.5, 'fornalha-banho': 0.55 };
+  const FIRE_K = { lar: 1, 'fogo-chao': 0.9, fogao: 0.7, forno: 0.5, fogareiro: 0.45, braseiro: 0.6, 'forja-fogo': 1, 'forno-olaria': 0.6, fornalha: 0.5, 'fornalha-banho': 0.55, 'fogo-comprido': 1.2, 'lar-redondo': 1.3 };
   // the door's leaf, apart, in its own frame: from its hinge (the origin) across the opening along +X, its foot at 0 — planks
   // with their battens on the room's side, the iron straps
   function leafParts(w, h, col) {
@@ -5078,6 +5117,8 @@ float m3scale(float p) {
       const k = p.shell.court; const ct = k && !courtCovered(p, k) ? [X0 + k[0], Z0 + k[1], X0 + k[2], Z0 + k[3]] : null;
       if (c.round) dryMemo.push({ r: [c.at[0] - c.r, c.at[1] - c.r, c.at[0] + c.r, c.at[1] + c.r], y: c.y[1], ct, c: [c.at[0], c.at[1], c.r * c.r] });
       else dryMemo.push({ r: [c.at[0], c.at[2], c.at[3], c.at[5]], y: c.at[4], ct, c: null });
+      // (a hall open to its rafters: dry up to its ridge, D-1221)
+      for (const q of p.abertos || []) { const m = p.rooms[q.room]; const l = m && p.levels.find(e => e.lv === m.lv); if (l) dryMemo.push({ r: [X0 + m.r[0], Z0 + m.r[1], X0 + m.r[2], Z0 + m.r[3]], y: G.Space.plinth(o.b).y0 + G.Interiors.wingUnder(q, (q.r[0] + q.r[2]) / 2, (q.r[1] + q.r[3]) / 2), ct: null, c: null }); }
     }
     return dryMemo;
   };

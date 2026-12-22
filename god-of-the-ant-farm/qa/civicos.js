@@ -26,8 +26,8 @@ const FOR = {
   quartel: p => (p.items.filter(i => i.kind === 'catre').length >= 4 && p.items.some(i => i.kind === 'armeiro') && p.items.some(i => i.kind === 'manequim') ? null : 'sem catres, armas ou o poste de treino'),
   cadeia: p => { const cs = p.rooms.filter(m => m.fn === 'cela'); if (cs.length < G.BDEF.cadeia.cells) return `${cs.length} celas`; if (!cs.every(c => p.items.some(i => i.room === c.id && i.kind === 'palha') && p.doors.some(d => d.rooms.includes(c.id) && d.kind === 'grade'))) return 'uma cela sem palha ou sem grade'; return p.items.some(i => i.kind === 'mesa-escriba') ? null : 'sem a mesa do carcereiro'; },
   banhos: p => (p.items.some(i => i.kind === 'piscina' || i.kind === 'tina-banho') && p.items.some(i => i.kind === 'fornalha-banho') ? null : 'sem a água ou sem a fornalha'),
-  paco: p => (p.items.some(i => i.kind === 'trono') ? null : 'sem o assento do chefe'),
-  palacio: p => (p.items.some(i => i.kind === 'trono') && p.rooms.some(m => m.fn === 'aposento') ? null : 'sem o trono ou os aposentos'),
+  paco: p => (p.items.some(i => /^trono(-estado)?$/.test(i.kind)) ? null : 'sem o assento do chefe'),
+  palacio: p => (p.items.some(i => /^trono(-estado)?$/.test(i.kind)) && p.rooms.some(m => m.fn === 'aposento') ? null : 'sem o trono ou os aposentos'),
   feira: p => (p.shell.kind === 'aberta' && !p.walls.length && p.items.filter(i => i.kind === 'banca').length >= (G.BDEF.feira.jobs || 0) ? null : 'casca fechada ou bancas de menos'),
   // (the library and the square of the phase E, P4: qa/biblioteca-praca.js proves them without a world)
   biblioteca: p => (p.items.filter(i => i.kind === 'estante').length >= 2 && p.items.filter(i => i.kind === 'mesa-leitura').length >= 2 && p.items.some(i => i.kind === 'mesa-escriba') ? null : 'sem as estantes, as mesas de leitura ou a mesa do escriba'),
