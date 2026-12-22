@@ -396,6 +396,8 @@
   C3.CUT_MAX = 6; C3.CUT_NEAR = 0.45; C3.CUT_W = 0.75; C3.CUT_SPAN = 1.3; // (metres: the shell's wall cut so far each way of the eye)
   const NONE = []; let cuts = NONE, keeps = NONE;
   C3.cutBoxes = () => cuts;
+  // (another hand places the camera a while — the film of the tour, js/passeio.js —: nothing is cut for an eye that is not there, the body whole)
+  C3.solta = function () { cuts = keeps = NONE; fade = 0; vistaOn = false; };
   // (the pieces the body sits on and uses — the one it is seated on, and every piece of its storey a stride from it: the stool, the
   // table at it, the bench —, as boxes over their tops by a hand and a little more for what stands on them: the furniture's and the
   // decoration's material is never cut by the eye, and in its boxes these never go into the weave either — L-1872, Build3D's M3FADE)

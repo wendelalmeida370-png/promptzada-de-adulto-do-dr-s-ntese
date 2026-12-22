@@ -13,6 +13,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // (the order of the menu, and what each world is for)
   Rd.INFO = {
+    vitrine: { name: 'A vitrine: os seis palácios', sub: 'Um palácio de cada povo, de pé e aberto. O passeio leva você da fachada ao trono, de um para o outro, com um toque.', passeio: true },
     cidade: { name: 'A primeira cidade', sub: 'Praças, casas de pedra e comércio: a bênção acabou de terminar e os vizinhos se olham.' },
     metropole: { name: 'A primeira metrópole', sub: 'Palácios, teatros e aquedutos. Reinos grandes, prontos para as grandes guerras.' },
     mega: { name: 'A primeira megalópole', sub: 'Um mar de telhados: a maior cidade que este mundo já viu.' },
@@ -55,6 +56,7 @@
         delete Rd.data[key]; // (the text is heavy: once read, the world itself is what is kept)
         if (!o) { G.UI.closeModal(); G.UI.toast('Mundos prontos', 'Este mundo veio danificado.', 'skull'); return; }
         G.Main.openSave(o, `${w.name}: ano ${o.day}, ${o.villagers.length} habitantes. O mundo é seu.`);
+        if (w.passeio && G.Passeio) setTimeout(() => { if (G.Main.mode === 'game' && G.Modes.god()) G.Passeio.comeca(); }, 900); // (the exhibition opens on its tour)
       }, 30);
     };
     if (Rd.data[key]) go();
