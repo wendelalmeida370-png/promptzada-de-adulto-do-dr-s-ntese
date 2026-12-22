@@ -181,6 +181,7 @@
     R3._m = new THREE.Matrix4(); R3._m2 = new THREE.Matrix4(); R3._v = new THREE.Vector3(); R3._nm = new THREE.Matrix3();
     SH.box = new THREE.BoxGeometry(1, 1, 1); SH.box.translate(0, 0.5, 0); // (standing on its base)
     SH.cyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 7); SH.cyl.translate(0, 0.5, 0);
+    SH.fuste = new THREE.CylinderGeometry(0.5, 0.5, 1, 18); SH.fuste.translate(0, 0.5, 0); // (a column's shaft, a tower: round, not seven-sided — L-2497)
     SH.cone = new THREE.ConeGeometry(0.5, 1, 8); SH.cone.translate(0, 0.5, 0);
     SH.ico = new THREE.IcosahedronGeometry(0.5, 1);
     SH.ico0 = new THREE.IcosahedronGeometry(0.5, 0);

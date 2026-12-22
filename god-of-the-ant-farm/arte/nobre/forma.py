@@ -164,9 +164,14 @@ def limpa(m, eps=1e-9):
     T = m.tri(); a = np.linalg.norm(np.cross(m.V[T[:, 1]] - m.V[T[:, 0]], m.V[T[:, 2]] - m.V[T[:, 0]]), axis=1); o = m.copia(); o.F = T[a > eps]; return enxuga(o)
 
 
+def partes(m):
+    """Which loose part each face is of."""
+    F = m.F; n = len(m.V); E = np.concatenate([F[:, [0, k]] for k in range(1, F.shape[1])]); return sp.csgraph.connected_components(sp.coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), (n, n)), directed=False)[1][F[:, 0]]
+
+
 def grandes(m, frac=.01):
     """Without the crumbs: only the loose parts with at least frac of the faces."""
-    F = m.F; n = len(m.V); E = np.concatenate([F[:, [0, k]] for k in range(1, F.shape[1])]); k = sp.csgraph.connected_components(sp.coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), (n, n)), directed=False)[1][F[:, 0]]; c = np.bincount(k); o = m.copia(); o.F = F[c[k] >= frac * len(F)]; return enxuga(o)
+    F = m.F; k = partes(m); c = np.bincount(k); o = m.copia(); o.F = F[c[k] >= frac * len(F)]; return enxuga(o)
 
 
 def enxuga(m):
@@ -453,15 +458,28 @@ def na_pele(prims, pts, fora=0.0, it=14):
     return P
 
 
-def altura(prims, X, Y, topo, fundo=0.0, it=44):
+def altura(prims, X, Y, topo, fundo=0.0, it=70):
     """The clay seen from +Z as a relief picture: its height over the plane z = fundo at each (X, Y), 0 where there is none."""
     sh = X.shape; x, y = X.ravel().astype(float), Y.ravel().astype(float); z = np.full(len(x), float(topo)); b = [p.bbox() for p in prims if p.op == 'u']; perto_ = np.zeros(len(x), bool)
     for lo, hi in b: perto_ |= (x > lo[0] - .012) & (x < hi[0] + .012) & (y > lo[1] - .012) & (y < hi[1] + .012)
     i = np.nonzero(perto_)[0]; z[~perto_] = fundo
     for _ in range(it):
         if not len(i): break
-        d = campo(prims, np.stack([x[i], y[i], z[i]], 1)); z[i] -= d * .62; f = z[i] <= fundo; z[i[f]] = fundo; i = i[~f & (d > 1.5e-4)]
+        d = campo(prims, np.stack([x[i], y[i], z[i]], 1)); z[i] -= d * .40; f = z[i] <= fundo; z[i[f]] = fundo; i = i[~f & (d > 1.5e-4)]
     return (z - fundo).reshape(sh)
+
+
+def _costura(seg, pts, q):
+    """The outlines (closed, each its points) and the points inside sewn in triangles that never cross an outline: where one would, the
+    outline's edge is halved. → (outlines' points, [(first, how many)], triangles)."""
+    from scipy.spatial import Delaunay
+    for volta_ in range(7):
+        n = [len(c) for c in pts]; ini = np.concatenate([[0], np.cumsum(n)[:-1]]); T = Delaunay(np.concatenate([*pts, q])).simplices; m = sum(n) + len(q); E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); tem = np.unique(np.minimum(E[:, 0], E[:, 1]).astype(np.int64) * m + np.maximum(E[:, 0], E[:, 1])); novo, falta = [], 0
+        for c, i0 in zip(pts, ini):
+            i = np.arange(len(c)); j = np.roll(i, -1); k = np.minimum(i, j).astype(np.int64) + i0; g = np.maximum(i, j) + i0; bad = ~np.isin(k * m + g, tem); falta += bad.sum(); novo.append(np.insert(c, i[bad] + 1, (c[i[bad]] + c[j[bad]]) / 2, axis=0))
+        if not falta or volta_ == 6: break
+        pts = novo
+    return np.concatenate(pts), list(zip(ini, n)), T
 
 
 def recorte(H, D, w, h, esp, quinas=60, miolo=26, passo_=.0016, verso=True, mascaras=None):
@@ -472,8 +490,8 @@ def recorte(H, D, w, h, esp, quinas=60, miolo=26, passo_=.0016, verso=True, masc
     n, m = H.shape; k = max(1, int(round(passo_ / (w / m)))); X, Y = np.meshgrid((np.arange(0, m, k) + .5) / m * w - w / 2, h - (np.arange(0, n, k) + .5) / n * h, indexing='ij'); at = lambda I, P: le_img(I, P[:, 0] + w / 2, P[:, 1], w, h, False); hh, dd = H[::k, ::k].T, D[::k, ::k].T
     bo = np.sqrt(np.clip(1 - (1 - np.clip(dd / (esp * .5), 0, 1)) ** 2, 0, 1)); zz = esp / 2 * bo + hh * bo; P = np.stack([X, Y, np.where(dd > 0, zz, 0)], -1); g = grade(P, vira=True, A={q: v[::k, ::k].T.ravel() for q, v in (mascaras or {}).items()}); q = dd.ravel() > -passo_ * .2; g.F = g.F[q[g.F].all(1)]; frente = enxuga(g); tras = frente.move(np.diag([1.0, 1, -1, 1])) if verso else None; alta = junta([frente] + ([tras] if verso else []))
     out = []; cs = [c for c in measure.find_contours(np.pad(D, 1, constant_values=-1), 0) if len(c) > 24]; L = sum(len(c) for c in cs); pts, seg = [], []
-    for c in cs: c = np.stack([(c[:, 1] - .5) / m * w - w / 2, h - (c[:, 0] - .5) / n * h], 1); a = measure.approximate_polygon(c, .0022); nn = max(6, int(quinas * len(c) / L)); a = reparte(c, nn + 1) if len(a) > nn * 1.3 else a; seg.append((sum(map(len, pts)), len(a) - 1)); pts.append(a[:-1])
-    bor = np.concatenate(pts); gx, gy = np.meshgrid(np.linspace(-w / 2, w / 2, miolo), np.linspace(0, h, max(3, int(miolo * h / w)))); q = np.stack([gx.ravel(), gy.ravel()], 1); q = q[at(D, q) > w / miolo * .42]; P = np.concatenate([bor, q]); T = Delaunay(P).simplices; T = T[at(D, P[T].mean(1)) > 0]; a, b = P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]; cr = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]; T, cr = T[np.abs(cr) > 1e-8], cr[np.abs(cr) > 1e-8]; T = np.where((cr < 0)[:, None], T[:, ::-1], T)
+    for c in cs: c = np.stack([(c[:, 1] - .5) / m * w - w / 2, h - (c[:, 0] - .5) / n * h], 1); a = measure.approximate_polygon(c, min(.0013, w * .0045)); nn = max(6, int(quinas * len(c) / L)); a = reparte(c, nn + 1) if len(a) > nn * 1.3 else a; seg.append((sum(map(len, pts)), len(a) - 1)); pts.append(a[:-1])
+    bor = np.concatenate(pts); gx, gy = np.meshgrid(np.linspace(-w / 2, w / 2, miolo), np.linspace(0, h, max(3, int(miolo * h / w)))); q = np.stack([gx.ravel(), gy.ravel()], 1); q = q[at(D, q) > w / miolo * .42]; bor, seg, T = _costura(seg, pts, q); P = np.concatenate([bor, q]); T = T[at(D, P[T].mean(1)) > 0]; a, b = P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]; cr = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]; T, cr = T[np.abs(cr) > 1e-8], cr[np.abs(cr) > 1e-8]; T = np.where((cr < 0)[:, None], T[:, ::-1], T)
     z = np.zeros(len(P)); z[len(bor):] = esp / 2 + nd.gaussian_filter(H, 2)[tuple(np.clip(((1 - q[:, 1] / h) * n).astype(int), 0, n - 1) if j == 0 else np.clip(((q[:, 0] / w + .5) * m).astype(int), 0, m - 1) for j in (0, 1))]; z[:len(bor)] = esp * .28; F = Malha(np.concatenate([P, z[:, None]], 1), T, uv=P + [w / 2, 0]); out.append(F)
     if verso: V = F.V * [1, 1, -1]; out.append(Malha(V, T[:, ::-1], uv=F.uv))
     leve = Malha(np.concatenate([o.V for o in out]), np.concatenate([o.F + i * len(P) for i, o in enumerate(out)]), uv=np.concatenate([o.uv for o in out]))
@@ -490,8 +508,17 @@ def distancia(M, w):
 
 
 def leve_de(alta, tri, voxel=.004, angulo=62, peso=None, suaviza=1):
-    """A light model for a sculpture of many crossing shapes: one skin over them all, then simplified."""
-    r = remalha(alta, voxel, suaviza); r = grandes(r, .004); return decima(r, tri, angulo=angulo, peso=None if peso is None else peso(r.V))
+    """A light model for a sculpture of many crossing shapes: one skin over them all, then simplified. The skins of the hollows sealed
+    inside it go (they cost triangles, and show black where the outer one thins): their volume is negative."""
+    r = remalha(alta, voxel, suaviza); r = grandes(r, .004); k = partes(r); T = r.V[r.tri()]; vol = np.bincount(np.tile(k, len(T) // len(k)), np.einsum('ij,ij->i', T[:, 0], np.cross(T[:, 1], T[:, 2]))); maior = np.sign(vol[np.abs(vol).argmax()]); r.F = r.F[vol[k] * maior > 0]; r = enxuga(r)
+    return decima(r, tri, angulo=angulo, peso=None if peso is None else peso(r.V))
+
+
+def grosso(m, forma, e):
+    """A sheet of forma = (n, m) points made a leaf e thick, its back the same shape: closed, so it has two sides to shade and a skin can be laid over it."""
+    P = m.V.reshape(*forma, 3); N = m.normais().reshape(*forma, 3); b = P - N * e; r = grade(np.concatenate([P, b[:, ::-1]], 1), fecha_v=True); a = r.normais().reshape(forma[0], -1, 3)[:, :forma[1]]
+    if (a * N).sum() < 0: r.F = r.F[:, ::-1]
+    return r
 
 
 def pena(L, w, curva=0.0, arco=.10, n=(26, 7), esp=.0):
@@ -507,21 +534,23 @@ def asa(L, prim=9, sec=8, abre=1.15, ini=.15, w=.17, dobra=.35, ondas=3):
     out = []; br = suave([(0, 0, 0), (.16 * L, .20 * L, .02 * L), (.20 * L, .44 * L, .025 * L), (.10 * L, .62 * L, .01 * L)], 60)  # (the arm's line, feathers hang out of it)
     for fila, (n, a, b, l0, l1, larg, z) in enumerate(((prim + sec, .02, 1.0, .46, .92, w, 0), (prim + sec - 2, .02, .98, .28, .50, w * .92, .012), (prim + sec - 3, .0, .94, .15, .27, w * .80, .022))):
         for k in range(n):
-            t = k / (n - 1); q = br[int((a + (b - a) * t) * 59)]; an = ini + abre * (1 - t) ** 1.05 + .10; l = (l0 + (l1 - l0) * t ** 1.3) * L; m = pena(l, larg * L, curva=-dobra * (.35 + .65 * t), arco=.05); m = m.r(rot_z(-an)).t(*(q + [0, 0, z * L + .0016 * k * (L / .4)])); out.append(m)
+            t = k / (n - 1); q = br[int((a + (b - a) * t) * 59)]; an = ini + abre * (1 - t) ** 1.05 + .10; l = (l0 + (l1 - l0) * t ** 1.3) * L; m = grosso(pena(l, larg * L, curva=-dobra * (.35 + .65 * t), arco=.05), (26, 7), .014 * L); m = m.r(rot_z(-an)).t(*(q + [0, 0, z * L + .0016 * k * (L / .4)])); out.append(m)
     e = varre(redonda(12, .030 * L), br, escala=np.stack([1.15 - .75 * np.linspace(0, 1, 60)] * 2, 1)); e.V[:, 2] += .014 * L; out.append(e)
     for r in range(4):  # (the scales over the arm)
         for k in range(12): t = (k + .5 * (r % 2)) / 12; q = br[int(t * 58)]; m = pena(.085 * L, .065 * L, 0, .12, (10, 5)); out.append(m.r(rot_z(-(ini + abre * (1 - t) + .15))).t(*(q + [(-.012 + .012 * r) * L, 0, (.046 - .006 * r) * L])))
     return out
 
 
-def veste(ys, cx, cz, rx, rz, n=520, rel=None, A=None, fecha=True):
+def veste(ys, cx, cz, rx, rz, n=520, rel=None, A=None, tampa=False):
     """Cloth hung round a body: rings at the heights ys (from the hem up), each an ellipse (cx, cz, rx, rz: a number a ring), carved by
-    rel(ang, y, t) metres outward (the folds), or (metres, {mask}); ang 0 in front (+Z), growing to +X."""
+    rel(ang, y, t) metres outward (the folds), or (metres, {mask}); ang 0 in front (+Z), growing to +X. tampa: its two ends closed (a skin laid over an open cloth, leve_de, loses it)."""
     ys = np.asarray(ys, float); q = lambda v: np.broadcast_to(np.asarray(v, float), ys.shape); a = np.linspace(-math.pi, math.pi, n, endpoint=False); An, Y = np.meshgrid(a, ys, indexing='ij'); T = np.broadcast_to(np.linspace(0, 1, len(ys)), An.shape); d = np.zeros_like(An); A = dict(A or {})
     if rel is not None:
         d = rel(An, Y, T)
         if isinstance(d, tuple): d, B = d; A.update(B)
-    return grade(np.stack([q(cx) + np.sin(An) * (q(rx) + d), Y, q(cz) + np.cos(An) * (q(rz) + d)], -1), fecha_u=True, A={k: np.broadcast_to(v, An.shape).ravel() for k, v in A.items()})
+    P = np.stack([q(cx) + np.sin(An) * (q(rx) + d), Y, q(cz) + np.cos(An) * (q(rz) + d)], -1); A = {k: np.broadcast_to(v, An.shape) for k, v in A.items()}
+    if tampa: P = np.concatenate([np.broadcast_to(P[:, :1].mean(0), (n, 1, 3)), P, np.broadcast_to(P[:, -1:].mean(0), (n, 1, 3))], 1); A = {k: np.concatenate([v[:, :1], v, v[:, -1:]], 1) for k, v in A.items()}
+    return grade(P, fecha_u=True, A={k: v.ravel() for k, v in A.items()})
 
 
 def dobras(ang, n, agudo=.75, fase=0.0):
@@ -542,14 +571,14 @@ def juba(base, onde, rumo, passo_, L, w, alt, semente=1, mais=.0):
     """Locks over a skin: base a mesh, onde(V) → how much hair (0..1), rumo(V) → which way it falls (any vector), a lock every passo_ metres
     ((V) → metres or a number), L, w, alt its size (numbers or functions of the root). The ones nearer the first root lie over the next. → [Malha]."""
     from scipy import spatial
-    V, Nv = base.V, nrm(base.normais()); val = lambda q, P: q(P) if callable(q) else np.full(len(P), float(q)); rs = np.random.RandomState(semente); idx = np.nonzero(onde(V) > .5)[0]; idx = idx[rs.permutation(len(idx))[:24000]]; pas = val(passo_, V[idx]); tomado = np.zeros(len(idx), bool); kd = spatial.cKDTree(V[idx]); esc = []
+    V, Nv = base.V, nrm(base.normais()); val = lambda q, P: q(P) if callable(q) else np.full(len(P), float(q)); rs = np.random.default_rng(semente); idx = np.nonzero(onde(V) > .5)[0]; idx = idx[rs.permutation(len(idx))[:24000]]; pas = val(passo_, V[idx]); tomado = np.zeros(len(idx), bool); kd = spatial.cKDTree(V[idx]); esc = []
     for i in range(len(idx)):
         if tomado[i]: continue
         esc.append(i); tomado[kd.query_ball_point(V[idx[i]], pas[i])] = True
     P0 = V[idx[esc]]; l, la, al = val(L, P0), val(w, P0), val(alt, P0); kt = spatial.cKDTree(V); n = 14; P = P0.copy(); Cs, Ns = [], []
     for k in range(n):
         _, j = kt.query(P, k=8); nn = nrm(Nv[j].mean(1)); q = V[j].mean(1); P = P - nn * ((P - q) * nn).sum(1, keepdims=True); Cs.append(P.copy()); Ns.append(nn); d = rumo(P); d = nrm(d - nn * (d * nn).sum(1, keepdims=True)); P = P + d * (l / (n - 1))[:, None]
-    Cs, Ns = np.stack(Cs, 1), np.stack(Ns, 1); out = []; sg = rs.rand(len(P0)) < .5; va = .85 + .3 * rs.rand(len(P0)); fa = rs.rand(len(P0)) * .6
+    Cs, Ns = np.stack(Cs, 1), np.stack(Ns, 1); out = []; sg = rs.random(len(P0)) < .5; va = .85 + .3 * rs.random(len(P0)); fa = rs.random(len(P0)) * .6
     for i in range(len(P0)): out.append(mecha(Cs[i], Ns[i], la[i] * va[i], al[i], onda=(.17 if sg[i] else -.17) * va[i], fase=fa[i] - .3, sulcos=2 if la[i] < .05 else 3))
     return out
 

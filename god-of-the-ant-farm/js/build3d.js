@@ -93,6 +93,12 @@
   const FRISOQ = 8388608;
   const frisoPat = (Y0, hh) => FRISOQ + Math.round((((Y0 % 4) + 4) % 4) / 0.02) % 200 + 256 * G.clamp(Math.round((hh - 0.1) / 0.01), 0, 55);
   B3.frisoPat = frisoPat;
+  // an upright round thing — a column's shaft, a post, a jar —: its pattern with its own round, in quarters of a metre, so that the shader
+  // lays the picture by the turn about its axis, a whole number of times round (L-2497: by the world's metres along a tangent that turns
+  // with it, the picture ran hundreds of times too fast and came out in streaks, with a dashed line where it stood still)
+  const RODAQ = 2097152;
+  const rodaPat = (pat, r) => (pat > 0 && pat < 64 ? RODAQ + pat + 64 * G.clamp(Math.round(r * Math.PI * 2 / 0.25), 1, 32000) : pat);
+  B3.rodaPat = rodaPat; B3.patOf = q => (q >= RODAQ && q < DOORQ ? (q - RODAQ) % 64 : q); // (the pattern itself, whatever it carries)
   // what each people builds with: the walls of a house, its base, its roofs
   const STUFF = {
     classico: { wall: 'frame', base: 'stone', tile: 'tile' }, grego: { wall: 'whitewash', base: 'marble', tile: 'tile' }, romano: { wall: 'plaster', base: 'ashlar', tile: 'tegula' },
@@ -102,6 +108,7 @@
   const PFRAG = `
 uniform sampler2D uDet; varying vec3 vPP; varying vec3 vPN; flat varying float vPat;
 float pHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float rodaU(float g, float n) { return n < 0.75 ? abs(g) * n : g * floor(n + 0.5); } // (L-2497)
 vec3 pattern(float p, vec2 uv, vec3 wp, out vec2 bump) {
   bump = vec2(0.0);
   // (the other peoples' stuff, before the stack is in: drawn as its nearest — stone, tiles, plaster, planks)
@@ -452,6 +459,9 @@ float m3scale(float p) {
         // (an anchored door — Build3D.doorPat: where its leaf starts along the wall and up, its width, which leaf of the picture)
         vec4 dA = vec4(0.0);
         if (pp > ${DOORQ - 0.5}) { float q = pp - ${DOORQ}.0; dA.x = mod(q, 256.0) * 0.02; q = floor(q / 256.0); dA.y = mod(q, 256.0) * 0.02; q = floor(q / 256.0); dA.z = 0.6 + mod(q, 16.0) * 0.05; dA.w = floor(q / 16.0); pp = 20.0; }
+        // (a round thing's — Build3D.rodaPat: its own round, in metres)
+        float rC = 0.0;
+        if (pp > ${RODAQ - 0.5}) { float q = pp - ${RODAQ}.0; pp = mod(q, 64.0); rC = floor(q / 64.0) * 0.25; }
         #ifdef NOPAT
         pp = 0.0;
         #endif
@@ -461,6 +471,10 @@ float m3scale(float p) {
           #ifdef M3UV
           puv = vM3uv;
           #endif
+          // (round: how far about its axis, -0.5 to 0.5, or 0 to 1 where that one breaks — a whole number of pictures round, both read the
+          // same —; a slender one, too small for a whole picture, takes its share of it there and back: rodaU)
+          float giro = 0.0, gsg = 1.0; if (abs(pn.y) > 0.92) rC = 0.0;
+          if (rC > 0.0) { float g1 = atan(pn.z, pn.x) / 6.2831853; gsg = g1 < 0.0 ? -1.0 : 1.0; giro = fwidth(g1) > 0.5 ? fract(g1) : g1; puv.x = giro * rC; }
           vec2 bump; vec3 pk = pattern(pp, puv, vPP, bump);
           float fade = 1.0 - smoothstep(30.0, 90.0, length(vViewPosition));
           // (the material's picture once the stack is in — mipmapped, so it never shimmers far off; roofs read down the slope)
@@ -474,13 +488,14 @@ float m3scale(float p) {
           int hk = m3hiOf(pp); bool hp = vM3hi > 0.5; if (hp && hk >= 0) hk = m3hiPiece(hk); vec4 hA, hS; m3hiInfo(hk, hA, hS);
           if (hk >= 0 && hA.w > 0.5 && dA.z <= 0.0) {
             bool hturn = !hp && ((pp > 29.5 && pp < 33.5 && (abs(pn.y) < 0.92 || mod(pp, 2.0) < 0.5)) || m3hiTurn(pp));
-            vec2 hm = hp ? vM3hu : puv; vec2 hu = (hturn ? hm.yx : hm) * hS.xy;
+            vec2 hm = hp ? vM3hu : puv; vec2 hu = (hturn ? hm.yx : hm) * hS.xy; vec2 hv = hm;
+            if (rC > 0.0 && !hp) { hv.x = (pn.x + pn.z) * rC * 0.16; float n = rC * (hturn ? hS.y : hS.x), u1 = rodaU(giro, n); if (n >= 0.75) gsg = 1.0; if (hturn) hu.y = u1; else hu.x = u1; }
             if (fY >= 0.0) hu.y = clamp((mod(vPP.y - fY + 0.5, 4.0) - 0.5) / fH, 0.004, 0.996);
             float lum, rgh; vec2 nxy, ch; m3hiRead(hA, hu, lum, nxy, rgh, ch);
-            if (hS.z > 0.5) { float bw = smoothstep(0.3, 0.7, m3hiN(hm * 0.55 + 7.3));
+            if (hS.z > 0.5) { float bw = smoothstep(0.3, 0.7, m3hiN(hv * 0.55 + 7.3));
               if (bw > 0.004) { float l2, r2; vec2 n2, c2; m3hiRead(hA, hu + vec2(0.437, 0.291), l2, n2, r2, c2); float vn = inversesqrt((1.0 - bw) * (1.0 - bw) + bw * bw);
                 lum = max(0.05, 1.0 + ((lum - 1.0) * (1.0 - bw) + (l2 - 1.0) * bw) * vn); nxy = (nxy * (1.0 - bw) + n2 * bw) * vn; rgh = mix(rgh, r2, bw); ch = mix(ch, c2, bw); } }
-            float mv = m3hiN(hm * 0.21 + 3.1) * 0.6 + m3hiN(hm * 0.53 + 1.7) * 0.4;
+            float mv = m3hiN(hv * 0.21 + 3.1) * 0.6 + m3hiN(hv * 0.53 + 1.7) * 0.4;
             lum *= 0.9 + mv * 0.2; rgh = clamp(rgh + (mv - 0.5) * 0.16, 0.04, 1.0);
             pk = lum * vec3(ch.x, (1.0 - 0.2126 * ch.x - 0.0722 * ch.y) / 0.7152, ch.y) * 0.94;
             if (pp == 13.0 && uTexOn > 0.5) { float fm = frameMask(puv, vPP); vec4 tb = m3raw(M3_BEAM, puv * M3S_BEAM); pk = mix(pk, m3col(tb) * 0.34, fm); nxy *= 1.0 - fm; }
@@ -488,7 +503,7 @@ float m3scale(float p) {
             vec3 hT = pt, hB = pb;
             if (hp) { vec3 q1 = dFdx(vPP), q2 = dFdy(vPP); vec2 s1 = dFdx(hm), s2 = dFdy(hm); vec3 q2p = cross(q2, pn), q1p = cross(pn, q1);
               vec3 T = q2p * s1.x + q1p * s2.x, B = q2p * s1.y + q1p * s2.y; float im = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12)); hT = T * im; hB = B * im; }
-            if (hturn) nxy = nxy.yx;
+            if (hturn) nxy = nxy.yx; if (rC > 0.0) nxy.x *= gsg;
             float hz = sqrt(max(0.0, 1.0 - dot(nxy, nxy)));
             normal = normalize(normal * mix(1.0, hz, fade) + (viewMatrix * vec4(hT * nxy.x + hB * nxy.y, 0.0)).xyz * fade); bump = vec2(0.0);
             #ifdef M3SPEC
@@ -501,6 +516,7 @@ float m3scale(float p) {
             // (a lying beam or jamb — along X: 30, 32; along Z: 31, 33 — its grain level on every upright face, and along it on top)
             bool turn = pp > 29.5 && pp < 33.5 && (abs(pn.y) < 0.92 || mod(pp, 2.0) < 0.5);
             if (turn) tu = tu.yx;
+            if (rC > 0.0) { float n = rC * m3scale(pp); tu.x = rodaU(giro, n); if (n >= 0.75) gsg = 1.0; }
             // (an anchored door: one leaf of the picture across its own width, from its foot up)
             vec2 ts = vec2(m3scale(pp));
             // (half a metre of slack before the start: the 2 cm the anchor is rounded to never wraps round to the far edge)
@@ -508,7 +524,7 @@ float m3scale(float p) {
             if (fY >= 0.0) { tu.y = clamp((mod(vPP.y - fY + 0.5, 4.0) - 0.5) / fH, 0.004, 0.996); ts.y = 1.0 / fH; }
             vec4 tx = m3raw(L, tu); pk = m3col(tx) * 0.94;
             if (pp == 13.0) { vec4 tb = m3raw(M3_BEAM, puv * M3S_BEAM); pk = mix(pk, m3col(tb) * 0.34, frameMask(puv, vPP)); }
-            vec2 sl = m3slope(L, tu, tx.a); if (roof) sl.y = -sl.y; if (turn) sl = sl.yx;
+            vec2 sl = m3slope(L, tu, tx.a); if (roof) sl.y = -sl.y; if (turn) sl = sl.yx; if (rC > 0.0) sl.x *= gsg;
             bump = -sl * ts * 0.03;
             diffuseColor.rgb *= pk;
           } else diffuseColor.rgb *= mix(vec3(0.88), pk, fade);
@@ -598,7 +614,7 @@ float m3scale(float p) {
       // (a beam or a jamb lying down — longer across than up — takes its turned picture, the grain along it)
       box(x, y, z, sx, sy, sz, col, ry) { const p = g.pat; if (!ry && (p === 12 || p === 21) && Math.max(sx, sz) > sy * 1.3) g.pat = (p === 12 ? 30 : 32) + (sz > sx ? 1 : 0);
         g.put(SH.box, R3.mat(x0 + x, y0 + y, z0 + z, ry || 0, sx, sy, sz), c(col)); g.pat = p; },
-      cyl(x, y, z, r, h, col, top) { g.put(SH.cyl, R3.mat(x0 + x, y0 + y, z0 + z, 0, r * 2, h, r * 2), c(col)); void top; },
+      cyl(x, y, z, r, h, col, top) { const p = g.pat; g.pat = rodaPat(p, r); g.put(r > 0.2 && h > 1 ? SH.fuste : SH.cyl, R3.mat(x0 + x, y0 + y, z0 + z, 0, r * 2, h, r * 2), c(col)); g.pat = p; void top; },
       cone(x, y, z, r, h, col) { g.put(SH.cone, R3.mat(x0 + x, y0 + y, z0 + z, 0, r * 2, h, r * 2), c(col)); },
       sph(x, y, z, r, col, sy) { g.put(SH.sph, R3.mat(x0 + x, y0 + y, z0 + z, 0, r * 2, (sy || r) * 2, r * 2), c(col)); },
       gable(x, y, z, sx, h, sz, col, alongZ) { g.put(SH.gable, R3.mat(x0 + x, y0 + y, z0 + z, alongZ ? Math.PI / 2 : 0, alongZ ? sz : sx, h, alongZ ? sx : sz), c(col)); },

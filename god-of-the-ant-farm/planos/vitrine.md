@@ -177,6 +177,10 @@ Pronto quando: as plantas dos seis povos nos três tamanhos passam no validador 
   toma** (`K.toma(F.colunas)`, `K.toma(F.roupa)`…); o que não toma continua. Quem reveste as paredes toma a `F.roupa` (os caixilhos de
   hoje saltam até 16 cm). As folhas de uma porta vão pelo `K.folha` / `K.folhas`. De longe (`F.longe`) a receita roda outra vez, com o
   kit mais simples, e pode deixar de fora as miudezas — mas toma as mesmas peças. `node qa/visual/fachada.js PASTA_DO_JOGO` confere.
+- **Os fogos da entrada** (D-1285): de noite a fachada vive do fogo. A receita põe uma bacia sobre uma base do seu povo de cada lado
+  da escada, onde ninguém anda, e diz onde fica a borda dela — `K.fogo([x, y, z], { r: o raio, alto: a altura das chamas })`, no
+  quadro de `F`; o motor a acende (só no escuro, com alguém acordado no palácio e a lenha do povo: a mesma causa do braseiro de
+  Estado do salão) e o `fx3d.js` desenha as brasas, as línguas, as faíscas e a luz que sobe pela parede. A receita nunca acende nada.
 
 ## 8. A barra da arte (a lista da crítica)
 
