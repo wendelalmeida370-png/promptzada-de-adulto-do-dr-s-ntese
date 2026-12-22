@@ -135,11 +135,11 @@
     // (the openings a band between two heights meets on a side, each grown by its frame; and the runs left between them)
     const vaosEm = (F, y0, y1, folga) => F.vaos.map(v => { const m = MOL.get(v); const g = m ? Math.max(0, m.w - (folga || 0)) : 0; return { v, m, u0: v.u0 - g, u1: v.u1 + g, y0: v.y0 > 0.01 ? v.y0 - g : v.y0, y1: v.y1 + g }; }).filter(q => q.y1 > y0 + 0.003 && q.y0 < y1 - 0.003);
     const livres = (F, y0, y1, a, b) => { let out = [[a, b]]; for (const q of vaosEm(F, y0, y1, 0)) { const n = []; for (const [x0, x1] of out) { if (q.u1 <= x0 || q.u0 >= x1) { n.push([x0, x1]); continue; } if (q.u0 > x0 + 0.02) n.push([x0, q.u0]); if (q.u1 < x1 - 0.02) n.push([q.u1, x1]); } out = n; } return out; };
-    // (the shade of a wall's face at a place: its corners, its foot, the ceiling, the cornices over it)
+    // (the shade of a wall's face at a place — told by fewer cuts on a front's second level —: its corners, its foot, the ceiling, the cornices over it)
     const somb = (F, u, y, sai) => { let f = 1; const H = S.H; if (canto(F, 0) > 0) f *= 1 - 0.3 * Math.exp(-(u + F.len / 2) / 0.2); if (canto(F, 1) > 0) f *= 1 - 0.3 * Math.exp(-(F.len / 2 - u) / 0.2); f *= 1 - 0.32 * Math.exp(-y / 0.16); if (!S.corpo) f *= 1 - 0.3 * Math.exp(-Math.max(0, H - y) / 0.3); // (the ceiling's: out of doors there is none)
       for (const s of SOM[F.lado] || []) if (s.sai > sai + 0.02 && u > s.a - 0.05 && u < s.b + 0.05 && y <= s.y + 1e-4) { const t = (s.y - y) / (2.6 * (s.sai - sai)); if (t < 1) f *= 1 - 0.42 * (1 - t) * (1 - t); } return f; };
-    const alturas = (F, y0, y1) => { const q = [0.12, 0.35]; for (const s of SOM[F.lado] || []) q.push(s.y - 1e-3, s.y - 0.9 * s.sai, s.y - 2.4 * s.sai); return q.filter(y => y > y0 && y < y1); };
-    const pertos = F => [-F.len / 2 + 0.18, -F.len / 2 + 0.55, F.len / 2 - 0.55, F.len / 2 - 0.18];
+    const alturas = (F, y0, y1) => { if (S.longe) return []; const q = [0.12, 0.35]; for (const s of SOM[F.lado] || []) q.push(s.y - 1e-3, s.y - 0.9 * s.sai, s.y - 2.4 * s.sai); return q.filter(y => y > y0 && y < y1); };
+    const pertos = F => S.longe ? [] : [-F.len / 2 + 0.18, -F.len / 2 + 0.55, F.len / 2 - 0.55, F.len / 2 - 0.18];
     const peca = { // (the plan's solid pieces that stand on the floor: the shade round their feet)
       pes: (S.itens || []).filter(q => q.y < 0.05 && q.h > 0.1 && !q.it.niche).map(q => { const t = Math.abs(Math.sin(q.ry)) > 0.7; const w = (t ? q.d : q.w) / 2, d = (t ? q.w : q.d) / 2; return [q.x - w, q.z - d, q.x + w, q.z + d]; }) };
     const sombChao = (x, z) => { let f = 1; const dW = [x + S.W / 2, S.W / 2 - x, z + S.D / 2, S.D / 2 - z]; const L = [S.lados.esq, S.lados.dir, S.lados.fundo, S.lados.frente]; if (S.W) for (let k = 0; k < 4; k++) if (L[k] && !L[k].aberto) f *= 1 - 0.34 * Math.exp(-Math.max(0, dW[k]) / 0.2);
