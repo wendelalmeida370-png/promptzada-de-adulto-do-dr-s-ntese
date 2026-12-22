@@ -1,18 +1,21 @@
-// salao-trono: o salão do trono e a sala do conselho dos três palácios (planos/vitrine.md §6; D-1220 a D-1224) — em Node, menos de um
-// minuto:
-//   node qa/salao-trono.js            ONLY=s1,s7 node qa/salao-trono.js
+// salao-trono: o salão do trono e a sala do conselho dos três palácios (planos/vitrine.md §6; D-1220 a D-1224) — em Node, um minuto e meio
+// com a máquina livre (as plantas, s1 a s6, em vinte segundos):
+//   node qa/salao-trono.js            ONLY=s1,s7 node qa/salao-trono.js     TAM=palacio_colossal ONLY=s7,s12 node qa/salao-trono.js
+//   (o mundo vivido põe um palácio de cada povo, os três tamanhos por sua vez; TAM: todos daquele)
 //   s1 as 72 plantas (os seis povos, os três tamanhos, os quatro lados): cada peça na medida do §6, contada do meio do salão
 //   s2 os caminhos: um corpo de um metro do portal e das duas portas de lado ao pé do estrado e atrás das colunas; todo lugar alcançado
-//   s3 o estrado: três degraus de 15 cm pela frente, os lados uma borda que não se anda
+//   s3 o estrado: três degraus de 15 cm pela frente, os lados uma borda que não se anda, nem de baixo nem de cima
 //   s4 quem governa sentado: no alto do estrado, virado para o salão; as colunas até o teto (as do nórdico até as águas do telhado)
 //   s5 os lugares da audiência: livres, no chão, virados para o trono, o corredor aberto
 //   s6 a sala do conselho: a mesa, a cabeceira de quem governa, os conselheiros virados para a mesa, um metro para andar
-//   s7 o corpo pelas teclas: sobe os degraus andando, sem pulo; para na borda do lado e a sobe com o pulo; senta no trono e levanta
+//   s7 o corpo pelas teclas: sobe e desce pelos degraus, sem pulo; senta no trono e levanta; do lado do estrado, atrás e diante de cada estátua, volta sempre à nave
+//      (dentro de casa não há pulo: a borda do lado não se sobe nem se desce para o vão fechado atrás da estátua — L-2532)
 //   s8 salvo no estrado e salvo no trono, abre no mesmo lugar e na mesma altura
 //   s9 um save de antes: a planta de agora ao abrir, o verificador limpo, ninguém dentro de uma peça
-//   s11 o 3D desenha cada peça das duas salas, no seu retângulo (sem o modelo, a caixa do FURN)
-//   s12 a audiência vivida: quem governa no trono de Estado, a cidade em pé e nos bancos, ninguém no estrado nem numa peça
-//   s10 os fogos: os braseiros de Estado, as lâmpadas e o fogo do salão só com a sua causa, nas suas alturas
+//   s11 o 3D desenha cada peça das duas salas, no seu retângulo (sem o modelo, a caixa do FURN); as traves dos esteios do nórdico (L-2533)
+//   s12 a audiência vivida: quem governa no trono de Estado, a cidade em pé e — numa das cidades vem muita gente — nos bancos da corte,
+//       ninguém no estrado nem numa peça
+//   s10 os fogos: os braseiros de Estado, as lâmpadas do estrado e o fogo do salão só com o que arde e alguém acordado, nas suas alturas
 const T = require('./visual/tres-node.js'); // (the 3D's own files, for the light of inside: G.Luz3D)
 const { G, M } = T.load();
 const In = G.Interiors, Fo = G.Forma; const ONLY = (process.env.ONLY || '').split(',').filter(Boolean); const want = k => !ONLY.length || ONLY.includes(k);
@@ -80,6 +83,8 @@ if (want('s3')) {
   for (const m of made.filter(q => q.p.ok && q.Q)) {
     const { p, Q } = m; const y = (x, z) => { const q = Q.para(x, z); return In.hAt(p, 0, q[0], q[1]); }; const perfil = [-1.9, -2.15, -2.45, -2.8, -3.5].map(z => f2(y(0, z))).join(' '); if (perfil !== '0.00 0.15 0.30 0.45 0.45') out.push(`${m.tag}: a subida ${perfil}`);
     const L = (a, b) => In.stepsLine(p, 0, Q.para(...a), Q.para(...b)); if (!L([0, -1.2], [0, -2.9]) || !L([1.5, -1.2], [1.5, -2.9])) out.push(`${m.tag}: os degraus não se sobem`); if (L([2.6, -3.9], [1.2, -3.9]) || L([-2.6, -3.9], [-1.2, -3.9])) out.push(`${m.tag}: o lado do estrado se sobe andando`);
+    // (at the foot of its sides the plan's walk goes nowhere: what the body asks before it goes down from the top, L-2532)
+    { const R = p.reach && p.reach[0], g = p.grid; let n = 0; if (!R) out.push(`${m.tag}: a planta não diz onde se chega`); else for (const s of [-1, 1]) for (let x = 2.05; x < 2.3; x += 0.05) for (let z = -4.6; z < -2.62; z += 0.05) { const q = Q.para(x * s, z); if (R[Math.floor(q[1] / g.cs) * g.n + Math.floor(q[0] / g.cs)]) n++; } if (n) out.push(`${m.tag}: ${n} pontos ao pé do lado do estrado onde a planta anda`); }
     if (p.items.some(i => i.kind === 'estrado-trono' && i.solid)) out.push(`${m.tag}: o estrado é um obstáculo`);
     const sp = Q.th.spots.find(q => q.use === 'acesso'); if (!sp || sp.fy !== 0.45) out.push(`${m.tag}: o pé diante do trono a ${sp && sp.fy}`);
   }
@@ -124,10 +129,13 @@ if (want('s6')) {
 // ---------------------------------------------------------------- the world: s7 to s11
 // (a small new world, a palace founded by the god's hand in each people's capital: the body there, the saves, the drawing, the fires)
 if (['s7', 's8', 's9', 's10', 's11', 's12'].some(want)) {
-  M.novo({ seed: 77, type: 'continente', size: 128, tribes: 6, temper: 'pacifico' }); let S = G.S; const Sp = G.Space, TL = Sp.TILE, Av = G.Avatar, IN = Av.input; const RDT = 1 / 30; const st = () => Av.state();
+  // (the five civilizations and the people of none, the classic game's — as qa/visual/palco.js has them)
+  { const assign = G.Civ.assign; G.Civ.assign = () => ['grego', 'egipcio', 'romano', 'asteca', 'nordico', null]; try { M.novo({ seed: 77, type: 'continente', size: 192, tribes: 6, temper: 'pacifico' }); } finally { G.Civ.assign = assign; } } let S = G.S; const Sp = G.Space, TL = Sp.TILE, Av = G.Avatar, IN = Av.input; const RDT = 1 / 30; const st = () => Av.state();
   const frame = () => { G.debug.step(RDT * Sp.TIME); Av.frame(RDT); }; const stop = () => { IN.mx = 0; IN.mz = 0; IN.run = false; IN.jump = false; };
-  const pals = []; { const ja = new Set(); for (const f of [...S.factions.values()].sort((a, c) => a.id - c.id)) { const cap = G.Fac.capitalOf(f.id); if (!cap || ja.has(f.civ)) continue; G.inSim++; let b; try { b = G.Village.handFound(cap, 'palacio', 'palacio', { built: true, R: 70 }); } finally { G.inSim--; } if (b) { ja.add(f.civ); pals.push(b); } } }
-  const pos = b => { const p = Sp.planNow(b), Q = quadro(p), e = Sp.planEntry(b.id); return { b, p, Q, y0: e.y0 + (p.levels.find(l => l.lv === 0) || { y: 0 }).y + Sp.FLOOR_UP, W: (x, z) => { const q = Q.para(x, z); return [b.x * TL + q[0], b.y * TL + q[1]]; }, de: () => Q.de(st().X - b.x * TL, st().Z - b.y * TL) }; };
+  // (the three sizes in turn, a people each — two peoples a size —: the hall is the same in all — TAM=palacio|grande_palacio|palacio_colossal: every people in that one)
+  const pals = []; { const ja = new Set(), TAM = process.env.TAM; for (const f of [...S.factions.values()].sort((a, c) => a.id - c.id)) { const cap = G.Fac.capitalOf(f.id); if (!cap || ja.has(f.civ)) continue; const t = TAM || PAL[ja.size % 3][0]; G.inSim++; let b; try { b = G.Village.handFound(cap, t, t, { built: true, R: 70 }); } finally { G.inSim--; } if (b) { ja.add(f.civ); pals.push(b); } } }
+  if (pals.length !== POVOS.length) ok('os palácios de pé', false, `${pals.length} de ${POVOS.length} (${pals.map(b => b.ip.c + ' ' + b.type).join(', ')})`);
+  const pos = b => { const p = Sp.planNow(b), Q = quadro(p), e = Sp.planEntry(b.id); return { b, p, Q, y0: e.y0 + (p.levels.find(l => l.lv === 0) || { y: 0 }).y + Sp.FLOOR_UP, para2: Q.para, W: (x, z) => { const q = Q.para(x, z); return [b.x * TL + q[0], b.y * TL + q[1]]; }, de: () => Q.de(st().X - b.x * TL, st().Z - b.y * TL) }; };
   const live = (b, x, z) => { const P = pos(b); if (G.Possess.body()) G.Possess.release('deus'); Av.detach(); const v = [...S.villagers.values()].filter(o => o.age >= 18 && o.age < 50 && !o.aboard && !o.jail && !o.captive && !o.inside && !o.sleeping && o.hp > 60 && G.Possess.can(o).ok).sort((a, c) => a.id - c.id)[0]; if (!v) return null;
     G.inSim++; try { G.Vg.endTask(v); const q = P.W(x, z); v.inside = b.id; v.x = q[0] / TL; v.y = q[1] / TL; v.path = null; v.moving = false; v.hunger = 5; v.energy = 95; } finally { G.inSim--; } if (!G.Possess.take(v).ok) return null; G.inSim++; { const q = P.W(x, z); v.inside = b.id; v.x = q[0] / TL; v.y = q[1] / TL; } G.inSim--; S.avatar.lv = 0; S.avatar.via = b.id; Av.attach(v, 0); stop(); for (let k = 0; k < 4; k++) frame(); P.v = v; return P; };
   // (the stick held toward a point of the hall: until there, or stopped for half a second; jump: pressed when the feet stop)
@@ -143,37 +151,58 @@ if (['s7', 's8', 's9', 's10', 's11', 's12'].some(want)) {
         if (want('s8')) { M.salvarCarregar(); S = G.S; const w = G.Possess.body(); Av.attach(w, 0); for (let k = 0; k < 6; k++) frame(); const y2 = h(); ok(`s8 ${b.ip.c}: salvo no trono, abre no trono`, !!Av.seatNow() && Math.abs(y2 - y) < 0.03 && w.inside === b.id, `a ${f2(y2)} m, ${st().loco}`); P.v = w; }
         IN.camYaw = Math.atan2(P.W(0, 0)[1] - st().Z, P.W(0, 0)[0] - st().X); IN.mz = 1; for (let k = 0; k < 12; k++) frame(); stop(); for (let k = 0; k < 8; k++) frame(); if (Av.seatNow() || st().loco !== 'ground' || h() < -0.02 || h() > 0.47) bad(`de pé: ${st().loco} a ${f2(h())} m`); } } }
       if (want('s8')) { P = live(S.buildings.get(b.id), 0.9, -2.75); M.salvarCarregar(); S = G.S; const w = G.Possess.body(); if (w) { Av.attach(w, 0); for (let k = 0; k < 6; k++) frame(); } const q = P.de(); ok(`s8 ${b.ip.c}: salvo no alto do estrado, abre ali`, !!w && w.inside === b.id && Math.hypot(q[0] - 0.9, q[1] + 2.75) < 0.2 && Math.abs(st().Y - P.y0 - 0.45) < 0.02, w ? `em ${f2(q[0])}, ${f2(q[1])} a ${f2(st().Y - P.y0)} m` : 'sem corpo'); }
-      // (the side of the dais: from the top, off it with the jump alone is no way — the statue stands there —; and down by the steps)
-      P = live(S.buildings.get(b.id), 0.9, -2.75); const d = anda(P, 0.9, -1.0); if (d.d > 0.3 || Math.abs(st().Y - P.y0) > 0.02) bad(`a descida: ${f2(st().Y - P.y0)} m`); }
-    ok('s7 o corpo sobe os três degraus andando, sem pulo, senta no trono, levanta no estrado e desce', !out.length && pals.length > 0, some(out) || sum.join('; '));
+      P = live(S.buildings.get(b.id), 0.9, -2.75); const d = anda(P, 0.9, -1.0); if (d.d > 0.3 || Math.abs(st().Y - P.y0) > 0.02) bad(`a descida: ${f2(st().Y - P.y0)} m`);
+      // (its sides, D-1220: off the top toward the nook behind each statue, at a walk and at a run, and round the statue's front — the body
+      // always comes back to the nave on its own feet; found in the nook — a
+      // game of before —, it is put where one walks out)
+      for (const m of [-1, 1]) { const nave = w => { anda(P, 0.9 * m, -2.9); anda(P, 0.9 * m, -1.0); const f = anda(P, 2.2 * m, 0.9); if (f.d > 0.4 || Math.abs(st().Y - P.y0) > 0.02) bad(`${w}, lado ${m}: preso em ${P.de().map(f2)} a ${f2(st().Y - P.y0)} m (${st().block})`); };
+        P = live(S.buildings.get(b.id), 0.9 * m, -2.9); anda(P, 1.4 * m, -3.75); anda(P, 2.65 * m, -4.1); nave('atrás da estátua');
+        if ((m > 0) === (pals.indexOf(b0) % 2 > 0)) { P = live(S.buildings.get(b.id), 2.6 * m, -4.1); nave('achado no vão'); continue; } // (the rest on one side each, in turn)
+        P = live(S.buildings.get(b.id), 0.6 * m, -3.2); anda(P, 1.3 * m, -3.8); IN.run = true; anda(P, 2.65 * m, -3.9); nave('a correr');
+        P = live(S.buildings.get(b.id), 1.5 * m, -2.45); anda(P, 2.6 * m, -1.35); nave('diante da estátua'); } }
+    ok('s7 o corpo sobe os três degraus andando, sem pulo, senta no trono, levanta no estrado e desce; do lado, atrás de cada estátua, nunca fica preso', !out.length && pals.length > 0, some(out) || sum.join('; '));
   }
   if (want('s11')) {
     const out = []; let n = 0; const B3 = G.Build3D;
     for (const b0 of pals) { const b = S.buildings.get(b0.id), p = Sp.planNow(b), Q = quadro(p); const cons = p.rooms.find(q => q.fn === 'conselho'); const L = B3.interior(p, b, { part: 'items', fill: B3.fillOf(b) }); const l = p.levels.find(q => q.lv === 0), Y = Sp.plinth(b).y0 + l.y + Sp.FLOOR_UP;
       for (const it of p.items) { if (it.room !== Q.th.room && it.room !== cons.id) continue; n++; const e = L.item[it.id]; if (!e || (e[2] <= e[1] && e.length < 4)) { out.push(`${b.ip.c}: ${it.kind} sem desenho`); continue; } const g = L.lv[e[0]].p; let y1 = -1e9; const x0 = b.x * TL + it.r[0] - 0.03, x1 = b.x * TL + it.r[2] + 0.03, z0 = b.y * TL + it.r[1] - 0.03, z1 = b.y * TL + it.r[3] + 0.03;
         for (let k = e[1] * 3; k < e[2] * 3; k += 3) { y1 = Math.max(y1, g[k + 1]); if (g[k] < x0 || g[k] > x1 || g[k + 2] < z0 || g[k + 2] > z1) { out.push(`${b.ip.c}: ${it.kind} fora do seu retângulo`); break; } } if (y1 > -1e8 && y1 > Y + (it.y || 0) + it.h + 0.08) out.push(`${b.ip.c}: ${it.kind} até ${f2(y1 - Y)} m (${f2((it.y || 0) + it.h)})`); } }
-    ok('s11 o 3D desenha cada peça das duas salas, no seu retângulo e até a sua altura', !out.length && n > 0, some(out) || `${n} peças em ${pals.length} palácios`);
+    // (the hall open to its rafters: beams tie its posts — over the heads of the people, under the slopes, inside the walls, every post
+    // held by one —, and a recipe that draws the posts itself is given none of them, L-2533)
+    let vigas = 0; for (const b0 of pals) { const b = S.buildings.get(b0.id), p = Sp.planNow(b), c = b.ip.c; const q = (p.abertos || [])[0]; const Q = quadro(p), l = p.levels.find(e => e.lv === 0), A = Sp.plinth(b).y0, chao = l.y + Sp.FLOOR_UP;
+      const soltas = sem => { const L = B3.interior(p, b, { part: 'items', fine: true, sem }); const g = L.lv[0].p, de = new Uint8Array(g.length / 3), T3 = []; for (const id in L.item) { const e = L.item[id]; if (e[0] === 0) de.fill(1, e[1], e[2]); } for (let k = 0; k < de.length; k++) if (!de[k] && g[k * 3 + 1] - A - chao > 3.2) T3.push([g[k * 3] - b.x * TL, g[k * 3 + 1] - A, g[k * 3 + 2] - b.y * TL]); return T3; };
+      const V = soltas(null); if (!q) { if (V.length) out.push(`${c}: ${V.length} pontos soltos no alto de um salão com teto`); continue; } vigas = V.length / 3; if (!V.length) { out.push(`${c}: nenhuma trave entre os esteios`); continue; }
+      const rf = V.filter(e => e[1] > In.wingUnder(q, e[0], e[2]) + 0.02), fora = V.filter(e => e[0] < Q.hall[0] || e[0] > Q.hall[2] || e[2] < Q.hall[1] || e[2] > Q.hall[3]); if (rf.length || fora.length) out.push(`${c}: ${rf.length} pontos de trave acima das águas, ${fora.length} fora do salão`);
+      for (const it of no(p, Q.th.room, 'coluna')) { const top = Math.max(...V.filter(e => Math.hypot(e[0] - it.x, e[2] - it.z) < 0.45).map(e => e[1] - chao), 0); if (top < it.h - 0.9 || top > it.h + 0.02) out.push(`${c}: a trave a ${f2(top)} m no esteio de ${f2(it.h)}`); }
+      const sem = soltas(it => it.kind === 'coluna'); if (sem.length) out.push(`${c}: as traves ficam sem os esteios (${sem.length})`); }
+    ok('s11 o 3D desenha cada peça das duas salas, no seu retângulo e até a sua altura; as traves do salão nórdico amarram os esteios e saem com eles', !out.length && n > 0 && vigas > 0, some(out) || `${n} peças em ${pals.length} palácios; ${vigas} triângulos de traves`);
   }
   if (want('s10')) {
-    const out = [], sum = []; const b = S.buildings.get(pals.find(q => q.ip.c === 'nordico') ? pals.find(q => q.ip.c === 'nordico').id : pals[0].id); const p = Sp.planNow(b), Q = quadro(p); const L = G.Luz3D;
-    if (!L || !L.sources) out.push('sem a luz de dentro'); else {
-      const lit = G.Atmos.lit, fire = G.Atmos.fire; const de = k => L.sources(b, p).filter(q => q.kind === k || (p.items.find(i => i.id === q.id) || {}).kind === k);
-      try { G.Atmos.lit = () => false; G.Atmos.fire = () => null; if (de('braseiro-estado').length || de('lampadario').length || de('fogo-comprido').length) out.push('uma chama sem causa'); G.Atmos.lit = () => true; const br = de('braseiro-estado'); if (br.length !== 2) out.push(`${br.length} braseiros acesos com alguém acordado`); const l0 = p.levels.find(q => q.lv === 0).y; if (br.some(q => Math.abs(q.y - l0 - 1.1) > 0.15)) out.push(`a chama do braseiro a ${br.map(q => f2(q.y - l0))}`); const lp = L.sources(b, p).filter(q => { const i = p.items.find(e => e.id === q.id); return i && i.kind === 'lampadario' && i.sobre; }); if (lp.some(q => q.y - l0 < 1.5)) out.push(`a lâmpada do estrado a ${lp.map(q => f2(q.y - l0))}`); sum.push(`${br.length} braseiros (${(br[0] || {}).why}), ${lp.length} lâmpadas no estrado`);
-        G.Atmos.fire = () => ({ k: 1, why: 'prova' }); if (de('fogo-comprido').length !== 1) out.push('o fogo do salão não acende'); else sum.push('o fogo comprido'); } finally { G.Atmos.lit = lit; G.Atmos.fire = fire; } }
-    void Q; ok('s10 os fogos do salão só com a causa: alguém acordado no escuro, o fogo do prédio', !out.length, some(out) || sum.join('; '));
+    // (each people's palace: with nothing to burn nothing burns though someone is awake; with its fuel in the store its two braziers and
+    // its two lamps on the dais, each at its height; asleep, none; the hall's own fire with the building's)
+    const out = [], sum = []; const L = G.Luz3D, At = G.Atmos; const comb = [...new Set(['wood', 'cera', 'incenso', ...Object.values(At.LUZ).flatMap(q => q.oleos || [])])];
+    for (const b0 of pals) { const b = S.buildings.get(b0.id), p = Sp.planNow(b), l0 = p.levels.find(q => q.lv === 0).y, c = b.ip.c, f = G.Fac.ofSet(b.set); const de = k => L.sources(b, p).filter(q => { const i = p.items.find(e => e.id === q.id); return i && i.kind === k && (k !== 'lampadario' || i.sobre); });
+      const lit = At.lit, fire = At.fire, had = comb.map(k => f.stock[k]); const tem = n => { for (const k of comb) f.stock[k] = n; };
+      try { At.lit = () => true; At.fire = () => null; tem(0); if (de('braseiro-estado').length || de('lampadario').length) out.push(`${c}: uma chama sem nada que arda`);
+        tem(20); const br = de('braseiro-estado'), lp = de('lampadario'); if (br.length !== 2 || br.some(q => Math.abs(q.y - l0 - 1.1) > 0.15)) out.push(`${c}: braseiros a ${br.map(q => f2(q.y - l0))}`); if (lp.length !== 2 || lp.some(q => q.y - l0 < 1.85 || q.y - l0 > 2.25)) out.push(`${c}: as lâmpadas do estrado a ${lp.map(q => f2(q.y - l0))}`);
+        At.lit = () => false; if (de('braseiro-estado').length || de('lampadario').length) out.push(`${c}: aceso sem ninguém acordado`); const lar = c === 'nordico' ? 'fogo-comprido' : c === 'classico' ? 'lar-redondo' : null; if (lar) { if (de(lar).length) out.push(`${c}: o fogo do salão sem causa`); At.fire = () => ({ k: 1, why: 'prova' }); if (de(lar).length !== 1) out.push(`${c}: o fogo do salão não acende`); }
+        sum.push(`${c}: ${br.length} braseiros, ${lp.length} lâmpadas (${(lp[0] || {}).why})`); } finally { At.lit = lit; At.fire = fire; comb.forEach((k, i) => { if (had[i] === undefined) delete f.stock[k]; else f.stock[k] = had[i]; }); } }
+    ok('s10 os fogos do salão só com a causa: o que arde e alguém acordado; as lâmpadas do estrado e os braseiros na sua altura', !out.length && pals.length > 0, some(out) || sum.join('; '));
   }
   if (want('s12')) {
     const out = [], sum = []; const Co = G.Court, sim = fn => { G.inSim++; try { return fn(); } finally { G.inSim--; } };
     sim(() => { for (const f of S.factions.values()) if (f.alive && !G.Politics.ruler(f)) G.Politics.crown(f, G.Politics.pickLeader(f), 'escolha', true); });
     if (G.Possess.body()) G.Possess.release('deus'); Av.detach();
     const L = pals.map(q => S.buildings.get(q.id)).map(b => { const set = S.settlements.get(b.set), f = G.Fac.get(set.fac); return { b, set, f, r: G.Politics.ruler(f) }; });
+    // (and one of the towns a big one: more come than stand before the throne, and the court's benches are sat on)
+    const cheia = L.find(q => q.r); if (cheia) sim(() => { const dr = G.Vg.door(cheia.b); const n = (In.table(cheia.b).byUse.get('audiencia') || []).length + 30; for (let k = 0; k < n; k++) G.Vg.create({ set: cheia.set.id, x: dr[0], y: dr[1] + 0.5, age: 20 + k % 30, g: k % 2 ? 'm' : 'f' }); });
     for (const { b, f, r, set } of L) { if (!r) { out.push(`${b.ip.c}: sem quem governe`); continue; } set.festPlan = { day: S.day, key: null, done: true }; f.term = S.day; const dr = G.Vg.door(b); let k = 0; for (const v of [r, ...[...S.villagers.values()].filter(o => o.set === set.id && o.age >= 14 && o !== r).sort((a, c) => a.id - c.id)]) { sim(() => G.Vg.endTask(v)); v.inside = 0; v.sleeping = false; v.hunger = 5; v.energy = 95; v.path = null; if (k++) { v.x = dr[0] + (k % 3) * 0.4; v.y = dr[1] + 0.4 + (k % 4) * 0.4; } else { v.x = dr[0]; v.y = dr[1]; } } }
     // (the beasts people fear taken out of this small wild world: a wolf at the door calls the whole town off an audience, as it should)
     sim(() => { for (const a of [...S.animals.values()]) if (G.Vg.dread(a) > 0) G.Animals.remove(a); });
     S.time = 0.35; for (const q of L) if (q.r && !sim(() => Co.audiencia(q.f, 'teste'))) out.push(`${q.b.ip.c}: a audiência não foi chamada`);
-    const viu = new Map(L.map(q => [q.b.id, { trono: 0, max: 0, usos: new Set() }])); for (let t = 0; t < 26; t++) { M.viver(1); for (const { b, r } of L) { if (!r) continue; const m = viu.get(b.id), p = Sp.planNow(b); const pr = In.placeOf(r); if (r.inside === b.id && pr && pr.use === 'sentar' && (p.items.find(i => i.id === pr.item) || {}).kind === 'trono-estado' && !pr.saida) m.trono++; let n = 0; for (const v of S.villagers.values()) { if (v.inside !== b.id || v === r || !v.task || v.task.kind !== 'audiencia') continue; const q = In.placeOf(v); if (!q) continue; n++; m.usos.add(q.use); if (In.hAt(p, 0, q.x, q.z)) out.push(`${b.ip.c}: alguém da audiência no estrado`); } m.max = Math.max(m.max, n); } }
-    for (const { b } of L) { const m = viu.get(b.id); sum.push(`${b.ip.c}: ${m.trono} s no trono, ${m.max} diante (${[...m.usos].join(', ')})`); if (m.trono < 5) out.push(`${b.ip.c}: quem governa ${m.trono} s no trono`); if (!m.max) out.push(`${b.ip.c}: ninguém diante do trono`); }
-    ok('s12 a audiência vivida: quem governa no trono de Estado, a cidade diante dele, ninguém no estrado', !out.length, `${some(out)}${out.length ? ' — ' : ''}${sum.join('; ')}`);
+    const viu = new Map(L.map(q => [q.b.id, { trono: 0, max: 0, usos: new Set() }])); for (let t = 0; t < 26; t++) { M.viver(1); for (const { b, r } of L) { if (!r) continue; const m = viu.get(b.id), p = Sp.planNow(b); const pr = In.placeOf(r); if (r.inside === b.id && pr && pr.use === 'sentar' && (p.items.find(i => i.id === pr.item) || {}).kind === 'trono-estado' && !pr.saida) m.trono++; let n = 0; for (const v of S.villagers.values()) { if (v.inside !== b.id || v === r || !v.task || v.task.kind !== 'audiencia') continue; const q = In.placeOf(v); if (!q) continue; n++; m.usos.add(q.use === 'sentar' ? (p.items.find(i => i.id === q.item) || {}).kind : q.use); if (In.hAt(p, 0, q.x, q.z)) out.push(`${b.ip.c}: alguém da audiência no estrado`); } m.max = Math.max(m.max, n); } }
+    for (const { b } of L) { const m = viu.get(b.id); sum.push(`${b.ip.c}: ${m.trono} s no trono, ${m.max} diante (${[...m.usos].join(', ')})`); if (m.trono < 5) out.push(`${b.ip.c}: quem governa ${m.trono} s no trono`); if (!m.max) out.push(`${b.ip.c}: ninguém diante do trono`); if (b === cheia.b && !m.usos.has('banco-corte')) out.push(`${b.ip.c}: ${m.max} na audiência e ninguém nos bancos da corte`); }
+    ok('s12 a audiência vivida: quem governa no trono de Estado, a cidade diante dele, em pé e — onde vem muita gente — nos bancos da corte, ninguém no estrado', !out.length, `${some(out)}${out.length ? ' — ' : ''}${sum.join('; ')}`);
   }
   if (want('s9')) {
     // (a body the save of before left where a column stands now: put beside it, on the floor — the small world's save with the types' versions taken off it)

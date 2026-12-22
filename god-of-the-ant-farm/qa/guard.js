@@ -3456,8 +3456,11 @@ for (const [f, L] of Object.entries(src)) L.forEach((t, i) => { if (/^\s*\/\//.t
 { const ip = src['int-palacio.js'] || []; ip.forEach((t, i) => { const n = (t.replace(/\/\/.*$/, '').match(/form: 1/g) || []).length; if (n && !/const FM = \{ form: 1 \}/.test(t) && !/P\.at\('solido'/.test(t)) fails.push(`a peça de medida fixa se desenha: int-palacio.js:${i + 1} põe com form: 1 uma peça que a forma não desenha (L-2530)`); });
   if (!/if \(extra && \(extra\.form \|\| extra\.fixo\)\)/.test((src['interiors.js'] || []).join('\n'))) fails.push('a peça de medida fixa se desenha: o P.at não conhece o fixo (D-1224)'); }
 // 713. "o estrado se sobe andando, pela frente" (a vitrine, D-1220; regra 125): num prédio com estrado a borda do corpo é o passo da
-// planta (In.BODY.step) — cada degrau de 15 cm se sobe andando, o lado de 45 cm só com o pulo —, a mesma conta que as pessoas do mundo têm
-if (!/ins\.p\.estrados \? G\.Interiors\.BODY\.step \+ 0\.02 : TUNE\.stepUp\) \? 'ledge'/.test((src['avatar.js'] || []).join('\n'))) fails.push('o estrado se sobe andando: a borda do corpo num prédio com estrado não é o passo da planta (In.BODY.step, D-1220)');
+// planta (In.BODY.step) — cada degrau de 15 cm se sobe andando, o lado de 45 cm não: sobe-se e desce-se pelos degraus —, a mesma conta que
+// as pessoas do mundo têm; e do alto o corpo não desce para onde a planta não anda (o vão atrás de uma estátua: L-2532)
+{ const av = (src['avatar.js'] || []).join('\n');
+  if (!/const up = ins\.p\.estrados \? G\.Interiors\.BODY\.step \+ 0\.02 : TUNE\.stepUp;/.test(av) || !/return ins\.y > feet \+ up \|\|/.test(av)) fails.push('o estrado se sobe andando: a borda do corpo num prédio com estrado não é o passo da planta (In.BODY.step, D-1220)');
+  if (!/ins\.p\.estrados && ins\.shell && ins\.y < feet - up && !reached\(ins\)/.test(av)) fails.push('o estrado: do alto dele o corpo desce para onde a planta não anda, e fica preso (regra 713, L-2532)'); }
 // === a vitrine: o passeio pelos palácios (730–739) ===
 // 708. "o desenho sai sempre o mesmo" (a vitrine, V6, D-1218): a oficina da arte nobre (arte/nobre/**/*.py) não tira do acaso da
 // máquina — todo gerador nasce com a sua semente (nunca default_rng() vazio, np.random.rand… nem o módulo random) — e não busca nada

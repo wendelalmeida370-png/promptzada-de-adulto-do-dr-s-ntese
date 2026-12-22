@@ -102,7 +102,10 @@ remendos do sombreador no lugar e os orçamentos de todo pacote que existir.
 
 `S` já está escrita no `js/sala3d.js` (leia o cabeçalho): a sala no seu próprio quadro — o meio do chão na origem, o fundo (o trono)
 em −z, a frente (a porta) em +z, `S.lados.fundo|frente|esq|dir` com as aberturas, `S.itens`, `S.colunas`, `S.tem(m)`, `S.rico`,
-`S.precioso`, `S.dado(k)`. O kit que a receita recebe (as assinaturas são o contrato; o V2 pode acrescentar, não tirar):
+`S.precioso`, `S.dado(k)`. `S.H` é o teto do andar: o salão aberto até a cumeeira sobe além dele, e a altura de cada ponto é a do `S.telhado`
+(`null` onde há teto; com ele `K.aguas`, `K.caibros`, `K.trave`), com as aberturas do `S.lanternas`; o estrado, degrau a degrau, é o `S.estrados`
+(`[{ x0, z0, x1, z1, y }]`, o alto por último). A receita que desenha as colunas do salão aberto (`K.item`, `K.toma`) tira com elas as traves
+simples que as amarram: as lavradas são dela. O kit que a receita recebe (as assinaturas são o contrato; o V2 pode acrescentar, não tirar):
 
 | Porta | O que faz |
 |---|---|
@@ -134,7 +137,7 @@ O salão do trono de `palacio`, `grande_palacio` e `palacio_colossal`: 14 m de t
 do `S` (x para a direita, z para a porta, o fundo em z = −4,7):
 
 - **`estrado-trono`** 4,0 × 2,7 × 0,45, encostado no fundo, no meio (z −4,7 a −2,0): três degraus de 15 cm na frente (dois pisos de
-  0,30). O corpo e as pessoas sobem andando, sem pulo; quem senta no trono está à altura dele.
+  0,30); os lados são uma borda, que ninguém sobe nem desce. O corpo e as pessoas sobem andando, sem pulo; quem senta no trono está à altura dele.
 - **`trono-estado`** 1,2 × 1,0 (assento a 0,50 do estrado), em cima do estrado, z ≈ −4,1. É o trono do governante: tudo o que hoje
   procura a peça `trono` continua achando (a corte, a audiência, o retrato do lugar).
 - **`coluna`** × 8: duas fileiras em x = ±3,6, em z = −4,0, −1,4, +1,2, +3,8 (a porta de cada lado cai no meio de um vão), sólidas,

@@ -3666,8 +3666,8 @@ float m3scale(float p) {
       for (const [p, e] of [[a, m], [m, b2]]) K.log([p[0], yAt(p[0], p[1]) - 0.05, p[1]], [e[0], yAt(e[0], e[1]) - 0.05, e[1]], 0.08, IDARK); });
   }
   // a hall of a palace open to its rafters — the great hall of the Norse, D-1221 —: the underside of its wing's gable over the room (q:
-  // plan.abertos, Interiors.wingUnder), the walls' faces taken up to it from the eaves, the rafters, the ridge, a tie-beam over each pair
-  // of posts; open under its lanterns (lan), the rafters and the ridge ending at the frame round each
+  // plan.abertos, Interiors.wingUnder), the walls' faces taken up to it from the eaves, the rafters, the ridge (the beams
+  // that tie its posts go with the posts: hallTies); open under its lanterns (lan), the rafters and the ridge ending at the frame round each
   function hallRoof(K, q, r, eave, wall, lan) {
     const ax = q.ao === 'x', i = ax ? 1 : 0, u0 = r[1 - i], u1 = r[3 - i], v0 = r[i], v1 = r[i + 2], vm = (q.r[i] + q.r[i + 2]) / 2; const y = v => G.Interiors.wingUnder(q, ax ? 0 : v, ax ? v : 0); const Pt = (u, h, v) => (ax ? [u, h, v] : [v, h, u]); const yr = y(vm);
     const Vin = ax ? [0, 0, 1] : [1, 0, 0], Uin = ax ? [1, 0, 0] : [0, 0, 1], neg = d => d.map(k => -k); const wd = dim(ICEIL, 0.8); const H = (lan || []).map(l => (ax ? l.r : [l.r[1], l.r[0], l.r[3], l.r[2]])); // (the openings, along the ridge and across it)
@@ -3679,6 +3679,23 @@ float m3scale(float p) {
     if (!K.fine) return;
     K.as('beam', () => { const n = Math.max(2, Math.round((u1 - u0) / 0.8)); for (let k = 0; k <= n; k++) { const u = u0 + 0.06 + (u1 - u0 - 0.12) * k / n, h = H.find(p => u > p[0] - 0.12 && u < p[2] + 0.12); for (const v of [v0, v1]) { const e = h ? (v < vm ? h[1] - 0.09 : h[3] + 0.09) : vm; K.log(Pt(u, y(v) - 0.07, v), Pt(u, y(e) - 0.07, e), 0.055, IDARK); } }
       let a = u0; for (const p of H.slice().sort((p, q2) => p[0] - q2[0])) { K.log(Pt(a, yr - 0.14, vm), Pt(p[0] - 0.05, yr - 0.14, vm), 0.12, IDARK); a = p[2] + 0.05; } K.log(Pt(a, yr - 0.14, vm), Pt(u1, yr - 0.14, vm), 0.12, IDARK); });
+  }
+  // the beams of a hall open to its rafters: its posts tied down the slopes (one long beam through each frame, near the heads of its lower
+  // posts, a collar between its taller ones) and across from row to row, a brace at every joint. Drawn with the posts, not with the
+  // roof: a noble room whose recipe draws the posts (Sala3D's owns) draws their beams too, and these go with them
+  function hallTies(K, plan, l, sem) {
+    for (const q of plan.abertos || []) {
+      const posts = plan.items.filter(i => i.room === q.room && i.lv === l.lv && i.kind === 'coluna' && !(sem && sem(i))); if (posts.length < 4) continue;
+      const ax = q.ao === 'x', U = i => (ax ? i.x : i.z), V = i => (ax ? i.z : i.x), Pt = (u, h, v) => (ax ? [u, h, v] : [v, h, u]), foot = l.y + FLOOR_UP; const roof = v => G.Interiors.wingUnder(q, ax ? 0 : v, ax ? v : 0);
+      const us = [...new Set(posts.map(i => Math.round(U(i) * 20) / 20))].sort((a, c) => a - c), rows = [...new Set(posts.map(i => Math.round(V(i) * 20) / 20))].sort((a, c) => a - c); const lo = Math.min(...posts.map(i => i.h)), hi = Math.max(...posts.map(i => i.h)), W = 0.2, H = 0.26;
+      const beam = (a, b2, wd) => K.bar(a, b2, wd, [0, H, 0], IDARK), du = ax ? [W, 0, 0] : [0, 0, W], dv = ax ? [0, 0, W] : [W, 0, 0]; const yl = foot + lo - 0.45, yh = foot + hi - 0.6; const brace = (a, b2, wd) => K.bar(a, b2, wd.map(k => k * 0.6), [0, 0.12, 0], IDARK);
+      K.as('beam', () => {
+        const top = rows.filter(v => posts.some(i => Math.abs(V(i) - v) < 0.05 && i.h > lo + 1)); const yOf = v => (top.includes(v) ? yh : yl);
+        for (const u of us) { let a = rows[0] - 0.5, b2 = rows[rows.length - 1] + 0.5; while (roof(a) < yl + H && a < rows[0]) a += 0.05; while (roof(b2) < yl + H && b2 > rows[rows.length - 1]) b2 -= 0.05; beam(Pt(u, yl, a), Pt(u, yl, b2), du);
+          if (top.length > 1) beam(Pt(u, yh, top[0]), Pt(u, yh, top[top.length - 1]), du);
+          for (const v of rows) for (const s of [-1, 1]) if (v + s * 0.9 > rows[0] && v + s * 0.9 < rows[rows.length - 1]) brace(Pt(u, yl - 0.75, v + s * 0.2), Pt(u, yl - 0.05, v + s * 0.85), du); }
+        for (const v of rows) for (let k = 1; k < us.length; k++) { const y = yOf(v) - (top.includes(v) ? 0 : H * 0.8); beam(Pt(us[k - 1], y, v), Pt(us[k], y, v), dv); for (const [u, s] of [[us[k - 1], 1], [us[k], -1]]) brace(Pt(u + s * 0.2, y - 0.9, v), Pt(u + s * 1.0, y - 0.05, v), dv); } });
+    }
   }
   // (a storey whose grid has nothing to stand on over the court — no floor, stair nor hatch there: the court is open through it)
   function courtOpenOn(plan, l, c) {
@@ -4142,6 +4159,7 @@ float m3scale(float p) {
           out.item[it.id] = [l.lv, from, g.p.length / 3]; }
         if (it.fire) out.light.push([K.x0 + it.x, K.y0 + l.y + (it.y || 0) + Math.min(it.h, 0.6), K.z0 + it.z, FIRE_K[it.kind] || 0.5]);
       }
+      if (itemsOn && K.fine) hallTies(K, plan, l, o.sem);
       // (a temple's pieces inside its cella — the papyrus columns of the hypostyle hall, the hof's rows of posts —: solid in the
       // plan, marked the form's, and the form paints only the courts' — the god does not see in —: drawn here as the form draws
       // the court's, where the plan stands them)
