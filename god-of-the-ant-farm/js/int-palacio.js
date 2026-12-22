@@ -315,9 +315,9 @@
     // hall's fire of the Norse (the long hearth) and of the first cities (the round one); the court's benches along the sides, the
     // guard before the statues. Each at its own measure from the hall's middle and its back wall: the same hall in the three palaces
     { const k = R.throne, r = rect(k), id = ids[k]; const cu = r2((r[0] + r[2]) / 2);
-      const top = In.ITEMS['estrado-trono'].h, ON = { form: 1, y: top, sobre: 1 };
+      const top = In.ITEMS['estrado-trono'].h, ON = { fixo: 1, y: top, sobre: 1 };
       // (a piece by its middle — du from the hall's middle, z from its back wall — and its size across and down the hall)
-      const at = (kind, du, z, w, d, o, fu, fv) => { const it = P.at(kind, 0, id, [cu + du - w / 2, r[1] + z - d / 2, cu + du + w / 2, r[1] + z + d / 2].map(r2), fu || 0, fu ? 0 : fv || 1, Object.assign({ form: 1 }, o || {})); if (!it) P.errs.push(`sem lugar para: ${In.ITEMS[kind].name} (${du}, ${z})`); return it; };
+      const at = (kind, du, z, w, d, o, fu, fv) => { const it = P.at(kind, 0, id, [cu + du - w / 2, r[1] + z - d / 2, cu + du + w / 2, r[1] + z + d / 2].map(r2), fu || 0, fu ? 0 : fv || 1, Object.assign({ fixo: 1 }, o || {})); if (!it) P.errs.push(`sem lugar para: ${In.ITEMS[kind].name} (${du}, ${z})`); return it; };
       if (!at('estrado-trono', 0, 1.35, 4.0, 2.7) || !at('trono-estado', 0, 0.6, 1.2, 1.0, ON)) return;
       for (const s of [-1, 1]) if (!at('lampadario', s * 1.75, 0.28, 0.45, 0.45, ON)) return;
       // (the Norse's hall open to the rafters: what its posts reach, the underside of its wing's roof over each)
@@ -357,7 +357,7 @@
       // no metre would be left to go by. Its scribes and its strongbox where the walls are free)
       else if (m.fn === 'conselho') {
         const r = rect(m.id), W = r[2] - r[0], wide = W > 5, tl = wide ? 6 : 4, td = wide ? 1.3 : 1.1, tu = wide ? r2((r[0] + r[2]) / 2) : r2(r[2] - 0.15 - td / 2), v0 = r2(r[1] + (wide ? 1.9 : 1.75));
-        const at = (kind, u, v, w, d, fu, fv, hand) => { const it = P.at(kind, lv, id, [u - w / 2, v - d / 2, u + w / 2, v + d / 2].map(r2), fu, fv, { form: 1, hand }); if (!it) P.errs.push(`sem lugar para: ${In.ITEMS[kind].name} (${u}, ${v})`); return it; };
+        const at = (kind, u, v, w, d, fu, fv, hand) => { const it = P.at(kind, lv, id, [u - w / 2, v - d / 2, u + w / 2, v + d / 2].map(r2), fu, fv, { fixo: 1, hand }); if (!it) P.errs.push(`sem lugar para: ${In.ITEMS[kind].name} (${u}, ${v})`); return it; };
         if (!at('mesa-conselho', tu, v0 + tl / 2, td, tl, 1, 0) || !at('cadeira-alta', tu, r2(v0 - 0.35), 0.6, 0.6, 0, 1, 1)) return;
         const n = wide ? 6 : 4, pitch = (tl - 0.2) / n; for (const s of wide ? [-1, 1] : [-1]) for (let q = 0; q < n; q++) if (!at('cadeira-alta', r2(tu + s * (td / 2 + 0.35)), r2(v0 + 0.1 + pitch * (q + 0.5)), 0.6, 0.6, -s, 0)) return;
         const out = td / 2 + 0.7; for (const s of wide ? [-1, 1] : [-1]) { const a = tu + s * out, b = tu + s * (out + 1); P.zone(lv, [r2(Math.min(a, b)), r[1], r2(Math.max(a, b)), r[3]], { aisle: 1 }); }

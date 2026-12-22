@@ -213,7 +213,7 @@
     for (const id of [bAud, bThr, bCon]) { const r = R.rooms[id].r; const a = Math.max(r[0], C[0]), b = Math.min(r[2], C[2]); if (b - a < 2) continue;
       for (const c of winsAlong(a, b, id === bThr ? L / 2 : big || mid ? (a + b) / 2 : undefined, id === bThr ? 2.6 : big || mid ? 1.2 : 0)) win(backW, [c, cut], WIN.tall.w, WIN.tall.h, WIN.tall.s); }
     // (over the portal a high row, its light falling down the nave on the throne; under the Norse's low eaves, either side of the door's head)
-    for (const [du, w, h, s] of NO ? [[-2.6, 0.7, 0.9, 2.9], [-1.6, 0.7, 0.9, 2.9], [1.6, 0.7, 0.9, 2.9], [2.6, 0.7, 0.9, 2.9]] : [-1, 0, 1].map(k => (EG || AZ ? [k * 1.75, 1.0, 1.6, 6.6] : [k * 2.0, 1.3, 1.8, 5.6]))) win(backW, [L / 2 + du, cut], w, h, s);
+    for (const [du, w, h, s] of NO ? [[-2.35, 0.7, 0.9, 2.9], [-1.45, 0.7, 0.9, 2.9], [1.45, 0.7, 0.9, 2.9], [2.35, 0.7, 0.9, 2.9]] : [-1, 0, 1].map(k => (EG || AZ ? [k * 1.75, 1.0, 1.6, 6.6] : [k * 2.0, 1.3, 1.8, 5.6]))) win(backW, [L / 2 + du, cut], w, h, s);
     for (let lv = 0; lv < (two ? 2 : 1); lv++) {
       for (const [side, at] of [['esquerda', lc], ['direita', rc2]]) for (const id of wingRooms[side][lv] || []) { const r = R.rooms[id].r; const a = Math.max(r[1], C[1]), b = Math.min(r[3], C[3]); if (b - a < 2) continue; wins2(sideW[side][lv], lv, a, b, at, 'v', lv ? undefined : (a + b) / 2, lv ? 0 : 1.2); }
       if (big) for (const id of wingRooms.frente[lv] || []) { const r = R.rooms[id].r; const a = Math.max(r[0], C[0]), b = Math.min(r[2], C[2]); if (b - a < 2) continue; wins2(frontW[lv], lv, a, b, fc, 'u', lv ? undefined : (a + b) / 2, lv ? 0 : (id === fVest ? 2.4 : 1.2)); }
