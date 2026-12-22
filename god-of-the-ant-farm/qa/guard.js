@@ -3418,5 +3418,19 @@ for (const [f, L] of Object.entries(src)) L.forEach((t, i) => { if (/^\s*\/\//.t
 // 713. "o estrado se sobe andando, pela frente" (a vitrine, D-1220; regra 125): num prédio com estrado a borda do corpo é o passo da
 // planta (In.BODY.step) — cada degrau de 15 cm se sobe andando, o lado de 45 cm só com o pulo —, a mesma conta que as pessoas do mundo têm
 if (!/ins\.p\.estrados \? G\.Interiors\.BODY\.step \+ 0\.02 : TUNE\.stepUp\) \? 'ledge'/.test((src['avatar.js'] || []).join('\n'))) fails.push('o estrado se sobe andando: a borda do corpo num prédio com estrado não é o passo da planta (In.BODY.step, D-1220)');
+// === a vitrine, a fachada (720–729) ===
+// 720. "o aperto de mão da fachada" (V5, D-1231): o quarteirão deixa de desenhar as peças que a fachada nobre toma, e ela entra, no mesmo
+// quadro — (a) o que ela toma está na assinatura do quarteirão (B3.sig lê o Fachada3D.codigo); (b) o nearGeo avisa na mesma chamada em que
+// desenhou (Fachada3D.desenhou); (c) a massa de uma forma guardada leva a chave do que foi tomado (skip.chave), ou o quarteirão refeito
+// sairia com o desenho de antes; (d) só o build3d.js pergunta pelas portas do quarteirão (skip, nua, codigo, desenhou): outro que lesse
+// desenharia o palácio de um jeito próprio
+{ const bd = (src['build3d.js'] || []).join('\n');
+  if (!/s = \(s \+ G\.Fachada3D\.codigo\(b\) \* 37\) \| 0;/.test(bd)) fails.push('o aperto de mão da fachada: a assinatura do quarteirão (B3.sig) não lê o G.Fachada3D.codigo (D-1231)');
+  if (!/B3\.tops\.set\(b\.id, top\);[^\n]*\n\s*if \(G\.Fachada3D\) G\.Fachada3D\.desenhou\(b\);/.test(bd)) fails.push('o aperto de mão da fachada: o nearGeo não avisa o G.Fachada3D.desenhou de cada prédio que desenhou (D-1231)');
+  if (!/skip \? 'r' \+ \(skip\.chave \|\| ''\) : '-'/.test(bd)) fails.push('o aperto de mão da fachada: a forma guardada não leva na chave o que a fachada tomou (skip.chave, D-1231)');
+  for (const f of files) if (f !== 'build3d.js' && f !== 'fachada3d.js') (src[f] || []).forEach((l, k) => { if (/\bFachada3D\.(skip|nua|codigo|desenhou)\b/.test(l.replace(/(^|\s)\/\/\s.*$/, ''))) fails.push(`o aperto de mão da fachada: ${f}:${k + 1} usa uma porta que é do quarteirão (só o build3d.js, D-1231): ${l.trim().slice(0, 110)}`); }); }
+// 721. "o F é da forma" (V5, D-1232): o que a fachada diz a uma receita vem do risco da forma do prédio — nenhum povo pelo nome no
+// fachada3d.js, nem uma medida de um deles: a planta nova de um palácio muda o F sozinha
+(src['fachada3d.js'] || []).forEach((l, k) => { const m = /'(romano|grego|egipcio|asteca|nordico|classico)'/.exec(l.replace(/(^|\s)\/\/\s.*$/, '')); if (m) fails.push(`o F é da forma: fachada3d.js:${k + 1} conhece o povo «${m[1]}» pelo nome (D-1232)`); });
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);

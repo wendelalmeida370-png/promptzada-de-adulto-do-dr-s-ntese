@@ -20,11 +20,11 @@
     const alto = y1 > 6.2, friso = alto && o.friso !== false; const yC = y1 - 0.42, yD = yC - 0.3, yO = yD - 0.12;
     // (the procession right under the dentils where it clears the windows; where they climb too high, at the height one reads it best, stopped
     // at their frames, a pale course over it)
-    const cabe = Math.min(1, yO - Math.max(6.2, topo)), junto = friso && cabe > 0.7, hF = junto ? cabe : 1, yF = !friso ? yO : junto ? yO - hF : Math.min(6.3, yO - 1.2), yA = alto ? yF - 0.5 : yF, yM = alto ? Math.max(3.6, Math.min(4.4, yA - 1.4)) : yA - 0.32;
+    const cabe = Math.min(1, yO - Math.max(6.2, topo)), junto = friso && cabe > 0.7, hF = junto ? cabe : 1, yF = !friso ? yO : junto ? yO - hF : Math.min(6.3, yO - 1.2), yA = alto ? yF - 0.5 : yF, porta = LADOS.reduce((a, k) => K.vaos(k).reduce((m, v) => (v.y0 < 0.1 && v.y1 < y1 - 2 ? Math.max(m, v.y1 + 0.33) : m), a), 0), yM = alto ? Math.max(3.6, Math.min(porta || 4.4, yA - 0.9)) : yA - 0.32; // (the meander over the doors' frames)
     K.linha('rodape', { y: 0, perfil: 'rodape', sai: 0.07 });
     for (const k of LADOS) { if (S.lados[k].aberto) continue;
       // (each facing runs on behind the band that covers its joint: over a door the band stops at, the wall is whole)
-      K.parede(k, { de: 0.2, ate: 1.42, tile: 'ortostato', sai: 0.045 }); K.parede(k, { de: 1.42, ate: yM + (alto ? 0.31 : 0.34), tile: 'reboco', sai: 0.02 }); if (alto) K.parede(k, { de: yM + 0.31, ate: yO + 0.02, tile: 'marmore', sai: 0.02, cor: '#f6f1e8' });
+      K.parede(k, { de: 0.2, ate: 1.42, tile: 'ortostato', sai: 0.045 }); K.parede(k, { de: 1.42, ate: yM + (alto ? 0.31 : 0.34), tile: 'reboco', sai: 0.02 }); if (alto) K.parede(k, { de: yM + 0.31, ate: yC + 0.1, tile: 'marmore', sai: 0.02, cor: '#f6f1e8' });
       for (const v of K.vaos(k)) if (v.tipo === 'janela') K.moldura(k, v, { trim: 'batente', w: 0.24, sai: 0.075 }); else K.moldura(k, v, { trim: 'batente', w: 0.32, sai: 0.09 }); }
     K.linha('moldura', { y: 1.34, sai: 0.075, perfil: [[0, 0], [0.05, 0.005], [0.075, 0.03, 0.12], [0.075, 0.13, 0.92], [0.06, 0.155], [0, 0.16]] });
     K.linha('meandro', { y: yM, sai: 0.04 });

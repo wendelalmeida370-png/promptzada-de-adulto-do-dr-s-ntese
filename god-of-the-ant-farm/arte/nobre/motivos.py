@@ -271,22 +271,28 @@ def guirlanda(c, p, x0, x1, y, cai, w, parte=None, rng=None):
 
 
 # ------------------------------ the vine ------------------------------
-def gavinha(L, y0, y1, n, seed=5, tipos=('roseta', 'lirio', 'sino', 'margarida', 'palmeta', 'tulipa')):
+def gavinha(L, y0, y1, n, seed=5, tipos=('roseta', 'lirio', 'sino', 'margarida', 'palmeta', 'tulipa'), flor_=1., cheia=False):
     """The scrolling vine with flowers: a stem that swings between two heights, n half turns along L; in each a branch winds into a
     spiral and ends in a flower, no two alike; small curls fill what is left. → a list of (what, data) to draw in any material:
-    'caule' (line, widths), 'bainha' (x, y, angle, size, mirrored), 'flor' (kind, x, y, angle, R), 'folha' (line, widths), 'broto' (x, y, r)."""
+    'caule' (line, widths), 'bainha' (x, y, angle, size, mirrored), 'flor' (kind, x, y, angle, R), 'folha' (line, widths), 'broto' (x, y, r), 'botao' (x, y, r, which)."""
     u = L / n; h = y1 - y0; ym = (y0 + y1) / 2; A = h * .36; out = []; x = np.linspace(-u, L + u, 60 * (n + 2)); f = lambda q: ym - A * np.cos(pi * q / u); stem = np.stack([x, f(x)], 1);
     for i in range(-1, n + 1):
         xa = i * u + u * .30; cx = (i + 1) * u; k = i % n  # (the branch leaves the stem where it climbs, turns the way the stem bends, and winds in the hollow of the next swing)
         d = 1 if i % 2 == 0 else -1; cy = ym - d * h * .11; R = min(u * .42, h * .345); r = np.random.default_rng(seed * 97 + k)
-        a0 = pi - d * .10; giro = -d * (1.30 + .14 * r.random()); E = espiral(cx, cy, R, R * .47, a0, giro, 80); p0 = np.array([xa - u * .02, f(xa - u * .02)]); t0 = np.array([1, (f(xa + .001) - f(xa - .001)) / .002]); t0 /= np.hypot(*t0); e0 = E[1] - E[0]; e0 /= np.hypot(*e0); dd = np.hypot(*(E[0] - p0)); B = bez(p0, p0 + t0 * dd * .45, E[0] - e0 * dd * .45, E[0], 20)
+        a0 = pi - d * .10; giro = -d * ((1.30 if flor_ <= 1 else .98) + .14 * r.random()); E = espiral(cx, cy, R, R * (.47 if flor_ <= 1 else .74), a0, giro, 80); p0 = np.array([xa - u * .02, f(xa - u * .02)]); t0 = np.array([1, (f(xa + .001) - f(xa - .001)) / .002]); t0 /= np.hypot(*t0); e0 = E[1] - E[0]; e0 /= np.hypot(*e0); dd = np.hypot(*(E[0] - p0)); B = bez(p0, p0 + t0 * dd * .45, E[0] - e0 * dd * .45, E[0], 20)
         P = np.vstack([B[:-1], E]); out.append(('caule', P, [h * .030, h * .024, h * .017, h * .012])); out.append(('bainha', p0[0], p0[1], atan2(t0[1], t0[0]), h * .20, d < 0))
-        tp = tipos[k % len(tipos)]; ang = atan2(*(E[-1] - E[-3])[::-1]); out.append(('flor', tp, cx, cy, ang, R * (.50 if tp in ('roseta', 'margarida') else .56)))
+        tp = tipos[k % len(tipos)]; ang = atan2(*(E[-1] - E[-3])[::-1]); out.append(('flor', tp, cx, cy, ang, R * flor_ * (.50 if tp in ('roseta', 'margarida') else .56)))
         # (small curls thrown off the spiral, outward, to the corners the scroll leaves)
         for q, gi, tam in ((.30, d, .20), (.52, d, .24), (.72, d, .17)):
             j = int(q * (len(P) - 1)); T = P[j + 1] - P[j - 1]; T /= np.hypot(*T); g = atan2(T[1], T[0]); r0 = h * tam * .36; C = P[j]; W = np.array([cos(g + d * .9), sin(g + d * .9)]); ce = C + W * h * tam * .62; S = espiral(ce[0], ce[1], r0, r0 * .2, atan2(*(C - ce)[::-1]) + d * .7, d * .95, 36); e1 = S[1] - S[0]; e1 /= np.hypot(*e1); ds = np.hypot(*(S[0] - C)); K = bez(C, C + T * ds * .6, S[0] - e1 * ds * .4, S[0], 12); out.append(('caule', np.vstack([K[:-1], S]), [h * .013, h * .012, h * .008, h * .006])); out.append(('broto', S[-1][0], S[-1][1], h * .012))
         for q, sd, tam in ((.22, 1, .15), (.42, -1, .13), (.62, 1, .12)):
             j = int(q * (len(P) - 1)); T = P[j + 1] - P[j - 1]; g = atan2(T[1], T[0]) - sd * d * .75; l = h * tam; out.append(('folha', poe(bez((0, 0), (l * .3, l * .10 * d * sd), (l * .7, l * .12 * d * sd), (l, -l * .05 * d * sd), 14), P[j][0], P[j][1], g), [l * .05, l * .34, l * .30, l * .01]))
+        if cheia:  # (and from the stem itself, tendrils thrown outward to the corners, each with a bud of its own)
+            for qx, sg, tam in ((1.30, 1, .20), (1.66, 1, .15)):
+                xs = (i + qx) * u; C = np.array([xs, f(xs)]); fora = d if qx > 1 else -d; T = np.array([sg * -1., (f(xs + .001) - f(xs - .001)) / .002 * -sg]); T /= np.hypot(*T); N = np.array([0, float(fora)]); lim = (y1 if fora > 0 else y0); r0 = min(h * tam * .55, abs(lim - C[1]) * .36)
+                if r0 < h * .045: continue
+                ce = C + T * r0 * 1.9 + N * (abs(lim - C[1]) - r0 * 1.25); lado_ = np.sign(T[0] * N[1]); S = espiral(ce[0], ce[1], r0, r0 * .30, atan2(-N[1], 0.) , lado_ * 1.25, 44); e1 = S[1] - S[0]; e1 /= np.hypot(*e1); ds = np.hypot(*(S[0] - C)); K = bez(C, C + T * ds * .5, S[0] - e1 * ds * .5, S[0], 14); out.append(('caule', np.vstack([K[:-1], S]), [h * .020, h * .017, h * .013, h * .010])); out.append(('botao', ce[0], ce[1], r0 * .52, k))
+                for qq, tm in ((.55, .11), (1.1, .10)): j = min(int(qq * 14), 40); PP = np.vstack([K[:-1], S]); Tt = PP[j + 1] - PP[j]; g = atan2(Tt[1], Tt[0]) - lado_ * .8; l = h * tm; out.append(('folha', poe(bez((0, 0), (l * .3, l * .08), (l * .7, l * .08), (l, 0), 12), PP[j][0], PP[j][1], g), [l * .05, l * .36, l * .30, l * .01]))
     return [('caule', stem, h * .036)] + out
 
 

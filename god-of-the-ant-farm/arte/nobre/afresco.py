@@ -20,13 +20,13 @@ def torce(h, w, passo, forca, seed, oit=3):
     return ruido(h, w, passo, seed, oit) * forca, ruido(h, w, passo, seed + 1, oit) * forca
 
 
-def veios(h, w, passo, seed=1, larg=.05, inclina=1, torto=.5, redes=((1., 1.), (.45, .55), (.2, .3)), falha=.6, wy=True):
+def veios(h, w, passo, seed=1, larg=.05, inclina=1, torto=.5, redes=((1., 1.), (.45, .55), (.2, .3)), falha=.6, halo=.14):
     """Veins: the lines where a bent noise crosses nothing — each net finer and fainter than the last, broken where the stone healed.
     inclina: how many times the slab they climb (a whole number: it tiles)."""
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); out = np.zeros((h, w), np.float32)
     for i, (esc, k) in enumerate(redes):
-        p = max(passo * esc, 4); dy, dx = torce(h, w, p * 1.3, p * torto, seed * 7 + i * 5, 4); n = ruido(h, w, p, seed * 11 + i, 2); q = _pega(n, yy + dy, xx + dx + (yy * w / h) * inclina); gy, gx = np.gradient(q); g = np.hypot(gx, gy) + .10 / p
-        lw = larg * p * (.35 + 1.1 * np.clip(ruido(h, w, p * 1.7, seed * 13 + i, 2) + .45, 0, 1.4)); d = np.abs(q) / g; v = np.exp(-(d / np.maximum(lw, .7)) ** 1.25); v += .30 * np.exp(-(d / (lw * 5)) ** 1.0) * (i == 0)
+        p = max(passo * esc, 4); dy, dx = torce(h, w, p * 1.3, p * torto, seed * 7 + i * 5, 4); ey, ex = torce(h, w, max(p * .16, 4), p * .05, seed * 19 + i, 3); dy, dx = dy + ey, dx + ex; n = ruido(h, w, p, seed * 11 + i, 2); q = _pega(n, yy + dy, xx + dx + (yy * w / h) * inclina); gy, gx = np.gradient(q); g = np.hypot(gx, gy) + .10 / p
+        lw = larg * p * (.35 + 1.1 * np.clip(ruido(h, w, p * 1.7, seed * 13 + i, 2) + .45, 0, 1.4)); d = np.abs(q) / g; v = np.exp(-(d / np.maximum(lw, .7)) ** 1.25); v *= .62 + .38 * np.clip(ruido(h, w, max(p * .12, 4), seed * 23 + i, 3) * 2 + .8, 0, 1.2); v += halo * np.exp(-(d / (lw * 5)) ** 1.0) * (i == 0)
         out = np.maximum(out, v * k * np.clip(1 - falha + falha * 2.2 * (ruido(h, w, p * 1.1, seed * 17 + i, 2) + .35), 0, 1))
     return np.clip(out, 0, 1)
 
