@@ -140,11 +140,11 @@ def torno(prof, n, relevo=None, arco=(0, TAU), A=None):
     """A turned shape, high: prof [(r, y)] from the foot up (the outside to the right of the way), n steps round.
     relevo(u, v, ang, y) → metres outward, or (metres, {mask: number}); u metres round at the widest, v metres along the profile."""
     p = np.asarray(prof, float); full = arco[1] - arco[0] >= TAU - 1e-6; a = np.linspace(arco[0], arco[1], n, endpoint=not full); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
-    t = np.gradient(p, axis=0); t = nrm(t); nn = np.stack([t[:, 1], -t[:, 0]], 1); R = p[:, 0].max(); U, V = np.meshgrid(a * R, s, indexing='ij'); d = 0; A = dict(A or {})
+    t = np.gradient(p, axis=0); t = nrm(t); nn = np.stack([t[:, 1], -t[:, 0]], 1); R = p[:, 0].max(); U, V = np.meshgrid(a * R, s, indexing='ij'); d = 0; dr = 0; A = dict(A or {})
     if relevo is not None:
         d = relevo(U, V, U / R, np.broadcast_to(p[:, 1], U.shape))
-        if isinstance(d, tuple): d, B = d; A.update({k: np.broadcast_to(q, U.shape).ravel() for k, q in B.items()})
-    d = np.broadcast_to(np.asarray(d, float), U.shape); r = p[:, 0] + nn[:, 0] * d; y = p[:, 1] + nn[:, 1] * d; P = np.stack([r * np.sin(a)[:, None], np.broadcast_to(y, r.shape), r * np.cos(a)[:, None]], -1); A = {k: np.broadcast_to(q, (P.shape[0] * P.shape[1],)) for k, q in A.items()}
+        if isinstance(d, tuple): d, B = d; B = dict(B); dr = B.pop('raio', 0); A.update({k: np.broadcast_to(q, U.shape).ravel() for k, q in B.items()})  # (raio: straight out from the axis — flutes, whatever the moulding under them does)
+    d = np.broadcast_to(np.asarray(d, float), U.shape); r = p[:, 0] + nn[:, 0] * d + dr; y = p[:, 1] + nn[:, 1] * d; P = np.stack([r * np.sin(a)[:, None], np.broadcast_to(y, r.shape), r * np.cos(a)[:, None]], -1); A = {k: np.broadcast_to(q, (P.shape[0] * P.shape[1],)) for k, q in A.items()}
     return grade(P, fecha_u=full, uv=np.stack([U, V], -1), A=A)
 
 
@@ -446,6 +446,132 @@ def perto(prims, V, r=.01):
     return 1 - passo(0, r, campo(prims, V))
 
 
+def na_pele(prims, pts, fora=0.0, it=14):
+    """Points laid on the clay's skin, each at its nearest place: to draw a line on a cheek (tira(Tubo(na_pele(P, …), r)))."""
+    P = np.asarray(pts, float).copy(); e = 1e-4
+    for _ in range(it): d = campo(prims, P); g = np.stack([(campo(prims, P + v) - d) / e for v in np.eye(3) * e], 1); P -= .8 * (d - fora)[:, None] * g / np.maximum((g * g).sum(1, keepdims=True), .3)
+    return P
+
+
+def altura(prims, X, Y, topo, fundo=0.0, it=44):
+    """The clay seen from +Z as a relief picture: its height over the plane z = fundo at each (X, Y), 0 where there is none."""
+    sh = X.shape; x, y = X.ravel().astype(float), Y.ravel().astype(float); z = np.full(len(x), float(topo)); b = [p.bbox() for p in prims if p.op == 'u']; perto_ = np.zeros(len(x), bool)
+    for lo, hi in b: perto_ |= (x > lo[0] - .012) & (x < hi[0] + .012) & (y > lo[1] - .012) & (y < hi[1] + .012)
+    i = np.nonzero(perto_)[0]; z[~perto_] = fundo
+    for _ in range(it):
+        if not len(i): break
+        d = campo(prims, np.stack([x[i], y[i], z[i]], 1)); z[i] -= d * .62; f = z[i] <= fundo; z[i[f]] = fundo; i = i[~f & (d > 1.5e-4)]
+    return (z - fundo).reshape(sh)
+
+
+def recorte(H, D, w, h, esp, quinas=60, miolo=26, passo_=.0016, verso=True, mascaras=None):
+    """An openwork plate cut from a picture: H its relief (metres) and D how far inside its outline (metres, > 0 inside), both pictures w × h
+    metres (the first row the top), esp thick; its middle at the foot. Returns (high, light): the front's relief, its back the same, a rim; the
+    light one keeps the outline (quinas points) and the shape of the relief (miolo points a side)."""
+    from skimage import measure; from scipy.spatial import Delaunay
+    n, m = H.shape; k = max(1, int(round(passo_ / (w / m)))); X, Y = np.meshgrid((np.arange(0, m, k) + .5) / m * w - w / 2, h - (np.arange(0, n, k) + .5) / n * h, indexing='ij'); at = lambda I, P: le_img(I, P[:, 0] + w / 2, P[:, 1], w, h, False); hh, dd = H[::k, ::k].T, D[::k, ::k].T
+    bo = np.sqrt(np.clip(1 - (1 - np.clip(dd / (esp * .5), 0, 1)) ** 2, 0, 1)); zz = esp / 2 * bo + hh * bo; P = np.stack([X, Y, np.where(dd > 0, zz, 0)], -1); g = grade(P, vira=True, A={q: v[::k, ::k].T.ravel() for q, v in (mascaras or {}).items()}); q = dd.ravel() > -passo_ * .2; g.F = g.F[q[g.F].all(1)]; frente = enxuga(g); tras = frente.move(np.diag([1.0, 1, -1, 1])) if verso else None; alta = junta([frente] + ([tras] if verso else []))
+    out = []; cs = [c for c in measure.find_contours(np.pad(D, 1, constant_values=-1), 0) if len(c) > 24]; L = sum(len(c) for c in cs); pts, seg = [], []
+    for c in cs: c = np.stack([(c[:, 1] - .5) / m * w - w / 2, h - (c[:, 0] - .5) / n * h], 1); a = measure.approximate_polygon(c, .0022); nn = max(6, int(quinas * len(c) / L)); a = reparte(c, nn + 1) if len(a) > nn * 1.3 else a; seg.append((sum(map(len, pts)), len(a) - 1)); pts.append(a[:-1])
+    bor = np.concatenate(pts); gx, gy = np.meshgrid(np.linspace(-w / 2, w / 2, miolo), np.linspace(0, h, max(3, int(miolo * h / w)))); q = np.stack([gx.ravel(), gy.ravel()], 1); q = q[at(D, q) > w / miolo * .42]; P = np.concatenate([bor, q]); T = Delaunay(P).simplices; T = T[at(D, P[T].mean(1)) > 0]; a, b = P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]; cr = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]; T, cr = T[np.abs(cr) > 1e-8], cr[np.abs(cr) > 1e-8]; T = np.where((cr < 0)[:, None], T[:, ::-1], T)
+    z = np.zeros(len(P)); z[len(bor):] = esp / 2 + nd.gaussian_filter(H, 2)[tuple(np.clip(((1 - q[:, 1] / h) * n).astype(int), 0, n - 1) if j == 0 else np.clip(((q[:, 0] / w + .5) * m).astype(int), 0, m - 1) for j in (0, 1))]; z[:len(bor)] = esp * .28; F = Malha(np.concatenate([P, z[:, None]], 1), T, uv=P + [w / 2, 0]); out.append(F)
+    if verso: V = F.V * [1, 1, -1]; out.append(Malha(V, T[:, ::-1], uv=F.uv))
+    leve = Malha(np.concatenate([o.V for o in out]), np.concatenate([o.F + i * len(P) for i, o in enumerate(out)]), uv=np.concatenate([o.uv for o in out]))
+    if verso:  # (the rim between the two faces, its picture the border's own)
+        R = []
+        for i0, k_ in seg: i = np.arange(k_) + i0; j = np.roll(i, -1); R += [np.stack([i, j, j + len(P)], 1), np.stack([i, j + len(P), i + len(P)], 1)]
+        R = np.concatenate(R); nr = np.cross(leve.V[R[:, 1]] - leve.V[R[:, 0]], leve.V[R[:, 2]] - leve.V[R[:, 0]]); c = leve.V[R].mean(1); fora = at(D, c[:, :2] + nrm(nr)[:, :2] * .002) < at(D, c[:, :2] - nrm(nr)[:, :2] * .002); R = np.where(fora[:, None], R, R[:, ::-1]); leve.F = np.concatenate([leve.F, R])
+    return alta, leve
+
+
+def distancia(M, w):
+    """How far inside (> 0) or out (< 0), metres, of a mask picture w metres wide."""
+    k = w / M.shape[1]; return ((nd.distance_transform_edt(M) - nd.distance_transform_edt(~M)) * k).astype(np.float32)
+
+
+def leve_de(alta, tri, voxel=.004, angulo=62, peso=None, suaviza=1):
+    """A light model for a sculpture of many crossing shapes: one skin over them all, then simplified."""
+    r = remalha(alta, voxel, suaviza); r = grandes(r, .004); return decima(r, tri, angulo=angulo, peso=None if peso is None else peso(r.V))
+
+
+def pena(L, w, curva=0.0, arco=.10, n=(26, 7), esp=.0):
+    """A feather along +Y from the origin, facing +Z: its rib, its two vanes a little hollow, its end round; curva bends it sideways (+X) in its
+    plane, arco out of it (−Z at the tip)."""
+    nt, ns = n; t = np.linspace(0, 1, nt); s = np.linspace(-1, 1, ns); la = np.sqrt(np.clip(1 - (np.clip(t - .80, 0, 1) / .20) ** 2, 0, 1)) * (.55 + .45 * passo(0, .35, t)); T, S = np.meshgrid(t, s, indexing='ij'); z = -arco * L * T ** 2 + w * (.17 * np.exp(-(S / .20) ** 2) - .13 * S ** 2) * la[:, None] + w * .02 * np.sin(T * 70 + np.abs(S) * 5) * (np.abs(S) > .25)
+    return grade(np.stack([S * la[:, None] * w / 2 + curva * L * T ** 2, T * L * (1 - .15 * abs(curva)), z], -1), vira=True)
+
+
+def asa(L, prim=9, sec=8, abre=1.15, ini=.15, w=.17, dobra=.35, ondas=3):
+    """A wing in the plane x (out) y (up), its root at the origin, facing +Z, about L tall: long feathers fanned from its arm, two shorter rows over
+    them, scales on the shoulder. A folded or open one by abre (radians between the first and the last feather). Returns the high's meshes."""
+    out = []; br = suave([(0, 0, 0), (.16 * L, .20 * L, .02 * L), (.20 * L, .44 * L, .025 * L), (.10 * L, .62 * L, .01 * L)], 60)  # (the arm's line, feathers hang out of it)
+    for fila, (n, a, b, l0, l1, larg, z) in enumerate(((prim + sec, .02, 1.0, .46, .92, w, 0), (prim + sec - 2, .02, .98, .28, .50, w * .92, .012), (prim + sec - 3, .0, .94, .15, .27, w * .80, .022))):
+        for k in range(n):
+            t = k / (n - 1); q = br[int((a + (b - a) * t) * 59)]; an = ini + abre * (1 - t) ** 1.05 + .10; l = (l0 + (l1 - l0) * t ** 1.3) * L; m = pena(l, larg * L, curva=-dobra * (.35 + .65 * t), arco=.05); m = m.r(rot_z(-an)).t(*(q + [0, 0, z * L + .0016 * k * (L / .4)])); out.append(m)
+    e = varre(redonda(12, .030 * L), br, escala=np.stack([1.15 - .75 * np.linspace(0, 1, 60)] * 2, 1)); e.V[:, 2] += .014 * L; out.append(e)
+    for r in range(4):  # (the scales over the arm)
+        for k in range(12): t = (k + .5 * (r % 2)) / 12; q = br[int(t * 58)]; m = pena(.085 * L, .065 * L, 0, .12, (10, 5)); out.append(m.r(rot_z(-(ini + abre * (1 - t) + .15))).t(*(q + [(-.012 + .012 * r) * L, 0, (.046 - .006 * r) * L])))
+    return out
+
+
+def veste(ys, cx, cz, rx, rz, n=520, rel=None, A=None, fecha=True):
+    """Cloth hung round a body: rings at the heights ys (from the hem up), each an ellipse (cx, cz, rx, rz: a number a ring), carved by
+    rel(ang, y, t) metres outward (the folds), or (metres, {mask}); ang 0 in front (+Z), growing to +X."""
+    ys = np.asarray(ys, float); q = lambda v: np.broadcast_to(np.asarray(v, float), ys.shape); a = np.linspace(-math.pi, math.pi, n, endpoint=False); An, Y = np.meshgrid(a, ys, indexing='ij'); T = np.broadcast_to(np.linspace(0, 1, len(ys)), An.shape); d = np.zeros_like(An); A = dict(A or {})
+    if rel is not None:
+        d = rel(An, Y, T)
+        if isinstance(d, tuple): d, B = d; A.update(B)
+    return grade(np.stack([q(cx) + np.sin(An) * (q(rx) + d), Y, q(cz) + np.cos(An) * (q(rz) + d)], -1), fecha_u=True, A={k: np.broadcast_to(v, An.shape).ravel() for k, v in A.items()})
+
+
+def dobras(ang, n, agudo=.75, fase=0.0):
+    """Folds round a cloth, 0..1: round backs and narrow valleys, no two alike."""
+    a = ang + .23 * np.sin(ang * 3 + fase) / n * 3 + .3 * np.sin(ang * 5 + 1.7 + fase) / n * 2; x = np.abs(((a * n / TAU + fase) % 1) - .5) * 2; k = np.floor(a * n / TAU + fase); alt = .72 + .28 * np.sin(k * 2.4 + fase); return (1 - x ** (1 / agudo)) ** .8 * alt
+
+
+def mecha(C, N, w, alt, onda=.18, fase=0.0, sulcos=2, ponta=.35, n=(30, 13)):
+    """A lock of hair or a tuft, carved: along the line C (points) lying on a skin whose normals are N, w wide, alt thick — broad after its root,
+    grooved, its point curling up and aside (onda: the S it makes, in its own length)."""
+    C = reparte(np.asarray(C, float), n[0]); N = nrm(np.asarray(N, float)); N = N if len(N) == n[0] else nrm(np.stack([np.interp(np.linspace(0, 1, n[0]), np.linspace(0, 1, len(N)), N[:, k]) for k in range(3)], 1)); t = np.linspace(0, 1, n[0]); s = np.linspace(-1, 1, n[1]); L = np.linalg.norm(np.diff(C, axis=0), axis=1).sum()
+    T = nrm(np.gradient(C, axis=0)); B = nrm(np.cross(N, T)); C = C + B * (onda * L * np.sin(t * math.pi * 1.55 + fase) * t)[:, None]; T = nrm(np.gradient(C, axis=0)); B = nrm(np.cross(N, T)); la = (t + .06) ** .45 * np.clip(1 - t, 0, 1) ** .62; la = la / la.max(); Tt, S = np.meshgrid(t, s, indexing='ij'); La = la[:, None]
+    h = alt * La ** .7 * (np.sqrt(np.clip(1 - S * S, 0, 1)) - .30 * (.5 - .5 * np.cos((S + .12 * np.sin(Tt * 4)) * math.pi * (sulcos + 1))) * np.clip(1.25 - Tt, 0, 1)) + alt * ponta * Tt ** 3 * 1.6 - alt * .25 * (1 - Tt) ** 4
+    return grade(C[:, None] + B[:, None] * (S * La * w / 2)[..., None] + N[:, None] * h[..., None])
+
+
+def juba(base, onde, rumo, passo_, L, w, alt, semente=1, mais=.0):
+    """Locks over a skin: base a mesh, onde(V) → how much hair (0..1), rumo(V) → which way it falls (any vector), a lock every passo_ metres
+    ((V) → metres or a number), L, w, alt its size (numbers or functions of the root). The ones nearer the first root lie over the next. → [Malha]."""
+    from scipy import spatial
+    V, Nv = base.V, nrm(base.normais()); val = lambda q, P: q(P) if callable(q) else np.full(len(P), float(q)); rs = np.random.RandomState(semente); idx = np.nonzero(onde(V) > .5)[0]; idx = idx[rs.permutation(len(idx))[:24000]]; pas = val(passo_, V[idx]); tomado = np.zeros(len(idx), bool); kd = spatial.cKDTree(V[idx]); esc = []
+    for i in range(len(idx)):
+        if tomado[i]: continue
+        esc.append(i); tomado[kd.query_ball_point(V[idx[i]], pas[i])] = True
+    P0 = V[idx[esc]]; l, la, al = val(L, P0), val(w, P0), val(alt, P0); kt = spatial.cKDTree(V); n = 14; P = P0.copy(); Cs, Ns = [], []
+    for k in range(n):
+        _, j = kt.query(P, k=8); nn = nrm(Nv[j].mean(1)); q = V[j].mean(1); P = P - nn * ((P - q) * nn).sum(1, keepdims=True); Cs.append(P.copy()); Ns.append(nn); d = rumo(P); d = nrm(d - nn * (d * nn).sum(1, keepdims=True)); P = P + d * (l / (n - 1))[:, None]
+    Cs, Ns = np.stack(Cs, 1), np.stack(Ns, 1); out = []; sg = rs.rand(len(P0)) < .5; va = .85 + .3 * rs.rand(len(P0)); fa = rs.rand(len(P0)) * .6
+    for i in range(len(P0)): out.append(mecha(Cs[i], Ns[i], la[i] * va[i], al[i], onda=(.17 if sg[i] else -.17) * va[i], fase=fa[i] - .3, sulcos=2 if la[i] < .05 else 3))
+    return out
+
+
+def cabeca(orelha=True, forte=0.0):
+    """A calm carved head: the chin at y 0, the crown at .25, facing +Z, the ears at x ± .08; forte 0 a woman's or a youth's, 1 a strong man's.
+    Its hair, its neck (from about (0, .02, −.02), r .045) and what it wears are the sculptor's; pose it with Movido."""
+    g = forte; E = lambda x, y, z, a, b, c, k, R=None: u(Ellipsoid(v3(x, y, z), (a, b, c), R), k); P = [E(0, .150, -.012, .079, .098, .100, 0), E(0, .092, .028, .063 + .004 * g, .088, .066, .03), E(0, .168, .042, .060, .040, .049, .03)]
+    for s in (1, -1): P += [u(RoundCone(v3(.046 * s, .060, .004), v3(.014 * s, .015, .066), .023 + .003 * g, .017 + .003 * g), .03), E(.040 * s, .098, .064, .022, .020, .020, .03)]
+    P += [E(0, .014, .077, .017 + .004 * g, .014, .015, .015), E(0, .060, .081, .027, .024, .020, .016)]
+    for s in (1, -1):
+        P += [u(Tubo([(.010 * s, .136, .0945), (.033 * s, .1435, .0905), (.057 * s, .1335, .066)], [.0050, .0058 + .001 * g, .004]), .012), tira(Ellipsoid(v3(.032 * s, .1235, .0985), (.0185, .0110, .0125)), .011)]
+        c, r = v3(.0318 * s, .1225, .0765), .0165; P.append(u(Sphere(c, r), .0015)); no = lambda x, y, e: c + nrm(np.array([(x - .0318) * s, y - .1225, math.sqrt(max(1e-6, r * r - (x - .0318) ** 2 - (y - .1225) ** 2))])) * (r + e)
+        P += [u(Tubo([no(x, y, .0004) for x, y in ((.0178, .1210), (.0245, .1282), (.0325, .1303), (.0400, .1270), (.0462, .1212))], [.0014, .0024, .0025, .0023, .0014]), .0012), u(Tubo([no(x, y, .0002) for x, y in ((.0178, .1205), (.0250, .1162), (.0325, .1148), (.0400, .1168), (.0462, .1212))], [.0012, .0018, .0019, .0018, .0012]), .0012)]
+    P += [u(RoundCone(v3(0, .148, .0895), v3(0, .090, .1145), .0066, .0092), .014), E(0, .0855, .1160, .0092, .0082, .0092, .006)]
+    for s in (1, -1): P += [u(Sphere(v3(.0102 * s, .0838, .1040), .0074), .006), tira(Sphere(v3(.0052 * s, .0768, .1090), .0028), .002)]
+    P += [u(Tubo([(-.0215, .0552, .0895), (-.0075, .0606, .1010), (0, .0585, .1018), (.0075, .0606, .1010), (.0215, .0552, .0895)], [.0018, .0047, .0043, .0047, .0018]), .003), u(Tubo([(-.0190, .0535, .0895), (0, .0480, .0990), (.0190, .0535, .0895)], [.0020, .0060, .0020]), .003), tira(Tubo([(-.0235, .0553, .0905), (-.0070, .0548, .1040), (0, .0538, .1055), (.0070, .0548, .1040), (.0235, .0553, .0905)], .0012), .0015)]
+    if orelha:
+        for s in (1, -1): P += [E(.0785 * s, .105, -.012, .008, .027, .016, .006, rot_y(.35 * s)), tira(Ellipsoid(v3(.0865 * s, .107, -.007), (.005, .017, .009), rot_y(.35 * s)), .003)]
+    return P
+
+
 # ------------------------------ Blender ------------------------------
 def bl():
     import bpy
@@ -633,7 +759,8 @@ def grava(pecas, lado, mascaras=(), super=2, ao=20, ao_longe=.6, ao_perto=.03, d
     def juntos(kind, tam, am=1, **kw):
         sc.cycles.samples = am; img = imagem(tam); ml, mh = material(img, kind), material(None, kind); [assa(hi[g], lo[g], kind, g, ml, mh, **kw) for g in grupos]; return tira_img(img, tam)
     for o in (*hi.values(), *lo.values()): o.hide_render = True
-    G = lado * super; out = {}; a = juntos('NORMAL', G, normal_space='TANGENT').reshape(lado, super, lado, super, 4); w = (a[..., 3:] > .5).astype(np.float32); n = w.sum((1, 3)); a = ((a[..., :3] * 2 - 1) * w).sum((1, 3)); ok = n[..., 0] > 0; out['N'] = _dilata(nrm(np.where(ok[..., None], a, [0, 0, 1])).astype(np.float32), ok); diz('  relevo: %.0f s' % (time.time() - t0))
+    if lado > 1024: super = 1  # (four times the points of a great picture eat 3 GB: there the samples do the smoothing)
+    G = lado * super; out = {}; a = juntos('NORMAL', G, 1 if super > 1 else 6, normal_space='TANGENT').reshape(lado, super, lado, super, 4); w = (a[..., 3:] > .5).astype(np.float32); n = w.sum((1, 3)); a = ((a[..., :3] * 2 - 1) * w).sum((1, 3)); ok = n[..., 0] > 0; out['N'] = _dilata(nrm(np.where(ok[..., None], a, [0, 0, 1])).astype(np.float32), ok); diz('  relevo: %.0f s' % (time.time() - t0))
     a = juntos('EMIT', lado); okp = a[..., 3] > .5; X = a[..., :3].astype(np.float64); qual = np.clip(np.round(X[..., 0] / D), 0, len(pecas) - 1).astype(int); X[..., 0] -= qual * D; mk = {k: np.zeros((lado, lado), np.float32) for k in ('C', *mascaras)}; NO = np.zeros((lado, lado, 3), np.float32); ID = np.zeros((lado, lado), np.int16)
     for i, p in enumerate(pecas):
         m = okp & (qual == i)
