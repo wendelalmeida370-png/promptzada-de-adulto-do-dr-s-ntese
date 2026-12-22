@@ -3366,5 +3366,29 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
 { const ir = (src['interiors.js'] || []).join('\n'), tw = (src['int-trabalho.js'] || []).join('\n');
   if (!/    axes\(fn\) \{ const m = this\._axes \|\| \(this\._axes = new Map\(\)\); if \(!m\.has\(fn\)\) m\.set\(fn, fn\(In\.kitOn\(bare\(this\)\)\) \|\| null\); return m\.get\(fn\); \},/.test(ir) || !/const bare = P => \(\{ b: P\.b, L: P\.L, rec: P\.rec, tr: P\.tr, T: P\.T, famId: P\.famId \}\);/.test(ir) || !/In\.axesOf = \(fn, o\) => fn\(In\.kitOn\(bare\(o && o\.ip && !o\.rec \? \{ b: o, L: o\.w \* TILE, rec: o\.ip, tr: TRAD\[o\.ip\.c\] \|\| TRAD\.classico \|\| \{\}, T: TYPES\[o\.ip\.t\], famId: o\.ip\.f \} : o\)\)\) \|\| null;/.test(ir)) fails.push('as escolhas do registro: o P.axes do kit não pede as escolhas sobre o registro sozinho (In.kitOn: o id, o lote, o registro, os costumes, o tipo, a família), ou o In.axesOf não faz a mesma conta (F1, D-994)');
   if (!/const X = P\.axes\(tavAxes\);/.test(tw) || !/In\.tavAxes = o => In\.axesOf\(tavAxes, o\);/.test(tw)) fails.push('as escolhas do registro: a taverna não pede as suas pelo P.axes (o tavAxes sobre o registro sozinho), ou a prova não as lê pelo In.axesOf (F1, D-994)'); }
+// 680. "a arte nobre vem em pacotes, do disco" (a vitrine, V1, D-1190): os js/nobre-<povo>.js só o nobre3d.js pede (N.want, pelo
+// Movel3D.script), nunca o index.html; nele e em quem arma as salas nada de rede (fetch, XMLHttpRequest) nem de figura que não abre em
+// todo aparelho (AVIF, KTX2) — o jogo abre do disco e no celular do dono
+{ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); if (/nobre-\w+\.js/.test(html)) fails.push('a arte nobre: o index.html carrega um pacote nobre-<povo>.js (só o G.Nobre3D.want, regra 680)');
+  for (const f of ['nobre3d.js', 'sala3d.js', 'fachada3d.js', 'sala-romano.js', 'sala-grego.js', 'sala-egipcio.js', 'sala-asteca.js', 'sala-nordico.js', 'sala-classico.js']) (src[f] || []).forEach((l, k) => { const c = l.replace(/(^|\s)\/\/\s.*$/, '');
+    if (/\bfetch\s*\(|XMLHttpRequest|avif|ktx2/i.test(c)) fails.push(`a arte nobre: ${f}:${k + 1} pede à rede ou usa uma figura que nem todo aparelho abre (regra 680): ${l.trim().slice(0, 100)}`); });
+  for (const f of files) if (f !== 'nobre3d.js' && !TEXA.test(f)) (src[f] || []).forEach((l, k) => { if (/Nobre3D\.receive\s*\(|\bN\.receive\s*\(/.test(l.replace(/(^|\s)\/\/\s.*$/, ''))) fails.push(`a arte nobre: ${f}:${k + 1} entrega um pacote à mão (só o próprio arquivo do pacote chama o N.receive, regra 680)`); }); }
+// 681. "o material nobre só reflete" (V1, D-1190): o reflexo — o parado ou a fotografia da sala — entra só no brilho (radiance), na
+// força da luz que há no ponto: nada de envMap nem scene.environment (acenderiam a parte difusa: o mármore aceso por dentro numa sala
+// escura), nada no iblIrradiance; e quem arma as salas pede o material pronto ao N.mat, nunca faz um MeshStandardMaterial seu
+{ const nb = (src['nobre3d.js'] || []).map(l => l.replace(/(^|\s)\/\/\s.*$/, '')).join('\n'); if (nb) {
+  if (/\benvMap\b|\.environment\b|iblIrradiance/.test(nb)) fails.push('o material nobre: o nobre3d.js usa o envMap do three.js ou põe o reflexo na parte difusa (regra 681)');
+  if (!/radiance \+= nbT \* nbHz \* nbK\.w;/.test(nb) || !/vec3 nbI0 = irradiance;/.test(nb) || !/nbI0 \* nbP\.r/.test(nb)) fails.push('o material nobre: o reflexo não vai pela luz que há no ponto (regra 681)');
+  for (const f of ['sala3d.js', 'fachada3d.js', 'sala-romano.js', 'sala-grego.js', 'sala-egipcio.js', 'sala-asteca.js', 'sala-nordico.js', 'sala-classico.js']) (src[f] || []).forEach((l, k) => { if (/new\s+[\w.]*Mesh(Standard|Physical)Material/.test(l.replace(/(^|\s)\/\/\s.*$/, ''))) fails.push(`o material nobre: ${f}:${k + 1} faz o seu material físico (só o G.Nobre3D.mat, regra 681)`); });
+// 682. "todo remendo do sombreador acha o seu lugar, ou diz" (V1): só o N.remenda troca pedaços do three.js no material nobre, e o que
+// não acha o lugar é dito e contado em G.modErr (a prova qa/visual/nobre.js n2 tira um pedaço e o vê dito)
+  if ((nb.match(/onBeforeCompile/g) || []).length !== 1 || !/if \(s\.indexOf\(a\) < 0\) \{ nao\(a\); continue; \}/.test(nb) || !/const nao = a => \{ bad\+\+; falha\(/.test(nb)) fails.push('o material nobre: um remendo do sombreador fora do N.remenda, ou que não diz quando não acha o lugar (regra 682)');
+// 683. "a fotografia da sala não mexe na cena" (V1, D-1191): uma face por quadro, sem refazer sombras nem matrizes (quieto), com o alvo,
+// o corte do olho e o céu da cena devolvidos ainda que o desenho falhe
+  if (!/if \(j\.face < 6\) \{ face\(ren, j\); j\.face\+\+; \} else/.test(nb) || !/finally \{ sc\.remove\(ceu\); ren\.setRenderTarget\(rt\); sc\.matrixWorldAutoUpdate = mw; if \(eye\) eye\.value = n0; \}/.test(nb) || /needsUpdate = true;[^\n]*shadow|shadowMap\.needsUpdate = true/.test(nb)) fails.push('a sonda da sala: mais de uma face por quadro, ou a cena não volta como era (regra 683)'); } }
+// 684. "a cor que a noite tira" (V1, D-1193): o peso da noite na cor (gxGr.x) só o ceu3d.js escreve, e num salão nobre com os seus
+// lampadários acesos vale o que o G.Nobre3D.noite diz — em nenhum outro lugar
+{ for (const f of files) if (f !== 'ceu3d.js' && !TEXA.test(f)) (src[f] || []).forEach((l, k) => { if (l.length < 4000 && /gxGr\.value(\.x)?\s*=[^=]/.test(l.replace(/(^|\s)\/\/\s.*$/, ''))) fails.push(`a cor da noite: ${f}:${k + 1} escreve o gxGr (só o ceu3d.js, regra 684)`); });
+  if ((src['nobre3d.js'] || []).length && !/GX\.gxGr\.value\.x = L\.grN \* \(L\.grN > 0 && G\.Nobre3D && G\.Nobre3D\.noite \? G\.Nobre3D\.noite\(\) : 1\);/.test((src['ceu3d.js'] || []).join('\n'))) fails.push('a cor da noite: o ceu3d.js não pergunta ao G.Nobre3D.noite (regra 684)'); }
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
