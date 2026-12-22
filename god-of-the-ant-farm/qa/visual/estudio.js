@@ -2,7 +2,7 @@
 // carregado e o corpo num salão, e que tira fotos a pedido em segundos, relendo do disco o que o ateliê mudou — as receitas
 // (js/sala-<povo>.js, js/sala-<povo>-fora.js), o pacote do povo (js/nobre-<povo>*.js), o js/sala3d.js, o js/nobre3d.js e o js/fachada3d.js — sem abrir o jogo
 // de novo. Parado, não segura a vaga do qa/navegador.sh nem gasta processador: toma a vaga só enquanto desenha. No máximo três
-// estúdios abertos na máquina (o quarto é recusado); sem pedido por 60 min, fecha sozinho e devolve a memória.
+// estúdios abertos na máquina (o quarto é recusado; ESTUDIOS=N muda o teto); sem pedido por 60 min, fecha sozinho e devolve a memória.
 //   node qa/visual/estudio.js abre PASTA --mundo PALCO.json [--jogo PASTA_DO_JOGO] [--q media|alta|ultra] [--dorme MIN]
 //        abre (≈ 1 min; volta quando está pronto; o navegador fica, com o diário em PASTA/estudio.log)
 //   node qa/visual/estudio.js pede PASTA "povo=grego sala=trono hora=10 cams=porta,trono,detalhe:0,1.6,1,0,1.2,-4 tag=a1"
@@ -24,7 +24,7 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const [, , CMD, DIR0, ...REST] = process.argv; const USO = 'uso: node qa/visual/estudio.js abre|pede|folha|roda|estado|fecha PASTA …  (veja o cabeçalho do arquivo)';
 if (!CMD || !DIR0) { console.log(USO); process.exit(2); }
-const DIR = path.resolve(DIR0); const F = n => path.join(DIR, n); const POVOS = ['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico']; const MAX = 3;
+const DIR = path.resolve(DIR0); const F = n => path.join(DIR, n); const POVOS = ['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico']; const MAX = +(process.env.ESTUDIOS || 3);
 const opt = k => { const i = REST.indexOf('--' + k); return i >= 0 ? REST[i + 1] : undefined; };
 const lê = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
 const vivo = pid => { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
