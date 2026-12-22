@@ -262,19 +262,19 @@ CENA_1 = [
     ('cav', 4.06, cv('trote', 15, 'castanho', crina='#3d2a20', cabeca=-.12), gt(capa='ocre', vento=.1, comp=.24, cor='marfim', veste=['saiaC', 'bata', 'louro', 'curto'], lanca=1.15, la=(.34, .22), atras=1, pose=dict(shRp=-.9, elR=1.5))),
     ('cav', 4.60, cv('galope', 17, 'isabel', None, '#f0e6d0', pescoco=.06, cabeca=-.05, cauda=.8), gt(capa='mar', vento=.35, comp=.32, cor='rubro', cor2='marfim', veste=['saiaC', 'bata', 'elmo'], pose=dict(twist=.3, headR=.0, lean=.12, shRp=.6, elR=.5))),
     ('solto', 5.22, cv('passo', 16, 'branco', 'ocre', cabeca=-.05)),
-    ('pe', 5.82, gt(faz='walk', t=.30, sp=1.1, cor='rosa', veste=['saiaC', 'bata', 'rabo'], pose=dict(shRp=.65, elR=.35))),
-    ('pe', 6.16, gt(faz='walk', t=.62, sp=1.0, fem=1, cor='marfim', cor2='marfim', veste=['saiaL', 'bata', 'coque'], leva='hidria', pose=dict(shRp=-1.15, elR=1.0, shLp=-1.0, elL=1.0))),
-    ('pe', 6.56, gt(faz='walk', t=.10, sp=1.0, cor='mar', cor2='marfim', veste=['saiaL', 'bata', 'louro', 'curto'], leva='bandeja', pose=dict(shRp=-1.0, elR=1.05, shLp=-.9, elL=1.1))),
-    ('pe', 6.98, gt(faz='walk', t=.85, sp=1.0, fem=1, cor='rubro', cor2='marfim', veste=['saiaL', 'bata', 'trancas'], leva='ramo', pose=dict(shRp=-1.0, elR=1.2))),
-    ('pe', 7.38, gt(faz='idle', t=.4, cor='marfim', veste=['toga', 'saiaL', 'curto', 'barba'], cabelo='#cfc6b8', leva='cajado', gira=.02, pose=dict(shRp=-.95, elR=.7))),
-    ('pe', 7.76, gt(faz='walk', t=.5, sp=1.0, fem=1, cor='ocre', cor2='marfim', veste=['saiaL', 'bata', 'longo'], leva='hidria', pose=dict(shRp=-.8, elR=1.1, shLp=-.7, elL=1.1))),
+    ('pe', 5.80, gt(faz='walk', t=.30, sp=1.1, cor='rosa', veste=['saiaC', 'bata', 'rabo'], pose=dict(shRp=.65, elR=.35))),
+    ('pe', 6.13, gt(faz='walk', t=.62, sp=1.0, fem=1, cor='marfim', cor2='marfim', veste=['saiaL', 'bata', 'coque'], leva='hidria', pose=dict(shRp=-1.15, elR=1.0, shLp=-1.0, elL=1.0))),
+    ('pe', 6.52, gt(faz='walk', t=.10, sp=1.0, cor='mar', cor2='marfim', veste=['saiaL', 'bata', 'louro', 'curto'], leva='bandeja', pose=dict(shRp=-1.0, elR=1.05, shLp=-.9, elL=1.1))),
+    ('pe', 6.91, gt(faz='walk', t=.85, sp=1.0, fem=1, cor='rubro', cor2='marfim', veste=['saiaL', 'bata', 'trancas'], leva='ramo', pose=dict(shRp=-1.0, elR=1.2))),
+    ('pe', 7.28, gt(faz='idle', t=.4, cor='marfim', veste=['toga', 'saiaL', 'curto', 'barba'], cabelo='#cfc6b8', leva='cajado', gira=.02, pose=dict(shRp=-.95, elR=.7))),
+    ('pe', 7.61, gt(faz='walk', t=.5, sp=1.0, fem=1, cor='ocre', cor2='marfim', veste=['saiaL', 'bata', 'longo'], leva='ramo', pose=dict(shRp=-.8, elR=1.1, shLp=-.7, elL=1.1))),
 ]
 CENA_2 = [
-    ('cav', .36, cv('galope', 21, 'isabel', None, '#efe4cc', cabeca=.10), gt(capa='mar', vento=.55, cor='marfim', veste=['saiaC', 'bata', 'curto'], pose=dict(shRp=-1.5, elR=.5, lean=.18))),
-    ('cav', .96, cv('escoice', 22, 'branco', 'rubro', pescoco=.05, cauda=.8), gt(cor='marfim', cor2='rubro', veste=['saiaC', 'bata', 'elmo', 'barba'], lanca=.25, la=(.34, .30), pose=dict(shRp=-.2, elR=1.6))),
-    ('cav', 1.56, cv('solto', 23, 'castanho', None, '#3a2a22', y=.03, cabeca=.12), gt(capa='ocre', vento=.8, comp=.32, cor='mar', veste=['saiaC', 'bata', 'ondulado'], gira=-.18, pose=dict(lean=.30, neck=-.15))),
-    ('cav', 2.06, cv('canter', 24, 'tordo', 'mar', '#e9e4da', pescoco=.16, cabeca=-.2), gt(cor='rubro', cor2='marfim', veste=['saiaC', 'bata', 'chapeu', 'curto'], pose=dict(lean=-.05, neck=.1))),
-    ('cav', 2.64, cv('trote', 29, 'branco', None, '#caa468', pescoco=.10, cabeca=-.16), gt(capa='rubro', vento=.25, comp=.27, cor='marfim', cor2='ocre', veste=['saiaC', 'bata', 'galea'], lanca=1.35, la=(.36, .20), atras=1, pose=dict(shRp=-1.1, elR=1.3))),
+    ('cav', .67, cv('galope', 21, 'isabel', None, '#efe4cc', cabeca=.10, cauda=.2), gt(capa='mar', vento=.55, cor='marfim', veste=['saiaC', 'bata', 'curto'], pose=dict(shRp=-1.5, elR=.5, lean=.18))),
+    ('cav', 1.18, cv('escoice', 22, 'branco', 'rubro', pescoco=.05, cauda=.8), gt(cor='marfim', cor2='rubro', veste=['saiaC', 'bata', 'elmo', 'barba'], lanca=.25, la=(.34, .30), pose=dict(shRp=-.2, elR=1.6))),
+    ('cav', 1.71, cv('solto', 23, 'castanho', None, '#3a2a22', y=.03, cabeca=.12), gt(capa='ocre', vento=.8, comp=.32, cor='mar', veste=['saiaC', 'bata', 'ondulado'], gira=-.18, pose=dict(lean=.30, neck=-.15))),
+    ('cav', 2.16, cv('canter', 24, 'tordo', 'mar', '#e9e4da', pescoco=.16, cabeca=-.2), gt(cor='rubro', cor2='marfim', veste=['saiaC', 'bata', 'chapeu', 'curto'], pose=dict(lean=-.05, neck=.1))),
+    ('cav', 2.66, cv('trote', 29, 'branco', None, '#caa468', pescoco=.10, cabeca=-.16), gt(capa='rubro', vento=.25, comp=.27, cor='marfim', cor2='ocre', veste=['saiaC', 'bata', 'galea'], lanca=1.35, la=(.36, .20), atras=1, pose=dict(shRp=-1.1, elR=1.3))),
     ('carro', 3.98, cv('escoice', 25, 'baio', crina='#5a3c28', cabeca=.06), cv('canter', 26, 'branco', pescoco=.08, cabeca=-.15, cauda=.7), dict(capa='ocre', cor='rubro', cor2='rubro', cor3='mar', couro='mar')),
     ('pe', 4.72, gt(faz='walk', t=.7, sp=1.0, cor='marfim', cor2='mar', veste=['saiaC', 'bata', 'curto'], leva='ramo', pose=dict(shRp=-1.3, elR=.9))),
     ('pe', 5.12, gt(faz='walk', t=.45, sp=1.0, cor='ocre', cor2='marfim', veste=['saiaL', 'bata', 'louro', 'ondulado'], leva='lira', capa='mar', vento=.0, comp=.20, pose=dict(shRp=-.8, elR=1.35, shLp=-.6, elL=1.5))),
@@ -289,7 +289,10 @@ CENA_2 = [
 def banda(cena, nome):
     def faz(ppm):
         F = Folha(L_FRISO, H_FRISO, 256, 2, seed=30 + len(nome), W=2048, H=int(round(ppm * H_FRISO))); pedra(F, 5, .2); nua = F.c.copy(); g = F.faixa(.050, .952); F.pinta(g, AZUL, .97, .72); F.c *= (1 + ruido(F.ny, F.nx, 60, 7, 3) * .22 * g)[..., None]
-        F.perfil([(0, .010), (.012, .016), (.036, .018), (.050, .010), (.050, .0), (.952, 0), (.952, .010), (.966, .012), (.982, .020), (1.0, .020)]); _cavalgada(cena, F, os.path.join(DIR, 'g-' + nome), nua); acaba(F, .45, .18); return F.assa()
+        F.perfil([(0, .010), (.012, .016), (.036, .018), (.050, .010), (.050, .0), (.952, 0), (.952, .010), (.966, .012), (.982, .020), (1.0, .020)]); z0 = F.z.copy(); _cavalgada(cena, F, os.path.join(DIR, 'g-' + nome), nua)
+        b = 6; dz = F.z - z0; dz = np.abs(dz - np.median(dz[:, 0])); toca = [round(float(dz[:, p].max()) * 1000, 1) for p in (slice(0, b), slice(-b, None))]  # (a hall lays the bands in turn: a figure over an end would be cut in half)
+        if max(toca) > .3: raise SystemExit('%s: uma figura passa da ponta da faixa (mm: %s)' % (nome, toca))
+        acaba(F, .45, .18); return F.assa()
     return faz
 
 
