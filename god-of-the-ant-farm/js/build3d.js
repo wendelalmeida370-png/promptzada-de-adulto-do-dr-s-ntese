@@ -5063,6 +5063,27 @@ float m3scale(float p) {
   B3.insideGroups = () => [...opened.values()].map(o => o.grp).filter(g => g.parent); // (the insides drawn: the flames' lights' pictures of the shadows take only them, D-707)
   // (for the tests: what is drawn open — its leaves' and lids' turns, its cuts)
   B3.opened = () => [...opened.values()].map(o => ({ id: o.b.id, leaves: o.leaves.map(l => +l.cur.toFixed(2)), lids: o.lids.map(l => +l.cur.toFixed(2)), cuts: o.cuts.length, people: o.people || 0, open: o.open ? [...o.open] : [], src: (o.src || []).length }));
+  // is a point of the world under the roof of an inside drawn — the drops of the rain and the flakes stop at a roof (FX3D asks; L-2490): in
+  // the room its shell shuts, under its eaves, never over its court open to the sky; of a ground open to the sky, only in its closed rooms.
+  // The insides open are three at most: a handful of comparisons a drop
+  let dryMemo = [];
+  B3.dryBoxes = function () {
+    const L = TL(); dryMemo.length = 0;
+    for (const o of opened.values()) {
+      const c = o.out.cut, p = o.p, X0 = o.b.x * L, Z0 = o.b.y * L; if (!c) continue; const CP = closedPart(p, o.b);
+      if (CP) { for (const m of CP.rooms) { const l = p.levels.find(q => q.lv === m.lv); if (l) dryMemo.push({ r: [X0 + m.r[0], Z0 + m.r[1], X0 + m.r[2], Z0 + m.r[3]], y: G.Space.plinth(o.b).y0 + l.y + l.h, ct: null, c: null }); } continue; }
+      const k = p.shell.court; const ct = k && !courtCovered(p, k) ? [X0 + k[0], Z0 + k[1], X0 + k[2], Z0 + k[3]] : null;
+      if (c.round) dryMemo.push({ r: [c.at[0] - c.r, c.at[1] - c.r, c.at[0] + c.r, c.at[1] + c.r], y: c.y[1], ct, c: [c.at[0], c.at[1], c.r * c.r] });
+      else dryMemo.push({ r: [c.at[0], c.at[2], c.at[3], c.at[5]], y: c.at[4], ct, c: null });
+    }
+    return dryMemo;
+  };
+  B3.dryAt = function (bx, X, Y, Z) {
+    for (const q of bx) { if (Y > q.y || X < q.r[0] || X > q.r[2] || Z < q.r[1] || Z > q.r[3]) continue;
+      if (q.c && (X - q.c[0]) * (X - q.c[0]) + (Z - q.c[1]) * (Z - q.c[1]) > q.c[2]) continue;
+      if (q.ct && X > q.ct[0] && X < q.ct[2] && Z > q.ct[1] && Z < q.ct[3]) continue; return true; }
+    return false;
+  };
   B3.insideClear = function () { for (const o of opened.values()) dropOpen(o); opened = new Map(); CUTU.n.value = 0; SUNKU.n.value = 0; EYEU.n.value = 0; KEEPU.n.value = 0; B3.flames.length = 0; placeMemo.clear(); };
   B3.insideTick = function (rdt, focus) {
     if (!THREE || !focus || !R3.scene || !R3.mats().inner || !G.Space.plan) return;

@@ -153,7 +153,10 @@
     const cell = (lv, x, z) => { const lg = g.lv[lv]; const i = Math.floor(x / cs), j = Math.floor(z / cs); if (!lg || i < 0 || j < 0 || i >= n || j >= n) return K.OUT; return lg[j * n + i]; };
     // (the storey a height is on, and whether it is within its room's height — the top one up under the roof)
     const top = lvs[lvs.length - 1];
-    const storeyAt = y => { let s = null; for (const l of lvs) if (y >= l.y - 0.02) s = l; return s; };
+    // (the highest storey under the height — but where it has no floor of its own at that place, open to the one below, and the one below's
+    // ceiling is higher still, that one: the throne hall of a palace, as high as the eaves between wings of two storeys, is one room from
+    // its floor to its ceiling, lit by its own windows — its upper half read the storey over it, which has none, and stood black: L-2491)
+    const storeyAt = (y, x, z) => { let s = null; for (const l of lvs) { if (y < l.y - 0.02) break; const c = s && y < s.y + s.h ? cell(l.lv, x, z) : K.FLOOR; if (c !== K.VOID && c !== K.OUT) s = l; } return s; };
     const capOf = l => (l === top ? yhi : l.y + l.h);
     const patches = skyPatches(p, open, court);
     // (the line of sight over a storey's plan, from (x0, z0) to (x1, z1): no wall, no outside cell between — the last cells at
@@ -172,7 +175,7 @@
       // (the lines of sight from this column to each opening's place and each source, once per storey: the same at every height)
       const losP = new Map(), losF = new Map();
       for (let j = 0; j < ny; j++) {
-        const y = ylo + (j + 0.5) * vy; const v = idx(i, j, k); const l = storeyAt(y);
+        const y = ylo + (j + 0.5) * vy; const v = idx(i, j, k); const l = storeyAt(y, x, z);
         if (!l) { kind[v] = 0; continue; }
         const c = cell(l.lv, x, z);
         if (inCourt && !(l.lv > 0 && INSIDE(c))) { kind[v] = 0; continue; }

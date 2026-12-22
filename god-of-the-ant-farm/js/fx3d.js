@@ -494,12 +494,16 @@
       const sp = cold ? 2.2 : 16; const cnt = Math.floor(NR * G.clamp(wr * 1.5, 0.1, 1));
       // (the wind carries the drops: they fall leaning, and drift)
       const w = S.weather; const ws = G.clamp(w.windS || 0, 0, 2); const wx = Math.cos(w.windA || 0) * (0.4 + ws * 1.4), wz = Math.sin(w.windA || 0) * (0.4 + ws * 1.4);
+      // (under the roof of an inside drawn nothing falls: the drop is folded to a point there, its fall kept — Build3D.dryAt, L-2490)
+      const dry = G.Build3D && G.Build3D.dryBoxes ? G.Build3D.dryBoxes() : []; const CX = cam.position.x, CY = cam.position.y - 12, CZ = cam.position.z;
       for (let k = 0; k < NR; k++) {
         let y = rainP[k * 3 + 1] - sp * rdt; if (cold) rainP[k * 3] += Math.sin(t + k) * rdt * 0.4; else { rainP[k * 3] += wx * rdt; rainP[k * 3 + 2] += wz * rdt; }
         if (y < -2 || k >= cnt) { y = 26 + G.VR() * 6; rainP[k * 3] = (G.VR() - 0.5) * 60; rainP[k * 3 + 2] = (G.VR() - 0.5) * 60; if (k >= cnt) y = -50; }
         rainP[k * 3 + 1] = y;
         // (a drop seen in the time of a glance: a streak from where it was a moment ago)
-        if (!cold) { const o = k * 6; rainL[o] = rainP[k * 3]; rainL[o + 1] = y; rainL[o + 2] = rainP[k * 3 + 2]; rainL[o + 3] = rainP[k * 3] - wx * 0.045; rainL[o + 4] = y + sp * 0.045; rainL[o + 5] = rainP[k * 3 + 2] - wz * 0.045; }
+        if (!cold) { const o = k * 6; rainL[o] = rainP[k * 3]; rainL[o + 1] = y; rainL[o + 2] = rainP[k * 3 + 2]; rainL[o + 3] = rainP[k * 3] - wx * 0.045; rainL[o + 4] = y + sp * 0.045; rainL[o + 5] = rainP[k * 3 + 2] - wz * 0.045;
+          if (dry.length && G.Build3D.dryAt(dry, CX + rainL[o], CY + y, CZ + rainL[o + 2])) { rainL[o + 1] = rainL[o + 4] = -60; rainL[o + 3] = rainL[o]; rainL[o + 5] = rainL[o + 2]; } }
+        else if (dry.length && G.Build3D.dryAt(dry, CX + rainP[k * 3], CY + y, CZ + rainP[k * 3 + 2])) rainP[k * 3 + 1] = -3; // (a flake that meets a roof falls again from the sky)
       }
       rain.position.set(cam.position.x, cam.position.y - 12, cam.position.z); rain.geometry.attributes.position.needsUpdate = true;
       if (!cold) { streaks.position.copy(rain.position); streaks.geometry.attributes.position.needsUpdate = true; streaks.geometry.setDrawRange(0, cnt * 2); }

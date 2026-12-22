@@ -20,6 +20,8 @@
 //      rebocada (nenhum tijolo do lado de fora dentro); o mosaico romano na casa rica; a faixa e o friso
 //  l10 a janela sem vidro: o vão de cada janela da casca aberto quando o interior é desenhado (a caixa do recorte em volta do escuro
 //      que se vê de fora), e as venezianas nunca fechadas sobre ela
+//  l11 a sala alta: em cada cômodo fechado, do chão ao teto dele, o meio do cômodo é «dentro» — o salão do trono, que sobe até o
+//      beiral entre alas de dois andares, com a luz das janelas até em cima (a metade de cima ficava fora do volume, preta: L-2491)
 //   node qa/luz.js [mundo]        ONLY=l1,l2 …
 'use strict';
 const path = require('path');
@@ -42,6 +44,10 @@ function cellsOn(g, x0, z0, x1, z1) {
   return out;
 }
 const at = (vol, i, j, k) => ((k * vol.ny + j) * vol.nx + i) * 4;
+// (the storey a height is on at a place: the highest under it — but where it is open to the one below, whose ceiling is higher still, that
+// one: the throne hall of a palace, as high as the eaves, is one room: L-2491)
+function storeyOf(p, x, y, z) { const g = p.grid; const c = l => { const lg = g.lv[l.lv]; const i = Math.floor(x / g.cs), j = Math.floor(z / g.cs); return !lg || i < 0 || j < 0 || i >= g.n || j >= g.n ? C.OUT : lg[j * g.n + i]; };
+  let s = null; for (const l of p.levels.slice().sort((a, b) => a.y - b.y)) { if (y < l.y - 0.02) break; const k = s && y < s.y + s.h ? c(l) : C.FLOOR; if (k !== C.VOID && k !== C.OUT) s = l; } return s; }
 
 if (want('l1')) {
   // ---- l1: the same plan, the same volume
@@ -65,7 +71,7 @@ if (want('l2')) {
       if (v.d1[o + 3] === 0 && v.d1[o + 1] > 0) out0++;
       if (v.d1[o + 3] !== 255 || v.d1[o + 1] === 0) continue;
       // (a voxel of a room with fire: some source of its storey seen from it — the line crosses two wall cells in a row at the most)
-      const x = (i + 0.5) * v.vs, y = v.org[1] + (j + 0.5) * v.vy, z = (k + 0.5) * v.vs; let lv = null; for (const l of p.levels.slice().sort((a2, c2) => a2.y - c2.y)) if (y >= l.y - 0.02) lv = l; if (!lv) continue;
+      const x = (i + 0.5) * v.vs, y = v.org[1] + (j + 0.5) * v.vy, z = (k + 0.5) * v.vs; const lv = storeyOf(p, x, y, z); if (!lv) continue;
       const lg = g.lv[lv.lv]; const cellIn = (q, r) => (q < 0 || r < 0 || q >= g.n || r >= g.n || !lg ? C.OUT : lg[r * g.n + q]);
       if (cellIn(Math.floor(x / g.cs), Math.floor(z / g.cs)) === C.WALL) continue; // (a wall's own voxel: filled from its rooms)
       const top = p.levels.reduce((m2, l) => (l.y > m2.y ? l : m2), p.levels[0]); if (lv !== top && y > lv.y + lv.h) continue; // (a slab's: its nearest room's)
@@ -179,4 +185,16 @@ if (want('l10')) {
 
 { const e = G.modErr || {}; ok('sem erro de módulo', !Object.keys(e).length, JSON.stringify(e)); }
 const er = M.erros(); ok('sem aviso no console', !er.console.length, er.console.slice(0, 3).join(' | '));
+if (want('l11')) {
+  // ---- l11: a room as high as the eaves is lit up to its ceiling, as its lower half is (L-2491)
+  let n = 0, tall = 0; const bad = [], dark = [];
+  for (const [b, p] of planned()) { const v = L.bake(p, [], outerOpen(p)); if (!v) continue;
+    for (const m of p.rooms) { if (m.open) continue; const l = p.levels.find(q => q.lv === m.lv); if (!l) continue; const g = p.grid, lg = g.lv[l.lv]; const x = (m.r[0] + m.r[2]) / 2, z = (m.r[1] + m.r[3]) / 2; const c = lg && lg[Math.floor(z / g.cs) * g.n + Math.floor(x / g.cs)]; if (c !== C.FLOOR) continue; n++;
+      // (how much sky the lower and the upper half of the room's middle have; the storeys over it with no floor there)
+      const over = p.levels.filter(q => q.y > l.y + 0.5 && q.y < l.y + l.h - 0.5); if (!over.length || storeyOf(p, x, l.y + l.h - 0.5, z) !== l) continue; tall++;
+      let lo = 0, loN = 0, hi = 0, hiN = 0, out = 0; for (let y = l.y + 0.6; y < l.y + l.h - 0.3; y += 0.3) { const q = L.sample(v, x, y, z); if (!q || q.dentro < 0.99) { out++; continue; } if (y < over[0].y) { lo += q.ceu; loN++; } else { hi += q.ceu; hiN++; } }
+      const a = loN ? lo / loN : 0, c2 = hiN ? hi / hiN : 0; if (out) bad.push(`${b.type}#${b.id} ${m.fn} (${out} alturas fora)`); if (a > 0.001 && c2 < a * 0.2) dark.push(`${b.type}#${b.id} ${m.fn} (${a.toFixed(4)} embaixo, ${c2.toFixed(4)} em cima)`); } }
+  ok('l11 a sala alta é «dentro» do chão ao teto, com o céu das janelas até em cima', n > 300 && tall > 0 && !bad.length && !dark.length, `${n} cômodos, ${tall} mais altos que um andar${bad.length ? '; fora do volume: ' + bad.slice(0, 5).join(', ') : ''}${dark.length ? '; no escuro em cima: ' + dark.slice(0, 5).join(', ') : ''}`);
+}
+
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU'); process.exit(fails.length ? 1 : 0);
