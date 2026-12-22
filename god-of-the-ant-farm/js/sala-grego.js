@@ -73,7 +73,7 @@
     const xs = S.colunas.map(c => Math.abs(c.x)).filter(x => x > 1); const nx = xs.length ? Math.min(...xs) - 0.62 : 3.1; const z0 = e ? e.z1 + 0.12 : (t ? t.z + t.d / 2 + 0.7 : -D + 1); chao(S, K, [-nx, z0, nx, D - 0.35], [0, (z0 + D - 0.35) / 2]);
     K.fachos();
   }
-  function conselho(S, K) { const y1 = teto(S, K); paredes(S, K, y1, { friso: false }); pecas(S, K); const W = S.W / 2, D = S.D / 2; chao(S, K, [-W + 0.5, -D + 0.5, W - 0.5, D - 0.5], null); K.fachos({ k: 0.8 }); }
-  function audiencia(S, K) { const y1 = teto(S, K); paredes(S, K, y1, { friso: false }); pecas(S, K); const W = S.W / 2, D = S.D / 2; chao(S, K, [-W + 0.6, -D + 0.6, W - 0.6, D - 0.6], [0, 0]); K.fachos({ k: 0.8 }); }
+  function conselho(S, K) { const y1 = teto(S, K); paredes(S, K, y1, {}); pecas(S, K); const W = S.W / 2, D = S.D / 2; chao(S, K, [-W + 0.5, -D + 0.5, W - 0.5, D - 0.5], null); K.fachos({ k: 0.8 }); }
+  function audiencia(S, K) { const y1 = teto(S, K); paredes(S, K, y1, {}); pecas(S, K); const W = S.W / 2, D = S.D / 2; chao(S, K, [-W + 0.6, -D + 0.6, W - 0.6, D - 0.6], [0, 0]); K.fachos({ k: 0.8 }); }
   Sa.estilo('grego', { trono, conselho, audiencia });
 })(window.G);
