@@ -169,7 +169,8 @@ Pronto quando: as plantas dos seis povos nos três tamanhos passam no validador 
   a fachada nobre (o pórtico, as colunas, o frontão, a escadaria, as portas, as estátuas) no lugar da massa do quarteirão
   (os cortes do `build3d.js` tiram a de antes), com dois níveis; de longe, a de hoje. `F` é o quadro de fora: os lados para
   fora, as aberturas, as colunas da forma, a escadaria, os beirais e as empenas, os corpos do prédio.
-  O que `F` traz está dito no topo do `Fa.fora` (`js/fachada3d.js`): `F.lados` com os nomes em `F.corpo`, `F.patio` e `F.podio` (servem
+  O que `F` traz está dito no topo do `Fa.fora` (`js/fachada3d.js`): `F.lados` com os nomes em `F.corpo`, `F.patio`, `F.podio` e `F.volta` (as paredes
+  todas: uma linha que dá a volta é pedida uma vez só, com ela, ou as quinas não se acham; servem
   no `K.parede`, `K.linha` e `K.moldura` como os lados de uma sala), `F.colunas`, `F.degraus`, `F.portais`, `F.telhados`, `F.empenas`,
   `F.frontao`, `F.cornijas`, `F.entablamentos`, `F.itens`, `F.roupa`, `F.els`. **O que a receita desenha no lugar da peça de hoje, ela
   toma** (`K.toma(F.colunas)`, `K.toma(F.roupa)`…); o que não toma continua. Quem reveste as paredes toma a `F.roupa` (os caixilhos de

@@ -36,13 +36,13 @@
   //   F.lados: { name: { len, o, u, n, h, y, vaos, viz, cantos } } — a flat face each, u left to right for who looks at it, n out, y its foot,
   //     cantos −1 a corner that comes out, 1 one that goes in —: 'fundo', 'esq', 'dir', 'frente' (or 'frente-esq', 'frente-dir' either side of a
   //     court open to the street), the court's own: 'patio-fundo', 'patio-esq', 'patio-dir', 'patio-frente'; the podium's: 'podio-fundo' ...;
-  //     F.corpo, F.patio, F.podio: their names, in order round;
+  //     F.corpo, F.patio, F.podio: their names, in order round; F.volta: the walls' all (what goes all round, asked for once with them);
   //   a vao: { tipo: 'janela' | 'porta' | 'vao', u0, u1, y0, y1 (from the face's foot), rua, id }; visto: the plain drawing shows it — a court's
   //     door of a side wing it does not: the wall is whole there till the inside is drawn —, pintada: only painted on the wall, K.toma(v) takes it;
   //   F.colunas [{ id, x, y, z, r, h }]; F.degraus [{ id, x0, x1, z0, z1, y }], F.escada { x0, x1, z0, z1, h, ids }; F.portais [{ id, x, y, z, w, h, n }];
   //   F.telhados [{ id, ala, ao: 'x' | 'z', x0, x1, z0, z1, y0, y1, ov, quatro }], F.empenas [{ n, c, y, w, h, de }] their gables, F.frontao the one
   //     over the columns; F.cornijas, F.entablamentos (over the columns), F.parapeitos, F.torres, F.mastros, F.itens (what stands in the courts: the fountain, the trees, the statues, the fires);
-  //   F.roupa: the plain dress of the walls (the windows' frames and sills, the plinth's band), F.els: every piece of the form { id, k, x0 … };
+  //   F.roupa: the plain dress of the walls (the windows' frames and sills, the plinth's band, the bands painted round), F.els: every piece of the form { id, k, x0 … };
   //   F.longe: the second level (the front from afar), F.b, F.povo, F.tipo, F.id, F.W, F.D, F.alto, F.tem, F.precioso, F.rico, F.dado: as S's. Pure)
   const DIRV = { frente: [0, 1], fundo: [0, -1], direita: [1, 0], esquerda: [-1, 0] };
   const caixa = (e, cx) => { // (an element's box in the frame: its rect, its circle, its points)
@@ -89,6 +89,7 @@
     { const p = R.podium, q = contorno([p]); for (const f of q) { const k = 'podio-' + (f.n[1] < 0 ? 'fundo' : f.n[1] > 0 ? 'frente' : f.n[0] < 0 ? 'esq' : 'dir'); const V = F.lados[k] = face(f, c, 0, Hp); V.lado = k; F.podio.push(k); } liga(F.lados, F.podio); }
     // (in order round, left to right for who walks about it: each the next one's neighbour)
     const ordena = a => { const out = [], fica = new Set(a); for (const k0 of a) { let k = k0; while (fica.has(k)) { fica.delete(k); out.push(k); k = F.lados[k].viz[1]; } } return out; }; F.corpo = ordena(F.corpo); F.patio = ordena(F.patio); F.podio = ordena(F.podio);
+    F.volta = [...F.corpo, ...F.patio]; // (a line that goes all round is asked for once with these: its corners are mitred only between the faces of one call)
     // ---- the openings: the risk's own — the plan's —, each on the face it is cut in
     const pint = q => q.k === 'janelas' || q.k === 'porta';
     for (const w of R.walls) for (const o of w.ops || []) { const along = Math.abs(w.a[1] - w.b[1]) < 1e-6; const p = [o.p[0] - c, o.p[1] - c];
@@ -110,6 +111,8 @@
     F.cornijas = F.els.filter(q => q.k === 'bloco' && perto(q.y0, R.eave) && wings.some(w => q.x0 + c <= w[0] && q.z0 + c <= w[1] && q.x1 + c >= w[2] && q.z1 + c >= w[3]));
     // (what lies on the columns, and the balustrades between them; the crests, the shields and the rest are in F.els)
     F.entablamentos = F.els.filter(q => q.k === 'bloco' && F.colunas.some(k => perto(q.y0, k.y + k.h) && k.x > q.x0 && k.x < q.x1 && k.z > q.z0 - 0.6 && k.z < q.z1 + 0.6)); F.parapeitos = F.els.filter(q => q.k === 'bloco' && !q.ala && !q.e.piso && !q.e.degrau && perto(q.y0, Hp) && q.y1 - q.y0 < 1.3 && Math.min(q.x1 - q.x0, q.z1 - q.z0) < 0.45 && Math.max(q.x1 - q.x0, q.z1 - q.z0) > 0.8);
+    // (the bands painted round the wings and the podium go with the walls' dress)
+    F.roupa.ids = ['roupa', ...F.els.filter(q => q.k === 'faixa' && [...wings, R.podium].some(w => q.e.r && w.every((v, i) => Math.abs(v - q.e.r[i]) < 0.12))).map(q => q.id)];
     // (what stands in the courts, by its pieces: the ones of the form on the same spot)
     const dono = r => F.els.filter(q => !q.ala && !q.e.degrau && !q.e.piso && !q.e.palacio && q.k !== 'faixa' && q.x0 + c > r[0] - 0.4 && q.x1 + c < r[2] + 0.4 && q.z0 + c > r[1] - 0.4 && q.z1 + c < r[3] + 0.4 && q.x1 - q.x0 < r[2] - r[0] + 0.9).map(q => q.id);
     const poe = (kind, r, h) => { if (kind !== 'torre') F.itens.push({ id: 'i' + F.itens.length, ids: dono(r), kind, x: r3((r[0] + r[2]) / 2 - c), y: Hp, z: r3((r[1] + r[3]) / 2 - c), ry: 0, w: r3(r[2] - r[0]), d: r3(r[3] - r[1]), h, it: {} }); };
@@ -133,7 +136,10 @@
   Fa.comeca = function (b, o) {
     const rec = Sa.receita(Sa.povoDe(b), 'fora'), F = rec && Fa.fora(b); if (!F) return null; o = o || {};
     const a = Sa.obra(F.povo, F, o), f = Sa.obra(F.povo, F, o); const K = a.K; K.toma = it => { if (it) for (const id of Array.isArray(it) ? it.flatMap(q => q.ids || [q.id]) : it.ids || [it.id]) if (id) a.toma.add(id); return true; };
-    K.folha = (nome, q) => f.K.modelo(nome, q); K.folhas = f.K; F.longe = (o.lod | 0) > 0; if (F.longe) { longe(K, F.povo); longe(f.K, F.povo); } rec(F, K); return { F, obras: [a, f], toma: a.toma };
+    K.folha = (nome, q) => f.K.modelo(nome, q); K.folhas = f.K;
+    // (a facing goes on to its neighbour's round a corner that comes out, its own end closing it: the kit's were made for a room, whose corners all go in)
+    const parede = K.parede; K.parede = (l, q) => { q = q || {}; const V = typeof l === 'string' ? F.lados[l] : l, sai = q.sai === undefined ? 0.02 : q.sai; if (!V || q.trim || sai < 0.006) return parede(l, q); if (q.u1 !== undefined || V.cantos[1] !== -1 || !V.viz[1]) return parede(l, q); return parede(l, Object.assign({}, q, { u1: V.len / 2 + sai })); };
+    F.longe = (o.lod | 0) > 0; if (F.longe) { longe(K, F.povo); longe(f.K, F.povo); } rec(F, K); return { F, obras: [a, f], toma: a.toma };
   };
   // (what the chunk leaves out: the form's pieces by their place in its list, a colonnade's columns one by one; the walls' dress)
   function tira(F, toma) {
