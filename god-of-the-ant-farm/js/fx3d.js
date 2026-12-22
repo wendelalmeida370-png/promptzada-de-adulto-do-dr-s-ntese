@@ -306,7 +306,7 @@
   const lampsOf = q => G.clamp(q && Number.isFinite(q.lights) ? q.lights | 0 : 2, 0, 6);
   const FIRE = [1, 0.54, 0.23], TORCH = [1, 0.63, 0.29], HEARTH = [1, 0.66, 0.36], CANDLE = [1, 0.76, 0.46];
   // (the houses whose windows the night lights, and how bright their doorways are)
-  const LIT = { hut: 0.8, house: 1, sobrado: 1, insula: 1, quarteirao: 1, barraco: 0.5, taverna: 1.5, workshop: 0.8, forja: 1.3, olaria: 0.8, temple: 1.1, palacio: 1.3, paco: 1.2, administracao: 0.8, biblioteca: 0.8, cadeia: 0.6, quartel: 0.8, banhos: 0.9 };
+  const LIT = { hut: 0.8, house: 1, sobrado: 1, insula: 1, quarteirao: 1, barraco: 0.5, taverna: 1.5, workshop: 0.8, forja: 1.3, olaria: 0.8, temple: 1.1, palacio: 1.3, grande_palacio: 1.4, palacio_colossal: 1.5, paco: 1.2, administracao: 0.8, biblioteca: 0.8, cadeia: 0.6, quartel: 0.8, banhos: 0.9 };
   // (a real light falls off as the painted one does — with the square of the distance — and is as bright as it two metres
   // off: a flame handed from the painted light to a lamp, or back, keeps the size of its pool; a campfire lights the ring
   // round it, not the square beyond)
@@ -508,10 +508,16 @@
       // (and embers: slower, redder, drifting up high on the warm air before they go out)
       for (let k = every('ce' + b.id, 1.6, rdt); k > 0; k--) spawn(PG, { x: X + G.vrr(-0.25, 0.25), y: gY + 0.2, z: Z + G.vrr(-0.25, 0.25), vx: G.vrr(-0.15, 0.15), vy: G.vrr(0.6, 1.2), vz: G.vrr(-0.15, 0.15), life: G.vrr(1.8, 3.2), s0: 0.06, s1: 0.025, c: [1, 0.42, 0.1], a: 1, sh: 1, drag: 0.25, wob: 0.7 });
     }
+    // (the bowls that burn by a palace's door at night — Fachada3D.flames, D-1285 —: a bed of embers and its tongues, sparks, a thread of
+    // smoke, and one light that reaches the front over them)
+    embN = 0; for (const q of (G.Fachada3D && G.Fachada3D.flames) || []) { if (n >= MAXF - 12) break; const { x, y, z, lt } = q; n = leito(n, x, y, z, lt, q.seed, t);
+      src.push([13 / (1 + near2(x, z) / 300), q.key, x, y + lt.alto, z, 13, 25, FIRE, 0.12]);
+      for (let k = every('es' + q.key, 3.2, rdt); k > 0; k--) spawn(PG, { x: x + G.vrr(-0.5, 0.5) * lt.r, y: y + lt.alto * 0.4, z: z + G.vrr(-0.5, 0.5) * lt.r, vx: G.vrr(-0.25, 0.25), vy: G.vrr(1.2, 2.6), vz: G.vrr(-0.25, 0.25), life: G.vrr(0.8, 1.7), s0: 0.07, s1: 0.02, c: [1, 0.68, 0.28], a: 1, sh: 1, drag: 0.5, wob: 1 });
+      for (let k = every('ek' + q.key, 0.7, rdt); k > 0; k--) spawn(PA, { x, y: y + lt.alto * 1.1, z, vy: G.vrr(0.9, 1.5), life: G.vrr(2.4, 3.8), s0: 0.25, s1: 1.5, c: [0.55, 0.53, 0.52], a: 0.16, drag: 0.4, fade: 1 }); }
     // (the small flames the others hand over: torches and lanterns in people's hands, the lamps of carts and taverns, the
     // fires of camps and pyres, the hearths of the houses drawn open round the body — each a flame, a spark now and then,
     // and the nearest one lights round it)
-    F3.torches = 0; let ti = 0; embN = 0;
+    F3.torches = 0; let ti = 0;
     const inB = G.Possess && G.Possess.body && G.Possess.body() ? G.Possess.body().inside || 0 : 0;
     for (const fs of [G.People3D && G.People3D.flames, G.Things3D && G.Things3D.flames, G.Build3D && G.Build3D.flames]) if (fs) for (const q of fs) {
       // (a light of an inside burns a flame of its own size — the source's chama, G.Luz3D.LAMPS: the lantern's candle, the lamp of the north,

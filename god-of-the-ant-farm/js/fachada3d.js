@@ -11,7 +11,8 @@
 //   · fora(F, K): K the Sala3D's kit over F.lados, and two doors
 //     more — K.toma(x) takes a piece of the plain drawing away
 //     (whatever of F has an id), K.folha(nome, q) is a model that
-//     is gone while the inside is drawn (it turns its own leaves);
+//     is gone while the inside is drawn (it turns its own leaves),
+//     K.fogo(p, q) the rim of a bowl that burns by the door at night;
 //   · Fa.tick(rdt, focus): the ones near the eye made, a slice of
 //     work a frame, the ones gone far given back (build3d.js asks);
 //   · Fa.skip / Fa.nua / Fa.codigo / Fa.desenhou: the town's chunk
@@ -137,6 +138,8 @@
     const rec = Sa.receita(Sa.povoDe(b), 'fora'), F = rec && Fa.fora(b); if (!F) return null; o = o || {};
     const a = Sa.obra(F.povo, F, o), f = Sa.obra(F.povo, F, o); const K = a.K; K.toma = it => { if (it) for (const id of Array.isArray(it) ? it.flatMap(q => q.ids || [q.id]) : it.ids || [it.id]) if (id) a.toma.add(id); return true; };
     K.folha = (nome, q) => f.K.modelo(nome, q); K.folhas = f.K;
+    // (a fire that stands outside, in a bowl the recipe drew — p: the middle of its rim; r: the bowl's radius; alto: how high it burns —: Fa.arde says when)
+    a.fogos = []; K.fogo = (p, q) => { q = q || {}; a.fogos.push({ p: [p[0], p[1], p[2]], r: q.r || 0.3, alto: q.alto || 0.8 }); return true; };
     // (a facing goes on to its neighbour's round a corner that comes out, its own end closing it: the kit's were made for a room, whose corners all go in)
     const parede = K.parede; K.parede = (l, q) => { q = q || {}; const V = typeof l === 'string' ? F.lados[l] : l, sai = q.sai === undefined ? 0.02 : q.sai; if (!V || q.trim || sai < 0.006) return parede(l, q); if (q.u1 !== undefined || V.cantos[1] !== -1 || !V.viz[1]) return parede(l, q); return parede(l, Object.assign({}, q, { u1: V.len / 2 + sai })); };
     F.longe = (o.lod | 0) > 0; if (F.longe) { longe(K, F.povo); longe(f.K, F.povo); } rec(F, K); return { F, obras: [a, f], toma: a.toma };
@@ -185,8 +188,17 @@
   const sigDe = o => Sa.sigOf(o.b) + '|' + G.Build3D.formSide(o.b, G.Build3D.shellOf(o.b)) + '|' + o.b.w + '|' + o.nivel;
   const deve = o => { const sig = sigDe(o); if (o.erro === sig) return false; if (o.novo && o.novo.sig === sig) return !o.novo.inteira; return !o.atual || o.atual.sig !== sig; };
   function vivo(o) { const s = o.atual; if (!s) return; if (s.obras[1].grp) s.obras[1].grp.visible = !G.Build3D.isOpen(o.b.id); }
+  // ------------------------------ the fires by the door ------------------------------
+  // (a bowl the recipe stood by the flight burns as the hall's brazier of state does — the wood the people has, G.Atmos.luzPeca — in the dark
+  // hours, with someone awake in the palace to feed it, G.Atmos.lit: D-1285. Fa.flames: the ones burning now, in the world, for FX3D)
+  Fa.flames = []; Fa.ESCURO = 0.22;
+  Fa.arde = b => { const A = G.Atmos; return !!(A && G.Render && G.Render.nightness() > Fa.ESCURO && A.lit(b) && A.luzPeca(b, 'braseiro-estado')); };
+  function fogos() {
+    Fa.flames.length = 0; for (const o of VIDA.values()) { const s = o.atual, L = s ? s.obras[0].fogos : null; if (!L || !L.length || !Fa.arde(o.b)) continue; const F = s.F, c = Math.cos(F.yaw), n = Math.sin(F.yaw);
+      L.forEach((q, i) => Fa.flames.push({ key: 'e' + o.b.id + ':' + i, seed: o.b.id * 7 + i, x: F.o[0] + q.p[0] * c + q.p[2] * n, y: F.o[1] + q.p[1], z: F.o[2] - q.p[0] * n + q.p[2] * c, lt: { r: q.r, w: q.r * 2, d: q.r * 2, ry: 0, n: 10, alto: q.alto } })); }
+  }
   Fa.tick = function (rdt, focus, cheio) {
-    const R3 = G.Realm; if (!TR() || !focus || !Sa || !G.Nobre3D || (!VIDA.size && (Fa.off || !G.Nobre3D.on()))) return;
+    Fa.flames.length = 0; const R3 = G.Realm; if (!TR() || !focus || !Sa || !G.Nobre3D || (!VIDA.size && (Fa.off || !G.Nobre3D.on()))) return;
     const S = G.S, T = G.Space.TILE, cam = R3.camera && R3.camera(); const X = cam ? cam.position.x : focus.X, Z = cam ? cam.position.z : focus.Z; const dist = b => Math.hypot(Math.max(b.x * T - X, 0, X - (b.x + b.w) * T), Math.max(b.y * T - Z, 0, Z - (b.y + b.h) * T));
     passo -= rdt || 0; if (passo <= 0) { passo = Fa.OLHA; perto = []; for (const b of S.buildings.values()) { if (b.w < 5 || !b.built) continue; const d = dist(b); if (d < (VIDA.has(b.id) && !VIDA.get(b.id).sai ? Fa.LONGE : Fa.PERTO) && nobre(b)) perto.push([d - (VIDA.has(b.id) ? 6 : 0), b]); }
       perto.sort((p, q) => p[0] - q[0] || p[1].id - q[1].id); perto = perto.slice(0, Fa.MAX).map(q => q[1]); }
@@ -198,9 +210,10 @@
     for (const b of perto) { if (!nobre(b)) continue; let o = VIDA.get(b.id); const pronto = G.Nobre3D.want(Sa.povoDe(b)); if (!o) { if (!pronto) continue; VIDA.set(b.id, o = { b, atual: null, novo: null, sai: 0, erro: null, nivel: 1 }); }
       const d = dist(b); if (d < Fa.NIVEL[0]) o.nivel = 0; else if (d > Fa.NIVEL[1]) o.nivel = 1;
       if (pronto && !feitoJa && deve(o)) { faz(o); feitoJa = true; } vivo(o); if (o.atual) for (const ob of o.atual.obras) ob.quadro(rdt || 0, o.nivel === 0); }
+    fogos();
   };
   // (all of it given back at once: another world, the god's view, the insides thrown away — the chunks are drawn again whole by their signature)
-  Fa.clear = function () { for (const o of [...VIDA.values()]) fora(o); VIDA.clear(); pede = new Map(); feito = new Map(); vez++; passo = 0; perto = []; };
+  Fa.clear = function () { for (const o of [...VIDA.values()]) fora(o); VIDA.clear(); Fa.flames.length = 0; pede = new Map(); feito = new Map(); vez++; passo = 0; perto = []; };
   // (is a front being made, or waiting for its chunk — for who waits to look: the studio, the proofs)
   Fa.busy = () => { for (const b of perto) if (nobre(b)) { const o = VIDA.get(b.id); if (!o) return true; if (o.novo || deve(o)) return true; } for (const o of VIDA.values()) if (o.sai) return true; return false; };
   Fa.info = () => [...VIDA.values()].map(o => ({ id: o.b.id, povo: Sa.povoDe(o.b), nivel: o.nivel, mostra: !!o.atual, falta_fazer: o.novo ? o.novo.obras.reduce((a, q) => a + q.fila.length, 0) + (o.novo.inteira ? 0 : 1) : 0, espera: !!(o.novo && o.novo.inteira), erro: o.erro, sai: o.sai, chave: o.atual ? o.atual.tira.chave : null, tri: o.atual ? Math.round(o.atual.obras.reduce((a, q) => a + q.custo.tri, 0)) : 0, chamadas: o.atual ? o.atual.obras.reduce((a, q) => a + q.custo.chamadas, 0) : 0, falta: o.atual ? [...o.atual.obras[0].falta, ...o.atual.obras[1].falta] : [], fatia: o.atual ? Math.max(...o.atual.obras.map(q => q.fatia)) : 0 }));

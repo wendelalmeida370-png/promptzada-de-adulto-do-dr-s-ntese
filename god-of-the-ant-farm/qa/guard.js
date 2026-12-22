@@ -3480,5 +3480,10 @@ if (!/ins\.p\.estrados \? G\.Interiors\.BODY\.step \+ 0\.02 : TUNE\.stepUp\) \? 
   const b3 = (src['build3d.js'] || []).join('\n'), sa = (src['sala3d.js'] || []).join('\n'); if (!/l\.fora = !!\(st && st\.state === 'arrombada'\); l\.m\.visible = !l\.fora && !l\.nobre;/.test(b3)) fails.push('a folha nobre pende da porta do mundo: o build3d.js não esconde a tábua onde há uma folha nobre (D-1283)');
   if (!/const larga = s => \{ if \(!s\) return; for \(const q of s\.portas \|\| \[\]\) q\.l\.nobre = false;/.test(sa) || !/folhas\[0\]\.rotation\.y = l\.f\.yaw \+ l\.cur;/.test(sa) || /doorState/.test(sa)) fails.push('a folha nobre pende da porta do mundo: o sala3d.js não devolve a tábua ao largar a sala, ou não vira a folha pelo giro do build3d.js (D-1283)'); }
 
+// 735. "o fogo da entrada tem causa" (D-1285): a bacia que arde de noite à porta de um palácio (K.fogo de uma receita `fora`) só o fachada3d.js acende, e
+// só com alguém acordado lá dentro (G.Atmos.lit) e com a lenha que o povo tem (G.Atmos.luzPeca, a do braseiro de Estado); as receitas só dizem onde ela está
+{ for (const f of files) (src[f] || []).forEach((l, k) => { const c = l.replace(/(^|\s)\/\/\s.*$/, ''); if (f !== 'fachada3d.js' && /(?:Fachada3D|Fa)\.(?:flames\s*(?:=(?!=)|\.(?:push|splice|length\s*=(?!=)))|arde\s*=(?!=))/.test(c)) fails.push(`o fogo da entrada tem causa: ${f}:${k + 1} acende um fogo da entrada por conta própria (D-1285)`); if (/^sala-/.test(f) && /K\.fogo\(/.test(c) && !/-fora\.js$/.test(f)) fails.push(`o fogo da entrada tem causa: ${f}:${k + 1} pede um fogo da entrada numa sala (os fogos de dentro são da planta: D-1285)`); });
+  const fa = (src['fachada3d.js'] || []).join('\n'); if (!/Fa\.arde = b => \{[^\n]*nightness\(\) > Fa\.ESCURO && A\.lit\(b\) && A\.luzPeca\(b, 'braseiro-estado'\)/.test(fa) || !/!L\.length \|\| !Fa\.arde\(o\.b\)\) continue;/.test(fa)) fails.push('o fogo da entrada tem causa: o fachada3d.js não pergunta por quem está acordado e pela lenha (D-1285)'); }
+
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
