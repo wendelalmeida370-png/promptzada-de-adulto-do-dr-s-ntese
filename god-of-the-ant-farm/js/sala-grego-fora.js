@@ -18,7 +18,7 @@
   const PITCH = 0.42, TELHA = [1.68, 1.65]; // (a pan and its cover; the picture's metres: four of them, three courses)
   const AZUL = '#2a4f8c', BARRO = '#ffffff';
   // (a cover tile and its pan, across one pitch: where, how high)
-  const ONDA = [[0, 0.012], [0.135, 0], [0.262, 0.012], [0.285, 0.055], [0.345, 0.095], [0.405, 0.055]];
+  const ONDA = [[0, 0.008], [0.262, 0.008], [0.290, 0.062], [0.345, 0.098], [0.400, 0.062]];
 
   // one roof: two slopes of tiles to beyond the eaves, their edge, the ridge, a palmette at the end of a row
   function telhado(F, K, t, o) {
@@ -28,10 +28,10 @@
       // (its way along so that the face looks up: the ridge's end first or last)
       const vai = x ? s > 0 : s < 0; const pos = u => { const w = (vai ? u : 1 - u) * n, i = Math.min(n - 1, Math.floor(w)), f = (w - i) * N, j = Math.min(N - 1, Math.floor(f)), A = ONDA[j], B = ONDA[j + 1] || [PITCH, ONDA[0][1]]; const g = f - j; return [de + (i + (A[0] + (B[0] - A[0]) * g) / PITCH) * p, A[1] + (B[1] - A[1]) * g]; };
       const f = (u, v) => { const [l, h] = F.longe ? [de + (vai ? u : 1 - u) * (a1 - de), 0.04] : pos(u), d = (meia + ov) * (1 - v); return at(l, t.y0 + dy - d * k + 0.035 + h, d, s); };
-      const nu = F.longe ? 2 : n * N, nv = o.corta ? 14 : 2; K.superficie({ tile: 'telha', f, nu, nv, corte: 'trama', cor: BARRO, uv: (u, v) => [((F.longe ? de + (vai ? u : 1 - u) * (a1 - de) : pos(u)[0]) - de) / p * PITCH / TELHA[0], v * Lm / TELHA[1]], tem: o.corta ? (i, j) => { const q = f((i + 0.5) / nu, (j + 0.5) / nv); return !o.corta(q); } : null });
+      const nu = F.longe ? 2 : n * N, nv = o.corta ? 9 : 1; K.superficie({ tile: 'telha', f, nu, nv, corte: 'trama', cor: BARRO, uv: (u, v) => [((F.longe ? de + (vai ? u : 1 - u) * (a1 - de) : pos(u)[0]) - de) / p * PITCH / TELHA[0], v * Lm / TELHA[1]], tem: o.corta ? (i, j) => { const q = f((i + 0.5) / nu, (j + 0.5) / nv); return !o.corta(q); } : null });
       // (the edge of the tiles: a hand thick)
       const e = at(0, 0, meia + ov, s), y = t.y0 - ov * k; const beira = (l0, l1) => K.trave(at(l0, y + 0.02, meia + ov - 0.02, s), at(l1, y + 0.02, meia + ov - 0.02, s), [0.05, 0.075], { tile: 'telha', cor: '#c98a70', corte: 'trama', pontas: 1 }); void e; beira(o.beira === undefined ? de : o.beira, a1);
-      if (!F.longe && o.antefixas !== false) for (let i = 0; i < n; i += 2) { const l = de + (i + 0.345 / PITCH) * p; if (o.beira !== undefined && l < o.beira) continue; K.modelo('antefixa', { p: at(l, y + 0.015, meia + ov + 0.005, s), ry: x ? (s > 0 ? 0 : Math.PI) : (s > 0 ? Math.PI / 2 : -Math.PI / 2), k: 0.92, corte: 'trama', lod: o.lod === undefined ? (s > 0 && x) || o.perto ? 0 : 1 : o.lod }); }
+      if (!F.longe && o.antefixas !== false) for (let i = 0; i < n; i += 2) { const l = de + (i + 0.345 / PITCH) * p; if (o.beira !== undefined && l < o.beira) continue; K.modelo('antefixa', { p: at(l, y + 0.015, meia + ov + 0.005, s), ry: x ? (s > 0 ? 0 : Math.PI) : (s > 0 ? Math.PI / 2 : -Math.PI / 2), k: 0.92, corte: 'trama', lod: 1 }); }
     }
     // (the ridge: a row of great covers)
     const c = Array.from({ length: F.longe ? 5 : 9 }, (_, i, L) => { const a = Math.PI * (1.08 - 1.16 * i / ((F.longe ? 5 : 9) - 1)); return [Math.cos(a) * 0.17, Math.sin(a) * 0.17]; }); K.varre(c, [at(o.cume === undefined ? de : o.cume, t.y1 + 0.03, 0, 1), at(a1 + 0.02, t.y1 + 0.03, 0, 1)], { tile: 'telha', cor: '#e8c9b8', corte: 'trama' });
@@ -41,11 +41,11 @@
   function empena(F, K, q, o) {
     const [nx, nz] = q.n, w = q.w / 2, k = q.h / w; const P = (u, y, d) => [q.c[0] + nz * u + nx * d, y, q.c[1] - nx * u + nz * d]; const ry = Math.atan2(nx, nz);
     if (o.campo) K.superficie({ tile: o.campo, corte: 'trama', cor: o.cor, nu: 2, nv: 1, f: (u, v) => { const a = (u - 0.5) * 2 * w; return P(a, q.y + v * Math.max(0.001, q.h - Math.abs(a) * k), 0.02); }, uv: (u, v) => { const a = (u - 0.5) * 2 * w; return [a / 3, v * Math.max(0.001, q.h - Math.abs(a) * k) / 1.5]; } });
-    if (o.escudo) K.modelo('escudo', { p: P(0, q.y + q.h * 0.40 - 0.75 * o.escudo, 0.05), ry, k: o.escudo, corte: 'trama', lod: F.longe ? 1 : 0 });
+    if (o.escudo) K.modelo('escudo', { p: P(0, q.y + q.h * 0.40 - 0.75 * o.escudo, 0.05), ry, k: o.escudo, corte: 'trama', lod: F.longe || !o.perto ? 1 : 0 });
     // (the raking cornice: up one slope and down the other)
     const s = o.sai, h = o.alto, e = o.ov, per = [[0, -h], [s * 0.30, -h], [s * 0.34, -h * 0.72], [s * 0.86, -h * 0.60], [s * 0.90, -h * 0.30], [s, -0.02], [s, 0.05], [0, 0.05]];
     const y = u => q.y + q.h - Math.abs(u) * k + 0.02; const sobe = [P(-(w + e), y(w + e), 0), P(0, y(0), 0), P(w + e, y(w + e), 0)]; K.varre(per, sobe, { trim: 'gola', corte: 'trama' });
-    if (o.palma && K.tem('modelo', 'acroterio')) { const a = o.palma, z = s * 0.45, lod = F.longe ? 1 : 0; K.modelo('acroterio', { p: P(0, q.y + q.h + 0.03, z), ry, k: a, corte: 'trama', lod }); for (const g of [-1, 1]) K.modelo('acroterio', { p: P(g * (w + e - 0.32 * a), y(w + e - 0.32 * a) + 0.0, z), ry, k: a * 0.72, corte: 'trama', lod }); }
+    if (o.palma && K.tem('modelo', 'acroterio')) { const a = o.palma, z = s * 0.45, lod = F.longe || !o.fino ? 1 : 0; K.modelo('acroterio', { p: P(0, q.y + q.h + 0.03, z), ry, k: a, corte: 'trama', lod }); if (!F.longe || o.fino) for (const g of [-1, 1]) K.modelo('acroterio', { p: P(g * (w + e - 0.32 * a), y(w + e - 0.32 * a) + 0.0, z), ry, k: a * 0.72, corte: 'trama', lod }); }
   }
 
   function fora(F, K) {
@@ -56,18 +56,18 @@
     { const h = (F.lados[F.podio[0]] || { h: 1.5 }).h; K.linha('rodape', { lados: F.podio, y: 0, perfil: 'rodape', sai: 0.10 }); K.linha('ovos', { lados: F.podio, y: h - 0.20, h: 0.18, perfil: 'cornija', sai: 0.10 }); }
 
     // ---- the walls: base, orthostates, courses, the painted band, the crown
-    const frente = k => k.startsWith('frente') || k === 'patio-fundo'; const topo = H + 0.70; // (the eaves' block over the walls)
+    const rica = k => k.startsWith('frente') || k.startsWith('patio'); const topo = H + 0.70; // (the eaves' block over the walls)
     for (const L of [F.corpo, F.patio]) { if (!L.length) continue; for (const k of L) { K.parede(k, { de: 0.22, ate: 1.32, tile: 'ortostato', sai: 0.06 }); K.parede(k, { de: 1.42, ate: H - 0.98, tile: 'bloco', sai: 0.025 }); }
       K.linha('rodape', { lados: L, y: 0, perfil: 'rodape', sai: 0.12 }); K.linha('moldura', { lados: L, y: 1.31, h: 0.14, sai: 0.10 }); K.linha('beiral', { lados: L, y: H - 1.0, h: 0.86, sai: 0.05 });
       K.linha('denticulo', { lados: L, y: H - 0.16, h: 0.32, sai: 0.16 }); K.linha('gola', { lados: L, y: H + 0.14, h: topo - H - 0.14, perfil: 'cornija', sai: 0.40 }); }
     // (the pilasters: where the wall stands plain between its openings and at its corners)
     for (const k of [...F.corpo, ...F.patio]) { const V = F.lados[k], vs = V.vaos.filter(v => v.visto !== false || v.rua).sort((a, b) => a.u0 - b.u0), w = 0.56, alto = H - 1.0; const us = []; const livre = u => Math.abs(u) + w / 2 < V.len / 2 + 0.01 && V.vaos.every(v => u + w / 2 < v.u0 - 0.42 || u - w / 2 > v.u1 + 0.42);
       if (V.len < 3) continue; for (const s of [-1, 1]) us.push(s * (V.len / 2 - w / 2)); const cs = vs.map(v => (v.u0 + v.u1) / 2).filter((u, i, A) => !i || u - A[i - 1] > 0.8); for (let i = 0; i + 1 < cs.length; i++) if (cs[i + 1] - cs[i] < 6) us.push((cs[i] + cs[i + 1]) / 2);
-      for (const u of us) { if (!livre(u)) continue; const a = u - w / 2, b = u + w / 2; K.parede(k, { de: 1.45, ate: alto - 0.34, u0: a, u1: b, tile: 'marmore', sai: 0.13 }); K.linha('moldura', { lados: [k], de: a - 0.03, ate: b + 0.03, y: 1.44, h: 0.16, sai: 0.18 }); K.linha('ovos', { lados: [k], de: a - 0.04, ate: b + 0.04, y: alto - 0.36, h: 0.18, sai: 0.18 }); K.linha('meandro', { lados: [k], de: a - 0.02, ate: b + 0.02, y: alto - 0.19, h: 0.19, sai: 0.16 }); } }
+      for (const u of us) { if (!livre(u)) continue; const a = u - w / 2, b = u + w / 2; K.parede(k, { de: 1.45, ate: alto - 0.34, u0: a, u1: b, tile: 'marmore', sai: 0.13 }); if (longe) continue; K.linha('moldura', { lados: [k], de: a - 0.03, ate: b + 0.03, y: 1.44, h: 0.16, sai: 0.18 }); K.linha('ovos', { lados: [k], de: a - 0.04, ate: b + 0.04, y: alto - 0.36, h: 0.18, sai: 0.18 }); K.linha('meandro', { lados: [k], de: a - 0.02, ate: b + 0.02, y: alto - 0.19, h: 0.19, sai: 0.16 }); } }
     // (the openings: a frame of rosettes, over it a small cornice; under a window, its sill)
     for (const k of [...F.corpo, ...F.patio]) for (const v of F.lados[k].vaos) { if (v.visto === false && !v.rua) continue; if (v.pintada) K.toma(v); const porta = v.tipo === 'porta', grande = porta && v.u1 - v.u0 > 2, w = grande ? 0.40 : 0.24; K.moldura(k, v, { trim: 'batente', w, sai: grande ? 0.16 : 0.11 });
-      const y = v.y1 + w; if (y + 0.3 < H - 1.0) { K.linha('denticulo', { lados: [k], de: v.u0 - w, ate: v.u1 + w, y: y, h: grande ? 0.16 : 0.10, sai: 0.14 }); K.linha('gola', { lados: [k], de: v.u0 - w - 0.10, ate: v.u1 + w + 0.10, y: y + (grande ? 0.16 : 0.10), h: grande ? 0.34 : 0.22, perfil: 'cornija', sai: grande ? 0.30 : 0.20 }); }
-      if (!porta && v.y0 > 0.5) K.linha('moldura', { lados: [k], de: v.u0 - w - 0.06, ate: v.u1 + w + 0.06, y: v.y0 - 0.17, h: 0.17, sai: 0.18 }); }
+      const y = v.y1 + w; if (y + 0.3 < H - 1.0) { K.linha('denticulo', { lados: [k], de: v.u0 - w, ate: v.u1 + w, y: y, h: grande ? 0.16 : 0.10, sai: 0.14 }); K.linha('gola', { lados: [k], de: v.u0 - w - 0.10, ate: v.u1 + w + 0.10, y: y + (grande ? 0.16 : 0.10), h: grande ? 0.34 : 0.22, perfil: rica(k) && !longe ? 'cornija' : undefined, sai: grande ? 0.30 : rica(k) ? 0.20 : 0.14 }); }
+      if (!porta && v.y0 > 0.5 && (rica(k) || !longe)) K.linha('moldura', { lados: [k], de: v.u0 - w - 0.06, ate: v.u1 + w + 0.06, y: v.y0 - 0.17, h: 0.17, sai: 0.18 }); }
 
     // ---- the flight: its steps, and at its sides the lions on their pedestals
     for (const d of F.degraus) K.bloco([d.x0, 0.01, d.z0 - 0.025, d.x1, d.y + 0.012, d.z1], { trim: 'degrau', topo: 'marmore', faces: 'xXZY' });
@@ -87,12 +87,12 @@
       for (const face of [1, -1]) { const z = face > 0 ? z1 - 0.02 : z0 + 0.02, ry = face > 0 ? 0 : Math.PI; for (let i = 0; i <= n0; i++) { const x = xs[0] + i * passo; K.modelo('triglifo', { p: [x, a1, z], ry, cor: AZUL, corte: 'trama', lod }); if (i < n0 && K.tem('modelo', 'metopa-1')) K.modelo('metopa-' + (j++ % 8 + 1), { p: [x + passo / 2, a1, z + face * 0.004], ry, k: [(passo - 0.33) / 0.45, 1, 1], corte: 'trama', lod: longe || face < 0 ? 1 : 0 }); } } }
 
     // ---- the pediment: the riders and the chariot on the sea's blue
-    const P = F.frontao; if (P) { telhado(F, K, P, { ponta: 0.30, lod: 1, antefixas: false }); for (const q of F.empenas.filter(e => e.frontao || e.de === P.id)) { const f = q.n[1] > 0; if (f) K.modelo('timpano', { p: [q.c[0], q.y, q.c[1] + 0.01], ry: 0, k: [q.w / 8.96, q.h / 2.0, 1], corte: 'trama', lod }); empena(F, K, q, { campo: f ? null : 'bloco', escudo: f ? 0 : 0.72, sai: f ? 0.42 : 0.30, alto: 0.24, ov: 0.12, palma: f ? 1.05 : 0 }); } }
+    const P = F.frontao; if (P) { telhado(F, K, P, { ponta: 0.30, antefixas: false }); for (const q of F.empenas.filter(e => e.frontao || e.de === P.id)) { const f = q.n[1] > 0; if (f) K.modelo('timpano', { p: [q.c[0], q.y, q.c[1] + 0.01], ry: 0, k: [q.w / 8.96, q.h / 2.0, 1], corte: 'trama', lod }); empena(F, K, q, { campo: f ? null : 'bloco', escudo: f ? 0 : 0.72, sai: f ? 0.42 : 0.30, alto: 0.24, ov: 0.12, palma: f ? 1.05 : 0, fino: f }); } }
 
     // ---- the roofs, the lesser ones running into the great one's slope; their gables
     const M = F.telhados.find(t => t.ao === 'x'); const some = q => { if (!M) return false; const m = (M.z0 + M.z1) / 2, k = (M.y1 - M.y0) / ((M.z1 - M.z0) / 2); return q[2] < M.z1 + 0.2 && q[1] < M.y1 - Math.abs(q[2] - m) * k + 0.0; };
-    for (const t of F.telhados) { if (t.ao === 'x' || !M) telhado(F, K, t, { lod: undefined }); else { const m = (M.z1 - M.z0) / 2, k = (M.y1 - M.y0) / m; const de = M.z1 - (t.y1 - M.y0) / k - 0.1; telhado(F, K, t, { de, corta: some, beira: M.z1 + M.ov, cume: de, lod: 1 }); } }
-    for (const q of F.empenas) { if (F.frontao && (q.frontao || q.de === F.frontao.id)) continue; const T = F.telhados.find(t => t.id === q.de); if (T && M && T !== M && q.n[1] < 0) continue; const g = q.w > 8; empena(F, K, q, { campo: 'bloco', escudo: g ? 1.15 : 0.50, sai: 0.34, alto: 0.24, ov: T ? T.ov : 0.3, palma: g ? 1.0 : 0.72 }); }
+    for (const t of F.telhados) { if (t.ao === 'x' || !M) telhado(F, K, t); else { const m = (M.z1 - M.z0) / 2, k = (M.y1 - M.y0) / m; const de = M.z1 - (t.y1 - M.y0) / k - 0.1; telhado(F, K, t, { de, corta: some, beira: M.z1 + M.ov, cume: de }); } }
+    for (const q of F.empenas) { if (F.frontao && (q.frontao || q.de === F.frontao.id)) continue; const T = F.telhados.find(t => t.id === q.de); if (T && M && T !== M && q.n[1] < 0) continue; const g = q.w > 8; empena(F, K, q, { campo: 'bloco', escudo: g ? 1.15 : 0.50, sai: 0.34, alto: 0.24, ov: T ? T.ov : 0.3, palma: g ? 1.0 : 0.72, perto: q.n[1] > 0 }); }
 
     // ---- the great door: two leaves of bronze, the consoles under its cornice
     for (const p of F.portais) { const w = p.w / 2, ry = Math.atan2(p.n ? p.n[0] : 0, p.n ? p.n[1] : 1), c = Math.cos(ry), s = Math.sin(ry), at = (u, d) => [p.x + c * u + s * d, p.z - s * u + c * d]; for (const g of [-1, 1]) { const [x, z] = at(g * w / 2, 0.02); K.folha('porta-folha', { p: [x, p.y + 0.01, z], ry, k: [(w - 0.012) / 1.2, (p.h - 0.01) / 4.2, 1], corte: 'trama', lod }); const [X, Z] = at(g * (w + 0.52), 0.14); K.modelo('console', { p: [X, p.y + p.h - 0.02, Z], ry, k: 1.0, corte: 'trama', lod }); } }

@@ -101,7 +101,7 @@ def timpano():
         for R, x0 in ((.085, 3.42), (.055, 3.72), (.034, 3.93)): S_ = mo.espiral(m + s * x0, .075 + R, R, R * .16, -np.pi / 2, 1.9 * s); ou(F.mascara(lambda c, p: c.drawPath(mo.fita(S_, [R * .34, R * .16]), p)), .012, .012)
         ou(F.mascara(lambda c, p: mo.palmeta(c, p, m + s * 3.57, .16, .13, 7, -s * .9)), .012, .012)
     F.z *= 4.3; gp.acaba(F, .45, .18); mp = mapas(F, .022); teto = lambda x: 2.0 * np.clip(1 - np.abs(x - 4.48) / 4.48, 0, 1)
-    A = pano_(F, .016, .024, uvde('timpano'), teto, 11500); return dict(mapa=mp, modelos={'timpano': [A, longe(A, 1700)]})
+    A = pano_(F, .016, .024, uvde('timpano'), teto, 9000); return dict(mapa=mp, modelos={'timpano': [A, longe(A, 1700)]})
 
 
 def coruja():
@@ -149,7 +149,7 @@ def metopas():
         elif i == 5: cavalga(F, [('cav', .235, cv('galope', 21, 'tordo', None, '#efe4cc', y=-.015, cabeca=.05), gt(capa='mar', vento=.6, comp=.14, cor='marfim', veste=['saiaC', 'bata', 'curto'], pose=dict(shRp=-1.4, elR=.5, lean=.15)))], .172, 'm5', nua)
         elif i == 6: po(anfora(), .225, .022, .375, {'aro': ou, 'vaso': (MARMORE, .3, .45)}); [(F.poe(q, .007, 'folha', .006, 'soma'), F.pinta(q, '#86975a', .9)) for q in [F.mascara(lambda c, p: [mo.louro(c, p, mo.bez((.225 + s * .05, .035), (.225 + s * .17, .05), (.225 + s * .20, .22), (.225 + s * .15, .40), 40), .040) for s in (-1, 1)])]]
         else: fera(F, nua, .205, .03, .222, 'pata', seed=9, boca=.3)
-        F.z *= 1.35; gp.acaba(F, .45, .18); n = 'metopa-%d' % i; out[n] = mapas(F, .009); A = pano_(F, .008, .021, uvde(n)); mod['metopa-%d' % (i + 1)] = [A, pano_(F, .03, .11, uvde(n))]
+        F.z *= 1.35; gp.acaba(F, .45, .18); n = 'metopa-%d' % i; out[n] = mapas(F, .009); A = pano_(F, .008, .026, uvde(n)); mod['metopa-%d' % (i + 1)] = [A, pano_(F, .03, .11, uvde(n))]
     return dict(mapas=out, modelos=mod)
 
 
@@ -183,7 +183,7 @@ def ouro_():
         E2 = np.concatenate([mo.bez((.5 + s * .03, .16), (.5 + s * .10, .24), (.5 + s * .13, .32), (.5 + s * .10, .38), 16), mo.espiral(.5 + s * .165, .40, .066, .014, np.pi if s > 0 else 0, -1.4 * s)[1:]]); poe(lambda c, p: c.drawPath(mo.fita(E2, [.060, .040, .022]), p), .040, .018)
     for par, al in ((0, .040), (1, .062), (2, .075)): poe(lambda c, p: mo.palmeta(c, p, .5, .335, .63, 11, 0, 2.25, .9, .19, par), al, .030)
     q = F.mascara(lambda c, p: mo.palmeta(c, p, .5, .335, .63, 11, 0, 2.25, .9, .19, None, True)); F.cava(q, .010, 'redondo', .006); poe(lambda c, p: mo.ret(c, p, .34, 0, .66, .075), .050, .02)
-    m = nd.binary_closing(np.maximum.reduce(cam) > .5, iterations=int(.012 * F.px)); m = nd.binary_dilation(m, iterations=int(.006 * F.px)); m = nd.binary_fill_holes(m[:, :]) if False else m; F.mao(.0006, .03); dourado(F); out['acroterio'] = mapas(F, .010); A = recorte(F, m, uvde('acroterio'), .030, .035, .0075, 4600, .006); mod['acroterio'] = [A, longe(A, 700)]
+    m = nd.binary_closing(np.maximum.reduce(cam) > .5, iterations=int(.012 * F.px)); m = nd.binary_dilation(m, iterations=int(.006 * F.px)); m = nd.binary_fill_holes(m[:, :]) if False else m; F.mao(.0006, .03); dourado(F); out['acroterio'] = mapas(F, .010); A = recorte(F, m, uvde('acroterio'), .030, .035, .0075, 3200, .006); mod['acroterio'] = [A, longe(A, 420)]
     # the antefix: a leaf-shaped tile's end, its palmette in ivory and gold on the sea's blue
     F = Folha(.30, .35, 640, 2, em_x=False, W=192, H=224, seed=5); pedra(F, 9, .2, passo=.3); nua = F.c.copy(); corpo = F.mascara(lambda c, p: c.drawPath(mo.via(np.concatenate([[(.03, .0), (.27, .0)], mo.bez((.285, .06), (.31, .20), (.25, .27), (.15, .345), 24), mo.bez((.15, .345), (.05, .27), (-.01, .20), (.015, .06), 24)]), True), p)); azul(F)
     bo = corpo * (F.dist(corpo) < .013); F.pinta(bo, MARMORE, 1, .5); F.poe(bo, .008, 'redondo', .006, 'soma')
@@ -197,7 +197,7 @@ def ouro_():
     F = Folha(1.5, 1.5, 230, 2, em_x=False, W=344, H=344, seed=8); pedra(F, 12, .2); c0 = (.75, .75); disco = F.mascara(lambda c, p: mo.disco(c, p, *c0, .735)); azul(F, F.mascara(lambda c, p: mo.disco(c, p, *c0, .60)))
     d = np.hypot((np.arange(F.nx) + .5) / F.px - .75, ((F.ny - np.arange(F.ny) - .5) / F.py - .75)[:, None]); F.z += np.interp(d, [0, .56, .60, .64, .70, .735], [.10, .035, .02, .075, .06, .0]).astype(np.float32); dou = lambda q, a, l: (F.poe(q, a, 'redondo', l, 'soma'), F.pinta(q, OURO, 1, OURO_ASP, 1))
     for i in range(16): a = i * np.pi / 8; L = .53 if i % 2 == 0 else .40; dou(F.mascara(lambda c, p: c.drawPath(mo.fita([(.75 + np.cos(a) * t, .75 + np.sin(a) * t) for t in np.linspace(.17, L, 12)], np.interp(np.linspace(0, 1, 12), [0, .25, 1], [.03, .085, .002]), (0, 0)), p)), .030, .024)
-    dou(F.mascara(lambda c, p: mo.roseta(c, p, *c0, .15, 8)), .035, .02); dou(F.mascara(lambda c, p: [mo.disco(c, p, .75 + np.cos(a) * .67, .75 + np.sin(a) * .67, .020) for a in np.linspace(0, 2 * np.pi, 48, endpoint=False)]), .014, .012); gp.acaba(F, .4, .2); out['escudo'] = mapas(F, .02); A = recorte(F, disco, uvde('escudo'), .02, .02, .022, 1500, .012, borda=.03); mod['escudo'] = [A, longe(A, 260)]
+    dou(F.mascara(lambda c, p: mo.roseta(c, p, *c0, .15, 8)), .035, .02); dou(F.mascara(lambda c, p: [mo.disco(c, p, .75 + np.cos(a) * .67, .75 + np.sin(a) * .67, .020) for a in np.linspace(0, 2 * np.pi, 48, endpoint=False)]), .014, .012); gp.acaba(F, .4, .2); out['escudo'] = mapas(F, .02); A = recorte(F, disco, uvde('escudo'), .02, .02, .022, 1100, .012, borda=.03); mod['escudo'] = [A, longe(A, 200)]
     # the plain patches: marble, gold
     F = Folha(.6, .35, 320, 2, W=192, H=112, seed=9); pedra(F, 13, .3, passo=.3); F.mao(.0008, .02); out['marmore'] = F.assa(); F = Folha(.6, .35, 320, 2, W=192, H=112, seed=9); F.mao(.0010, .02); dourado(F, .3); out['folha'] = F.assa(); mod['triglifo'] = [triglifo(uvde('marmore')), _caixas([[(-.165, 0, .05), (.165, 0, .05), (.165, .525, .05), (-.165, .525, .05)]], uvde('marmore'))]
     # the painted band under the eaves (a palmette and a lotus in turn on the sea), and the gutter of the raking cornice with its lions' heads' place left to the light
@@ -269,7 +269,7 @@ def porta():
     ou(F.mascara(lambda c, p: mo.sol(c, p, .6, y, .085) if False else mo.roseta(c, p, .6, y, .10, 8)), .020, .016); a, b = pain[4]
     for x in (.33, .6, .87):
         for par in (0, 1): q = F.mascara(lambda c, p: mo.lotus(c, p, x, a + .09, .27 if x == .6 else .24, 0, par)); F.poe(q, .016, 'redondo', .014, 'soma'); F.pinta(q, '#a87443' if par else OURO, .85, .38)
-    fu = F.fundos(.02); F.c *= (1 - .66 * fu)[..., None]; F.r = np.clip(F.r + fu * .3, 0, 1); qu = F.quinas(.006) * .5; F.c = F.c + (np.minimum(F.c * 1.7, 1) - F.c) * qu[..., None]; F.pinta(np.clip(fu * 1.2 - .55, 0, .4), '#4f6f5c', .5); mp = mapas(F, .012); uv = (0.5 / 1024, .5 / 1024, 291.5 / 1024, 1 - .5 / 1024); A = pano_(F, .010, .020, uv, None, 5600); return dict(mapa=mp, modelos={'porta-folha': [A, longe(A, 900)]})
+    fu = F.fundos(.02); F.c *= (1 - .66 * fu)[..., None]; F.r = np.clip(F.r + fu * .3, 0, 1); qu = F.quinas(.006) * .5; F.c = F.c + (np.minimum(F.c * 1.7, 1) - F.c) * qu[..., None]; F.pinta(np.clip(fu * 1.2 - .55, 0, .4), '#4f6f5c', .5); mp = mapas(F, .012); uv = (0.5 / 1024, .5 / 1024, 291.5 / 1024, 1 - .5 / 1024); A = pano_(F, .010, .020, uv, None, 4600); return dict(mapa=mp, modelos={'porta-folha': [A, longe(A, 700)]})
 
 
 # ------------------------------ the lion that keeps the steps ------------------------------
@@ -312,15 +312,21 @@ def barro_leao():
 def leao():
     from tinta import Tela, marmore as _mar, ouro as _our, tinta_terra
     import tinta as t, ver as w
-    P, B, J = barro_leao(); corpo = B + J; h = float(os.environ.get('PASSO', .0065)); t0 = time.time(); m = f.barro(corpo + P, h); V = m.V; m.marca(juba=f.perto(J, V, .012), base=1 - f.perto(corpo, V, .02)); print('  barro', len(m.F), '%.0f s' % (time.time() - t0), flush=True)
+    P, B, J = barro_leao(); corpo = B + J; h = float(os.environ.get('PASSO', .0075)); t0 = time.time(); m = f.barro(corpo + P, h); V = m.V; m.marca(juba=f.perto(J, V, .012), base=1 - f.perto(corpo, V, .02)); print('  barro', len(m.F), '%.0f s' % (time.time() - t0), flush=True)
     if '--argila' in sys.argv: w.argila(os.path.join(DIR, 'leao-argila.png'), m); sys.exit()
-    leve = f.decima(m, 11500, uv=True, angulo=60); pc = [f.Peca('leao', m, leve, gaiola=.022, id=1)]; dens = f.empacota(pc, 1024, 4, (300 / 1024, 0, 1, 1)); M_ = f.grava(pc, 1024, ('juba', 'base'), ao=14, ao_longe=.8, ao_perto=.05); print('  gravado %.0f s' % (time.time() - t0), flush=True)
+    leve = f.decima(m, 6400, uv=True, angulo=60); pc = [f.Peca('leao', m, leve, gaiola=.022, id=1)]; dens = f.empacota(pc, 1024, 4, (300 / 1024, 0, 1, 1)); M_ = f.grava(pc, 1024, ('juba', 'base'), ao=14, ao_longe=.8, ao_perto=.05); print('  gravado %.0f s' % (time.time() - t0), flush=True)
     T = Tela(M_, dens if np.isscalar(dens) else 500); T.poe(_mar(T, MARMORE, '#a79c8d', .5, .35, .34)); T.poe((lin(hexa('#c79a55')) * (1 + (t.ruido(T.P, .03, 4, 3)[..., None] - .5) * .3), .62, 0., 0.), T['juba'] * .55 * (.55 + .45 * t.ruido(T.P, .10, 6, 3))); T.suja('#4a3b2a', .75, .15, longe=.5); T.gasta(.5, 1.25)
-    chuva = t.passo(.5, .75, t.ruido(T.P * [1, .25, 1], .05, 9, 4)) * (1 - T['juba'] * .5); T.cor = T.cor * (1 - .13 * chuva[..., None]); a, n, o = T.fim(); l = f.lods(pc, None, .20); w.folha(os.path.join(DIR, 'leao-ver.png'), l[0], a, n, o, legenda='leao')
+    chuva = t.passo(.5, .75, t.ruido(T.P * [1, .25, 1], .05, 9, 4)) * (1 - T['juba'] * .5); T.cor = T.cor * (1 - .13 * chuva[..., None]); a, n, o = T.fim(); l = f.lods(pc, None, .12); w.folha(os.path.join(DIR, 'leao-ver.png'), l[0], a, n, o, legenda='leao')
     return dict(mapa=[x[:, 300:] for x in (a, n, o)], lods=l)
 
 
 FAZ = dict(ouro=ouro_, bloco=bloco, telha=telha, porta=porta, metopas=metopas, timpano=timpano, leao=leao)
+
+
+def leves(a, n, o, sn=.7, so=1.3):
+    """The grain a file cannot afford taken out of the relief and of the shadows: a third of the weight, nothing that the eye finds at a pace."""
+    from scipy.ndimage import gaussian_filter as g; n = np.asarray(n, np.float32); n = n * 2 - 1 if n.min() >= 0 else n; q = np.stack([g(n[..., i], sn) for i in range(3)], -1); q /= np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-6)
+    return a, q, np.stack([g(np.asarray(o, np.float32)[..., i], s_) for i, s_ in enumerate((so, so, .5))], -1)
 
 
 def monta(P):
@@ -328,15 +334,15 @@ def monta(P):
     for k, q in d.items():
         mapa.update(q.get('mapas', {}))
         if k == 'timpano': mapa['timpano'] = q['mapa']
-    tr = [np.concatenate([mapa[k][i] for k in ('gola', 'beiral')]) for i in range(3)]; P.tex('faixa-fora', *tr, heroi=True, q=dict(a=82, n=78, o=68)); P.trim('gola', 'faixa-fora', (.5, 1), .405, 3.2); P.trim('beiral', 'faixa-fora', (0, .5), .405, 3.2)
+    tr = [np.concatenate([mapa[k][i] for k in ('gola', 'beiral')]) for i in range(3)]; P.tex('faixa-fora', *leves(*tr), heroi=True, q=dict(a=74, n=55, o=45)); P.trim('gola', 'faixa-fora', (.5, 1), .405, 3.2); P.trim('beiral', 'faixa-fora', (0, .5), .405, 3.2)
     for n, m in mapa.items():
         if n not in LUG: continue
         x, y, w, h = LUG[n]; g = np.s_[y:y + h, x:x + w]; A[g], N[g], O[g] = m
-    P.tex('fora', A, N, O, heroi=True, q=dict(a=80, n=78, o=68))
+    P.tex('fora', *leves(A, N, O), heroi=True, q=dict(a=70, n=44, o=34))
     for k in ('ouro', 'metopas', 'timpano'):
         for n, l in d.get(k, {}).get('modelos', {}).items(): P.modelo(n, 'fora', l)
-    for n, q in (('bloco', dict(a=82, n=76, o=68)), ('telha', dict(a=80, n=74, o=62))):
-        if n in d: P.tex(n, *d[n]['mapa'], q=q)
+    for n, q in (('bloco', dict(a=74, n=46, o=38)), ('telha', dict(a=70, n=48, o=38))):
+        if n in d: P.tex(n, *leves(*d[n]['mapa']), q=q)
     if 'bloco' in d: P.tile('bloco', 'bloco', (3.0, 1.5))
     if 'telha' in d: P.tile('telha', 'telha', (1.68, 1.65))
     g = [np.zeros((1024, 1024, 3), np.float32) + c for c in ([.5, .4, .3], [0, 0, 1], [1, .6, 0])]
@@ -346,7 +352,7 @@ def monta(P):
     if 'leao' in d:
         for a, b in zip(g, d['leao']['mapa']): a[:, 300:] = b
         P.modelo('leao', 'guarda', d['leao']['lods'])
-    P.tex('guarda', *g, heroi=True, q=dict(a=78, n=78, o=64))
+    P.tex('guarda', *leves(*g, 1.0, 1.8), heroi=True, q=dict(a=66, n=42, o=32))
 
 
 if __name__ == '__main__':
