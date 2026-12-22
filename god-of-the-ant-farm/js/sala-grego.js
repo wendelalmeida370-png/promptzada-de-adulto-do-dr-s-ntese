@@ -28,7 +28,7 @@
       for (const v of K.vaos(k)) if (v.tipo === 'janela') K.moldura(k, v, { trim: 'batente', w: 0.24, sai: 0.075 }); else K.moldura(k, v, { trim: 'batente', w: 0.32, sai: 0.09 }); }
     K.linha('moldura', { y: 1.34, sai: 0.075, perfil: [[0, 0], [0.05, 0.005], [0.075, 0.03, 0.12], [0.075, 0.13, 0.92], [0.06, 0.155], [0, 0.16]] });
     K.linha('meandro', { y: yM, sai: 0.04 });
-    if (alto) K.linha('arquitrave', { y: yA, sai: 0.07 }); if (friso) { K.linha('friso', { y: yF, h: hF, sai: 0.035 }); if (!junto) K.linha('moldura', { y: yF + hF, sai: 0.06 }); }
+    if (alto) K.linha('arquitrave', { y: yA, sai: 0.07 }); if (friso) { K.linha('friso', { y: yF, h: hF, sai: 0.035, mais: K.tem('trim', 'friso-2') ? ['friso-2'] : null }); if (!junto) K.linha('moldura', { y: yF + hF, sai: 0.06 }); }
     K.linha('ovos', { y: yO, perfil: [[0, 0, 0], [0.045, 0.005, 0.04], [0.075, 0.04], [0.095, 0.085], [0.1, 0.12, 0.97], [0, 0.12, 1]] }); K.linha('denticulo', { y: yD, sai: 0.17 });
     K.linha('cornija', { y: yC, perfil: Sa.perfil('gola', 0.42, 0.38, 0.19) });
     return { yM, yA, yF, yC };
