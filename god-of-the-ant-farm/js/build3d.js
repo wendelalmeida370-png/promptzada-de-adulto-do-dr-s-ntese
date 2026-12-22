@@ -2377,10 +2377,10 @@ float m3scale(float p) {
   }
   function formInto(g, gw, K, F, side, skip, onPlan) {
     // (kept only where what is left out is known by its form — none, or a palace's — and laid into the kit's own builders)
-    const keep = B3.formKeep && F.L >= 24 && K.g === g && (!skip || skip === riskSkips.get(F));
+    const keep = B3.formKeep && F.L >= 24 && K.g === g && (!skip || skip === riskSkips.get(F) || !!skip.chave); // (chave: what a noble front takes over it — Fachada3D)
     if (keep) {
       const b = K.b; const set = G.S.settlements.get(b.set);
-      const key = [b.id, F.type, F.style, F.L, side, onPlan ? 1 : 0, skip ? 'r' : '-', K.fine ? 1 : 0, (R3.Q && R3.Q() ? R3.Q().lod + '/' + R3.Q().detail : ''), K.prog >= 1 ? 1 : 0, Math.floor(K.hurt * 20), b.v || 0, (set && set.fac) || 0, G.S.typeVer || 0, K.lo.toFixed(2), K.hi.toFixed(2), K.y0.toFixed(2)].join('|');
+      const key = [b.id, F.type, F.style, F.L, side, onPlan ? 1 : 0, skip ? 'r' + (skip.chave || '') : '-', K.fine ? 1 : 0, (R3.Q && R3.Q() ? R3.Q().lod + '/' + R3.Q().detail : ''), K.prog >= 1 ? 1 : 0, Math.floor(K.hurt * 20), b.v || 0, (set && set.fac) || 0, G.S.typeVer || 0, K.lo.toFixed(2), K.hi.toFixed(2), K.y0.toFixed(2)].join('|');
       let m = FKEEP.get(b.id);
       if (!m || m.key !== key || m.F !== F) {
         const g1 = R3.Geo(), gw1 = R3.Geo(), gp1 = R3.Geo(), gq1 = R3.WGeo(); const K1 = kit(g1, b, gp1, gq1, K.fine); K1.lit = []; // (its lit windows kept always: laid where the chunk asks for them)
@@ -3173,7 +3173,8 @@ float m3scale(float p) {
       if (fine && b.built && G.Props3D && G.Props3D.shows && G.Props3D.shows(b) && G.Props3D.yardOf(b)) { const p = G.Props3D.piles(b); s = (s * 7 + p[0] * 19 + p[1] * 23 + p[2] * 29) | 0; }
       // (its wear and what lies about it are the world's — G.Atmos: drawn again when a step of them is crossed; what lies
       // about it, only where its picture has room for things — one drawn from its plan fills its lot: Props3D.yardOf)
-      if (b.built && G.Atmos && G.Atmos.sig) s = (s * 5 + G.Atmos.sig(b, !!formOf(b), !fine || !(G.Props3D && G.Props3D.yardOf && G.Props3D.yardOf(b))) * 43) | 0; }
+      if (b.built && G.Atmos && G.Atmos.sig) s = (s * 5 + G.Atmos.sig(b, !!formOf(b), !fine || !(G.Props3D && G.Props3D.yardOf && G.Props3D.yardOf(b))) * 43) | 0;
+      if (G.Fachada3D) s = (s + G.Fachada3D.codigo(b) * 37) | 0; } // (what a noble front takes over it)
     // (the arches standing in this chunk: one built across the map does not change it)
     for (const a of G.S.aqueducts || []) for (let k = 0; k < a.built; k++) { const t = a.tiles[k]; if (t[0] >= x0 && t[1] >= y0 && t[0] < x0 + n && t[1] < y0 + n) s = (s + (k + 1) * 23 + (a.dead ? 5 : 0)) | 0; }
     // (a chunk with buildings or ways the body comes near is drawn again, finer — its walks of planks too; one without has
@@ -3191,7 +3192,8 @@ float m3scale(float p) {
       if (gw.p.length / 3 > w0) panes.push(b.id, w0, gw.p.length / 3); // (its panes among the chunk's: lit by who is awake in it)
       if (K.lit.length) { const L = K.lit, m = Math.min(8, L.length); B3.lamps.set(b.id, Array.from({ length: m }, (_, i) => L[Math.floor(i * L.length / m)])); lit.push(b.id); } // (eight at most, spread round it)
       // (how high it really stands, for the eye that must not go into its roof)
-      let top = -1e9; for (let k = n0 + 1; k < g.p.length; k += 3) if (g.p[k] > top) top = g.p[k]; if (top > -1e9) B3.tops.set(b.id, top);
+      let top = -1e9; for (let k = n0 + 1; k < g.p.length; k += 3) if (g.p[k] > top) top = g.p[k]; if (G.Fachada3D && G.Fachada3D.codigo(b)) top = Math.max(top, B3.tops.get(b.id) || -1e9); if (top > -1e9) B3.tops.set(b.id, top); // (a roof the noble front draws is there all the same)
+      if (G.Fachada3D) G.Fachada3D.desenhou(b); // (the picture without what the noble front takes: it goes in now)
     }
     for (const i of deckOf.get(ck) || []) decks.delete(i); deckOf.delete(ck); if (fine) walksInto(g, x0, y0, n);
     g.ao = (X, Z) => W.hAt(X / TL(), Z / TL()) * HM();
@@ -4438,7 +4440,7 @@ float m3scale(float p) {
     // shell's, the plan's —; the bands wrapped round each wing only on the outer faces and the court's, not where two wings meet
     // inside — they stood in the rooms —; the windows on the court's faces painted, as the god's, till the inside is drawn — the
     // court's sides give way to it then, B3.cuts —; the pavings a finger over the podium: the plan's floors are where the feet are)
-    if (RF) { const kb = K.body; top = Math.max(top, formInto(g, gw, K, RF, side, riskSkip(RF), true) || 0); K.body = kb; }
+    if (RF) { const kb = K.body; top = Math.max(top, formInto(g, gw, K, RF, side, G.Fachada3D ? G.Fachada3D.skip(K.b, RF, riskSkip(RF)) : riskSkip(RF), true) || 0); K.body = kb; } // (and all but what the noble front near the eye draws in its place: D-1231)
     // (the form, all but its walls and the door and the windows on them: the shell's own, with the plan's openings)
     if (FB) { const kb = K.body, fw = FB.body.walls, fr = fw.r; const face = { frente: fr[3], fundo: fr[1], direita: fr[2], esquerda: fr[0] };
       // (a block from the walls' top up to the roof over them — the entablature —: its top only out of the walls, under the roof)
@@ -4569,7 +4571,7 @@ float m3scale(float p) {
     const shade = main && !ctx.flat ? yb : undefined;
     for (const [b0, b1, st] of stuffBands(K, ctx, ws, ya, yb)) faceRects(K, F, cutRect([F.u0, b0, F.u1, b1], cuts), st, 0, b1 >= yb - 1e-3 ? shade : undefined);
     for (const q of ops) opening(gw, K, ctx, F, q, ops);
-    dressSide(K, ctx, F, ws, ops, ya, yb, main, covers);
+    if (!(G.Fachada3D && G.Fachada3D.nua(K.b))) dressSide(K, ctx, F, ws, ops, ya, yb, main, covers);
   }
   // (a flight of steps of Space's reckoning laid in stone — before a door, before the foot of an outside flight: Space.doorFlight)
   function layFlight(K, fl, stone) {
@@ -5128,7 +5130,7 @@ float m3scale(float p) {
       if (q.ct && X > q.ct[0] && X < q.ct[2] && Z > q.ct[1] && Z < q.ct[3]) continue; return true; }
     return false;
   };
-  B3.insideClear = function () { for (const o of opened.values()) dropOpen(o); opened = new Map(); CUTU.n.value = 0; SUNKU.n.value = 0; EYEU.n.value = 0; KEEPU.n.value = 0; B3.flames.length = 0; placeMemo.clear(); };
+  B3.insideClear = function () { for (const o of opened.values()) dropOpen(o); opened = new Map(); CUTU.n.value = 0; SUNKU.n.value = 0; EYEU.n.value = 0; KEEPU.n.value = 0; B3.flames.length = 0; placeMemo.clear(); if (G.Fachada3D && !R3.on) G.Fachada3D.clear(); }; // (the noble fronts with the near pictures: gone with the god's view)
   B3.insideTick = function (rdt, focus) {
     if (!THREE || !focus || !R3.scene || !R3.mats().inner || !G.Space.plan) return;
     const S = G.S, L = TL(); const v0 = G.Possess && G.Possess.body && G.Possess.body();
@@ -5172,6 +5174,7 @@ float m3scale(float p) {
     for (const o of [...opened.values()].sort((a, c) => (c.b.id === (inB && inB.id)) - (a.b.id === (inB && inB.id)))) { stepOpen(o, rdt, focus); if (G.Dentro3D && G.Dentro3D.step) G.Dentro3D.step(o); if (G.Sala3D && o.sala) G.Sala3D.step(o, rdt); for (const c of o.cuts) if (boxes.length < CUT_MAX) boxes.push(c);
       for (const c of o.sunk) if (ns < 4) { SUNKU.a.value[ns].set(c[0], c[1], c[2]); SUNKU.b.value[ns].set(c[3], c[4], c[5]); ns++; } }
     setCut(boxes); SUNKU.n.value = ns;
+    if (G.Fachada3D) G.Fachada3D.tick(rdt, focus, made); // (the noble fronts near the eye: a slice of their work in a frame the insides made nothing in)
     // (the light of the insides open: baked from their plans, the one the body is in first — G.Luz3D)
     if (G.Luz3D && G.Luz3D.frame) { const list = [...opened.values()].sort((a, c) => (c.b.id === (inB && inB.id)) - (a.b.id === (inB && inB.id)) || dRect(a.b) - dRect(c.b));
       const pre = want.filter(w => !opened.has(w[1].id) && G.Space.planMade(w[1])).map(w => ({ b: w[1], p: w[2], open: null }));
