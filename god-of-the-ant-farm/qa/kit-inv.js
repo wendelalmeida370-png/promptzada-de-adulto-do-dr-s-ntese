@@ -5,7 +5,9 @@
 //     último fato 'riqueza' dele diz — só o interiors.js o escreve, com o fato (S2; sem regra, S3: F6, regra 273);
 //   · a versão de cada tipo (In.VERSION_T) é de um tipo do jogo, um inteiro de 1 para cima (S3: F13);
 //   · numa planta feita, cada grupo de um posto (plan.groups) tem as suas peças na planta e cada assento dele sobre a peça — ninguém
-//     sentado no ar (S2: F1, regra 271); cada zona de um posto (plan.zones) dentro do lote e com o seu papel (S3)
+//     sentado no ar (S2: F1, regra 271); cada zona de um posto (plan.zones) dentro do lote e com o seu papel (S3);
+//   · um estrado (plan.estrados, D-1220): cada degrau não mais alto do que o corpo sobe andando (In.BODY.step), e a peça posta sobre ele
+//     com o pé na altura dele, nunca no ar nem dentro da pedra (S2); um salão aberto (plan.abertos, D-1221) é um cômodo da planta (S2)
 (function () {
   if (!window.QA || !QA.more) return;
   let turn = 0;
@@ -32,6 +34,10 @@
         for (const id of g.items || []) { const it = byId.get(id); if (!it) { add('kit', 2, `${nm}: o grupo ${g.id} (${g.papel}) com a peça ${id}, que a planta não tem`); continue; }
           const sit = it.spots.filter(sp => sp.use === 'sentar'); if (sit.some(sp => !sp.on)) add('kit', 2, `${nm}: no grupo ${g.id} (${g.papel}), ${it.kind} com um lugar de sentar fora da peça — sentado no ar (regra 271)`); }
       }
+      // ---- the dais and the open hall (the vitrine, D-1220, D-1221)
+      if (p.estrados) { const ys = [0, ...new Set(p.estrados.map(q => q.y))].sort((a, c) => a - c); for (let i = 1; i < ys.length; i++) if (ys[i] - ys[i - 1] > In.BODY.step + 0.011) add('kit', 2, `${nm}: um degrau do estrado de ${(ys[i] - ys[i - 1]).toFixed(2)} m, que o corpo não sobe andando (D-1220)`); }
+      for (const it of p.items) if (it.sobre) { const y = In.hAt(p, it.lv, it.x, it.z); if (Math.abs(y - it.y) > 0.011) add('kit', 2, `${nm}: ${it.kind} sobre o estrado com o pé a ${it.y} m, e o chão ali a ${y.toFixed(2)} m (D-1220)`); }
+      for (const q of p.abertos || []) if (!p.rooms[q.room]) add('kit', 2, `${nm}: um salão aberto até o telhado (${q.room}) que a planta não tem (D-1221)`);
       const L = p.lot ? p.lot.w : 0;
       for (const z of p.zones || []) {
         if (!z.papel) add('kit', 3, `${nm}: a zona ${z.id} da planta sem o papel de quem trabalha ali (F1)`);
