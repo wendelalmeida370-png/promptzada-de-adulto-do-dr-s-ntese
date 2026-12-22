@@ -276,9 +276,10 @@
     // the smoke goes out at its sides and the day comes in. r: the opening, plumb from the ceiling to the lantern's sill; y0: its
     // lower rim — the flat ceiling at the eaves, the foot of the Norse's open rafters there (Interiors.wingUnder) —; y1: the sill;
     // yc: the cap's underside; aba: how far it reaches out of the opening; yk: the curb's foot, down in the roof;
-    // yp: that foot under the ridge itself, over the open hall; t: how thick the curb is ----
+    // yp: that foot under the ridge itself, over the open hall; t: how thick the curb is. (The sides as tall and the cap as close as they
+    // are for the noon's sun, 61° high: under a lower cap, or a wider one, only a line of it came in) ----
     if (NO || st === 'classico') { const a = R.alas[0], d = NO ? 1.2 : 1.5, du = NO ? 0.9 : d, t = NO ? 0.15 : 0.24, u = L / 2, v = (a.r[1] + a.r[3]) / 2, yr = a.y0 + a.h, dy = a.h / ((a.r[3] - a.r[1]) / 2), y1 = r2(yr + (NO ? 0.15 : 0.3));
-      R.lanterna = { r: [u - du, v - d, u + du, v + d].map(r2), y0: r2(NO ? yr - dy * d - 0.25 : eave), y1, yc: r2(y1 + (NO ? 1.0 : 1.3)), yk: r2(yr - dy * (d + t) - 0.15), yp: r2(yr - 0.15), aba: 0.4, t }; }
+      R.lanterna = { r: [u - du, v - d, u + du, v + d].map(r2), y0: r2(NO ? yr - dy * d - 0.25 : eave), y1, yc: r2(y1 + (NO ? 1.45 : 1.7)), yk: r2(yr - dy * (d + t) - 0.15), yp: r2(yr - 0.15), aba: NO ? 0.26 : 0.34, t }; }
     R.mat = NO ? 'tabua' : EG ? 'adobe-caiado' : AZ ? 'adobe-estuque' : RO ? 'reboco' : 'adobe-caiado';
     return R;
   }

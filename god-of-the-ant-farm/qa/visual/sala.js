@@ -25,10 +25,10 @@ function pacoteDeProva() {
   for (const k in tiles) { tex[k] = {}; t2[k] = { set: k, m: tiles[k] }; } for (const k in murais) { tex[k] = {}; m2[k] = { set: k, uv: [0, 0, 1, 1], m: murais[k] }; } for (const k in tex) tex[k] = { w: 1024, h: 1024 };
   return { v: 1, tex, modelos, trims, tiles: t2, murais: m2 };
 }
-const PASTA = process.env.PACOTE || 'js'; const arqs = fs.readdirSync(PASTA).filter(f => new RegExp(`^nobre-${POVO}(-.*)?\\.js$`).test(f)); if (arqs.length) for (const f of arqs) (0, eval)(fs.readFileSync(path.join(PASTA, f), 'utf8'));
-{ // (what the people's pack does not have yet — a workshop half way, a door's leaf not carved — comes from the proof's: named)
-  const P0 = N.pack(POVO) || { modelos: {}, trims: {}, tiles: {}, murais: {}, tex: {} }, Q = pacoteDeProva(), falta = []; const d = { v: 1, tex: {}, modelos: {}, trims: {}, tiles: {}, murais: {} }; for (const k of ['modelos', 'trims', 'tiles', 'murais']) for (const n in Q[k]) if (!P0[k][n]) { d[k][n] = Object.assign({}, Q[k][n], { set: 'prova-' + Q[k][n].set }); d.tex['prova-' + Q[k][n].set] = Q.tex[Q[k][n].set]; falta.push(n); }
-  N.receive(POVO, d); console.log(`o pacote: ${arqs.join(', ') || 'o de prova'}${arqs.length && falta.length ? ` (da prova: ${falta.join(', ')})` : ''}`); }
+const PASTA = process.env.PACOTE || 'js'; const arqs = fs.readdirSync(PASTA).filter(f => new RegExp(`^nobre-${POVO}(-.*)?\\.js$`).test(f)); for (const f of arqs) (0, eval)(fs.readFileSync(path.join(PASTA, f), 'utf8'));
+// (a pack still in its workshop, any people's: what it has not yet — a throne, a door's leaf — is lent by the proof's own, and said)
+const faltam = []; { const Pv = pacoteDeProva(); for (const [k, fn] of [['modelos', 'modelo'], ['trims', 'trim'], ['tiles', 'tile'], ['murais', 'mural']]) for (const n in Pv[k]) if (N[fn](POVO, n)) delete Pv[k][n]; else faltam.push(n); if (faltam.length) { const usa = new Set(['modelos', 'trims', 'tiles', 'murais'].flatMap(k => Object.values(Pv[k]).map(q => q.set))); for (const k in Pv.tex) if (!usa.has(k)) delete Pv.tex[k]; N.receive(POVO, Pv); } }
+console.log(`o pacote: ${arqs.length ? arqs.join(', ') : 'o de prova'}${arqs.length && faltam.length ? ` (da prova ainda: ${faltam.join(', ')})` : ''}`);
 N.init(THREE, { Q: () => ({ nobre: 2, detail: 1, aniso: 1 }), renderer: () => null });
 const MATS = new Map(); N.mat = (p, s, o) => { const k = s + JSON.stringify(o); let m = MATS.get(k); if (!m) MATS.set(k, m = new THREE.MeshStandardMaterial()); m.userData = { set: s, corte: o.corte }; return m; }; N.want = N.ready = p => p === POVO; N.on = () => true; N.nivel = () => 2;
 const MOD = Object.assign({}, G.modErr);
