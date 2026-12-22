@@ -3417,5 +3417,19 @@ for (const f of files) if (/^sala-.*\.js$/.test(f)) (src[f] || []).forEach((l, k
 // lampadários acesos vale o que o G.Nobre3D.noite diz — em nenhum outro lugar
 { for (const f of files) if (f !== 'ceu3d.js' && !TEXA.test(f)) (src[f] || []).forEach((l, k) => { if (l.length < 4000 && /gxGr\.value(\.x)?\s*=[^=]/.test(l.replace(/(^|\s)\/\/\s.*$/, ''))) fails.push(`a cor da noite: ${f}:${k + 1} escreve o gxGr (só o ceu3d.js, regra 684)`); });
   if ((src['nobre3d.js'] || []).length && !/GX\.gxGr\.value\.x = L\.grN \* \(L\.grN > 0 && G\.Nobre3D && G\.Nobre3D\.noite \? G\.Nobre3D\.noite\(\) : 1\);/.test((src['ceu3d.js'] || []).join('\n'))) fails.push('a cor da noite: o ceu3d.js não pergunta ao G.Nobre3D.noite (regra 684)'); }
+// 710. "o estrado e o salão aberto são da planta" (a vitrine, D-1220, D-1221): os degraus em que se pisa (plan.estrados) e o salão
+// aberto até as águas (plan.abertos) só o interiors.js escreve na planta — da peça do catálogo com «piso», e do P.abertos de uma receita
+// (int-*.js) —; quem anda, quem desenha e quem senta lê
+for (const [f, L] of Object.entries(src)) if (f !== 'interiors.js') L.forEach((t, i) => { if (/^\s*\/\//.test(t)) return; if (/\.estrados\s*=[^=]/.test(t) || (/\.abertos\s*=[^=]/.test(t) && !/^int-/.test(f))) fails.push(`o estrado e o salão aberto: ${f}:${i + 1} escreve a planta fora do interiors.js (D-1220, D-1221)`); });
+// 711. "um trono é qualquer trono" (a vitrine, D-1220): quem procura o assento de quem governa pergunta ao catálogo (o «as» do tipo da
+// peça) e acha também o trono de Estado — nunca só pelo nome 'trono'
+for (const [f, L] of Object.entries(src)) L.forEach((t, i) => { if (/^\s*\/\//.test(t)) return; if (/kind === 'trono'/.test(t) && !/\.as === 'trono'/.test(t)) fails.push(`um trono é qualquer trono: ${f}:${i + 1} procura só o 'trono' (D-1220)`); });
+// 712. "a peça de medida fixa se desenha" (a vitrine, D-1224, L-2530): no int-palacio.js só os sólidos que a forma do prédio já desenha
+// vão com form: 1 (o 3D os pula); a peça posta na medida do contrato vai com fixo, e o P.at a encaixa sem perguntar às zonas
+{ const ip = src['int-palacio.js'] || []; ip.forEach((t, i) => { const n = (t.replace(/\/\/.*$/, '').match(/form: 1/g) || []).length; if (n && !/const FM = \{ form: 1 \}/.test(t) && !/P\.at\('solido'/.test(t)) fails.push(`a peça de medida fixa se desenha: int-palacio.js:${i + 1} põe com form: 1 uma peça que a forma não desenha (L-2530)`); });
+  if (!/if \(extra && \(extra\.form \|\| extra\.fixo\)\)/.test((src['interiors.js'] || []).join('\n'))) fails.push('a peça de medida fixa se desenha: o P.at não conhece o fixo (D-1224)'); }
+// 713. "o estrado se sobe andando, pela frente" (a vitrine, D-1220; regra 125): num prédio com estrado a borda do corpo é o passo da
+// planta (In.BODY.step) — cada degrau de 15 cm se sobe andando, o lado de 45 cm só com o pulo —, a mesma conta que as pessoas do mundo têm
+if (!/ins\.p\.estrados \? G\.Interiors\.BODY\.step \+ 0\.02 : TUNE\.stepUp\) \? 'ledge'/.test((src['avatar.js'] || []).join('\n'))) fails.push('o estrado se sobe andando: a borda do corpo num prédio com estrado não é o passo da planta (In.BODY.step, D-1220)');
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);

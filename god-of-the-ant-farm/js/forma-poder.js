@@ -312,7 +312,9 @@
       if (AZ) { const gold = big ? ['#f2c14e', '#d8a63a', '#f2c14e'] : ['acc', 'acc', 'acc']; const z0 = r2(eave + 0.45), v = r2(cut - 0.2);
         for (let k = -2; k <= 2; k++) { const u = r2(L / 2 + k * 2.6); els.push(bloco([r2(u - 0.2), r2(v - 0.08), r2(u + 0.2), r2(v + 0.08)], z0, r2(z0 + 1.2), gold, { mat: 'slab' }), { k: 'bola', c: [u, v, r2(z0 + 1.6)], r: 0.16, ry: 0.7, cor: '#2fae8f' }); } }
     } else {
-      for (const a of R.alas) { els.push({ k: 'telhado', r: a.r.slice(), y0: eave, y1: r2(eave + a.h), ao: a.ao, ov: a.ov, cor: ROOF, mat: 'turf' }); roofTop = Math.max(roofTop, eave + a.h); }
+      // (a side wing's roof starts a hand further out, so that its overhang ends in the thickness of the great hall's front wall and
+      // never under the hall's rafters, open to the ridge: D-1221)
+      for (const a of R.alas) { const w = a.ao === 'v'; els.push({ k: 'telhado', r: w ? [a.r[0], r2(a.r[1] + 0.25), a.r[2], a.r[3]] : a.r.slice(), y0: eave, y1: r2(eave + a.h), ao: a.ao, ov: a.ov, cor: ROOF, mat: 'turf' }); roofTop = Math.max(roofTop, eave + a.h); }
       // (the great hall's dragons at its gables, its three shields on the court's face)
       const yr = r2(eave + 6.4); els.push({ k: 'dragao', p: [r2(B[0] - 0.5), r2((B[1] + cut) / 2), yr], dir: -1, cor: '#3a2616' }, { k: 'dragao', p: [r2(B[2] + 0.5), r2((B[1] + cut) / 2), yr], dir: 1, cor: '#3a2616' });
       for (const du of [-4, 0, 4]) els.push({ k: 'disco', na: 'frente', u: r2(L / 2 + du), v: r2(cut + 0.02), y: r2(Hp + 3.3), r: 0.55, cor: '#a23c2a' });
