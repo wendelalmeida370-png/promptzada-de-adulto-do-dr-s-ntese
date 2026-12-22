@@ -2288,8 +2288,8 @@ float m3scale(float p) {
         const L = R.length - 1; if (pf[L][0] > 0.02) for (let i = 0; i < N; i++) K.tri([C[0], ya + pf[L][1], C[1]], R[L][i], R[L][(i + 1) % N], hi, UP);
       });
     },
-    // a ball — ry: as high as that, a spindle (the court's cypresses, the plumes on a parapet) —, of its stuff
-    bola(K, e, X) { const c = X.pt(e.c[0], e.c[1], e.c[2]); K.as(e.mat || 'slab', () => K.sph(c[0], c[1], c[2], e.r, X.col(e.cor), e.ry)); },
+    // a ball — ry: as high as that, a spindle (the court's cypresses, the plumes on a parapet) —, of its stuff; a green one, a tree's crown
+    bola(K, e, X) { if (e.mat === 'turf' && e.r > 0.3) { copa(K, e, X); return; } const c = X.pt(e.c[0], e.c[1], e.c[2]); K.as(e.mat || 'slab', () => K.sph(c[0], c[1], c[2], e.r, X.col(e.cor), e.ry)); },
     // a round timber from end to end: a leg, a brace, a post
     tora(K, e, X) { K.as(e.mat || 'beam', () => K.log(X.pt(e.a[0], e.a[1], e.a[2]), X.pt(e.b[0], e.b[1], e.b[2]), e.r, X.col(e.cor))); },
     // a round basin of stone: its floor under the water, its rim — of so many dressed blocks round it (each its own tone, by the
@@ -2406,6 +2406,27 @@ float m3scale(float p) {
     for (let i = 0; i < m.p.length; i++) { g.p.push(m.p[i]); g.n.push(m.n[i]); g.c.push(m.c[i]); }
     for (const a of ['q', 'k']) { if (!m[a] && !g[a]) continue; if (!g[a]) g[a] = new Array(nv0).fill(0); const A = g[a]; if (m[a]) for (let i = 0; i < nv; i++) A.push(m[a][i]); else for (let i = 0; i < nv; i++) A.push(0); }
   }
+  // a tree of a building — a court's, a precinct's: the cypress, the olive —: the dark heart of its crown, solid (its shadow), and over it the
+  // sprays, blades that sway, lit round the crown: a cypress's lie up along the flame, their tips out; an olive's all ways, its underside
+  // the silver one. By the building's id: no two alike (L-2498: it was a smooth ball, a cone of wax near the eye)
+  function copa(K, e, X) {
+    const c = X.pt(e.c[0], e.c[1], e.c[2]), r = e.r, ry = e.ry || r, alta = ry > r * 2; const gp = K.gp, base = rgbOf(X.col(e.cor)); const hv = k => K.hv(700 + k + Math.round((e.c[0] * 7 + e.c[1] * 13) * 10) % 997);
+    const o = [K.x0 + c[0], K.y0 + c[1], K.z0 + c[2]]; const raio = v => r * 1.06 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.10 + 0.90 * Math.pow(v, 0.78))), 0.72); // (the flame's outline, v from its foot to its tip)
+    const folha = (p, q, w, a, n, ca, cb, sw) => { const dx = Math.cos(a) * w / 2, dz = Math.sin(a) * w / 2, A = R3.lin(ca), B = R3.lin(cb); gp.p.push(p[0] - dx, p[1], p[2] - dz, p[0] + dx, p[1], p[2] + dz, q[0], q[1], q[2]); for (let k = 0; k < 3; k++) gp.n.push(n[0], n[1], n[2]); gp.c.push(...A, ...A, ...B); gp._k([sw * 0.2, sw * 0.2, sw], 3); };
+    const nor = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    if (alta) {
+      const y0 = o[1] - ry, H = ry * 2; const N = 8, R = 11; const at = (v, a, k) => { const q = raio(v) * k; return [c[0] + Math.sin(a) * q, c[1] - ry + v * H, c[2] + Math.cos(a) * q]; };
+      K.as('turf', () => { for (let j = 0; j < N; j++) for (let i = 0; i < R; i++) { const v0 = 0.05 + j / N * 0.90, v1 = 0.05 + (j + 1) / N * 0.90, a0 = i / R * TAU, a1 = (i + 1) / R * TAU, am = (a0 + a1) / 2; const cor = dim(base, 0.62 + 0.10 * hv(i + j * 13)); K.quad(at(v0, a0, 0.84), at(v0, a1, 0.84), at(v1, a1, 0.84), at(v1, a0, 0.84), cor, [Math.sin(am), 0.1, Math.cos(am)]); } });
+      const M = K.fine ? 24 : 16, V = K.fine ? 15 : 10; let k = 0;
+      for (let j = 0; j < M; j++) for (let i = 0; i < V; i++) { const v = (j + 0.2 + 0.6 * hv(k)) / (M + 0.6), a = (i + (j % 2) * 0.5 + 0.35 * (hv(k + 1) - 0.5)) / V * TAU, L = (0.34 + 0.26 * hv(k + 2)) * Math.min(1, H / 5) * (K.fine ? 1 : 1.35); k += 3; if (v > 0.985) continue;
+        const v1 = Math.min(1.03, v + L / H), q0 = raio(v) * 0.80, q1 = raio(Math.min(1, v1)) * 1.0 + 0.035 + 0.05 * hv(k); const s = Math.sin(a), z = Math.cos(a), t = 0.10 * (hv(k + 4) - 0.5); const tom = 0.86 + 0.34 * hv(k + 5);
+        folha([o[0] + s * q0, y0 + v * H, o[2] + z * q0], [o[0] + Math.sin(a + t) * q1, y0 + v1 * H, o[2] + Math.cos(a + t) * q1], (0.20 + 0.10 * hv(k + 6)) * Math.min(1, 0.45 + raio(v) / r) * (K.fine ? 1 : 1.5), a + Math.PI / 2 * 0 + (hv(k + 7) - 0.5) * 0.7, nor(s, 0.42, z), dim(base, 0.60 * tom), mixc(dim(base, 1.25 * tom), [132, 158, 84], 0.16 + 0.22 * hv(k + 8)), 0.10 + 0.32 * v); }
+    } else {
+      K.as('turf', () => K.sph(c[0], c[1], c[2], r * 0.80, dim(base, 0.66), ry * 0.80));
+      const n = Math.round((K.fine ? 330 : 170) * Math.min(1.6, r * ry)); for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, q = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996 + hv(i * 5) * 0.6, d = [Math.sin(a) * q, y, Math.cos(a) * q], tom = 0.84 + 0.36 * hv(i * 5 + 1), L = 0.20 + 0.16 * hv(i * 5 + 2); const p = [o[0] + d[0] * r * 0.76, o[1] + d[1] * ry * 0.76, o[2] + d[2] * r * 0.76];
+        folha(p, [p[0] + d[0] * (r * 0.24 + L) + (hv(i * 5 + 3) - 0.5) * 0.2, p[1] + d[1] * (ry * 0.24) + L * (0.35 + 0.5 * hv(i * 5 + 4)), p[2] + d[2] * (r * 0.24 + L)], 0.16 + 0.10 * hv(i * 5 + 3), a + (hv(i * 5 + 4) - 0.5) * 1.2, nor(d[0], d[1] + 0.25, d[2]), dim(base, 0.62 * tom), mixc(dim(base, 1.22 * tom), [164, 176, 138], 0.20 + 0.20 * hv(i * 5 + 2)), 0.28); }
+    }
+  }
   function formInto(g, gw, K, F, side, skip, onPlan) {
     // (kept only where what is left out is known by its form — none, or a palace's — and laid into the kit's own builders)
     const keep = B3.formKeep && F.L >= 24 && K.g === g && (!skip || skip === riskSkips.get(F) || !!skip.chave); // (chave: what a noble front takes over it — Fachada3D)
@@ -2416,12 +2437,12 @@ float m3scale(float p) {
       if (!m || m.key !== key || m.F !== F) {
         const g1 = R3.Geo(), gw1 = R3.Geo(), gp1 = R3.Geo(), gq1 = R3.WGeo(); const K1 = kit(g1, b, gp1, gq1, K.fine); K1.lit = []; // (its lit windows kept always: laid where the chunk asks for them)
         const top = formIn(g1, gw1, K1, F, side, skip, onPlan);
-        // (a form that lays plants or water too — the gardens, the pools —: drawn straight into the chunk, every time)
-        if (!gp1.empty || !gq1.empty) { FKEEP.delete(b.id); return formIn(g, gw, K, F, side, skip, onPlan); }
-        m = { key, F, g: packG(g1), gw: packG(gw1), lit: K1.lit, body: K1.body, top }; fkMade++;
+        // (a form that lays water too — the pools —: drawn straight into the chunk, every time; its plants — the precinct's trees — kept with it)
+        if (!gq1.empty || gp1.uv) { FKEEP.delete(b.id); return formIn(g, gw, K, F, side, skip, onPlan); }
+        m = { key, F, g: packG(g1), gw: packG(gw1), gp: gp1.empty ? null : packG(gp1), lit: K1.lit, body: K1.body, top }; fkMade++;
       }
       FKEEP.delete(b.id); FKEEP.set(b.id, m); if (FKEEP.size > FKEEP_MAX) FKEEP.delete(FKEEP.keys().next().value); // (the one drawn longest ago let go)
-      unpackG(g, m.g); unpackG(gw, m.gw); if (K.lit) for (const q of m.lit) K.lit.push(q); K.body = m.body; K.footed = true;
+      unpackG(g, m.g); unpackG(gw, m.gw); if (m.gp) unpackG(K.gp, m.gp); if (K.lit) for (const q of m.lit) K.lit.push(q); K.body = m.body; K.footed = true;
       return m.top;
     }
     return formIn(g, gw, K, F, side, skip, onPlan);
