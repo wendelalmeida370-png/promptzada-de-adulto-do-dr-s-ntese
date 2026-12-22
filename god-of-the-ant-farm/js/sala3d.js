@@ -13,7 +13,7 @@
 //   · K: the kit a recipe builds with;
 //   · Sa.estilo(povo, { trono(S, K), conselho(S, K), ... });
 //   · the life of an open inside (build3d.js asks): Sa.due(o),
-//     Sa.make(o), Sa.troca(o), Sa.step(o), Sa.drop(o).
+//     Sa.make(o), Sa.entra(o), Sa.step(o), Sa.drop(o).
 //  What is solid, lit or used is the plan's — its columns, its
 //  dais, its throne, its braziers —: a recipe only gives it its
 //  face. Only seen: nothing here touches the world nor draws on
@@ -378,7 +378,7 @@ void main() {
   // ------------------------------ the life of an open inside (build3d.js) ------------------------------
   // (o: the record of makeOpen — b, p, grp, shade. Until the people's pack is in, or on the leanest quality, or with no recipe: nothing, the
   // inside as before. The new rooms are made in slices of a frame, out of sight (o.salaN); whole, the furniture is made again without the
-  // pieces they draw, and in that same frame the one goes in and the other out (Sa.troca): the old inside is drawn until then)
+  // pieces they draw, and in that same frame the one goes in and the other out (Sa.entra): the old inside is drawn until then)
   Sa.FATIA = 3.5; // (milliseconds a frame)
   const nobre = b => !!(G.Nobre3D && G.Nobre3D.on() && RECEITAS.has(Sa.povoDe(b)));
   Sa.rooms = (b, p) => p.rooms.filter(m => Sa.receita(Sa.povoDe(b), m.fn));
@@ -388,7 +388,9 @@ void main() {
   const larga = s => { if (!s) return; for (const ob of s.obras) ob.larga(); if (s.grp && s.grp.parent) s.grp.parent.remove(s.grp); };
   // (a room's work begun: its recipe run — S told, K given —, nothing made yet)
   Sa.comeca = function (b, p, m, o) { const S = Sa.sala(b, p, m), ob = Sa.obra(S.povo, S, o); Sa.receita(S.povo, m.fn)(S, ob.K); return ob; };
+  const VIDA = new Map(); // (the insides with noble rooms, by the building: for who waits to look)
   Sa.make = function (o) {
+    VIDA.set(o.b.id, o);
     const sig = Sa.sigOf(o.b); let bom = false;
     G.tryRun('Sala3D', () => {
       if (!o.salaN || o.salaN.sig !== sig) { larga(o.salaN); o.salaN = null; const s = { sig, obras: [], toma: new Set(), grp: new (TR().Group)(), inteira: false, k: 0 }; s.grp.name = 'salas'; s.grp.matrixAutoUpdate = false; o.salaN = s;
@@ -398,16 +400,16 @@ void main() {
     if (!bom) { larga(o.salaN); o.salaN = null; o.salaErro = sig; } // (counted by tryRun; the inside as before, not tried again until something changes)
   };
   // (the furniture has just been made without what the new rooms draw: the new ones in, the old ones out)
-  Sa.troca = function (o) { const s = o.salaN; if (!s || !s.inteira) return; larga(o.sala); o.sala = s; o.salaN = null; o.grp.add(s.grp); };
+  Sa.entra = function (o) { const s = o.salaN; if (!s || !s.inteira) return; larga(o.sala); o.sala = s; o.salaN = null; o.grp.add(s.grp); };
   Sa.step = function (o, rdt) {
     const s = o.sala; if (!s) return; if (!nobre(o.b)) { Sa.drop(o); o.itemsDue = true; return; }
     const perto = o.lod === 0, v = G.Possess && G.Possess.body && G.Possess.body(); const aqui = !v || v.inside === o.b.id; if (aqui) AR = null;
     for (const ob of s.obras) { ob.nivel(perto ? 0 : 1); ob.quadro(rdt || 0, perto); if (aqui && ob.ar && ob.ar.on) { const r = ob.S.area, T = G.Space.TILE, X0 = o.b.x * T, Z0 = o.b.y * T; AR = [X0 + r[0] - 0.4, Z0 + r[1] - 0.4, X0 + r[2] + 0.4, Z0 + r[3] + 0.4, ob.ar.k]; } }
   };
-  Sa.drop = function (o) { larga(o.sala); larga(o.salaN); o.sala = o.salaN = null; AR = null; };
-  // (the rooms of an inside whole, or none to make: for who waits to look — a proof, the photos)
-  Sa.pronta = o => !nobre(o.b) || !Sa.rooms(o.b, o.p).length || !!(o.sala && o.sala.sig === Sa.sigOf(o.b) && !o.salaN) || o.salaErro === Sa.sigOf(o.b);
+  Sa.drop = function (o) { if (VIDA.get(o.b.id) === o) VIDA.delete(o.b.id); larga(o.sala); larga(o.salaN); o.sala = o.salaN = null; AR = null; };
+  // (a building's noble rooms whole and drawn, or none to make: for who waits to look — the photos, a proof)
+  Sa.pronta = function (b, p) { if (!nobre(b) || !Sa.rooms(b, p).length) return true; const o = VIDA.get(b.id); return !!o && !o.salaN && (o.salaErro === Sa.sigOf(b) || !!(o.sala && o.sala.sig === Sa.sigOf(b))); };
   // (does the noble room drawn leave this thing of the inside out — a rug on its pavement, a hanging over its painted wall: Dentro3D asks)
   Sa.tira = function (o, t) { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); if (!s || !((t.k === 'tapete' && t.on === 'chao') || t.k === 'tapecaria')) return false; return s.obras.some(ob => { const m = ob.S.m, r = m.r; return (m.lv || 0) === (t.lv || 0) && t.x > r[0] - 0.1 && t.x < r[2] + 0.1 && t.z > r[1] - 0.1 && t.z < r[3] + 0.1; }); };
-  G.worldHooks.push(() => { AR = null; });
+  G.worldHooks.push(() => { AR = null; VIDA.clear(); });
 })(window.G);
