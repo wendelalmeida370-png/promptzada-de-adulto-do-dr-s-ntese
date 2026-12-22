@@ -3387,6 +3387,7 @@ for (const f of files) { if (f === 'possess.js') continue; (src[f] || []).forEac
 { for (const f of files) if (f !== 'passeio.js') (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\b(?:G\.Modes|M3)\.olho\s*=(?!=)/.test(c) && !(f === 'modes.js' && /M3\.olho = null;/.test(c))) fails.push(`o olho do filme é do passeio: ${f}:${k + 1} põe o Modes.olho (D-1243): ${l.trim().slice(0, 100)}`); });
   const p = (src['passeio.js'] || []).join('\n'); if (p && !/function olho\(rdt, cam, corpo\) \{\s*const fi = filme; if \(!fi \|\| !fi\.planos\) return false; G\.Cam3D\.solta\(\);/.test(p)) fails.push('o olho do filme é do passeio: o quadro do filme não solta o corte do olho (Cam3D.solta — D-1243)'); }
 
+
 // ------------------------------ a vitrine: as salas nobres (js/sala3d.js, D-1200 a D-1204) ------------------------------
 // 690. "a receita só fala pelo kit" (D-1200): a receita de um povo (js/sala-*.js) desenha só pelas portas do K — nem o three.js, nem um
 // material, uma forma ou uma luz por conta própria: é o K que cuida do corte do olho, da sombra, da camada das luzes de dentro, da
@@ -3416,6 +3417,7 @@ for (const f of files) if (/^sala-.*\.js$/.test(f) && f !== 'sala-mais.js') (src
 // 721. "o F é da forma" (V5, D-1232): o que a fachada diz a uma receita vem do risco da forma do prédio — nenhum povo pelo nome no
 // fachada3d.js, nem uma medida de um deles: a planta nova de um palácio muda o F sozinha
 (src['fachada3d.js'] || []).forEach((l, k) => { const m = /'(romano|grego|egipcio|asteca|nordico|classico)'/.exec(semC(l)); if (m) fails.push(`o F é da forma: fachada3d.js:${k + 1} conhece o povo «${m[1]}» pelo nome (D-1232)`); });
+(src['fachada3d.js'] || []).forEach((l, k) => { const m = /'(romano|grego|egipcio|asteca|nordico|classico)'/.exec(l.replace(/(^|\s)\/\/\s.*$/, '')); if (m) fails.push(`o F é da forma: fachada3d.js:${k + 1} conhece o povo «${m[1]}» pelo nome (D-1232)`); });
 // 680. "a arte nobre vem em pacotes, do disco" (a vitrine, V1, D-1190): os js/nobre-<povo>.js só o nobre3d.js pede (N.want, pelo
 // Movel3D.script), nunca o index.html; nele e em quem arma as salas nada de rede (fetch, XMLHttpRequest) nem de figura que não abre em
 // todo aparelho (AVIF, KTX2) — o jogo abre do disco e no celular do dono
@@ -3497,6 +3499,7 @@ for (const [f, L] of Object.entries(src)) L.forEach((t, i) => { if (/^\s*\/\//.t
 // só com alguém acordado lá dentro (G.Atmos.lit) e com a lenha que o povo tem (G.Atmos.luzPeca, a do braseiro de Estado); as receitas só dizem onde ela está
 { for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l); if (f !== 'fachada3d.js' && /(?:Fachada3D|Fa)\.(?:flames\s*(?:=(?!=)|\.(?:push|splice|length\s*=(?!=)))|arde\s*=(?!=))/.test(c)) fails.push(`o fogo da entrada tem causa: ${f}:${k + 1} acende um fogo da entrada por conta própria (D-1285)`); if (/^sala-/.test(f) && /K\.fogo\(/.test(c) && !/-(?:fora|templo|saber|banhos)\.js$/.test(f)) fails.push(`o fogo da entrada tem causa: ${f}:${k + 1} pede um fogo da entrada numa sala (os fogos de dentro são da planta: D-1285)`); });
   const fa = (src['fachada3d.js'] || []).join('\n'); if (!/Fa\.arde = b => \{[^\n]*nightness\(\) > Fa\.ESCURO && A\.lit\(b\) && A\.luzPeca\(b, 'braseiro-estado'\)/.test(fa) || !/!L\.length \|\| !Fa\.arde\(o\.b\)\) continue;/.test(fa)) fails.push('o fogo da entrada tem causa: o fachada3d.js não pergunta por quem está acordado e pela lenha (D-1285)'); }
+
 
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
