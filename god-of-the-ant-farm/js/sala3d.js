@@ -36,8 +36,7 @@
   //   S.lados.fundo | frente | esq | dir — the four faces of the room, each { len, o: [x, z] its middle, u: [ux, uz] along it, left to right for
   //     who looks at it, n: [nx, nz] into the room, h, vaos: [{ tipo: 'porta' | 'janela' | 'vao', u0, u1, y0, y1, rua }] its openings in its own
   //     metres (u from its middle), aberto: true where there is no wall };
-  //   S.itens: the plan's pieces in the room { id, kind, as, x, y, z, ry, w, d, h, it } (as: what the piece serves as, by the catalogue — any
-  //   throne is a 'trono', the throne of State too: D-1220); S.colunas: the ones that are columns;
+  //   S.itens: the plan's pieces in the room { id, kind, as (what it serves as: any throne's 'trono'), x, y, z, ry, w, d, h, it }; S.colunas: the ones that are columns;
   //   S.povo, S.tipo (the building's type), S.fn, S.id, S.rico (0..2), S.tem(m) — has the people this material (D-440) —, S.precioso: 'ouro' |
   //     'bronze' | 'tinta'; S.dado(k): a number of [0, 1) by the building's id and k (never a chance)
   const FRENTE = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
@@ -56,7 +55,7 @@
         for (const h of p.holes) { if (h.wall !== w.id) continue; const q = loc(w.a[0] + (w.b[0] - w.a[0]) * h.at / L, w.a[1] + (w.b[1] - w.a[1]) * h.at / L); const u = al(q); if (u + h.w / 2 < -F.len / 2 + 0.02 || u - h.w / 2 > F.len / 2 - 0.02) continue;
           F.vaos.push({ tipo: h.kind === 'janela' ? 'janela' : h.kind === 'vao' ? 'vao' : 'porta', u0: u - h.w / 2, u1: u + h.w / 2, y0: h.sill || 0, y1: (h.sill || 0) + h.h, rua: !!w.outer, porta: h.door }); } }
       F.vaos.sort((a, c) => a.u0 - c.u0); F.aberto = cover < F.len * 0.5; }
-    const itens = p.items.filter(it => it.room === m.id && it.lv === m.lv).map(it => { const q = loc(it.x, it.z); return { id: it.id, kind: it.kind, as: (G.Interiors.ITEMS[it.kind] || {}).as || it.kind, x: q[0], y: it.y || 0, z: q[1], ry: (it.ry || 0) - yaw, w: it.w, d: it.d, h: it.h, it }; });
+    const itens = p.items.filter(it => it.room === m.id && it.lv === m.lv).map(it => { const q = loc(it.x, it.z); const def = G.Interiors.ITEMS[it.kind]; return { id: it.id, kind: it.kind, as: (def && def.as) || it.kind, x: q[0], y: it.y || 0, z: q[1], ry: (it.ry || 0) - yaw, w: it.w, d: it.d, h: it.h, it }; });
     const mt = G.Nobre3D ? G.Nobre3D.materia(b) : { precioso: 'tinta' }; const lk = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : { rico: 0 };
     const T = G.Space.TILE;
     return { b, p, m, id: b.id, povo: Sa.povoDe(b), tipo: b.type, fn: m.fn, lv: m.lv, W, D, H, area: r, aberta: !!m.open, lados, itens, colunas: itens.filter(q => q.kind === 'coluna'), rico: lk.rico | 0, precioso: mt.precioso, tem: k => !!mt[k],

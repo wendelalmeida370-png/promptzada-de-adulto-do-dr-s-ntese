@@ -15,7 +15,8 @@ const POVOS = ['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico'], L
 const ok = (c, m) => { if (!c) { ruins++; if (ruins < 40) console.log('  FALHOU ' + m); } return c; }; const parte = (k, titulo, f) => { if (ONLY && !ONLY.includes(k)) return; const n = ruins, t = agora(); const r = f(); console.log(`${ruins === n ? 'ok    ' : 'FALHOU'} ${k} ${titulo} — ${r} (${((agora() - t) / 1000).toFixed(1)} s)`); };
 // (a palace by hand, its lot of the degree's size, its front to a side)
 const LOTE = { palacio: 6, grande_palacio: 8, palacio_colossal: 10 }; let ID = 100;
-function poe(tipo, povo, s, x, y) { const n = LOTE[tipo], D = G.BDEF[tipo], w = D.w, h = D.h; D.w = D.h = n; try { const b = F0.put(tipo, povo, ID++, { x: x === undefined ? 20 : x, y: y === undefined ? 20 : y, ctx: { s, n, o: (1 << n) - 1 } }); b.ip.f = 'forma.palacio'; return b; } finally { D.w = w; D.h = h; } }
+function poe(tipo, povo, s, x, y) { const n = LOTE[tipo], D = G.BDEF[tipo], w = D.w, h = D.h, In = G.Interiors; D.w = D.h = n; try { const b = F0.put(tipo, povo, ID++, { x: x === undefined ? 20 : x, y: y === undefined ? 20 : y, record: false });
+  b.ip = { v: In.REC_V, f: 'forma.palacio', r: 0, t: tipo, u: In.TYPES[tipo].use, s, o: (1 << n) - 1, c: povo, e: 3, k: 'ae', cl: povo === 'egipcio' ? 'q' : 't', fl: 0, d: 1, w: 1, pw: 0, h: [], m: 0, fx: [], dr: {}, hh: 0, nm: 0, vz: 0, ab: 0, n }; return b; } finally { D.w = w; D.h = h; } } // (its record by hand: the founding would try every family's plan)
 const mundo = (F, p) => { const c = Math.cos(F.yaw), s = Math.sin(F.yaw); return [F.o[0] + p[0] * c + p[1] * s, F.o[2] - p[0] * s + p[1] * c]; };
 const larga = q => { for (const k in q) if (q[k] && q[k].dispose) q[k].dispose(); };
 
