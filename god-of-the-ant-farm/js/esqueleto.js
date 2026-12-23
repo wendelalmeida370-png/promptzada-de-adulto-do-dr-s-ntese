@@ -58,7 +58,7 @@
   // lengths along the bones stretched, as the rig does: the width of the hips and the hand keep theirs)
   H.lugares = prop => {
     const pr = prop || { perna: 1, braco: 1, tronco: 1 }, S = Math.sin(M.roll), C = Math.cos(M.roll), arm = /^(sh|shH|fa|elH|hd|fg|tb)[LR]$/, out = [];
-    const K = n => (n === 'pel' || /^(sn|knH|ft)[LR]$/.test(n) ? pr.perna : /^(fa|elH|hd)[LR]$/.test(n) ? pr.braco : /^(spine|chest|neck|head|sh[LR]|shH[LR]|clk\d)$/.test(n) ? pr.tronco : 1);
+    const K = n => (n === 'pel' || /^(sn|knH|ft)[LR]$/.test(n) ? pr.perna : /^(fa|elH|hd)[LR]$/.test(n) ? pr.braco : /^(spine|chest|neck|head|sh[LR]|shH[LR]|clk1)$/.test(n) ? pr.tronco : 1);
     for (const [nome, pai, j] of HL) { if (!j) { out.push(null); continue; }
       const k = pai === null ? [0, 0, 0] : out[H.I[pai]], a = pai && arm.test(pai) ? (/R$/.test(pai) ? -1 : 1) : 0, jy = j[1] * K(nome);
       out.push([r9(k[0] + (a ? C * j[0] - a * S * jy : j[0])), r9(k[1] + (a ? a * S * j[0] + C * jy : jy)), r9(k[2] + j[2])]); }
@@ -78,6 +78,16 @@
     no: 0.09, palmaX: 0.027, palmaY: 0.076, dedo: [0.045, 0.026], curva: [0.3, 0.42, 0.28], // (a finger's first two bones; how far each of the three is curled at rest)
     quadrilX: 0.09, quadrilY: 0.93, coxa: 0.43, canela: 0.43, tornozelo: 0.07, tornozeloZ: 0, ponta: 0.125, pontaY: -0.045,
     sola: 0.074, calcanhar: 0.062, bola: 0.129, olho: 0.012, olhoX: 0.032, olhoY: 1.7,
+  };
+  // the places of the skin a hand goes to — what a clip's contact is kept by (js/tradutor.js): [the bone that carries it, where it is on
+  // today's body, where it is on the new one], standing at rest; to its left where it is not in the middle, the right one mirrored.
+  // Today's are measured on the mesh; the new ones are the proportions until that body is sculpted — then measured on it
+  E.MARCOS = {
+    boca: ['cabeca', [0, 1.6145, 0.11], [0, 1.633, 0.098]], olhos: ['cabeca', [0, 1.7036, 0.107], [0, 1.7, 0.091]], testa: ['cabeca', [0, 1.74, 0.1], [0, 1.732, 0.088]],
+    face: ['cabeca', [0.07, 1.64, 0.07], [0.062, 1.66, 0.06]], queixo: ['cabeca', [0, 1.57, 0.095], [0, 1.592, 0.084]], nuca: ['cabeca', [0, 1.6, -0.075], [0, 1.6, -0.078]], alto: ['cabeca', [0, 1.75, 0], [0, 1.75, -0.008]],
+    ombro: ['peito', [0.2, 1.46, 0.02], [0.155, 1.462, 0.01]], peito: ['peito', [0, 1.33, 0.1], [0, 1.33, 0.095]], estomago: ['peito', [0, 1.14, 0.1], [0, 1.16, 0.092]], dorso: ['peito', [0, 1.28, -0.11], [0, 1.28, -0.115]],
+    ventre: ['bacia', [0, 1, 0.105], [0, 1.045, 0.095]], cintura: ['bacia', [0.155, 1.02, 0], [0.14, 1.065, 0]], rins: ['bacia', [0, 1.04, -0.1], [0, 1.08, -0.1]],
+    virilha: ['coxa', [0.095, 0.88, 0.075], [0.09, 0.93, 0.07]], joelho: ['coxa', [0.095, 0.44, 0.06], [0.09, 0.5, 0.055]],
   };
   E.N = 96;
   const G0 = 'guiado', AJ = 'ajudante', CO = 'coisa', AL = 'alugado';
@@ -187,7 +197,7 @@
 
   // ------------------------------ a pose ------------------------------
   // P: q — each bone's own turn in its parent's frame (absolute: the rest is one pose among others; the arm's in the chest's) —, v — how
-  // far its joint has slid from its place, in the parent's frame (a shoulder going forward, the breath) —, the root (x, y, z, yaw — 0
+  // far its joint has slid from its place, in the frame its turn is counted in (a shoulder going forward, the breath) —, the root (x, y, z, yaw — 0
   // looks along +z —, and tomba, a turn of the whole body about the ground: lying), s the body's size, folego the breath, clavL and
   // clavR a shrug (radians, optional). A pose starts at rest
   const QR = new Float64Array(N * 4); for (let i = 0; i < N; i++) { const g = GPAI[i]; if (g < 0) { QR.set([0, 0, 0, 1], 0); continue; } invMul(QR, i * 4, GIR, g * 4, GIR, i * 4); }
@@ -225,7 +235,7 @@
       mul(g, i * 4, g, b * 4, q, i * 4);
       // (its place: the parent's frame carries the way between the two joints as modelled)
       mulInv(T2, 0, g, a * 4, R, a * 4); gira(V, 0, T2, 0, J[o] - J[a * 3], J[o + 1] - J[a * 3 + 1], J[o + 2] - J[a * 3 + 2]); let x = V[0], y = V[1], z = V[2];
-      if (v[o] || v[o + 1] || v[o + 2]) { gira(V, 0, g, a * 4, v[o], v[o + 1], v[o + 2]); x += V[0]; y += V[1]; z += V[2]; }
+      if (v[o] || v[o + 1] || v[o + 2]) { gira(V, 0, g, b * 4, v[o], v[o + 1], v[o + 2]); x += V[0]; y += V[1]; z += V[2]; }
       l[o] = l[a * 3] + s * x; l[o + 1] = l[a * 3 + 1] + s * y; l[o + 2] = l[a * 3 + 2] + s * z; }
     return P;
   };

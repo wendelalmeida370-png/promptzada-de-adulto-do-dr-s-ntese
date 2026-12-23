@@ -1078,6 +1078,7 @@
     // (22c, D-612: the crutch of a leg lost — in the hand of that side, from under that armpit to where the leg's foot stands, a
     // little out: the leg's stride is the crutch's, planted where the foot plants; the hand on it)
     const kc = free && upright(pose) ? crutchSide(kR, gR, kL, gL) : -1; CR.ok = kc >= 0 && crutchAt(R, pose, L, kc, want, s, yaw);
+    const qr = L.quer || null;
     for (let q = 0; q < 2; q++) {
       const k = 1 - q, sd = k ? -1 : 1; // (the right arm first: the thing in it places the other hand on a thing of two hands)
       let sp = k ? pose.shRp : pose.shLp, sr = k ? pose.shRr : pose.shLr, el = k ? pose.elR : pose.elL;
@@ -1088,12 +1089,14 @@
       if (!k && kL && upright(pose)) { if (gL === 'escudo') { sp = -0.32; sr = 0.3; el = 1.5; } else if (gL === 'arco') { sp = 0.06; sr = 0.12; el = 0.3; } else if (gL === 'alca') { sp = 0.05; sr = 0.18; el = 0.1; } }
       // (a ball carried in the hand: the arm a little out, the ball clear of the thigh — 22c)
       if (k && kR && gR === 'bola' && !pose.tool && upright(pose)) sr -= 0.32;
+      if (qr) { qr.bracos[k] = { sp, sr, el, abre: 0.05 + (L.armOut || 0) }; qr.maos[k] = null; }
       let jz = G.clamp(-sp, -1, 1) * MD.ombroZ, roll = sr + sd * (0.05 + (L.armOut || 0)), ry = (k ? pose.shRy : pose.shLy) || 0; // (a wide skirt or a cape: the arms a little out; the yaw of the upper arm — across the body —, the pose's: 22c, D-597)
       // (the hand on what it holds: the arm that reaches it, eased in from the pose's own by the hold's weight — or the left hand
       // on the thing of two hands the right holds, where the thing's art says the other hand goes)
       let T = hw > 0.001 ? HP.t[k] : null, w = hw, pole0 = HP.pole;
       if (!k && off) { V3.a.set(off[0], off[1], off[2]).applyMatrix4(R[B.tool]).applyMatrix4(M.ci); OFFT[0] = V3.a.x; OFFT[1] = V3.a.y; OFFT[2] = V3.a.z; T = OFFT; w = offW; pole0 = POLE_TWO; }
       if (CR.ok && k === CR.k) { T = CR.Tc; w = 1; pole0 = POLE_CRUTCH; } // (the hand on the crutch: 22c)
+      if (T && qr) { V3.a.set(T[0], T[1], T[2]).applyMatrix4(R[B.chest]); qr.maos[k] = { T: [T[0], T[1], T[2]], W: [V3.a.x, V3.a.y, V3.a.z], w, polo: [pole0[0], pole0[1], pole0[2]], de: pole0 === POLE_CRUTCH ? 'muleta' : !k && off ? 'coisa' : HP.mode, off: !k && off ? off : null }; }
       if (T) {
         const pole = PL; pole[0] = pole0[0] * sd; pole[1] = pole0[1]; pole[2] = pole0[2]; SH0[0] = sd * MD.ombroX; SH0[1] = MD.ombroDY * TK; SH0[2] = jz;
         let o = armIK(sd, SH0, T, pole); const jz2 = G.clamp(-o.rx, -1, 1) * MD.ombroZ; if (Math.abs(jz2 - jz) > 0.004) { SH0[2] = jz2; o = armIK(sd, SH0, T, pole); }
@@ -1107,6 +1110,7 @@
       fr(R[B.hdL + k], R[B.faL + k], 0, -AF0 * AK, 0, k ? 0 : (pose.wristL || 0), 0, 0);
       const onIt = !!PR || (H && H.hands.includes(k ? 'R' : 'L'));
       const g = (hold && sd > 0) || (k ? !!kR || pose.tool : !!kL || offW > 0.3 || (L.cups >= 2 && !!kR && gR === 'copo')) || onIt ? 1 : k ? grip : pose.gripL || grip; // (the hands close on what they hold)
+      if (qr) qr.fecha[k] = g === true ? 1 : +g || 0;
       fr(R[B.fgL + k], R[B.hdL + k], 0, -RIG.knuckle, 0, 0, 0, -sd * g * 0.95);
       fr(R[B.tbL + k], R[B.hdL + k], -sd * MD.polegar[0], -MD.polegar[1], MD.polegar[2], 0, -sd * g * 0.55, -sd * g * 0.25);
       // (the thing in the right hand: through the hole of the closed fist — toward the palm, under the knuckles — along the fist's
@@ -1114,6 +1118,10 @@
       // the wrist as it strikes — the clip's wrist)
       if (k) fr(R[B.tool], R[B.hdR], MD.palmaX, -MD.palmaY, 0, Math.PI / 2 + (pose.tool ? (pose.wrist || 0) : shaftR ? -Math.PI / 2 + 1.0 : kR && gR === 'punho' ? 1.25 : 0), 0, 0);
     }
+    // (what the rig wants of the feet and of the thing in the hand, for the translator — js/tradutor.js, D-1463 —, only when asked: the
+    // goals, never the answer)
+    if (qr) { qr.chao = grounded; qr.coisa = pose.tool ? pose.wrist || 0 : shaftR ? -Math.PI / 2 + 1.0 : kR && gR === 'punho' ? 1.25 : 0;
+      for (let k = 0; k < 2; k++) { const q = want[k], ft = L.plant ? L.plant[k] : null; qr.pes[k] = q ? { T: [q.T.x, q.T.y, q.T.z], p: q.p, w: q.w, dir: q.dir ? [q.dir[0], q.dir[1]] : null, livre: !!(q.leaving || q.stepping), pe: ft.on ? { x: ft.x, y: ft.y, z: ft.z, dx: ft.dx, dz: ft.dz, gp: ft.gp || 0, tip: ft.tip } : null } : null; } }
     for (let k = 0; k < 2; k++) leg(R, pose, L, k, s, grounded, want[k]);
     // (the skirt: its front follows the leg that is most forward, its back the one most behind, its sides their own leg —
     // the legs as the ground bent them: sitting on the ground the thighs rise far past what the pose asked)

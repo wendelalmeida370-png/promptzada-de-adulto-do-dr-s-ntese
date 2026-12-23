@@ -3629,7 +3629,7 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
   for (const f of files) if (f !== 'people3d.js' && f !== 'feras3d.js') src[f].forEach((l, k) => { if (/\b(P3|People3D)\.comum\b/.test(semC(l))) fails.push(`os bichos do 3D têm a sua casa: ${f}:${k + 1} usa a porta G.People3D.comum, que é das pessoas e dos bichos (regra 925): ${l.trim().slice(0, 100)}`); }); }
 
 // === G-G6: o corpo, os ossos e o andar (planos/gente-e-bichos-contrato.md) ===
-// 907. "os ossos e as medidas do corpo num lugar só" (D-1461, D-1463): a lista dos ossos, onde fica cada junta, o comprimento de cada osso, o rolar dos braços e a proporção
+// 907. "os ossos e as medidas do corpo num lugar só" (D-1461): a lista dos ossos, onde fica cada junta, o comprimento de cada osso, o rolar dos braços e a proporção
 // da criança moram no js/esqueleto.js — o rig, a passada, a animação, a feição, o sombreador do corpo, o barro em Python e as provas leem de lá (G.Esqueleto.HOJE.MED), nunca
 // escrevem o número: um ombro mudado num lugar e não noutro é um braço que se solta do corpo. E a tabela dos 96 não muda sem subir a VERSAO (a prova qa/visual/esqueleto.js)
 { const NUM = '(0?\\.(235|46|92|56|095|44|29|092|118|027|076|0238|0324|0076|062|122|044|184|84|59|62|88|585)|1\\.44)(?![\\d.])';
@@ -3640,6 +3640,14 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
   for (const f of DO) src[f].forEach((l, k) => { const c = semC(l); if (RES.some(r => r.test(c)) && !OK.some(([g, t]) => g === f && c.includes(t))) fails.push(`os ossos e as medidas num lugar só: ${f}:${k + 1} escreve à mão uma medida do corpo (leia o G.Esqueleto.HOJE.MED; regra 907): ${l.trim().slice(0, 110)}`); });
   for (const f of files) if (f !== 'esqueleto.js' && f !== 'bodymesh.js') src[f].forEach((l, k) => { if (/'pel', 'spine'|'shL', 'shR', 'shHL'/.test(semC(l))) fails.push(`os ossos e as medidas num lugar só: ${f}:${k + 1} escreve a lista dos ossos (é do js/esqueleto.js; regra 907)`); });
   const arte = path.join(dir, '..', 'arte'); for (const f of ['corpo.py', 'corpo_forma.py', 'corpo_roupa.py', 'rosto.py']) { const t = fs.existsSync(path.join(arte, f)) ? fs.readFileSync(path.join(arte, f), 'utf8') : ''; if (/'pel', 'spine'/.test(t) || /^(HIP_Y|TRUNK|NECK|SH_X|SH_X, SH_Y|UPPER|UPPER, FORE|HIP_X|HIP_X, HIP_DY|THIGH|THIGH, SHIN, ANKLE_Z|BIND_ROLL|KNUCKLE|TOE_Z|TOE_Z, TOE_Y) = -?[\d.]/m.test(t)) fails.push(`os ossos e as medidas num lugar só: arte/${f} escreve à mão os ossos ou uma medida (leia o arte/esqueleto.py; regra 907)`); } }
+// 901. "nenhum clipe escreve um ajudante" (D-1462; contrato §4.1): a clavícula, a escápula, o joelho, o cotovelo, as torções, as costelas e a barriga saem dos ossos guiados
+// por uma conta só, o G.Esqueleto.ajuda — um clipe diz os ossos que uma pessoa move, e o tradutor também; quem quer um ombro encolhido usa o canal clavL / clavR
+{ const E = require(path.join(dir, 'esqueleto.js')), nomes = [...new Set(E.OSSOS.filter(b => b.jeito === 'ajudante').map(b => b.nome.replace(/[ED]$/, '')))].join('|'), CHAVE = new RegExp(`['"]?\\b(${nomes})[ED]?['"]?\\s*:\\s*\\[\\s*\\[`), POE = new RegExp(`(I\\.|I\\[|\\[|')(${nomes})[ED]?\\b`);
+  for (const f of files) if (/(^anim-|-clips\.js$)/.test(f)) src[f].forEach((l, k) => { if (CHAVE.test(semC(l))) fails.push(`nenhum clipe escreve um ajudante: ${f}:${k + 1} (${l.match(CHAVE)[1]} sai do G.Esqueleto.ajuda; regra 901): ${l.trim().slice(0, 110)}`); });
+  (src['tradutor.js'] || []).forEach((l, k) => { if (POE.test(semC(l))) fails.push(`nenhum clipe escreve um ajudante: tradutor.js:${k + 1} (regra 901): ${l.trim().slice(0, 110)}`); }); }
+// 908. "o tradutor e o esqueleto são contas" (D-1462, D-1463): js/esqueleto.js e js/tradutor.js não leem o mundo nem a tela, não sorteiam, não usam o three.js e nunca chamam o
+// rig (people3d.js) nem o animador para saber a resposta — a prova qa/visual/tradutor.js compara os dois, e uma conta que perguntasse ao rig provaria a si mesma
+for (const f of ['esqueleto.js', 'tradutor.js']) (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\bG\.(S|W|R|VR|Vg|Inv|Possess|People3D|Body3D|Render|rr|vrr|chance|vchance)\b|\bTHREE\b|\bdocument\b|Math\.random|\bP3\b/.test(c)) fails.push(`o tradutor e o esqueleto são contas: ${f}:${k + 1} (regra 908): ${l.trim().slice(0, 110)}`); });
 
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
