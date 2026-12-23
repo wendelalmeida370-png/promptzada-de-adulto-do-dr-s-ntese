@@ -139,12 +139,13 @@ static void dedo(int f, F x, F y, F z, Dedo *D) {
   F y1 = D->q[1][1], y0 = D->q[0][1] - OS[i0].L; D->y = y1 <= 0 ? mn(y0, 0) : y0 < 0 ? mn(y1, mx(y0 + 14, 0) / mx(-y0 / 14, .02f)) : y1;
   if (longe > 34) { D->d = mn(perna(f, 0, 0, D->q[0][0], D->q[0][1], D->q[0][2]) + (y0 > 0 ? .5f * y0 : 0), longe + 10); for (int j = 1; j <= n; j++) D->c[j] = 99; return; }
   for (int j = 0; j <= n; j++) { const F *q = D->q[j]; if ((j && q[1] < ARC[i0 + j].t) || (j < n && q[1] > OS[i0 + j].L - ARC[i0 + j + 1].t)) continue; reg[j] = perna(f, j, q, q[0], q[1], q[2]); }
-  for (int j = 1; j <= n; j++) { int i = i0 + j; const F *q = D->q[j - 1], *r = D->q[j]; F e1 = q[1] - OS[i - 1].L + ARC[i].t, e2 = ARC[i].t - r[1], th = fabsf(ARC[i].th), l = ARC[i].l, meio = .5f * (l + .8f * b * ARC[i].th), zz = 0, w;
+  for (int j = 1; j <= n; j++) { int i = i0 + j; const F *q = D->q[j - 1], *r = D->q[j]; F e1 = q[1] - OS[i - 1].L + ARC[i].t, e2 = ARC[i].t - r[1], th = fabsf(ARC[i].th), l = ARC[i].l, meio = .5f * (l + .8f * b * ARC[i].th), zz = 0, w, fundo = -.5f * (q[2] + r[2]), g = ARC[i].sg > 0 && th > .04f ? mx(sst(.42f, .80f, th), sst(.45f * ARC[i].R, .80f * ARC[i].R, fundo)) : 0;      /* (g: where the belly is as deep as the arc's own middle the arc has nothing to say, however small the bend: there the two lengths meet) */
+    F cb = .5f * (e1 - e2), kb = ARC[i].sg > 0 ? sst(.65f * ARC[i].R, .95f * ARC[i].R, fundo) : 0;      /* (deeper than the arc's middle the way along the skin has no arc to pass by: it jumped from one end of it to the other, and tore the palm's skin) */
     if (e1 > 0 && e2 > 0) { F sg = ARC[i].sg, R = ARC[i].R, a1 = mx(sg * (q[2] + R), 1e-3f), a2 = mx(sg * (r[2] + R), 1e-3f), p1 = atan2f(e1, a1), p2 = atan2f(e2, a2), u = p1 / mx(p1 + p2, 1e-6f), xx = q[0] + (r[0] - q[0]) * u, h1 = len3(e1, a1, 0), h2 = len3(e2, a2, 0); zz = sg * (h1 + (h2 - h1) * u) - R;
-      F La = OS[i - 1].L, Lb = OS[i].L; F v = u < .5f ? perna(f, j - 1, q, xx, La - ARC[i].t * (1 - 2 * u), zz) : perna(f, j, r, xx, ARC[i].t * (2 * u - 1), zz); (void)Lb; D->c[j] = (2 * u - 1) * meio;
-      if (th > .42f && zz < 0) { w = sst(.42f, .80f, th) * sst(-.02f * b, -.45f * b, zz); F e = -(q[1] - La), k = P(junta_k) * b + (f && j == 1 ? 5.f : 0); v += (smin(perna(f, j - 1, q, q[0], q[1], q[2]) + alem(e, q[2], b), perna(f, j, r, r[0], r[1], r[2]) + alem(r[1], r[2], b), k) - v) * w; } d = mn(d, v); }
-    else { D->c[j] = e2 <= 0 ? meio - e2 : -meio + e1; if (th > .42f && q[1] > OS[i - 1].L - 26 && r[1] < 26 && r[1] > -26) { F e = OS[i - 1].L - q[1], k = P(junta_k) * b + (f && j == 1 ? 5.f : 0); U[j] = smin(perna(f, j - 1, q, q[0], q[1], q[2]) + alem(e, q[2], b), perna(f, j, r, r[0], r[1], r[2]) + alem(r[1], r[2], b), k); wU[j] = sst(.42f, .80f, th); } } }
-  for (int j = 0; j <= n; j++) if (reg[j] < 900) { F v = reg[j], zz = D->q[j][2], w = sst(-.02f * b, -.45f * b, zz); if (j && wU[j] > 0) v += (U[j] - v) * w * wU[j]; if (j < n && wU[j + 1] > 0) v += (U[j + 1] - v) * w * wU[j + 1]; d = mn(d, v); }
+      F La = OS[i - 1].L, Lb = OS[i].L; F v = u < .5f ? perna(f, j - 1, q, xx, La - ARC[i].t * (1 - 2 * u), zz) : perna(f, j, r, xx, ARC[i].t * (2 * u - 1), zz); (void)Lb; D->c[j] = (2 * u - 1) * meio; D->c[j] += (cb - D->c[j]) * kb;
+      if (g > 0 && fundo > 0) { w = g * sst(.02f * b, .45f * b, fundo); F e = -(q[1] - La), k = P(junta_k) * b + (f && j == 1 ? 5.f : 0); v += (smin(perna(f, j - 1, q, q[0], q[1], q[2]) + alem(e, q[2], b), perna(f, j, r, r[0], r[1], r[2]) + alem(r[1], r[2], b), k) - v) * w; } d = mn(d, v); }
+    else { D->c[j] = e2 <= 0 ? meio - e2 : -meio + e1; D->c[j] += (cb - D->c[j]) * kb; if (g > 0 && q[1] > OS[i - 1].L - 26 && r[1] < 26 && r[1] > -26) { F e = OS[i - 1].L - q[1], k = P(junta_k) * b + (f && j == 1 ? 5.f : 0); U[j] = smin(perna(f, j - 1, q, q[0], q[1], q[2]) + alem(e, q[2], b), perna(f, j, r, r[0], r[1], r[2]) + alem(r[1], r[2], b), k); wU[j] = g * sst(.02f * b, .45f * b, fundo) * sst(26, 15, -e1 + ARC[i].t) * sst(26, 15, r[1]) * sst(-26, -15, r[1]); } } }      /* (it dies out with the way: cut off, it left a step in the palm) */
+  for (int j = 0; j <= n; j++) if (reg[j] < 900) { F v = reg[j]; if (j && wU[j] > 0) v += (U[j] - v) * wU[j]; if (j < n && wU[j + 1] > 0) v += (U[j + 1] - v) * wU[j + 1]; d = mn(d, v); }
   D->d = d;
 }
 
@@ -152,7 +153,7 @@ static void dedo(int f, F x, F y, F z, Dedo *D) {
 static F palma(F x, F y, F z, F d) {
   F q[3]; lo(OS + MAO, x, y, z, q);
   d = smin(d, elip(q[0] - P(carpo_x), q[1] - P(carpo_y), q[2] - P(carpo_z), P(carpo_a), P(carpo_b), P(carpo_c)), P(carpo_k));
-  d = smin(d, elip(q[0] - P(hipo_x) - .10f * (q[1] - P(hipo_y)), q[1] - P(hipo_y), q[2] - P(hipo_z), P(hipo_a), P(hipo_b), P(hipo_c)), P(hipo_k));
+  d = smin(d, elip(q[0] - P(hipo_x) + .035f * (q[1] - P(hipo_y)), q[1] - P(hipo_y), q[2] - P(hipo_z), P(hipo_a), P(hipo_b), P(hipo_c)), P(hipo_k));
   return d;
 }
 /* the thumb's mound, on its bone; and the muscle that fills the fork between it and the index */
@@ -199,12 +200,13 @@ static F unha(int f, const F *q, F L, F d, int *mat) {
   F N = H + inc * (y - ym) - P(unha_arco) * (y - ym) * (y - ym) / len - (R - co), c = 1 / sqrtf(1 + dx * dx + inc * inc), pl = (z - N) * c;
   /* its outline: round at the root, nearly straight sides, the free edge a bow */
   F wl = w * (.92f + .08f * sst(0, .45f, u) - .08f * sst(.7f, 1.f, u)), ov = P(unha_oval), fora = yb < len * .45f ? elip(x, mn(yb - len * .40f, 0), 0, wl, len * .40f, 1e3f) : elip(x, mx(yb - len * (1 - ov), 0), 0, wl, len * ov + 1e-3f, 1e3f);
-  F s = sst(.12f, .55f, u), livre = sst(.50f, 1.0f, u), bem = sst(-.42f * b, -.12f * b, z), risc = P(unha_risca) * grao(1.5f * x + 9 * f, .04f * y, 3 * f) + P(unha_onda) * grao(.35f * x + 5 * f, .10f * y, 7), beira = sst(.50f * w, .92f * w, fabsf(x)) * (1 - livre);
+  F s = sst(.12f, .55f, u), livre = sst(.50f, 1.0f, u), bem = sst(-.42f * b, -.12f * b, z), risc = P(unha_risca) * grao(1.5f * x + 9 * f, .04f * y, 3 * f) + P(unha_onda) * grao(.35f * x + 5 * f, .10f * y, 7), beira = sst(.45f * w, .92f * w, fabsf(x));
   F Pn = (d + P(unha_baixa)) * (1 - s) + (pl + .05f) * s - risc; Pn += (cl(Pn, d + .12f, d + .38f) - Pn) * beira;
   F t = (fora - .80f) / (fora < .80f ? .62f : 1.9f), raiz = sst(.42f, .02f, u); d -= P(unha_dobra) * (.22f + .78f * raiz) * expf(-t * t) * (1 - livre) * bem;
-  F dentro = sst(.40f, -.42f, fora) * bem, ate = 2.5f - 1.7f * sst(.78f, .97f, u);      /* (past the flesh the plate stands alone, thin) */
-  F r = d + dentro * cl(Pn - d, -.75f, 2.5f) * sst(ate + .5f, ate - .3f, Pn - d);
-  F esp = P(unha_e), Pf = Pn + 1.6f * sst(.92f, .70f, u), placa = smax(fora + .12f, smax(Pf, -Pf - esp, .12f), .22f); r = smin(r, placa + 1.5f * sst(.05f * b, -.35f * b, z), .5f);
+  /* (the plate comes out from under the skin at the root and lies on the flesh at the end: how deep it may sink, how high it may stand, along the way) */
+  F dentro = sst(.40f, -.42f, fora) * bem, fim = sst(.45f, .88f, u), quina = 1 - .5f * sst(.35f * w, .9f * w, fabsf(x)), sobe = .75f + (P(unha_e) * quina - .75f) * fim, fundo = 2.5f - 2.1f * sst(.5f * w, .95f * w, fabsf(x)) * sst(.10f, .45f, u), desce = fundo + (-.32f * quina - fundo) * fim, r = d + dentro * cl(Pn - d, -sobe, desce) * sst(3.f, 2.2f, Pn - d);
+  /* (its free edge is cut short: a step down to the flesh as high as the plate is thick, and the little groove under it; a lip that stood alone was thinner than any net's thread) */
+  { F g = (fora - .85f) / .55f; r += .20f * expf(-g * g) * sst(.72f, .95f, u) * bem; }
   if (dentro > .5f && fabsf(Pn) < 1.2f) { F lua = elip(x, yb - len * .05f, 0, w * .62f, len * .22f, 1e3f); *mat = lua < 0 ? 2 : 1; } return r;
 }
 
