@@ -70,7 +70,7 @@ function PAGINA(G) {
     E.v = 0; espia(); return { pessoas: S().villagers.size, q: R3.q };
   };
   // (what the noble room of each open inside is at: asked of the Sala3D as build3d.js asks it — and one that is never made, its kit not there, not waited for)
-  function espia() { const Sa = G.Sala3D; if (!Sa || Sa.__e) return; Sa.__e = 1; E.salas = new Map(); const due = Sa.due, make = Sa.make; Sa.due = o => { const r = due.call(Sa, o); const q = E.salas.get(o.b.id) || { tries: 0 }; q.o = o; q.due = r; E.salas.set(o.b.id, q); return r; }; Sa.make = o => { const q = E.salas.get(o.b.id); if (q) q.tries++; return make.call(Sa, o); }; }
+  function espia() { const Sa = G.Sala3D; if (!Sa || Sa.__e) return; Sa.__e = 1; E.salas = new Map(); const due = Sa.due, make = Sa.make; Sa.due = o => { const r = due.call(Sa, o); const q = E.salas.get(o.b.id) || { tries: 0 }; if (q.o !== o || (r && !q.due)) q.tries = 0; /* (a hall made anew — another quality — is waited for from the start: T-2404) */ q.o = o; q.due = r; E.salas.set(o.b.id, q); return r; }; Sa.make = o => { const q = E.salas.get(o.b.id); if (q) q.tries++; return make.call(Sa, o); }; }
   function cala() { if (surdo) return; surdo = true; const r = R3.renderer(); if (G.Post3D) { desenho.p = G.Post3D.render; G.Post3D.render = () => true; } else { desenho.r = r.render; r.render = () => { }; } }
   function fala() { if (!surdo) return; surdo = false; const r = R3.renderer(); if (desenho.p) G.Post3D.render = desenho.p; if (desenho.r) r.render = desenho.r; desenho.p = desenho.r = null; }
   // what the workshop changed, run again: the insides open dropped, their pictures given back, the files in the page's own order
