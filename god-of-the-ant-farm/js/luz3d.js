@@ -197,7 +197,8 @@
       for (let j = 0; j < ny; j++) {
         const y = ylo + (j + 0.5) * vy; const v = idx(i, j, k); const l = storeyAt(y, x, z);
         const po = SH.length ? shaft(x, y, z) : 0; if (po) { kind[v] = 1; sky[v] = po; continue; }
-        if (!l) { kind[v] = 0; continue; }
+        // (just under a room's floor: the masonry, read as its room — the feet of a table, their faces turned down, took the light of the street there: L-2564)
+        if (!l) { const c0 = y < lvs[0].y && !inCourt ? cell(lvs[0].lv, x, z) : K.OUT; kind[v] = c0 !== K.OUT && c0 !== K.WALL && INSIDE(c0) ? 3 : 0; continue; }
         const c = cell(l.lv, x, z);
         if (inCourt && !(l.lv > 0 && INSIDE(c))) { kind[v] = 0; continue; }
         if (c === K.OUT) { kind[v] = 0; continue; }
