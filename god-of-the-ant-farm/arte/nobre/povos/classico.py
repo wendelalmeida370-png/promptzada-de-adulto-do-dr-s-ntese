@@ -13,7 +13,7 @@ from cores import CLASSICO as K
 from scipy import ndimage as nd
 from forma import Peca, TAU, le_img, mat, nrm, passo, risco, rot_x, rot_y, rot_z, v3, u, tira
 
-A = Atelie('classico', herois=('trono',), Q=dict(trono=dict(a=44, n=34, o=52), coluna=dict(a=36, n=28, o=44), fera=dict(a=40, n=30, o=48)), relevo=dict(trono=.55, coluna=.65, fera=.65))
+A = Atelie('classico', herois=('trono',), Q=dict(trono=dict(a=38, n=24, o=36), coluna=dict(a=38, n=36, o=32), fera=dict(a=32, n=18, o=30)), relevo=dict(trono=.7, coluna=.75, fera=.9))
 feito, assado, guarda = A.feito, A.assado, A.guarda
 q_ = math.pi / 2; TAM = int(os.environ.get('TAM', 0)); F32 = np.float32
 E = lambda c, r, k=0.0, R=None: u(f.Ellipsoid(v3(*c), r, R), k)
