@@ -3562,5 +3562,18 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
   if (m && tipos.size < 50) fails.push(`todo prédio tem o seu desenho no mapa: a regra só achou ${tipos.size} tipos de prédio (regra 842)`); const tem = k => new RegExp(`\\n    '?${k}'?\\(c, f\\) \\{`).test(q); if (m) for (const t of tipos) if (!new RegExp(`[{\\s]${t}: \\['`).test(K)) fails.push(`todo prédio tem o seu desenho no mapa: o «${t}» do G.BDEF não tem o seu k no Ma.K (mapa.js; regra 842)`);
   for (const x of K.matchAll(/: \['([\w-]+)'/g)) if (!tem(x[1])) fails.push(`todo prédio tem o seu desenho no mapa: a mão comum não desenha «${x[1]}» (mapa-planta.js; regra 842)`); }
 
+// 843. "o mapa diz o tempo do mundo" (D-1392): quanto leva uma carroça, no Ma.PASSO, é o passo das carroças do city.js, número por número, e o navio é o do
+// G.Naval.SHIP — quem muda o passo de um muda o outro, ou o mapa mente
+{ const m = (src['mapa.js'] || []).join('\n'), c = (src['city.js'] || []).join('\n'); const P = m.match(/Ma\.PASSO = \{ carroca: ([\d.]+), ponte: ([\d.]+), rua: ([\d.]+), vau: ([\d.]+) \}/), Q = [...c.matchAll(/const sp = ([\d.]+) \* \(S\.road\[i\] >= 3 \? ([\d.]+) : S\.road\[i\] \? ([\d.]+) : S\.type\[i\] === T\.RIVER \? ([\d.]+) : 1\) \* dt;/g)];
+  if (m && (!P || !Q.length || Q.some(q => [1, 2, 3, 4].some(k => +q[k] !== +P[k])))) fails.push('o mapa diz o tempo do mundo: o Ma.PASSO (mapa.js) não é o passo das carroças do city.js (regra 843)'); if (m && !/G\.Naval\.SHIP\.mercante; return l \/ \(\(d \? d\.sp/.test(m)) fails.push('o mapa diz o tempo do mundo: o navio do mapa não anda como o mercante do G.Naval.SHIP (mapa.js; regra 843)'); }
+// 844. "o mapa não procura pelo mundo inteiro" (D-1393): o caminho de um navio no mapa é a busca do próprio mapa, só por água que o povo viu (o.mar) — nunca o Nv.seaPath nem o
+// Nv.dockInfo, que sabem o mar todo e escrevem no que é dos navios —; e as ruas e as pontes passam pelo o.rua, que não dá as de outro povo
+{ (src['mapa.js'] || []).forEach((l, k) => { for (const x of semC(l).match(/G\.Naval\.(\w+)/g) || []) if (!['G.Naval.SHIP', 'G.Naval.losWater'].includes(x)) fails.push(`o mapa não procura pelo mundo inteiro: mapa.js:${k + 1} chama ${x} (regra 844)`); });
+  const m = (src['mapa.js'] || []).join('\n'); if (m && (!/!em\(j\) \|\| !o\.mar\(X, Y\)/.test(m) || !/if \(S\.road\[y \* N \+ x\] && o\.rua\(x, y\)/.test(m) || !/o\.ponte\(i\) && [^\n]*o\.rua\(i % N/.test(m))) fails.push('o mapa não procura pelo mundo inteiro: um caminho de mar por água que ninguém do povo viu, ou uma rua que não passa pelo o.rua (mapa.js; regra 844)'); }
+// 845. "a mesma cidade em toda folha" (D-1391, D-1394): a planta, a folha do reino e a cidade que cresce saem da mesma cena (mapa-planta.js, Cena), e a folha sobre a mesa se refaz
+// pela assinatura do que ela mostra, as casas também (mapa3d.js, Mp.sig → Ma.sig)
+{ const q = (src['mapa-planta.js'] || []).join('\n'), t = (src['mapa3d.js'] || []).join('\n'); if (q) for (const f of ['planta', 'povoado', 'cresce']) if (!new RegExp(`Mp\\.${f} = function[\\s\\S]{0,1500}?new Cena\\(`).test(q)) fails.push(`a mesma cidade em toda folha: o Mp.${f} não pinta pela Cena (mapa-planta.js; regra 845)`);
+  if (t && !/Mp\.sig = \(fid, asp\) => Ma\.sig\(Ma\.reino\(/.test(t)) fails.push('a mesma cidade em toda folha: a mesa não se refaz pela assinatura do G.Mapa (mapa3d.js; regra 845)'); }
+
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);

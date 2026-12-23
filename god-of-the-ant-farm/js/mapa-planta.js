@@ -10,7 +10,11 @@
 //        lote em obra, fogo(c, f) as chamas por cima do desenho, passo(c, f) o que se risca ao longo
 //        de uma rua calçada, a cada casa (100 unidades = uma casa, x ao longo dela)
 //    Mp.desenha(cx, f, x, y, px, povo, pena)   uma coisa só, o seu pé em x, y, com px pontos de largura
-//    Mp.planta(cx, R, w, S, F, u)   os passos da cidade dentro da folha (quem a chama é o Mp.arte)
+//    Mp.planta(cx, R, w, S, F, u)   os passos da cidade dentro da folha (quem a chama é o Mp.arte); Mp.povoado, os
+//        das cidades do povo dentro da folha do reino, casa por casa
+//    Mp.cresce(R, w)        a cidade crescendo, dia por dia, num filme: { dias, anda(), dia(cx, d) }
+//    Mp.sobre(cx, L, w, { so })   o que se põe por cima da folha pronta, num quadro transparente do mesmo tamanho: as
+//        rotas (a mão de um povo pode ter a sua: rota(c, f, pts em pontos, u)) e as peças das tropas
 //
 //  A caneta c, no quadro do lote: 100 unidades = a largura do lote; x de −50 a 50; a frente (o lado sul)
 //  é y = 0, o fundo y = −100·h/w; uma coisa de pé passa do fundo até perto de −135 e dos lados até 6.
@@ -158,7 +162,12 @@
     aqueduto(c, f) { const t = c.t, L = t.linha, n = f.n; if (f.lado === 'h') { const a = -50 * n, b = 50 * n; let d = `M${a} -96L${b} -96L${b} 0`; for (let i = n - 1; i >= 0; i--) { const x = a + 100 * i; d += `L${x + 84} 0L${x + 84} -46C${x + 84} -82 ${x + 16} -82 ${x + 16} -46L${x + 16} 0L${x} 0`; } c.d(d + 'Z', t.pedra, L, 1.1); c.linha([[a, -88], [b, -88]], t.agua, 2.2); } else { const p = 100 * n; c.d(`M-16 0L-16 ${-p - 60}L16 ${-p - 60}L16 0Z`, t.pedra, L, 1.1); c.linha([[0, -4], [0, -p - 58]], t.agua, 2.4); if (c.n) for (let i = 0; i < n; i++) c.d(`M-16 ${-100 * i - 50}L-24 ${-100 * i - 50}L-24 ${-100 * i - 26}L-16 ${-100 * i - 26}`, t.pedra2, L, 0.8); } },
     // (100 units: a boat's length, a tile and a half)
     barco(c, f) { const t = c.t, L = t.linha; if (f.t) { c.linha([[0, -14], [0, -92]], L, 1.8); c.d('M-32 -86L32 -86L27 -36L-27 -36Z', t.parede, L, 1.1); c.d('M-31 -68L31 -68L29 -54L-29 -54Z', f.cor || t.pano2, null); } else if (c.n) c.d('M-6 -14L-6 -66L30 -22Z', t.parede, L, 1); c.d('M-48 -24C-38 6 38 6 48 -24C30 -14 -30 -14 -48 -24Z', t.madeira, L, 1.2); },
-    arvore(c, f) { copa(c, FAM[f.sinal]); } };
+    arvore(c, f) { copa(c, FAM[f.sinal]); },
+    // (over the sheet, never on it: the cart of a way of trade, the pieces of the armies and the fleets)
+    carroca(c, f) { const t = c.t, L = t.linha; c.d('M-46 -30L30 -30L38 -62L-52 -62Z', t.madeira, L, 1.4); c.d('M-48 -62C-40 -88 -16 -92 -6 -80C6 -96 30 -86 34 -62Z', t.palha, L, 1.4); c.linha([[30, -38], [70, -30]], L, 2); for (const x of [-26, 16]) { c.bola(x, -16, 17, t.parede, L, 1.8); c.bola(x, -16, 4, L); } },
+    exercito(c, f) { const t = c.t, L = t.linha; c.linha([[0, 0], [0, -128]], L, 3); c.d('M0 -124L60 -106L0 -76Z', f.cor || t.pano2, L, 1.6); const n = clamp(Math.round((f.n || 6) / 8), 1, 4); for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 27, y = i & 1 ? 4 : 0; c.d(`M${x - 11} ${y}C${x - 12} ${y - 26} ${x - 8} ${y - 34} ${x} ${y - 34}C${x + 8} ${y - 34} ${x + 12} ${y - 26} ${x + 11} ${y}Z`, f.k === 'inimigo' ? t.cinza : t.parede, L, 1.6); c.bola(x, y - 42, 10, f.k === 'inimigo' ? t.cinza : t.parede, L, 1.6); } },
+    inimigo(c, f) { C.exercito(c, f); },
+    frota(c, f) { const n = Math.min(3, f.n || 1); for (let i = 0; i < n; i++) c.sub([0, -44, 44][i], [0, -20, -20][i], n > 1 ? 0.8 : 1.1, q => C.barco(q, { t: 1, cor: f.cor })); } };
   Mp.CASARIO = casario; Mp.ALA = ala; // (for the other hands: the common house, and a wing that runs to the back, to build upon)
   // what lies flat on the ground: painted first, under the streets; all else stands, from the north to the south
   Mp.CHAO = { campo: 1, horta: 1, vinhedo: 1, salina: 1, praca: 1, cemiterio: 1 };
@@ -176,31 +185,75 @@
   // ------------------------------ the painting ------------------------------
   Mp.PENA = 0.62; // (the fine line, in 1024ths of the sheet's width)
   const agora = () => (typeof performance !== 'undefined' ? performance.now() : 0); const PASSO = 1.6; // (ms of drawing a step, then the rest in another: the picture is the same)
-  // the realm's sheet with its own towns as they are: the same drawings, a house a few points wide, in the same order; and the colours of the people over each
-  Mp.povoado = function (cx, R, w, S, F, u) {
-    const D = R.D, K = D.L.camadas, P = (K.predios || []).concat(K.campos || []); if (!P.length) return false; const e = w / D.w, X = x => (x - D.x0) * e, Y = y => (y - D.y0) * e, c = new Caneta(cx, D.povo, Mp.PENA * u * 0.8);
-    const no = f => { const li = LINHA[f.k]; coisa(c, f, X(f.x + f.w / 2), Y(f.y + f.h), li ? e : f.w * e); }; const chao = P.filter(f => Mp.CHAO[f.k] && f.est !== 'obra'), pe = P.filter(f => !chao.includes(f)).concat(K.muros || [], K.aquedutos || []).sort((a, b) => (a.lado === 'v' ? a.y : a.y + a.h) - (b.lado === 'v' ? b.y : b.y + b.h) || (a.id < b.id ? -1 : 1)); let i = 0; const T0 = chao.concat(pe);
-    F(() => { const t0 = agora(); while (i < T0.length) { no(T0[i++]); if (agora() - t0 > PASSO) return 'mais'; } });
-    F(() => { for (const q of R.casas) if (q.meu) Mp.pincel.por(cx, q.x * w, q.y * w - 1.4 * e, w * (q.cap ? 0.026 : 0.019), g => { svg(g, 'M0 0L0 -120', null, S.tinta, 7); svg(g, 'M0 -120L62 -100L0 -76Z', q.cor, S.tinta, 5); }); }); return true;
-  };
-  Mp.planta = function (cx, R, w, S, F, u) {
-    const D = R.D, K = (D.L && D.L.camadas) || {}, e = w / D.w, X = x => (x - D.x0) * e, Y = y => (y - D.y0) * e, c = new Caneta(cx, D.povo, Mp.PENA * u), t = c.t; const L = id => K[id] || [];
-    const todos = (lista, f) => { let i = 0; F(() => { const t0 = agora(); while (i < lista.length) { f(lista[i++]); if (agora() - t0 > PASSO) return 'mais'; } }); };
+  const LG = [0, 0.44, 0.6]; // (how wide a street of earth and a paved one are, in tiles)
+  const vale = (q, r) => !r || (q[0] < r[2] && q[2] > r[0] && q[1] < r[3] && q[3] > r[1]), nada = -1e9;
+  // Everything the hand of man put on a sheet, as things to be drawn, each with the box it is drawn in (points) and the day it came: on the ground (chao), the streets
+  // (vias), what is scratched along them (passos), the bridges, what stands — from the north to the south, what is before covers what is behind — (pe), and what is over
+  // all (alto). The sheet is painted from it whole, in steps (corre), or only a piece of it, as it was on a day (pedaco)
+  function Cena(cx, R, w, S, u, reino) {
+    const D = R.D, K = (D.L && D.L.camadas) || {}, e = w / D.w, X = x => (x - D.x0) * e, Y = y => (y - D.y0) * e, c = new Caneta(cx, D.povo, Mp.PENA * u * (reino ? 0.9 : 1)), t = c.t, L = id => K[id] || []; const Z = this; Object.assign(Z, { cx, w, e, c, t, S, chao: [], vias: [], passos: [], pontes: [], pe: [], alto: [], largos: LG.map(l => l * e * (reino ? 0.9 : 1)), borda: 2.2 * c.pena * (reino ? 0.7 : 1) });
+    const poe = (l, n, x0, y0, x1, y1, f, y) => l.push({ q: [x0, y0, x1, y1], n: n === undefined ? nada : n, f, y, i: l.length });
+    // (in the realm's sheet a house is a few points wide: the smallest are drawn a little larger than they are, the great works enough to be found from the far side of the
+    // table; each stays on the middle of its lot, so the town keeps its shape)
+    const px = f => { const l = f.w * e; return !reino ? l : Math.max(l, w * (MARCO[f.k] ? 0.0185 : f.w > 1 && !CAMPO[f.k] ? 0.0128 : CAMPO[f.k] ? 0 : 0.0082)); };
     // (where a feature's frame stands: a lot by its own width; a thing of lines by the tile)
-    const no = f => { if (LINHA[f.k]) { const h = f.lado === 'h'; coisa(c, f, X(f.x + f.w / 2), Y(f.y + f.h - (h && f.k !== 'ponte' ? 0.2 : 0)), e); } else if (f.k === 'arvore') coisa(c, f, X(f.x), Y(f.y), e * (0.8 + 0.35 * (f.t ? 1 : 0.2) + 0.25 * f.v)); else if (f.k === 'barco') coisa(c, f, X(f.x), Y(f.y + 0.3), e * (f.t ? 2 : 1.4)); else coisa(c, f, X(f.x + f.w / 2), Y(f.y + f.h), f.w * e); };
-    const predios = L('predios').concat(L('campos'));
-    todos(predios.filter(f => Mp.CHAO[f.k] && f.est !== 'obra'), no);
+    const no = (l, f) => { let x, y, p, a = 1.5; if (LINHA[f.k]) { x = X(f.x + f.w / 2); y = Y(f.y + f.h - (f.lado === 'h' && f.k !== 'ponte' ? 0.2 : 0)); p = e; const m = f.w * e / 2; return poe(l, f.nasceu, x - m - e, Y(f.y) - e * 1.2, x + m + e, y + e * 0.6, () => coisa(c, f, x, y, p), pe(f)); }
+      if (f.k === 'arvore') { x = X(f.x); y = Y(f.y); p = e * (0.8 + 0.35 * (f.t ? 1 : 0.2) + 0.25 * f.v); } else if (f.k === 'barco') { x = X(f.x); y = Y(f.y + 0.3); p = e * (f.t ? 2 : 1.4); } else { p = px(f); x = X(f.x + f.w / 2); a = f.h / f.w; y = Y(f.y + f.h) + (p - f.w * e) / 2 * a; a += 0.6; } poe(l, f.nasceu, x - p * 0.62, y - p * a, x + p * 0.62, y + p * 0.12, () => coisa(c, f, x, y, p), pe(f)); };
+    const pe = f => (f.lado === 'v' ? f.y + 0.3 : f.k === 'arvore' || f.k === 'barco' ? f.y : f.y + f.h - (f.k === 'muro' || f.k === 'aqueduto' ? 0.2 : 0));
+    const predios = L('predios').concat(L('campos')), plano = f => Mp.CHAO[f.k] && f.est !== 'obra';
+    // (its fields, in the realm's: the green and the gold of the ground they lie on, round the town)
+    if (reino && !c.barro) for (const f of L('campos')) { const m = f.w * e * 0.5 + e * 1.9, x = X(f.x + f.w / 2), y = Y(f.y + f.h / 2), cor = f.cultura && /trigo|cevada|sorgo/.test(f.cultura) ? t.grao : t.verde; poe(Z.chao, f.nasceu, x - m, y - m, x + m, y + m, () => { const g = cx.createRadialGradient(x, y, m * 0.25, x, y, m); g.addColorStop(0, cor + '70'); g.addColorStop(1, cor + '00'); cx.fillStyle = g; cx.fillRect(x - m, y - m, 2 * m, 2 * m); }); }
+    for (const f of predios) if (plano(f)) no(Z.chao, f);
     // (a tile of street all alone is a doorstep, not a way: left out)
-    // the streets: one clean band each — the edge of all of them first, then the earth, then the paving over it
-    const via = L('ruas').filter(f => f.pts.length > 2 || f.pts[0][0] !== f.pts[1][0] || f.pts[0][1] !== f.pts[1][1]).map(f => ({ t: f.t, larga: f.larga, p: f.pts.map(q => [(q[0] - D.x0) / D.w, (q[1] - D.y0) / D.w]) })), LG = [0, 0.44, 0.6];
-    const banda = (V, cor, mais) => { cx.lineJoin = 'round'; cx.lineCap = 'round'; for (const g of [1, 2]) { const Q = V.filter(v => v.t === g); if (!Q.length) continue; cx.beginPath(); for (const v of Q) { if (v.larga) { v.p.forEach((q, i) => (i ? cx.lineTo(q[0] * w, q[1] * w) : cx.moveTo(q[0] * w, q[1] * w))); cx.closePath(); } else trilha(cx, v.p, w); } cx.strokeStyle = typeof cor === 'function' ? cor(g) : cor; cx.lineWidth = LG[g] * e + mais; cx.stroke(); if (Q.some(v => v.larga)) { cx.beginPath(); for (const v of Q) if (v.larga) { v.p.forEach((q, i) => (i ? cx.lineTo(q[0] * w, q[1] * w) : cx.moveTo(q[0] * w, q[1] * w))); cx.closePath(); } cx.fillStyle = cx.strokeStyle; cx.fill(); } } };
-    F(() => banda(via, g => (g === 2 ? t.calcadaBorda : t.ruaBorda), 2.2 * c.pena)); F(() => banda(via, g => (g === 2 ? t.calcada : t.rua), 0));
-    const passo = MAOS[D.povo] && MAOS[D.povo].passo; if (passo) { const P = []; for (const v of via) if (v.t === 2 && !v.larga) ao(v.p, 1 / D.w, (x, y, a, k) => P.push([x, y, a, k])); todos(P, q => { cx.save(); cx.translate(q[0] * w, q[1] * w); cx.rotate(q[2]); cx.scale(e / 100, e / 100); c.px = e; c.n = nivel(e); c.id = q[3]; passo(c, { k: 'passo', t: 2, i: q[3] }); cx.restore(); }); }
-    todos(L('pontes'), no);
-    // all that stands, from the north to the south: what is before covers what is behind
-    const pe = f => (f.lado === 'v' ? f.y + 0.3 : f.k === 'arvore' || f.k === 'barco' ? f.y : f.k === 'cidade' ? f.y : f.y + f.h - (f.k === 'muro' || f.k === 'aqueduto' ? 0.2 : 0));
-    const alheias = L('cidades').filter(q => !q.meu); const de = predios.filter(f => !Mp.CHAO[f.k] || f.est === 'obra').concat(L('arvores'), L('muros'), L('aquedutos'), L('barcos'), alheias).map((f, i) => ({ f, y: pe(f), i })).sort((a, b) => a.y - b.y || a.i - b.i).map(q => q.f);
-    const montes = R.montes.map(m => ({ k: 'monte', m, y: m.y * D.w + D.y0 })); const tudo = []; { let j = 0; for (const f of de) { while (j < montes.length && montes[j].y < pe(f)) tudo.push(montes[j++]); tudo.push(f); } while (j < montes.length) tudo.push(montes[j++]); }
-    todos(tudo, f => { if (f.k === 'monte') return Mp.pincel.por(cx, f.m.x * w, f.m.y * w, f.m.s * w * 1.05, q => S.monte(q, f.m)); if (f.k === 'cidade') { const s = e * (3 + 0.5 * (f.t || 0)); return Mp.pincel.por(cx, X(f.x), Y(f.y), s, q => Mp.estilo(f.povo).cidade(q, f)); } no(f); });
+    for (const f of L('ruas')) { if (f.via || (f.pts.length < 3 && f.pts[0][0] === f.pts[1][0] && f.pts[0][1] === f.pts[1][1])) continue; const p = f.pts.map(q => [(q[0] - D.x0) / D.w, (q[1] - D.y0) / D.w]), A = p.map(q => q[0] * w), B = p.map(q => q[1] * w); Z.vias.push({ q: [Math.min(...A) - e, Math.min(...B) - e, Math.max(...A) + e, Math.max(...B) + e], n: f.nasceu === undefined ? nada : f.nasceu, t: f.t, larga: f.larga, p }); }
+    const passo = !reino && MAOS[D.povo] && MAOS[D.povo].passo; if (passo) for (const v of Z.vias) if (v.t === 2 && !v.larga) ao(v.p, 1 / D.w, (x, y, a, k) => { x *= w; y *= w; poe(Z.passos, v.n, x - e, y - e, x + e, y + e, () => { cx.save(); cx.translate(x, y); cx.rotate(a); cx.scale(e / 100, e / 100); c.px = e; c.n = nivel(e); c.id = k; passo(c, { k: 'passo', t: 2, i: k }); cx.restore(); }); });
+    for (const f of L('pontes')) no(Z.pontes, f);
+    for (const f of predios) if (!plano(f)) no(Z.pe, f); for (const id of ['arvores', 'muros', 'aquedutos', 'barcos']) for (const f of L(id)) no(Z.pe, f);
+    // (a sign by the edge is moved in, never cut by the frame nor by the ring of the tablet)
+    const H = w * R.alto, m = w * 0.05, cabe = (x, y, s) => { if (!c.barro || !reino) return [clamp(x, m + s * 0.62, w - m - s * 0.62), clamp(y, m + s * 1.32, H - m - s * 0.12)]; const A = w * 0.385, B = H * 0.36, p = x - w / 2, q = y - s * 0.4 - H / 2, l = Math.hypot(p / (A - s * 0.4), q / (B - s * 0.4)); return l > 1 ? [w / 2 + p / l, H / 2 + q / l + s * 0.4] : [x, y]; };
+    // (the towns of others: a sign each, never larger on the realm's sheet than the towns that are drawn as they are)
+    for (const f of L('cidades')) { if (f.meu || f.x < D.x0 || f.y < D.y0 || f.x > D.x0 + D.w || f.y > D.y0 + D.h) continue; const s = reino ? w * 0.021 * (1 + 0.14 * Math.min(4, f.t || 0)) : e * (3 + 0.5 * (f.t || 0)), [x, y] = cabe(X(f.x), Y(f.y) + (reino ? s * 0.3 : 0), s), A = Mp.estilo(f.povo), d = q => (c.barro ? Mp.gravado ? Mp.gravado(z => S.cidade(z, f))(q) : S.cidade(q, f) : A.cidade(q, f)); poe(Z.pe, f.nasceu, x - s * 0.95, y - s * 1.25, x + s * 0.95, y + s * 0.3, () => { if (reino) cx.globalAlpha = 0.94; Mp.pincel.por(cx, x, y, s, d); cx.globalAlpha = 1; }, reino ? f.y - 2 : f.y); }
+    if (!reino) for (const m of R.montes) { const x = m.x * w, y = m.y * w, s = m.s * w * 1.05; poe(Z.pe, undefined, x - s * 0.6, y - s, x + s * 0.6, y + s * 0.1, () => Mp.pincel.por(cx, x, y, s, q => S.monte(q, m)), m.y * D.w + D.y0 - 1e-4); }
+    Z.pe.sort((a, b) => a.y - b.y || a.i - b.i);
+    // (over each town of its own, in the realm's, its people's colours: the capital's the tallest)
+    if (reino) for (const f of L('cidades')) if (f.meu) { const x = X(f.x), y = Y(f.y) - e * 0.6, s = w * (f.cap ? 0.030 : 0.0165); poe(Z.alto, f.nasceu, x - s * 0.1, y - s * 1.4, x + s * 0.9, y + s * 0.1, () => Mp.pincel.por(cx, x, y, s, g => { svg(g, 'M0 0L0 -124', null, S.tinta, 9); svg(g, 'M0 -124L0 -121', null, S.tinta, 15); if (f.cap) { svg(g, 'M0 -118L74 -118L58 -92L74 -66L0 -66Z', f.cor, S.tinta, 5); svg(g, 'M4 -92L60 -92', null, OURO, 9); } else svg(g, 'M0 -118L62 -97L0 -74Z', f.cor, S.tinta, 6); })); }
+  }
+  // (the works to be found first; and what lies on its lot as it is)
+  const MARCO = { palacio: 1, templo: 1, maravilha: 1, doca: 1, teatro: 1, banhos: 1, biblioteca: 1, monumento: 1, quartel: 1, mercado: 1, rica: 0 }, CAMPO = { campo: 1, horta: 1, pomar: 1, plantacao: 1, vinhedo: 1, curral: 1, estabulo: 1, salina: 1, sericultura: 1, cercado: 1, praca: 1, cemiterio: 1 };
+  Cena.prototype = {
+    // one clean band each street — the edge of all of them first, then the earth, then the paving over it (r: only those that touch it; d: as it was on that day)
+    banda(cor, mais, r, d) { const { cx, w } = this; cx.lineJoin = 'round'; cx.lineCap = 'round'; for (const g of [1, 2]) { const Q = this.vias.filter(v => v.t === g && !(v.n > d) && vale(v.q, r)); if (!Q.length) continue; const anel = v => { v.p.forEach((q, i) => (i ? cx.lineTo(q[0] * w, q[1] * w) : cx.moveTo(q[0] * w, q[1] * w))); cx.closePath(); }; cx.beginPath(); for (const v of Q) { if (v.larga) anel(v); else trilha(cx, v.p, w); } cx.strokeStyle = cor(g); cx.lineWidth = this.largos[g] + mais; cx.stroke(); if (Q.some(v => v.larga)) { cx.beginPath(); for (const v of Q) if (v.larga) anel(v); cx.fillStyle = cx.strokeStyle; cx.fill(); } } },
+    ruas(r, d) { const t = this.t; this.banda(g => (g === 2 ? t.calcadaBorda : t.ruaBorda), this.borda, r, d); this.banda(g => (g === 2 ? t.calcada : t.rua), 0, r, d); },
+    corre(F) { const todos = L => { let i = 0; F(() => { const t0 = agora(); while (i < L.length) { L[i++].f(); if (agora() - t0 > PASSO) return 'mais'; } }); }; const t = this.t; todos(this.chao); F(() => this.banda(g => (g === 2 ? t.calcadaBorda : t.ruaBorda), this.borda)); F(() => this.banda(g => (g === 2 ? t.calcada : t.rua), 0)); for (const L of [this.passos, this.pontes, this.pe, this.alto]) todos(L); },
+    pedaco(r, d) { let n = 0; const L = l => { for (const q of l) if (!(q.n > d) && vale(q.q, r)) { q.f(); n++; } }; L(this.chao); this.ruas(r, d); L(this.passos); L(this.pontes); L(this.pe); L(this.alto); return n; } };
+  Mp.planta = function (cx, R, w, S, F, u) { new Cena(cx, R, w, S, u, false).corre(F); };
+  // the realm's sheet with its own towns as they are: the same drawings, a house a few points wide, in the same order; and the colours of the people over each
+  Mp.povoado = function (cx, R, w, S, F, u) { const K = R.D.L.camadas; if (!(K.predios || []).length && !(K.campos || []).length) return false; new Cena(cx, R, w, S, u, true).corre(F); return true; };
+
+  // ------------------------------ the town growing ------------------------------
+  // the same sheet as it was, day by day, cheap enough to be a film: the ground under everything and the years over everything are painted once, each in its canvas; a day
+  // paints again only the pieces where something came (the ground's piece, what stands there in its order, the years' piece). R: of G.Mapa.risque; nova(w, h): makes a canvas
+  //   const Q = Mp.cresce(R, w); while (!Q.anda()) … ; for (const d of Q.dias) Q.dia(cx, d) → how many things came that day; a day before the last one is painted whole
+  Mp.cresce = function (R, w, nova) {
+    nova = nova || ((a, b) => { const q = document.createElement('canvas'); q.width = a; q.height = b; return q; }); const D = R.D, S = Mp.estilo(D.povo), h = Math.round(w * R.alto), a = nova(w, h), b = nova(w, h), P = [Mp.arte(a.getContext('2d'), R, w, 'chao'), Mp.arte(b.getContext('2d'), R, w, 'anos')]; let Z = null, antes = null; const tudo = z => [z.chao, z.vias, z.passos, z.pontes, z.pe, z.alto].flat();
+    const faz = cx => { if (!Z || Z.cx !== cx) { Z = new Cena(cx, R, w, S, w / 1024, D.escala !== 'cidade'); antes = null; } return Z; };
+    const Q = { w, h, chao: a, anos: b, dias: [...new Set(tudo(new Cena(null, R, w, S, w / 1024, D.escala !== 'cidade')).map(q => q.n).filter(n => n > nada))].sort((p, q) => p - q), anda() { while (P.length && P[0].anda()) { P.shift(); if (P.length) return false; } return !P.length; },
+      dia(cx, d) { const z = faz(cx), novas = antes === null || d < antes ? null : tudo(z).filter(q => q.n > antes && q.n <= d); let Rs = [[0, 0, w, h]]; if (novas) { // (the pieces that touch are one)
+          Rs = []; for (const q of novas) { let r = [Math.max(0, Math.floor(q.q[0]) - 2), Math.max(0, Math.floor(q.q[1]) - 2), Math.min(w, Math.ceil(q.q[2]) + 2), Math.min(h, Math.ceil(q.q[3]) + 2)]; for (let i = Rs.length - 1; i >= 0; i--) if (vale(Rs[i], r)) { const o = Rs.splice(i, 1)[0]; r = [Math.min(r[0], o[0]), Math.min(r[1], o[1]), Math.max(r[2], o[2]), Math.max(r[3], o[3])]; i = Rs.length; } if (r[2] > r[0] && r[3] > r[1]) Rs.push(r); } }
+        for (const r of Rs) { const [x, y] = r, l = r[2] - x, m = r[3] - y; cx.save(); cx.beginPath(); cx.rect(x, y, l, m); cx.clip(); cx.drawImage(a, x, y, l, m, x, y, l, m); Mp.dentro(cx, D.povo, D.escala, w, h, () => z.pedaco(r, d)); cx.drawImage(b, x, y, l, m, x, y, l, m); cx.restore(); } antes = d; return novas ? novas.length : tudo(z).filter(q => q.n <= d).length; } }; return Q;
+  };
+
+  // ------------------------------ over the sheet ------------------------------
+  // what is laid over a painted sheet and taken off again, on a canvas of its own: the ways of trade, and the pieces of the armies and the fleets where a sheet has no
+  // table under it. L: what G.Mapa.le gave (it says the window and whose hand), its layers «rotas» and «tropas»; o: { so: the id of one way, the others left faint }
+  Mp.sobre = function (cx, L, w, o) {
+    o = o || {}; const J = L.J, povo = (L.terra && L.terra.povo) || o.povo || 'classico', S = Mp.estilo(povo), h = w * J.h / J.w, e = w / J.w, u = w / 1024, c = new Caneta(cx, povo, Mp.PENA * u), t = c.t, m = MAOS[povo] || {}, luz = q => { const v = parseInt(String(q).slice(1, 7), 16); return ((v >> 16) & 255) * 0.3 + ((v >> 8) & 255) * 0.59 + (v & 255) * 0.11; }, alheia = luz(t.pano) < luz(t.pano2) ? t.pano : t.pano2; const P = p => [(p[0] - J.x0) / J.w, (p[1] - J.y0) / J.w];
+    Mp.dentro(cx, povo, J.escala, w, h, () => {
+      for (const f of L.camadas.rotas || []) { const p = f.pts.map(P), mar = f.sinal === 'mar', cor = S.barro ? S.tinta : mar ? t.vao : f.com ? alheia : t.ruaBorda; cx.globalAlpha = o.so !== undefined && o.so !== f.id ? 0.28 : 1; if (m.rota) { m.rota(c, f, p.map(q => [q[0] * w, q[1] * w]), u); cx.globalAlpha = 1; continue; }
+        cx.setLineDash([]); Mp.pincel.linhas(cx, [p], w, t.aguaClara, 5.4 * u); cx.setLineDash(mar ? [5 * u, 5.5 * u] : [10 * u, 4.5 * u]); Mp.pincel.linhas(cx, [p], w, cor, 2.6 * u); cx.setLineDash([]); // (a pale bed under it, so it reads over the sea and over the roofs)
+        for (const [i, q] of [p[0], p[p.length - 1]].entries()) { const x = q[0] * w, y = q[1] * w; if (i && f.falta) continue; cx.beginPath(); cx.arc(x, y, 4.4 * u, 0, 7); cx.fillStyle = t.aguaClara; cx.fill(); cx.beginPath(); cx.arc(x, y, 3 * u, 0, 7); cx.fillStyle = cor; cx.fill(); }
+        // (what goes by it, at its middle, on its side: a ship, a cart)
+        let l = 0; const T = [0]; for (let i = 1; i < p.length; i++) T.push(l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); let i = 1; while (i < p.length - 1 && T[i] < l / 2) i++; const k = clamp((l / 2 - T[i - 1]) / ((T[i] - T[i - 1]) || 1), 0, 1), x = (p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k) * w, y = (p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k) * w; const s = (mar ? 26 : 19) * u; if (l * w > s * 2.2) coisa(c, { k: mar ? 'barco' : 'carroca', id: +String(f.id).slice(1), t: 1, cor: t.pano }, x, y + s * 0.3, s); cx.globalAlpha = 1; }
+      for (const f of L.camadas.tropas || []) { const q = P([f.x, f.y]), s = clamp(e * 3, 22 * u, 44 * u); coisa(c, f, q[0] * w, q[1] * w, s); } });
   };
 })(window.G);
