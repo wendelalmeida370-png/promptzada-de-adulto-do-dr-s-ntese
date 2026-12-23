@@ -32,8 +32,8 @@ def normal(v, f):
 
 def veio(v, cor, semente, forca=.42):
     """The wood's grain: the years' rings of a trunk whose heart is outside the part, cut lengthwise — long streaks, closing to an arch where the turning cuts across them."""
-    r = np.random.RandomState(semente); a = r.uniform(0, 6.28); h = r.uniform(.05, .09); e = r.uniform(-.10, .10, 2); d = np.hypot(v[:, 0] - math.cos(a) * h - e[0] * v[:, 1], v[:, 2] - math.sin(a) * h - e[1] * v[:, 1]) + .0011 * np.sin(v[:, 1] * 23 + a) + .0006 * np.sin(v[:, 1] * 61 + 2 * a)
-    x = d / .0078 + r.uniform(0, 1); x = x - np.floor(x); anel = x ** 2.2 * (1 - np.clip((x - .88) / .12, 0, 1)); largo = .5 + .5 * np.sin(d * 190 + a); return np.asarray(cor) * (1 - forca * (.72 * anel + .28 * largo))[:, None] * (1 + r.uniform(-.07, .07)) * (1 + np.array([0, -.03, -.08]) * anel[:, None])
+    r = np.random.RandomState(semente); a = r.uniform(0, 6.28); h = r.uniform(.05, .09); e = r.uniform(-.10, .10, 2); d = np.hypot(v[:, 0] - math.cos(a) * h - e[0] * v[:, 1], v[:, 2] - math.sin(a) * h - e[1] * v[:, 1]) + .0015 * np.sin(v[:, 1] * 23 + a) + .0006 * np.sin(v[:, 1] * 61 + 2 * a)
+    x = d / .0115 + r.uniform(0, 1); x = x - np.floor(x); anel = x ** 2.2 * (1 - np.clip((x - .88) / .12, 0, 1)); largo = .5 + .5 * np.sin(d * 190 + a); return np.asarray(cor) * (1 - forca * (.72 * anel + .28 * largo))[:, None] * (1 + r.uniform(-.07, .07)) * (1 + np.array([0, -.03, -.08]) * anel[:, None])
 
 
 def torno(P, n=18, k=44, cor=CLARA, s=0, asp=.42):
@@ -80,18 +80,18 @@ class Boneco:
             t, bo, ca, po, hb = c['tornozelo'], c['bola'], c['calcanhar'], c['ponta'], c['hBola']; L = c['pe'] / .256; rc = c['rCalc']
             P['pe' + l] = [casco([[-ca + .001, .010 * L, -t + rc * .62, -t + rc * 1.35, 0], [-ca + rc * .28, .023 * L, -t + rc * .20, -t + rc * 1.95, 0], [-ca + rc, .032 * L, -t, -t + .058 * L, 0], [0, .033 * L, -t, -.012 * L, 0], [bo * .4, .036 * L, -t, -t + .057 * L, q * .002], [bo * .8, .043 * L, -t, -t + .037 * L, q * .002], [bo - .002, .043 * L, -t + .001, -t + .029 * L, 0], [bo + .006 * L, .034 * L, -t + .006, -t + .022 * L, 0]], 'z', 24, 36, 3., s=S + 8)]
             P['ponta' + l] = [casco([[-.006 * L, .035 * L, -hb + .006, hb * .55, 0], [.002, .043 * L, -hb + .001, hb * .62, 0], [po * .45, .042 * L, -hb, hb * .42, -q * .003], [po * .85, .031 * L, -hb + .001, hb * .10, -q * .007], [po + hb * .55, .013 * L, -hb * .55, -hb * .12, -q * .009]], 'z', 14, 36, 2.8, s=S + 9)]
-        H = c['cabeca']; hw = .335 if not cr else .385; P['pescoco1'] = [torno([[-.05 * e, .062 * w], [-.015, .049 * w * (1 + .25 * g)], [c['pesco2Y'], .044 * w * (1 + .3 * g)]], 8, 44, s=s + 81)]
+        H = c['cabeca']; hw = .335 if not cr else .385; P['pescoco1'] = [torno([[-.05 * e, .044 * w], [-.015, .046 * w * (1 + .25 * g)], [c['pesco2Y'], .044 * w * (1 + .3 * g)]], 8, 44, s=s + 81)]
         P['pescoco2'] = [bola(.043 * w * (1 + .3 * g), s=s), torno([[0, .042 * w * (1 + .3 * g)], [c['cabecaY'] + .02, .043 * w * (1 + .35 * g)]], 6, 44, s=s + 82)]
-        y0 = -.145 * H; k = H; ma = 1 + .10 * g; P['cabeca'] = [torno([[y0 - .0 * k, .05 * k, .10 * k, .02 * k, 0, .14 * k], [y0 + .035 * k, .16 * k * ma, .20 * k, .10 * k, 0, .12 * k], [y0 + .16 * k, .245 * k * ma, .315 * k, .225 * k, 0, .07 * k], [y0 + .36 * k, hw * .93 * k * ma, .385 * k, .335 * k, 0, .035 * k], [y0 + .58 * k, hw * 1.02 * k, .395 * k, .42 * k, 0, .02 * k], [y0 + .78 * k, hw * .92 * k, .345 * k, .39 * k, 0, .01 * k], [y0 + .92 * k, hw * .60 * k, .215 * k, .26 * k, 0, 0], [y0 + 1.0 * k, .05 * k, .04 * k, .05 * k, 0, 0]], 44, 72, s=s + 83)]
+        y0 = -.145 * H; k = H; ma = 1 + .10 * g; P['cabeca'] = [torno([[y0 - .0 * k, .05 * k, .10 * k, .02 * k, 0, .14 * k], [y0 + (.035 + .03 * cr) * k, (.16 + .02 * cr) * k * ma, (.20 - .03 * cr) * k, (.10 + .05 * cr) * k, 0, (.12 - .03 * cr) * k], [y0 + (.16 + .02 * cr) * k, (.245 + .03 * cr) * k * ma, (.315 - .01 * cr) * k, (.225 + .04 * cr) * k, 0, (.07 - .015 * cr) * k], [y0 + .36 * k, hw * .93 * k * ma, .385 * k, .335 * k, 0, .035 * k], [y0 + .58 * k, hw * 1.02 * k, .395 * k, .42 * k, 0, .02 * k], [y0 + .78 * k, hw * .92 * k, .345 * k, .39 * k, 0, .01 * k], [y0 + .92 * k, hw * .60 * k, .215 * k, .26 * k, 0, 0], [y0 + 1.0 * k, .05 * k, .04 * k, .05 * k, 0, 0]], 44, 72, s=s + 83)]
         b.ombro = .046 * a; [P['braco' + l].append(bola(b.ombro, s=s + i, n=14, k=36)) for i, l in enumerate('ED')]
         if c['lado']: P['carga'] = [b.saco()]
 
     def saco(b):
         """Thirty kilos of grain, long, its two ends hanging, the mouth tied behind."""
-        z = np.linspace(-1, 1, 26); k = 34; a = np.arange(k) / k * 2 * math.pi; r = np.clip(1 - np.abs(z) ** 5.0, 0, 1) ** .5; r = np.where(z < -.86, np.maximum(r, .20) * .55 + .12 * (z < -.95), r); q = np.random.RandomState(5); S, C = np.sin(a), np.cos(a); V = np.zeros((26, k, 3))
-        for i in range(26):
-            f = 1 + .025 * np.sin(5 * a + z[i] * 4) + .02 * np.sin(3 * a - z[i] * 6); V[i, :, 0] = .135 * r[i] * f * np.sign(S) * np.abs(S) ** .85; h = .125 * r[i] * f * C; V[i, :, 1] = np.where(h < 0, h * .80, h) - .14 * z[i] ** 2 + .02; V[i, :, 2] = z[i] * .40
-        v, f = grade(V); p = _peca(v, f, SACO, 3, .95); t = np.sin(v[:, 2] * 260) * np.sin(np.arctan2(v[:, 0], v[:, 1]) * 40); p['c'] = np.asarray(SACO) * (1 + .10 * t)[:, None]; return p
+        z = np.linspace(-1, 1, 60); k = 90; a = np.arange(k) / k * 2 * math.pi; r = np.clip(1 - np.abs(z) ** 5.5, 0, 1) ** .55; g = np.where(z < -.88, .20 + .22 * np.clip((-.90 - z) / .10, 0, 1), 0); r = np.where(z < -.70, np.maximum(r * (1 - np.clip((-.72 - z) / .17, 0, 1) ** 1.5), g), r); r[0] = .05; q = np.random.RandomState(5); S, C = np.sin(a), np.cos(a); V = np.zeros((60, k, 3))
+        for i in range(60):
+            f = 1 + .020 * np.sin(5 * a + z[i] * 4) + .02 * np.sin(3 * a - z[i] * 6) + .035 * abs(z[i]) ** 4 * np.sin(13 * a + 2 * z[i]) + .006 * np.sin(z[i] * 17 + 2 * np.sin(2 * a)); V[i, :, 0] = .145 * r[i] * f * np.sign(S) * np.abs(S) ** .85; h = .128 * r[i] * f * C; V[i, :, 1] = np.where(h < 0, h * .80, h) - .105 * abs(z[i]) ** 1.7 + .012; V[i, :, 2] = z[i] * .40
+        v, f = grade(V); p = _peca(v, f, SACO, 3, .95); t = q.uniform(-1, 1, len(v)); u = np.sin(v[:, 2] * 9 + 1) * np.sin(3 * np.arctan2(v[:, 0], v[:, 1])); p['c'] = np.asarray(SACO) * (1 + .10 * t + .07 * u)[:, None]; return p
 
     def poe(b, P, S, em=(0, 0)):
         """The figure of one frame: P (parts, 7), S (rings, sectors, 3) from the walk; em: where on the floor (x, z are added)."""
@@ -112,10 +112,10 @@ class Boneco:
         raio = np.hypot(*(U - meio)[..., [0, 2]].transpose(2, 0, 1)); est = np.clip((raio - np.roll(raio, 8, 1) + raio - np.roll(raio, -8, 1)) / .05, 0, 1); dob = (np.sin(17 * a + f + 1.1 * np.sin(3 * a + f)) + .55 * np.sin(29 * a + 2 * f + .8 * np.sin(2 * a)))[None]; U = U + d * ((.0032 + .0085 * h ** .8) * (1 - .75 * est) * (dob + .9))[..., None]
         U[..., 1] += .004 * np.sin(3 * a + f) * h
         for l in 'ED': # (a thigh is under the cloth: whatever the smoothing took away is given back)
-            p0, p1 = P[I['coxa' + l], :3] + t, P[I['canela' + l], :3] + t; ax = p1 - p0; ax = ax / (ax @ ax); w = U - p0; k = np.clip(w @ ax, 0, 1.05); r = c['rCoxa'] * (1 - k) + c['rJoelho'] * k + .007; e = U - (p0 + k[..., None] * (p1 - p0)); m = np.linalg.norm(e, axis=-1); U += np.where(m < r, (r - m) / np.maximum(m, 1e-6), 0)[..., None] * e
+            p0, p1 = P[I['coxa' + l], :3] + t, P[I['canela' + l], :3] + t; ax = p1 - p0; ax = ax / (ax @ ax); w = U - p0; k = np.clip(w @ ax, 0, 1.05); r = c['rCoxa'] + (c['rJoelho'] - c['rCoxa']) * np.clip((k - .28) / .68, 0, 1) + .009; e = U - (p0 + k[..., None] * (p1 - p0)); m = np.linalg.norm(e, axis=-1); U += np.where(m < r, (r - m) / np.maximum(m, 1e-6), 0)[..., None] * e
         # the bodice: rings up the spine, from the cord to the root of the neck
         J = lambda n: (P[I[n], :3] + t, P[I[n], 3:]); g = c['gordo']; w = c['quadrilX'] / .088; ox = c['ombroX']; tr = c['ombroY']; velha = c['anos'] > 65
-        fil = [('lombar', c['lombarY'] * .30, c['cintoX'] * 1.03 + .008, c['cintoF'] + .012, c['cintoZ'] + .010), ('dorso', 0, (.142 + .074 * g) * w, (.108 + .150 * g) * w, (.100 + .035 * g) * w), ('dorso', c['peitoY'] * .55, (.150 + .062 * g) * w, (.118 + .118 * g) * w, (.106 + .03 * g) * w), ('peito', 0, (.158 + .048 * g) * w, (.124 + .082 * g) * w, (.112 + .03 * g) * w), ('peito', tr * .42, (.163 + .036 * g) * w, (.122 + .054 * g) * w, (.115 + .025 * g) * w), ('peito', tr * .78, max(ox - .012, 0) * 1. + .012 * g, .098 * w * (1 + .2 * g), .100 * w * (1 + .2 * g)), ('peito', tr * 1.10, ox * .93, .070 * w * (1 + .2 * g), .077 * w * (1 + .2 * g)), ('peito', tr * 1.27, ox * .70, .056 * w * (1 + .2 * g), .062 * w * (1 + .2 * g)), ('peito', tr * 1.40, ox * .44 + .004, .052 * w * (1 + .3 * g), .055 * w * (1 + .3 * g)), ('peito', tr * 1.44, ox * .37, .049 * w * (1 + .3 * g), .051 * w * (1 + .3 * g))]
+        fil = [('lombar', c['lombarY'] * .30, c['cintoX'] * 1.03 + .008, c['cintoF'] + .012, c['cintoZ'] + .010), ('dorso', 0, (.142 + .074 * g) * w, (.108 + .152 * g) * w, (.100 + .035 * g) * w), ('dorso', c['peitoY'] * .55, (.150 + .062 * g) * w, (.118 + .118 * g) * w, (.106 + .03 * g) * w), ('peito', 0, (.158 + .048 * g) * w, (.124 + .070 * g) * w, (.112 + .03 * g) * w), ('peito', tr * .42, (.163 + .036 * g) * w, (.122 + .030 * g) * w, (.115 + .025 * g) * w), ('peito', tr * .78, max(ox - .012, 0) * 1. + .012 * g, .100 * w * (1 + .1 * g), .100 * w * (1 + .2 * g)), ('peito', tr * 1.10, ox * .93, .070 * w * (1 + .2 * g), .077 * w * (1 + .2 * g)), ('peito', tr * 1.27, ox * .70, .056 * w * (1 + .2 * g), .062 * w * (1 + .2 * g)), ('peito', tr * 1.40, ox * .44 + .004, .052 * w * (1 + .3 * g), .055 * w * (1 + .3 * g)), ('peito', tr * 1.44, ox * .37, .049 * w * (1 + .3 * g), .051 * w * (1 + .3 * g))]
         Sn, Cs = np.sin(a), np.cos(a); L = []
         for n, y, rx, rf, rt in fil: p, q = J(n); L.append(p + gira(q, np.stack([rx * np.sign(Sn) * np.abs(Sn) ** .92, np.full(K, y), np.where(Cs > 0, rf, rt) * Cs], 1)))
         # (each shoulder takes its side of the cloth with it: the collar bones move under it)
@@ -128,6 +128,8 @@ class Boneco:
         if g > .3:
             p, q = J('barriga'); p1, q1 = J('lombar'); solta = p - (p1 + gira(q1, np.array([0, c['dorsoY'] * .25, c['barrigaZ']]))); L[1:4] += solta * (np.array([.9, 1., .55])[:, None] * fr)[..., None]
         T = _entre(L.reshape(len(L), -1), 40).reshape(40, K, 3)
+        if g > .3: # (fat has no shelf: the front is one long curve)
+            for _ in range(10): T[1:28] = T[1:28] + (fr * .5)[None, :, None] * ((T[:27] + T[2:29]) / 2 - T[1:28])
         Tm = T.mean(1, keepdims=True); td = T - Tm; td = nrm(td); hh = np.linspace(0, 1, 40)[:, None]; T = T + td * ((.0030 * (1 - hh) ** 2 * (dob + .6)) * np.clip(hh / .02, 0, 1) + .010 * np.exp(-((hh - .085) / .05) ** 2))[..., None]
         o = []
         for V, fim in ((U, False), (T, True)):

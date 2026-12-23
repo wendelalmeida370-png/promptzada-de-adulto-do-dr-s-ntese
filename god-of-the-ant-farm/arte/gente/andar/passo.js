@@ -81,7 +81,7 @@
     const e = p.alt / 1.75, q = p.prop || {}, c = {};
     c.quadril = q.quadril || .93 * e; c.tornozelo = q.tornozelo || .07 * e; const perna = c.quadril - c.tornozelo; c.coxa = perna * .5; c.canela = perna * .5; c.quadrilX = q.quadrilX || .088 * e;
     const pe = q.pe || .256 * e; c.calcanhar = pe * .20; c.bola = pe * .50; c.ponta = pe * .23; c.pe = pe; c.rCalc = pe * .125; c.hBola = pe * .075;
-    const tr = (q.tronco || .665 * e); c.lombarY = tr * .15; c.dorsoY = tr * .20; c.peitoY = tr * .21; c.pescoY = tr * .305; c.pesco2Y = tr * .068; c.cabecaY = tr * .067; // (hip to the skull's joint)
+    const tr = (q.tronco || .665 * e); c.lombarY = tr * .15; c.dorsoY = tr * .20; c.peitoY = tr * .21; c.pescoY = tr * .305; const cr = p.anos < 14 ? 1 : 0; c.pesco2Y = tr * (.068 - .022 * cr); c.cabecaY = tr * (.067 - .015 * cr); // (hip to the skull's joint)
     c.ombroX = q.ombroX || .177 * e; c.ombroY = q.ombroY || tr * .20; // (over the chest's joint)
     c.braco = q.braco || .325 * e; c.antebraco = q.antebraco || .255 * e; c.mao = q.mao || .185 * e; c.cabeca = q.cabeca || .236 * e; c.escala = c.quadril / .93; c.alt = p.alt;
     // the girths (radii): what is over a lean body goes to the belly, the hips, the thighs
@@ -110,7 +110,7 @@
     J.contra = 3.9 * q * (1 - .35 * velho - .15 * gordo - .72 * peso + .25 * cri) * (.8 + .4 * solto) * G; J.tomba = (1.5 + 2.4 * velho + 4.2 * gordo - .3 * peso + .4 * cri) * G; J.corcova = (30 * velho) * G; J.eixo = 1.2 * G + .6 * G * n * (1 - gordo);
     J.quica = 1 + .8 * cri - .2 * velho; // (how much of its own spring the body adds)
     // the arms: how far the upper arm goes behind and before the vertical, the elbow there; held off by the flanks; the left never as the right
-    const am = cl(.25 + .75 * n / 1.4, .2, 1.35) * (1 - .55 * velho) * (1 - .2 * gordo) * (.72 + .56 * solto); J.atras = (21 * am) * G; J.frente = (12.5 * am + 1 * cri + 2 * velho - 4 * gordo) * G; J.cot0 = (11 + 26 * velho + 10 * cri * solto + 8 * gordo) * G; J.cot1 = (J.cot0 / G + 21 * am * (1 + .25 * cri)) * G;
+    const am = cl(.25 + .75 * n / 1.4, .2, 1.35) * (1 - .55 * velho) * (1 - .2 * gordo) * (.72 + .56 * solto); J.atras = (21 * am) * G; J.frente = (12.5 * am + 1 * cri + 2 * velho - 4 * gordo) * G; J.cot0 = (11 + 26 * velho + 7 * cri * solto + 8 * gordo) * G; J.cot1 = (J.cot0 / G + 21 * am * (1 - .05 * cri)) * G;
     J.fora = (5.5 + 17 * gordo + 10 * cri * solto + 1 * velho) * G; J.dentro = (28 - 6 * cri - 8 * gordo) * G; J.canhoto = caos(p.semente, 91, 0) > .6 ? 1 : -1;
     if (peso) { J.atras *= 1.25; J.frente = J.frente * 1.45 + 3 * G; J.fora += 15 * G; } // (the free arm pays for the turn the shoulders do not make)
     J.vida = .024 * (1 + .5 * velho + .6 * cri); J.torto = .013; J.salta = cri * (.35 + solto); J.solto = solto; return J;
@@ -284,7 +284,7 @@
     a = b; b = I.peito * 7; ponto(O, b, O, a, O, a + 3, 0, c.peitoY, 0); O[b + 1] += sen * .35; const yP = torce, xP = LINHA[2] + eixo + cor * .97 + le(t.acena, f - .024), rP = tomba + rol; euler(O, b + 3, yP, xP, rP);
     // the neck and the head: the head keeps the horizon — it nods against the body's rise, hardly turns, and its eyes' line wanders
     const lado = J.p.carga ? J.p.carga.lado : 0, olhoY = viv * (1.7 * ruido(sem, 21, s * .55) + .8 * ruido(sem, 22, s * 1.7)) * G, olhoX = viv * (1.3 * ruido(sem, 23, s * .45) + .5 * ruido(sem, 24, s * 1.5)) * G, hy = (le(t.y, f - .015) - W.m_y + le(t.senta, f - .03)) / 1.15;
-    const yC = lerTorce(.05) * .16 + olhoY, xC = (-1 - 3 * J.velho + 2 * J.peso * 1.5) * G + hy + olhoX + le(t.acena, f - .06) * .25, rC = le(t.tomba, f - .05) * .22 + rol * .35 + lado * J.peso * .16;
+    const yC = lerTorce(.05) * .16 + olhoY, xC = (-1 - 6 * J.velho + 2 * J.peso * 1.5) * G + hy + olhoX + le(t.acena, f - .06) * .25, rC = le(t.tomba, f - .05) * .22 + rol * .35 + lado * J.peso * .16;
     a = b; b = I.pescoco1 * 7; ponto(O, b, O, a, O, a + 3, 0, c.pescoY, .004 * c.escala); euler(O, b + 3, lerp(yP, yC, .35), LINHA[3] + eixo * .8 + cor * 1.05 + le(t.acena, f - .035) * .7, lerp(rP, rC, .3) + lado * J.peso * .5);
     a = b; b = I.pescoco2 * 7; ponto(O, b, O, a, O, a + 3, 0, c.pesco2Y, 0); euler(O, b + 3, lerp(yP, yC, .7), LINHA[4] + eixo * .5 + cor * .55 + hy * .5, lerp(rP, rC, .7) + lado * J.peso * .42);
     a = b; b = I.cabeca * 7; ponto(O, b, O, a, O, a + 3, 0, c.cabecaY, 0); euler(O, b + 3, yC, xC, rC);
@@ -297,7 +297,9 @@
       ponto(O, ic, O, ip, O, ip + 3, q * xc, c.ombroY - .004, .012 * c.escala - .03 * c.escala * 0); euler(Q, 0, -q * (bA * .30 + J.velho * .22 - .05), 0, q * (ob / lc + (seg ? .15 : -.03 - .05 * J.velho) + (l ? -.012 : .012) * viv)); mul(O, ic + 3, O, ip + 3, Q, 0);
       ponto(O, ib, O, ic, O, ic + 3, q * lc, 0, 0);
       if (seg) { // the arm that holds the sack: the hand on its front end, the elbow out before the ribs
-        const g = I.carga * 7; carga(W, O, f, q); ponto(LE, 0, O, g, O, g + 3, q * .045, -.055, .27); O[ib + 3] = 0; perna(O, I.bracoE + l, I.antebracoE + l, LE[0], LE[1], LE[2], c.braco, c.antebraco + .03, q * 2.35 + yP, 1); euler(Q, 0, -q * 1.2, -.75, 0); mul(O, im + 3, O, ia + 3, Q, 0); ponto(O, im, O, ia, O, ia + 3, 0, -c.antebraco, 0); euler(Q, 0, 0, -.7, 0); mul(O, idd + 3, O, im + 3, Q, 0); ponto(O, idd, O, im, O, im + 3, 0, -c.mao * .52, 0); continue; }
+        const g = I.carga * 7; carga(W, O, f, q); ponto(LE, 0, O, g, O, g + 3, q * .150, .005, .185); O[ib + 3] = 0; perna(O, I.bracoE + l, I.antebracoE + l, LE[0], LE[1], LE[2], c.braco, c.antebraco, q * 3.55 + yP, 1); ponto(O, im, O, ia, O, ia + 3, 0, -c.antebraco, 0);
+        // (the palm over the sack's round, the fingers bent down on its far side)
+        eixos(Q, 0, q * .62, .77, 0, q * .77, -.62, 0); mul(O, im + 3, O, g + 3, Q, 0); euler(Q, 0, 0, 0, -q * .75); mul(O, idd + 3, O, im + 3, Q, 0); ponto(O, idd, O, im, O, im + 3, 0, -c.mao * .52, 0); continue; }
       const fr = le(B.f, f) * vv, e = fr - bA, mo = cl(le(B.m, f) * vv - fr, -.45, .6), de = cl(le(B.d, f) * vv - le(B.m, f) * vv + .32, .05, .9), av = (bA + J.atras) / (J.atras + J.frente), fora = J.fora * (1 + .10 * (1 - av)) + V * 1.2 * ruido(sem, 31 + l, f * .8) + (l ? .01 : 0) + asa;
       euler(Q, 0, yP * .55 - q * .10, 0, q * fora); euler(Q, 4, 0, -bA, 0); mul(O, ib + 3, Q, 0, Q, 4); ponto(O, ia, O, ib, O, ib + 3, 0, -c.braco, 0); // (it swings forward and in, back and out)
       euler(Q, 0, -q * (J.dentro + .16 * av), 0, 0); euler(Q, 4, 0, -e, -q * .06); mul(Q, 8, Q, 0, Q, 4); mul(O, ia + 3, O, ib + 3, Q, 8); ponto(O, im, O, ia, O, ia + 3, 0, -c.antebraco, 0);
@@ -340,7 +342,7 @@
   function fundo(W, O, y, x0, z0, dx, dz) {
     const c = W.c, fo = c.folga; let R = 0;
     { const h = (y - O[1]) / (c.coxa * .42); if (h > -1 && h < 1) { const w = sqrt(1 - h * h), a = c.ancaX * w, b = c.ancaZ * w, ox = x0 - O[0], oz = z0 - O[2], A = dx * dx / (a * a) + dz * dz / (b * b), B = ox * dx / (a * a) + oz * dz / (b * b), C = ox * ox / (a * a) + oz * oz / (b * b) - 1, d = B * B - A * C; if (d > 0) R = max(R, (-B + sqrt(d)) / A); } }
-    for (let l = 0; l < 2; l++) { const a = (I.coxaE + l) * 7, b = (I.canelaE + l) * 7, t = cl((O[a + 1] - y) / max(.05, O[a + 1] - O[b + 1]), 0, 1.12); EX[l * 3] = O[a] + (O[b] - O[a]) * t; EX[l * 3 + 1] = O[a + 2] + (O[b + 2] - O[a + 2]) * t; EX[l * 3 + 2] = lerp(c.rCoxa, c.rJoelho, min(1, t)); }
+    for (let l = 0; l < 2; l++) { const a = (I.coxaE + l) * 7, b = (I.canelaE + l) * 7, t = cl((O[a + 1] - y) / max(.05, O[a + 1] - O[b + 1]), 0, 1.12); EX[l * 3] = O[a] + (O[b] - O[a]) * t; EX[l * 3 + 1] = O[a + 2] + (O[b + 2] - O[a + 2]) * t; EX[l * 3 + 2] = lerp(c.rCoxa, c.rJoelho, cl((t - .28) / .68, 0, 1)); }
     for (let i = 0; i < 5; i++) { const w = i / 4, x = lerp(EX[0], EX[3], w) - x0, z = lerp(EX[1], EX[4], w) - z0, r = lerp(EX[2], EX[5], w) * (i && i < 4 ? .93 : 1), B = x * dx + z * dz, d = r * r - (x * x + z * z - B * B); if (d > 0) R = max(R, B + sqrt(d)); }
     return R + fo;
   }
@@ -351,11 +353,11 @@
     const { c, O, T, fs, t, J } = W, L = c.saia, req = new Float64Array((N + 1) * SET), al = W.saia = new Float64Array((N + 1) * SET), rep = new Float64Array(SET);
     for (let i = 0; i < SET; i++) rep[i] = (5.5 + 1.5 * abs(SX[i]) + 1.5 * J.gordo) * G - .03 * SZ[i];
     for (let n = 0; n <= N; n++) { pose(W, T * n / N, O, true); cintura(W, O); for (let i = 0; i < SET; i++) { let m = -.5; const R0 = cinto(c, i); for (let r = 4; r < ANE; r++) { const l = L * r / (ANE - 1), dx = CN[3] * SX[i] + CN[4] * SZ[i], dz = CN[3] * SZ[i] - CN[4] * SX[i]; m = max(m, atan2(fundo(W, O, CN[1] - l * .97, CN[0], CN[2], dx, dz) - R0, l * .97)); } req[n * SET + i] = m; } }
-    const X = passa(t.x, acel(fs)), Zz = passa(t.z, acel(fs)), a = Float64Array.from(rep), va = new Float64Array(SET), sub = 6, dt = 1 / (fs * N * sub), w2 = 1.5 * GRAV / L, C = 2 * .36 * sqrt(w2), at = new Float64Array(SET);
+    const X = passa(t.x, acel(fs)), Zz = passa(t.z, acel(fs)), a = Float64Array.from(rep), va = new Float64Array(SET), sub = 6, dt = 1 / (fs * N * sub), w2 = 1.5 * GRAV / L, C = 2 * .5 * sqrt(w2), at = new Float64Array(SET);
     for (let i = 0; i < SET; i++) a[i] = max(a[i], req[i]);
     for (let n = 0; n < N * 4; n++) { const j = n % N; if (n >= N * 3) for (let i = 0; i < SET; i++) al[j * SET + i] = a[i];
       for (let r = 0; r < sub; r++) { let m = 0, m0 = 0; for (let i = 0; i < SET; i++) { m += a[i]; m0 += rep[i]; } const w = r / sub; for (let i = 0; i < SET; i++) { const e = (i + 1) % SET, d = (i + SET - 1) % SET; at[i] = -w2 * sin(a[i] - rep[i]) - C * va[i] + 150 * (a[e] + a[d] - 2 * a[i]) - 130 * (m - m0) / SET - (lerp(X[j], X[j + 1], w) * SX[i] + lerp(Zz[j], Zz[j + 1], w) * SZ[i]) / L * 1.3; }
-        for (let i = 0; i < SET; i++) { va[i] += at[i] * dt; a[i] += va[i] * dt; const q0 = req[j * SET + i], q = lerp(q0, req[(j + 1) * SET + i], w), vq = (req[(j + 1) * SET + i] - q0) * N * fs; if (a[i] < q) { a[i] = q; va[i] = max(va[i], vq * .75); } } } }
+        for (let i = 0; i < SET; i++) { va[i] += at[i] * dt; a[i] += va[i] * dt; const q0 = req[j * SET + i], q = lerp(q0, req[(j + 1) * SET + i], w), vq = (req[(j + 1) * SET + i] - q0) * N * fs; if (a[i] < q) { a[i] = q; va[i] = max(va[i], vq * .5); } } } }
     for (let i = 0; i < SET; i++) al[N * SET + i] = al[i]; W.redemoinho = passa(t.gira, fica(fs, 1.25, .4)); // (the hem turns after the belt)
   }
   const CN = new Float64Array(5); // (the belt: its middle, and its heading's cosine and sine)
@@ -370,7 +372,7 @@
   Passo.GENTE = {
     jovem: { alt: 1.76, kg: 69, anos: 25, forca: .6, solto: .75, semente: 7, v: 1.45 },
     velha: { alt: 1.55, kg: 55, anos: 72, forca: .3, solto: .4, semente: 31, v: .8, prop: { quadril: .835, tronco: .575 } },
-    crianca: { alt: 1.21, kg: 22, anos: 7, forca: .2, solto: .9, semente: 12, v: 1.15, prop: { quadril: .575, tornozelo: .05, quadrilX: .062, pe: .186, tronco: .475, ombroX: .122, ombroY: .092, braco: .212, antebraco: .172, mao: .13, cabeca: .202 } },
+    crianca: { alt: 1.21, kg: 22, anos: 7, forca: .2, solto: .9, semente: 12, v: 1.15, prop: { quadril: .575, tornozelo: .05, quadrilX: .062, pe: .186, tronco: .490, ombroX: .118, ombroY: .092, braco: .212, antebraco: .172, mao: .13, cabeca: .202 } },
     gordo: { alt: 1.72, kg: 120, anos: 45, forca: .6, solto: .5, semente: 44, v: 1.15 },
     carga: { alt: 1.71, kg: 76, anos: 35, forca: 1, solto: .4, semente: 58, v: 1.2, carga: { kg: 30, lado: 1 } },
   };

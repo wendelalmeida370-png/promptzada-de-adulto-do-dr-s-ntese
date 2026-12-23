@@ -125,7 +125,7 @@ def filmes(pasta, quais=('lado', 'frente', 'costas'), seg=5., dirs=112, w=1280, 
         def quadro(i):
             z = vm * t[i]; m = []
             for b, P, S, em in L: m += b.poe(P[i], S[i], em)
-            return m + [piso(-1.3, 1.3, z - 4.2, z + 4.2, .04) if lado else piso(-3.1, 3.1, z - 2.3, z + 2.3, .04)]
+            return m + [piso(-2.9, 2.6, z - 4.3, z + 4.3, .045) if lado else piso(-4.4, 4.4, z - 3.2, z + 3.2, .05)]
         def foto(i):
             z = vm * t[i]
             if lado: return dict(giro=-90, alto=6, alvo=(0, .86, z), campo=2.55, fov=13)
