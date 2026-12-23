@@ -47,15 +47,15 @@
   const ar = (...q) => curva([[0, 0], ...q]);
   const ar7 = (...q) => ar(...q.map((v, i) => [.14 * (i + 1) - (i === 6 ? .04 : 0), v]));  // (at seven hours of the flight)
   const ANDARES = [
-    { nome: 'passo', hora: [0, .5, .25, .75], passada: v => 1.68 * sqrt(lim(v, .25, 2.4) / 1.7), apoio: v => .632 - .02 * (v - 1.7), largo: .092, prumo: [-.020, .0], dobraF: ar7(18, 40, 58, 65, 43, 17, 3), dobraT: ar7(13, 28, 41, 52, 44, 22, 8), leva: ar7(3, 11, 26, 41, 34, 16, 5), cascoF: ar7(5, 7, 1, -10, -16, -13, -7), cascoT: ar7(5, 7, 2, -9, -14, -10, -4),
-      boletoF: pe([[0, 156], [.18, 137], [.45, 129], [.72, 133], [.90, 158], [1, 178], [1.14, 208], [1.34, 212], [1.56, 174], [1.78, 157], [1.97, 155]]), boletoT: pe([[0, 158], [.16, 140], [.42, 131], [.70, 134], [.90, 160], [1, 180], [1.14, 208], [1.32, 208], [1.54, 176], [1.78, 159], [1.97, 157]]), rola: .80, ergue: 50, chega: -4,
-      cernelha: seno(2, .53, .013), garupa: seno(2, .31, .021), tomba: seno(1, .81, -4.2 * G), guina: seno(1, 0, -3.4 * G), dobra: seno(2, .05, 1.6 * G), lado: seno(1, .31, .020), onda: seno(1, .06, 2.6 * G), aceno: seno(2, .33, 1), acena: 5.2 * G, estica: 0, altura: [-.004, -.006], junta: 0, rabo: .06, ofega: 0 },
-    { nome: 'trote', hora: [0, .5, .5, 1], passada: v => 2.50 * Math.pow(lim(v, 1.8, 6) / 3.6, .62), apoio: v => lim(.43 - .025 * (v - 3.6), .33, .50), largo: .070, prumo: [-.055, -.008], dobraF: ar7(31, 66, 94, 90, 60, 25, 7), dobraT: ar7(21, 44, 59, 54, 40, 30, 21), leva: ar7(-4, 13, 36, 56, 46, 20, 5), cascoF: ar7(6, 7, 2, -6, -12, -13, -7), cascoT: ar7(4, 5, 1, -4, -6, -4, -2),
-      boletoF: pe([[0, 154], [.22, 128], [.48, 115], [.72, 126], [.90, 160], [1, 186], [1.13, 222], [1.34, 230], [1.58, 186], [1.80, 158], [1.97, 153]]), boletoT: pe([[0, 156], [.22, 130], [.48, 117], [.72, 128], [.90, 160], [1, 186], [1.13, 218], [1.32, 220], [1.56, 180], [1.80, 159], [1.97, 155]]), rola: .77, ergue: 56, chega: 0,
-      cernelha: seno(2, .455, .037), garupa: seno(2, .47, .041), tomba: seno(1, .72, -2.0 * G), guina: seno(1, 0, -2.2 * G), dobra: seno(2, .02, 1.4 * G), lado: seno(1, .22, .006), onda: seno(1, .05, 1.2 * G), aceno: seno(2, .24, 1), acena: .8 * G, estica: 0, altura: [-.022, -.018], junta: .06, rabo: .20, ofega: 0 },
-    { nome: 'galope', hora: [0, .12, .33, .46], passada: v => 5.6 * Math.pow(lim(v, 4, 17) / 11, .55), apoio: v => lim(.216 * Math.pow(11 / lim(v, 4, 17), .55), .19, .36), largo: .045, prumo: [-.030, -.075], dobraF: ar7(35, 67, 89, 91, 74, 34, 10), dobraT: ar7(24, 43, 55, 60, 47, 22, 4), leva: ar7(-7, 9, 27, 37, 35, 19, 8), cascoF: ar7(7, 8, 2, -5, -11, -12, -7), cascoT: ar7(6, 6, -1, -13, -13, -4, 0),
-      boletoF: pe([[0, 156], [.20, 124], [.48, 104], [.72, 118], [.90, 158], [1, 190], [1.12, 232], [1.32, 236], [1.60, 190], [1.82, 160], [1.97, 155]]), boletoT: pe([[0, 158], [.20, 128], [.48, 108], [.72, 122], [.90, 160], [1, 190], [1.12, 226], [1.30, 224], [1.56, 182], [1.82, 162], [1.97, 157]]), rola: .74, ergue: 62, chega: 2,
-      cernelha: curva([[0, .040], [.20, .026], [.36, -.006], [.52, -.044], [.68, -.012], [.84, .034]]), garupa: curva([[.0, .002], [.17, -.052], [.32, -.016], [.52, .036], [.70, .052], [.86, .036]]), tomba: seno(1, .56, -1.2 * G), guina: seno(1, .06, -2.0 * G), dobra: curva([[.02, 13 * G], [.20, 4 * G], [.38, -5.5 * G], [.54, -4.5 * G], [.72, 5 * G], [.88, 14 * G]]), lado: seno(1, .3, .003), onda: seno(1, .1, .6 * G), aceno: curva([[.94, -1], [.12, -.55], [.32, .7], [.47, 1], [.62, .35], [.78, -.7]].sort((a, b) => a[0] - b[0])), acena: 8 * G, estica: 13 * G, altura: [-.046, -.040], junta: .10, rabo: .42, ofega: 1 }
+    { nome: 'passo', hora: [0, .5, .25, .75], passada: v => 1.68 * sqrt(lim(v, .25, 2.4) / 1.7), apoio: v => .640 - .02 * (v - 1.7), antes: .020, largo: [.100, .082], prumo: [-.055, .0], cede: seno(2, .30, 1.2 * G), dobraF: ar7(24, 49, 65, 62, 40, 16, 3), dobraT: ar7(13, 28, 41, 52, 44, 22, 8), leva: ar7(13, 26, 37, 43, 33, 15, 4), cascoF: ar7(5, 7, 1, -10, -16, -13, -7), cascoT: ar7(5, 7, 2, -9, -14, -10, -4),
+      boletoF: pe([[0, 156], [.18, 137], [.45, 129], [.72, 133], [.90, 158], [1, 178], [1.14, 194], [1.34, 194], [1.56, 176], [1.78, 160], [1.97, 155]]), boletoT: pe([[0, 158], [.16, 140], [.42, 131], [.70, 134], [.90, 160], [1, 180], [1.14, 194], [1.32, 194], [1.54, 176], [1.78, 159], [1.97, 157]]), rola: .80, ergue: 50, chega: -4,
+      cernelha: seno(2, .53, .013), garupa: seno(2, .31, .021), tomba: seno(1, .81, -4.8 * G), guina: seno(1, 0, -4.4 * G), dobra: seno(2, .05, 1.6 * G), lado: seno(1, .31, .020), onda: seno(1, .06, 3.4 * G), aceno: seno(2, .33, 1), acena: 5.2 * G, estica: 0, altura: [-.004, -.006], junta: 0, rabo: .06, ofega: 0 },
+    { nome: 'trote', hora: [0, .5, .5, 1], passada: v => 2.34 * Math.pow(lim(v, 1.8, 6) / 3.6, .62), apoio: v => lim(.434 - .025 * (v - 3.6), .33, .50), antes: .025, largo: [.091, .053], prumo: [-.158, -.056], cede: seno(2, .47, -3.2 * G), dobraF: ar7(41, 76, 94, 87, 57, 22, 6), dobraT: ar7(21, 44, 60, 57, 46, 38, 27), leva: ar7(14, 32, 47, 56, 44, 19, 5), cascoF: ar7(6, 7, 2, -6, -12, -13, -7), cascoT: ar7(4, 5, 1, -4, -6, -4, -2),
+      boletoF: pe([[0, 154], [.22, 128], [.48, 115], [.72, 126], [.90, 160], [1, 186], [1.13, 206], [1.34, 208], [1.58, 184], [1.80, 160], [1.97, 153]]), boletoT: pe([[0, 156], [.22, 130], [.48, 117], [.72, 128], [.90, 160], [1, 186], [1.13, 204], [1.32, 202], [1.56, 180], [1.80, 159], [1.97, 155]]), rola: .77, ergue: 56, chega: 0,
+      cernelha: seno(2, .455, .037), garupa: seno(2, .47, .041), tomba: seno(1, .72, -2.0 * G), guina: seno(1, 0, -2.2 * G), dobra: seno(2, .02, 1.4 * G), lado: seno(1, .22, .006), onda: seno(1, .05, 1.2 * G), aceno: seno(2, .24, 1), acena: .8 * G, estica: 6 * G, altura: [-.022, -.018], junta: .06, rabo: .26, ofega: 0 },
+    { nome: 'galope', hora: [0, .136, .335, .465], passada: v => 5.6 * Math.pow(lim(v, 4, 17) / 11, .55), apoio: v => lim(.216 * Math.pow(11 / lim(v, 4, 17), .55), .19, .36), antes: 0, largo: [.052, .040], prumo: [-.040, -.080], cede: seno(1, .5, 0), dobraF: ar7(38, 74, 100, 104, 84, 38, 10), dobraT: ar7(24, 48, 66, 74, 69, 50, 14), leva: ar7(-2, 14, 30, 39, 36, 19, 7), cascoF: ar7(7, 8, 2, -5, -11, -12, -7), cascoT: ar7(6, 6, -1, -13, -13, -4, 0),
+      boletoF: pe([[0, 156], [.20, 124], [.48, 104], [.72, 118], [.90, 158], [1, 190], [1.12, 212], [1.32, 214], [1.60, 188], [1.82, 162], [1.97, 155]]), boletoT: pe([[0, 158], [.20, 128], [.48, 108], [.72, 122], [.90, 160], [1, 190], [1.12, 208], [1.30, 206], [1.56, 182], [1.82, 162], [1.97, 157]]), rola: .74, ergue: 62, chega: 2,
+      cernelha: curva([[0, .036], [.20, .024], [.36, -.008], [.54, -.044], [.69, .010], [.84, .042]]), garupa: curva([[.0, .002], [.17, -.052], [.32, -.016], [.52, .036], [.70, .052], [.86, .036]]), tomba: seno(1, .56, -1.2 * G), guina: seno(1, .06, -2.0 * G), dobra: curva([[.02, 14.5 * G], [.20, 4 * G], [.38, -7 * G], [.54, -6 * G], [.72, 5 * G], [.88, 16 * G]]), lado: seno(1, .3, .003), onda: seno(1, .1, .6 * G), aceno: curva([[.94, -1], [.12, -.55], [.32, .7], [.47, 1], [.62, .35], [.78, -.7]].sort((a, b) => a[0] - b[0])), acena: 4.2 * G, estica: 27 * G, altura: [-.046, -.040], junta: .10, rabo: .80, ofega: 1 }
   ];
   // how each leg of the four is made: its bones, the side, where its toe stands when the leg is plumb, how far ahead of plumb the middle of its stance falls
   const PERNAS = [{ tras: 1, L: 'E', sx: 1 }, { tras: 1, L: 'D', sx: -1 }, { tras: 0, L: 'E', sx: 1 }, { tras: 0, L: 'D', sx: -1 }].map(p => Object.assign(p, { b: Int16Array.from(p.tras ? [-1, I['femur' + p.L], I['tibia' + p.L], I['canelaT' + p.L], I['quartelaT' + p.L], I['cascoT' + p.L]] : PF.map(n => I[n + p.L])) }));
@@ -65,18 +65,20 @@
   const TOE_F = [A.casco[1], A.casco[2] - A.ponta[2]], TOE_T = [A.cascoT[1], A.cascoT[2] - A.pontaT[2]];  // (the coffin joint from the toe's edge)
   const PIVO = [1.275, .470];  // (what the blade turns about on the ribs)
   const PRUMO = [A.pontaT[2] - .012, A.ponta[2] - .045];  // (where the toe is at the middle of its stance: each gait moves it a little, `prumo`)
+  const PASSINHO = .10;  // (how far ahead of its fellow the resting hind foot stands)
   const AJUSTES = ['respira', 'narina', 'piscaE', 'piscaD', 'peitoE', 'peitoD', 'tricepsE', 'tricepsD', 'gluteoE', 'gluteoD', 'pernaE', 'pernaD'];
   const JUNTAS = ['escapula', 'ombro', 'cotovelo', 'joelho', 'boleto', 'anca', 'soldra', 'jarrete', 'boletoT'];  // (degrees, for each side: s.junta[k * 2 + side])
 
   function cria(o) {
     o = o || {}; const s = {
       R: new Float64Array(N * 9), t: new Float64Array(N * 3), w: 0, tempo: 0, v: 0, fase: o.fase || 0, peso: new Float64Array([1, 0, 0]), andar: 0, parado: 1, passada: 1.68, chaos: new Float64Array(4),
-      rel: new Float64Array(4), ponta: new Float64Array(8), cai: new Float64Array(8), h: new Float64Array(4), gam: new Float64Array(4), can: new Float64Array(4), um: new Float64Array(4), sai: new Float64Array(12), base: new Float64Array(4), soldra: new Float64Array(4), junta: new Float64Array(18), ajuste: new Float64Array(AJUSTES.length), falta: new Float64Array(4), tempoV: new Float64Array(4),
+      rel: new Float64Array(4), ponta: new Float64Array(8), cai: new Float64Array(8), h: new Float64Array(4), gam: new Float64Array(4), can: new Float64Array(4), um: new Float64Array(4), sai: new Float64Array(12), base: new Float64Array(4), soldra: new Float64Array(4), junta: new Float64Array(18), ajuste: new Float64Array(AJUSTES.length), falta: new Float64Array(4), tempoV: new Float64Array(4), bz: new Float64Array(4), gira: new Float64Array(4), folga: new Float64Array(2), quer: 0, curva: 0, conta: 0,
       ang: new Float64Array(N * 3), lev: new Float64Array(N * 3), mx: new Float64Array(64), mv: new Float64Array(64), ant: new Float64Array(18), novo: 1, L: new Float64Array(9), p: new Float64Array(3), a1: new Float64Array(4), a2: new Float64Array(4), q: new Float64Array(5), z0: new Float64Array(24), z1: new Float64Array(24), dz: new Float64Array(24), pas: new Float64Array(4), apoioDe: new Float64Array(4), passo: 0, ida: -1 };
     for (let i = 0; i < 4; i++) { const p = PERNAS[i]; s.rel[i] = .5; s.ponta[i * 2] = p.sx * (p.tras ? A.pontaT[0] : A.ponta[0]); s.ponta[i * 2 + 1] = p.tras ? A.pontaT[2] : A.ponta[2]; s.apoioDe[i] = .63; s.soldra[i] = SOLDRA; s.um[i] = F.um.g; }
-    if (o.v) { s.parado = 0; const g = qual(o.v, 0); s.andar = g; s.peso.fill(0); s.peso[g] = 1; s.v = o.v; for (let i = 0; i < 4; i++) { const an = ANDARES[g], d = an.apoio(o.v), q = frac(s.fase - an.hora[i]), S = an.passada(o.v); s.rel[i] = q < d ? q / d : 1 + (q - d) / (1 - d); s.apoioDe[i] = d; const p = PERNAS[i], x = p.sx * an.largo; s.ponta[i * 2] = x; s.ponta[i * 2 + 1] = PRUMO[p.tras ? 0 : 1] + an.prumo[p.tras ? 0 : 1] + (q < d ? d / 2 - q : -d / 2 - (q - d)) * S; s.sai[i * 3] = x; s.sai[i * 3 + 1] = .2; s.sai[i * 3 + 2] = s.ponta[i * 2 + 1] - .05; } }
+    if (o.v) { s.parado = 0; const g = qual(o.v, 0); s.andar = g; s.peso.fill(0); s.peso[g] = 1; s.v = o.v; for (let i = 0; i < 4; i++) { const an = ANDARES[g], d = apoioDe(an, o.v, i), q = frac(s.fase - an.hora[i]), S = an.passada(o.v); s.rel[i] = q < d ? q / d : 1 + (q - d) / (1 - d); s.apoioDe[i] = d; const p = PERNAS[i], x = p.sx * an.largo[p.tras ? 0 : 1]; s.ponta[i * 2] = x; s.ponta[i * 2 + 1] = PRUMO[p.tras ? 0 : 1] + an.prumo[p.tras ? 0 : 1] + (q < d ? d / 2 - q : -d / 2 - (q - d)) * S; s.sai[i * 3] = x; s.sai[i * 3 + 1] = .2; s.sai[i * 3 + 2] = s.ponta[i * 2 + 1] - .05; } }
     anda(s, o.v || 0, 1e-4); return s;
   }
+  const apoioDe = (a, v, i) => a.apoio(v) - (PERNAS[i].tras ? 0 : a.antes);  // (the fore foot leaves a little sooner: it must be gone when the hind one comes)
   const qual = (v, g) => { const a = [2.35, 4.8], b = [2.05, 4.3]; let k = g; while (k < 2 && v > a[k]) k++; while (k > 0 && v < b[k - 1]) k--; return k; };
 
   // ---- turning and placing
@@ -90,8 +92,8 @@
   }
   /** Where a point of the bind pose is, carried by a bone (into s.p). */
   function leva(s, b, x, y, z) { const R = s.R, i = b * 9, j = b * 3, p = s.p; p[0] = R[i] * x + R[i + 1] * y + R[i + 2] * z + s.t[j]; p[1] = R[i + 3] * x + R[i + 4] * y + R[i + 5] * z + s.t[j + 1]; p[2] = R[i + 6] * x + R[i + 7] * y + R[i + 8] * z + s.t[j + 2]; return p; }
-  /** A leg's bone put in the world: pitched by a, in the leg's plane leaning by g, its joint at (x, y, z). */
-  function finca(s, b, a, g, x, y, z) { const R = s.R, i = b * 9, j = b * 3, ca = cos(a), sa = sin(a), cg = cos(g), sg = sin(g), X = CAB[j], Y = CAB[j + 1], Z = CAB[j + 2]; R[i] = cg; R[i + 1] = -sg * ca; R[i + 2] = sg * sa; R[i + 3] = sg; R[i + 4] = cg * ca; R[i + 5] = -cg * sa; R[i + 6] = 0; R[i + 7] = sa; R[i + 8] = ca; s.t[j] = x - (R[i] * X + R[i + 1] * Y + R[i + 2] * Z); s.t[j + 1] = y - (R[i + 3] * X + R[i + 4] * Y + R[i + 5] * Z); s.t[j + 2] = z - (R[i + 6] * X + R[i + 7] * Y + R[i + 8] * Z); }
+  /** A leg's bone put in the world: pitched by a, in the leg's plane turned out by w and leaning by g, its joint at (x, y, z). */
+  function finca(s, b, a, g, x, y, z, w) { const R = s.R, i = b * 9, j = b * 3, ca = cos(a), sa = sin(a), cg = cos(g), sg = sin(g), cw = w ? cos(w) : 1, sw = w ? sin(w) : 0, X = CAB[j], Y = CAB[j + 1], Z = CAB[j + 2]; R[i] = cg * cw; R[i + 1] = cg * sw * sa - sg * ca; R[i + 2] = cg * sw * ca + sg * sa; R[i + 3] = sg * cw; R[i + 4] = sg * sw * sa + cg * ca; R[i + 5] = sg * sw * ca - cg * sa; R[i + 6] = -sw; R[i + 7] = cw * sa; R[i + 8] = cw * ca; s.t[j] = x - (R[i] * X + R[i + 1] * Y + R[i + 2] * Z); s.t[j + 1] = y - (R[i + 3] * X + R[i + 4] * Y + R[i + 5] * Z); s.t[j + 2] = z - (R[i + 6] * X + R[i + 7] * Y + R[i + 8] * Z); }
   /** One spring: k its place in the state; alvo: where it is drawn; f: turns a second; am: how soon it dies (1: no swing). */
   function segue(s, k, alvo, f, am, dt) { const w = PI2 * f; let n = max(1, Math.ceil(dt * w * 2.2)); const h = dt / n; for (; n--;) { s.mv[k] += (w * w * (alvo - s.mx[k]) - 2 * am * w * s.mv[k]) * h; s.mx[k] += s.mv[k] * h; } return s.mx[k]; }
 
@@ -101,8 +103,8 @@
   function alcance(q) { const h = jarreteDe(q), a = -(PI - q), b = a + (PI - h); const y = T.fe.l + T.ti.l * cos(a) + T.ca.l * cos(b), z = T.ti.l * sin(a) + T.ca.l * sin(b); return y * y + z * z; }
   /** Puts the three long bones of leg i at their hangs (from straight down, forward positive), the root at (x, y, z), in a plane leaning by g; the fetlock's place is left in s.p. */
   function monta(s, i, x, y, z, g, a1, a2, a3) {
-    const p = PERNAS[i], b = p.b, tr = p.tras, l = p.sx > 0 ? 0 : 1, J = s.junta; finca(s, b[1], (tr ? T.fe.g : F.um.g) - a1, g, x, y, z); let m = leva(s, b[1], CAB[b[2] * 3], CAB[b[2] * 3 + 1], CAB[b[2] * 3 + 2]); finca(s, b[2], (tr ? T.ti.g : F.an.g) - a2, g, m[0], m[1], m[2]);
-    m = leva(s, b[2], CAB[b[3] * 3], CAB[b[3] * 3 + 1], CAB[b[3] * 3 + 2]); finca(s, b[3], (tr ? T.ca.g : F.ca.g) - a3, g, m[0], m[1], m[2]); leva(s, b[3], CAB[b[4] * 3], CAB[b[4] * 3 + 1], CAB[b[4] * 3 + 2]);
+    const p = PERNAS[i], b = p.b, w = s.gira[i], tr = p.tras, l = p.sx > 0 ? 0 : 1, J = s.junta; finca(s, b[1], (tr ? T.fe.g : F.um.g) - a1, g, x, y, z, w); let m = leva(s, b[1], CAB[b[2] * 3], CAB[b[2] * 3 + 1], CAB[b[2] * 3 + 2]); finca(s, b[2], (tr ? T.ti.g : F.an.g) - a2, g, m[0], m[1], m[2], w);
+    m = leva(s, b[2], CAB[b[3] * 3], CAB[b[3] * 3 + 1], CAB[b[3] * 3 + 2]); finca(s, b[3], (tr ? T.ca.g : F.ca.g) - a3, g, m[0], m[1], m[2], w); leva(s, b[3], CAB[b[4] * 3], CAB[b[4] * 3 + 1], CAB[b[4] * 3 + 2]);
     if (tr) { J[10 + l] = a1 / G; J[12 + l] = 180 - (a1 - a2) / G; J[14 + l] = 180 - (a3 - a2) / G; } else { J[2 + l] = 180 - (a1 - F.um.g) / G; J[4 + l] = 180 - (a2 - a1) / G; J[6 + l] = 180 - (a2 - a3) / G; }
   }
   /** Leg i standing: toe on (cx, cz), the hoof pitched by teta, the pastern nu behind the cannon. The pastern hangs from the cannon and the cannon stands on the pastern: the hang that agrees with itself, by secants. Fetlock left in s.q, cannon's hang and lean too. */
@@ -136,12 +138,12 @@
     // the gait turns into another over about half a stride; the numbers of the two are mixed, and the feet find their new hours by themselves
     { const k = 1 - exp(-dt * [3.2, 3.6, 4.4][g]); let q = 0; for (let j = 0; j < 3; j++) { W[j] += ((j === g ? 1 : 0) - W[j]) * k; if (W[j] < 1e-4) W[j] = 0; q += W[j]; } for (let j = 0; j < 3; j++) W[j] /= q; }
     const anda_ = v > .12 ? 1 : 0; s.parado += ((anda_ ? 0 : 1) - s.parado) * (1 - exp(-dt * (anda_ ? 5 : 3))); if (s.parado < 1e-4) s.parado = 0; const vivo = 1 - s.parado;
-    let S = 0, rola = 0, ergue = 0, chega = 0, largo = 0; for (let j = 0; j < 3; j++) if (W[j]) { const a = ANDARES[j]; S += W[j] * a.passada(v); rola += W[j] * a.rola; ergue += W[j] * a.ergue; chega += W[j] * a.chega; largo += W[j] * a.largo; }
-    S *= 1 + .020 * desigual(s.w / 2.3, 1); const veloz = max(v, .55); s.passada = S; const df = anda_ ? max(ds / S, .55 * dt * lim(v / .55, 0, 1) / max(S, .8)) : 0; s.fase = frac(s.fase + df); const f = s.fase;
+    let S = 0, rola = 0, ergue = 0, chega = 0, largoT = 0, largoF = 0; for (let j = 0; j < 3; j++) if (W[j]) { const a = ANDARES[j]; S += W[j] * a.passada(v); rola += W[j] * a.rola; ergue += W[j] * a.ergue; chega += W[j] * a.chega; largoT += W[j] * a.largo[0]; largoF += W[j] * a.largo[1]; }
+    S *= 1 + .020 * desigual(s.w / 2.3, 1); const veloz = max(v, .55); s.passada = S; const df = anda_ ? max(ds / S, .55 * dt * lim(v / .55, 0, 1) / max(S, .8)) : 0; s.fase = frac(s.fase + df); s.conta += df; const f = s.fase;
     // ---- the hours of the feet
     let noChao = 0; for (let i = 0; i < 4; i++) if (s.rel[i] < 1) noChao++;
     for (let i = 0; i < 4; i++) {
-      const p = PERNAS[i], r0 = s.rel[i]; let hora = 0, d = 0; if (g !== 2 || 1) { let c = 0, z = 0; for (let j = 0; j < 3; j++) if (W[j]) { const a = ANDARES[j]; c += W[j] * cos(PI2 * a.hora[i]); z += W[j] * sin(PI2 * a.hora[i]); d += W[j] * a.apoio(v); } hora = abs(c) + abs(z) < 1e-3 ? ANDARES[g].hora[i] : atan2(z, c) / PI2; }
+      const p = PERNAS[i], r0 = s.rel[i]; let hora = 0, d = 0; if (g !== 2 || 1) { let c = 0, z = 0; for (let j = 0; j < 3; j++) if (W[j]) { const a = ANDARES[j]; c += W[j] * cos(PI2 * a.hora[i]); z += W[j] * sin(PI2 * a.hora[i]); d += W[j] * apoioDe(a, v, i); } hora = abs(c) + abs(z) < 1e-3 ? ANDARES[g].hora[i] : atan2(z, c) / PI2; }
       hora += .006 * desigual(s.w / 1.9, 20 + i); d = lim(d, .19, .72);
       if (s.parado < .5 && anda_) {
         // (on the ground it is the way that tells the hour — a foot leaves when the body has gone past it, sooner if it is late in the dance —; in the air a late foot hurries and an early one waits; none goes back)
@@ -153,25 +155,28 @@
       else s.rel[i] = r0 < .3 ? min(r0 + dt / .7, .3) : r0 > .62 ? max(r0 - dt * .8, .62) : r0;
       s.apoioDe[i] = d;
     }
-    if (!anda_ && s.parado > .5 && noChao === 4) { let pior = .055, k = -1; for (let i = 0; i < 4; i++) { const p = PERNAS[i], e = abs(s.ponta[i * 2 + 1] - s.w - (p.tras ? A.pontaT[2] : A.ponta[2])) + abs(s.ponta[i * 2] - p.sx * .105); if (e > pior) { pior = e; k = i; } } if (k >= 0 && s.ida < 0) s.ida = k; } else if (anda_) s.ida = -1;
+    // standing, one hind leg rests and the other bears; after a while (half a minute, more or less) they change: the foot steps a hand's breadth forward and stands on its toe, that hip lets go
+    { const q = desigual(s.tempo / 19 + .35, 97), quieto = !anda_ && s.parado > .97; for (let l = 0; l < 2; l++) { const alvo = quieto && s.quer === l + 1 && s.rel[l] < 1 && s.ida !== l && abs(s.ponta[l * 2 + 1] - s.w - A.pontaT[2] - PASSINHO) < .05 ? 1 : 0; s.folga[l] = lim(segue(s, 6 + l, alvo, alvo ? .42 : 1.1, 1, dt), 0, 1); }
+      if (!quieto) s.quer = 0; else if (s.quer === 0 || (s.quer === 1 ? q < -.10 : q > .10)) s.quer = q >= 0 ? 1 : 2; }
+    if (!anda_ && s.parado > .5 && noChao === 4) { let pior = .055, k = -1; for (let i = 0; i < 4; i++) { const p = PERNAS[i], e = abs(s.ponta[i * 2 + 1] - s.w - (p.tras ? A.pontaT[2] : A.ponta[2]) - (i < 2 && s.quer === i + 1 ? PASSINHO : 0)) + abs(s.ponta[i * 2] - p.sx * .105); if (e > pior) { pior = e; k = i; } } if (k >= 0 && s.ida < 0) s.ida = k; } else if (anda_) s.ida = -1;
 
     // ---- the trunk, from the hour of the stride
-    let cer = 0, gar = 0, tomba = 0, guina = 0, dobra = 0, lado = 0, onda = 0, ace = 0, estica = 0, rabo = 0, junta = 0, nod = 0; for (let j = 0; j < 3; j++) if (W[j]) { const a = ANDARES[j], q = W[j] * vivo; cer += q * (le(a.cernelha, f) * (j ? 1 : lim(v / 1.7, .3, 1.2)) + a.altura[1]); gar += q * (le(a.garupa, f) + a.altura[0]); tomba += q * le(a.tomba, f); guina += q * le(a.guina, f); dobra += q * le(a.dobra, f); lado += q * le(a.lado, f); onda += q * le(a.onda, f); nod = le(a.aceno, f); ace += q * nod * a.acena; estica += q * a.estica * (j === 2 ? .72 + .28 * nod : 1); rabo += q * a.rabo; junta += q * a.junta; }
-    const T_ = s.tempo, q1 = 1 + .03 * desigual(s.w / 1.7, 3); cer *= q1; gar *= 1 + .03 * desigual(s.w / 1.7, 4);
+    let cer = 0, gar = 0, tomba = 0, guina = 0, dobra = 0, lado = 0, onda = 0, ace = 0, estica = 0, rabo = 0, junta = 0, nod = 0, cede = 0; for (let j = 0; j < 3; j++) if (W[j]) { const a = ANDARES[j], q = W[j] * vivo; cede += q * le(a.cede, f); cer += q * (le(a.cernelha, f) * (j ? 1 : lim(v / 1.7, .3, 1.2)) + a.altura[1]); gar += q * (le(a.garupa, f) + a.altura[0]); tomba += q * le(a.tomba, f); guina += q * le(a.guina, f); dobra += q * le(a.dobra, f); lado += q * le(a.lado, f); onda += q * le(a.onda, f); nod = le(a.aceno, f); ace += q * nod * a.acena; estica += q * a.estica * (j === 2 ? .87 + .13 * nod : 1); rabo += q * a.rabo; junta += q * a.junta; }
+    s.curva = dobra * W[2]; const T_ = s.tempo, q1 = 1 + .03 * desigual(s.w / 1.7, 3); cer *= q1; gar *= 1 + .03 * desigual(s.w / 1.7, 4);
     // standing: the weight goes from hip to hip, and each breath lifts the ribs
-    const pesa = s.parado * segue(s, 0, lim(desigual(T_ / 5.2, 7) * 2.4, -1, 1), .30, 1, dt); lado += .016 * pesa; tomba += -2.6 * G * pesa; gar -= .004 * abs(pesa);
+    const folga = s.folga[1] - s.folga[0], pesa = s.parado * (segue(s, 0, lim(desigual(T_ / 5.2, 7) * 2.4, -1, 1), .30, 1, dt) * .25 * (1 - abs(folga)) + folga); lado += .030 * pesa; tomba += -6.4 * G * pesa; gar -= .012 * abs(pesa);
     const an = s.ang, lv = s.lev, b0 = I.raiz * 3; const pitch = -(cer - gar) / .74; an[b0] = pitch; an[b0 + 1] = guina * .12; an[b0 + 2] = tomba * .25; lv[b0] = lado; lv[b0 + 1] = (cer + gar) * .5 + .020 * (cer - gar); lv[b0 + 2] = s.w;
     const B = I.bacia * 3; an[B] = -dobra * .72; an[B + 1] = guina; an[B + 2] = tomba * .75; lv[B + 2] = dobra * .02;
     // the back bends with the croup: the loin most, the ribs little; at the walk a wave goes from side to side
-    for (const n of LOMBO) { const k = I[n.n] * 3; an[k] = dobra * n.x; an[k + 1] = -guina * n.y + onda * n.o; an[k + 2] = -tomba * n.z; }
+    for (const n of LOMBO) { const k = I[n.n] * 3; an[k] = dobra * n.x + cede * n.c; an[k + 1] = -guina * n.y + onda * n.o; an[k + 2] = -tomba * n.z; }
     // (the bent back lowers both its ends: the trunk is set again so that withers and croup are where the gait wants them)
     for (let k = 0; k < 7; k++) pendura(s, ORDEM[k]);
     for (let q = 0; q < 2; q++) { leva(s, I.torax2, 0, 1.48, .42); const ew = 1.48 + cer - s.p[1]; leva(s, I.bacia, 0, 1.47, -.36); const ec = 1.47 + gar - s.p[1]; an[b0] -= (ew - ec) / .78; lv[b0 + 1] += (ew + ec) * .5 + (ew - ec) * -.06; for (let k = 0; k < 7; k++) pendura(s, ORDEM[k]); }
     // ---- the neck and the head: what they do comes a little after what the withers do
     leva(s, I.torax2, 0, 1.48, .42); const cy = s.p[1], vy = s.novo ? 0 : (cy - s.ant[0]) / dt; s.ant[0] = cy;
-    const alto = segue(s, 1, cy - 1.48 + vy * .020, 9, .9, dt), acena = segue(s, 2, ace, 6, .85, dt), est = segue(s, 3, estica, 2.4, 1, dt), olha = s.parado * segue(s, 4, desigual(T_ / 3.6, 9) * 9 * G, .5, 1, dt) + vivo * 1.2 * G * desigual(s.w / 6, 9), baixa = s.parado * segue(s, 5, desigual(T_ / 6.1, 10) * 4 * G, .3, 1, dt);
+    const alto = segue(s, 1, cy - 1.48 + vy * .020, 9, .9, dt), acena = segue(s, 2, ace, 6, .85, dt), est = segue(s, 3, estica, 2.4, 1, dt), acH = segue(s, 22, acena, 7, 1, dt), esH = segue(s, 23, est, 7, 1, dt), sorte = vivo * 1.3 * G * desigual(s.conta / 3.4, 13), olha = s.parado * segue(s, 4, desigual(T_ / 3.6, 9) * 9 * G, .5, 1, dt) + vivo * 1.2 * G * desigual(s.w / 6, 9), baixa = s.parado * segue(s, 5, desigual(T_ / 6.1, 10) * 4 * G, .3, 1, dt);
     const fica = W[1] * vivo * .95 + W[2] * vivo * .30 + W[0] * vivo * .2, corr = lim(alto / .50, -.14, .14) * fica;  // (how much the neck gives so that the head stays where it was)
-    const pg = -pitch * .75, P1 = I.pescoco1 * 3; an[P1] = est * .62 + acena * .55 + corr * .62 + pg * .5 + baixa * .5; an[P1 + 3] = est * .42 + acena * .30 + corr * .34 + pg * .3 + baixa * .3; an[P1 + 6] = est * .10 + acena * .10; an[P1 + 9] = -est * .22 - acena * .12 - corr * .3; an[P1 + 12] = -est * .52 - acena * .55 - corr * .62 - pg * .5 + 1.2 * G * sin(PI2 * 2 * f - .6) * vivo * (W[0] + W[1] * .4) - baixa * .4;
+    const pg = -pitch * .75, P1 = I.pescoco1 * 3; an[P1] = est * .66 + acena * .55 + corr * .62 + pg * .5 + baixa * .5 + sorte - cede * 1.35; an[P1 + 3] = est * .40 + acena * .30 + corr * .34 + pg * .3 + baixa * .3; an[P1 + 6] = est * .02 + acena * .10; an[P1 + 9] = -esH * .42 - acH * .12 - corr * .3; an[P1 + 12] = -esH * .98 - acH * .55 - corr * .62 - sorte * .7 - pg * .5 + 1.2 * G * sin(PI2 * 2 * f - .6) * vivo * (W[0] + W[1] * .4) - baixa * .4;
     const giro = -(guina * .12 + onda * .6) - lado * 1.2; an[P1 + 1] = giro * .5 + olha * .22; an[P1 + 4] = giro * .3 + olha * .25; an[P1 + 7] = giro * .1 + olha * .25; an[P1 + 10] = olha * .2; an[P1 + 13] = olha * .3; an[P1 + 2] = -tomba * .10; an[P1 + 14] = -olha * .3 + .8 * G * desigual(s.w / 3.1 + T_ * .23, 12);
     for (let k = 7; k < 12; k++) pendura(s, k);
 
@@ -179,24 +184,25 @@
     for (let i = 0; i < 4; i++) {
       const p = PERNAS[i], tr = p.tras, r = s.rel[i], ch = r < 1, d = s.apoioDe[i], toe = tr ? TOE_T : TOE_F, qu = tr ? T.qu : F.qu, m2 = i * 2, m3 = i * 3, b = p.b, meio = 2 * d * S;
       let bol = 0, dob = 0, lev = 0, cas = 0; for (let j = 0; j < 3; j++) if (W[j]) { const a = ANDARES[j]; bol += W[j] * le(tr ? a.boletoT : a.boletoF, r / 2); if (!ch) { dob += W[j] * le(tr ? a.dobraT : a.dobraF, r - 1); lev += W[j] * le(a.leva, r - 1); cas += W[j] * le(tr ? a.cascoT : a.cascoF, r - 1); } }
-      { const q = G * (1 + .045 * desigual(s.w / 2.1, 30 + i)) * mist(1, .45, s.parado); dob *= q; lev *= q; cas *= q; } bol = mist(bol, 142 + (tr ? 3 : 0) + (ch ? 0 : 34 * sin(PI * (r - 1)) * sin(PI * (r - 1))), s.parado);
+      { const q = G * (1 + .05 * desigual(s.conta / 1.3, 30 + i)) * mist(1, .45, s.parado); dob *= q; lev *= q; cas *= q; } bol = mist(bol, 142 + (tr ? 3 : 0) + (ch ? 0 : 34 * sin(PI * (r - 1)) * sin(PI * (r - 1))), s.parado);
       // where the hoof is, or will be: the way still to go till it lands, then half of what it will stand through
-      let pr = PRUMO[tr ? 0 : 1]; for (let j = 0; j < 3; j++) if (W[j]) pr += W[j] * ANDARES[j].prumo[tr ? 0 : 1]; const alvoX = p.sx * mist(largo, .105, s.parado), prumo = mist(pr, tr ? A.pontaT[2] : A.ponta[2], s.parado); let tau = 0; let tx = s.ponta[m2], tz = s.ponta[m2 + 1];
-      if (!ch) { tau = r - 1; const falta = (1 - tau) * (1 - d) * S * vivo; s.cai[m2] = alvoX; s.cai[m2 + 1] = s.w + falta + prumo + d * S * .5 * vivo + .012 * desigual(s.w / 1.3, 40 + i) * vivo; }
+      let pr = PRUMO[tr ? 0 : 1]; for (let j = 0; j < 3; j++) if (W[j]) pr += W[j] * ANDARES[j].prumo[tr ? 0 : 1]; const alvoX = p.sx * mist(tr ? largoT : largoF, .105, s.parado), prumo = mist(pr, tr ? A.pontaT[2] : A.ponta[2], s.parado); let tau = 0; let tx = s.ponta[m2], tz = s.ponta[m2 + 1];
+      if (!ch) { tau = r - 1; const falta = (1 - tau) * (1 - d) * S * vivo; s.cai[m2] = alvoX; s.cai[m2 + 1] = s.w + falta + prumo + d * S * .5 * vivo + (i < 2 && s.quer === i + 1 ? PASSINHO * s.parado : 0) + .016 * desigual(s.conta / 1.1, 40 + i) * vivo; }
       if (ch && s.h[i] >= 1) { s.ponta[m2] = tx = s.cai[m2]; s.ponta[m2 + 1] = tz = s.cai[m2 + 1]; }  // (it has just touched: here it stays)
       // the root of the leg: the hip, or the point of the shoulder that the blade carries over the ribs
       let x, y, z; const l = p.sx > 0 ? 0 : 1;
       if (tr) { leva(s, B / 3, CAB[b[1] * 3], CAB[b[1] * 3 + 1], CAB[b[1] * 3 + 2]); x = s.p[0]; y = s.p[1]; z = s.p[2]; }
       else {
-        const vai = lim(((s.novo ? tz : s.base[i]) - s.w - prumo) / .58, -1.12, 1.12), sig = segue(s, 8 + l, -vai * (11.8 - 1.4 * W[2]) * G + 1.0 * G, 13, 1, dt), desce = segue(s, 10 + l, ch ? .014 * sin(PI * min(r * 1.02, 1)) * vivo : -.008 * vivo, 7, .8, dt), e = b[0] * 3, c = cos(sig), q = sin(sig), dy = CAB[e + 1] - PIVO[0], dz = CAB[e + 2] - PIVO[1];
-        an[e] = sig; an[e + 2] = 0; lv[e + 1] = desce + dy * c - dz * q - dy; lv[e + 2] = dy * q + dz * c - dz; lv[e] = 0; pendura(s, b[0]); leva(s, b[0], CAB[b[1] * 3], CAB[b[1] * 3 + 1], CAB[b[1] * 3 + 2]); x = s.p[0]; y = s.p[1]; z = s.p[2]; s.junta[l] = sig / G;
+        const bz = (s.novo ? tz : s.base[i]) - s.w, vb = s.novo ? 0 : lim((bz - s.bz[i]) / dt, -14, 14); s.bz[i] = bz;  // (the blade goes before the foot: it is already coming back when the hoof falls)
+        const vai = lim((bz + vb * .022 - prumo) / .58, -1.12, 1.12), sig = segue(s, 8 + l, -vai * (11.8 - 1.4 * W[2]) * G + 1.0 * G, 13, 1, dt), escorre = .006 * (1.0 * G - sig) / (11.8 * G), desce = segue(s, 10 + l, (ch ? -.038 + .054 * sin(PI * min(r * 1.02, 1)) : -.038) * vivo, 7, .8, dt), e = b[0] * 3, c = cos(sig), q = sin(sig), dy = CAB[e + 1] - PIVO[0], dz = CAB[e + 2] - PIVO[1];
+        an[e] = sig; an[e + 2] = 0; lv[e + 1] = desce + dy * c - dz * q - dy; lv[e + 2] = escorre * vivo + dy * q + dz * c - dz; lv[e] = 0; pendura(s, b[0]); leva(s, b[0], CAB[b[1] * 3], CAB[b[1] * 3 + 1], CAB[b[1] * 3 + 2]); x = s.p[0]; y = s.p[1]; z = s.p[2]; s.junta[l] = sig / G;
       }
       const chF = chega * G, V = (1 - d) * S * vivo, VV = max((1 - d) * S, .2), k1 = lim((.055 + .040 * W[1] + .19 * W[2]) / VV, .03, .16), k2 = lim((.035 + .040 * W[1] + .15 * W[2]) / VV, .025, .12), nu = (180 - bol) * G, k6 = i * 6, z0 = s.z0, z1 = s.z1, dz = s.dz, qu_ = qu;
       if (ch) {
-        const teta = (r < .10 ? chF * (1 - suave(r / .10)) : r > rola ? ergue * G * Math.pow((r - rola) / (1 - rola), 1.7) : 0) * vivo; apoia(s, i, x, y, z, tx, tz, teta, nu, true); const Q = s.q; let px = Q[0], py = Q[1], pz = Q[2];
+        s.gira[i] = 0; const fo = tr ? s.folga[p.sx > 0 ? 0 : 1] : 0, teta = fo * 33 * G + (r < .10 ? chF * (1 - suave(r / .10)) : r > rola ? ergue * G * Math.pow((r - rola) / (1 - rola), 1.7) : 0) * vivo; apoia(s, i, x, y, z, tx, tz, teta, nu - fo * 40 * G, true); const Q = s.q; let px = Q[0], py = Q[1], pz = Q[2];
         // what the leg cannot reach, the blade follows down on its sling
         const fa = s.falta[i]; if (fa > 1e-9) { const q = fa / sqrt((px - x) * (px - x) + (py - y) * (py - y) + (pz - z) * (pz - z)), e = b[tr ? 1 : 0] * 3; { s.t[e] += (px - x) * q; s.t[e + 1] += (py - y) * q; s.t[e + 2] += (pz - z) * q; x += (px - x) * q; y += (py - y) * q; z += (pz - z) * q; } perna(s, i, x, y, z, px, py, pz, 0, 0, true); s.falta[i] = fa; }
-        const pas = Q[3] + nu; finca(s, b[4], qu.g - pas, Q[4], px, py, pz); const m = leva(s, b[4], CAB[b[5] * 3], CAB[b[5] * 3 + 1], CAB[b[5] * 3 + 2]); finca(s, b[5], teta, 0, m[0], m[1], m[2]);
+        const pas = Q[3] + nu - fo * 40 * G; finca(s, b[4], qu.g - pas, Q[4], px, py, pz); const m = leva(s, b[4], CAB[b[5] * 3], CAB[b[5] * 3 + 1], CAB[b[5] * 3 + 2]); finca(s, b[5], teta, 0, m[0], m[1], m[2]);
         // what each joint was and how fast it went, for the moment it lets go (per flight)
         const Ts = dt * v / max(V, 1e-6), n0 = s.a1[i], n1 = s.a2[i], n2 = s.can[i], n3 = s.gam[i], n4 = teta - (qu.g - pas), n5 = tz - s.w, ok = s.h[i] < 1 && !s.novo && v > .12; for (let k = 0; k < 6; k++) { const n = k === 0 ? n0 : k === 1 ? n1 : k === 2 ? n2 : k === 3 ? n3 : k === 4 ? n4 : n5; dz[k6 + k] = ok ? (n - z0[k6 + k]) / Ts : 0; z0[k6 + k] = n; } s.base[i] = tz;
       } else {
@@ -206,27 +212,30 @@
         const f0 = s.a1[i], f1 = s.a2[i], f2 = s.can[i], f3 = s.gam[i], f4 = chF * vivo - (qu.g - Q[3] - nu1); z1[k6 + 2] = f2;
         const vai = (k, a1, d1) => { const a0 = z0[k6 + k], d0 = dz[k6 + k]; return a0 + d0 * e1 + d1 * (e2 - e20) + (a1 - a0 - d0 * e11 - d1 * (k2 - e20)) * E; };
         let a1 = vai(0, f0, (g0 - f0) / h), a2 = vai(1, f1, (g1 - f1) / h), a3 = vai(2, f2, (g2 - f2) / h), gm = vai(3, f3, (g3 - f3) / h), hf = vai(4, f4, 0); s.base[i] = s.w + vai(5, cz - s.w - falta, -V);
-        if (tr) { let q = PI - (a1 - a2); q -= dob; a1 += dob * .46; a2 = a1 - (PI - q); a3 = a2 + PI - jarreteDe(q); s.soldra[i] = q; } else { a2 += lev; a3 = min(a3 + lev, a2 - 2.6 * G) - dob; }
+        const teto = (-18 + 17 * W[2]) * G; if (tr) { let q = PI - (a1 - a2); q -= dob; a1 += dob * (.46 - .12 * W[2]); a2 = a1 - (PI - q); a3 = a2 + PI - jarreteDe(q); s.soldra[i] = q; } else { const C = q => q - .5 * (q - teto + sqrt((q - teto) * (q - teto) + .011)); a1 = C(a1) + (z0[k6] - C(z0[k6])) * (1 - E) + (f0 - C(f0)) * E; a2 += lev; a3 = min(a3 + lev, a2 - 2.6 * G) - dob; }  // (the elbow lies against the ribs: it does not go before the point of the shoulder)
         s.can[i] = a3; s.gam[i] = gm; s.a1[i] = a1; s.a2[i] = a2;
+        // the folded stifle goes out, round the belly; the foot stays on its own track
+        if (tr) { const w = p.sx * 10 * G * suave(dob / (50 * G)) * vivo, zf = T.fe.l * sin(a1) + T.ti.l * sin(a2) + T.ca.l * sin(a3), yf = T.fe.l * cos(a1) + T.ti.l * cos(a2) + T.ca.l * cos(a3); s.gira[i] = w; gm -= sin(w) * zf / yf; }
         // no edge of the hoof brushes the ground: what lacks (it is little) the sling of the shoulder and the hip's own give take up, the whole leg at once
-        monta(s, i, x, y, z, gm, a1, a2, a3); const pas = a3 + nu, m = s.p; finca(s, b[4], qu.g - pas, gm, m[0], m[1], m[2]); leva(s, b[4], CAB[b[5] * 3], CAB[b[5] * 3 + 1], CAB[b[5] * 3 + 2]); const th = qu.g - pas + hf + cas, py1 = m[1] - toe[0] * cos(th) + toe[1] * sin(th), perto = min(tau, 1 - tau), sob = .05 * perto - min(py1, py1 + .122 * sin(th)), mole = .05 * perto, sobe = .5 * (sob + sqrt(sob * sob + mole * mole)); finca(s, b[5], th, gm * (1 - E), m[0], m[1], m[2]); s.chaos[i] = sob;
+        monta(s, i, x, y, z, gm, a1, a2, a3); const pas = a3 + nu, m = s.p; finca(s, b[4], qu.g - pas, gm, m[0], m[1], m[2], s.gira[i]); leva(s, b[4], CAB[b[5] * 3], CAB[b[5] * 3 + 1], CAB[b[5] * 3 + 2]); const th = qu.g - pas + hf + cas, py1 = m[1] - toe[0] * cos(th) + toe[1] * sin(th), perto = min(tau, 1 - tau), sob = .05 * perto - min(py1, py1 + .122 * sin(th)), mole = .05 * perto, sobe = .5 * (sob + sqrt(sob * sob + mole * mole)); finca(s, b[5], th, gm * (1 - E), m[0], m[1], m[2]); s.chaos[i] = sob;
         for (let k = tr ? 1 : 0; k < 6; k++) s.t[b[k] * 3 + 1] += sobe;
       }
       s.h[i] = ch ? 0 : r; s.junta[(tr ? 16 : 8) + l] = bol;
     }
     late(s, dt, f, vivo, rabo, v); s.novo = 0; return s;
   }
-  const LOMBO = [{ n: 'lombar1', x: .30, y: .30, z: .4, o: .5 }, { n: 'lombar2', x: .26, y: .25, z: .2, o: .5 }, { n: 'lombar3', x: .20, y: .2, z: .1, o: .3 }, { n: 'torax1', x: .14, y: .15, z: .05, o: -.5 }, { n: 'torax2', x: .06, y: .1, z: 0, o: -.8 }], ORDEM = [0, 1, 2, 3, 4, 5, 6];
+  const LOMBO = [{ n: 'lombar1', c: .3, x: .30, y: .30, z: .4, o: .5 }, { n: 'lombar2', c: .5, x: .28, y: .25, z: .2, o: .5 }, { n: 'lombar3', c: .7, x: .24, y: .2, z: .1, o: .3 }, { n: 'torax1', c: .7, x: .16, y: .15, z: .05, o: -.5 }, { n: 'torax2', c: .4, x: .06, y: .1, z: 0, o: -.8 }], ORDEM = [0, 1, 2, 3, 4, 5, 6];
 
   /** What comes late: breath, belly, ears, nostrils, lids, mane, tail, and the work of the great masses. */
   function late(s, dt, f, vivo, rabo, v) {
     const an = s.ang, lv = s.lev, W = s.peso, T_ = s.tempo, a = s.ajuste, zero = s.novo; for (let k = 12; k < 22; k++) { an[k * 3] = an[k * 3 + 1] = an[k * 3 + 2] = 0; }
     // the breath: by itself while it stands, quicker as it goes, one to a stride at the gallop
-    const rit = mist(.20, .85, lim(v / 6, 0, 1)), gal = W[2] * vivo; s.passo = frac(s.passo + rit * dt); const res = mist(.5 - .5 * cos(PI2 * s.passo), .5 - .5 * cos(PI2 * (f - .55)), gal), fundo = .55 + .45 * lim(v / 5, 0, 1); a[0] = res * fundo; a[1] = segue(s, 12, .10 + .20 * res * fundo + .70 * lim((v - 2) / 7, 0, 1), 2, 1, dt);
+    const rit = mist(.20, .85, lim(v / 6, 0, 1)), gal = W[2] * vivo; s.passo = frac(s.passo + rit * dt); const res = mist(.5 - .5 * cos(PI2 * s.passo), .5 - .5 * cos(PI2 * (f - .55)), gal), fundo = .62 + .38 * lim(v / 5, 0, 1); a[0] = res * fundo; a[1] = segue(s, 12, .06 + .34 * res * fundo + .70 * lim((v - 2) / 7, 0, 1), 2, 1, dt);
     const co = I.costelas * 3; lv[co] = 0; lv[co + 1] = 0; pendura(s, I.costelas);
     // the trunk's own jolts drive the soft things
     leva(s, I.lombar3, 0, 1.1, 0); const y = s.p[1], x = s.p[0]; const vy = zero ? 0 : (y - s.ant[1]) / dt, vx = zero ? 0 : (x - s.ant[2]) / dt, ay = zero ? 0 : lim((vy - s.ant[3]) / dt, -25, 25), ax = zero ? 0 : lim((vx - s.ant[4]) / dt, -12, 12); s.ant[1] = y; s.ant[2] = x; s.ant[3] = vy; s.ant[4] = vx;
-    const ba = I.barriga * 3; lv[ba + 1] = lim(segue(s, 13, -ay * .0011, 3.6, .30, dt), -.022, .022) - .004 * res; lv[ba] = lim(segue(s, 14, -ax * .0016, 2.6, .32, dt), -.02, .02); pendura(s, I.barriga);
+    // (the belly is late, and it is drawn up when the back is bent and the legs come together)
+    const ba = I.barriga * 3; lv[ba + 1] = lim(segue(s, 13, -ay * .0013 + s.curva * .11, 3.4, .34, dt), -.024, .044) - .004 * res; lv[ba] = lim(segue(s, 14, -ax * .0016, 2.6, .32, dt), -.02, .02); pendura(s, I.barriga);
     for (const n of MOLES) { const k = I[n] * 3; lv[k + 1] = lim(segue(s, MOLES.indexOf(n) + 15, -ay * .00045, 6, .28, dt), -.010, .010); pendura(s, I[n]); }
     for (const n of QUIETOS) pendura(s, I[n]);
     // ears: each by itself; back a little at speed. lids. nostrils and the lips' end
@@ -239,14 +248,17 @@
     for (let i = 0; i < 2; i++) { const k = (I.topete1 + i) * 3; an[k] = -lim(segue(s, 36 + i, -nay * .004 + vento * (.05 + .07 * sin(PI2 * (2 * f + i * .2))), 2.1, .3, dt), -.03, .09); an[k + 2] = segue(s, 38 + i, nax * .03 + (.06 + .14 * vento) * desigual(s.w / 1.7 + T_ * .4, 81) - .10 * vento, 1.8, .3, dt); pendura(s, I.topete1 + i); }
     // the tail: carried by the dock, more as it goes faster; a wave runs down it, each joint after the one before
     leva(s, I.bacia, 0, 1.34, -.66); const cy = s.p[1], cx = s.p[0], cvy = zero ? 0 : (cy - s.ant[9]) / dt, cvx = zero ? 0 : (cx - s.ant[10]) / dt, cay = zero ? 0 : lim((cvy - s.ant[11]) / dt, -30, 30), cax = zero ? 0 : lim((cvx - s.ant[12]) / dt, -10, 10); s.ant[9] = cy; s.ant[10] = cx; s.ant[11] = cvy; s.ant[12] = cvx;
-    const abana = s.parado * lim(max(0, desigual(T_ / 2.9, 91) - .12) * 2.2, 0, 1) * sin(PI2 * T_ * .95), RAB = [.62, .30, .14, .06, .04, .03];
-    for (let i = 0; i < 6; i++) { const k = (I.cauda1 + i) * 3; an[k] = segue(s, 40 + i, rabo * RAB[i] * 1.35 - lim(cay, -14, 14) * (i < 2 ? .0022 : .0045) + vento * .07 * sin(PI2 * (f - .14 * i)) * (i > 1 ? 1 : .3), 2.5 - .22 * i, .30, dt); an[k + 2] = segue(s, 46 + i, abana * [.30, .30, .22, .20, .16, .14][i] * (1) - cax * .02 + .035 * sin(PI2 * (f - .11 * i)) * vivo + .02 * desigual(s.w / 2 + T_ * .3, 95 + i), 2.2 - .15 * i, .34, dt); an[k + 1] = 0; pendura(s, I.cauda1 + i); }
+    const RAB = [.62, .30, .13, .01, -.05, -.07], passaS = v / max(s.passada, .5);
+    // (standing it hangs quiet; now and then one stroke, never two alike: the dock lifts and throws it to a side, the hair comes after, each joint behind the one above)
+    const abana = i => { const C = 6.7, x = T_ - .055 * i; let o = 0; for (let k = -1; k < 1; k++) { const c = floor(x / C) + k, t0 = (c + .10 + .42 * (casa(c, 91) + 1) * .5) * C + 0, du = .60 + .10 * casa(c, 92), u = (x - t0) / du; if (u > 0 && u < 1 && casa(c, 94) > -.55) o += (casa(c, 93) > -.2 ? 1 : -1) * (.75 + .25 * casa(c, 95)) * sin(PI * u) * sin(PI * u) * (1 + .5 * (1 - u)); } return o * s.parado; };
+    for (let i = 0; i < 6; i++) { const k = (I.cauda1 + i) * 3; const ab = abana(i), at = f - .045 * i * passaS; an[k] = segue(s, 40 + i, rabo * RAB[i] * 1.35 + abs(ab) * ABX[i] - lim(cay, -14, 14) * (i < 2 ? .0022 : .0045) + vento * .10 * sin(PI2 * at) * (i > 1 ? 1 : .4) + W[1] * vivo * .035 * sin(PI2 * 2 * at) * (i > 0 ? 1 : 0), 3.0 - .22 * i, .36, dt); an[k + 2] = segue(s, 46 + i, ab * ABZ[i] - cax * .02 + .04 * sin(PI2 * at) * vivo + .012 * desigual(s.w / 2 + T_ * .3, 95 + i), 3.2 - .22 * i, .40, dt); an[k + 1] = 0; pendura(s, I.cauda1 + i); }
     // the work of the masses: full while the leg bears and pushes, flat while it hangs
     for (let l = 0; l < 2; l++) {
       const h = s.rel[l], d = s.rel[2 + l], ca = r => r < 1 ? sin(PI * Math.pow(r, .8)) : 0, forca = (.35 + .35 * W[1] + .65 * W[2]) * vivo;
       a[4 + l] = segue(s, 52 + l, d > 1 ? forca * sin(PI * lim((d - 1) * 1.5, 0, 1)) : .25 * forca * ca(d), 6, .7, dt); a[6 + l] = segue(s, 54 + l, forca * ca(d) + .10 * s.parado, 7, .6, dt); a[8 + l] = segue(s, 56 + l, forca * ca(h) + .10 * s.parado, 6, .6, dt); a[10 + l] = segue(s, 58 + l, forca * ca(min(h * 1.0, 2)) * (h > .4 ? 1 : .7), 7, .6, dt);
     }
   }
+  const ABX = [.62, .10, -.10, -.12, -.10, -.08], ABZ = [.62, .42, .30, .30, .26, .22];
   const MOLES = ['coxaE', 'coxaD', 'ombroE', 'ombroD'], QUIETOS = ['papada', 'corcova', 'ubere', 'flancoE', 'flancoD', 'sela', 'arreio', 'livre'];
 
   /** The place and the turn (a quaternion x, y, z, w) of every bone, seven numbers each, into `out`: what a page wants. */
