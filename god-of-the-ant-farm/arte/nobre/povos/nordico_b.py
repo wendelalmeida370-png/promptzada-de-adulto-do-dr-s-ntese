@@ -15,7 +15,7 @@ from scipy import ndimage as nd, spatial
 from forma import Peca, TAU, le_img, mat, rot_x, rot_y, rot_z, v3, u, tira, corta, passo
 
 RASO = 'raso' in sys.argv; GRAVA = 'grava' in sys.argv; sys.argv = [a for a in sys.argv if a not in ('raso', 'grava')]        # (raso: a quick bake to look at, a quarter of the points)
-A = Atelie('nordico', herois=('lobo',), Q=dict(lobo=dict(a=48, n=42, o=42), ferros=dict(a=44, n=42, o=44)), Q0=dict(a=54, n=56, o=54)); feito, assado, guarda = A.feito, A.assado, A.guarda
+A = Atelie('nordico', herois=('lobo',), Q=dict(lobo=dict(a=62, n=62, o=58), ferros=dict(a=44, n=38, o=40)), Q0=dict(a=50, n=46, o=46)); feito, assado, guarda = A.feito, A.assado, A.guarda
 PI = math.pi; I4 = np.eye(4); ES = f.ESPELHO; F32 = np.float32; N_ = f.nrm
 T_ = lambda p, r, k=0.0, **q: u(f.Tubo(p, r, **q), k)
 C_ = lambda a, b, ra, rb, k=0.0: u(f.RoundCone(v3(*a), v3(*b), ra, rb), k)
@@ -283,6 +283,12 @@ def _lobo(tam):
     dens = f.empacota(p, tam, 5); print('  densidade %.0f pontos/m, %d tri' % (dens, sum(len(q.leve.tri()) for q in p)), flush=True); return p, f.grava(p, tam, (*MASC, 'olho', 'dente', 'orelha'), ao_longe=.5, ao_perto=.035), dens, ol
 
 
+def queixo(ls):
+    """The far few points under the jaw stood out as a box's corner: drawn up to the round of the chin (its relief stays as it was baked)."""
+    for V, *_ in ls: m = (V[:, 1] < 1.388) & (V[:, 1] > 1.33) & (V[:, 2] > .548) & (np.abs(V[:, 0]) < .055); V[m, 1] = 1.388 - (1.388 - V[m, 1]) * .30; V[m, 2] += .006
+    return ls
+
+
 @feito
 def lobo(tam=2048):
     p, m, dens, ol = assado('lobo', lambda: _lobo(lado_(tam))); T = t.Tela(m, dens); P = T.P; bi = T.id(1); carvalho(T, eixos(T.ids, {3: (0, 0, 1), 4: (0, 0, 1), 5: (0, 0, 1)}), '#7a5133', '#432a1a'); T.poe(t.madeira(T, (0, 1, 0), '#7a5031', '#5a381f', .013, .44, 0, .6), bi); n = t.ruido(P, .16, 1, 3)
@@ -295,7 +301,7 @@ def lobo(tam=2048):
     T.poe(t.marfim(T, '#cdb88e', '#6a4622', .45, 2), gz)
     c, r = ol[0]; d0 = N_(v3(.52, .10, .85)); lx = N_(np.cross([0, 1, 0], d0)); ly = np.cross(d0, lx); e = Va - np.float32(c); q = np.linalg.norm(e, axis=-1) / r; ea, eb = e @ np.float32(lx) / r, e @ np.float32(ly) / r; fr = cab * ((e @ np.float32(d0)) > 0) * passo(1.045, 1.015, q); T.cor = t.mist(T.cor, T.cor * .25, cab * passo(1.0, 1.04, q) * passo(1.30, 1.10, q)); di = np.hypot(ea - .02, eb - .04)
     ou = np.maximum(ou, np.maximum(T.id(2), np.maximum(passo(.4, .6, T['olho']) * bi, fr))); T.poe(t.ouro(T, rug=.30, falha=.02), np.clip(ou, 0, 1)); T.poe((t.lin('#0a0705') * np.ones_like(P), .12, 0.0, 0.0), fr * passo(.34, .29, di))
-    guarda('lobo', dict(lobo=dict(t=T.fim(ao=.95))), {'estatua': dict(lods=f.lods(p, frac=.17), anc=None)})
+    guarda('lobo', dict(lobo=dict(t=T.fim(ao=.95))), {'estatua': dict(lods=queixo(f.lods(p, frac=.17)), anc=None)})
 
 
 # ------------------------------ the beast's head that ends a bar, a post, a foot ------------------------------
@@ -626,13 +632,13 @@ if __name__ == '__main__' and 'esboco' in sys.argv:
 
 VISTAS_ = {'lar': ((25, 30, 1.2), (90, 25, 1.2), (0, 60, 1.2)), 'roda-luz': ((20, -25, 1.2), (20, 25, 1.2), (0, 0, 1.2)), 'estatua': ((28, 8, 1.15), (90, 6, 1.1), (205, 16, 1.1)), 'folha-dentro': ((0, 0, 1.5), (35, 5, 1.2))}
 PERTO = {'folha-dentro': [((.35, 2.05, .03), .9, 10, 5), ((1.0, 1.36, .05), .55, 25, 10), ((.45, 1.25, .03), .9, -10, 0)], 'escudo-1': [((0, .0, .05), .7, 25, 10), ((.4, 0, .02), .5, 60, 5), ((0, 0, 0), 1.2, 180, 0)], 'tesoura': [((0, 0, 0), 2.6, 30, -25), ((4.0, .2, 0), 2.2, 40, -15), ((-1.2, .2, 0), 2.6, 10, -30)], 'banco-corte': [((1.17, .35, 0), .8, 60, 10), ((.6, .35, .2), .9, 15, 12), ((-1.0, .4, 0), .9, -140, 20)], 'mesa-conselho': [((1.3, .35, 0), 1.2, 60, 5), ((1.3, .15, .45), .7, 40, 12), ((1.2, .76, .2), 1.2, 30, 30)], 'cadeira-alta': [((0, .85, -.2), .95, 0, 5), ((.26, 1.28, -.2), .55, 40, 5), ((0, .35, .26), .8, 25, 12)], 'lar': [((-.4, .2, .5), 1.1, 20, 20), ((.8, .4, .3), .8, 40, 15), ((1.5, .15, 0), 1.0, 80, 20)], 'braseiro': [((0, 1.0, .2), .7, 20, 15), ((0, .5, 0), .8, 30, 10), ((.2, .05, .2), .5, 45, 25)], 'lampadario': [((0, 1.35, 0), .6, 20, 12), ((0, .75, 0), .45, 0, 5), ((0, .08, .1), .5, 20, 25)], 'roda-luz': [((0, .03, .86), .5, 0, -15), ((.33, .03, .8), .5, 20, 20), ((0, 0, 0), .8, 20, -30)], 'estatua': [((0, 1.50, .36), 1.3, 0, 2), ((0, 1.50, .36), 1.3, 40, 4), ((0, .95, .2), 1.7, 70, 5), ((0, .30, .7), 1.2, 25, 14)]}
-MEIO = ('moveis', 'paredes', 'lar')        # (baked at twice the side they go out with: each point of the pack is the mean of four, and a ribbon's edge is a clean line)
+MEIO = ('lobo', 'moveis', 'paredes')        # (baked at twice the side they go out with: each point of the pack is the mean of four, and a ribbon's edge is a clean line)
 
 
 def metade(a, n, o):
     """The pictures at half their side: metal or paint by the greater part, and the colour only of the points that are of that part."""
-    q = lambda x: x.reshape(x.shape[0] // 2, 2, x.shape[1] // 2, 2, -1); a, n, o = (np.asarray(x, F32) for x in (a, n, o)); e = 255. if a.max() > 1.5 else 1.; m = q(o[..., 2] > (127 if o.max() > 1.5 else .5)); mm = m.mean((1, 3), keepdims=True) > .5; w = (m == mm).astype(F32); w /= w.sum((1, 3), keepdims=True); oo = q(o).mean((1, 3)); oo[..., 2] = mm[:, 0, :, 0, 0] * (255. if o.max() > 1.5 else 1.); A_ = (q(a) * w).sum((1, 3)); f_ = lambda x, l: x.astype(np.uint8) if l else x
-    return f_(np.round(A_), e > 1), q(n).mean((1, 3)), oo
+    q = lambda x: x.reshape(x.shape[0] // 2, 2, x.shape[1] // 2, 2, -1); a, n, o = (np.asarray(x, F32) for x in (a, n, o)); e = 255. if a.max() > 1.5 else 1.; m = q(o[..., 2] > (127 if o.max() > 1.5 else .5)); mm = m.mean((1, 3), keepdims=True) > .5; w = (m == mm).astype(F32); w /= w.sum((1, 3), keepdims=True); oo = q(o).mean((1, 3)); oo[..., 2] = mm[:, 0, :, 0, 0] * (255. if o.max() > 1.5 else 1.); A_ = (q(a) * w).sum((1, 3))
+    return np.round(A_).astype(np.uint8) if e > 1 else A_, q(n).mean((1, 3)), oo
 
 
 def pacote(grava_):
