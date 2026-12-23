@@ -15,10 +15,10 @@
   const VERT_PARS = `
 attribute float oQual;
 uniform mat3 oGiro[ 2 ]; uniform vec3 oCentro[ 2 ]; uniform float oAtras;
-varying vec3 vOd; varying vec3 vOs; varying vec2 vOq; varying vec3 vOn;
+varying vec3 vOd; varying vec3 vOs; varying vec3 vOq; varying vec3 vOn;
 `;
   const VERT = `
-	int oE = int( mod( oQual, 2.0 ) + 0.5 ); vOq = vec2( float( oE ), floor( oQual * 0.5 + 0.01 ) );
+	int oE = int( mod( oQual, 2.0 ) + 0.01 ); vOq = vec3( float( oE ), floor( oQual * 0.5 + 0.01 ), oQual > 5.5 ? fract( oQual ) * 2.5 : 0.0 );
 	if ( oQual < 1.5 ) { vOd = position * 1000.0; vec3 oS = oGiro[ oE ] * position; vOs = oS * 1000.0; transformed = oCentro[ oE ] + oS; }
 	else { vOs = ( position - oCentro[ oE ] ) * 1000.0; vOd = vOs; }
 `;
@@ -28,12 +28,12 @@ uniform vec4 oR; uniform vec4 oI; uniform vec4 oQ; uniform vec3 oBranco; uniform
 // oR: the globe's radius, the height of the cornea's foot, the cornea's radius, the height of its middle · oI: the iris' radius, the pupil's, the height of the iris, where the pupil's edge is in the figure
 // oPuxa: how far towards its light the game's own shadows are read (in the depth of the sun's picture, in metres): past the heads, whose shades the stage's fine picture throws — as the skin does
 // oQ: how much of the veins, of the amber, of the old man's ring, how far the light that rules is spread (its half angle)
-varying vec3 vOd; varying vec3 vOs; varying vec2 vOq; varying vec3 vOn;
+varying vec3 vOd; varying vec3 vOs; varying vec3 vOq; varying vec3 vOn;
 int oE; float oS1; vec3 oP; vec3 oN; vec3 oNb; vec3 oVi; vec3 oAlb; vec3 oIri; vec3 oNi; vec2 oU; float oMi; float oMc; float oUp; float oLo; float oCeu; vec3 oNvd; float oLarg; float oPup; float oMole; vec3 oFr;
 float oCurva( int k, float x ) { float t = clamp( x, - 15.5, 15.5 ) / 14.0; int b = ( oE * 2 + k ) * 6; return oLid[ b ] + t * ( oLid[ b + 1 ] + t * ( oLid[ b + 2 ] + t * ( oLid[ b + 3 ] + t * ( oLid[ b + 4 ] + t * oLid[ b + 5 ] ) ) ) ); }
 // (a ray from a point of the globe, of the socket's frame: how much of it goes out between the lids. m: how soft their edge is, in millimetres. The lashes let a part of it by)
 float oPalp( vec3 p, vec3 d, float m, out float pestana ) {
-	float rs = oR.x + 1.6, b = dot( p, d ), c = dot( p, p ) - rs * rs, t = - b + sqrt( max( b * b - c, 0.0 ) ); vec3 q = p + d * t; float yu = oCurva( 0, q.x ) + 0.2;
+	float rs = oR.x + 1.6, b = dot( p, d ), c = dot( p, p ) - rs * rs, t = c > 0.0 ? 0.0 : - b + sqrt( b * b - c ); vec3 q = p + d * t; float yu = oCurva( 0, q.x ) + 0.2;
 	vec3 q2 = p + d * ( t + 4.5 ); pestana = smoothstep( - 0.6, 1.4, q2.y - yu - 0.9 ) * smoothstep( 14.0, 9.0, abs( q2.x ) );
 	return smoothstep( - m, m, yu - q.y ) * smoothstep( - m, m, q.y - oCurva( 1, q.x ) + 0.25 ) * smoothstep( 0.5, 3.0, q.z );
 }
@@ -51,18 +51,22 @@ vec3 oDifusa( vec3 Lv, vec3 cor ) {
 }
 // the glint: the picture of the light itself on the wet, as wide as the light is
 vec3 oBrilho( vec3 Lv, vec3 cor ) {
-	vec3 L = Lv * oV; vec3 r = reflect( - oVi, oN ); float a = oQ.w * ( 1.0 + 1.6 * oMole ), f2 = oLarg * oLarg, a2 = a * a + f2 + 0.012 * oMole, x = 2.0 * ( 1.0 - dot( r, L ) ) / a2;
-	float d = ( 1.0 - smoothstep( 0.35, 1.55, x ) ) * 1.05 / a2 / PI; if ( d <= 0.0 ) return vec3( 0.0 ); float e; float p = oPalp( oP, L, 0.22, e );
+	vec3 L = Lv * oV; vec3 r = reflect( - oVi, oN ); float a = oQ.w * ( 1.0 + 1.6 * oMole ), f2 = oLarg * oLarg, a2 = a * a + f2 + 0.040 * oMole, x = 2.0 * ( 1.0 - dot( r, L ) ) / a2;
+	float d = mix( 1.0 - smoothstep( 0.35, 1.55, x ), exp( - x * 1.2 ) * 0.8, oMole ) * 1.05 / a2 / PI; if ( d <= 0.0 ) return vec3( 0.0 ); float e; float p = oPalp( oP, L, 0.22, e );
 	return min( cor * d * oFr * p * ( 1.0 - 0.75 * e ), vec3( 9.0 ) );
 }
 // what stands before the face, as the wet mirrors it. ceu, chao: the light of the sky and of the ground there; fogo: the light of the room's fire and the way it comes from
 vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 	vec3 r = reflect( - oVi, oN ), w = normalize( ( vec4( oV * r, 0.0 ) * viewMatrix ).xyz ); float az = atan( w.x, w.z ), larg = 0.02 + oLarg * 1.5 + 0.35 * oMole;
-	float linha = 0.10 + 0.09 * sin( az * 3.0 + 1.0 ) + 0.05 * sin( az * 7.0 + 0.4 ) + 0.03 * sin( az * 17.0 ); vec3 f = mix( chao * 0.55, ceu * ( 0.85 + 0.75 * pow( saturate( 1.0 - w.y ), 3.0 ) ), smoothstep( linha - larg, linha + larg, w.y ) );
+	float linha = 0.10 + 0.09 * sin( az * 3.0 + 1.0 ) + 0.05 * sin( az * 7.0 + 0.4 ) + 0.03 * sin( az * 17.0 ); vec3 f = mix( chao * 0.55, mix( ceu, vec3( dot( ceu, vec3( 0.33 ) ) ), 0.35 ) * ( 0.75 + 0.75 * pow( saturate( 1.0 - w.y ), 3.0 ) ), smoothstep( linha - larg, linha + larg, w.y ) );
+	// (out of doors: the bright piece of the sky by the sun's side, high before the face — the painter's touch of light, there even when the brow keeps the sun itself out)
+	#if ( NUM_DIR_LIGHTS > 0 )
+	vec3 so = directionalLights[ 0 ].direction * oV, dc = normalize( vec3( clamp( so.x, - 0.50, 0.50 ), 0.72, 0.72 ) ); float ac = acos( clamp( dot( r, dc ), - 1.0, 1.0 ) ); f += mix( ceu, vec3( dot( ceu, vec3( 0.33 ) ) ), 0.75 ) * 26.0 * ( 1.0 - dentro ) * ( 1.0 - 0.8 * oMole ) * smoothstep( 0.17 + larg, 0.17 - larg - 0.05, ac );
+	#endif
 	if ( dentro > 0.01 ) {
 		// (a hall: dark, with its tall windows where the day comes in, and columns; at night its fire low and wide)
-		float j = az * 1.9099, k = abs( fract( j ) - 0.5 ), jan = smoothstep( 0.19 + larg, 0.19 - larg, k ) * smoothstep( 0.16 - larg, 0.16 + larg, w.y ) * smoothstep( 0.66 + larg, 0.66 - larg, w.y ) * step( 0.45, fract( sin( floor( j ) * 12.9898 ) * 43758.5453 ) );
-		vec3 s = ceu * ( 0.10 + 0.25 * smoothstep( 0.2, - 0.5, w.y ) + 5.0 * jan ); float q = dot( w, df ); s += fogo * ( 0.22 + 0.30 * smoothstep( 0.1, - 0.6, w.y ) + 5.5 * pow( saturate( q ), 26.0 ) + 1.2 * pow( saturate( q ), 5.0 ) ); f = mix( f, s, dentro );
+		float j = az * 1.9099, k = abs( fract( j ) - 0.5 ), lj = larg + 0.05, jan = smoothstep( 0.19 + lj, 0.19 - lj, k ) * smoothstep( 0.16 - lj, 0.16 + lj, w.y ) * smoothstep( 0.66 + 2.0 * lj, 0.66 - 2.0 * lj, w.y ) * step( 0.45, fract( sin( floor( j ) * 12.9898 ) * 43758.5453 ) );
+		vec3 s = ceu * ( 0.10 + 0.25 * smoothstep( 0.2, - 0.5, w.y ) + 2.8 * jan ); float q = dot( w, df ); s += fogo * ( 0.22 + 0.30 * smoothstep( 0.1, - 0.6, w.y ) + 5.5 * pow( saturate( q ), 26.0 ) + 1.2 * pow( saturate( q ), 5.0 ) ); f = mix( f, s, dentro );
 	}
 	float e; float p = oPalp( oP, r, 0.28 + larg, e ), fio = 0.62 + 0.38 * sin( r.x * 46.0 + 3.0 * sin( r.x * 9.0 ) ); e *= mix( 0.5, fio, smoothstep( 0.10, 0.03, oLarg ) );
 	// (the brow and the nose are before the eye too: dark, the colour of flesh in shade)
@@ -88,8 +92,11 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 		if ( vOq.y > 2.5 ) { oNb = normalize( vOn ); oN = normalize( oNb + G * on ); }
 		// the white: warm grey, darker and pinker to the corners, amber where the sun and the years were, its veins, and grey-blue at the foot of the cornea
 		float lado = saturate( ( abs( oP.x ) - 5.0 ) / 9.0 ), nasal = saturate( ( - oP.x * oS1 - 5.5 ) / 7.0 ); oAlb = oBranco * mix( 1.0, 0.62, lado * lado );
-		oAlb *= mix( vec3( 1.0 ), vec3( 0.97, 0.84, 0.60 ), oQ.y * b.g ); oAlb = mix( oAlb, oCanto, saturate( nasal * nasal * 1.05 + 0.25 * lado * lado + 0.25 * smoothstep( 1.6, 0.0, oLo ) ) );
+		oAlb *= mix( vec3( 1.0 ), vec3( 0.97, 0.84, 0.60 ), oQ.y * b.g ); oAlb = mix( oAlb, oCanto, saturate( nasal * nasal * 0.35 + 0.25 * lado * lado + 0.25 * smoothstep( 1.6, 0.0, oLo ) ) );
 		oAlb *= mix( vec3( 1.0 ), vec3( 0.86, 0.36, 0.30 ), saturate( oQ.x * b.r * ( 0.55 + 0.9 * lado ) ) ); oAlb *= mix( vec3( 1.0 ), vec3( 0.80, 0.80, 0.80 ), smoothstep( oI.x + 1.5, oI.x - 0.1, ro ) );
+		// the pink corner: a small moist lump of flesh, a little uneven, and the fold beside it, half flesh half white
+		if ( vOq.z > 0.02 ) { float lu = smoothstep( 0.24, 0.52, vOq.z + 0.10 * ( b.b - 0.5 ) ), pr = smoothstep( 0.04, 0.34, vOq.z ); oAlb = mix( oAlb, oCanto * vec3( 1.10, 0.95, 0.90 ), pr * 0.55 ); oAlb = mix( oAlb, oCanto * vec3( 1.0, 0.80, 0.76 ) * ( 0.9 + 0.2 * b.g ), lu ); oAlb *= 1.0 - 0.16 * exp( - pow( ( vOq.z - 0.29 ) / 0.07, 2.0 ) );
+			vec3 q = oP * 3.1; oN = normalize( oN + 0.10 * lu * vec3( sin( q.y * 1.7 + q.z ), sin( q.x * 1.3 + 2.0 ), 0.0 ) ); }
 		// the iris: where the ray, bent at the cornea, meets it
 		oMi = 1.0 - smoothstep( oI.x - 0.42, oI.x + 0.16 + 0.12 * ( b.b - 0.5 ), ro );
 		if ( oMi > 0.001 ) {
@@ -104,12 +111,11 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 		}
 	} else if ( vOq.y < 1.5 ) {
 		// the tear: a thread of water in the corner between the lid and the globe
-		oN = normalize( vOn ); oNb = oN; oAlb = mix( oBranco * 0.8, oCanto, 0.62 ); oCeu = max( oCeu, 0.40 );
-	} else {
-		// the pink corner: a small moist lump of flesh, a little uneven
-		oMole = 0.5; vec3 q = oP * 3.1; oN = normalize( normalize( vOn ) + 0.13 * vec3( sin( q.y * 1.7 + q.z ), sin( q.x * 1.3 + 2.0 ), 0.0 ) ); oNb = normalize( vOn ); oAlb = oCanto * vec3( 1.0, 0.86, 0.82 ); oCeu = 0.5;
+		oN = normalize( vOn ); oNb = oN; oAlb = mix( oBranco * 0.8, oCanto, 0.62 ); oCeu = max( oCeu, 0.40 ); oMole = 0.30;
 	}
-	oNvd = oV * oN; float nv = saturate( dot( oN, oVi ) ); oLarg = length( fwidth( oN ) ); oFr = vec3( 0.024 + 0.976 * pow( 1.0 - nv, 5.0 ) * 0.7 );
+	// (where the lid lies on the globe no light reaches, whatever its side: the soft dark band under the upper one, a finer one over the lower)
+	if ( vOq.y < 0.5 || vOq.y > 2.5 ) { float so = ( 1.0 - 0.60 * exp( - du * 0.95 ) ) * ( 1.0 - 0.30 * exp( - dl * 2.2 ) ); vec3 sc = pow( vec3( so ), vec3( 0.88, 1.05, 1.12 ) ); oAlb *= sc; oIri *= sc; }
+	oNvd = oV * oN; float nv = saturate( dot( oN, oVi ) ); oLarg = length( fwidth( oN ) ); oFr = vec3( 0.024 + 0.976 * pow( 1.0 - nv, 5.0 ) * 0.7 ); if ( vOq.y > 0.5 && vOq.y < 1.5 ) oFr = max( oFr, vec3( 0.13 ) );   // (water in a hollow gathers what is before it: some of the line is always lit)
 	normal = normalize( oV * oNb ); diffuseColor.rgb = mix( oAlb, oIri, oMi );
 	}
 `;
@@ -139,7 +145,7 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U, U); GP.remenda(sh, [
       ['v', '#include <common>', '#include <common>\n' + VERT_PARS], ['v', '#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n\tvOn = normal; if ( oQual < 1.5 ) objectNormal = oGiro[ int( oQual + 0.5 ) ] * normal;'], ['v', '#include <begin_vertex>', '#include <begin_vertex>\n' + VERT],
       // (the lids lie over the bulge of the cornea, which the mesh of the skin does not know: in depth alone, the eye stands a millimetre behind where it is seen)
-      ['v', '#include <project_vertex>', '#include <project_vertex>\n\t{ vec4 oz = projectionMatrix * vec4( mvPosition.xyz * ( 1.0 + ( oQual < 1.5 ? oAtras : oQual > 5.5 ? - 0.0005 : - 0.0002 ) / length( mvPosition.xyz ) ), 1.0 ); gl_Position.z = oz.z / oz.w * gl_Position.w; }'],
+      ['v', '#include <project_vertex>', '#include <project_vertex>\n\t{ vec4 oz = projectionMatrix * vec4( mvPosition.xyz * ( 1.0 + ( oQual < 1.5 ? oAtras : oQual > 5.5 ? - 0.0007 : - 0.0009 ) / length( mvPosition.xyz ) ), 1.0 ); gl_Position.z = oz.z / oz.w * gl_Position.w; }'],
       ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra + FRAG_PARS], ...RECEBE,
       ['l', 'directionalLightShadow.shadowBias', 'directionalLightShadow.shadowBias - oPuxa.x'], ['l', 'pointLightShadow.shadowBias', 'pointLightShadow.shadowBias - oPuxa.y / ( pointLightShadow.shadowCameraFar - pointLightShadow.shadowCameraNear )'],
       ['f', '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG], ['f', '#include <lights_fragment_maps>', LUZ],
@@ -153,24 +159,22 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
   // (the globe from the front of it to where the lids hide it, the cornea's own ball on it; the tear a ribbon round the opening, laid anew at each
   // photograph on the lids as they are; the pink corner a small lump that goes with them. N: rings and turns by the level)
   const PERFIL = (r, rc, ri) => { const z0 = Math.sqrt(r * r - ri * ri), zc = z0 - Math.sqrt(rc * rc - ri * ri); return { z0, zc, z: q => { const a = Math.sqrt(Math.max(r * r - q * q, 0)); if (q > ri + 0.75) return a; const b = zc + Math.sqrt(Math.max(rc * rc - q * q, 0)), k = Math.max(0, Math.min(1, (q - ri + 0.45) / 1.2)), t = k * k * (3 - 2 * k); return b * (1 - t) + a * t; } }; };
-  const NIV = [[17, 40, 6, 8], [9, 24, 3, 6], [5, 14, 0, 0]];
-  const TIRA = 48, FL = 6;
+  const NIV = [[14, 36, 8, 6, 1], [8, 22, 5, 4, 0], [5, 14, 3, 2, 0]];   // (rings and turns of the globe; columns of each corner's sheet, rows across it; whether the tear is there)
+  const TIRA = 48;
   function forma(c, d, K) {
-    const X = c.THREE, [NR, NT, CR, CT] = NIV[Math.min(c.nivel || 0, 2)], P = [], N = [], Q = [], I = []; const at = {};
+    const X = c.THREE, [NR, NT, CR, CT, FIO] = NIV[Math.min(c.nivel || 0, 2)], P = [], N = [], Q = [], I = []; const at = {};
     ['e', 'd'].forEach((s, e) => {
       const o = d.palpebra[s], r = o.r * 1000, f = PERFIL(r, K.rc, K.ri), b0 = P.length / 3; P.push(0, 0, f.z(0) / 1000); N.push(0, 0, 1); Q.push(e);
       // (rings close where something happens: the foot of the cornea)
-      for (let i = 1; i <= NR; i++) { const t = i / NR, th = 1.36 * (0.62 * t + 0.38 * t * t * t); const q = r * Math.sin(th); for (let j = 0; j < NT; j++) { const a = j / NT * 2 * Math.PI; const z = f.z(q); P.push(Math.cos(a) * q / 1000, Math.sin(a) * q / 1000, z / 1000); const l = Math.hypot(q, z); N.push(Math.cos(a) * q / l, Math.sin(a) * q / l, z / l); Q.push(e); } }
+      for (let i = 1; i <= NR; i++) { const t = i / NR, th = 1.22 * (0.62 * t + 0.38 * t * t * t); const q = r * Math.sin(th); for (let j = 0; j < NT; j++) { const a = j / NT * 2 * Math.PI; const z = f.z(q); P.push(Math.cos(a) * q / 1000, Math.sin(a) * q / 1000, z / 1000); const l = Math.hypot(q, z); N.push(Math.cos(a) * q / l, Math.sin(a) * q / l, z / l); Q.push(e); } }
       for (let i = 0; i < NR; i++) for (let j = 0; j < NT; j++) { const j2 = (j + 1) % NT; if (!i) { I.push(b0, b0 + 1 + j, b0 + 1 + j2); continue; } const A = b0 + 1 + (i - 1) * NT + j, B = b0 + 1 + (i - 1) * NT + j2, C = b0 + 1 + i * NT + j, D = b0 + 1 + i * NT + j2; I.push(A, C, D, A, D, B); }
-      if (!CR) return;
-      const t0 = at['tira' + e] = P.length / 3; for (let i = 0; i < 4 * TIRA; i++) { P.push(0, 0, 0); N.push(0, 0, 1); Q.push(2 + e); } const vira = e ? 1 : 0;
-      for (let k = 0; k < 3; k++) for (let i = 0; i < TIRA; i++) { const i2 = (i + 1) % TIRA, A = t0 + k * TIRA + i, B = t0 + k * TIRA + i2, C = A + TIRA, D = B + TIRA; if (vira) I.push(A, C, D, A, D, B); else I.push(A, D, C, A, B, D); }
-      const f0 = at['folha' + e] = P.length / 3; for (let i = 0; i < TIRA * FL; i++) { P.push(0, 0, 0); N.push(0, 0, 1); Q.push(6 + e); }
-      for (let i = 0; i < TIRA; i++) for (let j = 0; j < FL - 1; j++) { const A = f0 + i * FL + j, B = A + 1, C = f0 + (i + 1) % TIRA * FL + j, D = C + 1; if (vira) I.push(A, B, D, A, D, C); else I.push(A, D, B, A, C, D); }
-      const c0 = at['canto' + e] = P.length / 3; for (let i = 0; i <= CR; i++) for (let j = 0; j <= CT; j++) { P.push(0, 0, 0); N.push(0, 0, 1); Q.push(4 + e); }
-      for (let i = 0; i < CR; i++) for (let j = 0; j < CT; j++) { const A = c0 + i * (CT + 1) + j, B = A + 1, C = A + CT + 1, D = C + 1; if (vira) I.push(A, C, D, A, D, B); else I.push(A, D, C, A, B, D); }
+      const vira = e ? 1 : 0; if (FIO) { const t0 = at['tira' + e] = P.length / 3; for (let i = 0; i < 4 * TIRA; i++) { P.push(0, 0, 0); N.push(0, 0, 1); Q.push(2 + e); }
+      for (let k = 0; k < 3; k++) for (let i = 0; i < TIRA; i++) { const i2 = (i + 1) % TIRA, A = t0 + k * TIRA + i, B = t0 + k * TIRA + i2, C = A + TIRA, D = B + TIRA; if (vira) I.push(A, C, D, A, D, B); else I.push(A, D, C, A, B, D); } }
+      // the sheet of each corner: columns from the corner in, each across from the lower lid to the upper; the inner one carries the pink lump (in the quality: 1 at the corner, 0 four millimetres in)
+      for (let l = 0; l < 2; l++) { const f0 = at['folha' + e + l] = P.length / 3; for (let i = 0; i <= CR; i++) for (let j = 0; j <= CT; j++) { P.push(0, 0, 0); N.push(0, 0, 1); Q.push(6 + e); }
+        for (let i = 0; i < CR; i++) for (let j = 0; j < CT; j++) { const A = f0 + i * (CT + 1) + j, B = A + 1, C = A + CT + 1, D = C + 1; if (vira ^ l) I.push(A, B, D, A, D, C); else I.push(A, D, B, A, C, D); } }
     });
-    const g = new X.BufferGeometry(); g.setAttribute('position', new X.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new X.Float32BufferAttribute(N, 3)); g.setAttribute('oQual', new X.Float32BufferAttribute(Q, 1)); g.setIndex(I); g.userData = { at, CR, CT }; return g;
+    const g = new X.BufferGeometry(); g.setAttribute('position', new X.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new X.Float32BufferAttribute(N, 3)); g.setAttribute('oQual', new X.Float32BufferAttribute(Q, 1)); g.setIndex(I); g.userData = { at, CR, CT, FIO }; return g;
   }
 
   // ------------------------------ the lids as they are now ------------------------------
@@ -186,28 +190,30 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
     for (let i = 5; i >= 0; i--) { let s = M[i][6]; for (let j = i + 1; j < 6; j++) s -= M[i][j] * out[b + j]; out[b + i] = s / M[i][i]; }
   }
   function palpebras(c, d, S) {
-    const w = pesos(c, c.vida || {}), W = d.palpebra.formas.map(w), g = S.malha.geometry, p = g.attributes.position, n = g.attributes.normal, { at, CR, CT } = g.userData;
+    const w = pesos(c, c.vida || {}), W = d.palpebra.formas.map(w), g = S.malha.geometry, p = g.attributes.position, n = g.attributes.normal, { at, CR, CT, FIO } = g.userData;
     ['e', 'd'].forEach((s, e) => {
       const o = d.palpebra[s], C = o.c.map(x => x * 1000), r = o.r * 1000, sg = e ? -1 : 1, A = o.aneis.map(a => { const q = new Float64Array(o.n * 3); for (let i = 0; i < q.length; i++) { let x = a.p[i]; for (let k = 0; k < W.length; k++) if (W[k]) x += W[k] * a.d[k][i]; q[i] = x * 1000 - C[i % 3]; } return q; });
-      const bx = [], cm = [], a2 = A[2]; for (let i = 0; i < o.n; i++) (i < o.nb ? bx : cm).push([a2[i * 3], a2[i * 3 + 1]]); cm.push(bx[0], bx[bx.length - 1]); curva(cm, S.U.oLid.value, e * 12); curva(bx, S.U.oLid.value, e * 12 + 6); if (!CR) return;
+      const bx = [], cm = [], a2 = A[2]; for (let i = 0; i < o.n; i++) (i < o.nb ? bx : cm).push([a2[i * 3], a2[i * 3 + 1]]); cm.push(bx[0], bx[bx.length - 1]); curva(cm, S.U.oLid.value, e * 12); curva(bx, S.U.oLid.value, e * 12 + 6);
       // the tear: from the edge of the lid, a third of a millimetre up it, to the globe, half a millimetre out on it; hollow, as water is in a corner
       const t0 = at['tira' + e], v3 = i => [a2[i * 3], a2[i * 3 + 1], a2[i * 3 + 2]], P9 = i => [A[1][i * 3], A[1][i * 3 + 1], A[1][i * 3 + 2]], un = q => { const l = Math.hypot(...q) || 1; return q.map(x => x / l); };
       const meio = [0, 0, 0]; for (let i = 0; i < o.n; i++) for (let k = 0; k < 3; k++) meio[k] += a2[i * 3 + k] / o.n;
-      for (let i = 0; i < o.n; i++) {
+      if (FIO) for (let i = 0; i < o.n; i++) {
         const P0 = v3(i), up = P9(i), ant = v3((i + o.n - 1) % o.n), pos = v3((i + 1) % o.n), ta = un(pos.map((x, k) => x - ant[k])), nb = un(P0); let de = [ta[1] * nb[2] - ta[2] * nb[1], ta[2] * nb[0] - ta[0] * nb[2], ta[0] * nb[1] - ta[1] * nb[0]]; if (de[0] * (meio[0] - P0[0]) + de[1] * (meio[1] - P0[1]) < 0) de = de.map(x => -x); de = un(de);
-        const baixo = i < o.nb, alto = baixo ? 0.30 : 0.10, fora = baixo ? 0.42 : 0.16, sobe = un(up.map((x, k) => x - P0[k]));
+        const baixo = i < o.nb, alto = baixo ? 0.30 : 0.10, fino = Math.max(0, Math.min(1, (10.5 - Math.abs(P0[0])) / 5)), fora = (baixo ? 0.42 : 0.16) * fino, sobe = un(up.map((x, k) => x - P0[k]));
         for (let k = 0; k < 4; k++) { const t = k / 3, a = (1 - t) * (1 - t), b = t * t; let q = P0.map((x, j) => x + sobe[j] * alto * a + de[j] * (fora * b + 0.02)); const l = Math.hypot(...q); if (k === 3) q = q.map(x => x * (r - 0.03) / l); else if (l < r + 0.02) q = q.map(x => x * (r + 0.02) / l);
           const j = t0 + k * TIRA + i, m = un(de.map((x, z) => x * (1 - t) * 1.0 + nb[z] * (0.25 + t))); p.setXYZ(j, (q[0] + C[0]) / 1000, (q[1] + C[1]) / 1000, (q[2] + C[2]) / 1000); n.setXYZ(j, ...m); }
       }
-      // the white goes on to the corners, where a ball that turns has left the lids: over the strip by which the skin closes them (its last three rings), a hair before it, and down into the globe
-      const f0 = at['folha' + e], anel = (k, i) => [A[k][i * 3], A[k][i * 3 + 1], A[k][i * 3 + 2]];
-      for (let i = 0; i < TIRA; i++) { const a = anel(2, i), b = anel(3, i), d = anel(4, i), md = (x, y) => x.map((v, k) => (v + y[k]) / 2), fim = d.map((v, k) => v * (k < 2 ? 0.74 : 1)); fim[2] = Math.sqrt(Math.max(r * r - fim[0] * fim[0] - fim[1] * fim[1], 1));
-        [a, md(a, b), b, md(b, d), d, fim].forEach((q0, j) => { const ov = un([q0[0] / 420, q0[1] / 300, q0[2] / 182]), kb = [0, 0, 0.25, 0.6, 0.9, 1][j], bl = un(q0), nn = un(ov.map((v, k) => v + (bl[k] - v) * kb)), q = q0.map((v, k) => v + nn[k] * (j === 5 ? 0 : j ? 0.22 : 0.06)), m = f0 + i * FL + j; p.setXYZ(m, (q[0] + C[0]) / 1000, (q[1] + C[1]) / 1000, (q[2] + C[2]) / 1000); n.setXYZ(m, ...nn); }); }
-      // the pink corner: a lump that fills the inner end of the opening between the two lids
-      const c0 = at['canto' + e], i0 = 0, B = v3(i0), q1 = v3(4), q2 = v3(o.n - 4), M = q1.map((x, k) => (x + q2[k]) / 2), eixo = un(M.map((x, k) => x - B[k])), alt = Math.hypot(...q1.map((x, k) => x - q2[k])) / 2, comp = 3.4, fr = [0, 0, 1], up = un([-eixo[1], eixo[0], 0].map(x => x * -sg));
-      for (let i = 0; i <= CR; i++) for (let j = 0; j <= CT; j++) { const u = i / CR, v = j / CT * 2 - 1, larg = Math.min(alt, 1.5) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(u * 2 - 1), 2.4))), z = 0.9 * Math.sqrt(Math.max(0, 1 - v * v)) * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, u * 0.96 + 0.02)))); const q = B.map((x, k) => x + eixo[k] * (0.3 + comp * u) + up[k] * v * larg + fr[k] * (z - 0.30)); const nn = un(fr.map((x, k) => x * 0.75 + up[k] * v * 0.8 + eixo[k] * (u - 0.45) * 0.9)); const k = c0 + i * (CT + 1) + j; p.setXYZ(k, (q[0] + C[0]) / 1000, (q[1] + C[1]) / 1000, (q[2] + C[2]) / 1000); n.setXYZ(k, ...nn); }
+      // the white goes on to the corners, where a ball that turns has left the lids (they stand a millimetre before it there, and the inner end four): a sheet between the two lids that
+      // runs into the ball and is one surface with it; at the inner end it swells into the pink lump, with the fold beside it
+      const lid = (x, l) => { let a = null; for (let i = 0; i < 24; i++) { const j = l ? (o.n - i) % o.n : i, k = l ? o.n - i - 1 : i + 1, A2 = v3(j), B2 = v3(k), u = (x - A2[0]) / ((B2[0] - A2[0]) || 1e-6); if (u >= -1e-6 && u <= 1 + 1e-6) { a = A2.map((q, z) => q + (B2[z] - q) * u); break; } } return a; };
+      for (let l = 0; l < 2; l++) { const f0 = at['folha' + e + l], ponta = v3(l ? 24 : 0), x0 = ponta[0], x1 = Math.sign(x0) * 5.6, W1 = CT + 1, G = [], cr = []; let ulo = ponta, uhi = ponta;
+        for (let i = 0; i <= CR; i++) { const x = x0 + (x1 - x0) * Math.pow(i / CR, 1.15), lo = (i && lid(x, 0)) || ulo, hi = (i && lid(x, 1)) || uhi; ulo = lo; uhi = hi; const ab = Math.abs(hi[1] - lo[1]);
+          for (let j = 0; j <= CT; j++) { const t = j / CT, h = 4 * t * (1 - t), X2 = i ? x : x0, y = lo[1] + (hi[1] - lo[1]) * t, dc = Math.hypot(X2 - x0, 1.25 * (t - 0.45) * ab + 0.10 * (X2 - x0)), b2 = r * r - X2 * X2 - y * y, bola = b2 > 0 ? Math.sqrt(b2) : -9, fl = lo[2] + (hi[2] - lo[2]) * t - 0.12 + h * Math.min(0.7, 0.13 * ab), kk = 0.15 + 0.75 * h;
+            let z = 0.5 * (fl + bola + Math.sqrt((fl - bola) * (fl - bola) + kk * kk)); if (!l) z += h * 0.55 * Math.exp(-Math.pow((dc - 1.9) / 1.05, 2)) - h * 0.22 * Math.exp(-Math.pow((dc - 3.7) / 0.5, 2)); z += (bola - 0.02 - z) * Math.max(0, Math.min(1, (6.8 - Math.abs(X2)) / 1.0)); G.push([X2, y, z]); cr.push(l ? 0 : Math.max(0, 1 - dc / 5)); } }
+        for (let i = 0; i <= CR; i++) for (let j = 0; j <= CT; j++) { const at2 = (a, b) => G[Math.min(CR, a) * W1 + b], i2 = Math.max(i, 1), a = at2(i2 - 1, j), b = at2(i2 + 1, j), c1 = at2(i2, Math.max(0, j - 1)), d1 = at2(i2, Math.min(CT, j + 1)), dx = b.map((q, k) => q - a[k]), dy = d1.map((q, k) => q - c1[k]); let nn = un([dx[1] * dy[2] - dx[2] * dy[1], dx[2] * dy[0] - dx[0] * dy[2], dx[0] * dy[1] - dx[1] * dy[0]]); if (nn[2] < 0) nn = nn.map(x => -x);
+          const q = G[i * W1 + j], m = f0 + i * W1 + j, kb = Math.max(0, Math.min(1, (8.6 - Math.abs(q[0])) / 1.8)), bl = un(q); nn = un(nn.map((x, k) => x + (bl[k] - x) * kb)); p.setXYZ(m, (q[0] + C[0]) / 1000, (q[1] + C[1]) / 1000, (q[2] + C[2]) / 1000); n.setXYZ(m, ...nn); g.attributes.oQual.setX(m, 6 + e + cr[i * W1 + j] * 0.4); } }
     });
-    p.needsUpdate = n.needsUpdate = true;
+    p.needsUpdate = n.needsUpdate = g.attributes.oQual.needsUpdate = true;
   }
 
   // ------------------------------ where it looks ------------------------------
