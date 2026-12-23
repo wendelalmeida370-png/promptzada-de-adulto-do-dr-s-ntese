@@ -151,7 +151,7 @@ def acanto(F, x, y, R, g=0., larg=.44, cai=0., lob=4, dedos=5, base=0., alto=.01
 
 def flor(F, x, y, R, tipo=0, g=0., base=0., alto=.012, cor=None, miolo=1):
     """A flower of the marble: wheels of petals, each lying on the one behind; its heart gilded. tipo picks its petals."""
-    rodas = [((1., 8, .92, .30), (.74, 8, .85, .30), (.46, 6, .9, .25)), ((1., 5, 1.15, .42), (.62, 5, 1.05, .35)), ((1., 12, .80, .10), (.66, 12, .75, .10)), ((1., 6, 1.05, -.12), (.72, 6, .95, -.12), (.42, 6, .9, 0))][tipo % 4]
+    rodas = [((1., 8, .92, .30), (.74, 8, .85, .30), (.46, 6, .9, .25)), ((1., 5, 1.15, .42), (.62, 5, 1.05, .35)), ((1., 12, .80, .10), (.66, 12, .75, .10)), ((1., 6, .74, -.10), (.80, 6, .78, -.10), (.46, 6, .9, 0))][tipo % 4]
     for i, (r, n, w, funda) in enumerate(rodas):
         for j in [*range(0, n, 2), *range(1, n, 2)]:
             a = g + 2 * np.pi * (j + .5 * (i % 2)) / n; q = np.array([(.10, 0), (.40, .62), (.78, 1.), (.97, .55), (1 - funda * .5 if funda > 0 else 1.05 - funda, .0)]) * [r * R, np.pi / n * w * r * R]; q = mo.curva(q, 6); P = np.vstack([q, q[::-1] * [1, -1]]); L = np.array([(.16, 0), (.5, 0), (.84, 0)]) * r * R; lasca(F, mo.poe(P, x, y, a), alto * .5, R * .16, cor, base + alto * i * .42, 'folha', [(mo.poe(L, x, y, a), [R * .03, R * .05, R * .01])], .5, tom=.05, fresta=max(.001, R * .02))
@@ -322,8 +322,8 @@ def _rama(F, y0, y1, n, base=0., cor=None, flores=(0, 1, 2, 3), grosso=.055, ave
     x = np.linspace(-u, L + u, 40 * (n + 2)); haste(F, np.stack([x, f(x)], 1), h * grosso * 1.15, None, cor, base + .001, nervo=[(np.stack([x, f(x) + h * grosso * .22], 1), h * .006)], corte=.3)
     for i, d, cx, cy, p0, t0, P in partes:
         haste(F, P, [h * grosso * 1.0, h * grosso * .9, h * grosso * .7, h * grosso * .5], None, cor, base + .002)
-        for q, sd, tam in ((.16, -1, .22), (.27, 1, .26), (.40, 1, .26), (.53, 1, .24), (.66, 1, .20), (.50, -1, .13), (.72, -1, .11), (.86, 1, .13)):  # (the leaves on its back, each a flame turned with it)
-            j = int(q * (len(P) - 1)); T = P[min(j + 1, len(P) - 1)] - P[j - 1]; g = np.arctan2(T[1], T[0]); l = h * tam; s = sd * d; Q = mo.poe(mo.bez((0, 0), (l * .35, l * .10 * s), (l * .75, l * .22 * s), (l * 1.0, l * .62 * s), 14), *P[j], g); fo(Q, l * .34, .004); sd > 0 and fo(mo.poe(mo.bez((0, 0), (l * .3, 0), (l * .6, -l * .02 * s), (l * .85, l * .16 * s), 12), *P[j], g), l * .22, .006)
+        for q, sd, tam in ((.16, -1, .26), (.24, 1, .30), (.34, 1, .32), (.45, 1, .31), (.56, 1, .28), (.67, 1, .23), (.50, -1, .15), (.72, -1, .12), (.86, 1, .13)):  # (the leaves on its back, each a flame turned with it)
+            j = int(q * (len(P) - 1)); T = P[min(j + 1, len(P) - 1)] - P[j - 1]; g = np.arctan2(T[1], T[0]); l = h * tam; s = sd * d; Q = mo.poe(mo.bez((0, 0), (l * .35, l * .10 * s), (l * .75, l * .22 * s), (l * 1.0, l * .62 * s), 14), *P[j], g); fo(Q, l * .42, .004); sd > 0 and fo(mo.poe(mo.bez((0, 0), (l * .3, 0), (l * .6, -l * .02 * s), (l * .85, l * .16 * s), 12), *P[j], g), l * .28, .006)
         g = np.arctan2(t0[1], t0[0])
         for a, l, w in ((.95, .20, .085), (-.95, .20, .085), (.50, .27, .10), (-.50, .27, .10), (0, .30, .085)): l *= h; fo(mo.poe(mo.bez((0, 0), (l * .3, a * l * .06), (l * .7, a * l * .30), (l, a * l * .85), 14), *(p0 - t0 * h * .045), g), w * h, .007 + .003 * (a == 0))
         lasca(F, mo_fita([p0 - t0 * h * .075, p0 - t0 * h * .03], [h * .085, h * .095]), h * .035, h * .04, cor, base + .008, 'redondo')
