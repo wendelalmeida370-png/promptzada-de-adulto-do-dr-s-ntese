@@ -63,7 +63,7 @@ class Trama:
                 a = fila.pop(0)
                 for b, r in viz[a]:
                     if not sinal[b]: sinal[b] = sinal[a] * r; fila.append(b)
-        ny, nx = F.ny, F.nx; K = np.full((ny, nx), -1., np.float32); self.dono = np.full((ny, nx), -1, np.int16); self.s = np.zeros((ny, nx), np.float32); self.t = np.zeros((ny, nx), np.float32); self.cima = np.zeros((ny, nx), np.float32)
+        ny, nx = F.ny, F.nx; K = np.full((ny, nx), -1., np.float32); Z = np.zeros((ny, nx), np.float32); self.dono = np.full((ny, nx), -1, np.int16); self.s = np.zeros((ny, nx), np.float32); self.t = np.zeros((ny, nx), np.float32); self.cima = np.zeros((ny, nx), np.float32)
         for i, f in enumerate(self.fios):
             s, w, P = f['s'], f['w'], f['P']; h = np.zeros(len(s)); e = ev[i]; ss = [q[0] for q in e]; Lf = s[-1]
             for n, (sc, k, r) in enumerate(e):
@@ -77,10 +77,10 @@ class Trama:
                     if ww < 2e-4: continue
                     ax, ay = A[k, 0] + dx * F.w, A[k, 1]; e_ = ww + .001; x0 = int((min(ax, ax + D[k, 0]) - e_) * F.px); x1 = int((max(ax, ax + D[k, 0]) + e_) * F.px) + 2; y1 = ny - int((min(ay, ay + D[k, 1]) - e_) * F.py); y0 = ny - int((max(ay, ay + D[k, 1]) + e_) * F.py) - 2; x0, x1, y0, y1 = max(x0, 0), min(x1, nx), max(y0, 0), min(y1, ny)
                     if x0 >= x1 or y0 >= y1: continue
-                    x = (np.arange(x0, x1) + .5) / F.px - ax; y = ((ny - np.arange(y0, y1) - .5) / F.py - ay)[:, None]; u = np.clip((x * D[k, 0] + y * D[k, 1]) / LL[k], 0, 1); ex, ey = x - u * D[k, 0], y - u * D[k, 1]; r = np.sqrt(ex * ex + ey * ey); W = w[k] + (w[k + 1] - w[k]) * u; t = r / np.maximum(W, 1e-6); z = h[k] + (h[k + 1] - h[k]) * u + alto * min(1., (ww / .012) ** .5) * (1 - secao + secao * np.sqrt(np.maximum(1 - t * t, 0))); g = (slice(y0, y1), slice(x0, x1)); M = (t <= 1) & (z > K[g])
+                    x = (np.arange(x0, x1) + .5) / F.px - ax; y = ((ny - np.arange(y0, y1) - .5) / F.py - ay)[:, None]; u = np.clip((x * D[k, 0] + y * D[k, 1]) / LL[k], 0, 1); ex, ey = x - u * D[k, 0], y - u * D[k, 1]; r = np.sqrt(ex * ex + ey * ey); W = w[k] + (w[k + 1] - w[k]) * u; t = r / np.maximum(W, 1e-6); z = h[k] + (h[k + 1] - h[k]) * u + alto * min(1., (ww / .012) ** .5) * (1 - secao + secao * np.sqrt(np.maximum(1 - t * t, 0))); g = (slice(y0, y1), slice(x0, x1)); ch = z - .6 * np.sqrt(np.maximum(r * r - (x * D[k, 1] - y * D[k, 0]) ** 2 / LL[k], 0)); M = (t <= 1) & (ch > K[g])   # (what spills over the end of a piece yields to the piece that is there)
                     if not M.any(): continue
-                    K[g] = np.where(M, z, K[g]); self.dono[g] = np.where(M, i, self.dono[g]); self.s[g] = np.where(M, s[k] + cs[k] * u, self.s[g]); self.t[g] = np.where(M, t * np.sign(D[k, 0] * ey - D[k, 1] * ex + 1e-12), self.t[g]); self.cima[g] = np.where(M, h[k], self.cima[g])
-        self.z = np.maximum(K, 0); self.cheio = (self.dono >= 0).astype(np.float32); return self
+                    K[g] = np.where(M, ch, K[g]); Z[g] = np.where(M, z, Z[g]); self.dono[g] = np.where(M, i, self.dono[g]); self.s[g] = np.where(M, s[k] + cs[k] * u, self.s[g]); self.t[g] = np.where(M, t * np.sign(D[k, 0] * ey - D[k, 1] * ex + 1e-12), self.t[g]); self.cima[g] = np.where(M, h[k], self.cima[g])
+        self.z = np.maximum(Z, 0); self.cheio = (self.dono >= 0).astype(np.float32); return self
 
     def m(self, *nomes):
         """The mask of the ribbons whose name begins so (all, without a name)."""
