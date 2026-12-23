@@ -69,3 +69,16 @@ O mestre de cada volta é a fotografia do estúdio (`barro.py`), olhada como a o
 | 66 | (a malha leve) a crina rala, com uma faixa de pescoço nu entre a crista e as mechas | cada mecha da malha leve larga como as que ela substitui; a queda calculada em 34 estações e só depois reduzida a 9, mais juntas na crista |
 
 **O que ainda desagrada (depois da volta 66):** a prega do flanco, quando a soldra vem para a frente no trote, ainda faz um risco (mais na malha leve); no galope a crina levantada mostra o avesso das mechas e o topete se ergue um pouco; o flanco é liso onde um cavalo seco mostraria as costelas ao respirar fundo; a borda da orelha de fora tem dentes miúdos de perto; a sombra do estúdio tem beira em retalhos (é da lâmpada de poucos pontos); a pele não tem dobra miúda nem pelo.
+
+## A terceira mão — as catorze faltas do crítico
+
+O crítico de fora olhou os filmes e as fotografias da volta 66 e devolveu catorze faltas, da mais grave (o ombro que saía do peito) à mais leve. Cada volta daqui em diante olha as figuras novas ao lado das de antes (`antes1/`).
+
+| volta | os três piores defeitos | o que se fez |
+|---|---|---|
+| 67 | no fim do avanço o úmero sobe quase deitado e a perna parece nascer adiante do peito; a coxa corta a barriga; o V fundo entre a anca e a coxa | a espádua gira e escorrega antes do casco, o úmero tem teto e a ponta do ombro não passa de 5,8 cm do seu lugar; o peitoral preso ao esterno; o tensor da fáscia refeito e uma folha nova (a fáscia lata) da anca à coxa |
+| 68 | o casco de trás do trote alcança o da frente do mesmo lado; a prega do flanco em lâmina; o dorso baixo e o garrote grosso | a mão sai do chão 2,5 % antes e dobra depressa, passada de 2,34 m, trilhos separados: 39 mm no pior instante; a prega é massa própria, larga, presa à barriga e à soldra; o dorso 25 mm mais alto e mais atrás, o lombo cheio, o garrote fino e comprido |
+| 69 | o pescoço do galope alto demais; a soldra passa por dentro da barriga; o cotovelo adiante do peito | o pescoço de 30 a 42 graus, a face de 39 a 48; a soldra abre 10 graus para fora ao dobrar; o ombro mais baixo na descida e o cotovelo sempre atrás da ponta do ombro no passo e no trote |
+| 70 | um buraco escuro ao lado da ponta da anca; o vinco por baixo do músculo comprido do dorso; o joelho do galope aberto | o vazio do flanco mais raso, o osso mais largo e fundido; o músculo do dorso assentado; o joelho do galope fecha a 69 graus entre os ossos |
+| 71 | a pose de descanso com o casco torto (nem apoiado nem em descanso); o olho redondo e assustado; a cauda curta e cortada a direito | a pose vem agora do próprio movimento: a garupa esquerda cede, o casco um palmo adiante, na pinça; a abertura do olho em amêndoa, inclinada 18 graus; a cauda até abaixo do jarrete, em mechas desiguais |
+| 72 | atrás da ponta da anca ainda uma cova; a borda da orelha em serra; a crina em pente visto do outro lado; covas atrás da queixada | um glúteo de fora que começa sobre o osso; a borda da orelha alisada sem encolher; trinta mechas soltas em vez de dezesseis; o sulco atrás da queixada raso e largo; o focinho sem cintura, a pálpebra de cima pesada, a íris castanha |

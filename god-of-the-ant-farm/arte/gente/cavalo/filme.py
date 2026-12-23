@@ -41,7 +41,7 @@ def fases(m, nome, saida, tmp, n=12, w=740, h=600):
 
 
 def filma(m, nome, saida, tmp, seg=None, w=1280, h=720, fps=24):
-    v = VEL[nome]; n = int((seg or max(2.2, 2.2 * {'passo': 1.69, 'trote': 2.52, 'galope': 5.6}[nome] / v)) * fps); q = P.quadros(os.path.join(tmp, nome + 'f.f32'), v=v, n=n, fps=fps)
+    v = VEL[nome]; n = int((seg or max(2.2, 2.2 * {'passo': 1.69, 'trote': 2.36, 'galope': 5.6}[nome] / v)) * fps); q = P.quadros(os.path.join(tmp, nome + 'f.f32'), v=v, n=n, fps=fps)
     return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -2.9, 3.1)], n, fps, w, h, 96, 560, giro=-90, alto=5, nome=LUZ, alvo=(0, .98, .20), campo=2.45, fov=14, legenda=LEG[nome])
 
 
@@ -50,7 +50,7 @@ def volta(m, saida, tmp, seg=5.6, w=1280, h=720, fps=24):
     return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -3.3, 3.3, -3.3, 3.3, .04, 3.2)], n, fps, w, h, 96, 600, foto=lambda i: dict(giro=-40 - 360 * i / n, alto=9 + 5 * math.sin(2 * math.pi * i / n), nome=LUZ, alvo=(0, .98, .12), campo=2.7, fov=22))
 
 
-def parado(m, saida, tmp, seg=4.5, w=1280, h=720, fps=24, desde=13.3):
+def parado(m, saida, tmp, seg=4.5, w=1280, h=720, fps=24, desde=60.2):
     n0 = int(desde * fps); n = int(seg * fps); q = P.quadros(os.path.join(tmp, 'parado.f32'), v=0, n=n0 + n, fps=fps)
     return barro.filme(saida, lambda i: [veste(m, q, n0 + i), terra(q['w'][0], -3.3, 3.3, -3.3, 3.3, .04, 3.2)], n, fps, w, h, 96, 560, giro=-62, alto=6, nome=LUZ, alvo=(0, 1.0, .18), campo=2.5, fov=18)
 
@@ -61,7 +61,7 @@ def rastro(saida, tmp, E=300, fps=24):
     """The near legs' sticks at each twenty-fourth of a second, the ways of the withers, of the croup and of the head over them."""
     A = lambda b: C.ESQ.cab[b]; F = [('escapula', C.H(0, 0) * 0)] if 0 else None; T = []
     for nome, v in VEL.items():
-        n = int({'passo': 2.05, 'trote': 1.95, 'galope': 1.62}[nome] * {'passo': 1.69, 'trote': 2.52, 'galope': 5.6}[nome] / v * fps) + 1; q = P.quadros(os.path.join(tmp, 'rastro.f32'), v=v, n=n, fps=fps); fino = P.quadros(os.path.join(tmp, 'rastro2.f32'), v=v, n=n * 8, fps=fps * 8); L = q['w'][-1] - q['w'][0] + 3.1; e = E * min(1, 9.2 / L); w, h = int(9.2 * E), int(2.62 * e); im = Image.new('RGB', (w, h), (250, 247, 240)); d = ImageDraw.Draw(im); X = lambda z: (z - q['w'][0] + 1.35) * e; Y = lambda y: h - 34 * e / E - y * e; d.line([(0, Y(0)), (w, Y(0))], fill=(120, 110, 100), width=2)
+        n = int({'passo': 2.05, 'trote': 1.95, 'galope': 1.62}[nome] * {'passo': 1.69, 'trote': 2.36, 'galope': 5.6}[nome] / v * fps) + 1; q = P.quadros(os.path.join(tmp, 'rastro.f32'), v=v, n=n, fps=fps); fino = P.quadros(os.path.join(tmp, 'rastro2.f32'), v=v, n=n * 8, fps=fps * 8); L = q['w'][-1] - q['w'][0] + 3.1; e = E * min(1, 9.2 / L); w, h = int(9.2 * E), int(2.62 * e); im = Image.new('RGB', (w, h), (250, 247, 240)); d = ImageDraw.Draw(im); X = lambda z: (z - q['w'][0] + 1.35) * e; Y = lambda y: h - 34 * e / E - y * e; d.line([(0, Y(0)), (w, Y(0))], fill=(120, 110, 100), width=2)
         for i in range(n):
             u = i / max(n - 1, 1); fr = tuple(int(a + (b - a) * u) for a, b in zip((196, 92, 44), (120, 30, 24))); tr = tuple(int(a + (b - a) * u) for a, b in zip((60, 120, 168), (18, 44, 96))); s = 1
             f = [('escapulaE', (.085, 1.45, .33)), ('umeroE', A('umeroE')), ('antebracoE', A('antebracoE')), ('canelaE', A('canelaE')), ('quartelaE', A('quartelaE')), ('cascoE', A('cascoE')), ('cascoE', (.112, 0, .664))]; g = [('bacia', (.06, 1.46, -.38)), ('femurE', A('femurE')), ('tibiaE', A('tibiaE')), ('canelaTE', A('canelaTE')), ('quartelaTE', A('quartelaTE')), ('cascoTE', A('cascoTE')), ('cascoTE', (.12, 0, -.476))]

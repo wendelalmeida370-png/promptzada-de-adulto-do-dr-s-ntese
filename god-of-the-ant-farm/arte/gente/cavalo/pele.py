@@ -115,7 +115,7 @@ def assenta_no_campo(V, alvo, c, e=.003, voltas=5, teto=.05):
 def aprende(v, f, W, L, tmp, por=16, fala=True):
     """The shapes: over many moments of the three gaits, what the sculpture has and the turned skin has not. Returns region, shapes (n×FORMAS×3, before the turn) and, for each region, how its joints call them."""
     S = csr_matrix(W); reg, k = mascaras(v, W); alvo = Campo(L).mede(v); A = _vizinhos(f, len(v)); aresta = np.linalg.norm(v[f[:, 0]] - v[f[:, 1]], axis=1).mean(); D, Q = [], []; t0 = time.time()
-    for vel, S_ in ((1.7, 1.69), (3.6, 2.52), (11, 5.6)):
+    for vel, S_ in ((1.7, 1.69), (3.6, 2.36), (11, 5.6)):
         q = quadros(os.path.join(tmp, 'aprende.f32'), v=vel, n=por, fps=por * vel / S_ * .97)
         for i in range(por):
             t = q['t'][i].copy(); t[:, 2] -= q['w'][i]; R = q['R'][i]; T = mistura(S, R, t); V = leva(v, T); c = Campo(L, {n: (R[b], t[b]) for b, n in enumerate(NOMES)}); d = volta(assenta_no_campo(V, alvo, c), T) * k[:, None]
@@ -132,16 +132,17 @@ def aprende(v, f, W, L, tmp, por=16, fala=True):
 
 
 # ================================================================================================================ the masses at work, the breath, the nostrils, the lids: each a push along the skin's own normal (metres when full)
-OBRA = ['respira', 'narina', 'pisca', 'peito', 'triceps', 'gluteo', 'perna']
+OBRA = ['respira', 'narina', 'pisca', 'peito', 'triceps', 'gluteo', 'perna', 'barriga']
 def obras(v, n, L):
-    """n×7: how far each work moves each point. Left and right are told by the point's own side."""
+    """n×8: how far each work moves each point. Left and right are told by the point's own side."""
     def perto(nomes, larga):
         d = Campo([m for m in L if m.nome.rstrip("'") in nomes and m.sinal > 0 and m.tipo not in (ABRE, FECHA, RELEVO)]).mede(v); return np.exp(-np.maximum(d - .004, 0) ** 2 / larga ** 2)
     x, y, z = v.T; O = np.zeros((len(v), len(OBRA)), F32); lado = np.abs(n[:, 0])
-    O[:, 0] = .011 * np.exp(-((z - .02) / .26) ** 2 - ((y - 1.10) / .20) ** 2) * lado - .008 * np.exp(-((z + .24) / .07) ** 2 - ((y - 1.16) / .12) ** 2) * lado  # (the ribs open, the flank falls in: then the other way)
-    s = np.abs(x)[:, None] * (1, 0, 0) + np.stack([0 * x, y, z], 1); q = s - np.array(C.H(.525, -.045, .040)); fora = nrm(v - np.stack([0 * x, y, z], 1) * 1.) ; O[:, 1] = .0050 * np.exp(-(q ** 2).sum(1) / .020 ** 2)
-    for i, nomes, a, w in ((3, ('peitoral', 'braquiocefalico'), .007, .018), (4, ('triceps-longo', 'triceps-lateral'), .011, .020), (5, ('gluteo', 'biceps-femoral', 'semitendinoso'), .010, .024), (6, ('perna', 'gastrocnemio', 'extensor-longo'), .006, .014)): O[:, i] = a * perto(nomes, w)
-    O[:, 3] *= _liso(z, .50, .60) * (1 - _liso(y, 1.16, 1.36)); O[:, 5] *= _liso(y, .80, 1.0); O[:, 6] *= _liso(y, .62, .74) * (1 - _liso(y, .92, 1.0)); return O
+    O[:, 0] = .011 * np.exp(-((z - .02) / .26) ** 2 - ((y - 1.10) / .20) ** 2) * lado - .011 * np.exp(-((z + .24) / .08) ** 2 - ((y - 1.17) / .13) ** 2) * lado  # (the ribs open, the flank falls in: then the other way)
+    s = np.abs(x)[:, None] * (1, 0, 0) + np.stack([0 * x, y, z], 1); q = s - np.array(C.H(.525, -.045, .040)); fora = nrm(v - np.stack([0 * x, y, z], 1) * 1.) ; O[:, 1] = .0080 * np.exp(-(q ** 2).sum(1) / .020 ** 2)
+    for i, nomes, a, w in ((3, ('peitoral', 'braquiocefalico'), .007, .018), (4, ('triceps-longo', 'triceps-lateral'), .014, .020), (5, ('gluteo', 'biceps-femoral', 'semitendinoso', 'fascia-lata'), .013, .024), (6, ('perna', 'gastrocnemio', 'extensor-longo'), .006, .014)): O[:, i] = a * perto(nomes, w)
+    O[:, 3] *= _liso(z, .50, .60) * (1 - _liso(y, 1.16, 1.36)); O[:, 5] *= _liso(y, .80, 1.0); O[:, 6] *= _liso(y, .62, .74) * (1 - _liso(y, .92, 1.0))
+    O[:, 7] = -.040 * (1 - _liso(y, .90, 1.12)) * _liso(y, .70, .80) * np.exp(-((z + .02) / .25) ** 4) * np.maximum(-n[:, 1], 0) ** .5 * _liso(z, -.34, -.16) * (1 - _liso(z, .22, .36)); return O  # (the belly: 1 drawn up four centimetres, less than nothing hanging)
 
 
 # ================================================================================================================ the models
@@ -165,7 +166,7 @@ def veste(m, R, t, ajuste=None):
     v = m['v'].astype(float).copy(); q = dobras(R)
     for r, (_, bs) in enumerate(REGIOES): g = m['_g'][r]; v[g] += np.einsum('k,nkj->nj', chamada(q, bs) @ m['cham%d' % r], m['F'][g])
     if ajuste is not None:
-        a = np.asarray(ajuste); p = m['partes'][0]; O = m['O'][:p]; e = m['v'][:p, 0] >= 0; ld = lambda k: np.where(e, a[k], a[k + 1]); d = O[:, 0] * (a[0] - .3) * 1.4 + O[:, 1] * a[1] + O[:, 3] * (ld(4) - .15) * 1.5 + O[:, 4] * (ld(6) - .15) * 1.5 + O[:, 5] * (ld(8) - .15) * 1.5 + O[:, 6] * (ld(10) - .15) * 1.5; v[:p] += d[:, None] * m['n0'][:p]
+        a = np.asarray(ajuste); p = m['partes'][0]; O = m['O'][:p]; e = m['v'][:p, 0] >= 0; ld = lambda k: np.where(e, a[k], a[k + 1]); d = O[:, 0] * (a[0] - .3) * 1.4 + O[:, 1] * a[1] + O[:, 3] * (ld(4) - .15) * 1.5 + O[:, 4] * (ld(6) - .15) * 1.5 + O[:, 5] * (ld(8) - .15) * 1.5 + O[:, 6] * (ld(10) - .15) * 1.5 + O[:, 7] * a[12]; v[:p] += d[:, None] * m['n0'][:p]
     T = mistura(m['_W'], R, t); V = leva(v, T); n1 = barro.normais(V, m['f'], 0); d = np.einsum('nij,nj->ni', T[:, :9].reshape(-1, 3, 3), (m['n'] - m['n0']).astype(float)); return dict(v=V, f=m['f'], n=nrm(n1 + d), c=m['c'], k=m['k'])
 
 
