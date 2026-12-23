@@ -13,7 +13,7 @@ from atelie import Atelie
 from cores import NORDICO as COR
 from forma import mat, Peca, rot_x, rot_y, rot_z, v3, u, tira, le_img, nrm, passo
 TAU = 2 * math.pi
-A = Atelie('nordico', herois=('trono',), Q=dict(trono=dict(a=50, n=50, o=70)), relevo=dict(trono=.45, coluna=.5, proa=.5))
+A = Atelie('nordico', herois=('trono',), Q=dict(trono=dict(a=30, n=32, o=46)), Q0=dict(a=48, n=50, o=68), relevo=dict(trono=.75, coluna=.35, proa=.35))  # (the seat at the full measure, coarser on the wire; the others at half of it)
 feito, assado, guarda = A.feito, A.assado, A.guarda
 AMAR, VERM, PRET, AZUL = '#a8742a', '#641d12', COR['preto'], '#29435e'  # (the red as it is after a winter of smoke)
 
@@ -70,10 +70,10 @@ def mascarao(ppm):
 
 HB, HC = .62, 1.02
 def _coluna(tam):
-    fino = tam >= 1536; k = 1. if fino else .5; ppm = int(1000 * (1 if fino else .55)); c = desenho_fuste(ppm); W = WF; cm = macio(c, .0045); g = .004  # (the halves overlap a hair: no light through the seam)
+    fino = tam >= 1024; k = 1. if fino else .5; ppm = int(1000 * (1 if fino else .55)); c = desenho_fuste(ppm); W = WF; cm = macio(c, .0045); g = .004  # (the halves overlap a hair: no light through the seam)
     def fuste(a, y, c=c):  # (a: metres round, from the back seam)
         an = a / RF; h, M = nt.le(c, a, y - .08); d = nt.passo(.078, .083, y) * nt.passo(HF - .078, HF - .083, y); r1, _ = corda(an, y, .0, .078); r2, _ = corda(an, y, HF - .078, HF, 22); r = RF + h * d + r1 + r2 + .004; M = {q: v * (d > .5) for q, v in M.items()}; P = np.stack([r * np.sin(an), y, r * np.cos(an)], -1); return P, _zeros(M, a.shape)
-    nu, nv = int(W * 1150 * k), int(HF * 1000 * k); uvf = lambda a, y: np.stack([a, y], -1); al = casca(fuste, np.linspace(-g * 2, W + g * 2, nu), np.linspace(0, HF, nv), uvf); le = talhado(casca(lambda a, y: fuste(a, y, cm), np.linspace(-g, W + g, 150), np.linspace(0, HF, 520), uvf), 1800); p1 = Peca('fuste', al, le, [np.eye(4), mat(rot_y(math.pi))], id=1, gaiola=.016, modelo='coluna')
+    nu, nv = int(W * 1150 * k), int(HF * 1000 * k); uvf = lambda a, y: np.stack([a, y], -1); al = casca(fuste, np.linspace(-g * 2, W + g * 2, nu), np.linspace(0, HF, nv), uvf); le = talhado(casca(lambda a, y: fuste(a, y, cm), np.linspace(-g, W + g, 150), np.linspace(0, HF, 520), uvf), 1420); p1 = Peca('fuste', al, le, [np.eye(4), mat(rot_y(math.pi))], id=1, gaiola=.016, modelo='coluna')
     # --- the foot: a stone under it, the oak that swells, two iron hoops and the straps that tie them, a knot in every field
     kn = nt.Talha(.255, .24, ppm, False, fundo_cor=VERM, alto=.016); q = f.suave([(.128, .222), (.052, .165), (.032, .085), (.090, .030), (.150, .080), (.205, .165), (.235, .105), (.190, .035), (.110, .075), (.060, .175), (.030, .200), (.022, .150), (.075, .105), (.165, .120), (.220, .200), (.170, .215)], 300, True); kn.fio(q, .0125, AMAR, 'veio', fecha=True, liso=False); kn.recheio = (.014, .005, None); kn = kn.campos()
     PB, CB = f.perfil(('p', .372, 0), ('p', .372, .070), ('r', .352, .100, .35), ('p', .322, .100), ('r', .312, .36, .10), ('r', .276, .56, .06), ('p', .274, HB))
@@ -92,7 +92,7 @@ def _coluna(tam):
     mkm = macio(mk, .0045)
     def cap(a, v, mk=mk):
         an = a / .345 - math.pi / 4; b = np.interp(v, yc[:, 0], yc[:, 1]); e = np.interp(v, [0, .10, .5, .86], [2, 2, 3.4, 7]); r = b / (np.abs(np.cos(an)) ** e + np.abs(np.sin(an)) ** e) ** (1 / e); h, M = nt.le(mk, a / (.345 * math.pi / 2) * .52, v - .115); d = nt.passo(.112, .118, v) * nt.passo(.858, .852, v); lado = nt.passo(0, .012, a) * nt.passo(.345 * math.pi / 2, .345 * math.pi / 2 - .012, a); r1, _ = corda(an, v, .0, .078); r1b, _ = corda(an, v, .080, .112, 30, .009); r = r + h * d * lado + r1 + r1b; M = {q_: x * d for q_, x in M.items()}; return np.stack([r * np.sin(an), v, r * np.cos(an)], -1), _zeros(M, a.shape)
-    Lc = .345 * math.pi / 2; al = casca(cap, np.linspace(0, Lc, int(640 * k)), np.linspace(0, .875, int(950 * k)), uvb); le = talhado(casca(lambda a, v: cap(a, v, mkm), np.linspace(0, Lc, 90), np.linspace(0, .875, 150), uvb), 560); p3 = Peca('mascara', al, le, f.giros(4), id=1, gaiola=.016, modelo='capitel')
+    Lc = .345 * math.pi / 2; al = casca(cap, np.linspace(0, Lc, int(640 * k)), np.linspace(0, .875, int(950 * k)), uvb); le = talhado(casca(lambda a, v: cap(a, v, mkm), np.linspace(0, Lc, 90), np.linspace(0, .875, 150), uvb), 480); p3 = Peca('mascara', al, le, f.giros(4), id=1, gaiola=.016, modelo='capitel')
     def aba(face, a_, b_):
         if face in 'yY': return 0 * a_, _zeros({}, a_.shape)
         z = np.abs(((a_ + .39) / .078) % 1 - .5) * 2; q = (b_ + .05) / .10; de = (np.abs(b_) < .030); v = nt.passo(.10, .0, np.abs(z - (b_ / .030 * .5 + .5))); d = -.007 * v * de - .003 * (np.abs(np.abs(b_) - .038) < .0022); ve = de & ((((a_ + .39) / .078 + .0) % 1 < .5) == (b_ > -9)); am = lin3(VERM); on = de * (z > b_ / .030 * .5 + .5); return d, _zeros(dict(r=am[0], g=am[1], b=am[2], pt=on.astype(np.float32)), a_.shape)
@@ -109,6 +109,7 @@ def carvalho(T, eixo=(0, 1, 0), s=0, clara='#80542f', escura='#40260f', breu=1.0
 def pinta(T, gasto=.22, s=0):
     """The colours in the grounds and the fields: earth paint, thin at the edges; the beads and the eyes in gold."""
     ou = T['ouro'] > .5; m = np.stack([T['r'], T['g'], T['b']], -1); pt = np.clip(T['pt'], 0, 1); m = m / np.maximum(pt, .25)[..., None]; k = t.passo(.42, .60, T.sob(pt, ou.astype(np.float32)))
+    m = m * (1 - .30 * (m[..., :1] > 2.5 * m[..., 1:2]))  # (the red older than it was baked)
     P = T.P; n = t.ruido(P, .05, s, 4); b = t.ruido(P, .006, s + 1, 2); c = np.clip(m, 0, 1) * (1 + (n[..., None] - .5) * .55) * (1 + (b[..., None] - .5) * .2); w = np.clip(T.aresta * 1.1 + t.passo(.70, .80, t.ruido(P, .03, s + 2, 4)) * .8, 0, 1) * t.passo(.35, .65, t.ruido(P, .2, s + 3, 2) + gasto - .25); T.poe((c, .62 + .1 * n, 0., .0002), k * (1 - .75 * t.passo(.3, .6, w))); return ou.astype(np.float32)
 
 
@@ -274,7 +275,7 @@ def vulto(h):
 
 KD = .62
 def _proa(tam):
-    k = 1. if tam >= 1536 else .5; ppm = int(1000 * (1 if k == 1 else .55)); I = np.eye(4); E2 = f.ESPELHO; L = []; al, le = _pescoco(ppm, k); L.append(Peca('pescoco', al, le, [I, E2], id=1, gaiola=.014, modelo='proa'))
+    k = 1. if tam >= 1024 else .5; ppm = int(1000 * (1 if k == 1 else .55)); I = np.eye(4); E2 = f.ESPELHO; L = []; al, le = _pescoco(ppm, k); L.append(Peca('pescoco', al, le, [I, E2], id=1, gaiola=.014, modelo='proa'))
     ca = zera(esculpe(cabeca_fera(), .0045 if k == 1 else .009)); L.append(Peca('cabeca', ca, f.leve_de(ca, 2080, .009), [CAB], id=1, gaiola=.020, modelo='proa', peso=1.0)); al, le = cacho(k); L.append(Peca('cacho', al, le, [M for q in CRINA for M in (q, E2 @ q)], id=1, gaiola=.012, modelo='proa', peso=.9))
     tb = tabua(k, ppm); L += [Peca('tabua', *tb[0], [M @ mat(t=(0, i * .245, 0)) for i in range(8) for M in (I, E2)], id=2, gaiola=.012, modelo='proa', peso=.75), Peca('beira', *tb[1], [M @ mat(t=(0, 8 * .245, 0)) for M in (I, E2)], id=2, gaiola=.016, modelo='proa')]
     al, le = _alto(ppm, k); L.append(Peca('alto', al, le, [I, E2], id=3, gaiola=.012, modelo='alto')); vu = vulto(.0019 if k == 1 else .0036); L.append(Peca('vulto', vu, f.leve_de(vu, 2900, .0036), [mat(t=(0, 3.03, .0), s=1.56)], id=3, gaiola=.006, modelo='alto', peso=1.1 * 1.56))
@@ -301,7 +302,8 @@ def bicho(T):
 @feito
 def proa(tam=1024):
     from types import SimpleNamespace as SN
-    p, m, dens = assado('proa', lambda: _proa(tam)); T = t.Tela(m, dens); carvalhos(T, (2,)); ou = np.maximum(pinta(T), 0); ou = np.maximum(ou, bicho(T)); T.poe((t.lin('#8a6c3e') * (.7 + .6 * t.ruido(T.P, .02, 9, 3)[..., None]), .6, 0., 0.), T.id(3) * t.passo(.42, .6, T['am'])); T.suja('#160d07', .78, .10, 1 - .7 * ou, longe=.5); T.gasta(.55, 1.45); T.poe(t.ferro(T, (.13, .125, .12), .46), t.passo(.42, .6, T['ferro'])); T.poe(t.ouro(T, rug=.32), ou); tex = T.fim(ao=.95); d = {x.nome: x for x in p}; q = lambda *n: [d[x] for x in n]
+    p, m, dens = assado('proa', lambda: _proa(tam)); T = t.Tela(m, dens); carvalhos(T, (2,)); k = T.id(2)[..., None] * .6; T.cor = T.cor * (1 - k) + t.lin('#6b4526') * (.75 + .5 * t.ruido(T.P, .12, 77, 3)[..., None]) * k;  # (the strakes calmer than what is carved)
+    ou = np.maximum(pinta(T), 0); ou = np.maximum(ou, bicho(T)); T.poe((t.lin('#8a6c3e') * (.7 + .6 * t.ruido(T.P, .02, 9, 3)[..., None]), .6, 0., 0.), T.id(3) * t.passo(.42, .6, T['am'])); T.suja('#160d07', .78, .10, 1 - .7 * ou, longe=.5); T.gasta(.55, 1.45); T.poe(t.ferro(T, (.13, .125, .12), .46), t.passo(.42, .6, T['ferro'])); T.poe(t.ouro(T, rug=.32), ou); tex = T.fim(ao=.95); d = {x.nome: x for x in p}; q = lambda *n: [d[x] for x in n]
     cb = SN(leve=d['cabeca'].leve, longe=getattr(d['cabeca'], 'longe', None), vezes=[mat(rot_x(.10), (0, .02, .44), KD)])
     guarda('proa', dict(proa=dict(t=tex)), {'proa': f.lods(q('pescoco', 'cabeca', 'cacho', 'tabua', 'beira')), 'cabeca-dragao': f.lods([cb] + q('gola')), 'poste-alto': f.lods(q('alto', 'vulto'))})
 
@@ -362,7 +364,7 @@ def pele(cam, larg, tufo, k, semente, crespo=False):
 
 
 def _trono(tam):
-    k = 1. if tam >= 1536 else .45; ppm = int(1000 * (1 if k == 1 else .5)); L = []; E2 = f.ESPELHO; I = np.eye(4); uv = lambda a, v: np.stack([a, v], -1); Pc = lambda n, al, le, vz, id_, g=.012, **q: L.append(Peca(n, al, le, vz, id=id_, gaiola=g, **q))
+    k = 1. if tam >= 1024 else .45; ppm = int(1000 * (1 if k == 1 else .5)); L = []; E2 = f.ESPELHO; I = np.eye(4); uv = lambda a, v: np.stack([a, v], -1); Pc = lambda n, al, le, vz, id_, g=.012, **q: L.append(Peca(n, al, le, vz, id=id_, gaiola=g, **q))
     # the back: one board, carved on both faces; its frame is cut in it
     c = desenho_costas(ppm); cm = macio(c, .005)
     def costas(a, v, c=c):
@@ -404,7 +406,7 @@ def pelo(T, cor, raiz, s):
 
 
 @feito
-def trono(tam=1024):
+def trono(tam=2048):
     p, m, dens = assado('trono', lambda: _trono(tam)); T = t.Tela(m, dens); carvalhos(T, (3,), (7,)); ou = np.maximum(pinta(T), bicho(T)); T.suja('#160d07', .78, .10, 1 - .7 * ou, longe=.5); T.gasta(.55, 1.45); T.poe(t.ouro(T, rug=.32), ou); T.poe(pelo(T, '#6e4c30', '#140b07', 41), T.id(5)); T.poe(pelo(T, '#cdbd9c', '#4e3d2b', 47), T.id(6)); tex = T.fim(ao=.95)
     guarda('trono', dict(trono=dict(t=tex)), {'trono': dict(lods=f.lods(p), anc=dict(assento=(0, .56, .05)))})
 
