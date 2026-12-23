@@ -119,10 +119,10 @@ def salto(saida, q='crianca', passo=10, n=16, h=330):
 def fileira(saida, q, frente=False, n=12, h=760, dirs=224, s0=3., ss=2):
     """One alone, twelve phases of a stride side by side on one ground line, in the studio's light."""
     import barro
-    c = corpos()['corpos'][q]; s = s0 * c['T'] + np.arange(n) / n * c['T']; (P, S), = poses([(q, s, None)]); b = boneco(q); passo = (.62 if frente else .86) * c['alt'] / 1.75 * (1.32 if frente and c['gordo'] > .5 else 1.34 if frente and c['lado'] else 1.5 if frente and c['anos'] < 14 else 1.08 if frente else 1); m = []
+    c = corpos()['corpos'][q]; s = s0 * c['T'] + np.arange(n) / n * c['T']; (P, S), = poses([(q, s, None)]); b = boneco(q); passo = (.62 if frente else .93) * c['alt'] / 1.75 * (1.32 if frente and c['gordo'] > .5 else 1.34 if frente and c['lado'] else 1.5 if frente and c['anos'] < 14 else 1.08 if frente else 1); m = []
     for i in range(n): m += b.poe(P[i], S[i], ((i * passo) if frente else 0, -s[i] if frente else i * passo - s[i]))
-    L = (n - 1) * passo; m.append(piso(-.7, L + .7, -.9, .9, .035) if frente else piso(-.9, .9, -.7, L + .7, .035)); C = barro.Cena(m, dirs, 1700); campo = c['alt'] * 1.16; w = int(h * (L + (1.2 if c['lado'] else 1.5 if frente and c['anos'] < 14 else 1.05) * c['alt'] / 1.75) / campo)
-    im = C.foto(0 if frente else -90, 5, 'atelie', w, h, alvo=(L / 2, c['alt'] * .485, 0) if frente else (0, c['alt'] * .485, L / 2), campo=campo, fov=9, ss=ss); im.save(saida, quality=93)
+    L = (n - 1) * passo; m.append(piso(-1., L + 1., -.9, 1.5, .035) if frente else piso(-1.5, .9, -1., L + 1., .035)); C = barro.Cena(m, dirs, 1700); campo = c['alt'] * 1.16; w = int(h * (L + (1.2 if c['lado'] else 1.5 if c['anos'] < 14 else 1.12) * c['alt'] / 1.75) / campo)
+    im = C.foto(0 if frente else -90, 5, 'atelie', w, h, alvo=(L / 2, c['alt'] * .485, 0) if frente else (0, c['alt'] * .485, L / 2), campo=campo, fov=3.5, ss=ss); im.save(saida, quality=93) # (a long lens: the last in the row is seen as the first)
 
 
 # where each one is when the film is half way: along the way for the side view (the quick behind, so that nobody hides another), and in what lane

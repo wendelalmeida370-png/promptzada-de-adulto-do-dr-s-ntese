@@ -60,12 +60,16 @@ A terceira mão começou pelas doze faltas que a segunda crítica escreveu (nota
 46. **O pulo de lado, de frente e de costas, e o moço, a velha e o gordo de frente, 12 quadros seguidos.** O pulo se lê inteiro; a velha tombava pouco o tronco e o do saco ia longe demais de lado. → O tronco dela vai 2,9 graus (era 2,1); a bacia dele, 5,8 cm.
 47. **O moço, a velha e o gordo de lado, 12 quadros seguidos.** A saia do gordo ficava 32 cm atrás da cinta em todos os quadros, mesmo com as pernas juntas. → Nem o ar nem o cone: medi parte por parte, e era a dureza do pano logo abaixo da cinta, que continuava em linha reta a volta da nádega. Sem ela o linho cai: atrás, de 31 para 22 cm.
 48. **Os cinco com o pano solto, de lado e de frente.** O pano do gordo vai de um lado ao outro depois dele; a barra da criança cai do joelho em dobras; a saia da velha descansa na coxa da frente e a larga. Nada pede volta.
+49. **As doze fases dos cinco, de lado e de frente, na luz da entrega.** O movimento se lê; o retrato é que enganava: a lente curta girava os da ponta da fila (o da esquerda visto de frente, o da direita de costas), e as mãos da criança tocavam a figura vizinha. → Uma lente longa, mais espaço, o chão até a beira do quadro.
+50. **O filme de lado, 120 quadros, em tiras de 12 (o pulo, o gordo, o moço), ao lado do filme anterior.** O pulo sobe, passa e pousa sem estalo; a saia do gordo cai reta e vai depois da perna; os olhares e o pulo caem em horas diferentes. No filme de antes a saia do gordo era um sino e as mãos da velha iam à frente do corpo. Nada do que era bom se perdeu.
 
 ## O que fica
 
-- A velha quase não empurra com o tornozelo na saída (a régua pede 6 a 14° e ela dá 0) e a criança empurra pouco (3,5°): o pé vira pelos dedos e pelo joelho.
+- A velha quase não empurra com o tornozelo na saída (a régua pede 6 a 14° e ela dá 0) e a criança empurra pouco (3,9°): o pé vira pelos dedos e pelo joelho.
 - O tornozelo dobra 1 a 2° além da régua no fim do apoio, e o calcanhar do moço e da criança descola um pouco cedo (33 e 29 % da passada).
-- A sola do moço ainda chega a 66° ao largar o chão (os críticos pediam 60).
-- A cabeça da velha ainda vai 9 a 10 cm de um lado ao outro.
-- O pano continua com 28 gomos e uma regra só: as dobras nascem do giro e da cinta, não do pano que bate nele mesmo; no pulo a frente da saia fica dura por dois ou três quadros.
-- Quatro réguas do juiz mudaram nesta volta, e o porquê de cada uma: o joelho da velha no ar (48–56 para 42–52) e na saída (28–36 para 24–34), porque os críticos pediram o pé dela mais baixo; o giro do peito do moço (3–5 para 5–8), porque pediram os ombros a 7–8°; e a cabeça de lado, medida nova, que comecei com 2–4 cm a olho e subi para 3–5 (velha 5–9) ao ver que ela acompanha a bacia. Esta última foi acertada depois da medida: vale como descrição, não como prova.
+- A sola do moço ainda chega a 66° ao largar o chão (os críticos pediam 60), e a ponta do pé dele escorrega 3,1 mm num apoio (a régua: 3).
+- A altura da ponta varia de um passo ao outro 2,4 a 4 mm; pediam 5. Mais do que isso e a ponta da velha raspava.
+- A cabeça do que leva o saco chega ao lado aos 35 % da passada, 2 % depois do pedido; a do gordo vai 13,1 cm (a régua: 13).
+- O pouso do pulo ainda é o maior tranco dos cinco (1010 contra 1264 antes; os adultos ficam abaixo de 490).
+- O pano continua com 28 gomos e não bate nele mesmo: no pulo a frente da saia fica dura por dois ou três quadros, e a barra não tem dobra dupla.
+- Réguas do juiz mudadas nestas voltas, e o porquê. Na primeira crítica: o joelho da velha no ar (48–56 para 42–52) e na saída (28–36 para 24–34), porque pediram o pé dela mais baixo; o giro do peito do moço (3–5 para 5–8), porque pediram os ombros a 7–8°; a cabeça de lado, medida nova, acertada depois de medir. Na segunda: os braços, o cotovelo e a cabeça da velha e o braço livre do que leva o saco tomaram os números escritos pelos críticos. Nessas linhas o juiz diz que o andar faz o que foi pedido, não que um corpo de verdade o faz.
