@@ -130,4 +130,5 @@
     for (const q of F.parapeitos) K.bloco([q.x0, q.y0, q.z0, q.x1, q.y1, q.z1], { trim: 'meandro', topo: 'liso' });
   }
   Sa.estilo('grego', { fora });
+  Sa.oficina = Sa.oficina || {}; Sa.oficina.grego = Object.assign(Sa.oficina.grego || {}, { telhado, empena }); // (the roof of fired tiles and the painted gable, for the people's other buildings: js/sala-grego-saber.js)
 })(window.G);

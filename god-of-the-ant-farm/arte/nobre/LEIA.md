@@ -25,9 +25,10 @@ NOBRE_RASCUNHO=/tmp/x VENV/bin/python arte/nobre/povos/grego.py pacote         #
 VENV/bin/python arte/nobre/povos/grego.py mais     # chegou outro nobre-grego-N.js (a arte plana, a fachada): só refaz a lista dos arquivos
 ```
 
-(o VENV pede `bpy` 4.x, numpy, scipy, scikit-image, Pillow; o `ver.c` se compila sozinho com o `gcc`)
+(o VENV pede `bpy` 4.x, numpy, scipy, scikit-image, Pillow; o `ver.c` e o `forno.c` se compilam sozinhos com o `gcc`)
 
-**Quanto demora** (com a máquina meio ocupada, três fios): um conjunto de móveis ou de bronzes, cerca de um minuto — metade a esculpir, 10 s de relevo,
+**O forno** (`forno.py` e `forno.c`, D-1284) grava o relevo, as sombras e as máscaras sem o Blender — o Cycles de antes levava de 3 a 15 minutos. A
+prova dele: `VENV/bin/python arte/nobre/forno.py`. **Quanto demora** (com a máquina meio ocupada, três fios): um conjunto de móveis ou de bronzes, cerca de um minuto — metade a esculpir, 10 s de relevo,
 20 s de sombras, o resto a pintar —; o leão, dois minutos (as mechas da juba); o trono em 2048, três a quatro minutos e 2 GB. Pintar de novo (`tinta`):
 de dez segundos a um minuto. O pacote inteiro, um minuto. Os trabalhos grandes vão pela fila da máquina (`qa/navegador.sh comando…`).
 
