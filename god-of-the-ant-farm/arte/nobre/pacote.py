@@ -219,6 +219,7 @@ def confere(povo, pasta=None):
     for f in d['fora']: say('%s: diz um grupo que não é o do nome dele' % f)
     for n in d['dois']: say('%s: em dois arquivos do pacote — o que chega por último toma o lugar do outro (dê outro nome a um deles)' % n)  # (L-2577)
     for n, t in d['tex'].items():
+        if any(v < 4 or v > 2048 or v & (v - 1) for v in (t['w'], t['h'])): say('%s: %dx%d não é potência de 2 até 2048 (a página o recusa: qa/visual/nobre.js n1)' % (n, t['w'], t['h']))
         for k in 'ano':
             im = figura(t[k])
             if im.shape[:2] != (t['h'], t['w']): say('%s.%s: %s, o pacote diz %dx%d' % (n, k, im.shape, t['w'], t['h']))
