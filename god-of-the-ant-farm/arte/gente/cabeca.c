@@ -245,7 +245,7 @@ static F pele(F x, F y, F z, const F *o, int *mat, F *so) {   /* o: the point be
   if (vinco < 20 && vinco > -20 && d < 8 && d > -8) { F W = P(boca_l) + lado * P(boca_torta), t = X / W, f = P(boca_fundo) * sst(1.0f, .76f, t); if (f > .02f) { F l = .62f * (1 + mn(d, 1.f) / mx(f, .4f)); d = smax(d, (l - fabsf(vinco)) * .92f - 1.4f * mx(1 - f, 0), .55f); } }
   /* a woman's brow: the bone's edge raised by half a millimetre that has no edge of its own, and on it hairs of two tenths that run along the arch */
   if (P(sobr_h) > 0 && X > 6 && X < 60 && y > 2 && y < 36 && z > 40 && d < 8 && d > -8) { F xx = X + (lado > 0 ? 0 : .7f), t = (xx - 9) / 46, o = (y - tb(T_sobr_y, xx) - lado * .5f) / tb(T_sobr_m, xx), env = expf(-1.6f * o * o) * sst(-.02f, .16f, t) * sst(1.02f, .66f, t);
-    F fio = (y - tb(T_sobr_a, xx) + .5f * grao(.12f * x, .2f * y, 3)) * 4.4f + 2.2f * grao(.35f * x, .35f * y, 9); d -= P(sobr_h) * env * (1 + .34f * sinf(fio)); }
+    F fio = (y - tb(T_sobr_a, xx) + .5f * grao(.12f * x, .2f * y, 3)) * 4.4f + 1.3f * grao(.35f * x, .35f * y, 9); d -= P(sobr_h) * env * (1 + .36f * sinf(fio) * cl(.62f + 1.1f * grao(.22f * x + 3, .8f * y, 5), .1f, 1)); }
   /* the hand on the clay: nothing alive is a perfect surface */
   { F q = sst(-122, -104, y); d -= P(pele_fina) * (1.5f * grao(.17f * x, .15f * y, .17f * z) + .8f * grao(.41f * x + 9, .37f * y, .41f * z)) * q + P(pele_larga) * grao(.105f * x + 3, .085f * y, .105f * z); }
   /* the eye */
@@ -294,10 +294,10 @@ static F pregas(int g, F q, F w) {
 }
 static F pano(F x, F y, F z, F *por_dentro, F *coberto) {
   if (y > -116) { *por_dentro = 1e3f; *coberto = -1e3f; return 1e3f; } F X = fabsf(x), p = corpo_(x, y, z); *por_dentro = p; *coberto = -1e3f; if (p > 45 || p < -45) return p;
-  F gx = x - 2, E = elip(gx, mn(y - P(gola_y) + .05f * gx, 0), z - P(gola_z), P(gola_l), P(gola_a), P(gola_f)), frente = sst(-62, -14, z); *coberto = E; F xs = P(prega_xs), ys = P(prega_ys), w = (x - P(prega_x)) / xs, q = (ys - y) / mx(1 - w * w - P(prega_vv) * (ab_(w, .12f) - w * w), .12f), abre = cl(1 - w * w, 0, 1), f = 0, lento = grao(.021f * x + 5, .017f * y, .02f * z);
+  F gx = x - 2, E = elip(gx, mn(y - P(gola_y) + .05f * gx, 0), z - P(gola_z), P(gola_l), P(gola_a), P(gola_f)), frente = sst(-62, -14, z); *coberto = E; F xs = P(prega_xs), ys = P(prega_ys), w = (x - P(prega_x)) / xs, junto = 1 - w * w - P(prega_vv) * (ab_(w, .12f) - w * w), q = (ys - y) / mx(junto, .12f), abre = cl(1 - w * w, 0, 1), f = 0, lento = grao(.021f * x + 5, .017f * y, .02f * z);
   /* in front: the same line through both shoulders for each fold, none like its neighbour; one of them breaks and hooks */
   { F kx = (x - P(quebra_x)) / 15; q += P(prega_ladeira) * w + 5.f * lento + P(quebra) * expf(-kx * kx) * sst(46, 74, q) * sst(150, 110, q); }
-  f += pregas(0, q, w) * frente * powf(sst(.09f + .0021f * cl(q, 0, 170), .95f, abre), .8f) * sst(2, 26, E);
+  f += pregas(0, q, w) * sst(.10f, .52f, junto) * frente * powf(sst(.09f + .0021f * cl(q, 0, 170), .95f, abre), .8f) * sst(2, 26, E);
   /* behind: fewer and flatter */
   f += .8f * tb(T_prega_costas, q * .8f + 14) * (1 - frente) * sst(.2f, .9f, abre) * sst(0, 24, E);
   /* over the arm: they leave the point of the shoulder like the ribs of a fan */
