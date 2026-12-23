@@ -22,6 +22,15 @@ estilizadas; de *The Witcher 3*, a densidade de vida de uma cidade — desgaste,
    cabeça para baixo, o chão gira com o sol): traz cavidade escura e borda clara (`curv`, `ao` no `texlib.py`).
 6. **Detalhe onde o olho para, calma no resto** (§4).
 7. **Cada povo, uma linguagem** (§2.3). Hedeby (nórdica, mundo pronto `cidade`) é o piloto.
+8. **A referência é o filme dos seis palácios** (D-1217; o dono, 23/12/2026: «Essa é a direção de arte que eu quero. Essa é a
+   direção do projeto»). Vale para tudo o que vem: as casas, o porto, as oficinas, a natureza, a gente, os bichos, as tabuletas.
+   O que o filme tem, e se confere em toda foto nova:
+   - **a arte de cada povo entalhada e pintada de verdade** — relevo com sombra e com a borda gasta, ouro e bronze que refletem o
+     fogo, afresco, mosaico, estuque —, nunca uma figura lisa nem um enfeite que serviria a qualquer povo;
+   - **uma ideia por lugar**, vista da porta: uma peça nobre no fim do eixo, e o resto a leva até ela;
+   - **a luz conta a hora**: o sol que entra pela porta e pelas aberturas, o fogo que acende o ouro à noite, sombra funda e com cor;
+   - **poucas cores fortes, do povo, sobre matéria quente e calma**: a cor cheia está na arte, o chão e as paredes a deixam falar;
+   - **tudo com causa** (o ouro, a lenha, quem está ali), e nada que pareça brinquedo, plástico ou caixa.
 
 ## 2. Cor
 

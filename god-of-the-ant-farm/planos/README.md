@@ -38,6 +38,9 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
   cinco que andam, o cavalo), que esperam o «sim» do dono para as ondas de verdade.
 - **Depois:** G → N → o calendário → o 23.
 
+**A direção de arte está decidida** (o dono, 23/12/2026, vendo o filme dos seis palácios: «Essa é a direção de arte que eu quero. Essa é a
+direção do projeto»): a arte dos palácios é a medida de tudo o que vem — `../arte/BIBLIA.md` §1, o ponto 8; D-1217.
+
 ## Os arquivos
 
 - [`roteiro.md`](roteiro.md) — o roteiro: a linha do brainstorm e a ordem de fazer.
