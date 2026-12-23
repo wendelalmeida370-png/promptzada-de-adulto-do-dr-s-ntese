@@ -63,6 +63,18 @@
     const w = a * armpit * k * sm(0.3, 0.2, d); o[0] += x / d * w; o[2] += (z * 1.2) / d * w;
     if (belly) o[2] += belly * g2(x * 0.7, y - 1.02, 0, 0.16) * sm(-0.02, 0.06, z) * armpit;
   }
+  // a child's trunk (D-1428, L-2816): as wide at the middle as at the chest and the hips — no waist, no chest's V, no shoulders yet —, the belly
+  // a little forward and the back's hollow filled. The grown man's trunk stood under every child's head
+  function menino(o, x, y, z) {
+    if (y < 0.72 || y > 1.62) return; const ax = Math.abs(x); const e = (c, r) => Math.exp(-((y - c) / r) * ((y - c) / r));
+    const d = Math.hypot(x, z * 1.2), lado = ax > 0.17 && y < 1.4 ? sm(0.21, 0.17, ax) : 1; // (not the arms hanging by it)
+    if (d > 1e-4 && d < 0.32) { const w = lado * sm(0.32, 0.22, d) * (0.032 * e(1.1, 0.075) - 0.014 * e(1.3, 0.09) - 0.012 * e(0.9, 0.07)) / d; o[0] += x * w; o[2] += z * 1.2 * w; }
+    o[2] += lado * (0.016 * e(1.03, 0.09) * sm(-0.02, 0.06, z) * g2(x, 0, 0, 0.12) - 0.012 * e(1.33, 0.07) * sm(0.0, 0.07, z) - 0.008 * e(1.1, 0.07) * sm(0.02, -0.05, z) * g2(x, 0, 0, 0.08));
+    // (the shoulders in, the whole arm with them, and a thinner neck)
+    const t = (ax - SH[0]) * AD[0] + (y - SH[1]) * AD[1], q = Math.hypot(ax - SH[0] - AD[0] * t, y - SH[1] - AD[1] * t); const br = ax > 0.12 && q < 0.16 ? sm(0.16, 0.1, q) * sm(-0.1, 0.0, t) * (1 - 0.6 * sm(0.3, 0.6, t)) : 0;
+    o[0] -= Math.sign(x) * Math.max(0.045 * br, 0.045 * sm(0.13, 0.24, ax) * sm(1.24, 1.38, y) * sm(1.6, 1.5, y));
+    limb(o, x, y, z, [0, 1.46, -0.012], [0, 1.545, 0], 0.085, () => -0.011);
+  }
   // the stump of a lost limb: what is past the cut closes in a round end at it
   function stump(o, x, y, z, a, b, at, r0, rFar) {
     const ab0 = b[0] - a[0], ab1 = b[1] - a[1], ab2 = b[2] - a[2], L = Math.hypot(ab0, ab1, ab2), u0 = ab0 / L, u1 = ab1 / L, u2 = ab2 / L;
@@ -103,9 +115,11 @@
     ['bochechas', 'id', (o, x, y, z) => blob(o, x, y, z, [0.055, 1.62, 0.05], 0.03, [0.01, 0, 0.005]), FACEBOX],
     // the face of the years (the identity stays under them: the same person at five and at seventy)
     ['infancia', 'idade', (o, x, y, z) => {
-      const f = faceK(x, y, z) * sm(1.75, 1.7, y); o[0] -= x * 0.12 * f; o[1] -= (y - 1.66) * 0.18 * f + 0.006 * f; o[2] -= (z - 0.04) * 0.1 * f;
+      const f = faceK(x, y, z) * sm(1.75, 1.7, y); o[0] -= x * (0.12 + 0.1 * sm(1.64, 1.58, y)) * f; o[1] -= (y - 1.66) * 0.2 * f + 0.006 * f; o[2] -= (z - 0.04) * 0.1 * f;
+      // (and no bones to be seen: the brow's ridge, the cheekbones and the bridge of the nose back, the hollows under them filled — D-1428)
+      blob(o, x, y, z, BROW, 0.018, [0, 0.001, -0.004]); blob(o, x, y, z, BRIDGE, 0.013, [0, 0, -0.005]); blob(o, x, y, z, [0.066, 1.675, 0.055], 0.018, [-0.003, 0, -0.002]); blob(o, x, y, z, [0.06, 1.635, 0.055], 0.02, [0.004, 0, 0.004]); blob(o, x, y, z, NOSTRIL, 0.009, [-0.003, 0.001, -0.002]);
       const k = headK(y) * sm(1.66, 1.74, y); o[0] += x * 0.05 * k; o[2] += (z + 0.01) * 0.04 * k; o[1] += 0.004 * k;
-      blob(o, x, y, z, [0.05, 1.63, 0.07], 0.022, [0.003, 0, 0.005]); swell(o, x, y, z, TIP, 0.02, -0.3); blob(o, x, y, z, CHIN, 0.02, [0, 0.003, -0.005]); }, HEADBOX],
+      blob(o, x, y, z, [0.05, 1.63, 0.07], 0.022, [0.003, 0, 0.005]); swell(o, x, y, z, TIP, 0.02, -0.38); blob(o, x, y, z, CHIN, 0.02, [0, 0.003, -0.005]); }, HEADBOX],
     ['adolescente', 'idade', (o, x, y, z) => { swell(o, x, y, z, TIP, 0.02, 0.1); blob(o, x, y, z, JAWA, 0.03, [-0.002, 0, 0]); }, FACEBOX],
     ['maduro', 'idade', (o, x, y, z) => { blob(o, x, y, z, [0.03, 1.64, 0.1], 0.012, [0, 0, -0.0015]); blob(o, x, y, z, [0.05, 1.64, 0.07], 0.02, [0, -0.002, 0]); blob(o, x, y, z, [EYE[0], 1.716, 0.1], 0.011, [0, -0.0015, 0]); }, FACEBOX],
     // (22a wave 2, D-637: the skin that gives — the jowls and the chin's fold down, the cheeks down and hollow under the bone, the
@@ -133,6 +147,7 @@
       blob(o, x, y, z, [0.215, 1.43, 0], 0.06, [0.018, 0.006, 0]); blob(o, x, y, z, [0.08, 1.3, 0.1], 0.06, [0.003, 0, 0.016]); blob(o, x, y, z, [0.1, 1.475, -0.02], 0.045, [0.006, 0.009, 0]);
       for (const sd of [1, -1]) { const a = ARM(sd); limb(o, x, y, z, a[0], a[1], 0.09, t => (t < 0.55 ? 0.017 : 0.009)); const l = LEG(sd); limb(o, x, y, z, l[0], l[1], 0.12, t => 0.016 * sm(0.75, 0.3, t) + 0.009 * g2(t - 0.7, 0, 0, 0.12)); } }, BODYBOX],
     ['ombros', 'corpo', (o, x, y, z) => { const ax = Math.abs(x); if (y < 1.0) return; o[0] += Math.sign(x) * 0.027 * sm(0.08, 0.22, ax) * sm(1.2, 1.36, y) * sm(1.6, 1.5, y); }, BODYBOX],
+    ['crianca', 'corpo', (o, x, y, z) => menino(o, x, y, z), BODYBOX],
     ['gestante', 'corpo', (o, x, y, z) => { o[2] += 0.15 * g2(x * 0.85, (y - 1.03) * 0.85, 0, 0.13) * sm(-0.03, 0.07, z); o[1] -= 0.02 * g2(x, y - 0.98, 0, 0.12) * sm(0.0, 0.08, z); }, BODYBOX],
     ['cotoBracoE', 'corpo', (o, x, y, z) => { if (x < 0.15) return; const a = ARM(1); stump(o, x, y, z, a[0], a[1], 0.42, 0.045, 0.13); }, BODYBOX],
     ['cotoBracoD', 'corpo', (o, x, y, z) => { if (x > -0.15) return; const a = ARM(-1); stump(o, x, y, z, a[0], a[1], 0.42, 0.045, 0.13); }, BODYBOX],
@@ -193,18 +208,18 @@
     w[X.bocaLarga] = (zs(P[I.labios]) - zs(P[I.mandibula])) * 0.25 * idK; w[X.testa] = (zs(P[I.cranio]) - zs(P[I.arcada])) * 0.32 * idK;
     w[X.narizPonta] = (zs(P[I.narizPonte]) - zs(P[I.narizLongo])) * 0.25 * idK; w[X.olhosFundos] = (zs(P[I.arcada]) - zs(P[I.olhoTam])) * 0.22 * idK;
     w[X.queixoLargo] = (zs(P[I.mandibula]) - zs(P[I.queixo])) * 0.22 * idK; w[X.bochechas] = (zs(P[I.macas]) + zs(P[I.massa])) * 0.2 * idK;
-    w[X.infancia] = 1 - sm(0, 14, aQ); w[X.adolescente] = sm(11, 15, aQ) * (1 - sm(17, 22, aQ));
+    w[X.infancia] = 1 - sm(0, 14, aQ); w[X.olhoTam] = clamp(w[X.olhoTam] + 0.6 * w[X.infancia], -0.9, 0.9); w[X.adolescente] = sm(11, 15, aQ) * (1 - sm(17, 22, aQ));
     w[X.maduro] = sm(32, 50, aQ); w[X.velho] = sm(52, 74, aQ); w[X.anciao] = sm(72, 90, aQ);
     // (the body: the genes, and a little of the life — never «the rich are fat»: the house plays no part, D-548)
     const grown = sm(10, 18, aQ); const mass = zs(P[I.massa]) * 0.45 - hungry * 0.45, musc = zs(P[I.musculo]) * 0.4 + heavy * 0.35 * grown - (aQ > 65 ? 0.25 : 0);
     w[X.gordo] = clamp(mass, 0, 1.2) * (0.5 + 0.5 * grown); w[X.magro] = clamp(-mass, 0, 1) * (0.5 + 0.5 * grown);
-    w[X.musculo] = clamp(musc, -0.4, 1.1) * grown * (v.g === 'f' ? 0.75 : 1); w[X.ombros] = zs(P[I.ombros]) * 0.4 * grown;
+    w[X.musculo] = clamp(musc, -0.4, 1.1) * grown * (v.g === 'f' ? 0.75 : 1); w[X.ombros] = zs(P[I.ombros]) * 0.4 * grown; w[X.crianca] = 1 - sm(11, 18, aQ);
     // (a pregnancy: the belly grows over its half-day — 0.55 of a day, villagers.js)
     w[X.gestante] = preg ? clamp(1 - Math.ceil(preg / 8) * 8 / ((G.DAY_LEN || 200) * 0.55), 0, 1) * 0.85 + 0.15 : 0;
     // (a limb lost: the stump, only where the world has the cause — v.lost; which leg, by the id, as the god's view draws it)
     if (lost) { if (lost.armL) w[X.cotoBracoE] = 1; if (lost.armR) w[X.cotoBracoD] = 1; if (lost.leg) w[(v.id || 0) % 2 ? X.cotoPernaD : X.cotoPernaE] = 1; }
     // (the hair's kind — 0 straight, 1 wavy, 2 curly, 3 tight curls —, how early it goes from the temples, how thick the beard)
-    o.paint = [clamp((P[I.sardas] - 0.45) / 0.35, 0, 1), clamp(P[I.sobrancelha], 0, 1)]; // (the freckles, the brows' weight: the paint of the genes)
+    o.paint = [clamp((P[I.sardas] - 0.45) / 0.35, 0, 1), clamp(P[I.sobrancelha], 0, 1) * (1 - 0.7 * w[X.infancia])]; // (the freckles, the brows' weight: the paint of the genes)
     const tx = P[I.cabeloTextura]; o.tex = tx < 0.42 ? 0 : tx < 0.52 ? 1 : tx < 0.62 ? 2 : 3; o.calv = zs(P[I.calvicie]); o.barba = zs(P[I.barbaDens]);
     // (the grey of the years, D-635: from the age the gene says — a spread either way is eight years —, salt and pepper and then
     // white over twenty-two years; by whole years, as the look is kept)

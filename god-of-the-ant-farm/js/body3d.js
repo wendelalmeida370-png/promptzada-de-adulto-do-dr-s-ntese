@@ -23,6 +23,10 @@
   const MAXR = 96; // (rows: People3D's MAX — the bodies drawn whole, the living and the dead)
   let D = null, NB = 0, PB = 0, TW = 0, buf = null, tex = null, mat = null, depth = null, TU = null, JIDX = null;
   B3.rim = { value: 0.2 }; // (the edge light's strength: People3D sets it from the sky of the hour)
+  // the skin in the light (D-1426, L-2813): how much the eye takes the colour of the light for the light and not for the skin (0 all of it
+  // paints the skin, 1 none) · the blood near the surface · the sheen of the skin's own oil · how
+  // much of the genes' chroma is painted: the picture's own curve and grade give the rest back (measured: qa/visual/gente-luz.js pele)
+  B3.pele = { value: { x: 0.45, y: 1, z: 1, w: 0.72 } };
   // (the body the player lives in, in a weave of holes when the eye comes near its head — a stair, a loft, a gap: G.Cam3D.bodyFade,
   // D-736 —: its row, found by its look in B3.put, and how much of it goes. Only seen: the shadow keeps the whole body)
   B3.fadeRow = { value: -10 }; B3.fade = { value: 0 };
@@ -31,10 +35,10 @@
   const FACE_BONES = ['jaw', 'lidUL', 'lidUR', 'lidLL', 'lidLR'];
   let FB = null, FOFF = null; const FR = [];
   let inv = null; // the bones' inverse bind matrices (the rig in its bind pose, inverted)
-  const WT = 49, NW = 12; // (22a) the shape's weights: one a target of G.Feicao.ALVOS, four a texel, from 49
+  const WT = 49, NW = 13, PT = (NW - 1) * 4; // (22a) the shape's weights: one a target of G.Feicao.ALVOS, four a texel, from 49; the last texel (PT) the paint of the genes
   const NP = WT + NW; // texels of params and colours a row (20), the cloth's state and the joints it is kept off (20), more of the face (1), the buttocks (2),
   // (22a) the face's bones as turned and the girth (43: the upper lid, the lower lid, the jaw, how wide the body is to its cloth), the face's
-  // channels (44–48, G.Rosto's order), the shape's weights (49–60)
+  // channels (44–48, G.Rosto's order), the shape's weights (49–61)
   B3.MAXR = MAXR;
   // (the joints a cape and a skirt are kept off, in the order of their texels from 22: the hips and the neck — the trunk's
   // axis —, the chest's side and front axes, then shoulder, elbow, wrist of each arm, hip, knee, ankle of each leg)
@@ -70,20 +74,32 @@
 uniform highp sampler2D uBody; uniform highp sampler2D uMorph; uniform highp sampler2D uMorphH;
 attribute vec4 aBone; attribute vec4 aWt; attribute float aRow; attribute float aZone; attribute float aAO; attribute vec2 aMorph;
 ivec2 b3mi(int i) { return ivec2(i - (i / B3_MW) * B3_MW, i / B3_MW); }
-float b3mw(vec4 w4, int j) { return j == 0 ? w4.x : j == 1 ? w4.y : j == 2 ? w4.z : w4.w; }
+// (what a shape does to the light, D-1426, L-2812: each target's turn of the normal rides in the half float its displacement left
+// empty — two numbers on the plane across the point's own normal, as many steps each as a half has bits for, the size of the step in
+// the target's header —, read with the displacement: no picture more, no reading more)
+vec2 b3dn = vec2(0.0);
+vec2 b3unp(float f) { uint u = packHalf2x16(vec2(f, 0.0)) & 0xFFFFu; int c = int(u & 0x7FFFu) - 1024 + ((u & 0x8000u) != 0u ? B3_NHALF : 0); int a = c / B3_NQ; return vec2(float(a), float(c - a * B3_NQ)) - float(B3_NQ / 2); }
 vec3 b3morph(vec3 p, int k0, int k1) {
   if (aMorph.x < 0.0) return p;
   int row = int(aRow + 0.5), base = int(aMorph.x + 0.5); vec3 d = vec3(0.0);
-  for (int k = k0; k < k1; k++) {
-    float w = b3mw(texelFetch(uBody, ivec2(PB + B3_WT + k / 4, row), 0), k - (k / 4) * 4);
-    if (abs(w) < 0.002) continue;
-    vec4 h = texelFetch(uMorphH, b3mi(base + k), 0); // (the headers, whole numbers: full floats; the runs, half floats — D-642)
-    float i = aMorph.y - h.y;
-    if (h.x < 0.0 || i < -0.5 || i > h.z - 0.5) continue;
-    d += w * texelFetch(uMorph, b3mi(int(h.x + i + 0.5)), 0).xyz;
+  for (int t = k0 / 4; t * 4 < k1; t++) { // (the weights four at a reading)
+    vec4 w4 = texelFetch(uBody, ivec2(PB + B3_WT + t, row), 0); if (dot(abs(w4), vec4(1.0)) < 0.002) continue;
+    for (int j = 0; j < 4; j++) { int k = t * 4 + j; float w = w4[j];
+      if (abs(w) < 0.002 || k < k0 || k >= k1) continue;
+      vec4 h = texelFetch(uMorphH, b3mi(base + k), 0); // (the headers, whole numbers: full floats; the runs, half floats — D-642)
+      float i = aMorph.y - h.y;
+      if (h.x < 0.0 || i < -0.5 || i > h.z - 0.5) continue;
+      vec4 q = texelFetch(uMorph, b3mi(int(h.x + i + 0.5)), 0); d += w * q.xyz;
+#ifdef B3_LUZ
+      if (h.w > 0.0) b3dn += (w * h.w) * b3unp(q.w);
+#endif
+    }
   }
   return p + d;
 }
+// (the normal of the shaped surface: the modelled one, turned on the plane across it — the same two axes the table was made with)
+vec3 b3nor(vec3 n) { n = normalize(n); float s = n.z >= 0.0 ? 1.0 : -1.0, a = -1.0 / (s + n.z), b = n.x * n.y * a;
+  return normalize(n + vec3(1.0 + s * n.x * n.x * a, s * b, -s * n.x) * b3dn.x + vec3(b, s + n.y * n.y * a, -n.y) * b3dn.y); }
 vec3 b3U; // (the point's own up as its bones carry it — a skirt's panel lifted with the thighs: what hangs from it)
 void b3skin(in vec3 p, in vec3 n, out vec3 P, out vec3 N) {
   int row = int(aRow + 0.5); vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0);
@@ -96,7 +112,10 @@ void b3skin(in vec3 p, in vec3 n, out vec3 P, out vec3 N) {
     vec4 m0 = texelFetch(uBody, ivec2(b, row), 0), m1 = texelFetch(uBody, ivec2(b + 1, row), 0), m2 = texelFetch(uBody, ivec2(b + 2, row), 0);
     if (cuK > 0.0 && bi < B3_CHEST) { m0 = mix(m0, c0, cuK); m1 = mix(m1, c1, cuK); m2 = mix(m2, c2, cuK); }
     r0 += w * m0; r1 += w * m1; r2 += w * m2; } }
-  vec4 q = vec4(p, 1.0); P = vec3(dot(r0, q), dot(r1, q), dot(r2, q)); N = vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n)); b3U = vec3(r0.y, r1.y, r2.y);
+  vec4 q = vec4(p, 1.0); P = vec3(dot(r0, q), dot(r1, q), dot(r2, q)); 
+  // (the normal turns with the bones, whatever they stretch: a child's short legs, a bent elbow — the blended frame's own cofactors, never
+  // the frame itself, that leans a normal the wrong way where it squeezes: rule 863)
+  N = vec3(dot(cross(r1.xyz, r2.xyz), n), dot(cross(r2.xyz, r0.xyz), n), dot(cross(r0.xyz, r1.xyz), n)); b3U = vec3(r0.y, r1.y, r2.y);
   // (and the thigh raised under it — sitting, crouching, the knee driven up — goes under its edge: a point of the leg or the
   // hips that the bend brings above the edge, inside the cuirass' foot, is kept just under it, eased out beyond the foot: D-351)
   int b0 = int(aBone[0] + 0.5);
@@ -234,7 +253,7 @@ vec3 b3eye(vec3 skin, bool lidded) {
   float aw = fwidth(a) * 1.5 + 0.004;
   vec3 iris = b3T(11).rgb;
   // (the white, a little grey toward its corners and under the upper lid's shadow)
-  vec3 c = mix(vec3(0.93, 0.91, 0.87), vec3(0.7, 0.66, 0.62), smoothstep(0.25, -0.55, d.y) * 0.8 + smoothstep(0.3, 0.75, abs(d.x)) * 0.35);
+  vec3 c = mix(vec3(0.62, 0.59, 0.55), vec3(0.4, 0.35, 0.32), smoothstep(0.25, -0.55, d.y) * 0.6 + smoothstep(0.25, 0.75, abs(d.x)) * 0.6); // (never white: a white one stares — L-2815)
   // (the iris: a dark ring at its edge, brighter toward the middle and below, where the light comes through it; fine
   // streaks round the pupil, only when close enough to see them; the pupil)
   float ir = smoothstep(0.809 - aw, 0.809 + aw, a); // (stylised, D-558: 1.1× a real one — it reads at a distance, and the eye stays calm)
@@ -252,13 +271,17 @@ vec3 b3eye(vec3 skin, bool lidded) {
   float lid = max(smoothstep(up - e, up + e, d.y), smoothstep(lo + e, lo - e, d.y));
   float lash = smoothstep(up - 0.2 - e, up - 0.03, d.y) * (0.75 + 0.25 * smoothstep(-0.2, 0.6, outer));
   if (lidded) { vec4 fb = b3T(43); up = sin(B3_LIDU - fb.x); lid = 0.0; lash = 0.0; } // (the lids are of their own: only their shadow here, where the upper one is)
-  c *= 1.0 - 0.3 * smoothstep(up - 0.3, up - 0.02, d.y); // (the upper lid's shadow on the eye)
+  c *= 1.0 - 0.55 * smoothstep(up - 0.5, up - 0.03, d.y); // (the upper lid's shadow on the eye)
   vec3 lidc = skin * 0.84;
   c = mix(c, vec3(0.05, 0.035, 0.03), lash * (1.0 - lid) * 0.92);
   vec4 chC = b3T(B3_CH_CRY_T); float cry = clamp(chC[B3_CH_CRY_C], 0.0, 1.0); gl = min(1.0, gl * (1.0 + cry * 1.5) + cry * 0.15 * smoothstep(-0.2, -0.6, d.y)); // (22a: the wet eye — the tears in its lower rim)
   c = mix(c, vec3(1.0), gl * (1.0 - lid) * 0.85); b3gl = gl * (1.0 - lid) * (1.0 - lash * 0.7);
   return mix(c, lidc * (1.0 - 0.25 * smoothstep(up + 0.25, up + e, d.y)), lid); // (the lid darker at its edge: its crease)
 }
+// the blood near the surface: the nose's tip, the ears, the knuckles, the knees and the elbows — redder and no darker, on every skin as much
+// as its own colour lets it be seen
+float b3g(float x) { return exp(-x * x); }
+vec3 b3sangue(vec3 c, float k) { vec3 w = c * vec3(1.14, 0.9, 0.95); float l = dot(c, vec3(0.3, 0.59, 0.11)); w *= l / max(dot(w, vec3(0.3, 0.59, 0.11)), 1e-4); return mix(c, w, clamp(k * uPele.y, 0.0, 1.0)); }
 // the face: brows, lips, the mouth (open, smiling, laughing, shouting), the cheeks. Its moods: texel 1 (smile, brows up,
 // anger, blush) and 40 (grief, eyes wide, eyes smiling, the jaw open)
 vec3 b3face(vec3 p, vec3 skin) {
@@ -269,7 +292,7 @@ vec3 b3face(vec3 p, vec3 skin) {
     float bx = ax + m.z * 0.0035;
     float u = clamp((bx - 0.016) / 0.054, 0.0, 1.0);
     float yc = 1.734 + 0.005 * sin(u * 3.1416) + u * 0.0015 + m.y * (0.008 + 0.004 * (1.0 - u)) - m.z * 0.009 * (1.0 - u) + x.x * (0.008 * (1.0 - u) - 0.004 * u);
-    vec4 pp = b3T(B3_WT + 11); // (22a: the paint of the genes — the freckles, the brows' weight — at the shape's spare slots)
+    vec4 pp = b3T(B3_WT + ${NW - 1}); // (22a: the paint of the genes — the freckles, the brows' weight — at the shape's spare slots)
     // (22a: a shape, not stripes — full at the head, thinning to a point at the tail; up close, hairs: each strand of its own
     // slant, length and shade, slanting out and up as brows grow — a hash on the strand, the same every frame; far off, the shape)
     float th = mix(0.0062, 0.0016, smoothstep(0.35, 1.0, u)) * (0.75 + 0.5 * pp.y) * (0.8 + 0.2 * smoothstep(0.0, 0.12, u));
@@ -310,7 +333,7 @@ vec3 b3face(vec3 p, vec3 skin) {
     float ch = length(vec2(ax - 0.052, (p.y - 1.652) * 1.25)) / 0.03; float lum0 = dot(c, vec3(0.3, 0.59, 0.11));
     vec3 warm = c * vec3(1.1, 0.93, 0.9); warm *= lum0 / max(dot(warm, vec3(0.3, 0.59, 0.11)), 1e-4);
     c = mix(c, warm, (1.0 - smoothstep(0.0, 1.0, ch)) * min(0.1 + m.w, 1.0) * (0.35 + 0.65 * smoothstep(0.12, 0.5, lum0)));
-    float nz = length(vec2(ax / 0.016, (p.y - 1.662) / 0.02)); c = mix(c, c * vec3(1.05, 0.88, 0.86), (1.0 - smoothstep(0.35, 1.0, nz)) * 0.4 * step(0.1, p.z)); // (the nose's tip)
+    float nz = length(vec2(ax / 0.016, (p.y - 1.662) / 0.02)); c = b3sangue(c, (1.0 - smoothstep(0.0, 1.15, nz)) * 0.6 * step(0.09, p.z)); // (the nose's tip)
     c *= 1.0 + 0.05 * x.z * (1.0 - smoothstep(0.2, 1.1, ch));
     // (22a, D-555: the years on the face — the lines of the forehead, the crow's feet at the eyes' outer corners, the fold from the
     // nose to the mouth —, as the shape's weights of the years have them; only where they can be seen, never shimmering far off)
@@ -350,15 +373,16 @@ vec3 b3face(vec3 p, vec3 skin) {
     if (yrs > 0.4 && fine > 0.0 && p.y > 1.62 && p.y < 1.79 && ax < 0.075) {
       vec2 q2 = vec2(p.x, p.y) * 150.0; vec2 c2 = floor(q2); float r2 = fract(sin(dot(c2, vec2(39.346, 11.135))) * 24634.6345);
       float sp2 = (1.0 - smoothstep(0.25, 0.42, length(fract(q2) - 0.5))) * step(0.93 - (yrs - 0.4) * 0.12, r2);
-      c = mix(c, c * vec3(0.8, 0.68, 0.55), sp2 * fine * 0.55);
+      c = mix(c, c * vec3(0.8, 0.68, 0.55), sp2 * fine * 0.35);
     }
   }
+  c = b3sangue(c, smoothstep(0.066, 0.078, ax) * smoothstep(1.625, 1.64, p.y) * smoothstep(1.73, 1.712, p.y) * smoothstep(0.03, 0.012, p.z) * smoothstep(-0.05, -0.03, p.z)); // (the ears)
   return c;
 }
 // (22a) the face's own parts: the lids — the skin of the eye's, a little darker toward the rim and in the fold —, the rims of
 // lashes (the upper one dark, the lower one softer), the dark of the mouth, the teeth, the tongue
 vec3 b3face2(vec3 p, vec3 skin) {
-  if (vZoneI == 22) { b3sk = 1.0; return skin * vec3(0.95, 0.9, 0.88); }
+  if (vZoneI == 22) { b3sk = 1.0; return b3sangue(skin, 0.35) * 0.8; }
   if (vZoneI == 28) return p.y > B3_EYEY ? vec3(0.05, 0.035, 0.03) : mix(skin * 0.5, vec3(0.08, 0.05, 0.04), 0.4);
   if (vZoneI == 23) return vec3(0.17, 0.045, 0.05);
   if (vZoneI == 24) return vec3(0.86, 0.83, 0.76);
@@ -435,7 +459,7 @@ vec3 b3piece(vec3 p) {
   return b3T(16).rgb * b3weave(p);
 }
 vec3 b3paint() {
-  vec3 p = vBind; vec3 skin = b3T(4).rgb * vec3(1.0, 0.93, 0.87); // (warm: a pale skin read white under the sun)
+  vec3 p = vBind; vec3 skin = b3T(4).rgb; skin = max(mix(vec3(dot(skin, vec3(0.2126, 0.7152, 0.0722))), skin, uPele.w), 0.0) * vec3(1.02, 0.99, 1.0); // (the genes' own colour: what it was multiplied by, warm, made of every skin under the sun an orange — L-2813)
   vec4 chP = b3T(B3_CH_PALE_T); float pale = chP[B3_CH_PALE_C]; skin = mix(skin, vec3(dot(skin, vec3(0.3, 0.59, 0.11))) * vec3(0.95, 0.97, 1.02), clamp(pale, 0.0, 1.0) * 0.45); // (22a: the colour gone in sickness and terror)
   if (vZoneI == 1 || vZoneI == 2) return b3eye(skin, false);
   if (vZoneI == 26 || vZoneI == 27) return b3eye(skin, true);
@@ -447,14 +471,14 @@ vec3 b3paint() {
   // the neckline: low in front, at the base of the neck behind
   // (the head and the neck: above the neckline, within the neck — the shoulders round it are the tunic's)
   float neckY = 1.486 - (0.03 + A.y) * smoothstep(0.0, 0.07, p.z); float rn = length(vec2(p.x, p.z + 0.008));
-  if (p.y > 1.565 || (p.y > neckY && rn < 0.07 + A.y * 0.9)) { b3sk = 1.0; return b3face(p, skin); }
+  if (p.y > 1.565 || (p.y > 1.53 && rn < 0.15) || (p.y > neckY && rn < 0.07 + A.y * 0.9)) // (under the chin too: the collar's band was painted there, on everyone — L-2817)
+    { b3sk = 1.0; return b3face(p, skin); }
   // the arms, as modelled (open from the body by the bind's roll): how far down the arm, how far from its axis
   vec3 S = vec3(sd * 0.235, 1.44, 0.0); vec3 Dd = vec3(sd * B3_SR, -B3_CR, 0.0);
   vec3 ap = p - S; float t = dot(ap, Dd); float rad = length(ap - Dd * t);
   bool bare = St.x > 0.5;
   if (t > 0.03 && rad < 0.11) {
-    if (t > 0.585 || t > A.x) { b3sk = 1.0; return skin; }
-    if (bare) { b3sk = 1.0; return skin; }
+    if (t > 0.585 || t > A.x || bare) { b3sk = 1.0; return b3sangue(skin, smoothstep(0.66, 0.68, t) * 0.75 + 0.5 * b3g((t - 0.3) / 0.03) * step(ap.z, 0.0)); } // (the knuckles and the fingers, the elbow)
     vec3 c = cloth; float tb = (A.x - t) / 0.022; b3fk = 1.0;
     if (tb < 1.0 && A.x < 0.58) c = b3band(trim, atan(ap.z, dot(ap, vec3(sd * B3_CR, B3_SR, 0.0))) * 1.9, tb, St.y);
     return c;
@@ -463,7 +487,7 @@ vec3 b3paint() {
   float bY = Bc.x, bH = Bc.y;
   if (p.y > 0.79) {
     vec3 c = cloth;
-    if (bare) { c = skin; if (St.x > 1.5) { float cr = length(vec2(p.x, (p.y - 1.47) * 1.25)); if (p.z > 0.0 && cr < 0.135 && cr > 0.055) c = mix(trim, b3T(14).rgb, step(0.5, fract(cr * 38.0))); } }
+    if (bare) { c = skin; b3sk = 1.0; if (St.x > 1.5) { float cr = length(vec2(p.x, (p.y - 1.47) * 1.25)); if (p.z > 0.0 && cr < 0.135 && cr > 0.055) c = mix(trim, b3T(14).rgb, step(0.5, fract(cr * 38.0))); } }
     // (the neckline's band)
     float nb = max((neckY - p.y) / 0.016, (rn - 0.07 - A.y * 0.9) / 0.016); if (!bare && p.y > neckY - 0.016 && rn < 0.086 + A.y * 0.9 && nb < 1.0) c = b3band(trim, atan(p.x, p.z) * 4.0, clamp(nb, 0.0, 1.0), St.y);
     if (Bc.z > 0.5 && Bc.z < 1.5 && p.y < 1.385 && abs(p.x) < 0.2) {
@@ -493,54 +517,74 @@ vec3 b3paint() {
   // cloth lets through shows as the cloth —; then trousers (wrapped below the knee in the north) down to the boots; the
   // feet: shoes, sandals or bare
   if (St.w > 0.5 && p.y > (St.w > 1.5 ? B3_HEML : B3_HEMC) + 0.03) { b3fk = 1.0; return b3skirtc(p); }
-  vec3 c = A.w > 0.5 ? b3cl(b3T(7).rgb, 1.0, p) : skin; b3fk = A.w > 0.5 ? 1.0 : 0.0;
+  vec3 c = A.w > 0.5 ? b3cl(b3T(7).rgb, 1.0, p) : b3sangue(skin, 0.6 * b3g((p.y - 0.49) / 0.035) * step(0.0, p.z)); b3fk = A.w > 0.5 ? 1.0 : 0.0; b3sk = 1.0 - b3fk;
   if (A.w > 1.5 && p.y < 0.43 && p.y > A.z) { float lx = p.x - sd * 0.095; float ang = atan(p.z, lx); float w = fract(p.y * 34.0 + ang * 0.42); c = mix(trim * 0.85, trim * 1.1, step(0.5, w)) * (0.86 + 0.14 * smoothstep(0.0, 0.18, abs(w - 0.5))); }
   if (p.y < A.z) {
-    vec3 bt = b3cl(b3T(8).rgb, 3.0, p); c = bt; b3fk = 1.0;
+    vec3 bt = b3cl(b3T(8).rgb, 3.0, p); c = bt; b3fk = 1.0; b3sk = 0.0;
     if (A.z > 0.12 && A.z - p.y < 0.018) c = bt * 1.18; // (the boot's cuff)
   }
   if (p.y < 0.095) {
-    if (St.z > 1.5) { c = skin; float sl = step(p.y, 0.012) + step(abs(p.y - 0.045), 0.006) + step(abs(p.y - 0.085), 0.006); c = mix(c, b3T(8).rgb, clamp(sl, 0.0, 1.0)); }
-    else if (St.z > 0.5) c = skin;
-    else c = b3T(8).rgb;
+    if (St.z > 1.5) { c = skin; b3sk = 1.0; float sl = step(p.y, 0.012) + step(abs(p.y - 0.045), 0.006) + step(abs(p.y - 0.085), 0.006); c = mix(c, b3T(8).rgb, clamp(sl, 0.0, 1.0)); }
+    else if (St.z > 0.5) { c = skin; b3sk = 1.0; }
+    else { c = b3T(8).rgb; b3sk = 0.0; }
     if (p.y < 0.008 && St.z < 0.5) c *= 0.55; // (the sole)
   }
   return c;
 }
 `;
+  // the shade of the houses, the trees and the others on a body, never its own (D-1427, L-2814): its picture of the sun has five to eight
+  // centimetres a texel — a nose, a brim, a leg drew themselves on it in blocks —, so the point looked for in it is taken toward the sun
+  // as far as the body could still be in its own way: its half breadth over the slant of the light, or what of it is higher than the
+  // point. A house is metres thick that way: its shade is whole up to the wall
+  B3.sombra = (meia, acima) => `#include <shadowmap_vertex>
+          #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+          { mat4 gM = directionalShadowMatrix[ 0 ]; vec3 gz = vec3(gM[0].z, gM[1].z, gM[2].z); float gl = max(length(gz), 1e-6);
+            vDirectionalShadowCoord[ 0 ].z -= gl * min((${meia}) / max(length(gz.xz) / gl, 0.3), max(${acima}, 0.0) / max(abs(gz.y) / gl, 0.2) + 0.15); }
+          #endif`;
   function shaders() {
     const hem = D.hem || { saiaC: 0.5, saiaL: 0.12, cape: 0.55 };
     const fd = D.face || { lid: [0.6109, 0.6632, 1.117], eyes: [[0.037, 1.7036, 0.089]] };
     const Fe = G.Feicao, NTs = Fe && Fe.NT ? Fe.NT : 0, KB = Fe && Fe.KIND ? Fe.KIND.corpo : [0, 0];
     const RX = G.Rosto ? G.Rosto.IDX : { cry: 16, pale: 19 }; const chi = k => '#define B3_CH_' + k.toUpperCase() + '_T ' + (44 + (RX[k] >> 2)) + '\n#define B3_CH_' + k.toUpperCase() + '_C ' + (RX[k] & 3) + '\n';
-    const pb = chi('cry') + chi('pale') + chi('sweat') + '#define PB ' + PB + '\n#define B3_WT ' + WT + '\n#define B3_MW ' + MW + '\n#define B3_NT ' + NTs + '\n#define B3_K0 ' + KB[0] + '\n#define B3_K1 ' + KB[1] + '\n#define B3_LIDU ' + fd.lid[0].toFixed(5) + '\n#define B3_EYEY ' + fd.eyes[0][1].toFixed(5) + '\n#define B3_CHEST ' + B3.CHEST + '\n#define B3_THL ' + D.bones.indexOf('thL') + '\n#define B3_THR ' + D.bones.indexOf('thR') + '\n#define B3_HPL ' + D.bones.indexOf('hpHL') + '\n#define B3_HPR ' + D.bones.indexOf('hpHR') + '\n#define B3_SR ' + Math.sin(D.roll).toFixed(6) + '\n#define B3_CR ' + Math.cos(D.roll).toFixed(6) + '\n#define B3_HEMC ' + hem.saiaC.toFixed(4) + '\n#define B3_HEML ' + hem.saiaL.toFixed(4) + '\n#define B3_HEMK ' + hem.cape.toFixed(4) + '\n';
+    const pb = chi('cry') + chi('pale') + chi('sweat') + '#define PB ' + PB + '\n#define B3_WT ' + WT + '\n#define B3_MW ' + MW + '\n#define B3_NQ ' + NQ + '\n#define B3_NHALF ' + NHALF + '\n#define B3_NT ' + NTs + '\n#define B3_K0 ' + KB[0] + '\n#define B3_K1 ' + KB[1] + '\n#define B3_LIDU ' + fd.lid[0].toFixed(5) + '\n#define B3_EYEY ' + fd.eyes[0][1].toFixed(5) + '\n#define B3_CHEST ' + B3.CHEST + '\n#define B3_THL ' + D.bones.indexOf('thL') + '\n#define B3_THR ' + D.bones.indexOf('thR') + '\n#define B3_HPL ' + D.bones.indexOf('hpHL') + '\n#define B3_HPR ' + D.bones.indexOf('hpHR') + '\n#define B3_SR ' + Math.sin(D.roll).toFixed(6) + '\n#define B3_CR ' + Math.cos(D.roll).toFixed(6) + '\n#define B3_HEMC ' + hem.saiaC.toFixed(4) + '\n#define B3_HEML ' + hem.saiaL.toFixed(4) + '\n#define B3_HEMK ' + hem.cape.toFixed(4) + '\n';
     const TEX = !!(G.Ground3D && G.Ground3D.texGLSL && G.Ground3D.U3 && G.TEX3D && G.TEX3D.wool && G.TEX3D.linen && G.TEX3D.leather); // (the materials' stack, where the 3D has it)
     mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     mat.onBeforeCompile = sh => {
       sh.uniforms.uBody = B3.U; sh.uniforms.uMorph = B3.U2; sh.uniforms.uMorphH = B3.U3; sh.uniforms.uTime = TU.time; sh.uniforms.uWind = TU.wind; sh.uniforms.uRim = B3.rim;
-      sh.uniforms.uFadeRow = B3.fadeRow; sh.uniforms.uFade = B3.fade;
+      sh.uniforms.uFadeRow = B3.fadeRow; sh.uniforms.uFade = B3.fade; sh.uniforms.uPele = B3.pele;
       if (TEX) Object.assign(sh.uniforms, G.Ground3D.U3());
-      sh.vertexShader = pb + SKIN + CLOTH + VARY + sh.vertexShader
-        .replace('#include <beginnormal_vertex>', `vec3 b3P, b3N; b3skin(b3morph(position, 0, B3_NT), normal, b3P, b3N);
+      sh.vertexShader = pb + '#define B3_LUZ\n' + SKIN + CLOTH + VARY + sh.vertexShader
+        .replace('#include <beginnormal_vertex>', `vec3 b3P, b3N; vec3 b3Q = b3morph(position, 0, B3_NT); b3skin(b3Q, b3nor(normal), b3P, b3N);
           vec3 objectNormal = b3N;
           #ifdef USE_TANGENT
           vec3 objectTangent = vec3( tangent.xyz );
           #endif
           vBind = position; vBindN = normal; vAO = aAO; vRowI = int(aRow + 0.5); vZoneI = int(aZone + 0.5);`)
-        .replace('#include <begin_vertex>', 'vec3 transformed = b3cloth(b3P, position);');
+        .replace('#include <begin_vertex>', 'vec3 transformed = b3cloth(b3P, position);')
+        .replace('#include <shadowmap_vertex>', B3.sombra('0.3', '1.78 - position.y'));
       // (22a, D-553: the skin's warm edge of the shade — narrow and faint: wider and at 0.2 it read as rouge on a pale cheek a few
       // steps off, the first photos; and less red: even at 0.08 the second sheet kept a blush on the pale cheeks)
-      const LC = THREE.ShaderChunk.lights_lambert_pars_fragment, LA = 'vec3 irradiance = dotNL * directLight.color;';
-      const LIGHT = LC.indexOf(LA) >= 0 ? LC.replace(LA, LA + '\n\tfloat b3nl = dot( geometryNormal, directLight.direction );\n\treflectedLight.directDiffuse += directLight.color * material.diffuseColor * vec3( 1.0, 0.68, 0.52 ) * ( b3sk * 0.05 * smoothstep( -0.35, 0.02, b3nl ) * ( 1.0 - smoothstep( 0.02, 0.35, b3nl ) ) );\n\tif ( b3sw > 0.0 ) { vec3 b3h = normalize( directLight.direction + geometryViewDir ); reflectedLight.directDiffuse += directLight.color * ( b3sw * 0.45 * pow( max( dot( geometryNormal, b3h ), 0.0 ), 36.0 ) ); }') : LC;
-      sh.fragmentShader = pb + (TEX ? G.Ground3D.texGLSL() : '#define B3_NOTEX\n') + 'uniform highp sampler2D uBody; uniform float uRim; uniform float uFadeRow; uniform float uFade;\n' + VARY + PAINT + sh.fragmentShader.replace('#include <lights_lambert_pars_fragment>', LIGHT)
+      // (and of the light's colour the skin takes a share only — the eye knows a face by a fire for a face: under the sun, a hearth and
+      // the moon it stays human, never an orange nor a blue, L-2813 —; its own oil shines, broad and without colour, more to be seen the
+      // deeper the skin: what keeps a deep one alive, never grey)
+      const LC = THREE.ShaderChunk.lights_lambert_pars_fragment, LA = 'vec3 irradiance = dotNL * directLight.color;', LB = 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );';
+      if (LC.indexOf(LA) < 0 || LC.indexOf(LB) < 0) console.warn('3D: a luz do three.js mudou — a pele fica sem a sua');
+      const LIGHT = 'vec3 b3olho(vec3 c) { return mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), uPele.x * b3sk); }\n' + LC.replace(LA, `vec3 irradiance = dotNL * b3olho( directLight.color );
+	float b3nl = dot( geometryNormal, directLight.direction );
+	reflectedLight.directDiffuse += directLight.color * material.diffuseColor * vec3( 1.0, 0.68, 0.52 ) * ( b3sk * 0.05 * smoothstep( -0.35, 0.02, b3nl ) * ( 1.0 - smoothstep( 0.02, 0.35, b3nl ) ) );
+	if ( b3sk > 0.0 ) { float b3hn = max( dot( geometryNormal, normalize( directLight.direction + geometryViewDir ) ), 0.0 );
+		reflectedLight.directDiffuse += b3olho( directLight.color ) * ( dotNL * uPele.z * b3sk * ( 0.012 * pow( b3hn, 9.0 ) + 0.02 * pow( b3hn, 34.0 ) ) );
+		if ( b3sw > 0.0 ) reflectedLight.directDiffuse += directLight.color * ( b3sw * 0.45 * pow( b3hn, 36.0 ) ); }`)
+        .replace(LB, 'reflectedLight.indirectDiffuse += b3olho( irradiance ) * BRDF_Lambert( material.diffuseColor );');
+      sh.fragmentShader = pb + (TEX ? G.Ground3D.texGLSL() : '#define B3_NOTEX\n') + 'uniform highp sampler2D uBody; uniform float uRim; uniform float uFadeRow; uniform float uFade; uniform vec4 uPele;\n' + VARY + PAINT + sh.fragmentShader.replace('#include <lights_lambert_pars_fragment>', LIGHT)
         // (the weave: a hole where the screen's noise is under the fade — the same pixels from frame to frame, no shimmer)
         .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (uFade > 0.0 && float(vRowI) == uFadeRow && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) < uFade * 0.85) discard;\n')
-        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = b3paint(); diffuseColor.rgb *= mix(1.0, max(vAO, b3fk > 0.5 ? 0.8 : 0.6), 0.75);\n  vec4 b3chS = b3T(B3_CH_SWEAT_T); b3sw = b3sk * clamp(b3chS[B3_CH_SWEAT_C], 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.06 * b3sw;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = b3paint(); diffuseColor.rgb *= mix(1.0, max(vAO, b3fk > 0.5 ? 0.8 : 0.6), b3sk > 0.0 ? 0.45 : 0.75); // (less on the skin: the hollows of the modelled head, the same on every face)\n  vec4 b3chS = b3T(B3_CH_SWEAT_T); b3sw = b3sk * clamp(b3chS[B3_CH_SWEAT_C], 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.06 * b3sw;')
         // (a soft light on the edges, as the old figures had: the people read against the ground — as bright as the sky of
         // the hour: at night it does not glow)
         .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim + vec3(0.92, 0.94, 1.0) * b3gl * 0.45;\n#include <opaque_fragment>');
     };
-    mat.customProgramCacheKey = () => 'body3d-v10';
+    mat.customProgramCacheKey = () => 'body3d-v12';
     depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     depth.onBeforeCompile = sh => {
       sh.uniforms.uBody = B3.U; sh.uniforms.uTime = TU.time; sh.uniforms.uWind = TU.wind;
@@ -549,7 +593,7 @@ vec3 b3paint() {
       // the face, whose blocks of the shadow map read as dark stains on the cheeks and the chin; the head still shades the world)
       sh.vertexShader = pb + SKIN + CLOTH + sh.vertexShader.replace('#include <begin_vertex>', 'vec3 b3q = b3morph(position, B3_K0, B3_K1); if (position.y > 1.55 && position.z > 0.035 && (aZone < 2.5 || (aZone > 21.5 && aZone < 28.5))) b3q.z = 0.035 + (b3q.z - 0.035) * 0.25;\n  vec3 b3P, b3N; b3skin(b3q, vec3(0.0, 1.0, 0.0), b3P, b3N); vec3 transformed = b3cloth(b3P, position);');
     };
-    depth.customProgramCacheKey = () => 'body3d-depth-v5';
+    depth.customProgramCacheKey = () => 'body3d-depth-v6';
   }
 
   // ------------------------------ starting ------------------------------
@@ -569,7 +613,7 @@ vec3 b3paint() {
       shaders();
       for (const name in D.meshes) {
         const o = geometryOf(D.meshes[name]);
-        const m = new THREE.Mesh(o.g, mat); m.frustumCulled = false; m.castShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.visible = false;
+        const m = new THREE.Mesh(o.g, mat); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.visible = false;
         scene.add(m); MESH[name] = { mesh: m, geo: o.g, rows: o.rows, ra: o.ra, n: 0, tris: o.tris, pos: o.pos, zone: o.zone, mo: o.mo };
       }
       // (each mesh in its levels of detail — name, name_1, name_2 —, the lightest it has standing in for the ones it lacks)
@@ -602,33 +646,53 @@ vec3 b3paint() {
   const EYEZ = new Set([1, 2, 26, 27]), LIDZ = new Set([22, 28]);
   let PIV = null; // (each target's displacement at the face's hinges: the left eye's centre, the right one's, the jaw's)
   const Q3 = [0, 0, 0];
+  // the turn of the normal a target makes (D-1426): of a surface moved by a field d, the normal goes to the cofactors of (I + ∇d) times it.
+  // What is kept is the step on the plane across the modelled normal that takes it there, exact at weight one and near it on either
+  // side, as two whole numbers in −NQ/2…NQ/2 of the target's largest: 247 × 247 of them fit the finite halves (no zero, no infinity: a
+  // card gives them back as they were written)
+  const NQ = 247, NHALF = 30504, HF = 1 / 2048; const DN = [0, 0, 0], JC = new Float64Array(9);
+  function jac(Fe, k, x, y, z, J) { const q = Fe.at(k, x, y, z), a = q[0], b = q[1], c = q[2]; for (let e = 0; e < 3; e++) { const p = Fe.at(k, x + (e === 0 ? HF : 0), y + (e === 1 ? HF : 0), z + (e === 2 ? HF : 0)); J[e] = (p[0] - a) / HF; J[3 + e] = (p[1] - b) / HF; J[6 + e] = (p[2] - c) / HF; } }
+  // (n turned by the field's gradient J → the step on the plane across n, in DN)
+  function turn(J, n0, n1, n2, o) {
+    const a = 1 + J[o], b = J[o + 1], c = J[o + 2], d = J[o + 3], e = 1 + J[o + 4], f = J[o + 5], g = J[o + 6], h = J[o + 7], i = 1 + J[o + 8];
+    const m0 = (e * i - f * h) * n0 + (f * g - d * i) * n1 + (d * h - e * g) * n2, m1 = (c * h - b * i) * n0 + (a * i - c * g) * n1 + (b * g - a * h) * n2, m2 = (b * f - c * e) * n0 + (c * d - a * f) * n1 + (a * e - b * d) * n2;
+    const q = m0 * n0 + m1 * n1 + m2 * n2, l = Math.hypot(m0, m1, m2); DN[0] = DN[1] = DN[2] = 0; if (l < 1e-9) return DN; const t0 = m0 - q * n0, t1 = m1 - q * n1, t2 = m2 - q * n2, t = Math.hypot(t0, t1, t2); if (t < 1e-9) return DN;
+    const k = Math.min(q > 1e-6 ? t / q : 4, 4) / t; DN[0] = t0 * k; DN[1] = t1 * k; DN[2] = t2 * k; return DN; // (a stump's round end turns a normal all the way: kept at four, seventy-six degrees)
+  }
+  const axes = (n0, n1, n2, o) => { const s = n2 >= 0 ? 1 : -1, a = -1 / (s + n2), b = n0 * n1 * a; o[0] = 1 + s * n0 * n0 * a; o[1] = s * b; o[2] = -s * n0; o[3] = b; o[4] = s + n1 * n1 * a; o[5] = -n1; return o; }; // (the shader's own: b3nor)
+  const bitsOf = c => (c < NHALF ? 0x0400 + c : 0x8400 + c - NHALF), codeOf = u => (u & 0x7fff) - 1024 + (u & 0x8000 ? NHALF : 0);
   function shapes() {
     const Fe = G.Feicao; if (!Fe || !Fe.ALVOS) return;
-    const t0 = performance.now(), NT = Fe.NT; const hdr = [], runs = [], rk = []; let off = 0;
+    const t0 = performance.now(), NT = Fe.NT; const hdr = [], runs = [], turns = [], rk = []; let off = 0;
     const eyes = D.face ? D.face.eyes : [[0.0371, 1.7036, 0.089], [-0.0371, 1.7036, 0.089]], jaw = D.face ? D.face.jaw : [0, 1.657, -0.004];
-    const names = Object.keys(MESH); const HB = names.length * NT; // (the headers first, then the runs)
+    const AX = new Float64Array(6); const names = Object.keys(MESH); const HB = names.length * NT; // (the headers first, then the runs)
     // (what is worn — the hair, a beard, a hat, the clothes — takes the shape of the body where it sits: each of its points moves as
     // the nearest point of the skin moves (the man's and the woman's near bodies), so a skirt goes out with a fat belly as far as the
     // belly goes, and a hat sits on a wider skull — the field at the cloth's own place fades sooner than the skin's. A stump is not
     // given to the clothes: a cloak by the forearm stays a cloak)
     const REF = []; for (const nm of ['corpoM', 'corpoF']) { const M = MESH[nm]; if (!M) continue; for (let i = 0; i < M.mo.length / 2; i++) if (M.zone[i] === 0) REF.push(M.pos[i * 3], M.pos[i * 3 + 1], M.pos[i * 3 + 2]); }
-    const RN = REF.length / 3, CS = 0.03, cell = new Map(), ck = (a, b, c) => a * 73856093 ^ b * 19349663 ^ c * 83492791;
-    for (let i = 0; i < RN; i++) { const k = ck(Math.floor(REF[i * 3] / CS), Math.floor(REF[i * 3 + 1] / CS), Math.floor(REF[i * 3 + 2] / CS)); let l = cell.get(k); if (!l) cell.set(k, l = []); l.push(i); }
-    const nearest = (x, y, z) => { const cx = Math.floor(x / CS), cy = Math.floor(y / CS), cz = Math.floor(z / CS); let best = -1, bd = 1e9;
-      for (let r = 1; r <= 12 && (best < 0 || bd > (r * CS) * (r * CS)); r += r < 3 ? 1 : 3) { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let c = -r; c <= r; c++) { const l = cell.get(ck(cx + a, cy + b, cz + c)); if (!l) continue;
-        for (const i of l) { const d = (REF[i * 3] - x) ** 2 + 9 * (REF[i * 3 + 1] - y) ** 2 + (REF[i * 3 + 2] - z) ** 2; if (d < bd) { bd = d; best = i; } } } } // (the skin at the same height first: a loose blouse over the belly takes the belly's, not the bust's)
+    // (the skin's points by cells of three centimetres in one plain table; the search goes out ring by ring, each cell looked at once —
+    // it was two thirds of what opening the game cost here, every ring reading the ones inside it again)
+    const RN = REF.length / 3, CS = 0.03, C0 = [1e9, 1e9, 1e9], CN = [-1e9, -1e9, -1e9]; for (let i = 0; i < RN * 3; i++) { const q = Math.floor(REF[i] / CS); if (q < C0[i % 3]) C0[i % 3] = q; if (q > CN[i % 3]) CN[i % 3] = q; }
+    const NX = CN[0] - C0[0] + 1, NY = CN[1] - C0[1] + 1, NZ = CN[2] - C0[2] + 1, cell = new Array(RN ? NX * NY * NZ : 0);
+    for (let i = 0; i < RN; i++) { const k = ((Math.floor(REF[i * 3] / CS) - C0[0]) * NY + Math.floor(REF[i * 3 + 1] / CS) - C0[1]) * NZ + Math.floor(REF[i * 3 + 2] / CS) - C0[2]; (cell[k] || (cell[k] = [])).push(i); }
+    const nearest = (x, y, z) => { const cx = Math.floor(x / CS) - C0[0], cy = Math.floor(y / CS) - C0[1], cz = Math.floor(z / CS) - C0[2]; let best = -1, bd = 1e9;
+      for (let r = 1, r0 = -1; r <= 12 && (best < 0 || bd > (r * CS) * (r * CS)); r0 = r, r += r < 3 ? 1 : 3) { for (let a = Math.max(-r, -cx); a <= r && cx + a < NX; a++) for (let b = Math.max(-r, -cy); b <= r && cy + b < NY; b++) { const dentro = Math.max(Math.abs(a), Math.abs(b)) <= r0; for (let c = Math.max(-r, -cz); c <= r && cz + c < NZ; c++) { if (dentro && c >= -r0 && c <= r0) { c = r0; continue; } const l = cell[((cx + a) * NY + cy + b) * NZ + cz + c]; if (!l) continue;
+        for (const i of l) { const d = (REF[i * 3] - x) ** 2 + 9 * (REF[i * 3 + 1] - y) ** 2 + (REF[i * 3 + 2] - z) ** 2; if (d < bd) { bd = d; best = i; } } } } } // (the skin at the same height first: a loose blouse over the belly takes the belly's, not the bust's)
       return best; };
     const RF = new Map(); // (each target's displacement at the reference points, made once)
     const refD = k => { let d = RF.get(k); if (!d) { d = new Float32Array(RN * 3); for (let i = 0; i < RN; i++) { const q = Fe.at(k, REF[i * 3], REF[i * 3 + 1], REF[i * 3 + 2]); d[i * 3] = q[0]; d[i * 3 + 1] = q[1]; d[i * 3 + 2] = q[2]; } RF.set(k, d); } return d; };
+    const RJ = new Map(); // (and its gradient there: the cloth turns as the skin under it does)
+    const refJ = (k, r, D) => { let J = RJ.get(k); if (!J) RJ.set(k, J = { m: new Float32Array(RN * 9), ok: new Uint8Array(RN) }); if (!J.ok[r]) { J.ok[r] = 1; if (D[r * 3] || D[r * 3 + 1] || D[r * 3 + 2]) { jac(Fe, k, REF[r * 3], REF[r * 3 + 1], REF[r * 3 + 2], JC); J.m.set(JC, r * 9); } } return J.m; };
     for (const name of names) {
-      const M = MESH[name], n = M.mo.length / 2, P = M.pos, Z = M.zone; const base = hdr.length / 4;
+      const M = MESH[name], n = M.mo.length / 2, P = M.pos, Z = M.zone, NR = M.geo.attributes.normal.array; const base = hdr.length / 4;
       const worn = !/^corpo/.test(name) && RN > 0; let NI = null;
       if (worn) { NI = new Int32Array(n); for (let i = 0; i < n; i++) NI[i] = nearest(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); }
       let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) { const q = P[i * 3 + a]; if (q < lo[a]) lo[a] = q; if (q > hi[a]) hi[a] = q; }
       for (let k = 0; k < NT; k++) {
         const T = Fe.ALVOS[k], b = T.box;
         if ((worn && /^coto/.test(T.name)) || hi[0] < b[0][0] || hi[1] < b[0][1] || hi[2] < b[0][2] || lo[0] > b[1][0] || lo[1] > b[1][1] || lo[2] > b[1][2]) { hdr.push(-1, 0, 0, 0); continue; }
-        const d = new Float32Array(n * 3); let first = -1, last = -1; const RD = worn ? refD(k) : null;
+        const d = new Float32Array(n * 3), tn = new Float32Array(n * 2); let first = -1, last = -1, big = 0; const RD = worn ? refD(k) : null;
         for (let i = 0; i < n; i++) {
           const z = Z[i], x = P[i * 3], y = P[i * 3 + 1], zz = P[i * 3 + 2]; let q;
           if (EYEZ.has(z) || LIDZ.has(z)) {
@@ -640,9 +704,13 @@ vec3 b3paint() {
           else q = Fe.at(k, x, y, zz);
           if (Math.abs(q[0]) + Math.abs(q[1]) + Math.abs(q[2]) < 2e-5) continue;
           d[i * 3] = q[0]; d[i * 3 + 1] = q[1]; d[i * 3 + 2] = q[2]; if (first < 0) first = i; last = i;
+          if (T.eye === 'move' && (EYEZ.has(z) || LIDZ.has(z))) continue; // (moved whole: turned by nothing)
+          const l = Math.hypot(NR[i * 3], NR[i * 3 + 1], NR[i * 3 + 2]) || 1, n0 = NR[i * 3] / l, n1 = NR[i * 3 + 1] / l, n2 = NR[i * 3 + 2] / l; let g;
+          if (worn) g = turn(refJ(k, NI[i], RD), n0, n1, n2, NI[i] * 9); else { jac(Fe, k, x, y, zz, JC); g = turn(JC, n0, n1, n2, 0); }
+          axes(n0, n1, n2, AX); const u = g[0] * AX[0] + g[1] * AX[1] + g[2] * AX[2], v = g[0] * AX[3] + g[1] * AX[4] + g[2] * AX[5]; tn[i * 2] = u; tn[i * 2 + 1] = v; big = Math.max(big, Math.abs(u), Math.abs(v));
         }
         if (first < 0) { hdr.push(-1, 0, 0, 0); continue; }
-        const cnt = last - first + 1; hdr.push(off, first, cnt, 0); runs.push(d.subarray(first * 3, (last + 1) * 3)); rk.push(T.kind !== 'corpo' ? 'rosto' : /^coto/.test(T.name) ? 'coto' : 'corpo'); off += cnt;
+        const cnt = last - first + 1; const st = big / (NQ >> 1); hdr.push(off, first, cnt, st); runs.push(d.subarray(first * 3, (last + 1) * 3)); turns.push([tn.subarray(first * 2, (last + 1) * 2), st]); rk.push(T.kind !== 'corpo' ? 'rosto' : /^coto/.test(T.name) ? 'coto' : 'corpo'); off += cnt;
       }
       for (let i = 0; i < n; i++) M.mo[i * 2] = base; M.geo.attributes.aMorph.needsUpdate = true;
     }
@@ -654,10 +722,11 @@ vec3 b3paint() {
     // the identity, the years, the features —, the body's, the stump's)
     const toHalf = x => { let h = DU.toHalfFloat(x); const h2 = h + 1; if ((h2 & 0x7fff) < 0x7c00 && Math.abs(DU.fromHalfFloat(h2) - x) < Math.abs(DU.fromHalfFloat(h) - x)) h = h2; return h; };
     let j = 0, err = 0; const errs = { rosto: 0, corpo: 0, coto: 0 };
-    runs.forEach((r, q) => { for (let i = 0; i < r.length / 3; i++) { for (let a = 0; a < 3; a++) { const h16 = toHalf(r[i * 3 + a]); half[j + a] = h16; const b = DU.fromHalfFloat(h16); buf[j + a] = b; const e = Math.abs(b - r[i * 3 + a]); if (e > err) err = e; if (e > errs[rk[q]]) errs[rk[q]] = e; } j += 4; } });
+    runs.forEach((r, q) => { for (let i = 0; i < r.length / 3; i++) { for (let a = 0; a < 3; a++) { const h16 = toHalf(r[i * 3 + a]); half[j + a] = h16; const b = DU.fromHalfFloat(h16); buf[j + a] = b; const e = Math.abs(b - r[i * 3 + a]); if (e > err) err = e; if (e > errs[rk[q]]) errs[rk[q]] = e; }
+      const [tn, st] = turns[q], H = NQ >> 1, h16 = bitsOf(st > 0 ? (Math.round(tn[i * 2] / st) + H) * NQ + Math.round(tn[i * 2 + 1] / st) + H : H * NQ + H); half[j + 3] = h16; buf[j + 3] = DU.fromHalfFloat(h16); j += 4; } });
     const tx = (data, h, type) => { const t = new THREE.DataTexture(data, MW, h, THREE.RGBAFormat, type); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; };
     mtex = tx(half, rows, THREE.HalfFloatType); const htex = tx(hbuf, hrows, THREE.FloatType);
-    B3.U2.value = mtex; B3.U3.value = htex; B3._morph = { buf, hdr: Float32Array.from(hdr), names, NT, err, errs };
+    B3.U2.value = mtex; B3.U3.value = htex; B3._morph = { buf, half, hdr: Float32Array.from(hdr), names, NT, err, errs };
     PIV = Fe.ALVOS.map((T, k) => [eyes[0], eyes[1], jaw].map(c => Array.from(Fe.at(k, c[0], c[1], c[2]))));
     B3.MORPH = { texels: off + HB, bytes: half.byteLength + hbuf.byteLength, full: (off + HB) * 16, ms: performance.now() - t0, err, errs };
   }
@@ -666,6 +735,16 @@ vec3 b3paint() {
     const Mo = B3._morph, M = MESH[name]; if (!Mo || !M) return null; const n = M.mo.length / 2, out = new Float32Array(n * 3), base = M.mo[0];
     for (let k = 0; k < Mo.NT; k++) { const wk = w[k]; if (!wk) continue; const h = (base + k) * 4; const o = Mo.hdr[h]; if (o < 0) continue; const f = Mo.hdr[h + 1], c = Mo.hdr[h + 2];
       for (let i = 0; i < c; i++) { const j = (o + i) * 4; out[(f + i) * 3] += wk * Mo.buf[j]; out[(f + i) * 3 + 1] += wk * Mo.buf[j + 1]; out[(f + i) * 3 + 2] += wk * Mo.buf[j + 2]; } }
+    return out;
+  };
+
+  // (and the normal of every point of a mesh for the weights w, as the shader makes it)
+  B3.normalOf = function (name, w) {
+    const Mo = B3._morph, M = MESH[name]; if (!M) return null; const n = M.mo.length / 2, N = M.geo.attributes.normal.array, out = new Float32Array(n * 3), t = new Float32Array(n * 2), base = M.mo[0], AX = new Float64Array(6), H = NQ >> 1;
+    if (Mo && w) for (let k = 0; k < Mo.NT; k++) { const wk = w[k]; if (!wk) continue; const h = (base + k) * 4, o = Mo.hdr[h], s = Mo.hdr[h + 3]; if (o < 0 || !(s > 0)) continue; const f = Mo.hdr[h + 1], c = Mo.hdr[h + 2];
+      for (let i = 0; i < c; i++) { const q = codeOf(Mo.half[(o + i) * 4 + 3]), a = Math.floor(q / NQ); t[(f + i) * 2] += wk * s * (a - H); t[(f + i) * 2 + 1] += wk * s * (q - a * NQ - H); } }
+    for (let i = 0; i < n; i++) { let a = N[i * 3], b = N[i * 3 + 1], c = N[i * 3 + 2]; const l = Math.hypot(a, b, c) || 1; a /= l; b /= l; c /= l; axes(a, b, c, AX); const u = t[i * 2], v = t[i * 2 + 1];
+      a += AX[0] * u + AX[3] * v; b += AX[1] * u + AX[4] * v; c += AX[2] * u + AX[5] * v; const m = Math.hypot(a, b, c) || 1; out[i * 3] = a / m; out[i * 3 + 1] = b / m; out[i * 3 + 2] = c / m; }
     return out;
   };
 
@@ -734,6 +813,7 @@ vec3 b3paint() {
   // a Float32Array in G.Rosto's order), else the face of today (L.face: the blink, the mouth, the mood); the lids' and the jaw's
   // angles from them — the upper lid down to meet the lower in a blink, up in fear, down in a laugh and a glare; the lower lid up
   // in a laugh; the jaw open for the «a» of speech, the laugh, the shout
+  const LID0 = 4; // (the upper lid at rest, in degrees below where it was modelled: over two millimetres of the iris, L-2815)
   const FV = { upA: 0, loA: 0, jawA: 0, ch: new Float32Array(20) }; const RAD = Math.PI / 180;
   function faceOf(pose, L) {
     const RI = G.Rosto && G.Rosto.IDX, ch = FV.ch, pf = pose && pose.face;
@@ -747,7 +827,7 @@ vec3 b3paint() {
     // (the upper lid that falls with the years — the old one's hooded eye, D-637 —, shut at a blink in the same place)
     const fe = L && L.fe, FX = G.Feicao && G.Feicao.IDX, dr = fe && fe.w && FX ? fe.w[FX.velho] * 5 + fe.w[FX.anciao] * 4 : 0;
     FV.loA = -cl(bl * 14 + sq * 12 + Math.max(0, sm) * 4 + pn * 8 - wd * 4, -10, 26) * RAD;
-    FV.upA = cl(dr * (1 - bl) * (1 - wd) + bl * 56 + sq * 13 + sd * 6 + pn * 14 - wd * 22, -30, 56) * RAD;
+    FV.upA = cl((dr + LID0) * (1 - bl) * (1 - wd) + bl * 56 + sq * 13 + sd * 6 + pn * 14 - wd * 22, -30, 56) * RAD;
     FV.jawA = cl(ch[RI.jaw], 0, 1) * 24 * RAD;
     return FV;
   }
@@ -756,10 +836,10 @@ vec3 b3paint() {
   const SW = new Float32Array(NW * 4), DQ = [0, 0, 0];
   function weightsOf(fe, fv) {
     SW.fill(0); const Fe = G.Feicao; if (!Fe || !Fe.IDX) return; const X0 = Fe.IDX;
-    if (fe && fe.w) for (let k = 0; k < fe.w.length && k < SW.length; k++) SW[k] = fe.w[k];
-    if (fe && fe.paint) { SW[44] = fe.paint[0]; SW[45] = fe.paint[1]; } else SW[45] = 0.5; // (the freckles, the brows' weight: texel WT + 11)
-    SW[46] = Math.min(1, SW[X0.maduro] * 0.35 + SW[X0.velho] * 0.8 + SW[X0.anciao] * 0.6); // (the lines of the years)
-    SW[47] = fe ? fe.greyT || 0 : 0; // (the grey of the hair: the brows go with it, D-635)
+    if (fe && fe.w) for (let k = 0; k < fe.w.length && k < PT; k++) SW[k] = fe.w[k];
+    if (fe && fe.paint) { SW[PT] = fe.paint[0]; SW[PT + 1] = fe.paint[1]; } else SW[PT + 1] = 0.5; // (the freckles, the brows' weight: the last texel)
+    SW[PT + 2] = Math.min(1, SW[X0.maduro] * 0.35 + SW[X0.velho] * 0.8 + SW[X0.anciao] * 0.6); // (the lines of the years)
+    SW[PT + 3] = fe ? fe.greyT || 0 : 0; // (the grey of the hair: the brows go with it, D-635)
     const RI = G.Rosto && G.Rosto.IDX; if (!RI) return; const ch = fv.ch, X = Fe.IDX;
     const smi = ch[RI.smile], side = ch[RI.smileSide], pn = ch[RI.pain];
     SW[X.sorrisoE] = Math.max(0, smi) * (1 - 0.6 * side); SW[X.sorrisoD] = Math.max(0, smi) * (1 + 0.6 * side); SW[X.tristeza] = Math.max(0, -smi);

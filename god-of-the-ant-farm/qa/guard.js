@@ -3575,7 +3575,7 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
   falta('villagers.js', /Vg\.LOVE_AGE = 18; Vg\.grown = v => !!v && v\.age >= Vg\.LOVE_AGE;/, 'mudou a idade'); falta('villagers.js', /a === b \|\| !Vg\.grown\(a\) \|\| !Vg\.grown\(b\)\) return false;/, 'abre a porta do casal a quem não cresceu');
   falta('villagers.js', /const canCourt = v => !v\.partner && Vg\.grown\(v\)/, 'deixa cortejar antes'); falta('villagers.js', /if \(v\.preg > 0 \|\| !Vg\.grown\(v\)/, 'deixa ter filhos antes');
   for (const f of ['soc-lacos.js', 'soc-verbos.js']) falta(f, /const canLove = \(a, b\) => G\.Vg\.grown\(a\) && G\.Vg\.grown\(b\)/, 'não pergunta ao Vg.grown'); falta('soc-verbos.js', /id: 'beijar'[^\n]*label: \(me, o\) => \(G\.Vg\.grown\(me\) && G\.Vg\.grown\(o\)/, 'oferece o beijo a quem não cresceu');
-  falta('look3d.js', /o\.body = fem && ad >= 16 \? 'corpoF' : 'corpoM';/, 'dá a uma criança a forma de adulta');
+  falta('look3d.js', /o\.body = fem && ad >= 18 \? 'corpoF' : 'corpoM';/, 'dá a uma criança a forma de adulta');
   for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l); if (f !== 'villagers.js' && /Vg\.(?:LOVE_AGE|grown)\s*=(?!=)/.test(c)) fails.push(`o amor é de gente crescida: ${f}:${k + 1} muda a idade (regra 745)`);
     if (/(?:embriaguez|fates|politics|soc-lacos|soc-verbos|soc-vida)\.js/.test(f) && /!\w+\.partner\b[^;]*\.age >= 1[0-7]\b|\.partner \|\| \w+\.age < 1[0-7]\b/.test(c)) fails.push(`o amor é de gente crescida: ${f}:${k + 1} escolhe um par por um número seu (regra 745): ${l.trim().slice(0, 100)}`); }); void v; }
 // === o mapa de verdade (planos/mapa.md; D-1390) ===
@@ -3625,6 +3625,19 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
 // do quadro e a pose pelo mesmo; ninguém escolhe um andar nem mede uma passada por conta própria
 { for (const f of files) if (f !== 'fauna-anim.js') (src[f] || []).forEach((l, k) => { if (/\b(FA|FaunaAnim)\.(gaitOf|strideOf)\(/.test(semC(l))) fails.push(`a ordem das patas é uma só: ${f}:${k + 1} pede o andar ou a passada fora do FA.gaitInto (regra 920): ${l.trim().slice(0, 100)}`); });
   const p = (src['people3d.js'] || []).join('\n'); if (p && (!/FA\.gaitInto\(s\.stp/.test(p) || !/st\.gt = gt;/.test(p))) fails.push('a ordem das patas é uma só: o people3d.js não dá à pose o andar da fase (st.gt; regra 920)'); }
+
+// === G-G2, G-G3, G-G7: a gente e os bichos na luz (o patch G, onda 0; D-1426 a D-1428, D-1476) ===
+// 863. "a normal vira com a forma e com o osso" (L-2812): o corpo tira a normal da superfície com as formas somadas (b3nor, a tabela dos giros no quarto número do uMorph) e a gira pelos
+// cofatores do osso — nunca a normal da cabeça modelada nem a matriz crua, que a entorta onde o osso encolhe
+{ const b = (src['body3d.js'] || []).join('\n'); if (b && (!/b3skin\(b3Q, b3nor\(normal\), b3P, b3N\)/.test(b) || !/N = vec3\(dot\(cross\(r1\.xyz, r2\.xyz\), n\)/.test(b) || !/hdr\.push\(off, first, cnt, st\)/.test(b))) fails.push('a normal vira com a forma e com o osso: o body3d.js acende a cabeça modelada em vez da de cada um (regra 863)'); }
+// 865. "a pele é a cor dos genes" (L-2813): nenhuma tinta multiplica a pele antes da luz; o que a luz faz dela mora no G.Body3D.pele, que só o body3d.js escreve — e o pelo, no G.Fauna3D.pelo (L-2872)
+{ const b = (src['body3d.js'] || []).join('\n'); if (b && !/vec3 skin = b3T\(4\)\.rgb; skin = max\(mix\(vec3\(dot\(skin, vec3\(0\.2126, 0\.7152, 0\.0722\)\)\), skin, uPele\.w\), 0\.0\) \* vec3\(1\.02, 0\.99, 1\.0\);/.test(b)) fails.push('a pele é a cor dos genes: o body3d.js pinta a pele antes da luz (regra 865)');
+  for (const f of files) if (!['body3d.js', 'fauna3d.js'].includes(f)) (src[f] || []).forEach((l, k) => { if (/\b(B3|Body3D)\.pele\b|\b(F3|Fauna3D)\.pelo\b/.test(semC(l))) fails.push(`a pele é a cor dos genes: ${f}:${k + 1} mexe na luz da pele ou do pelo (regra 865)`); }); }
+// 876. "criança é criança" (D-1428): quem não cresceu tem o tronco de criança (o alvo «crianca» do G.Feicao) e nunca o peito nu
+{ const e = (src['feicao.js'] || []).join('\n'), l = (src['look3d.js'] || []).join('\n'); if (e && (!/\['crianca', 'corpo'/.test(e) || !/w\[X\.crianca\] = 1 - sm\(11, 18, aQ\)/.test(e))) fails.push('criança é criança: o tronco da criança saiu do feicao.js (regra 876)');
+  if (l && !/if \(ad < 18\) \{ if \(o\.torso\) \{ o\.torso = 0;/.test(l)) fails.push('criança é criança: o look3d.js deixa de cobrir quem não cresceu (regra 876)'); }
+// 915. "todos na mesma luz" (D-1427, D-1476): as pessoas e os bichos recebem a sombra das casas, das árvores e dos outros, pela mesma conta (G.Body3D.sombra: nunca a própria sombra)
+{ const b = (src['body3d.js'] || []).join('\n'), f = (src['fauna3d.js'] || []).join('\n'); for (const [n, t] of [['body3d.js', b], ['fauna3d.js', f]]) if (t && (!/m\.castShadow = true; m\.receiveShadow = true;/.test(t) || !/'#include <shadowmap_vertex>', (?:B3|G\.Body3D && G\.Body3D\.sombra \? G\.Body3D)\.sombra\(/.test(t))) fails.push(`todos na mesma luz: o ${n} não recebe a sombra do lugar (regra 915)`); }
 
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);

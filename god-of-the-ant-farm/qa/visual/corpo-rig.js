@@ -141,9 +141,9 @@ ok('o corpo contínuo começou', B3.ready && P3.skin(), JSON.stringify({ ready: 
 // (in the bind pose every bone's matrix is the identity: the mesh is drawn exactly as modelled)
 // (the face at rest too: with the face's channels loaded, as in the game, the calm mood's smile lifts the lower lid — T-1581)
 { const p = A.POSE0(); Object.assign(p, { elL: 0, elR: 0, knL: 0, knR: 0, shLr: G.BODYMESH.roll - 0.05, shRr: -(G.BODYMESH.roll - 0.05) }); if (G.Rosto) p.face = G.Rosto.fresh();
-  B3.begin(); P3.body(0, 0, 0, 0, Math.PI / 2, p, LOOK, null); B3.end(); const P = bend(MESH.corpoM, 0); let e = 0;
-  for (let i = 0; i < P.length; i++) e = Math.max(e, Math.abs(P[i] - MESH.corpoM.pos[i]));
-  ok('na pose de modelagem a pele é a malha', e < 1e-4, `desvio máximo ${e.toExponential(2)} m`); }
+  B3.begin(); P3.body(0, 0, 0, 0, Math.PI / 2, p, LOOK, null); B3.end(); const P = bend(MESH.corpoM, 0); let e = 0, lid = 0; // (the upper lids rest four degrees under where they were modelled, D-1437: theirs is told apart — T-2650)
+  for (let i = 0; i < P.length; i++) { const z = MESH.corpoM.zone[Math.floor(i / 3)], q = Math.abs(P[i] - MESH.corpoM.pos[i]); if (z === 22 || z === 28) lid = Math.max(lid, q); else e = Math.max(e, q); }
+  ok('na pose de modelagem a pele é a malha', e < 1e-4 && lid < 2.5e-3, `desvio máximo ${e.toExponential(2)} m · as pálpebras em repouso, ${(lid * 1000).toFixed(1)} mm abaixo de onde foram modeladas (até 2,5)`); }
 // every state, over its cycle: numbers; the lowest point of the feet at the ground for those that stand or walk; no part
 // flung away from the body (the longest edge of the bent mesh against the modelled one)
 const M0 = MESH.corpoM; let edge0 = 0; const E = [];

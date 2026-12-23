@@ -15,6 +15,7 @@
 //   r8 a criança      a child's proportions (D-639): the head bigger, the legs and arms shorter, the height of the age kept, all
 //                     smooth in the years and 1 in a grown one; the look carries them for the rig (L.headK, legK, armK, trunkK);
 //                     and the grey of the years (D-635) from the gene's age, never before it
+//   r9 a luz segue a forma  the normal of a shaped face and body is the shaped surface's, not the modelled head's (D-1426, L-2812)
 //   node qa/visual/rostos.js
 const path = require('path'), fs = require('fs'), vm = require('vm');
 const L0 = require('./corpo-rig.js'); const { G, THREE, P3, B3, A, bend, MESH } = L0;
@@ -219,6 +220,29 @@ if (want('r8')) {
   let greyOk = true; const ages = []; for (let k = 0; k < 60; k++) { const gg = Ge.founder(9000 + k, 'grego', 0, 5); let prev = -1; for (let a = 20; a <= 90; a++) { const o = Fe.of({ id: 9000 + k, age: a, g: 'm', genoma: gg }); if (o.greyT < prev - 1e-9 || (a < o.cinza && o.greyT > 0)) greyOk = false; prev = o.greyT; } ages.push(Fe.of({ id: 9000 + k, age: 50, g: 'm', genoma: gg }).cinza); }
   ages.sort((a, b) => a - b); const spread = ages[ages.length - 1] - ages[0];
   ok('r8 a criança e o grisalho', mono && adult && keep < 1e-6 && carried && greyOk && spread > 15, `${rows.join(' · ')} · a altura guardada: o maior desvio ${keep.toExponential(1)} · liso e crescendo: ${mono ? 'sim' : 'NÃO'} · 1 no crescido: ${adult ? 'sim' : 'NÃO'} · o retrato os leva: ${carried ? 'sim' : 'NÃO'} · o grisalho de 60 gregos começa dos ${ages[0].toFixed(0)} aos ${ages[ages.length - 1].toFixed(0)} anos, nunca antes do gene: ${greyOk ? 'sim' : 'NÃO'}`);
+}
+// ------------------------------ r9 the light follows the form ------------------------------
+// The surface is worked out again from the triangles of the shaped mesh — the points of one place welded, each corner by its angle — and
+// the modelled normal is turned as the surface turned: that is the light's truth. Against it, the normal the shader makes (B3.normalOf)
+// and the one the shader used until now (the modelled head's, whoever wore it).
+if (want('r9')) {
+  const surf = (m, P) => { // (the smooth normal of each welded place)
+    if (!m._weld) { const map = new Map(), id = new Int32Array(m.n); for (let i = 0; i < m.n; i++) { const k = `${Math.round(m.pos[i * 3] * 2e4)},${Math.round(m.pos[i * 3 + 1] * 2e4)},${Math.round(m.pos[i * 3 + 2] * 2e4)}`; let q = map.get(k); if (q === undefined) map.set(k, q = map.size); id[i] = q; } m._weld = { id, n: map.size }; }
+    const W = m._weld, N = new Float64Array(W.n * 3); const v = [0, 0, 0];
+    for (let t = 0; t < m.idx.length; t += 3) for (let c = 0; c < 3; c++) { const a = m.idx[t + c] * 3, b = m.idx[t + (c + 1) % 3] * 3, d = m.idx[t + (c + 2) % 3] * 3; const e = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], f = [P[d] - P[a], P[d + 1] - P[a + 1], P[d + 2] - P[a + 2]];
+      v[0] = e[1] * f[2] - e[2] * f[1]; v[1] = e[2] * f[0] - e[0] * f[2]; v[2] = e[0] * f[1] - e[1] * f[0]; const l = Math.hypot(...v), g = l < 1e-14 ? 0 : Math.atan2(l, e[0] * f[0] + e[1] * f[1] + e[2] * f[2]) / l; const q = W.id[m.idx[t + c]] * 3; for (let k = 0; k < 3; k++) N[q + k] += v[k] * g; }
+    for (let i = 0; i < W.n; i++) { const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; for (let k = 0; k < 3; k++) N[i * 3 + k] /= l; } return N; };
+  const rot = (a, b, n) => { const c = a[0] * b[0] + a[1] * b[1] + a[2] * b[2], v = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; if (c < -0.99) return n; const d = (v[0] * n[0] + v[1] * n[1] + v[2] * n[2]) / (1 + c); return [n[0] * c + v[1] * n[2] - v[2] * n[1] + v[0] * d, n[1] * c + v[2] * n[0] - v[0] * n[2] + v[1] * d, n[2] * c + v[0] * n[1] - v[1] * n[0] + v[2] * d]; };
+  const DG = 180 / Math.PI, ang = (a, b, i) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[i] + a[1] * b[i + 1] + a[2] * b[i + 2]))) * DG;
+  const FACE = i => m => m.zone[i] === 0 && m.pos[i * 3 + 1] > 1.6 && m.pos[i * 3 + 2] > 0; const med = (l, q) => { l.sort((a, b) => a - b); return l.length ? l[Math.min(l.length - 1, Math.floor(l.length * q))] : 0; };
+  const mede = (name, w, sel) => { const m = MESH[name], d = B3.morphOf(name, w), P = m.pos, Q = new Float32Array(P.length); for (let i = 0; i < Q.length; i++) Q[i] = P[i] + d[i]; const A0 = surf(m, P), A1 = surf(m, Q), id = m._weld.id, NN = B3.normalOf(name, w), N0 = B3.normalOf(name, null); const novo = [], velho = [];
+    for (let i = 0; i < m.n; i++) { if (!sel(i)(m)) continue; const q = id[i] * 3, t = rot(A0.subarray(q, q + 3), A1.subarray(q, q + 3), N0.subarray(i * 3, i * 3 + 3)); velho.push(ang(t, N0, i * 3)); novo.push(ang(t, NN, i * 3)); } return { novo, velho }; };
+  // the faces of a hundred and twenty real genomes, and the child, the old, the fat, the pregnant bodies
+  const nv = [], vv = []; let pior = 0, piorQ = ''; const Ge = G.Genoma, civs = ['nordico', 'grego', 'romano', 'egipcio', 'asteca'];
+  for (let k = 0; k < 120; k++) { const age = [30, 8, 70, 45, 4][k % 5], g = k % 2 ? 'f' : 'm'; const w = Fe.of({ id: 8800 + k, age, g, role: 'agricultor', hunger: 20, hp: 100, genoma: Ge.founder(8800 + k, civs[k % 5], 0, 5) }).w; const r = mede(g === 'f' && age >= 16 ? 'corpoF' : 'corpoM', w, FACE); nv.push(...r.novo); vv.push(...r.velho); const p = med(r.novo, 0.95); if (p > pior) { pior = p; piorQ = `${age} anos, ${civs[k % 5]}`; } }
+  const corpo = {}; for (const [nome, t, name] of [['gordo', 'gordo', 'corpoM'], ['grávida', 'gravida', 'corpoF'], ['magro', 'magro', 'corpoM'], ['criança', 'infancia', 'corpoM']]) { if (X[t] === undefined) continue; const r = mede(name, Object.assign(w0(), { [X[t]]: 1 }), i => m => m.zone[i] === 0); corpo[nome] = [med(r.velho, 0.95), med(r.novo, 0.95)]; }
+  const m0 = med(vv, 0.5), m1 = med(nv, 0.5), p0 = med(vv, 0.95), p1 = med(nv, 0.95); let ruim = 0; const Mo = B3._morph; let usado = 0; for (let h = 0; h < Mo.hdr.length; h += 4) if (Mo.hdr[h] >= 0) usado = Math.max(usado, Mo.hdr[h] + Mo.hdr[h + 2]); for (let i = 3; i < usado * 4; i += 4) { const u = Mo.half[i] & 0x7fff; if (u < 0x400 || u > 0x7bff) ruim++; }
+  ok('r9 a luz segue a forma', p1 < 0.4 * p0 && m1 < 2 && p1 < 6 && ruim === 0 && Object.values(corpo).every(([a, b]) => b < 0.5 * a || b < 3), `120 rostos: a normal erra ${m1.toFixed(1)}° no meio e ${p1.toFixed(1)}° nos piores 5 % (a de antes, da cabeça modelada: ${m0.toFixed(1)}° e ${p0.toFixed(1)}°) · o pior rosto ${pior.toFixed(1)}° (${piorQ}) · o corpo, os piores 5 %: ${Object.entries(corpo).map(([k, [a, b]]) => `${k} ${a.toFixed(1)}° → ${b.toFixed(1)}°`).join(', ')} · números fora dos meios finitos: ${ruim}`);
 }
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU');
 process.exit(fails.length ? 1 : 0);

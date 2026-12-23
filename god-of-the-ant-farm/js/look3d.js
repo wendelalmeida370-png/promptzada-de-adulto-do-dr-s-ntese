@@ -212,7 +212,7 @@
     const grp = kid || v.captive ? '' : D.grp; const odd = !!grp && hh(41) < 0.08; // (Atmos.odd: the god's view asks the same)
     const high = grp === 'nobreza' || grp === 'mercadores', low = grp === 'povo' || grp === 'artesaos';
     const mantle = high ? !odd : low ? odd : wealth >= 2;
-    o.body = fem && ad >= 16 ? 'corpoF' : 'corpoM'; // (a child has a child's body: the woman's form is of the grown — L-2618)
+    o.body = fem && ad >= 18 ? 'corpoF' : 'corpoM'; // (a child has a child's body: the woman's form is of the grown — L-2618)
     o.headK = kid ? 1 + 0.32 * G.clamp(1 - ad / 13, 0, 1) : 1;
     // (the colours: the trade's, softened; the people's trim; the trousers and boots of leather and wool)
     const base = v.captive ? '#8b8478' : kid ? (v.kidCloth || '#4fa0d8') : role === 'guerreiro' ? (L.cloth) : L.cloth;
@@ -234,7 +234,7 @@
     o.hairM = ad >= 55 && !fem && hh(10) < 0.35 ? 'careca' : HAIRS[fem ? 'f' : 'm'][Math.floor(hh(11) * 5)];
     if (!fem && ad >= 22 && hh(12) < (civ === 'nordico' ? 0.62 : civ === 'grego' ? 0.5 : 0.22)) o.beard = hh(13) < 0.55 ? 'barba' : hh(13) < 0.8 ? 'curta' : 'bigode';
     o.blush = fem || kid ? 0.12 : 0.04; // (the warmth of the cheeks at rest: a little more in the women and the children — never rouge, L-1675)
-    if (kid) { o.skirt = fem ? 'saiaL' : 'saiaC'; o.legs = fem ? 0 : 1; o.feetK = hh(14) < 0.45 ? 1 : 0; o.hairM = fem ? (hh(15) < 0.5 ? 'trancas' : 'longo') : 'curto'; o.motif = 0; o.sleeve = 0.45; }
+    if (kid) { o.skirt = fem ? 'saiaL' : 'saiaC'; o.legs = fem ? 0 : 1; o.feetK = hh(14) < 0.45 ? 1 : 0; o.hairM = fem ? (hh(15) < 0.5 ? 'trancas' : 'longo') : 'curto'; o.motif = 0; o.sleeve = 0.45; o.beltH = 0; } // (a loose tunic with no belt: D-1428)
     else if (civ === 'nordico') {
       if (fem) { o.skirt = 'saiaL'; o.over = wool(base); o.cloth = ['#e8e0cc', '#d8cfb8', '#c8b898'][Math.floor(hh(16) * 3)]; o.overK = 1; o.legs = 0; if (hh(17) < 0.38 && ad >= 18) o.hatM = 'lenco', o.hat = ['#e8e2d0', '#c8b898', '#9a3a2a'][Math.floor(hh(18) * 3)]; }
       else { o.skirt = 'saiaC'; o.legs = hh(19) < 0.7 ? 2 : 1; if (hh(20) < 0.3) o.hatM = 'gorro', o.hat = wool(['#7a3a2a', '#3a4a6a', '#5a5a3a', '#6a4a3a'][Math.floor(hh(21) * 4)]); }
@@ -356,6 +356,8 @@
       o.silk = 1; o.motif = 1; o.trim = METAL.gold; o.fab = 2;
       if (o.overK === 1 || o.overK === 3) o.over = mixHex(o.over, '#f6eede', 0.3); else o.cloth = mixHex(o.cloth, '#f6eede', 0.3);
     }
+    // (who is not grown is always covered: a loose tunic wherever the people's men go bare to the waist — D-1428)
+    if (ad < 18) { if (o.torso) { o.torso = 0; o.sleeve = Math.max(o.sleeve, 0.2); } if (o.skirt === 'tanga') o.skirt = 'saiaC'; if (o.sleeve < 0.16) o.sleeve = 0.16; }
     // (the cold out of doors: a cloak over whatever one wears — of hide where the people do not weave —, the chest and the
     // arms covered, the legs wrapped, shoes on the feet; freezing, a hood too — a cap in the north. Indoors it comes off)
     o.cold = 0;
