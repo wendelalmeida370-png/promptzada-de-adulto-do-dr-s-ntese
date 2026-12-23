@@ -101,11 +101,11 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 
 | modelo | o que é | triângulos |
 |---|---|---|
-| `coluna-base` `coluna-fuste` `coluna-capitel` | a jônica: a base ática com a trança dourada, vinte e quatro caneluras, a gola de palmetas, as volutas | 8,4 mil |
+| `coluna-base` `coluna-fuste` `coluna-capitel` | a jônica: a base ática com a trança dourada, vinte e quatro caneluras, a gola de palmetas, as volutas | 8,9 mil |
 | `trono` | ébano, marfim e ouro: os cavalos do mar no encosto, as vitórias sobre os montantes, as esfinges sob os braços | ≤ 20 mil |
 | `estatua` | o leão sentado, a juba em três camadas de mechas douradas até o peito e as costas, no pedestal da onda | 12 mil |
 | `edicula` | a frente de templo atrás do trono, com o campo da pintura (`anc.campo`) e o sol de dezesseis raios | ≤ 6 mil |
-| `braseiro` `lampadario` | a trípode dos grifos; o candelabro da hera, com três bicos | ≈ 5 mil |
+| `braseiro` `lampadario` | a trípode dos grifos; o candelabro da hera, com três bicos | ≤ 6 mil |
 | `mesa-conselho` `cadeira-alta` `banco-corte` `escabelo` | a mesa dos seis leões e os assentos da corte | 2 a 5,5 mil |
 
 ## O peso do pacote
