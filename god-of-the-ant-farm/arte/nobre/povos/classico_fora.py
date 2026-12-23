@@ -276,7 +276,7 @@ def pinta_touro():
     """Gypsum gone to old ivory; the colour whole in the hollows and thin on what the wind rubs."""
     import classico_touro as ct, tinta as t
     from tinta import Tela
-    pc, M_, lods = pickle.load(open(os.path.join(DIR, 'touro.assado'), 'rb')); T = Tela(M_, 300); P = T.P; ps = t.passo; n = lambda e, s=0, o=3: t.ruido(P, e, s, o); X, Y, Z = P[..., 0], P[..., 1], P[..., 2]
+    pc, M_, lods = pickle.load(open(os.path.join(DIR, 'touro.assado'), 'rb')); lods = lods[:2] + f.lods(pc, None, .055)[1:]; T = Tela(M_, 300); P = T.P; ps = t.passo; n = lambda e, s=0, o=3: t.ruido(P, e, s, o); X, Y, Z = P[..., 0], P[..., 1], P[..., 2]
     base = lin(hexa('#d9c9ab')) * (1 + (n(.35, 3, 4)[..., None] - .5) * .34); v = ps(.030, .0, np.abs(n(.42, 9, 5) - .5)); base = t.mist(base, lin(hexa('#a98f70')), v * .45); T.poe((base, .50 + .12 * (n(.05, 4) - .5), 0., n(.02, 5) * .0006))
     g = lambda k: np.clip(k * (.70 + .62 * n(.13, 6, 4) + .5 * T.fundo), 0, .97); tin = lambda M, c, k=.9, r=.66: T.poe((lin(hexa(c)) * (1 + (n(.05, 4)[..., None] - .5) * .24), r, 0., 0.), np.clip(M, 0, 1) * g(k)); asa, fila, num = T['asa'], T['fila'], np.round(T['num'])
     corpo = np.clip(1 - asa - T['rosto'] - T['barba'] - T['cabelo'] - T['coroa'] - T['laje'] - T['miolo'], 0, 1); tin(corpo, '#a8482f', .62); borda = ps(.62, .86, np.abs(T['ac'])) + ps(.05, .02, T['bs'])
