@@ -3711,6 +3711,22 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
 // 849. "nada depois de um comentário" nos arquivos do mapa: um laço, um if ou uma volta depois de «// (…)» na mesma linha é um código que ninguém vê sumir (as estradas do reino: L-2640)
 { for (const f of files.filter(q => /^mapa/.test(q))) (src[f] || []).forEach((l, k) => { const i = l.search(/(^|[ ;{}])\/\/ /); if (i >= 0 && l.slice(0, i).trim() && /\b(for|while) \((let|const) |\b(const|let) [\w{\[][^=]{0,60} = .*;\s*$|\bif \(.*\) .*;\s*$|\breturn [^.]*;\s*$/.test(l.slice(i))) fails.push(`nada depois de um comentário: ${f}:${k + 1} (regra 849): ${l.slice(i).trim().slice(0, 100)}`); }); }
 
+// ---- A onda A, a A1 (a planta dos três palácios) ----
+// 570. "as salas da corte têm as suas medidas" (D-1080): as salas dos palácios vêm do risco (forma-poder.js), e cada peça delas fica na medida escrita no int-poder.js,
+// pelo P.at — nunca pelos dados da tentativa nem por um acaso —: a mesma sala em todo palácio de um povo e de um tamanho, que é a que os artistas vestem
+{ (src['int-poder.js'] || []).forEach((l, k) => { if (/\bP\.(place|put|choose|hashOf|rnd|dice)\(|\bG\.(hash|R|rr|ri|pick|chance|shuffle|VR)\(|Math\.random/.test(semC(l))) fails.push(`as salas da corte têm as suas medidas: int-poder.js:${k + 1} põe uma peça por sorteio (regra 570)`); });
+  const f = (src['int-palacio.js'] || []).join('\n'); if (f && !/In\.corte\(P, R, ids\)/.test(f)) fails.push('as salas da corte têm as suas medidas: o int-palacio.js não chama o In.corte (regra 570)'); }
+// 571. "o tesouro tem a sua chave" (D-1083): a porta do tesouro é marcada no risco (chave: 'tesouro'), a marca vai à porta da planta (door.chave) e só esses três arquivos a põem
+{ const a = (src['forma-poder.js'] || []).join('\n'), b = (src['int-palacio.js'] || []).join('\n'), c = (src['interiors.js'] || []).join('\n'); if (a && (!/chave: 'tesouro'/.test(a) || !/P\.doors\[d\]\.chave = o\.chave/.test(b) || !/d\.chave \? \{ chave: d\.chave \}/.test(c))) fails.push('o tesouro tem a sua chave: a marca não chega do risco à porta da planta (regra 571)'); }
+// 572. "a festa do salão é da planta" (D-1084): onde ficam as mesas de cavalete, os bancos e os caminhos numa noite de festa (plan.festa) só o int-palacio.js diz (P.festa) e só o interiors.js
+// escreve na planta; quem arma a festa lê
+{ for (const f of files) (src[f] || []).forEach((l, k) => { const t = semC(l); if (/\bP\.festa = /.test(t) && f !== 'int-palacio.js') fails.push(`a festa do salão é da planta: ${f}:${k + 1} escreve a P.festa (regra 572)`); if (/\b(p|plan|planta)\.festa(\.\w+)* = /.test(t) && f !== 'interiors.js') fails.push(`a festa do salão é da planta: ${f}:${k + 1} escreve a plan.festa (regra 572)`); }); }
+// 573. "o posto diz quem" (D-1083): um posto da guarda numa planta (o uso «posto-guarda») vai sempre com o papel dela, e todo Q.posto do int-poder.js diz o seu
+{ for (const f of ['int-poder.js', 'int-palacio.js']) (src[f] || []).forEach((l, k) => { const t = semC(l); if (/'posto-guarda'/.test(t) && !/USE_ST/.test(t) && !/GUARDA/.test(t)) fails.push(`o posto diz quem: ${f}:${k + 1} põe um posto da guarda sem o papel (regra 573)`); });
+  (src['int-poder.js'] || []).forEach((l, k) => { for (const m of semC(l).matchAll(/Q\.posto\('[\w-]+',.*?\);/g)) if (!/(GUARDA|SERVE|MUSICO|ESCRIBA|COZ|PESSOAL|papel: '[\w-]+'[^)]*)\)?;?/.test(m[0])) fails.push(`o posto diz quem: int-poder.js:${k + 1} põe um posto sem o papel de quem fica ali (regra 573)`); }); }
+// 574. "reclinar é um jeito de usar o lugar" (o §5 da onda A): quem se reclina num leito de banquete é da mesa dele (groupsOf), tem o seu estado (USE_ST) e o corpo toma o lugar (I.PURE)
+{ const a = (src['interiors.js'] || []).join('\n'), b = (src['int-poder.js'] || []).join('\n'), c = (src['interact.js'] || []).join('\n'); if (b && (!/q\.use === 'reclinar'\)/.test(a) || !/reclinar: '\w+'/.test(b) || !/I\.PURE = new Set\(\[[^\]]*'reclinar'/.test(c))) fails.push('reclinar é um jeito de usar o lugar: falta a mesa do leito, o estado ou o corpo que o toma (regra 574)'); }
+
 // 900. "a passada do andar sai do chão" (D-1460, L-2860): o andar é a tabela resolvida do anim-gait.js (walkTable: o pé, a altura da bacia, os dois ossos), nunca uma
 // curva esticada — quem quer outro passo muda o passo (a cadência, a largura: as opções do G.Gait.pose) —, e o quadro das pessoas, que limita as tabelas feitas por quadro
 // (Gait.quota), solta o limite no fim

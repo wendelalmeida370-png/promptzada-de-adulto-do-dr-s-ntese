@@ -176,8 +176,11 @@
       if (oA === oB) { oA = varanda(w.lv, cx + nx * o, cz + nz * o); oB = varanda(w.lv, cx - nx * o, cz - nz * o); if (oA === oB) continue; k = L.PORCH; } // (between two rooms: only a porch, all columns and air, lends its sky to the hall behind it — L-2552)
       if (oA) { nx = -nx; nz = -nz; } // (into the room)
       const nu = Math.max(1, Math.round(h.w / 0.55)), nv = Math.max(1, Math.round(h.h / 0.6)); const a = k * h.w * h.h / (nu * nv); const y0 = lvY(w.lv) + (h.sill || 0);
+      // (a window as tall as two storeys with a room on each of them behind it — the palaces' study and the chamber over it, D-1082: its part
+      // over the upper floor is the upper room's; all of it lit the lower one, and the chamber was as dark as a cellar at noon: L-2321)
+      const up = p.levels.find(q => q.lv === w.lv + 1 && q.y < y0 + h.h), uc = up ? at(up.lv, cx + nx * o, cz + nz * o) : K.OUT, alto = up && uc !== K.OUT && uc !== K.VOID && uc !== K.WALL;
       for (let u = 0; u < nu; u++) { const s = -h.w / 2 + h.w * (u + 0.5) / nu; const x = cx + tx * s + nx * w.t / 2, z = cz + tz * s + nz * w.t / 2;
-        for (let v = 0; v < nv; v++) out.push([x, y0 + h.h * (v + 0.5) / nv, z, a, nx, nz, w.lv, u]); }
+        for (let v = 0; v < nv; v++) { const y = y0 + h.h * (v + 0.5) / nv; out.push([x, y, z, a, nx, nz, alto && y > up.y ? up.lv : w.lv, u]); } }
     }
     // (the lantern over a hall's hearth — p.lanternas, D-1245: the opening in patches at its lower rim, looking down (the ninth number, the
     // normal's y). What comes in at the lantern's open sides goes down its shaft, less the deeper it is; the plan is the volume's key, so

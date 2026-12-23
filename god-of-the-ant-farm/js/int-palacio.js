@@ -255,7 +255,7 @@
       for (const o of w.ops) {
         const at = r2(P.atOf(id, o.p));
         if (o.k === 'janela') { if (!(w.outer && blind(w.side))) P.window(id, at, o.w, o.h, o.sill); }
-        else { const d = P.door(id, at, o.w, o.h, -1, o.rua ? 'rua' : -1, o.rua ? 1 : 0, o.k === 'portal' ? 'porta' : o.k); if (o.rua) Ly.gate = d; }
+        else { const d = P.door(id, at, o.w, o.h, -1, o.rua ? 'rua' : -1, o.rua ? 1 : 0, o.k === 'portal' ? 'porta' : o.k); if (o.chave) P.doors[d].chave = o.chave; if (o.rua) Ly.gate = d; }
       }
       return id;
     };
@@ -270,7 +270,7 @@
     // frame, each wing's rectangle and the way its ridge runs: P.roofGeo)
     P.roof = { kind: R.roof.kind, along: null, h: R.roof.h, over: R.roof.over, court: R.C.slice(), alas: R.alas.map(a => ({ lado: a.lado, h: a.h, base: r2(a.y0 - R.eave) })) };
     P.roofGeo = { kind: R.roof.kind, along: null, eave: R.eave, rise: R.roof.h, R: R.B.slice(), alas: R.alas.map(a => ({ lado: a.lado, r: a.r.slice(), ao: a.ao, y0: a.y0, h: a.h, ov: a.ov })) };
-    for (const l of R.levels) P.level(l.lv, l.y, l.h, l.kind, l.area);
+    for (const l of R.levels) { const q = P.level(l.lv, l.y, l.h, l.kind, l.area); if (l.areas) q.areas = l.areas.map(a => a.slice()); } // (areas: the upper storey over the study and the treasury too, D-1082)
     P.entryLv = 0;
     const Ly = layerOf(P); const lay = Ly.lay;
     for (const w of R.walls) if (w.casca) lay(w);
@@ -305,9 +305,9 @@
   }
   // the furniture of the palace by its form: by what each room is for (the risk's), the places of the guard where they stand
   function palaceFormFurnish(P, R, ids) {
-    const tr = P.tr; const lvOf = k => R.rooms[k].lv; const rect = k => R.rooms[k].r; const L = R.L;
+    const lvOf = k => R.rooms[k].lv; const rect = k => R.rooms[k].r; const L = R.L;
     // (a place to stand with no piece — the guard's —, its room kept clear of furniture first)
-    const guard = (k, pts) => { for (const q of pts) P.zones.push({ lv: lvOf(k), r: [q[0] - 0.4, q[1] - 0.4, q[0] + 0.4, q[1] + 0.4].map(r2) }); return () => P.marks(lvOf(k), ids[k], 'vigiar', pts.map(q => [r2(q[0]), r2(q[1]), q[2]]), { st: 'idle' }); };
+    const guard = (k, pts) => { for (const q of pts) P.zones.push({ lv: lvOf(k), r: [q[0] - 0.4, q[1] - 0.4, q[0] + 0.4, q[1] + 0.4].map(r2) }); return () => P.marks(lvOf(k), ids[k], 'vigiar', pts.map(q => [r2(q[0]), r2(q[1]), q[2]]), Object.assign({ st: 'idle' }, In.sala.GUARDA)); };
     const later = [];
     // the throne hall (vitrine §6, D-1220): the dais against the back wall in the middle, walked up by its three steps, the throne of
     // state on it and a lamp at each of its back corners; eight columns to the ceiling, two rows down the hall (the Norse's posts to
@@ -339,6 +339,16 @@
     { const open = R.big ? R.yardRoom : R.courtRoom; const r = rect(open); const gw = R.gate.w; const du = R.EG ? Math.max(0.6, gw / 2 - 0.7) : gw / 2 + 0.9;
       later.push(guard(open, [[L / 2 - du, r[3] - 1.0, 0], [L / 2 + du, r[3] - 1.0, 0]])); }
     if (R.vest >= 0) { const r = rect(R.vest); later.push(guard(R.vest, [[L / 2 - 1.9, r[3] - 0.9, Math.PI], [L / 2 + 1.9, r[3] - 0.9, Math.PI]])); }
+    // the posts of the hall of state's trades (D-1083), places with no piece: the guard at the council's door; the herald on the ruler's right
+    // hand, before the dais, and across from him who bears witness — who is judged stands at the dais's foot, its own place —; and, in the
+    // court, the line of those who come to be heard, a metre apart, beside the way of state from the portal back to the gate
+    { const r = rect(R.throne), id = ids[R.throne], cu = r2((r[0] + r[2]) / 2), pt = (du, z, ry) => [r2(cu + du), r2(r[1] + z), ry];
+      later.push(() => P.marks(0, id, 'posto-guarda', [pt(6.5, 6.25, -Math.PI / 2)], Object.assign({ st: 'idle' }, In.sala.GUARDA)));
+      later.push(() => { P.marks(0, id, 'arauto', [pt(-1.45, 3.3, 0)], { st: 'talk', papel: 'arauto', faz: 'anunciar' }); P.marks(0, id, 'depor', [pt(1.45, 3.3, Math.PI)], { st: 'talk', papel: 'testemunha', faz: 'depor' }); });
+      const c = rect(R.courtRoom), f = R.fonte, fila = []; for (let v = r2(c[1] + 1.3); v < c[3] - 1.4; v = r2(v + 1)) fila.push([r2(L / 2 + (Math.abs(v - f.c[1]) < f.r + 0.6 ? f.r + 0.55 : 1.15)), v, Math.PI]); // (and round the fountain; no bench on it)
+      for (const q of fila) P.zones.push({ lv: 0, r: [q[0] - 0.35, q[1] - 0.5, q[0] + 0.35, q[1] + 0.5].map(r2) });
+      later.push(() => P.marks(0, ids[R.courtRoom], 'fila', fila, { st: 'idle', papel: 'suplicante', faz: 'esperar' })); }
+    if (R.NO) palaceFeast(P, R, ids);
     // (the way of state kept clear: the courts' axis — from the gate to the fountain and on to the throne hall's portal, the court
     // of honour's from the gate to the porch —, no bench on it: L-513)
     for (const k of [R.courtRoom, R.yardRoom]) if (k >= 0) { const r = rect(k); P.zones.push({ lv: 0, r: [r2(L / 2 - 0.8), r[1], r2(L / 2 + 0.8), r[3]] }); }
@@ -348,11 +358,11 @@
     for (const s of R.stairs) { const h = s.hole, k = 0.7, d = 1.0;
       P.zones.push({ lv: s.lv1, r: [r2(h[0] - (s.du < 0 ? d : k)), r2(h[1] - (s.dv < 0 ? d : k)), r2(h[2] + (s.du > 0 ? d : k)), r2(h[3] + (s.dv > 0 ? d : k))] });
       P.zones.push({ lv: s.lv0, r: s.dv < 0 ? [h[0], h[3], h[2], r2(h[3] + d)] : s.dv > 0 ? [h[0], r2(h[1] - d), h[2], h[1]] : s.du > 0 ? [r2(h[0] - d), h[1], h[0], h[3]] : [h[2], h[1], r2(h[2] + d), h[3]] }); }
-    const fire = id => { const f = tr.fire === 'lar' ? 'lar' : tr.fire || 'fogao'; return (f === 'lar' && P.place('lar', 0, id, { sides: ['livre'], margin: 0.6 })) || P.place(f === 'lar' || f === 'forno' ? 'fogao' : f, 0, id) || P.place('fogao', 0, id) || P.place('braseiro', 0, id); };
-    let beds = 0;
     for (const m of R.rooms) {
       const id = ids[m.id], lv = m.lv;
-      if (m.fn === 'audiencia' || m.fn === 'vestibulo') P.opt(() => { for (const s of ['esquerda', 'direita', 'fundo']) for (let g = 0; g < 2; g++) P.place('banco', lv, id, { sides: [s] }); if (m.fn === 'audiencia') P.place('lampadario', lv, id, { sides: ['livre'], margin: 0.8 }); for (const s of ['esquerda', 'direita']) P.place('lampadario', lv, id, { sides: [s], center: true }); });
+      // (the vestibule with a door on each side — the banquet's, the guard's —: its two lamps first, a pair, between those doors and the court's wall)
+      if (m.fn === 'vestibulo' && R.big && !R.NO) { const r = m.r; for (const s of [-1, 1]) P.at('lampadario', lv, id, [s < 0 ? r[0] : r2(r[2] - 0.45), r2(r[1] + 1.18), s < 0 ? r2(r[0] + 0.45) : r[2], r2(r[1] + 1.63)], -s, 0, { fixo: 1 }); }
+      if (m.fn === 'audiencia' || m.fn === 'vestibulo') P.opt(() => { for (const s of ['esquerda', 'direita', 'fundo']) for (let g = 0; g < 2; g++) P.place('banco', lv, id, { sides: [s] }); if (m.fn === 'audiencia') P.place('lampadario', lv, id, { sides: ['livre'], margin: 0.8 }); if (m.fn === 'audiencia' || !R.big || R.NO) for (const s of ['esquerda', 'direita']) P.place('lampadario', lv, id, { sides: [s], center: true }); });
       // (the council's hall — vitrine §6, D-1223 —: its great table down the hall's length, the ruler's high seat at its head, facing the
       // door, the counsellors' along it, a metre to walk behind them; who works here confers at its foot. In the palace of 24 m, whose
       // council's hall is 3.5 m wide, the smaller table by the far wall and the counsellors on the side of the way only: at both sides
@@ -371,18 +381,18 @@
         const luz = (u, v) => at('lampadario', r2(u), r2(v), 0.45, 0.45, 0, 1);
         if (wide) { for (const s of [-1, 1]) if (!luz(tu + s * 1.0, r[1] + 0.35) || !luz(tu + s * (W / 2 - 0.35), v0 + tl * 0.72)) return; }
         else if (!luz(r[2] - 0.35, r[1] + 0.35) || !luz(r[0] + 0.28, v0 + tl - 0.35)) return;
-        P.opt(() => { for (let g = 0; g < 2; g++) P.place('mesa-escriba', lv, id); P.place('cofre', lv, id); }); }
-      else if (m.fn === 'escritorio' || m.fn === 'estudo') P.opt(() => { for (let g = 0; g < (m.fn === 'estudo' ? 1 : 2); g++) P.place('mesa-escriba', lv, id); P.place('arca', lv, id); });
-      else if (m.fn === 'cozinha') { if (!fire(id)) { P.errs.push('sem lugar para o fogo da cozinha'); return; } P.opt(() => { P.place('mesa', lv, id, { sides: ['livre'] }); P.place('jarros', lv, id); }); }
-      else if (m.fn === 'banquete') P.opt(() => { for (let g = 0; g < 2; g++) if (P.place('mesa', lv, id, { sides: ['livre'], margin: 0.6 })) P.place('banco', lv, id); P.place('jarros', lv, id); for (const s of ['fundo', 'frente']) P.place('lampadario', lv, id, { sides: [s], center: true }); });
-      else if (m.fn === 'guarda') P.opt(() => { P.place('armeiro', lv, id); P.place('banco', lv, id); P.place('catre', lv, id); });
-      else if (m.fn === 'tesouro') P.opt(() => { for (let g = 0; g < 2; g++) P.place('cofre', lv, id); P.place('arca', lv, id); });
-      // (a chamber: its bed and its chest — and, where it fits, a second bed: the ruler's household lives here, its children too, D-205)
-      else if (m.fn === 'aposento') { if (P.place('cama-casal', lv, id) || P.place('cama', lv, id)) { beds++; P.opt(() => { P.place('arca', lv, id); P.place('cama', lv, id); P.place('lampadario', lv, id, { wall: 1 }); }); } }
+        // (its scribes and its strongbox: at their measures, where they stood most often — the dice that chose among two places for them went
+        // through every door of the palace first, and the doors are others now: D-1081 —, the same council in every palace of a people and a size)
+        { const D = wide ? (R.mid ? [['mesa-escriba', 0, 0, 1.0, 0.6, 0], ['mesa-escriba', R.NO ? 6.55 : 6.4, 0, 1.0, 0.6, 0], ['cofre', R.NO ? 3.04 : 2.96, 0, 0.7, 0.6, 0]]
+          : R.NO ? [['mesa-escriba', 0, 0, 1.0, 0.6, 0], ['mesa-escriba', 10.45, 0, 1.0, 0.6, 0], ['cofre', 9.72, 0, 0.7, 0.6, 0]] : [['mesa-escriba', 0, 0, 1.0, 0.6, 0], ['mesa-escriba', 1.03, 0, 1.0, 0.6, 0], ['cofre', 2.06, 0, 0.7, 0.6, 0]]) : R.NO ? [['mesa-escriba', 0, 0, 0.6, 1.0, 1], ['mesa-escriba', 0, 8.4, 0.6, 1.0, 1], ['cofre', 0, 1.03, 0.6, 0.7, 1]] : [['mesa-escriba', W - 0.6, 7.37, 0.6, 1.0, -1], ['mesa-escriba', W - 0.6, 8.4, 0.6, 1.0, -1], ['cofre', W - 1.7, 0, 0.7, 0.6, 0]];
+          for (const [k, u, v, w, d, fu] of D) if (!P.at(k, lv, id, [r[0] + u, r[1] + v, r[0] + u + w, r[1] + v + d].map(r2), fu, fu ? 0 : 1, Object.assign({ fixo: 1 }, k === 'mesa-escriba' ? { papel: 'escriba', oficio: 'escriba', faz: 'escrever' } : { papel: 'mordomo', faz: 'guardar' }))) { P.errs.push(`sem lugar para: ${In.ITEMS[k].name} (conselho)`); return; } }
+      }
       else if (m.fn === 'patio') P.opt(() => { for (let g = 0; g < 2; g++) P.place('banco', lv, id, { sides: ['livre'], margin: 1.2 }); });
     }
-    if (!beds) { P.errs.push('sem cama nos aposentos'); return; }
-    for (const f of later) f();
+    // (the rooms where the court lives — the study, the treasury, the kitchen, the banquet, the guard's, the servants', the guests', the
+    // family's —: int-poder.js, D-1080)
+    if (!In.corte(P, R, ids)) return;
+    for (const f of later) f(); for (const f of R.depois) f();
     // the audience (D-124): where those the ruler receives stand — in rows before the throne, facing it, a metre apart, the
     // aisle from the portal to the throne free; in the great palace and the colossal, in the hall of audience too, facing the
     // throne hall's door, its front and that door's side kept for the way through. Each clear of what stands there
@@ -397,6 +407,25 @@
     if (R.big || R.mid) { const k = R.audience, r = rect(k); const left = r[2] <= L / 2; const pts = [];
       for (let v = r2(r[1] + 1.2); v <= r[3] - 1.4 + 1e-6; v = r2(v + 1.0)) for (let u = r2(left ? r[0] + 1.2 : r[2] - 1.2); left ? u <= r[2] - 1.4 + 1e-6 : u >= r[0] + 1.4 - 1e-6; u = r2(u + (left ? 1.0 : -1.0))) if (clear(0, u, v)) pts.push([u, v, left ? Math.PI / 2 : -Math.PI / 2]);
       if (pts.length) P.marks(0, ids[k], 'audiencia', pts); }
+  }
+  // the Norse's hall on a night of feast (§9, D-1084): two rows of trestle tables down it, either side of the long fire, a bench on each side of
+  // each; a table before every bench of the court along the walls; the ways between them — round the fire, across from door to door, behind
+  // the posts — as free as every other day; the honour's seat, the ruler's own on the dais, and the first place at the fire. The boards lean
+  // on the hall's front wall, either side of the portal, till then. Data alone (plan.festa): who sets them up is the feast's
+  function palaceFeast(P, R, ids) {
+    const r = R.rooms[R.throne].r, cu = r2((r[0] + r[2]) / 2), F = { room: ids[R.throne], lv: 0, caminhos: [], pecas: [], guardadas: [], lugares: [], postos: [] }; const T = In.ITEMS['mesa-cavalete'], B = In.ITEMS.banco;
+    const q4 = (du, z, w, d) => [cu + du - w / 2, r[1] + z - d / 2, cu + du + w / 2, r[1] + z + d / 2].map(r2); const way = (a, b, c, d) => F.caminhos.push([cu + a, r[1] + b, cu + c, r[1] + d].map(r2));
+    for (const s of [-1, 1]) {
+      const mesa = F.pecas.length; F.pecas.push({ kind: 'mesa-cavalete', r: q4(s * 2.35, 5.05, T.d, T.w), f: [s, 0], w: T.w, d: T.d, h: T.h });
+      for (const e of [-1, 1]) { const du = r2(s * 2.35 + e * 0.625); F.pecas.push({ kind: 'banco', r: q4(du, 5.05, B.d, T.w), f: [-e, 0], w: T.w, d: B.d, h: B.h });
+        for (let k = 0; k < 5; k++) F.lugares.push(Object.assign({ u: r2(cu + du), v: r2(r[1] + 5.05 + (k - 2) * 0.58), f: [-e, 0], use: 'comer', peca: mesa }, !k && e === -s ? { papel: 'honra', faz: 'presidir' } : {})); }
+      for (const z of [1.4, 4.0]) { const m = F.pecas.length; F.pecas.push({ kind: 'mesa-cavalete', r: q4(s * 6.1, z, 0.7, 2.4), f: [s, 0], w: 2.4, d: 0.7, h: T.h }); for (let k = 0; k < 4; k++) F.lugares.push({ u: r2(cu + s * 6.75), v: r2(r[1] + z - 0.9 + k * 0.6), f: [-s, 0], use: 'comer', peca: m }); }
+      F.guardadas.push({ kind: 'mesa-cavalete', r: q4(s * 2.55, 9.31, T.w, 0.18), f: [0, -1], w: T.w, d: 0.18, h: 0.8 });
+      way(Math.min(s * 0.5, s * 1.5), 2.7, Math.max(s * 0.5, s * 1.5), 9.2); way(Math.min(s * 4.05, s * 5.05), 0, Math.max(s * 4.05, s * 5.05), 9.4);
+    }
+    // (the hall's two guards, whose places before the statues are at the tables' heads, stand that night either side of the portal)
+    for (const s of [-1, 1]) F.postos.push(Object.assign({ u: r2(cu + s * 1.75), v: r2(r[1] + 8.55), f: [0, -1], use: 'posto-guarda' }, In.sala.GUARDA));
+    way(-7, 6.7, 7, 7.7); P.festa = F;
   }
   In.formSized('palacio', palaceByForm); In.formSized('grande_palacio', palaceByForm); In.formSized('palacio_colossal', palaceByForm);
   In.riskOf = riskOf; // (for the proofs: the risk a palace's or a temple's plan is laid out from)
