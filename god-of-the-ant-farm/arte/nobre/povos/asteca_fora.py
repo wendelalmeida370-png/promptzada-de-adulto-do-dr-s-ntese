@@ -262,7 +262,7 @@ def faz_serpente():
     x = np.linspace(.62, 3.02, 90); y = 1.10 + .30 * np.sin((x - .62) * 2 * np.pi / 1.52 + 2.6) * np.interp(x, [.62, 1.0, 3.02], [.6, 1, 1])
     for x_, y_, r, c in ((.42, 1.55, .15, ROSA), (1.62, .60, .13, OCRE), (2.98, .62, .15, ROSA), (2.42, 1.62, .13, VERM), (.95, .55, .12, VERM), (4.06, 1.60, .15, OCRE), (3.62, .60, .12, VERM)): K.flor(x_, y_, r, c, .004, .2, BRANCO)
     for i, a in enumerate(np.linspace(2.1, 4.1, 8)): o = np.array([.64, y[0]]); d = np.array([np.cos(a), np.sin(a)]); K.pena([o, o + d * .26, o + d * .46 + [0, -.03]], .12, (VERDE, TURQ)[i % 2], .010 + .001 * i, .014, VERM, .8)
-    corpo_cobra(K, np.stack([x, y], 1), .30, .020); H_ = K.em(3.02, y[-1] + .02, -.05, .86); cabeca_cobra(H_, .058); K.voluta(4.06, .98, .10, TURQ, .010, .1, False, .012); acaba(F, 1.5); return _painel(F, 'serpente', 3200, .026, .012)
+    corpo_cobra(K, np.stack([x, y], 1), .30, .020); H_ = K.em(3.02, y[-1] + .02, -.05, .86); cabeca_cobra(H_, .058); K.voluta(4.06, .98, .10, TURQ, .010, .1, False, .012); acaba(F, 1.5); return _painel(F, 'serpente', 1500, .026, .012)
 
 
 def faz_sol():
@@ -356,8 +356,8 @@ def faz_ameia():
     for i, t in enumerate(a):
         fora.append((.50 + np.cos(t) * .490, .665 + np.sin(t) * .515))
         if i < 6: q = (t + a[i + 1]) / 2; fora += [(.50 + np.cos(q - .09) * .375, .665 + np.sin(q - .09) * .395), (.50 + np.cos(q + .09) * .375, .665 + np.sin(q + .09) * .395)]
-    P = np.array([(.98, .0), (.98, .13), (.86, .13), (.86, .26)] + fora + [(.14, .26), (.14, .13), (.02, .13), (.02, .0)][0:]); m = K.mask(P); F.z[:] = 0; K.poe(m, REB, .0, .030, .035, 0); S = mo.espiral(.50, .665, .315, .045, -.42 * np.pi, 1.75); q = K.poe([(S, [.105, .090, .065, .035])], '#6e1f17', .030, .004, .02, .008); F.z -= q * .060
-    d = nd.distance_transform_edt(m > .5) / F.px; F.pinta(((d > .020) & (d < .040)).astype(np.float32), VERM, .92, .7); K.poe(np.array([(.10, .025), (.90, .025), (.90, .105), (.10, .105)]), TURQ, .030, .012, .02, .006); acaba(F, 1.2, .5, .2); return _corta(F, m, 'ameia', 'ameia', 800, frente=.10, dupla=True, voxel=.014, borda=.02)
+    P = np.array([(.98, .0), (.98, .13), (.86, .13), (.86, .26)] + fora + [(.14, .26), (.14, .13), (.02, .13), (.02, .0)][0:]); m = K.mask(P); F.z[:] = 0; K.poe(m, REB, .0, .030, .035, 0); S = mo.espiral(.50, .665, .255, .040, -.42 * np.pi, 1.6); q = K.poe([(S, [.085, .075, .055, .030])], '#b4553c', .030, .004, .02, .008); F.z -= q * .060
+    d = nd.distance_transform_edt(m > .5) / F.px; F.pinta(((d > .018) & (d < .062)).astype(np.float32), TURQ, .92, .75); K.poe(np.array([(.10, .025), (.90, .025), (.90, .105), (.10, .105)]), TURQ, .030, .012, .02, .006); acaba(F, 1.2, .5, .2); return _corta(F, m, 'ameia', 'ameia', 800, frente=.10, dupla=True, voxel=.014, borda=.02)
 
 
 def faz_greca():
@@ -537,17 +537,17 @@ def monta(P):
     d = {k: pickle.load(open(os.path.join(DIR, k + '.pkl'), 'rb')) for k in FAZ if os.path.exists(os.path.join(DIR, k + '.pkl'))}; A = np.zeros((H, W, 3), np.float32) + .4; N = np.zeros((H, W, 3), np.float32) + [0, 0, 1]; O = np.zeros((H, W, 3), np.float32) + [1, .7, 0]
     for k in LUG:
         if k in d: x, y, w, h = LUG[k]; g = np.s_[y:y + h, x:x + w]; A[g], N[g], O[g] = d[k]['mapa']
-    P.tex('fora', *leves(A, N, O, .8, 1.6), heroi=True, q=dict(a=40, n=20, o=14))
+    P.tex('fora', *leves(A, N, O, .8, 1.6), heroi=True, leve=True, q=dict(a=34, n=16, o=34))
     for k in LUG:
         for n, l in d.get(k, {}).get('modelos', {}).items(): P.modelo(n, 'fora', l)
     for k, w, h in (('aguia', 1.72, 2.9), ('onca', 1.72, 2.9), ('serpente', 4.4, 1.96), ('pilar', .85, 2.9), ('pilar2', .85, 2.9)): P.mural(k + '-fora', 'fora', uvde(k), (w, h))  # (from afar, the same pictures flat)
     if 'faixas' in d:
-        P.tex('faixa-fora', *leves(*d['faixas']['mapa'], .8, 1.6), heroi=True, q=dict(a=42, n=22, o=14))
+        P.tex('faixa-fora', *leves(*d['faixas']['mapa'], .8, 1.6), heroi=True, leve=True, q=dict(a=38, n=18, o=34))
         for n, (a, b, h) in d['faixas']['trims'].items(): P.trim(n + '-fora', 'faixa-fora', (a, b), h, 4.0)
     for n, m in (('reboco', (2., 2.)), ('pedra', (2., 2.))):
-        if n in d: P.tex(n + '-fora', *leves(*d[n]['mapa']), q=dict(a=60, n=34, o=24)); P.tile(n + '-fora', n + '-fora', m)
+        if n in d: P.tex(n + '-fora', *leves(*d[n]['mapa']), leve=True, q=dict(a=60, n=30, o=40)); P.tile(n + '-fora', n + '-fora', m)
     for n, q in (('cabeca', 'cabeca-serpente'), ('braseiro', 'braseiro-fora')):
-        if n in d: P.tex(q, *leves(*d[n]['mapa'], 1.0, 1.6), q=dict(a=44, n=22, o=15)); P.modelo(q, q, d[n]['lods'])
+        if n in d: P.tex(q, *leves(*d[n]['mapa'], 1.0, 1.6), leve=True, q=dict(a=40, n=18, o=36)); P.modelo(q, q, d[n]['lods'])
 
 
 if __name__ == '__main__':
