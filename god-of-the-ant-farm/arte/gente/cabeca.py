@@ -38,7 +38,7 @@ def mestra(mulher=0.):
              queixo_y=m(-99, -92.6), queixo_z=m(78, 72.4), queixo_l=m(22, 12),
              olho_x=32 / m(1, .975), olho_z=m(68.45, 65.95), olho_r=12.4 / m(1, .965), olho_torto=.5, orbita_giro=.30, orbita_l=m(22, 22.5), orbita_a=m(15.5, 15.0), orbita_f=m(15, 10),
              palpebra_giro=.2, palpebra_e=2.0, olho_canto=2.8, olho_inclina=m(.9, 1.5), olho_desigual=.25, prega_some=m(9, 8), prega_corte=.8, canto_i=m(15.6, 16.5), canto_o=m(15.7, 18.3), iris_r=6.0 / m(1, .945), pupila_l=2.6, pupila_a=2.05, pupila_y=1.5, pupila_f=3.0, lume_l=.42, caruncula=9.3, malar_x=m(43, 41.5), malar_y=m(-19, -18.5), malar_z=m(62, 62), malar_h=m(1.0, 2.4), malar_quina=m(1.5, 1.05), malar_sobe=m(9, 11), malar_arco=m(.6, 1.5), olhar_x=.025, olhar_y=m(.0, .02),
-             ponta_y=m(-37.4, -35.4), ponta_z=m(113.8, 114.5), ponta_r=m(8.2, 7.0), ponta_l=m(7.2, 5.4), ponta_d=m(3.7, 3.2), ponta_dr=m(6.2, 5.0), nariz_sub_y=m(-45.6, -44.0), nariz_sub_z=m(100.3, 95.5), asa_x=m(12.8, 12.0), asa_y=m(-37.0, -36.8), asa_z=m(97, 95.5), asa_e=m(4.9, 4.2), asa_a=m(6.2, 5.4), narina_x=m(7.4, 6.8), narina_z=m(2.6, 2.6), narina_a=m(3.2, 3.0), narina_giro=.40, narina_e=m(2.9, 2.2), narina_l=m(5.4, 4.5),
+             ponta_y=m(-37.4, -35.4), ponta_z=m(113.8, 114.5), ponta_r=m(8.2, 7.0), ponta_l=m(7.2, 5.4), ponta_d=m(3.7, 3.2), ponta_dr=m(6.2, 5.0), nariz_sub_y=m(-45.6, -44.0), nariz_sub_z=m(100.3, 95.5), asa_x=m(12.8, 12.8), asa_y=m(-37.0, -36.8), asa_z=m(97, 95.5), asa_e=m(4.9, 4.2), asa_a=m(6.2, 5.4), narina_x=m(7.4, 6.8), narina_z=m(2.6, 2.6), narina_a=m(3.2, 3.0), narina_giro=.40, narina_e=m(2.9, 2.2), narina_l=m(5.4, 4.5),
              boca_y=m(-68.2, -67.9), boca_l=m(26.5, 25.3), boca_torta=.4, boca_fundo=1.6, boca_sobe=m(.6, .7), sulco_mento=m(10, 9.5),
              orelha_t=1., orelha_l=m(1.12, 1.2), orelha_x=m(70, 69), orelha_y=-15, orelha_z=-1, orelha_abre=.42, orelha_tomba=.30, orelha_lobulo=0,
              laringe_y=-130, laringe_z=m(41.5, 15), fossa_y=m(-177, -180), fossa_z=m(28, 22.5), pescoco_junta=m(9, 10), pele_fina=m(.045, .015),
@@ -183,7 +183,7 @@ def anos(H, idade):
     """What the years do: the bone thins, the fat goes down, the skin gives way and folds where the face has moved. Nothing before 25; at 62 all that is written here."""
     a = (idade - 25) / 37.; j = min(a * 3, 1) * .35 + a * .65; P, T = H['P'], H['T']; q = max(0., a - .25) / .75
     # the nose longer and its tip lower, the ear longer, the red of the lips thinner under a longer lip
-    P['ponta_y'] -= 3.4 * a; P['nariz_sub_y'] -= 2.6 * a; P['asa_y'] -= 2.4 * a; P['asa_a'] += .5 * a; P['asa_x'] += .5 * a; P['boca_y'] -= 6. * a; P['orelha_t'] += .09 * a; P['orelha_lobulo'] += 3.5 * a; P['orelha_y'] -= 1.5 * a
+    P['ponta_y'] -= 3.4 * a; P['nariz_sub_y'] -= 2.6 * a; P['asa_y'] -= 2.4 * a; P['asa_a'] += .5 * a; P['asa_x'] += .5 * a; P['boca_y'] -= 5.1 * a; P['orelha_t'] += .09 * a; P['orelha_lobulo'] += 3.5 * a; P['orelha_y'] -= 1.5 * a
     T['boca_cima'] = {x: v * (1 - .43 * a) for x, v in T['boca_cima'].items()}; T['boca_baixo'] = {x: v for x, v in T['boca_baixo'].items()}; T['boca_vc'] = {x: v * (1 - .32 * a) for x, v in T['boca_vc'].items()}; T['boca_vb'] = {x: v * (1 - .24 * a) for x, v in T['boca_vb'].items()}
     # the brow down over the lid, the lid heavier toward the ear, the opening smaller, the eye deeper
     P['arcada_y'] -= 3.6 * a; P['olho_z'] -= .8 * a; P['olho_inclina'] -= 1.7 * a; P['prega_some'] += 3 * a; P['prega_corte'] += .3 * a; T['palpebra_c'] = {x: v * (1 - .10 * a) - (.7 * a if 6 < x < 14 else 0) for x, v in T['palpebra_c'].items()}; T['palpebra_b'] = {x: v * (1 - .04 * a) for x, v in T['palpebra_b'].items()}
@@ -384,9 +384,9 @@ def preso(C, seed=8):
             t = np.linspace(0, 1, 28); xx = x * (.30 + .70 * np.sin(np.pi * np.clip(t * .82 + .14, 0, 1))) * np.interp(t, [0, .75, 1], [1, 1, .6]) + 1.3 * np.sin(5.5 * t + 1.7 * i); g = np.stack([xx, np.interp(t, [0, .3, .65, 1], [112, 92, 38, -14]) - abs(x) * .5 * (1 - t), np.interp(t, [0, .3, .65, 1], [-52, -88, -112, -112])], 1)
             q, n = C.pousa(g, 9); ms.append(dict(p=q + n * (np.interp(t, [0, .10, .25, .6, 1], [5.5, 8.0, 9.2, 9.0, 8.6]) + .24 * np.abs(xx) + .4 * r.normal())[:, None], n=n, r=np.interp(t, [0, .2, .6, 1], [2.0, 4.2, 5.0, 3.0]), h=np.interp(t, [0, .2, .8, 1], [1.2, 2.0, 2.2, 1.6]), sulcos=4., fundo=.45, fase=r.random(), k=2.4, cai=7.))
     # what escaped: one lock before each ear, two millimetres round, that leaves the edge in an S and dies on the skin
-    for lado, base, L, vira in ((1, (69, 20, 28), 42, .75), (-1, (69, 19, 27), 36, .95)):
+    for lado, base, L, vira in ((1, (69, 13, 28), 35, .75), (-1, (69, 12, 27), 29, .95)):
         q, n = anda(C, np.array([base], float) * [lado, 1, 1], lambda q, n, u: np.array([[0, -1., -.05]]) + np.cross(n, [[0, -1., 0]]) * lado * vira * np.interp(u, [0, .35, .7, 1], [-.6, -.1, .9, -.4]), [L], 24); q, n = q[:, 0], n[:, 0]; t = np.linspace(0, 1, 24)
-        ms.append(dict(p=q + n * np.interp(t, [0, .3, .75, 1], [2.0, 1.2, .1, -.5])[:, None], n=n, r=np.interp(t, [0, .3, .7, 1], [3.0, 2.4, 1.5, .5]), h=np.interp(t, [0, .3, .75, 1], [1.6, 1.5, 1.0, .4]), sulcos=2., fundo=.3, k=.6, cai=3.))
+        ms.append(dict(p=q + n * np.interp(t, [0, .3, .75, 1], [-2.2, .6, .1, -.5])[:, None], n=n, r=np.interp(t, [0, .3, .7, 1], [2.0, 2.3, 1.5, .5]), h=np.interp(t, [0, .3, .75, 1], [1.6, 1.5, 1.0, .4]), sulcos=2., fundo=.3, k=.6, cai=3.))
     return ms
 
 
