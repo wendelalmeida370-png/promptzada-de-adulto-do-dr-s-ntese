@@ -52,7 +52,7 @@
   // the frames: ribbons and jewels round every door and window
   const vaos = (S, K) => { for (const k of LADOS) if (!S.lados[k].aberto) for (const v of K.vaos(k)) K.moldura(k, v, v.tipo === 'janela' ? { trim: 'batente', w: 0.2, sai: 0.07 } : { trim: 'batente', w: 0.3, sai: 0.12 }); };
   // the painted boards, a board's way across the beams
-  const tabuas = (S, K, r, y, x) => K.superficie({ tile: 'tabuas', nu: 6, nv: 6, vira: 0, f: (u, v) => [r[0] + (r[2] - r[0]) * u, y, r[1] + (r[3] - r[1]) * v], uv: (u, v) => { const a = (r[2] - r[0]) * u / 2.4, b = (r[3] - r[1]) * v / 2.4; return x ? [b, a] : [a, b]; }, sh: () => 0.92, cor: [1.05, 0.9, 0.78] });
+  const tabuas = (S, K, r, y, x) => K.superficie({ tile: 'tabuas', nu: 6, nv: 6, vira: 0, f: (u, v) => [r[0] + (r[2] - r[0]) * u, y, r[1] + (r[3] - r[1]) * v], uv: (u, v) => { const a = (r[2] - r[0]) * u / 2.4, b = (r[3] - r[1]) * v / 2.4; return x ? [b, a] : [a, b]; }, sh: () => 0.92, cor: [0.95, 0.78, 0.64] });
   // a ceiling of heavy cedar beams across the room, their ends on the serpents' heads; y the boards', sec the beams'
   function cedro(S, K, y, sec, n, o) {
     const W = S.W / 2, D = S.D / 2, x = !o || o.x === undefined ? true : o.x, L = x ? S.D : S.W; tabuas(S, K, [-W, -D, W, D], y, x); K.vigas({ trim: 'viga', base: { trim: 'viga' }, eixo: x ? 'x' : 'z', sec, n, y: y + 0.01, cor: [1.2, 1.15, 1.1] });
@@ -134,7 +134,7 @@
   function teto(S, K, o) { const alto = S.H > 8, x = S.W <= S.D, L = x ? S.D : S.W, y = S.H - (alto ? 0.3 : 0.05), sec = alto ? [0.46, 0.42] : [0.3, 0.26]; cedro(S, K, y, sec, Math.max(2, Math.round(L / (alto ? 1.34 : 1.2))), { x, mensulas: alto && !(o && o.mensulas === false), k: Math.min(S.W, S.D) < 4 ? 0.8 : 1 }); return y; }
   const centros = (n, passo) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * passo);
   // the white wall over a height, a line of discs at yd
-  function branca(S, K, y0, y1, yd, passo) { for (const k of LADOS) { if (S.lados[k].aberto) continue; K.parede(k, { de: y0, ate: y1, tile: 'reboco-branco', cor: CAL }); if (yd) discos(S, K, k, yd, centros(Math.max(1, Math.floor((S.lados[k].len - 0.4) / passo)), passo), 1); } }
+  function branca(S, K, y0, y1, yd, passo, cor) { for (const k of LADOS) { if (S.lados[k].aberto) continue; K.parede(k, { de: y0, ate: y1, tile: 'reboco-branco', cor: cor || CAL }); if (yd) discos(S, K, k, yd, centros(Math.max(1, Math.floor((S.lados[k].len - 0.4) / passo)), passo), 1); } }
   function chao(S, K, folga, w) { const W = S.W / 2 - folga, D = S.D / 2 - folga; K.piso({ tile: 'reboco-polido', cor: [1.4, 1.35, 1.3] }); K.cercadura('borda-piso', { r: [-W, -D, W, D], w: w || 0.3, y: 0.02 }); }
   // the upper wall of a great storey: discs, fret, white — the same three as the hall's
   function topo(S, K, y) { K.linha('discos', { y, h: 0.44, sai: 0.06 }); K.linha('greca', { y: y + 0.44, h: 0.8, sai: 0.035 }); return y + 1.24; }
@@ -167,9 +167,10 @@
     vaos(S, K); pecas(S, K); chao(S, K, 0.4); K.fachos({ k: 0.8 });
   }
   // the bedchamber: white and quiet, the garden at the height of who lies down, the four trees at the head of the great bed
+  const ALVA = [1.4, 1.37, 1.3]; // (a white that needs no sun: this room has one high window)
   function aposento(S, K) {
-    const alto = S.H > 8, yT = teto(S, K, { mensulas: S.W > 3 }); K.linha('rodape', { y: 0, sai: 0.05 }); for (const k of LADOS) K.parede(k, { de: Y.foot, ate: 0.92, tile: 'esteira', sai: 0.025, cor: [1.15, 1.1, 1.05] }); K.linha('batente', { y: 0.9, h: 0.24, sai: 0.05 }); K.linha('jardim', { y: 1.14, sai: 0.03 }); K.linha('batente', { y: 2.49, h: 0.24, sai: 0.05 });
-    if (alto) { branca(S, K, 2.73, 5.12, 3.8, 1.5); const z = topo(S, K, 5.1); branca(S, K, z, yT + 0.02, 0); } else { branca(S, K, 2.73, yT + 0.02, 0); K.linha('discos', { y: yT - 0.26 - 0.56, sai: 0.05 }); }
+    const alto = S.H > 8, yT = teto(S, K, { mensulas: S.W > 3 }); K.linha('rodape', { y: 0, sai: 0.05 }); for (const k of LADOS) K.parede(k, { de: Y.foot, ate: 0.92, tile: 'esteira', sai: 0.025, cor: [1.35, 1.28, 1.2] }); K.linha('batente', { y: 0.9, h: 0.24, sai: 0.05 }); K.linha('jardim', { y: 1.14, sai: 0.03, cor: [1.25, 1.22, 1.18] }); K.linha('batente', { y: 2.49, h: 0.24, sai: 0.05 });
+    if (alto) { branca(S, K, 2.73, 5.12, 3.8, 1.5, ALVA); const z = topo(S, K, 5.1); branca(S, K, z, yT + 0.02, 0, 0, ALVA); } else { branca(S, K, 2.73, yT + 0.02, 0, 0, ALVA); K.linha('discos', { y: yT - 0.26 - 0.56, sai: 0.05 }); }
     vaos(S, K); pecas(S, K); chao(S, K, 0.15, 0.26); K.fachos({ k: 0.7 });
   }
   Sa.estilo('asteca', { trono, conselho, audiencia, banquete, vestibulo: audiencia, aposento });
