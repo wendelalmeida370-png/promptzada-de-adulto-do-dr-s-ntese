@@ -161,7 +161,7 @@ async function tabuletas(P, cam) {
     const vmax = await page.evaluate(() => { clearInterval(window.__amostra); return window.__vmax; });
     const zero = await calma(P, 9000); const L = await sons(P, t1); const nomes = L.map(x => x.n);
     const moedas = L.filter(x => x.n === 'moeda-bolsa'); const ultima = moedas.length && moedas[moedas.length - 1].o && moedas[moedas.length - 1].o.ultima;
-    const bolsa = await page.evaluate(() => (document.querySelector('#tab-panel .tb-bolsa-v b') || {}).textContent || ''); r.score = await page.evaluate(() => document.querySelector('#tab-panel .tb-end .tb-score').textContent.replace(/\s+/g, ' ').trim()); // (o placar depois de contar)
+    const bolsa = await page.evaluate(() => (document.querySelector('#tab-panel .bo-fim .bo-conta') || {}).textContent || ''); r.score = await page.evaluate(() => document.querySelector('#tab-panel .tb-end .tb-score').textContent.replace(/\s+/g, ' ').trim()); // (o placar depois de contar)
     const ap = await page.evaluate(() => (document.querySelector('#tab-panel .tb-aplausos.on') || {}).textContent || '');
     ok('t4 a-vitoria-com-aposta', r.h3 === 'Vitória!' && /12/.test(r.score) && nomes.includes('vitoria-fanfarra') && nomes.filter(n => n === 'gloria-tique').length >= 3 && moedas.length >= 3 && !!ultima && nomes.includes('aplauso') && !!ap && r.primeiro === 'Jogar de novo',
       `«${r.h3}» ${r.score}; ${nomes.filter(n => n === 'gloria-tique').length} tiques da glória, ${moedas.length} moedas à bolsa (a última com o baque da bolsa: ${ultima ? 'sim' : 'NÃO'}), a bolsa em «${bolsa}»; «${ap || 'SEM APLAUSO'}»; os botões ${r.btns.join(' | ')}; no máximo ${vmax} partículas no ar (o teto ${P.info.teto})`);

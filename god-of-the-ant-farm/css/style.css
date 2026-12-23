@@ -2623,5 +2623,9 @@ html.tem-moeda #tab-panel .tb-coins { width: 30px; height: 44px; } html.tem-moed
 .bo-mv { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 5px 0; border-top: 1px solid rgba(255, 236, 200, .06); } .bo-mvs h5 + .bo-mv { border-top: 0; }
 .bo-mv > b { text-align: right; font-size: 14.5px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; } .bo-mv span { font-size: 13px; line-height: 1.35; color: var(--ih-text); } .bo-mv span::first-letter { text-transform: uppercase; } .bo-mv small { display: block; font-size: 11px; font-weight: 600; color: var(--ih-mute); } .bo-mv u { text-decoration: none; color: var(--ih-mute); }
 .bo-mv.nota { display: block; padding-left: 68px; } .bo-mv.nota span { font-style: italic; color: var(--ih-mute); } .bo-mv.nota small { font-style: normal; }
+/* (under the portrait, which the coins made taller: the work's card and the news start where it ends) */
+@media (max-width: 720px) { #inc-hud .ih-work { top: calc(var(--ih-who-b, 118px) + 6px); } }
+@media (max-width: 640px) { .ih-news { top: calc(var(--ih-who-b, 118px) + 8px); } .bo-chip::after { content: ''; position: absolute; inset: -4px 0; } }
+.bo-chip:has(.bo-voo i) .bo-nm { opacity: .12; } .bo-nm { transition: opacity .25s; }
 @media (max-width: 640px) { .bo-chip { min-height: 38px; gap: 6px; padding-right: 5px; } .bo-n { font-size: 18px; } .bo-nm { font-size: 11px; } .bo-topo b { font-size: 19px; } }
 @media (prefers-reduced-motion: reduce) { .bo-voo .up, .bo-voo .down { animation: bo-fica 1.9s linear forwards; } .bo-chip .bo-n, .bo-f .mo-fig, .bo-chip.bo-muito::before { animation: none; } @keyframes bo-fica { 0%, 85% { opacity: 1; } 100% { opacity: 0; } } }

@@ -34,7 +34,7 @@
 
   // ============================== the coins in sight ==============================
   const ROLA = 0.7, JUNTA = 0.9; // (seconds: the roll of the number; the changes one after the other that make one «+0,4»)
-  let el = null, cur = null, voo = null, tSom = 0;
+  let el = null, cur = null, voo = null, tSom = 0, pe = 0; // (pe: where the portrait ends — what stands under it on a phone goes below)
   G.worldHooks.push(() => { cur = null; });
   function monta() {
     const root = IU().root && IU().root(); const quem = root && root.querySelector('.ih-who .ih-bars'); if (!quem) return false;
@@ -47,9 +47,11 @@
   }
   const num = n => { const p = el.querySelector('.bo-n'); const t = cur.fmt ? cur.fmt(n) : Mo().num(n); if (p._t !== t) { p._t = t; p.textContent = t; } };
   function rosto(v, q) {
-    const k = [q.M.chave, q.casa, q.troca, q.n >= 0.005 ? 1 : 0, Math.abs(q.n - 1) < 0.005].join(); if (cur.k === k) return; cur.k = k; BU.veste(v);
+    const k = [q.M.chave, q.casa, q.troca, q.n >= 0.005 ? 1 : 0, Math.abs(q.n - 1) < 0.005, Mo().num(q.n).length, innerWidth].join(); if (cur.k === k) return; cur.k = k; BU.veste(v);
     el.querySelector('.bo-f').innerHTML = Mo().fig(v, 26); const nm = el.querySelector('.bo-nm'); const seco = q.troca && q.n < 0.005;
     nm.firstChild.textContent = seco ? 'Aqui se troca' : Mo().nome(q.n, v); nm.lastChild.textContent = seco ? 'o povo não usa moeda' : (q.casa ? 'da casa' : 'no bolso') + (q.troca ? ' · o povo troca' : '');
+    // (no room for «grãos de cacau» on a phone held upright: the short name, never one cut in the middle)
+    const nome = nm.firstChild; if (!seco && nome.clientWidth && nome.scrollWidth > nome.clientWidth + 1) nome.textContent = Math.abs(q.n - 1) < 0.005 ? q.M.curto : q.M.curtos;
     el.classList.toggle('seco', !!seco); el.dataset.forma = q.M.forma; el.title = `${seco ? 'O seu povo troca uma coisa por outra' : q.casa ? 'O pote da sua casa' : 'O que há no seu bolso'} — ${G.Input3D.label('diario')} abre o diário`;
   }
   // (seen: the body's screen on, and nothing over the coins themselves)
@@ -72,7 +74,7 @@
     if (!cur || cur.id !== v.id || cur.ref !== ref) { cur = { id: v.id, ref, vi: n, de: n, t: 1, k: '', kt: 0 }; el.classList.remove('hidden'); el.querySelector('.bo-voo').textContent = ''; voo = null; rosto(v, Bo().de(v)); num(n); }
     if (Math.abs(n - cur.vi) >= 0.005 && aVista()) { const dn = r2(n) - r2(cur.vi); cur.de = cur.t < 1 ? cur.de + (cur.vi - cur.de) * suave(cur.t) : cur.vi; cur.vi = n; cur.t = menos() ? 1 : 0; cur.fmt = BU.fmt(n); rosto(v, Bo().de(v)); if (Math.abs(dn) >= 0.005) muda(v, dn); if (cur.t === 1) num(n); }
     if (cur.t < 1) { cur.t = Math.min(1, cur.t + rdt / ROLA); num(cur.t >= 1 ? cur.vi : cur.de + (cur.vi - cur.de) * suave(cur.t)); }
-    if ((cur.kt -= rdt) <= 0) { cur.kt = 0.5; rosto(v, Bo().de(v)); } // (the people that strikes its first coin, the realm that changes hands)
+    if ((cur.kt -= rdt) <= 0) { cur.kt = 0.5; rosto(v, Bo().de(v)); if (el.offsetParent) { const p = Math.round(el.closest('.ih-who').getBoundingClientRect().bottom); if (p !== pe) { pe = p; IU().root().style.setProperty('--ih-who-b', p + 'px'); } } } // (the people that strikes its first coin, the realm that changes hands)
   }
   const suave = t => 1 - Math.pow(1 - t, 3);
   if (IU() && IU().frames) IU().frames.push(quadro);
