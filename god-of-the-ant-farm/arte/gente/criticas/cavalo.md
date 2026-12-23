@@ -30,3 +30,5 @@ O mestre de cada volta é a fotografia do estúdio (`barro.py`), olhada como a o
 | 32 | **à luz do fogo**: um anel abaixo do joelho, de boneco; a sola serrilhada; o risco atrás da cernelha | a beira viva alisada só na medida da rede; a pele esticada onde duas massas se cruzam |
 | 33 | o joelho piorou: duas contas e um colar | três voltas de teima: jogado fora |
 | 34 | o joelho refeito: um escudo chato do antebraço à canela; o pisiforme saltado | o pisiforme afundado |
+| 35 | a nádega acaba numa prateleira sobre a perna; dois cortes de faca no pescoço; um ponto atrás da cernelha | os dois músculos de trás descem e somem na perna; as massas do pescoço com a junta mais larga |
+| 36 | o aro do olho ainda se nota no perfil; a crina em trança junto da nuca; a veia da queixada | a veia mais larga e mais rasa |
