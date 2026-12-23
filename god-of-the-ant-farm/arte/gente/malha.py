@@ -26,6 +26,8 @@ def _remenda():
     troca('d = smin(d, gl, .35f);', 'if (!SEM_GLOBO) d = smin(d, gl, .35f);')
     troca('int m; F d = pele(x, y, z, o, &m, &ox);', 'if (DOBRA) { DOBRA[0] = x; DOBRA[1] = y; DOBRA[2] = z; return 0; }\n  int m; F d = pele(x, y, z, o, &m, &ox);')
     troca('if (y < -112) { F de, co;', 'if (!SO_PELE && y < -112) { F de, co;')
+    # (the fold over the lid went out at a wall thirty millimetres up: a scratch across the forehead)
+    troca('y > -62 && y < 40;', 'y > -62 && y < 52;'); troca('y > -26 && y < 30 && z > 45', 'y > -26 && y < 46 && z > 45'); troca('F m = sst(0, 7, ez) * sst(36, 26, fabsf(ex));', 'F m = sst(0, 7, ez) * sst(36, 26, fabsf(ex)) * sst(46, 30, y);')
     # (the ear of the first clay is pierced: a bowl of cartilage two millimetres thick behind the hollow. A clay whose ear is mended keeps its own)
     troca('d = smax(d, -o, 2.0f); o = smin(o, elip(v + 6.5f, u + 5.f, w + 4.f, 3.4f, 4.2f, 7.f), 1.5f);',
           'd = smin(d, smax(o - 2.4f, w - 1.5f, 2.f), 2.5f); d = smax(d, -o, 2.0f); { F ca = elip(v + 6.5f, u + 5.f, w + 4.f, 3.4f, 4.2f, 7.f); d = smax(d, -ca, 1.5f); o = smin(o, ca, 1.5f); }', falta=False)
@@ -465,7 +467,10 @@ def desdobra(X, T, escala, voltas=60, conta_=None):
     if (np.linalg.det(jac(U)) < 0).mean() > .5: U = U * [1, -1]
     U = U * math.sqrt(np.abs(A2).sum() / max(1e-9, np.abs(np.linalg.det(jac(U)) * A2).sum())); E = energia(U)
     # step by step to the least pull (the symmetric energy: squeezed costs as much as stretched), never through a folded triangle
+    cara = conta_[T].mean(1) > 1; cara[tr:] = False
     for it in range(voltas):
+        if it in (30, 50, 70):  # (whoever is pulled out of shape on the face speaks louder: the pull goes where nobody looks)
+            sv = np.linalg.svd(jac(U), compute_uv=False); peso = peso * np.where(cara, np.clip((sv[:, 0] / sv[:, 1] / 1.3) ** 3, 1, 5), 1); peso /= peso.sum(); E = energia(U)
         Q, sv, Vt = np.linalg.svd(jac(U)); sv = np.maximum(sv, 1e-6); sw = np.sqrt(np.where(np.abs(sv - 1) < 1e-4, 4, (sv - sv ** -3) / np.where(np.abs(sv - 1) < 1e-4, 1, sv - 1))); sw = np.minimum(sw, 1e4); W = np.einsum('tij,tj,tkj->tik', Q, sw, Q); R = Q @ Vt; r = np.sqrt(peso)
         d = lambda i, k: diags(W[:, i, k] * r)
         M_ = vstack([hstack([d(i, 0) @ D, d(i, 1) @ D]) for i in (0, 1) for D in (Dx, Dy)]).tocsr(); WR = W @ R; rhs = np.concatenate([WR[:, i, c] * r for i in (0, 1) for c in (0, 1)])
@@ -477,7 +482,7 @@ def desdobra(X, T, escala, voltas=60, conta_=None):
             E1 = energia(U + h * P_)
             if E1 < E: U = U + h * P_; E = E1; break
             h *= .6
-        if ant - E < 2e-6 * ant and it > 5: break
+        if ant - E < 2e-6 * ant and it > 72: break
     Jc = jac(U)[:tr]; return U[:nr], np.linalg.svd(Jc, compute_uv=False), int((np.linalg.det(Jc) <= 0).sum())
 
 
@@ -636,7 +641,14 @@ def assa(G, C, X, N, tan, Fw, T, dono, U, zonaq, cabelo_, r=1024, conta=print):
     def poe(v, tipo=F32): A = np.zeros((r * r,) + v.shape[1:], tipo); A[k] = v; return alarga(A.reshape((r, r) + v.shape[1:]), vaz)
     # the relief in the very axes three.js will rebuild
     t = nrm((tan[f, :3] * w[..., None]).sum(1)); b = nrm((np.cross(N[dono[f]], tan[f, :3]) * tan[f, 3:] * w[..., None]).sum(1)); M = np.stack([t, b, nn], 2); rel = nrm(np.linalg.solve(M, g[..., None])[..., 0]); rel[:, 2] = np.maximum(rel[:, 2], .12); rel = nrm(rel)
-    imgs['lugar'] = poe(q.astype(F32)); imgs['normal'] = poe(g.astype(F32)); imgs['relevo'] = poe(rel.astype(F32)); d = ((q - p) * nn).sum(1); rosto = ~frouxo & (q[:, 2] > 40) & (q[:, 1] > -110); conta('  longe do campo no rosto (mm): p50 %.3f p95 %.3f p99 %.3f max %.2f; sem chão %.2f%%' % (*np.percentile(np.abs(d[rosto]), [50, 95, 99, 100]), 100 * (frouxo & ~fundo).mean()))
+    # (where the mesh begins to speak for the skin the relief dies in a feather, not in rags; and in the crease of the upper lid, which opens like a drawer when the eye shuts, it is smooth)
+    from scipy.ndimage import gaussian_filter as gau
+    R_ = poe(rel.astype(F32)); W_ = np.clip(1.7 * gau(poe((frouxo & ~fundo).astype(F32)), 2.2), 0, 1); R_ = R_ * (1 - W_[..., None]) + np.array([0, 0, 1], F32) * W_[..., None]
+    pr = np.zeros(G.n, bool)
+    L_ = Linhas(C)
+    for sg in (1, -1): L_.olho(sg); A = G.aneis['olho', sg]; pr[A[3:7][:, ~L_.baixo].ravel()] = True
+    W_ = np.clip(1.4 * gau(poe(pr[dono[f]].all(1).astype(F32)), 1.6), 0, 1)[..., None]; R_ = nrm(R_ * (1 - W_) + gau(R_, (2.6, 2.6, 0)) * W_).astype(F32)
+    imgs['lugar'] = poe(q.astype(F32)); imgs['normal'] = poe(g.astype(F32)); imgs['relevo'] = R_; d = ((q - p) * nn).sum(1); rosto = ~frouxo & (q[:, 2] > 40) & (q[:, 1] > -110); conta('  longe do campo no rosto (mm): p50 %.3f p95 %.3f p99 %.3f max %.2f; sem chão %.2f%%' % (*np.percentile(np.abs(d[rosto]), [50, 95, 99, 100]), 100 * (frouxo & ~fundo).mean()))
     # the slow numbers at half the size
     h = r // 2; s = np.zeros(r * r, bool); s.reshape(r, r)[::2, ::2] = True; m = s[k]; o = np.zeros((m.sum(), 3), F32); cb.lib().medidas(_p(np.ascontiguousarray(q[m], F32)), _p(np.ascontiguousarray(g[m], F32)), _l(int(m.sum())), _p(o)); o[~np.isfinite(o)] = 0; o[:, 2] = np.clip(o[:, 2], .3, 45)
     V, H_, F = fina(X, N, T, dono, C); ol = olhos(C, Linhas(C)); Vs, Fs, nv = [V], [F], len(V)
