@@ -182,7 +182,8 @@ if (on('c14')) {
   const warn = []; const w0 = console.warn; console.warn = (...a) => { warn.push(a.join(' ')); };
   try { G.Ceu3D.toon(THREE); } finally { console.warn = w0; }
   const SC = THREE.ShaderChunk; const lf = SC.lights_fragment_begin, lp = SC.lights_pars_begin, fp = SC.fog_pars_fragment, tf = SC.tonemapping_fragment;
-  const has = [/gxLightAt\( gxWP, gxKS, gxSK \)/.test(lf), /directLight\.color \*= gxKS/.test(lf), /\* gxSK;/.test(lf), /gxFlash\.rgb \* gxSK/.test(lf), /#define GX_AIR/.test(lp) && /#define GX_AIR/.test(fp), /gxAirMap/.test(tf)];
+  const has = [/gxLightAt\( gxWP, gxKS, gxSK \)/.test(lf), /directLight\.color \*= gxKS/.test(lf), /\* gxSK;/.test(lf), /gxFlash\.rgb \* gxSK/.test(lf), /#define GX_AIR/.test(lp) && /#define GX_AIR/.test(fp), /gxAirMap/.test(tf),
+    /gxH\.groundColor = max\( gxH\.groundColor, gxH\.skyColor \* vec3\([^)]*\) \* gxIn \);/.test(lf)]; // (o teto de uma sala pela luz do seu próprio chão: L-2628)
   const lib = Object.keys(THREE.ShaderLib).filter(k => THREE.ShaderLib[k].uniforms && THREE.ShaderLib[k].uniforms.fogColor); const withAir = lib.filter(k => THREE.ShaderLib[k].uniforms.gxAirMap && THREE.ShaderLib[k].uniforms.gxShade && THREE.ShaderLib[k].uniforms.gxCloudN);
   ok('c14 o remendo da luz', !warn.length && has.every(Boolean) && withAir.length === lib.length, `${warn.length} remendo(s) sem lugar${warn.length ? ': ' + warn[0] : ''}; as leituras no lugar: ${has.map(b => (b ? 'sim' : 'NÃO')).join(' ')}; os materiais da biblioteca com o ar: ${withAir.length} de ${lib.length}`);
   // (and no code hidden in a shader written in a JavaScript text — the line that only the browser's compiler sees, and that

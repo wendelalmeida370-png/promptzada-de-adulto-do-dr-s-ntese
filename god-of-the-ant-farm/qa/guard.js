@@ -3535,6 +3535,11 @@ for (const [f, L] of Object.entries(src)) L.forEach((t, i) => { if (/^\s*\/\//.t
 { for (const f of ['mapa3d.js', 'mapa-arte.js']) (src[f] || []).forEach((l, k) => { const c = semC(l); const diz = t => fails.push(`o mapa do conselho só lê: ${f}:${k + 1} ${t} (regra 738): ${l.trim().slice(0, 100)}`);
     if (/\bG\.(R|rr|ri|pick|chance|shuffle|VR|vrr|vri|vpick|vchance|vshuffle)\b|Math\.random/.test(c)) diz('tira de um acaso'); if (/G\.Fac\.(rel|atWar|capitalOf)\s*\(|G\.Know\.of\s*\(/.test(c)) diz('chama uma porta que cria o que falta'); if (/\bG\.S(?:\.[\w$]+|\[[^\]]+\])+\s*(?:=(?!=)|\+\+|--|[-+*/|&]=)/.test(c) || (f === 'mapa3d.js' && /\bS\.(know|settlements|factions|villagers|wz|fleets|ships|type|temp|road|treeAt|typeVer)\b(?:\.[\w$]+|\[[^\]]+\])*\s*(?:=(?!=)|\+\+|--|[-+*/|&]=)/.test(c))) diz('escreve no mundo'); if (f === 'mapa-arte.js' && /\bG\.(S|Fac|Know|W|Village)\b/.test(c)) diz('lê o mundo'); });
   const m = (src['mapa3d.js'] || []).join('\n'); if (m && (!/O\.matOK\(fid, m\)\) return m; return 'madeira';/.test(m) || !/base: Mp\.suporte\(fid\)/.test(m))) fails.push('nada vem do nada: a folha do mapa não é do que o povo tem (mapa3d.js: Mp.suporte; regra 738, D-440)'); }
+// 739. "um véu passa pela curva antes da transparência" (L-2629): as nuvens de chuva e as cortinas delas (ceu3d.js) cobrem o céu com uma cor
+// já multiplicada pelo alfa; na Média, desenhada direto na tela, essa cor saía da curva de tom clara demais e a chuva brilhava na frente do céu —
+// a cor entra inteira na curva, e a transparência a multiplica depois
+{ const c = (src['ceu3d.js'] || []).join('\n'); if (c) { const bad = c.match(/gl_FragColor = vec4\((\w+) \* a, a\);\s*\n\s*#include <tonemapping_fragment>/g) || [], ok = (c.match(/#include <colorspace_fragment>\n\s*gl_FragColor\.rgb \*= a;/g) || []).length;
+  if (bad.length || ok < 2) fails.push('um véu passa pela curva antes da transparência: uma nuvem ou uma cortina de chuva do ceu3d.js multiplica a cor pelo alfa antes da curva de tom (regra 739, L-2629)'); } }
 
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
