@@ -138,6 +138,20 @@ asteca: `tochtli` Tochtli, o Mercador de Cacau · `xoco` Xoco, a Tecelã de Plum
 Primeiras Cidades: `zizi` Zizi, a Pisadora de Barro · `puzur` Puzur, o Medidor de Cevada · `adad` Adad, o Pastor do Telhado · `kubau` Kubau, a Taverneira que Virou Rainha (campeã).
 E ainda: `velho` o Velho Taverneiro (quem ensina; no jeito romano, em `gente/romano/velho`), `deus` Quem Olha pelo Vidro (em `gente/formigas/deus`: não um rosto — um olho e uma mão, imensos, do outro lado do vidro).
 
+### 5b. Notas do diretor, vendo as primeiras pinturas (valem para todas; o crítico confere, o acabamento conserta)
+O nível está dado: a serpente do mundo com o pôr do sol dentro da volta (`jormungandr`), a pirâmide e a serpente emplumada, o disco do sol asteca, a hidra com duas cabeças a nascer do coto, Tiamat e a sua ninhada, Anúbis. O que falta para todas chegarem ali:
+1. **O gasto nunca numa cara.** As lascas e as manchas do tempo (`acaba`) caem hoje sobre rostos, olhos, mãos e o céu limpo, e parecem sujeira. Ficam nas bordas e no fundo, menos e menores; nenhuma num rosto, num olho, numa mão, no ouro que manda na cena.
+2. **As juntas são redondas.** Onde o braço dobra (o cotovelo do Tlaloc e do Huitzilopochtli, a pata da frente do Pégaso, o ombro do Zeus) aparecem triângulos rasgados e pontas: a dobra é uma forma só, com a prega riscada em cima.
+3. **O pescoço sai do ombro.** O do Zeus está solto e comprido: cabeça um pouco maior, a nuca na linha das costas, o ombro do braço que atira levantado até a orelha.
+4. **Bicho com cara de bicho.** O leão tem focinho largo e curto, testa funda, juba que começa na orelha e patas de leão (nunca mãos): hoje os dois parecem cachorros. O lobo tem focinho mais curto e grosso, orelhas que se veem, gengiva por baixo dos dentes. Mandíbula de crocodilo ondula, não é régua.
+5. **A cara do herói à vista.** O Héracles esconde o rosto atrás da juba; quem dá nome à tabuleta mostra a cara (ou a máscara, ou o elmo) inteira.
+6. **O pano cai, não se quebra.** Manto e toga com pregas que nascem de um ponto e se abrem, sem facetas de papel dobrado (a manta do `tochtli`). O avental da cintura é largo, reto e com desenho: uma tira branca solta entre as pernas lê-se como outra coisa (`huitzilopochtli`).
+7. **O que manda na cena cabe na janela.** A mandíbula da serpente do mundo sai por baixo; a cauda presa entre os dentes, que é a ideia dela, tem de se ver.
+8. **A mesma mão em cada povo.** O rosto da `kubau` e o da `medusa` parecem de outro pintor: na oficina do embutido, a pele também são placas de concha com linha escura e risco fino; na do vaso, o rosto também é risco sobre barro.
+9. **Fundo com ideia, não chapado.** Nuvem não é bola: é a voluta do oleiro. Pedra, água, noite e poeira têm cada uma o seu desenho no jeito do povo.
+10. **De longe.** Ao lado das outras vinte, a 90 pixels, cada uma se conhece pela silhueta e pela cor. Quando duas do mesmo povo se confundem, muda a que tem menos.
+A medida de tudo é a dos salões dos palácios: o dono viu o filme deles e disse «essa é a direção de arte que eu quero; essa é a direção do projeto».
+
 ---
 
 ## 6. A mesa, a câmera, a luz
