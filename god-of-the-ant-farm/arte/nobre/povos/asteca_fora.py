@@ -383,7 +383,7 @@ def faz_disco():
     for i in range(20): t = i * np.pi / 10; d = np.array([np.cos(t), np.sin(t)]); K.pena([d * .42 + .7, d * .56 + .7, d * .685 + .7], .20, (VERDE, '#2a8f63')[i % 2], .010, .014, OCRE, .78)
     for r, c, n, au in ((.52, BRANCO, .030, 0), (.485, VERM, .036, 0), (.375, BRANCO, .046, 0), (.345, TURQ, .050, 0), (.20, OURO, .060, 1), (.165, VERM, .066, 0)): K.poe(C * r + .7, c, n, .016, .03, .010, bool(au))
     for i in range(12): t = i * np.pi / 6; K.disco(.7 + np.cos(t) * .43, .7 + np.sin(t) * .43, .034, [(1, BRANCO)], .046, .010)
-    K.disco(.7, .7, .075, [(1, OURO)], .072, .02, (0,)); acaba(F, 1.7); A = recorte(F, m, uvde('disco'), tri=1000, frente=.012, atras=.0, voxel=.022, borda=.012); return dict(mapa=mapas(F, .012), modelos={'disco': [A, longe(A, 120)]})
+    K.disco(.7, .7, .075, [(1, OURO)], .072, .02, (0,)); acaba(F, 1.7); A = recorte(F, m, uvde('disco'), tri=1000, frente=.012, atras=.0, voxel=.022, borda=.012); return dict(mapa=mapas(F, .012), modelos={'disco-fora': [A, longe(A, 120)]})
 
 
 def faz_estandarte():
@@ -438,7 +438,7 @@ def faz_pedra():
 
 # ------------------------------ in the round: the serpent's head at the foot of the flight, the brazier ------------------------------
 def liso_(prims, h):
-    """The same clay by marching cubes: every edge between two faces and no more, or the thinning stops where three meet (L-2577)."""
+    """The same clay by marching cubes: every edge between two faces and no more, or the thinning stops where three meet (L-2579)."""
     from skimage import measure
     b = [p.bbox() for p in prims if p.op == 'u']; lo = np.min([q[0] for q in b], 0) - 3 * h; hi = np.max([q[1] for q in b], 0) + 3 * h; g = [np.arange(a, c, h) for a, c in zip(lo, hi)]; X = np.stack(np.meshgrid(*g, indexing='ij'), -1); D = f.campo(prims, X.reshape(-1, 3)).reshape(X.shape[:3]); D = np.where(np.abs(D) < h * .02, h * .02, D)
     V, T, _, _ = measure.marching_cubes(D, 0.); P = V * h + lo; c = (P[T].mean(1) * np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])).sum(); return inteira(f.Malha(P, T if c > 0 else T[:, ::-1]))
