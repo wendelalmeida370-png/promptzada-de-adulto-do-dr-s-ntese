@@ -50,5 +50,14 @@ O mestre de cada volta é a fotografia do estúdio (`barro.py`), olhada como a o
 | 47 | a crina de brinquedo (macarrão, contas na raiz) | crina e cauda refeitas: dezesseis massas desiguais de quinze fios colados até dois terços, que se abrem só na ponta; a cauda uma massa em volta do sabugo |
 | 48 | as massas da crina saltavam da crista em alças e deixavam vãos | nascem deitadas, sem escorregar ao longo da crista, em duas camadas |
 | 49 | a garganta funda demais (35,7 cm) e a linha de baixo do pescoço reta | a garganta recolhida 2 cm; a régua reescrita onde o olho dos críticos a venceu (dito no `medidas.py`) |
+| 50 | (os ossos em varetas) a pata que sai puxa o corpo: a coxa mergulha, o cotovelo salta, a perna estica além do que tem | o voo refeito em ângulos de junta: cada junta parte do ângulo e da velocidade em que o chão a deixou e chega aos que o chão vai pedir |
+| 51 | o casco escorregava 4 mm no apoio; o boleto não achava o seu lugar | a perna de apoio resolvida do chão para cima, até o milésimo: 0,3 mm no passo, nada nas outras |
+| 52 | o casco roçava o chão no voo e a trava que o levantava dava trancos | as curvas da dobra e do antebraço ajustadas ao que falta de altura; a trava vira uma suspensão macia da perna inteira |
+| 53 | no galope o joelho pouco dobrado, os quatro pés sem se juntar debaixo da barriga | a dobra das quatro pernas e a hora de cada pé refeitas; a escápula escorrega 7,9 cm e gira 23° |
+| 54 | parado, ao trocar de pé, o boleto dava um tranco; do trote ao galope, outro | o boleto do passo parado fecha e abre em curva; o galope entra a 4,8 m/s |
+| 55 | (a pele) só girando, a soldra abre uma vala no flanco, o boleto dobrado afina, a ponta do ombro some | a pele aprende com a escultura: as massas postas em cada pose e fundidas de novo dizem o que falta; seis formas por perna e pelo pescoço, chamadas pelos ângulos |
+| 56 | uma linha clara atravessa o pescoço; rugas miúdas no peito; pontinhos na barriga | a fronteira entre pescoço e ombro num plano largo, longe das duas; as correções alisadas em 17 mm |
+| 57 | a crina curta do lado esquerdo parece um pente; o topete espeta para a frente no galope; a cauda cai a pino no meio do galope | do lado de lá só se vê o cabelo curto que nasce e passa por cima da crista; o topete fica na testa; a cauda leva menos o solavanco; a crina voa mais |
+| 58 | a ponta da anca em bola, vista de frente | o osso mais comprido e mais raso, fundido na crista da anca |
 
 **O que ainda desagrada (depois da volta 41):** a raiz da crina atrás da nuca lê-se como uma escadinha; as pontas da crina caem soltas sobre a cernelha; o anel das pálpebras fica redondo demais de perfil; as quartelas da frente um pouco compridas; a borda da orelha direita ainda tem dentes miúdos; a pele não tem dobra nem pelo.

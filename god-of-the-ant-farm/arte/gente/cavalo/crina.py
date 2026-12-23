@@ -4,7 +4,7 @@
 import math
 import numpy as np
 from massa import nrm, Campo, _posa, pesos
-COR = (.255, .236, .218)
+COR = (.255, .236, .218); PONTA = .47  # (how far the tail's hair falls below its last bone)
 
 
 def _campo(c, p, e=.004):
@@ -56,17 +56,17 @@ def _junta(L):
 MASSAS = [(.050, .090, .150, .036, .003), (.215, .100, .270, .050, .003), (.330, .100, .300, .050, .003), (.440, .100, .320, .052, .003), (.545, .100, .330, .050, .003), (.650, .100, .325, .050, .003), (.755, .100, .310, .048, .003), (.860, .100, .280, .044, .003),
           (.135, .095, .215, .044, .009), (.268, .115, .300, .046, .010), (.392, .120, .350, .058, .013), (.500, .095, .315, .038, .009), (.605, .120, .370, .060, .014), (.708, .095, .325, .042, .010), (.812, .115, .345, .055, .013), (.930, .085, .265, .040, .011)]
 def crina(c, M, est, H, semente=7, m=15, n=34, q=8):
-    """est: the crest in the bind pose [(point, bone)]. The masses fall to the animal's right; short hair lies over the crest to the left. dono: the place along the crest, 0 to 1 (the forelock: 2)."""
+    """est: the crest in the bind pose [(point, bone)]. The masses fall to the animal's right; from the other side one sees only the short hair rising and going over. dono: the place along the crest, 0 to 1 (the forelock: 2)."""
     rng = np.random.default_rng(semente); from scipy.interpolate import Akima1DInterpolator as Ak; Q = _posa(np.array([e[0] for e in est], float), pesos([e[1] for e in est], len(est)), M); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]); s /= s[-1]; ln = Ak(s, Q); out = []
     def base(u): u = np.clip(u, 0, 1); r = ln(u); tg = nrm(ln(np.minimum(u + .02, 1)) - ln(np.maximum(u - .02, 0))); up = nrm(np.cross(np.cross(tg, (0, 1, 0)), tg)); sd = np.cross(tg, up); sd *= -np.sign(sd[:, :1]); return r, tg, up, sd
-    u = np.array([a[0] for a in MASSAS]); r, tg, up, sd = base(u); comp = np.array([a[2] for a in MASSAS]); g = len(u); P, G = cai(c, r + up * .003 + sd * .008, sd * 1.0 - up * .10 - tg * .10, comp, np.array([a[4] for a in MASSAS]) + .004, rng.uniform(.30, .66, g), rng.uniform(0, 1, g), n=n, peso=.30, freio=tg)
+    u = np.array([a[0] for a in MASSAS]); r, tg, up, sd = base(u); comp = np.array([a[2] for a in MASSAS]); g = len(u); P, G = cai(c, r + up * .003 + sd * .008, sd * 1.0 - up * .10 - tg * .10, comp, np.array([a[4] for a in MASSAS]) + .004 + .005 * np.clip((u - .6) / .2, 0, 1), rng.uniform(.30, .66, g), rng.uniform(0, 1, g), n=n, peso=.30, freio=tg)
     for i, (u0, junta, _, w, alto) in enumerate(MASSAS):  # (the low ones are born first, the high ones lie over their edges)
         a = np.linspace(-1, 1, m); ra, ta, ua, sa = base(u0 + junta * .66 * a); lado = rng.uniform(-.008, .006, m); R = ra + sa * lado[:, None] + ua * (.001 + .3 * alto); R[0], R[-1] = R[0], R[-1]
-        v, f, t = feixe(c, P[:, i], G[:, i], R[::1] if np.dot(nrm(np.cross(nrm(P[6, i] - P[4, i]), G[5, i])), ta[m // 2]) > 0 else R[::-1], lambda t, w=w: w * np.interp(t, [0, .18, .5, 1], [1.15, 1.05, 1., .62]), lambda t, w=w: (.004 + .12 * w) * np.interp(t, [0, .3, 1], [.5, 1, .6]), rng, m, larg=.0030 + .034 * w, folga=.002 + alto * .6, q=q); out.append((v, f, t, u0))
-    # the roots: short hair rising from the crest and lying over it, to the right over the masses, a little of it to the left
-    for lado, mm, comp, solo in ((1, int(m * 5.2), .085, .010), (-1, int(m * 6.0), .060, .0015)):
-        x = (np.arange(mm) + .5) / mm; ra, ta, ua, sa = base(.01 + .98 * x); L = comp * (1 + .22 * np.sin(x * 23) + .12 * np.sin(x * 61 + 1)) * np.interp(x, [0, .06, .9, 1], [.6, 1, 1, .8]) * rng.uniform(.82, 1.12, mm); P2, G2 = cai(c, ra + sa * (.002 - .007 * (lado < 0)) * 1. - ua * .001, ua * (.42 if lado > 0 else .22) + sa * lado + ta * (.10 * np.sin(x * 37) + .08 * np.sin(x * 90) - .10 + rng.uniform(-.04, .04, mm))[:, None], L, np.full(mm, solo) * (1 + .4 * np.sin(x * 40)), np.full(mm, .2), x * 3, n=max(n // 3, 5), peso=.30, freio=ta)
-        lw = (.0062 * 78 / mm if lado > 0 else .0046 * 90 / mm) * rng.uniform(.8, 1.25, mm); v, f, t = fios(P2, G2, lw, lw * .5, q, ponta=.5); d = np.repeat(.01 + .98 * x, len(v) // mm); o = (v, f, t * comp / .32, 0.); out.append(o); out[-1] = (v, f, t * comp / .32, d)
+        v, f, t = feixe(c, P[:, i], G[:, i], R[::1] if np.dot(nrm(np.cross(nrm(P[6, i] - P[4, i]), G[5, i])), ta[m // 2]) > 0 else R[::-1], lambda t, w=w: w * np.interp(t, [0, .18, .5, 1], [1.15, 1.05, 1., .62]), lambda t, w=w: (.004 + .12 * w) * np.interp(t, [0, .3, 1], [.5, 1, .6]), rng, m, larg=.0030 + .034 * w, folga=.0035 + alto * .6 + .005 * min(max((u0 - .6) / .2, 0), 1), q=q); out.append((v, f, t, u0))
+    # the roots: short hair born a little to the left of the crest, rising and going over it to lie on the masses
+    for lado, mm, comp, solo in ((1, int(m * 7.4), .095, .010),):
+        x = (np.arange(mm) + .5) / mm; ra, ta, ua, sa = base(.01 + .98 * x); L = comp * (1 + .22 * np.sin(x * 23) + .12 * np.sin(x * 61 + 1)) * np.interp(x, [0, .06, .9, 1], [.6, 1, 1, .8]) * rng.uniform(.82, 1.12, mm); P2, G2 = cai(c, ra - sa * (.0105 + .003 * np.sin(x * 53))[:, None] - ua * .003, ua * .55 + sa * lado + ta * (.10 * np.sin(x * 37) + .08 * np.sin(x * 90) - .10 + rng.uniform(-.04, .04, mm))[:, None], L, np.full(mm, solo) * (1 + .4 * np.sin(x * 40)), np.full(mm, .2), x * 3, n=max(n // 3, 5), peso=.30, freio=ta)
+        lw = .0068 * 78 / mm * rng.uniform(.8, 1.25, mm); v, f, t = fios(P2, G2, lw, lw * .5, q, ponta=.5); d = np.repeat(.01 + .98 * x, len(v) // mm); o = (v, f, t * comp / .32, 0.); out.append(o); out[-1] = (v, f, t * comp / .32, d)
     # the forelock: from between the ears, parting in two over the brow
     R, t0 = M['cabeca']; X = R[:, 0]; fr, fo = R @ (H(1, 0) - H(0, 0)), R @ (H(0, 1) - H(0, 0))
     for x0, L, w, desvio, mm in ((.004, .285, .021, .10, max(m - 2, 3)), (-.009, .235, .017, -.24, max(m - 4, 3))):
@@ -78,11 +78,11 @@ def crina(c, M, est, H, semente=7, m=15, n=34, q=8):
 
 def cauda(c, M, ossos, semente=11, m=17, n=44, q=8):
     """The tail: the dock a cone in the middle, the hair born all along it; then one mass, full at half its length, that opens in strands only near the end. dono: 3."""
-    rng = np.random.default_rng(semente); from scipy.interpolate import Akima1DInterpolator as Ak; Q = np.array([M[a][0] @ np.array(h) + M[a][1] for a, h in ossos]); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]); T0 = nrm(Q[-1] - Q[-2]); fim = Q[-1] + T0 * .34; Q = np.vstack([Q, fim]); s = np.append(s, s[-1] + .34); ln = Ak(s, Q); tot = s[-1]; out = []
+    rng = np.random.default_rng(semente); from scipy.interpolate import Akima1DInterpolator as Ak; Q = np.array([M[a][0] @ np.array(h) + M[a][1] for a, h in ossos]); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]); T0 = nrm(Q[-1] - Q[-2]); fim = Q[-1] + T0 * PONTA; Q = np.vstack([Q, fim]); s = np.append(s, s[-1] + PONTA); ln = Ak(s, Q); tot = s[-1]; out = []
     X = M['bacia'][0][:, 0]; x = np.linspace(-.05, .30, 26); eixo = np.where(x[:, None] < 0, ln(0.) + (ln(.01) - ln(0.)) * 100 * x[:, None], ln(np.maximum(x, 0)))[:, None]; G = np.tile(np.array([0, .3, -1.]), (26, 1, 1)); r = np.interp(x, [-.05, 0, .1, .30], [.030, .030, .024, .012])
     B = np.tile(X, (26, 1)); T = nrm(np.gradient(eixo[:, 0], axis=0)); N = np.cross(B, T); a = np.linspace(0, 2 * math.pi, 16, endpoint=False); v = (eixo + r[:, None, None] * (np.cos(a)[None, :, None] * B[:, None] + .92 * np.sin(a)[None, :, None] * N[:, None])).reshape(-1, 3); i = np.arange(25)[:, None] * 16 + np.arange(16); j = np.arange(25)[:, None] * 16 + (np.arange(16) + 1) % 16; F = np.stack([i, i + 16, j + 16, j], -1).reshape(-1, 4); out.append((v, F, np.repeat(np.clip(x, 0, 1) / tot, 16), 3.))
     # the masses: a ring round the heart of the tail; each born over a stretch of the dock, the outer ones from its top
-    grande = lambda y: np.interp(y, [0, .12, .30, .55, .80, 1.], [.030, .040, .054, .066, .058, .034])
+    grande = lambda y: np.interp(y, [0, .12, .30, .55, .80, 1.], [.031, .044, .063, .076, .066, .036])
     for k, (ang, u0, ate, w, dentro) in enumerate(((-2.35, .02, .90, .030, 1.), (-1.45, .0, 1.0, .036, 1.), (-.55, .015, .93, .031, 1.06), (.35, .0, 1.0, .038, 1.), (1.2, .02, .88, .029, 1.05), (2.1, .01, .97, .034, 1.), (-2.9, .16, .95, .034, .75), (0., .20, 1.0, .040, .55), (1.7, .22, .98, .036, .5), (-1.9, .2, .97, .036, .5), (3.1, .1, .86, .032, .9))):
         y = np.linspace(u0, ate, n); ax = ln(y * tot); tg = nrm(np.gradient(ax, axis=0)); N = np.cross(np.tile(X, (n, 1)), tg); N *= -np.sign(N[:, 2:] + 1e-9); t = np.linspace(0, 1, n); an = ang + .30 * np.sin(2.6 * t + k * 1.7) * t; e = np.clip(t / .3, 0, 1); e = e * e * (3 - 2 * e); rad = np.sin(an)[:, None] * X + np.cos(an)[:, None] * N; rr = (.017 * (1 - e) + e * grande(y) * .74 * dentro)[:, None]
         P = ax + rad * rr + X * (.012 * np.sin(4.1 * t + k) * t)[:, None]; z = np.linspace(-1, 1, m); b0 = nrm(np.cross(nrm(np.gradient(P, axis=0)), rad)); Rz = P[0] + (b0[0] * (z * w * .55)[:, None]) - rad[0] * (.010 * z ** 2)[:, None] + tg[0] * (rng.uniform(0, .16, m) * (k > 5) + rng.uniform(0, .03, m))[:, None]
