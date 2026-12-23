@@ -112,7 +112,7 @@
       // (the fibres asked the other way round: the custom first, the ground after — looking for a bank costs a walk about the town)
       if (CR[k].field !== field || (CR[k].fibra && !known(k, set, f)) || !grows(k, set) || !known(k, set, f)) continue;
       if (lot && !Es.fits(k, lot.x, lot.y)) continue;
-      const sc = ((LOVE[f.civ] || {})[k] || 0) + (CR[k].out !== 'food' ? 1 : 0) - (have[k] || 0) * 2.5 + G.hash(set.id * 7 + k.length) * 0.5;
+      const sc = ((LOVE[f.civ] || {})[k] || 0) + (CR[k].out !== 'food' ? 1 : 0) + (CR[k].fibra && !have[k] ? 3 : 0) - (have[k] || 0) * 2.5 + G.hash(set.id * 7 + k.length) * 0.5;
       if (sc > bs) { bs = sc; best = k; }
     }
     return best;
@@ -123,8 +123,8 @@
     const k = pickCrop(set, field); m[field] = { d: S.day, k }; return k;
   };
 
-  // the fibre this town could sow and has no field of yet: it gets a plantation of its own, beside what the town sows to sell — the
-  // cacao, the incense do not leave their ground to it (D-1060; null for a people with no such custom nor such fibre: nothing changes)
+  // the fibre this town could sow and has no field of yet: it is the first plantation it gets (pickCrop), and one beside what the town
+  // sows to sell — the cacao, the incense do not leave their ground to it (D-1060; null for a people with no such custom nor such fibre: nothing changes)
   Es.fibreWanted = function (set) {
     const S = G.S; const c = set._fibra; if (c && c.d === S.day) return c.k;
     const f = G.Fac.get(set.fac); let r = null;
@@ -220,7 +220,9 @@
     // (a town still climbing to city plants only from spare wood, and builds no stone estates)
     const climb = G.City && G.City.saving(set, fac); if (climb && t >= 2 && st.wood < 60) return;
     if (t >= 2 && pop >= 18 && fed && n('pomar') < 1 + Math.floor(pop / 75) && !site('pomar') && Es.cropFor(set, 'pomar')) want.push('pomar');
-    if (t >= 2 && pop >= 22 && n('plantacao') < 1 + Math.floor(pop / 55) + (Es.fibreWanted(set) || Es.fibreField(set.id) ? 1 : 0) && !site('plantacao') && Es.cropFor(set, 'plantacao')) want.push('plantacao');
+    // (the first field of the people's own fibre comes as early as another people's sheep: what one wears before what one sells — D-1060)
+    if (t >= 1 && pop >= 12 && fed && !site('plantacao') && Es.fibreWanted(set)) want.push('plantacao');
+    else if (t >= 2 && pop >= 22 && n('plantacao') < 1 + Math.floor(pop / 55) + (Es.fibreWanted(set) || Es.fibreField(set.id) ? 1 : 0) && !site('plantacao') && Es.cropFor(set, 'plantacao')) want.push('plantacao');
     if (t >= 2 && pop >= 22 && fed && n('vinhedo') < 1 + Math.floor(pop / 100) && !site('vinhedo') && Es.cropFor(set, 'vinhedo')) want.push('vinhedo');
     if (t >= 1 && pop >= 14 && !n('apiario') && !site('apiario') && ((st.mel || 0) >= 1 || (S.hives || []).some(h => G.dist(h.x, h.y, set.cx, set.cy) < 24))) want.push('apiario');
     if (t >= 1 && pop >= 14 && !climb && !n('salina') && !site('salina') && saltCoast(set) && Es.salinaSite(set, true)) want.push('salina');

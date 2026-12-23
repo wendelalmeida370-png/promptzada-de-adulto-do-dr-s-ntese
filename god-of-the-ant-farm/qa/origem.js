@@ -607,7 +607,12 @@ if (on('o22')) {
   for (const b of [...S.buildings.values()]) if (b.set === set.id && (b.type === 'tecelagem' || b.type === 'curral' || (b.type === 'plantacao' && CR[b.crop] && CR[b.crop].fibra))) god(() => V.removeBuilding(b));
   for (const k of E.FIBRAS) clear('f:' + f.id, k);
   const plan = () => { M.viver(1.2); const w = [], c = { siteTypes: {} }; for (const q of S.buildings.values()) if (q.set === set.id) { if (q.built) c[q.type] = (c[q.type] || 0) + 1; else c.siteTypes[q.type] = 1; } E.plan(set, f, c, w, Math.max(20, V.pop(set.id))); return w.includes('tecelagem'); };
-  const none = plan(); const b = fibreField(set, 'flax'); const field = b ? plan() : null; if (b) god(() => V.removeBuilding(b)); give('f:' + f.id, 'algodao', 8); const store = plan();
+  // (the first field of the people's own fibre is asked of a village of twelve, as the sheep's pen; one stands, no second; a people without
+  // the custom, none — and the crop founded there is the flax)
+  const field1 = (s, q) => { const t0 = s.tier; s.tier = 1; s._fibra = null; s._crop = null; const w = [], c = { siteTypes: {} }; for (const x of S.buildings.values()) if (x.set === s.id && x.built) c[x.type] = (c[x.type] || 0) + 1; const fd = q.stock.food; q.stock.food = 500; E.plan(s, q, c, w, 12); q.stock.food = fd; s.tier = t0; return w.includes('plantacao'); };
+  const early = field1(set, f), crop = G.Estates.cropFor(set, 'plantacao'); if (!early || crop !== 'flax') bad.push(`uma aldeia de doze do Nilo: campo pedido ${early}, a cultura ${crop}`);
+  for (const q of facs()) if (q.civ !== 'egipcio' && q.civ !== 'asteca') { const s = capOf(q); if (s && field1(s, q)) bad.push(`${q.name} pede uma plantação numa aldeia de doze`); }
+  const none = plan(); const b = fibreField(set, 'flax'); set._fibra = null; if (b && field1(set, f)) bad.push('com o linhal de pé, uma aldeia de doze pede outro'); const field = b ? plan() : null; if (b) god(() => V.removeBuilding(b)); give('f:' + f.id, 'algodao', 8); const store = plan();
   if (none) bad.push('sem ovelha, campo nem fibra, o planejador pede um tear'); if (!b) bad.push('nenhuma beira para o linhal'); else if (!field) bad.push('com o linhal de pé, nenhum tear pedido'); if (!store) bad.push('com algodão no armazém, nenhum tear pedido');
   ok('o22 quem tem fibra ergue o tear: o linhal basta; sem fibra nenhuma, nenhum', !bad.length && !errs(), `${f.name}, ${set.name}: sem nada ${none}, com o linhal ${field}, com algodão no armazém ${store}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
 }
