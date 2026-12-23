@@ -402,9 +402,8 @@ def caixao_oito(P):
         for i in [*range(0, nn, 2), *range(1, nn, 2)]:
             a = giro + 2 * np.pi * i / nn; t = np.linspace(0, 1, 16); W = np.interp(t, [0, .25, .6, .85, 1], [.25, .70, 1., .75, .12]) * R * w; Pq = np.stack([t * R, 0 * t], 1); Q = mo.poe(Pq, c0, c0, a); lasca(F, mo_fita(Q, W), .016, R * .22, base=lambda XX, YY, R=R, h=h: f0 + h * (.35 + .75 * np.clip(np.hypot(XX - c0, YY - c0) / R, 0, 1) ** 1.6), jeito='folha', nervo=[(Q[4:-2], [.006, .010, .003])] + [(mo.poe(np.stack([t[4:-3] * R, s * W[4:-3] * .26], 1), c0, c0, a), .004) for s in (1, -1)], corte=.35, fresta=.004, **ouro_)
     dourado(F, (c0, c0, .046), .030, .046, f0 + .062); [dourado(F, (c0 + r * np.cos(a), c0 + r * np.sin(a), .0085), .008, .0085, f0 + .062 + .030 * np.sqrt(1 - (r / .05) ** 2)) for r, k in ((.036, 13), (.020, 7), (0, 1)) for a in np.linspace(0, 2 * np.pi, k, endpoint=False)]
-    for i in range(4):
-        for x, y in ((0, 0),): a = i * np.pi / 2; acanto(F, x, y, .118, a, .40, lob=2, dedos=5, base=-.055, alto=.012, ponta=1., **ouro_)
-    dourado(F, (0., 0., .024), .016, .024, -.036)
+    for i in range(4): acanto(F, 0., 0., .128, i * np.pi / 2, .74, lob=3, dedos=5, base=-.055, alto=.010, ponta=1., **ouro_)
+    flor(F, 0., 0., .066, 0, .2, -.044, .016, OURO)
     for i in range(16): a = np.pi / 8 * i; x, y = c0 + .425 * np.cos(a + np.pi / 8 * 0), c0 + .425 * np.sin(a); i % 2 and dourado(F, (x, y, .012), .010, .012, f0)
     F.mao(.0003, .03); F.gasta(k_po=.5, k_qu=.15); P.tile('caixao-oito', 'caixao-oito', (L, L)); return F.assa(raios=(.004, .012, .035, .10, .20))
 
@@ -430,10 +429,11 @@ def emblema(P):
     """The great wheel before the throne, 3.2 × 3.2: a disc of porphyry, about it a shield of eleven rings of curved scales in four stones that open outward as they turn, a braid, and in the corners four discs between sprays of white leaves."""
     L, n = 3.2, PX(2048); F = Folha(L, L, n / L, 2, False, False, seed=73, W=n, H=n); J = np.zeros_like(F.z); c0 = L / 2; deita(F, np.ones_like(F.z), 'branco', 4); poe = lambda m, nome, **k: assenta_(F, J, m, nome, dict(branco=4, pavonazzetto=4, amarelo=7, porfiro=5, serpentina=6)[nome], **k); D = lambda r, x=c0, y=c0: lambda c, p: mo.disco(c, p, x, y, r); Q = lambda a: lambda c, p: mo.ret(c, p, c0 - a, c0 - a, c0 + a, c0 + a); r = np.random.default_rng(8); al = lambda: dict(dx=r.random(), dy=r.random(), gira=int(r.integers(0, 8)))
     poe(Q(1.585), 'porfiro', dx=.4); poe(Q(1.505), 'branco', dx=.2); poe(Q(1.480), 'amarelo', dx=.1)
-    for i in range(-15, 16, 2):  # (lozenges of white along the porphyry border)
-        for k in range(4): a, b = [(i * .1, 1.545), (1.545, i * .1), (i * .1, -1.545), (-1.545, i * .1)][k]; poe(lambda c, p: c.drawPath(mo.via([(c0 + a - .026 - .024 * (k % 2 == 0), c0 + b), (c0 + a, c0 + b + .026 + .024 * (k % 2)), (c0 + a + .026 + .024 * (k % 2 == 0), c0 + b), (c0 + a, c0 + b - .026 - .024 * (k % 2))], True), p), 'branco' if (i + 15) // 2 % 2 else 'serpentina', **al())
+    for i in range(-14, 15, 2):  # (lozenges of white along the porphyry border)
+        for k in range(4): a, b = [(i * .1, 1.545), (1.545, i * .1), (i * .1, -1.545), (-1.545, i * .1)][k]; poe(lambda c, p: c.drawPath(mo.via([(c0 + a - .026 - .024 * (k % 2 == 0), c0 + b), (c0 + a, c0 + b + .026 + .024 * (k % 2)), (c0 + a + .026 + .024 * (k % 2 == 0), c0 + b), (c0 + a, c0 + b - .026 - .024 * (k % 2))], True), p), 'branco' if (i + 14) // 2 % 2 else 'serpentina', **al())
     for sx in (-1, 1):   # (the corners)
         for sy in (-1, 1):
+            for a, cor in ((.040, 'branco'), (.032, 'amarelo'), (.013, 'serpentina')): poe(lambda c, p: mo.ret(c, p, c0 + sx * 1.545 - a, c0 + sy * 1.545 - a, c0 + sx * 1.545 + a, c0 + sy * 1.545 + a), cor)
             x, y = c0 + sx * 1.225, c0 + sy * 1.225; poe(D(.205, x, y), 'branco', **al()); poe(D(.185, x, y), 'serpentina', **al()); poe(D(.105, x, y), 'branco', **al()); poe(D(.090, x, y), 'porfiro', **al())
             for k in range(2):
                 e = np.array([sx, 0.]) if k else np.array([0., sy]); o = np.array([x, y]) - e * .215; n_ = np.array([sx, sy]) - np.abs(e) * [sx, sy]; est = mo.bez(o, o - e * .16 + n_ * .02, o - e * .33 + n_ * .09, o - e * .53 + n_ * .165, 40); poe(lambda c, p: c.drawPath(mo.fita(est, [.016, .012, .006]), p), 'serpentina')
@@ -552,7 +552,88 @@ def candelabro(P):
     P.mural('candelabro', 'candelabro', (0, 0, 1, 1), (W, H)); return acaba(F).assa()
 
 
-FAZ = {'altas': altas, 'baixas': baixas, 'porfiro': lambda P: _pedra(P, 'porfiro', .8, PX(512), seed=5), 'serpentina': lambda P: _pedra(P, 'serpentina', 1.6, PX(1024), seed=6), 'amarelo': lambda P: _pedra(P, 'amarelo', 2.0, PX(1024), seed=7), 'pavonazzetto': lambda P: _pedra(P, 'pavonazzetto', 2.0, PX(1024), seed=8), 'caixao-oito': caixao_oito, 'piso': piso, 'emblema': emblema, 'candelabro': candelabro}
+
+# ------------------------------ the painted garden ------------------------------
+def mistura(a, b, k): A, B = hexa(a), hexa(b); return '#%02x%02x%02x' % tuple(int(np.clip(x + (y - x) * k, 0, 1) * 255 + .5) for x, y in zip(A, B))
+
+
+def pincelada(F, P, cor, nervo=(), vario=.10): lasca(F, P, .0005, .006, cor, 0., 'folha', nervo, .25, tom=vario, fresta=.0035, sombra=.20)
+
+
+def copa(F, x, y, a, b, r, n, L, larg, cores, longe=.0, sobe=.5, fora=1.):
+    """A mass of foliage: n leaves from the dark heart out to the lit rim, each turned outward; cores dark → light; longe: how much the air takes of it."""
+    q = []
+    for _ in range(n): t = r.uniform(0, 2 * np.pi); d = r.random() ** .55; q.append((d, t))
+    for d, t in sorted(q, key=lambda v: v[0] * .75 + r.random() * .25 - .22 * np.sin(v[1]) * 0):
+        px, py = x + a * d * np.cos(t), y + b * d * np.sin(t); luz = np.clip(.30 + .38 * d * np.sin(t) - .18 * d * np.cos(t) + r.uniform(-.24, .30), 0, .999); c = mistura(cores[int(luz * len(cores))], '#9dbab0', longe); g = np.arctan2(np.sin(t) * fora + sobe, np.cos(t) * fora) + r.uniform(-.75, .75); l = L * r.uniform(.7, 1.2)
+        e = mo.poe(mo.bez((0, 0), (l * .3, l * .06), (l * .65, l * .08), (l, -l * r.uniform(.0, .16)), 9), px, py, g, 1, r.random() < .5); pincelada(F, mo_fita(e, np.array([.10, .75, 1., .6, .05]) * l * larg), c, [(e[1:-1], [l * larg * .12, l * larg * .05])] if l * F.px > 14 else ())
+
+
+def fruta(F, x, y, R, cor, tipo=0):
+    """A fruit painted round: its shade, its body, the light on it; 0 quince, 1 pomegranate."""
+    pincelada(F, (x, y, R), mistura(cor, '#3a2418', .45), vario=.02); pincelada(F, (x - R * .10, y + R * .12, R * .82), cor, vario=.05); pincelada(F, (x - R * .24, y + R * .30, R * .42), mistura(cor, '#f6e2b0', .45), vario=.03)
+    if tipo == 1: [pincelada(F, mo_fita([(x, y - R * .85), (x + q * R * .30, y - R * 1.40)], [R * .34, R * .08]), mistura(cor, '#5a1f1c', .3)) for q in (-1, 0, 1)]
+
+
+def florida(F, x, y, R, cor, miolo, n=6, g=0.):
+    for i in range(n): a = g + 2 * np.pi * i / n; e = np.array([(0, 0), (R * .5, 0), (R, 0)]); pincelada(F, mo_fita(mo.poe(e, x, y, a), [R * .25, R * .85, R * .30]), mistura(cor, '#fff4dc' if np.sin(a) > 0 else '#4a2a2a', .16), vario=.08)
+    pincelada(F, (x, y, R * .26), miolo)
+
+
+def jardim(P):
+    """A garden painted on the wall, 6 × 3 m, closing on itself: beyond a cane fence and a marble parapet, quinces, pomegranates, laurels and cypresses in flower and in fruit together, birds among them, the air blue-green behind."""
+    W, H, n = 6., 3., PX(2048); F = talha(Folha(W, H, n / W, 2, True, False, '#a9c4ba', .72, 91, W=n, H=PX(1024))); r = np.random.default_rng(12); Y = ((F.ny - np.arange(F.ny) - .5) / F.py)[:, None]
+    k = np.clip((Y - .9) / 2.1, 0, 1); F.c = (lin(hexa('#c3d3c2')) * (1 - k)[..., None] + lin(hexa('#6fa3a4')) * k[..., None]) * np.ones((1, F.nx, 1), np.float32); nu = nuv(F.ny, F.nx, .9 * F.px, 3, 5); F.c *= (1 + nu * .10 + nuv(F.ny, F.nx, .03 * F.px, 4, 3) * .05)[..., None]; F.c = F.c.astype(np.float32); V = ['#26392a', '#35503a', '#4a6a48', '#648455', '#84a066', '#a3b87c']
+    for i in range(26): x = i * W / 26 + r.uniform(-.1, .1); copa(F, x, 1.02 + .20 * np.sin(i * 1.9) + r.uniform(0, .14), .26, .46 + r.uniform(0, .22), r, 70, .10, .34, V[1:], .62)                                   # (far trees lost in the air)
+    def tronco(x, y1, w, dx=.0, longe=.15): c = mistura('#5b4634', '#9dbab0', longe); L = mo.curva([(x, .55), (x + dx * .5 + .02, .55 + (y1 - .55) * .45), (x + dx, y1)], 14); pincelada(F, mo_fita(L, [w * 1.25, w, w * .55]), c); pincelada(F, mo_fita(L + [-w * .22, 0], [w * .22, w * .18, w * .08]), mistura(c, '#d9c39a', .35)); return L[-1]
+    for x, h, w in ((.05, 2.74, .19), (3.72, 2.62, .17), (2.18, 2.30, .13)): copa(F, x, 1.62, w, h - 1.62, r, int(1500 * w * 3.2), .085, .24, V[:4], .18, 1.6, .5)            # (cypresses)
+    for q in range(17): x = q * W / 17 + r.uniform(-.08, .08); copa(F, x, .92 + r.uniform(-.04, .12), .27, .36, r, 95, .125, .30, V[:5], .22)                                                              # (the thicket)
+    arv = [(.92, 1.78, .54, .46, 'marmelo'), (2.92, 1.82, .58, .48, 'roma'), (4.62, 1.80, .52, .46, 'marmelo'), (5.46, 1.62, .36, .56, 'louro'), (1.88, 1.40, .30, .44, 'loendro'), (3.86, 1.34, .30, .42, 'loendro')]
+    for x, y, a, b, tipo in arv:
+        for q in ((0,) if tipo == 'louro' else (-.12, .10)): tronco(x + q * .25, y + b * .1, .045 if tipo != 'loendro' else .024, q)
+        lg = {'marmelo': .52, 'roma': .30, 'louro': .27, 'loendro': .17}[tipo]; L = {'marmelo': .105, 'roma': .100, 'louro': .125, 'loendro': .135}[tipo]
+        for i in range(8 if a > .4 else 5): t = i * 2.4; copa(F, x + a * .60 * np.cos(t) * (i > 0), y + b * .58 * np.sin(t) * (i > 0), a * .52, b * .50, r, 90, L, lg, V[:6], .05)
+        copa(F, x, y + .02, a, b, r, 150, L, lg, V[1:6], .03)
+        for i in range({'marmelo': 13, 'roma': 12, 'louro': 0, 'loendro': 30}[tipo]):
+            t, d = r.uniform(0, 6.283), r.random() ** .6 * .86; X, Yy = x + a * d * np.cos(t), y + b * d * np.sin(t)
+            if tipo == 'loendro': florida(F, X, Yy, .030, '#d98f93', '#e8c878', 5, t)
+            else: fruta(F, X, Yy, .050 if tipo == 'marmelo' else .046, '#d6a43c' if tipo == 'marmelo' else '#b5503a', tipo == 'roma'); [copa(F, X + .03 * s, Yy + .045, .03, .02, r, 3, L, lg, V[2:5], 0) for s in (1,)]
+    for q in range(120):  # (flowers against the thicket: poppies, white daisies, violet)
+        x = r.uniform(0, W); y = r.uniform(.70, 1.12); c, m, k_, R = [('#c0503a', '#2c1c18', 5, .034), ('#efe6cf', '#d6a43c', 9, .028), ('#8a6796', '#e8c878', 5, .024), ('#e0b050', '#7a4a20', 7, .026)][r.integers(4)]; e = mo.bez((x + r.uniform(-.05, .05), y - .22), (x, y - .15), (x, y - .06), (x, y), 10); pincelada(F, mo_fita(e, .006), V[3]); florida(F, x, y, R, c, m, k_, r.uniform(0, 1))
+    # (the parapet of marble: a foot, panels of pierced lattice by turns with plain ones, a coping)
+    M_, S1, S2 = '#e4dbc8', '#b9ad98', '#8d8371'; ret = lambda x0, y0, x1, y1, c, v=.02: pincelada(F, mo.curva([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 1, True), c, vario=v); ret(-.01, .36, W + .01, .74, '#d2c7b2')
+    for i in range(6):
+        x0 = i * 1. + .06; x1 = x0 + .88; ret(x0, .43, x1, .67, S1); ret(x0 + .012, .43, x1, .658, '#4e6350' if i % 2 == 0 else '#dcd2be')
+        if i % 2 == 0:
+            for j in range(-3, 12): a = x0 + j * .10; [pincelada(F, mo_fita([(np.clip(a + (0 if s > 0 else .23) + 0 * s, x0, x1), .43), (np.clip(a + (.23 if s > 0 else 0), x0, x1), .658)], .017), M_ if s > 0 else '#cfc4ae', vario=.02) for s in (1, -1) if x0 <= a and a + .23 <= x1 + .001]
+        else: ret(x0 + .05, .47, x1 - .05, .62, S1); ret(x0 + .060, .47, x1 - .05, .61, '#8d3a36'); florida(F, (x0 + x1) / 2, .54, .050, '#e4dbc8', '#d6a43c', 8); [pincelada(F, mo_fita(mo.bez(((x0 + x1) / 2 + s * .06, .54), ((x0 + x1) / 2 + s * .16, .60), ((x0 + x1) / 2 + s * .22, .48), ((x0 + x1) / 2 + s * .32, .54), 16), [.004, .012, .004]), '#e4dbc8') for s in (1, -1)]
+        ret(i - .035, .40, i + .035, .70, M_); ret(i + .018, .40, i + .035, .70, S1)
+    ret(-.02, .355, W + .02, .405, M_); ret(-.02, .355, W + .02, .366, S2); ret(-.02, .690, W + .02, .755, '#ece4d3'); ret(-.02, .690, W + .02, .703, S2); ret(-.02, .733, W + .02, .738, S1)
+    # (a marble basin on the parapet, water at its brim)
+    bx = 3.5; ret(bx - .07, .752, bx + .07, .78, M_); ret(bx + .03, .752, bx + .07, .78, S1); pincelada(F, mo_fita([(bx, .775), (bx, .90)], [.075, .040, .060]), M_); pincelada(F, mo.curva([(bx - .27, 1.03), (bx + .27, 1.03), (bx + .20, .95), (bx + .06, .895), (bx - .06, .895), (bx - .20, .95)], 5, True), M_); pincelada(F, mo.curva([(bx + .02, 1.02), (bx + .265, 1.02), (bx + .20, .95), (bx + .06, .897), (bx + .03, .90)], 4, True), S1); pincelada(F, mo_fita([(bx - .285, 1.035), (bx + .285, 1.035)], .026), '#f0e8d6'); pincelada(F, mo_fita([(bx - .25, 1.048), (bx, 1.056), (bx + .25, 1.048)], [.004, .016, .004]), '#79a7a4')
+    # (the walk of pale earth, tufts of iris, fern and ivy, then a fence of canes before all)
+    m = F.faixa(0, .357); F.c += (lin(hexa('#b59c74')) * (1 + nuv(F.ny, F.nx, .25 * F.px, 8, 5) * .16)[..., None] - F.c) * m[..., None]; F.c *= (1 - m * np.clip((Y - .30) / .057, 0, 1) * .35)[..., None]
+    for i in range(12):
+        x = (i + .5) * .5 + r.uniform(-.07, .07); t = i % 4
+        if t in (0, 2):
+            for j in range(26): a = np.pi / 2 + r.uniform(-.85, .85); l = r.uniform(.16, .30); e = mo.bez((x + r.uniform(-.03, .03), .10), (x + np.cos(a) * l * .3, .10 + np.sin(a) * l * .5), (x + np.cos(a) * l * .8, .10 + np.sin(a) * l * .9), (x + np.cos(a) * l * 1.25, .10 + np.sin(a) * l * .92), 10); pincelada(F, mo_fita(e, [.008, .016, .012, .001]), V[r.integers(1, 6)])
+            for j in range(4): X, Yy = x + r.uniform(-.12, .12), r.uniform(.29, .38); florida(F, X, Yy, .034, '#7d6aa0' if t else '#efe6cf', '#e0b050', 6, j)
+        elif t == 1:
+            for j in range(11): a = np.pi / 2 + (j - 5) * .21; l = .25 - .008 * abs(j - 5); e = mo.bez((x, .09), (x + np.cos(a) * l * .4, .09 + np.sin(a) * l * .5), (x + np.cos(a) * l * .8, .09 + np.sin(a) * l * .85), (x + np.cos(a) * l * 1.2, .09 + np.sin(a) * l * .84), 16); pincelada(F, mo_fita(e, .005), V[2]); [pincelada(F, mo_fita(mo.poe([(0, 0), (.02, .0), (.045 * (1.1 - q / 16), 0)], *e[q], np.arctan2(*(e[min(q + 1, 15)] - e[q - 1])[::-1]) + s * 1.1), [.003, .009, .001]), V[3 + (s > 0)]) for q in range(3, 16) for s in (1, -1)]
+        else: copa(F, x, .17, .20, .10, r, 95, .055, .75, V[1:6], 0); [florida(F, x + r.uniform(-.16, .16), r.uniform(.12, .26), .022, '#c0503a', '#2c1c18', 5) for _ in range(5)]
+    for i in range(48):   # (the canes)
+        x = i * .125; [pincelada(F, mo_fita([(x + (0 if s > 0 else .25), -.01), (x + (.25 if s > 0 else 0), .20)], .010), '#b08c50' if s > 0 else '#94713c', vario=.06) for s in (1, -1)]
+    for y in (.012, .20): pincelada(F, mo_fita([(-.02, y), (W + .02, y)], .018), '#a8844a'); pincelada(F, mo_fita([(-.02, y + .004), (W + .02, y + .004)], .005), '#d3b47a')
+    # (the birds, each its own: colours of the back, the wing, the tail, the breast, the beak)
+    B = dict(tordo=('#7a5a3c', '#6b4c32', '#5a4030', '#e2cfa4', '#c98f3a'), papafigo=('#d9a83a', '#3f3a34', '#4a4238', '#e2b84c', '#a5503c'), pomba=('#b9b6b0', '#9a9aa0', '#7c7f8a', '#cfc3bd', '#a5503c'), pega=('#2f3238', '#2c3c48', '#26323e', '#ece4d3', '#3a302a'), perdiz=('#a07a52', '#8a6a4a', '#8c4a34', '#c9b79a', '#b04a34'))
+    for x, y, e, b, v, q in ((.52, .756, .24, 'pomba', 0, 0), (.80, .756, .24, 'pomba', 1, .5), (2.36, .756, .27, 'pega', 0, .2), (3.30, 1.052, .20, 'tordo', 0, .9), (4.30, .756, .22, 'papafigo', 1, 0), (5.72, .756, .23, 'tordo', 1, .1), (1.42, .10, .30, 'perdiz', 0, .7), (5.00, .09, .30, 'perdiz', 1, .1), (1.22, 2.04, .22, 'papafigo', 0, .3), (3.30, 2.12, .22, 'tordo', 1, .3), (4.36, 2.08, .21, 'pega', 0, .1), (2.70, 1.52, .20, 'papafigo', 1, .6)):
+        if y > 1.3: L = mo.bez((x - .26, y - .05), (x - .1, y - .015), (x + .1, y - .01), (x + .24, y + .03), 14); pincelada(F, mo_fita(L, [.018, .014, .005]), '#5b4634')
+        ave(F, x, y, e, bool(v), .0005, None, q, B[b])
+    # (time and the brush: a breath of dust, the wall under the paint)
+    F.z = (np.clip(F.z, 0, .0012) * .5 + nuv(F.ny, F.nx, .12 * F.px, 21, 4) * .0007).astype(np.float32); F.c *= (1 + nuv(F.ny, F.nx, .010 * F.px, 22, 3) * .05 + nuv(F.ny, F.nx, 1.2 * F.px, 23, 4) * .05)[..., None]; F.m[:] = 0; F.r = np.clip(.62 + nuv(F.ny, F.nx, .3 * F.px, 24, 4) * .06, .5, .85).astype(np.float32); P.mural('jardim', 'jardim', (0, 0, 1, 1), (W, H)); return F.assa()
+
+
+FAZ = {'altas': altas, 'baixas': baixas, 'porfiro': lambda P: _pedra(P, 'porfiro', .8, PX(512), seed=5), 'serpentina': lambda P: _pedra(P, 'serpentina', 1.6, PX(1024), seed=6), 'amarelo': lambda P: _pedra(P, 'amarelo', 2.0, PX(1024), seed=7), 'pavonazzetto': lambda P: _pedra(P, 'pavonazzetto', 2.0, PX(1024), seed=8), 'caixao-oito': caixao_oito, 'piso': piso, 'emblema': emblema, 'candelabro': candelabro, 'jardim': jardim}
 faixa_ = lambda **k: dict(dict(heroi=1, a=('webp', 66), n=('webp', 44), o=('webp', 34)), **k); pedra_ = dict(a=('webp', 74), n=('webp', 40), o=('webp', 40))
-GUARDA = {'altas': faixa_(), 'baixas': faixa_(), 'porfiro': pedra_, 'serpentina': pedra_, 'amarelo': pedra_, 'pavonazzetto': pedra_, 'caixao-oito': dict(a=('webp', 74), n=('webp', 45), o=('webp', 36)), 'piso': dict(a=('webp', 74), n=('webp', 40), o=('webp', 40)), 'emblema': dict(heroi=1, a=('webp', 72), n=('webp', 36), o=('webp', 36)), 'candelabro': dict(heroi=1, a=('webp', 72), n=('webp', 50), o=('webp', 40))}
+GUARDA = {'altas': faixa_(), 'baixas': faixa_(), 'porfiro': pedra_, 'serpentina': pedra_, 'amarelo': pedra_, 'pavonazzetto': pedra_, 'caixao-oito': dict(a=('webp', 74), n=('webp', 45), o=('webp', 36)), 'piso': dict(a=('webp', 74), n=('webp', 40), o=('webp', 40)), 'emblema': dict(heroi=1, a=('webp', 72), n=('webp', 36), o=('webp', 36)), 'candelabro': dict(heroi=1, a=('webp', 72), n=('webp', 50), o=('webp', 40)), 'jardim': dict(heroi=1, a=('webp', 70), n=('webp', 30), o=('webp', 26))}
 if __name__ == '__main__': of.banca(FAZ, GUARDA, '-2')
