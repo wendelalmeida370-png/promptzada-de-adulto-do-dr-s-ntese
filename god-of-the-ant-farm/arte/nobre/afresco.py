@@ -84,7 +84,7 @@ class Mural(Folha):
         k = np.clip(cobre + b * .10 - np.clip(n, 0, 1) * .10, 0, 1) * m; col = lin(hexa(cor)) * (1 + (b * .55 + n * .7) * vario)[..., None]
         self.c[g] += (np.clip(col, 0, 1) - self.c[g]) * k[..., None]; self.z[g] += m * grosso * (1 + b * .5)
         if asp is not None: self.r[g] += (asp - self.r[g]) * m
-        if metal is not None: self.m[g] = np.where(m > .5, float(metal), self.m[g])
+        self.m[g] = np.where(m * k > .5, float(metal or 0), self.m[g])  # (paint hides gold)
         return self
 
     def sombra(self, m, cor, k=.6, larg=.02, lado=(-1, 1), modo='borda'):

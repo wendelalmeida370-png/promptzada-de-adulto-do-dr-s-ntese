@@ -122,9 +122,11 @@ class Folha:
         y = (self.ny - .5 - np.arange(self.ny)) / self.py; p = np.array(pts, float); yy = p[:, 0] + np.arange(len(p)) * 1e-7; self.z += np.interp(y, yy, p[:, 1]).astype(np.float32)[:, None]; return self
 
     def pinta(self, m, cor, k=1., asp=None, metal=None):
-        a = np.clip(m * k, 0, 1); self.c += (lin(hexa(cor)) - self.c) * a[..., None]
+        """Paint over what m covers. Paint is not metal: where it hides gold the gold is gone (and its polish), unless metal says otherwise."""
+        a = np.clip(m * k, 0, 1); self.c += (lin(hexa(cor)) - self.c) * a[..., None]; d = a > .5
         if asp is not None: self.r += (asp - self.r) * a
-        if metal is not None: self.m = np.where(m * k > .5, float(metal), self.m)
+        elif metal is None: self.r = np.where(d & (self.m > .5), np.maximum(self.r, .5), self.r)
+        self.m = np.where(d, float(metal or 0), self.m)
         return self
 
     def mao(self, k=.0004, passo=.03):
