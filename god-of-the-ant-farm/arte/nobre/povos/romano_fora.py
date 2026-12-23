@@ -43,20 +43,21 @@ def arquitrave(ppm, h=.44):
 
 
 def friso(ppm, h=.56):
-    """The scroll of acanthus: a stem that swings, in each swing a spiral that ends in a flower, leaves thrown off all along."""
-    F = _tira(h, 3, round(ppm * h)); F.perfil([(0, .016), (.022, .016), (.034, 0), (h - .034, 0), (h - .022, .016), (h, .016)]); fundo(F, F.faixa(.030, h - .030), PORF_F, .9); n = 4; u = L / n; ym = h / 2; Rr = .188; caule, fol, miu, flo = [], [], [], []
+    """The running scroll of acanthus: a stem that swings from edge to edge, in each hollow a spiral that ends in a flower, leaves thrown off all along; marble on porphyry."""
+    F = _tira(h, 3, round(ppm * h)); F.perfil([(0, .022), (.022, .022), (.034, 0), (h - .034, 0), (h - .022, .022), (h, .022)]); dentro = F.faixa(.032, h - .032); fundo(F, F.faixa(.030, h - .030), PORF_F, .93); n = 6; u = L / n; ym = h / 2; A = .185; fol, esp, flo = [], [], []
+    X = np.linspace(-u, L + u, 900); onda = np.stack([X, ym - A * np.cos(np.pi * (X / u - .5))], 1); g_ = lambda T: math.atan2(T[1], T[0]) - np.pi / 2
     for i in range(-1, n + 1):
-        d = 1 if i % 2 == 0 else -1; cx = (i + .5) * u; cy = ym + d * .008
-        E = mo.espiral(cx, cy, Rr, Rr * .40, -d * np.pi / 2 - d * .55, d * 1.35, 90); e0 = E[0]; t0 = E[1] - E[0]; t0 /= np.hypot(*t0); p0 = np.array([cx - u * .5, ym]); K = mo.bez(p0 - [u * .16, -d * .10 * 0], p0 + [u * .08, -d * .06], e0 - t0 * .10, e0, 20); P = np.vstack([K[:-1], E]); caule.append(P); flo.append((cx, cy, d))
-        for q, sd, R in ((.16, -1, .150), (.30, 1, .120), (.42, -1, .135), (.56, 1, .100), (.68, -1, .115), (.82, 1, .080)):
-            j = int(q * (len(P) - 2)); T = P[j + 1] - P[j]; g = math.atan2(T[1], T[0]) - np.pi / 2; fol.append((P[j][0], P[j][1], g + sd * .62 * (1 if d > 0 else -1) * (1 if sd > 0 else 1), R))
-        # (the corner that the spiral leaves: a leaf and a bud)
-        for s in (-1, 1): miu.append((cx + s * u * .5 * .86, ym - d * h * .40 * (1 if s < 0 else 1), (s * -.9 if d < 0 else np.pi + s * .9), .085))
-    q = F.mascara(lambda c, p: [c.drawPath(mo.fita(P, [.030, .036, .030, .022]), p) for P in caule]); F.poe(q, .022, 'redondo', .014, 'soma'); z = F.z.copy()
-    for R in sorted({r for *_, r in fol}): folhagem(F, 0, 0, R, None, .013, onde=[(x, y, g) for x, y, g, r in fol if r == R], larg=.46, lob=3, dedos=3)
-    folhagem(F, 0, 0, .085, None, .010, onde=[(x, y, g) for x, y, g, r in miu], larg=.5, lob=3, dedos=3)
-    for par, a in ((0, .016), (1, .024)): q = F.mascara(lambda c, p: [mo.roseta(c, p, x, y, .082, 8, .2, par) for x, y, _ in flo]); F.z = np.where(q > .5, .012 + F.secao(q, 'folha', .02) * a, F.z)
-    our(F, F.mascara(lambda c, p: [mo.roseta(c, p, x, y, .082, 8, .2, 2) for x, y, _ in flo]), .020, .012); F.z *= 1.5; F.pinta(F.fundos(.010) * F.faixa(.03, h - .03), '#3a1518', .5); return fim(F, .25)
+        d = 1 if i % 2 == 0 else -1; cx = (i + .5) * u; E = mo.espiral(cx, ym, .186, .070, -d * 1.05, d * 1.20, 90); esp.append(E); flo.append((cx, ym))
+        for q, sd, R in ((.14, -1, .135), (.30, -1, .125), (.44, 1, .080), (.52, -1, .110), (.66, 1, .070), (.80, -1, .080)): k = int(q * 88); fol.append((*E[k], g_(E[k + 1] - E[k]) + sd * d * .72, R))
+        k = np.searchsorted(X, (i + 1) * u); T = onda[min(k + 1, 899)] - onda[k - 1]
+        for sd in (-1, 1): fol.append((*onda[k - 6], g_(T) + sd * .55, .165))
+        for t, sd in ((.22, d), (.78, -d)): k = np.searchsorted(X, (i + t) * u); fol.append((*onda[min(k, 898)], g_(onda[min(k + 1, 899)] - onda[min(k, 898)]) - sd * .5, .085))
+    q = F.mascara(lambda c, p: [c.drawPath(mo.fita(P, w), p) for P, w in [(onda, .032)] + [(E, [.034, .030, .018]) for E in esp]]); F.poe(q * dentro, .024, 'redondo', .015, 'soma'); F.pinta(q * dentro, MARM, .97, .5); F.c *= (1 - .3 * np.clip(F.fundos(.012), 0, 1) * dentro)[..., None]
+    z0, c0 = F.z.copy(), F.c.copy()
+    for R in sorted({r for *_, r in fol}): folhagem(F, 0, 0, R, MARM, .014, onde=[(x, y, g) for x, y, g, r in fol if r == R], larg=.50, lob=3, dedos=3)
+    F.z = np.where(dentro > .5, F.z, z0); F.c = np.where(dentro[..., None] > .5, F.c, c0)
+    for par, a in ((0, .018), (1, .028)): q = F.mascara(lambda c, p: [mo.roseta(c, p, x, y, .088, 8, .2, par) for x, y in flo]); F.z = np.where(q > .5, .012 + F.secao(q, 'folha', .02) * a, F.z); F.pinta(q, MARM, .97, .5)
+    our(F, F.mascara(lambda c, p: [mo.roseta(c, p, x, y, .088, 8, .2, 2) for x, y in flo]), .024, .012); F.z *= 1.45; F.pinta(F.fundos(.010) * dentro, '#3a1518', .55); return fim(F, .25)
 
 
 def coroa(ppm, h=.30):
@@ -86,19 +87,37 @@ def batente(ppm, h=.36):
     q = M(F, mo.folhas_agua, L, .268, .328, 40); F.poe(q, .010, 'folha', .010, 'soma'); g, r = of.grinalda(F, .211, .080, 4, None, .034, .010, .026); our(F, r); return fim(F)
 
 
+def cara_leao():
+    """A lion's head from the front: the long flat nose, the small eyes set wide under the brow, the heavy pads, the great locks swept back."""
+    B = fg.Barro(); g = np.random.default_rng(3)
+    for R, L_, z, n, w in ((.52, .50, -.12, 21, .070), (.42, .42, .00, 17, .068), (.34, .28, .09, 13, .058)):
+        for i in range(n):
+            a = 2 * np.pi * (i + .5 * (n % 2)) / n; p = lambda q, b, zz: (np.cos(a + b) * q * .94, np.sin(a + b) * q * 1.04, zz); t = (1 if np.cos(a) > 0 else -1) * g.uniform(.7, 1.2) * -.42
+            C = mo.curva([p(R * .70, 0, z), p(R * .70 + L_ * .35, t * .10, z + .05), p(R * .70 + L_ * .72, t * .55, z + .02), p(R * .70 + L_, t * 1.05, z - .05)], 3); B.fio([tuple(q) for q in C], list(np.interp(np.linspace(0, 1, len(C)), [0, .35, .72, 1], [w * .8, w, w * .84, .012])), .006, 'juba')
+    B.elip((0, .10, .14), (.37, .33, .28), 0, .05, 'cara'); B.elip((0, -.14, .20), (.27, .24, .28), 0, .06, 'cara'); B.cap((0, .27, .30), (0, .06, .47), .105, .085, .05, 'cara'); B.cap((0, .06, .47), (0, -.08, .55), .080, .092, .04, 'cara')
+    for s in (-1, 1):
+        B.elip((s * .100, -.165, .47), (.128, .100, .13), s * -.12, .025, 'cara'); B.elip((s * .205, .105, .345), (.052, .027, .05), s * .32, .008, 'olho'); B.cap((s * .075, .145, .415), (s * .29, .235, .30), .042, .030, .020, 'cara'); B.cap((s * .11, .055, .40), (s * .27, .070, .30), .024, .018, .015, 'cara')
+        B.elip((s * .27, -.04, .22), (.11, .14, .11), 0, .04, 'cara'); B.elip((s * .345, .335, .10), (.105, .115, .08), s * -.6, .02, 'cara'); B.tira((s * .345, .345, .20), (.055, .065, .07), s * -.6, .02)
+        for k in range(3): B.tira((s * (.12 + k * .045), -.14 - .03 * k, .590 - k * .022), (.030, .007, .02), s * -.35, .006)
+    B.elip((0, -.075, .625), (.098, .046, .045), 0, .012, 'cara'); B.tira((0, -.130, .595), (.012, .05, .02), 0, .010); B.tira((0, -.262, .47), (.16, .040, .12), 0, .03); B.elip((0, -.335, .33), (.125, .078, .13), 0, .03, 'cara')
+    for k in range(5): B.fio([((k - 2) * .055, -.36, .36), ((k - 2) * .07, -.46, .34), ((k - 2) * .06, -.56, .24)], [.034, .030, .006], .010, 'juba')
+    return B
+
+
 def guirlanda(ppm, h=.86):
     """Under the eaves: garlands of leaves and fruit hung from ribbons, over each a rose, between marble fillets."""
     F = _tira(h, 8, round(ppm * h)); F.perfil([(0, .020), (.03, .020), (.045, .006), (.06, 0), (h - .07, 0), (h - .055, .008), (h - .04, .024), (h, .024)]); n = 2; u = L / n; y0 = h - .235; fundo(F, F.faixa(.058, h - .062), '#c9b7a2', .55)
     for i in range(n):
         x0, x1 = i * u + .10, (i + 1) * u - .10
-        for par, a, cor in ((0, .030, None), (1, .046, None), (2, .060, '#b98a4c')):
-            q = F.mascara(lambda c, p: mo.guirlanda(c, p, x0, x1, y0, .27, .20, par, np.random.default_rng(5 + i))); z0 = F.z.copy(); F.poe(q, a, 'folha' if par < 2 else 'redondo', .022, 'max'); cor and F.pinta(q, cor, .35)
+        for dy, dz, w, k in ((-.035, 0, .21, 3), (.045, .008, .20, 7), (.004, .026, .25, 5)):
+            for par, a, cor in ((0, .030, None), (1, .046, None), (2, .056, '#c08a3c')):
+                q = F.mascara(lambda c, p: mo.guirlanda(c, p, x0, x1, y0 + dy, .27, w, par, np.random.default_rng(k + i))); F.poe(q, a + dz, 'folha' if par < 2 else 'redondo', .022, 'max'); cor and F.pinta(q, cor, .55)
         cx = (x0 + x1) / 2
         for par, a in ((0, .014), (1, .024)): q = M(F, mo.roseta, cx, y0 + .015, .115, 8, .2, par); F.poe(q, a, 'folha', .022, 'soma')
         our(F, M(F, mo.roseta, cx, y0 + .015, .115, 8, .2, 2), .034, .014)
     # the ribbons' knots, and what they hang from: a lion's head
     q = F.mascara(lambda c, p: [c.drawPath(mo.fita(mo.curva([(i * u + s * .06, y0 + .03), (i * u + s * .13, y0 - .16), (i * u + s * .07, y0 - .30), (i * u + s * .15, y0 - .47)], 14), [.03, .036, .030, .05], (0, 0)), p) for i in range(n) for s in (-1, 1)]); F.poe(q, .022, 'cordao', .010, 'max')
-    P = fg.molda(gf.cara_leao(), F.px * .20); cn = fg.Cena(F); [cn.por(P, i * u if i else 0, y0 + .05, .20, .075, .02, {'juba': (MARM, .2, .5), '*': (MARM, .2, .5)}) for i in range(n)]
+    P = fg.molda(cara_leao(), F.px * .20); cn = fg.Cena(F); [cn.por(P, i * u if i else 0, y0 + .05, .20, .075, .02, {'juba': (MARM, .2, .5), '*': (MARM, .2, .5)}) for i in range(n)]
     F.z *= 1.25; return fim(F, .55)
 
 
@@ -244,10 +263,10 @@ def placas():
     # the pilaster's Corinthian capital (.62 at its foot, .80 at the abacus, .82 tall)
     F = Folha(.84, .866, 393, 2, em_x=False, W=330, H=340, seed=13); of.pedra(F, 13, .2); cx = .42; corpo = F.mascara(lambda c, p: c.drawPath(mo.via(np.concatenate([mo.bez((cx - .25, 0), (cx - .25, .35), (cx - .27, .55), (cx - .40, .735), 20), [(cx - .40, .866), (cx + .40, .866)], mo.bez((cx + .40, .735), (cx + .27, .55), (cx + .25, .35), (cx + .25, 0), 20)]), True), p)); tudo = corpo.copy()
     q = F.faixa(0, .05); F.poe(q, .030, 'redondo', .025, 'max')
-    def fl(R, onde, alto): q = folhagem(F, 0, 0, R, None, alto, onde=onde, larg=.40, lob=4, dedos=5); np.maximum(tudo, q, out=tudo)
+    def fl(R, onde, alto): q = folhagem(F, 0, 0, R, None, alto, onde=onde, larg=.50, lob=3, dedos=3); np.maximum(tudo, q, out=tudo)
     for s in (-1, 1):
         S_ = np.concatenate([mo.bez((cx + s * .07, .34), (cx + s * .10, .56), (cx + s * .20, .69), (cx + s * .325, .70), 24), mo.espiral(cx + s * .325, .630, .070, .014, np.pi / 2, -1.7 * s)[1:]]); q = F.mascara(lambda c, p: c.drawPath(mo.fita(S_, [.034, .040, .028, .020]), p)); np.maximum(tudo, q, out=tudo); F.poe(q, .050, 'redondo', .016, 'max', F.z * .4 + .02); S2 = np.concatenate([mo.bez((cx + s * .05, .36), (cx + s * .04, .50), (cx + s * .03, .60), (cx + s * .055, .655), 18), mo.espiral(cx + s * .070, .62, .038, .008, np.pi / 2 + .4 * s, -1.4 * s)[1:]]); q = F.mascara(lambda c, p: c.drawPath(mo.fita(S2, [.020, .022, .014]), p)); F.poe(q, .030, 'redondo', .010, 'max', F.z * .4 + .016)
-    fl(.56, [(cx - .20, .03, -.05 + .05), (cx, .03, 0), (cx + .20, .03, 0)], .016); fl(.335, [(cx + (i - 1.5) * .158, .03, 0) for i in range(4)], .024)
+    [fl(R_, [(cx + x_, .03, g_)], a_) for R_, x_, g_, a_ in ((.60, -.215, .06, .012), (.60, .215, -.06, .012), (.54, 0, 0, .014), (.34, -.19, 0, .016), (.34, .19, 0, .016), (.36, 0, 0, .018))]  # (each leaf whole before the next is laid on it)
     y_ = (F.ny - .5 - np.arange(F.ny)) / F.py; ab = F.faixa(.728, .866) * corpo; tudo = np.maximum(tudo, ab); F.z = np.where(ab > .5, np.interp(y_, [.728, .745, .770, .790, .80, .83, .866], [.060, .068, .060, .062, .075, .088, .088])[:, None], F.z).astype(np.float32); our(F, F.faixa(.792, .806) * ab)
     for par, a in ((0, .030), (1, .044)): q = M(F, mo.roseta, cx, .795, .075, 8, .2, par); F.poe(q, a, 'folha', .016, 'sobre', .07 * np.ones_like(F.z)); np.maximum(tudo, q, out=tudo)
     our(F, M(F, mo.roseta, cx, .795, .075, 8, .2, 2), .05, .012); fim(F, .5, .25); F.c *= (1 - .35 * F.fundos(.014))[..., None]; out['capitel'] = mapas(F, .009); A = recorte(F, nd.binary_closing(tudo > .5, iterations=5).astype(np.float32), uvde('capitel'), .055, .012, .0085, 2600, .006, borda=.012); mod['capitel-pilastra-fora'] = [A, longe(A, 460)]
@@ -262,7 +281,7 @@ def placas():
     for s in (-1, 1): S_ = np.concatenate([mo.bez((.25, .03), (.25 + s * .10, .02), (.25 + s * .20, .04), (.25 + s * .205, .10), 18), mo.espiral(.25 + s * .135, .10, .070, .012, 0 if s > 0 else np.pi, 1.6 * s)[1:]]); q = F.mascara(lambda c, p: c.drawPath(mo.fita(S_, [.050, .034, .022]), p)); cam.append(q); F.poe(q, .022, 'redondo', .012, 'sobre', F.z * .5)
     q = F.mascara(lambda c, p: mo.ret(c, p, .13, 0, .37, .045)); cam.append(q); F.poe(q, .022, 'redondo', .012, 'max'); fim(F, .45, .25); m = nd.binary_dilation(nd.binary_closing(np.maximum.reduce(cam) > .5, iterations=int(.012 * F.px)), iterations=int(.004 * F.px)); out['acroterio'] = mapas(F, .008); A = recorte(F, m.astype(np.float32), uvde('acroterio'), .016, .016, .0070, 700, .005); mod['palmeta-fora'] = [A, longe(A, 120)]
     # the lion's head that spouts
-    F = Folha(.40, .40, 545, 2, em_x=False, W=218, H=218, seed=16); of.pedra(F, 16, .2); P = fg.molda(gf.cara_leao(), F.px * .185); cn = fg.Cena(F); cn.por(P, .20, .205, .185, .115, .004, {'olho': ('#4a3426', .8, .5), 'juba': ('#dcc79a', .35, .55), '*': (MARM, .3, .5)}); m = nd.binary_closing(cn.cheio, iterations=4).astype(np.float32); fim(F, .5, .2); out['leao'] = mapas(F, .008); A = recorte(F, m, uvde('leao'), .015, .010, .0065, 1100, .005, borda=.012); mod['carranca-fora'] = [A, longe(A, 180)]
+    F = Folha(.40, .40, 545, 2, em_x=False, W=218, H=218, seed=16); of.pedra(F, 16, .2); P = fg.molda(cara_leao(), F.px * .185); cn = fg.Cena(F); cn.por(P, .20, .205, .185, .115, .004, {'olho': ('#4a3426', .8, .5), 'juba': ('#dcc79a', .35, .55), '*': (MARM, .3, .5)}); m = nd.binary_closing(cn.cheio, iterations=4).astype(np.float32); fim(F, .5, .2); out['leao'] = mapas(F, .008); A = recorte(F, m, uvde('leao'), .015, .010, .0065, 1100, .005, borda=.012); mod['carranca-fora'] = [A, longe(A, 180)]
     # the leaf on the brackets' faces, the plain patches
     F = Folha(.20, .367, 545, 2, em_x=False, W=109, H=200, seed=17); of.pedra(F, 17, .2); folhagem(F, .10, .36, .33, None, .012, g=np.pi, larg=.42, lob=4, dedos=3); [our(F, fita(F, np.array([(x, 0), (x, .367)]), .010), .006, .005) for x in (.008, .192)]; fim(F, .5); out['folhao'] = F.assa()
     F = Folha(.3, .55, 363, 2, W=109, H=200, seed=9); gf.dourado(F, .3); out['folha'] = F.assa(); F = Folha(.9, .65, 366, 2, W=330, H=238, seed=9); of.pedra(F, 19, .3); F.mao(.0008, .02); out['marmore'] = F.assa()
@@ -284,7 +303,7 @@ def porta():
     for i in (1, 3):
         a, b = pain[i]; y = (a + b) / 2 + .03; e = .285
         for par, al in ((1, .010), (0, .018), (2, .024)): q = F.mascara(lambda c, p: [mo.louro(c, p, [(.60 + s * np.cos(t) * .335, y - .03 + np.sin(t) * .345) for t in np.linspace(-np.pi / 2 + .05, np.pi / 2 - .05, 60)], .13, None, par) for s in (-1, 1)]); F.poe(q, al, 'folha' if par == 0 else 'redondo', .012, 'soma'); F.pinta(q, cl if par < 2 else OURO, .9, .36, 1)
-        P = fg.molda(gf.cara_leao(), F.px * e); fg.Cena(F).por(P, .6, y, e, .088, .010, {'juba': ('#d29c4a', 1, .36, 1), 'olho': ('#2a1a10', .9, .3, 0), '*': (OURO, 1, .33, 1)}, ref=np.percentile(P.h[P.m], 99))
+        P = fg.molda(cara_leao(), F.px * e); fg.Cena(F).por(P, .6, y, e, .088, .010, {'juba': ('#d29c4a', 1, .36, 1), 'olho': ('#2a1a10', .9, .3, 0), '*': (OURO, 1, .33, 1)}, ref=np.percentile(P.h[P.m], 99))
         an = fita(F, mo.espiral(.6, y - .150, .108, .1079, 0, 1.0), .027, (0, 0)) * (((F.ny - np.arange(F.ny) - .5) / F.py)[:, None] < y - .070); F.poe(an, .034, 'redondo', .015, 'soma'); F.pinta(an, OURO, 1, .3, 1)
     a, b = pain[2]; y = (a + b) / 2
     for s in (-1, 1): S_ = np.concatenate([mo.bez((.60, y - .09), (.60 + s * .10, y - .10), (.60 + s * .33, y - .10), (.60 + s * .34, y + .01), 20), mo.espiral(.60 + s * .235, y + .01, .105, .018, 0 if s > 0 else np.pi, 1.7 * s)[1:]]); our(F, F.mascara(lambda c, p: c.drawPath(mo.fita(S_, [.034, .024, .014]), p)), .018, .012)
@@ -319,7 +338,7 @@ def _cav(passo, seed, vira, **k):
     B = fg.cavalo(passo, seed=seed, crina='curta', **k); R = redondos(B, ('perna', 'casco')); m = f.barro([p for _, p in R], .0125, it=2); V = m.V; ouro = f.perto([p for t, p in R if t.startswith(('crina', 'cauda', 'casco'))], V, .012)
     e = B.eixo; X = V[:, 0] * np.cos(e) + (V[:, 1] - 1.1) * np.sin(e); Y = -V[:, 0] * np.sin(e) + (V[:, 1] - 1.1) * np.cos(e); n0 = B.pontos['crista3']; a = B.pontos['crista1'] - n0; a = a / np.hypot(*a[:2]); s = (V[:, 0] - n0[0]) * a[0] + (V[:, 1] - n0[1]) * a[1]
     faixa = lambda q, c, w: f.passo(w, w * .75, np.abs(q - c)); arreio = np.maximum(faixa(X, .16, .036) * (Y > -.42) * (Y < .45), faixa(s, -.10, .032) * (V[:, 1] > 1.0)) * (1 - f.perto([p for t, p in R if t.startswith(('perna', 'crina'))], V, .01)); m = m.desloca(.014 * arreio); m.marca(ouro=np.maximum(ouro, arreio))
-    V = m.V.copy(); w = f.passo(.45, 1.15, V[:, 0]) * vira; c, s = np.cos(w), np.sin(w); x, z = V[:, 0] - .45, V[:, 2]; V[:, 0], V[:, 2] = .45 + x * c - z * s, x * s + z * c; m.V = np.stack([-V[:, 2], V[:, 1] - np.percentile(V[:, 1], .02), V[:, 0]], 1); m.N = None; return m, f.decima(m, 5700, angulo=60)
+    V = m.V.copy(); w = f.passo(.45, 1.15, V[:, 0]) * vira; c, s = np.cos(w), np.sin(w); x, z = V[:, 0] - .45, V[:, 2]; V[:, 0], V[:, 2] = .45 + x * c - z * s, x * s + z * c; m.V = np.stack([-V[:, 2], V[:, 1] - np.percentile(V[:, 1], .02), V[:, 0]], 1); m.N = None; return m, f.decima(m, 3600, angulo=60)
 
 
 def _vitoria():
@@ -339,7 +358,7 @@ def _vitoria():
     M_ = mat(rot_x(.04), (0, 1.335, .012), 1.18); cb = gr.rosto(M_); hs = [q.move(M_) for q in gr.cabelo(.0035)]; co = np.array([-.225, 1.66, .36]); ra = .115; a = np.linspace(0, TAU, 80, endpoint=False); cor = [f.varre(f.redonda(8, .012), np.stack([co[0] + ra * np.cos(a), co[1] + ra * np.sin(a), co[2] + 0 * a], 1), fecha=True).marca(ouro=1)]
     for k in range(28): q = k * TAU / 28; m = f.folha(.078, .036, lambda t: (t, -.12 * t * t), n=(8, 5)).r(rot_y((k % 3 - 1) * .8)); m = m.r(rot_z(-.5 if k % 2 else .5)); cor.append(m.r(rot_z(q)).t(co[0] + ra * math.cos(q), co[1] + ra * math.sin(q), co[2]).marca(ouro=1))
     red = f.barro([u(Tubo([(.175 + d, 1.09, .39), (.10 + d * 2, 1.02, .70), (.02 + d * 5, 1.00, 1.05)], .009)) for d in (-.02, .02)], .006, it=1).marca(ouro=1); aa, al = gr.asa_plana(1.06, 9, 7, esp=.030, quinas=70, miolo=8, curva=.10, larga=1.2, px=.0016); R = mat(rot_x(-.22), (.045, 1.02, -.10)) @ mat(rot_y(math.radians(30)))
-    al = al.move(R); esp = np.diag([-1., 1, 1, 1]); tudo = f.junta(corpo, so, cinto, pele, *mg, *cor, red); lt = f.decima(f.leve_de(f.junta(corpo, so, pele, *mg, *[q for q in cor[:1]]), 5200, voxel=.012), 4600, angulo=62); cab = f.junta(cb, *hs); return dict(corpo=(tudo, lt), cabeca=(cab, f.leve_de(cab, 900, voxel=.006)), asa=(aa.marca(ouro=1).move(R), al, [np.eye(4), esp]))
+    al = al.move(R); esp = np.diag([-1., 1, 1, 1]); tudo = f.junta(corpo, so, cinto, pele, *mg, *cor, red); lt = f.decima(f.leve_de(f.junta(corpo, so, pele, *mg, *[q for q in cor[:1]]), 5200, voxel=.012), 3600, angulo=62); cab = f.junta(cb, *hs); return dict(corpo=(tudo, lt), cabeca=(cab, f.leve_de(cab, 900, voxel=.006)), asa=(aa.marca(ouro=1).move(R), al, [np.eye(4), esp]))
 
 
 def _carro():
@@ -360,28 +379,32 @@ def _carro():
         x = s * .66; O.append(u(Torus((x, .46, -.05), .425, .036, rot_z(np.pi / 2)), 0)); O.append(u(Ellipsoid((x, .46, -.05), (.095, .085, .085)), .01))
         for k in range(8): t = k * np.pi / 4; O.append(u(RoundCone((x, .46 + cs(t) * .07, -.05 + sn(t) * .07), (x, .46 + cs(t) * .42, -.05 + sn(t) * .42), .026, .018), .008))
     P += [u(RoundCone((-.66, .46, -.05), (.66, .46, -.05), .040, .040), .01), u(Tubo([(0, .56, .40), (0, .62, .95), (0, .95, 1.55), (0, 1.12, 2.0)], .036), .01), u(Tubo([(-1.05, 1.20, 1.98), (0, 1.13, 2.0), (1.05, 1.20, 1.98)], .030), .01), u(RBox((0, .53, .1), (.10, .06, .34), .03), .02)]
-    m = f.barro(P + O, .0095, it=2); m.marca(ouro=f.perto(O, m.V, .01)); return m, f.decima(m, 5700, angulo=55)
+    m = f.barro(P + O, .0095, it=2); m.marca(ouro=f.perto(O, m.V, .01)); return m, f.decima(m, 2800, angulo=55)
 
 
 def _aguia():
     from forma import Ellipsoid, RBox, Torus, RoundCone, u
-    B = aguia(.62); R = redondos(B); d = np.array([0, .40, 0]); g = [u(Ellipsoid((0, .235, 0), (.215, .215, .215))), u(RBox((0, .025, 0), (.24, .030, .24), .012), .0), u(Torus((0, .235, 0), .212, .014), .006)]; m = f.barro([p for _, p in R], .0075, it=2); m.marca(ouro=f.perto([p for t, p in R if t.startswith(('bico', 'pata', 'cob1', 'pena1'))], m.V, .008)); m = m.t(0, .43, 0); b = f.barro(g, .0085, it=2).marca(globo=1); m = f.junta(m, b); return m, f.decima(m, 5800, angulo=60)
+    B = aguia(.62); R = redondos(B); d = np.array([0, .40, 0]); g = [u(Ellipsoid((0, .235, 0), (.215, .215, .215))), u(RBox((0, .025, 0), (.24, .030, .24), .012), .0), u(Torus((0, .235, 0), .212, .014), .006)]; m = f.barro([p for _, p in R], .0075, it=2); m.marca(ouro=f.perto([p for t, p in R if t.startswith(('bico', 'pata', 'cob1', 'pena1'))], m.V, .008)); m = m.t(0, .43, 0); b = f.barro(g, .0085, it=2).marca(globo=1); m = f.junta(m, b); return m, f.decima(m, 4200, angulo=60)
 
 
 def _trofeu():
     from forma import RBox, u
-    R = redondos(trofeu(), ('haste',)); m = f.barro([p for _, p in R] + [u(RBox((0, .03, 0), (.30, .035, .22), .012), 0)], .0085, it=2); m.marca(ouro=f.perto([p for t, p in R if t.startswith(('ouro', 'haste', 'pena'))], m.V, .008), rubro=f.perto([p for t, p in R if t.startswith(('campo', 'crista'))], m.V, .008)); return m, f.decima(m, 5800, angulo=60)
+    R = redondos(trofeu(), ('haste',)); m = f.barro([p for _, p in R] + [u(RBox((0, .03, 0), (.30, .035, .22), .012), 0)], .0085, it=2); m.marca(ouro=f.perto([p for t, p in R if t.startswith(('ouro', 'haste', 'pena'))], m.V, .008), rubro=f.perto([p for t, p in R if t.startswith(('campo', 'crista'))], m.V, .008)); return m, f.decima(m, 3200, angulo=60)
 
 
 ANC = {}
 def vulto(tam=1024):
     from tinta import Tela, bronze, ouro
     import tinta as t, ver as w
-    t0 = time.time(); X = {}; diz = lambda s: print('  %s %.0f s' % (s, time.time() - t0), flush=True)
-    X['quadriga-cavalo-a'] = _cav('canter', 3, .42, pescoco=.10, cabeca=-.15); X['quadriga-cavalo-b'] = _cav('empina', 6, -.22, ergue=20, pescoco=.16, cabeca=-.30); diz('cavalos'); X['quadriga-carro'] = _carro(); X['aguia-fora'] = _aguia(); X['trofeu-fora'] = _trofeu(); diz('carro, águia, troféu'); V_ = _vitoria(); diz('vitória')
-    if '--argila' in sys.argv:
-        for k, (a, b) in X.items(): w.argila(os.path.join(DIR, 'argila-%s.png' % k), a)
-        w.argila(os.path.join(DIR, 'argila-vitoria.png'), f.junta(V_['corpo'][0], V_['cabeca'][0], *[V_['asa'][0].move(q) for q in V_['asa'][2]])); diz('argilas'); sys.exit()
+    t0 = time.time(); diz = lambda s: print('  %s %.0f s' % (s, time.time() - t0), flush=True)
+    def guarda(k, faz):  # (a clay takes minutes: kept beside, made again only when its file is taken away)
+        a = os.path.join(DIR, 'barro-%s.pkl' % k)
+        if not os.path.exists(a): r = faz(); pickle.dump(r, open(a, 'wb')); diz(k)
+        return pickle.load(open(a, 'rb'))
+    so = [q.split('=')[1] for q in sys.argv if q.startswith('--so=')]; FZ = {'quadriga-cavalo-a': lambda: _cav('canter', 3, .42, pescoco=.10, cabeca=-.15), 'quadriga-cavalo-b': lambda: _cav('empina', 6, -.22, ergue=20, pescoco=.16, cabeca=-.30), 'quadriga-carro': _carro, 'aguia-fora': _aguia, 'trofeu-fora': _trofeu, 'vitoria': _vitoria}
+    olha = lambda k, r: w.argila(os.path.join(DIR, 'argila-%s.png' % k), r[0] if k != 'vitoria' else f.junta(r['corpo'][0], r['cabeca'][0], *[r['asa'][0].move(q) for q in r['asa'][2]]))
+    if so: [olha(k, guarda(k, FZ[k])) for q in so for k in q.split(',')]; sys.exit()
+    X = {k: guarda(k, q) for k, q in FZ.items()}; V_ = X.pop('vitoria')
     pc = {k: [f.Peca(k, a, b, gaiola=.03, id=1, modelo=k, peso=dict(quadriga=.8).get(k.split('-')[0], 1.1))] for k, (a, b) in X.items()}; pc['estatua-vitoria-fora'] = [f.Peca('vit-corpo', *V_['corpo'], gaiola=.05, id=2, modelo='vit', peso=1.0), f.Peca('vit-cabeca', *V_['cabeca'], gaiola=.012, id=2, modelo='vit', peso=1.9), f.Peca('vit-asa', V_['asa'][0], V_['asa'][1], vezes=V_['asa'][2], gaiola=.02, id=3, modelo='vit', peso=1.0)]
     todas = [p for q in pc.values() for p in q]; dens = f.empacota(todas, tam, 3, (300 / 1024, 0, 1, 1)); M_ = f.grava(todas, tam, ('ouro', 'rubro', 'globo', 'pano'), ao=14, ao_longe=.6, ao_perto=.04); diz('gravado')
     T = Tela(M_, dens if np.isscalar(dens) else 300); T.poe(bronze(T, (.80, .50, .20), .36, quanto=.25)); T.poe(ouro(T, (1.0, .70, .30), .34, falha=.02, folha=.12), np.clip(.55 + .45 * T['ouro'], 0, 1) * (T.fundo < .5)); T.poe((lin(hexa('#6d2a2c')), .5, 0., 0.), T['rubro'] * (1 - T['ouro']) * .9); T.suja('#2a170a', .85, .22, longe=.5); T.gasta(.6, 1.3); a, n, o = T.fim(); mod = {k: f.lods(q, None, .2) for k, q in pc.items()}; diz('pintado')
@@ -411,12 +434,15 @@ def telha():
 FAZ = dict(faixas=faixas, timpano=timpano, placas=placas, porta=porta, vulto=vulto, bloco=bloco, liso=liso, telha=telha)
 
 
+LEVE = {'painel-armas-fora': 1900, 'painel-lumes-fora': 1700, 'capitel-pilastra-fora': 1900, 'timpano-fora': 5000, 'porta-folha': 3300}  # (what the whole front can afford of each: 160 thousand triangles)
+
+
 def monta(P):
     d = {k: pickle.load(open(os.path.join(DIR, k + '.pkl'), 'rb')) for k in FAZ if os.path.exists(os.path.join(DIR, k + '.pkl'))}; A = np.zeros((H, W, 3), np.float32) + .5; N = np.zeros((H, W, 3), np.float32) + [0, 0, 1]; O = np.zeros((H, W, 3), np.float32) + [1, .6, 0]
     if 'faixas' in d: P.tex('romano-faixa', *leves(*d['faixas']['mapa'], .6, 1.4), heroi=True, q=dict(a=68, n=46, o=34)); P.d['trims'].update(d['faixas']['trims'])
     for k in ('timpano', 'placas'):
         for n, m in d.get(k, {}).get('mapas', {}).items(): x, y, w, h = LUG[n]; g = np.s_[y:y + h, x:x + w]; A[g], N[g], O[g] = m
-        for n, l in d.get(k, {}).get('modelos', {}).items(): P.modelo(n, 'romano-fora', l)
+        for n, l in d.get(k, {}).get('modelos', {}).items(): P.modelo(n, 'romano-fora', [longe(l[0], LEVE[n]) if n in LEVE else l[0]] + l[1:])
     P.tex('romano-fora', *leves(A, N, O), heroi=True, q=dict(a=68, n=44, o=32))
     for n, q, t in (('bloco', dict(a=68, n=44, o=30), (3.2, 1.6)), ('liso', dict(a=68, n=40, o=30), (1.6, 1.6)), ('telha', dict(a=66, n=46, o=34), (1.68, 1.65))):
         if n in d: P.tex('romano-' + n, *leves(*d[n]['mapa']), q=q); P.tile(n + '-fora', 'romano-' + n, t)
@@ -424,7 +450,7 @@ def monta(P):
     for k, x0, x1 in (('porta', 0, 292), ('vulto', 300, 1024)):
         if k in d:
             for a, b in zip(g, d[k]['mapa']): a[:, x0:x1] = b
-            for n, l in d[k]['modelos'].items(): P.modelo(n, 'romano-guarda', l)
+            for n, l in d[k]['modelos'].items(): P.modelo(n, 'romano-guarda', [longe(l[0], LEVE[n]) if n in LEVE else l[0]] + l[1:])
     P.tex('romano-guarda', *leves(*g, .9, 1.6), heroi=True, q=dict(a=64, n=44, o=32))
 
 
