@@ -28,7 +28,7 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 ## Os arquivos
 
 - [`roteiro.md`](roteiro.md) — o roteiro: a linha do brainstorm e a ordem de fazer.
-- [`natureza-sublime.md`](natureza-sublime.md) — a natureza sublime: o pedido do dono de 23/12/2026 e o desenho de cada parte (um vento só
+- [`natureza-sublime.md`](natureza-sublime.md) (o contrato da equipe: [`natureza-sublime-contrato.md`](natureza-sublime-contrato.md)) — a natureza sublime: o pedido do dono de 23/12/2026 e o desenho de cada parte (um vento só
   para o mundo, o mar que nasce do vento, a tempestade, a praia, a mata, as cavernas, o fogo que o vento leva).
 - [`npcs-brainstorm.md`](npcs-brainstorm.md) — o brainstorm dos NPCs: a matriz de impacto e dificuldade, as falas
   contextuais, as animações e o teto delas, as missões geradas e os truques para chegarem perto das melhores.

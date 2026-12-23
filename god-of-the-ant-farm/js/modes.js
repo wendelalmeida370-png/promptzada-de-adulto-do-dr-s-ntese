@@ -192,7 +192,7 @@
   });
   // another body, from inside one (the card of the person spoken to): a quick fade, no flight. at: where the god's hand sets it down
   // (Possess.pousa's place, yaw the way it looks) — the tour of the palaces, D-1241: the same body too, carried to another place —, espera():
-  // while it says so the picture stays dark (the hall being made behind the title), at most 9 s; chega(): once it is seen; olhar, tomba: the
+  // while it says so the picture stays dark (the hall being made behind the title), at most limite() seconds, 9 without it; chega(): once it is seen; olhar, tomba: the
   // eye's own way to look and tilt there (a body before a throne would stand between the eye and it), else the body's
   M3.switchTo = function (o, at) {
     if (M3.state !== 'INC') return false;
@@ -207,7 +207,7 @@
       const yaw = at && Number.isFinite(at.yaw) ? at.yaw : G.Cam3D.yaw; G.Avatar.attach(o, yaw); G.Cam3D.attach(G.Avatar.pos(), at && Number.isFinite(at.olhar) ? at.olhar : yaw); if (at && Number.isFinite(at.tomba)) G.Cam3D.pitch = at.tomba;
       const mostra = () => { G.IncUI.fade(1, 0, at ? 0.9 : 0.5); if (at && at.chega) at.chega(); else G.IncUI.toast(`Agora você vive a vida de ${o.name}.`); };
       if (!at || !at.espera) { mostra(); return; }
-      const t0 = M3.t; const olha = () => { if (M3.state !== 'INC') return; const t = M3.t - t0; if (t > 0.3 && (t > 9 || !at.espera())) mostra(); else G.IncUI.fade(1, 1, 0.12, olha); }; olha();
+      const t0 = M3.t; const olha = () => { if (M3.state !== 'INC') return; const t = M3.t - t0; if (t > 0.3 && (t > (at.limite ? at.limite() : 9) || !at.espera())) mostra(); else G.IncUI.fade(1, 1, 0.12, olha); }; olha();
     });
     return true;
   };

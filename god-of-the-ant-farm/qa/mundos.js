@@ -85,8 +85,11 @@ const LIVE = +(process.env.LIVE || 0.3); // anos vividos depois de abrir
     if (!back) bad(`${k}: o "Continuar" não trouxe de volta o mundo salvo`);
   }
   // a world that is not there: a clean message, nothing breaks
-  await page.evaluate(() => { G.Ready.INFO.__falta = { name: 'Falta', sub: '' }; G.Ready.load('__falta'); });
-  await page.waitForTimeout(1500);
+  // (the window opens at once and closes when the file is said not to be there: how long that takes is the machine's, and with the 3D
+  // drawing on the processor one picture alone may last more than a second — T-2500)
+  const abriu = await page.evaluate(() => { G.Ready.INFO.__falta = { name: 'Falta', sub: '' }; G.Ready.load('__falta'); return !document.querySelector('#modal-bg').classList.contains('hidden'); });
+  if (!abriu) bad('um mundo que não vem não abriu a janela que diz que ele está sendo aberto');
+  await page.waitForFunction(() => document.querySelector('#modal-bg').classList.contains('hidden'), null, { timeout: 30000 }).catch(() => {});
   const after = await page.evaluate(() => ({ mode: G.Main.mode, modal: !document.querySelector('#modal-bg').classList.contains('hidden') }));
   if (after.modal) bad('um mundo que não veio deixou a janela aberta');
   const errs2 = errs.filter(e => !/worlds\/__falta\.js|ERR_FILE_NOT_FOUND/.test(e));

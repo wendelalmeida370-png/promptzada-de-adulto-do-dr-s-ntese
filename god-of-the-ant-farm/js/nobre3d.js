@@ -72,6 +72,9 @@
   // (is there a pack made for this people? the list says which — a people without one is drawn as before, nothing asked for)
   N.FEITOS = []; // (each people whose pack exists: the recipe's own file adds it — G.Nobre3D.FEITOS.push('grego'))
   N.want = function (povo) { if (!N.FEITOS.includes(povo)) return false; N.uso(povo); ask(povo, 'nobre-' + povo + '.js'); const P = packs.get(povo); if (P) for (const f of P.mais) ask(povo, f); return N.ready(povo); }; // (each of its files that did not come is asked for again: L-2503)
+  // (how a people's art stands, for who waits for it behind a title: 'sem' — none made, or none drawn at this quality: nothing to wait for —,
+  // 'pronta', 'vindo' — on its way —, 'falhou' — a file of it did not come. Asking asks for it, as N.want)
+  N.estado = function (povo) { if (!N.on() || !N.FEITOS.includes(povo)) return 'sem'; if (N.want(povo)) return 'pronta'; for (const [, q] of files) if (q.povo === povo && !q.ok && q.dito) return 'falhou'; return 'vindo'; };
   // (every file of the people in, its pictures on the card at the size of the quality, the material's shader made: nothing left that would
   // stop a frame. Until then the inside is drawn as before)
   const PRONTO = new Map(); // (povo → the quality it is ready at)

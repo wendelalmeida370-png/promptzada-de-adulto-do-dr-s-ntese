@@ -99,19 +99,23 @@
     return best;
   };
   // whose body the god lives there: who rules from the seat; else one of its house, else the nearest grown one of the town who can be lived
-  // and sent (nobody in the middle of a work, a voyage, a sickbed); else the body of now
+  // and sent (nobody in the middle of a work, a voyage, a sickbed) — of those, one with nothing in the arms: a builder's load of wood stood
+  // between the eye and the front (L-2621) —; else the body of now
   Pa.corpo = function (b) {
     const S = G.S, me = G.Possess.body(); const pode = v => !!v && v.age >= 16 && ((me && v.id === me.id) || G.Possess.can(v).ok);
     const l = G.Casa && G.Casa.lordOf ? G.Casa.lordOf(b) : null; if (pode(l)) return l; if (me && me.set === b.set) return me;
-    let best = null, bd = 1e9; for (const v of S.villagers.values()) { if (v.set !== b.set || !pode(v) || !G.Vg.canSend(v)) continue; const d = (v.home === b.id ? 0 : 1e4) + Math.hypot(v.x - b.x, v.y - b.y); if (d < bd || (d === bd && v.id < best.id)) { bd = d; best = v; } }
+    let best = null, bd = 1e9; for (const v of S.villagers.values()) { if (v.set !== b.set || !pode(v) || !G.Vg.canSend(v)) continue; const d = (v.home === b.id ? 0 : 1e4) + (v.carry && v.carry.n > 0 ? 1e5 : 0) + Math.hypot(v.x - b.x, v.y - b.y); if (d < bd || (d === bd && v.id < best.id)) { bd = d; best = v; } }
     return best || me;
   };
 
   // ------------------------------ going there ------------------------------
-  let card = null, bar = null, sheet = null, leg = null, sigBar = '', tCard = 0, chegou = null; const vistos = new Set(); // (vistos: the places seen for the first time already, this session's)
+  let card = null, bar = null, sheet = null, leg = null, sigBar = '', tCard = 0, chegou = null, vem = null, tArte = 0, topo = ''; const vistos = new Set(); // (vistos: the places seen for the first time already, this session's)
   // (what the picture waits for behind the title: the people's art loaded and the light of the building's rooms baked — a few seconds at most, the
   // switch's own limit)
-  const espera = b => { const N = G.Nobre3D, LZ = G.Luz3D; if (N && N.on && N.on() && N.want && !N.want(povoDe(b))) return true; const q = LZ && LZ.state && G.Possess.body() && G.Possess.body().inside === b.id ? LZ.state(b.id) : null; return !!(q && (!q.sig || q.jsig)); };
+  // (a people whose art is not made yet, or did not come, is not waited for: every place of its palace stood nine seconds in the dark — L-2622)
+  const arte = b => { const N = G.Nobre3D; return N && N.estado ? N.estado(povoDe(b)) : 'sem'; };
+  const VEM = 30; // (s: how long the dark, or the god's view, waits for an art on its way — a page just opened brings it from the net)
+  const espera = b => { const LZ = G.Luz3D; if (arte(b) === 'vindo') return true; const q = LZ && LZ.state && G.Possess.body() && G.Possess.body().inside === b.id ? LZ.state(b.id) : null; return !!(q && (!q.sig || q.jsig)); };
   Pa.vai = function (k, id, o) {
     const L = Pa.sedes(); if (!L.length) return false; k = ((k % L.length) + L.length) % L.length; const b = L[k]; id = id || 'fora';
     let at = Pa.ponto(b, id); if (!at && id !== 'fora') { id = 'trono'; at = Pa.ponto(b, id); } if (!at) { id = 'fora'; at = Pa.ponto(b, id); } if (!at) return false;
@@ -119,7 +123,7 @@
     if (filme && filme.um) solta(); const outro = Pa.on !== true || L[Pa.k] !== b || (o && o.titulo);
     // (the body beside what one looks at, not before it: the eye turned a little past it, and less tilted — the walls and the ceiling in the picture)
     const rua = id === 'fora' || id === 'templo'; at.olhar = at.yaw + (rua ? 0 : 0.15); at.tomba = rua ? 0.16 : 0.1;
-    at.espera = () => espera(b); at.chega = () => { if (o && o.chega) { titulo(null); o.chega(); } else if (revela(b, id) && outro) { if (!card || card.classList.contains('hidden')) titulo(b); tCard = -1.8; } else titulo(null); };
+    at.espera = () => espera(b); at.limite = () => (arte(b) === 'vindo' ? VEM : 9); at.chega = () => { if (o && o.chega) { titulo(null); o.chega(); } else if (revela(b, id) && outro) { if (!card || card.classList.contains('hidden')) titulo(b); tCard = -1.8; } else titulo(null); };
     const M3 = G.Modes;
     if (M3.state === 'INC') { if (outro) titulo(b); if (!M3.switchTo(v, at)) { titulo(null); return false; } }
     else if (M3.state === 'GOD') { if (!M3.enter(v, at)) return false; chegou = at.chega; } // (the flight down from the god's view: once the eye is in the body)
@@ -129,13 +133,18 @@
     return true;
   };
   Pa.visita = function (b, id) { const k = Pa.sedes().indexOf(b); return k >= 0 && Pa.vai(k, id); };
-  Pa.comeca = function () { const L = Pa.sedes(); if (!L.length) { G.IncUI && G.Modes.is('INC') ? G.IncUI.toast('Nenhum palácio de pé neste mundo.') : G.UI.notice('Nenhum palácio de pé neste mundo ainda.', 'eye'); return false; } return Pa.vai(0, 'fora'); };
+  Pa.comeca = function () { const L = Pa.sedes(); if (!L.length) { G.IncUI && G.Modes.is('INC') ? G.IncUI.toast('Nenhum palácio de pé neste mundo.') : G.UI.notice('Nenhum palácio de pé neste mundo ainda.', 'eye'); return false; }
+    // (from the god's view the flight waits for the first people's art: the front seen from the air already dressed. The god is told; asked
+    // again, it leaves at once)
+    if (!vem && G.Modes.god && G.Modes.god() && arte(L[0]) === 'vindo') { const eu = vem = { n: 0 }; G.UI.notice(`${Pa.nome(L[0]).titulo}: trazendo a arte do palácio…`, 'eye');
+      const olha = () => { if (vem !== eu) return; if (G.Main.mode !== 'game' || !G.Modes.god()) { vem = null; return; } const M = Pa.sedes(); if (!M.length || arte(M[0]) !== 'vindo' || ++eu.n > VEM * 4) { vem = null; if (M.length) Pa.vai(0, 'fora'); } else setTimeout(olha, 250); }; setTimeout(olha, 250); return true; }
+    vem = null; return Pa.vai(0, 'fora'); };
   Pa.fim = function () { Pa.on = false; if (filme) Pa.filme(false); desenha(); };
   Pa.vitrine = () => !!(G.S && G.mod('vitrine')); // (the exhibition world: the day and the night at a touch)
   Pa.noite = () => { const t = G.S.time; return t < 0.25 || t > 0.79; };
   Pa.hora = function () { if (!Pa.vitrine()) return; G.S.time = Pa.noite() ? 0.42 : 0.9; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
   const passo = d => { const L = Pa.lugares(G.S.buildings.get(Pa.b)); const i = L.findIndex(q => q.id === Pa.onde); Pa.vai(Pa.k, L[(i + d + L.length) % L.length].id); };
-  G.worldHooks.push(() => { Pa.on = false; Pa.b = 0; filme = null; chegou = null; vistos.clear(); if (G.Modes && G.Modes.olho === olho) G.Modes.olho = null; tela(false); titulo(null); });
+  G.worldHooks.push(() => { Pa.on = false; Pa.b = 0; filme = null; chegou = null; vem = null; vistos.clear(); if (G.Modes && G.Modes.olho === olho) G.Modes.olho = null; tela(false); titulo(null); });
 
   // ------------------------------ the film ------------------------------
   // the eye through a palace by itself: each shot a path — the eye, what it looks at, the lens — over its seconds, in the frame of a room or
@@ -243,7 +252,8 @@
   function titulo(b) {
     monta(); if (!card) return; if (!b) { card.classList.add('sai'); tCard = 0.8; return; }
     const N = Pa.nome(b); const r = G.Casa && G.Casa.lordOf ? G.Casa.lordOf(b) : null;
-    card.className = 'ps-card'; tCard = 0; card.innerHTML = `<i></i><b>${esc(N.titulo)}</b><span>${esc(N.cidade)}${r ? ` · onde governa ${esc(r.name)}` : ''}</span><i></i>`;
+    card.className = 'ps-card'; tCard = 0; tArte = 0; const NB = G.Nobre3D; const falta = NB && NB.on && NB.on() && NB.FEITOS && !NB.FEITOS.includes(povoDe(b));
+    card.innerHTML = `<i></i><b>${esc(N.titulo)}</b><span>${esc(N.cidade)}${r ? ` · onde governa ${esc(r.name)}` : ''}</span><i></i><em>${falta ? 'a arte deste povo ainda está no ateliê' : ''}</em>`;
   }
   const tela = on => { monta(); const r = root(); if (r) r.classList.toggle('ps-on-film', !!on); if (sheet) { sheet.classList.toggle('hidden', !on); sheet.style.opacity = 0; } if (leg && !on) leg.classList.add('hidden'); };
   // (the place's name in the lower band, and how to go on without waiting)
@@ -251,6 +261,9 @@
   function desenha() {
     monta(); if (!bar) return; const vis = Pa.on && !filme && G.Modes.inc() && !G.IncUI.hudOff(); const r = root(); r.classList.toggle('ps-on', vis);
     const b = vis ? G.S.buildings.get(Pa.b) : null; if (vis && !b) { Pa.on = false; return; }
+    // (a phone upright: the bar under the panel of who one is, wherever that ends — a line more in it, what the arms carry, and the bar lay over
+    // it, L-2621)
+    if (vis) { const w = r.querySelector('.ih-who'), q = w && innerWidth <= 760 && innerHeight >= 500 ? w.getBoundingClientRect() : null; const t = q && q.height > 0 ? Math.ceil(q.bottom + 8) + 'px' : ''; if (t !== topo) { topo = t; if (t) r.style.setProperty('--ps-top', t); else r.style.removeProperty('--ps-top'); } }
     const sig = vis ? [Pa.b, Pa.onde, Pa.vitrine() ? (Pa.noite() ? 'n' : 'd') : '-', G.Input3D.device].join('|') : ''; if (sig === sigBar) return; sigBar = sig;
     bar.classList.toggle('hidden', !vis); if (!vis) return; const N = Pa.nome(b), n = Pa.sedes().length;
     const k = a => (G.Input3D.device === 'touch' ? '' : `<kbd>${esc(G.Input3D.label(a))}</kbd>`);
@@ -262,6 +275,8 @@
   if (G.IncUI && G.IncUI.frames) G.IncUI.frames.push(rdt => {
     if (tCard < 0) { tCard += rdt; if (tCard >= 0) titulo(null); } // (the title held over the first of the picture)
     else if (tCard > 0) { tCard -= rdt; if (tCard <= 0 && card) card.className = 'ps-card hidden'; }
+    // (the dark that lasts says why)
+    if (card && tCard === 0 && !card.classList.contains('hidden')) { tArte += rdt; const em = card.querySelector('em'), b = G.S.buildings.get(Pa.b); if (em && b && tArte > 1.4) { const t = arte(b) === 'vindo' ? 'trazendo a arte deste povo…' : em.dataset.v ? '' : em.textContent; if (em.textContent !== t) { em.textContent = t; em.dataset.v = 1; } } }
     if (chegou && G.Modes.inc()) { const f = chegou; chegou = null; f(); }
     if (!Pa.on && !sigBar) return; if (Pa.on && !G.Modes.inc() && !G.Modes.is('TO_INC')) { Pa.on = false; if (filme) { filme = null; G.Modes.olho = null; tela(false); } }
     dT -= rdt; if (dT > 0) return; dT = 0.2; desenha();

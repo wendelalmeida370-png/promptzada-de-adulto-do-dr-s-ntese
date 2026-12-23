@@ -7,7 +7,8 @@
 //   p3  só ler não muda nada: o mundo inteiro (o save) e o acaso são os mesmos depois de perguntar tudo ao passeio
 //   p4  no meio de uma visita, o save e o load: o corpo no mesmo lugar, o verificador limpo, e o mundo vivendo vinte segundos
 //   p5  o dia e a noite a um toque só no mundo da vitrine
-//   p6  de quem é o corpo: quem governa quando mora ali; nunca uma criança nem quem a cidade não pode mandar
+//   p6  de quem é o corpo: quem governa quando mora ali; nunca uma criança nem quem a cidade não pode mandar, nem quem leva carga nos braços
+//       havendo quem não leve (L-2621)
 //   p7  quando o palácio cai com o corpo dentro, o passeio não quebra e a lista não o tem mais
 //   p8  a primeira vista (D-1282): todo palácio tem a do salão e a da fachada, o olho passa livre do começo ao fim e acaba atrás do corpo, e a
 //       do trono começa perto dele
@@ -29,7 +30,8 @@ for (const M0 of MUNDOS) {
   if (on('p8')) for (const b of L) for (const id of ['trono', 'fora'].concat(Pa.templo(b) ? 'templo' : [])) { const q = Pa.revelacao(b, id); if (!ok(q, `${W} #${b.id} (${b.style}, ${b.w}): sem a primeira vista de ${id}`)) continue; const at = Pa.ponto(b, id); const X = at.b ? b.x * TL + at.x : at.x * TL, Z = at.b ? b.y * TL + at.z : at.y * TL; const m = (a, c, k) => [0, 1, 2].map(i => a[i] + (c[i] - a[i]) * k);
       let toca = 0; for (let i = 0; i <= 80; i++) { const e = m(q.e0, q.e1, i / 80); if (G.Cam3D.solidAll(e[0], e[1], e[2])) toca++; } ok(!toca, `${W} #${b.id}: o olho da primeira vista (${id}) atravessa um sólido em ${toca} de 81 pontos`);
       const d1 = Math.hypot(q.e1[0] - X, q.e1[2] - Z); ok(d1 < (id === 'trono' ? 3 : 5.5), `${W} #${b.id}: a primeira vista (${id}) acaba a ${d1.toFixed(1)} m do corpo`); if (id === 'trono') { const d0 = Math.hypot(q.e0[0] - q.a0[0], q.e0[2] - q.a0[2]); ok(d0 < 3.2 && d0 > 1.2, `${W} #${b.id}: a primeira vista começa a ${d0.toFixed(1)} m do trono`); } }
-  if (on('p6')) for (const b of L) { const v = Pa.corpo(b); if (!ok(v, `${W} #${b.id}: ninguém para viver ali`)) continue; const l = G.Casa.lordOf(b); if (l && G.Possess.can(l).ok && l.age >= 16) ok(v === l, `${W} #${b.id}: o corpo é de ${v.name}, e quem governa é ${l.name}`); ok(v.age >= 16, `${W} #${b.id}: o corpo é de uma criança (${v.age})`); ok(v === l || G.Vg.canSend(v), `${W} #${b.id}: o corpo é de quem a cidade não pode mandar (${v.name})`); }
+  if (on('p6')) for (const b of L) { const v = Pa.corpo(b); if (!ok(v, `${W} #${b.id}: ninguém para viver ali`)) continue; const l = G.Casa.lordOf(b); if (l && G.Possess.can(l).ok && l.age >= 16) ok(v === l, `${W} #${b.id}: o corpo é de ${v.name}, e quem governa é ${l.name}`); ok(v.age >= 16, `${W} #${b.id}: o corpo é de uma criança (${v.age})`); ok(v === l || G.Vg.canSend(v), `${W} #${b.id}: o corpo é de quem a cidade não pode mandar (${v.name})`);
+    if (v !== l) { const livre = [...G.S.villagers.values()].some(q => q.set === b.set && q.age >= 16 && G.Possess.can(q).ok && G.Vg.canSend(q) && !(q.carry && q.carry.n > 0)); ok(!livre || !(v.carry && v.carry.n > 0), `${W} #${b.id}: o corpo é de quem leva carga nos braços (${v.name}), havendo quem não leve`); } }
   if (on('p5')) { const t = G.S.time, m = G.S.mod.vitrine; delete G.S.mod.vitrine; Pa.hora(); ok(G.S.time === t, `${W}: a hora virou fora do mundo da vitrine`); G.mod('vitrine', 1); Pa.hora(); ok(G.S.time !== t, `${W}: a hora não virou no mundo da vitrine`); G.S.time = t; if (m === undefined) delete G.S.mod.vitrine; else G.S.mod.vitrine = m; }
   if (on('p2') || on('p4') || on('p7')) {
     const b = L[L.length - 1], v = Pa.corpo(b); const r = G.Possess.take(v); ok(r.ok, `${W}: ${v.name} não se deixa viver (${r.why})`);

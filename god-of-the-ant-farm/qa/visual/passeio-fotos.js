@@ -24,17 +24,19 @@ const W = process.env.WORLD || 'vitrine'; const N = +process.env.N || 2, FILME =
   let str = process.env.SAVE ? fs.readFileSync(process.env.SAVE, 'utf8') : null;
   if (!str) { await page.addScriptTag({ path: path.join(ROOT, 'worlds', W + '.js') }); str = await page.evaluate(w => G.Ready.data[w], W); }
   const foto = async nome => { const f = path.join(OUT, `${nome}-${TAG}.png`); await page.screenshot({ path: f, timeout: 600000 }); console.log('foto ' + f); };
-  // (the frames walked are not drawn — a software card spends seconds on each —, only the last ones before a look at the page)
-  const anda = (ate, max, ver) => page.evaluate(([a, m, ver]) => { let k = 0; const t0 = Date.now(); const f = new Function('return ' + a);
+  // (the frames walked are not drawn — a software card spends seconds on each —, only the last ones before a look at the page. The page breathes
+  // between them, as a browser's own frames let it: walked in one go, no file of a people's art ever came, and the pictures showed the palace
+  // bare — T-2502)
+  const anda = (ate, max, ver) => page.evaluate(async ([a, m, ver]) => { let k = 0; const t0 = Date.now(); const f = new Function('return ' + a);
     const quiet = on => { if (!G.Post3D) return; if (!window.__draw) window.__draw = G.Post3D.render; G.Post3D.render = on ? () => true : window.__draw; }; // (never the renderer's own: the hall's reflection is drawn by it)
-    while (k < m && !f()) { quiet(true); G.Main.frameFor(33); k++; if (Date.now() - t0 > 900000) break; } quiet(false); for (let i = 0; i < (ver === undefined ? 2 : ver); i++) G.Main.frameFor(33); return { k, ok: !!f(), s: G.Modes.state, ms: Date.now() - t0 }; }, [ate, max, ver]);
+    while (k < m && !f()) { quiet(true); G.Main.frameFor(33); k++; await new Promise(z => setTimeout(z, 0)); if (Date.now() - t0 > 900000) break; } quiet(false); for (let i = 0; i < (ver === undefined ? 2 : ver); i++) G.Main.frameFor(33); return { k, ok: !!f(), s: G.Modes.state, ms: Date.now() - t0 }; }, [ate, max, ver]);
   const bad = [];
   await page.evaluate(([s, q, cel]) => { G.Realm.setQuality(q); if (G.Audio) G.Audio.mute = true; if (cel) { G.Input3D.touch = true; G.Input3D.device = 'touch'; } G.Main.openSave(JSON.parse(s), ''); }, [str, process.env.Q || 'media', CEL]);
   const comeco = await page.evaluate(() => { G.Main.frameFor(33); return G.Passeio.comeca(); }); if (!comeco) bad.push('o passeio não começou');
-  let r = await anda("G.Modes.state === 'INC'", 300); console.log('o voo', JSON.stringify(r)); if (!r.ok) bad.push('o voo não chegou: ' + JSON.stringify(r));
+  let r = await anda("G.Modes.state === 'INC'", 1500); console.log('o voo', JSON.stringify(r)); if (!r.ok) bad.push('o voo não chegou: ' + JSON.stringify(r));
   // (the first sight of a place — D-1282 —: a look in the middle of it; then to its end, or cut short by a key: the eye back at the body's shoulders)
   const vista = async (nome, corta) => {
-    r = await anda('G.Passeio.filmando() && G.Passeio.filmando().um && G.Passeio.filmando().t > 3.4', 260); if (!r.ok) { bad.push(`${nome}: a primeira vista não veio (${r.k} quadros, ${(r.ms / 1000).toFixed(0)} s)`); return; } await foto(`${nome}-vista`);
+    r = await anda('G.Passeio.filmando() && G.Passeio.filmando().um && G.Passeio.filmando().t > 3.4', 1400); if (!r.ok) { bad.push(`${nome}: a primeira vista não veio (${r.k} quadros, ${(r.ms / 1000).toFixed(0)} s)`); return; } await foto(`${nome}-vista`);
     if (corta) await page.evaluate(() => G.Input3D.press('interagir')); r = await anda('!G.Passeio.filmando()', corta ? 60 : 320); if (!r.ok) bad.push(`${nome}: a primeira vista não acabou${corta ? ' com a tecla' : ''}`);
     const c = await page.evaluate(() => { const q = G.Realm.camera().position, p = G.Avatar.pos(); return [Math.hypot(q.x - p.X, q.z - p.Z), !!document.querySelector('#inc-root.ps-on-film')]; }); if (c[0] > 6 || c[1]) bad.push(`${nome}: depois da primeira vista o olho a ${c[0].toFixed(1)} m do corpo${c[1] ? ', as faixas do filme na tela' : ''}`);
   };
