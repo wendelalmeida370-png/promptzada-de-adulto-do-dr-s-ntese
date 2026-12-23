@@ -17,7 +17,9 @@
 //   · Pa.filme(on): the film — Pa.planos(b) its shots.
 //   · Pa.revelacao(b, id): the first sight of a place — arriving
 //     there by the tour, the eye flies through it once and comes
-//     back behind the shoulders (D-1282); any key cuts it short.
+//     back behind the shoulders (D-1282); any key cuts it short;
+//   · Pa.mapa(): the realm's map on the council's table (js/mapa3d.js):
+//     the eye goes down to it and stays until a key (D-1308).
 //  Whose body: who rules from that seat, or one of the house, or
 //  of the town (Possess.can) — the god goes from one to another as
 //  from any body to another (Modes.switchTo), and its own hand
@@ -89,9 +91,12 @@
       const cheia = (X, Z) => { const tx = Math.floor(X / T), ty = Math.floor(Z / T); if (!W.inb(tx, ty)) return 1; const q = S.occ[W.idx(tx, ty)], o = q && S.buildings.get(q); return o && !/^(square|road|well|farm|garden)$/.test(o.type) ? 1 : 0; };
       // (the eye has a width, and it looks over a shoulder: a hand from a wall that runs along beside the body, it was in the wall — L-2623)
       const costas = (X, Z) => { const dx = X - cx, dz = Z - cz, q = Math.hypot(dx, dz) || 1, ux = dx / q, uz = dz / q; let c = 0; for (const r of [0, 1.2, 2.4, 3.6, 4.6]) if ([-0.9, 0, 0.9].some(l => cheia(X + ux * r - uz * l, Z + uz * r + ux * l))) c++; return c; };
+      // (and a house beside the body, or between it and the front at the side of the look, takes half of a wide screen: the open side of a street before the
+      // side along its walls — L-2632)
+      const lados = (X, Z) => { const dx = X - cx, dz = Z - cz, q = Math.hypot(dx, dz) || 1, ux = dx / q, uz = dz / q; let c = 0; for (const r of [4.5, 2.5, 0.5, -1.5, -4]) for (const l of [-3.8, -2, 2, 3.8]) if (cheia(X + ux * r - uz * l, Z + uz * r + ux * l)) c++; return c; };
       for (let d = 3; d <= n * 1.1 + 12; d += 1) for (let s = -8; s <= 8; s += 1) {
         const X = cx + f[0] * (n / 2 + d) - f[1] * s, Z = cz + f[1] * (n / 2 + d) + f[0] * s; const x = X / T, y = Z / T;
-        if (!W.inb(Math.floor(x), Math.floor(y)) || !W.walkableXY(x, y)) continue; const sc = Math.abs(d - alvo) + Math.abs(s) * 0.7 + livre(X, Z) * 6 + costas(X, Z) * 4; if (sc < bs) { bs = sc; best = { x, y, yaw: Math.atan2(cz - Z, cx - X) }; } }
+        if (!W.inb(Math.floor(x), Math.floor(y)) || !W.walkableXY(x, y)) continue; const sc = Math.abs(d - alvo) + Math.abs(s) * 0.7 + livre(X, Z) * 6 + costas(X, Z) * 4 + lados(X, Z) * 1.2; if (sc < bs) { bs = sc; best = { x, y, yaw: Math.atan2(cz - Z, cx - X) }; } }
       return best;
     }
     const m = salaDe(p, id); if (!m) return null; const F = foco(p, m); const C = G.Interiors.CELL; const lv = m.lv;
@@ -182,8 +187,27 @@
       { const [e0, e1] = lado(x => [A(x, 2.3, tz + 1.5), A(x, 2.6, tz + 2.6)], [0, 0.9, -0.9, 1.6, -1.6]); out.push(plano(6, e0, e1, A(0, 1.9, D), A(0, 2.6, D), 70, 64)); } }
     for (const id of ['conselho', 'audiencia', 'banquete', 'patio']) { const q = salaDe(p, id); if (!q) continue; const Q = Pa.quadro(b, p, q), W = Q.W / 2, D = Q.D / 2; const F = foco(p, q), t = Q.loc(F.x, F.z);
       let e = null; for (const [sx, sz] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { const a = Q.pt(sx * (W - 0.7), 1.9, sz * (D - 0.7)), c = Q.pt(sx * (W - 0.8), 2.2, sz * (D - 0.7) * 0.35); if (limpo(a, c)) { e = [a, c]; break; } }
-      if (e) out.push(plano(id === 'patio' ? 5 : 6, e[0], e[1], Q.pt(t[0], 1.2, t[1]), Q.pt(t[0], 1.4, t[1]), 72, 66, { sala: id })); }
+      if (e) out.push(plano(id === 'patio' ? 5 : 6, e[0], e[1], Q.pt(t[0], 1.2, t[1]), Q.pt(t[0], 1.4, t[1]), 72, 66, { sala: id }));
+      if (id === 'conselho') { const M = folha(b); if (M) out.push(Object.assign(Pa.sobreOMapa(M), { sala: 'mapa' })); } }
     return out;
+  };
+  const folha = b => (G.Mapa3D && G.Mapa3D.folha ? G.Mapa3D.folha(b) : null);
+  // over the realm's map, on the council's table: down over the corner of the sheet nearest to the eye (or farthest from the capital), along it, close
+  // over the capital, and up until the whole of it is in the picture, its north up (on a screen upright, the part of it round the capital).
+  // M: G.Mapa3D.folha; asp: the screen's; de: { e, o, f, corpo } the eye it leaves from (its place, the way it looks, its lens) and the body's feet — else it
+  // begins over the sheet
+  Pa.sobreOMapa = function (M, asp, de) {
+    asp = asp || (typeof innerWidth === 'number' && innerHeight > 0 ? innerWidth / innerHeight : 16 / 9); const P = (x, y, z) => [M.c[0] + M.ex[0] * x + M.ez[0] * z, M.c[1] + y, M.c[2] + M.ex[2] * x + M.ez[2] * z];
+    const w = M.w / 2, d = M.d / 2, cx = G.clamp(M.cap[0], -w * 0.8, w * 0.8), cz = G.clamp(M.cap[1], -d * 0.75, d * 0.6), s = (de ? (de.e[0] - M.c[0]) * M.ex[0] + (de.e[2] - M.c[2]) * M.ex[2] < 0 : cx > 0) ? -1 : 1; const L = f => lente(f, { aspect: asp });
+    // (as high as the whole asks, never into what is over the table)
+    const f = L(42), v = Math.tan(f * Math.PI / 360), C3 = G.Cam3D; let h = Math.min(1.95, 1.1 * Math.max(d / v, w / (v * asp))); const alto = (x, y) => P(x, y, d * 0.1 + y * 0.24); while (h > 0.8 && C3.solidAll && C3.solidAll(...alto(0, h + 0.2))) h -= 0.1;
+    const vis = h * v * asp, fx = vis >= w ? 0 : G.clamp(cx, vis - w, w - vis);
+    const E = [P(s * w * 0.8, 0.85, d * 1.05), P(s * w * 0.5, 0.42, d * 0.75), P(cx, 0.34, cz + 0.38), alto(fx, h)], A = [P(s * w * 0.3, 0, 0), P(s * w * 0.05, 0, -d * 0.1), P(cx, 0, cz), P(fx, 0, -d * 0.02)], F = [[L(52)], [L(46)], [L(42)], [f]];
+    if (!de) return { s: 11, E, A, F };
+    // (from behind the shoulders: over the body's own head, where it stands in the way; and from the north of the table, round its side)
+    const vai = (e, a, f) => { E.unshift(e); A.unshift(a); F.unshift([f]); }, meio = L(56), e = de.e, z = (e[0] - M.c[0]) * M.ez[0] + (e[2] - M.c[2]) * M.ez[2]; if (z < 0) vai(P(s * (w + 0.3), 1.2, 0), P(0, 0, 0), meio);
+    const b = de.corpo; if (b && (b[0] - e[0]) * (M.c[0] - e[0]) + (b[2] - e[2]) * (M.c[2] - e[2]) > 0 && Math.hypot(b[0] - e[0], b[2] - e[2]) < Math.hypot(M.c[0] - e[0], M.c[2] - e[2])) { let y = b[1] + 2.3; while (y > b[1] + 1.95 && C3.solidAll && C3.solidAll(b[0], y + 0.2, b[2])) y -= 0.05; vai([b[0], y, b[2]], P(0, 0, 0), meio); }
+    const D = Math.max(4, Math.hypot(M.c[0] - e[0], M.c[2] - e[2])); vai(e, e.map((x, i) => x + de.o[i] * D), de.f); return { s: 1.5 + 2.4 * (E.length - 1), E, A, F }; // (looking as far as the table is: at what is nearer, the eye went past it and swung round)
   };
   // the first sight of a place, one shot: before the front, a crane from over its side down to behind the shoulders; in the throne's hall, the
   // throne close, and then all the hall opening round it as the eye goes back to the way in; in another room, the film's own shot of it
@@ -210,6 +234,12 @@
     filme = { um: 1, b: b.id, planos: [q], i: 0, t: 0, volta: -1, de: null }; tela(true); legenda((Pa.lugares(b).find(l => l.id === id) || {}).nome || ''); G.Modes.olho = olho; return true;
   }
   const solta = () => { filme = null; tela(false); if (G.Modes.olho === olho) G.Modes.olho = null; };
+  // the map of the council one is in: the eye goes from behind the shoulders to it, and stays over it until a key or a touch (olho's «fica»)
+  Pa.temMapa = b => Pa.onde === 'conselho' && !!folha(b);
+  Pa.mapa = function () {
+    const v = G.Possess.body(), b = v && G.S.buildings.get(v.inside); if (!Pa.on || filme || !G.Modes.inc() || !b || b.id !== Pa.b || !Pa.temMapa(b)) return false;
+    filme = { um: 1, b: b.id, planos: [{ s: 13, mapa: b.id, fica: 1 }], i: 0, t: 0, volta: -1, de: null }; tela(true); legenda('O mapa do reino', 'voltar'); G.Modes.olho = olho; return true;
+  };
   const VOLTA = 1.15; // (s: the way back behind the shoulders)
   Pa.filme = function (on) {
     if (on === false) { if (!filme) return; if (filme.um) { if (filme.volta < 0) filme.volta = 0; return; } filme = null; tela(false); if (G.Modes.olho === olho) G.Modes.olho = null; if (Pa.on) Pa.vai(Pa.k, Pa.onde); return; }
@@ -224,14 +254,17 @@
   }
   // (the lens on a screen upright: the picture as wide as a room asks, 44° of side)
   const lente = (f, cam) => (cam.aspect >= 1 ? f : Math.min(88, Math.max(f, 2 * Math.atan(Math.tan(22 * Math.PI / 180) / cam.aspect) * 180 / Math.PI)));
-  const poe = (cam, q, t) => { const k = suave(G.clamp(t / q.s, 0, 1)); const e = mix(q.e0, q.e1, k), a = mix(q.a0, q.a1, k); cam.position.set(e[0], e[1], e[2]); cam.fov = lente(G.lerp(q.f0, q.f1, k), cam); cam.near = q.fora ? 0.3 : 0.08; cam.far = 1600; cam.updateProjectionMatrix(); cam.lookAt(a[0], a[1], a[2]); };
+  // (a path of several places: one smooth line through them all)
+  const curva = (P, k) => { const n = P.length - 1, u = Math.min(k * n, n - 1e-6), i = Math.floor(u), t = u - i; const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n, i + 2)]; return b.map((_, j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)); };
+  const poe = Pa.poe = (cam, q, t) => { const k = suave(G.clamp(t / q.s, 0, 1)); const e = q.E ? curva(q.E, k) : mix(q.e0, q.e1, k), a = q.A ? curva(q.A, k) : mix(q.a0, q.a1, k); cam.position.set(e[0], e[1], e[2]); cam.fov = q.F ? curva(q.F, k)[0] : lente(G.lerp(q.f0, q.f1, k), cam); cam.near = q.fora ? 0.3 : 0.08; cam.far = 1600; cam.updateProjectionMatrix(); cam.lookAt(a[0], a[1], a[2]); };
   // (the eye of the frame, asked by the modes while the film runs — modes.js: true, the camera placed; corpo(): the body's own eye)
   function olho(rdt, cam, corpo) {
     const fi = filme; if (!fi || !fi.planos) return false; G.Cam3D.solta();
     if (!fi.planos.length) { G.Modes.olho = null; fi.n++; cena(); return false; }
     let q = fi.planos[fi.i]; fi.t += rdt;
     if (fi.um) {
-      if (fi.volta < 0 && fi.t < q.s) { poe(cam, q, fi.t); return true; }
+      if (q.mapa && !q.E) { corpo(); const M = folha(G.S.buildings.get(q.mapa)); if (!M) { solta(); return true; } const o = cam.getWorldDirection(cam.position.clone()), p = cam.position, c = G.Avatar.pos(); Object.assign(q, Pa.sobreOMapa(M, cam.aspect, { e: [p.x, p.y, p.z], o: [o.x, o.y, o.z], f: cam.fov, corpo: c && [c.X, c.Y, c.Z] })); fi.t = 0; const b = G.S.buildings.get(q.mapa), m = salaDe(G.Space.planNow(b), 'conselho'), T = TL(); q.r = [b.x * T + m.r[0], b.y * T + m.r[1], b.x * T + m.r[2], b.y * T + m.r[3]]; }
+      if (fi.volta < 0 && (fi.t < q.s || q.fica)) { poe(cam, q, fi.t); const r = q.r, p = cam.position; if (r && (p.x < r[0] + 0.12 || p.z < r[1] + 0.12 || p.x > r[2] - 0.12 || p.z > r[3] - 0.12)) { corpo(); poe(cam, q, fi.t); } return true; } // (the body's eye may stand in the wall behind it, cut open: the cut stays until this one is out of it)
       // back behind the shoulders: from where the eye was left to the body's own, the lens with it
       if (!fi.de) { if (fi.volta < 0) { fi.volta = 0; poe(cam, q, q.s); } fi.de = { p: cam.position.clone(), q: cam.quaternion.clone(), f: cam.fov }; tela(false); }
       fi.volta += rdt; corpo(); const k = suave(Math.min(1, fi.volta / VOLTA)); const p1 = cam.position.clone(), q1 = cam.quaternion.clone();
@@ -255,7 +288,7 @@
     bar.addEventListener('mousedown', e => e.stopPropagation());
     bar.addEventListener('click', e => { const t = e.target.closest('[data-p],[data-l]'); if (!t) return; e.stopPropagation(); if (G.Audio) G.Audio.play('click');
       if (t.dataset.l) { Pa.vai(Pa.k, t.dataset.l); return; }
-      const p = t.dataset.p; if (p === 'ant') Pa.vai(Pa.k - 1, 'fora'); else if (p === 'prox') Pa.vai(Pa.k + 1, 'fora'); else if (p === 'hora') Pa.hora(); else if (p === 'filme') Pa.filme(true); else if (p === 'fim') Pa.fim(); });
+      const p = t.dataset.p; if (p === 'ant') Pa.vai(Pa.k - 1, 'fora'); else if (p === 'prox') Pa.vai(Pa.k + 1, 'fora'); else if (p === 'hora') Pa.hora(); else if (p === 'mapa') Pa.mapa(); else if (p === 'filme') Pa.filme(true); else if (p === 'fim') Pa.fim(); });
     card = document.createElement('div'); card.className = 'ps-card hidden'; r.appendChild(card);
     sheet = document.createElement('div'); sheet.className = 'ps-film hidden'; r.appendChild(sheet);
     leg = document.createElement('div'); leg.className = 'ps-leg hidden'; r.appendChild(leg);
@@ -271,18 +304,18 @@
   }
   const tela = on => { monta(); const r = root(); if (r) r.classList.toggle('ps-on-film', !!on); if (sheet) { sheet.classList.toggle('hidden', !on); sheet.style.opacity = 0; } if (leg && !on) leg.classList.add('hidden'); };
   // (the place's name in the lower band, and how to go on without waiting)
-  function legenda(t) { if (!leg) return; leg.innerHTML = `<b>${esc(t)}</b><span>${G.Input3D.device === 'touch' ? 'toque para seguir' : 'qualquer tecla para seguir'}</span>`; leg.classList.toggle('hidden', !t); }
+  function legenda(t, faz) { if (!leg) return; leg.innerHTML = `<b>${esc(t)}</b><span>${G.Input3D.device === 'touch' ? 'toque' : 'qualquer tecla'} para ${faz || 'seguir'}</span>`; leg.classList.toggle('hidden', !t); }
   function desenha() {
     monta(); if (!bar) return; const vis = Pa.on && !filme && G.Modes.inc() && !G.IncUI.hudOff(); const r = root(); r.classList.toggle('ps-on', vis);
     const b = vis ? G.S.buildings.get(Pa.b) : null; if (vis && !b) { Pa.on = false; return; }
     // (a phone upright: the bar under the panel of who one is, wherever that ends — a line more in it, what the arms carry, and the bar lay over
     // it, L-2621)
     if (vis) { const w = r.querySelector('.ih-who'), q = w && innerWidth <= 760 && innerHeight >= 500 ? w.getBoundingClientRect() : null; const t = q && q.height > 0 ? Math.ceil(q.bottom + 8) + 'px' : ''; if (t !== topo) { topo = t; if (t) r.style.setProperty('--ps-top', t); else r.style.removeProperty('--ps-top'); } }
-    const sig = vis ? [Pa.b, Pa.onde, Pa.vitrine() ? (Pa.noite() ? 'n' : 'd') : '-', G.Input3D.device].join('|') : ''; if (sig === sigBar) return; sigBar = sig;
+    const mp = vis && Pa.temMapa(b); const sig = vis ? [Pa.b, Pa.onde, Pa.vitrine() ? (Pa.noite() ? 'n' : 'd') : '-', mp ? 'm' : '', G.Input3D.device].join('|') : ''; if (sig === sigBar) return; sigBar = sig;
     bar.classList.toggle('hidden', !vis); if (!vis) return; const N = Pa.nome(b), n = Pa.sedes().length;
     const k = a => (G.Input3D.device === 'touch' ? '' : `<kbd>${esc(G.Input3D.label(a))}</kbd>`);
     bar.querySelector('.ps-tit').innerHTML = `<b>${esc(N.titulo)}</b><small>${esc(N.cidade)} · ${Pa.k + 1} de ${n}</small>${k('passeioAnt')}${k('passeioProx')}`;
-    bar.querySelector('.ps-chips').innerHTML = Pa.lugares(b).map(q => `<button data-l="${q.id}" class="${q.id === Pa.onde ? 'on' : ''}">${q.nome}</button>`).join('') +
+    bar.querySelector('.ps-chips').innerHTML = Pa.lugares(b).map(q => `<button data-l="${q.id}" class="${q.id === Pa.onde ? 'on' : ''}">${q.nome}</button>`).join('') + (mp ? `<button data-p="mapa" class="ps-mapa">Ver o mapa${k('passeioMapa')}</button>` : '') +
       (Pa.vitrine() ? `<button data-p="hora">${Pa.noite() ? '☀ Dia' : '☾ Noite'}</button>` : '') + `<button data-p="filme">▶ Filme</button><button data-p="fim" title="Fechar o passeio" aria-label="Fechar o passeio">✕</button>`;
   }
   let dT = 0;
@@ -297,8 +330,8 @@
     dT -= rdt; if (dT > 0) return; dT = 0.2; desenha();
   });
   if (G.Input3D && G.Input3D.def) {
-    const In = G.Input3D; In.def('passeioAnt', 'Passeio pelos palácios: o anterior', ['pageup']); In.def('passeioProx', 'Passeio pelos palácios: o próximo', ['pagedown']); In.def('passeioLugar', 'Passeio pelos palácios: outro lugar do palácio', ['home']); In.def('passeioHora', 'Passeio pelos palácios: dia ou noite (no mundo da vitrine)', ['end']);
+    const In = G.Input3D; In.def('passeioAnt', 'Passeio pelos palácios: o anterior', ['pageup']); In.def('passeioProx', 'Passeio pelos palácios: o próximo', ['pagedown']); In.def('passeioLugar', 'Passeio pelos palácios: outro lugar do palácio', ['home']); In.def('passeioHora', 'Passeio pelos palácios: dia ou noite (no mundo da vitrine)', ['end']); In.def('passeioMapa', 'Passeio pelos palácios: olhar o mapa do reino (no conselho)', ['insert']);
     In.on('passeioAnt', () => { if (Pa.on) Pa.vai(Pa.k - 1, 'fora'); return Pa.on; }); In.on('passeioProx', () => { if (Pa.on) Pa.vai(Pa.k + 1, 'fora'); else Pa.comeca(); return true; });
-    In.on('passeioLugar', () => { if (Pa.on) passo(1); return Pa.on; }); In.on('passeioHora', () => { if (Pa.on) Pa.hora(); return Pa.on; });
+    In.on('passeioLugar', () => { if (Pa.on) passo(1); return Pa.on; }); In.on('passeioHora', () => { if (Pa.on) Pa.hora(); return Pa.on; }); In.on('passeioMapa', () => Pa.on && Pa.mapa());
   }
 })(window.G);
