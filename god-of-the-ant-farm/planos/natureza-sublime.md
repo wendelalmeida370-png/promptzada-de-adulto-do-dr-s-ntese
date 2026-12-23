@@ -55,6 +55,11 @@ O mar, o céu e a tempestade nascem aqui; o convés do navio debaixo deles é do
 duras — a de um engenheiro, que somou os custos, e a de um diretor de arte, que julgou o gosto. Onde os estudos sonharam mais do que
 cabe, valeu a crítica. Nenhuma linha do jogo mudou ainda.
 
+**A prova viva** (23/12/2026): a cena do convés na tempestade, numa página que se abre no navegador — o mar que nasce do vento, o raio que
+acende o navio, o amanhecer, o som —, em [`prova-viva/`](prova-viva/README.md); está no ar em
+<https://claude.ai/artifact/MgeLVeVqCCXvGg3DVYcfvA> (só o dono a vê). Os números do canto dela, medidos no PC e no celular do dono, dizem
+o que cada qualidade aguenta: são a primeira medida numa placa de vídeo de verdade.
+
 ## 3. O que o jogo tem hoje, com nota
 
 A base é melhor do que parece: o mundo do jogo já **sabe** muita coisa que quase nenhum jogo sabe. Ele sabe para onde corre cada rio,
