@@ -9,14 +9,14 @@
 //  under the dentils, blue coffers with their gilded roses, a
 //  carpet of pebbles down the nave to the throne, and over it the
 //  aedicule of the two griffins, as high as the wall. The council:
-//  ivory walls, the painted sea, a coffered vault. The audience:
+//  yellow earth, the painted sea, a coffered vault. The audience:
 //  the frieze of the eight emblems. The banquet: the liveliest
 //  wall. The contract and the art direction: planos/vitrine.md.
 //  Only seen.
 // ============================================================
 (function (G) {
   const Sa = G.Sala3D; if (!Sa) return;
-  const LADOS = ['fundo', 'dir', 'frente', 'esq'], AZUL = '#2a4f8c', MARFIM = '#fbf1dd', MARMORE = '#f6f1e8', CEU = '#a9c3d2';
+  const LADOS = ['fundo', 'dir', 'frente', 'esq'], AZUL = '#2a4f8c', MARFIM = '#fbf1dd', MARMORE = '#f6f1e8', CEU = '#a9c3d2', OCRE = '#ebcf9f';
   const paredeDe = (S, k) => !S.lados[k].aberto, giro = F => Math.atan2(F.n[0], F.n[1]), em = (F, u, y, d) => [F.o[0] + F.u[0] * u + F.n[0] * d, y, F.o[1] + F.u[1] * u + F.n[1] * d];
   // (the frames of every opening, before the walls: the bands know them; and the free runs of a side between two heights, their frames out)
   const MJ = 0.24, MP = 0.32;
@@ -125,11 +125,12 @@
 
   // (the coffers across a vault, at the size their picture has)
   const nuA = (a, fl) => { const R = (a * a + fl * fl) / (2 * fl); return Math.max(1, Math.round(2 * R * Math.asin(Math.min(1, a / R)) / 1.36)); };
-  // the council: a gallery of ivory under a coffered vault, the sea along the wall the counsellors face
+  // the council: the walls of yellow earth and ivory under a coffered vault, the sea along the wall the counsellors face
   function conselho(S, K) {
     const W = S.W / 2, D = S.D / 2; if (S.H < 6.5) return aposento(S, K); const tJ = Math.max(7, topo(S, K, S.H - 0.6)); let y = tJ + 0.32, fl = Math.min(W * 0.55, S.H - 0.24 - y); if (fl > 0.7) K.abobada({ r: [-W, -D, W, D], y, flecha: fl, fundo: 0.16, tile: 'caixao', trim: 'ovos', nu: nuA(W, fl), nv: Math.max(1, Math.round(S.D / 1.38)) }); else { y = teto(S, K); fl = 0; } // (windows up under the ceiling leave a vault no room)
-    const yM = 4.72; sereno(S, K, y, { yM, meio: 'bloco', cor: MARFIM, corAlta: MARFIM, hC: 0.30, sobe: fl ? { fundo: S.H - 0.02, frente: S.H - 0.02 } : {} }); K.linha('meandro', { y: yM, sai: 0.04 });
-    const q = mar(S, K, pano(S, K, 1.4, 4.6), 1.62, 2.86); if (q) { const n = Math.max(1, Math.floor(q.w / 1.9)); for (let i = 0; i < n; i++) escudo(S, K, q.k, q.u + (i - (n - 1) / 2) * 1.85, (yM + 0.32 + y - 0.3) / 2, 1.2); }
+    const yM = 4.72; sereno(S, K, y, { yM, meio: 'liso', cor: OCRE, corAlta: MARFIM, hC: 0.30, sobe: fl ? { fundo: S.H - 0.02, frente: S.H - 0.02 } : {} }); K.linha('meandro', { y: yM, sai: 0.04 });
+    const q = mar(S, K, pano(S, K, 1.4, 4.6), 1.62, 2.86), ys = (yM + 0.32 + y - 0.3) / 2;
+    for (const k of LADOS) if (paredeDe(S, k) && y - yM > 1.9) for (const [a, b] of livres(S, K, k, ys - 0.6, ys + 0.6)) { const n = Math.min(3, Math.floor((b - a) / 1.9)), c = q && q.k === k ? q.u : (a + b) / 2; for (let i = 0; i < n; i++) escudo(S, K, k, c + (i - (n - 1) / 2) * 1.85, ys, 1.2); }
     if (fl) for (const k of ['fundo', 'frente']) if (paredeDe(S, k)) escudo(S, K, k, 0, y + fl * 0.46, Math.min(1.2, fl * 0.72));
     if (S.W > 6 && livres(S, K, 'fundo', 1.6, 4).some(([a, b]) => a < -0.7 && b > 0.7)) quadro(S, K, 'fundo', -0.66, 0.66, 1.7, 1.7 + 1.32 * 3.4 / 3, 'painel-trono');
     pecas(S, K); chao(S, K, [-W + 0.35, -D + 0.35, W - 0.35, D - 0.35], null, true); K.fachos({ k: 0.8 });
