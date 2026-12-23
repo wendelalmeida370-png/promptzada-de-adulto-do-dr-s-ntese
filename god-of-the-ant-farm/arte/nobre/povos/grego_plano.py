@@ -3,41 +3,22 @@
 #   VENV/bin/python arte/nobre/povos/grego_plano.py [what …] [--pesa | --grava]
 # what: faixas friso bordas ortostato reboco marmore seixo caixao emblema painel (all of them by default; `desenho`: the hunt before
 # its pebbles). Each is made and kept in $NOBRE_RASCUNHO (or the machine's own scratch folder) as numbers and as a lit look at it;
-# --grava makes what is still missing there and writes js/nobre-grego-2.js; --pesa writes it beside them, only to weigh it.
-import json, os, sys, time
+# (oficina.banca) --grava makes what is still missing there and writes js/nobre-grego-2.js; --pesa writes it beside them, only to weigh it.
+import os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(AQUI))
 from relevo import *
 import skia
 from scipy import ndimage as nd
 import motivos as mo
 from afresco import marmore, veios, lajes, Mural
-from pacote import Pacote, _uri, vetores
-from PIL import Image
+from oficina import Oficina, M, folhagem, camadas, volta
+from pacote import Pacote
 
 MARMORE, AZUL, VERM, OURO, ESCURO, CREME = '#e9e3d8', '#1c3d72', '#8f3a28', '#f0c674', '#2b2b2e', '#e4dac4'
-OURO_ASP = .33
-DIR = os.environ.get('NOBRE_RASCUNHO') or os.path.join(tempfile.gettempdir(), 'nobre-grego'); L_FAIXA = 5.4
+OURO_ASP, L_FAIXA = .33, 5.4
 
 
-def pedra(F, seed=1, forca=.42, cor=MARMORE, passo=.7):
-    """White marble over the whole sheet: faint veins, a warm cloud."""
-    c, r = marmore(F.ny // F.ss, F.nx // F.ss, F.px / F.ss, cor=cor, veio='#9a958e', nuvem='#ddd3c2', seed=seed, passo=passo, forca=forca, asp=.42, larg=.012, inclina=0); F.c = np.repeat(np.repeat(c, F.ss, 0), F.ss, 1); F.r = np.repeat(np.repeat(r, F.ss, 0), F.ss, 1); return F
-
-
-def tira(h, seed, ppm): F = Folha(L_FAIXA, h, ppm, 2, seed=seed, W=2048); return pedra(F, seed)
-ouro = lambda F, m, k=1.: F.pinta(m, OURO, k, OURO_ASP, 1)
-M = lambda F, f, *a, **k: F.mascara(lambda c, p: f(c, p, *a, **k))
-
-
-def ovo_dardo(F, y0, y1, n, alto=.016, fundo=AZUL):
-    L = F.w; h = y1 - y0; g = F.faixa(y0, y1); F.z += g * 0; o, cs, d = (M(F, mo.ovos, L, y0, y1, n, q) * g for q in ('ovo', 'casca', 'dardo')); F.pinta(np.clip(g - o - cs - d, 0, 1), fundo, .9)
-    F.poe(o, alto, 'redondo', h * .24, 'max'); F.poe(cs, alto * .72, 'cordao', h * .05); F.poe(d, alto * .60, 'chanfro', h * .05); return o, cs, d
-
-
-def contas(F, y, r, n, alto=None, dourada=True):
-    a, b = M(F, mo.contas, F.w, y, r, n), M(F, mo.contas, F.w, y, r, n, 'r'); alto = alto or r * .8; base = F.z.copy(); F.poe(a, alto, 'redondo', r, 'soma'); F.z = np.maximum(F.z, base); F.poe(b, alto * .9, 'redondo', r * .5, 'soma')
-    if dourada: ouro(F, a)
-    return a, b
+of = Oficina('grego', MARMORE, '#9a958e', '#ddd3c2', AZUL, OURO, OURO_ASP, L_FAIXA); DIR = of.dir; pedra, tira, ouro, contas, ovo_dardo, acaba, empilha = of.pedra, of.tira, of.ouro, of.contas, of.ovo_dardo, of.acaba, of.empilha
 
 
 # ------------------------------ the mouldings ------------------------------
@@ -45,22 +26,7 @@ def rodape(ppm):
     F = tira(.24, 11, ppm); y = .165; t = .036  # (a plinth, a torus of bay leaves bound with ribbons, two fillets)
     F.perfil([(0, 0), (.118, 0), (.118, -.006), (.126, -.006)] + [(y + t * np.sin(a), -.010 + .030 * np.cos(a)) for a in np.linspace(-np.pi / 2, np.pi / 2, 24)] + [(.205, -.010), (.205, -.004), (.218, -.004), (.218, -.014), (.24, -.022)])
     c, r = marmore(F.ny, F.nx, F.px, cor='#4a4e57', veio='#b9bcc0', nuvem='#3a3d46', seed=21, passo=.5, forca=.75, asp=.30, larg=.012, inclina=0); g = F.faixa(0, .119); F.c = np.where(g[..., None] > .5, c, F.c); F.r = np.where(g > .5, r, F.r)
-    n = 6; u = F.w / n
-    for cam in (0, 1):
-        def f(c, p):
-            for i in range(-1, n + 1):
-                for s in (1, -1):
-                    P = np.stack([np.linspace(0, u / 2 - .035, 40) * s + (i + .5) * u + .035 * s * 0, np.full(40, y)], 1)
-                    for k in range(17):
-                        x = (i + .5) * u + s * (.02 + k * (u / 2 - .05) / 17)
-                        for j, dy in enumerate((-.021, 0, .021)):
-                            if (j + k) % 2 != cam: continue
-                            Q = mo.bez((0, 0), (.02, .004), (.04, .003), (.052, 0), 12); c.drawPath(mo.fita(mo.poe(Q, x, y + dy, 0 if s > 0 else mo.pi), [.004, .021, .020, .001], (0, 0)), p)
-        F.poe(F.mascara(f), .0045, 'folha', .008, 'soma')
-    def laco(c, p):
-        for i in range(-1, n + 1):
-            for X, a in (((i + .5) * u, 0), (i * u, .55), (i * u, -.55)): c.drawPath(mo.fita([(X - np.tan(a) * .038, y - .038), (X + np.tan(a) * .038, y + .038)], .022, (0, 0)), p)
-    m = F.mascara(laco); F.poe(m, .006, 'cordao', .004, 'soma'); ouro(F, m * F.faixa(y - .036, y + .036)); return F
+    f, q = of.grinalda(F, y, 2 * t, 6); ouro(F, q); return F
 
 
 def moldura(ppm):
@@ -122,182 +88,52 @@ def degrau(ppm):
     F = tira(.15, 19, ppm); F.perfil([(0, -.004), (.008, -.002), (.014, 0), (.026, 0), (.026, -.007), (.102, -.007), (.102, 0), (.116, 0)] + [(.133 + .017 * np.sin(a), .014 * np.cos(a)) for a in np.linspace(-np.pi / 2, np.pi / 2, 12)]); F.pinta(F.faixa(.026, .102), AZUL, .95, .55); o = M(F, mo.onda, F.w, .028, .100, 40); F.poe(o, .007, 'chanfro', .003, 'soma'); F.pinta(o, '#efe6d2', 1, .36); return F
 
 
-def empilha(nomes, H, L, set_, P, larg=8, ver_=None):
-    """Strips one over the other in one picture (each its own rows, its edge rows repeated into the space between), and their names in the pack."""
-    alto = [int(h * (H - larg * len(nomes)) / sum(h for _, h, _ in nomes)) for _, h, _ in nomes]; A = []; y = H; ppm = 2048 / L
-    for (nome, h, faz), n in zip(nomes, alto):
-        t = time.time(); F = faz(n / h); F2 = F if isinstance(F, tuple) else None
-        a, n_, o = F2 or F.assa(); assert a.shape[0] == n, (nome, a.shape, n); print('  %-12s %4d linhas, %3.0f/m  %.1f s' % (nome, n, n / h, time.time() - t)); p = larg // 2; A.append([np.pad(q, ((p, larg - p), (0, 0), (0, 0)), mode='edge') for q in (a, n_, o)]); y0 = y - p; P.trim(nome, set_, ((y0 - n) / H, y0 / H), h, L); y -= n + larg
-    out = [np.concatenate([q[k] for q in A], 0) for k in range(3)]; falta = H - out[0].shape[0]; return [np.pad(q, ((0, falta), (0, 0), (0, 0)), mode='edge') for q in out]
-
-
-def acaba(F, k_po=.5, k_qu=.2): F.mao(.0003, .02); F.gasta(k_po=k_po, k_qu=k_qu); return F
-
-
 def faixas(P):
     G = lambda f: lambda ppm: acaba(f(ppm)); return empilha([('cornija', .42, G(cornija)), ('denticulo', .30, G(denticulo)), ('arquitrave', .50, G(arquitrave)), ('meandro', .32, G(meandro)), ('batente', .30, G(batente)), ('moldura', .16, G(moldura)), ('ovos', .12, G(ovos)), ('degrau', .15, G(degrau)), ('rodape', .24, G(rodape))], 1024, L_FAIXA, 'faixas', P)
 
 
 # ------------------------------ the frieze: the cavalcade ------------------------------
-import figura as fg
-from multiprocessing import Pool
-L_FRISO, H_FRISO, EC, EG = 8.0, 1.0, .352, .455     # (the sheet; the scale of the horses and those on them, of those on foot)
-PELE, PANO_B = '#e6c9a8', '#efe8da'
-CORES = dict(marfim=('#f1ecdf', .7), rubro=('#a8513c', .80), mar=('#5d84ad', .72), ocre=('#d2a75e', .72), rosa=('#cf9d84', .7), verde=('#8b9d78', .7))
-PELO = dict(branco=('#f3eee4', .7), baio=('#cfa57a', .60), castanho=('#a9765a', .64), tordo=('#c3c3c4', .65), isabel=('#e3caa0', .6))
+from cortejo import cortejo, cavalo, gente, T_, P_, M_, K_
+L_FRISO = 8.0
 
-
-def _gente(cena):
-    """What to ask of the game for a list of riders and walkers."""
-    ped = []
-    for i, q in enumerate(cena):
-        if q[0] == 'cav': g = q[3]
-        elif q[0] == 'pe': g = q[2]
-        elif q[0] == 'carro': ped += [dict(id='%dc' % i, gente='idle', chao=0, veste=['saiaL', 'bata', 'curto', 'barba'], t=.2, pose=dict(shRp=-1.15, elR=.55, shLp=-1.0, elL=.75, lean=.16, neck=-.05, grip=1, gripL=1)), dict(id='%dg' % i, gente='idle', chao=0, veste=['saiaC', 'bata', 'galea'], t=.7, pose=dict(shRp=-.55, elR=1.2, shLp=.5, elL=.3, lean=.05, hipR=-.35, knR=.5, neck=.05))]; continue
-        else: continue
-        pose = dict(g.get('pose', {}))
-        if q[0] == 'cav': pose = dict(dict(hipL=-.95, hipR=-.95, knL=1.05, knR=1.05, anL=.35, anR=.35, lean=.08, shRp=-.75, elR=.75, shLp=-.7, elL=.8), **pose); pose.update(grip=1, gripL=1)
-        if q[0] == 'pe' and 'saiaL' in g.get('veste', []) and g.get('faz') == 'walk': pose = dict(dict(hipL=.16, hipR=-.20, knL=.28, knR=.10), **pose)  # (a long gown takes a short step)
-        if g.get('leva') in ('ramo', 'cajado', 'hidria'): pose.update(grip=1, gripL=1)
-        ped.append(dict(id=str(i), gente=g.get('faz', 'idle'), t=g.get('t', .3 * i), sp=g.get('sp', 0), fem=g.get('fem', 0), chao=0, veste=g.get('veste', ['saiaC', 'bata', 'curto']), pose=pose))
-    return ped
-
-
-def _barro(a):
-    faz, k, px = a; return fg.molda(faz(**k), px)
-
-
-def _biga(e=0.):
-    """The car: a light rail of bent wood, a wheel with its spokes, the pole."""
-    B = fg.Barro(); c = (-1.62, .40); x0, x1 = -2.02, -1.12
-    B.cap((x0, .56, .05), (x1, .60, .05), .035, .035, .01, 'carro'); B.fio([(x1 - .02, .60, .10), (x1 + .06, .78, .10), (x1 + .03, 1.00, .10), (x1 - .08, 1.10, .10), (x1 - .26, 1.08, .10), (x1 - .46, .92, .10), (x0 + .10, .74, .10), (x0 + .02, .58, .10)], .026, .01, 'aro'); B.fio([(x1 - .20, .60, .10), (x1 - .12, .84, .10), (x1 - .20, 1.08, .10)], .015, .01, 'aro'); B.fio([(x1 - .42, .60, .10), (x1 - .40, .78, .10), (x1 - .46, .93, .10)], .015, .01, 'aro')
-    B.elip((x1 - .16, .82, .05), (.17, .24, .03), .1, .01, 'couro'); B.elip((x1 - .48, .72, .05), (.20, .15, .03), -.2, .01, 'couro'); B.fio([(x1, .60, .0), (-.75, .62, .0), (-.10, .98, -.02), (.42, 1.44, -.02)], .026, .01, 'aro')
-    B.anel((*c, .24), .40, .030, .004, 'roda', .9); B.anel((*c, .24), .365, .012, .01, 'roda', .8); B.elip((*c, .27), (.062, .062, .08), 0, .01, 'cubo'); B.anel((*c, .30), .062, .012, .004, 'cubo')
-    for i in range(8): a = i * np.pi / 4 + .22; B.cap((c[0] + .05 * np.cos(a), c[1] + .05 * np.sin(a), .245), (c[0] + .38 * np.cos(a), c[1] + .38 * np.sin(a), .24), .022, .013, .012, 'roda')
-    return B
-
-
-def _vaso(tipo):
-    B = fg.Barro()
-    if tipo == 'hidria': B.elip((0, .20, 0), (.150, .165, .15), 0, .04, 'vaso'); B.cap((0, .02, 0), (0, .06, 0), .075, .05, .02, 'vaso'); B.cap((0, .33, 0), (0, .43, 0), .070, .050, .03, 'vaso'); B.cap((-.02, .46, 0), (.02, .46, 0), .072, .072, .015, 'vaso', .9); B.fio([(-.06, .43, .02), (-.17, .42, .02), (-.17, .30, .02), (-.13, .25, .02)], .014, .01, 'vaso'); B.fio([(.13, .22, .06), (.185, .26, .06), (.14, .29, .06)], .013, .01, 'vaso')
-    elif tipo == 'bandeja':
-        B.cap((-.24, .02, 0), (.24, .02, 0), .022, .022, .01, 'vaso')
-        for i, (x, y, r) in enumerate([(-.16, .07, .055), (-.05, .075, .06), (.06, .07, .055), (.165, .068, .05), (-.10, .15, .05), (.01, .155, .055), (.11, .145, .048), (-.04, .22, .042), (.05, .215, .042)]): B.elip((x, y, .02), (r, r, r), 0, .003, 'fruta')
-    elif tipo == 'lira':
-        for s in (1, -1): B.fio([(s * .05, .02, 0), (s * .15, .10, 0), (s * .17, .24, 0), (s * .10, .36, 0), (s * .12, .46, 0)], [.024, .020, .017, .015, .010], .01, 'lira')
-        B.elip((0, .04, 0), (.115, .085, .05), 0, .02, 'casco'); B.cap((-.16, .40, .01), (.16, .40, .01), .013, .013, .006, 'lira')
-        for i in range(5): B.cap((-.05 + i * .025, .06, .045), (-.066 + i * .033, .40, .02), .0045, .0045, .001, 'lira')
-    return B
-
-
-def _cavalgada(cena, F, dirr, nua):
-    """Lays a list of riders, cars and walkers, the farthest first. Each: ('cav', x, horse{…}, person{…}) | ('pe', x, person{…}) | ('carro', x, horse{…}, horse{…}) | ('solto', x, horse{…})."""
-    os.makedirs(dirr, exist_ok=True); Fs = figuras(_gente(cena), dirr); C = fg.Cena(F, nua); px, pg = F.px * EC, F.px * EG; ped = []; chao = .062
-    for i, q in enumerate(cena):
-        if q[0] in ('cav', 'solto'): ped.append(((i, 0), (fg.cavalo, {k: v for k, v in q[2].items() if k[0] != '_'}, px)))
-        if q[0] == 'carro': ped += [((i, 0), (fg.cavalo, {k: v for k, v in q[2].items() if k[0] != '_'}, px)), ((i, 1), (fg.cavalo, {k: v for k, v in q[3].items() if k[0] != '_'}, px)), ((i, 2), (_biga, {}, px))]
-        if q[0] == 'pe' and q[2].get('leva') in ('hidria', 'bandeja', 'lira'): ped.append(((i, 0), (_vaso, dict(tipo=q[2]['leva']), pg)))
-    with Pool(3) as p: P = dict(zip([a for a, _ in ped], p.map(_barro, [b for _, b in ped], 1)))
-    ouro_ = (OURO, 1, OURO_ASP, 1)
-    def corcel(i, j, k, x, y, sobe, alto=.040):
-        B = fg.cavalo(**{a: v for a, v in k.items() if a[0] != '_'}); pelo = PELO[k.get('_pelo', 'branco')]; cr = k.get('_crina', '#d9b271'); C.por(P[i, j], x, y, EC, alto, sobe, {'crina': (cr, .85, .6), 'cauda': (cr, .85, .6), 'casco': ('#6b5a48', .8, .5), 'olho': ('#33251c', .9, .3), '*': (*pelo, .5)}); g = lambda n: (x + B.pontos[n][0] * EC, y + B.pontos[n][1] * EC); return B, g
-    def manta(k, B, g, x, y, i):
-        """The saddle cloth: a red skin over the back, its hem gold."""
-        if not k.get('_manta'): return
-        p = P[i, 0]; e = B.eixo; sx, sy = B.pontos['sela'][:2]; H, W = p.h.shape; X = p.x0 + (np.arange(W) + .5) / p.px; Y = p.y0 + (H - np.arange(H) - .5) / p.px; X, Y = np.meshgrid(X, Y); u = (X - sx) * np.cos(e) + (Y - sy) * np.sin(e); v = -(X - sx) * np.sin(e) + (Y - sy) * np.cos(e); d = np.maximum(np.abs(u + .02) - .22 + .10 * (v + .25), -v - .34 - .03 * np.sin(u * 40)); m = p.m & (d < 0) & p.tags.get('corpo', p.m); Q = fg.Peca(p.h, m, {'manta': m & (d < -.035), 'barra': m & (d >= -.035)}, p.x0, p.y0, p.px); C.por(Q, x, y, EC, .040, .003, {'manta': (*CORES[k['_manta']], .75), 'barra': ouro_}, ref=np.percentile(p.h[p.m], 97))
-    def arreio(g, mao, cor=OURO, peito=False):
-        F_ = lambda *a: [g(n) if isinstance(n, str) else n for n in a]; b = g('boca'); n = g('nuca'); f = g('focinho'); qx = g('queixo')
-        for l in ([b, n], [f, qx], [n, qx]): C.fio(l, .0060, cor, .0025, OURO_ASP, 1)
-        if mao is not None: C.fio(mo.bez(b, (b[0] * .7 + mao[0] * .3, b[1] - .035), (b[0] * .4 + mao[0] * .6, min(b[1], mao[1]) - .03), mao, 20), .0060, cor, .003, OURO_ASP, 1)
-    def capa(k, ombro, sobe=.002):
-        """A cloak pinned at the throat and blown back: it lifts, swells and falls in a wave, its hem broken in points."""
-        cor = CORES[k.get('capa', 'rubro')]; x, y = ombro; w = k.get('vento', .5); L = k.get('comp', .30); r = np.random.default_rng(k.get('seed', 1) + int(x * 100)); u = np.linspace(0, 1, 9); fase = r.uniform(.2, 1.2)
-        meio = np.stack([x - L * u * (1 - .12 * w * u), y - .015 + L * (.42 * w * np.sin(np.pi * .62 * u) - (1 - w) * .75 * u ** 1.4) + .045 * L / .3 * np.sin(u * 5.2 + fase) * u], 1); t = np.gradient(meio, axis=0); t /= np.hypot(*t.T)[:, None]; n = np.stack([t[:, 1], -t[:, 0]], 1); larg = L * (.10 + .34 * u ** .8 + .05 * np.sin(u * 7 + fase))
-        Q = fg.panejado(F.px, meio + n * larg[:, None], meio - n * larg[:, None] * .8, k.get('dobras', 4) + .5, .055, k.get('seed', 1) + i, fecha=.35, ponta=.10); C.por(Q, 0, 0, 1, .030, sobe, {'pano': (*cor, .72)})
-    def veste_cores(g): return {'corpo': (PELE, .55, .5), 'saia': (*CORES[g.get('cor', 'marfim')], .75), 'bata': (*CORES[g.get('cor2', g.get('cor', 'marfim'))], .75), 'capa': (*CORES[g.get('capa', 'rubro')], .75), 'toga': (*CORES[g.get('cor', 'marfim')], .75), 'galea': ouro_, 'elmo': ouro_, 'louro': ouro_, 'chapeu': ('#c8a878', .85, .7), **{h: (g.get('cabelo', '#6d4426'), .85, .6) for h in fg.CABELO}}
-    def lanca(m, ang, L0=.42, L1=.30, cor='#d9b271'):
-        d = np.array([np.cos(ang), np.sin(ang)]); a, b = np.array(m[:2]) - d * L0, np.array(m[:2]) + d * L1; C.fio([a, b], .0085, cor, .0035, .5, 0); C.fio([b + d * t for t in np.linspace(-.004, .055, 9)], [.002, .012, .017, .018, .016, .013, .009, .005, .001], OURO, .005, OURO_ASP, 1)
-    for i, q in sorted(enumerate(cena), key=lambda o: (o[1][0] != 'pe', -o[1][1])):  # (the first in line is the farthest: each horse's head is clear before the tail of the next)
-        x = q[1]
-        if q[0] == 'cav':
-            k, g = q[2], q[3]; y = chao + k.get('_y', 0); B, gp = corcel(i, 0, k, x, y, k.get('_sobe', .006)); manta(k, B, gp, x, y, i); s = B.pontos['sela']; V, J = fg.vulto(Fs[str(i)], px, (s[0] - .02, s[1] + .055), B.eixo * .45 + g.get('gira', 0), 1.02, seed=i + 1); pt = lambda n: (x + J[n][0] * EC, y + J[n][1] * EC)
-            if g.get('capa'): capa(g, pt('pescoco'))
-            if g.get('lanca') is not None and g.get('atras'): lanca(pt('punhoD'), g['lanca'], *g.get('la', (.30, .30)))
-            arreio(gp, None); C.por(V, x, y, EC, .038, .007, veste_cores(g)); m = pt('punhoE' if g.get('redea', 'E') == 'E' else 'punhoD'); arreio(gp, m)
-            if g.get('lanca') is not None and not g.get('atras'): lanca(pt('punhoD'), g['lanca'], *g.get('la', (.30, .30)))
-        elif q[0] == 'solto':
-            k = q[2]; y = chao + k.get('_y', 0); B, gp = corcel(i, 0, k, x, y, k.get('_sobe', .006)); manta(k, B, gp, x, y, i); arreio(gp, k.get('_mao'))
-        elif q[0] == 'carro':
-            y = chao; k1, k2 = q[2], q[3]; B1, g1 = corcel(i, 0, k1, x + .055, y + .012, .004, .032); arreio(g1, None); pas = Fs['%dg' % i], Fs['%dc' % i]; Vg, Jg = fg.vulto(pas[0], px, (-1.86, 1.52), 0, 1.04, seed=31 + i); Vc, Jc = fg.vulto(pas[1], px, (-1.46, 1.52), -.05, 1.04, seed=37 + i); pt = lambda J, n: (x + J[n][0] * EC, y + J[n][1] * EC)
-            capa(dict(capa=q[4].get('capa', 'rubro'), vento=.55, dobras=5, comp=.26, seed=i), pt(Jg, 'pescoco')); C.por(Vg, x, y, EC, .034, .005, veste_cores(dict(cor=q[4].get('cor', 'marfim'), cor2=q[4].get('cor2', 'mar')))); C.por(Vc, x, y, EC, .034, .005, veste_cores(dict(cor=q[4].get('cor3', 'marfim'))))
-            C.por(P[i, 2], x, y, EC, .014, .006, {'aro': ouro_, 'cubo': ouro_, 'roda': ('#7a4a2c', .9, .5), 'couro': (*CORES[q[4].get('couro', 'rubro')], .6), 'carro': ('#7a4a2c', .9, .5)})
-            B2, g2 = corcel(i, 1, k2, x, y, .008); arreio(g2, None); mao = pt(Jc, 'punhoD')
-            for gg, d in ((g1, .006), (g2, 0)):
-                j = gg('jugo'); b = gg('boca'); C.fio(mo.bez(mao, (mao[0] + .06, mao[1] - .01 + d), (j[0] - .08, j[1] + .02 + d), (j[0], j[1] + d), 16), .0055, OURO, .003, OURO_ASP, 1); C.fio(mo.bez((j[0], j[1] + d), (j[0] + .03, j[1]), (b[0] - .04, b[1] - .03), b, 16), .0055, OURO, .003, OURO_ASP, 1)
-            pe, ba, ju = g2('peito'), g2('barriga'), g2('jugo'); C.fio(mo.bez(ju, (ju[0] + .05, ju[1] - .06), (pe[0] - .01, pe[1] + .06), pe, 16), .011, OURO, .003, OURO_ASP, 1)
-        elif q[0] == 'pe':
-            g = q[2]; fig = Fs[str(i)]; V, J = fg.vulto(fig, pg, (0, 0), g.get('gira', 0), 1., seed=60 + i, vista=g.get('vista', 'lado'), dobra=.014, vira=g.get('vira', False)); y = chao - V.y0 * EG - .02 * EG; pt = lambda n: (x + J[n][0] * EG, y + J[n][1] * EG); m = pt('punhoD')
-            if g.get('capa'): capa(dict(g, comp=g.get('comp', .17)), pt('pescoco'))
-            t = g.get('leva')
-            C.por(V, x, y, EG, .044, .007, veste_cores(g))
-            if t == 'hidria': C.por(P[i, 0], m[0] + .035, m[1] - .06, EG, .016, .004, {'*': (OURO, 1, OURO_ASP, 1)})
-            if t == 'bandeja': C.por(P[i, 0], m[0] + .015, m[1] + .010, EG, .015, .004, {'vaso': ouro_, 'fruta': ('#a8502f', .85, .5)})
-            if t == 'lira': C.por(P[i, 0], m[0] + .02, m[1] - .07, EG, .013, .005, {'casco': ('#7a4a2c', .9, .5), 'lira': ouro_})
-            if t == 'cajado': C.fio([(m[0] - .02, chao + .005), (m[0] + .012, min(m[1] + .20, .93))], .0085, '#8a5a34', .004, .55, 0)
-            if t == 'ramo':
-                P0 = mo.bez((m[0] - .01, m[1] - .03), (m[0] + .01, m[1] + .05), (m[0] + .04, m[1] + .12), (m[0] + .03, m[1] + .21), 30); C.fio(P0, .006, '#8a5a34', .003, .55, 0); fo = F.mascara(lambda c, p: [c.drawPath(mo.fita(mo.poe(mo.bez((0, 0), (.012, .006), (.03, .008), (.046, .002), 10), *P0[4 + j * 3], (.55 + 1.0 * (j % 2 * 2 - 1))), [.002, .013, .012, .001], (0, 0)), p) for j in range(8)]); F.poe(fo, .005, 'folha', .005, 'soma'); F.pinta(fo, '#5f7a45', .95)
-            if g.get('puxa'): xh, yh = g['puxa']; C.fio(mo.bez((xh, yh), (xh + .03, yh - .05), (m[0] - .03, m[1] - .04), m, 16), .0060, OURO, .003, OURO_ASP, 1)
-    return C
-
-
-def cv(passo, seed, pelo='branco', manta=None, crina=None, y=0, **k): return dict(passo=passo, seed=seed, _pelo=pelo, _manta=manta, _y=y, **({'_crina': crina} if crina else {}), **k)
-gt = lambda **k: k
 
 CENA_1 = [
-    ('carro', .98, cv('canter', 3, 'castanho', crina='#4a3324', pescoco=.10), cv('galope', 4, 'branco', cabeca=-.10), dict(capa='rubro', cor='marfim', cor2='mar', couro='rubro')),
-    ('cav', 1.74, cv('solto', 11, 'tordo', None, '#8d8782', y=.02, pescoco=-.10), gt(capa='mar', vento=.7, cor='marfim', veste=['saiaC', 'bata', 'ondulado'], gira=-.10, pose=dict(neck=.0, lean=.22))),
-    ('cav', 2.26, cv('galope', 12, 'branco', 'rubro', cabeca=.05), gt(cor='mar', cor2='mar', veste=['saiaC', 'bata', 'galea'], lanca=.62, la=(.30, .30), pose=dict(shRp=-1.0, elR=1.25))),
-    ('cav', 2.86, cv('canter', 13, 'baio', crina='#5a3c28', pescoco=.12), gt(capa='rubro', vento=.35, cor='marfim', veste=['saiaC', 'bata', 'chapeu', 'curto'], pose=dict(neck=-.1, lean=-.02))),
-    ('cav', 3.42, cv('empina', 14, 'branco', 'mar', pescoco=-.08, cabeca=-.25, cauda=.2), gt(cor='ocre', cor2='marfim', veste=['saiaC', 'bata', 'curto', 'barba'], gira=-.34, pose=dict(shLp=-1.0, elL=.45, shRp=.35, elR=.4))),
-    ('cav', 4.06, cv('trote', 15, 'castanho', crina='#3d2a20', cabeca=-.12), gt(capa='ocre', vento=.1, comp=.24, cor='marfim', veste=['saiaC', 'bata', 'louro', 'curto'], lanca=1.15, la=(.34, .22), atras=1, pose=dict(shRp=-.9, elR=1.5))),
-    ('cav', 4.60, cv('galope', 17, 'isabel', None, '#f0e6d0', pescoco=.06, cabeca=-.05, cauda=.8), gt(capa='mar', vento=.35, comp=.32, cor='rubro', cor2='marfim', veste=['saiaC', 'bata', 'elmo'], pose=dict(twist=.3, headR=.0, lean=.12, shRp=.6, elR=.5))),
-    ('solto', 5.22, cv('passo', 16, 'branco', 'ocre', cabeca=-.05)),
-    ('pe', 5.80, gt(faz='walk', t=.30, sp=1.1, cor='rosa', veste=['saiaC', 'bata', 'rabo'], pose=dict(shRp=.65, elR=.35))),
-    ('pe', 6.13, gt(faz='walk', t=.62, sp=1.0, fem=1, cor='marfim', cor2='marfim', veste=['saiaL', 'bata', 'coque'], leva='hidria', pose=dict(shRp=-1.15, elR=1.0, shLp=-1.0, elL=1.0))),
-    ('pe', 6.52, gt(faz='walk', t=.10, sp=1.0, cor='mar', cor2='marfim', veste=['saiaL', 'bata', 'louro', 'curto'], leva='bandeja', pose=dict(shRp=-1.0, elR=1.05, shLp=-.9, elL=1.1))),
-    ('pe', 6.91, gt(faz='walk', t=.85, sp=1.0, fem=1, cor='rubro', cor2='marfim', veste=['saiaL', 'bata', 'trancas'], leva='ramo', pose=dict(shRp=-1.0, elR=1.2))),
-    ('pe', 7.28, gt(faz='idle', t=.4, cor='marfim', veste=['toga', 'saiaL', 'curto', 'barba'], cabelo='#cfc6b8', leva='cajado', gira=.02, pose=dict(shRp=-.95, elR=.7))),
-    ('pe', 7.61, gt(faz='walk', t=.5, sp=1.0, fem=1, cor='ocre', cor2='marfim', veste=['saiaL', 'bata', 'longo'], leva='ramo', pose=dict(shRp=-.8, elR=1.1, shLp=-.7, elL=1.1))),
+    ('carro', .98, cavalo('canter', 3, 'castanho', crina='#4a3324', pescoco=.10), cavalo('galope', 4, 'branco', cabeca=-.10), dict(capa='rubro', cor='marfim', couro='rubro')),
+    ('cav', 1.74, cavalo('solto', 11, 'tordo', None, '#8d8782', y=.02, pescoco=-.10), gente(capa='mar', vento=.7, cor='marfim', cab=dict(cabelo='curto'), pelo='louro', gira=-.10, pose=dict(neck=.0, lean=.22))),
+    ('cav', 2.26, cavalo('galope', 12, 'branco', 'rubro', cabeca=.05), gente(cor='mar', cab=dict(elmo=True), lanca=.62, la=(.32, .24), pose=dict(shRp=-1.0, elR=1.25))),
+    ('cav', 2.86, cavalo('canter', 13, 'baio', crina='#5a3c28', pescoco=.12), gente(capa='rubro', vento=.35, cor='marfim', cab=dict(chapeu=True), pose=dict(neck=-.1, lean=-.02))),
+    ('cav', 3.42, cavalo('empina', 14, 'branco', 'mar', pescoco=-.08, cabeca=-.25, cauda=.2), gente(cor='ocre', cab=dict(barba=.4, fita=1), pelo='preto', gira=-.34, pose=dict(shLp=-1.0, elL=.45, shRp=.35, elR=.4))),
+    ('cav', 4.06, cavalo('trote', 15, 'castanho', crina='#3d2a20', cabeca=-.12), gente(capa='ocre', vento=.1, comp=.24, cor='marfim', cab=dict(cabelo='crespo', fita='louro'), lanca=1.15, la=(.36, .14), atras=1, pose=dict(shRp=-.9, elR=1.5))),
+    ('cav', 4.60, cavalo('galope', 17, 'isabel', None, '#f0e6d0', pescoco=.06, cabeca=-.05, cauda=.8), gente(capa='mar', vento=.35, comp=.32, cor='rubro', cab=dict(elmo=True, barba=.2), penacho='mar', pose=dict(twist=.3, headR=.0, lean=.12, shRp=.6, elR=.5))),
+    ('solto', 5.22, cavalo('passo', 16, 'branco', 'ocre', cabeca=-.05)),
+    # (on foot: a groom looks back at his horse; a woman with a jar on her head, one with fruit, a child at her side; an old man and a veiled woman talking)
+    ('pe', 5.83, gente(vira=True, veste=[T_(ate=.50)], cor='mar', cab=dict(cabelo='crespo'), pelo='preto', pose=dict(shRp=-1.15, elR=.55, shLp=-.2, elL=.9, hipL=-.18, hipR=.22, knR=.25, grip=1), puxa=(5.60, .565))),
+    ('pe', 6.18, gente(e=.86, faz='walk', t=.62, sp=1.0, fem=1, veste=[P_(seed=3)], cor='marfim', cor2='rosa', cab=dict(cabelo='coque', fita=1), leva='cabeca', na='D', pose=dict(shRp=-2.75, elR=.75, shLp=.10, elL=.15, hipL=.20, hipR=-.32, knL=.30, knR=.22))),
+    ('pe', 6.56, gente(faz='walk', t=.1, sp=1.0, fem=1, veste=[P_(seed=8, dobrado=.42), M_(ponta=False, ombro=False, seed=4)], cor='rubro', cor2='rubro', cor3='marfim', cab=dict(cabelo='preso'), pelo='louro', leva='bandeja', na='E', pose=dict(shRp=-.75, elR=1.15, shLp=-.85, elL=1.05, hipL=-.32, hipR=.20, knL=.35, knR=.25))),
+    ('pe', 6.85, gente(e=.66, veste=[T_(ate=.60)], cor='ocre', cab=dict(cabelo='curto', crianca=True), pelo='louro', leva='ramo', acena=.12, pose=dict(shRp=-1.0, elR=1.1, shLp=-.3, hipL=-.25, hipR=.20, knR=.2, grip=1))),
+    ('pe', 7.17, gente(veste=[T_(ate=.93, seed=6), M_(seed=6)], cor='marfim', cor3='mar', cab=dict(cabelo='curto', barba=1.1, fita=1), pelo='cinza', leva='cajado', pose=dict(shRp=-1.0, elR=.65, shLp=-.25, elL=1.25, hipR=-.10, knR=.22, lean=.10, neck=.08, grip=1))),
+    ('pe', 7.60, gente(fem=1, vira=True, veste=[P_(seed=12, manga=.5), M_(seed=13, ponta=False)], cor='marfim', cor2='marfim', cor3='ocre', cab=dict(cabelo='coque', veu=True), veu='rosa', pose=dict(shRp=-.55, elR=1.55, shLp=-.25, elL=.8, hipL=-.12, knL=.28))),
 ]
 CENA_2 = [
-    ('cav', .67, cv('galope', 21, 'isabel', None, '#efe4cc', cabeca=.10, cauda=.2), gt(capa='mar', vento=.55, cor='marfim', veste=['saiaC', 'bata', 'curto'], pose=dict(shRp=-1.5, elR=.5, lean=.18))),
-    ('cav', 1.18, cv('escoice', 22, 'branco', 'rubro', pescoco=.05, cauda=.8), gt(cor='marfim', cor2='rubro', veste=['saiaC', 'bata', 'elmo', 'barba'], lanca=.25, la=(.34, .30), pose=dict(shRp=-.2, elR=1.6))),
-    ('cav', 1.71, cv('solto', 23, 'castanho', None, '#3a2a22', y=.03, cabeca=.12), gt(capa='ocre', vento=.8, comp=.32, cor='mar', veste=['saiaC', 'bata', 'ondulado'], gira=-.18, pose=dict(lean=.30, neck=-.15))),
-    ('cav', 2.16, cv('canter', 24, 'tordo', 'mar', '#e9e4da', pescoco=.16, cabeca=-.2), gt(cor='rubro', cor2='marfim', veste=['saiaC', 'bata', 'chapeu', 'curto'], pose=dict(lean=-.05, neck=.1))),
-    ('cav', 2.66, cv('trote', 29, 'branco', None, '#caa468', pescoco=.10, cabeca=-.16), gt(capa='rubro', vento=.25, comp=.27, cor='marfim', cor2='ocre', veste=['saiaC', 'bata', 'galea'], lanca=1.35, la=(.36, .20), atras=1, pose=dict(shRp=-1.1, elR=1.3))),
-    ('carro', 3.98, cv('escoice', 25, 'baio', crina='#5a3c28', cabeca=.06), cv('canter', 26, 'branco', pescoco=.08, cabeca=-.15, cauda=.7), dict(capa='ocre', cor='rubro', cor2='rubro', cor3='mar', couro='mar')),
-    ('pe', 4.72, gt(faz='walk', t=.7, sp=1.0, cor='marfim', cor2='mar', veste=['saiaC', 'bata', 'curto'], leva='ramo', pose=dict(shRp=-1.3, elR=.9))),
-    ('pe', 5.12, gt(faz='walk', t=.45, sp=1.0, cor='ocre', cor2='marfim', veste=['saiaL', 'bata', 'louro', 'ondulado'], leva='lira', capa='mar', vento=.0, comp=.20, pose=dict(shRp=-.8, elR=1.35, shLp=-.6, elL=1.5))),
-    ('pe', 5.54, gt(faz='walk', t=.05, sp=1.0, fem=1, cor='marfim', cor2='mar', veste=['saiaL', 'bata', 'longo'], leva='bandeja', pose=dict(shRp=-1.25, elR=.8, shLp=-1.1, elL=.9))),
-    ('pe', 5.94, gt(faz='walk', t=.75, sp=1.1, cor='rubro', veste=['saiaC', 'bata', 'crespo'], leva='hidria', pose=dict(shRp=-.55, elR=1.35, shLp=-.45, elL=1.4))),
-    ('solto', 6.60, cv('empina', 28, 'branco', None, cauda=.4, pescoco=-.12, cabeca=-.3)),
-    ('pe', 7.24, gt(faz='walk', t=.30, sp=1.4, cor='mar', veste=['saiaC', 'bata', 'curto'], gira=-.10, vira=True, puxa=(6.85, .795), pose=dict(shRp=-1.75, elR=.35, shLp=-1.35, elL=.3, grip=1, gripL=1))),
-    ('pe', 7.60, gt(faz='idle', t=.9, cor='rosa', fem=1, cor2='marfim', veste=['saiaL', 'bata', 'coque'], leva='ramo', pose=dict(shRp=-.9, elR=1.3))),
+    ('cav', .67, cavalo('galope', 21, 'isabel', None, '#efe4cc', cabeca=.10, cauda=.2), gente(capa='mar', vento=.55, cor='marfim', cab=dict(cabelo='curto', fita=1), pose=dict(shRp=-1.5, elR=.5, lean=.18))),
+    ('cav', 1.18, cavalo('escoice', 22, 'branco', 'rubro', pescoco=.05, cauda=.8), gente(cor='mar', cab=dict(elmo=True, barba=.5), pelo='preto', lanca=.25, la=(.34, .30), pose=dict(shRp=-.2, elR=1.6))),
+    ('cav', 1.71, cavalo('solto', 23, 'castanho', None, '#3a2a22', y=.03, cabeca=.12), gente(capa='ocre', vento=.8, comp=.32, cor='marfim', cab=dict(cabelo='curto'), pelo='louro', gira=-.18, pose=dict(lean=.30, neck=-.15))),
+    ('cav', 2.16, cavalo('canter', 24, 'tordo', 'mar', '#e9e4da', pescoco=.16, cabeca=-.2), gente(cor='rubro', cab=dict(chapeu=True, barba=.3), pose=dict(lean=-.05, neck=.1))),
+    ('cav', 2.66, cavalo('trote', 29, 'branco', None, '#caa468', pescoco=.10, cabeca=-.16), gente(capa='rubro', vento=.25, comp=.27, cor='marfim', cab=dict(elmo=True), lanca=1.35, la=(.38, .12), atras=1, pose=dict(shRp=-1.1, elR=1.3))),
+    ('carro', 3.98, cavalo('escoice', 25, 'baio', crina='#5a3c28', cabeca=.06), cavalo('canter', 26, 'branco', pescoco=.08, cabeca=-.15, cauda=.7), dict(capa='ocre', cor='rubro', cor3='mar', couro='mar')),
+    # (a herald runs with a branch; a lyre player in his mantle; a woman turned to him with fruit; one bows over his jar; a groom holds the horse that rears, a boy steps back from it)
+    ('pe', 4.68, gente(faz='walk', t=.7, sp=1.0, veste=[T_(ate=.46), K_(vento=.45, comp=.45, largo=.30)], cor='marfim', capa='rubro', cab=dict(cabelo='curto', fita='louro'), leva='ramo', pose=dict(shRp=-1.35, elR=.8, shLp=.45, elL=.6, hipL=-.62, hipR=.55, knL=.55, knR=.55, lean=.12, grip=1))),
+    ('pe', 5.06, gente(veste=[T_(ate=.93, seed=5), M_(seed=9, ponta=False)], cor='ocre', cor3='marfim', cab=dict(cabelo='longo', fita='louro'), leva='lira', na='E', acena=.10, pose=dict(shRp=-.75, elR=1.35, shLp=-.65, elL=1.45, hipL=-.10, hipR=.14, knR=.15))),
+    ('pe', 5.72, gente(fem=1, vira=True, veste=[P_(seed=17)], cor='marfim', cor2='mar', cab=dict(cabelo='trancas', fita=1), pelo='preto', leva='bandeja', na='D', pose=dict(shRp=-1.05, elR=.85, shLp=-.9, elL=1.0, hipL=-.14, knL=.32))),
+    ('pe', 6.01, gente(veste=[T_(ate=.50, seed=8)], cor='rubro', cinto='ocre', cab=dict(cabelo='crespo', barba=.3), pelo='ruivo', leva='hidria', na='D', pose=dict(shRp=-.95, elR=.55, shLp=-.80, elL=.70, lean=.42, neck=.15, hipL=-.42, hipR=.12, knL=.45, knR=.10, grip=1, gripL=1))),
+    ('solto', 6.60, cavalo('empina', 28, 'branco', None, cauda=.4, pescoco=-.12, cabeca=-.3)),
+    ('pe', 7.24, gente(vira=True, veste=[T_(ate=.48, seed=11)], cor='mar', cab=dict(cabelo='curto'), gira=-.10, puxa=(6.85, .795), pose=dict(shRp=-1.75, elR=.35, shLp=-1.35, elL=.3, hipL=-.55, hipR=.45, knL=.50, knR=.20, grip=1, gripL=1))),
+    ('pe', 7.64, gente(e=.70, vira=True, veste=[T_(ate=.55, seed=2)], cor='rosa', cab=dict(cabelo='curto', crianca=True), pelo='louro', acena=-.15, pose=dict(shRp=-1.9, elR=.9, shLp=-.5, elL=1.0, hipL=.30, hipR=-.25, knR=.3, lean=-.10))),
 ]
 
 
-def banda(cena, nome):
-    def faz(ppm):
-        F = Folha(L_FRISO, H_FRISO, 256, 2, seed=30 + len(nome), W=2048, H=int(round(ppm * H_FRISO))); pedra(F, 5, .2); nua = F.c.copy(); g = F.faixa(.050, .952); F.pinta(g, AZUL, .97, .72); F.c *= (1 + ruido(F.ny, F.nx, 60, 7, 3) * .22 * g)[..., None]
-        F.perfil([(0, .010), (.012, .016), (.036, .018), (.050, .010), (.050, .0), (.952, 0), (.952, .010), (.966, .012), (.982, .020), (1.0, .020)]); z0 = F.z.copy(); _cavalgada(cena, F, os.path.join(DIR, 'g-' + nome), nua)
-        b = 6; dz = F.z - z0; dz = np.abs(dz - np.median(dz[:, 0])); toca = [round(float(dz[:, p].max()) * 1000, 1) for p in (slice(0, b), slice(-b, None))]  # (a hall lays the bands in turn: a figure over an end would be cut in half)
-        if max(toca) > .3: raise SystemExit('%s: uma figura passa da ponta da faixa (mm: %s)' % (nome, toca))
-        acaba(F, .45, .18); return F.assa()
-    return faz
-
-
-def friso(P): return empilha([('friso', 1.0, banda(CENA_1, 'friso')), ('friso-2', 1.0, banda(CENA_2, 'friso-2'))], 512, L_FRISO, 'friso', P)
-
+MOLDE = [(0, .010), (.012, .016), (.036, .018), (.050, .010), (.050, .0), (.952, 0), (.952, .010), (.966, .012), (.982, .020), (1.0, .020)]
+def friso(P): return empilha([(n, 1.0, of.banda(n, L_FRISO, 1.0, lambda F, nua, n=n, c=c: cortejo(c, F, os.path.join(DIR, 'g-' + n), nua), MOLDE, seed=30 + len(n))) for n, c in (('friso', CENA_1), ('friso-2', CENA_2))], 512, L_FRISO, 'friso', P)
 
 
 # ------------------------------ the floor: pebbles ------------------------------
@@ -369,7 +205,8 @@ def piso_marmore(P):
 
 
 def seixo(P):
-    L = .92; ppm = 512 / L; r = np.random.default_rng(3); c = np.broadcast_to(lin(hexa(PEDRAS['noite'])), (512, 512, 3)).copy(); n = ruido(512, 512, 30, 4, 3); c *= (1 + n * .35)[..., None]; claros = r.random((512, 512)) < .00012; c[nd.binary_dilation(claros, iterations=3)] = lin(hexa(PEDRAS['cinza'])); a = ms.assenta(c, np.zeros((512, 512)), ppm, .0135, em_x=True, em_y=True, seed=8, vario=.16, irr=.20, perde=.002); P.tile('seixo', 'seixo', (L, L)); return a
+    """The field of the pebble floor: only dark stones, each a breath off its neighbour — one pale stone in it would count the tiles for whoever looks along the floor."""
+    L = .92; c = np.broadcast_to(lin(hexa(PEDRAS['noite'])), (512, 512, 3)).copy(); c *= (1 + ruido(512, 512, 12, 4, 2) * .16)[..., None]; a = ms.assenta(c, np.zeros((512, 512)), 512 / L, .0135, em_x=True, em_y=True, seed=8, vario=.15, irr=.20, perde=0); P.tile('seixo', 'seixo', (L, L)); return a
 
 
 def caixao(P):
@@ -377,16 +214,16 @@ def caixao(P):
     L = 1.4; F = pedra(Folha(L, L, 1024 / L, 2, True, True, seed=54, W=1024, H=1024), 7, .2); y = (np.arange(F.ny) + .5) / F.py; x = (np.arange(F.nx) + .5) / F.px; X, Y = np.meshgrid(x - L / 2, L / 2 - y); d = L / 2 - np.maximum(np.abs(X), np.abs(Y))
     F.z += np.interp(d, [0, .060, .0601, .068, .0681, .118, .1181, .186, .1861, .200, .2001, .270, .2701, .284, .2841], [.02, .02, .012, .012, .004, -.012, -.018, -.018, -.026, -.026, -.030, -.046, -.052, -.052, -.066]).astype(np.float32); q = lambda a, b: ((d >= a) & (d < b)).astype(np.float32)
     F.pinta(q(.1181, .1861), VERM, .93, .65); F.pinta(q(.2841, 9), AZUL, .97, .62); F.pinta(q(.0681, .118), AZUL, .93, .65); F.pinta(q(.2001, .270), AZUL, .93, .65)
-    def volta(desenha, a, b, n, *k):
+    def quadro(desenha, a, b, n, *k):
         """A straight run turned four times into a frame, mitred at the corners (n pieces a side)."""
         lado = L - 2 * a
         def f(c, p):
             for i in range(4): c.save(); c.translate(L / 2, L / 2); c.rotate(90 * i); c.translate(-lado / 2, -L / 2 + a); c.clipPath(mo.via([(0, 0), (lado, 0), (lado - (b - a), b - a), (b - a, b - a)], True), skia.ClipOp.kIntersect, True); desenha(c, p, lado, 0, b - a, n, *k); c.restore()
         return F.mascara(f) * (d < b + .001)
-    for a, b, n in ((.0681, .118, 30), (.2001, .270, 14)): o, cs, dd = (volta(mo.ovos, a, b, n, t) for t in ('ovo', 'casca', 'dardo')); w = b - a; F.poe(o, w * .30, 'redondo', w * .25, 'soma'); F.poe(cs, w * .22, 'cordao', w * .05, 'soma'); F.poe(dd, w * .18, 'chanfro', w * .05, 'soma'); F.pinta(np.maximum(o, dd), '#efe6d2', .95, .42); ouro(F, cs)
-    m = volta(lambda c, p, W, y0, y1, n: mo.meandro(c, p, W, y0 + .010, y1 - .010, n, 0), .1181, .1861, 14); F.poe(m, .007, 'chanfro', .003, 'soma'); ouro(F, m)
+    for a, b, n in ((.0681, .118, 30), (.2001, .270, 14)): o, cs, dd = (quadro(mo.ovos, a, b, n, t) for t in ('ovo', 'casca', 'dardo')); w = b - a; F.poe(o, w * .30, 'redondo', w * .25, 'soma'); F.poe(cs, w * .22, 'cordao', w * .05, 'soma'); F.poe(dd, w * .18, 'chanfro', w * .05, 'soma'); F.pinta(np.maximum(o, dd), '#efe6d2', .95, .42); ouro(F, cs)
+    m = quadro(lambda c, p, W, y0, y1, n: mo.meandro(c, p, W, y0 + .010, y1 - .010, n, 0), .1181, .1861, 14); F.poe(m, .007, 'chanfro', .003, 'soma'); ouro(F, m)
     for r_ in (.193, .277): k = 4 * int((L - 2 * r_) / .034); lado = L - 2 * r_; B = F.mascara(lambda c, p: [mo.disco(c, p, L / 2 + sx * (-lado / 2 + (i + .5) * lado * 4 / k) if not v else L / 2 + sx * lado / 2, L / 2 + sx * lado / 2 if not v else L / 2 + sx * (-lado / 2 + (i + .5) * lado * 4 / k), .0085) for i in range(k // 4) for sx in (1, -1) for v in (0, 1)]); F.poe(B, .009, 'redondo', .008, 'soma'); ouro(F, B)
-    # the rose: a crown of acanthus, a crown of broad petals, a small one, the heart
+    # the rose: a crown of narrow leaves, a crown of broad petals, a small one, the heart
     c0 = L / 2; f0 = -.066
     for alto, r_, n, larg, giro, w, jeito in ((.016, .375, 16, .20, .0, .030, 'folha'), (.034, .300, 8, .52, np.pi / 8, .050, 'folha'), (.050, .205, 8, .52, 0, .040, 'folha'), (.062, .115, 8, .55, np.pi / 8, .026, 'folha')):
         def folhas(c, p, so=None):
@@ -402,60 +239,81 @@ def caixao(P):
 
 
 # ------------------------------ the lion hunt, in pebbles ------------------------------
+import feras as fe, figura as fg, gente as ge
+from relevo import figuras
 from afresco import Quadro
-TOM = dict(pele=('#ecd3b0', '#d3a077', '#a4674a'), cabelo=('#a8663c', '#7d4630', '#4d2f28'), marfim=('#eee6d4', '#c9bda6', '#8f8a80'), rubro=('#c0654a', '#983f2f', '#632a28'), mar=('#8fa3b2', '#5c7489', '#3a4d61'), ocre=('#dfb873', '#c08a45', '#83592f'), leao=('#e3bd7e', '#c68f4c', '#8a5a33'), juba=('#c07a43', '#8f4c2f', '#57322a'), ouro=('#ead08d', '#cf9f4e', '#8a652f'))
+CARA = dict(pele='#e6c09a', dedo='#e6c09a', sombra='#b57a58', corado='#d3a077', cabelo='#8a5233', cacho='#8a5233', mecha='#43261f', claro='#c98a52', barba='#8a5233', olho='#f6eedd', iris='#3a2420', linha='#43261f', labio='#a04a3a', orelha='#d9ab84', fita='#efe2c0', chapeu='#c98f4c', aba='#e0b46c')
+LEAO = dict(juba0='#a65a34', juba1='#8a4529', juba2='#bd733f', jubal='#dd9c5a', jubas='#5e2c1f', jubaf='#5e2c1f', orelha='#d3984f', orelhad='#6e3a26', boca='#5a1f1c', lingua='#b8584a', dente='#f4eddc', cara='#dba65e', caraq='#c48a45', caram='#f0d3a0', carae='#b87c3e', carac='#eac283', nariz='#4a2c26', linha='#4a2a20', ponto='#4a2a20', olho='#f6e3a4', iris='#3a2018')
+CAO = dict(cara='#d9c7a6', orelha='#a5835c', olho='#f3e6c8', iris='#2a1a18', linha='#3a2018', nariz='#2a1a18')
+VESTE_A = dict(tunica=('#f1ead9', '#cfc3ac', '#968d7e'), cinto=('#d98a5e', '#a9432f', '#6e2c24'), capa=('#c9674b', '#9c3f2f', '#662a28'), corpo=('#efd3ac', '#d9a87e', '#a8694c')); VESTE_B = dict(VESTE_A, tunica=('#b4c6cf', '#7593a8', '#465f77'), cinto=('#e8b765', '#b9843c', '#7a5228'), capa=('#c9674b', '#9c3f2f', '#662a28')); VESTE_A['capa'] = ('#e2b56a', '#b9803c', '#7a5228')     # (blue on the hunter the lion covers: in ochre he melted into its flank)
+W_EMB = .34     # (the emblem's own border)
 
 
-def _vestido(cor, cor2): return {'corpo': TOM['pele'], 'saia': TOM[cor], 'bata': TOM[cor2], 'chapeu': TOM['ocre'], 'elmo': TOM['ouro'], 'galea': TOM['ouro'], **{h: TOM['cabelo'] for h in fg.CABELO}}
+def _arvore(Q, x, y, dentro, seed=9):
+    """A bay tree behind the hunt: a leaning trunk, boughs that fork, leaves in pairs along every twig (only where `dentro` lets them)."""
+    r = np.random.default_rng(seed); T = []; fo = []
+    def ramo(o, a, L, w, n):
+        t = np.linspace(0, 1, 14); b = a + .35 * np.sin(t * 3.2 + r.uniform(0, 6)) * (.5 if n == 3 else 1); P = np.vstack([[o], o + np.cumsum(np.stack([np.cos(b), np.sin(b)], 1) * L / 14, 0)]); T.append((P, [w, w * .62]))
+        if n and L >= .2:
+            for s in ((1, -1) if n < 3 else (1, -1, .1)): ramo(P[-1] if n == 3 else P[r.integers(9, 14)], a + s * r.uniform(.40, .72) if n < 3 else a + s * .62, L * r.uniform(.62, .80) if n < 3 else .62, w * .55, n - 1)
+        if n < 3:
+            for i in range(2, len(P), 1 if n < 2 else 2):
+                for s in (1, -1): fo.append((P[i], b[min(i, 13)] + s * r.uniform(.5, 1.1), r.uniform(.085, .125), r.integers(3)))
+    ramo(np.array([x, y]), 1.60, 1.34, .105, 3); q = []
+    for P, w in T: Q.desenha([('tronco', ge.folha(P, w), None), ('luz', P + [-.12 * w[0], .004], [max(.008, w[0] * .22), max(.006, w[1] * .25)])], dict(tronco='#7a5134', luz='#a87746'))
+    r.shuffle(fo)
+    for o, a, L, k in sorted(fo, key=lambda f: f[3]):
+        P = mo.poe(mo.bez((0, 0), (L * .3, .006), (L * .7, .006), (L, 0), 10), o[0], o[1], a)
+        if all(dentro(p) for p in P): q += [('folha%d' % k, ge.folha(P, [.006, L * .34, L * .32, .001]), None), ('nervo', P[1:-1], .006)]
+    Q.desenha(q, dict(folha0='#4c5f38', folha1='#6f8248', folha2='#93a05c', nervo='#c3c48a'), linha='#232a20', larg=.005, contorno=('folha',))
+
+
+def _tufo(Q, x, y, k, cor, n=5, flor=None):
+    """A plant of the field: n blades from one root, three open flowers over them if `flor`."""
+    q = [('folha', ge.folha(mo.bez((x, y), (x + a * .1 * k, y + k * .5), (x + a * .45 * k, y + k * .95), (x + a * k * .95, y + k * (1 - abs(a) * .45)), 12), [.010, .16 * k, .125 * k, .002]), None) for a in np.linspace(-1, 1, n)]
+    for a in (-.5, .05, .55) if flor else ():
+        X, Y = x + a * k * .9, y + k * (1.35 - abs(a) * .4); q.insert(0, ('haste', [(x, y), (x + a * .3 * k, y + k * .7), (X, Y)], .009)); q += [('petala', ge.folha(mo.poe([(0, 0), (.022, 0), (.048, 0)], X, Y, 1.57 + s * .62), [.006, .026, .002]), None) for s in (-1.5, 1.5, -.6, .6, 0)] + [('miolo', (X, Y + .012, .010), None)]
+    Q.desenha(q, dict(folha=cor, haste='#8d9a6a', petala=flor or '#ffffff', miolo='#e0b46c'), linha='#232a20', larg=.004, contorno=('folha', 'petala'))
 
 
 def cena_caca(F):
-    """Two hunters and a lion: it has risen against the one it saw first; the other comes in from behind it with a spear."""
-    Q = Quadro(F); px = F.px; Fs = figuras([dict(id='a', gente='idle', chao=0, t=.2, veste=['saiaC', 'bata', 'ondulado'], pose=dict(hipL=-.62, knL=.75, hipR=.52, knR=.30, lean=-.10, shRp=-2.75, elR=1.05, shLp=-.80, elL=.80, grip=1, gripL=1, twist=-.25, neck=.05)), dict(id='b', gente='idle', chao=0, t=.6, veste=['saiaC', 'bata', 'chapeu', 'curto'], pose=dict(hipL=-.80, knL=.85, hipR=.55, knR=.25, lean=.22, shRp=-2.35, elR=1.35, shLp=-1.30, elL=.25, grip=1, gripL=1, neck=-.05))], os.path.join(DIR, 'g-caca'))
-    chao = .60; ea, eb, el = 1.01, 1.01, 1.04
-    # the ground: a broken rise of pale rock, tufts on it
-    r = np.random.default_rng(4); xs = np.linspace(.22, 2.98, 24); alto = chao + .055 + .035 * np.sin(xs * 5.1 + .6) + r.uniform(-.018, .018, 24); m = F.mascara(lambda c, p: c.drawPath(mo.via(np.vstack([[(.22, .22)], np.stack([xs, alto], 1), [(2.98, .22)]]), True), p)); F.pinta(m, PEDRAS['mel']); 
-    for k_, cor in ((.075, '#a57646'), (.17, '#7d5438')): F.pinta(F.mascara(lambda c, p: c.drawPath(mo.via(np.vstack([[(.22, .22)], np.stack([xs, np.maximum(alto - k_ - .035 * np.sin(xs * (6 + 30 * k_) + k_ * 40), .225)], 1), [(2.98, .22)]]), True), p)), cor)
-    for x_, y_, k_, t_ in ((.42, .34, .13, 0), (1.05, .40, .16, 1), (1.42, .30, .11, 0), (1.62, .52, .15, 1), (2.12, .33, .15, 1), (2.44, .42, .11, 0), (2.80, .32, .14, 1)):  # (tufts and lilies growing out of it)
-        F.pinta(F.mascara(lambda c, p: [c.drawPath(mo.fita(mo.bez((x_, y_), (x_ + a_ * .1 * k_, y_ + k_ * .5), (x_ + a_ * .5 * k_, y_ + k_ * .9), (x_ + a_ * k_, y_ + k_ * (1 - abs(a_) * .35)), 10), [.022, .024, .013], (0, 1)), p) for a_ in (-.95, -.5, 0, .5, .95)]), '#8d9a6a')
-        if t_: F.pinta(F.mascara(lambda c, p: [mo.disco(c, p, x_ + a_ * k_, y_ + k_ * (1.06 - abs(a_) * .35), .021) for a_ in (-.95, 0, .95)]), PEDRAS['creme'])
-    def cinto(V, J, x, y, e, cor):
-        """A girdle at the waist, as wide as the cloth is there, its knot falling."""
-        yy = J['quadril'][1] + .115; l = int(V.m.shape[0] - (yy - V.y0) * V.px); pano_ = sum(M for t, M in V.tags.items() if t in ('bata', 'saia')) > 0; q = np.nonzero(pano_[l])[0]; a, b = (V.x0 + q[0] / V.px) * e + x, (V.x0 + q[-1] / V.px) * e + x; Y = y + yy * e; Q.traco(mo.curva([(a, Y + .006), ((a + b) / 2, Y - .014), (b, Y + .010)], 8), .034, cor, (0, 0)); m_x = a + (b - a) * .62
-        for d in (-.016, .020): Q.traco(mo.curva([(m_x, Y - .012), (m_x + d, Y - .07), (m_x + d * 1.6, Y - .13)], 6), .016, cor)
-    V, J = fg.vulto(Fs['a'], px * ea, (0, 0), .10, 1., dobra=.016, seed=3, vista='tres', sub=2); y = chao - V.y0 * ea - .01; x = .80; p = lambda n, J=J, x=x, y=y, e=ea, s=1: np.array([x + s * J[n][0] * e, y + J[n][1] * e]); o = p('pescoco')
-    m_ = lambda a: [o + np.array(q) for q in a]; K = fg.panejado(px, m_([(.03, .04), (-.12, .06), (-.27, -.02), (-.44, .05), (-.53, .16)]), m_([(-.02, -.12), (-.13, -.24), (-.28, -.40), (-.42, -.42), (-.60, -.34)]), 4.4, .10, 5, fecha=.35, ponta=.10); Q.por(K, 0, 0, 1, {'*': TOM['rubro']}, macio=.007)
-    h = p('punhoD'); d = np.array([.62, .78]); Q.traco([h - d * .03, h + d * .20, h + d * .46], [.034, .040, .010], '#cfd3d2'); Q.traco([h - d * .11, h - d * .01], .030, '#8a652f')
-    Q.por(V, x, y, ea, _vestido('marfim', 'marfim'), macio=.009); cinto(V, J, x, y, ea, '#983f2f'); Q.rosto(J, x, y, ea); u = np.array([d[1], -d[0]]); Q.traco([h - u * .06 + d * .03, h + u * .06 + d * .03], .026, '#cf9f4e')
-    B = fg.felino('salto', boca=1., olha=-.12, seed=4, ergue=33); L_olho = next(t[1] for t in B.p if t[6] == 'olho'); L = fg.molda(B, px * el); lx, ly = 1.98, chao - .02; 
-    Q.por(L, lx, ly, el, {'juba': TOM['juba'], 'dente': '#f1ead8', 'garra': '#efe6d0', 'lingua': '#a84a38', 'olho': ('#f3dca0', '#d9a23c', '#d9a23c'), 'nariz': '#4a2c26', '*': TOM['leao']}, vira=True, macio=.006, dentro=1.15, linha='#4a2a24', larg=.010)
-    V, J = fg.vulto(Fs['b'], px * eb, (0, 0), -.06, 1., dobra=.016, seed=8, sub=2, vista='tres', vira=True); y = chao - V.y0 * eb - .02; x = 2.50; p = lambda n: np.array([x + J[n][0] * eb, y + J[n][1] * eb]); o = p('pescoco'); K = fg.panejado(px, m_ and [o + np.array(q) for q in [(-.03, .03), (.10, .07), (.22, .04), (.33, .14)]], [o + np.array(q) for q in [(.02, -.12), (.12, -.22), (.24, -.36), (.40, -.30)]], 4.4, .09, 9, fecha=.35, ponta=.10); Q.por(K, 0, 0, 1, {'*': TOM['mar']}, macio=.007)
-    h = p('punhoD'); d = np.array([-.965, -.262]); ini, fim = h - d * .42, h + d * .74; Q.por(V, x, y, eb, _vestido('mar', 'marfim'), macio=.009); cinto(V, J, x, y, eb, '#c08a45'); Q.rosto(J, x, y, eb); Q.traco([ini, fim], .017, '#dfb873'); Q.traco([fim - d * .02, fim + d * .06, fim + d * .17], [.016, .044, .004], '#cfd3d2')
-    m = F.mascara(lambda c, q: mo.disco(c, q, h[0], h[1], .030)); F.pinta(m, TOM['pele'][1]); Q.fio = np.maximum(Q.fio * (m < .5), (nd.binary_dilation(m > .5) & (m < .5)))  # (the fist closed over the shaft)
-    ex, ey = lx - L_olho[0] * el, ly + L_olho[1] * el; Q.traco([(ex + .030, ey + .004), (ex + .012, ey + .018), (ex - .012, ey + .012), (ex - .030, ey - .012)], .010, '#3a2622'); return Q
+    """The hunt under a bay tree: a lion has risen against the hunter who holds it on his spear; the other comes over its back with a sword; a hound runs in beneath."""
+    Q = Quadro(F); px = F.px; e = 1.02; a_, b_ = W_EMB, F.w - W_EMB; _arvore(Q, 1.62, .55, lambda p: a_ + .02 < p[0] < b_ - .02 and p[1] < b_ - .03)
+    r = np.random.default_rng(4); xs = np.linspace(a_, b_, 40); alto = .62 + .02 * np.sin(xs * 7) + .16 * suave(1.55, 2.3, xs) + r.uniform(-.012, .012, 40); al = lambda x: np.interp(x, xs, alto)  # (the ground: strata of rock rising to the right)
+    for A, cor in ((alto, '#c99a56'), (alto - .030 - .012 * np.sin(xs * 17), '#a57646'), (np.minimum(alto - .10 - .03 * np.sin(xs * 9 + 1), .60), '#84603c'), (.44 + .03 * np.sin(xs * 6.1), '#5c4533')): Q.desenha([('chao', np.vstack([[(a_, .30)], np.stack([xs, A], 1), [(b_, .30)]]), None)], dict(chao=cor))
+    for x, k, c, n, fl in ((.46, .15, '#8d9a6a', 5, '#efe2c8'), (2.72, .17, '#76804c', 7, None), (1.42, .12, '#76804c', 5, None)): _tufo(Q, x, al(x) - .02, k, c, n, fl)
+    Fs = figuras([dict(id='a', gente='idle', chao=0, t=.2, pose=dict(hipL=-.78, knL=.85, hipR=.55, knR=.22, lean=.20, shRp=.15, elR=1.25, shLp=-.62, elL=1.05, grip=1, gripL=1, neck=-.16)), dict(id='b', gente='idle', chao=0, t=.6, pose=dict(hipL=-.55, knL=.62, hipR=.50, knR=.20, lean=.12, shRp=-3.45, elR=1.05, shLp=-1.25, elL=.65, grip=1, gripL=1, neck=.10))], os.path.join(DIR, 'g-caca')); kw = dict(macio=.009, larg=.009, linha='#33211f')
+    b = ge.Pessoa(Q, Fs['b'], 2.352, al(2.4) - .045, e, [('tunica', dict(seed=4)), ('capa', dict(vento=.80, comp=.46, largo=.34, seed=5, sobe=.05))], VESTE_B, dict(cabelo='curto', fita=1, seed=3), CARA, vira=True, punhos='D', **kw).rosto(); a = ge.Pessoa(Q, Fs['a'], .93, al(.9) - .05, e, [('tunica', {}), ('capa', dict(vento=.74, comp=.50, largo=.33, seed=2, sobe=.10, onda=.07))], VESTE_A, dict(cabelo='curto', barba=.4, seed=1), CARA, punhos='ED', **kw).rosto()
+    g = np.radians(163); c = b.punho('D', g); d = np.array([np.cos(g), np.sin(g)]); n = np.array([-d[1], d[0]])  # (the sword)
+    for P, w, cor in (([c - d * .09, c + d * .07], .030, '#8a652f'), ([c + d * .07, c + d * .33, c + d * .50], [.040, .052, .006], '#d9dedf'), ([c + d * .09, c + d * .40], .008, '#9aa5ab'), ([c + d * .075 - n * .07, c + d * .075 + n * .07], .028, '#cf9f4e')): Q.traco(P, w, cor)
+    b.mao('D', g); h = a.pt('punhoE') - a.pt('punhoD'); g = np.arctan2(h[1], h[0]); d = np.array([np.cos(g), np.sin(g)]); c1, c2 = a.punho('D', g), a.punho('E', g); Q.traco([c1 - d * .36, c2 + d * .44], .022, '#e0b878'); a.mao('E', g); a.mao('D', g)
+    H = fg.felino(dict(ergue=14, pf=((40, 80, 70, 100), (14, 66, 58, 90)), ph=((22, -50, -10, 40), (-6, -62, -30, 10))), cauda=2, seed=2, desenhada=True, gordo=.72, borla=False); k = .50; x, y = 1.30, .50; c = H.pontos['cab']; Q.por(fg.molda(H, px * k), x, y, k, {'garra': '#4a3326', '*': ('#eadfc8', '#c9b492', '#8a7356')}, macio=.006, dentro=1.2, linha='#33211f', larg=.007)
+    Q.desenha(ge.poe_camadas(fe.cabeca_cao(), x + (c[0] - .02) * k, y + (c[1] + .02) * k, H.cab + .15, k * 1.75), CAO, larg=.007); o = np.array([x + (c[0] - .075) * k, y + (c[1] - .03) * k]); n = np.array([-np.sin(H.cab + .35), np.cos(H.cab + .35)]); Q.traco([o - n * .062, o + n * .058], .026, '#a9432f', (0, 0))
+    B = fg.felino('salto', cauda=3, seed=4, ergue=31, desenhada=True); k = .86; x, y = 1.88, .67; c = B.pontos['cab']; Q.por(fg.molda(B, px * k), x, y, k, {'juba': ('#c07a43', '#8f4c2f', '#57322a'), 'garra': '#efe6d0', '*': ('#e9c284', '#d3a05a', '#96622f')}, vira=True, macio=.006, dentro=1.15, linha='#4a2a24', larg=.010)
+    for P, w in B.linhas: Q.traco(np.array([x, y]) + mo.curva(P, 5) * [-k, k], [.003, .009 * w, .003], '#8a5530')
+    Q.desenha(ge.poe_camadas(fe.cabeca_leao(1., seed=3), x - c[0] * k, y + (c[1] - .05) * k, B.cab - .20, k * 1.17, True), LEAO)
+    for x, k, c, n, fl in ((.72, .13, '#76804c', 5, None), (1.98, .16, '#8d9a6a', 5, '#d98a6a'), (2.62, .12, '#8d9a6a', 5, None), (1.12, .10, '#8d9a6a', 4, None)): _tufo(Q, x, .40 + .06 * np.sin(x * 9), k, c, n, fl)
+    return Q
 
 
 def emblema(P, so_desenho=False, lado=2048):
-    L = 3.2; F = tapete(Folha(L, L, lado / L, 1, False, False, W=lado, H=lado, seed=61), 'noite'); Q = cena_caca(F)
-    # its own frame: a line, a braid in three strands' width, a line
-    d = np.minimum.outer(np.minimum(np.arange(F.ny) + .5, F.ny - np.arange(F.ny) - .5) / F.py, np.minimum(np.arange(F.nx) + .5, F.nx - np.arange(F.nx) - .5) / F.px); F.c[d < .205] = lin(hexa(PEDRAS['noite'])); Q.fio[d < .205] = 0
-    for a, b, c in ((0, .026, 'creme'), (.180, .205, 'creme'), (.036, .050, 'barro'), (.156, .170, 'barro')): F.c[(d >= a) & (d < b)] = lin(hexa(PEDRAS[c]))
-    n = 14; u = (L - .206) / n
-    def lado_(c, p, k):
-        for i in range(4):
-            c.save(); c.translate(L / 2, L / 2); c.rotate(90 * i); c.translate(-L / 2, -L / 2 + .103)
-            for j in range(n):
-                if j % 2 == k: c.drawPath(mo.fita(mo.espiral(.103 + j * u + u * .5, 0, .040, .010, np.pi, 1.4 * (1 if j % 2 else -1), 40), [.016, .014, .010]), p); c.drawPath(mo.fita(mo.bez((.103 + j * u - u * .30, 0), (.103 + j * u, .055), (.103 + j * u, -.055), (.103 + j * u + u * .30, 0), 16), .014), p)
-            c.restore()
-    for k, c in ((0, 'creme'), (1, 'mel')): F.pinta(F.mascara(lambda cc, p: lado_(cc, p, k)), PEDRAS[c])
-    if so_desenho: a = srgb(np.clip(F.c, 0, 1)); return a, np.dstack([a[..., 0] * 0, a[..., 0] * 0, a[..., 0] * 0 + 1]), np.dstack([a[..., 0] * 0 + 1, a[..., 0] * 0 + .6, a[..., 0] * 0])
+    L = 3.2; F = tapete(Folha(L, L, lado / L, 1, False, False, W=lado, H=lado, seed=61), 'noite'); Q = cena_caca(F); p = lambda n: lin(hexa(PEDRAS[n])); W = W_EMB
+    # its border: a key in light stones broken by red squares, a rose in a box at each corner
+    x, y = (np.arange(F.nx) + .5) / F.px, (F.ny - np.arange(F.ny) - .5) / F.py; d = np.minimum.outer(np.minimum(y, L - y), np.minimum(x, L - x)); F.c[d < W] = p('noite'); Q.fio[d < W] = 0
+    for a, b, c in ((0, .030, 'creme'), (.048, .064, 'barro'), (.276, .292, 'barro'), (.310, W, 'creme')): F.c[(d >= a) & (d < b)] = p(c)
+    for parte, cor in ((1, 'barro'), (0, 'creme'), (2, 'mel')): F.pinta(volta(F, L, L, W, lambda c, q, l: mo.meandro(c, q, l, .085, .255, 15, parte=parte)), PEDRAS[cor])
+    for X in (W / 2, L - W / 2):
+        for Y in (W / 2, L - W / 2):
+            for r, cor in ((.122, 'creme'), (.104, 'noite')): F.c[(np.abs(x - X)[None] < r) & (np.abs(y - Y)[:, None] < r)] = p(cor)
+            for par, cor in ((0, 'creme'), (1, 'barro'), (2, 'mel')): F.pinta(F.mascara(lambda c, q: mo.roseta(c, q, X, Y, .092, 8, .2, par)), PEDRAS[cor])
+    if so_desenho: a = srgb(np.clip(F.c, 0, 1)); z = a[..., 0] * 0; return a, np.dstack([z, z, z + 1]), np.dstack([z + 1, z + .6, z])
     P.mural('emblema', 'emblema', (0, 0, 1, 1), (L, L)); return ms.assenta(F.c, np.maximum(Q.fio, ms.linhas(F.c, .07)) > .5, F.px, .0112, seed=11, vario=.07, media=.25, irr=.18, junta=.0013, perde=.0012)
 
 
-
 # ------------------------------ the panel behind the throne: two griffins before a palm ------------------------------
-GRIFO = {'pescoco': ('#f0e4c8', '#d9b98a', '#9d7a55'), 'escama': ('#f6ecd6', '#c9a06a', '#8a5f3f'), 'corpo': ('#f3e9d3', '#d8c09a', '#98805f'), 'perna': ('#f3e9d3', '#d8c09a', '#98805f'), 'juba': ('#b5583f', '#8a3a2a', '#5a2620'), 'crista': ('#c96a4c', '#9a3f2e', '#642821'), 'bico': ('#f0c674', '#d39a45', '#8a5c2c'), 'garra': '#4a3326', 'olho': '#2a1d1a', 'lingua': '#a03c2e',
-    'asa-braco': ('#e9c47c', '#c8954a', '#8a5f33'), 'asa-c': ('#c96a4c', '#a34632', '#6e2c24'), 'asa-d': ('#f3ead6', '#d9c6a4', '#9a8668'), 'asa-p0': ('#f1e8d6', '#cfc0a4', '#8f826e'), 'asa-p1': ('#8fb0c8', '#5d86a8', '#3a5a7c'), 'asa-p2': ('#e6bf78', '#c79048', '#8a5f33'), 'aza-braco': ('#a88a5c', '#8a6a42', '#5f462e'), 'aza-c': ('#8f4a3a', '#743629', '#4e241e'), 'aza-d': ('#a89a84', '#8a7a62', '#64563f'), 'aza-p0': ('#a89c88', '#877a66', '#5f5546'), 'aza-p1': ('#5d7a94', '#46627e', '#2f4660'), 'aza-p2': ('#a8854c', '#8a6636', '#5f4526')}
+GRIFO = dict(crista='#a9432f', cristal='#dd8a5e', orelha='#ecdcb8', orelhad='#a8765a', pescoco='#d6b988', pena='#e3cc9f', penac='#f7ecd4', fina='#9a6f4a', cabecag='#f3e6c8', boca='#6a2420', lingua='#b8584a', bico='#d9a13f', bicoc='#f3cf7c', linha='#3a2018', olho='#f7edd6', iris='#5a2c1a', brilho='#fff6e0', q0='#e9dcc0', q0c='#f7efdc', q1='#4f7fa8', q1c='#83aecb', q2='#b34a34', q2c='#d5775a', haste='#e2b95f', cob='#d9a13f', cobc='#f0c674', cob2='#efe2c6', cob2c='#fbf4e2', braco='#7fa6c2', bracoc='#b5cfdd')
+GRIFO_LONGE = {k: '#%02x%02x%02x' % tuple(int(round(v * 255)) for v in hexa(c) * .60 + hexa('#22365a') * .40) for k, c in GRIFO.items()}     # (the wing on the far side, sunk in the blue)
+GRIFO_CORPO = {'juba': ('#d5775a', '#a9432f', '#6e2c24'), 'garra': '#4a3326', '*': ('#f7eeda', '#dfc8a0', '#a58560')}
 
 
 def _palma(F, Q, x, y0, y1, copa=.92):
@@ -471,66 +329,59 @@ def _palma(F, Q, x, y0, y1, copa=.92):
         for k in range(17): u, v = r.uniform(-1, 1), r.uniform(0, 1); d = F.mascara(lambda c, p: mo.oval(c, p, x + s * (.135 + u * .045 * (1 - v * .6)), y1 - .03 - v * .20, .017, .024)); F.chapa(d, ('#b5583f', '#c98a3c', '#8a3a2a')[k % 3], 0); Q.fio = np.maximum(Q.fio, d)
     for i in range(n):
         yy = y0 + i * h; w = .115 - .035 * i / n; m = F.mascara(lambda c, p: c.drawPath(mo.via([(x - w * .72, yy - h * .1), (x + w * .72, yy - h * .1), (x + w, yy + h * .95), (x, yy + h * 1.25), (x - w, yy + h * .95)], True), p)); F.chapa(m, ('#c79048', '#b27c3c')[i % 2], 0); F.sombra(m, '#6e4526', .7, .03); q = F.mascara(lambda c, p: c.drawPath(mo.fita([(x - w, yy + h * .95), (x, yy + h * 1.25), (x + w, yy + h * .95)], .009), p)); F.pinta(q, OURO, .95, OURO_ASP, 1)
-    for s in (1, -1):
-        E = mo.espiral(x + s * .19, y0 + .02, .085, .018, np.pi if s > 0 else 0, -s * 1.5, 70); m = F.mascara(lambda c, p: c.drawPath(mo.fita(np.vstack([[(x + s * .05, y0 + .16)], E]), [.040, .036, .020]), p)); F.chapa(m, '#c79048', 0); F.sombra(m, '#6e4526', .5, .012)
+    for s in (1, -1):  # (the two great volutes at its foot, where the paws rest)
+        E = mo.espiral(x + s * .255, y0 + .170, .125, .026, np.pi if s > 0 else 0, -s * 1.6, 90); m = F.mascara(lambda c, p: c.drawPath(mo.fita(np.vstack([[(x + s * .03, y0 - .01), (x + s * .075, y0 + .07)], E[2:]]), [.075, .062, .050, .040, .024]), p)); F.chapa(m, '#c79048', 0); F.sombra(m, '#6e4526', .6, .014); b = np.clip(nd.binary_dilation(m > .5, iterations=2) & (m < .5), 0, 1).astype(np.float32); F.pinta(b, '#2a1a18', .9); Q.fio = np.maximum(Q.fio, b); o = F.mascara(lambda c, p: mo.disco(c, p, x + s * .255, y0 + .170, .020)); F.pinta(o, OURO, 1, OURO_ASP, 1)
+
+
+def _grifo(F, Q, xg, chao, e, vira, seed):
+    """One griffin seated, a paw raised on the volute; its wing on the far side first, then the body, the neck in feathers, the near wing. Gold in its beak and quills. → where the raised paw rests."""
+    s = -1 if vira else 1; B = fg.felino(dict(ergue=44, pf=((8, 84, 40, 78), (-40, -2, 4, 80)), ph=((96, -52, 78, 88), (90, -56, 74, 88))), 'grifo', cauda=3, seed=seed, desenhada=True); G = fg.molda(B, F.px * e); y = chao + .004 - (G.y0 + (G.m.shape[0] - 1 - np.nonzero(G.m.any(1))[0][-1]) / G.px) * e; pt = lambda q: np.array([xg + s * q[0] * e, y + q[1] * e]); o = B.pontos['ombro']
+    Q.desenha(ge.poe_camadas(fe.asa(1.96, seed, abre=.42), *pt(o + [.10, .12, 0]), -.22, e, vira), GRIFO_LONGE, k=e); Q.por(G, xg, y, e, GRIFO_CORPO, linha='#2a1a18', larg=.0095, macio=.006, mistura=.45, traco=.10, degraus=(.34, .66), vira=vira, dentro=1.05)
+    for P, w in B.linhas: Q.traco([pt(q) for q in mo.curva(P, 5)], [.003, .009 * w, .003], '#8a6440')
+    c = B.pontos['cab'] + [-.02, .01, 0]; k = 1.14; N = [(B.pontos[n] - c)[:2] / k + d for n, d in (('nuca', (0, .02)), ('base', (.045, .02)), ('ombro', (.20, -.22)))]; Q.desenha(ge.poe_camadas(fe.cabeca_grifo(.5, [(-.02, -.02)] + [tuple(q) for q in N], (.105, .125, .185, .215), seed), *pt(c), 0, e * k, vira), GRIFO, k=e)
+    m = Q.desenha(ge.poe_camadas(fe.asa(1.98, seed, abre=.46), *pt(o + [-.03, -.05, 0]), 0, e * 1.04, vira), GRIFO, k=e); return m
+
+
+def _oiro(F, Q, m, cores=('#e2b95f', '#d9a13f', '#f0c674', '#f3cf7c')):
+    """Leaf of gold wherever the drawing (inside m) used one of these yellows."""
+    k = np.zeros_like(F.z)
+    for c in cores: k = np.maximum(k, np.exp(-(np.abs(F.c - lin(hexa(c))).max(-1) / .045) ** 2))
+    F.pinta(k * m, OURO, .85, OURO_ASP + .04, 1)
 
 
 def painel(P, lado=2048):
-    """Painted on fine plaster: a deep blue ground, two griffins seated either side of a palm, each with a paw on its root; their wings banded in three colours, gold in the lines."""
-    w, h = 3.0, 3.4; F = Mural(w, h, lado / w, AZUL, 1, 71, W=lado, H=lado); F.alma = np.broadcast_to(lin(hexa('#8d8a80')), F.c.shape).astype(np.float32); Q = Quadro(F); cheio = np.ones_like(F.z); F.chapa(cheio, AZUL, 0, vario=.30, passo=.06); F.chapa(cheio, '#2b5286', .8, cobre=.35, passo=.05); y = np.linspace(h, 0, F.ny)[:, None]; F.c *= np.clip(.78 + .30 * np.exp(-((y - 2.0) / 1.1) ** 2), 0, 1.1)[..., None]
-    ou = lambda m, k=1.: F.pinta(m, OURO, k, OURO_ASP, 1)
+    """Painted on fine plaster: a deep blue ground, two griffins seated either side of a palm, each with a paw on its volute; their wings banded in three colours, gold in the quills and the lines."""
+    w, h = 3.0, 3.4; F = Mural(w, h, lado / w, AZUL, 1, 71, W=lado, H=lado); F.alma = np.broadcast_to(lin(hexa('#cdbfa4')), F.c.shape).astype(np.float32); Q = Quadro(F); cheio = np.ones_like(F.z); F.chapa(cheio, AZUL, 0, vario=.30, passo=.06); F.chapa(cheio, '#2b5286', .8, cobre=.35, passo=.05); y = np.linspace(h, 0, F.ny)[:, None]; F.c *= np.clip(.78 + .30 * np.exp(-((y - 2.0) / 1.1) ** 2), 0, 1.1)[..., None]
+    W = .22; a, b = W, w - W; dentro = np.zeros_like(F.z); dentro[int(W * F.py):-int(W * F.py), int(W * F.px):-int(W * F.px)] = 1; ou = lambda m, k=1.: F.pinta(m * dentro, OURO, k, OURO_ASP, 1)     # (gold stays in its own field: painted over later, it would shine through the red)
     # the ground they sit on: a red band with a run of buds and palmettes
-    b0, b1 = .20, .46; F.chapa(F.faixa(b0, b1), VERM, 0, vario=.2); n = 10; u = (w - .4) / n
-    for par, cor in ((0, '#efe2c8'), (1, '#e0b878')): F.chapa(F.mascara(lambda c, p: [mo.palmeta(c, p, .2 + (i + .5) * u, b0 + .052, .165, 7, 0, 2.3, 1., .19, par) if i % 2 == 0 else mo.lotus(c, p, .2 + (i + .5) * u, b0 + .040, .165, 0, par) for i in range(n)]), cor, .8)
-    ou(F.mascara(lambda c, p: [mo.palmeta(c, p, .2 + (i + .5) * u, b0 + .052, .165, 7, 0, 2.3, 1., .19, 2) for i in range(0, n, 2)])); ou(np.maximum(F.faixa(b0 - .002, b0 + .014), F.faixa(b1 - .014, b1 + .004)))
-    _palma(F, Q, w / 2, b1 + .03, 1.78, 1.02)
-    pose = dict(ergue=44, pf=((44, 96, 100, 128), (-40, -2, 4, 80)), ph=((96, -52, 78, 88), (90, -56, 74, 88))); e = .735
-    for vira, xg, sd in ((False, .80, 3), (True, w - .80, 5)):
-        G = fg.molda(fg.felino(pose, 'grifo', 'alta', boca=.45, olha=.02 if not vira else -.03, seed=sd, cauda=1), F.px * e); pes = G.y0 + (G.m.shape[0] - 1 - np.nonzero(G.m.any(1))[0][-1]) / G.px; yg = b1 + .004 - pes * e  # (seated on the band by the lowest of its paws)
-        Q.por(G, xg, yg, e, GRIFO, linha='#2a1a18', larg=.0095, macio=.006, mistura=.16, traco=.26, degraus=(.34, .66), vira=vira, dentro=1.05)
-        pe = {k: (v[:, ::-1] if vira else v) for k, v in G.tags.items()}; H, W = G.h.shape; x0 = -(G.x0 + W / G.px) if vira else G.x0; ix, iy = int(round((xg + x0 * e) * F.px)), F.ny - int(round((yg + G.y0 * e) * F.py)) - H
-        for t in ('crista', 'bico', 'asa-braco'):  # (leaf of gold along what the light would touch)
-            if t in pe:
-                M_ = np.zeros_like(F.z); j0, j1, i0, i1 = max(0, -iy), min(H, F.ny - iy), max(0, -ix), min(W, F.nx - ix); M_[iy + j0:iy + j1, ix + i0:ix + i1] = pe[t][j0:j1, i0:i1]; b = M_ * (1 - borra(M_, .008 * F.px, False, False)) * 2.2 if t != 'bico' else M_; ou(np.clip(b, 0, 1) * (np.clip(.72 + F.pincel(.02, .8) * .6, 0, 1)))
+    b0, b1 = W, .48; F.chapa(F.faixa(b0, b1) * dentro, VERM, 0, vario=.2); n = 9; u = (b - a) / n
+    for par, cor in ((0, '#efe2c8'), (1, '#e0b878')): F.chapa(F.mascara(lambda c, p: [mo.palmeta(c, p, a + (i + .5) * u, b0 + .058, .155, 7, 0, 2.3, 1., .19, par) if i % 2 == 0 else mo.lotus(c, p, a + (i + .5) * u, b0 + .046, .155, 0, par) for i in range(n)]), cor, .8)
+    ou(F.mascara(lambda c, p: [mo.palmeta(c, p, a + (i + .5) * u, b0 + .058, .165, 7, 0, 2.3, 1., .19, 2) for i in range(0, n, 2)])); ou(np.maximum(F.faixa(b0, b0 + .016), F.faixa(b1 - .016, b1 + .004)))
+    _palma(F, Q, w / 2, b1 + .02, 1.86, .98); e = .635
+    for vira, xg, sd in ((False, .855, 3), (True, w - .855, 5)): _oiro(F, Q, _grifo(F, Q, xg, b1, e, vira, sd))
     # a garland hung in two swags above, stars of leaf in the field
-    for x0, x1 in ((.21, 1.5), (1.5, 2.79)):
-        for parte, cor in ((0, '#4f6b40'), (1, '#86975a'), (2, '#c98a3c'), (3, '#b5583f')): m = F.mascara(lambda c, p: mo.guirlanda(c, p, x0, x1, 3.16, .27, .12, parte, np.random.default_rng(5))); F.chapa(m, cor, .9, vario=.3); F.sombra(m, '#26331f' if parte < 2 else '#6a2f20', .6, .008)
-    for x_, y_, R in ((.46, 2.52, .075), (2.54, 2.52, .075), (.33, 2.17, .050), (2.67, 2.17, .050), (1.5, 2.88, .080)):
+    for x0, x1 in ((a + .01, w / 2), (w / 2, b - .01)):
+        for parte, cor in ((0, '#4f6b40'), (1, '#86975a'), (2, '#c98a3c'), (3, '#b5583f')): m = F.mascara(lambda c, p: mo.guirlanda(c, p, x0, x1, 3.12, .25, .12, parte, np.random.default_rng(5))); F.chapa(m, cor, .9, vario=.3); F.sombra(m, '#26331f' if parte < 2 else '#6a2f20', .6, .008)
+    for x_, y_, R in ((.80, 2.60, .060), (w - .80, 2.60, .060), (w / 2, 2.88, .085), (1.17, 2.66, .040), (w - 1.17, 2.66, .040)):
         for par, cor in ((0, '#efe2c8'), (1, '#c0654a')): F.chapa(F.mascara(lambda c, p: mo.roseta(c, p, x_, y_, R, 8, .2, par)), cor, .5)
         ou(F.mascara(lambda c, p: mo.roseta(c, p, x_, y_, R, 8, .2, 2)))
-    # the frame: gold, a red band with a running spiral, gold and beads
-    d = np.minimum.outer(np.minimum(np.arange(F.ny) + .5, F.ny - np.arange(F.ny) - .5) / F.py, np.minimum(np.arange(F.nx) + .5, F.nx - np.arange(F.nx) - .5) / F.px); faixa_ = lambda a, b: ((d >= a) & (d < b)).astype(np.float32); F.chapa(faixa_(0, .19), VERM, .8, vario=.22)
-    def volta(desenha):
-        def f(c, p):
-            for i in range(4): L = w if i % 2 == 0 else h; c.save(); c.translate(w / 2, h / 2); c.rotate(90 * i); c.translate(-L / 2, -(h if i % 2 == 0 else w) / 2); c.clipPath(mo.via([(0, 0), (L, 0), (L - .2, .2), (.2, .2)], True), skia.ClipOp.kIntersect, True); desenha(c, p, L); c.restore()
-        return F.mascara(f)
-    F.chapa(volta(lambda c, p, L: mo.espirais(c, p, L, .052, .142, int(round(L / .165)))), '#f0e6d0', .4); ou(np.maximum(faixa_(.010, .028), faixa_(.164, .186))); ou(volta(lambda c, p, L: [mo.disco(c, p, (j + .5) * L / int(L / .05), .040, .0075) for j in range(int(L / .05))])); q = faixa_(.028, .030) + faixa_(.162, .164) + faixa_(.186, .189); F.c *= (1 - q * .7)[..., None]
-    F.tempo(.55, .30, .10, .8); F.r = np.where(F.m > .5, OURO_ASP + .08, np.clip(F.r, .45, 1)); P.mural('painel-trono', 'painel-trono', (0, 0, 1, 1), (w, h)); return F.assa(raios=(.004, .012))
+    # the frame: gold, a red band with a running spiral, gold and beads; a gilded rose in its own square at each corner
+    X, Y = (np.arange(F.nx) + .5) / F.px, (F.ny - np.arange(F.ny) - .5) / F.py; d = np.minimum.outer(np.minimum(Y, h - Y), np.minimum(X, w - X)); dentro = np.ones_like(F.z); faixa_ = lambda a, b: ((d >= a) & (d < b)).astype(np.float32); F.chapa(faixa_(0, W), VERM, .8, vario=.22, metal=0)
+    F.chapa(volta(F, w, h, W, lambda c, p, L: mo.espirais(c, p, L, .064, .158, int(round(L / .19)))), '#f0e6d0', .4); ou(np.maximum(faixa_(.010, .030), faixa_(W - .034, W - .006))); ou(volta(F, w, h, W, lambda c, p, L: [mo.disco(c, p, (j + .5) * L / int(L / .05), .046, .0076) for j in range(int(L / .05))])); q = faixa_(.030, .033) + faixa_(W - .037, W - .034) + faixa_(W - .006, W); F.c *= (1 - q * .7)[..., None]
+    for x_ in (W / 2, w - W / 2):
+        for y_ in (W / 2, h - W / 2):
+            k = lambda r: ((np.abs(X - x_)[None] < r) & (np.abs(Y - y_)[:, None] < r)).astype(np.float32); F.chapa(k(W / 2 - .032), AZUL, .8, vario=.2, metal=0); ou(k(W / 2 - .032) - k(W / 2 - .046))
+            for par, cor in ((0, '#efe2c8'), (1, '#c0654a')): F.chapa(F.mascara(lambda c, p: mo.roseta(c, p, x_, y_, .058, 8, .2, par)), cor, .5)
+            ou(F.mascara(lambda c, p: mo.roseta(c, p, x_, y_, .058, 8, .2, 2)))
+    F.tempo(.35, .09, .10, .8, pe=.9); F.r = np.where(F.m > .5, OURO_ASP + .08, np.clip(F.r, .45, 1)); P.mural('painel-trono', 'painel-trono', (0, 0, 1, 1), (w, h)); return F.assa(raios=(.004, .012))
 
 
 FAZ = dict(faixas=faixas, friso=friso, bordas=bordas, ortostato=ortostato, reboco=reboco, marmore=piso_marmore, seixo=seixo, caixao=caixao, emblema=emblema, painel=painel, desenho=lambda P: emblema(P, True))
 
-# how each picture is kept: drawn full size on the machine, then the side the hall asks for (planos/vitrine.md §3: 256 px a metre at the eye's height, 512 for the emblem and the throne)
-# colour, relief and ORM each as (WebP quality, how many times its fine grain is thinned first): beside the originals, lit, no eye told them apart, at a quarter of the JPEG's weight (T-2418)
-GUARDA = dict(faixas=dict(heroi=1, a=(66, 1), n=(42, 1), o=(32, 1)), friso=dict(heroi=1, a=(78, 1), n=(55, 1), o=(45, 1)), bordas=dict(a=(48, 1), n=(38, 1.8), o=(30, 1.8)), ortostato=dict(a=(88, 1), n=(86, 1), o=(78, 1)), reboco=dict(a=(84, 1), n=(78, 1), o=(70, 1)), marmore=dict(a=(88, 1), n=(86, 1), o=(78, 1)), caixao=dict(a=(74, 1), n=(45, 1), o=(36, 1)), seixo=dict(a=(60, 1), n=(35, 1.8), o=(28, 1.8)),
-    emblema=dict(heroi=1, a=(46, 1), n=(26, 1.8), o=(18, 1.8)), painel=dict(set='painel-trono', heroi=1, a=(76, 1), n=(55, 1), o=(50, 1)))
-
-
-def guarda(P, nome):
-    """One picture and its names into the pack, from what was kept in DIR."""
-    z = np.load(os.path.join(DIR, nome + '.npz')); k = GUARDA[nome]; s = k.get('set', nome); h, w = z['a'].shape[:2]; fig_ = dict(a=z['a'], n=np.uint8(np.round((z['n'].astype(np.float32) / 127 * .5 + .5) * 255)), o=z['o']); t = dict(w=w, h=h)
-    for c, im in fig_.items():
-        q, fino = k[c]; im = Image.fromarray(im); im = im if fino == 1 else im.resize((int(w / fino), int(h / fino)), Image.LANCZOS).resize((w, h), Image.BICUBIC); t[c] = _uri(im, 'webp', q)
-    if k.get('heroi'): t['heroi'] = 1
-    P.d['tex'][s] = t; print('%-13s %4d x %-4d  cor %4.0f  relevo %4.0f  orm %4.0f KB' % (s, w, h, *(len(t[c]) * .75 / 1024 for c in 'ano')))
-    for tipo, d in json.load(open(os.path.join(DIR, nome + '.json'))).items(): P.d[tipo].update(d)
-
-
-if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]; os.makedirs(DIR, exist_ok=True); todos = [k for k in FAZ if k != 'desenho']; leva = '--grava' in sys.argv or '--pesa' in sys.argv
-    for nome in args or ([k for k in todos if not os.path.exists(os.path.join(DIR, k + '.json'))] if leva else todos):
-        t = time.time(); P = Pacote('grego'); a = FAZ[nome](P); np.savez(os.path.join(DIR, nome + '.npz'), a=np.uint8(np.clip(a[0], 0, 1) * 255 + .5), n=np.int8(np.round(a[1] * 127)), o=np.uint8(np.clip(a[2], 0, 1) * 255 + .5)); json.dump({k: P.d[k] for k in ('trims', 'tiles', 'murais')}, open(os.path.join(DIR, nome + '.json'), 'w')); ver(a, os.path.join(DIR, nome + '.png')); print('%s: %s, %.1f s' % (nome, a[0].shape, time.time() - t))
-    if leva:
-        P = Pacote('grego')
-        for nome in todos: guarda(P, nome)
-        P.grava(sufixo='-2', pasta=None if '--grava' in sys.argv else DIR)
+# how each picture is kept (oficina.guarda): colour, relief, ORM, each (format, quality[, how many times its fine grain is thinned first]).
+# The relief of what is laid in pebbles goes in JPEG 4:4:4, whole: WebP halves two of its three channels, whatever its quality, and with
+# them a quarter of a small stone's steepness — the floor went flat (T-2418)
+w, j = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q))
+GUARDA = dict(faixas=dict(heroi=1, a=w(66), n=w(42), o=w(32)), friso=dict(heroi=1, a=w(78), n=w(55), o=w(45)), bordas=dict(a=w(42), n=j(50), o=w(18, 3)), ortostato=dict(a=w(80), n=w(70), o=w(60)), reboco=dict(a=w(78), n=w(70), o=w(60)), marmore=dict(a=w(80), n=w(70), o=w(60)), caixao=dict(a=w(74), n=w(45), o=w(36)), seixo=dict(a=w(50), n=j(46), o=w(18, 3)),
+    emblema=dict(heroi=1, a=w(36), n=j(38), o=w(14, 4)), painel=dict(set='painel-trono', heroi=1, a=w(76), n=w(55), o=w(50)))
+if __name__ == '__main__': of.banca(FAZ, GUARDA, '-2', extra=('desenho',))

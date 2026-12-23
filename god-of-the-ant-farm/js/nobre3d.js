@@ -23,6 +23,8 @@
 //   · the reflection: N.sonda(o, caixa) each frame a noble hall is
 //     open — the Alta and the Ultra photograph the hall round the eye,
 //     a face of a cube a frame, and its noble things reflect it (D-1191).
+//   · who leaves the 3D says so: N.sai (the R3.stop) — a minute
+//     later the card has its memory back, N.clear, the packs kept.
 //  Each frame: N.frame, from the G.Luz3D.frame (the light of the
 //  insides open, before the picture is drawn).
 //  Only seen: nothing here touches the world nor draws on any
@@ -145,8 +147,20 @@
     t.ra = alvo(true); t.rn = alvo(false); pinta(ren, JUNTA.a, t.ra); pinta(ren, JUNTA.n, t.rn);
     for (const k in X) X[k].dispose(); t.tx = null; t.src = {}; t.a = t.ra.texture; t.n = t.rn.texture; t.st = 'pronto';
   }
+  // (a picture painted here — the map of the realm on the council's table: mapa3d.js, D-1301 —, worn as a pack's set is. q: a, a canvas of its
+  // colours; ouro, the colour in it that is gold leaf — the metal the people has wears it, as every gold of a pack: precioso —; relevo, how deep
+  // its lines lie, dark is low; liso, its roughness. → { mat(o), larga() }, or null while there is no card)
+  const PINTADOS = new Set(); let RISCO = null;
+  N.pintado = function (q) {
+    const ren = R3 && R3.renderer && R3.renderer(); if (!THREE || !ren || !q || !q.a) return null; const w = q.a.width, h = q.a.height;
+    if (!RISCO) { const pars = 'uniform sampler2D tA; uniform vec3 uOu; uniform vec4 uK;\nfloat ouro(vec3 c) { return uK.w * (1.0 - smoothstep(0.045, 0.085, distance(sqrt(c), uOu))); }\nfloat alt(ivec2 p) { return dot(sqrt(texelFetch(tA, clamp(p, ivec2(0), textureSize(tA, 0) - 1), 0).rgb), vec3(0.3, 0.59, 0.11)); }\n'; const u = { tA: { value: null }, uOu: { value: new THREE.Vector3() }, uK: { value: new THREE.Vector4() } };
+      RISCO = { u, a: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); vec3 c = texelFetch(tA, p, 0).rgb; cor = vec4(c, ouro(c)); }', u), n: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); float l = alt(p - ivec2(1, 0)), r = alt(p + ivec2(1, 0)), b = alt(p - ivec2(0, 1)), t = alt(p + ivec2(0, 1)), m = alt(p); vec3 n = normalize(vec3((l - r) * uK.x, (b - t) * uK.x, 1.0)); float ao = clamp(1.0 - uK.x * 0.35 * max(0.0, (l + r + b + t) * 0.25 - m), 0.45, 1.0); cor = vec4(n.xy * 0.5 + 0.5, ao, mix(uK.y, 0.3, ouro(texelFetch(tA, p, 0).rgb))); }', u) }; }
+    const X = new THREE.CanvasTexture(q.a); X.colorSpace = THREE.SRGBColorSpace; X.generateMipmaps = false; X.minFilter = X.magFilter = THREE.LinearFilter; const u = RISCO.u; u.tA.value = X; const c = new THREE.Color(q.ouro || '#000'); u.uOu.value.set(Math.sqrt(c.r), Math.sqrt(c.g), Math.sqrt(c.b)); u.uK.value.set((q.relevo || 0) * w / 1024, q.liso === undefined ? 0.7 : q.liso, 0, q.ouro ? 1 : 0);
+    const alvo = srgb => new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.max(4, R3.Q().aniso || 1), colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace }); const t = { ra: alvo(true), rn: alvo(false), w, h, ms: [] }; pinta(ren, RISCO.a, t.ra); pinta(ren, RISCO.n, t.rn); X.dispose(); u.tA.value = null; t.a = t.ra.texture; t.n = t.rn.texture; PINTADOS.add(t);
+    return { w, h, mat(o) { const m = faz(t, o || {}); m.name = 'nobre:pintado'; t.ms.push(m); return m; }, larga() { t.ra.dispose(); t.rn.dispose(); for (const m of t.ms) m.dispose(); PINTADOS.delete(t); } };
+  };
   // (the bytes the pictures hold on the card, their smaller sizes counted — for the measures and the proof)
-  N.pesa = () => { let s = 0; for (const t of TEX.values()) if (t.st === 'pronto') s += t.w * t.h * 8 * 4 / 3; return Math.round(s); };
+  N.pesa = () => { let s = 0; for (const t of TEX.values()) if (t.st === 'pronto') s += t.w * t.h * 8 * 4 / 3; for (const t of PINTADOS) s += t.w * t.h * 8 * 4 / 3; return Math.round(s); };
   function largaT(key, t) { if (t.st === 'abre') t.st = 'fora'; for (const k in t.src || {}) if (t.st !== 'fora') solta(t.src[k]); if (t.tx) for (const k in t.tx) t.tx[k].dispose(); if (t.ra) t.ra.dispose(); if (t.rn) t.rn.dispose(); TEX.delete(key); }
   function larga(povo, set) { for (const [k, t] of [...TEX]) if (t.povo === povo && (!set || t.set === set)) largaT(k, t); for (const [k, m] of [...MATS]) if (m.userData.povo === povo && (!set || m.userData.set === set)) { m.dispose(); MATS.delete(k); } }
   function largaGeo(povo, nome) { for (const [k, g] of [...GEOS]) if (k.startsWith(povo + '/' + (nome ? nome + '@' : ''))) { g.dispose(); GEOS.delete(k); } }

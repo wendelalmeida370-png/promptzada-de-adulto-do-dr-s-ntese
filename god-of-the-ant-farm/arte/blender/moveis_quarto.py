@@ -66,7 +66,7 @@ def lampadario(style):
         torno(M, 'bronze', [(0.18, 0.035), (0.22, 0.04), (0.26, 0.022), (0.3, 0.016), (h - 0.2, 0.012), (h - 0.17, 0.022), (h - 0.14, 0.014), (h - 0.06, 0.016), (h - 0.03, 0.05), (h - 0.02, 0.11), (h - 0.012, 0.115), (h - 0.012, 0.0001)], seg=10, sharp=60, cap0=True, cap1=False)
         torno(M, 'barro', [(h - 0.012, 0.03), (h + 0.01, 0.06), (h + 0.035, 0.055), (h + 0.04, 0.03), (h + 0.04, 0.0001)], seg=10, sharp=60, cap0=False, cap1=False)
         tubo(M, 'barro', [(0.05, h + 0.025, 0), (0.1, h + 0.03, 0)], 0.013, seg=6, chao=None)
-        M.anchor('tampo', 0, h + 0.04, 0, 0.1, 0.1)
+        M.anchor('tampo', 0, h + 0.04, 0, 0.1, 0.1); M.anchor('chama', 0.112, h + 0.034, 0, 0, 0) # (the wick, at the nozzle's end: D-1303)
     def nordico(M, w, d, h):
         # (a wooden post on a cross of feet, an iron dish and its pricket at the top for the candle of tallow)
         for a in (0, math.pi / 2):
@@ -74,12 +74,12 @@ def lampadario(style):
             tabua(M, 'madeira2', (-0.2 * c - 0.03 * s, 0, -0.2 * s - 0.03 * c), (0.2 * c + 0.03 * s, 0.07, 0.2 * s + 0.03 * c), grain='x' if a == 0 else 'z', seed=1900)
         poste(M, 'madeira', 0, 0, 0.07, h - 0.06, 0.06, 0.045)
         torno(M, 'ferro', [(h - 0.06, 0.02), (h - 0.05, 0.1), (h - 0.03, 0.105), (h - 0.035, 0.0001)], seg=10, sharp=60, cap0=True, cap1=False)
-        cilindro(M, 'pano', 0, h - 0.035, 0, 0.022, 0.07, seg=8)
+        cilindro(M, 'pano', 0, h - 0.035, 0, 0.022, 0.07, seg=8); M.anchor('chama', 0, h + 0.036, 0, 0, 0)
     def egipcio(M, w, d, h):
         # (a stand of papyrus, painted bands, a bowl lamp of clay on its open capital)
         torno(M, 'madeira2', [(0, 0.17), (0.04, 0.17), (0.06, 0.08), (0.08, 0.06)], seg=12, sharp=60)
         papiro_coluna(M, 'madeira', 0, 0, 0.08, h - 0.05, 0.035)
-        torno(M, 'barro', [(h - 0.05, 0.04), (h - 0.03, 0.09), (h, 0.1), (h, 0.085), (h - 0.025, 0.0001)], seg=12, sharp=60, cap0=False, cap1=False)
+        torno(M, 'barro', [(h - 0.05, 0.04), (h - 0.03, 0.09), (h, 0.1), (h, 0.085), (h - 0.025, 0.0001)], seg=12, sharp=60, cap0=False, cap1=False); M.anchor('chama', 0, h - 0.006, 0, 0, 0) # (the wick floats on the oil)
     def asteca(M, w, d, h):
         # (a brazier of clay on a column of stone: the copal burned in it)
         torno(M, 'pedra', [(0, 0.19), (0.08, 0.19), (0.1, 0.12), (h - 0.3, 0.08), (h - 0.26, 0.12), (h - 0.22, 0.12)], seg=10, sharp=50)

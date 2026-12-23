@@ -173,7 +173,8 @@ if (want('c6')) {
   const rows = [];
   for (const [type, st, n] of [['temple', 'nordico', 4], ['temple', 'nordico', 6], ['temple', 'nordico', 8], ['palacio', 'nordico', 6]]) {
     const P = put(type, st, n), far = F.far(P.b), near = F.near(P.b); const why = [];
-    const stakes = P.Fm.els.filter(e => e.fino && e.k === 'tora'), tips = P.Fm.els.filter(e => e.fino && e.k === 'piramide'), fence = P.Fm.els.filter(e => e.k === 'pano' && e.cor === '#5c4028');
+    // (a stake stands: the lantern's braces and its crossed rafters are thin logs too, T-2498)
+    const stakes = P.Fm.els.filter(e => e.fino && e.k === 'tora' && Math.hypot(e.a[0] - e.b[0], e.a[1] - e.b[1]) < 0.01), tips = P.Fm.els.filter(e => e.fino && e.k === 'piramide'), fence = P.Fm.els.filter(e => e.k === 'pano' && e.cor === '#5c4028');
     if (!stakes.length || tips.length !== stakes.length || !fence.length) why.push(`a forma: ${stakes.length} estacas, ${tips.length} pontas, ${fence.length} panos de tábuas`);
     // (a stake's point: a triangle no wider than a hand and a half, all of it between the points' foot and their tip)
     const ya = Math.min(...tips.map(e => e.y0)), yb = Math.max(...tips.map(e => e.y1));

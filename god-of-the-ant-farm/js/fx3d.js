@@ -213,11 +213,32 @@
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, // (it adds its light and hides a little of what is behind it: seen by day, glowing by night)
       uniforms: { uT: R3.U.time, uFk: PU.uFk, uFogN: PU.uFogN, uFogF: PU.uFogF, uFogC: PU.uFogC, gxGr: PU.gxGr, gxTn: PU.gxTn },
       vertexShader: `attribute float aSeed; uniform float uFogN; uniform float uFogF; varying vec2 vUv; varying float vSeed; varying float vFog;
-        void main() { vUv = uv; vSeed = aSeed; vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; vFog = smoothstep(uFogN, uFogF, -mv.z); }`,
+        void main() { vUv = uv; vSeed = aSeed; vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+          // (a wick's flame, its seed under nought: one card, upright, its face to the eye; the two others shut)
+          if (aSeed < 0.0) { vec4 o = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); vec3 up = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); vec3 rt = normalize(vec3(up.y + 1e-4, -up.x, 0.0));
+            float on = gl_VertexID < 6 ? 1.0 : 0.0; mv = vec4(o.xyz + (rt * (uv.x - 0.5) * length(instanceMatrix[0].xyz) + up * uv.y * length(instanceMatrix[1].xyz)) * on + vec3(0.0, 0.0, 0.012), 1.0); }
+          gl_Position = projectionMatrix * mv; vFog = smoothstep(uFogN, uFogF, -mv.z); }`,
       fragmentShader: `uniform float uT; uniform float uFk; uniform vec3 uFogC; varying vec2 vUv; varying float vSeed; varying float vFog;
         float fh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float fn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(fh(i), fh(i + vec2(1.0, 0.0)), f.x), mix(fh(i + vec2(0.0, 1.0)), fh(i + vec2(1.0, 1.0)), f.x), f.y); }
+        // (the flame of a wick — an oil lamp's, a candle's —: a still drop of light, blue at its foot round the dark of the wick, gold in its
+        // body, its point leaning in the air of the room: D-1303)
+        void pavio() {
+          float s = -vSeed - 1.0, x = vUv.x - 0.5, y = vUv.y;
+          float sw = (fn(vec2(s * 37.0, uT * 0.7)) - 0.5) * 0.34 * y * y + (fn(vec2(s * 91.0, uT * 2.6)) - 0.5) * 0.09 * y;
+          float hw = 0.43 * pow(smoothstep(-0.03, 0.30, y), 0.65) * pow(max(1.0 - smoothstep(0.20, 1.03, y), 0.0), 0.85);
+          float e = abs(x - sw) / max(hw, 1e-3); float a = 1.0 - smoothstep(0.62, 1.0, e); if (a < 0.01) discard;
+          float m = max(1.0 - e * e, 0.0); // (how much of the drop the look goes through)
+          vec3 c = mix(vec3(1.0, 0.33, 0.05), vec3(1.0, 0.74, 0.34), smoothstep(0.0, 0.75, m * (1.2 - 0.45 * y))) * (0.8 + 1.5 * m);
+          c *= 1.0 - 0.6 * exp(-(x * x * 110.0 + (y - 0.09) * (y - 0.09) * 90.0)); float ouro = smoothstep(0.07, 0.30, y);
+          c = mix(vec3(0.05, 0.13, 0.75), c, ouro) * uFk; a *= 0.5 + 0.5 * ouro; c = mix(c, uFogC, vFog * 0.6);
+          gl_FragColor = vec4(c * a, a * (0.35 + 0.5 * m * ouro));
+        }
         void main() {
+          if (vSeed < 0.0) { pavio();
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+            return; }
           float x = vUv.x - 0.5, y = vUv.y, t = uT * 2.4 + vSeed * 31.0;
           // (the noise rising through it, at two sizes; the tongue swaying more toward its tip, widest a little above its foot, to a point)
           float n = fn(vec2(x * 3.5 + vSeed * 7.0, y * 2.6 - t)) * 0.65 + fn(vec2(x * 8.0 - vSeed * 3.0, y * 5.5 - t * 1.6)) * 0.35;
@@ -242,6 +263,12 @@
   function tongue(n, X, Y, Z, w, h, seed, core) {
     M.a.makeRotationY(seed * TAU); M.a.scale(M.v.set(w, h, w)); M.a.setPosition(X, Y, Z); flame.setMatrixAt(n, M.a); fSeed[n] = seed;
     if (core) { M.a.makeScale(w * 0.42, h * 0.55, w * 0.42); M.a.setPosition(X, Y, Z); glow.setMatrixAt(n, M.a); } else glow.setMatrixAt(n, M.z);
+  }
+  // (the flame of a wick, its foot at the place given: k, its size — G.Luz3D.LAMPS's chama —; it breathes slowly, and once in a while the
+  // air of the room makes it shiver — D-1303)
+  function pavio(n, X, Y, Z, k, seed, t) {
+    const s = G.hash(seed * 11 + 3), q = (t * 0.11 + s * 9) % 1, tr = q < 0.05 ? Math.sin(q * 20 * Math.PI) * Math.sin(q * 260) * 0.16 : 0; const h = 0.5 * k * (1 + Math.sin(t * 1.7 + s * 40) * 0.045 + Math.sin(t * 5.9 + s * 90) * 0.02 + tr);
+    M.a.makeScale(0.2 * k, h, 0.2 * k); M.a.setPosition(X, Y, Z); flame.setMatrixAt(n, M.a); fSeed[n] = -1 - s * 0.999; glow.setMatrixAt(n, M.z); return h;
   }
   // (a wide fire — a basin of burning wood, a hearth one walks round: G.Luz3D.LEITO, D-1247 —: its bed of embers, coals of the size of a fist
   // glowing between them, breathing, dark and ashen on their backs, and its tongues over it, each where its seed says, tall at the heart)
@@ -473,7 +500,7 @@
     if (!flame || !focus) return; mats();
     const S = G.S; const L = G.Space.TILE, H = G.Space.HM; const t = performance.now() / 1000;
     // ---- fire: the burning tiles near the eye
-    let n = 0, best = 0, bx = 0, by = 0, bz = 0, bi = -1; const src = []; hN = 0; const Fg = G.Fogo3D, exp = R3.renderer().toneMappingExposure; if (Fg) { Fg.comeca(); PU.uFk.value = Fg.claro(exp); glow.material.color.setHex(0xffd27a).multiplyScalar(PU.uFk.value); }
+    let n = 0, best = 0, bx = 0, by = 0, bz = 0, bi = -1; const src = [], olho = R3.camera().position; hN = 0; const Fg = G.Fogo3D, exp = R3.renderer().toneMappingExposure; if (Fg) { Fg.comeca(); PU.uFk.value = Fg.claro(exp); glow.material.color.setHex(0xffd27a).multiplyScalar(PU.uFk.value); }
     const near2 = (X, Z) => (X - focus.X) ** 2 + (Z - focus.Z) ** 2;
     const x0 = Math.floor(focus.X / L), y0 = Math.floor(focus.Z / L), R = 16;
     if (G.Nature && G.Nature.fireSet && G.Nature.fireSet.size) {
@@ -498,7 +525,7 @@
     for (const b of S.buildings.values()) {
       if (nightK > 0.05 && b.built && F3.doorLit(b)) { const X = (b.x + b.w / 2) * L, Z = (b.y + b.h / 2) * L; const d2 = near2(X, Z); if (d2 < 2100) { const dr = G.Vg.door(b); const DX = dr[0] * L, DZ = dr[1] * L; const k = LIT[b.type] * nightK; src.push([2.6 * k / (1 + near2(DX, DZ) / 70), 'w' + b.id, DX + (DX - X) * 0.08, W.hAt(dr[0], dr[1]) * H + 1.7, DZ + (DZ - Z) * 0.08, 2.6 * k, 11, HEARTH, 0.03, 0, b.id]);
         // (and its lit windows, where the drawing of the houses says they are: [X, Y, Z, out x, out z] of each pane)
-        const ps = G.Build3D && G.Build3D.lamps && G.Build3D.lamps.get(b.id); if (ps) for (let q = 0; q < ps.length && q < 8; q++) { const p = ps[q]; src.push([0.9 * k / (1 + near2(p[0], p[2]) / 40), 'p' + b.id + ':' + q, p[0] + p[3] * 0.35, p[1], p[2] + p[4] * 0.35, 0.9 * k, 7, HEARTH, 0.02, 0, b.id]); halo(p[0] + p[3] * 0.08, p[1], p[2] + p[4] * 0.08, 1.1, 0.28 * k, b.id * 13 + q); } } }
+        const ps = G.Build3D && G.Build3D.lamps && G.Build3D.lamps.get(b.id); if (ps) for (let q = 0; q < ps.length && q < 8; q++) { const p = ps[q]; src.push([0.9 * k / (1 + near2(p[0], p[2]) / 40), 'p' + b.id + ':' + q, p[0] + p[3] * 0.35, p[1], p[2] + p[4] * 0.35, 0.9 * k, 7, HEARTH, 0.02, 0, b.id]); const fora = (olho.x - p[0]) * p[3] + (olho.z - p[2]) * p[4]; if (fora > 0) halo(p[0] + p[3] * 0.08, p[1], p[2] + p[4] * 0.08, 1.1, 0.28 * k * Math.min(1, fora), b.id * 13 + q); } } } // (the glow is what the street sees of a lit window: from in the room it hung in the middle of the night, a ball of light — L-2606)
       if (b.type !== 'campfire' || !b.built || n >= MAXF - 2 || (G.Atmos && !G.Atmos.fire(b))) continue; const X = (b.x + b.w / 2) * L, Z = (b.y + b.h / 2) * L; if ((X - focus.X) ** 2 + (Z - focus.Z) ** 2 > 3600) continue;
       const gY = W.hAt(b.x + b.w / 2, b.y + b.h / 2) * H + 0.55;
       // (four tongues: the tall one in the middle with the core, three lower round it — each trembling, now taller, now shorter)
@@ -516,7 +543,7 @@
     // (the bowls that burn by a palace's door at night — Fachada3D.flames, D-1285 —: a bed of embers and its tongues, sparks, a thread of
     // smoke, and one light that reaches the front over them)
     embN = 0; for (const q of (G.Fachada3D && G.Fachada3D.flames) || []) { if (n >= MAXF - 12) break; const { x, y, z, lt } = q; n = leito(n, x, y, z, lt, q.seed, t);
-      src.push([13 / (1 + near2(x, z) / 300), q.key, x, y + lt.alto, z, 13, 25, FIRE, 0.12]);
+      src.push([13 / (1 + near2(x, z) / 300), q.key, x, y + lt.alto, z, 5, 28, FIRE, 0.12, 0, 0, 1.25, lt.r]); // (it falls as a wide fire's does: by the square of the way it burnt the near columns yellow and never reached the pediment — L-2601)
       for (let k = every('es' + q.key, 3.2, rdt); k > 0; k--) spawn(PG, { x: x + G.vrr(-0.5, 0.5) * lt.r, y: y + lt.alto * 0.4, z: z + G.vrr(-0.5, 0.5) * lt.r, vx: G.vrr(-0.25, 0.25), vy: G.vrr(1.2, 2.6), vz: G.vrr(-0.25, 0.25), life: G.vrr(0.8, 1.7), s0: 0.07, s1: 0.02, c: [1, 0.68, 0.28], a: 1, sh: 1, drag: 0.5, wob: 1 });
       for (let k = every('ek' + q.key, 0.7, rdt); k > 0; k--) spawn(PA, { x, y: y + lt.alto * 1.1, z, vy: G.vrr(0.9, 1.5), life: G.vrr(2.4, 3.8), s0: 0.25, s1: 1.5, c: [0.55, 0.53, 0.52], a: 0.16, drag: 0.4, fade: 1 }); }
     // (the small flames the others hand over: torches and lanterns in people's hands, the lamps of carts and taverns, the
@@ -536,8 +563,12 @@
         src.push([8 * lt.alto / (1 + near2(q[0], q[2]) / 40) * (q[4] === inB ? 6 : 1), q[5], q[0], Y + lt.alto * 0.5, q[2], lt.real, 18, so.cor, so.tremor, q[4], 0, lt.queda, G.clamp(lt.r || Math.min(lt.w, lt.d) * 0.4, 0.12, 0.5)]); // (and how wide it is: the shade it throws, ceu3d.js)
         if (G.VR() < rdt * 2.2 * lt.alto) { const a = G.vrr(0, TAU), r = Math.min(lt.w, lt.d) * 0.4 * G.VR(); spawn(PG, { x: q[0] + Math.cos(a) * r, y: Y + lt.alto * 0.4, z: q[2] + Math.sin(a) * r, vx: G.vrr(-0.2, 0.2), vy: G.vrr(0.9, 1.9), vz: G.vrr(-0.2, 0.2), life: G.vrr(0.6, 1.3), s0: 0.05, s1: 0.015, c: [1, 0.66, 0.26], a: 1, sh: 1, drag: 0.5, wob: 1 }); }
         continue; }
-      tongue(n, q[0], q[1], q[2], 0.26 * k, 0.55 * k * fl, G.hash(ti * 13 + 5), true); n++; F3.torches++;
-      halo(q[0], q[1] + 0.18 * k, q[2], 1.5 * k, 0.75, ti);
+      // (an oil lamp's, a candle's: the drop of light of a wick, one on every wick its model has — q[6], D-1303 —, and one soft glow round
+      // them; any other, a tongue)
+      if (ls && (ls.kind === 'vela' || ls.kind === 'lamparina')) { const B = q[6] || [q], sd = G.hash(q[5].length * 31 + Math.round(q[0] * 8) * 7 + Math.round(q[2] * 8)) * 1e4 | 0; let hx = 0, hy = 0, hz = 0, m = 0;
+        for (const w of B) { if (n >= MAXF) break; hy += w[1] + pavio(n, w[0], w[1], w[2], k, sd + m, t) * 0.45; hx += w[0]; hz += w[2]; n++; m++; } F3.torches++; if (m) halo(hx / m, hy / m, hz / m, k * (2.6 + Math.min(m, 6) * 0.5), 0.5, ti); }
+      else { tongue(n, q[0], q[1], q[2], 0.26 * k, 0.55 * k * fl, G.hash(ti * 13 + 5), true); n++; F3.torches++;
+        halo(q[0], q[1] + 0.18 * k, q[2], 1.5 * k, 0.75, ti); }
       // (a flame of an inside — Build3D's: its building and its own key —: the strongest lights go first to the room the body is in)
       // (its real light the colour and the flicker of what burns in it — the decoration's lamp of each people, the torch of ocote, the
       // brazier: its source's, G.Luz3D.LAMPS (D-1012) —; a fire's, the hearth's)
@@ -692,15 +723,17 @@
     leafT -= dt; if (leafT <= 0) { leafT = 2; leafList(focus); }
     if (leaves.length) for (let k = every('leaf', (1.2 + ws * 5) * Math.min(1, leaves.length / 8), dt); k > 0; k--) { const tr = G.vpick(leaves); const au = G.VR() < 0.25 ? G.VR() * 0.6 : 0;
       spawn(PA, { x: tr[0] + G.vrr(-tr[3], tr[3]), y: tr[1] + G.vrr(-1, 1), z: tr[2] + G.vrr(-tr[3], tr[3]), vx: wx * 0.5, vy: -G.vrr(0.5, 0.9), vz: wz * 0.5, life: G.vrr(5, 8), s0: 0.17, s1: 0.17, c: [G.lerp(tr[4][0], 0.86, au), G.lerp(tr[4][1], 0.56, au), G.lerp(tr[4][2], 0.2, au)], a: 1, sh: 2, drag: 1.2, wob: 1.6 }); }
-    // fireflies over the land on warm, dry nights
+    // fireflies over the land on warm, dry nights (in the open: one born on a lot flew about the throne hall — L-2603)
+    const cheio = (x, y) => { for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if (W.inb(x + a, y + b) && W.blocked((y + b) * G.N + x + a)) return true; return false; };
     const fi = W.idx(G.clamp(Math.floor(focus.X / L), 0, G.N - 1), G.clamp(Math.floor(focus.Z / L), 0, G.N - 1));
-    if (night > 0.6 && !(w.rain > 0.1) && S.temp && S.temp[fi] / 255 > 0.36) for (let k = every('ff', 3.4, dt); k > 0; k--) { const X = focus.X + G.vrr(-14, 14), Z = focus.Z + G.vrr(-14, 14); const x = Math.floor(X / L), y = Math.floor(Z / L); if (!W.inb(x, y) || S.type[y * G.N + x] <= G.T.RIVER) continue;
+    if (night > 0.6 && !(w.rain > 0.1) && S.temp && S.temp[fi] / 255 > 0.36) for (let k = every('ff', 3.4, dt); k > 0; k--) { const X = focus.X + G.vrr(-14, 14), Z = focus.Z + G.vrr(-14, 14); const x = Math.floor(X / L), y = Math.floor(Z / L); if (!W.inb(x, y) || S.type[y * G.N + x] <= G.T.RIVER || cheio(x, y)) continue;
       spawn(PG, { x: X, y: W.hAt(X / L, Z / L) * H + G.vrr(0.4, 1.8), z: Z, vx: G.vrr(-0.3, 0.3), vy: G.vrr(-0.08, 0.08), vz: G.vrr(-0.3, 0.3), life: G.vrr(6, 10), s0: 0.13, s1: 0.13, c: [0.78, 1, 0.38], a: 1, sh: 1, wob: 0.8, fade: 1 }); }
     // (the rain clouds of the world are the sky's: ceu3d.js draws each where the world has it, as a cloud with its curtain of rain — 21d)
     // rain: drops striking the ground, rings on the water (snow falls soft: nothing)
     const rain = Math.max(w.rain || 0, G.Nature && G.Nature.rainAt ? G.Nature.rainAt(focus.X / L, focus.Z / L) : 0);
     if (rain > 0.15 && snowAt(fi) < 0.3) for (let k = every('rn', rain * 60, dt); k > 0; k--) { const X = focus.X + G.vrr(-14, 14), Z = focus.Z + G.vrr(-14, 14); const x = Math.floor(X / L), y = Math.floor(Z / L); if (!W.inb(x, y)) continue; const i = y * G.N + x;
       if (S.type[i] <= G.T.RIVER) ripple(X, (S.type[i] === G.T.RIVER ? S.wl[i] : G.SEA) * H + 0.06, Z, 0.8);
+      else if (W.blocked(i)) continue; // (no drop strikes the ground under a building)
       else spawn(PA, { x: X, y: W.hAt(X / L, Z / L) * H + 0.05, z: Z, vy: 0.8, life: 0.25, s0: 0.12, s1: 0.03, c: [0.85, 0.9, 0.95], a: 0.7, sh: 1, grav: 6 }); }
   }
 

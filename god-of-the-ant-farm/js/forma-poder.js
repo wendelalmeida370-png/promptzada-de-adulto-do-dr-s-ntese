@@ -426,8 +426,9 @@
     }
     // (the pylon's lintel over its gate, between the towers)
     if (R.towers) { const [a, b] = R.towers; els.push(bloco([a[2], a[1], b[0], a[3]], r2(Hp + (big ? 9.0 : 7.4)), r2(Hp + (big ? 10.6 : 8.6)), WALL, { mat: 'parede' })); }
-    // the flags on the wing of state's roof
-    els.push({ k: 'bandeira', p: [r2(L / 2), r2(B[1] + 1.0), r2(roofTop)], h: 5, cor: NO ? '#a23c2a' : EG ? '#e8b83a' : AZ ? '#2fae8f' : 'acc2' });
+    // the flags on the wing of state's roof (its pole goes down through the slope to the eave's height — desce: by the back eave the roof is far
+    // under its ridge, and a pole that began at the ridge's height hung in the air — L-2602)
+    els.push({ k: 'bandeira', p: [r2(L / 2), r2(B[1] + 1.0), r2(roofTop)], h: 5, desce: r2(Math.max(0, roofTop - eave)), cor: NO ? '#a23c2a' : EG ? '#e8b83a' : AZ ? '#2fae8f' : 'acc2' });
     return els;
   }
   const palaceForm = st => (L, n) => { const R = risco(st, n); return { els: palaceEls(R), door: R.doorD || { u: R.gate.u, w: R.gate.w, y0: R.Hp, y1: r2(R.Hp + 2.6) } }; };

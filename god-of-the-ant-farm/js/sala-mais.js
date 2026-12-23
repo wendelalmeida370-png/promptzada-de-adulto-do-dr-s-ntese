@@ -50,7 +50,7 @@
     const deitado = K.modelo;
     K.modelo = function (nome, q) {
       if (!q || !q.m) return deitado(nome, q); if (!deitado(nome, Object.assign({}, q, { p: [0, 0, 0], ry: 0, k: 1 }))) return false;
-      const I = ob.inst.get(nome + '|' + (q.corte === undefined ? 'trama' : q.corte) + '|' + (q.lod === undefined ? '' : q.lod)); I.list[I.list.length - 1].m = q.m; return true;
+      const I = ob.inst.get(nome + '|' + (q.corte === undefined ? 'trama' : q.corte) + '|' + (q.lod === undefined ? '' : q.lod) + (q.sombra === false ? '|s' : '')); I.list[I.list.length - 1].m = q.m; return true;
     };
     // (its matrix: standing at p, its front (+Z) toward z, its head (+Y) as near y as it goes, k times its size)
     K.posto = function (p, q) { q = q || {}; const z = un(q.z || [0, 0, 1]); let x = cruz(q.y || [0, 1, 0], z); if (Math.hypot(...x) < 1e-4) x = cruz([0, 0, 1], z); x = un(x); const y = cruz(z, x), k = q.k === undefined ? [1, 1, 1] : Array.isArray(q.k) ? q.k : [q.k, q.k, q.k];

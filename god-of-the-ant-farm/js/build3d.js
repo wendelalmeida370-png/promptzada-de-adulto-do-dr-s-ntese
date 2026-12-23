@@ -606,7 +606,7 @@ float m3scale(float p) {
     g.ao = () => lo; // (its walls darken toward the ground)
     // (and the grime of its years where nobody cares for the walls, a little darker: G.Atmos.wear)
     const worn = b.built ? wornBy(b) : null; const hvw = [-1, -1];
-    const P = palOf(b); const hurt = b.maxHp ? G.clamp(b.hp / b.maxHp, 0, 1) : 1; const soot = (hurt < 0.6 ? 0.55 + hurt * 0.75 : 1) * (worn ? 1 - worn.grime * 0.12 : 1);
+    const P = palOf(b); const hurt = inteiro(b); const soot = B3.fuligem(b) * (worn ? 1 - worn.grime * 0.12 : 1);
     const c = cc => (soot < 1 ? (typeof cc === 'function' ? (X, Y, Z, a, b2, d2) => dim(cc(X, Y, Z, a, b2, d2), soot) : dim(cc, soot)) : cc);
     const K = {
       g, b, P, L, x0, z0, w, d, y0, lo, hi, st: styleOf(b), cx: x0 + w / 2, cz: z0 + d / 2, c, built: b.built, prog: b.built ? 1 : G.clamp(b.progress || 0, 0, 1), hurt,
@@ -1002,6 +1002,10 @@ float m3scale(float p) {
   // G.Atmos.wear (D-165), each house a little its own by its id; a monument drawn by its form keeps the id's, as it always
   // had. Every other number is the id's)
   const hv0 = (b, k) => G.hash(b.id * 7919 + k * 104729 + 13);
+  // (how whole a building is, 0 to 1, and the soot of one badly hurt — the same factor on its plain drawing and on its people's art over it:
+  // js/fachada3d.js, D-1235)
+  const inteiro = b => (b.maxHp ? G.clamp(b.hp / b.maxHp, 0, 1) : 1);
+  B3.fuligem = b => { const h = inteiro(b); return h < 0.6 ? 0.55 + h * 0.75 : 1; };
   const wornBy = b => (G.Atmos && G.Atmos.wear && !formOf(b) ? G.Atmos.wear(b) : null);
   const hvOf = (b, k) => { if (k !== 3 && k !== 4) return hv0(b, k); const w = wornBy(b); return w ? G.clamp((k === 3 ? w.age : w.damp) * 0.75 + hv0(b, k) * 0.25, 0, 1) : hv0(b, k); };
   // (on a square lot a timber house of the north turns its ridge along the wall with its door — the door in the long side,
@@ -2270,7 +2274,7 @@ float m3scale(float p) {
     placa(K, e, X) { const v = e.v + 0.03; K.as('slab', () => K.quad(X.pt(e.u - e.w / 2, v, e.y0), X.pt(e.u + e.w / 2, v, e.y0), X.pt(e.u + e.w / 2, v, e.y1), X.pt(e.u - e.w / 2, v, e.y1), X.col(e.cor), [X.front[0], 0, X.front[1]])); },
     // a flag: its pole, and the pennant at its top out to the right of one who faces the front, seen from both sides
     bandeira(K, e, X) {
-      const a = X.pt(e.p[0], e.p[1], e.p[2] <= 0.001 ? X.foot(0) + X.lift : e.p[2]), b = X.pt(e.p[0], e.p[1], e.p[2] + e.h); K.as('beam', () => K.log(a, b, 0.05, '#5a3c22'));
+      const a = X.pt(e.p[0], e.p[1], e.p[2] <= 0.001 ? X.foot(0) + X.lift : e.p[2] - (e.desce || 0)), b = X.pt(e.p[0], e.p[1], e.p[2] + e.h); K.as('beam', () => K.log(a, b, 0.05, '#5a3c22'));
       const ac = [X.across[0], 0, X.across[1]], fr = [X.front[0], 0, X.front[1]]; const t = [b[0], b[1] - 0.04, b[2]]; const w = 1.25, hh = 1.0;
       const A = t, B = [t[0] + ac[0] * w, t[1] - hh / 2, t[2] + ac[2] * w], C = [t[0], t[1] - hh, t[2]];
       K.as('linen', () => { K.tri(A, B, C, X.col(e.cor), fr); K.tri(A, C, B, X.col(e.cor), [-fr[0], 0, -fr[2]]); });
@@ -3365,6 +3369,7 @@ float m3scale(float p) {
   const ICEIL = [168, 134, 96]; // (the boards of a ceiling: a paler wood than the walls' and the furniture's — the planes of a room part, D-703) // (the god's image and the chief's seat; a prayer mat; the water of a pool, a tub, a fountain)
   const UP = [0, 1, 0], DOWN = [0, -1, 0];
   const FLOOR_UP = 0.012; // (a floor a hair over the plinth's top it lies on: the two faces never fight)
+  const PANE = 0.024; // (half what a window's pane takes of its wall's middle: the inside's half of the opening starts that far past it)
   // (what a storey's floor is: boards over a room below and in a loft, flags in the stone towns, beaten earth on the ground)
   // (D-703: the beaten earth of a house swept smooth — no more the ploughed land's clods, stretched —, the boards over a room, the
   // fired tiles, the flags of the halls without the street's grass in their joints, the Roman's mosaic where a house shows its
@@ -3480,8 +3485,9 @@ float m3scale(float p) {
       // (the reveals: the opening's sides through the wall, its sill, its lintel — a door's threshold a board on the floor)
       for (const h of holes) {
         const h0 = G.clamp(h.at - h.w / 2, 0, L), h1 = G.clamp(h.at + h.w / 2, 0, L), ya = h.sill, yb = Math.min(H, h.sill + h.h);
-        // (a window's from the pane in the wall's middle to the room — the outside has the rest; a door's and an arch's through)
-        const o0 = h.kind === 'janela' ? 0 : -sg * t / 2, o1 = sg * t / 2;
+        // (a window's from the pane in the wall's middle to the room — the outside has the rest; a door's and an arch's through. A hair past
+        // the middle: what puts the pane aside — B3.cuts — takes as much of the outside's half with it, and the sky came in between: L-2604)
+        const o0 = h.kind === 'janela' ? -sg * PANE : -sg * t / 2, o1 = sg * t / 2;
         K.quad(P(h0, ya, o0), P(h0, ya, o1), P(h0, yb, o1), P(h0, yb, o0), col, [tx, 0, tz]); K.quad(P(h1, ya, o0), P(h1, ya, o1), P(h1, yb, o1), P(h1, yb, o0), col, [-tx, 0, -tz]);
         if (yb < H) K.quad(P(h0, yb, o0), P(h1, yb, o0), P(h1, yb, o1), P(h0, yb, o1), col, DOWN);
         if (ya > 0) K.quad(P(h0, ya, o0), P(h1, ya, o0), P(h1, ya, o1), P(h0, ya, o1), col, UP);
@@ -5128,7 +5134,7 @@ float m3scale(float p) {
       const cx = w.a[0] + tx * h.at, cz = w.a[1] + tz * h.at;
       // (a window: only the dark of the room the outside shows in it from afar, at the wall's middle — its reveals and its dress
       // stay: the opening is open, the room and the street seen through it, D-704)
-      if (h.kind === 'janela') { if (RF && formWall(b, S, w)) continue; const hw = h.w / 2 + 0.004, th = 0.022, y0 = l.y + (h.sill || 0) - 0.004, y1 = l.y + (h.sill || 0) + h.h + 0.004;
+      if (h.kind === 'janela') { if (RF && formWall(b, S, w)) continue; const hw = h.w / 2 + 0.004, th = PANE - 0.002, y0 = l.y + (h.sill || 0) - 0.004, y1 = l.y + (h.sill || 0) + h.h + 0.004;
         out.push(along ? [X0 + cx - hw, Y0 + y0, Z0 + cz - th, X0 + cx + hw, Y0 + y1, Z0 + cz + th] : [X0 + cx - th, Y0 + y0, Z0 + cz - hw, X0 + cx + th, Y0 + y1, Z0 + cz + hw]); continue; }
       const fw = RF && formWall(b, S, w); if (fw && (h.kind === 'vao' || !gates.some(([gx, gz, gw]) => Math.hypot(cx - gx, cz - gz) < gw / 2 + w.t))) continue;
       // (the painted gate's from a hair over the paving: the form's floor and platform stay)
@@ -5359,7 +5365,15 @@ float m3scale(float p) {
     if (o.homeT !== G.S.clock) { o.homeT = G.S.clock; let n = 0; for (const v of G.S.villagers.values()) if (v.inside === b.id) n++; o.people = n;
       o.src = G.Luz3D ? G.Luz3D.sources(b, o.p) : []; }
     const L = TL(), X0 = b.x * L, Z0 = b.y * L, Y0 = o.out.at[1];
-    for (const s of o.src || []) B3.flames.push([X0 + s.x, Y0 + s.y - (s.fire ? 0.3 : 0.06), Z0 + s.z, s.fire ? 0.45 + s.forca * 0.45 : s.kind === 'vela' ? 0.12 : s.kind === 'lamparina' ? 0.15 : 0.32, b.id, 'i' + b.id + ':' + s.id]); // (a candle's flame and a lamp's, their own size — not a torch's: L-1882)
+    for (const s of o.src || []) B3.flames.push([X0 + s.x, Y0 + s.y - (s.fire ? 0.3 : 0.06), Z0 + s.z, s.fire ? 0.45 + s.forca * 0.45 : s.kind === 'vela' ? 0.12 : s.kind === 'lamparina' ? 0.15 : 0.32, b.id, 'i' + b.id + ':' + s.id, bicosDe(o, s)]); // (a candle's flame and a lamp's, their own size — not a torch's: L-1882)
+  }
+  // (the wicks of a stand of the plan, in the world: the noble model's (Sala3D), the furniture's own (its model's anchor chama), or none told —
+  // the flame at the middle of its top —; found once a reading of the lights: D-1303)
+  function bicosDe(o, s) {
+    if (s.bicos !== undefined) return s.bicos; s.bicos = null; if (s.kind !== 'lamparina' && s.kind !== 'vela') return null; const it = o.p.items.find(q => q.id === s.id); if (!it) return null;
+    if (G.Sala3D && G.Sala3D.owns(o, it)) return (s.bicos = G.Sala3D.bicos ? G.Sala3D.bicos(o, it.id) : null);
+    const MV = G.Movel3D, look = MV && MV.look(o.b); if (!look) return null; const L = TL(), l = o.p.levels.find(q => q.lv === it.lv) || { y: 0 }, c = Math.cos(it.ry || 0), t = Math.sin(it.ry || 0); const X = o.b.x * L + it.x, Y = o.out.at[1] + l.y + (it.y || 0) + FLOOR_UP, Z = o.b.y * L + it.z;
+    const B = MV.anchors(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '').filter(a => a.k === 'chama').map(a => [X + a.x * c + a.z * t, Y + a.y, Z - a.x * t + a.z * c]); return (s.bicos = B.length ? B : null);
   }
   // the openings of the inside the eye is in (D-708), for the town cut by them: [[4 corners [X, Y, Z] round the opening], …] in the
   // world — every window and open way of its outer walls, every door of them standing open, the court open over it —, or null (the eye

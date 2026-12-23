@@ -1,6 +1,6 @@
 // estudio: o estúdio ao vivo da vitrine (planos/vitrine.md §7, D-1230): um navegador que fica aberto com o palco (qa/visual/palco.js)
 // carregado e o corpo num salão, e que tira fotos a pedido em segundos, relendo do disco o que o ateliê mudou — as receitas
-// (js/sala-<povo>.js, js/sala-<povo>-fora.js), o pacote do povo (js/nobre-<povo>*.js), o js/sala3d.js, o js/nobre3d.js e o js/fachada3d.js — sem abrir o jogo
+// (js/sala-<povo>.js, js/sala-<povo>-fora.js), o pacote do povo (js/nobre-<povo>*.js), o js/sala3d.js, o js/nobre3d.js, o js/fachada3d.js e o mapa do conselho (js/mapa3d.js, js/mapa-arte.js) — sem abrir o jogo
 // de novo. Parado, não segura a vaga do qa/navegador.sh nem gasta processador: toma a vaga só enquanto desenha. No máximo três
 // estúdios abertos na máquina (o quarto é recusado; ESTUDIOS=N muda o teto); sem pedido por 60 min, fecha sozinho e devolve a memória.
 //   node qa/visual/estudio.js abre PASTA --mundo PALCO.json [--jogo PASTA_DO_JOGO] [--q media|alta|ultra] [--dorme MIN]
@@ -73,7 +73,7 @@ function PAGINA(G) {
     E.v = 0; espia(); return { pessoas: S().villagers.size, q: R3.q };
   };
   // (what the noble room of each open inside is at: asked of the Sala3D as build3d.js asks it — and one that is never made, its kit not there, not waited for)
-  function espia() { const Sa = G.Sala3D; if (!Sa || Sa.__e) return; Sa.__e = 1; E.salas = new Map(); const due = Sa.due, make = Sa.make; Sa.due = o => { const r = due.call(Sa, o); const q = E.salas.get(o.b.id) || { tries: 0 }; q.o = o; q.due = r; E.salas.set(o.b.id, q); return r; }; Sa.make = o => { const q = E.salas.get(o.b.id); if (q) q.tries++; return make.call(Sa, o); }; }
+  function espia() { const Sa = G.Sala3D; if (!Sa || Sa.__e) return; Sa.__e = 1; E.salas = new Map(); const due = Sa.due, make = Sa.make; Sa.due = o => { const r = due.call(Sa, o); const q = E.salas.get(o.b.id) || { tries: 0 }; if (q.o !== o || (r && !q.due)) q.tries = 0; /* (a hall made anew — another quality — is waited for from the start: T-2404) */ q.o = o; q.due = r; E.salas.set(o.b.id, q); return r; }; Sa.make = o => { const q = E.salas.get(o.b.id); if (q) q.tries++; return make.call(Sa, o); }; }
   function cala() { if (surdo) return; surdo = true; const r = R3.renderer(); if (G.Post3D) { desenho.p = G.Post3D.render; G.Post3D.render = () => true; } else { desenho.r = r.render; r.render = () => { }; } }
   function fala() { if (!surdo) return; surdo = false; const r = R3.renderer(); if (desenho.p) G.Post3D.render = desenho.p; if (desenho.r) r.render = desenho.r; desenho.p = desenho.r = null; }
   // what the workshop changed, run again: the insides open dropped, their pictures given back, the files in the page's own order
@@ -120,7 +120,7 @@ function PAGINA(G) {
       if (!fora) { const o = B3.isOpen(b.id); if (!o) { why = 'o interior não abriu'; return false; } const q = LZ && LZ.state ? LZ.state(b.id) : null; if (LZ && !(q && q.sig && !q.jsig)) { why = 'a luz'; return false; } }
       if (G.Movel3D && G.Movel3D.busy && G.Movel3D.busy()) { why = 'os móveis'; return false; }
       if (N && N.on() && N.FEITOS.includes(povo) && !N.ready(povo)) { why = 'o pacote'; return false; }
-      if (!fora) { const q = E.salas.get(b.id); if (q && q.due && !(q.tries > 40 && !q.o.sala)) { why = 'a sala nobre'; return false; } if (q && q.o && q.o.sala && N && N.sondaPronta && N.nivel() > 1 && !N.sondaPronta(b.id)) { why = 'o reflexo do salão'; return false; } }
+      if (!fora) { const q = E.salas.get(b.id); if (q && q.due && !(q.tries > 40 && !q.o.sala)) { why = 'a sala nobre'; return false; } if (q && q.o && !q.o.salaErro && G.Sala3D.pronta && !G.Sala3D.pronta(b, Sp.planNow(b))) { why = 'a sala nobre'; return false; } /* (made whole is not yet hung: it waits for the furniture made again without its pieces, T-2455) */ if (q && q.o && q.o.sala && N && N.sondaPronta && N.nivel() > 1 && !N.sondaPronta(b.id)) { why = 'o reflexo do salão'; return false; } }
       if (fora && G.Fachada3D && G.Fachada3D.busy && G.Fachada3D.busy()) { why = 'a fachada'; return false; } return true; };
     let firme = 0; try { while (n < max && performance.now() - t0 < 90000) { if (fora && G.Fachada3D && n % 5 === 0 && G.Fachada3D.busy()) S().clock += 0.3; /* (the town's chunks look at themselves by the world's clock, stopped here) */ G.Main.frameFor(33); n++; if (pronto()) { if (++firme >= 4) break; } else { firme = 0; await (why === 'o pacote' || why === 'a sala nobre' ? pausa(12) : tick()); } } } finally { if (LZ) LZ.BUDGET = bu; fala(); }
     return { n, ms: Math.round(performance.now() - t0), falta: why };
@@ -177,7 +177,7 @@ async function fica() {
   if (solta) { solta(); solta = null; }
   // (what the page has of each of the game's files: what changed since is run again — the workshop's —, or said: the game's
   // — by what is written in each, not by its date: the same file in two folders is the same file)
-  const lido = new Map(); const carimbo = (J, f) => { const a = path.join(J, 'js', f); try { const s = fs.statSync(a), k = a + ':' + s.mtimeMs + ':' + s.size; if (!lido.has(k)) lido.set(k, require('crypto').createHash('sha1').update(fs.readFileSync(a)).digest('base64')); return lido.get(k); } catch (e) { return ''; } }; const VIVOS = /^(nobre3d|sala3d|fachada3d|sala-[\w-]+)\.js$/, PACOTE = /^nobre-[\w-]+\.js$/;
+  const lido = new Map(); const carimbo = (J, f) => { const a = path.join(J, 'js', f); try { const s = fs.statSync(a), k = a + ':' + s.mtimeMs + ':' + s.size; if (!lido.has(k)) lido.set(k, require('crypto').createHash('sha1').update(fs.readFileSync(a)).digest('base64')); return lido.get(k); } catch (e) { return ''; } }; const VIVOS = /^(nobre3d|sala3d|fachada3d|mapa3d|mapa-arte|sala-[\w-]+)\.js$/, PACOTE = /^nobre-[\w-]+\.js$/;
   const lista = J => fs.readdirSync(path.join(J, 'js')).filter(f => f.endsWith('.js')); const tem = new Map(lista(JOGO).map(f => [f, carimbo(JOGO, f)]));
   const ordem = J => { const h = fs.readFileSync(path.join(J, 'index.html'), 'utf8'); return [...h.matchAll(/<script src="js\/([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => VIVOS.test(f)); };
   async function rele(L, J) { const mud = lista(J).filter(f => tem.get(f) !== carimbo(J, f)); if (!mud.length) return; const vivos = mud.filter(f => VIVOS.test(f)), pac = mud.filter(f => PACOTE.test(f)), jogo = mud.filter(f => !VIVOS.test(f) && !PACOTE.test(f));
