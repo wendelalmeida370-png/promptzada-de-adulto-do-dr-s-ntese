@@ -303,7 +303,7 @@
     if (leadT <= 0) { leadT = 0.25; const p = G.Avatar.pos(); lead = G.Modes.panel() || v.sleeping || !p ? null : G.Interact.lead(v, p.X, p.Z, lead && lead.op); renderLead(); }
     placeMark();
     // (a machine that cannot keep up: said once, with the way out — the lighter picture in the menu)
-    if (G.Realm.fps && G.Realm.fps < 22 && G.Realm.q !== 'baixa') { slowT += rdt; if (slowT > 8 && !slowSaid) { slowSaid = true; IU.toast(`O 3D está pesado neste computador (${Math.round(G.Realm.fps)} quadros por segundo): no menu (${G.Input3D.label('menu')}) → Gráficos → Leve.`, 7); } } else slowT = 0;
+    if (G.Realm.fps && G.Realm.fps < 22 && G.Realm.q !== 'baixa' && !(G.Realm.given && G.Realm.given() && G.Realm.q !== 'media')) { slowT += rdt; if (slowT > 8 && !slowSaid) { slowSaid = true; IU.toast(`O 3D está pesado neste computador (${Math.round(G.Realm.fps)} quadros por segundo): no menu (${G.Input3D.label('menu')}) → Gráficos → Leve.`, 7); } } else slowT = 0;
     upT -= rdt; if (upT > 0) return; upT = 0.1;
     { const un = !!(G.Cam3D.under && G.Cam3D.under()); if (root._un !== un) { root._un = un; root.classList.toggle('under', un); } } // (under a roof: the news down out of the room's top, D-733)
     // (where one is, as the person can say it: the quarter and the town by name when they know them, else what is seen there)
