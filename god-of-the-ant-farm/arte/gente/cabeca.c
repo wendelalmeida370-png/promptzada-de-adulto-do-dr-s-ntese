@@ -53,12 +53,13 @@ static F linhas(F x0, F y, F z) {
   for (long i = 0; i < NLI; i++) { const Linha *l = LI + i;
     for (int m = 0; m < 2; m++) { if (l->lado == 1 && m) continue; if (l->lado == -1 && !m) continue; if (l->lado == 2 && m) continue; F x = m ? -x0 : x0;
       F dx = x - l->c[0], dy = y - l->c[1], dz = z - l->c[2]; if (dx * dx + dy * dy + dz * dz > l->r * l->r) continue;
-      F best = 1e9, bt = 0; int bj = 0;
-      for (int j = 0; j < l->k - 1; j++) { const F *A = l->p[j], *B = l->p[j + 1]; F ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = x - A[0], vy = y - A[1], vz = z - A[2], t = cl((ux * vx + uy * vy + uz * vz) / (ux * ux + uy * uy + uz * uz), 0, 1); vx -= t * ux; vy -= t * uy; vz -= t * uz; F d = vx * vx + vy * vy + vz * vz; if (d < best) { best = d; bj = j; bt = t; } }
+      F best = 1e9, bt = 0, D2[32], TT[32]; int bj = 0;
+      for (int j = 0; j < l->k - 1; j++) { const F *A = l->p[j], *B = l->p[j + 1]; F ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = x - A[0], vy = y - A[1], vz = z - A[2], t = cl((ux * vx + uy * vy + uz * vz) / (ux * ux + uy * uy + uz * uz), 0, 1); vx -= t * ux; vy -= t * uy; vz -= t * uz; F d = vx * vx + vy * vy + vz * vz; D2[j] = d; TT[j] = t; if (d < best) { best = d; bj = j; bt = t; } }
       const F *A = l->p[bj], *B = l->p[bj + 1], *N = l->n[bj], *M = l->n[bj + 1]; F T[3] = {B[0] - A[0], B[1] - A[1], B[2] - A[2]}, n[3], v[3]; for (int q = 0; q < 3; q++) n[q] = N[q] + (M[q] - N[q]) * bt; F ln = len3(n[0], n[1], n[2]); for (int q = 0; q < 3; q++) n[q] /= ln;
       v[0] = x - A[0] - bt * T[0]; v[1] = y - A[1] - bt * T[1]; v[2] = z - A[2] - bt * T[2]; F h = v[0] * n[0] + v[1] * n[1] + v[2] * n[2]; F w[3] = {v[0] - h * n[0], v[1] - h * n[1], v[2] - h * n[2]}; F d = len3(w[0], w[1], w[2]);
       F g[3] = {n[1] * T[2] - n[2] * T[1], n[2] * T[0] - n[0] * T[2], n[0] * T[1] - n[1] * T[0]}; F sd = (w[0] * g[0] + w[1] * g[1] + w[2] * g[2]) / (len3(g[0], g[1], g[2]) * mx(d, 1e-6f));   /* -1 … 1: which side, and past the ends 0 */
-      F fa = l->a[bj] + (l->a[bj + 1] - l->a[bj]) * bt, fb = l->b[bj] + (l->b[bj + 1] - l->b[bj]) * bt, fora = expf(-h * h / 200.f), e = l->e;
+      /* the strength is read over a stretch of the line and not at its nearest point: at each joint it would stand still, and a roll that dies away would show a fan of steps */
+      F fa = 0, fb = 0, sw = 0, fora = expf(-h * h / 200.f), e = l->e; for (int j = 0; j < l->k - 1; j++) { F q = D2[j] - best; if (q > 40) continue; q = expf(-q / 8.f); sw += q; fa += q * (l->a[j] + (l->a[j + 1] - l->a[j]) * TT[j]); fb += q * (l->b[j] + (l->b[j + 1] - l->b[j]) * TT[j]); } fa /= sw; fb /= sw;
       s -= fa * expf(-(sqrtf(d * d + e * e) - e) / l->wv) * fora;
       if (fb != 0) { F u = d / l->wb, sb = mn(1.15f * sd * (fb > 0 ? 1 : -1), 1); if (sb > 0) s += fabsf(fb) * sb * (1 - expf(-d * d / (l->wt * l->wt))) * expf(-u * u) * fora; } } }
   return s;
@@ -294,7 +295,7 @@ static F campo_(F x, F y, F z, int *mat) {
   { F u = sst(-66, -176, y); if (u > 0) { F a = P(giro) * u, c = cosf(a), s = sinf(a), X = x, Z = z + 30; x = X * c + Z * s; z = -X * s + Z * c - 30; a = P(tomba) * u; c = cosf(a); s = sinf(a); X = x; F Y = y + 118; x = X * c - Y * s; y = X * s + Y * c - 118; } }
 y -= P(ombros_sobem) * sst(-112, -166, y);   /* the shoulders lifted, the neck shortened */
   int m; F d = pele(x, y, z, o, &m, &ox);
-  F h = smin(mechas(o[0], o[1], o[2], 9), manto(o[0], o[1], o[2], ox), 1.2f); if (h < d) m = CABELO; d = smin(d, h, P(cabelo_junta)); if (y < -112) { F de, co; h = pano(x, y, z, &de, &co); if (co > 5) d = mx(d, mn(de + 1.2f, d + .5f * (co - 5)));   /* (under the cloth nothing comes through) */ if (h < d) m = PANO; d = smin(d, h, 1.6f); d = corte_do_busto(x, y, z, d, de); } if (mat) *mat = m; return d * e;
+  F h = smin(mechas(o[0], o[1], o[2], 9), manto(o[0], o[1], o[2], ox), 1.2f); if (h < d) m = CABELO; d = smin(d, h, P(cabelo_junta)); if (y < -112) { F de, co; h = pano(x, y, z, &de, &co); if (co > 5) d = mx(d, mn(de + 1.2f, d + .5f * (co - 5) * (1 - sst(9, 20, de)) * sst(-116, -134, y)));   /* (under the cloth nothing comes through; a chin over the breast is not under it) */ if (h < d) m = PANO; d = smin(d, h, 1.6f); d = corte_do_busto(x, y, z, d, de); } if (mat) *mat = m; return d * e;
 }
 void campo(const F *p, long n, F *d, int *m) {
 #pragma omp parallel for schedule(dynamic, 256) num_threads(2)
