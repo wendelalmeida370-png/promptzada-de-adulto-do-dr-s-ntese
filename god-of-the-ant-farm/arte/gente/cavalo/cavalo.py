@@ -328,6 +328,9 @@ def esculpe(h=.004, pose='repouso', regiao=None, relevos=True, tensao=.010):
     ruim = np.maximum(ruim, beira); n2 = barro.normais(v, f3, 0); a = np.maximum(.85 - w, 0) * (1 - ruim); n = nrm(n2 * (1 - a)[:, None] + n * a[:, None])
     cor = np.tile((.40, .375, .35), (len(v), 1)); casco = np.zeros(len(v))  # (the horn, darker, under the coronet: high before, low at the heels)
     for o in ('cascoE', 'cascoD', 'cascoTE', 'cascoTD'): R, t = M[o]; q = (v - t) @ R - ESQ.cab[o]; b = (np.linalg.norm(q * (1, 0, 1), axis=1) < .13) & (np.abs(q[:, 1]) < .1); casco = np.maximum(casco, b * np.clip((-.008 + .42 * (q[:, 2] - .040) - q[:, 1]) / .004 + .5, 0, 1))
+    # (and the bare skin of the lids' rims, darker as in every horse: without it the eye reads round and startled from ten paces)
+    R, t = M['cabeca']
+    for x in (OLHO['x'], -OLHO['x']): d = np.linalg.norm(v - R @ H(OLHO['s'], OLHO['t'], x) - t, axis=1); casco = np.maximum(casco, 1.9 * np.clip((.036 - d) / .006, 0, 1))
     cor = cor * (1 - .34 * casco[:, None]); return dict(v=v, f=f, n=n, c=cor), M, c
 
 
@@ -388,7 +391,11 @@ def alisa(m, M, n=10):
     import barro; f = np.asarray(m['f']); a = f.ravel(); b = np.roll(f, -1, 1).ravel(); a, b = np.concatenate([a, b]), np.concatenate([b, a]); v = np.array(m['v'], float); g = np.maximum(np.bincount(a, minlength=len(v)), 1)[:, None]
     R, t = M['cabeca']; c = np.linalg.norm(v - R @ np.array(H(.28, -.08, 0)) - t, axis=1); w = np.maximum(np.clip((.46 - c) / .10, 0, 1), .5 * np.clip((v[:, 1] - .10) / .05, 0, 1))[:, None]
     for i in range(2 * n): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * w * (.5 if i % 2 == 0 else -.52)
-    return dict(m, v=v, n=np.where(w > 0, barro.normais(v, f), m['n']))
+    # (where the collapse folded the net over itself, a point or two that look away from what the fine skin says: they go back among their neighbours and keep the fine skin's way out)
+    g2 = barro.normais(v, f); no = ((g2 * m['n']).sum(1) < .7).astype(float)[:, None]; quieto = np.stack([np.bincount(a, m['n'][b, k], len(v)) for k in range(3)], 1) / g; no *= np.linalg.norm(quieto, axis=1)[:, None] > .93; torto = no[:, 0] > 0
+    for _ in range(2): np.maximum.at(no, a, no[b] * .8)
+    for _ in range(12): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * no * .8
+    g2 = barro.normais(v, f); torto |= (no[:, 0] > 0) & ((g2 * m['n']).sum(1) < .93); return dict(m, v=v, n=np.where((w > 0) & ~torto[:, None], g2, m['n']))
 
 
 def junta_corpos(L):
