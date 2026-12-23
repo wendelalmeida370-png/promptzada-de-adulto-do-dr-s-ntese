@@ -152,13 +152,15 @@ def _coluna(tam):
 
 def rajada(T, s=0):
     """The streaked stone of a column's foot: bands of green-grey, rose and cream folded in its bed, polished by feet."""
-    P = T.P; w = np.stack([t.ruido(P, .30, s + 1 + k, 3) for k in range(3)], -1) - .5; q = P + w * F32(.075); b = q @ F32([.74, .60, .22]); e = b / .040 + 1.5 * (t.ruido(P, .30, s + 4, 2) - .5); i = np.floor(e); h = np.modf(np.abs(np.sin(i * 12.9898) * 43758.5453))[0].astype(F32); g = e - i; bo = passo(0, .16, g) * passo(1, .84, g); cs = np.stack([t.lin(c) for c in ('#5d655d', '#8d8a84', '#b9a98d', '#8c6455', '#474c47', '#a3937a')]); c = cs[(h * 6).astype(int) % 6]; pr = cs[(np.modf(np.abs(np.sin((i - 1) * 12.9898) * 43758.5453))[0] * 6).astype(int) % 6]; c = c * bo[..., None] + (1 - bo[..., None]) * (c + pr) * .5
+    P = T.P; w = np.stack([t.ruido(P, .30, s + 1 + k, 3) for k in range(3)], -1) - .5; q = P + w * F32(.075); b = q @ F32([.74, .60, .22]); e = b / .040 + 1.5 * (t.ruido(P, .30, s + 4, 2) - .5); i = np.floor(e); h = np.modf(np.abs(np.sin(i * 12.9898) * 43758.5453))[0].astype(F32); g = e - i; bo = passo(0, .20, g); cs = np.stack([t.lin(c) for c in ('#5d655d', '#8d8a84', '#b9a98d', '#8c6455', '#474c47', '#a3937a')]); c = cs[(h * 6).astype(int) % 6]; pr = cs[(np.modf(np.abs(np.sin((i - 1) * 12.9898) * 43758.5453))[0] * 6).astype(int) % 6]; c = t.mist(pr, c, bo)
     c = c * (1 + .35 * (t.ruido(q, .02, s + 6, 3)[..., None] - .5)) * (1 + .25 * (t.ruido(P, .15, s + 5, 2)[..., None] - .5)); v = t.veio(P, .16, s + 7, .035); c = t.mist(c, t.lin('#e2d8c6') * .9, v * .55); return c.astype(F32), .34 + .12 * (t.ruido(P, .07, s + 8, 3) - .5), 0.0, 0.0
 
 
 def esmalte(T, cor, rug=.44, s=0, escuro=.55, fibra=0.0, gasto=.18, sob='#8a6a4c'):
     """Earth paint rubbed with wax: its tone moves under the brush, it is deep in the hollows and worn where hands and cloths pass."""
-    P = T.P; n = t.ruido(P, .16, s, 4); b = t.ruido(P, .010, s + 1, 2, estica=((0, 1, 0), 9)); c = t.lin(cor) * (1 + (n[..., None] - .5) * F32([.42, .55, .55])) * (1 + (b[..., None] - .5) * .22); c = c * (1 - escuro * T.fundo[..., None]); w = passo(.52, .72, T.aresta * .8 + .55 * t.ruido(P, .035, s + 2, 4) * passo(.35, .7, t.ruido(P, .22, s + 3, 2))) * gasto * 2.2; c = t.mist(c, t.lin(sob) * (.8 + .4 * n[..., None]), np.clip(w, 0, .8)); return c.astype(F32), rug + .16 * (n - .5) + .10 * w + .14 * T.fundo, 0.0, (b - .5) * F32(.00016)
+    P = T.P; me = T.__dict__.setdefault('_mao', {})  # (the colours of one coat share the hand's noise: it is the slow part)
+    if s not in me: me[s] = (t.ruido(P, .16, s, 4), t.ruido(P, .010, s + 1, 2, estica=((0, 1, 0), 9)), T.aresta * .8 + .55 * t.ruido(P, .035, s + 2, 4) * passo(.35, .7, t.ruido(P, .22, s + 3, 2)))
+    n, b, uso = me[s]; c = t.lin(cor) * (1 + (n[..., None] - .5) * F32([.42, .55, .55])) * (1 + (b[..., None] - .5) * .22); c = c * (1 - escuro * T.fundo[..., None]); w = passo(.52, .72, uso) * gasto * 2.2; c = t.mist(c, t.lin(sob) * (.8 + .4 * n[..., None]), np.clip(w, 0, .8)); return c.astype(F32), rug + .16 * (n - .5) + .10 * w + .14 * T.fundo, 0.0, (b - .5) * F32(.00016)
 
 
 def gesso(T, s=0, base='#e9dfcd', rug=.46):
