@@ -4405,6 +4405,11 @@ Regras 570 a 574; a prova é o `qa/palacio-salas.js`, e as plantas se veem desen
 | L-2320 | S4 (só se vê; `js/build3d.js`) | **As galerias da hospedaria não tinham a face de baixo**: a laje de um andar feito de vários retângulos (`areas`) só era fechada por baixo no primeiro deles. | a face de baixo, as beiras e os barrotes em cada retângulo. | as plantas com `areas`, contadas no 3D (`guarda3d`, `sala.js` v2) |
 | L-2321 | S3 (só se vê; `js/luz3d.js`) | **A câmara sobre o gabinete não tinha luz do céu ao meio-dia**: o céu de uma janela alta ia todo ao andar onde a parede nasce, e o andar de cima ficava uma adega. | o pedaço da janela acima do chão do andar de cima é dele, quando há sala ali. | `p6` |
 | L-2322 | S3 (`js/int-poder.js`) | **A família dormia no quarto dos hóspedes e na guarda, longe de quem governa**: o repartidor dá os lugares pela ordem das peças da planta, e a família era mobiliada por último. | a câmara e as salas da família primeiro. | `p4` |
+| L-2323 | S4 (só se vê; `js/sala3d.js`) | **Os caixotões do teto do gabinete furavam a janela, e embaixo da janela do aposento via-se a parede crua**: a janela alta passou a ser de duas salas (D-1082), e o `Sa.sala` cortava o vão na laje sem saber que ele continua na outra. | o vão da sala de baixo acaba debaixo da cornija dela, o da de cima começa um palmo acima do piso; o forro de cada uma fecha o seu. | `sala.js` v1, v11 (falhavam em três dos quatro lados) |
+| L-2324 | S3 (`js/interiors.js` `groupsOf`) | **O leito de banquete não tinha mesa**: o lugar de quem se reclina fica além dos 75 cm da mesa, e a mesinha de banquete não era reconhecida como mesa. | a mesinha é uma mesa; do leito, o alcance é o de um braço estendido (1,65 m). | `p4`, `p7` |
+
+- **T-2220.** O s10 do `qa/salao-trono.js` contava os braseiros de Estado do palácio inteiro; o banquete tem o seu (D-1080). Conta agora os do salão.
+- **T-2221.** No `qa/palacio-salas.js` o caminho é procurado numa grade de 10 cm: um caminho da largura do corpo pode não ter ponto da grade no meio; o raio perguntado é meio passo menor (o corpo de 64 cm, o largo de 80).
 
 ## 25. A gente e os bichos sublimes (o patch G: `planos/gente-e-bichos.md`)
 

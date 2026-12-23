@@ -2501,12 +2501,12 @@
   // (the table each seat is at — the nearest table, the long fire, within GRP_R of the seat's place on its storey —: who sits on
   // two seats of one group sits at one table; a seat at none is a group of its own. Of the plan, never of the world: D-761)
   const GRP_R = 0.75;
-  const TABLE_KIND = k => /^mesa/.test(k) || k === 'fogo-comprido';
+  const TABLE_KIND = k => /^mes(a|inha)/.test(k) || k === 'fogo-comprido';
   function groupsOf(p) {
     const out = new Map(); const tabs = p.items.filter(it => TABLE_KIND(it.kind) && it.r);
     for (const it of p.items) {
       const sp = it.spots.find(q => q.on && (q.use === 'sentar' || q.use === 'comer' || q.use === 'reclinar')); if (!sp) continue;
-      let best = null, bd = GRP_R;
+      let best = null, bd = sp.use === 'reclinar' ? GRP_R + 0.9 : GRP_R; // (one who reclines is an arm's length farther from the low table: a couch is of the table it lies about)
       for (const tb of tabs) { if (tb.lv !== it.lv) continue; const R = tb.r; const dx = Math.max(R[0] - sp.x, 0, sp.x - R[2]), dz = Math.max(R[1] - sp.z, 0, sp.z - R[3]); const d = Math.hypot(dx, dz); if (d < bd) { bd = d; best = tb; } }
       out.set(it.id, best ? best.id : it.id);
     }
