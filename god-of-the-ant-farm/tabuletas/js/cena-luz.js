@@ -134,7 +134,7 @@ void main() {
   const veu = new THREE.Mesh(tri, mVeu); veu.frustumCulled = false; veu.renderOrder = 1e6; veu.userData.semToque = true; veu.raycast = () => { }; veu.visible = false;
 
   function solta() { if (A) { A.dispose(); A = null; } for (const b of B) b.dispose(); B = []; }
-  Lz.abre = function (r, c) { R = r; cena = c; c.add(veu); Lz.refaz(); };
+  Lz.abre = function (r, c) { R = r; cena = c; if (T.Cena.renderer) c.add(veu); Lz.refaz(); };
   Lz.refaz = function () {                                    // (também quando a placa devolve a tela)
     const g = new THREE.PMREMGenerator(R), q = quarto(Lz.tom), v = env; env = g.fromScene(q.s, .012, .1, 60); q.fim(); g.dispose(); cena.environment = env.texture; cena.environmentIntensity = Lz.forcaEnv || .62; if (v) v.dispose(); T.diz('cena:env', env.texture);
   };
@@ -158,5 +158,5 @@ void main() {
     R.autoClear = false; for (let i = B.length - 1; i > 0; i--) { mSobe.uniforms.t.value = B[i].texture; mSobe.uniforms.px.value.set(1 / B[i].width, 1 / B[i].height); mSobe.uniforms.f.value = .85; passa(mSobe, B[i - 1]); }
     R.autoClear = auto; u.t.value = A.texture; u.b.value = B[0].texture; passa(mFim, null); R.shadowMap.autoUpdate = true;
   };
-  Lz.folha = { mat, passa: (m, alvo) => { const v = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; passa(m, alvo); R.shadowMap.autoUpdate = v; } };
+  Lz.folha = { mat, passa: (m, alvo) => { const v = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; passa(m, alvo); R.shadowMap.autoUpdate = v; }, passa2: (r, m, alvo) => { folha.material = m; r.setRenderTarget(alvo); r.render(palco, olho); } };
 })(window.T = window.T || {});
