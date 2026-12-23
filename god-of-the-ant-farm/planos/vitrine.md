@@ -71,7 +71,9 @@ G.Nobre3D.receive('grego', {
   povo tem. Pinte ouro como ouro no `a`; o motor faz o resto. O ferro (cinza) fica ferro.
 - **`modelos`** — metros, Y para cima, a frente para **+Z**, a origem no chão, no meio da base. `lod[0]` de perto, `lod[1]` ≤ 25 %
   dos triângulos. `p` Uint16 sobre a `box` (ou a `box` do próprio nível), `n` octaédrica em Int8, `t` Uint16 sobre `ub` (ou
-  [0,1]), `i` Uint16 (ou Uint32 com `i32`), tudo em base64. `anc`: pontos com nome (o assento, onde pende uma lamparina).
+  [0,1]), `i` Uint16 (ou Uint32 com `i32`), tudo em base64. `anc`: pontos com nome (o assento, onde pende uma lamparina). **`bico1`, `bico2`, …** num lampadário: a ponta de cada pavio, onde a
+  chama nasce — o motor acende uma chama em cada um (D-1303); sem eles, uma só, no meio do alto da peça. A receita também pode dizê-los
+  (`K.item(it, 'lampadario', { bicos: [[x, y, z], …] })`, no quadro do modelo).
 - **`trims`** — faixas horizontais de uma figura que se repete ao longo de u: `v` de baixo a cima, `h` a altura em metros, `len` os
   metros de uma repetição. **v = 0 é o pé da figura** (o `flipY` do three).
 - **`tiles`** — a figura inteira se repete a cada `m` metros. **`murais`** — um retângulo da figura, com o seu tamanho em metros.

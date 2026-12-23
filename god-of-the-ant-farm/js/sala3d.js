@@ -128,7 +128,7 @@
   // building builds with it too (js/fachada3d.js): a side may say its neighbours (viz: [left, right] names or null) and its corners
   // (cantos: [left, right], 1 the corner of a room, −1 one that comes out, 0 none)
   Sa.obra = function (povo, S, o) {
-    o = o || {}; const N = G.Nobre3D; const matOf = o.mat || N.mat; const ob = { povo, S, fila: [], falta: new Set(), toma: new Set(), malhas: new Map(), inst: new Map(), geos: [], grp: null, custo: { chamadas: 0, tri: 0 }, pronto: false, erro: null, lod: o.lod | 0, panos: [], vivos: [], luz: [], portas: new Map(), ms: 0, fatia: 0 }; // (vivos: what lives in the room after it is made — the map on the table —: { quadro(rdt, perto), larga() })
+    o = o || {}; const N = G.Nobre3D; const matOf = o.mat || N.mat; const ob = { povo, S, fila: [], falta: new Set(), toma: new Set(), malhas: new Map(), inst: new Map(), geos: [], grp: null, custo: { chamadas: 0, tri: 0 }, pronto: false, erro: null, lod: o.lod | 0, panos: [], vivos: [], luz: [], bicos: new Map(), portas: new Map(), ms: 0, fatia: 0 }; // (vivos: what lives in the room after it is made — the map on the table —: { quadro(rdt, perto), larga() })
     const MOL = new Map(), SOM = {}; const viz = (F, k) => { const n = F.viz ? F.viz[k] : (VIZ[F.lado] || [])[k]; const V = n && S.lados[n]; return V && !V.aberto ? V : null; }; const canto = (F, k) => (F.cantos ? F.cantos[k] : viz(F, k) ? 1 : 0);
     const lado = f => (typeof f === 'string' ? S.lados[f] : f); const pt = (F, u, y, s) => [F.o[0] + F.u[0] * u + F.n[0] * s, (F.y || 0) + y, F.o[1] + F.u[1] * u + F.n[1] * s];
     const nor = (F, a, y, s) => [F.u[0] * a + F.n[0] * s, y, F.u[1] * a + F.n[1] * s];
@@ -164,7 +164,10 @@
     K.toma = it => { if (it) ob.toma.add(it.id); return true; };
     // (the plan's piece with a model's face: as big as the model is, or — ajusta — as wide and as deep as the piece)
     K.item = function (it, nome, q) { if (!it) return false; q = q || {}; const M = acha('modelo', nome); if (!M) return false; const b = M.box; let k = q.k === undefined ? [1, 1, 1] : Array.isArray(q.k) ? q.k.slice() : [q.k, q.k, q.k]; if (q.ajusta) k = [it.w / (b[3] - b[0]), k[1], it.d / (b[5] - b[2])];
-      K.modelo(nome, Object.assign({}, q, { p: [it.x, it.y + (q.y === undefined ? CHAO : q.y), it.z], ry: it.ry + (q.ry || 0), k })); return K.toma(it); };
+      const p = [it.x, it.y + (q.y === undefined ? CHAO : q.y), it.z], ry = it.ry + (q.ry || 0); K.modelo(nome, Object.assign({}, q, { p, ry, k }));
+      // (where it burns: each wick of the model — its anchors bico1, bico2, … in the pack, or the ones the recipe says, q.bicos —, a flame on each: D-1303)
+      const B = q.bicos || Object.keys(M.anc || {}).filter(a => /^bico/.test(a)).sort().map(a => M.anc[a]); if (B.length) { const c = Math.cos(ry), s = Math.sin(ry); ob.bicos.set(it.id, B.map(a => [p[0] + a[0] * k[0] * c + a[2] * k[2] * s, p[1] + a[1] * k[1], p[2] - a[0] * k[0] * s + a[2] * k[2] * c])); }
+      return K.toma(it); };
     // (a column to the ceiling, or to ate: its base and its capital as they are, its shaft drawn out between them)
     K.coluna = function (it, q) { q = Object.assign({ base: 'coluna-base', fuste: 'coluna-fuste', capitel: 'coluna-capitel' }, q || {}); const M = ['base', 'fuste', 'capitel'].map(k => (q[k] ? acha('modelo', q[k]) : null)); if (!M[1]) return false; const topo = (q.ate === undefined ? S.H : q.ate) - (q.abaco ? q.abaco.h : 0);
       const p0 = (it.y || 0) + CHAO, alt = m => (m ? m.box[4] - Math.min(0, m.box[1]) : 0); const hb = alt(M[0]), hc = alt(M[2]), hf = M[1].box[4] - M[1].box[1]; const o2 = { ry: (it.ry || 0) + (q.ry || 0), cor: q.cor, corte: q.corte };
@@ -449,6 +452,8 @@ void main() {
   Sa.due = function (o) { if (!vestida(o.b, o.p) || !G.Nobre3D.want(Sa.povoDe(o.b))) return false; const sig = Sa.sigOf(o.b); return devePortas(o, sig) || deveSalas(o, sig); };
   // (does the noble room draw this piece of the plan — then the boxes and the models of the furniture leave it out: K.toma, K.item)
   Sa.owns = (o, it) => { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); return !!(s && s.toma.has(it.id)); };
+  // (the wicks of a piece a noble room draws, in the world: [[X, Y, Z], …] — or null: Build3D's flames, D-1303)
+  Sa.bicos = (o, id) => { const s = o && o.sala; if (s) for (const { S, bicos } of s.obras) { const B = bicos.get(id); if (B) { const c = Math.cos(S.yaw), t = Math.sin(S.yaw); return B.map(p => [S.o[0] + p[0] * c + p[2] * t, S.o[1] + p[1], S.o[2] - p[0] * t + p[2] * c]); } } return null; };
   const larga = s => { if (!s) return; for (const q of s.portas || []) q.l.nobre = false; s.portas = null; for (const ob of s.obras) ob.larga(); if (s.grp && s.grp.parent) s.grp.parent.remove(s.grp); };
   // (a room's work begun: its recipe run — S told, K given —, nothing made yet)
   Sa.comeca = function (b, p, m, o) { const S = Sa.sala(b, p, m), ob = Sa.obra(S.povo, S, o); Sa.receita(S.povo, m.fn)(S, ob.K); for (const f of Sa.DEPOIS) f(S, ob.K, ob); return ob; };
