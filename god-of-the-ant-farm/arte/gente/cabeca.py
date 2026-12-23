@@ -277,7 +277,7 @@ def linha_do_cabelo(p, pts):
     f = np.degrees(np.arctan2(np.abs(p[:, 0]), p[:, 2] + 10)); x = sorted(pts); return p[:, 1] - PchipInterpolator(x, [pts[q] for q in x])(f)
 
 
-BORDA_DELE = {0: 77, 9: 80, 20: 90, 33: 89, 46: 74, 57: 48, 64: 20, 69: 1, 74: -2, 78: 12, 83: 18, 93: 19, 108: 16, 122: -14, 138: -42, 160: -60, 180: -63}  # round the head (degrees from the front): how low his hair comes (mm)
+BORDA_DELE = {0: 77, 9: 80, 20: 90, 33: 89, 46: 74, 57: 47, 64: 25, 70: 12, 76: 10, 83: 17, 93: 19, 108: 16, 122: -14, 138: -42, 160: -60, 180: -63}  # round the head (degrees from the front): how low his hair comes (mm)
 
 
 def curto(C, seed=3):
@@ -291,13 +291,13 @@ def curto(C, seed=3):
         def rumo(q, n_, t):
             d = nrm(q - redemoinho); lado = np.clip((78 - q[:, 1]) / 50, 0, 1) * np.clip((q[:, 2] + 45) / 50, 0, 1); d = d + np.stack([0 * lado, -.35 * lado, .75 * lado], 1) + np.array([0, -.9, 0]) * atras[:, None] * .8; franja = np.clip((q[:, 2] - 45) / 25, 0, 1); d = d + np.stack([.45 * franja, 0 * franja, 0 * franja], 1); d = nrm(d - n_ * (d * n_).sum(1, keepdims=True)); w = np.cross(n_, d); a = curva * (.05 + 1.25 * t ** 1.6); return d * np.cos(a)[:, None] + w * np.sin(a)[:, None]
         return rumo
-    def deita(Q, N, larg, alt, sulcos, fundo=.55, raso=.38, sobe=0.):  # lay locks: Q, N (k, m, 3), the greatest half width and thickness of each
+    def deita(Q, N, larg, alt, sulcos, fundo=.55, raso=.38, sobe=0., k_=1.):  # lay locks: Q, N (k, m, 3), the greatest half width and thickness of each
         k = len(Q); t = np.linspace(0, 1, k); q = longe(Q); base = manta(q, Q[..., 1]); fr = np.clip((q + 9) / 16, .22, 1); some = np.interp(t, [0, .22, .5, .78, .93, 1], [-1.05, -.6, -.3, -.12, -.35, -1.])[:, None] + sobe * np.sin(np.pi * t)[:, None] ** .7
         for i in range(Q.shape[1]):
             meio = Q[k // 3:, i]
             if ((((meio[:, 2] + 9) / 16) ** 2 + ((meio[:, 1] + 14) / 32) ** 2 < 1) & (np.abs(meio[:, 0]) > 55)).any(): continue  # (none runs into the ear)
             h = alt[i] * fr[:, i] * np.interp(t, [0, .3, .7, .9, 1], [.55, .85, 1, .7, .16]); L = larg[i] * (.55 + .45 * fr[:, i]) * np.interp(t, [0, .25, .55, .82, .95, 1], [.55, .92, 1, .66, .30, .08])
-            ms.append(dict(p=Q[:, i] + N[:, i] * (base[:, i] + some[:, 0] * h - raso)[:, None], n=N[:, i], r=L, h=h, sulcos=sulcos, fundo=fundo * (.5 + .5 * fr[:, i].mean()), fase=r.random(), k=.9, cai=6.))
+            ms.append(dict(p=Q[:, i] + N[:, i] * (base[:, i] + some[:, 0] * h - raso)[:, None], n=N[:, i], r=L, h=h, sulcos=sulcos, fundo=fundo * (.5 + .5 * fr[:, i].mean()), fase=r.random(), k=k_, cai=6.))
     with SemOrelha(C):
         for camada, n, comp, larg_, alt_, passo in ((1, 760, 25, 5.6, 1.5, 12), (2, 400, 31, 6.8, 2.1, 14)):
             p = semeia(n); p, nn = C.pousa(p + r.normal(0, 3., p.shape), 8); h = longe(p) + ruido(p, 26, 5) * 2.5; p, h = p[h > (2, 7)[camada - 1]], h[h > (2, 7)[camada - 1]]
@@ -311,7 +311,7 @@ def curto(C, seed=3):
         Q, N = anda(C, p, lambda q, n_, u: np.stack([.2 + T[:, 3] * (1.7 * u ** 1.4 - .15), 0 * T[:, 0] - .8, 0 * T[:, 0] + .5], 1), T[:, 2], 14); deita(Q, N, T[:, 4], np.full(len(T), 3.2), 1.7, .35, 0., .28)
         # before the ear, three short ones, down and forward
         for l in (1, -1):
-            p = C.pousa(np.array([(70 * l, 28, 25.), (71 * l, 20, 21), (71 * l, 15, 27 + l)]), 9)[0]; Q, N = anda(C, p, lambda q, n_, u: np.array([[0, -1., .12 + .75 * u ** 1.5], [0, -1., .05 + .5 * u], [0, -1., .3 + .9 * u ** 2]]), np.array([24., 21, 17]), 12); deita(Q, N, np.array([3.8, 3.4, 3.]), np.array([2.4, 2.2, 2.]), 2., .45)
+            p = C.pousa(np.array([(70 * l, 28, 26.), (71 * l, 24, 20), (71 * l, 19, 27 + l)]), 9)[0]; Q, N = anda(C, p, lambda q, n_, u: np.array([[0, -1., .12 + .75 * u ** 1.5], [0, -1., .05 + .5 * u], [0, -1., .3 + .9 * u ** 2]]), np.array([30., 28, 21]), 14); deita(Q, N, np.array([5.0, 4.6, 4.]), np.array([2.4, 2.4, 2.1]), 2.4, .4, .2, .15, 1.6)
     return ms
 
 
