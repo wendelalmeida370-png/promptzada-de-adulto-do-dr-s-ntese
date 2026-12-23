@@ -87,7 +87,8 @@
       const livre = (X, Z) => { const x0 = cx + f[0] * n / 2, z0 = cz + f[1] * n / 2, d = Math.hypot(X - x0, Z - z0), k = Math.ceil(d / 1.5); let c = 0;
         for (let i = 1; i < k; i++) { const tx = Math.floor((x0 + (X - x0) * i / k) / T), ty = Math.floor((z0 + (Z - z0) * i / k) / T); if (!W.inb(tx, ty)) return 9; const q = S.occ[W.idx(tx, ty)]; if (q && q !== b.id) { const o = S.buildings.get(q); if (o && !/^(square|road|well|farm|garden)$/.test(o.type)) c++; } } return c; };
       const cheia = (X, Z) => { const tx = Math.floor(X / T), ty = Math.floor(Z / T); if (!W.inb(tx, ty)) return 1; const q = S.occ[W.idx(tx, ty)], o = q && S.buildings.get(q); return o && !/^(square|road|well|farm|garden)$/.test(o.type) ? 1 : 0; };
-      const costas = (X, Z) => { const dx = X - cx, dz = Z - cz, q = Math.hypot(dx, dz) || 1; let c = 0; for (const r of [1.2, 2.4, 3.6, 4.6]) c += cheia(X + dx / q * r, Z + dz / q * r); return c; };
+      // (the eye has a width, and it looks over a shoulder: a hand from a wall that runs along beside the body, it was in the wall — L-2623)
+      const costas = (X, Z) => { const dx = X - cx, dz = Z - cz, q = Math.hypot(dx, dz) || 1, ux = dx / q, uz = dz / q; let c = 0; for (const r of [0, 1.2, 2.4, 3.6, 4.6]) if ([-0.9, 0, 0.9].some(l => cheia(X + ux * r - uz * l, Z + uz * r + ux * l))) c++; return c; };
       for (let d = 3; d <= n * 1.1 + 12; d += 1) for (let s = -8; s <= 8; s += 1) {
         const X = cx + f[0] * (n / 2 + d) - f[1] * s, Z = cz + f[1] * (n / 2 + d) + f[0] * s; const x = X / T, y = Z / T;
         if (!W.inb(Math.floor(x), Math.floor(y)) || !W.walkableXY(x, y)) continue; const sc = Math.abs(d - alvo) + Math.abs(s) * 0.7 + livre(X, Z) * 6 + costas(X, Z) * 4; if (sc < bs) { bs = sc; best = { x, y, yaw: Math.atan2(cz - Z, cx - X) }; } }
