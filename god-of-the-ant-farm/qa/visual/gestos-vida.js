@@ -221,6 +221,8 @@ if (on('g13')) { let bare = 0, over = 0, other = 0; const N = 400;
 // the height the age gives; walking at 1 m/s the standing foot still (< 2 cm), the soles on the ground, the steps quicker than a
 // grown one's (the stride of a short leg); the skin's own check quiet
 if (on('g14')) { const bad = [], said = []; const cadOf = {};
+  // (the point a foot stands on: the heel, the ball, or the toes' tips in the last of the push-off — the ankle over it moves, and quickly, T-2690)
+  const onto = (R, k, ft) => { const q = ft.ap <= 0 ? 0 : ft.ap < 0.55 ? 1 : 2, m = R[(q === 2 ? B.toeL : B.ftL) + k].elements, y = q === 2 ? -0.009 : -0.044, z = [-0.062, 0.122, 0.069][q]; return [m[4] * y + m[8] * z + m[12], m[5] * y + m[9] * z + m[13], m[6] * y + m[10] * z + m[14], q]; };
   for (const [age, s0] of [[30, 1], [12, 1.45 / 1.75], [8, 1.2 / 1.75], [3, 0.92 / 1.75]]) for (const fem of [false, true]) { const P = age >= 15 ? { headK: 1, legK: 1, armK: 1, trunkK: 1 } : PROP(age); const s = s0 * (fem ? 0.97 : 1);
     const L = Object.assign({}, LOOK, { s, fem }, P, { plant: [{ on: 0 }, { on: 0 }], ground: 0, gnd: null, held: null, carry: false, reach: null, pair: null, lod: 0 });
     const a = A.memory(), pose = A.POSE0(), I = {}; let z = 0; const dt = 1 / 60; let slip = 0, low = 9, strikes = 0, prev = 0; const last = [null, null]; let m = null;
@@ -228,7 +230,7 @@ if (on('g14')) { const bad = [], said = []; const cadOf = {};
       Object.assign(I, { st: sp ? 'walk' : 'idle', t: i * dt, sp, yaw: Math.PI / 2, yawV: 0, acc: 0, X: 0, Z: z, ground: 0, s, run: 0, walk: sp ? 1 : 0, over: null, overK: undefined, clipK: undefined, drunk: 0, tired: 0, id: 7, porte: null, clock: i * dt });
       A.drive(a, I, pose, L, dt); const R = P3.rig(0, 0, z, Math.PI / 2, pose, L);
       if (i === 25) m = { hip: pos(R, B.pel)[1] / s, thigh: dist(pos(R, B.thL), pos(R, B.snL)) / s, shin: dist(pos(R, B.snL), pos(R, B.ftL)) / s, upper: dist(pos(R, B.shL), pos(R, B.faL)) / s, fore: dist(pos(R, B.faL), pos(R, B.hdL)) / s, trunk: dist(pos(R, B.pel), pos(R, B.head)) / s };
-      if (i > 90) { for (let k = 0; k < 2; k++) { const ft = L.plant[k], f = pos(R, B.ftL + k); if (ft.on) { if (last[k]) slip = Math.max(slip, Math.hypot(f[0] - last[k][0], f[2] - last[k][2])); last[k] = f; } else last[k] = null; low = Math.min(low, f[1] - 0.044 * s); }
+      if (i > 90) { for (let k = 0; k < 2; k++) { const ft = L.plant[k], f = pos(R, B.ftL + k); if (ft.on) { const c = onto(R, k, ft); if (last[k] && last[k][3] === c[3]) slip = Math.max(slip, Math.hypot(c[0] - last[k][0], c[2] - last[k][2])); last[k] = c; } else last[k] = null; low = Math.min(low, f[1] - 0.044 * s); }
         if (pose.stL && !prev) strikes++; prev = pose.stL; } }
     const want = { hip: 0.92 * P.legK, thigh: 0.44 * P.legK, shin: Math.hypot(0.4 * P.legK, 0.02), upper: 0.3 * P.armK, fore: 0.29 * P.armK, trunk: 0.62 * P.trunkK }, nm = `${fem ? 'menina' : 'menino'} ${age}`;
     for (const k in want) if (Math.abs(m[k] - want[k]) > want[k] * (k === 'hip' ? 0.02 : 0.01)) bad.push(`${nm}: ${k} ${r2(m[k])} (quer ${r2(want[k])})`);

@@ -739,23 +739,29 @@
   }
   function strike(ft, e, L) {
     ft.on = 1; ft.x = e[12] - (e[4] * LEG.sole + e[8] * LEG.heel); ft.z = e[14] - (e[6] * LEG.sole + e[10] * LEG.heel); const l = Math.hypot(e[8], e[10]) || 1; ft.dx = e[8] / l; ft.dz = e[10] / l; ft.off = 0;
-    ft.y = groundOf(L, ft.x, ft.z); ft.pmin = -9; // (a new stance: its heel down again)
+    ft.y = groundOf(L, ft.x, ft.z); ft.pmin = -9; ft.ap = Math.atan2(-e[9], Math.hypot(e[8], e[10])); // (a new stance: its heel down again)
     // (the ground's own slope along the foot, where each foot has its own ground: on a ladder of a hill the sole lies on it)
     const bx = ft.x + ft.dx * (LEG.heel + LEG.ball), bz = ft.z + ft.dz * (LEG.heel + LEG.ball), gb = L.gnd ? groundOf(L, bx, bz) : ft.y;
     ft.gp = Math.atan2(ft.y - gb, LEG.heel + LEG.ball);
     // (over the edge of a step — the heel and the ball on two levels —: the foot on the higher, as a foot on a stair's tread, its heel
-    // over the edge; no slope)
-    if (Math.abs(ft.y - gb) > 0.05) { ft.y = Math.max(ft.y, gb); ft.gp = 0; } else if (!(Math.abs(ft.gp) < 0.6)) ft.gp = 0;
+    // over the edge — come down on the ball, then, not on a heel with nothing under it —; no slope)
+    if (Math.abs(ft.y - gb) > 0.05) { if (gb > ft.y) ft.pmin = 0; ft.y = Math.max(ft.y, gb); ft.gp = 0; } else if (!(Math.abs(ft.gp) < 0.6)) ft.gp = 0;
+    // (the push-off over the toes only where the ground goes on under them: not against a step's riser nor over its edge)
+    ft.tip = 1; if (L.gnd) { const t = LEG.heel + LEG.ball + 0.07; ft.tip = Math.abs(groundOf(L, ft.x + ft.dx * t, ft.z + ft.dz * t) - gb) < 0.05 ? 1 : 0; }
   }
   P3.strike = strike; // (for the animator: a foot set down where it stands)
-  // (the ankle of a foot standing on its spot, rolled to pitch p: on its heel while the toes are up, on its ball as the heel rises)
+  // (the ankle of a foot standing on its spot, rolled to pitch p: on its heel while the toes are up, on its ball as the heel rises and,
+  // the last of a push-off, over the toes' tips, the ball up too — G.Gait.toes, L-2860)
   function rollTo(T, ft, p, s) {
     // (on its heel while the toes are above the ground's own line under the foot, on its ball after: the pitch counted from it)
     const g = ft.gp || 0, c = Math.cos(p), sn = Math.sin(p); let px = ft.x, pz = ft.z, py = ft.y, oy, oz;
     if (p <= g) { oy = LEG.sole * c - LEG.heel * sn; oz = LEG.sole * sn + LEG.heel * c; }
-    else { const bl = (LEG.heel + LEG.ball) * s; px += ft.dx * bl * Math.cos(g); pz += ft.dz * bl * Math.cos(g); py -= bl * Math.sin(g); oy = LEG.sole * c + LEG.ball * sn; oz = LEG.sole * sn - LEG.ball * c; }
+    else { const bl = (LEG.heel + LEG.ball) * s; px += ft.dx * bl * Math.cos(g); pz += ft.dz * bl * Math.cos(g); py -= bl * Math.sin(g); oy = LEG.sole * c + LEG.ball * sn; oz = LEG.sole * sn - LEG.ball * c; const t = ft.tip ? toesUp(p - g) : 0; if (t) { oy += G.Gait.TOE * Math.sin(t); oz += G.Gait.TOE * (1 - Math.cos(t)); } }
     return T.set(px + ft.dx * oz * s, py + oy * s, pz + ft.dz * oz * s);
   }
+  const toesUp = p => (G.Gait && p > 0 ? G.Gait.toes(p) : 0);
+  // (whether the leg k reaches the ankle of its standing foot rolled to pitch p — in front of the hips, always: the pelvis in M.k)
+  function reaches(ft, p, s, k) { rollTo(M.v, ft, p, s).applyMatrix4(M.k); const x = M.v.x - (k ? -0.095 : 0.095), y = M.v.y + 0.04, z = M.v.z; return z > 0 || x * x + y * y + z * z <= REACH * REACH * LK * LK; }
   const DIR = [0, 0];
   function footWant(R, pose, L, k, s) {
     const ft = L.plant ? L.plant[k] : null; if (!ft) return null;
@@ -787,14 +793,13 @@
     if (ft.on) {
       // (the heel rises as the body goes on over the foot — as early and as far as the leg needs to keep its ball on the
       // ground, never less than the stride's own: the hips do not sink for a foot left behind, L-1104)
+      // (just as far: a step of four degrees at a time bent a leg that was a millimetre short by ten, L-2861)
       let p2 = Math.max(p, ft.pmin === undefined ? -9 : ft.pmin);
-      for (let it = 0; it < 8; it++) {
-        rollTo(T, ft, p2, s);
-        if (stw <= 0.5 || ft.mode === 'plant') break;
-        M.k.copy(R[B.pel]).invert(); M.v.copy(T).applyMatrix4(M.k); const hx = M.v.x - (k ? -0.095 : 0.095), hy = M.v.y + 0.04, hz = M.v.z;
-        if (hz > 0 || hx * hx + hy * hy + hz * hz <= REACH * REACH * LK * LK || p2 >= 1.0) break;
-        p2 = Math.max(p2, ft.gp || 0) + 0.07;
+      if (stw > 0.5 && ft.mode !== 'plant') {
+        M.k.copy(R[B.pel]).invert();
+        if (!reaches(ft, p2, s, k)) { let a = p2, b = Math.max(p2, 1.2); if (b > a && reaches(ft, b, s, k)) for (let it = 0; it < 7; it++) { const m = (a + b) / 2; if (reaches(ft, m, s, k)) b = m; else a = m; } p2 = b; }
       }
+      rollTo(T, ft, p2, s);
       if (p2 > p) ft.pmin = p2; const pUse = p2;
       // (the body went too far from it — a turn on the spot, a push of the world: the foot lifts where it is)
       if ((T.x - e[12]) ** 2 + (T.z - e[14]) ** 2 > 0.36 * s * s) { ft.on = 0; ft.off = 0; return null; }
@@ -857,7 +862,10 @@
     chain();
     let toe = -Math.max(0, an) * 0.8; const ft = L.plant ? L.plant[k] : null;
     if (grounded) {
-      const e = R[B.ftL + k].elements; const gy = groundOf(L, e[12], e[14]); const amin = gy + (LEG.sole + 0.003) * s;
+      const e = R[B.ftL + k].elements; let gy = groundOf(L, e[12], e[14]);
+      // (a free foot whose ball is already over a step: over the step it goes, never into its riser, L-2862)
+      if (!want && L.gnd) { const gb = groundOf(L, e[12] + e[8] * LEG.ball, e[14] + e[10] * LEG.ball); if (gb - gy > 0.05) gy = gb; }
+      const amin = gy + (LEG.sole + 0.003) * s;
       let T = null;
       if (want) T = want.T; else if (e[13] < amin) T = M.t[k].set(e[12], amin, e[14]);
       // (the swing's end: the heel coming down in front reaches the ground — that is the strike; next frame it stands)
@@ -878,7 +886,7 @@
       if (want) {
         // (planted: the foot at the stride's pitch to the ground — its forward axis measured, the ankle turned by the difference)
         const f = R[B.ftL + k].elements; const cur = Math.atan2(-f[9], Math.hypot(f[8], f[10])); const p = G.lerp(cur, want.p, want.w);
-        an += p - cur; fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, 0.02, an, 0, 0); toe = -Math.max(0, p);
+        an += p - cur; fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, 0.02, an, 0, 0); const g = ft && ft.on ? ft.gp || 0 : 0; toe = -Math.max(0, p - g) + (ft && ft.on && ft.tip ? toesUp(p - g) : 0); // (the toes flat on the ground's own slope)
       } else {
         // (free: where the heel or the ball would go into the ground, the ankle turns to set it on it instead)
         for (let it = 0; it < 2; it++) {
@@ -1694,6 +1702,7 @@
   }
   P3.update = function (dt, focus) {
     if (!mesh || !focus) return;
+    if (G.Gait) G.Gait.quota = 12;
     const S = G.S; const q = R3.Q(); const TL = G.Space.TILE, HM = G.Space.HM;
     // (the eye: how far each one is from it picks the fine body or the lighter one — the camera, not the body it follows)
     const cam = R3.camera ? R3.camera() : null; seenAt[0] = cam ? cam.position.x : focus.X; seenAt[1] = cam ? cam.position.z : focus.Z; field(cam, q);
@@ -1923,6 +1932,7 @@
     lyingDraw(focus, RC2);
     if (skin) G.Body3D.end(); toolsEnd(); heldEnd();
     beasts(focus, R2, dt);
+    if (G.Gait) G.Gait.quota = Infinity;
   };
   // (the cloth's swing: a cape and a skirt lag behind the body — lifted back by the speed, flung by a start or a stop,
   // swung out in a turn — a spring, only seen)
@@ -2194,7 +2204,9 @@
     const LL = (J[B.flL0 * 3 + 1] + J[B.hlL0 * 3 + 1]) * 0.5 * sc;
     // (the cycle: the phase goes as far as the body went, a stride's length a cycle — so a planted foot does not slide)
     let cyc;
-    if (fam === 'quad') cyc = FA.strideOf(s.v < 0.04 ? 'walk' : FA.gaitOf(s.v, LL, form.meta.pillar, form.meta.hop), LL);
+    // (by the leg it has: a foal steps by its own; the gait kept from frame to frame — js/fauna-anim.js gaitInto)
+    const yg = a.age !== undefined && a.age < 1 ? G.clamp(1 - a.age, 0, 1) : 0; let gt = null;
+    if (fam === 'quad') { if (s.v < 0.04) { s.stp = null; cyc = LL; } else { gt = FA.gaitInto(s.stp || (s.stp = { name: '' }), a.kind, form.meta, s.v / sc, LL / sc * FA.youngLeg(form.meta, yg), dt); cyc = gt.S * sc; } }
     else if (fam === 'bird') cyc = FA.birdStride(form) * sc;
     else if (fam === 'frog') cyc = form.meta.L * 2.2 * sc;
     else cyc = Math.max(0.1, form.meta.L * 0.5 * sc);
@@ -2212,7 +2224,7 @@
       const dy = s.yaw - (s.py === undefined ? s.yaw : s.py); s.py = s.yaw; const bank = G.clamp(dy / Math.max(dt, 1e-3) * 0.25, -0.7, 0.7); s.fb = (s.fb || 0) + (bank - (s.fb || 0)) * (1 - Math.exp(-3 * dt)); }
     const glide = fly && form.meta.H > 0.6 && Math.sin(s.t * 0.4 + a.id) > -0.2 && (s.fp || 0) < 0.15;
     const st = BST; st.v = a.dead ? 0 : s.v / sc; st.ph = s.fph; st.t = s.t; st.graze = busy ? 0 : s.graze; st.look = busy ? 0 : s.look; st.id = a.id; st.ears = s.ears; st.tail = flee ? 0.6 : 0; st.jaw = OPENJAW[a.state] || 0;
-    st.sit = s.sit; st.glide = glide; st.pitch = s.fp || 0; st.bank = s.fb || 0; st.young = a.age !== undefined && a.age < 1 ? G.clamp(1 - a.age, 0, 1) : 0; st.fy = null;
+    st.sit = s.sit; st.glide = glide; st.pitch = s.fp || 0; st.bank = s.fb || 0; st.young = yg; st.gt = gt; st.kind = a.kind; st.fy = null;
     // (the gesture: the view's clock of it, the mind, the breath, death, the one that holds it, the side it falls to; the reach)
     st.gx = s; st.kind = a.kind; st.mood = moodOf(a, s); st.exert = s.ex; st.dead = s.dk || 0; st.dt = dt; st.crouch = a.dead ? 0 : (a.crouch || (a.state === 'stalk' ? 1 : 0)); st.pounce = a.dead ? 0 : (a.pounce > 0 ? Math.min(1, a.pounce) : 0);
     const wd = a.wnd; st.limp = wd && wd.l > 0 ? Math.min(1, wd.l) : 0; st.limpLeg = wd && wd.z && (wd.z[2] || 0) > (wd.z[4] || 0) ? (a.id & 1) : 2 + (a.id & 1); // (lame: the leg of the worse quarters)

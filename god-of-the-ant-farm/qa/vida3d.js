@@ -138,7 +138,8 @@ if (on('v4')) {
   // (save and load in the middle: the porte read again from the world is the porte of before; the view's memory starts again)
   // (the save keeps the world's numbers to their places — the ages to a thousandth, the places to a hundredth —: the porte read from
   // them again is the same to a hundredth)
-  const ids = drawn().slice(0, 12); const before = ids.map(id => V3.porteOf(S.villagers.get(id), {}));
+  // (not one who runs from a fright just then: the fear is the flight's, a task, and a load begins the tasks again — T-2691)
+  const ids = drawn().filter(id => V3.porteOf(S.villagers.get(id), {}).medo < 0.01).slice(0, 12); const before = ids.map(id => V3.porteOf(S.villagers.get(id), {}));
   const s0 = G.Save.serialize(); G.Save.apply(JSON.parse(s0)); S = G.S;
   const after = ids.map(id => (S.villagers.get(id) ? V3.porteOf(S.villagers.get(id), {}) : null));
   const same = before.every((b, i) => after[i] && V3.PORTE.every(k => Math.abs(b[k] - after[i][k]) < 0.01) && b.any === after[i].any); const memo = ids.filter(id => P3.visOf(id)).length;
