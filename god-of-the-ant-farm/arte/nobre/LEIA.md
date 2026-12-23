@@ -116,7 +116,7 @@ A festa (`povos/egipcio_festa.py`, o grupo «corte»), peças vazias, com as ân
 
 | modelo | o que é | triângulos |
 |---|---|---|
-| `harpa` | um falcão pousado: a cabeça dourada, o colar de seis fiadas, o olho no flanco, onze cordas nas suas cravelhas | 8,5 mil |
+| `harpa` | um falcão pousado: a cabeça dourada, o colar de seis fiadas, o olho no flanco, onze cordas nas suas cravelhas | 7,8 mil |
 | `cadeira-leao` `mesinha-banquete` | o assento do convidado sobre quatro patas de leão; a mesinha de cana atada | 5,7 e 3,1 mil |
 | `jarros-pe` `aparador-tacas` | os três jarros pintados de azul com a sua grinalda; o aparador da parreira, com duas prateleiras | 5,8 e 4,2 mil |
 | `taca` `jarra` `prato` `grinalda` | a taça que é um lótus aberto, a jarra de bico, o prato, o colar de pétalas | ≤ 900 |
