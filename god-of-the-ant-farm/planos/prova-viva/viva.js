@@ -34,7 +34,7 @@
       this.nivel = k; const f = [() => c.quantos(n), () => { this.ceu.periodo = n.periodo; this.ceu.tamEsp(n.esp); }, () => c.malha(n), () => { if (a.N !== n.N || a.C !== n.C) { this.mar = new X.Mar(this.r, n.N, n.C, this.ondas, this.mar); this.semMar = true; } c.usa(n); }, () => this.mede(), () => { this.mudando = false; this.espera = this.relogio + 1.5; }]; if (ja) { for (const g of f) g(); } else this.fila.push(...f);
     }
     julga(ms) { // the page measures itself: down at once, up only after a calm while
-      if (this.preso || this.mudando || !(ms < 1000)) return; this.relogio += ms / 1000; this.media = this.media ? this.media * .94 + ms * .06 : ms; if (this.relogio < (this.espera || 1)) { this.lento = 0; return; }
+      if (this.preso || this.mudando || !(ms < 5000)) return; this.relogio += ms / 1000; this.media = this.media ? this.media * .94 + ms * .06 : ms; if (this.relogio < (this.espera || 1)) { this.lento = 0; return; }
       const lim = this.celular ? 36 : 21; this.lento = ms > 40 ? this.lento + 1 : Math.max(0, this.lento - .2); if (this.nivel > 0 && (this.lento >= 3 || this.media > lim)) { this.ruins[this.nivel] = 1; this.calmo = 0; this.lento = 0; this.media = 0; this.sobe(this.nivel - 1); return; }
       const folga = this.gpu ? this.gpu < (this.celular ? 13 : 7) : this.media < (this.celular ? 21 : 17.6); this.calmo = folga ? this.calmo + ms / 1000 : 0; if (this.calmo > 6 && this.nivel < 4 && !this.ruins[this.nivel + 1]) { this.calmo = 0; this.media = 0; this.sobe(this.nivel + 1); }
     }
@@ -52,7 +52,7 @@
       const U = this.cena.U, L = this.lampejo, C = U.clarao.value; C.set(0, 0, 0, 0); U.brilho.value = 0; U.raio.value.w = 0; if (!L) return; const t = this.t - L.t0; if (t > 3.2) { this.lampejo = null; return; } let g = 0, b = 0;
       if (this.suaves) { const e = Math.sin(Math.PI * Math.min(1, t / 2.2)) ** 2; g = e * 1.1; b = L.risco ? e * .22 : 0; }
       else { const ini = L.golpes[0][0]; g = .55 * X.suave(0, ini, t) * (.7 + .3 * X.onda(t * 9, L.k + 3)) * Math.exp(-Math.max(0, t - ini) / .4); for (const [q, k] of L.golpes) if (t >= q) { const d = t - q; g += k * (Math.exp(-d / .11) * 2.6 + Math.exp(-d / .45) * .5); b += k * (Math.exp(-d / .085) + .10 * Math.exp(-d / .3)); } if (!L.risco) b = 0; }
-      const v = [0, 0, 0, 0], F = this.m.fontes; v[L.k] = g; if (L.risco && this.momento !== 'torre') v[1] += g * .12; C.set(...v).multiplyScalar(this.momento === 'torre' ? 14 : 1.5); U.brilho.value = b * (this.momento === 'torre' ? 12 : 70); U.raio.value.set(L.p.x, 560, L.p.z, b * 1.5);
+      const v = [0, 0, 0, 0], F = this.m.fontes; v[L.k] = g; if (L.risco && this.momento !== 'torre') v[1] += g * .12; C.set(...v).multiplyScalar(this.momento === 'torre' ? 14 : 1.15); U.brilho.value = b * (this.momento === 'torre' ? 12 : 70); U.raio.value.set(L.p.x, 560, L.p.z, b * 1.5);
     }
     // ---- one step of the world ----
     passa(dt) {
