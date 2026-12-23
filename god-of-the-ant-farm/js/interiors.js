@@ -2872,7 +2872,7 @@
     const t = b && b.ip ? tableOf(b) : null; if (!t || !pl) return Infinity;
     const L = pl.use === 'chao' ? t.lie : t.floor; const e = pl.it ? t.spots.find(s => s.it.id === pl.item && s.q === pl.q) : L.find(q => q.lv === pl.lv && Math.abs(q.x - pl.x) < 1e-6 && Math.abs(q.z - pl.z) < 1e-6); if (!e) return Infinity;
     // (a place one leans over to — the hearth behind the eating mat —, out of the feet's reach of any floor the walk comes to: the way
-    // the drawing takes there. With no metres, whoever was at it was in the street in the same step, L-2282)
+    // the drawing takes there. With no metres, whoever was at it was in the street in the same step, L-2283)
     if (e.din === Infinity && e.ok !== 0) { if (e.away === undefined) { const w = In.pathIn(b, pl); e.away = w ? w.len : Infinity; } return e.away; }
     return e.din;
   };

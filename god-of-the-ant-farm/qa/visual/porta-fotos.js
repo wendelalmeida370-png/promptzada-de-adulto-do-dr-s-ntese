@@ -44,7 +44,10 @@ const ROOT = path.join(__dirname, '..', '..');
       G.Avatar.attach(body, o.lv); G.Cam3D.attach(G.Avatar.pos(), 0); S.time = o.hour / 24; if (G.Atmos.flush) G.Atmos.flush();
       const LZ = G.Luz3D, b0 = LZ.BUDGET; LZ.BUDGET = 250; const baked = () => { const st = LZ.state(b.id); return !!(st && st.sig && !st.jsig); }; try { for (let k = 0; k < 160 && (k < 30 || !baked()); k++) G.Main.frameFor(33); } finally { LZ.BUDGET = b0; }
       // (the other at the door of the building, sent in by the world's own door to the place behind the leaf: from here the game walks them)
-      G.inSim++; try { const [dx, dy] = Vg.door(b); Vg.endTask(v); v.x = dx; v.y = dy; v.path = null; v.home = b.id; /* (home from the storm: the errand that stays) */ Vg.setTask(v, { type: 'shelter', pri: 2.9, kind: 'shelter', st: 2 }); S.weather.storm = 200; S.weather.rain = 0.25; Vg.goIn(v, b, v.task, [o.use], { choose: L => L.find(q => q.item === o.item && q.q === o.q) || L[0] }); } finally { G.inSim--; }
+      G.inSim++; try { const [dx, dy] = Vg.door(b); Vg.endTask(v); v.x = dx; v.y = dy; v.path = null; v.home = b.id; /* (home from the storm: the errand that stays) */ Vg.setTask(v, { type: 'shelter', pri: 2.9, kind: 'shelter', st: 2 }); S.weather.storm = 200; S.weather.rain = 0.25; } finally { G.inSim--; }
+      // (seen on the street first, the world held: who is first seen inside is drawn at their place, with no way)
+      for (let k = 0; k < 20; k++) G.Main.frameFor(33);
+      G.inSim++; try { Vg.goIn(v, b, v.task, [o.use], { choose: L => L.find(q => q.item === o.item && q.q === o.q) || L[0] }); } finally { G.inSim--; }
       G.Modes.menu(false); window.__c = o; window.__foi = {};
     }, Object.assign({ hour: +process.env.HOUR || 11 }, c));
     // (the frames run in the small window till each moment of the way; the photo of it in the big one)
