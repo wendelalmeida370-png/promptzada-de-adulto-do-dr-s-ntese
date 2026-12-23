@@ -263,7 +263,7 @@ vec3 b3eye(vec3 skin, bool lidded) {
   float aw = fwidth(a) * 1.5 + 0.004;
   vec3 iris = b3T(11).rgb;
   // (the white, a little grey toward its corners and under the upper lid's shadow)
-  vec3 c = mix(vec3(0.62, 0.59, 0.55), vec3(0.4, 0.35, 0.32), smoothstep(0.25, -0.55, d.y) * 0.6 + smoothstep(0.25, 0.75, abs(d.x)) * 0.6); // (never white: a white one stares — L-2815)
+  vec3 c = mix(vec3(0.75, 0.68, 0.59), vec3(0.52, 0.44, 0.37), smoothstep(0.25, -0.55, d.y) * 0.6 + smoothstep(0.25, 0.75, abs(d.x)) * 0.6); // (never white: a white one stares — L-2815)
   // (the iris: a dark ring at its edge, brighter toward the middle and below, where the light comes through it; fine
   // streaks round the pupil, only when close enough to see them; the pupil)
   float ir = smoothstep(0.809 - aw, 0.809 + aw, a); // (stylised, D-558: 1.1× a real one — it reads at a distance, and the eye stays calm)
@@ -597,7 +597,7 @@ vec3 b3paint() {
         // the hour: at night it does not glow)
         .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim * (1.0 - 0.8 * b3sk) + vec3(0.92, 0.94, 1.0) * b3gl * 0.45;\n  if (b3sk > 0.0) { float b3L = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) * uExpo; if (b3L > 0.5) outgoingLight *= (0.5 + 0.4 * (1.0 - exp((0.5 - b3L) / 0.4))) / b3L; }\n#include <opaque_fragment>');
     };
-    mat.customProgramCacheKey = () => 'body3d-v16';
+    mat.customProgramCacheKey = () => 'body3d-v17';
     depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     depth.onBeforeCompile = sh => {
       sh.uniforms.uBody = B3.U; sh.uniforms.uTime = TU.time; sh.uniforms.uWind = TU.wind;
