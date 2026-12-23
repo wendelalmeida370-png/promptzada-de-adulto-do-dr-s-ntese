@@ -11,7 +11,7 @@ def rosto(L, pele='mel', larg=1., olhar=(.0, .0), abre=1., abre2=None, sobr=(0, 
     """A face three quarters to the right, its head one unit high (chin −.50, crown +.50): a thick plate of shell, carved and rubbed with
     colour, the eyes set in it. sobr: how much each brow rises (near outer, near inner, far inner, far outer); abre: how open the eyes."""
     c, s, sg = PELE[pele]; labio = labio or mix(sg, c, .25); abre2 = abre if abre2 is None else abre2; w = lambda P: [(x * larg if y > -.30 else x * (larg * .5 + .5 * queixo), y) for x, y in P]; q = queixo
-    f = cv(w([(.335, .17), (.312, .05), (.338, -.07), (.312, -.21), (.245, -.36), (.175, -.468), (.085, -.505), (-.02, -.480), (-.150, -.390), (-.270, -.225), (-.325, -.02), (-.345, .20), (-.26, .42), (-.03, .52), (.20, .46), (.315, .32)]), 8); L.peca(f, c, .014, 'concha', .0030 / L.k, tomba=0, red=.010, omb=.045)
+    f = cv(w([(.335, .17), (.312, .05), (.338, -.07), (.312, -.21), (.245, -.36), (.175, -.468), (.085, -.505), (-.02, -.480), (-.150, -.390), (-.270, -.225), (-.325, -.02), (-.345, .20), (-.26, .42), (-.03, .52), (.20, .46), (.315, .32)]), 8); L.peca(f, c, .014, 'concha', .0046, tomba=0, red=.010, omb=.045)
     with L.dentro(f):
         L.sombra(w([(-.40, .4), (-.30, .1), (-.22, -.2), (-.05, -.42), (.1, -.47), (.1, -.6), (-.5, -.6)]), s, .75, .05); L.sombra(bola(-.12 * larg, -.13, .11, .07), sg, .28 * macas, .05); L.sombra(bola(.275 * larg, -.12, .05, .07), sg, .26 * macas, .03)
         L.sombra(cv([(.02, .11), (.10, .10), (.10, -.04), (.04, -.10), (.045, .02)]), s, .42, .022); L.sombra(bola(-.055, .058, .125, .055), s, .55, .024); L.sombra(bola(.230, .062, .080, .050), s, .50, .020); L.sombra(bola(.12, -.335, .09, .020), s, .6, .018); L.sombra(bola(.02, .33, .20, .09), mix(c, '#ffffff', .35), .35, .06)
@@ -36,7 +36,7 @@ def rosto(L, pele='mel', larg=1., olhar=(.0, .0), abre=1., abre2=None, sobr=(0, 
     L.linha(ab([(.158, .100), (.166, .040), (.187 + .010 * n, -.020), (.206 + .016 * n, -.078), (.200 + .012 * n, -.118), (.165, -.138)], 8), [.003, .008, .010, .013, .013, .006], mix(s, BREU, .35), .5); L.linha(ab([(.062, -.082), (.036 - .010 * n, -.112), (.052, -.142), (.086, -.140)], 7), [.003, .011, .011, .004], mix(s, BREU, .3), .5); L.forma(bola(.112, -.139, .022, .009, .18, 14), mix(s, BREU, .7), .013, 0, .002); L.forma(bola(.178, -.136, .012, .007, -.3, 12), mix(s, BREU, .7), .013, 0, .002)
     # the mouth
     if boca == 'ri':
-        B = np.vstack([ab([(-.030, -.205), (.045, -.222), (.120, -.226), (.190, -.216), (.250, -.196)], 6), ab([(.250, -.196), (.232, -.270), (.175, -.330), (.105, -.345), (.030, -.312), (-.012, -.255), (-.030, -.205)], 6)[1:-1]]); L.peca(np.asarray(cv([(-.052, -.196), (.045, -.203), (.115, -.198), (.190, -.196), (.268, -.186), (.250, -.285), (.180, -.355), (.105, -.372), (.015, -.336), (-.032, -.270)], 6)), labio, .0165, 'concha', .0016 / L.k, tomba=0, red=.004, omb=.016); L.forma(B, '#3a0f0a', .011, 0, .004)
+        B = np.vstack([ab([(-.030, -.205), (.045, -.222), (.120, -.226), (.190, -.216), (.250, -.196)], 6), ab([(.250, -.196), (.232, -.270), (.175, -.330), (.105, -.345), (.030, -.312), (-.012, -.255), (-.030, -.205)], 6)[1:-1]]); L.peca(np.asarray(cv([(-.052, -.196), (.045, -.203), (.115, -.198), (.190, -.196), (.268, -.186), (.250, -.285), (.180, -.355), (.105, -.372), (.015, -.336), (-.032, -.270)], 6)), labio, .0165, 'concha', .0016, tomba=0, red=.004, omb=.016); L.forma(B, '#3a0f0a', .011, 0, .004)
         with L.dentro(B):
             L.forma(bola(.11, -.350, .085, .045), '#b5533c', .012, .003, .02); D = np.vstack([ab([(-.05, -.18), (.12, -.20), (.27, -.17)], 5), ab([(.262, -.232), (.12, -.268), (-.02, -.240)], 5)]); L.forma(D, '#fbf2dc', .0135, .002, .010)
             for i in range(7): x = -.010 + i * .040; L.linha([(x, -.19), (x + .004 * (i - 3), -.272)], .0035, '#8d6d4a')
@@ -50,12 +50,12 @@ def rosto(L, pele='mel', larg=1., olhar=(.0, .0), abre=1., abre2=None, sobr=(0, 
 
 
 def orelha(L, x, y, k, pele, g=0.):
-    c, s, sg = PELE[pele]; E = L.em(x, y, k, g); E.peca(cv([(.02, .50), (-.24, .44), (-.32, .14), (-.22, -.18), (-.08, -.48), (.06, -.42), (.10, .0)], 7), c, .012, 'concha', .0026 / E.k, tomba=0, red=.005, omb=.012); E.linha(ab([(.02, .34), (-.16, .32), (-.20, .08), (-.10, -.10), (-.08, -.24)], 7), [.01, .035, .035, .02], s, .8); E.linha(ab([(-.02, .16), (-.09, .06), (.0, -.06)], 6), [.01, .03, .02], s, .6)
+    c, s, sg = PELE[pele]; E = L.em(x, y, k, g); E.peca(cv([(.02, .50), (-.24, .44), (-.32, .14), (-.22, -.18), (-.08, -.48), (.06, -.42), (.10, .0)], 7), c, .012, 'concha', .0026, tomba=0, red=.005, omb=.012); E.linha(ab([(.02, .34), (-.16, .32), (-.20, .08), (-.10, -.10), (-.08, -.24)], 7), [.01, .035, .035, .02], s, .8); E.linha(ab([(-.02, .16), (-.09, .06), (.0, -.06)], 6), [.01, .03, .02], s, .6)
 
 
 def cacho(L, x, y, r, cor, s=1, z=.012, a0=0., risco_=None):
     """A curl: a round stone, its spiral cut in it."""
-    L.peca(bola(x, y, r, n=22), cor, z, 'pedra', .0020 / L.k, tomba=.08, red=.0045, omb=r * L.k * .8); L.risca(mo.espiral(x, y, r * .78, r * .12, a0, 1.35 * s, 26), [r * .10, r * .24, r * .20], risco_ or mix(cor, '#000000', .55), .9)
+    L.peca(bola(x, y, r, n=22), cor, z, 'pedra', .0020, tomba=.08, red=.0045, omb=r * L.k * .8); L.risca(mo.espiral(x, y, r * .78, r * .12, a0, 1.35 * s, 26), [r * .10, r * .24, r * .20], risco_ or mix(cor, '#000000', .55), .9)
 
 
 def tufos(L, linhas, h, larg=.075, cor=CONCHA, z=.010, seed=1, ponta=None, mat='concha'):
@@ -67,7 +67,7 @@ def tufos(L, linhas, h, larg=.075, cor=CONCHA, z=.010, seed=1, ponta=None, mat='
             u = (i + .5 * (j % 2)) * e
             if u > s[-1] + e * .3: continue
             x, y = np.interp(u, s, P[:, 0]), np.interp(u, s, P[:, 1]); d = np.array([np.interp(u + e * .4, s, P[:, 0]) - np.interp(u - e * .4, s, P[:, 0]), np.interp(u + e * .4, s, P[:, 1]) - np.interp(u - e * .4, s, P[:, 1])]); a = atan2(d[1], d[0]) + r.normal(0, .05); w = e * .50; hh = h * r.uniform(.94, 1.06)
-            q = mo.poe([(-w, 0), (-w * .98, -hh * .55), (-w * .62, -hh * .90), (0, -hh), (w * .62, -hh * .90), (w * .98, -hh * .55), (w, 0)], x, y, a); L.peca(cv(q, 4), mix(cor, '#7a5a34', r.uniform(0, .16)), z + j * .0022, mat, .0024 / L.k, tomba=.05, red=.0035, omb=.010, ang=a)
+            q = mo.poe([(-w, 0), (-w * .98, -hh * .55), (-w * .62, -hh * .90), (0, -hh), (w * .62, -hh * .90), (w * .98, -hh * .55), (w, 0)], x, y, a); L.peca(cv(q, 4), mix(cor, '#7a5a34', r.uniform(0, .16)), z + j * .0022, mat, .0024, tomba=.05, red=.0035, omb=.010, ang=a)
             for k in (-.5, 0, .5): L.risca(mo.poe(ab([(k * w, -hh * .22), (k * w * 1.1 + w * .10, -hh * .55), (k * w * .95, -hh * .84)], 5), x, y, a), [.001, e * .075, .001], mix(cor, FIO, .72), .7)
 
 
@@ -76,12 +76,12 @@ def contas_(L, pts, r, cores, z=.02):
     P = ab(pts, 14); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); n = max(1, int(round(s[-1] / (2 * r * 1.02))))
     for i in range(n):
         u = (i + .5) * s[-1] / n; c = cores[i % len(cores)]; q = bola(np.interp(u, s, P[:, 0]), np.interp(u, s, P[:, 1]), r, n=16)
-        if c == FOLHA_OURO: L.ouro(q, z, .0018 / L.k, tomba=0, red=.0055, omb=r * L.k)
-        else: L.peca(q, c, z, 'lapis' if c in (LAPIS, LAPIS2) else 'concha' if c in (CONCHA, NACAR) else 'pedra', .0018 / L.k, tomba=0, red=.0055, omb=r * L.k)
+        if c == FOLHA_OURO: L.ouro(q, z, .0018, tomba=0, red=.0055, omb=r * L.k)
+        else: L.peca(q, c, z, 'lapis' if c in (LAPIS, LAPIS2) else 'concha' if c in (CONCHA, NACAR) else 'pedra', .0018, tomba=0, red=.0055, omb=r * L.k)
 
 
 def pescoco(L, pele, x0=-.20, x1=.12, larg=1.3, y=-.62):
-    c, s, sg = PELE[pele]; p = cv([(x0, -.24), (x0 - .02, -.50), (x0 - .10 * larg, y), (x0 - .30 * larg, y - .16), (x1 + .32 * larg, y - .16), (x1 + .10 * larg, y), (x1 + .02, -.46), (x1, -.26)], 8); L.peca(p, c, .006, 'concha', .0030 / L.k, tomba=0, red=.007, omb=.03)
+    c, s, sg = PELE[pele]; p = cv([(x0, -.24), (x0 - .02, -.50), (x0 - .10 * larg, y), (x0 - .30 * larg, y - .11), (x0 - .20 * larg, y - .45), (x1 + .20 * larg, y - .45), (x1 + .32 * larg, y - .11), (x1 + .10 * larg, y), (x1 + .02, -.46), (x1, -.26)], 8); L.peca(p, c, .006, 'concha', .0030, tomba=0, red=.007, omb=.03)
     with L.dentro(p): L.sombra(cv([(x0 - .1, -.2), (x0, -.44), (.0, -.54), (.13, -.56), (.3, -.45), (.3, -.2)], 7), mix(s, BREU, .3), .85, .035)
     L.incha(mo.fita([(x0 + .10, -.42), (.0, y - .06)], [.03, .05]), .004, .016); L.incha(mo.fita([(x1 + .02, -.52), (.06, y - .06)], [.03, .05]), .004, .016); return p
 
@@ -95,7 +95,7 @@ def fundo_(T, cor, cor2, centro=(.40, .52), passo=.027, mat='pedra', troca=None)
 def barba_(L, cor='#e9dfcb', baixo=-.86, seed=1, r=.054, z=.017, larga=1., risco_=None, bigode=True):
     """The curled beard of these people, rows of small stones turning in and out by turns, on a face of `rosto`; its moustache."""
     P = cv([(-.345, .02), (-.27, -.16), (-.13, -.265), (.0, -.315), (.115, -.330), (.215, -.315), (.285, -.235), (.340, -.04), (.375 * larga, -.30), (.330 * larga, -.58), (.20, baixo * .94), (.07, baixo), (-.10, baixo * .95), (-.30 * larga, baixo * .74), (-.385 * larga, -.34)], 8)
-    L.peca(P, mix(cor, '#6d5a44', .55), .0155, 'pedra', .003 / L.k, tomba=0, red=.006, omb=.03); via_ = mo.via(P, True); j = 0; y = .02; rg = np.random.default_rng(seed)
+    L.peca(P, mix(cor, '#6d5a44', .55), .0155, 'pedra', .003, tomba=0, red=.006, omb=.03); via_ = mo.via(P, True); j = 0; y = .02; rg = np.random.default_rng(seed)
     while y > baixo - r:
         for i in range(-9, 10):
             x = .02 + (i + .5 * (j % 2)) * r * 1.86; yy = y - .10 * (x - .02) ** 2 * 2
@@ -103,12 +103,12 @@ def barba_(L, cor='#e9dfcb', baixo=-.86, seed=1, r=.054, z=.017, larga=1., risco
         y -= r * 1.62; j += 1
     if bigode:
         for a, s in (([(.135, -.168), (.050, -.186), (-.030, -.232), (-.085, -.315), (-.060, -.330), (.020, -.286), (.090, -.244), (.135, -.232)], 1), ([(.140, -.168), (.200, -.186), (.250, -.232), (.285, -.300), (.262, -.316), (.215, -.274), (.175, -.244), (.140, -.232)], 1)):
-            L.peca(cv(a, 6), cor, z + .006, 'pedra', .0024 / L.k, tomba=0, red=.005, omb=.012); q = np.array(a); [L.risca(ab([q[0] + (q[7] - q[0]) * k, (q[1] + (q[6] - q[1]) * k), q[2] + (q[5] - q[2]) * k, q[3] + (q[4] - q[3]) * k], 6), [.002, .007, .002], risco_ or mix(cor, '#000000', .5), .7) for k in (.3, .65)]
+            L.peca(cv(a, 6), cor, z + .006, 'pedra', .0024, tomba=0, red=.005, omb=.012); q = np.array(a); [L.risca(ab([q[0] + (q[7] - q[0]) * k, (q[1] + (q[6] - q[1]) * k), q[2] + (q[5] - q[2]) * k, q[3] + (q[4] - q[3]) * k], 6), [.002, .007, .002], risco_ or mix(cor, '#000000', .5), .7) for k in (.3, .65)]
 
 
 def pano(L, a, cor, z=.010, dobras=(), escuro=None, h=.004, **k):
     """A piece of plain cloth and its folds (each a line: a furrow with a swell beside it)."""
-    esc = escuro or mix(cor, '#1a0f0a', .55); q = L.peca(a, cor, z, 'pedra', .0032 / L.k, tomba=0, red=.007, omb=.022, **k)
+    esc = escuro or mix(cor, '#1a0f0a', .55); q = L.peca(a, cor, z, 'pedra', .0032, tomba=0, red=.007, omb=.022, **k)
     with L.dentro(a):
         for d in dobras: P = ab(d, 8); L.sombra(mo.fita(P + [.012, -.008], [.012, .045, .012]), esc, .55, .014); L.linha(P, [.003, .011, .003], esc, .5); L.incha(mo.fita(P + [-.030, .018], [.02, .05, .02]), h, .014)
     return q
@@ -178,14 +178,14 @@ def zizi():
 def puzur():
     """He measures barley and doubts everything: a round bald head, a reed behind the ear, a brimming measure levelled with a stick."""
     T = Embutido(BETUME, 23); fundo_(T, '#4a7d58', '#16301f', (.40, .55)); L = T.em(.375, .520, .415); c, s, sg = PELE['clara']
-    pescoco(L, 'clara', -.24, .18, 1.6); L.peca(cv([(-.26, -.36), (-.20, -.54), (.02, -.64), (.24, -.58), (.33, -.38), (.10, -.30)], 8), c, .010, 'concha', .006, tomba=0, red=.010, omb=.04)
+    pescoco(L, 'clara', -.24, .18, 1.6); L.peca(cv([(-.24, -.30), (-.20, -.47), (-.04, -.575), (.13, -.585), (.25, -.50), (.30, -.36), (.10, -.30)], 8), mix(c, s, .18), .010, 'concha', .0028, tomba=0, red=.012, omb=.05)
     # the shawl of dark red wool, its fringe across the chest, a seal on its string
     pano(L, cv([(-.42, -.66), (-.80, -.78), (-1.05, -1.0), (-1.1, -1.5), (1.1, -1.5), (1.0, -1.0), (.72, -.76), (.42, -.66), (.20, -.80), (-.10, -.84), (-.30, -.76)], 8), '#e2cfa6', .008, ([(.52, -.78), (.46, -1.0), (.52, -1.4)], [(.72, -.86), (.70, -1.1), (.74, -1.4)]), '#8a6a42')
     ch = cv([(-.42, -.655), (-.80, -.775), (-1.05, -1.0), (-1.1, -1.5), (.36, -1.5), (.16, -1.14), (-.12, -.86), (-.30, -.70)], 8); pano(L, ch, '#8d2718', .011, ([(-.60, -.80), (-.40, -1.0), (-.20, -1.35)], [(-.78, -.86), (-.62, -1.08), (-.50, -1.4)], [(-.48, -.75), (-.24, -.93), (.02, -1.25)]), '#33100a')
     H = ab([(-.33, -.700), (-.12, -.875), (.15, -1.15), (.34, -1.48)], 10)
     for i in range(15): q = H[int(i / 14 * (len(H) - 1))]; L.peca(mo.fita(ab([(q[0], q[1]), (q[0] + .035, q[1] + .030), (q[0] + .085, q[1] + .035 - .02 * (i % 2))]), [.030, .040, .018]), '#c9552f' if i % 2 else '#d9a441', .0135, 'pedra', .005, tomba=.05)
     contas_(L, [(-.34, -.655), (-.10, -.80), (.14, -.80), (.40, -.655)], .026, (LAPIS, CONCHA, CONCHA), .016)
-    f = rosto(L, 'clara', 1.13, (.55, -.10), .60, .78, (-.022, -.030, .050, .055), 'bico', .62, 1.18, 1.25, '#38502c', 1.22, '#4a2f1c', '#b0593e', .042)
+    f = rosto(L, 'clara', 1.13, (.55, -.10), .60, .78, (-.022, -.030, .050, .055), 'bico', .62, 1.18, 1.25, '#38502c', 1.22, '#4a2f1c', '#b4775a', .042)
     with L.dentro(f): L.sombra(bola(-.05, .40, .16, .06), '#fff3d8', .5, .04); L.sombra(bola(.0, .30, .34, .02), s, .22, .02)
     [L.linha(ab(P, 6), [.002, .008, .002], s, .5) for P in ([(-.20, -.36), (-.10, -.435), (.02, -.47)], [(.02, -.455), (.10, -.468), (.18, -.445)])]
     orelha(L, -.385, -.02, .25, 'clara'); L.peca(mo.fita([(-.62, -.17), (-.36, .135), (-.16, .365)], [.040, .036, .030]), '#d9b25c', .024, 'pedra', .006, tomba=0, red=.004, omb=.008); L.peca(cv([(-.62, -.17), (-.60, -.205), (-.665, -.245), (-.645, -.175)], 4), '#6b4a22', .025, 'pedra', .004, tomba=0); [L.risca([(-.375 + i * .1, .10 + i * .122), (-.350 + i * .1, .085 + i * .122)], .008, '#7a5a26') for i in range(3)]
@@ -209,6 +209,12 @@ def adad():
         for i in range(6): a = i * pi / 3 + x; T.peca(mo.poe([(R * .12, -R * .20), (R, 0), (R * .12, R * .20)], x, y, a), FOLHA_OURO, .004, 'ouro', .0016, .02, .003, .004)
         T.peca(bola(x, y, R * .30, n=14), FOLHA_OURO, .005, 'ouro', .0014, 0, .003, .004)
     pescoco(L, 'mel', larg=1.3)
+    # the kid behind him: its neck, its collar and bell
+    K = L.em(.735, .50, .60, .10, True); p, p2 = '#e8d8b8', '#9a7a50'
+    ne = cv([(-.34, .10), (-.50, -.30), (-.66, -.62), (-1.05, -.90), (-1.5, -1.05), (-1.5, -2.6), (.30, -2.6), (.16, -1.5), (.02, -1.0), (.10, -.55), (.12, -.10)], 8); K.peca(ne, p, .006, 'concha', .0044, tomba=0, red=.014, omb=.06); rk = np.random.default_rng(2)
+    with K.dentro(ne): K.sombra(cv([(.2, .0), (.0, -.5), (-.12, -1.0), (.05, -1.6), (.5, -1.6), (.5, .0)], 7), p2, .7, .07); K.sombra(bola(-.72, -1.05, .30, .22), '#a5673a', .8, .05)
+    for _ in range(34): x, y = rk.uniform(-1.2, .0), rk.uniform(-1.5, -.2); K.risca(ab([(x, y), (x - .03, y - .10), (x + .03, y - .19)], 5), [.003, .020, .002], p2, .7)
+    f = ab([(-.62, -.52), (-.30, -.70), (.10, -.62)], 8); K.peca(mo.fita(f, .11), CORNAL, .010, 'pedra', .004, tomba=0, red=.006, omb=.014); [K.ouro(bola(*f[i], .032), .015, .002, tomba=0) for i in (3, 7, 14)]; K.ouro(cv([(-.24, -.74), (-.12, -.74), (-.06, -.98), (-.30, -.98)], 5), .014, .004, tomba=0, red=.010, omb=.02); K.ouro(bola(-.18, -1.0, .045), .016, .003, tomba=0)
     # the sheepskin over his shoulders
     L.peca(cv([(-.36, -.66), (-.74, -.80), (-1.0, -1.08), (-1.0, -1.7), (1.3, -1.7), (1.05, -1.02), (.70, -.76), (.34, -.66), (0, -.86)], 9), '#8a6b44', .008, 'concha', .007, tomba=0, red=.01, omb=.04)
     tufos(L, [[(-1.0, -1.18), (0, -1.25), (1.2, -1.18)], [(-.98, -1.0), (0, -1.10), (1.05, -.98)], [(-.84, -.86), (0, -.96), (.86, -.84)], [(-.58, -.755), (0, -.86), (.58, -.745)]], .21, .125, '#d3a868', .010, 5)
@@ -221,8 +227,6 @@ def adad():
     fe, fe2 = '#a3472a', '#5a2012'; pano(L, cv([(.33, .28), (.10, .36), (-.18, .33), (-.40, .20), (-.46, .40), (-.40, .62), (-.24, .78), (-.02, .84), (.18, .74), (.34, .52)], 8), fe, .019, ([(.24, .44), (.12, .62), (-.02, .78)], [(-.08, .42), (-.12, .60), (-.08, .78)], [(-.32, .36), (-.32, .54), (-.20, .72)]), fe2)
     A = ab([(.385, .215), (.22, .325), (-.02, .355), (-.24, .295), (-.47, .135)], 9); L.peca(mo.fita(A, [.10, .125, .13, .125, .10]), '#c2703a', .024, 'pedra', .008, tomba=0, red=.010, omb=.028); [L.risca([A[i] + [-.018, .055], A[i] + [.018, -.055]], [.003, .012, .003], fe2, .6) for i in range(2, len(A) - 1, 3)]
     # the kid behind his shoulder, a mouthful of hat
-    K = L.em(.86, .33, .60, .16, True); p, p2 = '#e8d8b8', '#9a7a50'
-    K.peca(cv([(-.30, .02), (-.52, -.35), (-.62, -.95), (-.66, -1.7), (.24, -1.7), (.16, -.9), (.12, -.42), (.10, -.1)], 8), p, .008, 'concha', .009, tomba=0, red=.012, omb=.05); [K.risca(ab([(-.42 + i * .13, -.62 - .18 * (i % 3)), (-.45 + i * .13, -.78 - .18 * (i % 3)), (-.41 + i * .13, -.92 - .18 * (i % 3))]), [.003, .018, .003], p2, .7) for i in range(5)]
     for x, g, l in ((-.24, .55, .42), (-.05, .28, .46)): h = mo.poe(ab([(0, 0), (.02, l * .5), (-.10, l)], 8), x, .36, g); K.peca(mo.fita(h, [.13, .10, .03]), '#8a7258', .012, 'pedra', .008, tomba=0, red=.007, omb=.015); [K.risca([h[i] + [-.06, .0], h[i] + [.06, .012]], .012, '#3f2d1c') for i in range(3, 12, 3)]
     K.peca(cv([(-.24, .24), (-.44, .34), (-.74, .24), (-.86, .06), (-.62, .04), (-.34, .08)], 7), p, .011, 'concha', .009, tomba=0, red=.006, omb=.02); K.sombra(cv([(-.36, .20), (-.60, .20), (-.76, .10), (-.56, .10)], 6), sg, .5, .03)
     ca = cv([(-.26, .34), (-.02, .42), (.18, .30), (.40, .04), (.60, -.22), (.655, -.36), (.58, -.46), (.40, -.44), (.16, -.32), (-.10, -.26), (-.30, -.06)], 8); K.peca(ca, p, .014, 'concha', .009, tomba=0, red=.010, omb=.05)

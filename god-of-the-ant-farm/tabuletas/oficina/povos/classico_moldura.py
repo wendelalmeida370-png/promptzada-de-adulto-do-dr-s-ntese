@@ -8,7 +8,7 @@ from carta import *
 CONCHA, CONCHA2, NACAR, LAPIS, LAPIS2, CORNAL, CORNAL2 = '#efe2c6', '#d9c39a', '#e6dcd2', '#23418a', '#152a5e', '#b23a1e', '#7c2214'
 BETUME, BARRO, BARRO2, FAIANCA, TURQUESA, MALAQ = '#17120f', '#bd9257', '#94693a', '#3d8fa8', '#4fb0ae', '#3f7a58'
 FIO = '#2a1c13'                                                      # (the bitumen rubbed into an engraved line)
-MATS = ('', 'concha', 'lapis', 'pedra', 'ouro', 'barro', 'tecido')
+MATS = ('', 'concha', 'lapis', 'pedra', 'ouro', 'barro', 'tecido', 'bronze')
 
 
 # ------------------------------ the inlayer's bench ------------------------------
@@ -55,6 +55,9 @@ class Embutido(Tela):
         m = (M == 4); F.z += np.where(m, R(.022, 205, 2) * .00022 + fin * .00006, 0); F.c = np.where((m & (F.m > .5))[..., None], F.c * (1 + (sorte - .5) * .12 + nuv * .06)[..., None] * np.array([1.06, .92, .66]), F.c)
         # clay and cloth
         m = (M == 5); F.c *= np.where(m, 1 + nuv * .14 + R(.004, 206, 2) * .06, 1)[..., None]; F.z += np.where(m, R(.004, 206, 2) * .00016 + R(.03, 207) * .0004, 0)
+        # bronze: metal wherever it is not a dark line, with a little green in its hollows
+        m = (M == 7); F.c = np.where(m[..., None], F.c * (1 + (sorte - .5) * .16 + nuv * .10)[..., None], F.c); v = np.clip(nuv * 1.5 - .35, 0, 1) * np.clip(.6 + fin, 0, 1) * m * .30; F.c += (lin(hexa('#5f7f5a')) - F.c) * v[..., None]
+        k = m & (F.c.max(-1) > .10); F.m = np.where(k, 1., F.m); F.r = np.where(k, .36, F.r); F.z += np.where(m, R(.030, 208, 2) * .0003, 0)
         F.c = np.clip(F.c, 0, .86); return F
 
     def _sopra(self, F, ids, path, h, r, ate):
@@ -66,15 +69,17 @@ class Embutido(Tela):
 
 
 class Canto(Lugar):
-    """A figure's place on an Embutido, with its doors: every measure in the figure's own units (z in metres)."""
+    """A figure's place on an Embutido, with its doors: every measure in the figure's own units — the heights and the seams (fio) in metres;
+    f: how much thinner this figure's seams and lines are."""
+    f = 1.
     def forma(self, a, cor, z=.004, red=.0022, omb=.014, linha=None, **q): return self.T.forma(self.p(a), self._cor(cor), z + self.z0, red, omb, linha=linha and (linha[0] * self.k, linha[1]), **q)
-    def peca(self, a, cor=CONCHA, z=.004, mat='concha', fio=.0042, **q): return self.T.peca(self.p(a), self._cor(cor), z + self.z0, mat, fio, **q)
-    def ouro(self, a, z=.004, fio=.0036, **q): return self.T.peca(self.p(a), FOLHA_OURO, z + self.z0, 'ouro', fio, **q)
+    def peca(self, a, cor=CONCHA, z=.004, mat='concha', fio=.0042, **q): return self.T.peca(self.p(a), self._cor(cor), z + self.z0, mat, min(fio, .0048) * self.f, **q)
+    def ouro(self, a, z=.004, fio=.0036, **q): return self.T.peca(self.p(a), FOLHA_OURO, z + self.z0, 'ouro', min(fio, .0048) * self.f, **q)
     def incha(self, a, h, r): self.T.incha(self.p(a), h, r * self.k)
     def sombra(self, a, cor, alfa=.4, r=.02): self.T.sombra(self.p(a), self._cor(cor), alfa, r * self.k)
     def risca(self, pts, w=.004, cor=FIO, cava=.8): self.T.linha(self.p(pts), np.asarray(w) * self.k if np.ndim(w) else w * self.k, cor, cava)
     def em(self, x, y, k=1., g=0., vira=False):
-        q = self.p([(x, y)])[0]; L = Canto(self.T, q[0], q[1], self.k * k, self.g + (-g if self.v else g), self.v ^ vira); L.z0 = self.z0; return L
+        q = self.p([(x, y)])[0]; L = Canto(self.T, q[0], q[1], self.k * k, self.g + (-g if self.v else g), self.v ^ vira); L.z0, L.f = self.z0, self.f; return L
 
 
 def pronta(T, sujo=.30, forca=1., raios=(.003, .008, .022, .05), **k):
