@@ -19,7 +19,7 @@
   // ------------------------------ particles ------------------------------
   // (two pools of soft points: smoke, dust, leaves, chips, splashes, drawn over what is behind them; sparks and
   // fireflies, glowing. Each point: where, how fast, how long it lives, its size from birth to death, its colour, its
-  // shape — a puff, a drop, a flake of wood or a leaf — how the air slows it, how it falls)
+  // shape — a puff, a drop, a flake of wood or a leaf, a firefly — how the air slows it, how it falls)
   const NP = 1600;
   function pool(add) {
     const P = { n: 0, add, x: new Float32Array(NP), y: new Float32Array(NP), z: new Float32Array(NP), vx: new Float32Array(NP), vy: new Float32Array(NP), vz: new Float32Array(NP), t: new Float32Array(NP), life: new Float32Array(NP),
@@ -28,7 +28,7 @@
     return P;
   }
   let PA = null, PG = null; const emit = new Map(); let leafT = 0, ripN = 0; const falling = new Map();
-  // a new point (o: x, y, z, vx, vy, vz, life, s0, s1, c [r, g, b 0..1], a, sh 0 puff · 1 drop · 2 flake, drag, grav, wob, fade 0 linear · 1 in and out)
+  // a new point (o: x, y, z, vx, vy, vz, life, s0, s1, c [r, g, b 0..1], a, sh 0 puff · 1 drop · 2 flake · 3 firefly, drag, grav, wob, fade 0 linear · 1 in and out · 2 a firefly's beat)
   function spawn(P, o) {
     if (!P) return; let k = P.n; if (k >= NP) { k = (G.vri(0, NP - 1)); } else P.n++;
     P.x[k] = o.x; P.y[k] = o.y; P.z[k] = o.z; P.vx[k] = o.vx || 0; P.vy[k] = o.vy || 0; P.vz[k] = o.vz || 0; P.t[k] = 0; P.life[k] = o.life || 1;
@@ -43,7 +43,7 @@
       P.x[k] += P.vx[k] * dt + (P.wob[k] ? Math.sin(t * 2.7 + k) * P.wob[k] * dt : 0); P.y[k] += P.vy[k] * dt; P.z[k] += P.vz[k] * dt + (P.wob[k] ? Math.cos(t * 2.1 + k * 1.3) * P.wob[k] * dt : 0);
       const f = P.t[k] / P.life[k];
       P.pos[k * 3] = P.x[k]; P.pos[k * 3 + 1] = P.y[k]; P.pos[k * 3 + 2] = P.z[k];
-      const al = P.fade[k] ? Math.min(1, f * 6) * (1 - f) * 1.4 : 1 - f;
+      const al = P.fade[k] === 2 ? Math.min(1, f * 8, (1 - f) * 8) * (0.1 + 0.9 * Math.pow(Math.max(0, Math.sin(P.t[k] * 2.1 + P.life[k] * 40)), 1.6)) : P.fade[k] ? Math.min(1, f * 6) * (1 - f) * 1.4 : 1 - f; // (2: a firefly's own beat, its lamp lit and let go)
       P.col[k * 4] = P.r[k]; P.col[k * 4 + 1] = P.g[k]; P.col[k * 4 + 2] = P.b[k]; P.col[k * 4 + 3] = P.a[k] * Math.min(1, al);
       P.size[k] = P.s0[k] + (P.s1[k] - P.s0[k]) * f; P.shape[k] = P.sh[k];
       k++;
@@ -53,13 +53,15 @@
   }
   const PVERT = `attribute float aSize; attribute vec4 aCol; attribute float aShape; uniform float uScale; varying vec4 vCol; varying float vShape; varying float vRot; varying float vFog; uniform float uFogN; uniform float uFogF;
     void main() { vCol = aCol; vShape = aShape; vRot = position.x * 3.1 + position.z * 1.7 + position.y * 2.3; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
-      gl_PointSize = clamp(aSize * uScale / max(0.2, -mv.z), 0.0, 220.0); vFog = smoothstep(uFogN, uFogF, -mv.z); }`;
+      float tam = aSize * uScale / max(0.2, -mv.z); if (aShape > 2.5) tam = min(tam, uScale * 0.075); // (a firefly is a point of light with its glare, however near the eye: a flat green ball a hand wide before, L-2607)
+      gl_PointSize = clamp(tam, 0.0, 220.0); vFog = smoothstep(uFogN, uFogF, -mv.z); }`;
   // (the colours of the points are given as the eye sees them; drawn in the light of everything else — linear, through the
   // same tone curve — so they are the same straight to the screen and through the post-processing)
   const PFRAG = `varying vec4 vCol; varying float vShape; varying float vRot; varying float vFog; uniform vec3 uFogC; uniform float uLit; uniform float uAdd;
     void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float a;
       if (vShape < 0.5) a = smoothstep(1.0, 0.15, dot(p, p)) * (0.75 + 0.25 * sin(vRot * 7.0 + p.x * 3.0) * sin(vRot * 5.0 + p.y * 3.0));
       else if (vShape < 1.5) a = smoothstep(1.0, 0.55, dot(p, p));
+      else if (vShape > 2.5) { float d = dot(p, p); a = min(1.0, exp(-d * 70.0) * 1.6 + pow(max(0.0, 1.0 - d), 3.0) * 0.13); }
       else { float c = cos(vRot), s = sin(vRot); vec2 q = vec2(c * p.x - s * p.y, s * p.x + c * p.y); a = smoothstep(1.0, 0.75, q.x * q.x * 0.55 + q.y * q.y * 3.2); }
       a *= vCol.a; if (a < 0.01) discard;
       vec3 col = uAdd > 0.5 ? vCol.rgb * 1.6 : vCol.rgb * uLit; col *= col;
@@ -727,7 +729,7 @@
     const cheio = (x, y) => { for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if (W.inb(x + a, y + b) && W.blocked((y + b) * G.N + x + a)) return true; return false; };
     const fi = W.idx(G.clamp(Math.floor(focus.X / L), 0, G.N - 1), G.clamp(Math.floor(focus.Z / L), 0, G.N - 1));
     if (night > 0.6 && !(w.rain > 0.1) && S.temp && S.temp[fi] / 255 > 0.36) for (let k = every('ff', 3.4, dt); k > 0; k--) { const X = focus.X + G.vrr(-14, 14), Z = focus.Z + G.vrr(-14, 14); const x = Math.floor(X / L), y = Math.floor(Z / L); if (!W.inb(x, y) || S.type[y * G.N + x] <= G.T.RIVER || cheio(x, y)) continue;
-      spawn(PG, { x: X, y: W.hAt(X / L, Z / L) * H + G.vrr(0.4, 1.8), z: Z, vx: G.vrr(-0.3, 0.3), vy: G.vrr(-0.08, 0.08), vz: G.vrr(-0.3, 0.3), life: G.vrr(6, 10), s0: 0.13, s1: 0.13, c: [0.78, 1, 0.38], a: 1, sh: 1, wob: 0.8, fade: 1 }); }
+      spawn(PG, { x: X, y: W.hAt(X / L, Z / L) * H + G.vrr(0.4, 1.8), z: Z, vx: G.vrr(-0.3, 0.3), vy: G.vrr(-0.08, 0.08), vz: G.vrr(-0.3, 0.3), life: G.vrr(7, 12), s0: 0.34, s1: 0.34, c: [0.8, 1, 0.36], a: 1, sh: 3, wob: 0.8, fade: 2 }); }
     // (the rain clouds of the world are the sky's: ceu3d.js draws each where the world has it, as a cloud with its curtain of rain — 21d)
     // rain: drops striking the ground, rings on the water (snow falls soft: nothing)
     const rain = Math.max(w.rain || 0, G.Nature && G.Nature.rainAt ? G.Nature.rainAt(focus.X / L, focus.Z / L) : 0);

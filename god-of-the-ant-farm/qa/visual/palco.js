@@ -98,7 +98,9 @@ console.log(`fundado em ${ms()} ms: ${JSON.stringify(ids)}`);
 
 // ------------------------------ lived ------------------------------
 const farto = () => sim(() => { G.Politics.divinePeace(); for (const p of POVOS) farta(G.Fac.get(sets[p].fac)); });
-M.viver(20); const ANOS = +(process.env.ANOS || 2); for (let k = 0; k < ANOS * 2; k++) { farto(); M.saltar(0.5); } M.viver(20);
+// (the god of the stage answers the prayer for rain: a hall of timber burnt to the ground in the years the stage lives, and its people had none to show — T-2443)
+const chuva = () => { const F = G.Nature.fireSet; if (F.size) sim(() => { for (const i of [...F]) G.Nature.extinguish(i, 9); }); };
+M.viver(20); const ANOS = +(process.env.ANOS || 2); for (let k = 0; k < ANOS * 2; k++) { farto(); M.saltar(0.5, chuva); } for (let k = 0; k < 20; k++) { M.viver(1); chuva(); }
 { const w = S.weather; if (w) { w.rain = 0; if ('kind' in w) w.kind = 'sol'; if ('t' in w && w.t < 0) w.t = 0; } S.time = 0.42; }
 
 // ------------------------------ what stands, said ------------------------------

@@ -9,7 +9,7 @@
 //   M.abrir(save)                                            um save (o objeto), pelo menu como um mundo pronto
 //   M.semMoeda('cidade')                                     um mundo com povos sem a moeda, segurados assim (D-143)
 //   M.viver(seg)    o passo normal: seg/0,1 passos de 0,1 s, contados (como o QA.run; T-131)
-//   M.saltar(anos)  o salto no tempo (G.Skip.on + G.Main.skipStep(1), como o timeskip.js)
+//   M.saltar(anos[, cada])  o salto no tempo (G.Skip.on + G.Main.skipStep(1), como o timeskip.js)
 //   M.salvarCarregar()  serializa e carrega de volta (devolve o tamanho do save)
 //   M.erros()       { mod: G.modErr, console: [...] }   ·   M.reseed(k)  o Math.random de novo a partir de k
 //   node qa/nodemundo.js [cidade|metropole|…|<semente>] [anos]   a prova de fumaça: abre, vive, salta, salva, carrega e
@@ -112,10 +112,10 @@ M.semMoeda = function (key) {
 // (seg/0.1 steps of a tenth of a second, counted — never the clock compared: its float sum falls a hair short of each tenth,
 // and «while the clock has moved less than seg» took one step more, M.viver(0.1) two of them: T-131)
 M.viver = function (seg) { const n = seg > 0 ? Math.max(1, Math.round(seg / 0.1)) : 0; for (let k = 0; k < n; k++) G.debug.step(0.1); };
-M.saltar = function (anos) {
+M.saltar = function (anos, cada) { // (cada: a proof's own hand between two steps of the skip)
   const S = G.S; const d0 = S.day; const W = G.W;
   G.Skip.on = true; G.FX.off = true; W.pathGreed = 1.3;
-  try { while (G.S.day - d0 < anos) G.Main.skipStep(1); } finally { G.Skip.on = false; G.FX.off = false; W.pathGreed = W.PATH_EXACT; }
+  try { while (G.S.day - d0 < anos) { G.Main.skipStep(1); if (cada) cada(); } } finally { G.Skip.on = false; G.FX.off = false; W.pathGreed = W.PATH_EXACT; }
 };
 M.salvarCarregar = function () { const s = G.Save.serialize(); G.Save.apply(JSON.parse(s)); quiet(); return s.length; };
 M.erros = function () { return { mod: Object.assign({}, G.modErr), console: logs.slice() }; };
