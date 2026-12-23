@@ -245,15 +245,15 @@ def parede(w, h, W, H, seed, **k):
 
 
 def lirios(P):
-    """Two halves of 3.5 m, one each side of the throne: in each the griffin seated on the rocks, looking to the middle."""
+    """Two halves of 3.5 m, one each side of the throne: in each the griffin seated on the rocks, looking to the middle — clear of the grotto's frame, 2.6 m wide, that stands there."""
     w, h = 7.0, 3.8; F = parede(w, h, 2048, 1024, 11, em_x=False); ondas_de(F, w)
     T = Tela(F)   # what is far: the clumps behind, the birds
     for vira in (False, True):
         with T.em(w if vira else 0, 0, 1, vira):
             s = 20 * vira; touceira(T, .42, .30, 1.75 - .2 * vira, 3, CREME, seed=3 + s); papiro(T, 1.02 - .1 * vira, .34, 1.30 + .2 * vira, 3, 4 + s); touceira(T, 3.20, .28, 1.50 - .25 * vira, 2 + vira, CREME, seed=8 + s)
-            for x, y, k, g, v, a in (((.52, 3.05, .37, .30, False, -.1), (.86, 2.42, .30, -.95, False, .25)) if not vira else ((.80, 2.62, .36, .55, False, .1), (.36, 3.02, .28, -.15, False, -.2))): andorinha(T, x, y, k, g, v, a)
+            for x, y, k, g, v, a in (((.40, 3.02, .33, .30, False, -.1), (.30, 2.30, .28, -.95, False, .25)) if not vira else ((.34, 2.86, .33, .55, False, .1), (.42, 2.18, .27, -.15, False, -.2))): andorinha(T, x, y, k, g, v, a)
     T.assenta(ang=.9, seed=1); T = Tela(F, larg=.009); OU = Tela(F)
-    for vira in (False, True): grifo(T, OU, w - 2.10 if vira else 2.10, .33, .925, vira)
+    for vira in (False, True): grifo(T, OU, w - 1.42 if vira else 1.42, .33, .925, vira)
     T.assenta(vario=.11, ang=1.1, seed=2); oira(F, OU); T = Tela(F)
     rochas(T, 0, w, .40, 0, 21); T.assenta(ang=.2, seed=3); T = Tela(F)
     for vira in (False, True):
@@ -661,30 +661,62 @@ def procissao(P):
     andorinha(T, 5.12, 3.18, .26, .25, False, 0); andorinha(T, 1.52, 3.22, .24, -.3, False, -.2); andorinha(T, 3.02, 3.16, .22, .5, True, .1); T.assenta(ang=.9, seed=1)
     T = Tela(F); rochas(T, 0, w, .36, 0, 31, .42); T.assenta(ang=.2, seed=2); T = Tela(F); u = .318; y = .30
     # 1 — the old man with the tall cup
-    with T.em(6.02, y, u):
+    with T.em(6.10, y, u):
         braco(T, (.82, 6.02), (1.38, 5.10), (1.82, 5.62), PELES[0], CREME, .6, VERM); mao(T, 1.82, 5.62, .8, PELES[0]); manto(T, CREME, VERM, 'rede'); tronco(T, CREME, VERM, 'rede'); cinto(T, cor=VERM); rosto(T, .02, 6.50, 1.05, PELES[0], seed=1, barba=True, fita_=OCRE); rhyton(T, 2.06, 5.42, 1.42, -.10); braco(T, (-.78, 5.98), (-.12, 4.80), (1.48, 4.98), PELES[0], CREME, .62, VERM); mao(T, 1.50, 4.98, .1, PELES[0], 'palma')
     # 2 — a woman with lilies
-    with T.em(4.98, y, u * .97):
+    with T.em(5.12, y, u * .97):
         braco(T, (.82, 6.02), (1.30, 5.02), (1.62, 5.72), PELES[1], AZUL, .6, VERM)
         for i in range(5): a = -.42 + i * .21; P_ = curva([(1.62, 4.55), (1.72, 5.6), (1.72 + a * 1.5, 6.9 + .22 * cos(a * 4))], 9); T.l(P_, .055, '#41603f'); lirio(T, *P_[-1], .62, -a * 1.1, VERM if i % 2 else CREME, OCRE, seed=60 + i)
         mao(T, 1.62, 5.72, 1.1, PELES[1]); saia(T, PALETA_1, 2); tronco(T, AZUL, CREME, 'dente'); cinto(T); colares(T); rosto(T, .02, 6.50, 1.05, PELES[1], seed=2, enfeite='lirio'); braco(T, (-.78, 5.98), (-1.02, 4.78), (-.62, 3.72), PELES[1], AZUL, .6, VERM); mao(T, -.62, 3.72, -1.2, PELES[1], 'ponta')
     # 3 — the young man with the jar on his shoulder
-    with T.em(3.98, y, u):
+    with T.em(4.16, y, u):
         perna(T, -.25, -.42, -.78, PELES[2]); perna(T, .22, .46, .72, PELES[2]); braco(T, (.82, 6.02), (1.22, 5.0), (1.72, 4.44), PELES[2], OCRE, .5, AZUL); mao(T, 1.72, 4.44, -.6, PELES[2], 'palma'); tunica(T, OCRE, AZUL, 'roseta', CREME); tronco(T, OCRE, AZUL, 'roseta'); cinto(T, cor=VERM); rosto(T, .12, 6.48, 1.03, PELES[2], seed=3, cabelo='curto', fita_=CREME); jarro(T, -.98, 6.98, 1.18, .16); braco(T, (-.80, 5.98), (-1.62, 6.05), (-1.46, 7.02), PELES[2], OCRE, .5, AZUL); mao(T, -1.46, 7.02, 1.2, PELES[2], 'palma')
     # 4 — a woman with a chest, who looks back at the player
-    with T.em(2.98, y, u * .97):
+    with T.em(3.20, y, u * .97):
         braco(T, (.82, 6.02), (1.15, 5.0), (1.60, 5.06), PELES[3], VERM, .6, AZUL); mao(T, 1.60, 5.06, .1, PELES[3], 'palma'); saia(T, PALETA_2, 5, 6); tronco(T, VERM, AZUL, 'espiral'); cinto(T); colares(T); rosto(T, -.04, 6.50, 1.05, PELES[3], vira=True, seed=4, fita_=AZUL); arca(T, 1.72, 5.18, 1.02); braco(T, (-.78, 5.98), (-.30, 4.92), (1.20, 5.04), PELES[3], VERM, .6, AZUL); mao(T, 1.20, 5.04, .05, PELES[3], 'palma')
     # 5 — the player of the lyre, in his long robe
-    with T.em(1.94, y, u):
+    with T.em(2.24, y, u):
         braco(T, (.82, 6.02), (1.20, 5.15), (1.42, 5.95), PELES[1], AZUL, .6, OCRE); manto(T, AZUL, CREME, 'espiral', VERM, VERM); tronco(T, AZUL, CREME, 'espiral'); cinto(T, cor=VERM); rosto(T, .02, 6.50, 1.05, PELES[1], seed=6, enfeite='plumas'); lira(T, 1.42, 5.02, 1.28, -.08); mao(T, 1.42, 5.95, 1.2, PELES[1], 'ponta'); braco(T, (-.78, 5.98), (-.25, 4.88), (.98, 5.32), PELES[1], AZUL, .62, OCRE); mao(T, .98, 5.32, .35, PELES[1], 'ponta')
-    # 6 — the child and the goat
-    with T.em(1.27, y, u * .64):
-        perna(T, -.25, -.40, -.70, PELES[2], bota=None); perna(T, .22, .44, .68, PELES[2], bota=None); tunica(T, CREME, VERM, 'dente'); tronco(T, CREME, VERM, 'dente'); cinto(T, cor=AZUL); braco(T, (.80, 6.0), (1.35, 5.2), (1.55, 6.15), PELES[2], CREME, .6, AZUL); mao(T, 1.55, 6.15, 1.1, PELES[2]); rosto(T, .02, 6.42, 1.28, PELES[2], seed=9, cabelo='curto', fita_=VERM); braco(T, (-.78, 5.98), (-1.35, 5.1), (-1.95, 4.75), PELES[2], CREME, .6, AZUL); mao(T, -1.95, 4.75, 3.3, PELES[2])
+    # 6 — the child, a hand on the young goat's back (both within the wall's 6.3 m: the door's frame hides what is over)
+    with T.em(1.28, y, u * .64):
+        perna(T, -.25, -.40, -.70, PELES[2], bota=None); perna(T, .22, .44, .68, PELES[2], bota=None); tunica(T, CREME, VERM, 'dente'); tronco(T, CREME, VERM, 'dente'); cinto(T, cor=AZUL); braco(T, (.80, 6.0), (1.35, 5.2), (1.55, 6.15), PELES[2], CREME, .6, AZUL); mao(T, 1.55, 6.15, 1.1, PELES[2]); rosto(T, .02, 6.42, 1.28, PELES[2], seed=9, cabelo='curto', fita_=VERM)
         P_ = curva([(1.62, 5.6), (1.72, 6.6), (2.0, 7.5)], 8); T.l(P_, .07, '#41603f'); lirio(T, *P_[-1], .95, -.35, VERM, OCRE, seed=77)
-    T.l(curva([(.87, 1.27), (.80, 1.06), (.88, 1.12)], 8), .014, '#7a5a34'); cabrito(T, .57, y + .02, .60)
+    cabrito(T, 1.32, y - .02, .60)
+    with T.em(1.28, y, u * .64): braco(T, (-.78, 5.98), (-1.12, 4.95), (-.62, 4.12), PELES[2], CREME, .6, AZUL); mao(T, -.62, 4.12, -.5, PELES[2], 'palma')
     T.assenta(vario=.11, ang=1.1, seed=3); T = Tela(F)
     for x, H, s in ((.62, .42, 51), (2.42, .55, 52), (3.42, .40, 53), (4.44, .52, 54), (5.50, .46, 55), (6.80, .60, 56)): touceira(T, x, .02, H, 3 if s % 2 else 2, VERM, VERDE if s % 2 else '#7d9460', seed=s)
     T.assenta(ang=.9, seed=4); F.tempo(.35, .12, .14, .8); F.r = np.clip(F.r, .5, 1); P.mural('procissao', 'procissao', (0, 0, 1, 1), (w, h)); return F.assa(raios=(.004, .012))
+
+
+def volta(P):
+    """The other wall's: they come from the other side of the sea and walk to the left, to the same throne; no gift nor garment of the first is seen again."""
+    w, h = 7.0, 3.8; F = parede(w, h, 2048, 1024, 23); ondas_de(F, w); T = Tela(F)
+    for x, H, cor, s in ((.20, 1.5, CREME, 61), (1.40, 1.1, CREME, 62), (2.44, 1.45, CREME, 63), (3.52, 1.1, CREME, 64), (4.60, 1.55, CREME, 65), (5.72, 1.2, CREME, 66), (6.84, 1.6, CREME, 67)): (papiro(T, x, .28, H, 3, s) if s % 3 == 0 else touceira(T, x, .28, H, 2, cor, seed=s))
+    andorinha(T, 1.10, 3.20, .25, .3, False, .1); andorinha(T, 3.62, 3.18, .24, -.2, True, 0); andorinha(T, 5.86, 3.12, .23, .4, False, -.2); T.assenta(ang=.9, seed=1)
+    T = Tela(F); rochas(T, 0, w, .36, 0, 47, .42); T.assenta(ang=.2, seed=2); T = Tela(F); u = .318; y = .30
+    def em(x, k): return T.em(w - x, y, k, True)
+    # 1 — the young man with a string of fish in each hand
+    with em(6.02, u):
+        perna(T, -.25, -.44, -.80, PELES[2]); perna(T, .22, .48, .74, PELES[2]); braco(T, (.82, 6.02), (1.42, 5.35), (1.92, 5.92), PELES[2], VERM, .5, CREME); T.l([(1.92, 5.95), (1.94, 4.0)], .05, '#7a5a34'); [peixe(T, 1.94 + .05 * (i % 2), 5.05 - i * .52, 1.05, 1.45 + .1 * (i % 2), (AZUL, VERM, OCRE)[i], False, CREME, (OCRE, CREME, AZUL)[i]) for i in range(3)]; mao(T, 1.92, 5.92, 1.2, PELES[2])
+        tunica(T, VERM, CREME, 'dente', AZUL); tronco(T, VERM, CREME, 'dente'); cinto(T, cor=OCRE); rosto(T, .02, 6.50, 1.03, PELES[2], seed=12, cabelo='curto', fita_=AZUL); T.l([(-.92, 3.60), (-.90, 1.9)], .05, '#7a5a34'); [peixe(T, -.92 + .04 * i, 3.0 - i * .62, 1.05, 1.5, (VERM, AZUL)[i], False, CREME, (CREME, OCRE)[i]) for i in range(2)]; braco(T, (-.78, 5.98), (-1.10, 4.78), (-.92, 3.66), PELES[2], VERM, .5, CREME); mao(T, -.92, 3.66, -1.3, PELES[2])
+    # 2 — a woman who pours from a jar of spirals held before her
+    with em(4.86, u * .97):
+        braco(T, (.82, 6.02), (1.20, 5.0), (1.50, 4.62), PELES[3], OCRE, .6, AZUL); saia(T, PALETA_2, 13, 7); tronco(T, OCRE, AZUL, 'roseta'); cinto(T, cor=VERM); colares(T); rosto(T, .02, 6.50, 1.05, PELES[3], seed=14, enfeite='lirio', fita_=VERM); jarro(T, 1.52, 5.30, 1.05, -.06, CREME, 'espiral'); mao(T, 1.50, 4.62, .2, PELES[3], 'palma'); braco(T, (-.78, 5.98), (-.10, 5.00), (1.12, 5.55), PELES[3], OCRE, .6, AZUL); mao(T, 1.12, 5.55, .5, PELES[3], 'palma')
+    # 3 — the bearded man with the bull's horn cup and, on his arm, the robe of state
+    with em(3.80, u):
+        braco(T, (.82, 6.02), (1.30, 5.05), (1.66, 5.42), PELES[1], CREME, .6, AZUL); mao(T, 1.66, 5.42, .7, PELES[1]); manto(T, CREME, AZUL, 'espiral', OCRE, VERM); tronco(T, CREME, AZUL, 'espiral'); cinto(T, cor=AZUL); rosto(T, .02, 6.50, 1.05, PELES[1], seed=15, barba=True, fita_=VERM); rhyton(T, 1.88, 5.30, 1.25, -.12); braco(T, (-.78, 5.98), (-.35, 4.85), (.62, 4.70), PELES[1], CREME, .62, AZUL); mao(T, .62, 4.70, .1, PELES[1], 'palma')
+    # 4 — a woman with the blue flowers of the river
+    with em(2.74, u * .97):
+        braco(T, (.82, 6.02), (1.25, 5.05), (1.58, 5.70), PELES[0], CREME, .6, VERM)
+        for i in range(3): a = -.30 + i * .30; P_ = curva([(1.58, 4.6), (1.66, 5.7), (1.70 + a * 1.4, 6.85 + .2 * cos(a * 4))], 9); T.l(P_, .06, '#41603f'); T.f(curva([(P_[-1][0] - .40, P_[-1][1] + .52), (P_[-1][0], P_[-1][1] + .68), (P_[-1][0] + .40, P_[-1][1] + .52), (P_[-1][0] + .07, P_[-1][1] - .04), (P_[-1][0] - .07, P_[-1][1] - .04)], 5), AZUL, True, .024); [T.l([(P_[-1][0], P_[-1][1] + .02), (P_[-1][0] + b, P_[-1][1] + .56 - abs(b) * .2)], .022, CREME) for b in (-.24, -.12, 0, .12, .24)]
+        mao(T, 1.58, 5.70, 1.1, PELES[0]); saia(T, PALETA_1, 17, 6); tronco(T, CREME, VERM, 'espiral'); cinto(T, cor=AZUL); colares(T); rosto(T, .02, 6.50, 1.05, PELES[0], seed=18, enfeite='plumas', fita_=AZUL); braco(T, (-.78, 5.98), (-1.02, 4.78), (-.62, 3.72), PELES[0], CREME, .6, VERM); mao(T, -.62, 3.72, -1.2, PELES[0], 'ponta')
+    # 5 — the young man with the painted chest on his shoulder
+    with em(1.66, u):
+        perna(T, -.25, -.42, -.78, PELES[1]); perna(T, .22, .46, .72, PELES[1]); braco(T, (.82, 6.02), (1.30, 5.10), (1.62, 5.86), PELES[1], AZUL, .5, OCRE); mao(T, 1.62, 5.86, 1.0, PELES[1]); P_ = curva([(1.60, 5.2), (1.72, 6.3), (1.95, 7.1)], 8); T.l(P_, .06, '#41603f'); lirio(T, *P_[-1], .8, -.3, VERM, OCRE, seed=91)
+        tunica(T, AZUL, OCRE, 'espiral', CREME); tronco(T, AZUL, OCRE, 'espiral'); cinto(T, cor=VERM); rosto(T, .12, 6.48, 1.03, PELES[1], seed=21, cabelo='curto', fita_=OCRE); arca(T, -1.02, 6.42, 1.15); braco(T, (-.80, 5.98), (-1.66, 5.85), (-1.42, 6.50), PELES[1], AZUL, .5, OCRE); mao(T, -1.42, 6.50, 1.2, PELES[1], 'palma')
+    T.assenta(vario=.11, ang=1.1, seed=3); T = Tela(F)
+    for x, H, s in ((.42, .56, 71), (1.62, .42, 72), (2.66, .54, 73), (3.70, .42, 74), (4.82, .55, 75), (6.50, .56, 76)): touceira(T, x, .02, H, 3 if s % 2 else 2, VERM, VERDE if s % 2 else '#7d9460', seed=s)
+    T.assenta(ang=.9, seed=4); F.tempo(.35, .12, .14, .8); F.r = np.clip(F.r, .5, 1); P.mural('procissao-2', 'procissao-2', (0, 0, 1, 1), (w, h)); return F.assa(raios=(.004, .012))
 
 
 
@@ -813,9 +845,9 @@ def golfinhos(P):
 
 
 
-FAZ = {'lirios': lirios, 'procissao': procissao, 'palmeira': palmeira, 'polvo': polvo, 'golfinhos': golfinhos, 'baixas': baixas, 'altas': altas, 'gesso': gesso, 'ortostato': ortostato, 'ondas-fresco': ondas_fresco, 'quadros': quadros, 'teto-espiral': teto_espiral}
+FAZ = {'lirios': lirios, 'procissao': procissao, 'procissao-2': volta, 'palmeira': palmeira, 'polvo': polvo, 'golfinhos': golfinhos, 'baixas': baixas, 'altas': altas, 'gesso': gesso, 'ortostato': ortostato, 'ondas-fresco': ondas_fresco, 'quadros': quadros, 'teto-espiral': teto_espiral}
 w_, j_ = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q)); mural_ = dict(heroi=1, a=w_(78), n=w_(72), o=w_(40)); faixa_ = dict(a=w_(70), n=w_(50), o=w_(36)); pedra_ = dict(a=w_(84), n=w_(66), o=w_(50))
-GUARDA = {'lirios': mural_, 'procissao': mural_, 'palmeira': dict(mural_, a=w_(70)), 'polvo': mural_, 'golfinhos': mural_, 'baixas': dict(faixa_, heroi=1), 'altas': dict(faixa_, heroi=1), 'gesso': pedra_, 'ortostato': pedra_, 'ondas-fresco': pedra_, 'quadros': pedra_, 'teto-espiral': faixa_}
+GUARDA = {'lirios': mural_, 'procissao': mural_, 'procissao-2': mural_, 'palmeira': dict(mural_, a=w_(70)), 'polvo': mural_, 'golfinhos': mural_, 'baixas': dict(faixa_, heroi=1), 'altas': dict(faixa_, heroi=1), 'gesso': pedra_, 'ortostato': pedra_, 'ondas-fresco': pedra_, 'quadros': pedra_, 'teto-espiral': faixa_}
 
 if __name__ == '__main__':
     if MEIO:                                             # (a quick look at half the size: nothing kept)
