@@ -220,6 +220,10 @@
   // the middle of its fist in that bone's frame — body units of the grown one, whatever the person's age
   const REF = ['cabeca', 'peito', 'bacia', 'coxaE', 'coxaD', 'mundo'], RI = [I.cabeca, I.peito, I.bacia, I.coxaE, I.coxaD, -1]; Tr.REF = REF;
   // (a person's proportion along each: the head's whole, the trunk's and the leg's lengths)
+  // (a height out in the world, for a body of these proportions — and back: up to the hips it goes by the legs, up to the shoulders by the trunk, over them by the arms. By the
+  // legs alone a short-legged person's axe over the head was at the shoulder, a baby's too: L-2870)
+  const HQ = E.MED.quadrilY, HO = E.MED.ombroY, UP = [0, 0, 0], sobeEm = (pr, y) => { UP[0] = HQ * pr.perna; UP[1] = UP[0] + (HO - HQ) * pr.tronco; return y <= HQ ? y * pr.perna : y <= HO ? UP[0] + (y - HQ) * pr.tronco : UP[1] + (y - HO) * pr.braco; };
+  const desceDe = (pr, y) => { sobeEm(pr, 0); return y <= UP[0] ? y / pr.perna : y <= UP[1] ? HQ + (y - UP[0]) / pr.tronco : HO + (y - UP[1]) / pr.braco; };
   const esc = (r, pr, o) => { const c = pr.cabeca, t = pr.tronco, p = pr.perna; o[0] = r === 0 ? c : 1; o[1] = r === 0 ? c : r === 1 ? t : r >= 3 ? p : 1; o[2] = r === 0 ? c : 1; return o; };
   // the marks of the skin in each bone's frame: where on today's body, and how far they have moved on the new one
   const MK = REF.map((r, j) => Object.values(E.MARCOS).flatMap(([b, a, n]) => { if (b !== r.replace(/[ED]$/, '')) return []; const i = RI[j], v = E.HOJE.OSSOS[E.HOJE.I[E.OSSOS[i].apelido]].p, q = E.OSSOS[i].p, one = sd => [a[0] * sd - v[0], a[1] - v[1], a[2] - v[2], (n[0] - a[0]) * sd - q[0] + v[0], n[1] - a[1] - q[1] + v[1], n[2] - a[2] - q[2] + v[2]];
@@ -241,7 +245,7 @@
       for (let r = 0; r < NC; r++) { const j = (k * NC + r) * 4, h = (k * NC + r) * 3; let w = 0;
         if (r === 5) { V[0] = mp[0]; V[1] = mp[1]; V[2] = mp[2]; o.q.set(P0.g.subarray(mo * 4, mo * 4 + 4), j); const c = Math.max(o.w[k * NC], o.w[k * NC + 1], o.w[k * NC + 2]); w = Math.max((golpe ? golpe[k] : 0) * (1 - c), 1 - sm(0.06, 0.12, mp[1])); } // (the hand at its own mouth is at the mouth, whatever moment the clip calls its contact)
         else { const b = RI[r]; naBase(V, P0, b, mp[0], mp[1], mp[2], l[b * 3], l[b * 3 + 1], l[b * 3 + 2]); invMul(A, 0, P0.g, b * 4, P0.g, mo * 4); o.q.set(A, j); }
-        esc(r, pr, ES); const x = V[0] / ES[0], y = V[1] / ES[1], z = V[2] / ES[2]; o.p[h] = x; o.p[h + 1] = y; o.p[h + 2] = z;
+        esc(r, pr, ES); const x = V[0] / ES[0], y = r === 5 ? desceDe(pr, V[1]) : V[1] / ES[1], z = V[2] / ES[2]; o.p[h] = x; o.p[h + 1] = y; o.p[h + 2] = z;
         // (how near the skin of that part the fist is: a ball for the head, an oval trunk, a round thigh — an arm hanging at the side touches nothing)
         if (r === 0) { const n = Math.hypot(x / 0.085, (y - 0.1) / 0.125, z / 0.1); w = 1 - sm(0.05, 0.12, (n - 1) * 0.1);
           // (or the lips on what the hand holds — the rim of its cup, the mouthful in its fingers: then the point kept is that one, not the fist)
@@ -258,25 +262,25 @@
   function toca1(P, c, k, o, soMira) {
     let W0 = 0, S = 0, dela = 0; ALVO.p.fill(0); for (let i = 0; i < 3; i++) ALVO.d[i] = o.d[k * 4] * o.d[k * 4 + 1 + i]; let first = 1;
     for (let r = 0; r < NC; r++) { const w = o.w[k * NC + r]; if (!(w > 0.001)) continue; const h = (k * NC + r) * 3, j = (k * NC + r) * 4; let x = o.p[h], y = o.p[h + 1], z = o.p[h + 2];
-      moveu(MV, r, x, y, z); x += MV[0]; y += MV[1]; z += MV[2]; esc(r, c.prop, ES); x *= ES[0]; y *= ES[1]; z *= ES[2];
+      moveu(MV, r, x, y, z); x += MV[0]; y += MV[1]; z += MV[2]; esc(r, c.prop, ES); x *= ES[0]; y = r === 5 ? sobeEm(c.prop, y) : y * ES[1]; z *= ES[2];
       if (r === 5) { euler(M1, 0, 0, P.yaw, 0); gira(V, 0, M1, 0, x, y, z); V[0] = P.x + P.s * V[0]; V[1] = P.y + P.s * V[1]; V[2] = P.z + P.s * V[2]; mul(M2, 0, M1, 0, o.q, j); }
       else { const b = RI[r]; gira(V, 0, P.g, b * 4, x, y, z); V[0] = P.l[b * 3] + P.s * V[0]; V[1] = P.l[b * 3 + 1] + P.s * V[1]; V[2] = P.l[b * 3 + 2] + P.s * V[2]; mul(M2, 0, P.g, b * 4, o.q, j); }
       gira(U, 0, M2, 0, ALVO.d[0], ALVO.d[1], ALVO.d[2]); for (let i = 0; i < 3; i++) V[i] += P.s * U[i] * (r === 0 ? c.prop.cabeca : 1); // (a child's bigger head: the cup is at the lips it has)
       const f = w * w; S += f; if (r !== 5) dela += f; for (let i = 0; i < 3; i++) ALVO.p[i] += f * V[i]; W0 = Math.max(W0, w); if (first) { ALVO.q.set(M2); first = 0; } else slerp(ALVO.q, ALVO.q, M2, f / S); }
     if (!(W0 > 0.001)) return 0; for (let i = 0; i < 3; i++) ALVO.p[i] /= S; if (soMira) return W0;
     // (two hands together where these arms do not go — over the head, behind the neck —: both brought in alike, toward the shoulders, still together)
-    const jt = P.junta; if (jt && jt.e < 1) for (let i = 0; i < 3; i++) ALVO.p[i] = jt.c[i] + (ALVO.p[i] - jt.c[i]) * jt.e;
+    const jt = P.junta, f = dela > 0 ? longe(P, c, k, ALVO.p) - 1 : 0; if (jt && jt.e < 1) for (let i = 0; i < 3; i++) ALVO.p[i] = jt.c[i] + (ALVO.p[i] - jt.c[i]) * jt.e;
     // (a place of one's own body these arms do not go to — a baby's, a short-limbed one's —: let go, the arm as the clip bends it, never held out stiff)
-    if (dela > 0) { const f = longe(P, c, k, ALVO.p) - 1; if (f > 0.03) { const so = dela / S * sm(0.03, 0.12, f); W0 *= 1 - so; if (P.solta) P.solta[k] = so; if (!(W0 > 0.001)) return 0; } }
+    if (dela > 0) { if (f > 0.03) { const so = dela / S * sm(0.03, 0.12, f) * (jt ? 1 - jt.j : 1); W0 *= 1 - so; if (P.solta) P.solta[k] = so; if (!(W0 > 0.001)) return 0; } }
     pulsoEm(P, c, k, ALVO, W0); (P.toque || (P.toque = [null, null]))[k] = { w: W0, p: Array.from(ALVO.p), d: Array.from(ALVO.d) }; return W0;
   }
   // (how far a point is for an arm, its own reach the unit)
   function longe(P, c, k, p) { const b = (I.bracoE + k) * 3, m = c.med; return Math.hypot(p[0] - P.l[b], p[1] - P.l[b + 1], p[2] - P.l[b + 2]) / ((m.braco + m.antebraco + m.palmaY) * c.prop.braco * P.s); }
   // (the two hands' contacts nearly in one place — clasped, clapping —, and out of reach: how far each may go from between the shoulders)
   function juntas2(P, c, o) {
-    P.junta = null; if (!(o.w[1] > 0.3 && o.w[NC + 1] > 0.3)) return; const p = [0, 1].map(k => { toca1(P, c, k, o, true); return Array.from(ALVO.p); }), d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1], p[0][2] - p[1][2]) / P.s, j = (1 - sm(0.13, 0.22, d)) * sm(0.3, 0.9, Math.min(o.w[1], o.w[NC + 1])); if (!(j > 0)) return;
+    P.junta = null; if (!(o.w[1] > 0.3 && o.w[NC + 1] > 0.3)) return; const p = [0, 1].map(k => { toca1(P, c, k, o, true); return Array.from(ALVO.p); }), d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1], p[0][2] - p[1][2]) / P.s, j = (1 - sm(0.18, 0.4, d)) * sm(0.3, 0.9, Math.min(o.w[1], o.w[NC + 1])); if (!(j > 0)) return;
     const a = I.bracoE * 3, C2 = [0, 1, 2].map(i => (P.l[a + i] + P.l[a + 3 + i]) / 2); let e = 1; for (let k = 0; k < 2; k++) { if (longe(P, c, k, p[k]) <= 0.985) continue; let lo = 0.3, hi = 1; for (let it = 0; it < 10; it++) { const m = (lo + hi) / 2; if (longe(P, c, k, C2.map((x, i) => x + (p[k][i] - x) * m)) > 0.985) hi = m; else lo = m; } e = Math.min(e, lo); }
-    if (e < 1) P.junta = { c: C2, e: 1 - (1 - e) * j };
+    if (e < 1) P.junta = { c: C2, e: 1 - (1 - e) * j, j };
   }
   // the trunk's help: an arm that does not reach what its gesture reached — these shoulders are narrower — takes the back along, the loins and the
   // ribs turned that little toward it (never for what is on the trunk or the head, which come along)
