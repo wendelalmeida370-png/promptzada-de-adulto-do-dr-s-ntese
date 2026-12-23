@@ -993,7 +993,7 @@ def tanque(P):
 FAZ = dict(pantano=pantano, baixas=baixas, falcao=falcao, estrelas=estrelas, altas=altas, procissao=procissao, passadeira=passadeira, tanque=tanque, espirais=espirais, abutre=abutre, alabastro=alabastro, reboco=reboco, ondas=ondas, esteira=esteira)
 # (how each picture is kept: colour, relief, ORM — the quality, and how many times its fine grain is thinned first)
 w = lambda q, *f: ('webp', q, *f)
-GUARDA = dict(pantano=dict(heroi=1, a=w(67), n=w(38), o=w(26)), falcao=dict(heroi=1, a=w(58), n=w(38), o=w(24)), baixas=dict(a=w(66), n=w(44), o=w(28)), altas=dict(a=w(64), n=w(44), o=w(34)), procissao=dict(a=w(70), n=w(44), o=w(34)), estrelas=dict(a=w(70), n=w(46), o=w(20)), passadeira=dict(a=w(68), n=w(36, 1.4), o=w(28, 1.4)), tanque=dict(a=w(62), n=w(36, 1.4), o=w(30, 1.4)), espirais=dict(a=w(62), n=w(38), o=w(20)), abutre=dict(a=w(62), n=w(42), o=w(32)), alabastro=dict(a=w(72), n=w(34, 1.8), o=w(28, 1.8)), reboco=dict(a=w(84), n=w(74), o=w(40, 1.8)), ondas=dict(a=w(68), n=w(42), o=w(28)), esteira=dict(a=w(50), n=w(70), o=w(20)))
+GUARDA = dict(pantano=dict(heroi=1, a=w(67), n=w(38), o=w(26)), falcao=dict(heroi=1, a=w(58), n=w(38), o=w(24)), baixas=dict(a=w(60), n=w(44), o=w(28)), altas=dict(a=w(60), n=w(44), o=w(34)), procissao=dict(a=w(62), n=w(44), o=w(34)), estrelas=dict(a=w(70), n=w(46), o=w(20)), passadeira=dict(a=w(68), n=w(36, 1.4), o=w(28, 1.4)), tanque=dict(a=w(62), n=w(36, 1.4), o=w(30, 1.4)), espirais=dict(a=w(62), n=w(38), o=w(20)), abutre=dict(a=w(62), n=w(42), o=w(32)), alabastro=dict(a=w(72), n=w(34, 1.8), o=w(28, 1.8)), reboco=dict(a=w(84), n=w(74), o=w(40, 1.8)), ondas=dict(a=w(68), n=w(42), o=w(28)), esteira=dict(a=w(50), n=w(70), o=w(20)))
 
 
 if __name__ == '__main__':

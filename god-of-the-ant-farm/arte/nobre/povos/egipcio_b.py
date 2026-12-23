@@ -688,7 +688,7 @@ def grade(tam=512):
 
 
 # (each set's weight in the file: its colour, its relief, its shades; and how much of the relief's finest grain goes)
-Q = dict(chacal=(dict(a=72, n=48, o=60), .62), fogos=(dict(a=62, n=54, o=58), .35), mesa=(dict(a=64, n=55, o=58), .30), assentos=(dict(a=64, n=55, o=58), .30), grade=(dict(a=58, n=56, o=56), .40), cama=(dict(a=62, n=58, o=58), .30), porta=(dict(a=78, n=56, o=60), .30))
+Q = dict(chacal=(dict(a=62, n=36, o=50), .62), fogos=(dict(a=60, n=44, o=58), .35), mesa=(dict(a=62, n=45, o=58), .30), assentos=(dict(a=60, n=45, o=58), .30), grade=(dict(a=58, n=56, o=56), .40), cama=(dict(a=58, n=48, o=58), .30), porta=(dict(a=78, n=46, o=56), .30))
 
 
 def pacote(grava_):
