@@ -57,6 +57,9 @@ A terceira mão começou pelas doze faltas que a segunda crítica escreveu (nota
 43. **As mãos do moço, de perto.** A saia tinha se enroscado na cinta: no simulador, um ponto do pano passou para o lado errado da coxa e nunca mais voltou. → O pano não sobe acima do fio de onde pende nem passa pela coxa; provei sete variações das forças no moço e na criança, e em nenhuma ela se enrosca.
 44. **Os cinco, de frente e de lado, 8 quadros cada um.** A saia do gordo ainda abria atrás como um sino. → O pano cai mais reto da cinta dele.
 45. **Os cinco de costas, e o juiz com a medida da vida.** A ponta do pé mudava só 2 mm de um passo a outro e o tronco meio grau. → O dobro nos dois; a velha e a criança empurram um pouco mais com o tornozelo.
+46. **O pulo de lado, de frente e de costas, e o moço, a velha e o gordo de frente, 12 quadros seguidos.** O pulo se lê inteiro; a velha tombava pouco o tronco e o do saco ia longe demais de lado. → O tronco dela vai 2,9 graus (era 2,1); a bacia dele, 5,8 cm.
+47. **O moço, a velha e o gordo de lado, 12 quadros seguidos.** A saia do gordo ficava 32 cm atrás da cinta em todos os quadros, mesmo com as pernas juntas. → Nem o ar nem o cone: medi parte por parte, e era a dureza do pano logo abaixo da cinta, que continuava em linha reta a volta da nádega. Sem ela o linho cai: atrás, de 31 para 22 cm.
+48. **Os cinco com o pano solto, de lado e de frente.** O pano do gordo vai de um lado ao outro depois dele; a barra da criança cai do joelho em dobras; a saia da velha descansa na coxa da frente e a larga. Nada pede volta.
 
 ## O que fica
 
