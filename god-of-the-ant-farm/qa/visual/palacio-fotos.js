@@ -52,7 +52,7 @@ const HOURS = (process.env.HOURS || '10,21.5').split(',').map(Number); const CAM
       const th = p.items.find(it => /^trono/.test(it.kind)); const room = p.rooms.find(m => th && m.id === th.room) || p.rooms.find(m => m.fn === 'trono') || p.rooms[0]; const lv = room.lv; const l = p.levels.find(q => q.lv === lv);
       // (the eye's places: the throne's side of the room and the other one, on its axis; a corner up; the street before the front)
       const r = room.r, cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2; const tx = th ? (th.r[0] + th.r[2]) / 2 : cx, tz = th ? (th.r[1] + th.r[3]) / 2 : cz;
-      const along = Math.abs(r[2] - r[0]) >= Math.abs(r[3] - r[1]) ? 'x' : 'z';
+      const wr = Math.abs(r[2] - r[0]), dr = Math.abs(r[3] - r[1]), ex = Math.abs(tx - cx) / wr, ez = Math.abs(tz - cz) / dr; const along = th && Math.abs(ex - ez) > 0.1 ? (ex > ez ? 'x' : 'z') : wr >= dr ? 'x' : 'z'; // (the axis is the throne's — in a hall wider than deep it stands on a long side —, else the room's longer way)
       const far = along === 'x' ? [tx > cx ? r[0] + 0.7 : r[2] - 0.7, cz] : [cx, tz > cz ? r[1] + 0.7 : r[3] - 0.7];
       const C = In.CELL; const free = q => In.cell(b, lv, q[0], q[1]) === C.FLOOR;
       let door = far; if (!free(door)) { for (let k = 0; k < 40; k++) { const q = [far[0] + (k % 2 ? 1 : -1) * 0.15 * k, far[1]]; if (free(q)) { door = q; break; } } }

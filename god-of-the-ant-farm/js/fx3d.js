@@ -70,7 +70,7 @@
   let PU = null, ring = null, ringT = null;
   const NR2 = 60;
   function makePools() {
-    PU = { uScale: { value: 600 }, uFogC: { value: new THREE.Color() }, uFogN: { value: 100 }, uFogF: { value: 500 }, uLit: { value: 1 }, gxGr: R3.GX.gxGr, gxTn: R3.GX.gxTn }; // (gxGr, gxTn: the grade's and the curve's dials, shared with every material)
+    PU = { uFk: { value: 1 }, uScale: { value: 600 }, uFogC: { value: new THREE.Color() }, uFogN: { value: 100 }, uFogF: { value: 500 }, uLit: { value: 1 }, gxGr: R3.GX.gxGr, gxTn: R3.GX.gxTn }; // (gxGr, gxTn: the grade's and the curve's dials, shared with every material)
     for (const add of [false, true]) {
       const P = pool(add); const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(P.pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aCol', new THREE.BufferAttribute(P.col, 4).setUsage(THREE.DynamicDrawUsage));
@@ -195,7 +195,7 @@
     const sg = new THREE.CylinderGeometry(1.6, 1.6, 1, 10, 1, true, -0.32, 0.64); sg.translate(0, 0.5, -1.6); sg.rotateY(Math.PI / 2); sg.scale(1, 1, 1);
     hull = new THREE.InstancedMesh(hg, new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), MAXS); deck = new THREE.InstancedMesh(box, mat, MAXS); mast = new THREE.InstancedMesh(cyl, mat, MAXS); sail = new THREE.InstancedMesh(sg, new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), MAXS);
     for (const m of [hull, deck, mast, sail]) { m.count = 0; m.castShadow = true; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(m); }
-    makePools(); makeBlobs(); makeHalos(); makeFlames(); makeEmbers(); makeWater(); // (makeWater: the water's own batches — 21c)
+    makePools(); makeBlobs(); makeHalos(); makeFlames(); makeEmbers(); if (G.Fogo3D) G.Fogo3D.init(THREE, R3, PU); makeWater(); // (makeWater: the water's own batches — 21c)
   };
   // ------------------------------ the flames ------------------------------
   // (a flame: tongues of fire on three crossed cards — torn at the edge by a noise rising through them, white-gold at the
@@ -211,10 +211,10 @@
     const sd = new THREE.InstancedBufferAttribute(fSeed = new Float32Array(MAXF), 1); sd.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aSeed', sd);
     flame = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, // (it adds its light and hides a little of what is behind it: seen by day, glowing by night)
-      uniforms: { uT: R3.U.time, uFogN: PU.uFogN, uFogF: PU.uFogF, uFogC: PU.uFogC, gxGr: PU.gxGr, gxTn: PU.gxTn },
+      uniforms: { uT: R3.U.time, uFk: PU.uFk, uFogN: PU.uFogN, uFogF: PU.uFogF, uFogC: PU.uFogC, gxGr: PU.gxGr, gxTn: PU.gxTn },
       vertexShader: `attribute float aSeed; uniform float uFogN; uniform float uFogF; varying vec2 vUv; varying float vSeed; varying float vFog;
         void main() { vUv = uv; vSeed = aSeed; vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; vFog = smoothstep(uFogN, uFogF, -mv.z); }`,
-      fragmentShader: `uniform float uT; uniform vec3 uFogC; varying vec2 vUv; varying float vSeed; varying float vFog;
+      fragmentShader: `uniform float uT; uniform float uFk; uniform vec3 uFogC; varying vec2 vUv; varying float vSeed; varying float vFog;
         float fh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float fn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(fh(i), fh(i + vec2(1.0, 0.0)), f.x), mix(fh(i + vec2(0.0, 1.0)), fh(i + vec2(1.0, 1.0)), f.x), f.y); }
         void main() {
@@ -230,7 +230,7 @@
           // white only at the very heart, so the gradient shows and the glow of the high qualities still catches it)
           float h = clamp((1.0 - e) * 1.2 * (1.0 - y * 0.8) + (n - 0.5) * 0.35, 0.0, 1.0);
           vec3 c = mix(vec3(0.5, 0.05, 0.01), vec3(1.0, 0.34, 0.04), smoothstep(0.05, 0.45, h));
-          c = mix(c, vec3(1.0, 0.8, 0.4), smoothstep(0.55, 0.95, h)) * (1.15 + h * 1.5);
+          c = mix(c, vec3(1.0, 0.8, 0.4), smoothstep(0.55, 0.95, h)) * (1.15 + h * 1.5) * uFk; // (uFk: as bright as the eye sees it, whatever the hour opened the eye to — L-2600)
           c = mix(c, uFogC, vFog * 0.6);
           gl_FragColor = vec4(c * a, a * (0.45 + 0.35 * h));
           #include <tonemapping_fragment>
@@ -245,6 +245,7 @@
   }
   // (a wide fire — a basin of burning wood, a hearth one walks round: G.Luz3D.LEITO, D-1247 —: its bed of embers, coals of the size of a fist
   // glowing between them, breathing, dark and ashen on their backs, and its tongues over it, each where its seed says, tall at the heart)
+  const FOGUEIRA = { r: 0.44, w: 0.88, d: 0.88, ry: 0, alto: 1.3 }; // (the campfire's: as wide as its ring of stones, as tall as the four tongues it had)
   let ember = null, embN = 0; const eBed = new Float32Array(MAXB * 4);
   function makeEmbers() {
     const K = 14, P = [], UV = [], I = []; for (let j = 0; j <= K; j++) for (let i = 0; i <= K; i++) { P.push(i / K - 0.5, 0, j / K - 0.5); UV.push(i / K - 0.5, j / K - 0.5); }
@@ -254,13 +255,13 @@
     // (the cells of the coals: the nearest and the next, for the gap between two)
     const cells = `float eh(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 23758.5453); }
         vec3 coal(vec2 p) { vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0, id = 0.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 q = vec2(float(x), float(y)); float h = eh(i + q); vec2 c = q + 0.5 + 0.36 * vec2(sin(h * 41.0), cos(h * 53.0)) - f; float d = dot(c, c); if (d < a) { b = a; a = d; id = h; } else if (d < b) b = d; } return vec3(sqrt(a), sqrt(b) - sqrt(a), id); }`;
-    ember = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uT: R3.U.time, uFogN: PU.uFogN, uFogF: PU.uFogF, uFogC: PU.uFogC, gxGr: PU.gxGr, gxTn: PU.gxTn },
+    ember = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uT: R3.U.time, uFk: PU.uFk, uFogN: PU.uFogN, uFogF: PU.uFogF, uFogC: PU.uFogC, gxGr: PU.gxGr, gxTn: PU.gxTn },
       vertexShader: `attribute vec4 aBed; uniform float uFogN; uniform float uFogF; varying vec2 vP; varying vec2 vE; varying float vS; varying float vRound; varying float vFog;
         ${cells}
         void main() { vE = uv * 2.0; vP = uv * aBed.xy; vRound = aBed.z; vS = aBed.w; float r = aBed.z > 0.5 ? length(vE) : max(abs(vE.x), abs(vE.y)); vec3 k = coal(vP * 13.0 + vS * 17.0);
           vec3 q = position; q.y += (1.0 - smoothstep(0.2, 1.05, r)) * 0.035 + smoothstep(0.02, 0.35, k.y) * 0.016;
           vec4 mv = modelViewMatrix * instanceMatrix * vec4(q, 1.0); gl_Position = projectionMatrix * mv; vFog = smoothstep(uFogN, uFogF, -mv.z); }`,
-      fragmentShader: `uniform float uT; uniform vec3 uFogC; varying vec2 vP; varying vec2 vE; varying float vS; varying float vRound; varying float vFog;
+      fragmentShader: `uniform float uT; uniform float uFk; uniform vec3 uFogC; varying vec2 vP; varying vec2 vE; varying float vS; varying float vRound; varying float vFog;
         ${cells}
         float en(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(eh(i), eh(i + vec2(1.0, 0.0)), f.x), mix(eh(i + vec2(0.0, 1.0)), eh(i + vec2(1.0, 1.0)), f.x), f.y); }
         void main() {
@@ -272,7 +273,7 @@
           float gap = 1.0 - smoothstep(0.0, 0.34, k.y + (k2.y - 0.3) * 0.22); float top = smoothstep(0.62, 0.98, k.z + (b - 0.5) * 0.7);
           float h = clamp(gap * 1.15 * hot + top * hot * 0.75, 0.0, 1.0);
           vec3 c = mix(vec3(0.016, 0.012, 0.011), vec3(0.075, 0.068, 0.064), n * (0.35 + r * 0.65));
-          c += vec3(1.0, 0.16, 0.02) * h * 1.3 + vec3(1.0, 0.5, 0.12) * h * h * 1.5 + vec3(1.0, 0.85, 0.5) * pow(h, 6.0) * 1.2;
+          c += (vec3(1.0, 0.16, 0.02) * h * 1.3 + vec3(1.0, 0.5, 0.12) * h * h * 1.5 + vec3(1.0, 0.85, 0.5) * pow(h, 6.0) * 1.2) * uFk;
           c = mix(c, uFogC, vFog * 0.6);
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
@@ -280,8 +281,11 @@
         }` }), MAXB);
     ember.count = 0; ember.frustumCulled = false; ember.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(ember);
   }
+  // (its body of burning air, G.Fogo3D, where the quality has it: fewer steps the farther off it burns)
+  function corpo(X, Y, Z, lt, seed) { if (!G.Fogo3D) return false; const c = R3.camera().position, d = Math.hypot(c.x - X, c.y - Y, c.z - Z); return G.Fogo3D.poe(X, Y, Z, lt, seed, G.clamp(1.15 - d / 34, 0.38, 1)); }
   function leito(n, X, Y, Z, lt, seed, t) {
     if (embN < MAXB) { M.a.makeRotationY(lt.ry); M.a.scale(M.v.set(lt.w, 1, lt.d)); M.a.setPosition(X, Y, Z); ember.setMatrixAt(embN, M.a); eBed[embN * 4] = lt.w; eBed[embN * 4 + 1] = lt.d; eBed[embN * 4 + 2] = lt.r > 0 ? 1 : 0; eBed[embN * 4 + 3] = G.hash(seed * 3 + 1); embN++; }
+    if (corpo(X, Y, Z, lt, seed)) { halo(X, Y + lt.alto * 0.35, Z, Math.max(lt.w, lt.d) + lt.alto * 1.5, 0.62, seed); return n; }
     const c = Math.cos(lt.ry), s = Math.sin(lt.ry), long = lt.w >= lt.d;
     for (let i = 0; i < lt.n && n < MAXF; i++) { const h0 = G.hash(seed * 31 + i * 7 + 3), h1 = G.hash(seed * 17 + i * 13 + 5); let x, z, m;
       if (lt.r > 0) { const r = lt.r * 0.76 * Math.sqrt((i + 0.3) / lt.n), a = i * 2.39996 + h0 * 0.8; x = Math.cos(a) * r; z = Math.sin(a) * r; m = 1 - 0.5 * r / lt.r; }
@@ -469,7 +473,7 @@
     if (!flame || !focus) return; mats();
     const S = G.S; const L = G.Space.TILE, H = G.Space.HM; const t = performance.now() / 1000;
     // ---- fire: the burning tiles near the eye
-    let n = 0, best = 0, bx = 0, by = 0, bz = 0, bi = -1; const src = []; hN = 0;
+    let n = 0, best = 0, bx = 0, by = 0, bz = 0, bi = -1; const src = []; hN = 0; const Fg = G.Fogo3D, exp = R3.renderer().toneMappingExposure; if (Fg) { Fg.comeca(); PU.uFk.value = Fg.claro(exp); glow.material.color.setHex(0xffd27a).multiplyScalar(PU.uFk.value); }
     const near2 = (X, Z) => (X - focus.X) ** 2 + (Z - focus.Z) ** 2;
     const x0 = Math.floor(focus.X / L), y0 = Math.floor(focus.Z / L), R = 16;
     if (G.Nature && G.Nature.fireSet && G.Nature.fireSet.size) {
@@ -498,7 +502,8 @@
       if (b.type !== 'campfire' || !b.built || n >= MAXF - 2 || (G.Atmos && !G.Atmos.fire(b))) continue; const X = (b.x + b.w / 2) * L, Z = (b.y + b.h / 2) * L; if ((X - focus.X) ** 2 + (Z - focus.Z) ** 2 > 3600) continue;
       const gY = W.hAt(b.x + b.w / 2, b.y + b.h / 2) * H + 0.55;
       // (four tongues: the tall one in the middle with the core, three lower round it — each trembling, now taller, now shorter)
-      for (let k = 0; k < 4 && n < MAXF; k++) { const s = G.hash(b.id * 7 + k); const fl = 0.78 + Math.sin(t * (7 + k * 2.3) + b.id + k) * 0.14 + G.VR() * 0.12;
+      const inteiro = corpo(X, gY - 0.08, Z, FOGUEIRA, b.id);
+      for (let k = 0; k < 4 && n < MAXF && !inteiro; k++) { const s = G.hash(b.id * 7 + k); const fl = 0.78 + Math.sin(t * (7 + k * 2.3) + b.id + k) * 0.14 + G.VR() * 0.12;
         const ox = k ? Math.cos(s * TAU) * 0.18 : 0, oz = k ? Math.sin(s * TAU) * 0.18 : 0;
         tongue(n, X + ox, gY - 0.05, Z + oz, (k ? 0.55 : 0.8) * (0.9 + s * 0.2), (k ? 0.85 + s * 0.35 : 1.35) * fl, s + k * 0.37, k === 0); n++; }
       halo(X, gY + 0.55, Z, 2.8, 0.7, b.id);
@@ -541,7 +546,7 @@
       if (G.VR() < rdt * 1.6 * k) spawn(PG, { x: q[0], y: q[1] + 0.3 * k, z: q[2], vx: G.vrr(-0.2, 0.2), vy: G.vrr(0.8, 1.6), vz: G.vrr(-0.2, 0.2), life: G.vrr(0.5, 0.9), s0: 0.06, s1: 0.02, c: [1, 0.7, 0.3], a: 1, sh: 1, drag: 0.5, wob: 1 });
     }
     ember.count = embN; if (embN) { ember.instanceMatrix.needsUpdate = true; ember.geometry.attributes.aBed.needsUpdate = true; }
-    flame.count = glow.count = n; flame.instanceMatrix.needsUpdate = glow.instanceMatrix.needsUpdate = true; flame.geometry.attributes.aSeed.needsUpdate = true; F3.fires = n;
+    flame.count = glow.count = n; flame.instanceMatrix.needsUpdate = glow.instanceMatrix.needsUpdate = true; flame.geometry.attributes.aSeed.needsUpdate = true; F3.fires = n; if (Fg) { Fg.fecha(exp); F3.fires += Fg.n; }
     stepHalos(nightK);
     lightUp(src, rdt);
     // (the painted light of every flame round the body: at night, and by day where a fire burns)
