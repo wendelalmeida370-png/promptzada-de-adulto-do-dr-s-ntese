@@ -38,4 +38,17 @@ O mestre de cada volta é a fotografia do estúdio (`barro.py`), olhada como a o
 | 40 | a borda das orelhas e das pálpebras serrilhada pela redução | a malha reduzida alisada sem encolher (inteira na cabeça, metade no corpo, nada nos cascos) |
 | 41 | a figura espelhada denunciou a linha de cima: o lombo caía e a garupa subia num degrau, a cernelha mal se separava do pescoço | o lombo cheio 9 a 11 mm, a cernelha 14 a 16 mm mais alta e longa, a base da crista mais baixa; as medidas outra vez todas dentro de 5 % |
 
+## A segunda mão: a forma corrigida (o que os dois críticos acharam, do mais grave ao mais leve)
+
+| volta | os três piores defeitos | o que se fez |
+|---|---|---|
+| 42 | quartelas compridas e deitadas; canelas grossas (o tendão num bloco só); a coxa de balão acabando em prateleira | os boletos descem (18,0 e 18,7 cm), quartela a 52° e 55°, a altura devolvida ao antebraço e à tíbia; o que fica atrás do osso da canela chega 38 % mais perto dele; os dois músculos de trás descem numa linha só até o tendão |
+| 43 | cavalo sem cernelha; pescoço de tubo; a bola no meio do ombro | a cernelha uma lâmina de z 0,22 a 0,40 (1,53 m), o lombo cheio; o pescoço numa lâmina que afina para a crista; a escápula com a sua espinha, a ponta do ombro um osso, o tríceps um triângulo até o cotovelo |
+| 44 | na perna em descanso o músculo ainda dobrava em prateleira (ia com o fêmur) | os isquiotibiais presos ao assento e à canela: passam pelo fêmur sem segui-lo |
+| 45 | o olho de aro e de boneco; o focinho de bola; a orelha de chifre; a queixada fundida ao pescoço | a órbita refeita: um globo de 48 mm, uma amêndoa de 30° cortada na pálpebra, a dobra e a carúncula, o arco só de osso por cima; a ponte do nariz estreita e chata; a narina uma vírgula; o arco zigomático, a borda da queixada e a cova atrás dela; a orelha uma folha enrolada |
+| 46 | o peito sem sulco; a anca em botão; a base do pescoço larga | o sulco do meio e o manúbrio; a ponta da anca um osso oblíquo com a crista; o pescoço 20 mm mais estreito |
+| 47 | a crina de brinquedo (macarrão, contas na raiz) | crina e cauda refeitas: dezesseis massas desiguais de quinze fios colados até dois terços, que se abrem só na ponta; a cauda uma massa em volta do sabugo |
+| 48 | as massas da crina saltavam da crista em alças e deixavam vãos | nascem deitadas, sem escorregar ao longo da crista, em duas camadas |
+| 49 | a garganta funda demais (35,7 cm) e a linha de baixo do pescoço reta | a garganta recolhida 2 cm; a régua reescrita onde o olho dos críticos a venceu (dito no `medidas.py`) |
+
 **O que ainda desagrada (depois da volta 41):** a raiz da crina atrás da nuca lê-se como uma escadinha; as pontas da crina caem soltas sobre a cernelha; o anel das pálpebras fica redondo demais de perfil; as quartelas da frente um pouco compridas; a borda da orelha direita ainda tem dentes miúdos; a pele não tem dobra nem pelo.
