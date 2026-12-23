@@ -243,7 +243,7 @@ def misula(perf, w, uf, ul, topo=True):
     T += [t for i in range(k - 1) for t in ((i, i + k, i + k + 1), (i, i + k + 1, i + 1))]; mz, my = P[:, 0].max(), P[:, 1]; hh = my.max() - my.min(); e = max(hh, mz)
     for x, nx in ((-w / 2, -1), (w / 2, 1)):
         b = len(V); V += [(x, y, z) for z, y in P] + [(x, y, 0) for z, y in P]; N += [(nx, 0, 0)] * (2 * k); g = lambda z, y: (ul[0] + (ul[2] - ul[0]) * z / e, ul[1] + (ul[3] - ul[1]) * (y - my.min()) / e); U += [g(z, y) for z, y in P] + [g(0, y) for z, y in P]
-        for i in range(k - 1): q = ((b + i, b + i + 1, b + k + i + 1), (b + i, b + k + i + 1, b + k + i)); T += q if nx > 0 else [t[::-1] for t in q]
+        for i in range(k - 1): q = ((b + i, b + i + 1, b + k + i + 1), (b + i, b + k + i + 1, b + k + i)); T += [t[::-1] for t in q] if nx > 0 else q  # (each side looks out: L-2572)
     return np.array(V, float), np.array(N, float), np.array(U, float), np.array(T)
 
 
@@ -467,6 +467,13 @@ LEVE = {'painel-armas-fora': (1800, 380), 'painel-lumes-fora': (1600, 340), 'cap
 magra = lambda n, l: [longe(l[0], q) for q in LEVE[n]] if n in LEVE else l
 
 
+def faces(l):
+    """Where the reduction folds a feather thinner than its step, a triangle looks against its points' normals: it gets points of its own, its own normal (L-2572)."""
+    V, N, U, F = [np.asarray(q) for q in l]; c = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); mal = np.flatnonzero((c * N[F].sum(1)).sum(1) <= 0)
+    if not len(mal): return l
+    q = F[mal].reshape(-1); n = np.repeat(c[mal] / np.maximum(np.linalg.norm(c[mal], axis=1), 1e-12)[:, None], 3, 0); F = F.copy(); F[mal] = len(V) + np.arange(len(q)).reshape(-1, 3); return np.concatenate([V, V[q]]), np.concatenate([N, n]), np.concatenate([U, U[q]]), F
+
+
 def monta(P):
     d = {k: pickle.load(open(os.path.join(DIR, k + '.pkl'), 'rb')) for k in FAZ if os.path.exists(os.path.join(DIR, k + '.pkl'))}; A = np.zeros((H, W, 3), np.float32) + .5; N = np.zeros((H, W, 3), np.float32) + [0, 0, 1]; O = np.zeros((H, W, 3), np.float32) + [1, .6, 0]
     if 'faixas' in d: P.tex('romano-faixa', *leves(*d['faixas']['mapa'], .6, 1.4), heroi=True, q=dict(a=68, n=46, o=34)); P.d['trims'].update(d['faixas']['trims'])
@@ -480,13 +487,14 @@ def monta(P):
     for k, x0, x1 in (('porta', 0, 292), ('vulto', 300, 1024)):
         if k in d:
             for a, b in zip(g, d[k]['mapa']): a[:, x0:x1] = b
-            for n, l in d[k]['modelos'].items(): P.modelo(n, 'romano-guarda', magra(n, l))
+            for n, l in d[k]['modelos'].items(): P.modelo(n, 'romano-guarda', [faces(q) for q in magra(n, l)])
     P.tex('romano-guarda', *leves(*g, .9, 1.6), heroi=True, q=dict(a=64, n=44, o=32))
 
 
 if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]; os.makedirs(DIR, exist_ok=True); leva = '--grava' in sys.argv or '--pesa' in sys.argv
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]; os.makedirs(DIR, exist_ok=True); troca = [n for a in sys.argv if a.startswith('--troca=') for n in a[8:].split(',')]; leva = '--grava' in sys.argv or '--pesa' in sys.argv or troca  # (--troca=a,b: only these models into the pack that is there)
     for nome in args or ([] if leva else list(FAZ)):
         t = time.time(); d = FAZ[nome](); pickle.dump(d, open(os.path.join(DIR, nome + '.pkl'), 'wb')); print('%s: %.0f s' % (nome, time.time() - t), {k: [len(l[3]) for l in v] for k, v in d.get('modelos', {}).items()}, flush=True)
         for k, v in ([(nome, d['mapa'])] if 'mapa' in d else list(d.get('mapas', {}).items())): ver(v, os.path.join(DIR, k + '.png'))
-    if leva: P = Pacote('romano'); monta(P); P.grava(sufixo='-3', pasta=None if '--grava' in sys.argv else DIR)
+    if troca: P = Pacote('romano'); monta(P); P.d = {k: {n: v for n, v in x.items() if k == 'modelos' and n in troca} for k, x in P.d.items()}; assert len(P.d['modelos']) == len(troca), 'falta uma peça'; P.troca('-3')
+    elif leva: P = Pacote('romano'); monta(P); P.grava(sufixo='-3', pasta=None if '--grava' in sys.argv else DIR)
