@@ -1,6 +1,6 @@
 // a regra, provada uma coisa de cada vez: cada poder, cada acesa, cada oferenda, cada destino, cada conjunto, cada milagre e cada casa; os casos
 // ruins; a mesma semente, a mesma partida; o guardado no meio; a vista que esconde; e milhares de partidas à toa sem nada preso nem NaN.
-//   node qa/regra.js            ONLY=p,o,d…  (as partes: p poderes, a acesas, o oferendas, d destinos, c conjuntos, m milagres, h casas, r casos ruins, s semente, v vista, i cérebro, z à toa)
+//   node qa/regra.js            ONLY=p,o,d…  (as partes: t o REGRAS.md, p poderes, a acesas, o oferendas, d destinos, c conjuntos, m milagres, h casas, r casos ruins, s semente, v vista, i cérebro, z à toa)
 //   N=20000 as partidas à toa (o padrão)
 const path = require('path'); for (const f of ['base', 'cartas-dados', 'regra-tabelas', 'regra', 'ia']) require(path.join(__dirname, '..', 'js', f + '.js'));
 const T = globalThis.T, R = T.Regra, C = T.CARTAS, IA = T.IA; const so = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
@@ -22,6 +22,22 @@ const mesa = o => {
 };
 const joga = (s, a, b) => { const q = x => (typeof x === 'string' ? { id: x } : x); a = q(a); b = q(b); for (const [i, e] of [[0, a], [1, b]]) if (!s.lados[i].mao.includes(e.id)) s.lados[i].mao.push(e.id); R.escolhe(s, 0, a); R.escolhe(s, 1, b); const F = R.revela(s); F.de = e => F.filter(p => p.e === e); F.duelo = F.de('duelo')[0]; return F; };
 const duelo = (a, b, o) => { const s = mesa(o); const F = joga(s, a, b); return { s, F, f: F.duelo.f, v: F.duelo.vence }; };
+
+// as tábuas do REGRAS.md saem dos dados, para nunca mentirem: node qa/regra.js tabelas
+const MARCA = '<!-- tabelas:'; const tabelas = () => {
+  const l = [], h = (t, c) => l.push('', '## ' + t, '', '| ' + c.join(' | ') + ' |', '|' + c.map(() => '---').join('|') + '|'), q = c => l.push('| ' + c.join(' | ') + ' |'), so1 = {}, num = (p, n) => R.PODERES[p].palavra + (R.PODERES[p].num && n ? ' ' + n : ''), nome = x => [].concat(x).map(i => C[i].nome).join(', ');
+  const usam = {}; for (const id of T.CARTAS_IDS) if (!PROVA[id] && C[id].povo !== 'formigas') { const c = C[id]; if (c.p) (usam[c.p] = usam[c.p] || []).push(c.n); if (c.ac) for (const [p, n] of R._acesa[id]) (so1[p] = so1[p] || []).push(n); }
+  h('Os poderes', ['a palavra', 'o que faz', 'em quantas']); for (const k in R.PODERES) { if (!usam[k] && !so1[k]) continue; const P = R.PODERES[k], n = (usam[k] || so1[k]).slice().sort((a, b) => a - b); q([P.palavra + (P.num ? ' *n*' : ''), P.num ? P.texto(n[n.length >> 1]).replace(/^./, m => m.toUpperCase()) + (n[n.length >> 1] ? ` (*n* = ${n[n.length >> 1]})` : '') : P.texto(0).replace(/^./, m => m.toUpperCase()), usam[k] ? usam[k].length : 'só acesa']); }
+  h('As oferendas', ['a oferenda', 'vale', 'o jeito']); for (const k in R.OFERENDAS) q([R.OFERENDAS[k].nome, R.OFERENDAS[k].v, R.oferenda(k).texto]);
+  h('Os milagres', ['povo', 'o milagre', 'quando', 'o que faz']); for (const k in R.MILAGRES) { const M = R.MILAGRES[k]; q([T.POVOS[k].nome, M.nome, M.quando === 'antes' ? 'antes de escolher' : 'junto, em segredo', M.texto]); } h('As regras da casa', ['a casa', 'de quem', 'a regra']); for (const k in R.CASAS) q([R.CASAS[k].nome, T.POVOS[R.CASAS[k].povo].nome, R.CASAS[k].texto]);
+  const pub = d => ![].concat(d.a, d.b || []).some(i => C[i].povo === 'formigas'); h('Os destinos', ['o destino', 'quem se encontra', 'a história']); for (const d of R.DESTINOS.filter(pub)) q([d.nome, d.b ? nome(d.a) + ' × ' + nome(d.b) : 'duas entre ' + nome(d.a), d.linha]); h('Os conjuntos (+2 de glória na terceira)', ['o conjunto', 'as três', 'a história']); for (const c of R.CONJUNTOS) q([c.nome, nome(c.ids), c.linha]);
+  for (const p in T.POVOS) if (p !== 'formigas') { h(T.POVOS[p].nome, ['a tabuleta', 'raridade', 'força', 'o poder', 'acesa: chamas', 'o que a chama soma']); for (const id of T.CARTAS_IDS) { const c = C[id]; if (c.povo !== p || PROVA[id]) continue; const a = R.acesa(id); q([c.nome, R.RAR_NOME[c.rar], c.f, c.p ? num(c.p, c.n) : 'só a força', a.chamas, (c.ac.nome ? `**${a.nome}.** ` : '') + a.texto]); } }
+  return l.join('\n') + '\n';
+};
+const RG = path.join(__dirname, '..', 'REGRAS.md'), fs = require('fs'), cabeca = () => { const t = fs.readFileSync(RG, 'utf8'), i = t.indexOf(MARCA); return t.slice(0, t.indexOf('\n', i) + 1); };
+if (process.argv[2] === 'tabelas') { fs.writeFileSync(RG, cabeca() + tabelas()); console.log('REGRAS.md refeito'); process.exit(0); }
+
+faz('t', 'o REGRAS.md diz o que o jogo faz', () => eh('as tábuas', fs.readFileSync(RG, 'utf8') === cabeca() + tabelas(), true));
 
 faz('p', 'os poderes', () => {
   const c = (p, n, f, o) => carta('c_' + p, f === undefined ? 5 : f, p, n, o); let d;

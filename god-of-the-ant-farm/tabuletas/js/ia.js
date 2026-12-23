@@ -3,7 +3,7 @@
 //  O cérebro (T.IA): quem joga do outro lado. Lê só a vista (T.Regra.vista): nunca a mão que não vê, nem o monte.
 //  Imagina algumas mãos que o outro pode ter, faz a tabela do que cada jogada dá contra cada resposta (com a própria regra), pesa o que
 //  esta oferenda vale agora contra o que se guarda para depois, e mistura as escolhas, para não ser lido.
-//  forca: 1 perdoa · 2 joga bem · 3 é campeão. jeito: { ousado, avaro, blefe, paciente }, de 0 a 1.
+//  forca: 1 perdoa · 2 joga bem · 3 é campeão (0: o instinto, dez vezes mais rápido, para medir aos milhares). jeito: { ousado, avaro, blefe, paciente }, de 0 a 1.
 // ============================================================
 (function (T) {
   const R = T.Regra, C = T.CARTAS, IA = T.IA = {};
@@ -78,14 +78,18 @@
   // ------------------------------ a tabela e a mistura ------------------------------
   let copia = null; const par = [null, null];
   const conta = (s, i, minha, dela, g) => { copia = R._leve(s, copia); par[i] = minha; par[1 - i] = dela; R._resolve(copia, par, null); return chance(copia, i, s.r, g); };
+  // (no primeiro mundo vão todas; nos outros, só as que não perdem de outra em tudo: a conta fica na metade)
+  const perdeDe = (t, a, b, m) => { for (let k = 0; k < m; k++) if (t[a][k] > t[b][k] - 0.012) return false; return true; };
   const tabela = (v, o, ac, maos) => {
-    const i = v.lado, g = gosto(o.jeito, o.forca), mundos = [];
+    const i = v.lado, g = gosto(o.jeito, o.forca), mundos = []; mundos.g = g;
     for (let h = 0; h < maos; h++) {
-      const s = monta(v, imagina(v, ac)), minhas = jogadas(s, i), dela = jogadas(s, 1 - i, v.outro.escolha && v.outro.escolha.id);
-      mundos.push({ s, dela, t: minhas.map(a => dela.map(b => conta(s, i, a, b, g))) }); if (!h) mundos.minhas = minhas;
-      if (v.outro.mao && h >= 0) break;                                // (de mão aberta, só há um mundo)
+      const s = monta(v, imagina(v, ac)); let minhas = mundos.minhas || jogadas(s, i); let dela = jogadas(s, 1 - i, v.outro.escolha && v.outro.escolha.id);
+      if (!o.forca && dela.length > 5) { const q = []; for (let k = 0; k < 5; k++) q.push(dela.splice(Math.floor(ac.um() * dela.length), 1)[0]); dela = q; }      // (o instinto olha só cinco respostas)
+      let t = minhas.map(a => dela.map(b => conta(s, i, a, b, g)));
+      if (!h) { const fica = minhas.map((_, a) => !minhas.some((_, b) => a !== b && perdeDe(t, a, b, dela.length))); minhas = minhas.filter((_, a) => fica[a]); t = t.filter((_, a) => fica[a]); mundos.minhas = minhas; }
+      mundos.push({ s, dela, t }); if (v.outro.mao) break;              // (de mão aberta, só há um mundo)
     }
-    mundos.g = g; return mundos;
+    return mundos;
   };
   // os dois aprendem jogando um contra o outro na tabela (o arrependimento de cada escolha): a mistura de cada um, em poucas voltas
   const W = new Float64Array(32);
@@ -106,16 +110,16 @@
     const tot = voltas * (voltas + 1) / 2; for (let a = 0; a < n; a++) sx[a] /= tot; return { p: sx, u, valor: valor / tot };
   };
   const sorteia = (p, ac) => { let t = 0; for (const x of p) t += x; let r = ac.um() * t; for (let k = 0; k < p.length; k++) { r -= p[k]; if (r <= 0) return k; } return p.length - 1; };
-  const quer = o => { o = o || {}; const f = o.forca === 1 || o.forca === 3 ? o.forca : 2; return { forca: f, jeito: o.jeito || {}, acaso: o.acaso }; };
-  const MAOS = { 1: 2, 2: 4, 3: 7 };
+  const quer = o => { o = o || {}; const f = [0, 1, 3].includes(o.forca) ? o.forca : 2; return { forca: f, jeito: o.jeito || {}, acaso: o.acaso }; };
+  const MAOS = { 0: 1, 1: 2, 2: 4, 3: 7 };
 
   // ------------------------------ as portas ------------------------------
   // a escolha da rodada → { id, acesa, milagre, alvo }
   IA.escolhe = (v, o) => {
     o = quer(o); const ac = acasoDe(o, v), M = tabela(v, o, ac, MAOS[o.forca]), J = M.minhas, n = J.length; let p;
-    if (o.forca === 1) {                                               // (o que perdoa: acha que o outro joga qualquer uma, e às vezes se distrai)
+    if (o.forca < 2) {                                                 // (o que perdoa: acha que o outro joga qualquer uma, e às vezes se distrai)
       const u = J.map((_, a) => { let t = 0; for (const m of M) { let q = 0; for (const x of m.t[a]) q += x; t += q / m.t[a].length; } return t / M.length; }); const mx = Math.max(...u);
-      p = u.map((x, k) => Math.exp((x - mx) / 0.07) * (J[k].acesa ? 0.6 : 1));
+      p = u.map((x, k) => Math.exp((x - mx) / (o.forca ? 0.07 : 0.03)) * (J[k].acesa && o.forca ? 0.6 : 1));
     } else {
       const m = mistura(M, o.forca === 3 ? 160 : 70), mx = Math.max(...m.u), solta = (o.forca === 3 ? 0.03 : 0.16) + 0.22 * (o.jeito.blefe || 0);
       p = Array.from(m.p, (x, k) => (x < 0.03 ? 0 : x) * (1 - solta) + solta * Math.exp((m.u[k] - mx) / (0.035 + 0.05 * (o.jeito.blefe || 0))) / n);

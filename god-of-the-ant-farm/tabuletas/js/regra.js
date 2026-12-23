@@ -145,8 +145,8 @@
   // o que apaga: quem cala o quê fica anotado, e só depois se cala (as duas ao mesmo tempo)
   const apaga = (a, l, acesa) => {
     const o = A[1 - a.i];
-    for (const [p, n] of l) {
-      if (!APAGA[p]) continue; diP(a, p, n, acesa);
+    for (let k = 0; k < l.length; k++) {
+      const p = l[k][0]; if (!APAGA[p]) continue; diP(a, p, l[k][1], acesa);
       if (p === 'egide' || p === 'escudo') o.calaP = a;
       else if (p === 'noite') { o.calaP = a; o.calaL = a; }
       else if (o.ac) o.calaL = a; else a.sopra = true;
@@ -267,8 +267,8 @@
       for (const a of A) { a.firme = ativo(a, 'firme') || ativo(a, 'escudo'); if (a.sopra) chama(s, 1 - a.i, -1, 'vento', F); }
       // ---- 3 e 4. os poderes, e depois as acesas: a mais fraca primeiro (empate: quem está atrás; depois, o dono da casa)
       const p0 = A[0].f !== A[1].f ? (A[0].f < A[1].f ? 0 : 1) : L[0].gloria !== L[1].gloria ? (L[0].gloria < L[1].gloria ? 0 : 1) : s.dono;
-      for (let k = 0; k < 2; k++) { const a = A[k ? 1 - p0 : p0]; if (!a.semP) for (const x of a.base) faz(a, x[0], x[1], false, e); }
-      for (let k = 0; k < 2; k++) { const a = A[k ? 1 - p0 : p0]; if (!a.semL) for (const x of a.lit) faz(a, x[0], x[1], true, e); }
+      for (let k = 0; k < 2; k++) { const a = A[k ? 1 - p0 : p0]; if (!a.semP) for (let q = 0; q < a.base.length; q++) faz(a, a.base[q][0], a.base[q][1], false, e); }
+      for (let k = 0; k < 2; k++) { const a = A[k ? 1 - p0 : p0]; if (!a.semL) for (let q = 0; q < a.lit.length; q++) faz(a, a.lit[q][0], a.lit[q][1], true, e); }
       // ---- 5. o jeito da oferenda
       const O = R.OFERENDAS[of]; if (O && O.tipo) for (const a of A) if (a.c.tipo === O.tipo) muda(a.i, a.f + O.mais, 'oferenda', O.nome);
       // ---- 6. a comparação
@@ -449,7 +449,7 @@
 
   // ------------------------------ a previsão ------------------------------
   // uma cópia leve: o que a rodada pode mudar; o resto é o mesmo objeto. (O cérebro a faz centenas de vezes por escolha: por cima da mesma)
-  const ps = (a, b) => { a.length = 0; for (let k = 0; k < b.length; k++) a.push(b[k]); };
+  const ps = (a, b) => { const n = b.length; for (let k = 0; k < n; k++) a[k] = b[k]; if (a.length > n) a.length = n; };
   const vazio = () => ({ povo: '', mil: '', baralho: NADA, ouro: null, monte: [], mao: [], sub: [], jog: [], sabida: [], conj: [], gloria: 0, chamas: 0, ven: 0, perdeu: false, prox: [], mal: 0, graca: false, seco: false, ve: false, veMao: false, aberta: false, mais: null, usou: false });
   const level = (d, l) => {
     d.povo = l.povo; d.mil = l.mil; d.baralho = l.baralho; d.ouro = l.ouro; ps(d.monte, l.monte); ps(d.mao, l.mao); ps(d.sub, l.sub); ps(d.jog, l.jog); ps(d.sabida, l.sabida); ps(d.conj, l.conj); ps(d.prox, l.prox);
