@@ -373,7 +373,7 @@ def fogos(tam=1024):
     T.poe((cor('#a4552f'), .55, 0.0, 0.0), I[6]); T.poe((cor(TQ), .5, 0.0, 0.0), I[6] * (y > .073) * (N[..., 1] < .5)); T.poe((t.lin('#1b1512'), .8, 0.0, 0.0), I[6] * (N[..., 1] > -.1) * (np.hypot(P[..., 0], P[..., 2]) < .0625)); brasa(T, P, I[7], n2)
     velha(T, t.pedra(T, '#968b7c', '#5f564b', .10, .82, .0008, 3), ho + I[8], .8, 4, corte=.050)
     pp = I[8] * (y > .025) * (y < .065); T.poe((cor('#7e2119'), .6, 0.0, 0.0), pp * (1 - ga)); T.poe((cor(OC), .5, 0.0, 0.0), pp * passo(.0005, .0025, np.maximum(np.abs(P[..., 0]), np.abs(P[..., 2])) - .2150) * (1 - ga)); T.suja('#1c120c', .75, .12, 1 - np.clip(I[4] + I[7], 0, 1)); T.gasta(.30, 1.30)
-    T.poe(t.ouro(T, rug=.32, falha=.04), np.clip(fa * T['disco'], 0, 1)); guarda('fogos', dict(fogos=dict(t=T.fim())), {'braseiro': dict(lods=f.lods(b), anc=dict(fogo=(0, 1.02, 0))), 'lampadario': dict(lods=f.lods(l), anc=dict(bico1=(TOCHA[0] - .035, 1.500, TOCHA[1] - .010)))})
+    T.poe(t.ouro(T, rug=.32, falha=.04), np.clip(fa * T['disco'], 0, 1)); guarda('fogos', dict(fogos=dict(t=T.fim())), {'braseiro': dict(lods=f.lods(b), anc=dict(fogo=(0, 1.02, 0))), 'lampadario': dict(lods=f.lods(l), anc=dict(bico1=(TOCHA[0] - .035, 1.518, TOCHA[1] - .010)))})
 
 
 # ------------------------------ the furniture of the court ------------------------------
