@@ -58,7 +58,7 @@
   function telhado(F, K, t, q) {
     const x = t.ao === 'x', c = x ? (t.z0 + t.z1) / 2 : (t.x0 + t.x1) / 2, m = (x ? t.z1 - t.z0 : t.x1 - t.x0) / 2, h = t.y1 - t.y0, k = h / m, ov = t.ov, R = Math.hypot(1, k), L = (m + ov) * R, tw = ov * R; const P = (a, y, d) => (x ? [a, y, c + d] : [c + d, y, a]);
     for (const s of [-1, 1]) { const da = x ? [s, 0, 0] : [0, 0, -s], up = x ? [0, k / R, -s / R] : [-s / R, k / R, 0], g = x ? s : -s; const o = P(0, t.y0 - ov * k, s * (m + ov)); // (a along da: the ridge's own coordinate times g)
-      const partes = q.partes(s, { L, tw, R, k, m, ov, y: tt => t.y0 - ov * k + tt * k / R }).map(p => (g > 0 ? p : { t0: p.t0, t1: p.t1, a0: tt => -p.a1(tt), a1: tt => -p.a0(tt) })); agua(F, K, { o, da, up, L, partes, beiral: q.beiral === undefined ? tw : q.beiral, verm: q.verm, grosso: q.grosso }); }
+      const partes = q.partes(s, { L, tw, R, k, m, ov, y: tt => t.y0 - ov * k + tt * k / R }).map(p => (g > 0 ? p : { t0: p.t0, t1: p.t1, a0: tt => -p.a1(tt), a1: tt => -p.a0(tt) })); agua(F, K, { o, da, up, L, partes, beiral: q.beiral === undefined ? tw : q.beiral, verm: q.verm, grosso: q.grosso, cor: q.cor }); }
     return { x, c, m, h, k, R, ov, P };
   }
 
@@ -186,4 +186,5 @@
   }
 
   Sa.estilo('nordico', { fora });
+  Sa.oficina = Sa.oficina || {}; Sa.oficina.nordico = Object.assign(Sa.oficina.nordico || {}, { tabua, poste, agua, telhado, empena, crista }); // (the carpenter's bench, for the people's other buildings: js/sala-nordico-templo.js)
 })(window.G);
