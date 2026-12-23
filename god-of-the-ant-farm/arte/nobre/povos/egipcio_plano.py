@@ -167,10 +167,10 @@ def asa(L, S, W, T, a, comp, n=(7, 8), cores=None, z=.006, larg=1., linha=(.006,
     c = dict(dict(rem=[AZUL2, TURQ], ponta=PRETO, cob=[VERM], cob2=[OCRE], braco=TURQ, fio=OURO, raque=None), **(cores or {})); S, W, T = (np.array(q, float) for q in (S, W, T)); N = n[0] + n[1]; arc = lambda f: (S + (W - S) * f / .55) if f < .55 else W + (T - W) * (f - .55) / .45; f_ = np.concatenate([np.linspace(.02, .55, n[0], endpoint=False), np.linspace(.55, 1, n[1])]); A = lambda f: a[0] + (a[1] - a[0]) * (f ** 1.15); K = lambda f, e=1.: np.interp(f, [0, .55, .85, 1], [comp[0], comp[1], comp[2], comp[2] * .86]) * e
     esp = (np.linalg.norm(W - S) + np.linalg.norm(T - W)) / N; lg = lambda f: esp * larg * (1.15 + .9 * np.interp(f, [0, .5, 1], [.45, .30, .55]))
     for i in range(N - 1, -1, -1): f = f_[i]; pena(L, arc(f), A(f), K(f), lg(f), c['rem'][i % len(c['rem'])], z + (N - i) * .00025, curva_[0] + (curva_[1] - curva_[0]) * f, linha, c['ponta'], c['raque'] if fino else None)
-    for i in range(N - 1, -1, -1): f = f_[i]; pena(L, arc(f), A(f) * .97 + .03 * a[0], K(f, .50), lg(f) * 1.05, c['cob'][i % len(c['cob'])], z + .0045 + (N - i) * .0002, 0., linha, c.get('ponta1'), None, .66)
+    for i in range(N - 1, -1, -1): f = f_[i]; pena(L, arc(f), A(f) * .97 + .03 * a[0], K(f, .50), lg(f) * 1.05, c['cob'][i % len(c['cob'])], z + .0045 + (N - i) * .0002, 0., linha, c.get('ponta1'), None, c.get('ponta1_de', .66))
     m = int(N * 1.3)
     for i in range(m - 1, -1, -1): f = (i + .3) / m; pena(L, arc(f), A(f) * .95 + .05 * a[0], K(f, .29), esp * larg * 1.25, c['cob2'][i % len(c['cob2'])], z + .008 + (m - i) * .0002, 0., linha)
-    e = np.linalg.norm(W - S) * .16 * larg; sp = np.array([S, S * .45 + W * .55 + (W - S)[::-1] * [-.05, .05], W, W * .4 + T * .6, T]); f = mo.fita(ab(sp, 8), [e * 1.7, e * 1.5, e * 1.25, e * .8, e * .3]); L.forma(f, c['braco'], z + .012, .003, .012, linha=linha)
+    e = np.linalg.norm(W - S) * .16 * larg; sp = np.array([S, S * .45 + W * .55 + (W - S)[::-1] * [-.05, .05], W, W * .4 + T * .6, T]); f = mo.fita(ab(sp, 8), [e * 1.7, e * 1.5, e * 1.25, e * .9, e * .62]); L.forma(f, c['braco'], z + .012, .003, .012, linha=linha)
     if fino:
         with L.dentro(f): escama_linha(L, sp, e * 1.8, e * .42, c['fio'], linha[0] * .7)
 
@@ -332,7 +332,7 @@ def libelula(L):
 
 def gato(L, fino=True):
     """The cat among the reeds, a unit from breast to rump: on three feet, one forepaw lifted, its eyes on the birds."""
-    PEL, SOM, RIS, VEN = '#c99a5e', '#a67a46', '#5b3a22', '#ecd9b2'
+    PEL, SOM, RIS, VEN = '#dcbb85', '#b28a55', '#553420', '#f2e5c6'
     perna = lambda P, W: mo.fita(ab(P, 7), W); pata = lambda x, y: cv([(x - .05, y + .035), (x + .02, y + .045), (x + .075, y + .018), (x + .078, y - .012), (x, y - .020), (x - .05, y - .012)], 5)
     cauda = mo.fita(ab([(-.40, .36), (-.56, .34), (-.68, .44), (-.66, .62), (-.53, .70), (-.46, .63)], 8), [.075, .062, .056, .054, .050, .036]); L.forma(cauda, PEL, .004, linha=LN)
     with L.dentro(cauda):
@@ -358,7 +358,7 @@ def gato(L, fino=True):
 # ------------------------------ the plants of the marsh ------------------------------
 def papiro(T, x, y0, y1, r, tomba=0., perto=1., aberto=1., seed=0, z=.002):
     """A stalk of papyrus: three-sided, thin at the top, and its umbel — a fan of threads out of green bracts. perto: 0 far (pale, plain) to 1 near."""
-    g = np.random.default_rng(seed); far = lambda c: mix(c, '#c9c08e', .62 * (1 - perto)); w = r * .17 * (.9 + .3 * perto); t = np.linspace(0, 1, 16); bal = g.normal(0, .02); P = np.stack([x + tomba * t ** 1.8 + bal * np.sin(t * pi), y0 + (y1 - y0) * t], 1); a = atan2(P[-1, 1] - P[-3, 1], P[-1, 0] - P[-3, 0]); vd = mix(VERDE, ('#5d8a4a', '#2f6a55', '#7a944c')[int(g.integers(3))], .45); f = mo.fita(P, [w, w * .92, w * .62], (0, 0))
+    g = np.random.default_rng(seed); far = lambda c: mix(c, '#bcae84', .62 * (1 - perto)); w = r * .17 * (.9 + .3 * perto); t = np.linspace(0, 1, 16); bal = g.normal(0, .02); P = np.stack([x + tomba * t ** 1.8 + bal * np.sin(t * pi), y0 + (y1 - y0) * t], 1); a = atan2(P[-1, 1] - P[-3, 1], P[-1, 0] - P[-3, 0]); vd = mix(VERDE, ('#5d8a4a', '#2f6a55', '#7a944c')[int(g.integers(3))], .45); f = mo.fita(P, [w, w * .92, w * .62], (0, 0))
     T.forma(f, far(vd), z, .003, w * .5, linha=(.0045 * perto + .001, far('#22382a')) if perto > .3 else None, tom=g.normal(0, .06)); T.linha(P + [w * .16, 0], [w * .20, w * .16, w * .06], far('#a9bd72'), alfa=.85)
     if perto > .3: T.linha(P - [w * .24, 0], [w * .07, w * .05, w * .03], far('#24452f'), alfa=.8)
     umbela(T, P[-1, 0], P[-1, 1], r, a - pi / 2, perto, aberto, z, g); return P
@@ -410,14 +410,14 @@ def pantano(P):
     """7.0 × 4.3, and it runs on: two thickets of papyrus and the clearings between them at the hour when the light goes low; the cat has come out on a bent
     stalk and the whole marsh takes to the wing; under it, as if nothing were happening, the ducks with their young, the herons, the fish."""
     w, h = 7.0, 4.3; T = Tela(w, h, 2048, 1024, '#e3cb95', 2, True, False, 101); g = np.random.default_rng(8); AG = 1.02
-    T.mancha(caixa(-1, AG - .1, w + 1, 2.4), ('#dba66c', '#e4cb93', (0, AG), (0, 2.4))); T.mancha(caixa(-1, 2.4, w + 1, h), ('#e4cb93', '#efe2bf', (0, 2.4), (0, h)))
+    T.mancha(caixa(-1, AG - .1, w + 1, 2.3), ('#d9995a', '#d8b782', (0, AG), (0, 2.3))); T.mancha(caixa(-1, 2.3, w + 1, 3.2), ('#d8b782', '#b5b0a0', (0, 2.3), (0, 3.2))); T.mancha(caixa(-1, 3.2, w + 1, h), ('#b5b0a0', '#7890a6', (0, 3.2), (0, h)))   # (the last light, low; the night coming from above)
     dx = lambda a, b: (a - b + w / 2) % w - w / 2; c1, c2 = 1.30, 5.05; env = lambda x: max(1.66 * np.exp(-np.abs(dx(x, c1) / 1.02) ** 2.7), 1.78 * np.exp(-np.abs(dx(x, c2) / 1.18) ** 2.7)) * (1 + .07 * sin(x * 7.3))
     # the far ranks, pale in the haze, all along
     n = 58
     for i in g.permutation(n): x = (i + g.uniform(.2, .8)) * w / n; y = 2.02 + .75 * env(x) / 1.7 + g.uniform(-.28, .34) + .16 * sin(x * 2 * pi / w * 3); papiro(T, x, AG - .05, y, g.uniform(.12, .165), g.normal(0, .05), 0., g.uniform(.85, 1.05), int(i), .0004)
     # the dark of the thickets: the reeds behind, seen as a green shade, lighter toward their tops
     X = np.linspace(-.2, w + .2, 140)
-    for k in range(9): e = .10 + k * .055; T.mancha(np.vstack([[(-.2, AG - .1)], np.stack([X, [AG + max(0, env(x % w) - e) * 1.05 for x in X]], 1), [(w + .2, AG - .1)]]), ('#3f6a44', '#cfc08a', (0, AG + .1), (0, AG + 1.55)), .10)
+    for k in range(9): e = .10 + k * .055; T.mancha(np.vstack([[(-.2, AG - .1)], np.stack([X, [AG + max(0, env(x % w) - e) * 1.05 for x in X]], 1), [(w + .2, AG - .1)]]), ('#345c3e', '#9d9a72', (0, AG + .1), (0, AG + 1.75)), .10)
     # the water
     T.forma(caixa(-.5, 0, w + .5, AG), ('#2a6c84', '#57a3a0', (0, .0), (0, AG)), -.001, .001, .01, tom=0); ziguezague(T, 0, w, .115, AG - .045, .072, .125, .0145, .0075, '#1b4160', 3, .8); T.forma(caixa(-.5, 0, w + .5, .055), '#3a2c22', .001, .002, .01, tom=0)
     for x in np.arange(0, w, .083): T.mancha(bola(x + g.uniform(-.03, .03), .055, g.uniform(.022, .05), g.uniform(.012, .026)), '#3a2c22')
@@ -468,7 +468,7 @@ def pantano(P):
     for x, y, k, a, v, e, j in ((3.56, 2.56, .62, .52, 0, 'arrabio', 'sobe'), (4.20, 2.93, .58, .36, 0, 'marreco', 'plana'), (3.10, 3.14, .57, .62, 0, 'azul', 'sobe'), (3.72, 3.66, .58, .20, 0, 'ganso', 'sobe'), (2.34, 3.66, .55, .30, 0, 'marreco', 'sobe'), (6.42, 2.55, .60, .45, 1, 'azul', 'plana'), (6.92, 3.14, .64, .36, 1, 'arrabio', 'sobe'), (6.18, 3.60, .58, .18, 1, 'marreco', 'bate'), (.62, 3.72, .60, .12, 1, 'ganso', 'sobe'), (4.72, 3.86, .52, .10, 0, 'arrabio', 'plana')): voa(T.em(x, y, k, -a if v else a, bool(v)), e, j)
     for x, y, k, a in ((2.98, 2.62, .085, .4), (.30, 2.55, .08, -.5), (4.38, 2.42, .075, .9), (6.10, 1.98, .085, -.3), (3.60, 1.62, .08, .3), (1.98, 2.62, .07, -.2)): borboleta(T.em(x, y, k, a), *(('#c4693a', '#e6c27a'), ('#3f6fa0', '#efe6d0'), ('#d9a441', '#c4693a'))[int(x * 10) % 3])
     for x, y, a in ((2.78, 1.42, 1.9), (6.30, 1.72, -1.8), (.42, 1.62, 1.2)): libelula(T.em(x, y, .15, a))
-    F = T.folha(corte=.0012, vario=.07); tempo(F, .30, .10, .04, '#cdbb8e', .35); return _sai(P, 'pantano', F, w, h)
+    F = T.folha(corte=.0012, vario=.07); tempo(F, .30, .06, .04, '#cdbb8e', .35); return _sai(P, 'pantano', F, w, h)
 
 
 # ------------------------------ people, the ox, what they bring ------------------------------
@@ -563,7 +563,7 @@ def vaso(L, tipo='alto', cor=TURQ):
 def bandeja(L, g):
     L.forma(cv([(-.26, .035), (.26, .035), (.22, -.02), (-.22, -.02)], 4), OCRE, .012, .003, .012, linha=(.007, TINTA)); [L.linha([(-.22 + i * .05, .03), (-.20 + i * .05, -.015)], .006, '#8a5a34') for i in range(9)]
     for i, (x, y, r, k) in enumerate(((-.17, .075, .048, '#8f4a6a'), (-.075, .080, .052, VERM2), (.03, .078, .050, '#d9a441'), (.13, .080, .052, '#8f4a6a'), (.20, .068, .040, VERDE2), (-.12, .150, .046, '#d9a441'), (-.02, .155, .050, '#8f4a6a'), (.08, .150, .046, VERM2), (-.05, .215, .040, VERDE2), (.035, .215, .038, '#d9a441'))): L.forma(bola(x, y, r), (mix(k, '#fff0d0', .25), k, (x - r * .3, y + r * .3), r * 1.2), .013 + .0002 * i, .006, .02, linha=(.006, TINTA))
-    lotus(L.em(-.21, .10, .16, .7), 'azul', 7, 1., False); lotus(L.em(.21, .10, .16, -.7), 'azul', 7, 1., False)
+    lotus(L.em(-.235, .045, .115, 1.25), 'azul', 7, 1., False); lotus(L.em(.21, .10, .16, -.7), 'azul', 7, 1., False)
 
 
 def ramalhete(L, n=5, cor='azul', comp=.42):
@@ -598,7 +598,7 @@ def _tira(h, L, ppm, seed, fundo=GESSO, W=2048): t = Tela(L, h, W, int(round(ppm
 def rodape(ppm):
     """The black foot of the wall: slabs of polished dark granite, and over them a red line between two white."""
     T = _tira(.25, L_BAIXO, ppm, 11, '#1f1c1b'); T.forma(caixa(-1, .196, 6, .25), '#e2d5b6', .003, .002, .006, tom=0); T.forma(caixa(-1, .207, 6, .238), VERM, .0036, .0014, .006, tom=0); F = T.folha(vario=.05)
-    m = F.faixa(0, .194); g = F.rng; n = up2(F, ruido(F.H, F.W, .006 * F.W / F.w, 5, 2)); n2 = up2(F, ruido(F.H, F.W, .02 * F.W / F.w, 6, 3)); c = lin(hexa('#26221f')) * (1 + n2 * .7)[..., None]; c = np.where((n > .52)[..., None], lin(hexa('#6b5046')), c); c = np.where((n < -.62)[..., None], lin(hexa('#565450')), c); F.c = np.where(m[..., None] > .5, c, F.c); F.r = np.where(m > .5, .26 + n2 * .10, F.r); x = (np.arange(F.nx) + .5) / F.px; d = np.min([np.abs((x - k + F.w / 2) % F.w - F.w / 2) for k in (.0, 1.25, 2.35, 3.70)], 0); j = (1 - suave(.0, .004, d))[None] * m; F.z -= j * .003; F.c *= (1 - j * .6)[..., None]
+    m = F.faixa(0, .194); g = F.rng; n = up2(F, ruido(F.H, F.W, .006 * F.W / F.w, 5, 2)); n2 = up2(F, ruido(F.H, F.W, .02 * F.W / F.w, 6, 3)); c = lin(hexa('#26221f')) * (1 + n2 * .7)[..., None]; c = misto(c, lin(hexa('#6b5046')), (suave(.35, .95, n) * .55)[..., None]); c = misto(c, lin(hexa('#5f5c56')), (suave(.35, 1., -n) * .5)[..., None]); F.c = np.where(m[..., None] > .5, c, F.c); F.r = np.where(m > .5, .26 + n2 * .10, F.r); x = (np.arange(F.nx) + .5) / F.px; d = np.min([np.abs((x - k + F.w / 2) % F.w - F.w / 2) for k in (.0, 1.25, 2.35, 3.70)], 0); j = (1 - suave(.0, .004, d))[None] * m; F.z -= j * .003; F.c *= (1 - j * .6)[..., None]
     F.gasta('#6d5f4c', .3, .12); return F
 
 
@@ -624,23 +624,23 @@ def _trama(T, x0, y0, x1, y1, jeito, c, z):
 def nichos(ppm):
     """The palace front: a wall of recesses within recesses, three steps deep, each hung with a mat woven in colours, the rolled blind over it, two
     lotuses tied at its head; between them slender buttresses. Eight bays, four kinds."""
-    H = 1.05; T = _tira(H, L_BAIXO, ppm, 12, '#e4d8bb'); n = 8; u = L_BAIXO / n; b0, b1 = .085, .975
-    T.forma(caixa(-1, b0, 6, b1), '#e4d8bb', .034, .003, .012, tom=0)
+    H = 1.05; T = _tira(H, L_BAIXO, ppm, 12, '#d6c59c'); n = 8; u = L_BAIXO / n; b0, b1 = .085, .975
+    T.forma(caixa(-1, b0, 6, b1), '#d6c59c', .034, .003, .012, tom=0)
     tip = (('losango', (GESSO, VERM, AZUL), AZUL, VERM), ('xadrez', (GESSO, VERDE, VERM), VERM, VERDE), ('zig', (GESSO, AZUL, OCRE), VERDE, AZUL), ('escama', (GESSO, TURQ, VERM), AZUL, OCRE))
     for i in range(n):
         cx = (i + .5) * u; j, c, k1, k2 = tip[(i + (i // 4) * 2) % 4]
         # the buttresses at the bay's sides: two slender strips and the wide one that two bays share
         for s in (1, -1):
-            for x, w, k in ((.196, .030, k1), (.246, .030, GESSO)): X = cx + s * x; T.forma(caixa(X - w / 2 - .011, b0, X + w / 2 + .011, b1 - .11), '#2b2422', .014, .0, .004, tom=0); T.forma(caixa(X - w / 2, b0, X + w / 2, b1 - .125), k if k != GESSO else '#eadfc4', .024, .004, .012, linha=(.003, TINTA)); [T.forma(caixa(X - w / 2, b1 - .16 - q * .045, X + w / 2, b1 - .16 - q * .045 + .017), (OCRE, AZUL, VERM)[q], .027, .002, .006, linha=(.0025, TINTA)) for q in range(3)]; T.linha([(X, b0 + .01), (X, b1 - .30)], .005, TINTA if k == GESSO else OCRE2)
+            for x, w, k in ((.196, .030, k1), (.246, .030, GESSO)): X = cx + s * x; T.forma(caixa(X - w / 2 - .011, b0, X + w / 2 + .011, b1 - .11), '#2b2422', .014, .0, .004, tom=0); T.forma(caixa(X - w / 2, b0, X + w / 2, b1 - .125), k if k != GESSO else '#dccda6', .024, .004, .012, linha=(.003, TINTA)); [T.forma(caixa(X - w / 2, b1 - .16 - q * .045, X + w / 2, b1 - .16 - q * .045 + .017), (OCRE, AZUL, VERM)[q], .027, .002, .006, linha=(.0025, TINTA)) for q in range(3)]; T.linha([(X, b0 + .01), (X, b1 - .30)], .005, TINTA if k == GESSO else OCRE2)
         X = i * u; T.forma(caixa(X - .024, b0, X + .024, b1), VERM if i % 2 else VERDE, .037, .005, .016, linha=(.004, TINTA)); [T.forma(caixa(X - .024, y, X + .024, y + .020), k, .041, .002, .006, linha=(.0025, TINTA)) for y, k in ((.20, OCRE), (.225, GESSO), (.52, OCRE), (.545, GESSO), (.84, OCRE), (.865, GESSO))]
         # the recess: a frame, a frame, the shadowed door
-        T.forma(caixa(cx - .152, b0, cx + .152, .915), '#2b2422', .022, .0, .004, tom=0); T.forma(caixa(cx - .143, b0, cx + .143, .905), k2, .024, .003, .008, linha=(.004, TINTA)); T.forma(caixa(cx - .118, b0, cx + .118, .880), '#ece1c6', .015, .003, .008, linha=(.004, TINTA)); [T.mancha(caixa(cx + s * .1105 - .003, b0, cx + s * .1105 + .003, .87), TINTA) for s in (1, -1)]; T.forma(caixa(cx - .096, b0, cx + .096, .856), k1, .007, .003, .008, linha=(.004, TINTA)); T.forma(caixa(cx - .074, b0, cx + .074, .60), '#1d1a1b', -.010, .0, .01, tom=0)
+        T.forma(caixa(cx - .152, b0, cx + .152, .915), '#2b2422', .022, .0, .004, tom=0); T.forma(caixa(cx - .143, b0, cx + .143, .905), k2, .024, .003, .008, linha=(.004, TINTA)); T.forma(caixa(cx - .118, b0, cx + .118, .880), '#dccca4', .015, .003, .008, linha=(.004, TINTA)); [T.mancha(caixa(cx + s * .1105 - .003, b0, cx + s * .1105 + .003, .87), TINTA) for s in (1, -1)]; T.forma(caixa(cx - .096, b0, cx + .096, .856), k1, .007, .003, .008, linha=(.004, TINTA)); T.forma(caixa(cx - .074, b0, cx + .074, .60), '#1d1a1b', -.010, .0, .01, tom=0)
         _trama(T, cx - .046, b0, cx + .046, .505, j, c, -.004); T.forma(caixa(cx - .070, .515, cx + .070, .582), OCRE, .000, .020, .034, linha=(.004, TINTA)); [T.linha([(cx - .070, y), (cx + .070, y)], .004, '#7a4a24', .6) for y in (.528, .541, .554, .567)]; [T.forma(caixa(cx + q - .008, .515, cx + q + .008, .582), VERM, .001, .020, .034, linha=(.002, TINTA)) for q in (-.045, 0, .045)]
         T.forma(caixa(cx - .078, .612, cx + .078, .672), '#efe5cc', .010, .003, .008, linha=(.003, TINTA)); [T.forma(caixa(cx - .070 + q * .0235, .620, cx - .058 + q * .0235, .664), (AZUL, VERM, VERDE)[q % 3], .012, .002, .005) for q in range(6)]
         T.forma(caixa(cx - .078, .686, cx + .078, .848), '#ddb765', .003, .001, .006, linha=(.003, TINTA))
         for s in (1, -1): L = T.em(cx + s * .012, .690, .001 + .148, -s * .42); T.linha(ab([(cx + s * .004, .688), (cx + s * .020, .725), (cx + s * .040, .765)]), .010, VERDE, .5); L2 = T.em(cx + s * .040, .762, .072, -s * .55); L2.z0 = .002; lotus(L2, 'azul' if k1 != AZUL else 'rosa', 7)
         T.forma(mo.fita([(cx - .014, .708), (cx + .014, .708)], .016), VERM, .010, linha=(.003, TINTA)); L2 = T.em(cx, .770, .068); botao(L2, 'azul')
-    T.forma(caixa(-1, -.1, 6, .072), '#7d3324', .040, .004, .012, tom=0); T.forma(caixa(-1, .072, 6, b0), '#e9dec2', .038, .003, .006, linha=None, tom=0); T.forma(caixa(-1, b1, 6, 1.0), '#e9dec2', .040, .002, .006, tom=0); T.forma(caixa(-1, 1.0, 6, 1.034), AZUL, .043, .003, .008, tom=0); T.ouro(caixa(-1, 1.034, 6, 1.06), .046, .003, .008, tom=0); [T.linha([(-.1, y), (5, y)], .0035, TINTA, .5) for y in (.072, .085, .975, 1.0, 1.034)]
+    T.forma(caixa(-1, -.1, 6, .072), '#7d3324', .040, .004, .012, tom=0); T.forma(caixa(-1, .072, 6, b0), '#dccda6', .038, .003, .006, linha=None, tom=0); T.forma(caixa(-1, b1, 6, 1.0), '#dccda6', .040, .002, .006, tom=0); T.forma(caixa(-1, 1.0, 6, 1.034), AZUL, .043, .003, .008, tom=0); T.ouro(caixa(-1, 1.034, 6, 1.06), .046, .003, .008, tom=0); [T.linha([(-.1, y), (5, y)], .0035, TINTA, .5) for y in (.072, .085, .975, 1.0, 1.034)]
     F = T.folha(corte=.0014, mao=.0006); return tempo(F, .18, .16, .06, '#cdb98c', .55, .22)
 
 
@@ -725,7 +725,7 @@ def _sg(L, nome, c):
     elif nome == 'barco': f = cv([(-.52, .62), (-.40, .30), (-.16, .16), (.18, .16), (.40, .30), (.52, .66), (.42, .50), (.18, .36), (-.18, .36), (-.42, .48)], 6); L.forma(caixa(-.14, .34, .14, .62), GESSO, z, .003, .03 * L.k, linha=ln); L.linha([(-.19, .64), (.19, .64)], .05, VERM, .3); [L.linha([(x, .36), (x, .60)], .02, b) for x in (-.07, 0, .07)]; L.forma(f, a, z + .003, .007, .05 * L.k, linha=ln); L.linha(ab([(-.40, .37), (0, .25), (.40, .38)]), .022, OCRE2)
     elif nome == 'besouro': [L.linha(ab([(s * .20, y), (s * .40, y + .10 * q), (s * .44, y + .22 * q)]), .04, TINTA, .4) for s in (1, -1) for y, q in ((.30, -1), (.48, .3), (.66, 1))]; L.forma(bola(0, .42, .27, .33), a, z, .012, .10 * L.k, linha=ln); L.linha([(0, .12), (0, .64)], .022, TINTA, .6); L.linha(ab([(-.25, .60), (0, .64), (.25, .60)]), .025, TINTA, .6); L.forma(cv([(-.18, .72), (0, .70), (.18, .72), (.14, .86), (0, .90), (-.14, .86)], 5), mix(a, '#101626', .3), z + .001, .006, .04 * L.k, linha=ln); L.ouro(bola(0, .95, .10), z, .006, .04 * L.k, linha=ln)
     elif nome == 'pena': f = cv([(-.06, .0), (.05, .0), (.10, .45), (.20, .82), (.08, .99), (-.12, .94), (-.16, .60)], 7); L.forma(f, GESSO, z, .006, .05 * L.k, linha=ln); L.linha(ab([(.0, .02), (.0, .5), (.05, .9)]), .03, b, .4); [L.linha([(-.14, .22 + i * .13), (-.0, .30 + i * .13), (.14, .24 + i * .13)], .014, TINTA, .3) for i in range(6)]
-    elif nome == 'laco': L.forma(une(mo.fita(cv([(0, .42), (-.18, .66), (-.13, .92), (.0, .98), (.13, .92), (.18, .66)], 7), .095), mo.fita(ab([(0, .46), (-.10, .26), (-.26, .02)]), [.10, .12, .15], (0, 0)), mo.fita(ab([(0, .46), (.10, .26), (.26, .02)]), [.10, .12, .15], (0, 0))), a, z, .008, .05 * L.k, linha=ln); L.forma(mo.fita([(-.15, .43), (.15, .43)], .11), VERM, z + .005, .006, .04 * L.k, linha=ln)
+    elif nome == 'laco': L.forma(une(mo.fita(cv([(0, .46), (-.16, .72), (-.32, .86), (-.42, .74), (-.30, .56)], 7), .085), mo.fita(cv([(0, .46), (.16, .72), (.32, .86), (.42, .74), (.30, .56)], 7), .085), mo.fita(ab([(0, .46), (-.10, .26), (-.26, .02)]), [.10, .12, .15], (0, 0)), mo.fita(ab([(0, .46), (.10, .26), (.26, .02)]), [.10, .12, .15], (0, 0))), a, z, .008, .05 * L.k, linha=ln); L.forma(mo.fita([(-.15, .43), (.15, .43)], .11), VERM, z + .005, .006, .04 * L.k, linha=ln)
     elif nome == 'monte': L.forma(cv([(-.48, .10), (-.40, .42), (-.24, .60), (-.10, .40), (.0, .28), (.10, .40), (.24, .60), (.40, .42), (.48, .10)], 6), a, z, .008, .06 * L.k, linha=ln); [L.mancha(bola(x, y, .025), b) for x, y in ((-.3, .22), (-.2, .34), (.2, .34), (.3, .22), (-.1, .18), (.1, .18), (-.28, .45), (.28, .45))]; L.linha([(-.48, .10), (.48, .10)], .05, b, .3)
     elif nome == 'peixe': peixe(L.em(.04, .45, .88, .0), 'tilapia', False)
     elif nome == 'mao': L.forma(une(mo.fita([(-.50, .36), (-.12, .42)], [.15, .18]), cv([(-.16, .53), (.10, .56), (.44, .53), (.46, .47), (.42, .40), (.38, .33), (.10, .30), (-.16, .31)], 5), mo.fita(ab([(-.10, .50), (.02, .66), (.20, .68)]), [.09, .09, .06])), VERM2, z, .007, .05 * L.k, linha=ln); [L.linha([(.10, y), (.42, y)], .014, TINTA, .4) for y in (.375, .425, .48)]; L.ouro(mo.fita([(-.34, .30), (-.34, .48)], .06, (0, 0)), z + .003, .003, .02 * L.k, linha=(.012, TINTA))
@@ -735,9 +735,9 @@ def signos(ppm):
     """Invented signs, raised and painted on night blue: a frieze that looks like a prayer and says nothing. No group comes twice alike."""
     H = .60; T = _tira(H, L_ALTO, ppm, 19, AZUL); escada(T, .0, .062, .115, z=.006); escada(T, .538, .600, .115, z=.006); [T.ouro(caixa(-1, y, 8, y + .008), .004, .002, .004, tom=0) for y in (.070, .522)]
     y0, h = .098, .404; g = np.random.default_rng(23); cs = ((TURQ, GESSO, VERM), (OCRE, VERM, GESSO), (VERM2, OCRE2, GESSO), (VERDE2, OCRE2, VERM))
-    A, La, P = ['pato', 'ibis', 'garca', 'junco', 'cobra', 'vaso', 'papiro', 'pena', 'laco', 'lotus'], ['olho', 'onda', 'cesto', 'barco', 'monte', 'peixe', 'mao'], ['sol', 'filhote', 'besouro', 'taca', 'sol', 'lotus']; usados = []; larga = dict(pato=.50, ibis=.37, garca=.33, junco=.15, cobra=.36, vaso=.17, papiro=.33, pena=.15, laco=.23, lotus=.30); meio = dict(olho=(.48, .90), onda=(.45, .72), cesto=(.36, .55), barco=(.40, .52), monte=(.34, .56), peixe=(.45, .50), mao=(.49, .42)); grupos = []
+    A, La, P = ['pato', 'ibis', 'garca', 'junco', 'cobra', 'vaso', 'papiro', 'pena', 'laco', 'lotus'], ['olho', 'onda', 'cesto', 'barco', 'monte', 'peixe', 'mao'], ['sol', 'filhote', 'besouro', 'taca', 'sol', 'lotus']; usados = []; larga = dict(pato=.57, ibis=.37, garca=.33, junco=.15, cobra=.36, vaso=.17, papiro=.33, pena=.15, laco=.34, lotus=.30); meio = dict(olho=(.48, .90), onda=(.45, .72), cesto=(.36, .55), barco=(.40, .52), monte=(.34, .56), peixe=(.45, .50), mao=(.49, .42)); grupos = []
     def tira_(lista):
-        c = [q for q in lista if q not in usados[-7:]] or lista; q = c[int(g.integers(len(c)))]; usados.append(q); return q
+        c = [q for q in lista if q not in usados[-15:]] or lista; q = c[int(g.integers(len(c)))]; usados.append(q); return q
     def deitado(q, y, alto): k = min(.255, alto / meio[q][1]); return (q, 0, y - meio[q][0] * k, k)
     seq = [0, 1, 0, 2, 1, 0, 0, 1, 2, 0, 1, 0, 0, 2, 1, 0, 1, 0, 2, 0, 0, 1, 0, 1, 2, 0, 1, 0]; soma = 0.
     for t in seq:
@@ -753,15 +753,24 @@ def signos(ppm):
     F = T.folha(vario=.12); return tempo(F, .15, .13, .05, '#cbbd99', .45)
 
 
+def festao(T, y, n, queda):
+    """A garland of petals hung along a wall, a bud at each nail."""
+    u = T.w / n; cor = ('#6f9a58', GESSO, AZUL2, GESSO, '#6f9a58', VERM2)
+    for i in range(n):
+        x0 = (i + .5) * u; m = 22
+        for k in range(m): t = (k + .5) / m; X, Y = x0 + t * u, y - .012 - queda * 4 * t * (1 - t); a = atan2(-queda * 4 * (1 - 2 * t), u); T.forma(cv([(X + p * cos(a) - q * sin(a), Y + p * sin(a) + q * cos(a)) for p, q in ((-.010, .010), (.010, .010), (.009, -.014), (0, -.026), (-.009, -.014))], 3), cor[k % 6], .004, .003, .008, linha=(.003, TINTA))
+    for i in range(n): x0 = (i + .5) * u; L = T.em(x0, y - .018, .085, pi); lotus(L, ('azul', 'rosa')[i % 2], 5, .8, False); T.forma(bola(x0, y - .010, .014), OCRE, .010, .004, .012, linha=(.003, TINTA))
+
+
 def procissao(P):
     """The offerings come in: bearers in white with their trays, jars and bunches, two garlanded oxen each led by a rope, the heron and the geese that
     walk among them. 9.4 m — a side wall — without two alike; nothing stands over its ends, nor where the back wall cuts it."""
-    h = 1.60; T = Tela(L_PROC, h, 2048, 512, '#d9bd84', 2, True, False, 20); T.mancha(caixa(-1, 0, 11, 1.6), ('#cfa968', '#e2ca96', (0, .1), (0, 1.5))); escada(T, 1.525, 1.600, .125, z=.010); T.forma(caixa(-1, 1.485, 11, 1.512), AZUL, .006, .002, .006, linha=(.004, TINTA), tom=0); T.forma(caixa(-1, -.1, 11, .060), '#7d3324', .012, .003, .010, tom=0); T.forma(caixa(-1, .060, 11, .078), '#eadfc5', .010, .002, .005, tom=0); ch = .080; E = lambda x, k=1.27: T.em(x, ch, k); g = np.random.default_rng(2)
+    h = 1.60; T = Tela(L_PROC, h, 2048, 512, '#d9bd84', 2, True, False, 20); T.mancha(caixa(-1, 0, 11, 1.6), ('#bd8c4c', '#cfa869', (0, .1), (0, 1.5))); T.forma(caixa(-1, 1.556, 11, 1.70), AZUL, .010, .003, .008, linha=(.004, TINTA), tom=0); T.ouro(caixa(-1, 1.545, 11, 1.556), .010, .002, .004, tom=0); festao(T, 1.540, 20, .070); T.forma(caixa(-1, -.1, 11, .060), '#7d3324', .012, .003, .010, tom=0); T.forma(caixa(-1, .060, 11, .078), '#eadfc5', .010, .002, .005, tom=0); ch = .080; E = lambda x, k=1.27: T.em(x, ch, k); g = np.random.default_rng(2)
     for x, k in ((1.76, .72), (6.98, .74), (4.50, .52)): papiro(T, x, ch, ch + k, .11, .02, 1., .9, int(x * 10)); papiro(T, x + .07, ch, ch + k * .72, .09, .05, 1., .9, int(x * 10) + 1)
     def corda(L, M): a, b = L.p([(.745, .515)])[0], M.p([(-.262, .572)])[0]; T.linha(mo.bez(a, (a[0] + .10, a[1] - .12), (b[0] - .10, b[1] - .10), b, 20), .013, '#efe2c0', .5)
     vara = lambda L: L.linha(ab([(.250, .30), (.250, .560), (.27, .70), (.262, .84)]), [.014, .012, .010], '#7a4a2a', .5)
     pessoa(E(.48), 'longa', False, ((.265, .80), (.215, .64)), (-1, -1), 'touca', AZUL, 1., lambda L: ramalhete(L.em(.262, .735, .70, -.10), 7))
-    pessoa(E(1.22), 'saiote', False, ((.300, .690), (.170, .690)), (-1, -1), 'curta', VERM, 1., None, lambda L: bandeja(L.em(.235, .735, .86), g))
+    pessoa(E(1.22), 'saiote', False, ((.300, .690), (.170, .690)), (-1, -1), 'curta', VERM, 1., None, lambda L: bandeja(L.em(.290, .725, .80), g))
     b1, m1 = T.em(2.62, ch, 1.02), E(3.86); boi(b1, '#b9683f', '#f0e6cf', .02, 'azul', 3); corda(b1, m1); pessoa(m1, 'saiote', False, ((.250, .560), (-.250, .575)), (-1, 1), 'curta', TURQ, 1., vara)
     pessoa(E(5.00, 1.15), 'longa', True, ((.250, .560), (.055, 1.03)), (-1, 1), 'longa', VERM, 1., lambda L: ramalhete(L.em(.262, .545, .50, -.35), 3, 'rosa'), lambda L: bandeja(L.em(.01, 1.025, .62), g))
     garca(T.em(5.74, ch, .74), 'para')
@@ -800,7 +809,7 @@ def alabastro(P):
 
 def reboco(P):
     """Bare plaster over mud: the float's long arcs, chopped straw, a warm uneven wash."""
-    w = 2.4; n_ = 512; F = Folha(w, w, n_ / w, 2, True, True, '#d9c49c', .86, 41, W=n_, H=n_); up = lambda *a, **k: up2(F, ruido(n_, n_, *a, **k)); a, b, c = up(110, 1, 4), up(26, 2, 3), up(3, 3, 2); F.c *= (1 + a * .08 + b * .05 + c * .05)[..., None]; F.c += (lin(hexa('#c9a468')) - F.c) * np.clip(a * .8, 0, .5)[..., None]; g = np.random.default_rng(4); t = Tela(w, w, n_, n_, '#000000', 2, True, True, 4) if not MEIO else None
+    w = 2.4; n_ = 512; F = Folha(w, w, n_ / w, 2, True, True, '#d9c49c', .86, 41, W=n_, H=n_); up = lambda *a, **k: up2(F, ruido(n_, n_, *a, **k)); a, b, c = up(110, 1, 4), up(26, 2, 3), up(3, 3, 2); F.c *= (1 + a * .08 + b * .05 + c * .05)[..., None]; F.c += (lin(hexa('#c9a468')) - F.c) * np.clip(a * .8, 0, .22)[..., None]; g = np.random.default_rng(4); t = Tela(w, w, n_, n_, '#000000', 2, True, True, 4) if not MEIO else None
     F.z += a * .0035 + b * .0014 + c * .0004
     for k in range(260):
         x, y, a_, l = g.uniform(0, w), g.uniform(0, w), g.uniform(0, pi), g.uniform(.012, .035); m = F.mascara(lambda C_, p: C_.drawPath(mo.fita([(x, y), (x + cos(a_) * l, y + sin(a_) * l)], .0035), p)) if k < 90 else None
@@ -825,7 +834,7 @@ def estrelas(P):
             x, y = (i + .5 * (j % 2) + .25) * u + g.normal(0, .004), (j + .5) * u + g.normal(0, .004); a0 = pi / 2 + g.normal(0, .05); R = .116 * g.uniform(.95, 1.05); p = []
             for q in range(5): a = a0 + q * 2 * pi / 5; e = R * g.uniform(.94, 1.05); p += [(x + e * cos(a - .055), y + e * sin(a - .055)), (x + e * 1.02 * cos(a), y + e * 1.02 * sin(a)), (x + e * cos(a + .055), y + e * sin(a + .055)), (x + R * .31 * cos(a + pi / 5), y + R * .31 * sin(a + pi / 5))]
             T.forma(bola(x, y, R * 1.02), None, -.0015, .0, .02); T.ouro(p, .001, .006, .013, linha=(.0045, '#0e1a3c')); T.forma(bola(x, y, R * .13), VERM, .007, .003, .012, linha=(.003, TINTA))
-    F = T.folha(corte=.0018, mao=.0010, vario=.20, grao=.06); return _ladrilho(P, 'estrelas', tempo(F, .25, .10, .06, '#a9a698', .30, .06), (w, w), raios=(.004, .012, .035))
+    F = T.folha(corte=.0018, mao=.0010, vario=.20, grao=.06, luva=.008); return _ladrilho(P, 'estrelas', tempo(F, .25, .035, .06, '#a9a698', .30, .06), (w, w), raios=(.004, .012, .035))
 
 
 def espirais(P):
@@ -851,14 +860,14 @@ def anel(L, r=.1):
 
 def ave_real(T, x, y, E, ave='falcao', z=.010, abre=(.44, .215, .985, .120, .335, .37, .28)):
     """The great bird from the front, its head to the side, its wings laid out over the whole wall, each quill hung from them. E: half the span."""
-    k = E; c = dict(falcao=dict(rem=[AZUL, '#2f7f8f'], ponta=TINTA, ponta1=OCRE, cob=[VERM], cob2=[OCRE2, TURQ], braco='#24497f', fio='#e6c27a', raque='#e6c27a'), abutre=dict(rem=['#8f3b28', '#d8b368'], ponta='#2a2430', ponta1=GESSO, cob=[TURQ, '#3b63a0'], cob2=[OCRE2], braco=VERM, fio='#f0d9a0', raque='#e9d6a4'))[ave]; ln = (.0052, TINTA)
+    k = E; c = dict(falcao=dict(rem=[AZUL, '#2f7f8f'], ponta=TINTA, ponta1=OCRE, ponta1_de=.86, cob=[VERM], cob2=[OCRE2, TURQ], braco='#24497f', fio='#e6c27a', raque='#e6c27a'), abutre=dict(rem=['#8f3b28', '#d8b368'], ponta='#2a2430', ponta1=GESSO, cob=[TURQ, '#3b63a0'], cob2=[OCRE2], braco=VERM, fio='#f0d9a0', raque='#e9d6a4'))[ave]; ln = (.0052, TINTA)
     L0 = T.em(x, y, k)
     # the tail: a fan of long quills, banded
     for i in np.argsort([-abs(q) for q in range(-4, 5)]):
         a = (i - 4) * .105; pena(L0, ((i - 4) * .020, -.13), -pi / 2 + a, .40 - .012 * abs(i - 4), .066, c['rem'][i % 2], z - .001 + (4 - abs(i - 4)) * .0004, 0, ln, c['ponta'], c['raque'])
     for s in (-1, 1):
         L = T.em(x, y, k, 0, s < 0)
-        asa(L, (.085, .115), abre[:2], abre[2:4], (-pi / 2 - .02, -.40), abre[4:], (11, 13), c, z, .98, ln, True, (.05, .16))
+        asa(L, (.085, .115), abre[:2], abre[2:4], (-pi / 2 - .02, -.62), abre[4:], (11, 13), c, z, .98, ln, True, (.05, .16))
         # the leg and the ring it holds
         L.forma(mo.fita([(.045, -.085), (.095, -.155), (.150, -.205)], [.105, .078, .036]), GESSO if ave == 'falcao' else '#d8b368', z + .014, .005, .02, linha=ln); [L.linha([(.05 + i * .022, -.095 - i * .026), (.075 + i * .022, -.080 - i * .030)], .005, TINTA, .4) for i in range(4)]; anel(L.em(.215, -.262, .058 / .1), .1)
         for d in (-.030, .0, .030): L.forma(mo.fita([(.150, -.205), (.185 + d, -.215 + d * .3), (.205 + d, -.250)], [.022, .018, .007]), OCRE, z + .020, .004, .01, linha=(.004, TINTA))
@@ -889,43 +898,44 @@ def abutre(P):
     w, h = 2.4, 1.2; T = Tela(w, h, 1024, 512, '#1b3064', 2, False, False, 51, .82); T.forma(caixa(-1, h - .066, 3, h + .1), OCRE, .003, .002, .006, tom=0); T.forma(caixa(-1, -.1, 3, .066), OCRE, .003, .002, .006, tom=0)
     for y in (.014, h - .052): T.forma(caixa(-1, y, 3, y + .038), VERM, .005, .002, .006, tom=0); [T.forma(caixa(i * .12 + .012, y + .007, i * .12 + .108, y + .031), (AZUL, VERDE)[i % 2], .006, .002, .005, linha=(.003, TINTA)) for i in range(20)]
     for x, y in ((.16, .22), (.42, .16), (2.24, .22), (1.98, .16), (.10, 1.02), (.62, 1.05), (.92, 1.03), (1.78, 1.05), (1.46, 1.05), (2.30, 1.02), (.80, .15), (1.60, .15), (.14, .55), (2.26, .55), (.36, 1.04), (2.04, 1.04)): T.ouro([(x + (.050 if k % 2 == 0 else .017) * cos(pi / 2 + k * pi / 5), y + (.050 if k % 2 == 0 else .017) * sin(pi / 2 + k * pi / 5)) for k in range(10)], .001, .004, .010, linha=(.004, '#0e1a3c'))
-    ave_real(T, w / 2, .665, 1.07, 'abutre', .004); return _sai(P, 'abutre', tempo(T.folha(vario=.14), .2, .10, .05, '#b9ae96', .35), w, h)
+    ave_real(T, w / 2, .665, 1.02, 'abutre', .004); return _sai(P, 'abutre', tempo(T.folha(vario=.14), .2, .10, .05, '#b9ae96', .35), w, h)
 
 
 def falcao(P):
     """5.0 × 2.6, behind the throne: the great falcon, its wings over the whole wall, the disc on its head — cut down into the stone, then painted."""
-    w, h = 5.0, 2.6; T = Tela(w, h, 2048, 1024, '#dcc79c', 2, False, False, 53, .80); cx = w / 2
+    w, h = 5.0, 2.6; T = Tela(w, h, 2048, 1024, '#cfb684', 2, False, False, 53, .80); cx = w / 2
     # the disc's light: long thin rays, only cut; the sky over it, the papyrus at its two sides, the ground
-    for i in range(-9, 10): a = -pi / 2 + i * .155; T.linha([(cx + .46 * cos(a), 2.10 + .46 * sin(a)), (cx + 3.2 * cos(a), 2.10 + 3.2 * sin(a))], [.012, .020], '#cbb181', .9)
+    for i in range(-9, 10): a = -pi / 2 + i * .155; T.linha([(cx + .46 * cos(a), 2.10 + .46 * sin(a)), (cx + 3.2 * cos(a), 2.10 + 3.2 * sin(a))], [.012, .020], '#b99c68', .9)
     T.forma(caixa(-1, 2.40, 6, 2.7), '#1b3064', .001, .001, .006, tom=0); _ceu(T, (.0, 2.42, w, 2.585), .165, .062, 5, .002)
     for s in (0, 1):
         x0 = 0 if s == 0 else w - .075; T.forma(caixa(x0 - .01, -.1, x0 + .085, 2.40), TINTA, .001, .001, .004, tom=0); T.forma(caixa(x0 + .008, -.1, x0 + .067, 2.40), '#e6dabd', .0014, .001, .004, tom=0); [T.forma(caixa(x0 + .015, i * .125 + .022, x0 + .060, i * .125 + .120), (AZUL, VERM, VERDE, OCRE)[i % 4], .002, .0014, .006, linha=(.0035, TINTA)) for i in range(19)]
     T.forma(caixa(-1, -.1, 6, .10), AZUL, .001, .001, .006, tom=0); [T.linha([(.08 + i * .1, .022 + d + (.026 if i % 2 else 0)) for i in range(50)], .010, '#7fb7b4', .4) for d in (0, .036)]
     for s in (-1, 1):
         for d, y, r_, q in ((2.24, .98, .20, 1), (2.02, .72, .18, 2), (1.80, .92, .19, 3), (1.56, .62, .17, 4), (1.33, .74, .165, 5)): papiro(T, cx + s * d, .10, y, r_, s * .03, 1., .95, q + (7 if s > 0 else 0), .001)
-        for d, r_, q in ((1.92, .15, 'azul'), (1.68, .14, 'rosa'), (1.44, .145, 'azul'), (1.20, .13, 'rosa'), (2.14, .13, 'azul')): T.linha([(cx + s * d, .10), (cx + s * d, .30)], .016, VERDE, .5); lotus(T.em(cx + s * d, .30, r_), q, 7)
-    ave_real(T, cx, 1.235, 2.10, 'falcao', .002, (.42, .265, .97, .325, .335, .43, .40)); d = (cx + .02, 2.105); T.ouro(bola(*d, .272), .012, .020, .16, linha=(.014, TINTA)); T.forma(bola(*d, .204), VERM, .020, .016, .16, linha=(.010, TINTA)); [T.ouro(bola(d[0] + .238 * cos(a), d[1] + .238 * sin(a), .014), .026, .006, .015, linha=(.004, TINTA)) for a in np.linspace(0, 2 * pi, 25)[:-1]]
-    F = T.folha(corte=.0028, afunda=.016, vario=.10, luva=.003); m, r_ = marmore(F.H, F.W, F.W / w, '#dcc79c', '#b99a68', '#cfb585', 7, .8, .35, .02, .2, .8); f = (F.ids == 0)[..., None]; F.c = np.where(f, F.c * .45 + up2(F, m) * .55, F.c); return _sai(P, 'falcao', tempo(F, .35, .22, .08, '#d3bd8f', .5, .30), w, h)
+        for d, r_, q in ((1.92, .15, 'azul'), (1.68, .14, 'rosa'), (1.44, .145, 'azul'), (1.20, .13, 'rosa'), (2.14, .13, 'azul')): T.forma(mo.fita([(cx + s * d, .09), (cx + s * d, .31)], .018), VERDE, .001, .002, .008, linha=(.003, TINTA)); lotus(T.em(cx + s * d, .30, r_), q, 7)
+    ave_real(T, cx, 1.26, 2.00, 'falcao', .002, (.42, .265, .925, .325, .335, .43, .38)); d = (cx + .02, 2.105); T.ouro(bola(*d, .272), .012, .020, .16, linha=(.014, TINTA)); T.forma(bola(*d, .204), VERM, .020, .016, .16, linha=(.010, TINTA)); [T.ouro(bola(d[0] + .238 * cos(a), d[1] + .238 * sin(a), .014), .026, .006, .015, linha=(.004, TINTA)) for a in np.linspace(0, 2 * pi, 25)[:-1]]
+    F = T.folha(corte=.0028, afunda=.016, vario=.10, luva=.003); m, r_ = marmore(F.H, F.W, F.W / w, '#cfb684', '#b99a68', '#cfb585', 7, .8, .35, .02, .2, .8); f = (F.ids == 0)[..., None]; F.c = np.where(f, F.c * .45 + up2(F, m) * .55, F.c); return _sai(P, 'falcao', tempo(F, .35, .22, .08, '#d3bd8f', .5, .30), w, h)
 
 
 def passadeira(P):
     """2.2 × 6.0, from the door to the throne: the nine bows laid under the feet, each in its own field, lotus between them, a border of buds."""
     w, h = 2.2, 6.0; T = Tela(w, h, 1024, 2048, '#e6d2a2', 2, False, False, 55, .60); bz = .0004
     for a, b, c in ((0, .030, TINTA), (.030, .070, VERM), (.070, .084, '#ecdfc0'), (.084, .27, '#ecd9ab'), (.27, .284, '#ecdfc0'), (.284, .30, TINTA)): T.forma(caixa(a, a, w - a, h - a), c, bz + a * .001, .0003, .003, tom=0)
-    T.forma(caixa(.30, .30, w - .30, h - .30), '#22407c', .0008, .0003, .003, tom=0); u = .186
+    T.forma(caixa(.30, .30, w - .30, h - .30), '#22407c', .0008, .0003, .003, tom=0)
     def orla(x, y, g, i): L = T.em(x, y, .150, g); L.z0 = -.004; lotus(L, ('azul', 'rosa')[i % 2], 7, .92) if i % 2 == 0 else botao(L, ('azul', 'rosa', 'branco')[i % 3])
     ny, nx = 29, 9
     for i in range(ny): y = .30 + (h - .60) * (i + .5) / ny; orla(.262, y, pi / 2, i); orla(w - .262, y, -pi / 2, i)
     for i in range(nx): x = .30 + (w - .60) * (i + .5) / nx; orla(x, .262, pi, i); orla(x, h - .262, 0, i)
-    # nine fields: a bow in each, and a row of flowers between one and the next
-    H_ = (h - .60 - .10) / 9; fundo = ('#22407c', '#8f3b28', '#22407c', '#2f6a55', '#22407c', '#8f3b28', '#22407c', '#2f6a55', '#22407c')
+    # nine fields of dark blue scales with a bow in each; between one and the next, a red band of lotus open and shut
+    H_ = (h - .60 - .04) / 9; hb = .185
     for i in range(9):
-        y0 = .35 + i * H_; yc = y0 + H_ * .5; T.forma(caixa(.30, y0, w - .30, y0 + H_), fundo[i], .0008, .0003, .003, tom=0); [T.forma(caixa(.30, y0 + d, w - .30, y0 + d + .016), c, .0010, .0004, .003, linha=(.003, TINTA), tom=0) for d, c in ((-.008, OCRE),)]
-        L = T.em(w / 2, yc, 1.24); L.z0 = -.003; arco = ab([(-.50, -.035), (-.43, -.015), (-.30, .085), (-.12, .115), (.0, .085), (.12, .115), (.30, .085), (.43, -.015), (.50, -.035)], 10); L.linha([(-.485, -.030), (.485, -.030)], .010, '#efe2c0', .5); L.forma(mo.fita(arco, [.018, .034, .044, .044, .040, .044, .044, .034, .018]), (OCRE, '#b5713c')[i % 2], .0045, .0012, .012, linha=(.008, TINTA)); L.linha(arco + [0, .006], [.004, .010, .010, .004], '#f3dfae', alfa=.8); [L.forma(mo.fita([(x, y - .028), (x + d, y + .028)], .030, (0, 0)), VERM if i % 3 else TURQ, .005, .0008, .006, linha=(.005, TINTA)) for x, y, d in ((-.30, .085, -.010), (.30, .085, .010), (-.12, .115, 0), (.12, .115, 0))]; L.forma(mo.fita([(-.035, .092), (.035, .092)], .050, (0, 0)), GESSO, .005, .0008, .006, linha=(.005, TINTA))
-        for s in (-1, 1):
-            for q, (dx, dy) in enumerate(((.60, .10), (.60, -.12))): L2 = T.em(w / 2 + s * (dx + .07), yc + dy + .02, .100, -s * pi / 2 * 0); L2.z0 = -.004; lotus(L2, ('azul', 'branco')[q] if fundo[i] != '#22407c' else ('rosa', 'branco')[q], 7)
-            L2 = T.em(w / 2 + s * .22, yc - .20, .130); L2.z0 = -.004; lotus(L2, 'branco' if i % 2 else 'rosa', 7)
-        L2 = T.em(w / 2, yc - .21, .15); L2.z0 = -.004; botao(L2, 'branco'); roseta(T, w / 2 - .47, yc - .155, .052, GESSO, OCRE, 10, .001); roseta(T, w / 2 + .47, yc - .155, .052, GESSO, OCRE, 10, .001)
+        y0 = .32 + i * H_; T.forma(caixa(.30, y0, w - .30, y0 + hb), '#8a3526', .0008, .0003, .003, tom=0); [T.forma(caixa(.30, y0 + d, w - .30, y0 + d + e), c, .0012, .0004, .003, linha=(.003, TINTA), tom=0) for d, e, c in ((.0, .014, OCRE), (hb - .014, .014, OCRE))]
+        for q in range(11):
+            x = .40 + (w - .80) * q / 10; L2 = T.em(x, y0 + .030, .125 if q % 2 == 0 else .120); L2.z0 = -.004; lotus(L2, ('azul', 'branco')[(q // 2 + i) % 2], 7) if q % 2 == 0 else botao(L2, 'branco')
+        f = caixa(.30, y0 + hb, w - .30, y0 + H_); T.forma(f, '#1f3a72', .0008, .0003, .003, tom=0); escamas_em(T.em(0, 0), f, (.28, y0 + hb - .05, w - .26, y0 + H_ + .05), .060, '#3f64a0', .0045, 1, .62, .75)
+        yc = y0 + hb + (H_ - hb) * .5; L = T.em(w / 2, yc - .055, 1.46); L.z0 = -.003; arco = ab([(-.50, -.035), (-.43, -.015), (-.30, .085), (-.12, .115), (.0, .085), (.12, .115), (.30, .085), (.43, -.015), (.50, -.035)], 10); L.linha([(-.485, -.030), (.485, -.030)], .010, '#efe2c0', .5); L.forma(mo.fita(arco, [.018, .034, .044, .044, .040, .044, .044, .034, .018]), (OCRE, '#b5713c')[i % 2], .0045, .0016, .012, linha=(.008, TINTA)); L.linha(arco + [0, .006], [.004, .010, .010, .004], '#f3dfae', alfa=.8)
+        for x, y, d in ((-.30, .085, -.010), (.30, .085, .010), (-.12, .115, 0), (.12, .115, 0), (-.40, .015, -.02), (.40, .015, .02)): L.forma(mo.fita([(x - d * .6, y - .030), (x + d * .6, y + .030)], .026, (0, 0)), VERM if i % 3 else TURQ, .005, .0008, .006, linha=(.005, TINTA))
+        L.forma(mo.fita([(-.038, .090), (.038, .090)], .052, (0, 0)), GESSO, .005, .0008, .006, linha=(.005, TINTA)); [L.linha([(x, .066), (x, .114)], .005, TINTA, .4) for x in (-.02, 0, .02)]
     T.niv = [v * .5 for v in T.niv]; T.red = [v * .5 for v in T.red]; F = T.folha(corte=.0006, mao=.0002); return _sai(P, 'passadeira', tempo(F, .30, .14, .08, '#cdb98c', .30, .08), w, h)
 
 
@@ -960,7 +970,7 @@ def tanque(P):
 
 
 FAZ = dict(pantano=pantano, baixas=baixas, falcao=falcao, estrelas=estrelas, altas=altas, procissao=procissao, passadeira=passadeira, tanque=tanque, espirais=espirais, abutre=abutre, alabastro=alabastro, reboco=reboco, ondas=ondas)
-GUARDA = dict(pantano=dict(heroi=1, a=(70, 1), n=(40, 1), o=(32, 1)), falcao=dict(heroi=1, a=(70, 1), n=(44, 1), o=(34, 1)), baixas=dict(a=(74, 1), n=(46, 1), o=(36, 1)), altas=dict(a=(72, 1), n=(44, 1), o=(34, 1)), procissao=dict(a=(72, 1), n=(42, 1), o=(34, 1)), estrelas=dict(a=(70, 1), n=(50, 1), o=(36, 1)), passadeira=dict(a=(68, 1), n=(36, 1.4), o=(30, 1.4)), tanque=dict(a=(70, 1), n=(36, 1.4), o=(30, 1.4)), espirais=dict(a=(70, 1), n=(42, 1), o=(32, 1)), abutre=dict(a=(70, 1), n=(42, 1), o=(32, 1)), alabastro=dict(a=(72, 1), n=(34, 1.8), o=(28, 1.8)), reboco=dict(a=(68, 1), n=(46, 1), o=(28, 1.8)), ondas=dict(a=(68, 1), n=(42, 1), o=(28, 1)))
+GUARDA = dict(pantano=dict(heroi=1, a=(67, 1), n=(38, 1), o=(26, 1)), falcao=dict(heroi=1, a=(70, 1), n=(42, 1), o=(26, 1)), baixas=dict(a=(72, 1), n=(44, 1), o=(28, 1)), altas=dict(a=(72, 1), n=(44, 1), o=(34, 1)), procissao=dict(a=(78, 1), n=(44, 1), o=(34, 1)), estrelas=dict(a=(70, 1), n=(46, 1), o=(20, 1)), passadeira=dict(a=(62, 1), n=(36, 1.4), o=(28, 1.4)), tanque=dict(a=(70, 1), n=(36, 1.4), o=(30, 1.4)), espirais=dict(a=(64, 1), n=(38, 1), o=(20, 1)), abutre=dict(a=(70, 1), n=(42, 1), o=(32, 1)), alabastro=dict(a=(72, 1), n=(34, 1.8), o=(28, 1.8)), reboco=dict(a=(84, 1), n=(74, 1), o=(40, 1.8)), ondas=dict(a=(68, 1), n=(42, 1), o=(28, 1)))
 
 
 def guarda(P, nome):
