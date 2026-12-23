@@ -100,7 +100,7 @@
     G.UI.select(null); G.UI.setPower(null); G.UI.closeModal && G.UI.closeModal();
     if (G.Cinema.on) G.Cinema.stop(); if (G.Photo.on) G.Photo.stop();
     const r = G.Possess.take(v); if (!r.ok) { G.UI.notice(r.why, 'eye'); return false; }
-    if (at) G.Possess.pousa(at);
+    if (at) { if (at.antes) at.antes(); G.Possess.pousa(at); }
     person = v.id; M3.n++;
     begin3D(v, at && at.yaw);
     cam.follow = v.id; cam.tz = G.clamp(Math.max(cam.tz, 2.2), G.Render.minZoom(), 3.2);
@@ -193,7 +193,8 @@
     void a;
   });
   // another body, from inside one (the card of the person spoken to): a quick fade, no flight. at: where the god's hand sets it down
-  // (Possess.pousa's place, yaw the way it looks) — the tour of the palaces, D-1241: the same body too, carried to another place —, espera():
+  // (Possess.pousa's place, yaw the way it looks) — the tour of the palaces, D-1241: the same body too, carried to another place —, antes(): behind
+  // the dark, right before the body is set down (the place's own hour, D-1198), espera():
   // while it says so the picture stays dark (the hall being made behind the title), at most limite() seconds, 9 without it; chega(): once it is seen; olhar, tomba: the
   // eye's own way to look and tilt there (a body before a throne would stand between the eye and it), else the body's
   M3.switchTo = function (o, at) {
@@ -204,7 +205,7 @@
     G.IncUI.fade(0, 1, 0.35, () => {
       if (M3.state !== 'INC') return;
       const r = same ? c : G.Possess.take(o); if (!r.ok) { G.IncUI.toast(r.why); G.IncUI.fade(1, 0, 0.4); return; }
-      if (at) G.Possess.pousa(at);
+      if (at) { if (at.antes) at.antes(); G.Possess.pousa(at); }
       person = o.id; M3.n++;
       const yaw = at && Number.isFinite(at.yaw) ? at.yaw : G.Cam3D.yaw; G.Avatar.attach(o, yaw); G.Cam3D.attach(G.Avatar.pos(), at && Number.isFinite(at.olhar) ? at.olhar : yaw); if (at && Number.isFinite(at.tomba)) G.Cam3D.pitch = at.tomba;
       const mostra = () => { G.IncUI.fade(1, 0, at ? 0.9 : 0.5); if (at && at.chega) at.chega(); else G.IncUI.toast(`Agora você vive a vida de ${o.name}.`); };

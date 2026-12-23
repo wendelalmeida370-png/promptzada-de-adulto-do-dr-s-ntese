@@ -3379,10 +3379,12 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
 // G.Possess.pousa (js/possess.js), que pergunta à planta e ao mapa dos pés; e só o js/modes.js o chama, na descida e na troca (o passeio
 // lhe diz onde: Modes.enter(v, at), Modes.switchTo(v, at))
 for (const f of files) { if (f === 'possess.js') continue; (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\bPossess\.pousa\(/.test(c) && f !== 'modes.js') fails.push(`a mão do deus põe o corpo por uma porta: ${f}:${k + 1} chama o Possess.pousa — é o Modes.enter / switchTo (D-1242): ${l.trim().slice(0, 100)}`); }); }
-// 731. "a hora só na vitrine" (D-1243): o passeio só escreve o S.time na função Pa.hora, e ela volta sem nada fora do mundo da vitrine
-// (G.mod('vitrine')); mais nada do mundo é escrito pelo js/passeio.js
+// 731. "a hora só na vitrine" (D-1243, D-1198): o passeio só escreve o S.time na função Pa.hora — a hora do dia de cada lugar, a noite —, e
+// ela volta sem nada fora do mundo da vitrine (G.mod('vitrine')); a demora do sol na visita também é só dele (a causa «passeio» do G.linger
+// pergunta ao Pa.vitrine); mais nada do mundo é escrito pelo js/passeio.js
 { const L = src['passeio.js'] || []; L.forEach((l, k) => { const c = semC(l); const w = /\b(?:G\.S|S)\.(?:\w+\.)*\w+\s*(?:=(?!=)|\+=|-=|\+\+|--)/.test(c) || /\bG\.mod\(\s*'[^']+'\s*,/.test(c);
-    if (w && !/^\s*Pa\.hora = function \(\) \{ if \(!Pa\.vitrine\(\)\) return; G\.S\.time = Pa\.noite\(\) \? [\d.]+ : [\d.]+; /.test(c)) fails.push(`a hora só na vitrine: passeio.js:${k + 1} escreve no mundo (D-1243): ${l.trim().slice(0, 110)}`); }); }
+    if (w && !/^\s*Pa\.hora = function \(h\) \{ if \(!Pa\.vitrine\(\)\) return; G\.S\.time = \(h >= 0 \? h : Pa\.noite\(\) \? Pa\.sol\(G\.S\.buildings\.get\(Pa\.b\), Pa\.onde\) : NOITE\) \/ 24; /.test(c)) fails.push(`a hora só na vitrine: passeio.js:${k + 1} escreve no mundo (D-1243): ${l.trim().slice(0, 110)}`); }); }
+{ const L = (src['passeio.js'] || []).map(semC); if (L.length && (!L.some(c => /^\s*G\.linger\('passeio', \(\) => Pa\.PASSO, visita, true\);/.test(c)) || !L.some(c => /^\s*function visita\(\) \{ return !!Pa\.on && Pa\.vitrine\(\); \}/.test(c)))) fails.push("a hora só na vitrine: a demora do sol no passeio (G.linger, 'passeio') não pergunta pelo mundo da vitrine (D-1198)"); }
 // 732. "o olho do filme é do passeio" (D-1243): só o js/passeio.js põe o Modes.olho (a câmera de outra mão, no lugar do Cam3D), e o quadro
 // dele solta o corte do olho (Cam3D.solta) — sem isso as paredes ficariam cortadas para um olho que não está ali; só na volta aos ombros
 // (D-1282) o olho do corpo é perguntado (corpo()), e o corte é o dele

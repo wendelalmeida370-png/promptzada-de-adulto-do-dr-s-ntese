@@ -6,7 +6,8 @@
 //       onde estava; no salão, dentro (o prédio, o andar, a porta)
 //   p3  só ler não muda nada: o mundo inteiro (o save) e o acaso são os mesmos depois de perguntar tudo ao passeio
 //   p4  no meio de uma visita, o save e o load: o corpo no mesmo lugar, o verificador limpo, e o mundo vivendo vinte segundos
-//   p5  o dia e a noite a um toque só no mundo da vitrine
+//   p5  o dia e a noite a um toque só no mundo da vitrine; ali cada lugar tem a sua hora do dia, com o sol no céu, e a visita a põe antes de o corpo
+//       chegar (de noite, não); e o sol se demora enquanto se visita — com o corpo, com o passeio, na vitrine, e só então (D-1198)
 //   p6  de quem é o corpo: quem governa quando mora ali; nunca uma criança nem quem a cidade não pode mandar, nem quem leva carga nos braços
 //       havendo quem não leve (L-2621)
 //   p7  quando o palácio cai com o corpo dentro, o passeio não quebra e a lista não o tem mais
@@ -67,7 +68,12 @@ for (const M0 of MUNDOS) {
         Pa.filme(false); for (let i = 0; i < 45; i++) if (M3.olho) M3.olho(0.033, cam, corpo); ok(!Pa.filmando() && !M3.olho && cam.position.distanceTo(e0) < 0.3, `${K}: a volta para trás dos ombros não acabou (${cam.position.distanceTo(e0).toFixed(2)} m)`); ok(dig() === a0, `${K}: olhar o mapa mudou o mundo`); G.Avatar.detach(); }
       Mp.folha = f0; Pa.on = false; Pa.onde = 'trono'; G.Possess.release(); } } finally { Mp.folha = f0; M3.state = st; M3.olho = null; Pa.on = false; }
     if (med.length) { const de = k => Math.min(...med.map(q => q[k])), ate = k => Math.max(...med.map(q => q[k])); console.log(`   o mapa do reino: ${n0} olhares; o olho de ${de(0).toFixed(2)} a ${ate(1).toFixed(2)} m da folha, a ${de(2) > 8 ? 'mais de 2' : de(2).toFixed(2)} m do corpo; num quadro até ${ate(3).toFixed(1)}° e ${(ate(4) * 100).toFixed(0)} cm; ${(ate(5) * 0.033).toFixed(1)} s na parede cortada`); } }
-  if (on('p5')) { const t = G.S.time, m = G.S.mod.vitrine; delete G.S.mod.vitrine; Pa.hora(); ok(G.S.time === t, `${W}: a hora virou fora do mundo da vitrine`); G.mod('vitrine', 1); Pa.hora(); ok(G.S.time !== t, `${W}: a hora não virou no mundo da vitrine`); G.S.time = t; if (m === undefined) delete G.S.mod.vitrine; else G.S.mod.vitrine = m; }
+  if (on('p5')) { const t = G.S.time, m = G.S.mod.vitrine; delete G.S.mod.vitrine; Pa.hora(); ok(G.S.time === t, `${W}: a hora virou fora do mundo da vitrine`); G.mod('vitrine', 1); Pa.hora(); ok(G.S.time !== t, `${W}: a hora não virou no mundo da vitrine`); const alto = () => G.Ceu.sun(G.S.time).s, M3 = G.Modes, st = M3.state, sw = M3.switchTo, on0 = Pa.on, k0 = Pa.k, o0 = Pa.onde, b0 = Pa.b; let at = null;
+    try { M3.state = 'INC'; M3.switchTo = (v, a) => { at = a; return true; };
+      for (const b of L) for (const q of Pa.lugares(b)) { const K = `${W} #${b.id} (${b.style || ''}), ${q.id}`; for (const noite of [0, 1]) { Pa.hora(noite ? 21.6 : 9); at = null; if (!ok(Pa.visita(b, q.id) && at && at.antes, `${K}: o passeio não vai`)) continue; const a0 = G.S.time; at.antes(); if (noite) ok(G.S.time === a0 && Pa.noite(), `${K}: a visita de noite mudou a hora`); else { ok(Math.abs(G.S.time * 24 - Pa.sol(b, q.id)) < 1e-9, `${K}: a hora do lugar não veio (${(G.S.time * 24).toFixed(1)})`); ok(!Pa.noite() && alto() > 0.08, `${K}: na hora do lugar o sol está a ${alto().toFixed(2)}`); } } }
+      Pa.hora(9); ok(!Pa.noite(), `${W}: às 9 é noite`); Pa.hora(1); ok(!Pa.noite(), `${W}: de manhã cedo é noite`); Pa.hora(); ok(Pa.noite(), `${W}: um toque não fez a noite`); Pa.hora(); ok(!Pa.noite(), `${W}: outro toque não fez o dia`);
+      M3.state = st; const lento = () => (G.lingers(true).find(c => c.id === 'passeio') || {}).on; const v = Pa.corpo(L[0]); Pa.on = true; ok(!lento(), `${W}: o sol se demora no passeio sem um corpo`); ok(G.Possess.take(v).ok && lento() && G.dayPace() <= Pa.PASSO, `${W}: o sol não se demora na visita`); Pa.on = false; ok(!lento(), `${W}: o sol se demora fora do passeio`); Pa.on = true; delete G.S.mod.vitrine; ok(!lento(), `${W}: o sol se demora no passeio fora da vitrine`); G.Possess.release();
+    } finally { M3.state = st; M3.switchTo = sw; Object.assign(Pa, { on: on0, k: k0, onde: o0, b: b0 }); } G.S.time = t; if (m === undefined) delete G.S.mod.vitrine; else G.S.mod.vitrine = m; }
   if (on('p2') || on('p4') || on('p7')) {
     const b = L[L.length - 1], v = Pa.corpo(b); const r = G.Possess.take(v); ok(r.ok, `${W}: ${v.name} não se deixa viver (${r.why})`);
     if (on('p2')) { const ficou = () => [v.inside, v.x, v.y, G.S.avatar.lv].join('/'); const a = ficou(); const p = G.Space.planNow(b); const nao = (at, q) => { ok(G.Possess.pousa(at) === false && ficou() === a, `${W}: a mão do deus pôs o corpo ${q}`); };

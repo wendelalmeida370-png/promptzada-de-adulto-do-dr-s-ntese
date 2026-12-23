@@ -26,7 +26,9 @@
 //  sets the body down at the place (Possess.pousa): nothing else
 //  of the world is touched, and none of this draws on any chance.
 //  The day and the night at a touch only in the exhibition world
-//  (worlds/vitrine.js: G.mod('vitrine')), as the photo mode does.
+//  (worlds/vitrine.js: G.mod('vitrine')), as the photo mode does; there
+//  each place has its own hour of the day — the one the sun favours it
+//  at —, and the sun lingers while one visits (D-1198).
 // ============================================================
 (function (G) {
   const Pa = G.Passeio = { on: false, k: 0, onde: 'fora' };
@@ -143,7 +145,7 @@
     if (filme && filme.um) solta(); const outro = Pa.on !== true || L[Pa.k] !== b || (o && o.titulo);
     // (the body beside what one looks at, not before it: the eye turned a little past it, and less tilted — the walls and the ceiling in the picture)
     const rua = id === 'fora' || id === 'templo'; at.olhar = at.yaw + (rua ? 0 : 0.15); at.tomba = rua ? 0.16 : 0.1;
-    at.espera = () => { const q = espera(b, id); escuro = q; return q; }; at.limite = prazo(b); at.chega = () => { escuro = false; if (o && o.chega) { titulo(null); o.chega(); } else if (revela(b, id) && outro) { if (!card || card.classList.contains('hidden')) titulo(b); tCard = -1.8; } else titulo(null); };
+    at.antes = () => amanhece(b, id); at.espera = () => { const q = espera(b, id); escuro = q; return q; }; at.limite = prazo(b); at.chega = () => { escuro = false; if (o && o.chega) { titulo(null); o.chega(); } else if (revela(b, id) && outro) { if (!card || card.classList.contains('hidden')) titulo(b); tCard = -1.8; } else titulo(null); };
     const M3 = G.Modes;
     if (M3.state === 'INC') { if (outro) titulo(b); if (!M3.switchTo(v, at)) { titulo(null); return false; } }
     else if (M3.state === 'GOD') { if (!M3.enter(v, at)) return false; chegou = () => { if (!espera(b, id)) { at.chega(); return; } titulo(b); M3.cortina(at); }; } // (the flight down from the god's view: once the eye is in the body — and the dark again, under the title, while the front is dressed)
@@ -161,8 +163,20 @@
     vem = null; return Pa.vai(0, 'fora'); };
   Pa.fim = function () { Pa.on = false; if (filme) Pa.filme(false); desenha(); };
   Pa.vitrine = () => !!(G.S && G.mod('vitrine')); // (the exhibition world: the day and the night at a touch)
-  Pa.noite = () => { const t = G.S.time; return t < 0.25 || t > 0.79; };
-  Pa.hora = function () { if (!Pa.vitrine()) return; G.S.time = Pa.noite() ? 0.42 : 0.9; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
+  Pa.noite = () => G.Ceu.sun(G.S.time).s < 0.02; // (by the sky's own sun: it rises at 23.6 h of the clock and sets at 17.6 — the early morning was called night)
+  // the exhibition's day is each place's own (D-1198): the hour of the clock at which the sun is where that front, that room is seen best, chosen by
+  // eye from photographs of every place through the day — and there the sun hardly walks while one visits: a cause of the body (G.linger), the
+  // exhibition's alone. The night is one for all
+  const DIA = 9.5, NOITE = 21.6, SOL = {
+    grego: { fora: 14.5, trono: 7, conselho: 4, templo: 3 }, egipcio: { fora: 4, trono: 5, conselho: 14, templo: 14.5 }, romano: { fora: 14.5, trono: 3.1, conselho: 14, templo: 14.5 },
+    asteca: { fora: 14.5, trono: 5, conselho: 4, templo: 14.5 }, nordico: { fora: 4, trono: 16, conselho: 12, templo: 14.5 }, classico: { fora: 13.5, trono: 2, conselho: 14, templo: 14.5 },
+  };
+  Pa.sol = (b, id) => ((b && SOL[povoDe(b)]) || {})[id] || DIA; Pa.PASSO = 0.04;
+  function visita() { return !!Pa.on && Pa.vitrine(); }
+  G.linger('passeio', () => Pa.PASSO, visita, true);
+  // (h: the hour of the clock; without it, the day's turned into the night and back)
+  Pa.hora = function (h) { if (!Pa.vitrine()) return; G.S.time = (h >= 0 ? h : Pa.noite() ? Pa.sol(G.S.buildings.get(Pa.b), Pa.onde) : NOITE) / 24; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
+  const amanhece = (b, id) => { if (Pa.vitrine() && !Pa.noite()) Pa.hora(Pa.sol(b, id)); }; // (going to a place by day: its hour, behind the dark)
   const passo = d => { const L = Pa.lugares(G.S.buildings.get(Pa.b)); const i = L.findIndex(q => q.id === Pa.onde); Pa.vai(Pa.k, L[(i + d + L.length) % L.length].id); };
   G.worldHooks.push(() => { Pa.on = false; Pa.b = 0; filme = null; chegou = null; vem = null; escuro = false; vistos.clear(); if (G.Modes && G.Modes.olho === olho) G.Modes.olho = null; tela(false); titulo(null); });
 
@@ -255,9 +269,12 @@
   function cena() {
     const fi = filme; if (!fi) return; const L = Pa.sedes(), R = L.flatMap((_, i) => { const k = (fi.k + i) % L.length; return Pa.templo(L[k]) ? [[k, 'trono'], [k, 'templo']] : [[k, 'trono']]; }); if (fi.n >= R.length) { Pa.filme(false); return; }
     tela(true); const [k, id] = R[fi.n], b = L[k]; // (each palace, and its temple after it)
-    const ok = Pa.vai(k, id, { titulo: id === 'trono' ? 1 : 0, chega: () => { if (filme !== fi) return; fi.planos = id === 'templo' ? Pa.planos(Pa.templo(b), true) : Pa.planos(b); fi.i = 0; fi.t = 0; fi.sai = false; G.Modes.olho = olho; } });
+    const ok = Pa.vai(k, id, { titulo: id === 'trono' ? 1 : 0, chega: () => { if (filme !== fi) return; fi.planos = id === 'templo' ? Pa.planos(Pa.templo(b), true) : Pa.planos(b); fi.i = 0; fi.t = 0; fi.sai = false; fi.onde = id; luzDo(fi, fi.planos[0]); G.Modes.olho = olho; } });
     if (!ok) { filme = null; tela(false); }
   }
+  // (by day in the exhibition each shot has the hour of the place it shows: the front's, the hall's, the council's)
+  Pa.doPlano = (q, templo) => (q.fora ? (templo ? 'templo' : 'fora') : q.sala === 'mapa' ? 'conselho' : q.sala || 'trono'); // (the place a shot shows; qa/visual/filme.js asks it too)
+  const luzDo = (fi, q) => { if (q) amanhece(Pa.sedes()[Pa.k], Pa.doPlano(q, fi.onde === 'templo')); };
   // (the lens on a screen upright: the picture as wide as a room asks, 44° of side)
   const lente = (f, cam) => (cam.aspect >= 1 ? f : Math.min(88, Math.max(f, 2 * Math.atan(Math.tan(22 * Math.PI / 180) / cam.aspect) * 180 / Math.PI)));
   // (a path of several places: one smooth line through them all)
@@ -277,7 +294,7 @@
       fi.volta += rdt; corpo(); const k = suave(Math.min(1, fi.volta / VOLTA)); const p1 = cam.position.clone(), q1 = cam.quaternion.clone();
       cam.position.copy(fi.de.p).lerp(p1, k); cam.quaternion.copy(fi.de.q).slerp(q1, k); cam.fov = G.lerp(fi.de.f, cam.fov, k); cam.updateProjectionMatrix(); if (k >= 1) solta(); return true;
     }
-    if (fi.t >= q.s && fi.i + 1 < fi.planos.length) { fi.i++; fi.t = 0; q = fi.planos[fi.i]; }
+    if (fi.t >= q.s && fi.i + 1 < fi.planos.length) { fi.i++; fi.t = 0; q = fi.planos[fi.i]; luzDo(fi, q); }
     if (fi.t >= q.s && !fi.sai) { fi.sai = true; fi.n++; cena(); if (filme !== fi) return false; } // (the last shot's end held in the dark while the next palace comes)
     poe(cam, q, fi.t);
     if (sheet) sheet.style.opacity = Math.max(0, 1 - Math.min(fi.t, q.s - fi.t) / 0.22).toFixed(2); // (a blink of dark between two shots)
