@@ -23,10 +23,14 @@
 //     where the fire's light comes from (RGB) and how much from one
 //     side (A). Done in pieces (L.job: a few milliseconds a frame), so
 //     a palace never costs one frame what it costs in all;
+//   · the sight: L.vista(plan, source, open) — the share of one flame
+//     each cell of its storey sees, a wall and a shut leaf in its way
+//     (the real lights have no walls of their own: D-1197);
 //   · the drawing: L.frame(open) — the volumes of the insides the 3D
 //     has open, in three slots of one picture (the atlas), and the
 //     uniforms every lit material reads (R3.GX: gxVol, gxVolD, gxVolA,
-//     gxVolB, gxVolF, gxVolK); L.of(b) the volume drawn for a building,
+//     gxVolB, gxVolF, gxVolK), L.vistaDe the sight of each real light
+//     in rows of the same atlas; L.of(b) the volume drawn for a building,
 //     L.at(X, Y, Z) the light at a point of the world (the eye that
 //     gets used to the dark: ceu3d.js).
 // ============================================================
@@ -39,6 +43,7 @@
   G.Realm.qualAdd('lshadow', { baixa: 0, media: 0, alta: 1, ultra: 2 });
   // the atlas: three slots of 64 × 32 × 64 voxels one after the other along Z (one sampler for all, D-700)
   const AX = 64, AY = 32, AZ = 64, SLOTS = 3;
+  const AV = AY + 8; // (and, in the first picture, eight rows over the voxels': the sight of each of the scene's real lights, D-1197)
   L.DIM = [AX, AY, AZ]; L.SLOTS = SLOTS;
   L.LAYER = 6; // (the layer of the insides' meshes: the flames' lights' pictures of the shadows read only it, D-707)
   // (the scales of the bake: the sky is a share of the open sky; the fire's light at a pace from a hearth is about 1)
@@ -51,6 +56,9 @@
   // floor; SALA: the most of it, in the open sky's share — the bright halls keep their shades —. A council's room of the Nile, three windows
   // under its ceiling at seven metres, had by noon a tenth of the light its own white walls give it: L-2634)
   const CLARO = 0.6; L.SALA = 0.1;
+  // (and by night its flames the same way: a candle lights the wall it stands by, and that wall the room. FOGO_SALA: the most of it, in the fire's
+  // measure. Without it the face of a doorway turned from every flame was a black hole, and a bedchamber black two paces from its candle: L-2539)
+  L.FOGO_SALA = 0.06;
   // ------------------------------ the sources, with their causes ------------------------------
   // (the colour of each light: the hearth's embers and flame, the oil lamp's, a candle's)
   const HEARTH = [1, 0.6, 0.3], LAMP = [1, 0.74, 0.44], CANDLE = [1, 0.8, 0.52];
@@ -180,24 +188,92 @@
     return out;
   }
   // the light each room of a plan throws from wall to wall (its share of the open sky's, the same all over it): what its openings let in —
-  // and what it is lent through the ways standing open, by the room beyond — over what its faces drink and its openings let out again.
-  // → [{ r, lv, k }], the rooms closed to the sky only. Pure
+  // and what it is lent through the ways standing open, by the room beyond — over what its faces drink and its openings let out again. The
+  // same of its flames' light (src), in the fire's measure: kf.
+  // → [{ r, lv, k, kf }], the rooms closed to the sky only. Pure
   const largo = m => Math.max(0.1, (m.r[2] - m.r[0]) * (m.r[3] - m.r[1]));
-  L.salas = function (p, patches, open) {
+  L.salas = function (p, patches, open, src) {
     patches = patches || skyPatches(p, open || new Set(), openAir(p));
-    const R = p.rooms.filter(m => !m.open).map(m => { const l = p.levels.find(q => q.lv === m.lv); const w = m.r[2] - m.r[0], d = m.r[3] - m.r[1], h = m.h || (l && l.h) || 2.6; return { r: m.r, lv: m.lv, A: Math.max(1, 2 * w * d + 2 * (w + d) * h), f: 0, E: 0, k: 0, v: [] }; });
+    const R = p.rooms.filter(m => !m.open).map(m => { const l = p.levels.find(q => q.lv === m.lv); const w = m.r[2] - m.r[0], d = m.r[3] - m.r[1], h = m.h || (l && l.h) || 2.6; return { r: m.r, lv: m.lv, A: Math.max(1, 2 * w * d + 2 * (w + d) * h), f: 0, E: 0, k: 0, g: 0, G: 0, kf: 0, v: [] }; });
     // (the smallest room a point is in: a passage marked inside a hall is itself)
     const de = (lv, x, z) => { let b = null; for (const q of R) if (q.lv === lv && x > q.r[0] - 0.05 && x < q.r[2] + 0.05 && z > q.r[1] - 0.05 && z < q.r[3] + 0.05 && (!b || largo(q) < largo(b))) b = q; return b; };
     const cs = p.grid.cs; for (const P of patches) { const q = de(P[6], P[0] + P[4] * cs, P[2] + P[5] * cs); if (q) q.f += P[3]; }
+    for (const s of src || []) { const q = de(s.lv, s.x, s.z) || [[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]].map(d => de(s.lv, s.x + d[0], s.z + d[1])).find(Boolean); if (q) q.g += 4 * Math.PI * R0 * R0 * s.forca; } // (all a flame gives, every way: its fall is forca · R0² / d²; one on a bracket at a wall's face, the room's beside it)
     for (const h of p.holes) { const w = p.walls[h.wall], d = h.door >= 0 ? p.doors[h.door] : null; if (!w || (d && d.kind !== 'vao' && d.kind !== 'grade' && !(open && open.has(d.id)))) continue;
       const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len, o = w.t / 2 + 0.2, x = w.a[0] + tx * h.at, z = w.a[1] + tz * h.at; const a = de(w.lv, x - tz * o, z + tx * o), c = de(w.lv, x + tz * o, z - tx * o); if (a && c && a !== c) { const s = h.w * h.h; a.v.push([c, s]); c.v.push([a, s]); } }
-    for (let n = 0; n < 12; n++) for (const q of R) { let e = q.f, m = q.A * (1 - CLARO) + q.f; for (const [c, s] of q.v) { e += c.E * s; m += s; } q.E = e / m; }
-    for (const q of R) q.k = q.E * CLARO; return R;
+    for (let n = 0; n < 12; n++) for (const q of R) { let e = q.f, g = q.g, m = q.A * (1 - CLARO) + q.f; for (const [c, s] of q.v) { e += c.E * s; g += c.G * s; m += s; } q.E = e / m; q.G = g / m; }
+    for (const q of R) { q.k = q.E * CLARO; q.kf = q.G * CLARO; } return R;
   };
   // (how light a room is by its own openings, its doors shut: the share of the open sky's its walls give each other at noon — a hall of tall
   // windows near a half, one lit from under its ceiling a tenth or less —; kept by plan. Pure)
   const claras = new WeakMap();
   L.clara = function (p, m) { let R = claras.get(p); if (!R) claras.set(p, R = L.salas(p, null, null)); const q = R.find(r => r.lv === m.lv && r.r === m.r); return q ? Math.min(1, q.k * L.SKY_GAIN) : 1; };
+  // ------------------------------ what each flame sees (D-1197) ------------------------------
+  // (what stops the light on a storey, cell by cell: 1 the masonry and the open air; 2 and 3 the two halves of a doorway whose leaf is shut — the leaf
+  // hangs in the middle of its wall, and the near half of the opening is still its room's —; 4 a tall piece, a column. A window on the open air is no
+  // wall: its reveal is its room's, and what goes through it is gone; one between two rooms is, as no height is told here)
+  function tapa(p, lv, open) {
+    const g = p.grid, K = C(), n = g.n, cs = g.cs, lg = g.lv[lv], T = new Uint8Array(n * n); for (let q = 0; q < n * n; q++) if (lg[q] === K.WALL || lg[q] === K.OUT) T[q] = 1;
+    // (the flight's cells, written over the wall it climbs beside, opened that wall from the kitchen to the guards' room)
+    const cada = (x0, z0, x1, z1, f) => { for (let j = Math.max(0, Math.floor(z0 / cs)); j <= Math.min(n - 1, Math.floor(z1 / cs)); j++) for (let i = Math.max(0, Math.floor(x0 / cs)); i <= Math.min(n - 1, Math.floor(x1 / cs)); i++) f(j * n + i, (i + 0.5) * cs, (j + 0.5) * cs); };
+    for (const it of p.items) if (it.lv === lv && it.h >= 2.4 && !it.low && !it.niche) for (const r of it.parts && it.parts.length ? it.parts : [it.r]) cada(r[0], r[1], r[2], r[3], (q, x, z) => { if (!T[q] && x > r[0] && x < r[2] && z > r[1] && z < r[3]) T[q] = 4; });
+    for (const w of p.walls) { if (w.lv !== lv || w.ring) continue; const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len, c = Math.max(w.t / 2, cs / 2 + 1e-3); cada(Math.min(w.a[0], w.b[0]) - c, Math.min(w.a[1], w.b[1]) - c, Math.max(w.a[0], w.b[0]) + c, Math.max(w.a[1], w.b[1]) + c, (q, x, z) => {
+      if (T[q] || (lg[q] !== K.STAIR && lg[q] !== K.HATCH && lg[q] !== K.VOID)) return; const u = (x - w.a[0]) * tx + (z - w.a[1]) * tz; if (u < 0 || u > len || Math.abs((z - w.a[1]) * tx - (x - w.a[0]) * tz) > c || p.holes.some(h => h.wall === w.id && Math.abs(u - h.at) <= h.w / 2)) return; T[q] = 1; }); }
+    // (the walls of a hall as high as two storeys are of the storey its floor is on: this one's cells know nothing of them, and the lamp of the chamber
+    // upstairs lit the upper half of the council's room through them, a band as sharp as a rule along its walls)
+    const chao = p.levels.find(q => q.lv === lv).y; for (const w of p.walls) { const b = w.lv !== lv && p.levels.find(q => q.lv === w.lv); if (!b || b.y > chao || b.y + w.h < chao + 0.8 || !g.lv[w.lv]) continue; const lo = g.lv[w.lv], len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len, c = Math.max(w.t / 2, cs / 2 + 1e-3) + cs * 0.5;
+      cada(Math.min(w.a[0], w.b[0]) - c, Math.min(w.a[1], w.b[1]) - c, Math.max(w.a[0], w.b[0]) + c, Math.max(w.a[1], w.b[1]) + c, (q, x, z) => { if ((lo[q] === K.WALL || lo[q] === K.DOOR) && Math.abs((z - w.a[1]) * tx - (x - w.a[0]) * tz) <= c) T[q] = 1; }); }
+    const fora = (x, z) => { const i = Math.floor(x / cs), j = Math.floor(z / cs); return i < 0 || j < 0 || i >= n || j >= n || lg[j * n + i] === K.OUT; };
+    for (const h of p.holes) { const w = p.walls[h.wall]; if (!w || w.lv !== lv) continue; const d = h.door >= 0 ? p.doors[h.door] : null, jan = h.kind === 'janela', shut = !!d && d.kind !== 'vao' && d.kind !== 'grade' && !(open && open.has(d.id)); if (!jan && !shut) continue;
+      const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len, cx = w.a[0] + tx * h.at, cz = w.a[1] + tz * h.at, ht = Math.max(w.t / 2, cs / 2 + 1e-3), o = ht + 0.2;
+      if (jan && !fora(cx - tz * o, cz + tx * o) && !fora(cx + tz * o, cz - tx * o)) continue;
+      const a = h.w / 2 + (jan ? 0 : cs * 0.75), c = ht + (jan ? 0 : cs * 0.75), X = Math.abs(tx) * a + Math.abs(tz) * c, Z = Math.abs(tz) * a + Math.abs(tx) * c, reto = Math.abs(tx) < 1e-6 || Math.abs(tz) < 1e-6, vao = [];
+      cada(cx - X, cz - Z, cx + X, cz + Z, (q, x, z) => { const u = (x - cx) * tx + (z - cz) * tz, v = (z - cz) * tx - (x - cx) * tz; if (Math.abs(u) > a || Math.abs(v) > c) return; if (jan) { if (lg[q] === K.WALL) T[q] = 0; } else if (lg[q] === K.DOOR) { T[q] = v < 0 ? 2 : 3; vao.push(q); } });
+      // (an opening a cell deep, or aslant to the plan's cells, has no halves: all of it is wall)
+      const m = Math.abs(tx) > 0.5 ? n : 1, porta = q => T[q] === 2 || T[q] === 3; for (const q of vao) if (!reto || !(porta(q + m) || porta(q - m))) T[q] = 1; }
+    return T;
+  }
+  // (the storey over a storey, and how high its floor is: past it only a place open to the ceiling is still the lower one's — storeyAt)
+  const porCima = (p, l) => p.levels.reduce((a, q) => (q.y > l.y + 0.5 && (!a || q.y < a.y) ? q : a), null);
+  // the sight of a flame: a real light has no walls of its own. Only the first of them, in the Alta and the Ultra, have a picture of the shadows;
+  // the others asked the volume «is any fire here?», and in a room with a lamp of its own the lamp of the room next door came whole through the
+  // wall, in long bands over the floor and the bed (L-2586). So each has the share of itself that every cell of its storey sees — a cell is a quarter
+  // of a metre, the plan's own —, over a window of VN cells a side round it. Each cell takes it from the two a step nearer the flame, by where its line
+  // to it goes between them, ring after ring outward: one pass over the plan; and its shades grow softer the farther they go, as a flame's do. The
+  // columns throw theirs, whether the light has its picture or not. A byte a cell: 0 the masonry (no one looks from there), else 1 to 127, and 128
+  // more where the place is open past the next storey's floor. Pure
+  const VN = 128, VR = 18; L.VN = VN; // (thirty-two metres; how far a flame's light goes: FX3D's reach, the wide fires')
+  // (T: what stops the light there, when it is already known — a building's lamps ask for the same storey and the same doors one after the other)
+  L.tapa = tapa;
+  L.vista = function (p, s, open, T) {
+    const g = p.grid, K = C(), n = g.n, cs = g.cs, l = p.levels.find(q => q.lv === s.lv); if (!l || !g.lv[s.lv]) return null;
+    T = T || tapa(p, s.lv, open); const at = (i, j) => (i < 0 || j < 0 || i >= n || j >= n ? 1 : T[j * n + i]), cego = c => c === 1 || c === 4;
+    // (the flame on its bracket, or in a niche, is in a wall's cell: it is seen from the nearest place out of the masonry)
+    let x0 = s.x, z0 = s.z; if (at(Math.floor(x0 / cs), Math.floor(z0 / cs))) { let best = 1e9; const ci = Math.floor(s.x / cs), cj = Math.floor(s.z / cs); for (let j = cj - 4; j <= cj + 4; j++) for (let i = ci - 4; i <= ci + 4; i++) { if (at(i, j)) continue; const X = (i + 0.5) * cs, Z = (j + 0.5) * cs, d = (X - s.x) ** 2 + (Z - s.z) ** 2; if (d < best) { best = d; x0 = X; z0 = Z; } } if (best > 1e8) return null; }
+    const lx = x0 / cs, lz = z0 / cs, ci = Math.floor(lx), cj = Math.floor(lz), i0 = n <= VN ? 0 : G.clamp(ci - VN / 2, 0, n - VN), k0 = n <= VN ? 0 : G.clamp(cj - VN / 2, 0, n - VN), i1 = Math.min(n, i0 + VN) - 1, k1 = Math.min(n, k0 + VN) - 1;
+    const V = new Float32Array(VN * VN); V[(cj - k0) * VN + ci - i0] = 1;
+    // (what comes to a cell of the kind c from the cell (i, j): nothing out of the masonry, nor from one side of a leaf to the other)
+    const vem = (i, j, c) => { const q = at(i, j); return cego(q) || (q && c && q !== c) ? 0 : V[(j - k0) * VN + i - i0]; };
+    const casa = (i, j) => { if (i < i0 || j < k0 || i > i1 || j > k1) return; const c = at(i, j); if (cego(c)) return; const di = i - ci, dj = j - cj, ai = Math.abs(di), aj = Math.abs(dj), si = Math.sign(di), sj = Math.sign(dj); let v;
+      // (never between two cells of masonry that meet at a corner)
+      if (ai === aj) v = cego(at(i - si, j)) && cego(at(i, j - sj)) ? 0 : vem(i - si, j - sj, c);
+      else if (ai + aj === 1) v = vem(ci, cj, c);
+      else if (ai > aj) { const t = (j + 0.5 - lz) / (i + 0.5 - lx) * si, st = t < 0 ? -1 : 1, f = Math.min(1, Math.abs(t)); v = (1 - f) * vem(i - si, j, c) + (cego(at(i - si, j)) && cego(at(i, j - st)) ? 0 : f * vem(i - si, j - st, c)); }
+      else { const t = (i + 0.5 - lx) / (j + 0.5 - lz) * sj, st = t < 0 ? -1 : 1, f = Math.min(1, Math.abs(t)); v = (1 - f) * vem(i, j - sj, c) + (cego(at(i, j - sj)) && cego(at(i - st, j)) ? 0 : f * vem(i - st, j - sj, c)); }
+      V[(j - k0) * VN + i - i0] = v; };
+    for (let r = 1, R = Math.ceil(VR / cs); r <= R; r++) { for (let k = -r; k <= r; k++) { casa(ci + k, cj - r); casa(ci + k, cj + r); } for (let k = 1 - r; k < r; k++) { casa(ci - r, cj + k); casa(ci + r, cj + k); } }
+    const up = porCima(p, l), ug = up && g.lv[up.lv], d = new Uint8Array(VN * VN);
+    for (let j = k0; j <= k1; j++) for (let i = i0; i <= i1; i++) { const c = at(i, j), q = (j - k0) * VN + i - i0, v = V[q]; if (cego(c) || (c && !v)) continue; const u = ug ? ug[j * n + i] : K.VOID; d[q] = 1 + Math.round(Math.min(1, v) * 126) + (u === K.VOID || u === K.OUT ? 128 : 0); }
+    const chao = p.levels.some(q => q.y < l.y - 0.5); // (the lowest storey's light goes down its steps and its pools)
+    return { d, i0, k0, cs, lv: s.lv, y0: l.y - (chao ? 0.05 : 3), y1: up ? up.y - 0.02 : 1e4 };
+  };
+  // (what a point of the plan's lot sees of it, as the shader reads it: the cell it is in and the three round it, the masonry left out; null
+  // where all of them are masonry. For the proofs and the verifier)
+  L.viu = function (v, x, y, z) {
+    if (y < v.y0) return 0; const alto = y > v.y1, px = x / v.cs - v.i0 - 0.5, pz = z / v.cs - v.k0 - 0.5, bx = Math.floor(px), bz = Math.floor(pz), fx = px - bx, fz = pz - bz; let s = 0, w = 0;
+    for (let k = 0; k < 4; k++) { const i = bx + (k & 1), j = bz + (k >> 1); if (i < 0 || j < 0 || i >= VN || j >= VN) continue; let t = v.d[j * VN + i]; if (!t) continue; const a = t > 127; if (a) t -= 128; const q = (k & 1 ? fx : 1 - fx) * (k >> 1 ? fz : 1 - fz) + 1e-3; w += q; if (!alto || a) s += q * (t - 1) / 126; }
+    return w > 0.02 ? s / w : null;
+  };
   // a job baking a plan's volume a piece at a time: step(ms) works its columns until the time is up — true once done — and its
   // volume is then .vol. Pure: the plan and the sources in, the bytes out
   L.job = function (p, src, open) {
@@ -218,7 +294,7 @@
     // its floor to its ceiling, lit by its own windows — its upper half read the storey over it, which has none, and stood black: L-2491)
     const storeyAt = (y, x, z) => { let s = null; for (const l of lvs) { if (y < l.y - 0.02) break; const c = s && y < s.y + s.h ? cell(l.lv, x, z) : K.FLOOR; if (c !== K.VOID && c !== K.OUT) s = l; } return s; };
     const capOf = l => (l === top ? yhi : l.y + l.h);
-    const patches = skyPatches(p, open, air); const salas = L.salas(p, patches, open).sort((a, c) => largo(a) - largo(c)), sal = new Uint8Array(N3); // (the room of each voxel, by its place in the list; the smallest first)
+    const patches = skyPatches(p, open, air); const salas = L.salas(p, patches, open, src).sort((a, c) => largo(a) - largo(c)), sal = new Uint8Array(N3); // (the room of each voxel, by its place in the list; the smallest first)
     // (the shaft of a lantern, from its rim to its cap: its own light, the sky's, stronger the nearer the sill — what a face of it, read a
     // little into the shaft, shows; and what it throws back goes down into the hall with the rest)
     const SH = (p.lanternas || []).map(q => [q.r[0] - vs * 0.5, q.r[1] - vs * 0.5, q.r[2] + vs * 0.5, q.r[3] + vs * 0.5, q.y, q.y1, q.yc]);
@@ -228,7 +304,11 @@
     const seen = (lv, x0, z0, x1, z1, slack) => { const lg = g.lv[lv]; if (!lg) return false; const d = Math.hypot(x1 - x0, z1 - z0); const m = Math.max(1, Math.ceil(d / (cs * 0.6)));
       const end = m - Math.ceil((slack || 0) / (cs * 0.6));
       for (let s = 1; s < end; s++) { const x = x0 + (x1 - x0) * s / m, z = z0 + (z1 - z0) * s / m; const i = Math.floor(x / cs), j = Math.floor(z / cs); if (i < 0 || j < 0 || i >= n || j >= n) return false; const c = lg[j * n + i]; if (c === K.WALL || c === K.OUT) return false; } return true; };
-    const job = { p, nx, ny, nz, vs, vy, org: [0, ylo, 0], col: 0, done: false, vol: null, ms: 0, src };
+    // (the same for a flame: a shut leaf stops it as a wall does — the bedroom's lamp lit the hall through its planks: L-2586. The opening itself, a
+    // voxel deep, has the light of the side its middle is on; of a thin wall, half of each side's: a door's lining in a lit room is no black hole)
+    const TP = new Map(), luzDe = (lv, x0, z0, x1, z1, slack) => { let T = TP.get(lv); if (!T) TP.set(lv, T = tapa(p, lv, open)); const lg = g.lv[lv], d = Math.hypot(x1 - x0, z1 - z0), m = Math.max(1, Math.ceil(d / (cs * 0.6))), end = m - Math.ceil(slack / (cs * 0.6)), q0 = Math.floor(z0 / cs) * n + Math.floor(x0 / cs), fino = T[q0] === 1;
+      let h = T[q0] === 2 || T[q0] === 3 ? T[q0] : 0, vao = fino; for (let s = 1; s < end; s++) { const i = Math.floor((x0 + (x1 - x0) * s / m) / cs), j = Math.floor((z0 + (z1 - z0) * s / m) / cs), q = j * n + i; if (i < 0 || j < 0 || i >= n || j >= n) return 0; const c = T[q]; if (c === 1) { if (vao && lg[q] === K.DOOR) continue; return 0; } vao = false; if ((c === 2 || c === 3) && h && h !== c) return 0; h = c === 2 || c === 3 ? c : 0; } return fino ? 0.5 : 1; };
+    const job = { p, nx, ny, nz, vs, vy, org: [0, ylo, 0], col: 0, done: false, vol: null, ms: 0, src, open: new Set(open || []) };
     // (the colour and the flicker of the volume's fire: the sources', by their strength)
     let fw = 0; const fc = [0, 0, 0]; let tr = 0; for (const s of src) { fw += s.forca; for (let q = 0; q < 3; q++) fc[q] += s.cor[q] * s.forca; tr += s.tremor * s.forca; }
     job.fireCol = fw > 0 ? fc.map(c => c / fw) : [1, 0.6, 0.3]; job.tremor = fw > 0 ? tr / fw : 0; job.fireW = fw;
@@ -259,8 +339,8 @@
         sky[v] = E;
         let F = 0, ax = 0, ay = 0, az = 0;
         for (let q = 0; q < src.length; q++) { const s = src[q]; if (s.lv !== l.lv) continue; const dx = s.x - x, dy = s.y - y, dz = s.z - z; const d2 = dx * dx + dy * dy + dz * dz; if (d2 > s.raio * s.raio) continue;
-          const key = q; let ok = losF.get(key); if (ok === undefined) { ok = seen(l.lv, x, z, s.x, s.z, 0.35); losF.set(key, ok); } if (!ok) continue;
-          const dl = Math.sqrt(d2) || 1e-3; const win = 1 - (dl / s.raio) ** 4; const f = s.forca / (1 + d2 / (R0 * R0)) * win; F += f; ax += f * dx / dl; ay += f * dy / dl; az += f * dz / dl; }
+          const key = q; let ok = losF.get(key); if (ok === undefined) { ok = luzDe(l.lv, x, z, s.x, s.z, 0.35); losF.set(key, ok); } if (!ok) continue;
+          const dl = Math.sqrt(d2) || 1e-3; const win = 1 - (dl / s.raio) ** 4; const f = s.forca / (1 + d2 / (R0 * R0)) * win * ok; F += f; ax += f * dx / dl; ay += f * dy / dl; az += f * dz / dl; }
         fir[v] = F; fdx[v] = ax; fdy[v] = ay; fdz[v] = az;
       }
     };
@@ -286,8 +366,9 @@
         if (kind[v] === 0) { OUTV(o); continue; }
         if (kind[v] >= 2) continue; // (filled below, from its rooms)
         const b = Math.max(bnc[v] * BOUNCE + mean * BOUNCE * 0.25, sal[v] ? Math.min(L.SALA, salas[sal[v] - 1].k * L.SKY_GAIN) : 0);
-        d1[o] = enc(sky[v]); d1[o + 1] = enc(fir[v] / FIRE_REF); d1[o + 2] = enc(b); d1[o + 3] = 255;
-        const fl = Math.hypot(fdx[v], fdy[v], fdz[v]); if (fl > 1e-6) { d2[o] = Math.round((fdx[v] / fl * 0.5 + 0.5) * 255); d2[o + 1] = Math.round((fdy[v] / fl * 0.5 + 0.5) * 255); d2[o + 2] = Math.round((fdz[v] / fl * 0.5 + 0.5) * 255); d2[o + 3] = Math.round(G.clamp(fl / Math.max(1e-6, fir[v]), 0, 1) * 255); } else { d2[o] = d2[o + 1] = d2[o + 2] = 128; d2[o + 3] = 0; } }
+        const fg = fir[v] + (sal[v] ? Math.min(L.FOGO_SALA, salas[sal[v] - 1].kf) : 0);
+        d1[o] = enc(sky[v]); d1[o + 1] = enc(fg / FIRE_REF); d1[o + 2] = enc(b); d1[o + 3] = 255;
+        const fl = Math.hypot(fdx[v], fdy[v], fdz[v]); if (fl > 1e-6) { d2[o] = Math.round((fdx[v] / fl * 0.5 + 0.5) * 255); d2[o + 1] = Math.round((fdy[v] / fl * 0.5 + 0.5) * 255); d2[o + 2] = Math.round((fdz[v] / fl * 0.5 + 0.5) * 255); d2[o + 3] = Math.round(G.clamp(fl / Math.max(1e-6, fg), 0, 1) * 255); } else { d2[o] = d2[o + 1] = d2[o + 2] = 128; d2[o + 3] = 0; } }
       for (let k = k0; k < k1; k++) for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const v = idx(i, j, k); if (kind[v] !== 3) continue; let q = -1;
         for (let dj = 1; dj < ny && q < 0; dj++) { if (j - dj >= 0 && kind[idx(i, j - dj, k)] === 1) q = idx(i, j - dj, k); else if (j + dj < ny && kind[idx(i, j + dj, k)] === 1) q = idx(i, j + dj, k); }
         if (q < 0) OUTV(v * 4); else copy(v * 4, q * 4); } };
@@ -331,22 +412,38 @@
   };
   // ------------------------------ the drawing: the atlas and the uniforms ------------------------------
   // (the volumes kept by building: the plan they are of, its signature, the job baking the next one; a few — the ones open)
-  let THREE = null, tex = null, texD = null; const kept = new Map(); let slots = [null, null, null];
-  G.worldHooks.push(() => { kept.clear(); slots = [null, null, null]; L.drawn = []; if (G.Realm && G.Realm.GX && G.Realm.GX.gxVolK) G.Realm.GX.gxVolK.value.x = 0; });
+  let THREE = null, tex = null, texD = null; const kept = new Map(); let slots = [null, null, null]; const linhas = new Array(8).fill(null); let vistas = 0;
+  G.worldHooks.push(() => { kept.clear(); slots = [null, null, null]; linhas.fill(null); L.drawn = []; if (G.Realm && G.Realm.GX && G.Realm.GX.gxVolK) G.Realm.GX.gxVolK.value.x = 0; });
   L.init = function (three) {
     THREE = three; const R3 = G.Realm; const GX = R3.GX; if (!GX || !GX.gxVol) return;
-    const mk = () => { const t = new THREE.Data3DTexture(new Uint8Array(AX * AY * AZ * SLOTS * 4), AX, AY, AZ * SLOTS); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType;
+    const mk = H => { const t = new THREE.Data3DTexture(new Uint8Array(AX * H * AZ * SLOTS * 4), AX, H, AZ * SLOTS); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType;
       t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.unpackAlignment = 1; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.needsUpdate = true; t.clone = function () { return this; }; return t; };
-    tex = mk(); texD = mk(); GX.gxVol.value = tex; GX.gxVolD.value = texD;
+    tex = mk(AV); texD = mk(AY); linhas.fill(null); GX.gxVol.value = tex; GX.gxVolD.value = texD;
   };
   // (a volume into its slot of the atlas)
   function upload(s, vol) {
     const A = tex.image.data, B = texD.image.data; const z0 = s * AZ;
-    for (let k = 0; k < AZ; k++) for (let j = 0; j < AY; j++) { const o = (((z0 + k) * AY + j) * AX) * 4;
-      if (!vol || k >= vol.nz || j >= vol.ny) { A.fill(0, o, o + AX * 4); B.fill(128, o, o + AX * 4); continue; }
-      const so = ((k * vol.ny + j) * vol.nx) * 4; A.set(vol.d1.subarray(so, so + vol.nx * 4), o); B.set(vol.d2.subarray(so, so + vol.nx * 4), o); if (vol.nx < AX) { A.fill(0, o + vol.nx * 4, o + AX * 4); B.fill(128, o + vol.nx * 4, o + AX * 4); } }
+    for (let k = 0; k < AZ; k++) for (let j = 0; j < AY; j++) { const o = (((z0 + k) * AY + j) * AX) * 4, u = (((z0 + k) * AV + j) * AX) * 4;
+      if (!vol || k >= vol.nz || j >= vol.ny) { A.fill(0, u, u + AX * 4); B.fill(128, o, o + AX * 4); continue; }
+      const so = ((k * vol.ny + j) * vol.nx) * 4; A.set(vol.d1.subarray(so, so + vol.nx * 4), u); B.set(vol.d2.subarray(so, so + vol.nx * 4), o); if (vol.nx < AX) { A.fill(0, u + vol.nx * 4, u + AX * 4); B.fill(128, o + vol.nx * 4, o + AX * 4); } }
     tex.needsUpdate = true; texD.needsUpdate = true;
   }
+  // the sight of a real light in its row of the atlas — k: its place among the scene's lights, in three.js's order; bid, key: the building and the
+  // flame it burns on, as the FX3D keeps them (a texel is four cells: two along x, two along z) —: what the shader reads it by, the world's x and z
+  // of its window's corner and the heights of its storey; or null: no volume yet, or a flame the volume was not baked with. One sight is made a
+  // frame, no more, and only when the flame's place or a door changed: a new flame eases in from nothing, a door that turns has the last one's meanwhile
+  function visao(e, bid, key) { const id = String(key).slice(String(bid).length + 2), s = e.src.find(q => String(q.id) === id); if (!s) return null;
+    let v = e.vistas.get(id); const ch = `${s.x.toFixed(2)}/${s.z.toFixed(2)}/${s.lv}|${e.portas}`; if ((!v || v.ch !== ch) && vistas < 1) { vistas++; const kt = s.lv + '|' + e.portas; if (e.tapaK !== kt) { e.tapaK = kt; e.tapa = tapa(e.p, s.lv, e.aberto); } const w = L.vista(e.p, s, e.aberto, e.tapa); if (w) { w.ch = ch; e.vistas.set(id, v = w); } } return v || null; }
+  L.vistaDe = function (k, bid, key) {
+    const e = kept.get(bid), b = G.S.buildings.get(bid); if (!tex || !e || !e.vol || !b || k >= 8) return null; const v = visao(e, bid, key); if (!v) return null;
+    if (linhas[k] !== v) { linhas[k] = v; const A = tex.image.data; for (let z = 0; z < VN / 2; z++) { let o = ((z * AV + AY + k) * AX) * 4; for (let x = 0; x < VN / 2; x++, o += 4) { const q = z * 2 * VN + x * 2; A[o] = v.d[q]; A[o + 1] = v.d[q + 1]; A[o + 2] = v.d[q + VN]; A[o + 3] = v.d[q + VN + 1]; } } tex.needsUpdate = true; }
+    const TL = G.Space.TILE, y0 = G.Space.plinth(b).y0; return [b.x * TL + v.i0 * v.cs, b.y * TL + v.k0 * v.cs, y0 + v.y0, y0 + v.y1];
+  };
+  // (how much of a flame a point of the world sees: 0 to 1; null where it is not known — no sight made yet, or a point in the masonry. The few real
+  // lights go first to the flames in sight: FX3D)
+  L.ve = function (bid, key, X, Y, Z) { const e = kept.get(bid), b = G.S.buildings.get(bid); if (!e || !e.vol || !b) return null; const v = visao(e, bid, key); return v ? L.viu(v, X - b.x * G.Space.TILE, Y - G.Space.plinth(b).y0, Z - b.y * G.Space.TILE) : null; };
+  // (for the verifier and the proofs: the sight in a light's row now)
+  L.vistaEm = k => linhas[k] || null;
   L.BUDGET = 3; // (the milliseconds a frame the bakes may take)
   // each frame, from the 3D's open insides: [{ b, p, open (the ids of its doors standing open, a set), main (the one the body is in) }]
   // — their sources read, a volume baked a piece at a time where they changed (the old one drawn until the new is done), the
@@ -354,7 +451,7 @@
   L.frame = function (list, opt) {
     if (G.Nobre3D && G.Nobre3D.frame) G.Nobre3D.frame(); // (the noble things of the halls: a picture to the card, a face of the hall's reflection — D-1191)
     const R3 = G.Realm; const GX = R3.GX; if (!tex || !GX || !GX.gxVol) return;
-    opt = opt || {}; const t = now() / 1000; let budget = L.BUDGET * ((G.Realm && G.Realm.folga) || 1);
+    opt = opt || {}; const t = now() / 1000; let budget = L.BUDGET * ((G.Realm && G.Realm.folga) || 1); vistas = 0;
     // (the ones open, and the ones about to open — baked ahead with the time left, so an inside never shows a frame of the open sky
     // before its light is ready: opt.pre, their doors as the plan has them shut)
     const want = list.slice(0, SLOTS); const pre = (opt.pre || []).filter(o => !want.some(q => q.b.id === o.b.id)).slice(0, 2);
@@ -362,9 +459,9 @@
     for (const id of [...kept.keys()]) if (!ids.has(id)) kept.delete(id);
     for (const o of want.concat(pre)) {
       const src = L.sources(o.b, o.p); const op = o.open ? [...o.open].sort((a, c) => a - c).join('.') : ''; const sig = L.sig(src, op);
-      let e = kept.get(o.b.id); if (!e || e.p !== o.p) { e = { p: o.p, vol: null, sig: null, job: null, jsig: null, src }; kept.set(o.b.id, e); }
+      let e = kept.get(o.b.id); if (!e || e.p !== o.p) { e = { p: o.p, vol: null, sig: null, job: null, jsig: null, src, aberto: null, portas: '', vistas: new Map() }; kept.set(o.b.id, e); }
       if (sig !== e.sig && sig !== e.jsig) { e.job = L.job(o.p, src, o.open); e.jsig = e.job ? sig : null; e.at = G.S.clock; }
-      if (e.job && budget > 0) { const t0 = now(); if (e.job.step(budget)) { e.vol = e.job.vol; e.sig = e.jsig; e.src = e.job.src; e.job = null; e.jsig = null; e.dirty = true; } budget -= now() - t0; }
+      if (e.job && budget > 0) { const t0 = now(); if (e.job.step(budget)) { e.vol = e.job.vol; e.sig = e.jsig; e.src = e.job.src; e.aberto = e.job.open; e.portas = [...e.aberto].sort((a, c) => a - c).join('.'); e.job = null; e.jsig = null; e.dirty = true; } budget -= now() - t0; }
     }
     // (each building keeps its slot while it is open: a volume new to its slot is uploaded)
     const next = [null, null, null];

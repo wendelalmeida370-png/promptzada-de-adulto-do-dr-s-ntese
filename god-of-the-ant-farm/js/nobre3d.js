@@ -155,15 +155,26 @@
 		if (o.b < 0.5) n.xy *= smoothstep(0.014, 0.05, length(n.xy)); if (dot(n.xy, n.xy) > 1e-7) n.xy += vec2(dado(gl_FragCoord.xy + 7.0), dado(gl_FragCoord.yx + 31.0)) / 127.5;
 	}
 `;
+  // (a pass asked of the card can be lost on its way there: the last sets of a people came out black for good — the wool and the furs of the north
+  // —, on a card short of memory, and no word of it: L-2534. So the card is told to do it at once, the two pictures are read back at their middle,
+  // nobody stopping for it, and what they were made of is kept until something is seen in both: a relief is never nought, nor — NADA — the metal
+  // beside a colour. A card that will not be read is believed)
+  N.VEZES = 4; const NADA = '0.004';
+  function confere(ren, t, done) {
+    const gl = ren.getContext ? ren.getContext() : null; if (gl) gl.flush(); if (!gl || !ren.readRenderTargetPixelsAsync) return done(true);
+    const le = async rt => { const w = Math.min(16, rt.width), h = Math.min(16, rt.height), q = new Uint8Array(4 * w * h); const lida = ren.readRenderTargetPixelsAsync(rt, (rt.width - w) >> 1, (rt.height - h) >> 1, w, h, q); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); await lida; return q.some(x => x > 0); }; // (the buffer left as it was, or whoever reads a picture meanwhile writes into ours)
+    Promise.all([le(t.ra), le(t.rn)]).then(v => done(v[0] && v[1]), () => done(true));
+  }
   let JUNTA = null;
   function junta(ren, t) {
     if (!JUNTA) { const pars = 'uniform sampler2D tA; uniform sampler2D tN; uniform sampler2D tO; uniform vec4 uTem;\n'; const u = { tA: { value: null }, tN: { value: null }, tO: { value: null }, uTem: { value: new THREE.Vector4() } };
-      JUNTA = { u, a: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); cor = vec4(uTem.x > 0.5 ? texelFetch(tA, p, 0).rgb : vec3(0.8), uTem.z > 0.5 ? min(texelFetch(tO, p, 0).b, clamp(texelFetch(tO, p, 0).a * 2.008 - 1.008, 0.0, 1.0)) : 0.0); }', u),
+      JUNTA = { u, a: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); cor = vec4(uTem.x > 0.5 ? texelFetch(tA, p, 0).rgb : vec3(0.8), max(uTem.z > 0.5 ? min(texelFetch(tO, p, 0).b, clamp(texelFetch(tO, p, 0).a * 2.008 - 1.008, 0.0, 1.0)) : 0.0, ' + NADA + ')); }', u),
         n: passe(pars + 'float dado(vec2 q) { return fract(52.9829189 * fract(dot(q, vec2(0.06711056, 0.00583715)))) - 0.5; }\nvoid main() { ivec2 p = ivec2(gl_FragCoord.xy); vec3 n = uTem.y > 0.5 ? normalize(texelFetch(tN, p, 0).xyz * 2.0 - 1.0) : vec3(0.0, 0.0, 1.0); vec3 o = uTem.z > 0.5 ? texelFetch(tO, p, 0).rgb : vec3(1.0, 0.7, 0.0);' + LISA + ' cor = vec4(n.xy * 0.5 + 0.5, o.rg); }', u) }; }
     const X = t.tx; JUNTA.u.tA.value = X.a || null; JUNTA.u.tN.value = X.n || null; JUNTA.u.tO.value = X.o || null; JUNTA.u.uTem.value.set(X.a ? 1 : 0, X.n ? 1 : 0, X.o ? 1 : 0, 17 * t.w / t.D.w);
     const alvo = srgb => new THREE.WebGLRenderTarget(t.w, t.h, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: Math.max(4, R3.Q().aniso || 1), colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace });
-    t.ra = alvo(true); t.rn = alvo(false); pinta(ren, JUNTA.a, t.ra); pinta(ren, JUNTA.n, t.rn);
-    for (const k in X) X[k].dispose(); t.tx = null; t.src = {}; t.a = t.ra.texture; t.n = t.rn.texture; t.st = 'pronto';
+    t.ra = t.ra || alvo(true); t.rn = t.rn || alvo(false); pinta(ren, JUNTA.a, t.ra); pinta(ren, JUNTA.n, t.rn); t.vezes = (t.vezes | 0) + 1; t.st = 'confere';
+    confere(ren, t, bom => { if (t.st !== 'confere') return; if (!bom && t.vezes < N.VEZES) { t.st = 'sobe'; return; } if (!bom) falha(t.povo, t.set, 'sai vazia da placa — o salão fica como antes'); // (given back meanwhile; joined again)
+      for (const k in X) X[k].dispose(); t.tx = null; t.src = {}; t.a = t.ra.texture; t.n = t.rn.texture; t.st = bom ? 'pronto' : 'erro'; });
   }
   // (a picture painted here — the map of the realm on the council's table: mapa3d.js, D-1301 —, worn as a pack's set is. q: a, a canvas of its
   // colours; ouro, the colour in it that is gold leaf — the metal the people has wears it, as every gold of a pack: precioso —; relevo, how deep
@@ -172,14 +183,16 @@
   N.pintado = function (q) {
     const ren = R3 && R3.renderer && R3.renderer(); if (!THREE || !ren || !q || !q.a) return null; const w = q.a.width, h = q.a.height;
     if (!RISCO) { const pars = 'uniform sampler2D tA; uniform vec3 uOu; uniform vec4 uK;\nfloat ouro(vec3 c) { return uK.w * (1.0 - smoothstep(0.045, 0.085, distance(sqrt(c), uOu))); }\nfloat alt(ivec2 p) { return dot(sqrt(texelFetch(tA, clamp(p, ivec2(0), textureSize(tA, 0) - 1), 0).rgb), vec3(0.3, 0.59, 0.11)); }\n'; const u = { tA: { value: null }, uOu: { value: new THREE.Vector3() }, uK: { value: new THREE.Vector4() } };
-      RISCO = { u, a: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); vec3 c = texelFetch(tA, p, 0).rgb; cor = vec4(c, ouro(c)); }', u), n: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); float l = alt(p - ivec2(1, 0)), r = alt(p + ivec2(1, 0)), b = alt(p - ivec2(0, 1)), t = alt(p + ivec2(0, 1)), m = alt(p); vec3 n = normalize(vec3((l - r) * uK.x, (b - t) * uK.x, 1.0)); float ao = clamp(1.0 - uK.x * 0.35 * max(0.0, (l + r + b + t) * 0.25 - m), 0.45, 1.0); cor = vec4(n.xy * 0.5 + 0.5, ao, mix(uK.y, 0.3, ouro(texelFetch(tA, p, 0).rgb))); }', u) }; }
-    const X = new THREE.CanvasTexture(q.a); X.colorSpace = THREE.SRGBColorSpace; X.generateMipmaps = false; X.minFilter = X.magFilter = THREE.LinearFilter; const u = RISCO.u; u.tA.value = X; const c = new THREE.Color(q.ouro || '#000'); u.uOu.value.set(Math.sqrt(c.r), Math.sqrt(c.g), Math.sqrt(c.b)); u.uK.value.set((q.relevo || 0) * w / 1024, q.liso === undefined ? 0.7 : q.liso, 0, q.ouro ? 1 : 0);
-    const alvo = srgb => new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.max(4, R3.Q().aniso || 1), colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace }); const t = { ra: alvo(true), rn: alvo(false), w, h, ms: [] }; pinta(ren, RISCO.a, t.ra); pinta(ren, RISCO.n, t.rn); X.dispose(); u.tA.value = null; t.a = t.ra.texture; t.n = t.rn.texture; PINTADOS.add(t);
+      RISCO = { u, a: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); vec3 c = texelFetch(tA, p, 0).rgb; cor = vec4(c, max(ouro(c), ' + NADA + ')); }', u), n: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); float l = alt(p - ivec2(1, 0)), r = alt(p + ivec2(1, 0)), b = alt(p - ivec2(0, 1)), t = alt(p + ivec2(0, 1)), m = alt(p); vec3 n = normalize(vec3((l - r) * uK.x, (b - t) * uK.x, 1.0)); float ao = clamp(1.0 - uK.x * 0.35 * max(0.0, (l + r + b + t) * 0.25 - m), 0.45, 1.0); cor = vec4(n.xy * 0.5 + 0.5, ao, mix(uK.y, 0.3, ouro(texelFetch(tA, p, 0).rgb))); }', u) }; }
+    const X = new THREE.CanvasTexture(q.a); X.colorSpace = THREE.SRGBColorSpace; X.generateMipmaps = false; X.minFilter = X.magFilter = THREE.LinearFilter; const u = RISCO.u, c = new THREE.Color(q.ouro || '#000');
+    const risca = () => { u.tA.value = X; u.uOu.value.set(Math.sqrt(c.r), Math.sqrt(c.g), Math.sqrt(c.b)); u.uK.value.set((q.relevo || 0) * w / 1024, q.liso === undefined ? 0.7 : q.liso, 0, q.ouro ? 1 : 0); pinta(ren, RISCO.a, t.ra); pinta(ren, RISCO.n, t.rn); u.tA.value = null;
+      confere(ren, t, bom => { if (!bom && PINTADOS.has(t) && ++t.vezes < N.VEZES) return risca(); if (!bom && PINTADOS.has(t)) falha('a folha pintada sai vazia da placa'); X.dispose(); }); }; // (as a set's: L-2534)
+    const alvo = srgb => new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.max(4, R3.Q().aniso || 1), colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace }); const t = { ra: alvo(true), rn: alvo(false), w, h, ms: [], vezes: 0 }; t.a = t.ra.texture; t.n = t.rn.texture; PINTADOS.add(t); risca();
     return { w, h, mat(o) { const m = faz(t, o || {}); m.name = 'nobre:pintado'; t.ms.push(m); return m; }, larga() { t.ra.dispose(); t.rn.dispose(); for (const m of t.ms) m.dispose(); PINTADOS.delete(t); } };
   };
   // (the bytes the pictures hold on the card, their smaller sizes counted — for the measures and the proof)
   N.pesa = () => { let s = 0; for (const t of TEX.values()) if (t.st === 'pronto') s += t.w * t.h * 8 * 4 / 3; for (const t of PINTADOS) s += t.w * t.h * 8 * 4 / 3; return Math.round(s); };
-  function largaT(key, t) { if (t.st === 'abre') t.st = 'fora'; for (const k in t.src || {}) if (t.st !== 'fora') solta(t.src[k]); if (t.tx) for (const k in t.tx) t.tx[k].dispose(); if (t.ra) t.ra.dispose(); if (t.rn) t.rn.dispose(); TEX.delete(key); }
+  function largaT(key, t) { if (t.st === 'abre' || t.st === 'confere') t.st = 'fora'; for (const k in t.src || {}) if (t.st !== 'fora') solta(t.src[k]); if (t.tx) for (const k in t.tx) t.tx[k].dispose(); if (t.ra) t.ra.dispose(); if (t.rn) t.rn.dispose(); TEX.delete(key); }
   function larga(povo, set) { for (const [k, t] of [...TEX]) if (t.povo === povo && (!set || t.set === set)) largaT(k, t); for (const [k, m] of [...MATS]) if (m.userData.povo === povo && (!set || m.userData.set === set)) { m.dispose(); MATS.delete(k); } }
   function largaGeo(povo, nome) { for (const [k, g] of [...GEOS]) if (k.startsWith(povo + '/' + (nome ? nome + '@' : ''))) { g.dispose(); GEOS.delete(k); } }
   // (a people nobody draws any more: its pictures, its materials and its shapes given back; the pack itself stays, to be opened again)
@@ -424,13 +437,15 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     salao.set(o.b.id, q); if (N.nivel() > 1) SD.ped.set(o.b.id, q); };
   // (the night's eye in a hall: the grade of the night takes the colours out of all that is dim — ceu3d.js, gxGrade: the moonlit land goes
   // blue-grey —, and takes the gold out of a hall lit by its lamps, where the eye does see colours. How much of it is left for the eye where it
-  // is: all in the open and in a hall with no flame, a third where the flames burn; eased by the clock of what is seen)
+  // is: all in the open and in a hall with no flame, a third where the flames burn — and in any room, by the flames' light there: a bedchamber
+  // by its candle has its colours —; eased by the clock of what is seen)
   const salao = new Map(); let nite = 1, niteT = 0;
   N.noite = function () {
-    const t = now(); let want = 1; if (R3 && salao.size) { const e = R3.camera().position; for (const [id, q] of [...salao]) { if (VIDA - q.t > 1000) { salao.delete(id); continue; }
+    const t = now(); let want = 1; if (R3 && G.Luz3D && G.Luz3D.at) { const e = R3.camera().position, q = G.Luz3D.at(e.x, e.y, e.z); if (q && q.dentro > 0.5) want = 1 - 0.67 * G.smooth(0.004, 0.03, q.fogo); }
+    if (R3 && salao.size) { const e = R3.camera().position; for (const [id, q] of [...salao]) { if (VIDA - q.t > 1000) { salao.delete(id); continue; }
       if (e.x < q.c.lo[0] || e.x > q.c.hi[0] || e.y < q.c.lo[1] || e.y > q.c.hi[1] || e.z < q.c.lo[2] || e.z > q.c.hi[2]) continue; const v = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(id) : null; let f = 0;
       // (the flames of the hall itself, not the kitchen's behind the wall)
-      if (v && v.src) { const b = q.o.b, TL = G.Space.TILE; for (const s of v.src) { const x = b.x * TL + s.x, z = b.y * TL + s.z; if (x > q.c.lo[0] && x < q.c.hi[0] && z > q.c.lo[2] && z < q.c.hi[2]) f += s.forca; } } want = 1 - 0.67 * G.smooth(0.05, 0.8, f); } }
+      if (v && v.src) { const b = q.o.b, TL = G.Space.TILE; for (const s of v.src) { const x = b.x * TL + s.x, z = b.y * TL + s.z; if (x > q.c.lo[0] && x < q.c.hi[0] && z > q.c.lo[2] && z < q.c.hi[2]) f += s.forca; } } want = Math.min(want, 1 - 0.67 * G.smooth(0.05, 0.8, f)); } }
     const dt = Math.min(0.5, (t - niteT) / 1000); niteT = t; nite += (want - nite) * (1 - Math.exp(-dt * 3)); return nite;
   };
   function assina(q) { // (what the hall's light depends on)

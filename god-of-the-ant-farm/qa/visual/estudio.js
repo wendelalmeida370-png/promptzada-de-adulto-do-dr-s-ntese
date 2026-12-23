@@ -10,6 +10,7 @@
 //          povo   grego | egipcio | romano | asteca | nordico | classico      tipo  palacio (o padrão) | grande_palacio | id=NÚMERO
 //          sala   trono | conselho | audiencia | banquete | patio | …: o cômodo pela sua função (o primeiro; sala=aposento:2, o segundo)
 //          hora   uma ou mais (hora=10,21.5)     q  a qualidade (fica)     w, h  o tamanho (1280×720)     tag  o nome das fotos
+//          ss     2: desenhada no dobro do tamanho e reduzida (a foto para o dono: o contorno fino, sem os defeitos da placa simulada)
 //          gente  1 com a gente do lugar (o padrão), 0 sem ninguém (o corpo do estúdio nunca aparece)     limpo=1 sem a fachada nobre
 //          jogo   PASTA_DO_JOGO: as receitas e os pacotes desta pasta (a de quem pede), sem ele os da pasta com que o estúdio abriu — um
 //                 estúdio só serve a muitas mãos, cada uma na sua árvore; o resto do jogo (o motor) é sempre o de quem abriu, e o que
@@ -138,12 +139,12 @@ function PAGINA(G) {
         // (the body that holds the hall open: in the hall, or on the square before the front, by the eye)
         if (!rua) { const In = G.Interiors, s = C.s; let at = null, bd = 1e9; for (let z = -s.D / 2 + 0.4; z < s.D / 2 - 0.3; z += 0.3) for (let x = -s.W / 2 + 0.4; x < s.W / 2 - 0.3; x += 0.3) { const q = C.w(x, 0, z); if (In.cell(b, s.lv, q[0] - b.x * TL, q[2] - b.y * TL) !== In.CELL.FLOOR) continue; const e = Math.hypot(x, z - s.D * 0.2); if (e < bd) { bd = e; at = q; } } at = at || C.w(0, 0, 0); pousa(b, at[0], at[2], true); }
         else { const q = L[0][1].e; pousa(b, q[0], q[2], false); }
-        E.tam(320, 180); const st = await assenta(b, rua, o.max || 260); E.tam(o.w, o.h);
+        const ss = o.ss || 1; E.tam(320, 180); const st = await assenta(b, rua, o.max || 260); E.tam(o.w * ss, o.h * ss);
         for (const [nome, c] of L) { const t0 = performance.now(); const cam = R3.camera(); if (rua) pousa(b, c.e[0], c.e[2], false); const f0 = G.Avatar.pos ? G.Avatar.pos() : null; const foco = rua ? { X: c.e[0], Y: c.e[1] - 1.6, Z: c.e[2] } : { X: f0.X, Y: f0.Y, Z: f0.Z };
           const e = c.e.slice(); if (rua) { const y = Sp.groundY ? Sp.groundY(e[0], e[2]) : G.W.hAt(e[0] / TL, e[2] / TL) * Sp.HM; e[1] = Math.max(e[1], y + 1.5); }
           const olha = () => { cam.position.set(...e); cam.lookAt(...c.a); cam.fov = o.fov || c.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); };
           cala(); try { for (let j = 0; j < (rua ? 6 : 2); j++) { olha(); R3.frame(0.033, foco, 12); } } finally { fala(); } olha(); R3.frame(0.001, foco, 0);
-          const png = R3.canvas().toDataURL('image/png'); const info = R3.memory(); out.push({ nome: nome.split(':')[0], hora, png, ms: Math.round(performance.now() - t0), calls: info.calls, tris: info.tris }); await tick(); }
+          let tela = R3.canvas(); if (ss > 1) { const c2 = document.createElement('canvas'); c2.width = o.w; c2.height = o.h; const x2 = c2.getContext('2d'); x2.imageSmoothingEnabled = true; x2.imageSmoothingQuality = 'high'; x2.drawImage(tela, 0, 0, o.w, o.h); tela = c2; } const png = tela.toDataURL('image/png'); const info = R3.memory(); out.push({ nome: nome.split(':')[0], hora, png, ms: Math.round(performance.now() - t0), calls: info.calls, tris: info.tris }); await tick(); }
         E.tam(320, 180); const q2 = E.salas.get(b.id), o2 = q2 && B3.isOpen(b.id) ? q2.o : null; out.push({ nota: 1, hora, rua, st, sala: C.s ? { W: +C.s.W.toFixed(2), D: +C.s.D.toFixed(2), H: +C.s.H.toFixed(2), lado: p.side, rico: C.s.rico, precioso: C.s.precioso } : null, nobre: o2 && o2.sala ? 1 : 0, id: b.id });
       } }
     return out;
@@ -193,7 +194,7 @@ async function fica() {
     if (q.tipo === 'folha') { const F1 = fotos.filter(f => !kv.tag || f.tag === kv.tag).slice(-(+kv.n || 12)); if (!F1.length) return { ok: false, linhas: ['FALHOU: nenhuma foto ainda'] };
       const u = await page.evaluate(([l, c, w]) => window.__E.folha(l, c, w), [F1.map(f => [path.basename(f.f, '.png'), 'data:image/png;base64,' + fs.readFileSync(f.f).toString('base64')]), +kv.cols || Math.min(3, F1.length), +kv.w || 640]); fs.writeFileSync(F('folha.png'), Buffer.from(u.split(',')[1], 'base64')); return { ok: true, linhas: ['folha ' + F('folha.png')] }; }
     // (a cam's numbers have commas: the names cut only where a name begins)
-    const cams = (kv.cams || 'porta,trono').split(/,(?=[a-z])/); const o = { povo: kv.povo || 'grego', tipo: kv.tipo || 'palacio', id: kv.id, sala: kv.sala || 'trono', horas: (kv.hora || '10').split(',').map(Number), cams, w: +kv.w || 1280, h: +kv.h || 720, q: kv.q, gente: kv.gente === undefined ? 1 : +kv.gente, chuva: +kv.chuva || 0, limpo: +kv.limpo || 0, refaz: +kv.refaz || 0, fov: +kv.fov || 0, max: +kv.max || 0 };
+    const cams = (kv.cams || 'porta,trono').split(/,(?=[a-z])/); const o = { povo: kv.povo || 'grego', tipo: kv.tipo || 'palacio', id: kv.id, sala: kv.sala || 'trono', horas: (kv.hora || '10').split(',').map(Number), cams, w: +kv.w || 1280, h: +kv.h || 720, q: kv.q, gente: kv.gente === undefined ? 1 : +kv.gente, chuva: +kv.chuva || 0, limpo: +kv.limpo || 0, refaz: +kv.refaz || 0, fov: +kv.fov || 0, max: +kv.max || 0, ss: Math.max(1, Math.min(3, +kv.ss || 1)) };
     const larga = await vaga(); solta = larga; const t2 = Date.now();
     try {
       if (q.tipo === 'roda') { const v = await page.evaluate(async src => { const r = await (0, eval)(src); return r === undefined ? null : typeof r === 'string' ? r : JSON.stringify(r); }, fs.readFileSync(q.txt, 'utf8')); L.push('devolveu: ' + v); }

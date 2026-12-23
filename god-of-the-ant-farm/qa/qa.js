@@ -3836,7 +3836,8 @@
 //   · a luz de dentro não vaza (S2): no volume desenhado, fora dos cômodos não há fogo, e nenhum voxel de cômodo tem a luz de um
 //     fogo de outro andar;
 //   · o volume desenhado é o da planta e das fontes de agora, ou o próximo está assando (S3: um volume velho que ficou);
-//   · nenhuma luz de verdade de um prédio acende outro (S2): a máscara de cada luz diz o volume do seu prédio.
+//   · nenhuma luz de verdade de um prédio acende outro (S2): a máscara de cada luz diz o volume do seu prédio; nem atravessa as paredes dele
+//     (S2): a vista que o sombreador lê para ela é a da chama em que ela arde, com as portas de agora (D-1197).
 // O que o mundo tem é contado aqui de novo das portas do mundo (G.Atmos, a planta, as portas abertas que o 3D desenha); o que está
 // desenhado é perguntado ao desenho (Build3D.flames, G.Luz3D.of / state, FX3D.lamps). Só com o 3D do corpo desenhado. Carregado
 // depois do qa/qa.js (QA.more); o junta-inv.js o leva para dentro do qa.js.
@@ -3869,7 +3870,8 @@
     }
     // the real lights: a light of an inside lights its own building's volume only
     const F3 = G.FX3D; if (F3 && F3.lamps && F3.lampsIn) for (const l of F3.lampsIn()) { if (!l.bid || l.i <= 0) continue; const s = L.slotOf(l.bid);
-      if (l.mask !== (s >= 0 ? s : 9)) out.push([2, `a luz de uma chama de dentro do prédio #${l.bid} com a máscara de outro volume (${l.mask} ≠ ${s})`]); }
+      if (l.mask !== (s >= 0 ? s : 9)) out.push([2, `a luz de uma chama de dentro do prédio #${l.bid} com a máscara de outro volume (${l.mask} ≠ ${s})`]);
+      if (l.vista >= 0 && L.vistaEm) { const v = L.vistaEm(l.vista), st = L.state(l.bid), f = st && (st.src || []).find(q => String(q.id) === String(l.key).slice(String(l.bid).length + 2)); if (v && f && v.ch && !v.ch.startsWith(`${f.x.toFixed(2)}/${f.z.toFixed(2)}/${f.lv}|`)) out.push([2, `a luz da chama ${l.key} do prédio #${l.bid} com a vista de outra (${v.ch})`]); } }
     return out;
   };
   QA.more.push(function (add) { for (const [sev, msg] of QA.luz()) add('luz', sev, msg); });

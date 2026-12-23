@@ -66,9 +66,11 @@
     // voxels along x, y, z, 1 / its voxel's height) · gxVolF[3]: (its fire's colour × strength now r, g, b; the share the baked
     // fill carries) · gxVolK: (any volume on, the sun's picture of the shadows on, how far along its normal a face reads [m], the
     // sky's gain inside) · gxLamp[8]: each point light of the scene, in three.js's own order — (the slot of the inside it burns in,
-    // -1 the open air; whether it has its picture of the shadows; -; -): FX3D sets them
+    // -1 the open air; whether it has its picture of the shadows; the slot of the room it goes out of; whether it has its sight) · gxLampV[8]: that
+    // sight — the share of the flame each place of its storey sees, a row of gxVol: G.Luz3D.vistaDe, D-1197 —, the world's x, z of its window's
+    // corner, the heights its storey goes from and to: FX3D sets them both
     gxVol: { value: null }, gxVolD: { value: null }, gxVolA: { value: new Float32Array(12) }, gxVolB: { value: new Float32Array(12) }, gxVolF: { value: new Float32Array(12) },
-    gxVolK: v4(0, 0, 0.22, 3), gxLamp: { value: new Float32Array(32).fill(-1) } };
+    gxVolK: v4(0, 0, 0.22, 3), gxLamp: { value: new Float32Array(32).fill(-1) }, gxLampV: { value: new Float32Array(32) } };
   R3.GX = GX;
   // the pieces of shader of the air of each place, for every material that is lit or lies in the air — declared once whichever
   // piece comes first: gxMapUV (a point of the land to the maps), gxCloud (the clouds' stuff over a point of their plane),
@@ -109,12 +111,14 @@ void gxLightAt( vec3 wp, out float ks, out vec3 sk ) {
   // its normal into the room it faces (so a wall's inner face reads its room, never the street behind it): in, how much it is in
   // a room (0 the open air); v the sky, the fire, the light thrown back (their roots), d where the fire's light comes from and how
   // much from one side; s the slot. gxLampK: how much of a point light reaches a point — a light of the open air reaches a room
-  // only through its openings, the light of a room never the street nor another building, nor, without its picture of the
-  // shadows, past the walls its fire does not pass
+  // only through its openings, the light of a room never the street nor another building, nor past the walls and the shut doors of
+  // its own (gxVista: the share of that very flame the place sees, read at its cell of the plan and the three round it, the masonry left
+  // out — L-2586); one with its picture of the shadows has its shades from it, and from the sight only that no seam between two boxes
+  // of a wall lets a thread of it by
   const GXVOL = `#ifndef GX_VOL
 #define GX_VOL
 uniform sampler3D gxVol; uniform sampler3D gxVolD;
-uniform vec4 gxVolA[ 3 ]; uniform vec4 gxVolB[ 3 ]; uniform vec4 gxVolF[ 3 ]; uniform vec4 gxVolK; uniform vec4 gxLamp[ 8 ];
+uniform vec4 gxVolA[ 3 ]; uniform vec4 gxVolB[ 3 ]; uniform vec4 gxVolF[ 3 ]; uniform vec4 gxVolK; uniform vec4 gxLamp[ 8 ]; uniform vec4 gxLampV[ 8 ];
 float gxVolAt( vec3 wp, vec3 nW, out vec4 v, out vec4 d, out float s ) {
 	v = vec4( 1.0, 0.0, 0.0, 0.0 ); d = vec4( 0.5, 0.5, 0.5, 0.0 ); s = - 1.0;
 	if ( gxVolK.x < 0.5 ) return 0.0;
@@ -124,16 +128,32 @@ float gxVolAt( vec3 wp, vec3 nW, out vec4 v, out vec4 d, out float s ) {
 		if ( B.x < 0.5 ) continue;
 		vec3 p = ( q - A.xyz ) * vec3( A.w, B.w, A.w );
 		if ( p.x < 0.0 || p.y < 0.0 || p.z < 0.0 || p.x > B.x || p.y > B.y || p.z > B.z ) continue;
-		vec3 u = ( clamp( p, vec3( 0.5 ), B.xyz - 0.5 ) + vec3( 0.0, 0.0, float( k ) * 64.0 ) ) / vec3( 64.0, 32.0, 192.0 );
-		v = texture( gxVol, u ); d = texture( gxVolD, u ); s = float( k );
+		vec3 u = clamp( p, vec3( 0.5 ), B.xyz - 0.5 ) + vec3( 0.0, 0.0, float( k ) * 64.0 );
+		v = texture( gxVol, u / vec3( 64.0, 40.0, 192.0 ) ); d = texture( gxVolD, u / vec3( 64.0, 32.0, 192.0 ) ); s = float( k );
 		return v.a;
 	}
 	return 0.0;
 }
-float gxLampK( vec4 lp, float inn, float s, float outv, float fire ) {
+float gxVista( int i, vec3 wp, vec3 nW, float outro ) {
+#ifdef GX_NOVOL
+	return outro;
+#else
+	vec4 V = gxLampV[ i ]; float y = wp.y + nW.y * 0.1; if ( y < V.z ) return 0.0;
+	vec2 p = ( wp.xz + nW.xz * gxVolK.z - V.xy ) * 4.0 - 0.5; vec2 b = floor( p ); vec2 f = p - b; float s = 0.0; float w = 0.0;
+	for ( int k = 0; k < 4; k ++ ) {
+		ivec2 o = ivec2( k & 1, k >> 1 ); ivec2 c = ivec2( b ) + o; if ( c.x < 0 || c.y < 0 || c.x > 127 || c.y > 127 ) continue;
+		vec4 T = texelFetch( gxVol, ivec3( c.x >> 1, 32 + i, c.y >> 1 ), 0 ); float t = floor( T[ ( c.x & 1 ) + 2 * ( c.y & 1 ) ] * 255.0 + 0.5 ); if ( t < 0.5 ) continue;
+		float a = step( 127.5, t ); t -= a * 128.0; float g = ( o.x == 1 ? f.x : 1.0 - f.x ) * ( o.y == 1 ? f.y : 1.0 - f.y ) + 1e-3; w += g; s += g * ( t - 1.0 ) / 126.0 * ( y > V.w ? a : 1.0 );
+	}
+	return w > 0.02 ? s / w : outro;
+#endif
+}
+float gxLampK( vec4 lp, float inn, float s, float outv, float fire, int i, vec3 wp, vec3 nW ) {
 	if ( lp.x < - 0.5 ) return lp.z > - 0.5 && abs( s - lp.z ) < 0.5 ? 1.0 - inn : outv;
 	if ( abs( s - lp.x ) > 0.5 ) return 0.0;
-	return inn * ( lp.y > 0.5 ? 1.0 : clamp( fire * 4.0, 0.0, 1.0 ) );
+	float v = lp.y > 0.5 ? 1.0 : clamp( fire * 4.0, 0.0, 1.0 );
+	if ( lp.w > 0.5 ) { v = gxVista( i, wp, nW, v ); if ( lp.y > 0.5 ) v = smoothstep( 0.0, 0.4, v ); }
+	return inn * v;
 }
 #endif`;
   // (the haze of the horizon in a direction: shared by the sky's dome and the air in front of everything, so the far land
@@ -297,7 +317,7 @@ IncidentLight directLight;`);
     // (in a noble hall — the define NOBRE of its material, js/nobre3d.js — a flame is as wide as its basin, not a point: a column two feet
     // from a brazier is lit, not burnt white —, and the light it throws has a shoulder: twice as near is brighter, never past what the eye
     // still reads as marble — L-2598)
-    rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g );\n\t\t#ifdef NOBRE\n\t\t{ vec3 nbL = pointLight.position - geometryPosition; float nbD = dot( nbL, nbL ); directLight.color *= nbD / ( nbD + 0.8 ); float nbM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + nbM * nbM * 0.3 ); }\n\t\t#endif');
+    rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g, UNROLLED_LOOP_INDEX, gxWP, gxNW );\n\t\t#ifdef NOBRE\n\t\t{ vec3 nbL = pointLight.position - geometryPosition; float nbD = dot( nbL, nbL ); directLight.color *= nbD / ( nbD + 0.8 ); float nbM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + nbM * nbM * 0.3 ); }\n\t\t#endif');
     rep('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= gxKS;');
     // (what lights a ceiling is the room's own floor, lit by the same openings — not the land out of doors, whose bounce is the sun's on the
     // ground and dies with the afternoon: from two o'clock on every ceiling went black under a hall still full of day. A noble floor, of

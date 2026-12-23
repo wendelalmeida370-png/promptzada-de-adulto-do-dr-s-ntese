@@ -29,6 +29,11 @@
 //  l14 a sala que as próprias paredes iluminam (L-2634): assada com e sem essa luz, em cada planta — a sala sem abertura nenhuma igual, byte a
 //      byte; a que tem janelas nunca mais escura, e a luz a mais nunca além do teto dela (L.SALA); a que já era clara, igual no meio; e, nos
 //      palácios da vitrine, a sala do conselho de janelas pequenas ao menos meia vez mais clara sobre a mesa
+//  l15 a vista de cada chama (D-1197, L-2586): o que cada casa da planta vê de cada uma, com todas acesas — com as portas fechadas, nada nos
+//      cômodos que um vão aberto não liga ao dela; no próprio cômodo, inteira onde a reta até ela é livre; a porta aberta deixa-a passar, e só
+//      por ela; no salão alto, também acima do andar de cima, e a lamparina de cima nunca no salão atrás da parede; pura e de poucos milésimos
+//  l16 as paredes devolvem a luz das chamas (L-2539): o quarto que tem uma, claro por igual pelo que elas gastam — até o teto do FOGO_SALA —, também
+//      na face virada para longe dela; nada no cômodo que nenhum vão aberto liga a uma; o céu e o seu rebate, os de antes
 //   node qa/luz.js [mundo]        ONLY=l1,l2 …
 'use strict';
 const path = require('path');
@@ -69,8 +74,9 @@ if (want('l1')) {
 }
 
 if (want('l2')) {
-  // ---- l2: the light does not go through a wall
-  let n = 0, vox = 0; const leak = [], wall = [], dark = [];
+  // ---- l2: the light does not go through a wall (what comes straight from a flame; what the walls throw back goes round a corner and through
+  // an open way, and is the l16's)
+  let n = 0, vox = 0; const leak = [], wall = [], dark = [], FS0 = L.FOGO_SALA; L.FOGO_SALA = 0;
   for (const [b, p] of planned()) {
     const src = allFires(p); const v = L.bake(p, src, outerOpen(p)); if (!v) continue; n++; const g = p.grid; const tag = `${b.type}#${b.id}`;
     let out0 = 0, behind = 0;
@@ -87,6 +93,7 @@ if (want('l2')) {
     if (out0) leak.push(`${tag} (${out0})`); if (behind > 2) wall.push(`${tag} (${behind})`);
     // (a room with no opening to the open air is dark by day: its sky nothing — the bake's openings only)
   }
+  L.FOGO_SALA = FS0;
   ok('l2 a luz não vaza pela parede: nenhum fogo fora dos cômodos, nenhum voxel de cômodo com fogo atrás de uma parede inteira', n > 100 && !leak.length && !wall.length, `${n} prédios, ${vox} voxels${leak.length ? '; fora dos cômodos: ' + leak.slice(0, 5).join(', ') : ''}${wall.length ? '; atrás da parede: ' + wall.slice(0, 5).join(', ') : ''}`);
 }
 
@@ -261,6 +268,63 @@ if (want('l14')) {
     if (escuras < 3) bad.push(`só ${escuras} conselhos de janelas pequenas`);
     ok('l14 a sala que as próprias paredes iluminam', n > 20 && cegas > 0 && comJan > 40 && !bad.length, `${n} plantas: ${cegas} salas sem abertura (iguais), ${comJan} com (até +${maior.toFixed(2)}), ${claras} já claras (iguais no meio); sobre a mesa do conselho: ${cons.join(', ')}${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
   } finally { L.SALA = T0; }
+}
+
+// (the rooms of a plan an open way joins — a doorway with no leaf, a grating —, by the rooms on the two sides of each opening: the plan's own
+// holes, read here again. lados(h): those two rooms, the opening's middle and its wall's way; raiz(m): the same for all that are joined; janelas: a window between two
+// rooms joins them too — it has no glass, and lets the light of one into the other —, and a porch open to the sky joins none)
+const passa = k => k === 'vao' || k === 'grade';
+function juntas(p, janelas) {
+  const cs = p.grid.cs, quarto = (lv, x, z) => { const m = p.rooms.filter(q => q.lv === lv && x > q.r[0] && x < q.r[2] && z > q.r[1] && z < q.r[3]); return m.length ? m[0].id : -1; };
+  const lados = h => { const w = p.walls[h.wall], len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len, cx = w.a[0] + tx * h.at, cz = w.a[1] + tz * h.at, o = Math.max(w.t / 2, cs / 2) + 0.3; return [quarto(w.lv, cx - tz * o, cz + tx * o), quarto(w.lv, cx + tz * o, cz - tx * o), cx, cz, tx, tz]; };
+  const liga = new Map(p.rooms.map(m => [m.id, m.id])), raiz = q => { while (liga.get(q) !== q) q = liga.get(q); return q; };
+  for (const h of p.holes) { const d = h.door >= 0 ? p.doors[h.door] : null; if ((h.kind === 'janela' && !janelas) || (d && !passa(d.kind))) continue; const [a, c] = lados(h); if (a >= 0 && c >= 0 && !(janelas && p.rooms.some(m => m.open && (m.id === a || m.id === c)))) liga.set(raiz(a), raiz(c)); }
+  return { quarto, lados, raiz };
+}
+if (want('l15')) {
+  // ---- l15: what each flame sees (D-1197, L-2586)
+  M.pronto('vitrine'); const At = G.Atmos, a0 = [At.lit, At.fire, At.luzPeca]; At.lit = () => true; At.fire = () => 1; At.luzPeca = (b, k) => a0[2](b, k) || k;
+  let n = 0, fora = 0, dentro = 0, portas = 0, altos = 0, cima = 0; const bad = [], ts = [];
+  try {
+    const alvo = [...G.S.buildings.values()].filter(q => /palacio$|temple|taverna|casa_do_chefe/.test(q.type) && q.built).sort((a, c) => a.id - c.id);
+    for (const b of alvo) { const p = Sp.planNow(b); if (!p || !p.ok || !p.grid) continue; const g = p.grid, cs = g.cs, tag = `${b.type}#${b.id}`, soma = JSON.stringify(p.walls).length + ':' + JSON.stringify(p.items).length;
+      const { quarto, lados, raiz } = juntas(p), celula = (lv, x, z) => { const i = Math.floor(x / cs), j = Math.floor(z / cs); return !g.lv[lv] || i < 0 || j < 0 || i >= g.n || j >= g.n ? C.OUT : g.lv[lv][j * g.n + i]; };
+      for (const s of L.sources(b, p)) { const t0 = performance.now(), v = L.vista(p, s, new Set()); ts.push(performance.now() - t0); if (!v) { bad.push(`${tag} ${s.id}: sem vista`); continue; } n++; const r1 = quarto(s.lv, s.x, s.z), l = p.levels.find(q => q.lv === s.lv); if (r1 < 0) continue; const meu = raiz(r1);
+        if (L.vista(p, s, new Set()).d.some((q, i) => q !== v.d[i])) bad.push(`${tag} ${s.id}: duas vistas diferentes`);
+        for (const m of p.rooms) { if (m.lv !== s.lv) continue; const ele = raiz(m.id) === meu; let pior = 0, falta = 0, livres = 0;
+          for (let x = m.r[0] + 0.15; x < m.r[2] - 0.1; x += 0.5) for (let z = m.r[1] + 0.15; z < m.r[3] - 0.1; z += 0.5) { const q = L.viu(v, x, l.y + 1, z); if (!ele) { pior = Math.max(pior, q || 0); continue; } if (m.id !== r1 || Math.hypot(x - s.x, z - s.z) > 15) continue;
+            // (a straight line with nothing solid within a cell of it)
+            const reta = cellsOn(g, x, z, s.x, s.z); const pe = Math.min(3, reta.length); if (reta.slice(0, reta.length - pe).some(([i, j]) => { for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const k = celula(s.lv, (i + a + 0.5) * cs, (j + c + 0.5) * cs); if (k !== C.FLOOR && k !== C.LOW && k !== C.STAIR) return true; } return false; })) continue; livres++; if (!(q > 0.6)) falta++; }
+          if (!ele) { fora++; if (pior > 0) bad.push(`${tag} ${s.id}: ${pior.toFixed(2)} no ${m.fn} fechado`); } else if (m.id === r1) { dentro += livres; if (falta) bad.push(`${tag} ${s.id}: ${falta} de ${livres} lugares à vista sem ela`); } }
+        // (the leaf of its room open: the light on the other side, before the opening, and none in the rooms past the next shut ones)
+        for (const h of p.holes) { const d = h.door >= 0 ? p.doors[h.door] : null, w = p.walls[h.wall]; if (!d || passa(d.kind) || w.lv !== s.lv || w.ring) continue; const [a, c, cx, cz, tx, tz] = lados(h); if ((a !== r1 && c !== r1) || a < 0 || c < 0) continue; const k = (cx - s.x) * -tz + (cz - s.z) * tx, dist = Math.hypot(cx - s.x, cz - s.z); if (Math.abs(k) < dist * 0.5 || dist > 9) continue;
+          if (cellsOn(g, cx, cz, s.x, s.z).slice(3, -3).some(([i, j]) => { const q = g.lv[s.lv][j * g.n + i]; return q === C.WALL || q === C.SOLID; })) continue; const u = L.vista(p, s, new Set([d.id])), e = (w.t / 2 + 0.7) / dist, x = cx + (cx - s.x) * e, z = cz + (cz - s.z) * e, q = L.viu(u, x, l.y + 1, z), q0 = L.viu(v, x, l.y + 1, z); if (q === null) continue; portas++; if (!(q > 0.35) || q0 > 0) bad.push(`${tag} ${s.id}: pela porta ${d.id} aberta ${q.toFixed(2)}, fechada ${q0}`); }
+        // (the hall as high as two storeys: its lamps up to its ceiling, the lamps upstairs never in it)
+        const cel = p.levels.find(q => q.lv === s.lv + 1); if (cel) { const m = p.rooms.find(q => q.id === r1), x = (m.r[0] + m.r[2]) / 2, z = (m.r[1] + m.r[3]) / 2; if (celula(cel.lv, x, z) === C.VOID && L.viu(v, x, l.y + 1, z) > 0.9) { altos++; if (!(L.viu(v, x, cel.y + 1, z) > 0.9)) bad.push(`${tag} ${s.id}: some no alto do salão`); } else if (celula(cel.lv, x, z) === C.FLOOR && L.viu(v, x, cel.y + 1, z) > 0) bad.push(`${tag} ${s.id}: atravessa o piso de cima`); }
+        if (s.lv > 0 && /palacio$/.test(b.type)) for (const m of p.rooms.filter(q => q.lv === 0 && /trono|conselho/.test(q.fn))) { cima++; for (const f of [0.15, 0.5, 0.85]) { const q = L.viu(v, m.r[0] + (m.r[2] - m.r[0]) * f, l.y + 1, m.r[3] - 0.3); if (q > 0) bad.push(`${tag} ${s.id}: a de cima no ${m.fn}, ${q.toFixed(2)}`); } } }
+      if (soma !== JSON.stringify(p.walls).length + ':' + JSON.stringify(p.items).length) bad.push(`${tag}: a planta mudou`); }
+  } finally { [At.lit, At.fire, At.luzPeca] = a0; }
+  const med = ts.slice().sort((a, c) => a - c)[ts.length >> 1] || 0;
+  ok('l15 a vista de cada chama: a do seu cômodo, nunca através da parede nem da porta fechada', n > 60 && fora > 100 && dentro > 1000 && portas > 5 && altos > 5 && cima > 5 && med < 12 && !bad.length, `${n} chamas (${med.toFixed(1)} ms cada): ${fora} cômodos fechados às escuras, ${dentro} lugares à vista, ${portas} portas abertas, ${altos} no alto de um salão, ${cima} de cima fora dele${bad.length ? ` — ${bad.length}: ` + bad.slice(0, 8).join('; ') : ''}`);
+}
+
+if (want('l16')) {
+  // ---- l16: a room's flames' light, thrown back by its walls (L-2539)
+  M.pronto('vitrine'); const At = G.Atmos, a0 = [At.lit, At.fire, At.luzPeca], T0 = L.FOGO_SALA; At.lit = () => true; At.fire = () => 1; At.luzPeca = (b, k) => a0[2](b, k) || k;
+  let n = 0, com = 0, sem = 0, emp = 0, teto = 0, maior = 0; const bad = [], vistos = new Set();
+  try {
+    for (const b of [...G.S.buildings.values()].filter(q => q.built).sort((a, c) => a.id - c.id)) { const k0 = b.type + (b.style || ''); if (vistos.has(k0)) continue; const p = Sp.planNow(b); if (!p || !p.ok || !p.grid) continue; const src = L.sources(b, p); if (!src.length) continue; vistos.add(k0);
+      L.FOGO_SALA = 0; const v0 = L.bake(p, src, new Set()); L.FOGO_SALA = T0; const v1 = L.bake(p, src, new Set()); if (!v0 || !v1) continue; n++; const tag = `${b.type}#${b.id}`, R = L.salas(p, null, new Set(), src);
+      let ceu = 0; for (let i = 0; i < v0.d1.length; i += 4) if (v0.d1[i] !== v1.d1[i] || v0.d1[i + 2] !== v1.d1[i + 2] || v0.d1[i + 3] !== v1.d1[i + 3]) ceu++; if (ceu) bad.push(`${tag}: o céu mudou em ${ceu} pontos`);
+      const J = juntas(p, 1), acesas = new Set(src.map(s => { for (const d of [[0, 0], [0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]]) { const q = J.quarto(s.lv, s.x + d[0], s.z + d[1]); if (q >= 0) return J.raiz(q); } return -1; })), iso = (v, x, y, z) => { const i = Math.floor(x / v.vs), j = Math.floor((y - v.org[1]) / v.vy), k = Math.floor(z / v.vs), o = ((k * v.ny + j) * v.nx + i) * 4; return (1 - v.d2[o + 3] / 255) * (v.d1[o + 1] / 255) ** 2 * 3; };
+      for (const m of p.rooms) { const q = R.find(z => z.r === m.r && z.lv === m.lv), l = p.levels.find(z => z.lv === m.lv); if (!q || !l || m.circ) continue; const kf = Math.min(T0, q.kf), r = m.r; let menor = 9, mais = 0, costas = 9, pts = 0;
+        for (let x = r[0] + 0.4; x < r[2] - 0.35; x += 0.5) for (let z = r[1] + 0.4; z < r[3] - 0.35; z += 0.5) { const A = L.sample(v0, x, l.y + 1, z), B = L.sample(v1, x, l.y + 1, z), i = Math.floor((Math.floor(x / v0.vs) + 0.5) * v0.vs / p.grid.cs), j = Math.floor((Math.floor(z / v0.vs) + 0.5) * v0.vs / p.grid.cs), c = p.grid.lv[m.lv][j * p.grid.n + i]; if (!A || !B || A.dentro < 0.99 || (c !== C.FLOOR && c !== C.LOW && c !== C.SOLID) || p.rooms.some(w => w !== m && w.lv === m.lv && x > w.r[0] - 0.3 && x < w.r[2] + 0.3 && z > w.r[1] - 0.3 && z < w.r[3] + 0.3)) continue; pts++; const d = B.fogo - A.fogo, passo = 6 * Math.sqrt(B.fogo / 3) / 255 + 0.0002; /* (a byte's step at that light) */ menor = Math.min(menor, d + passo); mais = Math.max(mais, d - passo); costas = Math.min(costas, iso(v1, x, l.y + 1, z)); }
+        if (!pts) continue; maior = Math.max(maior, mais);
+        if (!acesas.has(J.raiz(m.id))) { sem++; if (kf > 1e-4 || mais > 0.002) bad.push(`${tag} ${m.fn}${m.lv}: sem chama, ganhou ${mais.toFixed(3)}`); continue; }
+        const dela = src.some(s => s.lv === m.lv && s.x > r[0] && s.x < r[2] && s.z > r[1] && s.z < r[3]); if (dela ? kf < 0.004 : !(kf > 0)) bad.push(`${tag} ${m.fn}${m.lv}: com chama ${dela ? 'nela' : 'no vão ao lado'}, só ${kf.toFixed(4)}`); /* (two rooms away from a flame it is next to nothing, and still not nothing) */ if (dela) com++; else emp++; if (q.kf > T0) teto++;
+        if (mais > kf + 0.001) bad.push(`${tag} ${m.fn}${m.lv}: ganhou ${mais.toFixed(3)}, mais que ${kf.toFixed(3)}`); if (menor < kf - 0.001) bad.push(`${tag} ${m.fn}${m.lv}: um canto só ganhou ${menor.toFixed(3)} de ${kf.toFixed(3)}`); if (costas < kf * 0.7 - 0.004) bad.push(`${tag} ${m.fn}${m.lv}: de costas para a chama, ${costas.toFixed(3)} de ${kf.toFixed(3)}`); } }
+  } finally { [At.lit, At.fire, At.luzPeca] = a0; L.FOGO_SALA = T0; }
+  ok('l16 as paredes devolvem a luz das chamas', n > 15 && com > 30 && sem > 10 && !bad.length, `${n} plantas: ${com} salas com chama (até +${maior.toFixed(3)}, ${teto} no teto), ${emp} com a de um vão aberto, ${sem} sem nenhuma (iguais)${bad.length ? ` — ${bad.length}: ` + bad.slice(0, 8).join('; ') : ''}`);
 }
 
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU'); process.exit(fails.length ? 1 : 0);

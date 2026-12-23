@@ -1985,8 +1985,8 @@ for (const f of files) { if (f === 'movel3d.js' || MOVELIB.test(f)) continue; (s
   if (!/L === av\.look && G\.Cam3D && G\.Cam3D\.bodyFade \? G\.Cam3D\.bodyFade\(\) : 0;/.test(b3) || !/< uFade \* 0\.85\) discard;/.test(b3)) fails.push('a trama do corpo só se vê (D-736): o body3d.js não põe o corpo do jogador em trama pelo C3.bodyFade'); }
 // 250. "a luz de dentro é de dentro" (D-700, D-701): os volumes da luz de dentro, as suas caixas e o fogo de cada um — as uniformes
 // gxVol, gxVolD, gxVolA, gxVolB, gxVolF, gxVolK — só o luz3d.js escreve; a máscara de cada luz de verdade (gxLamp: o prédio de dentro
-// em que a chama arde, ou o ar de fora) só o fx3d.js; o ceu3d.js só as declara e as lê
-{ const VOL = /\bgxVol[ABFKD]?\.value\b/, LAMP = /\bgxLamp\.value\b/;
+// em que a chama arde, ou o ar de fora; gxLampV: onde fica a vista dela, D-1197) só o fx3d.js; o ceu3d.js só as declara e as lê
+{ const VOL = /\bgxVol[ABFKD]?\.value\b/, LAMP = /\bgxLampV?\.value\b/;
   for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l); if (f === 'ceu3d.js') return;
     if (VOL.test(c) && f !== 'luz3d.js') fails.push(`a luz de dentro é de dentro: ${f}:${k + 1} mexe nos volumes da luz de dentro (só o luz3d.js, D-700): ${l.trim().slice(0, 100)}`);
     if (LAMP.test(c) && f !== 'fx3d.js') fails.push(`a luz de dentro é de dentro: ${f}:${k + 1} mexe na máscara das luzes (só o fx3d.js, D-701): ${l.trim().slice(0, 100)}`); }); }
@@ -2003,11 +2003,13 @@ for (const f of files) { if (f === 'movel3d.js' || MOVELIB.test(f)) continue; (s
     if (/\bG\.S\.\w+(\.\w+|\[[^\]]+\])*\s*=[^=]/.test(c) || /\b(b|p|it|o\.b|o\.p)\.\w+\s*=[^=]/.test(c)) fails.push(`o volume de luz é puro: luz3d.js:${k + 1} escreve no mundo (D-700): ${l.trim().slice(0, 100)}`); });
   const lz = (src['luz3d.js'] || []).join('\n'); const i = lz.indexOf('L.job = function'), j = lz.indexOf('\n  L.bake = function', i); const f = i < 0 ? '' : lz.slice(i, j);
   if (/Date\.now|performance\.now/.test(f.replace(/now\(\)/g, ''))) fails.push('o volume de luz é puro: o assado lê um relógio (só o orçamento do passo o mede, por now(): D-700)'); }
-// 253. "nenhuma luz vaza" (D-701): no ceu3d.js cada luz de verdade passa pela máscara da luz de dentro (gxLampK no laço das luzes
-// pontuais), a luz pintada das chamas de fora entra num cômodo só pelas aberturas (gxOut), e o fx3d.js não pinta as chamas de dentro
-// na luz pintada (a delas é a do volume)
+// 253. "nenhuma luz vaza" (D-701, D-1197): no ceu3d.js cada luz de verdade passa pela máscara da luz de dentro (gxLampK no laço das luzes
+// pontuais) e, sob um teto, pela vista da própria chama (gxVista: o que cada casa da planta vê dela, com a parede e a folha fechada no
+// meio — nunca «há algum fogo aqui?», L-2586), que o fx3d.js pede ao G.Luz3D.vistaDe; a luz pintada das chamas de fora entra num cômodo
+// só pelas aberturas (gxOut), e o fx3d.js não pinta as chamas de dentro na luz pintada (a delas é a do volume)
 { const ce = (src['ceu3d.js'] || []).join('\n'), fx = (src['fx3d.js'] || []).join('\n');
-  if (!/directLight\.color \*= gxLampK\( gxLamp\[ i \], gxIn, gxVS, gxOut, gxV\.g \);/.test(ce)) fails.push('nenhuma luz vaza: as luzes pontuais sem a máscara da luz de dentro (gxLampK, D-701)');
+  if (!/directLight\.color \*= gxLampK\( gxLamp\[ i \], gxIn, gxVS, gxOut, gxV\.g, UNROLLED_LOOP_INDEX, gxWP, gxNW \);/.test(ce)) fails.push('nenhuma luz vaza: as luzes pontuais sem a máscara da luz de dentro (gxLampK, D-701)');
+  if (!/if \( lp\.w > 0\.5 \) \{ v = gxVista\( i, wp, nW, v \);/.test(ce) || !/Lz\.vistaDe\(k, u\.bid, u\.key\)/.test(fx)) fails.push('nenhuma luz vaza: a luz de uma chama de dentro sem a vista dela (gxVista, G.Luz3D.vistaDe, D-1197)');
   if (!/\/ \( 1\.0 \+ lmD \* 0\.45 \) \* gxOut;/.test(ce)) fails.push('nenhuma luz vaza: a luz pintada das chamas entra nos cômodos sem passar pelas aberturas (gxOut, D-701)');
   if (!/if \(q\[9\]\) continue; \/\/ \(a flame of an inside/.test(fx)) fails.push('nenhuma luz vaza: o fx3d.js pinta as chamas de dentro na luz pintada (D-701)'); }
 // 254. "a janela da Antiguidade" (D-704, D-652): a janela é uma abertura, sem vidro — o que se vê nela de fora é o escuro do cômodo

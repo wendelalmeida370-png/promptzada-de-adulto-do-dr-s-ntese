@@ -66,7 +66,7 @@
     const metal = kind === 'aparo' || kind === 'bloqueio'; const n = kind === 'aparo' ? 16 : metal ? 9 : 7;
     for (let k = 0; k < n; k++) {
       const a = G.vrr(0, Math.PI * 2), s = G.vrr(1.2, metal ? 4.5 : 2.4);
-      if (metal) G.FX3D.spawn({ x: X, y: Y, z: Z, vx: Math.cos(a) * s, vy: G.vrr(0.5, 3), vz: Math.sin(a) * s, life: G.vrr(0.12, 0.3), s0: 0.06, s1: 0.01, c: [1, G.vrr(0.8, 0.95), 0.55], a: 1, sh: 0, drag: 2, grav: 6 }, true);
+      if (metal) G.FX3D.spawn({ x: X, y: Y, z: Z, vx: Math.cos(a) * s, vy: G.vrr(0.5, 3), vz: Math.sin(a) * s, life: G.vrr(0.12, 0.3), s0: 0.06, s1: 0.01, c: [1, G.vrr(0.8, 0.95), 0.55], a: 1, sh: 4, drag: 2, grav: 6 }, true);
       else G.FX3D.spawn({ x: X, y: Y - 0.1, z: Z, vx: Math.cos(a) * s * 0.6, vy: G.vrr(0.3, 1.6), vz: Math.sin(a) * s * 0.6, life: G.vrr(0.35, 0.6), s0: 0.05, s1: 0.03, c: [0.45, 0.05, 0.06], a: 0.9, sh: 1, drag: 1, grav: 9 }, false);
     }
     if (kind === 'aparo' || kind === 'acerto') G.FX3D.spawn({ x: X, y: Y, z: Z, life: 0.09, s0: kind === 'aparo' ? 0.7 : 0.45, s1: 0.1, c: [1, 0.95, 0.8], a: 0.9, sh: 0 }, true);
