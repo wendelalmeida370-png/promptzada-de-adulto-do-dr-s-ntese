@@ -67,7 +67,7 @@
   const aguia = (S, K, F, u, y, d) => K.modelo('aguia', { p: em(F, u, y + 0.05 * d / 1.23, 0.045), ry: giro(F), k: [d / 1.23, d / 1.23, y - d / 2 < 2.65 ? Math.min(d / 1.23, 0.4) : d / 1.23], corte: 'olho' });
   // (the niche on its corbels, over where a body walks, and in it the Victory or the trophy)
   function nicho(S, K, k, u, qual, y1) {
-    const F = S.lados[k], ry = giro(F), e = Math.min(0.86, (y1 - 2.42 - 0.1) / 3.2), y = 2.42; if (e < 0.6 || !K.modelo('nicho', { p: em(F, u, y, 0.036), ry, k: e, corte: 'olho' })) return; const s = 0.80 * e;
+    const F = S.lados[k], ry = giro(F), e = Math.min(0.86, (y1 - 2.57 - 0.08) / 3.2), y = 2.57; if (e < 0.55 || !K.modelo('nicho', { p: em(F, u, y, 0.036), ry, k: e, corte: 'olho' })) return; const s = 0.80 * e;
     K.modelo(qual ? 'estatua-trofeu' : 'estatua-vitoria', { p: em(F, u, y + 0.422 * e, 0.036 + (qual ? 0.215 : 0.235) * e), ry, k: [s, s, s * 0.6], corte: 'olho' });
   }
   // (the pilaster of the candelabrum, standing on the dado; its picture never out of its shape)
