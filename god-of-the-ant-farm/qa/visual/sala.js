@@ -7,7 +7,8 @@
 //   v6 a vida: a troca num quadro só, as peças que a receita desenha fora da mobília, tudo devolvido; v7 a sala sem receita como antes; a
 //   receita que quebra é contada e o interior fica; v8 cada porta do kit sozinha; v9 as folhas nobres das portas (D-1283): em todo vão de porta
 //   das salas, no lugar da tábua, do tamanho do vão, a grande em duas, virando com a porta do mundo, e a tábua de volta ao largar; v10 a arte
-//   nobre é do poder e do culto: o armazém, a tecelagem, a taverna e a casa do mesmo povo ficam como eram (L-2626)
+//   nobre é do poder e do culto: o armazém, a tecelagem, a taverna e a casa do mesmo povo ficam como eram (L-2626); v11 o vão de cada porta e de cada janela, pela
+//   espessura da parede, é da pedra da sala — os lados, a verga, o peitoril, a soleira —, nunca o reboco da casca (L-2637)
 const fs = require('fs'), path = require('path'); process.chdir(path.join(__dirname, '..', '..'));
 const T = require('./tres-node.js'); const { G, M, THREE } = T.load({ extra: [] }); const Sa = G.Sala3D, N = G.Nobre3D, Sp = G.Space;
 const POVO = process.env.POVO || 'grego', WORLD = process.env.WORLD || 'mega', ID = +(process.env.ID || (POVO === "egipcio" ? 10609 : 29159)); const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null; const quer = k => !ONLY || ONLY.has(k);
@@ -133,6 +134,18 @@ if (quer('v7')) { const outro = [...S0.buildings.values()].find(q => q.built && 
     { const o2 = { b, p: Object.assign({}, o.p, { rooms: o.p.rooms.filter(m => m.fn === 'trono') }), grp: new THREE.Group(), lod: 0 }; for (let k = 0; Sa.due(o2) && k < 40; k++) Sa.make(o2); ok('v7', !o2.sala && !o2.salaN && !Sa.due(o2), 'a única sala com receita quebrada: o interior de antes, e não se tenta de novo'); Sa.drop(o2); G.modErr.Sala3D -= 1; } } finally { console.error = err; Sa.estilo(POVO, { trono: R }); } }
 // v10. the noble art is the houses' of power and of worship (L-2626): a store, a weaving house, a tavern, a dwelling of the same people — each with a
 // room of a name the palace's recipe knows — keep the inside they had, their own doors, and never send for the people's pack; and the palace is dressed
+// v11. looked at from the room, the inside of every opening — its sides, its head, its sill or its threshold, as deep as the room answers for — is the
+// noble room's; and the same looks with no lining meet the bare wall (the control)
+if (quer('v11')) { const R = new THREE.Raycaster(), O = new THREE.Vector3(), D = new THREE.Vector3(); const olha = (S, ob) => { const g = []; for (const c of ob.grp.children) if (c.isMesh && !c.isInstancedMesh) { const m = new THREE.Mesh(c.geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.updateMatrixWorld(); g.push(m); }
+    let n = 0, nus = 0, onde = ''; for (const F of Object.values(S.lados)) { if (F.aberto) continue; const P = (u, y, s) => [F.o[0] + F.u[0] * u + F.n[0] * s, y, F.o[1] + F.u[1] * u + F.n[1] * s];
+      for (const v of F.vaos) { if (!(v.fundo > 0.03)) continue; const porta = v.y0 < 0.01, um = (v.u0 + v.u1) / 2, ym = Math.min(v.y1 - 0.3, Math.max(v.y0 + 0.3, 1.65)); const alvos = [];
+        for (const s of [0.01, v.fundo * 0.35, v.fundo * 0.7, v.fundo - 0.02]) { for (const y of [v.y0 + 0.06, (v.y0 + v.y1) / 2, v.y1 - 0.06]) alvos.push([v.u0, y, -s, 1], [v.u1, y, -s, -1]); for (const u of [v.u0 + 0.05, um, v.u1 - 0.05]) { alvos.push([u, v.y1, -s, 0]); alvos.push([u, porta ? (v.rua ? 0.032 : 0.02) : v.y0, -s, 2]); } }
+        for (const [u, y, s, k] of alvos) { const e = P(k === 1 ? Math.min(F.len / 2 - 0.1, um + 0.5) : k === -1 ? Math.max(-F.len / 2 + 0.1, um - 0.5) : um, k === 0 ? Math.min(ym, v.y1 - 0.5) : k === 2 ? Math.max(ym, v.y0 + 0.6) : ym, 0.9), p = P(u, y, s); O.set(...e); D.set(p[0] - e[0], p[1] - e[1], p[2] - e[2]); const L = D.length(); D.divideScalar(L); R.set(O, D); R.far = L + 0.012; n++;
+          if (R.intersectObjects(g, false).length) continue; O.x += 0.0017; O.y += 0.0013; R.set(O, D); if (R.intersectObjects(g, false).length) continue; nus++; onde = `${F.lado} ${v.tipo} u ${u.toFixed(2)} y ${y.toFixed(2)} a ${(-s * 100).toFixed(0)} cm da face`; } } } return { n, nus, onde }; };
+  let n = 0, nus = 0; for (const { nome, S, ob } of salas) { const r = olha(S, ob); n += r.n; nus += r.nus; if (r.nus) ok('v11', false, `${nome}: ${r.nus} de ${r.n} olhadas no vão acham a parede crua (${r.onde})`); }
+  { const q = salas.find(k => Object.values(k.S.lados).some(F => !F.aberto && F.vaos.length)); const S = Sa.sala(q.S.b, q.S.p, q.S.m); for (const F of Object.values(S.lados)) for (const v of F.vaos) { v.antes = v.fundo; v.fundo = 0; } const ob = Sa.obra(POVO, S, { prova: 1 }); Sa.receita(POVO, S.m.fn)(S, ob.K); while (!ob.anda(4)); for (const F of Object.values(S.lados)) for (const v of F.vaos) v.fundo = v.antes; const r = olha(S, ob);
+    ok('v11', !nus && n > 40 && r.nus > r.n * 0.3, `o vão pela espessura da parede é da sala: ${n} olhadas em ${salas.length} salas, ${nus} na parede crua (sem o forro, na ${q.nome}: ${r.nus} de ${r.n})`); ob.larga(); } }
+
 if (quer('v10')) { const outros = new Map(); for (const q of S0.buildings.values()) { if (!q.built || !q.ip || Sa.CASAS.has(q.type)) continue; const p = Sp.planNow(q), t = q.type; if (p && p.rooms.some(m => Sa.receita(POVO, m.fn)) && !outros.has(t)) outros.set(t, [q, p]); }
   const quem = Sa.povoDe, want = N.want; let pediu = 0; Sa.povoDe = q => (outros.has(q.type) ? POVO : quem(q)); N.want = p => { pediu++; return want(p); };
   try { ok('v10', outros.size > 0, `prédios comuns com um cômodo de nome conhecido: ${[...outros].map(([t, [, p]]) => `${t} (${[...new Set(p.rooms.filter(m => Sa.receita(POVO, m.fn)).map(m => m.fn))].join(', ')})`).join(', ')}`);

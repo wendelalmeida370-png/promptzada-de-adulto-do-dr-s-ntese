@@ -123,6 +123,7 @@ justiça vista pelo povo (o justo, o cruel, o que favorece os ricos).
 
 ### 5.6 A guerra e a paz
 
+(Sobre a mesa do conselho, **o mapa de verdade** do reino — [`mapa.md`](mapa.md) §3 — é onde o general mostra o plano: a camada e a ferramenta dele já têm lugar.)
 Declarar a guerra (e a razão que se dá), **comandar o exército em pessoa** (a batalha com o corpo) ou mandar o general (que pode voltar
 herói demais), o cerco, a conquista e o que se faz com o vencido (o tributo, a anexação, a liberdade, o massacre), a paz, **o
 tratado**, a aliança, o tributo, o emissário, **o casamento real** (a filha do rei vizinho), o refém.

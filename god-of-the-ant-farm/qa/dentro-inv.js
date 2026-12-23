@@ -162,7 +162,7 @@
         // (the stuff of a light: the clay where the people has had the ware, the bronze and the iron where it has had them — D-1012)
         if (t.lmat === 'barro' && !W.barro) out.push([2, `${what} de barro onde o povo nunca teve a cerâmica (nada vem do nada)`, b.id]);
         if ((t.lmat === 'bronze' || t.lmat === 'ferro') && !G.Origem.matOK(fid, t.lmat, known)) out.push([2, `${what} de ${t.lmat} onde o povo não tem a arte e o metal (nada vem do nada)`, b.id]);
-        if (t.lit && !(W.luz && W.luz.acesa) && !(t.festa && W.festa && W.festa.acesa)) out.push([3, `${what} acesa sem ninguém acordado no escuro (${W.luz ? W.luz.why : 'nada para queimar'})`, b.id]);
+        if (t.lit && !(W.luz && W.luz.acesa) && !(t.festa && W.festa && W.festa.acesa) && !(t.conselho && W.conselho && At.lit(b))) out.push([3, `${what} acesa sem ninguém acordado no escuro (${W.luz ? W.luz.why : 'nada para queimar'})`, b.id]);
         // (a part of the feast's platter only of what the recipe spent; a die on a face of its own)
         if (/^comida-festa-/.test(t.k) && W.festa && W.festa.prato && JSON.stringify(t.de || []) !== JSON.stringify(W.festa.prato.de)) out.push([3, `${what}: as partes do prato da festa não são as que a receita gastou`, b.id]);
         if (t.k === 'dado' && !(t.face >= 0 && t.face <= 6)) out.push([3, `${what}: um dado sem a face que o mundo jogou`, b.id]);

@@ -843,6 +843,10 @@
     dono: b => { const T = G.Taverna; if (!T || !T.keeperOf) return undefined; const k = T.keeperOf(b); return k && k.home ? G.S.buildings.get(k.home) || null : null; },
   });
 
+  // ---- the palace of who governs: somebody awake in it (conselho), at whatever hour — the lights of the council's table are lit then in the
+  // dark, as every lamp, and by day too in a hall its windows leave dim (the drawing knows its plan), as the stands at its walls burn (D-1309)
+  At.withinRule('palacio', b => ({ conselho: At.lit(b) ? 1 : 0 }), { campos: { conselho: 0 } });
+
   // ------------------------------ in words (the proofs, the developer's panel) ------------------------------
   At.why = function (b) {
     const f = At.fire(b), w = At.wear(b), a = At.about(b);

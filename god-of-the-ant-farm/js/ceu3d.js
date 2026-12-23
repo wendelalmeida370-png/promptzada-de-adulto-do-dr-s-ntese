@@ -817,8 +817,11 @@ ${GXAIR}`;
   R3.LT = LT;
   let _sd = null, _md = null, _cf = null, shadowKey = '', shadowTick = 0; let lastVT = -1; let MU = null, MV = null, MQ = null, MAX = null; const MOON = {}; const DR = {}, SKY = { band: [0, 0, 0, 0], halo: [0, 0, 0, 0], shadow: [0, 0], under: [0, 0, 0] };
   // (the eye inside: how far it opens — EYE.k over the light where it is, never past max —, how fast going into the dark and out of it)
-  const EYE = Ce3.EYE = { k: 0.8, lo: 0.3, max: 2.0, dark: 1.1, light: 2.6, cur: 1, t: -1, at: null };
-  G.worldHooks.push(() => { EYE.cur = 1; EYE.t = -1; EYE.at = null; });
+  // (and a little more over a page: what fills the view close by — the map of the realm under its lamps, G.Passeio — asks for it every frame it
+  // is there, up to EYE.folha times; not asked, it is gone)
+  const EYE = Ce3.EYE = { k: 0.8, lo: 0.3, max: 2.0, folha: 1.35, perto: 0, dark: 1.1, light: 2.6, cur: 1, t: -1, at: null };
+  Ce3.sobreAFolha = () => { EYE.perto = 1; };
+  G.worldHooks.push(() => { EYE.cur = 1; EYE.t = -1; EYE.at = null; EYE.perto = 0; });
   // the light of the frame: G.Ceu's light of the hour given to the lights, the dome and the air; the sun's picture of the
   // shadows over the ground round the focus. Gives the light (G.Ceu.L) — the water and the others read it
   Ce3.light = function (focus) {
@@ -904,7 +907,7 @@ ${GXAIR}`;
     // the eye is, G.Luz3D: the sky that comes in, the light thrown back, the fire —, slower going into the dark than out of it, as
     // ours does; a jump of the eye is met at once. Only seen: the eye's own clock)
     { const cp = camera.position; const inn = G.Luz3D && G.Luz3D.at ? G.Luz3D.at(cp.x, cp.y, cp.z) : null; let want = 1;
-      if (inn && inn.dentro > 0.5) { const lvl = Math.min(1, inn.ceu * G.Luz3D.SKY_GAIN + inn.rebate) * L.dayL + Math.min(1, inn.fogo * 0.35); want = G.clamp(EYE.k / Math.max(EYE.lo, lvl), 1, EYE.max); }
+      if (inn && inn.dentro > 0.5) { const lvl = Math.min(1, inn.ceu * G.Luz3D.SKY_GAIN + inn.rebate) * L.dayL + Math.min(1, inn.fogo * 0.35); want = G.clamp(EYE.k / Math.max(EYE.lo, lvl), 1, EYE.max); if (EYE.perto) want *= 1 + (EYE.folha - 1) * (want - 1) / (EYE.max - 1); } EYE.perto = 0;
       const rdt = Math.max(0, Math.min(0.5, U.time.value - (EYE.t < 0 ? U.time.value : EYE.t))); EYE.t = U.time.value;
       const jump = EYE.at ? Math.hypot(cp.x - EYE.at[0], cp.y - EYE.at[1], cp.z - EYE.at[2]) : 1e9; EYE.at = [cp.x, cp.y, cp.z];
       EYE.cur = jump > 6 ? want : EYE.cur + (want - EYE.cur) * (1 - Math.exp(-rdt * (want > EYE.cur ? EYE.dark : EYE.light)));

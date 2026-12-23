@@ -30,6 +30,10 @@
 //   o15 o corpo sentado à mesa (L-1872): em assentos das tavernas, o olho girado em volta em duas inclinações — o corte do olho é
 //       só da casca (a regra 289: os móveis e a decoração num material sem ele, em trama nas caixas do olho); a peça em que o corpo
 //       senta, a mesa dela e o que está sobre a mesa nunca entram na trama (C3.keepBoxes); diz quantas peças ficaram em trama
+//   o16 a sala nobre (L-2635): no conselho de cada palácio da vitrine, o olho girado em volta junto de cada porta — com o olho na
+//       espessura de uma parede (as duas faces dela de costas para ele: não se desenham), o que sobraria dela no ar (os batentes das
+//       portas e das janelas até a verga, as molduras que saem da parede até 12 cm) está todo no corte, de canto a canto e até o teto; a
+//       folha aberta sai com o batente dela; e a parede ao lado fica inteira
 //   node qa/olho-dentro.js [mundo]          (padrão: o mundo pronto «metropole»; ONLY=o1,o4 roda só essas partes)
 const path = require('path');
 const M = require(path.join(__dirname, 'nodemundo.js'));
@@ -137,6 +141,11 @@ function mainRoom(b, p) {
 function placeIn(b, at, yaw) {
   const p = Sp.planNow(b); const v = grownUp(b); if (!v) return null; release(); fresh(v); v.inside = b.id; v.x = b.x + at[0] / TL; v.y = b.y + at[1] / TL;
   if (!take(v, yaw || 0)) return null; v.job = b.id; for (const d of p.doors) if (!d.outer) G.Possess.apply(w => In.useDoor(b, d.id, 'abrir', w)); frames(30, 'posto'); return Av.indoors() ? v : null;
+}
+// (in a palace, the hand of the tour: placeIn leaves the body by its door — T-2504)
+function pousaEm(b, at, lv) {
+  const v = grownUp(b); if (!v) return null; release(); fresh(v); if (!take(v, 0) || G.Possess.pousa({ b: b.id, x: at[0], z: at[1], lv }) !== true) return null;
+  Av.attach(v, 0); C3.attach(Av.pos(), 0); C3.dist = C3.OPT.dist = 4.8; frames(30, 'posto'); return Av.indoors() ? v : null;
 }
 // (the eye turned round the body standing still — all round, at three tilts, slowly as a hand turns it)
 function lookAround(tag) { for (const pitch of [0.26, 0.6, 1.0]) { C3.pitch = pitch; for (let k = 0; k < 96; k++) { C3.yaw += Math.PI * 2 / 96; frame(tag + '@' + pitch); } } C3.pitch = 0.26; }
@@ -296,7 +305,7 @@ if (want('o7')) {
 // ================================ o8: a vista da sala ================================
 if (want('o8')) {
   const res = []; let fine = true;
-  for (const t of ['taverna', 'house', 'paco']) { const b = built(t).find(q => { const pq = Sp.planNow(q), m = pq && pq.ok && mainRoom(q, pq); return m && placeIn(q, m.pts[0]); }); if (!b) continue; const p = Sp.planNow(b); const mr = mainRoom(b, p); // (the first of the type the body can be put in)
+  for (const t of ['taverna', 'house', 'paco', 'palacio', 'grande_palacio']) { if (res.length > 2) break; const b = built(t).find(q => { const pq = Sp.planNow(q), m = pq && pq.ok && mainRoom(q, pq); return m && (/palacio|paco/.test(t) ? pousaEm(q, m.pts[0], m.lv) : placeIn(q, m.pts[0])); }); if (!b) continue; const p = Sp.planNow(b); const mr = mainRoom(b, p); // (the first of the type the body can be put in)
     C3.yaw = 0.7; frames(150, 'antes'); const y0 = C3.yaw, p0 = C3.pitch, d0 = C3.last.cur; // (the eye settled at the shoulder: it comes out slowly, L-1140)
     watch(); const on = C3.vista(); frames(120, 'vista'); const l = C3.last; const R1 = unwatch();
     const o = C3.open(); const tilt = Math.atan2(l.pos[1] - l.at[1], Math.hypot(l.at[0] - l.pos[0], l.at[2] - l.pos[2])) * 180 / Math.PI;
@@ -431,6 +440,37 @@ if (want('o15')) {
   }
   ok('o15 o corpo sentado à mesa: a peça em que senta, a mesa e o que está sobre ela nunca em trama; o olho limpo', seats >= 6 && !badKeep && bad === 0,
     `${seats} assentos (${res.join(', ')}), ${frN} olhares · peças do corpo fora da guarda em ${badKeep}${firstBad ? ' — ' + firstBad : ''} · as outras peças em trama ${Math.round(100 * weave / Math.max(1, wN))}% dos olhares (o corte do olho só da casca: regra 289) · verificador ${bad}/${tot}${first.length ? ' — ' + first[0] : ''}`);
+}
+
+// ================================ o16: a sala nobre — nada da parede cortada fica no ar ================================
+if (want('o16')) {
+  M.pronto('vitrine'); const Sa0 = G.Sala3D; const mede = nobre => { G.Sala3D = { vestida: () => nobre }; let olhares = 0, dentro = 0, pts = 0, falta = 0, folhas = 0, solta = 0, vizinha = 0, vz = 0, alta = 0, trama = 0; let ex = '', ev = ''; const por = [];
+    for (const b of [...S().buildings.values()].filter(q => /palacio$/.test(q.type) && q.built).sort((a, c) => a.id - c.id)) {
+      const p = Sp.planNow(b), it = p && p.ok && p.items.find(q => q.kind === 'mesa-conselho'); if (!it) continue; const m = p.rooms.find(q => q.id === it.room), l = p.levels.find(q => q.lv === m.lv), r = m.r, X0 = b.x * TL, Z0 = b.y * TL, y0 = Sp.plinth(b).y0 + l.y, g = C3.CUT_NOBRE; let n0 = 0;
+      let H = l.h; for (const q of p.levels) if (q.y > l.y + 0.5 && q.area) for (const a of q.areas || [q.area]) if (a[0] < r[0] + 0.15 && a[1] < r[1] + 0.15 && a[2] > r[2] - 0.15 && a[3] > r[3] - 0.15) H = Math.min(H, q.y - (q.slab || 0) - l.y); // (the hall's own height)
+      const livres = []; for (let x = r[0] + 0.45; x < r[2] - 0.4; x += 0.2) for (let z = r[1] + 0.45; z < r[3] - 0.4; z += 0.2) if (In.walk(b, m.lv, x, z, 0.36)) livres.push([x, z]);
+      const v = grownUp(b); release(); fresh(v);
+      // (two corners and the middle of the hall, the body set down as the tour does)
+      for (const at of [livres[0], livres[livres.length >> 1], livres[livres.length - 1]]) { if (!take(v, 0) || G.Possess.pousa({ b: b.id, x: at[0], z: at[1], lv: m.lv }) !== true) continue; Av.attach(v, 0); C3.attach(Av.pos(), 0); C3.dist = C3.OPT.dist = 4.8;
+        for (let k = 0; k < 12; k++) { C3.yaw = k * Math.PI / 6 + 0.05; frames(14, 'conselho'); const E = C3.last.pos, C = C3.cutBoxes(), nela = (c, X, Y, Z) => X > c[0] && Y > c[1] && Z > c[2] && X < c[3] && Y < c[4] && Z < c[5], inn = (X, Y, Z) => C.some(c => nela(c, X, Y, Z)); olhares++;
+          const past = [[0, 0, 1], [0, 2, -1], [1, 1, 1], [1, 3, -1]].map(([e, i, s]) => ([X0, Z0][e] + r[i] - [E[0], E[2]][e]) * s > 0);
+          [[0, 0, 1], [0, 2, -1], [1, 1, 1], [1, 3, -1]].forEach(([e, i, s], lado) => { if (!past[lado]) return; const O = [X0, Z0], j = 1 - e, f = O[e] + r[i], u = [E[0], E[2]][j], u0 = O[j] + r[j], u1 = O[j] + r[j + 2]; if (u < u0 || u > u1) return;
+            const W = p.walls.filter(w => (w.lv || 0) === m.lv && Math.abs(w.a[e] - w.b[e]) < 0.02 && Math.abs(w.a[e] + s * w.t / 2 - r[i]) < 0.12 && Math.max(w.a[j], w.b[j]) > r[j] + 0.1 && Math.min(w.a[j], w.b[j]) < r[j + 2] - 0.1); const t = Math.max(0, ...W.map(w => w.t)); if (!(t > 0)) return; dentro++; n0++;
+            const P = (n, y, a) => { const q3 = [0, y, 0]; q3[e * 2] = f + s * n; q3[j * 2] = a; return q3; }; const teto = y0 + H - 0.1;
+            // (the reveals of its openings, at mid-wall, to their heads; its mouldings, a hand out of it, on both its faces)
+            for (const h of p.holes) { const w = W.find(q2 => p.walls[h.wall] === q2); if (!w) continue; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; for (const d of [-1, 1]) { const a = O[j] + w.a[j] + (w.b[j] - w.a[j]) * (h.at + d * h.w / 2) / L; if (a < u0 + g + 0.03 || a > u1 - g - 0.03) continue; for (const y of [0.3, 0.6, 0.95]) { const Y = y0 + (h.sill || 0) + h.h * y; if (Y > teto) continue; const c = P(-t / 2, Y, a); pts++; if (!inn(...c)) { falta++; if (!ex) ex = `${b.type}#${b.id}: o batente a ${r2(Y - y0)} m, a ${r2(Math.abs(a - u))} m do olho`; } } } }
+            for (let a = u0 + g + 0.05; a < u1 - g; a += 0.5) for (const y of [0.1, 0.95, 2.4, teto - y0]) for (const n of [0.11, -t - 0.11]) { const c = P(n, y0 + y, a); pts++; if (!inn(...c)) { falta++; if (!ex) ex = `${b.type}#${b.id}: a moldura a ${r2(y)} m, a ${r2(Math.abs(a - u))} m do olho`; } }
+            // (the walls beside it, their own mouldings and the painted face, up to the corner: whole — but where the line from the eye to the body passes)
+            const casca = C.filter(c => c.casca); for (const [a, dn, li] of [[u0, 1, e ? 0 : 2], [u1, -1, e ? 1 : 3]]) { if (past[li]) continue; for (const q of [0.01, 0.06, 0.12]) for (const n of [0.02, 0.15, -t - 0.02]) { const c = P(n, y0 + 1.2, a + dn * q); vz++; if (casca.some(z => nela(z, ...c))) { vizinha++; if (!ev) ev = `${b.type}#${b.id} a ${q} m do canto`; } } }
+            // (never into the ceiling over the hall; the weave of the furniture only by the boxes before these)
+            for (const c of casca) if (c[4] > y0 + H) alta++; if (C.findIndex(c => c.casca) >= 0 && C.slice(C.findIndex(c => c.casca)).some(c => !c.casca)) trama++;
+            // (an open leaf goes with its jamb)
+            for (const d of p.doors) { const w = p.walls[d.wall]; if (!W.includes(w)) continue; folhas++; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, a = O[j] + w.a[j] + (w.b[j] - w.a[j]) * (d.at - d.w / 2) / L; if (a > u0 + g && a < u1 - g && !inn(...P(-t / 2, y0 + 1, a))) solta++; } }); } }
+      por.push(`${b.type}/${b.style || 'classico'}#${b.id} ${n0}`); }
+    release(); return { olhares, dentro, pts, falta, vizinha, vz, ex, ev, por, folhas, solta, alta, trama }; };
+  const antes = mede(false), agora = mede(true); G.Sala3D = Sa0; if (!Sa0) delete G.Sala3D;
+  ok('o16 a sala nobre: a parede que o olho passou sai inteira, com o que há nela — nada fica no ar —, e a parede ao lado fica inteira', agora.dentro >= 60 && !agora.falta && !agora.vizinha && !agora.solta && !agora.alta && !agora.trama && antes.falta > 0,
+    `${agora.olhares} olhares, ${agora.dentro} paredes passadas (${agora.por.join(', ')}) · fora do corte ${agora.falta} de ${agora.pts} pontos dos batentes e das molduras${agora.ex ? ' — ' + agora.ex : ''} (sem a regra, ${antes.falta} de ${antes.pts}: ${antes.ex || '-'}) · a parede ao lado cortada em ${agora.vizinha} de ${agora.vz}${agora.ev ? ' — ' + agora.ev : ''} · folhas soltas ${agora.solta} de ${agora.folhas}, acima do teto ${agora.alta}, fora de ordem ${agora.trama}`);
 }
 
 const mod = Object.keys(G.modErr || {}); const er = M.erros(); ok('sem erro de módulo nem aviso no console', !mod.length && !er.console.length, mod.length ? mod.join(', ') : er.console.length ? er.console.slice(0, 2).join(' | ') : 'limpo');
