@@ -62,6 +62,7 @@ A terceira mão começou pelas doze faltas que a segunda crítica escreveu (nota
 48. **Os cinco com o pano solto, de lado e de frente.** O pano do gordo vai de um lado ao outro depois dele; a barra da criança cai do joelho em dobras; a saia da velha descansa na coxa da frente e a larga. Nada pede volta.
 49. **As doze fases dos cinco, de lado e de frente, na luz da entrega.** O movimento se lê; o retrato é que enganava: a lente curta girava os da ponta da fila (o da esquerda visto de frente, o da direita de costas), e as mãos da criança tocavam a figura vizinha. → Uma lente longa, mais espaço, o chão até a beira do quadro.
 50. **O filme de lado, 120 quadros, em tiras de 12 (o pulo, o gordo, o moço), ao lado do filme anterior.** O pulo sobe, passa e pousa sem estalo; a saia do gordo cai reta e vai depois da perna; os olhares e o pulo caem em horas diferentes. No filme de antes a saia do gordo era um sino e as mãos da velha iam à frente do corpo. Nada do que era bom se perdeu.
+51. **Os filmes de frente e de costas, em tiras de 12 quadros (o do saco, a velha, o gordo).** O tronco do que leva o saco cede e volta com a saia atrás; a velha pende para o pé que a leva e a cabeça acompanha; a saia do gordo cruza de um lado ao outro um tempo depois da bacia. Ninguém tapa ninguém. Não pediu volta.
 
 ## O que fica
 
