@@ -36,7 +36,7 @@
 
   // ------------------------------ who can love whom ------------------------------
   const freeOf = v => v && !v.captive && !v.jail && !v.aboard && !v.ug && !v.held && !v.air && !(v.task && (v.task.type === 'scene' || v.task.pri >= 5));
-  const single = v => v && !v.partner && v.age >= 16 && v.age < 60;
+  const single = v => v && !v.partner && G.Vg.grown(v) && v.age < 60;
   const lover = (x, y) => { const v = P.targetAt(x, y, 1.3); return v && single(v) && freeOf(v) ? v : null; };
   function suitors(v) {
     const S = G.S; const mine = [], far = [];

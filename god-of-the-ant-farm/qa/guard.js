@@ -3546,5 +3546,15 @@ for (const [f, L] of Object.entries(src)) L.forEach((t, i) => { if (/^\s*\/\//.t
 { const at = (src['atmos.js'] || []).join('\n'); if (!/if \(\(v\.role === 'guerreiro' \|\| v\.role === 'vigia'\) && v\.set > 0 && !v\.captive && !v\.jail && !\(v\.aboard > 0\)\)/.test(at) || !/At\.vela = b => !!G\.Casa && G\.Casa\.isSeat\(b\) && !dark\(b\) && \(\(census\(\)\.vig\.get\(b\.set\) \|\| NONE\)\.some\(v => Math\.hypot\(v\.x - b\.x, v\.y - b\.y\) < At\.WATCH\) \|\| moram\(b\)\);/.test(at)) fails.push('o fogo da sede é da ronda: o atmos.js acende as bacias de um palácio sem a ronda da cidade nem quem more nele (At.vela; D-1250, D-1307, regra 740)');
   for (const f of files) if (f !== 'atmos.js') (src[f] || []).forEach((l, k) => { if (/(?:Atmos|\bAt)\.(?:vela|guarda)\s*=(?!=)/.test(semC(l))) fails.push(`o fogo guardado: ${f}:${k + 1} muda a causa por conta própria (regra 740)`); }); }
 
+// 745. "o amor é de gente crescida" (D-1196): o namoro, o beijo, o casamento e os filhos são só de quem tem 18 anos — a porta do casal não se abre a
+// quem tem menos, e quem escolhe um par pergunta ao Vg.grown, nunca a um número seu; e a forma de mulher no corpo desenhado é só da adulta (L-2618)
+{ const J = f => (src[f] || []).join('\n'), v = J('villagers.js'); const falta = (f, re, o) => { if (!re.test(J(f))) fails.push(`o amor é de gente crescida: ${f} ${o} (regra 745)`); };
+  falta('villagers.js', /Vg\.LOVE_AGE = 18; Vg\.grown = v => !!v && v\.age >= Vg\.LOVE_AGE;/, 'mudou a idade'); falta('villagers.js', /a === b \|\| !Vg\.grown\(a\) \|\| !Vg\.grown\(b\)\) return false;/, 'abre a porta do casal a quem não cresceu');
+  falta('villagers.js', /const canCourt = v => !v\.partner && Vg\.grown\(v\)/, 'deixa cortejar antes'); falta('villagers.js', /if \(v\.preg > 0 \|\| !Vg\.grown\(v\)/, 'deixa ter filhos antes');
+  for (const f of ['soc-lacos.js', 'soc-verbos.js']) falta(f, /const canLove = \(a, b\) => G\.Vg\.grown\(a\) && G\.Vg\.grown\(b\)/, 'não pergunta ao Vg.grown'); falta('soc-verbos.js', /id: 'beijar'[^\n]*label: \(me, o\) => \(G\.Vg\.grown\(me\) && G\.Vg\.grown\(o\)/, 'oferece o beijo a quem não cresceu');
+  falta('look3d.js', /o\.body = fem && ad >= 16 \? 'corpoF' : 'corpoM';/, 'dá a uma criança a forma de adulta');
+  for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l); if (f !== 'villagers.js' && /Vg\.(?:LOVE_AGE|grown)\s*=(?!=)/.test(c)) fails.push(`o amor é de gente crescida: ${f}:${k + 1} muda a idade (regra 745)`);
+    if (/(?:embriaguez|fates|politics|soc-lacos|soc-verbos|soc-vida)\.js/.test(f) && /!\w+\.partner\b[^;]*\.age >= 1[0-7]\b|\.partner \|\| \w+\.age < 1[0-7]\b/.test(c)) fails.push(`o amor é de gente crescida: ${f}:${k + 1} escolhe um par por um número seu (regra 745): ${l.trim().slice(0, 100)}`); }); void v; }
+
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);

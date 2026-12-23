@@ -948,7 +948,7 @@
   }
   function royalMarriage(a, b, r) {
     const S = G.S; const ra = P.ruler(a), rb = P.ruler(b); if (!ra || !rb) return;
-    const single = (ruler, f) => (ruler.kids || []).map(id => S.villagers.get(id)).filter(v => v && !v.partner && !v.captive && v.age >= 17 && v.age <= 42 && G.Fac.idOfV(v) === f.id);
+    const single = (ruler, f) => (ruler.kids || []).map(id => S.villagers.get(id)).filter(v => v && !v.partner && !v.captive && G.Vg.grown(v) && v.age <= 42 && G.Fac.idOfV(v) === f.id);
     const ka = single(ra, a), kb = single(rb, b);
     for (const x of ka) for (const y of kb) {
       if (x.g === y.g || isKin(x, y)) continue;
@@ -1043,8 +1043,8 @@
     if (r.trade <= 1 || G.R() < 0.25) log(`Uma caravana de ${a.name} trocou ${MAT[t.give]} por ${MAT[t.want]} com ${b.name}.`, 'trade', v.x, v.y);
     if (!S.milestones.firstTrade) G.Village.milestone('firstTrade', 'Comércio', `${a.name} e ${b.name} começaram a negociar.`, 'trade');
     // love across borders
-    if (!v.partner && v.age >= 17 && v.age <= 45 && G.R() < 0.3) {
-      let o = null; for (const x of S.villagers.values()) if (x.set === G.Fac.capitalOf(b.id)?.id && !x.partner && !x.captive && x.g !== v.g && x.age >= 17 && x.age <= 45 && Math.abs(x.age - v.age) < 14 && x.id !== b.leader && !isKin(x, v)) { o = x; break; }
+    if (!v.partner && G.Vg.grown(v) && v.age <= 45 && G.R() < 0.3) {
+      let o = null; for (const x of S.villagers.values()) if (x.set === G.Fac.capitalOf(b.id)?.id && !x.partner && !x.captive && x.g !== v.g && G.Vg.grown(x) && x.age <= 45 && Math.abs(x.age - v.age) < 14 && x.id !== b.leader && !isKin(x, v)) { o = x; break; }
       if (o) {
         if (v.carry) G.Vg.toStore(v, b.id, 'caravana');
         G.Vg.pair(v, o, 'fronteira'); v.set = o.set; v.home = 0;

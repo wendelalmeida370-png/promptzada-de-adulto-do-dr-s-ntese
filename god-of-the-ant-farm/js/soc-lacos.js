@@ -137,7 +137,7 @@
   };
   L.TIPOS = () => Object.keys(TIPO);
   L.tipo = (k, def) => { if (!TIPO[k]) TIPO[k] = def; };
-  const canLove = (a, b) => a.age >= 16 && b.age >= 16 && a.g !== b.g && !(G.Vg.relatedClose && G.Vg.relatedClose(a, b));
+  const canLove = (a, b) => G.Vg.grown(a) && G.Vg.grown(b) && a.g !== b.g && !(G.Vg.relatedClose && G.Vg.relatedClose(a, b));
   function strength(t) { return Math.abs(t[AF]) + Math.abs(t[CF]) * 0.5 + Math.abs(t[RS]) * 0.5 + t[AT]; }
   L.strength = strength;
   // (a tie that must stay while it is full: one tied to a live mark — phase 2 —, or the partner's)
@@ -354,7 +354,7 @@
   // nearest in age; never the body the god lives — the day never decides for the god's family —, nor one in a cell, at sea, in
   // mourning. A few a town a day, the eldest first)
   L.ARR = { f: 20, m: 22, max: 2 };
-  const free = v => !v.partner && v.mourn <= 0 && !v.captive && !v.jail && !v.aboard && !v.ug && !v.held && !(G.S.avatar && G.S.avatar.id === v.id) && v.age >= 18 && v.age <= 46;
+  const free = v => !v.partner && v.mourn <= 0 && !v.captive && !v.jail && !v.aboard && !v.ug && !v.held && !(G.S.avatar && G.S.avatar.id === v.id) && G.Vg.grown(v) && v.age <= 46;
   function arrange(set) {
     const S = S_(); const all = [];
     for (const v of S.villagers.values()) if (v.set === set.id && free(v)) all.push(v);

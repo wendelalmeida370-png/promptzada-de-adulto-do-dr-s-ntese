@@ -341,7 +341,7 @@
     if (!ctx.dito) { const sg = E.segredoDe(v); if (sg) { const disc = 0.55 * con + 0.45 * (1 - ext); const gate = LIM.bebado * (1 + 0.7 * disc);
       if (g >= gate) { const o = friendIn(v, quem) || firstAt(quem); if (o) add(0.5 + (g - gate) * 1.5, 'tell', o, 'segredo', sg.k); } } }
     // (3) the courtship: single, loosened, not yet staggering — to the one one is most drawn to here
-    if (!v.partner && v.age >= 17 && v.age <= 55 && !(v.mourn > 0) && g < LIM.tonto) {
+    if (!v.partner && G.Vg.grown(v) && v.age <= 55 && !(v.mourn > 0) && g < LIM.tonto) {
       const sx = 0.5 * ext + 0.2 * (1 - neu) + 0.5 * solto - 0.45;
       if (sx > 0) { const o = drawnTo(v, quem, ctx.cj); if (o) add(sx * 1.6, 'talk', o, 'corte', 'atracao'); }
     }
@@ -393,7 +393,7 @@
   function drawnTo(v, quem, done) {
     let best = null, bs = 8;
     for (const [o, same] of quem) {
-      if (o.g === v.g || o.partner || o.age < 17 || o.age > 55 || o.mourn > 0 || Math.abs(o.age - v.age) > 16 || o.id === done) continue;
+      if (o.g === v.g || o.partner || !G.Vg.grown(o) || o.age > 55 || o.mourn > 0 || Math.abs(o.age - v.age) > 16 || o.id === done) continue;
       if (G.Vg.relatedClose && G.Vg.relatedClose(v, o)) continue;
       const s = sente(v, o); const sc = (s ? s.atracao + s.afeto * 0.3 : 0) + (G.Indole ? G.Indole.par(v, o) * 20 : 0) + (same ? 5 : 0);
       if (sc > bs || (sc === bs && best && o.id < best.id)) { bs = sc; best = o; }

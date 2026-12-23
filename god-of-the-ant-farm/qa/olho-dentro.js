@@ -38,6 +38,11 @@
 //   o17 o pórtico e o pátio (L-2636): num templo de cada povo com o anexo aberto entre colunas, o corpo vem da rua e fica de pé no pórtico
 //       — o olho longe da cabeça —, entra, volta ao pórtico e vira para a fachada: o prédio deixado se fecha, e nada da fachada é cortado; num
 //       pátio dentro da casca, chegando de uma sala, o olho fica nas paredes do pátio, nunca na cabeça
+//   o18 os lances (L-2529): cada tipo de escada da cidade — à galeria aberta, pelo alçapão, a de mão ao jirau, ao andar e ao terraço —, o corpo
+//       posto no pé dela sobe e desce com o olho atrás, de lado e olhando para baixo — o olho nunca na cabeça, nenhum salto num quadro, o
+//       verificador limpo, o corpo no andar de chegada; no terraço o olho está ao ar livre; o pé da escada de um porão é dito à parte (T-2405:
+//       as paredes dele são terra, e o olho fica nelas). E a parede do lado (L-2535): com o olho e o corpo dentro da sala, junto de uma
+//       parede que nenhum dos dois passou, nada da face dela está no corte
 //   node qa/olho-dentro.js [mundo]          (padrão: o mundo pronto «metropole»; ONLY=o1,o4 roda só essas partes)
 const path = require('path');
 const M = require(path.join(__dirname, 'nodemundo.js'));
@@ -80,8 +85,9 @@ function frame(tag) {
   const p = Av.pos(); if (!p) return; C3.update(RDT, Object.assign({ h: 1.75 }, p), CAM);
   if (rec) { const bad = QA.eye(); const sky = skyNow(); if (sky) bad.push(sky); rec.n++; if (bad.length) { rec.bad++; if (!rec.first) rec.first = `${tag}: ${bad[0]}`; }
     // (the jump: with the building open to the eye now or the frame before — the door's frames; out of doors on the way to it, a wall
-    // swept into the boom brings the eye in at once, the L-1140's rule — T-1765)
-    const l = C3.last; const op = !!C3.open(); if (rec.prev && (op || rec.op)) { const j = Math.hypot(l.pos[0] - rec.prev[0], l.pos[1] - rec.prev[1], l.pos[2] - rec.prev[2]); if (j > rec.jump) { rec.jump = j; rec.jumpAt = tag; } } rec.prev = l.pos.slice(); rec.op = op; rec.cur.push(l.cur); }
+    // swept into the boom brings the eye in at once, the L-1140's rule — T-1765; less the arc the hand itself turned the eye through in the
+    // frame, up to 4 rad/s: the eye going round the body is no jump — T-2409)
+    const l = C3.last; const op = !!C3.open(); if (rec.prev && (op || rec.op)) { const j = Math.hypot(l.pos[0] - rec.prev[0], l.pos[1] - rec.prev[1], l.pos[2] - rec.prev[2]) - Math.abs(wrap(C3.yaw - rec.yaw)) * rec.raio; if (j > rec.jump) { rec.jump = j; rec.jumpAt = tag; } } rec.prev = l.pos.slice(); rec.yaw = C3.yaw; rec.raio = Math.hypot(l.pos[0] - l.piv[0], l.pos[2] - l.piv[2]); rec.op = op; rec.cur.push(l.cur); }
 }
 const frames = (n, tag) => { for (let k = 0; k < n; k++) frame(tag || ''); };
 const watch = () => (rec = { n: 0, bad: 0, first: '', jump: 0, jumpAt: '', prev: null, cur: [] });
@@ -271,6 +277,37 @@ if (want('o17')) {
 }
 
 // ================================ o5: o quarteirão colado ================================
+if (want('o18')) {
+  const med = L => { const a = L.slice().sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; }; const res = [], pes = []; let mal = 0, feitos = 0;
+  // (one building of each kind of flight, of the first types that have it; the kind said by where it goes)
+  const alvo = new Map(); for (const t of ['taverna', 'house', 'hut', 'sobrado', 'insula', 'storehouse', 'oficina', 'quartel']) for (const b of built(t)) { const p = Sp.planNow(b); if (!p || !p.ok || p.shell.kind === 'aberta') continue;
+    for (const s of p.stairs) { if (s.kind === 'degraus') continue; const up = p.levels.find(q => q.lv === s.lv1), nm = s.lv0 < 0 ? 'porão' : `${s.kind} ${s.hole ? 'pelo alçapão ' : ''}→ ${up ? up.kind : '?'}`; if (!alvo.has(nm)) alvo.set(nm, [b, p, s]); } }
+  // (the eye given a turn and a tilt, held to them as the hand holds it, up and down the flight)
+  const lance = (b, p, s, giro, tilt, nm) => { const dir = Math.atan2(s.dir[1], s.dir[0]); if (!pousaEm(b, s.a, s.lv0)) return null; const out = [];
+    for (const [tag, vai, chega] of [['sobe', () => Av.up(s.id), s.lv1], ['desce', () => Av.down(s.id), s.lv0]]) {
+      C3.pitch = tilt; C3.yaw = dir + giro; frames(40, 'antes'); watch(); if (!vai()) { unwatch(); out.push({ tag, no: true }); break; } const cs = [];
+      for (let k = 0; k < 900; k++) { const was = !!Av.flight(); C3.yaw = dir + giro; frame(`${nm} ${tag} ${r2(giro)}/${tilt}`); const l = C3.last; cs.push(Math.hypot(l.pos[0] - l.piv[0], l.pos[1] - l.piv[1], l.pos[2] - l.piv[2])); if (was && !Av.flight()) break; }
+      const R = unwatch(); frames(45, 'fim'); const inn = Av.indoors(), l = C3.last;
+      out.push({ tag, min: Math.min(...cs), med: med(cs), perto: cs.filter(c => c < 0.6).length, n: cs.length, R, lv: inn && inn.lv === chega, ceu: !C3.open(), longe: Math.hypot(l.pos[0] - l.piv[0], l.pos[1] - l.piv[1], l.pos[2] - l.piv[2]) }); }
+    return out; };
+  for (const [nm, [b, p, s]] of alvo) for (const [giro, tilt] of [[0, 0.26], [Math.PI / 2, 0.26], [0, 0.9]]) {
+    const L = lance(b, p, s, giro, tilt, nm); if (!L) continue; const ar = nm.includes('terraco');
+    for (const q of L) { if (q.no) continue; feitos++;
+      if (nm === 'porão') { if (tilt === 0.26 && !giro) pes.push(`${b.type}#${b.id} ${q.tag}: ${q.perto} de ${q.n} quadros com o olho na cabeça`); if (q.R.jump > 0.6) { mal++; res.push(`${nm} ${b.type}#${b.id} ${q.tag}: salto de ${r2(q.R.jump)} m`); } continue; }
+      const bad = q.min < 0.6 || q.R.jump > 0.5 || q.R.bad || !q.lv || (ar && q.tag === 'sobe' && (!q.ceu || q.longe < 2.5)); if (bad) mal++;
+      if (bad || (!giro && tilt === 0.26)) res.push(`${nm} (${b.type}#${b.id}) ${q.tag}: a ${r2(q.med)} m (o menos ${r2(q.min)}), salto ${r2(q.R.jump)}${q.R.bad ? `, ${q.R.bad} quadros maus: ${q.R.first.slice(0, 120)}` : ''}${q.lv ? '' : ', NÃO CHEGOU'}`); } }
+  ok('o18 os-lances', !mal && alvo.size >= 4 && feitos >= alvo.size * 4, `${alvo.size} tipos de lance, ${feitos} subidas e descidas: ${res.join(' · ')}${pes.length ? ` · o porão (T-2405): ${pes.join('; ')}` : ''}`);
+  // (the wall at the side: a body in the middle of a room and one near a wall, the eye turned all round; the frames with the eye in the room too)
+  const furos = []; let vistos = 0, casas = 0; const naFace = (b, p, m) => { const E = C3.last.pos, P0 = Av.pos(), X0 = b.x * TL, Z0 = b.y * TL, r = m.r, y = Sp.plinth(b).y0 + (p.levels.find(q => q.lv === (m.lv || 0)) || { y: 0 }).y;
+    for (const [k, i, s] of [[0, 0, 1], [1, 1, 1], [0, 2, -1], [1, 3, -1]]) { const O = k ? Z0 : X0, U = k ? X0 : Z0, f = O + r[i], de = ((k ? E[2] : E[0]) - f) * s, db = ((k ? P0.Z : P0.X) - f) * s; if (de < 0.12 || db < 0.12) continue; vistos++;
+      for (let u = r[k ? 0 : 1] + 0.1; u < r[k ? 2 : 3] - 0.1; u += 0.15) for (const h of [0.4, 1.3, 2]) if (C3.inCut(k ? U + u : f - s * 0.02, y + h, k ? f - s * 0.02 : U + u)) return `${b.type}#${b.id}, a face a ${r2(de)} m do olho e ${r2(db)} do corpo`; }
+    return ''; };
+  for (const t of ['house', 'taverna', 'insula']) for (const b of built(t).slice(0, 3)) { const p = Sp.planNow(b), mr = p && p.ok && mainRoom(b, p); if (!mr) continue; casas++;
+    const quina = mr.pts.slice().sort((a, c) => Math.min(a[0] - mr.m.r[0], mr.m.r[2] - a[0]) - Math.min(c[0] - mr.m.r[0], mr.m.r[2] - c[0]))[0];
+    for (const at of [mr.pts[0], quina]) { if (!pousaEm(b, at, mr.lv)) continue; C3.pitch = 0.3; for (let k = 0; k < 72; k++) { C3.yaw += Math.PI / 36; frame('a parede do lado'); const inn = Av.indoors(); if (!inn || inn.b !== b) break; const f = naFace(b, p, mr.m); if (f && furos.length < 4) furos.push(f); } } }
+  ok('o18 a-parede-do-lado', casas >= 5 && vistos > 1000 && !furos.length, `${casas} salas, ${vistos} paredes olhadas com o olho e o corpo dentro: ${furos.length ? 'CORTADAS: ' + furos.join(' · ') : 'nenhuma com a face no corte'}`);
+}
+
 if (want('o5')) {
   const N = G.N; const res = []; let bad = 0, tot = 0, stopped = 0; const first = [];
   for (const t of ['house', 'insula', 'sobrado', 'taverna']) for (const b of built(t)) {
@@ -362,12 +399,13 @@ if (want('o9')) {
   const out = {}; const v = grownUp(b); release(); fresh(v); v.inside = 0; const D = doorOut(b, p); const o0 = D.at(4); v.x = o0[0] / TL; v.y = o0[1] / TL;
   take(v, 0); CAM.aspect = PHONE; frames(200, 'rua'); out.celRua = [Math.round(C3.last.fov), Math.round(across(C3.last.fov, PHONE))];
   CAM.aspect = PC; frames(200, 'rua'); out.pcRua = Math.round(C3.last.fov);
+  // (slowly: less than a quarter of the opening in the first three tenths of a second — of the number the eye has, not of 2° written here, T-2501)
   placeIn(b, mr.pts[0]); CAM.aspect = PC; const f0 = C3.last.fov; frames(18, 'entra'); out.pcEntra03 = r2(C3.last.fov - f0); frames(240, 'dentro'); out.pcDentro = Math.round(C3.last.fov);
   CAM.aspect = PHONE; frames(200, 'dentro'); out.celDentro = [Math.round(C3.last.fov), Math.round(across(C3.last.fov, PHONE))]; CAM.aspect = PC; frames(200, 'dentro');
   // (someone talking with the body, by it: the eye comes in — the lens stays)
   const me = G.Possess.body(); const o = grownUp(b, q => q.id !== me.id); fresh(o); o.inside = 0; o.x = me.x + 0.8 / TL; o.y = me.y; G.Vg.setTask(o, { type: 'talk', id: me.id, pri: 1.3, wait: 30 * Sp.TIME, kind: 'talk' }); frames(150, 'conversa');
   out.conversa = [Math.round(C3.last.fov), r2(C3.last.cur), !!C3.talking()]; G.Vg.endTask(o); frames(30, 'fim');
-  ok('o9 a lente pela tela: nunca menos de 50° de lado; uns graus a mais dentro, devagar; a conversa dentro de casa não fecha a lente', out.celRua[1] >= 49.5 && out.pcRua === 58 && out.pcEntra03 < 2 && out.pcDentro === 58 + C3.IN_FOV && out.celDentro[1] >= 49.5 && out.conversa[0] >= 58 + C3.IN_FOV - 1, JSON.stringify(out));
+  ok('o9 a lente pela tela: nunca menos de 50° de lado; uns graus a mais dentro, devagar; a conversa dentro de casa não fecha a lente', out.celRua[1] >= 49.5 && out.pcRua === 58 && out.pcEntra03 < 0.25 * C3.IN_FOV && out.pcDentro === 58 + C3.IN_FOV && out.celDentro[1] >= 49.5 && out.conversa[0] >= 58 + C3.IN_FOV - 1, JSON.stringify(out));
 }
 
 // ================================ o10: o corpo contra os móveis ================================

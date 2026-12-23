@@ -18,6 +18,8 @@
 //   c11 o dia da cidade dá o órfão (4b): a quem mais gosta dele e tem casa (a família antes); morto quem o criava, outro o cria; o
 //      save guarda; o corpo nunca é escolhido pelo dia
 //   c12 o corpo morre no meio de uma resposta: quem respondia volta ao seu dia
+//   c13 o amor é de gente crescida (D-1196): com alguém de 17 anos os verbos de beijar e de pedir em casamento não aparecem, a porta do
+//      casal recusa, o mundo não corteja nem é cortejado, e o laço não guarda atração; aos 18, tudo isso existe
 // Erro de módulo ou aviso do jogo é falha.
 const M = require('./nodemundo.js');
 const G = M.load({ qa: true, extra: ['js/space.js', 'js/people3d.js', 'js/possess.js', 'js/interact.js', 'js/avatar.js', 'js/interacao-clips.js', 'qa/sociedade-inv.js'] });
@@ -232,6 +234,23 @@ if (on('c10')) {
 }
 
 if (on('c10') && Po.body() !== BODY0) { Po.release('deus'); frames(4); god(() => { G.Vg.endTask(BODY0); BODY0.sleeping = false; BODY0.inside = 0; }); Po.take(BODY0); G.Avatar.attach(BODY0, 0); frames(6); v = BODY0; }
+
+if (on('c13')) {
+  // (any grown one of the other sex who is no kin; the proof's hand lends them seventeen years and no partner, and gives all back)
+  const o = people(q => q.set === v.set && q !== v && q.g !== v.g && q.id !== v.partner && free(q) && !G.Vg.relatedClose(v, q))[0];
+  if (!o) ok('c13 crescidos', false, 'ninguém do outro sexo na cidade do corpo');
+  else {
+    const vil = G.S.villagers, was = [v, o, vil.get(v.partner), vil.get(o.partner)].filter(Boolean).map(q => [q, q.partner, q.age, q.mourn]);
+    const verbs = () => { face2(v, o); const b = I.best(); return b && b.id === 'pessoa' && b.t && (b.t.o === o || b.t.v === o || b.t.id === o.id) ? I.verbsOf(b).map(x => x.id).join(' ') : 'SEM ALVO ' + (b ? b.id : '—'); };
+    const atr = () => { const s = L.sente(v, o); return s ? s.atracao : 0; }, de = atr();
+    god(() => { for (const [q] of was) { q.partner = 0; q.mourn = 0; } o.age = 17.5; for (let k = 0; k < 4; k++) { L.ato(v, o, 'corte'); L.ato(o, v, 'corte'); } });
+    const at0 = atr(), w0 = verbs(), door = god(() => G.Vg.pair(v, o, 'prova')), none = !v.partner && !o.partner;
+    god(() => { o.age = 18.5; }); const w1 = verbs();
+    ok('c13 crescidos', !door && none && at0 <= de && /soc-/.test(w0) && !/soc-beijar|soc-casar/.test(w0) && /soc-beijar/.test(w1) && /soc-casar/.test(w1),
+      `${o.name} aos 17: a porta do casal ${door ? 'ABRIU' : 'recusa'}, a corte não cria atração (${de} → ${at0}), beijar e casar ${/soc-beijar|soc-casar/.test(w0) ? 'APARECEM' : 'não aparecem'} (${w0}); aos 18 ${/soc-beijar/.test(w1) && /soc-casar/.test(w1) ? 'aparecem' : 'NÃO aparecem (' + w1 + ')'}`);
+    god(() => { for (const [q, p, a, m] of was) { q.partner = p; q.age = a; q.mourn = m; } }); back();
+  }
+}
 
 if (on('c12')) {
   const o = others()[0]; if (o && Po.body()) {

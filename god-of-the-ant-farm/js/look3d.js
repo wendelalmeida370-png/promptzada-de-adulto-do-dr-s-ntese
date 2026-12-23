@@ -212,7 +212,7 @@
     const grp = kid || v.captive ? '' : D.grp; const odd = !!grp && hh(41) < 0.08; // (Atmos.odd: the god's view asks the same)
     const high = grp === 'nobreza' || grp === 'mercadores', low = grp === 'povo' || grp === 'artesaos';
     const mantle = high ? !odd : low ? odd : wealth >= 2;
-    o.body = fem && ad >= 11 ? 'corpoF' : 'corpoM';
+    o.body = fem && ad >= 16 ? 'corpoF' : 'corpoM'; // (a child has a child's body: the woman's form is of the grown — L-2618)
     o.headK = kid ? 1 + 0.32 * G.clamp(1 - ad / 13, 0, 1) : 1;
     // (the colours: the trade's, softened; the people's trim; the trousers and boots of leather and wool)
     const base = v.captive ? '#8b8478' : kid ? (v.kidCloth || '#4fa0d8') : role === 'guerreiro' ? (L.cloth) : L.cloth;
