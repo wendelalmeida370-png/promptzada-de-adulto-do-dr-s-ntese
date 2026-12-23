@@ -176,6 +176,13 @@
   // ------------------------------ the painting ------------------------------
   Mp.PENA = 0.62; // (the fine line, in 1024ths of the sheet's width)
   const agora = () => (typeof performance !== 'undefined' ? performance.now() : 0); const PASSO = 1.6; // (ms of drawing a step, then the rest in another: the picture is the same)
+  // the realm's sheet with its own towns as they are: the same drawings, a house a few points wide, in the same order; and the colours of the people over each
+  Mp.povoado = function (cx, R, w, S, F, u) {
+    const D = R.D, K = D.L.camadas, P = (K.predios || []).concat(K.campos || []); if (!P.length) return false; const e = w / D.w, X = x => (x - D.x0) * e, Y = y => (y - D.y0) * e, c = new Caneta(cx, D.povo, Mp.PENA * u * 0.8);
+    const no = f => { const li = LINHA[f.k]; coisa(c, f, X(f.x + f.w / 2), Y(f.y + f.h), li ? e : f.w * e); }; const chao = P.filter(f => Mp.CHAO[f.k] && f.est !== 'obra'), pe = P.filter(f => !chao.includes(f)).concat(K.muros || [], K.aquedutos || []).sort((a, b) => (a.lado === 'v' ? a.y : a.y + a.h) - (b.lado === 'v' ? b.y : b.y + b.h) || (a.id < b.id ? -1 : 1)); let i = 0; const T0 = chao.concat(pe);
+    F(() => { const t0 = agora(); while (i < T0.length) { no(T0[i++]); if (agora() - t0 > PASSO) return 'mais'; } });
+    F(() => { for (const q of R.casas) if (q.meu) Mp.pincel.por(cx, q.x * w, q.y * w - 1.4 * e, w * (q.cap ? 0.026 : 0.019), g => { svg(g, 'M0 0L0 -120', null, S.tinta, 7); svg(g, 'M0 -120L62 -100L0 -76Z', q.cor, S.tinta, 5); }); }); return true;
+  };
   Mp.planta = function (cx, R, w, S, F, u) {
     const D = R.D, K = (D.L && D.L.camadas) || {}, e = w / D.w, X = x => (x - D.x0) * e, Y = y => (y - D.y0) * e, c = new Caneta(cx, D.povo, Mp.PENA * u), t = c.t; const L = id => K[id] || [];
     const todos = (lista, f) => { let i = 0; F(() => { const t0 = agora(); while (i < lista.length) { f(lista[i++]); if (agora() - t0 > PASSO) return 'mais'; } }); };
