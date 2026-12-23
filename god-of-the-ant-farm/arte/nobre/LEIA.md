@@ -123,6 +123,18 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 
 A folha de acanto é uma só: `acanto(largura, altura, lobos=)` desenha, `folha_solta(…, linha)` corta-a e curva-a pela linha `[(raio, altura)]`.
 
+## As primeiras cidades — «o salão do grifo» (os heróis: `povos/classico.py`)
+
+| modelo | o que é | triângulos |
+|---|---|---|
+| `coluna-base` `coluna-fuste` `coluna-capitel` | a coluna vermelha que afina para baixo: o pé de pedra raiada com o colar da espiral corrida, o fuste enxó, o capitel das folhas pendentes, da corda de ouro, da almofada preta e do ábaco azul das rosetas | 6 mil |
+| `pilar-cones` | no lugar da `coluna-base`: o pé alto (2,62 m) vestido de cones de barro pintados | 3,3 mil |
+| `trono` | alabastro: o encosto é uma folha de borda ondulada com o lírio dentro, os braços descem numa onda e enrolam-se, o arco de duas curvas na frente | ≤ 20 mil |
+| `grifo` `grifo-esq` | o grifo deitado, sem asas, a crista de plumas, o colar de flores; um olha para +x, o outro para −x, com as mesmas figuras | 5,8 mil |
+| `moldura-gruta` | a rocha pintada em ondas, aberta por baixo (`anc.campo`) | 2,7 mil |
+
+A espiral corrida deste povo é uma só, `espirais()` (a altura, o olho e a folha dos cantos), e o lírio também, `lirio(X, Y, ox, oy, tamanho, H, M)`: desenham-se num campo de alturas e passam a um `torno`, a uma `caixa_alta` ou a um `recorte` com as suas máscaras.
+
 ## O peso do pacote
 
 O pacote inteiro de um povo tem um teto (`TOTAL` no `pacote.py`), e a escultura divide-o com a arte plana e a fachada. As figuras no peso de sempre passam dele: no `atelie.py`, `leva` tira do relevo o grão menor que um ponto e guarda a sombra e o polimento com metade do detalhe (em WebP) — o metal, inteiro, no alfa da mesma figura, e `Q` diz a qualidade de cada jogo — um relevo de fios finos (a juba) pede mais. Mexeu num número: `grego.py pacote`, `pacote.py confere grego`, e olhe a peça de perto antes de guardar.
