@@ -1,4 +1,4 @@
-# medidas: the ruler held against the horse. Everything is measured on the skin itself (the field), in the standing square and without the hair, but for the four marked (*), which are
+# medidas: the ruler held against the horse. Everything is measured on the skin itself (the field), in the standing square and without the hair, but for the lines marked (*), which are
 # places inside the body and are read from the bones; the last lines look at the moment (the rest): which hooves are on the ground.
 #   python arte/gente/cavalo/medidas.py [h=.006]       the table; it ends with an error if anything strays by more than 5 % (the angles: 3 degrees)
 import math, os, sys
@@ -41,4 +41,4 @@ if __name__ == '__main__':
     M = ESQ.quadros(POSES['repouso']); v = Campo(L, M).pele(.006)[0]
     for o, n in (('cascoE', 'fore left'), ('cascoD', 'fore right'), ('cascoTE', 'hind left (resting on its toe)'), ('cascoTD', 'hind right')):
         R, t = M[o]; q = (v - t) @ R - ESQ.cab[o]; b = np.linalg.norm(q, axis=1) < .14; print('%-36s lowest %+.4f m' % ('hoof, ' + n, v[b, 1].min()))
-    sys.exit(mau > 0)
+    sys.exit(1 if mau else 0)

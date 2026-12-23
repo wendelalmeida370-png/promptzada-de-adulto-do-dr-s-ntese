@@ -1,0 +1,32 @@
+# O cavalo — as voltas do barro
+
+O mestre de cada volta é a fotografia do estúdio (`barro.py`), olhada como a olharia um crítico duro: os três piores defeitos e o que se fez. As fotografias ficam fora do repositório. As linhas 1 a 22 foram escritas depois, relendo as figuras guardadas e os remendos de cada volta (de algumas a figura não foi guardada, e a linha o diz).
+
+| volta | os três piores defeitos | o que se fez |
+|---|---|---|
+| 1 | os músculos são cordas coladas por fora do corpo; um vinco em toda junta de massas; o corpo inteiro, já um cavalo | a conta da junta (o coeficiente da cúbica estava errado); carne debaixo dos músculos |
+| 2 | manchas enrugadas onde cada massa acaba (a cernelha, a anca, a soldra); a dobra do flanco pendurada; jarrete e joelho em degraus | a ponta arredondada de cada massa |
+| 3–5 | (sem figura guardada) as mesmas manchas, com menos força | a ponta dura só junto da ponta; fora da sua caixa a massa não tem palavra |
+| 6 | um furo no peito; de frente, o pescoço são cinco cordas; os vincos na crista e na soldra | a ordem das massas, os cortes depois das somas |
+| 7–8 | o furo do peito ainda; a dobra do flanco como uma bolsa; a barriga de barril | o ventre que sobe para a virilha, as hastes das pernas inteiras do começo ao fim |
+| 9 | (só as pernas, sem figura guardada) a canela sem os tendões à parte | os estiletes, o suspensor e os tendões, com um véu entre eles; o boleto |
+| 10 | as costelas de magro, todas à mostra; a ponta do ombro em bola; a frente do pescoço em fendas | só as últimas costelas, de leve; os músculos mergulham no corpo pelas pontas |
+| 11–12 | a cabeça sem os ossos da face; o olho pintado no crânio; a orelha lisa | os ossos da face um por um, a narina em vírgula, o globo do olho num corpo à parte |
+| 13–14 | o olho de óculos: um aro redondo; dois furos atrás da queixada; a pálpebra sem peso | o olho refeito do zero: a cova, e as duas pálpebras escritas em volta do globo; a parótida |
+| 15 | o pé que descansa boiava no ar; as mechas da crina soltas do pescoço; a cauda de corda | a pose resolvida pelo chão (cada casco pousa); as raízes da crina deitadas |
+| 16 | a crina de cascas; a base do peito rasa; a anca em gancho | menos espessura nas mechas; a base do peito; a ponta da anca mais funda |
+| 17 | o joelho como uma conta de colar; o casco de trás sem talões; o boleto em bola | os talões; o joelho ficou para depois (e voltou nas voltas 32 a 34) |
+| 18 | de frente, uma fenda ao lado da traqueia; a crina em trança; o topete espetado | a traqueia, o topete que desce entre os olhos |
+| 19–20 | a orelha direita andava com o osso da esquerda (erro do espelho dos nomes, não da forma); o buraco atrás da queixada; a crina em corda na crista | o espelho dos nomes; a parótida maior; os fios que passam por cima da crista |
+| 21–22 | a crista baixa para um garanhão; a pálpebra como um corte; a pele sem veias | a crista erguida; as veias da face, do ombro, do flanco e da perna; a espinha da escápula; o joelho e o jarrete numa forma só |
+| 23 | o aro do olho no perfil; o lábio redondo; as falhas da crina na nuca | o focinho mais direito, a veia mais mansa |
+| 24 | a carne toda da mesma moleza; o ventre com um degrau; um risco atrás da cernelha | o peito 1,5 cm mais estreito; os sulcos do tríceps, da coxa e do glúteo |
+| 25–26 | a soldra em bico; escamas na perna; um dente entre o pescoço e a cernelha | a rótula mais funda, as estações dos músculos mais juntas, o pescoço que nasce mais atrás |
+| 27 | **a silhueta em preto**: a cauda em pente, o ventre reto, o dorso certo; **de cima**: dois gomos na raiz da cauda; **de trás**: a crina em trança | o sacro, o ventre que sobe, a raiz da crina junto à pele |
+| 28 | a crina rala do lado dela; pontinhos escuros na anca e na cernelha; o prepúcio pesado | mais mechas em menos tufos; achados os lugares onde a rede e o campo discordam |
+| 29 | reduzida a malha, a cabeça ficou amassada; pelo demais em triângulos; as cavas da garganta | a redução poupa a cabeça e as pernas; o pelo reduzido à parte |
+| 30 | **o focinho é uma linguiça lisa**, a narina rente a ele; a testa sem planos; a crista facial mole | o focinho recortado: a ponte estreita, as asas altas, o lábio chato; a linha da testa |
+| 31 | a cabeça convence; a raiz do topete ainda se amontoa entre as orelhas; o lábio de cima redondo na ponta | o topete nasce deitado |
+| 32 | **à luz do fogo**: um anel abaixo do joelho, de boneco; a sola serrilhada; o risco atrás da cernelha | a beira viva alisada só na medida da rede; a pele esticada onde duas massas se cruzam |
+| 33 | o joelho piorou: duas contas e um colar | três voltas de teima: jogado fora |
+| 34 | o joelho refeito: um escudo chato do antebraço à canela; o pisiforme saltado | o pisiforme afundado |
