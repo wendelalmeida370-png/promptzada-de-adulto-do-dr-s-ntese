@@ -492,7 +492,9 @@ def _penacho(tam):
 @feito
 def penacho(tam=min(TAM or 2048, 1024) if TAM else 2048):
     p, m, dens = assado('penacho', lambda: _penacho(tam)); T = t.Tela(m, dens); T.poe(pinta(T, m, .14, .66)); T.suja('#1c120d', .8, .10); T.gasta(.25, 1.25); T.poe(t.ouro(T, rug=.28, falha=.03), t.passo(.45, .55, T['ou'])); a, n, o = T.fim(ao=1.0)
-    guarda('penacho', {'penacho': dict(t=(a, n, o))}, {'penacho-relevo': dict(set='penacho', lods=f.lods(p))})
+    # the plume as long as the sheet is wide: the pieces fill less than its lower half, and only that half is kept, twice as wide as it is high
+    l = f.lods(p); assert max(float(q[2][:, 1].max()) for q in l) < .49; h = a.shape[0] // 2; vao = nd.binary_dilation(np.asarray(m['ok']) > .5, iterations=20)[h:]; a, n, o = (np.asarray(k)[h:].copy() for k in (a, n, o)); n[~vao] = (0, 0, 1)
+    guarda('penacho', {'penacho': dict(t=(a, n, o))}, {'penacho-relevo': dict(set='penacho', lods=[(V, N, uv * [1, 2], F) for V, N, uv, F in l])})
 
 
 if __name__ == '__main__': A.main()
