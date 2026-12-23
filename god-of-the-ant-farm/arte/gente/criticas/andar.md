@@ -64,13 +64,33 @@ A terceira mão começou pelas doze faltas que a segunda crítica escreveu (nota
 50. **O filme de lado, 120 quadros, em tiras de 12 (o pulo, o gordo, o moço), ao lado do filme anterior.** O pulo sobe, passa e pousa sem estalo; a saia do gordo cai reta e vai depois da perna; os olhares e o pulo caem em horas diferentes. No filme de antes a saia do gordo era um sino e as mãos da velha iam à frente do corpo. Nada do que era bom se perdeu.
 51. **Os filmes de frente e de costas, em tiras de 12 quadros (o do saco, a velha, o gordo).** O tronco do que leva o saco cede e volta com a saia atrás; a velha pende para o pé que a leva e a cabeça acompanha; a saia do gordo cruza de um lado ao outro um tempo depois da bacia. Ninguém tapa ninguém. Não pediu volta.
 
+## Depois da terceira crítica
+
+A quarta mão começou pelas doze faltas da terceira crítica (nota 7,7). Quase todas pediam a mesma coisa: que nada chegue junto, que nenhum passo seja igual ao outro, que a cabeça não seja a tampa do pescoço.
+
+52. **Os cinco de frente e de lado, com o peso, os passos e os olhares novos.** O gordo boiava; a bacia dos adultos subia sempre à mesma altura; cabeça e peito viravam juntos. → A bacia do gordo cai acelerando, afunda até os 5 % da passada e só sobe aos 32; o peito, a barriga e a cabeça chegam depois, cada um na sua hora. O alto e o baixo da bacia mudam a cada passo; a cada cinco a sete há um passo mais curto, com o tronco mais em pé. A cabeça vira primeiro, o peito a segue 4 ou 5 quadros depois.
+53. **A saia do gordo e a saia e as mãos da velha.** A saia era um sino visto de frente; os braços da velha, dois pêndulos iguais. → Cada altura do pano lê o corpo de um tempo atrás: o meio atrasa, a barra atrasa mais, e a linha do lado é uma curva; a coxa da frente faz um vinco. Um braço dela vai menos que o outro, a palma vira para trás, os dedos dobram em escada.
+54. **As varetas do pulo e a criança entre os pulos.** Marionete: os dois braços subiam iguais, com as mãos. → O braço do lado da perna erguida abre menos e depois; as mãos chegam ao alto depois dos cotovelos e descem por último; a canela livre fica atrás no toque e o pé livre longe do chão.
+55. **A velha no trecho do filme, de frente e de costas.** Os ombros estreitos e baixos e os cotovelos soltos do flanco ficaram; a perna pior mal se lia. → O tronco tomba mais sobre ela e a bacia cai mais do outro lado.
+56. **O gordo e o do saco, 10 quadros, de frente e de lado.** A cabeça era um ovo: nem de frente se via que virava. → A frente da cabeça foi aplainada, sem rosto nenhum.
+57. **Só as cabeças, sete ângulos.** O corte plano saiu com quinas, uma máscara. → Um plano macio que segue o perfil do crânio; o queixo fica redondo.
+58. **A criança, a velha e o gordo de frente, 11 quadros.** A criança ora cruzava os pés, ora os abria demais (a distância entre os tornozelos variava 3,4 cm). → 9,4 cm de média, variando 1,7.
+59. **O moço, a velha e a criança de lado, 11 quadros.** As mãos, os olhares e o pulo se leem. A ponta do pé variava de menos. → Varia 4 a 6 mm, e a folga mínima do chão subiu para 5 a 11 mm.
+60. **As mãos da velha e do moço, de perto, quatro fases.** Dedos separados, o polegar solto ao lado do indicador, o punho que cai. Não pediu volta.
+61. **O pulo, 8 quadros seguidos, grandes.** A saia subia acima dos dois joelhos. → A saia da criança é 2 cm mais comprida e cobre a coxa no pulo.
+62. **A saia do gordo, de frente e de costas.** Abria 18 graus de um lado só, uma bandeira. → O atraso ficou e o balanço caiu: perto do prumo de um lado, uma curva do outro.
+63. **O moço, a velha e o do saco de frente, 11 quadros, e a medida dos olhares.** O olhar do gordo chega a 17–19 graus, o do saco vira só para o lado livre, a velha baixa o queixo 10–11 graus. Nada pede volta.
+64. **O filme de lado, 12 quadros, ao lado do filme anterior.** As cabeças têm frente e viram antes do corpo; o gordo assenta em cada passo; as saias caem em curva. O que era bom (o passo largo do moço, as costas da velha, o saco) continua.
+65. **O filme de frente, 12 quadros.** Os cinco se distinguem de longe; o pulo tem os braços desiguais; a saia do gordo vai e vem sem bandeira. A perna pior da velha ainda se lê pouco: fica na lista.
+
 ## O que fica
 
-- A velha quase não empurra com o tornozelo na saída (a régua pede 6 a 14° e ela dá 0) e a criança empurra pouco (3,9°): o pé vira pelos dedos e pelo joelho.
-- O tornozelo dobra 1 a 2° além da régua no fim do apoio, e o calcanhar do moço e da criança descola um pouco cedo (33 e 29 % da passada).
-- A sola do moço ainda chega a 66° ao largar o chão (os críticos pediam 60), e a ponta do pé dele escorrega 3,1 mm num apoio (a régua: 3).
-- A altura da ponta varia de um passo ao outro 2,4 a 4 mm; pediam 5. Com o dobro da variação chega-se aos 5 e nada raspa, mas em sessenta passadas a ponta mais baixa cai de 5–10 mm do chão para 2–4: ficou a folga.
-- A cabeça do que leva o saco chega ao lado aos 35 % da passada, 2 % depois do pedido; a do gordo vai 13,1 cm (a régua: 13).
-- O pouso do pulo ainda é o maior tranco dos cinco (1010 contra 1264 antes; os adultos ficam abaixo de 490).
-- O pano continua com 28 gomos e não bate nele mesmo: no pulo a frente da saia fica dura por dois ou três quadros, e a barra não tem dobra dupla.
-- Réguas do juiz mudadas nestas voltas, e o porquê. Na primeira crítica: o joelho da velha no ar (48–56 para 42–52) e na saída (28–36 para 24–34), porque pediram o pé dela mais baixo; o giro do peito do moço (3–5 para 5–8), porque pediram os ombros a 7–8°; a cabeça de lado, medida nova, acertada depois de medir. Na segunda: os braços, o cotovelo e a cabeça da velha e o braço livre do que leva o saco tomaram os números escritos pelos críticos. Nessas linhas o juiz diz que o andar faz o que foi pedido, não que um corpo de verdade o faz.
+- A velha quase não empurra com o tornozelo na saída (a régua pede 6 a 14° e ela dá 0,8) e a criança também não: o pé vira pelos dedos e pelo joelho. Tentei soltar o joelho mais tarde e ficou pior.
+- O tornozelo dobra 1 a 2° além da régua no fim do apoio, e o calcanhar do moço, da criança e do gordo descola um pouco cedo (33, 29 e 34 % da passada).
+- O mancar da velha está na conta (o tronco tomba 4° sobre a perna pior e a bacia cai 3,4°), mas de frente ainda se lê pouco: a saia esconde a bacia.
+- O pouso do pulo ainda é o maior tranco dos cinco (975 contra 1010 na entrega anterior), e a coxa livre abre depressa ali.
+- O tranco da canela do moço subiu (de menos de 490 para 582): é a perna que acerta o passo curto.
+- O pano continua com 28 gomos e não bate nele mesmo; no pulo a barra da frente sai franzida por dois ou três quadros, e se vê o avesso da saia por baixo.
+- Visto de frente, o lado para onde a saia do gordo vai ainda abre 14 a 16 graus embaixo; pediam 11.
+- Preparar uma pessoa custa de 1,5 a 4,5 s, porque o pano dela é simulado antes.
+- Réguas do juiz mudadas nestas voltas, e o porquê. Na primeira crítica: o joelho da velha no ar (48–56 para 42–52) e na saída (28–36 para 24–34), porque pediram o pé dela mais baixo; o giro do peito do moço (3–5 para 5–8), porque pediram os ombros a 7–8°; a cabeça de lado, medida nova, acertada depois de medir. Na segunda: os braços, o cotovelo e a cabeça da velha e o braço livre do que leva o saco tomaram os números escritos pelos críticos. Na terceira: o joelho do gordo que cede (12–18 para 18–25), porque pediram 4 graus a mais e a bacia mais funda; o tronco da criança (0–4 para 0–6), os passos (o comprimento e o braço) e o saco, pelos números pedidos ou pelo que a variação pedida dá. Nessas linhas o juiz diz que o andar faz o que foi pedido, não que um corpo de verdade o faz.
