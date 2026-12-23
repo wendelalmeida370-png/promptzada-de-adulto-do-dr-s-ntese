@@ -184,7 +184,7 @@ static F pele(F x, F y, F z, int *mat, F *so) {
   /* the neck and the shoulders */
   if (y < 10) { F p = loft(x, y, z, T_tronco_f, T_tronco_b, T_tronco_l, T_tronco_z, T_tronco_n);
     F sx = X, c1 = mn(cap(sx, y, z, P(ecm_x), -32, -22, 40, -110, 6, P(ecm_r) + 2, P(ecm_r)), cap(sx, y, z, 40, -110, 6, 11, P(fossa_y), P(fossa_z) - 3, P(ecm_r), P(ecm_r) - 3.2f)); p = smin(p, c1, P(ecm_k));
-    p = smin(p, elip(X, y - P(laringe_y), z - P(laringe_z), 9, 13, 9), 9);
+    p = smin(p, elip(X, y - P(laringe_y) + .25f * (z - P(laringe_z)), z - P(laringe_z), 9, 16, 9), 15);
     c1 = mn(cap(X, y, z, 13, P(fossa_y) - 7, P(fossa_z) + 1, 90, P(fossa_y) + 4, P(fossa_z) - 24, 7.5f, 6), cap(X, y, z, 90, P(fossa_y) + 4, P(fossa_z) - 24, 122, P(fossa_y) - 3, P(fossa_z) - 42, 6, 5)); p = smin(p, c1, 10); d = smin(d, p, P(pescoco_junta)); }
   if (d < 14 && d > -14) d -= linhas(x, y, z);
   /* the eye */
@@ -221,15 +221,15 @@ static F pano(F x, F y, F z) {
   p = smin(p, elip(X - 120, y + 262, z + 34, 78, 44, 52) , 24);
   F E = elip(x - 2, mn(y - P(gola_y), 0), z - P(gola_z), P(gola_l), P(gola_a), P(gola_f)), frente = sst(-60, -5, z), xs = 132, ys = -198, w = x / xs, q = (ys - y) / mx(1 - w * w, .10f), abre = cl(1 - w * w, 0, 1), f = 0;
   /* in front: the same line through both shoulders for each fold */
-  q += 6 * w + 3 * sinf(x * .045f + 1); f += tb(T_prega_frente, q) * 1.35f * frente * sst(.12f, .75f, abre) * sst(0, 26, E);
+  q += 6 * w + 3 * sinf(x * .045f + 1); f += tb(T_prega_frente, q) * 1.35f * frente * sst(.2f, .9f, abre) * sst(0, 26, E);
   /* behind: fewer and flatter */
-  f += .55f * tb(T_prega_frente, q * .8f + 14) * (1 - frente) * sst(.12f, .75f, abre) * sst(0, 20, E);
+  f += .55f * tb(T_prega_frente, q * .8f + 14) * (1 - frente) * sst(.2f, .9f, abre) * sst(0, 20, E);
   /* over the arm: they leave the point of the shoulder like the ribs of a fan */
   { F a = atan2f(z + 38, mx(-198 - y, 0) + 12 + .35f * mx(X - 100, 0)), r = len3(X - 112, y + 204, z + 38); f += tb(T_prega_braco, a + (x > 0 ? .1f : -.07f)) * sst(92, 124, X) * sst(14, 48, r); }
   F hem = 2.0f * expf(-(E - 3.6f) * (E - 3.6f) / 7.f) - 1.1f * expf(-(E - 8.6f) * (E - 8.6f) / 4.f);
   F d = p - P(pano_e) - f - hem; return smax(d, -E, 2.6f);
 }
-static F corte_do_busto(F x, F y, F z) { return elip(x, mn(y + 196, 0), z + 38, P(busto_l), 146, 168); }
+static F corte_do_busto(F x, F y, F z) { F a = fabsf(x) / P(busto_l), b = mx(-196 - y, 0) / 148, c = fabsf(z + 38) / 160, k = cbrtf(a * a * a + b * b * b + c * c * c); return (k - 1) * 150; }
 
 static F torce(F *x, F *y, F *z) { /* no face is the same on both sides: a slow bend of the whole */
   F X = *x, Y = *y; *x = X - P(torto_x) * sinf((Y + 20) / 48.f) * sst(-10, 60, *z) ; *y = Y - P(torto_y) * tanhf(X / 40.f) * sst(0, 60, *z); return 0;
@@ -278,7 +278,7 @@ void toma(F *v, F *n, int *m, int *f, F passo) {
   memcpy(f, RF, RNF * 4 * sizeof(int));
   /* the net drawn tight: each point toward the middle of its neighbours and back on the skin, so that an edge runs smooth and not in steps */
   { F *S = malloc(RNV * 3 * sizeof(F)); int *C = malloc(RNV * sizeof(int)); F *O = malloc(RNV * 3 * sizeof(F)); memcpy(O, RV, RNV * 3 * sizeof(F));
-    for (int it = 0; it < 4; it++) { memset(S, 0, RNV * 3 * sizeof(F)); memset(C, 0, RNV * sizeof(int)); for (long i = 0; i < RNF; i++) for (int e = 0; e < 4; e++) { int a = RF[4 * i + e], b = RF[4 * i + ((e + 1) & 3)]; for (int u = 0; u < 3; u++) { S[3 * a + u] += RV[3 * b + u]; S[3 * b + u] += RV[3 * a + u]; } C[a]++; C[b]++; }
+    for (int it = 0; it < 6; it++) { memset(S, 0, RNV * 3 * sizeof(F)); memset(C, 0, RNV * sizeof(int)); for (long i = 0; i < RNF; i++) for (int e = 0; e < 4; e++) { int a = RF[4 * i + e], b = RF[4 * i + ((e + 1) & 3)]; for (int u = 0; u < 3; u++) { S[3 * a + u] += RV[3 * b + u]; S[3 * b + u] += RV[3 * a + u]; } C[a]++; C[b]++; }
 #pragma omp parallel for schedule(dynamic, 256) num_threads(2)
       for (long i = 0; i < RNV; i++) { F p[3], g[3]; if (!C[i]) continue; for (int u = 0; u < 3; u++) p[u] = RV[3 * i + u] + .5f * (S[3 * i + u] / C[i] - RV[3 * i + u]); grad(p, .3f, g); F l2 = mx(g[0] * g[0] + g[1] * g[1] + g[2] * g[2], .4f), s = cl(campo_(p[0], p[1], p[2], 0) / l2, -passo, passo); for (int u = 0; u < 3; u++) RV[3 * i + u] = O[3 * i + u] + cl(p[u] - s * g[u] - O[3 * i + u], -1.3f * passo, 1.3f * passo); } }
     free(S); free(C); free(O); }

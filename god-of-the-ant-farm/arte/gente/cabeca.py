@@ -35,14 +35,14 @@ def mestra(mulher=0.):
              cranio_y=28, cranio_z=-7, cranio_f=m(92, 92), cranio_b=m(95, 96), cranio_a=m(87.5, 88), cranio_l=m(76.5, 77.5), cranio_ovo=m(.06, .09),
              mandibula_x=.05, mandibula_quina=m(11, 14),
              glabela_y=13, glabela_z=m(83, 80.5), arcada_y=m(17, 21), arcada_z=m(78.6, 77.5), maca_x=m(44, 43.5), maca_y=m(-22, -20), maca_z=m(60, 60.5), maca_l=m(57, 54), maca_r=m(11, 12), maca_junta=m(20, 27), borda_x=m(55, 53), borda_k=m(9, 18),
-             queixo_y=m(-99, -95.5), queixo_z=m(79, 74.5), queixo_l=m(23, 14),
+             queixo_y=m(-99, -95.5), queixo_z=m(79, 74.5), queixo_l=m(23, 13),
              olho_x=32 / m(1, .975), olho_z=m(67.5, 66.8), olho_r=12.6 / m(1, .97), olho_torto=.35, orbita_giro=.30, orbita_l=m(22, 22.5), orbita_a=m(15.5, 16.5), orbita_f=m(15, 13),
-             palpebra_giro=.2, palpebra_e=2.0, olho_canto=2.8, olho_inclina=m(.9, 1.7), olho_desigual=.03, prega_some=m(9, 8), prega_corte=1., canto_i=m(15.6, 16.4), canto_o=m(15.7, 16.8), iris_r=6.25 / m(1, .955), pupila_r=3.1, olhar_x=.05, olhar_y=-.01,
+             palpebra_giro=.2, palpebra_e=2.0, olho_canto=2.8, olho_inclina=m(.9, 1.7), olho_desigual=.03, prega_some=m(9, 8), prega_corte=1., canto_i=m(15.6, 16.4), canto_o=m(15.7, 17.3), iris_r=6.25 / m(1, .955), pupila_r=3.1, olhar_x=.05, olhar_y=-.01,
              ponta_y=m(-38.5, -36.5), ponta_z=m(116, 115), ponta_r=m(9.5, 8.6), ponta_l=m(8.2, 6.6), ponta_d=m(4., 3.4), ponta_dr=m(7., 6.1), nariz_sub_y=m(-44.8, -42.4), nariz_sub_z=m(98.5, 96.5), asa_x=m(12.0, 11.0), asa_y=m(-39.5, -38), asa_z=m(97, 95.5), asa_e=m(4.8, 4.3), asa_a=m(7.2, 6.6), narina_x=m(6.6, 6.1), narina_z=4.4, narina_giro=.30, narina_e=m(3.2, 2.9), narina_l=m(6.6, 6.0),
              boca_y=m(-67, -66.5), boca_l=m(26.5, 24.8), boca_torta=.4, boca_sobe=.5, sulco_mento=8.5,
              orelha_t=1., orelha_l=m(1.1, 1.16), orelha_x=m(70, 69), orelha_y=-15, orelha_z=-1, orelha_abre=.42, orelha_tomba=.30, orelha_lobulo=0,
-             ecm_r=m(8.5, 4.6), ecm_x=m(57, 51), ecm_k=m(7, 14), laringe_y=-150, laringe_z=m(42, 27), fossa_y=m(-200, -205), fossa_z=m(17, 13), pescoco_junta=9,
-             gola_y=m(-172, -178), gola_z=-28, gola_l=m(92, 84), gola_a=m(58, 56), gola_f=m(78, 74), pano_e=2.6, pano_peito=m(24, 32), busto_l=m(222, 202),
+             ecm_r=m(8.5, 4.6), ecm_x=m(57, 51), ecm_k=m(7, 14), laringe_y=-146, laringe_z=m(39, 14), fossa_y=m(-200, -205), fossa_z=m(17, 13), pescoco_junta=9,
+             gola_y=m(-172, -178), gola_z=-28, gola_l=m(92, 84), gola_a=m(58, 56), gola_f=m(78, 74), pano_e=2.6, pano_peito=m(24, 32), busto_l=m(196, 178),
              torto_x=.9, torto_y=.7, cabelo_junta=.8)
     T = dict(  # y: the front, the back, the half width, where it is widest, how square
         rosto_f={-150: 80, -125: 88, -112: m(91, 88.5), -98: m(93, 90.5), -84: m(91.5, 90.5), -70: 94.5, -55: 95, -45: 92.5, -30: 87, -15: 84.5, 0: 85, 12: 87, 30: 86, 60: 78, 90: 60},
@@ -66,7 +66,7 @@ def mestra(mulher=0.):
         labio_cima={0: 0, .10: 2.2, .3: 4.6, .55: 5.6, .8: 5.7, 1.0: 5.45, 1.12: 4.4, 1.35: 3.3, 1.7: 1.6, 2: .5, 2.4: 0, 3: 0},
         labio_baixo={0: 0, .10: 2.3, .3: 5.2, .5: 6.3, .75: 5.9, 1.0: 4.1, 1.12: 3.1, 1.4: 1.2, 1.8: .2, 2.2: 0, 3: 0},
         # across the eye (mm from the pupil, + toward the ear): the two lids, the crease, its fold, the bag
-        palpebra_c={-19: -1.2, -15.5: -.7, -13: 1.1, -9: 3.0, -3: 4.15, 2: 4.15, 8: 3.2, 12.5: 1.5, 15.6: -.3, 19: -2},
+        palpebra_c={-19: -1.2, -15.5: -.7, -13: m(1.1, 1.2), -9: m(3.0, 3.3), -3: m(4.15, 4.6), 2: m(4.15, 4.6), 8: m(3.2, 3.7), 12.5: m(1.5, 2.0), 15.6: m(-.3, .3), 19: m(-2, -1.4)},
         palpebra_b={-19: -1.4, -15.5: -1.7, -12: -3.0, -6: -4.7, 0: m(-5.65, -6.1), 5: m(-5.7, -6.15), 10: m(-4.0, -4.5), 13: -2.2, 15.6: -.4, 19: 1},
         prega_y={-22: 3, -16: 4.8, -10: 7.8, -3: 9.4, 4: 9.3, 10: 7.6, 16: 4.6, 21: 2.4, 28: 0},
         prega_v={-22: 0, -16: .5, -8: 1.0, 0: 1.2, 8: 1.4, 15: 1.2, 21: .5, 26: 0, 30: 0}, prega_c={-22: 0, -17: .2, -10: .8, 0: .9, 10: .8, 16: .4, 22: 0, 30: 0},
@@ -82,7 +82,7 @@ def mestra(mulher=0.):
     B = [  # lumps: (name, centre, half sizes along [dir, across, out], height, dir)
         ('testa', (26, 48, 80), (26, 20, 22), m(1.0, 1.6)), ('testa_meio', (0, 52, 86), (22, 20, 20), m(.4, .8)), ('testa_alta', (0, 66, 74), (52, 30, 26), m(3.5, 5.5)), ('sobre_arcada', (30, 34, 88), (30, 7, 16), m(-1.4, -.5)),
         ('tempora', (66, 27, 36), (27, 24, 17), m(-3.6, -1.0)), ('sob_maca', (50, -52, 60), (20, 15, 20), m(-3.2, -.6), (.2, 1, 0)), ('maca_frente', (37, -24, 80), (17, 12, 16), m(1.2, 3.0), (1, -.3, 0)),
-        ('infraorbital', (24, -19, 82), (15, 6, 14), -1.2, (1, -.45, -.2)), ('bochecha', (47, -45, 62), (27, 22, 20), m(.5, 4.2), (.3, 1, 0)), ('masseter', (56, -56, 20), (24, 14, 14), m(2.0, .6), (-.15, 1, -.2)),
+        ('infraorbital', (24, -19, 82), (15, 6, 14), -1.2, (1, -.45, -.2)), ('canto_osso', (55, 6, 58), (9, 13, 12), m(0, 2.0)), ('bochecha', (47, -45, 62), (27, 22, 20), m(.5, 4.2), (.3, 1, 0)), ('masseter', (56, -56, 20), (24, 14, 14), m(2.0, .6), (-.15, 1, -.2)),
         ('canto_boca', (30.5, -68, 84), (6, 7, 9), -1.5), ('modiolo', (36, -70, 80), (8, 12, 10), .8), ('sob_labio', (0, -84, 95), (17, 5.5, 10), m(-1.8, -1.0)), ('mento_lado', (25, -94, 78), (9, 9, 12), m(-.4, -.6)), ('mento_canto', (12, -104, 90), (8, 7, 10), m(1.2, .4)),
         ('covinha_philtro', (0, -55, 100), (3.4, 9, 9), -.8), ('philtro_borda', (5.2, -56, 100), (8, 2.8, 9), .45, (.12, 1, 0)), ('raiz', (0, 7, 92), (9, 7, 9), -.8), ('raiz_lado', (13, 2, 84), (6, 8, 8), -2.2),
         ('sob_queixo_mole', (0, -122, 58), (24, 16, 22), m(3.5, 3.5)), ('nuca', (0, -34, -84), (26, 14, 18), -2), ('occipital', (0, 6, -100), (30, 22, 20), 1.5), ('sob_queixo', (20, -116, 50), (24, 14, 14), -1.5, (0, 0, 1)), ('fossa_ext', (0, -202, 22), (9, 9, 12), -3.5), ('supraclav', (52, -188, -6), (24, 11, 16), -5)]
@@ -203,7 +203,7 @@ def rugas_dele(H, q=1.):
     L('testa1', [(-37, 35), (-24, 39.5), (-10, 38), (2, 35.5), (12, 37)], [0, 1.0 * q, 1.2 * q, 1.0 * q, 0], 2, .5); L('testa1b', [(9, 39.5), (22, 41.5), (36, 38), (45, 32)], [0, 1.1 * q, .9 * q, 0], 2, .5)
     L('testa2', [(-31, 47), (-17, 50), (-3, 47), (10, 47.5), (25, 51), (37, 47.5)], [0, 1.1 * q, .8 * q, 1.2 * q, 1.0 * q, 0], 2, .5); L('testa3', [(-20, 59), (-8, 58), (7, 57), (18, 59.5)], [0, .8 * q, .9 * q, 0], 2, .4); L('testa3b', [(22, 61), (31, 58), (37, 54)], [0, .5 * q, 0], 2, .3)
     L('cenho', [(-5.6, 24), (-6.4, 17), (-5.0, 10), (-6, 5)], [0, 1.4 * q, 1.0 * q, 0], 2, -.6, 1.1); L('cenho2', [(6.6, 20), (7.0, 14), (5.6, 8)], [0, .9 * q, 0], 2, .5, 1.0); L('raiz1', [(-7, 5), (0, 3.4), (7.5, 4.6)], [0, .9 * q, 0], 2, .3, .9)
-    for i, (p, a) in enumerate(((((50, 5), (56, 8.5), (62, 14)), .7), (((51, 1), (58, 1.6), (65, 3.4)), .9), (((50.5, -4), (57, -7), (63, -12)), .8), (((47, -9.5), (54, -15), (58, -21)), .6))): L('pe%d' % i, [(x, y) for x, y in p], [.2 * q, a * q, 0], 0, .3, .8, 2.6)
+    for i, (p, a) in enumerate((([(49, 3.4), (54, 6.4), (58.5, 11.5)], .55), ([(50.5, -.6), (56, -.3), (61.5, -1.6)], .7), ([(49.6, -5), (54.5, -8), (58.5, -13.5)], .6), ([(46, -10), (51.5, -14.5), (55, -20)], .45))): L('pe%d' % i, p, [.2 * q, a * q, 0], 0, .3, 1.0, 2.6)
     L('bolsa_fora', [(20, -14), (27, -19.5), (36, -21), (45, -17)], [.1, .5 * q, .5 * q, 0], 0, .4, 1.4, 5)
     L('labio_a', [(-8, -57.5), (-9, -62.5)], [.4 * q, 0], 2, 0, .6, 2); L('labio_b', [(12, -57), (13.4, -63)], [.4 * q, 0], 2, 0, .6, 2)
     L('mento', [(-15, -87.5), (0, -86), (14, -88)], [0, .7 * q, 0], 2, 0, 1.6, 4)
@@ -254,13 +254,13 @@ def curto(C, seed=3, ralo=1.):
     with SemOrelha(C):
         p, nn = C.pousa(p + r.normal(0, 1.6, p.shape), 8); h = linha_do_cabelo(p, borda) + ruido(p, 26, 5) * 2.5; ok = h > -1; p, nn, h = p[ok], nn[ok], h[ok]
         topo = np.clip((p[:, 1] - 78) / 26, 0, 1) * np.clip((p[:, 2] + 62) / 40, 0, 1)  # (the thin place: the top and the front)
-        keep = r.random(len(p)) > .25 * topo; p, nn, h, topo = p[keep], nn[keep], h[keep], topo[keep]; m = len(p); curva = ruido(p, 34, 11) * .9 + r.normal(0, .28, m); L = (21 + 6 * r.random(m)) * (1 - .22 * topo) * np.clip(.72 + h / 40, .72, 1.)
+        keep = r.random(len(p)) > .08 * topo; p, nn, h, topo = p[keep], nn[keep], h[keep], topo[keep]; m = len(p); curva = ruido(p, 34, 11) * .9 + r.normal(0, .28, m); L = (21 + 6 * r.random(m)) * (1 - .10 * topo) * np.clip(.72 + h / 40, .72, 1.)
         atras = np.clip((-p[:, 2] - 20) / 40, 0, 1)
         def rumo(q, n, t):
             d = nrm(q - redemoinho); lado = np.clip((78 - q[:, 1]) / 50, 0, 1) * np.clip((q[:, 2] + 45) / 50, 0, 1); d = d + np.stack([0 * lado, -.35 * lado, .75 * lado], 1) + np.array([0, -.9, 0]) * atras[:, None] * .8; d = nrm(d - n * (d * n).sum(1, keepdims=True)); w = np.cross(n, d); a = curva * (.25 + 1.1 * t); return d * np.cos(a)[:, None] + w * np.sin(a)[:, None]
         Q, N = anda(C, p, rumo, L, 11)
     t = np.linspace(0, 1, 11); larg = np.interp(t, [0, .18, .5, .8, 1], [2.2, 4.0, 5.0, 3.4, .7]); alt = np.interp(t, [0, .3, .7, 1], [.9, 1.8, 1.9, .7]); sobe = np.interp(t, [0, .5, 1], [-.2, .9, 1.5]); ms = []
-    for i in range(m): g = (1 - .30 * topo[i]) * r.uniform(.85, 1.15) * ralo; ms.append(dict(p=Q[:, i] + N[:, i] * (sobe * g * r.uniform(.75, 1.3))[:, None], n=N[:, i], r=larg * g, h=alt * g, sulcos=3, fundo=.75, fase=r.random(), k=1.1))
+    for i in range(m): g = (1 - .38 * topo[i]) * r.uniform(.85, 1.15) * ralo; ms.append(dict(p=Q[:, i] + N[:, i] * (sobe * g * r.uniform(.75, 1.3))[:, None], n=N[:, i], r=larg * g, h=alt * g, sulcos=3, fundo=.42, fase=r.random(), k=1.2))
     return ms
 
 
@@ -290,19 +290,19 @@ def preso(C, seed=8):
                     s = np.clip((i + .5 + r.uniform(-.25, .25) * camada) / nl, 0, 1); q = liso(s); t = np.linspace(0, 1, K); q = q * np.array([lado, 1, 1]); q, n = C.pousa(q, 6); d = nrm(np.gradient(q, axis=0)); w = np.cross(n, d)
                     # the waves: neighbours rise and fall together
                     f = 2 * math.pi * (4.2 * t + .30 * s + (.12 if lado < 0 else 0)); on = np.interp(t, [0, .06, .18, .5, .75, 1], [0, .35, 1, .95, .3, 0]) * (1 - .75 * min(1, s * 1.6)); vai = np.sin(f) * 5.0 * on + r.normal(0, (0, .9, 1.6)[camada]) * np.sin(math.pi * t * r.uniform(.8, 2.2) + r.random()); alto = 2.9 * np.cos(f - .4) * on
-                    corpo = np.interp(t, [0, .06, .2, .5, .8, 1], [1.2, 3.0, 5.6, 7.0, 6.0, 4.5]) * np.interp(s, [0, .12, 1], [.72, 1, .9]); q = q + w * vai[:, None] * lado; q, n = C.pousa(q, 3)
+                    corpo = np.interp(t, [0, .06, .2, .5, .8, 1], [.8, 2.6, 5.6, 7.0, 6.0, 4.5]) * np.interp(s, [0, .14, 1], [.6, 1, .9]); q = q + w * vai[:, None] * lado; q, n = C.pousa(q, 3)
                     # the masses: what of the strand stands on the roll of the lock beneath it, and what sinks between two
                     u = s * 13; massa = 1.5 * math.cos(2 * math.pi * (u - .5)) * np.interp(t, [0, .1, .8, 1], [.2, 1, 1, .4])
                     esp = np.interp(t, [0, .1, .5, .9, 1], [.45, .85, 1, .85, .6]); h = corpo * .62 + alto + massa * (0, 1, 1)[camada] + ((0, 1.0, 2.2)[camada] + r.normal(0, .35) * camada) * np.interp(t, [0, .12], [0, 1])
-                    ms.append(dict(p=q + n * h[:, None], n=n, r=raio * esp * r.uniform(.85, 1.15), h=np.maximum(corpo * (.75, .5, .28)[camada], .8), sulcos=(0, 4, 0)[camada], fundo=.75, fase=r.random(), k=(2.5, 1.5, 1.3)[camada]))
+                    ms.append(dict(p=q + n * h[:, None], n=n, r=raio * esp * (1 + r.uniform(-.15, .15) * np.minimum(t * 6, 1)), h=np.maximum(corpo * (.75, .5, .28)[camada], .8), sulcos=(0, 3, 0)[camada], fundo=.4, fase=r.random(), k=(2.5, 1.5, 1.3)[camada]))
         # the knot: three ropes that turn together into the middle
-        c = np.array([0, -36., -116]); ex, ey, ez = np.array([1., 0, 0]), nrm(np.array([0, 1., -.30])), nrm(np.array([0, -.30, -1.]))
+        c = np.array([0, -37., -106]); ex, ey, ez = np.array([1., 0, 0]), nrm(np.array([0, 1., -.30])), nrm(np.array([0, -.30, -1.]))
         for j in range(4):
-            t = np.linspace(0, 1, 46); a = 2 * math.pi * (1.35 * t + j / 4.); R = np.interp(t, [0, .5, 1], [23, 17, 5]); z = np.interp(t, [0, .35, 1], [-6, 3, 9.]) + 1.6 * np.sin(a * 3 + j); q = c + (ex * np.cos(a)[:, None] * 1.12 + ey * np.sin(a)[:, None] * .92) * R[:, None] + ez * z[:, None]; n = nrm(.75 * ez + .65 * nrm(q - c)); ms.append(dict(p=q, n=n, r=np.interp(t, [0, .1, .6, 1], [3, 8, 7.5, 4]), h=np.interp(t, [0, .1, .6, 1], [3, 6.5, 6, 4]), sulcos=5, fundo=1.1, fase=r.random(), k=.5))
-        t = np.linspace(0, 1, 6); ms.append(dict(p=c + ez * (t * 10 - 8)[:, None], n=np.tile(ey, (6, 1)), r=np.full(6, 15.), h=np.full(6, 13.), sulcos=0, k=2))
+            t = np.linspace(0, 1, 46); a = 2 * math.pi * (1.35 * t + j / 4.); R = np.interp(t, [0, .5, 1], [23, 17, 5]); z = np.interp(t, [0, .35, 1], [-6, 3, 9.]) + 1.6 * np.sin(a * 3 + j); q = c + (ex * np.cos(a)[:, None] * 1.12 + ey * np.sin(a)[:, None] * .92) * R[:, None] + ez * z[:, None]; n = nrm(.75 * ez + .65 * nrm(q - c)); ms.append(dict(p=q, n=n, r=np.interp(t, [0, .1, .6, 1], [3, 8, 7.5, 4]), h=np.interp(t, [0, .1, .6, 1], [3, 6.5, 6, 4]), sulcos=4, fundo=.6, fase=r.random(), k=.5))
+        t = np.linspace(0, 1, 6); ms.append(dict(p=c + ez * (t * 24 - 22)[:, None], n=np.tile(ey, (6, 1)), r=np.full(6, 17.), h=np.full(6, 14.), sulcos=0, k=2))
         # what escaped: a curl before each ear, the down of the nape
-        for lado, p0, L, cur, z in ((1, (71, 8, 14), 40, .8, 1.6), (-1, (71, 6, 12), 30, -.9, 1.4), (1, (30, -44, -74), 24, 1.4, 1.4), (-1, (24, -47, -78), 28, -1.0, 1.5), (-1, (38, -38, -68), 18, 1.6, 1.2)):
-            q, n = anda(C, np.array([p0], float) * [lado, 1, 1], lambda q, n, u: np.array([[0, -1., .10]]) * math.cos(cur * math.sin(u * 7)) + np.cross(n, [[0, -1., 0]]) * math.sin(cur * math.sin(u * 7)), [L], 16); q, n = q[:, 0], n[:, 0]; t = np.linspace(0, 1, 16); ms.append(dict(p=q + n * (1.1 + 1.6 * np.sin(math.pi * t))[:, None], n=n, r=z * np.interp(t, [0, .3, .8, 1], [.9, 1.1, .8, .3]), h=z * np.interp(t, [0, .3, .8, 1], [.7, .9, .7, .3]), sulcos=2, fundo=.35, fase=.2, k=.4))
+        for lado, p0, L, cur, z in ((1, (70, 14, 15), 50, .75, 2.3), (1, (71, 12, 8), 34, -.6, 1.6), (-1, (70, 13, 14), 40, -.8, 2.2), (1, (27, -36, -80), 30, .7, 2.0), (-1, (22, -38, -84), 34, -.65, 2.2), (-1, (36, -34, -72), 24, .7, 1.7), (1, (40, -30, -66), 20, -.6, 1.5)):
+            q, n = anda(C, np.array([p0], float) * [lado, 1, 1], lambda q, n, u: np.array([[0, -1., .12 if p0[2] > 0 else .05]]) * math.cos(cur * math.sin(u * 6.6)) + np.cross(n, [[0, -1., 0]]) * math.sin(cur * math.sin(u * 6.6)), [L], 18); q, n = q[:, 0], n[:, 0]; t = np.linspace(0, 1, 18); ms.append(dict(p=q + n * (.5 + 1.2 * np.sin(math.pi * t))[:, None], n=n, r=z * np.interp(t, [0, .3, .7, 1], [.8, 1.1, .85, .25]), h=z * np.interp(t, [0, .3, .7, 1], [.5, .7, .6, .2]), sulcos=2, fundo=.35, fase=.2, k=.8))
     return ms
 
 
