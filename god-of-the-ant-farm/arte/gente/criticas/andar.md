@@ -21,9 +21,29 @@ Cada rodada: olhar (o juiz, as varetas, as figuras, o filme), escrever as três 
 17. **As figuras prontas, grandes.** Mãos cortadas na beira do quadro do carregador; os braços da criança cobrem os da vizinha na fila; nada na marcha pede volta. → Mais margem e mais espaço entre as fases.
 18. **O pulo no filme, 18 quadros seguidos.** O corpo se encolhe, o pé de apoio rola até a ponta e sai do chão, o joelho livre leva a túnica junto, a queda é na bola do pé e o pano assenta depois. Fica uma ponta dura no pano por três quadros, na descida.
 
+## Depois das duas críticas
+
+Outra mão pegou a prova com as faltas que os dois críticos escreveram, da mais grave para a mais leve, e consertou cada uma na conta do movimento.
+
+19. **O pé livre, dos cinco (`pe.js`).** A sola virava 75° para trás e a ponta subia duas vezes. → O voo do pé foi refeito: a sola mais deitada, a ponta alta aos 70 % da passada, um só ponto baixo perto dos 80 %, chata ao passar, 19° de ponta para cima ao chegar; na velha, metade disso.
+20. **As varetas do pulo.** O pulo não tinha preço: as pernas dobravam antes de voar e a queda não pesava. → O pulo foi refeito por curvas de cada parte: encolhe, voa 10 cm, cai na ponta, o calcanhar dois quadros depois, a bacia 3,6 cm abaixo do andar, a volta mais lenta; o passo seguinte é mais curto, e cada pulo tem a sua altura e a sua hora.
+21. **O saco, de perto.** A mão ficava ao lado do saco e o saco não pesava. → A palma sobre a volta dele, os dedos dobrados por cima, o pano que cede debaixo da mão; o ombro cede (1,8 cm aos 11 %), o meio do saco assenta depois (1,2 cm aos 15 %), as pontas por último (3,0 cm aos 19 %); o joelho desse lado dobra mais.
+22. **As mãos, de perto.** Luvas duras com a palma para trás. → Quatro dedos com três juntas cada um, a palma para a coxa, o punho que chega depois do braço e os dedos depois do punho.
+23. **Os cinco de lado e de frente.** O gordo chegava tarde ao pé de apoio; a coluna não sentia a pancada; o moço não era ninguém. → A bacia e o tronco do gordo vão ao lado mais cedo (29 e 33 % da passada); uma onda sobe pelas costas a cada calcanhar; o moço com o peito aberto, mais empurrão e os dois braços desiguais.
+24. **A barriga, de perto.** Presa ao corpo. → Tem a sua mola: desce 2 cm aos 6 %, volta, vai 1,9 cm para cada lado, e leva a cinta com ela.
+25. **O medidor de trancos.** Os braços davam um salto de 2 a 5° quando a volta fechava (já davam antes); o pé livre entrava 1 cm no chão depois do pulo. → O braço guarda o que tinha da volta de antes; o pé é erguido pelo chão, aos poucos.
+26. **A túnica, de perto.** As dobras torcidas do peito pareciam ondas; um pedaço do pescoço do gordo furava a gola. → As dobras mais finas e conforme o giro; a gola e o pescoço dele com a sua medida.
+27. **O juiz, com cinco medidas novas** (a cabeça de lado, a hora do lado, a barriga, o ombro, o saco). A cabeça da velha ia 12 cm de um lado ao outro; o peito voltava tarde. → O peito tomba menos e volta antes (de 39 para 36 %).
+28. **O rastro da criança.** A cabeça subia numa parede no meio do pulo. → O tronco e a cabeça inclinam e voltam mais devagar; o rastro ficou liso.
+29. **O carregador, o gordo e a velha a 24 quadros por segundo.** Nada fora do lugar: o saco, a barriga e as costas chegam cada um na sua hora.
+30. **O medidor de trancos, de novo.** O joelho saltava 1° no meio do apoio (o carregador, a velha), e parava de esticar antes do chão. → A correção do calcanhar entra aos poucos; a perna já chega ao chão cedendo; ninguém escorrega 3 mm.
+31. **O filme de lado, 8 quadros, e o moço e a criança em tiras.** O pulo se lê inteiro; os braços, as mãos e o pano acompanham. Nada pede volta.
+
 ## O que fica
 
-- O tornozelo do moço dobra 17° no fim do apoio (a régua pede 8 a 14) e o do gordo empurra 22° (8 a 16): a perna de trás ainda paga com o tornozelo o que o quadril pagaria.
-- Os dedos dobram sempre os mesmos 30°.
-- O gordo pede a barriga mais solta: ela chega por último (7 % da passada), mas quase sem segundo balanço.
-- O pano é de 28 gomos com uma regra só; não faz dobra que nasce e morre.
+- A velha quase não empurra com o tornozelo na saída (a régua pede 6 a 14° e ela dá 0) e a criança empurra pouco (3,5°): o pé vira pelos dedos e pelo joelho.
+- O tornozelo dobra 1 a 2° além da régua no fim do apoio, e o calcanhar do moço e da criança descola um pouco cedo (33 e 29 % da passada).
+- A sola do moço ainda chega a 66° ao largar o chão (os críticos pediam 60).
+- A cabeça da velha ainda vai 9 a 10 cm de um lado ao outro.
+- O pano continua com 28 gomos e uma regra só: as dobras nascem do giro e da cinta, não do pano que bate nele mesmo; no pulo a frente da saia fica dura por dois ou três quadros.
+- Quatro réguas do juiz mudaram nesta volta, e o porquê de cada uma: o joelho da velha no ar (48–56 para 42–52) e na saída (28–36 para 24–34), porque os críticos pediram o pé dela mais baixo; o giro do peito do moço (3–5 para 5–8), porque pediram os ombros a 7–8°; e a cabeça de lado, medida nova, que comecei com 2–4 cm a olho e subi para 3–5 (velha 5–9) ao ver que ela acompanha a bacia. Esta última foi acertada depois da medida: vale como descrição, não como prova.
