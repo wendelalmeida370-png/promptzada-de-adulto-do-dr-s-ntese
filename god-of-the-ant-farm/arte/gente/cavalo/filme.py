@@ -10,6 +10,14 @@ from PIL import Image, ImageDraw
 VEL = dict(passo=1.7, trote=3.6, galope=11.); IDX = P.IDX; LEG = dict(passo='passo  1,7 m/s', trote='trote  3,6 m/s', galope='galope  11 m/s')
 
 
+def _raso(nome, D, R, antes=barro.luz):
+    """One light more for the studio: the lamp high and to the side, low fill, so that each mass throws its own small shadow and is seen to work."""
+    if nome != 'picadeiro': return antes(nome, D, R)
+    L = D @ R.T; dw = 4 * math.pi / len(D); y = D[:, 1]; de = lambda az, el: np.array([math.sin(math.radians(az)) * math.cos(math.radians(el)), math.sin(math.radians(el)), math.cos(math.radians(az)) * math.cos(math.radians(el))]); k = de(-74, 46); c = (2.15, 2.03, 1.86)
+    return barro._disco(L, k, 21, c) + (.050 + .062 * np.maximum(y, 0))[:, None] * np.array([.90, 1., 1.14]) * dw + barro._disco(L, de(96, 26), 16, (.40, .46, .56)), R.T @ k, c
+barro.luz = _raso; barro.FUNDO['picadeiro'] = ((.105, .112, .125), (.040, .040, .042)); LUZ = 'picadeiro'
+
+
 def terra(w, z0=-3.2, z1=3.4, x0=-2.2, x1=2.2, passo=.03):
     """The ground that goes by under the eye: it keeps its own grain and its own small stones, so that a hoof that slid would be seen. w: the way gone."""
     k0 = math.floor((w + z0) / passo); z = (np.arange(int((z1 - z0) / passo) + 2) + k0) * passo; g = barro.chao(x0, x1, 0, 1, passo); x = np.unique(g['v'][:, 0]); X, Z = np.meshgrid(x, z); v = np.stack([X.ravel(), 0 * X.ravel(), Z.ravel() - w], 1); n = len(x); i = (np.arange(len(z) - 1)[:, None] * n + np.arange(n - 1)).ravel()
@@ -20,29 +28,29 @@ def _acaso(x): x = (x ^ (x >> 13)) * 1274126177 & 0x7fffffff; x = (x ^ (x >> 16)
 
 def veste(m, q, i, z0=None):
     """The horse of frame i, brought back to the eye: z0 the way that is kept in the middle."""
-    t = q['t'][i].copy(); t[:, 2] -= q['w'][i] if z0 is None else z0; return P.veste(m, q['R'][i], t, q['ajuste'][i])
+    t = q['t'][i].copy(); t[:, 2] -= q['w'][i] if z0 is None else z0; r = P.veste(m, q['R'][i], t, q['ajuste'][i]); c = r['c'].copy(); c[:m['partes'][0]] *= (.84, .77, .69); c[m['partes'].sum():] *= (.50, .44, .40); return dict(r, c=c)  # (a warmer clay than the studio's, and the hair darker: the mass of the neck is read through it)
 
 
-def fases(m, nome, saida, tmp, n=12, w=640, h=600):
-    v = VEL[nome]; q = P.quadros(os.path.join(tmp, nome + '.f32'), v=v, n=2, fps=1); S = q['passada']; q = P.quadros(os.path.join(tmp, nome + '.f32'), v=v, n=n, fps=n * v / S); im = Image.new('RGB', (w * n, h)); L = []; g = barro.chao(-1.6, 1.6, -3, 3, .04, cor=(.150, .128, .108))
-    for i in range(n): L.append(barro.Cena([veste(m, q, i), g], 160, 800).foto(-90, 2.2, 'atelie', w, h, alvo=(0, 1.02, .22), campo=2.36, fov=7))
+def fases(m, nome, saida, tmp, n=12, w=740, h=600):
+    v = VEL[nome]; q = P.quadros(os.path.join(tmp, nome + '.f32'), v=v, n=2, fps=1); S = q['passada']; q = P.quadros(os.path.join(tmp, nome + '.f32'), v=v, n=n, fps=n * v / S); im = Image.new('RGB', (w * n, h)); L = []; g = barro.chao(-1.6, 1.6, -2.2, 2.2, .025, cor=(.150, .128, .108))
+    for i in range(n): L.append(barro.Cena([veste(m, q, i), g], 160, 800).foto(-90, 2.2, LUZ, w, h, alvo=(0, 1.02, .06), campo=2.36, fov=7))
     for i, a in enumerate(L): im.paste(a, (i * w, 0)); barro._escreve(im, (i * w + 12, 10), ('%.2f' % (i / n)).replace('.', ','), tam=16)
     im.save(saida, quality=91); g2 = Image.new('RGB', (w * 4, h * 3)); [g2.paste(a, (i % 4 * w, i // 4 * h)) for i, a in enumerate(L)]; return g2
 
 
 def filma(m, nome, saida, tmp, seg=None, w=1280, h=720, fps=24):
     v = VEL[nome]; n = int((seg or max(2.2, 2.2 * {'passo': 1.69, 'trote': 2.52, 'galope': 5.6}[nome] / v)) * fps); q = P.quadros(os.path.join(tmp, nome + 'f.f32'), v=v, n=n, fps=fps)
-    return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -2.9, 3.1)], n, fps, w, h, 96, 560, giro=-90, alto=5, nome='atelie', alvo=(0, .98, .20), campo=2.45, fov=14, legenda=LEG[nome])
+    return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -2.9, 3.1)], n, fps, w, h, 96, 560, giro=-90, alto=5, nome=LUZ, alvo=(0, .98, .20), campo=2.45, fov=14, legenda=LEG[nome])
 
 
 def volta(m, saida, tmp, seg=5.6, w=1280, h=720, fps=24):
     n = int(seg * fps); q = P.quadros(os.path.join(tmp, 'volta.f32'), v=3.6, n=n, fps=fps)
-    return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -3.6, 3.8, -3.4, 3.4, .04)], n, fps, w, h, 96, 600, foto=lambda i: dict(giro=-40 - 360 * i / n, alto=9 + 5 * math.sin(2 * math.pi * i / n), nome='atelie', alvo=(0, .98, .12), campo=2.7, fov=22))
+    return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -3.6, 3.8, -3.4, 3.4, .04)], n, fps, w, h, 96, 600, foto=lambda i: dict(giro=-40 - 360 * i / n, alto=9 + 5 * math.sin(2 * math.pi * i / n), nome=LUZ, alvo=(0, .98, .12), campo=2.7, fov=22))
 
 
 def parado(m, saida, tmp, seg=4.5, w=1280, h=720, fps=24, desde=7.):
     n0 = int(desde * fps); n = int(seg * fps); q = P.quadros(os.path.join(tmp, 'parado.f32'), v=0, n=n0 + n, fps=fps)
-    return barro.filme(saida, lambda i: [veste(m, q, n0 + i), terra(q['w'][0], -2.9, 3.1)], n, fps, w, h, 96, 560, giro=-62, alto=6, nome='atelie', alvo=(0, 1.0, .18), campo=2.5, fov=18)
+    return barro.filme(saida, lambda i: [veste(m, q, n0 + i), terra(q['w'][0], -2.9, 3.1)], n, fps, w, h, 96, 560, giro=-62, alto=6, nome=LUZ, alvo=(0, 1.0, .18), campo=2.5, fov=18)
 
 
 # ---------------------------------------------------------------- Marey's trace

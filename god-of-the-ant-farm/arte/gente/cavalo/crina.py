@@ -48,7 +48,7 @@ def feixe(c, P, G, raizes, largura, grosso, rng, m, solta=.62, abre=.55, larg=.0
 
 def _junta(L):
     V, F, T, O, o = [], [], [], [], 0
-    for v, f, t, dono in L: V.append(v); F.append(f + o); T.append(t); O.append(np.full(len(v), dono, float)); o += len(v)
+    for v, f, t, dono in L: V.append(v); F.append(f + o); T.append(t); O.append(np.broadcast_to(np.asarray(dono, float), (len(v),))); o += len(v)
     return dict(v=np.concatenate(V), f=np.concatenate(F), t=np.concatenate(T), dono=np.concatenate(O))
 
 
@@ -62,7 +62,8 @@ def crina(c, M, est, H, semente=7, m=15, n=34, q=8):
     u = np.array([a[0] for a in MASSAS]); r, tg, up, sd = base(u); comp = np.array([a[2] for a in MASSAS]); g = len(u); P, G = cai(c, r + up * .003 + sd * .008, sd * 1.0 - up * .10 - tg * .10, comp, np.array([a[4] for a in MASSAS]) + .004 + .005 * np.clip((u - .6) / .2, 0, 1), rng.uniform(.30, .66, g), rng.uniform(0, 1, g), n=n, peso=.30, freio=tg)
     for i, (u0, junta, _, w, alto) in enumerate(MASSAS):  # (the low ones are born first, the high ones lie over their edges)
         a = np.linspace(-1, 1, m); ra, ta, ua, sa = base(u0 + junta * .66 * a); lado = rng.uniform(-.008, .006, m); R = ra + sa * lado[:, None] + ua * (.001 + .3 * alto); R[0], R[-1] = R[0], R[-1]
-        v, f, t = feixe(c, P[:, i], G[:, i], R[::1] if np.dot(nrm(np.cross(nrm(P[6, i] - P[4, i]), G[5, i])), ta[m // 2]) > 0 else R[::-1], lambda t, w=w: w * np.interp(t, [0, .18, .5, 1], [1.15, 1.05, 1., .62]), lambda t, w=w: (.004 + .12 * w) * np.interp(t, [0, .3, 1], [.5, 1, .6]), rng, m, larg=.0030 + .034 * w, folga=.0035 + alto * .6 + .005 * min(max((u0 - .6) / .2, 0), 1), q=q); out.append((v, f, t, u0))
+        direto = np.dot(nrm(np.cross(nrm(P[6, i] - P[4, i]), G[5, i])), ta[m // 2]) > 0; uf = np.clip(u0 + junta * .66 * a, 0, 1)[::1 if direto else -1]
+        v, f, t = feixe(c, P[:, i], G[:, i], R[::1 if direto else -1], lambda t, w=w: w * np.interp(t, [0, .18, .5, 1], [1.15, 1.05, 1., .62]), lambda t, w=w: (.004 + .12 * w) * np.interp(t, [0, .3, 1], [.5, 1, .6]), rng, m, larg=.0030 + .034 * w, folga=.0035 + alto * .6 + .005 * min(max((u0 - .6) / .2, 0), 1), q=q); out.append((v, f, t, np.repeat(uf, len(v) // m)))  # (each strand hangs from its own root)
     # the roots: short hair born a little to the left of the crest, rising and going over it to lie on the masses
     for lado, mm, comp, solo in ((1, int(m * 7.4), .095, .010),):
         x = (np.arange(mm) + .5) / mm; ra, ta, ua, sa = base(.01 + .98 * x); L = comp * (1 + .22 * np.sin(x * 23) + .12 * np.sin(x * 61 + 1)) * np.interp(x, [0, .06, .9, 1], [.6, 1, 1, .8]) * rng.uniform(.82, 1.12, mm); P2, G2 = cai(c, ra - sa * (.0105 + .003 * np.sin(x * 53))[:, None] - ua * .003, ua * .55 + sa * lado + ta * (.10 * np.sin(x * 37) + .08 * np.sin(x * 90) - .10 + rng.uniform(-.04, .04, mm))[:, None], L, np.full(mm, solo) * (1 + .4 * np.sin(x * 40)), np.full(mm, .2), x * 3, n=max(n // 3, 5), peso=.30, freio=ta)

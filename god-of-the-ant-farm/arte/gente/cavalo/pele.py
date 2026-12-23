@@ -61,7 +61,9 @@ def pesos_pelo(g):
     for k, o in enumerate(pesos(est, len(est))):
         for b, w in o.items(): T[k, IDX[b]] = w
     m = d < 1.5; x = np.clip(d[m], 0, 1); j = np.clip(np.searchsorted(s, x, 'right') - 1, 0, len(s) - 2); u = ((x - s[j]) / (s[j + 1] - s[j]))[:, None]; raiz = T[j] * (1 - u) + T[j + 1] * u
-    c = np.clip(x * 6 - .5, 0, 5); j = np.minimum(c.astype(int), 4); u = c - j; u = u * u * (3 - 2 * u); sol = np.zeros_like(raiz); r = np.arange(len(x)); sol[r, IDX['crina1'] + j] = 1 - u; sol[r, IDX['crina1'] + j + 1] += u; q = np.clip(t[m] / .45, 0, 1); q = (q * q * (3 - 2 * q))[:, None]; W[m] = raiz * (1 - q) + sol * q
+    Q = np.array([p for p, _ in C.CRISTA]); H6 = np.array([C.ESQ.cab['crina%d' % i] for i in range(1, 7)]); fx = np.linspace(0, 1, 400); fina = np.stack([np.interp(fx, s, Q[:, a]) for a in range(3)], 1); onde = np.array([fx[np.argmin(((fina - h) ** 2).sum(1))] for h in H6])
+    c = np.interp(x, onde, np.arange(6)); fora = np.maximum(onde[0] - x, 0) + np.maximum(x - onde[-1], 0); j = np.minimum(c.astype(int), 4); u = c - j  # (between two hangers the share is straight: so, when both turn, the roots between them stay on the crest)
+    sol = np.zeros_like(raiz); r = np.arange(len(x)); sol[r, IDX['crina1'] + j] = 1 - u; sol[r, IDX['crina1'] + j + 1] += u; q = np.clip(t[m] / .45, 0, 1); q = (q * q * (3 - 2 * q) * (1 - np.clip(fora * 3.5, 0, .6)))[:, None]; W[m] = raiz * (1 - q) + sol * q
     m = (d > 1.5) & (d < 2.5); q = np.clip(t[m] / .4, 0, 1); z = np.clip((t[m] - .3) / .4, 0, 1); a = np.flatnonzero(m); W[a, IDX['cabeca']] = 1 - q; W[a, IDX['topete1']] = q * (1 - z); W[a, IDX['topete2']] = q * z
     m = d > 2.5; a = np.flatnonzero(m); y = np.array([C.ESQ.cab['cauda%d' % i] for i in range(1, 7)]); e = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(y, axis=0), axis=1))]); x = t[m] * (e[-1] + cr.PONTA); c = np.interp(x, e, np.arange(6)); c = np.clip(c - .5, -.5, 5); j = np.clip(np.floor(c).astype(int), 0, 4); u = np.clip(c - j, 0, 1); W[a, IDX['cauda1'] + j] = 1 - u; W[a, IDX['cauda1'] + j + 1] += u
     b = np.clip(-c, 0, .5) ; W[a] *= (1 - b)[:, None]; W[a, IDX['bacia']] += b
