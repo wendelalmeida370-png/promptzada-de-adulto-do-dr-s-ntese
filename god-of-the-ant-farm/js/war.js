@@ -908,7 +908,7 @@
     const S = G.S; const h = S.buildings.get(v.home);
     if (!h || !h.built || h.type === 'ruin') return H.end(v);
     if (t.st === 0) { const [fx, fy] = G.Village.frontTile(h); if (!H.goto(v, fx, fy, true)) return H.end(v); t.st = 1; }
-    else if (t.st === 1) { v.act = 'run'; if (H.move(v, dt, 1.4)) { t.st = 2; v.inside = h.id; v.act = ''; } }
+    else if (t.st === 1) { v.act = 'run'; if (H.move(v, dt, 1.4)) { t.st = 2; G.Vg.goIn(v, h, t); v.act = ''; } }
     else {
       t.chk = (t.chk || 0) - dt;
       if (t.chk <= 0) {

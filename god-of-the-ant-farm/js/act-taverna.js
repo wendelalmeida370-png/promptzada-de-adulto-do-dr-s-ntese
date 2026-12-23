@@ -2322,7 +2322,7 @@
           delete m.vem; m.st = st;
           G.Vg.setTask(v, { type: 'tavern', id: op.at, op: op.id, pri: 0.5, st, wt: 0, use: m.use || 'sentar', kind: 'tavern' });
           // (a seat two held in a save — a save of before L-1980 — given to the first only: the other is seated by the share-out, T-1922)
-          if (v.task && v.task.type === 'tavern') { v.inside = op.at; const b = S.buildings.get(op.at); const sk = op.at + ':' + m.it + ':' + m.q; if (m.it && took.has(sk)) { m.it = 0; m.q = -1; } if (b && m.it && G.Interiors && G.Interiors.holdAt && !G.Interiors.holdAt(v, b, m.it, m.q, 1)) { m.it = 0; m.q = -1; } if (m.it) took.add(sk); if (st === 2 && !d.fila.includes(+id)) d.fila.push(+id); }
+          const b = S.buildings.get(op.at); if (b && v.task && v.task.type === 'tavern') { G.Vg.putIn(v, b, 'save'); const sk = op.at + ':' + m.it + ':' + m.q; if (m.it && took.has(sk)) { m.it = 0; m.q = -1; } if (b && m.it && G.Interiors && G.Interiors.holdAt && !G.Interiors.holdAt(v, b, m.it, m.q, 1)) { m.it = 0; m.q = -1; } if (m.it) took.add(sk); if (st === 2 && !d.fila.includes(+id)) d.fila.push(+id); }
           else delete d.mesa[id];
         }
         d.fila = d.fila.filter(id => d.mesa[id] && d.mesa[id].st === 2); d.mus = 0;

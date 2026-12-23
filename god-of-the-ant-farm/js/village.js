@@ -448,7 +448,7 @@
     // return delivered materials partially? no: destroyed
     for (const v of S.villagers.values()) {
       if (v.home === b.id) v.home = 0;
-      if (v.inside === b.id) { v.inside = 0; v.sleeping = false; G.Vg.endTask(v); }
+      if (v.inside === b.id) { G.Vg.putOut(v, 'força'); v.sleeping = false; G.Vg.endTask(v); }
     }
     G.Court && G.Court.audGone && G.Court.audGone(b); // (the audience in a palace that falls ends with it, on the way in too: D-124)
     // (the coins kept in a house that falls are lost with it — in the ledger: the ruin is no house to hold them)
@@ -1326,7 +1326,7 @@
     const t0 = V.totalCost(B0), t1 = V.totalCost(B1);
     b.progress = Math.min(t1 ? t0 / t1 : 0, B1.work ? B0.work / B1.work : 0);
     // (whoever was inside goes out, and what was being done there ends by its own rule: it is a work now — its plan grows with it)
-    for (const v of S.villagers.values()) if (v.inside === b.id) { v.inside = 0; v.sleeping = false; G.Vg.endTask(v); }
+    for (const v of S.villagers.values()) if (v.inside === b.id) { G.Vg.putOut(v, 'força'); v.sleeping = false; G.Vg.endTask(v); }
     G.Act && G.Act.atGone(b);
     G.Siege && G.Siege.placed(b);
     unburyBeasts(b, grown); // (the beasts on its new part: L-629)
@@ -1566,7 +1566,7 @@
       let head = null;
       for (const v of S.villagers.values()) {
         if (v.home === o.id) { v.home = 0; if (!head || v.age > head.age) head = v; }
-        if (v.inside === o.id) { v.inside = 0; v.sleeping = false; G.Vg.endTask(v); }
+        if (v.inside === o.id) { G.Vg.putOut(v, 'força'); v.sleeping = false; G.Vg.endTask(v); }
       }
       // (the family's savings do not come down with the house: the eldest carries them in his purse — with nobody, the
       // people's treasury keeps them —, in the ledger)
@@ -2194,7 +2194,7 @@
       const ns = V.addSettlement(name, best[0], best[1], set.fac);
       const chosen = V.pickFounders(set, pop);
       if (chosen.size < 4) { S.settlements.delete(ns.id); continue; }
-      for (const v of chosen) { G.Vg.endTask(v); v.set = ns.id; v.home = 0; v.sleeping = false; v.inside = 0; v.task = { type: 'migrate', pri: 1.5 }; }
+      for (const v of chosen) { G.Vg.endTask(v); v.set = ns.id; v.home = 0; v.sleeping = false; G.Vg.putOut(v, 'força'); v.task = { type: 'migrate', pri: 1.5 }; }
       set.fails = 0;
       V.log(`${chosen.size} pessoas partiram de ${set.name} para fundar ${name}.`, 'settle', best[0], best[1]);
       V.milestone('settle2', 'Novo assentamento', `${name} foi fundado.`, 'settle');

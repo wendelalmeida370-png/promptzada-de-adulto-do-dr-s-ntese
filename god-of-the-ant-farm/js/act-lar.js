@@ -199,14 +199,14 @@
     return t;
   }
   // (in: the house's jar, if one came home with it, is already in the house — setTask, by G.Life.jarHome, L-300. From the door: in,
-  // and the walk to one's place before the evening at home goes on — D-765)
-  function arrive(v, t, h) { if (v.inside !== h.id && G.Vg.enter) G.Vg.enter(v, h, t); else v.inside = h.id; t.st = 2; v.actT = 0; v.moving = false; v.path = null; }
+  // and the walk to one's place before the evening at home goes on — D-765 —; from another place of the house, the walk to this one)
+  function arrive(v, t, h) { G.Vg.goIn(v, h, t); t.st = 2; v.actT = 0; v.moving = false; v.path = null; }
   // (the place at home one takes for what one does there — the table for the supper, the fire for the pot, one's own bed ill —
   // is one's own while one is at it: In.hold, D-762; taken again when what one does changes)
   function seat(v, t, h) {
     const In = G.Interiors; if (!In || !In.hold || t.hw === t.what) return; t.hw = t.what;
     In.unhold(v); const w = L.want(v, h); if (!w || !w.use) return;
-    In.hold(v, h, w.use, w.item ? Lst => Lst.find(p => p.item === w.item) || Lst[0] : null);
+    G.Vg.goIn(v, h, t, w.use, { choose: w.item ? Lst => Lst.find(p => p.item === w.item) || Lst[0] : null }); // (and the walk to it, D-1040)
   }
   // (the meal of need over, or nothing left to eat: the evening at home weighs its own — L-774)
   function mealDone(t) { if (t.meal) { t.meal = 0; t.pri = pri(t.what); } }
@@ -226,8 +226,8 @@
     // (in only from its door: a way that ended away from it is no way in — the way again, twice, then the errand ends, L-231)
     if (t.st === 1) { if (H.move(v, dt)) { if (!G.Vg.atDoor || G.Vg.atDoor(v, h, G.Vg.IN_R)) arrive(v, t, h); else if ((t.re = (t.re || 0) + 1) <= 2) t.st = 0; else { noWay.set(v.id, S.clock); H.end(v); } } else if (t.age > 60) H.end(v); return; }
     v.moving = false; v.path = null;
-    if (G.Vg.entering && G.Vg.entering(v)) { v.act = ''; return; } // (walking from the door to one's place)
-    seat(v, t, h);
+    if (G.Vg.onWay(v)) { v.act = ''; return; } // (walking from the door to one's place, or from one to another)
+    seat(v, t, h); if (G.Vg.onWay(v)) { v.act = ''; return; }
     const night = G.isNight();
     switch (t.what) {
       case 'acamado': {
@@ -565,7 +565,7 @@
           if (!b || !b.built || b.type !== 'temple') continue;
           const t = { type: 'pray', pri: 0.6, st: 2, b: b.id, inT: b.id, priest: !!e[6], kind: 'pray' };
           G.Vg.setTask(v, t); if (v.task !== t) continue;
-          v.x = e[2]; v.y = e[3]; v.path = null; v.moving = false; v.inside = b.id; v.actT = Number.isFinite(e[7]) ? e[7] : 0;
+          G.Vg.putIn(v, b, 'save'); v.x = e[2]; v.y = e[3]; v.actT = Number.isFinite(e[7]) ? e[7] : 0;
           continue;
         }
         if (e[1] && !livable(b)) continue; // (the house is gone, or a ruin: at the door, as the save left them)
@@ -575,8 +575,8 @@
         else if (WHAT[k] && b && b.id === v.home) { t = { type: 'lar', what: k, home: b.id, pri: pri(k), st: 2, stay: b.id, kind: 'lar' }; if (e[6]) t.ate = 1; if (Number.isFinite(e[7]) && e[7] > 0) t.w = e[7]; }
         if (!t) continue;
         G.Vg.setTask(v, t); if (v.task !== t) continue;
-        v.x = e[2]; v.y = e[3]; v.path = null; v.moving = false;
-        v.inside = b ? b.id : 0; v.sleeping = !!e[4];
+        if (b) G.Vg.putIn(v, b, 'save'); else G.Vg.putOut(v, 'save');
+        v.x = e[2]; v.y = e[3]; v.path = null; v.moving = false; v.sleeping = !!e[4];
       }
       ix = null;
     },

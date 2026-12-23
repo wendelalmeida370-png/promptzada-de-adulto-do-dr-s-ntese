@@ -212,7 +212,7 @@
     // before the mark, and the mark — an errand like any other to «one left in a building with no errand» — put the body
     // out at the door, its inner floor still written, L-741)
     // (and the next errand of one inside who is not hurried out — below 3, no force of the world —: the way out walked first, D-765)
-    Vg.endTask(v, v.inside && (t.stay === v.inside || t.type === 'avatar') ? { stay: v.inside } : v.inside && (t.pri || 0) < 3 && !(G.Possess && G.Possess.FORCE && G.Possess.FORCE[t.type]) ? WALK : undefined);
+    Vg.endTask(v, v.inside && (t.stay === v.inside || t.type === 'avatar') ? { stay: v.inside } : v.inside && (t.anda || ((t.pri || 0) < 3 && !(G.Possess && G.Possess.FORCE && G.Possess.FORCE[t.type]))) ? WALK : undefined);
     t.age = 0; if (t.st === undefined) t.st = 0;
     v.task = t; v.act = ''; v.actT = 0;
     return t;
@@ -297,7 +297,7 @@
     if (t && t.type === 'avatar' && S.avatar && S.avatar.id === v.id) return;
     // (one left in a building with no errand — the body given back in a room — goes out by its door with the next errand too,
     // and one left asleep with none wakes for it: never walking about «inside», nor asleep on their feet)
-    if (!t) { if (v.age >= 2) { if (v.inside && !v.ug && !(o && o.stay === v.inside)) leave(v); v.sleeping = false; } return; }
+    if (!t) { if (v.age >= 2) { if (v.inside && !v.ug && !(o && o.stay === v.inside)) leave(v, !!(o && o.walk)); v.sleeping = false; } return; }
     // (lent to a scene with the errand put aside to be given back — scene.js, take with keep —, and the scene's hold ended from
     // outside, by an errand of higher order or by death: the errand put aside ends too, with its own cleanup. It was dropped
     // in silence: a builder taken to «A Convocação» with four of wood counted on their way to a house went to eat, and the
@@ -335,32 +335,60 @@
   // nobody goes into a building from across the street, L-231)
   const IN_R = 3;
   Vg.IN_R = IN_R;
-  // (out of a building by its door — the people's door, the plan's)
-  function outNow(v) { const b = G.S.buildings.get(v.inside); if (b) { const [dx, dy] = V_door(b); v.x = dx; v.y = dy; } v.inside = 0; v.saiT = 0; }
+  // ------------------------------ the world through the door (D-1040 to D-1042) ------------------------------
+  // THE DOORS TO USE. Nobody writes v.inside by hand (guard, rules 530 and 531): the world puts one in a building, moves one in
+  // it and lets one out of it through these, and only here. For an errand of any file — a trade that comes later too, from its
+  // own file:
+  //   G.Vg.goIn(v, b, t, uses, o)   one at the door of b (walked there: G.Vg.gotoB, H.move) goes in for the errand t: by the way
+  //        in, and the walk to a place of the plan for these uses ('oficiar', ['sentar', 'comer']…; none: the place the share-out
+  //        gives), kept for them while they are at it (In.hold; o.choose and o.keep are In.hold's). One already in b walks from the
+  //        place they are at to the new one. Gives the seconds of the walk (0: no plan, or there already)
+  //   G.Vg.onWay(v)   still walking inside b to that place: the errand waits — if (G.Vg.onWay(v)) { v.act = ''; v.actT = 0; return; }
+  //   G.Vg.endTask(v, { walk: 1 }), the H.end(v) of an errand: out by the door, walked, when the errand is one of G.Vg.WALK_OUT
+  //        — add yours there: G.Vg.WALK_OUT.myErrand = 1 —; the next errand waits at the door. At once, in the same step: an
+  //        errand of 3 and more, a force of the world (Possess.FORCE), a building that fell. (t.anda on the new errand: it waits
+  //        for the walk whatever it weighs — the arrested one comes out of the house by its door)
+  //   G.Vg.pauseIn(v)   one step of a day's work over, and maybe another at the same post: the errand ends and one stays where
+  //        one is; the next errand says stay: b.id when it goes on in there, else one walks out to it
+  //   G.Vg.putIn(v, b, why) / G.Vg.putOut(v, why)   the said exceptions, with no walk: a save that gives back who was inside
+  //        ('save'), a force of the world with no way on foot ('força'). Every other call is a person appearing in a room
+  // To read who is at which door, and what a door is: In.passage, In.doorsOf, In.doorState (interiors.js, «the doors to read»)
+  // (out of a building by its door — the people's door, the plan's; the god's body stays where its own feet are)
+  const isBodyId = v => !!(G.S.avatar && G.S.avatar.id === v.id);
+  function outNow(v) { const b = G.S.buildings.get(v.inside); if (b && !isBodyId(v)) { const [dx, dy] = V_door(b); v.x = dx; v.y = dy; } v.inside = 0; v.saiT = 0; ways.delete(v.id); }
   // (walk: the way out walked — from one's place in the plan to its door, in the seconds of one's walk, still inside till then:
   // the next errand waits at the door, D-765. Out at once: a building with no plan, a cell, the body, a baby in arms, and what
   // cannot wait — the fire, the panic, a call of 3 and more go out of the door in the same step. Before, everyone stood up and
   // was at the door in the same step: the drawing saw them jump from their seat to the street, L-1924)
   Vg.WALK_MAX = 8; // (the seconds of the longest walk out: a palace's hall)
-  // (the errands one walks out of: a stay at a place of the plan — the table, the bed, the evening at home, the prayer, the water,
-  // the scroll, the rows — that ends with one going elsewhere. The day's work at a station steps in and out of its errands by its own
-  // door: walked out between two steps of the same work, the potter would lose the walk at each one)
-  const WALK_OUT = { tavern: 1, atender: 1, lar: 1, sleep: 1, shelter: 1, goHome: 1, pray: 1, termas: 1, ler: 1, teatro: 1, rest: 1, hide: 1, conclave: 1 };
+  // (the errands one walks out of: a stay at a place of the plan that ends with one going elsewhere — and, since D-1040, the
+  // day's work at a station, the show, the audience, the cell. Between two steps of the same work one stays in: Vg.pauseIn)
+  const WALK_OUT = { tavern: 1, atender: 1, lar: 1, sleep: 1, shelter: 1, goHome: 1, pray: 1, termas: 1, ler: 1, teatro: 1, rest: 1, hide: 1, conclave: 1,
+    oficio: 1, atuar: 1, copiar: 1, fornalha: 1, assembly: 1, guard: 1, minejob: 1, cela: 1 };
   Vg.WALK_OUT = WALK_OUT;
-  // (the building each one walking out is leaving: a person put into another one meanwhile is not walked out of it)
-  const exitOf = new Map(); G.worldHooks.push(() => exitOf.clear());
+  // (each one's walk inside now — in from the door, out to it, from a place to another: the building, the places it goes between,
+  // the seconds it takes and the world's clock it ends at —: read by In.passage and the doors of the way. A walk is not in the
+  // save, as the errands are not: one saved on the way in is back at the place, on the way out at the door)
+  const ways = new Map(); G.worldHooks.push(() => ways.clear());
+  Vg.wayIn = v => { const w = v ? ways.get(v.id) : null; return w && w.b === v.inside && w.until > G.S.clock ? w : null; };
   function leave(v, walk) {
-    if (walk && v.saiT > G.S.clock && exitOf.get(v.id) === v.inside) return; // (already on the way out)
-    const s = walk ? walkOut(v) : 0;
-    if (s > 0) { v.saiT = G.S.clock + s; exitOf.set(v.id, v.inside); v.moving = false; v.path = null; return; }
-    outNow(v); exitOf.delete(v.id);
+    const w0 = ways.get(v.id); if (walk && v.saiT > G.S.clock && w0 && w0.out && w0.b === v.inside) return; // (already on the way out)
+    const from = walk ? placeOut(v) : null; const w = from ? walkOf(v, G.Interiors.walkIn(G.S.buildings.get(v.inside), from)) : null;
+    if (w) {
+      // (one still on the way in turns back where they are: as long as they had walked)
+      if (w0 && !w0.out && !w0.from && w0.b === v.inside && w0.until > G.S.clock) w.s = Math.max(0, Math.min(w.s, w0.s - (w0.until - G.S.clock)));
+      if (w.s > 0) { v.saiT = G.S.clock + w.s; ways.set(v.id, { b: v.inside, out: 1, from, to: null, s: w.s, pace: w.pace, until: v.saiT }); v.moving = false; v.path = null; return; }
+    }
+    outNow(v);
   }
-  function walkOut(v) {
+  // (where one walks out from: the place one is at)
+  function placeOut(v) {
     const In = G.Interiors; const b = G.S.buildings.get(v.inside);
-    if (!In || !In.walkIn || !b || !b.ip || v.jail || v.age < 2 || (G.S.avatar && G.S.avatar.id === v.id)) return 0;
-    const pl = In.placeOf(v); if (!pl || pl.use === 'saida') return 0;
-    const m = In.walkIn(b, pl); return Number.isFinite(m) && m > 0.05 ? Math.min(Vg.WALK_MAX, m / Vg.walkMS(v)) : 0;
+    if (!In || !In.walkIn || !b || !b.ip || v.age < 2 || isBodyId(v)) return null;
+    const pl = In.placeOf(v); return pl && pl.use !== 'saida' ? pl : null;
   }
+  // (a walk of m metres: its seconds — WALK_MAX at the most — and the metres of each one; null for none)
+  function walkOf(v, m) { if (!Number.isFinite(m) || !(m > 0.05)) return null; const s = Math.min(Vg.WALK_MAX, m / Vg.walkMS(v)); return { s, pace: m / s }; }
   // the pace of one's walk inside, in metres of the world's second: the walk on the street's own measure (move: the speed, the
   // age, the illness, a leg lost), on a floor with no road
   Vg.walkMS = v => 4 * (v.speed || 1.3) * (v.sick > 0 ? 0.75 : 1) * (v.age < 8 ? 0.8 : v.age >= 62 ? 0.72 : 1) * (v.lost && v.lost.leg ? 0.6 : 1);
@@ -368,15 +396,30 @@
   // the interiors give them, in the seconds of their walk (In.walkIn): the errand's t.inW, the world's clock the walk ends at;
   // the errand waits for it (Vg.entering). The place is the one given now (a seat taken, In.hold, is given first)
   Vg.enter = function (v, b, t) {
-    const [dx, dy] = V_door(b); v.x = dx; v.y = dy; v.inside = b.id; v.moving = false; v.path = null; v.saiT = 0;
+    const [dx, dy] = V_door(b); v.x = dx; v.y = dy; v.inside = b.id; v.moving = false; v.path = null; v.saiT = 0; ways.delete(v.id);
     const In = G.Interiors; if (!t || !In || !In.walkIn || !b.ip) return 0;
-    const pl = In.placeOf(v); const m = pl ? In.walkIn(b, pl) : Infinity;
-    const s = Number.isFinite(m) && m > 0.05 ? Math.min(Vg.WALK_MAX, m / Vg.walkMS(v)) : 0;
-    if (s > 0) t.inW = G.S.clock + s; else delete t.inW;
-    return s;
+    const pl = In.placeOf(v); const w = pl ? walkOf(v, In.walkIn(b, pl)) : null; if (!w) { delete t.inW; return 0; }
+    t.inW = G.S.clock + w.s; ways.set(v.id, { b: b.id, out: 0, from: null, to: pl, s: w.s, pace: w.pace, until: t.inW }); return w.s;
+  };
+  Vg.goIn = function (v, b, t, uses, o) {
+    // (where one is: the place one last walked to in there — the share-out already answers for the new errand)
+    const In = G.Interiors; const w0 = v.inside === b.id ? ways.get(v.id) : null; const was = w0 && !w0.out && w0.b === b.id ? w0.to : null;
+    // (going on at a use one is at already: the same place, while it is free)
+    if (uses && In && In.hold && b.ip) In.hold(v, b, uses, (o && o.choose) || (was && was.item ? L => L.find(p => p.item === was.item && p.q === was.q) || L[0] : null), o && o.keep);
+    if (v.inside !== b.id) return Vg.enter(v, b, t);
+    v.saiT = 0; v.path = null; v.moving = false; delete t.inW;
+    // (inside already: from the place one was at to the new one, by the plan)
+    const pl = In && In.walkBetween && b.ip ? In.placeOf(v) : null; const m = pl && was ? In.walkBetween(b, was, pl) : Infinity;
+    const w = pl && (pl.item !== was.item || pl.q !== was.q || !pl.item) && m > 0.3 ? walkOf(v, m) : null;
+    if (!w) { delete t.ww; if (pl && w0) w0.to = pl; return 0; }
+    t.ww = G.S.clock + w.s; ways.set(v.id, { b: b.id, out: 0, from: was, to: pl, s: w.s, pace: w.pace, until: t.ww }); return w.s;
   };
   Vg.entering = v => !!(v && v.task && v.task.inW > G.S.clock && v.inside > 0);
   Vg.leaving = v => !!(v && v.saiT > G.S.clock && v.inside > 0);
+  Vg.onWay = v => Vg.entering(v) || !!(v && v.task && v.task.ww > G.S.clock && v.inside > 0);
+  Vg.pauseIn = function (v) { Vg.endTask(v, { stay: v.inside }); v.think = 0; };
+  Vg.putIn = function (v, b, why) { void why; const [dx, dy] = V_door(b); v.x = dx; v.y = dy; v.inside = b.id; v.moving = false; v.path = null; v.saiT = 0; ways.delete(v.id); };
+  Vg.putOut = function (v, why) { void why; if (v.inside > 0) outNow(v); };
   // the door of a building's plan, when the interiors give one (G.Vg.planDoor = b => [x, y] | null, in tiles, outside the
   // door): where people stand to go in is where the plan has its door; with no plan, the first walkable side of the front
   Vg.planDoor = null;
@@ -2146,7 +2189,8 @@
       // outdoors, L-371)
       if (G.Village.livable(home)) {
         // (already at home — from the fire to bed —: no going out and in again)
-        if (v.inside === home.id) { t.st = 2; t.home = home.id; v.sleeping = true; if (v.g === 'f') tryConceive(v); return; }
+        // (from the fire to one's bed, on foot, before lying down: D-1040)
+        if (v.inside === home.id) { t.st = 2; t.home = home.id; holdBed(v, t); Vg.goIn(v, home, t); v.sleeping = !Vg.onWay(v); if (v.g === 'f') tryConceive(v); return; }
         const [fx, fy] = G.Village.frontTile(home);
         if (Vg.goto(v, fx, fy, true)) { t.st = 1; t.home = home.id; return; }
       }
@@ -2175,7 +2219,7 @@
       if (v.g === 'f') tryConceive(v);
       return;
     }
-    if (Vg.entering(v)) { v.sleeping = false; v.act = ''; return; }
+    if (Vg.onWay(v)) { v.sleeping = false; v.act = ''; return; }
     if (v.inside) holdBed(v, t);
     v.sleeping = true; v.act = 'sleep';
     if (!v.inside && G.R() < dt * 0.3) emote(v, 'zzz', 1.6);
@@ -2508,8 +2552,9 @@
       // (walking out of a building: the next errand waits at the door till the walk is done — what cannot wait still finds
       // one, emergency; a building gone, or one put somewhere else meanwhile, ends the walk there: D-765)
       if (v.saiT) {
-        if (!v.inside || v.inside !== exitOf.get(v.id)) { v.saiT = 0; exitOf.delete(v.id); }
-        else if (S.clock >= v.saiT || !S.buildings.has(v.inside)) { outNow(v); exitOf.delete(v.id); }
+        const w = ways.get(v.id);
+        if (!v.inside || !w || !w.out || w.b !== v.inside) { v.saiT = 0; if (w && w.out) ways.delete(v.id); }
+        else if (S.clock >= v.saiT || !S.buildings.has(v.inside)) outNow(v);
       }
       if (v.saiT) {
         v.moving = false; v.scan -= vdt; if (v.scan <= 0) { v.scan = 0.3 + G.R() * 0.15; emergency(v); }

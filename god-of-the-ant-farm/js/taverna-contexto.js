@@ -488,8 +488,8 @@
       for (const e of L) {
         if (!Array.isArray(e)) continue; const b = S.buildings.get(e[0]); const v = S.villagers.get(e[1]);
         if (!b || b.type !== 'taverna' || !b.built || !v || v.captive || v.jail || broken(b)) continue;
-        v.inside = b.id; G.Vg.setTask(v, Object.assign(hideTask(b, v, !!e[2]), e[2] && typeof e[3] === 'string' && e[3] ? { ks: e[3] } : {}));
-        if (!(v.task && v.task.type === 'hide')) v.inside = 0;
+        G.Vg.putIn(v, b, 'save'); G.Vg.setTask(v, Object.assign(hideTask(b, v, !!e[2]), e[2] && typeof e[3] === 'string' && e[3] ? { ks: e[3] } : {}));
+        if (!(v.task && v.task.type === 'hide')) G.Vg.putOut(v, 'save');
       }
     },
   });

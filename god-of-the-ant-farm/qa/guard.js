@@ -2232,7 +2232,7 @@ for (const f of files) { if (f === 'dentro3d.js' || DECOLIB.test(f)) continue; (
 // G.Vg.enter e o leave com a caminhada —, e o passo de quem está saindo espera a caminhada (o laço das pessoas)
 { for (const f of files) { if (f === 'villagers.js') continue; (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\.(saiT|inW)\s*(=(?!=)|\+=|-=)/.test(c)) fails.push(`entra e sai andando: ${f}:${k + 1} escreve a caminhada da porta à mão (G.Vg.enter, D-765): ${l.trim().slice(0, 110)}`); }); }
   const vg = (src['villagers.js'] || []).join('\n');
-  if (!/if \(s > 0\) \{ v\.saiT = G\.S\.clock \+ s; exitOf\.set\(v\.id, v\.inside\);/.test(vg) || !/if \(v\.saiT\) \{\n\s+v\.moving = false; v\.scan -= vdt;/.test(vg)) fails.push('entra e sai andando: o villagers.js sem a caminhada até a porta, ou sem a espera dela no passo (D-765)'); }
+  if (!/if \(w\.s > 0\) \{ v\.saiT = G\.S\.clock \+ w\.s; ways\.set\(v\.id, \{ b: v\.inside, out: 1,/.test(vg) || !/if \(v\.saiT\) \{\n\s+v\.moving = false; v\.scan -= vdt;/.test(vg)) fails.push('entra e sai andando: o villagers.js sem a caminhada até a porta, ou sem a espera dela no passo (D-765)'); }
 // 312. "a noite da taverna sem sorteio" (D-760): quem vai à taverna hoje é a vontade de cada um e a sorte do dia pelo G.hash da pessoa
 // e do dia — T.wish, T.lot, T.hourOf, T.leaveOf, T.pick, T.urge e T.stays não tiram do acaso do mundo nem do que só se vê
 { const tv = (src['act-taverna.js'] || []).join('\n'); const body = (a, b) => { const i = tv.indexOf(a), j = b ? tv.indexOf(b, i + 1) : -1; return i < 0 ? null : tv.slice(i, j < 0 ? undefined : j); };
@@ -3620,5 +3620,15 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
 { for (const f of files) if (f !== 'fauna-anim.js') (src[f] || []).forEach((l, k) => { if (/\b(FA|FaunaAnim)\.(gaitOf|strideOf)\(/.test(semC(l))) fails.push(`a ordem das patas é uma só: ${f}:${k + 1} pede o andar ou a passada fora do FA.gaitInto (regra 920): ${l.trim().slice(0, 100)}`); });
   const p = (src['people3d.js'] || []).join('\n'); if (p && (!/FA\.gaitInto\(s\.stp/.test(p) || !/st\.gt = gt;/.test(p))) fails.push('a ordem das patas é uma só: o people3d.js não dá à pose o andar da fase (st.gt; regra 920)'); }
 
+// 530. "ninguém aparece num prédio" (F5, D-1040): dentro de um prédio só se entra pela porta. O v.inside de uma pessoa só o escrevem as portas do villagers.js
+// (G.Vg.goIn e enter, com a caminhada; putIn e putOut, as exceções ditas; o bebê, que vai com quem o carrega), o corpo do deus (possess.js, avatar.js e o deitar do
+// interact.js: anda com os pés dele), as cavernas (caves.js: o seu próprio dentro) e o save.js (que põe todos na soleira) — todo outro arquivo pede a uma porta
+{ const DONOS = { 'villagers.js': 6, 'possess.js': 99, 'avatar.js': 1, 'interact.js': 1, 'caves.js': 4, 'save.js': 2 }; const conta = {};
+  for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l); if (!/\.inside\s*=(?!=)/.test(c.replace(/\b(At|C3|C)\.inside\s*=/g, ''))) return; conta[f] = (conta[f] || 0) + 1; if (!DONOS[f]) fails.push(`ninguém aparece num prédio: ${f}:${k + 1} escreve o v.inside à mão (peça ao G.Vg.goIn, ou ao endTask para sair; regra 530): ${l.trim().slice(0, 110)}`); });
+  for (const f in DONOS) if ((conta[f] || 0) > DONOS[f]) fails.push(`ninguém aparece num prédio: ${f} escreve o v.inside em ${conta[f]} linhas (eram ${DONOS[f]}): diga por quê na regra 530, ou peça à porta`);
+  const vg = (src['villagers.js'] || []).join('\n'); if (!/if \(v\.inside !== b\.id\) return Vg\.enter\(v, b, t\);/.test(vg)) fails.push('ninguém aparece num prédio: o G.Vg.goIn não entra pela porta (regra 530)'); }
+// 531. "a exceção diz o seu nome" (F5, D-1040): quem põe alguém dentro sem a caminhada (G.Vg.putIn) diz por quê, e só há dois porquês: 'save' (o load devolve quem estava
+// lá) e 'força' (o preso sem caminho até a cadeia: crime.js). Um porquê novo entra aqui, com a sua causa
+{ for (const f of files) { if (f === 'villagers.js') continue; const t = (src[f] || []).map(semC); t.forEach((l, k) => { for (const m of l.matchAll(/Vg\.putIn\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)) { const q = (m[1].match(/'([^']*)'\s*$/) || [])[1]; const ok = q === 'save' ? /\bload\(/.test(t.join('\n')) : q === 'força' && f === 'crime.js'; if (!ok) fails.push(`a exceção diz o seu nome: ${f}:${k + 1} põe alguém dentro sem a porta e sem um porquê conhecido (regra 531): ${l.trim().slice(0, 110)}`); } }); } }
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);

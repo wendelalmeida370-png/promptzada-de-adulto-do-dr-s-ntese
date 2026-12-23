@@ -2653,6 +2653,8 @@
     for (const v of people) if (!done(v) && leaving(v)) mine.add(v.id);
     // (1) the prisoners: a cell each, in the order of the cells; awake, sitting on its straw
     if (T.cells) { const cs = In.cells(b); let k = 0;
+      // (the one who has a cell keeps it: another let go moves nobody through the bars — D-1042)
+      for (const v of people) { const h = v.jail === b.id && !done(v) && v.task && v.task.lugar; const e = Array.isArray(h) && cs.some(c => c.bed === h[0]) ? t.spots.find(s => s.it.id === h[0] && s.q === h[1] && s.use === 'deitar') : null; if (e && free(e)) give(v, e, v.sleeping ? 'sleep' : 'rest'); }
       for (const v of people) { if (done(v) || v.jail !== b.id) continue;
         while (k < cs.length) { const c = cs[k++]; const e = c.bed ? t.spots.find(s => s.it.id === c.bed && s.use === 'deitar') : null; if (e && free(e)) { give(v, e, v.sleeping ? 'sleep' : 'rest'); break; } } } }
     // (1b) a baby in the arms of who carries it, in every building — never a place of its own at the stove (D-660, L-1921). A
@@ -2663,7 +2665,7 @@
     // for them if they said so (hold[2]), else let go. Nobody is put off a place they are on: the share-out of before gave the
     // places again in the order of the ids at every look, and whoever came in took the seat of the one sitting on it (L-1922)
     const rule = RULES[T.use];
-    const bedward = v => !v.sleeping && !!v.task && v.task.type === 'sleep' && v.task.inW > S.clock; // (walking in to bed)
+    const bedward = v => !v.sleeping && !!v.task && v.task.type === 'sleep' && (v.task.inW > S.clock || v.task.ww > S.clock); // (walking to bed, from the door or from the fire)
     const usesOf = v => {
       if (v.sleeping || bedward(v)) return ['deitar'];
       const tk = v.task; if (tk && tk.use) return [tk.use];

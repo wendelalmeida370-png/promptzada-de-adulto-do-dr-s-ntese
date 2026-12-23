@@ -865,18 +865,19 @@
       if (r > 0) {
         // the pithead: down the shaft into the galleries (a real place under the hill, see the caves)
         if (G.Caves && G.Caves.mineShift && !(G.Skip && G.Skip.on) && G.Caves.mineShift(v, b, o)) return;
-        t.st = 1; v.actT = 0; v.inside = b.id;
+        t.st = 1; v.actT = 0; G.Vg.goIn(v, b, t);
       }
       return;
     }
     if (t.st === 1) {
+      if (G.Vg.onWay(v)) { v.act = ''; v.actT = 0; return; }
       v.act = 'mine';
       if (G.VR() < dt * 0.8) G.Audio && G.Audio.at(b.x, b.y, 'mine');
       const need = ((o.kind === 'ouro' || o.kind === 'estanho') ? 13 : 10) / Math.max(0.5, (v.work || 1) * G.Civ.tV(v, 'build')); // (the gold and the tin come out slowly, a little at a time)
       if (v.actT < need) return;
       const n = Math.min(o.amt, (o.kind === 'ouro' || o.kind === 'estanho') ? 1 + (G.R() < 0.4 ? 1 : 0) : 2 + (G.R() < 0.5 ? 1 : 0));
       const k = E.oreGood(o.kind); // (what the vein is: the iron ore, the gold, the copper, the tin — 20h)
-      const [dx, dy] = G.Vg.door(b); v.inside = 0; v.x = dx; v.y = dy;
+      const [dx, dy] = G.Vg.door(b);
       // (the ore out of the vein into the arms — in the ledger; hands holding something else leave it in the vein)
       if (G.Depot.room('v:' + v.id, k, { pack: true }) + 1e-6 < n) return H.end(v);
       o.amt -= n;
@@ -1095,7 +1096,8 @@
   E.goHomeTask = function (v, H) { const h = homeOf(v); if (!h || !h.built) return null; return H.setTask(v, { type: 'goHome', id: h.id, pri: 0.5 }); };
   function runGoHome(v, t, dt, H) {
     const h = G.S.buildings.get(t.id); if (!h || !h.built) return H.end(v);
-    if (t.st === 0) { const r = walkB(v, t, h, dt, H); if (r < 0) return H.end(v); if (r > 0) { t.st = 1; v.actT = 0; t.dur = G.rr(6, 14); if (G.R() < 0.5) v.inside = h.id; } return; }
+    if (t.st === 0) { const r = walkB(v, t, h, dt, H); if (r < 0) return H.end(v); if (r > 0) { t.st = 1; v.actT = 0; t.dur = G.rr(6, 14); if (G.R() < 0.5) G.Vg.goIn(v, h, t); } return; }
+    if (G.Vg.onWay(v)) { v.act = ''; v.actT = 0; return; }
     // eat from the family pantry (in the ledger: the supper), then rest at the door
     if (v.hunger > 45 && G.Depot.get('h:' + h.id, 'food') >= 1) { if (G.Depot.use('h:' + h.id, 'food', 1, { code: 'refeicao', by: v.id }).ok) { v.hunger = Math.max(0, v.hunger - 55); v.act = 'eat'; } }
     else if (!v.inside) v.act = 'sit';
@@ -1123,9 +1125,10 @@
       if (t.id) { const b = S.buildings.get(t.id); if (!b || !b.built) return H.end(v); r = walkB(v, t, b, dt, H); }
       else r = walkTo(v, t, 'post', t.x, t.y, false, dt, H);
       if (r < 0) return H.end(v);
-      if (r > 0) { t.st = 1; v.actT = 0; if (t.tower) v.inside = t.id; }
+      if (r > 0) { t.st = 1; v.actT = 0; if (t.tower) G.Vg.goIn(v, S.buildings.get(t.id), t); }
       return;
     }
+    if (G.Vg.onWay(v)) { v.act = ''; v.actT = 0; return; } // (up the tower)
     v.act = 'guard';
     if (t.tower) { const b = S.buildings.get(t.id); if (b) b.manned = S.clock + 2; }
     // the watch catches smugglers with stolen goods

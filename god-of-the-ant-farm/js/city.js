@@ -838,7 +838,7 @@
       if (!H.goto(v, tx, ty, false)) return H.end(v);
       t.st = 1; return;
     }
-    if (t.st === 1) { if (H.move(v, dt, 0.85)) { t.st = 2; v.actT = 0; t.dur = G.rr(6, 13); if (b.type === 'teatro' || b.type === 'biblioteca') v.inside = b.id; } else if (t.age > 40) H.end(v); return; }
+    if (t.st === 1) { if (H.move(v, dt, 0.85)) { t.st = 2; v.actT = 0; t.dur = G.rr(6, 13); } else if (t.age > 40) H.end(v); return; }
     if (!v.inside) {
       v.act = b.type === 'praca' || b.type === 'mercado' ? 'talk' : '';
       if (G.R() < dt * 0.3) G.Vg.emote(v, b.type === 'mercado' ? G.pick(['food', 'chat', 'happy']) : G.pick(['chat', 'happy']), 1.4);
