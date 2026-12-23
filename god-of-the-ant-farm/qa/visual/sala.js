@@ -38,6 +38,9 @@ M.pronto(WORLD); const S0 = G.S, b = S0.buildings.get(ID); if (!b || Sa.povoDe(b
 const vira = (q, lado) => { if (q.ip.s === lado) return true; G.inSim++; try { const r = G.Interiors.renovate(q, { side: lado }); if (!r.ok) console.log(`  (${q.type}#${q.id}: a frente não vai para ${lado} — ${r.why})`); return r.ok; } finally { G.inSim--; } };
 // (this palace turned to every side its lot lets it; a side it cannot look to, another people's palace that does — the same hall, the recipe on it)
 const salas = [], casas = [b, ...[...S0.buildings.values()].filter(q => q.built && q !== b && /^(palacio|grande_palacio)$/.test(q.type) && Sp.planNow(q).levels[0].h > 6)];
+// v0. every side of a room upstairs stands on a wall, its own storey's or the taller one of the hall beside it (L-2565: that one was taken for no wall, and stayed bare)
+{ let n = 0; const nus = []; for (const c of casas.slice(0, 6)) { const p = Sp.planNow(c); for (const m of p.rooms) if (m.lv > 0 && !m.open && Sa.receita(POVO, m.fn)) { const S = Sa.sala(c, p, m); n++; for (const k in S.lados) if (S.lados[k].aberto) nus.push(`${m.fn} ${m.id} do #${c.id}, ${k}`); } }
+  if (n) ok('v0', !nus.length, `as ${n} salas de cima com parede nos quatro lados${nus.length ? ' — sem: ' + nus.join('; ') : ''}`); }
 for (const lado of ['E', 'S', 'N', 'W']) { const c = casas.find(q => vira(q, lado)); if (!c) { ok('v0', false, `nenhum palácio olha para ${lado}`); continue; }
   const p = Sp.planNow(c); for (const m of p.rooms.filter(q => Sa.receita(POVO, q.fn))) { const S = Sa.sala(c, p, m); const ob = Sa.obra(POVO, S, { prova: 1 }); Sa.receita(POVO, m.fn)(S, ob.K); while (!ob.anda(4)); salas.push({ nome: `${m.fn}/${lado}`, S, ob, p, m }); } }
 console.log(`as salas: ${salas.map(q => `${q.nome} ${q.S.W.toFixed(1)}×${q.S.D.toFixed(1)}×${q.S.H.toFixed(1)}`).join(', ')}`);
