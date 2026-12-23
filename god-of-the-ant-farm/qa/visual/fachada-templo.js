@@ -6,6 +6,8 @@
 //   t3  as receitas `templo` que existirem, com o seu pacote: nada falta, e o orçamento (160 mil triângulos de perto, 40 mil no segundo nível)
 //   t4  aberto por dentro, o templo tem nas portas as folhas do povo, no mesmo lugar em que a fachada tinha as dela, fechadas (D-1289)
 //   t5  o fogo guardado: as piras de um templo ardem a noite inteira só onde a cidade tem o seu sacerdote (livre, em casa) e lenha (D-1296)
+//   t6  o fogo da ronda: as bacias à porta de um palácio ardem a noite inteira só com um guerreiro da cidade, livre e perto, e com lenha (D-1250); e
+//       a porta grande do templo fica aberta de dia só com o sacerdote (D-1251)
 //   node qa/visual/fachada-templo.js [PASTA_DO_JOGO] — ONLY=t1,t2
 'use strict';
 const path = require('path'); const F0 = require('./fidelidade-lib.js'); const { G, THREE } = F0.load(); const JOGO = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -77,6 +79,16 @@ parte('t5', 'o fogo guardado: o sacerdote da cidade, e só ele, mantém as piras
       for (const [k, w, o] of [['captive', true, false], ['jail', { t: 1 }, null], ['aboard', 7, 0], ['set', 6, 5], ['role', 'guerreiro', 'sacerdote']]) { v[k] = w; ok(!arde(), `${nm}: arde com o sacerdote fora (${k})`); v[k] = o; } ok(arde(), nm + ': não volta a arder');
       const c = F0.put('storehouse', povo, ID++, { x: 40, y: 40, record: false }); c.set = 5; S.clock += 1; ok(!A.guarda(c), nm + ': o sacerdote guarda o fogo de um armazém'); } }
   finally { A.luzPeca = V.luz; R.nightness = V.noite; G.Fest.darkB = V.fest; }
+  return `${n} perguntas`; });
+
+parte('t6', 'o fogo da ronda à porta da sede (D-1250) e a porta grande do templo (D-1251)', () => {
+  const A = G.Atmos, R = G.Render, V = { luz: A.luzPeca, noite: R.nightness, isNight: G.isNight }; let n = 0, noite = 1, lenha = 1; A.luzPeca = (b, k) => (lenha ? { luz: k } : null); R.nightness = () => noite; G.isNight = () => noite > 0.5;
+  try { for (const povo of POVOS) { F0.blank(); noite = 1; const S = G.S, nm = 'sede ' + povo, b = F0.put('palacio', povo, ID++, { x: 20, y: 20, record: false }); b.set = 5; const v = { id: 1, role: 'guerreiro', set: 5, x: 24, y: 24, age: 30, inside: 0, home: 0, job: 0, sleeping: true, captive: false, jail: null, aboard: 0 };
+      const arde = () => { S.clock += 1; n++; return Fa.arde(b); };
+      ok(!arde(), nm + ': arde sem ronda'); S.villagers.set(1, v); ok(arde(), nm + ': com um guerreiro da cidade não arde'); noite = 0; ok(!arde(), nm + ': arde de dia'); noite = 1; lenha = 0; ok(!arde(), nm + ': arde sem lenha'); lenha = 1;
+      for (const [k, w, o] of [['captive', true, false], ['jail', { t: 1 }, null], ['aboard', 7, 0], ['set', 6, 5], ['role', 'agricultor', 'guerreiro'], ['x', 24 + A.WATCH + 5, 24]]) { v[k] = w; ok(!arde(), `${nm}: arde com o guerreiro fora (${k})`); v[k] = o; } ok(arde(), nm + ': não volta a arder');
+      const t = poe(povo, 6, 'S', 60, 60); t.set = 5; const p = In.plan(t), U = ['pronaos', 'portico', 'plataforma', 'galeria', 'patio'], dp = p && p.doors.find(d => d.kind === 'porta' && !d.outer && d.rooms.some(i => U.includes(p.rooms[i].fn))); if (ok(dp, nm + ': o templo sem a porta grande')) { const est = () => In.doorState(t, dp.id).state; n++; noite = 0; v.role = 'agricultor'; ok(est() === 'fechada', nm + ': a porta do templo aberta sem sacerdote'); v.role = 'sacerdote'; ok(est() === 'aberta', nm + ': a porta do templo fechada de dia, com o sacerdote'); noite = 1; ok(est() === 'fechada', nm + ': a porta do templo aberta de noite'); } } }
+  finally { A.luzPeca = V.luz; R.nightness = V.noite; G.isNight = V.isNight; }
   return `${n} perguntas`; });
 
 console.log(ruins ? 'FALHOU: ' + ruins : 'PASSOU'); process.exit(ruins ? 1 : 0);

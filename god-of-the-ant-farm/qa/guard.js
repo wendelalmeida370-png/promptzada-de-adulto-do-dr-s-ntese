@@ -3530,5 +3530,13 @@ for (const [f, L] of Object.entries(src)) L.forEach((t, i) => { if (/^\s*\/\//.t
     if (/\bG\.(R|rr|ri|pick|chance|shuffle|VR|vrr|vri|vpick|vchance|vshuffle)\b|Math\.random/.test(c)) diz('tira de um acaso'); if (/G\.Fac\.(rel|atWar|capitalOf)\s*\(|G\.Know\.of\s*\(/.test(c)) diz('chama uma porta que cria o que falta'); if (/\bG\.S(?:\.[\w$]+|\[[^\]]+\])+\s*(?:=(?!=)|\+\+|--|[-+*/|&]=)/.test(c) || (f === 'mapa3d.js' && /\bS\.(know|settlements|factions|villagers|wz|fleets|ships|type|temp|road|treeAt|typeVer)\b(?:\.[\w$]+|\[[^\]]+\])*\s*(?:=(?!=)|\+\+|--|[-+*/|&]=)/.test(c))) diz('escreve no mundo'); if (f === 'mapa-arte.js' && /\bG\.(S|Fac|Know|W|Village)\b/.test(c)) diz('lê o mundo'); });
   const m = (src['mapa3d.js'] || []).join('\n'); if (m && (!/O\.matOK\(fid, m\)\) return m; return 'madeira';/.test(m) || !/base: Mp\.suporte\(fid\)/.test(m))) fails.push('nada vem do nada: a folha do mapa não é do que o povo tem (mapa3d.js: Mp.suporte; regra 738, D-440)'); }
 
+// 740. "o fogo da sede é da ronda" (D-1250): as bacias à porta de um palácio ardem a noite inteira só com um guerreiro da cidade, livre e na cidade — nunca
+// porque a receita quer; e só o atmos.js o diz
+{ const at = (src['atmos.js'] || []).join('\n'); if (!/if \(v\.role === 'guerreiro' && v\.set > 0 && !v\.captive && !v\.jail && !\(v\.aboard > 0\)\)/.test(at) || !/At\.vela = b => [^\n]*\.APOSENTOS\[b\.type\]\) && !dark\(b\) && \(census\(\)\.arm\.get\(b\.set\) \|\| NONE\)\.some\(v => Math\.hypot\(v\.x - b\.x, v\.y - b\.y\) < At\.WATCH\);/.test(at)) fails.push('o fogo da sede é da ronda: o atmos.js acende as bacias de um palácio sem um guerreiro livre na cidade (At.vela; D-1250, regra 740)');
+  for (const f of files) if (f !== 'atmos.js') (src[f] || []).forEach((l, k) => { if (/(?:Atmos|\bAt)\.(?:vela|guarda)\s*=(?!=)/.test(semC(l))) fails.push(`o fogo guardado: ${f}:${k + 1} muda a causa por conta própria (regra 740)`); }); }
+// 741. "a sala nobre é só do poder e do sagrado" (L-2551): a receita de um povo veste as sedes de governo, os templos e o que tem fachada própria; a casa
+// comum e o depósito do mesmo povo ficam como são, tenham os cômodos o nome que tiverem
+{ const sa = (src['sala3d.js'] || []).join('\n'); if (!/Sa\.rooms = \(b, p\) => \(Sa\.nobreza\(b\) \? p\.rooms\.filter/.test(sa) || !/Sa\.nobreza = b => [^\n]*b\.type === 'temple'[^\n]*\.APOSENTOS/.test(sa)) fails.push('a sala nobre é só do poder e do sagrado: o sala3d.js veste qualquer prédio que tenha um cômodo do nome da receita (Sa.nobreza; L-2551, regra 741)'); }
+
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);

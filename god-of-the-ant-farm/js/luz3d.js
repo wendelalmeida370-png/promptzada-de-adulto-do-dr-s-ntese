@@ -130,7 +130,10 @@
   // (the street, a court open to the sky), and every door of one standing open (open: the doors' ids, a set) — each cut in
   // patches of half a metre or so, on the room's face of the wall: [x, y, z, area, nx, nz (into the room), lv]
   L.LANTERN = 1.8; // (a lantern's sky: 0.7 of it past the cap and the posts — and drawn 2.6 times stronger than the sum gives, for the eye to find the hall lit by it)
+  L.PORCH = 1.1; // (what a door under a porch gives of its sky: the roof takes half, the sunlit court throws as much back)
+  const PORCH = { portico: 1, pronaos: 1, peristilo: 1, plataforma: 1, galeria: 1 };
   function skyPatches(p, open, court) {
+    const por = p.rooms.filter(m => PORCH[m.fn]), varanda = (lv, x, z) => por.some(m => m.lv === lv && x > m.r[0] - 0.05 && x < m.r[2] + 0.05 && z > m.r[1] - 0.05 && z < m.r[3] + 0.05);
     const g = p.grid, n = g.n, cs = g.cs, K = C(); const out = [];
     const at = (lv, x, z) => { const lg = g.lv[lv]; const i = Math.floor(x / cs), j = Math.floor(z / cs); if (!lg || i < 0 || j < 0 || i >= n || j >= n) return K.OUT; return lg[j * n + i]; };
     const outside = (lv, x, z) => { const c = at(lv, x, z); return c === K.OUT || (court && x > court[0] && x < court[2] && z > court[1] && z < court[3]); };
@@ -140,9 +143,10 @@
       if (d && d.kind !== 'vao' && d.kind !== 'grade' && !(open && open.has(d.id))) continue; // (a shut leaf: no sky through it)
       const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; const tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len; let nx = -tz, nz = tx;
       const cx = w.a[0] + tx * h.at, cz = w.a[1] + tz * h.at; const o = w.t / 2 + 0.2;
-      const oA = outside(w.lv, cx + nx * o, cz + nz * o), oB = outside(w.lv, cx - nx * o, cz - nz * o); if (oA === oB) continue; // (between two rooms, or two outsides)
+      let oA = outside(w.lv, cx + nx * o, cz + nz * o), oB = outside(w.lv, cx - nx * o, cz - nz * o), k = 1; if (oA && oB) continue;
+      if (oA === oB) { oA = varanda(w.lv, cx + nx * o, cz + nz * o); oB = varanda(w.lv, cx - nx * o, cz - nz * o); if (oA === oB) continue; k = L.PORCH; } // (between two rooms: only a porch, all columns and air, lends its sky to the hall behind it — L-2552)
       if (oA) { nx = -nx; nz = -nz; } // (into the room)
-      const nu = Math.max(1, Math.round(h.w / 0.55)), nv = Math.max(1, Math.round(h.h / 0.6)); const a = h.w * h.h / (nu * nv); const y0 = lvY(w.lv) + (h.sill || 0);
+      const nu = Math.max(1, Math.round(h.w / 0.55)), nv = Math.max(1, Math.round(h.h / 0.6)); const a = k * h.w * h.h / (nu * nv); const y0 = lvY(w.lv) + (h.sill || 0);
       for (let u = 0; u < nu; u++) { const s = -h.w / 2 + h.w * (u + 0.5) / nu; const x = cx + tx * s + nx * w.t / 2, z = cz + tz * s + nz * w.t / 2;
         for (let v = 0; v < nv; v++) out.push([x, y0 + h.h * (v + 0.5) / nv, z, a, nx, nz, w.lv, u]); }
     }
