@@ -186,7 +186,7 @@
   function slerp(o, a, b, w) { let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3], sg = 1; if (d < 0) { d = -d; sg = -1; } let x, y; if (d > 0.9995) { x = 1 - w; y = w; } else { const t = Math.acos(d), n = Math.sin(t); x = Math.sin((1 - w) * t) / n; y = Math.sin(w * t) / n; }
     const q0 = x * a[0] + sg * y * b[0], q1 = x * a[1] + sg * y * b[1], q2 = x * a[2] + sg * y * b[2], q3 = x * a[3] + sg * y * b[3], n = Math.hypot(q0, q1, q2, q3) || 1; o[0] = q0 / n; o[1] = q1 / n; o[2] = q2 / n; o[3] = q3 / n; return o; }
   // the wrist to a point of the world, the hand turned as given (in the world), w of it — the elbow as near where it was as the reach lets it
-  const M1 = f64(4), M2 = f64(4), M3 = f64(4), PULSO = 0.7; // (how far a wrist gives, radians: past it the hand turns with the arm)
+  const M0 = f64(4), M1 = f64(4), M2 = f64(4), M3 = f64(4), PULSO = 0.7; // (how far a wrist gives, radians: past it the hand turns with the arm)
   function pulsoEm(P, c, k, alvo, w) {
     const D3 = alvo.d, br = I.bracoE + k, an = I.antebracoE + k, mo = I.maoE + k, L1 = osso(c, br, an), L2 = Math.hypot(osso(c, an, mo), c.J[mo * 3 + 2] - c.J[an * 3 + 2]), sd = k ? -1 : 1, px = -sd * c.med.palmaX, py = -c.med.palmaY; const q0 = P.q.slice(br * 4, br * 4 + 4), e0 = P.q.slice(an * 4, an * 4 + 4), h0 = P.q.slice(mo * 4, mo * 4 + 4), full = f64(4);
     for (let it = 0; it < 5; it++) {
@@ -253,20 +253,31 @@
     if (!(W0 > 0.001)) return 0; for (let i = 0; i < 3; i++) ALVO.p[i] /= S; if (soMira) return W0; pulsoEm(P, c, k, ALVO, W0); (P.toque || (P.toque = [null, null]))[k] = { w: W0, p: Array.from(ALVO.p), d: Array.from(ALVO.d) }; return W0;
   }
   // the trunk's help: an arm that does not reach what its gesture reached — these shoulders are narrower — takes the back along, the loins and the
-  // ribs turned that little toward it (never for what is on the chest or the head, which come along)
+  // ribs turned that little toward it (never for what is on the trunk or the head, which come along)
   function estica(P, c, o, presa) { // (presa: how much of each hand a thing or a load holds already)
+    // (the clip's own lead: a quick blow takes the trunk along before it lands, not in the instant it does)
+    const g = o.guia, gn = g ? Math.hypot(g[0], g[1], g[2]) : 0; if (gn > 1e-4) { euler(M1, 0, 0, P.yaw, 0); gira(U, 0, M1, 0, g[0], g[1], g[2]); const sn = Math.sin(gn / 4) / gn; for (const j of [I.lombar, I.dorso]) { M1[0] = U[0] * sn; M1[1] = U[1] * sn; M1[2] = U[2] * sn; M1[3] = Math.cos(gn / 4); mul(M2, 0, M1, 0, P.g, j * 4); invMul(M3, 0, P.g, E.PAI[j] * 4, M2, 0); poe(P, j, M3); E.ajuda(P); E.anda(P, c.J); } P.estica += gn; }
+    if (o.anota) M0.set(P.g.subarray(I.dorso * 4, I.dorso * 4 + 4));
     for (let it = 0; it < 3; it++) { let mais = 0;
-      for (let k = 0; k < 2; k++) { const f = k * NC; if (presa[k] > 0.5 || Math.max(o.w[f + 2], o.w[f + 3], o.w[f + 4], o.w[f + 5]) < 0.02 || Math.max(o.w[f], o.w[f + 1]) > 0.5) continue; const w = toca1(P, c, k, o, true); if (!(w > 0.02)) continue;
+      for (let k = 0; k < 2; k++) { const f = k * NC; const deixa = (1 - presa[k]) * (1 - Math.max(o.w[f], o.w[f + 1], o.w[f + 2])); if (!(deixa > 0.001) || !(Math.max(o.w[f + 3], o.w[f + 4], o.w[f + 5]) > 0.001)) continue; const w = toca1(P, c, k, o, true) * deixa; if (!(w > 0.001)) continue;
         const b = (I.bracoE + k) * 3, l = P.l, m = c.med, sd = k ? -1 : 1; gira(V, 0, ALVO.q, 0, -sd * m.palmaX + ALVO.d[0], -m.palmaY + ALVO.d[1], ALVO.d[2]); const x = ALVO.p[0] - P.s * V[0] - l[b], y = ALVO.p[1] - P.s * V[1] - l[b + 1], z = ALVO.p[2] - P.s * V[2] - l[b + 2], d = Math.hypot(x, y, z), L = (m.braco + m.antebraco) * c.prop.braco * P.s * 0.985, falta = (d - L) * w; if (!(falta > 0.001)) continue; mais = Math.max(mais, falta);
-        const j = (it & 1 ? I.dorso : I.lombar), rx = l[b] - l[j * 3], ry = l[b + 1] - l[j * 3 + 1], rz = l[b + 2] - l[j * 3 + 2], ux = x / d, uy = y / d, uz = z / d, ax = ry * uz - rz * uy, ay = rz * ux - rx * uz, az = rx * uy - ry * ux, n = Math.hypot(ax, ay, az); if (n < 0.05 * P.s) continue;
-        const an = Math.min(0.22, falta / n) / 2, sn = Math.sin(an) / n; M1[0] = ax * sn; M1[1] = ay * sn; M1[2] = az * sn; M1[3] = Math.cos(an); mul(M2, 0, M1, 0, P.g, j * 4); invMul(M3, 0, P.g, E.PAI[j] * 4, M2, 0); poe(P, j, M3); P.estica += 2 * an; E.ajuda(P); E.anda(P, c.J); }
+        const j = (it & 1 ? I.dorso : I.lombar), rx = l[b] - l[j * 3], ry = l[b + 1] - l[j * 3 + 1], rz = l[b + 2] - l[j * 3 + 2], ux = x / d, uy = y / d, uz = z / d, ax = ry * uz - rz * uy, ay = rz * ux - rx * uz, az = rx * uy - ry * ux, n = Math.hypot(ax, ay, az); if (n < 1e-4) continue;
+        const an = Math.min(0.22, falta * n / (n * n + 0.0025 * P.s * P.s)) / 2, sn = Math.sin(an) / n; M1[0] = ax * sn; M1[1] = ay * sn; M1[2] = az * sn; M1[3] = Math.cos(an); mul(M2, 0, M1, 0, P.g, j * 4); invMul(M3, 0, P.g, E.PAI[j] * 4, M2, 0); poe(P, j, M3); P.estica += 2 * an; E.ajuda(P); E.anda(P, c.J); }
       if (!(mais > 0.001)) break; }
+    if (o.anota) { mulInv(M1, 0, P.g, I.dorso * 4, M0, 0); const sg = M1[3] < 0 ? -1 : 1, n = Math.hypot(M1[0], M1[1], M1[2]), f = n > 1e-6 ? sg * 2 * Math.atan2(n, Math.abs(M1[3])) / n : 0; for (let i = 0; i < 3; i++) o.anota[i] = M1[i] * f; }
   }
   // (a body kneeling, seated on the ground or lying: raised or lowered so that what rested on the ground rests on it)
-  function assenta(P, c, o) { let d = -9; for (let i = 0; i < APOIO.length; i++) { if (o.apoio[i] > 0.035) continue; const a = APOIO[i], b = I[a[0]], h = (altPt(P, b, a[2][0], a[2][1], a[2][2]) - P.y) / P.s; d = Math.max(d, o.apoio[i] - h); } if (d > -9) { if (P.tomba) P.tomba.y += d * P.s; else P.v[1] += d; E.anda(P, c.J); }
+  // (a point near the ground counts more the nearer it is, so that a body going down onto it is taken over little by little)
+  const pesa = (h, a, b) => 1 - sm(a, b, h);
+  function assenta(P, c, o) {
+    let d = -9, W0 = 0; for (let i = 0; i < APOIO.length; i++) { const w = pesa(o.apoio[i], 0.03, 0.1); if (!(w > 0)) continue; const a = APOIO[i], h = (altPt(P, I[a[0]], a[2][0], a[2][1], a[2][2]) - P.y) / P.s; d = Math.max(d, o.apoio[i] - h - (1 - w) * 0.3); W0 = Math.max(W0, w); }
+    if (d === -9) return; d *= W0; if (P.tomba) P.tomba.y += d * P.s; else P.v[1] += d; E.anda(P, c.J);
     // (a foot that lay on the ground and now hangs over it — the knee no longer sinks —: the shin let down onto it, by the knee)
-    if (d > -9) for (let k = 0; k < 2; k++) { const base = [4, 6, 8].filter(i => o.apoio[i + k] < 0.06); if (!base.length) continue; const cn = I.canelaE + k, alto = () => Math.min(...base.map(i => (altPt(P, I[APOIO[i + k][0]], ...APOIO[i + k][2]) - P.y) / P.s - Math.max(0, o.apoio[i + k])));
-      let h = alto(), g = 0; for (let it = 0; it < 4 && h > 0.006; it++) { const roda = x => { euler(A, 0, x, 0, 0); mul(B, 0, P.q, cn * 4, A, 0); poe(P, cn, B); P.perna[k * 2 + 1] += x; E.ajuda(P); E.anda(P, c.J); }; roda(0.03); const h1 = alto(), t = (h - h1) / 0.03; if (Math.abs(t) < 0.1) { roda(-0.03); break; } const x = cl(h1 / t, -0.2, 0.2); if (Math.abs(g + x) > 0.4) break; roda(x); g += x + 0.03; h = alto(); } }
+    for (let k = 0; k < 2; k++) { const w = [4, 6, 8].map(i => pesa(o.apoio[i + k], 0.045, 0.1)), quanto = Math.max(...w); if (!(quanto > 0.01)) continue; const cn = I.canelaE + k;
+      const alto = () => { let m = 9; for (let j = 0; j < 3; j++) { const i = 4 + j * 2 + k; if (w[j] > 0) m = Math.min(m, (altPt(P, I[APOIO[i][0]], ...APOIO[i][2]) - P.y) / P.s - Math.max(0, o.apoio[i]) + (1 - w[j]) * 0.3); } return m; };
+      const roda = x => { euler(A, 0, x, 0, 0); mul(B, 0, P.q, cn * 4, A, 0); poe(P, cn, B); P.perna[k * 2 + 1] += x; E.ajuda(P); E.anda(P, c.J); }; let h = alto(), g = 0;
+      for (let it = 0; it < 4 && h > 0.002; it++) { roda(0.03); const h1 = alto(), t = (h - h1) / 0.03; if (Math.abs(t) < 0.1) { roda(-0.03); break; } const x = cl(h1 / t, -0.2, 0.2), y = cl(g + 0.03 + x, -0.4, 0.4) - g - 0.03; roda(y); g += y + 0.03; h = alto(); }
+      if (g && quanto < 1) roda(-g * (1 - quanto)); }
   }
 
   // ------------------------------ a frame ------------------------------
@@ -280,7 +291,7 @@
     resolve(P, c, q, pose, o); return P;
   };
   function resolve(P, c, q, pose, o) {
-    P.toque = null; P.cabo = undefined; P.estica = 0;
+    P.toque = null; P.cabo = undefined; P.estica = P.desliza = 0;
     if (q.chao || (!c.quer && c.chao !== undefined && !P.tomba)) pes(P, c, c.quer);
     E.anda(P, c.J);
     if (!c.hoje && o) estica(P, c, o, [0, 1].map(k => (q.maos ? (q.maos[k] ? q.maos[k].w : 0) : !k && c.off ? pose.offW || 0 : 0)));
@@ -292,11 +303,16 @@
       else if (!c.hoje && o) toca1(P, c, k, o); }
     panos(P, c, pose); E.ajuda(P); E.anda(P, c.J);
     // (how far the other hand came from its place on the thing of two hands)
-    { const f = q.maos && q.maos[0] && q.maos[0].de === 'coisa' && q.maos[0].w > 0.999 ? q.maos[0].off : !q.maos && c.off && pose.offW > 0.999 ? c.off : null; if (f) { const m = meio(P, c, 0), t = I.coisaD; gira(V, 0, P.g, t * 4, f[0], f[1], f[2]); P.cabo = Math.hypot(m[0] - P.l[t * 3] - P.s * V[0], m[1] - P.l[t * 3 + 1] - P.s * V[1], m[2] - P.l[t * 3 + 2] - P.s * V[2]); } }
+    { const f = q.maos && q.maos[0] && q.maos[0].de === 'coisa' && q.maos[0].w > 0.999 ? q.maos[0].off : !q.maos && c.off && pose.offW > 0.999 ? c.off : null; if (f) { const m = meio(P, c, 0), t = I.coisaD; const e = 1 - (P.desliza || 0); gira(V, 0, P.g, t * 4, f[0] * e, f[1] * e, f[2] * e); P.cabo = Math.hypot(m[0] - P.l[t * 3] - P.s * V[0], m[1] - P.l[t * 3 + 1] - P.s * V[1], m[2] - P.l[t * 3 + 2] - P.s * V[2]); } }
   }
   const POLO2 = [0.7, -0.8, -0.25];
   // (where the thing in the right hand is taken by the other one, in the chest)
-  function naCoisa(P, c, off) { const t = I.coisaD; gira(V, 0, P.g, t * 4, off[0], off[1], off[2]); const x = P.l[t * 3] + P.s * V[0], y = P.l[t * 3 + 1] + P.s * V[1], z = P.l[t * 3 + 2] + P.s * V[2], b = I.peito * 3; naBase(V, P, I.peito, x, y, z, P.l[b], P.l[b + 1], P.l[b + 2]); return [V[0], V[1], V[2]]; }
+  function naCoisa(P, c, off) {
+    const t = I.coisaD, b = I.peito * 3; let k = 1; gira(V, 0, P.g, t * 4, off[0], off[1], off[2]);
+    // (on the new body a hand that does not reach its place on the haft slides along it toward the other one, as a hand does: up to four fifths of the way)
+    if (!c.hoje) { const o = I.bracoE * 3, R = 0.985 * (osso(c, I.bracoE, I.antebracoE) + osso(c, I.antebracoE, I.maoE) + c.med.palmaY) * P.s, sx = P.l[t * 3] - P.l[o], sy = P.l[t * 3 + 1] - P.l[o + 1], sz = P.l[t * 3 + 2] - P.l[o + 2], s = P.s, a = s * s * (V[0] * V[0] + V[1] * V[1] + V[2] * V[2]), h = s * (sx * V[0] + sy * V[1] + sz * V[2]), e = sx * sx + sy * sy + sz * sz - R * R;
+      if (a > 1e-8 && a + 2 * h + e > 0) { const q = h * h - a * e; k = cl(q > 0 ? (-h + Math.sqrt(q)) / a : -h / a, 0.2, 1); } }
+    P.desliza = 1 - k; const x = P.l[t * 3] + P.s * V[0] * k, y = P.l[t * 3 + 1] + P.s * V[1] * k, z = P.l[t * 3 + 2] + P.s * V[2] * k; naBase(V, P, I.peito, x, y, z, P.l[b], P.l[b + 1], P.l[b + 2]); return [V[0], V[1], V[2]]; }
   // (the arm the blend starts from: the pose's swing and opening — the rig leaves its turn across the body out)
   function semGiro(o, Q, p0, pose, k, br) { const b = br && br[k], sd = k ? -1 : 1; if (b) euler(o, 0, b.sp, 0, b.sr + sd * b.abre); else euler(o, 0, (k ? pose.shRp : pose.shLp) || 0, 0, ((k ? pose.shRr : pose.shLr) || 0) + sd * 0.05); return o; }
   // the rented ones of the cloth, as the rig hangs them: the skirt after the thighs, the cloak (until the cloth has its own motion)
@@ -337,16 +353,34 @@
     for (const i of ossos) { const t = out.q[i]; let igual = true; for (let k = 4; k < t.length && igual; k++) if (Math.abs(t[k] - t[k & 3]) > 1e-7) igual = false; if (igual) out.q[i] = t.slice(0, 4); }
     if (grupos.has('alt')) { out.altura = {}; for (const j of ['shift', 'crouch', 'bob', 'lie', 'prone']) if (own.includes(j)) out.altura[j] = tab(j); }
     for (const j of own) { if (Tr.OPC.includes(j)) (out.opc = out.opc || {})[j] = tab(j); if (!MOVE[j] || DIZ.has(j)) out.canais[j] = tab(j); }
+    // (a contact comes on and goes off over a third of a second, however quick the hand: kept, between, to where today's hand is at each moment)
+    if (algum) alarga(W2, 2 * NC, 0, 1, d), alarga(D2, 8, 0, 4, d);
+    // (at the mouth, or on the chest or the hip, the hand is there: where a blow or a toast lands waits its turn)
+    if (algum) for (let n = 0; n <= NS; n++) for (let k = 0; k < 2; k++) { const i = (n * 2 + k) * NC; W2[i + 5] *= 1 - Math.max(W2[i], W2[i + 1], W2[i + 2]); }
     // (which part of it each hand touches: kept only for a hand the clip moves)
-    if (algum) out.contatos = { w: W2, q: Q2, p: P2, d: D2 }; if (ch && d.feet === 'free') out.apoio = AP; FEITOS.set(def, out); return out;
+    if (algum) out.contatos = { w: W2, q: Q2, p: P2, d: D2 }; if (ch && d.feet === 'free') out.apoio = AP; if (algum) out.guia = guia(out, d, base); FEITOS.set(def, out); return out;
   };
+  // (how the trunk leads: what its help comes to at each moment on the grown body — a turn, as a vector in the body's own axes —, spread over the
+  // sixth of a second around each: the most of it, less the farther it is. null where no hand needs it)
+  function guia(t, d, base) {
+    let ha = false; for (let i = 0; i < t.contatos.w.length && !ha; i++) if (i % NC > 2 && t.contatos.w[i] > 0.5) ha = true; if (!ha) return null;
+    CG = CG || Tr.corpo({}); PG = PG || Tr.poseVazia(); const v = new Float32Array((NS + 1) * 3), out = new Float32Array((NS + 1) * 3), R = Math.max(1, Math.min(NS / 2, Math.ceil(0.18 / d.dur * NS))); let max = 0;
+    OC = OC || contatos0(); OC.anota = f64(3); for (let n = 0; n <= NS; n++) { Tr.pose(base, CG, PG); OC.anota.fill(0); Tr.toca(t, t.loop && n === NS ? 0 : n / NS, 1, PG, CG, base); v.set(OC.anota, n * 3); max = Math.max(max, Math.hypot(OC.anota[0], OC.anota[1], OC.anota[2])); } OC.anota = null; if (max < 0.02) return null;
+    for (let n = 0; n <= NS; n++) { let m = 0, x = 0, y = 0, z = 0; for (let q = -R; q <= R; q++) { let i = n + q; if (d.loop) i = ((i % NS) + NS) % NS; else if (i < 0 || i > NS) continue; const f = 1 - sm(0, 1, Math.abs(q) / R), a = v[i * 3], b = v[i * 3 + 1], e = v[i * 3 + 2]; m = Math.max(m, f * Math.hypot(a, b, e)); x += f * a; y += f * b; z += f * e; } const l = Math.hypot(x, y, z); if (l > 1e-6) { out[n * 3] = x * m / l; out[n * 3 + 1] = y * m / l; out[n * 3 + 2] = z * m / l; } }
+    return out; }
+  let CG = null, PG = null;
+  // (a track of weights — n columns, every passo-th from ini — spread over the moments around each: the most of them, less the farther they are)
+  function alarga(t, n, ini, passo, d) { const R = Math.max(1, Math.min(NS / 2, Math.ceil(0.32 / d.dur * NS))), v = new Float32Array(NS + 1);
+    for (let j = ini; j < n; j += passo) { let tem = false; for (let i = 0; i <= NS; i++) if (t[i * n + j] > 0) { tem = true; break; } if (!tem) continue; v.fill(0);
+      for (let i = 0; i <= NS; i++) for (let q = -R; q <= R; q++) { let m = i + q; if (d.loop) m = ((m % NS) + NS) % NS; else if (m < 0 || m > NS) continue; const w = t[m * n + j] * (1 - sm(0, 1, Math.abs(q) / R)); if (w > v[i]) v[i] = w; }
+      for (let i = 0; i <= NS; i++) t[i * n + j] = v[i]; } }
   // (how much of the landing this moment of a clip is: whole at its contact, nothing a tenth of the clip away)
   Tr.golpe = function (d, u) { let x = Math.abs(u - d.events.contact); if (d.loop) x = Math.min(x, 1 - x); return 1 - sm(0.02, 0.1, x); };
   const nlerp = (o, t, u) => { if (t.length === 4) { o[0] = t[0]; o[1] = t[1]; o[2] = t[2]; o[3] = t[3]; return o; } const m = t.length / 4 - 1, x = u * m, i = Math.min(m - 1, x | 0), f = x - i, a = i * 4; let d = 0; for (let k = 0; k < 4; k++) d += t[a + k] * t[a + 4 + k]; const g = d < 0 ? -f : f; let n = 0; for (let k = 0; k < 4; k++) { o[k] = t[a + k] * (1 - f) + t[a + 4 + k] * g; n += o[k] * o[k]; } n = Math.sqrt(n) || 1; for (let k = 0; k < 4; k++) o[k] /= n; return o; };
   const lin = (t, u, m, j) => { const n = t.length / m - 1, x = u * n, i = Math.min(n - 1, x | 0), f = x - i; return t[i * m + j] * (1 - f) + t[(i + 1) * m + j] * f; };
   // a translated clip at u, w of it, over the pose P (a whole pose of the ninety-six on the body c): its bones, its height, then its contacts, what
   // it holds and the ground. pose: the channels under it, for what the clip does not say. Another version's clip is refused by name
-  let OC = null;
+  let OC = null; const OG = f64(3);
   Tr.toca = function (t, u, w, P, c, pose) {
     if (!t || !(w > 0) || !E.aceita('clipe ' + t.id, t.versao)) return P; u = t.loop ? u - Math.floor(u) : cl(u, 0, 1); pose = pose || {}; if (!P.perna) { P.perna = f64(4); P.pe = f64(2); } P.braco0 = P.braco0 || [f64(4), f64(4)];
     inclina(P, 0); const v = (T, j) => lin(T, u, 1, 0) * w + (pose[j] || 0) * (1 - w), can = Object.assign({}, pose); for (const j in t.canais) can[j] = v(t.canais[j], j); if (t.altura) for (const j in t.altura) can[j] = v(t.altura[j], j);
@@ -357,7 +391,7 @@
     for (let k = 0; k < 2; k++) if ((k ? 'grip' : 'gripL') in t.canais || 'grip' in t.canais) mao(P, c, k, k ? can.grip || 0 : can.gripL || can.grip || 0);
     if ('tool' in t.canais || 'wrist' in t.canais) { euler(A, 0, HALF + (can.tool ? can.wrist || 0 : 0), 0, 0); poe(P, I.coisaD, A); }
     if (!c.hoje) { inclina(P, quanto(c, can)); E.ajuda(P); } E.anda(P, c.J); let o = null;
-    if (!c.hoje) { o = OC = OC || contatos0(); o.w.fill(0); o.d.fill(0); o.apoio.fill(9); if (t.contatos) { const K = t.contatos; for (let i = 0; i < 8; i++) o.d[i] = lin(K.d, u, 8, i); for (let r = 0; r < 2 * NC; r++) { o.w[r] = w * lin(K.w, u, 2 * NC, r); if (!(o.w[r] > 0.001)) continue; for (let j = 0; j < 3; j++) o.p[r * 3 + j] = lin(K.p, u, 6 * NC, r * 3 + j); const x = u * NS, i = Math.min(NS - 1, x | 0); slerp(M3, K.q.subarray((i * 2 * NC + r) * 4, (i * 2 * NC + r) * 4 + 4), K.q.subarray(((i + 1) * 2 * NC + r) * 4, ((i + 1) * 2 * NC + r) * 4 + 4), x - i); o.q.set(M3, r * 4); } }
+    if (!c.hoje) { o = OC = OC || contatos0(); o.w.fill(0); o.d.fill(0); o.apoio.fill(9); o.guia = null; if (t.guia) { o.guia = OG; for (let j = 0; j < 3; j++) OG[j] = w * lin(t.guia, u, 3, j); } if (t.contatos) { const K = t.contatos; for (let i = 0; i < 8; i++) o.d[i] = lin(K.d, u, 8, i); for (let r = 0; r < 2 * NC; r++) { o.w[r] = w * lin(K.w, u, 2 * NC, r); if (!(o.w[r] > 0.001)) continue; for (let j = 0; j < 3; j++) o.p[r * 3 + j] = lin(K.p, u, 6 * NC, r * 3 + j); const x = u * NS, i = Math.min(NS - 1, x | 0); slerp(M3, K.q.subarray((i * 2 * NC + r) * 4, (i * 2 * NC + r) * 4 + 4), K.q.subarray(((i + 1) * 2 * NC + r) * 4, ((i + 1) * 2 * NC + r) * 4 + 4), x - i); o.q.set(M3, r * 4); } }
       if (t.apoio) { for (let i = 0; i < APOIO.length; i++) o.apoio[i] = lin(t.apoio, u, APOIO.length, i); assenta(P, c, o); } }
     resolve(P, c, c.quer || N0, can, o); return P;
   };
