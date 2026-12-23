@@ -531,7 +531,11 @@
     // its foot, the temple#19521 a hut's lot — the world said «ground», and the body stopped there, its rim in them: L-753)
     const comes = !gp || (() => { const n1 = lo.n + lo.wn / 2; for (let n = n1 + 0.5; n > n1 - 1e-6; n -= 0.1) if (off(lo.a, n) || off(lo.a, n - BODY_R) || off(lo.a - RIM, n - RIM) || off(lo.a + RIM, n - RIM)) return false; return true; })();
     return { ground: ground && comes, stand }; };
-    let J = judge(); if (ahead && treads !== ahead.treads && !(J.ground && J.stand)) { treads = ahead.treads; cut = ahead.cut; J = judge(); }
+    // (and a flight ahead clears a boulder whole, the corners of its treads and the stride before its foot — the wall's steps are there to
+    // take its place: at a boulder's edge the middle was clear and a corner of a tread lay on the stone, L-2284)
+    const stony = () => { const lo = treads.reduce((q, t) => (t.y < q.y ? t : q)); const T = []; for (const t of treads) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) T.push([t.a + i * t.wa / 2, t.n + j * t.wn / 2]); for (const da of [-BODY_R, 0, BODY_R]) T.push([lo.a + da, lo.n + lo.wn / 2 + 0.5]); T.push([lo.a, lo.n + lo.wn / 2 + 0.5 + BODY_R]);
+      return T.some(([a, n]) => { const p = P(a, n); return stoneOver(b.x * TILE + p[0], b.y * TILE + p[1]); }); };
+    let J = judge(); if (ahead && treads !== ahead.treads && treads.length && (!(J.ground && J.stand) || stony())) { treads = ahead.treads; cut = ahead.cut; J = judge(); }
     const fs = treads.length ? footStep() : 0, ru = riseUp();
     // (lot: the steps of the lot alone, where these ran on into the street — what an elder's may be, L-619 —; tiles: what they
     // are kept by; crossed: the elder whose steps these gave way to, or came down in the way of)
