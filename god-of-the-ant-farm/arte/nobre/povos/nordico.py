@@ -13,7 +13,7 @@ from atelie import Atelie
 from cores import NORDICO as COR
 from forma import mat, Peca, rot_x, rot_y, rot_z, v3, u, tira, le_img, nrm, passo
 TAU = 2 * math.pi
-A = Atelie('nordico', herois=('trono',), Q=dict(trono=dict(a=30, n=32, o=46)), Q0=dict(a=48, n=50, o=68), relevo=dict(trono=.75, coluna=.35, proa=.35))  # (the seat at the full measure, coarser on the wire; the others at half of it)
+A = Atelie('nordico', herois=('trono',), Q=dict(trono=dict(a=27, n=27, o=42)), Q0=dict(a=48, n=50, o=68), relevo=dict(trono=.85, coluna=.35, proa=.35))  # (the seat at the full measure, coarser on the wire; the others at half of it)
 feito, assado, guarda = A.feito, A.assado, A.guarda
 AMAR, VERM, PRET, AZUL = '#a8742a', '#641d12', COR['preto'], '#29435e'  # (the red as it is after a winter of smoke)
 
