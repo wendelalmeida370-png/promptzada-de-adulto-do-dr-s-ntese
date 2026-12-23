@@ -29,10 +29,15 @@ vec3 gpNr; vec3 gpNg; vec3 gpNb; vec3 gpNw; vec3 gpBr; vec3 gpSv; float gpFina; 
 vec3 gpBeira( vec3 c, vec3 b ) { vec3 q = clamp( c + b, vec3( 0.0 ), 2.0 * b ); return max( q * q / ( 4.0 * b ), c * step( b, c ) ); }
 // (what is left of a light after d millimetres of flesh)
 vec3 gpCarne( float d ) { return 0.62 * exp( - d * vec3( 0.21, 0.72, 1.25 ) ) + 0.38 * exp( - d * vec3( 0.62, 2.2, 3.6 ) ); }
+// (a warm light e, its colour drawn back towards gold: the green most, then the blue; a white or a cold one stays what it is)
+vec3 gpOuro( vec3 e, float k ) {
+	float y = dot( e, vec3( 0.2126, 0.7152, 0.0722 ) ); if ( y < 1e-5 ) return e;
+	float q = smoothstep( 1.15, 2.6, e.r / max( e.b, 1e-5 ) ); vec3 g = y * pow( max( e / y, vec3( 0.02 ) ), vec3( 0.70, 0.45, 0.66 ) * k ); g *= y / max( dot( g, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ); return mix( e, g, q );
+}
 void gpDaLuz( vec3 p, vec3 L ) {
 	gpSv = vec3( 1.0 ); gpMm = 1e3; if ( gpK.x < 0.5 ) return;
 	vec3 w = ( vec4( L, 0.0 ) * viewMatrix ).xyz, m = gpLuz.w > 0.5 ? normalize( gpLuz.xyz - p ) : gpLuz.xyz; if ( dot( w, m ) < 0.996 ) return;
-	float s = gpSombra( p + gpNw * 0.0012, gpNw ); gpSv = pow( vec3( s ), vec3( 0.60, 0.92, 1.04 ) ); gpMm = gpFina > 0.01 ? gpEspessura( p, gpNw ) * 1000.0 : 1e3;
+	float s = gpSombra( p + gpNw * 0.0012, gpNw ); gpSv = pow( vec3( s ), vec3( 0.46, 0.95, 1.16 ) ); gpMm = gpFina > 0.01 ? gpEspessura( p, gpNw ) * 1000.0 : 1e3;
 }
 `;
   // the pictures read once; the colour, the relief, the matter
@@ -43,12 +48,12 @@ void gpDaLuz( vec3 p, vec3 L ) {
 	diffuseColor.rgb = gpA.rgb * gpA.rgb;
 	diffuseColor.rgb *= exp( - gpPv.x * gpA.a * vec3( 0.10, 0.66, 0.52 ) * 0.9 );
 	float gpPor = gpC.b * gpPv.z, gpFade = 1.0 - smoothstep( 0.18, 0.78, gpPx );
-	diffuseColor.rgb *= 1.0 - vec3( 0.16, 0.24, 0.26 ) * gpD.b * gpPor * gpFade;
+	diffuseColor.rgb *= 1.0 - vec3( 0.20, 0.32, 0.34 ) * gpD.b * gpPor * gpFade;
 	diffuseColor.rgb *= 1.0 + ( gpE.a - 0.5 ) * vec3( 0.05, 0.13, 0.12 ) * ( 1.0 - smoothstep( 1.2, 4.0, gpPx ) );
 	gpCeuK = gpB.a; gpOleo = clamp( gpC.g * gpPv.y + ( gpD.a - 0.5 ) * 0.22 * gpFade, 0.0, 1.0 ); gpVelo = gpC.a * gpPv.w; gpFina = 1.0 - smoothstep( 0.22, 0.60, gpC.r ); gpRlx = gpB.b * gpB.b * 0.5; gpEsp = gpC.r * 20.0;`;
   const RELEVO = `
 	vec3 gpM = vec3( gpB.xy * 2.0 - 1.0, 0.0 ); gpM.z = sqrt( max( 1.0 - dot( gpM.xy, gpM.xy ), 0.02 ) );
-	vec3 gpF = normalize( tbn * gpM ); vec2 gpP = ( gpD.xy * 2.0 - 1.0 ) * gpFade * gpPor * 1.7;
+	vec3 gpF = normalize( tbn * gpM ); vec2 gpP = ( gpD.xy * 2.0 - 1.0 ) * gpFade * gpPor * 2.3;
 	vec3 gpS = normalize( tbn * vec3( gpM.xy + gpP, gpM.z ) );
 	// (each colour its own relief: what is fine is felt whole by the shine, almost whole by the blue, half by the red)
 	gpNr = normalize( mix( nonPerturbedNormal, gpF, 0.45 ) ); gpNg = normalize( mix( gpF, gpS, 0.25 ) * 0.8 + nonPerturbedNormal * 0.2 ); gpNb = normalize( mix( gpF, gpS, 0.6 ) );
@@ -64,7 +69,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
 		float gpNV = saturate( dot( geometryNormal, geometryViewDir ) ), gpNL = dot( geometryNormal, directLight.direction );
 		reflectedLight.directDiffuse += gpC3 * gpSv * directLight.color * BRDF_Lambert( material.diffuseColor );
 		PhysicalMaterial gpS2 = material; gpS2.roughness = gpSeco;
-		vec3 gpSp = BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, gpS2 ) * ( 1.0 - 0.45 * gpOleo ) + BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material ) * ( 0.05 + 0.55 * gpOleo );
+		vec3 gpSp = BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, gpS2 ) * ( 1.0 - 0.45 * gpOleo ) + BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material ) * ( 0.08 + 0.70 * gpOleo );
 		reflectedLight.directSpecular += saturate( gpNL ) * directLight.color * gpSv.g * gpSp * mix( 1.0, gpCeuK, 0.6 );
 		// (the down: threads that stand out of the skin and take the light that grazes them, most of all from behind)
 		float gpRz = pow( 1.0 - gpNV, 3.5 ); reflectedLight.directSpecular += directLight.color * gpSv.g * gpRz * smoothstep( - 0.25, 0.6, gpNL ) * ( 0.35 + 0.65 * saturate( - dot( geometryViewDir, directLight.direction ) ) ) * gpVelo * 0.055 * vec3( 1.0, 0.93, 0.84 );
@@ -76,12 +81,16 @@ void gpDaLuz( vec3 p, vec3 L ) {
 #include <lights_fragment_maps>
 	{
 		vec3 gpFogo = max( irradiance - gpI0, 0.0 ), gpR = reflect( - geometryViewDir, geometryNormal ); gpR = normalize( mix( gpR, geometryNormal, 0.35 ) ); vec3 gpE2 = vec3( 0.0 );
+		// (the baked light of the fires knows how much, not from where: the flame of the picture says it, and a face keeps its modelling by the hearth)
+		vec3 gpLf = gpLuz.w > 0.5 && gpK.x > 0.5 ? normalize( ( viewMatrix * vec4( gpLuz.xyz - gxWP, 0.0 ) ).xyz ) : geometryNormal; float gpLo = gpLuz.w > 0.5 && gpK.x > 0.5 ? 1.0 : 0.0;
+		vec3 gpHm = 0.5 + 0.5 * vec3( dot( gpNr, gpLf ), dot( gpNg, gpLf ), dot( gpNb, gpLf ) ); irradiance = gpI0 + gpFogo * mix( vec3( 1.0 ), 0.30 + 1.7 * gpHm * gpHm, 0.75 * gpLo );
+		float gpEp = pow( saturate( dot( gpR, gpLf ) ), 5.0 ) * gpLo;
 		#if ( NUM_HEMI_LIGHTS > 0 )
 		gpE2 = getHemisphereLightIrradiance( hemisphereLights[ 0 ], gpR ) * gxSK;
 		#endif
 		vec3 gpDf = EnvironmentBRDF( geometryNormal, geometryViewDir, material.specularColor, 0.9, gpSeco ) * ( 1.0 - 0.3 * gpOleo ) + EnvironmentBRDF( geometryNormal, geometryViewDir, material.specularColor, 0.9, material.roughness ) * 0.6 * gpOleo;
 		float gpHz = saturate( 1.0 + 1.2 * dot( gpR, nonPerturbedNormal ) ), gpNV = saturate( dot( geometryNormal, geometryViewDir ) );
-		reflectedLight.indirectSpecular += ( gpE2 + gpFogo * 0.7 ) * RECIPROCAL_PI * gpDf * gpHz * gpCeuK * gpCeuK;
+		reflectedLight.indirectSpecular += ( gpE2 + gpFogo * ( 0.5 + 3.0 * gpEp ) ) * RECIPROCAL_PI * gpDf * gpHz * gpCeuK * gpCeuK;
 		reflectedLight.indirectSpecular += ( gpE2 + gpFogo ) * RECIPROCAL_PI * pow( 1.0 - gpNV, 3.0 ) * gpVelo * gpCeuK * 0.05;
 		// (thin flesh is lit from behind by the sky too)
 		reflectedLight.indirectDiffuse += ( gpI0 + gpFogo ) * RECIPROCAL_PI * gpCarne( gpC.r * 20.0 + 1.0 ) * vec3( 0.9, 0.4, 0.25 ) * gpFina * 0.3;
@@ -91,6 +100,10 @@ void gpDaLuz( vec3 p, vec3 L ) {
 		vec3 al = min( material.diffuseColor * vec3( 1.15, 1.0, 0.95 ), vec3( 0.9 ) ); float a = gpCeuK; vec3 gpM3 = max( vec3( a ), ( ( a * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * a + ( 2.7552 * al + 0.6903 ) ) * a );
 		gpM3 = mix( gpM3, pow( gpM3, vec3( 0.88, 1.02, 1.04 ) ), 0.8 ); reflectedLight.indirectDiffuse *= gpM3; reflectedLight.directDiffuse *= mix( vec3( 1.0 ), gpM3, 0.45 );
 		reflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 4.0 ) );
+		// (a flame gilds a skin, it does not bake it: an eye that lives in the hall has taken half of the orange out of its light already, and more of it in the shade, where the night's blue comes back)
+		vec3 gpAl = max( material.diffuseColor, vec3( 0.02 ) ) * RECIPROCAL_PI, gpEd = reflectedLight.directDiffuse / gpAl, gpEi = reflectedLight.indirectDiffuse / gpAl;
+		reflectedLight.directDiffuse = gpAl * gpOuro( gpEd, 1.0 ); reflectedLight.indirectDiffuse = gpAl * gpOuro( gpEi, 0.7 );
+		reflectedLight.directSpecular = gpOuro( reflectedLight.directSpecular, 1.0 ); reflectedLight.indirectSpecular = gpOuro( reflectedLight.indirectSpecular, 0.8 );
 	}`;
   const REMENDOS = [
     ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra + PARS],
