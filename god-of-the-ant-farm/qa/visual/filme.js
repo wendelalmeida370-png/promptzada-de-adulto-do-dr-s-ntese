@@ -74,7 +74,7 @@ async function filma() {
 const X = 0.7, XP = 1.1;
 function linha() {
   const C = JSON.parse(fs.readFileSync(path.join(OUT, 'roteiro.json'), 'utf8')); const dura = f => +cp.execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString(); const P = [];
-  C.forEach((c, k) => c.planos.forEach((p, i) => { const f = path.join(OUT, `${String(k).padStart(2, '0')}-${c.povo}-${i}-${p.n}.mp4`); if (fs.existsSync(f)) P.push({ f, d: dura(f), povo: c.povo, primeiro: !P.length || P[P.length - 1].k !== k, k }); else console.log('falta ' + path.basename(f)); }));
+  C.forEach((c, k) => c.planos.forEach((p, i) => { const f = path.join(OUT, `${String(k).padStart(2, '0')}-${c.povo}-${i}-${p.n}.mp4`); if (fs.existsSync(f)) P.push({ f, d: dura(f), povo: c.povo, n: p.n, noite: p.h !== null && p.h !== undefined && (p.h > 19 || p.h < 5.5), primeiro: !P.length || P[P.length - 1].k !== k, k }); else console.log('falta ' + path.basename(f)); }));
   let t = 0; P.forEach((p, i) => { p.x = !i ? 0 : p.primeiro ? XP : X; p.t0 = t - p.x; t = p.t0 + p.d; }); return { P, fim: t };
 }
 // (half the drawing: the shots filmed at half the pace get the frame between two of theirs, made by the motion — measured against a shot filmed whole, the
@@ -90,10 +90,10 @@ function meio() {
     if (x.status || +de(tmp)[1] !== m) { console.log(`FALHOU: ${n}`); mal++; continue; } fs.renameSync(tmp, b); console.log(`${n} ${r} ${q} → ${m}`); }
   console.log(mal ? `FALHOU: ${mal}` : `PASSOU | ${L.length} tomadas em ${para}`); return mal ? 1 : 0;
 }
-// (what the music reads: each palace from the first of its picture out of the black)
+// (what the music reads: each palace from the first of its picture out of the black; and each shot, whose place is heard under it)
 function tempos() {
   const { P, fim } = linha(); if (!P.length) { console.log('FALHOU: nenhum plano em ' + OUT); return 1; } const c = P.filter(p => p.primeiro).map((p, i) => ({ povo: p.povo, t0: +(i ? p.t0 + XP * 0.55 : 0).toFixed(3) })); c.forEach((q, i) => { q.t1 = i < c.length - 1 ? c[i + 1].t0 : +fim.toFixed(3); });
-  fs.writeFileSync(path.join(OUT, 'cenas.json'), JSON.stringify({ fim: +fim.toFixed(3), cenas: c }, null, 1)); console.log(`PASSOU | tempos | ${fim.toFixed(1)} s: ` + c.map(q => `${q.povo} ${q.t0}`).join(', ')); return 0;
+  fs.writeFileSync(path.join(OUT, 'cenas.json'), JSON.stringify({ fim: +fim.toFixed(3), cenas: c, planos: P.map(p => ({ povo: p.povo, n: p.n, noite: p.noite, t0: +p.t0.toFixed(3), t1: +(p.t0 + p.d).toFixed(3) })) }, null, 1)); console.log(`PASSOU | tempos | ${fim.toFixed(1)} s: ` + c.map(q => `${q.povo} ${q.t0}`).join(', ')); return 0;
 }
 
 // the cut: each palace's shots one into the next, a longer passage between two palaces, its name over its first seconds, the music under it all

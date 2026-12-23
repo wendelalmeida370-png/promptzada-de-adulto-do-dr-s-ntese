@@ -7,8 +7,12 @@
 #  ladder, its own instruments, its own pulse, its first beat on the
 #  first picture of its palace.
 #    python arte/trilha.py CENAS.json SAIDA.wav
-#  CENAS.json: { "fim": s, "cenas": [{ "povo", "t0", "t1" }] } — the
-#  film tool writes it (filme.js tempos PASTA).
+#  CENAS.json: { "fim": s, "cenas": [{ "povo", "t0", "t1" }], "planos":
+#  [{ "povo", "n", "noite", "t0", "t1" }] } — the film tool writes it
+#  (filme.js tempos PASTA). The last palace of the cut, whichever it
+#  is, ends on the chord of all of them; and far under the music each
+#  shot has the sound of where its eye stands: the street's wind and
+#  birds, the hall's fire.
 # ============================================================
 import json
 import sys
@@ -212,10 +216,10 @@ def egipcio(M, T):
     for i, n in enumerate(('D3', 'A3')): M.poe(0, coro(hz(n), min(T, 11.5), 'u', 5), 0.16, -0.2 + 0.4 * i, 0.9)
 
 
-def romano(M, T):
+def romano(M, T, ultimo=False):
     ac = [('D', 'D3 A3 D4 F4'), ('C', 'C3 G3 C4 E4'), ('Bb', 'Bb2 F3 Bb3 D4'), ('A', 'A2 E3 A3 D4 E4')]
     for c in range(int(T / (4 * B)) + 1):
-        t0 = c * 4 * B; ns = ac[c % 4][1].split()
+        t0 = c * 4 * B; ns = ac[3 if ultimo and t0 + 4 * B > T - 0.01 else c % 4][1].split()  # (before the last chord of the film, the one that asks for it)
         for i, n in enumerate(ns):
             if t0 < T: M.poe(t0 + i * 0.012, trompa(hz(n), 3.4 * B, 0.62), 0.15, -0.5 + i * 0.33, 0.7)
         for b, a in ((0, 0.6), (1.5, 0.3), (2, 0.5), (3, 0.42), (3.5, 0.26), (3.75, 0.3)):
@@ -228,7 +232,7 @@ def romano(M, T):
     fan = [('D4', 0.5), ('A4', 0.5), ('D5', 1.5), ('C5', 0.5), ('A4', 1), ('G4', 0.5), ('A4', 0.5), ('C5', 1), ('A4', 1), ('F4', 0.5), ('G4', 0.5), ('A4', 1), ('D5', 1), ('C5', 0.5), ('D5', 0.5), ('E5', 1), ('D5', 3)]; t = 0
     for n, d in fan:
         if t > T - 0.3: break
-        M.poe(t, trompa(hz(n), d * B * 0.98, 1.0), 0.23, -0.12, 0.65); t += d * B
+        M.poe(t, trompa(hz(n), min(d * B * 0.98, max(0.3, T - t)) if ultimo else d * B * 0.98, 1.0), 0.23, -0.12, 0.65); t += d * B
 
 
 def asteca(M, T):
@@ -264,27 +268,93 @@ def nordico(M, T):
 
 
 def classico(M, T):
-    bx = ['D2 D3 A2 D3 E3 D3', 'D2 D3 A2 E3 F#3 E3', 'G2 D3 G3 B2 D3 G3', 'A2 E3 A3 C#3 E3 A3']; g = B * 4 / 6; k = 0; fim = max(0.0, T - 5.2)
+    bx = ['D2 D3 A2 D3 E3 D3', 'D2 D3 A2 E3 F#3 E3', 'G2 D3 G3 B2 D3 G3', 'A2 E3 A3 C#3 E3 A3']; g = B * 4 / 6; k = 0; fim = T
     while k * g < fim:
         n = bx[(k // 6) % 4].split()[k % 6]; M.poe(k * g + RNG.normal(0, 0.005), corda(hz(n), 3.2, 0.5, 1.2, 0.12, 0.35), 0.40 * (1.2 if k % 3 == 0 else 0.85), -0.25, 0.45); k += 1
-    mel = [('F#4', 2), ('G#4', 1), ('A4', 2), ('B4', 1), ('C#5', 2), ('B4', 1), ('A4', 3), ('B4', 2), ('A4', 1), ('G#4', 1), ('F#4', 1), ('E4', 1), ('F#4', 3)]; t = 0
+    mel = [('F#4', 2), ('G#4', 1), ('A4', 2), ('B4', 1), ('C#5', 2), ('B4', 1), ('A4', 3), ('B4', 2), ('A4', 1), ('G#4', 1), ('F#4', 1), ('E4', 1), ('F#4', 3), ('E4', 1), ('F#4', 1), ('A4', 1), ('F#4', 3)]; t = 0
     for n, d in mel:
-        if t > fim: break
+        if t > fim - 0.4: break
         M.poe(t, flauta(hz(n), d * g * 1.02, -0.5, 0.09, 0.007), 0.25, 0.25, 0.8); M.poe(t + 0.02, flauta(hz(n) * 2 ** (-4 / 12) if n != 'B4' else hz('G4'), d * g, -0.5, 0.09, 0.007), 0.11, 0.5, 0.8); t += d * g
     for i in range(int(fim / g)):
         if i % 6 in (0, 3): M.poe(i * g, tambor(78, 1.3, 0.5), 0.48 if i % 6 == 0 else 0.3, 0, 0.35)
         if i % 6 in (2, 4, 5): M.poe(i * g, tambor(185, 0.35, 0.9, pancada=1.2), 0.13, 0.35, 0.4)
         if i % 3 == 0: M.poe(i * g, sistro(), 0.05, 0.5, 0.6)
-    # the end: all of them together on one chord — the lyre run up, the horns, the choir, the drums, the bell
+
+
+def fecho(M, fim):
+    """the end of the film: all of them together on one chord — the lyre run up, the horns, the choir, the drums, the bell."""
     for i, n in enumerate('D3 A3 D4 F#4 A4 D5 E5 F#5 A5'.split()): M.poe(fim - 0.75 + i * 0.083, corda(hz(n), 4.5, 0.6, 1.4), 0.24, -0.5 + i * 0.12, 0.7)
     for i, n in enumerate(('D3', 'A3', 'D4', 'F#4', 'A4')): M.poe(fim, trompa(hz(n), 3.9, 0.55), 0.16, -0.5 + 0.25 * i, 0.8); M.poe(fim, coro(hz(n), 4.8, 'a', 8), 0.30, 0.5 - 0.25 * i, 1.0)
     for dt, a in ((-0.375, 0.35), (-0.19, 0.45), (0, 1.0)): M.poe(fim + dt, tambor(49, 2.4, 0.5, pancada=0.6), a, 0, 0.6)
     M.poe(fim, sino(hz('D5'), 5.0), 0.12, 0.2, 0.9)
 
 
+# ------------------------------ the places ------------------------------
+# what is heard where the eye stands, made as the music is, and so far under it that one feels it more than hears it
+def lento(n, f, a=0.35):
+    """a slow breath, a..1: the gusts of a wind, the flame that leans."""
+    m = max(4, int(n / SR * f * 2) + 3); return a + (1 - a) * np.interp(np.arange(n), np.linspace(0, n, m), RNG.uniform(0, 1, m) ** 1.3)
+
+
+def vento(d, forca=1.0):
+    n = int(d * SR); g = lento(n, 0.35, 0.3); return (banda(RNG.normal(0, 1, n), 110, 620) * g + banda(RNG.normal(0, 1, n), 1400, 5200) * 0.20 * g ** 2.2) * forca * env(n, 0.5, 0.5)
+
+
+def fogo(d, estalos=9.0):
+    """wood on fire: the snaps — many small, few great — over the breath of the flame."""
+    n = int(d * SR); x = np.zeros(n)
+    for i in RNG.integers(0, n, RNG.poisson(estalos * d)):
+        m = min(n - i, int(RNG.uniform(0.002, 0.016) * SR)); x[i:i + m] += RNG.normal(0, 1, m) * np.exp(-np.arange(m) / (0.0022 * SR)) * min(3.0, RNG.exponential(0.55))
+    return (banda(x, 700, 7800) * 1.5 + banda(RNG.normal(0, 1, n), 70, 380) * lento(n, 1.6, 0.5) * 0.42) * env(n, 0.5, 0.5)
+
+
+def pio(notas, d=0.075, cada=0.12):
+    """a small bird: notes that slide from one pitch to another (kHz), one after the other."""
+    y = np.zeros(int((len(notas) * cada + d + 0.05) * SR))
+    for k, (a, b) in enumerate(notas):
+        t = tempo(d); f = np.linspace(a, b, len(t)) * 1000 * (1 + RNG.normal(0, 0.01)); i = int(k * cada * SR); y[i:i + len(t)] += np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(t), 0.012, 0.03)
+    return y
+
+
+def cigarra(d):
+    n = int(d * SR); t = np.arange(n) / SR; return banda(RNG.normal(0, 1, n), 4300, 6900) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 47 * t))) * (0.35 + 0.65 * np.clip(np.sin(2 * np.pi * t / 2.7) + 0.3, 0, 1)) * env(n, 0.6, 0.6)
+
+
+def grilo(d):
+    n = int(d * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * 4250 * t) * np.clip(np.sin(2 * np.pi * 31 * t), 0, 1) * ((t % 0.92) < 0.42) * env(n, 0.4, 0.4)
+
+
+def corvo():
+    d = 0.34; t = tempo(d); f = 520 * (1 - 0.18 * t / d); ph = 2 * np.pi * np.cumsum(f) / SR; y = np.tanh(3.2 * np.sin(ph + 1.6 * np.sin(0.5 * ph))); return banda(y + RNG.normal(0, 0.35, len(t)), 700, 3300) * env(len(t), 0.03, 0.12)
+
+
+# (whose voices are over each people's roofs)
+AVES = {'grego': [((4.4, 3.6), (4.6, 3.7), (4.4, 3.6))], 'romano': [((3.9, 3.1), (4.2, 3.3)), ((4.4, 3.6), (4.6, 3.7), (4.4, 3.6))],
+        'egipcio': [((2.1, 2.6), (2.7, 2.2), (2.1, 2.5), (2.6, 2.1))], 'asteca': [((2.4, 3.6), (3.4, 2.2)), ((5.2, 4.1), (5.0, 4.0), (4.8, 3.8), (4.6, 3.6))],
+        'classico': [((5.6, 4.4), (4.6, 6.0), (6.1, 4.8), (4.9, 5.9), (6.0, 4.6)), ((5.2, 6.2), (6.2, 5.0))], 'nordico': []}
+
+
+def lugar(M, planos):
+    for p in planos:
+        d = p['t1'] - p['t0'] + 0.7; t0 = p['t0']; v = p['povo']; rua = p['n'].startswith('rua')
+        if rua:
+            for q in (-0.6, 0.6): M.poe(t0, vento(d, 1.5 if v == 'nordico' else 1.0), 0.050, q, 0.0)
+            if v in ('grego', 'romano'): M.poe(t0, cigarra(d), 0.010, 0.7, 0.0); M.poe(t0, cigarra(d), 0.007, -0.8, 0.0)
+            t = t0 + 0.5
+            while t < t0 + d - 0.9:
+                if v == 'nordico':
+                    q = RNG.uniform(-0.8, 0.8)
+                    for k in range(RNG.integers(2, 4)): M.poe(t + k * 0.46, corvo(), 0.016, q, 0.5)
+                    t += RNG.uniform(2.4, 3.6)
+                else: M.poe(t, pio(AVES[v][RNG.integers(0, len(AVES[v]))], RNG.uniform(0.06, 0.09), RNG.uniform(0.09, 0.15)), RNG.uniform(0.010, 0.022), RNG.uniform(-0.9, 0.9), 0.25); t += RNG.uniform(0.5, 1.6)
+        else:
+            for q in (-0.7, 0.7): M.poe(t0, fogo(d, 11 if v == 'nordico' else 8), 0.050 if p.get('noite') or v == 'nordico' else 0.034, q, 0.30)
+            if p.get('noite'): M.poe(t0, grilo(d), 0.006, -0.4, 0.1)
+
+
 POVOS = {'grego': grego, 'egipcio': egipcio, 'romano': romano, 'asteca': asteca, 'nordico': nordico, 'classico': classico}
 
-FORCA = {'grego': 1.35, 'romano': 1.05, 'asteca': 0.95}  # (each people's part as loud as the others')
+FORCA = {'grego': 1.6, 'romano': 1.05, 'asteca': 0.95}  # (each people's part as loud as the others')
 
 
 def faz(C):
@@ -294,7 +364,10 @@ def faz(C):
         y = (harmonicos(f, fim + 1.0, [1, 0.35, 0.16, 0.07], 0.0015, 0.21) + 0.5 * harmonicos(f * 1.004, fim + 1.0, [1, 0.3, 0.12], 0.0015, 0.17)) * (0.75 + 0.25 * np.sin(2 * np.pi * t / 9.0 + p * 3)); M.poe(0, y * env(len(y), 2.2, 2.6), g, p, 0.5)
     L = C['cenas']
     for i, c in enumerate(L):
-        T = c['t1'] - c['t0']; m = Mesa(T); POVOS[c['povo']](m, T); m.seco *= FORCA.get(c['povo'], 1); m.sala *= FORCA.get(c['povo'], 1)
+        T = c['t1'] - c['t0']; m = Mesa(T); ult = i == len(L) - 1; Tm = max(3 * B, int((T - 4.4) / (2 * B)) * 2 * B) if ult else T  # (the last chord has four seconds to die, and falls on a beat)
+        POVOS[c['povo']](m, Tm, True) if ult and c['povo'] == 'romano' else POVOS[c['povo']](m, Tm)
+        if ult: m.corta(Tm - 0.05, 0.5); fecho(m, Tm)
+        m.seco *= FORCA.get(c['povo'], 1); m.sala *= FORCA.get(c['povo'], 1)
         if i < len(L) - 1: m.corta(T - 0.25, 0.75)
         a = int(c['t0'] * SR)
         for k in ('seco', 'sala'): x = getattr(M, k); y = getattr(m, k); n = min(len(y), len(x) - a); x[a:a + n] += y[:n]
@@ -303,7 +376,9 @@ def faz(C):
     y = M.seco * 0.92 + salao(M.sala) * 0.62; y = banda(y.T, 38, None).T; y = y - 0.52 * banda(y.T, None, 130, 1).T + 0.35 * banda(y.T, 1800, 7000, 1).T; y = y[: int(fim * SR)]  # (the low held back and the air let in: a phone plays nothing under two hundred)
     # (even its strength a little, round its peaks, and to the level films are heard at)
     r = np.sqrt(lfilter([1 - np.exp(-1 / (0.18 * SR))], [1, -np.exp(-1 / (0.18 * SR))], (y ** 2).mean(1)) + 1e-9); alvo = np.median(r[r > r.max() * 0.05]); g = np.minimum(1.6, (alvo / np.maximum(r, 1e-6)) ** 0.18); y *= g[:, None]
-    y *= 0.155 / np.sqrt((y ** 2).mean()); y = np.tanh(y * 1.15) / 1.15; y[: int(0.4 * SR)] *= np.linspace(0, 1, int(0.4 * SR))[:, None]; return y / max(1.0, np.abs(y).max() / 0.97)
+    y *= 0.155 / np.sqrt((y ** 2).mean())
+    A = Mesa(fim); lugar(A, C.get('planos', [])); a = (A.seco + salao(A.sala) * 0.6)[: len(y)]; y += a  # (the places: at the level they were written at, whatever the music's)
+    y = np.tanh(y * 1.15) / 1.15; y[: int(0.4 * SR)] *= np.linspace(0, 1, int(0.4 * SR))[:, None]; return y / max(1.0, np.abs(y).max() / 0.97)
 
 
 if __name__ == '__main__':
