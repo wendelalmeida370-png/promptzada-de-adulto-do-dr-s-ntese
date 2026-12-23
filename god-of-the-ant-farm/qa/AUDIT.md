@@ -4413,6 +4413,8 @@ Regras 570 a 574; a prova é o `qa/palacio-salas.js`, e as plantas se veem desen
 
 - **T-2220.** O s10 do `qa/salao-trono.js` contava os braseiros de Estado do palácio inteiro; o banquete tem o seu (D-1080). Conta agora os do salão.
 - **T-2221.** No `qa/palacio-salas.js` o caminho é procurado numa grade de 10 cm: um caminho da largura do corpo pode não ter ponto da grade no meio; o raio perguntado é meio passo menor (o corpo de 64 cm, o largo de 80).
+- **T-2222.** (`qa/visual/comodos.js`) A prova do recorte via um raio passar da câmara de cima para o tesouro, por 5 cm de piso junto da parede do salão: a célula da
+  grade ali é a da parede (que nasce embaixo), e a prova lia nela um vão. O piso acaba onde acaba o cômodo: a leitura vai à célula mais perto do próprio cômodo. O jogo estava certo.
 
 ## 25. A gente e os bichos sublimes (o patch G: `planos/gente-e-bichos.md`)
 
