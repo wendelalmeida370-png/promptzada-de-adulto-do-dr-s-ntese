@@ -64,7 +64,7 @@ def pesos_pelo(g):
     Q = np.array([p for p, _ in C.CRISTA]); H6 = np.array([C.ESQ.cab['crina%d' % i] for i in range(1, 7)]); fx = np.linspace(0, 1, 400); fina = np.stack([np.interp(fx, s, Q[:, a]) for a in range(3)], 1); onde = np.array([fx[np.argmin(((fina - h) ** 2).sum(1))] for h in H6])
     c = np.interp(x, onde, np.arange(6)); fora = np.maximum(onde[0] - x, 0) + np.maximum(x - onde[-1], 0); j = np.minimum(c.astype(int), 4); u = c - j  # (between two hangers the share is straight: so, when both turn, the roots between them stay on the crest)
     sol = np.zeros_like(raiz); r = np.arange(len(x)); sol[r, IDX['crina1'] + j] = 1 - u; sol[r, IDX['crina1'] + j + 1] += u; q = np.clip(t[m] / .45, 0, 1); q = (q * q * (3 - 2 * q) * (1 - np.clip(fora * 3.5, 0, .6)))[:, None]; W[m] = raiz * (1 - q) + sol * q
-    m = (d > 1.5) & (d < 2.5); q = np.clip(t[m] / .4, 0, 1); z = np.clip((t[m] - .3) / .4, 0, 1); a = np.flatnonzero(m); W[a, IDX['cabeca']] = 1 - q; W[a, IDX['topete1']] = q * (1 - z); W[a, IDX['topete2']] = q * z
+    m = (d > 1.5) & (d < 2.5); q = np.clip(t[m] / .2, 0, 1); z = np.clip((t[m] - .25) / .4, 0, 1); a = np.flatnonzero(m); W[a, IDX['cabeca']] = 1 - q; W[a, IDX['topete1']] = q * (1 - z); W[a, IDX['topete2']] = q * z
     m = d > 2.5; a = np.flatnonzero(m); y = np.array([C.ESQ.cab['cauda%d' % i] for i in range(1, 7)]); e = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(y, axis=0), axis=1))]); x = t[m] * (e[-1] + cr.PONTA); c = np.interp(x, e, np.arange(6)); c = np.clip(c - .5, -.5, 5); j = np.clip(np.floor(c).astype(int), 0, 4); u = np.clip(c - j, 0, 1); W[a, IDX['cauda1'] + j] = 1 - u; W[a, IDX['cauda1'] + j + 1] += u
     b = np.clip(-c, 0, .5) ; W[a] *= (1 - b)[:, None]; W[a, IDX['bacia']] += b
     return W
@@ -114,12 +114,13 @@ def assenta_no_campo(V, alvo, c, e=.003, voltas=5, teto=.05):
 
 def aprende(v, f, W, L, tmp, por=16, fala=True):
     """The shapes: over many moments of the three gaits, what the sculpture has and the turned skin has not. Returns region, shapes (n×FORMAS×3, before the turn) and, for each region, how its joints call them."""
-    S = csr_matrix(W); reg, k = mascaras(v, W); alvo = Campo(L).mede(v); A = _vizinhos(f, len(v)); aresta = np.linalg.norm(v[f[:, 0]] - v[f[:, 1]], axis=1).mean(); D, Q = [], []; t0 = time.time()
+    S = csr_matrix(W); reg, k = mascaras(v, W); alvo = Campo(L).mede(v); A = _vizinhos(f, len(v)); aresta = np.linalg.norm(v[f[:, 0]] - v[f[:, 1]], axis=1).mean(); D, Q = [], []; t0 = time.time(); couro = .5 * C.onde_couro(v)[:, None]
     for vel, S_ in ((1.7, 1.69), (3.6, 2.36), (11, 5.6)):
         q = quadros(os.path.join(tmp, 'aprende.f32'), v=vel, n=por, fps=por * vel / S_ * .97)
         for i in range(por):
             t = q['t'][i].copy(); t[:, 2] -= q['w'][i]; R = q['R'][i]; T = mistura(S, R, t); V = leva(v, T); c = Campo(L, {n: (R[b], t[b]) for b, n in enumerate(NOMES)}); d = volta(assenta_no_campo(V, alvo, c), T) * k[:, None]
             for _ in range(max(int((.017 / aresta) ** 2 * 2), 2)): d += .5 * (A @ d - d)
+            for _ in range(max(int((.048 / aresta) ** 2 * 2), 2)): d += couro * (A @ d - d)  # (the hide of the ribs glides whole: it takes no print of what stirs under it)
             D.append(d.astype(F32)); Q.append(dobras(R))
         if fala: print('  learnt from %.1f m/s, %.0f s' % (vel, time.time() - t0), flush=True)
     D.append(np.zeros_like(D[0])); Q.append(np.zeros(72)); D = np.stack(D); Q = np.array(Q); F = np.zeros((len(v), FORMAS, 3), F32); cham = []; erro = [0., 0.]

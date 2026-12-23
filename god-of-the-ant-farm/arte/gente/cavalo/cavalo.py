@@ -93,7 +93,7 @@ def tronco_massas():
     # the shoulder: the blade under two muscles, its spine between them, the point, the arm's three heads
     a(musculo('espadua', [(.066, 1.395, .372, .016, .05), (.090, 1.33, .392, .038, .10), (.122, 1.22, .430, .058, .14), (.140, 1.06, .510, .064, .150), (.142, .94, .520, .056, .115)], ['escapulaE', 'escapulaE', 'escapulaE', 'escapulaE:.5 umeroE:.5', 'umeroE'], k=.085))
     a(musculo('supraespinal', [(.062, 1.42, .405, .008, .022), (.094, 1.33, .480, .020, .040), (.120, 1.21, .560, .030, .050), (.136, 1.10, .628, .032, .050), (.140, 1.03, .672, .022, .038)], 'escapulaE', fora=(1, .15, .35), k=.040))
-    a(musculo('infraespinal', [(.056, 1.405, .330, .008, .035), (.110, 1.31, .388, .022, .048), (.142, 1.20, .455, .030, .046), (.158, 1.09, .540, .028, .038), (.156, 1.01, .610, .014, .028)], 'escapulaE', fora=(1, .2, 0), k=.035))
+    a(musculo('infraespinal', [(.056, 1.405, .330, .008, .035), (.114, 1.31, .388, .024, .054), (.150, 1.20, .450, .030, .056), (.158, 1.09, .540, .028, .038), (.156, 1.01, .610, .014, .028)], 'escapulaE', fora=(1, .2, 0), k=.055))
     a(ovo('ponta-do-ombro', (.142, 1.030, .678), (.034, .042, .036), 'umeroE', k=.040))
     a(musculo('deltoide', [(.150, 1.22, .400, .008, .022), (.170, 1.13, .450, .016, .036), (.182, 1.04, .515, .017, .036), (.178, .95, .570, .010, .022)], ['escapulaE', 'escapulaE', 'umeroE', 'umeroE'], k=.035))
     a(musculo('triceps-longo', [(.100, 1.33, .275, .006, .035), (.146, 1.23, .300, .028, .066), (.170, 1.11, .350, .040, .078), (.174, .99, .396, .034, .062), (.160, .885, .420, .014, .026)], ['escapulaE', 'escapulaE', 'escapulaE:.6 antebracoE:.4', 'escapulaE:.25 umeroE:.35 antebracoE:.4', 'antebracoE'], k=.085))
@@ -102,9 +102,10 @@ def tronco_massas():
     # the back: the long muscle beside the spine, the haunch's hump, the hip's point and the hollow before it
     a(musculo('longuissimo', [(.045, 1.27, .40, .006, .03), (.055, 1.35, .28, .012, .05), (.080, 1.370, .12, .030, .065), (.090, 1.358, -.04, .040, .068), (.095, 1.372, -.18, .044, .070), (.095, 1.400, -.30, .042, .066), (.085, 1.41, -.42, .03, .05)], ['torax2', 'torax2', 'torax1', 'lombar3', 'lombar2', 'lombar1', 'bacia'], fora=(.25, 1, 0), k=0.12))
     # (the broad flat one from the back to the arm: it bridges the step under the back's long muscle behind the blade)
-    a(musculo('grande-dorsal', [(.140, 1.26, -.10, .004, .030), (.158, 1.29, .04, .010, .050), (.149, 1.310, .16, .014, .062), (.149, 1.280, .235, .016, .062), (.164, 1.215, .285, .009, .055), (.186, 1.15, .32, .006, .04)], ['lombar3', 'torax1', 'torax1', 'torax2:.6 escapulaE:.4', 'escapulaE:.7 torax2:.3', 'escapulaE:.6 umeroE:.4'], k=.09))
+    # the round of the upper ribs, one long quiet mass from the hip point to behind the blade: without it the back ends in a ledge, the hip stands beside a pit and the shoulder beside a hole
+    a(musculo('arco-alto', [(.200, 1.32, -.29, .010, .050), (.184, 1.335, -.225, .020, .070), (.186, 1.300, -.14, .020, .075), (.186, 1.275, -.06, .018, .078), (.178, 1.245, .04, .016, .075), (.168, 1.225, .14, .016, .070), (.166, 1.19, .22, .013, .056), (.172, 1.14, .28, .007, .040)], ['bacia:.6 lombar1:.4', 'lombar1:.5 lombar2:.5', 'lombar3', 'torax1', 'torax1', 'torax2', 'torax2', 'torax2'], k=.11))
     a(musculo('gluteo', [(.105, 1.385, -.20, .020, .05), (.125, 1.375, -.31, .058, .085), (.140, 1.335, -.42, .078, .105), (.152, 1.265, -.52, .074, .095), (.165, 1.19, -.585, .040, .055)], ['lombar1', 'bacia', 'bacia', 'bacia', 'femurE'], fora=(.75, .75, -.1), k=0.07))
-    a(ovo('ponta-da-anca', (.205, 1.322, -.312), (.020, .060, .042), 'bacia', eixos=nrm(np.array([[.86, .35, .36], [-.35, .93, -.1], [-.36, -.03, .93]])), k=.095)); a(corda('crista-da-anca', [(.105, 1.415, -.350, .012), (.150, 1.400, -.330, .016), (.188, 1.366, -.314, .018)], 'bacia', k=.095))
+    a(ovo('ponta-da-anca', (.202, 1.322, -.312), (.018, .066, .050), 'bacia', eixos=nrm(np.array([[.86, .35, .36], [-.35, .93, -.1], [-.36, -.03, .93]])), k=.095)); a(corda('crista-da-anca', [(.105, 1.415, -.350, .012), (.150, 1.400, -.330, .016), (.188, 1.366, -.314, .018)], 'bacia', k=.095))
     a(musculo('gluteo-de-fora', [(.176, 1.345, -.335, .012, .050), (.186, 1.300, -.395, .026, .070), (.192, 1.235, -.455, .030, .075), (.192, 1.16, -.505, .018, .055)], ['bacia', 'bacia', 'bacia:.7 femurE:.3', 'femurE'], k=.10))
     a(musculo('tensor-da-fascia', [(.200, 1.30, -.300, .020, .040), (.201, 1.20, -.345, .024, .070), (.198, 1.08, -.370, .024, .078), (.192, .97, -.350, .016, .055)], ['bacia', 'bacia:.6 femurE:.4', 'bacia:.25 femurE:.75', 'femurE:.5 tibiaE:.5'], k=.045))
     # (the sheet that comes down from the hip's point and the sacrum over the thigh: it holds the haunch in one piece, whatever the leg does)
@@ -231,6 +232,7 @@ def cabeca_lados():
     a(ovo('orbita', E(0, .003, -.0115), (.046, .037, .0325), 'cabeca', eixos=[OE1, OE2, X], k=.020))
     a(ovo('palpebras', E(.001, .0015, .0016), (.0275, .0262, .0262), 'palpebraE', eixos=[OE1, OE2, X], k=.010))
     a(corda('palpebra-de-cima', [(*E(-.0235, -.0005, .0115), .0030), (*E(-.0165, .0108, .0195), .0042), (*E(-.004, .0150, .0222), .0048), (*E(.0080, .0140, .0218), .0045), (*E(.0185, .0075, .0175), .0036), (*E(.0265, -.0015, .0095), .0024)], 'palpebraE', k=.006))
+    a(corda('palpebra-de-baixo', [(*E(-.0245, -.0020, .0105), .0026), (*E(-.0170, -.0095, .0185), .0034), (*E(-.0060, -.0142, .0216), .0038), (*E(.0060, -.0142, .0216), .0038), (*E(.0160, -.0100, .0188), .0034), (*E(.0245, -.0030, .0120), .0026)], 'palpebraE', k=.006))  # (the lower lid's rim: without it the lid is thinner than the net and the globe breaks through)
     a(relevo('dobra-da-palpebra', [(*E(-.024, .010, .03), -.0004, .003), (*E(-.014, .0225, .03), -.0030, .0030), (*E(.001, .0270, .03), -.0034, .0032), (*E(.016, .0215, .03), -.0028, .0030), (*E(.027, .0100, .03), -.0004, .003)], 'cabeca', proj=lado))
     a(relevo('dobra-de-baixo', [(*E(-.018, -.019, .03), -.0002, .003), (*E(.000, -.0235, .03), -.0016, .0032), (*E(.018, -.0185, .03), -.0002, .003)], 'cabeca', proj=lado))
     a(musculo('fenda-do-olho', [(*E(.0005, 0, .002), .0116, .0118, .0226, .0214, (1.8, 1.7, 1.8, 2.0)), (*E(.0005, 0, .012), .0116, .0118, .0226, .0214, (1.8, 1.7, 1.8, 2.0)), (*E(.0005, 0, .040), .0128, .0130, .0241, .0228, (1.8, 1.7, 1.8, 2.0))], 'palpebraE', fora=OE2, lat=OE1, tampa=0, k=.0022, sinal=-1, passo=.004))
@@ -276,7 +278,7 @@ def massas(relevos=True):
     return assenta(r)
 
 
-SECO = {'antebraco', 'joelho', 'pisiforme', 'canela', 'estilo', 'suspensor', 'tendoes', 'sesamoide', 'quartela', 'casco', 'talao', 'ranilha', 'jarrete', 'calcaneo', 'aquiles', 'canela-de-tras', 'tendoes-tras', 'sesamoide-tras', 'cranio', 'queixo', 'zigoma', 'orbita', 'palpebras', 'palpebra-de-cima', 'caruncula', 'asa', 'junta-da-queixada', 'concha'}
+SECO = {'antebraco', 'joelho', 'pisiforme', 'canela', 'estilo', 'suspensor', 'tendoes', 'sesamoide', 'quartela', 'casco', 'talao', 'ranilha', 'jarrete', 'calcaneo', 'aquiles', 'canela-de-tras', 'tendoes-tras', 'sesamoide-tras', 'cranio', 'queixo', 'zigoma', 'orbita', 'palpebras', 'palpebra-de-cima', 'palpebra-de-baixo', 'caruncula', 'asa', 'junta-da-queixada', 'concha'}
 def seco(L, M, v):
     """How near the skin is to bone and tendon: 0 on them, 1 on the flesh."""
     S = [m for m in L if m.nome.rstrip("'").replace('-dentro', '') in SECO and m.sinal > 0 and m.tipo not in (ABRE, FECHA)]; d = Campo(S, M).mede(v); t = np.clip((d - .002) / .030, 0, 1); return t * t * (3 - 2 * t)
@@ -291,6 +293,24 @@ def _orelhas(v, f, M, h):
     return v
 
 
+def onde_couro(q):
+    """Where that hide lies, in the ribs' own frame: 1 on it, 0 off it."""
+    s = lambda x, a, b: (lambda u: u * u * (3 - 2 * u))(np.clip((x - a) / (b - a), 0, 1)); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; return s(z, -.37, -.25) * (1 - s(z, .27, .40)) * s(y, 1.13, 1.22) * s(x, .05, .11)
+def _couro(v, f, M, h, L=.042):
+    """The hide of the upper ribs: thick, tight, with its own flat muscle under it, it bridges what lies beneath. From the hip point to the back of the blade it is drawn over L metres, at rest and in every pose — so the back does not end in a ledge, nor the shoulder leave a hole when the blade swings away."""
+    R, t = M['torax1']; w = onde_couro((v - t) @ R); g = w[f].max(1) > 0; u, i = np.unique(f[g], return_inverse=True)
+    if not len(u): return v
+    v = v.copy(); v[u] = tensiona(v[u], i.reshape(-1, 4), w[u], L, h); return v
+ENTRE = [(o + l, (sx * c[0], c[1], c[2]), r, L) for o, c, r, L in (('cabeca', (.060, 1.885, .985), .115, .016), ('antebraco', (.108, .765, .530), .075, .015)) for l, sx in (('E', 1), ('D', -1))]
+def _entre(v, f, M, h, w_):
+    """Where thin sheets of flesh end one upon another (behind the jaw, inside the elbow) the hide passes from one to the next without a wrinkle."""
+    v = v.copy()
+    for o, c, r, L in ENTRE:
+        R, t = M[o if o in M else o[:-1]]; w = np.clip((r - np.linalg.norm((v - t) @ R - c, axis=1)) / (.4 * r), 0, 1) * w_; g = w[f].max(1) > 0; u, i = np.unique(f[g], return_inverse=True)
+        if len(u): v[u] = tensiona(v[u], i.reshape(-1, 4), w[u], L, h)
+    return v
+
+
 def esculpe(h=.004, pose='repouso', regiao=None, relevos=True, tensao=.010):
     """The horse as a model of the studio: v, f, n, c. regiao: (lo, hi) for a part alone, finer."""
     M = ESQ.quadros(POSES[pose] if isinstance(pose, str) else pose); L = massas(relevos); c = Campo(L, M); v, f, n = c.pele(h, *(regiao or (None, None)))
@@ -299,7 +319,13 @@ def esculpe(h=.004, pose='repouso', regiao=None, relevos=True, tensao=.010):
     ruim = ((acordo < .8) & (w > .1)).astype(float); beira = ((acordo < .93) & (w <= .1)).astype(float)
     for m, n_, q in ((ruim, aneis, .93), (beira, 2, .85)):
         for _ in range(n_): np.maximum.at(m, f.ravel(), np.repeat(m[f].max(1), 4) * q)
-    v = tensiona(v, f, ruim, .022, h); v = tensiona(v, f, beira, 1.4 * h, h); v = tensiona(v, f, .02 + .98 * w, tensao, h); v = _orelhas(v, f, M, h); ruim = np.maximum(ruim, beira); n2 = barro.normais(v, f3, 0); a = np.maximum(.85 - w, 0) * (1 - ruim); n = nrm(n2 * (1 - a)[:, None] + n * a[:, None])
+    v = tensiona(v, f, ruim, .022, h); v = tensiona(v, f, beira, 1.4 * h, h); v = tensiona(v, f, .02 + .98 * w, tensao, h); v = _orelhas(_entre(_couro(v, f, M, h), f, M, h, np.clip(w * 3, 0, 1)), f, M, h)
+    # a knot the net still ties here and there in the middle of flesh, a point or two against all about: undone by itself
+    a_, b_ = f.ravel(), np.roll(f, -1, 1).ravel(); n1 = barro.normais(v, f3, 0); r_ = np.ones(len(v)); q_ = (n1[a_] * n1[b_]).sum(1); np.minimum.at(r_, a_, q_); np.minimum.at(r_, b_, q_); no = ((r_ < .6) & (w > .6)).astype(float)
+    if no.any():
+        for _ in range(5): np.maximum.at(no, f.ravel(), np.repeat(no[f].max(1), 4) * .97)
+        v = tensiona(v, f, no, .016, h)
+    ruim = np.maximum(ruim, beira); n2 = barro.normais(v, f3, 0); a = np.maximum(.85 - w, 0) * (1 - ruim); n = nrm(n2 * (1 - a)[:, None] + n * a[:, None])
     cor = np.tile((.40, .375, .35), (len(v), 1)); casco = np.zeros(len(v))  # (the horn, darker, under the coronet: high before, low at the heels)
     for o in ('cascoE', 'cascoD', 'cascoTE', 'cascoTD'): R, t = M[o]; q = (v - t) @ R - ESQ.cab[o]; b = (np.linalg.norm(q * (1, 0, 1), axis=1) < .13) & (np.abs(q[:, 1]) < .1); casco = np.maximum(casco, b * np.clip((-.008 + .42 * (q[:, 2] - .040) - q[:, 1]) / .004 + .5, 0, 1))
     cor = cor * (1 - .34 * casco[:, None]); return dict(v=v, f=f, n=n, c=cor), M, c
