@@ -307,9 +307,66 @@ def listas(P, n=1024):
     fy, fx = g.normal(0, 1, ny).astype(np.float32), g.normal(0, 1, (ny, nx)).astype(np.float32); t = ruido(n, n, 90, 5, 3); F.c = np.clip(F.c * (1 + fy[cy] * .035 + fx[cy, cx] * .045 + t * .05 + (fio - .7) * .22 + onda_ * .05)[..., None], 0, 1); F.z = (fio * .00045 + onda_ * .00022 * fio + ruido(n, n, 40, 6, 2) * .00015).astype(np.float32); a = F.assa(1.); P.tile('listas', 'listas', (L, L)); return a
 
 
-FAZ = dict(faixas=faixas, mosaico=mosaico, listas=listas)
+L_TAB, L_PIN = 1.40, .56
+
+
+def tabuado(P, n=1024):
+    """The ceiling of the lived rooms: pine boards limed the colour of ivory, laid close, the grain through the paint; painted across them, after they were up, a daisy in its ring and
+    small ochre stars between. The boards run up the picture (v)."""
+    L = L_TAB; F = Folha(L, L, n / L, 1, True, True, W=n, H=n, cor='#efe6d2', asp=.80, seed=91); r = np.random.default_rng(17); nt = 8; X = (np.arange(n) + .5) / n; e = np.r_[0, np.cumsum([.17, .20, .16, .185, .165, .19, .155, .175])]; e = e / e[-1]
+    # (the grain: long threads, each board its own piece)
+    m = 40; q = ruido(m, n, 6, 7, 4, wy=True); q = np.concatenate([q, q[:1]]); y = np.arange(n) / n * m; i = y.astype(int); t = (y - i)[:, None].astype(np.float32); veio = q[i] * (1 - t) + q[i + 1] * t; largo = ruido(n, n, 150, 11, 3)
+    k = np.clip(np.searchsorted(e, X, side='right') - 1, 0, nt - 1); tom = np.array([1.0, .955, 1.02, .975, .94, 1.01, .965, .99], np.float32)[k][None, :, None]; d = np.minimum(X - e[k], e[k + 1] - X) * L; fr = np.clip(1 - d / .0030, 0, 1).astype(np.float32)[None]; ab = np.exp(-d / .007).astype(np.float32)[None]
+    veio = np.take(veio, (np.arange(n) + (r.integers(0, n, nt)[k])) % n, 1)
+    f = lambda d_, cor, a=1.: F.pinta(F.mascara(d_) * (1 - np.clip(veio * .9 - .42, 0, .30)), cor, a)
+    margarida = lambda c, p, x, y, R, k: [mo.oval(c, p, x + cos(g) * R * .60, y + sin(g) * R * .60, R * .40, R * .60 * sin(pi / k) * .90, g) for g in np.arange(k) * 2 * pi / k]
+    P4 = [(L * .25, L * .25), (L * .75, L * .75)]; E4 = [(L * .75, L * .25), (L * .25, L * .75)]
+    for x, y_ in P4:
+        f(lambda c, p: mo.disco(c, p, x, y_, .232), '#8f3a28'); f(lambda c, p: mo.disco(c, p, x, y_, .222), '#efe3c8'); f(lambda c, p: mo.disco(c, p, x, y_, .212), '#3f6aa0'); f(lambda c, p: margarida(c, p, x, y_, .196, 14), '#f3ead4'); f(lambda c, p: [c.drawPath(mo.fita([(x + cos(g) * .055, y_ + sin(g) * .055), (x + cos(g) * .150, y_ + sin(g) * .150)], [.0016, .0040]), p) for g in np.arange(14) * 2 * pi / 14], '#c9a56a'); f(lambda c, p: mo.disco(c, p, x, y_, .058), '#f3ead4'); f(lambda c, p: mo.disco(c, p, x, y_, .046), '#8f3a28'); f(lambda c, p: mo.disco(c, p, x, y_, .030), '#e0b25c')
+    for x, y_ in E4: f(lambda c, p: mo.sol(c, p, x, y_, .085, 8, 0, r0=.30, w=.9), '#c98f3a'); f(lambda c, p: mo.disco(c, p, x, y_, .022), '#8f3a28')
+    F.c = np.clip(F.c * tom * (1 + veio * .075 + largo * .05)[..., None] * (1 - ab * .16)[..., None] * (1 - fr * .62)[..., None], 0, 1)
+    F.z = (veio * .00028 - fr * .0042 - ab * .0008).astype(np.float32); a = F.assa(1.); P.tile('tabuado', 'tabuado', (L, L)); return a
+
+
+def golfinho(V, p, a, k, cor='#3f679b', barriga='#efe3c6'):
+    """A dolphin in the middle of its leap, k long, nose toward a."""
+    f = em(p, a, k); corpo = cur([(.50, -.105), (.41, -.035), (.35, .045), (.18, .145), (-.06, .175), (-.28, .085), (-.43, -.085), (-.385, -.115), (-.22, -.010), (.0, .010), (.20, -.045), (.34, -.120), (.44, -.135)], 8, True)
+    for P in ([(.06, .15), (-.03, .29), (-.13, .30), (-.10, .20), (-.13, .13)], [(-.385, -.085), (-.50, -.055), (-.62, .035), (-.665, .030), (-.60, -.090), (-.47, -.150)], [(-.395, -.105), (-.44, -.23), (-.40, -.335), (-.435, -.365), (-.53, -.26), (-.49, -.130)]): V.forma(f(cur(P, 7, True)), cor, vol=.0018, larg=k * .05, nivel=.0026)
+    V.forma(f(corpo), cor, vol=.0045, larg=k * .10, nivel=.0040); V.forma(f(cur([(.47, -.112), (.33, -.055), (.16, -.005), (-.02, .040), (-.20, .020), (-.34, -.080), (-.22, -.006), (.0, .014), (.20, -.040), (.34, -.114)], 7, True)), barriga, vol=0, larg=k * .04, nivel=.0046, linha=0, sombra=0)
+    V.forma(f(cur([(.19, .0), (.12, -.13), (.03, -.20), (.02, -.13), (.09, .02)], 7, True)), cor, vol=.002, larg=k * .04, nivel=.0060); V.forma(f(.017 * np.stack([np.cos(np.arange(12) * pi / 6), np.sin(np.arange(12) * pi / 6)], 1) + [.325, -.012]), '#1b1210', vol=0, larg=.01, nivel=.0060, linha=0, sombra=0); V.traco(f(cur([(.47, -.105), (.38, -.080), (.31, -.066)])), [.0004, .0016, .0004], '#1b2c46')
+
+
+def pinaces(P, n=2048):
+    """Four small panels of pine, painted, to be hung on a wall — pinakes: a wreath left on its nail after the feast, a dolphin over the sea, the poet's long lyre resting, an
+    owl that watches. One strip, a panel after another; each its own ivory ground and its red line."""
+    l = L_PIN; F = Folha(4 * l, l, n / (4 * l), 2, W=n, H=n // 4, cor='#efe5cf', asp=.70, seed=131); g = ruido(F.ny, F.nx, .16 * F.px, 132, 4); veio = ruido(F.ny, F.nx, 5, 133, 3, wy=False); F.c *= (1 + g * .10 + veio * .025)[..., None]; F.z += veio * .00012; V = Vaso(F); c = lambda i: ((i + .5) * l, l / 2)
+    for i in range(4):
+        for d, w, cor in ((.020, .0085, '#8f3a28'), (.034, .0030, '#2c4f82')): F.pinta(M(F, lambda q, p: [mo.ret(q, p, i * l + d, a, (i + 1) * l - d, a + w) for a in (d, l - d - w)] + [mo.ret(q, p, a, d, a + w, l - d) for a in (i * l + d, (i + 1) * l - d - w)]), cor, .95, .62)
+    # the wreath: two boughs of ivy that rise from a knot and nearly meet, hung from a bronze nail
+    x, y = c(0); y += .012; R_ = .136
+    for s in (1, -1): a = np.radians(np.linspace(-88, 82, 30)); ramo(V, np.stack([x + s * R_ * np.cos(a), y + R_ * np.sin(a)], 1), .034, 5 + s)
+    for s in (1, -1): V.traco(cur([(x, y - R_), (x + s * .026, y - R_ - .022), (x + s * .024, y - R_ - .046), (x + s * .052, y - R_ - .062)]), [.007, .011, .010, .012], '#8f3a28', .0040)
+    laco(V, x, y - R_, '#8f3a28', 1.1); V.traco([(x, y + R_ + .012), (x, y + R_ + .040)], .0026, '#8f3a28', .003); V.forma(np.stack([x + .0095 * np.cos(np.arange(14) * pi / 7), y + R_ + .042 + .0095 * np.sin(np.arange(14) * pi / 7)], 1), '#b9883c', vol=.004, larg=.006, nivel=.004)
+    # the dolphin: over three crests, a drop or two after it
+    x, y = c(1); golfinho(V, (x + .010, y + .050), radians(14), .345)
+    for j, (dy, cor) in enumerate((( -.120, '#6f93bd'), (-.150, '#3f679b'), (-.180, '#2c4f82'))): t = np.linspace(-.205, .205, 90); V.traco(np.stack([x + t, y + dy + .013 * np.sin(t * 46 + j * .9)], 1), [.0060, .0170, .0060], cor, .002)
+    for a, b, r_ in ((-.150, -.040, .0065), (-.172, -.004, .0045), (-.128, -.075, .005)): V.forma(np.stack([x + a + r_ * np.cos(np.arange(10) * pi / 5), y + b + r_ * 1.25 * np.sin(np.arange(10) * pi / 5)], 1), '#6f93bd', vol=.002, larg=.004, nivel=.003)
+    # the lyre
+    x, y = c(2); barbito(V, (x + .01, y - .185), radians(-7), .52); fita_pano(V, cur([(x - .066, y + .172), (x - .112, y + .110), (x - .088, y + .020), (x - .128, y - .075), (x - .108, y - .150)]), A(.012, .022, .026, .026, .034), PANO['creme'], 3, 134, nivel=.0070)
+    # the owl on her bough of olive
+    x, y = c(3); B = cur([(x - .195, y - .145), (x - .07, y - .125), (x + .08, y - .135), (x + .195, y - .105)]); r = np.random.default_rng(12); V.traco(B, [.010, .008, .005], '#7a5632', .0030)
+    for q in range(1, len(B) - 1, 3):
+        for s in (1, -1):
+            if not (s > 0 and abs(B[q][0] - x) < .075): folha_oliva(V, B[q], s * r.uniform(.65, 1.1), r.uniform(.062, .082), ('#7d8f55', '#a9b48a', '#5f7444')[(q + s) % 3])
+    coruja(V, x - .010, y - .122, .275, gira=-8, olho=2, cor=('#e6d3ac', '#8a6238', '#5d3d24'), seed=5)
+    F.mao(.00012, .02); F.gasta('#d9c9a4', .28, .10, .010)
+    for i, k in enumerate(('grinalda', 'golfinho', 'lira', 'coruja')): P.mural('pinax-' + k, 'pinaces', (i / 4 + .001, .004, (i + 1) / 4 - .001, .996), (l, l))
+    return F.assa(1.2)
+
+
+FAZ = dict(faixas=faixas, mosaico=mosaico, listas=listas, tabuado=tabuado, pinaces=pinaces)
 w, j = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q))
 # (what is small and steep goes in JPEG 4:4:4: WebP takes a fifth of the steepness at any quality. The frieze keeps WebP — JPEG's squares
 # show on its quiet red — and is baked that much steeper: FORCA)
-GUARDA = dict(faixas=dict(set='faixas-corte', heroi=1, a=w(74), n=w(70), o=w(22, 2)), mosaico=dict(set='mosaico-festa', heroi=1, a=w(24, 2), n=j(10), o=w(10, 10)), listas=dict(a=w(44), n=j(20), o=w(20, 4)))
+GUARDA = dict(faixas=dict(set='faixas-corte', heroi=1, a=w(74), n=w(70), o=w(22, 2)), mosaico=dict(set='mosaico-festa', heroi=1, a=w(24, 2), n=j(10), o=w(10, 10)), listas=dict(a=w(44), n=j(20), o=w(20, 4)), tabuado=dict(a=w(48), n=j(24), o=w(20, 4)), pinaces=dict(a=w(66), n=w(56), o=w(20, 4)))
 if __name__ == '__main__': of.banca(FAZ, GUARDA, '-2')
