@@ -166,12 +166,18 @@ class Gente:
     """One dressed person drawn at (x, y), h metres from the sole to the brow. par: the arms, each [shoulder, elbow, wrist] in squares; veste 'rei' | 'deus' | 'rainha' | 'deusa';
     cabeca 'coroa-azul' | 'dupla' | 'falcao' | 'chifres' | 'plumas' | 'peruca'; senta: seated on a block throne. metal: on gold — the flesh is gold leaf, the cloth and the stones colour."""
     def __init__(self, E, x, y, h, vira=False, veste='rei', cabeca='coroa-azul', bracos=None, maos=(), senta=False, alto=.0, metal=0):
-        self.E, self.a, self.m = E, alto, metal; self.pele = OURO if metal else (PELE_M if veste in ('rainha', 'deusa') else PELE_H); self.mul = veste in ('rainha', 'deusa'); u = h / 18; self.senta = senta
+        self.E, self.a, self.m = E, alto, metal; self.pele = PELE_M if veste in ('rainha', 'deusa') else PELE_H; self.mul = veste in ('rainha', 'deusa'); u = h / 18; self.senta = senta
         with E.em(x, y, u, vira=vira):
-            self.u = u; b = bracos or [[(2.5, 15.1), (3.9, 12.8), (6.5, 13.9)], [(-2.4, 15.0), (.5, 12.5), (5.2, 13.0)]]
+            self.u = u
+            if senta: self.pernas_sentado(veste)
+            for q in E.cv: q.save(); q.translate(0, -3.4 if senta else 0)  # (a seated one's trunk stands on the seat, not on the legs)
+            b = bracos or [[(2.5, 15.1), (3.9, 12.8), (6.5, 13.9)], [(-2.4, 15.0), (.5, 12.5), (5.2, 13.0)]]
             if len(b) > 0: self.braco(b[0], 0, *(maos[0] if len(maos) > 0 else ('aberta',)))
-            (self.pernas_sentado if senta else self.pernas)(veste); self.tronco(veste); self.colar(); self.cabeca(cabeca)
+            if not senta: self.pernas(veste)
+            self.tronco(veste); self.colar(); self.cabeca(cabeca)
+            self.cinto() if senta else None
             if len(b) > 1: self.braco(b[1], 1, *(maos[1] if len(maos) > 1 else ('aberta',)))
+            for q in E.cv: q.restore()
     def f(self, p, cor, a, d=.004, r=.10, rug=.68, metal=None, w=None, seco=False): self.E.forma(p, cor, self.a + a, d, r * self.u, .30 if cor == OURO and self.m else rug, (1 if cor == OURO and self.m else 0) if metal is None else metal, w=w, seco=seco); return self
     def l(self, p, w=.07, f=.0010, cor=None, k=.6): self.E.risca(p, w, f, cor, k); return self
     def pe(self, x):  # (a foot, its heel at x: sandals of gold)
@@ -206,11 +212,11 @@ class Gente:
         self.cinto()
     def cinto(self): self.f([(-1.3, 11.45), (0, 11.32), (1.35, 11.45)], OURO if self.m else OCRE, .0070, .002, .18, w=.52, seco=True); self.l([(-1.2, 11.45), (0, 11.32), (1.3, 11.45)], .09, .001, AZUL, 1)
     def pernas_sentado(self, veste):
-        """Seated: the seat at 5.6 squares, the thighs forward to a knee at 5.6, 6; the hem at the shin."""
-        self.canela(4.0, 3.75, 3.4); self.pe(4.0); self.canela(3.2, 3.0, 3.4); self.pe(3.1); c = GESSO if veste in ('rei', 'rainha') else (VERM if veste == 'deusa' else OCRE)
-        self.f(np.concatenate([curva([(-1.25, 11.5), (-2.1, 9.8), (-2.35, 8.2), (-2.0, 6.9)], 10), curva([(2.6, 6.2), (3.1, 5.0), (2.85, 2.5)], 8), curva([(5.75, 2.3), (6.05, 5.0), (6.05, 7.4), (5.5, 8.75), (3.4, 9.25), (1.55, 9.85), (1.32, 11.5)], 10)]), c, .0038, .006, 1.2)
-        for k in np.linspace(0, 1, 13): self.l(curva([(-1.0 + k * 2.2, 11.2), (-1.6 + k * 3.6, 9.2 - .2 * k), (1.6 + k * 3.4, 6.9 + 1.3 * k), (3.0 + k * 2.8, 5.0 + k * 1.2), (2.95 + k * 2.6, 2.6)], 8), .07, .0012, OCRE, .5)
-        self.f([(1.0, 11.2), (2.6, 9.0), (4.2, 8.2), (4.6, 4.2)], VERM, .0050, .0015, .14, w=.42); self.f([(1.0, 11.3), (2.9, 8.7), (4.9, 7.8), (5.2, 4.8)], AZUL, .0052, .0015, .14, w=.36); self.cinto()
+        """Seated: the seat at 4.3 squares, the knee at 5.8; the hem at the shin."""
+        self.canela(4.1, 4.0, 2.6); self.pe(4.1); self.canela(3.2, 3.1, 2.6); self.pe(3.2); c = GESSO if veste in ('rei', 'rainha') else (VERM if veste == 'deusa' else OCRE)
+        self.f(np.concatenate([curva([(-1.25, 8.3), (-2.0, 6.9), (-2.3, 5.4), (-1.95, 4.25)], 10), curva([(2.4, 4.15), (3.2, 3.6), (3.0, 1.75)], 8), curva([(5.95, 1.65), (6.15, 3.6), (6.05, 5.2), (5.3, 6.25), (3.2, 6.65), (1.7, 7.2), (1.32, 8.3)], 10)]), c, .0038, .006, 1.2)
+        for k in np.linspace(0, 1, 14): self.l(curva([(-1.0 + k * 2.1, 8.0), (-1.7 + k * 3.7, 6.6 - .1 * k), (1.2 + k * 3.6, 4.75 + 1.1 * k), (3.2 + k * 2.6, 3.7 + k * 1.1), (3.0 + k * 2.75, 1.8)], 8), .07, .0012, OCRE, .5)
+        self.f(curva([(1.0, 7.9), (2.4, 6.4), (4.1, 5.9), (4.7, 5.0), (4.6, 2.6)], 8), VERM, .0050, .0015, .14, w=.42, seco=True); self.f(curva([(1.1, 8.0), (2.8, 6.3), (4.8, 5.8), (5.4, 4.9), (5.3, 2.9)], 8), AZUL, .0052, .0015, .14, w=.36, seco=True)
     def tronco(self, veste):
         w = .82 if self.mul else 1.0; c = {'rei': GESSO, 'rainha': GESSO, 'deus': TURQ, 'deusa': VERM}[veste]
         self.f(np.concatenate([curva([(-1.24, 11.4), (-1.55 * w, 12.7), (-2.1 * w, 13.9), (-3.0 * w, 15.0), (-2.75 * w, 15.65), (-1.5 * w, 16.15), (-.55, 16.45)], 10), curva([(.72, 16.45), (1.6 * w, 16.15), (2.75 * w, 15.65), (3.0 * w, 15.0), (2.2 * w, 13.9), (1.70 * (w if not self.mul else 1.05), 12.8), (1.32, 11.4)], 10)]), c, .0040, .006, 1.1)
