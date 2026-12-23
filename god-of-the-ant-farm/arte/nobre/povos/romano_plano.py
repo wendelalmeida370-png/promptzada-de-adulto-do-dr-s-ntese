@@ -55,19 +55,21 @@ def rocha(nome, h, w, px, seed=1):
     if nome == 'porfiro':   # (wine-dark paste, crowded with small pale crystals, here and there a cloud, a healed crack)
         c = lin(hexa(PORF)) * (1 + n(.45, 1) * .30 + n(.016, 2, 2) * .22)[..., None]; c = c.astype(np.float32); c[..., 0] *= 1 + n(.30, 3) * .14; e, a = _cristais(h, w, px, 9500, (.0020, .0066), seed, ('#c79a94', '#b98480', '#d8b9ae', '#a5636a', '#c48f86')); e2, a2 = _cristais(h, w, px, 9000, (.0016, .0040), seed + 1, ('#2c0f16', '#3a141c'), k=(.4, .8)); c += (e2 - c) * a2[..., None]; c += (e - c) * (a * (.80 + n(.20, 4) * .3))[..., None]; v = _risca(c, h, w, px, .7, seed, '#8d4a4c', .35, .006); return np.clip(c, 0, 1), np.clip(.15 + a * .04 + n(.3, 5) * .03, .08, 1)
     if nome == 'serpentina':  # (verde antico: dark broken serpentine in a paler green cement, a few white pieces)
-        c, s, _ = brecha(h, w, px, .115, seed, (('#1d3f30', 5), ('#2c5a44', 5), ('#173227', 3), ('#3f7258', 2), ('#5f856c', .6)), '#4a755c', .11, .55, 1.6, .62, ('#3a6a52', .35, .10), .22, .5, raio=.6); c2, s2, _ = brecha(h, w, px, .030, seed + 5, (('#234a38', 5), ('#366650', 4), ('#17322a', 3), ('#8fa892', .6)), '#4c7760', .12, .5, 1.5, .62, raio=.6); k = np.clip(suave(.0, .45, n(.35, 6)) * .8 + s * .7, 0, 1) * .60; c += (c2 - c) * k[..., None]
+        c, s, _ = brecha(h, w, px, .115, seed, (('#1d3f30', 5), ('#2c5a44', 5), ('#173227', 3), ('#3f7258', 2), ('#5f856c', .6)), '#4a755c', .11, .36, 1.6, .62, ('#3a6a52', .35, .10), .22, .5, raio=.6); c2, s2, _ = brecha(h, w, px, .030, seed + 5, (('#234a38', 5), ('#366650', 4), ('#17322a', 3), ('#8fa892', .6)), '#4c7760', .12, .5, 1.5, .62, raio=.6); k = np.clip(suave(.0, .45, n(.35, 6)) * .8 + s * .7, 0, 1) * .60; c += (c2 - c) * k[..., None]
         v = _risca(c, h, w, px, .42, seed, '#b9c7b4', .62, .007, 1, ((1., .8), (.5, 1.), (.22, .7)), 1.5, .85); c *= (.86 + n(.6, 8) * .22)[..., None]; return np.clip(c, 0, 1), np.clip(.14 + v * .07 + s * .03 + n(.3, 7) * .03, .08, 1)
     if nome == 'amarelo':   # (giallo antico: warm yellow, breathing from cream to orange, pieces that hardly part, wine-red threads in the seams)
-        c, s, _ = brecha(h, w, px, .27, seed, (('#dcae58', 5), ('#d29a42', 4), ('#dfb768', 3), ('#cb8f3e', 1.6)), '#8a4631', .015, .50, 1.7, .45, ('#bd7434', .55, .10), .06, .72, raio=.5); c *= (1 + n(.55, 1) * .20)[..., None]; k = suave(.05, .8, n(.30, 2, 7)) * .40; c += (lin(hexa('#e8cb92')) - c) * k[..., None]; k = suave(.1, .8, n(.4, 3, 7)) * .40; c += (lin(hexa('#b8742c')) - c) * k[..., None]
+        c, s, _ = brecha(h, w, px, .27, seed, (('#dcae58', 5), ('#d29a42', 4), ('#dfb768', 3), ('#cb8f3e', 1.6)), '#8a4631', .015, .32, 1.7, .45, ('#bd7434', .55, .10), .06, .72, raio=.5); c *= (1 + n(.55, 1) * .20)[..., None]; k = suave(.05, .8, n(.30, 2, 7)) * .40; c += (lin(hexa('#e8cb92')) - c) * k[..., None]; k = suave(.1, .8, n(.4, 3, 7)) * .40; c += (lin(hexa('#b8742c')) - c) * k[..., None]
         v = _risca(c, h, w, px, .60, seed, '#7a3530', .62, .007, 1, torto=1.3); v2 = _risca(c, h, w, px, .22, seed + 3, '#f0ddb4', .45, .010, -1); return np.clip(c, 0, .80), np.clip(.17 + v * .06 + n(.4, 4) * .035, .08, 1)
     if nome == 'pavonazzetto':  # (white Phrygian marble broken and healed with violet: veins that pool, a rose stain about them)
-        c, s, _ = brecha(h, w, px, .30, seed, (('#e6e0da', 6), ('#dcd4cf', 3), ('#e8e2d8', 3), ('#d6cccb', .8)), '#674560', .036, .55, 2.2, .72, ('#a78a9a', .60, .075), .04, .62, raio=.7); c2, s2, _ = brecha(h, w, px, .085, seed + 4, (('#e2dbd5', 5), ('#d6cbc8', 3), ('#b9a5ae', 1)), '#6d4a63', .05, .6, 2., .72, ('#a78a9a', .5, .09), .05, .5, raio=.7); k = suave(.10, .55, n(.45, 2, 4)); c += (c2 - c) * (k * .9)[..., None]
+        c, s, _ = brecha(h, w, px, .30, seed, (('#e6e0da', 6), ('#dcd4cf', 3), ('#e8e2d8', 3), ('#d6cccb', .8)), '#674560', .036, .36, 2.2, .72, ('#a78a9a', .60, .075), .04, .62, raio=.7); c2, s2, _ = brecha(h, w, px, .085, seed + 4, (('#e2dbd5', 5), ('#d6cbc8', 3), ('#b9a5ae', 1)), '#6d4a63', .05, .42, 2., .72, ('#a78a9a', .5, .09), .05, .5, raio=.7); k = suave(.10, .55, n(.45, 2, 4)); c += (c2 - c) * (k * .9)[..., None]
         v = _risca(c, h, w, px, .50, seed, '#6a4860', .60, .008, 1, torto=1.4); return np.clip(c, 0, .80), np.clip(.16 + (s + v) * .06 + n(.4, 4) * .035, .08, 1)
+    if nome == 'branco':    # (the quiet white of the fillets: grey breath, hardly a vein, so that a narrow line stays a line)
+        c, r = marmore(h, w, px, '#e8e1d5', '#b9b2aa', '#dad1c4', seed, .6, .35, .012, asp=.17, nuv=.4); return np.clip(c, 0, .80), r
     raise ValueError(nome)
 
 
 _LAGE = {}
-def deita(F, m, nome, seed=1, dx=0., dy=0., gira=0, asp=None, k=1.):
+def deita(F, m, nome, seed=1, dx=0., dy=0., gira=0, asp=None, k=1., canto=(0, 0)):
     """Lays one of the marbles where m is: cut from another place of the block for each (dx, dy, gira). The block is a whole part of the sheet's length, so that what closes stays closed."""
     s = F.ss; alvo = 1. if nome == 'porfiro' else 1.8; L = F.w / max(1, round(F.w / alvo)); n = int(round(L * F.px / s)); kk = (nome, n, seed)
     if kk not in _LAGE:
@@ -76,16 +78,25 @@ def deita(F, m, nome, seed=1, dx=0., dy=0., gira=0, asp=None, k=1.):
         else: c, r = rocha(nome, n, n, n / L, seed); _LAGE[kk] = (c.astype(np.float32), r.astype(np.float32)); os.makedirs(DIR, exist_ok=True); np.savez(f, c=_LAGE[kk][0], r=_LAGE[kk][1])
     c, r = _LAGE[kk]; A, B = np.any(m > 0, 1).nonzero()[0], np.any(m > 0, 0).nonzero()[0]
     if not len(A): return F
-    J, I = np.arange(A[0], A[-1] + 1), np.arange(B[0], B[-1] + 1); jj, ii = (J // s + int(dy * n)) % n, (I // s + int(dx * n)) % n; jj = n - 1 - jj if gira & 1 else jj; ii = n - 1 - ii if gira & 2 else ii; q = np.ix_(jj, ii) if not gira & 4 else np.ix_(ii, jj); c, r = c[q], r[q]
+    m = m[A[0]:A[-1] + 1, B[0]:B[-1] + 1]; J, I = np.arange(A[0], A[-1] + 1) + canto[0], np.arange(B[0], B[-1] + 1) + canto[1]; jj, ii = (J // s + int(dy * n)) % n, (I // s + int(dx * n)) % n; jj = n - 1 - jj if gira & 1 else jj; ii = n - 1 - ii if gira & 2 else ii; q = np.ix_(jj, ii) if not gira & 4 else np.ix_(ii, jj); c, r = c[q], r[q]
     if gira & 4: c, r = c.transpose(1, 0, 2), r.T
-    g = (slice(J[0], J[-1] + 1), slice(I[0], I[-1] + 1)); w = m[g]; F.c[g] += (c * k - F.c[g]) * w[..., None]; F.r[g] += ((r if asp is None else asp) - F.r[g]) * w; F.m[g] = np.where(w > .5, 0, F.m[g]); return F
+    g = (slice(J[0], J[-1] + 1), slice(I[0], I[-1] + 1)); w = m; F.c[g] += (c * k - F.c[g]) * w[..., None]; F.r[g] += ((r if asp is None else asp) - F.r[g]) * w; F.m[g] = np.where(w > .5, 0, F.m[g]); return F
 
 
 def assenta_(F, J, desenha, nome, seed, larg=.0015, **k):
-    """A piece of coloured stone let into the floor: cut, laid, and the hair of a joint round it kept in J (what it covers loses its own)."""
-    m = desenha if isinstance(desenha, np.ndarray) else F.mascara(desenha); deita(F, m, nome, seed, **k); A, B = np.any(m > 0, 1).nonzero()[0], np.any(m > 0, 0).nonzero()[0]; e = int(larg * F.px * 3) + 2
-    if not len(A): return m
-    g = (slice(max(0, A[0] - e), A[-1] + e + 1), slice(max(0, B[0] - e), B[-1] + e + 1)); b = nd.gaussian_filter(m[g], larg * F.px * .6); J[g] = np.maximum(J[g] * (1 - m[g]), 4 * b * (1 - b)); return m
+    """A piece of coloured stone let into the floor: cut, laid, and the hair of a joint round it kept in J (what it covers loses its own). It is drawn only within its own box, found on a sheet eight times smaller."""
+    if isinstance(desenha, np.ndarray): m = desenha
+    else: G = lambda: None; G.nx, G.ny, G.px, G.py, G.em_x, G.em_y = F.nx // 8, F.ny // 8, F.px / 8, F.py / 8, F.em_x, F.em_y; m = Folha.mascara(G, desenha)
+    q = 1 if isinstance(desenha, np.ndarray) else 8; A, B = np.any(m > 0, 1).nonzero()[0], np.any(m > 0, 0).nonzero()[0]; e = int(larg * F.px * 3) + 2 + q
+    if not len(A): return
+    a0, a1, b0, b1 = max(0, A[0] * q - e), min(F.ny, (A[-1] + 1) * q + e), max(0, B[0] * q - e), min(F.nx, (B[-1] + 1) * q + e)
+    if q == 1: m = m[a0:a1, b0:b1]
+    else:
+        sf = skia.Surface(int(b1 - b0), int(a1 - a0)); c = sf.getCanvas(); c.clear(skia.ColorBLACK)
+        for dx in ((-1, 0, 1) if F.em_x else (0,)):
+            for dy in ((-1, 0, 1) if F.em_y else (0,)): c.save(); c.translate(float(dx * F.nx - b0), float(dy * F.ny - a0 + F.ny)); c.scale(F.px, -F.py); desenha(c, tinta()); c.restore()
+        m = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[..., 0].astype(np.float32) / 255
+    deita(F, m, nome, seed, canto=(int(a0), int(b0)), **k); b = nd.gaussian_filter(m, larg * F.px * .6); g = (slice(a0, a1), slice(b0, b1)); J[g] = np.maximum(J[g] * (1 - m), 4 * b * (1 - b))
 
 
 def junta(F, J, seed=1): F.c *= (1 - J * .50)[..., None]; F.r = np.clip(F.r + J * .22, .06, 1); F.z -= J * .0009; F.z += nuv(F.ny, F.nx, .30 * F.px, seed + 60, 3, wy=F.em_y) * .0008; return F
@@ -339,7 +350,7 @@ def degrau(ppm):
 
 def borda_piso(ppm):
     """The border of the floor: a broad braid cut from three marbles, its eyes discs of porphyry, between bands of white and saw teeth."""
-    h = .40; F = Folha(of.volta, h, ppm, 2, seed=69, W=of.colunas); deita(F, np.ones_like(F.z), 'pavonazzetto', 4, asp=.13); J = np.zeros_like(F.z)
+    h = .40; F = Folha(of.volta, h, ppm, 2, seed=69, W=of.colunas); deita(F, np.ones_like(F.z), 'branco', 4, asp=.15); J = np.zeros_like(F.z)
     poe = lambda m, nome, seed, **k: assenta_(F, J, m, nome, seed, **k)
     poe(F.faixa(.062, .338), 'serpentina', 6); n = 80; u = F.w / n
     for y0, y1 in ((.024, .054), (.376, .346)): poe(F.mascara(lambda c, p: [c.drawPath(mo.via([(i * u, y0), ((i + 1) * u, y0), ((i + .5) * u, y1)], True), p) for i in range(-1, n + 1)]), 'porfiro', 5)
@@ -350,7 +361,7 @@ def borda_piso(ppm):
             for f in (0, 1):
                 if (i + f) % 2 != cam: continue
                 t = np.linspace(i - .5, i + .5, 30); P = np.stack([t * u / 2, .20 + a * np.sin(np.pi * t + np.pi * f)], 1)
-                for ww, nome in ((w, 'pavonazzetto'), (w - .014, 'amarelo' if f else 'porfiro'), (.014, 'pavonazzetto')): poe(F.mascara(lambda c, p: c.drawPath(mo.fita(P, ww, (0, 0)), p)), nome, {'pavonazzetto': 4, 'amarelo': 7, 'porfiro': 5}[nome], dx=.37 * f + .11 * i)
+                for ww, nome in ((w, 'branco'), (w - .014, 'amarelo' if f else 'porfiro'), (.014, 'branco')): poe(F.mascara(lambda c, p: c.drawPath(mo.fita(P, ww, (0, 0)), p)), nome, {'branco': 4, 'amarelo': 7, 'porfiro': 5}[nome], dx=.37 * f + .11 * i)
     return junta(F, J)
 
 
@@ -381,9 +392,12 @@ def caixao_oito(P):
     f = oitavado(mo.folhas_agua, .100, .150, 7); F.poe(f, .010, 'folha', .015, 'soma'); F.pinta(f, MARMORE, .96, .45); F.cava(oitavado(mo.folhas_agua, .100, .150, 7, 'veio'), .005, 'redondo', .004); v = oitavado(mo.folhas_agua, .100, .150, 7, 'dardo') * (1 - f); F.poe(v, .008, 'chanfro', .005, 'soma'); ouro(F, v)
     f = oitavado(mo.folhas_agua, .028, .062, 6, ap=.222, cx=(0, 0), lados=4, giro=45); F.poe(f, .008, 'folha', .012, 'soma'); F.pinta(f, MARMORE, .96, .45); F.cava(oitavado(mo.folhas_agua, .028, .062, 6, 'veio', ap=.222, cx=(0, 0), lados=4, giro=45), .004, 'redondo', .003)
     for a, b, e, r_ in ((.0121, .028, d, .0), (.082, .092, d, 0), (.154, .166, d, 0), (.0101, .024, dl, 0), (.066, .076, dl, 0)): m = np.broadcast_to(q(a, b, e), F.z.shape); w = (b - a) / 2; F.z += (np.sqrt(np.maximum(1 - ((e - (a + b) / 2) / w) ** 2, 0)) * w * 1.1 * m).astype(np.float32); ouro(F, m)  # (gilded rods)
+    for i in range(8):  # (a gilded leaf over each mitre)
+        a = np.pi / 8 + i * np.pi / 4; e, k = np.array([np.cos(a), np.sin(a)]), 1 / np.cos(np.pi / 8)
+        for a0, a1, wd, bs in ((.158, .094, .050, -.080), (.086, .026, .044, -.040)): q = np.stack([c0 + e * (ap - (a0 + (a1 - a0) * v)) * k for v in np.linspace(0, 1, 12)]); lasca(F, mo_fita(q, np.interp(np.linspace(0, 1, 12), [0, .35, .7, 1], [.5, 1., .7, .06]) * wd), .012, .016, OURO, bs, 'folha', [(q[1:-2], [.007, .003])], .5, metal=1, tom=.02, fresta=.002)
     # the rose: eight leaves of acanthus, eight petals between them, a second crown, the heart
     ouro_ = dict(cor=OURO, metal=1); f0 = -.110
-    for i in range(8): acanto(F, c0, c0, .405, i * np.pi / 4, .30, lob=3, dedos=5, base=f0 + .008, alto=.022, ponta=1.2, **ouro_)
+    for i in range(8): acanto(F, c0, c0, .420, i * np.pi / 4, .40, lob=4, dedos=5, base=f0 + .008, alto=.022, ponta=1.2, **ouro_)
     for R, nn, giro, h, w in ((.235, 8, np.pi / 8, .040, .60), (.165, 8, 0, .056, .62), (.105, 8, np.pi / 8, .068, .62)):
         for i in [*range(0, nn, 2), *range(1, nn, 2)]:
             a = giro + 2 * np.pi * i / nn; t = np.linspace(0, 1, 16); W = np.interp(t, [0, .25, .6, .85, 1], [.25, .70, 1., .75, .12]) * R * w; Pq = np.stack([t * R, 0 * t], 1); Q = mo.poe(Pq, c0, c0, a); lasca(F, mo_fita(Q, W), .016, R * .22, base=lambda XX, YY, R=R, h=h: f0 + h * (.35 + .75 * np.clip(np.hypot(XX - c0, YY - c0) / R, 0, 1) ** 1.6), jeito='folha', nervo=[(Q[4:-2], [.006, .010, .003])] + [(mo.poe(np.stack([t[4:-3] * R, s * W[4:-3] * .26], 1), c0, c0, a), .004) for s in (1, -1)], corte=.35, fresta=.004, **ouro_)
@@ -398,7 +412,7 @@ def caixao_oito(P):
 # ------------------------------ the floors ------------------------------
 def piso(P):
     """Opus sectile, 2.4 × 2.4: bands of white Phrygian marble; in the squares, by turns, a disc of porphyry in yellow, and a yellow lozenge with its green disc in porphyry. Polished."""
-    L, n = 2.4, PX(1024); F = Folha(L, L, n / L, 2, True, True, seed=72, W=n, H=n); J = np.zeros_like(F.z); u = L / 2; deita(F, np.ones_like(F.z), 'pavonazzetto', 8, asp=None); q = lambda x, y, a, g=0.: lambda c, p: (c.save(), c.translate(x, y), c.rotate(g), c.drawRect(skia.Rect.MakeLTRB(-a, -a, a, a), p), c.restore()); D = lambda x, y, r: lambda c, p: mo.disco(c, p, x, y, r); poe = lambda *a, **k: assenta_(F, J, *a, **k); r = np.random.default_rng(3); al = lambda: dict(dx=r.random(), dy=r.random(), gira=int(r.integers(0, 8))); PV, AM, PO, SE = ('pavonazzetto', 8), ('amarelo', 7), ('porfiro', 5), ('serpentina', 6)
+    L, n = 2.4, PX(1024); F = Folha(L, L, n / L, 2, True, True, seed=72, W=n, H=n); J = np.zeros_like(F.z); u = L / 2; deita(F, np.ones_like(F.z), 'pavonazzetto', 8, asp=None); q = lambda x, y, a, g=0.: lambda c, p: (c.save(), c.translate(x, y), c.rotate(g), c.drawRect(skia.Rect.MakeLTRB(-a, -a, a, a), p), c.restore()); D = lambda x, y, r: lambda c, p: mo.disco(c, p, x, y, r); poe = lambda *a, **k: assenta_(F, J, *a, **k); r = np.random.default_rng(3); al = lambda: dict(dx=r.random(), dy=r.random(), gira=int(r.integers(0, 8))); PV, AM, PO, SE, BR = ('pavonazzetto', 8), ('amarelo', 7), ('porfiro', 5), ('serpentina', 6), ('branco', 4)
     for i in range(2):  # (the bands, slab by slab; a small dark square where two cross)
         for j in range(2):
             x, y = i * u, j * u
@@ -407,41 +421,138 @@ def piso(P):
     for i in range(2):
         for j in range(2):
             x, y = (i + .5) * u, (j + .5) * u; par = (i + j) % 2
-            if par: poe(q(x, y, .51), *PV, **al()); poe(q(x, y, .488), *AM, **al()); poe(D(x, y, .425), *PV, **al()); poe(D(x, y, .400), *PO, **al())
-            else: poe(q(x, y, .51), *PV, **al()); poe(q(x, y, .488), *PO, **al()); poe(q(x, y, .345, 45), *PV, **al()); poe(q(x, y, .323, 45), *AM, **al()); poe(D(x, y, .222), *PV, **al()); poe(D(x, y, .200), *SE, **al())
+            if par: poe(q(x, y, .51), *BR, **al()); poe(q(x, y, .488), *AM, **al()); poe(D(x, y, .425), *BR, **al()); poe(D(x, y, .400), *PO, **al())
+            else: poe(q(x, y, .51), *BR, **al()); poe(q(x, y, .488), *PO, **al()); poe(q(x, y, .345, 45), *BR, **al()); poe(q(x, y, .323, 45), *AM, **al()); poe(D(x, y, .222), *BR, **al()); poe(D(x, y, .200), *SE, **al())
     junta(F, J); F.r = np.clip(F.r + nuv(F.ny, F.nx, .5 * F.px, 77, 4) * .06, .07, 1); P.tile('piso', 'piso', (L, L)); return F.assa()
 
 
 def emblema(P):
     """The great wheel before the throne, 3.2 × 3.2: a disc of porphyry, about it a shield of eleven rings of curved scales in four stones that open outward as they turn, a braid, and in the corners four discs between sprays of white leaves."""
-    L, n = 3.2, PX(2048); F = Folha(L, L, n / L, 2, False, False, seed=73, W=n, H=n); J = np.zeros_like(F.z); c0 = L / 2; deita(F, np.ones_like(F.z), 'pavonazzetto', 4); poe = lambda m, nome, **k: assenta_(F, J, m, nome, dict(pavonazzetto=4, amarelo=7, porfiro=5, serpentina=6)[nome], **k); D = lambda r, x=c0, y=c0: lambda c, p: mo.disco(c, p, x, y, r); Q = lambda a: lambda c, p: mo.ret(c, p, c0 - a, c0 - a, c0 + a, c0 + a); r = np.random.default_rng(8); al = lambda: dict(dx=r.random(), dy=r.random(), gira=int(r.integers(0, 8)))
-    poe(Q(1.585), 'porfiro', dx=.4); poe(Q(1.505), 'pavonazzetto', dx=.2); poe(Q(1.480), 'amarelo', dx=.1)
+    L, n = 3.2, PX(2048); F = Folha(L, L, n / L, 2, False, False, seed=73, W=n, H=n); J = np.zeros_like(F.z); c0 = L / 2; deita(F, np.ones_like(F.z), 'branco', 4); poe = lambda m, nome, **k: assenta_(F, J, m, nome, dict(branco=4, pavonazzetto=4, amarelo=7, porfiro=5, serpentina=6)[nome], **k); D = lambda r, x=c0, y=c0: lambda c, p: mo.disco(c, p, x, y, r); Q = lambda a: lambda c, p: mo.ret(c, p, c0 - a, c0 - a, c0 + a, c0 + a); r = np.random.default_rng(8); al = lambda: dict(dx=r.random(), dy=r.random(), gira=int(r.integers(0, 8)))
+    poe(Q(1.585), 'porfiro', dx=.4); poe(Q(1.505), 'branco', dx=.2); poe(Q(1.480), 'amarelo', dx=.1)
     for i in range(-15, 16, 2):  # (lozenges of white along the porphyry border)
-        for k in range(4): a, b = [(i * .1, 1.545), (1.545, i * .1), (i * .1, -1.545), (-1.545, i * .1)][k]; poe(lambda c, p: c.drawPath(mo.via([(c0 + a - .026 - .024 * (k % 2 == 0), c0 + b), (c0 + a, c0 + b + .026 + .024 * (k % 2)), (c0 + a + .026 + .024 * (k % 2 == 0), c0 + b), (c0 + a, c0 + b - .026 - .024 * (k % 2))], True), p), 'pavonazzetto' if (i + 15) // 2 % 2 else 'serpentina', **al())
+        for k in range(4): a, b = [(i * .1, 1.545), (1.545, i * .1), (i * .1, -1.545), (-1.545, i * .1)][k]; poe(lambda c, p: c.drawPath(mo.via([(c0 + a - .026 - .024 * (k % 2 == 0), c0 + b), (c0 + a, c0 + b + .026 + .024 * (k % 2)), (c0 + a + .026 + .024 * (k % 2 == 0), c0 + b), (c0 + a, c0 + b - .026 - .024 * (k % 2))], True), p), 'branco' if (i + 15) // 2 % 2 else 'serpentina', **al())
     for sx in (-1, 1):   # (the corners)
         for sy in (-1, 1):
-            x, y = c0 + sx * 1.225, c0 + sy * 1.225; poe(D(.205, x, y), 'pavonazzetto', **al()); poe(D(.185, x, y), 'serpentina', **al()); poe(D(.105, x, y), 'pavonazzetto', **al()); poe(D(.090, x, y), 'porfiro', **al())
+            x, y = c0 + sx * 1.225, c0 + sy * 1.225; poe(D(.205, x, y), 'branco', **al()); poe(D(.185, x, y), 'serpentina', **al()); poe(D(.105, x, y), 'branco', **al()); poe(D(.090, x, y), 'porfiro', **al())
             for k in range(2):
-                e = np.array([sx, 0.]) if k else np.array([0., sy]); o = np.array([x, y]) - e * .215; n_ = np.array([sx, sy]) - np.abs(e) * [sx, sy]; est = mo.bez(o, o - e * .22 + n_ * .02, o - e * .45 + n_ * .10, o - e * .74 + n_ * .185, 40); poe(lambda c, p: c.drawPath(mo.fita(est, [.016, .012, .006]), p), 'serpentina')
-                for t in np.linspace(.06, .97, 11):
+                e = np.array([sx, 0.]) if k else np.array([0., sy]); o = np.array([x, y]) - e * .215; n_ = np.array([sx, sy]) - np.abs(e) * [sx, sy]; est = mo.bez(o, o - e * .16 + n_ * .02, o - e * .33 + n_ * .09, o - e * .53 + n_ * .165, 40); poe(lambda c, p: c.drawPath(mo.fita(est, [.016, .012, .006]), p), 'serpentina')
+                for t in np.linspace(.06, .97, 9):
                     i = int(t * 39); T = est[min(i + 1, 39)] - est[max(i - 1, 0)]; g = np.arctan2(T[1], T[0])
-                    for s in (-1, 1): l = .135 * (1 - .62 * t); f = mo.poe(mo.bez((0, 0), (l * .3, s * l * .10), (l * .7, s * l * .30), (l, s * l * .30), 14), *est[i], g + s * .30); poe(lambda c, p: c.drawPath(mo.fita(f, np.array([.10, .30, .34, .20, .01]) * l, (0, 0)), p), 'pavonazzetto' if s > 0 else 'porfiro', larg=.0011, **al())
-    poe(D(1.415), 'pavonazzetto', dx=.5); poe(D(1.390), 'serpentina', dx=.3)
+                    for s in (-1, 1): l = .130 * (1 - .60 * t); f = mo.poe(mo.bez((0, 0), (l * .3, s * l * .10), (l * .7, s * l * .30), (l, s * l * .30), 14), *est[i], g + s * .30); poe(lambda c, p: c.drawPath(mo.fita(f, np.array([.10, .30, .34, .20, .01]) * l, (0, 0)), p), 'branco' if s > 0 else 'porfiro', larg=.0011, **al())
+    poe(D(1.415), 'branco', dx=.5); poe(D(1.390), 'serpentina', dx=.3)
     # (the braid in the ring)
     nb, rb, a, w = 40, 1.300, .044, .038; V = lambda t, f, o=0.: (lambda R, th: np.stack([c0 + R * np.cos(th), c0 + R * np.sin(th)], 1))(rb + a * np.sin(np.pi * t + np.pi * f) + o, t * np.pi / nb)
     for i in range(2 * nb): th = (i + .5) * np.pi / nb * 1.; poe(D(.018, c0 + rb * np.cos(th), c0 + rb * np.sin(th)), 'porfiro', larg=.001)
     for cam in (0, 1):
         for i in range(2 * nb):
             for f in (0, 1):
-                if (i + f) % 2 == cam: t = np.linspace(i - .5, i + .5, 20); PP = V(t, f); poe(lambda c, p: c.drawPath(mo.fita(PP, w, (0, 0)), p), 'pavonazzetto', larg=.0011, dx=.07 * i, dy=.03 * i); poe(lambda c, p: c.drawPath(mo.fita(PP, w - .014, (0, 0)), p), 'amarelo' if f else 'porfiro', larg=.0009, dx=.13 * i, dy=.05 * i)
-    poe(D(1.212), 'pavonazzetto', dx=.7); R0, R1, na, ns = .375, 1.188, 11, 36; poe(D(R1), 'pavonazzetto', dx=.3, dy=.4); q = (R1 / R0) ** (1 / na)
+                if (i + f) % 2 == cam: t = np.linspace(i - .5, i + .5, 20); PP = V(t, f); poe(lambda c, p: c.drawPath(mo.fita(PP, w, (0, 0)), p), 'branco', larg=.0011, dx=.07 * i, dy=.03 * i); poe(lambda c, p: c.drawPath(mo.fita(PP, w - .014, (0, 0)), p), 'amarelo' if f else 'porfiro', larg=.0009, dx=.13 * i, dy=.05 * i)
+    poe(D(1.212), 'branco', dx=.7); R0, R1, na, ns = .375, 1.188, 11, 36; poe(D(R1), 'branco', dx=.3, dy=.4); q = (R1 / R0) ** (1 / na)
     for k in range(na):  # (the shield: each scale a curved triangle, its colour stepping round as the rings climb: great spirals turn out of it)
         ra, rb_ = R0 * q ** k, R0 * q ** (k + 1); u = 2 * np.pi / ns
         for i in range(ns):
             th = (i + .5 * k) * u; t = np.linspace(0, 1, 9); esq = lambda s: np.stack([(ra + (rb_ - ra) * t) * np.cos(th + s * u * .5 * t ** 1.25), (ra + (rb_ - ra) * t) * np.sin(th + s * u * .5 * t ** 1.25)], 1); topo = np.stack([(rb_ - (rb_ - ra) * .16 * np.cos(np.linspace(-np.pi / 2, np.pi / 2, 9))) * np.cos(th + np.linspace(-.5, .5, 9) * u), (rb_ - (rb_ - ra) * .16 * np.cos(np.linspace(-np.pi / 2, np.pi / 2, 9))) * np.sin(th + np.linspace(-.5, .5, 9) * u)], 1); P_ = np.vstack([esq(-1), topo, esq(1)[::-1]]) + c0
             poe(lambda c, p: c.drawPath(mo.via(P_, True), p), ('porfiro', 'porfiro', 'amarelo', 'serpentina', 'serpentina', 'amarelo')[(i + k * 0 + (k + 1) // 2 * 1) % 6], larg=.0011, **al())
-    poe(D(.372), 'pavonazzetto', dx=.1); poe(D(.350), 'serpentina', dx=.6); poe(D(.292), 'pavonazzetto'); poe(D(.272), 'porfiro', dx=.2)
+    poe(D(.372), 'branco', dx=.1); poe(D(.350), 'serpentina', dx=.6); poe(D(.292), 'branco'); poe(D(.272), 'porfiro', dx=.2)
     for i in range(16): th = i * np.pi / 8; poe(D(.020, c0 + .321 * np.cos(th), c0 + .321 * np.sin(th)), 'amarelo', larg=.001, **al())
-    for par, cor in ((0, 'pavonazzetto'), (1, 'amarelo')):  # (at its heart a star of eight)
-        for i in range(8): th = i * np.pi / 4 + (np.pi / 8 if par == 0 else 0); R = .225 if par else .165; e, n_ = np.array([np.cos(th), np.sin(th)]), np.array([-np.sin(th), np.cos(th)]); [poe(lambda c, p: c.drawPath(mo.via([c0 + e * .02, c0 + e * R * .38 + s * n_ * .036, c0 + e * R], True), p), cor if s > 0 else ('serpentina' if par == 0 else 'pavonazzetto'), larg=.0009, **al()) for s in (1, -1)]
-    poe(D(.052), 'pavonazzetto'); poe(D(.042), 'porfiro'); junta(F, J); F.r = np.clip(F.r + nuv(F.ny, F.nx, .5 * F.px, 78, 4) * .06, .07, 1); P.mural('emblema', 'emblema', (0, 0, 1, 1), (L, L)); return F.assa()
+    for par, cor in ((0, 'branco'), (1, 'amarelo')):  # (at its heart a star of eight)
+        for i in range(8): th = i * np.pi / 4 + (np.pi / 8 if par == 0 else 0); R = .225 if par else .165; e, n_ = np.array([np.cos(th), np.sin(th)]), np.array([-np.sin(th), np.cos(th)]); [poe(lambda c, p: c.drawPath(mo.via([c0 + e * .02, c0 + e * R * .38 + s * n_ * .036, c0 + e * R], True), p), cor if s > 0 else ('serpentina' if par == 0 else 'branco'), larg=.0009, **al()) for s in (1, -1)]
+    poe(D(.052), 'branco'); poe(D(.042), 'porfiro'); junta(F, J); F.r = np.clip(F.r + nuv(F.ny, F.nx, .5 * F.px, 78, 4) * .06, .07, 1); P.mural('emblema', 'emblema', (0, 0, 1, 1), (L, L)); return F.assa()
+
+
+# ------------------------------ the pilaster ------------------------------
+def ramo(F, p0, centro, R, l, h, base=0., cor=None, tipo=0, grosso=.05, voltas=1.12, a0=-1.95, forca=.5, k=.004):
+    """A branch thrown from p0 that passes under its centre, rises on the outer side and winds in upon a flower; l: +1 to the right, −1 to the left; h: the size its leaves are drawn to."""
+    d = -l; a = a0 if l > 0 else np.pi - a0; E = mo.espiral(centro[0], centro[1], R, R * .50, a, l * voltas, 90); p0 = np.asarray(p0, float); e0 = E[1] - E[0]; e0 /= np.hypot(*e0); dd = np.hypot(*(E[0] - p0)); t0 = np.array([l * .75, .66]); B = mo.bez(p0, p0 + t0 * dd * forca, E[0] - e0 * dd * .5, E[0], 20); P = np.vstack([B[:-1], E])
+    fo = lambda Q, w, b=.004: lasca(F, mo_fita(Q, np.array([.18, .86, 1., .55, .03]) * w), w * .35, w * .5, cor, base + b, 'folha', [(Q[1:-1], [w * .10, w * .04])], .5, fresta=max(.0014, h * .005))
+    for q, tam in ((.36, .30), (.62, .24)):   # (tendrils)
+        j = int(q * (len(P) - 1)); T = P[j + 1] - P[j - 1]; T /= np.hypot(*T); N = np.array([-T[1], T[0]]) * d; r0 = h * tam * .30; C = P[j]; ce = C + N * r0 * 1.9 + T * r0 * 1.2; S = mo.espiral(ce[0], ce[1], r0, r0 * .22, np.arctan2(*(-N)[::-1]), d * 1.15, 40); K = mo.bez(C, C + T * r0 * .8, S[0] - (S[1] - S[0]) / np.hypot(*(S[1] - S[0])) * r0 * .8, S[0], 12); haste(F, np.vstack([K[:-1], S]), [h * grosso * .55, h * grosso * .45, h * grosso * .30], None, cor, base, fresta=.0014); lasca(F, (*S[-1], h * .022), h * .018, h * .022, OURO, base + .002, 'redondo', metal=1, fresta=.001)
+    haste(F, P, [h * grosso * 1.1, h * grosso, h * grosso * .75, h * grosso * .5], None, cor, base + k * .5, nervo=[(P[4:-8], h * .004)], corte=.3)
+    for q, sd, tam in ((.18, 1, .24), (.30, -1, .16), (.33, 1, .30), (.47, 1, .30), (.60, 1, .27), (.74, 1, .20), (.52, -1, .13), (.86, 1, .13)):
+        j = int(q * (len(P) - 1)); T = P[min(j + 1, len(P) - 1)] - P[j - 1]; g = np.arctan2(T[1], T[0]); m = h * tam; s = sd * d; Q = mo.poe(mo.bez((0, 0), (m * .35, m * .10 * s), (m * .75, m * .22 * s), (m * 1.0, m * .62 * s), 14), *P[j], g); fo(Q, m * .34, .004); sd > 0 and fo(mo.poe(mo.bez((0, 0), (m * .3, 0), (m * .6, -m * .02 * s), (m * .85, m * .16 * s), 12), *P[j], g), m * .22, .006)
+    flor(F, *centro, R * .50, tipo, .3, base + .003, h * .045, cor); return P
+
+
+def ave(F, x, y, e, vira=False, base=0., cor=None, bico=0, tons=None, g=0.):
+    """A small bird standing, seen from the side, e from beak to tail; its feet at (x, y). tons: (back, wing, tail, breast, beak) for a painted one; bico: how far it bends to peck."""
+    A, As, Ca, Pe, Bi = tons or (cor,) * 4 + (OURO,); ou = 0 if tons else 1; T = lambda P: mo.poe(np.asarray(P, float), x, y, g, e, vira); al = e * .10
+    pena = lambda a, b, w, h, c, cu=.0: (lambda q: lasca(F, mo_fita(q, np.array([.45, .95, 1., .72, .08]) * w * e), al * .20, w * e * .5, c, base + h * al, 'folha', [(q[1:-1], [w * e * .12, w * e * .06])], .45, fresta=max(.0009, e * .006)))(T(mo.bez(a, np.array(a) + (np.array(b) - a) * .35 + [0, cu], np.array(a) + (np.array(b) - a) * .7 + [0, cu], b, 10)))
+    for q in (-.02, .06): haste(F, T([(q, .24), (q + .015, .12), (q + .005, .015)]), [.030 * e, .020 * e, .018 * e], None, Bi, base, ou); [haste(F, T([(q + .005, .015), (q + dx, -.004)]), [.018 * e, .008 * e], None, Bi, base + .001, ou) for dx in (.075, .045, -.045)]
+    for i in range(5): pena((-.15, .33 + .012 * i), (-.55 + .025 * i, .165 + .030 * i), .060, .1 + .05 * i, Ca)
+    lasca(F, T(mo.curva([(-.22, .31), (-.08, .205), (.10, .215), (.22, .32), (.255, .44), (.22, .53), (.10, .52), (-.06, .45), (-.20, .37)], 7, True)), al, e * .16, Pe, base, 'redondo', tom=.03)
+    for k in range(9): a = (.06 + .035 * (k % 3), .25 + .075 * (k // 3) + .02 * (k % 2)); pena(a, (a[0] - .07, a[1] - .035), .045, .78 + .04 * (k // 3), Pe)
+    hx, hy = .285 + .09 * bico, .565 - .24 * bico; lasca(F, T(mo.curva([(.08, .50), (.17, .555), (hx - .075, hy + .045), (hx, hy + .085), (hx + .075, hy + .03), (hx + .07, hy - .035), (hx - .005, hy - .085), (.235, .41), (.12, .40)], 7, True)), al * .95, e * .11, A, base + al * .12, 'redondo', tom=.03)
+    b = -.55 * bico - .05; lasca(F, T(mo.poe([(.0, .030), (.075, .010), (.125, -.012), (.070, -.016), (.0, -.024)], hx + .055, hy, b)), al * .5, e * .02, Bi, base + al * .45, 'redondo', metal=ou, tom=.02, fresta=.001)
+    q = T([(hx + .022, hy + .022)])[0]; lasca(F, (*q, e * .017), al * .1, e * .016, '#2a1c16', base + al * 1.05, 'redondo', fresta=e * .008)
+    for i in range(6): pena((.02 - .035 * i, .355 - .004 * i), (-.36 + .035 * i, .235 + .010 * i), .055, .75 + .06 * i, As)      # (the folded wing, three rows)
+    for i in range(6): pena((.09 - .035 * i, .43 - .012 * i), (-.13 - .015 * i, .305 + .008 * i), .055, 1.0 + .05 * i, As)
+    for j in range(3):
+        for i in range(4): a = (.15 - .055 * i - .02 * j, .475 - .038 * j - .010 * i); pena(a, (a[0] - .085, a[1] - .045), .055, 1.2 + .04 * (3 - j), As)
+
+
+def pata(F, P, w, l, base):
+    """A lion's leg and paw under a stand."""
+    haste(F, P, w, w[0] * .55, None, base); x, y = P[-1]
+    for q in (-.9, .9, 0): lasca(F, mo.poe(mo.curva([(-.016, .020), (.0, .030), (.016, .020), (.018, .0), (.0, -.008), (-.018, .0)], 6, True), x + l * .012 + q * .017, y - .004 - .003 * (q == 0), 0, 1.15), .016, .014, None, base + .010 + .004 * (q == 0), 'redondo', fresta=.0016); dourado(F, (x + l * .012 + q * .017, y - .010, .0045), .005, .004, base + .022)
+
+
+def candelabro(P):
+    """The tall panel of the pilaster, 0.8 × 4.0: on porphyry, between two carved borders, a marble candelabrum grown over by its own scrolls, with birds, a garland, a lyre, and a gilded flame."""
+    W, H, n = .8, 4., PX(512); F = talha(of.pedra(Folha(W, H, n / W, 2, seed=81, W=n, H=PX(2048)), 3, .3)); X = (np.arange(F.nx) + .5)[None] / F.px; Y = (F.ny - np.arange(F.ny) - .5)[:, None] / F.py; d = np.minimum(np.minimum(X, W - X), np.minimum(Y, H - Y)); f0 = -.026; cx = W / 2; r = np.random.default_rng(5)
+    F.z += np.interp(d, [0, .004, .006, .034, .036, .040, .043, .074, .078, .084, .086, .090], [-.006, 0, .002, .002, -.003, -.003, .004, -.010, -.010, -.010, f0, f0]).astype(np.float32); F.nua = F.c.copy()
+    # (the borders: a gilded rod, a crown of little leaves turned to the field)
+    m = ((d > .036) & (d < .041)).astype(np.float32); ouro(F, m)
+    for l in (0, 1):
+        for i in range(98): y = .058 + (i + .5) * (H - .116) / 98; x = .044 if l == 0 else W - .044; s = 1 if l == 0 else -1; lasca(F, mo_fita([(x, y), (x + s * .008, y), (x + s * .022, y), (x + s * .032, y)], [.022, .034, .028, .003]), .006, .012, None, -.006, nervo=[([(x, y), (x + s * .024, y)], [.004, .001])], corte=.6)
+        for i in range(17): x = .058 + (i + .5) * (W - .116) / 17; y = .044 if l == 0 else H - .044; s = 1 if l == 0 else -1; lasca(F, mo_fita([(x, y), (x, y + s * .008), (x, y + s * .022), (x, y + s * .032)], [.022, .034, .028, .003]), .006, .012, None, -.006, nervo=[([(x, y), (x, y + s * .024)], [.004, .001])], corte=.6)
+    T = lambda *a, **k: torno(F, cx, *a, **k); fr = lambda x, y, R, c=None, b=0.: (lasca(F, (x, y, R), R * .7, R, c, f0 + b, 'redondo', tom=.08, fresta=.0016, sombra=.6))
+    # the stem, whole, behind everything: reeds, rings, beads
+    T([(.60, .020), (3.42, .013)], .9, f0, gomos=5, fundo=.004)
+    # the foot: three lion's legs, a plate with a flower between them
+    [lasca(F, mo.curva([(cx - w, a), (cx + w, a), (cx + w, b), (cx - w, b)], 1, True), h, .005, None, f0, 'redondo', fresta=.0015) for w, a, b, h in ((.250, .088, .108, .016), (.226, .107, .136, .024))]
+    for l in (-1, 1): pata(F, mo.curva([(cx + l * .035, .395), (cx + l * .105, .365), (cx + l * .120, .280), (cx + l * .085, .210), (cx + l * .155, .150)], 8), [.050, .062, .050, .032, .040], l, f0)
+    lasca(F, mo.curva([(cx - .06, .36), (cx, .385), (cx + .06, .36), (cx + .055, .26), (cx, .215), (cx - .055, .26)], 7, True), .012, .012, None, f0 + .002, 'redondo'); flor(F, cx, .305, .040, 1, .3, f0 + .014, .008, OURO); pata(F, mo.curva([(cx, .225), (cx, .185), (cx, .150)], 8), [.030, .034, .042], 0, f0 + .006)
+    for l in (-1, 1): acanto(F, cx + l * .115, .330, .120, -l * 1.05, .42, cai=-l * .9 * l * l, lob=3, base=f0 + .010, alto=.010, vira=l < 0, ponta=1.)
+    T([(.385, .030), (.398, .046), (.412, .030), (.425, .024), (.448, .058), (.462, .060), (.470, .040)], .6, f0 + .010); dourado(F, mo_fita([(cx - .060, .455), (cx + .060, .455)], .009), .010, .005, f0 + .034)
+    # the first cup: leaves; and the gadrooned vase in it
+    T([(.470, .035), (.520, .060), (.580, .118), (.660, .138), (.715, .120), (.735, .072), (.760, .050), (.800, .047), (.822, .062), (.836, .098), (.848, .102), (.856, .088)], .62, f0 + .004, gomos=11, fundo=.010)
+    for l, R, b in ((-1, .165, .020), (1, .165, .020), (0, .180, .034)): acanto(F, cx + l * .022, .465, R, -l * .62, .44, cai=l * .0, lob=4, base=f0 + b, alto=.012, ponta=1.)
+    dourado(F, mo_fita([(cx - .118, .716), (cx + .118, .716)], .012), .010, .006, f0 + .052); dourado(F, mo_fita([(cx - .100, .845), (cx + .100, .845)], .012), .010, .006, f0 + .042)
+    for l in (-1, 1): haste(F, mo.curva([(cx + l * .058, .800), (cx + l * .125, .845), (cx + l * .175, .800), (cx + l * .150, .725), (cx + l * .110, .690)], 8), [.018, .022, .020, .014], .012, None, f0 + .010); fr(cx + l * .110, .690, .012, OURO, .016)
+    # the first scrolls spring out of the vase, two birds upon them at the berries
+    for l in (-1, 1):
+        ramo(F, (cx + l * .012, .860), (cx + l * .142, 1.090), .098, l, .32, f0, tipo=1, grosso=.055)
+        haste(F, mo.bez((cx + l * .010, 1.02), (cx + l * .03, 1.16), (cx + l * .09, 1.33), (cx + l * .105, 1.455), 20), [.012, .010, .006], None, None, f0)
+        for i, (dx, dy) in enumerate(((.105, 1.455), (.085, 1.425), (.122, 1.425), (.100, 1.400), (.080, 1.392), (.118, 1.392))): fr(cx + l * dx, dy, .013, '#7c3038' if i % 2 else '#93434a', .004)
+        for q, a in ((1.20, 1.1), (1.27, -.7), (1.33, 1.0)): k = (q - 1.02) / .43; o = (cx + l * (.012 + .10 * k ** 1.2), q); L = mo.poe(mo.bez((0, 0), (.02, .006), (.045, .008), (.07, -.004), 10), *o, np.pi / 2 - l * a, 1, l > 0); lasca(F, mo_fita(L, [.004, .020, .024, .012, .001]), .006, .010, None, f0 + .003, nervo=[(L[1:-1], [.004, .001])])
+        ave(F, cx + l * .195, 1.222, .235, l > 0, f0 + .006, bico=.0 if l < 0 else .55, g=l * .10)
+    # rings, the second cup: a shallow dish heaped with fruit, its leaves falling over the rim
+    for y in (1.52, 2.62, 3.22): T([(y - .022, .018), (y - .014, .034), (y, .040), (y + .014, .034), (y + .022, .018)], .8, f0 + .004, cor=OURO, metal=1)
+    for l in (-1, 1): acanto(F, cx + l * .010, 1.560, .150, -l * .85, .42, lob=3, base=f0 + .004, alto=.010, ponta=1.)
+    for x, y, R, c in sorted([(cx + a, 1.800 + b, R, c) for a, b, R, c in ((-.12, .0, .032, '#a8503f'), (-.065, .022, .036, '#c89a4c'), (0, .036, .040, '#a34a40'), (.065, .020, .034, '#8f9c5c'), (.122, .0, .031, '#c89a4c'), (-.03, .068, .030, '#8a4152'), (.035, .074, .028, '#c08a3e'), (-.09, .050, .024, '#7a3a4c'), (.09, .050, .024, '#7a3a4c'), (0, .102, .022, '#a8503f'))], key=lambda q: -q[1]): fr(x, y, R, c, .012); R > .029 and lasca(F, (x + R * .15, y + R * .25, R * .13), R * .08, R * .1, '#4a3122', f0 + .012 + R * .62, 'redondo', fresta=.001, sombra=.2)
+    for x, y, g in ((-.150, .018, 2.6), (.150, .018, .5), (-.105, .075, 2.2), (.110, .072, .9), (-.045, .118, 1.9), (.050, .118, 1.2), (.032, .035, .4), (-.035, .032, 2.7)): L = mo.poe(mo.bez((0, 0), (.02, .008), (.045, .010), (.068, .0), 12), cx + x, 1.795 + y, g); lasca(F, mo_fita(L, [.006, .024, .028, .014, .001]), .008, .012, FOLHAS[0][int(abs(x) * 1000) % 3], f0 + .024, nervo=[(L[1:-1], [.004, .001])], fresta=.0014)
+    T([(1.640, .030), (1.672, .050), (1.720, .118), (1.760, .172), (1.780, .182), (1.794, .178)], .45, f0 + .008, gomos=17, fundo=.008); dourado(F, mo_fita([(cx - .180, 1.784), (cx + .180, 1.784)], .014), .010, .007, f0 + .036); acanto(F, cx, 1.600, .150, 0, .46, lob=4, base=f0 + .040, alto=.011, ponta=1.1)
+    for l in (-1, 1): haste(F, mo.bez((cx + l * .165, 1.780), (cx + l * .235, 1.80), (cx + l * .235, 1.70), (cx + l * .185, 1.690), 14), [.014, .012, .008], None, OURO, f0 + .010, 1)
+    # the garland, tied to the frame with ribbons, a lyre over it
+    festao(F, .135, .665, 2.360, .175, .085, 1, f0, .024)
+    for x in (.135, .665): fitas(F, x, 2.360, .26, f0 + .010, ms=(1 if x < .4 else -1,)); dourado(F, (x, 2.360, .020), .012, .018, f0 + .022)
+    y = 2.355; g = np.pi / 2
+    for l in (-1, 1): haste(F, mo.curva([(cx + l * .030, y), (cx + l * .085, y + .035), (cx + l * .080, y + .110), (cx + l * .050, y + .160), (cx + l * .080, y + .215)], 8), [.024, .030, .022, .016, .020], .016, None, f0 + .012); lasca(F, (cx + l * .083, y + .220, .013), .010, .012, OURO, f0 + .016, 'redondo', metal=1)
+    [haste(F, [(cx + q * .012, y + .02), (cx + q * .012, y + .185)], .0035, .003, OURO, f0 + .022, 1) for q in (-1.5, -.5, .5, 1.5)]; haste(F, [(cx - .085, y + .185), (cx + .085, y + .185)], .015, .010, None, f0 + .022); lasca(F, mo.curva([(cx - .062, y + .03), (cx, y + .045), (cx + .062, y + .03), (cx + .040, y - .030), (cx, y - .042), (cx - .040, y - .030)], 7, True), .018, .022, None, f0 + .014, 'redondo'); flor(F, cx, y + .004, .020, 1, 0, f0 + .032, .004, OURO, 0)
+    # the second scrolls, with other flowers, a third, small pair that opens like a lily
+    for l in (-1, 1): ramo(F, (cx + l * .012, 2.650), (cx + l * .142, 2.880), .098, l, .31, f0, tipo=2, grosso=.055); acanto(F, cx + l * .008, 2.640, .105, -l * .95, .44, lob=3, base=f0 + .010, alto=.009, ponta=1.)
+    acanto(F, cx, 2.640, .130, 0, .44, lob=3, base=f0 + .020, alto=.010, ponta=1.); contas_ = [dourado(F, (cx, yy, .010 + .004 * (i % 3 == 0)), .010, .010, f0 + .016) for i, yy in enumerate(np.arange(2.82, 3.18, .030))]
+    for l in (-1, 1): P_ = mo.bez((cx + l * .010, 3.075), (cx + l * .06, 3.16), (cx + l * .14, 3.15), (cx + l * .185, 3.245), 24); haste(F, P_, [.014, .011, .007], None, None, f0); [lasca(F, mo_fita(mo.poe(mo.bez((0, 0), (.02, .004), (.05, .002), (.072, -.016 * q), 10), *P_[-1], np.pi / 2 - l * .35 + q * .55), [.004, .022, .020, .002]), .008, .010, None, f0 + .004 + .003 * (q == 0)) for q in (-1, 1, 0)]; dourado(F, (P_[-1][0], P_[-1][1] + .012, .009), .008, .008, f0 + .012)
+    # the dish on top and its flame
+    for l in (-1, 0, 1): acanto(F, cx + l * .012, 3.260, .125, -l * .75, .44, lob=3, base=f0 + .008 + .010 * (l == 0), alto=.010, ponta=1.)
+    T([(3.355, .026), (3.375, .050), (3.415, .108), (3.445, .152), (3.462, .160), (3.474, .156)], .5, f0 + .012, gomos=15, fundo=.007); dourado(F, mo_fita([(cx - .160, 3.464), (cx + .160, 3.464)], .014), .010, .007, f0 + .042)
+    for a, hh, w, b in ((-.085, .115, .038, 0), (.085, .125, .038, 0), (-.050, .205, .050, .004), (.054, .185, .050, .004), (.0, .300, .066, .010)): s = np.sign(a) or 1; L = mo.bez((cx + a, 3.474), (cx + a + s * .035, 3.474 + hh * .35), (cx + a - s * .035, 3.474 + hh * .65), (cx + a + s * .008, 3.474 + hh), 20); lasca(F, mo_fita(L, np.array([.55, 1., .86, .5, .02]) * w), .012, w * .5, OURO, f0 + .004 + b, 'folha', [(L[2:-5], [w * .16, w * .10, w * .03])], .5, metal=1, tom=.03)
+    fundo_de(F, 'porfiro', None, 5) if 0 else None; m = (d > .0845).astype(np.float32) * (1 - F.U); deita(F, m, 'porfiro', 5, dx=.2, asp=.36); s_ = np.clip(nd.gaussian_filter(F.U, .006 * F.px) * 1.6, 0, 1); F.c *= (1 - m * s_ * .45)[..., None]
+    P.mural('candelabro', 'candelabro', (0, 0, 1, 1), (W, H)); return acaba(F).assa()
+
+
+FAZ = {'altas': altas, 'baixas': baixas, 'porfiro': lambda P: _pedra(P, 'porfiro', .8, PX(512), seed=5), 'serpentina': lambda P: _pedra(P, 'serpentina', 1.6, PX(1024), seed=6), 'amarelo': lambda P: _pedra(P, 'amarelo', 2.0, PX(1024), seed=7), 'pavonazzetto': lambda P: _pedra(P, 'pavonazzetto', 2.0, PX(1024), seed=8), 'caixao-oito': caixao_oito, 'piso': piso, 'emblema': emblema, 'candelabro': candelabro}
+faixa_ = lambda **k: dict(dict(heroi=1, a=('webp', 66), n=('webp', 44), o=('webp', 34)), **k); pedra_ = dict(a=('webp', 74), n=('webp', 40), o=('webp', 40))
+GUARDA = {'altas': faixa_(), 'baixas': faixa_(), 'porfiro': pedra_, 'serpentina': pedra_, 'amarelo': pedra_, 'pavonazzetto': pedra_, 'caixao-oito': dict(a=('webp', 74), n=('webp', 45), o=('webp', 36)), 'piso': dict(a=('webp', 74), n=('webp', 40), o=('webp', 40)), 'emblema': dict(heroi=1, a=('webp', 72), n=('webp', 36), o=('webp', 36)), 'candelabro': dict(heroi=1, a=('webp', 72), n=('webp', 50), o=('webp', 40))}
+if __name__ == '__main__': of.banca(FAZ, GUARDA, '-2')
