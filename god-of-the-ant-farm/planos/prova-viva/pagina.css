@@ -19,6 +19,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brasa); out
 #passo i { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: var(--papel); transition: width .3s; }
 #barra { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right))); padding: 6px 10px; background: var(--tinta); border-radius: 16px; transition: opacity .6s; font-size: 15px; }
 #barra.quieta { opacity: 0; pointer-events: none; }
+#puxa { position: fixed; left: 50%; bottom: env(safe-area-inset-bottom); transform: translateX(-50%); width: 160px; height: 44px; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 10px; opacity: 0; pointer-events: none; transition: opacity .6s; }
+#puxa i { width: 56px; height: 4px; border-radius: 2px; background: var(--papel); opacity: .75; box-shadow: 0 0 4px rgba(0, 0, 0, .7); }
+#puxa.vale { opacity: 1; pointer-events: auto; }
+#aviso { position: fixed; left: 50%; top: calc(56px + env(safe-area-inset-top)); transform: translateX(-50%); margin: 0; padding: 9px 18px; max-width: calc(100vw - 32px); background: var(--tinta); border-radius: 20px; font-size: 16px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .5s; }
+#aviso.vale { opacity: 1; }
 #barra .linha { display: flex; align-items: center; gap: 6px; }
 #momentos button { flex: 1 1 auto; padding: 0 8px; border-bottom: 2px solid transparent; white-space: nowrap; opacity: .72; }
 #momentos button[aria-pressed=true] { opacity: 1; border-color: var(--brasa); }

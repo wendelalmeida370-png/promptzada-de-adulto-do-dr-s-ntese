@@ -17,6 +17,7 @@
       S[i] = q; E[i] = m.k * j * Math.exp((2 * q - 1) * Math.LN2 + 2 * lgam(q + 1) - lgam(2 * q + 1)) / Math.PI * g / (2 * w) / k * Math.exp(-k * k * 0.0004); }
     return { E, S };
   }
+  const modelos = U => ondas(U).map(m => Object.assign(tabela(m), { rumo: m.rumo }));
   // a pair of chances for the wave (i, j) of a size, the same whatever the FFT's size: a change of level never changes the waves
   const sorte = (c, i, j) => { const r = X.semente(((c * 7 + 3) * 73856093) ^ ((i + 512) * 19349663) ^ ((j + 512) * 83492791)); r(); const a = Math.sqrt(-2 * Math.log(Math.max(1e-9, r()))), b = TAU * r(); return [a * Math.cos(b) * Math.SQRT1_2, a * Math.sin(b) * Math.SQRT1_2]; };
   const omega = k => Math.max(1, Math.round(Math.sqrt(g * k) / W0)) * W0;
@@ -33,9 +34,11 @@
         m.forEach(([i, j, k], q) => { const s = sorte(c, i, j); o.i[q] = i + FAIXA; o.j[q] = j + FAIXA; o.k[q] = k; o.ux[q] = i * dk / k; o.uz[q] = j * dk / k; o.w[q] = omega(k); o.gr[q] = s[0]; o.gi[q] = s[1]; }); return o; });
       this.cx = new Float64Array(4 * (2 * FAIXA + 1)); this.r = new Float64Array(3);
     }
-    vento(U, ja) { // (ja: at once)
-      this.U = U; const T = ondas(U).map(m => Object.assign(tabela(m), { rumo: m.rumo }));
-      for (const o of this.c) for (let q = 0; q < o.n; q++) { if (!ja) o.a[q] += (o.b[q] - o.a[q]) * parte(this.desde, o.w[q]); o.b[q] = amplitude(T, o.k[q], o.ux[q], o.uz[q], o.dk); if (ja) o.a[q] = o.b[q]; }
+    // (the heavy part of a new wind, a slice at a time: a generator)
+    *contas(U) { const T = modelos(U), R = []; yield; for (const o of this.c) { const b = new Float32Array(o.n); for (let q = 0; q < o.n; q++) { b[q] = amplitude(T, o.k[q], o.ux[q], o.uz[q], o.dk); if (q % 400 === 399) yield; } R.push(b); } return R; }
+    vento(U, ja) { this.aceita(U, ja, X.inteiro(this.contas(U))); } // (ja: at once)
+    aceita(U, ja, B) {
+      this.U = U; this.c.forEach((o, c) => { const b = B[c]; for (let q = 0; q < o.n; q++) { if (!ja) o.a[q] += (o.b[q] - o.a[q]) * parte(this.desde, o.w[q]); o.b[q] = b[q]; if (ja) o.a[q] = o.b[q]; } });
       // (only the waves that carry the sea are summed: all but three parts in ten thousand of its energy)
       let tot = 0; const L = []; this.c.forEach((o, c) => { for (let q = 0; q < o.n; q++) { const e = Math.max(o.a[q], o.b[q]) ** 2 * (o.gr[q] ** 2 + o.gi[q] ** 2); tot += e; L.push([e, c, q]); } }); L.sort((a, b) => b[0] - a[0]); const vivas = [[], []]; let s = 0; for (const [e, c, q] of L) { if (s > tot * .9997) break; s += e; vivas[c].push(q); } this.c.forEach((o, c) => { o.v = Uint16Array.from(vivas[c].sort((a, b) => a - b)); });
       this.desde = ja ? 1e9 : 0; const e = q => { let m = 0; for (const o of this.c) for (let i = 0; i < o.n; i++) m += 2 * o[q][i] * o[q][i]; return 4 * Math.sqrt(m); }; this.Ha = e('a'); this.Hb = e('b');
@@ -90,7 +93,7 @@ void main() {
   // the foam a wind leaves on the sea (the part of it that is white), and the quantile of a bell for it
   const quantil = p => { const t = Math.sqrt(-2 * Math.log(Math.max(1e-6, Math.min(.5, p)))); return t - (2.30753 + .27061 * t) / (1 + .99229 * t + .04481 * t * t); };
   X.Mar = class {
-    constructor(r, N, C, ondasJS, velho) {
+    constructor(r, N, C, ondasJS, velho, depois) {
       this.r = r; this.N = N; this.C = C; this.js = ondasJS; this.p = programas(); const F = X.meio ? THREE.HalfFloatType : THREE.FloatType;
       const nova = () => X.alvo(N * C, N, { count: 2, type: F, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.a = nova(); this.b = nova();
       this.out = []; for (let c = 0; c < C; c++) this.out.push([0, 1].map(() => { const t = X.alvo(N, N, { count: 2, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true }); for (const q of t.textures) q.anisotropy = X.aniso || 2; return t; }));
@@ -100,11 +103,20 @@ void main() {
         for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = i - N / 2, b = j - N / 2, k = Math.hypot(a, b) * dk, p = (j * N * C + c * N + i) * 4; K[p] = a * dk; K[p + 1] = b * dk; K[p + 2] = k > 0 ? 1 / k : 0; if (!i || !j || k < kmin || k >= kmax) { K[p + 3] = 0; continue; } K[p + 3] = omega(k); const s = sorte(c, a, b), q = sorte(c, -a, -b); G[p] = s[0]; G[p + 1] = s[1]; G[p + 2] = q[0]; G[p + 3] = -q[1]; } }
       this.gz.needsUpdate = this.kw.needsUpdate = true; this.novo = velho ? 0 : 1; this.velho = velho || null; this.desde = 1e9; this.va = new Float32Array(4); this.vb = new Float32Array(4);
       this.u = { mD: { value: [] }, mS: { value: [] }, mL: { value: LADOS.slice(0, C) } };
-      if (velho) { this.vento(velho.U0, true); if (velho.desde < 12) { this.vento(velho.U, false); this.desde = velho.desde; } } // (a change of level keeps the wind that was on its way)
+      if (velho && !depois) { this.vento(velho.U0, true); if (velho.desde < 12) { this.vento(velho.U, false); this.desde = velho.desde; } } // (a change of level keeps the wind that was on its way)
     }
-    vento(U, ja) {
-      const N = this.N, C = this.C, M = this.am.image.data, K = this.kw.image.data; if (ja) this.U0 = U; else this.U0 = this.U === undefined ? U : this.U; const T = ondas(U).map(m => Object.assign(tabela(m), { rumo: m.rumo }));
-      for (let c = 0; c < C; c++) { const dk = TAU / LADOS[c]; let va = 0, vb = 0; const amp = new Float32Array(N * N); for (let j = 1; j < N; j++) for (let i = 1; i < N; i++) { const p = (j * N * C + c * N + i) * 4; if (K[p + 3] > 0) amp[j * N + i] = amplitude(T, 1 / K[p + 2], K[p] * K[p + 2], K[p + 1] * K[p + 2], dk) * AMP; }
+    // (the amplitudes of a wind, a few rows at a time: a generator)
+    *contas(U) {
+      const N = this.N, C = this.C, K = this.kw.image.data, T = modelos(U), R = []; yield;
+      for (let c = 0; c < C; c++) { const dk = TAU / LADOS[c], amp = new Float32Array(N * N); for (let j = 1; j < N; j++) { for (let i = 1; i < N; i++) { const p = (j * N * C + c * N + i) * 4; if (K[p + 3] > 0) amp[j * N + i] = amplitude(T, 1 / K[p + 2], K[p] * K[p + 2], K[p + 1] * K[p + 2], dk) * AMP; } if (j % 4 === 3) yield; } R.push(amp); }
+      return R;
+    }
+    // (the same change of level, prepared beside the picture: the sea of before goes on until this one knows its winds)
+    *herda() { const v = this.velho; for (;;) { const a = v.U0, b = v.U, A = yield* this.contas(a), B = b === a ? A : yield* this.contas(b); if (v.U0 !== a || v.U !== b) continue; this.aceita(a, true, A); if (v.desde < 12) { this.aceita(b, false, B); this.desde = v.desde; } return; } }
+    vento(U, ja) { this.aceita(U, ja, X.inteiro(this.contas(U))); }
+    aceita(U, ja, R) {
+      const N = this.N, C = this.C, M = this.am.image.data, K = this.kw.image.data; if (ja) this.U0 = U; else this.U0 = this.U === undefined ? U : this.U;
+      for (let c = 0; c < C; c++) { let va = 0, vb = 0; const amp = R[c];
         for (let j = 1; j < N; j++) for (let i = 1; i < N; i++) { const p = (j * N * C + c * N + i) * 4; if (!(K[p + 3] > 0)) continue; const f = ja ? 0 : parte(this.desde, K[p + 3]), e = 1 / (K[p + 2] * K[p + 2] * AMP * AMP); M[p] += (M[p + 2] - M[p]) * f; M[p + 1] += (M[p + 3] - M[p + 1]) * f; M[p + 2] = amp[j * N + i]; M[p + 3] = amp[(N - j) * N + N - i]; if (ja) { M[p] = M[p + 2]; M[p + 1] = M[p + 3]; } va += M[p] * M[p] * e * 2; vb += M[p + 2] * M[p + 2] * e * 2; } this.va[c] = va; this.vb[c] = vb; }
       this.am.needsUpdate = true; this.U = U; this.desde = ja ? 1e9 : 0;
     }
@@ -112,7 +124,7 @@ void main() {
     passo(t, dt, U10) {
       const r = this.r, N = this.N, P = this.p; this.desde += dt; let a = this.a, b = this.b; const e = P.evolui.u; e.gz.value = this.gz; e.am.value = this.am; e.kw.value = this.kw; e.t.value = t % 600; e.desde.value = Math.min(99, this.desde); P.evolui.run(r, a);
       for (let v = 0; v < 2; v++) for (let Ns = 1; Ns < N;) { const R = N / Ns >= 4 ? 4 : 2, F = R === 4 ? P.f4 : P.f2; Ns *= R; const u = F.u; u.ta.value = a.textures[0]; u.tb.value = a.textures[1]; u.N.value = N; u.Ns.value = Ns; u.vert.value = v; F.run(r, b); const q = a; a = b; b = q; }
-      const J = P.junta, j = J.u, q = 1 - this.par, cob = Math.min(.42, 3.84e-6 * Math.pow(U10, 3.41) * 1.0), f = parte(this.desde, .9); this.cob = cob; j.ta.value = a.textures[0]; j.tb.value = a.textures[1]; j.N.value = N; j.dt.value = dt; j.novo.value = this.novo;
+      const J = P.junta, j = J.u, q = 1 - this.par, cob = Math.min(.25, 3.84e-6 * Math.pow(U10, 3.41)), f = parte(this.desde, .9); this.cob = cob; j.ta.value = a.textures[0]; j.tb.value = a.textures[1]; j.N.value = N; j.dt.value = dt; j.novo.value = this.novo;
       for (let c = 0; c < this.C; c++) { const s = LAM * Math.sqrt(this.va[c] + (this.vb[c] - this.va[c]) * f); j.tile.value = c; j.limiar.value = 1 - s * quantil(cob * [.55, .6, .35, .2][c]); j.nitido.value = 1 / Math.max(.02, s * .55); j.prev.value = this.velho ? this.velho.out[Math.min(c, this.velho.C - 1)][this.velho.par].textures[0] : this.out[c][this.par].textures[0]; J.run(r, this.out[c][q]); }
       this.par = q; this.novo = 0; if (this.velho) { this.velho.larga(); this.velho = null; }
       this.u.mD.value = this.out.map(p => p[q].textures[0]); this.u.mS.value = this.out.map(p => p[q].textures[1]); r.setRenderTarget(null);
