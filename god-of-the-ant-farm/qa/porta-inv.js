@@ -17,7 +17,8 @@
     const palha = new Map();
     for (const v of s.villagers.values()) {
       if (!(v.inside > 0)) continue; const nm = `${v.name} #${v.id}`, b = s.buildings.get(v.inside); const corpo = !!(s.avatar && s.avatar.id === v.id);
-      if (!b || !b.built) { add('porta', 1, `${nm}: dentro do prédio #${v.inside}, que ${b ? 'não está de pé' : 'não existe'}`); continue; }
+      if (!b || !(b.built || G.Village.livable(b))) { // (a house the town raises further over the family stands: L-371)
+        add('porta', 1, `${nm}: dentro do prédio #${v.inside}, que ${b ? 'não está de pé' : 'não existe'}`); continue; }
       if (!corpo && !v.carried && v.age >= 2) { const d = Vg.door(b); if (Math.hypot(v.x - d[0], v.y - d[1]) > 1.6 && late('p' + v.id, s)) add('porta', 3, `${nm}: dentro de ${b.type}#${b.id} e o mundo o guarda a ${(Math.hypot(v.x - d[0], v.y - d[1]) * 4).toFixed(1)} m da porta`); }
       const w = Vg.wayIn(v);
       if (w) {

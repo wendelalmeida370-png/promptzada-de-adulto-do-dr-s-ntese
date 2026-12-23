@@ -26,7 +26,7 @@ const nome = t => (t ? t.type : '-');
 
 if (on('q1')) {
   M.pronto(WORLD); const base = ruins(); const ent = {}, sai = {}, ruim = {}; const inc = (o, k) => { o[k] = (o[k] || 0) + 1; }; let prev = new Map(), longe = 0; const andou = {};
-  const snap = () => { prev = new Map(); for (const v of G.S.villagers.values()) prev.set(v.id, { i: v.inside, s: v.saiT, x: v.x, y: v.y, t: v.task, at: v.inside > 0 ? In.placeOf(v) : null }); };
+  const snap = () => { prev = new Map(); for (const v of G.S.villagers.values()) prev.set(v.id, { i: v.inside, s: v.saiT, x: v.x, y: v.y, t: v.task, at: v.inside > 0 ? In.placeOf(v) : null, w: Vg.wayIn(v), c: G.S.clock }); };
   // (the exceptions said, each with its reason in the world — not a pardon: a building with no plan; a place at the door itself; the
   // danger that cannot wait, a force of the world, the building fallen)
   const semVez = (v, b) => { if (!b.ip) return true; const pl = In.placeOf(v); const m = pl ? In.walkIn(b, pl) : 0; return !(m > 0.05) || !Number.isFinite(m); };
@@ -38,13 +38,14 @@ if (on('q1')) {
       if (v.inside > 0) { const b = G.S.buildings.get(v.inside); if (!b) continue; const d = Vg.door(b); if (Math.hypot(p.x - d[0], p.y - d[1]) > Vg.IN_R + 0.6) { longe++; inc(ruim, `${nome(t)} de longe: ${v.name} #${v.id} em ${b.type}`); }
         if (t && t.inW > G.S.clock - 0.11) { inc(ent, nome(t)); inc(andou, 'entrou'); } else if (!semVez(v, b)) inc(ruim, `${nome(t)} apareceu em ${b.type} (${v.name} #${v.id})`); }
       if (p.i > 0) { const b = G.S.buildings.get(p.i); if (!b || !b.built) continue; if (p.s > 0) { inc(sai, nome(p.t)); inc(andou, 'saiu'); continue; }
-        const forca = t && !Vg.waits(t); const m = p.at && p.at.use !== 'saida' && b.ip ? In.walkIn(b, p.at) : 0; if (!forca && m > 0.05 && Number.isFinite(m)) inc(ruim, `${nome(p.t)} → ${nome(t)} sumiu de ${b.type} (${v.name} #${v.id}, a ${m.toFixed(1)} m da porta)`); }
+        const forca = t && !Vg.waits(t); // (one turned back a step after the door — the storm over as they came in — is at the door: what they had walked is what they walk out)
+        const w = p.w && !p.w.out && !p.w.from ? p.w : null; const m = w ? (w.s - (w.until - p.c)) * w.pace : p.at && p.at.use !== 'saida' && b.ip ? In.walkIn(b, p.at) : 0; if (!forca && m > (w ? 0.6 : 0.05) && Number.isFinite(m)) inc(ruim, `${nome(p.t)} → ${nome(t)} sumiu de ${b.type} (${v.name} #${v.id}, a ${m.toFixed(1)} m da porta)`); }
     }
     snap();
   }
   const nv = novas(base), er = M.erros(); const R = Object.keys(ruim);
   ok('q1 ninguém aparece dentro nem some de dentro: cada um entra e sai andando pela porta, em todo afazer', (andou.entrou || 0) > 20 && (andou.saiu || 0) > 20 && !R.length && !longe && !nv.length && !Object.keys(er.mod).length,
-    `${WORLD}, ${SEG} s: ${andou.entrou || 0} entradas andadas (${Object.keys(ent).sort().map(k => k + ' ' + ent[k]).join(', ')}), ${andou.saiu || 0} saídas (${Object.keys(sai).sort().map(k => k + ' ' + sai[k]).join(', ')}); à força ${R.length ? R.slice(0, 6).map(k => `${k} ×${ruim[k]}`).join('; ') : 'nenhuma'}; verificador ${nv.length ? nv.slice(0, 3).join(' · ') : 'limpo'}; erros ${JSON.stringify(er.mod)}`);
+    `${WORLD}, ${SEG} s: ${andou.entrou || 0} entradas andadas (${Object.keys(ent).sort().map(k => k + ' ' + ent[k]).join(', ')}), ${andou.saiu || 0} saídas (${Object.keys(sai).sort().map(k => k + ' ' + sai[k]).join(', ')}); à força ${R.length ? R.slice(0, +(process.env.MAIS || 6)).map(k => `${k} ×${ruim[k]}`).join('; ') : 'nenhuma'}; verificador ${nv.length ? nv.slice(0, 3).join(' · ') : 'limpo'}; erros ${JSON.stringify(er.mod)}`);
 }
 
 // one of the hand's, in a building, its walk watched on the world's clock alone (the doors are read, nothing else lives): the states of

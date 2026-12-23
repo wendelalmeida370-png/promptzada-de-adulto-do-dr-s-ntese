@@ -1318,13 +1318,24 @@
     return setTask(v, { type: 'farm', id: best.id, k: bk, harvest, pri: 1 });
   }
   // reach a building from its front, or from any free side (a coast, a wall, a crowded block)
+  // (a building one goes into by a door of its plan: to that very door, by its own tile — D-1040. The front of a building was its corner:
+  // whoever came to a palace stopped at it and was at the door, eighteen metres along the wall, in the same step, L-2281)
+  function toPlanDoor(v, b, j) {
+    if (!b.ip || !Vg.planDoor) return false; const d = Vg.planDoor(b); if (!d || !W.walkableXY(d[0], d[1]) || !W.reaches(v, d[0], d[1])) return false;
+    const tx = Math.floor(d[0]), ty = Math.floor(d[1]), q = c => (j ? c + G.rr(-0.2, 0.2) : c);
+    return Vg.goto(v, G.clamp(q(d[0]), tx + 0.05, tx + 0.95), G.clamp(q(d[1]), ty + 0.05, ty + 0.95), false);
+  }
+  // on foot to the door one goes in by; where the ground does not reach it, to the front as ever — for an errand that goes in (home
+  // to bed, from the storm, to pray), which then asks Vg.atDoor
+  Vg.gotoDoor = function (v, b) { if (toPlanDoor(v, b, 0)) return true; const [fx, fy] = G.Village.frontTile(b); return Vg.goto(v, fx, fy, true); };
   function gotoB(v, b, jit) {
-    const S = G.S; const [fx, fy] = G.Village.frontTile(b);
+    const S = G.S; const j = jit || 0;
+    if (toPlanDoor(v, b, j)) return true;
+    const [fx, fy] = G.Village.frontTile(b);
     // (a building where the map says this one cannot walk — its front and every tile round it in another region —: no search
     // at all; it counts as a try, as the failed searches would, and a site is let go after six — a builder of Ribe was sent each
     // minute to a site across the water, four searches failing each time, L-349)
     if (!W.reaches(v, fx, fy) && !ringReached(v, b)) { b.unreach = (b.unreach || 0) + 1; b.unreachT = S.clock; return false; }
-    const j = jit || 0;
     if (Vg.goto(v, fx + (j ? G.rr(-j, j) : 0), fy + (j ? G.rr(-j, j) : 0), true)) return true;
     if (b.unreachT && S.clock - b.unreachT < 8) return false; // failed a moment ago: don't flood the pathfinder
     const ring = [];
@@ -1935,7 +1946,7 @@
           t.b = target.id; const [fx, fy] = G.Village.frontTile(target);
           // (inside the temple, at a place of its plan — the mats, the benches, the altar for the priest —, while there is one
           // free: in by the door, before the image; L-224)
-          if (G.Lar && G.Lar.prayIn(v, target, t.priest) && Vg.goto(v, fx, fy, true)) { t.inT = target.id; t.st = 1; break; }
+          if (G.Lar && G.Lar.prayIn(v, target, t.priest) && Vg.gotoDoor(v, target)) { t.inT = target.id; t.st = 1; break; }
           // the faithful kneel in rows before the temple; the priest leads from the front
           const row = (target.type === 'temple' || target.type === 'monument') && G.Life && G.Life.rowSpot(target, v, 4, 0.62, t.priest ? 0.2 : 0.95);
           if (row) { t.row = target.id; if (!Vg.goto(v, row[0], row[1], false)) { G.Life.rowRelease(v); t.row = 0; if (!Vg.goto(v, fx + G.rr(-0.4, 0.4), fy + G.rr(-0.4, 0.4), true)) return end(v); } }
@@ -2044,7 +2055,7 @@
         const h = S.buildings.get(v.home);
         if (!G.Village.livable(h)) return end(v); // (a house standing or under the works: L-371)
         if (t.st === 0 && v.inside === h.id) { t.st = 2; break; } // (already at home)
-        if (t.st === 0) { const [fx, fy] = G.Village.frontTile(h); if (!Vg.goto(v, fx, fy, true)) return end(v); t.st = 1; }
+        if (t.st === 0) { if (!Vg.gotoDoor(v, h)) return end(v); t.st = 1; }
         else if (t.st === 1) { if (move(v, dt, 1.25)) { if (atDoor(v, h, IN_R)) { t.st = 2; Vg.enter(v, h, t); } else if ((t.re = (t.re || 0) + 1) <= 2) t.st = 0; else return end(v); } }
         else if (S.weather.storm <= 0 || S.weather.rain < 0.2 || t.age > 45) end(v);
         break;
@@ -2180,11 +2191,16 @@
 
   // (the bed one lies down in is one's own while one sleeps — whoever comes to bed after: In.hold, D-762. Of a house, the bed the
   // household gives one (In.bedOf); elsewhere, a free one — never a cradle)
-  function holdBed(v, t) {
-    const In = G.Interiors; if (!In || !In.hold || !v.inside || t.hb) return; t.hb = 1; // (once a night: one on the floor is not asked again)
-    const own = In.bedOf ? In.bedOf(v) : null; const mine = own && own.b.id === v.inside ? own : null;
-    In.hold(v, null, ['deitar'], L => (mine && L.find(p => p.item === mine.item.id && p.q === mine.q)) || L.find(p => !p.crib) || null);
+  function bedChoice(v, b) {
+    const In = G.Interiors; const own = In && In.bedOf ? In.bedOf(v) : null; const mine = own && own.b.id === b.id ? own : null;
+    return L => (mine && L.find(p => p.item === mine.item.id && p.q === mine.q)) || L.find(p => !p.crib) || null;
   }
+  function holdBed(v, t) {
+    const In = G.Interiors; const b = G.S.buildings.get(v.inside); if (!In || !In.hold || !b || t.hb) return; t.hb = 1; // (once a night: one on the floor is not asked again)
+    In.hold(v, null, ['deitar'], bedChoice(v, b));
+  }
+  // (the bed is taken before the walk to it: taken after, one whom the share-out had put by the door was in bed in the same step, L-2281)
+  function toBed(v, b, t) { t.hb = 1; return Vg.goIn(v, b, t, ['deitar'], { choose: bedChoice(v, b) }); }
   function runSleep(v, t, dt) {
     const S = G.S;
     const night = G.isNight();
@@ -2200,9 +2216,8 @@
       if (G.Village.livable(home)) {
         // (already at home — from the fire to bed —: no going out and in again)
         // (from the fire to one's bed, on foot, before lying down: D-1040)
-        if (v.inside === home.id) { t.st = 2; t.home = home.id; holdBed(v, t); Vg.goIn(v, home, t); v.sleeping = !Vg.onWay(v); if (v.g === 'f') tryConceive(v); return; }
-        const [fx, fy] = G.Village.frontTile(home);
-        if (Vg.goto(v, fx, fy, true)) { t.st = 1; t.home = home.id; return; }
+        if (v.inside === home.id) { t.st = 2; t.home = home.id; toBed(v, home, t); v.sleeping = !Vg.onWay(v); if (v.g === 'f') tryConceive(v); return; }
+        if (Vg.gotoDoor(v, home)) { t.st = 1; t.home = home.id; return; }
       }
       const set = S.settlements.get(v.set); const cf = set && S.buildings.get(set.campfire);
       const cx = cf ? cf.x + 0.5 : v.x, cy = cf ? cf.y + 0.5 : v.y;
@@ -2223,8 +2238,8 @@
       if (!t.home && !W.dryXY(v.x, v.y)) { const p = W.nearestLand(v.x, v.y, 3); if (p) { v.x = p[0]; v.y = p[1]; } }
       // (in by the door, and the walk to one's bed before lying down in it: D-765)
       t.st = 2;
-      if (t.home) { const h = S.buildings.get(t.home); if (G.Village.livable(h)) Vg.enter(v, h, t); }
-      if (!Vg.entering(v)) { v.sleeping = true; holdBed(v, t); }
+      if (t.home) { const h = S.buildings.get(t.home); if (G.Village.livable(h)) toBed(v, h, t); }
+      if (!Vg.entering(v)) v.sleeping = true;
       // conception happens at night when partners share a bed
       if (v.g === 'f') tryConceive(v);
       return;

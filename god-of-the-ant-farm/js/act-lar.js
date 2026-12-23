@@ -219,8 +219,7 @@
     if (!livable(h) || v.home !== h.id || !WHAT[t.what]) return H.end(v);
     if (t.st === 0) {
       if (v.inside === h.id) return arrive(v, t, h);
-      const [fx, fy] = G.Village.frontTile(h);
-      if (!H.goto(v, fx, fy, true)) { noWay.set(v.id, S.clock); return H.end(v); }
+      if (!G.Vg.gotoDoor(v, h)) { noWay.set(v.id, S.clock); return H.end(v); }
       t.st = 1; return;
     }
     // (in only from its door: a way that ended away from it is no way in — the way again, twice, then the errand ends, L-231)
