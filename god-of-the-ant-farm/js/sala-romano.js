@@ -24,7 +24,8 @@
   // the cornice of the brackets, unrolled in its strip: dentils, eggs, the soffit with its brackets lying flat, the crown ([out, up]; the picture runs along it by its length)
   const MODILHAO = [[0, 0], [0.006, 0], [0.008, 0.055], [0.018, 0.060], [0.060, 0.100], [0.066, 0.104], [0.236, 0.112], [0.236, 0.118], [0.246, 0.122], [0.246, 0.172], [0.254, 0.178], [0.272, 0.208], [0.300, 0.250], [0.302, 0.262]], HM = 0.262;
   const secaoM = k => MODILHAO.map(q => q.map(c => c * k));
-  const CAIXAO = { tile: 'caixao-oito', oito: { octo: [[0.428, 0.27], [0.381, 0.55], [0.3265, 1]], losango: [[0.1426, 0.24], [0.106, 0.5]] } };
+  const CLARO = [1.5, 1.45, 1.36]; // (the vaults a tone and a half lighter than their sheet: by day they get only what the floor gives back)
+  const CAIXAO = { tile: 'caixao-oito', cor: CLARO, oito: { octo: [[0.428, 0.27], [0.381, 0.55], [0.3265, 1]], losango: [[0.1426, 0.24], [0.106, 0.5]] } };
   function molduras(S, K, o) { o = o || {}; for (const k of LADOS) if (paredeDe(S, k)) for (const v of K.vaos(k)) if (v.tipo === 'janela') K.moldura(k, v, { trim: v.y0 > 5 ? 'ovos' : 'batente', w: v.y0 > 5 ? 0.12 : MJ, sai: 0.075 }); else K.moldura(k, v, { trim: 'batente', w: MP, sai: 0.09 }); }
   // a panel of marble on a wall: its stone, and round it the carved frame that stands out of the white (q.miolo: a second stone in it, framed too)
   function painel(K, F, u0, u1, y0, y1, tile, q) {
@@ -178,11 +179,16 @@
   function lunetas(S, K, A, calma) {
     const fl = ob(S).fl; if (!A.teto || !fl) return; const R = (A.W * A.W + fl * fl) / (2 * fl), c = A.yC + fl - R; for (const k of ['fundo', 'frente']) if (paredeDe(S, k)) { const F = S.lados[k]; if (F.vaos.some(v => v.y1 > A.yC - 0.05)) continue; K.parede(F, { de: A.yC - 0.02, ate: S.H, tile: calma ? 'serpentina' : 'porfiro', sai: 0.028 }); const f = Math.asin(Math.min(1, (A.W - 0.02) / R)); K.arco(k, { u: 0, y: c, raio: R - 0.13, w: 0.12, trim: 'moldura', sai: 0.05, de: Math.PI / 2 - f, ate: Math.PI / 2 + f }); const d = Math.min(1.5, fl * 0.62); if (d > 0.5 && !calma) aguia(S, K, F, 0, A.yC + fl * 0.46, d); }
   }
+  // (a bed: the court's couches laid side by side, as many as its width holds — the ivory, the lion's feet, the purple —, at the height one lies)
+  function leito(S, K, it) {
+    const M = G.Nobre3D.modelo(S.povo, 'banco-corte'); if (!M) return; const b = M.box, bw = b[3] - b[0], bd = b[5] - b[2], n = Math.max(1, Math.round(it.w / bd)), l = it.w / n, a = it.ry || 0, c = Math.cos(a), s = Math.sin(a);
+    let ok = true; for (let i = 0; i < n; i++) { const o = (i + 0.5) * l - it.w / 2; ok = K.modelo('banco-corte', { p: [it.x + c * o, (it.y || 0) + 0.012, it.z - s * o], ry: a + Math.PI / 2, k: [it.d / bw, it.h / b[4], l / bd] }) && ok; } if (ok) K.toma(it);
+  }
   // the banquet and the chambers: a garden painted round the room, over the dado, under the entablature
   function comJardim(S, K, o) {
     const A = sala(S, K, { arco: 0.55, yV: 6.0 }); muro(S, K, A); const y0 = A.yL - 0.01, y1 = Math.min(A.yE, y0 + 3), y2 = y1 + 0.36; jardim(S, K, y0, y1);
     if (A.yE - y1 > 0.5) { K.linha('acantos', { y: y1, h: 0.36, sai: 0.045 }); for (const k of LADOS) if (paredeDe(S, k)) for (const [a, b, p, q] of campos(S, K, S.lados[k], y2, A.yE)) { const n = Math.max(1, Math.round((b - a) / 2.2)), l = (b - a) / n; for (let i = 0; i < n; i++) painel(K, S.lados[k], a + l * i + 0.1, a + l * (i + 1) - 0.1, p + 0.1, q - 0.1, i & 1 ? 'serpentina' : 'amarelo', { w: 0.10 }); } }
-    pecas(S, K); lunetas(S, K, A, true); if (o.festa) tapete(S, K, A); else tapete(S, K, A, { tile: 'pavonazzetto' }); K.fachos({ k: 0.7 });
+    pecas(S, K); for (const it of S.itens) if (it.kind === 'cama' || it.kind === 'cama-casal') leito(S, K, it); lunetas(S, K, A, true); if (o.festa) tapete(S, K, A); else tapete(S, K, A, { tile: 'pavonazzetto' }); K.fachos({ k: 0.7 });
   }
   // (a table of the plan in marble: a slab with a carved edge on two trestles of yellow, what is laid on it where it was)
   function mesaPedra(S, K, it) {
