@@ -50,6 +50,21 @@
   };
   A.icone = (n, mais) => svg('0 0 24 24', I[n] || I.pergunta, 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ' + (mais || ''));
 
+  // ------------------------------ as coisas que se ganham ------------------------------
+  // a arca vista de frente: tábuas, cintas do metal dela, a fechadura; aberta(k) é da tela da arca
+  const METAL = { madeira: ['#a9794a', '#6b4423', '#e2b77e'], bronze: ['#c98650', '#7a4422', '#ffd0a0'], ouro: ['#e8b64c', '#94621c', '#fff0bd'] };
+  A.arca = (tipo, mais) => {
+    const [m, e, c] = METAL[tipo] || METAL.madeira, id = 'a' + tipo + Math.floor(Math.random() * 1e6);
+    const cinta = x => `<path d="M${x} 34h9v52h-9z" fill="${m}"/><path d="M${x} 34h2.4v52h-2.4z" fill="${c}" opacity=".7"/><path d="M${x + 6.6} 34h2.4v52h-2.4z" fill="${e}"/>${[42, 60, 78].map(y => `<circle cx="${x + 4.5}" cy="${y}" r="1.7" fill="${c}"/>`).join('')}`;
+    return svg('0 0 120 96', `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5730"/><stop offset=".5" stop-color="#5f381d"/><stop offset="1" stop-color="#3a200f"/></linearGradient></defs>
+      <ellipse cx="60" cy="88" rx="54" ry="6" fill="#000" opacity=".45"/><path d="M8 42h104v44H8z" fill="url(#${id})"/><path d="M8 56.5h104M8 71.5h104" stroke="#26130a" stroke-width="1.2"/>
+      <g class="tampa"><path d="M8 42C8 18 20 8 34 8h52c14 0 26 10 26 34z" fill="url(#${id})"/><path d="M12 28h96M20 16h80" stroke="#26130a" stroke-width="1.1"/><path d="M8 42C8 18 20 8 34 8h52c14 0 26 10 26 34" fill="none" stroke="${m}" stroke-width="4"/><path d="M27 42V9.6h9V42zM84 42V9.6h9V42z" fill="${m}"/><path d="M27 42V9.6h2.2V42zM84 42V9.6h2.2V42z" fill="${c}" opacity=".7"/></g>
+      ${cinta(27)}${cinta(84)}<path d="M6 39h108v7H6z" fill="${m}"/><path d="M6 39h108v2H6z" fill="${c}" opacity=".8"/><path d="M6 82h108v5H6z" fill="${e}"/><path d="M49 36h22v20l-11 7-11-7z" fill="${m}" stroke="${e}" stroke-width="1.6"/><circle cx="60" cy="47" r="3.6" fill="#1d0d05"/><path d="M58.6 48h2.8l1.2 7h-5.2z" fill="#1d0d05"/>`, mais);
+  };
+  // a caixa de um povo: a pilha das vinte amarrada com um cordão e o selo de cera
+  A.caixa = povo => `<span class="caixa-povo" style="--cor:${A.cor(povo)}"><i></i><i></i><i></i><b>${A.selo(povo)}</b></span>`;
+  A.louro = povo => `<span class="louro" style="--cor:${A.cor(povo)}">${A.selo('romano')}<b>${A.selo(povo)}</b></span>`;
+
   // ------------------------------ os rostos ------------------------------
   const temGente = c => !!(T.ARTE && T.ARTE.gente && T.ARTE.gente[c]);
   A.temRosto = (povo, k) => temGente(povo + '.' + k);
@@ -77,7 +92,7 @@
     if (o.ouro) { l = g.createLinearGradient(60, 60, 940, 1050); l.addColorStop(0, 'rgba(255,214,110,.38)'); l.addColorStop(.45, 'rgba(255,180,60,.05)'); l.addColorStop(.6, 'rgba(255,236,170,.34)'); l.addColorStop(1, 'rgba(180,110,20,.3)'); g.globalCompositeOperation = 'overlay'; g.fillStyle = l; g.fillRect(60, 60, 880, 990); g.globalCompositeOperation = 'source-over'; }
     g.restore(); g.textAlign = 'center'; g.textBaseline = 'middle'; let t = 92; const L = "Cinzel, Georgia, serif"; do { g.font = '700 ' + t + 'px ' + L; t -= 4; } while (g.measureText(c.nome).width > 850 && t > 40);
     g.fillStyle = '#ffeecb'; g.shadowColor = '#000'; g.shadowBlur = 8; g.fillText(c.nome, 500, 1122); g.shadowBlur = 0;
-    const pw = T.Regra && T.Regra.PODERES && T.Regra.PODERES[c.p]; if (c.p) { g.font = '600 74px Alegreya, Georgia, serif'; g.fillStyle = '#e4c48c'; g.fillText((pw && pw.nome || c.p[0].toUpperCase() + c.p.slice(1)) + (c.n ? ' ' + c.n : ''), 500, 1255); }
+    const pw = T.Regra && T.Regra.PODERES && T.Regra.PODERES[c.p]; if (c.p) { g.font = '600 74px Alegreya, Georgia, serif'; g.fillStyle = '#e4c48c'; g.fillText((pw && pw.palavra || c.p[0].toUpperCase() + c.p.slice(1)) + (c.n ? ' ' + c.n : ''), 500, 1255); }
     g.beginPath(); g.arc(125, 135, 108, 0, 7); l = g.createRadialGradient(95, 95, 10, 125, 135, 110); l.addColorStop(0, '#ffe9b0'); l.addColorStop(.6, '#c08a38'); l.addColorStop(1, '#6b4315'); g.fillStyle = l; g.fill(); g.lineWidth = 8; g.strokeStyle = '#2c1606'; g.stroke();
     g.font = '800 150px ' + L; g.fillStyle = '#2c1606'; g.fillText(String(c.f + (o.ouro ? 1 : 0)), 125, 144); return cv;
   };
