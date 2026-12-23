@@ -135,7 +135,10 @@ class Boneco:
         J = lambda n: (P[I[n], :3] + t, P[I[n], 3:]); g = c['gordo']; w = c['quadrilX'] / .088; ox = c['ombroX']; tr = c['ombroY']; velha = c['anos'] > 65
         fil = [('lombar', c['lombarY'] * .30, c['cintoX'] * 1.03 + .008, c['cintoF'] + .012, c['cintoZ'] + .010), ('dorso', 0, (.142 + .074 * g) * w, (.108 + .158 * g) * w, (.100 + .035 * g) * w), ('dorso', c['peitoY'] * .55, (.150 + .062 * g) * w, (.118 + .076 * g) * w, (.106 + .03 * g) * w), ('peito', 0, (.158 + .048 * g) * w, (.124 + .040 * g) * w, (.112 + .03 * g) * w), ('peito', tr * .42, (.163 + .036 * g) * w, (.122 + .010 * g) * w, (.115 + .025 * g) * w), ('peito', tr * .78, ox + .002 + .010 * g, .100 * w * (1 + .1 * g), .100 * w * (1 + .2 * g)), ('peito', tr * 1.10, ox * .96, .074 * w * (1 + .50 * g), .077 * w * (1 + .2 * g)), ('peito', tr * 1.27, ox * .70, .059 * w * (1 + .72 * g), .062 * w * (1 + .2 * g)), ('peito', tr * 1.40, ox * .44 + .004 + .012 * g, .052 * w * (1 + .68 * g), .055 * w * (1 + .45 * g)), ('peito', tr * 1.44, ox * .37 + .012 * g, .049 * w * (1 + .70 * g), .051 * w * (1 + .45 * g))]
         Sn, Cs = np.sin(a), np.cos(a); L = []
-        for n, y, rx, rf, rt in fil: p, q = J(n); L.append(p + gira(q, np.stack([rx * np.sign(Sn) * np.abs(Sn) ** .92, np.full(K, y), np.where(Cs > 0, rf, rt) * Cs], 1)))
+        # (the turn climbs the cloth evenly, not a joint at a time, or its folds would go up in waves)
+        def entre(n0, n1, k): x, z = J(n0)[1], J(n1)[1]; z = x + (z if x @ z > 0 else -z) * k - x * k; return z / np.linalg.norm(z)
+        vira = {0: ('lombar', 'dorso', .15), 1: ('lombar', 'dorso', .62), 2: ('dorso', 'peito', .32), 3: ('dorso', 'peito', .62), 4: ('dorso', 'peito', .88)}
+        for i, (n, y, rx, rf, rt) in enumerate(fil): p, q = J(n); m = p + gira(q, np.array([0., y, 0.])); q = entre(*vira[i]) if i in vira else q; L.append(m + gira(q, np.stack([rx * np.sign(Sn) * np.abs(Sn) ** .92, np.zeros(K), np.where(Cs > 0, rf, rt) * Cs], 1)))
         # (each shoulder takes its side of the cloth with it: the collar bones move under it)
         L = np.array(L)
         for i, l in enumerate('ED'):
@@ -150,7 +153,7 @@ class Boneco:
             for _ in range(24 if g > .3 else 40): T[1:28] = T[1:28] + (fr * .5)[None, :, None] * ((T[:27] + T[2:29]) / 2 - T[1:28])
         Tm = T.mean(1, keepdims=True); td = T - Tm; td = nrm(td); hh = np.linspace(0, 1, 40)[:, None]
         # (wrung: folds run from the shoulder that goes forward to the other hip, and change sides at each step; the cloth heaps over the cord as the body drops)
-        tw = mole['torcao'] / .17; sg = 1 if tw > 0 else -1; diag = .0062 * c['escala'] * min(1.1, abs(tw)) ** 1.2 * np.clip(hh / .10, 0, 1) * np.clip((.80 - hh) / .25, 0, 1) * (2 * np.clip(.5 + .5 * np.sin(3 * a[None] * sg + 5. * hh + .5 * np.sin(2 * a[None] + f)), 0, 1) ** 1.8 - .85)
+        tw = mole['torcao'] / .17; sg = 1 if tw > 0 else -1; diag = .0040 * c['escala'] * min(1.1, abs(tw)) ** 1.2 * np.clip(hh / .10, 0, 1) * np.clip((.80 - hh) / .25, 0, 1) * (2 * np.clip(.5 + .5 * np.sin(3 * a[None] * sg + 2.6 * hh + .5 * np.sin(2 * a[None] + f)), 0, 1) ** 1.8 - .85)
         T[..., 1] -= mole['bolsa'] * .5 * np.exp(-((hh - .10) / .07) ** 2); T = T + td * ((.0030 * (1 - hh) ** 2 * (dob + .6)) * np.clip(hh / .02, 0, 1) + diag + (.009 * c['escala'] + mole['bolsa']) * np.exp(-((hh - .085) / .05) ** 2))[..., None]
         o = []
         for V, fim in ((U, False), (T, True)):

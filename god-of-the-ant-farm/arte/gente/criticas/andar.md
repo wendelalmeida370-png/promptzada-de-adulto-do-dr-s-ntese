@@ -38,6 +38,7 @@ Outra mão pegou a prova com as faltas que os dois críticos escreveram, da mais
 29. **O carregador, o gordo e a velha a 24 quadros por segundo.** Nada fora do lugar: o saco, a barriga e as costas chegam cada um na sua hora.
 30. **O medidor de trancos, de novo.** O joelho saltava 1° no meio do apoio (o carregador, a velha), e parava de esticar antes do chão. → A correção do calcanhar entra aos poucos; a perna já chega ao chão cedendo; ninguém escorrega 3 mm.
 31. **O filme de lado, 8 quadros, e o moço e a criança em tiras.** O pulo se lê inteiro; os braços, as mãos e o pano acompanham. Nada pede volta.
+32. **As figuras prontas, grandes.** As dobras do corpete da criança subiam em ondas; as mãos de fases vizinhas se tocavam. → A causa era o giro da coluna dado ao pano junta por junta, em degraus: agora sobe por igual, e as dobras ficam retas e inclinadas; mais espaço entre as fases.
 
 ## O que fica
 
