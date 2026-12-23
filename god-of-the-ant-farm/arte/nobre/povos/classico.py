@@ -13,7 +13,7 @@ from cores import CLASSICO as K
 from scipy import ndimage as nd
 from forma import Peca, TAU, le_img, mat, nrm, passo, risco, rot_x, rot_y, rot_z, v3, u, tira
 
-A = Atelie('classico', herois=('trono',), Q=dict(trono=dict(a=38, n=24, o=36), coluna=dict(a=38, n=36, o=32), fera=dict(a=32, n=18, o=30)), relevo=dict(trono=.7, coluna=.75, fera=.9))
+A = Atelie('classico', herois=('trono',), Q=dict(trono=dict(a=38, n=24, o=36), coluna=dict(a=40, n=50, o=30), fera=dict(a=32, n=18, o=30)), relevo=dict(trono=.7, coluna=.75, fera=.9))
 feito, assado, guarda = A.feito, A.assado, A.guarda
 q_ = math.pi / 2; TAM = int(os.environ.get('TAM', 0)); F32 = np.float32
 E = lambda c, r, k=0.0, R=None: u(f.Ellipsoid(v3(*c), r, R), k)
@@ -50,6 +50,7 @@ def cordel(U, v, passo_, n=1.0):
 R0, R1, HF = .360, .450, 6.9; FU = .23; NC = 14; BEIRA = .008  # (the shaft's radius at its foot and at its head, the height it is drawn at; its strip in the picture; the coils round a band; how far from the strip's edge the shaft reads: beyond it, from afar, the gilding of the next piece ran down the shaft as a thread)
 def raio(y): return R0 + (R1 - R0) * np.clip(np.asarray(y, float) / HF, 0, 1) ** 1.15
 LINHAS = (0, 1.4, 3.2, 5.2, 6.9)
+LADOS = 44  # (the shaft's sides: at 28 its edge read as a prism against the plaster)
 
 
 def fuste_leve(rows, seg):
@@ -168,6 +169,17 @@ def gesso(T, s=0, base='#e9dfcd', rug=.46):
     P = T.P; w = np.stack([t.ruido(P, .40, s + 1 + k, 3) for k in range(3)], -1) - .5; q = P + w * F32(.22); n = t.ruido(q, .20, s + 4, 4); fa = t.ruido(q * F32([1, 2.6, 1]), .26, s + 5, 3); c = t.lin(base) * F32(.96) * (1 + (n[..., None] - .5) * .16); c = t.mist(c, t.lin('#cfa878'), passo(.50, .74, fa) * .42); c = t.mist(c, t.lin('#f1e9da') * .92, passo(.44, .28, fa) * .5); v = np.abs(t.ruido(q + 4.0, .34, s + 7, 3) - .5); c = t.mist(c, t.lin('#9c8b78'), passo(.020, .004, v) * passo(.42, .62, t.ruido(P, .5, s + 8, 2)) * .6); g = np.clip(T.fundo + (1 - T.AO) * .3, 0, 1); c = c * (1 - g[..., None] * F32([.30, .42, .54])); c = c * (1 - .07 * (t.ruido(P, .008, s + 9, 2)[..., None] - .5)); return c.astype(F32), rug + .12 * (t.ruido(P, .08, s + 6, 3) - .5) + .12 * T.fundo, 0.0, (t.ruido(P, .018, s + 10, 2) - .5) * F32(.0002)
 
 
+def cintas(T, fu, k, tam):
+    """The two painted rings of the shaft: a collar of blue and ochre leaves at a third of its height, a band of running spirals close under the capital. Flat paint: colour and polish, no relief."""
+    U, V = np.meshgrid((np.arange(k) + .5) / k, (1 - (np.arange(tam) + .5) / tam) * HF); M = math.pi * .41; X = U * M; px = HF / tam
+    def poe(m, cor, rug=.44): q = np.zeros(T.cor.shape[:2], F32); q[:, :k] = np.clip(m, 0, 1); T.poe(esmalte(T, cor, rug, 21, .3, gasto=.12, sob='#5a2a22'), q * fu)
+    q = lambda a, b: np.clip(np.minimum(V - a, b - V) / px + .5, 0, 1)
+    y0, h, n = 2.16, .30, 12; poe(q(y0 - .055, y0 + h + .055), K['azul']); [poe(q(a, b), c) for a, b, c in ((y0 - .055, y0 - .022, K['creme']), (y0 + h + .022, y0 + h + .055, K['creme']), (y0 - .070, y0 - .055, '#1d1918'), (y0 + h + .055, y0 + h + .070, '#1d1918'))]
+    for m, cor in ((1.0, K['creme']), (.80, K['ocre']), (.34, K['vermelho'])):
+        v = np.clip((V - y0) / h, 0, 1); d = np.abs((X / M * n) % 1 - .5) * M / n; w = .050 * m * np.sin(math.pi * np.clip(v / .985, 0, 1) ** .62) ** .8 * (v < .985) - .004 * (1 - m); poe(np.clip((w - d) / px + .5, 0, 1) * q(y0 + .006, y0 + h - .004), cor)
+    y1, h1 = 6.30, .26; poe(q(y1 - .05, y1 + h1 + .05), K['creme']); poe(q(y1 - .012, y1 + h1 + .012), K['azul']); [poe(q(a, a + .013), '#1d1918') for a in (y1 - .063, y1 + h1 + .050)]; H, ol, fo = espirais(256); nn = round(M / h1); i = np.clip(((1 - (V - y1) / h1) * 256).astype(int), 0, 255); j = ((X / M * nn % 1) * 256).astype(int) % 256; dn = q(y1, y1 + h1); poe(passo(.18, .42, H[i, j]) * dn, K['creme']); poe(passo(.2, .5, ol[i, j]) * dn, K['ocre']); poe(passo(.1, .4, fo[i, j]) * dn, K['vermelho'])
+
+
 @feito
 def coluna(tam=0):
     tam = tam or TAM or 2048; d, m, dens = assado('coluna', lambda: _coluna(tam)); k = int(round(FU * tam)); U, V = np.meshgrid((np.arange(k) + .5) / k * TAU, (1 - (np.arange(tam) + .5) / tam) * HF); m['P'][:, :k] = np.stack([.20 * np.cos(U), V, .20 * np.sin(U)], -1) + 5; T = t.Tela(m, dens)  # (the strip in a space that closes on itself round the shaft: half of it, twice)
@@ -179,10 +191,10 @@ def coluna(tam=0):
     o = 1 - co - fu
     for mk, c, r in (('verm', K['vermelho'], .46), ('azul', K['azul'], .46), ('creme', K['creme'], .5), ('preto', '#1d1918', .30)): T.poe(esmalte(T, c, r, 5, .5, gasto=.10, sob='#c9b48e' if mk != 'preto' else '#5a3a2a'), T.sob(T[mk] * o, ou))
     # the shaft: red over the wood, long checks closed by the years, its foot rubbed by those who pass
-    v = esmalte(T, K['vermelho'], .40, 7, .4, gasto=.0); fe = np.abs(t.ruido(P, .055, 9, 2, estica=((0, 1, 0), 22)) - .5); fe = passo(.012, .003, fe) * passo(.46, .60, t.ruido(P, .5, 10, 2)); alt = P[..., 1] - 5; tom = t.ruido(P, .9, 12, 3, estica=((0, 1, 0), 3)); c = np.asarray(v[0]) * F32([.66, .55, .58]) * (1 + (tom[..., None] - .5) * F32([.55, .8, .8])) * (1 - .10 * passo(.45, .7, t.ruido(P, .045, 15, 3, estica=((0, 1, 0), 30)))[..., None]) * (1 - .62 * fe[..., None]); us = passo(1.5, .1, alt) * passo(.50, .68, t.ruido(P, .10, 13, 4)); c = t.mist(c, t.lin('#7c4a35'), us * .45); T.poe((c, v[1] + .20 * fe + .12 * us + .16 * (t.ruido(P, .06, 16, 3, estica=((0, 1, 0), 14)) - .5), 0.0, v[3] - fe * F32(.0012)), fu)
+    v = esmalte(T, K['vermelho'], .40, 7, .4, gasto=.0); fe = np.abs(t.ruido(P, .055, 9, 2, estica=((0, 1, 0), 22)) - .5); fe = passo(.012, .003, fe) * passo(.46, .60, t.ruido(P, .5, 10, 2)); alt = P[..., 1] - 5; tom = t.ruido(P, .9, 12, 3, estica=((0, 1, 0), 3)); c = np.asarray(v[0]) * F32([.66, .55, .58]) * (1 + (tom[..., None] - .5) * F32([.55, .8, .8])) * (1 - .10 * passo(.45, .7, t.ruido(P, .045, 15, 3, estica=((0, 1, 0), 30)))[..., None]) * (1 - .62 * fe[..., None]); us = passo(1.5, .1, alt) * passo(.50, .68, t.ruido(P, .10, 13, 4)); c = t.mist(c, t.lin('#7c4a35'), us * .45); T.poe((c, v[1] + .20 * fe + .12 * us + .16 * (t.ruido(P, .06, 16, 3, estica=((0, 1, 0), 14)) - .5), 0.0, v[3] - fe * F32(.0012)), fu); cintas(T, fu, k, tam)
     T.suja('#2a1d16', .75, .12, np.where(ou > .5, .25, 1)); T.gasta(.35, 1.12, mask=1 - co); T.poe(t.ouro(T, rug=.30, falha=.03), ou); tex = T.fim(ao=.95)
     def fmod(rows, sg): a = f.junta(*[fuste_leve(rows, sg).move(M) for M in f.giros(2)]); a.uv = a.uv * [(FU - 2 * BEIRA) / (math.pi * .4), 1 / HF] + [BEIRA, 0]; a.V[:, 1] /= HF; a.N = nrm(a.N * [1, HF, 1]); return a.V, a.N, a.uv, a.tri()
-    guarda('coluna', dict(coluna=dict(t=tex)), {'coluna-base': f.lods(d['base']), 'coluna-fuste': [fmod(LINHAS, 28), fmod((0, 6.9), 10)], 'coluna-capitel': f.lods(d['cap']), 'pilar-cones': f.lods(d['pil'])})
+    guarda('coluna', dict(coluna=dict(t=tex)), {'coluna-base': f.lods(d['base']), 'coluna-fuste': [fmod(LINHAS, LADOS), fmod((0, 6.9), 10)], 'coluna-capitel': f.lods(d['cap']), 'pilar-cones': f.lods(d['pil'])})
 
 
 

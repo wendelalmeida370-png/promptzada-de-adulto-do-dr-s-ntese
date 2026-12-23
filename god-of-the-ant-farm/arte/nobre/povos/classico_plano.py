@@ -170,8 +170,8 @@ def rochas(T, x0, x1, topo, base, seed=1, passo=.55, cores=None, OU=None):
 
 def grifo(T, OU, x, y, k, vira=False):
     """The griffin of the hall, seated and wingless: a lion's body, the neck an eagle's in blue plumage with the spiral on the shoulder, a
-    collar of flowers, the peacock's crest that falls behind. OU: a second sheet, for what is gold. 2.9 high, looking to +x."""
-    PELO, SOMBRA, LUZ, L2 = '#f1e2c0', '#c99a5c', '#fff8e6', '#5a3a26'
+    collar of flowers, five short plumes that lie back from the crown. OU: a second sheet, for what is gold. 2.9 high, looking to +x."""
+    PELO, SOMBRA, LUZ, L2 = '#e2cfa4', '#b98a50', '#f8ecce', '#5a3a26'
     for S in (T, OU): S.c.save(); S.c.translate(x, y); S.c.scale(-k if vira else k, k)
     sm = lambda p, m=9: curva(p, m)
     def pata(S, ox, cor, L=.40):  # (a paw flat on the ground, its toes and claws; ox: its heel)
@@ -202,10 +202,10 @@ def grifo(T, OU, x, y, k, vira=False):
     E = np.vstack([sm([(.66, .74), (.69, 1.00), (.665, 1.22)], 8)[:-1], mo.espiral(.45, 1.30, .215, .03, -.30, 2.2, 90)]); T.l(E, [.012, .050, .056, .052, .044], T.linha); T.l(E, [.004, .032, .038, .034, .026], AZUL); OU.d(.45, 1.30, .034, OURO, None)
     # the crest: plumes from the crown that rise and fall back over the neck, each opening in its eye, the last ones curled
     topo = np.array([.36, 2.72])
-    for i in (8, 0, 7, 1, 6, 2, 5, 3, 4):
-        q = i / 8; a = 1.42 + 1.42 * q; L = 1.02 - .12 * abs(q - .55) - .22 * (q < .1); cai = .62 + .35 * q; n = 30; t = np.linspace(0, 1, n); an = a + cai * t ** 1.5; P = np.stack([topo[0] - .13 * q + np.cumsum(np.cos(an)) * L / n, topo[1] - .10 * q + np.cumsum(np.sin(an)) * L / n], 1); u = P[-1] - P[-3]; u /= hypot(*u); g = atan2(u[1], u[0])
+    for i in (4, 0, 3, 1, 2):
+        q = i / 4; a = 1.72 + 1.02 * q; L = .66 - .10 * abs(q - .5); cai = .78 + .30 * q; n = 26; t = np.linspace(0, 1, n); an = a + cai * t ** 1.5; P = np.stack([topo[0] - .13 * q + np.cumsum(np.cos(an)) * L / n, topo[1] - .10 * q + np.cumsum(np.sin(an)) * L / n], 1); u = P[-1] - P[-3]; u /= hypot(*u); g = atan2(u[1], u[0])
         for j in range(6, n - 1):  # (the vane: loose barbs, longer toward the eye)
-            tt = P[j + 1 if j < n - 1 else j] - P[j]; tt /= hypot(*tt); nn = np.array([-tt[1], tt[0]]); k_ = .012 + .042 * (j / n) ** 1.6
+            tt = P[j + 1 if j < n - 1 else j] - P[j]; tt /= hypot(*tt); nn = np.array([-tt[1], tt[0]]); k_ = .014 + .050 * (j / n) ** 1.4
             for sg in (1, -1): T.l(curva([P[j], P[j] + nn * sg * k_ * .7 + tt * k_ * .5, P[j] + nn * sg * k_ + tt * k_ * 1.5], 4), [.010, .009, .002], ('#1f4358', '#2e6c8e', '#5f95a8')[(j + i) % 3])
         T.l(P, [.024, .018, .012], T.linha); T.l(P, [.012, .008, .004], '#a9c9d2'); c = P[-1] + u * .055
         for A, B, d, cr in ((.115, .070, .0, '#1f4358'), (.092, .054, -.006, OCRE), (.066, .040, -.012, VERM), (.040, .026, -.018, '#1f4358')): T.f(mo.poe(curva([(-A, 0), (-A * .3, B * .9), (A * .55, B), (A, 0), (A * .55, -B), (-A * .3, -B * .9)], 6, True), c[0] + u[0] * d, c[1] + u[1] * d, g), cr, cr == '#1f4358' and A > .1, .007)
@@ -222,15 +222,17 @@ def grifo(T, OU, x, y, k, vira=False):
     for q in (.050, -.050): T.l(colar[4:-4] + [0, q], .011, VERM)
     for i in range(13): T.f(curva(em((i + .5) / 13) + np.array([(-.020, -.068), (0, -.155), (.020, -.068)]), 6, True), AZUL if i % 2 else OCRE, True, .006)
     with T.em(.42 - .42 * .90, 2.56 - 2.40 * .90, .90), OU.em(.42 - .42 * .90, 2.56 - 2.40 * .90, .90):
-        cab = np.vstack([sm([(.60, 2.20), (.46, 2.14), (.28, 2.19), (.15, 2.36), (.17, 2.54), (.33, 2.645), (.52, 2.63), (.66, 2.555)], 9), sm([(.68, 2.46), (.645, 2.36)], 4)]); T.f(cab, CREME, True, .011)
+        cab = np.vstack([sm([(.60, 2.20), (.46, 2.14), (.28, 2.19), (.15, 2.36), (.17, 2.54), (.33, 2.645), (.52, 2.63), (.66, 2.555)], 9), sm([(.68, 2.46), (.645, 2.36)], 4)]); T.f(cab, '#eadbb6', True, .011)
         with T.corte(cab):
             T.lava(sm([(.12, 2.3), (.28, 2.16), (.48, 2.08), (.60, 2.14), (.40, 2.26)], 7), SOMBRA, .7, .03); T.lava(sm([(.30, 2.62), (.50, 2.62), (.66, 2.54), (.50, 2.56)], 6), LUZ, .9, .02)
             for i in range(16): a, r_ = 2.6 + (i % 8) * .27, .16 + .075 * (i // 8); c = np.array([.44 + cos(a) * r_, 2.42 + sin(a) * r_]); T.l([c, c + np.array([cos(a - .5), sin(a - .5)]) * .055], [.013, .003], SOMBRA)
-        # (the beak: a hook over the lower half, the mouth's line, the cere)
-        T.f(np.vstack([sm([(.62, 2.315), (.70, 2.30), (.79, 2.262), (.845, 2.225)], 6), sm([(.80, 2.205), (.72, 2.215), (.61, 2.25)], 6)]), '#b8782c', True)
-        T.f(np.vstack([sm([(.60, 2.545), (.74, 2.545), (.86, 2.485), (.935, 2.375), (.945, 2.24), (.905, 2.165)], 9), sm([(.895, 2.245), (.845, 2.30), (.76, 2.325), (.63, 2.33)], 7)]), OCRE, True, .011); T.l(sm([(.68, 2.505), (.78, 2.500), (.86, 2.43), (.905, 2.32)], 7), [.004, .020, .004], '#f3d38c'); T.f(poe_oval(.725, 2.445, .024, .010, .3), PRETO, None); T.f(np.vstack([sm([(.55, 2.612), (.64, 2.585), (.735, 2.548)], 5), sm([(.70, 2.50), (.672, 2.44), (.70, 2.36), (.735, 2.325)], 6), sm([(.655, 2.318), (.60, 2.335), (.632, 2.40), (.62, 2.48)], 6)]), '#c0653a', True)
-        T.f(curva([(.40, 2.445), (.47, 2.488), (.56, 2.462), (.600, 2.405), (.535, 2.385), (.455, 2.400)], 6, True), '#fff8e6', True, .011); T.d(.520, 2.436, .032, PRETO); T.d(.531, 2.447, .009, '#fff8e6'); T.f(np.vstack([sm([(.27, 2.505), (.42, 2.575), (.56, 2.555), (.655, 2.455)], 7), sm([(.655, 2.455), (.56, 2.500), (.43, 2.525), (.27, 2.505)], 7)]), '#8a5a34', True, .010); T.l(sm([(.40, 2.44), (.33, 2.40), (.29, 2.33)], 5), [.012, .010, .003])
-        T.l(sm([(.60, 2.33), (.50, 2.29), (.40, 2.21)], 6), [.010, .012, .003], VERM)
+        # (the beak: an eagle's — long and heavy, of bone, its hook dark —, the cere, the brow that hangs over the long eye)
+        OSSO, PONTA = '#ead9b0', '#4a3a30'; baixo = np.vstack([sm([(.60, 2.315), (.72, 2.308), (.84, 2.288), (.905, 2.262)], 6), sm([(.86, 2.222), (.74, 2.208), (.60, 2.245)], 6)]); T.f(baixo, '#c9b184', True)
+        cima = np.vstack([sm([(.58, 2.520), (.72, 2.520), (.88, 2.482), (1.00, 2.395), (1.035, 2.270), (1.010, 2.165)], 9), sm([(.985, 2.250), (.92, 2.303), (.80, 2.325), (.61, 2.330)], 7)]); T.f(cima, OSSO, True, .011)
+        with T.corte(cima): T.lava(sm([(.93, 2.50), (.97, 2.36), (.96, 2.10), (1.08, 2.10), (1.08, 2.45)], 6), PONTA, .92, .022); T.l(sm([(.66, 2.488), (.80, 2.484), (.90, 2.44)], 7), [.004, .018, .004], '#fbf0d2'); T.lava([(.62, 2.33), (.95, 2.30), (.95, 2.345), (.62, 2.372)], SOMBRA, .6, .015)
+        T.f(poe_oval(.735, 2.436, .026, .010, .2), PRETO, None); T.f(np.vstack([sm([(.55, 2.585), (.62, 2.560), (.690, 2.522)], 5), sm([(.672, 2.47), (.655, 2.42), (.675, 2.36), (.690, 2.326)], 6), sm([(.640, 2.318), (.595, 2.330), (.622, 2.40), (.610, 2.47)], 6)]), '#b08a56', True)
+        T.f(curva([(.385, 2.418), (.455, 2.452), (.545, 2.440), (.602, 2.392), (.530, 2.376), (.450, 2.386)], 6, True), '#f3dfa8', True, .010); T.d(.522, 2.414, .027, PRETO); T.d(.530, 2.423, .007, '#fff8e6'); T.f(np.vstack([sm([(.27, 2.490), (.42, 2.555), (.57, 2.530), (.668, 2.420)], 7), sm([(.668, 2.420), (.575, 2.452), (.44, 2.478), (.27, 2.490)], 7)]), '#5a3a26', True, .010); T.l(sm([(.385, 2.415), (.32, 2.38), (.28, 2.31)], 5), [.012, .010, .003])
+        T.l(sm([(.61, 2.322), (.52, 2.29), (.42, 2.22)], 6), [.010, .012, .003], '#7a4a2c')
         T.f(np.vstack([sm([(.25, 2.585), (.13, 2.70), (.12, 2.87)], 6), sm([(.12, 2.87), (.25, 2.78), (.345, 2.635)], 6)]), PELO, True); T.l(sm([(.25, 2.63), (.18, 2.72), (.14, 2.82)], 4), [.022, .018, .004], '#c0654a')
     for S in (T, OU): S.c.restore()
 
@@ -253,7 +255,7 @@ def lirios(P):
             s = 20 * vira; touceira(T, .42, .30, 1.75 - .2 * vira, 3, CREME, seed=3 + s); papiro(T, 1.02 - .1 * vira, .34, 1.30 + .2 * vira, 3, 4 + s); touceira(T, 3.20, .28, 1.50 - .25 * vira, 2 + vira, CREME, seed=8 + s)
             for x, y, k, g, v, a in (((.40, 3.02, .33, .30, False, -.1), (.30, 2.30, .28, -.95, False, .25)) if not vira else ((.34, 2.86, .33, .55, False, .1), (.42, 2.18, .27, -.15, False, -.2))): andorinha(T, x, y, k, g, v, a)
     T.assenta(ang=.9, seed=1); T = Tela(F, larg=.009); OU = Tela(F)
-    for vira in (False, True): grifo(T, OU, w - 1.42 if vira else 1.42, .33, .925, vira)
+    for vira in (False, True): grifo(T, OU, w - 1.42 if vira else 1.42, .33, .90, vira)
     T.assenta(vario=.11, ang=1.1, seed=2); oira(F, OU); T = Tela(F)
     rochas(T, 0, w, .40, 0, 21); T.assenta(ang=.2, seed=3); T = Tela(F)
     for vira in (False, True):
@@ -426,35 +428,35 @@ def jardim(P):
 
 
 def quadros(P):
-    """The painted floor: eight painted squares, no two alike, chequered with eight of plain polished gypsum, between red lines."""
-    L, u = 2.4, .6; F = Mural(L, L, 1024 / L, CREME, 1, 71, True, True, W=1024, H=1024); F.alma = np.broadcast_to(lin(hexa('#d6c8ab')), F.c.shape).astype(np.float32); T = Tela(F, larg=.006); A, C, V, O, B = '#4a86a2', '#eee0c2', '#b04a34', '#dcab52', '#a9c3c4'; q = u / 2
+    """The painted floor of the throne's hall: in two worn tones, six squares of what the sea and the loom give — scales, the net, starfish, fish in pairs —, chequered with
+    plain slabs of veined gypsum; the red only in the lines between."""
+    L, u = 2.4, .6; F = Mural(L, L, 1024 / L, CREME, 1, 71, True, True, W=1024, H=1024); F.alma = np.broadcast_to(lin(hexa('#d6c8ab')), F.c.shape).astype(np.float32); T = Tela(F, larg=.005); A, B, C, O, V = '#86a3a8', '#a9bab6', '#e4d7ba', '#cfa766', '#9a4a34'; q = u / 2
     def caixa(c): T.f([(0, 0), (u, 0), (u, u), (0, u)], c, None)
-    def esp(): caixa(C); [T.d(q, q, q * k, c) for k, c in ((.90, A), (.78, C))]; T.l(mo.espiral(q, q, q * .70, .012, 0, 3.4, 160), .030, V)
-    def esc(): caixa(A); [T.f(curva([(x - .06, y), (x - .055, y - .045), (x, y - .078), (x + .055, y - .045), (x + .06, y)], 6), (C, B)[(j + i) % 2], True) for j in range(8, -1, -1) for i in range(-1, 6) for x, y in ((i * .12 + .06 * (j % 2), .075 * j + .06),)]
-    def zig(): caixa(C); [T.l([(i * .075 - .075, j * .12 + (.05 if i % 2 else -.02)) for i in range(11)], .038, (V, A, O)[j % 3]) for j in range(6)]
-    def xad(): caixa(C); [T.f([(i * .1, j * .1), (i * .1 + .1, j * .1), (i * .1 + .1, j * .1 + .1), (i * .1, j * .1 + .1)], (O, V)[(i // 2 + j // 2) % 2], None) for i in range(6) for j in range(6) if (i + j) % 2]
-    def ond(): caixa(B); [T.l(np.stack([np.linspace(-.02, .62, 60), j * .075 + .022 * np.sin(np.linspace(-.02, .62, 60) * tau / .2 + j % 2 * pi)], 1), .022, (C, A)[j % 2]) for j in range(10)]
-    def red(): caixa(V); [T.f([(x, y - .066), (x + .066, y), (x, y + .066), (x - .066, y)], C, None) and T.d(x, y, .020, A) for i in range(5) for j in range(5) for x, y in ((i * .15, j * .15), (i * .15 + .075, j * .15 + .075))]
-    def ros(): caixa(O); T.d(q, q, .265, V); [T.f(curva([(.05, 0), (.13, -.052), (.225, -.045), (.245, 0), (.225, .045), (.13, .052)], 6, True) @ np.array([[cos(a), sin(a)], [-sin(a), cos(a)]]) + [q, q], C, True) for a in np.linspace(0, tau, 11)[:-1]]; T.d(q, q, .055, A, True); T.d(q, q, .020, C)
-    def qua(): [T.f([(k, k), (u - k, k), (u - k, u - k), (k, u - k)], c, None) for k, c in ((0, C), (.045, A), (.090, C), (.135, V), (.180, C), (.225, O))]
-    def dia(): caixa(C); [T.f([(i * .1, 0), (i * .1 + .05, 0), (i * .1 + .65, .6), (i * .1 + .60, .6)], (A, V)[i % 2], None) for i in range(-7, 7)]
-    def ped(): caixa('#c9c2b0'); r = np.random.default_rng(4); [T.l(np.stack([np.linspace(-.05, .65, 40), y + .10 * np.sin(np.linspace(0, 5, 40) + y * 7) + .02 * np.sin(np.linspace(0, 23, 40) + y * 40)], 1), [.004, .020 * r.uniform(.6, 1.6), .012, .004], c) for y, c in zip(np.linspace(-.08, .68, 13), (V, '#8d8a84', C, '#8d8a84', A, C) * 3)]
-    def pon(): caixa(A); [T.d(i * .1 + .05, j * .1 + .05, .032, C) and T.d(i * .1 + .05, j * .1 + .05, .013, V) for i in range(6) for j in range(6)]
-    def che(): caixa(O); [T.l([(-.02, j * .12 - .10), (q, j * .12 + .10), (.62, j * .12 - .10)], .042, (C, V)[j % 2]) for j in range(7)]
-    def pei(): caixa(B); [T.l(curva([(x - .06, y + .01), (x, y - .015), (x + .06, y + .01)], 6), [.002, .008, .002], A) for x, y in ((.12, .30), (.46, .31), (.30, .53), (.10, .08), (.50, .07))]; peixe(T, .31, .42, .36, .06, A, False, C, O); peixe(T, .29, .18, .36, .06, V, True, C, O)
-    def tre(): caixa(C); [T.f(curva([(.0, 0), (.11, .13), (.215, .10), (.245, 0), (.215, -.10), (.11, -.13)], 8, True) @ np.array([[cos(a), sin(a)], [-sin(a), cos(a)]]) + [q, q], c, True) for a, c in zip(np.arange(4) * pi / 2 + pi / 4, (V, A, V, A))]; T.d(q, q, .07, O, True); [T.d(x, y, .045, O) for x in (0, u) for y in (0, u)]
-    def lir(): caixa(V); [T.l(fo, .012, '#5d7d55') for fo in (curva([(q, .04), (q + .01, .18), (q, .30)], 5), curva([(q, .05), (q - .07, .15), (q - .15, .20)], 5), curva([(q, .05), (q + .07, .15), (q + .15, .20)], 5))]; lirio(T, q, .29, .235, 0, C, O, seed=5); lirio(T, q - .15, .19, .16, .45, C, O, seed=6); lirio(T, q + .15, .19, .16, -.45, C, O, seed=7)
-    def qes(): caixa(C); [T.l(mo.espiral(x, y, .125, .012, a, 1.9 * g, 70), .026, c) for x, y, a, g, c in ((.15, .15, 0, 1, A), (.45, .15, pi, -1, V), (.15, .45, 0, -1, V), (.45, .45, pi, 1, A))]
-    def lis():  # (the plain ones: the slab's own clouds, a thin line inside it, a dot at each corner)
-        caixa('#ded0b4' if next(vez) % 2 else '#e6dabf'); r = np.random.default_rng(next(vez) + 90); [T.lava(curva([(x + .11 * cos(a) * g, y + .06 * sin(a) * g) for a, g in zip(np.linspace(0, tau, 9)[:-1], r.uniform(.6, 1.3, 8))], 5, True), '#c9b394', .30, .03) for x, y in r.uniform(.08, .52, (4, 2))]
-        T.l([(.075, .075), (u - .075, .075), (u - .075, u - .075), (.075, u - .075), (.075, .075)], .007, '#b9744f'); [T.d(x, y, .016, V) for x in (.075, u - .075) for y in (.075, u - .075)]
+    def escamas(c1, c2):  # (scales, each row over the one below)
+        caixa(c1)
+        for j in range(-1, 7):
+            for i in range(-1, 6): x, y = (i + .5 * (j % 2)) * .15, j * .10; S = curva([(x - .075, y + .06), (x - .071, y - .04), (x, y - .092), (x + .071, y - .04), (x + .075, y + .06)], 6); T.f(S, (c1, c2)[j % 2], '#5f7f88' if c1 != O else '#9a7238', .006); T.l(S[4:-4] * .68 + np.array([x, y]) * .32, [.002, .006, .002], C)
+    def rede(c1, c2):
+        caixa(C)
+        for i in range(-1, 5):
+            for j in range(-1, 5):
+                for k, (x, y) in enumerate(((i * .15, j * .15), (i * .15 + .075, j * .15 + .075))): [T.f([(x, y - .066 * m), (x + .066 * m, y), (x, y + .066 * m), (x - .066 * m, y)], cr, None) for m, cr in ((1, (c1, c2)[k]), (.56, C), (.34, (c1, c2)[k]))]
+    def mar_(): caixa(B); [T.l(curva([(x - .07, y + .012), (x - .03, y - .016), (x + .02, y - .016), (x + .07, y + .012)], 6), [.002, .007, .002], '#dfe0cf') for j in range(9) for i in range(-1, 5) for x, y in ((i * .16 + .08 * (j % 2), j * .072 + .01),)]
+    def peixes(): mar_(); peixe(T, .31, .40, .33, .06, '#5f8794', False, C, O); peixe(T, .29, .19, .33, .06, O, True, C, '#5f8794')
+    def estrelas():
+        mar_()
+        for x, y, k, g in ((.22, .36, .15, .2), (.43, .19, .105, .9)): a = np.linspace(0, tau, 11)[:-1] + g; T.f(curva(np.stack([np.cos(a), np.sin(a)], 1) * np.where(np.arange(10) % 2, .42, 1)[:, None] * k + [x, y], 5, True), O, True); [T.d(x + cos(b) * k * m, y + sin(b) * k * m, k * .055, C) for b in a[::2] for m in (.28, .5, .7)]
+    def lis():  # (the plain ones: the slab's own clouds and veins, two thin lines inside it)
+        k = next(vez); caixa(('#d6cab0', '#ded3ba', '#cfc4ac')[k % 3]); r = np.random.default_rng(k + 90); [T.lava(curva([(x + .13 * cos(a) * g, y + .05 * sin(a) * g) for a, g in zip(np.linspace(0, tau, 9)[:-1], r.uniform(.6, 1.3, 8))], 5, True), ('#b9ab90', '#efe6d2')[i % 2], .42, .03) for i, (x, y) in enumerate(r.uniform(.05, .55, (7, 2)))]
+        for _ in range(4): a = r.uniform(.3, 1.1); c = r.uniform(.1, .5, 2); t = np.linspace(-.5, .5, 16); T.l(np.stack([c[0] + t * cos(a), c[1] + t * sin(a) + np.cumsum(r.normal(0, .010, 16))], 1), [.001, .0045, .002, .004, .001], '#a39678', .8)
+        [T.l([(d, d), (u - d, d), (u - d, u - d), (d, u - d), (d, d)], w_, c) for d, w_, c in ((.060, .007, V), (.082, .004, '#7f8d86'))]
     vez = itertools.count()
-    for i, linha in enumerate(((esp, lis, pei, lis), (lis, qua, lis, tre), (ros, lis, qes, lis), (lis, lir, lis, ond))):
+    for i, linha in enumerate(((lambda: escamas(A, B), lis, peixes, lis), (lis, lambda: rede(O, C), lis, lambda: escamas(O, '#dcc08a')), (estrelas, lis, lambda: rede(A, B), lis), (lis, lambda: escamas(B, A), lis, peixes))):
         for j, d in enumerate(linha):
             with T.em(j * u, i * u), T.corte([(0, 0), (u, 0), (u, u), (0, u)]): d()
-    for k in range(5): [T.l([a, b], w, c) for a, b in (((-.1, k * u), (L + .1, k * u)), ((k * u, -.1), (k * u, L + .1))) for w, c in ((.046, C), )]
-    for k in range(5): [T.l([a, b], .020, '#8f3324') for a, b in (((-.1, k * u), (L + .1, k * u)), ((k * u, -.1), (k * u, L + .1)))]
-    T.assenta(vario=.12, treme=0, ang=.4, seed=1); F.tempo(.25, .12, .0, .5); F.z *= .4; F.r = np.clip(F.r - .32, .30, 1); P.tile('quadros', 'quadros', (L, L)); return F.assa(raios=(.004, .012))
+    for w_, c in ((.036, C), (.014, V)):
+        for k in range(5): [T.l([a, b], w_, c) for a, b in (((-.1, k * u), (L + .1, k * u)), ((k * u, -.1), (k * u, L + .1)))]
+    T.assenta(vario=.14, treme=0, ang=.4, seed=1); F.tempo(.34, .16, .0, .6); F.z *= .4; F.r = np.clip(F.r - .32, .30, 1); P.tile('quadros', 'quadros', (L, L)); return F.assa(raios=(.004, .012))
 
 
 def teto_espiral(P):
@@ -863,8 +865,8 @@ def golfinhos(P):
 
 
 FAZ = {'lirios': lirios, 'procissao': procissao, 'procissao-2': volta, 'palmeira': palmeira, 'polvo': polvo, 'golfinhos': golfinhos, 'baixas': baixas, 'altas': altas, 'gesso': gesso, 'ortostato': ortostato, 'ondas-fresco': ondas_fresco, 'jardim': jardim, 'quadros': quadros, 'teto-espiral': teto_espiral}
-w_, j_ = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q)); mural_ = dict(heroi=1, a=w_(78), n=w_(72), o=w_(40)); faixa_ = dict(a=w_(70), n=w_(50), o=w_(36)); pedra_ = dict(a=w_(84), n=w_(66), o=w_(50))
-GUARDA = {'lirios': mural_, 'procissao': mural_, 'procissao-2': mural_, 'palmeira': dict(mural_, a=w_(70)), 'polvo': mural_, 'golfinhos': mural_, 'baixas': dict(faixa_, heroi=1), 'altas': dict(faixa_, heroi=1), 'gesso': pedra_, 'ortostato': pedra_, 'ondas-fresco': pedra_, 'jardim': dict(mural_, heroi=0), 'quadros': pedra_, 'teto-espiral': faixa_}
+w_, j_ = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q)); mural_ = dict(heroi=1, a=w_(64), n=w_(62), o=w_(30)); faixa_ = dict(a=w_(66), n=w_(44), o=w_(30)); pedra_ = dict(a=w_(84), n=w_(66), o=w_(50))
+GUARDA = {'lirios': mural_, 'procissao': mural_, 'procissao-2': mural_, 'palmeira': dict(mural_, a=w_(62)), 'polvo': mural_, 'golfinhos': mural_, 'baixas': dict(faixa_, heroi=1), 'altas': dict(faixa_, heroi=1), 'gesso': pedra_, 'ortostato': pedra_, 'ondas-fresco': pedra_, 'jardim': dict(mural_, heroi=0), 'quadros': pedra_, 'teto-espiral': dict(faixa_, n=w_(42), o=w_(28))}
 
 if __name__ == '__main__':
     if MEIO:                                             # (a quick look at half the size: nothing kept)

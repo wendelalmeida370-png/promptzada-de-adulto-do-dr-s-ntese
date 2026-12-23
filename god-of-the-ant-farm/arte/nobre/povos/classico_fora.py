@@ -318,14 +318,14 @@ def monta(P):
         if k in d: x, y, w, h = LUG[n]; g = np.s_[y:y + h, x:x + w]; A[g], N[g], O[g] = d[k]['mapa']
     P.tex('fora', *leves(A, N, O), heroi=True, q=dict(a=60, n=33, o=26), leve=True)
     for k, q in d.items():
-        for n, l in q.get('modelos', {}).items(): P.modelo(n, q.get('set', 'touro' if k == 'touro' else 'fora'), l)
+        for n, l in q.get('modelos', {}).items(): P.modelo({'escudo-oito': 'escudo-fora'}.get(n, n), q.get('set', 'touro-alado' if k == 'touro' else 'fora'), l)  # (one name, one piece in a people's files: the hall has its own bull and its own shield, L-2577)
         for n, (uv, m) in q.get('murais', {}).items(): P.mural(n, 'fora', uv, m)
     if 'faixas' in d:
         P.tex('faixa-fora', *leves(*d['faixas']['mapa']), heroi=True, q=dict(a=68, n=40, o=28), leve=True)
         for n, (a, b, h) in d['faixas']['trims'].items(): P.trim(n, 'faixa-fora', (a, b), h, L)
     for n, q, m in (('reboco', dict(a=92, n=82, o=60), (2.4, 2.4)), ('pedra', dict(a=62, n=30, o=26), (3.2, 1.5)), ('gesso', dict(a=90, n=78, o=60), (1.6, 1.6))):
         if n in d: P.tex(n + '-fora', *leves(*d[n]['mapa']), q=q, leve=True); P.tile(n + '-fora', n + '-fora', m)
-    if 'touro' in d: m = d['touro']['mapa']; P.tex('touro', *leves(*m, .9, 1.6), heroi=True, q=dict(a=43, n=24, o=20), leve=True)
+    if 'touro' in d: m = d['touro']['mapa']; P.tex('touro-alado', *leves(*m, .9, 1.6), heroi=True, q=dict(a=36, n=20, o=16), leve=True)
 
 
 if __name__ == '__main__':

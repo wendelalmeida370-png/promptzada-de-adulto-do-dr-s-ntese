@@ -85,7 +85,7 @@
 
     // ---- the flight: treads of gypsum, a running wave on every riser; at its sides the bowls of fire
     for (const d of F.degraus) { K.bloco([d.x0, d.y - 0.24, d.z0, d.x1, d.y - 0.045, d.z1 - 0.03], { trim: 'degrau', faces: 'Z' }); K.bloco([d.x0, 0.01, d.z0 - 0.02, d.x1, d.y - 0.045, d.z1 - 0.03], { tile: 'pedra-fora', faces: 'xX' }); K.bloco([d.x0, d.y - 0.05, d.z0 - 0.045, d.x1, d.y + 0.012, d.z1], { tile: 'gesso-fora', faces: longe ? 'ZY' : 'xXZYy' }); }
-    const bacia = (x, y, z, k, l) => { if (T('modelo', 'braseiro') && !longe) { K.modelo('braseiro', { p: [x, y, z], k, corte: 'trama', lod: l }); K.fogo([x, y + 1.02 * k, z], { r: 0.30 * k, alto: 0.95 * k }); return; } K.torno(vezes([[0.20, 0], [0.10, 0.10], [0.10, 0.45], [0.30, 0.66], [0.37, 1.00], [0.33, 1.0], [0.02, 0.86]], k), { p: [x, y, z], tile: 'reboco-fora', cor: BRONZE, n: 24 }); K.fogo([x, y + 1.02 * k, z], { r: 0.30 * k, alto: 0.95 * k }); };
+    const bacia = (x, y, z, k, l) => { if (T('modelo', 'braseiro') && !longe && F.tem('bronze')) { K.modelo('braseiro', { p: [x, y, z], k, corte: 'trama', lod: l }); K.fogo([x, y + 1.02 * k, z], { r: 0.30 * k, alto: 0.95 * k }); return; } K.torno(vezes([[0.20, 0], [0.10, 0.10], [0.10, 0.45], [0.30, 0.66], [0.37, 1.00], [0.33, 1.0], [0.02, 0.86]], k), { p: [x, y, z], tile: 'reboco-fora', cor: F.tem('bronze') ? BRONZE : '#5a4a40', n: 24 }); K.fogo([x, y + 1.02 * k, z], { r: 0.30 * k, alto: 0.95 * k }); };
     if (L) for (const s of [-1, 1]) { const w = 0.62, x = s > 0 ? L.x1 + w + 0.08 : L.x0 - w - 0.08, z0 = L.z0 + 0.03, z1 = Math.min(L.z1 - 0.04, z0 + 1.45), h = Math.max(0.62, L.h * 0.86), b = (a, y0, y1, o) => K.bloco([x - w - a, y0, z0, x + w + a, y1, z1 + a], o); b(0.05, 0.01, 0.13, { tile: 'pedra-fora', faces: 'xXZY' }); b(0, 0.12, h - 0.11, { trim: 'meias-fora', faces: 'xXZ' }); b(0.05, h - 0.12, h, { tile: 'gesso-fora', faces: 'xXZYy' }); bacia(x, h, (z0 + z1) / 2, 1.22, lod); }
 
     // ---- before the podium, where nobody walks: the double axes on their poles, the jars
@@ -102,10 +102,10 @@
     K.linha('rodape', { lados: paredes, y: 0, h: 0.24, sai: 0.09, corte: 'trama' }); K.linha('espiral', { lados: paredes, y: 1.34, h: 0.30, sai: 0.075, corte: 'trama' }); K.linha('moldura', { lados: paredes, y: yB - 0.10, h: 0.12, sai: 0.07, corte: 'trama', sem: porta ? { 'cela-frente': [{ u0: u0 - 0.2, u1: u1 + 0.2, y0: 0, y1: yB }] } : undefined }); K.linha(nome, { lados: paredes, y: yB, h: hTop, sai: 0.05, corte: 'trama' });
     // (a stretch of painted wall from u0 to u1, y0 to y1: the rolling country, or a mural of its own size; `de`: where the country's 3.5 m begin; at: the mural's left edge)
     const pinta = (W, a, b, y0, y1, o) => { if (b - a < 0.03 || y1 - y0 < 0.03) return; const w = 7 * kM, h = 3.8 * kM, m = o.mural; K.superficie({ [m ? 'mural' : 'tile']: m || 'ondas-fresco', corte: 'trama', nu: 2, nv: 2, f: (u, v) => ponto(W, a + (b - a) * u, y0 + (y1 - y0) * v, 0.02), uv: (u, v) => [(a + (b - a) * u - o.at) / (m ? w : w / 2), Math.min(0.998, (y0 + (y1 - y0) * v - yA) / h)], sh: (u, v) => 1 - 0.22 * Math.exp(-(1 - v) * (y1 - y0) / 0.4) }); };
-    const MUR = { 'cela-fundo': 'lirios', 'cela-esq': 'procissao', 'cela-dir': 'procissao' }; for (const k of paredes) { const W = F.lados[k], l = W.len / 2;
+    const MUR = { 'cela-fundo': 'lirios', 'cela-esq': 'procissao', 'cela-dir': 'procissao-2' }; for (const k of paredes) { const W = F.lados[k], l = W.len / 2;
       if (k === 'cela-frente' && porta) { const c = 3.5 * kM; for (const s of [-1, 1]) { const a = s < 0 ? -l : u1, b = s < 0 ? u0 : l, r = b - a, cabe = r > 2.12 * kM, d = Math.min(c, r); // (either side of the door a griffin that looks at it, cut to the wall's width round the beast)
           if (!cabe) { pinta(W, a, b, yA, yM, { at: a }); continue; } const x = s < 0 ? Math.min(0.86 * kM, c - d) : Math.max(0, 2.64 * kM - d), at = s < 0 ? b - d - x : a - x - c; pinta(W, s < 0 ? b - d : a, s < 0 ? b : a + d, yA, yM, { mural: 'lirios', at }); if (r > d + 0.03) pinta(W, s < 0 ? a : a + d, s < 0 ? b - d : b, yA, yM, { at }); } pinta(W, u0, u1, porta.y1 + wB - 0.02, yM, { at: 0 }); }
-      else { const m = MUR[k], w = 3.5 * kM; if (m && W.len > 7 * kM - 0.02) { pinta(W, -w, w, yA, yM, { mural: m, at: -w }); pinta(W, -l, -w, yA, yM, { at: -w }); pinta(W, w, l, yA, yM, { at: -w }); } else pinta(W, -l, l, yA, yM, { at: -l }); }
+      else { const m = MUR[k], w = 3.5 * kM; if (m && W.len > 7 * kM - 0.02) { pinta(W, -w, w, yA, yM, { mural: m, at: -w }); if (l - w > 0.9 && !W.vaos.length) { const c = Math.min(3.5 * kM, l - w); pinta(W, -w - c, -w, yA, yM, { mural: 'lirios', at: -w - c }); pinta(W, w, w + c, yA, yM, { mural: 'lirios', at: w + c - 7 * kM }); pinta(W, -l, -w - c, yA, yM, { at: -w }); pinta(W, w + c, l, yA, yM, { at: -w }); } else { pinta(W, -l, -w, yA, yM, { at: -w }); pinta(W, w, l, yA, yM, { at: -w }); } } else pinta(W, -l, l, yA, yM, { at: -l }); }
       if (yB - 0.08 - yM > 0.05) K.parede(k, { de: yM, ate: yB - 0.08, tile: 'gesso', cor: CREME, sai: 0.02, corte: 'trama' }); }
 
     // ---- over the walk: the red beam's inner face, the ceiling of spirals
@@ -130,10 +130,50 @@
     // ---- the precinct: its wall, the altars, the ladies on their pedestals, the cypresses in their jars
     for (const q of F.parapeitos) muro(F, K, q);
     for (const it of F.itens) {
-      if (it.kind === 'altar') { K.toma(it); altar(K, it.x, it.y, it.z, 0.40, 0.80, { longe }); const k = 0.62; K.torno(vezes([[0.26, 0], [0.24, 0.06], [0.14, 0.12], [0.14, 0.20], [0.40, 0.30], [0.60, 0.48], [0.64, 0.62], [0.70, 0.64], [0.70, 0.69], [0.60, 0.69], [0.48, 0.52], [0.02, 0.44]], k), { p: [it.x, it.y + 0.80, it.z], tile: 'reboco-fora', cor: F.tem('bronze') ? BRONZE : '#5a4a40', n: 30 }); K.fogo([it.x, it.y + 0.80 + 0.58 * k, it.z], { r: 0.30, alto: 0.78 }); }
+      if (it.kind === 'altar') { K.toma(it); altar(K, it.x, it.y, it.z, 0.40, 0.80, { longe }); if (!longe && F.tem('bronze') && T('modelo', 'braseiro')) { const k = 0.82; K.modelo('braseiro', { p: [it.x, it.y + 0.79, it.z], k, corte: 'trama', lod: 0 }); K.fogo([it.x, it.y + 0.79 + 1.02 * k, it.z], { r: 0.30 * k, alto: 0.95 * k }); continue; } const k = 0.62; K.torno(vezes([[0.26, 0], [0.24, 0.06], [0.14, 0.12], [0.14, 0.20], [0.40, 0.30], [0.60, 0.48], [0.64, 0.62], [0.70, 0.64], [0.70, 0.69], [0.60, 0.69], [0.48, 0.52], [0.02, 0.44]], k), { p: [it.x, it.y + 0.80, it.z], tile: 'reboco-fora', cor: F.tem('bronze') ? BRONZE : '#5a4a40', n: 30 }); K.fogo([it.x, it.y + 0.80 + 0.58 * k, it.z], { r: 0.30, alto: 0.78 }); }
       else if (it.kind === 'estatua') { const b = F.els.find(q => q.id === it.ids[0]), e = F.els.find(q => q.id === it.ids[1]); if (!b || b.k !== 'bloco') continue; K.toma(b); const q = (a, y0, y1, o) => K.bloco([b.x0 - a, y0, b.z0 - a, b.x1 + a, y1, b.z1 + a], o); q(0.06, b.y0, b.y0 + 0.14, { tile: 'pedra-fora', faces: 'xXzZY' }); q(-0.01, b.y0 + 0.14, b.y1 - 0.13, { trim: 'espiral-fora', faces: 'xXzZ' }); q(0.05, b.y1 - 0.14, b.y1, { tile: 'gesso-fora' }); if (e && T('modelo', 'estatua-senhora')) { K.toma(e); K.modelo('estatua-senhora', { p: [it.x, b.y1, it.z], ry: 0, corte: 'trama', lod: longe || it.z < 0 ? 1 : 0 }); } }
       else if (it.kind === 'cipreste') { const r = 0.45, m = { p: [it.x, it.y, it.z], n: 26 }; K.torno([[r * 0.72, 0], [r * 0.74, 0.04], [r * 0.90, 0.16]], Object.assign({ tile: 'reboco-fora', cor: BARRO }, m)); K.torno([[r * 0.90, 0.15], [r * 1.06, 0.60]], Object.assign({ trim: 'espiral-fora' }, m)); K.torno([[r * 1.06, 0.59], [r * 1.16, 0.62], [r * 1.16, 0.72], [r * 0.92, 0.72], [r * 0.82, 0.62], [0.02, 0.60]], Object.assign({ tile: 'reboco-fora', cor: BARRO }, m)); } }
   }
-  Sa.estilo('classico', { templo });
+
+  // ------------------------------ inside ------------------------------
+  // the altar of the nave: gypsum on a dark foot, its four sides hollow, the running spiral under its slab, half rosettes in the hollow; horns at its back, the bowl for the fire
+  function ara(S, K, al) {
+    const { x, z } = al, y = (al.y || 0) + 0.012, a = al.w / 2, d = al.d / 2, h = al.h, B = (s, y0, y1, o) => K.bloco([x - a + s, y + y0, z - d + s, x + a - s, y + y1, z + d - s], Object.assign({ corte: 'trama', faces: 'xXzZ' }, o)); K.toma(al);
+    B(0, 0, 0.10, { tile: 'gesso', cor: '#6f6a64', faces: 'xXzZY' }); B(0.03, 0.10, 0.16, { tile: 'gesso', faces: 'xXzZY' });
+    const h0 = 0.16, h1 = h - 0.30, q = v => { const t = 2 * v - 1; return 0.72 + 0.24 * t * t; }; for (let i = 0; i < 4; i++) { const r = i * PI / 2, c = Math.round(Math.cos(r)), s = Math.round(Math.sin(r)), l = s ? d : a, f = s ? a : d; K.superficie({ tile: 'gesso', corte: 'trama', nu: 4, nv: 10, f: (u, v) => { const U = (u - 0.5) * 2 * (l - 0.03 - (1 - q(v)) * 0.5), n = f - 0.03 - (1 - q(v)) * 0.5; return [x + c * U + s * n, y + h0 + (h1 - h0) * v, z - s * U + c * n]; }, sh: (u, v) => 0.80 + 0.2 * Math.abs(2 * v - 1) }); }
+    B(0.02, h1, h1 + 0.05, { tile: 'gesso', cor: VERM, faces: 'xXzZy' }); B(0.035, h1 + 0.05, h - 0.09, { trim: 'espiral' }); B(-0.02, h - 0.09, h, { tile: 'gesso', faces: 'xXzZYy' });
+    if (K.tem('modelo', 'medalha')) for (const [dx, n] of [[-0.27, 1], [0.27, 1], [-0.27, -1], [0.27, -1]]) K.modelo('medalha', { p: [x + dx * a / 0.6, y + h0 + 0.10, z + n * (d - 0.14)], ry: n > 0 ? 0 : PI, k: (h1 - h0 - 0.16), corte: 'trama', lod: 1 });
+    if (K.tem('modelo', 'chifres')) for (const s of [-1, 1]) K.modelo('chifres', { p: [x + s * (a - 0.16), y + h - 0.01, z], ry: 0, k: 0.27, corte: 'trama', lod: 0 });
+    K.torno([[0.10, 0], [0.08, 0.02], [0.20, 0.05], [0.26, 0.10], [0.235, 0.10], [0.02, 0.05]], { p: [x, y + h, z], tile: 'gesso', cor: S.tem('bronze') ? BRONZE : BARRO, n: 30 });
+  }
+
+  // the nave — «a casa da senhora»: a blue room where the procession comes at last. On its two long walls they dance to her and bring her what the island has; at the end she
+  // stands in her grotto with her hands raised, the double axe between the horns over her; the sea under foot, the painted boards over head.
+  function nave(S, K) {
+    const A = Sa.oficina.classico, W = S.W / 2, D = S.D / 2, F = S.lados.fundo, T = K.tem, im = S.itens.find(q => q.kind === 'idolo'), al = S.itens.find(q => q.kind === 'altar'), alto = S.H > 7.4, yP = alto ? 1.40 : 1.10, y0 = yP + 0.30, yM = Math.min(y0 + 3.8, S.H - 0.72), yT = S.H - 0.42, azul = T('tile', 'ondas-azul') ? 'ondas-azul' : 'ondas-fresco';
+    A.molduras(S, K); A.pe(S, K, yP); const L = S.lados.esq.len / 2;
+    A.campo(S, K, 'esq', [['santuario', L - 7]], { fundo: azul, de: y0, ate: yM }); A.campo(S, K, 'dir', [['santuario-2', -L]], { fundo: azul, de: y0, ate: yM }); A.campo(S, K, 'fundo', null, { fundo: azul, de: y0, ate: yM, fase: F.len / 2 - 1.75 }); A.campo(S, K, 'frente', null, { fundo: azul, de: y0, ate: yM, fase: 0.6 });
+    // over the painted country: the half rosettes, a red field ruled in panels, the ends of the beams under the eaves
+    if (yT - yM > 1.3) { K.linha('rosetas', { y: yM - 0.02, sai: 0.05 }); A.liso(S, K, yM + 0.66, yT - 0.20, '#c4493a'); A.paineis(S, K, yM + 0.70, yT - 0.26, 2.3); } else A.liso(S, K, yM - 0.02, S.H, '#c4493a'); K.linha('discos', { y: yT - 0.26, sai: 0.06 }); A.liso(S, K, yT + 0.14, S.H + 0.01, '#fff6e4');
+    // the roof: boards painted with the running spirals on red rafters, and the tie beams that hold the two walls
+    if (S.telhado) { K.aguas({ tile: 'teto-espiral', cor: [1.2, 1.12, 1.0], empena: 'gesso', sai: 0.03 }); K.caibros({ passo: 1.2, sec: [0.16, 0.20], trim: 'viga' }); const x = S.telhado.ao !== 'x', n = Math.max(2, Math.round((x ? S.D : S.W) / 2.4)), y = S.H - 0.02; for (let i = 1; i < n; i++) { const t = (x ? -D : -W) + (x ? S.D : S.W) * i / n; K.trave(x ? [-W, y, t] : [t, y, -D], x ? [W, y, t] : [t, y, D], [0.24, 0.30], { trim: 'viga', corte: 'olho' }); } }
+    else { K.teto({ tile: 'teto-espiral', y: S.H - 0.02, cor: [1.2, 1.12, 1.0] }); K.vigas({ eixo: 'x', passo: 1.2, sec: [0.20, 0.22], y: S.H - 0.02, trim: 'viga' }); }
+    // she, on her step of spirals, in the mouth of the painted grotto; over it the shelf, the horns, the axe
+    if (im) {
+      const { x, z } = im, a = im.w / 2 + 0.03, d = im.d / 2, hp = 0.62, M = G.Nobre3D.modelo(S.povo, 'estatua-senhora'), c = (e, y, t, q) => K.bloco([x - a - e, y, z - d, x + a + e, t, z + d + e], Object.assign({ corte: 'trama', faces: 'xXZY' }, q)), livre = !F.aberto && !F.vaos.some(v => v.u1 > -1.5 && v.u0 < 1.5); if (M) {
+        K.toma(im); c(0.02, 0.01, 0.12, { tile: 'gesso', cor: '#6f6a64' }); c(-0.02, 0.12, hp - 0.10, { trim: 'espiral', faces: 'xXZ' }); c(0.02, hp - 0.10, hp, { tile: 'gesso', faces: 'xXZYy' }); K.modelo('estatua-senhora', { p: [x, hp - 0.005, z + 0.02], k: Math.min(0.78, (S.H - 1.6 - hp) / M.box[4]), corte: 'trama', lod: 0 }); }
+      if (livre && T('modelo', 'moldura-gruta')) { const g = 0.36, kg = 1.10, yG = g + 3.98 * kg; K.parede('fundo', { u0: x - 0.92 * kg, u1: x + 0.92 * kg, de: g, ate: g + 3.62 * kg, tile: 'gesso', sai: 0.085, cor: '#b5543f' }); K.modelo('moldura-gruta', { p: A.em(F, x, g, 0.07), ry: A.giro(F), k: kg, corte: 'olho' }); K.bloco([x - 1.45, 0.01, F.o[1], x + 1.45, g, F.o[1] + 0.12], { trim: 'degrau', topo: 'gesso', faces: 'xXZY', corte: 'trama' });
+        if (yG + 1.9 < S.H + 1.2 && T('modelo', 'chifres')) { K.bloco([x - 1.0, yG, F.o[1], x + 1.0, yG + 0.16, F.o[1] + 0.22], { trim: 'degrau', topo: 'gesso', base: 'gesso', faces: 'xXZYy', corte: 'olho' }); K.modelo('chifres', { p: A.em(F, x, yG + 0.15, 0.13), ry: A.giro(F), k: [1.25, 1.25, 0.6], corte: 'olho', lod: 0 }); if (S.precioso === 'ouro' && T('modelo', 'labrys')) K.modelo('labrys', { p: A.em(F, x, yG + 0.80, 0.15), ry: A.giro(F), k: 1.12, corte: 'olho', lod: 0 }); } }
+    }
+    if (al) ara(S, K, al);
+    // the benches of those who pray: a gypsum slab over a front of half rosettes
+    for (const it of S.itens) if (it.kind === 'banco-fieis') { const B = A.caixa(K, it), w = it.w / 2, d = it.d / 2, h = it.h; K.toma(it); B(-w + 0.05, 0.012, -d + 0.05, w - 0.05, 0.09, d - 0.05, { cor: '#6f6a64' }); B(-w + 0.03, 0.09, -d + 0.03, w - 0.03, h - 0.07, d - 0.03, { trim: 'rosetas', faces: 'xXzZ' }); B(-w, h - 0.07, -d, w, h, d, { faces: 'xXzZyY' }); }
+    A.pecas(S, K);
+    // the sea under foot, in its running wave
+    K.piso({ tile: 'gesso', y: 0.014 }); const px = W - 0.55, z0 = -D + 1.05, z1 = D - 0.45; if (px > 1 && T('tile', 'mar-chao')) { K.piso({ tile: 'mar-chao', r: [-px, z0, px, z1], y: 0.017 }); K.cercadura('borda-piso', { r: [-px - 0.3, z0 - 0.3, px + 0.3, z1 + 0.3], w: 0.3, y: 0.018 }); } K.fachos();
+  }
+  nave.aberta = true; // (its roof is the shell's own, open over it: Sa.telhado)
+
+  Sa.estilo('classico', { templo, nave });
   Sa.oficina = Sa.oficina || {}; Sa.oficina.classico = Object.assign(Sa.oficina.classico || {}, { altar, muro, colunaDoSalao: coluna }); // (for the people's other buildings)
 })(window.G);
