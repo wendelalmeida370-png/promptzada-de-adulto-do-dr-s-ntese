@@ -90,6 +90,9 @@
     const a = y0 + B.box[4] * k - 0.004, b = y1 - C.box[4] * kc, tem = 3, m = F.box[4] / tem, n = Math.max(tem, Math.round((b - a) / (m * k))), e = (b - a) / (n * m); K.modelo('coluna-base', { p: [c.x, y0, c.z], k });
     for (let i = 0; i < n; i += tem) K.modelo('coluna-fuste', { p: [c.x, a + Math.min(i, n - tem) * m * e, c.z], k: [k, e, k] }); K.modelo('coluna-capitel', { p: [c.x, b - 0.004, c.z], k: kc }); K.toma(c);
   }
+  const TAU = Math.PI * 2, SOL = 0.4945; // (the disc's radius in its picture, in shares of its side)
+  // the disc of the sun let into the floor: only the disc, so that its ground is the floor's own red (r [m] its radius)
+  const sol = (S, K, x, z, r) => K.superficie({ mural: 'sol', nu: 48, nv: 3, f: (u, v) => [x + Math.cos(u * TAU) * r * (1 - v), 0.024, z - Math.sin(u * TAU) * r * (1 - v)], uv: (u, v) => [0.5 + Math.cos(u * TAU) * SOL * (1 - v), 0.5 + Math.sin(u * TAU) * SOL * (1 - v)] });
   function trono(S, K) {
     const W = S.W / 2, D = S.D / 2, cs = S.colunas, xs = [...new Set(cs.map(c => Math.round(c.x * 10) / 10))].filter(x => Math.abs(x) > 1).sort((a, b) => a - b), zs = [...new Set(cs.map(c => Math.round(c.z * 10) / 10))].sort((a, b) => a - b); const duas = xs.length === 2;
     // the ceiling: beams across the hall on two great ones along the nave, over the windows' heads
@@ -106,15 +109,15 @@
     // (on the back wall the serpent looks to the throne from the left, the jaguar with his shell from the right)
     if (pl) { corrido(S, K, 'fundo', 'codice', Y.codice, Y.discos, -pl - 3.25, -W, -pl); corrido(S, K, 'fundo', 'codice', Y.codice, Y.discos, pl - 4.3, pl, W); } else corrido(S, K, 'fundo', 'codice', Y.codice, Y.discos, -3.5);
     { const v = K.vaos('frente', 'porta')[0], c = v ? (v.u0 + v.u1) / 2 : 0; corrido(S, K, 'frente', 'codice', Y.codice, Y.discos, c - 8.5, -W, c); corrido(S, K, 'frente', 'codice', Y.codice, Y.discos, c + 0.15, c, W); }
-    K.linha('discos', { y: Y.discos, h: Y.greca - Y.discos, sai: 0.06 }); K.linha('greca', { y: Y.greca, h: Y.alto - Y.greca, sai: 0.035 }); for (const k of LADOS) K.parede(k, { de: Y.alto, ate: yT + 0.02, tile: 'reboco-branco', cor: CAL });
-    const passo = S.D / n, entre = Array.from({ length: n - 1 }, (_, i) => (i + 1) * passo - S.D / 2); for (const k of ['esq', 'dir']) discos(S, K, k, 7.5, entre, 1.25); discos(S, K, 'fundo', 7.4, [-2.4, -1.2, 0, 1.2, 2.4], 1.25);
+    K.linha('discos', { y: Y.discos, h: Y.greca - Y.discos, sai: 0.06 }); K.linha('greca', { y: Y.greca, h: Y.alto - Y.greca, sai: 0.035 }); for (const k of LADOS) if (K.vaos(k, 'janela').some(v => v.y0 < Y.alto)) K.parede(k, { de: Y.discos - 0.02, ate: Y.alto, tile: 'reboco-branco', sai: 0.006 }); for (const k of LADOS) K.parede(k, { de: Y.alto, ate: yT + 0.02, tile: 'reboco-branco', cor: CAL });
+    const passo = S.D / n, entre = Array.from({ length: n - 1 }, (_, i) => (i + 1) * passo - S.D / 2); for (const k of ['esq', 'dir']) discos(S, K, k, 7.5, entre, 1.25); discos(S, K, 'fundo', 7.35, [-1.9, 0, 1.9], 2);
     vaos(S, K);
     // behind the throne: a red wall, the serpents of fire coming down its two sides, the great fan of plumes whose sun rises over the throne
     const es = estrado(S, K);
     if (pl) { const y0 = es ? es.h : 0; K.parede('fundo', { u0: -pl, u1: pl, de: 0, ate: Y.discos, tile: 'reboco-polido', sai: 0.05 }); for (const s of [-1, 1]) emPe(S, K, 'fundo', 'serpentes', s * (pl - 0.18), 0.36, y0, Y.discos, 0.08, true); K.modelo('penacho-relevo', { p: [t.x, y0 + 1.5, -D + 0.012] }); }
     pecas(S, K);
     // the floor: red plaster polished with a stone, the sun before the dais in a border of flowers
-    const z0 = (es ? es.z1 : -D + 1) + 0.5, xc = (duas ? Math.min(-xs[0], xs[1]) : 3.4) - 0.85, z1 = D - 0.3; K.piso({ tile: 'reboco-polido', cor: [1.3, 1.25, 1.2] }); K.cercadura('borda-piso', { r: [-xc, z0, xc, z1], w: 0.4, y: 0.022 }); K.medalhao('sol', { x: 0, z: z0 + 0.45 + 1.76, k: 1.08, y: 0.024 });
+    const z0 = (es ? es.z1 : -D + 1) + 0.5, xc = (duas ? Math.min(-xs[0], xs[1]) : 3.4) - 0.85, z1 = D - 0.3; K.piso({ tile: 'reboco-polido', cor: [1.3, 1.25, 1.2] }); K.cercadura('borda-piso', { r: [-xc, z0, xc, z1], w: 0.4, y: 0.022 }); sol(S, K, 0, z0 + 0.45 + 1.76, 1.72);
     K.fachos();
   }
 
