@@ -73,3 +73,38 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
    - o anelar e o mínimo dela descem pelo lado de dentro do braço dele: vistos de baixo, quase seguram → fica dito, não consertado
    - no dorso dele as veias ainda têm a beira miúda serrilhada na luz rasante → fica dito
    - as unhas dela, no polegar de lado, com um fio de luz na borda → fica dito
+
+## Acabamento 1 (a volta dos dois críticos)
+
+19. **As mãos abertas, os dedos feitos de novo** (antes: três rolos de carne em fila por dedo, que inchavam num anel em cada junta)
+   - o «bambu»: onde dois rolos se juntavam havia um anel → cada dedo é um tubo só, do osso da palma à ponta; no dorso a junta roda, na barriga há só a prega
+   - os quatro nós eram bolas soltas → a cabeça do osso é uma cunha com o tendão por cima, 4 mm mais comprida para o punho
+   - o polegar era um alfinete depois da junta → a mesma carne corre até a polpa, a mão carnuda na raiz
+20. **As mãos abertas, mais perto**
+   - as veias dele são um cordão colado → mais finas, afundando nas pontas, três caminhos diferentes, uma ponte por cima dos tendões
+   - as rugas das juntas são grampos picados → mais compridas e macias, de força desigual
+   - o nó dos dedos fino de lado → dois milímetros e meio de almofada do lado da palma
+21. **O dorso e a palma dele na luz rasante**
+   - um fio claro atravessa a palma na raiz dos dedos → um salto do campo onde o dedo muda de osso: a passagem agora é macia
+   - as cristas da unha como grade → só da malha grossa; ficam em meio décimo de milímetro
+   - as linhas da palma escuras e iguais → fundas no meio, morrendo nas pontas
+22. **A caneca: a mão encostada**
+   - (antes a mão tocava só com as pontas) → a caneca entra na forquilha do polegar, dez milímetros mais perto da palma; as três falanges encostam
+   - lascas soltas no ar → a carne de dois ossos medida para lá do fim deles: corrigido
+   - o polegar escondido atrás da asa → ver a rodada 24
+23. **A mão dela no braço dele, o lugar procurado de novo**
+   - ela agarrava o fio do braço dele, e o anelar e o mínimo caíam 90 graus → o braço dele vira: o dorso, largo e chato, é que recebe a mão
+   - o antebraço dela torcia 230 graus para chegar lá → o cotovelo dela ao lado do corpo, um pouco atrás: 185
+   - o indicador longe dos outros, o médio em gancho → os dedos descem juntos, numa onda só, e só depois procuram a pele
+24. **A caneca, o polegar**
+   - o polegar dobrado em gancho para baixo → deitado na parede, a polpa de cheio, diante dos dedos
+   - a asa entre o polegar e a palma → virada para o lado de fora, vê-se que é uma caneca
+   - um fio picado nas costas das juntas dobradas → a roda da junta entra no lugar certo
+25. **O braço dele sozinho**
+   - a mão pendurada parecia garra → meio fechada, o punho quase reto: um homem que dá o braço
+   - o braço de cima com bandas → o grão largo da pele só na mão
+   - os dedos afastados → juntos, um a apoiar o outro
+26. **O braço dela que pende**
+   - o punho com um degrau, como a beira de uma luva → a mão nasce mais estreita do punho, e a passagem ganha seis milímetros
+   - riscos na palma onde os dedos dobram → a carne de um osso morre macia para lá do fim dele
+   - a unha dela cortada na ponta → três décimos mais curta, a beira livre antes da ponta do dedo
