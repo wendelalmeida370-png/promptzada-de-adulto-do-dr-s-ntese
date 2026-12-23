@@ -112,6 +112,15 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 
 `povos/egipcio.py` (a coluna, o trono, o escabelo, o dossel, o estrado) e `povos/egipcio_canon.py`, a mão que risca: `E = Estela(largura, altura, pontos por metro)`, `E.forma(contorno, cor, alto, …)`, `E.risca(linha, …)`, `Gente(E, x, y, altura, veste=, cabeca=, bracos=, maos=)`, `asa`, `cobra`, `papiro`, `lotus`, `sinal`… e `E.campos()` devolve a altura, a cor, a aspereza, o metal e a máscara do que foi riscado. Uma folha riscada vai a um volume pelo `le(campos, x, y, w, h)` dentro do relevo de um `torno`, de uma `caixa_alta` ou de uma `placa`; num contorno recortado, pelo `vazado`. Uma peça de barro cortada aberta não vai ao `leve_de`: simplifique-a inteira e corte depois (L-2558).
 
+A festa (`povos/egipcio_festa.py`, o grupo «corte»), peças vazias, com as âncoras do que se põe nelas:
+
+| modelo | o que é | triângulos |
+|---|---|---|
+| `harpa` | um falcão pousado: a cabeça dourada, o colar de seis fiadas, o olho no flanco, onze cordas nas suas cravelhas | 7,8 mil |
+| `cadeira-leao` `mesinha-banquete` | o assento do convidado sobre quatro patas de leão; a mesinha de cana atada | 5,7 e 3,1 mil |
+| `jarros-pe` `aparador-tacas` | os três jarros pintados de azul com a sua grinalda; o aparador da parreira, com duas prateleiras | 5,8 e 4,2 mil |
+| `taca` `jarra` `prato` `grinalda` | a taça que é um lótus aberto, a jarra de bico, o prato, o colar de pétalas | ≤ 900 |
+
 ## O romano — «a púrpura e o acanto» (os heróis: `povos/romano.py`)
 
 | modelo | o que é | triângulos |
