@@ -581,7 +581,7 @@ def viagem(linhas):
     T = tear(401, linhas); d = of.dir + '/g-viagem'
     pinheiro(T, .16, .50); casa(T, .86, .92, .56); corvo_la(T, .95, .655, .11, False)
     onda_mar(T, 2.34, 5.52, .245); navio(T, 3.18, .285, .70, ('vermelho', 'branco'), gente_=8); navio(T, 4.70, .275, .66, ('azul', 'amarelo'), gente_=7)
-    for x, y, k, v in ((2.74, .705, .125, False), (4.27, .690, .115, False), (5.02, .730, .085, True)): corvo_la(T, x, y, k, v, True)
+    for x, y, k, v in ((2.74, .672, .125, False), (4.27, .680, .115, False), (5.06, .705, .085, True)): corvo_la(T, x, y, k, v, True)
     for x, y, r_, a, b in ((1.98, .69, .036, 'azul', 'amarelo'), (6.02, .70, .036, 'vermelho', 'amarelo'), (1.50, .70, .030, 'vermelho', 'palha'), (7.13, .73, .028, 'azul', 'palha'), (7.70, .70, .032, 'vermelho', 'amarelo')): estrela(T, x, y, r_, a, b)
     pinheiro(T, 6.50, .44); pinheiro(T, 7.86, .40)
     cena(T, [('pe', heroi(1.42, 0, .285, 'idle', fem=1, vira=False, cor='vermelho', capa=None, cabelo='louro', cab=dict(cabelo='trancas', veu=False), arma='corno', pose=PORTA)), ('pe', heroi(1.62, 0, .190, 'idle', cor='amarelo', cabelo='louro', cab=dict(cabelo='curto', crianca=True), pose=dict(shRp=-2.2, elR=.6), arma='-')),
