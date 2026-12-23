@@ -289,7 +289,7 @@
     G.Arvore3D.materials(THREE, MAT, U);
     // the water's materials: the water, the ice, the parted sea's walls, the sheets of the falls (Agua3D, js/agua3d.js — 21c)
     G.Agua3D.materials(THREE, MAT, U, skyU);
-    applyQuality();
+    applyQuality(); sombraInteira();
     window.addEventListener('resize', resize);
     resize();
     G.Build3D && G.Build3D.init && G.Build3D.init(THREE, R3);
@@ -631,7 +631,7 @@
   const chunks = new Map(); let NC = 0;
   const ckey = (cx, cy) => cy * 4096 + cx;
   function disposeGroup(grp) { if (!grp) return; grp.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (grp.parent) grp.parent.remove(grp); }
-  function addMesh(grp, geo, mat, o) { if (!geo) return null; const m = new THREE.Mesh(geo, mat); if (o && o.cast) m.castShadow = true; if (o && o.recv) m.receiveShadow = true; if (o && o.order !== undefined) m.renderOrder = o.order; m.matrixAutoUpdate = false; grp.add(m); return m; }
+  function addMesh(grp, geo, mat, o) { if (!geo) return null; geo.computeBoundingBox(); const m = new THREE.Mesh(geo, mat); if (o && o.cast) m.castShadow = true; if (o && o.recv) m.receiveShadow = true; if (o && o.order !== undefined) m.renderOrder = o.order; m.matrixAutoUpdate = false; grp.add(m); return m; }
   // (what makes a chunk need building again: the shape of its ground, its trees, its houses, its roads, its water — all of
   // it read inside the chunk: a house built across the map does not make this one be built again)
   function sigOf(cx, cy) {
@@ -678,6 +678,7 @@
       if (q.grass && !q.field) addMesh(grp, G.Arvore3D.grassGeo(x0, y0, C, C), MAT.plant, { recv: true });
     } else if (part === 'geo') { if (G.Geo3D) G.Geo3D.partInto(grp, x0, y0, C); // (21b)
     } else if (G.Build3D) { const bg = G.Build3D.nearGeo(x0, y0, C); addMesh(grp, bg.solid, MAT.solid, { cast: true, recv: true }); if (bg.glass) addMesh(grp, bg.glass, G.Build3D.glassMat()); addMesh(grp, bg.plants, MAT.plant, { recv: true }); addMesh(grp, bg.water, MAT.water, { order: 2 }); }
+    for (const m of grp.children) if (m.geometry && !m.geometry.boundingBox) m.geometry.computeBoundingBox(); // (the box each is asked by, from inside a room: portalCull)
     disposeGroup(ch.parts[part]); ch.parts[part] = grp; ch.near.add(grp);
   }
   function buildNear(ch, s) {
@@ -829,6 +830,7 @@
     if (focus) stream(focus.X, focus.Z, (budget === undefined ? 6 : budget) * R3.folga);
     const livre = R3.folga <= 1;
     G.Build3D && G.Build3D.insideTick && G.Build3D.insideTick(rdt, focus); // (the insides round the body: before the people who stand in them)
+    olhaSala(); // (what of the outside the eye's room lets it see: before who draws it)
     G.People3D && G.People3D.update && G.People3D.update(rdt, focus);
     G.Things3D && G.Things3D.update && G.Things3D.update(rdt, focus); // (before the fire's drawing: it hands over its flames)
     G.FX3D && G.FX3D.update && G.FX3D.update(rdt, focus);
@@ -839,9 +841,9 @@
     // (the flames' lights' pictures of the shadows, in a pass of their own: only what stands in the insides casts — D-707)
     shadeInsides();
     // (with the eye in a room, the town only where it is seen through the room's openings: the rest is not drawn this frame — D-708)
-    const hid = R3.portalCull ? portalCull() : null;
+    const hid = portalCull(); escondidos = hid; quadroN++; if (ordem !== sala) { ordem = sala; renderer.setOpaqueSort(sala ? dentroPrimeiro : null); }
     if (!(G.Post3D && G.Post3D.render(scene, camera))) renderer.render(scene, camera); // (the post-processing, where the quality has it)
-    if (hid) for (const g of hid) g.visible = true;
+    escondidos = null; if (hid) for (const g of hid) g.visible = true;
     R3.info = renderer.info;
     if (rdt > 0) R3.fps = R3.fps ? R3.fps * 0.95 + (1 / rdt) * 0.05 : 1 / rdt;
     pesa(rdt, livre);
@@ -864,24 +866,70 @@
   }
   // the town cut by the openings of the room the eye is in (D-708): each chunk's pictures hidden for this frame where no opening — a
   // window, an open way or door, the court — lets the eye see any of it (the side planes of the pyramid from the eye through the
-  // opening, and the opening's own plane); the chunk the eye is in always drawn. Only seen: the pictures shown again after the frame
+  // opening, and the opening's own plane); the chunks its building stands on always drawn. Only seen: the pictures shown again after the frame
+  // (L-2682: only the openings in the picture count; and what of the outside is in no chunk goes the same way — the meadow, the undergrowth, the noble
+  // fronts were drawn whole behind the walls of every hall —: each module asks R3.vista before it draws, or gives what to hide, R3.fora. What is hidden
+  // from the eye still stands in the sun: it is shown again for the sun's picture of the shadows — sombraInteira —, or the light came into the hall
+  // through what covers its window)
   R3.portalCull = true; R3.culled = 0;
-  const PL = [];
-  function portalCull() {
-    R3.culled = 0; const P = G.Build3D && G.Build3D.portals ? G.Build3D.portals(camera.position.x, camera.position.y, camera.position.z) : null; if (!P) return null;
-    const c = camera.position; PL.length = 0;
-    for (const q of P) { const m = [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2, (q[0][2] + q[2][2]) / 2]; const pl = [];
+  const PL = [], FORA = []; let sala = false, casa = null, escondidos = null, ordem = false, quadroN = 0, solQ = -9, solP = null; let _FR = null, _M4 = null, _BX = null, _V3 = null, _V4 = null;
+  // fn(eye) → [object, …]: what of a module's things out there no opening of the eye's room shows (it asks R3.vista): hidden for this frame
+  R3.fora = fn => { FORA.push(fn); };
+  // (the insides open for this frame, the eye in its place: the openings of its room that are in the picture, each the pyramid from the eye through it. Only while
+  // the body is lived: the eye that flies in from the god's view, or up from a death, goes through the walls)
+  function olhaSala() {
+    PL.length = 0; sala = false; const c = camera.position; const P = R3.portalCull && (!G.Modes || !G.Modes.inc || G.Modes.inc()) && G.Build3D && G.Build3D.portals ? G.Build3D.portals(c.x, c.y, c.z) : null; if (!P) return; sala = true; casa = P.b;
+    if (!_FR) { _FR = new THREE.Frustum(); _M4 = new THREE.Matrix4(); _BX = new THREE.Box3(); _V3 = new THREE.Vector3(); _V4 = new THREE.Vector3(); }
+    camera.updateMatrixWorld(); _FR.setFromProjectionMatrix(_M4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    for (const q of P) { _BX.makeEmpty(); for (const p of q) _BX.expandByPoint(_V3.set(p[0], p[1], p[2])); if (!_FR.intersectsBox(_BX.expandByScalar(0.1))) continue;
+      const m = [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2, (q[0][2] + q[2][2]) / 2]; const pl = [];
       for (let k = 0; k < 4; k++) { const a = q[k], b = q[(k + 1) % 4]; const ux = a[0] - c.x, uy = a[1] - c.y, uz = a[2] - c.z, vx = b[0] - c.x, vy = b[1] - c.y, vz = b[2] - c.z;
         let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; let d = -(nx * c.x + ny * c.y + nz * c.z); if (nx * m[0] + ny * m[1] + nz * m[2] + d < 0) { nx = -nx; ny = -ny; nz = -nz; d = -d; } pl.push([nx, ny, nz, d]); }
       // (the opening's plane: what lies beyond it from the eye)
       { const ux = q[1][0] - q[0][0], uy = q[1][1] - q[0][1], uz = q[1][2] - q[0][2], vx = q[3][0] - q[0][0], vy = q[3][1] - q[0][1], vz = q[3][2] - q[0][2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
         let d = -(nx * m[0] + ny * m[1] + nz * m[2]); if (nx * c.x + ny * c.y + nz * c.z + d > 0) { nx = -nx; ny = -ny; nz = -nz; d = -d; } pl.push([nx, ny, nz, d]); }
       pl.alto = q.alto || 900; PL.push(pl); } // (alto: how high what is seen through it stands — a lantern's, over the room)
-    const TL = G.Space.TILE, S = C * TL; const out = []; const ccx = Math.floor(c.x / S), ccz = Math.floor(c.z / S);
-    const seen = (x0, z0, x1, z1) => PL.some(pl => pl.every(([nx, ny, nz, d]) => { for (const x of [x0, x1]) for (const y of [-200, pl.alto]) for (const z of [z0, z1]) if (nx * x + ny * y + nz * z + d >= 0) return true; return false; }));
-    for (const ch of chunks.values()) { if (ch.cx === ccx && ch.cy === ccz) continue; const x0 = ch.cx * S, z0 = ch.cy * S; if (seen(x0, z0, x0 + S, z0 + S)) continue;
-      for (const g of [ch.near, ch.far]) if (g && g.visible) { g.visible = false; out.push(g); } }
+  }
+  const seen = (x0, y0, z0, x1, y1, z1) => PL.some(pl => pl.every(([nx, ny, nz, d]) => { for (const x of [x0, x1]) for (const y of [y0, Math.min(y1, pl.alto)]) for (const z of [z0, z1]) if (nx * x + ny * y + nz * z + d >= 0) return true; return false; }));
+  // (may the eye see anything in this box of the outside? Out of doors, always; from a room, where the box is in the picture and an opening shows it)
+  R3.vista = (x0, y0, z0, x1, y1, z1) => !sala || (PL.length > 0 && _FR.intersectsBox(_BX.set(_V3.set(x0, y0, z0), _V4.set(x1, y1, z1))) && seen(x0, y0, z0, x1, y1, z1));
+  // (the same of whatever stands on the ground within r metres of a point, so many metres high; tem(i): is there any on this tile — by blocks of three tiles)
+  R3.vistaChao = function (X, Z, r, alto, tem) {
+    if (!sala) return true; if (!PL.length) return false; const T = G.Space.TILE, HM = G.Space.HM, N = G.N, V = N + 1, H = G.S.H, B = 3, S = B * T;
+    for (let j = Math.floor((Z - r) / S); j * S < Z + r; j++) for (let i = Math.floor((X - r) / S); i * S < X + r; i++) {
+      const dx = Math.max(i * S - X, 0, X - (i + 1) * S), dz = Math.max(j * S - Z, 0, Z - (j + 1) * S); if (dx * dx + dz * dz > r * r) continue; let a = 1e9, b = -1e9;
+      for (let y = Math.max(0, j * B); y < Math.min(N, (j + 1) * B); y++) for (let x = Math.max(0, i * B); x < Math.min(N, (i + 1) * B); x++) { if (tem && !tem(y * N + x)) continue; for (const k of [y * V + x, y * V + x + 1, (y + 1) * V + x, (y + 1) * V + x + 1]) { const h = H[k] * HM; if (h < a) a = h; if (h > b) b = h; } }
+      if (b >= a && R3.vista(i * S - 1, a - 0.5, j * S - 1, (i + 1) * S + 1, b + alto, (j + 1) * S + 1)) return true; }
+    return false;
+  };
+  // (is the eye in a room of this building? What is its own — its court, its front, its stones — is seen from its rooms by ways that are no opening to the open air)
+  R3.naCasa = b => sala && !!casa && casa.id === b.id;
+  const cabe = m => { const b = m.geometry.boundingBox; return R3.vista(b.min.x - 1, b.min.y - 1, b.min.z - 1, b.max.x + 1, b.max.y + 1, b.max.z + 1); }; // (a metre round it: the wind, the waves)
+  function portalCull() {
+    R3.culled = 0; if (!sala) return null; const out = [], some = g => { if (g.visible) { g.visible = false; out.push(g); } }; const c = camera.position, S = C * G.Space.TILE, ex = Math.floor(c.x / S), ey = Math.floor(c.z / S);
+    const kx0 = Math.min(ex, Math.floor(casa.x / C)), kx1 = Math.max(ex, Math.floor((casa.x + casa.w - 1) / C)), ky0 = Math.min(ey, Math.floor(casa.y / C)), ky1 = Math.max(ey, Math.floor((casa.y + casa.h - 1) / C));
+    // (the chunks its lot stands on, whole. Of the others, each mesh by its own box — a building is drawn whole by the chunk of its corner, and a big one stands well past the chunk's edge)
+    for (const ch of chunks.values()) { if (ch.cx >= kx0 && ch.cx <= kx1 && ch.cy >= ky0 && ch.cy <= ky1) continue;
+      if (ch.near) { for (const p in ch.parts) for (const m of ch.parts[p].children) if (m.geometry.boundingBox && !cabe(m)) some(m); } else if (ch.far) for (const m of ch.far.children) if (m.geometry.boundingBox && !cabe(m)) some(m); }
+    for (const fn of FORA) for (const g of fn(c)) some(g);
     R3.culled = out.length; return out;
+  }
+  // (with the eye in a room its inside is drawn first: what stands behind its walls is then thrown away before it is painted; the insides' meshes are on
+  // their own layer, G.Luz3D.LAYER. The rest of the order as three.js's own)
+  function dentroPrimeiro(a, b) {
+    const L = G.Luz3D ? G.Luz3D.LAYER : 6; const d = ((b.object.layers.mask >> L) & 1) - ((a.object.layers.mask >> L) & 1); if (d) return d;
+    return a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.material.id - b.material.id || a.z - b.z || a.id - b.id;
+  }
+  // (the sun's picture of the shadows: whole, whatever is hidden from the eye. And with the eye in a room every other frame — nobody walks far in one —,
+  // but never after a frame that was not drawn or a jump of the sun or of the body: the picture would be another place's)
+  function sombraInteira() {
+    const sm = renderer.shadowMap, r0 = sm.render; solP = new THREE.Vector3();
+    sm.render = function (luzes, s, c) {
+      if (s !== scene) return r0.call(sm, luzes, s, c); const sol = luzes.find(l => l.isDirectionalLight);
+      if (sala && sol && sm.autoUpdate && !sm.needsUpdate && solQ === quadroN - 1 && solP.distanceToSquared(sol.position) < 0.25) return;
+      if (sm.autoUpdate || sm.needsUpdate) { solQ = quadroN; if (sol) solP.copy(sol.position); }
+      const h = escondidos; if (h) for (const g of h) g.visible = true; try { r0.call(sm, luzes, s, c); } finally { if (h) for (const g of h) g.visible = false; }
+    };
   }
   // (what the GPU holds — counted by three.js when a geometry is first drawn — and what the scene holds right now, drawn or not)
   R3.memory = () => { if (!renderer) return null; const seen = new Set(); scene.traverse(o => { if (o.geometry) seen.add(o.geometry); }); return { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, live: seen.size }; };

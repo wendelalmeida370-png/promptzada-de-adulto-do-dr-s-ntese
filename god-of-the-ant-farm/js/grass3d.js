@@ -293,7 +293,8 @@
     if (!mesh) return; const q = R3.Q();
     if (G.Mata3D && G.Mata3D.update) G.Mata3D.update(dt, focus, cam); // (the forest's layers round the eye: 21a)
     const R = q.grass ? q.field || 0 : 0; GR.on = R > 0 && !!G.Ground3D.grassMap();
-    mesh.visible = GR.on; if (lmesh) lmesh.visible = GR.on && !!G.Ground3D.floorMap();
+    const olho = cam ? cam.position : { x: focus.X, z: focus.Z }, gd = GR.on ? G.Ground3D.grassMap().image.data : null; // (from inside a room, only where one of its openings shows ground they grow on: L-2682)
+    mesh.visible = GR.on && R3.vistaChao(olho.x, olho.z, R, 2, i => gd[i * 4] > 0); if (lmesh) lmesh.visible = GR.on && !!G.Ground3D.floorMap() && R3.vistaChao(olho.x, olho.z, littleR(q), 1);
     if (!GR.on) { GR.clumps = 0; GR.bits = 0; return; }
     heights(); if ((hT += dt) > 3) { hT = 0; hTex.needsUpdate = true; } // (a change of the land — an earthquake, a reshaping — reaches it within seconds)
     // (the preset's density of the meadow — grassDen, the A5's: the share of the clumps drawn, each the fuller for it; a preset

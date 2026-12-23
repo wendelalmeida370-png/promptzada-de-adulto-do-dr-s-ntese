@@ -342,6 +342,10 @@ G.Fila.pede(nome, { prio, perto, passo })                        // passo(ms) �
 G.Niveis.de(v, d)                                                // → 'perto' | 'rua' | 'praca' | 'longe' | 'multidao', com histerese; a pessoa INTEIRA troca junta
 ```
 
+**Com o olho numa sala, quem está do lado de fora só conta se uma abertura à vista o mostra**: `G.Realm.vista(x0, y0, z0, x1, y1, z1)` responde (L-2682; `true`
+com o olho ao ar livre) — a pessoa, o bicho ou a coisa atrás das paredes não gasta molde, vaga nem triângulo. A sombra do sol continua inteira: o que se esconde
+do olho pela porta `G.Realm.fora` volta para a imagem da sombra.
+
 ## 5. Os níveis, o orçamento e os tetos
 
 **Aviso: nenhum número de placa foi medido numa placa de verdade.** São somas de estimativas, já cortadas pelas duas críticas. O protótipo

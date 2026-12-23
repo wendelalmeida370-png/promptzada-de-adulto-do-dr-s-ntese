@@ -5355,11 +5355,12 @@ float m3scale(float p) {
     const In = G.Interiors, b = o.b; const k = 1 - Math.exp(-7 * rdt);
     // (the leaves: open as the world has its doors; a creak and a knock as one turns, as loud as it is near — and the doors standing
     // open, for the light: the sky comes in through them, G.Luz3D)
-    o.open = new Set();
+    o.open = new Set(); o.vao = new Set();
     for (const l of o.leaves) {
       const st = In.doorState(b, l.f.id); const open = !!st && st.state === 'aberta'; const w = open ? l.f.swing * 1.45 : 0; if (open || (st && st.state === 'arrombada')) o.open.add(l.f.id); // (a door broken in lets the light through as an open one does)
       if (l.was !== undefined && open !== l.was && G.Audio && G.Audio.play) { const d = Math.hypot(l.f.at[0] - focus.X, l.f.at[2] - focus.Z); const v = G.clamp(1 - d / 14, 0, 1); if (v > 0.05) G.Audio.play(open ? 'door' : 'doorShut', v); }
       l.was = open; const c0 = l.cur; l.cur += (w - l.cur) * k; l.m.rotation.y = l.f.yaw + l.cur; if (Math.abs(l.cur - c0) > 1e-3) moving = true;
+      if (o.open.has(l.f.id) || Math.abs(l.cur) > 0.01) o.vao.add(l.f.id); // (what it lets the eye see, till it is quite shut)
       l.fora = !!(st && st.state === 'arrombada'); l.m.visible = !l.fora && !l.nobre && !B3.semBatente(l, l.f.at[0], l.f.at[1], l.f.at[2]); // (a door broken in: its leaf lies fallen inside — G.Dentro3D, T7 D-882 —, the doorway empty; a noble leaf on its hinges — Sala3D, D-1283: turned with this one)
     }
     // (a lid lifts while the body goes through its hole: the flight it climbs on the stair the lid closes)
@@ -5388,26 +5389,42 @@ float m3scale(float p) {
     const B = MV.anchors(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '').filter(a => a.k === 'chama').map(a => [X + a.x * c + a.z * t, Y + a.y, Z - a.x * t + a.z * c]); return (s.bicos = B.length ? B : null);
   }
   // the openings of the inside the eye is in (D-708), for the town cut by them: [[4 corners [X, Y, Z] round the opening], …] in the
-  // world — every window and open way of its outer walls, every door of them standing open, the court open over it —, or null (the eye
-  // in no inside drawn: the town is the town). Only seen
+  // world — every window and open way of its outer walls, every door of them standing open, the court open over it —, with its building (.b);
+  // or null (the eye in no inside drawn: the town is the town). Only seen
+  // (a porch, all columns and air — a temple's portico, its peristyle, its yard; a market's open hall —, is the open air: the door that gives on it
+  // shows the town past the columns, and who stands in it is out of doors. Not the court inside a shell, which has its own opening, over it — L-2682)
+  // (a gallery upstairs is a loft, under the roof; the temple's, at the ground, goes round it outside. A gate's passage has its way out and no walls of its own)
+  const AR = { portico: 1, pronaos: 1, peristilo: 1, plataforma: 1, passagem: 1 }, soAr = (m, olho) => !!(m.open || AR[m.fn] || (!olho && m.fn === 'galeria' && !(m.lv || 0)));
+  const aoAr = (p, lv, x, z, olho) => { const em = m => (m.lv || 0) === lv && x > m.r[0] - 0.05 && x < m.r[2] + 0.05 && z > m.r[1] - 0.05 && z < m.r[3] + 0.05, ct = p.shell.court; if (ct && x > ct[0] && x < ct[2] && z > ct[1] && z < ct[3]) return false;
+    return p.rooms.some(m => soAr(m, olho) && em(m)) && !p.rooms.some(m => !soAr(m, false) && em(m)); };
+  // the openings of a plan to the open air, in its lot's frame and from its floor: [{ door (the leaf that closes it, or -1), q: [4 corners], alto (how high what is seen through it stands) }, …]
+  // (a wall that is air — columns, arches, a rail, a fence, a bare edge — is one from end to end, up to its storey's top: from the Roman court the town's trees
+  // are seen between the columns, not only by the way through them)
+  const VAZADO = { colunata: 1, arcada: 1, cerca: 1, borda: 1, parapeito: 1, 'guarda-corpo': 1 };
+  B3.aberturas = function (p) {
+    const out = [], K = G.Interiors.CELL, g = p.grid, cellAt = (lv, x, z) => { const lg = g && g.lv[lv]; const i = Math.floor(x / g.cs), j = Math.floor(z / g.cs); return !lg || i < 0 || j < 0 || i >= g.n || j >= g.n ? K.OUT : lg[j * g.n + i]; };
+    const deFora = (w, x, z, tx, tz) => { const o = w.t / 2 + 0.2, fora = (x, z) => cellAt(w.lv || 0, x, z) === K.OUT || aoAr(p, w.lv || 0, x, z); return fora(x - tz * o, z + tx * o) !== fora(x + tz * o, z - tx * o); }; // (the open air on one side of it, a room on the other)
+    const vao = (w, tx, tz, at, a, y0, y1, door) => { const cx = w.a[0] + tx * at, cz = w.a[1] + tz * at; out.push({ door, q: [[cx - tx * a, y0, cz - tz * a], [cx + tx * a, y0, cz + tz * a], [cx + tx * a, y1, cz + tz * a], [cx - tx * a, y1, cz - tz * a]] }); };
+    p.walls.forEach((w, i) => { const l = p.levels.find(q => q.lv === (w.lv || 0)), len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (!l || !len) return; const tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len;
+      if (VAZADO[w.kind]) { let sim = false; for (let k = 0.3; k < len && !sim; k += 0.6) sim = deFora(w, w.a[0] + tx * k, w.a[1] + tz * k, tx, tz); if (sim) vao(w, tx, tz, len / 2, len / 2 + w.t, l.y, l.y + Math.max(w.h || 0, l.h || 0) + 0.1, -1); return; }
+      for (const h of p.holes) if (h.wall === i && deFora(w, w.a[0] + tx * h.at, w.a[1] + tz * h.at, tx, tz)) vao(w, tx, tz, h.at, h.w / 2 + 0.05, l.y + (h.sill || 0), l.y + (h.sill || 0) + h.h, h.door >= 0 && p.doors[h.door] && p.doors[h.door].kind !== 'vao' && p.doors[h.door].kind !== 'grade' ? h.door : -1); });
+    const ceu = (r, y, alto) => out.push({ door: -1, alto, q: [[r[0], y, r[1]], [r[2], y, r[1]], [r[2], y, r[3]], [r[0], y, r[3]]] });
+    if (p.shell.court) ceu(p.shell.court, p.shell.eave);
+    // (the opening of a lantern, D-1245: what is seen up through it is its own shaft and cap, on the roof of this very building, and the sky)
+    for (const l of p.lanternas || []) ceu(l.r, l.y, l.yc + 3);
+    // (the hatch of a stair onto a terrace: the open air over it)
+    for (const st of p.stairs || []) { const l = st.hole && p.levels.find(q => q.lv === st.lv1); if (l && aoAr(p, l.lv, (st.hole[0] + st.hole[2]) / 2, (st.hole[1] + st.hole[3]) / 2)) ceu(st.hole, l.y); }
+    return out;
+  };
   B3.portals = function (X, Y, Z) {
     for (const o of opened.values()) {
       const c = o.out && o.out.cut; if (!c) continue;
       const inn = c.round ? Math.hypot(X - c.at[0], Z - c.at[1]) < c.r && Y > c.y[0] && Y < c.y[1] : X > c.at[0] && Y > c.at[1] && Z > c.at[2] && X < c.at[3] && Y < c.at[4] && Z < c.at[5];
-      if (!inn) continue;
-      if (!o.portalSet) { const p = o.p, L = TL(), X0 = o.b.x * L, Z0 = o.b.y * L, Y0 = o.out.at[1]; const out = []; const K = G.Interiors.CELL; const g = p.grid;
-        const cellAt = (lv, x, z) => { const lg = g && g.lv[lv]; const i = Math.floor(x / g.cs), j = Math.floor(z / g.cs); return !lg || i < 0 || j < 0 || i >= g.n || j >= g.n ? K.OUT : lg[j * g.n + i]; };
-        for (const h of p.holes) { const w = p.walls[h.wall]; const l = w && p.levels.find(q => q.lv === w.lv); if (!w || !l) continue;
-          const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; const tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len; const cx = w.a[0] + tx * h.at, cz = w.a[1] + tz * h.at;
-          const oo = w.t / 2 + 0.2; if ((cellAt(w.lv, cx - tz * oo, cz + tx * oo) === K.OUT) === (cellAt(w.lv, cx + tz * oo, cz - tx * oo) === K.OUT)) continue; // (only a way to the open air)
-          const y0 = Y0 + l.y + (h.sill || 0), y1 = y0 + h.h, a = h.w / 2 + 0.05;
-          out.push({ door: h.door >= 0 && p.doors[h.door] && p.doors[h.door].kind !== 'vao' && p.doors[h.door].kind !== 'grade' ? h.door : -1,
-            q: [[X0 + cx - tx * a, y0, Z0 + cz - tz * a], [X0 + cx + tx * a, y0, Z0 + cz + tz * a], [X0 + cx + tx * a, y1, Z0 + cz + tz * a], [X0 + cx - tx * a, y1, Z0 + cz - tz * a]] }); }
-        const ct = p.shell.court; if (ct) { const y = Y0 + p.shell.eave; out.push({ door: -1, q: [[X0 + ct[0], y, Z0 + ct[1]], [X0 + ct[2], y, Z0 + ct[1]], [X0 + ct[2], y, Z0 + ct[3]], [X0 + ct[0], y, Z0 + ct[3]]] }); }
-        // (the opening of a lantern, D-1245: what is seen up through it is its own shaft and cap, on the roof of this very building, and the sky)
-        for (const l of p.lanternas || []) { const y = Y0 + l.y, q = [[X0 + l.r[0], y, Z0 + l.r[1]], [X0 + l.r[2], y, Z0 + l.r[1]], [X0 + l.r[2], y, Z0 + l.r[3]], [X0 + l.r[0], y, Z0 + l.r[3]]]; q.alto = Y0 + l.yc + 3; out.push({ door: -1, q }); }
-        o.portalSet = out; }
-      return o.portalSet.filter(q => q.door < 0 || (o.open && o.open.has(q.door))).map(q => q.q);
+      if (!inn) continue; const l0 = o.p.levels.reduce((q, l) => (o.out.at[1] + l.y < Y && (!q || l.y > q.y) ? l : q), null); if (l0 && aoAr(o.p, l0.lv || 0, X - o.b.x * TL(), Z - o.b.y * TL(), true)) return null;
+      // (and a cut of the camera's that takes a piece of an outer wall — the body going out at its door, a round hut — opens the town where no plan has an opening)
+      const m = 0.07; if (G.Cam3D && G.Cam3D.cutBoxes && G.Cam3D.cutBoxes().some(q => (c.round ? Math.hypot(Math.max(Math.abs(q[0] - c.at[0]), Math.abs(q[3] - c.at[0])), Math.max(Math.abs(q[2] - c.at[1]), Math.abs(q[5] - c.at[1]))) > c.r + m : q[0] < c.at[0] - m || q[2] < c.at[2] - m || q[3] > c.at[3] + m || q[5] > c.at[5] + m))) return null;
+      if (!o.portalSet) { const L = TL(), X0 = o.b.x * L, Z0 = o.b.y * L, Y0 = o.out.at[1]; o.portalSet = B3.aberturas(o.p).map(a => { const q = a.q.map(c => [X0 + c[0], Y0 + c[1], Z0 + c[2]]); if (a.alto) q.alto = Y0 + a.alto; return { door: a.door, q }; }); }
+      const P = o.portalSet.filter(q => q.door < 0 || (o.vao && o.vao.has(q.door))).map(q => q.q); P.b = o.b; return P;
     }
     return null;
   };

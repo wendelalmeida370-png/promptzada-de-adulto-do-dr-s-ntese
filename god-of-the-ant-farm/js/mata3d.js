@@ -298,7 +298,7 @@
     const sph = M3._sph || (M3._sph = new THREE.Sphere(new THREE.Vector3(), 14)); const vis = [];
     for (const [k, p] of plans) { const cx = p.cx, cy = p.cy;
       for (let sb = 0; sb < NS * NS; sb++) { const X = (cx * C + (sb % NS) * SUB + SUB / 2) * TL, Z = (cy * C + Math.floor(sb / NS) * SUB + SUB / 2) * TL; const d = Math.hypot(X - focus.X, Z - focus.Z); if (d > RA + 8) continue;
-        if (cam) { sph.center.set(X, G.W.hAt(Math.min(N - 0.01, X / TL), Math.min(N - 0.01, Z / TL)) * G.Space.HM + 4, Z); if (!_fr.f.intersectsSphere(sph)) continue; }
+        if (cam) { sph.center.set(X, G.W.hAt(Math.min(N - 0.01, X / TL), Math.min(N - 0.01, Z / TL)) * G.Space.HM + 4, Z); if (!_fr.f.intersectsSphere(sph)) continue; const q = sph.center, r = sph.radius; if (!R3.vista(q.x - r, q.y - r, q.z - r, q.x + r, q.y + r, q.z + r)) continue; } // (and from inside a room, only the blocks one of its openings shows: L-2682)
         vis.push(k * 64 + sb); } }
     // (what is seen, as one number: the blocks and the quality's reach and shares — no string of thousands built each frame)
     let key = (vis.length * 31 + RR * 7 + RA * 13 + Math.round(DR * 100) * 17 + Math.round(DA * 100) * 19 + M3.stats.built * 23) | 0; for (const v of vis) key = (Math.imul(key, 16777619) ^ v) | 0;

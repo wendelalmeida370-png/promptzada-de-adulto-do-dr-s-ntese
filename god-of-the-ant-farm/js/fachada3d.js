@@ -291,6 +291,8 @@
       if (pronto && !feitoJa && deve(o)) { faz(o); feitoJa = true; } vivo(o); if (o.atual) for (const ob of o.atual.obras) ob.quadro(rdt || 0, o.nivel === 0); }
     fogos();
   };
+  // (from inside a room, the front of another building only where one of its openings lets the eye see that lot: L-2682)
+  if (G.Realm && G.Realm.fora) G.Realm.fora(() => { const L = [], T = G.Space.TILE, m = 4; for (const o of VIDA.values()) if (o.atual && !G.Realm.naCasa(o.b) && !G.Realm.vista(o.b.x * T - m, -200, o.b.y * T - m, (o.b.x + o.b.w) * T + m, 900, (o.b.y + o.b.h) * T + m)) for (const ob of o.atual.obras) if (ob.grp) L.push(ob.grp); return L; });
   // (all of it given back at once: another world, the god's view, the insides thrown away — the chunks are drawn again whole by their signature)
   Fa.clear = function () { for (const o of [...VIDA.values()]) fora(o); VIDA.clear(); Fa.flames.length = 0; pede = new Map(); feito = new Map(); vez++; passo = 0; perto = []; };
   // (is a front being made, or waiting for its chunk — for who waits to look: the studio, the proofs)

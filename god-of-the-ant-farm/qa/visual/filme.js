@@ -9,7 +9,8 @@
 //   env: SAVE (um save .json) ou WORLD (um mundo pronto; vitrine), Q (alta), L, A (1280×720), FPS (24), JOGO (a pasta do jogo),
 //        ROTEIRO — «povo[:tipo]=plano[@hora],plano;…» (os planos por nome: rua, alto, porta, lado, teto, trono, volta, conselho, audiencia,
 //        banquete, patio; sem a hora, a mais bonita daquele lugar, a do passeio: G.Passeio.sol, D-1198; sem isto, o de sempre), RITMO (1: a
-//        duração de cada plano multiplicada), GENTE (0: só o lugar, sem gente nem bichos)
+//        duração de cada plano multiplicada), GENTE (0: só o lugar, sem gente nem bichos), SO=povo:plano,… (só estes
+//        planos do roteiro agora, com os números dele: os melhores primeiro)
 const path = require('path'), fs = require('fs'), cp = require('child_process');
 const [, , CMD, DIR, ...REST] = process.argv; if (!CMD || !DIR || !/^(filma|monta|tempos)$/.test(CMD)) { console.log('uso: node qa/visual/filme.js filma|monta|tempos PASTA … (veja o cabeçalho)'); process.exit(2); }
 const OUT = path.resolve(DIR); fs.mkdirSync(OUT, { recursive: true }); const JOGO = path.resolve(process.env.JOGO || path.join(__dirname, '..', '..'));
@@ -22,7 +23,7 @@ const cenas = () => (E.ROTEIRO || PADRAO).split(';').map(t => { const [quem, ps]
 async function filma() {
   const { chromium } = require(E.PLAYWRIGHT || 'playwright'); const [pi, pn] = (E.PARTE || '1/1').split('/').map(Number);
   const fila = []; cenas().forEach((c, k) => c.planos.forEach((p, i) => fila.push({ c, p, k, i, arq: path.join(OUT, `${String(k).padStart(2, '0')}-${c.povo}-${i}-${p.n}.mp4`) })));
-  const minha = fila.filter((f, j) => f.k % pn === pi - 1).filter(f => !fs.existsSync(f.arq)); fs.writeFileSync(path.join(OUT, 'roteiro.json'), JSON.stringify(cenas())); if (!minha.length) { console.log('PASSOU | filme | nada a fazer'); return 0; }
+  const so = E.SO ? new Set(E.SO.split(',')) : null; const minha = fila.filter(f => (so ? so.has(f.c.povo + ':' + f.p.n) : f.k % pn === pi - 1)).filter(f => !fs.existsSync(f.arq)); fs.writeFileSync(path.join(OUT, 'roteiro.json'), JSON.stringify(cenas())); if (!minha.length) { console.log('PASSOU | filme | nada a fazer'); return 0; }
   const nav = await chromium.launch({ args: ['--js-flags=--max-old-space-size=8192', '--enable-unsafe-swiftshader'] }); const page = await nav.newPage({ viewport: { width: 640, height: 360 } }); const erros = [];
   page.on('pageerror', e => erros.push(e.message)); page.on('console', m => { const t = m.text(); if ((m.type() === 'warning' || m.type() === 'error') && !/ERR_FAILED|fonts|GL Driver|GroupMarker|software WebGL/.test(t)) erros.push(t.slice(0, 300)); });
   // (what flickers by the page's clock — the flames, the dust, the smoke — goes by the film's: a frame that takes three seconds to draw is a
