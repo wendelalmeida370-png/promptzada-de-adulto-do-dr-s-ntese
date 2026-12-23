@@ -25,20 +25,28 @@
   // a strip along a face from u0 to u1, y0 to y1, d out of it
   const fita = (K, V, nome, u0, u1, y0, y1, d, corte) => chapa(K, { trim: nome, corte }, (a, c) => ponto(V, u0 + (u1 - u0) * a, y0 + (y1 - y0) * c, d), (a, c) => ao(nome, (u1 - u0) * (a - 0.5), c, y1 - y0));
 
-  // ---- a terrace: the slope of red stucco over a hand of bare stones, the framed band that stands out over it, its paved step
+  // a band along a face from a to b, standing d out of it, its ends going on round the corners; its ledges over and under
+  function barra(K, V, q, a, b, y0, y2, d, o) { o = o || {}; const L = V.len / 2, e = t => (Math.abs(Math.abs(t) - L) < 1e-3 ? t + Math.sign(t) * d : t), A = e(a), B = e(b);
+    if (q.trim) chapa(K, { trim: q.trim, corte: o.corte }, (u, v) => ponto(V, A + (B - A) * u, y0 + (y2 - y0) * v, d), (u, v) => ao(q.trim, A + (B - A) * u, v, y2 - y0, o.fase)); else chapa(K, Object.assign({ corte: o.corte }, q), (u, v) => ponto(V, A + (B - A) * u, y0 + (y2 - y0) * v, d));
+    if (o.topo) chapa(K, liso(o.topo, { corte: o.corte }), (u, v) => ponto(V, A + (B - A) * u, y2, d * (1 - v))); if (o.base) chapa(K, liso(o.base, { corte: o.corte, vira: true }), (u, v) => ponto(V, A + (B - A) * u, y0, d * (1 - v)));
+    if (o.lado) for (const [t, g] of [[A, 0], [B, 1]]) if (Math.abs(Math.abs(t) - L) > d + 1e-3) chapa(K, liso(o.lado, { corte: o.corte, vira: !g }), (u, v) => ponto(V, t, y0 + (y2 - y0) * v, d * (1 - u))); }
+
+  const LARG = F => (F.escada ? Math.max(0.85, Math.min(1.08, (F.escada.x1 - F.escada.x0) * 0.21)) : 1);
+
+  // ---- a terrace: the slope of red stucco over a hand of bare stones, the framed band that stands out over it, its paved step; it opens where the
+  // stair is cut into it
   function terraco(F, K, N, i, tem) {
-    const h = N.y1 - N.y0, hs = h * 0.42, longe = F.longe, hb = 0.11, hf = h - hs - 2 * hb;
-    for (const k of N.lados) { const V = F.lados[k], L = V.len / 2, fr = V.n[1] > 0.5;
-      const s = v => 0.40 - 0.34 * v, tal = (a, b, tile, cor) => chapa(K, { tile, cor }, (u, v) => { const t = a + (b - a) * v, e = s(t); return ponto(V, (L + e) * (2 * u - 1), hs * t, e); }, (u, v) => [(L + 0.2) * (u - 0.5), hs * (a + (b - a) * v) / 2 + i * 0.37]);
-      if (longe) tal(0, 1, 'reboco-fora', VERM); else { tal(0, 0.30, 'pedra-fora', PEDRA); tal(0.30, 1, 'reboco-fora', VERM); }
-      // (on the way up's side, the serpents' heads look out of the band, a disc between two of them)
-      if (fr && F.escada && !longe && hf > 0.35) { const a = F.escada.x1 + LARG(F) + 0.35, b = L - 0.35, m = Math.max(1, Math.round((b - a) / 2.3)); for (const g of [-1, 1]) for (let j = 0; j < m; j++) { const u = g * (a + (b - a) * (j + 0.5) / m), kc = hf * 0.62; K.modelo('cabeca-serpente', { p: ponto(V, u, hs + hb - 0.03, 0.18), ry: giro(V), k: [kc * 1.05, kc, kc * 0.78], corte: 'trama', lod: 1 }); } }
+    const h = N.y1 - N.y0, hs = h * 0.40, longe = F.longe, hb = 0.085, hf = h - hs - 2 * hb, x = 0.24, meio = F.escada ? F.escada.x1 + LARG(F) * 0.5 : 0;
+    for (const k of N.lados) { const V = F.lados[k], L = V.len / 2, fr = V.n[1] > 0.5 && meio, T = fr ? [[-L, -meio], [meio, L]] : [[-L, L]];
+      const s = v => 0.40 - 0.34 * v, tal = (a, b, tile, cor) => { for (const [c0, c1] of T) chapa(K, { tile, cor }, (u, v) => { const t = a + (b - a) * v, e = s(t), q = c => (Math.abs(Math.abs(c) - L) < 1e-3 ? c + Math.sign(c) * e : c); return ponto(V, q(c0) + (q(c1) - q(c0)) * u, hs * t, e); }, (u, v) => [(c0 + (c1 - c0) * u) / 2, hs * (a + (b - a) * v) / 2 + i * 0.37]); };
+      if (longe) tal(0, 1, 'reboco-fora', VERM); else { tal(0, 0.26, 'pedra-fora', PEDRA); tal(0.26, 1, 'reboco-fora', VERM); }
+      for (const [a, b] of T) { barra(K, V, liso(REB), a, b, hs, hs + hb, x + 0.04, longe ? null : { topo: REB, base: SANGUE }); barra(K, V, { trim: tem.tablero ? 'tablero' : 'discos-fora' }, a, b, hs + hb, h - hb, x - 0.05, { fase: i * 0.31 }); barra(K, V, liso(REB), a, b, h - hb, h + 0.006, x + 0.08, longe ? null : { base: SANGUE }); }
+      // (on the way up's side, the serpents' heads look out of the band)
+      if (fr && !longe && hf > 0.35) { const a = F.escada.x1 + LARG(F) + 0.45, b = L - 0.25, m = Math.max(1, Math.round((b - a) / 2.4)); for (const g of [-1, 1]) for (let j = 0; j < m; j++) { const u = g * (a + (b - a) * (j + 0.5) / m), kc = hf * 0.66; K.modelo('cabeca-serpente', { p: ponto(V, u, hs + hb - 0.03, 0.18), ry: giro(V), k: [kc * 1.05, kc, kc * 0.74], corte: 'trama', lod: 1 }); } }
     }
-    const x = 0.24; K.linha('contas-fora', { lados: N.lados, y: hs, h: hb, perfil: caixa(x + 0.06, hb) }); K.linha(tem.tablero ? 'tablero' : 'discos-fora', { lados: N.lados, y: hs + hb, h: hf, sai: x - 0.05, fase: i * 0.31 }); K.linha('contas-fora', { lados: N.lados, y: h - hb, h: hb, perfil: caixa(x + 0.08, hb) });
     // (its step: beaten stucco within a red border)
-    const s1 = N.s + x + 0.08, s0 = N.dentro - 0.02, y = N.y1 + 0.006; for (const [a, b, cor] of longe ? [[s0, s1, PISO]] : [[s0, s1 - 0.34, PISO], [s1 - 0.34, s1, VERM]]) if (b - a > 0.05) for (const [ux, uz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) chapa(K, liso(cor), (u, v) => { const r = b + (a - b) * v, t = r * (2 * u - 1); return [t * uz + r * ux, y, r * uz - t * ux]; });
+    const s1 = N.s + x + 0.08, s0 = N.dentro - 0.02, y = N.y1 + 0.006; for (const [a, b, cor] of longe ? [[s0, s1, PISO]] : [[s0, s1 - 0.34, PISO], [s1 - 0.34, s1, VERM]]) if (b - a > 0.05) for (const [ux, uz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) for (const g of uz > 0 && meio ? [-1, 1] : [0]) chapa(K, liso(cor), (u, v) => { const r = b + (a - b) * v, t = g ? (g > 0 ? meio + (r - meio) * u : -r + (r - meio) * u) : r * (2 * u - 1); return [t * uz + r * ux, y, r * uz - t * ux]; });
   }
-  const LARG = F => (F.escada ? Math.min(1.10, (F.escada.x1 - F.escada.x0) * 0.21) : 1);
 
   // ---- the brazier of clay with the rain's face, its fire at the rim
   function braseiro(F, K, x, y, z, k, ry, lod) { K.modelo('braseiro', { p: [x, y, z], ry: ry || 0, k, corte: 'trama', lod: F.longe ? 1 : lod || 0 }); if (K.fogo) K.fogo([x, y + 1.02 * k, z], { r: 0.30 * k, alto: 0.95 * k }); }
@@ -49,15 +57,17 @@
     K.modelo('estandarte', { p: [x, y + pe, z], k, corte: 'trama', lod: 1 });
   }
 
-  // ---- the stair: red risers, white treads; the serpents' bodies come down on either side, their heads on the ground
+  // ---- the stair, cut into the terraces: red risers, white treads; the serpents' bodies come down on either side, their heads on the first step
   function escada(F, K) {
-    const e = F.escada, longe = F.longe, w = LARG(F), kc = w / 0.92 * 1.02, m = e.h / (e.z1 - e.z0), zf = e.z0, zb = e.z1 + 0.28 - 1.75 * kc, yt = z => e.h + 0.42 - m * (z - zf), Lr = Math.hypot(zb - zf, yt(zf) - yt(zb));
+    const e = F.escada, longe = F.longe, w = LARG(F), kc = Math.min(1.10, w / 0.92 * 1.02), n1 = F.niveis[0], zf = e.z0, m0 = e.h / (e.z1 - e.z0), zb = (F.niveis[1] ? F.niveis[1].s : n1.s - 1.7) + 0.12, ya = e.h + 0.42, yb = n1.y1 + 1.42 * kc, yt = z => ya + (yb - ya) * (z - zf) / (zb - zf), pe = z => Math.max(0, e.h - m0 * (z - zf) - 0.3), Lr = Math.hypot(zb - zf, ya - yb);
     F.degraus.forEach((d, i) => { const y0 = i ? d.y - e.h / F.degraus.length : 0.01; chapa(K, liso(VERM), (u, v) => [d.x0 + (d.x1 - d.x0) * u, y0 + (d.y - 0.045 - y0) * v, d.z1]); K.bloco([d.x0, d.y - 0.045, d.z0 - 0.03, d.x1, d.y + 0.008, d.z1 + 0.025], liso(REB, { faces: longe ? 'ZY' : 'ZYy', topo: { tile: 'reboco-fora', cor: REB } })); if (!longe) chapa(K, liso(OCRE), (u, v) => [d.x0 + 0.08 + (d.x1 - d.x0 - 0.16) * u, d.y - 0.115 + 0.022 * v, d.z1 + 0.004]); });
     for (const s of [-1, 1]) { const x0 = s < 0 ? e.x0 - w : e.x1, x1 = x0 + w, cx = (x0 + x1) / 2;
-      for (const x of [x0, x1]) chapa(K, { tile: 'reboco-fora', cor: SANGUE, corte: 'trama', vira: x === x0 }, (u, v) => { const z = zb + (zf - zb) * u; return [x, yt(z) - 0.10 - (Math.min(yt(z) - 0.1, 1.9)) * (1 - v), z]; });
-      chapa(K, { trim: 'cobra-fora', corte: 'trama' }, (u, v) => [x0 - 0.05 + (w + 0.10) * u, yt(zb) + (yt(zf) - yt(zb)) * v + 0.02, zb + (zf - zb) * v], (u, v) => ao('cobra-fora', Lr * v, s < 0 ? 1 - u : u, w + 0.1));
+      for (const x of [x0, x1]) chapa(K, { tile: 'reboco-fora', cor: SANGUE, corte: 'trama', vira: x === x0 }, (u, v) => { const z = zb + (zf - zb) * u; return [x, pe(z) + (yt(z) - 0.10 - pe(z)) * v, z]; });
+      chapa(K, { trim: 'cobra-fora', corte: 'trama' }, (u, v) => [x0 - 0.05 + (w + 0.10) * u, yb + (ya - yb) * v + 0.02, zb + (zf - zb) * v], (u, v) => ao('cobra-fora', Lr * v, s < 0 ? 1 - u : u, w + 0.1));
       for (const g of [0, 1]) chapa(K, { trim: 'contas-fora', corte: 'trama', vira: !g }, (u, v) => { const z = zb + (zf - zb) * u; return [g ? x1 + 0.05 : x0 - 0.05, yt(z) + 0.02 - 0.16 * (1 - v), z]; }, (u, v) => ao('contas-fora', Lr * u, v, 0.16));
-      K.modelo('cabeca-serpente', { p: [cx, 0, zb - 0.10], k: [kc * 1.02, kc * 1.06, kc], corte: 'trama', lod: longe ? 1 : 0 });
+      // (the head: on its own base, which goes down before the first terrace; the cheek of the stair's cut beside it)
+      const zp = Math.min(e.z1 + 0.33, F.D / 2 - 0.02), yp = n1.y1 + 0.10, B = (a, y0, y1, z1, q) => K.bloco([x0 - a, y0, zb - 0.2, x1 + a, y1, z1], Object.assign({ faces: 'xXZ', corte: 'trama' }, q)); B(0.0, 0.01, 0.20, zp, liso(SANGUE, { faces: 'xXZY' })); B(-0.04, 0.20, yp - 0.12, zp - 0.05, liso(TURQ)); B(0.03, yp - 0.12, yp, zp, { trim: 'contas-fora', topo: { tile: 'reboco-fora', cor: REB }, faces: 'xXZYy' }); if (!longe) K.modelo('disco', { p: [cx, (yp + 0.08) / 2 - 0.70 * 0.52 * n1.y1 / 1.1, zp - 0.046], k: 0.52 * n1.y1 / 1.1, corte: 'trama', lod: 1 });
+      K.modelo('cabeca-serpente', { p: [cx, yp - 0.02, zb - 0.10], k: [kc * 1.02, kc * 1.04, Math.min(kc, (zp + 0.08 - zb) / 1.75)], corte: 'trama', lod: longe ? 1 : 0 });
       // (at its head the stepped block — three sizes, each its band — and the rain's brazier on it)
       const y = e.h, za = zf - 0.42, z1 = zf + w * 0.86, b = (a, y0, y1, q) => K.bloco([x0 - 0.10 + a, y0, za + a, x1 + 0.10 - a, y1, z1 - a], Object.assign({ faces: 'xXzZ', corte: 'trama' }, q)); const h1 = 1.02, h2 = 1.42;
       b(0, y - 0.9, y + h1 - 0.42, liso(VERM)); b(-0.03, y + h1 - 0.44, y + h1, { trim: 'grega-fora', topo: { tile: 'reboco-fora', cor: PISO }, faces: 'xXzZYy' }); b(0.14, y + h1, y + h2 - 0.12, liso(TURQ)); b(0.10, y + h2 - 0.12, y + h2, { trim: 'contas-fora', topo: { tile: 'reboco-fora', cor: REB }, faces: 'xXzZYy' }); if (!longe) K.modelo('disco', { p: [cx, y - 0.02 + 0.02, z1 + 0.004], k: 0.40, corte: 'trama', lod: 1 });
