@@ -212,7 +212,7 @@ static F unha(int f, const F *q, F L, F d, int *mat) {
 static F miudo(F x, F y, F z, F d) { F q[3]; lo(OS + MAO, x, y, z, q); F fino = sst(150, 95, len3(q[0], q[1] - 70, q[2] + 20)); if (fabsf(d) < 14) d -= bolas(x, y, z) + linhas(x, y, z) + P(pele_larga) * (.3f + .7f * fino) * grao(.09f * x, .09f * y, .09f * z) + P(pele_fina) * fino * grao(.55f * x, .55f * y, .55f * z); return d; }
 static F pele(F x, F y, F z, int *mat) {
   *mat = 0; F q[3]; const Osso *M = OS + MAO; lo(M, x, y, z, q); F r = len3(q[0], q[1] - 95, q[2] + 25), A = 1e3f; int perto = r < 190;
-  if (q[1] < 70) A = braco(x, y, z);
+  if (q[1] < 74) { A = braco(x, y, z); F t = mx(q[1] - 38, 0); A += .035f * t * t; }      /* (the forearm's flesh dies out under the hand's: cut off, it left a line across the back) */
   if (!perto) return miudo(x, y, z, A);
   Dedo D[5]; F best = 1e3f, seg = 1e3f, d = 1e3f; int bf = -1;
   for (int f = 0; f < 5; f++) { dedo(f, x, y, z, D + f); if (D[f].d < best) { seg = best; best = D[f].d; bf = f; } else seg = mn(seg, D[f].d); }
@@ -220,7 +220,7 @@ static F pele(F x, F y, F z, int *mat) {
   F kp = P(palma_junta) + (P(palma_carne) - P(palma_junta)) * sst(4, -8, q[2]);
   for (int f = 1; f < 5; f++) { F s = f > 1 ? mn(D[f].y, D[f - 1].y) : 99, k = .001f + P(encosta_k) * sst(0, 9, s) + kp * sst(P(raiz_ate), P(raiz_de), s); d = f == 1 ? D[1].d : smin(d, D[f].d, k); }
   F ym = mn(mn(D[1].y, D[2].y), mn(D[3].y, D[4].y)), solo = sst(P(raiz_ate) + 6, P(raiz_de), ym);   /* (1 in the palm, 0 where the fingers are alone) */
-  if (solo > 0) { d = palma(x, y, z, d);
+  if (solo > 0) { d += (palma(x, y, z, d) - d) * sst(0, .3f, solo);
     for (int f = 1; f < 4; f++) { const Osso *a = OS + 4 * f + 1, *b = OS + 4 * f + 5; F u[3], w[3]; mundo(a, 0, P(teia_y) * a->L, P(teia_z), u); mundo(b, 0, P(teia_y) * b->L * (f == 3 ? 1.12f : 1), P(teia_z), w); d = smin(d, cap(x, y, z, u[0], u[1], u[2], w[0], w[1], w[2], P(teia_r), P(teia_r)), P(teia_kk) * solo + .01f); } }
   if (A < 900) d = smin(d, A, P(pulso_k));
   { F t = tenar(D, x, y, z), k = .001f + P(encosta_k) * sst(0, 9, D[0].y) + P(tenar_junta) * sst(16, 0, D[0].y) * (solo * .9f + .1f); d = smin(d, t, k); F te = teia(x, y, z); d = smin(d, te, P(teia_k)); }
@@ -234,13 +234,13 @@ static F campo_(F x, F y, F z, int *mat) {
   if (mat) *mat = m; return d;
 }
 void campo(const F *p, long n, F *d, int *m) {
-#pragma omp parallel for schedule(dynamic, 256) num_threads(2)
+#pragma omp parallel for schedule(dynamic, 256) num_threads(2) if (n > 1500)
   for (long i = 0; i < n; i++) { int k; d[i] = campo_(p[3 * i], p[3 * i + 1], p[3 * i + 2], &k); if (m) m[i] = k; }
 }
 static void grad(const F *p, F h, F *g) { for (int k = 0; k < 3; k++) { F a[3] = {p[0], p[1], p[2]}, b[3] = {p[0], p[1], p[2]}; a[k] += h; b[k] -= h; g[k] = (campo_(a[0], a[1], a[2], 0) - campo_(b[0], b[1], b[2], 0)) / (2 * h); } }
 /* put points on the skin, and the skin's way out there */
 void assenta(F *p, long n, F *nn, long voltas, F h) {
-#pragma omp parallel for schedule(dynamic, 128) num_threads(2)
+#pragma omp parallel for schedule(dynamic, 128) num_threads(2) if (n > 400)
   for (long i = 0; i < n; i++) { F g[3], *q = p + 3 * i; for (int v = 0; v < voltas; v++) { grad(q, h, g); F l2 = g[0] * g[0] + g[1] * g[1] + g[2] * g[2], d = campo_(q[0], q[1], q[2], 0), s = cl(d / mx(l2, .15f), -6, 6); for (int k = 0; k < 3; k++) q[k] -= s * g[k]; } grad(q, h, g); F l = len3(g[0], g[1], g[2]); for (int k = 0; k < 3; k++) nn[3 * i + k] = g[k] / mx(l, 1e-6f); }
 }
 

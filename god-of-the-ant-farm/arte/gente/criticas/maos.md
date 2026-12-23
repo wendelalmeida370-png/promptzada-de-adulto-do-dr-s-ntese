@@ -129,3 +129,42 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
    - a base da palma estreitava de repente para o punho → o monte do mínimo corre mais três milímetros para baixo e funde-se devagar
 33. **A palma dela que pende, de perto**
    - onde os dedos dobram, a palma fechava em fendas finas e picadas → na raiz do dedo a dobra é da almofada da palma: macia
+
+## Acabamento 2
+
+34. **A junta feita de novo**
+   - toda junta dobrada era um cotovelo de cano: dois tubos retos com uma aresta → o osso do dedo corre agora por um arco em cada junta (nos nós dos dedos, o arco é maior), e a pele das costas vai por fora dele numa volta só
+   - o osso era um cilindro → afina no meio de cada falange e alarga nas pontas; por baixo, uma almofada em cada falange e a polpa em gota
+   - pontinhos na palma, na raiz do mínimo: a conta curta de um dedo longe mexia na palma → a conta curta só começa a 34 mm
+35. **As unhas, de perto**
+   - um bloco debaixo da ponta livre → a unha é uma lâmina fina que passa da polpa
+   - rachas dos dois lados da unha do polegar → os lados mergulham na carne, sem degrau e sem sulco
+   - as rugas da última junta davam a volta como um carimbo → duas, curtas, de força desigual, só nas costas
+36. **As mãos abertas, a que pende e a que se oferece**
+   - as falanges dele pareciam bambu → a cintura do osso mais rasa, a junta menos larga
+   - o punho estreitava como o de uma luva → a carne do antebraço dobra com o punho e entra na mão
+   - as dobras da palma dela eram riscos → mais largas e mais rasas
+37. **A caneca**
+   - a ponta do polegar dobrava 54 graus → a parede pede primeiro às outras duas juntas
+   - as juntas do meio numa linha inclinada, como uma escada → o arco: o médio à frente, o mínimo atrás
+   - um vão entre cada dedo → só um, entre o indicador e o médio, uma cunha que fecha na ponta
+38. **O polegar dela**
+   - apontava para o chão → o osso da base roda para a frente, e a ponta vai ao longo do braço dele, para a mão dele
+   - pregado de ponta → deita-se de lado, com as três juntas numa curva só
+   - a base era magra, com um buraco ao lado do tendão → mais carne no monte, o tendão quase não se vê
+39. **As costas das mãos, de cima**
+   - uma linha pontilhada atravessava as costas das duas mãos → o antebraço acabava de repente debaixo da pele da mão; agora morre aos poucos
+   - o indicador dela afundava quatro milímetros no meio e não tocava na ponta → fecha mais no meio e menos no nó
+   - a unha dela estalava em migalhas na malha grossa → só na malha de ensaio; ver na fina
+40. **O punho dela**
+   - um monte e um buraco, medidos: a mão a 19 mm, o antebraço a caber 8 mm mais baixo em 25 → a mão 2,5 mm mais baixa, o antebraço 3 mais cheio: uma curva só
+   - com o monte fora, uma ruga à volta do punho → a carne dos dois junta-se mais larga
+   - o punho dos dois 6 % largo demais → 3,3 e 1,6
+41. **A caneca, outra vez**
+   - o médio e o anelar ainda com um vão → encostam e apertam-se um milímetro e meio
+   - o resto lê-se: as veias entram por baixo dos tendões, o polegar encosta de lado, a cicatriz fica
+42. **O repouso da mão dela**
+   - os dedos faziam gancho por cima do braço, para o lado de dentro → a mão cruza 27 graus em vez de 33 e tomba para a frente: o indicador deita-se inteiro no braço dele
+   - o vão debaixo do indicador → fechado; fica a sombra na raiz do polegar
+43. **As quatro mãos à procura de falhas na conta, e não só no olho**
+   - um caçador de saltos: 160 mil pontos junto da pele, à procura de onde a distância dá um pulo → um degrau de um quarto de milímetro no meio do anelar dele, porque a palma era somada aos dedos já longe dela; agora entra aos poucos (restam 2 pontos em 140 mil, no fundo de uma dobra)
