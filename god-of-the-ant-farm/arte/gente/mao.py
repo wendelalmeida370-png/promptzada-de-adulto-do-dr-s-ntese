@@ -41,8 +41,8 @@ def mestra(mulher=0.):
         tenar_a=m(16.5, 14), tenar_b=m(36, 32.5), tenar_c=m(15, 12.8), tenar_x=m(-7, -6), tenar_y=.42, tenar_z=m(7, 6), tenar_k=13, tenar_junta=17,
         teia_k=7, teia_y=.36, teia_z=m(-3.5, -3), teia_r=m(5.2, 4.4), teia_kk=9, raiz_k=9, raiz_de=8, raiz_ate=m(25, 23), encosta_k=.8,
         olec_x=5, olec_y=m(5, 5), olec_z=m(26, 22), olec_k=16, epi_m=m(31, 27), epi_l=m(27, 23), cotovelo_junta=26, corte=.45,
-        nos_prega=m(.42, .22), nos_larga=.62, nos_fofo=m(.35, .2), prega_dedo=m(.75, .62),
-        unha_l=.70, unha_pol=1.0, unha_c=m(1.18, 1.3), unha_r=m(1.22, 1.08), unha_sai=m(-.9, .7), unha_funda=.045, unha_desce=.16, unha_arco=.10, unha_oval=m(.16, .36), unha_dobra=m(.55, .42), unha_e=m(.75, .6), unha_risca=0, unha_onda=0,
+        nos_prega=m(.42, .22), nos_larga=.62, nos_fofo=m(.35, .2), prega_dedo=m(.50, .42),
+        unha_l=.70, unha_pol=1.0, unha_c=m(1.18, 1.3), unha_r=m(1.22, 1.08), unha_sai=m(-.9, .7), unha_funda=.045, unha_desce=.16, unha_arco=.10, unha_oval=m(.24, .36), unha_dobra=m(.42, .30), unha_e=m(.5, .45), unha_baixa=m(.30, .22), unha_livre=m(.95, .82), unha_risca=0, unha_onda=0,
         pele_larga=m(.22, .12), pele_fina=.03, incha=.45, aperta=.15)
     T = dict(
         giro={-.25: 0, 0: 0, .2: .08, .45: .34, .7: .70, .9: .95, 1: 1, 1.12: 1},
@@ -214,9 +214,9 @@ class Braco:
         if not so_mao: q += [s.no(ANTE, 0, 0, 0)] + [s.no(BRACO, 0, y, 0) for y in (s.P['corte'], 1.)]
         q = np.array(q) ; f = 30 if so_mao else 62; e = np.array([f if so_mao else 58] * 3); return q.min(0) - np.maximum(folga, e), q.max(0) + np.maximum(folga, e)
 
-    def malha(s, passo=.9, so_mao=False, voltas=3):
+    def malha(s, passo=.9, so_mao=False, voltas=3, onde=None):
         """The skin as a net: v (mm, the person's frame), f (quads), n, m (0 the skin, 1 a nail, 2 its moon)."""
-        a, b = s.caixa(so_mao); X, Y, Z = [np.ascontiguousarray(np.arange(a[k], b[k] + passo, passo), F32) for k in range(3)]; nf = _l(0); nv = lib().malha(_p(X), _l(len(X)), _p(Y), _l(len(Y)), _p(Z), _l(len(Z)), ctypes.byref(nf)); v = np.zeros((nv, 3), F32); n = np.zeros((nv, 3), F32); m = np.zeros(nv, np.int32); f = np.zeros((nf.value, 4), np.int32); lib().toma(_p(v), _p(n), _p(m), _p(f), _f(1.2 * passo), _l(voltas))
+        a, b = onde or s.caixa(so_mao); X, Y, Z = [np.ascontiguousarray(np.arange(a[k], b[k] + passo, passo), F32) for k in range(3)]; nf = _l(0); nv = lib().malha(_p(X), _l(len(X)), _p(Y), _l(len(Y)), _p(Z), _l(len(Z)), ctypes.byref(nf)); v = np.zeros((nv, 3), F32); n = np.zeros((nv, 3), F32); m = np.zeros(nv, np.int32); f = np.zeros((nf.value, 4), np.int32); lib().toma(_p(v), _p(n), _p(m), _p(f), _f(1.2 * passo), _l(voltas))
         return dict(v=v + s.ori, f=f, n=n, m=m)
 
 

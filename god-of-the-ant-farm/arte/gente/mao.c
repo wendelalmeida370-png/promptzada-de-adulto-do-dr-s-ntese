@@ -51,7 +51,7 @@ static inline void mundo(const Osso *b, F x, F y, F z, F *q) { const F *m = b->m
 
 /* a length of flesh round a bone (its own frame): at each place a half width, a back and a belly; the ends are rounded. s0: the tables' place at its start */
 static F carne(const F *q, F L, F Lx, int tw, int td, int tp, F b, F s0, F n, F c0, F c1) {
-  F y = cl(q[1], 0, Lx), s = s0 + y / L, w = b * tb(tw, s), h = b * (q[2] > 0 ? tb(td, s) : tb(tp, s)), yy = q[1] - y, c = yy < 0 ? c0 : c1; w = mx(w, .5f); h = mx(h, .5f);
+  F y = cl(q[1], 0, Lx), s = s0 + (Lx < L ? smin(mx(q[1], 0), Lx, 9) : y) / L, w = b * tb(tw, s), h = b * (q[2] > 0 ? tb(td, s) : tb(tp, s)), yy = q[1] - y, c = yy < 0 ? c0 : c1; w = mx(w, .5f); h = mx(h, .5f);
   F a = fabsf(q[0]) / w, e = fabsf(q[2]) / h, g = yy / c, k; a = mx(a, 1e-4f); e = mx(e, 1e-4f); F r2 = powf(powf(a, n) + powf(e, n), 2 / n); k = sqrtf(r2 + g * g);
   F k1 = len3(a / w, yy / (c * c), e / h); return k1 < 1e-5f ? -mn(w, h) : k * (k - 1) / k1;
 }
@@ -122,7 +122,7 @@ static F palma(F x, F y, F z) {
 /* the thumb's bone in the palm with its mound, and the skin between it and the index */
 static F tenar(F x, F y, F z, F d) {
   F q[3]; const Osso *B = OS; lo(B, x, y, z, q); F v = carne(q, B->L, B->L, T_pol_w, T_pol_d, T_pol_p, BF[0], 0, 2.2f, 10, BF[0] * .95f);
-  const F *E = ES[0]; F a = P(tenar_a), b = P(tenar_b), c = P(tenar_c), m[3]; lo(OS + 21, x, y, z, m); (void)m; (void)E;
+  F a = P(tenar_a), b = P(tenar_b), c = P(tenar_c);
   F t[3] = {q[0] + P(tenar_x), q[1] - B->L * P(tenar_y), q[2] + P(tenar_z)}; F e = elip(t[0], t[1], t[2], a, b, c);
   v = smin(v, e, P(tenar_k)); return smin(d, v, P(tenar_junta));
 }
@@ -159,30 +159,34 @@ static F pregas(int f, int j, const F *q, const F *r, F L) {
     /* the bone under it: two heads side by side when it is bent, a loose cushion when it is straight */
     g += P(nos_fofo) * (1 - cl(th / .9f, 0, 1)) * borda * no * .8f;
   } else {
-    s = .5f * (y0 + y1); F pw = sst(-.15f, -.55f, zz / b), raso = 1 - .55f * cl(th / 1.0f, 0, 1), v = s + .05f * xx + .35f * grao(.25f * xx + 3 * f, j, 2.5f);
-    if (fim) g -= P(prega_dedo) * raso * pw * expf(-v * v / 1.1f); else g -= P(prega_dedo) * raso * pw * (expf(-v * v / 1.3f) + .45f * expf(-(v + 2.8f + .5f * xx / b) * (v + 2.8f + .5f * xx / b) / .7f));
+    s = .5f * (y0 + y1); F pw = sst(-.35f, -.72f, zz / b), raso = 1 - .55f * cl(th / 1.0f, 0, 1), v = s + .05f * xx + .9f * (xx / b) * (xx / b) + .5f * grao(.25f * xx + 3 * f, j, 2.5f);
+    if (fim) g -= P(prega_dedo) * raso * pw * (expf(-v * v / .9f) + .3f * expf(-(v - 2.4f) * (v - 2.4f) / .8f)); else g -= P(prega_dedo) * raso * pw * (expf(-v * v / 1.3f) + .45f * expf(-(v + 2.8f + .5f * xx / b) * (v + 2.8f + .5f * xx / b) / .7f));
   }
   return g;
 }
 /* the nail: a plate bent across, set in its folds, its free edge over the flesh. q: the point in the last bone. In d the flesh; out the flesh with its nail */
 static F unha(int f, const F *q, F L, F d, int *mat) {
-  F b = BF[f], w = b * P(unha_l) * (f ? 1 : P(unha_pol)), y1 = L + P(unha_sai), len = b * P(unha_c) * (f ? 1 : P(unha_pol)), y0 = y1 - len, x = q[0], y = q[1], z = q[2]; if (z < -.2f * b || y < y0 - 6 || d > 4) return d;
-  F u = (y - y0) / len, R = w * P(unha_r), zs = b * tb(f ? T_ded_d : T_pol_d, (f ? 2 : 2) + cl((y0 + 1.5f) / L, 0, 1)) - P(unha_funda) * b, sl = P(unha_desce), top = zs - sl * (y - y0) - P(unha_arco) * (y - y0) * (y - y0) / len + P(unha_arco) * .0f, xr = mn(fabsf(x), R * .98f), N = top - (R - sqrtf(R * R - xr * xr));
-  /* its outline: the moon's end round, the sides nearly straight, the free edge a bow */
-  F yb = y - y0, wl = w * (.93f + .07f * sst(0, .5f, u)), pl = P(unha_oval), e0 = elip(x, mn(yb - len * .42f, 0), 0, wl, len * .42f, 1e3f), e1 = elip(x, mx(yb - len * (1 - pl), 0), 0, wl, len * pl + 1e-3f, 1e3f), O = yb < len * .5f ? e0 : e1;
-  F fora = O, h = z - N;                                                            /* fora: outside its outline; h: above the plate */
-  /* the folds: a soft roll of flesh all round but at the free edge */
-  { F t = (fora - .75f) / .85f, lado = sst(len * 1.02f, len * .72f, yb); d -= P(unha_dobra) * expf(-t * t) * lado * sst(5, 1, fabsf(h)) * (1 + .3f * sst(.1f, -.1f, u)); }
-  if (fora < .5f && h > -3) d = smax(d, -smax(fora - .12f, -h - .25f, .15f), .12f);  /* the bed */
-  F esp = P(unha_e) + 1.3f * sst(len * .80f, len, yb), risc = P(unha_risca) * grao(1.7f * x + 9 * f, .05f * y, 3 * f) + P(unha_onda) * grao(.4f * x + 5 * f, .12f * y, 7); F placa = smax(fora, fabsf(h + esp * .5f - risc) - esp * .5f, .22f);
-  { F lua = elip(x, yb - len * .02f, 0, w * .60f, len * .24f, 1e3f); placa -= .05f * sst(.35f, -.35f, lua) * sst(1, 0, fabsf(h)); if (placa < d) *mat = lua < 0 ? 2 : 1; }
-  return mn(d, placa);
+  F b = BF[f], w = b * P(unha_l) * (f ? 1 : P(unha_pol)), y1 = L + P(unha_sai), len = b * P(unha_c) * (f ? 1 : P(unha_pol)), y0 = y1 - len, x = q[0], y = q[1], z = q[2]; if (z < -.22f * b || y < y0 - 6 || d > 4) return d;
+  F yb = y - y0, u = yb / len, R = w * P(unha_r), zs = b * tb(f ? T_ded_d : T_pol_d, 2 + cl((y0 + 1.5f) / L, 0, 1)) - P(unha_funda) * b, xr = mn(fabsf(x), R * .98f);
+  /* its height: at the root and down its sides it is laid on the flesh, a hair under the skin; toward the free edge it is a bent plate that goes on where the flesh rounds away */
+  F N = zs - P(unha_desce) * yb - P(unha_arco) * yb * yb / len - (R - sqrtf(R * R - xr * xr)), s = sst(.35f, .95f, u) * sst(-.10f * b, .25f * b, z), h = (d + P(unha_baixa)) * (1 - s) + (z - N) * s - 3 * sst(.08f * b, -.2f * b, z);
+  /* its outline: round at the root, the sides nearly straight, the free edge a bow */
+  F wl = w * (.90f + .10f * sst(0, .5f, u) - .12f * sst(.6f, 1.f, u)), pl = P(unha_oval), fora = yb < len * .5f ? elip(x, mn(yb - len * .42f, 0), 0, wl, len * .42f, 1e3f) : elip(x, mx(yb - len * (1 - pl), 0), 0, wl, len * pl + 1e-3f, 1e3f);
+  F lado = sst(len * 1.0f, len * .66f, yb) * sst(-.2f * b, 0, z), t = (fora - .7f) / (fora < .7f ? .55f : 1.2f); d -= P(unha_dobra) * (.75f + .25f * sst(.3f, 0, u)) * expf(-t * t) * lado * sst(5, 1.2f, fabsf(h));   /* the folds: a soft roll of flesh all round but at the free edge */
+  F esp = P(unha_e) + .35f * sst(.75f, 1.f, u), risc = P(unha_risca) * grao(1.7f * x + 9 * f, .05f * y, 3 * f) + P(unha_onda) * grao(.4f * x + 5 * f, .12f * y, 7);
+  if (fora < 1 && h > -5) d = smax(d, -smax(mx(fora + .10f, .02f * b - z), -h - .5f * esp, .2f), .15f);      /* the bed */
+  d = smin(d, smax(smax(fora + .45f, fabsf(h + esp + 1.3f) - 1.3f, .4f), mx(yb - len * P(unha_livre), .02f * b - z), .6f), .8f);   /* the flesh that holds it from below, nearly to its edge */
+  F placa = smax(smax(fora, -.06f * b - z, .5f), fabsf(h + esp * .5f - risc) - esp * .5f, .25f);
+  { F lua = elip(x, yb - len * .02f, 0, w * .60f, len * .24f, 1e3f); placa -= .04f * sst(.35f, -.35f, lua) * sst(1, 0, fabsf(h)); if (placa < d) *mat = lua < 0 ? 2 : 1; }
+  return smin(d, placa, .12f);
 }
 
+/* the lumps, the lines and the grain of the skin: before the nail, that lies over them */
+static F miudo(F x, F y, F z, F d) { if (fabsf(d) < 14) d -= bolas(x, y, z) + linhas(x, y, z) + P(pele_larga) * grao(.09f * x, .09f * y, .09f * z) + P(pele_fina) * grao(.55f * x, .55f * y, .55f * z); return d; }
 static F pele(F x, F y, F z, int *mat) {
   *mat = 0; F q[3]; const Osso *M = OS + MAO; lo(M, x, y, z, q); F r = len3(q[0], q[1] - 95, q[2] + 25), A = 1e3f; int perto = r < 190;
   if (q[1] < 70) A = braco(x, y, z);
-  if (!perto) return A;
+  if (!perto) return miudo(x, y, z, A);
   A = smin(A, palma(x, y, z), P(pulso_k)); A = tenar(x, y, z, A); A = smin(A, teia(x, y, z), P(teia_k));
   Dedo D[5]; F best = 1e3f; int bf = -1;
   for (int f = 0; f < 5; f++) { const F *c = BOLA_F[f]; F e = len3(x - c[0], y - c[1], z - c[2]) - c[3]; if (e > 6 && e > A + 3) { D[f].d = 1e3f; continue; } if (e > 14) { D[f].d = D[f].base = e; continue; }
@@ -191,12 +195,12 @@ static F pele(F x, F y, F z, int *mat) {
   for (int f = 1; f < 4; f++) { const Osso *a = OS + 4 * f + 1, *b = OS + 4 * f + 5; F u[3], w[3]; mundo(a, 0, P(teia_y) * a->L, P(teia_z), u); mundo(b, 0, P(teia_y) * b->L * (f == 3 ? 1.12f : 1), P(teia_z), w); A = smin(A, cap(x, y, z, u[0], u[1], u[2], w[0], w[1], w[2], P(teia_r), P(teia_r)), P(teia_kk)); }
   F d = A;
   for (int f = 0; f < 5; f++) { if (D[f].d > 900) continue; d = smin(d, D[f].d, .001f + P(encosta_k) * sst(0, 9, D[f].q[2][1])); }
-  if (bf >= 0 && fabsf(d) < 6) { Dedo *E = D + bf; int n = bf ? 3 : 2; F g = 0; for (int j = 2; j <= n; j++) g += pregas(bf, j, E->q[j - 1], E->q[j], OS[4 * bf + j - 1].L); d -= g * sst(2.2f, .6f, best - d); if (E->q[n][1] > 0) d = unha(bf, E->q[n], OS[4 * bf + n].L, d, mat); }
+  if (bf >= 0 && fabsf(d) < 6) { Dedo *E = D + bf; int n = bf ? 3 : 2; F g = 0; for (int j = 2; j <= n; j++) g += pregas(bf, j, E->q[j - 1], E->q[j], OS[4 * bf + j - 1].L); d -= g * sst(2.2f, .6f, best - d); d = miudo(x, y, z, d); if (E->q[n][1] > 0) d = unha(bf, E->q[n], OS[4 * bf + n].L, d, mat); } else d = miudo(x, y, z, d);
   return d;
 }
 
 static F campo_(F x, F y, F z, int *mat) {
-  int m; F d = pele(x, y, z, &m); if (fabsf(d) < 14 && !m) { d -= bolas(x, y, z); d -= linhas(x, y, z); d -= P(pele_larga) * grao(.09f * x, .09f * y, .09f * z) + P(pele_fina) * grao(.55f * x, .55f * y, .55f * z); }
+  int m; F d = pele(x, y, z, &m);
   for (int i = 0; i < NTQ; i++) { F o = toque(TQ + i, x, y, z); if (o > 12) continue; F s = TQ[i].mole; if (s <= 0) { d -= P(incha) * sst(3.5f, 0, fabsf(d)) * sst(5, .3f, o); d = smax(d, -o - P(aperta), .5f); } else d = smax(d, d * s - o * (1 - s), .8f); }
   if (mat) *mat = m; return d;
 }
