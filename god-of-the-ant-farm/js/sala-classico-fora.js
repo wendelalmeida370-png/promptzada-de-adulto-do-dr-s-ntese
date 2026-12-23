@@ -63,6 +63,8 @@
     const yD = 1.10, yE = H - 0.94, yV = yE + 0.60, yC = yV + 0.56, yM = 4.62, p1 = topo + 0.42;
     linha('rodape-fora', { lados: faces, y: 0, h: yD, sai: 0.10 });
     for (const k of faces) K.parede(k, { de: yD - 0.02, ate: yE + 0.03, tile: 'reboco-fora', cor: k.startsWith('patio') ? CREME : ROSA, sai: 0.02 });
+    // (the court is the house's garden: the hills of colour with their lilies go round it, from the slabs to the first beam — seen through the porch)
+    const horto = !longe && T('tile', 'jardim'); if (horto) for (const k of F.patio) K.parede(k, { de: yD - 0.01, ate: yM + 0.02, tile: 'jardim', sai: 0.035 });
     linha('espiral-fora', { lados: faces, y: yE, h: 0.62, sai: 0.10, vaos: false });
     linha('vigas-fora', { lados: faces, y: yV, h: 0.56, vaos: false, perfil: longe ? [[0.24, 0, 0.004], [0.24, 0.56, 0.996], [0.10, 0.56, 1]] : [[0.10, 0, 0.002], [0.24, 0, 0.004], [0.24, 0.083, 0.148], [0.215, 0.090, 0.160], [0.215, 0.470, 0.840], [0.24, 0.477, 0.852], [0.24, 0.56, 0.996], [0, 0.56, 1]] });
     linha('viga-fora', { lados: faces, y: yC - 0.01, h: p1 - 0.40 - yC, vaos: false, perfil: [[0.15, 0, 0.02], [0.15, p1 - 0.40 - yC, 0.98]] });
@@ -74,7 +76,7 @@
     const onde = {}; for (const k of faces) { const V = F.lados[k]; if (V.len < 3) continue; const w = V.len < 6 ? 0.56 : 0.78, us = [-V.len / 2 + w / 2, V.len / 2 - w / 2]; const cs = V.vaos.filter(v => v.visto !== false || v.rua).map(v => (v.u0 + v.u1) / 2).sort((a, b) => a - b).filter((u, i, A) => !i || u - A[i - 1] > 0.8);
       for (let i = 0; i + 1 < cs.length; i++) { const d = cs[i + 1] - cs[i], m = Math.max(2, Math.round(d / 3.4)); for (let j = 1; j < (d < 5.4 ? 2 : m); j++) us.push(cs[i] + d * j / (d < 5.4 ? 2 : m)); }
       onde[k] = us.filter(u => livre(V, u - w / 2, u + w / 2, 0, H, 0.30)).map(u => [u - w / 2, u + w / 2]); if (longe && (vasto || !nobre(k))) continue;
-      for (const [a, b] of onde[k]) { K.parede(k, { de: yD, ate: yE + 0.02, u0: a, u1: b, tile: 'reboco-fora', cor: CREME, sai: 0.13 }); if (!longe && !colosso) { linha('viga-fora', { lados: [k], de: a - 0.03, ate: b + 0.03, y: yE - 0.16, h: 0.17, sai: 0.17 }); const u = (a + b) / 2, q = !(k.startsWith('patio') || vasto) || k === 'patio-fundo'; if (T('modelo', 'cabeca-boi') && q) K.modelo('cabeca-boi', { p: ponto(V, u, yE - 1.26, 0.13), ry: vira(V), k: Math.min(0.80, (b - a) * 1.25), corte: 'trama', lod: k.startsWith('frente') ? 0 : 1 }); } } }
+      for (const [a, b] of onde[k]) { K.parede(k, { de: horto && k.startsWith('patio') ? yM + 0.44 : yD, ate: yE + 0.02, u0: a, u1: b, tile: 'reboco-fora', cor: CREME, sai: 0.13 }); if (!longe && !colosso) { linha('viga-fora', { lados: [k], de: a - 0.03, ate: b + 0.03, y: yE - 0.16, h: 0.17, sai: 0.17 }); const u = (a + b) / 2, q = !(k.startsWith('patio') || vasto) || k === 'patio-fundo'; if (T('modelo', 'cabeca-boi') && q) K.modelo('cabeca-boi', { p: ponto(V, u, yE - 1.26, 0.13), ry: vira(V), k: Math.min(0.80, (b - a) * 1.25), corte: 'trama', lod: k.startsWith('frente') ? 0 : 1 }); } } }
 
     // (the openings: the frame of rosettes, the sill, the bars of red timber)
     for (const k of faces) { const V = F.lados[k]; for (const v of V.vaos) { if (v.pintada) K.toma(v); const pobre = longe && vasto && !nobre(k), porta = v.tipo === 'porta', grande = porta && v.u1 - v.u0 > 2, w = grande ? 0.42 : 0.28, sai = grande ? 0.24 : 0.17, h = v.y1 - v.y0, u = (v.u0 + v.u1) / 2, W = v.u1 - v.u0;
@@ -90,7 +92,7 @@
 
     // (the shields on the court's wall, either side of the door)
     { const V = F.lados.fundo; if (V && !longe && T('modelo', 'escudo-fora') && livre(V, -0.9, 0.9, 1.4, 5.4, 0.25)) K.modelo('escudo-fora', { p: ponto(V, 0, 2.55, 0.02), ry: vira(V), k: 1.6, corte: 'trama', lod }); } // (the back's blank bay)
-    if (T('modelo', 'escudo-fora') && !(longe && vasto)) for (const k of F.patio) { const V = F.lados[k]; if (k !== 'patio-fundo') continue; const us = [...new Set([-V.len / 2, V.len / 2, ...V.vaos.filter(v => v.y0 < 3.4).flatMap(v => [v.u0 - 0.40, v.u1 + 0.40])])].sort((a, b) => a - b); for (let i = 0; i + 1 < us.length; i++) { const a = us[i], b = us[i + 1], u = (a + b) / 2; if (b - a < 1.2 || b - a > 4 || !livre(V, u - 0.55, u + 0.55, 1.4, 3.7, 0.25)) continue; K.modelo('escudo-fora', { p: ponto(V, u, 1.62, 0.02), ry: vira(V), k: Math.min(1.5, (b - a) / 1.25), corte: 'trama', lod }); } }
+    if (T('modelo', 'escudo-fora') && !(longe && vasto)) for (const k of F.patio) { const V = F.lados[k]; if (k !== 'patio-fundo') continue; const us = [...new Set([-V.len / 2, V.len / 2, ...V.vaos.filter(v => v.y0 < 3.4).flatMap(v => [v.u0 - 0.40, v.u1 + 0.40])])].sort((a, b) => a - b); for (let i = 0; i + 1 < us.length; i++) { const a = us[i], b = us[i + 1], u = (a + b) / 2; if (b - a < 1.2 || b - a > 4 || !livre(V, u - 0.55, u + 0.55, 1.4, 3.7, 0.25)) continue; K.modelo('escudo-fora', { p: ponto(V, u, 1.62, 0.045), ry: vira(V), k: Math.min(1.5, (b - a) / 1.25), corte: 'trama', lod }); } }
 
     // ---- the terraces and their horns
     const M = F.telhados.find(t => t.ao === 'x'), la = F.els.filter(e => e.e && e.e.lanterna), oco = la.find(e => e.e.oco), cx = oco ? (oco.x0 + oco.x1) / 2 : 0, cz = oco ? (oco.z0 + oco.z1) / 2 : 0, rO = oco ? (oco.x1 - oco.x0) / 2 - (oco.e.oco || 0.24) : 0;

@@ -150,10 +150,13 @@
   function jardim(S, K, o) {
     molduras(S, K); pe(S, K, o.y); const y0 = o.y + 0.3, y1 = teto(S, K, 0.62), yT = coroa(S, K, y1), ate = Math.min(yT, y0 + 3.8); for (const k of LADOS) campo(S, K, k, null, { de: y0, ate: ate + 0.02, fundo: 'jardim', fase: S.dado(LADOS.indexOf(k) + 11) * PASSO }); if (ate < yT - 0.05) { K.linha('espiral', { y: ate, sai: 0.05, h: Math.min(0.3, yT - ate) }); liso(S, K, ate + 0.28, yT + 0.02, CAL); paineis(S, K, ate + 0.3, yT, 2.3); } tapete(S, K, o.folga); pecas(S, K); K.fachos({ k: 0.8 });
   }
+  // (the court: its walls are the front's — js/sala-classico-fora.js —; here a line of waves along them, the sea laid round the basin, and what stands there)
+  const patio = (S, K) => { const f = S.itens.find(i => /fonte|bacia|poco/.test(i.kind)) || { x: 0, z: 0, w: 2 }, borda = (r, w, y) => K.cercadura('borda-piso', { r, w, y }), a = S.W / 2 - 0.7, b = S.D / 2 - 0.7, m = Math.min(3.2, a - Math.abs(f.x) - 0.8, b - Math.abs(f.z) - 0.8);
+    borda([-a, -b, a, b], 0.36, 0.016); if (m > 1.4) { K.piso({ tile: 'mar-chao', r: [f.x - m, f.z - m, f.x + m, f.z + m], y: 0.014 }); borda([f.x - m - 0.3, f.z - m - 0.3, f.x + m + 0.3, f.z + m + 0.3], 0.32, 0.018); } pecas(S, K); };
   const vestibulo = (S, K) => jardim(S, K, { y: 1.1, folga: 0.3 });
   // (the chambers by turns, one and the next: the garden; the dolphins over a pale wall)
   function aposento(S, K) { if ((S.m ? S.m.id : 0) % 2) mar(S, K, '#e08a6a', 0.5); else jardim(S, K, { y: 0.8, folga: 0.5 }); }
   function simples(S, K) { jardim(S, K, { y: 1.1, folga: 0.4 }); }
-  Sa.estilo('classico', { trono, conselho, audiencia, banquete, vestibulo, aposento });
+  Sa.estilo('classico', { trono, conselho, audiencia, banquete, vestibulo, aposento, patio });
   Sa.oficina = Sa.oficina || {}; Sa.oficina.classico = Object.assign(Sa.oficina.classico || {}, { molduras, livres, pe, campo, caixa, pecas, em, giro, liso, coroa, paineis }); // (for the temple's nave)
 })(window.G);
