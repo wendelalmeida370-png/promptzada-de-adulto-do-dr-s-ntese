@@ -98,7 +98,9 @@ e discos de ouro, sobre um painel vermelho; dos dois lados, a serpente de fogo q
 
 **Faixas:** `rodape`, `marcha` (1 repetição ≥ 6 m), `serpentes`, `discos`, `greca`, `viga` (o cedro lavrado), `batente` (joias e fitas), `degrau`, `borda-piso`.
 **Ladrilhos:** `reboco-polido` (vermelho e branco, espelhado de leve), `tabuas` (o teto pintado de rosetas), `esteira`. **Murais:** `codice` (7,0 × 3,6: a
-serpente emplumada, a onça que sopra o búzio, a montanha de água, as árvores floridas), `sol` (o disco de 3,2 m em relevo fundo), `penacho` (4,4 × 3,0).
+serpente emplumada, a onça que sopra o búzio, a montanha de água, as árvores floridas), `sol` (o disco de 3,2 m em relevo fundo), o leque é uma peça esculpida, `penacho-relevo` (4,4 × 3,0).
+**Do acabamento (D-1269):** os murais `tributos` (o conselho) e `noite` (o aposento, 3,2 × 2,2), a faixa `ondas` e o ladrilho `estrelas` (o templo por dentro), o
+ladrilho `reboco-claro` (o chão do salão e do aposento), a peça `idolo` (o da chuva, sentado, de pedra pintada).
 
 ## 4. Nórdico — «a floresta entalhada»
 

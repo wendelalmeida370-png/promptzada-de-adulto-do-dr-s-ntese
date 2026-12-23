@@ -437,7 +437,7 @@ def junta_cantos(p):
 
 @feito
 def trono(tam=TAM or 2048):
-    p, m, dens = assado('trono', lambda: _trono(tam)); p = junta_cantos(p); T = t.Tela(m, dens); T.poe(pinta(T, m, .16, .64)); T.suja('#24160e', .85, .10, 1 - .55 * T.id(5)); T.gasta(.25, 1.25); ou = t.passo(.45, .55, T['ou']); T.poe(t.ouro(T, rug=.28, falha=.03), ou); a, n, o = T.fim(ao=1.0)
+    p, m, dens = assado('trono', lambda: _trono(tam)); p = junta_cantos(p); T = t.Tela(m, dens); T.poe(pinta(T, m, .16, .64)); d_ = np.clip(1 - np.hypot(T.P[..., 0], T.P[..., 1] - 1.42) / .42, 0, 1) * (T.P[..., 1] > 1.0); T.suja('#24160e', .60, .10, (1 - .55 * T.id(5)) * (1 - .9 * t.passo(.05, .35, d_))); T.gasta(.25, 1.25); ou = t.passo(.45, .55, T['ou']); T.poe(t.ouro(T, rug=.28, falha=.03), ou); a, n, o = T.fim(ao=.75)  # (no ring of soot round the disc of the back: it hangs a finger off the reed, it is not a chimney)
     guarda('trono', {'trono': dict(t=(a, n, o))}, {'trono': dict(set='trono', lods=f.lods(p), anc=dict(assento=(0, .505, .08)))})
 
 

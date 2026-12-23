@@ -46,7 +46,7 @@ def sol(P=None):
 
 
 # ------------------------------ what covers a plane ------------------------------
-def _cal(W, m, cor, cor2, seed, asp, laje=0, gasto=None):
+def _cal(W, m, cor, cor2, seed, asp, laje=0, gasto=None, fios=('#c9ab78', '#d8c49a', '#6e2018')):
     """Lime burnished with a stone: broad slow clouds, the arcs of the arm that rubbed it, a hair crack; a skin that shines unevenly. laje [m]: a floor laid in squares of that side — the joint, a narrow
     line of cream run in it, a small stepped stone where four meet, no two squares of quite one tone; gasto: the paler lime that shows where the oxide is walked off."""
     F = Folha(m, m, W / m, 2, True, True, cor, asp, seed, W=W, H=W); h, w = F.H, F.W; up = lambda a: up2(F, a); px = w / m; g = np.random.default_rng(seed); nu = ruido(h, w, .55 * px, seed + 1, 3, k=.42); me = ruido(h, w, .12 * px, seed + 2, 4); fi = ruido(h, w, .010 * px, seed + 3, 3)
@@ -59,14 +59,17 @@ def _cal(W, m, cor, cor2, seed, asp, laje=0, gasto=None):
     if gasto: q = np.clip((nu * .8 + me * .8 + fi * .25 - .42) * 2.2, 0, 1); C_ = C_ + (lin(hexa(gasto)) - C_) * (q * .55)[..., None]; R_ = R_ + q * .16; Z_ = Z_ - q * .0004
     if laje:
         N = int(round(m / laje)); y, x = np.mgrid[0:h, 0:w].astype(np.float32); x = (x + .5) / px; y = (y + .5) / px; tom = g.uniform(-.13, .13, (N, N)); C_ = C_ * (1 + tom[(y / laje).astype(int) % N, (x / laje).astype(int) % N])[..., None]; dx, dy = (np.abs((q_ + laje / 2) % laje - laje / 2) for q_ in (x, y)); d = np.minimum(dx, dy) + me * .0006; liso = lambda a, r: np.clip((r - a) * px * .8 + .5, 0, 1)
-        for r0, r1, cc, zz in ((.066, .074, '#c9ab78', 0), (0, .0045, '#1c1210', -.0022)): s = np.clip(liso(d, r1) - liso(d, r0) * (r0 > 0), 0, 1) * np.clip(1 - fi * .35 * (r0 > 0), 0, 1); C_ = C_ + (lin(hexa(cc)) - C_) * (s * (.80 if r0 else .92))[..., None]; R_ = R_ + s * .12; Z_ = Z_ + s * zz
-        e = np.maximum(np.maximum(dx, dy), (dx + dy) * .75); s = liso(e, .083); C_ = C_ + (lin(hexa('#241a18')) - C_) * s[..., None]; s = liso(e, .068); C_ = C_ + (lin(hexa('#d8c49a')) - C_) * s[..., None]; s = liso(np.hypot(dx, dy), .034); C_ = C_ + (lin(hexa('#6e2018')) - C_) * s[..., None]
+        for r0, r1, cc, zz in ((.066, .074, fios[0], 0), (0, .0045, '#1c1210', -.0022)): s = np.clip(liso(d, r1) - liso(d, r0) * (r0 > 0), 0, 1) * np.clip(1 - fi * .35 * (r0 > 0), 0, 1); C_ = C_ + (lin(hexa(cc)) - C_) * (s * (.80 if r0 else .92))[..., None]; R_ = R_ + s * .12; Z_ = Z_ + s * zz
+        e = np.maximum(np.maximum(dx, dy), (dx + dy) * .75); s = liso(e, .083); C_ = C_ + (lin(hexa('#241a18')) - C_) * s[..., None]; s = liso(e, .068); C_ = C_ + (lin(hexa(fios[1])) - C_) * s[..., None]; s = liso(np.hypot(dx, dy), .034); C_ = C_ + (lin(hexa(fios[2])) - C_) * s[..., None]
     F.c = up(C_); F.c *= up(1 + ar * .085 + fi * .035 - tr * .13)[..., None]; F.r = np.clip(up(asp + ar * .085 + me * .07 + np.clip(nu, 0, 1) * .10 + tr * .3 + fi * .03 + R_), .16, .9); F.z += up(nu * .0016 + me * .0007 + ar * .00022 + fi * .00006 - tr * .0004 + Z_); F.c = np.clip(F.c, 0, .8); return F.assa(raios=(.004, .012))
 
 
 def reboco_polido(P=None):
     if P: P.tile('reboco-polido', 'reboco-polido', (2.4, 2.4))
     return _cal(1024, 2.4, '#7a2a1e', '#63211a', 61, .36, 1.2, '#9a5e48')
+def reboco_claro(P=None):  # (the same floor in pale lime, its fillets red: where the light of a room comes from its ground)
+    if P: P.tile('reboco-claro', 'reboco-claro', (2.4, 2.4))
+    return _cal(1024, 2.4, '#dccba8', '#cfb991', 63, .36, 1.2, '#b1946a', fios=('#8a3426', '#a33a28', '#e6d6b2'))
 def reboco_branco(P=None):
     if P: P.tile('reboco-branco', 'reboco-branco', (2.4, 2.4))
     return _cal(1024, 2.4, '#efe7d6', '#e6dac2', 62, .42)
@@ -100,6 +103,6 @@ def esteira(P=None):
 
 
 SOL_K = 1
-TUDO = dict(sol=sol, reboco_polido=reboco_polido, reboco_branco=reboco_branco, tabuas=tabuas, esteira=esteira)
+TUDO = dict(sol=sol, reboco_polido=reboco_polido, reboco_claro=reboco_claro, reboco_branco=reboco_branco, tabuas=tabuas, esteira=esteira)
 if __name__ == '__main__':
     for nome in [a for a in sys.argv[1:] if not a.startswith('--')] or TUDO: t = time.time(); ver(TUDO[nome](), os.path.join(DIR, nome + '-olho.png')); print('%s %.1f s' % (nome, time.time() - t), flush=True)

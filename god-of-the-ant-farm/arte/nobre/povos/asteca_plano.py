@@ -239,13 +239,20 @@ def empilha(nomes, H, L, set_, P):
     return [np.concatenate(o, 0) for o in out]
 
 
+def alto_(faz, H):
+    """The same sheet H points high: a card wants powers of two for its lesser pictures, and a strip is told by its share of the height, so the drawing stays where it is (the slopes are of the metres, not of the points)."""
+    def f(P):
+        a = faz(P); h = a[0].shape[0]; y = np.clip((np.arange(H) + .5) * h / H - .5, 0, h - 1); i = np.minimum(y.astype(int), h - 2); k = (y - i)[:, None, None].astype(np.float32); return [(q[i] * (1 - k) + q[i + 1] * k).astype(q.dtype) if h < H else np.stack([q[int(b):max(int(b) + 1, int(np.ceil(c)))].mean(0) for b, c in ((j * h / H, (j + 1) * h / H) for j in range(H))]).astype(q.dtype) for q in a]
+    return f
+
+
 def _de(modulo, nome): return lambda P: getattr(__import__(modulo), nome)(P)   # (the great pictures have files of their own: asteca_codice, asteca_gente, asteca_salas)
 
 
-FAZ = dict(codice=_de('asteca_codice', 'codice'), marcha=_de('asteca_gente', 'marcha'), jardim=_de('asteca_codice', 'jardim'), baixas=baixas, altas=altas, sol=_de('asteca_salas', 'sol'), reboco_polido=_de('asteca_salas', 'reboco_polido'), reboco_branco=_de('asteca_salas', 'reboco_branco'), tabuas=_de('asteca_salas', 'tabuas'), esteira=_de('asteca_salas', 'esteira'), tributos=_de('asteca_camaras', 'tributos'), noite=_de('asteca_camaras', 'noite'), estrelas=_de('asteca_camaras', 'estrelas'))
+FAZ = dict(codice=_de('asteca_codice', 'codice'), marcha=_de('asteca_gente', 'marcha'), jardim=_de('asteca_codice', 'jardim'), baixas=baixas, altas=alto_(altas, 1024), sol=_de('asteca_salas', 'sol'), reboco_polido=_de('asteca_salas', 'reboco_polido'), reboco_claro=_de('asteca_salas', 'reboco_claro'), reboco_branco=_de('asteca_salas', 'reboco_branco'), tabuas=_de('asteca_salas', 'tabuas'), esteira=_de('asteca_salas', 'esteira'), tributos=_de('asteca_camaras', 'tributos'), noite=alto_(_de('asteca_camaras', 'noite'), 512), estrelas=_de('asteca_camaras', 'estrelas'))
 w = lambda q, *f: ('webp', q, *f)
-GUARDA = dict(codice=dict(a=w(76), n=w(42), o=w(24), heroi=1), marcha=dict(a=w(78), n=w(48), o=w(28)), jardim=dict(a=w(72), n=w(42), o=w(26)), baixas=dict(a=w(72), n=w(50), o=w(28)), altas=dict(a=w(70), n=w(44), o=w(28)), sol=dict(a=w(64), n=w(38), o=w(22), heroi=1),
-              reboco_polido=dict(a=w(80), n=w(80), o=w(66), set='reboco-polido'), reboco_branco=dict(a=w(80), n=w(80), o=w(66), set='reboco-branco'), tabuas=dict(a=w(62), n=w(78), o=w(26)), esteira=dict(a=w(56), n=w(58), o=w(24)), tributos=dict(a=w(74), n=w(42), o=w(24)), noite=dict(a=w(74), n=w(40), o=w(22)), estrelas=dict(a=w(66), n=w(60), o=w(24)))
+GUARDA = dict(codice=dict(a=w(76), n=w(42), o=w(24), heroi=1), marcha=dict(a=w(78), n=w(48), o=w(28)), jardim=dict(a=w(72), n=w(42), o=w(26)), baixas=dict(a=w(72), n=w(50), o=w(28)), altas=dict(a=w(66), n=w(38), o=w(24)), sol=dict(a=w(64), n=w(38), o=w(22), heroi=1),
+              reboco_polido=dict(a=w(80), n=w(80), o=w(66), set='reboco-polido'), reboco_claro=dict(a=w(66), n=w(66), o=w(40), set='reboco-claro'), reboco_branco=dict(a=w(80), n=w(80), o=w(66), set='reboco-branco'), tabuas=dict(a=w(62), n=w(78), o=w(26)), esteira=dict(a=w(56), n=w(58), o=w(24)), tributos=dict(a=w(74), n=w(42), o=w(24)), noite=dict(a=w(74), n=w(40), o=w(22)), estrelas=dict(a=w(66), n=w(60), o=w(24)))
 
 
 if __name__ == '__main__':
