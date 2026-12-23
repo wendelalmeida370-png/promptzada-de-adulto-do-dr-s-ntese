@@ -108,3 +108,10 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
    - o punho com um degrau, como a beira de uma luva → a mão nasce mais estreita do punho, e a passagem ganha seis milímetros
    - riscos na palma onde os dedos dobram → a carne de um osso morre macia para lá do fim dele
    - a unha dela cortada na ponta → três décimos mais curta, a beira livre antes da ponta do dedo
+27. **As unhas, na finura de verdade**
+   - uma risca descia pelo lado do dedo, depois do canto da unha → a dobra da pele acabava num corte: agora desvanece antes de lá chegar
+   - fios picados atravessavam a placa → a ponta do dedo media a distância de outro jeito que o tubo: uma medida passa à outra aos poucos
+   - a beira livre picada → a placa afina para dentro do dedo em vez de começar num degrau
+28. **A mão dela no braço dele, o lugar escolhido entre dezesseis**
+   - a mão arqueava, só o punho e as pontas tocavam → um pouco mais acima no antebraço, deitada ao comprido dele: a palma assenta e a onda dos dedos não salta
+   - o cotovelo dela entrava na manga dele quando ia para trás → fica ao lado, a três dedos do antebraço dele

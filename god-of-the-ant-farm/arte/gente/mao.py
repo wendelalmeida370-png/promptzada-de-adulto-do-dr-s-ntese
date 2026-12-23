@@ -386,7 +386,7 @@ def assento(H, pose):
     return np.array(p), np.array(k)
 
 
-def mao_pousada(H, dele, t=.58, cruza=26., tomba=12., polo=(-38., -280, 5), so_lugar=False, voltas=3):
+def mao_pousada(H, dele, t=.45, cruza=28., tomba=16., polo=(-38., -280, 5), so_lugar=False, voltas=3):
     """Her right hand laid on his left forearm (dele). t: where along it; cruza: how much its fingers go over the top to the inner side (degrees), the thumb staying in front; tomba: how far to the front of its top;
     polo: where her elbow goes, in her own frame. The palm is seated first (it sinks and leans until its cushions lie on him), then the fingers go down as one wave, then both again."""
     A = ao_mundo(nrm(dele.W - dele.E), 'um', True); cima = nrm(np.array([0, 1., 0]) - A * A[1]); fora = nrm(np.cross(cima, A)); fora = fora if fora[2] > 0 else -fora; n = cima * math.cos(rad(tomba)) + fora * math.sin(rad(tomba))

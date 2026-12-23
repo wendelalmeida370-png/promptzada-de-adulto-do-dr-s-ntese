@@ -120,7 +120,7 @@ static void dedo(int f, F x, F y, F z, Dedo *D) {
     F reto = j ? 1 - sst(.12f, .34f, DOBRA[4 * f + j]) : 0, adiante = j < n ? 1 - sst(.12f, .34f, DOBRA[4 * f + j + 1]) : 0, m = P(junta_m);
     if (yy > L + m && j < n) continue; if (yy < -m && j) continue; (void)adiante;
     F s = s0 + j + (yy < 0 ? (j ? yy / OS[4 * f + j - 1].L : 0) : yy > L && j < n ? 1 + (yy - L) / OS[4 * f + j + 1].L : yy / L), w = b * tb(tw, s), hb = b * tb(td, s), hp = b * tb(tp, s), k;
-    if (j == n && yy > Lx) { F t = (yy - Lx) / c; s = s0 + j + (Lx + .55f * mn(yy - Lx, c)) / L; w = b * tb(tw, s); hb = b * tb(td, s); hp = b * tb(tp, s); v = fatia(q[0], q[2], w, hb, hp, nb, np, &k); F m = P(ponta_n), g = powf(powf(k, m) + powf(t, m), 1 / m), e = powf(g, 1 - m) * sqrtf(powf(k, 2 * m - 2) * 1.f / (mn(w, hb) * mn(w, hp)) + powf(t, 2 * m - 2) / (c * c)); v = (g - 1) / mx(e, 1e-3f); }
+    if (j == n && yy > Lx) { F t = (yy - Lx) / c; F ta = mn(t, 1); s = s0 + j + (Lx + c * (ta - .225f * ta * ta)) / L; w = b * tb(tw, s); hb = b * tb(td, s); hp = b * tb(tp, s); v = fatia(q[0], q[2], w, hb, hp, nb, np, &k); F m = P(ponta_n), g = powf(powf(k, m) + powf(t, m), 1 / m), e = powf(g, 1 - m) * sqrtf(powf(k, 2 * m - 2) * 1.f / (mn(w, hb) * mn(w, hp)) + powf(t, 2 * m - 2) / (c * c)); v += ((g - 1) / mx(e, 1e-3f) - v) * sst(0, .4f, t); }      /* (the tube's measure becomes the cap's little by little: off the skin they differ, and the nail is made off the skin) */
     else { v = fatia(q[0], q[2], w, hb, hp, nb, np, 0); if (yy < 0) v = smax(v, -yy - 6, 8); }
     if (d > 900) { d = v; continue; }
     /* a little bent, one length passes into the next over a few millimetres; much bent, they press on each other */
@@ -175,16 +175,16 @@ static F pregas(int f, int j, const F *q, const F *r, F L) {
 /* the nail: the flesh's own back carried straight on toward the tip as a thin plate; its root and its sides go under the skin without a step, a low roll of flesh round them, and only its free edge
    stands on its own. All of it a smooth rise or fall of the skin, so that no hole can open at its border. q: the point in the last bone */
 static F unha(int f, const F *q, F L, F d, int *mat) {
-  F b = BF[f], w = b * P(unha_l) * (f ? 1 : P(unha_pol)), y1 = L - P(unha_sai) * b, len = b * P(unha_c) * (f ? 1 : P(unha_pol)), y0 = y1 - len, x = q[0], y = q[1], z = q[2]; if (z < -.25f * b || y < y0 - 6 || d > 4 || y > y1 + 6) return d;
+  F b = BF[f], w = b * P(unha_l) * (f ? 1 : P(unha_pol)), y1 = L - P(unha_sai) * b, len = b * P(unha_c) * (f ? 1 : P(unha_pol)), y0 = y1 - len, x = q[0], y = q[1], z = q[2]; if (z < -.42f * b || y < y0 - 6 || d > 4 || y > y1 + 6) return d;
   int tw = f ? T_ded_w : T_pol_w, td = f ? T_ded_d : T_pol_d; F ym = y0 + .42f * len, sm = 2 + ym / L, H = b * tb(td, sm), W = b * tb(tw, sm), n = P(costas_n), yb = y - y0, u = yb / len, inc = b * (tb(td, sm + .06f) - tb(td, sm - .06f)) / (.12f * L), ax = mn(fabsf(x) / W, .93f), alto = H * powf(1 - powf(ax, n), 1 / n), dx = -H / W * powf(ax, n - 1) * powf(1 - powf(ax, n), 1 / n - 1);
   F N = alto + inc * (y - ym) - P(unha_arco) * (y - ym) * (y - ym) / len, c = 1 / sqrtf(1 + dx * dx + inc * inc), pl = (z - N) * c;
   /* its outline: round at the root, nearly straight sides, the free edge a bow */
   F wl = w * (.93f + .07f * sst(0, .45f, u) - .10f * sst(.65f, 1.f, u)), ov = P(unha_oval), fora = yb < len * .45f ? elip(x, mn(yb - len * .40f, 0), 0, wl, len * .40f, 1e3f) : elip(x, mx(yb - len * (1 - ov), 0), 0, wl, len * ov + 1e-3f, 1e3f);
-  F s = sst(.25f, .75f, u), livre = sst(.80f, 1.0f, u), bem = sst(-.22f * b, .02f * b, z), risc = P(unha_risca) * grao(1.5f * x + 9 * f, .04f * y, 3 * f) + P(unha_onda) * grao(.35f * x + 5 * f, .10f * y, 7);
+  F s = sst(.25f, .75f, u), livre = sst(.45f, .95f, u), bem = sst(-.42f * b, -.12f * b, z), risc = P(unha_risca) * grao(1.5f * x + 9 * f, .04f * y, 3 * f) + P(unha_onda) * grao(.35f * x + 5 * f, .10f * y, 7);
   F Pn = (d + P(unha_baixa) * (.55f + .45f * sst(.4f * w, .9f * w, fabsf(x)))) * (1 - s) + (pl + .12f) * s - risc;
   F t = (fora - 1.15f) / (fora < 1.15f ? .75f : 1.25f), g = fora / .42f; d += (P(unha_sulco) * expf(-g * g) * (1 - s * .5f) - P(unha_dobra) * (.85f - .25f * sst(.25f, 0, u)) * expf(-t * t)) * (1 - livre) * bem;
   F dentro = sst(.40f, -.40f, fora) * bem; F r = d + dentro * cl(Pn - d, -.55f, 2.5f);
-  F esp = P(unha_e), placa = smax(smax(fora + .12f, len * .62f - yb, .5f), smax(Pn, -Pn - esp, .12f), .22f); if (z > -.15f * b) r = smin(r, placa, .28f);
+  F esp = P(unha_e), Pf = Pn + 1.6f * sst(.80f, .45f, u), placa = smax(fora + .12f, smax(Pf, -Pf - esp, .12f), .22f); r = smin(r, placa + 1.5f * sst(.05f * b, -.35f * b, z), .28f);
   if (dentro > .5f && fabsf(Pn) < 1.2f) { F lua = elip(x, yb - len * .05f, 0, w * .62f, len * .22f, 1e3f); *mat = lua < 0 ? 2 : 1; } return r;
 }
 
