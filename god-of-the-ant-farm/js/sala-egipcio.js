@@ -86,7 +86,7 @@
     // the crown of the nave: the roll and the cavetto on its four sides, over the architraves and the two end walls — each side straight, wall to wall: they pass through each other in the corners
     const canto = [[-nx, D], [-nx, -D], [nx, -D], [nx, D], [-nx, D]], anda = (k, y) => [canto[k], canto[k + 1]].map(p => [p[0], y, p[1]]);
     for (let k = 0; k < 4; k++) { K.varre(TORO(0.13, 0.1), anda(k, yN - 0.6), { trim: 'toro', corte: 'olho' }); K.varre(GOLA(0.48, 0.3), anda(k, yN - 0.48), { trim: 'gola', corte: 'olho' }); }
-    paredes(S, K, { ini: { fundo: -7.4, frente: -4.9, esq: -3, dir: -2.6 }, noite: ['fundo', 'frente'], topo: yN - 0.55, cor: '#d6d2de' });
+    paredes(S, K, { ini: { fundo: -7.4, frente: -4.9, esq: -3, dir: -2.6 }, noite: ['fundo', 'frente'], topo: yN - 0.55, cor: [1.3, 1.26, 1.3] });
     if (duas) { const l = W - nx - 2 * e; for (const k of ['esq', 'dir']) coroa(K, yA, 0.46, 0.26, { lados: [k] }); for (const k of ['fundo', 'frente']) for (const [a, b] of [[-W, -W + l], [W - l, W]]) coroa(K, yA, 0.46, 0.26, { lados: [k], de: a, ate: b }); }
     vaos(S, K);
     // the screen behind the throne: the night, bare — the gold is seen on it —, the canopy, two great fans at the throne's shoulders, over it the falcon
@@ -110,10 +110,10 @@
     return y;
   }
   const altas = (S, K, o) => { const y1 = ceu(S, K, o); paredes(S, K, Object.assign({ cor: DIA, claro: 1 }, o)); coroa(K, y1, y1 - Y.kheker - 0.12, 0.26); vaos(S, K); };
-  // the walls of a low storey: plain plaster over the painted doors, one side the marsh; the khekers under the cavetto
+  // the walls of a low storey: plain plaster over the painted doors, one side the marsh, or all of them; the khekers under the cavetto
   function baixas(S, K, o) {
     const y1 = ceu(S, K, o), g = 0.34, yk = y1 - g - 0.12 - 0.5, n = Y.foot + 0.8; K.linha('rodape', { y: 0, sai: 0.06 }); K.linha('nichos', { y: Y.foot, h: 0.8, sai: 0.045, cor: [1.6, 1.55, 1.55] });
-    for (const k of LADOS) { if (S.lados[k].aberto) continue; if (o.pantano === k) corrido(S, K, k, 'pantano', n, yk + 0.02, o.ini || 0, { cor: DIA }); else K.parede(k, { de: n, ate: yk + 0.02, tile: 'reboco', cor: CLARO }); K.parede(k, { de: yk + 0.02, ate: y1, tile: 'reboco', cor: NOITE, sai: 0.018 }); }
+    for (const k of LADOS) { if (S.lados[k].aberto) continue; if (o.pantano === k || o.pantano === 'todos') corrido(S, K, k, 'pantano', n, yk + 0.02, (o.ini || 0) + (o.pantano === k ? 0 : LADOS.indexOf(k) * 1.7), { cor: DIA }); else K.parede(k, { de: n, ate: yk + 0.02, tile: 'reboco', cor: CLARO }); K.parede(k, { de: yk + 0.02, ate: y1, tile: 'reboco', cor: NOITE, sai: 0.018 }); }
     K.linha('kheker', { y: yk, h: 0.5, sai: 0.035 }); coroa(K, y1, g, 0.2); vaos(S, K);
   }
   // their floor: alabaster in a border of flowers
@@ -131,7 +131,7 @@
     pecas(S, K); chao(S, K, 0.45); if (Math.min(S.W, S.D) > 5.4) K.medalhao('tanque', { x: 0, z: 0, k: 0.86, y: 0.021 }); K.fachos({ k: 0.8 });
   }
   function banquete(S, K) {
-    if (S.H > 8) { altas(S, K, { tile: 'estrelas', ini: { fundo: -2.6, frente: -3.4, esq: -3, dir: -2.6 } }); } else baixas(S, K, { pantano: inteiro(S, K) });
+    if (S.H > 8) { altas(S, K, { tile: 'estrelas', ini: { fundo: -2.6, frente: -3.4, esq: -3, dir: -2.6 } }); } else baixas(S, K, { pantano: 'todos' });
     pecas(S, K); chao(S, K, 0.3); K.fachos({ k: 0.8 });
   }
   function aposento(S, K) {
