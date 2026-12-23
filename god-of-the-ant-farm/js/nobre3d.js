@@ -479,12 +479,16 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
 
   // ------------------------------ the frame ------------------------------
   N.frame = function () {
-    if (!THREE) return; const t = now(); andou(t); if (adeus) { clearTimeout(adeus); adeus = 0; } passoTex(); passoSonda(t);
+    if (!THREE) return; vigia(); const t = now(); andou(t); if (adeus) { clearTimeout(adeus); adeus = 0; } passoTex(); passoSonda(t);
     // (nobody has drawn with a people's things for a minute: given back. And what is left of another quality, once this one's are ready and
     // the rooms made anew with them)
     for (const [p, at0] of [...uso]) if (VIDA - at0 > N.SOLTA) N.devolve(p);
     if (velhoT && t > velhoT && [...uso.keys()].every(p => !N.on() || PRONTO.get(p) === N.nivel())) { velhoT = 0; const nv = N.nivel(); for (const [k, q] of [...TEX]) if (q.nivel !== nv) largaT(k, q); for (const [k, m] of [...MATS]) if (m.userData.nivel !== nv) { m.dispose(); MATS.delete(k); } }
   };
+  // (the card can be taken from the page and given back — memory short, the computer waking from sleep: three.js sends its own pictures again,
+  // but a set of ours is two drawn on the card, whose picture is no longer in the page: empty, every hall was black from there on. Given back
+  // whole, as at the 3D's end: asked for again, the halls dress anew. L-2582)
+  let TELA = null; function vigia() { const r = R3.renderer(), c = r && r.domElement; if (!c || c === TELA) return; TELA = c; c.addEventListener('webglcontextrestored', () => { if (TELA === c) N.clear(); }); }
   let velhoT = 0;
   // (the 3D left — the god's view again, realm3d.js R3.stop: no frame will come to count the minute, so the browser's clock does; back in a
   // body before it, all is still there. L-2506)
