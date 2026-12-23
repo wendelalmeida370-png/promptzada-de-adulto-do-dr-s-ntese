@@ -258,7 +258,7 @@ def lirios(P):
     rochas(T, 0, w, .40, 0, 21); T.assenta(ang=.2, seed=3); T = Tela(F)
     for vira in (False, True):
         with T.em(w if vira else 0, 0, 1, vira): touceira(T, .80, .05, 1.10, 3, VERM, seed=5); touceira(T, 1.62, .03, .62, 2, VERM, '#7d9460', seed=6); touceira(T, 3.05, .04, .84, 3, VERM, seed=7); papiro(T, .16, .04, .80, 2, 9)
-    T.assenta(ang=.9, seed=4); F.tempo(.35, .12, .14, .8, pe=.45); F.r = np.where(F.m > .5, .42, np.clip(F.r, .5, 1))
+    T.assenta(ang=.9, seed=4); F.tempo(.35, .12, .14, .8); F.r = np.where(F.m > .5, .42, np.clip(F.r, .5, 1))
     P.mural('lirios', 'lirios', (0, 0, 1, 1), (w, h)); P.mural('lirios-esq', 'lirios', (0, 0, .5, 1), (w / 2, h)); P.mural('lirios-dir', 'lirios', (.5, 0, 1, 1), (w / 2, h)); return F.assa(raios=(.004, .012))
 
 
@@ -342,10 +342,13 @@ def touro_(F, x, y, k, pelo, mancha, z0):
     ch = [curva([(sg * .13, .20), (sg * .27, .26), (sg * .37, .38), (sg * .355, .54), (sg * .27, .66)], 10) * k + [x, y] for sg in (1, -1)]; m = F.mascara(lambda c, p: [c.drawPath(fita(q, np.array([.105, .10, .085, .055, .012]) * k, (0, 0)), p) for q in ch]); esc(m, .016, .45); po(m, .012, .060, .050, '#efe4cb', .42); t = m * F.mascara(lambda c, p: [mo.disco(c, p, *(q[-1] - [0, .02 * k]), .125 * k) for q in ch]); of.ouro(F, t); a = F.mascara(lambda c, p: [c.drawPath(fita(q[10:14], .12 * k, (0, 0)), p) for q in ch]) * m; F.pinta(a, VERM, .9)
     m = forma(F, *[curva([(sg * .15, .16), (sg * .27, .185), (sg * .395, .13), (sg * .36, .055), (sg * .24, .045), (sg * .15, .09)], 6, True) * k + [x, y] for sg in (1, -1)]); esc(m, .012, .4); po(m, .008, .034, .040, pelo); q = forma(F, *[curva([(sg * .21, .135), (sg * .29, .150), (sg * .365, .120), (sg * .33, .085), (sg * .24, .085)], 6, True) * k + [x, y] for sg in (1, -1)]); F.cava(q, .020 * k, 'suave', .02 * k); F.pinta(q, '#c98a78', .9)
     m = forma(F, S(curva([(0, .285), (.10, .285), (.175, .225), (.190, .10), (.155, -.04), (.112, -.18), (.118, -.27), (.095, -.345), (0, -.365)], 8))); esc(m, .020, .5); po(m, .020, .075, .115, pelo)
-    q = forma(F, S(curva([(0, .10), (.055, .02), (.060, -.12), (.05, -.20), (0, -.21)], 6))); F.poe(q, .016 * k, 'suave', .05 * k, 'soma'); F.pinta(q, mancha, .92); q = forma(F, S(curva([(0, -.185), (.085, -.195), (.112, -.27), (.088, -.338), (0, -.355)], 7))); F.poe(q, .024 * k, 'redondo', .05 * k, 'soma'); F.pinta(q, '#d8b8a4', .95, .5)
-    q = forma(F, *[curva([(sg * .030, -.245), (sg * .058, -.228), (sg * .085, -.245), (sg * .062, -.275)], 6, True) * k + [x, y] for sg in (1, -1)]); F.cava(q, .022 * k, 'suave', .014 * k); F.pinta(q, '#3a1d18', .9); q = F.mascara(lambda c, p: c.drawPath(fita(curva([(-.075, -.315), (0, -.305), (.075, -.315)], 8) * k + [x, y], .010 * k), p)); F.cava(q, .010 * k, 'redondo', .005); F.pinta(q, '#3a1d18', .8)
-    olho = lambda e: [curva([(sg * (.080 - e * .4), .044), (sg * .108, .074 + e * .9), (sg * .145, .080 + e * 1.1), (sg * (.170 + e * .7), .062), (sg * .138, .040 - e * .6), (sg * .10, .034 - e * .5)], 6, True) * k + [x, y] for sg in (1, -1)]; q = forma(F, *olho(.018)); F.poe(q, .016 * k, 'redondo', .02 * k, 'soma'); F.pinta(q, PRETO, .9); q = forma(F, *olho(0)); F.poe(q, .008 * k, 'redondo', .02 * k, 'soma'); F.pinta(q, '#e9d9bd', 1, .3); q = discos_(F, [(x + sg * .126 * k, y + .059 * k, .021 * k) for sg in (1, -1)]); F.pinta(q, '#241514', 1, .2)
-    q = F.mascara(lambda c, p: [c.drawPath(fita(mo.espiral((i - 2.5) * .055, .262 - .028 * (j) - .012 * abs(i - 2.5), .026, .006, 1.2 * i, 1.3, 20) * k + [x, y], .013 * k), p) for i in range(6) for j in range(2)]); F.poe(q, .012 * k, 'cordao', .006, 'soma'); F.pinta(q, '#3a2620', .8)
+    q = forma(F, *[curva([(sg * .135, .015), (sg * .150, -.03), (sg * .118, -.15), (sg * .090, -.17), (sg * .078, -.10), (sg * .090, -.02)], 6, True) * k + [x, y] for sg in (1, -1)]); F.cava(q, .020 * k, 'suave', .035 * k); F.c *= (1 - .22 * np.clip(borra(q, .010 * F.px, True), 0, 1))[..., None]  # (the hollow of the cheek, under the eye)
+    q = F.mascara(lambda c, p: [c.drawPath(fita(curva([(sg * .070, .062), (sg * .110, .102), (sg * .160, .108), (sg * .186, .080)], 8) * k + [x, y], .030 * k), p) for sg in (1, -1)]); F.poe(q, .014 * k, 'redondo', .015 * k, 'soma')  # (the brow over it)
+    q = forma(F, S(curva([(0, .10), (.055, .02), (.060, -.12), (.05, -.20), (0, -.21)], 6))); F.poe(q, .016 * k, 'suave', .05 * k, 'soma'); F.pinta(q, mancha, .92); q = forma(F, S(curva([(0, -.185), (.085, -.195), (.112, -.27), (.088, -.338), (0, -.355)], 7))); F.poe(q, .024 * k, 'redondo', .05 * k, 'soma'); F.pinta(q, '#b98f80', .95, .5)
+    q = forma(F, *[curva([(sg * .030, -.245), (sg * .058, -.228), (sg * .085, -.245), (sg * .062, -.275)], 6, True) * k + [x, y] for sg in (1, -1)]); F.cava(q, .022 * k, 'suave', .014 * k); F.pinta(q, '#3a1d18', .9); q = F.mascara(lambda c, p: c.drawPath(fita(curva([(-.080, -.326), (-.040, -.318), (0, -.312), (.040, -.318), (.080, -.326)], 8) * k + [x, y], .007 * k), p)); F.cava(q, .010 * k, 'redondo', .005); F.pinta(q, '#3a1d18', .8)
+    olho = lambda e: [curva([(sg * (.080 - e * .4), .044), (sg * .108, .074 + e * .9), (sg * .145, .080 + e * 1.1), (sg * (.170 + e * .7), .062), (sg * .138, .040 - e * .6), (sg * .10, .034 - e * .5)], 6, True) * k + [x, y] for sg in (1, -1)]; q = forma(F, *olho(.018)); F.poe(q, .016 * k, 'redondo', .02 * k, 'soma'); F.pinta(q, PRETO, .9); q = forma(F, *olho(0)); F.poe(q, .008 * k, 'redondo', .02 * k, 'soma'); F.pinta(q, '#d8c39c', 1, .3); q = q * discos_(F, [(x + sg * .128 * k, y + .060 * k, .031 * k) for sg in (1, -1)]); F.pinta(q, '#3a1f17', 1, .2); q = q * discos_(F, [(x + sg * .128 * k, y + .062 * k, .016 * k) for sg in (1, -1)]); F.pinta(q, '#140b0a', 1, .2); q = discos_(F, [(x + sg * .121 * k, y + .070 * k, .006 * k) for sg in (1, -1)]); F.pinta(q, '#f2e6cc', 1, .2)
+    cs = [(a * .052, .262 - .10 * a * a * .052, .029) for a in (-2.5, -1.5, -.5, .5, 1.5, 2.5)] + [(a * .052, .222 - .10 * a * a * .052, .026) for a in (-2, -1, 1, 2)]  # (the curls of the brow: coils like snails, never a letter)
+    for u, v, R in cs: q = discos_(F, [(x + u * k, y + v * k, R * k)]); F.poe(q, .013 * k, 'redondo', .02 * k, 'soma'); F.pinta(q, '#a8764f' if pelo == '#efe2c6' else '#5a3024', .85); q = F.mascara(lambda c, p: c.drawCircle(float(x + u * k), float(y + v * k), float(R * .56 * k), mo.traca(p, .006 * k))); F.cava(q, .006 * k, 'redondo', .003); F.pinta(q, '#33190f', .6)
     z1 = float(np.max(np.where(discos_(F, [(x, y + .165 * k, .05 * k)]) > .5, F.z, -9))); R = .072 * k; q = F.mascara(lambda c, p: mo.roseta(c, p, x, y + .160 * k, R, 8)); F.z = np.where(q > .5, z1 + F.secao(q, 'folha', .012) * .010, F.z); of.ouro(F, q); q = discos_(F, [(x, y + .160 * k, R * .26)]); F.poe(q, .008, 'redondo', .012, 'soma'); F.pinta(q, VERM, 1, .5)
 
 
@@ -374,7 +377,7 @@ def janela(F, x, larg, faz):
 def escudos(ppm):
     """The great frieze: bulls' heads and the shields hung between them, before a running spiral."""
     H = 1.30; F = of.tira(H, 19, ppm); F.perfil([(0, 0), (.026, 0), (.026, .014), (.060, .014), (.060, -.022), (1.240, -.022), (1.240, .014), (1.274, .014), (1.274, 0), (1.30, 0)]); F.pinta(F.faixa(.061, 1.239), '#f0e2c4', .97, .7); F.c *= (1 + ruido(F.ny, F.nx, .10 * F.px, 7, 3) * .06)[..., None]; fio(F, .026, .060); fio(F, 1.240, 1.274)
-    y0, y1 = .455, .845; F.pinta(F.faixa(y0 - .045, y1 + .045), PRETO, .9, .7); F.pinta(F.faixa(y0 - .035, y1 + .035), '#f0e2c4', .97, .7); F.pinta(F.faixa(y0 - .012, y1 + .012), AZUL, .97, .66); n = 12; u = F.w / n; e = M(F, mo.espirais, F.w, y0, y1, n, .040, 1.62); F.poe(e, .012, 'cordao', .014, 'soma'); F.pinta(e, '#f3ead6', .98, .6); o = discos_(F, [(i * u + u / 2, .65, .034) for i in range(-1, n + 1)]); F.poe(o, .010, 'redondo', .03, 'soma'); F.pinta(o, VERM, .97)
+    y0, y1 = .455, .845; F.pinta(F.faixa(y0 - .045, y1 + .045), PRETO, .9, .7); F.pinta(F.faixa(y0 - .035, y1 + .035), '#f0e2c4', .97, .7); F.pinta(F.faixa(y0 - .012, y1 + .012), AZUL, .97, .66); n = 12; u = F.w / n; e = M(F, mo.espirais, F.w, y0, y1, n, .040, 1.62); F.poe(e, .012, 'cordao', .014, 'soma'); F.pinta(e, '#f3ead6', .98, .6); o = discos_(F, [(i * u + u / 2, .65, .034) for i in range(n) if i % 4 > 1]); F.poe(o, .010, 'redondo', .03, 'soma'); F.pinta(o, VERM, .97)
     z0 = -.010; cb = ((CREME, '#8a3a26', '#5a2c20'), ('#a8562e', CREME, 0), ('#8fa6aa', '#33424a', 0)); [janela(F, .36 + i * 1.6, .72, lambda q, x, i=i: oito(q, x, .65, 1.10, cb[i][0], cb[i][1], z0, 3 + i)) for i in range(3)]; ct = (('#a4482c', '#f0e2c8'), ('#efe2c6', '#a8562e'), ('#5c4038', '#efe2c6')); [janela(F, 1.16 + i * 1.6, .94, lambda q, x, i=i: touro_(q, x, .555, .98, ct[i][0], ct[i][1], z0)) for i in range(3)]; return F
 
 
@@ -394,7 +397,7 @@ def altas(P): return of.empilha([('escudos', 1.30, G_(escudos, .35, .2)), ('rose
 # ------------------------------ what repeats: the walls, the floor, the ceiling ------------------------------
 def gesso(P):
     """Gypsum from the hill, cut thin and rubbed smooth: honey in its clouds, veins that seem to lie under the surface."""
-    L = 2.4; F = Folha(L, L, 1024 / L, 1, True, True, GESSO, .4, 61, W=1024, H=1024); c, r = marmore(F.ny, F.nx, F.px, cor='#eae2d3', veio='#b58d66', nuvem='#d9c7aa', seed=8, passo=.62, forca=.95, larg=.018, inclina=1, asp=.40, torto=.9, nuv=.95, falha=.7); c2, _ = marmore(F.ny, F.nx, F.px, cor='#eae2d3', veio='#f8f3e8', nuvem='#e2d8c4', seed=19, passo=.40, forca=.8, larg=.030, inclina=-1, torto=.8, nuv=.5); F.c = np.clip(np.sqrt(c * c2) * (1 + borra(ruido(F.ny, F.nx, .3 * F.px, 5, 3), 6, True, True) * .10)[..., None], 0, .80); F.r = np.clip(r + .07, .46, .66); F.z += ruido(F.ny, F.nx, .4 * F.px, 9, 2) * .0012; P.tile('gesso', 'gesso', (L, L)); return F.assa()
+    L = 2.4; F = Folha(L, L, 1024 / L, 1, True, True, GESSO, .4, 61, W=1024, H=1024); c, r = marmore(F.ny, F.nx, F.px, cor='#eae2d3', veio='#b58d66', nuvem='#d8c9b0', seed=37, passo=.48, forca=.70, larg=.011, inclina=1, asp=.40, torto=.9, nuv=.95, falha=.62); c2, _ = marmore(F.ny, F.nx, F.px, cor='#eae2d3', veio='#f8f3e8', nuvem='#e2d8c4', seed=19, passo=.40, forca=.8, larg=.030, inclina=-1, torto=.8, nuv=.5); F.c = np.clip(np.sqrt(c * c2) * (1 + borra(ruido(F.ny, F.nx, .3 * F.px, 5, 3), 6, True, True) * .10)[..., None], 0, .80); F.r = np.clip(r + .07, .46, .66); F.z += ruido(F.ny, F.nx, .4 * F.px, 9, 2) * .0012; P.tile('gesso', 'gesso', (L, L)); return F.assa()
 
 
 def ortostato(P):
@@ -681,7 +684,7 @@ def procissao(P):
     T.l(curva([(.87, 1.27), (.80, 1.06), (.88, 1.12)], 8), .014, '#7a5a34'); cabrito(T, .57, y + .02, .60)
     T.assenta(vario=.11, ang=1.1, seed=3); T = Tela(F)
     for x, H, s in ((.62, .42, 51), (2.42, .55, 52), (3.42, .40, 53), (4.44, .52, 54), (5.50, .46, 55), (6.80, .60, 56)): touceira(T, x, .02, H, 3 if s % 2 else 2, VERM, VERDE if s % 2 else '#7d9460', seed=s)
-    T.assenta(ang=.9, seed=4); F.tempo(.35, .12, .14, .8, pe=.45); F.r = np.clip(F.r, .5, 1); P.mural('procissao', 'procissao', (0, 0, 1, 1), (w, h)); return F.assa(raios=(.004, .012))
+    T.assenta(ang=.9, seed=4); F.tempo(.35, .12, .14, .8); F.r = np.clip(F.r, .5, 1); P.mural('procissao', 'procissao', (0, 0, 1, 1), (w, h)); return F.assa(raios=(.004, .012))
 
 
 
@@ -723,7 +726,7 @@ def palmeira(P):
             with T.em(x, y, 1, False, g), OU.em(x, y, 1, False, g): lobo(T, r, b, a, c1, c2, OU)
             s_ += b * r.uniform(.70, .92)
     rochas(T, 0, w, .46, 0, 33, .42, cores, OU); T.assenta(ang=.2, seed=3); oira(F, OU); T = Tela(F); [touceira(T, x, .06, H, k, c, seed=s_) for x, H, k, c, s_ in ((.50, .66, 3, VERM, 61), (1.12, .46, 2, CREME, 62), (1.98, .50, 3, CREME, 63), (2.56, .72, 3, VERM, 64))]; T.assenta(ang=.9, seed=4)
-    F.tempo(.30, .10, .0, .8, pe=.3); F.r = np.where(F.m > .5, .40, np.clip(F.r, .5, 1)); P.mural('palmeira', 'palmeira', (0, 0, 1, 1), (w, h)); return F.assa(raios=(.004, .012))
+    F.tempo(.30, .10, .0, .8); F.r = np.where(F.m > .5, .40, np.clip(F.r, .5, 1)); P.mural('palmeira', 'palmeira', (0, 0, 1, 1), (w, h)); return F.assa(raios=(.004, .012))
 
 
 # ------------------------------ the sea on the floor ------------------------------
