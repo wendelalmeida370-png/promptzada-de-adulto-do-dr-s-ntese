@@ -311,6 +311,10 @@ def _entre(v, f, M, h, w_):
     return v
 
 
+def borda_do_olho(p):
+    """1 on the lids' rims, 0 off them, along the almond of the opening (p: in the head's frame at the bind)."""
+    G = H(OLHO['s'], OLHO['t'], OLHO['x']); q = np.c_[np.abs(p[:, 0]), p[:, 1:]] - G
+    r = np.sqrt((q @ OE1 / .0235) ** 2 + (q @ OE2 / .0165) ** 2); return np.clip((1.42 - r) / .40, 0, 1) * (np.linalg.norm(q, axis=1) < .045)
 def esculpe(h=.004, pose='repouso', regiao=None, relevos=True, tensao=.010):
     """The horse as a model of the studio: v, f, n, c. regiao: (lo, hi) for a part alone, finer."""
     M = ESQ.quadros(POSES[pose] if isinstance(pose, str) else pose); L = massas(relevos); c = Campo(L, M); v, f, n = c.pele(h, *(regiao or (None, None)))
@@ -329,8 +333,7 @@ def esculpe(h=.004, pose='repouso', regiao=None, relevos=True, tensao=.010):
     cor = np.tile((.40, .375, .35), (len(v), 1)); casco = np.zeros(len(v))  # (the horn, darker, under the coronet: high before, low at the heels)
     for o in ('cascoE', 'cascoD', 'cascoTE', 'cascoTD'): R, t = M[o]; q = (v - t) @ R - ESQ.cab[o]; b = (np.linalg.norm(q * (1, 0, 1), axis=1) < .13) & (np.abs(q[:, 1]) < .1); casco = np.maximum(casco, b * np.clip((-.008 + .42 * (q[:, 2] - .040) - q[:, 1]) / .004 + .5, 0, 1))
     # (and the bare skin of the lids' rims, darker as in every horse: without it the eye reads round and startled from ten paces)
-    R, t = M['cabeca']
-    for x in (OLHO['x'], -OLHO['x']): d = np.linalg.norm(v - R @ H(OLHO['s'], OLHO['t'], x) - t, axis=1); casco = np.maximum(casco, 1.9 * np.clip((.036 - d) / .006, 0, 1))
+    R, t = M['cabeca']; casco = np.maximum(casco, 1.8 * borda_do_olho((v - t) @ R))
     cor = cor * (1 - .34 * casco[:, None]); return dict(v=v, f=f, n=n, c=cor), M, c
 
 
