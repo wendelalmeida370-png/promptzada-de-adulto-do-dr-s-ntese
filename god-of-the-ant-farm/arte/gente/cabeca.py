@@ -340,7 +340,7 @@ def penteado(C, seed=8):
         w = S * 170 + 4.6 * on * np.sin(fase) + 1.6 * lento[1] * np.interp(T, [0, .1, 1], [0, 1, .3])  # (the place across, in mm, of the strand that passes here: it goes to and fro with the wave)
         larg = np.clip(fino / 170, .0, 1.3); limites = np.array([-60, 0, 13, 31, 47, 72, 96, 128, 171]) + (np.array([0, 0, 3, -4, 3, -3, 5, -4, 0]) if lado else 0); i = np.clip(np.searchsorted(limites, w) - 1, 0, 7); u = np.clip((w - limites[i]) / (limites[i + 1] - limites[i]), 0, 1); massa = (1 - np.abs(2 * u - 1) ** 2.4) * np.interp(T, [0, .06, .2, .85, 1], [.15, .5, 1, 1, .7])
         f1, k1 = risco(r, w + .8 * lento[2], 6.2); f2, k2 = risco(r, w + .5 * lento[2], 3.6, .35); alt1 = r.uniform(-1, 1, 500)[k1 % 500]
-        h = corpo + 2.9 * massa * quieto * np.minimum(larg * 1.6, 1) + 1.9 * on * np.cos(fase + .5) + quieto * (1.25 * f1 + .35 * alt1) * np.minimum(larg * 1.6, 1) * np.clip((6.2 * larg - 2.) / 2., 0, 1) * np.interp(T, [0, .04, .12], [.45, .9, 1]) + quieto * .62 * f2 * np.clip((3.6 * larg - 1.6) / 1., 0, 1) * np.interp(T, [0, .04, .12], [.45, .9, 1])
+        h = corpo + 2.9 * massa * quieto * np.minimum(larg * 1.6, 1) + 1.9 * on * np.cos(fase + .5) + quieto * (1.25 * f1 + .35 * alt1) * np.minimum(larg * 1.6, 1) * np.clip((6.2 * larg - 2.7) / 1.8, 0, 1) * np.interp(T, [0, .04, .12], [.45, .9, 1]) + quieto * .62 * f2 * np.clip((3.6 * larg - 2.4) / 1., 0, 1) * np.interp(T, [0, .04, .12], [.45, .9, 1])
         # the edges: at the forehead it is born from the skin, over the ear and behind it the lock is round
         nasce = np.interp(T, [0, .22, .36, .46, .6, 1], [12, 10, 7, 5.5, 6.5, 6]); borda = 1 - np.exp(-np.maximum(D + .9 * (f2 - .5) * np.interp(T, [0, .4], [1, 0]), 0) / nasce); h = np.where(S < 0, -1.5 + S * 60, (h + .3) * borda - .3 - 1.2 * np.exp(-np.maximum(D, 0) / .8))
         placas.append(gaussian_filter(h, (1.2, .8)))
@@ -358,9 +358,9 @@ def preso(C, seed=8):
     for j in range(2):
         b = a * 1.9 + j * math.pi; g = np.interp(t, [0, .1, .7, 1], [.7, 1, .9, .55]); q = eixo + (e1 * np.cos(b)[:, None] + ez * np.sin(b)[:, None]) * (4.4 * g)[:, None]; n = nrm(q - eixo + ez * 2.2); ms.append(dict(p=q, n=n, r=7.8 * g * (1, .92)[j], h=6.8 * g * (1, .92)[j], sulcos=4.0, fundo=.95, fase=r.random(), k=.45))
     t = np.linspace(0, 1, 6); ms.append(dict(p=c + ez * (t * 17 - 14)[:, None], n=np.tile(ey, (6, 1)), r=np.linspace(21, 13, 6), h=np.linspace(20, 12, 6), sulcos=0, k=1.5))
-    # what escaped: at each temple one soft lock that leaves the edge, lies on the cheek before the ear and curls at its end, with a shorter one beside it; at the nape the down that never reaches the knot
-    for lado, base, L, vira, larg in ((1, (69, 14, 27), 44, .95, 2.5), (-1, (69, 13, 26), 31, 1.05, 2.3), (1, (33, -30, -80), 19, .5, 2.6), (1, (24, -34, -86), 15, .3, 2.2), (-1, (31, -31, -81), 21, .5, 2.6), (-1, (21, -35, -87), 14, .2, 2.2)):
-        q, n = anda(C, np.array([base], float) * [lado, 1, 1], lambda q, n, u: np.array([[0, -1., -.05]]) + np.cross(n, [[0, -1., 0]]) * lado * vira * (2.6 * u ** 2.2 - .55), [L], 26); q, n = q[:, 0], n[:, 0]; t = np.linspace(0, 1, 26); ms.append(dict(p=q + n * np.interp(t, [0, .3, 1], [-1.6, .1, .15])[:, None], n=n, r=np.interp(t, [0, .35, .75, 1], [1.2, 1, .7, .2]) * larg, h=np.interp(t, [0, .3, .75, 1], [1.0, 1.0, .7, .12]), sulcos=1.6, fundo=.35, fase=.2, k=1.8))
+    # what escaped: at each temple one soft lock that leaves the edge, goes out and comes back in a long S before the ear; at the nape the down that never reaches the knot
+    for lado, base, L, vira, larg in ((1, (69, 14, 25), 47, 1., 3.3), (-1, (69, 13, 24), 38, 1.15, 3.2), (1, (33, -30, -80), 19, .5, 2.6), (1, (24, -34, -86), 15, .3, 2.2), (-1, (31, -31, -81), 21, .5, 2.6), (-1, (21, -35, -87), 14, .2, 2.2)):
+        q, n = anda(C, np.array([base], float) * [lado, 1, 1], lambda q, n, u: np.array([[0, -1., -.05]]) + np.cross(n, [[0, -1., 0]]) * lado * vira * np.interp(u, [0, .25, .62, .85, 1], [-.6, -.35, 1.0, .2, -1.1]), [L], 26); q, n = q[:, 0], n[:, 0]; t = np.linspace(0, 1, 26); ms.append(dict(p=q + n * np.interp(t, [0, .3, 1], [-1.2, .2, .1])[:, None], n=n, r=np.interp(t, [0, .3, .7, 1], [1.1, 1, .72, .16]) * larg, h=np.interp(t, [0, .3, .75, 1], [1.3, 1.7, 1.2, .2]), sulcos=1.7, fundo=.55, fase=.2, k=1.8))
     return ms
 
 
@@ -378,6 +378,7 @@ def sobrancelha(C, seed, eixo, grosso=1., alto=1., n=74, treme=1.):
 
 def veste(C, nome, cabelo=True):
     if not cabelo: global curto, preso; g = (curto, preso); curto = preso = lambda C: []; veste(C, nome); curto, preso = g; return
+    C.H['P']['cabelo_preso'] = nome == 'dois'
     ms = curto(C) + sobrancelha(C, 2, [(9.5, 10.5), (17, 12.6), (27, 14.8), (37, 15.2), (46, 11.8), (53, 6)], 1.12, .85, 84, 1.5) if nome == 'um' else preso(C) + sobrancelha(C, 4, [(10.5, 15.4), (18, 17.6), (28, 20.6), (38, 22.3), (46.5, 20.2), (53, 15.4)], .72, .55, 62, .8)
     C.mechas(ms)
 
@@ -414,7 +415,8 @@ def fio(p, m, P):
     """How long a thread of the net may be at each place (mm, before they are all scaled to the count): short where the form is small, long where it is quiet."""
     X, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; L = np.where(z > 20, 1.05, 1.5); L = np.where(y < -122, 1.7, L); perto = lambda c, r, menor: np.minimum(L, menor + (3 - menor) * np.clip(np.sqrt((((np.stack([X, y, z], 1) - c) / r) ** 2).sum(1)) - 1, 0, 1))
     L = perto((32, 1, 76), (22, 13, 22), .39); L = perto((32, 17, 78), (24, 10, 20), .62); L = perto((0, -34, 100), (20, 26, 30), .72); L = perto((0, -68, 95), (31, 15, 26), .62); L = perto((74, -14, -10), (18, 38, 30), .82)
-    L = np.where(m == CABELO, np.where(y < 27, np.where(z > 62, .55, .80), .80), L); L = np.where(m == PANO, np.where((z > -45) & (y > -275) & (X < 150), 1.2, 2.5), L); L = np.where((m != CABELO) & (y < -142) & (y > -182) & (X < 95), 1.2, L); corte = P['busto_y'] + P['ombros_sobem'] + P['busto_sobe'] * (X / 200) ** 2 + .10 * np.maximum(-z - 20, 0); L = np.where((y < -200) & (np.abs(y - corte) < 7), 1.3, L); return L
+    L = np.where(m == CABELO, np.where(y < 27, np.where(z > 62, .55, .80), .80), L); L = np.where((m == CABELO) & (P.get('cabelo_preso', 0) > 0) & (z < -25) & (y < 52), .62, L); L = np.where((m == CABELO) & (P.get('cabelo_preso', 0) > 0) & (z > 0) & (y < 14), .5, L)  # (hers: the strands draw together toward the knot; the lock on the temple)
+    L = np.where(m == PANO, np.where((z > -45) & (y > -275) & (X < 150), 1.2, 2.5), L); L = np.where((m != CABELO) & (y < -142) & (y > -182) & (X < 95), 1.2, L); corte = P['busto_y'] + P['ombros_sobem'] + P['busto_sobe'] * (X / 200) ** 2 + .10 * np.maximum(-z - 20, 0); L = np.where((y < -200) & (np.abs(y - corte) < 7), 1.3, L); return L
 
 
 def tece(C, v, f, m, teto, nome, voltas=9):
