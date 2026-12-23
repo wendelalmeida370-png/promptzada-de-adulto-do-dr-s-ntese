@@ -352,7 +352,7 @@
   //        one is; the next errand says stay: b.id when it goes on in there, else one walks out to it
   //   G.Vg.putIn(v, b, why) / G.Vg.putOut(v, why)   the said exceptions, with no walk: a save that gives back who was inside
   //        ('save'), a force of the world with no way on foot ('força'). Every other call is a person appearing in a room
-  // To read who is at which door, and what a door is: In.passage, In.doorsOf, In.doorState (interiors.js, «the doors to read»)
+  // To read who is at which door, what a door is, and to say what it is: G.Portas (portas.js, the manual at its head)
   // (out of a building by its door — the people's door, the plan's; the god's body stays where its own feet are)
   const isBodyId = v => !!(G.S.avatar && G.S.avatar.id === v.id);
   function outNow(v) { const b = G.S.buildings.get(v.inside); if (b && !isBodyId(v)) { const [dx, dy] = V_door(b); v.x = dx; v.y = dy; } v.inside = 0; v.saiT = 0; ways.delete(v.id); }

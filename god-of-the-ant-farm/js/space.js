@@ -348,7 +348,7 @@
     const reach = (a, ta, n, sd, yt) => { let d = 0; for (let j = 1; j <= 4; j++) { const q = n + sd * j / 4; if (Math.max(gAt(a, q), gAt(a - ta / 2, q), gAt(a + ta / 2, q)) > yt - 0.025) break; d = sd * j / 4; } return d; };
     const room = (F.o[1] > 0 ? lot.d - F.line : F.o[1] < 0 ? F.line : F.o[0] > 0 ? lot.w - F.line : F.line) + 0.15;
     const top = y + 0.02, wd = h.w + 0.5, n0 = 0.1, free = [uc - F.u0, F.u1 - uc];
-    let treads = []; let cut = null; let sideK = null; let tiles = null; let lot1 = null; // (lot1: the steps of the lot alone, where these run on into the street)
+    let treads = []; let cut = null; let sideK = null; let tiles = null; let lot1 = null, ahead = null; // (lot1: the steps of the lot alone, where these run on into the street; ahead: those along the wall that a flight straight on takes the place of)
     // (no rise over 0.30 anywhere: over treads of 0.29 the body's rim meets two at once, past its step, and stops it halfway up —
     // L-183 —: a drop that eight treads of a span would rise more over takes as many as bring it to 0.30)
     const drop = top - gAt(0, n0 + 0.3), need = Math.max(Math.min(8, Math.ceil(drop / 0.26)), Math.ceil(drop / 0.30)), nOut = Math.floor(room / 0.22);
@@ -410,12 +410,16 @@
         // the body's rim, which meets two of them at once from the street: the straight way out and down the street instead, kept
         // where its feet walk, or come nearer the ground: L-183)
         if (tooHigh() || t < 0.3) { sideK = { treads, cut, fs: footStep(), ru: riseUp(), narrow: t < 0.3 }; treads = []; cut = null; if (nOut < 2) one(); else out(nOut, 0.26); }
+        else ahead = { treads, cut };
       } else if (nOut < 2) one(); else out(nOut, 0.26);
     }
     // (the last of them too high a step from the ground before it: on into the street, treads a foot and more deep, as many as
     // come down to the ground where the flight ends — a street falls away —, where what it stands on is the building's own
     // ground or open ground the world walks — never a gate's tile, nor another's lot of walls: barred)
-    if (!cut && tooHigh()) {
+    // (and in the stead of steps down along the wall, wherever the street before the door is open: come to straight on, those are a
+    // ledge half a man high, and the body stops at it — D-1046. Only a flight that is all it should be: its feet walk, no end of it
+    // in the slope, not half a tile out into the street, and the street going on open past its foot; else the wall's, as it was)
+    if ((!cut && tooHigh()) || ahead) {
       // (a rise of a span at most over a tread a little deeper — what the feet take one stride at a time —, as many as come down
       // to the ground the feet stand on before the flight's foot, along its middle a: the last of them a rise over it)
       const span = a => { let nS = Math.min(14, Math.max(2, need)), end = n0 + nS * 0.29;
@@ -457,7 +461,7 @@
         // (as many treads as span says; where the street goes on falling past the flight's end, its foot stands high still: a
         // tread more at a time, as far as the street lets the flight go, until the feet walk it)
         let { nS, end, rise, n14, e14, r14 } = span(s0); const lay = (n, e, r) => { treads = []; out(n, r, e - n0 + 0.02, s0, w2); const c = { fs: footStep(), ru: riseUp(), buried: Math.max(0, buried), treads }; if (!best || worse(best, c)) best = c; return c; };
-        const room2 = (n, e) => { if (e + 0.02 > room + (n > 14 ? 4.6 : 4.2) || !clear(s0, w2, e)) return false; for (const q of [room, (room + e) / 2, e - 0.05]) for (const a of [s0 - w2 / 2 + 0.1, s0, s0 + w2 / 2 - 0.1]) if (!open(a, q)) return false; return true; };
+        const room2 = (n, e) => { if (e + 0.02 > room + (ahead ? TILE / 2 : n > 14 ? 4.6 : 4.2) || !clear(s0, w2, e)) return false; for (const q of ahead ? [room, (room + e) / 2, e - 0.05, e + 0.7, e + 1.5] : [room, (room + e) / 2, e - 0.05]) for (const a of [s0 - w2 / 2 + 0.1, s0, s0 + w2 / 2 - 0.1]) if (!open(a, q)) return false; return true; };
         let walked = false;
         for (let more = 0; more < 6; more++) {
           if (more) { nS++; end = n0 + nS * 0.29; rise = (top - gAt(s0, end + 0.12)) / nS; }
@@ -467,7 +471,8 @@
         if (!walked && (n14 !== nS || r14 > 0.30) && room2(n14, e14)) lay(n14, e14, r14);
         if (best && ok1(best) && best.buried <= 0) break search; }
       // (kept where its feet walk, or where it brings them nearer the street than the steps of the lot alone)
-      treads = best && (ok1(best) || best.fs < f0) ? best.treads : keep; lot1 = keep;
+      treads = best && (ahead ? ok1(best) && best.buried <= 0.02 : ok1(best) || best.fs < f0) ? best.treads : keep; lot1 = keep;
+      if (ahead) { if (treads === keep) { lot1 = null; ahead = null; } else cut = null; } // (its tiles kept: a tree felled there opens the way ahead)
     }
     // (the side flight, where the way down the street does no better: its feet walk and these do not, or its foot is the lower)
     if (sideK && !walks(footStep(), riseUp(), treads.length) && ((!sideK.narrow && walks(sideK.fs, sideK.ru, sideK.treads.length)) || sideK.fs <= footStep())) { treads = sideK.treads; cut = sideK.cut; lot1 = null; }
@@ -486,10 +491,14 @@
         if (keepBy && e.fl.tiles) for (const i of e.fl.tiles) if (!have.has(i)) { have.add(i); tiles.push(i); }
         if (meets(mine, e.steps.concat(e.way)) || meets(way, e.steps)) { crossed = c.id; break look; } }
       if (keepBy) recs = eldersBy(b, box, true).map(c => c.id);
-      if (crossed && lot1) treads = lot1;
+      // (a flight ahead that meets an elder's gives way to the wall's, judged in its turn)
+      if (crossed && ahead) { treads = ahead.treads; cut = ahead.cut; crossed = 0; const m2 = treadRects(b, { P }, treads), w2 = wayRects(b, { P }, treads);
+        for (const c of eldersBy(b, box)) for (const e of elderSteps(c, box, fresh)) if (!crossed && (meets(m2, e.steps.concat(e.way)) || meets(w2, e.steps))) crossed = c.id; }
+      else if (crossed && lot1) treads = lot1;
     }
     // (and what the feet find at its foot: the step up from the street with the rise above it — whether it walks —, and whether
     // there is ground the world walks a stride before its lowest tread — not a barred tile —: what Space.entryFits answers)
+    const judge = () => {
     const lo = treads.length ? treads.reduce((q, t) => (t.y < q.y ? t : q)) : null; const gp = lo ? P(lo.a, lo.n + lo.wn / 2 + 0.5) : null;
     // (nor a boulder's stone there, under the body or its rim: L-618)
     const ground = !gp || (() => { const x = b.x + gp[0] / TILE, z = b.y + gp[1] / TILE; if (!W.inb(x, z)) return false; const i = W.idx(x, z);
@@ -521,10 +530,12 @@
     // between two tiles of the street: the temple#7716 of the generation-20 metropole had a wall's tile beside the stride before
     // its foot, the temple#19521 a hut's lot — the world said «ground», and the body stopped there, its rim in them: L-753)
     const comes = !gp || (() => { const n1 = lo.n + lo.wn / 2; for (let n = n1 + 0.5; n > n1 - 1e-6; n -= 0.1) if (off(lo.a, n) || off(lo.a, n - BODY_R) || off(lo.a - RIM, n - RIM) || off(lo.a + RIM, n - RIM)) return false; return true; })();
+    return { ground: ground && comes, stand }; };
+    let J = judge(); if (ahead && treads !== ahead.treads && !(J.ground && J.stand)) { treads = ahead.treads; cut = ahead.cut; J = judge(); }
     const fs = treads.length ? footStep() : 0, ru = riseUp();
     // (lot: the steps of the lot alone, where these ran on into the street — what an elder's may be, L-619 —; tiles: what they
     // are kept by; crossed: the elder whose steps these gave way to, or came down in the way of)
-    const f = { F, uc, P, top, w: wd, treads, cut, room, foot: fs, rise: ru, walks: !treads.length || walks(fs, ru, treads.length), ground: ground && comes, stand: stand && !crossed, lot: lot1, tiles, crossed };
+    const f = { F, uc, P, top, w: wd, treads, cut, room, foot: fs, rise: ru, walks: !treads.length || walks(fs, ru, treads.length), ground: J.ground, stand: J.stand && !crossed, lot: lot1, tiles, crossed };
     if (!fresh) { if (flights.size > 2000) flights.clear(); flights.set(key, { k: k0, f, tiles, ts: tiles ? treesOn(tiles) : 0, recs, rs: recs ? recsOn(recs) : 0 });
       if (tiles) { const u = under.get(b.id) || []; for (const i of tiles) if (!u.includes(i)) u.push(i); under.set(b.id, u); }
       if (recs && recs.length) { const u = underR.get(b.id) || []; for (const i of recs) if (!u.includes(i)) u.push(i); underR.set(b.id, u); } }
