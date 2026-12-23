@@ -33,8 +33,8 @@ def mestra(mulher=0.):
     The hand's frame: x toward the thumb, y toward the fingers, z out of the back, the middle of the wrist at 0."""
     m = lambda h, w: h + (w - h) * mulher; cx, cy, cz = m(1, .874), m(1, .906), m(1, .86)
     G = dict(  # the skeleton: where each palm bone starts and ends, the lengths of the three bones of each finger, the half breadth at the middle joint, the turn of its back
-        base=np.array([[19, 13, -7], [13, 14, 4], [3, 12, 6.5], [-7, 13, 5], [-16, 15, .5]], float) * [cx, cy, cz], junta=np.array([[0, 0, 0], [28, 86, 4.5], [7.3, 88, 7], [-12.6, 82.5, 5], [-29.5, 73.5, -.5]], float) * [cx, cy, cz],
-        dedos=np.array([[46, 34, 28.5], [45.5, 26, 23], [49.5, 30, 24.5], [47, 29, 24.5], [37.5, 21, 21.5]], float) * m(1, .912), b=np.array([m(11.3, 9.3), m(9.8, 8.35), m(9.9, 8.4), m(9.3, 7.9), m(8.3, 6.85)]), abre=[0, 3.5, 0, -4, -9], rola=[0, 7, 1, -6, -15])
+        base=np.array([[19, 13, -7], [13, 14, 4], [3, 12, 6.5], [-7, 13, 5], [-16, 15, .5]], float) * [cx, cy, cz], junta=np.array([[0, 0, 0], [30.8, 86, 4], [7.8, 88, 7], [-13.6, 82.5, 5], [-32.4, 73.5, -1]], float) * [cx, cy, cz],
+        dedos=np.array([[46, 34, 28.5], [45.5, 26, 23], [49.5, 30, 24.5], [47, 29, 24.5], [39.5, 22.2, 22.8]], float) * m(1, .912), b=np.array([m(11.3, 9.3), m(9.35, 8.1), m(9.4, 8.1), m(8.9, 7.65), m(7.9, 6.7)]), abre=[0, 3.5, 0, -4, -9], rola=[0, 7, 1, -6, -15])
     P = dict(giro=0, junta_k=.36, ponta_c=m(.92, 1.0), polegar_c=1., cabeca_mc=.95, palma_junta=m(6.5, 7.5), palma_carne=22,
         carpo_x=m(1, 1), carpo_y=m(14, 12.5), carpo_z=m(-3, -2.5), carpo_a=m(29, 24.5), carpo_b=m(24, 21), carpo_c=m(18.5, 15.5), carpo_k=12, pulso_k=m(16, 15),
         hipo_x=m(-26, -22.7), hipo_y=m(40, 36), hipo_z=m(-8, -7), hipo_a=m(13.5, 11.5), hipo_b=m(37, 33), hipo_c=m(15, 12.8), hipo_k=12,
@@ -42,7 +42,7 @@ def mestra(mulher=0.):
         teia_k=7, teia_y=.36, teia_z=m(-3.5, -3), teia_r=m(5.2, 4.4), teia_kk=9, raiz_k=9, raiz_de=8, raiz_ate=m(25, 23), encosta_k=.8,
         olec_x=5, olec_y=m(5, 5), olec_z=m(26, 22), olec_k=16, epi_m=m(31, 27), epi_l=m(27, 23), cotovelo_junta=26, corte=.45,
         nos_prega=m(.42, .22), nos_larga=.62, nos_fofo=m(.35, .2), prega_dedo=m(.50, .42),
-        unha_l=.70, unha_pol=1.0, unha_c=m(1.18, 1.3), unha_r=m(1.22, 1.08), unha_sai=m(-.9, .7), unha_funda=.045, unha_desce=.16, unha_arco=.10, unha_oval=m(.24, .36), unha_dobra=m(.42, .30), unha_e=m(.5, .45), unha_baixa=m(.30, .22), unha_livre=m(.95, .82), unha_risca=0, unha_onda=0,
+        unha_l=.70, unha_pol=1.0, unha_c=m(1.18, 1.3), unha_r=m(1.22, 1.08), unha_sai=m(-.9, .7), unha_funda=.045, unha_desce=.16, unha_arco=.10, unha_oval=m(.24, .36), unha_dobra=m(.42, .30), unha_e=m(.5, .45), unha_baixa=m(.30, .22), unha_livre=m(.95, .90), unha_risca=0, unha_onda=0,
         pele_larga=m(.22, .12), pele_fina=.03, incha=.45, aperta=.15)
     T = dict(
         giro={-.25: 0, 0: 0, .2: .08, .45: .34, .7: .70, .9: .95, 1: 1, 1.12: 1},
@@ -88,10 +88,10 @@ def formas(H, osso=1., veia=1.):
     for f in range(1, 4): i, j = J[f], J[f + 1]; c = (i + j) / 2; bola(H, 'vale%d' % f, MAO, (c[0], c[1] - 3 * cy, c[2] + 9 * cx), (4.6 * cx, 9 * cy, 7), -.9 - .5 * osso)
     bola(H, 'no0', 0, (0, 1., .8 * b[0]), (.7 * b[0], .8 * b[0], .7 * b[0]), .25 + .5 * osso, (1, .8)); [bola(H, 'condilo0', 1, (l * .5 * b[0], .99, .5 * b[0]), (.42 * b[0], .5 * b[0], .5 * b[0]), 0, (2, .7)) for l in (-1, 1)]
     # the thumb's two cords and the hollow between them; the muscle that fills the web's back
-    linha(H, 'longo', [M(4, -10), M(13, 8), (0, -.35 * b[0], .55), (0, -.1 * b[0], .92), (1, 0, .8)], [0, 1.1 * osso + .2, 1.0 * osso + .15, .5 * osso, 0], [2.1, 1.8, 1.6, 1.6, 1.4], e=.5); linha(H, 'curto', [(ANTE, 28, .93), (0, .28 * b[0], .12), (0, .22 * b[0], .55), (0, 0, .95)], [0, .9 * osso + .2, .7 * osso, 0], [2.6, 2.0, 1.8, 1.8], e=.6)
+    linha(H, 'longo', [M(4, -10), M(13, 8), (0, -.35 * b[0], .55), (0, -.1 * b[0], .92), (1, 0, .8)], [0, .55 * osso + .02, .75 * osso + .05, .45 * osso, 0], [3.0, 2.7, 2.1, 1.7, 1.4], e=.6); linha(H, 'curto', [(ANTE, 28, .93), (0, .28 * b[0], .12), (0, .22 * b[0], .55), (0, 0, .95)], [0, .55 * osso + .1, .7 * osso, 0], [3.4, 2.8, 2.1, 1.8], e=.6)
     bola(H, 'tabaqueira', 0, (-.30 * b[0], .10, .95 * b[0]), (6 * cx, 10 * cy, 7), -1.1 - .9 * osso); bola(H, 'primeiro', 4, (.95 * b[1], .45, .25 * b[1]), (6 * cx, 17 * cy, 8 * cx), 1.2)
     # the wrist: the ulna's knob, the thumb side's bone, the cords of the inside, the little hard hill at the palm's corner
-    bola(H, 'cabeca_ulna', ANTE, (128, .945, 'fora'), (8.5 * cx, 9.5 * cy, 8), 2.0 + 1.6 * osso); bola(H, 'radio', ANTE, (6, .985, 'fora'), (9 * cx, 10, 8), .8 + .5 * osso); linha(H, 'palmar', [(ANTE, 268, .62), (ANTE, 270, .8), (ANTE, 270, .96), M(1, 6)], [0, .6 * osso + .1, 1.2 * osso + .2, 0], [2.6, 2.2, 1.9, 2], e=.5); linha(H, 'flexor', [(ANTE, 296, .60), (ANTE, 300, .8), (ANTE, 304, .97)], [0, .7 * osso + .1, .3 * osso], [3, 2.6, 2.4], e=.5)
+    bola(H, 'cabeca_ulna', ANTE, (128, .945, 'fora'), (8.5 * cx, 9.5 * cy, 8), 2.0 + 1.6 * osso); bola(H, 'radio', ANTE, (6, .985, 'fora'), (9 * cx, 10, 8), .8 + .5 * osso); linha(H, 'palmar', [(ANTE, 268, .62), (ANTE, 270, .8), (ANTE, 270, .96), M(1, 6)], [0, .5 * osso + .1, .85 * osso + .15, 0], [3, 2.6, 2.3, 2.3], e=.5); linha(H, 'flexor', [(ANTE, 296, .60), (ANTE, 300, .8), (ANTE, 304, .97)], [0, .7 * osso + .1, .3 * osso], [3, 2.6, 2.4], e=.5)
     bola(H, 'pisiforme', MAO, (-19 * cx, 10 * cy, -17 * cx), (7 * cx, 7 * cy, 7), 1.3)
     # the forearm: the edge of the ulna, the long furrow before the outer muscles, the thumb's muscle coming off the arm
     linha(H, 'ulna', [(ANTE, 118, .06), (ANTE, 142, .3), (ANTE, 150, .6), (ANTE, 138, .88)], [.6 * osso, 1.2 * osso + .2, 1.0 * osso + .15, 0], [6, 5.5, 5, 5], e=1.5, alc=14); linha(H, 'rego', [(ANTE, 104, .10), (ANTE, 122, .3), (ANTE, 126, .55)], [0, -1.1 * osso - .2, 0], [6, 6, 5], e=1, alc=14)
@@ -106,7 +106,7 @@ def palmares(H, q=1.):
     """The lines of the palm, where it folds: under the fingers, across the middle, round the thumb's mound; those of the wrist; the root of each finger."""
     m = H['m']; cx, cy = 1 + (.874 - 1) * m, 1 + (.906 - 1) * m; M = lambda x, y: (MAO, x * cx, y * cy); L = lambda n, p, a, w=1.0: linha(H, n, [M(*v) for v in p], [-v * q for v in a], w, costas=False, e=.15)
     L('vida', [(33, 72), (22, 66), (13, 52), (7.5, 34), (7, 16), (9, 7)], [.3, .9, 1.2, 1.1, .8, 0], 1.15); L('cabeca', [(33, 73), (20, 66), (4, 57), (-13, 49), (-27, 40)], [.4, .9, 1.0, .8, 0]); L('coracao', [(-40, 66), (-27, 68), (-10, 72), (6, 80), (13, 92)], [.6, 1.0, 1.0, .8, 0], 1.1)
-    L('meio', [(-1, 24), (-2, 42), (-4, 62)], [0, .45, 0], .9); L('punho1', [(-26, -1), (-10, 2), (10, 1), (26, -3)], [.5, .8, .8, .5], .9); L('punho2', [(-24, -7), (0, -5), (24, -9)], [.2, .5, .2], .9)
+    L('meio', [(-1, 24), (-2, 42), (-4, 62)], [0, .45, 0], .9); L('punho1', [(-26, -1), (-10, 2), (10, 1), (26, -3)], [.2, .55, .5, .1], 1.1); L('punho2', [(-24, -7), (0, -5), (24, -9)], [.1, .32, .1], 1.1)
     for f in range(1, 5): l = H['G']['b'][f] * .85; y = (.40, .40, .38, .42)[f - 1]; [linha(H, 'raiz%d' % f, [(4 * f + 1, -l, y + d + .02), (4 * f + 1, 0, y + d), (4 * f + 1, l, y + d + .03)], [-.3 * q * k, -.85 * q * k, -.3 * q * k], .95, costas=False, e=.1) for d, k in ((0, 1.), (-.075, .5))]
     linha(H, 'raiz0', [(1, -8 * cx, .12), (1, 0, .10), (1, 8 * cx, .16)], [-.2 * q, -.6 * q, -.2 * q], 1., costas=False)
 
@@ -115,7 +115,7 @@ def anos(H, a):
     """Sixty summers of work (a: 0 none, 1 all): the joints thick, the flesh between them gone, the skin loose, the nails thick and ridged."""
     P, T = H['P'], H['T']; s = lambda t, d: H['T'].__setitem__(t, {k: v * (1 + a * float(np.interp(k, sorted(d), [d[q] for q in sorted(d)]))) for k, v in T[t].items()})
     s('ded_w', {0: 0, .5: -.045, .8: 0, 1: .035, 1.2: 0, 1.5: -.04, 1.85: .02, 2: .05, 2.2: .01, 3: 0}); s('ded_d', {0: 0, .5: -.05, .85: .02, 1: .05, 1.2: 0, 1.5: -.04, 1.85: .03, 2: .06, 2.25: 0, 3: 0}); s('ded_p', {.5: -.05, 1: .02, 1.5: -.05, 2: .02, 2.4: -.03}); s('pol_w', {1: .03, 1.4: -.04, 1.95: .03, 2.1: .02, 2.4: 0}); s('mc_d', {0: 0, .5: -.10, .85: -.02, 1: .05})
-    P['nos_prega'] += .34 * a; P['nos_fofo'] += .35 * a; P['prega_dedo'] += .2 * a; P['unha_e'] += .15 * a; P['unha_risca'] = .05 * a; P['unha_onda'] = .07 * a; P['pele_larga'] += .10 * a; P['pele_fina'] += .05 * a
+    P['nos_prega'] += .34 * a; P['nos_fofo'] += .35 * a; P['prega_dedo'] += .2 * a; P['unha_e'] += .15 * a; P['unha_risca'] = .05 * a; P['unha_onda'] = .07 * a; P['pele_larga'] += .02 * a; P['pele_fina'] += .05 * a
     for i in (4, 8, 12): bola(H, 'seco', MAO, tuple((H['G']['base'][i // 4] * .45 + H['G']['junta'][i // 4] * .55 + H['G']['base'][i // 4 + 1] * .45 + H['G']['junta'][i // 4 + 1] * .55) / 2 + [0, 2, 8.5]), (4.6, 24, 7), -.9 * a)  # (the hollows between the bones of the back)
 
 
@@ -236,7 +236,7 @@ def fio(B, p):
     q = (p - B.W) @ B.R.T; L = np.interp(q[:, 1], [-150, -60, -20, 10], [2.6, 2.1, 1.35, 1.05]); L = np.where(np.linalg.norm(q - [0, 90, -30], axis=1) > 230, 2.8, L)
     for f in range(5):
         n = 3 if f else 2; b = B.H['G']['b'][f]
-        for j in range(2 if f else 1, n + 1): c = B.no(4 * f + j, 0, 0, .4 * b) + B.ori * 0; L = np.minimum(L, .72 + .33 * np.clip(np.linalg.norm(p - B.ori - c, axis=1) / b - 1., 0, 1))
+        for j in range(2 if f else 1, n + 1): c = B.no(4 * f + j, 0, 0, .4 * b) + B.ori * 0; L = np.minimum(L, .60 + .42 * np.clip(np.linalg.norm(p - B.ori - c, axis=1) / b - 1., 0, 1))
         o, R, l = B.osso(4 * f + n); k = (p - B.ori - o) @ R.T; d = np.sqrt((k[:, 0] / (.85 * b)) ** 2 + ((k[:, 1] - l + .55 * b) / (.95 * b)) ** 2 + (np.minimum(k[:, 2] + .1 * b, 0) / (.5 * b)) ** 2); L = np.minimum(L, .40 + .6 * np.clip(d - 1, 0, 1.2))
     return L
 
@@ -251,7 +251,7 @@ def tece(B, M, teto, voltas=7):
     for i in range(voltas):
         for _ in range(3 if i < 3 else 1): W.trama_junta(_f((.6, .74)[i] if i < 2 else .8))
         W.trama_vira(); W.trama_troca(_p(q), _l(0)); vivos = np.unique(cabeca.tri(W, T)); r, n = B.pousa(q[vivos] + B.ori, 1, .2); passo = np.linalg.norm(r - B.ori - q[vivos], axis=1, keepdims=True); r = q[vivos] + (r - B.ori - q[vivos]) * np.minimum(1, .8 / np.maximum(passo, 1e-6)); nn = np.zeros_like(q); nn[vivos] = n; q[vivos] = r; W.trama_troca(_p(q), _l(1)); W.trama_alisa(_p(nn), _f(.5 if i < voltas - 1 else .25))
-    W.trama_troca(_p(q), _l(0)); W.trama_da(_p(T)); T = T[T[:, 0] >= 0]; u, inv = np.unique(T, return_inverse=True); q = q[u] + B.ori; r, _ = B.pousa(q, 2, .2); longe = np.linalg.norm(r - q, axis=1) > .5; r[longe] = q[longe]; _, n = B.pousa(r, 0, .2); _, m = B.campo(r); return dict(v=r, f=inv.reshape(-1, 3).astype(np.int32), n=n, m=m)
+    W.trama_troca(_p(q), _l(0)); W.trama_da(_p(T)); T = T[T[:, 0] >= 0]; u, inv = np.unique(T, return_inverse=True); q = q[u] + B.ori; r, _ = B.pousa(q, 2, .2); longe = np.linalg.norm(r - q, axis=1) > .5; r[longe] = q[longe]; _, n = B.pousa(r, 0, .3); _, m = B.campo(r); return dict(v=r, f=inv.reshape(-1, 3).astype(np.int32), n=n, m=m)
 
 
 def espelho(M):
@@ -306,7 +306,7 @@ def fecha(H, pose, poe, longe, aperto=.7, sobe=(0, 0, 0, 0, 0), polegar_em=None,
     for f in range(1, 5):
         x0 = np.array(pose['dedos'][f], float); abre = x0 * [1, .3, .6, .6]; lo_, hi = np.array([[L['lado'][0], L['mcp'][0], L['pip'][0], L['dip'][0]], [L['lado'][1], L['mcp'][1], L['pip'][1], L['dip'][1]]], float)
         def erro(x):
-            pose['dedos'][f] = tuple(x); O, _ = esqueleto(H, pose); p, d = polpas(H, poe(O), f); e = longe(p) + aperto; return np.r_[e * [.35, .7, .8, .8, 1, 1.2], (x - x0) * quieto * [6, 1, 1, 1], .05 * (x[3] - .55 * x[2])]
+            pose['dedos'][f] = tuple(x); O, _ = esqueleto(H, pose); p, d = polpas(H, poe(O), f); e = longe(p) + aperto; return np.r_[e * [.35, .7, .8, .8, 1, 1.2], (x - x0) * quieto * [9, 1, 1, 1], .05 * (x[3] - .55 * x[2])]
         x = least_squares(erro, np.clip(abre, lo_ + .1, hi - .1), bounds=(lo_, hi), diff_step=1e-3).x; pose['dedos'][f] = tuple(np.round(x, 2))
     n = ('fora', 'palma', 'rola', 'mcp', 'ip'); t = pose['polegar']; x0 = np.array([t[k] for k in n], float); lim = [L['fora'], L['palma'], L['rola'], L['pmcp'], L['pip1']]
     def erro(x):
@@ -339,14 +339,15 @@ def cotovelo(S, W, a, b, polo):
 
 def pessoa(nome):
     H = mestra(0. if nome == 'um' else 1.); H['P']['ante_L'] = 262. if nome == 'um' else 238.; H['P']['braco_L'] = 305. if nome == 'um' else 283.; H['nome'] = nome
-    if nome == 'um': anos(H, 1.); formas(H, 1., .95); palmares(H, 1.2)
+    if nome == 'um': anos(H, 1.); formas(H, 1., .78); palmares(H, 1.2)
     else: formas(H, .30, .16); palmares(H, .8)
     return H
 
 
-def mao_da_caneca(H, can, C=(0, 91, -60), inclina=5., alca=(0, -.35, -1.)):
+def mao_da_caneca(H, can, C=(0, 95, -60), inclina=5., alca=(0, -.35, -1.)):
     """His right hand closed round the mug (in the mirror: a left one)."""
     S = np.array([195., 1430, -20]); W = np.array([92., 1198, 212]); E = cotovelo(S, W, H['P']['braco_L'], H['P']['ante_L'], (.45, -1, -.25)); i = rad(inclina); X = nrm(np.array([0, 1., 0]) * math.cos(i) - nrm(np.array([-.55, 0, .835])) * math.sin(i)); Y = np.array([-.55, 0, .835]); Y = nrm(Y - X * (Y @ X)); R = np.stack([X, Y, np.cross(X, Y)])
+    linha(H, 'cicatriz', [(9, -.62 * 9.9, .50), (9, -.15 * 9.9, .60), (9, .42 * 9.9, .66), (9, .8 * 9.9, .76)], [-.1, -.55, -.6, -.1], [.8, .95, .9, .8], e=.1, alc=4); linha(H, 'cicatriz2', [(9, -.55 * 9.9, .53), (9, -.12 * 9.9, .635), (9, .42 * 9.9, .695)], [0, .3, 0], [.9, .9, .9], alc=4)  # (an old cut across a finger)
     centro = W + np.array(C, float) @ R; can.poe(centro, [0, 1., 0], np.array(alca, float) @ R)
     pose = dict(dedos=[None, (1, 40, 30, 22), (0, 45, 32, 24), (0, 45, 34, 26), (0, 45, 34, 24)], polegar=dict(fora=32, palma=48, rola=88, mcp=14, ip=16), concha=.7); fecha(H, pose, lambda O: poe_ossos(O, R, W), can.longe)
     return Braco(H, pose, S, E, W, R)
@@ -358,17 +359,47 @@ def braco_dado(H):
     return Braco(H, dict(dedos=[None, (-2, 30, 34, 16), (0, 35, 38, 18), (1, 39, 41, 19), (1, 42, 42, 20)], polegar=dict(fora=13, palma=30, rola=80, mcp=10, ip=14), concha=.45), S, E, W, R)
 
 
-def mao_pousada(H, dele, t=.60, cruza=32., tomba=16.):
-    """Her right hand laid on his left forearm (dele). t: where along it; cruza: how much it lies across (degrees); tomba: how far to the outer side of its top."""
-    A = ao_mundo(nrm(dele.W - dele.E), 'um', True); cima = nrm(np.array([0, 1., 0]) - A * A[1]); fora = nrm(np.cross(cima, A)); fora = fora if fora[0] > 0 else -fora; n = cima * math.cos(rad(tomba)) + fora * math.sin(rad(tomba)); lado = np.cross(A, n); lado = lado if lado @ fora < 0 else -lado
-    eixo = dele.E + (dele.W - dele.E) * t; no = do_mundo(n, 'um', True); z = np.linspace(10, 80, 281); dele.liga(); d, _ = dele.campo(eixo + no * z[:, None]); K = ao_mundo(eixo + no * z[np.argmax(d > 0)], 'um')
-    Y = A * math.cos(rad(cruza)) + lado * math.sin(rad(cruza)); m = lambda v: do_mundo(v, 'dois', True) * ESP; Y, Z = nrm(m(Y)), nrm(m(n)); R = np.stack([np.cross(Y, Z), Y, Z]); K = do_mundo(K, 'dois') * ESP
-    S = np.array([165., 1440, -20]); W = K - np.array([-1., 60, -14.5]) @ R; E = cotovelo(S, W, H['P']['braco_L'], H['P']['ante_L'], m(np.array([.5, -.54, -.72]))); perto = lambda p: dele.campo(do_mundo(ao_mundo(np.asarray(p) * ESP, 'dois'), 'um'))[0]
-    pose = dict(dedos=[None, (4, 14, 20, 10), (0, 16, 24, 12), (-2, 18, 26, 13), (-5, 20, 26, 13)], polegar=dict(fora=30, palma=34, rola=70, mcp=10, ip=12), concha=.5); fecha(H, pose, lambda O: poe_ossos(O, R, W), perto, aperto=.9, quieto=.05)
+def mao_pousada(H, dele, t=.60, cruza=15., tomba=30., polo=(0, -.8, -.6), so_lugar=False):
+    """Her right hand laid on his left forearm (dele). t: where along it; cruza: how much its fingers go over the top to the inner side (degrees), the thumb staying in front; tomba: how far to the outer side of its top."""
+    A = ao_mundo(nrm(dele.W - dele.E), 'um', True); cima = nrm(np.array([0, 1., 0]) - A * A[1]); fora = nrm(np.cross(cima, A)); fora = fora if fora[0] > 0 else -fora; n = cima * math.cos(rad(tomba)) + fora * math.sin(rad(tomba))
+    dele.liga(); no = do_mundo(n, 'um', True); z = np.linspace(10, 80, 281); eixo = lambda t: dele.E + (dele.W - dele.E) * t
+    pele = lambda t: eixo(t) + no * z[np.argmax(dele.campo(eixo(t) + no * z[:, None])[0] > 0)]
+    a, K, b = pele(t - .14), ao_mundo(pele(t), 'um'), pele(t + .14); A = ao_mundo(nrm(b - a), 'um', True); n = nrm(n - A * (n @ A))                    # (it lies along the slope of the arm, not along its bone)
+    lado = np.cross(A, n); lado = lado if lado @ (fora * math.cos(rad(tomba)) - cima * math.sin(rad(tomba))) < 0 else -lado; Y = A * math.cos(rad(cruza)) + lado * math.sin(rad(cruza)); m = lambda v: do_mundo(v, 'dois', True) * ESP; Y, Z = nrm(m(Y)), nrm(m(n)); R = np.stack([np.cross(Y, Z), Y, Z]); K = do_mundo(K, 'dois') * ESP
+    S = np.array([165., 1440, -20]); W = K - np.array([8., 60, -14.5]) @ R; E = cotovelo(S, W, H['P']['braco_L'], H['P']['ante_L'], m(np.array(polo, float))); perto = lambda p: dele.campo(do_mundo(ao_mundo(np.asarray(p) * ESP, 'dois'), 'um'))[0]
+    pose = dict(dedos=[None, (2, 12, 14, 8), (0, 15, 18, 10), (-2, 19, 22, 12), (-5, 23, 24, 13)], polegar=dict(fora=30, palma=34, rola=70, mcp=10, ip=12), concha=.5)
+    if so_lugar: return Braco(H, pose, S, E, W, R)
+    fecha(H, pose, lambda O: poe_ossos(O, R, W), perto, aperto=.9, quieto=.09)
     return Braco(H, pose, S, E, W, R)
+
+
+def rede_de(outro, qo, eo, B, q, e, mole, h=1.5, folga=22, onde=None):
+    """The arm `outro` (of person qo; eo: it is a right one, held in the mirror) as distances on a net round a part of the arm B, in B's own frame: what B's flesh gives way to.
+    mole: how much B's flesh keeps its own form (the other keeps the rest)."""
+    k = onde if onde is not None else np.array([B.no(i, 0, y, 0) for i in range(20) if B.O[i, 12] > 0 for y in (0, 1)]) + B.ori; a, b = k.min(0) - folga, k.max(0) + folga; n = ((b - a) / h).astype(int) + 2
+    p = np.stack(np.meshgrid(*[a[j] + h * np.arange(n[j]) for j in (2, 1, 0)], indexing='ij'), -1)[..., ::-1].reshape(-1, 3); w = do_mundo(ao_mundo(p * ESP if e else p, q), qo); w = w * ESP if eo else w; t = outro.toques; outro.toques = []; outro.liga(); d, _ = outro.campo(w); outro.toques = t
+    return d.reshape(n[::-1]).astype(F32), a, h, mole
 
 
 def braco_solto(H):
     """Her left arm, that hangs: the hand a little closed, the thumb to the front."""
     S = np.array([165., 1440, -20]); E = np.array([197., 1160.5, -4.]); E = S + nrm(E - S) * H['P']['braco_L']; W = E + nrm(np.array([-8., -232, 50])) * H['P']['ante_L']; f = nrm(W - E); Y = nrm(f + [-.02, 0, .03]); X = nrm(np.array([-.45, 0, .9]) - Y * (np.array([-.45, 0, .9]) @ Y)); R = np.stack([X, Y, np.cross(X, Y)])
     return Braco(H, dict(dedos=[None, (-2, 17, 24, 11), (0, 22, 28, 13), (1, 26, 31, 14), (1, 30, 33, 15)], polegar=dict(fora=11, palma=21, rola=78, mcp=6, ip=10), concha=.35), S, E, W, R, fora=(1, 0, -.05))
+
+
+def mede(H):
+    """The numbers of a hand held open, on its own skin (mm)."""
+    fechado = dict(ABERTA, polegar=dict(ABERTA['polegar'], fora=20, palma=16)); B = Braco(H, ABERTA); z = np.arange(0, 75, .05); r = {}
+    def ate(p, d): d_, _ = B.campo(p + B.ori + np.outer(z, d)); return z[np.argmax(d_ > 0)]
+    def corte(p, d): return ate(p, d) + ate(p, -d)
+    X, Y, Z = B.R; o, _, _ = B.osso(8); ponta = B.no(11, 0, .4, 0); d3 = B.osso(11)[1][1]; topo = ponta + d3 * ate(ponta, d3); crista = B.no(9, 0, .38, 0); y = lambda p: p @ Y; c = B.no(8, 0, 1, 0)
+    r['punho a ponta'] = y(topo) ; r['palma'] = y(crista); r['medio da prega'] = np.linalg.norm(topo - crista); r['medio do no'] = np.linalg.norm(topo - c)
+    a, b = B.no(4, 0, 1, 0), B.no(16, 0, 1, 0); r['nos'] = (a + X * ate(a, X)) @ X - (b - X * ate(b, -X)) @ X; r['grossura nos nos'] = corte(c, Z)
+    for f, n in ((1, 'indicador'), (2, 'medio'), (3, 'anelar'), (4, 'minimo'), (0, 'polegar')): i = 4 * f + 2; r[n] = corte(B.no(i, 0, 0, 0), B.osso(i)[1][0])
+    w = B.no(MAO, 0, -4, 0); r['pulso largo'], r['pulso alto'] = corte(w, X), corte(w, Z)
+    t = [max(corte(B.volta(g, .33)[0], B.volta(g, .33)[1]) for g in range(0, 180, 10)), min(corte(B.volta(g, .33)[0], B.volta(g, .33)[1]) for g in range(0, 180, 10))]; r['antebraco largo'], r['antebraco alto'] = t
+    tips = {f: y(B.no(4 * f + 3, 0, 1, 0)) for f in range(1, 5)}; r['indicador abaixo do anelar'] = tips[3] - tips[1]; r['minimo contra a junta do anelar'] = tips[4] - y(B.no(15, 0, 0, 0))
+    B = Braco(H, fechado); X = B.R[0]; b = B.no(16, 0, 1, 0); r['com o polegar'] = max((a + X * ate(a, X)) @ X for a in (B.no(1, 0, 0, 0), B.no(1, 0, .5, 0), B.no(2, 0, 0, 0))) - (b - X * ate(b, -X)) @ X; return r
+
+
+QUER = {'punho a ponta': (192, 174), 'nos': (87, 76), 'com o polegar': (104, 90), 'palma': (107, 98), 'medio da prega': (83, 76), 'medio do no': (104, 95), 'grossura nos nos': (29, 25), 'indicador': (20, 17), 'medio': (20, 17), 'anelar': (19, 16), 'minimo': (17, 14), 'polegar': (23, 19), 'pulso largo': (62, 53), 'pulso alto': (42, 35), 'antebraco largo': (95, 80), 'antebraco alto': (82, 69)}

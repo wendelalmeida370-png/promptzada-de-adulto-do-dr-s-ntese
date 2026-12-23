@@ -175,10 +175,10 @@ static F unha(int f, const F *q, F L, F d, int *mat) {
   F lado = sst(len * 1.0f, len * .66f, yb) * sst(-.2f * b, 0, z), t = (fora - .7f) / (fora < .7f ? .55f : 1.2f); d -= P(unha_dobra) * (.75f + .25f * sst(.3f, 0, u)) * expf(-t * t) * lado * sst(5, 1.2f, fabsf(h));   /* the folds: a soft roll of flesh all round but at the free edge */
   F esp = P(unha_e) + .35f * sst(.75f, 1.f, u), risc = P(unha_risca) * grao(1.7f * x + 9 * f, .05f * y, 3 * f) + P(unha_onda) * grao(.4f * x + 5 * f, .12f * y, 7);
   if (fora < 1 && h > -5) d = smax(d, -smax(mx(fora + .10f, .02f * b - z), -h - .5f * esp, .2f), .15f);      /* the bed */
-  d = smin(d, smax(smax(fora + .45f, fabsf(h + esp + 1.3f) - 1.3f, .4f), mx(yb - len * P(unha_livre), .02f * b - z), .6f), .8f);   /* the flesh that holds it from below, nearly to its edge */
+  d = smin(d, smax(smax(fora + .15f, fabsf(h + esp + 1.3f) - 1.3f, .4f), mx(yb - len * P(unha_livre), .02f * b - z), .6f), .8f);   /* the flesh that holds it from below, nearly to its edge */
   F placa = smax(smax(fora, -.06f * b - z, .5f), fabsf(h + esp * .5f - risc) - esp * .5f, .25f);
   { F lua = elip(x, yb - len * .02f, 0, w * .60f, len * .24f, 1e3f); placa -= .04f * sst(.35f, -.35f, lua) * sst(1, 0, fabsf(h)); if (placa < d) *mat = lua < 0 ? 2 : 1; }
-  return smin(d, placa, .12f);
+  return smin(d, placa, .30f);
 }
 
 /* the lumps, the lines and the grain of the skin: before the nail, that lies over them */
