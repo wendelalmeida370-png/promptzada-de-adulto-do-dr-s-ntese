@@ -174,15 +174,15 @@
     const m = Math.min(1.1, A.W - 1.1); chao(S, K, [-Math.min(A.W - 0.9, 2.3), -A.D + 1.0, Math.min(A.W - 0.9, 2.3), A.D - 1.0], m > 0.6 && S.W > 5 ? [0, 0] : null); K.fachos();
   }
   const vestibulo = conselho;
-  // (the end walls under a vault: porphyry, an archivolt, the eagle)
-  function lunetas(S, K, A) {
-    const fl = ob(S).fl; if (!A.teto || !fl) return; const R = (A.W * A.W + fl * fl) / (2 * fl), c = A.yC + fl - R; for (const k of ['fundo', 'frente']) if (paredeDe(S, k)) { const F = S.lados[k]; if (F.vaos.some(v => v.y1 > A.yC - 0.05)) continue; K.parede(F, { de: A.yC - 0.02, ate: S.H, tile: 'porfiro', sai: 0.028 }); const f = Math.asin(Math.min(1, (A.W - 0.02) / R)); K.arco(k, { u: 0, y: c, raio: R - 0.13, w: 0.12, trim: 'moldura', sai: 0.05, de: Math.PI / 2 - f, ate: Math.PI / 2 + f }); const d = Math.min(1.5, fl * 0.62); if (d > 0.5) aguia(S, K, F, 0, A.yC + fl * 0.46, d); }
+  // (the end walls under a vault: porphyry, an archivolt, the eagle; calma: a chamber's, plain serpentine)
+  function lunetas(S, K, A, calma) {
+    const fl = ob(S).fl; if (!A.teto || !fl) return; const R = (A.W * A.W + fl * fl) / (2 * fl), c = A.yC + fl - R; for (const k of ['fundo', 'frente']) if (paredeDe(S, k)) { const F = S.lados[k]; if (F.vaos.some(v => v.y1 > A.yC - 0.05)) continue; K.parede(F, { de: A.yC - 0.02, ate: S.H, tile: calma ? 'serpentina' : 'porfiro', sai: 0.028 }); const f = Math.asin(Math.min(1, (A.W - 0.02) / R)); K.arco(k, { u: 0, y: c, raio: R - 0.13, w: 0.12, trim: 'moldura', sai: 0.05, de: Math.PI / 2 - f, ate: Math.PI / 2 + f }); const d = Math.min(1.5, fl * 0.62); if (d > 0.5 && !calma) aguia(S, K, F, 0, A.yC + fl * 0.46, d); }
   }
   // the banquet and the chambers: a garden painted round the room, over the dado, under the entablature
   function comJardim(S, K, o) {
     const A = sala(S, K, { arco: 0.55, yV: 6.0 }); muro(S, K, A); const y0 = A.yL - 0.01, y1 = Math.min(A.yE, y0 + 3), y2 = y1 + 0.36; jardim(S, K, y0, y1);
     if (A.yE - y1 > 0.5) { K.linha('acantos', { y: y1, h: 0.36, sai: 0.045 }); for (const k of LADOS) if (paredeDe(S, k)) for (const [a, b, p, q] of campos(S, K, S.lados[k], y2, A.yE)) { const n = Math.max(1, Math.round((b - a) / 2.2)), l = (b - a) / n; for (let i = 0; i < n; i++) painel(K, S.lados[k], a + l * i + 0.1, a + l * (i + 1) - 0.1, p + 0.1, q - 0.1, i & 1 ? 'serpentina' : 'amarelo', { w: 0.10 }); } }
-    pecas(S, K); lunetas(S, K, A); if (o.festa) tapete(S, K, A); else tapete(S, K, A, { tile: 'pavonazzetto' }); K.fachos({ k: 0.7 });
+    pecas(S, K); lunetas(S, K, A, true); if (o.festa) tapete(S, K, A); else tapete(S, K, A, { tile: 'pavonazzetto' }); K.fachos({ k: 0.7 });
   }
   // (a table of the plan in marble: a slab with a carved edge on two trestles of yellow, what is laid on it where it was)
   function mesaPedra(S, K, it) {
