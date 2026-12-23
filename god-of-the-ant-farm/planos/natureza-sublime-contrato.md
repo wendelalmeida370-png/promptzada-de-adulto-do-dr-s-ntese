@@ -39,7 +39,7 @@ Onde o estudo e a crítica divergiam, **vale a crítica**, e o que está aqui j�
 
 | Frente | Nome | O que entrega |
 |---|---|---|
-| **F1** | O vento e a física | o conserto da rajada, `G.Vento`, o abrigo, os sopros, `G.Fisica`, os panos, o cabelo, as crinas, o casco que boia |
+| **F1** | O vento e a física | o conserto da rajada, `G.Vento`, o abrigo, os sopros, os toldos, as bandeiras, as velas, as cordas, o casco que boia; herda `G.Fisica` e `G.Pano3D` do patch G |
 | **F2** | O céu, o ar e a tempestade | o céu físico, as nuvens, a sombra delas, a marcha única do ar, o olho, a chuva, o raio, a noite, a frente do tempo |
 | **F3** | O mar e a praia | a memória do mar, a onda, a malha, a cor, a espuma, a costa, a areia molhada, o olho debaixo d'água, **a vista do convés** |
 | **F4** | A mata, o capim e a paleta | a árvore crescida, as distâncias, a copa, o chão da mata, o campo de capim, `G.Paleta` |
@@ -61,20 +61,26 @@ Onde o estudo e a crítica divergiam, **vale a crítica**, e o que está aqui j�
   de hoje (`js/fx3d.js:178-200, 499-640`: um casco só para todos, um convés de caixa, um mastro de cilindro) não pode ficar ao lado de um
   mar assim. A cena do convés — o olho a 1,9 m sobre as tábuas de um navio do mundo, em alto-mar, e o filme de 40 s — é da **F3**. Andar no
   convés é dos Patches 35 e 36 (`navios.md`): a forma já diz onde ficam as tábuas em que se pisa, e ninguém as usa ainda.
-- **Os bichos na tempestade:** a crina e o pelo são da F1 (só se vê); dar as costas ao vento, calar e voltar à terra são da F7 (o mundo).
+- **Os bichos na tempestade:** a crina, a cauda e o pelo já vêm soltos do patch G e leem o `G.Vento` da F1 (só se vê); dar as costas ao vento, calar e
+  voltar à terra são da F7 (o mundo).
+- **O que passou para o patch G** (23/12/2026, D-1195, [`gente-e-bichos-contrato.md`](gente-e-bichos-contrato.md) §2), porque ele entra antes e
+  esculpe os corpos em que o vento sopra: o pano do `body3d.js` e do `people3d.js`, a cauda e a crina do `fauna-anim.js`, o `anim-porte.js`,
+  os cabelos (D-1316), as crinas (D-1317) e a parada da folha dos cabelos. O `js/fisica.js` e o `js/pano3d.js` nascem lá com as assinaturas da
+  §4.8, e a F1 os herda e só troca o vento de hoje pelo `G.Vento`; o `js/medidor.js`, o `js/fila3d.js` e o `js/pilha3d.js` também nascem lá,
+  com as assinaturas da F8. **Em cena de cidade a natureza cede**: gente e bichos somam até 4,5 ms na Alta e 9 na Ultra.
 
 ## 3. Quem é dono de cada arquivo
 
 | Dono | Arquivos novos | Arquivos de hoje |
 |---|---|---|
-| **F1** | `js/vento.js`, `js/vento3d.js`, `js/fisica.js`, `js/pano3d.js`; `js/navio-forma.js` (pura), `js/navio3d.js`, `js/naviomesh.js` (só os enfeites) | o pano do `body3d.js` e do `people3d.js`, `fauna-anim.js` (cauda e crina), `anim-porte.js`, os navios do `fx3d.js` (o casco, a vela, o `shipRide`) |
+| **F1** | `js/vento.js`, `js/vento3d.js`; `js/navio-forma.js` (pura), `js/navio3d.js`, `js/naviomesh.js` (só os enfeites) | `js/fisica.js`, `js/pano3d.js` (feitos no patch G), os navios do `fx3d.js` (o casco, a vela, o `shipRide`) |
 | **F2** | `js/ceu-ar.js`, `js/ceu-ar-tab.js`, `js/ceu-tempo.js`, `js/nuvem3d.js`, `js/ar3d.js`, `js/raio3d.js`, `js/chuva3d.js` | **`ceu.js`, `ceu3d.js`, `post3d.js`, `sky.js`**, a chuva e o raio do `fx3d.js` / `fx.js`, `updateWeather` do `nature.js`, `events.js` (o tempo) |
 | **F3** | `js/mar.js`, `js/mar3d.js`, `js/praia3d.js`, `js/praiamesh.js` | `sea.js` (só leituras), a esteira do `fx3d.js`; o mar sai do `agua3d.js` para o `mar3d.js` |
 | **F4** | `js/arvore-cresce.js`, `arvore-especies.js`, `arvore-retrato.js`, `arvore-vento.js`, `copas3d.js`, `chao-mata3d.js`, `flores3d.js`, `paleta.js`, `mata-tex-*.js` | `mata.js`, `mata3d.js`, `arvore3d.js`, `grass3d.js`, `planta-formas.js`, as cores do `biomes.js` |
 | **F5** | `js/geo-micro.js`, `erosao3d.js`, `chao3d.js`, `rocha3d.js`, `serra3d.js`, `areia3d.js`, `espalha3d.js`, `marcas3d.js`, `vistas.js`, `relief-formas.js`, `tex3d-chao-*.js`, `rochamesh-*.js` | **`ground3d.js`**, `geo.js`, `geo3d.js`, o `drawY` do `space.js`, `relief.js`, o terreno do `world.js` |
 | **F6** | `js/aguaviva3d.js`, `js/queda3d.js`; `js/gruta.js`, `js/gruta3d.js`, `js/morcego3d.js`, `js/grutamesh.js` | **`agua.js`, `agua3d.js`**, `caves.js`, `cave-art.js`; a corrente no `avatar.js` |
 | **F7** | `js/fogo.js`, `js/fumaca3d.js` | `fogo3d.js`, o fogo do `nature.js` e do `fx3d.js`, o `S.veg` do `animals.js`, `runFire` do `villagers.js`, `fauna-meio.js` |
-| **F8** | `js/medidor.js`, `js/fila3d.js`, `js/pilha3d.js`, `js/estacao.js`, `js/porque.js` | **`realm3d.js`**, `audio.js`, `audio-src.js`, `render.js` e `art.js` (a natureza vista de cima), `qa/visual/natureza.js` |
+| **F8** | `js/estacao.js`, `js/porque.js` | `js/medidor.js`, `js/fila3d.js`, `js/pilha3d.js` (feitos no patch G), **`realm3d.js`**, `audio.js`, `audio-src.js`, `render.js` e `art.js` (a natureza vista de cima), `qa/visual/natureza.js` |
 
 - **Os quatro arquivos em disputa** — `ceu3d.js`, `ground3d.js`, `realm3d.js`, `fx3d.js`. Os três primeiros têm um dono só (em negrito); no
   `fx3d.js` cada um **tira o seu trecho para o seu arquivo** e deixa uma linha que o chama; a F8 confere o que sobra.
@@ -228,7 +234,7 @@ G.Fogo.fumaca(p, d)                   // → 0..1 entre o ponto e a direção (o
 G.Fogo.risco(x, y, s)                 // DO MUNDO → null | segundos até a frente chegar
 ```
 
-### 4.8 A física (F1)
+### 4.8 A física (feita no patch G com estas assinaturas; a F1 a herda)
 
 ```js
 G.Fisica.pano({ nu, nv, w, h, presos, peso, dureza })  // → P: P.p (Float32Array x, y, z), P.passo(dt, vento, capsulas), P.dorme
@@ -297,6 +303,9 @@ Para 60 quadros por segundo há 16,7; **paramos em 14**. A Alta de hoje gasta de
 | a vaga do evento: tempestade **ou** incêndio | 0 | +0,4 | 1,5 | 1,5 | 3 | 3 |
 | **soma** | **+0,5** | **+2,5** | **14** | **13,5** | **31** | **31** |
 
+(Desde o patch G, a base da cidade traz a gente e os bichos novos: em cena de cidade a natureza cede, na Alta até ≈ 3,5 ms ao todo e na Ultra até ≈ 7 —
+a tabela por cena é a §5.2 do contrato dele.)
+
 - **A Ultra é para placa forte** (≈ 14 ms nela) e o menu diz isso. **Na Média vale o menor dos dois:** +2,5 ms ou +10 % (D-468).
 - **A caverna:** na boca, com o mundo de fora recortado pela abertura (`portalCull`), 4 ms; lá dentro o de fora não é desenhado.
 - **Dentro da linha do céu, na Alta:** céu 0,2 · nuvens 0,8 (1,5 na tempestade, o resto da vaga) · **a marcha do ar 1,0, para tudo**
@@ -330,7 +339,7 @@ crinas.
 | **0** | o conserto | as portas do `ceu3d` | — | a folha da paleta | — | — | — | fotos, medidor, 14 imagens, fila, pilha |
 | **1 A luz** ● | campo e abrigo | céu, nuvens, sombra, ar | `S.mar`, a altura | paleta; o carvalho começa | erosão, horizonte, `fundoMar` | 6b a forma | `G.Fogo` | sons do vento |
 | **2 A paisagem** ● | o quadro, `boia` | noite, névoa | malha, cor, espuma, praia | **carvalho** → 12, capim | `drawY`, marcas, chão | 6a rio, cachoeira | fogos pequenos | som da praia |
-| **3 A força** ● | panos, crinas, **os navios** | chuva, raio, cortina | mar grande, **o filme do convés** | chão da mata | rocha, **a falésia** | 6a enxurrada, cheia | frente, fumaça, casa | som da tempestade |
+| **3 A força** ● | os panos da cidade, **os navios** | chuva, raio, cortina | mar grande, **o filme do convés** | chão da mata | rocha, **a falésia** | 6a enxurrada, cheia | frente, fumaça, casa | som da tempestade |
 | **4 Debaixo** ● | — | o olho na caverna | olho sob a água | — | areia, neve, mirantes | **6b a entrada** | terra preta | o eco |
 | **5 O mundo** | `Vento.mundo` | **a frente que vem** | o mar regula a pesca | — | **o gerador** | a corrente no corpo | **a lei**, brasas, bichos | o pacote, as medidas |
 | **6 A costura** ● | ajuste | a tempestade em 6 atos | — | a imagem quieta | — | a gruta azul | — | **a mistura, o deus, 20 fotos** |
@@ -340,7 +349,7 @@ crinas.
 - **A onda 0 não tem beleza nenhuma e não se pula.** Sem ela, sete partes viram sete jogos.
 - **As paradas do dono:** a folha da paleta (seis terras por seis horas) antes de pintar qualquer coisa; **o carvalho** de ponta a ponta
   (três distâncias, sombra, vento, na cena mais cheia; se passar de 2 ms ou pular, muda-se o método antes das outras onze); o filme da
-  madrugada na praia; a folha dos cabelos; o filme do convés.
+  madrugada na praia; o filme do convés. (A folha dos cabelos passou para o patch G.)
 - **Antes da onda 5, a parede da tempestade não é desenhada:** a chuva da tempestade do mundo é um número só para o mapa inteiro
   (`js/nature.js:204-235`), e a gente se abrigaria antes de a parede chegar. Na onda 3, a cortina é a das chuvas pequenas (`S.clouds`),
   que já têm lugar.
@@ -398,7 +407,7 @@ da parte mexida** (D-666); as longas marcadas «antes da versão». Cada `qa/X-i
   `navio-forma.js` é puro, e um navio só é desenhado pelo `Navio3D.pede` · 769 reserva.
 - **Decisões:** D-1310 a fórmula única (16 · s^1,2; × 1,35 no mar) · 1311 o caminho integrado · 1312 o abrigo só no desenho · 1313 a
   física nossa, sem motor pronto · 1314 o teto por quadro · 1315 quem ganha pano físico (o corpo e 5 vizinhos a 12 m; 11 a 18 m na Ultra)
-  · 1316 os cabelos pela folha · 1317 as crinas de seis espécies · 1318 a postura antes do passo · 1319 os navios de
+  · 1316 e 1317 passaram para o patch G (os cabelos, as crinas) · 1318 a postura antes do passo · 1319 os navios de
   cada povo (o casco pelas balizas, os enfeites do Blender, os materiais que o povo tem).
 - **Provas:** `qa/vento.js` (30 min de jogo e a tempestade entrando: a frente ≤ 1,3 × o vento, o balanço ≤ 3 Hz; JavaScript e GLSL a 1 %;
   a média em 600 m a ±5 %; o muro, a crista, a brisa às 15 h e às 3 h) · `qa/fisica.js` (30, 60 e 144 quadros a 1 cm; 2 mm na cápsula; 6 %

@@ -1,0 +1,4 @@
+// The human stance leg (normative thigh/knee/ankle, own table, each 10%) put on bodies of two proportions: the hip's height and its travel over the planted foot
+const REF={k:[4,16,17,10,5,9,34],an:[-1,-5,4,7,9.5,5,-17],t:[23,20,11,2,-7,-13,-10]};const r=Math.PI/180;
+for(const[nm,th,sn,an]of[['hoje',.44,.40,.044],['novo',.43,.43,.07]]){const o=[];for(let i=0;i<7;i++){const T=REF.t[i]*r,S=(REF.t[i]-REF.k[i])*r;/* shank angle fwd+ */const F=(REF.k[i]-REF.t[i]-REF.an[i]);/* foot pitch: heel up + */const f=F*r;const heel=.062,ball=.122;let ay,az;if(F>0){ay=an*Math.cos(f)+ball*Math.sin(f);az=ball-ball*Math.cos(f)+an*Math.sin(f);}else{ay=an*Math.cos(f)-heel*Math.sin(f)*1;az=-heel+heel*Math.cos(f)+an*Math.sin(f);}
+const hy=ay+sn*Math.cos(S)+th*Math.cos(T),hz=az-sn*Math.sin(S)-th*Math.sin(T);o.push(`${i*10}%: quadril ${hy.toFixed(3)} z ${hz.toFixed(3)} pe ${F.toFixed(0)}`);}console.log(nm,o.join(' | '));}
