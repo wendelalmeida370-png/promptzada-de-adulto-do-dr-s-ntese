@@ -1,5 +1,5 @@
 'use strict';
-// What is drawn: the ship first, then the sea (which the lid of the hull keeps out of her), then the sky behind them, the bolt, the spray, the
+// What is drawn: the ship first, then the sea (which the lid of the hull keeps out of her, by the stencil), then the sky behind them, the bolt, the spray, the
 // rain; then the film. Every material reads the same mirror of the sky.
 (function (X) {
   const THREE = window.THREE, Pass = X.Pass, V3 = THREE.Vector3, V4 = THREE.Vector4;
@@ -10,7 +10,7 @@
   // ---- the sea ----
   function marMat(C, fino, U) {
     const k = [1, .8, .45, .3], C2 = Math.min(C, 3);
-    return X.material({ name: 'o mar ' + C + fino, side: THREE.DoubleSide, uniforms: U, vertexShader: `in vec3 position; ${CAMERA} uniform sampler2D mD[${C}]; uniform float mL[${C}]; uniform float mN, giro, setor, raioR; uniform sampler2D sombra; uniform vec2 sombraD; uniform mat4 aoNavio; out vec3 w; out vec2 q; out vec2 xs;
+    return X.material({ name: 'o mar ' + C + fino, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, uniforms: U, vertexShader: `in vec3 position; ${CAMERA} uniform sampler2D mD[${C}]; uniform float mL[${C}]; uniform float mN, giro, setor, raioR; uniform sampler2D sombra; uniform vec2 sombraD; uniform mat4 aoNavio; out vec3 w; out vec2 q; out vec2 xs;
 ${X.BOCA}
 void main() {
   float a = giro + (float(gl_InstanceID * ${CUNHA}) + position.x) * setor, R = position.y, esp = R * max(position.z, setor); vec2 p = cam.xz + vec2(cos(a), sin(a)) * R; q = p; vec3 D = vec3(0.0);
@@ -67,7 +67,7 @@ ${fino ? `  // the drops: rings that open on the wet boards
   }
 
   // ---- what flies: the crests' smoke, the bow's splash, the rain. One table of chances for the three ----
-  const PLUMA = `in vec2 u; in float k, sd; in vec3 lu; out vec4 o; uniform sampler2D renda; void main() { float r2 = dot(u, u); if (r2 > 1.0) discard; if (sd < 0.0) { float b = (1.0 - r2) * k; o = vec4(lu * b * 1.4, b); return; } float f = textureLod(renda, u * vec2(0.11, 0.10) + vec2(sd, sd * 0.37), 1.0).a, g = textureLod(renda, u * vec2(0.35, 0.30) + vec2(sd * 0.7, sd * 0.13), 1.0).a; float a = smoothstep(0.35, 0.8, f * 0.6 + g * 0.55 - r2 * 0.28) * (1.0 - r2) * k; o = vec4(lu * a, a); }`;
+  const PLUMA = `in vec2 u; in float k, sd; in vec3 lu; out vec4 o; uniform sampler2D renda; void main() { float r2 = dot(u, u); if (r2 > 1.0) discard; if (sd < 0.0) { float b = (1.0 - r2) * k; o = vec4(lu * b * 1.4, b); return; } float f = textureLod(renda, u * vec2(0.11, 0.10) + vec2(sd, sd * 0.37), 1.0).a, g = textureLod(renda, u * vec2(0.55, 0.42) + vec2(sd * 0.7, sd * 0.13), 0.0).a; float a = smoothstep(0.42, 0.74, f * 0.55 + g * 0.6 - r2 * 0.30) * (1.0 - r2) * k; o = vec4(lu * a, a); }`;
   const DEITA = 'vec3 dv = normalize(c - cam), ax = vw - dv * dot(vw, dv); ax = normalize(ax + vec3(0.0, 1e-3, 0.0)); vec3 ay = normalize(cross(ax, dv)); if (ay.y < 0.0) ay = -ay;';
   function borrifoMat(U) { return X.material({ name: 'o borrifo', side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: U, fragmentShader: PLUMA,
     vertexShader: `in vec3 position; in vec4 gota; ${CAMERA} ${RAIO} ${X.LUZ} uniform vec3 vw; uniform float tempo, fumo, mN; uniform sampler2D mD[2]; uniform float mL[2]; out vec2 u; out float k, sd; out vec3 lu;
@@ -80,10 +80,10 @@ void main() {
   function jatoMat(U) { return X.material({ name: 'o jato da proa', side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: U, fragmentShader: PLUMA,
     vertexShader: `in vec3 position; in vec4 gota; ${CAMERA} ${RAIO} ${X.LUZ} uniform vec3 vw; uniform vec4 jato[3], jatoK[3]; out vec2 u; out float k, sd; out vec3 lu;
 void main() {
-  int j = gl_InstanceID % 3; vec4 b = jato[j], q = jatoK[j]; float t = b.w - gota.y * 0.22, m = gota.w; u = position.xy; k = 0.0; sd = m * 17.3; lu = vec3(0.0); if (t <= 0.0 || t > 2.6 || q.x <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
-  float lado = gota.x < 0.5 ? -1.0 : 1.0, ab = fract(gota.x * 2.0), kd = mix(0.7, 2.4, m); vec3 v0 = vec3(1.5 - 3.5 * ab, (3.0 + 6.5 * gota.z) * (0.55 + 0.45 * q.x), lado * (1.0 + 4.5 * ab)) * (0.6 + 0.5 * q.x), vt = vw * 0.8 + vec3(0.0, -9.8 / kd * 0.55, 0.0); float e = (1.0 - exp(-kd * t)) / kd;
-  vec3 c = b.xyz + vec3(-2.6 * gota.y, 0.0, lado * (0.15 + gota.y * 0.9)) + vt * t + (v0 - vt) * e; float R = length(c - cam); ${DEITA} bool pingo = m < 0.6; float sz = pingo ? 0.010 + 0.022 * gota.z : (0.22 + 0.6 * m) * (0.5 + 1.5 * t); c += ax * position.x * sz * (pingo ? 2.2 : 1.7) + ay * position.y * sz; if (pingo) sd = -1.0;
-  k = q.x * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.9, 2.5, t)) * smoothstep(0.5, 2.2, R) * (pingo ? 1.0 : 0.5); lu = espelho(vec3(dv.x, 0.12, dv.z), 3.0) * 0.8 + doCeu(vec3(0.0, 1.0, 0.0)) * 0.18 + RC * raio.w * 0.05; gl_Position = projectionMatrix * viewMatrix * vec4(c, 1.0);
+  int j = gl_InstanceID % 3; vec4 b = jato[j], q = jatoK[j]; float t = b.w - gota.y * 0.34, m = gota.w; u = position.xy; k = 0.0; sd = m * 17.3; lu = vec3(0.0); if (t <= 0.0 || t > 2.6 || q.x <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  float lado = gota.x < 0.5 ? -1.0 : 1.0, ab = fract(gota.x * 2.0), kd = mix(0.7, 2.4, m); vec3 v0 = vec3(2.5 - 3.0 * ab, (4.5 + 11.0 * gota.z * gota.z + 3.0 * (1.0 - ab)) * (0.6 + 0.4 * q.x), lado * (0.8 + 5.5 * ab)) * (0.6 + 0.5 * q.x), vt = vw * 0.62 + vec3(0.0, -9.8 / kd * 0.55, 0.0); float e = (1.0 - exp(-kd * t)) / kd;
+  vec3 c = b.xyz + vec3(-2.6 * gota.y, 0.0, lado * (0.35 + gota.y * 1.0)) + vt * t + (v0 - vt) * e; float R = length(c - cam); ${DEITA} bool pingo = m < 0.72; float sz = pingo ? max(0.006 + 0.016 * gota.z * gota.z, R * 0.0012) : (0.10 + 0.42 * m * fract(m * 13.0)) * (0.7 + 2.2 * t); c += ax * position.x * sz * (pingo ? 2.2 : 1.7) + ay * position.y * sz; if (pingo) sd = -1.0;
+  k = q.x * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.9, 2.5, t)) * smoothstep(0.5, 2.2, R) * (pingo ? 1.0 : 0.42); lu = espelho(vec3(dv.x, 0.12, dv.z), 3.0) * 0.8 + doCeu(vec3(0.0, 1.0, 0.0)) * 0.18 + RC * raio.w * 0.05; lu *= 0.55 + 0.9 * fract(m * 41.0); gl_Position = projectionMatrix * viewMatrix * vec4(c, 1.0);
 }` }); }
   function chuvaMat(U) { return X.material({ name: 'a chuva', side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: U,
     vertexShader: `in vec3 position; in vec4 gota; ${CAMERA} ${RAIO} ${X.LUZ} uniform vec3 vc, camV, andouC; uniform float px, chuva; out float u, k; out vec3 lu;
@@ -106,7 +106,7 @@ void main() { vec2 u = gl_FragCoord.xy * px; vec3 c = min(textureLod(a, u, 0.0).
       const M = 9000, a = new Float32Array(M * 4), rd = X.semente(991); for (let i = 0; i < a.length; i++) a[i] = rd(); X.acaso = new THREE.InstancedBufferAttribute(a, 4);
       const so = (g, m) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; const s = new THREE.Scene(); s.add(o); return { o, s }; };
       this.forma = X.navio(); this.mats = {}; this.navio = so(this.forma.g, null); this.navio.o.matrixAutoUpdate = false;
-      this.tampa = so(this.forma.tampa, X.material({ name: 'a tampa', side: THREE.DoubleSide, colorWrite: false, depthWrite: true, uniforms: U, vertexShader: 'in vec3 position; uniform mat4 projectionMatrix, viewMatrix, modelMatrix; void main() { gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }', fragmentShader: 'out vec4 o; void main() { o = vec4(0.0); }' })); this.tampa.o.matrixAutoUpdate = false;
+      this.tampa = so(this.forma.tampa, X.material({ name: 'a tampa', side: THREE.DoubleSide, colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp, uniforms: U, vertexShader: 'in vec3 position; uniform mat4 projectionMatrix, viewMatrix, modelMatrix; void main() { gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }', fragmentShader: 'out vec4 o; void main() { o = vec4(0.0); }' })); this.tampa.o.matrixAutoUpdate = false;
       this.mar = so(new THREE.BufferGeometry(), null); this.borrifo = so(quadro(-1), borrifoMat(U)); this.jato = so(quadro(-1), jatoMat(U)); this.chuva = so(quadro(0), chuvaMat(U));
       this.ceu = so(X.geoTri, X.material({ name: 'o céu', depthWrite: false, uniforms: U, vertexShader: 'in vec3 position; uniform mat4 iPV; uniform vec3 cam; out vec3 d; void main() { vec4 a = iPV * vec4(position.xy, 1.0, 1.0); d = a.xyz / a.w - cam; gl_Position = vec4(position.xy, 1.0, 1.0); }', fragmentShader: `in vec3 d; out vec4 o; uniform vec3 solDir, luzSol; ${X.OLHA}\nvoid main() { vec3 e = normalize(d); vec4 c = ceuVivo(vec3(e.x, max(e.y, 0.0), e.z)); float a = acos(clamp(dot(e, solDir), -1.0, 1.0)); o = vec4(c.rgb + luzSol * (smoothstep(0.0062, 0.0050, a) * 60.0 + exp(-a * 60.0) * 0.35) * c.a * c.a, 1.0); }` }));
       const gr = this.gRaio = new THREE.BufferGeometry(), MR = 4096; gr.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MR * 12), 3)); gr.setAttribute('outro', new THREE.BufferAttribute(new Float32Array(MR * 12), 3)); gr.setAttribute('dado', new THREE.BufferAttribute(new Float32Array(MR * 12), 3)); { const I = []; for (let i = 0; i < MR; i++) I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3); gr.setIndex(I); } gr.setDrawRange(0, 0);
@@ -119,14 +119,14 @@ void main() { vec2 u = gl_FragCoord.xy * px; vec3 c = min(textureLod(a, u, 0.0).
     malha(n) { this.mar.o.geometry.dispose(); this.mar.o.geometry = marGeo(n.aneis); this.setor = n.setor * Math.PI / 180; this.U.setor.value = this.setor; this.aneis = n.aneis; }
     quantos(n) { this.nGotas = n.gotas; this.nBorrifo = n.borrifo; this.nJato = n.jato; }
     tamanho(w, h, aa, nb) {
-      if (this.w === w && this.h === h && this.aa === aa && this.nb === nb) return; this.w = w; this.h = h; this.aa = aa; this.nb = nb; if (this.cheio) this.cheio.dispose(); for (const q of this.b) q.dispose(); this.b = []; this.cheio = X.alvo(w, h, { depthBuffer: true, samples: Math.min(aa, this.r.capabilities.maxSamples) });
+      if (this.w === w && this.h === h && this.aa === aa && this.nb === nb) return; this.w = w; this.h = h; this.aa = aa; this.nb = nb; if (this.cheio) this.cheio.dispose(); for (const q of this.b) q.dispose(); this.b = []; this.cheio = X.alvo(w, h, { depthBuffer: true, stencilBuffer: true, samples: Math.min(aa, this.r.capabilities.maxSamples) });
       let a = Math.max(4, w >> 2), b = Math.max(4, h >> 2); for (let i = 0; i < nb; i++) { this.b.push(X.alvo(a, b)); a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); }
     }
     // the bolt, from the cloud to the sea: a line broken in halves again and again, with its branches
-    risca(de, ate, seed) {
+    risca(de, ate, seed, fundo) {
       const rn = X.semente(seed), seg = []; const quebra = (a, b, d, w, n) => { if (n === 0) { seg.push([a, b, w]); return; } const m = a.clone().lerp(b, .5), L = a.distanceTo(b); m.x += (rn() - .5) * L * d; m.z += (rn() - .5) * L * d; m.y += (rn() - .5) * L * d * .5; quebra(a, m, d, w, n - 1); quebra(m, b, d, w, n - 1);
         if (n > (w > .9 ? 3 : 4) && rn() < (w > .9 ? .5 : .3)) { const e = b.clone().sub(a), k = w > .9 ? 1.5 : 1, f = m.clone().add(new V3(e.x * .3 + (rn() - .5) * L * 1.7 * k, e.y * (.4 + rn() * .6) * k, e.z * .3 + (rn() - .5) * L * 1.7 * k)); quebra(m, f, d * 1.1, w * .4, n - 1); } };
-      quebra(de, ate, .36, 1, 8); const n = Math.min(4096, seg.length), P = this.gRaio.attributes.position.array, O = this.gRaio.attributes.outro.array, D = this.gRaio.attributes.dado.array;
+      quebra(de, ate, .36, 1, fundo || 8); const n = Math.min(4096, seg.length), P = this.gRaio.attributes.position.array, O = this.gRaio.attributes.outro.array, D = this.gRaio.attributes.dado.array;
       for (let i = 0; i < n; i++) { const [a, b, w] = seg[i]; for (let q = 0; q < 4; q++) { const p = q < 2 ? a : b, u = q < 2 ? b : a, j = (i * 4 + q) * 3; P[j] = p.x; P[j + 1] = p.y; P[j + 2] = p.z; O[j] = u.x; O[j + 1] = u.y; O[j + 2] = u.z; D[j] = q & 1 ? 1 : -1; D[j + 1] = w; D[j + 2] = q < 2 ? 1 : -1; } }
       for (const k of ['position', 'outro', 'dado']) this.gRaio.attributes[k].needsUpdate = true; this.gRaio.setDrawRange(0, n * 6);
     }
@@ -137,7 +137,7 @@ void main() { vec2 u = gl_FragCoord.xy * px; vec3 c = min(textureLod(a, u, 0.0).
       const i0 = Math.floor((a - meia) / lado), tot = Math.ceil(2 * Math.PI / lado - 1e-6), n = Math.min(tot, Math.ceil((a + meia) / lado) - i0); this.U.giro.value = i0 * lado; this.mar.o.geometry.instanceCount = n; this.tri = n * CUNHA * this.aneis * 2 + this.forma.tri;
     }
     desenha(mede) {
-      const r = this.r, U = this.U, c = this.cam, F = this.filme.u, B = this.b; mede && mede('a cena'); r.setRenderTarget(this.cheio); r.clearDepth(); r.render(this.navio.s, c); r.render(this.tampa.s, c); r.render(this.mar.s, c); r.render(this.ceu.s, c); if (U.brilho.value > 0) r.render(this.raio.s, c);
+      const r = this.r, U = this.U, c = this.cam, F = this.filme.u, B = this.b; mede && mede('a cena'); r.setRenderTarget(this.cheio); r.clear(false, true, true); r.render(this.navio.s, c); r.render(this.tampa.s, c); r.render(this.mar.s, c); r.render(this.ceu.s, c); if (U.brilho.value > 0) r.render(this.raio.s, c);
       const g = (o, n) => { o.o.geometry.instanceCount = n; if (n > 0) r.render(o.s, c); }; if (U.fumo.value > 0) g(this.borrifo, this.nBorrifo); if (U.jato.value.some(j => j.w < 3)) g(this.jato, this.nJato); if (U.chuva.value > 0) g(this.chuva, this.nGotas); mede && mede();
       mede && mede('o filme'); const D = this.desce; let src = this.cheio.texture; for (let i = 0; i < B.length; i++) { D.u.a.value = src; D.u.px.value.set(1 / B[i].width, 1 / B[i].height); D.u.prim.value = i ? 0 : 1; D.run(r, B[i]); src = B[i].texture; } const n = B.length; F.a.value = this.cheio.texture; F.b0.value = B[0].texture; F.b1.value = B[1].texture; F.b2.value = B[2].texture; F.b3.value = B[n - 1].texture; F.px.value.set(1 / this.w, 1 / this.h); this.filme.run(r, null); mede && mede();
     }

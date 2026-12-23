@@ -18,7 +18,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brasa); out
 #passo { height: 22px; font-size: 14px; opacity: .8; position: relative; min-width: 180px; padding-top: 7px; }
 #passo i { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: var(--papel); transition: width .3s; }
 #barra { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right))); padding: 6px 10px; background: var(--tinta); border-radius: 16px; transition: opacity .6s; font-size: 15px; }
-#barra.quieta { opacity: .0; }
+#barra.quieta { opacity: 0; pointer-events: none; }
 #barra .linha { display: flex; align-items: center; gap: 6px; }
 #momentos button { flex: 1 1 auto; padding: 0 8px; border-bottom: 2px solid transparent; white-space: nowrap; opacity: .72; }
 #momentos button[aria-pressed=true] { opacity: 1; border-color: var(--brasa); }
