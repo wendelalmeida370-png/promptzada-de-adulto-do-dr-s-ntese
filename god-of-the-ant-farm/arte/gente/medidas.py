@@ -46,7 +46,8 @@ def mede(C):
 
 
 def tabela(quem=('um', 'dois')):
-    r = []; M = [mede(c.Cabeca(c.pessoa(q))) for q in quem]
+    r = []; M = []
+    for q in quem: H = c.pessoa(q); H['P']['calvo'] = 1; M.append(mede(c.Cabeca(H)))
     r.append('%-34s %8s %8s %7s   %8s %8s %7s' % ('', 'ele quer', 'tem', '', 'ela quer', 'tem', ''))
     for n, a, b in MEDIA:
         a += ANOS.get(n, 0); u, v = M[0][n], M[1][n]; r.append('%-34s %8.1f %8.1f %+6.1f%%   %8.1f %8.1f %+6.1f%%' % (n, a, u, 100 * (u / a - 1), b, v, 100 * (v / b - 1)))
