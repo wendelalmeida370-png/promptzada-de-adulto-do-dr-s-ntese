@@ -15,6 +15,8 @@
 //    G.Moeda.fig(x, px)   → the figure, as HTML of px pixels (an <img> of an SVG: sharp at any size)
 //    G.Moeda.src(x)       → the same, as an address (for CSS, for an <image>)
 //    G.Moeda.imagem(x)    → the same, as a picture for a canvas — null until it is ready
+//    G.Moeda.grande(x)    → the money of the great value (the Roman's gold, the Aztec's mantle) of a people that has struck it, or null:
+//                           fig, src and imagem take what it answers
 //
 //  HOW A NEW MONEY COMES (the front of the coins of each people,
 //  a mint, a realm that strikes its own):
@@ -57,6 +59,8 @@
     return s;
   }
 
+  Mo.arte = { rel, chao, grad, flan, RODA, contas, louro }; // (the engraver's tools, for a die of its own: js/cunho.js)
+
   // ============================== the money of each civilization ==============================
   // nome, plural: as it is said in full; curto, curtos: where there is no room. g: «um dracma», «uma peça». forma: how it turns
   // when the coins change (a round one spins, a bean and a bar tumble). cores: the metal from the light to the shade (also the
@@ -81,11 +85,13 @@
         return `<defs>${rel('r', 4.2, 9, 0.7)}${chao}${grad('f', M.cores[0], M.cores[1], M.cores[2], M.cores[3])}</defs><path d="${A}" transform="translate(3 5.500)" fill="#000" opacity=".45" filter="url(#ch)"/><path d="${A}" transform="translate(.8 2.800)" fill="${M.cores[4]}"/><path d="${A}" fill="url(#f)" filter="url(#r)"/>`
           + `<g fill="none" stroke="${M.cores[4]}" stroke-width="1.500" stroke-linecap="round" opacity=".6"><path d="M15 45L25 47M14 58L25 57M19 72L29 65M31 83L37 73M49 88V77M67 83L62 73M80 72L72 65M86 58L76 57M85 45L75 47"/></g><g fill="none" stroke="${M.cores[0]}" stroke-width="1.300" stroke-linecap="round" opacity=".75"><path d="M15 47.200L25 49.200M14 60L25 59M20 73.500L30 66.700M32.300 84L38.300 74M50.700 88V77M68.300 82.300L63.300 72.300"/></g>`
           + `<path d="M17.500 45C19 36 24 29 31 25" stroke="${M.cores[0]}" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/><path d="M61 15L57 34L62.500 36L66.500 17Z" fill="${M.cores[0]}" opacity=".55"/><path d="M37 15L43 34L38.500 36L32 17.500Z" fill="${M.cores[4]}" opacity=".35"/>`; } },
-    // (hacked silver: a bar with the nicks of those who tried the metal, and a piece cut of a coin come from far away)
+    // (hacked silver: a bar with the nicks of those who tried the metal, and a piece cut of a coin come from far away — with half the face of
+    // a king nobody here knew: planos/moeda.md)
     nordico: { curto: 'peça', curtos: 'peças', g: 'f', forma: 'barra', cores: ['#ffffff', '#dbe4ec', '#9caab7', '#647382', '#3a4754'],
       desenha: M => { const C = 'M33 30C35 15 49 4 65 5C83 6 96 20 95 38C95 52 88 62 77 68Z', B = 'M5 70L58 40L71 48L74 61L21 93L7 84Z';
-        return `<defs>${rel('r', 1.3, 6)}${chao}${grad('f', M.cores[0], M.cores[1], M.cores[2], M.cores[3])}<linearGradient id="b" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${M.cores[0]}"/><stop offset=".5" stop-color="${M.cores[1]}"/><stop offset="1" stop-color="${M.cores[2]}"/></linearGradient></defs>`
-          + `<g fill="#000" opacity=".42" filter="url(#ch)" transform="translate(3 5.500)"><path d="${C}"/><path d="${B}"/></g><path d="${C}" transform="translate(.8 2.600)" fill="${M.cores[4]}"/><path d="${C}" fill="url(#f)"/><g fill="${M.cores[1]}" filter="url(#r)">${contas(30, 27, 1.700, 65, 35)}<path d="M61.500 17H68.500L67 31L80 28V41L67 38L69 50L61 44L62.500 38L49 34L50 28L63 31Z"/></g>`
+        const rei = G.Cunho ? `<g clip-path="url(#ct)"><g transform="translate(66 39) scale(.6) translate(-50 -50)">${G.Cunho.rosto(G.Cunho.BASE, ['#ffffff', '#dbe4ec', '#9caab7', '#647382', '#3a4754'], { fita: 'faixa' })}</g></g>` : '';
+        return `<defs><clipPath id="ct"><path d="${C}"/></clipPath>${rel('r', 1.3, 6)}${chao}${grad('f', M.cores[0], M.cores[1], M.cores[2], M.cores[3])}<linearGradient id="b" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${M.cores[0]}"/><stop offset=".5" stop-color="${M.cores[1]}"/><stop offset="1" stop-color="${M.cores[2]}"/></linearGradient></defs>`
+          + `<g fill="#000" opacity=".42" filter="url(#ch)" transform="translate(3 5.500)"><path d="${C}"/><path d="${B}"/></g><path d="${C}" transform="translate(.8 2.600)" fill="${M.cores[4]}"/><path d="${C}" fill="url(#f)"/><g fill="${M.cores[1]}" filter="url(#r)" clip-path="url(#ct)">${contas(30, 27, 1.500, 65, 35)}</g>${rei}`
           + `<path d="${B}" transform="translate(.8 3.400)" fill="${M.cores[4]}"/><path d="M58 40L71 48L18 79L5 70Z" fill="url(#b)"/><path d="M71 48L74 61L21 93L18 79Z" fill="${M.cores[2]}"/><path d="M5 70L18 79L21 93L7 84Z" fill="${M.cores[3]}"/>`
           + `<path d="M5 70L58 40L71 48" fill="none" stroke="${M.cores[0]}" stroke-width="1.600" stroke-linejoin="round"/><path d="M18 79L71 48M18 79L21 93" fill="none" stroke="${M.cores[0]}" stroke-width="1.300" opacity=".85"/>`
           + `<g stroke="${M.cores[4]}" stroke-width="2.800" stroke-linecap="round"><path d="M20 63L32 70.500M29.500 57.500L41.500 65M46 48L58 55.500"/></g><g stroke="${M.cores[0]}" stroke-width="1.100" stroke-linecap="round" opacity=".9"><path d="M22.300 62L34.300 69.500M31.800 56.500L43.800 64M48.300 47L60.300 54.500"/></g>`; } },
@@ -95,10 +101,15 @@
         return `<defs>${rel('r', 5, 17, 0.55)}${chao}${grad('f', M.cores[0], M.cores[1], M.cores[2], M.cores[3])}</defs><path d="${B}" transform="translate(3.500 5.500)" fill="#000" opacity=".45" filter="url(#ch)"/><path d="${B}" transform="translate(.6 2)" fill="${M.cores[4]}"/><path d="${B}" fill="url(#f)" filter="url(#r)"/>`
           + `<g fill="none" stroke-linecap="round"><g stroke="${M.cores[4]}" stroke-width="2.400" opacity=".62"><path d="M74 13C76 34 58 66 27 83"/><path d="M63 12C58 34 41 57 17 68"/><path d="M84 27C82 48 66 73 44 87"/></g><g stroke="${M.cores[0]}" stroke-width="1.500" opacity=".5"><path d="M71 14C73 34 55 64 25 80"/><path d="M60 13C55 34 39 55 17 65"/><path d="M81 27C79 47 63 71 42 85"/></g></g>`
           + `<ellipse cx="39" cy="33" rx="13" ry="5" transform="rotate(-47 39 33)" fill="#fff" opacity=".42"/><path d="M71 9C75 8 78 10 79 14C76 16 72 15 71 9Z" fill="${M.cores[0]}" opacity=".8"/>`; } },
-    // (the first cities: bronze, the house of the many turns)
-    classico: { curto: 'moeda', curtos: 'moedas', g: 'f', forma: 'disco', cores: ['#fff3c8', '#eec568', '#bd8630', '#82561a', '#4a2e0b'],
-      desenha: M => flan(M.cores, RODA, { h: 0.9, z: 5 })
-        + `<g fill="${M.cores[1]}" filter="url(#r)">${contas(28, 39, 2, 50, 49.500)}</g><g fill="none" stroke="${M.cores[1]}" stroke-width="5.200" stroke-linejoin="round" stroke-linecap="round" filter="url(#r)"><path d="M50 51H59V41H41V60H69V31H31V69.500H70"/></g>` },
+    // (the first cities: the silver weighed — a coil of thick wire, cut to the weight — lying on the scribe's tablet, with the wedges of
+    // the sum noted in the clay)
+    classico: { curto: 'siclo', curtos: 'siclos', g: 'm', forma: 'barra', cores: ['#ffffff', '#e4e6e6', '#a6adb2', '#6c757c', '#3b434a'],
+      desenha: M => { const T0 = 'M30 7C45 4 72 7 87 11C92 26 93 58 88 80C73 86 45 85 29 81C24 60 24 27 30 7Z', A = 'M12 60C12 45 27 36 43 38C58 40 68 51 65 65C62 78 47 85 33 82C22 79 17 70 22 61C27 53 41 52 47 59C51 65 45 71 39 69';
+        const q = (x, y, g) => `<path d="M-2.700 -2.600L2.700 -2.600L.5 .6L.3 7L-.5 .6Z" transform="translate(${x} ${y}) rotate(${g})"/>`; let cu = ''; for (const [x, y, g] of [[38, 17, 0], [45, 17, 0], [53, 19, -90], [66, 17, 0], [73, 18, 0], [80, 19, -40], [38, 31, -90], [50, 30, 0], [57, 30, 0], [64, 31, -45], [74, 31, 0], [80, 32, 0], [71, 45, 0], [79, 46, -90], [73, 59, 0], [80, 60, 0], [72, 72, -90]]) cu += q(x, y, g);
+        const f = (w, col, d) => `<path d="${A}" ${d || ''} fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="butt" stroke-linejoin="round"/>`;
+        return `<defs>${rel('r', 2.6, 8, 0.75)}${rel('t', 1.6, 4, 0.15)}${chao}${grad('f', '#e9bd8e', '#cf976a', '#a86f45', '#7c4c2b')}</defs><path d="${T0}" transform="translate(2.800 5)" fill="#000" opacity=".42" filter="url(#ch)"/><path d="${T0}" transform="translate(.6 3)" fill="#5b351c"/><path d="${T0}" fill="url(#f)" filter="url(#t)"/><path d="M33 24.500H87M32 38.500H89M68 53H90M68 66.500H89" stroke="#7a4a2a" stroke-width=".9" opacity=".7"/><g fill="#5d351b">${cu}</g><g fill="none" stroke="#f3cfa6" stroke-width=".5" opacity=".6" transform="translate(.7 .7)"></g>`
+          + f(12.500, '#000', 'transform="translate(2.400 4.500)" opacity=".45" filter="url(#ch)"') + f(12, M.cores[4], 'transform="translate(.5 1.700)"') + `<g filter="url(#r)">${f(11, M.cores[1])}</g>`
+          + `<g stroke="${M.cores[4]}" stroke-width="1.500" stroke-linecap="round" opacity=".6"><path d="M30 34.500L32 44M54 38L50.500 47M69 58L59.500 59.500M53 84.500L49.500 75"/></g>`; } },
   };
 
   // ------------------------------ whose money ------------------------------
@@ -110,6 +121,20 @@
     const M = { chave: c, civ: c, fac: f ? f.id : 0, nome: nm[0], plural: nm[1], curto: t.curto, curtos: t.curtos, g: t.g, forma: t.forma, cores: t.cores, desenha: t.desenha, troca: f && G.Eco && G.Eco.coinage && !G.Eco.coinage(f.id) ? 1 : 0 };
     if (f) for (const r of regras) { const o = r(f, M); if (o) Object.assign(M, o); }
     return M;
+  };
+
+  // the money of the great value of a people that has struck it (the Roman's gold, the Aztec's mantles: G.Dinheiro) → { nome, plural, vale:
+  // how many of the common coin, desenha } — or null
+  const GRANDE = {
+    // (the áureo: the same die, in gold)
+    romano: { cores: ['#fff6cf', '#f4d06a', '#c08a24', '#855610', '#4d2f06'], vale: 25, desenha: (M, m) => { const v = m.rei && G.S.villagers.get(m.rei), t = v && G.Cunho.traco(v); return t ? G.Cunho.moeda(t, G.Cunho.COM_ROSTO.romano, M.cores, v.id) : T.romano.desenha(Object.assign({}, T.romano, M)); } },
+    // (the quachtli: the mantle folded, its painted border, tied)
+    asteca: { cores: ['#fffaf0', '#efe3cd', '#cdb996', '#94805e', '#4d3f2a'], vale: 60, desenha: M => { const c = M.cores; let s = ''; for (let i = 0; i < 4; i++) { const y = 66 - i * 13; s += `<path d="M10 ${y + 6}C10 ${y - 3} 16 ${y - 6} 24 ${y - 6}H86C91 ${y - 6} 92 ${y + 6} 86 ${y + 7}H18C12 ${y + 7} 10 ${y + 9} 10 ${y + 6}Z" fill="${c[i % 2 ? 1 : 0]}" stroke="${c[3]}" stroke-width="1"/><path d="M24 ${y - 6}H86L86.500 ${y - 1.500}H20C21 ${y - 4} 22 ${y - 6} 24 ${y - 6}Z" fill="${i % 2 ? '#a8341f' : '#1f7a6c'}" opacity=".9"/>`; }
+      return `<defs>${chao}${rel('r', 1.2, 4, 0.2)}</defs><path d="M10 74H90V80C70 88 24 88 10 80Z" fill="#000" opacity=".4" filter="url(#ch)"/><g filter="url(#r)">${s}</g><path d="M48 19H56V74H48Z" fill="#7a2a17"/><path d="M52 24C44 12 34 14 37 21C39 26 47 26 52 24C60 12 70 14 67 21C65 26 57 26 52 24Z" fill="#a8341f" stroke="#5a1a0c" stroke-width="1.200"/>`; } },
+  };
+  Mo.grande = function (x) {
+    const f = facOf(x), D = G.Dinheiro; const q = f && D && D.do(f).grande, g = f && GRANDE[f.civ]; if (!q || !g || !f.din || !f.din.n[q.k]) return null; const m = Mo.de(f);
+    return { chave: 'grande:' + m.chave, nome: q.nome[0], plural: q.nome[1], vale: g.vale, feito: f.din.n[q.k], forma: f.civ === 'asteca' ? 'barra' : 'disco', cores: g.cores, desenha: () => g.desenha(g, m) };
   };
 
   // ------------------------------ a sum, written ------------------------------
@@ -124,9 +149,10 @@
   // ------------------------------ the figure ------------------------------
   // (made once for each key; an <img> of its own document: the colours and the lights of one never touch another's)
   const SRC = new Map(), IMG = new Map();
-  Mo.svg = function (x) { const M = Mo.de(x); return `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">${M.desenha(M)}</svg>`; };
-  Mo.src = function (x) { const k = Mo.de(x).chave; let s = SRC.get(k); if (!s) { s = 'data:image/svg+xml,' + encodeURIComponent(Mo.svg(x)).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'); if (SRC.size > 40) SRC.clear(); SRC.set(k, s); } return s; };
-  Mo.fig = function (x, px, cls) { const M = Mo.de(x); return `<img class="mo-fig${cls ? ' ' + cls : ''}" data-forma="${M.forma}" src="${Mo.src(x)}" width="${px}" height="${px}" alt="" draggable="false" decoding="sync">`; };
+  Mo.svg = function (x) { const M = x && x.desenha && x.chave ? x : Mo.de(x); return `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">${M.desenha(M)}</svg>`; };
+  // (x may be a money itself: what Mo.de or Mo.grande answered)
+  Mo.src = function (x) { const k = x && x.desenha && x.chave ? x.chave : Mo.de(x).chave; let s = SRC.get(k); if (!s) { s = 'data:image/svg+xml,' + encodeURIComponent(Mo.svg(x)).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'); if (SRC.size > 40) SRC.clear(); SRC.set(k, s); } return s; };
+  Mo.fig = function (x, px, cls) { const M = x && x.desenha && x.chave ? x : Mo.de(x); return `<img class="mo-fig${cls ? ' ' + cls : ''}" data-forma="${M.forma}" src="${Mo.src(x)}" width="${px}" height="${px}" alt="" draggable="false" decoding="sync">`; };
   // (the figure drawn once into its own picture: a canvas that drew the SVG itself would trace every curve and every shade again, coin by
   // coin and frame by frame — a pot of forty made the cup skip its count)
   Mo.imagem = function (x) {

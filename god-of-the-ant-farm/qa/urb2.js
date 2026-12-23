@@ -29,7 +29,7 @@ const GAME = process.env.GAME || 'file://' + require('path').resolve(__dirname, 
     const grown = () => { const s = G.Village.mainSettlement(); let n = 0; if (s) for (const v of S.villagers.values()) if (v.set === s.id && v.age >= 18 && !v.captive) n++; return n; };
     while (S.day < 12 || (S.day < 40 && A < 30)) { G.debug.step(0.1); if ((chk -= 0.1) <= 0) { chk = 5; A = grown(); } if ((bt -= 0.1) <= 0) { bt = 2; S.divinePeace = G.DAY_LEN; S.weather.fertility = G.DAY_LEN; } }
     window.__set = G.Village.mainSettlement(); const set = window.__set;
-    const f = G.Fac.get(set.fac); G.Civ.learn && !G.Civ.has(f.id, 'moeda') && G.Civ.learn(f, 'moeda', 'teste');
+    const f = G.Fac.get(set.fac); G.Civ.learn && !G.Civ.has(f.id, 'moeda') && G.Civ.learn(f, 'moeda', 'teste'); G.Dinheiro && G.Dinheiro.prova(f);
     f.stock.food += 400; f.stock.wood += 200; f.stock.stone += 200;
     // (and its stores of food, wood and stone full, so that it needs fewer hands for them: at thirty grown-ups, with the stores
     // as they were, the cut of the minimum rest (D-090) still took every trade, the keeper with them; with them full, the town
@@ -96,7 +96,7 @@ const GAME = process.env.GAME || 'file://' + require('path').resolve(__dirname, 
     // a tavern put down on its first free ground, 30 tiles out, served nobody in three evenings, T-382)
     if (!t) { const o = [...S.settlements.values()].map(s => ({ s, t: own(s) })).filter(o => o.t).sort((a, b) => G.Village.pop(b.s.id) - G.Village.pop(a.s.id) || a.s.id - b.s.id)[0]; if (o) { set = o.s; t = o.t; } }
     if (!t) return { skip: 'sem lugar' };
-    window.__tset = set; const f = G.Fac.get(set.fac); G.Civ.learn && !G.Civ.has(f.id, 'moeda') && G.Civ.learn(f, 'moeda', 'teste');
+    window.__tset = set; const f = G.Fac.get(set.fac); G.Civ.learn && !G.Civ.has(f.id, 'moeda') && G.Civ.learn(f, 'moeda', 'teste'); G.Dinheiro && G.Dinheiro.prova(f);
     if (!t.inv) t.inv = {}; if ((t.inv.food || 0) < 10) G.Depot.make('b:' + t.id, 'food', 10 - (t.inv.food || 0), { code: 'teste' }); // (the meals of the house, by the ledger)
     const drinkers = [...S.villagers.values()].filter(v => v.set === set.id && !v.captive && v.age >= 18 && v.age < 55 && !v.aboard).filter(v => v.home && v.role !== 'taverneiro' && v.role !== 'estivador' && v.role !== 'pescador' && !(v.task && v.task.type === 'fest')).slice(0, 4);
     for (const v of drinkers) { const h = G.S.buildings.get(v.home); if (h) h.coin = (h.coin || 0) + 10; }

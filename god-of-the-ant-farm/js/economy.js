@@ -25,6 +25,8 @@
     // gravel, rare — the one that is bought from afar: 20h, D-441)
     cobre: { name: 'cobre', title: 'Cobre', price: 0.8, col: '#c8763a' },
     estanho: { name: 'estanho', title: 'Estanho', price: 2.4, col: '#c4c9d0' },
+    // (the silver of the grey veins: the money of most peoples — struck, or cut and weighed — before anything else: D-1170)
+    prata: { name: 'prata', title: 'Prata', price: 2.5, col: '#dfe6ec' },
     ferramentas: { name: 'ferramentas', title: 'Ferramentas', price: 2, col: '#9aa0a8' },
     armas: { name: 'armas', title: 'Armas', price: 2.6, col: '#b8bcc4' },
     ouro: { name: 'ouro', title: 'Ouro', price: 5, col: '#f2c14e' },
@@ -84,14 +86,14 @@
     estabulo: 'Cavalos criados por cavalariços. Sem eles não há cavalaria nem carros de guerra.',
     acougue: 'O açougueiro busca um animal no curral, abate e leva a carne ao armazém. O couro fica para os artesãos.',
     tecelagem: 'Teares: a fibra que o povo tem — a lã tosquiada, o linho da beira do rio, o algodão do chão quente — vira tecido para roupas, velas de navio e tendas de campanha.',
-    mina: 'Galerias escavadas num veio de ferro, de cobre, de estanho ou de ouro. Mineiros entram, somem na montanha e voltam carregados.',
+    mina: 'Galerias escavadas num veio de ferro, de cobre, de estanho, de prata ou de ouro. Mineiros entram, somem na montanha e voltam carregados.',
     forja: 'O metal que o povo tem vira ferramentas e armas: bronze de cobre com um pouco de estanho, ferro do minério de ferro — com a lenha do armazém no fogo. Sem metal, a forja fica parada.',
     ourives: 'O ouro bruto vira joias — luxo das casas ricas e oferendas aos deuses.',
     olaria: 'Argila tirada da beira do rio, torneada e cozida no forno: potes e ânforas para as casas e o comércio.',
     feira: 'Toda manhã, barracas se armam: feirantes vendem comida e mercadorias, e mercadores de outros povos aparecem.',
     taverna: 'À noite, quem terminou o trabalho vem comer, beber e conversar.',
     administracao: 'Escribas contam gente, grãos e impostos. Menos desvio, mais ordem e mais lealdade.',
-    coletoria: 'Coletores batem de porta em porta cobrando impostos, e o ouro vira moeda cunhada. Exige a Moeda.',
+    coletoria: 'Coletores batem de porta em porta cobrando impostos, e o material do dinheiro do povo — a prata, o cobre, o cacau — é batido, pesado ou contado, e vira moeda. Exige a Moeda.',
     mercado_negro: 'Num beco escuro, contrabandistas vendem o que foi desviado dos armazéns — sem imposto nenhum.',
     estatua: 'Uma estátua do deus, coberta de ouro trazido pelos carregadores. Brilha ao sol e à luz das tochas.',
   });
@@ -165,6 +167,7 @@
       }
     }
     E.genBronze(S);
+    E.genSilver(S);
   };
   // the ores of the bronze (20h, D-441), where the stone puts them: the copper in the hills and the rocky ground, common; the tin
   // rare — in the granite of the high ground, and washed down into the gravel of a river's bank. Their own dice, from the world's
@@ -196,6 +199,26 @@
       }
     }
     S.oresV = 2;
+  };
+  // the silver (I-2 W, D-1170): grey veins in the rock of the hills and of the high ground, fewer than the copper's and more than the
+  // gold's. Its own dice, from the world's seed (every deposit of before stays where it was), and a world saved before it gets it on
+  // loading the same way (S.oresV 3)
+  E.ORE_KINDS.push('prata'); E.ORE_GOOD.prata = 'prata'; E.ORE_NAME.prata = 'prata';
+  E.genSilver = function (S) {
+    if (!S.ores) S.ores = [];
+    if (!S.ores.some(o => o.kind === 'prata')) {
+      const rng = G.mulberry32((S.seed || 1) * 31 + 23); const want = Math.max(4, Math.round(N * N / 1800)); let tries = 0, got = 0;
+      while (got < want && tries++ < 3000) {
+        const x = Math.floor(rng() * (N - 8)) + 4, y = Math.floor(rng() * (N - 8)) + 4; const i = y * N + x;
+        const t = S.type[i]; if (t < T.SAND || t === T.RIVER) continue;
+        const h = W.tileH(i); if (!(t === T.ROCKY && h > G.SEA + 1.6 || h > G.SEA + 2.8)) continue;
+        if (S.ores.some(o => G.dist(o.x, o.y, x, y) < (o.kind === 'prata' ? 9 : 6))) continue;
+        if (S.starts && S.starts.some(p => G.dist(p[0], p[1], x, y) < 5)) continue;
+        if (S.occ[i] || S.objAt[i] || S.treeAt[i]) continue;
+        const max = Math.round(70 + rng() * 80); S.ores.push({ id: S.nextId++, x, y, kind: 'prata', amt: max, max, mine: 0 }); got++;
+      }
+    }
+    S.oresV = 3;
   };
   E.oreAt = i => { const S = G.S; if (!S.ores) return null; const x = i % N, y = (i / N) | 0; return S.ores.find(o => o.x === x && o.y === y) || null; };
   // (a deposit is taken while its mine stands: the mine a meteor, a fire or a war brought down left the deposit marked as
@@ -230,9 +253,10 @@
   E.hasSheep = setId => { for (const b of E.byType(setId, 'curral')) if (penKind(b) === 'ovelha') return true; return false; };
   // (the ores of the bronze are dug while the people needs them: with a store of them that nothing uses up, no new mine is opened
   // and the miners of the open ones go to other work until the forge or a caravan takes it down — the bread first: 20h, D-441)
-  E.ORE_ENOUGH = { cobre: 30, estanho: 12 };
+  E.ORE_ENOUGH = { cobre: 30, estanho: 12, prata: 20 };
   E.oreEnough = (f, kind, k) => !!E.ORE_ENOUGH[kind] && ((f.stock[E.ORE_GOOD[kind]] || 0) >= E.ORE_ENOUGH[kind] * (k || 1));
-  E.oreWanted = (fid, kind) => kind === 'ouro' || ((kind === 'cobre' || kind === 'estanho') && has(fid, 'bronze')) || (kind === 'ferro' && has(fid, 'ferro'));
+  // (the metal of a people's money — the silver, the Egyptian's copper — is wanted with the art of the coin: G.Dinheiro.quer, D-1171)
+  E.oreWanted = (fid, kind) => kind === 'ouro' || ((kind === 'cobre' || kind === 'estanho') && has(fid, 'bronze')) || (kind === 'ferro' && has(fid, 'ferro')) || !!(G.Dinheiro && G.Dinheiro.quer(fid, kind));
   E.metalNear = (set, f) => { const st = f.stock; return (has(f.id, 'ferro') && ((st.minerio || 0) >= 4 || E.hasMine(set.id, 'ferro'))) || (has(f.id, 'bronze') && ((st.cobre || 0) >= 4 || E.hasMine(set.id, 'cobre'))); };
   E.hasMine = (setId, kind) => { for (const b of E.byType(setId, 'mina')) if (b.ore) { const o = G.S.ores.find(q => q.id === b.ore); if (o && o.kind === kind && o.amt > 0) return true; } return false; };
   E.riverNear = function (set, R) {
@@ -415,7 +439,9 @@
   };
 
   // ------------------------------ money ------------------------------
-  E.coinage = fid => has(fid, 'moeda');
+  // (a people has money when it knows the coin AND has had its own money in hand — the silver, the copper, the cacao: f.din, written by
+  // js/dinheiro.js. Knowing the art without the stuff of it, it barters, as one that does not know it: D-1172)
+  E.coinage = fid => { const f = G.Fac.get(fid); return !!(f && f.din) && has(fid, 'moeda'); };
   const TAX = { tribo: 0, chefia: 0.08, reino: 0.12, imperio: 0.16, teocracia: 0.12, tirania: 0.3, conselho: 0.08, livre: 0.05, parlamento: 0.1, feudal: 0.14, republica: 0.1, democracia: 0.08, oligarquia: 0.06, ditadura: 0.22, comuna: 0.02, anarquia: 0 };
   E.taxRate = function (f) {
     if (!f || !E.coinage(f.id)) return 0;
@@ -589,10 +615,16 @@
     if (low.length && G.R() < 0.5) return H.setTask(v, { type: 'restock', id: b.id, k: low[Math.floor(G.R() * low.length)], pri: 1 });
     return H.setTask(v, { type: 'sell', id: b.id, pri: 1, dur: G.rr(16, 26), fair: true });
   }
+  // (the mint, the scales or the counting: while the treasury asks for it and the stuff is there — one look in two, the doors wait too.
+  // A people that knows the coin and never had its money does it before anything: its first — court.js asks here for it)
+  E.mintTask = function (v, b, f, H) {
+    const M = G.Dinheiro && G.Dinheiro.pode(f); if (!M || (E.coinage(f.id) && !(G.R() < 0.5))) return null;
+    return H.setTask(v, { type: 'mint', id: b.id, pri: 1, modo: M.modo });
+  };
   function collectorTask(v, b, f, H) {
     const S = G.S;
-    // gold becomes coin at the treasury
-    if (f.stock.ouro >= 1 && E.coinage(f.id) && f.stock.moedas < G.Fac.pop(f.id) * 3 && G.R() < 0.5 && !(G.Fac.enemiesOf(f.id).length === 0 && f.stock.ouro < 4)) return H.setTask(v, { type: 'mint', id: b.id, pri: 1 });
+    // the stuff of the people's money becomes money at the treasury (js/dinheiro.js)
+    const m = E.mintTask(v, b, f, H); if (m) return m;
     const rate = E.taxRate(f); if (rate <= 0) return H.setTask(v, { type: 'desk', id: b.id, pri: 1, dur: 12 });
     // a round of doors, the nearest houses nobody visited lately
     const homes = [];
@@ -926,22 +958,20 @@
     if (r < 0) return H.end(v);
     if (r > 0) { const c = v.carry; if (c && c.to === ref) D.move('v:' + v.id, ref, c.k, c.n, { code: 'entrega', by: v.id, part: true }); H.end(v); }
   }
-  // the mint: an ounce of the people's gold into six coins of the treasury — in the ledger ('cunhagem')
+  // the mint, the scales, the counting (I-2 W, D-1171): a batch of what the people's money is made of into coins of the treasury — in the
+  // ledger, by its own cause ('cunhagem', 'pesagem', 'contagem'), by the one door of the money: js/dinheiro.js
   function runMint(v, t, dt, H) {
-    const b = workB(v, t, H); if (!b) return;
+    const b = workB(v, t, H); if (!b) return; if (b.type === 'ruin') return H.end(v); // (a ruin stays «built»: the batch is lost with the roof, the stuff still in the store)
     const f = G.Fac.ofV(v); if (!f) return H.end(v);
     if (t.st === 0) { const r = walkB(v, t, b, dt, H); if (r < 0) return H.end(v); if (r > 0) { t.st = 1; v.actT = 0; } return; }
-    v.act = 'craft'; faceB(v, b);
-    if (G.VR() < dt * 2) G.FX && G.FX.chips(v.x, v.y, '#f2c14e');
+    const M = G.Dinheiro.pode(f); if (!M) return H.end(v); // (the stuff went elsewhere meanwhile)
+    v.act = M.modo === 'cunha' ? 'craft' : 'write'; faceB(v, b);
+    if (M.modo === 'cunha' && G.VR() < dt * 2) G.FX && G.FX.chips(v.x, v.y, E.GOODS[M.k].col);
     if (v.actT < 6) return;
-    const D = G.Depot; const ref = 'f:' + f.id;
-    if (D.free(ref, 'ouro') >= 1 && D.use(ref, 'ouro', 1, { code: 'cunhagem', by: v.id }).ok) {
-      D.make(ref, 'moedas', 6, { code: 'cunhagem', by: v.id }); used(f, 'ouro', 1); made(f, 'moedas', 6); if (G.Urban) G.Urban.noteB(b, 'oficio', 1);
-      if (!f._minted) { f._minted = G.S.day; const s = G.S.settlements.get(b.set); log(`${f.name} cunhou suas primeiras moedas${s ? ' em ' + s.name : ''}.`, 'trade', b.x, b.y); }
-    }
+    if (G.Dinheiro.faz(f, b, v.id).ok && G.Urban) G.Urban.noteB(b, 'oficio', 1);
+    if (t.mais > 0 && G.Dinheiro.pode(f)) { t.mais--; v.actT = 0; return; } // (a day's weighing where there is no tax office: several batches)
     H.end(v);
   }
-  // door to door: knock, collect, move on; back to the treasury with the bag
   function runTaxes(v, t, dt, H) {
     const S = G.S; const b = workB(v, t, H); if (!b) return;
     const f = G.Fac.ofV(v); if (!f) return H.end(v);
@@ -1280,7 +1310,7 @@
     tPen += dt; tHouse += dt; tBM += dt;
     if (tPen >= 2) { penTick(tPen); tPen = 0; }
     if (tHouse >= 3) { houseTick(tHouse); tHouse = 0; }
-    if (tBM >= 30) { tBM = 0; for (const s of S.settlements.values()) { const f = G.Fac.get(s.fac); if (f) { E.ensure(f); considerBlackMarket(s, f); } } }
+    if (tBM >= 30) { tBM = 0; for (const s of S.settlements.values()) { const f = G.Fac.get(s.fac); if (f) { E.ensure(f); considerBlackMarket(s, f); } } for (const f of G.Fac.all()) G.Dinheiro.chama(f); }
     // (the day's books close once a day — the day is the world's, in the save: a load closed them again at any hour, L-694;
     // and what the people could weave and dress in is kept with them — the clothes all wear the day long, L-1714)
     if (G.mod('eco.day') !== S.day) { G.mod('eco.day', S.day); for (const f of G.Fac.all()) { E.ensure(f); f.eco.last = { made: f.eco.made, used: f.eco.used, tax: f.eco.tax, wages: f.eco.wages, sales: f.eco.sales, stolen: f.eco.stolen || 0, veste: E.veste(f) }; f.eco.made = {}; f.eco.used = {}; f.eco.tax = 0; f.eco.wages = 0; f.eco.sales = 0; f.eco.stolen = 0; } }
@@ -1316,7 +1346,7 @@
       case 'sell': return t.shady ? 'Vendendo mercadoria desviada' : t.fair ? 'Vendendo na feira' : 'Vendendo no mercado';
       case 'serve': return 'Servindo na taverna';
       case 'desk': return v.role === 'cobrador' ? 'Contando moedas na coletoria' : 'Escrevendo registros';
-      case 'mint': return 'Cunhando moedas';
+      case 'mint': return G.Dinheiro.fazendo(G.Fac.ofV(v), t);
       case 'taxes': return t.k < t.route.length ? 'Cobrando impostos de porta em porta' : 'Levando os impostos à coletoria';
       case 'steal': return t.st < 2 ? 'Esgueirando-se até o armazém' : 'Levando mercadoria roubada';
       case 'shop': return t.st < 2 ? `Comprando ${gn(t.k)} em ${bn(t.id)}` : `Levando ${gn(t.k)} para casa`;
@@ -1341,7 +1371,7 @@
     const made = Object.keys(L.made || {}).filter(k => L.made[k] >= 1).map(k => `${Math.round(L.made[k])} ${E.name(k)}`).join(', ');
     const rate = Math.round(E.taxRate(f) * 100);
     return `<div class="rm-eco">${goods ? `<div class="rm-goods">${goods}</div>` : ''}
-      <div class="rm-money">${coin ? `Tesouro <b>${Math.floor(st.moedas)}</b> moedas · famílias <b>${Math.floor(homes)}</b> · imposto <b>${rate}%</b>` : `Sem moeda: tudo vai ao armazém e é repartido${rate ? ` · tributo <b>${rate}%</b>` : ''}`}</div>
+      <div class="rm-money">${coin ? `${G.Moeda.fig(f, 22)} Tesouro <b>${esc(G.Moeda.quanto(Math.floor(st.moedas), f))}</b> · famílias <b>${Math.floor(homes)}</b> · imposto <b>${rate}%</b>${(g => (g ? ` · ${G.Moeda.fig(g, 22)} também ${esc(g.plural)}` : ''))(G.Moeda.grande(f))}` : `${esc(G.Dinheiro.frase(f))} Tudo vai ao armazém e é repartido${rate ? ` · tributo <b>${rate}%</b>` : ''}`}</div>
       ${made || L.tax || L.sales ? `<div class="rm-day">Ontem: ${made ? 'produziu ' + esc(made) : 'nenhuma produção de ofício'}${L.tax ? ` · arrecadou ${fmt(L.tax)}` : ''}${L.wages ? ` · pagou ${fmt(L.wages)} em salários` : ''}${L.sales ? ` · vendeu ${fmt(L.sales)}` : ''}${L.stolen ? ` · <em class="neg">${fmt(L.stolen)} roubados</em>` : ''}</div>` : ''}</div>`;
   };
   const ROLE_OF = b => (G.BDEF[b.type] || {}).role;
@@ -1364,7 +1394,7 @@
     }
     if (b.type === 'mina') { const o = (S.ores || []).find(q => q.id === b.ore); const cv = b.cave && G.Caves && G.Caves.get(b.cave); h += `<div class="doing">${o ? `Veio de <b>${E.ORE_NAME[o.kind] || 'ferro'}</b>: ${Math.round(o.amt)} de ${o.max} restantes` : 'Sem veio de minério.'}${cv ? ` · ${cv.n} passos de galerias debaixo da terra${cv.links && cv.links.length ? ', ligadas a uma caverna natural' : ''}` : ''}</div>${cv ? `<div class="btns"><button data-act="cave-view" data-id="${cv.id}">${G.ICON.cave} Ver as galerias</button></div>` : ''}`; }
     if (b.type === 'feira') h += `<div class="doing">${E.fairOpen() ? (b.openT && S.clock - b.openT < 6 ? 'Barracas armadas: dia de feira!' : 'Esperando os feirantes.') : 'Fechada — a feira abre de manhã.'}</div>`;
-    if (b.type === 'coletoria') { const f = G.Fac.ofSet(b.set); if (f) h += `<div class="doing">Imposto de ${esc(f.name)}: <b>${Math.round(E.taxRate(f) * 100)}%</b>${E.coinage(f.id) ? ` · tesouro com ${Math.floor(f.stock.moedas)} moedas` : ' · sem moeda ainda'}</div>`; }
+    if (b.type === 'coletoria') { const f = G.Fac.ofSet(b.set); if (f) h += `<div class="doing">Imposto de ${esc(f.name)}: <b>${Math.round(E.taxRate(f) * 100)}%</b>${E.coinage(f.id) ? ` · tesouro com ${esc(G.Moeda.quanto(Math.floor(f.stock.moedas), f))}` : ''}<br><span class="muted">${esc(G.Dinheiro.frase(f))}</span></div>`; }
     if (b.type === 'mercado_negro') h += `<div class="doing">${b.raids ? `Já foi batido ${b.raids} ${b.raids > 1 ? 'vezes' : 'vez'} pelos guardas.` : 'Ninguém sabe de nada. Ninguém viu nada.'}</div>`;
     if (G.BDEF[b.type].housing && b.res) {
       const wants = Object.keys(HOUSE_WANTS).map(k => `${E.name(k)} ${fmt(I[k] || 0)}`).join(' · ');
@@ -1386,7 +1416,7 @@
   (G.saveHooks = G.saveHooks || []).push({
     save(out) { out.ores = G.S.ores || null; out.oresV = G.S.oresV || 0; },
     load(o) {
-      const S = G.S; S.ores = o.ores || null; if (!S.ores) E.genDeposits(S); else if (!(o.oresV >= 2)) E.genBronze(S); else S.oresV = o.oresV; for (const f of S.factions.values()) E.ensure(f);
+      const S = G.S; S.ores = o.ores || null; if (!S.ores) E.genDeposits(S); else if (!(o.oresV >= 2)) E.genBronze(S); else S.oresV = o.oresV; if (!(S.oresV >= 3)) E.genSilver(S); for (const f of S.factions.values()) E.ensure(f);
       // (worlds saved before the store refused water could carry a NaN in it)
       for (const f of S.factions.values()) { delete f.stock.water; for (const k in f.stock) if (typeof f.stock[k] === 'number' && !isFinite(f.stock[k])) f.stock[k] = 0; }
     },

@@ -244,7 +244,8 @@
     const S = G.S;
     if (v.role === 'cobrador') {
       const f = G.Fac.ofV(v); const b = v.job && S.buildings.get(v.job);
-      if (f && b && b.built && !E.coinage(f.id)) return tributeTask(v, b, f, H);
+      // (a people that knows the coin and has just come by the stuff of its money makes its first before the round of the tribute: I-2 W)
+      if (f && b && b.built && !E.coinage(f.id)) return E.mintTask(v, b, f, H) || tributeTask(v, b, f, H);
     }
     return oldJob(v, H);
   };

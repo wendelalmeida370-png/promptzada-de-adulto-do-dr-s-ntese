@@ -22,7 +22,7 @@ G.FX = new Proxy({}, { get: () => () => undefined }); G.Talk = new Proxy({}, { g
 const H = { setTask: (v, t) => { t.age = 0; if (t.st === undefined) t.st = 0; v.task = t; v.actT = 0; return t; }, end: v => G.Vg.endTask(v), move: v => { if (v._go) { v.x = v._go[0]; v.y = v._go[1]; v._go = null; } return true; }, goto: (v, x, y) => { v._go = [x, y]; return true; } };
 G.Vg.H = H;
 function world(civ, coinOn, wood) {
-  const f = { id: 1, name: 'Povo de teste', alive: true, civ, stock: { food: 120, wood: wood === undefined ? 30 : wood, moedas: 40 }, tech: { known: coinOn ? { moeda: 1 } : {} }, rel: {} };
+  const f = { id: 1, name: 'Povo de teste', alive: true, civ, stock: { food: 120, wood: wood === undefined ? 30 : wood, moedas: 40 }, din: coinOn ? { d: 0, de: 'prova', n: {} } : undefined, tech: { known: coinOn ? { moeda: 1 } : {} }, rel: {} };
   const set = { id: 2, name: 'Vila', fac: 1, cx: 10, cy: 10, tier: 3 };
   const ba = { id: 3, type: 'banhos', x: 8, y: 8, w: 2, h: 2, built: true, progress: 1, set: 2, inv: {}, need: { wood: 0, stone: 0 }, incoming: {}, hp: 240, maxHp: 240, ip: null, style: civ };
   const store = { id: 4, type: 'storehouse', x: 12, y: 8, w: 2, h: 2, built: true, progress: 1, set: 2, inv: {}, need: { wood: 0, stone: 0 }, incoming: {}, hp: 140, maxHp: 140, ip: null };
@@ -169,7 +169,7 @@ const r2 = x => Math.round(x * 100) / 100;
 // ---------------- the public trades by the god's body: the collector's round and the mint, the scribe, the drill
 {
   const { S, f, person } = world('romano', true);
-  f.gov = 'reino'; f.stock.ouro = 2;
+  f.gov = 'reino'; f.stock.ouro = 2; f.stock.prata = 2; f.stock.cobre = 0;
   const B = (id, type, x, y) => ({ id, type, x, y, w: 1, h: 1, built: true, progress: 1, set: 2, inv: {}, need: { wood: 0, stone: 0 }, incoming: {}, hp: 200, maxHp: 200, ip: null });
   S.buildings.set(6, B(6, 'coletoria', 2, 2)); S.buildings.set(7, B(7, 'administracao', 2, 5)); S.buildings.set(8, B(8, 'quartel', 5, 2));
   const payer = person('Pagante', 10); const ph = S.buildings.get(payer.home);
@@ -180,8 +180,9 @@ const r2 = x => Math.round(x * 100) / 100;
   const again = offer(pd[0], pd[1], 'cobrar');
   const cd = G.Vg.door(S.buildings.get(6)); const t0 = f.stock.moedas; const oe = offer(cd[0], cd[1], 'entregar'); const re = oe ? A.perform(me, oe) : { ok: false, why: 'sem oferta' };
   ok('corpo-cobra', rc.ok && re.ok && !me.carry && r2(10 - ph.coin) === due && r2(f.stock.moedas - t0) === due && again && again.ok === false && lines('imposto').length === 2, `cobrou ${rc.ok ? rc.msg : rc.why}; de novo: ${again ? again.why : '-'}; entregou ${re.ok ? re.msg : re.why}; tesouro +${r2(f.stock.moedas - t0)}`);
-  const m0 = f.stock.moedas; const ou = offer(cd[0], cd[1], 'cunhar'); const rm = ou ? A.perform(me, ou) : { ok: false, why: 'sem oferta' };
-  ok('corpo-cunha', rm.ok && f.stock.ouro === 1 && r2(f.stock.moedas - m0) === 6 && lines('cunhagem').length === 2, `${rm.ok ? rm.msg : rm.why}; ouro 2 → ${f.stock.ouro}; moedas +${r2(f.stock.moedas - m0)}`);
+  // (the money is made only while the treasury wants it — three coins a head, as the world's collector asks: D-1171)
+  D.use('f:' + f.id, 'moedas', f.stock.moedas, { code: 'prova', mine: true }); const m0 = f.stock.moedas; const ou = offer(cd[0], cd[1], 'cunhar'); const rm = ou ? A.perform(me, ou) : { ok: false, why: 'sem oferta' };
+  ok('corpo-cunha', rm.ok && f.stock.ouro === 2 && f.stock.prata === 0 && r2(f.stock.moedas - m0) === 6 && lines('cunhagem').length === 2, `${rm.ok ? rm.msg : rm.why}; prata 2 → ${f.stock.prata}, o ouro fica (${f.stock.ouro}); moedas +${r2(f.stock.moedas - m0)}`);
   const sc = person('Escriba', 1, { job: 7, role: 'escriba' }); S.avatar = { id: sc.id, deeds: {} };
   const ad = G.Vg.door(S.buildings.get(7)); const ow = A.offers(sc, ad[0], ad[1], 2.5).find(o => o.def === 'publico' && o.act === 'escrever'); const rw = ow ? A.perform(sc, ow) : { ok: false, why: 'sem oferta' };
   const qd = G.Vg.door(S.buildings.get(8)); const otr = A.offers(sc, qd[0], qd[1], 2.5).find(o => o.def === 'publico' && o.act === 'treinar'); const rt = otr ? A.perform(sc, otr) : { ok: false, why: 'sem oferta' };

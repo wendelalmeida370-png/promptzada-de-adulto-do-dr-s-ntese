@@ -711,7 +711,7 @@
   // ============================== the public trades: the barracks, the scribes' hall, the tax house ==============================
   // (what the god's body can do there, by the same rules as the people who do it: drill with the soldiers before the
   // barracks; the scribe's registers — the order they keep, economy.js loyaltyMod —; the collector's round — a house's tax
-  // into the bag, marked for the treasury, the bag to the treasury — and the mint, an ounce of gold into six coins)
+  // into the bag, marked for the treasury, the bag to the treasury — and the mint, the scales or the counting: a batch of the stuff of the people's money, js/dinheiro.js)
   A.addAnim('treinar', { act: 'drill', dur: 4, contact: 3.6, hands: 2 });
   A.addAnim('escrever', { act: 'write', dur: 5, contact: 4.4, hands: 1 });
   A.addAnim('cunhar', { act: 'craft', dur: 6, contact: 5.4, hands: 2 });
@@ -720,7 +720,7 @@
   const bagOf = (v, f) => { const c = v.carry; return c && c.k === 'moedas' && c.n > EPS && c.to === 'f:' + f.id ? c : null; };
   A.def('publico', {
     name: 'Serviço público', conserve: false, many: true,
-    purpose: 'Os serviços da cidade que o corpo do deus pode fazer como quem os faz: treinar com os soldados diante do quartel, escrever os registros da administração, cobrar o imposto de porta em porta e levá-lo ao tesouro, cunhar moedas na coletoria.',
+    purpose: 'Os serviços da cidade que o corpo do deus pode fazer como quem os faz: treinar com os soldados diante do quartel, escrever os registros da administração, cobrar o imposto de porta em porta e levá-lo ao tesouro, fazer o dinheiro do povo na coletoria — bater a prata, pesar a prata ou o cobre, contar o cacau.',
     needs: 'o quartel, a administração ou a coletoria da cidade — e, para escrever, cobrar e cunhar, o ofício de escriba ou de coletor de impostos',
     offers(v, x, y, r) {
       const S = S_(); const out = []; const f = G.Fac.ofV(v); if (!f || v.captive || v.age < 14) return out;
@@ -732,7 +732,7 @@
         if (b.type === 'administracao' && v.role === 'escriba' && v.job === b.id && free) out.push({ id: 'publico.escrever:' + b.id, act: 'escrever', b: b.id, label: 'Escrever os registros', at, anim: 'escrever', hands: 1, use: 'escrever' });
         if (b.type === 'coletoria' && v.role === 'cobrador' && v.job === b.id) {
           if (bag) out.push({ id: 'publico.entregar:' + b.id, act: 'entregar', b: b.id, label: `Entregar o imposto ao tesouro (${money(b, r2(bag.n))})`, at, anim: 'entregar', hands: 1 });
-          if (free && E.coinage(f.id)) out.push({ id: 'publico.cunhar:' + b.id, act: 'cunhar', b: b.id, label: 'Cunhar moedas (1 de ouro dá 6 moedas)', at, anim: 'cunhar', hands: 2, use: 'conferir', ok: D.free('f:' + f.id, 'ouro') >= 1 - EPS, why: 'Não há ouro no armazém.' });
+          if (free && G.Civ.has(f.id, 'moeda')) out.push({ id: 'publico.cunhar:' + b.id, act: 'cunhar', b: b.id, label: G.Dinheiro.verbo(f), at, anim: G.Dinheiro.do(f).modo === 'cunha' ? 'cunhar' : 'contar', hands: 2, use: 'conferir', ok: !!G.Dinheiro.pode(f), why: G.Dinheiro.falta(f) });
         }
         if (isHouse(b) && v.role === 'cobrador' && v.home !== b.id && rate > 0 && (free || bag)) {
           const due = r2((b.coin || 0) * rate);
@@ -754,13 +754,10 @@
       },
       cunhar: {
         deed: 'trabalho',
-        can(v, o) { const b = S_().buildings.get(o.b); const f = G.Fac.ofV(v); if (!b || !f || v.job !== b.id || v.role !== 'cobrador') return { ok: false, why: 'Só o coletor daqui cunha moedas.' }; if (!E.coinage(f.id)) return { ok: false, why: 'O povo não conhece a moeda.' }; return D.free('f:' + f.id, 'ouro') >= 1 - EPS ? { ok: true } : { ok: false, why: 'Não há ouro no armazém.' }; },
+        can(v, o) { const b = S_().buildings.get(o.b); const f = G.Fac.ofV(v); if (!b || !f || v.job !== b.id || v.role !== 'cobrador') return { ok: false, why: 'Só o coletor daqui faz o dinheiro do povo.' }; return G.Dinheiro.pode(f) ? { ok: true } : { ok: false, why: G.Dinheiro.falta(f) }; },
         run(v, o) {
-          const S = S_(); const b = S.buildings.get(o.b); const f = G.Fac.ofV(v); const ref = 'f:' + f.id;
-          if (!D.use(ref, 'ouro', 1, { code: 'cunhagem', by: v.id }).ok) return { ok: false, why: 'Não deu.' };
-          D.make(ref, 'moedas', 6, { code: 'cunhagem', by: v.id });
-          if (!f._minted) { f._minted = S.day; const s = S.settlements.get(b.set); G.Village.log(`${f.name} cunhou suas primeiras moedas${s ? ' em ' + s.name : ''}.`, 'trade', b.x, b.y); }
-          return { ok: true, n: 6, msg: 'Você funde o ouro e bate seis moedas com o cunho do povo.' };
+          const f = G.Fac.ofV(v); const r = G.Dinheiro.faz(f, S_().buildings.get(o.b), v.id);
+          return r.ok ? { ok: true, n: r.n, msg: G.Dinheiro.conta(f, r) } : r;
         },
       },
       cobrar: {

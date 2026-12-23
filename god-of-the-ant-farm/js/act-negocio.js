@@ -86,7 +86,7 @@
   // the price of a good at a stall, in the people's money (or its exchange value): the town's price, the merchant's margin,
   // and what is scarce in town (the people's store holds little of it)
   B.price = function (z, k) {
-    const base = E.PRICE[k] || 0.3; const m = z.margin[k] !== undefined ? z.margin[k] : MARGIN0;
+    const base = G.Dinheiro.preco(z.fac, k); const m = z.margin[k] !== undefined ? z.margin[k] : MARGIN0;
     const f = G.Fac.get(z.fac); const st = f ? (f.stock[k] || 0) : 0;
     const scarce = st < 4 ? 0.25 : st < 12 ? 0.1 : 0;
     return r2(Math.max(0.05, base * (1 + m + scarce)));
@@ -109,7 +109,7 @@
   }
   // what a house would give for one more of a good: what it lacks and what it can spend (and the buyer's own nature)
   function wtp(v, h, z, k) {
-    const base = E.PRICE[k] || 0.3; const res = h.res || 1; const I = h.inv || {};
+    const base = G.Dinheiro.preco(z.fac, k); const res = h.res || 1; const I = h.inv || {};
     const have = k === 'food' ? (h.pantry || 0) : (I[k] || 0);
     const want = k === 'food' ? res * 2 : Math.max(1, res * ((E.HOUSE_WANTS[k] || 0.05) * 2));
     const lack = G.clamp(1 - have / want, 0, 1);

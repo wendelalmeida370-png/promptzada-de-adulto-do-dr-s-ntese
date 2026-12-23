@@ -914,9 +914,9 @@
     const W0 = winning ? to : losing ? from : null, L0 = W0 === to ? from : to;
     if (W0) {
       const food = Math.floor(Math.min(L0.stock.food * 0.45, 70)), stone = Math.floor(Math.min(L0.stock.stone * 0.4, 30)), coin = Math.floor(Math.min(L0.stock.moedas || 0, 40) * 0.5);
-      L0.stock.food -= food; L0.stock.stone -= stone; if (coin) { L0.stock.moedas -= coin; W0.stock.moedas = (W0.stock.moedas || 0) + coin; }
-      G.Village.addStock('food', food, W0.id, G.Origem ? G.Origem.carried('f:' + L0.id, null, 'food', food) : null); G.Village.addStock('stone', stone, W0.id); // (the tribute's food with its parts: 20h)
-      terms = food + stone + coin > 0 ? `${L0.name} pagou tributo de ${food} comida${stone ? ', ' + stone + ' pedra' : ''}${coin ? ' e ' + coin + ' moedas' : ''}` : `${L0.name} reconheceu a derrota`;
+      // (store to store and treasury to treasury, in the ledger — the food with its parts, as every move of it: T-063)
+      for (const [k, n] of [['food', food], ['stone', stone], ['moedas', coin]]) if (n > 0) G.Depot.move('f:' + L0.id, 'f:' + W0.id, k, n, { code: 'tributo-paz', mine: true, part: true });
+      terms = food + stone + coin > 0 ? `${L0.name} pagou tributo de ${food} comida${stone ? ', ' + stone + ' pedra' : ''}${coin ? ' e ' + G.Moeda.quanto(coin, L0) : ''}` : `${L0.name} reconheceu a derrota`;
       const sw = W0 === to ? st : sf, sl = W0 === to ? sf : st;
       if (sl < sw * 0.5 && L0.st.lost > 0 && !(war && war.goals[L0.id] && war.goals[L0.id].k === 'independencia')) { r.st = 'vassalo'; r.over = W0.id; terms += ` e tornou-se vassal${G.Fac.oa(L0)} de ${W0.name}`; }
     }

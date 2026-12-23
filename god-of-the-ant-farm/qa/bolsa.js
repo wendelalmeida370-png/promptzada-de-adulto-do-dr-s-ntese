@@ -111,7 +111,7 @@ if (on('b4')) {
 if (on('b5')) {
   const Z = M.semMoeda('cidade'); bodyMoves = []; const v = [...S().villagers.values()].find(o => adult(o) && Z.povos.has(G.Fac.idOfV(o))); if (!v) ok('b5', false, 'ninguém de um povo sem moeda');
   else { god(() => Po.take(v)); M.viver(2); const q = Bo.de(v); if (!q || !q.troca || !q.M.troca || q.n !== 0) say(`o povo sem moeda: ${JSON.stringify(q && [q.troca, q.n])}`); if (S().bolsa || Bo.linhas(v).length) say('uma linha de moedas onde não há moeda'); if (Bo.dia(v).n !== 0 || Bo.noite(v).n !== 0) say('uma conta de moedas onde não há moeda');
-    Z.solta(); god(() => G.Civ.learn(G.Fac.ofV(v), 'moeda')); if (Bo.de(v).troca && E.coinage(G.Fac.idOfV(v))) say('o povo aprendeu a moeda e a tela não viu'); free(); close('b5 o povo sem moeda', `${Mo.de(v).civ}: a troca dita, nada contado; aprendida a moeda, «${Mo.quanto(0, v)}»`); }
+    Z.solta(); god(() => { G.Civ.learn(G.Fac.ofV(v), 'moeda'); G.Dinheiro.prova(G.Fac.ofV(v)); }); if (Bo.de(v).troca && E.coinage(G.Fac.idOfV(v))) say('o povo aprendeu a moeda e a tela não viu'); free(); close('b5 o povo sem moeda', `${Mo.de(v).civ}: a troca dita, nada contado; aprendida a moeda, «${Mo.quanto(0, v)}»`); }
 }
 
 if (on('b6')) {

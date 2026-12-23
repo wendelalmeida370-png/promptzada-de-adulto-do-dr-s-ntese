@@ -20,7 +20,7 @@
   const F = G.Falas = {};
   const E = G.Eco;
   // the money of each people: singular, plural (a people without coin trades in kind)
-  F.MONEY = { grego: ['dracma', 'dracmas'], romano: ['denário', 'denários'], egipcio: ['deben de cobre', 'debens de cobre'], nordico: ['peça de prata', 'peças de prata'], asteca: ['grão de cacau', 'grãos de cacau'], classico: ['moeda', 'moedas'] };
+  F.MONEY = { grego: ['dracma', 'dracmas'], romano: ['denário', 'denários'], egipcio: ['deben de cobre', 'debens de cobre'], nordico: ['peça de prata', 'peças de prata'], asteca: ['grão de cacau', 'grãos de cacau'], classico: ['siclo de prata', 'siclos de prata'] };
   F.HELLO = { grego: ['Khaire!', 'Saudações, amigo.', 'Salve, estrangeiro.'], romano: ['Salve!', 'Ave, cidadão.', 'Salve, amigo.'], egipcio: ['Em hotep!', 'Que a paz esteja contigo.', 'Saudações, irmão.'], nordico: ['Heill!', 'Saudações, camarada.', 'Bom ver você.'], asteca: ['Niltze!', 'Saudações, senhor.', 'Que o dia te seja bom.'], classico: ['Bom dia!', 'Saudações.', 'Olá, amigo.'] };
   // the common pack: every key every people can say; a people's own pack replaces a key with its own lines
   F.PACK = {

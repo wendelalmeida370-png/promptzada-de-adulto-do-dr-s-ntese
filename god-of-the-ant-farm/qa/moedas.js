@@ -7,8 +7,9 @@
 // m5 o salário: do tesouro à casa de quem trabalha
 // m6 a casa que cai leva as suas moedas com uma linha no livro; quem morre deixa o bolso à casa
 // m7 o dia inteiro da cidade: casa por casa, bolso por bolso e mãos por mãos, o que mudou é exatamente o que o livro diz,
-//    e ninguém escreveu nelas fora do depósito; a soma das casas, dos bolsos, das mãos e dos tesouros contra o livro — o que
-//    o tesouro mudou fora dele é o T-063 (o tesouro escrito à mão), e cada lugar que fez isso é nomeado
+//    e ninguém escreveu nelas fora do depósito; a soma das casas, dos bolsos, das mãos e dos tesouros contra o livro — e nenhum
+//    lugar escreve um tesouro à mão (o T-063, fechado pela frente W da I-2: o tributo do cerco e da paz, o soldo atrasado, a renda da
+//    terra, a comissão, o suborno e as moedas das histórias vão pelo G.Depot): um lugar fora do livro, nomeado, é falha
 // e o verificador limpo, sem erro de módulo nem aviso no console.
 const M = require('./nodemundo.js');
 const G = M.load({ qa: true });
@@ -268,7 +269,7 @@ live(200);
   const tre = [...outside.entries()].filter(([k]) => k.startsWith('tesouro'));
   const treOut = tre.reduce((s, [, r]) => s + r.sum, 0);
   const closes = Math.abs(sumIn - (sumOut + treOut)) < 1e-2;
-  ok('m7 os tesouros: o livro e o que se escreveu à mão (T-063) fecham a conta', closes, `os tesouros mudaram ${r2(sumIn)}: pelo livro ${r2(sumOut)}, à mão ${r2(treOut)}${tre.length ? ' — ' + tre.map(([k, r]) => `${k.replace('tesouro ← ', '')} (${r.n}×, ${r2(r.sum)})`).join(' · ') : ''}`);
+  ok('m7 os tesouros: só o livro mexe neles, e a conta fecha (T-063)', closes && !tre.length, `os tesouros mudaram ${r2(sumIn)}: pelo livro ${r2(sumOut)}, à mão ${r2(treOut)}${tre.length ? ' — ' + tre.map(([k, r]) => `${k.replace('tesouro ← ', '')} (${r.n}×, ${r2(r.sum)})`).join(' · ') : ''}`);
 }
 { const e = M.erros(); ok('limpo', M.limpo() && !watch(), Object.keys(e.mod).length ? JSON.stringify(e.mod) : e.console.length ? e.console.slice(0, 2).join(' · ') : 'sem erro de módulo nem aviso no console; o verificador limpo'); }
 console.log(`MOEDAS: ${fails.length ? 'FALHOU (' + fails.join(', ') + ')' : 'ok'}`);
