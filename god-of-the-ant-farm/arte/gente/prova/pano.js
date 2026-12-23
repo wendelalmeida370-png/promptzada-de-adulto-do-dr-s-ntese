@@ -1,0 +1,101 @@
+// pano: a lã da túnica de cada um (o pacote é do pano.py: a malha leve, o relevo das dobras com o céu que cada ponto vê, o tom do banho, o fio
+// e, na dela, a barra tecida). Lã não tem brilho: tem pelo. A luz entra nela, sai tingida e acende a beirada; o fundo de uma dobra é escuro e
+// QUENTE, com a cor da própria lã; o fio se vê a um metro e some sozinho aos três (os níveis da figura). Quatro imagens, uma chamada por pessoa.
+// Os números de cada um estão no COR. Quem mexe na pessoa muda-os aqui; a forma, no GENTE do pano.py.
+(function () {
+  const GP = window.__GP;
+  // cor: the wool (linear); palida: where the sun and the wash took it; fundo: what the light becomes in a fold; pelo: the loose hair against the light
+  const COR = {
+    pai: { cor: [0.205, 0.150, 0.100], palida: [0.33, 0.265, 0.195], fundo: [1.0, 0.80, 0.58], pelo: [0.62, 0.50, 0.37], fio: 0.85, linha: [0.36, 0.29, 0.21], corda: [0.30, 0.215, 0.125], gasto: 1.0, cerzido: [0.205, 0.075, 0.021, 0.017] },
+    filha: { cor: [0.255, 0.050, 0.036], palida: [0.40, 0.125, 0.085], fundo: [1.0, 0.52, 0.42], pelo: [0.72, 0.33, 0.24], fio: 0.7, linha: [0.42, 0.13, 0.08], corda: [0.42, 0.33, 0.22], gasto: 0.35, cerzido: [9, 9, 1, 1] },
+  };
+  const PARS = `
+varying vec2 vCu; varying float vBo; uniform sampler2D pnTom; uniform sampler2D pnFio; uniform sampler2D pnBar;
+uniform vec4 pnA; uniform vec4 pnB; uniform vec4 pnC; uniform vec4 pnD; uniform vec3 pnCor; uniform vec3 pnPal; uniform vec3 pnFun; uniform vec3 pnPel; uniform vec3 pnLin; uniform vec3 pnCrd;
+// pnA: points of the picture a metre, the width of the cloth, its length, the margin; pnB: half the slit, the depth of the sleeve, the side of the square of thread, how deep the thread
+// pnC: the border's height and length (0: none), how worn, 1/side of the picture; pnD: the darn
+float pnAO; vec3 pnTon; vec2 pnInc; float pnRol;
+float pnH( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( pnH( vec2( i, 3.0 ) ), pnH( vec2( i + 1.0, 3.0 ) ), f ); }
+`;
+  // the matter, before the light: the place on the cloth in metres, its thread, its bath, its edge
+  const MAPA = `
+	vec4 pnRel = texture2D( normalMap, vCu ); vec3 pnT3 = texture2D( pnTom, vCu ).rgb; pnAO = pnRel.b; pnRol = vBo > 0.5 ? 1.0 : 0.0; pnInc = vec2( 0.0 );
+	vec2 cm = ( vCu / pnC.w - pnA.w ) / pnA.x; cm.y -= step( 0.5, vCu.y ) * 0.5 / pnC.w / pnA.x; cm.x -= pnA.y * 0.5; float pnAx = abs( cm.x );
+	if ( vBo > 1.5 ) {
+		// (the cord: three strands that turn round it, spun of the same wool undyed)
+		float s = vCu.x * 62.0 + vCu.y * 3.0, f = fract( s ) - 0.5, h = sqrt( max( 1.0 - f * f * 3.6, 0.05 ) ); pnInc = vec2( f * 1.1, f * 0.7 ); pnAO = 0.62 * mix( 0.45, 1.0, h ); float fb = 0.5 + 0.5 * sin( ( vCu.y * 3.0 - vCu.x * 62.0 ) * 21.0 );
+		pnTon = pnCrd * mix( 0.55, 1.12, h ) * mix( 0.9, 1.08, fb ) * ( 0.85 + 0.3 * pnR( vCu.x * 160.0 + floor( s ) * 7.0 ) );
+	} else {
+		vec4 fi = texture2D( pnFio, cm / pnB.z ); float tom = exp( ( pnT3.r - 0.5 ) * 1.05 ), pal = clamp( pnT3.g, 0.0, 1.0 ); vec3 c = mix( pnCor, pnPal, pal * 0.62 ) * tom; float f2 = fi.b * 2.0;
+		// (how far the hem is: the neck, the sleeves, the foot)
+		float dg = pnAx < pnB.x ? cm.y : length( vec2( pnAx - pnB.x, cm.y ) ), dm = cm.y < pnB.y ? pnA.y * 0.5 - pnAx : 9.0, db = pnA.z - cm.y, d = min( dg, min( dm, db ) ), s = dg < min( dm, db ) ? cm.x : dm < db ? cm.y : cm.x;
+		vec2 inc = ( fi.xy * 2.0 - 1.0 ) * pnB.w;
+		// (the darn: another wool, over and under, by a hand in a hurry; its rim goes in and out)
+		vec2 q = ( cm - pnD.xy ) / pnD.zw; q += ( vec2( pnR( cm.y * 900.0 ), pnR( cm.x * 900.0 + 31.0 ) ) - 0.5 ) * 0.22; float ce = step( max( abs( q.x ), abs( q.y ) ), 1.0 ) * step( vCu.y, 0.5 );
+		if ( ce > 0.5 ) { vec2 g = cm / 0.0021, e = fract( g ) - 0.5; float k = step( 0.5, fract( ( floor( g.x ) + floor( g.y ) ) * 0.5 ) ), a = k > 0.5 ? e.x : e.y, b = k > 0.5 ? e.y : e.x, px = 0.0021 / max( length( fwidth( cm ) ), 1e-6 ), viz = smoothstep( 1.2, 3.0, px ); vec2 n = k > 0.5 ? vec2( a * 1.3, b * 0.7 ) : vec2( b * 0.7, a * 1.3 ); inc = mix( vec2( 0.0 ), n, viz ); c = pnLin * ( 0.72 + 0.4 * pnH( k > 0.5 ? vec2( floor( g.x ), 1.0 ) : vec2( floor( g.y ), 2.0 ) ) ); f2 = mix( 0.88, 1.12 - 1.4 * a * a - 0.5 * b * b, viz ); }
+		// (the border: tablet woven, sewn on)
+		if ( pnC.x > 0.0 && cm.y < pnC.x && pnAx < pnB.x + 0.024 ) { vec3 bc = texture2D( pnBar, vec2( cm.x / pnC.y, cm.y / pnC.x ) ).rgb; c = bc * mix( 1.0, tom, 0.7 ); c = mix( c, c * 1.25 + 0.012, pal * 0.5 ); f2 = mix( 1.0, f2, 0.25 ); inc *= 0.35; float r = min( pnC.x - cm.y, pnB.x + 0.024 - pnAx ); inc.y += - 0.55 * smoothstep( 0.0016, 0.0, r ); pnAO *= mix( 0.8, 1.0, smoothstep( 0.0, 0.0018, r ) ); }
+		else if ( pnC.x > 0.0 && cm.y < pnC.x + 0.0025 && pnAx < pnB.x + 0.026 ) pnAO *= 0.62;
+		// (the hem turned in: a low step, and the small slanting stitches that hold it)
+		float larg = pnC.x > 0.0 && dg < 0.02 ? 0.0055 : 0.0125, st = d - larg, passo = s / 0.0066 + st * 95.0, vz = smoothstep( 0.9, 2.6, 0.0016 / max( length( fwidth( cm ) ), 1e-6 ) );
+		if ( d < 0.03 && pnRol < 0.5 ) { float sulco = exp( - st * st / 1.4e-6 ); float pt = smoothstep( 0.0024, 0.0014, abs( st ) ) * smoothstep( 0.34, 0.2, abs( fract( passo ) - 0.5 ) ); pnAO *= 1.0 - 0.30 * sulco; pt *= mix( 0.35, 1.0, vz ); c = mix( c, pnLin * 1.12, pt * 0.8 ); f2 = mix( f2, 1.0, pt * 0.7 ); }
+		// (the edge that hands and years have rubbed: paler, its nap gone, here and there almost through)
+		float gg = pnC.z * smoothstep( 0.011, 0.0, d + pnRol * 0.0 ) * ( 0.35 + 0.9 * pnR( s * 60.0 ) ); if ( pnRol > 0.5 ) gg = pnC.z * ( 0.5 + 0.5 * pnR( s * 60.0 ) ); c = mix( c, pnPal * 1.18, clamp( gg, 0.0, 0.85 ) );
+		if ( pnRol > 0.5 && ! gl_FrontFacing ) pnAO *= 0.6;
+		pnTon = c * f2; pnInc = inc;
+	}
+	diffuseColor.rgb = pnTon;
+`;
+  const RELEVO = `
+	{
+		vec3 m = vec3( pnRel.xy * 2.0 - 1.0, 0.0 ); if ( vBo > 0.5 ) m = vec3( 0.0 ); m.z = sqrt( max( 1.0 - dot( m.xy, m.xy ), 0.02 ) ); m = normalize( vec3( m.xy + pnInc * m.z, m.z ) );
+		normal = normalize( tbn * m );
+		#ifdef DOUBLE_SIDED
+		if ( vBo < 0.5 && ! gl_FrontFacing ) pnAO *= 0.35;
+		#endif
+	}
+`;
+  const DIRETA = `
+	float pnNL = dot( geometryNormal, directLight.direction ), pnNV = saturate( dot( geometryNormal, geometryViewDir ) ); vec3 pnLz = directLight.color * mix( 1.0, smoothstep( 0.05, 0.55, pnAO ), 0.65 );
+	// (the light goes into the nap and comes out a little past the edge of the shade, with the wool's own colour)
+	float pnD0 = saturate( ( pnNL + 0.24 ) / 1.24 ); vec3 pnBd = mix( pnFun * 1.02, vec3( 1.0 ), smoothstep( - 0.05, 0.42, pnNL ) ); reflectedLight.directDiffuse += pnLz * pnD0 * pnD0 * 0.96 * pnBd * BRDF_Lambert( material.diffuseColor );
+	// (the hair that stands on it: a halo where the eye skims the cloth, strongest when the lamp is behind)
+	{ vec3 hh = normalize( directLight.direction + geometryViewDir ); float nh = saturate( dot( geometryNormal, hh ) ), sn = sqrt( max( 1.0 - nh * nh, 0.0 ) ), ch = ( 2.0 + 1.0 / 0.42 ) * pow( sn, 1.0 / 0.42 ) * 0.15915494, nl = saturate( pnNL ), vv = 1.0 / ( 4.0 * ( nl + pnNV - nl * pnNV ) + 0.12 );
+	float rim = pow( 1.0 - pnNV, 3.2 ), tras = pow( saturate( - dot( directLight.direction, geometryViewDir ) ), 2.0 ); reflectedLight.directSpecular += pnLz * pnPel * ( ch * vv * nl * 0.62 + rim * ( 0.055 + 0.42 * tras ) * smoothstep( - 0.75, 0.25, pnNL ) ); }
+`;
+  // the light of the room: into the folds with the colour of what it was thrown back by, and on the nap at the edge
+  const SALA = `
+	{
+		vec3 al = min( material.diffuseColor * 1.15, vec3( 0.9 ) ), mb = max( vec3( pnAO ), ( ( pnAO * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * pnAO + ( 2.7552 * al + 0.6903 ) ) * pnAO ); float nv = saturate( dot( geometryNormal, geometryViewDir ) );
+		vec3 irr = reflectedLight.indirectDiffuse / max( material.diffuseColor, vec3( 0.02 ) ); reflectedLight.indirectDiffuse *= mb * mix( pnFun, vec3( 1.0 ), smoothstep( 0.1, 0.75, pnAO ) ); reflectedLight.indirectSpecular = irr * pnPel * pow( 1.0 - nv, 3.0 ) * 0.30 * pnAO;
+	}
+`;
+  function material(c, d) {
+    const X = c.THREE, k = COR[c.quem], v3 = a => ({ value: new X.Vector3(...a) }), v4 = (...a) => ({ value: new X.Vector4(...a) }); const barra = d.barra ? GP.imagem(d.barra, { cor: 1, repete: 1 }) : new X.DataTexture(new Uint8Array([90, 40, 30, 255]), 1, 1); if (!d.barra) barra.needsUpdate = true;
+    const m = new X.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, side: X.DoubleSide, normalMap: GP.imagem(d.relevo, { aniso: 8 }) });
+    const U = { pnTom: { value: GP.imagem(d.tom, {}) }, pnFio: { value: GP.imagem(d.trama, { repete: 1, aniso: 8 }) }, pnBar: { value: barra }, pnA: v4(d.S, d.larg, d.desce, d.marg), pnB: v4(d.fenda, d.manga, d.tramaMM / 1000, k.fio), pnC: v4(d.barra ? d.barraMM[0] / 1000 : 0, d.barra ? d.barraMM[1] / 1000 : 1, k.gasto, 1 / d.lado), pnD: v4(...k.cerzido), pnCor: v3(k.cor), pnPal: v3(k.palida), pnFun: v3(k.fundo), pnPel: v3(k.pelo), pnLin: v3(k.linha), pnCrd: v3(k.corda), pnSop: { value: 0 } }; m.userData.U = U;
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U, U); GP.remenda(sh, [
+      ['v', '#include <common>', '#include <common>\nattribute float gpBorda;\nuniform float pnSop;\nvarying vec2 vCu;\nvarying float vBo;'],
+      // (it breathes with who wears it: the chest comes out and up by a few millimetres, the shoulders less)
+      ['v', '#include <begin_vertex>', '#include <begin_vertex>\nvCu = uv; vBo = gpBorda; { vec3 q = ( position - vec3( 0.0, 1.36, 0.06 ) ) / vec3( 0.20, 0.17, 0.16 ); transformed += vec3( 0.0, 0.35, 1.0 ) * pnSop * exp( - dot( q, q ) ); }'],
+      ['f', '#include <common>', '#include <common>\n' + PARS],
+      ['f', '#include <map_fragment>', MAPA],
+      ['f', '#include <normal_fragment_maps>', RELEVO],
+      ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra], ...GP.recebe,
+      ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', DIRETA],
+      ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', ''],
+      ['f', '#include <aomap_fragment>', SALA],
+    ]); }; m.customProgramCacheKey = () => 'gp:pano'; return m;
+  }
+  GP.parte('pano', {
+    ordem: 30,
+    faz(c) {
+      const d = c.pac('pano:' + c.quem); if (!d) return null; const X = c.THREE, k = d.niveis[Math.min(c.nivel || 0, d.niveis.length - 1)], n = k.nv, g = new X.BufferGeometry(), p = new Float32Array(n * 3), q = GP.abre(k.v, Uint16Array), i16 = (s, z) => { const a = GP.abre(s, Int16Array), o = new Float32Array(n * z); for (let i = 0; i < o.length; i++) o[i] = a[i] / 32767; return o; };
+      for (let j = 0; j < 3; j++) { const a = k.caixa[j], s = (k.caixa[j + 3] - a) / 65535; for (let i = 0; i < n; i++) p[i * 3 + j] = a + q[i * 3 + j] * s; }
+      const at = (nome, a, z) => g.setAttribute(nome, new X.BufferAttribute(a, z)); at('position', p, 3); at('normal', i16(k.n, 3), 3); at('tangent', i16(k.t, 4), 4); at('uv', GP.abre(k.uv, Float32Array), 2); at('gpBorda', new Float32Array(GP.abre(k.b)), 1); g.setIndex(new X.BufferAttribute(GP.abre(k.i, Uint32Array), 1));
+      const o = new X.Mesh(g, material(c, d)); o.name = 'pano'; return o;
+    },
+    cada(c) { c.grupo.traverse(o => { if (o.name === 'pano') o.material.userData.U.pnSop.value = 0.0035 * ((c.vida && c.vida.respira) || 0); }); },
+  });
+})();
