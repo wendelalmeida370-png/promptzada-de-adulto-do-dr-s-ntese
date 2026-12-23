@@ -28,7 +28,7 @@
   // of the engine that moves only its plans (qa/plantas-iguais.js says which) — raises its number here, and only its plans are
   // made again (the key), only its lines of the catalogue (node qa/catalogo.js gera TIPO) and only its records in a save made
   // before are judged on loading. A type not here: 0 — the grammar of In.VERSION as it was when there was only one
-  In.VERSION_T = { palacio: 1, grande_palacio: 1, palacio_colossal: 1 };
+  In.VERSION_T = { palacio: 2, grande_palacio: 2, palacio_colossal: 2 };
   // (a type's grammar as the key and the catalogue say it: the engine's, and the type's own over it where it has one — '6', '6.1')
   In.versionOf = t => { const n = In.VERSION_T[t] | 0; return n > 0 ? In.VERSION + '.' + n : String(In.VERSION); };
   const REC_V = In.REC_V = 4; // (the record's version: an older one has its door judged on loading — 4: the grammar of In.VERSION 2. A world saved under an older grammar has all its records judged so: the save keeps the grammar its plans were made by, intG — D-196)
@@ -558,7 +558,7 @@
     window(id, at, w, h, sill) {
       const wl = this.walls[id]; const lw = this.lvl(wl.lv); const base = lw ? lw.y : 0;
       let spans = [[wl.outer && base < 0 ? 0.3 - base : 0.3, wl.h - 0.25]]; // (heights over the storey's floor)
-      for (const [a, b] of slabsOn(this.levels, wl, at - w / 2, at + w / 2)) spans = spans.flatMap(([s0, s1]) => [[s0, Math.min(s1, a - base - 0.05)], [Math.max(s0, b - base + 0.05), s1]]);
+      for (const [a, b] of slabsOn(this.levels, wl, at - w / 2, at + w / 2, this.shell && this.shell.court)) spans = spans.flatMap(([s0, s1]) => [[s0, Math.min(s1, a - base - 0.05)], [Math.max(s0, b - base + 0.05), s1]]);
       spans = spans.filter(([s0, s1]) => s1 - s0 >= 0.3 - 1e-9);
       const far = ([s0, s1]) => (sill < s0 ? s0 - sill : sill > s1 - 0.3 ? sill - (s1 - 0.3) : 0);
       const sp = spans.sort((p, q) => far(p) - far(q))[0]; if (!sp) return null;
@@ -1810,7 +1810,9 @@
   // ------------------------------ validation ------------------------------
   // the floors that cross a wall over a span of it (at0..at1, metres from its start): each one's slab, [bottom, top] in
   // height — a loft or a gallery inside a tall storey; a floor carried on top of the wall is above it, one at its foot below
-  function slabsOn(levels, w, at0, at1) {
+  // (a storey's area is the rectangle round all of it, an open court in its middle too: where the wall meets it only in the court there
+  // is no floor — the tall windows of a throne hall onto its court were cut at the height of the wings' upper storey: L-2540)
+  function slabsOn(levels, w, at0, at1, court) {
     const lw = levels.find(l => l.lv === w.lv); const base = lw ? lw.y : 0, top = base + w.h; const out = [];
     const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; const pt = at => [w.a[0] + (w.b[0] - w.a[0]) * at / L, w.a[1] + (w.b[1] - w.a[1]) * at / L];
     const p0 = pt(Math.max(0, at0)), p1 = pt(Math.min(L, at1)); const seg = [Math.min(p0[0], p1[0]), Math.min(p0[1], p1[1]), Math.max(p0[0], p1[0]), Math.max(p0[1], p1[1])];
@@ -1818,6 +1820,7 @@
     for (const l of levels) {
       const t = l.slab || 0; if (!t || !l.area || l.y <= base + 0.05 || l.y - t >= top - 1e-6) continue;
       const A = l.area; if (seg[2] < A[0] - pad || seg[0] > A[2] + pad || seg[3] < A[1] - pad || seg[1] > A[3] + pad) continue;
+      if (court && Math.max(seg[0] - pad, A[0]) > court[0] - pad && Math.min(seg[2] + pad, A[2]) < court[2] + pad && Math.max(seg[1] - pad, A[1]) > court[1] - pad && Math.min(seg[3] + pad, A[3]) < court[3] + pad) continue;
       out.push([l.y - t, l.y]);
     }
     return out;
@@ -1882,7 +1885,7 @@
       const w = plan.walls[h.wall]; if (!w) continue; const lw = plan.levels.find(l => l.lv === w.lv); const base = lw ? lw.y : 0;
       const y0 = base + h.sill, y1 = y0 + h.h;
       if (h.kind === 'janela') {
-        const cut = slabsOn(plan.levels, w, h.at - h.w / 2, h.at + h.w / 2).find(([a, b]) => y1 > a + 1e-3 && y0 < b - 1e-3);
+        const cut = slabsOn(plan.levels, w, h.at - h.w / 2, h.at + h.w / 2, plan.shell.court).find(([a, b]) => y1 > a + 1e-3 && y0 < b - 1e-3);
         if (cut) E.push(`janela cortada pela laje de um piso (${y0.toFixed(2)}–${y1.toFixed(2)} m, a laje ${cut[0].toFixed(2)}–${cut[1].toFixed(2)} m)`);
         if (w.outer && y0 < 0.15 - 1e-3) E.push(`janela abaixo do chão de fora (${y0.toFixed(2)} m)`);
       } else if (h.door >= 0) {

@@ -119,6 +119,7 @@ simples que as amarram: as lavradas são dela. O kit que a receita recebe (as as
 | `K.teto({ tile\|mural, y })`, `K.caixoes({ nu, nv, fundo, trim, desce, modelo })`, `K.vigas({ eixo, passo, sec, trim, y })` | o teto: pintado, de caixotões fundos de verdade, de vigas |
 | `K.bloco(r3, { trim, tile, cor })`, `K.torno(perfil, o)`, `K.varre(perfil, caminho, o)` | as formas simples feitas no jogo |
 | `K.pano({ mural, x, y, z, ry, w, h, ondas })` | o pano que pende e mexe de leve |
+| `K.mapa(peça, { ry, y, margem })` | o mapa do reino sobre uma mesa (D-1301); a mesa do conselho o ganha sozinha, sem a receita pedir — quem o quer de outro jeito chama a porta antes |
 | `K.fachos()` | o sol que entra pelas janelas em fachos de luz com poeira, só quando ele entra mesmo |
 | `K.porta(vao, nome, { duas })`, `K.portas({ folha, grande })` | a folha nobre de uma porta da sala no lugar da tábua (D-1283): o motor a pendura nos gonzos da porta do mundo e a vira com ela, do tamanho do vão, em duas folhas num vão de mais de 1,5 m. **Toda porta de um prédio vestido já a tem sem pedir** (D-1289: as dos cômodos sem receita também, desde os primeiros quadros do interior aberto), com os modelos `folha-dentro` (1,2 × 2,6 m, uma folha) e, num vão de mais de 1,5 m, `porta-folha` (1,2 × 4,2 m, em duas: a mesma da fachada); a receita só chama para trocar uma (`K.porta(v, nome)`) ou para não as querer (`K.portas(false)`). Na fachada, fechadas: `K.fecha([x, y, z], ry, w, h)` |
 
@@ -180,6 +181,8 @@ Pronto quando: as plantas dos seis povos nos três tamanhos passam no validador 
   toma** (`K.toma(F.colunas)`, `K.toma(F.roupa)`…); o que não toma continua. Quem reveste as paredes toma a `F.roupa` (os caixilhos de
   hoje saltam até 16 cm). As folhas de uma porta vão pelo `K.folha` / `K.folhas`. De longe (`F.longe`) a receita roda outra vez, com o
   kit mais simples, e pode deixar de fora as miudezas — mas toma as mesmas peças. `node qa/visual/fachada.js PASTA_DO_JOGO` confere.
+  O palácio ferido escurece sozinho, pela mesma fuligem do desenho de antes; `F.ferido` (0 inteiro, 1, 2, 3 quase em ruína) é para a
+  receita que quiser dizer mais — uma cornija partida, uma cortina a menos (D-1235).
 - **Os fogos da entrada** (D-1285): de noite a fachada vive do fogo. A receita põe uma bacia sobre uma base do seu povo de cada lado
   da escada, onde ninguém anda, e diz onde fica a borda dela — `K.fogo([x, y, z], { r: o raio, alto: a altura das chamas })`, no
   quadro de `F`; o motor a acende (só no escuro, com alguém acordado no palácio e a lenha do povo: a mesma causa do braseiro de
