@@ -4155,7 +4155,9 @@ float m3scale(float p) {
         if (it.lv !== l.lv || (it.form && Fm) || !inCP(it.lv, it.r) || (o.sem && o.sem(it))) continue; const from = g.p.length / 3; const foot = l.y + (it.y || 0) + FLOOR_UP; const F = piece(K, it, foot);
         // (the ceiling a piece reaches up to from its foot — a hood, a flue: the storey's own, or the eaves; in a closed part of a
         // ground open to the sky, its storey's)
-        const ceil = (CP ? l.y + l.h : Math.min(l.y + l.h, sh.eave)) - foot;
+        // (and never past the floor of a room over it, in a storey as tall as the hall beside it: the kitchen's flue stood in the king's chamber — L-2573)
+        let topo = CP ? l.y + l.h : Math.min(l.y + l.h, sh.eave); for (const q of levels) if (q.y > l.y + 1 && q.y - 0.12 < topo && plan.rooms.some(m => m.lv === q.lv && clipR(m.r, it.r))) topo = q.y - 0.12;
+        const ceil = topo - foot;
         // (a piece with a model of its people — Movel3D, D-712 — is one of the inside's instances: its own frame, its parts' colours;
         // the rest the boxes of FURN, in the storey's geometry. item: [storey, first point, past the last, its first instance])
         let mv = MVL && G.Movel3D.pick(it.kind, MVL.civ, it.w, it.d, it.h, MVL.rico >= 2 ? 'rico' : '');
