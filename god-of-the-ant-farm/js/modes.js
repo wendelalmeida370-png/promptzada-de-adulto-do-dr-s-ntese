@@ -33,7 +33,9 @@
   M3.panel = () => !!(panel || menuOpen || filmando());
   // (the film of the tour, js/passeio.js: M3.olho(rdt, cam, corpo) places the eye instead of Cam3D while it runs — corpo() the body's own eye,
   // for the way back to it —; the body stays still, any key ends it)
-  M3.olho = null; const filmando = () => !!(G.Passeio && G.Passeio.filmando());
+  M3.olho = null; const filmando = () => { const f = G.Passeio && G.Passeio.filmando(); return !!f && !f.mapa; }; // (the eye over the council's table is no film: its keys are the map's — M3.toma)
+  // (a sheet the hands are on — the map, js/mapa-ui.js —: M3.toma(action, event) hears every action first while it is open; true, it was its own)
+  M3.toma = null;
   // (a panel shut — none open after it, nor the menu —: the mouse is taken back where it was held, without another click where the
   // browser lets it, and the keys still held go on walking: D-355)
   M3.setPanel = p => { const was = panel; panel = p || null; if (was && !panel && !menuOpen && M3.state === 'INC') G.Input3D.regain(); };
@@ -140,7 +142,7 @@
     return true;
   };
   function up(v, text) {
-    G.Input3D.unlock(); G.Input3D.clear(); menuOpen = false; panel = null; G.IncUI.closeAll();
+    G.Input3D.unlock(); G.Input3D.clear(); menuOpen = false; panel = null; G.IncUI.closeAll(); if (G.Passeio) G.Passeio.desce(); // (an eye over the council's table goes with the body)
     const cam3 = G.Realm.camera(); fromPose = G.Cam3D.pose() || { pos: [cam3.position.x, cam3.position.y, cam3.position.z], at: [cam3.position.x + 1, cam3.position.y, cam3.position.z], fov: cam3.fov };
     G.Avatar.detach();
     // the god's canvas waits where the eye will arrive: on the person, at a near zoom
@@ -159,7 +161,7 @@
   // the beast over the body, the place —; the words say what killed it; then the flight up
   const FALL = [0.28, 1.05], DIE_T = 5.4; // (the knees give, then down; how long the eye stays over it)
   function die(rec, cause, a) {
-    G.Input3D.unlock(); G.Input3D.clear(); menuOpen = false; panel = null; G.IncUI.closeAll(); G.IncUI.show(false);
+    G.Input3D.unlock(); G.Input3D.clear(); menuOpen = false; panel = null; G.IncUI.closeAll(); if (G.Passeio) G.Passeio.desce(); G.IncUI.show(false);
     const p = G.Avatar.pos(); const st = G.Avatar.state(); const L = G.Space.TILE;
     const end = a && a.end; const hit = end && end.hit && G.S.clock - end.hit.t < 3 ? end.hit : null;
     const beast = (end && end.beast) || (hit && hit.kind) || rec.lastBeast || null;
@@ -361,6 +363,7 @@
   G.Input3D.onAction = function (a, e) {
     if (M3.state !== 'INC') return;
     if (filmando()) { G.Passeio.filme(false); return; }
+    if (M3.toma && M3.toma(a, e)) return;
     if (a === 'menu') { if (panel) { G.IncUI.closeAll(); panel = null; } else M3.menu(!menuOpen); return; }
     if (menuOpen) return;
     // (20e, D-397: the controller's cross ← → switches between the targets in reach while there are several — before the quick
