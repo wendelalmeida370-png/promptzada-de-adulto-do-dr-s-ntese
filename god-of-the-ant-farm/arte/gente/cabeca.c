@@ -97,13 +97,13 @@ static F orelha(F v, F u, F w, F *oco) {
 }
 
 /* ---- hair and cloth: swept locks ---- */
-typedef struct { F a[3], b[3], na[3], nb[3], ra, rb, ha, hb, ta, tb; int m; } Seg;   /* two ends, the way out of the skin at each, the half width, the half thickness, how far along the lock */
+typedef struct { F a[3], b[3], na[3], nb[3], ua[3], ub[3], ra, rb, ha, hb, ta, tb; int m; } Seg;   /* two ends, the way out of the skin and the way it runs at each, the half width, the half thickness, how far along the lock */
 typedef struct { F sulcos, fundo, fase, k; } Mecha;
 static Seg *SG; static Mecha *ME; static long NSG, NME; static F GX0[3], GH = 7; static int GN[3]; static int *GI, *GL; static F SBUX;
 void poe_mechas(const F *s, long ns, const F *m, long nm, F folga) {
   free(SG); free(ME); free(GI); free(GL); GI = GL = 0; SG = malloc((ns + 1) * sizeof(Seg)); ME = malloc((nm + 1) * sizeof(Mecha)); NSG = ns; NME = nm; memcpy(ME, m, nm * sizeof(Mecha)); SBUX = folga; if (!ns) return;
   F lo[3] = {1e9, 1e9, 1e9}, hi[3] = {-1e9, -1e9, -1e9};
-  for (long i = 0; i < ns; i++) { const F *q = s + 19 * i; Seg *g = SG + i; memcpy(g, q, 18 * sizeof(F)); g->m = (int)q[18]; for (int k = 0; k < 3; k++) { lo[k] = mn(lo[k], mn(g->a[k], g->b[k])); hi[k] = mx(hi[k], mx(g->a[k], g->b[k])); } }
+  for (long i = 0; i < ns; i++) { const F *q = s + 25 * i; Seg *g = SG + i; memcpy(g, q, 24 * sizeof(F)); g->m = (int)q[24]; for (int k = 0; k < 3; k++) { lo[k] = mn(lo[k], mn(g->a[k], g->b[k])); hi[k] = mx(hi[k], mx(g->a[k], g->b[k])); } }
   long tot = 1; for (int k = 0; k < 3; k++) { GX0[k] = lo[k] - 26; GN[k] = (int)((hi[k] - lo[k] + 52) / GH) + 1; tot *= GN[k]; }
   GI = calloc(tot + 1, sizeof(int));
   for (int pass = 0; pass < 2; pass++) {
@@ -112,18 +112,22 @@ void poe_mechas(const F *s, long ns, const F *m, long nm, F folga) {
       for (int z = a[2]; z <= b[2]; z++) for (int y = a[1]; y <= b[1]; y++) for (int x = a[0]; x <= b[0]; x++) { long c = ((long)z * GN[1] + y) * GN[0] + x; if (pass) GL[GI[c]++] = i; else GI[c]++; } }
     if (pass) { memmove(GI + 1, GI, tot * sizeof(int)); GI[0] = 0; } }
 }
+/* one lock where the point is nearest its middle line: its frame turns smoothly from end to end, so the strands run on */
+static F uma_mecha(const Seg *g, F t, F x, F y, F z) {
+  F vx = x - g->a[0] - t * (g->b[0] - g->a[0]), vy = y - g->a[1] - t * (g->b[1] - g->a[1]), vz = z - g->a[2] - t * (g->b[2] - g->a[2]), r = g->ra + (g->rb - g->ra) * t, h = g->ha + (g->hb - g->ha) * t, il;
+  F tx = g->ua[0] + (g->ub[0] - g->ua[0]) * t, ty = g->ua[1] + (g->ub[1] - g->ua[1]) * t, tz = g->ua[2] + (g->ub[2] - g->ua[2]) * t; il = 1 / mx(len3(tx, ty, tz), 1e-4f); tx *= il; ty *= il; tz *= il;
+  F nx = g->na[0] + (g->nb[0] - g->na[0]) * t, ny = g->na[1] + (g->nb[1] - g->na[1]) * t, nz = g->na[2] + (g->nb[2] - g->na[2]) * t, dt = nx * tx + ny * ty + nz * tz; nx -= dt * tx; ny -= dt * ty; nz -= dt * tz; il = 1 / mx(len3(nx, ny, nz), 1e-4f); nx *= il; ny *= il; nz *= il;
+  F bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx, H = vx * nx + vy * ny + vz * nz, B = vx * bx + vy * by + vz * bz, s = g->ta + (g->tb - g->ta) * t, T = (s < .001f || s > .999f) ? vx * tx + vy * ty + vz * tz : 0;
+  F a = B / r, b = H / h, k0 = sqrtf(a * a + b * b + 1e-9f), k1 = sqrtf(a * a / (r * r) + b * b / (h * h) + 1e-12f), d = k0 * (k0 - 1) / k1; if (T != 0) d = sqrtf(mx(d, 0) * mx(d, 0) + T * T) + mn(d, 0);
+  const Mecha *M = ME + g->m; if (M->sulcos > 0 && d < 4 && H > -.5f * h) { F f = M->fundo * sst(0, .12f, s) * (1 - .6f * sst(.75f, 1, s)); F q = cl(a, -1.1f, 1.1f) * M->sulcos * .5f + M->fase + .35f * sinf(s * 5.1f + M->fase * 7); q -= floorf(q); F v = 1 - fabsf(2 * q - 1); d += f * (1 - sqrtf(1 - (1 - v) * (1 - v) * .98f)) * mn(r / 3.5f, 1.2f); }
+  return d;
+}
 static F mechas(F x, F y, F z, F longe) {
-  if (!NSG) return longe; int c[3] = {(int)floorf((x - GX0[0]) / GH), (int)floorf((y - GX0[1]) / GH), (int)floorf((z - GX0[2]) / GH)}; for (int k = 0; k < 3; k++) if (c[k] < 0 || c[k] >= GN[k]) return longe;
-  long ci = ((long)c[2] * GN[1] + c[1]) * GN[0] + c[0]; F tot = longe; int ult = -1; F dm = longe, km = 1;
-  for (int i = GI[ci]; i < GI[ci + 1]; i++) { const Seg *g = SG + GL[i]; if (g->m != ult) { if (ult >= 0) tot = smin(tot, dm, km); ult = g->m; dm = longe; km = ME[ult].k; }
-    F ux = g->b[0] - g->a[0], uy = g->b[1] - g->a[1], uz = g->b[2] - g->a[2], vx = x - g->a[0], vy = y - g->a[1], vz = z - g->a[2], L2 = ux * ux + uy * uy + uz * uz, t = cl((ux * vx + uy * vy + uz * vz) / L2, 0, 1); vx -= t * ux; vy -= t * uy; vz -= t * uz;
-    F r = g->ra + (g->rb - g->ra) * t, h = g->ha + (g->hb - g->ha) * t; F far = len3(vx, vy, vz) - mx(r, h); if (far > dm + 1.5f) continue;
-    F nx = g->na[0] + (g->nb[0] - g->na[0]) * t, ny = g->na[1] + (g->nb[1] - g->na[1]) * t, nz = g->na[2] + (g->nb[2] - g->na[2]) * t, il = 1 / sqrtf(L2), tx = ux * il, ty = uy * il, tz = uz * il, dt = nx * tx + ny * ty + nz * tz; nx -= dt * tx; ny -= dt * ty; nz -= dt * tz; il = 1 / len3(nx, ny, nz); nx *= il; ny *= il; nz *= il;
-    F bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx, H = vx * nx + vy * ny + vz * nz, B = vx * bx + vy * by + vz * bz, T = vx * tx + vy * ty + vz * tz;
-    F a = B / r, b = H / h, k0 = sqrtf(a * a + b * b + 1e-9f), k1 = sqrtf(a * a / (r * r) + b * b / (h * h) + 1e-12f), d = k0 * (k0 - 1) / k1; if (T != 0) d = sqrtf(mx(d, 0) * mx(d, 0) + T * T) + mn(d, 0);
-    const Mecha *M = ME + ult; if (M->sulcos > 0 && d < 4 && H > -.4f * h) { F s = g->ta + (g->tb - g->ta) * t, f = M->fundo * sst(0, .12f, s) * (1 - .6f * sst(.75f, 1, s)); F q = cl(a, -1.1f, 1.1f) * M->sulcos * .5f + M->fase + .35f * sinf(s * 5.1f + M->fase * 7); q -= floorf(q); F v = 1 - fabsf(2 * q - 1); d += f * (1 - sqrtf(1 - (1 - v) * (1 - v) * .98f)) * mn(r / 3.5f, 1.2f); }
-    dm = mn(dm, d); }
-  if (ult >= 0) tot = smin(tot, dm, km); return tot;
+  if (!NSG) return 1e3f; int c[3] = {(int)floorf((x - GX0[0]) / GH), (int)floorf((y - GX0[1]) / GH), (int)floorf((z - GX0[2]) / GH)}; for (int k = 0; k < 3; k++) if (c[k] < 0 || c[k] >= GN[k]) return longe;
+  long ci = ((long)c[2] * GN[1] + c[1]) * GN[0] + c[0]; F tot = longe, best = 1e9, bt = 0; const Seg *bg = 0;
+  for (int i = GI[ci]; i < GI[ci + 1]; i++) { const Seg *g = SG + GL[i]; if (bg && g->m != bg->m) { F r = mx(mx(bg->ra, bg->rb), mx(bg->ha, bg->hb)); if (sqrtf(best) - r < tot + 1.5f) tot = smin(tot, uma_mecha(bg, bt, x, y, z), ME[bg->m].k); bg = 0; best = 1e9; }
+    F ux = g->b[0] - g->a[0], uy = g->b[1] - g->a[1], uz = g->b[2] - g->a[2], vx = x - g->a[0], vy = y - g->a[1], vz = z - g->a[2], t = cl((ux * vx + uy * vy + uz * vz) / mx(ux * ux + uy * uy + uz * uz, 1e-6f), 0, 1); vx -= t * ux; vy -= t * uy; vz -= t * uz; F q = vx * vx + vy * vy + vz * vz; if (q < best) { best = q; bg = g; bt = t; } }
+  if (bg) tot = smin(tot, uma_mecha(bg, bt, x, y, z), ME[bg->m].k); return tot;
 }
 
 enum { PELE = 0, OLHO = 1, CABELO = 2, PANO = 3 };
