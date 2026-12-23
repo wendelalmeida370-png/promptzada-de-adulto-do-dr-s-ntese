@@ -93,7 +93,7 @@ def coluna(tam=1024):
     tex = T.fim(ao=.9)
     # --- the light models as the game has them
     def fmod(rows, sg): a = fuste_leve(rows, sg); a = f.fecha_normais(a, 80); g = []; [g.append((lambda b: (b.uv.__setitem__((slice(None), 1), b.uv[:, 1] * 3 + .37 * i), b)[1])(a.move(M))) for i, M in enumerate(f.giros(3))]; o = f.junta(g); o.uv[:, 0] *= .28; return o.V, o.N, o.uv, o.tri()
-    guarda('coluna', dict(coluna=dict(t=tex)), {'coluna-base': f.lods([base]), 'coluna-fuste': [fmod(4, SEG), fmod(2, SEG0)], 'coluna-capitel': f.lods([colo, volt, canto])})
+    guarda('coluna', dict(coluna=dict(t=tex)), {'coluna-base': f.lods([base]), 'coluna-fuste': [fmod(4, SEG), fmod(2, SEG0)], 'coluna-capitel': f.lods([colo, volt, canto], 1040)})  # (the far ones: the temple's front asks for them by the dozen, 40 thousand in all)
 
 
 
@@ -529,7 +529,7 @@ def leao(tam=1024):
     # (the coat a breath of honey over the marble; the mane gilded over a red-ochre ground, which shows deep between the locks and where hands rubbed it; the eyes painted)
     k = f.passo(.35, .8, ju) * T.id(1); co = T.id(1) * (1 - k); T.cor = T.cor * (1 + co[..., None] * (np.array([1.02, .93, .78], np.float32) - 1) * (.55 + .6 * t.ruido(T.P, .25, 17, 3)[..., None])); T.poe(t.tinta_terra(T, '#b87430', .50, .10, '#7a4418', brilho=.06), k * .92); gi = (1 - .85 * f.passo(.62, .86, T.fundo)) * k; T.poe(t.ouro(T, rug=.38, falha=.02, fundo='#7a4418'), np.maximum(ou, gi));  # (gilded over a brown earth that shows between the locks)
     A = np.abs(T.P - np.float32([0, 0, 0])); c = np.float32(LEAO[:3, :3] @ [.0615, .043, .128] + LEAO[:3, 3] + [0, .398, .02]); A[..., 1:] = T.P[..., 1:]; q = np.linalg.norm(A - c, axis=-1); d = np.hypot(A[..., 0] - c[0] + .001, A[..., 1] - c[1] - .001); on = f.passo(.0323, .0315, q) * (A[..., 2] > c[2]) * T.id(1); T.poe((t.lin('#efe6d2') * np.ones_like(T.P), .22, 0.0, 0.0), on); T.poe((t.lin('#b8741c') * (.55 + .6 * f.passo(.004, .014, d))[..., None], .15, 0.0, 0.0), on * f.passo(.0166, .0156, d)); T.poe((t.lin('#140b06') * np.ones_like(T.P), .10, 0.0, 0.0), on * np.maximum(f.passo(.0080, .0070, d), f.passo(.0009, .0004, np.abs(d - .0163)))); T.poe((t.lin('#3a1f12') * np.ones_like(T.P), .5, 0.0, 0.0), f.passo(.0357, .0337, q) * (1 - on) * (A[..., 2] > c[2]) * T.id(1) * .75); tex = T.fim(ao=.92)
-    guarda('leao', dict(leao=dict(t=tex)), {'estatua': dict(lods=f.lods(p), anc=None)})
+    guarda('leao', dict(leao=dict(t=tex)), {'estatua': dict(lods=f.lods(p, 2040), anc=None)})
 
 
 # ------------------------------ the bronzes ------------------------------
@@ -634,7 +634,7 @@ def _bronze(tam):
 @feito
 def bronze(tam=1024):
     (b, l), m, dens = assado('bronze', lambda: _bronze(tam)); T = t.Tela(m, dens); ou, br = T['ouro'], T['brasa']; T.poe(t.bronze(T)); T.suja('#1a140c', .5, .15); T.gasta(.5, 1.25); T.poe((t.lin('#140d08') * np.ones_like(T.P), .55, 0.0, 0.0), T['escuro'] * .85); T.poe(t.ouro(T, rug=.30, falha=.03), ou * (br < .5)); cz = t.ruido(T.P, .03, 9, 4); T.poe((t.mist(t.lin('#0d0b0a'), t.lin('#6d675f'), f.passo(.50, .85, cz + .25 * T.aresta) * .8), .95, 0.0, (cz - .5) * np.float32(.002)), br); tex = T.fim(ao=.92)
-    guarda('bronze', dict(bronze=dict(t=tex)), {'braseiro': dict(lods=f.lods(b), anc=dict(fogo=(0, 1.02, 0))), 'lampadario': dict(lods=f.lods(l), anc={'bico%d' % (k + 1): (.120 * math.sin(a), 1.475, .120 * math.cos(a)) for k, a in enumerate((math.pi, math.pi + TAU / 3, math.pi - TAU / 3))})})
+    guarda('bronze', dict(bronze=dict(t=tex)), {'braseiro': dict(lods=f.lods(b, 1110), anc=dict(fogo=(0, 1.02, 0))), 'lampadario': dict(lods=f.lods(l), anc={'bico%d' % (k + 1): (.120 * math.sin(a), 1.475, .120 * math.cos(a)) for k, a in enumerate((math.pi, math.pi + TAU / 3, math.pi - TAU / 3))})})
 
 
 # ------------------------------ the furniture of the court ------------------------------
