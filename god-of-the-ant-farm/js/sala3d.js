@@ -54,11 +54,14 @@
       fundo: { len: W, o: [0, -D / 2], u: [1, 0], n: [0, 1] }, frente: { len: W, o: [0, D / 2], u: [-1, 0], n: [0, -1] },
       esq: { len: D, o: [-W / 2, 0], u: [0, -1], n: [1, 0] }, dir: { len: D, o: [W / 2, 0], u: [0, 1], n: [-1, 0] } };
     for (const k in lados) { const F = lados[k]; F.lado = k; F.h = H; F.vaos = []; let cover = 0;
-      for (const w of p.walls) { if (w.lv !== m.lv) continue; const A = loc(w.a[0], w.a[1]), B = loc(w.b[0], w.b[1]); const off = q => (q[0] - F.o[0]) * F.n[0] + (q[1] - F.o[1]) * F.n[1], al = q => (q[0] - F.o[0]) * F.u[0] + (q[1] - F.o[1]) * F.u[1];
+      for (const w of p.walls) {
+        // (an upper room at the side of a hall twice as high ends at the hall's own wall, of the storey below: it rises past this floor; `dy`, this floor over its foot — L-2565)
+        let dy = 0; if (w.lv !== m.lv) { const lw = p.levels.find(q => q.lv === w.lv); dy = lw ? l.y - lw.y : 0; if (!(dy > 0.5 && w.h - dy > H * 0.6)) continue; }
+        const A = loc(w.a[0], w.a[1]), B = loc(w.b[0], w.b[1]); const off = q => (q[0] - F.o[0]) * F.n[0] + (q[1] - F.o[1]) * F.n[1], al = q => (q[0] - F.o[0]) * F.u[0] + (q[1] - F.o[1]) * F.u[1];
         if (Math.abs(off(A) + w.t / 2) > 0.12 || Math.abs(off(B) + w.t / 2) > 0.12) continue; const u0 = Math.max(-F.len / 2, Math.min(al(A), al(B))), u1 = Math.min(F.len / 2, Math.max(al(A), al(B))); if (u1 - u0 < 0.05) continue; cover += u1 - u0;
         const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1;
-        for (const h of p.holes) { if (h.wall !== w.id) continue; const q = loc(w.a[0] + (w.b[0] - w.a[0]) * h.at / L, w.a[1] + (w.b[1] - w.a[1]) * h.at / L); const u = al(q); if (u + h.w / 2 < -F.len / 2 + 0.02 || u - h.w / 2 > F.len / 2 - 0.02) continue;
-          F.vaos.push({ tipo: h.kind === 'janela' ? 'janela' : h.kind === 'vao' ? 'vao' : 'porta', u0: u - h.w / 2, u1: u + h.w / 2, y0: h.sill || 0, y1: (h.sill || 0) + h.h, rua: !!w.outer, porta: h.door, grade: h.kind === 'grade' }); } }
+        for (const h of p.holes) { if (h.wall !== w.id || dy && ((h.sill || 0) + h.h < dy + 0.05 || (h.sill || 0) > dy + H - 0.05)) continue; const q = loc(w.a[0] + (w.b[0] - w.a[0]) * h.at / L, w.a[1] + (w.b[1] - w.a[1]) * h.at / L); const u = al(q); if (u + h.w / 2 < -F.len / 2 + 0.02 || u - h.w / 2 > F.len / 2 - 0.02) continue;
+          F.vaos.push({ tipo: h.kind === 'janela' ? 'janela' : h.kind === 'vao' ? 'vao' : 'porta', u0: u - h.w / 2, u1: u + h.w / 2, y0: Math.max(0, (h.sill || 0) - dy), y1: Math.min(H, (h.sill || 0) + h.h - dy), rua: !!w.outer, porta: h.door, grade: h.kind === 'grade' }); } }
       F.vaos.sort((a, c) => a.u0 - c.u0); F.aberto = cover < F.len * 0.5; }
     const itens = p.items.filter(it => it.room === m.id && it.lv === m.lv).map(it => { const q = loc(it.x, it.z); const def = G.Interiors.ITEMS[it.kind]; return { id: it.id, kind: it.kind, as: (def && def.as) || it.kind, x: q[0], y: it.y || 0, z: q[1], ry: (it.ry || 0) - yaw, w: it.w, d: it.d, h: it.h, it }; });
     const mt = G.Nobre3D ? G.Nobre3D.materia(b) : { precioso: 'tinta' }; const lk = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : { rico: 0 };
