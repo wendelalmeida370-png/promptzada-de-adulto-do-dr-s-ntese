@@ -758,11 +758,11 @@
   const toesUp = p => (G.Gait && p > 0 ? G.Gait.toes(p) : 0);
   // (whether the leg k reaches the ankle of its standing foot rolled to pitch p — in front of the hips, always: the pelvis in M.k)
   function reaches(ft, p, s, k) { rollTo(M.v, ft, p, s).applyMatrix4(M.k); const x = M.v.x - (k ? -MD.quadrilX : MD.quadrilX), y = M.v.y - MD.quadrilDY, z = M.v.z; return z > 0 || x * x + y * y + z * z <= REACH * REACH * LK * LK; }
-  const DIR = [0, 0];
+  const DIR2 = [[0, 0], [0, 0]]; // (each foot its own: in one shared, the left knee bent toward where the right foot goes — L-2865)
   function footWant(R, pose, L, k, s) {
     const ft = L.plant ? L.plant[k] : null; if (!ft) return null;
     if (ft.mode === 'free') { ft.on = 0; ft.off = 0; return null; }
-    const e = footFK(R, pose, k, M.a).elements; const T = M.t[k];
+    const e = footFK(R, pose, k, M.a).elements; const T = M.t[k], DIR = DIR2[k];
     // (a step of the stance — a turn on the spot, squaring up, a nudge: from where the foot stood to where it goes, lifted on
     // the way and the heel first; set down flat on its spot's ground)
     if (ft.step) {
