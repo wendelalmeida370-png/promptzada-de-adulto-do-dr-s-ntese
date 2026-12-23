@@ -66,7 +66,7 @@
   const PIVO = [1.275, .470];  // (what the blade turns about on the ribs)
   const PRUMO = [A.pontaT[2] - .012, A.ponta[2] - .045];  // (where the toe is at the middle of its stance: each gait moves it a little, `prumo`)
   const PASSINHO = .10;  // (how far ahead of its fellow the resting hind foot stands)
-  const AJUSTES = ['respira', 'narina', 'piscaE', 'piscaD', 'peitoE', 'peitoD', 'tricepsE', 'tricepsD', 'gluteoE', 'gluteoD', 'pernaE', 'pernaD'];
+  const AJUSTES = ['respira', 'narina', 'piscaE', 'piscaD', 'peitoE', 'peitoD', 'tricepsE', 'tricepsD', 'gluteoE', 'gluteoD', 'pernaE', 'pernaD', 'barriga'];
   const JUNTAS = ['escapula', 'ombro', 'cotovelo', 'joelho', 'boleto', 'anca', 'soldra', 'jarrete', 'boletoT'];  // (degrees, for each side: s.junta[k * 2 + side])
 
   function cria(o) {
@@ -235,7 +235,7 @@
     // the trunk's own jolts drive the soft things
     leva(s, I.lombar3, 0, 1.1, 0); const y = s.p[1], x = s.p[0]; const vy = zero ? 0 : (y - s.ant[1]) / dt, vx = zero ? 0 : (x - s.ant[2]) / dt, ay = zero ? 0 : lim((vy - s.ant[3]) / dt, -25, 25), ax = zero ? 0 : lim((vx - s.ant[4]) / dt, -12, 12); s.ant[1] = y; s.ant[2] = x; s.ant[3] = vy; s.ant[4] = vx;
     // (the belly is late, and it is drawn up when the back is bent and the legs come together)
-    const ba = I.barriga * 3; lv[ba + 1] = lim(segue(s, 13, -ay * .0013 + s.curva * .11, 3.4, .34, dt), -.024, .044) - .004 * res; lv[ba] = lim(segue(s, 14, -ax * .0016, 2.6, .32, dt), -.02, .02); pendura(s, I.barriga);
+    const ba = I.barriga * 3; lv[ba + 1] = lim(segue(s, 13, -ay * .0013 + s.curva * .11, 3.4, .34, dt), -.024, .044) - .004 * res; lv[ba] = lim(segue(s, 14, -ax * .0016, 2.6, .32, dt), -.02, .02); a[12] = lv[ba + 1] / .040; pendura(s, I.barriga);
     for (const n of MOLES) { const k = I[n] * 3; lv[k + 1] = lim(segue(s, MOLES.indexOf(n) + 15, -ay * .00045, 6, .28, dt), -.010, .010); pendura(s, I[n]); }
     for (const n of QUIETOS) pendura(s, I[n]);
     // ears: each by itself; back a little at speed. lids. nostrils and the lips' end
@@ -244,8 +244,8 @@
     const pis = x => { const q = frac(T_ / 4.3 + .3 * casa(floor(T_ / 4.3), 61)), k = q * 4.3; return k < .30 ? sin(PI * k / .30) : 0; }; a[2] = pis(0); a[3] = a[2]; an[I.mandibula * 3] = 0; an[I.focinho * 3] = -a[1] * 1.5 * G; for (let k = 12; k < 22; k++) pendura(s, k);
     // the mane: six hangers along the crest, each a pendulum on the neck; the wind of the way lifts them back
     leva(s, I.pescoco3, 0, 1.75, .8); const ny = s.p[1], nx = s.p[0], nvy = zero ? 0 : (ny - s.ant[5]) / dt, nvx = zero ? 0 : (nx - s.ant[6]) / dt, nay = zero ? 0 : lim((nvy - s.ant[7]) / dt, -30, 30), nax = zero ? 0 : lim((nvx - s.ant[8]) / dt, -10, 10); s.ant[5] = ny; s.ant[6] = nx; s.ant[7] = nvy; s.ant[8] = nvx; const vento = lim(v / 11, 0, 1.2);
-    for (let i = 0; i < 6; i++) { const k = (I.crina1 + i) * 3, fr = 1.75 + .06 * ((i * 5) % 3) - .2 * vento, am = i / 6; an[k + 2] = lim(segue(s, 24 + i, -(nay * mist(.012, .0022, vento) * (1 + .15 * sin(i * 2.1)) + nax * .05 + vento * (.15 + .07 * sin(PI2 * (f * 2 + am * .7)) + .07 * desigual(s.w / 1.4 + i * .3, 70))), fr, .24, dt), -.42, .05); an[k] = segue(s, 30 + i, vento * (.38 + .15 * sin(PI2 * (f - am * .5))) + nay * .004, fr * 1.1, .24, dt); an[k + 1] = 0; pendura(s, I.crina1 + i); }
-    for (let i = 0; i < 2; i++) { const k = (I.topete1 + i) * 3; an[k] = -lim(segue(s, 36 + i, -nay * .004 + vento * (.05 + .07 * sin(PI2 * (2 * f + i * .2))), 2.1, .3, dt), -.03, .09); an[k + 2] = segue(s, 38 + i, nax * .03 + (.06 + .14 * vento) * desigual(s.w / 1.7 + T_ * .4, 81) - .10 * vento, 1.8, .3, dt); pendura(s, I.topete1 + i); }
+    for (let i = 0; i < 6; i++) { const k = (I.crina1 + i) * 3, fr = 1.75 + .06 * ((i * 5) % 3) - .2 * vento, am = i / 6; an[k + 2] = lim(segue(s, 24 + i, -(nay * mist(.012, .0060, vento) * (1 + .15 * sin(i * 2.1)) + nax * .05 + vento * (.15 + .07 * sin(PI2 * (f * 2 + am * .7)) + .07 * desigual(s.w / 1.4 + i * .3, 70))), fr, .24, dt), -.42, .05); an[k] = segue(s, 30 + i, vento * (.38 + .15 * sin(PI2 * (f - am * .5))) + nay * .004, fr * 1.1, .24, dt); an[k + 1] = 0; pendura(s, I.crina1 + i); }
+    for (let i = 0; i < 2; i++) { const k = (I.topete1 + i) * 3; an[k] = -lim(segue(s, 36 + i, -nay * .004 + vento * vento * (i ? .75 : 1.25) + vento * .09 * sin(PI2 * (2 * f + i * .2)), 2.1, .3, dt), -.03, 1.6); an[k + 2] = segue(s, 38 + i, nax * .03 + (.06 + .14 * vento) * desigual(s.w / 1.7 + T_ * .4, 81) - .10 * vento, 1.8, .3, dt); pendura(s, I.topete1 + i); }
     // the tail: carried by the dock, more as it goes faster; a wave runs down it, each joint after the one before
     leva(s, I.bacia, 0, 1.34, -.66); const cy = s.p[1], cx = s.p[0], cvy = zero ? 0 : (cy - s.ant[9]) / dt, cvx = zero ? 0 : (cx - s.ant[10]) / dt, cay = zero ? 0 : lim((cvy - s.ant[11]) / dt, -30, 30), cax = zero ? 0 : lim((cvx - s.ant[12]) / dt, -10, 10); s.ant[9] = cy; s.ant[10] = cx; s.ant[11] = cvy; s.ant[12] = cvx;
     const RAB = [.62, .30, .13, .01, -.05, -.07], passaS = v / max(s.passada, .5);
