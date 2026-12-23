@@ -65,7 +65,7 @@ def rastro(saida, q, s0=3., W=2400, passadas=2.):
             for x, y in OSSOS:
                 l = x[-1] if x[-1] in 'ED' and x[:-1] + 'E' in J else y[-1] if y[-1] in 'ED' and y[:-1] + 'E' in J else ''
                 if (l if x not in ('pescoco', 'bacia') else l) != lado: continue
-                d.line([X(J[x][i]), X(J[y][i])], fill=COR[l] + (peso if i % 6 == 0 else peso // 3,), width=int((3.2 if i % 6 == 0 else 1.6) * ss))
+                d.line([X(J[x][i]), X(J[y][i])], fill=COR[l] + (min(255, peso + 40) if i % 6 == 0 else peso // 2,), width=int((3.4 if i % 6 == 0 else 1.8) * ss))
     fino = s[0] + np.arange(0, 400) / 399 * (s[-1] - s[0]); (Pf, _), = poses([(q, fino, None)]); Jf = juntas(q, Pf)
     for nome, cor in (('cabeca', (255, 240, 205)), ('bacia', (240, 120, 86))): d.line([X(p) for p in Jf[nome]], fill=cor + (255,), width=3 * ss, joint='curve')
     im.resize((W, H // ss), Image.LANCZOS).save(saida)
@@ -98,6 +98,16 @@ def boneco(q):
     from boneco import Boneco
     if q not in _B: _B[q] = Boneco(q)
     return _B[q]
+
+
+def salto(saida, q='crianca', passo=10, n=16, h=330):
+    """For the one who works: a hop, frame by frame (1/24 s)."""
+    c = corpos()['corpos'][q]; s = (passo / 2 - .1) * c['T'] + np.arange(n) * c['v'] / 24; (P, _), = poses([(q, s, None)]); J = juntas(q, P); ss = 2; k = (h - 44) * ss / c['alt'] / 1.1; w = int(h * .8); im = Image.new('RGB', (w * n * ss, h * ss), (16, 17, 20)); d = ImageDraw.Draw(im); y0 = (h - 16) * ss; d.line([(0, y0), (im.width, y0)], fill=(90, 90, 90))
+    for i in range(n):
+        X = lambda p: ((i + .5) * w * ss + (p[2] - s[i]) * k, y0 - p[1] * k)
+        for a, b in OSSOS: d.line([X(J[a][i]), X(J[b][i])], fill=COR[(a + b)[-1] if (a + b)[-1] in 'ED' else ''], width=4 * ss)
+        p = X(J['cabeca'][i]); d.ellipse([p[0] - 20 * ss, p[1] - 26 * ss, p[0] + 20 * ss, p[1] + 26 * ss], outline=(226, 222, 212), width=2 * ss)
+    im.resize((im.width // ss, h), Image.LANCZOS).save(saida)
 
 
 def fileira(saida, q, frente=False, n=12, h=760, dirs=224, s0=3., ss=2):
@@ -137,6 +147,7 @@ def filmes(pasta, quais=('lado', 'frente', 'costas'), seg=5., dirs=112, w=1280, 
 if __name__ == '__main__':
     o, pasta = sys.argv[1:3]; k = dict(a.split('=') for a in sys.argv[3:]); num = {a: int(k.pop(a)) for a in ('dirs', 'so', 'seg') if a in k}; quais = k.pop('quais', 'lado,frente,costas').split(','); os.makedirs(pasta, exist_ok=True); P = lambda n: os.path.join(pasta, n); num_d = {a: b for a, b in num.items() if a == 'dirs'}
     if o == 'varetas': varetas(P('varetas.png'), list(k.values())); varetas(P('varetas-frente.png'), list(k.values()), frente=True)
+    if o == 'salto': salto(P('salto.png'))
     if o == 'filmes': filmes(pasta, quais, **num)
     for letra, q in k.items():
         if o == 'pontos': pontos(P(letra + '-pontos.png'), q)
