@@ -77,7 +77,7 @@
     if (o.v) { s.parado = 0; const g = qual(o.v, 0); s.andar = g; s.peso.fill(0); s.peso[g] = 1; s.v = o.v; for (let i = 0; i < 4; i++) { const an = ANDARES[g], d = an.apoio(o.v), q = frac(s.fase - an.hora[i]), S = an.passada(o.v); s.rel[i] = q < d ? q / d : 1 + (q - d) / (1 - d); s.apoioDe[i] = d; const p = PERNAS[i], x = p.sx * an.largo; s.ponta[i * 2] = x; s.ponta[i * 2 + 1] = PRUMO[p.tras ? 0 : 1] + an.prumo[p.tras ? 0 : 1] + (q < d ? d / 2 - q : -d / 2 - (q - d)) * S; s.sai[i * 3] = x; s.sai[i * 3 + 1] = .2; s.sai[i * 3 + 2] = s.ponta[i * 2 + 1] - .05; } }
     anda(s, o.v || 0, 1e-4); return s;
   }
-  const qual = (v, g) => { const a = [2.35, 5.6], b = [2.05, 5.0]; let k = g; while (k < 2 && v > a[k]) k++; while (k > 0 && v < b[k - 1]) k--; return k; };
+  const qual = (v, g) => { const a = [2.35, 4.8], b = [2.05, 4.3]; let k = g; while (k < 2 && v > a[k]) k++; while (k > 0 && v < b[k - 1]) k--; return k; };
 
   // ---- turning and placing
   function vira(R, o, a, b, c) { const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b), cc = cos(c), sc = sin(c); R[o] = cb * cc + sb * sa * sc; R[o + 1] = -cb * sc + sb * sa * cc; R[o + 2] = sb * ca; R[o + 3] = ca * sc; R[o + 4] = ca * cc; R[o + 5] = -sa; R[o + 6] = -sb * cc + cb * sa * sc; R[o + 7] = sb * sc + cb * sa * cc; R[o + 8] = cb * ca; }  // (R = Ry Rx Rz)
@@ -179,7 +179,7 @@
     for (let i = 0; i < 4; i++) {
       const p = PERNAS[i], tr = p.tras, r = s.rel[i], ch = r < 1, d = s.apoioDe[i], toe = tr ? TOE_T : TOE_F, qu = tr ? T.qu : F.qu, m2 = i * 2, m3 = i * 3, b = p.b, meio = 2 * d * S;
       let bol = 0, dob = 0, lev = 0, cas = 0; for (let j = 0; j < 3; j++) if (W[j]) { const a = ANDARES[j]; bol += W[j] * le(tr ? a.boletoT : a.boletoF, r / 2); if (!ch) { dob += W[j] * le(tr ? a.dobraT : a.dobraF, r - 1); lev += W[j] * le(a.leva, r - 1); cas += W[j] * le(tr ? a.cascoT : a.cascoF, r - 1); } }
-      { const q = G * (1 + .045 * desigual(s.w / 2.1, 30 + i)) * mist(1, .45, s.parado); dob *= q; lev *= q; cas *= q; } bol = mist(bol, ch ? 142 + (tr ? 3 : 0) : bol, s.parado);
+      { const q = G * (1 + .045 * desigual(s.w / 2.1, 30 + i)) * mist(1, .45, s.parado); dob *= q; lev *= q; cas *= q; } bol = mist(bol, 142 + (tr ? 3 : 0) + (ch ? 0 : 34 * sin(PI * (r - 1)) * sin(PI * (r - 1))), s.parado);
       // where the hoof is, or will be: the way still to go till it lands, then half of what it will stand through
       let pr = PRUMO[tr ? 0 : 1]; for (let j = 0; j < 3; j++) if (W[j]) pr += W[j] * ANDARES[j].prumo[tr ? 0 : 1]; const alvoX = p.sx * mist(largo, .105, s.parado), prumo = mist(pr, tr ? A.pontaT[2] : A.ponta[2], s.parado); let tau = 0; let tx = s.ponta[m2], tz = s.ponta[m2 + 1];
       if (!ch) { tau = r - 1; const falta = (1 - tau) * (1 - d) * S * vivo; s.cai[m2] = alvoX; s.cai[m2 + 1] = s.w + falta + prumo + d * S * .5 * vivo + .012 * desigual(s.w / 1.3, 40 + i) * vivo; }
