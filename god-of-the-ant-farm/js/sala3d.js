@@ -469,6 +469,8 @@ void main() {
   }
   // (are the leaves of an open inside hung — the front keeps its own, shut, until then: Fachada3D)
   Sa.penduradas = id => { const o = VIDA.get(id); return !!o && !!(o.folhas || o.folhasErro); };
+  // (is a noble room of this building drawn now? — the flames of its lamps ask: js/fx3d.js)
+  Sa.vestida = id => { const o = VIDA.get(id); return !!(o && o.sala); };
   // (which leaf stands at each door: a room's own before the building's — the planks' where the room wants them —; the planks' out of sight, l.nobre)
   function arruma(o) { const dono = new Map(); for (const s of [o.folhas, o.sala]) for (const q of (s && s.portas) || []) dono.set(q.l, q); for (const l of o.leaves || []) { const q = dono.get(l); l.nobre = !!(q && q.folhas); if (l.nobre) l.m.visible = false; } for (const s of [o.folhas, o.sala]) for (const q of (s && s.portas) || []) q.vale = dono.get(q.l) === q; gira(o); }
   // (on the hinges of the doors build3d turns: the first jamb's as the planks' leaf stands, the second's from the other jamb, facing it. A door
