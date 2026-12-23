@@ -100,20 +100,28 @@ G.Mapa.cidade(set, asp, fid)    // → J { fid, set, escala: 'cidade', … } ou 
 G.Mapa.temPlanta(fid, set)      // as do próprio povo; um dia, a que um espião trouxer
 // uma camada: o que uma parte do mapa mostra. Um módulo novo registra a sua, e a mesa, a tela, o toque e a prova a conhecem
 G.Mapa.camada(id, { ord, nome, escalas: ['reino', 'cidade'], liga, viva, le(J, o) /* → [feição…] */, sig(J) /* → texto */ })
-//   liga: a tela oferece ligar e desligar (as rotas, os bairros); viva: anda sozinha (as tropas), lida a cada olhada, fora da pintura
+//   liga: a tela oferece ligar e desligar (as rotas, os bairros); viva: anda sozinha (as tropas), lida a cada segundo e meio, fora da pintura
+//   pinta: entra na folha pintada e na assinatura dela (sem isto, quem a desenha é a tela); toque: quem vem antes sob o dedo (0 primeiro);
+//   nomes: o quanto pesam os nomes das suas feições (sem isto, a tela não as nomeia)
 // uma feição: uma coisa no mapa, onde ela está
 { c: 'predios', k: 'mercado', id, x, y, w, h /* o lote */, pts /* ou uma linha */, t /* o grau */, dir, est: '' | 'obra' | 'ruina' | 'fogo',
   nasceu, nome, meu, povo, cor, v /* 0–1, do id: a variação */, sabe: { de: 'seu' | 'visto' | 'boato', dia } }
 G.Mapa.le(J, { camadas, ate })  // → L { J, terra, camadas: { id: [feição…] } }: JSON puro. ate: um dia — só o que já tinha nascido
 G.Mapa.sig(J)                   // muda quando a pintura mudaria (as camadas vivas de fora)
-G.Mapa.em(L, x, y, r)           // as feições sob um ponto do mundo, a mais de cima primeiro
-G.Mapa.diz(f)                   // { nome, linhas } o que se sabe dela, para a tela
+G.Mapa.sig(J, G.Mapa.PINTA)     // só a da folha pintada; G.Mapa.sigs(J, so) → { id: texto }, uma por camada
+G.Mapa.em(L, x, y, r)           // as feições sob um ponto do mundo, por ordem do toque (G.Mapa.toque(id, f))
+G.Mapa.diz(f)                   // { nome, linhas } o que se sabe dela, para a tela; a primeira linha é para que ela serve (G.Mapa.serve(f))
+// na tela, em fatias: G.Mapa.lendo(J, q) (um gerador), nunca o le de uma vez
 ```
 
 **As camadas de agora:** `terra` (a costa, as águas, a altura, a mata), `arvores`, `campos`, `ruas`, `pontes`, `aquedutos`, `muros`,
 `predios`, `cidades`, `bairros` (só os nomes), `rotas` (por terra e por mar; liga), `barcos` (os do povo, no cais), `tropas` (os
 exércitos e as frotas; viva). **As que vão chegar**, cada uma com o módulo do seu patch: `planos`, `batidas` (o que os batedores
 viram, com o dia), `rotas-alheias`, `perigos`, `censo`.
+
+**A cidade de outro povo é uma marca**, com um lugar na folha que a leitura escolhe (`sx`, `sy`, `raio`): a mão, o nome e o dedo leem
+o mesmo. Dela só se diz «Cidade grande» ou «Povoação» e desde quando os povos se conhecem — o mundo ainda não guarda o que cada povo
+sabe de cada cidade; é do patch dos batedores. `pontes` traz também o vau (`k: 'vau'`).
 
 ### 4.2 A mão de cada povo
 
@@ -129,6 +137,9 @@ sob o dedo, arrastar, aproximar). Sobre ela, **uma ferramenta por vez**: agora s
 
 ```js
 G.MapaUI.ferramenta('marchar', { nome, icone, pode(J), toque(J, x, y, feicoes), arrasta(…), solta(…), camada: 'planos' })
+G.MapaUI.camada('planos', (pena, feicoes, J) => …)   // como a tela desenha a camada dele
+G.MapaUI.ficha((f, J) => …)                          // o que ele acrescenta à ficha de uma coisa
+G.MapaUI.muda('planos')                              // o plano mudou: só essa camada é lida de novo, e a folha não se pinta
 ```
 
 ### 4.4 O que não se faz agora, de propósito
