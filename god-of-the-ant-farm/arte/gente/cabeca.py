@@ -38,12 +38,12 @@ def mestra(mulher=0.):
              queixo_y=m(-99, -92.6), queixo_z=m(78, 72.4), queixo_l=m(22, 9),
              olho_x=32 / m(1, .975), olho_z=m(68.45, 65.95), olho_r=12.4 / m(1, .965), olho_torto=.5, orbita_giro=.30, orbita_l=m(22, 22.5), orbita_a=m(15.5, 15.6), orbita_f=m(15, 12),
              palpebra_giro=.2, palpebra_e=2.0, olho_canto=2.8, olho_inclina=m(.9, 1.5), olho_desigual=.25, prega_some=m(9, 8), prega_corte=.8, canto_i=m(15.6, 16.4), canto_o=m(15.7, 17.9), iris_r=6.0 / m(1, .945), pupila_l=2.3, pupila_a=1.75, pupila_y=1.7, pupila_f=1.8, caruncula=9.3, malar_x=m(43, 41.5), malar_y=m(-19, -16), malar_z=m(62, 62), malar_h=m(1.0, 1.5), malar_arco=m(.6, 1.1), olhar_x=.025, olhar_y=m(.0, .02),
-             ponta_y=m(-38.5, -35.4), ponta_z=m(113., 114.6), ponta_r=m(9.5, 7.7), ponta_l=m(8.4, 6.2), ponta_d=m(4., 3.0), ponta_dr=m(7., 5.6), nariz_sub_y=m(-44.8, -43.2), nariz_sub_z=m(100.1, 95.5), asa_x=m(11.7, 12.1), asa_y=m(-38.6, -37.6), asa_z=m(97, 95.5), asa_e=m(4.8, 4.1), asa_a=m(6.2, 5.7), narina_x=m(7.1, 6.3), narina_z=m(2.6, 2.4), narina_a=m(7, 5.8), narina_giro=.36, narina_e=m(3.1, 2.6), narina_l=m(7.0, 5.7),
+             ponta_y=m(-38.5, -35.4), ponta_z=m(112.5, 114.6), ponta_r=m(9.5, 7.7), ponta_l=m(8.4, 6.2), ponta_d=m(4., 3.0), ponta_dr=m(7., 5.6), nariz_sub_y=m(-44.8, -43.2), nariz_sub_z=m(100.3, 95.5), asa_x=m(11.7, 12.35), asa_y=m(-38.6, -37.6), asa_z=m(97, 95.5), asa_e=m(4.8, 4.1), asa_a=m(6.2, 5.7), narina_x=m(7.1, 6.3), narina_z=m(2.6, 2.4), narina_a=m(7, 5.8), narina_giro=.36, narina_e=m(3.1, 2.6), narina_l=m(7.0, 5.7),
              boca_y=m(-68.2, -67.9), boca_l=m(26.5, 25.3), boca_torta=.4, boca_sobe=m(.6, .7), sulco_mento=m(10, 9.5),
              orelha_t=1., orelha_l=m(1.1, 1.16), orelha_x=m(70, 69), orelha_y=-15, orelha_z=-1, orelha_abre=.42, orelha_tomba=.30, orelha_lobulo=0,
              laringe_y=-130, laringe_z=m(37, 15), fossa_y=m(-177, -180), fossa_z=m(28, 22.5), pescoco_junta=m(9, 10), pele_fina=m(.07, .02),
              gola_y=m(-152, -158), gola_z=-28, gola_l=m(92, 95), gola_a=m(56, 66), gola_f=m(78, 82), pano_e=2.4, peito=m(0, 38), ombro_x=m(124, 110), ombro_y=m(-232, -232), prega_xs=132, prega_ys=-176, prega_x=0, prega_ladeira=6, quebra=0, quebra_x=30, prega_vv=0, toga_h=0, toga_x=66, toga_y=-158, toga_barriga=0, busto_y=m(-300, -296), busto_sobe=m(52, 52),
-             nariz_rol=.05, columela=-1.6, asa_c=m(8.6, 7.6), asa_k=2.0, asa_sulco=m(1.5, 1.0), nariz_desvio=m(.5, -.4), ombros_sobem=m(16, 21), arcada_fz=m(68.5, 65.8), pele_larga=.16, palpebra_borda=m(.5, .38), iris_risco=.42, iris_fundo=.3, giro=0, tomba=0, olhar_l=0, bolsa_torta=0,
+             nariz_rol=.05, columela=m(-3.1, -1.6), asa_c=m(8.6, 7.6), asa_k=2.0, asa_sulco=m(1.5, 1.0), nariz_desvio=m(.5, -.4), ombros_sobem=m(16, 21), arcada_fz=m(68.5, 65.8), pele_larga=.16, palpebra_borda=m(.5, .38), iris_risco=.42, iris_fundo=.3, giro=0, tomba=0, olhar_l=0, bolsa_torta=0,
              torto_x=.9, torto_y=.7, cabelo_junta=.8)
     T = dict(  # y: the front, the back, the half width, where it is widest, how square
         rosto_f={-150: 80, -125: 88, -112: m(91, 87.5), -98: m(93, 89.5), -84: m(91.5, 89), -70: m(94.5, 92.5), -55: m(95, 93.5), -45: 92.5, -30: 87, -15: 84.5, 0: 85, 12: 87, 30: 86, 60: 78, 90: 60},
@@ -54,7 +54,7 @@ def mestra(mulher=0.):
         # z: the lower border of the jaw
         mandibula={-40: -58, -10: -64, 8: m(-74, -72), 25: m(-87, -84), 45: m(-100, -94.5), 65: m(-110.5, -101.5), 80: m(-115, -106), 95: m(-115.5, -107), 120: -112},
         # y: the ridge of the nose, half the width of its back, the slope of its sides
-        nariz_z={-50: 118, -39: m(116, 114.7), -30: m(112.5, 111), -18: m(105, 103), -6: m(96, 93), 4: m(88.5, 86), 12: m(88.5, 85.5), 20: 84, 27: 74, 40: 50},
+        nariz_z={-50: 118, -39: m(114.8, 114.7), -30: m(111.6, 111), -18: m(105, 103), -6: m(96, 93), 4: m(88.5, 86), 12: m(88.5, 85.5), 20: 84, 27: 74, 40: 50},
         nariz_a={-50: 4, -38: m(4.0, 3.2), -31: m(3.2, 2.5), -23: m(2.7, 2.1), -12: m(4.0, 2.9), -3: m(3.1, 2.4), 4: m(2.8, 2.5), 14: 5.5, 26: 12, 40: 16},
         nariz_s={-50: .62, -36: .60, -18: .58, 0: .62, 10: .8, 26: 1.2, 40: 1.4},
         # t = |x| over half the mouth: the line, the two borders, how full each lip is, how deep the cut

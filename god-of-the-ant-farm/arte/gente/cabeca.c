@@ -177,7 +177,7 @@ static F nariz(F x, F y, F z, F d) {
   /* the ball, and the two domes of its cartilage */
   F tip = elip(x, y - yt, z - (zt - P(ponta_r)), P(ponta_l), P(ponta_r) * .92f, P(ponta_r)); tip = smin(tip, len3(X - P(ponta_d), y - yt + .5f, z - (zt - P(ponta_dr) - 1.3f)) - P(ponta_dr), 3); n = smin(n, tip, 6);
   /* what stands between the nostrils: lower than the rims of the wings, bent down to the lip */
-  F ys = P(nariz_sub_y), w = P(asa_x), cl0 = P(columela), zm = (zt + zs) * .5f - 2; F col = smin(cap(X, y, z, .4f, yt - 5.0f, zt - 8.f, .3f, ys - cl0, zm, 3.6f, 2.9f), cap(X, y, z, .3f, ys - cl0, zm, .6f, ys + 1.f, zs - 3.5f, 2.9f, 3.9f), 3); n = smin(n, col, 3.2f);
+  F ys = P(nariz_sub_y), w = P(asa_x), cl0 = P(columela), zm = (zt + zs) * .5f - 2; F col = smin(cap(X, y, z, .4f, yt - 6.6f - cl0, zt - 8.f, .3f, ys - cl0, zm, 3.6f, 2.9f), cap(X, y, z, .3f, ys - cl0, zm, .6f, ys - .2f - .75f * cl0, zs - 3.5f, 2.9f, 3.9f), 3); n = smin(n, col, 3.2f);
   /* the wing: a lobe of its own, leaning on the nose — fullest low, drawn in above —, with a groove over it and behind it, open only toward the tip */
   F ax = X - w, ay = y - P(asa_y), az = z - P(asa_z), c1 = .905f, s1 = .425f, u = ax * c1 + az * s1, v = -ax * s1 + az * c1, A = P(asa_a), C = P(asa_c); ay -= .035f * mx(30 - v * v, 0) - .6f; u += .42f * mx(ay + 3, 0) + .012f * v * v; ay -= .13f * mn(v, 0); C += 2.f * sst(1, -3, v);
   F wing = elip(u, ay, v, P(asa_e), A, C), kw = P(asa_k) + 4.f * sst(-.1f * C, .8f * C, v) + 1.5f * sst(0, -A, ay) + 2.4f * sst(-.1f * A, .8f * A, ay); 
