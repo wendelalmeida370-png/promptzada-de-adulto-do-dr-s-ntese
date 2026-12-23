@@ -503,10 +503,14 @@ def recorte(H, D, w, h, esp, quinas=60, miolo=26, passo_=.0016, verso=True, masc
     z = np.zeros(len(P)); z[len(bor):] = esp / 2 + nd.gaussian_filter(H, 2)[tuple(np.clip(((1 - q[:, 1] / h) * n).astype(int), 0, n - 1) if j == 0 else np.clip(((q[:, 0] / w + .5) * m).astype(int), 0, m - 1) for j in (0, 1))]; z[:len(bor)] = esp * .28; F = Malha(np.concatenate([P, z[:, None]], 1), T, uv=P + [w / 2, 0]); out.append(F)
     if verso: V = F.V * [1, 1, -1]; out.append(Malha(V, T[:, ::-1], uv=F.uv))
     leve = Malha(np.concatenate([o.V for o in out]), np.concatenate([o.F + i * len(P) for i, o in enumerate(out)]), uv=np.concatenate([o.uv for o in out]))
-    if verso:  # (the rim between the two faces, its picture the border's own)
-        R = []
-        for i0, k_ in seg: i = np.arange(k_) + i0; j = np.roll(i, -1); R += [np.stack([i, j, j + len(P)], 1), np.stack([i, j + len(P), i + len(P)], 1)]
-        R = np.concatenate(R); nr = np.cross(leve.V[R[:, 1]] - leve.V[R[:, 0]], leve.V[R[:, 2]] - leve.V[R[:, 0]]); c = leve.V[R].mean(1); fora = at(D, c[:, :2] + nrm(nr)[:, :2] * .002) < at(D, c[:, :2] - nrm(nr)[:, :2] * .002); R = np.where(fora[:, None], R, R[:, ::-1]); leve.F = np.concatenate([leve.F, R])
+    if verso:  # (the rim between the two faces: strips of its own in the picture — it had the border's line, no width at all, and a relief without a frame: black teeth round every leaf, L-2612)
+        Vs, Us, Fs, n0, k0 = [leve.V], [leve.uv], [leve.F], len(leve.V), 0; al_ = esp * .56
+        for i0, k_ in seg:
+            i = np.concatenate([np.arange(k_) + i0, [i0]]); d = np.linalg.norm(np.diff(bor[i], axis=0), axis=1); s_ = np.concatenate([[0], np.cumsum(d)]); np_ = max(1, int(math.ceil(s_[-1] / (w * .45)))); co = np.unique(np.searchsorted(s_, np.linspace(0, s_[-1], np_ + 1)).clip(0, k_))
+            for a, b in zip(co[:-1], co[1:]):
+                q = i[a:b + 1]; m_ = len(q); x = s_[a:b + 1] - s_[a]; Vs += [leve.V[q], leve.V[q + len(P)]]; y0 = h * 1.2 + k0 * al_ * 1.5; Us += [np.stack([x, 0 * x + y0], 1), np.stack([x, 0 * x + y0 + al_], 1)]; e = np.arange(m_ - 1) + n0; R = np.concatenate([np.stack([e, e + 1, e + 1 + m_], 1), np.stack([e, e + 1 + m_, e + m_], 1)]); Vt = np.concatenate(Vs[-2:]); T_ = Vt[R - n0]; nr = np.cross(T_[:, 1] - T_[:, 0], T_[:, 2] - T_[:, 0]); c = T_.mean(1)
+                fora = at(D, c[:, :2] + nrm(nr)[:, :2] * .002) < at(D, c[:, :2] - nrm(nr)[:, :2] * .002); Fs.append(np.where(fora[:, None], R, R[:, ::-1])); n0 += 2 * m_; k0 += 1
+        leve = Malha(np.concatenate(Vs), np.concatenate(Fs), uv=np.concatenate(Us))
     return alta, leve
 
 
@@ -575,9 +579,10 @@ def mecha(C, N, w, alt, onda=.18, fase=0.0, sulcos=2, ponta=.35, n=(30, 13)):
     return grade(C[:, None] + B[:, None] * (S * La * w / 2)[..., None] + N[:, None] * h[..., None])
 
 
-def juba(base, onde, rumo, passo_, L, w, alt, semente=1, mais=.0):
+def juba(base, onde, rumo, passo_, L, w, alt, semente=1, ponta=.35, onda=.17):
     """Locks over a skin: base a mesh, onde(V) → how much hair (0..1), rumo(V) → which way it falls (any vector), a lock every passo_ metres
-    ((V) → metres or a number), L, w, alt its size (numbers or functions of the root). The ones nearer the first root lie over the next. → [Malha]."""
+    ((V) → metres or a number), L, w, alt its size (numbers or functions of the root), ponta how far its
+    point lifts from the skin, onda its S. The ones nearer the first root lie over the next. → [Malha]."""
     from scipy import spatial
     V, Nv = base.V, nrm(base.normais()); val = lambda q, P: q(P) if callable(q) else np.full(len(P), float(q)); rs = np.random.default_rng(semente); idx = np.nonzero(onde(V) > .5)[0]; idx = idx[rs.permutation(len(idx))[:24000]]; pas = val(passo_, V[idx]); tomado = np.zeros(len(idx), bool); kd = spatial.cKDTree(V[idx]); esc = []
     for i in range(len(idx)):
@@ -587,7 +592,7 @@ def juba(base, onde, rumo, passo_, L, w, alt, semente=1, mais=.0):
     for k in range(n):
         _, j = kt.query(P, k=8); nn = nrm(Nv[j].mean(1)); q = V[j].mean(1); P = P - nn * ((P - q) * nn).sum(1, keepdims=True); Cs.append(P.copy()); Ns.append(nn); d = rumo(P); d = nrm(d - nn * (d * nn).sum(1, keepdims=True)); P = P + d * (l / (n - 1))[:, None]
     Cs, Ns = np.stack(Cs, 1), np.stack(Ns, 1); out = []; sg = rs.random(len(P0)) < .5; va = .85 + .3 * rs.random(len(P0)); fa = rs.random(len(P0)) * .6
-    for i in range(len(P0)): out.append(mecha(Cs[i], Ns[i], la[i] * va[i], al[i], onda=(.17 if sg[i] else -.17) * va[i], fase=fa[i] - .3, sulcos=2 if la[i] < .05 else 3))
+    for i in range(len(P0)): out.append(mecha(Cs[i], Ns[i], la[i] * va[i], al[i], onda=(onda if sg[i] else -onda) * va[i], fase=fa[i] - .3, ponta=ponta, sulcos=2 if la[i] < .05 else 3))
     return out
 
 
@@ -677,7 +682,7 @@ def decima(m, tri, uv=True, angulo=66, margem=.004, simetria=False, peso=None, p
     _so_um(o); bpy.ops.object.modifier_apply(modifier='d')
     if uv is True: _abre(o, angulo, margem)
     r = limpa(de_bl(o, bool(uv)), 1e-10); _fora(o)
-    if uv is True: r = _metros(r)
+    if uv is True: r = desdobra(_metros(r))
     return r
 
 
@@ -687,7 +692,22 @@ def _abre(o, angulo, margem):
 
 def abre(m, angulo=66, margem=.004):
     """The uv of a light shape laid by itself, in metres."""
-    o = para_bl(Malha(m.V, m.F), solda=True); _abre(o, angulo, margem); r = de_bl(o); _fora(o); return _metros(r)
+    o = para_bl(Malha(m.V, m.F), solda=True); _abre(o, angulo, margem); r = de_bl(o); _fora(o); return desdobra(_metros(r))
+
+
+def desdobra(r):
+    """An island that folds over itself gives two places of the piece the same points of the picture (a dark cut on a lion's shin, L-2610): the
+    triangles that lie on another of their own island are cut out of it, each to be laid by itself."""
+    T = r.F; k = ilhas(r.uv, T)[T[:, 0]]; B = np.array([(1, 1, 1), (4, 1, 1), (1, 4, 1), (1, 1, 4), (3, 3, .6), (.6, 3, 3), (3, .6, 3)], float); B /= B.sum(1)[:, None]; fora = []
+    for q in np.unique(k):
+        i = np.nonzero(k == q)[0]; t = r.uv[T[i]]; n = len(i)
+        if n < 3: continue
+        a, b, c = t[:, 0], t[:, 1], t[:, 2]; X = np.einsum('pj,ijk->ipk', B, t).reshape(-1, 2); cr = lambda p, o, d: (d[None, :, 0] - o[None, :, 0]) * (p[:, None, 1] - o[None, :, 1]) - (d[None, :, 1] - o[None, :, 1]) * (p[:, None, 0] - o[None, :, 0]); C = np.zeros((n, n), bool)
+        for j in range(0, len(X), 7 * 512): x = X[j:j + 7 * 512]; s1, s2, s3 = cr(x, a, b), cr(x, b, c), cr(x, c, a); C[j // 7:(j + len(x)) // 7] = (((s1 > 0) & (s2 > 0) & (s3 > 0)) | ((s1 < 0) & (s2 < 0) & (s3 < 0))).reshape(-1, 7, n).any(1)
+        C |= C.T; np.fill_diagonal(C, False); ar = np.abs((b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])); ar = ar / ar.max()
+        while C.any(): j = int((C.sum(1) - .5 * ar - 9 * ~C.any(1)).argmax()); fora.append(i[j]); C[j] = False; C[:, j] = False
+    if not fora: return r
+    fora = np.array(fora); v = T[fora].ravel(); n0 = len(r.V); F = T.copy(); F[fora] = n0 + np.arange(len(v)).reshape(-1, 3); mx = r.uv.max(0); uv = np.concatenate([r.uv, r.uv[v] + np.repeat(np.arange(1, len(fora) + 1), 3)[:, None] * (mx - r.uv.min(0) + .01)]); return enxuga(Malha(np.concatenate([r.V, r.V[v]]), F, {q: np.concatenate([x, x[v]]) for q, x in r.A.items()}, uv))
 
 
 def _metros(r):
@@ -712,7 +732,14 @@ class Peca:
     how far out of the light one the high may stand —, id — its number for the painter (tinta.py), sombra False: it casts none in the bake; modelo: whose it is (only the pieces of the same one shade it)."""
     def __init__(self, nome, alta, leve, vezes=None, peso=1.0, gaiola=.02, id=0, angulo=60, inteira=False, sombra=True, lugar=None, longe=None, modelo=''):
         self.nome = nome; self.alta = junta(alta) if isinstance(alta, (list, tuple)) else alta; self.leve = leve if leve.N is not None else fecha_normais(leve, angulo); self.vezes = [np.eye(4)] if vezes is None else [np.asarray(M, float) for M in vezes]
-        self.peso, self.gaiola, self.id, self.inteira, self.sombra, self.lugar, self.longe, self.modelo = peso, gaiola, id, inteira, sombra, lugar, longe, modelo
+        self.peso, self.gaiola, self.id, self.inteira, self.sombra, self.lugar, self.longe, self.modelo = peso, gaiola, id, inteira, sombra, lugar, longe, modelo; self._longe = None
+        T, V, q = self.leve.tri(), self.leve.V, self.leve.uv; a = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1); e1, e2 = q[T[:, 1]] - q[T[:, 0]], q[T[:, 2]] - q[T[:, 0]]; b = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]); k = np.sqrt(b / np.maximum(a, 1e-15)); sem = a[k < .2 * np.median(k)].sum() / a.sum()
+        if sem > .2 or b.sum() == 0: raise ValueError('%s: %.0f %% da pele leve sem lugar na figura (junta de uma forma sem uv? abre() lhe dá uma)' % (nome, 100 * sem))
+
+    def de_longe(self, m):
+        """The far one laid by hand, its points some of the light one's (the same uv, in metres): the packing gives them the same place in the
+        picture — a long moulding keeps its drawing from afar, where a decimation crushes it."""
+        from scipy.spatial import cKDTree; m = m if m.N is not None else fecha_normais(m, 38); d, i = cKDTree(self.leve.uv).query(m.uv); assert d.max() < 1e-6, self.nome; self._longe = (m, i); return self
 
 
 def ilhas(uv, F):
@@ -740,6 +767,11 @@ def _arruma(I, G, W, H, s, gira):
     return out
 
 
+def _estica(V, T, uv):
+    """How much of its picture each triangle takes for its own size."""
+    a = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1); e, g = uv[T[:, 1]] - uv[T[:, 0]], uv[T[:, 2]] - uv[T[:, 0]]; return np.sqrt(np.abs(e[:, 0] * g[:, 1] - e[:, 1] * g[:, 0]) / np.maximum(a, 1e-15))
+
+
 def empacota(pecas, lado, margem=5, area=(0, 0, 1, 1), gira=True):
     """The pieces' uv laid in one square, the density the same in all (times each one's peso); a piece with lugar = (u0, v0, u1, v1) keeps that
     place whole. area: the part of the square the others may take; margem: points between two islands. Returns the density, points a metre."""
@@ -749,7 +781,8 @@ def empacota(pecas, lado, margem=5, area=(0, 0, 1, 1), gira=True):
     if not livres: return 0
     cel = max(2.0, margem / 1.5); G = int(lado / cel); W, H = int((area[2] - area[0]) * G), int((area[3] - area[1]) * G); I = []; onde = []
     for p in livres:
-        T = p.leve.tri(); k = ilhas(p.leve.uv, T); kf = k[T[:, 0]]; o = np.argsort(kf, kind='stable')
+        # (a hard edge splits the points, not the picture: the points of one place and one uv stay in one island, so the far level finds its strips whole)
+        T = p.leve.tri(); w = np.unique(np.concatenate([np.round(p.leve.V / 2e-5), np.round(p.leve.uv * 1e6)], 1).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); k = ilhas(p.leve.uv, w[T])[w]; kf = k[T[:, 0]]; o = np.argsort(kf, kind='stable')
         for q, fs in zip(np.unique(kf), np.split(T[o], np.nonzero(np.diff(kf[o]))[0] + 1)): v = np.nonzero(k == q)[0]; back = np.full(len(k), -1); back[v] = np.arange(len(v)); I.append((p.leve.uv[v] * p.peso, back[fs])); onde.append((p, v))
     ar = sum(np.abs((q[t[:, 1], 0] - q[t[:, 0], 0]) * (q[t[:, 2], 1] - q[t[:, 0], 1]) - (q[t[:, 1], 1] - q[t[:, 0], 1]) * (q[t[:, 2], 0] - q[t[:, 0], 0])).sum() / 2 for q, t in I)
     hi = math.sqrt(W * H / ar); lo = 0; bom = None; s = hi * .82
@@ -762,7 +795,22 @@ def empacota(pecas, lado, margem=5, area=(0, 0, 1, 1), gira=True):
     r, s = bom
     for (uv, _), (p, v), (x, y, g) in zip(I, onde, r):
         q = uv[:, ::-1] * [-1, 1] if g else uv; p.leve.uv[v] = ((q - q.min(0)) * s + 1.5 + [x, y]) / G + [area[0], area[1]]
+    for p in pecas:
+        if getattr(p, '_longe', None):
+            m, i = p._longe; dm = _estica(m.V, m.tri(), m.uv); m.uv = p.leve.uv[i]; p.longe = m; e = _estica(m.V, m.tri(), m.uv) / np.maximum(dm, 1e-9); e = e / np.median(e)
+            if e.max() > 2 or e.min() < .5: raise ValueError('%s: o nível de longe lê a figura esticada (%.2f a %.2f vezes)' % (p.nome, e.min(), e.max()))
     return s / G * lado
+
+
+def poucos(Q, tol):
+    """The points of a line that keep its shape within tol (their numbers): Douglas–Peucker."""
+    k = {0, len(Q) - 1}; fila = [(0, len(Q) - 1)]
+    while fila:
+        a, b = fila.pop()
+        if b - a < 2: continue
+        t = nrm(Q[b] - Q[a]); w = Q[a + 1:b] - Q[a]; d = np.linalg.norm(w - (w @ t)[:, None] * t, axis=1); j = int(d.argmax())
+        if d[j] > tol: k.add(a + 1 + j); fila += [(a, a + 1 + j), (a + 1 + j, b)]
+    return np.array(sorted(k))
 
 
 from forno import grava  # noqa: E402,F401 (the oven: the high onto the light in the atlas — the relief, the place, the masks, the shades: grava(pecas, lado, mascaras, ao, ao_longe, ao_perto))

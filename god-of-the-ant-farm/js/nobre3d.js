@@ -87,7 +87,8 @@
   const uso = new Map(); N.SOLTA = 60000; N.uso = povo => { uso.set(povo, VIDA); };
 
   // ------------------------------ the pictures ------------------------------
-  // (a set: a — its colour, sRGB —, n — its relief, OpenGL's way —, o — AO, roughness, metal in R, G, B, the metal 0 or 255. A metal of a warm
+  // (a set: a — its colour, sRGB —, n — its relief, OpenGL's way —, o — AO, roughness, metal in R, G, B, the metal 0 or 255 — or the
+  // metal in o's alpha, 128 none, 255 metal: D-1214. A metal of a warm
   // colour is the precious one: gold where the people has gold, bronze where only bronze, ochre paint where neither, N.materia; iron stays.
   // On the card they are two, not three: the colour with the metal in its fourth channel, the relief's two with the AO and the roughness —
   // a third of the memory less, two of the sixteen pictures a shader may read less (D-1192). Decoded and scaled off the main thread where the
@@ -139,7 +140,7 @@
   let JUNTA = null;
   function junta(ren, t) {
     if (!JUNTA) { const pars = 'uniform sampler2D tA; uniform sampler2D tN; uniform sampler2D tO; uniform vec4 uTem;\n'; const u = { tA: { value: null }, tN: { value: null }, tO: { value: null }, uTem: { value: new THREE.Vector4() } };
-      JUNTA = { u, a: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); cor = vec4(uTem.x > 0.5 ? texelFetch(tA, p, 0).rgb : vec3(0.8), uTem.z > 0.5 ? texelFetch(tO, p, 0).b : 0.0); }', u),
+      JUNTA = { u, a: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); cor = vec4(uTem.x > 0.5 ? texelFetch(tA, p, 0).rgb : vec3(0.8), uTem.z > 0.5 ? min(texelFetch(tO, p, 0).b, clamp(texelFetch(tO, p, 0).a * 2.008 - 1.008, 0.0, 1.0)) : 0.0); }', u),
         n: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); vec3 n = uTem.y > 0.5 ? normalize(texelFetch(tN, p, 0).xyz * 2.0 - 1.0) : vec3(0.0, 0.0, 1.0); vec2 o = uTem.z > 0.5 ? texelFetch(tO, p, 0).rg : vec2(1.0, 0.7); cor = vec4(n.xy * 0.5 + 0.5, o); }', u) }; }
     const X = t.tx; JUNTA.u.tA.value = X.a || null; JUNTA.u.tN.value = X.n || null; JUNTA.u.tO.value = X.o || null; JUNTA.u.uTem.value.set(X.a ? 1 : 0, X.n ? 1 : 0, X.o ? 1 : 0, 0);
     const alvo = srgb => new THREE.WebGLRenderTarget(t.w, t.h, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: Math.max(4, R3.Q().aniso || 1), colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace });

@@ -6,11 +6,13 @@ outra. A cor vem depois, pintada por máscaras. Nada é baixado, nada é copiado
 
 | arquivo | o que faz |
 |---|---|
-| `forma.py` | a biblioteca de esculpir e de gravar (numpy + Blender como módulo) |
+| `forma.py` | a biblioteca de esculpir (numpy + Blender como módulo) |
+| `forno.py` (e `forno.c`) | o forno: o relevo, as sombras e as máscaras da escultura no modelo leve, com todos os fios da máquina |
+| `atelie.py` | a máquina comum de todo povo: os conjuntos (`@feito`), o rascunho, a gravação guardada, o peso das figuras, o pacote, a linha de comando |
 | `tinta.py` | a `Tela`: as máscaras gravadas viram mármore, bronze, madeira, marfim, ouro, pano, tinta |
 | `ver.py` (e `ver.c`) | a olhada honesta, em segundos: dia, noite, de perto; a mesma conta de luz do jogo, sem navegador |
 | `pacote.py` | o pacote que o jogo lê (V1) |
-| `povos/grego.py` | o conjunto grego, que é o molde dos outros cinco |
+| `povos/grego.py` | o conjunto grego: só as peças dele — o molde das peças dos outros |
 
 A arte plana (molduras, frisos, mosaicos, pinturas) é outra oficina: `LEIA-desenho.md`.
 
@@ -25,9 +27,10 @@ VENV/bin/python arte/nobre/povos/grego.py mais     # chegou outro nobre-grego-N.
 
 (o VENV pede `bpy` 4.x, numpy, scipy, scikit-image, Pillow; o `ver.c` e o `forno.c` se compilam sozinhos com o `gcc`)
 
-**O forno** (`forno.py` e `forno.c`, D-1284) grava o relevo, as sombras e as máscaras sem o Blender: cerca de um minuto um conjunto do tamanho do
-leão numa tela de 2048, segundos uma peça pequena — o Cycles de antes levava de 3 a 15 minutos. A prova dele: `VENV/bin/python arte/nobre/forno.py`.
-Pintar de novo uma gravação que já existe (`tinta`) leva de 20 a 45 s numa tela de 1024 e cerca de 90 s no trono (2048).
+**O forno** (`forno.py` e `forno.c`, D-1284) grava o relevo, as sombras e as máscaras sem o Blender — o Cycles de antes levava de 3 a 15 minutos. A
+prova dele: `VENV/bin/python arte/nobre/forno.py`. **Quanto demora** (com a máquina meio ocupada, três fios): um conjunto de móveis ou de bronzes, cerca de um minuto — metade a esculpir, 10 s de relevo,
+20 s de sombras, o resto a pintar —; o leão, dois minutos (as mechas da juba); o trono em 2048, três a quatro minutos e 2 GB. Pintar de novo (`tinta`):
+de dez segundos a um minuto. O pacote inteiro, um minuto. Os trabalhos grandes vão pela fila da máquina (`qa/navegador.sh comando…`).
 
 ## Um modelo, passo a passo
 
@@ -49,7 +52,20 @@ Pintar de novo uma gravação que já existe (`tinta`) leva de 20 a 45 s numa te
    `T.gasta` (as quinas lustradas), e o ouro por último; `T.fim()` devolve a cor, o relevo e o ORM. O metal sai 0 ou 1.
 6. **`guarda(conjunto, figuras, modelos)`** no rascunho — `lods(peças)` faz o nível de longe — e, na hora, `pacote`.
 
-Um povo novo: um `povos/<povo>.py` com as suas cores, as suas `_nome`/`nome` marcadas com `@feito`, e o fim do arquivo igual ao do grego.
+**Um povo novo** não copia nada: um `povos/<povo>.py` com as suas cores e as suas `_nome`/`nome`, e a máquina do `atelie.py`:
+
+```python
+from atelie import Atelie
+A = Atelie('nordico', herois=('trono',), Q=dict(trono=dict(a=60, n=58)))   # herois: os conjuntos que só o Ultra lê inteiros; Q: a qualidade de um conjunto
+feito, assado, guarda = A.feito, A.assado, A.guarda
+
+@feito
+def trono(tam=2048):
+    p, m, dens = assado('trono', lambda: _trono(tam))      # esculpe e grava (com `tinta` na linha de comando, lê a gravação guardada)
+    T = t.Tela(m, dens); …; guarda('trono', dict(trono=dict(t=T.fim())), {'trono': dict(lods=f.lods(p), anc=…)})
+
+if __name__ == '__main__': A.main()
+```
 
 ## Olhar
 
@@ -68,7 +84,16 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 - **O relevo falha em riscas:** a gaiola é menor que o relevo, ou o leve corta para dentro da curva. Mais lados, ou gaiola maior — mas a gaiola que
   alcança a peça do lado grava a do lado.
 - **Contorno que se fecha sozinho num recorte:** o triângulo passava por cima do vão; a costura (`_costura`) parte a borda até nenhum cruzar.
-- **A máquina mata a gravação de 2048:** a figura inteira em dobro não cabe na memória; acima de 1024 grava-se no tamanho certo, com mais amostras.
+- **Um desenho comprido fica borrado:** uma cornija de quatro metros inteira na tela leva os pontos de tudo. Grave **um comprimento** (uma repetição do desenho) e
+  ponha-o ponta a ponta nas `vezes` — as quinas são outra peça (`volta(…, retas=…)`). Uma veia, uma mancha ou uma sombra que só está num deles vira escada: pinte-o sem veias.
+- **De longe o desenho some:** o `lods` corta triângulos e a dobra da figura vai junto. Uma peça de linhas compridas leva o seu nível de longe feito à mão, com
+  pontos do próprio leve: `volta(…, tol=…)` e `Peca.de_longe(m)`.
+- **O ouro sai metade tinta:** o metal é 0 ou 1; uma figura de metal com metade do lado mistura os dois na borda (D-1214). O `atelie.py` guarda-o inteiro, no alfa da `o`; só a
+  sombra e o polimento vão com metade do lado.
+- **Um corte escuro no meio de uma forma lisa:** a ilha do uv dobrou-se sobre si mesma e dois lugares da peça leem os mesmos pontos. O `decima` e o `abre`
+  recortam sozinhos os triângulos que caem uns sobre os outros (`desdobra`, L-2610).
+- **Um ponto claro entre o ouro e a tinta:** a tinta parava antes da borda do ouro, e a pedra aparecia no meio. A tinta passa por baixo: `T.sob(tinta, ouro)` (L-2611).
+- **Asa, folha e pena grossas ou rasgadas:** o `leve_de` não segura uma chapa fina. Desenhe a frente (`asa_plana` no `grego.py`) e corte-a pelo contorno das pontas (`recorte(…, verso=True)`).
 - **Nada de sorteio solto:** só `np.random.default_rng(semente)` (o `guard.js`, regra 708). A mesma receita dá o mesmo pacote.
 - **As ordens dos triângulos contam:** a face vista é a anti-horária; depois de espelhar, `f.ESPELHO` nas `vezes` já vira a face sozinho.
 
@@ -76,11 +101,11 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 
 | modelo | o que é | triângulos |
 |---|---|---|
-| `coluna-base` `coluna-fuste` `coluna-capitel` | a jônica: a base ática com a trança dourada, vinte e quatro caneluras, a gola de palmetas, as volutas | 8,4 mil |
+| `coluna-base` `coluna-fuste` `coluna-capitel` | a jônica: a base ática com a trança dourada, vinte e quatro caneluras, a gola de palmetas, as volutas | 8,9 mil |
 | `trono` | ébano, marfim e ouro: os cavalos do mar no encosto, as vitórias sobre os montantes, as esfinges sob os braços | ≤ 20 mil |
-| `estatua` | o leão sentado, com a juba dourada, no pedestal da onda | 9,4 mil |
+| `estatua` | o leão sentado, a juba em três camadas de mechas douradas até o peito e as costas, no pedestal da onda | 12 mil |
 | `edicula` | a frente de templo atrás do trono, com o campo da pintura (`anc.campo`) e o sol de dezesseis raios | ≤ 6 mil |
-| `braseiro` `lampadario` | a trípode dos grifos; o candelabro da hera, com três bicos | ≈ 5 mil |
+| `braseiro` `lampadario` | a trípode dos grifos; o candelabro da hera, com três bicos | ≤ 6 mil |
 | `mesa-conselho` `cadeira-alta` `banco-corte` `escabelo` | a mesa dos seis leões e os assentos da corte | 2 a 5,5 mil |
 
 ## O egípcio — «a noite de estrelas sobre o papiro»
@@ -89,4 +114,4 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 
 ## O peso do pacote
 
-O pacote inteiro de um povo tem um teto (`TOTAL` no `pacote.py`), e a escultura divide-o com a arte plana e a fachada. As figuras no peso de sempre passam dele: no `grego.py`, `leva` tira do relevo o grão menor que um ponto e guarda a sombra, o polimento e o metal com metade do detalhe (em WebP), e `Q` diz a qualidade de cada jogo — um relevo de fios finos (a juba) pede mais. Mexeu num número: `grego.py pacote`, `pacote.py confere grego`, e olhe a peça de perto antes de guardar.
+O pacote inteiro de um povo tem um teto (`TOTAL` no `pacote.py`), e a escultura divide-o com a arte plana e a fachada. As figuras no peso de sempre passam dele: no `atelie.py`, `leva` tira do relevo o grão menor que um ponto e guarda a sombra e o polimento com metade do detalhe (em WebP) — o metal, inteiro, no alfa da mesma figura, e `Q` diz a qualidade de cada jogo — um relevo de fios finos (a juba) pede mais. Mexeu num número: `grego.py pacote`, `pacote.py confere grego`, e olhe a peça de perto antes de guardar.
