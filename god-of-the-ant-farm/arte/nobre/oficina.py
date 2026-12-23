@@ -59,14 +59,14 @@ class Oficina:
     """The bench of one people. pedra, veio, nuvem: its marble (or lime, or wood) under the mouldings; fundo: the colour behind the ornament;
     ouro, aspero: its leaf of gold; volta: the length of a strip of moulding, in metres; mostra: masks may be shown on."""
     def __init__(o, povo, pedra='#e9e3d8', veio='#9a958e', nuvem='#ddd3c2', fundo='#1c3d72', ouro='#f0c674', aspero=.33, volta=5.4, poeira=(.5, .2)):
-        o.povo, o.pedra_, o.veio, o.nuvem, o.fundo, o.cor_ouro, o.aspero, o.volta, o.poeira = povo, pedra, veio, nuvem, fundo, ouro, aspero, volta, poeira; o.dir = os.environ.get('NOBRE_RASCUNHO') or os.path.join(tempfile.gettempdir(), 'nobre-' + povo)
+        o.povo, o.pedra_, o.veio, o.nuvem, o.fundo, o.cor_ouro, o.aspero, o.volta, o.poeira = povo, pedra, veio, nuvem, fundo, ouro, aspero, volta, poeira; o.dir = os.environ.get('NOBRE_RASCUNHO') or os.path.join(tempfile.gettempdir(), 'nobre-' + povo); o.colunas = 2048
 
     # ---- the ground of a strip, and its gold
     def pedra(o, F, seed=1, forca=.42, cor=None, passo=.7):
         """The people's stone over the whole sheet: faint veins, a warm cloud."""
         c, r = marmore(F.ny // F.ss, F.nx // F.ss, F.px / F.ss, cor=cor or o.pedra_, veio=o.veio, nuvem=o.nuvem, seed=seed, passo=passo, forca=forca, asp=.42, larg=.012, inclina=0); F.c = np.repeat(np.repeat(c, F.ss, 0), F.ss, 1); F.r = np.repeat(np.repeat(r, F.ss, 0), F.ss, 1); return F
 
-    def tira(o, h, seed, ppm, L=None): F = Folha(L or o.volta, h, ppm, 2, seed=seed, W=2048); return o.pedra(F, seed)
+    def tira(o, h, seed, ppm, L=None): F = Folha(L or o.volta, h, ppm, 2, seed=seed, W=o.colunas); return o.pedra(F, seed)
     def ouro(o, F, m, k=1.): return F.pinta(m, o.cor_ouro, k, o.aspero, 1)
     def acaba(o, F, po=None, qu=None): F.mao(.0003, .02); F.gasta(k_po=o.poeira[0] if po is None else po, k_qu=o.poeira[1] if qu is None else qu); return F
 
