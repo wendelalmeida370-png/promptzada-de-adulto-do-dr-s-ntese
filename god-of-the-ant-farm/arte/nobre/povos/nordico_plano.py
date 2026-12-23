@@ -338,7 +338,7 @@ def samambaia(F, x, y, k, g=0., cor='#6f8450', base=.004, alto=.010):
 import figura as fg, gente as ge
 from relevo import figuras
 from afresco import Quadro
-LA = dict(ground=C['la'], preto='#2a2422', azul='#35557a', claro='#6f8fa8', vermelho='#a03a28', rosa='#c0694c', amarelo='#cf9a36', palha='#e3c37e', verde='#4d6b45', limo='#8a9a5c', branco='#ece2cc', marrom='#6b452b', mel='#a8733f', cinza='#8d8a84', ferro='#aeb0ac', pele='#dcb08a')
+LA = dict(ground='#b8a482', preto='#2a2422', azul='#35557a', claro='#6f8fa8', vermelho='#a03a28', rosa='#c0694c', amarelo='#cf9a36', palha='#e3c37e', verde='#4d6b45', limo='#8a9a5c', branco='#ece2cc', marrom='#6b452b', mel='#a8733f', cinza='#8d8a84', ferro='#aeb0ac', pele='#dcb08a')
 _t = lambda a, b, c: (LA.get(a, a), LA.get(b, b), LA.get(c, c))
 PELOS = dict(baio=_t('#b97a45', '#96562e', '#6a3a20'), preto=_t('#5a5a66', '#3a3942', '#232127'), tordo=_t('#d8d2c2', '#b3aea2', '#827d74'), amarelo=_t('#e8c67c', '#cf9a4a', '#96672c'), azul=_t('#7f9db2', '#4f7291', '#304d6b'), castanho=_t('#94552f', '#713a20', '#4a2414'), branco=_t('#f4ecd9', '#dccfb4', '#a89a80'))
 PANOS = dict(vermelho=_t('#bd5038', '#99321f', '#661f16'), azul=_t('#5f83a3', '#35557a', '#20364f'), amarelo=_t('#e6b957', '#c78f30', '#8b601e'), verde=_t('#7f9560', '#4f6b41', '#304429'), branco=_t('#f2e8d2', '#d5c7a9', '#9a8b70'), marrom=_t('#8f6340', '#6b452b', '#432a1b'), cinza=_t('#a9a59b', '#7f7b74', '#55524e'))
@@ -465,12 +465,12 @@ def corvo_la(T, x, y, k, vira=False, voa=False, asa=0.):
 def fera(T, nome, x, chao, e, vira, tons, pedido, dirr, relevo=2.2):
     """One of the game's own beasts, posed, given to the weaver in three tones."""
     from relevo import subdivide, raster, achata
-    B = figuras([dict(id='b', bicho=nome, **pedido)], '%s-%s%d' % (dirr, nome, int(x * 100)))['b']; _, P, F_, _ = B.tudo()[0]; P, F_ = subdivide(P, F_, 1); Q = np.stack([P[:, 2] * (-1 if vira else 1), P[:, 1], -P[:, 0]], 1); px = T.F.px * e; x0, y0 = Q[:, 0].min() - .03, Q[:, 1].min(); D_, _ = raster(Q, F_, int((Q[:, 0].max() - x0 + .03) * px), int((Q[:, 1].max() - y0 + .02) * px), px, x0, y0); h, m = achata(D_, px); T.Q.por(fg.Peca(h, m, {'corpo': m}, x0, y0, px), x, chao - y0 * e, e, {'*': tons}, linha=LA['preto'], larg=.0065, macio=.007, degraus=(.36, .72), relevo=relevo)
+    B = figuras([dict(id='b', bicho=nome, **pedido)], '%s-%s%d' % (dirr, nome, int(x * 100)))['b']; _, P, F_, _ = B.tudo()[0]; P, F_ = subdivide(P, F_, 1); Q = np.stack([P[:, 2] * (-1 if vira else 1), P[:, 1], -P[:, 0]], 1); px = T.F.px * e; x0, y0 = Q[:, 0].min() - .03, Q[:, 1].min(); D_, _ = raster(Q, F_, int((Q[:, 0].max() - x0 + .03) * px), int((Q[:, 1].max() - y0 + .02) * px), px, x0, y0); h, m = achata(D_, px); T.Q.por(fg.Peca(h, m, {'corpo': m}, x0, y0, px), x, chao - y0 * e, e, {'*': tons}, linha=LA['preto'], larg=.0095, macio=.007, degraus=(.36, .72), relevo=relevo)
 
 
 def montada(T, x, chao, e, cav, vira=False):
     """A horse of clay given to the weaver. → its clay and where a point of it stands."""
-    k = dict(cav); pelo = k.pop('pelo'); cr = k.pop('juba', '#e3c37e'); B = fg.cavalo(**k); P = fg.molda(B, T.F.px * e); s = -1 if vira else 1; T.Q.por(P, x, chao, e, {'crina': (cr,) * 3, 'cauda': (cr,) * 3, 'casco': LA['preto'], 'olho': LA['preto'], '*': PELOS[pelo]}, linha=LA['preto'], larg=.0065, macio=.007, degraus=(.36, .72), vira=vira, relevo=2.); g = lambda n: np.array([x + s * B.pontos[n][0] * e, chao + B.pontos[n][1] * e]); return B, g
+    k = dict(cav); pelo = k.pop('pelo'); cr = k.pop('juba', '#e3c37e'); B = fg.cavalo(**k); P = fg.molda(B, T.F.px * e); s = -1 if vira else 1; T.Q.por(P, x, chao, e, {'crina': (cr,) * 3, 'cauda': (cr,) * 3, 'casco': LA['preto'], 'olho': LA['preto'], '*': PELOS[pelo]}, linha=LA['preto'], larg=.0095, macio=.007, degraus=(.36, .72), vira=vira, relevo=2.); g = lambda n: np.array([x + s * B.pontos[n][0] * e, chao + B.pontos[n][1] * e]); return B, g
 
 
 def arreio(T, g, mao=None, cor='vermelho'):
@@ -495,7 +495,7 @@ def cena(T, itens, dirr):
         a, b, c = CABELOS[p['cabelo']]; pele = _t('#ecc8a2', '#d3a37c', '#9c6a4a'); veste = [('tunica', dict(ate=p['saia'], manga=.97, seed=i + 3, solta=.4))] if not p['fem'] else [('peplo', dict(seed=i + 2, manga=.95))]
         if p['capa']: veste.append(('capa', dict(vento=p['pose'].get('_v', .30), comp=.62, seed=i + 4, largo=.34, onda=.05)))
         cores = {'corpo': PANOS[p['calca']] if not p['fem'] else PANOS['branco'], 'tunica': PANOS[p['cor']], 'dobrado': PANOS[p['manto'] or p['cor']], 'capa': PANOS[p['capa'] or 'azul'], 'cinto': LA['preto'], '*': PANOS[p['cor']]}; cc = dict(pele=pele[0], dedo=pele[0], sombra=pele[1], corado=pele[1], orelha=pele[1], cabelo=a, cacho=a, barba=a, mecha=b, claro=c, fita=LA['vermelho'], veu=LA['branco'], olho=LA['branco'], iris=LA['preto'], linha='#5b3020', labio='#8d3f2c')
-        por = dict(linha=LA['preto'], larg=.0065, macio=.007, degraus=(.36, .72), relevo=2.); x, chao = p['x'], CHAO + p.get('sobe', 0)
+        por = dict(linha=LA['preto'], larg=.0095, macio=.007, degraus=(.36, .72), relevo=2.); x, chao = p['x'], CHAO + p.get('sobe', 0)
         if q[0] == 'cav':
             B, g = montada(T, q[1], chao, .285, q[2], vira); sx, sy = g('sela'); T.via(mo.curva(np.array([(-.064, .010), (.0, .018), (.064, .008), (.074, -.088), (.0, -.104), (-.070, -.084)]) + [sx, sy - .005], 6, True), p.get('manta', 'azul')); x = sx - s * .004; Vt, J = ge.vulto(Fs[str(i)], T.F.px * e, veste, (0, 0), 0., 1., 'lado', vira, punhos='ED'); y = sy + .006; pt = lambda n: np.array([x + J[n][0] * e, y + J[n][1] * e])
         else: Vt, J = ge.vulto(Fs[str(i)], T.F.px * e, veste, (0, 0), 0., 1., p['vista'], vira, punhos='ED'); y = chao - Vt.y0 * e - .02 * e; pt = lambda n: np.array([x + J[n][0] * e, y + J[n][1] * e]); g = None
@@ -517,7 +517,7 @@ def cena(T, itens, dirr):
         elif g is not None: arreio(T, g, pt('punhoE')); punho('E', .3)
         else: punho('E', .5)
         if g is not None and p['esc']: arreio(T, g, m)
-        cx, cy, cg, _ = J['cab']; nk = pt('pescoco'); T.fio([nk + [-s * .004, -.020], [x + cx * e - s * .012 * e / .3, y + cy * e - .012]], np.array([.135, .105]) * e, pele[1], 'preto', .004); T.Q.desenha(ge.poe_camadas(ge.cabeca(**dict(dict(cabelo='longo', seed=i + 1), **p['cab'])), x + cx * e, y + cy * e, cg, e * 1.24, vira), cc, k=e * 1.1, linha=LA['preto'], larg=.014)
+        cx, cy, cg, _ = J['cab']; nk = pt('pescoco'); T.fio([nk + [-s * .004, -.020], [x + cx * e - s * .012 * e / .3, y + cy * e - .012]], np.array([.135, .105]) * e, pele[1], 'preto', .004); T.Q.desenha(ge.poe_camadas(ge.cabeca(**dict(dict(cabelo='longo', seed=i + 1), **p['cab'])), x + cx * e, y + cy * e, cg, e * 1.24, vira), cc, k=e * 1.1, linha=LA['preto'], larg=.020)
         if p['elmo']: elmo_(T, x + cx * e, y + cy * e, cg, e * 1.24, vira)
 
 
@@ -585,9 +585,9 @@ def viagem(linhas):
     for x, y, r_, a, b in ((1.98, .69, .036, 'azul', 'amarelo'), (6.02, .70, .036, 'vermelho', 'amarelo'), (1.50, .70, .030, 'vermelho', 'palha'), (7.13, .73, .028, 'azul', 'palha'), (7.70, .70, .032, 'vermelho', 'amarelo')): estrela(T, x, y, r_, a, b)
     pinheiro(T, 6.50, .44); pinheiro(T, 7.86, .40)
     cena(T, [('pe', heroi(1.42, 0, .285, 'idle', fem=1, vira=False, cor='vermelho', capa=None, cabelo='louro', cab=dict(cabelo='trancas', veu=False), arma='corno', pose=PORTA)), ('pe', heroi(1.62, 0, .190, 'idle', cor='amarelo', cabelo='louro', cab=dict(cabelo='curto', crianca=True), pose=dict(shRp=-2.2, elR=.6), arma='-')),
-        ('pe', heroi(2.12, 0, .295, 'walk', cor='verde', capa='vermelho', cabelo='grisalho', cab=dict(barba=1.), arma='lanca', pose=MARCHA, t=.35, sp=1.2)),
+        ('pe', heroi(2.12, 0, .295, 'walk', cor='verde', cabelo='grisalho', cab=dict(barba=1.), arma='lanca', pose=MARCHA, t=.35, sp=1.2)),
         ('pe', heroi(5.62, 0, .295, 'walk', cor='amarelo', cabelo='ruivo', cab=dict(barba=.6), arma='trompa', pose=dict(shRp=-1.5, elR=1.6, shLp=-.3, elL=.5), t=.1, sp=1.2)), ('pe', heroi(5.92, 0, .295, 'walk', cor='azul', elmo=True, cabelo='castanho', cab=dict(barba=.8), arma='machado', esc=('vermelho', 'branco', 1), pose=MARCHA, t=.6, sp=1.4)), ('pe', heroi(6.24, 0, .295, 'walk', cor='vermelho', elmo=True, cabelo='louro', cab=dict(barba=.5), arma='espada', esc=('amarelo', 'preto', 0), pose=MARCHA, t=.3, sp=1.4)),
-        ('cav', 7.42, dict(passo='trote', seed=4, pelo='preto', juba='#8d8a84', cauda=.3), heroi(0, 0, .228, 'idle', cor='branco', capa='azul', elmo=True, cabelo='grisalho', cab=dict(barba=1.), arma='estandarte', pose=SENTA)), ('cav', 6.86, dict(passo='passo', seed=9, pelo='baio', juba='#e3c37e', cauda=.25), heroi(0, 0, .228, 'idle', cor='verde', elmo=True, cabelo='ruivo', cab=dict(barba=.7), arma='lanca', esc=('azul', 'palha', 2), pose=SENTA))], d)
+        ('cav', 7.42, dict(passo='trote', seed=4, pelo='preto', juba='#8d8a84', cauda=.3), heroi(0, 0, .228, 'idle', cor='branco', elmo=True, cabelo='grisalho', cab=dict(barba=1.), arma='estandarte', pose=SENTA)), ('cav', 6.86, dict(passo='passo', seed=9, pelo='baio', juba='#e3c37e', cauda=.25), heroi(0, 0, .228, 'idle', cor='verde', elmo=True, cabelo='ruivo', cab=dict(barba=.7), arma='lanca', esc=('azul', 'palha', 2), pose=SENTA))], d)
     relva(T, VAOS[T.F.seed]); orla(T, ALTURA); return tece_la(T).assa(ao=.5, raios=(.004, .012))
 
 
@@ -600,19 +600,19 @@ def grande_arvore(linhas):
     for x, y, r_, a, b in ((.27, .735, .030, 'vermelho', 'amarelo'), (1.52, .70, .034, 'azul', 'palha'), (2.92, .70, .032, 'vermelho', 'palha'), (5.02, .70, .034, 'azul', 'amarelo'), (5.98, .69, .036, 'vermelho', 'amarelo'), (6.68, .71, .030, 'azul', 'palha')): estrela(T, x, y, r_, a, b)
     # the wagon: a carved body on two wheels, the driver in it
     P = lambda p: np.asarray(p, float) + [2.42, CHAO]
-    cena(T, [('pe', heroi(2.40, 0, .270, 'idle', fem=1, cor='azul', capa='vermelho', cabelo='louro', cab=dict(cabelo='trancas'), pose=PORTA) | dict(sobe=.110))], d + '-carro')
+    cena(T, [('pe', heroi(2.40, 0, .270, 'idle', fem=1, cor='azul', cabelo='louro', cab=dict(cabelo='trancas'), pose=PORTA) | dict(sobe=.110))], d + '-carro')
     T.via(P(np.vstack([mo.curva(np.array([(-.24, .27), (-.19, .16), (0, .125), (.19, .16), (.24, .27)]), 8), mo.curva(np.array([(.20, .245), (0, .225), (-.20, .245)]), 6)])), 'mel'); [T.fio(P(mo.curva(np.array([(-.215 + .02 * j, .215 - .034 * j), (0, .195 - .034 * j), (.215 - .02 * j, .215 - .034 * j)]), 8)), .006, 'preto') for j in range(2)]
     for x_ in (-.135, .135):
         T.F.pinta(T.F.mascara(lambda c, p: c.drawCircle(2.42 + x_, CHAO + .092, .080, mo.traca(p, .030))), LA['preto']); T.F.pinta(T.F.mascara(lambda c, p: c.drawCircle(2.42 + x_, CHAO + .092, .080, mo.traca(p, .018))), LA['amarelo']); [T.fio([(2.42 + x_ + .015 * cos(g), CHAO + .092 + .015 * sin(g)), (2.42 + x_ + .073 * cos(g), CHAO + .092 + .073 * sin(g))], .011, 'vermelho', 'preto', .003) for g in np.arange(8) * pi / 4 + .2]; T.disco(2.42 + x_, CHAO + .092, .020, 'amarelo')
     T.fio(P([(.22, .19), (.44, .24), (.60, .33)]), .012, 'marrom', 'preto')
     # the high seat
     X = 7.52; T.via([(X + .13, CHAO), (X + .13, CHAO + .47), (X + .095, CHAO + .47), (X + .095, CHAO + .215), (X - .10, CHAO + .215), (X - .10, CHAO)], 'mel'); T.fio([(X + .1125, CHAO), (X + .1125, CHAO + .49)], .032, 'vermelho', 'preto'); bicho(T, X + .1125, CHAO + .495, .75, .10, False, 'amarelo'); [T.disco(X - .055 + .060 * j, CHAO + .118, .020, 'amarelo') for j in range(3)]; T.via([(X - .26, CHAO - .004), (X - .26, CHAO + .035), (X + .15, CHAO + .035), (X + .15, CHAO - .004)], 'marrom')
-    cena(T, [('fera', 'boar', 1.50, .30, False, _t('#7a5a44', '#523a2c', '#2f211a'), dict(passo='trot', fase=.15, boca=.5)), ('fera', 'cao', 1.02, .38, False, _t('#9a958a', '#6d6961', '#45423d'), dict(passo='gallop', fase=.55, boca=.6)), ('cav', .56, dict(passo='canter', seed=11, pelo='amarelo', juba='#f0e4c8', cauda=.35), heroi(0, 0, .228, 'idle', cor='vermelho', capa='verde', cabelo='ruivo', cab=dict(barba=.6), arma='lanca', pose=SENTA) | dict(manta='vermelho')),
+    cena(T, [('fera', 'boar', 1.50, .30, False, _t('#7a5a44', '#523a2c', '#2f211a'), dict(passo='trot', fase=.15, boca=.5)), ('fera', 'cao', 1.02, .38, False, _t('#9a958a', '#6d6961', '#45423d'), dict(passo='gallop', fase=.55, boca=.6)), ('cav', .56, dict(passo='canter', seed=11, pelo='amarelo', juba='#f0e4c8', cauda=.35), heroi(0, 0, .228, 'idle', cor='vermelho', cabelo='ruivo', cab=dict(barba=.6), arma='lanca', pose=SENTA) | dict(manta='vermelho')),
         ('solto', 3.00, dict(passo='passo', seed=5, pelo='azul', juba='#ece2cc', cauda=.25), (2.565, .675)),
         ('fera', 'deer', 3.56, .25, False, _t('#c98a52', '#a2602f', '#6d3c1d'), dict(passo='stand', olha=0)), ('fera', 'deer', 4.50, .25, True, _t('#e0b06a', '#b97a3a', '#7c4e24'), dict(passo='walk', fase=.3)),
         ('pe', heroi(5.28, 0, .295, 'walk', cor='vermelho', elmo=True, cabelo='louro', cab=dict(barba=.6), arma='espada', esc=('branco', 'vermelho', 1), pose=dict(MARCHA, shRp=-1.45, elR=.75), t=.3, sp=1.4)), ('pe', heroi(5.72, 0, .295, 'walk', vira=True, cor='azul', elmo=True, cabelo='castanho', cab=dict(barba=1.), arma='machado', esc=('amarelo', 'preto', 0), pose=dict(MARCHA, shRp=-1.30, elR=.8), t=.7, sp=1.4)),
-        ('pe', heroi(6.34, 0, .285, 'idle', cor='verde', capa='amarelo', cabelo='grisalho', cab=dict(barba=1.2), arma='harpa', pose=dict(shRp=-.8, elR=1.5, shLp=-.7, elL=1.3))), ('pe', heroi(6.92, 0, .285, 'idle', fem=1, cor='amarelo', manto=None, capa='azul', cabelo='louro', cab=dict(cabelo='trancas', fita=1), arma='corno', pose=PORTA)),
-        ('pe', heroi(7.46, 0, .300, 'idle', vira=True, cor='azul', capa='vermelho', cabelo='grisalho', cab=dict(barba=1.2, fita=1), arma='lanca', pose=dict(hipL=-1.45, hipR=-1.45, knL=1.5, knR=1.5, shRp=-1.1, elR=1.0, shLp=-.5, elL=.9)) | dict(sobe=.045))], d)
+        ('pe', heroi(6.34, 0, .285, 'idle', cor='verde', cabelo='grisalho', cab=dict(barba=1.2), arma='harpa', pose=dict(shRp=-.8, elR=1.5, shLp=-.7, elL=1.3))), ('pe', heroi(6.92, 0, .285, 'idle', fem=1, cor='amarelo', manto=None, cabelo='louro', cab=dict(cabelo='trancas', fita=1), arma='corno', pose=PORTA)),
+        ('pe', heroi(7.46, 0, .300, 'idle', vira=True, cor='azul', cabelo='grisalho', cab=dict(barba=1.2, fita=1), arma='lanca', pose=dict(hipL=-1.45, hipR=-1.45, knL=1.5, knR=1.5, shRp=-1.1, elR=1.0, shLp=-.5, elL=.9)) | dict(sobe=.045))], d)
     relva(T, VAOS[T.F.seed]); orla(T, ALTURA); return tece_la(T).assa(ao=.5, raios=(.004, .012))
 
 
