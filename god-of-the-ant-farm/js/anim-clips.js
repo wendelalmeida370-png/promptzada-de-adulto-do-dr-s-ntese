@@ -22,7 +22,7 @@
   const D2R = Math.PI / 180;
   // the joints a clip may key, in the pose's own units: the angles in radians (keyed in degrees, `deg: true`, the default),
   // the rest as they are (metres, fractions of the hips' height, weights)
-  const LINEAR = new Set(['bob', 'crouch', 'shift', 'breath', 'grip', 'gripL', 'talk', 'chew', 'morsel', 'morselL', 'holdW', 'lie', 'prone', 'tool', 'cloth', 'clothS', 'offW', 'reachW']);
+  const LINEAR = new Set(['bob', 'crouch', 'shift', 'breath', 'grip', 'gripL', 'talk', 'chew', 'morsel', 'morselL', 'holdW', 'lie', 'prone', 'tool', 'cloth', 'clothS', 'offW', 'reachW', 'mao', 'maoL']);
   // the masks: which joints a clip moves (the others are the base's)
   // (morsel: the mouthful in the fingers of the hand — 0 none, 1 there —, drawn only where the hands hold the food the world served)
   const ARM_L = ['shLp', 'shLr', 'shLy', 'elL', 'gripL', 'wristL', 'morselL'], ARM_R = ['shRp', 'shRr', 'shRy', 'elR', 'grip', 'wrist', 'morsel'];
@@ -44,6 +44,15 @@
   Anim.clip = function (id, def) {
     if (!id || !def || !def.keys) { Anim.clipErr.push(`clipe ${id}: sem chaves`); return null; }
     if (CLIPS[id]) { Anim.clipErr.push(`clipe ${id}: já existe`); return CLIPS[id]; }
+    const c = amostra(id, def); CLIPS[id] = c; c.acts = Array.isArray(def.acts) ? def.acts.slice() : null; if (c.acts && Anim.CLIP_OF) bindActs(c);
+    // (takes: the acts a newer gesture of the same work takes over from the clip that showed them — the felling stroke of the
+    // trades, 20g: the world's woodcutter and the body swing the same axe; said with the clip, never an error — D-428)
+    c.takes = Array.isArray(def.takes) ? def.takes.slice() : null; if (c.takes && Anim.CLIP_OF) for (const a of c.takes) Anim.CLIP_OF[a] = id;
+    return c;
+  };
+  // (a definition sampled, in no registry. A channel out of its mask is kept and not played: the optional ones of the new body's clips — the
+  // hands' holds, the forearms' turn, the shoulders' shrug: js/tradutor.js's OPC, contract 4.7 — say nothing to today's)
+  function amostra(id, def) {
     const deg = def.deg !== false, loop = def.loop !== false;
     const c = { id, dur: def.dur > 0 ? def.dur : 1, loop, mask: Array.isArray(def.mask) ? new Set(def.mask) : MASK[def.mask || 'full'] || MASK.full,
       feet: def.feet || 'plant', bin: def.in >= 0 ? def.in : 0.22, bout: def.out >= 0 ? def.out : 0.28, events: Object.assign({ contact: 0.5 }, def.events || {}),
@@ -57,12 +66,9 @@
       c.ch.push(j); c.tab.push(sample(pts, loop));
     }
     for (const e in c.events) if (!(c.events[e] >= 0 && c.events[e] <= 1)) Anim.clipErr.push(`clipe ${id}: o evento ${e} fora de 0..1`);
-    CLIPS[id] = c; c.acts = Array.isArray(def.acts) ? def.acts.slice() : null; if (c.acts && Anim.CLIP_OF) bindActs(c);
-    // (takes: the acts a newer gesture of the same work takes over from the clip that showed them — the felling stroke of the
-    // trades, 20g: the world's woodcutter and the body swing the same axe; said with the clip, never an error — D-428)
-    c.takes = Array.isArray(def.takes) ? def.takes.slice() : null; if (c.takes && Anim.CLIP_OF) for (const a of c.takes) Anim.CLIP_OF[a] = id;
     return c;
-  };
+  }
+  Anim.amostra = def => amostra(def.id || '?', def);
   // (the acts a clip shows, said with it — `acts: ['golpe']` —: a clip of another file shows its acts without a line here; an act
   // already shown by another clip is refused and counted)
   function bindActs(c) { for (const a of c.acts) { const o = Anim.CLIP_OF[a]; if (o && o !== c.id) Anim.clipErr.push(`clipe ${c.id}: o ato ${a} já mostra o clipe ${o}`); else Anim.CLIP_OF[a] = c.id; } }

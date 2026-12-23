@@ -78,8 +78,8 @@
   Ga.warp = warp;
 
   // ------------------------------ the legs' measures (the rig's own: People3D, BODYMESH) ------------------------------
-  const BM = G.BODYMESH || {};
-  const LEG = Ga.LEG = { hipX: 0.095, hipY: -0.04, L1: 0.44, L2: BM.shin || 0.4, fz: 0.02, sole: 0.044, heel: 0.062, ball: 0.122, pel: 0.92 };
+  const MD = G.Esqueleto.HOJE.MED; // (D-1461)
+  const LEG = Ga.LEG = { hipX: MD.quadrilX, hipY: MD.quadrilDY, L1: MD.coxa, L2: MD.canela, fz: MD.tornozeloZ, sole: MD.sola, heel: MD.calcanhar, ball: MD.bola, pel: MD.bacia };
   // the sagittal reach of a leg (the pelvis's frame, body units): the ankle, the heel and the ball for hip, knee, ankle angles
   // (the same chain the rig makes: hip → 0.44 → knee → 0.4 (+0.02 forward) → ankle → the sole under it)
   const FK = { ay: 0, az: 0, hy: 0, hz: 0, by: 0, bz: 0 };
@@ -297,7 +297,7 @@
       // (the feet a little toed out, and set in toward the line the body walks on: the steps 9 cm apart walking, 5 running — the
       // hips are 19 cm apart; the leg turned in at the hip by what the hips' own shift and drop do not already do, the swing
       // leg a touch wider as it passes the other)
-      const sd = k ? -1 : 1, off = sd * (width + (st ? 0 : 0.012 * Math.sin(Math.PI * sw))) - (out.shift + sd * LEG.hipX), roll = Math.asin(clamp(off / 0.84, -0.35, 0.35));
+      const sd = k ? -1 : 1, off = sd * (width + (st ? 0 : 0.012 * Math.sin(Math.PI * sw))) - (out.shift + sd * LEG.hipX), roll = Math.asin(clamp(off / MD.perna, -0.35, 0.35));
       const ad = -sd * (roll - out.pelR);
       if (k) { out.hipR = hp; out.knR = kn; out.anR = pit - hp - kn - pp; out.stR = st; out.pitR = pit; out.swR = sw; out.pgR = st ? uu / duty : -1; out.adR = ad; out.hyR = -out.pelY; out.tyR = -0.07; }
       // (the leg's swing turned against the hips' own turn: it swings the way the body goes; the foot a little toed out, turned

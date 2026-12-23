@@ -31,7 +31,7 @@
   const EYE = [0.0371, 1.7036, 0.089], MY = 1.6145, TIP = [0, 1.6603, 0.127], BRIDGE = [0, 1.70, 0.104], NOSTRIL = [0.0146, 1.6561, 0.115];
   const CHEEK = [0.053, 1.6716, 0.07], CHIN = [0, 1.567, 0.098], JAWA = [0.062, 1.592, 0.012], BROW = [0.03, 1.731, 0.094], EAR = [0.093, 1.681, -0.013];
   const TEMPLE = [0.072, 1.722, 0.03], CORNER = [0.024, 1.6145, 0.104];
-  const ROLL = 0.6, SH = [0.235, 1.44, 0], AD = [Math.sin(ROLL), -Math.cos(ROLL), 0]; // (the arm in the bind: from the shoulder, opened by the roll)
+  const MD = G.Esqueleto.HOJE.MED, ROLL = MD.roll, SH = [MD.ombroX, MD.ombroY, 0], AD = [Math.sin(ROLL), -Math.cos(ROLL), 0]; // (the arm in the bind: from the shoulder, opened by the roll)
   F.PLACES = { EYE, MY, TIP, CHIN, EAR };
   const g2 = (dx, dy, dz, r) => Math.exp(-(dx * dx + dy * dy + dz * dz) / (r * r));
   // a gaussian blob, mirrored on the two sides when c is off the middle: the point moves by d (its x mirrored on the right)
@@ -54,8 +54,8 @@
     const tc = clamp(t, 0, 1), q0 = x - (a[0] + ab0 * tc), q1 = y - (a[1] + ab1 * tc), q2 = z - (a[2] + ab2 * tc); const d = Math.hypot(q0, q1, q2);
     if (d > r || d < 1e-5) return; const k = f(t) * sm(r, r * 0.6, d) / d; o[0] += q0 * k; o[1] += q1 * k; o[2] += q2 * k;
   }
-  const ARM = sd => [[SH[0] * sd, SH[1], 0], [(SH[0] + AD[0] * 0.59) * sd, SH[1] + AD[1] * 0.59, 0]];
-  const LEG = sd => [[0.095 * sd, 0.88, 0], [0.095 * sd, 0.08, 0.01]];
+  const ARM = sd => [[SH[0] * sd, SH[1], 0], [(SH[0] + AD[0] * MD.bracoTodo) * sd, SH[1] + AD[1] * MD.bracoTodo, 0]];
+  const LEG = sd => [[MD.quadrilX * sd, MD.quadrilY, 0], [MD.quadrilX * sd, 0.08, 0.01]];
   // the trunk's girth: out from its middle (an ellipse), more at the belly in front
   function trunk(o, x, y, z, k, belly) {
     if (y < 0.72 || y > 1.52) return; const a = sm(0.72, 0.86, y) * sm(1.52, 1.4, y); const d = Math.hypot(x, z * 1.2); if (d < 1e-4 || d > 0.3) return;
@@ -211,8 +211,7 @@
     // (a child's proportions, D-639: against a grown one of the same scale, the head bigger and the legs and arms shorter, the trunk
     // as long as keeps the height the age gives — the rig (22c) poses the bones by them: the head's frame (headK, as before), the
     // legs and the arms along their bones, the trunk; the numbers here, the shape's)
-    { const ch = 1 - sm(0, 15, aQ), hk = 1 - sm(0, 13, aQ); const cab = 1 + 0.3 * hk, per = 1 - 0.22 * ch, bra = 1 - 0.12 * ch;
-      o.prop = { cabeca: cab, perna: per, braco: bra, tronco: (1.75 - 0.92 * per - 0.21 * cab) / 0.62 }; }
+    o.prop = G.Esqueleto.HOJE.proporcao(aQ);
     o.cinza = 46 + 8 * zs(P[I.grisalho]); o.greyT = clamp((Math.floor(age) - o.cinza) / 22, 0, 0.92);
     // (the hair as it is now: salt and pepper toward a grey, then toward white — the 3D and the god's view paint this one, D-640)
     { const h0 = G.hex2rgb(o.hair), t = o.greyT, salt = [h0[0] + (150 - h0[0]) * 0.55, h0[1] + (146 - h0[1]) * 0.55, h0[2] + (140 - h0[2]) * 0.55];

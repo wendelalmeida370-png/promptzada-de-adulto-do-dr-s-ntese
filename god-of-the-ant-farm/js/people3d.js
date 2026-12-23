@@ -12,15 +12,15 @@
 //  All the bodies share a few instanced meshes — one per part of
 //  the body — so a crowd costs a dozen draw calls, not hundreds.
 //  Nothing here is saved, nothing here changes the world: it is
-//  only seen. The animals around are drawn the same way, simpler.
+//  only seen. The animals around are drawn by js/feras3d.js.
 // ============================================================
 (function (G) {
   const W = G.W;
-  const P3 = G.People3D = { count: 0, beasts: 0 };
+  const P3 = G.People3D = { count: 0 };
   const Anim = G.Anim3D = G.Anim3D || {};
   let THREE = null, R3 = null, scene = null;
-  const TAU = Math.PI * 2;
-  const MAX = 96, MAXA = 64, MAXC = 320; // (full bodies, beasts, and the simple figures of the crowd further off)
+  const TAU = Math.PI * 2, MD = G.Esqueleto.HOJE.MED; // (the body's measures: js/esqueleto.js, D-1461)
+  const MAX = 96, MAXC = 320; // (full bodies, and the simple figures of the crowd further off)
   // the parts of a body: [name, shape, x, y, z of its size]
   const PARTS = [
     ['pelvis', 'box', 0.34, 0.16, 0.2], ['torso', 'box', 0.38, 0.5, 0.22], ['head', 'sph', 0.24, 0.27, 0.25], ['hair', 'sph', 0.26, 0.22, 0.27], ['hairL', 'box', 0.22, 0.3, 0.07],
@@ -35,9 +35,9 @@
   const SHAPE = { pelvis: 'ball', torso: 'torso', torsoF: 'torsoF', head: 'head', hair: 'cap', hairL: 'limb', uArmL: 'uarm', uArmR: 'uarm', fArmL: 'farm', fArmR: 'farm', thighL: 'thigh', thighR: 'thigh', shinL: 'shin', shinR: 'shin', footL: 'foot', footR: 'foot', neckP: 'cyl', eyeL: 'sph', eyeR: 'sph', nose: 'sph', belt: 'cyl', brow: 'box', earL: 'ball', earR: 'ball', bun: 'ball', beard: 'ball', handL: 'ball', handR: 'ball' };
   const PI = {}; PARTS.forEach((p, k) => { PI[p[0]] = k; });
   let mesh = null; // InstancedMesh per part
-  let beastMesh = null, crowd = null, crowdHead = null, crowdHair = null, crowdLegs = null, crowdArms = null;
+  let crowd = null, crowdHead = null, crowdHair = null, crowdLegs = null, crowdArms = null;
   const vis = new Map(); // id → the view's own memory of someone: where they were, which way they face, their walk, their pose
-  P3.clear = function () { vis.clear(); if (G.Body3D && G.Body3D.clear) G.Body3D.clear(); if (G.Fauna3D && G.Fauna3D.clear) G.Fauna3D.clear(); for (const sp of emoPool) sp.visible = false; if (held) for (const k in held) for (const m of [held[k].a, held[k].t]) if (m) { m.count = 0; m.visible = false; } if (mesh) for (const m of mesh) { m.count = 0; m.instanceMatrix.needsUpdate = true; } if (beastMesh) for (const m of beastMesh) { m.count = 0; } if (crowd) { crowd.count = crowdHead.count = crowdHair.count = crowdLegs[0].count = crowdLegs[1].count = crowdArms[0].count = crowdArms[1].count = 0; } P3.count = 0; P3.crowd = 0; };
+  P3.clear = function () { vis.clear(); if (G.Body3D && G.Body3D.clear) G.Body3D.clear(); if (G.Feras3D) G.Feras3D.limpa(); for (const sp of emoPool) sp.visible = false; if (held) for (const k in held) for (const m of [held[k].a, held[k].t]) if (m) { m.count = 0; m.visible = false; } if (mesh) for (const m of mesh) { m.count = 0; m.instanceMatrix.needsUpdate = true; } if (crowd) { crowd.count = crowdHead.count = crowdHair.count = crowdLegs[0].count = crowdLegs[1].count = crowdArms[0].count = crowdArms[1].count = 0; } P3.count = 0; P3.crowd = 0; };
   let avFeet = null;
   // (a new world draws no body of the last one: the controller's feed goes with its world, L-1112)
   G.worldHooks.push(() => { vis.clear(); avFeet = null; seenAt[0] = seenAt[1] = 0; cLod.clear(); P3.avatar = null; });
@@ -69,10 +69,7 @@
     mat.onBeforeCompile = sh => { sh.uniforms.uRim = RIM; sh.fragmentShader = 'uniform float uRim;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim;\n#include <opaque_fragment>'); };
     mat.customProgramCacheKey = () => 'people3d-rim';
     mesh = PARTS.map(p => { const m = new THREE.InstancedMesh(geo[SHAPE[p[0]] || p[1]], p[0] === 'marker' ? new THREE.MeshBasicMaterial({ color: 0xffffff }) : mat, MAX); m.count = 0; m.castShadow = p[0] !== 'marker' && p[0] !== 'eyeL' && p[0] !== 'eyeR' && p[0] !== 'brow' && p[0] !== 'nose'; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(m); return m; });
-    // the beasts: a round body, a neck, a head with its snout and ears and eyes, four legs (or two), a tail, wings, horns,
-    // a mane — each part one instanced mesh (BP names them)
-    const cone = new THREE.ConeGeometry(0.5, 1, 6); cone.translate(0, 0.5, 0);
-    beastMesh = BP.map(p => { const m = new THREE.InstancedMesh(p[1] === 'cone' ? cone : geo[p[1]], mat, MAXA); m.count = 0; m.castShadow = p[0] !== 'eye0' && p[0] !== 'eye1'; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(m); return m; });
+    if (G.Feras3D) G.Feras3D.pecas(THREE, R3, geo, mat); // (the beasts' pieces: js/feras3d.js)
     // the crowd further off: the same real people, drawn simply — a body in their clothes, a head, hair, two legs
     // stepping when they walk (the colours of their clothes, skin and hair)
     const body = new THREE.CapsuleGeometry(0.2, 0.42, 2, 8); body.translate(0, 0.5, 0);
@@ -91,8 +88,7 @@
     // (the body as one skin, if it starts; the pieces of old stay for the props — and for everything, if it does not)
     skin = !!(G.Body3D && G.Body3D.init(THREE, R3));
     if (skin) PARTS.forEach((p, k) => { if (!PROPS.has(p[0])) mesh[k].visible = false; });
-    // (the beasts as one skin each, if it starts; a kind without its mesh — and every kind, if it does not — in the pieces of old)
-    fauna = !!(G.Fauna3D && G.Fauna3D.init(THREE, R3));
+    if (G.Feras3D) G.Feras3D.liga();
   };
   // ------------------------------ what the hands hold, and what hangs on the body ------------------------------
   // What a person holds is what the inventory says — G.Inv.held(v), the one door (D-336): their own things, or their trade's kit
@@ -552,7 +548,6 @@
   // ------------------------------ looks ------------------------------
   const C3 = {};
   function color(hex) { let c = C3[hex]; if (!c) { c = new THREE.Color(); c.set(hex || '#888888'); C3[hex] = c; } return c; }
-  const darker = (hex, f) => { const r = G.hex2rgb(hex); return '#' + r.map(v => Math.max(0, Math.min(255, Math.round(v * f))).toString(16).padStart(2, '0')).join(''); };
   // a person's look, from the world's own record of them — a new one for whoever asks (the tests, the interface); the frame keeps
   // one a person and fills it again (lookFill: nothing made each frame but what changed — L-1105). The look and the clothes are
   // js/look3d.js's (22a, G.Look3D.fill); the face's mood over them is the acting's, here
@@ -630,18 +625,18 @@
     const s = L.s; const lie = pose.lie || 0;
     const root = M.root.makeTranslation(X, Y, Z); M.b.makeRotationY(-yaw + Math.PI / 2); root.multiply(M.b);
     // (lying down: on the back to sleep, face down to swim)
-    if (lie > 0.01) { const pr = pose.prone ? 1 : -1; M.b.makeTranslation(0, 0.16 * s * lie, 0); root.multiply(M.b); M.b.makeRotationX(pr * lie * Math.PI / 2); root.multiply(M.b); M.b.makeTranslation(0, -0.92 * s * lie, 0); root.multiply(M.b); }
+    if (lie > 0.01) { const pr = pose.prone ? 1 : -1; M.b.makeTranslation(0, 0.16 * s * lie, 0); root.multiply(M.b); M.b.makeRotationX(pr * lie * Math.PI / 2); root.multiply(M.b); M.b.makeTranslation(0, -MD.bacia * s * lie, 0); root.multiply(M.b); }
     M.b.makeScale(s, s, s); root.multiply(M.b);
-    const hipY = 0.92 - pose.crouch * 0.92 + pose.bob;
+    const hipY = MD.bacia - pose.crouch * MD.bacia + pose.bob;
     // hips, then the trunk leaning and turning above them
     // (the pelvis turning with the stride and tilting to the free side; the trunk above it turning back, breathing)
     const pel = pose.pelY || 0, prl = pose.pelR || 0, brt = 1 + (pose.breath || 0) * 0.014;
     put('pelvis', idx, root, pose.shift || 0, hipY, 0, pose.pelP || 0, pose.twist * 0.3 + pel, (pose.sway || 0) + prl, 0, 0.02, 0, L.fem ? 0.39 : 0.36, 0.22, L.fem ? 0.26 : 0.24, L.robe ? L.cloth : L.pants, F.pel);
-    put(L.fem ? 'torsoF' : 'torso', idx, F.pel, 0, 0.06, 0, pose.lean, pose.twist * 0.7 - pel * 1.7, -(pose.sway || 0) * 0.6 - prl * 0.8, 0, 0.27, 0, (L.fem ? 0.4 : 0.43) * brt, 0.56, (L.fem ? 0.25 : 0.25) * brt, L.cloth, F.trunk); hide(L.fem ? 'torso' : 'torsoF', idx);
+    put(L.fem ? 'torsoF' : 'torso', idx, F.pel, 0, MD.tronco, 0, pose.lean, pose.twist * 0.7 - pel * 1.7, -(pose.sway || 0) * 0.6 - prl * 0.8, 0, 0.27, 0, (L.fem ? 0.4 : 0.43) * brt, 0.56, (L.fem ? 0.25 : 0.25) * brt, L.cloth, F.trunk); hide(L.fem ? 'torso' : 'torsoF', idx);
     put('belt', idx, F.trunk, 0, 0.03, 0, 0, 0, 0, 0, 0, 0, 0.37, 0.06, 0.24, L.belt);
     put('neckP', idx, F.trunk, 0, 0.54, 0, 0, 0, 0, 0, 0.02, 0, 0.1, 0.1, 0.1, L.skin);
     // (the head keeps looking where it looks while the shoulders turn under it)
-    F.neck.copy(F.trunk); M.b.makeTranslation(0, 0.56, 0); F.neck.multiply(M.b); M.eu.set(pose.neck, (pose.lookY || 0) - (pose.twist - pel * 0.7) * 0.85, 0, 'YXZ'); M.b.makeRotationFromEuler(M.eu); F.neck.multiply(M.b);
+    F.neck.copy(F.trunk); M.b.makeTranslation(0, MD.pescoco, 0); F.neck.multiply(M.b); M.eu.set(pose.neck, (pose.lookY || 0) - (pose.twist - pel * 0.7) * 0.85, 0, 'YXZ'); M.b.makeRotationFromEuler(M.eu); F.neck.multiply(M.b);
     put('head', idx, F.neck, 0, 0.14, 0.01, 0, 0, 0, 0, 0, 0, 0.23, 0.27, 0.25, L.skin);
     // (the face: two eyes that blink now and then, the brows over them, a nose)
     const bl = pose.blink || 1;
@@ -660,9 +655,9 @@
     const hold = (L.torch || L.lantern) && !lie; // (a torch or a lantern held up in the left hand, in front)
     for (const [sd, sp0, sr0, el0, u, f, h] of [[1, pose.shLp, pose.shLr, pose.elL, 'uArmL', 'fArmL', 'handL'], [-1, pose.shRp, pose.shRr, pose.elR, 'uArmR', 'fArmR', 'handR']]) {
       const sp = hold && sd > 0 ? -1.05 : sp0, sr = hold && sd > 0 ? 0.12 : sr0, el = hold && sd > 0 ? 1.25 : el0;
-      put(u, idx, F.trunk, sd * 0.235, 0.46, G.clamp(-sp, -1, 1) * 0.03, sp, 0, sr + sd * 0.05, 0, -0.15, 0, 0.11, 0.34, 0.11, L.cloth, F.sh); // (the shoulder goes a little forward with the arm)
-      put(f, idx, F.sh, 0, -0.3, 0, -el, 0, 0, 0, -0.14, 0, 0.09, 0.31, 0.09, L.skin, F.fa);
-      put(h, idx, F.fa, 0, -0.29, 0, 0, 0, 0, 0, -0.02, 0, 0.085, 0.12, 0.058, L.skin, F.hd);
+      put(u, idx, F.trunk, sd * MD.ombroX, MD.ombroDY, G.clamp(-sp, -1, 1) * MD.ombroZ, sp, 0, sr + sd * 0.05, 0, -0.15, 0, 0.11, 0.34, 0.11, L.cloth, F.sh); // (the shoulder goes a little forward with the arm)
+      put(f, idx, F.sh, 0, -MD.braco, 0, -el, 0, 0, 0, -0.14, 0, 0.09, 0.31, 0.09, L.skin, F.fa);
+      put(h, idx, F.fa, 0, -MD.antebraco, 0, 0, 0, 0, 0, -0.02, 0, 0.085, 0.12, 0.058, L.skin, F.hd);
       if (sd > 0) {
         if (hold) {
           // (the stick upright in the hand whatever the arm does; its flame handed to the fire's drawing)
@@ -675,9 +670,9 @@
     }
     // legs: from the hips, down to the knees, down to the feet
     for (const [sd, hp, kn, an, th, sn, ft] of [[1, pose.hipL, pose.knL, pose.anL || 0, 'thighL', 'shinL', 'footL'], [-1, pose.hipR, pose.knR, pose.anR || 0, 'thighR', 'shinR', 'footR']]) {
-      put(th, idx, F.pel, sd * 0.095, -0.04, 0, hp, 0, 0, 0, -0.22, 0, 0.155, 0.48, 0.16, L.pants, F.th);
-      put(sn, idx, F.th, 0, -0.44, 0, kn, 0, 0, 0, -0.22, 0, 0.125, 0.48, 0.13, L.pants, F.sn);
-      put(ft, idx, F.sn, 0, -0.45, 0.02, an, 0, 0, 0, 0, 0.05, 0.12, 0.09, 0.26, L.feet); // (the ankle: the heel strikes toes up, the toes push off)
+      put(th, idx, F.pel, sd * MD.quadrilX, MD.quadrilDY, 0, hp, 0, 0, 0, -0.22, 0, 0.155, 0.48, 0.16, L.pants, F.th);
+      put(sn, idx, F.th, 0, -MD.coxa, 0, kn, 0, 0, 0, -0.22, 0, 0.125, 0.48, 0.13, L.pants, F.sn);
+      put(ft, idx, F.sn, 0, -0.45, MD.tornozeloZ, an, 0, 0, 0, 0, 0.05, 0.12, 0.09, 0.26, L.feet); // (the ankle: the heel strikes toes up, the toes push off; these feet's own height, a block's)
       // (boots of leather to the middle of the shin)
       put(sd > 0 ? 'bootL' : 'bootR', idx, F.sn, 0, -0.3, 0, 0, 0, 0, 0, -0.04, 0, 0.145, 0.24, 0.155, L.feet);
     }
@@ -695,9 +690,10 @@
   // the shoulders, the elbows, the hips, the knees bend without the skin collapsing), the fingers and the thumb (the
   // grip), the toes (flat on the ground as the heel lifts), the skirt (front, back and sides following the legs), the
   // cloak, and what the hands hold (the torch upright, the tool, the load). Frames in the world, metres.
-  const BONES = (G.BODYMESH && G.BODYMESH.bones) || ['pel', 'spine', 'chest', 'neck', 'head', 'shL', 'shR', 'shHL', 'shHR', 'faL', 'faR', 'elHL', 'elHR', 'hdL', 'hdR', 'fgL', 'fgR', 'tbL', 'tbR', 'thL', 'thR', 'hpHL', 'hpHR', 'snL', 'snR', 'knHL', 'knHR', 'ftL', 'ftR', 'toeL', 'toeR', 'skF', 'skB', 'skL', 'skR', 'clk1', 'clk2', 'torch', 'tool', 'carry'];
+  // (the bones and the measures: js/esqueleto.js's table of today, D-1461 — no number of a joint is written here)
+  const BONES = G.Esqueleto.HOJE.OSSOS.map(b => b.nome);
   const B = {}; BONES.forEach((b, i) => { B[b] = i; });
-  const RIG = { shin: (G.BODYMESH && G.BODYMESH.shin) || 0.4, knuckle: (G.BODYMESH && G.BODYMESH.knuckle) || 0.092, toe: (G.BODYMESH && G.BODYMESH.toe) || 0.118, toeY: (G.BODYMESH && G.BODYMESH.toeY) || -0.035, roll: (G.BODYMESH && G.BODYMESH.roll) || 0.6 };
+  const RIG = { shin: MD.canela, knuckle: MD.no, toe: MD.ponta, toeY: MD.pontaY, roll: MD.roll };
   let RF = null; const Q = {};
   // (a frame: parent × (to the joint) × (its turn, YXZ as everywhere in the rig))
   function fr(out, parent, jx, jy, jz, rx, ry, rz) {
@@ -714,7 +710,7 @@
     M.c.makeRotationFromQuaternion(Q.a); out.multiply(M.c); return out;
   }
   // (the legs' measures: thigh, the sole under the ankle, the heel behind it and the ball in front)
-  const LEG = { L1: 0.44, sole: 0.044, heel: 0.062, ball: 0.122 };
+  const LEG = { L1: MD.coxa, sole: MD.sola, heel: MD.calcanhar, ball: MD.bola };
   P3.LEG = LEG;
   // a leg's turn at the hip in the pose: its swing (pitch), the toes turned out (yaw) and how far in toward the line under the
   // body the leg is drawn (adduction: the steps a hand apart, as people walk — not two tracks under the hips, 20a)
@@ -723,7 +719,7 @@
   // plane, not the foot's place)
   const hipYaw = (pose, k) => (k ? pose.hyR : pose.hyL) || 0, hipRoll = (pose, k) => (k ? 1 : -1) * ((k ? pose.adR : pose.adL) || 0), hipTwist = (pose, k) => (k ? pose.tyR : pose.tyL) || 0;
   function thighRot(out, hp, hy, hr, ty) { M.eu.set(hp, hy, hr, 'YXZ'); out.makeRotationFromEuler(M.eu); if (ty) { M.b.makeRotationY(ty); out.multiply(M.b); } return out; }
-  function thighAt(out, R, sd, rot) { out.copy(R[B.pel]); M.b.makeTranslation(sd * 0.095, -0.04, 0); out.multiply(M.b); return out.multiply(rot); }
+  function thighAt(out, R, sd, rot) { out.copy(R[B.pel]); M.b.makeTranslation(sd * MD.quadrilX, MD.quadrilDY, 0); out.multiply(M.b); return out.multiply(rot); }
   // the ground under a foot: the person's own where nothing else is known (L.gnd: each foot its own — a slope, a step, a stone)
   const groundOf = (L, X, Z) => { const g = L.gnd ? L.gnd(X, Z) : undefined; return Number.isFinite(g) ? g : L.ground; };
   // where a foot must be. A foot in a stride is in one of three states: swinging (where the pose has it — kept out of the
@@ -735,7 +731,7 @@
   // the pose's own — kneeling, lying, in the air) and its steps (L.plant[k].step: from where it stood to where it goes)
   function footFK(R, pose, k, out) {
     const sd = k ? -1 : 1; const hp = k ? pose.hipR : pose.hipL, kn = k ? pose.knR : pose.knL, an = (k ? pose.anR : pose.anL) || 0;
-    thighAt(M.a, R, sd, thighRot(M.th, hp, hipYaw(pose, k), hipRoll(pose, k), hipTwist(pose, k))); fr(M.c2, M.a, 0, -LEG.L1 * LK, 0, kn, 0, 0); return fr(out, M.c2, 0, -RIG.shin * LK, 0.02, an, 0, 0);
+    thighAt(M.a, R, sd, thighRot(M.th, hp, hipYaw(pose, k), hipRoll(pose, k), hipTwist(pose, k))); fr(M.c2, M.a, 0, -LEG.L1 * LK, 0, kn, 0, 0); return fr(out, M.c2, 0, -RIG.shin * LK, MD.tornozeloZ, an, 0, 0);
   }
   function strike(ft, e, L) {
     ft.on = 1; ft.x = e[12] - (e[4] * LEG.sole + e[8] * LEG.heel); ft.z = e[14] - (e[6] * LEG.sole + e[10] * LEG.heel); const l = Math.hypot(e[8], e[10]) || 1; ft.dx = e[8] / l; ft.dz = e[10] / l; ft.off = 0;
@@ -747,7 +743,7 @@
     // over the edge — come down on the ball, then, not on a heel with nothing under it —; no slope)
     if (Math.abs(ft.y - gb) > 0.05) { if (gb > ft.y) ft.pmin = 0; ft.y = Math.max(ft.y, gb); ft.gp = 0; } else if (!(Math.abs(ft.gp) < 0.6)) ft.gp = 0;
     // (the push-off over the toes only where the ground goes on under them: not against a step's riser nor over its edge)
-    ft.tip = 1; if (L.gnd) { const t = LEG.heel + LEG.ball + 0.07; ft.tip = Math.abs(groundOf(L, ft.x + ft.dx * t, ft.z + ft.dz * t) - gb) < 0.05 ? 1 : 0; }
+    ft.tip = 1; if (L.gnd) { const t = LEG.heel + LEG.ball + MD.dedos; ft.tip = Math.abs(groundOf(L, ft.x + ft.dx * t, ft.z + ft.dz * t) - gb) < 0.05 ? 1 : 0; }
   }
   P3.strike = strike; // (for the animator: a foot set down where it stands)
   // (the ankle of a foot standing on its spot, rolled to pitch p: on its heel while the toes are up, on its ball as the heel rises and,
@@ -761,12 +757,12 @@
   }
   const toesUp = p => (G.Gait && p > 0 ? G.Gait.toes(p) : 0);
   // (whether the leg k reaches the ankle of its standing foot rolled to pitch p — in front of the hips, always: the pelvis in M.k)
-  function reaches(ft, p, s, k) { rollTo(M.v, ft, p, s).applyMatrix4(M.k); const x = M.v.x - (k ? -0.095 : 0.095), y = M.v.y + 0.04, z = M.v.z; return z > 0 || x * x + y * y + z * z <= REACH * REACH * LK * LK; }
-  const DIR = [0, 0];
+  function reaches(ft, p, s, k) { rollTo(M.v, ft, p, s).applyMatrix4(M.k); const x = M.v.x - (k ? -MD.quadrilX : MD.quadrilX), y = M.v.y - MD.quadrilDY, z = M.v.z; return z > 0 || x * x + y * y + z * z <= REACH * REACH * LK * LK; }
+  const DIR2 = [[0, 0], [0, 0]]; // (each foot its own: in one shared, the left knee bent toward where the right foot goes — L-2865)
   function footWant(R, pose, L, k, s) {
     const ft = L.plant ? L.plant[k] : null; if (!ft) return null;
     if (ft.mode === 'free') { ft.on = 0; ft.off = 0; return null; }
-    const e = footFK(R, pose, k, M.a).elements; const T = M.t[k];
+    const e = footFK(R, pose, k, M.a).elements; const T = M.t[k], DIR = DIR2[k];
     // (a step of the stance — a turn on the spot, squaring up, a nudge: from where the foot stood to where it goes, lifted on
     // the way and the heel first; set down flat on its spot's ground)
     if (ft.step) {
@@ -817,13 +813,13 @@
     return null;
   }
   // (how much lower the hips must be for the leg to reach T with the knee a little bent: 0 if it does; -1 if no lowering would do)
-  const REACH = Math.sqrt(LEG.L1 * LEG.L1 + (RIG.shin * RIG.shin + 0.0004) + 2 * LEG.L1 * Math.hypot(RIG.shin, 0.02) * Math.cos(0.1));
+  const REACH = Math.sqrt(LEG.L1 * LEG.L1 + (RIG.shin * RIG.shin + 0.0004) + 2 * LEG.L1 * Math.hypot(RIG.shin, MD.tornozeloZ) * Math.cos(0.1));
   // (the body's own proportions this rig: the leg, the arm and the trunk as the look gives them — a child's legs and arms shorter, its
   // trunk longer, G.Feicao.of(v).prop through L.legK, L.armK, L.trunkK: 22a with 22c, D-639, D-614. 1 for a grown one)
   let LK = 1, AK = 1, TK = 1;
   function dropFor(R, T, k) {
     M.k.copy(R[B.pel]).invert(); M.v.copy(T).applyMatrix4(M.k);
-    const vx = M.v.x - (k ? -0.095 : 0.095), vy = M.v.y + 0.04, vz = M.v.z, Lm = REACH * LK, h2 = vx * vx + vz * vz;
+    const vx = M.v.x - (k ? -MD.quadrilX : MD.quadrilX), vy = M.v.y - MD.quadrilDY, vz = M.v.z, Lm = REACH * LK, h2 = vx * vx + vz * vz;
     if (vy * vy + h2 <= Lm * Lm) return 0;
     if (h2 >= Lm * Lm) return -1;
     return -Math.sqrt(Lm * Lm - h2) - vy;
@@ -834,8 +830,8 @@
   const IKL = { rx: 0, ry: 0, rz: 0, kn: 0, ok: true, m: null };
   function legIK(R, k, T, dx0, dy0, dz0) {
     const sd = k ? -1 : 1; M.k.copy(R[B.pel]).invert(); M.v.copy(T).applyMatrix4(M.k);
-    const L1 = LEG.L1 * LK, L2 = Math.hypot(RIG.shin * LK, 0.02), dl = Math.atan2(0.02, RIG.shin * LK);
-    let dx = M.v.x - sd * 0.095, dy = M.v.y + 0.04, dz = M.v.z; let c = Math.hypot(dx, dy, dz); IKL.ok = true;
+    const L1 = LEG.L1 * LK, L2 = Math.hypot(RIG.shin * LK, MD.tornozeloZ), dl = Math.atan2(MD.tornozeloZ, RIG.shin * LK);
+    let dx = M.v.x - sd * MD.quadrilX, dy = M.v.y - MD.quadrilDY, dz = M.v.z; let c = Math.hypot(dx, dy, dz); IKL.ok = true;
     if (c < 1e-5) { dx = 0; dy = -1; dz = 0; c = 1e-5; }
     const ux = dx / c, uy = dy / c, uz = dz / c; const cmax = (L1 + L2) * 0.9995, cmin = Math.abs(L1 - L2) + 0.02; if (c > cmax) { c = cmax; IKL.ok = false; } else if (c < cmin) c = cmin;
     // (the pole: the foot's way, turned into the pelvis's frame; its part across the hip-to-ankle line)
@@ -858,7 +854,7 @@
   function leg(R, pose, L, k, s, grounded, want) {
     const sd = k ? -1 : 1; let hp = k ? pose.hipR : pose.hipL, kn = k ? pose.knR : pose.knL; let an = (k ? pose.anR : pose.anL) || 0;
     thighRot(M.th, hp, hipYaw(pose, k), hipRoll(pose, k), hipTwist(pose, k));
-    const chain = () => { thighAt(R[B.thL + k], R, sd, M.th); fr(R[B.snL + k], R[B.thL + k], 0, -LEG.L1 * LK, 0, kn, 0, 0); fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, 0.02, an, 0, 0); };
+    const chain = () => { thighAt(R[B.thL + k], R, sd, M.th); fr(R[B.snL + k], R[B.thL + k], 0, -LEG.L1 * LK, 0, kn, 0, 0); fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, MD.tornozeloZ, an, 0, 0); };
     chain();
     let toe = -Math.max(0, an) * 0.8; const ft = L.plant ? L.plant[k] : null;
     if (grounded) {
@@ -886,33 +882,33 @@
       if (want) {
         // (planted: the foot at the stride's pitch to the ground — its forward axis measured, the ankle turned by the difference)
         const f = R[B.ftL + k].elements; const cur = Math.atan2(-f[9], Math.hypot(f[8], f[10])); const p = G.lerp(cur, want.p, want.w);
-        an += p - cur; fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, 0.02, an, 0, 0); const g = ft && ft.on ? ft.gp || 0 : 0; toe = -Math.max(0, p - g) + (ft && ft.on && ft.tip ? toesUp(p - g) : 0); // (the toes flat on the ground's own slope)
+        an += p - cur; fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, MD.tornozeloZ, an, 0, 0); const g = ft && ft.on ? ft.gp || 0 : 0; toe = -Math.max(0, p - g) + (ft && ft.on && ft.tip ? toesUp(p - g) : 0); // (the toes flat on the ground's own slope)
       } else {
         // (free: where the heel or the ball would go into the ground, the ankle turns to set it on it instead)
         for (let it = 0; it < 2; it++) {
           const hh = ptY(R[B.ftL + k], 0, -LEG.sole, -LEG.heel), hb = ptY(R[B.ftL + k], 0, -LEG.sole, LEG.ball);
           const lo = Math.min(hh, hb); if (lo >= gy - 0.004) break;
           const a = Math.asin(G.clamp((gy - lo) / s / (hh < hb ? 0.075 : 0.13), 0, 0.8));
-          an += hh < hb ? a : -a; an = G.clamp(an, -0.9, 1.1); fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, 0.02, an, 0, 0);
+          an += hh < hb ? a : -a; an = G.clamp(an, -0.9, 1.1); fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, MD.tornozeloZ, an, 0, 0);
         }
         toe = -Math.max(0, an) * 0.8;
         fr(R[B.toeL + k], R[B.ftL + k], 0, RIG.toeY, RIG.toe, toe, 0, 0);
-        const tt = ptY(R[B.toeL + k], 0, -0.004, 0.07); if (tt < gy) toe -= Math.asin(G.clamp((gy - tt) / s / 0.07, 0, 0.9));
+        const tt = ptY(R[B.toeL + k], 0, -0.004, MD.dedos); if (tt < gy) toe -= Math.asin(G.clamp((gy - tt) / s / MD.dedos, 0, 0.9));
       }
     }
     fr(R[B.toeL + k], R[B.ftL + k], 0, RIG.toeY, RIG.toe, toe, 0, 0);
-    { const H = R[B.hpHL + k]; H.copy(R[B.pel]); M.b.makeTranslation(sd * 0.095, -0.04, 0); H.multiply(M.b); Q.a.setFromRotationMatrix(M.th); Q.b.identity().slerp(Q.a, 0.5); M.c.makeRotationFromQuaternion(Q.b); H.multiply(M.c); }
+    { const H = R[B.hpHL + k]; H.copy(R[B.pel]); M.b.makeTranslation(sd * MD.quadrilX, MD.quadrilDY, 0); H.multiply(M.b); Q.a.setFromRotationMatrix(M.th); Q.b.identity().slerp(Q.a, 0.5); M.c.makeRotationFromQuaternion(Q.b); H.multiply(M.c); }
     fr(R[B.knHL + k], R[B.thL + k], 0, -LEG.L1 * LK, 0, kn / 2, 0, 0);
     LG[k * 2] = hp; LG[k * 2 + 1] = kn; LGR[k] = M.th.elements[1]; // (and how far the thigh is drawn in or out: its down axis's side)
     // (where the ankle came to, for the animator's steps: from here a step begins)
     if (ft) { const f = R[B.ftL + k].elements; ft.cx = f[12]; ft.cy = f[13]; ft.cz = f[14]; const l = Math.hypot(f[8], f[10]) || 1; ft.cdx = f[8] / l; ft.cdz = f[10] / l; }
   }
   // ------------------------------ the hands on what they hold ------------------------------
-  // The arm is two bones and a hand: from the shoulder 0.30 m to the elbow, then 0.29 m to the wrist and 0.076 m more to the
+  // The arm is two bones and a hand: from the shoulder to the elbow, then to the wrist and a little more to the
   // middle of the palm (a hair to the thumb's side of the forearm's line — the elbow's hinge carries it). armIK turns the
   // shoulder three ways and bends the elbow so the palm reaches a point, the elbow falling toward its pole (down and out, as a
   // real one goes): the shoulder's turn in the rig's own order (YXZ) and the elbow's bend. Points in the trunk's frame (body units)
-  const AU0 = 0.3, AF0 = 0.29, AX = 0.027; let AU = AU0, AF = AF0 + 0.076; // (the upper arm; the forearm to the palm — a child's shorter, AK: the hand as it is; the palm off the elbow's plane, along its hinge)
+  const AU0 = MD.braco, AF0 = MD.antebraco, AX = MD.palmaX; let AU = AU0, AF = AF0 + MD.palmaY; // (the upper arm; the forearm to the palm — a child's shorter, AK: the hand as it is; the palm off the elbow's plane, along its hinge)
   const IKO = { rx: 0, ry: 0, rz: 0, el: 0, ok: false, reach: 0 };
   function armIK(sd, S, T, pole) {
     // (the palm is off the arm's plane by AX along the hinge: reach for the point the plane must hold — twice, the hinge from
@@ -984,7 +980,7 @@
       if (w > 0) {
         // (where the point lies in the trunk of the body bent all the way down to it — the squat and the bow of reachDepth, from
         // the feet's own frame —, then, at the very end, the point itself in the trunk as it is)
-        const ground = L.ground !== undefined ? L.ground : r.Y; const D = Anim.reachDepth(H, L, r.Y - ground, 1); const hipF = (0.92 - 0.72 * D.sq * 0.92 + 0.06) * LK, ln = 1.05 * D.bw;
+        const ground = L.ground !== undefined ? L.ground : r.Y; const D = Anim.reachDepth(H, L, r.Y - ground, 1); const hipF = (MD.bacia - 0.72 * D.sq * MD.bacia + MD.tronco) * LK, ln = 1.05 * D.bw;
         V3.b.set(r.X, r.Y, r.Z).applyMatrix4(M.k.copy(M.root).invert()); V3.b.y -= hipF; { const c = Math.cos(-ln), sn = Math.sin(-ln), y = V3.b.y, z = V3.b.z; V3.b.y = c * y - sn * z; V3.b.z = sn * y + c * z; }
         V3.a.set(HP.p[0], HP.p[1], HP.p[2]).lerp(V3.b, w);
         const e = G.smooth(0.88, 1, r.w); if (e > 0) { V3.b.set(r.X, r.Y, r.Z).applyMatrix4(M.ci); V3.a.lerp(V3.b, e); }
@@ -1029,11 +1025,11 @@
   P3.rig = function (X, Y, Z, yaw, pose, L) {
     mats(); if (!RF) { RF = BONES.map(() => new THREE.Matrix4()); M.th = new THREE.Matrix4(); IKL.m = new THREE.Matrix4(); Q.a = new THREE.Quaternion(); Q.b = new THREE.Quaternion(); M.k = M.k || new THREE.Matrix4(); M.c2 = new THREE.Matrix4(); M.t = [new THREE.Vector3(), new THREE.Vector3()]; M.ci = new THREE.Matrix4(); V3.a = new THREE.Vector3(); V3.b = new THREE.Vector3(); Q.c = new THREE.Quaternion(); Q.d = new THREE.Quaternion(); M.eu2 = new THREE.Euler(); M.ic = new THREE.Matrix4(); M.tb = new THREE.Matrix4(); M.tb2 = new THREE.Matrix4(); }
     const R = RF; const s = L.s; const lie = pose.lie || 0;
-    LK = L.legK > 0 ? L.legK : 1; AK = L.armK > 0 ? L.armK : 1; TK = L.trunkK > 0 ? L.trunkK : 1; AU = AU0 * AK; AF = AF0 * AK + 0.076;
+    LK = L.legK > 0 ? L.legK : 1; AK = L.armK > 0 ? L.armK : 1; TK = L.trunkK > 0 ? L.trunkK : 1; AU = AU0 * AK; AF = AF0 * AK + MD.palmaY;
     const root = M.root.makeTranslation(X, Y, Z); M.b.makeRotationY(-yaw + Math.PI / 2); root.multiply(M.b);
-    if (lie > 0.01) { const pr = pose.prone ? 1 : -1; M.b.makeTranslation(0, 0.16 * s * lie, 0); root.multiply(M.b); M.b.makeRotationX(pr * lie * Math.PI / 2); root.multiply(M.b); M.b.makeTranslation(0, -0.92 * s * lie, 0); root.multiply(M.b); }
+    if (lie > 0.01) { const pr = pose.prone ? 1 : -1; M.b.makeTranslation(0, 0.16 * s * lie, 0); root.multiply(M.b); M.b.makeRotationX(pr * lie * Math.PI / 2); root.multiply(M.b); M.b.makeTranslation(0, -MD.bacia * s * lie, 0); root.multiply(M.b); }
     M.b.makeScale(s, s, s); root.multiply(M.b);
-    let hipY = (0.92 - pose.crouch * 0.92 + pose.bob) * LK; // (the hips at the leg's height: a child's short legs, D-614)
+    let hipY = (MD.bacia - pose.crouch * MD.bacia + pose.bob) * LK; // (the hips at the leg's height: a child's short legs, D-614)
     const pel = pose.pelY || 0, prl = pose.pelR || 0;
     const pelvis = () => fr(R[B.pel], root, pose.shift || 0, hipY, 0, pose.pelP || 0, pose.twist * 0.3 + pel, (pose.sway || 0) + prl);
     pelvis();
@@ -1053,9 +1049,9 @@
       if (drop > 0) { hipY -= Math.min(0.4, drop); pelvis(); L.drop = drop; } else L.drop = 0;
     }
     const tx = pose.lean, ty = pose.twist * 0.7 - pel * 1.7, tz = -(pose.sway || 0) * 0.6 - prl * 0.8 + (pose.tilt || 0);
-    fr(R[B.chest], R[B.pel], 0, 0.06 * TK, 0, tx, ty, tz); fr(R[B.spine], R[B.pel], 0, 0.06 * TK, 0, tx / 2, ty / 2, tz / 2);
+    fr(R[B.chest], R[B.pel], 0, MD.tronco * TK, 0, tx, ty, tz); fr(R[B.spine], R[B.pel], 0, MD.tronco * TK, 0, tx / 2, ty / 2, tz / 2);
     const nx = pose.neck, ny = (pose.lookY || 0) - (pose.twist - pel * 0.7) * 0.85;
-    const nz = pose.headR || 0; fr(R[B.head], R[B.chest], 0, 0.56 * TK, 0, nx, ny, nz); fr(R[B.neck], R[B.chest], 0, 0.56 * TK, 0, nx / 2, ny / 2, nz / 2);
+    const nz = pose.headR || 0; fr(R[B.head], R[B.chest], 0, MD.pescoco * TK, 0, nx, ny, nz); fr(R[B.neck], R[B.chest], 0, MD.pescoco * TK, 0, nx / 2, ny / 2, nz / 2);
     // (a child's head is big for the body; the grip of the hands: what they hold, the run's fists, the wave's open palm)
     if (L.headK && L.headK !== 1) { M.b.makeScale(L.headK, L.headK, L.headK); R[B.head].multiply(M.b); }
     const hold = (L.torch || L.lantern) && !lie && !L.bind;
@@ -1082,6 +1078,7 @@
     // (22c, D-612: the crutch of a leg lost — in the hand of that side, from under that armpit to where the leg's foot stands, a
     // little out: the leg's stride is the crutch's, planted where the foot plants; the hand on it)
     const kc = free && upright(pose) ? crutchSide(kR, gR, kL, gL) : -1; CR.ok = kc >= 0 && crutchAt(R, pose, L, kc, want, s, yaw);
+    const qr = L.quer || null;
     for (let q = 0; q < 2; q++) {
       const k = 1 - q, sd = k ? -1 : 1; // (the right arm first: the thing in it places the other hand on a thing of two hands)
       let sp = k ? pose.shRp : pose.shLp, sr = k ? pose.shRr : pose.shLr, el = k ? pose.elR : pose.elL;
@@ -1092,32 +1089,39 @@
       if (!k && kL && upright(pose)) { if (gL === 'escudo') { sp = -0.32; sr = 0.3; el = 1.5; } else if (gL === 'arco') { sp = 0.06; sr = 0.12; el = 0.3; } else if (gL === 'alca') { sp = 0.05; sr = 0.18; el = 0.1; } }
       // (a ball carried in the hand: the arm a little out, the ball clear of the thigh — 22c)
       if (k && kR && gR === 'bola' && !pose.tool && upright(pose)) sr -= 0.32;
-      let jz = G.clamp(-sp, -1, 1) * 0.03, roll = sr + sd * (0.05 + (L.armOut || 0)), ry = (k ? pose.shRy : pose.shLy) || 0; // (a wide skirt or a cape: the arms a little out; the yaw of the upper arm — across the body —, the pose's: 22c, D-597)
+      if (qr) { qr.bracos[k] = { sp, sr, el, abre: 0.05 + (L.armOut || 0) }; qr.maos[k] = null; }
+      let jz = G.clamp(-sp, -1, 1) * MD.ombroZ, roll = sr + sd * (0.05 + (L.armOut || 0)), ry = (k ? pose.shRy : pose.shLy) || 0; // (a wide skirt or a cape: the arms a little out; the yaw of the upper arm — across the body —, the pose's: 22c, D-597)
       // (the hand on what it holds: the arm that reaches it, eased in from the pose's own by the hold's weight — or the left hand
       // on the thing of two hands the right holds, where the thing's art says the other hand goes)
       let T = hw > 0.001 ? HP.t[k] : null, w = hw, pole0 = HP.pole;
       if (!k && off) { V3.a.set(off[0], off[1], off[2]).applyMatrix4(R[B.tool]).applyMatrix4(M.ci); OFFT[0] = V3.a.x; OFFT[1] = V3.a.y; OFFT[2] = V3.a.z; T = OFFT; w = offW; pole0 = POLE_TWO; }
       if (CR.ok && k === CR.k) { T = CR.Tc; w = 1; pole0 = POLE_CRUTCH; } // (the hand on the crutch: 22c)
+      if (T && qr) { V3.a.set(T[0], T[1], T[2]).applyMatrix4(R[B.chest]); qr.maos[k] = { T: [T[0], T[1], T[2]], W: [V3.a.x, V3.a.y, V3.a.z], w, polo: [pole0[0], pole0[1], pole0[2]], de: pole0 === POLE_CRUTCH ? 'muleta' : !k && off ? 'coisa' : HP.mode, off: !k && off ? off : null }; }
       if (T) {
-        const pole = PL; pole[0] = pole0[0] * sd; pole[1] = pole0[1]; pole[2] = pole0[2]; SH0[0] = sd * 0.235; SH0[1] = 0.46 * TK; SH0[2] = jz;
-        let o = armIK(sd, SH0, T, pole); const jz2 = G.clamp(-o.rx, -1, 1) * 0.03; if (Math.abs(jz2 - jz) > 0.004) { SH0[2] = jz2; o = armIK(sd, SH0, T, pole); }
+        const pole = PL; pole[0] = pole0[0] * sd; pole[1] = pole0[1]; pole[2] = pole0[2]; SH0[0] = sd * MD.ombroX; SH0[1] = MD.ombroDY * TK; SH0[2] = jz;
+        let o = armIK(sd, SH0, T, pole); const jz2 = G.clamp(-o.rx, -1, 1) * MD.ombroZ; if (Math.abs(jz2 - jz) > 0.004) { SH0[2] = jz2; o = armIK(sd, SH0, T, pole); }
         if (w >= 0.999) { sp = o.rx; ry = o.ry; roll = o.rz; el = o.el; }
         else { M.eu.set(sp, 0, roll, 'YXZ'); Q.c.setFromEuler(M.eu); M.eu.set(o.rx, o.ry, o.rz, 'YXZ'); Q.d.setFromEuler(M.eu); Q.c.slerp(Q.d, w); M.eu2.setFromQuaternion(Q.c, 'YXZ'); sp = M.eu2.x; ry = M.eu2.y; roll = M.eu2.z; el = G.lerp(el, o.el, w); }
-        jz = G.clamp(-sp, -1, 1) * 0.03;
+        jz = G.clamp(-sp, -1, 1) * MD.ombroZ;
       }
-      fr(R[B.shL + k], R[B.chest], sd * 0.235, 0.46 * TK, jz, sp, ry, roll);
-      frHalf(R[B.shHL + k], R[B.chest], sd * 0.235, 0.46 * TK, jz * 0.5, 0, 0, sd * RIG.roll, sp, ry, roll);
+      fr(R[B.shL + k], R[B.chest], sd * MD.ombroX, MD.ombroDY * TK, jz, sp, ry, roll);
+      frHalf(R[B.shHL + k], R[B.chest], sd * MD.ombroX, MD.ombroDY * TK, jz * 0.5, 0, 0, sd * RIG.roll, sp, ry, roll);
       fr(R[B.faL + k], R[B.shL + k], 0, -AU0 * AK, 0, -el, 0, 0); fr(R[B.elHL + k], R[B.shL + k], 0, -AU0 * AK, 0, -el / 2, 0, 0);
       fr(R[B.hdL + k], R[B.faL + k], 0, -AF0 * AK, 0, k ? 0 : (pose.wristL || 0), 0, 0);
       const onIt = !!PR || (H && H.hands.includes(k ? 'R' : 'L'));
       const g = (hold && sd > 0) || (k ? !!kR || pose.tool : !!kL || offW > 0.3 || (L.cups >= 2 && !!kR && gR === 'copo')) || onIt ? 1 : k ? grip : pose.gripL || grip; // (the hands close on what they hold)
+      if (qr) qr.fecha[k] = g === true ? 1 : +g || 0;
       fr(R[B.fgL + k], R[B.hdL + k], 0, -RIG.knuckle, 0, 0, 0, -sd * g * 0.95);
-      fr(R[B.tbL + k], R[B.hdL + k], -sd * 0.0076, -0.0238, 0.0324, 0, -sd * g * 0.55, -sd * g * 0.25);
+      fr(R[B.tbL + k], R[B.hdL + k], -sd * MD.polegar[0], -MD.polegar[1], MD.polegar[2], 0, -sd * g * 0.55, -sd * g * 0.25);
       // (the thing in the right hand: through the hole of the closed fist — toward the palm, under the knuckles — along the fist's
       // axis; a shaft carried kept upright by the wrist, a tool carried hanging head down from the fist, a worked one turned by
       // the wrist as it strikes — the clip's wrist)
-      if (k) fr(R[B.tool], R[B.hdR], 0.027, -0.076, 0, Math.PI / 2 + (pose.tool ? (pose.wrist || 0) : shaftR ? -Math.PI / 2 + 1.0 : kR && gR === 'punho' ? 1.25 : 0), 0, 0);
+      if (k) fr(R[B.tool], R[B.hdR], MD.palmaX, -MD.palmaY, 0, Math.PI / 2 + (pose.tool ? (pose.wrist || 0) : shaftR ? -Math.PI / 2 + 1.0 : kR && gR === 'punho' ? 1.25 : 0), 0, 0);
     }
+    // (what the rig wants of the feet and of the thing in the hand, for the translator — js/tradutor.js, D-1463 —, only when asked: the
+    // goals, never the answer)
+    if (qr) { qr.chao = grounded; qr.coisa = pose.tool ? pose.wrist || 0 : shaftR ? -Math.PI / 2 + 1.0 : kR && gR === 'punho' ? 1.25 : 0;
+      for (let k = 0; k < 2; k++) { const q = want[k], ft = L.plant ? L.plant[k] : null; qr.pes[k] = q ? { T: [q.T.x, q.T.y, q.T.z], p: q.p, w: q.w, dir: q.dir ? [q.dir[0], q.dir[1]] : null, livre: !!(q.leaving || q.stepping), pe: ft.on ? { x: ft.x, y: ft.y, z: ft.z, dx: ft.dx, dz: ft.dz, gp: ft.gp || 0, tip: ft.tip } : null } : null; } }
     for (let k = 0; k < 2; k++) leg(R, pose, L, k, s, grounded, want[k]);
     // (the skirt: its front follows the leg that is most forward, its back the one most behind, its sides their own leg —
     // the legs as the ground bent them: sitting on the ground the thighs rise far past what the pose asked)
@@ -1125,12 +1129,12 @@
     // (a thigh raised far — sitting, crouching, bent over the ground — carries the cloth over it all the way: in a step,
     // four fifths)
     const fk = a => a * (0.8 + 0.2 * G.clamp((-a - 0.4) * 3, 0, 1)), sk = a => a * (0.75 + 0.25 * G.clamp((-a - 0.4) * 3, 0, 1)); // (a run's long swing, all of it)
-    fr(R[B.skF], R[B.pel], 0, -0.04, 0, fk(Math.min(hl, hr, 0)) + Math.min(0, cl) * 0.5, 0, cs * 0.3);
+    fr(R[B.skF], R[B.pel], 0, MD.quadrilDY, 0, fk(Math.min(hl, hr, 0)) + Math.min(0, cl) * 0.5, 0, cs * 0.3);
     // (its back: the foot most behind — the thigh and half the knee's fold: the heel kicked up in the swing stays inside)
-    fr(R[B.skB], R[B.pel], 0, -0.04, 0, Math.max(hl + LG[1] * 0.5, hr + LG[3] * 0.5, 0) * 0.85 + Math.max(0, cl) * 0.5 - Math.min(hl, hr, 0) * (L.fem ? 0.2 : 0.12), 0, cs * 0.3); // (seated, drawn back over the buttocks — a woman's the fuller)
+    fr(R[B.skB], R[B.pel], 0, MD.quadrilDY, 0, Math.max(hl + LG[1] * 0.5, hr + LG[3] * 0.5, 0) * 0.85 + Math.max(0, cl) * 0.5 - Math.min(hl, hr, 0) * (L.fem ? 0.2 : 0.12), 0, cs * 0.3); // (seated, drawn back over the buttocks — a woman's the fuller)
     // (its sides: their thigh's swing, and its way in or out — a stride's legs are drawn in under the body, 20a)
-    fr(R[B.skL], R[B.pel], 0.095, -0.04, 0, sk(hl) + cl * 0.3, 0, cs * 0.4 + LGR[0] * 0.6); fr(R[B.skR], R[B.pel], -0.095, -0.04, 0, sk(hr) + cl * 0.3, 0, cs * 0.4 + LGR[1] * 0.6);
-    fr(R[B.clk1], R[B.chest], 0, 0.46 * TK, -0.11, Math.max(0, cl) * 0.6, 0, cs * 0.3); fr(R[B.clk2], R[B.clk1], 0, -0.45, 0, Math.max(0, cl) * 0.5, 0, cs * 0.3);
+    fr(R[B.skL], R[B.pel], MD.quadrilX, MD.quadrilDY, 0, sk(hl) + cl * 0.3, 0, cs * 0.4 + LGR[0] * 0.6); fr(R[B.skR], R[B.pel], -MD.quadrilX, MD.quadrilDY, 0, sk(hr) + cl * 0.3, 0, cs * 0.4 + LGR[1] * 0.6);
+    fr(R[B.clk1], R[B.chest], 0, MD.ombroDY * TK, -MD.capaZ, Math.max(0, cl) * 0.6, 0, cs * 0.3); fr(R[B.clk2], R[B.clk1], 0, -MD.capa, 0, Math.max(0, cl) * 0.5, 0, cs * 0.3);
     // (what is held: the torch upright in the left hand whatever the arm does; the tool in the right; the load at the chest)
     M.v.setFromMatrixPosition(R[B.hdL]); R[B.torch].makeRotationY(-yaw + Math.PI / 2); R[B.torch].setPosition(M.v.x, M.v.y, M.v.z); M.b.makeScale(s, s, s); R[B.torch].multiply(M.b);
     // (the things on the body this frame: the hands', the back's, the belt's — frames for the drawing, none of them a bone)
@@ -1140,10 +1144,10 @@
     // (the held thing that hangs from the fist — upright, its handle in the palm —, or waits on the ground at the right front)
     else if (H && (HP.mode === 'hand' || HP.mode === 'ground')) {
       const C = R[B.carry];
-      if (HP.mode === 'hand') { V3.a.set(0.027, -0.076, 0).applyMatrix4(R[B.hdR]); V3.a.y -= HANG[H.form] || H.size[1] * 0.5; }
+      if (HP.mode === 'hand') { V3.a.set(MD.palmaX, -MD.palmaY, 0).applyMatrix4(R[B.hdR]); V3.a.y -= HANG[H.form] || H.size[1] * 0.5; }
       else { V3.a.set(-0.42, 0, 0.3).applyMatrix4(root); V3.a.y = (L.ground !== undefined ? L.ground : Y) + H.size[1] / 2; }
       C.makeRotationY(-yaw + Math.PI / 2); C.setPosition(V3.a);
-    } else if (!H) fr(R[B.carry], R[B.chest], 0, 0.3, 0.26, 0, 0, 0);
+    } else if (!H) fr(R[B.carry], R[B.chest], 0, MD.carga[0], MD.carga[1], 0, 0, 0);
     // (a child's proportions, D-639, D-614: each bone's frame stretched along itself by its part's number — the leg's, the arm's, the
     // trunk's —, as the head's is by L.headK; the joints were placed at those lengths above, the things on the body by the frames
     // before the stretch; the skin follows the frame, R · inv, with nothing new)
@@ -1170,14 +1174,15 @@
   // hips rise and sink in the stride. CR: the side (k), the hand's place in the trunk's frame (Tc, for the arm), its frame (F)
   const CR = { ok: false, k: -1, Tc: [0, 0, 0], F: null, A: null, T: null, G: null, d: 0, kY: 1 };
   P3.CR = CR; // (for the tests)
-  const POLE_CRUTCH = [0.25, -0.2, -0.95], CRUTCH = { pad: 1.305, grip: 0.445, out: 0.12, A: [0.205, 0.32, 0.01] };
+  const AXILA = +(MD.axila - MD.bacia).toFixed(4); // (from the hips up to the armpit)
+  const POLE_CRUTCH = [0.25, -0.2, -0.95], CRUTCH = { pad: MD.axila, grip: 0.445, out: 0.12, A: [0.205, 0.32, 0.01] };
   P3.CRUTCH = CRUTCH;
   // (the side whose hand holds a crutch: 1 the right, 0 the left, -1 none)
   function crutchSide(kR, gR, kL, gL) { return kR && gR === 'muleta' ? 1 : kL && gL === 'muleta' ? 0 : -1; }
   function crutchAt(R, pose, L, k, want, s, yaw) {
     if (!CR.F) { CR.F = new THREE.Matrix4(); CR.A = new THREE.Vector3(); CR.T = new THREE.Vector3(); CR.G = new THREE.Vector3(); CR.ci = new THREE.Matrix4(); }
     const sd = k ? -1 : 1; CR.k = k;
-    CR.A.set(sd * CRUTCH.A[0], CRUTCH.A[1] * TK, CRUTCH.A[2]).applyMatrix4(R[B.chest]); const pad = CRUTCH.pad * (0.92 * LK + 0.385 * TK) / 1.305; // (a child's crutch as long as its armpit is high: D-614)
+    CR.A.set(sd * CRUTCH.A[0], CRUTCH.A[1] * TK, CRUTCH.A[2]).applyMatrix4(R[B.chest]); const pad = CRUTCH.pad * (MD.bacia * LK + AXILA * TK) / MD.axila; // (a child's crutch as long as its armpit is high: D-614)
     // (the foot of that leg: where the stride has it standing, else where the pose puts it — its sole, a hand out)
     const wt = want && want[k] && want[k].T ? want[k].T : null;
     if (wt) CR.T.copy(wt); else { const e = footFK(R, pose, k, M.a).elements; CR.T.set(e[12], e[13], e[14]); }
@@ -1217,7 +1222,7 @@
     for (const [m, F] of [[T.r, RX.mao], [T.l, RX.alg]]) { const n = IMN.get(m); if (n < MAX) { m.setMatrixAt(n, F); IMN.set(m, n + 1); } }
   }
   // (the frames of this rig's things — reused, the drawing reads them right after the rig: RX.mao, outra, costas, cinto, and the keys)
-  const RX = { mao: null, outra: null, costas: null, cinto: null, cabeca: null, corpo: null, alg: null, kR: null, kL: null, kB: null, kC: null, kH: null, kT: null, kA: 0, x: null, y: null, z: null, th: [[0, -1, 0], [0, -1, 0], 0.095, -0.095] };
+  const RX = { mao: null, outra: null, costas: null, cinto: null, cabeca: null, corpo: null, alg: null, kR: null, kL: null, kB: null, kC: null, kH: null, kT: null, kA: 0, x: null, y: null, z: null, th: [[0, -1, 0], [0, -1, 0], MD.quadrilX, -MD.quadrilX] };
   P3.RX = RX;
   // (a frame: the parent's (scaled), moved by p in it, turned to the basis whose Y is up the thing and Z its front)
   function frameOn(out, parent, px, py, pz, yx, yy, yz, zx, zy, zz) {
@@ -1260,23 +1265,23 @@
     if (kR && !(gR === 'muleta' && !(CR.ok && CR.k === 1))) {
       RX.kR = kR;
       // (22c: the cup held upright — tipped to the mouth only as the drinking works it, pose.tool —; the crutch on its line; the bonds' left ring on the left wrist)
-      if (gR === 'alca' || gR === 'tocha' || gR === 'lira' || gR === 'tambor' || (gR === 'copo' && !pose.tool)) { V3.a.set(0.027, -0.076, 0).applyMatrix4(R[B.hdR]); uprightAt(RX.mao, V3.a, yaw, s, gR === 'tocha' ? -0.02 : 0); } // (the lyre and the drum held by the peg of their foot, the sounding part up: P7, D-764)
+      if (gR === 'alca' || gR === 'tocha' || gR === 'lira' || gR === 'tambor' || (gR === 'copo' && !pose.tool)) { V3.a.set(MD.palmaX, -MD.palmaY, 0).applyMatrix4(R[B.hdR]); uprightAt(RX.mao, V3.a, yaw, s, gR === 'tocha' ? -0.02 : 0); } // (the lyre and the drum held by the peg of their foot, the sounding part up: P7, D-764)
       else if (gR === 'muleta') RX.mao.copy(CR.F);
       else RX.mao.copy(R[B.tool]);
-      if (gR === 'algema') { RX.kA = 1; fr(RX.alg, R[B.hdL], -0.027, -0.076, 0, Math.PI / 2 + (pose.tool ? pose.wristL || 0 : 0), 0, 0); M.b.makeTranslation(CUFF_L[0], CUFF_L[1], CUFF_L[2]); RX.alg.multiply(M.b); }
+      if (gR === 'algema') { RX.kA = 1; fr(RX.alg, R[B.hdL], -MD.palmaX, -MD.palmaY, 0, Math.PI / 2 + (pose.tool ? pose.wristL || 0 : 0), 0, 0); M.b.makeTranslation(CUFF_L[0], CUFF_L[1], CUFF_L[2]); RX.alg.multiply(M.b); }
     }
     if (kL && gL !== 'tocha' && !(gL === 'muleta' && !(CR.ok && CR.k === 0))) {
       RX.kL = kL;
       if (gL === 'muleta') RX.outra.copy(CR.F);
       else if (gL === 'escudo') frameOn(RX.outra, R[B.faL], 0.06, -0.17, 0.01, 0, -1, 0, 1, 0, 0); // (strapped on the forearm, its face out)
-      else if (gL === 'arco' || gL === 'alca') { V3.a.set(-0.027, -0.076, 0).applyMatrix4(R[B.hdL]); uprightAt(RX.outra, V3.a, yaw, s, 0); }
-      else fr(RX.outra, R[B.hdL], -0.027, -0.076, 0, Math.PI / 2 + 1.25, 0, 0);
+      else if (gL === 'arco' || gL === 'alca') { V3.a.set(-MD.palmaX, -MD.palmaY, 0).applyMatrix4(R[B.hdL]); uprightAt(RX.outra, V3.a, yaw, s, 0); }
+      else fr(RX.outra, R[B.hdL], -MD.palmaX, -MD.palmaY, 0, Math.PI / 2 + 1.25, 0, 0);
     }
     // (the round the keeper carries to the table, D-757: the cups of it — L.cups, the inventory's G.Inv.roundOf —, the first in the right
     // hand, the second in the left, the third and the fourth held with them by their handles, a cup's breadth out)
     if (kR && gR === 'copo' && L.cups >= 2 && !kL && free) { RX.kCup = kR; RX.nCup = Math.min(4, L.cups) - 1;
       if (!RX.cups) RX.cups = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()];
-      V3.a.set(-0.027, -0.076, 0).applyMatrix4(R[B.hdL]); uprightAt(RX.cups[0], V3.a, yaw, s, 0);
+      V3.a.set(-MD.palmaX, -MD.palmaY, 0).applyMatrix4(R[B.hdL]); uprightAt(RX.cups[0], V3.a, yaw, s, 0);
       for (let k = 1; k < RX.nCup; k++) { const M0 = k === 1 ? RX.mao : RX.cups[0], sd = k === 1 ? -1 : 1; RX.cups[k].copy(M0); M.b.makeTranslation(sd * 0.095, 0, 0.02); RX.cups[k].multiply(M.b); } }
     // (the mouthful in the fingers of the meal — of the food the world served in these hands, by its part (L.food: G.Origem), never a
     // mouthful of nothing — at the hand the gesture keys, pose.morsel / morselL: D-795)
@@ -1297,7 +1302,7 @@
   // (a thing at the belt kept off the thighs: the thigh that swings into it — a stride, a run, a crouch — turns it about where
   // it hangs, as far as the thigh asks, L-1117. The thighs as the body's are (their skin's radius down from the hip, the
   // bind mesh's, a woman's a little wider), the thing as its own points are)
-  const THIGH_R = [[-0.05, 0.115], [0.07, 0.106], [0.15, 0.097], [0.3, 0.092], [0.4, 0.078], [0.44, 0.07]];
+  const THIGH_R = [[-0.05, 0.115], [0.07, 0.106], [0.15, 0.097], [0.3, 0.092], [0.4, 0.078], [MD.coxa, 0.07]];
   const thighR = t => { const T = THIGH_R; if (t <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (t <= T[i][0]) { const a = T[i - 1], b = T[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); } return T[T.length - 1][1]; };
   const BELT_P = new Map();
   function beltPts(key) {
@@ -1357,12 +1362,12 @@
     return th;
   }
   // (for the tests: where the palms of the hands are, in the world, from the rig's last frame)
-  P3.palms = R => [V3.a ? new THREE.Vector3(-0.027, -0.076, 0).applyMatrix4(R[B.hdL]) : null, V3.a ? new THREE.Vector3(0.027, -0.076, 0).applyMatrix4(R[B.hdR]) : null];
+  P3.palms = R => [V3.a ? new THREE.Vector3(-MD.palmaX, -MD.palmaY, 0).applyMatrix4(R[B.hdL]) : null, V3.a ? new THREE.Vector3(MD.palmaX, -MD.palmaY, 0).applyMatrix4(R[B.hdR]) : null];
   P3.B = B;
   // (standing, walking, talking, turning: a shaft can be carried upright — not lying, swimming, sitting, crouching)
   function upright(pose) { return !(pose.lie > 0.05) && !(pose.crouch > 0.25); }
   // the body as one skin: the rig's bones and the look to Body3D; the things held and the marker as before
-  let skin = false, fauna = false;
+  let skin = false;
   function bodySkin(idx, X, Y, Z, yaw, pose, L, marker) {
     const R = P3.rig(X, Y, Z, yaw, pose, L);
     L.face = Anim.faceOf(pose, L);
@@ -1375,7 +1380,7 @@
     // (the things on the body: in the hands, on the back, at the belt — G.Inv.held's, in their own shapes)
     itemsPut(L); hide('tool', idx);
     // (the load: the thing it is, where the rig put it — the old box only if its form could not be drawn)
-    if (L.held && heldPut(R, L)) hide('carry', idx); else if (L.carry) put('carry', idx, R[B.chest], 0, 0.3, 0.26, 0, 0, 0, 0, 0, 0, 0.34, 0.26, 0.3, '#9a7a4a'); else hide('carry', idx);
+    if (L.held && heldPut(R, L)) hide('carry', idx); else if (L.carry) put('carry', idx, R[B.chest], 0, MD.carga[0], MD.carga[1], 0, 0, 0, 0, 0, 0, 0.34, 0.26, 0.3, '#9a7a4a'); else hide('carry', idx);
     if (marker) put('marker', idx, M.root, 0, 2.15 + Math.sin(performance.now() / 300) * 0.04, 0, 0, performance.now() / 600, 0, 0, 0, 0, 0.16, 0.22, 0.16, marker); else hide('marker', idx); // (M.root: the rig's root)
   }
   // the parts the skin replaces (the props stay: the torch, the tool, the load, the marker over a head)
@@ -1932,7 +1937,7 @@
     P3.count = idx; P3.culled = culled;
     lyingDraw(focus, RC2);
     if (skin) G.Body3D.end(); toolsEnd(); heldEnd();
-    beasts(focus, R2, dt);
+    if (G.Feras3D) G.Feras3D.desenha(focus, R2, dt); // (the beasts of this frame: js/feras3d.js)
     if (G.Gait) G.Gait.quota = Infinity;
   };
   // (the cloth's swing: a cape and a skirt lag behind the body — lifted back by the speed, flung by a start or a stop,
@@ -1946,7 +1951,7 @@
     const k = 40, c = 7; s.cw += ((want - s.ca) * k - s.cw * c) * dt; s.ca += s.cw * dt; s.cs += (side - s.cs) * (1 - Math.exp(-5 * dt));
     pose.cloth = G.clamp(s.ca, -0.3, 0.9); pose.clothS = s.cs;
     // (the rise and fall of the steps: the cloth's free part lags the hips — a spring of its own; and how fast it goes)
-    const hy = (pose.bob || 0) + (pose.pelY || 0) - (pose.crouch || 0) * 0.92;
+    const hy = (pose.bob || 0) + (pose.pelY || 0) - (pose.crouch || 0) * MD.bacia;
     if (s.cb === undefined || Math.abs(hy - s.cb) > 0.3) { s.cb = hy; s.cbv = 0; }
     s.cbv += ((hy - s.cb) * 90 - s.cbv * 9) * dt; s.cb += s.cbv * dt;
     pose.clothB = G.clamp(s.cb - hy, -0.06, 0.06); pose.clothV = Math.max(0, fw);
@@ -1957,37 +1962,15 @@
   const fallen = new Map(); G.worldHooks.push(() => fallen.clear());
   P3.fell = function (vid, X, Z, yaw, pose) { const c = G.Carnage && G.Carnage.byVid ? G.Carnage.byVid(vid) : null; if (!c) return false; const TL = G.Space.TILE; fallen.set(vid, { ox: X - c.x * TL, oz: Z - c.y * TL, cx: c.x, cy: c.y, yaw, pose: Object.assign({}, pose) }); if (fallen.size > 40) fallen.delete(fallen.keys().next().value); return true; };
   P3.fallenOf = vid => fallen.get(vid) || null; // (for the proofs)
-  // where a beast's gesture at a person goes (D-332): the point of them its kind goes for — the throat and the shoulder for the
-  // cats and the bears, the waist for a hippo, the thigh for the wolves and the crocodile, the ankle for the viper; a head-high
-  // threat at the head —, on the side of them it comes from, as they are drawn this frame (the body, where its controller has it;
-  // anyone else, where the view has them); down on the ground, the body lying there. False: nobody to aim at
-  const MANH = { lion: 1.3, tiger: 1.25, jaguar: 1.15, leopard: 1.15, snowleopard: 1.1, bear: 1.25, polarbear: 1.3, wolf: 0.8, hyena: 0.85, cao: 0.65, fox: 0.4,
-    croc: 0.5, viper: 0.12, python: 0.5, anaconda: 0.6, hippo: 0.95, elephant: 1.15, rhino: 0.95, buffalo: 1, bison: 1, boar: 0.6, monkey: 1.1 };
-  const MANUP = { threat: 1.55, display: 1.55, stare: 1.6, alert: 1.6, curious: 1.6, roar: 1.6 };
-  P3.manAim = function (n, a, id, X, Z, out) {
-    const S = G.S; const v = S.villagers.get(id); if (!v) return false; const av = P3.avatar;
-    let pX, pY, pZ, down = false;
-    if (av && av.id === id) { pX = av.X; pY = av.Y; pZ = av.Z; down = !!(av.pose && av.pose.lie > 0.5); }
-    else { const s = vis.get(id); if (s) { pX = s.X; pY = s.Y; pZ = s.Z; down = s.st === 'sleep'; } else { const TL = G.Space.TILE; pX = v.x * TL; pZ = v.y * TL; pY = groundY(v.x, v.y); down = !!v.sleeping; } }
-    const k = P3.look(v).s; const h = down ? 0.25 : (MANUP[n] || MANH[a.kind] || 0.9) * k;
-    const dx = X - pX, dz = Z - pZ, l = Math.hypot(dx, dz) || 1; const r = down ? 0.3 : 0.17 * k;
-    out[0] = pX + dx / l * r; out[1] = pY + h; out[2] = pZ + dz / l * r; return true;
-  };
   P3.skin = () => skin; // (the bodies drawn as one skin — Body3D — or as the pieces of old)
   P3.greet = function (X, Z) { let n = 0; for (const [id, s] of vis) if ((s.X - X) ** 2 + (s.Z - Z) ** 2 < 81) { s.greetT = 1.3 + (id % 5) * 0.15; s.greetD = 0.25 + (id % 7) * 0.08; n++; } return n; };
   // the turn of the head someone wants toward the body (the reader's: js/vida3d.js)
   P3.lookFor = (yaw, X, Z, av, st) => G.Vida3D.lookFor(yaw, X, Z, av, st);
   // (for the verifier: every matrix of a body or a beast drawn this frame is made of numbers)
+  function scan(out, list, n, what) { for (const m of list || []) { const a = m.instanceMatrix.array; for (let k = 0; k < Math.min(n, m.count) * 16; k++) if (!Number.isFinite(a[k])) { out.push(`${what}: matriz inválida no desenho`); return; } } }
   P3.check = function () {
-    const out = []; const scan = (list, n, what) => { for (const m of list || []) { const a = m.instanceMatrix.array; for (let k = 0; k < Math.min(n, m.count) * 16; k++) if (!Number.isFinite(a[k])) { out.push(`${what}: matriz inválida no desenho`); return; } } };
-    scan(mesh, P3.count, 'pessoas'); scan(beastMesh, P3.beasts, 'bichos');
-    if (fauna) for (const e of G.Fauna3D.check()) out.push(e);
-    // (each beast drawn as a skin at the level its distance from the eye and its size give it — D-322: none of the near level far
-    // off, none of the far level close by; a metre of margin each side, as the edges have)
-    // (only the ones drawn as a skin this frame: past the skin's rows the farthest go as the pieces, their level the last skin's — L-1777)
-    if (fauna) for (const id of P3.bdrawn) { const s = bvis.get(id), a = G.S.animals.get(id); if (!s || !a || s.fl === undefined || s.f !== bframe || s.fs !== bframe || !G.Fauna3D.has(a.kind)) continue;
-      const F3 = G.Fauna3D, size = F3.sizeOf(a.kind) * (a.big || 1) * (a.age !== undefined && a.age < 1 ? 0.55 + 0.45 * Math.max(0, a.age) : 1); const d2 = (s.X - seenAt[0]) ** 2 + (s.Z - seenAt[1]) ** 2;
-      if (s.fl !== beastLod(0, d2, size) && s.fl !== beastLod(1, d2, size) && s.fl !== beastLod(2, d2, size)) { out.push(`bicho ${id}: desenhado no nível ${s.fl} a ${Math.sqrt(d2).toFixed(1)} m do olho (D-322)`); break; } }
+    const out = [];
+    scan(out, mesh, P3.count, 'pessoas'); if (G.Feras3D) G.Feras3D.confere(out);
     if (skin) {
       for (const e of G.Body3D.check()) out.push(e);
       // (the lighter bodies only far from the eye: nobody inside a level's edge, less its margin, drawn lighter)
@@ -2024,467 +2007,6 @@
   }
   const RIM = (G.Body3D && G.Body3D.rim) || { value: 0.2 }; // (the edge light, shared by the skin and the pieces)
 
-  // ------------------------------ the beasts ------------------------------
-  // (each kind's build, in the god's units — the same numbers its picture is drawn with (Animals.DEF[kind].q) where it
-  // has them; the others here: length, height, legs, neck, colours, ears, tail, snout, horns; biped for the birds afoot)
-  const ART3 = {
-    quad: { len: 4, h: 4, leg: 3, neck: 1.5, col: '#8a7a5a', ear: 0.8, tail: 'thin' },
-    wolf: { len: 4.2, h: 3.8, leg: 3, neck: 1.4, col: '#7e7a72', belly: '#b8b2a6', ear: 1.1, tail: 'bushy' },
-    dog: { len: 3.4, h: 3.2, leg: 2.6, neck: 1.4, col: '#a87a4a', belly: '#d8c0a0', ear: 0.9, tail: 'wag' },
-    cat: { len: 2.6, h: 2.4, leg: 1.9, neck: 0.9, col: '#c88a4a', belly: '#e8d0b0', ear: 1.1, tail: 'long' },
-    boar: { len: 3.8, h: 3.2, leg: 1.8, neck: 0.5, col: '#5a4636', ear: 0.8, tail: 'thin', stout: 1, snout: 1.4, tusk: 1 },
-    rabbit: { len: 1.6, h: 2, leg: 1, neck: 0.3, col: '#b89a7a', ear: 2.6, tail: 'puff', hop: 1 },
-    monkey: { len: 2.2, h: 2.6, leg: 2.6, neck: 0.6, col: '#7a5230', belly: '#e8c8a0', ear: 0.7, tail: 'long' },
-    giraffe: { len: 4.2, h: 6, leg: 6, neck: 9, col: '#d8a85a', belly: '#f0dcae', ear: 0.8, tail: 'tuft', horn: 'ossicone' },
-    elephant: { len: 5, h: 5, leg: 3.8, neck: 0.4, col: '#8a8884', ear: 3.2, tail: 'thin', stout: 1.4, trunk: 1, tusk: 1 },
-    rhino: { len: 5, h: 4, leg: 2.4, neck: 0.5, col: '#8a8680', ear: 0.7, tail: 'thin', stout: 1.5, snout: 0.8, horn: 'nose' },
-    croc: { len: 5, h: 1.2, leg: 0.9, neck: 0.2, col: '#4a5a2a', belly: '#8a8a5a', ear: 0, tail: 'croc', snout: 3, low: 1 },
-    lizard: { len: 2, h: 0.8, leg: 0.5, neck: 0.2, col: '#9a8a4a', ear: 0, tail: 'croc', snout: 1, low: 1 },
-    snake: { len: 4, h: 0.5, leg: 0, neck: 0.1, col: '#4a6a2a', ear: 0, tail: 'croc', snout: 0.6, low: 1 },
-    frog: { len: 1.4, h: 1, leg: 0.8, neck: 0, col: '#4a8a3a', ear: 0, tail: null, hop: 1 },
-    beaver: { len: 2.6, h: 1.8, leg: 0.8, neck: 0.3, col: '#6a4a30', ear: 0.4, tail: 'flat', stout: 1 },
-    otter: { len: 2.8, h: 1.4, leg: 0.7, neck: 0.6, col: '#5a4030', belly: '#a08a6a', ear: 0.3, tail: 'long' },
-    sloth: { len: 2.2, h: 2, leg: 1.4, neck: 0.6, col: '#8a7a5a', ear: 0.2, tail: null },
-    seal: { len: 3.6, h: 1.6, leg: 0, neck: 0.8, col: '#7a7a78', ear: 0, tail: 'flipper' },
-    walrus: { len: 4.6, h: 2.4, leg: 0, neck: 0.4, col: '#8a6a58', ear: 0, tail: 'flipper', stout: 1.5, tusk: 1 },
-    hen: { biped: 1, len: 1.6, h: 1.8, leg: 1, neck: 0.8, col: '#e8dcc8', beak: '#e8b83a', legc: '#e8b83a', comb: '#d23a2a', tail: 'fan' },
-    pigeon: { biped: 1, len: 1.4, h: 1.4, leg: 0.6, neck: 0.6, col: '#8a8c98', beak: '#3a3a3a', legc: '#c86a6a', tail: 'fan', nod: 1 },
-    turkey: { biped: 1, len: 2.2, h: 2.4, leg: 1.4, neck: 1.2, col: '#4a3a2e', beak: '#c8b08a', legc: '#c8a08a', comb: '#c8303a', tail: 'fan' },
-    ostrich: { biped: 1, len: 2.6, h: 4, leg: 4.4, neck: 4.4, col: '#2a2622', beak: '#d8b88a', legc: '#d8b0a0', tail: 'fan' },
-    penguin: { biped: 1, upright: 1, len: 1.4, h: 2.4, leg: 0.4, neck: 0.3, col: '#1c1c22', belly: '#f2f2ee', beak: '#e8a83a', legc: '#e8a83a', tail: null },
-    wader: { biped: 1, len: 1.8, h: 2, leg: 3.4, neck: 2.6, col: '#f6f6f2', beak: '#e8c83a', legc: '#3a3a3a', tail: 'fan' },
-    turtle: { len: 2.4, h: 1, leg: 0.4, neck: 0.4, col: '#5a6a3a', ear: 0, tail: null, shell: '#6a5a3a', low: 1 },
-  };
-  const BP = [['body', 'ball'], ['neck', 'limb'], ['head', 'ball'], ['snout', 'limb'], ['ear0', 'cone'], ['ear1', 'cone'], ['leg0', 'limb'], ['leg1', 'limb'], ['leg2', 'limb'], ['leg3', 'limb'], ['tail', 'limb'], ['wing0', 'box'], ['wing1', 'box'], ['horn0', 'cone'], ['horn1', 'cone'], ['mane', 'ball'], ['eye0', 'sph'], ['eye1', 'sph'], ['shin0', 'limb'], ['shin1', 'limb'], ['shin2', 'limb'], ['shin3', 'limb'], ['hoof0', 'ball'], ['hoof1', 'ball'], ['hoof2', 'ball'], ['hoof3', 'ball']];
-  const BI = {}; BP.forEach((p, k) => { BI[p[0]] = k; });
-  const formCache = new Map(); G.worldHooks.push(() => formCache.clear());
-  function formOf(sp, kind) {
-    let F = formCache.get(kind); if (F) return F;
-    const q = sp.q; const art = sp.art === 'bird' || sp.cls === 'air' ? 'bird' : sp.art;
-    if (q) F = { len: q.len, h: q.h, leg: q.leg, neck: q.neck, col: q.col, belly: q.belly, ear: q.ear === undefined ? 0.8 : q.ear, tail: q.noTail ? null : q.tail || 'thin', stout: q.stout || 0, snout: q.snout || 0, horn: q.antler ? 'antler' : q.horn || null, mane: q.mane || null, hump: q.hump || 0 };
-    else if (art === 'bird') { const b = sp.b || {}; F = { bird: 1, len: 1.6, h: 1.4, leg: 0.6, neck: 0.4, col: b.col || '#6a6a6a', wingc: b.wing || b.col || '#5a5a5a', head: b.head, beak: b.beak || '#e8b83a', span: (b.span || 8) / 8, tail: 'fan', biped: 1 }; }
-    else F = Object.assign({}, ART3[art] || ART3.quad, sp.col ? { col: sp.col[0], belly: sp.col[1] } : {});
-    formCache.set(kind, F); return F;
-  }
-  const bvis = new Map(); G.worldHooks.push(() => bvis.clear());
-  let bframe = 0; P3.bdrawn = []; // (the frames of the beasts' drawing, and the ids drawn in the last one — for the proofs)
-  P3.memSize = () => bvis.size; // (how many beasts the view remembers — for the proofs)
-  // (a part of a beast: in the frame m, at (x, y, z), turned by (rx, ry, rz) about its own base, sized (sx, sy, sz))
-  function bput(name, idx, m, x, y, z, sx, sy, sz, col, rx, ry, rz) {
-    M.a.copy(m); M.b.makeTranslation(x, y, z); M.a.multiply(M.b);
-    if (rx || ry || rz) { M.eu.set(rx || 0, ry || 0, rz || 0, 'YXZ'); M.c.makeRotationFromEuler(M.eu); M.a.multiply(M.c); }
-    M.c.makeScale(sx, sy, sz); M.a.multiply(M.c); const im = beastMesh[BI[name]]; im.setMatrixAt(idx, M.a); im.setColorAt(idx, color(col));
-  }
-  const bhide = (name, idx) => beastMesh[BI[name]].setMatrixAt(idx, M.z);
-  // (a limb hanging from a joint: its base at the joint, swung by `a` about Z — forward and back — of length len)
-  function limb(name, idx, m, x, y, z, len, r, a, col, rx) { M.a.copy(m); M.b.makeTranslation(x, y, z); M.a.multiply(M.b); M.eu.set(rx || 0, 0, a, 'XYZ'); M.c.makeRotationFromEuler(M.eu); M.a.multiply(M.c); M.b.makeTranslation(0, -len / 2, 0); M.a.multiply(M.b); M.c.makeScale(r, len, r); M.a.multiply(M.c); const im = beastMesh[BI[name]]; im.setMatrixAt(idx, M.a); im.setColorAt(idx, color(col)); }
-  // (a leg of two bones: the upper from the shoulder or the hip, swung by a1; the lower from the knee or the hock, bent by
-  // a2 back from it; a hoof or a paw at its end)
-  function limb2(k, idx, m, x, y, z, l1, l2, r, a1, a2, col, foot) {
-    M.a.copy(m); M.b.makeTranslation(x, y, z); M.a.multiply(M.b); M.eu.set(0, 0, a1, 'XYZ'); M.c.makeRotationFromEuler(M.eu); M.a.multiply(M.c);
-    M.v.set(0, 0, 0); const j = M.k || (M.k = new THREE.Matrix4()); j.copy(M.a); M.b.makeTranslation(0, -l1, 0); j.multiply(M.b); M.eu.set(0, 0, a2, 'XYZ'); M.c.makeRotationFromEuler(M.eu); j.multiply(M.c);
-    M.b.makeTranslation(0, -l1 / 2, 0); M.a.multiply(M.b); M.c.makeScale(r * 1.35, l1 * 1.12, r * 1.25); M.a.multiply(M.c); let im = beastMesh[BI['leg' + k]]; im.setMatrixAt(idx, M.a); im.setColorAt(idx, color(col));
-    M.a.copy(j); M.b.makeTranslation(0, -l2 / 2, 0); M.a.multiply(M.b); M.c.makeScale(r * 0.72, l2 * 1.06, r * 0.72); M.a.multiply(M.c); im = beastMesh[BI['shin' + k]]; im.setMatrixAt(idx, M.a); im.setColorAt(idx, color(col));
-    M.a.copy(j); M.b.makeTranslation(0.012, -l2, 0); M.a.multiply(M.b); M.c.makeScale(r * 1.1, r * 0.7, r * 1.0); M.a.multiply(M.c); im = beastMesh[BI['hoof' + k]]; im.setMatrixAt(idx, M.a); im.setColorAt(idx, color(foot));
-  }
-  // the gaits of a beast on four legs, by its speed: a walk of four beats (each foot alone: hind, fore, other hind, other
-  // fore), a trot in diagonal pairs, a gallop (the hind feet together, the fore feet together, a beat apart). Each leg's
-  // offset in the stride, and how far it swings
-  const GAIT = { walk: [0, 0.5, 0.75, 0.25], trot: [0, 0.5, 0.5, 0], gallop: [0, 0.08, 0.55, 0.62] };
-  const BFAR = new Set(['eye0', 'eye1', 'hoof0', 'hoof1', 'hoof2', 'hoof3']); // (the parts a far beast goes without)
-  // a beast as one skin: its frame (its +Z forward, its size), its pose from how fast it goes and what it does, its coat
-  const FMR = { m: null, r: null };
-  const SITTERS = { cao: 1, gato: 1, wolf: 0.4, fox: 0.5, arcticfox: 0.5, fennec: 0.5, lion: 0.5, hyena: 0.3, tiger: 0.4, jaguar: 0.4, leopard: 0.45, snowleopard: 0.45 };
-  P3.beastVis = id => bvis.get(id); P3.SITTERS = SITTERS; // (for the studio: the view's memory of a beast, read — and who sits)
-  const OPENJAW = { chase: 0.5, lunge: 1, strike: 1, pounce: 1, stalk: 0.15 };
-  let FEET = null; // (the feet's bones: left fore, right fore, left hind, right hind)
-  // ------------------------------ the gesture on the body (D-280) ------------------------------
-  // the gesture the old states mean when the world gives none (the kill eaten, the death roll, the coils, the held one)
-  function impliedGest(a) {
-    const Ge = G.Gestos; if (!Ge || a.dead) return null; const k = a.kind; const can = n => (Ge.can(k, n) ? n : null);
-    if (a.down > 0 || a.caught) return can('struggle');
-    switch (a.state) {
-      case 'roll': return can('deathroll');
-      case 'drown': return can('drag');
-      case 'eat': case 'feedman': return can('tear') || can('chew');
-      case 'cache': return can('carry') || can('drag');
-      case 'mourn': return can('mourn');
-      case 'lunge': return can('bite') || can('strike');
-      case 'strike': return can('strike') || can('bite');
-      case 'fish': return can('fish');
-      case 'lurk': return can('hide');
-    }
-    if (a.grip > 0) return can('coil') || can('grip');
-    if (a.bite > 0) return can('bite');
-    if (a.swim) return can('swim');
-    return null;
-  }
-  // (the other of a gesture: the world's a.gestO, or the one the old states point at)
-  const otherOf = (a, n) => (a.gest ? a.gestO : n === 'struggle' ? a.caught : a.target) || 0;
-  // which point of the other a gesture goes for ('auto': the throat from in front, the flank from the side, the rump from behind)
-  const AIMAT = { throat: 'throat', nape: 'nape', grip: 'auto', bite: 'auto', tear: 'flank', nuzzle: 'head', allogroom: 'back', suckle: 'udder', clash: 'brow', spar: 'throat', gore: 'flank', toss: 'flank',
-    pin: 'nape', maul: 'back', talons: 'back', mantle: 'back', coil: 'throat', deathroll: 'throat', drag: 'throat', carry: 'back', carryyoung: 'nape', shakekill: 'back', swallow: 'head', mourn: 'body',
-    dominate: 'back', alert: 'head', stare: 'head', curious: 'head', threat: 'head', display: 'head', mate: 'nape', strike: 'throat', swipe: 'flank', stomp: 'back', court: 'rump', kick: 'body', buck: 'body' };
-  // the holds that place the holder's body (its facing, how near it stands): the mouth at the point, the feet on the back, the coils round the body
-  const HOLDGEO = { throat: 1, nape: 1, grip: 1, pin: 1, maul: 0.8, tear: 0.7, talons: 1, mantle: 0.8, coil: 1, deathroll: 1, suckle: 1, allogroom: 0.6, nuzzle: 0.6, mate: 1, clash: 1, spar: 0.7, mourn: 0.5, drag: 0.8, shakekill: 0.6, bite: 0.5 };
-  // the small held one carried in the jaws (or under the feet in the air): drawn where the holder holds it
-  const SNAP = { carry: 1, carryyoung: 1, shakekill: 1, swallow: 1, drag: 1, talons: 0.8 };
-  // (small enough to be carried: to the jaws a part of the holder's size; to an eagle's talons more — its size is the bird standing,
-  // not its wings)
-  const snaps = (a, h, gn) => !!SNAP[gn] && G.Fauna3D.sizeOf(a.kind) < G.Fauna3D.sizeOf(h.kind) * (SNAP[gn] < 1 ? SNAP[gn] : 0.7);
-  // (the bones whose frames a beast leaves in the view's memory, for the others to reach: the throat, the nape, the head, the
-  // rump, the back, the withers, the hock)
-  const KB = ['neck1', 'neck2', 'head', 'root', 'spine', 'chest', 'hlL2'];
-  const KPB = { throat: 1, nape: 0, head: 2, brow: 2, rump: 3, haunch: 3, udder: 3, body: 4, flank: 4, back: 5, hock: 6 };
-  const KPD = { throat: 3, nape: 2, brow: 2, rump: 2, udder: 3, back: 2, flank: 0, haunch: 9 }; // (the support direction of the skin there: −y, +y, +x; the haunch the low back corner of the rump, on the side of the one at it)
-  const KQ = { m: null, v: null, w: null, inv: null };
-  // a point of a beast as modelled (its form's joints and skin) — which: one of KPB; side: the flank's side (+ its left)
-  function kpBind(form, which, side, out) {
-    const B = G.FaunaAnim.B, J = form.J, b = B[KB[KPB[which]]]; const h = form.hull, dir = KPD[which];
-    out[0] = J[b * 3]; out[1] = J[b * 3 + 1]; out[2] = J[b * 3 + 2];
-    if (h && dir !== undefined && h.has[b]) { const o = (b * h.nd + (which === 'flank' && side < 0 ? 1 : which === 'haunch' && side < 0 ? 13 : dir)) * 3; out[0] = h.p[o]; out[1] = h.p[o + 1]; out[2] = which === 'flank' ? J[b * 3 + 2] : h.p[o + 2]; }
-    if (which === 'udder') out[2] = J[b * 3 + 2] + Math.abs(J[B.spine * 3 + 2] - J[b * 3 + 2]) * 0.35;
-    if (which === 'brow') G.FaunaAnim.Gest.browOf(form, out); // (over the eyes — not the tips of the horns)
-    return out;
-  }
-  // where a point of the other is in the world: by the frames its last pose left in the view's memory, or — not drawn yet — by
-  // where the world has it and the way it faces
-  const KP = new Float32Array(3), SIDES = [1, -1], ONE = [1];
-  function keyPoint(o, s2, which, fromX, fromZ, out) {
-    const F3 = G.Fauna3D; const form = s2 && s2.kf ? s2.kf : F3.form(o.kind); if (!form) return null;
-    if (s2 && s2.kb) { // (by the frames the last pose left: of a flank or a haunch, the side nearer the one coming at it)
-      const bi = KPB[which] * 16, e = s2.kb, J = form.J, b = G.FaunaAnim.B[KB[KPB[which]]]; let best = 1e9;
-      for (const side of (which === 'flank' || which === 'haunch' ? SIDES : ONE)) { kpBind(form, which, side, KP); const x = KP[0] - J[b * 3], y = KP[1] - J[b * 3 + 1], z = KP[2] - J[b * 3 + 2];
-        const X = e[bi] * x + e[bi + 4] * y + e[bi + 8] * z + e[bi + 12], Y = e[bi + 1] * x + e[bi + 5] * y + e[bi + 9] * z + e[bi + 13], Z = e[bi + 2] * x + e[bi + 6] * y + e[bi + 10] * z + e[bi + 14];
-        const d = (X - fromX) * (X - fromX) + (Z - fromZ) * (Z - fromZ); if (d < best) { best = d; out[0] = X; out[1] = Y; out[2] = Z; } }
-      return out; }
-    kpBind(form, which, 1, KP);
-    const TL = G.Space.TILE, yaw = s2 ? s2.yaw : 0, sc = s2 && s2.ksc ? s2.ksc : F3.scaleOf(o.kind); const c = Math.cos(yaw), n = Math.sin(yaw);
-    // (the frame: +Z of the form along the facing; X the form's left)
-    out[0] = o.x * TL + (KP[2] * c + KP[0] * n) * sc; out[2] = o.y * TL + (KP[2] * n - KP[0] * c) * sc; out[1] = (s2 && s2.Y !== null && s2.Y !== undefined ? s2.Y : 0) + KP[1] * sc;
-    return out;
-  }
-  // (which point the gesture goes for: 'auto' by where the attacker stands — in front the throat, beside the flank, behind the rump; a
-  // much bigger prey by the rump or the hock)
-  function aimWhich(n, a, o, s2) {
-    let w = AIMAT[n]; if (w !== 'auto') return w;
-    const yaw = s2 ? s2.yaw : 0; const dx = a.x - o.x, dz = a.y - o.y; const f = (dx * Math.cos(yaw) + dz * Math.sin(yaw)) / (Math.hypot(dx, dz) || 1);
-    const fo = G.Fauna3D.form(o.kind), fa = G.Fauna3D.form(a.kind); const big = !!(fo && fa && fo.meta.H > fa.meta.H * 1.5); // (much taller: a wolf at a moose)
-    return f > 0.5 ? (big ? 'flank' : 'throat') : f < -0.4 ? (big ? 'haunch' : 'rump') : 'flank'; // (a wolf on a moose: hanging from the haunch)
-  }
-  // the marks of a beast's body on its coat — the blood on the muzzle, the wounds by zone, what is eaten of a carcass and its bones,
-  // the eyes shut, the water, the mud and the dust on it (Fauna3D's texels after the coat, D-283)
-  function marksOf(a, sp, s, eye) {
-    const mk = s.mk || (s.mk = new Float32Array(16)); mk.fill(0);
-    mk[0] = G.clamp(a.blood || 0, 0, 1);
-    if (a.dead) { const meat = sp.meat || 1; const e = G.clamp(1 - (a.meat === undefined ? meat : a.meat) / meat, 0, 1); mk[1] = Math.max(e, a.gore > 0 ? 0.15 : 0); mk[2] = a.meat !== undefined && a.meat <= 0 ? 1 : 0; }
-    // (the eyes: shut asleep, dull dead — and a blink now and then, by the beast's own beat)
-    const bl = Math.sin(s.t * 0.9 + a.id * 1.7) > 0.985 ? 1 : 0; mk[3] = a.dead ? 2 : Math.max(eye, bl);
-    const w = a.wnd; if (w && w.z) for (let k = 0; k < 6; k++) mk[4 + k] = G.clamp(w.z[k] || 0, 0, 1);
-    const me = a.meio; if (me) { mk[10] = G.clamp(me.wet || 0, 0, 1); mk[11] = G.clamp(me.mud || 0, 0, 1); mk[12] = G.clamp(me.dust || 0, 0, 1); mk[13] = G.clamp(me.cold || 0, 0, 1); }
-    if (a.swim || a.sub > 0) mk[10] = Math.max(mk[10], 0.85);
-    mk[14] = G.hash(a.id * 7919 + 11); // (its own: the pattern and the shade of this beast, not of its kind — D-324)
-    return mk;
-  }
-  // the mind's numbers the body reads (a.mind of G.Mente; none yet: calm and fresh, the sex by the hash — the contract's rule)
-  function moodOf(a, s) {
-    const md = s.md || (s.md = new Float32Array(6)); const m = a.mind;
-    if (m) { md[0] = m.f || 0; md[1] = m.g || 0; md[2] = m.en === undefined ? 1 : m.en; md[3] = m.st === undefined ? 1 : m.st; md[4] = m.sx === undefined ? (G.hash(a.id * 7 + 3) < 0.5 ? 0 : 1) : m.sx; md[5] = m.rk === undefined ? 0.5 : m.rk; }
-    else { md[0] = 0; md[1] = 0; md[2] = 1; md[3] = 1; md[4] = G.hash(a.id * 7 + 3) < 0.5 ? 0 : 1; md[5] = 0.5; }
-    if (a.angry > 0) md[1] = Math.max(md[1], 0.6);
-    if (a.state === 'flee') md[0] = Math.max(md[0], 0.7);
-    return md;
-  }
-  const BST = {}; // (the pose's input, one object for every beast: nothing made each frame)
-  P3.keyPoint = (o, which, fromX, fromZ, out) => keyPoint(o, bvis.get(o.id), which, fromX, fromZ, out || new Float32Array(3)); P3.aimWhich = aimWhich; P3.AIMAT = AIMAT; // (for the tests: read only)
-  const AIMV = new Float32Array(3), WP = new Float32Array(3);
-  function beastSkin(a, sp, s, m, sc, d2, dt, row, X, Y, Z, air, ctx) {
-    if (!FMR.m) { FMR.m = new THREE.Matrix4(); FMR.r = new THREE.Matrix4(); FMR.inv = new THREE.Matrix4(); FMR.v = new THREE.Vector3(); }
-    const FA = G.FaunaAnim, fly = !!air; const form = fly ? G.Fauna3D.formFly(a.kind) : G.Fauna3D.form(a.kind); const J = form.J; const B = FA.B; const fam = form.meta.fam;
-    if (!FEET) FEET = [B.flL3, B.flR3, B.hlL3, B.hlR3];
-    const LL = (J[B.flL0 * 3 + 1] + J[B.hlL0 * 3 + 1]) * 0.5 * sc;
-    // (the cycle: the phase goes as far as the body went, a stride's length a cycle — so a planted foot does not slide)
-    let cyc;
-    // (by the leg it has: a foal steps by its own; the gait kept from frame to frame — js/fauna-anim.js gaitInto)
-    const yg = a.age !== undefined && a.age < 1 ? G.clamp(1 - a.age, 0, 1) : 0; let gt = null;
-    if (fam === 'quad') { if (s.v < 0.04) { s.stp = null; cyc = LL; } else { gt = FA.gaitInto(s.stp || (s.stp = { name: '' }), a.kind, form.meta, s.v / sc, LL / sc * FA.youngLeg(form.meta, yg), dt); cyc = gt.S * sc; } }
-    else if (fam === 'bird') cyc = FA.birdStride(form) * sc;
-    else if (fam === 'frog') cyc = form.meta.L * 2.2 * sc;
-    else cyc = Math.max(0.1, form.meta.L * 0.5 * sc);
-    s.fph = (s.fph === undefined ? (a.id % 7) / 7 : s.fph) + dt * s.v / cyc;
-    const idle = s.v < 0.08;
-    // (looking about while it stands; sitting down now and then, the dogs and the cats; the ears back and the tail up in flight)
-    const lookT = idle ? Math.sin(s.t * 0.21 + a.id * 1.3) * 0.7 + Math.sin(s.t * 0.53 + a.id) * 0.25 : 0; s.look = (s.look || 0) + (lookT - (s.look || 0)) * (1 - Math.exp(-1.5 * dt));
-    const busy = !!(s.gn && s.gk > 0.2) || a.dead; // (a gesture or death holds the body: no sitting about, no idle look)
-    const sitW = SITTERS[a.kind] && idle && !s.graze && !busy && Math.sin(s.t * 0.045 + a.id * 2.3) > 1 - SITTERS[a.kind] * 0.9 ? 1 : 0; s.sit = (s.sit || 0) + (sitW - (s.sit || 0)) * (1 - Math.exp(-2.2 * dt));
-    const flee = a.state === 'flee' || s.v > LL * 3.2; s.ears = (s.ears || 0) + ((flee ? 1 : 0) - (s.ears || 0)) * (1 - Math.exp(-4 * dt));
-    // (the breath after a run: the exertion rises with the pace, falls slowly at rest — the flanks heave, the mouth opens)
-    s.ex = G.clamp((s.ex || 0) + (s.v > LL * 2.4 ? dt * 0.12 : -dt * 0.04), 0, 1);
-    // (in the air: the climb and the bank from how the bird moves; a big bird glides between its strokes)
-    if (fly) { const dz = (a.z || 0) - (s.pz === undefined ? (a.z || 0) : s.pz); s.pz = a.z || 0; const pitch = G.clamp(dz / Math.max(dt, 1e-3) * 0.08, -0.5, 0.5); s.fp = (s.fp || 0) + (pitch - (s.fp || 0)) * (1 - Math.exp(-3 * dt));
-      const dy = s.yaw - (s.py === undefined ? s.yaw : s.py); s.py = s.yaw; const bank = G.clamp(dy / Math.max(dt, 1e-3) * 0.25, -0.7, 0.7); s.fb = (s.fb || 0) + (bank - (s.fb || 0)) * (1 - Math.exp(-3 * dt)); }
-    const glide = fly && form.meta.H > 0.6 && Math.sin(s.t * 0.4 + a.id) > -0.2 && (s.fp || 0) < 0.15;
-    const st = BST; st.v = a.dead ? 0 : s.v / sc; st.ph = s.fph; st.t = s.t; st.graze = busy ? 0 : s.graze; st.look = busy ? 0 : s.look; st.id = a.id; st.ears = s.ears; st.tail = flee ? 0.6 : 0; st.jaw = OPENJAW[a.state] || 0;
-    st.sit = s.sit; st.glide = glide; st.pitch = s.fp || 0; st.bank = s.fb || 0; st.young = yg; st.gt = gt; st.kind = a.kind; st.fy = null;
-    // (the gesture: the view's clock of it, the mind, the breath, death, the one that holds it, the side it falls to; the reach)
-    st.gx = s; st.kind = a.kind; st.mood = moodOf(a, s); st.exert = s.ex; st.dead = s.dk || 0; st.dt = dt; st.crouch = a.dead ? 0 : (a.crouch || (a.state === 'stalk' ? 1 : 0)); st.pounce = a.dead ? 0 : (a.pounce > 0 ? Math.min(1, a.pounce) : 0);
-    const wd = a.wnd; st.limp = wd && wd.l > 0 ? Math.min(1, wd.l) : 0; st.limpLeg = wd && wd.z && (wd.z[2] || 0) > (wd.z[4] || 0) ? (a.id & 1) : 2 + (a.id & 1); // (lame: the leg of the worse quarters)
-    st.held = ctx.held; st.side = ctx.side; st.down = a.down || 0; st.rollWith = ctx.rollWith || 0; st.tree = ctx.tree; st.ground = ctx.ground; st.hang = ctx.hang; st.coilR = ctx.coilR; st.coilY = ctx.coilY; st.rollA = undefined; st.aim = null;
-    FMR.m.copy(m); FMR.r.makeRotationY(Math.PI / 2); FMR.m.multiply(FMR.r); FMR.r.makeScale(sc, sc, sc); FMR.m.multiply(FMR.r);
-    if (ctx.aim) { FMR.inv.copy(FMR.m).invert(); FMR.v.set(ctx.aim[0], ctx.aim[1], ctx.aim[2]).applyMatrix4(FMR.inv); AIMV[0] = FMR.v.x; AIMV[1] = FMR.v.y; AIMV[2] = FMR.v.z; st.aim = AIMV; }
-    if (s.gn === 'deathroll' && fam === 'sprawl') { s.rollA = (s.rollA || 0) + dt * Math.PI * 2 * 1.25 * (ctx.side || 1); st.rollA = s.rollA; } else s.rollA = 0; // (the turn of the death roll, in the view's memory: the held one rolls with it)
-    // (each foot on the ground under it: the frame lies along the slope's plane; how far the real ground under each foot is from
-    // that plane, in the beast's measure — the legs reach for it. Not for a beast in the water)
-    if (fam === 'quad' && !air && !a.swim && Y > groundY(a.x, a.y) - 0.05) {
-      const fy = FMR.fy || (FMR.fy = new Float32Array(4)), e = FMR.m.elements, TL = G.Space.TILE, lim = LL / sc * 0.3; st.fy = fy;
-      for (let k = 0; k < 4; k++) { const b = FEET[k] * 3, x = J[b], z = J[b + 2]; const fX = e[0] * x + e[8] * z + e[12], fY = e[1] * x + e[9] * z + e[13], fZ = e[2] * x + e[10] * z + e[14];
-        fy[k] = G.clamp((Math.max(groundY(fX / TL, fZ / TL), G.Space.stoneTop(fX, fZ)) - fY) / sc, -lim, lim); }
-    }
-    const spx = SPX; SPX.browse = sp.diet === 'browse'; SPX.swish = sp.diet === 'herb' || sp.diet === 'browse' ? 1 : 0.6;
-    const R = (FA[fam] || FA.quad)(THREE, FMR.m, form, spx, st);
-    // (what the others reach for: the frames of the throat, the nape, the head, the rump, the back — in the view's memory)
-    const kb = s.kb || (s.kb = new Float32Array(KB.length * 16)); for (let k = 0; k < KB.length; k++) kb.set(R[B[KB[k]]].elements, k * 16);
-    s.kf = form; s.ksc = sc; s.kfr = G.Fauna3D.frame;
-    const GX = FA.Gest; const eye = GX ? GX.P[GX.I.EYE] : 0;
-    s.fl = beastLod(s.fl || 0, (X - seenAt[0]) ** 2 + (Z - seenAt[1]) ** 2, G.Fauna3D.sizeOf(a.kind) * sc / G.Fauna3D.scaleOf(a.kind)); s.fs = bframe; // (drawn as a skin this frame: the verifier's, L-1777)
-    G.Fauna3D.put(row, R, a.kind, FA.coat(THREE, a), s.fl, X, Y, Z, fly, marksOf(a, sp, s, G.clamp(eye, 0, 1)));
-  }
-  // (a beast's level of detail, D-322: the people's edges from the eye — LODD — as far again as the beast is bigger than a person, a
-  // metre either side so nothing standing on an edge flickers; the small ones never fine past a few metres; the lightest preset sooner)
-  function beastLod(prev, d2, size) {
-    const k = Math.max(0.42, size / 1.75) * (G.Realm && G.Realm.Q && G.Realm.Q().lod < 0.7 ? 0.6 : 1); let l = 0;
-    for (let i = 0; i < LODD.length; i++) { const e = LODD[i] * k + (prev > i ? -1 : 1); if (d2 > e * e) l = i + 1; }
-    return l;
-  }
-  P3.beastLod = beastLod; // (for the tests)
-  const SPX = { browse: false, swish: 1 };
-  // the gesture of a beast before it is drawn (D-280): the view's clock of it (FaunaAnim.Gest.track — in the view's memory s, never
-  // in the beast), death eased in from the last pose, the other it is made to and the point of it it goes for, the holder's body
-  // placed (facing the point, near enough for the mouth — the coils round the body, the feet on the back), the small held one
-  // drawn in the jaws; returns the context of the pose (ctx) and moves the frame (s.hx, s.hz, the yaw) by as much
-  const CTX = { aim: null, held: null, side: 0, rollWith: 0, tree: false, ground: false, hang: false, coilR: undefined, coilY: undefined, snap: null };
-  const AIMW = new Float32Array(3), SNP = new Float32Array(4);
-  function gestureOf(a, sp, s, dt, X, Z, heldBy, air) {
-    const ctx = CTX; ctx.aim = null; ctx.held = null; ctx.side = 0; ctx.rollWith = 0; ctx.tree = false; ctx.ground = false; ctx.hang = false; ctx.coilR = undefined; ctx.coilY = undefined; ctx.snap = null;
-    const GX = G.FaunaAnim && G.FaunaAnim.Gest; if (!GX) return ctx;
-    const n = GX.track(s, a, dt, impliedGest(a));
-    // death: from the last pose to lying dead (first seen dead: dead already)
-    if (a.dead) { s.dk = s.alive ? Math.min(1, (s.dk || 0) + dt / 0.85) : 1; s.alive = false; } else { s.dk = 0; s.alive = true; }
-    if (a.dead && (a.z || 0) > 3) ctx.tree = true;
-    if (s.side === undefined) s.side = GX.sideOf(a.id);
-    if ((n === 'fall' || n === 'stagger') && a.gestV) s.side = a.gestV > 0 ? 1 : -1; // (the side a blow throws it to, when the world says it)
-    ctx.side = s.side;
-    // held: the holder's gesture, the side it lies to (its back to the holder), the turn of the death roll it rolls with
-    const h = heldBy.get(a.id);
-    if (h) { const hs = bvis.get(h.id); ctx.held = hs && hs.gn ? hs.gn : (h.state === 'roll' ? 'deathroll' : h.grip > 0 ? 'coil' : null); ctx.rollWith = hs && hs.rollA ? hs.rollA : 0;
-      const yaw = s.yaw, dx = h.x - a.x, dz = h.y - a.y; ctx.side = (dz * Math.cos(yaw) - dx * Math.sin(yaw)) > 0 ? 1 : -1; if (!s.alive || a.dead) s.side = ctx.side;
-      // (small, in the jaws or the talons: drawn where it is held, hanging)
-      if (hs && hs.kb && snaps(a, h, hs.gn) && (hs.gn !== 'talons' || (h.z || 0) > 0.3)) {
-        const ho = hs.gn === 'talons' ? 'feet' : 'mouth'; const hf = hs.kf; const J = hf.J, B = G.FaunaAnim.B;
-        let bi, px, py, pz; if (ho === 'mouth') { GX.mouthOf(hf, AIMW); bi = 2; px = AIMW[0]; py = AIMW[1]; pz = AIMW[2]; } else { bi = 3; px = 0; py = J[B.hlL3 * 3 + 1]; pz = J[B.hlL3 * 3 + 2]; }
-        const b = B[KB[bi]], e = hs.kb, o = bi * 16; const x = px - J[b * 3], y = py - J[b * 3 + 1], z = pz - J[b * 3 + 2];
-        SNP[0] = e[o] * x + e[o + 4] * y + e[o + 8] * z + e[o + 12]; SNP[1] = e[o + 1] * x + e[o + 5] * y + e[o + 9] * z + e[o + 13]; SNP[2] = e[o + 2] * x + e[o + 6] * y + e[o + 10] * z + e[o + 14]; SNP[3] = hs.yaw + Math.PI / 2;
-        ctx.snap = SNP; ctx.hang = true;
-      }
-    }
-    // the other this gesture is made to, and the point of it
-    const oid = n ? otherOf(a, n) : 0; const o = oid ? (G.S.animals.get(oid) || null) : null;
-    if (o && o !== a && AIMAT[n]) {
-      const s2 = bvis.get(o.id); const which = aimWhich(n, a, o, s2);
-      if (keyPoint(o, s2, which, X, Z, AIMW)) {
-        ctx.aim = AIMW;
-        const hg = HOLDGEO[n] || 0;
-        if (n === 'coil') { const pf = s2 && s2.kf ? s2.kf : G.Fauna3D.form(o.kind); if (pf && pf.hull) { const b = G.FaunaAnim.B.spine, h0 = pf.hull; const r0 = (h0.p[(b * h0.nd + 2) * 3 + 1] - h0.p[(b * h0.nd + 3) * 3 + 1]) * 0.5 * (s2 && s2.ksc ? s2.ksc : 1); ctx.coilR = r0 / Math.max(0.2, G.Fauna3D.scaleOf(a.kind)); } }
-        if (hg > 0) holdBody(a, s, o, s2, n, hg, dt, X, Z);
-      }
-    } else if (oid && !o && AIMAT[n] && n !== 'coil' && P3.manAim(n, a, oid, X, Z, AIMW)) { ctx.aim = AIMW; const hg = HOLDGEO[n] || 0; if (hg > 0) holdBody(a, s, null, null, n, hg, dt, X, Z); } // (at a person: their point, D-332)
-    if (!(ctx.aim && HOLDGEO[n])) { s.hx = (s.hx || 0) * Math.exp(-3 * dt); s.hz = (s.hz || 0) * Math.exp(-3 * dt); s.hon = 0; } // (the body back where the world has it)
-    ctx.ground = !!(air === false && G.Animals.DEF[a.kind].cls === 'air' && n && GX.REC[n] && GX.REC[n].wing);
-    return ctx;
-  }
-  // (the holder's body placed for the hold: turned toward the point, moved — at most a part of its size — so that what it holds
-  // with reaches it: the mouth; for the coils the snake's middle at the prey's middle, across it; for the talons the feet on its back)
-  const HB = new Float32Array(3);
-  function holdBody(a, s, o, s2, n, hg, dt, X, Z) {
-    const F3 = G.Fauna3D, form = F3.form(a.kind); if (!form) return; const sc = F3.scaleOf(a.kind) * (a.big || 1), TL = G.Space.TILE;
-    let wantYaw, reach;
-    if (n === 'coil') { // (across the prey's body, the loop round its middle)
-      const oy = s2 ? s2.yaw : 0; wantYaw = oy + Math.PI / 2; keyPoint(o, s2, 'body', X, Z, HB); reach = form.J[G.FaunaAnim.B.root * 3 + 2] * sc;
-      const pY = s2 && s2.Y !== null && s2.Y !== undefined ? s2.Y : 0; CTX.coilY = Math.max(0.05, (HB[1] - pY) / sc);
-    } else if (n === 'talons' || n === 'mantle') { HB[0] = AIMW[0]; HB[1] = AIMW[1]; HB[2] = AIMW[2]; wantYaw = Math.atan2(HB[2] - Z, HB[0] - X); reach = 0; }
-    else { HB[0] = AIMW[0]; HB[1] = AIMW[1]; HB[2] = AIMW[2]; wantYaw = Math.atan2(HB[2] - Z, HB[0] - X); const G0 = G.FaunaAnim.Gest; G0.mouthOf(form, KP); reach = KP[2] * sc * (n === 'nape' || n === 'pin' || n === 'maul' ? 0.55 : 0.82); }
-    if (Math.hypot(HB[0] - X, HB[2] - Z) < 1e-3 && n !== 'coil') return;
-    // (the hold turns the body on its own clock: the way the world drags the holder along does not turn it back each frame)
-    if (!s.hon) s.hy = s.yaw; s.hon = 1;
-    let da = wantYaw - s.hy; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; s.hy += da * (1 - Math.exp(-6 * dt));
-    da = s.hy - s.yaw; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; s.yaw += da * hg;
-    const c = Math.cos(s.yaw), sn = Math.sin(s.yaw); let wx = HB[0] - c * reach - X, wz = HB[2] - sn * reach - Z;
-    const lim = F3.sizeOf(a.kind) * sc * 0.6, l = Math.hypot(wx, wz); if (l > lim) { wx *= lim / l; wz *= lim / l; }
-    const e = 1 - Math.exp(-4 * dt); s.hx = (s.hx || 0) + (wx * hg - (s.hx || 0)) * e; s.hz = (s.hz || 0) + (wz * hg - (s.hz || 0)) * e;
-  }
-  // (a carcass is drawn where it fell — as a skin; one the sea took, or of the sea, is not: D-282)
-  const carcass = a => { const sp = G.Animals.DEF[a.kind]; return !!sp && sp.cls !== 'water' && !a.sink; };
-  // (who holds whom this frame — the world's a.caught, the holds of the gestures, the old states' prey — and the held put after
-  // their holders in the list, so the holder's pose is there to be reached)
-  const BHOLDS = { throat: 1, nape: 1, grip: 1, pin: 1, maul: 1, talons: 1, mantle: 1, coil: 1, deathroll: 1, drag: 1, carry: 1, carryyoung: 1, shakekill: 1, swallow: 1 };
-  const HELD = new Map(), TAILB = [], HOLDR = new Set();
-  function heldMap(list) {
-    HELD.clear(); HOLDR.clear(); const S = G.S;
-    // (every holder is ranked after the held — a pack on one prey: each wolf reaches for the moose as drawn this frame, L-996)
-    for (let i = 0; i < list.length; i++) { const a = list[i][1];
-      if (a.caught) { const h = S.animals.get(a.caught); if (h) { HELD.set(a.id, h); HOLDR.add(h.id); } }
-      if (a.gest && a.gestO && BHOLDS[a.gest]) { HELD.set(a.gestO, a); HOLDR.add(a.id); }
-      else if (!a.gest && a.target && (a.state === 'roll' || a.state === 'drown' || a.grip > 0)) { HELD.set(a.target, a); HOLDR.add(a.id); } }
-    // (the order: the held first — their pose is there for the holder to reach this very frame; then the holders; last the small ones
-    // carried in the jaws, drawn where the holder's mouth now is)
-    if (HELD.size) {
-      const rank = a => { const h = HELD.get(a.id); if (h && snaps(a, h, h.gest)) return 3; return HOLDR.has(a.id) ? 2 : h ? 1 : 0; };
-      TAILB.length = 0; for (let g = 1; g <= 3; g++) for (let i = 0; i < list.length; i++) if (rank(list[i][1]) === g) TAILB.push(list[i]);
-      let w = 0; for (let i = 0; i < list.length; i++) if (rank(list[i][1]) === 0) list[w++] = list[i]; for (let i = 0; i < TAILB.length; i++) list[w++] = TAILB[i]; }
-    return HELD;
-  }
-  // (where a beast's frame stands: moved for a hold; the small held one with its middle where it is held, across the jaws)
-  const FP = new Float32Array(3);
-  function framePos(a, s, gc, X, Y, Z, fsc) {
-    if (gc.snap) { const form = G.Fauna3D.form(a.kind), J = form.J, B = G.FaunaAnim.B; s.yaw = gc.snap[3]; const c = Math.cos(s.yaw), n = Math.sin(s.yaw), zz = J[B.spine * 3 + 2] * fsc;
-      FP[0] = gc.snap[0] - c * zz; FP[2] = gc.snap[2] - n * zz; FP[1] = gc.snap[1] - J[B.spine * 3 + 1] * fsc * 0.95; return FP; }
-    FP[0] = X + (s.hx || 0); FP[1] = Y; FP[2] = Z + (s.hz || 0); return FP;
-  }
-  function beasts(focus, R2, dt) {
-    const S = G.S; const TL = G.Space.TILE, HM = G.Space.HM; let idx = 0, frow = 0; mats(); P3.bculled = 0;
-    if (fauna && G.Fauna3D.broken(R3.renderer && R3.renderer())) { fauna = false; G.Fauna3D.clear(); }
-    if (fauna) G.Fauna3D.begin();
-    // (who is drawn: the nearest first — but one drawn last frame keeps its place against a newcomer only a little nearer, and
-    // keeps being looked for a little past the edge of the sight: with more beasts in sight than rows, the farthest no longer
-    // take each other's place every frame — they blinked, L-988; the dead lie drawn as skins too, D-282)
-    const list = []; const bf = ++bframe;
-    for (const a of S.animals.values()) {
-      if ((a.dead && !(fauna && carcass(a))) || a.held) continue; const X = a.x * TL, Z = a.y * TL; const d2 = (X - focus.X) ** 2 + (Z - focus.Z) ** 2;
-      const s0 = bvis.get(a.id); const was = !!s0 && s0.f === bf - 1;
-      if (d2 < R2 * (was ? 0.77 : 0.7)) list.push([was ? d2 * 0.72 : d2, a, d2]);
-    }
-    list.sort((p, q) => p[0] - q[0]);
-    const heldBy = heldMap(list); // (who holds whom: the held drawn after their holders — D-280)
-    let nNear = 0; // (the beasts near enough to the eye for their eyes and hooves: the nearest first, so the first rows)
-    const drawn = P3.bdrawn; drawn.length = 0;
-    for (const [, a, d2] of list) {
-      if (idx >= MAXA && frow >= MAXA) break;
-      const sp = G.Animals.DEF[a.kind]; if (!sp || sp.cls === 'water') continue;
-      const X = a.x * TL, Z = a.y * TL; let s = bvis.get(a.id); if (!s) { s = { X, Z, Y: null, yaw: 0, ph: a.id % 5, t: 0, graze: 0, v: 0, f: 0, u: 0 }; bvis.set(a.id, s); }
-      s.u = bf; // (in sight's reach this frame: its memory is kept)
-      const dx = X - s.X, dz = Z - s.Z; const dist = Math.hypot(dx, dz); if (dist > 0.002 && dist < 6) { const want = Math.atan2(dz, dx); let da = want - s.yaw; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; s.yaw += da * (1 - Math.exp(-8 * dt)); }
-      else if (dist <= 0.002 && !a.dead && (a.fx || a.fy) && !s.hon) { let da = Math.atan2(a.fy, a.fx) - s.yaw; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; s.yaw += da * (1 - Math.exp(-4 * dt)); } // (standing, it turns as the world has it face — its body is the world's footprint, D-330)
-      const v = dt > 0 && dist < 6 ? dist / dt : 0; s.v += (v - s.v) * (1 - Math.exp(-6 * dt)); s.t += dt; s.X = X; s.Z = Z;
-      const F = formOf(sp, a.kind); const air = sp.cls === 'air' && (a.z || 0) > 0.3;
-      // (drawn as one skin: G.Fauna3D, posed by G.FaunaAnim — while there are rows; past them, the farthest in sight as the pieces,
-      // not left out: L-988; a dead one only as a skin)
-      const fz = fauna && frow < MAXA && G.Fauna3D.has(a.kind) && (!air || G.Fauna3D.hasFly(a.kind));
-      if (!fz && idx >= MAXA) continue;
-      if (a.dead && !fz) continue; const gc = fz ? gestureOf(a, sp, s, dt, X, Z, heldBy, air) : null; // (the gesture, death, the hold: D-280)
-      const u = (0.5 + (sp.size || 1) * 0.9) / 4 * (a.big || 1) * (a.age !== undefined && a.age < 1 ? 0.6 : 1); // (metres to the god's unit)
-      const run = G.clamp(s.v / 3, 0, 1.4); s.ph += dt * (F.biped ? (s.v * 6 / Math.max(0.4, F.leg * u * 2) + 0.4) : (s.v * 0.55 / Math.max(0.4, F.leg * u * 2) + 0.06)); // (four legs: strides; two: radians)
-      const col = F.col, dark = darker(col, 0.78), bel = F.belly || darker(col, 1.12);
-      // (over a boulder's tile the feet go up onto the stone, as the people's do)
-      const Yf = sp.cls === 'water' || air || a.swim ? W.groundH(a.x, a.y) * HM : Math.max(groundY(a.x, a.y), G.Space.stoneTop(X, Z));
-      // (a beast first seen stands where the ground is — not rising to it from the height 0, out of the ground, as before)
-      s.Y = s.Y === null || Math.abs(Yf - s.Y) > 3 ? Yf : s.Y + (Yf - s.Y) * (1 - Math.exp(-14 * dt));
-      const Y = s.Y + (air ? Math.max(0.5, (a.z || 0) * 0.22) : !air && (a.z || 0) > 3 ? (G.Arvore3D ? G.Arvore3D.perchY(a) : Math.min(4, a.z * 0.22)) : 0) + (sp.cls === 'amph' && W.waterH && S.type[W.idx(Math.floor(a.x), Math.floor(a.y))] <= G.T.RIVER ? -0.3 : 0);
-      const fsc = fz ? G.Fauna3D.scaleOf(a.kind) * (a.big || 1) * (a.age !== undefined && a.age < 1 ? 0.55 + 0.45 * Math.max(0, a.age) : 1) : 1;
-      const fsize = fz ? G.Fauna3D.sizeOf(a.kind) * fsc / G.Fauna3D.scaleOf(a.kind) : 0;
-      if (!inField(X, Y, Z, Math.max(0.6, fz ? fsize * 0.6 : F.len * u))) { P3.bculled++; continue; } // (outside the eye's field: not drawn)
-      s.f = bf; drawn.push(a.id);
-      if (d2 < 576 && !fz) nNear = idx + 1;
-      const fp = gc ? framePos(a, s, gc, X, Y, Z, fsc) : null;
-      const m = fp ? M.root.makeTranslation(fp[0], fp[1], fp[2]) : M.root.makeTranslation(X, Y, Z); M.b.makeRotationY(-s.yaw); m.multiply(M.b);
-      // (on a slope a beast of four legs lies along it: pitched by the ground under its fore and hind feet, rolled by the ground
-      // at its sides — its feet neither in the air nor in the ground; eased, so it never snaps)
-      if (!air && !a.swim && !(gc && gc.snap) && (fz ? G.Fauna3D.form(a.kind).meta.fam !== 'bird' : !F.biped)) {
-        const hl = (fz ? fsize * 0.4 : F.len * u * 0.42), hw = hl * 0.45, c = Math.cos(s.yaw), n = Math.sin(s.yaw), k = 1 / TL;
-        const gf = groundY(a.x + c * hl * k, a.y + n * hl * k), gb = groundY(a.x - c * hl * k, a.y - n * hl * k), gl = groundY(a.x - n * hw * k, a.y + c * hw * k), gr = groundY(a.x + n * hw * k, a.y - c * hw * k);
-        const wp = G.clamp(Math.atan2(gf - gb, 2 * hl), -0.5, 0.5), wr = G.clamp(Math.atan2(gl - gr, 2 * hw), -0.4, 0.4), e = 1 - Math.exp(-8 * dt);
-        s.tp = s.tp === undefined || dt <= 0 ? wp : s.tp + (wp - s.tp) * e; s.tr = s.tr === undefined || dt <= 0 ? wr : s.tr + (wr - s.tr) * e;
-        M.c.makeRotationZ(s.tp); m.multiply(M.c); M.c.makeRotationX(-s.tr); m.multiply(M.c);
-      }
-      // (grazing: a beast that eats grass lowers its head now and then while it stands)
-      const grazer = sp.diet === 'herb' || sp.diet === 'browse' || (sp.diet === 'insect' && (sp.town || sp.dom)); const wantG = grazer && s.v < 0.15 && Math.sin(s.t * 0.35 + a.id) > 0.1 ? 1 : 0; s.graze += (wantG - s.graze) * (1 - Math.exp(-2 * dt));
-      if (fz) { beastSkin(a, sp, s, m, fsc, d2, dt, frow, X, Y, Z, air || gc.ground, gc); frow++; continue; }
-      for (const n of BP) bhide(n[0], idx);
-      if (F.bird && air) {
-        // a bird in the air: a body, wings beating (slower while it glides), a tail
-        const L = F.len * u * 0.6, sw = F.span * u * 1.4; const fl = Math.sin(s.t * (sp.size > 1 ? 5 : 11) + a.id) * 0.7;
-        bput('body', idx, m, 0, 0, 0, L, L * 0.45, L * 0.5, col); bput('head', idx, m, L * 0.5, L * 0.12, 0, L * 0.4, L * 0.38, L * 0.36, F.head || col); bput('snout', idx, m, L * 0.72, L * 0.1, 0, L * 0.09, L * 0.3, L * 0.09, F.beak, 0, 0, -Math.PI / 2);
-        for (const sd of [-1, 1]) bput(sd < 0 ? 'wing0' : 'wing1', idx, m, 0, L * 0.05, sd * sw * 0.5 * Math.cos(fl), L * 0.55, 0.03, sw, F.wingc, sd * fl);
-        bput('tail', idx, m, -L * 0.6, 0, 0, L * 0.35, L * 0.08, L * 0.3, F.wingc);
-        idx++; continue;
-      }
-      if (F.biped) {
-        // a bird afoot (a hen, a pigeon, an ostrich, a heron): two legs stepping, the head nodding with the steps
-        const L = F.len * u * 0.7, legL = F.leg * u * 0.45, nk = F.neck * u * 0.45, H = F.h * u * 0.35; const bodyY = legL + H * 0.5;
-        const step = Math.sin(s.ph) * 0.6 * G.clamp(s.v, 0, 1); const nod = (F.nod || s.v > 0.1 ? Math.sin(s.ph * 2) * 0.06 : 0) - s.graze * 0.0;
-        if (F.upright) { bput('body', idx, m, 0, legL + H * 0.6, 0, H * 0.55, H * 1.1, H * 0.55, col); bput('mane', idx, m, H * 0.12, legL + H * 0.55, 0, H * 0.35, H * 0.9, H * 0.45, F.belly || col); }
-        else bput('body', idx, m, 0, bodyY, 0, L, H, L * 0.62, col);
-        const hx = (F.upright ? 0.05 : L * 0.42) + nod, hy = F.upright ? legL + H * 1.25 : bodyY + H * 0.3 + nk;
-        if (!F.upright && nk > 0.05) bput('neck', idx, m, L * 0.35 + nod * 0.5, bodyY + H * 0.2 + nk * 0.5, 0, H * 0.28, nk + H * 0.2, H * 0.28, col, 0, 0, -0.25);
-        const hr = Math.max(0.05, H * 0.42); bput('head', idx, m, hx, hy, 0, hr, hr, hr * 0.9, F.head || col);
-        bput('snout', idx, m, hx + hr * 0.55, hy - hr * 0.08, 0, hr * 0.28, hr * 0.7, hr * 0.28, F.beak || '#e8b83a', 0, 0, -Math.PI / 2);
-        if (F.comb) bput('mane', idx, m, hx, hy + hr * 0.5, 0, hr * 0.5, hr * 0.5, hr * 0.15, F.comb);
-        for (const [n, sd] of [['eye0', -1], ['eye1', 1]]) bput(n, idx, m, hx + hr * 0.3, hy + hr * 0.15, sd * hr * 0.38, hr * 0.16, hr * 0.16, hr * 0.12, '#141210');
-        for (const [n, sd] of [['leg0', -1], ['leg1', 1]]) limb(n, idx, m, 0, legL + 0.02, sd * L * 0.16, legL, Math.max(0.025, legL * 0.12), sd * step, F.legc || dark);
-        if (F.tail === 'fan') bput('tail', idx, m, -L * 0.48, bodyY + H * 0.25, 0, L * 0.18, H * 0.75, L * 0.42, F.wingc || dark, 0, 0, 0.6);
-        idx++; continue;
-      }
-      // a beast on four legs (or none: a seal, a snake): its body, neck and head; legs trotting in diagonal pairs
-      const L = F.len * u, H = F.len * u * 0.36 * (1 + (F.stout || 0) * 0.22) * (F.low ? 0.45 : 1), Wd = H * (F.stout ? 0.95 : 0.78);
-      const legL = F.leg * u * 0.62, nk = F.neck * u * 0.5; const bodyY = (F.low ? H * 0.55 : legL + H * 0.42) + (F.hop ? Math.abs(Math.sin(s.ph * TAU)) * 0.12 * run : (run > 0.95 ? Math.sin(s.ph * TAU) * 0.05 : Math.abs(Math.sin(s.ph * TAU * 2)) * 0.022 * G.clamp(run * 2, 0, 1)));
-      // (the body breathes when it stands, rocks nose up and down in a gallop)
-      const pitch = run > 0.95 ? Math.sin(s.ph * TAU + 1.2) * 0.09 : 0; const brb = 1 + Math.sin(s.t * 2.1 + a.id) * 0.012 * (1 - G.clamp(run * 3, 0, 1));
-      bput('body', idx, m, 0, bodyY, 0, L, H * brb, Wd * brb, col, 0, 0, pitch);
-      if (F.hump) bput('mane', idx, m, -L * 0.05, bodyY + H * 0.45, 0, L * 0.38, H * 0.55, Wd * 0.7, col);
-      if (F.shell) bput('mane', idx, m, 0, bodyY + H * 0.2, 0, L * 0.9, H * 1.1, Wd * 1.05, F.shell);
-      // (neck up and forward, lower while grazing; the head at its end)
-      const na = (F.neck > 3 ? 0.35 : 0.9) + s.graze * 1.6 + Math.sin(s.ph * TAU * 2) * 0.07 * G.clamp(run * 2.5, 0, 1) * (run > 0.95 ? 0.4 : 1); const nx = L * 0.38, ny = bodyY + H * 0.2; // (the head nods with the steps)
-      const hx = nx + Math.sin(na) * (nk + H * 0.2), hy = ny + Math.cos(na) * (nk + H * 0.2) - (F.low ? H * 0.3 : 0);
-      if (nk > 0.04) bput('neck', idx, m, (nx + hx) / 2, (ny + hy) / 2 - nk * 0.15, 0, H * 0.42, nk + H * 0.35, Wd * 0.5, col, 0, 0, -na);
-      const hr = H * (F.low ? 0.9 : 0.62) * (F.trunk ? 1.3 : 1); bput('head', idx, m, hx, hy, 0, hr * 1.05, hr * 0.85, hr * 0.8, col);
-      const sn = (0.45 + (F.snout || 0) * 0.35) * hr; bput('snout', idx, m, hx + hr * 0.35 + sn * 0.4, hy - hr * 0.12 - s.graze * hr * 0.2, 0, hr * 0.5, sn, hr * 0.42, F.snout >= 2 || F.low ? col : darker(col, 0.92), 0, 0, -Math.PI / 2 - 0.25 * (1 - (F.low ? 1 : 0)));
-      if (F.trunk) limb('tail', idx, m, hx + hr * 0.6, hy - hr * 0.1, 0, hr * 1.7, hr * 0.3, 0.25 + Math.sin(s.t * 1.3) * 0.15, col);
-      for (const [n, sd] of [['eye0', -1], ['eye1', 1]]) bput(n, idx, m, hx + hr * 0.42, hy + hr * 0.18, sd * hr * 0.36, hr * 0.12, hr * 0.12, hr * 0.1, '#141210');
-      if (F.ear) for (const [n, sd] of [['ear0', -1], ['ear1', 1]]) { const big = F.trunk ? 1 : 0; bput(n, idx, m, hx - hr * 0.15, hy + hr * (big ? 0 : 0.35), sd * hr * (big ? 0.6 : 0.3), hr * 0.32 * F.ear * (big ? 0.5 : 1), hr * 0.5 * Math.min(2.6, F.ear), hr * (big ? 0.9 : 0.16) * Math.min(1.5, F.ear), big ? darker(col, 0.9) : dark, sd * (big ? 1.3 : 0.25), 0, F.hop ? 0.1 : -0.2); }
-      if (F.horn === 'antler') for (const [n, sd] of [['horn0', -1], ['horn1', 1]]) bput(n, idx, m, hx - hr * 0.1, hy + hr * 0.5, sd * hr * 0.25, hr * 0.12, hr * 1.6, hr * 0.12, '#d8c8a8', sd * 0.5, 0, -0.35);
-      else if (F.horn === 'nose') bput('horn0', idx, m, hx + hr * 0.5, hy + hr * 0.15, 0, hr * 0.3, hr * 0.9, hr * 0.3, '#c8c0b0', 0, 0, -0.5);
-      else if (F.horn === 'ossicone') for (const [n, sd] of [['horn0', -1], ['horn1', 1]]) bput(n, idx, m, hx - hr * 0.1, hy + hr * 0.5, sd * hr * 0.2, hr * 0.12, hr * 0.5, hr * 0.12, darker(col, 0.6));
-      else if (F.horn) for (const [n, sd] of [['horn0', -1], ['horn1', 1]]) bput(n, idx, m, hx - hr * 0.05, hy + hr * 0.45, sd * hr * 0.3, hr * 0.1, hr * (F.horn === 'curl' ? 0.7 : 1.1), hr * 0.1, '#3a3028', sd * (F.horn === 'curl' ? 1.2 : 0.25), 0, 0.6);
-      if (F.tusk) for (const [n, sd] of [['horn0', -1], ['horn1', 1]]) bput(n, idx, m, hx + hr * 0.55, hy - hr * 0.45, sd * hr * 0.25, hr * 0.1, hr * 0.7, hr * 0.1, '#f2ecd8', 0, 0, -1.1);
-      if (F.mane) bput('mane', idx, m, hx - hr * 0.35, hy - hr * 0.1, 0, hr * 1.5, hr * 1.5, hr * 1.4, F.mane);
-      // (legs: front and back, left and right, each of two bones; the gait by the speed — a walk, a trot, a gallop — each foot
-      // lifted and folded as it swings forward, set down straight; a hopper's hind legs together)
-      if (legL > 0.02) {
-        const gait = run > 0.95 ? 'gallop' : run > 0.45 ? 'trot' : 'walk'; const OFF = GAIT[gait];
-        const amp = (gait === 'gallop' ? 0.66 : gait === 'trot' ? 0.42 : 0.3) * G.clamp(run * 2.2, 0, 1); const lift = gait === 'gallop' ? 1.15 : gait === 'trot' ? 0.95 : 0.8;
-        const l1 = (legL + H * 0.15) * 0.52, l2 = (legL + H * 0.15) * 0.5, rr = Math.max(0.03, Wd * 0.22);
-        for (let k = 0; k < 4; k++) {
-          const front = k < 2, sd = k % 2 ? 1 : -1; const th = (s.ph + (F.hop ? (front ? 0 : 0.5) : OFF[(front ? 0 : 2) + (sd > 0 ? 1 : 0)]) * TAU);
-          const sw = Math.sin(th) * amp, fold = Math.max(0, Math.cos(th)) * amp * lift; // (forward swing while cos > 0: the foot in the air)
-          const hs = Math.sin(s.ph * TAU); const a1 = F.hop ? (front ? 0.3 : -0.4) * hs * run : sw, a2 = F.hop ? (front ? -0.3 : 0.5) * Math.max(0, hs) * run : (front ? -fold * 1.1 : fold * 0.9);
-          limb2(k, idx, m, (front ? 1 : -1) * L * 0.32, bodyY - H * 0.15, sd * Wd * 0.3, l1, l2, rr, a1 - (front ? 0 : a2 * 0.35), a2, front ? darker(col, 0.9) : dark, darker(col, 0.45));
-        } }
-      else if (F.tail === 'flipper') { for (const [n, sd] of [['leg0', -1], ['leg1', 1]]) bput(n, idx, m, L * 0.2, bodyY - H * 0.35, sd * Wd * 0.55, L * 0.3, 0.04, L * 0.15, dark, 0, sd * 0.4, 0); }
-      // (the tail: wagging for a dog, hanging for most, flat for a beaver, long and low for a crocodile)
-      if (F.tail && !F.trunk) {
-        const tL = F.tail === 'croc' ? L * 0.8 : F.tail === 'long' ? L * 0.7 : F.tail === 'bushy' ? L * 0.55 : F.tail === 'puff' ? H * 0.4 : F.tail === 'flat' ? L * 0.35 : L * 0.4;
-        const tr = F.tail === 'bushy' ? H * 0.3 : F.tail === 'puff' ? H * 0.4 : F.tail === 'croc' ? H * 0.5 : F.tail === 'flat' ? H * 0.35 : H * 0.12;
-        const wag = F.tail === 'wag' ? Math.sin(s.t * 9) * 0.6 : F.tail === 'croc' ? Math.sin(s.ph * TAU) * 0.25 : Math.sin(s.t * 1.7 + a.id) * 0.15 + Math.sin(s.ph * TAU) * 0.12 * G.clamp(run, 0, 1);
-        const ta = F.tail === 'croc' || F.tail === 'flat' ? -Math.PI / 2 - 0.05 : F.tail === 'wag' || F.tail === 'bushy' ? -2.2 : -0.35;
-        limb('tail', idx, m, -L * 0.45, bodyY + (F.tail === 'croc' ? -H * 0.1 : H * 0.15), 0, tL, tr, ta, F.tail === 'puff' ? '#f4f0ea' : dark, wag);
-      }
-      idx++;
-    }
-    // (beyond 24 m the eyes and the hooves are a pixel: not drawn — a sixth of a beast's triangles)
-    beastMesh.forEach((m, k) => { m.count = BFAR.has(BP[k][0]) ? Math.min(nNear, idx) : idx; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
-    if (fauna) G.Fauna3D.end();
-    P3.beasts = idx + frow; P3.beastSkins = frow;
-    // (the view's memory of the beasts out of sight's reach for a while is let go — not all of it at once: the standing beasts lost
-    // which way they faced and turned all together to the east, L-989)
-    if (bvis.size > 400) { for (const [id, s] of bvis) if (bf - (s.u || 0) > 90) bvis.delete(id); if (bvis.size > 1200) bvis.clear(); }
-  }
+  // what the beasts of the same frame draw with too (js/feras3d.js, D-1486) — the one door: the same matrices, colours and field
+  P3.comum = { M, mats, color, groundY, inField, seenAt, LODD, scan };
 })(window.G);

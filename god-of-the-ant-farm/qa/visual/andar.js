@@ -10,7 +10,8 @@
 // it, starting and stopping eased, never far from where the world has them; the same pose at 60 and at 144 frames a second
 const path = require('path');
 const L0 = require('./corpo-rig.js');
-const { G, THREE, P3, A } = L0; const B = P3.B; const Ga = G.Gait;
+const { G, THREE, P3, A } = L0; const B = P3.B, MD = G.Esqueleto.HOJE.MED; // (the measures: D-1461)
+const Ga = G.Gait;
 const fails = []; const ok = (name, c, info) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | andar ${name} | ${info}`); if (!c) fails.push(name); };
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const LOOK = Object.assign({}, L0.LOOK);
@@ -28,7 +29,7 @@ function body(o) {
 const pos = (R, b) => { const e = R[b].elements; return [e[12], e[13], e[14]]; };
 // (a foot's lowest point on the ground: the heel, the ball, or flat — its place, or null in the air)
 function contact(R, k, gnd) {
-  const e = R[B.ftL + k].elements; const P = [[-0.044, -0.062], [-0.044, 0.122]].map(([y0, zz]) => [e[4] * y0 + e[8] * zz + e[12], e[5] * y0 + e[9] * zz + e[13], e[6] * y0 + e[10] * zz + e[14]]);
+  const e = R[B.ftL + k].elements; const P = [[-MD.sola, -MD.calcanhar], [-MD.sola, MD.bola]].map(([y0, zz]) => [e[4] * y0 + e[8] * zz + e[12], e[5] * y0 + e[9] * zz + e[13], e[6] * y0 + e[10] * zz + e[14]]);
   const g0 = gnd ? gnd(P[0][0], P[0][2]) : 0, g1 = gnd ? gnd(P[1][0], P[1][2]) : 0; const h = P[0][1] - g0 < 0.008, b = P[1][1] - g1 < 0.008;
   return h && b ? ['f', (P[0][0] + P[1][0]) / 2, (P[0][2] + P[1][2]) / 2] : h ? ['h', P[0][0], P[0][2]] : b ? ['b', P[1][0], P[1][2]] : null;
 }
@@ -66,7 +67,7 @@ function straight(v, secs, fps, st) {
   const S = out.strikes; const T = S.length > 2 ? S[S.length - 1][0] - S[0][0] : 1; out.cad = (S.length - 1) / T * 60;
   for (let i = 1; i < S.length; i++) if (S[i][1] !== S[i - 1][1]) out.widths.push(Math.abs(S[i][2] - S[i - 1][2]));
   const steps = []; for (let i = 1; i < S.length; i++) steps.push(Math.abs(S[i][3] - S[i - 1][3])); out.step = mean(steps);
-  out.pelMean = mean(out.pel) / 0.92; out.pelExc = Math.max(...out.pel) - Math.min(...out.pel); out.width = mean(out.widths);
+  out.pelMean = mean(out.pel) / MD.bacia; out.pelExc = Math.max(...out.pel) - Math.min(...out.pel); out.width = mean(out.widths);
   const rms = a => Math.sqrt(mean(a.map(x => x * x))); out.pelRot = rms(out.pelA); out.headRot = rms(out.headA);
   return out;
 }
@@ -112,11 +113,11 @@ for (const [name, gnd] of [['ladeira de 12°', (X, Z) => Math.max(0, Z - 2) * Ma
     for (let k = 0; k < 2; k++) { const ft = bd.L.plant[k]; if (!ft.on) continue; n++;
       // (a foot standing: its sole on the ground under it — the heel's or the ball's, by how it rolls)
       // (or the toes' tips: the last of a push-off goes over them, L-2860)
-      const e = R[B.ftL + k].elements, te = R[B.toeL + k].elements; const P = [[e, -0.044, -0.062], [e, -0.044, 0.122], [te, -0.009, 0.069]].map(([m, y0, zz]) => [m[5] * y0 + m[9] * zz + m[13], gnd(m[4] * y0 + m[8] * zz + m[12], m[6] * y0 + m[10] * zz + m[14])]);
+      const e = R[B.ftL + k].elements, te = R[B.toeL + k].elements; const P = [[e, -MD.sola, -MD.calcanhar], [e, -MD.sola, MD.bola], [te, -0.009, 0.069]].map(([m, y0, zz]) => [m[5] * y0 + m[9] * zz + m[13], gnd(m[4] * y0 + m[8] * zz + m[12], m[6] * y0 + m[10] * zz + m[14])]);
       if (!(ft.ap > 0.55) || Math.abs(P[2][1] - P[1][1]) > 0.05) P.pop(); const lo = Math.min(...P.map(q => q[0] - q[1])); // (the tips at the push-off, where the ground goes on under them)
       worst = Math.max(worst, Math.abs(lo)); if (Math.abs(lo) > 0.02) bad++;
       // (the leg: from the hip to the ankle never longer than the bones)
-      const h = pos(R, B.thL + k), an = pos(R, B.ftL + k); stretch = Math.max(stretch, Math.hypot(h[0] - an[0], h[1] - an[1], h[2] - an[2]) - (0.44 + Math.hypot(0.4, 0.02))); }
+      const h = pos(R, B.thL + k), an = pos(R, B.ftL + k); stretch = Math.max(stretch, Math.hypot(h[0] - an[0], h[1] - an[1], h[2] - an[2]) - (MD.coxa + Math.hypot(MD.canela, MD.tornozeloZ))); }
     drops = Math.max(drops, bd.L.drop || 0);
   }
   ok(`cada pé no seu chão: ${name} (o pé de apoio a ±2 cm do chão debaixo dele; a perna nunca mais longa que os ossos)`, bad === 0 && stretch < 0.005 && n > 0, `${n} quadros de apoio, o pior a ${(worst * 100).toFixed(1)} cm; perna ${stretch > 0 ? '+' : ''}${(stretch * 100).toFixed(2)} cm; a bacia desceu até ${(drops * 100).toFixed(1)} cm`);
