@@ -114,20 +114,20 @@ def _cratera(tam):
     def rp(U, V, an, y): V = np.broadcast_to(V, an.shape); k = (y > .3095) & (y < .3425) & (V > .045); w_ = np.clip((y - .309) / .034, 0, 1); q = np.abs(((an * 22 / TAU) % 1) - .5) * 2; l = np.sqrt(np.clip(1 - (q / .90) ** 2, 0, 1)) * k * P(0, .10, w_) * P(1, .86, w_); H, k2 = anel(y, .3505, .3615, CO, an, 22); return l * .0042 + H * .0030, dict(ouro=k2 * (H > .05), escuro=k * P(.35, .1, l))
     add('pe', f.torno(Pp, 420, rp, arco), f.torno_leve(Cp, 14, arco), dois, id=1, gaiola=.007)
     # the bowl: a calyx of tongues under, a calm belly, a running wave, short tongues on the shoulder
-    B = f.reparte(f.suave([(.050, .362), (.074, .376), (.128, .418), (.176, .485), (.206, .565), (.216, .640), (.211, .700), (.193, .744), (.164, .772), (.152, .782)], 400), 460); Bl = B[[0, 28, 70, 120, 170, 215, 258, 298, 335, 368, 398, 428, 459]]
+    B = f.reparte(f.suave([(.050, .362), (.074, .376), (.128, .418), (.176, .485), (.206, .565), (.216, .640), (.211, .700), (.193, .744), (.164, .772), (.152, .782)], 400), 340); Bl = B[[0, 21, 52, 89, 126, 159, 191, 220, 248, 272, 294, 316, 339]]
     def rb(U, V, an, y):
         r = np.interp(y, B[:, 1], B[:, 0]); q = np.abs(((an * 28 / TAU) % 1) - .5) * 2; w_ = np.clip((y - .372) / .126, 0, 1); la = np.sqrt(np.clip(1 - np.clip((w_ - .72) / .28, 0, 1) ** 2, 0, 1)) * P(0, .04, w_); s = np.sqrt(np.clip(1 - (q / np.maximum(la * .93, .03)) ** 2, 0, 1)) * (la > .04); d = .0052 * s * np.minimum(1, r / .10); esc = (y < .502) * (y > .372) * P(.3, .05, s) * P(1, .97, w_)
         H, k = anel(y, .652, .688, ON, an, 22); fi = np.maximum(f.domo(.0022 - np.abs(y - .6475), .0022), f.domo(.0022 - np.abs(y - .6925), .0022)); d = d + H * .0036 + fi * .0026; ou = np.maximum(k * P(.12, .3, H), P(.1, .4, fi)); esc = np.maximum(esc, k * P(.25, .08, H))
         v = np.clip((y - .706) / .064, 0, 1); q = np.abs(((an * 44 / TAU) % 1) - .5) * 2; la = np.sqrt(np.clip(1 - np.clip((.30 - v) / .30, 0, 1) ** 2, 0, 1)) * P(1, .95, v); s = np.sqrt(np.clip(1 - (q / np.maximum(la * .90, .03)) ** 2, 0, 1)) * (la > .04) * (y > .706); d = d + s * .0036; return d, dict(ouro=ou, escuro=np.maximum(esc, (y > .710) * (y < .770) * P(.3, .05, s)))
-    add('corpo', f.torno(B, 900, rb, arco), f.torno_leve(Bl, 20, arco, quina=80), dois, id=2, gaiola=.009, peso=.95)
+    add('corpo', f.torno(B, 720, rb, arco), f.torno_leve(Bl, 20, arco, quina=80), dois, id=2, gaiola=.009, peso=.95)
     # the neck: the riders run round it on a dark ground, between two threads; the lip of eggs
-    N_ = f.reparte(f.suave([(.152, .782), (.1535, .800), (.156, .840), (.163, .885), (.176, .925)], 200), 420); Hy, y0 = .128, .792; Rn = .160
+    N_ = f.reparte(f.suave([(.152, .782), (.1535, .800), (.156, .840), (.163, .885), (.176, .925)], 200), 260); Hy, y0 = .128, .792; Rn = .160
     def rn(U, V, an, y):
         k = (y > y0) & (y < y0 + Hy); x = (an + Q90) / math.pi * L_CENA; w_ = np.clip((y - y0) / Hy, 0, 1); H = le_img(HF, x, w_, L_CENA, 1.0) * k; M = le_img(MF, x, w_, L_CENA, 1.0) * k; O = le_img(OF, x, w_, L_CENA, 1.0) * k; fi = np.maximum(f.domo(.0020 - np.abs(y - .7885), .0020), f.domo(.0020 - np.abs(y - .9215), .0020)); return H * .112 + fi * .0028, dict(ouro=np.maximum(P(.1, .4, fi), O * .9), figura=M, escuro=k * (1 - M) * P(.5, .1, fi))
-    add('colo', f.torno(N_, 2100, rn, arco), f.torno_leve(N_[[0, 90, 180, 270, 345, 419]], 22, arco, quina=80), dois, id=3, gaiola=.012, peso=2.0)
+    add('colo', f.torno(N_, 1500, rn, arco), f.torno_leve(N_[[0, 56, 111, 167, 214, 259]], 22, arco, quina=80), dois, id=3, gaiola=.012, peso=2.0)
     Pl, Cl = f.perfil(('p', .176, .925), ('p', .183, .927), ('r', .183, .937, .5, 3), ('p', .186, .939), ('r', .215, .966, .22, 4), ('p', .222, .968), ('r', .222, .984, .5, 3), ('p', .204, .984), h=.0009)
     def rl(U, V, an, y): V = np.broadcast_to(V, an.shape); H, k = anel(y, .9275, .9365, CO, an, 46); H2, k2 = anel(y, .9400, .9655, OV, an, 48); k2 = k2 & (V < .075); H2 = H2 * k2; k3 = V > .068; return H * k * .0028 + (H2 - .25 * k2) * .0060, dict(ouro=np.maximum(k * (H > .05), 0 * k2) * (V < .02), escuro=k2 * P(.2, .05, H2))
-    add('labio', f.torno(Pl, 1200, rl, arco), f.torno_leve(Cl, 20, arco), dois, id=1, gaiola=.007, peso=1.1)
+    add('labio', f.torno(Pl, 900, rl, arco), f.torno_leve(Cl, 20, arco), dois, id=1, gaiola=.007, peso=1.1)
     # inside: smooth and dark, to the bottom of the bowl
     Di = np.array([(.204, .984), (.190, .955), (.166, .905), (.148, .845), (.146, .790), (.170, .755), (.196, .700), (.198, .630), (.170, .520), (.110, .440), (.001, .415)]); add('dentro', f.torno(f.reparte(Di, 220), 260, None, arco, dict(vazio=1)), f.torno_leve(Di, 12, arco, quina=100), dois, id=4, gaiola=.006, peso=.30)
     # the handles: a ribbed arch from the shoulder, a strap up to the lip and rolled over it in a scroll with a rosette for an eye
@@ -229,7 +229,7 @@ def _leito(tam):
     if (a.normais()[:, 0] * np.repeat(np.sign(f.reparte(den, 420)[:, 0] - .0), 620)).sum() < 0: a.F = a.F[:, ::-1]; l = liso(f.Malha(l.V, l.F[:, ::-1], uv=l.uv), 70)
     add('tabua', a, l, [T4(1.030, .404, 0)], id=8, gaiola=.009, peso=.9)
     # the foot's end: a low cresting rail, turned
-    Pf, Cf = f.perfil(('p', .001, 0), ('p', .014, 0), ('r', .014, .020, .5, 3), ('p', .010, .022), ('p', .013, .20), ('p', .016, Le / 2), h=.0012); rf = lambda U, V, an, y: (.0012 * np.abs(np.sin(an * 6)) * (y > .03), dict(ouro=(y < .021).astype(float))); add('barra', f.torno(Pf, 160, rf), f.torno_leve(Cf, 8), [T4(-XL - .003, .427, s * -Le / 2 * .98, 0, s * Q90) for s in (1, -1)], id=8, gaiola=.006, peso=.8)
+    Pf, Cf = f.perfil(('p', .001, 0), ('p', .014, 0), ('r', .014, .020, .5, 3), ('p', .010, .022), ('p', .013, .20), ('p', .016, Le / 2), h=.0012); rf = lambda U, V, an, y: (.0012 * np.abs(np.sin(an * 6)) * (y > .03), dict(ouro=(y < .021).astype(float))); add('barra', f.torno(Pf, 160, rf), f.torno_leve(Cf, 6), [T4(-XL - .003, .427, s * -Le / 2 * .98, 0, s * Q90) for s in (1, -1)], id=8, gaiola=.006, peso=.8)
     # under the mattress: straps of leather, woven
     def tira_(X, Y): n = 11; a, b = X * n, Y * n; ca, cb = np.abs((a % 1) - .5), np.abs((b % 1) - .5); s = ((np.floor(a) + np.floor(b)) % 2) * 2 - 1; return .004 * np.where(s > 0, P(.46, .36, ca), P(.46, .36, cb)) - .006 * ((ca > .44) & (cb > .44)), dict(couro=1)
     a, l = [f.placa(1.0, .78, *n, *q).r(rot_x(Q90)) for n, q in (((300, 240), (tira_,)), ((2, 2), ()))]; add('correias', a, l, [T4(s * .5, .345, 0) for s in (1, -1)], id=9, gaiola=.010, peso=.26)
@@ -242,7 +242,7 @@ def _leito(tam):
     # the cushions: under each left elbow; two makes, a hollow where the arm goes
     W_, D_, H_ = .32, .70, .172; K1, K2 = T4(.812, .572, 0) @ mat(rot_z(.13)), T4(.135, .563, -.012, -.05); ap = lambda x, z: .034 * np.exp(-((x + .03) / .085) ** 2 - ((z - .10) / .16) ** 2)
     for nome, i in (('almofada-a', 10), ('almofada-b', 11)): a = almofada(W_, D_, H_, (260, 520), aperta=ap); l = liso(almofada(W_, D_, H_, (8, 12), aperta=ap), 80); add(nome, a, l, [K1] if i == 10 else [K2], id=i, gaiola=.016, peso=.95)
-    a = almofada(W_, D_, H_, (200, 360), lado=-1); l = liso(almofada(W_, D_, H_, (6, 8), lado=-1), 80); on = [K1, K2]; add('forro', a, l, on, id=12, gaiola=.016, peso=.42); add('cordel', cordel(W_, D_, .0052, 700, 420).marca(cord=1), liso(cordel(W_, D_, .0058, 26), 100), on, id=13, gaiola=.006, peso=.7)
+    a = almofada(W_, D_, H_, (200, 360), lado=-1); l = liso(almofada(W_, D_, H_, (6, 8), lado=-1), 80); on = [K1, K2]; add('forro', a, l, on, id=12, gaiola=.016, peso=.42); add('cordel', cordel(W_, D_, .0052, 700, 420).marca(cord=1), liso(cordel(W_, D_, .0058, 20), 100), on, id=13, gaiola=.006, peso=.7)
     p[:] = [q for q in p if q is not None]; dens = f.empacota(p, tam, 4); n_ = {q.nome: len(q.leve.tri()) * len(q.vezes) for q in p}; print('  densidade %.0f pontos/m, %d tri' % (dens, sum(n_.values())), n_, flush=True); return p, f.grava(p, tam, ('ouro', 'marfim', 'azul', 'couro', 'cord'), ao_longe=.30, ao_perto=.015), dens
 
 
@@ -259,12 +259,12 @@ def tecido(T, cor, mask, s=0, fio=.0024):
 
 
 def bordado(T, x, z, w, d, ground, a, b):
-    """A cushion's needlework on its face (x across, z along, metres from its middle): bands of waves and keys at the two ends, sown rosettes between. → (colour, height)."""
-    ON, ME, RO = f.ondas_v(512, 256, 2.0), g.chave(), f.roseta(256, 256, 8, 1); c = np.broadcast_to(t.lin(ground), (*x.shape, 3)).copy(); h = np.zeros(x.shape, np.float32); az = np.abs(z)
+    """A cushion's needlework on its face (x across, z along, metres from its middle): bands of waves and wolf's teeth at the two ends, sown rosettes between. → (colour, height)."""
+    ON, RO = f.ondas_v(512, 256, 2.0), f.roseta(256, 256, 8, 1); c = np.broadcast_to(t.lin(ground), (*x.shape, 3)).copy(); h = np.zeros(x.shape, np.float32); az = np.abs(z)
     def poe(m, cor, alto=.0009):
         nonlocal c, h; m = np.clip(m, 0, 1).astype(np.float32); c = t.mist(c, t.lin(cor), m); h = np.maximum(h, m * np.float32(alto))
     ln = lambda q, w_: P(w_ / 2 + .0012, w_ / 2 - .0006, np.abs(az - q))
-    poe(P(.176, .178, az) * P(.306, .304, az), b, 0); poe(P(.2, .5, le_img(ON, x * np.sign(z) + .5, np.clip((az - .190) / .040, 0, 1), .078, 1.0) * (az > .190) * (az < .230)), a); poe(P(.2, .6, le_img(ME, x + .5, np.clip((az - .250) / .040, 0, 1), .050, 1.0) * (az > .250) * (az < .290)), a)
+    poe(P(.176, .178, az) * P(.306, .304, az), b, 0); poe(P(.2, .5, le_img(ON, x * np.sign(z) + .5, np.clip((az - .190) / .040, 0, 1), .078, 1.0) * (az > .190) * (az < .230)), a); den = np.abs((x / .0267 + .5) % 1 - .5) * 2; poe((az > .250) * (az < .290) * P(-.06, .06, (az - .250) / .040 - den), a)
     for q, w_ in ((.176, .005), (.238, .004), (.306, .005)): poe(ln(q, w_), '#c99a45')
     k = az < .165; gx, gz = .092, .092; i = np.floor(z / gz + .5); xx = x + .046 * (i % 2); rx, rz = (xx / gx + .5) % 1 - .5, z / gz - i; poe(k * P(.10, .30, le_img(RO, rx + .30, rz + .30, .60, .60, False)) * (np.maximum(np.abs(rx), np.abs(rz)) < .30), a); poe(k * P(.055, .035, np.hypot(rx, rz)), '#c99a45'); return c, h
 
@@ -277,7 +277,7 @@ def leito(tam=1024):
     # the wool: an ivory ground, broad bands of red, narrow ones of blue and ochre, the same from the middle to both ends
     q = np.abs(x); fa = []
     for c0 in (.235, .705): fa += [(c0 - .072, c0 + .072, '#8f3a28'), (c0 - .054, c0 - .048, '#d9c08c'), (c0 + .048, c0 + .054, '#d9c08c'), (c0 - .104, c0 - .088, '#23406b'), (c0 + .088, c0 + .104, '#23406b')]
-    fa += [(-1, .016, '#b08443'), (.454, .486, '#b08443'), (.896, .912, '#23406b')]; cor = lista(T, q, fa, '#cdbd98'); k = T.id(7); tecido(T, cor, k, 31)
+    fa += [(-1, .016, '#a07b42'), (.454, .486, '#a07b42'), (.896, .912, '#23406b')]; cor = lista(T, q, fa, '#cdbd98'); k = T.id(7); tecido(T, cor, k, 31)
     cd = T['cord']; tecido(T, np.broadcast_to(t.lin('#264a78'), cor.shape), k * cd, 33, .0016); tecido(T, np.broadcast_to(t.lin('#c08f3e'), cor.shape), T.id(13), 34, .0016)
     for i, (gr, a_, b_) in ((10, ('#1f4474', '#e2d3b0', '#17335a')), (11, ('#96341f', '#e6d6b2', '#7a2616'))): c, h = bordado(T, x, z, .32, .70, gr, a_, b_); k = T.id(i); tecido(T, c, k, 36 + i); T.alt += h * k
     tecido(T, np.broadcast_to(t.lin('#7e2a19'), cor.shape), T.id(12), 40); pn = T.id(7, 10, 11, 12, 13); T.suja('#2a1a0e', .55, .10, np.where(ou > .5, .25, 1) * (1 - .55 * pn)); T.gasta(.32, 1.2, mask=1 - .6 * pn); T.poe(t.ouro(T, rug=.28, falha=.03), ou * (1 - pn)); tex = T.fim(ao=.92)
@@ -413,7 +413,7 @@ def movel(tam=1024):
 def _loica(tam):
     p = []; I = np.eye(4); add = lambda n, a, l, vz=(I,), mo='taca', **k: p.append(Peca(n, a, l, vz, modelo=mo, **k)); ON, ME, AN, FO = f.ondas_v(512, 256, 2.0), g.chave(), f.antemio(2048, 512, 4.0, 2), f.folhas_agua(512, 512, .7); GM, GH = golfinho(); L_ = lambda q, a: P(a + .0004, a - .0004, np.abs(q))
     # the cup: a shallow bowl on a stem, a dolphin leaping in its bottom, a band of waves outside; two handles turned up
-    Pc, C = curvas(([(.001, .0040), (.034, .0030)], 1), ([(.036, 0)], 1), ([(.0378, .0022), (.0360, .0050)], 1), ([(.020, .0085), (.0105, .0135), (.0085, .0200), (.0100, .0245)], 3), ([(.030, .0275), (.054, .0365), (.070, .0500), (.0775, .0680)], 5), ([(.0772, .0692), (.0755, .0690)], 1), ([(.0680, .0510), (.0520, .0395), (.028, .0315), (.001, .0295)], 4), h=.0006); s1 = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Pc, axis=0), axis=1))]); ib = int(np.argmax(Pc[:, 1])); sb = s1[ib]
+    Pc, C = curvas(([(.001, .0040), (.034, .0030)], 1), ([(.036, 0)], 1), ([(.0378, .0022), (.0360, .0050)], 1), ([(.020, .0085), (.0105, .0135), (.0085, .0200), (.0100, .0245)], 3), ([(.030, .0275), (.054, .0365), (.070, .0500), (.0775, .0680)], 5), ([(.0772, .0692), (.0755, .0690)], 1), ([(.0680, .0510), (.0520, .0395), (.028, .0315), (.001, .0295)], 4), h=.0009); s1 = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Pc, axis=0), axis=1))]); ib = int(np.argmax(Pc[:, 1])); sb = s1[ib]
     def rc(U, V, an, y):
         V = np.broadcast_to(V, an.shape); r = np.interp(V, s1, Pc[:, 0]); X, Z = r * np.sin(an), r * np.cos(an); de = V > sb; w_ = np.clip((y - .046) / .016, 0, 1); H = le_img(ON, an / TAU * 16, w_, 1.0, 1.0) * ~de * (y > .046) * (y < .062); go = le_img(GM, X / .62 + .080, -Z / .62 + .048, .16, .10, False) * de * (r < .050) * (np.abs(Z) < .0305); fi = L_(y - .0430, .0009) * ~de + L_(y - .0645, .0009) * ~de + (L_(r - .054, .0009) + L_(r - .0585, .0005) + L_(r - .071, .0008)) * de; pe = (y < .0205) & ~de
         cl = np.maximum.reduce([P(.2, .5, H), go, np.clip(fi, 0, 1), ((y < .0055) & ~de).astype(float)]); return .00007 * np.sin(y * 2600) * (r > .006), dict(claro=cl)
