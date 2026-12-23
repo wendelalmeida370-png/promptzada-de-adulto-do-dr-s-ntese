@@ -1,7 +1,7 @@
 # cavalo: a light riding horse of the ancient world, a stallion of eight years, 1.48 m at the withers — the bones, the masses that hang from them, the
 # skin over all. Metres, +y up, the head toward +z, the animal's left at +x, the ground at y = 0. The numbers are ours, written from the published
 # proportions (the head's length, 0.58, is the measure); medidas.py holds them against the ruler.
-#   python arte/gente/cavalo/cavalo.py SAIDA.npz [h=.004] [pose=repouso|quadrado] [crina=1]
+#   python arte/gente/cavalo/cavalo.py SAIDA.npz [h=.003] [pose=repouso|quadrado] [crina=1] [pele=220000 (triangles; 0: as the net made them)]
 import math, os, sys, time
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path.dirname(AQUI)]
@@ -60,8 +60,8 @@ def ombro_a_ombro(alto, baixo, pts, w):
 def cab(s, tc, pts): return H(s, tc), X, Hn, secao([(x, t - tc) for x, t in pts])
 
 def tronco():
-    est = [corpo(.665, 1.27, .90, .115, 1.05, 1.8, 2), corpo(.60, 1.425, .85, .150, 1.03, 1.6, 2), corpo(.50, 1.486, .818, .172, 1.02, 1.4, 1.9), corpo(.42, 1.478, .810, .188, 1.02, 1.3, 1.8), corpo(.30, 1.462, .808, .226, 1.04, 1.5, 1.8), corpo(.15, 1.420, .806, .262, 1.07, 1.9, 1.9), corpo(.0, 1.402, .806, .279, 1.08, 2.15, 1.95),
-           corpo(-.11, 1.402, .836, .279, 1.09, 2.25, 2), corpo(-.22, 1.425, .890, .262, 1.13, 2.3, 2), corpo(-.32, 1.458, .955, .232, 1.18, 2.2, 2), corpo(-.42, 1.464, 1.00, .205, 1.22, 2, 2), corpo(-.54, 1.428, 1.06, .17, 1.24, 2, 2), corpo(-.64, 1.365, 1.12, .11, 1.25, 2, 2), corpo(-.705, 1.30, 1.18, .05, 1.24, 2, 2)]
+    est = [corpo(.665, 1.27, .90, .115, 1.05, 1.8, 2), corpo(.60, 1.425, .85, .150, 1.03, 1.6, 2), corpo(.50, 1.486, .818, .172, 1.02, 1.4, 1.9), corpo(.42, 1.478, .810, .188, 1.02, 1.3, 1.8), corpo(.30, 1.462, .808, .226, 1.04, 1.5, 1.8), corpo(.15, 1.420, .811, .262, 1.07, 1.9, 1.9), corpo(.0, 1.402, .828, .279, 1.08, 2.15, 1.95),
+           corpo(-.11, 1.402, .862, .279, 1.09, 2.25, 2), corpo(-.22, 1.425, .912, .262, 1.13, 2.3, 2), corpo(-.32, 1.458, .970, .232, 1.18, 2.2, 2), corpo(-.42, 1.464, 1.00, .205, 1.22, 2, 2), corpo(-.54, 1.428, 1.06, .17, 1.24, 2, 2), corpo(-.64, 1.365, 1.12, .11, 1.25, 2, 2), corpo(-.705, 1.30, 1.18, .05, 1.24, 2, 2)]
     ch = lambda z: 'torax2' if z > .4 else 'torax2:%.2f torax1:%.2f' % ((z - .1) / .3, (.4 - z) / .3) if z > .1 else 'torax1' if z > 0 else 'lombar3:%.2f torax1:%.2f' % (-z / .12, 1 + z / .12) if z > -.12 else 'lombar2' if z > -.24 else 'lombar1:.6 bacia:.4' if z > -.33 else 'bacia'
     return loft('tronco', est, [ch(e[0][2]) for e in est])
 
@@ -85,7 +85,7 @@ def tronco_massas():
     # the breast: two masses, a furrow between them
     a(musculo('peitoral', [(.020, 1.14, .700, .024, .040), (.044, 1.06, .700, .044, .066), (.072, .97, .672, .048, .070), (.098, .89, .618, .036, .056), (.116, .82, .555, .014, .030)], ['torax2', 'torax2', 'torax2:.6 umeroE:.4', 'umeroE', 'antebracoE'], fora=(.25, 0, 1), k=.03))
     # the shoulder: the blade under two muscles, its spine between them, the point, the arm's three heads
-    a(musculo('espadua', [(.092, 1.36, .385, .046, .10), (.122, 1.22, .430, .058, .14), (.140, 1.06, .510, .064, .150), (.142, .94, .520, .056, .115)], ['escapulaE', 'escapulaE', 'escapulaE:.5 umeroE:.5', 'umeroE'], k=.06))
+    a(musculo('espadua', [(.066, 1.395, .372, .016, .05), (.090, 1.33, .392, .038, .10), (.122, 1.22, .430, .058, .14), (.140, 1.06, .510, .064, .150), (.142, .94, .520, .056, .115)], ['escapulaE', 'escapulaE', 'escapulaE', 'escapulaE:.5 umeroE:.5', 'umeroE'], k=.06))
     a(musculo('supraespinal', [(.085, 1.40, .445, .010, .022), (.112, 1.30, .505, .024, .042), (.134, 1.18, .575, .030, .050), (.142, 1.07, .640, .030, .050), (.142, .99, .678, .022, .040)], 'escapulaE', fora=(1, .15, .25), k=0.05))
     a(musculo('infraespinal', [(.056, 1.395, .345, .010, .035), (.128, 1.29, .402, .026, .048), (.152, 1.18, .470, .032, .046), (.166, 1.07, .560, .028, .036), (.160, 1.00, .630, .016, .028)], 'escapulaE', fora=(1, .2, 0), k=0.035))
     a(ovo('ponta-do-ombro', (.138, 1.000, .658), (.044, .070, .050), 'umeroE', k=.08))
@@ -187,9 +187,9 @@ def cabeca():
     a(loft('cranio', [cab(-.018, -.10, [(0, -.020), (.022, -.024), (.040, -.048), (.047, -.10), (.040, -.15), (.022, -.185), (0, -.19)]), cab(.05, -.10, [(0, .010), (.030, .006), (.054, -.018), (.065, -.06), (.068, -.11), (.064, -.165), (.050, -.205), (0, -.215)]),
         cab(.12, -.11, [(0, .020), (.036, .015), (.062, -.006), (.076, -.040), (.076, -.09), (.076, -.16), (.070, -.222), (.050, -.252), (0, -.23)]), cab(.18, -.11, [(0, .021), (.043, .016), (.074, -.004), (.088, -.030), (.083, -.075), (.079, -.15), (.073, -.215), (.052, -.258), (0, -.222)]),
         cab(.24, -.10, [(0, .017), (.046, .011), (.078, -.008), (.088, -.032), (.080, -.075), (.075, -.12), (.072, -.175), (.060, -.225), (.041, -.244), (0, -.205)]), cab(.30, -.09, [(0, .007), (.039, .002), (.063, -.016), (.074, -.045), (.074, -.078), (.066, -.12), (.060, -.165), (.045, -.206), (0, -.185)]),
-        cab(.36, -.08, [(0, -.002), (.030, -.006), (.047, -.024), (.057, -.052), (.060, -.082), (.052, -.112), (.046, -.150), (.034, -.175), (0, -.165)]), cab(.42, -.07, [(0, -.008), (.024, -.012), (.037, -.029), (.045, -.056), (.047, -.084), (.043, -.112), (.036, -.130), (0, -.136)]),
-        cab(.465, -.07, [(0, -.011), (.021, -.016), (.035, -.032), (.043, -.060), (.045, -.088), (.042, -.112), (.034, -.126), (0, -.130)]), cab(.505, -.072, [(0, -.017), (.022, -.021), (.041, -.036), (.052, -.060), (.049, -.090), (.043, -.111), (.032, -.124), (0, -.128)]),
-        cab(.535, -.08, [(0, -.029), (.021, -.033), (.041, -.048), (.051, -.070), (.044, -.096), (.038, -.112), (.026, -.123), (0, -.127)]), cab(.560, -.088, [(0, -.043), (.020, -.047), (.037, -.062), (.044, -.084), (.040, -.104), (.026, -.119), (0, -.125)]),
+        cab(.36, -.08, [(0, -.002), (.030, -.006), (.047, -.024), (.057, -.052), (.060, -.082), (.052, -.112), (.046, -.150), (.034, -.175), (0, -.165)]), cab(.42, -.07, [(0, -.008), (.019, -.011), (.032, -.028), (.041, -.056), (.044, -.084), (.041, -.112), (.035, -.130), (0, -.136)]),
+        cab(.465, -.07, [(0, -.013), (.017, -.017), (.029, -.032), (.037, -.060), (.041, -.088), (.040, -.112), (.034, -.126), (0, -.130)]), cab(.505, -.072, [(0, -.023), (.019, -.025), (.037, -.035), (.049, -.057), (.047, -.090), (.043, -.111), (.032, -.124), (0, -.128)]),
+        cab(.535, -.08, [(0, -.036), (.019, -.036), (.039, -.045), (.050, -.066), (.045, -.092), (.040, -.110), (.028, -.122), (0, -.126)]), cab(.560, -.088, [(0, -.050), (.020, -.051), (.036, -.060), (.042, -.080), (.039, -.103), (.028, -.118), (0, -.124)]),
         cab(.578, -.096, [(0, -.065), (.017, -.068), (.030, -.079), (.034, -.094), (.028, -.110), (0, -.121)]), cab(.588, -.101, [(0, -.084), (.010, -.0855), (.018, -.093), (.019, -.102), (.013, -.112), (0, -.117)]), cab(.5915, -.102, [(0, -.097), (.003, -.098), (.005, -.102), (.003, -.106), (0, -.107)])],
         ['cabeca'] * 9 + ['cabeca:.4 focinho:.6'] + ['focinho'] * 5, k=.03, passo=.010))
     a(abre('queixada'))
@@ -212,19 +212,20 @@ def cabeca_lados():
     a(corda('palpebra-de-baixo', L_([(-.0265, -.0010, .0055, .0030), (-.0205, -.0082, .0098, .0034), (-.0110, -.0134, .0122, .0036), (.0, -.0152, .0128, .0036), (.0115, -.0140, .0122, .0036), (.0210, -.0100, .0095, .0034), (.0285, -.0050, .0060, .0030)]), 'palpebraE', k=.016))
     a(relevo('dobra-da-palpebra', [H(.220, -.044, .09), H(.230, -.0345, .09), H(.245, -.0305, .09), H(.260, -.0345, .09), H(.273, -.046, .085)], 'cabeca', h=-.0020, w=.0034, proj=lado))
     a(relevo('lagrimal', [H(.279, -.064, .075), H(.300, -.074, .070)], 'cabeca', h=-.0035, w=.006, proj=lado))
-    a(relevo('crista-facial', [(*H(.275, -.090, .075), .001, .009), (*H(.31, -.090, .07), .0060, .0085), (*H(.355, -.089, .062), .0070, .008), (*H(.385, -.088, .055), .002, .009)], 'cabeca', proj=lado))
+    a(relevo('crista-facial', [(*H(.265, -.086, .078), .001, .008), (*H(.30, -.089, .072), .0070, .0070), (*H(.355, -.089, .062), .0090, .0066), (*H(.388, -.088, .055), .002, .008)], 'cabeca', proj=lado))
     a(relevo('sob-a-crista', [(*H(.300, -.112, .07), -.001, .013), (*H(.345, -.112, .06), -.0045, .014), (*H(.40, -.112, .05), -.002, .014)], 'cabeca', proj=lado))
     a(relevo('veia-da-face', [(*H(.20, -.235, .06), .0003, .004), (*H(.245, -.205, .065), .0014, .0044), (*H(.290, -.165, .065), .0019, .0040), (*H(.325, -.125, .065), .0019, .0036), (*H(.350, -.078, .06), .0015, .0034), (*H(.345, -.050, .055), .0004, .003)], 'cabeca', proj=lado)); a(relevo('veia-da-face-alta', [(*H(.345, -.080, .06), .0010, .003), (*H(.385, -.062, .05), .0016, .003), (*H(.425, -.055, .045), .0002, .003)], 'cabeca', proj=lado))
-    a(relevo('osso-do-nariz', [(*H(.27, -.004, .050), .001, .008), (*H(.33, -.006, .036), .0030, .008), (*H(.40, -.010, .028), .0034, .0075), (*H(.455, -.014, .023), .001, .008)], 'cabeca', proj=-Hn - .6 * np.array(X)))
+    a(relevo('osso-do-nariz', [(*H(.25, -.002, .055), .001, .008), (*H(.32, -.006, .038), .0038, .0072), (*H(.40, -.012, .025), .0042, .0066), (*H(.465, -.020, .020), .001, .007)], 'cabeca', proj=-Hn - .6 * np.array(X)))
+    a(relevo('linha-da-testa', [(*H(.075, .012, .018), .0004, .009), (*H(.120, .016, .035), .0028, .0085), (*H(.165, .012, .055), .0034, .0085), (*H(.200, .002, .074), .0010, .009)], 'cabeca', proj=-Hn - .3 * np.array(X))); a(relevo('entre-os-olhos', [(*H(.17, .02, .0), -.0004, .02), (*H(.235, .017, .0), -.0022, .02), (*H(.30, .007, .0), -.0004, .02)], 'cabeca', proj=-Hn))
     a(relevo('ao-lado-do-nariz', [(*H(.31, -.040, .063), -.001, .013), (*H(.38, -.040, .045), -.0040, .014), (*H(.45, -.040, .040), -.003, .012)], 'cabeca', proj=lado))
     a(relevo('beira-da-queixada', [(*H(.115, -.10, .076), .001, .012), (*H(.108, -.165, .074), .005, .012), (*H(.128, -.218, .066), .004, .012), (*H(.175, -.246, .055), .003, .011), (*H(.24, -.236, .046), .004, .010), (*H(.32, -.196, .040), .002, .009)], 'cabeca:.5 mandibula:.5', proj=-.8 * np.array(X) + .4 * Hn))
     a(relevo('atras-da-queixada', [(*H(.080, -.09, .070), -.004, .014), (*H(.074, -.160, .072), -.008, .015), (*H(.084, -.205, .064), -.004, .016)], 'cabeca:.6 pescoco4:.4', proj=lado))
     # the nostril: a comma, its tail up and back; the wing's rim, the fold of the false nostril above it
     u = nrm(-.78 * Hd + .62 * Hn); b = H(.532, -.070, .0); v = np.array(X, float)
-    a(musculo('narina', [(*(b + v * .070 + u * .002), .0140, .0260), (*(b + v * .050 + u * .001), .0112, .0225), (*(b + v * .036 - Hd * .010), .0085, .0170), (*(b + v * .018 - Hd * .028), .0050, .0110)], 'focinho', fora=nrm(np.cross(u, v)), lat=u, k=.005, sinal=-1, tampa=.5, mergulho=0, passo=.004))
+    a(musculo('narina', [(*(b + v * .070 + u * .003), .0165, .0290), (*(b + v * .050 + u * .002), .0130, .0250), (*(b + v * .036 - Hd * .010), .0095, .0190), (*(b + v * .018 - Hd * .028), .0050, .0110)], 'focinho', fora=nrm(np.cross(u, v)), lat=u, k=.005, sinal=-1, tampa=.5, mergulho=0, passo=.004))
     p = lambda i, j: b + u * i + nrm(np.cross(u, v)) * j + v * .045; q = np.sign(nrm(np.cross(u, v)) @ Hd)
-    a(relevo('asa-da-narina', [(*p(-.026, .003 * q), .0020, .006), (*p(-.021, -.0125 * q), .0050, .0065), (*p(-.002, -.0175 * q), .0062, .0068), (*p(.016, -.0135 * q), .0055, .0065), (*p(.028, .000 * q), .0025, .006)], 'focinho', proj=lado))
-    a(relevo('asa-de-dentro', [(*p(-.022, .012 * q), .0030, .006), (*p(-.004, .0175 * q), .0055, .007), (*p(.014, .0155 * q), .0060, .007), (*p(.027, .008 * q), .002, .006)], 'focinho', proj=nrm(-np.array(X) - .8 * Hd)))
+    a(relevo('asa-da-narina', [(*p(-.029, .003 * q), .0030, .006), (*p(-.023, -.0140 * q), .0070, .0065), (*p(-.002, -.0195 * q), .0090, .0070), (*p(.018, -.0150 * q), .0080, .0065), (*p(.032, -.001 * q), .0035, .006)], 'focinho', proj=lado))
+    a(relevo('asa-de-dentro', [(*p(-.025, .013 * q), .0040, .006), (*p(-.004, .0195 * q), .0075, .0065), (*p(.016, .0170 * q), .0080, .0065), (*p(.030, .009 * q), .003, .006)], 'focinho', proj=nrm(-np.array(X) - .8 * Hd)))
     a(relevo('falsa-narina', [(*p(.030, -.001 * q), -.0040, .007), (*p(.048, -.004 * q), -.0040, .009), (*p(.068, -.008 * q), -.0005, .010)], 'cabeca:.5 focinho:.5', proj=lado))
     a(relevo('canto-da-boca', [(*H(.445, -.128, .04), -.001, .006), (*H(.462, -.129, .04), -.0045, .005), (*H(.485, -.127, .04), -.002, .004)], 'cabeca:.5 mandibula:.5', proj=lado))
     return m
@@ -238,7 +239,7 @@ def orelha():
     m.append(fecha('orelha', k=.030)); return m
 
 def masculino():
-    return [musculo('prepucio', [(0, .835, -.02, .02, .03), (0, .838, -.10, .040, .045), (0, .868, -.18, .044, .046), (0, .92, -.26, .032, .042)], ['barriga', 'barriga', 'ubere', 'ubere'], fora=(0, -1, 0), k=.035), ovo('bolsa', (.030, .945, -.455), (.040, .050, .062), 'ubere', k=.016), ovo('bolsa-direita', (-.030, .952, -.448), (.040, .050, .062), 'ubere', k=.016), ovo('nuca', (0, 1.958, 1.0), (.036, .030, .055), 'cabeca', k=.05), ovo('raiz-da-cauda', (0, 1.345, -.668), (.034, .036, .060), 'bacia', k=.03)]
+    return [musculo('prepucio', [(0, .868, -.02, .02, .03), (0, .876, -.10, .036, .042), (0, .902, -.18, .042, .044), (0, .940, -.26, .032, .042)], ['barriga', 'barriga', 'ubere', 'ubere'], fora=(0, -1, 0), k=.035), ovo('bolsa', (.030, .945, -.455), (.040, .050, .062), 'ubere', k=.016), ovo('bolsa-direita', (-.030, .952, -.448), (.040, .050, .062), 'ubere', k=.016), ovo('nuca', (0, 1.958, 1.0), (.036, .030, .055), 'cabeca', k=.05), ovo('sacro', (0, 1.350, -.585), (.105, .055, .105), 'bacia', k=.06), ovo('raiz-da-cauda', (0, 1.345, -.668), (.034, .036, .060), 'bacia', k=.03)]
 
 def massas(relevos=True):
     """All of them, in the order the skin takes them."""
@@ -257,8 +258,9 @@ def seco(L, M, v):
 def esculpe(h=.004, pose='repouso', regiao=None, relevos=True, tensao=.010):
     """The horse as a model of the studio: v, f, n, c. regiao: (lo, hi) for a part alone, finer."""
     M = ESQ.quadros(POSES[pose] if isinstance(pose, str) else pose); L = massas(relevos); c = Campo(L, M); v, f, n = c.pele(h, *(regiao or (None, None)))
-    w = seco(L, M, v); f3 = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); v = tensiona(v, f, .02 + .98 * w, tensao, h)
-    import barro; n2 = barro.normais(v, f3, 0); n = nrm(n2 * np.minimum(w + .15, 1)[:, None] + n * np.maximum(.85 - w, 0)[:, None])
+    import barro; w = seco(L, M, v); f3 = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); acordo = (barro.normais(v, f3, 0) * n).sum(1); ruim = ((acordo < .6) & (w > .1)).astype(float)
+    for _ in range(3): np.maximum.at(ruim, f.ravel(), np.repeat(ruim[f].max(1), 4) * .9)  # (where two masses meet at a cusp the net and the field disagree: there the skin is drawn as over flesh)
+    v = tensiona(v, f, np.maximum(.02 + .98 * w, ruim), tensao, h); n2 = barro.normais(v, f3, 0); a = np.maximum(.85 - w, 0) * np.clip((acordo - .7) / .2, 0, 1) * (1 - ruim); n = nrm(n2 * (1 - a)[:, None] + n * a[:, None])
     cor = np.tile((.40, .375, .35), (len(v), 1)); casco = np.zeros(len(v))  # (the horn, darker, under the coronet: high before, low at the heels)
     for o in ('cascoE', 'cascoD', 'cascoTE', 'cascoTD'): R, t = M[o]; q = (v - t) @ R - ESQ.cab[o]; b = (np.linalg.norm(q * (1, 0, 1), axis=1) < .13) & (np.abs(q[:, 1]) < .1); casco = np.maximum(casco, b * np.clip((-.008 + .42 * (q[:, 2] - .040) - q[:, 1]) / .004 + .5, 0, 1))
     cor = cor * (1 - .34 * casco[:, None]); return dict(v=v, f=f, n=n, c=cor), M, c
@@ -290,5 +292,22 @@ def modelo(h=.004, pose='repouso', regiao=None, crina=True):
 VER = {'perfil': dict(giro=90, alto=0, campo=2.32, alvo=(0, 1.03, .22), w=1000, h=940), 'outro-perfil': dict(giro=-90, alto=0, campo=2.32, alvo=(0, 1.03, .22), w=1000, h=940), 'tres-quartos': dict(giro=48, alto=4, campo=2.32, alvo=(0, 1.02, .15), w=940, h=940), 'frente': dict(giro=0, alto=2, campo=2.25, alvo=(0, 1.02, .2), w=640, h=940), 'costas': dict(giro=180, alto=4, campo=2.25, alvo=(0, 1.02, 0), w=640, h=940),
        'costas-meia': dict(giro=140, alto=6, campo=2.32, alvo=(0, 1.02, .1), w=940, h=940), 'de-cima': dict(giro=90, alto=75, campo=2.0, alvo=(0, 1.2, .2), w=1100, h=700), 'cabeca': dict(giro=58, alto=2, campo=.86, alvo=(.06, 1.76, 1.16), w=900, h=900), 'cabeca-perfil': dict(giro=90, alto=0, campo=.86, alvo=(.06, 1.76, 1.16), w=900, h=900), 'cabeca-frente': dict(giro=15, alto=-4, campo=.86, alvo=(.06, 1.78, 1.16), w=700, h=900),
        'pernas': dict(giro=62, alto=2, campo=1.02, alvo=(0, .45, .0), w=1300, h=860), 'pernas-perfil': dict(giro=90, alto=0, campo=1.02, alvo=(0, .45, .0), w=1400, h=860)}
+def reduz(m, alvo):
+    """The same skin with fewer triangles, where the form is quiet (Blender's collapse); normals and colours come from the fine one."""
+    import bpy; from scipy.spatial import cKDTree
+    q = np.asarray(m['f']); f = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]) if q.shape[1] == 4 else q; bpy.ops.wm.read_factory_settings(use_empty=True); me = bpy.data.meshes.new('pele'); me.from_pydata(m['v'].tolist(), [], q.tolist()); o = bpy.data.objects.new('pele', me); bpy.context.collection.objects.link(o)
+    d = o.modifiers.new('reduz', 'DECIMATE'); d.ratio = alvo / len(f); r = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); r.calc_loop_triangles(); v = np.zeros(3 * len(r.vertices)); r.vertices.foreach_get('co', v); v = v.reshape(-1, 3); t = np.zeros(3 * len(r.loop_triangles), np.int32); r.loop_triangles.foreach_get('vertices', t)
+    i = cKDTree(m['v']).query(v)[1]; return dict(v=v, f=t.reshape(-1, 3), n=m['n'][i], c=m['c'][i])
+
+
+def junta_corpos(L):
+    """One model of many bodies: v, f, n, c, k."""
+    V, F, N, C_, K, o = [], [], [], [], [], 0
+    for m in L: f = np.asarray(m['f']); f = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]) if f.shape[1] == 4 else f; V.append(m['v']); F.append(f + o); N.append(m['n']); C_.append(m['c']); K.append(m.get('k', np.full(len(m['v']), .55))); o += len(m['v'])
+    return dict(v=np.concatenate(V).astype(np.float32), f=np.concatenate(F).astype(np.int32), n=np.concatenate(N).astype(np.float32), c=np.concatenate(C_).astype(np.float32), k=np.concatenate(K).astype(np.float32))
+
+
 if __name__ == '__main__':
-    k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; t = time.time(); m, M, c = esculpe(float(k.get('h', .004)), k.get('pose', 'repouso')); print('%d points, %d quads, %.1f s' % (len(m['v']), len(m['f']), time.time() - t)); np.savez_compressed(r[0], **m)
+    k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; t = time.time(); L = modelo(float(k.get('h', .003)), k.get('pose', 'repouso'), crina=k.get('crina', '1') != '0'); t1 = time.time() - t
+    if int(k.get('pele', 220000)): L[0] = reduz(L[0], int(k.get('pele', 220000)))
+    m = junta_corpos(L); np.savez_compressed(r[0], **m); print('%d points, %d triangles; %.1f s the sculpture, %.1f s in all' % (len(m['v']), len(m['f']), t1, time.time() - t))
