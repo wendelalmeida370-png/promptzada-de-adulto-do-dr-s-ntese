@@ -603,11 +603,15 @@ def jardim(P):
     for q in range(120):  # (flowers against the thicket: poppies, white daisies, violet)
         x = r.uniform(0, W); y = r.uniform(.70, 1.12); c, m, k_, R = [('#c0503a', '#2c1c18', 5, .034), ('#efe6cf', '#d6a43c', 9, .028), ('#8a6796', '#e8c878', 5, .024), ('#e0b050', '#7a4a20', 7, .026)][r.integers(4)]; e = mo.bez((x + r.uniform(-.05, .05), y - .22), (x, y - .15), (x, y - .06), (x, y), 10); pincelada(F, mo_fita(e, .006), V[3]); florida(F, x, y, R, c, m, k_, r.uniform(0, 1))
     # (the parapet of marble: a foot, panels of pierced lattice by turns with plain ones, a coping)
-    M_, S1, S2 = '#e4dbc8', '#b9ad98', '#8d8371'; ret = lambda x0, y0, x1, y1, c, v=.02: pincelada(F, mo.curva([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 1, True), c, vario=v); ret(-.01, .36, W + .01, .74, '#d2c7b2')
+    M_, S1, S2 = '#e4dbc8', '#b9ad98', '#8d8371'; ret = lambda x0, y0, x1, y1, c, v=.02: [pincelada(F, mo.curva([(a, y0), (b, y0), (b, y1), (a, y1)], 1, True), c, vario=v) for a, b in ([(x0, x1)] if x1 - x0 < W * .9 else [(-.05, W * .51), (W * .49, W)])]   # (a course all round goes in two lengths: one longer than the wall would cover its own seam)
+    ret(-.01, .36, W + .01, .74, '#d2c7b2')
     for i in range(6):
         x0 = i * 1. + .06; x1 = x0 + .88; ret(x0, .43, x1, .67, S1); ret(x0 + .012, .43, x1, .658, '#4e6350' if i % 2 == 0 else '#dcd2be')
         if i % 2 == 0:
-            for j in range(-3, 12): a = x0 + j * .10; [pincelada(F, mo_fita([(np.clip(a + (0 if s > 0 else .23) + 0 * s, x0, x1), .43), (np.clip(a + (.23 if s > 0 else 0), x0, x1), .658)], .017), M_ if s > 0 else '#cfc4ae', vario=.02) for s in (1, -1) if x0 <= a and a + .23 <= x1 + .001]
+            for j in range(12):   # (the marble lattice, cut at the frame, and the frame over its ends)
+                a = x0 - .228 + .044 + j * .092; u, v = max(a, x0), min(a + .228, x1)
+                for s, c in ((1, M_), (-1, '#cfc4ae')): yy = lambda x: .43 + (x - a if s > 0 else a + .228 - x); pincelada(F, mo_fita([(u, yy(u)), (v, yy(v))], .015), c, vario=.02)
+            ret(x0, .424, x1, .440, M_); ret(x0, .652, x1, .674, M_); ret(x0, .652, x1, .657, S1); ret(x1 - .014, .43, x1, .66, M_)
         else: ret(x0 + .05, .47, x1 - .05, .62, S1); ret(x0 + .060, .47, x1 - .05, .61, '#8d3a36'); florida(F, (x0 + x1) / 2, .54, .050, '#e4dbc8', '#d6a43c', 8); [pincelada(F, mo_fita(mo.bez(((x0 + x1) / 2 + s * .06, .54), ((x0 + x1) / 2 + s * .16, .60), ((x0 + x1) / 2 + s * .22, .48), ((x0 + x1) / 2 + s * .32, .54), 16), [.004, .012, .004]), '#e4dbc8') for s in (1, -1)]
         ret(i - .035, .40, i + .035, .70, M_); ret(i + .018, .40, i + .035, .70, S1)
     ret(-.02, .355, W + .02, .405, M_); ret(-.02, .355, W + .02, .366, S2); ret(-.02, .690, W + .02, .755, '#ece4d3'); ret(-.02, .690, W + .02, .703, S2); ret(-.02, .733, W + .02, .738, S1)
@@ -625,18 +629,18 @@ def jardim(P):
         else: copa(F, x, .17, .20, .10, r, 95, .055, .75, V[1:6], 0); [florida(F, x + r.uniform(-.16, .16), r.uniform(.12, .26), .022, '#c0503a', '#2c1c18', 5) for _ in range(5)]
     for i in range(48):   # (the canes)
         x = i * .125; [pincelada(F, mo_fita([(x + (0 if s > 0 else .25), -.01), (x + (.25 if s > 0 else 0), .20)], .010), '#b08c50' if s > 0 else '#94713c', vario=.06) for s in (1, -1)]
-    for y in (.012, .20): pincelada(F, mo_fita([(-.02, y), (W + .02, y)], .018), '#a8844a'); pincelada(F, mo_fita([(-.02, y + .004), (W + .02, y + .004)], .005), '#d3b47a')
+    for y in (.012, .20): ret(0, y - .009, W, y + .009, '#a8844a'); ret(0, y + .0015, W, y + .0065, '#d3b47a')
     # (the birds, each its own: colours of the back, the wing, the tail, the breast, the beak)
     B = dict(tordo=('#7a5a3c', '#6b4c32', '#5a4030', '#e2cfa4', '#c98f3a'), papafigo=('#d9a83a', '#3f3a34', '#4a4238', '#e2b84c', '#a5503c'), pomba=('#b9b6b0', '#9a9aa0', '#7c7f8a', '#cfc3bd', '#a5503c'), pega=('#2f3238', '#2c3c48', '#26323e', '#ece4d3', '#3a302a'), perdiz=('#a07a52', '#8a6a4a', '#8c4a34', '#c9b79a', '#b04a34'))
     for x, y, e, b, v, q in ((.52, .756, .24, 'pomba', 0, 0), (.80, .756, .24, 'pomba', 1, .5), (2.36, .756, .27, 'pega', 0, .2), (3.30, 1.052, .20, 'tordo', 0, .9), (4.30, .756, .22, 'papafigo', 1, 0), (5.72, .756, .23, 'tordo', 1, .1), (1.42, .10, .30, 'perdiz', 0, .7), (5.00, .09, .30, 'perdiz', 1, .1), (1.22, 2.04, .22, 'papafigo', 0, .3), (3.30, 2.12, .22, 'tordo', 1, .3), (4.36, 2.08, .21, 'pega', 0, .1), (2.70, 1.52, .20, 'papafigo', 1, .6)):
         if y > 1.3: L = mo.bez((x - .26, y - .05), (x - .1, y - .015), (x + .1, y - .01), (x + .24, y + .03), 14); pincelada(F, mo_fita(L, [.018, .014, .005]), '#5b4634')
         ave(F, x, y, e, bool(v), .0005, None, q, B[b])
     # (time and the brush: a breath of dust, the wall under the paint, worn where it shows)
-    F.c *= (1 + F.brocha * .055)[..., None]; g = suave(.30, .95, nuv(F.ny, F.nx, .40 * F.px, 36, 6)) * np.clip(.55 + F.brocha * .35, 0, 1) * .34; F.c += (lin(hexa('#cfc6ac')) - F.c) * g[..., None]
+    F.c *= (1 + F.brocha * .055)[..., None]; g = suave(.30, .95, nuv(F.ny, F.nx, .40 * F.px, 36, 6)) * np.clip(.55 + F.brocha * .35, 0, 1) * .15; F.c += (lin(hexa('#cfc6ac')) - F.c) * g[..., None]
     F.z = (np.clip(F.z, 0, .0012) * .5 + nuv(F.ny, F.nx, .12 * F.px, 21, 4) * .0007).astype(np.float32); F.c *= (1 + nuv(F.ny, F.nx, .010 * F.px, 22, 3) * .05 + nuv(F.ny, F.nx, 1.2 * F.px, 23, 4) * .05)[..., None]; F.m[:] = 0; F.r = np.clip(.62 + nuv(F.ny, F.nx, .3 * F.px, 24, 4) * .06, .5, .85).astype(np.float32); P.mural('jardim', 'jardim', (0, 0, 1, 1), (W, H)); return F.assa()
 
 
 FAZ = {'altas': altas, 'baixas': baixas, 'porfiro': lambda P: _pedra(P, 'porfiro', .8, PX(512), seed=5), 'serpentina': lambda P: _pedra(P, 'serpentina', 1.6, PX(1024), seed=6), 'amarelo': lambda P: _pedra(P, 'amarelo', 2.0, PX(1024), seed=7), 'pavonazzetto': lambda P: _pedra(P, 'pavonazzetto', 2.0, PX(1024), seed=8), 'caixao-oito': caixao_oito, 'piso': piso, 'emblema': emblema, 'candelabro': candelabro, 'jardim': jardim}
-faixa_ = lambda **k: dict(dict(heroi=1, a=('webp', 66), n=('webp', 58), o=('webp', 40)), **k); pedra_ = dict(a=('webp', 86), n=('webp', 60), o=('webp', 40))
-GUARDA = {'altas': faixa_(), 'baixas': faixa_(), 'porfiro': pedra_, 'serpentina': pedra_, 'amarelo': pedra_, 'pavonazzetto': pedra_, 'caixao-oito': dict(a=('webp', 74), n=('webp', 45), o=('webp', 36)), 'piso': dict(a=('webp', 74), n=('webp', 40), o=('webp', 40)), 'emblema': dict(heroi=1, a=('webp', 76), n=('webp', 36), o=('webp', 36)), 'candelabro': dict(heroi=1, a=('webp', 78), n=('webp', 66), o=('webp', 46)), 'jardim': dict(heroi=1, a=('webp', 70), n=('webp', 30), o=('webp', 26))}
+faixa_ = lambda **k: dict(dict(heroi=1, a=('webp', 58), n=('webp', 50), o=('webp', 30)), **k); pedra_ = dict(a=('webp', 80), n=('webp', 60), o=('webp', 40))
+GUARDA = {'altas': faixa_(), 'baixas': faixa_(), 'porfiro': pedra_, 'serpentina': pedra_, 'amarelo': pedra_, 'pavonazzetto': pedra_, 'caixao-oito': dict(a=('webp', 72), n=('webp', 45), o=('webp', 30)), 'piso': dict(a=('webp', 74), n=('webp', 40), o=('webp', 40)), 'emblema': dict(heroi=1, a=('webp', 50), n=('jpeg', 36), o=('webp', 30, 3)), 'candelabro': dict(heroi=1, a=('webp', 72), n=('webp', 62), o=('webp', 40)), 'jardim': dict(heroi=1, a=('webp', 62), n=('webp', 30), o=('webp', 26))}
 if __name__ == '__main__': of.banca(FAZ, GUARDA, '-2')
