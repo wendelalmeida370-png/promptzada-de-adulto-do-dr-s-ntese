@@ -26,3 +26,23 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
    - a borda livre dela serrilhada, fina demais → um fio mais grossa só na borda, com a carne segurando por baixo
    - as quinas da dele saltam para fora do dedo → a unha estreita um pouco no fim
    - um risco no lado do dedo → a cama, a dobra e a placa acabam no mesmo lugar
+7. **A mão dele fechada, agora com os anos dele**
+   - o polegar atravessa a parede e aparece dentro da caneca → para a mão a caneca é cheia
+   - as dobras do punho são dois frisos e o cordão da palma um cano → mais largos, metade da altura
+   - a base do polegar entra oito milímetros na caneca → a caneca quatro milímetros mais adiante na palma
+8. **A dela no braço dele (1)**: os dedos caindo pela frente
+   - parece bonito e é impossível: o polegar aponta para o chão e o antebraço teria de torcer mais do que torce → a mão deita ao comprido, o polegar do nosso lado
+   - o indicador dobra oitenta graus para achar o braço → a mão segue a inclinação da pele dele, não a do osso
+   - as pontas somem dentro do braço dele → os dois cedem, cada um a sua parte
+9. **A dela no braço dele (2)**
+   - o antebraço dela torce quarenta graus além do que pode → varridas quarenta e cinco posições do cotovelo e da mão; o cotovelo dela vai para trás do dele, como em quem anda de braço dado
+   - o indicador abre e escorrega pela frente → a mão nove milímetros mais por cima do braço, os dedos cruzando um pouco
+   - o cordão do polegar é uma corda esticada no ar → metade da altura, mais largo
+10. **Os números, medidos na pele**
+   - os quatro nós sete por cento mais estreitos do que deviam → os ossos da palma um pouco mais abertos
+   - os dedos dele oito por cento mais grossos → a meia largura de cada um corrigida
+   - o mínimo acaba seis milímetros antes da última junta do anelar → mais comprido, sobretudo o primeiro osso
+11. **Os dois inteiros, com um pano que espera**
+   - os ombros caem para fora do busto → nove milímetros para dentro, como o busto pede
+   - as mangas soltas no ar → fechadas em cima, entrando por baixo do pano do busto
+   - sem o corpo os braços flutuam e não se lê o gesto → um tronco e duas mangas simples, só para olhar
