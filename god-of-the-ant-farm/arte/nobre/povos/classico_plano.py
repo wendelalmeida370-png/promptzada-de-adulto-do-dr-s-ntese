@@ -280,8 +280,8 @@ def rodape(ppm):
 
 def espiral(ppm):
     F = of.tira(.30, 12, ppm); F.perfil([(0, 0), (.020, 0), (.020, .006), (.030, .006), (.030, -.012), (.270, -.012), (.270, .006), (.280, .006), (.280, 0), (.30, 0)]); g = (.034, .266); n = 20; u = F.w / n; cy = .15; F.pinta(F.faixa(.031, .269), AZUL, .96, .66); fio(F, .019, .030); fio(F, .270, .281)
-    e = M(F, mo.espirais, F.w, *g, n, .026, 1.62); b = [q for i in range(-1, n + 1) for q in ([((i + 1) * u - .046, g[0] - .002), ((i + 1) * u + .040, g[0] - .002), ((i + 1) * u - .012, g[0] + .066)], [((i + 1) * u - .040, g[1] + .002), ((i + 1) * u + .046, g[1] + .002), ((i + 1) * u + .012, g[1] - .066)])]; t = forma(F, *b) * (1 - np.clip(borra(e, .004 * F.px, True) * 3, 0, 1)); F.poe(t, .008, 'redondo', .014, 'soma'); F.pinta(t, VERM, .97, .62)
-    F.poe(e, .016, 'cordao', .012, 'soma'); F.pinta(e, '#f3ead6', .98, .55); o = discos_(F, [(i * u + u / 2, cy, .021) for i in range(-1, n + 1)]); F.poe(o, .014, 'redondo', .018, 'sobre', .002); of.ouro(F, o); return F
+    e = M(F, mo.espirais, F.w, *g, n, .0195, 1.50); b = [q for i in range(-1, n + 1) for q in ([((i + 1) * u - .046, g[0] - .002), ((i + 1) * u + .040, g[0] - .002), ((i + 1) * u - .012, g[0] + .066)], [((i + 1) * u - .040, g[1] + .002), ((i + 1) * u + .046, g[1] + .002), ((i + 1) * u + .012, g[1] - .066)])]; t = forma(F, *b) * (1 - np.clip(borra(e, .004 * F.px, True) * 3, 0, 1)); F.poe(t, .008, 'redondo', .014, 'soma'); F.pinta(t, VERM, .97, .62)
+    F.poe(e, .015, 'cordao', .009, 'soma'); F.pinta(e, '#f3ead6', .98, .55); o = discos_(F, [(i * u + u / 2, cy, .021) for i in range(-1, n + 1)]); F.poe(o, .014, 'redondo', .018, 'sobre', .002); of.ouro(F, o); return F
 
 
 def rosas(F, xs, y, R, cores, n=8, alto=.012, coracao=.24):
@@ -363,11 +363,19 @@ def oito(F, x, y, h, couro, manchas, z0, seed=1):
     for Y in (-.30, 0, .30): b = discos_(F, [(x, y + Y * h, .030)]); F.poe(b, .010, 'redondo', .024, 'soma'); of.ouro(F, b)
 
 
+def janela(F, x, larg, faz):
+    """Work on a piece of the sheet, larg wide about x, as on a sheet of its own (a sixth of the work): faz(piece, where x is in it)."""
+    a, b = int(max(0, (x - larg / 2) * F.px)), int(min(F.nx, (x + larg / 2) * F.px)); g = (slice(None), slice(a, b)); q = Folha((b - a) / F.px, F.h, F.px, 1, False, False, W=b - a, H=F.ny, seed=F.seed)
+    for k in 'zcrm': setattr(q, k, getattr(F, k)[g].copy())
+    faz(q, x - a / F.px)
+    for k in 'zcrm': getattr(F, k)[g] = getattr(q, k)
+
+
 def escudos(ppm):
     """The great frieze: bulls' heads and the shields hung between them, before a running spiral."""
     H = 1.30; F = of.tira(H, 19, ppm); F.perfil([(0, 0), (.026, 0), (.026, .014), (.060, .014), (.060, -.022), (1.240, -.022), (1.240, .014), (1.274, .014), (1.274, 0), (1.30, 0)]); F.pinta(F.faixa(.061, 1.239), '#f0e2c4', .97, .7); F.c *= (1 + ruido(F.ny, F.nx, .10 * F.px, 7, 3) * .06)[..., None]; fio(F, .026, .060); fio(F, 1.240, 1.274)
     y0, y1 = .455, .845; F.pinta(F.faixa(y0 - .045, y1 + .045), PRETO, .9, .7); F.pinta(F.faixa(y0 - .035, y1 + .035), '#f0e2c4', .97, .7); F.pinta(F.faixa(y0 - .012, y1 + .012), AZUL, .97, .66); n = 12; u = F.w / n; e = M(F, mo.espirais, F.w, y0, y1, n, .040, 1.62); F.poe(e, .012, 'cordao', .014, 'soma'); F.pinta(e, '#f3ead6', .98, .6); o = discos_(F, [(i * u + u / 2, .65, .034) for i in range(-1, n + 1)]); F.poe(o, .010, 'redondo', .03, 'soma'); F.pinta(o, VERM, .97)
-    z0 = -.010; cb = ((CREME, '#8a3a26', '#5a2c20'), ('#a8562e', CREME, 0), ('#8fa6aa', '#33424a', 0)); [oito(F, .4 + i * 1.6, .65, 1.10, cb[i][0], cb[i][1], z0, 3 + i) for i in range(3)]; ct = (('#a4482c', '#f0e2c8'), ('#efe2c6', '#a8562e'), ('#5c4038', '#efe2c6')); [touro_(F, 1.2 + i * 1.6, .555, .98, ct[i][0], ct[i][1], z0) for i in range(3)]; return F
+    z0 = -.010; cb = ((CREME, '#8a3a26', '#5a2c20'), ('#a8562e', CREME, 0), ('#8fa6aa', '#33424a', 0)); [janela(F, .36 + i * 1.6, .72, lambda q, x, i=i: oito(q, x, .65, 1.10, cb[i][0], cb[i][1], z0, 3 + i)) for i in range(3)]; ct = (('#a4482c', '#f0e2c8'), ('#efe2c6', '#a8562e'), ('#5c4038', '#efe2c6')); [janela(F, 1.16 + i * 1.6, .94, lambda q, x, i=i: touro_(q, x, .555, .98, ct[i][0], ct[i][1], z0)) for i in range(3)]; return F
 
 
 def discos(ppm):
@@ -386,14 +394,14 @@ def altas(P): return of.empilha([('escudos', 1.30, G_(escudos, .35, .2)), ('rose
 # ------------------------------ what repeats: the walls, the floor, the ceiling ------------------------------
 def gesso(P):
     """Gypsum from the hill, cut thin and rubbed smooth: honey in its clouds, veins that seem to lie under the surface."""
-    L = 2.4; F = Folha(L, L, 1024 / L, 1, True, True, GESSO, .4, 61, W=1024, H=1024); c, r = marmore(F.ny, F.nx, F.px, cor='#eae2d3', veio='#b58d66', nuvem='#d9c7aa', seed=8, passo=.62, forca=.95, larg=.018, inclina=1, asp=.40, torto=.9, nuv=.95, falha=.7); c2, _ = marmore(F.ny, F.nx, F.px, cor='#eae2d3', veio='#f8f3e8', nuvem='#e2d8c4', seed=19, passo=.40, forca=.8, larg=.030, inclina=-1, torto=.8, nuv=.5); F.c = np.clip(np.sqrt(c * c2) * (1 + borra(ruido(F.ny, F.nx, .3 * F.px, 5, 3), 6, True, True) * .10)[..., None], 0, .80); F.r = np.clip(r, .38, .6); F.z += ruido(F.ny, F.nx, .4 * F.px, 9, 2) * .0012; P.tile('gesso', 'gesso', (L, L)); return F.assa()
+    L = 2.4; F = Folha(L, L, 1024 / L, 1, True, True, GESSO, .4, 61, W=1024, H=1024); c, r = marmore(F.ny, F.nx, F.px, cor='#eae2d3', veio='#b58d66', nuvem='#d9c7aa', seed=8, passo=.62, forca=.95, larg=.018, inclina=1, asp=.40, torto=.9, nuv=.95, falha=.7); c2, _ = marmore(F.ny, F.nx, F.px, cor='#eae2d3', veio='#f8f3e8', nuvem='#e2d8c4', seed=19, passo=.40, forca=.8, larg=.030, inclina=-1, torto=.8, nuv=.5); F.c = np.clip(np.sqrt(c * c2) * (1 + borra(ruido(F.ny, F.nx, .3 * F.px, 5, 3), 6, True, True) * .10)[..., None], 0, .80); F.r = np.clip(r + .07, .46, .66); F.z += ruido(F.ny, F.nx, .4 * F.px, 9, 2) * .0012; P.tile('gesso', 'gesso', (L, L)); return F.assa()
 
 
 def ortostato(P):
     """The dado: three tall slabs of gypsum, each from another place in the bed, with their thin joints and a polished margin."""
     w, h = 3.3, 1.1; F = Folha(w, h, 1024 / w, 2, True, False, GESSO, .4, 62, W=1024, H=512); ny, nx = F.ny, F.nx; x = (np.arange(nx) + .5) / F.px; y = (ny - np.arange(ny) - .5) / F.py; k = (x // 1.1).astype(int); fx = x - k * 1.1
     for i, (c, v, n, s, p, inc) in enumerate((('#eae2d2', '#b08860', '#d9c8ab', 71, .52, 1), ('#e5dcca', '#a57a55', '#d3c0a2', 72, .60, -1), ('#ede6d8', '#bb9672', '#dfd0b6', 73, .48, 1))): c, r = marmore(ny, nx, F.px, cor=c, veio=v, nuvem=n, seed=s, passo=p, forca=.75, larg=.014, inclina=inc, torto=1., asp=.38, nuv=1., falha=.75); m = k == i; F.c[:, m] = np.minimum(c, .8)[:, m]; F.r[:, m] = r[:, m]
-    d = np.minimum(np.minimum(fx, 1.1 - fx)[None], np.minimum(y, h - y)[:, None]); F.z += np.interp(d, [0, .003, .010, .050, .056], [-.010, -.006, 0, 0, -.003]).astype(np.float32); F.c *= np.interp(d, [0, .003, .007], [.40, .65, 1])[..., None]; F.z += np.array([0, .0016, -.001])[k][None] + ruido(ny, nx, .5 * F.px, 9, 2) * .002; F.r = np.clip(F.r, .36, .65); F.gasta(k_po=.35, k_qu=.12); P.tile('ortostato', 'ortostato', (w, h)); return F.assa()
+    d = np.minimum(np.minimum(fx, 1.1 - fx)[None], np.minimum(y, h - y)[:, None]); F.z += np.interp(d, [0, .003, .010, .050, .056], [-.010, -.006, 0, 0, -.003]).astype(np.float32); F.c *= np.interp(d, [0, .003, .007], [.40, .65, 1])[..., None]; F.z += np.array([0, .0016, -.001])[k][None] + ruido(ny, nx, .5 * F.px, 9, 2) * .002; F.r = np.clip(F.r + .07, .46, .68); F.gasta(k_po=.35, k_qu=.12); P.tile('ortostato', 'ortostato', (w, h)); return F.assa()
 
 
 def ondas_fresco(P):
@@ -803,8 +811,8 @@ def golfinhos(P):
 
 
 FAZ = {'lirios': lirios, 'procissao': procissao, 'palmeira': palmeira, 'polvo': polvo, 'golfinhos': golfinhos, 'baixas': baixas, 'altas': altas, 'gesso': gesso, 'ortostato': ortostato, 'ondas-fresco': ondas_fresco, 'quadros': quadros, 'teto-espiral': teto_espiral}
-w_, j_ = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q)); mural_ = dict(heroi=1, a=w_(82), n=w_(72), o=w_(40)); faixa_ = dict(a=w_(74), n=w_(50), o=w_(36)); pedra_ = dict(a=w_(84), n=w_(66), o=w_(50))
-GUARDA = {'lirios': mural_, 'procissao': mural_, 'palmeira': mural_, 'polvo': mural_, 'golfinhos': mural_, 'baixas': dict(faixa_, heroi=1), 'altas': dict(faixa_, heroi=1), 'gesso': pedra_, 'ortostato': pedra_, 'ondas-fresco': pedra_, 'quadros': pedra_, 'teto-espiral': faixa_}
+w_, j_ = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q)); mural_ = dict(heroi=1, a=w_(78), n=w_(72), o=w_(40)); faixa_ = dict(a=w_(70), n=w_(50), o=w_(36)); pedra_ = dict(a=w_(84), n=w_(66), o=w_(50))
+GUARDA = {'lirios': mural_, 'procissao': mural_, 'palmeira': dict(mural_, a=w_(70)), 'polvo': mural_, 'golfinhos': mural_, 'baixas': dict(faixa_, heroi=1), 'altas': dict(faixa_, heroi=1), 'gesso': pedra_, 'ortostato': pedra_, 'ondas-fresco': pedra_, 'quadros': pedra_, 'teto-espiral': faixa_}
 
 if __name__ == '__main__':
     if MEIO:                                             # (a quick look at half the size: nothing kept)
