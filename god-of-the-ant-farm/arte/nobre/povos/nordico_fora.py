@@ -15,7 +15,10 @@ from cores import NORDICO as C_
 
 DIR = os.path.join(os.environ.get('NOBRE_RASCUNHO') or os.path.join(tempfile.gettempdir(), 'nobre-nordico'), 'fora')
 CARV, PINHO, VERM, AMAR, PRETO, AZUL, LA, VERDE, PEDRA = (C_[k] for k in ('carvalho', 'pinho', 'vermelho', 'amarelo', 'preto', 'azul', 'la', 'verde', 'pedra'))
-MEL, DRG, FERRO, OURO, OURO_ASP, FUNDO = '#a8703c', '#8f5a30', '#3d3b3a', '#e2b45c', .36, '#1a0f0a'
+# (outside, under the northern sky and in its long shade, the woods and the earths go a step paler than in the hall: from the square
+# the carving has to stand out of its dark ground)
+VERM, AMAR, VERDE = '#b5432c', '#dca94c', '#648560'
+MEL, DRG, FERRO, OURO, OURO_ASP, FUNDO = '#d2a267', '#bd8748', '#3d3b3a', '#e2b45c', .36, '#1a0f0a'
 RAP = '--rapido' in sys.argv; SS = 1 if RAP else 2
 via, cur, bez, fita = mo.via, mo.curva, mo.bez, mo.fita
 P_ = lambda pts: (lambda c, p: c.drawPath(via(np.asarray(pts, float), True), p))
@@ -122,7 +125,7 @@ def tira_fundo(F, m, fundo, cor=FUNDO, larg=.008):
 
 def cabeca(F, x, y, g, k=1., vira=False, cor=MEL, base=.05, jub=VERM, olho=AMAR, ouro=False):
     """The head of a beast in profile, its neck coming from behind (−x), looking along g: the long lip curled up, the round snout, the almond eye that fills the cheek, the lappet thrown back."""
-    T = lambda pts: mo.poe(pts, x, y, g, k, vira); C = lambda pts, n=8: T(cur(pts, n, True))
+    g = g + np.pi if vira else g; T = lambda pts: mo.poe(pts, x, y, g, k, vira); C = lambda pts, n=8: T(cur(pts, n, True))
     fo = [([(-.10, .035), (-.20, .115), (-.33, .150), (-.44, .110), (-.46, .050), (-.40, .040), (-.36, .085), (-.27, .085), (-.17, .035), (-.12, -.02)], jub, .75),  # (the lappet)
           ([(-.02, -.055), (.10, -.085), (.22, -.115), (.33, -.110), (.38, -.075), (.33, -.075), (.22, -.070), (.10, -.035), (.0, -.01)], cor, .8),  # (the lower jaw)
           ([(-.13, -.055), (-.12, .050), (-.03, .105), (.09, .092), (.20, .062), (.30, .070), (.37, .115), (.40, .175), (.45, .165), (.45, .085), (.39, .010), (.29, -.020), (.17, -.022), (.06, -.040), (-.03, -.085)], cor, 1.)]
@@ -133,6 +136,12 @@ def cabeca(F, x, y, g, k=1., vira=False, cor=MEL, base=.05, jub=VERM, olho=AMAR,
     e = F.mascara(lambda cv, p: mo.disco(cv, p, *T([(.035, .036)])[0], .020 * k)); F.pinta(e, PRETO, .95, .3, 0)
     e = F.mascara(lambda cv, p: [mo.disco(cv, p, *T([(.36, .055)])[0], .012 * k)] + [cv.drawPath(via(T([(a, -.022), (a + .028, -.026), (a + .012, -.062)]), True), p) for a in (.09, .15, .21, .27)]); F.pinta(e, LA, .8, .5, 0)
     return tudo
+
+
+def pata(F, x, y, g, k=1., cor=MEL, base=.030):
+    """A foot that grips: the pad and three claws curled round what they hold."""
+    T = lambda pts: mo.poe(pts, x, y, g, k); m = F.mascara(lambda c, p: [c.drawPath(fita(T(bez((-.02, 0), (.05, a), (.11, a * 1.9), (.135, a * 2.2 - .055), 12)), [.052 * k, .044 * k, .034 * k, .008 * k]), p) for a in (-.045, .0, .045)] + [mo.disco(c, p, x, y, .050 * k)]); F.z = np.where(m > .5, base + F.secao(m, 'redondo', .02 * k) * .020, F.z).astype(np.float32); F.pinta(m, cor, .94, .5)
+    u = F.mascara(lambda c, p: [c.drawPath(fita(T(bez((.09, a * 1.7), (.12, a * 2.0), (.13, a * 2.1 - .02), (.14, a * 2.2 - .065), 8)), [.030 * k, .006 * k]), p) for a in (-.045, .0, .045)]); F.poe(u, .006, 'redondo', .01, 'soma'); F.pinta(u, LA, .92, .5)
 
 
 def espir(x, y, r, a0, v=1.4): return mo.espiral(x, y, r, r * .16, a0, v)
@@ -155,7 +164,7 @@ def quadro(F, b=.075, cor=CARV, linha=VERM):
 PW, PH = 1.9, 2.8
 def painel():
     """The board by the door: the great beast climbs, a hip in a whorl, its head bent back over its own neck, and three serpents hold it."""
-    F = folha(LUG, 'painel', PW, PH, 7); lenho(F, '#6a4020', 3, 'y', .30); F.z += .0; m = F.mascara(lambda c, p: mo.ret(c, p, .075, .075, PW - .075, PH - .075)); tira_fundo(F, m, .012); quadro(F)
+    F = folha(LUG, 'painel', PW, PH, 7); lenho(F, '#8a5a33', 3, 'y', .30); F.z += .0; m = F.mascara(lambda c, p: mo.ret(c, p, .075, .075, PW - .075, PH - .075)); tira_fundo(F, m, .012); quadro(F)
     corpo = fio([(.50, .62), (.33, .98), (.52, 1.36), (.98, 1.50), (1.40, 1.66), (1.58, 2.02), (1.36, 2.42), (.92, 2.50), (.62, 2.26), (.66, 1.98)], [.075, .135, .110, .085, .105, .118, .085, .066, .058, .056], .040, MEL, tipo='fera')
     cauda = fio([(.50, .66), (.70, .36), (1.12, .26), (1.52, .42), (1.58, .80), (1.24, .98), (.90, .82), (.98, .56), (1.20, .56)], [.060, .046, .040, .036, .032, .028, .024, .018, .010], .026, MEL, tipo='fera')
     perna = fio([(1.46, 1.74), (1.68, 1.46), (1.64, 1.14), (1.30, 1.10), (1.02, 1.24), (.74, 1.12), (.66, .92)], [.080, .046, .036, .034, .032, .030, .046], .028, MEL, tipo='fera')
@@ -168,6 +177,7 @@ def painel():
     ID, Z = trama(F, [corpo, cauda, perna, coxa, A, B, C, D, E], .013, .012)
     for x, y, r, a in ((.345, .965, .105, 1.2), (1.50, 1.86, .092, 3.4)):  # (the whorls of the hip and the shoulder)
         s = F.mascara(lambda c, p: c.drawPath(fita(espir(x, y, r, a, 1.7), [r * .30, r * .14]), p)); F.poe(s, .010, 'redondo', r * .12, 'soma'); F.pinta(s, OURO, .95, OURO_ASP, 1)
+    pata(F, .66, .94, -1.9); pata(F, .84, .19, .75, .9); pata(F, .92, 1.235, 2.7, .9)
     cabeca(F, .665, 1.90, -1.42, 1.12, True, MEL, .056, VERM, ouro=True); cabeca(F, 1.29, 1.875, np.pi - .15, .40, False, VERM, .046, AMAR, LA); cabeca(F, .275, 1.87, -1.2, .38, True, AMAR, .046, VERM, LA); cabeca(F, .185, 1.40, 1.9, .30, False, VERDE, .042, AMAR, LA)
     acaba(F); mp = mapas(F, .010); A_ = pano_(F, .010, .022, uvde(LUG, 'painel'), None, 5600); L_ = longe(A_, 700); return dict(mapa=mp, modelos={'painel-fora': [A_, L_], 'painel-fora-2': [vidro(A_), vidro(L_)]})
 
@@ -180,7 +190,7 @@ def vidro(M):
 EW, EH = 4.5, 3.3
 def empena():
     """The gable: the tree, a beast on either side of it with its neck thrown over the other's, serpents in the corners."""
-    F = folha(LUG, 'empena', EW, EH, 11); m = EW / 2; lenho(F, '#6a4020', 5, 'y', .30); teto = lambda x: EH * np.clip(1 - np.abs(x - m) / m, 0, 1); b = .16
+    F = folha(LUG, 'empena', EW, EH, 11); m = EW / 2; lenho(F, '#8a5a33', 5, 'y', .30); teto = lambda x: EH * np.clip(1 - np.abs(x - m) / m, 0, 1); b = .16
     tri = F.mascara(P_([(b * 1.6, b * .8), (EW - b * 1.6, b * .8), (m, EH - b * 1.35)])); tira_fundo(F, tri, .012); fora = F.mascara(P_([(0, 0), (EW, 0), (m, EH)])) - tri; F.poe(np.clip(fora, 0, 1), .045, 'chanfro', .012)
     l = F.mascara(lambda c, p: c.drawPath(via([(b * .95, b * .42), (EW - b * .95, b * .42), (m, EH - b * .85)], True), mo.traca(p, .035))); F.cava(l, .008, 'chanfro', .008); F.pinta(l, VERM, .92, .6)
     corpo = fio([(.92, .42), (.80, .72), (1.10, .98), (1.50, 1.00), (1.86, 1.16), (2.00, 1.52), (2.24, 1.86), (2.44, 2.16), (2.28, 2.44), (2.12, 2.36)], [.050, .130, .110, .095, .125, .115, .085, .066, .056, .054], .040, MEL, tipo='fera')
@@ -196,6 +206,7 @@ def empena():
     for s in (0, 1):
         for x, y, r, a in ((.815, .745, .100, 1.2), (1.945, 1.36, .092, 3.4)): x = EW - x if s else x; q = F.mascara(lambda c, p: c.drawPath(fita(espir(x, y, r, a, -1.7 if s else 1.7), [r * .30, r * .14]), p)); F.poe(q, .010, 'redondo', r * .12, 'soma'); F.pinta(q, OURO, .95, OURO_ASP, 1)
         X = lambda x: EW - x if s else x; G = lambda g: np.pi - g if s else g
+        pata(F, X(1.42), .36, G(-2.0)); pata(F, X(1.00), .25, G(.85), .9)
         cabeca(F, X(2.03), 2.27, G(np.pi + .75), .98, not bool(s), MEL, .056, VERM, ouro=True); cabeca(F, X(.875), .93, G(np.pi + .8), .36, not bool(s), VERM, .046, AMAR, LA); cabeca(F, X(2.00), 2.56, G(1.75), .34, bool(s), AMAR, .046, VERM, LA)
     for y, r in ((.36, .30), (.62, .20)):  # (roots, a pair of leaves)
         q = F.mascara(lambda c, p: [c.drawPath(fita(bez((m, y), (m + s * r * .4, y - .02), (m + s * r * .9, y - .10), (m + s * r, y - .20), 14), [.05, .02]), p) for s in (-1, 1)]); F.poe(q, .030, 'redondo', .02); F.pinta(q, VERDE, .9)
@@ -205,8 +216,8 @@ def empena():
 
 def porta():
     """A leaf of four tarred boards in a carved frame; three straps of iron from the hinge, each opening in horns; between them a ring knotted with a four-lobed band; the ring in a beast's mouth."""
-    w, h = 1.2, 4.2; F = folha(LUG, 'porta', w, h, 31); lenho(F, '#7a4a26', 8, 'y', .42, np.linspace(0, w, 5) + [0, .02, -.015, .02, 0]); F.z += .018
-    q = np.clip(F.mascara(lambda c, p: mo.ret(c, p, 0, 0, w, h)) - F.mascara(lambda c, p: mo.ret(c, p, .10, .10, w - .10, h - .10)), 0, 1); F.poe(q, .014, 'chanfro', .008, 'soma'); F.pinta(q, '#4a2a17', .85); l = F.mascara(lambda c, p: c.drawRect(skia.Rect.MakeLTRB(.05, .05, w - .05, h - .05), mo.traca(p, .026))); F.pinta(l, VERM, .9, .6); F.cava(l, .005, 'chanfro', .006)
+    w, h = 1.2, 4.2; F = folha(LUG, 'porta', w, h, 31); lenho(F, '#a06c3c', 8, 'y', .42, np.linspace(0, w, 5) + [0, .02, -.015, .02, 0]); F.z += .018
+    q = np.clip(F.mascara(lambda c, p: mo.ret(c, p, 0, 0, w, h)) - F.mascara(lambda c, p: mo.ret(c, p, .10, .10, w - .10, h - .10)), 0, 1); F.poe(q, .014, 'chanfro', .008, 'soma'); F.pinta(q, '#6e4224', .85); l = F.mascara(lambda c, p: c.drawRect(skia.Rect.MakeLTRB(.05, .05, w - .05, h - .05), mo.traca(p, .026))); F.pinta(l, VERM, .9, .6); F.cava(l, .005, 'chanfro', .006)
     ferro = lambda pts, k, a=.016: fio(pts, k, a, FERRO, tipo='ferro'); I = []
     for y in (.62, 2.10, 3.58):
         I.append(ferro([(.0, y), (.35, y), (.70, y), (1.02, y)], [.050, .044, .036, .020], .020))
@@ -250,7 +261,7 @@ def escudos():
 DW, DH = 1.62, 1.92
 def dragao():
     """A dragon's neck and head cut from a thick plank, in relief on both its faces: the jaws open, the tongue curled, a mane of whorls down the neck, gold on the edges."""
-    F = folha(LUG2, 'dragao', DW, DH, 51); lenho(F, '#6b3f20', 9, 'y', .30)
+    F = folha(LUG2, 'dragao', DW, DH, 51); lenho(F, '#936030', 9, 'y', .30)
     pesc = cur([(.10, .0), (.13, .40), (.26, .78), (.30, 1.10), (.40, 1.42), (.62, 1.62), (.84, 1.60), (.98, 1.50), (1.10, 1.50), (1.26, 1.60), (1.32, 1.74), (1.46, 1.78), (1.53, 1.66), (1.50, 1.48), (1.38, 1.36), (1.16, 1.32), (.96, 1.26), (.78, 1.18), (.70, 1.04), (.70, .78), (.66, .46), (.56, .20), (.52, .0)], 10, False)
     mand = cur([(.72, 1.14), (.92, 1.12), (1.14, 1.10), (1.34, 1.04), (1.44, .92), (1.36, .88), (1.22, .94), (1.02, .94), (.82, .92), (.70, .92)], 8, True); lin_ = cur([(.86, 1.17), (1.10, 1.22), (1.30, 1.20), (1.46, 1.24), (1.56, 1.16), (1.50, 1.06), (1.44, 1.12)], 10)
     cr = [(x, y, r, a) for x, y, r, a in ((.13, .60, .105, .2), (.20, .98, .11, .2), (.26, 1.34, .115, .0), (.46, 1.64, .115, -.5))]
@@ -272,7 +283,7 @@ def dragao():
 KW, KH = 1.3, .65
 def crista():
     """A length of the ridge's comb, cut through: two serpents that loop and cross, a leaf between."""
-    F = folha(LUG2, 'crista', KW, KH, 53); lenho(F, '#6b3f20', 10, 'x', .3); u = KW / 2; fs = []
+    F = folha(LUG2, 'crista', KW, KH, 53); lenho(F, '#936030', 10, 'x', .3); u = KW / 2; fs = []
     for i in range(-1, 3): x = i * u; fs.append(fio([(x - .02, .08), (x + .10, .30), (x + .30, .46), (x + .44, .36), (x + .34, .22), (x + .20, .34), (x + .18, .50), (x + .30, .60)], [.030, .034, .034, .032, .030, .028, .024, .012], .022, VERM if i % 2 else MEL)); fs.append(fio([(u - x + .02, .08), (u - x - .10, .30), (u - x - .30, .46), (u - x - .44, .36), (u - x - .34, .22), (u - x - .20, .34), (u - x - .18, .50), (u - x - .30, .60)], [.030, .034, .034, .032, .030, .028, .024, .012], .022, MEL if i % 2 else VERM))
     ID, Z = trama(F, fs, .008, .010); g = F.faixa(0, .11); F.z = np.where(g > .5, .035, F.z).astype(np.float32); F.pinta(g, CARV, .9); g2 = F.faixa(.035, .075); F.pinta(g2, AMAR, .85); F.z -= g2 * .005
     m = np.maximum((ID >= 0).astype(np.float32), g)
@@ -318,7 +329,7 @@ ALT = [('entalhe-fora', .46), ('batente-fora', .22), ('cordao-fora', .11), ('vig
 def faixas():
     r = 2 if RAP else 1; WW, HH = 2048 // r, 512 // r; tot = sum(h for _, h in ALT); out = []; tr = {}; y = 0
     for i, (n, h) in enumerate(ALT):
-        v0, v1 = round(y / tot * HH), round((y + h) / tot * HH); y += h; F = Folha(FL, h, WW / FL, SS, em_x=True, W=WW, H=v1 - v0, seed=70 + i, cor=CARV); lenho(F, '#5e3720', 20 + i, 'x', .32)
+        v0, v1 = round(y / tot * HH), round((y + h) / tot * HH); y += h; F = Folha(FL, h, WW / FL, SS, em_x=True, W=WW, H=v1 - v0, seed=70 + i, cor=CARV); lenho(F, '#805230', 20 + i, 'x', .32)
         if n == 'entalhe-fora':  # (four beasts in a chain, each biting the next one's back, two serpents through them all)
             tira_fundo(F, F.faixa(.045, .415), .008); F.poe(np.clip(1 - F.faixa(.045, .415), 0, 1), .026, 'chanfro', .008); 
             for a in (.012, .426): g = F.faixa(a, a + .022); F.pinta(g, VERM, .9, .6); F.cava(g, .005, 'chanfro', .005)
@@ -339,7 +350,7 @@ def faixas():
 
 def prancha():
     """The wall of staves: upright oak trunks split and let one into the other, tarred, silvered where the rain runs, their treenails in rows."""
-    N = 512 if RAP else 1024; F = Folha(1.8, 1.8, N / 1.8, SS, em_x=True, em_y=True, W=N, H=N, seed=21, cor=CARV); xs = np.array([0, .27, .50, .79, 1.03, 1.30, 1.53, 1.8]); lenho(F, '#6b4326', 31, 'y', .55, xs); X = (np.arange(F.nx) + .5) / F.px; i = np.clip(np.searchsorted(xs, X, 'right') - 1, 0, 6); d = np.minimum(X - xs[i], xs[i + 1] - X); F.z += (np.where(i % 2 == 0, .016, 0) + np.sqrt(np.clip(1 - (1 - np.clip(d / .10, 0, 1)) ** 2, 0, 1)) * .022).astype(np.float32)[None]
+    N = 512 if RAP else 1024; F = Folha(1.8, 1.8, N / 1.8, SS, em_x=True, em_y=True, W=N, H=N, seed=21, cor=CARV); xs = np.array([0, .27, .50, .79, 1.03, 1.30, 1.53, 1.8]); lenho(F, '#9a6c42', 31, 'y', .55, xs); X = (np.arange(F.nx) + .5) / F.px; i = np.clip(np.searchsorted(xs, X, 'right') - 1, 0, 6); d = np.minimum(X - xs[i], xs[i + 1] - X); F.z += (np.where(i % 2 == 0, .016, 0) + np.sqrt(np.clip(1 - (1 - np.clip(d / .10, 0, 1)) ** 2, 0, 1)) * .022).astype(np.float32)[None]
     n = np.clip(nd.zoom(ruido(max(32, F.ny // 10), F.nx, .035 * F.px, 33, 5, True, True), (10 if F.ny % 10 == 0 else F.ny / max(32, F.ny // 10), 1), order=1)[:F.ny] * 1.5, -1, 1); F.pinta(np.clip(n, 0, .8), '#8d7a63', .50, .8); F.pinta(np.clip(-n - .15, 0, .8), '#24140c', .65, .5)
     r = np.random.default_rng(5); no = [(xs[k] + (xs[k + 1] - xs[k]) * r.uniform(.3, .7), r.uniform(.1, 1.7), r.uniform(.014, .026)) for k in range(7)]; Y = ((F.ny - np.arange(F.ny) - .5) / F.py)[:, None]
     for a, b, k in no: q = np.hypot((X[None] - a) / k, (Y - b) / (k * 1.7)); F.c *= (1 - .55 * np.exp(-((q - 1) / .35) ** 2) - .35 * np.exp(-(q / .7) ** 2))[..., None]; F.z -= (np.exp(-((q - 1) / .3) ** 2) * .003).astype(np.float32)
@@ -381,7 +392,7 @@ def cola(d, L, W, H, cor):
 
 def monta(P):
     d = {k: pickle.load(open(os.path.join(DIR, k + '.pkl'), 'rb')) for k in FAZ if os.path.exists(os.path.join(DIR, k + '.pkl'))}
-    P.tex('fora', *leves(*cola(d, LUG, W, H, [.25, .15, .09])), heroi=True, q=dict(a=56, n=30, o=22), leve=True); P.tex('peca-fora', *leves(*cola(d, LUG2, W2, H2, [.25, .15, .09])), q=dict(a=58, n=32, o=24), leve=True)
+    P.tex('fora', *leves(*cola(d, LUG, W, H, [.25, .15, .09])), heroi=True, q=dict(a=54, n=29, o=20), leve=True); P.tex('peca-fora', *leves(*cola(d, LUG2, W2, H2, [.25, .15, .09])), q=dict(a=56, n=31, o=22), leve=True)
     for k in d:
         for n, l in d[k].get('modelos', {}).items(): P.modelo(n, 'fora' if k in LUG else 'peca-fora', l)
     if 'faixas' in d:
