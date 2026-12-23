@@ -44,7 +44,7 @@ def ruido(h, w, passo, seed, oit=4, wx=True, wy=True, k=.5):
         g = np.pad(g, 3, mode='wrap'); y = (np.arange(h) + .5) * ny / h + 2.5; x = (np.arange(w) + .5) * nx / w + 2.5
         z = nd.map_coordinates(nd.spline_filter(g, 3), np.meshgrid(y, x, indexing='ij', sparse=False), order=3, prefilter=False, mode='nearest') if h * w < 4e5 else _spl(g, y, x)
         s += z * amp; tot += amp * amp; amp *= k; passo = passo / 2
-    return s / np.sqrt(tot) * .55
+    return s / np.sqrt(tot or 1) * .55  # (a grain finer than a pixel is no grain, not a hole in the picture)
 
 
 def _spl(g, y, x):
