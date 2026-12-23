@@ -134,10 +134,13 @@ if (want('l7')) {
   const tv = planned().find(([b]) => b.type === 'taverna'); let info = '', good = false;
   if (tv) { const [b, p] = tv; const v = L.bake(p, [], outerOpen(p)); const TL = Sp.TILE; const y0 = Sp.plinth(b).y0;
     const m = p.rooms.find(r => r.lv === 0) || p.rooms[0]; const cx = (m.r[0] + m.r[2]) / 2, cz = (m.r[1] + m.r[3]) / 2; const l0 = p.levels.find(l => l.lv === m.lv);
-    const inn = L.sample(v, cx, (l0 ? l0.y : 0) + 1.5, cz), out = L.sample(v, -1, 1.5, -1), street = L.sample(v, 0.1, 1.5, 0.1);
+    const inn = L.sample(v, cx, (l0 ? l0.y : 0) + 1.5, cz), out = L.sample(v, -1, 1.5, -1);
+    // (the street's corner of a lot whose house stands away from it: where the walls fill the lot, the corner's voxel is the wall's own, and a wall reads its room — T-2457)
+    const vazio = q => { const g = q.grid, lg = g && g.lv && g.lv[0]; if (!lg) return false; for (let j = 0; j < 1.5 / g.cs; j++) for (let i = 0; i < 1.5 / g.cs; i++) if (lg[j * g.n + i] !== G.Interiors.CELL.OUT) return false; return true; };
+    let street = null; for (const [, q] of planned()) { if (!vazio(q)) continue; const vl = L.bake(q, [], outerOpen(q)); if (vl) { street = L.sample(vl, 0.1, vl.org[1] + 1, 0.1); break; } }
     const E = G.Ceu3D.EYE; const lvl = Math.min(1, inn.ceu * L.SKY_GAIN + inn.rebate); const want2 = G.clamp(E.k / Math.max(E.lo, lvl), 1, E.max);
     info = `dentro ${JSON.stringify(Object.fromEntries(Object.entries(inn).map(([k, x]) => [k, +x.toFixed(3)])))}, a rua ${JSON.stringify(street)}, fora do lote ${out}; olho ${want2.toFixed(2)} (teto ${E.max})`;
-    good = inn.dentro === 1 && (!street || street.dentro === 0) && out === null && want2 >= 1 && want2 <= E.max && E.max * 1.5 <= 3; void TL; void y0; }
+    good = inn.dentro === 1 && !!street && street.dentro === 0 && out === null && want2 >= 1 && want2 <= E.max && E.max * 1.5 <= 3; void TL; void y0; }
   ok('l7 o olho que se acostuma: a luz de dentro no meio do salão, nada fora; a exposição de dentro maior que 1 e no teto', good, info);
 }
 

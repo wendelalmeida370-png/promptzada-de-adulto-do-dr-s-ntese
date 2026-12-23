@@ -135,9 +135,10 @@
     if (S.W > 6 && livres(S, K, 'fundo', 1.6, 4).some(([a, b]) => a < -0.7 && b > 0.7)) quadro(S, K, 'fundo', -0.66, 0.66, 1.7, 1.7 + 1.32 * 3.4 / 3, 'painel-trono');
     pecas(S, K); chao(S, K, [-W + 0.35, -D + 0.35, W - 0.35, D - 0.35], null, true); K.fachos({ k: 0.8 });
   }
-  // the audience: white drafted marble and, over the doors, the eight emblems in relief all round; the hunt on the floor for who waits
+  // the audience: white marble and, over the doors, the eight emblems in relief all round; over them a loggia of half columns against the
+  // sky's own blue; the hunt on the floor for who waits
   function audiencia(S, K) {
-    const W = S.W / 2, D = S.D / 2; if (S.H < 6.5) return aposento(S, K); const y1 = teto(S, K); const yT = 3.72; sereno(S, K, y1, { yM: yT, meio: 'liso', cor: MARMORE, corAlta: MARFIM }); K.linha('ovos', { y: yT - 0.10, h: 0.12, sai: 0.08 }); const g = pano(S, K, 1.3, yT - 0.2); if (g && g.b - g.a > 2.6) { const c = (g.a + g.b) / 2; quadro(S, K, g.k, c - 0.86, c + 0.86, 1.36, 1.36 + 1.72 * 3.4 / 3, 'painel-trono'); if (g.b - g.a > 5) for (const e of [-1, 1]) escudo(S, K, g.k, c + e * 1.9, 2.33, 1.2); }
+    const W = S.W / 2, D = S.D / 2; if (S.H < 6.5) return aposento(S, K); const y1 = teto(S, K); const yT = 3.72; sereno(S, K, y1, { yM: yT, meio: 'liso', cor: MARMORE, corAlta: CEU }); K.linha('ovos', { y: yT - 0.10, h: 0.12, sai: 0.08 }); const g = pano(S, K, 1.3, yT - 0.2); if (g && g.b - g.a > 2.6) { const c = (g.a + g.b) / 2; quadro(S, K, g.k, c - 0.86, c + 0.86, 1.36, 1.36 + 1.72 * 3.4 / 3, 'painel-trono'); if (g.b - g.a > 5) for (const e of [-1, 1]) escudo(S, K, g.k, c + e * 1.9, 2.33, 1.2); }
     dorico(S, K, yT + 0.02, 0.78); K.linha('moldura', { y: yT + 0.80, sai: 0.12 });
     K.linha('denticulo', { y: y1 - 0.61, h: 0.25, sai: 0.15 }); K.linha('arquitrave', { y: y1 - 1.05, h: 0.44, sai: 0.10 }); galeria(S, K, yT + 0.96, y1 - 1.04, 1.5); pecas(S, K); chao(S, K, [-W + 0.6, -D + 0.6, W - 0.6, D - 0.6], [0, 0]); K.fachos({ k: 0.8 });
   }
