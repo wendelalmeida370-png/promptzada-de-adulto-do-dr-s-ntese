@@ -24,12 +24,15 @@
   // the walls of a storey h high: the sill of stone, the tarred planks, the carved band over the windows, the wall-plate under the roof; and, bay by
   // bay, the half-round staves the planks are let into, carved with the running vine
   function paredes(S, K, h, o) {
-    o = o || {}; const yF = h - 0.36, yB = yF - 0.42;
+    o = o || {}; const alto = h > 6, yF = h - 0.36, yB = alto ? 3.42 : yF - 0.42; // (a hall two storeys high keeps the low wall's order to a man's reach, and goes on over it in pine)
     for (const k of LADOS) if (paredeDe(S, k)) for (const v of K.vaos(k)) if (v.tipo === 'janela') K.moldura(k, v, { trim: 'batente', w: MJ, sai: 0.07 }); else K.moldura(k, v, { trim: 'batente', w: MP, sai: 0.085 });
-    K.pedra({ tile: 'prancha' }); K.linha('soleira', { y: 0, sai: 0.07 });
-    for (const k of LADOS) if (paredeDe(S, k)) K.parede(k, { de: 0.29, ate: h, tile: 'prancha', sai: 0.02, cor: o.cor || [1.22, 1.16, 1.08] });
+    // (the hall is tarred; a small room is boarded in pale pine over a tarred dado, a carved rail between: what two windows and a few flames can light)
+    const T = { tile: 'prancha', sai: 0.02, cor: [1.22, 1.16, 1.08] }, PI = { tile: 'tabua-teto', sai: 0.02, cor: [1.22, 1.13, 1.0] }, yR = 0.92; K.pedra(o.pinho ? PI : T); K.linha('soleira', { y: 0, sai: 0.07 });
+    for (const k of LADOS) if (paredeDe(S, k)) if (o.pinho) { K.parede(k, Object.assign({ de: 0.29, ate: yR + 0.02 }, o.pinho > 1 ? PI : T)); K.parede(k, Object.assign({ de: yR + 0.28, ate: h }, PI)); } else { K.parede(k, Object.assign({ de: 0.29, ate: alto ? 4.22 : h }, T)); if (alto) K.parede(k, Object.assign({ de: 4.2, ate: h }, PI)); }
+    if (o.pinho) K.linha('entalhe', { y: yR, h: 0.3, sai: 0.05 });
+    if (alto) { K.linha('frechal', { y: 3.84, sai: 0.1 }); K.linha('entalhe', { y: yF - 0.42, h: 0.4, sai: 0.06 }); }
     K.linha(o.faixa || 'entalhe', { y: yB, h: 0.4, sai: 0.06 }); K.linha('frechal', { y: yF, sai: 0.13 });
-    const est = {}; for (const k of LADOS) if (paredeDe(S, k)) { est[k] = []; const L = S.lados[k].len / 2, us = o.est && o.est[k] ? o.est[k] : rit(L * 2, 2.35); for (const u of us) if (Math.abs(u) < L - 0.05 && livres(S, K, k, 0.3, yB).some(q => u - R0 > q[0] - 0.01 && u + R0 < q[1] + 0.01)) { estaca(S, K, k, u, 0.29, yB); est[k].push(u); } }
+    const est = {}; for (const k of LADOS) if (paredeDe(S, k)) { est[k] = []; const L = S.lados[k].len / 2, us = o.est && o.est[k] ? o.est[k] : rit(L * 2, 2.35); for (const u of us) if (Math.abs(u) < L - 0.05 && livres(S, K, k, 0.3, yB).some(q => u - R0 > q[0] - 0.01 && u + R0 < q[1] + 0.01)) { estaca(S, K, k, u, o.pinho ? yR + 0.3 : 0.29, yB); est[k].push(u); } }
     return { yF, yB, est };
   }
   const R0 = 0.115, rit = (L, passo) => { const n = Math.max(1, Math.round(L / passo)); return Array.from({ length: n - 1 }, (_, i) => -L / 2 + L * (i + 1) / n); };
@@ -143,14 +146,14 @@
 
   // the council: the ravens round it, who hear everything; behind the head of the table the great beast; rushes under the feet, a bear's hide at the head
   function conselho(S, K) {
-    const A = paredes(S, K, S.H, { faixa: 'corvos' }); if (S.telhado) telhado(S, K); else plano(S, K, { passo: 1.05 }); K.piso({ tile: 'tabua-chao' }); const r = inteiro(S, 0.34); K.piso({ tile: 'junco', r, y: 0.018, cor: '#cfc4ad' }); K.cercadura('degrau', { r, w: 0.13, y: 0.02 });
-    const m = S.itens.find(q => q.kind === 'mesa-conselho'), cab = S.itens.filter(q => q.kind === 'cadeira-alta').sort((a, b) => a.z - b.z)[0]; const b = bicho(S, K, 'fundo', cab ? cab.x : 0, 0.52, Math.min(2.4, S.W - 1.2)); if (!b) bicho(S, K, 'frente', 0, 0.9, Math.min(2.4, S.W - 1));
+    const A = paredes(S, K, S.H, { faixa: 'corvos', pinho: 1 }); if (S.telhado) telhado(S, K); else plano(S, K, { passo: 1.05 }); K.piso({ tile: 'tabua-chao' }); const r = inteiro(S, 0.34); K.piso({ tile: 'junco', r, y: 0.018, cor: '#cfc4ad' }); K.cercadura('degrau', { r, w: 0.13, y: 0.02 });
+    const m = S.itens.find(q => q.kind === 'mesa-conselho'), cab = S.itens.filter(q => q.kind === 'cadeira-alta').sort((a, b) => a.z - b.z)[0]; const b = bicho(S, K, 'fundo', cab ? cab.x : 0, 0.62, Math.min(2.4, S.W - 1.2)); if (!b) bicho(S, K, 'frente', 0, 0.9, Math.min(2.4, S.W - 1));
     if (cab) pelego(S, K, cab.x - 0.2, cab.z + 0.05, 0.1, 0.92, [0.30, 0.22, 0.17], 0.026); void m;
-    historia(S, K, 2.98, ['navios', 'mesnada', 'bardo'], ['dir', 'esq']); fila(S, K, A.est, 1.15, 0.86, { lados: ['frente'] }); pecas(S, K); K.fachos();
+    historia(S, K, 2.98, ['navios', 'mesnada', 'bardo'], ['dir', 'esq']); fila(S, K, A.est, 1.95, 0.9, { lados: ['frente'] }); pecas(S, K); K.fachos();
   }
   // the lord's own room: the bed as a ship, the great tree with the deer over it, hides on the boards; no shield, no weapon
   function aposento(S, K) {
-    paredes(S, K, S.H, { faixa: 'entalhe' }); if (S.telhado) telhado(S, K); else plano(S, K, { passo: 1.3 }); K.piso({ tile: 'tabua-chao' }); historia(S, K, 2.98, ['arvore', 'caca', 'casa'], ['esq', 'dir']);
+    paredes(S, K, S.H, { faixa: 'corvos', pinho: 2 }); if (S.telhado) telhado(S, K); else plano(S, K, { passo: 1.3 }); K.piso({ tile: 'tabua-chao', cor: [1.35, 1.32, 1.26] }); historia(S, K, 2.98, ['arvore', 'caca', 'casa'], ['esq', 'dir']);
     const F = S.lados.frente; if (paredeDe(S, 'frente') && !F.vaos.length) { const L = Math.min(2.4, F.len - 0.9), y1 = 2.98, y0 = 0.95; K.superficie({ tile: 'la', dupla: 1, nu: 18, nv: 4, f: (a, b) => em(F, (a - 0.5) * L, y0 + (y1 - y0) * b, 0.108 + 0.012 * Math.sin(a * L * 6) * (1.1 - b)), uv: (a, b) => [(a - 0.5) * L / 1.2, b * (y1 - y0) / 1.2 + 0.1], sh: a => 0.9 + 0.1 * Math.sin(a * L * 6) }); K.trave(em(F, -L / 2 - 0.12, y1, 0.105), em(F, L / 2 + 0.12, y1, 0.105), [0.05, 0.05], { trim: 'cordao', pontas: 1 }); }
     const r = [-0.62, -S.D / 2 + 2.6, 0.62, S.D / 2 - 1.3]; if (S.D > 6 && S.W > 2.6) { K.piso({ tile: 'la', r, y: 0.019, corte: 'olho' }); K.cercadura('degrau', { r, w: 0.1, y: 0.021 }); } const c = S.itens.find(q => q.kind === 'cama-casal'); if (c) pelego(S, K, c.x + c.w / 2 + 0.5, c.z + c.d / 2 + 0.2, 0.7, 0.95, [1.5, 1.5, 1.55], 0.026); pecas(S, K); K.fachos();
   }
