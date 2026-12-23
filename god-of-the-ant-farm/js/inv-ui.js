@@ -142,7 +142,8 @@
     const v = G.Possess.body(); if (!panel || !v) return;
     const I = Inv(); const list = I.list(v); const e = I.equipOf(v); const w = I.weight(v), cap = I.cap(v);
     const st = I.storeNear(v); const ground = I.near(v);
-    const s = JSON.stringify([list.map(x => [x.k, x.n, x.on]), e, v.carry ? [v.carry.k, v.carry.n] : 0, st ? st.id : 0, ground.map(o => [o.g, o.k, o.n]), sel, cap, st ? G.Fac.get(G.Fac.idOfV(v)).stock.ferramentas + ':' + G.Fac.get(G.Fac.idOfV(v)).stock.armas : 0]);
+    const din = G.BolsaUI ? G.BolsaUI.linha(v) : ''; // (the coins: the house's, the purse's, what the hands carry — bolsa-ui.js)
+    const s = JSON.stringify([din, list.map(x => [x.k, x.n, x.on]), e, v.carry ? [v.carry.k, v.carry.n] : 0, st ? st.id : 0, ground.map(o => [o.g, o.k, o.n]), sel, cap, st ? G.Fac.get(G.Fac.idOfV(v)).stock.ferramentas + ':' + G.Fac.get(G.Fac.idOfV(v)).stock.armas : 0]);
     if (!force && s === sig) return; sig = s;
     const held = I.held(v);
     // (what is in no place: the grid; the placed ones show on the body, and in the grid dimmed with their count)
@@ -153,7 +154,7 @@
     let h = `<button class="x" data-a="close" title="Fechar (${esc(G.Input3D.label('inventario'))} ou Esc)">×</button>
       <div class="iv-head"><h3>Mochila e equipamento</h3><div class="sub">${esc(v.name)} · leva até ${String(cap).replace('.', ',')} kg${v.carry && v.carry.n > 0 ? ` · nas mãos: ${esc(G.Eco.name(v.carry.k))}` : ''}</div></div>
       <div class="iv-body"><div class="iv-doll">${DOLL}${It().SLOTS.map(s2 => slotHTML(s2, e, held, v)).join('')}</div>
-      <div class="iv-bag"><div class="iv-wt${over ? ' over' : ''}"><span>Peso</span><i><b style="width:${Math.min(100, cap ? w / cap * 100 : 100).toFixed(1)}%"></b></i><span>${(Math.round(w * 10) / 10).toString().replace('.', ',')} / ${String(cap).replace('.', ',')} kg${over ? ' · pesado demais' : ''}</span></div>
+      <div class="iv-bag">${din}<div class="iv-wt${over ? ' over' : ''}"><span>Peso</span><i><b style="width:${Math.min(100, cap ? w / cap * 100 : 100).toFixed(1)}%"></b></i><span>${(Math.round(w * 10) / 10).toString().replace('.', ',')} / ${String(cap).replace('.', ',')} kg${over ? ' · pesado demais' : ''}</span></div>
       <div class="iv-grid" data-drop="bag">${cells.join('')}</div>
       <div class="iv-drops"><div class="iv-zone" data-drop="chao">Largar no chão</div>${st ? '<div class="iv-zone" data-drop="armazem">Devolver ao armazém</div>' : ''}</div></div>
       <div class="iv-card"></div></div>`;

@@ -272,6 +272,7 @@
 
   // ------------------------------ the frame ------------------------------
   const hourOf = t => { const h = t >= 0.02 && t <= 0.73 ? 6 + (t - 0.02) / 0.71 * 13 : (19 + (((t - 0.73) + 1) % 1) / 0.29 * 11) % 24; const hh = Math.floor(h), mm = Math.floor((h - hh) * 60 / 10) * 10; return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; };
+  IU.hora = hourOf; // (the hour of a moment of the day, as the screen says it: the diary's money, bolsa-ui.js)
   const DIRS = ['L', 'SE', 'S', 'SO', 'O', 'NO', 'N', 'NE']; // (east first: yaw 0 looks east, +yaw turns south)
   // (the parts' own screens on the body's beat — the second wave's contract, D-462: a part's HUD lives in its own file and is
   // drawn by its hook here, the same frame, the same pause)
