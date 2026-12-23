@@ -5369,8 +5369,11 @@ float m3scale(float p) {
     if (o.homeT !== G.S.clock) { o.homeT = G.S.clock; let n = 0; for (const v of G.S.villagers.values()) if (v.inside === b.id) n++; o.people = n;
       o.src = G.Luz3D ? G.Luz3D.sources(b, o.p) : []; }
     const L = TL(), X0 = b.x * L, Z0 = b.y * L, Y0 = o.out.at[1];
-    for (const s of o.src || []) { const B = bicosDe(o, s), w = B && s.kind === 'braseira' ? B[0] : null; // (a torch in the hand of a noble lamp burns at its head, not over the middle of its foot: L-2578)
-      B3.flames.push([w ? w[0] : X0 + s.x, w ? w[1] - 0.02 : Y0 + s.y - (s.fire ? 0.3 : 0.06), w ? w[2] : Z0 + s.z, s.fire ? 0.45 + s.forca * 0.45 : s.kind === 'vela' ? 0.12 : s.kind === 'lamparina' ? 0.15 : 0.32, b.id, 'i' + b.id + ':' + s.id, B]); } // (a candle's flame and a lamp's, their own size — not a torch's: L-1882)
+    for (const s of o.src || []) B3.flames.push(chamaDe(o, s, X0, Y0, Z0));
+  }
+  // (a source's flame. A torch in the hand of a noble lamp burns at its head, not over the middle of its foot: L-2578)
+  function chamaDe(o, s, X0, Y0, Z0) { const b = o.b, B = bicosDe(o, s), w = B && s.kind === 'braseira' ? B[0] : null;
+    return [w ? w[0] : X0 + s.x, w ? w[1] - 0.02 : Y0 + s.y - (s.fire ? 0.3 : 0.06), w ? w[2] : Z0 + s.z, s.fire ? 0.45 + s.forca * 0.45 : s.kind === 'vela' ? 0.12 : s.kind === 'lamparina' ? 0.15 : 0.32, b.id, 'i' + b.id + ':' + s.id, B]; // (a candle's flame and a lamp's, their own size — not a torch's: L-1882)
   }
   // (the wicks of a stand of the plan, in the world: the noble model's (Sala3D), the furniture's own (its model's anchor chama), or none told —
   // the flame at the middle of its top —; found once a reading of the lights: D-1303)
