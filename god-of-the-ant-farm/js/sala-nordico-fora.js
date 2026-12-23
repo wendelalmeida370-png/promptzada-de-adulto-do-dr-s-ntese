@@ -186,4 +186,5 @@
   }
 
   Sa.estilo('nordico', { fora });
+  Sa.oficina = Sa.oficina || {}; Sa.oficina.nordico = Object.assign(Sa.oficina.nordico || {}, { tabua, poste, agua, telhado, empena, crista }); // (the carpenter's bench, for the people's other buildings: js/sala-nordico-templo.js)
 })(window.G);
