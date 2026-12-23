@@ -429,7 +429,7 @@ run('e13', () => {
 // cobre — Óstia, a de antes, não tem nenhum assim na metrópole da geração 15, e a mão ficava com o íngreme, como deve, T-493)
 run('e14', () => {
   abre(); const n = 4; const N = G.N;
-  const livre = (x, y) => { for (let ty = y - 1; ty <= y + n; ty++) for (let tx = x - 1; tx <= x + n; tx++) { if (tx < 2 || ty < 2 || tx >= N - 2 || ty >= N - 2) return false; const i = ty * N + tx; if (S.occ[i] || S.wall[i] || S.type[i] < G.T.SAND) return false; if (tx >= x && tx < x + n && ty >= y && ty < y + n && (S.road[i] >= 2 || S.fire[i] > 0)) return false; } return true; };
+  const livre = (x, y) => { for (let ty = y - 1; ty <= y + n; ty++) for (let tx = x - 1; tx <= x + n; tx++) { if (tx < 2 || ty < 2 || tx >= N - 2 || ty >= N - 2) return false; const i = ty * N + tx; if (S.occ[i] || S.wall[i] || S.type[i] < G.T.SAND) return false; if (tx >= x && tx < x + n && ty >= y && ty < y + n && (S.road[i] >= 2 || S.fire[i] > 0 || G.Caves.isMouth(i))) return false; } return true; };
   const plano = (x, y) => { if (G.W.slope(x, y, n, n) > V.PODIUM) return false; for (let ty = y - 1; ty <= y + n; ty++) for (let tx = x - 1; tx <= x + n; tx++) if ((ty < y || ty >= y + n || tx < x || tx >= x + n) && S.cliff[ty * N + tx]) return false; return true; };
   const busca = s => { const ox = Math.floor(s.cx), oy = Math.floor(s.cy); let perto = null, flat = null;
     for (let r = 0; r <= 40 && !(perto && flat); r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const x = ox + dx - 2, y = oy + dy - 2; if (!livre(x, y)) continue; if (!perto) perto = { x, y, sl: G.W.slope(x, y, n, n) }; if (!flat && plano(x, y)) flat = { x, y }; }
@@ -439,6 +439,18 @@ run('e14', () => {
   const { perto, flat } = busca(set);
   const b = sim(() => V.handFound(set, 'temple', 'templo', { R: 40 })); const sl = b ? G.W.slope(b.x, b.y, n, n) : 99;
   ok('e14 a mão do deus prefere o pódio', !!b && sl <= V.PODIUM && b.x === flat.x && b.y === flat.y, `o lote livre mais perto de ${set.name}: ${perto.x},${perto.y} com ${(perto.sl * 1.5).toFixed(1)} m; o mais perto que o pódio cobre, ${flat.x},${flat.y}; a mão pôs ${lado(b)} com ${(sl * 1.5).toFixed(1)} m (o mais perto era íngreme demais: foi a outro)`);
+});
+// ------------------------------ e14b: nem a mão do deus funda sobre a boca de uma caverna (L-2605) ------------------------------
+// (a hand asked for the very place — R: 0 — whose lot has a cave's mouth in it, and nothing else in the way; the same place with no mouth
+// takes the building)
+run('e14b', () => {
+  abre(); const N = G.N, n = 3; let feito = 0; const mal = [];
+  for (const cv of G.Caves.all()) for (const m of cv.mouths) { if (feito >= 6) break;
+    const set = [...S.settlements.values()].filter(s => G.Fac.get(s.fac)).sort((a, c) => Math.hypot(a.cx - m.x, a.cy - m.y) - Math.hypot(c.cx - m.x, c.cy - m.y) || a.id - c.id)[0]; if (!set) continue;
+    const x = m.x - 1, y = m.y - 1; let livre = x > 3 && y > 3 && x + n < N - 3 && y + n < N - 3; for (let ty = y - 1; ty <= y + n && livre; ty++) for (let tx = x - 1; tx <= x + n; tx++) { const i = ty * N + tx; if (S.occ[i] || S.wall[i] || S.type[i] < G.T.SAND || S.road[i] >= 2 || S.fire[i] > 0) livre = false; } if (!livre) continue;
+    feito++; const st = G.Escala.steps('temple').find(q => q.n === n) || G.Escala.steps('storehouse')[0]; const tipo = G.Escala.steps('temple').some(q => q.n === n) ? 'temple' : 'storehouse'; const cx = x + (st.n >> 1), cy = y + (st.n >> 1);
+    const b = sim(() => V.handFound(set, tipo, st.id, { built: true, x: cx, y: cy, R: 0 })); if (b && m.x >= b.x && m.x < b.x + b.w && m.y >= b.y && m.y < b.y + b.h) mal.push(`${lado(b)} sobre a boca de ${m.x},${m.y}`); }
+  ok('e14b a mão do deus não funda sobre a boca de uma caverna', feito > 0 && !mal.length, mal.join('; ') || `${feito} bocas de caverna em chão livre: em nenhuma`);
 });
 
 // ------------------------------ e15: a renda de pedra e o pedido (D-120) ------------------------------

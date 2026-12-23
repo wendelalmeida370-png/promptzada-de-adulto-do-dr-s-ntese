@@ -190,24 +190,39 @@ def lotus(c, p, x, y, R, g=0., parte=None):
         c.drawPath(via(poe(curva(np.array([(-.12, 0), (0, -.05), (.12, 0), (.15, .13), (0, .20), (-.15, .13)]) * R, 8, True), x, y, g), True), p)
 
 
-def acanto(c, p, x, y, R, g=0., lob=4, vira=False, veios=False, larg=.42, cai=.0, dedos=4):
-    """The acanthus leaf from its root up: a spine that may droop (cai); on both sides lobes, each a small hand of pointed fingers that
-    overlaps the next and leaves an eye between; a crown of fingers at the tip. veios: the grooves alone."""
-    n = 60; t = np.linspace(0, 1, n); a = pi / 2 - cai * t ** 1.6; d = R * .86 / (n - 1); S = np.stack([np.concatenate([[0], np.cumsum(np.cos(a[:-1]) * d)]), np.concatenate([[0], np.cumsum(np.sin(a[:-1]) * d)])], 1); em = lambda f: (np.interp(f, t, S[:, 0]), np.interp(f, t, S[:, 1]), np.interp(f, t, a)); pin = lambda Q, W: c.drawPath(fita(poe(Q, x, y, g, 1, vira), W, (0, 0)), p)
-    if veios: pin(S, [R * .05, R * .03, R * .006])
-    else: pin(S, [R * larg * .30, R * larg * .62, R * larg * .75, R * larg * .5, R * larg * .1])
-    for s in (1, -1):
-        for k in range(lob):
-            f = .10 + .74 * k / lob; X, Y, A = em(f); l = R * larg * (.74 + .5 * sin(pi * (.15 + .7 * k / lob))) * (1.12 - .10 * k)
-            for q in range(dedos):
-                u = q / (dedos - 1); b = A - pi / 2 + s * (1.32 - 1.02 * u); L = l * (.72 + .34 * sin(pi * (.18 + .62 * u))); P, W = petala(L, -s * (.34 - .25 * u), .30, .42, 16); P = poe(P, X, Y, b)
-                if veios:
-                    if q in (1, dedos - 2): pin(P[2:-3], [R * .006, R * .022, R * .005])
-                else: pin(P, W * np.linspace(1.25, .8, len(W)))
-    X, Y, A = em(.80)
-    for q in range(5):
-        P, W = petala(R * (.25 - .035 * abs(q - 2)), 0, .36, .42, 14); P = poe(P, X, Y, A - pi / 2 + (q - 2) * .36)
-        if not veios: pin(P, W)
+def acanto(c, p, x, y, R, g=0., lob=4, vira=False, parte=None, larg=.42, cai=.0, dedos=5):
+    """The acanthus leaf from its root up: on both sides of the rib lobes, each a hand of pointed fingers on a narrow wrist, so that between
+    one lobe and the next stays a drop-shaped eye down by the rib; a crown at the tip; the whole bends with its rib (cai).
+    parte: 0 the lobes that lie behind, 1 those before them and the crown, 2 the rib; 'veio0', 'veio1' the grooves of each of the two
+    layers — one down the axis of every finger, gathered at the wrist —; 'veio2' those that run down the rib. None: the whole outline.
+    (oficina.folhagem carves it whole.)"""
+    veio = isinstance(parte, str); cam = int(parte[4]) if veio else parte
+    n = 60; t = np.linspace(0, 1, n); a = pi / 2 - cai * t ** 1.6; d = R / (n - 1); S = np.stack([np.concatenate([[0], np.cumsum(np.cos(a[:-1]) * d)]), np.concatenate([[0], np.cumsum(np.sin(a[:-1]) * d)])], 1); r = lambda q: np.interp(np.clip(q, 0, 1), t, S[:, 0]), lambda q: np.interp(np.clip(q, 0, 1), t, S[:, 1]), lambda q: np.interp(np.clip(q, 0, 1), t, a)
+    def pin(P, W):
+        """A stroke given along (y) and across (x) the straight leaf, 0..1, bent with the rib."""
+        P = np.asarray(P, float); A = r[2](P[:, 1]); fora = np.maximum(P[:, 1] - 1, 0) * R; Q = np.stack([r[0](P[:, 1]) + np.sin(A) * P[:, 0] * R + np.cos(A) * fora, r[1](P[:, 1]) - np.cos(A) * P[:, 0] * R + np.sin(A) * fora], 1); c.drawPath(fita(poe(Q, x, y, g, 1, vira), np.asarray(W) * R, (0, 0)), p)
+    def mao(o, eixo, L, abre, m, s):
+        """A hand of m fingers from the wrist o, about the angle eixo (from the rib)."""
+        for q in range(m):
+            u = q / (m - 1) * 2 - 1; b = eixo + u * abre; l = L * (1 - .30 * abs(u) ** 1.5 - (.10 if u * s > 0 else 0)); k = np.linspace(0, 1, 15); curva_ = -.10 * u * l * np.sin(pi * k); P = np.stack([o[0] + np.sin(b) * l * k + np.cos(b) * curva_, o[1] + np.cos(b) * l * k - np.sin(b) * curva_], 1); w = L * 2 * abre / m * 1.02
+            if veio: pin(P[2:12], np.linspace(.010, .004, 10) * (1.3 if abs(u) < .1 else 1))
+            else: pin(P, w * np.interp(k, [0, .25, .60, .80, .93, 1], [.42, .72, 1., .80, .34, .02]))
+    for k in range(lob - 1, -1, -1):
+        f = k / max(1, lob - 1); s0 = .07 + .56 * k / lob * 1.28; L = larg * (.78 + .30 * sin(pi * (.22 + .60 * f))) * (1 - .22 * f); e = 1.22 - .55 * f
+        if cam in (None, (k + 1) % 2):
+            for s in (1, -1): mao((s * .030, s0), s * e, L, .66, dedos, s)
+    if cam in (None, 1): mao((0, .66), 0, .36, .80, dedos + 2, 0)
+    if parte in (None, 2): pin([(0, 0), (0, .3), (0, .72), (0, .92)], [.150, .108, .046, .008])
+    if parte == 'veio2': [pin([(X, 0), (X * .75, .3), (X * .2, .70)], [.012, .010, .002]) for X in (-.036, .036)]
+
+
+def ramada(c, p, x0, x1, y, h, passo, estacao, L=None, abre=.30, filas=3):
+    """One station of a bound wreath running along +x or −x from x0 to x1: leaves abreast (filas), the middle one ahead, those beside it
+    turned a little out. Laid from the last station to the first, each leaf's tip lies on the next one's foot. → False when there is none."""
+    s = 1 if x1 > x0 else -1; L = L or passo * 1.7; x = x0 + s * passo * estacao
+    if abs(x - x0) + L * .72 > abs(x1 - x0): return False
+    for i in range(filas): u = (i - (filas - 1) / 2) * 2 / max(1, filas - 1); w = h / filas * 1.30; X = x + s * (passo * .5 if filas % 2 and i == filas // 2 else 0); P = poe(bez((0, 0), (L * .3, 0), (L * .7, 0), (L, u * L * .05), 12), X, y + u * h * (.5 - .5 / filas) * .96, (0 if s > 0 else pi) + s * u * abre * .5); c.drawPath(fita(P, [w * .22, w * .86, w, w * .72, w * .03], (0, 0)), p)
+    return True
 
 
 def roseta(c, p, x, y, R, n=8, g=0., parte=None, funda=.18):

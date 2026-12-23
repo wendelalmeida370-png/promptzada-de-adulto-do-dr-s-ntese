@@ -50,7 +50,7 @@ function lote(set, n, s, tem) {
   for (let r = 0; r <= 30; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
     const x = cx + dx - (n >> 1), y = cy + dy - (n >> 1), B = box(x, y); if (tem.some(q => q[0] <= B[2] + 1 && q[2] >= B[0] - 1 && q[1] <= B[3] + 1 && q[3] >= B[1] - 1)) continue;
     if (B[0] < 8 || B[1] < 8 || B[2] >= N - 8 || B[3] >= N - 8) continue;
-    let ok = true; for (let ty = B[1]; ty <= B[3] && ok; ty++) for (let tx = B[0]; tx <= B[2]; tx++) { const i = ty * N + tx; if (S.occ[i] || S.wall[i] || S.type[i] < G.T.SAND || S.fire[i] > 0) { ok = false; break; } } if (!ok) continue;
+    let ok = true; for (let ty = B[1]; ty <= B[3] && ok; ty++) for (let tx = B[0]; tx <= B[2]; tx++) { const i = ty * N + tx; if (S.occ[i] || S.wall[i] || S.type[i] < G.T.SAND || S.fire[i] > 0 || G.Caves.isMouth(i)) { ok = false; break; } } if (!ok) continue;
     const away = (cx - x - n / 2) * d[0] + (cy - y - n / 2) * d[1]; if (away < n / 2 + 2) continue; // (how far before the front the town's middle lies: the way from the square to it never crosses the lot)
     const sc = W.slope(B[0], B[1], B[2] - B[0] + 1, B[3] - B[1] + 1) * 1.2 + r * 0.5; if (!best || sc < best.sc) best = { sc, x, y, B, d, n, s }; }
   return best;

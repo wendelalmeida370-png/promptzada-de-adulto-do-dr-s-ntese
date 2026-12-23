@@ -197,7 +197,8 @@
       for (let j = 0; j < ny; j++) {
         const y = ylo + (j + 0.5) * vy; const v = idx(i, j, k); const l = storeyAt(y, x, z);
         const po = SH.length ? shaft(x, y, z) : 0; if (po) { kind[v] = 1; sky[v] = po; continue; }
-        if (!l) { kind[v] = 0; continue; }
+        // (just under a room's floor: the masonry, read as its room — the feet of a table, their faces turned down, took the light of the street there: L-2564)
+        if (!l) { const c0 = y < lvs[0].y && !inCourt ? cell(lvs[0].lv, x, z) : K.OUT; kind[v] = c0 !== K.OUT && c0 !== K.WALL && INSIDE(c0) ? 3 : 0; continue; }
         const c = cell(l.lv, x, z);
         if (inCourt && !(l.lv > 0 && INSIDE(c))) { kind[v] = 0; continue; }
         if (c === K.OUT) { kind[v] = 0; continue; }
@@ -208,7 +209,9 @@
         let E = 0; for (let q = 0; q < patches.length; q++) { const P = patches[q]; if (P[6] !== l.lv) continue;
           const dx = x - P[0], dy = y - P[1], dz = z - P[2]; const dd = dx * dx + dy * dy + dz * dz + 0.04; const cos = (dx * P[4] + dz * P[5] + (P[8] ? dy * P[8] : 0)) / Math.sqrt(dd); if (cos <= 0.02) continue;
           const e = P[3] * cos / (Math.PI * dd); if (e < 2e-5) continue;
-          const key = l.lv * 4096 + q; let s = losP.get(key); if (s === undefined) { s = seen(l.lv, x, z, P[0] - P[4] * 0.05, P[2] - P[5] * 0.05, 0); losP.set(key, s); } if (s) E += e; }
+          // (seen from a cell into the room, not from the wall's face: a face that does not fall on the plan's grid stands inside a wall's cell,
+          // and its window gave no light at all — L-2555)
+          const key = l.lv * 4096 + q; let s = losP.get(key); if (s === undefined) { s = seen(l.lv, x, z, P[0] + P[4] * cs, P[2] + P[5] * cs, 0); losP.set(key, s); } if (s) E += e; }
         sky[v] = E;
         let F = 0, ax = 0, ay = 0, az = 0;
         for (let q = 0; q < src.length; q++) { const s = src[q]; if (s.lv !== l.lv) continue; const dx = s.x - x, dy = s.y - y, dz = s.z - z; const d2 = dx * dx + dy * dy + dz * dz; if (d2 > s.raio * s.raio) continue;
