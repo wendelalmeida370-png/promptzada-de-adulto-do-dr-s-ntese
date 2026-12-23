@@ -137,11 +137,11 @@ parte('f6', 'os fogos da entrada: a causa e o lugar', () => {
 // (the fire at the door of who governs is kept, D-1307: by the town's watch, or by who lives in the seat — nobody need be awake in it)
 parte('f6g', 'o fogo guardado da porta de quem governa: a vigia da cidade ou quem mora ali (D-1307)', () => {
   const A = G.Atmos, R = G.Render, V = { luz: A.luzPeca, noite: R.nightness, fest: G.Fest.darkB }; let n = 0, noite = 1, lenha = 1, novo = 0; A.luzPeca = (b, k) => (lenha ? { luz: k } : null); R.nightness = () => noite; G.Fest.darkB = () => !!novo;
-  try { for (const tipo of ['palacio', 'grande_palacio']) { F0.blank(); const S = G.S, b = poe(tipo, 'grego', 'S'); b.set = 5; const v = { id: 1, role: 'guerreiro', set: 5, age: 30, inside: 0, home: 0, job: 0, sleeping: true, captive: false, jail: null, aboard: 0 };
+  try { for (const tipo of ['palacio', 'grande_palacio']) { F0.blank(); const S = G.S, b = poe(tipo, 'grego', 'S'); b.set = 5; const v = { id: 1, role: 'guerreiro', set: 5, x: b.x + 9, y: b.y + 12, age: 30, inside: 0, home: 0, job: 0, sleeping: true, captive: false, jail: null, aboard: 0 };
       const arde = () => { S.clock += 1; n++; return Fa.arde(b); };
       ok(!arde(), tipo + ': arde numa cidade sem vigia e sem morador'); S.villagers.set(1, v); ok(arde(), tipo + ': com um guerreiro na cidade não arde'); v.role = 'vigia'; ok(arde(), tipo + ': com um vigia na cidade não arde');
       noite = 0; ok(!arde(), tipo + ': arde de dia'); noite = 1; lenha = 0; ok(!arde(), tipo + ': arde sem lenha'); lenha = 1; novo = 1; ok(!arde(), tipo + ': arde à espera do Fogo Novo'); novo = 0;
-      for (const [k, w, o] of [['captive', true, false], ['jail', { t: 1 }, null], ['aboard', 7, 0], ['set', 6, 5], ['role', 'agricultor', 'vigia']]) { v[k] = w; ok(!arde(), `${tipo}: arde com a vigia fora (${k})`); v[k] = o; } ok(arde(), tipo + ': não volta a arder');
+      for (const [k, w, o] of [['captive', true, false], ['jail', { t: 1 }, null], ['aboard', 7, 0], ['set', 6, 5], ['role', 'agricultor', 'vigia'], ['x', b.x + A.WATCH + 9, b.x + 9]]) { v[k] = w; ok(!arde(), `${tipo}: arde com a vigia fora (${k})`); v[k] = o; } ok(arde(), tipo + ': não volta a arder');
       v.role = 'agricultor'; v.home = b.id; ok(arde(), tipo + ': quem mora na sede não guarda o fogo dela'); v.age = 9; ok(!arde(), tipo + ': uma criança guarda o fogo sozinha'); v.age = 30; v.home = 0; v.role = 'guerreiro';
       const c = F0.put('storehouse', 'grego', 900 + n, { x: 40, y: 40, record: false }); c.set = 5; S.clock += 1; ok(!A.guarda(c), tipo + ': a vigia guarda o fogo de um armazém'); } }
   finally { A.luzPeca = V.luz; R.nightness = V.noite; G.Fest.darkB = V.fest; }
