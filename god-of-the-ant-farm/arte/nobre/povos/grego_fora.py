@@ -11,6 +11,7 @@ import grego_plano as gp
 from grego_plano import *
 import figura as fg
 import forma as f
+from pacote import Pacote, vetores
 
 DIR = os.path.join(os.environ.get('NOBRE_RASCUNHO') or os.path.join(tempfile.gettempdir(), 'nobre-grego'), 'fora')
 BRONZE = '#7d5634'
@@ -214,13 +215,14 @@ def ouro_():
 
 
 # ------------------------------ what repeats: the drafted blocks, the tiles ------------------------------
-def bloco():
-    """Drafted marble: three courses of long and short blocks, a smooth margin round each, the face within a hair proud and dressed with the point."""
-    F = Folha(3.0, 1.5, 341, 2, em_x=True, em_y=True, W=1024, H=512, seed=21); pedra(F, 6, .5); r = np.random.default_rng(4); X, Y = np.meshgrid((np.arange(F.nx) + .5) / F.px, (F.ny - np.arange(F.ny) - .5) / F.py); pt = ruido(F.ny, F.nx, 9, 5, 2); cor = np.ones_like(F.z)
+def bloco(dentro=False):
+    """Drafted marble: three courses of long and short blocks, a smooth margin round each, the face within a hair proud and dressed with the point
+    — within a hall (dentro) rubbed smooth: read at an arm's length, under a lamp, the point's bruises were the skin of an orange."""
+    F = Folha(3.0, 1.5, 341, 2, em_x=True, em_y=True, W=1024, H=512, seed=21); pedra(F, 6, .5); r = np.random.default_rng(4); X, Y = np.meshgrid((np.arange(F.nx) + .5) / F.px, (F.ny - np.arange(F.ny) - .5) / F.py); pt = ruido(F.ny, F.nx, 9, 5, 2) * .0022 if not dentro else ruido(F.ny, F.nx, 3, 2, 2) * .0010 + ruido(F.ny, F.nx, 70, 2, 6) * .00022; cor = np.ones_like(F.z)
     for j in range(3):
         xs = np.array([(0, .95, 1.55), (.42, 1.02, 2.10), (.20, 1.30, 1.92)][j]); y0 = j * .5
         for a, b in zip(xs, np.append(xs[1:], xs[0] + 3.0)):
-            u = (X - a) % 3.0; L = b - a; d = np.minimum(np.minimum(u, L - u), np.minimum(Y - y0, y0 + .5 - Y)); m = (u < L) & (Y >= y0) & (Y < y0 + .5); h = np.interp(d, [0, .005, .012, .042, .056], [-.012, -.004, 0, 0, .009]) + np.clip((d - .05) / .01, 0, 1) * pt * .0022; F.z = np.where(m, h, F.z).astype(np.float32); cor = np.where(m, 1 + r.uniform(-.075, .045), cor)
+            u = (X - a) % 3.0; L = b - a; d = np.minimum(np.minimum(u, L - u), np.minimum(Y - y0, y0 + .5 - Y)); m = (u < L) & (Y >= y0) & (Y < y0 + .5); h = np.interp(d, [0, .005, .012, .042, .056], [-.012, -.004, 0, 0, .009]) + np.clip((d - .05) / .01, 0, 1) * pt; F.z = np.where(m, h, F.z).astype(np.float32); cor = np.where(m, 1 + r.uniform(-.075, .045), cor)
     F.c *= cor[..., None] * np.array([1.0, .995, .98]); fu = F.fundos(.012); F.c *= (1 - .42 * fu)[..., None]; F.gasta(k_po=.45, k_qu=.2); F.r = np.clip(F.r + .12, 0, 1); return dict(mapa=F.assa())
 
 
@@ -321,7 +323,7 @@ def leao():
     P, B, J = barro_leao(); corpo = B + J; h = float(os.environ.get('PASSO', .0075)); t0 = time.time(); m = f.barro(corpo + P, h); V = m.V; m.marca(juba=f.perto(J, V, .012), base=1 - f.perto(corpo, V, .02)); print('  barro', len(m.F), '%.0f s' % (time.time() - t0), flush=True)
     if '--argila' in sys.argv: w.argila(os.path.join(DIR, 'leao-argila.png'), m); sys.exit()
     leve = f.decima(m, 6400, uv=True, angulo=60); pc = [f.Peca('leao', m, leve, gaiola=.022, id=1)]; dens = f.empacota(pc, 1024, 4, (300 / 1024, 0, 1, 1)); M_ = f.grava(pc, 1024, ('juba', 'base'), ao=14, ao_longe=.8, ao_perto=.05); print('  gravado %.0f s' % (time.time() - t0), flush=True)
-    T = Tela(M_, dens if np.isscalar(dens) else 500); T.poe(_mar(T, MARMORE, '#a79c8d', .5, .35, .34)); T.poe((lin(hexa('#c79a55')) * (1 + (t.ruido(T.P, .03, 4, 3)[..., None] - .5) * .3), .62, 0., 0.), T['juba'] * .55 * (.55 + .45 * t.ruido(T.P, .10, 6, 3))); T.suja('#4a3b2a', .75, .15, longe=.5); T.gasta(.5, 1.25)
+    T = Tela(M_, dens if np.isscalar(dens) else 500); T.poe(_mar(T, MARMORE, '#a79c8d', .5, .35, .34)); T.poe((lin(hexa('#ead9b6')) * np.ones_like(T.P), .55, 0., 0.), .45 * (1 - T['base'])); T.poe((lin(hexa('#b8803a')) * (1 + (t.ruido(T.P, .03, 4, 3)[..., None] - .5) * .35), .62, 0., 0.), T['juba'] * (.62 + .30 * t.ruido(T.P, .10, 6, 3)))  # (the earth paint of a beast left out in the weather: a warm coat, the mane in ochre, worn thin at the edges); T.suja('#4a3b2a', .75, .15, longe=.5); T.gasta(.5, 1.25)
     e, o3 = 1.10, np.array([0, .985, .52]); X = (T.P - o3) / e; X[..., 0] = np.abs(X[..., 0]); bola = lambda c, r: np.sqrt((((X - np.array(c)) / np.array(r)) ** 2).sum(-1)); sem = 1 - T['juba']  # (the face as it was painted: the eye's dark line, its gold, the nose)
     T.poe((lin(hexa('#2b1d16')), .6, 0., 0.), t.passo(1.25, .95, bola((.066, .040, .160), (.046, .027, .036))) * .85 * sem); T.poe((lin(hexa('#d9a845')), .35, 0., 0.), t.passo(1.1, .85, bola((.064, .038, .164), (.021, .014, .020))) * sem); T.poe((lin(hexa('#1a1210')), .3, 0., 0.), t.passo(1.1, .8, bola((.064, .038, .168), (.008, .011, .016))) * sem); T.poe((lin(hexa('#5b3a30')), .5, 0., 0.), t.passo(1.1, .8, bola((0, -.002, .322), (.040, .024, .026))) * .7 * sem)
     chuva = t.passo(.5, .75, t.ruido(T.P * [1, .25, 1], .05, 9, 4)) * (1 - T['juba'] * .5); T.cor = T.cor * (1 - .13 * chuva[..., None]); a, n, o = T.fim(); l = f.lods(pc, None, .12); w.folha(os.path.join(DIR, 'leao-ver.png'), l[0], a, n, o, legenda='leao')
@@ -335,7 +337,7 @@ def magro(d, nome=None, alvo=5900, leao=False):
     return d
 
 
-FAZ = dict(ouro=ouro_, bloco=bloco, liso=liso, telha=telha, porta=porta, metopas=metopas, timpano=lambda: magro(timpano(), 'timpano'), leao=lambda: magro(leao(), alvo=5200, leao=True))
+FAZ = dict(ouro=ouro_, bloco=bloco, muro=lambda: bloco(True), liso=liso, telha=telha, porta=porta, metopas=metopas, timpano=lambda: magro(timpano(), 'timpano'), leao=lambda: magro(leao(), alvo=5200, leao=True))
 
 
 def leves(a, n, o, sn=.7, so=1.3):
@@ -356,9 +358,10 @@ def monta(P):
     P.tex('fora', *leves(A, N, O), heroi=True, q=dict(a=70, n=44, o=34))
     for k in ('ouro', 'metopas', 'timpano'):
         for n, l in d.get(k, {}).get('modelos', {}).items(): P.modelo(n, 'fora', l)
-    for n, q in (('bloco', dict(a=74, n=46, o=38)), ('liso', dict(a=70, n=42, o=34)), ('telha', dict(a=70, n=48, o=38))):
+    for n, q in (('bloco', dict(a=74, n=46, o=38)), ('muro', dict(a=60, n=32, o=26)), ('liso', dict(a=70, n=42, o=34)), ('telha', dict(a=70, n=48, o=38))):
         if n in d: P.tex(n, *leves(*d[n]['mapa']), q=q)
     if 'bloco' in d: P.tile('bloco', 'bloco', (3.0, 1.5))
+    if 'muro' in d: P.tile('muro', 'muro', (3.0, 1.5))
     if 'liso' in d: P.tile('liso', 'liso', (1.6, 1.6))
     if 'telha' in d: P.tile('telha', 'telha', (1.68, 1.65))
     g = [np.zeros((1024, 1024, 3), np.float32) + c for c in ([.5, .4, .3], [0, 0, 1], [1, .6, 0])]
