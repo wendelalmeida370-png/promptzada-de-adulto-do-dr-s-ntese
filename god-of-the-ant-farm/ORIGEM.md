@@ -48,7 +48,8 @@ Três bens são guardados **por partes**, e as partes de um lugar sempre somam o
 | `minerio` (minério de ferro) | jazida de ferro (`S.ores`, `ferro`: terras altas e rocha); veio de ferro de uma caverna | a **mina** (`mina`, `mineiro`), no livro `mina`; o planejador só a abre para quem sabe **o ferro** | a forja (ferro) |
 | `cobre` | jazida de cobre — **nova** — nas colinas e no chão rochoso, a mais comum (`E.genBronze`, ~1 por 1100 casas); veio de cobre da caverna | a mina, `mina`; o planejador a abre para quem sabe **o bronze** | a forja (bronze); o comércio de terra (`trade.js`) |
 | `estanho` | jazida de estanho — **nova**, rara — no granito do alto e no cascalho da beira de um rio (~1 por 4500 casas); veio de estanho da caverna | a mina (sai devagar, como o ouro), `mina`; para quem sabe o bronze | a liga do bronze (1 por fornada); o comércio — **o que se compra de fora** |
-| `ouro` | jazida de ouro (montanha, deserto, rio da selva); veio e tesouro de caverna; o presente de uma cidade (`citygifts`) | a mina, `mina` | o ourives (joias), a coletoria (moedas), a estátua de ouro; a porta para coisas de ouro está pronta (`O.matOK('ouro')`) |
+| `prata` | jazida de prata — **nova** (D-1170) — nas colinas e na rocha (`E.genSilver`, cinco no mundo pequeno, uma por 1800 casas no grande, 70 a 150 cada); veio de prata da caverna; o pote enterrado (`achado`) | a mina, `mina`; o planejador a abre só para o povo que **conhece a moeda e paga em prata** (`G.Dinheiro.quer`), e só enquanto tem menos de 20 | a coletoria (o dinheiro de quatro povos, §3b); o comércio (a Rota da Prata) |
+| `ouro` | jazida de ouro (montanha, deserto, rio da selva); veio e tesouro de caverna; o presente de uma cidade (`citygifts`) | a mina, `mina` | o ourives (joias), o **áureo** do romano (só da sobra), a estátua de ouro; a porta para coisas de ouro está pronta (`O.matOK('ouro')`) |
 | `armas`, `ferramentas` **de bronze** | — | a **forja** (`forja`, `ferreiro`, arte **bronze**): busca 6 de cobre → **liga**: 1 de estanho do armazém ao cadinho, pelo livro (`liga`) → fogo (2 de lenha) → forjar 2 → 2; `of: 'bronze'` | a leva (`army.js`, `wars.js`), o desgaste dos ofícios, o ladrão, a mochila do corpo (`Inv.make`) |
 | `armas`, `ferramentas` **de ferro** | — | a **forja** (arte **ferro**): busca 6 de minério de ferro → fogo (**3 de lenha**: o ferro pede mais calor) → forjar 2 → 2; `of: 'ferro'` | as mesmas |
 | (sem metal) | — | **nada**: a forja fica parada («a falta de estanho»); o planejador nem a levanta sem um metal que o povo trabalhe (`E.metalNear`); a fornada de um save de antes (do minério) continua como de ferro para o povo que sabe o ferro e, para o que não sabe, acaba no passo do mundo, com o minério na prateleira (L-1366) | — |
@@ -58,7 +59,7 @@ Três bens são guardados **por partes**, e as partes de um lugar sempre somam o
 - **A mina pela necessidade** (D-441): o planejador abre a mina de um metal que o povo trabalha, e só **enquanto ele precisa**: com
   30 de cobre (ou 12 de estanho) no armazém, nenhuma mina nova desse metal (`E.oreEnough`); com o dobro, as minas abertas não pedem
   mineiros e eles vão para outro trabalho, até a forja ou uma caravana baixar o monte — o pão primeiro. O ferro e o ouro seguem como
-  eram (o ouro sempre se cava: vira joias e moedas).
+  eram (o ouro sempre se cava: vira joias, e o áureo do romano).
 - **O ferro das jazidas e o ouro** de um mundo ficam onde sempre estiveram: o cobre e o estanho têm o seu próprio dado da semente.
 - **Um save de antes** ganha no load, pela semente, as jazidas que não conhecia (`S.oresV`), uma vez (D-446).
 - **A luta**: o golpe do bronze (+10%) e do ferro (+10%) e o espadachim pedem **a arte e o metal tido** (`O.forged`), como o anzol
@@ -119,7 +120,7 @@ Três bens são guardados **por partes**, e as partes de um lugar sempre somam o
 | `argila` | a beira do rio (o barreiro) | a olaria cava (`barreiro`) | a olaria |
 | `tijolo`, `adobe`, `ceramica` | — | a **olaria**: argila + lenha no forno | as obras (tijolo, adobe), as casas e o mercado (cerâmica) |
 | `joias` | — | o **ourives**: 1 de ouro → 1 | as casas ricas, o mercado, o comércio |
-| `moedas` | — | a **coletoria**: 1 de ouro → 6 (`cunhagem`) | tudo o que se paga |
+| `moedas` | — | a **coletoria** — ou, sem ela, o mercado, o armazém ou a forja —: **o material do dinheiro de cada povo** (§3b), por `cunhagem`, `pesagem` ou `contagem` | tudo o que se paga |
 | `mel`, `cera` | o apiário, a colmeia do mato | o apicultor | a taverna do nórdico (o hidromel: servido do armazém, ou fermentado na cuba do cervejeiro, §3), a comida da fome |
 | `seda` | o bicho-da-seda na folha de amoreira | a casa da seda | o comércio, a roupa |
 | `vinho`, `azeite`, `tamaras`, `cacau`, `cafe`, `especiarias`, `incenso` | o vinhedo, o olival, o pomar, a plantação — só onde crescem e de quem os conhece | os ofícios do campo (`estates.js`) | a taverna (vinho), as casas ricas, o comércio |
@@ -130,6 +131,29 @@ Três bens são guardados **por partes**, e as partes de um lugar sempre somam o
 | `perolas`, `coral` | os recifes | o mergulhador | o luxo |
 | `cerveja`, `pulque` | — | a cuba da taverna (§3): a pequena do taverneiro, e a brassagem do cervejeiro (do cereal da tulha) | a taverna |
 | `guano` | os morcegos da caverna | quem o recolhe | o adubo dos campos |
+
+### 3b. O dinheiro de cada povo (a frente W da I-2: `planos/moeda.md`, D-1170 a D-1176)
+
+Um valor só por baixo (`moedas`), o dinheiro de cada povo por cima. O povo que conhece a moeda e **não tem o material não tem
+dinheiro: troca coisa por coisa** (`E.coinage` = a arte **e** o material tido, `f.din`). Quem faz é uma porta só, `G.Dinheiro.faz`.
+
+| Povo | O material | De onde vem | Quem faz, e como | Quanto dá | O valor grande (só da sobra, ≤ 1 em 4) |
+|---|---|---|---|---|---|
+| Romano | prata | a mina de prata, o comércio, o saque | o coletor **cunha** na coletoria (ou na forja), com o rosto de quem governa | 2 de prata → 6 denários | o **áureo**: 1 de ouro → 6, com mais de 9 de ouro guardados |
+| Grego | prata | igual | o coletor **cunha**, com o rosto de quem governa | 2 → 6 dracmas | — |
+| Nórdico | prata | igual (e a prata cunhada dos outros, no tributo) | **corta e pesa** na balança | 2 → 6 pedaços | — |
+| Clássico | prata | igual | o escriba **pesa** e anota no barro | 2 → 6 siclos | — |
+| Egípcio | cobre | a mina de cobre, o comércio | **pesa** na balança | 6 de cobre → 6 debens, deixando 7 à forja (quem sabe o bronze) | — |
+| Asteca | cacau | o cacaual (`estates.js`), a colheita do mato (`riches.js`) | **conta** os grãos, sem cunhar nada | 1 → 5 grãos | a **manta de algodão** (*quachtli*): 3 de pano **de algodão** → 6, com 12 guardados |
+
+- **Nenhuma moeda nasce do nada** (regra 661): a renda da terra, a comissão da casa mercante, o suborno, as moedas das histórias e o
+  soldo atrasado saem de um tesouro ou de uma casa (antes nasciam: L-2411). O que nasce: o dinheiro feito do material, e a mão do deus
+  (a chuva de moedas; o ouro dela achado sob uma obra).
+- **O tesouro só mexe pelo livro** (T-063 fechado, regra 660): `tributo-cerco`, `tributo-paz`, `soldo-atrasado`, `ouro-achado`, `bandidos`,
+  `resgate`, `achado`, `tumulo`, `dragao`.
+- **O que cada povo preza** (`G.Dinheiro.APRECO`, puro): o ouro e a prata primeiro; o asteca põe as penas (e o jade, quando houver) acima
+  do ouro; para o egípcio a prata é mais rara que o ouro; o nórdico mede tudo em prata e ama o âmbar (quando houver). O preço da banca
+  (`G.Biz.price`), o do comprador e o do mercador (`trade.js` `worth`) o leem por uma porta, `G.Dinheiro.preco(povo, bem)`.
 
 ## 5. As coisas do catálogo (`G.Itens`) — o que cada uma é feita
 
@@ -301,7 +325,7 @@ parte (o desgaste do mundo continua o dos ofícios, `economy.js`).
 | G | **O povo liberto** (`war.js`: comida = 10 por pessoa) e o povo novo de um evento (`events.js`) nascem com comida que não saiu de ninguém (`provisao`) | a parte do armazém da cidade de onde saem (`O.carried`) |
 | H | **O ano de fartura** dobra a madeira e a pedra da entrega (o milagre do deus); o modo desenvolvedor (`rich`) | a causa é o deus e o desenvolvedor: fica dito, não é buraco do mundo |
 | I | **O comércio por mar** (`naval.js` `RES`) leva só comida, madeira e pedra; o cobre e o estanho só vão por terra | o cobre e o estanho nas cargas dos mercantes, ou na rota dos luxos (`trade.loadShip`) |
-| J | **A expedição** do povo do bronze ainda procura ferro (`expeditions.js` 144) | procurar o cobre e o estanho que faltam |
+| J | **A expedição** do povo do bronze ainda procura ferro (`expeditions.js` 144), e a de quem paga em prata ainda procura ouro | procurar o cobre, o estanho e a prata que faltam |
 | K | **A refeição em casa** (`act-lar.js`) não diz o prato | o prato pela parte da despensa, como a taverna |
 | L | **O save de antes**: a divisão nasce de um palpite (o que o povo trouxe de casa nos últimos dias, `f.foodSrc`; o metal pela arte, como o mundo de antes forjava) | fica: um save de antes não sabe mais do que isso (D-447) |
 | N | **A corda e a rede de linho, o pano de limpar de linho e de algodão** (V): as coisas de pano do catálogo são só de lã | os materiais `linho` e `algodao` no `It.MATS`, com a forma e a figura (`itemforma.js`: a regra 137), e o `feitoDe` com `of:` a fibra |

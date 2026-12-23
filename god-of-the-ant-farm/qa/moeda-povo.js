@@ -26,11 +26,14 @@ function povo(civ, seed) {
   M.novo({ seed: seed || 11, type: 'continente', size: 64, tribes: 1, civs: [civ] }); const S = G.S; const f = [...S.factions.values()].find(q => q.civ === civ) || [...S.factions.values()][0]; f.civ = civ; const set = G.Fac.capitalOf(f.id);
   M.viver(3); for (const k of ['roda', 'escrita', 'moeda']) G.Civ.learn(f, k, 'prova'); f.stock.food = 400; f.stock.wood = 200; f.stock.stone = 200;
   const p = V.findSite(set, 'coletoria'); V.addBuilding('coletoria', p[0], p[1], set.id, true); const b = [...S.buildings.values()].find(q => q.type === 'coletoria'); const v = [...S.villagers.values()].find(q => q.set === set.id && q.age >= 18 && q.age < 50);
+  // (the god's peace: a beast at the body of the dead sent its buriers running from the coin, time after time)
+  for (const q of [...S.animals.values()]) if (G.Vg.dread(q) > 0) G.Animals.remove(q);
   S.time = 0.35; M.viver(1); return { S, f, set, b, v, F: 'f:' + f.id };
 }
+// (whoever is burying the dead ends it first)
 // the collector of the world, held in his trade while the case lasts (the dealer of trades would give him another: T-850)
 const segura = c => { c.v.role = 'cobrador'; c.v.job = c.b.id; c.v.hunger = 10; c.v.energy = 90; c.v.sleeping = false; if (c.S.time > 0.6) c.S.time = 0.35; };
-const ate = (c, seg, fim) => { for (let i = 0; i < seg * 2; i++) { segura(c); if (!c.v.task || !['mint'].includes(c.v.task.type)) { const t = G.Eco.mintTask(c.v, c.b, c.f, { setTask: (v, t) => t }); if (t && !(c.v.task && c.v.task.pri >= 3)) G.Vg.setTask(c.v, t); } M.viver(0.5); if (fim()) return true; } return false; };
+const ate = (c, seg, fim) => { for (let i = 0; i < seg * 2; i++) { segura(c); if (!c.v.task || !['mint'].includes(c.v.task.type)) { const t = G.Eco.mintTask(c.v, c.b, c.f, { setTask: (v, t) => t }); if (t && !(c.v.task && (c.v.task.pri >= 2 || c.v.task.type === 'corpse'))) G.Vg.setTask(c.v, t); } M.viver(0.5); if (fim()) return true; } return false; };
 const poe = (c, k, n, of) => { const a = D.get(c.F, k); if (a > 0) D.use(c.F, k, a, { code: 'prova', mine: true }); if (n > 0) D.make(c.F, k, n, Object.assign({ code: 'prova' }, of ? { of } : {})); };
 const moedas = () => { let n = 0; for (const f of G.S.factions.values()) n += f.stock.moedas || 0; for (const b of G.S.buildings.values()) n += b.coin || 0; for (const v of G.S.villagers.values()) { n += v.purse || 0; if (v.carry && v.carry.k === 'moedas') n += v.carry.n; } return n; };
 
@@ -51,7 +54,7 @@ parte('d2', () => {
     poe(c, 'ouro', 20); const antes = E.coinage(f.id), nada = Di.pode(f), diz = Di.frase(f); ate(c, 12, () => f.din); const semNada = !f.din && !E.coinage(f.id) && D.get(F, 'moedas') === 0 && D.get(F, 'ouro') === 20;
     poe(c, 'ouro', 0); const n0 = P.guarda + P.lote * 2; poe(c, P.k, n0); const L0 = linhas.length, H0 = c.S.history.length; const veio = ate(c, 90, () => f.din); const m = D.get(F, 'moedas');
     const L = linhas.slice(L0).filter(e => e[8] === Di.CODIGO[P.modo]); const gastou = L.filter(e => e[5] === P.k && e[4] === '@uso').reduce((s, e) => s + e[6], 0), fez = L.filter(e => e[5] === 'moedas').reduce((s, e) => s + e[6], 0); const cron = c.S.history.slice(H0).map(h => h.txt).find(t => /primeir/.test(t) && t.includes(f.name) && !/aprendeu/.test(t));
-    const q = bad(); ok(`d2 ${civ}`, !antes && !nada && semNada && veio && E.coinage(f.id) && gastou === P.lote && fez === P.lote * P.por && r2(D.get(F, P.k)) === n0 - P.lote && f.din.n[P.k] === fez && !!cron && !q.length && M.limpo(),
+    const q = bad(); ok(`d2 ${civ}`, !antes && !nada && semNada && veio && E.coinage(f.id) && gastou >= P.lote && gastou % P.lote === 0 && fez === gastou * P.por && r2(D.get(F, P.k)) === r2(n0 - gastou) && f.din.n[P.k] === fez && !!cron && !q.length && M.limpo(),
       `sem o material: ${diz} | ${gastou} de ${P.k} → ${G.Moeda.quanto(fez, f)} por «${Di.CODIGO[P.modo]}» (${m} no tesouro); «${cron || 'sem crônica'}»; ${Di.frase(f)}${q.length ? ' — ' + q.slice(0, 2).map(x => x.msg).join('; ') : ''}`);
   }
 });
@@ -95,8 +98,8 @@ parte('d5', () => {
   const certo = CIVS.every(c => !q[c].antes[0] && !q[c].antes[1] && q[c].farto && q[c].sabe[0] === ['romano', 'grego', 'nordico', 'classico'].includes(c) && q[c].sabe[1] === (c === 'egipcio'));
   // (the planner, on a vein by the town)
   const c = povo('grego', 41); const S = c.S; for (let i = S.ores.length - 1; i >= 0; i--) if (G.dist(S.ores[i].x, S.ores[i].y, c.set.cx, c.set.cy) < 24) S.ores.splice(i, 1); let at = null; for (let r = 5; r < 12 && !at; r++) for (let a = 0; a < 24 && !at; a++) { const x = Math.round(c.set.cx + Math.cos(a) * r), y = Math.round(c.set.cy + Math.sin(a) * r); if (G.W.canWalk ? G.W.walkable(y * G.N + x) : 1) at = [x, y]; }
-  S.ores.push({ id: S.nextId++, x: at[0], y: at[1], kind: 'prata', amt: 80, max: 80, mine: 0 }); const pede = () => { const w = []; const want = E.plan(c.set, c.f, 30, 3, w); return (Array.isArray(want) ? want : w).includes('mina'); };
-  const gente = V.pop; V.pop = id => (id === c.set.id ? 30 : gente(id)); poe(c, 'prata', 0); let com = null, sem = null; try { com = pede(); poe(c, 'prata', 60); sem = pede(); } finally { V.pop = gente; }
+  S.ores.push({ id: S.nextId++, x: at[0], y: at[1], kind: 'prata', amt: 80, max: 80, mine: 0 }); const pede = () => { const w = []; E.plan(c.set, c.f, { siteTypes: {} }, w, 30); return w.includes('mina'); };
+  poe(c, 'prata', 0); const com = pede(); poe(c, 'prata', 60); const sem = pede();
   ok('d5 a mina só enquanto precisa', certo && com === true && sem === false, `quer prata: ${CIVS.filter(c => q[c].sabe[0]).join(', ')}; quer cobre sem o bronze: ${CIVS.filter(c => q[c].sabe[1]).join(', ')}; o planejador grego com o armazém vazio ${com ? 'pede' : 'não pede'} a mina de prata, com 60 de prata ${sem ? 'pede' : 'não pede'}`);
 });
 

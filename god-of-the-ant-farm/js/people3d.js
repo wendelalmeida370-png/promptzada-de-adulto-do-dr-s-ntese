@@ -297,7 +297,7 @@
     la: ['fardo', 'ombro', 2.5, 0], plumas: ['fardo', 'peito', 0.5, 0], carne_seca: ['fardo', 'ombro', 2, 0],
     tecido: ['rolo', 'ombro', 2.5, 0], seda: ['rolo', 'ombro', 1.5, 0], couro: ['rolo', 'ombro', 3, 0], peles: ['rolo', 'ombro', 3, 0], pele_rara: ['rolo', 'ombro', 3, 0], couro_exotico: ['rolo', 'ombro', 3, 0],
     ceramica: ['potes', 'peito', 2.5, 0], joias: ['caixinha', 'peito', 0.6, 0.8], perolas: ['caixinha', 'peito', 0.3, 0.8], cera: ['caixinha', 'peito', 2, 0.8],
-    ouro: ['bolsa', 'lado', 1.5, 0.1], moedas: ['bolsa', 'lado', 0.25, 0.1], mel: ['jarro', 'peito', 2.5, 0.8],
+    ouro: ['bolsa', 'lado', 1.5, 0.1], prata: ['bolsa', 'lado', 1.5, 0.1], cobre: ['cesta', 'baixo', 6, 1.5], estanho: ['cesta', 'baixo', 5, 1.5], moedas: ['bolsa', 'lado', 0.25, 0.1], mel: ['jarro', 'peito', 2.5, 0.8],
     azeite: ['anfora', 'ombro', 9, 5], vinho: ['anfora', 'ombro', 9, 5], oleo: ['barril', 'abraco', 8, 4], queijo: ['queijo', 'peito', 3, 0],
     bacalhau: ['peixe', 'lado', 3, 0], atum: ['peixe', 'lado', 6, 0], marfim: ['marfim', 'ombro', 12, 0], chifre: ['marfim', 'ombro', 3, 0],
     ferramentas: ['ferramentas', 'ombro', 2.5, 0], armas: ['ferramentas', 'ombro', 3, 0],
