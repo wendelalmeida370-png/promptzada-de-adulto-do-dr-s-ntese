@@ -190,20 +190,20 @@
   Pa.planos = function (b, soFora) {
     const p = G.Space.planNow(b); if (!p) return []; const T = TL(), n = b.w * T, f = FRENTE[p.side] || FRENTE.S, y0 = G.Space.plinth(b).y0; const out = [];
     { const cx = b.x * T + n / 2, cz = b.y * T + n / 2; const P = (s, y, d) => { const X = cx + f[0] * (n / 2 + d) - f[1] * s, Z = cz + f[1] * (n / 2 + d) + f[0] * s; return [X, y0 + y, Z]; };
-      out.push(plano(7, P(-n * 0.42, 2.6, n * 0.5 + 5), P(0, 1.9, n * 0.22 + 4), P(0, n * 0.2, -n * 0.1), P(0, 3.2, -n * 0.05), 52, 46, { fora: 1 }));
-      out.push(plano(6, P(n * 0.75, n * 0.5, n * 0.55), P(n * 0.3, n * 0.62, n * 0.8), P(0, n * 0.12, -n * 0.45), P(0, n * 0.14, -n * 0.35), 50, 46, { fora: 1 })); }
+      out.push(plano(7, P(-n * 0.42, 2.6, n * 0.5 + 5), P(0, 1.9, n * 0.22 + 4), P(0, n * 0.2, -n * 0.1), P(0, 3.2, -n * 0.05), 52, 46, { fora: 1, chao: y0 }));
+      out.push(plano(6, P(n * 0.75, n * 0.5, n * 0.55), P(n * 0.3, n * 0.62, n * 0.8), P(0, n * 0.12, -n * 0.45), P(0, n * 0.14, -n * 0.35), 50, 46, { fora: 1, chao: y0 })); }
     if (soFora) return out; const m = salaDe(p, 'trono');
-    if (m) { const Q = Pa.quadro(b, p, m), F = foco(p, m), t = Q.loc(F.x, F.z); const W = Q.W / 2, D = Q.D / 2, H = Q.H; const A = (x, y, z) => Q.pt(x, y, z); const tz = t[1], tx = t[0];
+    if (m) { const Q = Pa.quadro(b, p, m), F = foco(p, m), t = Q.loc(F.x, F.z); const W = Q.W / 2, D = Q.D / 2, H = Q.H; const A = (x, y, z) => Q.pt(x, y, z), C = { chao: Q.o[1] }; const tz = t[1], tx = t[0];
       const lado = (fn, L) => { for (const x of L) { const [e0, e1] = fn(x); if (limpo(e0, e1)) return [e0, e1, x]; } const [e0, e1] = fn(L[0]); return [e0, e1, L[0]]; };
-      { const [e0, e1] = lado(x => [A(x, 1.65, D - 0.75), A(x * 0.6, 1.8, D - 0.75 - Q.D * 0.36)], [0, 0.5, -0.5, 1, -1]); out.push(plano(8, e0, e1, A(tx, H * 0.55, tz), A(tx, 1.7, tz), 66, 50)); }
-      { const [e0, e1] = lado(x => [A(x, 1.5, D - 1.3), A(x, 2.4, tz + 2.6)], [-W + 1.6, -W + 2.2, -W + 1.1, W - 1.6, W - 2.2, W - 1.1]); out.push(plano(7, e0, e1, A(tx, 2.2, tz - 0.2), A(tx, 1.6, tz), 56, 50)); }
-      { const [e0, e1] = lado(x => [A(x, 1.3, D * 0.5), A(-x, 1.5, D * 0.25)], [1.2, 0.8, 0.4, 0]); out.push(plano(6, e0, e1, A(tx, H * 0.7, tz), A(0, H + 1.5, -D * 0.2), 68, 74)); }
-      { const [e0, e1] = lado(x => [A(tx + x, 1.6, tz + 3.0), A(tx - x, 1.75, tz + 3.0)], [2, 1.4, 0.8]); out.push(plano(7, e0, e1, A(tx, 1.75, tz), A(tx, 1.55, tz), 44, 40)); }
-      { const [e0, e1] = lado(x => [A(x, 2.3, tz + 1.5), A(x, 2.6, tz + 2.6)], [0, 0.9, -0.9, 1.6, -1.6]); out.push(plano(6, e0, e1, A(0, 1.9, D), A(0, 2.6, D), 70, 64)); } }
+      { const [e0, e1] = lado(x => [A(x, 1.65, D - 0.75), A(x * 0.6, 1.8, D - 0.75 - Q.D * 0.36)], [0, 0.5, -0.5, 1, -1]); out.push(plano(8, e0, e1, A(tx, H * 0.55, tz), A(tx, 1.7, tz), 66, 50, C)); }
+      { const [e0, e1] = lado(x => [A(x, 1.5, D - 1.3), A(x, 2.4, tz + 2.6)], [-W + 1.6, -W + 2.2, -W + 1.1, W - 1.6, W - 2.2, W - 1.1]); out.push(plano(7, e0, e1, A(tx, 2.2, tz - 0.2), A(tx, 1.6, tz), 56, 50, C)); }
+      { const [e0, e1] = lado(x => [A(x, 1.3, D * 0.5), A(-x, 1.5, D * 0.25)], [1.2, 0.8, 0.4, 0]); out.push(plano(6, e0, e1, A(tx, H * 0.7, tz), A(0, H + 1.5, -D * 0.2), 68, 74, C)); }
+      { const [e0, e1] = lado(x => [A(tx + x, 1.6, tz + 3.0), A(tx - x, 1.75, tz + 3.0)], [2, 1.4, 0.8]); out.push(plano(7, e0, e1, A(tx, 1.75, tz), A(tx, 1.55, tz), 44, 40, C)); }
+      { const [e0, e1] = lado(x => [A(x, 2.3, tz + 1.5), A(x, 2.6, tz + 2.6)], [0, 0.9, -0.9, 1.6, -1.6]); out.push(plano(6, e0, e1, A(0, 1.9, D), A(0, 2.6, D), 70, 64, C)); } }
     for (const id of ['conselho', 'audiencia', 'banquete', 'patio']) { const q = salaDe(p, id); if (!q) continue; const Q = Pa.quadro(b, p, q), W = Q.W / 2, D = Q.D / 2; const F = foco(p, q), t = Q.loc(F.x, F.z);
       let e = null; for (const [sx, sz] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { const a = Q.pt(sx * (W - 0.7), 1.9, sz * (D - 0.7)), c = Q.pt(sx * (W - 0.8), 2.2, sz * (D - 0.7) * 0.35); if (limpo(a, c)) { e = [a, c]; break; } }
-      if (e) out.push(plano(id === 'patio' ? 5 : 6, e[0], e[1], Q.pt(t[0], 1.2, t[1]), Q.pt(t[0], 1.4, t[1]), 72, 66, { sala: id }));
-      if (id === 'conselho') { const M = folha(b); if (M) out.push(Object.assign(Pa.sobreOMapa(M), { sala: 'mapa' })); } }
+      if (e) out.push(plano(id === 'patio' ? 5 : 6, e[0], e[1], Q.pt(t[0], 1.2, t[1]), Q.pt(t[0], 1.4, t[1]), 72, 66, { sala: id, chao: Q.o[1] }));
+      if (id === 'conselho') { const M = folha(b); if (M) out.push(Object.assign(Pa.sobreOMapa(M), { sala: 'mapa', chao: Q.o[1] })); } }
     return out;
   };
   const folha = b => (G.Mapa3D && G.Mapa3D.folha ? G.Mapa3D.folha(b) : null);
@@ -235,13 +235,13 @@
       const P = (s, y, d) => [cx + f[0] * (n / 2 + d) - f[1] * s, y0 + y, cz + f[1] * (n / 2 + d) + f[0] * s];
       // (it ends behind the shoulders; in a crowded street, where a wall stands right behind the body, nearer to it, and it begins nearer to the front — L-2620)
       for (const [r, h] of [[4.5, 3.1], [3.2, 2.9], [2.1, 2.7], [1.3, 2.6], [0.8, 2.6]]) { const e1 = [X + u[0] * r, (Number.isFinite(yb) ? yb : y0) + h, Z + u[1] * r]; if (!limpo(e1, e1)) continue;
-        for (const k of [1, 0.6, 0.35]) for (const [s, y, d] of [[0.55, 0.6, 0.3], [-0.55, 0.6, 0.3], [0.3, 0.75, 0.45], [-0.3, 0.75, 0.45]]) { const e0 = P(n * s, n * y + 2, (n * d + 4) * k); if (limpo(e0, e1)) return plano(6.5, e0, e1, P(0, n * 0.3, -n * 0.15), P(0, n * 0.2, 0), 58, 56, { fora: 1 }); }
-        const e0 = [e1[0], e1[1] + 9, e1[2]]; if (limpo(e0, e1)) return plano(5.5, e0, e1, P(0, n * 0.3, -n * 0.15), P(0, n * 0.2, 0), 58, 56, { fora: 1 }); }
+        for (const k of [1, 0.6, 0.35]) for (const [s, y, d] of [[0.55, 0.6, 0.3], [-0.55, 0.6, 0.3], [0.3, 0.75, 0.45], [-0.3, 0.75, 0.45]]) { const e0 = P(n * s, n * y + 2, (n * d + 4) * k); if (limpo(e0, e1)) return plano(6.5, e0, e1, P(0, n * 0.3, -n * 0.15), P(0, n * 0.2, 0), 58, 56, { fora: 1, chao: y0 }); }
+        const e0 = [e1[0], e1[1] + 9, e1[2]]; if (limpo(e0, e1)) return plano(5.5, e0, e1, P(0, n * 0.3, -n * 0.15), P(0, n * 0.2, 0), 58, 56, { fora: 1, chao: y0 }); }
       return null;
     }
     if (id !== 'trono') return Pa.planos(b).find(q => q.sala === id) || null;
     const m = salaDe(p, 'trono'); if (!m) return null; const Q = Pa.quadro(b, p, m), F = foco(p, m), [tx, tz] = Q.loc(F.x, F.z), D = Q.D / 2, H = Q.H; const A = (x, y, z) => Q.pt(x, y, z);
-    for (const x of [0.7, -0.7, 0.3, 1.1, -1.1]) for (const y of [2.9, 2.5, 3.4]) { const e0 = A(tx + x, 1.85, tz + 2.3), e1 = A(tx + x * 0.25, y, D - 1.1); if (limpo(e0, e1)) return plano(7.5, e0, e1, A(tx, 1.75, tz), A(tx, Math.min(H * 0.42, 3.4), tz), 42, 64); }
+    for (const x of [0.7, -0.7, 0.3, 1.1, -1.1]) for (const y of [2.9, 2.5, 3.4]) { const e0 = A(tx + x, 1.85, tz + 2.3), e1 = A(tx + x * 0.25, y, D - 1.1); if (limpo(e0, e1)) return plano(7.5, e0, e1, A(tx, 1.75, tz), A(tx, Math.min(H * 0.42, 3.4), tz), 42, 64, { chao: Q.o[1] }); }
     return null;
   };
   // (once a place: the next time one is simply there)
@@ -280,6 +280,21 @@
   // (a path of several places: one smooth line through them all)
   const curva = (P, k) => { const n = P.length - 1, u = Math.min(k * n, n - 1e-6), i = Math.floor(u), t = u - i; const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n, i + 2)]; return b.map((_, j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)); };
   const poe = Pa.poe = (cam, q, t) => { const k = suave(G.clamp(t / q.s, 0, 1)); const e = q.E ? curva(q.E, k) : mix(q.e0, q.e1, k), a = q.A ? curva(q.A, k) : mix(q.a0, q.a1, k); cam.position.set(e[0], e[1], e[2]); cam.fov = q.F ? curva(q.F, k)[0] : lente(G.lerp(q.f0, q.f1, k), cam); cam.near = q.fora ? 0.3 : 0.08; cam.far = 1600; cam.updateProjectionMatrix(); cam.lookAt(a[0], a[1], a[2]); };
+  // who is not in a shot of the film (L-2677): the body one visits with — it waits by the way in, on the hall's own axis, and the eye went through its
+  // head; in the first sight of a place, which ends behind its shoulders, it stays —, whoever stands within PERTO of the eye's way as the shot begins,
+  // where it goes at people's height, and whoever comes that near to the eye itself later on. Out once is out till the shot's end: nobody blinks.
+  // (The drawing asks it: People3D.fora, given anew each frame)
+  const PERTO = 1.1, ALTO = 2.6;
+  Pa.fora = function (q, semCorpo) {
+    const W = []; for (let i = 0; i <= 32; i++) { const e = q.E ? curva(q.E, i / 32) : mix(q.e0, q.e1, i / 32); if (e[1] - q.chao < ALTO) W.push(e); }
+    const saiu = new Set(), visto = new Set(), eu = G.Possess.body() ? G.Possess.body().id : 0;
+    return (id, X, Z) => {
+      if (id === eu) return !!semCorpo; if (saiu.has(id)) return true; const perto = (x, z) => Math.hypot(x - X, z - Z) < PERTO; let sai = false;
+      if (!visto.has(id)) { visto.add(id); sai = W.some(e => perto(e[0], e[2])); }
+      const c = G.Realm.camera && G.Realm.camera(); if (!sai && c && c.position.y - q.chao < ALTO) sai = perto(c.position.x, c.position.z);
+      if (sai) saiu.add(id); return sai; };
+  };
+  const semQuem = (fi, q) => { if (fi.noPlano !== q) { fi.noPlano = q; fi.sem = Pa.fora(q, !fi.um); } if (G.People3D) G.People3D.fora = fi.sem; };
   // (the eye of the frame, asked by the modes while the film runs — modes.js: true, the camera placed; corpo(): the body's own eye)
   function olho(rdt, cam, corpo) {
     const fi = filme; if (!fi || !fi.planos) return false; G.Cam3D.solta();
@@ -288,15 +303,16 @@
     if (fi.um) {
       if (q.mapa && !q.E) { corpo(); const M = folha(G.S.buildings.get(q.mapa)); if (!M) { solta(); return true; } const o = cam.getWorldDirection(cam.position.clone()), p = cam.position, c = G.Avatar.pos(); Object.assign(q, Pa.sobreOMapa(M, cam.aspect, { e: [p.x, p.y, p.z], o: [o.x, o.y, o.z], f: cam.fov, corpo: c && [c.X, c.Y, c.Z], direto: q.direto })); fi.t = 0; const b = G.S.buildings.get(q.mapa), m = salaDe(G.Space.planNow(b), 'conselho'), T = TL(); q.r = [b.x * T + m.r[0], b.y * T + m.r[1], b.x * T + m.r[2], b.y * T + m.r[3]]; }
       const vai = () => { if (fi.pula) { const u = fi.pula, k = suave(Math.min(1, u.t / 0.65)); poe(cam, q, q.s); const p1 = cam.position.clone(), q1 = cam.quaternion.clone(), f1 = cam.fov; cam.position.copy(u.p).lerp(p1, k); cam.quaternion.copy(u.q).slerp(q1, k); cam.fov = G.lerp(u.f, f1, k); cam.updateProjectionMatrix(); return; } if (!(q.mapa && fi.t >= q.s && G.MapaUI && G.MapaUI.olho(cam, q))) poe(cam, q, fi.t); }; if (fi.pula && fi.volta < 0) { fi.pula.t += rdt; if (fi.pula.t >= 0.65) { fi.pula = null; fi.t = q.s; } }
-      if (fi.volta < 0 && (fi.t < q.s || q.fica)) { vai(); if (q.mapa && G.Ceu3D && G.Ceu3D.sobreAFolha) G.Ceu3D.sobreAFolha(); const r = q.r, p = cam.position; if (r && (p.x < r[0] + 0.12 || p.z < r[1] + 0.12 || p.x > r[2] - 0.12 || p.z > r[3] - 0.12)) { corpo(); vai(); } return true; } // (the body's eye may stand in the wall behind it, cut open: the cut stays until this one is out of it)
+      if (fi.volta < 0 && (fi.t < q.s || q.fica)) { vai(); if (!q.mapa) semQuem(fi, q); if (q.mapa && G.Ceu3D && G.Ceu3D.sobreAFolha) G.Ceu3D.sobreAFolha(); const r = q.r, p = cam.position; if (r && (p.x < r[0] + 0.12 || p.z < r[1] + 0.12 || p.x > r[2] - 0.12 || p.z > r[3] - 0.12)) { corpo(); vai(); } return true; } // (the body's eye may stand in the wall behind it, cut open: the cut stays until this one is out of it)
       // back behind the shoulders: from where the eye was left to the body's own, the lens with it
       if (!fi.de) { if (fi.volta < 0) { fi.volta = 0; poe(cam, q, q.s); } fi.de = { p: cam.position.clone(), q: cam.quaternion.clone(), f: cam.fov }; if (!fi.mapa) tela(false); }
-      fi.volta += rdt; corpo(); const k = suave(Math.min(1, fi.volta / VOLTA)); const p1 = cam.position.clone(), q1 = cam.quaternion.clone();
+      fi.volta += rdt; corpo(); if (!fi.mapa) semQuem(fi, q); const k = suave(Math.min(1, fi.volta / VOLTA)); // (whom the shot left out comes back with the hands, not in the middle of the way)
+      const p1 = cam.position.clone(), q1 = cam.quaternion.clone();
       cam.position.copy(fi.de.p).lerp(p1, k); cam.quaternion.copy(fi.de.q).slerp(q1, k); cam.fov = G.lerp(fi.de.f, cam.fov, k); cam.updateProjectionMatrix(); if (k >= 1) solta(); return true;
     }
     if (fi.t >= q.s && fi.i + 1 < fi.planos.length) { fi.i++; fi.t = 0; q = fi.planos[fi.i]; luzDo(fi, q); }
     if (fi.t >= q.s && !fi.sai) { fi.sai = true; fi.n++; cena(); if (filme !== fi) return false; } // (the last shot's end held in the dark while the next palace comes)
-    poe(cam, q, fi.t);
+    poe(cam, q, fi.t); semQuem(fi, q);
     if (sheet) sheet.style.opacity = Math.max(0, 1 - Math.min(fi.t, q.s - fi.t) / 0.22).toFixed(2); // (a blink of dark between two shots)
     return true;
   }

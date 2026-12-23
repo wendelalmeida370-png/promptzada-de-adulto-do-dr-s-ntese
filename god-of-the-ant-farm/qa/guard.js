@@ -3390,6 +3390,12 @@ for (const f of files) { if (f === 'possess.js') continue; (src[f] || []).forEac
 // (D-1282) o olho do corpo é perguntado (corpo()), e o corte é o dele
 { for (const f of files) if (f !== 'passeio.js') (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\b(?:G\.Modes|M3)\.olho\s*=(?!=)/.test(c) && !(f === 'modes.js' && /M3\.olho = null;/.test(c))) fails.push(`o olho do filme é do passeio: ${f}:${k + 1} põe o Modes.olho (D-1243): ${l.trim().slice(0, 100)}`); });
   const p = (src['passeio.js'] || []).join('\n'); if (p && !/function olho\(rdt, cam, corpo\) \{\s*const fi = filme; if \(!fi \|\| !fi\.planos\) return false; G\.Cam3D\.solta\(\);/.test(p)) fails.push('o olho do filme é do passeio: o quadro do filme não solta o corte do olho (Cam3D.solta — D-1243)'); }
+// 743. "ninguém no caminho do olho do filme" (L-2677): quem não aparece num plano — o corpo que visita, parado bem no caminho do olho, e quem
+// está a um passo dele — só o js/passeio.js diz (People3D.fora), a cada quadro do filme; o desenho das pessoas o lê uma vez e o esquece: nada
+// fica de fora da vista do jogo por um esquecimento
+{ for (const f of files) if (f !== 'passeio.js') (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\b(?:G\.People3D|P3)\.fora\s*=(?!=)/.test(c) && !(f === 'people3d.js' && /P3\.fora = null;/.test(c))) fails.push(`ninguém no caminho do olho do filme: ${f}:${k + 1} diz quem não aparece (é do js/passeio.js, L-2677): ${l.trim().slice(0, 100)}`); });
+  if (src['people3d.js'] && !/const av = P3\.avatar, fora = P3\.fora; P3\.fora = null;/.test(src['people3d.js'].join('\n'))) fails.push('ninguém no caminho do olho do filme: o People3D.update não esquece o P3.fora a cada quadro (L-2677)');
+  if (src['passeio.js'] && !/poe\(cam, q, fi\.t\); semQuem\(fi, q\);/.test(src['passeio.js'].join('\n'))) fails.push('ninguém no caminho do olho do filme: o quadro do filme não diz quem não aparece nele (L-2677)'); }
 
 
 // ------------------------------ a vitrine: as salas nobres (js/sala3d.js, D-1200 a D-1204) ------------------------------

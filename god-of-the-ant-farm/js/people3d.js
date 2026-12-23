@@ -1413,6 +1413,7 @@
   P3.reachOf = reachOf; // (for the tests)
   // ------------------------------ the frame ------------------------------
   P3.avatar = null; // (set by the body's controller: { X, Y, Z, yaw, pose, look })
+  P3.fora = null; // (who is not in this frame's picture — (id, X, Z) → true —: the tour film's, asked anew each frame, js/passeio.js; L-2677)
   P3.flames = []; // (the flames of the torches and lanterns in the hands drawn this frame: [X, Y, Z, size] — for FX3D)
   P3.walkers = []; // (the people drawn whole this frame: [X, Y, Z, speed, state, act, yaw, id] — only seen)
   // (the crates of two drawn this frame: { lead, help, X, Y, Z, yaw, gap, H, palms: { lead, help } } — for the tests; only seen.
@@ -1708,7 +1709,7 @@
     const cam = R3.camera ? R3.camera() : null; seenAt[0] = cam ? cam.position.x : focus.X; seenAt[1] = cam ? cam.position.z : focus.Z; field(cam, q);
     { const sk = R3.LT && R3.LT.sky; if (sk) RIM.value = 0.2 * G.clamp((0.3 * sk[0] + 0.6 * sk[1] + 0.1 * sk[2]) / 1.2, 0.15, 1); }
     const R = q.view * 0.22; const R2 = R * R; const RC = q.view * 0.55, RC2 = RC * RC; // (full bodies near; the crowd out to here)
-    const av = P3.avatar; frameNo++; vt += dt;
+    const av = P3.avatar, fora = P3.fora; P3.fora = null; frameNo++; vt += dt;
     // the nearest people first, as many as the machine is told to carry
     const near = NEAR; near.length = 0;
     // (who the world has inside a building is drawn only where its inside is drawn, where Interiors puts them: Build3D.openPlace;
@@ -1722,7 +1723,7 @@
       if (av && v.id === av.id) continue;
       if (v.aboard || v.ug || v.held || inArms(v)) continue;
       if (v.inside) { if ((v.x * TL - focus.X) ** 2 + (v.y * TL - focus.Z) ** 2 <= RIN2) ins.push(v); continue; }
-      const X = v.x * TL, Z = v.y * TL; const d2 = (X - focus.X) ** 2 + (Z - focus.Z) ** 2; if (d2 > RC2) continue;
+      const X = v.x * TL, Z = v.y * TL; const d2 = (X - focus.X) ** 2 + (Z - focus.Z) ** 2; if (d2 > RC2 || (fora && fora(v.id, X, Z))) continue;
       const e = NEARP[near.length] || (NEARP[near.length] = [0, null]); e[0] = d2; e[1] = v; near.push(e);
     }
     near.sort(byD2);
@@ -1735,7 +1736,7 @@
         const pl = placeOf(v); const sv = vis.get(v.id);
         const toDoor = !pl && !openSky(v.inside) && !!sv && !sv.gone && (sv.way ? sv.way.kind === 'door' : !sv.wb);
         if (!pl && !openSky(v.inside) && !toDoor) { INB.set(v.id, [v.inside, frameNo]); continue; }
-        const X = pl ? pl.X : toDoor ? sv.X : v.x * TL, Z = pl ? pl.Z : toDoor ? sv.Z : v.y * TL; const d2 = (X - focus.X) ** 2 + (Z - focus.Z) ** 2; if (d2 > RC2) continue;
+        const X = pl ? pl.X : toDoor ? sv.X : v.x * TL, Z = pl ? pl.Z : toDoor ? sv.Z : v.y * TL; const d2 = (X - focus.X) ** 2 + (Z - focus.Z) ** 2; if (d2 > RC2 || (fora && fora(v.id, X, Z))) continue;
         const e = NEARP[near.length] || (NEARP[near.length] = [0, null]); e[0] = d2; e[1] = v; near.push(e); put++;
       }
       if (put) near.sort(byD2); }
@@ -1743,7 +1744,7 @@
     let idx = 0, emoN = 0, culled = 0; P3.walkers.length = 0; P3.flames.length = 0;
     if (skin && G.Body3D.broken(R3.renderer && R3.renderer())) { skin = false; G.Body3D.clear(); PARTS.forEach((p, k) => { mesh[k].visible = true; }); }
     if (skin) G.Body3D.begin(); toolsBegin(); heldBegin();
-    if (av) {
+    if (av && !(fora && fora(av.id, av.X, av.Z))) {
       // (the body's feet: where they stand in its stride — the view's own memory, a new one for a new body or after a jump)
       if (!avFeet || avFeet.id !== av.id || Math.hypot(av.X - avFeet.X, av.Z - avFeet.Z) > 4) avFeet = { id: av.id, f: [{ on: 0 }, { on: 0 }], an: Anim.memory() }; avFeet.X = av.X; avFeet.Z = av.Z;
       av.look.ground = av.ground === false || av.swim ? undefined : av.Y; av.look.plant = avFeet.f; av.look.gnd = av.look.ground === undefined ? null : av.gnd || null;
