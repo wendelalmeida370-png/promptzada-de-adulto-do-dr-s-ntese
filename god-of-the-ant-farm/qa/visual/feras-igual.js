@@ -1,10 +1,10 @@
 // feras-igual: duas cópias do jogo desenham os mesmos bichos e as mesmas pessoas, byte a byte (a mudança de casa dos bichos do
 // people3d.js para o feras3d.js, D-1486; serve a toda mudança que diz «só de lugar» nos dois arquivos). Em Node, sem placa.
-//   node qa/visual/feras-igual.js PASTA_DE_ANTES       (≈ 3 min com a máquina livre; uma cópia de cada vez)
+//   node qa/visual/feras-igual.js PASTA_DE_ANTES       (≈ 5 min com a máquina cheia; uma cópia de cada vez)
 //   ONLY=cidade,manada,praia,misto  QUADROS=200  WORLD=metropole   ·  ESTRAGA=1: um bicho virado um milionésimo de radiano
 //   no quadro 50 da cópia de agora — a prova tem de acusar (a prova da prova)
 // O mesmo mundo pronto, os mesmos passos, a mesma câmera (a altura dos olhos, andando em reta e olhando para os lados), 200 quadros em
-// cada lugar: a cidade, uma manada no mato com o lobo que chega, uma praia com os bichos da beira, e o «misto» — todas as espécies do
+// cada lugar: a cidade com os bichos da rua e dos rebanhos, uma manada no mato com o lobo que chega, uma praia com os bichos da beira, e o «misto» — todas as espécies do
 // chão e do ar juntas, mais do que as linhas da pele (as que sobram vão nas peças), com gestos, garras e mortos. Em cada quadro: a lista
 // das malhas da cena na ordem em que foram postas; de cada uma a vista, a conta, as matrizes e as cores inteiras (as linhas além da conta
 // também: a memória que fica), as linhas da pele dos bichos e a do corpo das pessoas; quantos desenhados, quantos fora do olho, quem, o
@@ -37,6 +37,8 @@ if (process.argv[2] === '--desenha') {
   const conta = {};
   // a walk of N frames from (x0, y0) toward (x1, y1), in tiles: the body two metres ahead of the eye, the head turning from side to side
   const anda = (nome, x0, y0, x1, y1, a30) => { const TL = G.Space.TILE, HM = G.Space.HM; const F = []; const c = conta[nome] = { pele: 0, pecas: 0, fora: 0, gente: 0, gestos: new Set(), quais: new Set(), limpo: 0 };
+    if (![x0, y0, x1, y1].every(Number.isFinite)) throw new Error('o passeio «' + nome + '» não tem lugar: ' + [x0, y0, x1, y1]);
+    c.onde = [x0, y0, x1, y1].map(q => +q.toFixed(1)).join(' ');
     P3.clear(); const dir = Math.atan2(y1 - y0, x1 - x0);
     for (let f = 0; f < N; f++) { const u = f / N, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; agora += 1000 / 30; if (f % 3 === 0) M.viver(0.1); if (a30) a30(f, x, y);
       const Y = G.W.groundH(x, y) * HM, yaw = dir + Math.sin(f * 0.045) * 1.1;
@@ -51,12 +53,15 @@ if (process.argv[2] === '--desenha') {
   // (the place, by asking the world the same way in both copies: the longest dry walk out of a point, eight ways)
   const reta = (x, y, m) => { let b = null; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; let d = 0; while (d < m && seco(x + Math.cos(a) * (d + 1), y + Math.sin(a) * (d + 1))) d++; if (!b || d > b[0]) b = [d, x + Math.cos(a) * d, y + Math.sin(a) * d]; } return b; };
   const cidade = [...S.settlements.values()].sort((p, q) => G.Village.pop(q.id) - G.Village.pop(p.id) || p.id - q.id)[0];
-  if (PARTES.includes('cidade')) { const b = reta(cidade.x, cidade.y, 12); anda('cidade', cidade.x, cidade.y, b[1], b[2]); }
   // (open ground far from the towns, with no tree or water near; and a tile of beach with the sea beside it)
   const livre = (praia) => { let best = null; for (let y = 8; y < NN - 8; y += 3) for (let x = 8; x < NN - 8; x += 3) { const t = S.type[W.idx(x, y)]; if (praia ? t !== G.T.SAND : !(t === G.T.GRASS || t === G.T.MEADOW)) continue;
     let bom = 0, mar = 0; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const q = S.type[W.idx(x + i, y + j)]; if (q <= G.T.SEA) mar++; else if (q === G.T.GRASS || q === G.T.MEADOW || q === G.T.SAND) bom++; }
-    let dc = 1e9; for (const s of S.settlements.values()) dc = Math.min(dc, Math.hypot(s.x - x, s.y - y)); const n = (praia ? Math.min(mar, 60) + bom * 0.5 : bom) + Math.min(dc, 30); if (!best || n > best[0]) best = [n, x + 0.5, y + 0.5]; } return best; };
+    let dc = 1e9; for (const s of S.settlements.values()) dc = Math.min(dc, Math.hypot(s.cx - x, s.cy - y)); const n = (praia ? Math.min(mar, 60) + bom * 0.5 : bom) + Math.min(dc, 30); if (!best || n > best[0]) best = [n, x + 0.5, y + 0.5]; } return best; };
   const DEF = G.Animals.DEF; const poe = (k, x, y, extra) => (DEF[k] && seco(x, y) ? G.Animals.spawn(k, x, y, Object.assign({ grown: 1 }, extra)) : null);
+  // (the middle of a big town has few beasts of its own: its animals and its herds' are set in the street, round the walk)
+  if (PARTES.includes('cidade')) { const K = ['cao', 'gato', 'pombo', 'vaca', 'ovelha', 'cabra', 'porco', 'peru', 'cavalo'].filter(k => DEF[k]); const b = reta(cidade.cx, cidade.cy, 12);
+    for (let k = 0; k < 40; k++) { const a = k * 2.4, d = 1 + Math.sqrt(k) * 1.1, u = k / 40; const x = cidade.cx + (b[1] - cidade.cx) * u + Math.cos(a) * d, y = cidade.cy + (b[2] - cidade.cy) * u + Math.sin(a) * d; if (W.inb(x, y) && W.walkable(W.idx(Math.floor(x), Math.floor(y)))) poe(K[k % K.length], x, y); }
+    anda('cidade', cidade.cx, cidade.cy, b[1], b[2]); }
   if (PARTES.includes('manada')) { const p = livre(false); const L = []; for (let k = 0; k < 44; k++) { const a = k * 2.4, d = 1.2 + Math.sqrt(k) * 0.9; const q = poe(['zebra', 'bison', 'deer', 'cavalo'][k & 3] || 'deer', p[1] + Math.cos(a) * d, p[2] + Math.sin(a) * d, k % 6 === 5 ? { age: 0.3 } : {}); if (q) L.push(q); }
     const b = reta(p[1], p[2], 9); anda('manada', p[1], p[2], b[1], b[2], f => { if (f === 60) for (let k = 0; k < 4; k++) poe('wolf', p[1] + 5 + k, p[2] + 4, { hunger: 1 }); if (f === 120 && L[0]) G.Animals.kill(L[0], null, 'other'); }); }
   if (PARTES.includes('praia')) { const p = livre(true); const K = ['seal', 'walrus', 'penguin', 'croc', 'turtle', 'heron', 'gull', 'flamingo', 'otter', 'frog', 'hippo', 'duck']; for (let k = 0; k < 30; k++) { const a = k * 2.4, d = 1 + Math.sqrt(k) * 0.9; poe(K[k % K.length], p[1] + Math.cos(a) * d, p[2] + Math.sin(a) * d); }
@@ -82,7 +87,7 @@ for (const n of PARTES) { const P = A.partes[n], Q = B.partes[n]; let dif = null
   for (let f = 0; f < N && !dif; f++) { const p = P[f], q = Q[f]; for (const k of ['contas', 'quem', 'bichos', 'corpos', 'confere']) if (!dif && p[k] !== q[k]) dif = `quadro ${f}, ${k}: ${String(p[k]).slice(0, 80)} → ${String(q[k]).slice(0, 80)}`;
     if (!dif && p.malhas.length !== q.malhas.length) dif = `quadro ${f}: ${p.malhas.length} malhas → ${q.malhas.length}`; if (!dif) { const i = p.malhas.findIndex((s, j) => s !== q.malhas[j]); if (i >= 0) dif = `quadro ${f}, malha ${i}: ${p.malhas[i]} → ${q.malhas[i]}`; } }
   const c = A.conta[n]; const cheio = c.pele > N && (n !== 'misto' || (c.pecas > 0 && c.gestos >= 10)) && (n !== 'cidade' || c.gente > N);
-  ok(`${n}: ${N} quadros iguais byte a byte`, !dif && cheio, dif || `por quadro: ${(c.pele / N).toFixed(1)} bichos na pele, ${(c.pecas / N).toFixed(1)} nas peças, ${(c.fora / N).toFixed(1)} fora do olho, ${(c.gente / N).toFixed(1)} pessoas; ${c.quais} espécies, ${c.gestos} gestos; o verificador limpo em ${c.limpo}${cheio ? '' : ' — a cena está vazia demais para provar'}`); }
+  ok(`${n}: ${N} quadros iguais byte a byte`, !dif && cheio, dif || `(${c.onde}) por quadro: ${(c.pele / N).toFixed(1)} bichos na pele, ${(c.pecas / N).toFixed(1)} nas peças, ${(c.fora / N).toFixed(1)} fora do olho, ${(c.gente / N).toFixed(1)} pessoas; ${c.quais} espécies, ${c.gestos} gestos; o verificador limpo em ${c.limpo}${cheio ? '' : ' — a cena está vazia demais para provar'}`); }
 ok('o mundo e os dois acasos iguais no fim', JSON.stringify(A.fim) === JSON.stringify(B.fim), JSON.stringify(B.fim));
 ok('nenhum erro de módulo nem aviso a mais', A.erros === B.erros, B.erros.slice(0, 300));
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU'); process.exit(fails.length ? 1 : 0);
