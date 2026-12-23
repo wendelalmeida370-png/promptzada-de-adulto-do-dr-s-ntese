@@ -153,8 +153,9 @@ class Talha:
         for q in sorted(self.formas, key=lambda q: q['nivel']): self._pinta_forma(q)
         for q in self.fios:  # (what stands over a shape: an ear, a tongue, a toe)
             if q['nivel'] is not None: self._pinta_fio(q)
+        grande = (self.Z > -.5).astype(np.float32)  # (what was drawn, without the tendrils that fill)
         if self.recheio: self._enche(*self.recheio)
-        c = self.cor * 1; return dict(h=nd.gaussian_filter(self.H, .55), r=c[..., 0], g=c[..., 1], b=c[..., 2], pt=self.pt, ouro=self.ou, corpo=(self.Z > -.5).astype(np.float32), w=self.w, alt=self.h, roda=self.roda)
+        c = self.cor * 1; return dict(grande=grande, h=nd.gaussian_filter(self.H, .55), r=c[..., 0], g=c[..., 1], b=c[..., 2], pt=self.pt, ouro=self.ou, corpo=(self.Z > -.5).astype(np.float32), w=self.w, alt=self.h, roda=self.roda)
 
 
 # ------------------------------ the beasts whole ------------------------------
