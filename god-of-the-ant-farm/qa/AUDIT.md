@@ -4426,3 +4426,45 @@ As fotos do palácio antes de mexer nele (`qa/visual/palacio-fotos.js`, nova) mo
 | T-2497 | limite do desenho das pessoas (aberto até o patch G; a parte da luz, corrigida: L-2673) | **Quem reza ao altar do templo parece ter os braços brancos.** Olhado de perto (a foto `classico-temple-nave-21h5-trono`, a mulher com a mão na cintura): não é a pele nem a chama — é a **manga de linho cru da túnica de baixo**, pintada sobre o próprio braço, sem volume, sem dobra e sem punho, e que por isso se lê como um braço de mármore ao lado de um rosto moreno. A luz piorava: a gente não tinha o teto de luz do material nobre, e a manga junto da chama brilhava (L-2673). A manga de verdade, com volume e dobras, é do patch G (a roupa, frente G5). O mesmo com a noite do teto do salão do trono: a figura do teto foi escurecida até o limite do dia (na tela, 0,28 às 10 h e 0,20–0,22 às 21 h 30); para descer mais só de noite, é a luz que tem de cair com a altura. | anotado | A foto de perto e o que a roupa dela diz (`G.People3D.outfit`: `cloth` #e8e0cc, `sleeve` 0,585, `overK` 1; a pele #a8744a). |
 | T-2492 | limite de teste | **A v1 do `qa/visual/sala.js` acusava a soleira de uma passagem para a rua**: a pedra do `K.ombreira` assenta sobre a tábua do mundo, a 3,35 cm do chão numa saída para a rua (2,15 cm nas portas de dentro), e a prova só desculpava até 3 cm — nenhuma sala vestida tinha, até ao pátio das primeiras cidades, uma saída para a rua. | corrigido: a folga da prova é a do kit, e só nas saídas para a rua. | `ONLY=v1,v11 POVO=classico WORLD=PALCO.json ID=… node qa/visual/sala.js`. |
 | T-2491 | limite de teste | **O salão fotografado sem ninguém em casa tem os fogos apagados, e está certo**: o fogo de Estado, os braseiros e as bacias da entrada só ardem com alguém acordado na sede (`G.Atmos.fire`, `guarda`) e os braseiros e as bacias só com lenha de sobra no povo, e no palco da vitrine quem governa as primeiras cidades ainda vem a caminho quando o mundo abre. A mesma sala, noutro estúdio em que o mundo já andou, sai acesa: não é a receita. | anotado: a foto da noite pede primeiro um morador acordado na sede (um pedido `roda` ao estúdio que ponha um dos da casa à conversa, tarefa `lar`), ou alguns minutos do mundo. | As fotos do salão do mesmo palco, apagado e aceso. |
+
+### G, onda 0, faixa B — o que doía nos olhos (G2: a luz e a pele; G3: o olhar e a criança; G7: os bichos na luz)
+
+<!-- G-G2 -->
+| código | gravidade / onde | o que era | o conserto | a prova |
+|---|---|---|---|---|
+| L-2812 | S3 (só se vê; `body3d.js`) | **Toda gente tinha a mesma cara, uma máscara**: as formas dos genes andavam os pontos do rosto e do corpo, mas a luz continuava a da cabeça sem forma — e o osso que estica (a perna curta da criança, a cintura larga) girava a normal como se não esticasse. Medido contra a superfície de verdade: o rosto a 2,7° no meio e 10,8° no pior vigésimo; o corpo gordo, 12°; o da criança, 11,6° | Cada forma guarda, no quarto número de cada ponto (que ia vazio), quanto e para onde ela gira a normal; o sombreador soma-os com os mesmos pesos dos pontos e vira a soma pelos cofatores do osso. Nenhuma leitura a mais por ponto e nenhum alvo: os pesos passam a ler-se de quatro em quatro (12 leituras em vez de 44) | r9 do `visual/rostos.js` |
+| L-2813 | S3 (só se vê; `body3d.js`) | **A pele era laranja.** Os genes estavam certos (a cor pintada tem a saturação de uma pele); três coisas somavam-lhe cor: uma tinta quente posta no sombreador, a luz quente e — a maior — a curva da luz do mundo, que ao escurecer uma cor lhe aumenta a saturação (≈ 1,7 vezes) | A tinta quente saiu; a pele pinta-se com a parte da cor dos genes que a curva lhe devolve (`B3.pele.w`, só do que tem muita cor: a clara e a rosada ficam); o sangue só na ponta do nariz, nas orelhas e nos nós dos dedos; o contorno de luz da curva quase não toca a pele; junto de um fogo ela tem o seu próprio ombro (uma cara clara a dois passos da lareira do salão era um buraco branco) | `visual/gente-luz.js` (as oito peles ao sol, à sombra, à lua e ao fogo) |
+| L-2814 | S3 (só se vê; `body3d.js`) | **Ninguém recebia sombra**: uma pessoa dentro da sombra de uma casa era desenhada ao sol, e a cabeça não fazia sombra no pescoço | O corpo recebe a sombra das casas, das árvores e dos outros; a sua própria, só a de longe (o desvio pela normal: sem os riscos de uma sombra na malha que a faz) | o par «sombra» do `visual/gente-luz.js`; regra 915 |
+
+| código | decisão | |
+|---|---|---|
+| D-1426 | decisão (da frente) | **A normal vem das formas, não da figura da superfície.** Das três maneiras — a normal pelas diferenças do ecrã (grátis, mas a cara fica em facetas), a normal somada por ponto na página (o rosto muda com a fala: a cada quadro) e o giro guardado por forma —, a terceira: exata a um grau, sem uma leitura a mais. |
+| D-1427 | decisão (da frente) | **A sombra no corpo é a mesma figura do mundo**, com um desvio pela normal maior que o das paredes; nenhuma figura nova no material. |
+
+<!-- G-G3 -->
+| código | gravidade / onde | o que era | o conserto | a prova |
+|---|---|---|---|---|
+| L-2815 | S3 (só se vê; `body3d.js`) | **Todos encaravam**: em repouso a pálpebra tocava só a beira da íris, e o branco do olho era branco de papel, sem sombra | A pálpebra desce quatro graus (cobre ≈ 2 mm da íris: 16 % dela), o branco é mais escuro, com a sombra da pálpebra; por cima da íris só se vê no medo | r2 do `visual/rostos.js` |
+| L-2816 | S3 (só se vê; `feicao.js`, `look3d.js`) | **Debaixo da cabeça de cada criança estava o tronco de um homem feito**: os ombros largos, a cintura, os braços de músculo — e um rapaz de treze anos podia ser desenhado de peito nu, uma rapariga de quinze com o cinto na cintura | Um alvo novo, `crianca` (o tronco tão largo no meio como no peito, a barriga um pouco à frente, os ombros e o pescoço estreitos, os braços finos), inteiro até aos catorze e meio e saindo até aos dezanove; antes dos dezoito, nem peito nu nem cinto: a roupa cai solta | r1 e r8 do `visual/rostos.js`; regra 876 |
+| L-2817 | S4 (só se vê; `body3d.js`) | **Uma barra de outra cor debaixo do queixo de toda a gente**: a pintura da gola da túnica subia pelo pescoço até à mandíbula | Acima da gola o que é pescoço é pele | as fotos do `visual/gente-luz.js` |
+| L-2818 | S4 (só se vê; `body3d.js`) | **As pestanas de um olho eram uma serra**, e uns triângulos junto do olho saíam pretos: a zona de um triângulo é a do seu último ponto, e as duas pálpebras são espelhadas; e a malha tem triângulos virados do avesso | Ao carregar, o triângulo da pálpebra roda até o seu último ponto ser da pele, e o que está do avesso vira-se | as fotos do `visual/gente-luz.js` |
+
+| código | decisão | |
+|---|---|---|
+| D-1428 | decisão (da frente) | **A criança é uma forma, não outra malha**: a proporção da D-639 mais o alvo do tronco. A frente G6 traz o corpo novo de cada idade e deita este fora. |
+| D-1437 | decisão (da frente) | **O repouso do olho é do desenho, não da malha** (`LID0`): a malha continua com a pálpebra onde o Blender a pôs, e a prova da pose de ligação mede as pálpebras à parte (T-2650). |
+| T-2650 | limite de prova (ajustado) | A pose de ligação do `visual/corpo-rig.js` (nenhum ponto fora do lugar) conta à parte as pálpebras, que em repouso descem até 2,5 mm (L-2815); os outros pontos, como sempre, a menos de um décimo de milímetro. |
+| T-2651 | ferramenta nova | `visual/gente-luz.js`: a mesma gente, as mesmas peles e os mesmos bichos no mesmo lugar e hora em duas cópias do jogo, com a cor medida (HSV e L\*C\*h) da pele e do pelo, e a folha antes\|depois. |
+
+<!-- G-G7 -->
+| código | gravidade / onde | o que era | o conserto | a prova |
+|---|---|---|---|---|
+| L-2872 | S3 (só se vê; `fauna3d.js`) | **O cão era de ouro**: a tinta do pelo tem a saturação de um cão fulvo (0,63), a tela mostrava 0,9 — a mesma curva da luz da pele (L-2813) | O pelo castanho e fulvo larga a parte da cor que a curva lhe soma (`F3.pelo.w`, só nos tons entre o amarelo e o vermelho); o cinza, o preto, o branco e as marcas ficam | `visual/gente-luz.js` `bichos` (dez espécies, ao meio-dia e perto do pôr) |
+| L-2873 | S3 (só se vê; `fauna3d.js`) | **Um bicho à sombra de uma casa brilhava ao sol** | Recebe as sombras como a gente (L-2814), sem figura nova no material | o par «sombra» do `visual/gente-luz.js`; regra 915 |
+
+| código | decisão | |
+|---|---|---|
+| D-1476 | decisão (da frente) | **A gente e os bichos recebem a sombra pela mesma porta** (`G.Body3D.sombra`): o mesmo desvio, um só lugar a afinar. |
+| D-1477 | decisão (da frente) | **A cor de um pelo e de uma pele muda no material, nunca nos genes nem no mundo**: a vista do deus, que não passa pela curva, continua com as mesmas cores de sempre. |
+
+A regra 745 do guard mudou de número com a L-2816: o peito nu do 3D é `ad >= 18` (era pela malha de criança, aos treze).

@@ -389,14 +389,14 @@ vec3 b3face(vec3 p, vec3 skin) {
       c = mix(c, c * vec3(0.8, 0.68, 0.55), sp2 * fine * 0.35);
     }
   }
-  c = b3sangue(c, smoothstep(0.066, 0.078, ax) * smoothstep(1.625, 1.64, p.y) * smoothstep(1.73, 1.712, p.y) * smoothstep(0.03, 0.012, p.z) * smoothstep(-0.05, -0.03, p.z)); // (the ears)
+  c = b3sangue(c, smoothstep(0.066, 0.078, ax) * smoothstep(1.625, 1.64, p.y) * smoothstep(1.73, 1.712, p.y) * smoothstep(0.03, 0.012, p.z) * smoothstep(-0.05, -0.03, p.z) * 0.45); // (the ears)
   return c;
 }
 // (22a) the face's own parts: the lids — the skin of the eye's, a little darker toward the rim and in the fold —, the rims of
 // lashes (the upper one dark, the lower one softer), the dark of the mouth, the teeth, the tongue
 vec3 b3face2(vec3 p, vec3 skin) {
-  if (vZoneI == 22) { b3sk = 1.0; return b3sangue(skin, 0.35) * 0.8; }
-  if (vZoneI == 28) return p.y > B3_EYEY ? vec3(0.05, 0.035, 0.03) : mix(skin * 0.5, vec3(0.08, 0.05, 0.04), 0.4);
+  if (vZoneI == 22) { b3sk = 1.0; return b3sangue(skin, 0.35) * (p.y > B3_EYEY ? 0.84 : 0.94); }
+  if (vZoneI == 28) return p.y > B3_EYEY ? vec3(0.05, 0.035, 0.03) : mix(skin * 0.7, vec3(0.08, 0.05, 0.04), 0.2);
   if (vZoneI == 23) return vec3(0.17, 0.045, 0.05);
   if (vZoneI == 24) return vec3(0.86, 0.83, 0.76);
   if (vZoneI == 25) return vec3(0.6, 0.27, 0.27);
@@ -597,7 +597,7 @@ vec3 b3paint() {
         // the hour: at night it does not glow)
         .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim * (1.0 - 0.8 * b3sk) + vec3(0.92, 0.94, 1.0) * b3gl * 0.45;\n  if (b3sk > 0.0) { float b3L = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) * uExpo; if (b3L > 0.5) outgoingLight *= (0.5 + 0.4 * (1.0 - exp((0.5 - b3L) / 0.4))) / b3L; }\n#include <opaque_fragment>');
     };
-    mat.customProgramCacheKey = () => 'body3d-v14';
+    mat.customProgramCacheKey = () => 'body3d-v15';
     depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     depth.onBeforeCompile = sh => {
       sh.uniforms.uBody = B3.U; sh.uniforms.uTime = TU.time; sh.uniforms.uWind = TU.wind;
