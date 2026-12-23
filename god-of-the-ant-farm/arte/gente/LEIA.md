@@ -13,7 +13,8 @@ esculpe aqui as cabeças, os corpos e os bichos novos. Três regras de sempre: t
   `barro.Cena(...).foto(...)`, `barro.filme(...)` (um clipe em barro, com `barro.chao` para a sombra do pé).
 - **`cabeca.py` (com o `cabeca.c` e o `trama.c`) — a cabeça mestra.** Um corpo de barro contínuo, feito de números: `mestra` (o osso
   e a carne), `familia` (o que o pai e a filha têm igual), `anos` (o que a idade faz), as rugas, os cordões do pescoço, as sobrancelhas
-  fio a fio, o cabelo e a túnica; `pessoa` junta tudo. O cabelo curto dele são mechas; o dela é penteado num plano (da risca ao nó, da
+  fio a fio, o cabelo e o pano (a túnica dos dois, a toga dele: `toga_*`); `pessoa` junta tudo. Uma ruga é carne antes de ser risco: dois
+  rolos, e o sulco só onde eles se encontram (`rugas_dele`). O cabelo curto dele é uma massa lisa com mechas deitadas nela; o dela é penteado num plano (da risca ao nó, da
   testa à nuca), como uma folha pintada, e assentado na cabeça (`penteado`, `poe_manto`). A malha sai fina do campo e é tecida de novo
   em triângulos iguais (`trama.c`, `tece`): miúda no olho, na boca e nas mechas, larga na pele lisa e no pano.
   `python arte/gente/cabeca.py PASTA [um|dois] [passo=.62] [teto=390000]` faz os dois bustos (quatro a sete minutos cada, com a máquina
