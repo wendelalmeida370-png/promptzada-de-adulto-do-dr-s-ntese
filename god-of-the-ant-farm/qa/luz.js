@@ -22,6 +22,8 @@
 //      que se vê de fora), e as venezianas nunca fechadas sobre ela
 //  l11 a sala alta: em cada cômodo fechado, do chão ao teto dele, o meio do cômodo é «dentro» — o salão do trono, que sobe até o
 //      beiral entre alas de dois andares, com a luz das janelas até em cima (a metade de cima ficava fora do volume, preta: L-2491)
+//  l12 o que está a céu aberto é da rua: o meio de cada pátio e terreiro que a planta marca aberto (sem andar por cima), e o vão do portão
+//      entre ele e a rua, fora do volume — nos seis povos e nos três tamanhos dos templos também (o pátio ficava preto: L-2566)
 //   node qa/luz.js [mundo]        ONLY=l1,l2 …
 'use strict';
 const path = require('path');
@@ -195,6 +197,23 @@ if (want('l11')) {
       let lo = 0, loN = 0, hi = 0, hiN = 0, out = 0; for (let y = l.y + 0.6; y < l.y + l.h - 0.3; y += 0.3) { const q = L.sample(v, x, y, z); if (!q || q.dentro < 0.99) { out++; continue; } if (y < over[0].y) { lo += q.ceu; loN++; } else { hi += q.ceu; hiN++; } }
       const a = loN ? lo / loN : 0, c2 = hiN ? hi / hiN : 0; if (out) bad.push(`${b.type}#${b.id} ${m.fn} (${out} alturas fora)`); if (a > 0.001 && c2 < a * 0.2) dark.push(`${b.type}#${b.id} ${m.fn} (${a.toFixed(4)} embaixo, ${c2.toFixed(4)} em cima)`); } }
   ok('l11 a sala alta é «dentro» do chão ao teto, com o céu das janelas até em cima', n > 300 && tall > 0 && !bad.length && !dark.length, `${n} cômodos, ${tall} mais altos que um andar${bad.length ? '; fora do volume: ' + bad.slice(0, 5).join(', ') : ''}${dark.length ? '; no escuro em cima: ' + dark.slice(0, 5).join(', ') : ''}`);
+}
+
+if (want('l12')) {
+  // ---- l12: what stands open to the sky is the street's, not a room with no window (L-2566)
+  let n = 0, gates = 0; const bad = [];
+  const olha = (p, tag) => { const v = L.bake(p, [], new Set()); if (!v) return; const g = p.grid, up = (x, z) => p.levels.some(l => l.lv > 0 && g.lv[l.lv] && g.lv[l.lv][Math.floor(z / g.cs) * g.n + Math.floor(x / g.cs)] === C.FLOOR); const l0 = p.levels.find(l => l.lv === 0); if (!l0) return;
+    const ar = p.rooms.filter(m => m.open && m.lv === 0 && !m.circ), sobre = r => { for (let x = r[0] + 0.1; x < r[2]; x += 0.4) for (let z = r[1] + 0.1; z < r[3]; z += 0.4) if (up(x, z)) return true; return false; };
+    const livres = ar.filter(m => !sobre(m.r)); const dentro = (x, z) => { const q = L.sample(v, x, l0.y + 1.5, z); return q ? q.dentro : 0; };
+    for (const m of livres) { n++; const d = dentro((m.r[0] + m.r[2]) / 2, (m.r[1] + m.r[3]) / 2); if (d > 0.01) bad.push(`${tag} ${m.fn} (${d.toFixed(2)})`); }
+    for (const h of p.holes) { const w = p.walls[h.wall]; if (!w || w.lv !== 0 || !(h.door >= 0) || !p.doors[h.door].outer) continue; const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len, x = w.a[0] + tx * h.at, z = w.a[1] + tz * h.at, o = w.t / 2 + 0.3;
+      const ceu = (X, Z) => { const i = Math.floor(X / g.cs), j = Math.floor(Z / g.cs); return i < 0 || j < 0 || i >= g.n || j >= g.n || g.lv[0][j * g.n + i] === C.OUT || livres.some(m => X > m.r[0] && X < m.r[2] && Z > m.r[1] && Z < m.r[3]); }; if (!ceu(x - tz * o, z + tx * o) || !ceu(x + tz * o, z - tx * o)) continue;
+      gates++; const d = dentro(x, z); if (d > 0.3) bad.push(`${tag} o portão (${d.toFixed(2)})`); } };
+  for (const [b, p] of planned()) olha(p, `${b.type}#${b.id}`);
+  let feitos = 0; const T0 = [...G.S.buildings.values()].find(b => b.type === 'temple' && b.ip);
+  for (const povo of T0 ? ['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico'] : []) for (const k of [4, 6, 8]) { const rec = { v: In.REC_V, f: 'forma.templo', r: 0, t: 'temple', u: In.TYPES.temple.use, s: 'S', o: (1 << k) - 1, c: povo, e: 3, k: 'ae', cl: povo === 'egipcio' ? 'q' : 't', fl: 0, d: 1, w: 1, pw: 0, h: [], m: 0, fx: [], dr: {}, hh: 0, nm: 0, vz: 0, ab: 0, n: k };
+    const p = In.make(Object.assign({}, T0, { style: povo, w: k, h: k, ip: rec }), rec); if (p && p.ok && p.grid && p.shell) { feitos++; olha(p, `templo ${povo} ${k}`); } }
+  ok('l12 o pátio e o portão a céu aberto são da rua', n > 0 && gates > 0 && feitos === 18 && !bad.length, `${n} pátios, ${gates} portões, ${feitos} templos da prova${bad.length ? '; dentro do volume: ' + bad.slice(0, 6).join(', ') : ''}`);
 }
 
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU'); process.exit(fails.length ? 1 : 0);

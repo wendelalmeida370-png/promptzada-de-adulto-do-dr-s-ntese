@@ -126,14 +126,29 @@
       for (let z = Math.max(0, Math.floor(c[1] / g.cs)); z < Math.min(g.n, Math.ceil(c[3] / g.cs)); z++) for (let x = Math.max(0, Math.floor(c[0] / g.cs)); x < Math.min(g.n, Math.ceil(c[2] / g.cs)); x++) if (lg[z * g.n + x] === F) return null; }
     return c;
   }
+  // (everywhere a plan stands open to the sky: that court; every room the plan itself marks open — a temple's court, the yard round a
+  // cella, a garth — with no floor of a storey above over it; and the depth of a wall at a way between two such places, a pylon's gate.
+  // Read as rooms, they had no window to be lit by: a temple's court went black the moment its inside opened — L-2566)
+  function openAir(p) {
+    const g = p.grid, K = C(), cs = g.cs, out = []; const c0 = courtOpen(p); if (c0) out.push(c0);
+    const over = r => p.levels.some(l => { const lg = l.lv > 0 && g.lv[l.lv]; if (!lg) return false; for (let z = Math.max(0, Math.floor(r[1] / cs)); z < Math.min(g.n, Math.ceil(r[3] / cs)); z++) for (let x = Math.max(0, Math.floor(r[0] / cs)); x < Math.min(g.n, Math.ceil(r[2] / cs)); x++) if (lg[z * g.n + x] === K.FLOOR) return true; return false; });
+    for (const m of p.rooms) if (m.open && m.lv === 0 && !m.circ && !over(m.r)) out.push(m.r);
+    if (!out.length) return out; const lg = g.lv[0], rooms = out.slice();
+    const sky = (x, z) => { const i = Math.floor(x / cs), j = Math.floor(z / cs); return i < 0 || j < 0 || i >= g.n || j >= g.n || lg[j * g.n + i] === K.OUT || rooms.some(r => x > r[0] && x < r[2] && z > r[1] && z < r[3]); };
+    for (const h of p.holes) { const w = p.walls[h.wall]; if (!w || w.lv !== 0 || !(h.door >= 0)) continue; const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len;
+      const cx = w.a[0] + tx * h.at, cz = w.a[1] + tz * h.at, o = w.t / 2 + 0.2; if (!sky(cx - tz * o, cz + tx * o) || !sky(cx + tz * o, cz - tx * o)) continue;
+      const X = Math.abs(tx) * h.w / 2 + Math.abs(tz) * w.t / 2, Z = Math.abs(tz) * h.w / 2 + Math.abs(tx) * w.t / 2; out.push([cx - X - 0.05, cz - Z - 0.05, cx + X + 0.05, cz + Z + 0.05]); }
+    return out;
+  }
+  const under = (air, x, z) => { for (const r of air) if (x > r[0] && x < r[2] && z > r[1] && z < r[3]) return true; return false; };
   // the openings of a plan the sky comes in through: every window, arch and open way of a wall with the open air on one side
   // (the street, a court open to the sky), and every door of one standing open (open: the doors' ids, a set) — each cut in
   // patches of half a metre or so, on the room's face of the wall: [x, y, z, area, nx, nz (into the room), lv]
   L.LANTERN = 1.8; // (a lantern's sky: 0.7 of it past the cap and the posts — and drawn 2.6 times stronger than the sum gives, for the eye to find the hall lit by it)
-  function skyPatches(p, open, court) {
+  function skyPatches(p, open, air) {
     const g = p.grid, n = g.n, cs = g.cs, K = C(); const out = [];
     const at = (lv, x, z) => { const lg = g.lv[lv]; const i = Math.floor(x / cs), j = Math.floor(z / cs); if (!lg || i < 0 || j < 0 || i >= n || j >= n) return K.OUT; return lg[j * n + i]; };
-    const outside = (lv, x, z) => { const c = at(lv, x, z); return c === K.OUT || (court && x > court[0] && x < court[2] && z > court[1] && z < court[3]); };
+    const outside = (lv, x, z) => { const c = at(lv, x, z); return c === K.OUT || under(air, x, z); };
     const lvY = lv => { const l = p.levels.find(q => q.lv === lv); return l ? l.y : 0; };
     for (const h of p.holes) {
       const w = p.walls[h.wall]; if (!w) continue; const d = h.door >= 0 ? p.doors[h.door] : null;
@@ -159,7 +174,7 @@
   L.job = function (p, src, open) {
     const g = p.grid; if (!g || !g.lv || !p.levels || !p.levels.length || !p.shell || p.shell.kind === 'aberta') return null;
     const K = C(), n = g.n, cs = g.cs, Lot = n * cs; const sh = p.shell;
-    const lvs = p.levels.slice().sort((a, c) => a.y - c.y); const court = courtOpen(p);
+    const lvs = p.levels.slice().sort((a, c) => a.y - c.y); const air = openAir(p);
     let ylo = Infinity, yhi = -Infinity; for (const l of lvs) { ylo = Math.min(ylo, l.y); yhi = Math.max(yhi, l.y + l.h); } yhi = Math.max(yhi, (sh.eave || 0) + ((sh.roof && sh.roof.h) || 0));
     ylo -= 0.25; yhi += 0.25;
     const vs = Math.max(VS0, Math.ceil(Lot / AX / 0.125) * 0.125); const nx = Math.min(AX, Math.ceil(Lot / vs)), nz = nx;
@@ -174,7 +189,7 @@
     // its floor to its ceiling, lit by its own windows — its upper half read the storey over it, which has none, and stood black: L-2491)
     const storeyAt = (y, x, z) => { let s = null; for (const l of lvs) { if (y < l.y - 0.02) break; const c = s && y < s.y + s.h ? cell(l.lv, x, z) : K.FLOOR; if (c !== K.VOID && c !== K.OUT) s = l; } return s; };
     const capOf = l => (l === top ? yhi : l.y + l.h);
-    const patches = skyPatches(p, open, court);
+    const patches = skyPatches(p, open, air);
     // (the shaft of a lantern, from its rim to its cap: its own light, the sky's, stronger the nearer the sill — what a face of it, read a
     // little into the shaft, shows; and what it throws back goes down into the hall with the rest)
     const SH = (p.lanternas || []).map(q => [q.r[0] - vs * 0.5, q.r[1] - vs * 0.5, q.r[2] + vs * 0.5, q.r[3] + vs * 0.5, q.y, q.y1, q.yc]);
@@ -191,7 +206,7 @@
     // one column of voxels (i, k): what each is, the sky through every opening of its storey, the fire of every source on it
     const column = (i, k) => {
       const x = (i + 0.5) * vs, z = (k + 0.5) * vs; if (x >= Lot || z >= Lot) return;
-      const inCourt = court && x > court[0] && x < court[2] && z > court[1] && z < court[3];
+      const inCourt = under(air, x, z);
       // (the lines of sight from this column to each opening's place and each source, once per storey: the same at every height)
       const losP = new Map(), losF = new Map();
       for (let j = 0; j < ny; j++) {
