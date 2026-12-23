@@ -27,7 +27,9 @@
   // a people's recipe: { <fn of the room>: (S, K) => void, ... } — trono, conselho, banquete, audiencia, vestibulo, portico, patio, aposento,
   // escritorio, tesouro, guarda... and fora: the building's outside (its faces, its portal, its gables). A room with no recipe is as before
   Sa.estilo = function (povo, rec) { RECEITAS.set(povo, Object.assign(RECEITAS.get(povo) || {}, rec)); if (G.Nobre3D && !G.Nobre3D.FEITOS.includes(povo)) G.Nobre3D.FEITOS.push(povo); };
-  Sa.receita = (povo, fn) => { const R = RECEITAS.get(povo); return (R && R[fn]) || null; };
+  // (the family's rooms wore the chamber's recipe when they were all called so: they keep it till their people's artist gives each its own — D-1080)
+  Sa.ATE = { familia: 'aposento', hospedes: 'aposento', filhos: 'aposento', jantar: 'aposento', gabinete: 'aposento' };
+  Sa.receita = (povo, fn) => { const R = RECEITAS.get(povo); return (R && (R[fn] || R[Sa.ATE[fn]])) || null; };
   Sa.povoDe = b => b.style || (b.ip && b.ip.c) || 'classico';
 
   // ------------------------------ S: the room, in its own frame ------------------------------
@@ -56,6 +58,9 @@
     // (how deep an opening goes from this room: through its wall, a hair less; to its middle where the room past it is dressed too — each lines its half)
     const fundo = (w, h, L, F) => { const a = h.at / L, d = w.t / 2 + 0.2, x = w.a[0] + (w.b[0] - w.a[0]) * a - (ex[0] * F.n[0] + ez[0] * F.n[1]) * d, z = w.a[1] + (w.b[1] - w.a[1]) * a - (ex[1] * F.n[0] + ez[1] * F.n[1]) * d;
       const v = h.kind !== 'janela' && p.rooms.find(q => q !== m && (q.lv === m.lv || q.lv === w.lv) && x > q.r[0] && x < q.r[2] && z > q.r[1] && z < q.r[3]); return v && Sa.receita(Sa.povoDe(b), v.fn) ? w.t / 2 : w.t - 0.004; };
+    // (a window as tall as two storeys, a room on each behind it — the palace's study and the chamber over it, D-1082 —: the upper room's starts a hand over its floor, the lower one's ends under its cornice,
+    // so that the lining of each closes it short of the boards between them: L-2323)
+    const corta = (h, dy, alto) => h.kind === 'janela' && (alto ? (h.sill || 0) + h.h - dy > H + 0.05 && !m.open : dy > 0 && (h.sill || 0) < dy - 0.05);
     for (const k in lados) { const F = lados[k]; F.lado = k; F.h = H; F.vaos = []; F.paredes = []; let cover = 0;
       for (const w of p.walls) {
         // (an upper room at the side of a hall twice as high ends at the hall's own wall, of the storey below: it rises past this floor; `dy`, this floor over its foot — L-2565)
@@ -64,7 +69,7 @@
         if (Math.abs(off(A) + w.t / 2) > 0.12 || Math.abs(off(B) + w.t / 2) > 0.12) continue; const u0 = Math.max(-F.len / 2, Math.min(al(A), al(B))), u1 = Math.min(F.len / 2, Math.max(al(A), al(B))); if (u1 - u0 < 0.05) continue; cover += u1 - u0; if (!dy) F.paredes.push({ u0, u1, sola: w.outer ? w.t - 0.004 : w.t / 2 });
         const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1;
         for (const h of p.holes) { if (h.wall !== w.id || dy && ((h.sill || 0) + h.h < dy + 0.05 || (h.sill || 0) > dy + H - 0.05)) continue; const q = loc(w.a[0] + (w.b[0] - w.a[0]) * h.at / L, w.a[1] + (w.b[1] - w.a[1]) * h.at / L); const u = al(q); if (u + h.w / 2 < -F.len / 2 + 0.02 || u - h.w / 2 > F.len / 2 - 0.02) continue;
-          F.vaos.push({ tipo: h.kind === 'janela' ? 'janela' : h.kind === 'vao' ? 'vao' : 'porta', u0: u - h.w / 2, u1: u + h.w / 2, y0: Math.max(0, (h.sill || 0) - dy), y1: Math.min(H, (h.sill || 0) + h.h - dy), rua: !!w.outer, porta: h.door, grade: h.kind === 'grade', fundo: fundo(w, h, L, F) }); } }
+          F.vaos.push({ tipo: h.kind === 'janela' ? 'janela' : h.kind === 'vao' ? 'vao' : 'porta', u0: u - h.w / 2, u1: u + h.w / 2, y0: Math.max(corta(h, dy, 0) ? 0.08 : 0, (h.sill || 0) - dy), y1: Math.min(corta(h, dy, 1) ? H - 0.45 : H, (h.sill || 0) + h.h - dy), rua: !!w.outer, porta: h.door, grade: h.kind === 'grade', fundo: fundo(w, h, L, F) }); } }
       F.vaos.sort((a, c) => a.u0 - c.u0); F.aberto = cover < F.len * 0.5; }
     const itens = p.items.filter(it => it.room === m.id && it.lv === m.lv).map(it => { const q = loc(it.x, it.z); const def = G.Interiors.ITEMS[it.kind]; return { id: it.id, kind: it.kind, as: (def && def.as) || it.kind, x: q[0], y: it.y || 0, z: q[1], ry: (it.ry || 0) - yaw, w: it.w, d: it.d, h: it.h, it }; });
     const mt = G.Nobre3D ? G.Nobre3D.materia(b) : { precioso: 'tinta' }; const lk = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : { rico: 0 };

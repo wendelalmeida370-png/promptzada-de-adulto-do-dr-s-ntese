@@ -700,10 +700,10 @@
   const USE_RULES = new Map();
   I.useRule = function (use, r) { if (r && typeof r === 'object') USE_RULES.set(use, r); else USE_RULES.delete(use); };
   I.useRuleOf = use => USE_RULES.get(use) || null; // (for the proofs: the rule of a use, read)
-  I.PURE = new Set(['sentar', 'comer', 'aquecer', 'assistir', 'falar', 'ouvir', 'conversar', 'ler', 'conselho', 'cabeceira']);
+  I.PURE = new Set(['sentar', 'comer', 'aquecer', 'assistir', 'falar', 'ouvir', 'conversar', 'ler', 'conselho', 'cabeceira', 'reclinar']);
   const pieceNm = pl => ((G.Interiors.ITEMS[pl.it.kind] || {}).name || 'lugar').toLowerCase();
   const em = pl => { const n = pieceNm(pl); return (G.gen(n) === 'a' ? 'na ' : 'no ') + n; };
-  const PLACE_TXT = { sentar: pl => `Sentar ${em(pl)}`, comer: () => 'Sentar à mesa', aquecer: pl => `Sentar junto ${G.gen(pieceNm(pl)) === 'a' ? 'à' : 'ao'} ${pieceNm(pl)}`, assistir: () => 'Sentar para assistir', falar: pl => `Subir ${em(pl)}`, ouvir: () => 'Parar para ouvir', conversar: () => 'Parar para conversar', ler: () => 'Sentar para ler', conselho: () => 'Sentar à mesa do conselho', cabeceira: () => 'Sentar à cabeceira do conselho' };
+  const PLACE_TXT = { sentar: pl => `Sentar ${em(pl)}`, comer: () => 'Sentar à mesa', aquecer: pl => `Sentar junto ${G.gen(pieceNm(pl)) === 'a' ? 'à' : 'ao'} ${pieceNm(pl)}`, assistir: () => 'Sentar para assistir', falar: pl => `Subir ${em(pl)}`, ouvir: () => 'Parar para ouvir', conversar: () => 'Parar para conversar', ler: () => 'Sentar para ler', conselho: () => 'Sentar à mesa do conselho', cabeceira: () => 'Sentar à cabeceira do conselho', reclinar: pl => `Reclinar-se ${em(pl)}` };
   I.add({
     id: 'lugar', prio: 4.1, reach: 2.2,
     find(ctx) {
