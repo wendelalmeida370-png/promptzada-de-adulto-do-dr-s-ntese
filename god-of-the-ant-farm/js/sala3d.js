@@ -23,6 +23,7 @@
   const Sa = G.Sala3D = {};
   const RECEITAS = new Map();
   Sa.MAIS = []; // (more of the kit, told by another file: js/sala-mais.js)
+  Sa.DEPOIS = []; // (what the world lays in a dressed room, whatever its recipe — the map on the council's table, js/mapa3d.js —: f(S, K, ob))
   // a people's recipe: { <fn of the room>: (S, K) => void, ... } — trono, conselho, banquete, audiencia, vestibulo, portico, patio, aposento,
   // escritorio, tesouro, guarda... and fora: the building's outside (its faces, its portal, its gables). A room with no recipe is as before
   Sa.estilo = function (povo, rec) { RECEITAS.set(povo, Object.assign(RECEITAS.get(povo) || {}, rec)); if (G.Nobre3D && !G.Nobre3D.FEITOS.includes(povo)) G.Nobre3D.FEITOS.push(povo); };
@@ -126,7 +127,7 @@
   // building builds with it too (js/fachada3d.js): a side may say its neighbours (viz: [left, right] names or null) and its corners
   // (cantos: [left, right], 1 the corner of a room, −1 one that comes out, 0 none)
   Sa.obra = function (povo, S, o) {
-    o = o || {}; const N = G.Nobre3D; const matOf = o.mat || N.mat; const ob = { povo, S, fila: [], falta: new Set(), toma: new Set(), malhas: new Map(), inst: new Map(), geos: [], grp: null, custo: { chamadas: 0, tri: 0 }, pronto: false, erro: null, lod: o.lod | 0, panos: [], luz: [], portas: new Map(), ms: 0, fatia: 0 };
+    o = o || {}; const N = G.Nobre3D; const matOf = o.mat || N.mat; const ob = { povo, S, fila: [], falta: new Set(), toma: new Set(), malhas: new Map(), inst: new Map(), geos: [], grp: null, custo: { chamadas: 0, tri: 0 }, pronto: false, erro: null, lod: o.lod | 0, panos: [], vivos: [], luz: [], portas: new Map(), ms: 0, fatia: 0 }; // (vivos: what lives in the room after it is made — the map on the table —: { quadro(rdt, perto), larga() })
     const MOL = new Map(), SOM = {}; const viz = (F, k) => { const n = F.viz ? F.viz[k] : (VIZ[F.lado] || [])[k]; const V = n && S.lados[n]; return V && !V.aberto ? V : null; }; const canto = (F, k) => (F.cantos ? F.cantos[k] : viz(F, k) ? 1 : 0);
     const lado = f => (typeof f === 'string' ? S.lados[f] : f); const pt = (F, u, y, s) => [F.o[0] + F.u[0] * u + F.n[0] * s, (F.y || 0) + y, F.o[1] + F.u[1] * u + F.n[1] * s];
     const nor = (F, a, y, s) => [F.u[0] * a + F.n[0] * s, y, F.u[1] * a + F.n[1] * s];
@@ -312,7 +313,7 @@
 
     // ------------------------------ the work ------------------------------
     // (after the recipe: its work in order, then each mesh made, then each model's instances; the pictures handed to the card one a slice)
-    let fase = 0, it = null, minst = null, mport = null; const THREE = TR(); const G0 = () => { if (!ob.grp) { const g = ob.grp = new THREE.Group(); g.name = 'sala'; g.matrixAutoUpdate = false; g.matrix.makeRotationY(S.yaw || 0); g.matrix.setPosition(S.o[0], S.o[1], S.o[2]); g.matrixWorldNeedsUpdate = true; } return ob.grp; };
+    let fase = 0, it = null, minst = null, mport = null; const THREE = TR(); const G0 = () => { if (!ob.grp) { const g = ob.grp = new THREE.Group(); g.name = 'sala'; g.matrixAutoUpdate = false; g.matrix.makeRotationY(S.yaw || 0); g.matrix.setPosition(S.o[0], S.o[1], S.o[2]); g.matrixWorldNeedsUpdate = true; } return ob.grp; }; ob.grupo = G0;
     const branca = g => { if (!g.attributes.color) { const n = g.attributes.position.count, c = new Uint8Array(n * 3).fill(255); g.setAttribute('color', new THREE.BufferAttribute(c, 3, true)); } return g; }; // (the contact shade is in the vertex's colour, and every noble mesh of a room reads it: a model has none — white)
     const pic = m => { const R = G.Realm && G.Realm.renderer && G.Realm.renderer(); if (R && R.initTexture) for (const k of ['map', 'normalMap', 'aoMap']) if (m[k]) R.initTexture(m[k]); };
     const pe = m => { m.receiveShadow = true; if (o.sombra) o.sombra(m, m.castShadow); m.matrixAutoUpdate = false; G0().add(m); ob.custo.chamadas++; };
@@ -336,8 +337,8 @@
         else if (it.length) malhaPronta(it.shift()); else if (minst.length) instPronta(minst.shift()); else if (mport.length) portaPronta(mport.shift()); else { G0(); ob.pronto = true; }
         q = performance.now() - t0; } while (!ob.pronto && q < ms); ob.ms += q; ob.fatia = Math.max(ob.fatia, q); return ob.pronto; };
     ob.nivel = function (k) { k = k | 0; if (k === ob.lod) return; ob.lod = k; for (const I of ob.inst.values()) if (I.m && I.lod === undefined) { const g = N.geo(povo, I.nome, k); if (g) { ob.custo.tri += (g.index.count - I.m.geometry.index.count) / 3 * I.list.length; I.m.geometry = branca(g); } } for (const P of ob.portas.values()) if (P.folhas) { const g = N.geo(povo, P.nome, k); if (g) for (const gz of P.folhas) for (const m of gz.children) if (!/aro$/.test(m.name)) { ob.custo.tri += (g.index.count - m.geometry.index.count) / 3; m.geometry = branca(g); } } };
-    ob.quadro = function (rdt, perto) { if (perto && ob.panos.length) { const t = performance.now() / 1000; for (const p of ob.panos) { const A = p.g.attributes.position, a = A.array, w = p.w; for (let i = 0, j = 0, k = 0; i < a.length; i += 3, j += 4, k++) { const d = w[j] * (Math.sin(t * 0.9 + w[j + 1]) + 0.5 * Math.sin(t * 1.7 + w[j + 1] * 0.6)); a[i] = p.base[i] + w[j + 2] * d; a[i + 2] = p.base[i + 2] + w[j + 3] * d; } A.needsUpdate = true; } } if (ob.ar) ob.ar.quadro(rdt, perto); };
-    ob.larga = function () { if (ob.grp && ob.grp.parent) ob.grp.parent.remove(ob.grp); for (const g of ob.geos) g.dispose(); for (const I of ob.inst.values()) if (I.m) I.m.dispose(); if (ob.ar) ob.ar.larga(); ob.geos = []; ob.fila = []; ob.grp = null; };
+    ob.quadro = function (rdt, perto) { if (perto && ob.panos.length) { const t = performance.now() / 1000; for (const p of ob.panos) { const A = p.g.attributes.position, a = A.array, w = p.w; for (let i = 0, j = 0, k = 0; i < a.length; i += 3, j += 4, k++) { const d = w[j] * (Math.sin(t * 0.9 + w[j + 1]) + 0.5 * Math.sin(t * 1.7 + w[j + 1] * 0.6)); a[i] = p.base[i] + w[j + 2] * d; a[i + 2] = p.base[i + 2] + w[j + 3] * d; } A.needsUpdate = true; } } if (ob.ar) ob.ar.quadro(rdt, perto); for (const v of ob.vivos) v.quadro(rdt, perto); };
+    ob.larga = function () { if (ob.grp && ob.grp.parent) ob.grp.parent.remove(ob.grp); for (const g of ob.geos) g.dispose(); for (const I of ob.inst.values()) if (I.m) I.m.dispose(); if (ob.ar) ob.ar.larga(); for (const v of ob.vivos) v.larga(); ob.vivos = []; ob.geos = []; ob.fila = []; ob.grp = null; };
     return ob;
   };
 
@@ -441,7 +442,7 @@ void main() {
   Sa.owns = (o, it) => { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); return !!(s && s.toma.has(it.id)); };
   const larga = s => { if (!s) return; for (const q of s.portas || []) q.l.nobre = false; s.portas = null; for (const ob of s.obras) ob.larga(); if (s.grp && s.grp.parent) s.grp.parent.remove(s.grp); };
   // (a room's work begun: its recipe run — S told, K given —, nothing made yet)
-  Sa.comeca = function (b, p, m, o) { const S = Sa.sala(b, p, m), ob = Sa.obra(S.povo, S, o); Sa.receita(S.povo, m.fn)(S, ob.K); return ob; };
+  Sa.comeca = function (b, p, m, o) { const S = Sa.sala(b, p, m), ob = Sa.obra(S.povo, S, o); Sa.receita(S.povo, m.fn)(S, ob.K); for (const f of Sa.DEPOIS) f(S, ob.K, ob); return ob; };
   const VIDA = new Map(); // (the insides with noble rooms, by the building: for who waits to look)
   Sa.make = function (o) {
     VIDA.set(o.b.id, o);

@@ -516,7 +516,7 @@
     // (the bowls that burn by a palace's door at night — Fachada3D.flames, D-1285 —: a bed of embers and its tongues, sparks, a thread of
     // smoke, and one light that reaches the front over them)
     embN = 0; for (const q of (G.Fachada3D && G.Fachada3D.flames) || []) { if (n >= MAXF - 12) break; const { x, y, z, lt } = q; n = leito(n, x, y, z, lt, q.seed, t);
-      src.push([13 / (1 + near2(x, z) / 300), q.key, x, y + lt.alto, z, 13, 25, FIRE, 0.12]);
+      src.push([13 / (1 + near2(x, z) / 300), q.key, x, y + lt.alto, z, 5, 28, FIRE, 0.12, 0, 0, 1.25, lt.r]); // (it falls as a wide fire's does: by the square of the way it burnt the near columns yellow and never reached the pediment — L-2601)
       for (let k = every('es' + q.key, 3.2, rdt); k > 0; k--) spawn(PG, { x: x + G.vrr(-0.5, 0.5) * lt.r, y: y + lt.alto * 0.4, z: z + G.vrr(-0.5, 0.5) * lt.r, vx: G.vrr(-0.25, 0.25), vy: G.vrr(1.2, 2.6), vz: G.vrr(-0.25, 0.25), life: G.vrr(0.8, 1.7), s0: 0.07, s1: 0.02, c: [1, 0.68, 0.28], a: 1, sh: 1, drag: 0.5, wob: 1 });
       for (let k = every('ek' + q.key, 0.7, rdt); k > 0; k--) spawn(PA, { x, y: y + lt.alto * 1.1, z, vy: G.vrr(0.9, 1.5), life: G.vrr(2.4, 3.8), s0: 0.25, s1: 1.5, c: [0.55, 0.53, 0.52], a: 0.16, drag: 0.4, fade: 1 }); }
     // (the small flames the others hand over: torches and lanterns in people's hands, the lamps of carts and taverns, the
@@ -692,15 +692,17 @@
     leafT -= dt; if (leafT <= 0) { leafT = 2; leafList(focus); }
     if (leaves.length) for (let k = every('leaf', (1.2 + ws * 5) * Math.min(1, leaves.length / 8), dt); k > 0; k--) { const tr = G.vpick(leaves); const au = G.VR() < 0.25 ? G.VR() * 0.6 : 0;
       spawn(PA, { x: tr[0] + G.vrr(-tr[3], tr[3]), y: tr[1] + G.vrr(-1, 1), z: tr[2] + G.vrr(-tr[3], tr[3]), vx: wx * 0.5, vy: -G.vrr(0.5, 0.9), vz: wz * 0.5, life: G.vrr(5, 8), s0: 0.17, s1: 0.17, c: [G.lerp(tr[4][0], 0.86, au), G.lerp(tr[4][1], 0.56, au), G.lerp(tr[4][2], 0.2, au)], a: 1, sh: 2, drag: 1.2, wob: 1.6 }); }
-    // fireflies over the land on warm, dry nights
+    // fireflies over the land on warm, dry nights (in the open: one born on a lot flew about the throne hall — L-2603)
+    const cheio = (x, y) => { for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if (W.inb(x + a, y + b) && W.blocked((y + b) * G.N + x + a)) return true; return false; };
     const fi = W.idx(G.clamp(Math.floor(focus.X / L), 0, G.N - 1), G.clamp(Math.floor(focus.Z / L), 0, G.N - 1));
-    if (night > 0.6 && !(w.rain > 0.1) && S.temp && S.temp[fi] / 255 > 0.36) for (let k = every('ff', 3.4, dt); k > 0; k--) { const X = focus.X + G.vrr(-14, 14), Z = focus.Z + G.vrr(-14, 14); const x = Math.floor(X / L), y = Math.floor(Z / L); if (!W.inb(x, y) || S.type[y * G.N + x] <= G.T.RIVER) continue;
+    if (night > 0.6 && !(w.rain > 0.1) && S.temp && S.temp[fi] / 255 > 0.36) for (let k = every('ff', 3.4, dt); k > 0; k--) { const X = focus.X + G.vrr(-14, 14), Z = focus.Z + G.vrr(-14, 14); const x = Math.floor(X / L), y = Math.floor(Z / L); if (!W.inb(x, y) || S.type[y * G.N + x] <= G.T.RIVER || cheio(x, y)) continue;
       spawn(PG, { x: X, y: W.hAt(X / L, Z / L) * H + G.vrr(0.4, 1.8), z: Z, vx: G.vrr(-0.3, 0.3), vy: G.vrr(-0.08, 0.08), vz: G.vrr(-0.3, 0.3), life: G.vrr(6, 10), s0: 0.13, s1: 0.13, c: [0.78, 1, 0.38], a: 1, sh: 1, wob: 0.8, fade: 1 }); }
     // (the rain clouds of the world are the sky's: ceu3d.js draws each where the world has it, as a cloud with its curtain of rain — 21d)
     // rain: drops striking the ground, rings on the water (snow falls soft: nothing)
     const rain = Math.max(w.rain || 0, G.Nature && G.Nature.rainAt ? G.Nature.rainAt(focus.X / L, focus.Z / L) : 0);
     if (rain > 0.15 && snowAt(fi) < 0.3) for (let k = every('rn', rain * 60, dt); k > 0; k--) { const X = focus.X + G.vrr(-14, 14), Z = focus.Z + G.vrr(-14, 14); const x = Math.floor(X / L), y = Math.floor(Z / L); if (!W.inb(x, y)) continue; const i = y * G.N + x;
       if (S.type[i] <= G.T.RIVER) ripple(X, (S.type[i] === G.T.RIVER ? S.wl[i] : G.SEA) * H + 0.06, Z, 0.8);
+      else if (W.blocked(i)) continue; // (no drop strikes the ground under a building)
       else spawn(PA, { x: X, y: W.hAt(X / L, Z / L) * H + 0.05, z: Z, vy: 0.8, life: 0.25, s0: 0.12, s1: 0.03, c: [0.85, 0.9, 0.95], a: 0.7, sh: 1, grav: 6 }); }
   }
 
