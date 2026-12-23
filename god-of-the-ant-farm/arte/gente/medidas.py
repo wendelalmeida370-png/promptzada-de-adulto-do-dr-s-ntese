@@ -1,5 +1,6 @@
 # medidas: a head measured as an anthropometrist would, on the solid itself (without hair): every landmark found on the skin, never read from
-# the numbers that made it — but the red of the lips, whose border is a line drawn. The means of the adult are the contract's; he is then aged.
+# the numbers that made it — but these four, which are: the pupils' distance, the globe's radius, the iris, and the red of the lips, whose
+# border is a line drawn. The neck's lean is taken where it is bare (125 to 152 mm under the eyes). The means of the adult are the contract's; he is then aged.
 #   python arte/gente/medidas.py            the table: wanted, measured, how far
 import math, sys
 import numpy as np
