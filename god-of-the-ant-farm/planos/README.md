@@ -40,6 +40,8 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 
 **A direção de arte está decidida** (o dono, 23/12/2026, vendo o filme dos seis palácios: «Essa é a direção de arte que eu quero. Essa é a
 direção do projeto»): a arte dos palácios é a medida de tudo o que vem — `../arte/BIBLIA.md` §1, o ponto 8; D-1217.
+**E tudo condiz com o lugar** (o dono, no mesmo dia): a qualidade é a mesma em todo prédio, o luxo não — o casebre é de casebre, o porto pobre é
+de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores-3.md`](interiores-3.md) §4.4; D-1226.
 
 ## Os arquivos
 

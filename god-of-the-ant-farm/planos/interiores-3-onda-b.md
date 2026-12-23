@@ -383,6 +383,21 @@ tecido; casa própria há 30 dias ou mais. Nenhum ponto, degrau 0; um, degrau 1;
 Medido nos dois mundos: **48, 24 e 28 em cada 100** casas na metrópole; **44, 39 e 17** na megalópole. O `G.Atmos.rich` de uma casa passa a ler
 este degrau, e nada mais: uma verdade só para a parede, os móveis e as coisas.
 
+### 3.5b A rua e a cidade também contam (a régua do lugar, D-1226: `interiores-3.md` §4.4)
+
+A bolsa da família decide o que ela tem; a rua e a cidade decidem o resto, e nada disso é novo no mundo — só não se via:
+- **A rua** (`G.Urban.is(q, …)`, que está no save): no bairro rico, a cal inteira, a porta com ferragem, o vaso; no pobre e no que está em
+  decadência, a cal comida até meia altura, a escora, a tábua que falta. É o degrau do cuidado (`G.Atmos.wear`), que passa a mandar também na
+  fachada, na porta e no batente, não só na sujeira.
+- **A cidade** (`G.Origem.matOK`, `O.had`, a olaria de pé): onde há olaria, a casa remediada e a rica mostram o tijolo que a obra levou
+  (`b.brick`: os cunhais, o arco da porta, a base da parede, o fogão), e o barro nu fica para quem não o pôde pagar; onde há tear, a cortina
+  no lugar da esteira na porta de dentro; onde há couro, a dobradiça; onde há bronze, a panela. Sem a fonte, a peça é a de barro, palha ou pau.
+- **A bolsa 0 continua a medida da beleza** (§2.1): nenhuma casa desta onda leva ouro, mosaico, relevo de oficina nem parede de pintor. Se
+  uma foto de casa pobre lembrar um salão, está errada.
+- **A prova:** na `qa/casa-retrato.js`, a parte **r8 — as duas cidades**: a mesma planta e a mesma família nas duas ruas (a mais rica e a mais
+  pobre da metrópole) e em duas cidades (com e sem olaria e tear); em cada foto, todo material desenhado está no `O.had` daquela cidade.
+  Dona: a B4 (as paredes, a porta, o tijolo que se vê), com a B6 (a regra pura).
+
 ### 3.6 Três retratos, para afinar o ouvido
 
 - **O pescador viúvo, romano, seis e meia da manhã:** a rede aberta na parede; duas tigelas usadas e, no banco, um pano sem cor; peixe a
