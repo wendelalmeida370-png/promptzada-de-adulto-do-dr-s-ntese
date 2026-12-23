@@ -175,6 +175,17 @@ def serpe(T, pts, l=.026, cor=COR['amarelo'], enche='perola', k=.15, vira=False,
     P = f.suave(pts, 300); d = P[-1] - P[-8]; T.fio(P, np.concatenate([[ponta, l * .55, l * .8], np.full(8, l), [l * .9]]), cor, enche, liso=False); T.cabeca(*P[-1], math.atan2(d[1], d[0]) if ang is None else ang, k, vira, boca=boca, lingua=False, orelha=True); return T
 
 
+def corrente(T, x, y0, y1, amp, voltas, l=.02, cores=(COR['azul'], COR['amarelo']), enche=('perola', 'risca'), cabecas=.12, anel=True):
+    """Two serpents climbing one round the other from y0 to y1, voltas half turns, their heads apart at the top; anel: a ring held in every loop."""
+    n = max(3, int(voltas * 8)); u_ = np.linspace(0, 1, n * 4); L = y1 - y0
+    for s, c, e in ((1, cores[0], enche[0]), (-1, cores[1], enche[1])):
+        q = np.stack([x + s * amp * np.sin(u_ * math.pi * voltas) * passo(-.02, .06, u_), y0 + u_ * L], 1); q[:, 1] += .16 * L / voltas * np.sin(u_ * TAU * voltas) * .35
+        serpe(T, q, l, c, e, cabecas, vira=(s * math.cos(math.pi * voltas)) > 0) if cabecas else T.fio(q, l, c, e, liso=False)
+    if anel:
+        for i in range(int(voltas)): yc = y0 + (i + .5) / voltas * L; a = np.linspace(0, TAU, 40, endpoint=False); r = min(amp * .95, .30 * L / voltas); T.fio(np.stack([x + r * 1.05 * np.cos(a), yc + r * .80 * np.sin(a)], 1), l * .42, None, 'quilha', fecha=True)
+    return T
+
+
 def gavinha(T, pts, l=.012, folha_=1.6, nivel=None):
     """A tendril: thin, swelling to a lobe at its curled end."""
     return T.fio(pts, np.array([l * .8, l, l, l * .9, l * .9, l * folha_, l * .4]), None, 'quilha', nivel=nivel)
