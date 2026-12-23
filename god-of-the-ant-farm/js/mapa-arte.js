@@ -110,9 +110,11 @@
     const D = R.D, cidade = D.escala === 'cidade', S = E[D.povo] || E.classico, h = w * R.alto, u = w / 1024, { gw, gh } = D; const passos = []; const BW = (S.barro ? 0 : 0.034) * w, M = margem(S.barro, cidade, w); // (the border's width, the margin with it)
     const base = D.base || S.base || 'couro', tabua = base === 'madeira', couro = base === 'couro' || base === 'barro' || tabua; const rf = (tabua ? ['#c9965c', '#b17c45', '#6a4120'] : S.folha).map(rgb), rm = rgb(S.mar), rmf = rgb(S.marFundo), rt = rgb(S.terra), rc = rgb(S.campo), ra = rgb(S.alto);
     // (the map lies inside its border: past it, the bare support)
-    const quadro = f => () => Mp.dentro(cx, D.povo, D.escala, w, h, f); const F = f => passos.push((S.barro && !cidade) || !solto.dentro ? f : quadro(f)), solto = { dentro: 0 }; if (so === 'anos') { if (S.barro && !cidade) barro(cx, R, w, h, u, S, F, null, campo, so); else anos(); return corre(passos); }
+    const quadro = f => () => Mp.dentro(cx, D.povo, D.escala, w, h, f); const F = f => passos.push((S.barro && !cidade) || !solto.dentro ? f : quadro(f)), solto = { dentro: 0 };
     const naTerra = f => { cx.save(); cx.beginPath(); for (const p of R.costa) trilha(cx, p, w); cx.clip('evenodd'); f(); cx.restore(); };
     const campo = (gw, gh, f, poe) => { const d = new Uint8ClampedArray(gw * gh * 4), T = gw > 200 ? 5 : 16; for (let j0 = 0; j0 < gh; j0 += T) passos.push(() => { for (let j = j0, k = j0 * gw * 4; j < Math.min(gh, j0 + T); j++) for (let i = 0; i < gw; i++, k += 4) { const c = f(i, j, j * gw + i); d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = c[3] * 255; } }); F(() => (poe ? poe(() => deita(cx, gw, gh, w, h, d)) : deita(cx, gw, gh, w, h, d))); };
+    // (only what comes over all: the years)
+    if (so === 'anos') { if (S.barro && !cidade) barro(cx, R, w, h, u, S, F, null, campo, so); else anos(); return corre(passos); }
     // the support: its colour, its clouds, darker by the edge
     campo(128, Math.round(128 * R.alto), (i, j) => { const x = i / 127, y = j / (128 * R.alto - 1); const b = Math.min(x, 1 - x, y * R.alto, (1 - y) * R.alto) * 1.2; const n = nuvem(x * 7, y * 5, 31); const e = passo(0.16, 0, b + (n - 0.5) * 0.08); const k = clamp(n * 0.62 + e * 0.35, 0, 1); const c = [0, 1, 2].map(z => mix(mix(rf[0][z], rf[1][z], k), rf[2][z], e * e * (couro ? 0.75 : 0.34))); return [c[0], c[1], c[2], 1]; });
     F(() => { // (its grain)

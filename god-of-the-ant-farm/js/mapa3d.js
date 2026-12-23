@@ -32,7 +32,8 @@
   // a frame for them; asked at once, all of them
   Mp.suporte = Ma.suporte; Mp.leia = Ma.leia; Mp.risque = Ma.risque; Mp.marcos = Ma.marcos; Mp.dados = (fid, asp) => Ma.tudo(Ma.leia(fid, asp)); Mp.risca = D => Ma.tudo(Ma.risque(D)); const leia = Ma.leia, risque = Ma.risque;
   // (what is known has changed: the towns, the lands, the ground — not the pieces, which move by themselves)
-  Mp.sig = function (fid) { const S = G.S, KN = S.know && S.know[fid]; let s = Mp.suporte(fid) + (S.typeVer || 0) + ':'; for (const q of S.settlements.values()) if (Ma.vive(q)) { const o = G.Fac.ofSet(q.id || q); s += q.id + (o ? 'f' + o.id : '') + 't' + (q.tier || 0) + ','; } if (KN) { for (const k in KN.r) s += k + '=' + KN.r[k].s + ';'; s += Object.keys(KN.c || {}).length >> 3; } return s; };
+  // (the houses are on it too, D-1390: every work begun, finished, burning or gone is another sheet; the ways of trade are not painted on it)
+  const PINTA = c => !c.liga; Mp.sig = (fid, asp) => Ma.sig(Ma.reino(fid, asp || 2.05), PINTA);
 
   Mp.passo = passo; Mp.H = H; Mp.mix = mix; Mp.clamp = clamp;
   // the whole sheet at once (the proofs, a picture): cx a 2D context, D the realm's (Mp.dados) or what G.Mapa.le gave of any window — a town's plan —, w its width in points
@@ -104,7 +105,7 @@
   }
   // the painting of a sheet, step by step: yields until its canvas is whole; returns { tela, D, sig }, or null where that people has no map
   function* pinte(fid, asp, w) {
-    const sig = Mp.sig(fid); const D = yield* leia(fid, asp); if (!D) return null; const R = yield* risque(D); yield; let tela = null, cx = null; if (typeof document !== 'undefined' && document.createElement) { tela = document.createElement('canvas'); tela.width = w; tela.height = Math.round(w * R.alto / 4) * 4; cx = tela.getContext('2d'); } if (!cx) return { tela: null, D, sig, alto: R.alto };
+    const sig = Mp.sig(fid, asp); const D = yield* leia(fid, asp); if (!D) return null; const R = yield* risque(D); yield; let tela = null, cx = null; if (typeof document !== 'undefined' && document.createElement) { tela = document.createElement('canvas'); tela.width = w; tela.height = Math.round(w * R.alto / 4) * 4; cx = tela.getContext('2d'); } if (!cx) return { tela: null, D, sig, alto: R.alto };
     const A = Mp.arte(cx, R, w); while (!A.anda()) yield; return { tela, D, sig, alto: R.alto };
   }
   // (how big the sheet is on a table: the top's width less a margin, twice as long as it is wide; the lamps of the council stand at its ends)
@@ -121,7 +122,7 @@
         const nt = Mp.neutro(S.precioso); const gp = pesos(w, d, ob.povo, r.value.D.base, seed); if (gp) { ob.geos.push(gp); const p = new THREE.Mesh(gp, nt || new THREE.MeshBasicMaterial({ vertexColors: true })); p.name = 'mapa:pesos'; p.matrixAutoUpdate = false; if (N.malha) N.malha(p); grp.add(p); ob.custo.chamadas++; ob.custo.tri += gp.index.count / 3; }
         est.pecas = pecas(ob, nt); grp.add(est.pecas.grp); move(); ob.mapa = est; ob.grupo().add(grp); VIVAS.set(b.id, viva = { grp, est, d: Math.min(d, d2) }); }; let viva = null; tools.faz(passo1);
       const move = () => { const D = est.D; if (!D || !est.pecas) return; est.pecas.poe(Mp.marcos(D).map(q => Object.assign({}, q, { x: ((q.x - D.x0) / D.w - 0.5) * w, z: ((q.y - D.y0) / D.h - 0.5) * d }))); };
-      ob.vivos.push({ quadro(rdt, perto) { if (!est.folha || !perto) return; est.t += rdt; est.r += rdt; if (est.t > Mp.OLHA) { est.t = 0; move(); } if (est.gen) { const t0 = performance.now(); let r; do r = est.gen.next(); while (!r.done && performance.now() - t0 < 2); if (r.done) { est.gen = null; if (r.value) veste(r.value); } } else if (est.r > Mp.RELE) { est.r = 0; if (Mp.sig(fid) !== est.sig) est.gen = pinte(fid, asp, W); } },
+      ob.vivos.push({ quadro(rdt, perto) { if (!est.folha || !perto) return; est.t += rdt; est.r += rdt; if (est.t > Mp.OLHA) { est.t = 0; move(); } if (est.gen) { const t0 = performance.now(); let r; do r = est.gen.next(); while (!r.done && performance.now() - t0 < 2); if (r.done) { est.gen = null; if (r.value) veste(r.value); } } else if (est.r > Mp.RELE) { est.r = 0; if (Mp.sig(fid, asp) !== est.sig) est.gen = pinte(fid, asp, W); } },
         larga() { if (viva && VIVAS.get(b.id) === viva) VIVAS.delete(b.id); if (est.pt) est.pt.larga(); if (est.pecas) est.pecas.larga(); est.gen = null; } });
       return true; };
   }
