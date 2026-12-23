@@ -183,7 +183,10 @@
     // (and over the hatch of that slab — the hole a flight comes up through; an open height keeps the slab's, its gallery round it —, the storey over it: its own slab
     // over, or its height — the body on the flight had its head over the slab, and the eye was inside its own pivot)
     const up2 = up && p.levels.filter(q => q.y > up.y + 0.05).sort((a, c) => a.y - c.y)[0];
-    return { b, p, lv: inn.lv, y0, fy: Math.min(y0 + l.y, body.Y), fc: y0 + Math.max(l.y + 1.9, top), ceilUp: up ? y0 + up.y - (up.slab || 0.2) - 0.02 : null, lyMin: y0 + l.y + 1.9,
+    // (the room's own ceiling, as G.Sala3D has it — its storey's height, less a slab over all of it —: a hall two storeys high goes on over the
+    // ceiling the eye keeps under, and its walls with it)
+    let alto = l.h || 2.6; if (rm) { const r = rm.r; for (const q of p.levels) if (q.y > l.y + 0.5 && q.area) for (const a of q.areas || [q.area]) if (a[0] < r[0] + 0.15 && a[1] < r[1] + 0.15 && a[2] > r[2] - 0.15 && a[3] > r[3] - 0.15) alto = Math.min(alto, q.y - (q.slab || 0) - l.y); }
+    return { b, p, alto: rm || !(was && was.b === b) ? y0 + l.y + alto : was.alto, lv: inn.lv, y0, fy: Math.min(y0 + l.y, body.Y), fc: y0 + Math.max(l.y + 1.9, top), ceilUp: up ? y0 + up.y - (up.slab || 0.2) - 0.02 : null, lyMin: y0 + l.y + 1.9,
       upLv: up ? up.lv : null, upTop: up ? (up2 ? y0 + up2.y - (up2.slab || 0.2) - 0.02 : null) : null, upMin: up ? y0 + up.y + 1.9 : null,
       rm: rm ? rm.r : (was && was.b === b ? was.rm : null), box, X0: b.x * L, Z0: b.y * L, X1: (b.x + b.w) * L, Z1: (b.y + b.h) * L };
   }
@@ -412,13 +415,23 @@
   }
   C3.cutBox = () => (cuts.length ? cuts[0] : null); // (the contract's port: the first — the line from the eye to the body —, or null)
   C3.inCut = (X, Y, Z) => cuts.some(c => X > c[0] && Y > c[1] && Z > c[2] && X < c[3] && Y < c[4] && Z < c[5]);
+  // (a noble hall's walls stand a hand out into it — the wainscot, the mouldings, the painted band: up to 12 cm, js/sala3d.js. And with the eye in
+  // a wall's own thickness both its faces turn their backs to it, not drawn at all: what was left of the wall were the reveals of its doorways
+  // and the edges of its mouldings over the cut, planks and gilt hanging in the air — L-2635. There the wall the eye is past goes whole, with
+  // what is on it: from corner to corner — less the hand the side walls' own mouldings stand in — and up to the ceiling. Of the shell only
+  // (casca): the furniture along it stands whole but near the eye — Build3D's weave)
+  C3.CUT_NOBRE = 0.17;
+  const nobre = b => !!(G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(b.id));
+  // (how thick the wall on a side of the body's room is: k 0 the sides across x, 1 across z; f the face to the room, s the way into it; 0: none)
+  function grossura(o, k, f, s) { let t = 0; for (const w of o.p.walls) { if ((w.lv || 0) !== (o.lv || 0) || Math.abs(w.a[k] - w.b[k]) > 0.02 || Math.abs(w.a[k] + s * w.t / 2 - f) > 0.12) continue; const r = o.rm, i = 1 - k; if (Math.max(w.a[i], w.b[i]) < r[i] + 0.1 || Math.min(w.a[i], w.b[i]) > r[i + 2] - 0.1) continue; t = Math.max(t, w.t); } return t; }
   function cutFor(o, P, body, piv) {
     // (up to a little over the eye and the head, never into the ceiling drawn over them — the slab's underside, the roof's: over the
     // body and where the eye came into the room, the box's nearest point)
     const nb = [G.clamp(P.X, o.X0 + o.box[0], o.X0 + o.box[2]), G.clamp(P.Z, o.Z0 + o.box[1], o.Z0 + o.box[3])]; const dc = (X, Z) => ceilAt(o, X, Z) + (o.ceilUp !== null ? 0.02 : 0.3);
-    const out = []; const pad = 0.3; const y0 = o.fy + 0.02, top = Math.min(Math.max(P.Y, piv.Y) + 0.3, Math.min(dc(piv.X, piv.Z), dc(nb[0], nb[1])) - 0.03 + allowV); const lot = [o.X0 - pad, o.Z0 - pad, o.X1 + pad, o.Z1 + pad];
-    // (each box in the lot, and under the ceiling drawn over all of it: its corners' and its middle's)
-    const push = c => { if (out.length >= C3.CUT_MAX) return; c[0] = Math.max(c[0], lot[0]); c[2] = Math.max(c[2], lot[1]); c[3] = Math.min(c[3], lot[2]); c[5] = Math.min(c[5], lot[3]); c[4] = Math.min(c[4], Math.min(dc(c[0], c[2]), dc(c[3], c[2]), dc(c[0], c[5]), dc(c[3], c[5]), dc((c[0] + c[3]) / 2, (c[2] + c[5]) / 2)) - 0.03 + allowV); if (c[0] < c[3] - 0.01 && c[2] < c[5] - 0.01 && c[1] < c[4]) out.push(c); };
+    const out = []; const pad = 0.3; const y0 = o.fy + 0.035, top = Math.min(Math.max(P.Y, piv.Y) + 0.3, Math.min(dc(piv.X, piv.Z), dc(nb[0], nb[1])) - 0.03 + allowV); const lot = [o.X0 - pad, o.Z0 - pad, o.X1 + pad, o.Z1 + pad];
+    // (each box from over the boards of a doorway — its threshold's top is 3 cm up: cut at that very height it was half there, a noise of dots —,
+    // in the lot, and under the ceiling drawn over all of it: its corners' and its middle's; a noble wall's, its own room's)
+    const push = c => { if (out.length >= C3.CUT_MAX) return; c[0] = Math.max(c[0], lot[0]); c[2] = Math.max(c[2], lot[1]); c[3] = Math.min(c[3], lot[2]); c[5] = Math.min(c[5], lot[3]); if (!c.casca) c[4] = Math.min(c[4], Math.min(dc(c[0], c[2]), dc(c[3], c[2]), dc(c[0], c[5]), dc(c[3], c[5]), dc((c[0] + c[3]) / 2, (c[2] + c[5]) / 2)) - 0.03 + allowV); if (c[0] < c[3] - 0.01 && c[2] < c[5] - 0.01 && c[1] < c[4]) out.push(c); };
     // (a rectangle's sides that face the eye — the eye past its inner face —: a slab from the wall's outer face — out — to a hair
     // inside the inner one; along the side, only so far each way of the eye (sp: C3.CUT_SPAN) — the shell's wall cut whole
     // along a side the eye grazed showed the street beside a body walked along it)
@@ -428,7 +441,13 @@
       if (P.X > X1 - ins) push([X1 - ins - 0.04, y0, za, X1 + outw, top, zb]);
       if (P.Z < Z0 + ins) push([xa, y0, Z0 - outw, xb, top, Z0 + ins + 0.04]);
       if (P.Z > Z1 - ins) push([xa, y0, Z1 - ins - 0.04, xb, top, Z1 + outw]); };
-    if (o.rm) sides(o.rm, 0, 0.6, C3.CUT_SPAN);
+    if (o.rm && !nobre(o.b)) sides(o.rm, 0, 0.6, C3.CUT_SPAN);
+    else if (o.rm) { const r = o.rm, O = [o.X0, o.Z0], E = [P.X, P.Z], g = C3.CUT_NOBRE, sp = C3.CUT_SPAN;
+      for (const [k, i, s] of [[0, 0, 1], [0, 2, -1], [1, 1, 1], [1, 3, -1]]) { const f = O[k] + r[i]; if ((f - E[k]) * s <= 0) continue; // (the eye past this wall's face)
+        // (along it: past the corner only with the eye past the wall beside it too)
+        const j = 1 - k, u0 = O[j] + r[j], u1 = O[j] + r[j + 2], t = grossura(o, k, r[i], s); let a = E[j] < u0 ? u0 - 0.7 : u0 + g, b = E[j] > u1 ? u1 + 0.7 : u1 - g; const c = [0, y0, 0, 0, top, 0];
+        if (t > 0) { c.casca = 1; c[4] = o.alto - 0.03; } else { a = Math.max(a, E[j] - sp); b = Math.min(b, E[j] + sp); }
+        const d = f - s * (t > 0 ? t + g : 0.6), e = f + s * g; c[k * 2] = Math.min(d, e); c[k * 2 + 3] = Math.max(d, e); c[j * 2] = a; c[j * 2 + 3] = b; push(c); } }
     // (the line from the eye to the body: one box, or two hugging it when it runs aslant — kept inside a wall of the shell that neither
     // the eye nor the body stands past (the one past it is the slab's below, round the eye; the body's, its door's): the box of a line
     // run near a wall cut it metres away from the eye, and the street was seen beside the body)
@@ -446,7 +465,7 @@
       const sp = C3.CUT_SPAN; if (ax) { const s = Math.sign(P.X - cx); push([s > 0 ? cx + r * 0.35 : cx - r - 40, y0, Math.max(cz - r - 0.6, P.Z - sp), s > 0 ? cx + r + 40 : cx - r * 0.35, top, Math.min(cz + r + 0.6, P.Z + sp)]); }
       else { const s = Math.sign(P.Z - cz); push([Math.max(cx - r - 0.6, P.X - sp), y0, s > 0 ? cz + r * 0.35 : cz - r - 40, Math.min(cx + r + 0.6, P.X + sp), top, s > 0 ? cz + r + 40 : cz - r * 0.35]); } } }
     else if (sh.r) sides(sh.r, sh.t || 0.3, 40, C3.CUT_SPAN); // (out to the lot's edge, the eaves': what hangs on the cut wall goes with it — a tavern's sign, L-1867)
-    return out;
+    return out.some(c => c.casca) ? out.sort((a, c) => (a.casca || 0) - (c.casca || 0)) : out; // (the noble walls last: Build3D's weave counts the ones before them)
   }
   // the body in a weave of holes when the eye comes this near its head — a stair, a loft, a gap —: 0 whole, 1 the most (the people's
   // drawing reads it: People3D, the body's own line)

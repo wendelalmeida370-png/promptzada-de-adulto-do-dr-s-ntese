@@ -626,7 +626,7 @@ seis ofícios do saber, aprovados pelo dono** (20/11/2026; cada um terá o seu d
 **Os ramos e os títulos** (não aguentam horas sozinhos, mas vivem dentro dos ofícios):
 - **o matemático** — o sábio dos números: **ramo do engenheiro e do astrônomo**, com «o teorema de {nome}» como título (a matemática
   pura, sozinha, é difícil de fazer divertida no corpo; dentro da medida, do céu e da obra, é ótima);
-- **o cartógrafo** — ramo do naturalista e do navegador (o mapa do povo);
+- **o cartógrafo** — ramo do naturalista e do navegador (o mapa do povo: a folha já se pinta de dados que se guardam, pronta para ele — [`mapa.md`](mapa.md));
 - **o inventor** — **título de qualquer um** que fizer um achado, de qualquer ofício;
 - **o mestre-escola** e **o tradutor** — dentro do escriba;
 - **o curandeiro** continua o curador do povo (as ervas, a parteira, o barbeiro); **o médico** é o ofício fundo da cura.

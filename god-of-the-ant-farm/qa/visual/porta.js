@@ -228,11 +228,13 @@ function throughGates(x0, y0, pts) {
     if (path2) for (const w of throughGates(v.x, v.y, path2)) walkTo(w[0] * TL, w[1] * TL, legFrames(w[0] * TL, w[1] * TL, 300));
     walkTo(sx, sz, legFrames(sx, sz, 200));
     const pp = I.list.find(qq => qq.id === 'portaPlanta'); const t2 = (pp.find(I.ctx()) || []).find(t => t.b === q && t.d.id === pq.entrance.door);
+    // (one of the house walking in or out by it has it open while he passes, the lock on — D-766 —: the offer is asked, and the state read below,
+    // once nobody passes; asked with one in the doorway it was «Fechar a porta» — T-2062, T-2503)
+    const passa = () => { for (let k = 0; k < 300 && [...S.villagers.values()].some(o => o.inside === q.id && In.passage(o)); k++) frame(); }; passa();
     if (t2) { st.yaw = Math.atan2(t2.Z - st.Z, t2.X - st.X); IN.camYaw = st.yaw; still(2); }
     const r = I.best(); const x0 = st.X, z0 = st.Z; said.length = 0;
     const ran = r && r.id === 'portaPlanta' && /Bater/.test(r.label) ? I.run(r) : null; for (let k = 0; k < 240 && G.Avatar.busy(); k++) frame(); for (let k = 0; k < 4; k++) frame();
-    // (one of the house walking in or out by it has it open while he passes, the lock on — D-766: read once nobody passes, T-2062)
-    const dd = t2 ? Math.hypot(t2.X - st.X, t2.Z - st.Z) : 9; for (let k = 0; k < 300 && [...S.villagers.values()].some(o => o.inside === q.id && In.passage(o)); k++) frame(); const s2 = In.doorState(q, pq.entrance.door).state;
+    const dd = t2 ? Math.hypot(t2.X - st.X, t2.Z - st.Z) : 9; passa(); const s2 = In.doorState(q, pq.entrance.door).state;
     ok('5. a porta trancada de outra casa, da soleira: «Bater à porta» — o corpo dá o passo até ela e bate; ela fica trancada', !!ran && dd <= 1.0 && said.some(t => /bate à porta/.test(t)) && s2 === 'trancada' && !v.inside,
       `${q.type}#${q.id}: «${r ? r.label : 'nada'}» a ${Math.hypot(x0 - (t2 ? t2.X : x0), z0 - (t2 ? t2.Z : z0)).toFixed(2)} m; depois a ${dd.toFixed(2)} m, «${said.join(' / ') || '-'}»; a porta ${s2}`);
     god(() => { In.useDoor(q, pq.entrance.door, 'destrancar', owner); }); backRun();
