@@ -87,7 +87,9 @@
     q.asp = () => F.w / F.d; const lado = (x, y) => [((x - J().x0) / J().w - 0.5) * F.w, ((y - J().y0) / J().h - 0.5) * F.d]; const casa = (a, c) => [J().x0 + (a / F.w + 0.5) * J().w, J().y0 + (c / F.d + 0.5) * J().h]; const pt = (a, y, c) => [F.c[0] + F.ex[0] * a + F.ez[0] * c, F.c[1] + y, F.c[2] + F.ex[2] * a + F.ez[2] * c];
     q.pronta = () => !!P; q.pontas = () => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(k => q.tela(J().x0 + (k[0] + 1) / 2 * J().w, J().y0 + (k[1] + 1) / 2 * J().h));
     // (the eye has come: from where it stands — the last place of its way — the view is taken)
-    q.chega = function (Q) { const E = Q.E[Q.E.length - 1], A = Q.A[Q.A.length - 1], de = e => [(e[0] - F.c[0]) * F.ex[0] + (e[2] - F.c[2]) * F.ex[2], e[1] - F.c[1], (e[0] - F.c[0]) * F.ez[0] + (e[2] - F.c[2]) * F.ez[2]], e = de(E), a = de(A); P = { h: e[1], k: (e[2] - a[2]) / e[1], f: Q.F[Q.F.length - 1][0] }; const c = casa(a[0], a[2]); M.V = { x: c[0], y: c[1], z: 1 }; M.A = { x: c[0], y: c[1], z: 1 }; M.casa0 = [c[0], c[1]]; };
+    q.chega = function (Q) { const E = Q.E[Q.E.length - 1], A = Q.A[Q.A.length - 1], de = e => [(e[0] - F.c[0]) * F.ex[0] + (e[2] - F.c[2]) * F.ex[2], e[1] - F.c[1], (e[0] - F.c[0]) * F.ez[0] + (e[2] - F.c[2]) * F.ez[2]], e = de(E), a = de(A); P = { h: e[1], k: (e[2] - a[2]) / e[1], f: Q.F[Q.F.length - 1][0] }; const c = casa(a[0], a[2]); M.V = { x: c[0], y: c[1], z: 1 }; M.A = { x: c[0], y: c[1], z: 1 }; M.casa0 = [c[0], c[1]];
+      // (a phone held upright has the sheet in a third of its height: the eye goes on down, to the capital)
+      if (W() < H() * 0.8) { const s = F.cap ? casa(F.cap[0], F.cap[1]) : c; M.A = { x: s[0], y: s[1], z: 1.7 }; prende(M.A); } };
     q.pose = function (c) { cam = c; F = Mp().folha(b) || F; const h = P.h / M.V.z, [a, z] = lado(M.V.x, M.V.y); const e = pt(a, h, z + h * P.k), o = pt(a, 0, z); c.position.set(e[0], e[1], e[2]); c.fov = P.f; c.near = 0.05; c.far = 1600; c.updateProjectionMatrix(); c.lookAt(o[0], o[1], o[2]); c.updateMatrixWorld(true); };
     q.e = z => (P ? H() * z / (2 * P.h * Math.hypot(1, P.k) * Math.tan(P.f * Math.PI / 360)) * F.w / J().w : 5); q.zmax = () => (P ? clamp(3.2 * Mp().LARGO[clamp(G.Nobre3D ? G.Nobre3D.nivel() || 1 : 1, 1, 3)] / J().w / q.e(1), 1.5, P.h / 0.27) : 1);
     q.vista = () => { const e = q.e(M.V.z); return [W() / 2 / e, H() / 2 / e]; };
@@ -114,7 +116,7 @@
   // to another sheet: the plan of a town (set), or the realm (0)
   function leva(set, como) {
     const asp = M.sup.asp(), J = set ? Ma.cidade(set, asp, M.fid) : Ma.reino(M.fid, asp); if (!J) return false; para(); const ant = M.J, c = set ? G.S.settlements.get(set) : null; if (ant && !set && M.set) M.volta = M.set; M.set = set || 0; M.J = J; M.L = null; M.nomes = []; M.vistos.clear(); M.sel = null; M.volta = 0;
-    const no = M.casa0 && M.sup.tipo === 'mesa' && !ant ? M.casa0 : [J.x0 + J.w / 2, J.y0 + J.h / 2]; if (M.sup.tipo === 'mesa' && ant) no[1] = J.y0 + J.h * 0.48; M.V = { x: no[0], y: no[1], z: como === 'perto' ? 1.12 : 1 }; M.A = { x: no[0], y: no[1], z: 1 }; prende(M.A); if (M.sup.tipo === 'mesa') prende(M.V);
+    const no = M.casa0 && M.sup.tipo === 'mesa' && !ant ? M.casa0 : [J.x0 + J.w / 2, J.y0 + J.h / 2]; if (M.sup.tipo === 'mesa' && ant) no[1] = J.y0 + J.h * 0.48; M.V = { x: no[0], y: no[1], z: como === 'perto' ? 1.12 : 1 }; M.A = { x: no[0], y: no[1], z: 1 }; if (c && M.sup.tipo === 'mesa' && (innerWidth || 1280) < (innerHeight || 720) * 0.8) { M.A.x = c.cx; M.A.y = c.cy; M.A.z = 1.7; } prende(M.A); if (M.sup.tipo === 'mesa') prende(M.V);
     const pr = !set && M.sup.tipo === 'mesa' && Mp().leitura ? Mp().leitura(M.b) : null; M.gen = pr ? (function* () { M.J = pr.J; return pr.L; })() : Ma.lendo(J); if (c && G.Audio && como) G.Audio.play('click'); ficha(); barras(); M.sujo = 1; return true;
   }
   U.vai = set => (M ? leva(set, set ? 'perto' : 'longe') : false);

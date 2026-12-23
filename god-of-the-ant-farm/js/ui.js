@@ -516,7 +516,7 @@
     const S = G.S;
     let html = '';
     // (a town's, or a quarter's: the plan of the town at a touch — js/mapa-ui.js)
-    if (G.Urban && G.Urban.owns(o)) html = G.Urban.inspectorHTML(o, esc).replace('<div class="btns"><button data-act="urbgo">', `<div class="btns"><button data-act="mapa" class="insp-mapa">${ICON.map} O mapa</button><button data-act="urbgo">`);
+    if (G.Urban && G.Urban.owns(o)) html = G.Urban.inspectorHTML(o, esc).replace('<div class="food-chain">', `<div class="btns insp-mapa"><button data-act="mapa">${ICON.map} O mapa</button></div><div class="food-chain">`);
     else if (G.Caves && G.Caves.owns(o)) html = G.Caves.inspectorHTML(o);
     else if (G.Sea && G.Sea.owns(o)) html = G.Sea.inspectorHTML(o);
     else if (o.type && G.BDEF[o.type]) html = buildingHTML(o);
