@@ -460,7 +460,8 @@ void main() {
   // (every door of a dressed building has its people's leaves, the doors of its rooms with no recipe too, from the first frames of its open
   // inside: a wide opening two of the great ones — the outside's —, any other one of the inner ones; a cell's grille stays as it is)
   Sa.LARGA = 1.5; // (metres)
-  Sa.folhaDe = function (povo, w) { const N = G.Nobre3D, tem = k => (N.modelo(povo, k) ? k : null), duas = w > Sa.LARGA; const nome = duas ? tem('porta-folha') || tem('folha-dentro') : tem('folha-dentro') || tem('porta-folha'); return nome ? { nome, duas } : null; };
+  Sa.PORTAO = 3; // (wider than this, the people's `portao-folha` where they carved one: a gate's leaf is no taller than broad, and the great door's, stretched to it, had its suns drawn into eggs — L-2561)
+  Sa.folhaDe = function (povo, w) { const N = G.Nobre3D, tem = k => (N.modelo(povo, k) ? k : null), duas = w > Sa.LARGA; const nome = duas ? (w > Sa.PORTAO && tem('portao-folha')) || tem('porta-folha') || tem('folha-dentro') : tem('folha-dentro') || tem('porta-folha'); return nome ? { nome, duas } : null; };
   // (a set of its own, one work with nothing but doors; whole, it is hung at once and the one before goes)
   function fazPortas(o, sig, luz) {
     if (!o.folhasN || o.folhasN.sig !== sig) { larga(o.folhasN); const povo = Sa.povoDe(o.b), S = { povo, lados: {}, itens: [], colunas: [], yaw: 0, o: [0, 0, 0], precioso: G.Nobre3D.materia(o.b).precioso }; const ob = Sa.obra(povo, S, luz), grp = new (TR().Group)(); grp.name = 'portas'; o.folhasN = { sig, obras: [ob], grp };
