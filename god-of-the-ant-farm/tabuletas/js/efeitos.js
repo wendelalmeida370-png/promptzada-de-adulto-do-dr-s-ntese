@@ -139,6 +139,8 @@ void main() {
   float col = mod(id, 8.), lin = floor(id / 8.);
   vUv = (vec2(col, lin) + vec2(q.x + .5, .5 - q.y)) / vec2(8., 4.);
   gl_Position = projectionMatrix * mv;
+  vec4 fr = projectionMatrix * vec4(mv.xy, mv.z + tam * (a3.z < -.5 ? .1 : .6), 1.);
+  gl_Position.z = fr.z / fr.w * gl_Position.w;
 }
 `;
   const SF_G = `
@@ -492,7 +494,9 @@ void main() {
           if (n >= MAXC || c.alfa <= .002) continue; let X = c.x, Y = c.y, cx = c.larg, cy = c.alto * c.larg;
           if (!X) { X = cam.lado; Y = cam.cima; if (c.de_pe) { Y = CIMA; X = cam.lado; } if (c.eixo) { ex.copy(c.eixo).normalize(); X = ey.crossVectors(ex, cam.frente).normalize(); Y = ex; } }
           let xx = X.x, xy = X.y, xz = X.z, yx = Y.x, yy = Y.y, yz = Y.z; if (c.rot) { const a = Math.cos(c.rot), b = Math.sin(c.rot); const tx = xx * a + yx * b, ty = xy * a + yy * b, tz = xz * a + yz * b; yx = -xx * b + yx * a; yy = -xy * b + yy * a; yz = -xz * b + yz * a; xx = tx; xy = ty; xz = tz; }
-          const a = n * 3, b = n * 4; let px = c.p.x, py = c.p.y, pz = c.p.z; if (c.perto) { px += cam.frente.x * c.perto; py += cam.frente.y * c.perto; pz += cam.frente.z * c.perto; } if (c.pe) { px += yx * cy; py += yy * cy; pz += yz * cy; }
+          const a = n * 3, b = n * 4; let px = c.p.x, py = c.p.y, pz = c.p.z;
+          if (!c.x && !c.pe && !marca) { const q = T.Cena && T.Cena.camera && T.Cena.camera.position; if (q) { const dx = px - q.x, dy = py - q.y, dz = pz - q.z, e = 1 - Math.min(.4, Math.max(cx, cy) * .45 / Math.hypot(dx, dy, dz)); px = q.x + dx * e; py = q.y + dy * e; pz = q.z + dz * e; cx *= e; cy *= e; } }   // (vem para perto do olho sem mudar na tela: a mesa não o corta)
+          if (c.perto) { px += cam.frente.x * c.perto; py += cam.frente.y * c.perto; pz += cam.frente.z * c.perto; } if (c.pe) { px += yx * cy; py += yy * cy; pz += yz * cy; }
           d.cP[a] = px; d.cP[a + 1] = py; d.cP[a + 2] = pz; d.cX[a] = xx * cx; d.cX[a + 1] = xy * cx; d.cX[a + 2] = xz * cx; d.cY[a] = yx * cy; d.cY[a + 1] = yy * cy; d.cY[a + 2] = yz * cy;
           d.cK[b] = c.t; d.cK[b + 1] = c.k; d.cK[b + 2] = c.sem; d.cK[b + 3] = c.soma; const e = c.e; d.cE[b] = e[0] || 0; d.cE[b + 1] = e[1] || 0; d.cE[b + 2] = e[2] || 0; d.cE[b + 3] = e[3] || 0;
           const q1 = c.c1, q2 = c.c2; d.c1[b] = q1.r * c.luz; d.c1[b + 1] = q1.g * c.luz; d.c1[b + 2] = q1.b * c.luz; d.c1[b + 3] = c.alfa; d.c2[b] = q2.r * c.luz; d.c2[b + 1] = q2.g * c.luz; d.c2[b + 2] = q2.b * c.luz; d.c2[b + 3] = 1; n++;
@@ -670,7 +674,7 @@ void main() {
     poe(m) { this.objs.push(m); grupo.add(m); return m; }
     // um cartão que nasce, cresce e some sozinho: larg [de, a], alfa o alto dela
     luzinha(t, dura, tipo, o) { this.em(t, () => { const q = Object.assign({}, o), l = q.larg || 1, a = q.alfa == null ? 1 : q.alfa; if (Array.isArray(l)) q.larg = l[0]; const c = this.cartao(tipo, q); const at = q.ataque == null ? .15 : q.ataque; this.vai(t, t + dura, k => { if (Array.isArray(l)) c.larg = mix(l[0], l[1], 1 - Math.pow(1 - k, 3)); c.alfa = a * (k < at ? k / at : lisa(0, 1, (1 - k) / (1 - at))); c.k = k; if (q.move) q.move(c, k); if (k >= 1) c.morto = 1; }); }); return this; }
-    anel(t, p, o) { o = Object.assign({ dura: .5, larg: 1.2, cor: this.luz, luz: 1.4, grosso: .05, x: EX, y: EMZ, irreg: .06, alfa: 1, tipo: 'anel' }, o); this.em(t, () => { const c = this.cartao('anel', { p, x: o.olho ? null : o.x, y: o.olho ? null : o.y, larg: o.larg, c1: o.cor, c2: o.c2 || BR[0], luz: o.luz, soma: o.soma == null ? 1 : o.soma, e: [0, o.grosso, o.irreg, 0] }); this.vai(t, t + o.dura, k => { const q = 1 - Math.pow(1 - k, 3); c.e[0] = q; c.e[1] = o.grosso * (1 + q); c.alfa = o.alfa * (1 - k) * (1 - k * .3); if (k >= 1) c.morto = 1; }); }); return this; }
+    anel(t, p, o) { o = Object.assign({ dura: .5, larg: 1.2, cor: this.luz, luz: 1.4, grosso: .036, x: EX, y: EMZ, irreg: .06, alfa: 1, tipo: 'anel' }, o); this.em(t, () => { const c = this.cartao('anel', { p, x: o.olho ? null : o.x, y: o.olho ? null : o.y, larg: o.larg, c1: o.cor, c2: o.c2 || BR[0], luz: o.luz, soma: o.soma == null ? 1 : o.soma, e: [0, o.grosso, o.irreg, 0] }); this.vai(t, t + o.dura, k => { const q = 1 - Math.pow(1 - k, 3); c.e[0] = q; c.e[1] = o.grosso * (1 + q); c.alfa = o.alfa * (1 - k) * (1 - k * .3); if (k >= 1) c.morto = 1; }); }); return this; }
     // o raio: anda aos saltos, com galhos, e bate de novo umas vezes
     raio(t, de, ate, o) {
       o = Object.assign({ dura: .34, vezes: this.calmo ? 1 : 4, larg: .16, cor: this.luz, luz: 2.2, galhos: 5, torto: .16, segue: 0 }, o); this.em(t, () => {
@@ -685,7 +689,7 @@ void main() {
     // o pó de ouro que voa por uma curva e chega contado: cada chegada chama cai(i)
     voa(de, ate, n, o) { o = Object.assign({ vida: [.5, .8], alto: .6, cor: [c3('#fff2c0', 1.6), c3('#ffc24a', 1.5), c3('#ffb02e', 1.2)], t: [.03, .055], espalha: .28, s: [1, 18, 19] }, o); const q = E.receita({ s: o.s, t: o.t, vida: o.vida, cor: o.cor, soma: o.soma == null ? .85 : o.soma, desce: .1, sobe: .06, estica: .05, onda: .8, gira: 6 }); E.graos(q, n, p => { const a = de.isVector3 ? de : de(p); p.x = a.x + pm(o.espalha); p.y = a.y + r() * o.espalha * .6; p.z = a.z + pm(o.espalha); p.vx = pm(.9); p.vy = rr(.6, 1.6) * o.alto * 2; p.vz = pm(.9); p.alvo = ate; }, this, o.exato); return this; }
     // a cena, se ela quiser ouvir
-    clarao(cor, f, s) { if (this.calmo) f *= .35; if (T.Cena && T.Cena.clarao) T.tenta('clarão', () => T.Cena.clarao(cor && cor.isColor ? cor : new Cor(cor || '#fff'), f, s || .25)); }
+    clarao(cor, f, s) { f *= this.calmo ? .12 : .34; if (T.Cena && T.Cena.clarao) T.tenta('clarão', () => T.Cena.clarao(cor && cor.isColor ? cor : new Cor(cor || '#fff'), f, s || .25)); }
     treme(f, s) { if (!this.calmo && T.Cena && T.Cena.treme) T.tenta('treme', () => T.Cena.treme(f, s || .3)); }
     escurece(k, s) { if (T.Cena && T.Cena.escurece) T.tenta('escurece', () => T.Cena.escurece(k, s || .3)); }
     brasas(k) { if (T.Cena && T.Cena.brasas) T.tenta('brasas', () => T.Cena.brasas(k)); }

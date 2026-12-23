@@ -80,8 +80,8 @@
       const d = h.clone().multiplyScalar(.86).addScaledVector(U, .5).normalize(), base = new THREE.Quaternion(), tg = new V3().crossVectors(d, ei).normalize(); if (tg.y > 0) tg.negate(); M4.makeBasis(tg, d, new V3().crossVectors(tg, d)); base.setFromRotationMatrix(M4);
       const L0 = new V3(pb[0], pb[1], 0).multiplyScalar(g), pivL = new V3(0, 1.05 * g, 0), o0 = bat.clone().sub(L0.clone().applyQuaternion(base)), piv = o0.clone().add(pivL.clone().applyQuaternion(base)), w = new V3(); const sg = new V3().crossVectors(ei, d.clone().negate()).dot(U) > 0 ? 1 : -1;
       const pos = (a, l, o) => { q.setFromAxisAngle(ei, a * sg); return o.copy(l).sub(pivL).applyQuaternion(base).applyQuaternion(q).add(piv); }, poe = a => { q.setFromAxisAngle(ei, a * sg); m.quaternion.copy(q).multiply(base); pos(a, w.set(0, 0, 0), m.position); };
-      rasto = c.fita({ tipo: 'seda', n: 24, cor, luz: 1.7, alfa: 0, larg: (u, s) => .3 * g * Math.pow(s, .6), plano: null, fn: (u, t, o) => pos(1.95 * (1 - u), L0, o), alfaU: (u, s) => s * s });
-      c.vai(0, .3, k => { m.material.k = suave(k) * 1.1; poe(mix(1.1, 1.95, suave(k))); }); c.vai(.3, .44, k => { const e = entra(k); poe(1.95 * (1 - e)); rasto.a1 = e; rasto.a0 = Math.max(0, e - .75); rasto.alfa = k; }); c.vai(.44, .64, k => { rasto.alfa = 1 - k; poe(.12 * Math.abs(Math.sin(k * 7)) * (1 - k)); });
+      rasto = c.fita({ tipo: 'seda', n: 24, cor, luz: 1.7, alfa: 0, larg: (u, s) => .3 * g * Math.pow(s, .6), plano: null, fn: (u, t, o) => pos(2.72 * (1 - u), L0, o), alfaU: (u, s) => s * s });
+      c.vai(0, .3, k => { m.material.k = suave(k) * 1.1; poe(mix(2.05, 2.72, suave(k))); }); c.vai(.3, .44, k => { const e = entra(k); poe(2.72 * (1 - e)); rasto.a1 = e; rasto.a0 = Math.max(0, e - .75); rasto.alfa = k; }); c.vai(.44, .64, k => { rasto.alfa = 1 - k; poe(.12 * Math.abs(Math.sin(k * 7)) * (1 - k)); });
     }
     pancada(c, .44, c.B, { f: 1.35, faiscas: 60 });
     c.em(.44, () => { const ra = c.cartao('rachas', { p: c.B.em(0, 0, .05), x: c.B.x, y: c.B.y, larg: .5, alto: 1.35, c1: cor, c2: CLARO, luz: 1.6, e: [1.05] }); c.vai(.44, 1.1, k => { ra.alfa = 1 - suave(k); }); c.graos(K.lasca(c3('#b9a184')), 16, leque(bat, c.B.z, 1.1, [1.2, 3], .1)); });
@@ -115,7 +115,7 @@
 
   // ================================================================ os que viram o jogo
   def('troca', { dura: 1.35, contato: .72, faz(c) {
-    const m = c.M.clone().setY(E.chao + .25), v = [0, 1].map(i => c.cartao('redemoinho', { p: m, larg: .1, alto: 1, rot: i * Math.PI, c1: i ? c.luz : c3('#b48cff'), c2: CLARO, luz: 1.5, e: [2.4, i ? 5 : 4, .28] })); c.vai(.1, .6, k => v.forEach(w => { w.larg = 1.15 * sai(k); })); c.vai(.8, 1.3, k => v.forEach(w => { w.alfa = 1 - suave(k); w.larg = mix(1.15, .3, suave(k)); }));
+    const m = c.M.clone().setY(E.chao + .24), v = [0, 1].map(i => c.cartao('redemoinho', { p: m, x: X, y: Z, larg: .1, alto: 1, rot: i * Math.PI, c1: i ? c.luz : c3('#b48cff'), c2: i ? OURO : c3('#d9b8ff'), luz: .8, e: [2.4, i ? 5 : 4, .28] })); c.vai(.1, .6, k => v.forEach(w => { w.larg = 1.15 * sai(k); })); c.vai(.8, 1.3, k => v.forEach(w => { w.alfa = 1 - suave(k); w.larg = mix(1.15, .3, suave(k)); }));
     halo(c, 0, .8, c.A, { cor: c.luz, pulso: 2 }); halo(c, 0, .8, c.B, { cor: c3('#b48cff'), pulso: 2 }); const n = (L, i) => () => L.em(-.375, .565, .1);
     fio(c, .16, .56, n(c.A), n(c.B), { lado: 1.05, alto: .7, larg: .1, cor: c.luz }); fio(c, .16, .56, n(c.B), n(c.A), { lado: -1.05, alto: .7, larg: .1, cor: c3('#b48cff') });
     c.jorra(.1, .7, K.po(c.luz, { onda: 0, vida: [.4, .7], g: 0 }), 90, p => { const a = r() * TAU, R = rr(.3, .7); p.x = m.x + Math.cos(a) * R; p.z = m.z + Math.sin(a) * R; p.y = m.y + pm(.1); p.vx = -Math.sin(a) * 2.6; p.vz = Math.cos(a) * 2.6; p.alvo = m; });
