@@ -12,7 +12,7 @@
   // em pontos de força: a dela mais o que o poder costuma render (medido no qa/equilibrio.js)
   const VAL = {
     forca: n => n, golpe: n => n * 0.95, raio: () => 2.6, queda: n => 4.5 - n * 0.6, troca: () => 4.6, balanca: n => n - 1.4, avesso: n => n * 0.45, furia: n => n * 0.45, virada: n => n * 0.45, legiao: n => n * 1.3, bando: n => n * 0.6, alto: n => n * 0.75,
-    cacada: n => n * 2.6, matador: n => n * 0.3, desafia: n => n * 0.4, sacrificio: () => 1.6, roda: () => 4, egide: () => 1.4, vento: () => 0.8, vinho: () => 0.6, noite: () => 1.6, usurpa: () => 2, firme: () => 0.6, pesagem: () => 1.5, juiz: () => 0.8,
+    cacada: n => n * 2.6, matador: n => n * 0.3, desafia: n => n * 0.4, sacrificio: () => 1.6, roda: () => 4, egide: () => 1.4, vento: () => 0.8, vinho: () => 0.6, noite: () => 1.6, usurpa: () => 2, firme: () => 0.6, pesagem: n => n * 0.4, juiz: () => 0.8,
     muralha: n => n * 0.4, renasce: n => 1.4 + n * 0.7, compra: n => n * 0.6, fio: () => 1.1, guia: n => n * 0.17, provoca: n => n * 0.95 + 0.6, furto: () => 1.3, devora: () => 0.9, presagio: n => n * 0.75, estandarte: n => n * 1.4, maldicao: n => n * 0.75,
     visao: () => 1.3, chama: n => n * 0.75, graca: () => 1.2, mare: () => 1.2, oferenda: n => n * 0.8, mordida: n => n * 0.6, escudo: () => 1.8, martelo: n => n + 1.8, eco: () => 6, aberta: () => 1.5, primeira: () => 2, enxame: n => n * 0.8, mao: () => 2,
   };

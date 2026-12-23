@@ -275,7 +275,7 @@
       if (VENCE === null) {
         VENCE = A[0].f === A[1].f ? -1 : (A[0].f > A[1].f) !== fraca ? 0 : 1;
         if (VENCE === -1) { const j0 = A[0].juiz || ativo(A[0], 'juiz'), j1 = A[1].juiz || ativo(A[1], 'juiz'); if (j0 !== j1) { VENCE = j0 ? 0 : 1; diP(A[VENCE], 'juiz', 0, false); } }
-        if (VENCE >= 0 && ativo(A[1 - VENCE], 'pesagem')) { diP(A[1 - VENCE], 'pesagem', 0, false); VENCE = -1; }
+        if (VENCE >= 0) { const q = A[1 - VENCE], n = soma(q, 'pesagem'); if (n && Math.abs(A[0].f - A[1].f) <= n) { diP(q, 'pesagem', n, false); VENCE = -1; } }
       }
     } else for (const a of A) { a.semP = a.semL = true; }
     const vence = VENCE; if (F) F.push({ e: 'duelo', f: [A[0].f, A[1].f], vence, fraca });
