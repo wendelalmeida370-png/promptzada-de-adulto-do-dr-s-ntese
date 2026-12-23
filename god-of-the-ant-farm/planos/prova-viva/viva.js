@@ -1,11 +1,11 @@
 'use strict';
 // The scene that lives: the clock, the wind, the ship on her waves, the eye on her deck, the lightning, and the level the card can bear.
 (function (X) {
-  const THREE = window.THREE, V3 = THREE.Vector3, V4 = THREE.Vector4, H = 1 / 60;
+  const THREE = window.THREE, V3 = THREE.Vector3, V4 = THREE.Vector4, H = 1 / 30;
   const OLHO = new V3(-1.4, 1.64, -.18);
   const respira = () => new Promise(f => { let foi = 0; const g = () => { if (!foi) { foi = 1; f(); } }; requestAnimationFrame(g); setTimeout(g, 120); });
   X.Viva = class {
-    constructor(tela, o) { this.tela = tela; this.o = o || {}; this.t = 40; this.nivel = this.o.nivel === undefined ? 1 : this.o.nivel; this.yaw = this.o.yaw || 0; this.pitch = .05; this.vyaw = this.vpitch = 0; this.zoom = 1; this.preto = 0; this.pretoAlvo = 1; this.alvoU = this.U = 24; this.suaves = !!this.o.suaves; this.lampejo = null; this.proximo = 5; this.fila = []; this.ruins = {}; this.ouve = null; this.med = null; this.tempos = {}; this.jatoN = 0; this.L = []; this.q = new THREE.Quaternion(); }
+    constructor(tela, o) { this.tela = tela; this.o = o || {}; this.t = 40; this.nivel = this.o.nivel === undefined ? 1 : this.o.nivel; this.yaw = this.o.yaw || 0; this.pitch = .14; this.vyaw = this.vpitch = 0; this.zoom = 1; this.preto = 0; this.pretoAlvo = 1; this.alvoU = this.U = 24; this.suaves = !!this.o.suaves; this.lampejo = null; this.proximo = 5; this.fila = []; this.ruins = {}; this.ouve = null; this.med = null; this.tempos = {}; this.jatoN = 0; this.L = []; this.q = new THREE.Quaternion(); }
     // everything made, a piece at a time: diz(0..1, words) tells how far
     async monta(diz) {
       const gl = this.tela.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!this.o.guarda }); if (!gl) throw new Error('sem WebGL2'); this.gl = gl;
@@ -15,7 +15,7 @@
       const dbg = gl.getExtension('WEBGL_debug_renderer_info'); this.placa = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); X.aniso = Math.min(this.nivel >= 3 ? 8 : 2, r.capabilities.getMaxAnisotropy()); this.cron = gl.getExtension('EXT_disjoint_timer_query_webgl2'); this.fila3 = [];
       diz(.02, 'as contas do mar'); await respira(); X.materiais = []; X.progMar = null; X.geoTri = null; const n = X.NIVEIS[this.nivel]; X.programasCeu(); this.ondas = new X.Ondas(); await respira(); this.mar = new X.Mar(r, n.N, n.C, this.ondas, null); await respira(); this.cena = new X.Cena(r); this.cena.usa(n); this.cena.malha(n); this.cena.quantos(n); await respira();
       // the shaders: all asked for at once, then waited for one by one
-      const c = this.cena, P = Object.values(X.progMar).concat([X.progRuido, X.progCobre, X.progRenda, X.progPano, X.progSombra, X.progEsp, X.progIrr, c.desce, c.filme]).map(p => p.sc).concat([c.navio, c.tampa, c.mar, c.borrifo, c.jato, c.chuva, c.ceu, c.raio].map(q => q.s)); const esperas = []; diz(.05, 'as luzes'); for (const s of P) { esperas.push(this.compila(s, c.cam)); await respira(); } for (let i = 0; i < esperas.length; i++) { await esperas[i]; diz(.08 + .32 * i / esperas.length, 'as luzes'); await respira(); }
+      const c = this.cena, P = Object.values(X.progMar).concat([X.progRuido, X.progCobre, X.progRenda, X.progPano, X.progAlisa, X.progSombra, X.progEsp, X.progIrr, c.desce, c.filme]).map(p => p.sc).concat([c.navio, c.tampa, c.mar, c.borrifo, c.jato, c.chuva, c.ceu, c.raio].map(q => q.s)); const esperas = []; diz(.05, 'as luzes'); for (const s of P) { esperas.push(this.compila(s, c.cam)); await respira(); } for (let i = 0; i < esperas.length; i++) { await esperas[i]; diz(.08 + .32 * i / esperas.length, 'as luzes'); await respira(); }
       const anda = async (g, a, b, w) => { let s, i = 0; while (!(s = g.next()).done) { if (falha) throw new Error(falha.slice(0, 900)); diz(a + (b - a) * s.value, w); if (i++ % (this.o.pressa || 1) === 0) await respira(); } };
       this.ceu = new X.Ceu(r, this.nivel >= 2 ? 96 : 64, this.nivel >= 2 ? 1024 : 512); this.ceu.tamEsp(n.esp); await anda(this.ceu.faz(), .4, .62, 'as nuvens'); c.U.renda.value = this.ceu.renda.texture; c.U.sombra.value = this.ceu.sombra.texture;
       this.barco = new X.Barco(this.ondas, c.forma); this.poe(this.o.momento || 'tempestade'); await anda(this.ceu.primeiro(this.pano(), this.o.pressa ? 12 : 6), .62, .96, 'a tempestade'); this.mede(); this.passa(0); this.preto = 1; this.desenha(); if (falha) throw new Error(falha.slice(0, 900)); await respira(); diz(1, ''); this.pronta = true; this.relogio = 0; this.calmo = 0; this.lento = 0; this.media = 0;
@@ -25,7 +25,7 @@
     pano() { const n = X.NIVEIS[this.nivel]; return { panW: n.panW, panH: n.panH, passos: n.passos, luzes: n.luzes, lado: n.lado }; }
     // a moment takes the stage (its sky still to be drawn)
     poe(k, guardaVento) { const m = this.m = X.MOMENTOS[k], c = this.ceu, U = this.cena.U; this.momento = k; c.vel = new THREE.Vector2(...m.vel); c.periodo = X.NIVEIS[this.nivel].periodo; c.momento(m); U.solDir.value.copy(c.sol); U.luzSol.value.copy(c.luzSol); U.corpo.value.set(...m.corpo); U.nevoa.value = m.nevoa; this.cena.filme.u.tom.value.set(...m.tom); this.lampejo = null; this.proximo = this.t + 4; if (!guardaVento) this.vento(m.vento, true); }
-    vento(u, ja) { this.alvoU = u; if (ja) { this.U = u; this.ondas.vento(u, true); this.mar.vento(u, true); this.usado = u; this.ondas.fase(this.t, 0); for (let i = 0; i < 40; i++) this.barco.passo(H, u, 1, i < 30); this.barco.surto = null; this.L = []; } }
+    vento(u, ja) { this.alvoU = u; if (ja) { this.U = u; this.ondas.vento(u, true); this.mar.vento(u, true); this.usado = u; this.ondas.fase(this.t, 0); for (let i = 0; i < 60; i++) this.barco.passo(H / 2, u, 1, i < 40); this.barco.surto = null; this.L = []; } }
     // the picture's size, from the page's and the level's
     mede(w, h, dpr) { if (w) { this.pw = w; this.ph = h; this.dpr = dpr; } const n = X.NIVEIS[this.nivel], W = this.pw * this.dpr, A = this.ph * this.dpr, k = Math.min(1, Math.sqrt(n.pix * 1e6 / (W * A))), iw = Math.max(16, Math.round(W * k)), ih = Math.max(16, Math.round(A * k)); if (this.tela.width !== iw || this.tela.height !== ih) this.r.setSize(iw, ih, false); this.cena.tamanho(iw, ih, n.aa, n.brilho); this.cena.cam.aspect = iw / ih; }
     // ---- the level ----
@@ -52,7 +52,7 @@
       const U = this.cena.U, L = this.lampejo, C = U.clarao.value; C.set(0, 0, 0, 0); U.brilho.value = 0; U.raio.value.w = 0; if (!L) return; const t = this.t - L.t0; if (t > 3.2) { this.lampejo = null; return; } let g = 0, b = 0;
       if (this.suaves) { const e = Math.sin(Math.PI * Math.min(1, t / 2.2)) ** 2; g = e * 1.1; b = L.risco ? e * .22 : 0; }
       else { const ini = L.golpes[0][0]; g = .55 * X.suave(0, ini, t) * (.7 + .3 * X.onda(t * 9, L.k + 3)) * Math.exp(-Math.max(0, t - ini) / .4); for (const [q, k] of L.golpes) if (t >= q) { const d = t - q; g += k * (Math.exp(-d / .11) * 2.6 + Math.exp(-d / .45) * .5); b += k * (Math.exp(-d / .085) + .10 * Math.exp(-d / .3)); } if (!L.risco) b = 0; }
-      const v = [0, 0, 0, 0], F = this.m.fontes; v[L.k] = g; if (L.risco && this.momento !== 'torre') v[1] += g * .12; C.set(...v).multiplyScalar(this.momento === 'torre' ? 7 : 5); U.brilho.value = b * (this.momento === 'torre' ? 14 : 70); U.raio.value.set(L.p.x, 560, L.p.z, b * 1.5);
+      const v = [0, 0, 0, 0], F = this.m.fontes; v[L.k] = g; if (L.risco && this.momento !== 'torre') v[1] += g * .12; C.set(...v).multiplyScalar(this.momento === 'torre' ? 5 : 1.5); U.brilho.value = b * (this.momento === 'torre' ? 14 : 70); U.raio.value.set(L.p.x, 560, L.p.z, b * 1.5);
     }
     // ---- one step of the world ----
     passa(dt) {

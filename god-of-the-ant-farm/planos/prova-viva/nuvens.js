@@ -29,7 +29,7 @@ float topoN() { return max(nv.z, torre.w); }
 float densidade(vec3 p, bool fino) {
   float h = remapa(p.y, nv.y, nv.z), d = 0.0; vec3 q = p + deriva;
   if (h > 0.0 && h < 1.0) {
-    float cb = clamp(nv.x + (textureLod(cobre, q.xz / 39000.0, 0.0).r - 0.5) * 0.9, 0.0, 1.0); if (vao.w > 0.0) { vec2 e = (p.xz - vao.xy) / vao.z; cb *= 1.0 - vao.w * smoothstep(1.0, 0.35, length(e)); }
+    float cb = clamp(nv.x + (textureLod(cobre, q.xz / 39000.0, 0.0).r - 0.5) * 0.9, 0.0, 1.0); if (vao.w > 0.0) { vec2 e = (p.xz - vao.xy) / vao.z; cb *= 1.0 - vao.w * smoothstep(1.0, 0.7, length(e)); }
     if (cb > 0.02) { vec4 s = textureLod(rui, q / 5200.0, 0.0); float b = remapa(s.r, 1.0 - (s.g * 0.625 + s.b * 0.25 + s.a * 0.125), 1.0); d = clamp(remapa(b * clamp(h * 9.0, 0.0, 1.0) * clamp((1.0 - h) * 2.2, 0.0, 1.0), 1.0 - cb, 1.0), 0.0, 1.0) * cb; }
   }
   // the storm's tower: bubbles that rose one over the other, swollen by the noise; and its anvil, blown thin down the wind
@@ -55,9 +55,10 @@ float hg(float c, float g) { return (1.0 - g * g) / (12.566 * pow(1.0 + g * g - 
 vec4 marcha(vec3 o, vec3 d, float jit, out float longe, out vec4 fl) {
   const float RG = 6360000.0; float topoY = topoN(), baseY = cortina.w > 0.0 ? 0.0 : nv.y * 0.8; longe = 1e6; fl = vec4(0.0); vec3 L = vec3(0.0); float T = 1.0;
   float b = d.y * RG, t0 = -b + sqrt(b * b + 2.0 * RG * baseY), t1 = min(-b + sqrt(b * b + 2.0 * RG * topoY), t0 + 30000.0); if (t0 > 90000.0) return vec4(0.0, 0.0, 0.0, 1.0);
-  int N = int(passos.x); float dG = (t1 - t0) / passos.x, dt = dG / 5.0, t = t0 + dG * jit, c = dot(d, solDir), wd = 0.0, ws = 0.0; int vazio = 0; bool dentro = false;
+  int N = int(passos.x); float dM = (t1 - t0) / passos.x, dG = dM * 0.45, dt = dG / 5.0, t = t0 + dG * jit, c = dot(d, solDir), wd = 0.0, ws = 0.0; int vazio = 0; bool dentro = false;
   for (int i = 0; i < 320; i++) {
-    if (t > t1 || i >= N * 4) break; vec3 p = o + d * t; p.y += (t * t) / (2.0 * RG); float r = densidade(p, dentro);
+    if (t > t1 || i >= N * 4) break; dG = dM * (0.45 + 1.1 * (t - t0) / (t1 - t0)); dt = dG / 5.0; // (short steps near, long ones far)
+    vec3 p = o + d * t; p.y += (t * t) / (2.0 * RG); float r = densidade(p, dentro);
     if (!dentro) { if (r > 1e-5) { dentro = true; vazio = 0; t = max(t0, t - dG) + dt * jit; } else t += dG; continue; }
     if (r > 1e-5) {
       vazio = 0; float ta = 0.0, ls = 36.0 + 0.0045 * t; vec3 q = p; for (int j = 0; j < 6; j++) { if (float(j) >= passos.y) break; q += solDir * ls; ta += densidade(q, false) * ls; ls *= 1.9; }
@@ -110,7 +111,10 @@ void main() {
       solDir: { value: new THREE.Vector3(1, 0, 0) }, solCor: { value: new THREE.Vector3() }, ceuAlto: { value: new THREE.Vector3() }, ceuBaixo: { value: new THREE.Vector3() }, fonte: { value: [...Array(4)].map(() => V4(0, 0, 0, 1)) }, solN: { value: 1 }, passos: { value: new THREE.Vector2(32, 4) }, tam: { value: new THREE.Vector2(1, 1) }, teto: { value: new THREE.Vector3() }, orig: { value: new THREE.Vector2() } };
     X.progPano = new Pass('as nuvens', DENS + MARCHA + CEUV + X.PANO + `uniform vec2 tam, orig; uniform vec3 teto; layout(location = 0) out vec4 o; layout(location = 1) out vec4 c;
 void main() { vec2 uv = gl_FragCoord.xy / tam; vec3 d = dirPan(uv); d.y = max(d.y, 0.0004); float l, j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); vec4 f; vec4 n = marcha(vec3(orig.x, 10.0, orig.y), d, j, l, f);
-  vec3 s = ceu(d); s *= mix(vec3(1.0), teto, smoothstep(0.0, 0.13, d.y) * step(0.001, teto.x)); float k = 1.0 - exp(-l / 56000.0); o = vec4(s * n.a + mix(n.rgb, s * (1.0 - n.a), l < 9e5 ? k : 0.0), n.a); c = f * (1.0 - k); }`, U);
+  vec3 s = ceu(d); if (teto.x > 0.0) { float a = smoothstep(0.60, 0.985, dot(normalize(d.xz), normalize(solDir.xz))); s *= mix(teto * 3.2, vec3(1.0), a) * mix(vec3(1.0), teto, smoothstep(0.0, 0.13, d.y)); } // (under the storm the day comes in by one slit only)
+  float k = 1.0 - exp(-l / 56000.0); o = vec4(s * n.a + mix(n.rgb, s * (1.0 - n.a), l < 9e5 ? k : 0.0), n.a); c = f * (1.0 - k); }`, U);
+    // the grain of the march, taken out: nine neighbours in four looks
+    X.progAlisa = new Pass('as nuvens lisas', 'uniform sampler2D a, b; uniform vec2 tam; layout(location = 0) out vec4 o; layout(location = 1) out vec4 c; void main() { vec2 u = gl_FragCoord.xy / tam, h = 0.667 / tam, k = vec2(h.x, -h.y); o = (textureLod(a, u + h, 0.0) + textureLod(a, u - h, 0.0) + textureLod(a, u + k, 0.0) + textureLod(a, u - k, 0.0)) * 0.25; c = (textureLod(b, u + h, 0.0) + textureLod(b, u - h, 0.0) + textureLod(b, u + k, 0.0) + textureLod(b, u - k, 0.0)) * 0.25; }', { a: v0(), b: v0(), tam: U.tam });
     // the shade of the clouds on the sea (28 km round the ship)
     X.progSombra = new Pass('a sombra', DENS + `uniform vec3 solDir; uniform vec2 orig; out vec4 o;
 void main() { vec2 p = (gl_FragCoord.xy / 128.0 - 0.5) * 28000.0 + orig; float ta = 0.0; for (int i = 0; i < 8; i++) { float y = mix(nv.y, nv.z, (float(i) + 0.5) / 8.0); ta += densidade(vec3(p.x, 0.0, p.y) + solDir * (y / max(solDir.y, 0.02)), false) * (nv.z - nv.y) / 8.0 / max(solDir.y, 0.02); } o = vec4(exp(-min(ta, 40.0) * 0.35)); }`, U);
@@ -134,18 +138,19 @@ void main() { float a = (gl_FragCoord.x / 32.0 - 0.5) * 6.2831853, e = (gl_FragC
       const U = X.uCeu, c = X.CEUS[m.ceu]; this.m = m; if (!c.tex) { const s = atob(c.d), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const q = new Uint16Array(u.buffer), d = new Uint16Array(128 * 96 * 4); for (let i = 0; i < 128 * 96; i++) { d[i * 4] = q[i * 3]; d[i * 4 + 1] = q[i * 3 + 1]; d[i * 4 + 2] = q[i * 3 + 2]; d[i * 4 + 3] = 15360; }
         const t = c.tex = new THREE.DataTexture(d, 128, 96, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; }
       const n = m.nuvens; U.tabV.value = c.tex; U.nv.value.set(n.cobre, n.base, n.topo, n.dens); U.torre.value.set(...(n.torre || [0, 0, 1, 0])); U.cortina.value.set(...(n.cortina || [0, 0, 1, 0])); U.vao.value.set(...(n.vao || [0, 0, 1, 0])); U.bigorna.value = n.bigorna || 0; U.bolha.value.forEach((v, i) => v.set(...((n.bolhas || [])[i] || [0, -9e4, 0, 1])));
-      U.solDir.value.set(...c.sol); U.solCor.value.set(...c.solAlto); U.solN.value = m.solN; const cor = (a, b, k) => a.map((q, i) => (b ? b[i] : q) * k); U.ceuAlto.value.set(...cor(c.alto, m.ceuAlto, m.ambK)); U.ceuBaixo.value.set(...cor(c.baixo, m.ceuBaixo, m.ambK)); U.teto.value.set(...(m.teto || [0, 0, 0])); m.fontes.forEach((f, i) => U.fonte.value[i].set(...f)); X.uVivo.marCor.value.set(...m.corpo).multiplyScalar(2); this.sol = new THREE.Vector3(...c.sol); this.luzSol = new THREE.Vector3(...c.solAqui).multiplyScalar(m.luzSol); this.t = 0; this.andou.set(0, 0); this.nasce = null; this.prontos = 0; this.f = 0;
+      U.solDir.value.set(...c.sol); U.solCor.value.set(...c.solAlto.map((q, i) => q * (m.solTom ? m.solTom[i] : 1))); U.solN.value = m.solN; const cor = (a, b, k) => a.map((q, i) => (b ? b[i] : q) * k); U.ceuAlto.value.set(...cor(c.alto, m.ceuAlto, m.ambK)); U.ceuBaixo.value.set(...cor(c.baixo, m.ceuBaixo, m.ambK)); U.teto.value.set(...(m.teto || [0, 0, 0])); m.fontes.forEach((f, i) => U.fonte.value[i].set(...f)); X.uVivo.marCor.value.set(...m.corpo).multiplyScalar(2); this.sol = new THREE.Vector3(...c.sol); this.luzSol = new THREE.Vector3(...c.solAqui.map((q, i) => q * (m.solTom ? m.solTom[i] : 1))).multiplyScalar(m.luzSol); this.t = 0; this.andou.set(0, 0); this.nasce = null; this.prontos = 0; this.f = 0;
     }
     // begins a new panorama, w x h, with these many steps
     comeca(o, x, z, adiante) {
       let i = this.b.findIndex(q => q !== this.A && q !== this.B); let q = this.b[i]; if (!q || q.width !== o.panW || q.height !== o.panH) { if (q) q.dispose(); q = X.alvo(o.panW, o.panH, { count: 2, wrapS: THREE.RepeatWrapping }); this.b[i] = q; }
+      const u = this.cru; if (!u || u.width !== o.panW) { if (u) u.dispose(); this.cru = X.alvo(o.panW, o.panH, { count: 2, wrapS: THREE.RepeatWrapping }); }
       const n = this.nasce = { q, o: Object.assign({}, o), i: 0, d: this.andou.clone().addScaledVector(this.vel, adiante || 0), x, z }; n.lado = o.lado; n.nx = Math.ceil(o.panW / o.lado); n.n = n.nx * Math.ceil(o.panH / o.lado); return n;
     }
     // draws k tiles of the one being born; true when it is whole
     pinta(k) {
-      const n = this.nasce, U = X.uCeu, r = this.r; U.passos.value.set(n.o.passos, n.o.luzes); U.tam.value.set(n.o.panW, n.o.panH); U.deriva.value.set(-n.d.x, 0, -n.d.y); U.orig.value.set(0, 0); n.q.scissorTest = true;
-      for (; k > 0 && n.i < n.n; k--, n.i++) { const l = n.lado, x = (n.i % n.nx) * l, y = Math.floor(n.i / n.nx) * l; n.q.scissor.set(x, y, Math.min(l, n.o.panW - x), Math.min(l, n.o.panH - y)); X.progPano.run(r, n.q); }
-      n.q.scissorTest = false; r.setRenderTarget(null); if (n.i < n.n) return false; n.q.scissor.set(0, 0, n.o.panW, n.o.panH); return true;
+      const n = this.nasce, U = X.uCeu, r = this.r; U.passos.value.set(n.o.passos, n.o.luzes); U.tam.value.set(n.o.panW, n.o.panH); U.deriva.value.set(-n.d.x, 0, -n.d.y); U.orig.value.set(0, 0); const c = this.cru; c.scissorTest = true;
+      for (; k > 0 && n.i < n.n; k--, n.i++) { const l = n.lado, x = (n.i % n.nx) * l, y = Math.floor(n.i / n.nx) * l; c.scissor.set(x, y, Math.min(l, n.o.panW - x), Math.min(l, n.o.panH - y)); X.progPano.run(r, c); }
+      c.scissorTest = false; r.setRenderTarget(null); if (n.i < n.n) return false; X.progAlisa.u.a.value = c.textures[0]; X.progAlisa.u.b.value = c.textures[1]; X.progAlisa.run(r, n.q); r.setRenderTarget(null); return true;
     }
     fazSombra() { X.uCeu.deriva.value.set(-this.nasce.d.x, 0, -this.nasce.d.y); X.progSombra.run(this.r, this.sombra); this.sombraD = this.nasce.d.clone(); }
     // the finished one takes its place: what was coming is now here, and the new one begins to come

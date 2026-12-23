@@ -36,15 +36,17 @@
     vento(U, ja) { // (ja: at once)
       this.U = U; const T = ondas(U).map(m => Object.assign(tabela(m), { rumo: m.rumo }));
       for (const o of this.c) for (let q = 0; q < o.n; q++) { if (!ja) o.a[q] += (o.b[q] - o.a[q]) * parte(this.desde, o.w[q]); o.b[q] = amplitude(T, o.k[q], o.ux[q], o.uz[q], o.dk); if (ja) o.a[q] = o.b[q]; }
+      // (only the waves that carry the sea are summed: all but three parts in ten thousand of its energy)
+      let tot = 0; const L = []; this.c.forEach((o, c) => { for (let q = 0; q < o.n; q++) { const e = Math.max(o.a[q], o.b[q]) ** 2 * (o.gr[q] ** 2 + o.gi[q] ** 2); tot += e; L.push([e, c, q]); } }); L.sort((a, b) => b[0] - a[0]); const vivas = [[], []]; let s = 0; for (const [e, c, q] of L) { if (s > tot * .9997) break; s += e; vivas[c].push(q); } this.c.forEach((o, c) => { o.v = Uint16Array.from(vivas[c].sort((a, b) => a - b)); });
       this.desde = ja ? 1e9 : 0; const e = q => { let m = 0; for (const o of this.c) for (let i = 0; i < o.n; i++) m += 2 * o[q][i] * o[q][i]; return 4 * Math.sqrt(m); }; this.Ha = e('a'); this.Hb = e('b');
     }
     // the height of the great waves now (from trough to crest, the highest third)
     get Hs() { return this.Ha + (this.Hb - this.Ha) * parte(this.desde, .6); }
     // every wave at this instant
-    fase(t, dt) { this.t = t; this.desde += dt; for (const o of this.c) for (let q = 0; q < o.n; q++) { const A = 2 * (o.a[q] + (o.b[q] - o.a[q]) * (this.desde > 12 ? 1 : parte(this.desde, o.w[q]))); if (A < 1e-7) { o.hr[q] = o.hi[q] = 0; continue; } const p = o.w[q] * (t % 600), c = Math.cos(p), s = Math.sin(p); o.hr[q] = A * (o.gr[q] * c + o.gi[q] * s); o.hi[q] = A * (o.gi[q] * c - o.gr[q] * s); } }
+    fase(t, dt) { this.t = t; this.desde += dt; for (const o of this.c) for (const q of o.v) { const A = 2 * (o.a[q] + (o.b[q] - o.a[q]) * (this.desde > 12 ? 1 : parte(this.desde, o.w[q]))); const p = o.w[q] * (t % 600), c = Math.cos(p), s = Math.sin(p); o.hr[q] = A * (o.gr[q] * c + o.gi[q] * s); o.hi[q] = A * (o.gi[q] * c - o.gr[q] * s); } }
     // where the water that rests at (x, z) is now: r = [across x, up, across z]
     desloca(x, z) { const T = this.cx, M = 2 * FAIXA + 1, R = this.r; let y = 0, dx = 0, dz = 0; for (const o of this.c) { const a = o.dk * x, b = o.dk * z, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); let p = Math.cos(a * FAIXA), q = -Math.sin(a * FAIXA), u = Math.cos(b * FAIXA), v = -Math.sin(b * FAIXA); for (let i = 0; i < M; i++) { T[i] = p; T[M + i] = q; T[2 * M + i] = u; T[3 * M + i] = v; let e = p * ca - q * sa; q = p * sa + q * ca; p = e; e = u * cb - v * sb; v = u * sb + v * cb; u = e; }
-        const I = o.i, J = o.j, hr = o.hr, hi = o.hi, ux = o.ux, uz = o.uz; for (let n = 0; n < o.n; n++) { const r = hr[n], h = hi[n]; if (r === 0 && h === 0) continue; const e = I[n], f = J[n], c = T[e] * T[2 * M + f] - T[M + e] * T[3 * M + f], s = T[M + e] * T[2 * M + f] + T[e] * T[3 * M + f]; y += r * c - h * s; const k = r * s + h * c; dx -= k * ux[n]; dz -= k * uz[n]; } }
+        const V = o.v, I = o.i, J = o.j, hr = o.hr, hi = o.hi, ux = o.ux, uz = o.uz; for (let m = 0; m < V.length; m++) { const n = V[m], r = hr[n], h = hi[n], e = I[n], f = J[n], c = T[e] * T[2 * M + f] - T[M + e] * T[3 * M + f], s = T[M + e] * T[2 * M + f] + T[e] * T[3 * M + f]; y += r * c - h * s; const k = r * s + h * c; dx -= k * ux[n]; dz -= k * uz[n]; } }
       R[0] = dx * LAM; R[1] = y; R[2] = dz * LAM; return R; }
     // the height of the water at a point of the world (p: { x, z } the last answer's shift, a good first guess)
     altura(x, z, p, voltas) { let a = p ? p.x : 0, b = p ? p.z : 0, R; for (let i = 0; i < (voltas || 5); i++) { R = this.desloca(x - a, z - b); a = R[0]; b = R[2]; } if (p) { p.x = a; p.z = b; } return R[1]; }
@@ -110,7 +112,7 @@ void main() {
     passo(t, dt, U10) {
       const r = this.r, N = this.N, P = this.p; this.desde += dt; let a = this.a, b = this.b; const e = P.evolui.u; e.gz.value = this.gz; e.am.value = this.am; e.kw.value = this.kw; e.t.value = t % 600; e.desde.value = Math.min(99, this.desde); P.evolui.run(r, a);
       for (let v = 0; v < 2; v++) for (let Ns = 1; Ns < N;) { const R = N / Ns >= 4 ? 4 : 2, F = R === 4 ? P.f4 : P.f2; Ns *= R; const u = F.u; u.ta.value = a.textures[0]; u.tb.value = a.textures[1]; u.N.value = N; u.Ns.value = Ns; u.vert.value = v; F.run(r, b); const q = a; a = b; b = q; }
-      const J = P.junta, j = J.u, q = 1 - this.par, cob = Math.min(.42, 3.84e-6 * Math.pow(U10, 3.41) * .8), f = parte(this.desde, .9); this.cob = cob; j.ta.value = a.textures[0]; j.tb.value = a.textures[1]; j.N.value = N; j.dt.value = dt; j.novo.value = this.novo;
+      const J = P.junta, j = J.u, q = 1 - this.par, cob = Math.min(.42, 3.84e-6 * Math.pow(U10, 3.41) * 1.0), f = parte(this.desde, .9); this.cob = cob; j.ta.value = a.textures[0]; j.tb.value = a.textures[1]; j.N.value = N; j.dt.value = dt; j.novo.value = this.novo;
       for (let c = 0; c < this.C; c++) { const s = LAM * Math.sqrt(this.va[c] + (this.vb[c] - this.va[c]) * f); j.tile.value = c; j.limiar.value = 1 - s * quantil(cob * [.55, .6, .35, .2][c]); j.nitido.value = 1 / Math.max(.02, s * .55); j.prev.value = this.velho ? this.velho.out[Math.min(c, this.velho.C - 1)][this.velho.par].textures[0] : this.out[c][this.par].textures[0]; J.run(r, this.out[c][q]); }
       this.par = q; this.novo = 0; if (this.velho) { this.velho.larga(); this.velho = null; }
       this.u.mD.value = this.out.map(p => p[q].textures[0]); this.u.mS.value = this.out.map(p => p[q].textures[1]); r.setRenderTarget(null);
