@@ -87,8 +87,9 @@
     if (id === 'fora') {
       const S = G.S, W = G.W; const cx = b.x * T + n / 2, cz = b.y * T + n / 2; let best = null, bs = 1e9; const alvo = n * 0.62 + 5;
       const livre = (X, Z) => { const x0 = cx + f[0] * n / 2, z0 = cz + f[1] * n / 2, d = Math.hypot(X - x0, Z - z0), k = Math.ceil(d / 1.5); let c = 0;
-        for (let i = 1; i < k; i++) { const tx = Math.floor((x0 + (X - x0) * i / k) / T), ty = Math.floor((z0 + (Z - z0) * i / k) / T); if (!W.inb(tx, ty)) return 9; const q = S.occ[W.idx(tx, ty)]; if (q && q !== b.id) { const o = S.buildings.get(q); if (o && !/^(square|road|well|farm|garden)$/.test(o.type)) c++; } } return c; };
-      const cheia = (X, Z) => { const tx = Math.floor(X / T), ty = Math.floor(Z / T); if (!W.inb(tx, ty)) return 1; const q = S.occ[W.idx(tx, ty)], o = q && S.buildings.get(q); return o && !/^(square|road|well|farm|garden)$/.test(o.type) ? 1 : 0; };
+        for (let i = 1; i < k; i++) { const tx = Math.floor((x0 + (X - x0) * i / k) / T), ty = Math.floor((z0 + (Z - z0) * i / k) / T); if (!W.inb(tx, ty)) return 9; const i0 = W.idx(tx, ty), q = S.occ[i0]; if (S.wall[i0]) c++; if (q && q !== b.id) { const o = S.buildings.get(q); if (o && !/^(square|road|well|farm|garden)$/.test(o.type)) c++; } } return c; };
+      // (what stands on a tile: a building, or the town's own wall — the exhibition's Egyptian town had raised one at the visitor's back, and the eye was in it: L-2672)
+      const cheia = (X, Z) => { const tx = Math.floor(X / T), ty = Math.floor(Z / T); if (!W.inb(tx, ty) || S.wall[W.idx(tx, ty)]) return 1; const q = S.occ[W.idx(tx, ty)], o = q && S.buildings.get(q); return o && !/^(square|road|well|farm|garden)$/.test(o.type) ? 1 : 0; };
       // (the eye has a width, and it looks over a shoulder: a hand from a wall that runs along beside the body, it was in the wall — L-2623)
       const costas = (X, Z) => { const dx = X - cx, dz = Z - cz, q = Math.hypot(dx, dz) || 1, ux = dx / q, uz = dz / q; let c = 0; for (const r of [0, 1.2, 2.4, 3.6, 4.6]) if ([-0.9, 0, 0.9].some(l => cheia(X + ux * r - uz * l, Z + uz * r + ux * l))) c++; return c; };
       // (and a house beside the body, or between it and the front at the side of the look, takes half of a wide screen: the open side of a street before the

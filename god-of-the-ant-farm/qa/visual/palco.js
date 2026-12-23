@@ -75,7 +75,10 @@ if (!planos) { console.log('FALHOU | palco | nenhuma semente deu os lotes'); pro
 console.log(`a semente ${seed - 1} (${ms()} ms)`); sim(() => G.Politics.divinePeace());
 
 // ------------------------------ what each people knows and has had (the ledger's: D-440) ------------------------------
-const farta = f => { for (const [k, n] of [['wood', 240], ['stone', 300], ['food', 400], ['ouro', 60], ['ferramentas', 12], ['tecido', 40], ['couro', 20], ['ceramica', 20], ['azeite', 20], ['cobre', 20], ['estanho', 10], ['minerio', 20], ['cera', 6]]) { const a = n - (f.stock[k] || 0); if (a > 0 && (k in f.stock || G.Eco.GOODS[k] || k === 'wood' || k === 'stone' || k === 'food')) G.Depot.make('f:' + f.id, k, a, k === 'food' ? { code: 'teste', of: 'cereal' } : { code: 'teste' }); } };
+// (as much as the stores hold: the book refuses whole what does not fit whole — nine hundred of wood asked of a store for two hundred gave none at
+// all, and four of the six peoples had nothing to burn in their halls — T-2413)
+const poe = (f, k, a, o) => { const n = Math.min(a, G.Depot.room('f:' + f.id, k)); return n > 0 ? G.Depot.make('f:' + f.id, k, n, o) : { ok: false, n: 0 }; };
+const farta = f => { for (const [k, n] of [['wood', 240], ['stone', 300], ['food', 400], ['ouro', 60], ['ferramentas', 12], ['tecido', 40], ['couro', 20], ['ceramica', 20], ['azeite', 20], ['cobre', 20], ['estanho', 10], ['minerio', 20], ['cera', 6]]) { const a = n - (f.stock[k] || 0); if (a > 0 && (k in f.stock || G.Eco.GOODS[k] || k === 'wood' || k === 'stone' || k === 'food')) poe(f, k, a, k === 'food' ? { code: 'teste', of: 'cereal' } : { code: 'teste' }); } };
 sim(() => { for (const p of POVOS) { const f = G.Fac.get(sets[p].fac); G.Civ.initTech(f); for (const t in G.TECH) G.Civ.learn(f, t); farta(f); // (tools of bronze and of iron made: the metals had, as the forge's)
   for (const m of ['bronze', 'ferro']) G.Depot.make('f:' + f.id, 'ferramentas', 4, { code: 'teste', of: m }); } });
 
@@ -103,7 +106,9 @@ const farto = () => sim(() => { G.Politics.divinePeace(); for (const p of POVOS)
 const chuva = () => { const F = G.Nature.fireSet; if (F.size) sim(() => { for (const i of [...F]) G.Nature.extinguish(i, 9); }); };
 M.viver(20); const ANOS = +(process.env.ANOS || 2); for (let k = 0; k < ANOS * 2; k++) { farto(); M.saltar(0.5, chuva); } for (let k = 0; k < 20; k++) { M.viver(1); chuva(); }
 // (the wood of the winters lived went into the building: a stage is seen by night too, and a people with no wood burns nothing at its doors — T-2473)
-sim(() => { for (const p of POVOS) { const f = G.Fac.get(sets[p].fac), a = 900 - (f.stock.wood || 0); if (a > 0) G.Depot.make('f:' + f.id, 'wood', a, { code: 'teste' }); } });
+sim(() => { for (const p of POVOS) { const f = G.Fac.get(sets[p].fac); poe(f, 'wood', 900, { code: 'teste' }); if ((f.stock.wood || 0) < 120) fails.push(`${p}: só ${Math.round(f.stock.wood || 0)} de lenha no armazém`); }
+  // (and a watch in every town: it keeps the fires before the door of who governs — G.Atmos.vela —; a town whose trades had given nobody one had them out)
+  for (const p of POVOS) { const g = [...S.villagers.values()].filter(v => v.set === sets[p].id && v.age >= 18 && v.age < 50 && !v.captive && !v.jail); if (g.some(v => v.role === 'guerreiro' || v.role === 'vigia')) continue; const v = g.find(q => ['construtor', 'coletor', 'pescador', 'agricultor'].includes(q.role)); if (!v) { fails.push(`${p}: ninguém para a guarda`); continue; } v.role = 'guerreiro'; v.roleDay = S.day; } });
 { const w = S.weather; if (w) { w.rain = 0; if ('kind' in w) w.kind = 'sol'; if ('t' in w && w.t < 0) w.t = 0; } S.time = 0.42; }
 
 // ------------------------------ what stands, said ------------------------------

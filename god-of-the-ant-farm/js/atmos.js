@@ -608,15 +608,16 @@
   // G.Luz3D.LAMPS), why }, or null: nothing to burn — the stand dark (nada vem do nada, L-2252); undefined for a piece whose people's fuel
   // no rule says (the altar's flame). The building's own place, else the people's store (as the lamps). Pure
   const PECA = Object.freeze({ lampadario: Object.freeze({ romano: 'oleo', grego: 'oleo', classico: 'oleo', egipcio: 'oleo', nordico: 'vela', asteca: 'brasa' }),
-    'braseiro-estado': Object.freeze({ classico: 'lenha' }), 'fogo-comprido': Object.freeze({ nordico: 'lenha' }) }); // (the brazier of state: wood, whatever the people; the long fire of a seat's hall — L-2587 —: it is the hall's one light and warmth, kept while someone is up in the house, not the cooking of the evening)
+    'braseiro-estado': Object.freeze({ classico: 'lenha' }), 'fogo-comprido': Object.freeze({ nordico: 'lenha' }), 'lar-redondo': Object.freeze({ classico: 'lenha' }) }); // (the brazier of state: wood, whatever the people; the hall's own fire in a seat — the long one of the north, L-2587, the round hearth of the first cities, L-2671 —: it is the hall's light and warmth, kept while someone is up in the house, not the cooking of the evening)
+  const DO_SALAO = Object.freeze({ 'fogo-comprido': 'o fogo comprido do salão', 'lar-redondo': 'o lar redondo do salão' });
   At.luzPeca = function (b, kind) {
-    const how = PECA[kind]; if (!how || (kind === 'fogo-comprido' && !(b && G.Village.bedsOf(b) > 0))) return undefined; if (!b || !b.built || b.type === 'ruin') return null;
+    const how = PECA[kind]; if (!how || (DO_SALAO[kind] && !(b && G.Village.bedsOf(b) > 0))) return undefined; if (!b || !b.built || b.type === 'ruin') return null;
     const f = G.Fac && G.Fac.ofSet ? G.Fac.ofSet(b.set) : null; const civ = b.style || (f && f.civ) || 'classico'; const P = At.LUZ[civ] || At.LUZ.classico;
     const D = G.Depot; const ref = (G.Village.bedsOf(b) > 0 ? 'h:' : 'b:') + b.id;
     const has = k => (D ? D.get(ref, k) : 0) >= 1 - EPS || ((f && f.stock ? f.stock[k] || 0 : 0) >= 1 - EPS);
     const w = how[civ] || how.classico;
     if (w === 'oleo') { const k = (P.oleos.length ? P.oleos : At.LUZ.classico.oleos).find(has); return k ? Object.freeze({ comb: Object.freeze([k]), luz: kind, why: `o lampadário com ${k}${P.sal && has('sal') ? ' e sal' : ''}` }) : null; }
-    if (w === 'lenha') return has('wood') ? Object.freeze({ comb: Object.freeze(['wood']), luz: kind, why: kind === 'fogo-comprido' ? 'o fogo comprido do salão: a lenha que arde nele' : 'o braseiro de Estado: a lenha que arde nele' }) : null;
+    if (w === 'lenha') return has('wood') ? Object.freeze({ comb: Object.freeze(['wood']), luz: kind, why: `${DO_SALAO[kind] || 'o braseiro de Estado'}: a lenha que arde nele` }) : null;
     if (w === 'vela') return has('cera') ? Object.freeze({ comb: Object.freeze(['cera']), luz: kind + '-vela', why: 'o lampadário com a vela de cera' }) : null;
     if (w === 'brasa') return has('wood') ? Object.freeze({ comb: Object.freeze(has('incenso') ? ['wood', 'incenso'] : ['wood']), luz: kind + '-brasa', why: `o braseiro do lampadário: as brasas da lenha${has('incenso') ? ', o copal do incenso' : ''}` }) : null;
     return null;

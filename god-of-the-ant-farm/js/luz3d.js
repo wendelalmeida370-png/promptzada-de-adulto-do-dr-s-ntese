@@ -109,7 +109,7 @@
     const At = G.Atmos; const fire = At && At.fire ? At.fire(b) : null; const lit = At && At.lit ? At.lit(b) : false;
     const lvY = lv => { const l = p.levels.find(q => q.lv === lv); return l ? l.y : 0; };
     for (const it of p.items) {
-      // (the long fire of a seat's hall burns its wood while someone is up in it, whoever cooks: G.Atmos.luzPeca, L-2587)
+      // (the fire of a seat's hall — the long one, the round hearth — burns its wood while someone is up in it, whoever cooks: G.Atmos.luzPeca, L-2587, L-2671)
       if (it.fire) { const fr = fire || (lit && At.luzPeca && LEITO[it.kind] && At.luzPeca(b, it.kind)) || null; if (!fr) continue; const k = (FIRE_K[it.kind] || 0.5) * (fr.k || (fire ? 1 : 0.75));
         out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + Math.min(it.h, 0.6), z: it.z, lv: it.lv, forca: k, raio: 7 + 3 * k, cor: HEARTH, tremor: 0.12, why: fr.why, kind: it.kind, id: it.id, fire: 1, leito: leito(it, Math.min(it.h, 0.6)) }); continue; }
       const lp = LAMPS[it.kind]; if (!lp || !lp.peca || !lit) continue;

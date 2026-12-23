@@ -3,21 +3,21 @@
 G.Ready.list({
  "vitrine": {
   "day": 5,
-  "pop": 259,
+  "pop": 254,
   "peoples": 6,
   "towns": 6,
   "N": 128,
   "map": "continente",
   "seed": 132,
   "city": {
-   "name": "Mênfis",
+   "name": "Primeira Chama",
    "tier": 3,
-   "pop": 47
+   "pop": 45
   },
   "wars": 0,
   "ww": null,
   "world": "Zandun",
-  "bytes": 1339294,
+  "bytes": 1389992,
   "exposicao": 1
  },
  "cidade": {

@@ -252,6 +252,10 @@ vec3 gxGrade( vec3 c ) {
 		float a0 = clamp( R * ( 1.8 - 1.0 / len ), 0.02, 0.14 ), zb = 0.0, nb = 0.0;
 		for ( int i = 0; i < 10; i ++ ) { vec2 o = rot * GXB[ i ] * a0; vec3 w = bd + T * o.x + B * o.y; float d = near + unpackRGBAToDepth( texture2D( sm, cubeToUV( w, tx ) ) ) * ( far - near ), c = dot( normalize( w ), n );
 			if ( c > 0.02 && d < h / c + bias * ( far - near ) - 0.03 ) { zb += d; nb += 1.0; } }
+		// (and close about the line itself, always: what is narrower than the cone's sparse look — the bowl of a lamp stand two palms from the wall,
+		// a table's leg — was found by one point in four, and its shade was a dust of specks; the near thing found, the edge is gathered at its width — L-2670)
+		for ( int i = 0; i < 5; i ++ ) { vec2 o = rot * GXB[ i ] * 0.014; vec3 w = bd + T * o.x + B * o.y; float d = near + unpackRGBAToDepth( texture2D( sm, cubeToUV( w, tx ) ) ) * ( far - near ), c = dot( normalize( w ), n );
+			if ( c > 0.02 && d < h / c + bias * ( far - near ) - 0.03 ) { zb += d; nb += 1.0; } }
 		if ( nb < 0.5 ) return 1.0;
 		float db = zb / nb, pen = clamp( R * ( 1.0 / db - 1.0 / len ), 0.006, 0.12 ), s = 0.0;
 		for ( int i = 0; i < 16; i ++ ) { vec2 o = rot * GXP[ i ] * pen; vec3 w = bd + T * o.x + B * o.y; float d = near + unpackRGBAToDepth( texture2D( sm, cubeToUV( w, tx ) ) ) * ( far - near ), c = dot( normalize( w ), n );
