@@ -5365,7 +5365,15 @@ float m3scale(float p) {
     if (o.homeT !== G.S.clock) { o.homeT = G.S.clock; let n = 0; for (const v of G.S.villagers.values()) if (v.inside === b.id) n++; o.people = n;
       o.src = G.Luz3D ? G.Luz3D.sources(b, o.p) : []; }
     const L = TL(), X0 = b.x * L, Z0 = b.y * L, Y0 = o.out.at[1];
-    for (const s of o.src || []) B3.flames.push([X0 + s.x, Y0 + s.y - (s.fire ? 0.3 : 0.06), Z0 + s.z, s.fire ? 0.45 + s.forca * 0.45 : s.kind === 'vela' ? 0.12 : s.kind === 'lamparina' ? 0.15 : 0.32, b.id, 'i' + b.id + ':' + s.id]); // (a candle's flame and a lamp's, their own size — not a torch's: L-1882)
+    for (const s of o.src || []) B3.flames.push([X0 + s.x, Y0 + s.y - (s.fire ? 0.3 : 0.06), Z0 + s.z, s.fire ? 0.45 + s.forca * 0.45 : s.kind === 'vela' ? 0.12 : s.kind === 'lamparina' ? 0.15 : 0.32, b.id, 'i' + b.id + ':' + s.id, bicosDe(o, s)]); // (a candle's flame and a lamp's, their own size — not a torch's: L-1882)
+  }
+  // (the wicks of a stand of the plan, in the world: the noble model's (Sala3D), the furniture's own (its model's anchor chama), or none told —
+  // the flame at the middle of its top —; found once a reading of the lights: D-1303)
+  function bicosDe(o, s) {
+    if (s.bicos !== undefined) return s.bicos; s.bicos = null; if (s.kind !== 'lamparina' && s.kind !== 'vela') return null; const it = o.p.items.find(q => q.id === s.id); if (!it) return null;
+    if (G.Sala3D && G.Sala3D.owns(o, it)) return (s.bicos = G.Sala3D.bicos ? G.Sala3D.bicos(o, it.id) : null);
+    const MV = G.Movel3D, look = MV && MV.look(o.b); if (!look) return null; const L = TL(), l = o.p.levels.find(q => q.lv === it.lv) || { y: 0 }, c = Math.cos(it.ry || 0), t = Math.sin(it.ry || 0); const X = o.b.x * L + it.x, Y = o.out.at[1] + l.y + (it.y || 0) + FLOOR_UP, Z = o.b.y * L + it.z;
+    const B = MV.anchors(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '').filter(a => a.k === 'chama').map(a => [X + a.x * c + a.z * t, Y + a.y, Z - a.x * t + a.z * c]); return (s.bicos = B.length ? B : null);
   }
   // the openings of the inside the eye is in (D-708), for the town cut by them: [[4 corners [X, Y, Z] round the opening], …] in the
   // world — every window and open way of its outer walls, every door of them standing open, the court open over it —, or null (the eye

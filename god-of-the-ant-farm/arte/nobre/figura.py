@@ -186,7 +186,11 @@ FELINO = {
 }
 
 
-def felino(passo='salto', cabeca='leao', asas=None, boca=.6, olha=0., pescoco=0., cauda=1, seed=1, ergue=None, gordo=1.):
+# what a draughtsman puts inside the trunk (in its own metres, before it rises): the blade and the arm's root, the ribs, the flank, the thigh's front
+FELINO_LINHAS = [([(.13, .97), (.20, 1.00), (.29, .97), (.37, .88), (.40, .77)], 1.3), ([(.17, .87), (.24, .80), (.30, .75), (.34, .66)], .9), ([(.09, .90), (.05, .80), (.07, .70)], .8), ([(.00, .90), (-.045, .80), (-.03, .705)], .8), ([(-.09, .89), (-.14, .80), (-.13, .725)], .7), ([(-.185, .87), (-.225, .80), (-.22, .75)], .6), ([(-.42, 1.00), (-.31, .93), (-.255, .82), (-.26, .72)], 1.2), ([(-.62, .98), (-.56, .90), (-.54, .82)], .7)]
+
+
+def felino(passo='salto', cabeca='leao', asas=None, boca=.6, olha=0., pescoco=0., cauda=1, seed=1, ergue=None, gordo=1., desenhada=False, borla=True):
     """A lion ('leao') or a griffin ('grifo'). asas: how the wings stand — 'alta' (raised, the tips curling forward), None. olha: the head up (+) or down."""
     q = FELINO[passo] if isinstance(passo, str) else passo; B = Barro(); e = radians(q['ergue'] if ergue is None else ergue); eixo = (-.46, .86); g = gordo
     def r2(x, y): dx, dy = x - eixo[0], y - eixo[1]; return eixo[0] + dx * cos(e) - dy * sin(e), eixo[1] + dx * sin(e) + dy * cos(e)
@@ -198,15 +202,15 @@ def felino(passo='salto', cabeca='leao', asas=None, boca=.6, olha=0., pescoco=0.
     def tras(ang, z, k0, tag='perna'):
         a = [radians(t) for t in ang]; h = r2(-.50, .84); st = R(h, a[0] + e * .5, .33); hk = R(st, a[1], .345); f = R(hk, a[2], .205); w = lambda p, d=0.: (p[0], p[1], z + d); m = np.array(st) * .68 + np.array(hk) * .32; n = np.array([-(hk[1] - st[1]), hk[0] - st[0]]); n /= np.hypot(*n); s_ = -1 if n[0] > 0 else 1
         B.elip((*(np.array(h) * .52 + np.array(st) * .48), z), (.235 * g, .155 * g, .095), atan2(h[1] - st[1], h[0] - st[0]), k0, tag); B.cap(w(st), w(hk), .082 * g, .040, .03, tag); B.elip((m[0] + n[0] * s_ * .030, m[1] + n[1] * s_ * .030, z + .006), (.115, .054, .05), atan2(st[1] - hk[1], st[0] - hk[0]), .02, tag); B.elip(w(st, .01), (.07, .066, .06), 0, .03, tag)
-        B.cap((*(m + n * s_ * .07), z), (hk[0] + n[0] * s_ * .036, hk[1] + n[1] * s_ * .036, z), .012, .016, .016, tag); B.elip(w(hk), (.046, .042, .038), 0, .015, tag); B.cap(w(hk), w(f), .040, .042, .015, tag); pata(f, a[3], z, tag); return st, hk, f
+        B.cap((*(m + n * s_ * .07), z), (hk[0] + n[0] * s_ * .036, hk[1] + n[1] * s_ * .036, z), .012, .016, .016, tag); B.elip(w(hk), (.046, .042, .038), 0, .015, tag); B.cap(w(hk), w(f), .046, .048, .015, tag); pata(f, a[3], z, tag, 1.14); return st, hk, f
     def frente(ang, z, k0, tag='perna'):
         a = [radians(t) for t in ang]; s0 = r2(.34, .84); el = R(s0, a[0] + e * .7, .285); wr = R(el, a[1], .295); f = R(wr, a[2], .10); w = lambda p, d=0.: (p[0], p[1], z + d); m = np.array(el) * .72 + np.array(wr) * .28
         B.cap(w(s0), w(el), .105 * g, .080, k0, tag); B.elip((*(np.array(s0) * .4 + np.array(el) * .6), z + .01), (.145, .088 * g, .07), atan2(s0[1] - el[1], s0[0] - el[0]), .03, tag); B.elip(w(el), (.062, .060, .055), 0, .02, tag); B.cap(w(el), w(wr), .076 * g, .050, .03, tag); B.elip(w(m, .012), (.10, .058, .05), atan2(el[1] - wr[1], el[0] - wr[0]), .02, tag); B.cap(w(wr), w(f), .050, .050, .015, tag); pata(f, a[3], z, tag, 1.12); return el, wr, f
     tras(q['ph'][1], -.115, .05); frente(q['pf'][1], -.115, .05)
     # the tail: a long S, a tuft of flame at its end
-    t0 = P(-.70, .98); S_ = [(0, 0), (-.16, .02), (-.30, -.10), (-.40, -.02), (-.42, .20), (-.32, .38), (-.36, .54)] if cauda == 1 else [(0, 0), (-.14, -.08), (-.22, -.28), (-.34, -.40), (-.52, -.36), (-.60, -.18)]
+    t0 = P(-.70, .98); S_ = [(0, 0), (-.16, .02), (-.30, -.10), (-.40, -.02), (-.42, .20), (-.32, .38), (-.36, .54)] if cauda == 1 else [(0, 0), (-.14, -.08), (-.22, -.28), (-.34, -.40), (-.52, -.36), (-.60, -.18)] if cauda == 2 else [(0, 0), (-.11, .00), (-.20, .08), (-.21, .24), (-.12, .37), (-.09, .52), (-.16, .66)]
     import motivos as mo
-    C = mo.curva([(t0[0] + x, t0[1] + y) for x, y in S_], 6); C3 = [(x, y, 0) for x, y in C]; B.fio(C3, [.040, .027, .022, .019], .02, 'corpo'); fim = np.array(C3[-1]); d = fim - np.array(C3[-3]); da = atan2(d[1], d[0]); _cachos(B, [fim[:2] - d[:2] * 2.2, fim[:2] + d[:2] * .2], 7, .17, .018, (da + .75, da - .75, .35), .3, 0, seed + 3, 'juba', 0, .010, 5)
+    C = mo.curva([(t0[0] + x, t0[1] + y) for x, y in S_], 6); C3 = [(x, y, 0) for x, y in C]; B.fio(C3, [.040, .027, .022, .019], .02, 'corpo'); fim = np.array(C3[-1]); d = fim - np.array(C3[-3]); da = atan2(d[1], d[0]); borla and _cachos(B, [fim[:2] - d[:2] * 2.2, fim[:2] + d[:2] * .2], 7, .17, .018, (da + .75, da - .75, .35), .3, 0, seed + 3, 'juba', 0, .010, 5)
     # the trunk: the deep chest, the drawn belly
     B.elip(P(-.06, .84), (.44, .165 * g, .155), e, .06); B.elip(P(.24, .80), (.27, .245 * g, .195), e - .12, .09); B.elip(P(-.48, .86), (.25, .195 * g, .165), e - .1, .07); B.cap(P(.26, 1.00), P(-.42, 1.00), .072, .075, .07, 'corpo'); B.elip(P(.44, .78), (.13, .19 * g, .145), e + .2, .06)
     for i in range(5): B.tira(P(.12 - i * .058, .76 - .004 * i, .202 - abs(i - 1) * .006), (.105, .011, .018), e + pi / 2 + .28, .022)
@@ -214,7 +218,9 @@ def felino(passo='salto', cabeca='leao', asas=None, boca=.6, olha=0., pescoco=0.
     B.elip(P(.31, .90, .15), (.19, .105, .060), e - radians(56), .04)                       # the blade
     if asas: _asas(B, P(.16, 1.00, .10), e, asas, seed, perto=False)
     n0 = P(.40, .96); a = e * .55 + radians(38 if cabeca == 'leao' else 62) + pescoco; n1 = n0 + v3(cos(a), sin(a), 0) * (.24 if cabeca == 'leao' else .34); B.cap(P(.30, .88), n0, .20 * g, .175, .08, 'corpo', .8); h = olha + (e * .12 if cabeca == 'leao' else 0); u = v3(cos(h), sin(h), 0); w = v3(-u[1], u[0], 0)
-    if cabeca == 'leao':
+    if desenhada:  # (the neck only: feras.py draws the head, at B.pontos['cab'], turned by B.cab)
+        B.cap(n0, n1, .175 if cabeca == 'leao' else .125, .120 if cabeca == 'leao' else .070, .06, 'corpo', .8); p0 = n1 + v3(.05, .03, 0); at = lambda s, t, z=0.: p0 + u * s + w * t + v3(0, 0, z)
+    elif cabeca == 'leao':
         B.cap(n0, n1, .175, .135, .06, 'corpo', .8); p0 = n1 + v3(.05, .03, 0); at = lambda s, t, z=0.: p0 + u * s + w * t + v3(0, 0, z)
         ini = len(B.p); B.elip(at(.02, .02), (.150, .128, .115), h, .04, 'cara'); B.elip(at(.10, .050), (.095, .062, .075), h - .35, .03, 'cara'); B.cap(at(.11, .004), at(.200, -.012), .084, .080, .03, 'cara', .85); B.elip(at(.215, -.020, .012), (.056, .060, .056), h, .02, 'cara'); B.elip(at(.05, -.045, .06), (.095, .060, .045), h - .3, .03, 'cara')  # skull, brow, muzzle, lip, cheek
         j = h - .16 - .50 * boca; ju = v3(cos(j), sin(j), 0); jw = v3(-ju[1], ju[0], 0); jp = at(.055, -.070); B.cap(jp, jp + ju * .175, .044, .034, .02, 'cara', .9); B.elip(jp + ju * .185 + jw * -.004, (.034, .032, .034), j, .015, 'cara')
@@ -250,7 +256,8 @@ def felino(passo='salto', cabeca='leao', asas=None, boca=.6, olha=0., pescoco=0.
             for j in range(4): O = n1 * (1 - i / 3.4) + P(.42, .90) * (i / 3.4) + v3(-.075 + j * .048 + .02 * (i % 2), -.05 - .012 * j, .100 + .03 * i / 3 - abs(j - 1.6) * .014); B.elip(O, (.040, .024, .014), a + pi * .95, .004, 'escama')
     tras(q['ph'][0], .115, .05); frente(q['pf'][0], .115, .05)
     if asas: _asas(B, P(.20, .98, .185), e, asas, seed, perto=True)
-    B.pontos.update(boca=at(.24, -.04), testa=at(.05, .12), dorso=P(-.1, 1.02), peito=P(.55, .80, .15), garupa=P(-.55, 1.04)); B.eixo = e; return B
+    B.pontos.update(boca=at(.24, -.04), testa=at(.05, .12), dorso=P(-.1, 1.02), peito=P(.55, .80, .15), garupa=P(-.55, 1.04), cab=p0, ombro=P(.20, .98), nuca=n1, base=n0); B.eixo = e; B.cab = h
+    B.linhas = [(np.array([P(*q)[:2] for q in L]), w_) for L, w_ in FELINO_LINHAS]; return B
 
 
 def _asas(B, raiz, e, jeito, seed, perto):
@@ -328,6 +335,11 @@ def panejado(px, *a, **k):
     P, F = pano(*a, **k); x0, y0 = P[:, 0].min() - .02, P[:, 1].min() - .02; D, _ = raster(P, F, int((P[:, 0].max() - x0 + .02) * px), int((P[:, 1].max() - y0 + .02) * px), px, x0, y0); h, m = achata(D, px); return Peca(h, m, {'pano': m}, x0, y0, px)
 
 
+def nd_gauss(a, s):
+    from scipy import ndimage as nd
+    return nd.gaussian_filter(a, s)
+
+
 class Cena:
     """Pieces laid one before the other on a Folha, from the farthest to the nearest, each stepping clear of what it covers."""
     def __init__(self, F, pedra=None):  # (pedra: the stone's own colour, bare, that each new piece brings with it)
@@ -353,6 +365,29 @@ class Cena:
             if len(c) > 3: F.m[g] = np.where(a > .5, float(c[3]), F.m[g])
             elif len(c): F.m[g] = np.where(a > .5, 0., F.m[g])
         return self
+
+    def cabeca(self, camadas, cores, k=1., alto=.052, sobe=.004):
+        """A drawn head or hand (gente.cabeca, gente.punho, set by gente.poe_camadas) carved: the face rounds to the light, the hair stands
+        over it, the locks and the lids are cut in. cores: { layer: (colour, how much[, roughness, metal]) }; k: the figure's scale."""
+        import gente as ge
+        from relevo import lin, hexa
+        G, g, q = ge.janela(self.F, camadas); H = np.zeros_like(G.z); a = alto * k; pedra = self.pedra[g]; dono, cheio = self.dono[g], self.cheio[g]; self.n += 1
+        for _, P in ge.dentro_do_cabelo(q): H = np.maximum(H, ge.marca(G, P, None))
+        pele = np.max([ge.marca(G, P, w) for n, P, w in q if n in ('pele', 'dedo')], 0); t = pele > .5
+        if not t.any(): return self
+        fica = ge.funde(G, q, .045 * k); z0 = float(np.percentile(G.z[t], 40)) + sobe; topo = {'pele': (.62, .055), 'dedo': (.30, .012), 'barba': (.22, .020), 'cabelo': (.30, .030), 'cacho': (.16, .012), 'orelha': (.14, .010), 'fita': (.16, .008), 'veu': (.42, .040), 'elmo': (.50, .045), 'penacho': (.30, .025), 'chapeu': (.50, .035), 'aba': (.62, .012), 'olho': (.05, .006), 'labio': (.07, .004)}; fundo = {'mecha': .10, 'linha': .07, 'iris': .035, 'corado': .03}
+        for n, P, w in q:
+            if n in ('base', 'sombra'): continue
+            m = ge.marca(G, P, w); m = m * H if n in ('mecha', 'claro') else m; d = m > .5; f = fica if n == 'pele' else 1.
+            if not d.any(): continue
+            if n in topo:
+                h, larg = topo[n]; b = z0 if n == 'pele' else np.maximum(nd_gauss(np.where(d, G.z, 0), .012 * k * G.px) / np.maximum(nd_gauss(d.astype(np.float32), .012 * k * G.px), 1e-3), z0); novo = b + G.secao(m, 'redondo' if n == 'pele' else 'folha', larg * k) * a * h
+                G.z = np.where(d, G.z + (novo - G.z) * f, G.z); dono[d] = self.n; cheio |= d; G.c += (pedra - G.c) * (m * f)[..., None]; G.m[d] = 0
+            elif fundo.get(n): G.z -= nd_gauss(m, .0012 * k * G.px) * a * fundo[n]
+            elif n == 'claro': G.z += nd_gauss(m, .0012 * k * G.px) * a * .05
+            c = cores.get(n)
+            if c: G.pinta(m * f, c[0], c[1], c[2] if len(c) > 2 else None, c[3] if len(c) > 3 else 0)
+        F = self.F; F.z[g], F.c[g], F.r[g], F.m[g] = G.z, G.c, G.r, G.m; self.dono[g], self.cheio[g] = dono, cheio; return self
 
     def fio(self, pts, larg, cor, alto=.004, asp=None, metal=0, k=1.):
         """A cord, a rein, a spear, laid over what is there (picture metres of the sheet)."""
