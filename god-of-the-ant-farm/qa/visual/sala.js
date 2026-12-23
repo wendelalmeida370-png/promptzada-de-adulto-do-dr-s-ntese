@@ -10,7 +10,8 @@
 //   nobre é do poder e do culto: o armazém, a tecelagem, a taverna e a casa do mesmo povo ficam como eram (L-2626); v11 o vão de cada porta e de cada janela, pela
 //   espessura da parede, é da pedra da sala — os lados, a verga, o peitoril, a soleira —, nunca o reboco da casca (L-2637);
 //   v12 nenhuma face pedida com um ladrilho e uma faixa ao mesmo tempo (L-2596: o ladrilho esconde a faixa em silêncio); v13 nenhuma lasca:
-//   nenhum triângulo comprido e fino como um fio, que a placa desenha sem profundidade, por cima do que está na frente (L-2537)
+//   nenhum triângulo comprido e fino como um fio, que a placa desenha sem profundidade, por cima do que está na frente (L-2537); v14 o piso
+//   continua por baixo das paredes — até o meio de uma divisória, por toda uma parede de fora —, mais baixo que o corte da câmera (L-2676)
 const fs = require('fs'), path = require('path'); process.chdir(path.join(__dirname, '..', '..'));
 const T = require('./tres-node.js'); const { G, M, THREE } = T.load({ extra: [] }); const Sa = G.Sala3D, N = G.Nobre3D, Sp = G.Space;
 const POVO = process.env.POVO || 'grego', WORLD = process.env.WORLD || (POVO === 'romano' ? 'vitrine' : 'mega'), ID = +(process.env.ID || (WORLD === 'vitrine' ? 2126 : POVO === "egipcio" ? 10609 : 29159)); const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null; const quer = k => !ONLY || ONLY.has(k);
@@ -161,6 +162,14 @@ if (quer('v10')) { const outros = new Map(); for (const q of S0.buildings.values
     ok('v10', Sa.rooms(b, Sp.planNow(b)).length > 0, 'e o palácio se veste'); } finally { Sa.povoDe = quem; N.want = want; } }
 // v12. no face is asked for two pictures (L-2596): with a tile and a trim in one call the tile hides the trim, and a chest, a bed, a table loses its band in silence
 if (quer('v12')) { const d = salas.filter(q => q.ob.dobra.size); ok('v12', !d.length, `nenhuma face pedida com um ladrilho e uma faixa ao mesmo tempo${d.length ? ' — ' + d.map(q => `${q.nome}: ${[...q.ob.dobra].join(', ')}`).join('; ') : ''}`); }
+// v14. under every wall of a room the pavement runs on, and lower than where the eye's cut of a noble wall begins (Cam3D.CUT_CHAO): the wall gone from before the eye, one floor
+if (quer('v14')) { const corta = +/C3\.CUT_CHAO = ([\d.]+)/.exec(fs.readFileSync('js/cam3d.js', 'utf8'))[1]; let n = 0, nus = 0, alto = 0, onde = '', sem = 0;
+  for (const { nome, S, ob } of salas) { const T3 = []; cadaTri(ob, (D, P) => { if (P.every(p => p[1] > 0.008 && p[1] < 0.03) && Math.max(...P.map(p => p[1])) - Math.min(...P.map(p => p[1])) < 1e-4) T3.push(P); });
+    const em = (x, z) => T3.filter(P => { const d = (a, c) => (c[0] - a[0]) * (z - a[2]) - (c[2] - a[2]) * (x - a[0]), e = [d(P[0], P[1]), d(P[1], P[2]), d(P[2], P[0])]; return e.every(q => q >= -1e-7) || e.every(q => q <= 1e-7); }).map(P => P[0][1]);
+    for (const [k, F] of Object.entries(S.lados)) { if (F.aberto) continue; for (const w of F.paredes) for (let u = w.u0 + 0.06; u < w.u1 - 0.05; u += 0.45) { const at = s => [F.o[0] + F.u[0] * u - F.n[0] * s, F.o[1] + F.u[1] * u - F.n[1] * s]; if (!em(...at(-0.05)).length) { sem++; continue; } // (no pavement of the recipe's at this wall's foot: the shell's floor on both sides of it)
+        for (const q of [0.04, 0.5, 0.96]) { const y = em(...at(w.sola * q)); n++; if (!y.length) { nus++; onde = onde || `${nome}, ${k} a ${u.toFixed(1)} m`; } else if (Math.min(...y) >= corta) alto++; } } } }
+  ok('v14', n > 60 && !nus && !alto, `o piso continua por baixo das paredes de ${salas.length} salas: ${n} pontos, ${nus} sem piso${onde ? ` (${onde})` : ''}, ${alto} acima do corte da câmera (${corta * 1000} mm); ${sem} ao pé de uma parede sem piso da receita`); }
+
 const novo = Object.entries(G.modErr).filter(q => q[1] > (MOD[q[0]] || 0)); ok('fim', !novo.length, `nenhum erro de módulo${novo.length ? ' — ' + JSON.stringify(novo) : ''}`);
 for (const { ob, nome } of salas) if (ob.falta.size) console.log(`  (falta no pacote, ${nome}: ${[...ob.falta].join(', ')})`);
 console.log(fails.length ? `FALHOU | sala | ${fails.length}\n${fails.join('\n')}` : 'PASSOU | sala | as salas nobres: o kit e a vida delas'); process.exit(fails.length ? 1 : 0);

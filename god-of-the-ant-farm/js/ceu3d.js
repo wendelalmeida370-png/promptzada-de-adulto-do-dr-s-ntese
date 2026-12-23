@@ -217,8 +217,10 @@ vec3 gxGrade( vec3 c ) {
     rep('shadowmap_pars_fragment', 'float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {', `${disc(10, 0.6)}
 	${disc(16, 0)}
 	float gxSoft( sampler2D sm, vec2 size, float pk, vec3 sc ) {
-		vec2 tx = 1.0 / size; vec2 cell = floor( sc.xy * size * 0.5 );
-		float an = 6.2831853 * fract( sin( dot( cell, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); mat2 rot = mat2( cos( an ), sin( an ), - sin( an ), cos( an ) );
+		// (a cell of the land no larger than a pixel or two, and never over two texels: from near, a cell of two texels was a pane of ten
+		// centimetres in a tone of its own — on a column by a window the sun came as a glazier's box, L-2675)
+		vec2 tx = 1.0 / size, px = max( abs( dFdx( sc.xy ) ), abs( dFdy( sc.xy ) ) ) * size; vec2 cell = floor( sc.xy * size / exp2( clamp( ceil( log2( max( px, vec2( 1e-4 ) ) ) ), - 6.0, 1.0 ) ) );
+		float an = 6.2831853 * fract( 52.9829189 * fract( dot( mod( cell, 1024.0 ), vec2( 0.06711056, 0.00583715 ) ) ) ); mat2 rot = mat2( cos( an ), sin( an ), - sin( an ), cos( an ) );
 		// (the receiver's own slope in the picture's depth, from the screen's derivatives: each sample is compared with the
 		// surface's own depth there, so a roof or a hillside turned from the sun does not shade itself in a wide disc)
 		vec3 sx = dFdx( sc ), sy = dFdy( sc ); float det = sx.x * sy.y - sx.y * sy.x;

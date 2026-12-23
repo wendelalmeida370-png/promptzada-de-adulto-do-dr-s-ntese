@@ -451,7 +451,10 @@
   // and the edges of its mouldings over the cut, planks and gilt hanging in the air — L-2635. There the wall the eye is past goes whole, with
   // what is on it: from corner to corner — less the hand the side walls' own mouldings stand in — and up to the ceiling. Of the shell only
   // (casca): the furniture along it stands whole but near the eye — Build3D's weave)
-  C3.CUT_NOBRE = 0.17;
+  // And down to its pavement, which runs on under it (js/sala3d.js, sola: at 16 or 17 mm): cut a hand's breadth over the floor as the others are,
+  // it left the stubs of its frames and its plinths and the door's sill lying there, a blue slab among shards — L-2676. The height is one that
+  // nothing is laid at (a pavement's border is at 18 mm, or at 19 and over): cut at the very height of a face, it was a noise of dots
+  C3.CUT_NOBRE = 0.17; C3.CUT_CHAO = 0.0185;
   const nobre = b => !!(G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(b.id));
   // (how thick the wall on a side of the body's room is: k 0 the sides across x, 1 across z; f the face to the room, s the way into it; 0: none)
   function grossura(o, k, f, s) { let t = 0; for (const w of o.p.walls) { if ((w.lv || 0) !== (o.lv || 0) || Math.abs(w.a[k] - w.b[k]) > 0.02 || Math.abs(w.a[k] + s * w.t / 2 - f) > 0.12) continue; const r = o.rm, i = 1 - k; if (Math.max(w.a[i], w.b[i]) < r[i] + 0.1 || Math.min(w.a[i], w.b[i]) > r[i + 2] - 0.1) continue; t = Math.max(t, w.t); } return t; }
@@ -480,7 +483,7 @@
       for (const [k, i, s] of [[0, 0, 1], [0, 2, -1], [1, 1, 1], [1, 3, -1]]) { const f = O[k] + r[i]; if ((f - E[k]) * s <= 0) continue; // (the eye past this wall's face)
         // (along it: past the corner only with the eye past the wall beside it too)
         const j = 1 - k, u0 = O[j] + r[j], u1 = O[j] + r[j + 2], t = grossura(o, k, r[i], s); let a = E[j] < u0 ? u0 - 0.7 : u0 + g, b = E[j] > u1 ? u1 + 0.7 : u1 - g; const c = [0, y0, 0, 0, top, 0];
-        if (t > 0) { c.casca = 1; c[4] = o.alto - 0.03; } else { a = Math.max(a, E[j] - sp); b = Math.min(b, E[j] + sp); }
+        if (t > 0) { c.casca = 1; c[1] = o.fy + C3.CUT_CHAO; c[4] = o.alto - 0.03; } else { a = Math.max(a, E[j] - sp); b = Math.min(b, E[j] + sp); }
         const d = f - s * (t > 0 ? t + g : 0.6), e = f + s * g; c[k * 2] = Math.min(d, e); c[k * 2 + 3] = Math.max(d, e); c[j * 2] = a; c[j * 2 + 3] = b; push(c); } }
     // (the line from the eye to the body: one box, or two hugging it when it runs aslant — kept inside a wall of the shell, or of the body's room, that
     // neither the eye nor the body stands past (the one past it is the slab's below, round the eye; the body's, its door's): the box of a line run near
