@@ -138,7 +138,7 @@ static F cranio_e_rosto(F x, F y, F z) {
   /* the block of the face, cut under by the jaw's border */
   F f = loft(x, y, z, T_rosto_f, T_rosto_b, T_rosto_l, T_rosto_z, T_rosto_n); F jy = tb(T_mandibula, z), js = (tb(T_mandibula, z + 1) - jy); F under = (jy - y - P(mandibula_x) * Xs) / sqrtf(1 + js * js); f = smax(f, under, P(mandibula_quina)); f = smax(f, y - 30 - .10f * z, 34); d = smin(d, f, 26);
   /* brow, cheekbones, chin */
-  F br = smin(smin(cap(Xs, y, z, 2, P(glabela_y), P(glabela_z), 29, P(arcada_y), P(arcada_z), 8, 8), cap(X, y, z, 29, P(arcada_y), P(arcada_z), 48, P(arcada_y) - 8, 66, 8, 6.5f), 9), cap(X, y, z, 48, P(arcada_y) - 8, 66, 55, P(arcada_y) - 30, 55, 6.5f, 7), 9); d = smin(d, br, 12);
+  F br = smin(smin(cap(Xs, y, z, 2, P(glabela_y), P(glabela_z), 29, P(arcada_y), P(arcada_z), 8, 8), cap(X, y, z, 29, P(arcada_y), P(arcada_z), 48, P(arcada_y) - 8, 66, 8, 6.5f), 9), cap(X, y, z, 48, P(arcada_y) - 8, 66, 55, P(arcada_y) - 27, 57, 6.5f, 5.5f), 9); d = smin(d, br, 12);
   d = smin(d, smin(cap(X, y, z, P(maca_x), P(maca_y), P(maca_z), P(maca_x) + 14, P(maca_y) + 5, P(maca_z) - 24, 11, 8), cap(X, y, z, P(maca_x) + 14, P(maca_y) + 5, P(maca_z) - 24, 62.5f, P(maca_y) + 8, 8, 8, 5), 9), 20);
   d = smin(d, elip(x, y - P(queixo_y), z - P(queixo_z), P(queixo_l), 14, 15), 18);
   /* the orbit: hollowed in the bone, its roof crisper than its floor */
@@ -150,7 +150,7 @@ static F nariz(F x, F y, F z, F d) {
   F X = fabsf(x), zs = P(nariz_sub_z), yt = P(ponta_y), zt = P(ponta_z);
   F zr = tb(T_nariz_z, y), a = tb(T_nariz_a, y), s = tb(T_nariz_s, y), sl = tb(T_nariz_z, y + 1) - zr; F top = (z - zr) / sqrtf(1 + sl * sl), sd = (ab_(x, 1.2f) - a - s * (zr - z)) / sqrtf(1 + s * s); F n = smax(top, sd, 5); n = smax(n, yt - 2 - y, 6); n = smax(n, y - 26, 8);
   F tip = elip(x, y - yt, z - (zt - P(ponta_r)), P(ponta_l), P(ponta_r) * .92f, P(ponta_r)); tip = smin(tip, len3(X - 4.0f, y - yt + .5f, z - (zt - 8.3f)) - 7.0f, 3); n = smin(n, tip, 7);
-  F ys = P(nariz_sub_y), w = P(asa_x); F col = cap(X, y, z, 0, yt - 5.0f, zt - 7.5f, 0, ys - 1.0f, zs - 1, 4.2f, 4.4f); n = smin(n, col, 3.5f);
+  F ys = P(nariz_sub_y), w = P(asa_x); F col = cap(X, y, z, 0, yt - 5.0f, zt - 7.5f, 0, ys - .2f, zs - 3, 4.2f, 3.6f); n = smin(n, col, 3.5f);
   /* the wing: a leaf that turns from the tip into the cheek */
   F ax = X - w, ay = y - P(asa_y), az = z - P(asa_z), c1 = .927f, s1 = .375f, u = ax * c1 + az * s1, v = -ax * s1 + az * c1; F wing = elip(u, ay + .10f * v, v, P(asa_e), P(asa_a), 10.0f); n = smin(n, wing, 4.5f);
   F kn = 3.2f + 8.5f * sst(yt + 6, yt + 24, y); d = smin(d, n, kn);
@@ -166,6 +166,7 @@ static F labios(F x, F y, F z) {
   if (y > ys) { v = (y - ys) / mx(yu - ys, .9f); F lo = mx(P(nariz_sub_y) - yu, 4); s = v < 1 ? v : 1 + (y - yu) / lo; r = tb(T_labio_cima, s) * tb(T_boca_vc, t); }
   else { v = (ys - y) / mx(ys - yl, .9f); s = v < 1 ? v : 1 + (yl - y) / P(sulco_mento); r = tb(T_labio_baixo, s) * tb(T_boca_vb, t); }
   F g = fabsf(y - ys), corte = tb(T_boca_corte, t); r -= corte * expf(-(sqrtf(g * g + .06f) - .245f) / .85f);
+  r += .30f * expf(-(y - yu) * (y - yu) / 1.1f) * sst(1.f, .7f, t);
   return r * m * sst(1.16f, .98f, t);
 }
 
@@ -195,7 +196,7 @@ static F pele(F x, F y, F z, int *mat, F *so) {
     /* the globe: its corners filled, the iris cut in the clay */
     F gx = ex, gy = ey, gz = ez, gl = len3(gx, gy, gz) - R; gl = smin(gl, elip(ex, yy, gz + .5f + .10f * ex, P(canto_o) + 1.2f, 9.4f, 9.9f), 2.0f);
     { F a = P(olhar_x) * lado, b = P(olhar_y), ox = gx - R * sinf(a), oy = gy - R * sinf(b); F r = sqrtf(ox * ox + oy * oy), ir = P(iris_r); if (gz > 0) { gl += .32f * expf(-(r - ir) * (r - ir) / .22f) + .28f * sst(ir, ir - 1.2f, r); F pr = P(pupila_r); F hol = sst(pr + .3f, pr - .9f, r); F qx = ox - .8f, qy = oy - 1.7f; hol *= sst(.8f, 1.7f, sqrtf(qx * qx + qy * qy)); gl += 2.3f * hol; } }
-    { F ca = elip(ex + P(canto_i) - 2.2f, yy + .6f, gz - 6.3f, 2.2f, 1.7f, 1.9f); gl = smin(gl, ca, .8f); }
+    { F ca = elip(ex + P(canto_i) - 2.2f, yy + .6f, gz - 6.3f, 2.7f, 2.0f, 2.3f); gl = smin(gl, ca, 1.f); }
     olho = gl; if (gl < d) { *mat = OLHO; }
     d = smin(d, gl, .35f);
   }
