@@ -20,7 +20,7 @@
 // ============================================================
 (function (G) {
   const Sa = G.Sala3D; if (!Sa) return;
-  const RUBRO = '#c9806c', BRONZE = '#6e4a22', SERPENTINA = '#4c7a62', DOURADO = '#a8772f', PI = Math.PI;
+  const RUBRO = '#e8b3a0', BRONZE = '#6e4a22', SERPENTINA = '#4c7a62', DOURADO = '#a8772f', PI = Math.PI;
   const vezes = (P, k) => P.map(q => [q[0] * k, q[1] * k]);
   const ponto = (V, u, y, d) => [V.o[0] + V.u[0] * u + V.n[0] * d, V.y + y, V.o[1] + V.u[1] * u + V.n[1] * d], vira = V => Math.atan2(V.n[0], V.n[1]);
   // (the podium's foot: a plinth, a torus, a hollow; its crown: laurel, acanthus, a square lip)
@@ -56,7 +56,7 @@
       K.torno(vezes([[0.26, 0], [0.24, 0.06], [0.09, 0.14], [0.07, 0.42], [0.13, 0.52], [0.24, 0.66], [0.33, 0.86], [0.35, 1.02], [0.29, 1.02], [0.02, 0.90]], k), { p: [x, y, z], tile: 'liso-fora', cor: BRONZE, n: longe ? 12 : 22 }); K.fogo([x, y + 0.98 * k, z], { r: 0.29 * k, alto: 0.85 * k }); };
     if (L) for (const s of [-1, 1]) { const w = 0.60, x = s > 0 ? L.x1 + 0.74 : L.x0 - 0.74, z0 = L.z0 + 0.02, z1 = L.z1 - 0.04, y = L.h, fundo = z1 - z0; const cx = (a, y0, y1, q, Z0, Z1) => K.bloco([x - w - a, y0, (Z0 || z0), x + w + a, y1, (Z1 || z1) + a], q);
       cx(0.12, 0.01, hb * 0.86, { trim: 'base-fora', topo: 'liso-fora', faces: 'xXZY' }); cx(0, hb * 0.86, y - 0.22, { tile: 'bloco-fora', faces: 'xXZ' }); cx(0.10, y - 0.24, y + 0.02, { trim: J, topo: 'liso-fora', base: 'liso-fora', faces: 'xXZYy' }); louro([x, hb * 0.86 + 0.03, z1 + 0.01], 0, Math.min(1.30, (y - 0.30 - hb * 0.86) / 0.8), lod);
-      if (fundo > 2.9 && T('modelo', 'estatua')) { const k = Math.min(1.12, 0.34 * fundo), zl = z1 - 0.96 * k - 0.04; cx(-0.05, y + 0.02, y + 0.17, { trim: 'louro-fora', topo: 'liso-fora', faces: 'xXzZY' }, zl - 0.96 * k, z1 - 0.02); K.modelo('estatua', { p: [x, y + 0.17, zl], ry: -s * 0.0, k, corte: 'trama', lod }); pira(x, y + 0.02, z0 + (zl - 0.96 * k - z0) / 2 + 0.02, Math.min(1.25, 0.95 * fundo / 3.3)); }
+      if (fundo > 2.9 && T('modelo', 'estatua')) { const k = Math.min(1.12, 0.34 * fundo), zl = z1 - 0.96 * k - 0.04; cx(-0.05, y + 0.02, y + 0.17, { trim: 'louro-fora', topo: 'liso-fora', faces: 'xXzZY' }, zl - 0.96 * k, z1 - 0.02); K.modelo('estatua', { p: [x, y + 0.17, zl], ry: -s * 0.22, k, corte: 'trama', lod }); pira(x, y + 0.02, z0 + (zl - 0.96 * k - z0) / 2 + 0.02, Math.min(1.25, 0.95 * fundo / 3.3)); }
       else { cx(-0.12, y + 0.02, y + 0.24, { trim: 'louro-fora', topo: 'liso-fora', faces: 'xXzZY' }, z0 + fundo / 2 - 0.42, z0 + fundo / 2 + 0.42); pira(x, y + 0.24, z0 + fundo / 2, 1.05); } }
 
     // ---- the walls: a dado of veined marble, blocks, the band of garlands under the eaves; within the porch two niches
@@ -67,7 +67,7 @@
     // ---- the columns: white feet, shafts of red marble, white heads; along the walls the same, half sunk, the beam stepping out over each
     const coluna = (c, l) => { const k = c.r / 0.45 * 0.98, at = y => [c.x, y, c.z], b = 0.42 * k, h = 0.95 * k, y1 = c.y + c.h; const parede = c.papel === 'parede';
       if (longe || l && (vasto || parede)) { K.bloco([c.x - 0.56 * k, c.y, c.z - 0.56 * k, c.x + 0.56 * k, c.y + 0.13 * k, c.z + 0.56 * k], { tile: 'liso-fora', faces: 'xXzZY' }); K.torno(vezes(longe ? [[0.56, 0.13], [0.54, 0.24], [0.44, 0.42]] : [[0.54, 0.13], [0.575, 0.18], [0.55, 0.23], [0.47, 0.30], [0.51, 0.35], [0.44, 0.42]], k), { p: at(c.y), tile: 'liso-fora', n: longe ? 10 : 14 }); } else K.modelo('coluna-base', { p: at(c.y + 0.005), k, corte: 'trama', lod: l });
-      if (longe) K.torno([[0.42 * k, 0], [0.41 * k, 0.5 * (c.h - b - h)], [0.365 * k, c.h - b - h]], { p: at(c.y + b), tile: 'liso-fora', cor: '#b5705e', n: 10 }); else K.modelo('coluna-fuste', { p: at(c.y + b), k: [k, c.h - b - h, k], cor: RUBRO, corte: 'trama', lod: l });
+      if (longe) K.torno([[0.42 * k, 0], [0.41 * k, 0.5 * (c.h - b - h)], [0.365 * k, c.h - b - h]], { p: at(c.y + b), tile: 'liso-fora', cor: '#b98a80', n: 10 }); else K.modelo('coluna-fuste', { p: at(c.y + b), k: [k, c.h - b - h, k], cor: RUBRO, corte: 'trama', lod: l });
       if (longe && (vasto || c.z < zF - 0.1)) K.torno(vezes([[0.36, 0], [0.38, 0.45], [0.50, 0.90]], k), { p: at(y1 - h), tile: 'liso-fora', n: 8 }); else K.modelo('coluna-capitel', { p: at(y1 - h), k, corte: 'trama', lod: 1 }); };
     for (const c of F.colunas) coluna(c, fino(c.x, c.z));
     if (!longe) for (const c of F.colunas) if (c.papel === 'parede') { const s = Math.sign(c.x), w = c.r + 0.08, x0 = s > 0 ? E.x1 - 0.05 : c.x - c.r - 0.06, x1 = s > 0 ? c.x + c.r + 0.06 : E.x0 + 0.05; K.bloco([x0, ya, c.z - w, x1, yf, c.z + w], { trim: 'arquitrave-fora', base: 'liso-fora', faces: s > 0 ? 'XzZy' : 'xzZy' }); K.bloco([x0, yf, c.z - w + 0.02, x1 - s * 0.02, yc, c.z + w - 0.02], { tile: 'liso-fora', cor: SERPENTINA, faces: s > 0 ? 'XzZ' : 'xzZ' }); louro([(s > 0 ? x1 : x0) + s * 0.005, yf + 0.02, c.z], s * PI / 2, (yc - yf - 0.04) / 0.8); }
@@ -103,7 +103,7 @@
       if (it.kind === 'altar') { K.toma(it); const { x, y, z } = it, b = (a, y0, y1, q) => K.bloco([x - a, y + y0, z - a, x + a, y + y1, z + a], q); b(0.50, 0, 0.14, { trim: 'base-fora', topo: 'liso-fora', faces: 'xXzZY' }); b(0.40, 0.14, 0.86, { tile: 'liso-fora', faces: 'xXzZ' }); b(0.50, 0.84, 0.98, { trim: 'coroa-fora', topo: 'liso-fora', base: 'liso-fora', faces: 'xXzZYy' });
         for (let i = 0; i < (longe ? 1 : 4); i++) { const a = i * PI / 2; louro([x + Math.sin(a) * 0.405, y + 0.17, z + Math.cos(a) * 0.405], a, 0.82, i || longe ? 1 : 0); } pira(x, y + 0.98, z, 0.78, 1); }
       else if (it.kind === 'estatua') { const b = F.els.find(q => q.id === it.ids[0]), e = F.els.find(q => q.id === it.ids[1]); if (!b || b.k !== 'bloco') continue; K.toma(b); const q = (a, y0, y1, o) => K.bloco([b.x0 - a, y0, b.z0 - a, b.x1 + a, y1, b.z1 + a], o); q(0.08, b.y0, b.y0 + 0.16, { trim: 'base-fora', topo: 'liso-fora', faces: 'xXzZY' }); q(-0.02, b.y0 + 0.16, b.y1 - 0.15, { tile: 'liso-fora', cor: SERPENTINA, faces: 'xXzZ' }); q(0.07, b.y1 - 0.16, b.y1 + 0.02, { trim: 'coroa-fora', topo: 'liso-fora', base: 'liso-fora', faces: 'xXzZYy' }); if (!longe) louro([it.x, b.y0 + 0.19, b.z1 - 0.01], 0, Math.min(0.85, (b.y1 - b.y0 - 0.4) / 0.72));
-        if (e) { const vit = it.x < 0, nome = vit ? 'estatua-vitoria' : 'estatua-trofeu'; if (T('modelo', nome)) { K.toma(e); K.modelo(nome, { p: [it.x, b.y1 + 0.02, it.z], ry: 0, k: Math.min(1.62, (e.y1 - b.y1) / 2.2), corte: 'trama', lod: 1 }); } } } }
+        if (e) { const nome = 'estatua-vitoria'; if (T('modelo', nome)) { K.toma(e); K.modelo(nome, { p: [it.x, b.y1 + 0.02, it.z], ry: it.x < 0 ? 0.20 : -0.20, k: Math.min(1.62, (e.y1 - b.y1) / 2.2), corte: 'trama', lod: 1 }); } } } }
   }
   Sa.estilo('romano', { templo });
   Sa.oficina = Sa.oficina || {}; Sa.oficina.romano = Object.assign(Sa.oficina.romano || {}, { muro }); // (for the people's other buildings)
