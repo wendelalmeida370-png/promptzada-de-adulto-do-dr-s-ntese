@@ -62,7 +62,7 @@ ${fino ? `  // the drops: rings that open on the wet boards
   // (inside the hull the sky is what the rail lets in)
   float ao = lo.y < 1.2 ? mix(0.48, 1.0, clamp((lo.y + 0.35) / 1.6, 0.0, 1.0)) : 1.0; if (lo.y < 0.6 && n.y > 0.7) ao = max(ao, 0.62); vec3 irr = doCeu(N) * ao; if (pano) irr = irr * 0.6 + doCeu(-N) * 0.4; float nl = max(0.02, dot(N, v)), F0 = ferro ? 0.5 : 0.04, F = F0 + (1.0 - F0) * pow(1.0 - nl, 5.0) * (1.0 - rg * 0.7); vec3 r = reflect(-v, N); float ab = smoothstep(-0.35, 0.05, r.y);
   vec3 col = al * irr / 3.14159 + espelho(r, clamp(log2(rg * rg * 60.0 + 0.6), 0.0, 5.0)) * mix(0.10, 1.0, ab) * F * mix(ao, 1.0, 0.2) * (ferro ? c * 6.0 : vec3(1.0)), h = normalize(v + solDir); float ns = max(0.0, dot(N, solDir)); col += luzSol * ((0.35 * ns + (pano ? 0.12 * max(0.0, -dot(N, solDir)) : 0.0)) * ao) * (al / 3.14159 + min(12.0, lobo(max(0.0, dot(N, h)), a2)) * 0.25 * F);
-  if (raio.w > 0.0) { vec3 L = normalize(raio.xyz - w), hr = normalize(L + v), e = RC * (raio.w * mix(0.35, 1.0, ao)); col += e * max(0.0, dot(N, L)) * (al / 3.14159 * 1.3 + min(16.0, lobo(max(0.0, dot(N, hr)), a2)) * 0.25 * (F0 + (1.0 - F0) * pow(1.0 - max(0.0, dot(v, hr)), 5.0))); }
+  if (raio.w > 0.0) { vec3 L = normalize(raio.xyz - w), hr = normalize(L + v), e = RC * (raio.w * mix(0.35, 1.0, ao)); col += e * (al * 0.16 * (0.6 + 0.4 * N.y)); col += e * max(0.0, dot(N, L)) * (al / 3.14159 * 1.9 + min(16.0, lobo(max(0.0, dot(N, hr)), a2)) * 0.25 * (F0 + (1.0 - F0) * pow(1.0 - max(0.0, dot(v, hr)), 5.0))); }
   o = vec4(col, 1.0);
 }` });
   }

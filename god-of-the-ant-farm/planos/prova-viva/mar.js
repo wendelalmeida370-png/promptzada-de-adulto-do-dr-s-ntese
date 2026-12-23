@@ -35,12 +35,14 @@
       this.cx = new Float64Array(4 * (2 * FAIXA + 1)); this.r = new Float64Array(3);
     }
     // (the heavy part of a new wind, a slice at a time: a generator)
-    *contas(U) { const T = modelos(U), R = []; yield; for (const o of this.c) { const b = new Float32Array(o.n); for (let q = 0; q < o.n; q++) { b[q] = amplitude(T, o.k[q], o.ux[q], o.uz[q], o.dk); if (q % 400 === 399) yield; } R.push(b); } return R; }
-    vento(U, ja) { this.aceita(U, ja, X.inteiro(this.contas(U))); } // (ja: at once)
+    *contas(U, ja) { const T = modelos(U), R = []; yield; for (const o of this.c) { const b = new Float32Array(o.n); for (let q = 0; q < o.n; q++) { b[q] = amplitude(T, o.k[q], o.ux[q], o.uz[q], o.dk); if (q % 400 === 399) yield; } R.push(b); }
+      // (only the waves that carry the sea are summed: all but three parts in ten thousand of its energy)
+      let tot = 0; const E = this.c.map((o, c) => { const e = new Float32Array(o.n), b = R[c]; for (let q = 0; q < o.n; q++) { const m = ja ? b[q] : Math.max(o.a[q], o.b[q], b[q]); tot += e[q] = m * m * (o.gr[q] ** 2 + o.gi[q] ** 2); } return e; }); yield; const T1 = new Float32Array(E[0].length + E[1].length); T1.set(E[0]); T1.set(E[1], E[0].length); T1.sort(); let i = 0, s = 0; while (s + T1[i] < tot * .0003) s += T1[i++]; const corte = T1[i]; yield;
+      R.v = E.map(e => { const v = []; for (let q = 0; q < e.length; q++) if (e[q] >= corte) v.push(q); return Uint16Array.from(v); }); return R; }
+    vento(U, ja) { this.aceita(U, ja, X.inteiro(this.contas(U, ja))); } // (ja: at once)
     aceita(U, ja, B) {
       this.U = U; this.c.forEach((o, c) => { const b = B[c]; for (let q = 0; q < o.n; q++) { if (!ja) o.a[q] += (o.b[q] - o.a[q]) * parte(this.desde, o.w[q]); o.b[q] = b[q]; if (ja) o.a[q] = o.b[q]; } });
-      // (only the waves that carry the sea are summed: all but three parts in ten thousand of its energy)
-      let tot = 0; const L = []; this.c.forEach((o, c) => { for (let q = 0; q < o.n; q++) { const e = Math.max(o.a[q], o.b[q]) ** 2 * (o.gr[q] ** 2 + o.gi[q] ** 2); tot += e; L.push([e, c, q]); } }); L.sort((a, b) => b[0] - a[0]); const vivas = [[], []]; let s = 0; for (const [e, c, q] of L) { if (s > tot * .9997) break; s += e; vivas[c].push(q); } this.c.forEach((o, c) => { o.v = Uint16Array.from(vivas[c].sort((a, b) => a - b)); });
+      this.c.forEach((o, c) => { o.v = B.v[c]; });
       this.desde = ja ? 1e9 : 0; const e = q => { let m = 0; for (const o of this.c) for (let i = 0; i < o.n; i++) m += 2 * o[q][i] * o[q][i]; return 4 * Math.sqrt(m); }; this.Ha = e('a'); this.Hb = e('b');
     }
     // the height of the great waves now (from trough to crest, the highest third)
