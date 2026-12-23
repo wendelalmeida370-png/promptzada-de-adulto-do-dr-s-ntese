@@ -283,7 +283,7 @@
   function monta() {
     const r = root(), hud = document.getElementById('inc-hud'); if (!r || !hud || bar) return;
     bar = document.createElement('div'); bar.className = 'ps-bar panel hidden';
-    bar.innerHTML = `<button class="ps-b" data-p="ant" title="Palácio anterior" aria-label="Palácio anterior">‹</button><div class="ps-mid"><div class="ps-tit"></div><div class="ps-chips"></div></div><button class="ps-b" data-p="prox" title="Próximo palácio" aria-label="Próximo palácio">›</button>`;
+    bar.innerHTML = `<button class="ps-b" data-p="ant" title="Palácio anterior" aria-label="Palácio anterior">‹</button><div class="ps-mid"><div class="ps-cima"><div class="ps-tit"></div><div class="ps-atos"></div></div><div class="ps-chips"></div></div><button class="ps-b" data-p="prox" title="Próximo palácio" aria-label="Próximo palácio">›</button>`;
     hud.appendChild(bar);
     bar.addEventListener('mousedown', e => e.stopPropagation());
     bar.addEventListener('click', e => { const t = e.target.closest('[data-p],[data-l]'); if (!t) return; e.stopPropagation(); if (G.Audio) G.Audio.play('click');
@@ -315,8 +315,11 @@
     bar.classList.toggle('hidden', !vis); if (!vis) return; const N = Pa.nome(b), n = Pa.sedes().length;
     const k = a => (G.Input3D.device === 'touch' ? '' : `<kbd>${esc(G.Input3D.label(a))}</kbd>`);
     bar.querySelector('.ps-tit').innerHTML = `<b>${esc(N.titulo)}</b><small>${esc(N.cidade)} · ${Pa.k + 1} de ${n}</small>${k('passeioAnt')}${k('passeioProx')}`;
-    bar.querySelector('.ps-chips').innerHTML = Pa.lugares(b).map(q => `<button data-l="${q.id}" class="${q.id === Pa.onde ? 'on' : ''}">${q.nome}</button>`).join('') + (mp ? `<button data-p="mapa" class="ps-mapa">Ver o mapa${k('passeioMapa')}</button>` : '') +
-      (Pa.vitrine() ? `<button data-p="hora">${Pa.noite() ? '☀ Dia' : '☾ Noite'}</button>` : '') + `<button data-p="filme">▶ Filme</button><button data-p="fim" title="Fechar o passeio" aria-label="Fechar o passeio">✕</button>`;
+    const c = bar.querySelector('.ps-chips'); c.innerHTML = Pa.lugares(b).map(q => `<button data-l="${q.id}" class="${q.id === Pa.onde ? 'on' : ''}">${q.nome}</button>${mp && q.id === Pa.onde ? `<button data-p="mapa" class="ps-mapa">Ver o mapa${k('passeioMapa')}</button>` : ''}`).join('');
+    // (the places go by under the finger when they do not fit, the one one is at in sight; what is done stays at hand beside the name, never past the edge)
+    const o = c.querySelector('.on'), u = c.querySelector('.ps-mapa') || o; if (o && c.clientWidth) { c.classList.toggle('mais', c.scrollWidth > c.clientWidth + 4); c.scrollLeft = (o.offsetLeft + u.offsetLeft + u.offsetWidth - c.clientWidth) / 2 - c.offsetLeft; }
+    const ato = (p, i, t, d) => `<button data-p="${p}" title="${d}" aria-label="${d}">${i}${t ? `<span> ${t}</span>` : ''}</button>`, nt = Pa.noite();
+    bar.querySelector('.ps-atos').innerHTML = (Pa.vitrine() ? ato('hora', nt ? '☀' : '☾', nt ? 'Dia' : 'Noite', nt ? 'Ver de dia' : 'Ver de noite') : '') + ato('filme', '▶', 'Filme', 'Filme dos palácios') + ato('fim', '✕', '', 'Fechar o passeio');
   }
   let dT = 0;
   if (G.IncUI && G.IncUI.frames) G.IncUI.frames.push(rdt => {
