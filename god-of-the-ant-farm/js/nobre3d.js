@@ -23,6 +23,8 @@
 //   · the reflection: N.sonda(o, caixa) each frame a noble hall is
 //     open — the Alta and the Ultra photograph the hall round the eye,
 //     a face of a cube a frame, and its noble things reflect it (D-1191).
+//   · who leaves the 3D says so: N.sai (the R3.stop) — a minute
+//     later the card has its memory back, N.clear, the packs kept.
 //  Each frame: N.frame, from the G.Luz3D.frame (the light of the
 //  insides open, before the picture is drawn).
 //  Only seen: nothing here touches the world nor draws on any
