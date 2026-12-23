@@ -6,6 +6,7 @@
 #   T.tece(alto=.012, sobe=.010)                  # → T.z (metres over the ground), T.dono (which ribbon, −1 none), T.s (metres along), T.t (−1..1 across)
 #   T.m('cobra')                                  # its mask;  T.nos: where the crossings are
 import numpy as np
+from scipy import ndimage as nd
 from relevo import borra, suave
 
 
@@ -70,6 +71,7 @@ class Trama:
                 o = X[k]; g = self.fios[o[2] if r == 1 else o[0]]; wo = np.interp(o[3] if r == 1 else o[1], g['s'], g['w']); ws = np.interp(sc, s, w); R0 = (wo + ws * .3) / o[4]; viz_ = [abs(sc - q) for q in ss if q != sc] + ([Lf - abs(sc - q) for q in ss if q != sc] if f['roda'] else []); R1 = min(R0 * 2.6, max(min(viz_ or [9]) * .98, R0 * 1.15)); R0 = min(R0, R1 * .75); d = np.abs(s - sc)
                 if f['roda']: d = np.minimum(d, Lf - d)
                 q = 1 - suave(R0, R1, d); v = sinal[k] * r; h = np.where(np.abs(q) > np.abs(h), q * v, h)
+            sg = float(np.mean(w)) * .55 / max(Lf / max(len(s) - 1, 1), 1e-6); h = nd.gaussian_filter1d(h, sg, mode='wrap' if f['roda'] else 'nearest')   # (a rise, never a cliff)
             h = h * sobe * .5 + (sobe * .5 if f['cruza'] else f['nivel']); A, B = P[:-1], P[1:]; D = B - A; LL = np.maximum((D ** 2).sum(1), 1e-14); cs = np.sqrt(LL)
             for dx in ((-1, 0, 1) if F.em_x else (0,)):
                 for k in range(len(A)):
