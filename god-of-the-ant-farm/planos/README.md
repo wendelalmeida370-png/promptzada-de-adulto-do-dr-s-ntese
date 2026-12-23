@@ -26,14 +26,16 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 | 37 a 40 | O comércio, a fé, o saber e o passado, a arte, o poder |
 | 41 e 42 | **O mundo grande** (quando o PC novo chegar) e **a montanha** de dias |
 
-## Onde estamos (23/12/2026, a versão 28.2 no ar)
+## Onde estamos (23/12/2026, a versão 29 no ar)
 
-- **Pronto e no jogo:** a taverna (o piloto); quatro fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
-  lugar); os seis palácios e os templos vestidos (a vitrine), com a luz nova, o passeio, a noite, a primeira vista e o ▶ Filme; o mapa de verdade; o
+- **Pronto e no jogo:** a taverna (o piloto); seis fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
+  lugar, **a bolsa** — o dinheiro do corpo à vista — e **o linho do Egito e o algodão dos astecas**); os seis palácios e os templos vestidos (a
+  vitrine), com a luz nova, o passeio, a noite, a primeira vista e o ▶ Filme; os interiores que se armam aos pedaços, sem soluço; o mapa de verdade; o
   andar das pessoas e as patas dos bichos consertados; o amor só de gente crescida.
-- **Nas mãos agora:** as sete fundações que faltam dos interiores (a carteira do corpo e os postos de ofício; o linho e o algodão, a moeda de cada povo e as
-  fontes; a porta e o assento), que abrem a onda do palácio vivido e as casas; e, ao lado, os protótipos do patch G (o pai e a filha, os cinco que
-  andam, o cavalo), que esperam o «sim» do dono para as ondas de verdade.
+- **Nas mãos agora:** as fundações que faltam (os postos de ofício, a moeda de cada povo e as fontes, a porta e o assento); **a onda do palácio
+  vivido** — a planta nova com o banquete, o gabinete, o tesouro, a família e a ala dos criados, e a arte dela, povo a povo, a começar pelo grego —;
+  o desenho das casas do povo (a onda B); e, ao lado, o patch G: os consertos da gente de hoje (a onda 0) e os protótipos (o pai e a filha, os
+  cinco que andam, o cavalo), que esperam o «sim» do dono para as ondas de verdade.
 - **Depois:** G → N → o calendário → o 23.
 
 ## Os arquivos

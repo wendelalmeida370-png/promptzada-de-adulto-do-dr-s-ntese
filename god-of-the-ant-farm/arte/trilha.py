@@ -364,7 +364,7 @@ def faz(C):
         y = (harmonicos(f, fim + 1.0, [1, 0.35, 0.16, 0.07], 0.0015, 0.21) + 0.5 * harmonicos(f * 1.004, fim + 1.0, [1, 0.3, 0.12], 0.0015, 0.17)) * (0.75 + 0.25 * np.sin(2 * np.pi * t / 9.0 + p * 3)); M.poe(0, y * env(len(y), 2.2, 2.6), g, p, 0.5)
     L = C['cenas']
     for i, c in enumerate(L):
-        T = c['t1'] - c['t0']; m = Mesa(T); ult = i == len(L) - 1; Tm = max(3 * B, int((T - 4.4) / (2 * B)) * 2 * B) if ult else T  # (the last chord has four seconds to die, and falls on a beat)
+        T = c['t1'] - c['t0']; m = Mesa(T); ult = i == len(L) - 1; Tm = max(3 * B, int((T - 4.0) / (2 * B)) * 2 * B) if ult else T  # (the last chord has four seconds to die, and falls on a beat)
         POVOS[c['povo']](m, Tm, True) if ult and c['povo'] == 'romano' else POVOS[c['povo']](m, Tm)
         if ult: m.corta(Tm - 0.05, 0.5); fecho(m, Tm)
         m.seco *= FORCA.get(c['povo'], 1); m.sala *= FORCA.get(c['povo'], 1)
