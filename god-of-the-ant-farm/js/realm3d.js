@@ -846,7 +846,7 @@
   R3.sigOf = (cx, cy) => sigOf(cx, cy);
   R3.eachNear = fn => { for (const ch of chunks.values()) if (ch.parts) fn(ch.parts, ch); }; // (for the checks of what the near pictures hold: the water's, 21c)
   R3.chunkCount = () => ({ all: chunks.size, near: [...chunks.values()].filter(c => c.near).length });
-  R3.nearAt = (cx, cy) => { const ch = chunks.get(ckey(cx, cy)); return !!(ch && ch.near); }; // (for the proofs: has the chunk its near picture)
+  R3.nearAt = (cx, cy) => { const ch = chunks.get(ckey(cx, cy)); return !!(ch && ch.near); }; // (for the noble fronts, js/fachada3d.js, and the proofs: has the chunk its near picture)
   // (for the tests: the near picture of the chunk at a point — its terrain is the first mesh)
   R3.nearOf = (X, Z) => { const ch = chunks.get(ckey(Math.floor(X / G.Space.TILE / C), Math.floor(Z / G.Space.TILE / C))); if (!ch || !ch.near) return null; const out = []; ch.near.traverse(o => { if (o.isMesh) out.push(o); }); return out; };
 })(window.G);
