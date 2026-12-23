@@ -112,6 +112,17 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 
 `povos/egipcio.py` (a coluna, o trono, o escabelo, o dossel, o estrado) e `povos/egipcio_canon.py`, a mão que risca: `E = Estela(largura, altura, pontos por metro)`, `E.forma(contorno, cor, alto, …)`, `E.risca(linha, …)`, `Gente(E, x, y, altura, veste=, cabeca=, bracos=, maos=)`, `asa`, `cobra`, `papiro`, `lotus`, `sinal`… e `E.campos()` devolve a altura, a cor, a aspereza, o metal e a máscara do que foi riscado. Uma folha riscada vai a um volume pelo `le(campos, x, y, w, h)` dentro do relevo de um `torno`, de uma `caixa_alta` ou de uma `placa`; num contorno recortado, pelo `vazado`. Uma peça de barro cortada aberta não vai ao `leve_de`: simplifique-a inteira e corte depois (L-2558).
 
+## O romano — «a púrpura e o acanto» (os heróis: `povos/romano.py`)
+
+| modelo | o que é | triângulos |
+|---|---|---|
+| `coluna-base` `coluna-fuste` `coluna-capitel` | a coríntia: a base com a coroa de louro atada, o fuste de pavonazzetto com vinte e quatro caneluras cheias no terço de baixo, o capitel das duas ordens de oito folhas soltas do cesto | 9 mil |
+| `trono` | mármore branco e pórfiro: os dois grifos que são braço e perna, a coroa de louro no encosto, a águia de bronze dourado sobre o globo | ≤ 20 mil |
+| `escabelo` | mármore e pórfiro sobre quatro patas de leão | 1,2 mil |
+| `abside` | o arco sobre duas colunas de mármore amarelo, a concha de vinte gomos, as Vitórias nos cantos; aberta por baixo (`anc.campo`) | ≤ 6 mil |
+
+A folha de acanto é uma só: `acanto(largura, altura, lobos=)` desenha, `folha_solta(…, linha)` corta-a e curva-a pela linha `[(raio, altura)]`.
+
 ## O peso do pacote
 
 O pacote inteiro de um povo tem um teto (`TOTAL` no `pacote.py`), e a escultura divide-o com a arte plana e a fachada. As figuras no peso de sempre passam dele: no `atelie.py`, `leva` tira do relevo o grão menor que um ponto e guarda a sombra e o polimento com metade do detalhe (em WebP) — o metal, inteiro, no alfa da mesma figura, e `Q` diz a qualidade de cada jogo — um relevo de fios finos (a juba) pede mais. Mexeu num número: `grego.py pacote`, `pacote.py confere grego`, e olhe a peça de perto antes de guardar.
