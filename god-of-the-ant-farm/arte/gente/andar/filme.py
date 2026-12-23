@@ -119,22 +119,24 @@ def salto(saida, q='crianca', passo=10, n=16, h=330):
 def fileira(saida, q, frente=False, n=12, h=760, dirs=224, s0=3., ss=2):
     """One alone, twelve phases of a stride side by side on one ground line, in the studio's light."""
     import barro
-    c = corpos()['corpos'][q]; s = s0 * c['T'] + np.arange(n) / n * c['T']; (P, S), = poses([(q, s, None)]); b = boneco(q); passo = (.62 if frente else .86) * c['alt'] / 1.75 * (1.25 if frente and c['gordo'] > .5 else 1.12 if frente and c['lado'] else 1.3 if frente and c['anos'] < 14 else 1); m = []
+    c = corpos()['corpos'][q]; s = s0 * c['T'] + np.arange(n) / n * c['T']; (P, S), = poses([(q, s, None)]); b = boneco(q); passo = (.62 if frente else .86) * c['alt'] / 1.75 * (1.32 if frente and c['gordo'] > .5 else 1.34 if frente and c['lado'] else 1.5 if frente and c['anos'] < 14 else 1.08 if frente else 1); m = []
     for i in range(n): m += b.poe(P[i], S[i], ((i * passo) if frente else 0, -s[i] if frente else i * passo - s[i]))
-    L = (n - 1) * passo; m.append(piso(-.7, L + .7, -.9, .9, .035) if frente else piso(-.9, .9, -.7, L + .7, .035)); C = barro.Cena(m, dirs, 1700); campo = c['alt'] * 1.16; w = int(h * (L + (1.2 if c['lado'] else 1.05) * c['alt'] / 1.75) / campo)
+    L = (n - 1) * passo; m.append(piso(-.7, L + .7, -.9, .9, .035) if frente else piso(-.9, .9, -.7, L + .7, .035)); C = barro.Cena(m, dirs, 1700); campo = c['alt'] * 1.16; w = int(h * (L + (1.2 if c['lado'] else 1.5 if frente and c['anos'] < 14 else 1.05) * c['alt'] / 1.75) / campo)
     im = C.foto(0 if frente else -90, 5, 'atelie', w, h, alvo=(L / 2, c['alt'] * .485, 0) if frente else (0, c['alt'] * .485, L / 2), campo=campo, fov=9, ss=ss); im.save(saida, quality=93)
 
 
 # where each one is when the film is half way: along the way for the side view (the quick behind, so that nobody hides another), and in what lane
 FILA = {'velha': (2.60, .15), 'crianca': (.98, -.35), 'gordo': (-.18, .25), 'carga': (-1.42, -.1), 'jovem': (-2.70, .2)}
 RAIA = {'jovem': (2.10, .1), 'crianca': (1.12, .35), 'gordo': (.05, 0.), 'velha': (-1.02, .3), 'carga': (-2.05, -.1)}
+# (the second of each one's walk that is half way: so that no two look aside together, and two skipped steps, unlike each other, are seen)
+MEIO = {'jovem': 12.5, 'velha': 17., 'crianca': 14.8, 'gordo': 14.2, 'carga': 12.5}
 def filmes(pasta, quais=('lado', 'frente', 'costas'), seg=5., dirs=112, w=1280, h=430, fps=24, so=None):
     import barro
     c = corpos()['corpos']; n = int(seg * fps); vm = 1.15; t = (np.arange(n) - n / 2) / fps
     for qual in quais:
         lado = qual == 'lado'; L = []
         for q in FILA:
-            s0 = (19.6 if q == 'crianca' else 12.3) * c[q]['T']; s = s0 + c[q]['v'] * t; (P, S), = poses([(q, s, None)]); a, r = FILA[q]
+            s0 = MEIO[q] * c[q]['v']; s = s0 + c[q]['v'] * t; (P, S), = poses([(q, s, None)]); a, r = FILA[q]
             if lado: em = (r, a - s0)
             else: r, a = RAIA[q]; em = (r, a - s0)
             L.append((boneco(q), P, S, em))

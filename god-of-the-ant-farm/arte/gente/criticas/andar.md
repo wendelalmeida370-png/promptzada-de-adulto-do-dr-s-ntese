@@ -40,6 +40,24 @@ Outra mão pegou a prova com as faltas que os dois críticos escreveram, da mais
 31. **O filme de lado, 8 quadros, e o moço e a criança em tiras.** O pulo se lê inteiro; os braços, as mãos e o pano acompanham. Nada pede volta.
 32. **As figuras prontas, grandes.** As dobras do corpete da criança subiam em ondas; as mãos de fases vizinhas se tocavam. → A causa era o giro da coluna dado ao pano junta por junta, em degraus: agora sobe por igual, e as dobras ficam retas e inclinadas; mais espaço entre as fases.
 
+## Depois da segunda crítica
+
+A terceira mão começou pelas doze faltas que a segunda crítica escreveu (nota 7,8). Onde a falta vinha da conta, a conta foi refeita.
+
+33. **O medidor de trancos.** As pernas davam um tranco no instante em que o pé larga o chão (a conta do apoio e a do voo não se encontravam). → O giro do pé na saída é achado, a cada passo, para o quadril que o corpo tem ali: o fim do apoio e o começo do voo são o mesmo ponto. O pior tranco dos adultos caiu um quarto.
+34. **As varetas do pulo.** O joelho livre caía junto com a queda; a canela abria cedo; o pé livre batia no chão antes da bacia chegar embaixo. → A coxa fica no alto na queda (53, 43, 35 graus), a canela abre depois, o pé livre fica 8 cm no ar até a bacia estar no ponto mais baixo.
+35. **O passo que não se repete.** Todo passo igual ao de antes; ninguém olha para nada. → O comprimento, a altura da ponta, o fim do braço e a inclinação do tronco mudam a cada passo; cada um olha para um lado a cada três a cinco segundos, a velha para o chão; a criança vai um pouco para onde olha.
+36. **A velha, de frente e de costas.** Era uma moça curva. → A cabeça entre os ombros e o queixo erguido, um ombro 2 cm mais baixo, os pés mais abertos, uma perna pior (menos tempo nela, o tronco cai para aquele lado); os braços pendem atrás das costas redondas, um com um terço a menos.
+37. **A saia, refeita.** A roda da saia era uma regra: uma casca dura que virava. → Um pano de verdade: 28 por 7 pontos com peso, com ar, com as coxas e as canelas por baixo, simulado por três passadas ao preparar a pessoa e lido de uma tabela a cada quadro.
+38. **A saia nova, primeira olhada.** Virou um sino, 20 graus aberta. → A dobra do pano perto da cinta era dura e continuava a linha do quadril: ficou mole ali.
+39. **A saia no pulo, quadro a quadro.** A barra rasgada, a coxa à vista, a barra voando até a cinta. → As pregas saem pela perpendicular do pano; o ar conta a partir da cinta; a barra da criança pesa mais.
+40. **As mãos, de perto.** Uma luva. → Cada dedo com as suas juntas dobradas em escada, a mão que abre à frente e fecha na volta; fechada no gordo, aberta na criança, dobrada e quase parada na velha.
+41. **O corpete, de perto.** Uma faixa clara de lado a lado no peito. → As dobras alisadas; as que ficam vão do ombro ao quadril contrário, um pouco depois do giro.
+42. **A mão no saco, de perto.** Os dedos parados no ar, em garra, sobre um saco liso. → Cada dedo se deita no pano junta por junta até a ponta afundar; o pano cede debaixo das quatro pontas e faz três dobras a partir delas; aperta mais quando o peso cai.
+43. **As mãos do moço, de perto.** A saia tinha se enroscado na cinta: no simulador, um ponto do pano passou para o lado errado da coxa e nunca mais voltou. → O pano não sobe acima do fio de onde pende nem passa pela coxa; provei sete variações das forças no moço e na criança, e em nenhuma ela se enrosca.
+44. **Os cinco, de frente e de lado, 8 quadros cada um.** A saia do gordo ainda abria atrás como um sino. → O pano cai mais reto da cinta dele.
+45. **Os cinco de costas, e o juiz com a medida da vida.** A ponta do pé mudava só 2 mm de um passo a outro e o tronco meio grau. → O dobro nos dois; a velha e a criança empurram um pouco mais com o tornozelo.
+
 ## O que fica
 
 - A velha quase não empurra com o tornozelo na saída (a régua pede 6 a 14° e ela dá 0) e a criança empurra pouco (3,5°): o pé vira pelos dedos e pelo joelho.
