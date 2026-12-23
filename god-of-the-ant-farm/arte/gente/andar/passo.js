@@ -95,7 +95,7 @@
     c.ombroX = q.ombroX || .177 * e; c.ombroY = q.ombroY || tr * .20; // (over the chest's joint)
     c.braco = q.braco || .325 * e; c.antebraco = q.antebraco || .255 * e; c.mao = q.mao || .185 * e; c.cabeca = q.cabeca || .236 * e; c.escala = c.quadril / .93; c.alt = p.alt;
     // the girths (radii): what is over a lean body goes to the belly, the hips, the thighs
-    const g = p.anos < 14 ? 0 : cl((p.kg / (p.alt * p.alt) - 25) / 16, 0, 1.3), w = c.quadrilX / .088; c.gordo = g; c.flanco = (.142 + .062 * g) * w; c.rCoxa = (.076 + .034 * g) * w; c.rJoelho = (.051 + .012 * g) * w; c.ancaX = (.158 + .045 * g) * w; c.ancaZ = (.108 + .052 * g) * w; c.cintoX = (.134 + .072 * g) * w; c.cintoZ = (.098 + .045 * g) * w; c.cintoF = (.100 + .115 * g) * w; c.cintoFora = .008; c.barrigaZ = (.045 + .085 * g) * w; { const ve = cl((p.anos - 48) / 32, 0, 1.2); c.pescoY -= (.018 * g + .022 * ve) * e; c.ombroX *= 1 - .17 * ve; c.ombroY -= .026 * ve * e; } c.folga = .010; c.saia = c.lombarY * .85 + c.coxa * (p.anos < 14 ? 1.04 : .97); c.dedo = (29.5 - 8 * cl((p.anos - 48) / 32, 0, 1.2) - 3 * cr - 4 * g) * G; return c; // (dedo: how far the toes bend)
+    const g = p.anos < 14 ? 0 : cl((p.kg / (p.alt * p.alt) - 25) / 16, 0, 1.3), w = c.quadrilX / .088; c.gordo = g; c.flanco = (.142 + .062 * g) * w; c.rCoxa = (.076 + .034 * g) * w; c.rJoelho = (.051 + .012 * g) * w; c.ancaX = (.158 + .045 * g) * w; c.ancaZ = (.108 + .052 * g) * w; c.cintoX = (.134 + .072 * g) * w; c.cintoZ = (.098 + .045 * g) * w; c.cintoF = (.100 + .115 * g) * w; c.cintoFora = .008; c.barrigaZ = (.045 + .085 * g) * w; { const ve = cl((p.anos - 48) / 32, 0, 1.2); c.pescoY -= (.018 * g + .022 * ve) * e; c.ombroX *= 1 - .17 * ve; c.ombroY -= .026 * ve * e; } c.folga = .010; c.saia = c.lombarY * .85 + c.coxa * (p.anos < 14 ? 1.12 : .97); c.dedo = (29.5 - 8 * cl((p.anos - 48) / 32, 0, 1.2) - 3 * cr - 4 * g) * G; return c; // (dedo: how far the toes bend)
   }
   Passo.corpo = corpo;
 
@@ -480,7 +480,7 @@
   const PL = [0, 0, 0];
   function vesteSaia(W, s, f, O) {
     const c = W.c, p = W.pano, h = W.panoPulo && pulo.x > 0 ? sst(0, .16, pulo.cru) * (1 - sst(1.08, 1.45, pulo.cru)) : 0, hx = pulo.cru / 1.45 * MP, hn = min(MP - 1, hx | 0), hw = hx - hn, vira = h > 0 && (pulo.k & 1) !== W.paridade; cintura(W, O); let o = NP * 7; const pesado = .45 + .55 * min(1, W.J.gordo), mede = (g, r) => { const y = (g - floor(g)) * N, a = min(N - 1, y | 0), b = W.lado; return lerp(b[a * ANE + r], b[(a + 1) * ANE + r], y - a); };
-    for (let r = 0; r < ANE; r++) { const hr = r / (ANE - 1), baixo = hr * hr * (3 - 2 * hr), vai = pesado * (mede(f - .035 * hr, r) * lerp(.35, 1.12, baixo) - mede(f, r)); for (let i = 0; i < SET; i++) { const k = (r * SET + i) * 3;
+    for (let r = 0; r < ANE; r++) { const hr = r / (ANE - 1), baixo = hr * hr * (3 - 2 * hr), vai = pesado * (mede(f - .035 * hr, r) * lerp(.5, .74, baixo) - mede(f, r)); for (let i = 0; i < SET; i++) { const k = (r * SET + i) * 3;
       // (and a pleat moves a moment after the one before it: from the front round to the back)
       const g = f - hr * pesado * (.0065 * min(i, SET - i) + .008 * sin(i * 2.4)), v = (g - floor(g)) * N, n = min(N - 1, v | 0), w = v - n; for (let j = 0; j < 3; j++) PL[j] = lerp(p[n * NP3 + k + j], p[(n + 1) * NP3 + k + j], w); PL[0] += vai;
       if (h > 0) { const q = W.panoPulo, m = (r * SET + (vira ? (SET - i) % SET : i)) * 3; for (let j = 0; j < 3; j++) { const e = lerp(q[hn * NP3 + m + j], q[(hn + 1) * NP3 + m + j], hw); PL[j] = lerp(PL[j], j === 0 && vira ? -e : e, h); } }
