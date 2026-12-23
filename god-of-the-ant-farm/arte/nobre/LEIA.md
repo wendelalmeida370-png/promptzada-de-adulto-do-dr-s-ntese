@@ -27,7 +27,9 @@ VENV/bin/python arte/nobre/povos/grego.py mais     # chegou outro nobre-grego-N.
 
 (o VENV pede `bpy` 4.x, numpy, scipy, scikit-image, Pillow; o `ver.c` se compila sozinho com o `gcc`)
 
-@@TEMPOS@@
+**Quanto demora** (com a máquina meio ocupada, três fios): um conjunto de móveis ou de bronzes, cerca de um minuto — metade a esculpir, 10 s de relevo,
+20 s de sombras, o resto a pintar —; o leão, dois minutos (as mechas da juba); o trono em 2048, três a quatro minutos e 2 GB. Pintar de novo (`tinta`):
+de dez segundos a um minuto. O pacote inteiro, um minuto. Os trabalhos grandes vão pela fila da máquina (`qa/navegador.sh comando…`).
 
 ## Um modelo, passo a passo
 
@@ -87,6 +89,9 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
   pontos do próprio leve: `volta(…, tol=…)` e `Peca.de_longe(m)`.
 - **O ouro sai metade tinta:** o metal é 0 ou 1; uma figura de metal com metade do lado mistura os dois na borda (D-1214). O `atelie.py` guarda-o inteiro, no alfa da `o`; só a
   sombra e o polimento vão com metade do lado.
+- **Um corte escuro no meio de uma forma lisa:** a ilha do uv dobrou-se sobre si mesma e dois lugares da peça leem os mesmos pontos. O `decima` e o `abre`
+  recortam sozinhos os triângulos que caem uns sobre os outros (`desdobra`, L-2526).
+- **Um ponto claro entre o ouro e a tinta:** a tinta parava antes da borda do ouro, e a pedra aparecia no meio. A tinta passa por baixo: `T.sob(tinta, ouro)` (L-2527).
 - **Asa, folha e pena grossas ou rasgadas:** o `leve_de` não segura uma chapa fina. Desenhe a frente (`asa_plana` no `grego.py`) e corte-a pelo contorno das pontas (`recorte(…, verso=True)`).
 - **Nada de sorteio solto:** só `np.random.default_rng(semente)` (o `guard.js`, regra 708). A mesma receita dá o mesmo pacote.
 - **As ordens dos triângulos contam:** a face vista é a anti-horária; depois de espelhar, `f.ESPELHO` nas `vezes` já vira a face sozinho.
@@ -97,11 +102,11 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 |---|---|---|
 | `coluna-base` `coluna-fuste` `coluna-capitel` | a jônica: a base ática com a trança dourada, vinte e quatro caneluras, a gola de palmetas, as volutas | 8,4 mil |
 | `trono` | ébano, marfim e ouro: os cavalos do mar no encosto, as vitórias sobre os montantes, as esfinges sob os braços | ≤ 20 mil |
-| `estatua` | o leão sentado, com a juba dourada, no pedestal da onda | 9,4 mil |
+| `estatua` | o leão sentado, a juba em três camadas de mechas douradas até o peito e as costas, no pedestal da onda | 12 mil |
 | `edicula` | a frente de templo atrás do trono, com o campo da pintura (`anc.campo`) e o sol de dezesseis raios | ≤ 6 mil |
 | `braseiro` `lampadario` | a trípode dos grifos; o candelabro da hera, com três bicos | ≈ 5 mil |
 | `mesa-conselho` `cadeira-alta` `banco-corte` `escabelo` | a mesa dos seis leões e os assentos da corte | 2 a 5,5 mil |
 
 ## O peso do pacote
 
-O pacote inteiro de um povo tem um teto (`TOTAL` no `pacote.py`), e a escultura divide-o com a arte plana e a fachada. As figuras no peso de sempre passam dele: no `grego.py`, `leva` tira do relevo o grão menor que um ponto e guarda a sombra, o polimento e o metal com metade do detalhe (em WebP), e `Q` diz a qualidade de cada jogo — um relevo de fios finos (a juba) pede mais. Mexeu num número: `grego.py pacote`, `pacote.py confere grego`, e olhe a peça de perto antes de guardar.
+O pacote inteiro de um povo tem um teto (`TOTAL` no `pacote.py`), e a escultura divide-o com a arte plana e a fachada. As figuras no peso de sempre passam dele: no `atelie.py`, `leva` tira do relevo o grão menor que um ponto e guarda a sombra e o polimento com metade do detalhe (em WebP) — o metal, inteiro, no alfa da mesma figura, e `Q` diz a qualidade de cada jogo — um relevo de fios finos (a juba) pede mais. Mexeu num número: `grego.py pacote`, `pacote.py confere grego`, e olhe a peça de perto antes de guardar.

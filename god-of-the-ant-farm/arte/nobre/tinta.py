@@ -58,6 +58,9 @@ class Tela:
     def __getitem__(self, k): return self.m[k].astype(F32)
     def poe(self, camada, mask=1.0):
         c, r, m, h = camada; k = np.broadcast_to(np.asarray(mask, F32), self.rug.shape); self.cor = mist(self.cor, np.broadcast_to(c, self.cor.shape), k); self.rug = self.rug + (r - self.rug) * k; self.met = self.met + (m - self.met) * k; self.alt = self.alt + (h - self.alt) * k; return self
+    def sob(self, m, *sobre):
+        """A paint's mask carried under the edge of what is laid over it (gold, ivory): else the bare ground shows between the two, a pale stitch."""
+        o = np.maximum.reduce(sobre); return np.maximum(m, ((nd.maximum_filter(m, 5) > .5) & (nd.maximum_filter(o, 3) > .04)).astype(F32))
     def suja(self, cor='#2a2118', k=.6, rug=.12, mask=1.0, longe=.35):
         """The dark that gathers in the hollows, and a little under everything that hangs."""
         d = np.clip(self.fundo * k + (1 - self.AO) * longe * k, 0, .95) * mask * (.75 + .5 * (ruido(self.P, .05, 3, 3) - .5)); self.cor = mist(self.cor, self.cor * .35 + lin(cor) * .3, np.clip(d, 0, 1)); self.rug = np.clip(self.rug + rug * d, 0, 1); return self

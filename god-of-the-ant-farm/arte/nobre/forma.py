@@ -503,10 +503,14 @@ def recorte(H, D, w, h, esp, quinas=60, miolo=26, passo_=.0016, verso=True, masc
     z = np.zeros(len(P)); z[len(bor):] = esp / 2 + nd.gaussian_filter(H, 2)[tuple(np.clip(((1 - q[:, 1] / h) * n).astype(int), 0, n - 1) if j == 0 else np.clip(((q[:, 0] / w + .5) * m).astype(int), 0, m - 1) for j in (0, 1))]; z[:len(bor)] = esp * .28; F = Malha(np.concatenate([P, z[:, None]], 1), T, uv=P + [w / 2, 0]); out.append(F)
     if verso: V = F.V * [1, 1, -1]; out.append(Malha(V, T[:, ::-1], uv=F.uv))
     leve = Malha(np.concatenate([o.V for o in out]), np.concatenate([o.F + i * len(P) for i, o in enumerate(out)]), uv=np.concatenate([o.uv for o in out]))
-    if verso:  # (the rim between the two faces, its picture the border's own)
-        R = []
-        for i0, k_ in seg: i = np.arange(k_) + i0; j = np.roll(i, -1); R += [np.stack([i, j, j + len(P)], 1), np.stack([i, j + len(P), i + len(P)], 1)]
-        R = np.concatenate(R); nr = np.cross(leve.V[R[:, 1]] - leve.V[R[:, 0]], leve.V[R[:, 2]] - leve.V[R[:, 0]]); c = leve.V[R].mean(1); fora = at(D, c[:, :2] + nrm(nr)[:, :2] * .002) < at(D, c[:, :2] - nrm(nr)[:, :2] * .002); R = np.where(fora[:, None], R, R[:, ::-1]); leve.F = np.concatenate([leve.F, R])
+    if verso:  # (the rim between the two faces: strips of its own in the picture — it had the border's line, no width at all, and a relief without a frame: black teeth round every leaf, L-2528)
+        Vs, Us, Fs, n0, k0 = [leve.V], [leve.uv], [leve.F], len(leve.V), 0; al_ = esp * .56
+        for i0, k_ in seg:
+            i = np.concatenate([np.arange(k_) + i0, [i0]]); d = np.linalg.norm(np.diff(bor[i], axis=0), axis=1); s_ = np.concatenate([[0], np.cumsum(d)]); np_ = max(1, int(math.ceil(s_[-1] / (w * .45)))); co = np.unique(np.searchsorted(s_, np.linspace(0, s_[-1], np_ + 1)).clip(0, k_))
+            for a, b in zip(co[:-1], co[1:]):
+                q = i[a:b + 1]; m_ = len(q); x = s_[a:b + 1] - s_[a]; Vs += [leve.V[q], leve.V[q + len(P)]]; y0 = h * 1.2 + k0 * al_ * 1.5; Us += [np.stack([x, 0 * x + y0], 1), np.stack([x, 0 * x + y0 + al_], 1)]; e = np.arange(m_ - 1) + n0; R = np.concatenate([np.stack([e, e + 1, e + 1 + m_], 1), np.stack([e, e + 1 + m_, e + m_], 1)]); Vt = np.concatenate(Vs[-2:]); T_ = Vt[R - n0]; nr = np.cross(T_[:, 1] - T_[:, 0], T_[:, 2] - T_[:, 0]); c = T_.mean(1)
+                fora = at(D, c[:, :2] + nrm(nr)[:, :2] * .002) < at(D, c[:, :2] - nrm(nr)[:, :2] * .002); Fs.append(np.where(fora[:, None], R, R[:, ::-1])); n0 += 2 * m_; k0 += 1
+        leve = Malha(np.concatenate(Vs), np.concatenate(Fs), uv=np.concatenate(Us))
     return alta, leve
 
 
@@ -678,7 +682,7 @@ def decima(m, tri, uv=True, angulo=66, margem=.004, simetria=False, peso=None, p
     _so_um(o); bpy.ops.object.modifier_apply(modifier='d')
     if uv is True: _abre(o, angulo, margem)
     r = limpa(de_bl(o, bool(uv)), 1e-10); _fora(o)
-    if uv is True: r = _metros(r)
+    if uv is True: r = desdobra(_metros(r))
     return r
 
 
@@ -688,7 +692,22 @@ def _abre(o, angulo, margem):
 
 def abre(m, angulo=66, margem=.004):
     """The uv of a light shape laid by itself, in metres."""
-    o = para_bl(Malha(m.V, m.F), solda=True); _abre(o, angulo, margem); r = de_bl(o); _fora(o); return _metros(r)
+    o = para_bl(Malha(m.V, m.F), solda=True); _abre(o, angulo, margem); r = de_bl(o); _fora(o); return desdobra(_metros(r))
+
+
+def desdobra(r):
+    """An island that folds over itself gives two places of the piece the same points of the picture (a dark cut on a lion's shin, L-2526): the
+    triangles that lie on another of their own island are cut out of it, each to be laid by itself."""
+    T = r.F; k = ilhas(r.uv, T)[T[:, 0]]; B = np.array([(1, 1, 1), (4, 1, 1), (1, 4, 1), (1, 1, 4), (3, 3, .6), (.6, 3, 3), (3, .6, 3)], float); B /= B.sum(1)[:, None]; fora = []
+    for q in np.unique(k):
+        i = np.nonzero(k == q)[0]; t = r.uv[T[i]]; n = len(i)
+        if n < 3: continue
+        a, b, c = t[:, 0], t[:, 1], t[:, 2]; X = np.einsum('pj,ijk->ipk', B, t).reshape(-1, 2); cr = lambda p, o, d: (d[None, :, 0] - o[None, :, 0]) * (p[:, None, 1] - o[None, :, 1]) - (d[None, :, 1] - o[None, :, 1]) * (p[:, None, 0] - o[None, :, 0]); C = np.zeros((n, n), bool)
+        for j in range(0, len(X), 7 * 512): x = X[j:j + 7 * 512]; s1, s2, s3 = cr(x, a, b), cr(x, b, c), cr(x, c, a); C[j // 7:(j + len(x)) // 7] = (((s1 > 0) & (s2 > 0) & (s3 > 0)) | ((s1 < 0) & (s2 < 0) & (s3 < 0))).reshape(-1, 7, n).any(1)
+        C |= C.T; np.fill_diagonal(C, False); ar = np.abs((b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])); ar = ar / ar.max()
+        while C.any(): j = int((C.sum(1) - .5 * ar - 9 * ~C.any(1)).argmax()); fora.append(i[j]); C[j] = False; C[:, j] = False
+    if not fora: return r
+    fora = np.array(fora); v = T[fora].ravel(); n0 = len(r.V); F = T.copy(); F[fora] = n0 + np.arange(len(v)).reshape(-1, 3); mx = r.uv.max(0); uv = np.concatenate([r.uv, r.uv[v] + np.repeat(np.arange(1, len(fora) + 1), 3)[:, None] * (mx - r.uv.min(0) + .01)]); return enxuga(Malha(np.concatenate([r.V, r.V[v]]), F, {q: np.concatenate([x, x[v]]) for q, x in r.A.items()}, uv))
 
 
 def _metros(r):
