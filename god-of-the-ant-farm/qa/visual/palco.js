@@ -8,6 +8,7 @@
 //   node qa/visual/palco.js SAIDA.json          (≈ 1 min) → SAIDA.json (o save) e SAIDA.ids.json: { palacio: { grego: id, … },
 //                                               grande_palacio: { grego: id, egipcio: id }, frente: { id: 'S'|'N'|'E'|'W' } }
 //   env: SEED (103), ANOS (2: os anos vividos depois de fundar — a corte entra, as roupas vêm do tear), MUNDO (1: grava também worlds/vitrine.js),
+//        GRANDES (de quem são os grandes palácios, e a frente: grego:N,egipcio:S),
 //        TEMPLOS (1: também o templo de 24 m de cada povo, com a sua praça — ids.temple —; D-1286)
 // As portas são as do jogo: o G.Main.newGame, o G.Village.handFound (a planta e a frente quem as dá é o jogo), o livro (G.Depot), a paz
 // divina, o salto. A mão da prova só escolhe o lote, aplaina o chão, calça a praça e traz gente.
@@ -20,7 +21,7 @@ const hr = process.hrtime.bigint(); const ms = () => Number((process.hrtime.bigi
 const sim = f => { G.inSim++; try { return f(); } finally { G.inSim--; } };
 const POVOS = ['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico'];
 // (the side each palace looks to — its front to the town's middle —: the four of them on the stage)
-const FRENTE = { grego: 'S', egipcio: 'E', romano: 'W', asteca: 'S', nordico: 'E', classico: 'W' }, GRANDE = { grego: 'N', egipcio: 'S' };
+const FRENTE = { grego: 'S', egipcio: 'E', romano: 'W', asteca: 'S', nordico: 'E', classico: 'W' }, GRANDE = process.env.GRANDES ? Object.fromEntries(process.env.GRANDES.split(',').map(q => q.split(':'))) : { grego: 'N', egipcio: 'S' };
 const N0 = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
 
 // ------------------------------ the world ------------------------------

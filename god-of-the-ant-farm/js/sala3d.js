@@ -176,13 +176,14 @@
     // (a column to the ceiling, or to ate: its base and its capital as they are, its shaft drawn out between them)
     K.coluna = function (it, q) { q = Object.assign({ base: 'coluna-base', fuste: 'coluna-fuste', capitel: 'coluna-capitel' }, q || {}); const M = ['base', 'fuste', 'capitel'].map(k => (q[k] ? acha('modelo', q[k]) : null)); if (!M[1]) return false; const topo = (q.ate === undefined ? S.H : q.ate) - (q.abaco ? q.abaco.h : 0);
       const p0 = (it.y || 0) + CHAO, alt = m => (m ? m.box[4] - Math.min(0, m.box[1]) : 0); const hb = alt(M[0]), hc = alt(M[2]), hf = M[1].box[4] - M[1].box[1]; const o2 = { ry: (it.ry || 0) + (q.ry || 0), cor: q.cor, corte: q.corte };
-      if (M[0]) K.modelo(q.base, Object.assign({}, o2, { p: [it.x, p0, it.z] })); K.modelo(q.fuste, Object.assign({}, o2, { p: [it.x, p0 + hb - M[1].box[1] * (topo - hc - p0 - hb) / hf, it.z], k: [1, (topo - hc - p0 - hb) / hf, 1] })); if (M[2]) K.modelo(q.capitel, Object.assign({}, o2, { p: [it.x, topo - hc, it.z] }));
+      if (M[0]) K.modelo(q.base, Object.assign({}, o2, { p: [it.x, p0, it.z], k: q.kBase ? [q.kBase, 1, q.kBase] : 1 })); K.modelo(q.fuste, Object.assign({}, o2, { p: [it.x, p0 + hb - M[1].box[1] * (topo - hc - p0 - hb) / hf, it.z], k: [1, (topo - hc - p0 - hb) / hf, 1] })); if (M[2]) K.modelo(q.capitel, Object.assign({}, o2, { p: [it.x, topo - hc, it.z] }));
       if (q.abaco) { const a = q.abaco.w / 2; K.bloco([it.x - a, topo, it.z - a, it.x + a, topo + q.abaco.h, it.z + a], Object.assign({ faces: 'xXzZy' }, q.abaco)); } return it.id !== undefined ? K.toma(it) : true; };
 
     // ---- along the walls
     K.vaos = (f, tipo) => lado(f).vaos.filter(v => !tipo || v.tipo === tipo);
     // (a strip or a moulding: lados — which sides, all of them that are walls —, y its foot, perfil its section, sai, de..ate along the one side
     // [m from its middle], h the height the picture is drawn at, vaos: false — it runs over the openings —, fase, corte, cor;
+    // sem — { side: [{ u0, u1, y0, y1 }, ...] }: stretches of a side it keeps out of, as out of an opening: an apse that breaks a cornice —;
     // mais — the names of more pictures of the same set and height, drawn one after the other: a procession that does not come round again)
     K.linha = function (nome, q) {
       q = q || {}; const T = acha('trim', nome); if (!T) return false; const TS = [T, ...(q.mais || []).map(m => acha('trim', m)).filter(t => t && t.set === T.set && t.len === T.len)], nt = TS.length; const h = q.h || T.h, E = secao(q.perfil && typeof q.perfil === 'string' ? Sa.perfil(q.perfil, h, q.sai || 0.1) : q.perfil, h, q.sai === undefined ? 0.03 : q.sai); const y = q.y || 0, Y0 = y + E.y0, Y1 = y + E.y1;
@@ -191,7 +192,7 @@
       const n = anel ? Math.max(1, Math.round(L / len)) : 0, passoU = anel && Math.abs(L / n / len - 1) < 0.14 ? L / n : len; const meio = anel ? s0.get(S.lados.fundo) + S.lados.fundo.len / 2 : 0; const fase = q.fase || 0;
       const sm = E.q.reduce((a, p) => Math.max(a, p[0]), 0); for (const F of lados) if (sm >= 0.05) (SOM[F.lado] = SOM[F.lado] || []).push({ y: Y0, sai: sm, a: parcial ? (q.de === undefined ? -F.len / 2 : q.de) : -F.len / 2, b: parcial ? (q.ate === undefined ? F.len / 2 : q.ate) : F.len / 2 });
       for (const F of lados) faz(() => {
-        const M = malha(T.set, corte); const a = q.de === undefined ? -F.len / 2 : Math.max(-F.len / 2, q.de), b = q.ate === undefined ? F.len / 2 : Math.min(F.len / 2, q.ate); const tr = q.vaos === false ? [[a, b]] : livres(F, Y0, Y1, a, b); if (!tr.length) return;
+        const M = malha(T.set, corte); const a = q.de === undefined ? -F.len / 2 : Math.max(-F.len / 2, q.de), b = q.ate === undefined ? F.len / 2 : Math.min(F.len / 2, q.ate); const sem = q.sem && q.sem[F.lado]; const tr = q.vaos === false ? [[a, b]] : livres(sem ? Object.assign({}, F, { vaos: F.vaos.concat(sem) }) : F, Y0, Y1, a, b); if (!tr.length) return;
         const c0 = parcial ? (a + b) / 2 : 0; const U = u => (anel ? (s0.get(F) + F.len / 2 + u - meio) / passoU : (u - c0) / len) + fase;
         for (const [u0, u1] of tr) { const fim = k => { const c = k ? u1 : u0; if (Math.abs(Math.abs(c) - F.len / 2) > 1e-3) return null; const V = viz(F, k), cn = canto(F, k); if (!V || !cn || !nomes.includes(V.lado) || parcial) return 0; const e = k ? -V.len / 2 : V.len / 2; return q.vaos === false || livres(V, Y0, Y1, -V.len / 2, V.len / 2).some(r => Math.abs(r[k ? 0 : 1] - e) < 1e-3) ? cn : 0; };
           const f0 = fim(0), f1 = fim(1); const us0 = cortes(u0, u1, 1.0, pertos(F));

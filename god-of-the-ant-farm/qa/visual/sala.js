@@ -9,7 +9,7 @@
 //   das salas, no lugar da tábua, do tamanho do vão, a grande em duas, virando com a porta do mundo, e a tábua de volta ao largar
 const fs = require('fs'), path = require('path'); process.chdir(path.join(__dirname, '..', '..'));
 const T = require('./tres-node.js'); const { G, M, THREE } = T.load({ extra: [] }); const Sa = G.Sala3D, N = G.Nobre3D, Sp = G.Space;
-const POVO = process.env.POVO || 'grego', WORLD = process.env.WORLD || 'mega', ID = +(process.env.ID || (POVO === "egipcio" ? 10609 : 29159)); const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null; const quer = k => !ONLY || ONLY.has(k);
+const POVO = process.env.POVO || 'grego', WORLD = process.env.WORLD || (POVO === 'romano' ? 'vitrine' : 'mega'), ID = +(process.env.ID || (WORLD === 'vitrine' ? 2126 : POVO === "egipcio" ? 10609 : 29159)); const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null; const quer = k => !ONLY || ONLY.has(k);
 const fails = [], ok = (k, c, t) => { console.log(`${c ? '  ok   ' : '  FALHA'} ${k} ${t}`); if (!c) fails.push(`${k} ${t}`); };
 
 // ------------------------------ the pack ------------------------------
@@ -70,7 +70,7 @@ if (quer('v3')) for (const { nome, S, ob } of salas) { let area = 0, fora = 0, p
     const u1 = U[1][0] - U[0][0], v1 = U[1][1] - U[0][1], u2 = U[2][0] - U[0][0], v2 = U[2][1] - U[0][1], d = u1 * v2 - u2 * v1; if (Math.abs(d) < 1e-9) return; const du = a.map((q, k) => (q * v2 - c[k] * v1) / d), dv = a.map((q, k) => (c[k] * u1 - q * u2) / d); const eu = Math.hypot(...du) / mu, ev = Math.hypot(...dv) / mv;
     // (an edge turned back to the wall — a hand wide at most — shows its picture's last line drawn out: of one colour, never a figure)
     const lu = Math.max(...U.map(q => q[0])) - Math.min(...U.map(q => q[0])), lv = (Math.max(...U.map(q => q[1])) - Math.min(...U.map(q => q[1]))) * mv; if ((lu * mu < 0.012 || lv < 0.012) && Math.min(eu, ev, 1e9) >= 0 && Math.min(Math.hypot(...a), Math.hypot(...c), Math.hypot(...a.map((q, k) => q - c[k]))) < 0.2) return;
-    area += A; const med = t && nm !== 'caixao' ? Math.max(eu, 1 / eu, ev, 1 / ev) : Math.max(eu / ev, ev / eu); if (med > 1.15) { fora += A; pior[nm] = Math.max(pior[nm] || 0, med); } });
+    area += A; const med = t && !/^caixao/.test(nm) ? Math.max(eu, 1 / eu, ev, 1 / ev) : Math.max(eu / ev, ev / eu); if (med > 1.15) { fora += A; pior[nm] = Math.max(pior[nm] || 0, med); } });
   ok('v3', fora < area * 0.02, `${nome}: ${(100 - fora / area * 100).toFixed(1)} % de ${area.toFixed(0)} m² na medida da figura${Object.keys(pior).length ? ` (fora: ${Object.entries(pior).map(q => `${q[0]} ×${q[1].toFixed(2)}`).join(', ')})` : ''}`); }
 
 if (quer('v4')) for (const { nome, S, ob } of salas) { let n = 0, onde = ''; const E = estrado(S); const livre = (x, y, z, q) => { if (y > 2.6 || y < 0.034 || pecaDe(S, x, z, 0.13)) return; const F = Math.min(S.W / 2 - Math.abs(x), S.D / 2 - Math.abs(z)); const faixa = z < (E ? E.z + E.d / 2 : -S.D / 2 + 0.6) && Math.abs(x) < 2.4; if (F > (faixa ? 0.6 : 0.125)) { n++; onde = `${q} em (${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)})`; } };

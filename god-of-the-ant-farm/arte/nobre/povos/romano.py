@@ -71,8 +71,8 @@ CAN = 24; R0, R1 = .400, .345; HF = 4.0; HB, HC = .42, .95  # (its flutes; the s
 def raio(y): return R0 - (R0 - R1) * np.clip(np.asarray(y, float) / HF, 0, 1) ** 1.7
 
 
-def canelura(ang, y, H=HF, cheio=1.33):
-    """The flutes, metres inward at the angle and the height: filled with a rod in the lower third, their ends round."""
+def canelura(ang, y, H=HF, cheio=-1.0):
+    """The flutes, metres inward at the angle and the height, their ends round (cheio: filled with a rod below it — in the hall it read as a joint)."""
     w = TAU / CAN; q = np.clip(np.abs(((ang / w) % 1) - .5) * 2 / .84, 0, 1); lr = .42 * w * R0; meia = np.sqrt(1 - q ** 2.2); arco = np.sqrt(1 - q * q); fim = lambda d: np.sqrt(np.clip(1 - (1 - np.clip((d / lr - 1 + arco), 0, 1)) ** 2, 0, 1)); oco = -.044 * meia * fim(np.minimum(y - .035, H - .035 - y)); vara = -.044 + .034 * arco + .002; d = cheio - y; vara = np.where(d > 0, -.044 + (.034 * arco + .002) * np.sqrt(np.clip(1 - (1 - np.clip(d / .045, 0, 1)) ** 2, 0, 1)), -1); return np.maximum(oco, np.minimum(vara * meia ** .5 * (q < 1), 0) * (d > 0) - (d <= 0))
 
 
@@ -164,7 +164,7 @@ def _coluna(tam):
     t0 = time.time(); w = TAU / CAN; n = 12; aa = np.linspace(-w * .3, n * w + w * .3, 1500); ys = np.unique(np.concatenate([np.linspace(0, .16, 90), np.linspace(.16, 1.24, 60), np.linspace(1.24, 1.42, 110), np.linspace(1.42, 3.84, 90), np.linspace(3.84, 4.0, 90)])); X, Y = np.meshgrid(aa, ys, indexing='ij'); r = raio(Y) + canelura(X, Y); alta = f.grade(np.stack([r * np.sin(X - n * w / 2), Y, r * np.cos(X - n * w / 2)], -1))
     lv = f.fecha_normais(fuste_leve(LINHAS, SEG), 80); fu = Peca('fuste', alta, lv, f.giros(2), id=9, gaiola=.03, lugar=(0, 0, FU, 1), angulo=80, modelo='fuste'); outras = _base() + _capitel(); dens = f.empacota(outras, tam, 5, (FU + .012, 0, 1, 1)); f.empacota([fu], tam)
     print('  densidade %.0f pontos/m, %.0f s' % (dens, time.time() - t0), {q.nome: len(q.leve.tri()) * len(q.vezes) for q in outras}, flush=True); m = f.grava([fu, *outras], tam, ('ouro',), ao_longe=.4); return outras, m, dens
-FU = .24; LINHAS = (0, .095, 1.285, 1.350, 3.905, 4.0)
+FU = .24; LINHAS = (0, .095, 1.30, 2.60, 3.905, 4.0)
 
 
 def pavonazzetto(T, P=None, s=0, forca=1.0):
@@ -179,7 +179,8 @@ def pavonazzetto(T, P=None, s=0, forca=1.0):
 @feito
 def coluna(tam=2048):
     outras, m, dens = assado('coluna', lambda: _coluna(tam)); k = int(round(FU * tam)); U, V = np.meshgrid((np.arange(k) + .5) / k * TAU, (1 - (np.arange(tam) + .5) / tam) * HF); m['P'][:, :k] = np.stack([.22 * np.cos(U), V, .22 * np.sin(U)], -1) + 5; T = t.Tela(m, dens)  # (the strip in a space that closes on itself round the shaft: half of it, twice)
-    fus = T.id(9); ou = T['ouro'] * (1 - fus); T.poe(t.marmore(T, K['marmore'], '#a79c90', .5, .35, .48, .5)); T.poe(pavonazzetto(T), fus); T.suja('#3b2a22', .85, .14, np.where(ou > .5, .25, 1)); T.gasta(.45, 1.10); T.poe(t.ouro(T, rug=.36, falha=.03), ou); tex = T.fim(ao=.92)
+    fus = T.id(9); ou = T['ouro'] * (1 - fus); T.poe(t.marmore(T, K['marmore'], '#a79c90', .5, .35, .48, .5)); pv, *re = pavonazzetto(T, forca=.62); pv = np.array(pv); pv[:, :k] *= (1 - .30 * (.5 - .5 * np.cos(12 * U)) ** 1.5 * passo(.02, .12, V) * passo(HF - .02, HF - .12, V))[..., None].astype(np.float32); T.poe((pv, *re), fus);  # (its veins quiet, its hollows a shade deeper: the flutes are what is read from the door)
+    T.suja('#3b2a22', .85, .14, np.where(ou > .5, .25, 1)); T.gasta(.45, 1.10); T.poe(t.ouro(T, rug=.36, falha=.03), ou); tex = T.fim(ao=.92)
     def fmod(rows, sg): a = f.fecha_normais(fuste_leve(rows, sg), 80); a.uv = a.uv * [FU / (12 * TAU / CAN * R0), 1 / HF]; o = f.junta(*[a.move(M) for M in f.giros(2)]); o.V[:, 1] /= HF; o.N = nrm(o.N * [1, HF, 1]); return o.V, o.N, o.uv, o.tri()
     b = [q for q in outras if q.modelo == 'base']; c = [q for q in outras if q.modelo == 'capitel']; guarda('coluna', dict(coluna=dict(t=tex)), {'coluna-base': f.lods(b), 'coluna-fuste': [fmod(LINHAS, SEG), fmod((0, 1.33, 4.0), SEG0)], 'coluna-capitel': f.lods(c)})
 
