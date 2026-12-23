@@ -217,12 +217,13 @@
     const S = G.S; const t = set.tier || 0; const st = fac.stock;
     const n = k => (c[k] || 0); const site = k => !!c.siteTypes[k];
     const fed = st.food >= pop * 2;
+    // (the first field of the people's own fibre comes as early as another people's sheep, and a town saving for its climb is not without
+    // it, as it is not without its pen: what one wears before what one sells — D-1060)
+    const fibre = t >= 1 && pop >= 12 && fed && !site('plantacao') && Es.fibreWanted(set); if (fibre) want.push('plantacao');
     // (a town still climbing to city plants only from spare wood, and builds no stone estates)
     const climb = G.City && G.City.saving(set, fac); if (climb && t >= 2 && st.wood < 60) return;
     if (t >= 2 && pop >= 18 && fed && n('pomar') < 1 + Math.floor(pop / 75) && !site('pomar') && Es.cropFor(set, 'pomar')) want.push('pomar');
-    // (the first field of the people's own fibre comes as early as another people's sheep: what one wears before what one sells — D-1060)
-    if (t >= 1 && pop >= 12 && fed && !site('plantacao') && Es.fibreWanted(set)) want.push('plantacao');
-    else if (t >= 2 && pop >= 22 && n('plantacao') < 1 + Math.floor(pop / 55) + (Es.fibreWanted(set) || Es.fibreField(set.id) ? 1 : 0) && !site('plantacao') && Es.cropFor(set, 'plantacao')) want.push('plantacao');
+    if (t >= 2 && pop >= 22 && n('plantacao') < 1 + Math.floor(pop / 55) + (Es.fibreWanted(set) || Es.fibreField(set.id) ? 1 : 0) && !fibre && !site('plantacao') && Es.cropFor(set, 'plantacao')) want.push('plantacao');
     if (t >= 2 && pop >= 22 && fed && n('vinhedo') < 1 + Math.floor(pop / 100) && !site('vinhedo') && Es.cropFor(set, 'vinhedo')) want.push('vinhedo');
     if (t >= 1 && pop >= 14 && !n('apiario') && !site('apiario') && ((st.mel || 0) >= 1 || (S.hives || []).some(h => G.dist(h.x, h.y, set.cx, set.cy) < 24))) want.push('apiario');
     if (t >= 1 && pop >= 14 && !climb && !n('salina') && !site('salina') && saltCoast(set) && Es.salinaSite(set, true)) want.push('salina');
@@ -340,8 +341,9 @@
     if (ripe) one('lavrador'); if (has && !((fac.stock.tecido || 0) >= 4)) one('tecelao');
     return k;
   };
-  // (and the one farmer of a town of more than one plantation goes where the picking waits: from a field picked bare to the ripe fibre with
-  // no hand, and back)
+  // (and the one farmer of a town of more than one plantation goes where the picking waits: from a field picked bare to the one with no hand;
+  // and from what is sown to sell, ripe or not — one hand never picks a field of nine bare —, to the ripe fibre while the people has less of it
+  // than a batch of the loom)
   const oldPlace = E.place;
   E.place = function (set) {
     oldPlace(set);
@@ -349,7 +351,8 @@
     const at = new Map(); for (const v of G.S.villagers.values()) if (v.set === set.id && v.role === 'lavrador' && v.job) { const o = at.get(v.job); if (o) o.push(v); else at.set(v.job, [v]); }
     for (const b of F) {
       if (at.has(b.id) || ripeOf(b) < 3) continue;
-      const from = F.find(q => q !== b && at.has(q.id) && (at.get(q.id).length > 1 || ripeOf(q) < 3)); if (!from) continue;
+      const g = fibreOf(b), few = g && ((G.Fac.get(set.fac) || {}).stock || {})[g] < 12;
+      const from = F.find(q => q !== b && at.has(q.id) && (at.get(q.id).length > 1 || ripeOf(q) < 3 || (few && !fibreOf(q)))); if (!from) continue;
       const v = at.get(from.id).pop(); if (!at.get(from.id).length) at.delete(from.id); v.job = b.id; at.set(b.id, [v]);
     }
   };

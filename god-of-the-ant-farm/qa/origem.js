@@ -638,7 +638,10 @@ if (on('o23')) {
     // (two plantations, one farmer: from the one picked bare to the one that waits, and he stays where he is while it does)
     set._crop = { plantacao: { d: S.day, k: 'cacao' } }; const pos = V.findSite(set, 'plantacao'); set._crop = null; const c = pos && god(() => { const q = V.addBuilding('plantacao', pos[0], pos[1], set.id, true); q.crop = 'cacao'; return q; }); if (!c) bad.push('nenhum chão para a segunda plantação'); else {
       ripe(c); for (const p of c.pl) p.f = 0; ripe(b); const v = handOf(set)[0]; const was = v.role; for (const o of people(x => x.set === set.id && x.role === 'lavrador')) { o.role = 'coletor'; o.job = 0; } v.role = 'lavrador'; v.job = c.id;
-      E.place(set); const a1 = v.job === b.id; ripe(c); E.place(set); const a2 = v.job === b.id; for (const p of b.pl) p.f = 0; E.place(set); const a3 = v.job === c.id; v.role = was;
+      E.place(set); const a1 = v.job === b.id; ripe(c); E.place(set); const a2 = v.job === b.id; for (const p of b.pl) p.f = 0; E.place(set); const a3 = v.job === c.id;
+      // (the cacao always ripe — one hand never picks nine plants bare —: with no fibre in store he goes to it all the same; with a batch of it, he stays)
+      ripe(b); clear('f:' + f.id, 'algodao'); give('f:' + f.id, 'algodao', 20); ripe(c); E.place(set); const a4 = v.job === c.id; clear('f:' + f.id, 'algodao'); E.place(set); const a5 = v.job === b.id; v.role = was;
+      if (!a4 || !a5) bad.push(`com o cacau sempre maduro: fica com vinte de algodão ${a4}, vai ao algodão sem nenhum ${a5}`);
       if (!a1 || !a2 || !a3) bad.push(`o lavrador: ao algodão ${a1}, fica ${a2}, volta ao cacau ${a3}`);
     }
   }
