@@ -14,7 +14,7 @@
 (function (G) {
   const Mp = G.Mapa3D; if (!Mp) return; const { H, mix, passo, clamp } = Mp;
   // ------------------------------ the brush ------------------------------
-  const CAM = new Map(); const svg = (cx, d, fill, stroke, lw) => { if (cx.svg) return cx.svg(d, fill || null, stroke || null, lw || 0); let p = CAM.get(d); if (!p) CAM.set(d, p = new Path2D(d)); if (fill) { cx.fillStyle = fill; cx.fill(p); } if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = lw; cx.stroke(p); } };
+  const CAM = new Map(); const svg = (cx, d, fill, stroke, lw) => { if (cx.svg) return cx.svg(d, fill || null, stroke || null, lw || 0); let p = CAM.get(d); if (!p) { if (CAM.size > 6000) CAM.clear(); CAM.set(d, p = new Path2D(d)); } if (fill) { cx.fillStyle = fill; cx.fill(p); } if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = lw; cx.stroke(p); } };
   // (a soft field of colour over the sheet: f(i, j) → [r, g, b, a] of each cell, made smooth as it grows)
   // (a field of colour, coarse, spread over the sheet: worked out a few rows a step, then laid — poe, what holds it: the land's outline —)
   const deita = (cx, gw, gh, w, h, d) => { if (cx.campo) return cx.campo(gw, gh, w, h, d); const q = document.createElement('canvas'); q.width = gw; q.height = gh; q.getContext('2d').putImageData(new ImageData(d, gw, gh), 0, 0); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(q, 0, 0, w, h); };
@@ -27,6 +27,9 @@
   const por = (cx, x, y, s, f, vira) => { cx.save(); cx.translate(x, y); cx.scale((vira ? -1 : 1) * s / 100, s / 100); f(cx); cx.restore(); };
   // (points along a line, one at every d)
   const ao = (p, d, f) => { let r = d * 0.5, k = 0; for (let i = 0; i + 1 < p.length; i++) { const [x0, y0] = p[i], [x1, y1] = p[i + 1]; const l = Math.hypot(x1 - x0, y1 - y0); if (l < 1e-9) continue; while (r <= l) { const t = r / l; f(mix(x0, x1, t), mix(y0, y1, t), Math.atan2(y1 - y0, x1 - x0), k++); r += d; } r -= l; } };
+
+  // (the same brushes for the town's plan: js/mapa-planta.js)
+  Mp.pincel = { svg, por, ao, trilha, linhas, massa, nuvem, rgb };
 
   // ------------------------------ the six hands ------------------------------
   // each: folha (the support: its colours), mar, terra, tinta; fibra (its grain); onda, monte, arvore, cidade, via, navio, bicho, borda (its drawings)
@@ -96,12 +99,12 @@
 
   // ------------------------------ the sheet, step by step ------------------------------
   Mp.arte = function (cx, R, w) {
-    const D = R.D, S = E[D.povo] || E.classico, h = w * R.alto, u = w / 1024, { gw, gh } = D; const passos = []; const BW = (S.barro ? 0 : 0.034) * w, M = BW * 1.35; // (the border's width, the margin with it)
+    const D = R.D, cidade = D.escala === 'cidade', S = E[D.povo] || E.classico, h = w * R.alto, u = w / 1024, { gw, gh } = D; const passos = []; const BW = (S.barro ? 0 : 0.034) * w, M = BW * 1.35; // (the border's width, the margin with it)
     const base = D.base || S.base || 'couro', tabua = base === 'madeira', couro = base === 'couro' || base === 'barro' || tabua; const rf = (tabua ? ['#c9965c', '#b17c45', '#6a4120'] : S.folha).map(rgb), rm = rgb(S.mar), rmf = rgb(S.marFundo), rt = rgb(S.terra), rc = rgb(S.campo), ra = rgb(S.alto);
     // (the map lies inside its border: past it, the bare support)
-    const quadro = f => () => { cx.save(); cx.beginPath(); cx.rect(M, M, w - 2 * M, h - 2 * M); cx.clip(); f(); cx.restore(); }; const F = f => passos.push(S.barro || !solto.dentro ? f : quadro(f)), solto = { dentro: 0 };
+    const quadro = f => () => { cx.save(); cx.beginPath(); cx.rect(M, M, w - 2 * M, h - 2 * M); cx.clip(); const r = f(); cx.restore(); return r; }; const F = f => passos.push((S.barro && !cidade) || !solto.dentro ? f : quadro(f)), solto = { dentro: 0 };
     const naTerra = f => { cx.save(); cx.beginPath(); for (const p of R.costa) trilha(cx, p, w); cx.clip('evenodd'); f(); cx.restore(); };
-    const campo = (gw, gh, f, poe) => { const d = new Uint8ClampedArray(gw * gh * 4), T = 16; for (let j0 = 0; j0 < gh; j0 += T) passos.push(() => { for (let j = j0, k = j0 * gw * 4; j < Math.min(gh, j0 + T); j++) for (let i = 0; i < gw; i++, k += 4) { const c = f(i, j, j * gw + i); d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = c[3] * 255; } }); F(() => (poe ? poe(() => deita(cx, gw, gh, w, h, d)) : deita(cx, gw, gh, w, h, d))); };
+    const campo = (gw, gh, f, poe) => { const d = new Uint8ClampedArray(gw * gh * 4), T = gw > 200 ? 8 : 16; for (let j0 = 0; j0 < gh; j0 += T) passos.push(() => { for (let j = j0, k = j0 * gw * 4; j < Math.min(gh, j0 + T); j++) for (let i = 0; i < gw; i++, k += 4) { const c = f(i, j, j * gw + i); d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = c[3] * 255; } }); F(() => (poe ? poe(() => deita(cx, gw, gh, w, h, d)) : deita(cx, gw, gh, w, h, d))); };
     // the support: its colour, its clouds, darker by the edge
     campo(128, Math.round(128 * R.alto), (i, j) => { const x = i / 127, y = j / (128 * R.alto - 1); const b = Math.min(x, 1 - x, y * R.alto, (1 - y) * R.alto) * 1.2; const n = nuvem(x * 7, y * 5, 31); const e = passo(0.16, 0, b + (n - 0.5) * 0.08); const k = clamp(n * 0.62 + e * 0.35, 0, 1); const c = [0, 1, 2].map(z => mix(mix(rf[0][z], rf[1][z], k), rf[2][z], e * e * (couro ? 0.75 : 0.34))); return [c[0], c[1], c[2], 1]; });
     F(() => { // (its grain)
@@ -109,7 +112,7 @@
       else if (base === 'papiro') { cx.globalAlpha = 0.16; for (let i = 0; i < 420; i++) { const y = h * H(i, 1, 41), a = 0.5 + H(i, 2, 41); cx.fillStyle = H(i, 3, 41) < 0.5 ? '#7a5a22' : '#fff2c8'; cx.fillRect(0, y, w, a * u * 1.1); } for (let i = 0; i < 560; i++) { const x = w * H(i, 4, 41); cx.fillStyle = H(i, 5, 41) < 0.55 ? '#7a5a22' : '#fff2c8'; cx.fillRect(x, 0, (0.4 + H(i, 6, 41)) * u * 1.1, h); } cx.globalAlpha = 0.3; for (let k = 1; k < 5; k++) { cx.fillStyle = '#7a5a22'; cx.fillRect(w * k * 0.21, 0, 2.4 * u, h); cx.fillStyle = '#fff2c8'; cx.fillRect(w * k * 0.21 + 2.4 * u, 0, 2 * u, h); } cx.globalAlpha = 1; }
       else if (base === 'amate') { cx.globalAlpha = 0.13; cx.lineCap = 'round'; for (let i = 0; i < 900; i++) { const x = w * H(i, 1, 43), y = h * H(i, 2, 43), l = (20 + 70 * H(i, 3, 43)) * u, a = (H(i, 4, 43) - 0.5) * 0.7; cx.strokeStyle = H(i, 5, 43) < 0.6 ? '#5a3a18' : '#fff0cc'; cx.lineWidth = (0.7 + 1.5 * H(i, 6, 43)) * u; cx.beginPath(); cx.moveTo(x, y); cx.quadraticCurveTo(x + l / 2, y + l * a * 0.5, x + l, y + l * a); cx.stroke(); } cx.globalAlpha = 1; }
       else { cx.globalAlpha = 0.1; for (let i = 0; i < 1500; i++) { cx.fillStyle = H(i, 5, 44) < 0.6 ? '#4a2c12' : '#fff4d8'; const r = (0.6 + 1.6 * H(i, 3, 44)) * u; cx.fillRect(w * H(i, 1, 44), h * H(i, 2, 44), r, r); } cx.globalAlpha = 1; } });
-    if (S.barro) { barro(cx, R, w, h, u, S, F, naTerra, campo); return corre(passos); }
+    if (S.barro && !cidade) { barro(cx, R, w, h, u, S, F, naTerra, campo); return corre(passos); }
     solto.dentro = 1;
     // the sea it has seen: a wash that ends in the brush's edge, deeper far from the shore
     campo(gw, gh, (i, j, k) => { const n = nuvem(i / 9, j / 9, 51), s = passo(0.30, 0.62, D.mar[k] + (n - 0.5) * 0.62); const f = passo(1, 16, D.fora[k]); const c = [0, 1, 2].map(z => mix(rm[z], rmf[z], f * 0.8 + (n - 0.5) * 0.3)); return [c[0], c[1], c[2], D.fora[k] > -3 ? s * (0.72 + 0.2 * f) : 0]; });
@@ -121,6 +124,9 @@
     if (S.cadastro) F(() => naTerra(() => { for (const c of R.casas) { if (!c.meu || c.t < 1) continue; cx.save(); cx.translate(c.x * w, c.y * w); cx.rotate((H(c.id, 1, 81) - 0.5) * 0.9); const p = 11 * u, n = 4 + c.t; cx.strokeStyle = '#8a5a2a'; cx.lineWidth = 0.9 * u; for (let i = -n; i <= n; i++) { const l = Math.sqrt(Math.max(0, n * n - i * i)) * p; cx.globalAlpha = 0.5; cx.beginPath(); cx.moveTo(i * p, -l); cx.lineTo(i * p, l); cx.moveTo(-l, i * p); cx.lineTo(l, i * p); cx.stroke(); } cx.restore(); } cx.globalAlpha = 1; }));
     F(() => { massa(cx, R.rios, w, S.rio); linhas(cx, R.rios, w, S.tinta, 1.1 * u); });
     F(() => { linhas(cx, R.costa, w, S.costa, 3.4 * u); cx.globalAlpha = 0.5; naTerra(() => linhas(cx, R.costa, w, S.costa, 9 * u)); cx.globalAlpha = 1; linhas(cx, R.costa, w, S.tinta, 1.3 * u); });
+    if (cidade) { // (a town's plan, js/mapa-planta.js: the river's bed, then the town over the same ground, in the same border)
+      F(() => { cx.globalAlpha = 0.5; linhas(cx, R.leito || [], w, S.barro ? S.tinta : '#eef3ea', 0.9 * u); cx.globalAlpha = 1; });
+      Mp.planta(cx, R, w, S, F, u); anos(); return corre(passos); }
     // the roads
     F(() => { if (S.pegadas) { cx.globalAlpha = 0.9; for (const v of R.vias) ao(v, 0.0085, (x, y, a, k) => { cx.save(); cx.translate(x * w, y * w); cx.rotate(a); cx.translate(0, (k & 1 ? 1 : -1) * 2.6 * u); cx.scale(u * 0.062, u * 0.062); svg(cx, 'M-50 0C-50 -26 -14 -24 0 -18C22 -28 40 -20 40 0C40 20 22 26 0 16C-14 22 -50 24 -50 0ZM46 -18A7 7 0 1 0 60 -18A7 7 0 1 0 46 -18ZM50 -2A7 7 0 1 0 64 -2A7 7 0 1 0 50 -2ZM46 14A7 7 0 1 0 60 14A7 7 0 1 0 46 14Z', S.tinta, null); cx.restore(); }); cx.globalAlpha = 1; }
       else if (S.viaLarga) { linhas(cx, R.vias, w, '#f6e7bd', 5 * u); linhas(cx, R.vias, w, S.via, 3 * u); for (const v of R.vias) ao(v, 0.03, (x, y, a) => { cx.save(); cx.translate(x * w, y * w); cx.rotate(a); cx.fillStyle = S.via; cx.fillRect(-1.2 * u, -6 * u, 2.4 * u, 12 * u); cx.restore(); }); }
@@ -133,16 +139,19 @@
     F(() => { const pos = [], q = 0.03; for (let y = M / w + 0.05, j = 0; y < R.alto - M / w - 0.05; y += q, j++) for (let x = M / w + 0.06, i = 0; x < 1 - M / w - 0.06; x += q, i++) { const f = R.at('fora', x, y); if (f < 13) continue; pos.push({ x, y, f: Math.min(f, 40) + H(i, j, 91) * 14, m: R.at('mar', x, y) }); } const longeDe = [];
       const acha = (g, d) => { let b = null; for (const p of pos) { if (!g(p) || longeDe.some(o => Math.hypot(o.x - p.x, o.y - p.y) < d)) continue; if (!b || p.f > b.f) b = p; } if (b) longeDe.push(b); return b; };
       const pe = (p, s, f, k) => por(cx, p.x * w, p.y * w, s * w, f, k); let p = acha(o => o.m > 0.55, 0.16); if (p) pe(p, 0.062, c => S.navio(c, D.cor), H(p.f | 0, 1, 92) < 0.5); for (let n = 0; n < 2; n++) { p = acha(o => o.m > 0.3, 0.2); if (p) pe(p, 0.05, c => (n ? S.navio(c, D.cor) : S.bicho(c)), H(p.f | 0, 2, 92) < 0.5); } p = acha(o => o.m <= 0.5, 0.2); if (p) { cx.globalAlpha = 0.85; pe(p, 0.075, c => S.bicho(c), H(p.f | 0, 3, 92) < 0.5); cx.globalAlpha = 1; } });
+    anos(); return corre(passos);
     // the years on it: a stain or two, darker by the edge; then the border over them — its gold stays gold —, and the folds across it all
-    solto.dentro = 0;
+    function anos() { solto.dentro = 0;
     campo(96, Math.round(96 * R.alto), (i, j) => { const x = i / 95, y = j / (96 * R.alto - 1); const n = nuvem(x * 9, y * 7, 97); const b = Math.min(x, 1 - x, y * R.alto, (1 - y) * R.alto); const e = passo(0.05, 0, b) * 0.4 + passo(0.62, 0.9, n) * 0.2; return [58, 32, 14, e]; });
     // (the border: a band all round, made of what the people puts round things)
-    F(() => borda(cx, S, w, h, BW));
+    if (S.barro) F(() => rebordo(cx, w, h, u)); else F(() => borda(cx, S, w, h, BW));
     F(() => {
-      cx.globalAlpha = 0.16; for (const x of [0.33, 0.66]) { cx.fillStyle = '#2a1608'; cx.fillRect(x * w - 1.2 * u, 0, 1.6 * u, h); cx.fillStyle = '#fff6dc'; cx.fillRect(x * w + 0.6 * u, 0, 1.6 * u, h); } cx.fillStyle = '#2a1608'; cx.fillRect(0, h * 0.5 - u, w, 1.5 * u); cx.fillStyle = '#fff6dc'; cx.fillRect(0, h * 0.5 + 0.6 * u, w, 1.4 * u); cx.globalAlpha = 1; });
-    return corre(passos);
+      cx.globalAlpha = 0.16; for (const x of [0.33, 0.66]) { cx.fillStyle = '#2a1608'; cx.fillRect(x * w - 1.2 * u, 0, 1.6 * u, h); cx.fillStyle = '#fff6dc'; cx.fillRect(x * w + 0.6 * u, 0, 1.6 * u, h); } cx.fillStyle = '#2a1608'; cx.fillRect(0, h * 0.5 - u, w, 1.5 * u); cx.fillStyle = '#fff6dc'; cx.fillRect(0, h * 0.5 + 0.6 * u, w, 1.4 * u); cx.globalAlpha = 1; }); }
   };
-  const corre = P => ({ n: P.length, k: 0, anda() { if (this.k < P.length) P[this.k++](); return this.k >= P.length; } });
+  // (a step that says 'mais' has more of the same to do: it is asked again)
+  const corre = P => ({ n: P.length, k: 0, anda() { if (this.k < P.length && P[this.k]() !== 'mais') this.k++; return this.k >= P.length; } });
+  // (a town pressed into a tablet of clay has no painted border: two lines ruled round it)
+  function rebordo(cx, w, h, u) { for (const [m, l] of [[0.026, 3.4], [0.037, 1.4]]) for (const [d, cor] of [[1.4 * u, '#e9c79a'], [0, '#54321a']]) { cx.strokeStyle = cor; cx.lineWidth = l * u; cx.lineJoin = 'round'; cx.strokeRect(m * w + d, m * w + d, w - 2 * m * w, h - 2 * m * w); } }
   // the border's band: along each side, a run of its drawing (fila: a piece at every l of its width), plain bands and threads; and its corners
   function borda(cx, S, w, h, b) {
     const m = b * 0.3, W = w - 2 * m, A = h - 2 * m; const lados = [[m, m, W, 0], [m + W, m, A, Math.PI / 2], [m + W, m + A, W, Math.PI], [m, m + A, A, -Math.PI / 2]]; const em = f => { for (const [x, y, l, a] of lados) { cx.save(); cx.translate(x, y); cx.rotate(a); f(l); cx.restore(); } };
