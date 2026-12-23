@@ -187,13 +187,13 @@ def escudo(redondo=False):
     return B
 
 
-def trofeu():
+def trofeu(partes=False):
     """Arms hung on a post: the cuirass, the helmet over it, two shields behind, spears and a trumpet: 1.75 m tall."""
-    B = fg.Barro(); B.cap((0, .02, -.02), (0, 1.55, -.02), .045, .038, .004, 'haste'); B.cap((-.42, 1.14, -.02), (.42, 1.14, -.02), .030, .030, .01, 'haste')
-    for s, z in ((-1, -.15), (1, -.17)): B.cap((s * -.34, .10, z), (s * .52, 1.70, z), .016, .015, .002, 'haste'); u = np.array([.86, 1.60]) / np.hypot(.86, 1.60); p = np.array([s * .52, 1.70]); B.fio([(*p, z), (*(p + u * [s, 1] * .07), z), (*(p + u * [s, 1] * .19), z)], [.018, .040, .004], .004, 'ouro', .5)
-    B.junta(escudo(), -.34, .28, -.10, .84, .42); B.junta(escudo(), .34, .28, -.10, .84, -.42); B.junta(couraca(), 0, .56, .0, .74); B.junta(elmo(), .0, 1.24, .0, .46)
+    A = fg.Barro(); B = fg.Barro(); B.cap((0, .02, -.02), (0, 1.55, -.02), .045, .038, .004, 'haste'); B.cap((-.42, 1.14, -.02), (.42, 1.14, -.02), .030, .030, .01, 'haste')
+    for s, z in ((-1, -.15), (1, -.17)): A.cap((s * -.34, .10, z), (s * .52, 1.70, z), .016, .015, .002, 'haste'); u = np.array([.86, 1.60]) / np.hypot(.86, 1.60); p = np.array([s * .52, 1.70]); A.fio([(*p, z), (*(p + u * [s, 1] * .07), z), (*(p + u * [s, 1] * .19), z)], [.018, .040, .004], .004, 'ouro', .5)
+    A.junta(escudo(), -.34, .28, -.10, .84, .42); A.junta(escudo(), .34, .28, -.10, .84, -.42); B.junta(couraca(), 0, .56, .0, .74); B.junta(elmo(), .0, 1.24, .0, .46)
     for s in (-1, 1): B.fio([(s * .10, .06, .10), (s * .13, .30, .12), (s * .12, .50, .10)], [.052, .072, .062], .02, 'aco', .8); B.elip((s * .12, .50, .14), (.05, .05, .04), 0, .01, 'ouro')
-    return B
+    return (B, A) if partes else B.junta(A, 0, 0, 0, 1.)
 
 
 # ------------------------------ the sheet of the front ------------------------------
@@ -391,7 +391,7 @@ def _aguia():
 
 def _trofeu():
     from forma import RBox, u
-    R = redondos(trofeu(), ('haste',)); m = f.barro([p for _, p in R] + [u(RBox((0, .03, 0), (.30, .035, .22), .012), 0)], .0085, it=2); m.marca(ouro=f.perto([p for t, p in R if t.startswith(('ouro', 'haste', 'pena'))], m.V, .008), rubro=f.perto([p for t, p in R if t.startswith(('campo', 'crista'))], m.V, .008)); return m, f.decima(m, 3200, angulo=60)
+    B, A = trofeu(True); R = redondos(B, ('haste',)) + redondos(A, ('',)); m = f.barro([p for _, p in R] + [u(RBox((0, .03, 0), (.30, .035, .22), .012), 0)], .0085, it=2); m.marca(ouro=f.perto([p for t, p in R if t.startswith(('ouro', 'haste', 'pena'))], m.V, .008), rubro=f.perto([p for t, p in R if t.startswith(('campo', 'crista'))], m.V, .008)); return m, f.decima(m, 3200, angulo=60)
 
 
 ANC = {}
@@ -407,6 +407,7 @@ def vulto(tam=1024):
     olha = lambda k, r: w.argila(os.path.join(DIR, 'argila-%s.png' % k), r[0] if k != 'vitoria' else f.junta(r['corpo'][0], r['cabeca'][0], *[r['asa'][0].move(q) for q in r['asa'][2]]))
     if so: [olha(k, guarda(k, FZ[k])) for q in so for k in q.split(',')]; sys.exit()
     X = {k: guarda(k, q) for k, q in FZ.items()}; V_ = X.pop('vitoria')
+    PE = {'quadriga-cavalo-a': 2300, 'quadriga-cavalo-b': 2300, 'quadriga-carro': 2200, 'aguia-fora': 2400, 'trofeu-fora': 2300}; X = {k: (a, f.decima(b, PE[k], angulo=60) if len(b.F) > PE[k] else b) for k, (a, b) in X.items()}
     pc = {k: [f.Peca(k, a, b, gaiola=.03, id=1, modelo=k, peso=dict(quadriga=.8).get(k.split('-')[0], 1.1))] for k, (a, b) in X.items()}; pc['estatua-vitoria-fora'] = [f.Peca('vit-corpo', *V_['corpo'], gaiola=.05, id=2, modelo='vit', peso=1.0), f.Peca('vit-cabeca', *V_['cabeca'], gaiola=.012, id=2, modelo='vit', peso=1.9), f.Peca('vit-asa', V_['asa'][0], V_['asa'][1], vezes=V_['asa'][2], gaiola=.02, id=3, modelo='vit', peso=1.0)]
     todas = [p for q in pc.values() for p in q]; dens = f.empacota(todas, tam, 3, (300 / 1024, 0, 1, 1)); M_ = f.grava(todas, tam, ('ouro', 'rubro', 'globo', 'pano'), ao=14, ao_longe=.6, ao_perto=.04); diz('gravado')
     T = Tela(M_, dens if np.isscalar(dens) else 300); T.poe(bronze(T, (.80, .50, .20), .36, quanto=.25)); T.poe(ouro(T, (1.0, .70, .30), .34, falha=.02, folha=.12), np.clip(.55 + .45 * T['ouro'], 0, 1) * (T.fundo < .5)); T.poe((lin(hexa('#6d2a2c')), .5, 0., 0.), T['rubro'] * (1 - T['ouro']) * .9); T.suja('#2a170a', .85, .22, longe=.5); T.gasta(.6, 1.3); a, n, o = T.fim(); mod = {k: f.lods(q, None, .2) for k, q in pc.items()}; diz('pintado')
@@ -426,7 +427,7 @@ def bloco():
 
 
 def liso():
-    F = Folha(1.6, 1.6, 320, 2, em_x=True, em_y=True, W=512, H=512, seed=23); of.pedra(F, 4, .26); F.z += ruido(F.ny, F.nx, 11, 4, 5) * .0008 + ruido(F.ny, F.nx, 60, 3, 7) * .0003; F.gasta(k_po=.3, k_qu=.1); F.r = np.clip(F.r + .04, 0, 1); return dict(mapa=F.assa())
+    F = Folha(1.6, 1.6, 320, 2, em_x=True, em_y=True, W=512, H=512, seed=23); of.pedra(F, 4, .26); F.z = F.z * .25 + ruido(F.ny, F.nx, 5, 3, 5) * .0004; F.gasta(k_po=.3, k_qu=.1); F.r = np.clip(F.r + .04, 0, 1); return dict(mapa=F.assa())
 
 
 def telha():
@@ -445,7 +446,7 @@ def escama():
 FAZ = dict(escama=escama, faixas=faixas, timpano=timpano, placas=placas, porta=porta, vulto=vulto, bloco=bloco, liso=liso, telha=telha)
 
 
-LEVE = {'painel-armas-fora': (1800, 380), 'painel-lumes-fora': (1600, 340), 'capitel-pilastra-fora': (1900, 300), 'timpano-fora': (4600, 1200), 'porta-folha': (3300, 600), 'clipeo-fora': (1100, 220), 'palmeta-fora': (700, 72), 'carranca-fora': (800, 170)}  # (what the whole front can afford of each, near and far: 160 thousand triangles)
+LEVE = {'painel-armas-fora': (1800, 380), 'painel-lumes-fora': (1600, 340), 'capitel-pilastra-fora': (1100, 260), 'timpano-fora': (4400, 1200), 'porta-folha': (2700, 560), 'clipeo-fora': (700, 200), 'palmeta-fora': (420, 68), 'carranca-fora': (600, 170)}  # (what the whole front can afford of each, near and far: 160 thousand triangles)
 magra = lambda n, l: [longe(l[0], q) for q in LEVE[n]] if n in LEVE else l
 
 
