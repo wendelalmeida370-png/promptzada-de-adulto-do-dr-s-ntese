@@ -5421,7 +5421,7 @@ float m3scale(float p) {
     o.open = new Set(); o.vao = new Set();
     for (const l of o.leaves) {
       const st = In.doorState(b, l.f.id); const open = !!st && st.state === 'aberta'; const w = open ? l.f.swing * 1.45 : 0; if (open || (st && st.state === 'arrombada')) o.open.add(l.f.id); // (a door broken in lets the light through as an open one does)
-      if (l.was !== undefined && open !== l.was && G.Audio && G.Audio.play) { const d = Math.hypot(l.f.at[0] - focus.X, l.f.at[2] - focus.Z); const v = G.clamp(1 - d / 14, 0, 1); if (v > 0.05) G.Audio.play(open ? 'door' : 'doorShut', v); }
+      if (l.was !== undefined && open !== l.was && G.Audio && G.Audio.porta) G.Audio.porta(b, l.f.id, open ? 'abre' : 'fecha'); // (heard where the leaf is, in the echo of the ear's room: L-2352)
       l.was = open; const c0 = l.cur; l.cur += (w - l.cur) * k; l.m.rotation.y = l.f.yaw + l.cur; if (Math.abs(l.cur - c0) > 1e-3) moving = true;
       if (o.open.has(l.f.id) || Math.abs(l.cur) > 0.01) o.vao.add(l.f.id); // (what it lets the eye see, till it is quite shut)
       l.fora = !!(st && st.state === 'arrombada'); l.m.visible = !l.fora && !l.nobre && !B3.semBatente(l, l.f.at[0], l.f.at[1], l.f.at[2]); // (a door broken in: its leaf lies fallen inside — G.Dentro3D, T7 D-882 —, the doorway empty; a noble leaf on its hinges — Sala3D, D-1283: turned with this one)

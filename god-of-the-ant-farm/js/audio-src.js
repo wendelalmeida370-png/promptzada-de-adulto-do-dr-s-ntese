@@ -301,7 +301,7 @@
     o = o || NONE; let rx = null, ry = null;
     if (Number.isFinite(o.rx) && Number.isFinite(o.ry)) { const n = Math.hypot(o.rx, o.ry) || 1; rx = o.rx / n; ry = o.ry / n; }
     else if (Number.isFinite(o.yaw)) { rx = -Math.sin(o.yaw); ry = Math.cos(o.yaw); }
-    return { x: +o.x || 0, y: +o.y || 0, rx, ry, r: o.r > 0 ? o.r : A.EAR, k: o.k === undefined ? 1 : G.clamp(o.k, 0, 1), dentro: G.S ? shut(o.inside) : 0, ug: o.ug ? 1 : 0, modo: o.modo || 'corpo' };
+    return { x: +o.x || 0, y: +o.y || 0, rx, ry, r: o.r > 0 ? o.r : A.EAR, k: o.k === undefined ? 1 : G.clamp(o.k, 0, 1), dentro: G.S ? shut(o.inside) : 0, lv: Number.isInteger(o.lv) ? o.lv : 0, ug: o.ug ? 1 : 0, modo: o.modo || 'corpo' };
   };
   // how a point sounds to an ear: the distance, what is left of it (the distance, the walls between), the side, the muffle
   A.hear = function (ear, x, y, dentro, alc) {
@@ -427,7 +427,9 @@
   // the echo of a room: its floor, its height (to the roof's middle where the hall is open to it, a tavern's; a storey's where one
   // is over it), its volume, the time a sound takes to die (rt, s), the first reflection (pre, s), how much of the high end it keeps
   // (tom, Hz) and the share of the echo in what one hears (mix). Null for no room: an open ground, a building with no plan
-  A.ecoDe = function (b) {
+  // (of one air of a building of rooms — sala, its index: A.mapaDe —, that room's own, D-1110; gente: who is in it, when the caller counted)
+  A.ecoDe = function (b, sala, gente0) {
+    if (sala !== undefined && sala !== null) { const M = A.mapaDe(b); if (M && M.salas[sala] && M.unica !== sala) return ecoDaSala(b, M, sala, gente0 === undefined ? gentesEm(b, M, sala) : gente0); }
     const P = shellOf(b); if (!P || !P.shell || P.shell.kind === 'aberta' || !P.levels.length) return null;
     const sh = P.shell; const L0 = P.levels.find(l => l.lv === (P.entryLv || 0)) || P.levels[0];
     const round = sh.kind === 'round'; const m2 = round ? Math.PI * sh.r * sh.r : sh.sx * sh.sz; const per = round ? 2 * Math.PI * sh.r : 2 * (sh.sx + sh.sz);
@@ -469,6 +471,168 @@
     const lat = ear.rx === null ? 0 : (x - ear.x) * ear.rx + (y - ear.y) * ear.ry;
     return { d: h.d, gain: r3(h.gain * k), pan: r3(h.d < 1e-6 ? 0 : G.clamp(lat / Math.max(h.d, 0.35), -1, 1)), muf: 0, sala: ear.dentro };
   };
+  // ------------------------------ the rooms of a building, and what goes between them (A4, D-1110 to D-1114) ------------------------------
+  // A building is a set of airs: a room, with the loft open over it and the aisles open to it by an arcade. Each air has its own echo, and a
+  // sound made in one reaches another by the doors — room by room, as they stand now —, and faintly through the wall or the floor. The map of
+  // the airs is the plan's (kept by the plan, which never changes); a building of one closed room on its ground (unica) sounds, in it, as it
+  // always did: the whole shell is the room
+  const ABRE = { galeria: 1, jirau: 1 }; // (a storey open over the room below)
+  const LEVES = { aposento: 1, familia: 1, filhos: 1, hospedes: 1, servico: 1, quarto: 1, leitos: 1, galeria: 1, camarim: 1 }; // (rooms one sleeps and dresses in: a light door)
+  const NOBRES = { trono: 1, audiencia: 1, antecamara: 1, conselho: 1, banquete: 1, aposento: 1, familia: 1, jantar: 1, lar: 1, salao: 1 }; // (rooms one hangs a cloth in)
+  // what a leaf lets by when shut [how much, how dull it makes it]: a curtain, a bedroom's boards, a plain door, the two bronze-bound leaves
+  // of a hall, the iron-bound one of a treasury
+  A.FOLHA = { vao: [1, 0], cortina: [0.65, 0.35], leve: [0.34, 0.55], porta: [0.26, 0.65], nobre: [0.2, 0.75], tesouro: [0.07, 0.95] };
+  A.folhaDe = (P, d) => (d.kind === 'vao' ? 'vao' : d.kind === 'cortina' ? 'cortina' : d.chave ? 'tesouro' : d.kind === 'portao' || d.w >= 1.5 ? 'nobre' : d.rooms.some(i => P.rooms[i] && LEVES[P.rooms[i].fn]) ? 'leve' : 'porta');
+  A.MURO = { madeira: 0.12, barro: 0.07, pedra: 0.05 }; // (what an inner wall lets by, of the timber, of the mud brick, of the stone)
+  A.SOBRADO = 0.14; // (and a floor of boards; a foot on it, struck on the wood itself, A.PISADA)
+  A.PISADA = 0.5;
+  const caixa = m => (m.circ ? [m.circ[0] - m.circ[2], m.circ[1] - m.circ[2], m.circ[0] + m.circ[2], m.circ[1] + m.circ[2]] : m.r);
+  const mapas = new WeakMap();
+  function mapa(P) {
+    const Rs = P.rooms, pai = Rs.map((m, i) => i); const raiz = i => { while (pai[i] !== i) i = pai[i]; return i; };
+    const une = (i, j) => { const i0 = raiz(i), j0 = raiz(j); if (i0 !== j0) pai[Math.max(i0, j0)] = Math.min(i0, j0); };
+    const nivel = lv => P.levels.find(l => l.lv === lv) || P.levels[0]; const In = G.Interiors; const area = m => In.roomArea(m);
+    const sobre = (m, k) => { const c = caixa(m), e = caixa(k); return Math.max(0, Math.min(c[2], e[2]) - Math.max(c[0], e[0])) * Math.max(0, Math.min(c[3], e[3]) - Math.max(c[1], e[1])); };
+    Rs.forEach((m, i) => { if (!ABRE[nivel(m.lv).kind]) return; let best = -1, most = 0; Rs.forEach((k, j) => { if (k.lv >= m.lv || k.open) return; const o = sobre(m, k) + k.lv; if (o > most) { most = o; best = j; } }); if (best >= 0) une(i, best); });
+    for (const d of P.doors) if (Number.isInteger(d.rooms[0]) && Number.isInteger(d.rooms[1]) && d.rooms[0] >= 0 && d.rooms[1] >= 0) { const w = P.walls[d.wall]; if (w && (w.kind === 'arcada' || w.kind === 'colunata')) une(d.rooms[0], d.rooms[1]); }
+    const idx = new Map(), salas = [], de = Rs.map(() => 0); const flat = /^forma\./.test(P.fam || ''), sh = P.shell, rise = sh.roof && sh.roof.kind !== 'plano' ? sh.roof.h || 0 : 0;
+    Rs.forEach((m, i) => { const k = raiz(i); let n = idx.get(k); if (n === undefined) { idx.set(k, n = salas.length); salas.push({ i: n, cod: [], m2: 0, jan: 0, janA: 0, vaoA: 0, fora: [], pas: [], ent: [] }); } de[i] = n; salas[n].cod.push(i); });
+    for (const z of salas) {
+      const m = z.cod.map(i => Rs[i]).sort((p, k) => p.lv - k.lv || area(k) - area(p))[0]; const L = nivel(m.lv), c = caixa(m); const baixo = z.cod.map(i => Rs[i]).filter(k => k.lv === m.lv);
+      z.fn = m.fn; z.lv = m.lv; z.y = L.y; z.aberta = m.open ? 1 : 0; z.m2 = baixo.reduce((n, k) => n + area(k), 0);
+      z.r = baixo.reduce((q, k) => { const e = caixa(k); return [Math.min(q[0], e[0]), Math.min(q[1], e[1]), Math.max(q[2], e[2]), Math.max(q[3], e[3])]; }, c.slice()); z.W = z.r[2] - z.r[0]; z.D = z.r[3] - z.r[1];
+      // (its height: to the ridge's middle where the hall is open to it — the plan's abertos, or a house's own roof —, to the floor over it, else the storey's)
+      const ab = (P.abertos || []).find(k => z.cod.includes(k.room)); let cima = null; for (const k of Rs) if (k.lv > m.lv && !ABRE[nivel(k.lv).kind] && nivel(k.lv).kind !== 'terraco' && !z.cod.includes(k.id) && sobre(m, k) > 0.4 * area(m) && (!cima || k.lv < cima.lv)) cima = k;
+      z.teto = z.aberta ? '' : ab ? 'cume' : cima ? 'sobrado' : flat ? 'forro' : 'telhado';
+      z.h = Math.max(2.2, z.aberta ? (sh.eave || L.y + L.h) - L.y : ab ? ab.y0 + ab.h * 0.5 - L.y : cima ? Math.min(L.h, nivel(cima.lv).y - L.y) : flat ? L.h : L.h + rise * 0.5);
+      z.col = 0; z.mov = 0;
+    }
+    // (what it is furnished with: the soft of a bed and a mat, the wood and the stone of the rest; the columns, which scatter an echo)
+    for (const it of P.items) { const z = salas[de[it.room]]; if (!z) continue; if (it.kind === 'coluna') { z.col++; continue; } const w = it.w || 0, d = it.d || 0, h = Math.min(it.h || 0, 2.4); z.mov += /^(cama|leito|esteira|catre|divan|almofada|banco-cama)/.test(it.kind) ? 0.45 * w * d : Math.min(3, 0.1 * (w * d + 2 * (w + d) * h)); }
+    const salaDe = i => (Number.isInteger(i) && i >= 0 && i < Rs.length ? de[i] : -1);
+    // the ways between two airs: a door — its middle, its leaf —, a flight — its foot and its top —; one side out in the street (-1)
+    const pas = [];
+    for (const d of P.doors) { const w = P.walls[d.wall]; if (!w || !w.a || !w.b) continue; const n = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; const x = w.a[0] + (w.b[0] - w.a[0]) * d.at / n, y = w.a[1] + (w.b[1] - w.a[1]) * d.at / n;
+      const i0 = salaDe(d.rooms[0]), i1 = salaDe(d.rooms[1]); if (i0 === i1) continue; pas.push({ porta: d.id, folha: A.folhaDe(P, d), l: [i0, i1], p: [[x, y], [x, y]], len: 0, lv: w.lv, w: d.w }); if (d.kind === 'vao' && i0 >= 0 && i1 >= 0) { salas[i0].vaoA += d.w * d.h; salas[i1].vaoA += d.w * d.h; } }
+    const em = (lv, x, y) => emSala(salas, Rs, de, lv, x, y);
+    for (const st of P.stairs) { if (st.kind === 'degraus' || !st.a || !st.b) continue; const i0 = em(st.lv0, st.a[0], st.a[1]), i1 = em(st.lv1, st.b[0], st.b[1]); if (i0 === i1) continue; pas.push({ porta: -1, folha: 'vao', escada: 1, l: [i0, i1], p: [st.a, st.b], len: Math.hypot(st.b[0] - st.a[0], st.b[1] - st.a[1], st.rise || 0), lv: st.lv0, w: st.w || 1 }); }
+    pas.forEach((k, n) => { k.l.forEach((z, e) => { if (z < 0) return; salas[z].pas.push(n); salas[z].ent.push(2 * n + e); }); const out = k.l.indexOf(-1); if (out >= 0 && salas[k.l[1 - out]]) salas[k.l[1 - out]].fora.push(n); });
+    // (the windows of each: the street is heard by them)
+    for (const h of P.holes) { if (h.kind !== 'janela') continue; const w = P.walls[h.wall]; if (!w || !w.a || !w.b) continue; const n = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, ux = (w.b[0] - w.a[0]) / n, uy = (w.b[1] - w.a[1]) / n, x = w.a[0] + ux * h.at, y = w.a[1] + uy * h.at;
+      const seen = new Set(); for (const e of [-0.7, 0.7]) Rs.forEach((m, i) => { if (m.lv === w.lv && !m.open && In.inRoomPt(m, x - uy * e, y + ux * e, 0.05)) seen.add(de[i]); }); for (const i of seen) { salas[i].jan++; salas[i].janA += h.w * h.h; } }
+    // (the ways from one door to the next inside each air: [the state it leads to, the metres])
+    const segue = []; pas.forEach((k, n) => k.l.forEach((z, e) => { const L = segue[2 * n + e] = []; if (z < 0) return; for (const j of salas[z].pas) { if (j === n) continue; const J = pas[j], i = J.l[0] === z ? 0 : 1; if (J.l[1 - i] < 0) continue; L.push([2 * j + 1 - i, Math.hypot(J.p[i][0] - k.p[e][0], J.p[i][1] - k.p[e][1]) + J.len]); } }));
+    const terreo = salas.filter(z => !z.aberta && z.cod.some(i => Rs[i].lv === (P.entryLv || 0)));
+    return { P, salas, de, pas, segue, unica: terreo.length === 1 ? terreo[0].i : -1 };
+  }
+  // (the air a point of a storey is in: the room round it, else the nearest of its storey — a doorway is the room's one is nearer to)
+  function emSala(salas, Rs, de, lv, x, y) {
+    let best = -1, bd = Infinity; const In = G.Interiors;
+    for (let i = 0; i < Rs.length; i++) { const m = Rs[i]; if (m.lv !== lv) continue; if (In.inRoomPt(m, x, y, 0)) return de[i]; const c = caixa(m); const d = Math.hypot(Math.max(c[0] - x, 0, x - c[2]), Math.max(c[1] - y, 0, y - c[3])); if (d < bd) { bd = d; best = i; } }
+    return best >= 0 ? de[best] : 0;
+  }
+  A.mapaDe = function (b) {
+    const In = G.Interiors; if (!b || !b.ip || !In || !In.ready || !In.ready(b)) return null; const P = In.plan(b); if (!P || !P.shell || P.shell.kind === 'aberta' || !P.rooms || !P.rooms.length) return null;
+    let M = mapas.get(P); if (!M) mapas.set(P, M = mapa(P)); return M;
+  };
+  A.salaEm = (M, lv, x, y) => emSala(M.salas, M.P.rooms, M.de, lv || 0, x, y);
+  // the echo of one air of a building (A.ecoDe(b, i)): its own floor, height, walls and roof, what it is furnished and hung with, who is in it.
+  // The numbers aimed at: a hall of 1 200 m³ dies in about a second and a half — a gallery's murmur; the bare sum of its stone says three and
+  // more, a swimming pool, where no word is understood (its gilded coffers, its painted cloths and the crowd's clothes are more than what
+  // the plan lists: the knee) — and the share of it (mix: the echo's strength beside a voice four metres off, its whole energy one — the
+  // player's irSala) leaves the first 50 ms of that voice 9 dB over the rest, and of one across the hall still 3 (C50): one hears the hall
+  // and understands who speaks in it. The court is no room: its walls answer once or twice, and nothing hangs in the air
+  A.JOELHO = [0.9, 0.42]; // (past this many seconds, only this much of each more)
+  const gentesEm = (b, M, i) => { let n = 0; for (const v of G.S.villagers.values()) if (v.inside === b.id) { const [x, y, lv] = A.ondeDe(v); if (A.salaEm(M, lv, (x - b.x) * TILE, (y - b.y) * TILE) === i) n++; } return n; };
+  const paredesDe = z => 2 * (z.W + z.D) * z.h;
+  function ecoDaSala(b, M, i, gente) {
+    const z = M.salas[i], P = M.P; const dim = [r3(Math.min(z.W, z.D)), r3(Math.max(z.W, z.D))]; const piso = A.chaoDe(b, z.lv), parede = A.paredeDe(b); const nome = { b: b.id, sala: i, fn: z.fn, m2: r3(z.m2), h: r3(z.h), dim, piso, parede };
+    if (z.aberta) return Object.assign(nome, { vol: 0, telhado: null, gente: gente || 0, aberto: 1, col: 0, rt: 0, pre: r3(G.clamp(dim[0] / 343, 0.004, 0.05)), tom: 5000, mix: 0.8, sig: `patio:${Math.round(dim[0] * 2)}:${Math.round(dim[1] * 2)}` });
+    const telhado = z.teto === 'sobrado' || z.teto === 'forro' ? 'tabua' : A.telhadoDe(b) || 'tabua'; const w = G.Atmos && G.Atmos.within ? G.Atmos.within(b) : null; const pano = w && w.pano && NOBRES[z.fn] ? (w.pano.tapecaria ? 2.4 : 0) + (w.pano.tapete ? 1.6 : 0) : 0;
+    const V = z.m2 * z.h, S1 = paredesDe(z), Sf = 2 * z.m2 + S1;
+    const Aa = A.ABS.chao[piso] * z.m2 + A.ABS.teto[telhado] * z.m2 + A.ABS.parede[parede] * S1 + z.mov + pano + 0.4 * z.janA + 0.5 * z.vaoA + 0.0032 * V + A.ABS.gente * (gente || 0);
+    const seco = 0.161 * V / Math.max(0.5, Aa), J = A.JOELHO; const rt = G.clamp(seco > J[0] ? J[0] + (seco - J[0]) * J[1] : seco, 0.25, 2);
+    const tom = Math.round(G.clamp(8600 - 26000 * Aa / Sf, 2500, 7500) / 250) * 250; const pre = G.clamp(2 * Math.min(dim[0] / 2, z.h / 2, 3) / 343, 0.004, 0.03);
+    const mix = r3(G.clamp(0.05 + 0.22 * rt, 0.12, 0.42));
+    return Object.assign(nome, { vol: r3(V), telhado, gente: gente || 0, col: z.col, rt: r3(rt), seco: r3(seco), pre: r3(pre), tom, mix, sig: `s${Math.round(rt * 20)}:${tom}:${Math.round(dim[0] * 2)}:${Math.round(dim[1] * 2)}:${Math.round(z.h * 2)}:${z.col ? 1 : 0}` });
+  }
+  // the ear in a building of rooms: the air it is in (s0), and the best way from it to every other — over the doors, each as it stands now
+  // (In.doorState), the leaf of each shut one a loss, and every metre. Outside (fora: the building near whose door it is), from the street in
+  // by its outer doors. Null where the building is one air only
+  A.rotas = function (ear, fora) {
+    const b = fora || (ear.dentro ? G.S.buildings.get(ear.dentro) : null); const M = A.mapaDe(b); if (!M || (M.salas.length < 2 && !fora)) return null;
+    const x = (ear.x - b.x) * TILE, y = (ear.y - b.y) * TILE; const s0 = fora ? -1 : A.salaEm(M, ear.lv, x, y); const n = M.pas.length * 2; const In = G.Interiors;
+    const R = { b, M, x, y, lv: ear.lv || 0, s0, unica: s0 >= 0 && M.unica === s0, len: new Float64Array(n).fill(Infinity), perda: new Float64Array(n), ab: new Float64Array(n), nos: new Uint8Array(n), prim: new Int16Array(n).fill(-1), seg: new Array(n).fill(null) };
+    const folha = M.pas.map(() => null); const passa = j => folha[j] || (folha[j] = (() => { const k = M.pas[j]; if (k.folha === 'vao') return A.FOLHA.vao; const st = k.porta >= 0 ? In.doorState(b, k.porta) : null; return st && (st.state === 'aberta' || st.state === 'arrombada') ? A.FOLHA.vao : A.FOLHA[k.folha]; })());
+    const custo = new Float64Array(n).fill(Infinity), feito = new Uint8Array(n); const PESO = 8; // (a loss of e is worth so many metres of way)
+    const toma = (e, len, perda, ab, nos, prim, seg) => { const j = e >> 1, F = passa(j); const p = perda * F[0]; if (p < 0.002 || len > 80) return; const c = len - PESO * Math.log(p) + nos; if (c >= custo[e]) return; custo[e] = c; R.len[e] = len; R.perda[e] = p; R.ab[e] = 1 - (1 - ab) * (1 - F[1]); R.nos[e] = nos + 1; R.prim[e] = prim < 0 ? e : prim; R.seg[e] = seg; };
+    M.pas.forEach((k, j) => { const i = k.l[0] === s0 ? 0 : k.l[1] === s0 ? 1 : -1; if (i < 0 || k.l[1 - i] < 0) return; toma(2 * j + 1 - i, Math.hypot(k.p[i][0] - x, k.p[i][1] - y) + k.len, 1, 0, 0, -1, null); });
+    for (;;) { let e = -1, c = Infinity; for (let k = 0; k < n; k++) if (!feito[k] && custo[k] < c) { c = custo[k]; e = k; } if (e < 0) break; feito[e] = 1; for (const [t2, m] of M.segue[e]) if (!feito[t2]) toma(t2, R.len[e] + m, R.perda[e], R.ab[e], R.nos[e], R.prim[e], R.seg[e] || M.pas[t2 >> 1].p[1 - (t2 & 1)]); }
+    return R;
+  };
+  // how a point of the building sounds to that ear: in its own air, near (A.perto); in another, by the door it comes through — as far as the
+  // way is long, less for every doorway not in line with it, duller for the leaf and the corner, and from the side of THAT DOOR —, or, where
+  // that is louder, through the wall or the floor, faint and dull (pisada: a foot on the boards overhead, struck on the wood itself)
+  A.porDentro = function (ear, R, x, y, lv, alc, pisada) {
+    const M = R.M, bx = R.b.x, by = R.b.y; const lx = (x - bx) * TILE, ly = (y - by) * TILE; const i = A.salaEm(M, lv, lx, ly);
+    if (i === R.s0) { const h = A.perto(ear, x, y, alc); if (!R.unica) h.umido = r3(G.clamp(h.d * TILE / 4, 0.5, 2)); return h; }
+    const reach = ear.r * (alc || 1) * TILE; const alcanca = d => (d >= reach ? 0 : (1 - d / reach) * (1 - d / reach) * ear.k * G.clamp(A.NEAR / Math.max(A.NEAR, d), 0.3, 1));
+    const z = M.salas[i], z0 = R.s0 >= 0 ? M.salas[R.s0] : null; const dy = z0 ? Math.abs(z.y - z0.y) : 0; const reta = Math.hypot(lx - R.x, ly - R.y, dy);
+    let g1 = 0, ab1 = 0, ax = lx, ay = ly, via = -1, dv = reta;
+    let melhor = -1, mc = Infinity, ml = 0; for (const e of z.ent) { if (R.len[e] === Infinity) continue; const K = M.pas[e >> 1], p = K.p[e & 1]; const len = R.len[e] + Math.hypot(p[0] - lx, p[1] - ly); const c = len - 8 * Math.log(R.perda[e]); if (c < mc) { mc = c; melhor = e; ml = len; } }
+    if (melhor >= 0) {
+      const e1 = R.prim[melhor], K = M.pas[e1 >> 1], p = K.p[1 - (e1 & 1)]; const d1 = Math.hypot(p[0] - R.x, p[1] - R.y), perto = Math.min(1, d1 / 1.5); const volta = Math.max(0, ml - reta);
+      // (round a corner: a doorway in line with the ear lets all by; one at its back, two fifths. Each doorway more, a little — the first as one leaves it behind)
+      g1 = alcanca(ml) * R.perda[melhor] * (0.4 + 0.6 * Math.exp(-volta / 2.5)) * (1 - 0.3 * Math.min(1, d1 / 2)) * Math.pow(0.7, R.nos[melhor] - 1); ab1 = 1 - (1 - R.ab[melhor]) * (1 - 0.35 * (1 - Math.exp(-volta / 3)));
+      const s2 = R.seg[melhor] || [lx, ly]; ax = s2[0] + (p[0] - s2[0]) * perto; ay = s2[1] + (p[1] - s2[1]) * perto; via = K.porta; dv = ml;
+    }
+    // (through: one wall between two rooms side by side, two past that; a floor for each storey)
+    let g2 = 0; if (z0) { let k = 1; if (z.lv !== z0.lv) { k = Math.pow(A.SOBRADO, Math.max(1, Math.abs(z.lv - z0.lv))); if (pisada && z.lv === z0.lv + 1) k = A.PISADA; } const gap = Math.max(0, z.r[0] - z0.r[2], z0.r[0] - z.r[2], z.r[1] - z0.r[3], z0.r[1] - z.r[3]); const m = A.MURO[A.paredeDe(R.b)] || 0.05; if (gap > 0.05 || k === 1) k *= gap > 0.8 ? m * m : m; g2 = alcanca(reta) * k; }
+    const e1 = g1 * g1, e2 = g2 * g2, som = e1 + e2; if (!(som > 0)) return { d: r3(dv / TILE), gain: 0, pan: 0, muf: 1, abafa: 1, sala: R.b.id };
+    const u = e1 / som; const px = (ax * u + lx * (1 - u) - R.x) / TILE, py = (ay * u + ly * (1 - u) - R.y) / TILE; const dd = Math.hypot(px, py); const lat = ear.rx === null ? 0 : px * ear.rx + py * ear.ry; const abafa = r3(ab1 * u + 0.92 * (1 - u));
+    return { d: r3((dv * u + reta * (1 - u)) / TILE), gain: r3(Math.sqrt(som)), pan: r3(dd < 1e-6 ? 0 : G.clamp(lat / Math.max(dd, 0.35), -1, 1)), muf: abafa > 0.5 ? 1 : 0, abafa, sala: R.b.id, umido: 1.2, via: u > 0.5 ? via : -2 };
+  };
+  // the floor under a foot in a room of a building of rooms: a mat or a carpet of the plan where it lies, else the floor the 3D lays
+  A.pisoEm = function (b, lv, x, y) {
+    const P = G.Interiors && G.Interiors.ready && G.Interiors.ready(b) ? G.Interiors.plan(b) : null; const lx = (x - b.x) * TILE, ly = (y - b.y) * TILE;
+    if (P) for (const it of P.items) if (it.lv === (lv || 0) && /^(esteira|tapete)/.test(it.kind) && it.r && lx > it.r[0] && lx < it.r[2] && ly > it.r[1] && ly < it.r[3]) return 'pano';
+    return A.PASSO[A.chaoDe(b, lv)] || 'terra';
+  };
+  // ------------------------------ what a room of a use sounds like, beyond gestures and fires (A4, D-1115) ------------------------------
+  // THE DOOR FOR THE WAVES: A.salaDe(uso, fn) — fn(c) says the sources the pieces and the people of a building of that use make: a list of
+  //   { k (its own name in the building), s (a sound of the library or an engine), x, y (metres of the lot), lv, v (0 to 1), alc (of the
+  //     ear's reach), q, cada, de: { v } (who makes it; the building is added), … (what the sound takes: n, mat, piso, forca, tipo) }
+  // c = { b, P (the plan), M (its airs: A.mapaDe), quem: [{ v, x, y, lv, sala }] (who is awake in it, where the plan has them), sala (the air
+  // of the ear, -1 from the street), fora }. Pure as the scene: it reads and says — no write, no chance —, and every source has its owner: a
+  // piece of the plan, a person at it. One with no building's piece nor person, or no number, is refused and counted (A.salaErr)
+  const DAS_SALAS = new Map(); A.salaErr = {};
+  A.salaDe = (uso, fn) => { DAS_SALAS.set(uso, (DAS_SALAS.get(uso) || []).concat(fn)); };
+  A.salaDe.desfaz = (uso, L) => { if (L && L.length) DAS_SALAS.set(uso, L); else DAS_SALAS.delete(uso); }; // (the proofs' own: a use back as it was)
+  A.salasDe = uso => DAS_SALAS.get(uso) || NADA;
+  const usoDe = b => { const T = G.Interiors && G.Interiors.TYPES && b && b.ip ? G.Interiors.TYPES[b.ip.t] : null; return T ? T.use : null; };
+  // the pieces that sound by themselves, wherever a plan has one: the fountain (the running water of a court — standing, not in ruins)
+  A.PECA = { fonte: { s: 'fonte', v: 0.5, alc: 0.8, tipo: 'agua' } };
+  // the palace (and the chief's hall): the murmur of those who stand and wait on an audience — the errand of the court itself, as many as are
+  // there, hushed when who rules is on the throne
+  const corte = c => {
+    const out = []; const grupo = new Map(); let rei = -1;
+    for (const e of c.quem) { const k = e.v.task; if (!k || k.kind !== 'audiencia' || k.b !== c.b.id || !k.st) continue; if (k.throne) { rei = e.sala; continue; } let L = grupo.get(e.sala); if (!L) grupo.set(e.sala, L = []); L.push(e); }
+    for (const [i, L] of grupo) { if (L.length < 3) continue; const n = L.length; let x = 0, y = 0; for (const e of L) { x += e.x; y += e.y; } const baixo = rei === i ? 0.45 : 1;
+      const o = L.slice().sort((p, k) => p.v.id - k.v.id)[0]; out.push({ k: 'corte' + i, tipo: 'corte', s: 'murmur', q: 'leito', cada: 1.6, x: x / n, y: y / n, lv: o.lv, v: Math.min(0.42, 0.1 + 0.018 * n) * baixo, alc: 0.7, de: { v: o.v.id }, n, fala: Math.max(2, Math.round(n * 0.3 * (rei === i ? 0.5 : 1))), bebado: 0, forca: n * 0.3, povo: ((G.Fac && G.Fac.ofV ? G.Fac.ofV(o.v) : null) || NONE).civ || estilo(c.b), luto: 0, festa: 0 }); }
+    return out;
+  };
+  A.salaDe('palacio', corte); A.salaDe('paco', corte);
+  // the acts of the court (the frontiers of the palace give them; only where A.ATO has no line of theirs): the herald's staff on the floor three
+  // times — the audience opened by one who holds it —, the guard's beat, who goes out backwards, the trays, the hours called from the tower
+  const CORTE_ATO = {
+    anunciar: { s: 'bastao', q: 'contato', em: 0.3, v: 0.85, alc: 1.7, piso: 1 }, 'passar-ronda': { s: 'passo', q: 'curso', cada: 0.56, v: 0.4, alc: 0.8, piso: 1 },
+    'sair-de-costas': { s: 'passo', q: 'curso', cada: 0.8, v: 0.25, alc: 0.5, piso: 1 }, prostrar: { s: 'pano', q: 'contato', em: 0.5, v: 0.3, alc: 0.4 }, bandeja: { s: 'canecas', q: 'contato', em: 0.5, v: 0.3, alc: 0.5, mat: 1 },
+    'toque-horas': v => { const k = A.instrumentoDe(v); return k === 'concha' ? { s: 'concha', q: 'contato', em: 0.4, v: 1, alc: 3 } : k === 'tambor' || k === 'huehuetl' ? { s: 'horas', q: 'contato', em: 0.4, v: 0.9, alc: 2.4 } : still('sem a concha nem o tambor, não há hora que se toque'); },
+    posto: still('o guarda no posto fica calado e de pé'), reclinar: still('quem se reclina no leito não soa'), 'esperar-vez': still('quem espera a vez espera calado: o burburinho é da sala'), depor: { s: 'voz', q: 'curso', cada: 1.7, v: 0.5, alc: 0.9 }, julgar: { s: 'voz', q: 'curso', cada: 2.2, v: 0.6, alc: 1.1 },
+  };
+  A.CORTE_ATO = CORTE_ATO; for (const k in CORTE_ATO) if (!A.ATO[k]) A.ATO[k] = CORTE_ATO[k];
+  // (what one writes with, by the people: the reed on papyrus, the stylus on wax, the knife on the stave, the brush on the bark paper)
+  A.ESCRITA = { egipcio: 'calamo', grego: 'calamo', romano: 'estilete', classico: 'estilete', nordico: 'faca', asteca: 'pincel' };
   // the talk of a room: who is awake in it and talking now — at a table with company (the pose of the talk), or in an act of the
   // tongue —, how drunk they are (G.Atmos.drunk) and the people whose tongue it is (the timbre; no words). Nobody talking: silence
   A.FALA = new Set(['sittalk', 'talk', 'chat', 'argue', 'laugh', 'tell', 'question', 'greet', 'insult', 'threaten', 'refuse', 'accept', 'agree', 'disagree', 'story', 'brinde', 'jogo-ossos', 'cantar-junto']);
@@ -495,10 +659,16 @@
     const m = povo(v); const R = A.RITMO[m.civ] || A.RITMO.classico; const T = (G.Space && G.Space.TIME) || 0.27; const t = v && v.task;
     return { de: v ? v.id : 0, civ: m.civ, era: m.era, bpm: R.bpm, ciclo: R.ciclo, periodo: r3(60 / R.bpm * T), t0: t && Number.isFinite(t.mw) ? t.mw : 0, notas: m.notas, timbre: m.timbre };
   };
+  // (the instruments there is a sound for: the world has the lyre and the drum in a hand and the harp on a floor; the double pipe, the sistrum, the
+  // conch and the upright drum are ready for the front that makes them, with their stuff — nada vem do nada)
+  A.INSTRUMENTO = { lira: 1, tambor: 1, harpa: 1, aulos: 1, sistro: 1, concha: 1, huehuetl: 1 };
   // the instrument in the hands of who plays (the kit's, G.Inv.held — the lyre, the drum, of what the people had: D-764), or none: one sings
   A.instrumentoDe = function (v) {
     const I = G.Inv, It = G.Itens; const k = I && I.held ? I.held(v).mao : null; const d = k && It && It.def ? It.def(k) : null;
-    return d && (d.kind === 'lira' || d.kind === 'tambor') ? d.kind : null;
+    if (d && A.INSTRUMENTO[d.kind]) return d.kind;
+    // (one at a harp of the plan plays it: the piece is the instrument)
+    if (v && v.act === 'play' && v.inside > 0 && G.Interiors && G.Interiors.placeOf) { const pl = G.Interiors.placeOf(v); if (pl && pl.it && pl.it.kind === 'harpa') return 'harpa'; }
+    return null;
   };
   // the thing in the hand — { kind, mat } — and its material as it sounds: the cup's (the kit's: the clay of a people that had the potter's
   // ware, else turned wood; a metal one), the dice's (bone of the slaughter or the hunt, or wood: T4), the tablets of a people's cards
@@ -531,6 +701,21 @@
   const chuvaEm = (x, y) => { const S = G.S; const N = G.Nature; return r3(Math.max((S.weather && S.weather.rain) || 0, N && N.rainAt ? N.rainAt(x, y) * 0.8 : 0)); };
   // (how loud each fire of a plan crackles: the long fire of the north's hall, the hearth, a stove's covered fire)
   A.FOGO = { 'fogo-comprido': 1.2, 'lar-redondo': 1.2, lar: 1, lareira: 0.9, 'fogo-chao': 0.9, braseiro: 0.6, fogao: 0.7, 'fogao-comal': 0.6, forno: 0.5, 'forno-barro': 0.55, fogareiro: 0.45 };
+  A.LEITO = { 'braseiro-estado': 1, 'fogo-comprido': 1, 'lar-redondo': 1 }; // (the wide fires of a seat, with their own wood: G.Luz3D.LEITO, G.Atmos.luzPeca)
+  // (the leaf by its make: what it sounds like opening and shutting — the light one of a bedchamber, the two great ones of a hall, the iron-bound
+  // one of the treasury with its lock —, for the source of a door and for the player, A.porta)
+  A.SOM_PORTA = { leve: ['portaLeve', 'portaLeveFecha'], porta: ['porta', 'portaFecha'], nobre: ['portaGrande', 'portaGrandeFecha'], tesouro: ['portaForte', 'portaForteFecha'], cortina: ['pano', 'pano'], vao: null };
+  const somDaPorta = (o, P, id) => { const S2 = A.SOM_PORTA[A.folhaDe(P, P.doors[id])]; if (S2) { o.s = S2[0]; o.fecha = S2[1]; } };
+  // (the sound of one leaf turning now — como: abre, fecha, tranca —, for the player's A.porta: a source like the scene's, of that door)
+  A.somDePorta = function (ear, b, id, como) {
+    const In = G.Interiors; const P = b && b.ip && In && In.ready && In.ready(b) ? In.plan(b) : null; const d = P && P.doors[id], w = d && P.walls[d.wall]; if (!w || !w.a) return null;
+    const n = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, x = b.x + (w.a[0] + (w.b[0] - w.a[0]) * d.at / n) / TILE, y = b.y + (w.a[1] + (w.b[1] - w.a[1]) * d.at / n) / TILE; const M = A.mapaDe(b), R = ear.dentro === b.id && !ear.ug ? A.rotas(ear) : null;
+    // (a door is in both its rooms: from either, the ear is before it)
+    let h; const K = R && R.M.pas.find(k => k.porta === id); if (ear.dentro === b.id) { if (K && !K.l.includes(R.s0)) h = A.porDentro(ear, R, x, y, w.lv, A.ROOM_R / ear.r); else { h = A.perto(ear, x, y, A.ROOM_R / ear.r); h.sala = b.id; } } else h = A.hear(ear, x, y, 0, A.ROOM_R / ear.r);
+    const F = M && M.salas.length > 1 && M.unica < 0 ? A.folhaDe(P, d) : 'porta'; const S2 = A.SOM_PORTA[F] || A.SOM_PORTA.porta; const o = { k: 'p' + b.id + ':' + id, tipo: 'porta', s: como === 'tranca' ? 'fechadura' : como === 'abre' ? S2[0] : S2[1], de: { b: b.id }, x: r3(x), y: r3(y), tom: 1, d: h.d, gain: r3(h.gain * 0.6), pan: h.pan, muf: h.muf }; if (h.sala) o.sala = h.sala; if (h.abafa !== undefined) o.abafa = h.abafa; if (h.umido !== undefined) o.umido = h.umido; return o;
+  };
+  // (the building of rooms nearest an ear in the street, within a room's reach: by the lots about it)
+  const casaPerto = ear => { const S = G.S, N = G.N, X = Math.floor(ear.x), Y = Math.floor(ear.y); let best = null, bd = Infinity; const n = 3; for (let y = Math.max(0, Y - n); y <= Math.min(N - 1, Y + n); y++) for (let x = Math.max(0, X - n); x <= Math.min(N - 1, X + n); x++) { const id = S.occ[y * N + x]; if (!id || (best && best.id === id)) continue; const b = S.buildings.get(id); if (!b || !(b.w >= 4) || !closed(b) || !A.mapaDe(b)) continue; const dd = Math.hypot(x + 0.5 - ear.x, y + 0.5 - ear.y); if (dd < bd) { bd = dd; best = b; } } return best; };
   // a door shut: who passes makes it swing — but the door that stands open by its own rule (the tavern in its hours, the workshop by
   // day with its worker in) swings for nobody: the feet only cross its threshold
   const ficaAberta = (b, quem) => {
@@ -551,7 +736,13 @@
     // generation 26, stood beside the quay a hand off the town's last patch, and the port's bed counted no hands while she
     // worked: L-817)
     const handsQ = v => { const at = U.at(v.x, v.y); if (at) return at; const op = opOf(v.task || NONE); const b = op && op.at ? S.buildings.get(op.at) : null; return b ? U.at(b.x + (b.w || 1) / 2, b.y + (b.h || 1) / 2) : null; };
-    const push = (o, h, L) => { o.d = h.d; o.gain = r3(h.gain * L.v); o.pan = h.pan; o.muf = h.muf; if (h.sala) o.sala = h.sala; if (o.gain >= A.MIN) all.push(o); return o.gain >= A.MIN; };
+    const push = (o, h, L) => { o.d = h.d; o.gain = r3(h.gain * L.v); o.pan = h.pan; o.muf = h.muf; if (h.sala) o.sala = h.sala; if (h.abafa !== undefined) o.abafa = h.abafa; if (h.umido !== undefined) o.umido = h.umido; if (h.via !== undefined) o.via = h.via; if (o.gain >= A.MIN) all.push(o); return o.gain >= A.MIN; };
+    // (the ear in a building of rooms, A4: the ways from its room to the others — A.rotas —; from the street or another building, the walls as
+    // always — but in an open court, no roof between; and in a room with neither a window nor a door to the street, next to nothing)
+    const R = ear.dentro && !ear.ug ? A.rotas(ear) : null; const z0 = R && !R.unica ? R.M.salas[R.s0] : null; const alto = z0 && z0.aberta ? Object.assign({}, ear, { dentro: 0 }) : ear; const cega = !!z0 && !z0.aberta && !z0.jan && !z0.fora.length;
+    const deFora = (x, y, d, alc) => { const h = A.hear(alto, x, y, d, alc); if (cega) { h.gain = r3(h.gain * 0.35); h.abafa = 1; } else if (alto !== ear) h.gain = r3(h.gain * 0.85); return h; };
+    const ouve = (x, y, lv, sin, alc, alcFora, pis) => (ear.dentro && sin === ear.dentro ? (R ? A.porDentro(ear, R, x, y, lv, alc, pis) : A.perto(ear, x, y, alc)) : deFora(x, y, sin, alcFora === undefined ? alc : alcFora));
+    const eu = ear.modo === 'corpo' && S.avatar ? S.avatar.id : 0; let conversa = 0;
     // (who is awake inside each building, and who is passing a way in: the rooms' own counts, P9)
     const dentro = new Map(), passam = []; const In = G.Interiors; const At = G.Atmos;
     // (who plays in each building now — the musician of the night, the bards of a feast — is one band (D-890): its order the feast's bards
@@ -567,14 +758,15 @@
     for (const v of S.villagers.values()) {
       if (v.aboard || v.held || v.air || v.sleeping || !!v.ug !== !!ear.ug) continue;
       if (v.inside > 0) { let L0 = dentro.get(v.inside); if (!L0) dentro.set(v.inside, L0 = []); L0.push(v); if (In && In.passage && In.passage(v)) passam.push(v); }
+      if (eu && v.task && v.task.kind === 'talk' && v.task.id === eu) conversa = v.id; // (someone talking to the body: the room bows to the voice, D-1117)
       const r = v.act ? A.linhaDe(v) : null; let L = r && r.linha && r.linha.s ? r.linha : null;
       // (the drunk at a table talks louder, slurred, and laughs at his own jokes: the drink's — v.ebrio, G.Atmos.drunk: A.ebrioDe —, never
       // the air's; and from 0,8 the hiccup, between his words, D-891)
       const ebr = A.ebrioDe(v);
       if (L && L.s === 'voz' && ebr >= 0.5) L = Object.assign({}, L, { s: 'vozBebado', v: Math.min(1, L.v * 1.25) });
-      if (ebr >= A.SOLUCO && !ear.ug) { const [hx, hy] = A.lugarDe(v, ear); const hs = shut(v.inside); const dd = (hx - ear.x) * (hx - ear.x) + (hy - ear.y) * (hy - ear.y);
+      if (ebr >= A.SOLUCO && !ear.ug) { const [hx, hy, hlv] = A.lugarDe(v, ear); const hs = shut(v.inside); const dd = (hx - ear.x) * (hx - ear.x) + (hy - ear.y) * (hy - ear.y);
         if (dd < OCIO_R2 || (ear.dentro && hs === ear.dentro)) push({ k: 'h' + v.id, tipo: 'soluco', s: 'hiccup', g: null, ato: null, de: { v: v.id, op: 0, b: v.inside || 0 }, x: r3(hx), y: r3(hy), q: 'curso', cada: r3(3.5 + 4 * G.hash(Math.imul(v.id | 0, 37) + 11)), fase: 0, contato: 0, fam: null, notas: null, ebrio: r3(ebr),
-          tom: r3((v.g === 'f' ? 1.5 : 1) * (0.88 + 0.24 * G.hash(v.id))) }, ear.dentro && hs === ear.dentro ? A.perto(ear, hx, hy, 0.3) : A.hear(ear, hx, hy, hs, 0.3), { v: 0.35 }); }
+          tom: r3((v.g === 'f' ? 1.5 : 1) * (0.88 + 0.24 * G.hash(v.id))) }, ouve(hx, hy, hlv, hs, 0.3), { v: 0.35 }); }
       const fam = A.famDe(v, r); const mine = !!(fam && q && handsQ(v) === q);
       if (mine) count[fam] = (count[fam] || 0) + 1;
       const dx = v.x - ear.x, dy = v.y - ear.y;
@@ -584,20 +776,21 @@
         // teeth in the cold; 22c fase 6, D-610)
         const oc = !v.inside && dx * dx + dy * dy < OCIO_R2 ? A.ocioSom(v) : null;
         if (oc) push({ k: 'o' + v.id + ':' + oc.n, tipo: 'ocio', s: oc.s, g: null, ato: oc.k, de: { v: v.id, op: 0, b: 0 }, x: r3(v.x), y: r3(v.y), q: oc.q, cada: oc.cada, fase: r3(oc.f), contato: r3(oc.c), fam: null, notas: null,
-          tom: r3((v.g === 'f' ? 1.5 : 1) * (v.age < 14 ? 1.4 : 1) * (0.88 + 0.24 * G.hash(v.id))) }, A.hear(ear, v.x, v.y, 0, 0.45), oc);
+          tom: r3((v.g === 'f' ? 1.5 : 1) * (v.age < 14 ? 1.4 : 1) * (0.88 + 0.24 * G.hash(v.id))) }, deFora(v.x, v.y, 0, 0.45), oc);
         continue;
       }
       // (where the one is: inside a building, the place the plan gives them — the room's own side and distance, P9)
       const [px, py, plv] = A.lugarDe(v, ear); const sin = shut(v.inside);
       // (and from outside a shut building, one inside carries only as far as a room's own sounds do: A.ROOM_R — L-1963)
-      const h = ear.dentro && sin === ear.dentro ? A.perto(ear, px, py, L.alc) : A.hear(ear, px, py, sin, sin ? Math.min(L.alc, A.ROOM_R / ear.r) : L.alc);
+      const h = ouve(px, py, plv, sin, L.alc, sin ? Math.min(L.alc, A.ROOM_R / ear.r) : L.alc, !!L.piso);
       const o = { k: 'v' + v.id, tipo: r.tipo, s: L.s, g: r.g, ato: r.ato, de: { v: v.id, op: (v.task && Number.isInteger(v.task.op) && v.task.op) || 0, b: v.inside || 0 }, x: r3(px), y: r3(py), q: L.q, cada: L.cada || 0,
         fase: r3(v.actT || 0), contato: r.g ? G.Act.ANIM[r.g].contact : L.em || 0, fam, notas: L.s === 'lute' || L.s === 'cantoria' ? povo(v).notas : null, tom: r3((v.g === 'f' ? 1.5 : 1) * (v.age < 14 ? 1.4 : 1) * (0.88 + 0.24 * G.hash(v.id))),
         povo: (G.Fac && G.Fac.ofV ? (G.Fac.ofV(v) || NONE).civ : null) || 'classico' };
       // (P9: the cup's material in the hand; the floor under the feet; the music of who plays — the instrument in the hand, or the voice —
       // and its pulse; and the room's pulse for who claps, dances or sings along with it)
       if (L.mat) o.mat = matDe(v);
-      if (L.piso && v.inside > 0) { const bb = S.buildings.get(v.inside); o.piso = bb && bb.ip ? A.PASSO[A.chaoDe(bb, plv)] || 'terra' : 'terra'; }
+      if (L.piso && v.inside > 0) { const bb = S.buildings.get(v.inside); o.piso = bb && bb.ip ? (z0 && bb.id === ear.dentro ? A.pisoEm(bb, plv, px, py) : A.PASSO[A.chaoDe(bb, plv)] || 'terra') : 'terra'; }
+      if (L.s === 'scratch' && v.inside > 0) o.s = A.ESCRITA[o.povo] || 'calamo'; // (the scribe at the page: what the people writes with)
       // (the band: each player's part — the first the tune, the second its harmony, the third the low string —, on the leader's pulse)
       if (r.g === 'tocar') { const ins = A.instrumentoDe(v); o.s = ins || 'canto'; const B = banda.get(v.inside) || [v]; o.musica = A.compasso(B[0] || v); o.banda = { n: B.length, papel: Math.max(0, B.indexOf(v)) }; }
       if (L.compasso && v.inside > 0) { const m = musicoEm(v.inside); if (m) o.ritmo = A.compasso(m); }
@@ -616,8 +809,8 @@
     // of who holds one —; one alone is himself
     for (const C of coros.values()) {
       if (C.quem.length < 2) { const e = C.quem[0]; if (!push(e.o, e.h, e.L) && e.mine) { const F = far[e.fam] || (far[e.fam] = []); F.push(e.o); } continue; }
-      const Q = C.quem.slice().sort((a, c) => a.v.id - c.v.id); const n = Q.length; let x = 0, y = 0, cups = 0; for (const e of Q) { x += e.o.x; y += e.o.y; if (G.Inv && G.Inv.held) { const c = A.coisaDe(e.v); if (c && c.kind === 'caneca') cups++; } } x /= n; y /= n;
-      const e0 = Q[0]; const sin = shut(C.b); const hv = ear.dentro && sin === ear.dentro ? A.perto(ear, x, y, 1.2) : A.hear(ear, x, y, sin, sin ? A.ROOM_R / ear.r : 1.2);
+      const Q = C.quem.slice().sort((a, c) => a.v.id - c.v.id); const n = Q.length; let x = 0, y = 0, cups = 0; const clv = A.lugarDe(Q[0].v, ear)[2]; for (const e of Q) { x += e.o.x; y += e.o.y; if (G.Inv && G.Inv.held) { const c = A.coisaDe(e.v); if (c && c.kind === 'caneca') cups++; } } x /= n; y /= n;
+      const e0 = Q[0]; const sin = shut(C.b); const hv = ouve(x, y, clv, sin, 1.2, sin ? A.ROOM_R / ear.r : 1.2);
       push({ k: 'c' + C.b + ':' + C.s, tipo: 'coro', s: C.s, g: null, ato: e0.o.ato, de: { v: e0.v.id, b: C.b }, x: r3(x), y: r3(y), q: 'curso', cada: C.s === 'torcida' ? 1.6 : 2.2, fase: 0, contato: 0, fam: 'noite', n, canecas: cups, quem: Q.map(e => e.v.id), povo: e0.o.povo, tom: 1 }, hv, { v: Math.min(0.9, 0.35 + 0.08 * n) });
     }
     // ---- the buildings at work: a room of people at their tables, a kiln or a furnace alight
@@ -634,7 +827,7 @@
       if (!L) continue;
       const o = { k: 'b' + b.id + ':' + op.def, tipo: 'predio', s: L.s, g: null, ato: null, de: { b: b.id, op: op.id }, x: r3(bx), y: r3(by), q: L.q, cada: L.cada, fase: 0, contato: 0, fam: FAM_DEF[op.def] || null, n };
       if (V) { o.fala = V.fala; o.bebado = V.bebado; o.forca = V.forca; o.povo = V.povo; o.luto = V.luto; o.festa = V.festa; }
-      const hb = A.hear(ear, bx, by, shut(b.id), L.alc); if (ear.dentro && ear.dentro === shut(b.id)) hb.sala = ear.dentro;
+      const meu = ear.dentro && ear.dentro === shut(b.id); const hb = meu && z0 ? A.porDentro(ear, R, bx, by, (In.plan(b) || NONE).entryLv || 0, L.alc) : meu ? A.hear(ear, bx, by, ear.dentro, L.alc) : deFora(bx, by, shut(b.id), L.alc); if (meu) hb.sala = ear.dentro;
       push(o, hb, L);
     }
     // ---- the room the ear is in (P9, D-782 to D-786): the fire burning in it (G.Atmos.fire: lit, never by itself), the pot on it (the
@@ -644,24 +837,46 @@
     if (!ear.ug && In && In.ready) {
       const eb = ear.dentro ? S.buildings.get(ear.dentro) : null;
       if (eb && eb.ip && In.ready(eb)) {
-        const P = In.plan(eb); const E = A.ecoDe(eb); const ex = eb.x + (eb.w || 1) / 2, ey = eb.y + (eb.h || 1) / 2;
+        const P = In.plan(eb); let ga = 0; if (z0) for (const v of dentro.get(eb.id) || NADA) { const [x, y, lv] = A.ondeDe(v); if (A.salaEm(R.M, lv, (x - eb.x) * TILE, (y - eb.y) * TILE) === R.s0) ga++; }
+        const E = z0 ? A.ecoDe(eb, R.s0, ga) : A.ecoDe(eb); const ex = eb.x + (eb.w || 1) / 2, ey = eb.y + (eb.h || 1) / 2;
         const ent = P.entrance; const porta = ent && ent.door >= 0 && In.doorState ? In.doorState(eb, ent.door) : null;
         sala = { b: eb.id, tipo: eb.type, nome: G.Village && G.Village.buildName ? G.Village.buildName(eb) : eb.type, eco: E, piso: E ? E.piso : A.chaoDe(eb, 0), telhado: A.telhadoDe(eb),
           porta: porta ? porta.state : null, fora: porta && porta.state === 'aberta' ? 0.55 : 1, chuva: 0 };
-        const fire = At && At.fire ? At.fire(eb) : null; let lar = null;
+        // (which room of a building of rooms, and how much of the street comes in — [how much, how high it goes, Hz]: under the open sky of a
+        // court nearly all; by a door of the room itself standing open; by its windows; and in a blind room, a treasury, next to nothing)
+        if (z0) { sala.sala = R.s0; sala.fn = z0.fn; if (z0.aberta) sala.telhado = null; const abre = !z0.aberta && z0.fora.some(j => { const st = In.doorState(eb, R.M.pas[j].porta); return !!st && (st.state === 'aberta' || st.state === 'arrombada'); });
+          sala.porta = abre ? 'aberta' : 'fechada'; sala.fora = abre ? 0.55 : 1; sala.rua = z0.aberta ? [0.85, 9000] : abre ? [0.5, 1500] : z0.jan ? [0.3, 650] : cega ? [0.05, 300] : [0.15, 420]; }
+        const arde = (it, x, y, fr) => { const k = A.FOGO[it.kind] || 0.6;
+          push({ k: 'f' + eb.id + ':' + it.id, tipo: 'fogo', s: 'lareira', g: null, ato: null, de: { b: eb.id }, x: r3(x), y: r3(y), q: 'leito', cada: 0.3, fase: 0, contato: 0, fam: null, forca: k, peca: it.kind, why: fr.why }, ouve(x, y, it.lv, eb.id, 0.6), { v: G.clamp(0.35 + 0.3 * k, 0.3, 0.8) }); };
+        const fire = At && At.fire ? At.fire(eb) : null; const lit = At && At.lit ? At.lit(eb) : false; let lar = null, coz = null;
         if (fire && P.items) for (const it of P.items) {
-          if (!it.fire) continue; const x = eb.x + it.x / TILE, y = eb.y + it.z / TILE; const k = A.FOGO[it.kind] || 0.6; if (!lar) lar = { x, y, it };
-          push({ k: 'f' + eb.id + ':' + it.id, tipo: 'fogo', s: 'lareira', g: null, ato: null, de: { b: eb.id }, x: r3(x), y: r3(y), q: 'leito', cada: 0.3, fase: 0, contato: 0, fam: null, forca: k, peca: it.kind, why: fire.why }, A.perto(ear, x, y, 0.6), { v: G.clamp(0.35 + 0.3 * k, 0.3, 0.8) });
+          if (!it.fire) continue; const x = eb.x + it.x / TILE, y = eb.y + it.z / TILE; if (!lar) lar = { x, y, it }; if (!coz && (P.rooms[it.room] || NONE).fn === 'cozinha') coz = { x, y, it }; arde(it, x, y, fire);
         }
+        // (the brazier of state, the long fire and the round hearth, with their own wood, while someone is up — what the light of the inside says,
+        // G.Luz3D.sources)
+        if (lit && P.items) for (const it of P.items) { const fr = A.LEITO[it.kind] && At.luzPeca && !(it.fire && fire) ? At.luzPeca(eb, it.kind) : null; if (fr) arde(it, eb.x + it.x / TILE, eb.y + it.z / TILE, fr); }
+        if (coz) lar = coz; // (the pot is on the kitchen's fire, where the plan has a kitchen: L-2351)
         const w = At && At.within ? At.within(eb) : null;
-        if (lar && w && w.cozinha) push({ k: 'n' + eb.id + ':panela', tipo: 'panela', s: 'panela', g: null, ato: null, de: { b: eb.id }, x: r3(lar.x), y: r3(lar.y), q: 'leito', cada: 0.3, fase: 0, contato: 0, fam: null, mat: w.cozinha.mat || 'barro', why: w.cozinha.why }, A.perto(ear, lar.x, lar.y, 0.5), { v: 0.4 });
+        if (lar && w && w.cozinha) push({ k: 'n' + eb.id + ':panela', tipo: 'panela', s: 'panela', g: null, ato: null, de: { b: eb.id }, x: r3(lar.x), y: r3(lar.y), q: 'leito', cada: 0.3, fase: 0, contato: 0, fam: null, mat: w.cozinha.mat || 'barro', why: w.cozinha.why }, ouve(lar.x, lar.y, lar.it.lv, eb.id, 0.5), { v: 0.4 });
         const rain = chuvaEm(ex, ey); const tel = sala.telhado;
         if (rain > 0.02 && tel) {
           // (an old roof no one cares for lets the rain in: a drip — G.Atmos.wear, the years and the care of the quarter)
           const wr = At && At.wear ? At.wear(eb) : null; const got = !!(wr && wr.ageLv >= 3 && wr.care === 0 && rain > 0.4);
           sala.chuva = rain;
           push({ k: 'c' + eb.id, tipo: 'chuva', s: 'chuvaTelhado', g: null, ato: null, de: { b: eb.id }, x: r3(ex), y: r3(ey), q: 'leito', cada: 0.3, fase: 0, contato: 0, fam: null, telhado: tel, chuva: rain, goteira: got ? 1 : 0, eco: E ? E.h : 3,
-            tempestade: S.weather && S.weather.storm > 0 ? 1 : 0, vento: r3((S.weather && S.weather.windS) || 0) }, { d: 0, gain: 1, pan: 0, muf: 0, sala: eb.id }, { v: G.clamp(0.25 + 0.6 * rain, 0, 0.85) });
+            tempestade: S.weather && S.weather.storm > 0 ? 1 : 0, vento: r3((S.weather && S.weather.windS) || 0) }, { d: 0, gain: 1, pan: 0, muf: 0, sala: eb.id }, { v: G.clamp(0.25 + 0.6 * rain, 0, 0.85) * (z0 && z0.teto === 'sobrado' ? 0.3 : 1) });
+        }
+      }
+      // what the pieces and the people of the building make beyond gestures and fires (A4, D-1115: A.PECA, A.salaDe): of the one the ear is
+      // in — and, from the street, of one of rooms close by: its court heard by the gate, past the doorway or over the wall
+      const perto = eb && R ? eb : !ear.dentro ? casaPerto(ear) : null; const Q = perto && (perto === eb ? R : A.rotas(ear, perto));
+      if (Q) {
+        const M = Q.M, P = M.P, b = perto; const som = (x, y, lv, alc) => { if (b === eb) return A.porDentro(ear, Q, x, y, lv, alc); const h = A.porDentro(ear, Q, x, y, lv, alc), h2 = A.hear(ear, x, y, b.id, alc); delete h.sala; delete h.umido; return h.gain >= h2.gain ? h : h2; };
+        const diz = (e, x, y, lv) => { const o = { k: 'z' + b.id + ':' + e.k, tipo: 'sala', g: null, ato: null, x: r3(x), y: r3(y), q: 'curso', cada: 1, fase: 0, contato: 0, fam: null }; for (const f in e) if (f !== 'v' && f !== 'alc' && f !== 'x' && f !== 'y' && f !== 'k' && f !== 'lv') o[f] = e[f]; o.de = Object.assign({ b: b.id }, e.de); push(o, som(x, y, lv, e.alc || 0.5), { v: e.v }); };
+        for (const it of P.items) { const pc = A.PECA[it.kind]; if (pc) diz(Object.assign({ k: it.id, q: 'leito', cada: 0.3, peca: it.kind }, pc), b.x + it.x / TILE, b.y + it.z / TILE, it.lv); }
+        const fns = A.salasDe(usoDe(b)); if (fns.length) {
+          const quem = (dentro.get(b.id) || NADA).map(v => { const [x, y, lv] = A.ondeDe(v); const lx = (x - b.x) * TILE, ly = (y - b.y) * TILE; return { v, x: lx, y: ly, lv, sala: A.salaEm(M, lv, lx, ly) }; });
+          const c = { b, P, M, quem, sala: Q.s0, fora: b !== eb }; for (const fn of fns) for (const e of fn(c) || NADA) { const bom = e && e.k && e.s && Number.isFinite(e.x) && Number.isFinite(e.y) && e.v > 0; if (!bom) { const n = (e && e.s) || '?'; A.salaErr[n] = (A.salaErr[n] || 0) + 1; continue; } diz(e, b.x + e.x / TILE, b.y + e.y / TILE, e.lv || 0); }
         }
       }
       // the doors someone passes (one source a door: who passes, how many), and the feet of who passes inside, on the plan's floor
@@ -671,32 +886,35 @@
         const dx = b.x + ent.x / TILE, dy = b.y + ent.z / TILE; if (Math.hypot(dx - ear.x, dy - ear.y) > A.ROOM_R) continue;
         const ps = In.passage(v); const kd = 'p' + b.id + ':' + ent.door; let D = doors.get(kd);
         if (!D) { const st = In.doorState ? In.doorState(b, ent.door) : null; D = { k: kd, tipo: 'porta', s: 'porta', g: null, ato: null, de: { b: b.id, v: v.id }, x: r3(dx), y: r3(dy), q: 'estado', cada: 0, fase: 0, contato: 0, fam: null, estado: st ? st.state : 'aberta', fica: ficaAberta(b, dentro.get(b.id)) ? 1 : 0, n: 0 };
-          doors.set(kd, D); const hd = A.hear(ear, dx, dy, ear.dentro === b.id ? b.id : 0, A.ROOM_R / ear.r); if (ear.dentro === b.id) hd.sala = b.id; push(D, hd, { v: 0.6 }); }
+          doors.set(kd, D); const meu = ear.dentro === b.id; if (meu && z0) somDaPorta(D, P, ent.door); const hd = meu && z0 ? A.porDentro(ear, R, dx, dy, ent.lv || 0, A.ROOM_R / ear.r) : meu ? A.hear(ear, dx, dy, b.id, A.ROOM_R / ear.r) : deFora(dx, dy, 0, A.ROOM_R / ear.r); if (meu) hd.sala = b.id; push(D, hd, { v: 0.6 }); }
         D.n++;
         // (the feet: on the way in the walk to the place; on the way out, the steps to the door — with the scrape of the bench one gets up
         // from, or sits down on, where the plan's place is a seat)
         const [px, py, plv] = A.ondeDe(v); const pl = In.placeOf(v); const T = G.Taverna; const keeper = T && T.keeperOf ? T.keeperOf(b) : null;
         const banco = ps.out ? (b.type === 'taverna' && keeper !== v ? 1 : 0) : (pl && pl.use === 'sentar' ? 1 : 0);
-        const hp = ear.dentro === b.id ? A.perto(ear, px, py, 0.4) : A.hear(ear, px, py, b.id, 0.4);
-        push({ k: 's' + v.id, tipo: 'passos', s: 'passo', g: null, ato: null, de: { v: v.id, b: b.id }, x: r3(px), y: r3(py), q: 'curso', cada: 0.52, fase: 0, contato: 0, fam: null, piso: A.PASSO[A.chaoDe(b, plv)] || 'terra', pass: ps.out ? 'sai' : 'entra', banco, tom: r3((v.g === 'f' ? 0.85 : 1) * (v.age < 14 ? 0.7 : 1)) }, hp, { v: 0.4 });
+        // (and the door of a room they are at, on their way through the building: its own leaf, heard where it is — A4)
+        if (z0 && ear.dentro === b.id) for (const K of R.M.pas) { if (K.porta < 0 || K.folha === 'vao' || K.porta === ent.door || K.lv !== plv) continue; const ddx = b.x + K.p[0][0] / TILE, ddy = b.y + K.p[0][1] / TILE; if (Math.hypot(ddx - px, ddy - py) * TILE > 0.9) continue; const kk = 'p' + b.id + ':' + K.porta; if (doors.has(kk)) continue;
+          const st = In.doorState(b, K.porta); const D2 = { k: kk, tipo: 'porta', s: 'porta', g: null, ato: null, de: { b: b.id, v: v.id }, x: r3(ddx), y: r3(ddy), q: 'estado', cada: 0, fase: 0, contato: 0, fam: null, estado: st ? st.state : 'fechada', fica: st && st.state !== 'fechada' ? 1 : 0, n: 1 }; doors.set(kk, D2); somDaPorta(D2, R.M.P, K.porta); push(D2, A.porDentro(ear, R, ddx, ddy, K.lv, A.ROOM_R / ear.r), { v: 0.5 }); }
+        const hp = ouve(px, py, plv, b.id, 0.4, 0.4, true);
+        push({ k: 's' + v.id, tipo: 'passos', s: 'passo', g: null, ato: null, de: { v: v.id, b: b.id }, x: r3(px), y: r3(py), q: 'curso', cada: 0.52, fase: 0, contato: 0, fam: null, piso: z0 && ear.dentro === b.id ? A.pisoEm(b, plv, px, py) : A.PASSO[A.chaoDe(b, plv)] || 'terra', pass: ps.out ? 'sai' : 'entra', banco, tom: r3((v.g === 'f' ? 0.85 : 1) * (v.age < 14 ? 0.7 : 1)) }, hp, { v: 0.4 });
       }
       // (and the body's own feet, on the floor of the room it walks in — the drawing's motion, G.Avatar.motion: the speed of the feet)
       if (sala && ear.modo === 'corpo' && S.avatar && G.Avatar && G.Avatar.motion) {
         const m = G.Avatar.motion(); const me = S.villagers.get(S.avatar.id); const eb = S.buildings.get(sala.b);
-        if (m && me && m.ground && m.speed > 0.35) push({ k: 's' + me.id, tipo: 'passos', s: 'passo', g: null, ato: null, de: { v: me.id, b: sala.b }, x: r3(ear.x), y: r3(ear.y), q: 'curso', cada: r3(G.clamp(0.72 - 0.09 * m.speed, 0.3, 0.62)), fase: 0, contato: 0, fam: null, piso: A.PASSO[A.chaoDe(eb, 0)] || 'terra', pass: null, banco: 0, tom: 1, meu: 1 }, { d: 0, gain: 1, pan: 0, muf: 0, sala: sala.b }, { v: 0.32 });
+        if (m && me && m.ground && m.speed > 0.35) push({ k: 's' + me.id, tipo: 'passos', s: 'passo', g: null, ato: null, de: { v: me.id, b: sala.b }, x: r3(ear.x), y: r3(ear.y), q: 'curso', cada: r3(G.clamp(0.72 - 0.09 * m.speed, 0.3, 0.62)), fase: 0, contato: 0, fam: null, piso: z0 ? A.pisoEm(eb, ear.lv, ear.x, ear.y) : A.PASSO[A.chaoDe(eb, ear.lv)] || 'terra', pass: null, banco: 0, tom: 1, meu: 1 }, { d: 0, gain: 1, pan: 0, muf: 0, sala: sala.b }, { v: 0.32 });
       }
     }
     // ---- the ships under way
     if (!ear.ug) for (const s of S.ships) {
       if (!s.moving) continue; const small = G.Naval && G.Naval.small && G.Naval.small(s);
       const L = { v: small ? 0.3 : 0.5, alc: small ? 0.9 : 1.4 };
-      push({ k: 'n' + s.id, tipo: 'navio', s: 'sail', g: null, ato: null, de: { navio: s.id }, x: r3(s.x), y: r3(s.y), q: 'curso', cada: small ? 2.6 : 2, fase: 0, contato: 0, fam: null }, A.hear(ear, s.x, s.y, 0, L.alc), L);
+      push({ k: 'n' + s.id, tipo: 'navio', s: 'sail', g: null, ato: null, de: { navio: s.id }, x: r3(s.x), y: r3(s.y), q: 'curso', cada: small ? 2.6 : 2, fase: 0, contato: 0, fam: null }, deFora(s.x, s.y, 0, L.alc), L);
     }
     // ---- the beasts with a voice
     if (!ear.ug) for (const a of S.animals.values()) {
       const L = A.BICHO[a.kind]; if (!L || a.dead || a.held || (L.dia && night) || (L.noite && !night)) continue;
       const dx = a.x - ear.x, dy = a.y - ear.y; if (dx * dx + dy * dy > ear.r * ear.r * 2.2) continue;
-      push({ k: 'a' + a.id, tipo: 'bicho', s: L.s, g: null, ato: null, de: { bicho: a.id }, x: r3(a.x), y: r3(a.y), q: 'acaso', cada: L.cada, fase: 0, contato: 0, fam: null, tom: L.tom || 1 }, A.hear(ear, a.x, a.y, 0, L.alc), L);
+      push({ k: 'a' + a.id, tipo: 'bicho', s: L.s, g: null, ato: null, de: { bicho: a.id }, x: r3(a.x), y: r3(a.y), q: 'acaso', cada: L.cada, fase: 0, contato: 0, fam: null, tom: L.tom || 1 }, R && a.kind === 'dog' && S.occ[(a.y | 0) * G.N + (a.x | 0)] === ear.dentro ? A.porDentro(ear, R, a.x, a.y, R.M.P.entryLv || 0, L.alc) : deFora(a.x, a.y, 0, L.alc), L); // (a dog lying in the hall, in the hall; a bird on its roof is out of doors)
     }
     // ---- a fight (the blows ring by the world's own hand; the press of many is the ear's): the nearest fighter, and how many
     const fighters = (G.War && G.War.fighters) || [];
@@ -705,7 +923,7 @@
       // (the war's list is made again every half second: who fell since is still in it, and no blow of the dead rings — the
       // nearest fighter of a fight in the second world of the proof was one killed a moment before, L-818)
       for (const v of fighters) { if (!S.villagers.has(v.id)) continue; const d = Math.hypot(v.x - ear.x, v.y - ear.y); if (d < ear.r * 1.3) { n++; if (d < bd) { bd = d; best = v; } } }
-      if (best && n > 1) push({ k: 'luta', tipo: 'luta', s: 'clang', g: null, ato: 'fight', de: { v: best.id }, x: r3(best.x), y: r3(best.y), q: 'acaso', cada: G.clamp(4 / (n + 2), 0.2, 1.2), fase: 0, contato: 0, fam: null, n }, A.hear(ear, best.x, best.y, 0, 1.3), { v: 0.6 });
+      if (best && n > 1) push({ k: 'luta', tipo: 'luta', s: 'clang', g: null, ato: 'fight', de: { v: best.id }, x: r3(best.x), y: r3(best.y), q: 'acaso', cada: G.clamp(4 / (n + 2), 0.2, 1.2), fase: 0, contato: 0, fam: null, n }, deFora(best.x, best.y, 0, 1.3), { v: 0.6 });
     }
     // (the loudest first, the same order for the same world; of the beasts, the ear keeps a few — a yard of hens is no choir)
     const order = (a, b) => b.gain - a.gain || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
@@ -725,6 +943,6 @@
     // (the ear tells apart the loudest A.VOZES; the beds of the room the ear is in — its talk, its fire, its pot, its rain — are always
     // there under them, P9)
     let told = 0; const fontes = heard.filter(o => o.q === 'leito' || ++told <= A.VOZES);
-    return { ear, n: heard.length, fontes, fundo, gente, musica: A.musicAt(ear.x, ear.y), hora: r3(S.time), noite: night, chuva: r3((S.weather && S.weather.rain) || 0), sala };
+    return { ear, n: heard.length, fontes, fundo, gente, musica: A.musicAt(ear.x, ear.y), hora: r3(S.time), noite: night, chuva: r3((S.weather && S.weather.rain) || 0), sala, conversa };
   };
 })(window.G);

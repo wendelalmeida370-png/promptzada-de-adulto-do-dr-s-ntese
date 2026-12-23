@@ -4,7 +4,7 @@
 // ============================================================
 (function (G) {
   const A = G.Audio = {};
-  let ac = null, master, sfx, amb, mus, rev, revIn, noise, ambLP, ambIn, roomIn;
+  let ac = null, master, sfx, amb, mus, rev, revIn, noise, longo, ambLP, ambIn, roomIn;
   const last = {};
   A.sfxOn = true; A.musicOn = true; A.ambOn = true;
   try { const s = JSON.parse(localStorage.getItem('gotaf-audio') || '{}'); if (s.sfx === false) A.sfxOn = false; if (s.music === false) A.musicOn = false; if (s.amb === false) A.ambOn = false; } catch (e) { }
@@ -31,6 +31,7 @@
     revIn = ac.createGain(); revIn.gain.value = 0.35; revIn.connect(rev); const rg = ac.createGain(); rg.gain.value = 0.5; rev.connect(rg); rg.connect(master);
     noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
     const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = G.VR() * 2 - 1;
+    longo = longNoise();
     startAmbience();
   };
   A.setSfx = on => { A.sfxOn = on; if (sfx) sfx.gain.setTargetAtTime(on ? 0.9 : 0, ac.currentTime, 0.05); A.save(); };
@@ -39,6 +40,13 @@
   const musLevel = () => (A.musicOn ? 0.3 * duck : 0);
   A.setMusic = on => { A.musicOn = on; if (mus) mus.gain.setTargetAtTime(musLevel(), ac.currentTime, 0.2); A.save(); };
   A.setAmb = on => { A.ambOn = on; if (amb) { amb.gain.setTargetAtTime(on ? 0.55 : 0, ac.currentTime, 0.2); ambIn.gain.setTargetAtTime(on ? 0.55 : 0, ac.currentTime, 0.2); } A.save(); };
+
+  // (the noise of a bed that lasts — the wind, the rain, a fire's breath, a fountain —: eleven seconds of it, its end melted into its start. The two
+  // of the short sounds, played round and round, came back every two seconds, and one heard them come: L-2353)
+  function longNoise() {
+    const sr = ac.sampleRate, n = Math.floor(sr * 11.3), x = Math.floor(sr * 0.3), b = ac.createBuffer(1, n, sr), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = G.VR() * 2 - 1;
+    for (let i = 0; i < x; i++) { const u = i / x; d[i] = d[i] * Math.sqrt(u) + (G.VR() * 2 - 1) * Math.sqrt(1 - u); } return b;
+  }
 
   // ---------------- primitives ----------------
   function env(g, t, a, peak, d, sustain) {
@@ -54,10 +62,13 @@
     // (a sound of the room the ear is in, sala: clean, by the room's way, and a share of it into the room's echo — P9)
     let head = sp.to === 'amb' ? (sp.sala ? ambIn : amb) : sfx;
     if (sp.pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = G.clamp(sp.pan, -1, 1); p.connect(head); head = p; }
-    if (sp.muf) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2400 - 1900 * G.clamp(sp.muf, 0, 1); f.Q.value = 0.4; f.connect(head); head = f; }
-    if (sp.sala && roomIn) { const e = ac.createGain(), w = ac.createGain(); w.gain.value = G.clamp(sp.wet === undefined ? roomMix() : sp.wet, 0, 1); e.connect(head); e.connect(w); w.connect(roomIn); head = e; }
+    if (sp.muf || sp.abafa) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = sp.abafa !== undefined ? corte(sp.abafa) : 2400 - 1900 * G.clamp(sp.muf, 0, 1); f.Q.value = 0.4; f.connect(head); head = f; }
+    if (sp.sala && roomIn) { const e = ac.createGain(), w = ac.createGain(); w.gain.value = G.clamp(sp.wet === undefined ? roomMix() * (sp.umido === undefined ? 1 : sp.umido) : sp.wet, 0, 1); e.connect(head); e.connect(w); w.connect(roomIn); head = e; }
     return head;
   }
+  // (how high a sound still goes past the doors and the walls on its way — abafa, 0 to 1: A.porDentro —: 9 kHz round a corner, 1.5 past a shut
+  // door, 450 Hz through a wall)
+  const corte = k => 9000 * Math.pow(450 / 9000, G.clamp(k, 0, 1));
   // (how much of the room's echo a sound of it sends: the room's own share, from its plan — audio-src.js A.ecoDe)
   const roomMix = () => (cena && cena.sala && cena.sala.eco ? cena.sala.eco.mix : 0.25);
   function osc(type, f, t, dur, peak, dest, f2, a) {
@@ -332,6 +343,7 @@
   // on fired tiles and on flags a hard click)
   function step(t, v, piso, w) {
     w = w || 1; const tw = t + 0.03;
+    if (piso === 'pano') { nz(t, 0.06, 0.07 * v * w, 'lowpass', 260, 0, sfx, 0, 0.01); nz(tw, 0.05, 0.02 * v * w, 'bandpass', 700, 0.8, sfx, 0, 0.01); return; } // (a mat, a carpet: the foot swallowed)
     if (piso === 'tabua') { nz(t, 0.035, 0.16 * v * w, 'bandpass', 260, 3); nz(tw, 0.03, 0.09 * v * w, 'bandpass', 620, 4); osc('sine', 120, t, 0.06, 0.12 * v * w, sfx, 80); if (G.VR() < 0.12) nz(t + 0.05, 0.22, 0.03 * v, 'bandpass', 720, 12, sfx, 560, 0.04); }
     else if (piso === 'lajota') { nz(t, 0.02, 0.12 * v * w, 'bandpass', 1900, 1.2); nz(tw, 0.025, 0.07 * v * w, 'bandpass', 1100, 1.5); osc('sine', 95, t, 0.04, 0.08 * v * w, sfx, 70); }
     else if (piso === 'laje') { nz(t, 0.015, 0.13 * v * w, 'highpass', 2600); nz(tw, 0.02, 0.07 * v * w, 'bandpass', 1500, 1.5); osc('sine', 90, t, 0.035, 0.07 * v * w, sfx, 65); }
@@ -383,6 +395,41 @@
     lareira: (t, v) => { for (let k = 0; k < 4; k++) nz(t + G.vrr(0, 0.5), G.vrr(0.004, 0.012), G.vrr(0.08, 0.2) * v, 'bandpass', G.vrr(1500, 5000), 1.5); },
     panela: (t, v) => { for (let k = 0; k < 3; k++) osc('sine', G.vrr(240, 320), t + k * 0.11, 0.05, 0.05 * v, sfx, G.vrr(520, 700)); },
     chuvaTelhado: (t, v) => { for (let k = 0; k < 8; k++) nz(t + G.vrr(0, 0.4), 0.008, 0.22 * v, 'bandpass', G.vrr(1500, 4500), 2); },
+  });
+  // ---------------- the rooms of the palace (A4, D-1116): its doors, its scribes, its herald, its courts, its instruments ----------------
+  // (a groan of a pivot: a low rub that catches and lets go, sliding — an oak leaf shod in bronze turning on its stone)
+  function geme(t, dur, peak, f0, f1) { const o = ac.createOscillator(), g = ac.createGain(), b1 = ac.createBiquadFilter(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f1, t + dur * 0.6); o.frequency.linearRampToValueAtTime(f0 * 0.9, t + dur); l.type = 'triangle'; l.frequency.value = G.vrr(11, 17); lg.gain.value = f0 * 0.09; l.connect(lg); lg.connect(o.frequency); b1.type = 'bandpass'; b1.frequency.value = f0 * 4.5; b1.Q.value = 2.2; env(g, t, dur * 0.3, peak, dur * 0.75); o.connect(b1); b1.connect(g); g.connect(out()); o.start(t); l.start(t); o.stop(t + dur * 1.1); l.stop(t + dur * 1.1); }
+  Object.assign(LIB, {
+    fonte: (t, v) => { nz(t, 0.5, 0.06 * v, 'bandpass', 1500, 0.9, sfx, 0, 0.1); for (let k = 0; k < 6; k++) { const p = G.vrr(480, 1500); osc('sine', p, t + G.vrr(0, 0.5), 0.04, 0.04 * v, sfx, p * 1.5); } },
+    // the light door of a chamber: a latch of wood, a short hinge; shut, a soft knock
+    portaLeve: (t, v) => { nz(t, 0.012, 0.12 * v, 'bandpass', 1500, 3); nz(t + 0.06, 0.26, 0.05 * v, 'bandpass', 780, 10, sfx, 980, 0.07); },
+    portaLeveFecha: (t, v) => { osc('sine', 165, t, 0.09, 0.17 * v, sfx, 95); nz(t, 0.05, 0.12 * v, 'lowpass', 1100); nz(t + 0.07, 0.01, 0.08 * v, 'bandpass', 1700, 3); },
+    // the two leaves of a hall: the bar drawn, the groan of the pivots in their stone, the weight of bronze and oak; and shut: the leaves meet, one
+    // on the other, and the bar falls in its brackets
+    portaGrande: (t, v) => { nz(t, 0.09, 0.16 * v, 'bandpass', 380, 2, sfx, 520, 0.02); osc('sine', 92, t + 0.05, 0.12, 0.2 * v, sfx, 70); geme(t + 0.16, 1.05, 0.2 * v, 74, 96); geme(t + 0.27, 0.9, 0.12 * v, 111, 128); nz(t + 0.18, 1, 0.045 * v, 'lowpass', 300, 0, sfx, 0, 0.3); },
+    portaGrandeFecha: (t, v) => { geme(t, 0.5, 0.09 * v, 88, 74); osc('sine', 68, t + 0.45, 0.5, 0.5 * v, sfx, 40, 0.004); nz(t + 0.45, 0.13, 0.3 * v, 'lowpass', 520); osc('sine', 84, t + 0.56, 0.35, 0.3 * v, sfx, 52, 0.004); nz(t + 0.56, 0.09, 0.18 * v, 'lowpass', 700); nz(t + 0.95, 0.05, 0.16 * v, 'bandpass', 420, 3); osc('sine', 130, t + 0.95, 0.12, 0.16 * v, sfx, 88); },
+    // the treasury's: the key in the wards, the bolt that slides, the iron-bound leaf, slow; and shut, the bolt home
+    portaForte: (t, v) => { LIB.fechadura(t, v); geme(t + 0.62, 0.7, 0.13 * v, 98, 82); nz(t + 0.62, 0.6, 0.03 * v, 'bandpass', 1900, 14, sfx, 1500, 0.2); },
+    portaForteFecha: (t, v) => { osc('sine', 80, t, 0.3, 0.42 * v, sfx, 46, 0.004); nz(t, 0.08, 0.26 * v, 'lowpass', 600); LIB.fechadura(t + 0.3, 0.8 * v); },
+    fechadura: (t, v) => { for (let k = 0; k < 3; k++) { nz(t + k * 0.09, 0.008, 0.12 * v, 'bandpass', G.vrr(2300, 3300), 5); osc('triangle', G.vrr(1700, 2300), t + k * 0.09, 0.03, 0.02 * v); } nz(t + 0.3, 0.11, 0.1 * v, 'bandpass', 900, 5, sfx, 1300, 0.02); osc('sine', 210, t + 0.41, 0.07, 0.2 * v, sfx, 140); nz(t + 0.41, 0.02, 0.18 * v, 'bandpass', 1300, 2); },
+    // the scribe: the reed on the papyrus (a light rasp, stroke by stroke), the stylus in the wax (dull, short), the knife on the stave, the brush on bark paper (a breath)
+    calamo: (t, v) => { let at = t; for (let k = 0; k < G.vri(3, 6); k++) { nz(at, G.vrr(0.05, 0.13), G.vrr(0.05, 0.09) * v, 'bandpass', G.vrr(3000, 4600), 1.6, sfx, G.vrr(2600, 5000), 0.012); at += G.vrr(0.11, 0.24); } },
+    estilete: (t, v) => { let at = t; for (let k = 0; k < G.vri(3, 6); k++) { nz(at, G.vrr(0.04, 0.09), G.vrr(0.06, 0.1) * v, 'bandpass', G.vrr(900, 1500), 1.4, sfx, 0, 0.01); if (G.VR() < 0.3) nz(at, 0.006, 0.08 * v, 'bandpass', 2300, 3); at += G.vrr(0.1, 0.2); } },
+    faca: (t, v) => { let at = t; for (let k = 0; k < G.vri(2, 4); k++) { nz(at, G.vrr(0.08, 0.16), 0.09 * v, 'bandpass', G.vrr(1300, 2100), 2.4, sfx, G.vrr(900, 1300), 0.02); nz(at + 0.17, 0.006, 0.09 * v, 'bandpass', 2600, 3); at += G.vrr(0.28, 0.45); } },
+    pincel: (t, v) => { let at = t; for (let k = 0; k < G.vri(2, 4); k++) { nz(at, G.vrr(0.12, 0.25), 0.05 * v, 'bandpass', G.vrr(1500, 2300), 0.8, sfx, 0, 0.05); at += G.vrr(0.3, 0.5); } },
+    // the herald's staff on the floor, three times: a shod staff on stone, on boards, on earth
+    bastao: (t, v, o) => { const p = (o && o.piso) || 'laje'; for (let k = 0; k < 3; k++) { const at = t + k * 0.62; if (p === 'tabua') { osc('sine', 96, at, 0.26, 0.5 * v, sfx, 58, 0.003); nz(at, 0.05, 0.24 * v, 'bandpass', 420, 2); } else if (p === 'terra' || p === 'pano') { osc('sine', 74, at, 0.16, 0.42 * v, sfx, 46, 0.004); nz(at, 0.05, 0.2 * v, 'lowpass', 420); } else { osc('sine', 128, at, 0.1, 0.34 * v, sfx, 84, 0.003); nz(at, 0.016, 0.42 * v, 'bandpass', 1450, 1.2); osc('triangle', 910, at, 0.09, 0.05 * v); } } },
+    // the double pipe of the Greeks and the Romans: two reeds blown together, the tune and the note held under it
+    aulos: (t, v, o) => { const f = (o && o.nota) || 293.66, d = (o && o.dur) || 0.6; for (const [k, a, c] of [[1, 0.055, 6], [0.5, 0.03, -7]]) { const q = ac.createOscillator(), b1 = ac.createBiquadFilter(), g = ac.createGain(); q.type = 'square'; q.frequency.setValueAtTime(f * k * 0.985, t); q.frequency.linearRampToValueAtTime(f * k, t + 0.05); q.detune.value = c; b1.type = 'bandpass'; b1.frequency.value = Math.min(3200, f * k * 3.2); b1.Q.value = 0.9; env(g, t, 0.045, a * 1.5 * v, d); q.connect(b1); b1.connect(g); g.connect(out()); q.start(t); q.stop(t + d + 0.12); } nz(t, d * 0.8, 0.008 * v, 'bandpass', 2600, 1.2, sfx, 0, 0.04); },
+    // the harp of the Nile: long gut strings on a skin belly, round and soft
+    harpa: (t, v, o) => { const f = (o && o.nota) || 246.94; pluckStr(f, t, 0.24 * v, Math.min(2600, (o && o.brilho) || 2600)); osc('sine', f, t, 0.9, 0.05 * v, sfx, 0, 0.006); },
+    // the sistrum: the loose rods of bronze shaken twice
+    sistro: (t, v) => { for (const [d, a] of [[0, 1], [0.11, 0.7]]) for (let k = 0; k < 5; k++) { const at = t + d + G.vrr(0, 0.035); nz(at, G.vrr(0.03, 0.07), 0.05 * a * v, 'bandpass', G.vrr(5200, 8800), 6); osc('triangle', G.vrr(4200, 6800), at, 0.05, 0.007 * a * v); } },
+    // the conch: a long call that climbs into its note, breath in it
+    concha: (t, v) => { const f = 233; for (const [k, a] of [[1, 0.16], [2, 0.07], [3, 0.03]]) { const q = ac.createOscillator(), g = ac.createGain(); q.type = 'sine'; q.frequency.setValueAtTime(f * k * 0.8, t); q.frequency.exponentialRampToValueAtTime(f * k, t + 0.28); q.frequency.setValueAtTime(f * k, t + 1.7); q.frequency.exponentialRampToValueAtTime(f * k * 0.93, t + 2.2); env(g, t, 0.22, a * v, 2); q.connect(g); g.connect(out()); q.start(t); q.stop(t + 2.4); } nz(t, 1.9, 0.03 * v, 'bandpass', 720, 1.2, sfx, 0, 0.2); },
+    // the upright drum of the lake: the skin's deep middle; and struck for the hours, a slow call of five
+    huehuetl: (t, v, o) => { const f = !o || o.forte ? 88 : 148; osc('sine', f, t, 0.55, 0.42 * v, sfx, f * 0.66, 0.004); osc('sine', f * 1.6, t, 0.14, 0.1 * v, sfx, f * 1.2); nz(t, 0.03, 0.14 * v, 'lowpass', 900); },
+    horas: (t, v) => { for (let k = 0; k < 5; k++) LIB.huehuetl(t + k * 0.72, v * (k ? 0.8 : 1), { forte: 1 }); },
   });
   // ---------------- the tavern's fourth wave (T8, D-890 to D-899): the context, the drink, the trades, the games ----------------
   // (a heavy thing falling on a floor: on boards the floor booms, on earth it flops, on flags it slaps)
@@ -585,7 +632,7 @@
   const GAP = { chop: 0.07, hammer: 0.06, mine: 0.07, hit: 0.05, hover: 0.04, swish: 0.08, horn: 1.2, fire: 0.3, gore: 0.12, clang: 0.06, scream: 0.4, caw: 0.6, drum: 1.4, bark: 0.35, cluck: 0.5, rooster: 3, flap: 0.5, gull: 2, owl: 4, frog: 0.8, trill: 1, cuckoo: 3, wave: 1.5, bees: 1.6, monkey: 2.5,
     voz: 0.16, hey: 0.5, pregao: 1.2, cheer: 0.5, murmur: 0.45, chant: 0.7, hum: 1.2, lute: 0.16, anvil: 0.14, clap: 0.08, sail: 1, fornalha: 0.6, baa: 1.2, moo: 2.5, oink: 1, neigh: 3, meow: 3, coo: 1.5, gobble: 1.5, scythe: 0.2, hoe: 0.2, loom: 0.2,
     // (P9: the room's — a few at once of the many at the tables, never a machine-gun of one)
-    vozBebado: 0.3, riso: 0.35, brinde: 0.2, gole: 0.12, verter: 0.4, ossos: 0.5, pano: 0.4, canecas: 0.4, gorjeta: 0.3, expulsa: 1, fechar: 1, ronco: 1, passo: 0.06, banco: 0.12, porta: 0.3, portaFecha: 0.3, lareira: 0.3, panela: 0.3, chuvaTelhado: 0.3 };
+    vozBebado: 0.3, riso: 0.35, brinde: 0.2, gole: 0.12, verter: 0.4, ossos: 0.5, pano: 0.4, canecas: 0.4, gorjeta: 0.3, expulsa: 1, fechar: 1, ronco: 1, fonte: 0.4, portaLeve: 0.3, portaLeveFecha: 0.3, portaGrande: 0.6, portaGrandeFecha: 0.6, portaForte: 0.8, portaForteFecha: 0.8, fechadura: 0.5, calamo: 0.4, estilete: 0.4, faca: 0.5, pincel: 0.5, bastao: 1.5, aulos: 0.05, harpa: 0.03, sistro: 0.08, concha: 2, huehuetl: 0.05, horas: 3, passo: 0.06, banco: 0.12, porta: 0.3, portaFecha: 0.3, lareira: 0.3, panela: 0.3, chuvaTelhado: 0.3 };
   // one sound of the library, now: sp — its way out (pan: the side; muf: the walls between; to: 'amb' for a sound of the
   // place, which the ambience's switch rules; o: what the source gives it)
   function emit(name, vol, sp) {
@@ -593,7 +640,7 @@
     const now = ac.currentTime;
     if (last[name] && now - last[name] < (GAP[name] || 0.02)) return false;
     last[name] = now;
-    bus = sp && (sp.pan || sp.muf || sp.to === 'amb' || sp.sala) ? way(sp) : null;
+    bus = sp && (sp.pan || sp.muf || sp.abafa || sp.to === 'amb' || sp.sala) ? way(sp) : null;
     try { fn(now + 0.01, vol === undefined ? 1 : vol, (sp && sp.o) || NONE); } catch (e) { } finally { bus = null; }
     return true;
   }
@@ -604,11 +651,12 @@
   // the ear of now: the body's, where the god lives one (it hears from where the body stands, turned as the eye is — the
   // camera's heading —, shut in what the body is shut in); else the god's, at the middle of the screen, its right side the
   // screen's, hearing as far as the screen shows and less from high above. A.ouvido, when set, is the ear (the proofs')
+  const andar = v => { const h = v.inside > 0 && G.Avatar && G.Avatar.indoors ? G.Avatar.indoors() : null; return h && h.b && h.b.id === v.inside && Number.isInteger(h.lv) ? h.lv : 0; }; // (the storey of its building the body is on: A4)
   A.ear = function () {
     if (A.ouvido) return A.ouvido;
     const S = G.S; const R = G.Render; if (!S || !A.earOf) return null;
     const body = G.Modes && !G.Modes.god() && S.avatar ? S.villagers.get(S.avatar.id) : null;
-    if (body) return A.earOf({ x: body.x, y: body.y, yaw: G.Cam3D ? G.Cam3D.yaw : NaN, inside: body.inside, ug: body.ug, modo: 'corpo' });
+    if (body) return A.earOf({ x: body.x, y: body.y, yaw: G.Cam3D ? G.Cam3D.yaw : NaN, inside: body.inside, lv: andar(body), ug: body.ug, modo: 'corpo' });
     if (!R || !(R.VW > 0) || !(R.VH > 0)) return null;
     const c = R.screenToTile(R.VW / 2, R.VH / 2);
     const o = R.proj(c[0], c[1], 0), ax = R.proj(c[0] + 1, c[1], 0), ay = R.proj(c[0], c[1] + 1, 0);
@@ -622,10 +670,12 @@
     let ear = A.ouvido || earNow || A.ear(); if (!ear) return; // (the frame's ear: a battle rings many blows a step)
     if (important) ear = Object.assign({}, ear, { k: 1 });
     const W = G.W; const bid = W.inb(Math.floor(x), Math.floor(y)) ? G.S.occ[W.idx(Math.floor(x), Math.floor(y))] : 0;
-    const h = A.hear(ear, x, y, bid ? A.fechado(bid) : 0, 1.25);
+    // (in a building of rooms the ear is in, by the doors, room by room, and into the room's echo: A4)
+    const R = bid && bid === ear.dentro ? A.rotas(ear) : null, dentro = R && !R.unica;
+    const h = dentro ? A.porDentro(ear, R, x, y, ear.lv || 0, 1.25) : A.hear(ear, x, y, bid ? A.fechado(bid) : 0, 1.25);
     const v = important ? Math.max(h.gain, 0.35) : h.gain;
     if (v < 0.04) return;
-    A.play(name, v * (vol || 1), { pan: h.pan, muf: h.muf });
+    A.play(name, v * (vol || 1), dentro ? { pan: h.pan, muf: h.muf, abafa: h.abafa, umido: h.umido, sala: bid } : { pan: h.pan, muf: h.muf, abafa: h.abafa });
   };
   A.meteorFall = function (dur) {
     if (!ac || !A.sfxOn || ac.state !== 'running') return;
@@ -646,10 +696,10 @@
   // what the ear has around it is what you hear: the land (here), the people and the works (the scene, audio-src.js)
   const scape = A.scape = { sea: 0, river: 0, forest: 0, town: 0, snow: 0, desert: 0, swamp: 0, people: 0, fight: 0, sell: 0, zoomF: 1, falls: 0, alt: 0, fires: 0 };
   function loopNoise(filtType, f, q, gain) {
-    const s = ac.createBufferSource(); s.buffer = noise; s.loop = true;
+    const s = ac.createBufferSource(); s.buffer = longo; s.loop = true;
     const fl = ac.createBiquadFilter(); fl.type = filtType; fl.frequency.value = f; if (q) fl.Q.value = q;
     const g = ac.createGain(); g.gain.value = gain;
-    s.connect(fl); fl.connect(g); g.connect(amb); s.start();
+    s.connect(fl); fl.connect(g); g.connect(amb); s.start(0, G.VR() * 9);
     return { s, fl, g };
   }
   function startAmbience() {
@@ -696,20 +746,29 @@
   G.worldHooks.push(() => { cena = null; A.cena = null; earNow = null; rung.clear(); bedMix = null; bedAt = 0; scapeT = 0; A.musNow = null; });
   A.tocou = []; // (what the place rang, and of whom — kept while A.gravar is on: the proofs')
   // (what a source gives its sound: the voice's pitch and tongue, the cup's material, the floor, the drink — P9)
-  const giveOf = f => ({ tom: f.tom, notas: f.notas || null, povo: f.povo || null, mat: f.mat || null, piso: f.piso || null, bebado: f.bebado || f.ebrio || 0, n: f.n || 0, canecas: f.canecas || 0, ferve: f.ferve || 0 });
+  const giveOf = f => ({ tom: f.tom, notas: f.notas || null, povo: f.povo || null, mat: f.mat || null, piso: f.piso || null, bebado: f.bebado || f.ebrio || 0, n: f.n || 0, canecas: f.canecas || 0, ferve: f.ferve || 0, forca: f.forca || 0 });
   // (as: another sound of the same source — the door that shuts behind the one it swung for, the bench under who sits down)
   // (extra: what the player's own memory adds — the blows on a door so far, T8)
   function ring(f, vol, far, peso, as, extra) {
     const s = as || f.s;
-    if (!emit(s, vol, { pan: f.pan, muf: far ? Math.max(0.7, f.muf || 0) : f.muf, to: 'amb', sala: far ? 0 : f.sala || 0, o: extra ? Object.assign(giveOf(f), extra) : giveOf(f) })) return;
+    if (!emit(s, vol, { pan: f.pan, muf: far ? Math.max(0.7, f.muf || 0) : f.muf, abafa: far ? undefined : f.abafa, umido: f.umido, to: 'amb', sala: far ? 0 : f.sala || 0, o: extra ? Object.assign(giveOf(f), extra) : giveOf(f) })) return;
     note(s, f, vol, far, peso);
   }
   function note(s, f, vol, far, peso) {
     if (A.gravar) { A.tocou.push({ t: ac.currentTime, s, k: f.k, de: f.de, gain: vol, pan: f.pan, muf: f.muf, longe: far ? 1 : 0, peso: far ? peso : 0, sala: f.sala || 0 }); if (A.tocou.length > 600) A.tocou.splice(0, 200); }
   }
+  // a leaf of a door that turns before the eye (the 3D's hinge: Build3D), or is locked (the hand's): heard where it is — by its make, its side, the
+  // walls and the doors between —, in the echo of the room the ear is in. ONE sound of one leaf: the source of who passes through it and the
+  // hinge that turns for them are the same door (it rang twice, dry and from nowhere: L-2352)
+  const bateu = new Map(); G.worldHooks.push(() => bateu.clear());
+  function bate(k, abre) { const t = ac.currentTime, key = k + (abre ? 'a' : 'f'), l = bateu.get(key); if (l !== undefined && t - l < 0.9) return false; bateu.set(key, t); if (bateu.size > 60) bateu.delete(bateu.keys().next().value); return true; }
+  A.porta = function (b, id, como) {
+    if (!ac || A.mute || ac.state !== 'running' || !A.somDePorta) return; const ear = A.ouvido || earNow || A.ear(); if (!ear) return;
+    const f = A.somDePorta(ear, b, id, como); if (!f || !(f.gain > 0.03)) return; if (como !== 'tranca' && !bate(f.k, como === 'abre')) return; if (A.ambOn) ring(f, f.gain);
+  };
   // (the voices of the room the talk's bed already has: the near table told apart, the rest in the bed — D-780)
   const VOZ = { voz: 1, vozBebado: 1 };
-  const inBed = f => f.sala && VOZ[f.s] && f.d * 4 > 3 && walla && walla.sala === f.sala && walla.on;
+  const inBed = f => f.sala && f.via === undefined && walla && walla.via === undefined && VOZ[f.s] && f.d * 4 > 3 && walla && walla.sala === f.sala && walla.on;
   const LOOK = 0.25; // (seconds between two looks at the scene)
   function place(t, dtLook) {
     const c = cena; if (!c) return; stamp++;
@@ -722,7 +781,7 @@
       // claps, dances or sings to a music heard here goes on its pulse)
       if (f.q === 'leito' || f.musica || (f.ritmo && musics.has('v' + f.ritmo.de))) continue;
       if (f.q === 'estado') { // (a door someone passes: it swings open for them — unless it stands open by its rule —, and shuts after)
-        const st0 = rung.get(f.k); if (!st0) { rung.set(f.k, { f, seen: stamp }); if (!f.fica) ring(f, f.gain, false, 0, 'porta'); } else { st0.f = f; st0.seen = stamp; }
+        const st0 = rung.get(f.k); if (!st0) { rung.set(f.k, { f, seen: stamp }); if (!f.fica && bate(f.k, true)) ring(f, f.gain, false, 0, f.fecha ? f.s : 'porta'); } else { st0.f = f; st0.seen = stamp; }
         continue;
       }
       let st = rung.get(f.k);
@@ -748,7 +807,7 @@
     for (const [k, st] of rung) {
       if (st.seen === stamp) continue; if (stamp - st.seen === 1 && reached(st)) ring(st.f, st.f.gain);
       // (the door shut after the last one through; the bench under the one come to the seat)
-      if (st.f.q === 'estado') { if (!st.f.fica) ring(st.f, st.f.gain, false, 0, 'portaFecha'); rung.delete(k); continue; }
+      if (st.f.q === 'estado') { if (!st.f.fica && bate(k, false)) ring(st.f, st.f.gain, false, 0, st.f.fecha || 'portaFecha'); rung.delete(k); continue; }
       if (st.f.tipo === 'passos' && stamp - st.seen === 1 && st.f.pass === 'entra' && st.f.banco) ring(st.f, st.f.gain, false, 0, 'banco');
       // (the sound of an act's end, the act over: the arm slammed on the table, the match's last cup put down — T8)
       if (st.f.fim && stamp - st.seen === 1) ring(st.f, st.f.gain, false, 0, st.f.fim);
@@ -771,24 +830,25 @@
   // the boards — each by its source's side and walls, and into the room's own echo. Nothing here reads the world: only the scene
   // (a way kept for a sound that lasts: its side, its walls — the street's muffle —, and the way into the room and its echo, by where
   // the ear is)
+  let fundoSala = 1;
   function bedWay() {
     const inG = ac.createGain(); inG.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 18000; lp.Q.value = 0.5;
     const pn = ac.createStereoPanner ? ac.createStereoPanner() : null; const toOut = ac.createGain(), toIn = ac.createGain(), toRoom = ac.createGain(); toIn.gain.value = 0; toRoom.gain.value = 0;
     inG.connect(lp); const last = pn ? pn : lp; if (pn) lp.connect(pn); last.connect(toOut); last.connect(toIn); lp.connect(toRoom); toOut.connect(amb); toIn.connect(ambIn); toRoom.connect(roomIn);
     return { inG, set(f, t, g) {
-      const inR = !!(f && f.sala); inG.gain.setTargetAtTime(f ? g : 0, t, 0.35);
-      if (!f) return; if (pn) pn.pan.setTargetAtTime(G.clamp(f.pan || 0, -1, 1), t, 0.15); lp.frequency.setTargetAtTime(f.muf ? 520 : 18000, t, 0.2);
-      toOut.gain.setTargetAtTime(inR ? 0 : 1, t, 0.15); toIn.gain.setTargetAtTime(inR ? 1 : 0, t, 0.15); toRoom.gain.setTargetAtTime(inR ? roomMix() : 0, t, 0.15);
+      const inR = !!(f && f.sala); inG.gain.setTargetAtTime(f ? g * fundoSala : 0, t, 0.35);
+      if (!f) return; if (pn) pn.pan.setTargetAtTime(G.clamp(f.pan || 0, -1, 1), t, 0.15); lp.frequency.setTargetAtTime(f.abafa !== undefined ? corte(f.abafa) : f.muf ? 520 : 18000, t, 0.2);
+      toOut.gain.setTargetAtTime(inR ? 0 : 1, t, 0.15); toIn.gain.setTargetAtTime(inR ? 1 : 0, t, 0.15); toRoom.gain.setTargetAtTime(inR ? roomMix() * (f.umido === undefined ? 1 : f.umido) : 0, t, 0.15);
     } };
   }
-  const loopN = (filt, f, q, g, dest) => { const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; const fl = ac.createBiquadFilter(); fl.type = filt; fl.frequency.value = f; if (q) fl.Q.value = q; const gg = ac.createGain(); gg.gain.value = g; s.connect(fl); fl.connect(gg); gg.connect(dest); s.start(0, G.VR() * 1.5); return { fl, g: gg }; };
+  const loopN = (filt, f, q, g, dest) => { const s = ac.createBufferSource(); s.buffer = longo; s.loop = true; const fl = ac.createBiquadFilter(); fl.type = filt; fl.frequency.value = f; if (q) fl.Q.value = q; const gg = ac.createGain(); gg.gain.value = g; s.connect(fl); fl.connect(gg); gg.connect(dest); s.start(0, G.VR() * 9); return { fl, g: gg }; };
   // (the loudest source of a kind in the scene)
   const top = (c, pred) => { let b = null; for (const f of c.fontes) if (pred(f) && (!b || f.gain > b.gain)) b = f; return b; };
   // ---- the room's echo: made from its plan (A.ecoDe: the floor, the walls, the roof, the height, the people), two of them to pass from
   // one room to the next without a cut; the echo of each room made once and kept
   let room = null; const irs = new Map();
   function irOf(E) {
-    let b = irs.get(E.sig); if (b) return b;
+    let b = irs.get(E.sig); if (b) return b; if (E.dim) { b = irSala(E); irs.set(E.sig, b); if (irs.size > 8) irs.delete(irs.keys().next().value); return b; }
     const sr = ac.sampleRate, len = Math.max(2, Math.floor(sr * Math.min(2.4, E.rt * 1.2 + 0.05))), pre = Math.floor(E.pre * sr); b = ac.createBuffer(2, len, sr);
     const dk = Math.exp(-6.9 / (E.rt * sr)); // (−60 dB at the room's rt)
     const side = Math.sqrt(E.m2 || 30); const taps = [E.h * 2, side, side * 1.4, E.h * 2 + side * 0.6]; // (the first reflections: the floor and the roof, the walls about)
@@ -800,12 +860,38 @@
     irs.set(E.sig, b); if (irs.size > 8) irs.delete(irs.keys().next().value);
     return b;
   }
+  // the echo of ONE ROOM of a building of rooms (A4, D-1110): the first reflections where its walls are — the images of a voice in a box of its
+  // width, its length and its height (the near wall first, the far one after: a long hall and a square one answer apart) —, scattered
+  // where columns stand; then, once they are too many to tell apart (the root of the volume, ms), the tail: noise, as dense as a tail is (a
+  // thin one rings like a pipe), its high end dying first, its low end cut (a boom is no majesty). Its whole energy is one: the share is
+  // the scene's (E.mix). A court has the reflections of its walls, of one and two bounces, and no ceiling: nothing after
+  const BATE = { madeira: 0.86, barro: 0.88, pedra: 0.94 };
+  function irSala(E) {
+    const sr = ac.sampleRate, W = Math.max(2, E.dim[0]), D = Math.max(2, E.dim[1]), H = E.h, court = !!E.aberto; const len = Math.max(64, Math.floor(sr * (court ? 0.05 + 2.6 * D / 343 : Math.min(2.6, E.rt * 1.15 + 0.06)))); const b = ac.createBuffer(2, len, sr);
+    const ch = [b.getChannelData(0), b.getChannelData(1)]; const beta = BATE[E.parede] || 0.92, teto = E.telhado === 'palha' ? 0.6 : 0.85, chao = E.piso === 'terra' ? 0.7 : E.piso === 'tabuado' ? 0.85 : 0.95;
+    // (the ear a little off the middle, the voice two metres before it)
+    const ex = W * 0.46, ey = D * 0.4, eh = 1.6, sx = W * 0.55, sy = Math.min(D * 0.9, ey + 2), sh = 1.55, d0 = Math.hypot(sx - ex, sy - ey);
+    const N = 2; for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) for (let k = court ? 0 : -1; k <= (court ? 0 : 1); k++) { const n = Math.abs(i) + Math.abs(j) + Math.abs(k); if (!n || n > 3) continue;
+      const X = i % 2 ? 2 * Math.ceil(i / 2) * W - sx : i * W + sx, Y = j % 2 ? 2 * Math.ceil(j / 2) * D - sy : j * D + sy, Z = k === 0 ? sh : k > 0 ? 2 * H - sh : -sh; const dx = X - ex, dy = Y - ey, dd = Math.hypot(dx, dy, Z - eh); if (k < 0 && !i && !j) continue;
+      const at = (dd - d0) / 343, a = d0 / dd * Math.pow(beta, Math.abs(i) + Math.abs(j)) * (k > 0 ? teto : k < 0 ? chao : 1) * (E.col ? 0.75 : 1); const lado = dx / dd; const m = E.col ? 4 : 1; // (scattered by the columns: each in a few smaller ones)
+      for (let q = 0; q < m; q++) { const t0 = at + (q ? G.VR() * 0.012 : 0); for (let c = 0; c < 2; c++) { const s1 = c ? 1 : -1; const i0 = Math.floor((t0 + 0.00032 * (1 - s1 * lado)) * sr); const g = a / Math.sqrt(m) * (1 + 0.45 * s1 * lado) ; const w = Math.max(2, Math.floor(sr * (0.00006 + 0.000035 * n))); for (let u = 0; u < w && i0 + u < len; u++) if (i0 + u >= 0) ch[c][i0 + u] += g / Math.sqrt(w); } } }
+    if (!court) {
+      let e1 = 0; for (const d of ch) for (let i = 0; i < len; i++) e1 += d[i] * d[i]; e1 /= 2; const t1 = G.clamp(Math.sqrt(E.vol) / 1000, 0.006, 0.045), on = Math.floor(t1 * sr);
+      const cauda = [new Float32Array(len), new Float32Array(len)]; let e2 = 0;
+      for (const d of cauda) { let l1 = 0, l2 = 0, h1 = 0; const a1 = 1 - Math.exp(-2 * Math.PI * 900 / sr), a2 = 1 - Math.exp(-2 * Math.PI * Math.min(E.tom, 7000) / sr), ah = 1 - Math.exp(-2 * Math.PI * 130 / sr); const k1 = Math.exp(-6.9 / (E.rt * 1.05 * sr)), k2 = Math.exp(-6.9 / (E.rt * 0.62 * sr)); let g1 = 1, g2 = 1;
+        for (let i = 0; i < len; i++) { const x = G.VR() * 2 - 1; l2 += a2 * (x - l2); l1 += a1 * (l2 - l1); const y = l1 * 1.35 * g1 + (l2 - l1) * g2; g1 *= k1; g2 *= k2; h1 += ah * (y - h1); const u = i < on ? i / on : 1; const v = (y - h1) * u * u * Math.min(1, (len - i) / (0.03 * sr)); d[i] = v; e2 += v * v; } }
+      e2 /= 2; const quer = 1 - Math.min(0.45, 0.35 * d0 * d0 / Math.max(4, W * 0.5)), kc = Math.sqrt(quer / Math.max(1e-9, e2)), kt = Math.sqrt((1 - quer) / Math.max(1e-9, e1));
+      ch.forEach((d, c) => { for (let i = 0; i < len; i++) d[i] = d[i] * kt + cauda[c][i] * kc; });
+    }
+    return b;
+  }
+  A.ecoIR = (E, ctx) => { const keep = ac; ac = ctx || ac; const b = E.dim ? irSala(E) : irOf(E); ac = keep; return b; }; // (for the proofs: the echo itself, measured)
   function roomTick(t, c) {
     if (!room) { const mk = () => { const cv = ac.createConvolver(), g = ac.createGain(); g.gain.value = 0; roomIn.connect(cv); cv.connect(g); g.connect(master); return { cv, g }; }; room = { slots: [mk(), mk()], cur: 0, sig: '' }; }
     const E = c && c.sala && c.sala.eco; const sig = E ? E.sig : '';
     if (sig === room.sig) return; room.sig = sig;
     room.slots[room.cur].g.gain.setTargetAtTime(0, t, 0.3);
-    if (E) { room.cur = 1 - room.cur; const s1 = room.slots[room.cur]; s1.cv.buffer = irOf(E); s1.g.gain.setTargetAtTime(0.85, t + 0.03, 0.3); }
+    if (E) { room.cur = 1 - room.cur; const s1 = room.slots[room.cur]; const ir = irOf(E); s1.cv.normalize = !E.dim; s1.cv.buffer = ir; s1.g.gain.setTargetAtTime(0.85, t + 0.03, 0.3); }
   }
   // ---- the talk of a room (D-780): voices with no words, one for each who talks there now up to six told apart, the hum of a crowd
   // past them; in the timbre of the room's people, the drink louder and looser — and the laugh of who drank, in the talk itself
@@ -825,7 +911,7 @@
   function wallaTick(t, c, live) {
     const f = live ? top(c, x => x.s === 'murmur') : null; if (!f && !walla) return; if (!walla) wallaMake();
     // (a feast fills the hall louder and laughs more; mourners in the room hush the talk and stop the laughter — T8, D-890, D-892)
-    const W = walla; W.on = !!f; W.sala = f ? f.sala || 0 : 0; const fz = f && f.festa ? 1.3 : 1, lt = f ? 1 - 0.6 * Math.min(1, f.luto || 0) : 1; W.B.set(f, t, f ? f.gain * 2.2 * fz * lt : 0); if (!f) { for (const V of W.vs) V.vg.gain.setTargetAtTime(0, t, 0.2); W.crowd.g.gain.setTargetAtTime(0, t, 0.4); return; }
+    const W = walla; W.on = !!f; W.sala = f ? f.sala || 0 : 0; W.via = f ? f.via : undefined; const fz = f && f.festa ? 1.3 : 1, lt = f ? 1 - 0.6 * Math.min(1, f.luto || 0) : 1; W.B.set(f, t, f ? f.gain * 2.2 * fz * lt : 0); if (!f) { for (const V of W.vs) V.vg.gain.setTargetAtTime(0, t, 0.2); W.crowd.g.gain.setTargetAtTime(0, t, 0.4); return; }
     const L = lingua(f), beb = f.bebado || 0, act = Math.min(W6, f.fala || 0);
     for (let k = 0; k < W6; k++) {
       const V = W.vs[k]; if (k >= act) { V.vg.gain.setTargetAtTime(0, t, 0.2); continue; } if (t < V.next) continue;
@@ -854,6 +940,17 @@
     if (t >= F.burst) { F.burst = t + G.vrr(1.5, 6) / k; const n = G.vri(4, 9); for (let j = 0; j < n; j++) nz(t + j * G.vrr(0.008, 0.02), 0.006, G.vrr(0.12, 0.3), 'bandpass', G.vrr(2200, 6500), 2, F.B.inG); }
     if (t >= F.stir) { if (F.stir) { osc('sine', 85, t, 0.25, 0.35, F.B.inG, 50); nz(t, 0.5, 0.12, 'bandpass', 500, 1, F.B.inG, 1400, 0.1); } F.stir = t + G.vrr(10, 26); }
     if (t - F.rec >= 1) { F.rec = t; note('lareira', f, f.gain); }
+  }
+  // ---- the fountain of a court (A4, D-1116): the thin water that runs from the spout and the drops that fall in the basin — the water of the
+  // rivers' own band, lighter —, near and clear in the court, and through the portal, dull, from the hall
+  let fonte = null;
+  function fonteTick(t, c, live) {
+    const f = live ? top(c, x => x.s === 'fonte') : null; if (!f && !fonte) return;
+    if (!fonte) { const B = bedWay(); fonte = { B, fio: loopN('bandpass', 1500, 0.9, 0.11, B.inG), alto: loopN('highpass', 4200, 0, 0.018, B.inG), next: 0, mexe: 0, rec: 0 }; }
+    const F = fonte; F.B.set(f, t, f ? f.gain : 0); if (!f) return;
+    if (t >= F.mexe) { F.mexe = t + G.vrr(0.15, 0.6); F.fio.fl.frequency.setTargetAtTime(G.vrr(1100, 2000), t, 0.2); F.fio.g.gain.setTargetAtTime(G.vrr(0.08, 0.13), t, 0.2); }
+    while (F.next < t + 0.06) { const at = Math.max(t, F.next), p = G.vrr(480, 1500); osc('sine', p, at, G.vrr(0.02, 0.06), G.vrr(0.012, 0.05), F.B.inG, p * G.vrr(1.25, 1.9), 0.003); F.next = at + G.vrr(0.015, 0.11); }
+    if (t - F.rec >= 1) { F.rec = t; note('fonte', f, f.gain); }
   }
   // ---- the pot on the fire (D-782): the cooking the scene says — the bubbles, the simmer
   let panela = null;
@@ -907,6 +1004,15 @@
     // (the world's own music bows while a musician is heard here)
     const d0 = duck; duck = musics.size ? 0.2 : 1; if (d0 !== duck && mus) mus.gain.setTargetAtTime(musLevel(), t, 0.8);
   }
+  // (the instruments of the courts, each by its own hand on the pulse: the pipe holds the tune, the harp lets it fall in open chords, the sistrum
+  // and the upright drum mark it — A4)
+  const TOCA = {
+    aulos: (t, v, q) => q.on && (LIB.aulos(t, v, { nota: q.nota, dur: q.per * (q.a >= 1 ? 1.5 : 0.95) }), true),
+    harpa: (t, v, q) => { if (!q.on) return false; LIB.harpa(t, v * (q.a >= 1 ? 1 : 0.7), { nota: q.nota, brilho: q.brilho }); if (q.a >= 1) for (let k = 0; k < 2; k++) LIB.harpa(t + 0.09 * (k + 1), v * 0.55, { nota: q.notas[Math.min(q.notas.length - 1, k * 2)], brilho: q.brilho }); return true; },
+    sistro: (t, v, q) => q.a > 0 && (LIB.sistro(t, v * (q.a >= 1 ? 1 : 0.6)), true),
+    concha: (t, v, q) => q.a >= 1 && q.vez % 16 === 0 && (LIB.concha(t, v * 0.6), true),
+    huehuetl: (t, v, q) => (q.a >= 0.5 || G.VR() < 0.2) && (LIB.huehuetl(t, v * (q.a >= 0.5 ? 1 : 0.5), { forte: q.a >= 1 }), true),
+  };
   function pulse(M, at, c, per) {
     const C = M.C; const N = C.notas || PENTA; const top = N.length - 1; const cyc = C.ciclo || [1, 0, 0.5, 0]; const a = cyc[M.pulse % cyc.length]; const len = cyc.length;
     const deg = Math.max(1, Math.round(N.length / 3)); // (the ladder's degrees in one octave)
@@ -921,9 +1027,10 @@
     for (const f of M.L) {
       const p = (f.banda && f.banda.papel) || 0; const nota = p === 1 ? N[G.clamp(idx + (idx + 2 <= top ? 2 : -2), 0, top)] : p >= 2 ? N[Math.max(0, idx - deg)] : note0;
       const on = p === 2 ? a >= 1 : p >= 3 ? a >= 0.5 : play;
-      bus = way({ pan: f.pan, muf: f.muf, to: 'amb', sala: f.sala || 0 }); let rang = false;
+      bus = way({ pan: f.pan, muf: f.muf, abafa: f.abafa, umido: f.umido, to: 'amb', sala: f.sala || 0 }); let rang = false;
       if (f.s === 'lira') { if (on) { LIB.lira(at + (p ? G.vrr(0, 0.012) : 0), f.gain * (a >= 1 ? 1 : 0.75) * (p ? 0.8 : 1), { nota, forte: a >= 1 && p === 0, baixo: N[0], brilho: C.timbre ? C.timbre.brilho : 3200 }); rang = true; } }
       else if (f.s === 'tambor') { const second = drums++ > 0; if (second ? a === 0 && G.VR() < 0.55 : a >= 0.5 || G.VR() < 0.25) { LIB.tambor(at, f.gain * (second ? 0.5 : a >= 0.5 ? 1 : 0.45), { forte: !second && a >= 1 }); rang = true; } }
+      else if (TOCA[f.s]) { if (TOCA[f.s](at, f.gain * (p ? 0.8 : 1), { a, p, on, nota, per, notas: N, vez: M.pulse, brilho: C.timbre ? C.timbre.brilho : 3200 })) rang = true; }
       else if (on) { LIB.canto(at, f.gain, { nota, tom: f.tom, dur: per * (a >= 1 ? 1.6 : 0.9) }); rang = true; }
       bus = null; if (rang) note(f.s, f, f.gain);
     }
@@ -932,13 +1039,13 @@
     let ring0 = null, dancers = 0;
     for (const g of c.fontes) {
       if (!g.ritmo || g.ritmo.de !== C.de || g.gain < 0.02) continue; const j = G.vrr(-0.012, 0.012); // (each a hair off the pulse: a person, not a clock)
-      bus = way({ pan: g.pan, muf: g.muf, to: 'amb', sala: g.sala || 0 });
+      bus = way({ pan: g.pan, muf: g.muf, abafa: g.abafa, umido: g.umido, to: 'amb', sala: g.sala || 0 });
       if (g.s === 'palmas') LIB.palmas(at + 0.012 + j, g.gain, { tom: g.tom });
       else if (g.s === 'pe') { LIB.pe(at + 0.015 + j, g.gain * (a >= 1 ? 1 : 0.6), { piso: g.piso }); dancers++; if (!ring0) ring0 = g; }
       else if (g.s === 'canto' && play) LIB.canto(at + 0.02 + j, g.gain, { nota: note0, tom: g.tom, dur: per * 0.9 });
       bus = null; note(g.s, g, g.gain);
     }
-    if (ring0 && dancers >= 3 && M.pulse % (len * 2) === 0) { bus = way({ pan: ring0.pan, muf: ring0.muf, to: 'amb', sala: ring0.sala || 0 }); LIB.roda(at + 0.02, ring0.gain, { n: dancers, povo: ring0.povo }); bus = null; note('roda', ring0, ring0.gain); }
+    if (ring0 && dancers >= 3 && M.pulse % (len * 2) === 0) { bus = way({ pan: ring0.pan, muf: ring0.muf, abafa: ring0.abafa, umido: ring0.umido, to: 'amb', sala: ring0.sala || 0 }); LIB.roda(at + 0.02, ring0.gain, { n: dancers, povo: ring0.povo }); bus = null; note('roda', ring0, ring0.gain); }
   }
   // the room, each frame: the outside muffled under a roof (more with the door shut), the echo of the room, its beds and its music. A
   // world standing still (paused, a panel open) plays none of the place: only the land goes on
@@ -947,10 +1054,12 @@
     // (how many of the world's seconds go by a second of the ear's: the god's speed, or the body's pace — the music's pulse follows it)
     const S = G.S; if (rateT >= 0 && t > rateT + 0.2) { const r = (S.clock - rateC) / (t - rateT); rate = G.lerp(rate, Math.max(0, r), 0.5); rateT = t; rateC = S.clock; } else if (rateT < 0) { rateT = t; rateC = S.clock; }
     const inside = !!ear.dentro && !ear.ug; const open = c.sala && c.sala.porta === 'aberta';
-    ambLP.frequency.setTargetAtTime(inside ? (open ? 1500 : 650) : 18000, t, 0.25);
-    roomTick(t, c); wallaTick(t, c, live); fogoTick(t, c, live); panelaTick(t, c, live); telhadoTick(t, c, live); musicTick(t, c, live);
+    ambLP.frequency.setTargetAtTime(inside ? (c.sala && c.sala.rua ? c.sala.rua[1] : open ? 1500 : 650) : 18000, t, 0.25);
+    // (the room bows to who talks to the body — its murmur, its fires, its water, half as loud while they do —: D-1117)
+    fundoSala = c.conversa ? 0.5 : 1;
+    roomTick(t, c); fonteTick(t, c, live); wallaTick(t, c, live); fogoTick(t, c, live); panelaTick(t, c, live); telhadoTick(t, c, live); musicTick(t, c, live);
   }
-  G.worldHooks.push(() => { musics.clear(); rateT = -1; });
+  G.worldHooks.push(() => { musics.clear(); rateT = -1; fundoSala = 1; });
   A.update = function (dt) {
     if (!ac || ac.state !== 'running' || !G.S) return;
     const S = G.S; const t = ac.currentTime;
@@ -968,7 +1077,7 @@
     const coast = Math.min(1, scape.sea * 2.2);
     // under the ground the world above goes quiet: drips, and the hum of the rock; under a roof, the street is muffled
     // (and more of the street with the door open: the tavern in its hours, P9)
-    const UND = !!ear.ug, uf = UND ? 0.07 : ear.dentro ? (cena && cena.sala && cena.sala.porta === 'aberta' ? 0.5 : 0.35) : 1;
+    const UND = !!ear.ug, sl = cena && cena.sala, uf = UND ? 0.07 : ear.dentro ? (sl && sl.rua ? sl.rua[0] : sl && sl.porta === 'aberta' ? 0.5 : 0.35) : 1;
     ocean.g.gain.setTargetAtTime(((0.018 + 0.05 * coast) * (1 + 0.35 * Math.sin(t * 0.35)) + (ear.modo === 'deus' ? 0.012 / G.Render.cam.zoom : 0)) * uf, t, 0.6);
     river.g.gain.setTargetAtTime(Math.min(1.8, scape.river * 7 + (scape.falls || 0) * 0.6) * 0.05 * zf * uf, t, 0.6);
     leaves.g.gain.setTargetAtTime(Math.min(1, scape.forest * 1.6) * (0.25 + S.weather.windS) * 0.018 * zf * uf, t, 0.8);
@@ -993,7 +1102,7 @@
     }
     const night = G.Render.nightness() > 0.55;
     birdT -= dt;
-    if (!night && !ear.dentro && birdT <= 0 && S.weather.rain < 0.2 && scape.forest + scape.town * 0.3 > 0.04 && scape.snow < 0.6) {
+    if (!night && (!ear.dentro || (sl && sl.eco && sl.eco.aberto)) && birdT <= 0 && S.weather.rain < 0.2 && scape.forest + scape.town * 0.3 > 0.04 && scape.snow < 0.6) {
       birdT = G.vrr(1.5, 6) / Math.min(2, 0.5 + scape.forest * 3);
       if (G.VR() < 0.25) A.play(G.VR() < 0.6 ? 'trill' : 'cuckoo', zf);
       else { const f = G.vrr(2400, 4200); const n = G.vri(2, 4); for (let k = 0; k < n; k++) osc('sine', f * G.vrr(0.9, 1.1), t + k * 0.11, 0.07, 0.018, amb, f * G.vrr(1.1, 1.4)); }
