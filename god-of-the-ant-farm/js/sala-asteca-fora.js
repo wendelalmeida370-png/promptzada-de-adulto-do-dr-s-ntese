@@ -61,7 +61,7 @@
   // a pot of flowers: a clay bowl, a round of leaves, the open flowers about it
   function vaso(F, K, x, y, z, r) {
     const n = F.longe ? 6 : 14, t = y + r * 1.15; K.torno([[r * 0.62, 0], [r * 0.62, 0.03], [r * 0.52, 0.05], [r * 0.98, r * 0.95], [r * 1.10, r * 1.0], [r * 1.10, r * 1.15], [r * 0.92, r * 1.15]], { p: [x, y, z], tile: 'reboco-fora', cor: '#a4552d', n }); K.torno([[r * 0.80, 0], [r * 1.32, r * 0.45], [r * 1.38, r * 0.85], [r * 1.05, r * 1.40], [r * 0.45, r * 1.70], [0.005, r * 1.76]], { p: [x, t - 0.02, z], tile: 'reboco-fora', cor: '#2f6a35', n });
-    if (!F.longe) for (const [m, h, d, f] of [[7, 0.42, 1.30, 0], [6, 1.02, 1.18, 0.5]]) for (let i = 0; i < m; i++) { const a = (i + f) * 2 * Math.PI / m, k = r * 0.62; K.modelo('disco', { p: [x + Math.sin(a) * r * d, t + r * h - 0.70 * k, z + Math.cos(a) * r * d], ry: a, k, corte: 'trama', lod: 1, cor: i % 2 ? '#ffd27a' : '#ffb0a0' }); } }
+    if (!F.longe) for (const [m, h, d, f] of (F.tipo === 'palacio' ? [[7, 0.42, 1.30, 0], [6, 1.02, 1.18, 0.5]] : [[5, 0.42, 1.30, 0], [4, 1.02, 1.18, 0.5]])) for (let i = 0; i < m; i++) { const a = (i + f) * 2 * Math.PI / m, k = r * 0.62; K.modelo('disco', { p: [x + Math.sin(a) * r * d, t + r * h - 0.70 * k, z + Math.cos(a) * r * d], ry: a, k, corte: 'trama', lod: 1, cor: i % 2 ? '#ffd27a' : '#ffb0a0' }); } }
 
   // a banner of plumes on its pole of cedar
   function estandarte(F, K, x, y, z, k, pe, lod) {
@@ -88,6 +88,8 @@
         // (the warriors come from either end toward the middle, an eagle, a jaguar)
         const G1 = reparte(livres(V, y1, y2, 0.16, 0.04), 1.72, vasto ? 2.5 : 2.05); const ala = V.len < 8 && !patio, dir = V.o[0] > 0; G1.forEach((u, i) => quadro(F, K, V, (ala ? i + (dir ? 1 : 0) : u > 0 ? G1.length - 1 - i : i) % 2 ? 'onca' : 'aguia', u, y1 + 0.05, 1.72, 2.9, 1, ala ? dir : u > 0, imenso && !lod && Math.abs(u) > 9 ? 1 : lod));
         if (!longe) for (const [a, b] of livres(V, y1, y2, 0.16, 0.04)) { const X = G1.filter(u => u > a && u < b); for (let i = 0; i + 1 < X.length; i++) if (X[i + 1] - X[i] > 2.15) { const m = (X[i] + X[i + 1]) / 2, w = Math.min(0.30, X[i + 1] - X[i] - 1.80); K.superficie({ trim: 'grega-fora', nu: 1, nv: 1, f: (p, q) => ponto(V, m - w / 2 + w * p, y1 + 0.05 + 2.9 * q, 0.05), uv: (p, q) => ao('grega-fora', 2.9 * q, 1 - p, w) }); } }
+        // (and under a window that opens among them, a disc of its own)
+        if (!(longe && !frente)) for (const v of V.vaos) if (v.tipo !== 'porta' && v.y0 > y1 + 1.6 && v.y0 < y2) K.modelo('disco', { p: ponto(V, (v.u0 + v.u1) / 2, (y1 + v.y0 - 0.14) / 2 - 0.70 * 0.86, 0.012), ry: giro(V), k: 0.86, corte: 'olho', lod: longe || !frente || patio || imenso ? 1 : 0 });
         // (the discs between the windows, on the white)
         const kd = Math.min(1, (y4 - y3 - 0.12) / 1.40); if (kd > 0.5 && !(longe && !(frente && !patio))) for (const u of reparte(livres(V, y3, y4, 0.24, 0.15), 1.4 * kd, imenso && !frente ? 4.6 : vasto ? 2.2 : 1.75)) K.modelo('disco', { p: ponto(V, u, (y3 + y4) / 2 - 0.70 * kd, 0.012), ry: giro(V), k: kd, corte: 'olho', lod: longe || !frente || patio || imenso ? 1 : 0 });
         // (the great serpents)
