@@ -91,15 +91,24 @@
     return { x0, x1, z0, z1, h: e.h };
   }
 
+  // (the aedicule on the back wall from y0 up to the procession's foot, on its corbels, the painting in its field — a tenth wider than its own
+  // shape at most —, the wall behind it red as far as xf)
+  function edicula(S, K, A, y0, xf) {
+    const D = S.D / 2, M = G.Nobre3D.modelo(S.povo, 'edicula'), topoE = A.yF - 0.03, e = Math.min(1, (topoE - y0) / M.box[4]), l = e * Math.min(1.1, 1 / e), pz = Math.min(1, e * 1.15), c = M.anc.campo;
+    K.modelo('edicula', { p: [0, y0, -D + 0.02], k: [l, e, pz], corte: 'olho' }); K.parede('fundo', { u0: -1.5 * l, u1: 1.5 * l, de: y0 + (c[1] - 1.7) * e, ate: y0 + (c[1] + 1.7) * e, mural: 'painel-trono', sai: c[2] * pz + 0.025 });
+    if (A.alto) K.parede('fundo', { u0: -xf, u1: xf, de: A.yM + 0.3, ate: A.yF, tile: 'reboco', sai: 0.024 });
+    if (y0 > 1.5 && K.tem('modelo', 'console')) for (const u of [-2.02, -1.12, 1.12, 2.02]) K.modelo('console', { p: [u * l, y0 - 0.54, -D + 0.03], k: [1.5, 1, 0.92], corte: 'olho', cor: MARMORE });
+  }
+
   function trono(S, K) {
     const y1 = teto(S, K), A = paredes(S, K, y1), e = estrado(S, K), D = S.D / 2, F = S.lados.fundo; const t = S.itens.find(q => q.as === 'trono'), M = G.Nobre3D.modelo(S.povo, 'edicula');
     // (behind the throne: the aedicule on its corbels, its gable's tip under the procession, so that the griffins stand whole over the throne's
     // crest and the lamps burn clear of its foot; the wall behind it red up to the architrave, the ivory of it cut out. Where a window breaks the
     // wall, the painting alone, framed)
     const livre = a => !F.aberto && !F.vaos.some(v => v.u1 > -a && v.u0 < a && v.y0 < 6.3), xc = S.colunas.length ? Math.min(...S.colunas.map(c => Math.abs(c.x))) + 1.2 : S.W / 2;
-    if (t && Math.abs(t.x) < 0.3 && M && livre(M.box[3])) {
-      const topoE = A.yF - 0.03, k = Math.min(1.06, topoE / M.box[4]), y0 = Math.min(1.9, topoE - M.box[4] * Math.max(0.94, k * 0.94)), e = Math.min(k, (topoE - y0) / M.box[4]), c = M.anc.campo; K.modelo('edicula', { p: [0, y0, -D + 0.02], k: e, corte: 'olho' }); K.parede('fundo', { u0: -1.5 * e, u1: 1.5 * e, de: y0 + (c[1] - 1.7) * e, ate: y0 + (c[1] + 1.7) * e, mural: 'painel-trono', sai: c[2] * e + 0.025 });
-      const xf = Math.min(xc, ...F.vaos.map(v => Math.min(Math.abs(v.u0), Math.abs(v.u1)) - MJ)); if (A.alto) K.parede('fundo', { u0: -xf, u1: xf, de: A.yM + 0.3, ate: A.yF, tile: 'reboco', sai: 0.024 }); if (y0 > 1.5 && K.tem('modelo', 'console')) for (const u of [-2.02, -1.2, 1.2, 2.02]) K.modelo('console', { p: [u * e, y0 - 0.54, -D + 0.03], k: [1.5, 1, 0.92], corte: 'olho', cor: MARMORE });
+    if (t && Math.abs(t.x) < 0.3 && M && livre(M.box[3] * 0.85)) {
+      // (it begins over the throne's own crest: the throne whole and free against the red)
+      const T = G.Nobre3D.modelo(S.povo, 'trono'); edicula(S, K, A, Math.min(t.y + (T ? T.box[4] : 2) + 0.05, A.yF - 0.03 - M.box[4] * 0.6), Math.min(xc, ...F.vaos.map(v => Math.min(Math.abs(v.u0), Math.abs(v.u1)) - MJ)));
     }
     else if (t && livre(0.9)) quadro(S, K, 'fundo', -0.85, 0.85, 2.3, 4.2, 'painel-trono');
     // (the aisles' walls answer the columns: a half column before each, a shield in each bay)
@@ -156,11 +165,18 @@
     const W = S.W / 2, D = S.D / 2, y1 = teto(S, K), alto = y1 > 6.2, yM = alto ? 4.5 : Math.min(y1 - 0.72, Math.max(2.95, topo(S, K, y1 - 0.7) + 0.01)); sereno(S, K, y1, { yM, meio: 'liso', cor: CEU, corAlta: MARFIM, hC: alto ? 0.36 : 0.26 }); K.linha('meandro', { y: yM, h: alto ? 0.32 : 0.24, sai: 0.04 });
     const m = pano(S, K, 1.3, Math.min(yM, 3.2)); mar(S, K, m, 1.35, Math.min(yM - 1.55, 2.4)); pecas(S, K); chao(S, K, [-W + 0.3, -D + 0.3, W - 0.3, D - 0.3], null, true); K.fachos({ k: 0.7 });
   }
-  // the temple's inside: the hall's walls and its procession, half columns down both sides with a shield between each two, and behind the image
-  // (the world's own) the aedicule, its painting over the image's head
+  // the temple's inside: the hall's walls and its procession, half columns down both sides with a shield between each two; where the god's image
+  // stands, the god's own throne, empty — no figure is given him —, under the aedicule as the king's is; the altar with the procession round it
   function nave(S, K) {
     const W = S.W / 2, D = S.D / 2; if (S.H < 7) return; const y1 = teto(S, K), A = paredes(S, K, y1), M = G.Nobre3D.modelo(S.povo, 'edicula'), n = Math.max(2, Math.round((S.D - 1.6) / 2.4)), F = S.lados.fundo;
-    if (M && !F.aberto && !F.vaos.length && W > M.box[3]) { const k = Math.min(1, W / M.box[3] * 0.9, (A.yF - 1.03) / M.box[4]), c = M.anc.campo, y0 = A.yF - 0.03 - M.box[4] * k; K.modelo('edicula', { p: [0, y0, -D + 0.02], k, corte: 'olho' }); K.parede('fundo', { u0: -1.5 * k, u1: 1.5 * k, de: y0 + (c[1] - 1.7) * k, ate: y0 + (c[1] + 1.7) * k, mural: 'painel-trono', sai: c[2] * k + 0.025 }); K.bloco([-M.box[3] * k, 0, -D, M.box[3] * k, y0, -D + 0.30], { tile: 'ortostato', topo: 'marmore', faces: 'xXZY', corte: 'olho' }); }
+    const im = S.itens.find(q => q.kind === 'idolo'), al = S.itens.find(q => q.kind === 'altar'), T = G.Nobre3D.modelo(S.povo, 'trono'); let y0 = 1.9;
+    if (im && T) { const kx = im.w / (T.box[3] - T.box[0]), ky = kx * 1.13, kz = (im.d - 0.04) / (T.box[5] - T.box[2]); K.toma(im); K.bloco([im.x - im.w / 2, 0.01, im.z - im.d / 2, im.x + im.w / 2, 0.17, im.z + im.d / 2], { trim: 'degrau', topo: 'marmore', corte: 'trama' }); K.modelo('trono', { p: [im.x, 0.175, im.z + 0.02], k: [kx, ky, kz] }); y0 = 0.175 + T.box[4] * ky + 0.05; }
+    if (al) {
+      const { x, z } = al, a = al.w / 2, d = al.d / 2, h = al.h, cx = (s, y, t, q) => K.bloco([x - a + s, y, z - d + s, x + a - s, t, z + d - s], Object.assign({ corte: 'trama' }, q)); K.toma(al);
+      cx(0, 0.01, 0.10, { tile: 'liso', topo: 'liso' }); cx(0.05, 0.10, h - 0.27, { trim: 'friso', faces: 'xXzZ' }); cx(0.045, h - 0.27, h - 0.16, { trim: 'meandro', faces: 'xXzZ' }); cx(0.02, h - 0.16, h - 0.08, { trim: 'ovos', base: 'liso', faces: 'xXzZy' }); cx(0, h - 0.08, h, { tile: 'liso', topo: 'liso', base: 'liso', faces: 'xXzZyY' });
+      K.torno([[0.07, 0], [0.05, 0.02], [0.15, 0.07], [0.18, 0.10], [0.155, 0.10], [0.02, 0.05]], { p: [x, h, z], tile: 'liso', cor: '#9a6430', n: 24 });
+    }
+    if (M && !F.aberto && !F.vaos.length && W > M.box[3] * 0.7) edicula(S, K, A, y0, W);
     const pode = (k, u) => K.vaos(k).every(v => u + 0.37 < v.u0 - MP || u - 0.37 > v.u1 + MP), d = Math.min(1.15, A.yA - A.yM - 0.8);
     for (const k of ['esq', 'dir']) if (paredeDe(S, k)) for (let i = 0; i <= n; i++) { const u = -D + 0.8 + (S.D - 1.6) * i / n, m = u + (S.D - 1.6) / n / 2; if (pode(k, u)) pilastra(S, K, k, u, A.yA + 0.01); if (i < n && d > 0.6 && pode(k, m)) escudo(S, K, k, m, (A.yM + 0.32 + A.yA) / 2, d); }
     pecas(S, K); chao(S, K, [-W + 0.4, -D + 0.6, W - 0.4, D - 0.4], null, true); K.fachos();
