@@ -28,7 +28,7 @@
   // of the engine that moves only its plans (qa/plantas-iguais.js says which) — raises its number here, and only its plans are
   // made again (the key), only its lines of the catalogue (node qa/catalogo.js gera TIPO) and only its records in a save made
   // before are judged on loading. A type not here: 0 — the grammar of In.VERSION as it was when there was only one
-  In.VERSION_T = { palacio: 3, grande_palacio: 3, palacio_colossal: 3 }; // (1: the throne hall and the council's, D-1220; 2: the high windows on the court, L-2540; 3: their night — the lamp stands of the council, the banquet, the chambers —, D-1302)
+  In.VERSION_T = { palacio: 4, grande_palacio: 4, palacio_colossal: 4 }; // (1: the throne hall and the council's, D-1220; 2: the high windows on the court, L-2540; 3: their night — the lamp stands of the council, the banquet, the chambers —, D-1302)
   // (a type's grammar as the key and the catalogue say it: the engine's, and the type's own over it where it has one — '6', '6.1')
   In.versionOf = t => { const n = In.VERSION_T[t] | 0; return n > 0 ? In.VERSION + '.' + n : String(In.VERSION); };
   const REC_V = In.REC_V = 4; // (the record's version: an older one has its door judged on loading — 4: the grammar of In.VERSION 2. A world saved under an older grammar has all its records judged so: the save keeps the grammar its plans were made by, intG — D-196)
