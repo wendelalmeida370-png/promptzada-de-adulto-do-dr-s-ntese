@@ -74,15 +74,16 @@ def _rosca(R, r, n=8):  # a cord round a ring of points (k, 3)
 
 class Boneco:
     def __init__(b, quem):
-        c = b.c = corpos()['corpos'][quem]; b.quem = quem; b.I = corpos()['I']; e = c['escala']; g = c['gordo']; cr = c['anos'] < 14; w = c['quadrilX'] / .088 * (1 + .06 * g); P = b.partes = {}; b.semente = sum(map(ord, quem)); s = b.semente
+        c = b.c = corpos()['corpos'][quem]; b.quem = quem; b.I = corpos()['I']; e = c['escala']; g = c['gordo']; cr = c['anos'] < 14; w = c['quadrilX'] / .088 * (1 + .06 * g); P = b.partes = {}; b.dd = {}; b.semente = sum(map(ord, quem)); s = b.semente
         A, F, Cx, Cn, M = c['braco'], c['antebraco'], c['coxa'], c['canela'], c['mao']; fino = .90 if c['anos'] > 65 else 1; a = (1.10 if c['lado'] else 1) * w * fino * (1 + .22 * g)
         for i, l in enumerate('ED'):
             q = -1 if i else 1; S = s + i * 40
             P['braco' + l] = [torno([[.018, .012], [.012, .034 * a], [-.03, .047 * a], [-A * .30, .046 * a], [-A * .62, .038 * a], [-A * .86, .031 * a], [-A + .012, .024 * a]], 16, 44, s=S + 1), bola(.034 * a, (0, -A, 0), s=S)]
             P['antebraco' + l] = [torno([[-.014, .021 * a], [-.03, .033 * a], [-F * .28, .039 * a, .041 * a], [-F * .62, .030 * a], [-F * .9, .0215 * a], [-F + .012, .018 * a]], 16, 44, s=S + 2), bola(.0225 * a, (0, -F, 0), s=S)]
-            m = M / .185; P['mao' + l] = [casco([[.012, .017 * m, -.010 * m, .010 * m, 0], [.03 * m, .031 * m, -.014 * m, .014 * m, 0], [.062 * m, .040 * m, -.015 * m, .015 * m, .002], [M * .5, .040 * m, -.012 * m, .012 * m, .002], [M * .54, .030 * m, -.007 * m, .007 * m, 0]], 'y', 14, 30, 2.8, s=S + 3), casco([[.026 * m, .008 * m, -.010 * m - q * .004, .006 * m - q * .004, .030 * m], [.045 * m, .0115 * m, -.011 * m - q * .010, .011 * m - q * .010, .043 * m], [.075 * m, .010 * m, -.010 * m - q * .017, .010 * m - q * .017, .052 * m], [.094 * m, .005 * m, -.004 * m - q * .02, .004 * m - q * .02, .053 * m]], 'y', 9, 12, 2.2, s=S + 4)]
-            # (four fingers, none bent like the next: the forefinger the straightest, the little one the most closed; on a sack they lie along its round)
-            seg = c['lado'] == q; idoso = 1.18 if c['anos'] > 65 else 1; P['dedos' + l] = [dedo(q, (0, -(.004 - y) * m, z * m), M * .475 * n, x * m, [math.radians(k) * (.52 if seg else idoso) for k in d], s=S + 50 + i) for i, (z, y, n, x, d) in enumerate([(.0290, -.001, .92, .0092, (-9, 25, 12)), (.0098, .002, 1., .0095, (-1, 34, 16)), (-.0092, .000, .94, .0090, (4, 38, 18)), (-.0268, -.007, .76, .0080, (10, 40, 19))])]
+            m = M / .185; P['mao' + l] = [casco([[.012, .017 * m, -.010 * m, .010 * m, 0], [.03 * m, .031 * m, -.014 * m, .014 * m, 0], [.062 * m, .040 * m, -.015 * m, .015 * m, .002], [M * .5, .040 * m, -.012 * m, .012 * m, .002], [M * .54, .030 * m, -.007 * m, .007 * m, 0]], 'y', 14, 30, 2.8, s=S + 3), casco([[.020 * m, .006 * m, -.009 * m - q * .003, .007 * m - q * .003, .022 * m], [.036 * m, .0125 * m, -.012 * m - q * .006, .011 * m - q * .006, .033 * m], [.052 * m, .0125 * m, -.012 * m - q * .010, .011 * m - q * .010, .040 * m], [.061 * m, .006 * m, -.006 * m - q * .011, .006 * m - q * .011, .044 * m]], 'y', 10, 14, 2.2, s=S + 4)]
+            # (four fingers, none bent like the next: the forefinger the straightest, the little one the most closed; on a sack they lie along its round. They are bent anew
+            # each frame — mao() —, with the grain they were born with)
+            b.dd[l] = dict(q=q, m=m, M=M, S=S, seg=c['lado'] == q, cor=None); P['dedos' + l] = b.dedos(l, 0., 0.); b.dd[l]['cor'] = [p['c'] for p in P['dedos' + l]]; b.dd[l]['polegar'] = b.polegar(l, 0.)['c']
             h = c['rCoxa']; j = c['rJoelho']; P['coxa' + l] = [torno([[.02, h * .5], [-.02, h * .9], [-Cx * .25, h], [-Cx * .6, h * .5 + j * .45], [-Cx * .86, j * .93], [-Cx + .018, j * .66]], 18, 48, s=S + 6), bola(j * .93, (0, -Cx, 0), s=S)]
             n = w * (1 + .18 * g) * (.94 if c['anos'] > 65 else 1); P['canela' + l] = [torno([[-.018, .032 * n], [-.045, .045 * n, .043 * n, .047 * n], [-Cn * .28, .052 * n, .044 * n, .063 * n], [-Cn * .55, .042 * n, .037 * n, .049 * n], [-Cn * .82, .029 * n], [-Cn + .022, .027 * n]], 20, 44, s=S + 7), bola(.0315 * n, (0, -Cn, 0), s=S)]
             t, bo, ca, po, hb = c['tornozelo'], c['bola'], c['calcanhar'], c['ponta'], c['hBola']; L = c['pe'] / .256; rc = c['rCalc']
@@ -93,6 +94,22 @@ class Boneco:
         y0 = -.145 * H; k = H; ma = 1 + .15 * g; P['cabeca'] = [torno([[y0 - .0 * k, .05 * k, .10 * k, .02 * k, 0, .14 * k], [y0 + (.035 + .03 * cr) * k, (.16 + .02 * cr) * k * ma, (.20 - .03 * cr) * k, (.10 + .05 * cr) * k, 0, (.12 - .03 * cr) * k], [y0 + (.16 + .02 * cr) * k, (.245 + .03 * cr) * k * ma, (.315 - .01 * cr) * k, (.225 + .04 * cr) * k, 0, (.07 - .015 * cr) * k], [y0 + .36 * k, hw * .93 * k * ma, .385 * k, .335 * k, 0, .035 * k], [y0 + .58 * k, hw * 1.02 * k, .395 * k, .42 * k, 0, .02 * k], [y0 + .78 * k, hw * .92 * k, .345 * k, .39 * k, 0, .01 * k], [y0 + .92 * k, hw * .60 * k, .215 * k, .26 * k, 0, 0], [y0 + 1.0 * k, .05 * k, .04 * k, .05 * k, 0, 0]], 44, 72, s=s + 83)]
         b.ombro = .046 * a; [P['braco' + l].append(bola(b.ombro, s=s + i, n=14, k=36)) for i, l in enumerate('ED')]
         if c['lado']: P['carga'] = [b.saco()]
+
+    def dedos(b, l, c0, c1):
+        """The four fingers closed by c0 (the forefinger) to c1 (the little one), rad: the knuckle, the middle joint and the last each its share."""
+        d = b.dd[l]; q, m = d['q'], d['m']; o = []
+        for i, (z, y, n, x, a) in enumerate([(.0290, -.001, .92, .0092, (-6, 22, 11)), (.0098, .002, 1., .0095, (1, 29, 15)), (-.0092, .000, .94, .0090, (8, 35, 18)), (-.0268, -.007, .76, .0080, (13, 39, 20))]):
+            k = c0 + (c1 - c0) * i / 3; a = np.radians(a); a = a * (.55, 1., 1.5) + np.array([-.04, .16 + k, .22 + k]) if d['seg'] else a + k * np.array([.75, 1.1, .55]); p = dedo(q, (0, 0, 0), d['M'] * .475 * n, x * m, a, s=d['S'] + 50 + i)
+            f = (1.5 - i) * (.050 - .16 * (0 if d['seg'] else k)); C, S = math.cos(f), math.sin(f); g = lambda v: np.stack([v[:, 0], v[:, 1] * C - v[:, 2] * -S, v[:, 1] * -S + v[:, 2] * C], 1); p['v'] = g(p['v']) + [0, -(.004 - y) * m, z * m]; p['n'] = g(p['n']); o.append(p) # (an open hand is a wider one)
+            if d['cor']: p['c'] = d['cor'][i]
+        return o
+
+    def polegar(b, l, k):
+        """The thumb, off the palm by a finger's breadth, coming nearer to it as the hand closes."""
+        d = b.dd[l]; q, m = d['q'], d['m']; p = dedo(q, (0, 0, 0), .062 * m, .0108 * m, (math.radians(6) + .5 * k, math.radians(12) + .4 * k, math.radians(16) + .5 * k), s=d['S'] + 60); f = .42 - .25 * k; C, S = math.cos(f), math.sin(f)
+        g = lambda v: np.stack([v[:, 0], v[:, 1] * C + v[:, 2] * S, -v[:, 1] * S + v[:, 2] * C], 1); p['v'] = g(p['v']) + [-q * .010 * m, -.050 * m, .040 * m]; p['n'] = g(p['n'])
+        if 'polegar' in d: p['c'] = d['polegar']
+        return p
 
     def saco(b):
         """Thirty kilos of grain, long, its two ends hanging, the mouth tied behind."""
@@ -108,6 +125,8 @@ class Boneco:
         for n, L in b.partes.items():
             p, q = P[b.I[n], :3] + t, P[b.I[n], 3:]
             if n == 'carga': L = [b.pesa(L[0], mole)]
+            if n[:-1] == 'dedos': L = b.dedos(n[-1], mole[n + '0'], mole[n + '1'])
+            if n[:-1] == 'mao': L = L + [b.polegar(n[-1], .25 if b.dd[n[-1]]['seg'] else mole['dedos' + n[-1] + '0'])]
             for m in L: o.append(dict(v=gira(q, m['v']) + p, f=m['f'], n=gira(q, m['n']), c=m['c'], k=m['k']))
         return o + b.tunica(P, S + t, t, mole)
 
@@ -123,11 +142,12 @@ class Boneco:
         c, I = b.c, b.I; nA, nS = S.shape[:2]; K, R = 126, 20; a = np.arange(K) / K * 2 * math.pi
         # (finer: round by its harmonics, down by a smooth curve)
         X = np.fft.rfft(S, axis=1); G = np.zeros((nA, K // 2 + 1, 3), complex); m = min(X.shape[1], 12); G[:, :m] = X[:, :m] * (1 - (np.arange(m) / (m + 3)) ** 3)[None, :, None]; U = np.fft.irfft(G, K, axis=1) * K / nS
-        U = _entre(U.reshape(nA, -1), R).reshape(R, K, 3); h = np.linspace(0, 1, R)[:, None]; meio = U.mean(1, keepdims=True); d = U - meio; d[..., 1] = 0; d = nrm(d); f = b.semente * .37
+        U = _entre(U.reshape(nA, -1), R).reshape(R, K, 3); h = np.linspace(0, 1, R)[:, None]; meio = U.mean(1, keepdims=True); d = np.cross(np.roll(U, -1, 1) - np.roll(U, 1, 1), np.gradient(U, axis=0)); d = nrm(d); d = nrm(d + np.roll(d, 3, 1) + np.roll(d, -3, 1)); d *= np.sign((d * (U - meio)).sum()); # (a fold stands out from the cloth, whichever way the cloth lies)
+        f = b.semente * .37
         fr = np.clip(np.cos(a), 0, 1) ** 1.3; U[..., 1] -= .060 * c['gordo'] * fr * (1 - h) ** 1.5
         U += (np.array([mole['barrigaX'], mole['barrigaY'], 0]) * [.7, .9, 0]) * (fr[None] * (1 - h) ** 1.2)[..., None] # (the belly under the cord takes the front of it down)
         # (the folds: gathered at the cord, wide at the hem; where a thigh stretches the cloth they open)
-        raio = np.hypot(*(U - meio)[..., [0, 2]].transpose(2, 0, 1)); est = np.clip((raio - np.roll(raio, 8, 1) + raio - np.roll(raio, -8, 1)) / .05, 0, 1); dob = (np.sin(17 * a + f + 1.1 * np.sin(3 * a + f)) + .55 * np.sin(29 * a + 2 * f + .8 * np.sin(2 * a)))[None]; U = U + d * ((.0032 + .0085 * h ** .8) * (1 - .75 * est) * (dob + .9))[..., None]
+        raio = np.hypot(*(U - meio)[..., [0, 2]].transpose(2, 0, 1)); est = np.clip((raio - np.roll(raio, 8, 1) + raio - np.roll(raio, -8, 1)) / .05, 0, 1); dob = (np.sin(17 * a + f + 1.1 * np.sin(3 * a + f)) + .55 * np.sin(29 * a + 2 * f + .8 * np.sin(2 * a)))[None]; U = U + d * ((.0032 + .0085 * h ** .8) * (.4 + .6 * c['escala']) * (1 - .75 * est) * (dob + .9))[..., None]
         U[..., 1] += .004 * np.sin(3 * a + f) * h
         for l in 'ED': # (a thigh is under the cloth: whatever the smoothing took away is given back)
             p0, p1 = P[I['coxa' + l], :3] + t, P[I['canela' + l], :3] + t; ax = p1 - p0; ax = ax / (ax @ ax); w = U - p0; k = np.clip(w @ ax, 0, 1.05); r = c['rCoxa'] + (c['rJoelho'] - c['rCoxa']) * np.clip((k - .28) / .68, 0, 1) + .009; e = U - (p0 + k[..., None] * (p1 - p0)); m = np.linalg.norm(e, axis=-1); U += np.where(m < r, (r - m) / np.maximum(m, 1e-6), 0)[..., None] * e
@@ -151,6 +171,7 @@ class Boneco:
         T = _entre(L.reshape(len(L), -1), 40).reshape(40, K, 3)
         if g > .3 or velha: # (neither fat nor a round back has a shelf: the front is one long curve)
             for _ in range(24 if g > .3 else 40): T[1:28] = T[1:28] + (fr * .5)[None, :, None] * ((T[:27] + T[2:29]) / 2 - T[1:28])
+        for _ in range(14): T[3:32] += ((T[2:31] + T[4:33]) / 2 - T[3:32]) * .5 # (no ring of the ribs shows through the linen)
         Tm = T.mean(1, keepdims=True); td = T - Tm; td = nrm(td); hh = np.linspace(0, 1, 40)[:, None]
         # (wrung: folds run from the shoulder that goes forward to the other hip, and change sides at each step; the cloth heaps over the cord as the body drops)
         tw = mole['torcao'] / .17; sg = 1 if tw > 0 else -1; diag = .0040 * c['escala'] * min(1.1, abs(tw)) ** 1.2 * np.clip(hh / .10, 0, 1) * np.clip((.80 - hh) / .25, 0, 1) * (2 * np.clip(.5 + .5 * np.sin(3 * a[None] * sg + 2.6 * hh + .5 * np.sin(2 * a[None] + f)), 0, 1) ** 1.8 - .85)
