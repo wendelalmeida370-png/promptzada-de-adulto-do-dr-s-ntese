@@ -40,7 +40,7 @@ C3 = lambda a, b, ra, rb, k=0.0: u(f.RoundCone(v3(*a), v3(*b), ra, rb), k)
 def envelhece(F, dentro, seed, pedra=CALC, k=1.0, lascas=.5):
     """The paint of a sheet given its years: uneven in every colour, thin on the edges, fallen here and there to the stone."""
     h, w = F.z.shape; px = F.px; n1 = rl.ruido(h, w, .16 * px, seed, 4, wx=False, wy=False); n2 = rl.ruido(h, w, .028 * px, seed + 1, 3, wx=False, wy=False); g = np.random.default_rng(seed + 2).standard_normal((h, w)).astype(np.float32); risco = nd.gaussian_filter(g, (.012 * px, .0009 * px)); risco /= risco.std()
-    F.c *= np.clip(1 + k * (.22 * n1 + .16 * n2 + .035 * risco), .45, 1.5)[..., None]; q = F.quinas(.003); lim = 1.12 - .5 * q * lascas; s = np.clip((n1 * .62 + n2 * .75 - lim * (1.28 - .30 * lascas)) / .05, 0, 1) * k
+    F.c *= np.clip(1 + k * (.22 * n1 + .16 * n2 + .018 * risco), .45, 1.5)[..., None]; q = F.quinas(.003); lim = 1.12 - .5 * q * lascas; s = np.clip((n1 * .62 + n2 * .75 - lim * (1.28 - .30 * lascas)) / .05, 0, 1) * k
     st = rl.lin(rl.hexa(pedra)) * (.86 + .22 * n2)[..., None]; F.c += (st - F.c) * (s * .88)[..., None]; F.z -= s * .0006 * dentro; F.r = np.clip(F.r + .08 * n2 + .10 * s, .45, .95); return F
 
 
@@ -134,7 +134,7 @@ def fuste(tam=2048):
 
 
 # ------------------------------ the column: its foot and its flower ------------------------------
-def pinta(T, m, gasto=.28, rug=.70, sob=CALC, s=0):
+def pinta(T, m, gasto=.28, rug=.70, sob='#e0d0a6', s=0):
     """The drawn colours (the masks r, g, b, pt of a baked sheet) laid as old mineral paint."""
     P = T.P; n = t.ruido(P, .10, s, 4); b = t.ruido(P, .012, s + 1, 2); col = np.stack([T[k] for k in 'rgb'], -1) * (1 + (n[..., None] - .5) * .55) * (1 + (b[..., None] - .5) * .22); w = np.clip(T.aresta * .9 + t.passo(.66, .72, t.ruido(P, .05, s + 2, 4)) * .9, 0, 1) * t.passo(.45, .55, t.ruido(P, .16, s + 3, 3)); k = t.passo(.42, .6, w) * gasto * 2
     return t.mist(col, t.lin(sob) * (.8 + .4 * n[..., None]), np.clip(k, 0, .9)), rug + .1 * (n - .5) + .06 * k, 0.0, (1 - k) * np.float32(.0002)
@@ -170,13 +170,13 @@ def _capitel(tam):
         for j, (kk, a) in enumerate(((1.0, OCRE), (.74, GESSO), (.56, VERM), (.28, OCRE))): w, h = .150 * kk, Lc * .43 * (.25 + .75 * kk); D.forma(np.concatenate([curva([(x - w, -.01), (x - w * .92, h * .42), (x - w * .40, h * .80), (x, h)], 12), curva([(x, h), (x + w * .40, h * .80), (x + w * .92, h * .42), (x + w, -.01)], 12)]), a, .012 + .002 * j, .004, .012)
     for i in range(2):  # (the great ones)
         x = (i + .5) * W / 2
-        for j, (kk, a) in enumerate(((1.0, OCRE), (.93, '#3d6b47'), (.70, GESSO), (.60, AZUL), (.40, GESSO), (.31, VERM), (.14, OCRE))): w, h = .315 * kk, Lc * .62 * (.25 + .75 * kk); D.forma(np.concatenate([curva([(x - w, -.01), (x - w * .94, h * .40), (x - w * .46, h * .78), (x, h)], 14), curva([(x, h), (x + w * .46, h * .78), (x + w * .94, h * .40), (x + w, -.01)], 14)]), a, .017 + .0022 * j, .005, .014)
+        for j, (kk, a) in enumerate(((1.0, OCRE), (.93, '#3d6b47'), (.70, GESSO), (.60, AZUL), (.40, GESSO), (.31, VERM), (.14, OCRE))): w, h = .315 * kk, Lc * .62 * (.25 + .75 * kk); D.forma(np.concatenate([curva([(x - w, -.01), (x - w * .94, h * .40), (x - w * .46, h * .78), (x, h)], 14), curva([(x, h), (x + w * .46, h * .78), (x + w * .94, h * .40), (x + w, -.01)], 14)]), a, .0165 + .0015 * j, .005, .014)
         for sg in (-1, 1): D.risca(curva([(x + sg * .006, .02), (x + sg * .005, Lc * .3), (x, Lc * .52)], 8), .004, .0016, PRETO, .4)
     cd = D.campos(0, .02); lt = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])[-1]
     def rc(U, V, an, y): z, M = le(cd, (an + q / 2) / q * W, np.clip(V, 0, Lc), W, Lc); w = V < Lc - .001; return np.where(w, z * np.clip((Lc - V) / .012, 0, 1), 0), {a: np.where(w, v, 0) if a in ('pt', 'ou') else v for a, v in M.items()}
     C = np.array([(np.interp(v, cu[:, 1], cu[:, 0]), v) for v in (0, .14, .34, .52, .68, .80, .90, .97, 1.03, 1.085)] + [(.931, 1.110), (.900, 1.142)])
     lv = f.junta(f.torno_leve(C, 18, (-q / 2, q / 2)), f.torno_leve(np.array([(.900, 1.142), (.42, 1.142)]), 18, (-q / 2, q / 2)).t()); lv.uv[-38:, 1] += 2.2
-    p.append(Peca('flor', f.torno(P, int(1240 * k), rc, (-q / 2, q / 2)), lv, f.giros(4), id=2, gaiola=.034, modelo='capitel'))
+    p.append(Peca('flor', f.torno(P, int(1240 * k), rc, (-q / 2, q / 2)), lv, f.giros(4), id=2, gaiola=.040, modelo='capitel'))
     p.append(Peca('abaco', f.caixa_alta(.98, .21, .98, .006, .012), f.caixa(.98, .21, .98, .006, faces='xXzZ'), [mat(t=(0, 1.245, 0))], id=3, gaiola=.012, modelo='capitel', peso=.45))
     dens = f.empacota(p, tam, 5); print('  densidade %.0f pontos/m' % dens); m_ = f.grava(p, tam, MASC, ao_longe=.4, ao_perto=.03); return p, m_, dens
 
@@ -383,7 +383,7 @@ def _trono(tam):
     # --- the cushion: wool, lozenges and dots, its corners drawn in
     def alm(P): x, y, z = P.T; X, Z = np.abs(x) / .392, np.abs(z) / .335; qn = (X ** 7 + Z ** 7) ** (1 / 7); hh_ = .038 * np.clip(1 - np.clip(qn, 0, 1.2) ** 6, 0, 1) ** .34 - .006 * np.exp(-((x / .22) ** 2 + (z / .20) ** 2)); ru = .0020 * np.sin(np.arctan2(z, x) * 34 + 2 * np.sin(np.arctan2(z, x) * 9)) * f.passo(.55, .95, qn); return np.maximum((qn - 1) * .335, np.abs(y) - hh_ - ru) * .6
     co = f.barro([u(f.Custom(alm, ((-.41, -.05, -.35), (.41, .05, .35))))], .0034, it=1); x, z = co.V[:, 0], co.V[:, 2]; a1, a2 = (x + z) / .062, (x - z) / .062; g = np.minimum(np.abs(a1 - np.round(a1)), np.abs(a2 - np.round(a2))) * .062; ce = np.hypot(a1 - np.floor(a1) - .5, a2 - np.floor(a2) - .5) * .062; cor(co, VERM, np.ones(len(x))); cor(co, GESSO, g < .0042); cor(co, AZUL, ce < .0125); cor(co, OCRE, ce < .0052); bd = np.maximum(np.abs(x) / .392, np.abs(z) / .335); cor(co, AZUL, bd > .88); cor(co, GESSO, np.abs(bd - .885) < .008)
-    co = co.desloca(.0012 * (g < .0042) + .0014 * (ce < .0125)); add('almofada', co, f.fecha_normais(f.decima(co, 620, angulo=60), 60), [mat(t=(0, .522, .000))], id=7, gaiola=.012, peso=.8)
+    co = co.desloca(.0012 * (g < .0042) + .0014 * (ce < .0125)); add('almofada', co, f.fecha_normais(f.decima(co, 440, angulo=60), 60), [mat(t=(0, .522, .000))], id=7, gaiola=.012, peso=.8)
     print('  trono: %.0f s' % (time.time() - t0))
     # --- the footstool: nine bows on its top
     Eb = c.Estela(.50, .35, 1600, cor=OURO, rug=.3); blocos(Eb, 0, .50, .006, .026, 11); blocos(Eb, 0, .50, .324, .344, 11); blocos(Eb, .006, .026, .03, .32, 7, False); blocos(Eb, .474, .494, .03, .32, 7, False); Eb.forma([(.036, .036), (.464, .036), (.464, .314), (.036, .314)], AZUL, -.0015, .001, .004, .4)
@@ -406,7 +406,8 @@ def doura(T, la7=False):
     """Gold leaf, and in its cells the stones; la7: the piece of id 7 is wool."""
     T.poe(t.ouro(T, rug=.30, falha=.035)); pt = t.passo(.4, .6, T['pt']); la = (T.id(7) if la7 else 0 * T.AO); P = T.P
     # the stones in their cells: a hard polished paint, a tone of its own in every one, darker where it meets the gold
-    col = np.stack([T[k] for k in 'rgb'], -1); n = t.ruido(P, .012, 5, 3); n2 = t.ruido(P, .05, 6, 3); col = col * (1 + (n[..., None] - .5) * .40) * (1 + (n2[..., None] - .5) * .30); T.poe((col, .40 + .12 * (n - .5) + .2 * T.fundo, 0.0, (n - .5) * np.float32(.0002)), pt * (1 - la)); w = t.pano(T, '#808080'); T.poe((col * (.75 + .5 * t.ruido(P, .004, 8, 1)[..., None]), .92, 0.0, w[3]), la)
+    col = np.stack([T[k] for k in 'rgb'], -1); olho = t.passo(.35, .6, col[..., 2]) * t.passo(.5, .75, col[..., 0]) * T.id(2); col = t.mist(col, t.lin('#a8621c'), olho); n = t.ruido(P, .012, 5, 3)  # (a beast's eye is amber round its pupil, never a man's white)
+    n2 = t.ruido(P, .05, 6, 3); col = col * (1 + (n[..., None] - .5) * .40) * (1 + (n2[..., None] - .5) * .30); T.poe((col, .40 + .12 * (n - .5) + .2 * T.fundo, 0.0, (n - .5) * np.float32(.0002)), pt * (1 - la)); w = t.pano(T, '#808080'); T.poe((col * (.75 + .5 * t.ruido(P, .004, 8, 1)[..., None]), .92, 0.0, w[3]), la)
     T.suja('#2a1608', .55, .10, np.where(pt > .5, .9, .30)); T.gasta(.25, 1.12)
 
 
@@ -514,7 +515,7 @@ def estrado(tam=1024):
 
 # ------------------------------ the pack ------------------------------
 SETS = {'trono': 1}  # (the hero)
-Q = dict(); Q0 = dict(a=50, n=54, o=72)
+Q = dict(trono=dict(a=46, n=70, o=50)); Q0 = dict(a=46, n=70, o=55); METADE = ('dossel',)  # (seen from three metres below: baked large, packed at half the side)
 def leva(a, n, o, k):
     """The pictures ready for the pack (povos/grego.py): the grain under a point's size smoothed away, the shadow and the polish at half the detail."""
     s = lambda I, k: nd.gaussian_filter(np.asarray(I, np.float32), (k, k, 0)) if k else I
@@ -526,13 +527,13 @@ def mais():
     from pacote import JS
     f_ = os.path.join(JS, 'nobre-egipcio.js'); s = open(f_, encoding='utf-8').read(); novo = '"mais":' + json.dumps(irmaos(JS), separators=(',', ':')); s, n = re.subn(r'"mais":\[[^\]]*\]', lambda _: novo, s); assert n == 1, 'nobre-egipcio.js sem a lista'; open(f_, 'w', encoding='utf-8').write(s); print(novo)
 def pacote():
-    from pacote import Pacote, JS, _u8, _uri
+    from pacote import Pacote, JS, _u8, _nor8, _uri
     from PIL import Image
     P = Pacote('egipcio'); P.mais = irmaos(JS)
     for s in FEITO:
         if not os.path.exists(os.path.join(RASC, s + '.pkl')): print('sem', s); continue
         d = abre(s)
-        for n, x in d['tex'].items(): a, r, o = leva(*x['t'], .45 if n in SETS or n == 'fuste' else .3); q = Q.get(n, Q0); tx = P.tex(n, a, r, o, heroi=n in SETS, q=q); tx['o'] = _uri(Image.fromarray(_u8(o)), 'webp', q['o']); print(n, {k: round(len(v) * .75 / 1e3) for k, v in tx.items() if isinstance(v, str)}, 'kB')
+        for n, x in d['tex'].items(): a, r, o = x['t']; a, r, o = (I if n not in METADE else np.asarray(I, np.float32).reshape(I.shape[0] // 2, 2, I.shape[1] // 2, 2, 3).mean((1, 3)) for I in (a, r, o)); a, r, o = leva(a, r, o, .45 if n in SETS or n == 'fuste' else .3); q = Q.get(n, Q0); tx = P.tex(n, a, r, o, heroi=n in SETS, q=q); tx['o'] = _uri(Image.fromarray(_u8(o)), 'webp', q['o']); tx['n'] = _uri(Image.fromarray(_nor8(r)), 'webp', q['n']); print(n, {k: round(len(v) * .75 / 1e3) for k, v in tx.items() if isinstance(v, str)}, 'kB')
         for n, x in d['modelos'].items(): x = x if isinstance(x, dict) else dict(lods=x); P.modelo(n, x.get('set', s), x['lods'], x.get('anc'))
     P.grava()
 
