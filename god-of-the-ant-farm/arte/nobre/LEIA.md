@@ -6,11 +6,13 @@ outra. A cor vem depois, pintada por máscaras. Nada é baixado, nada é copiado
 
 | arquivo | o que faz |
 |---|---|
-| `forma.py` | a biblioteca de esculpir e de gravar (numpy + Blender como módulo) |
+| `forma.py` | a biblioteca de esculpir (numpy + Blender como módulo) |
+| `forno.py` (e `forno.c`) | o forno: o relevo, as sombras e as máscaras da escultura no modelo leve, com todos os fios da máquina |
+| `atelie.py` | a máquina comum de todo povo: os conjuntos (`@feito`), o rascunho, a gravação guardada, o peso das figuras, o pacote, a linha de comando |
 | `tinta.py` | a `Tela`: as máscaras gravadas viram mármore, bronze, madeira, marfim, ouro, pano, tinta |
 | `ver.py` (e `ver.c`) | a olhada honesta, em segundos: dia, noite, de perto; a mesma conta de luz do jogo, sem navegador |
 | `pacote.py` | o pacote que o jogo lê (V1) |
-| `povos/grego.py` | o conjunto grego, que é o molde dos outros cinco |
+| `povos/grego.py` | o conjunto grego: só as peças dele — o molde das peças dos outros |
 
 A arte plana (molduras, frisos, mosaicos, pinturas) é outra oficina: `LEIA-desenho.md`.
 
@@ -25,10 +27,7 @@ VENV/bin/python arte/nobre/povos/grego.py mais     # chegou outro nobre-grego-N.
 
 (o VENV pede `bpy` 4.x, numpy, scipy, scikit-image, Pillow; o `ver.c` se compila sozinho com o `gcc`)
 
-| conjunto | tela | tempo (máquina cheia, dois núcleos) | pintar de novo |
-|---|---|---|---|
-| `coluna`, `bronze`, `moveis`, `edicula`, `leao` | 1024 | 2,5 a 6 min | 20 a 45 s |
-| `trono` | 2048 | 12 a 15 min, 4,5 GB de memória | 90 s |
+@@TEMPOS@@
 
 ## Um modelo, passo a passo
 
@@ -50,7 +49,20 @@ VENV/bin/python arte/nobre/povos/grego.py mais     # chegou outro nobre-grego-N.
    `T.gasta` (as quinas lustradas), e o ouro por último; `T.fim()` devolve a cor, o relevo e o ORM. O metal sai 0 ou 1.
 6. **`guarda(conjunto, figuras, modelos)`** no rascunho — `lods(peças)` faz o nível de longe — e, na hora, `pacote`.
 
-Um povo novo: um `povos/<povo>.py` com as suas cores, as suas `_nome`/`nome` marcadas com `@feito`, e o fim do arquivo igual ao do grego.
+**Um povo novo** não copia nada: um `povos/<povo>.py` com as suas cores e as suas `_nome`/`nome`, e a máquina do `atelie.py`:
+
+```python
+from atelie import Atelie
+A = Atelie('nordico', herois=('trono',), Q=dict(trono=dict(a=60, n=58)))   # herois: os conjuntos que só o Ultra lê inteiros; Q: a qualidade de um conjunto
+feito, assado, guarda = A.feito, A.assado, A.guarda
+
+@feito
+def trono(tam=2048):
+    p, m, dens = assado('trono', lambda: _trono(tam))      # esculpe e grava (com `tinta` na linha de comando, lê a gravação guardada)
+    T = t.Tela(m, dens); …; guarda('trono', dict(trono=dict(t=T.fim())), {'trono': dict(lods=f.lods(p), anc=…)})
+
+if __name__ == '__main__': A.main()
+```
 
 ## Olhar
 
@@ -69,7 +81,13 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 - **O relevo falha em riscas:** a gaiola é menor que o relevo, ou o leve corta para dentro da curva. Mais lados, ou gaiola maior — mas a gaiola que
   alcança a peça do lado grava a do lado.
 - **Contorno que se fecha sozinho num recorte:** o triângulo passava por cima do vão; a costura (`_costura`) parte a borda até nenhum cruzar.
-- **A máquina mata a gravação de 2048:** a figura inteira em dobro não cabe na memória; acima de 1024 grava-se no tamanho certo, com mais amostras.
+- **Um desenho comprido fica borrado:** uma cornija de quatro metros inteira na tela leva os pontos de tudo. Grave **um comprimento** (uma repetição do desenho) e
+  ponha-o ponta a ponta nas `vezes` — as quinas são outra peça (`volta(…, retas=…)`). Uma veia, uma mancha ou uma sombra que só está num deles vira escada: pinte-o sem veias.
+- **De longe o desenho some:** o `lods` corta triângulos e a dobra da figura vai junto. Uma peça de linhas compridas leva o seu nível de longe feito à mão, com
+  pontos do próprio leve: `volta(…, tol=…)` e `Peca.de_longe(m)`.
+- **O ouro sai metade tinta:** o metal é 0 ou 1; uma figura de metal com metade do lado mistura os dois na borda (D-1214). O `atelie.py` guarda-o inteiro, no alfa da `o`; só a
+  sombra e o polimento vão com metade do lado.
+- **Asa, folha e pena grossas ou rasgadas:** o `leve_de` não segura uma chapa fina. Desenhe a frente (`asa_plana` no `grego.py`) e corte-a pelo contorno das pontas (`recorte(…, verso=True)`).
 - **Nada de sorteio solto:** só `np.random.default_rng(semente)` (o `guard.js`, regra 708). A mesma receita dá o mesmo pacote.
 - **As ordens dos triângulos contam:** a face vista é a anti-horária; depois de espelhar, `f.ESPELHO` nas `vezes` já vira a face sozinho.
 

@@ -50,6 +50,12 @@ def _uri(im, fmt, q):
     return 'data:image/%s;base64,%s' % (fmt, base64.b64encode(f.getvalue()).decode())
 
 
+def _leve(o, q):
+    """AO and roughness in R and G, and the metal as the alpha's upper half (128 none, 255 metal — never nought: a browser that multiplies the
+    colour by its alpha must still be able to give the shadow back). WebP keeps an alpha to the letter: ten thousand bytes for a set's gold."""
+    m = o[..., 2] > 127; return _uri(Image.fromarray(np.dstack([o[..., 0], o[..., 1], np.full_like(o[..., 0], 255), np.where(m, 255, 128).astype(np.uint8)])), 'webp', q)
+
+
 def _oct(N):
     N = np.asarray(N, np.float64); N = N / np.maximum(np.abs(N).sum(1, keepdims=True), 1e-9)
     x, y, z = N[:, 0].copy(), N[:, 1].copy(), N[:, 2]; m = z < 0
@@ -73,10 +79,11 @@ class Pacote:
     def __init__(self, povo):
         self.povo = povo; self.d = dict(tex={}, modelos={}, trims={}, tiles={}, murais={})
 
-    def tex(self, nome, a, n, o, heroi=False, q=None):
+    def tex(self, nome, a, n, o, heroi=False, q=None, leve=False):
+        """leve: the AO and the polish in WebP and the metal, whole, in its alpha (D-1214) — a third of the JPEG's weight, and the gold's edges exact."""
         q = dict(Q, **(q or {})); a, n, o = _u8(a), _nor8(n), _u8(o); h, w = a.shape[:2]
         for s in (w, h): assert s in (128, 256, 512, 1024, 2048), 'lado %d: potência de 2 até 2048' % s
-        t = dict(w=w, h=h, a=_uri(Image.fromarray(a), 'webp', q['a']), n=_uri(Image.fromarray(n), 'jpeg', q['n']), o=_uri(Image.fromarray(o), 'jpeg', q['o']))
+        t = dict(w=w, h=h, a=_uri(Image.fromarray(a), 'webp', q['a']), n=_uri(Image.fromarray(n), 'jpeg', q['n']), o=_leve(o, q['o']) if leve else _uri(Image.fromarray(o), 'jpeg', q['o']))
         if heroi: t['heroi'] = 1
         self.d['tex'][nome] = t; return t
 
@@ -134,7 +141,10 @@ def le(povo, pasta=None):
     d['peso'] = peso; return d
 
 
-def figura(uri): return np.asarray(Image.open(io.BytesIO(base64.b64decode(uri.split(',', 1)[1]))).convert('RGB'))
+def figura(uri):
+    im = Image.open(io.BytesIO(base64.b64decode(uri.split(',', 1)[1])))
+    if im.mode != 'RGBA': return np.asarray(im.convert('RGB'))
+    q = np.asarray(im); return np.dstack([q[..., :2], np.minimum(q[..., 2], np.clip(q[..., 3].astype(np.int16) * 2 - 255, 0, 255)).astype(np.uint8)])  # (the metal in the alpha: _leve)
 
 
 def forma(m, k=0):
@@ -182,6 +192,9 @@ def confere(povo):
             if k == 'n':
                 q = im[..., :3].reshape(-1, 3).mean(0)
                 if abs(q[0] - 128) > 20 or abs(q[1] - 128) > 20 or q[2] < 170: say('%s.n: o relevo pende para um lado (a média é %s; a de um relevo certo, perto de 128 128 240)' % (n, q.round().astype(int).tolist()))
+    for n in sorted({m['set'] for m in d['modelos'].values()} & set(d['tex'])):  # (a sculpture's metal is gold or paint, never half: a point between is a blurred edge — D-1214)
+        q = figura(d['tex'][n]['o'])[..., 2].astype(float) / 255; meio = 100 * float(((q > .2) & (q < .8)).mean())
+        if meio > 9: say('%s.o: o metal pela metade em %.1f %% dos pontos (as bordas do ouro borradas: guarde-o inteiro)' % (n, meio))
     for n, m in d['modelos'].items():
         if m['set'] not in d['tex']: say('%s: sem as figuras %s' % (n, m['set']))
         teto = TETO.get(n.split('-')[0], 6000)
