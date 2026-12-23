@@ -41,7 +41,7 @@ def juntas(q, P):
     return J
 
 
-def pontos(saida, q, s0=3.):
+def pontos(saida, q, s0=9.):
     """THE BLIND TEST: thirteen points of light, sixteen phases of a stride, from the side above and from the front below; all of one height, no word."""
     c = corpos()['corpos'][q]; (P, _), = poses([(q, s0 * c['T'] + np.arange(16) / 16 * c['T'], None)]); J = juntas(q, P); h, w, H = 300, 176, 372; k = h / c['alt']; ss = 3; im = np.zeros((2 * H * ss, 16 * w * ss, 3))
     def luz(x, y, r):
@@ -57,7 +57,7 @@ OSSOS = [('cabeca', 'pescoco'), ('pescoco', 'peito'), ('peito', 'lombar'), ('lom
 COR = {'E': (232, 176, 92), 'D': (96, 158, 196), '': (226, 222, 212)}
 
 
-def rastro(saida, q, s0=3., W=2400, passadas=2.):
+def rastro(saida, q, s0=8.6, W=2400, passadas=2.):
     """As Marey did: the sticks of the body every 1/24 s along the way, the hip's and the head's paths."""
     c = corpos()['corpos'][q]; n = int(passadas * c['T'] / c['v'] * 24) + 1; s = s0 * c['T'] + np.arange(n) * c['v'] / 24; (P, _), = poses([(q, s, None)]); J = juntas(q, P); a = s[0] - .55; b = s[-1] + .62; ss = 2; k = W * ss / (b - a); H = int((c['alt'] * 1.13 + .10) * k); im = Image.new('RGB', (W * ss, H), (13, 14, 17)); d = ImageDraw.Draw(im, 'RGBA'); X = lambda p: ((p[2] - a) * k, H - (p[1] + .07) * k); d.line([(0, H - .07 * k), (W * ss, H - .07 * k)], fill=(90, 88, 84, 255), width=ss)
     for i in range(n):
@@ -120,7 +120,7 @@ def fileira(saida, q, frente=False, n=12, h=760, dirs=224, s0=3., ss=2):
 
 
 # where each one is when the film is half way: along the way for the side view (the quick behind, so that nobody hides another), and in what lane
-FILA = {'velha': (2.45, .15), 'crianca': (1.15, -.35), 'gordo': (-.05, .25), 'carga': (-1.30, -.1), 'jovem': (-2.55, .2)}
+FILA = {'velha': (2.60, .15), 'crianca': (.98, -.35), 'gordo': (-.18, .25), 'carga': (-1.42, -.1), 'jovem': (-2.70, .2)}
 RAIA = {'jovem': (2.10, .1), 'crianca': (1.12, .35), 'gordo': (.05, 0.), 'velha': (-1.02, .3), 'carga': (-2.05, -.1)}
 def filmes(pasta, quais=('lado', 'frente', 'costas'), seg=5., dirs=112, w=1280, h=430, fps=24, so=None):
     import barro
@@ -128,7 +128,7 @@ def filmes(pasta, quais=('lado', 'frente', 'costas'), seg=5., dirs=112, w=1280, 
     for qual in quais:
         lado = qual == 'lado'; L = []
         for q in FILA:
-            s0 = 6 * c[q]['T'] + c[q]['v'] * seg; s = s0 + c[q]['v'] * t; (P, S), = poses([(q, s, None)]); a, r = FILA[q]
+            s0 = (19.6 if q == 'crianca' else 12.3) * c[q]['T']; s = s0 + c[q]['v'] * t; (P, S), = poses([(q, s, None)]); a, r = FILA[q]
             if lado: em = (r, a - s0)
             else: r, a = RAIA[q]; em = (r, a - s0)
             L.append((boneco(q), P, S, em))
