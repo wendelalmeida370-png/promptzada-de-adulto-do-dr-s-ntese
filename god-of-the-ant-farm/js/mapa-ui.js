@@ -99,7 +99,7 @@
       // (a phone held upright has the sheet in a third of its height: the eye goes on down, to the capital)
       if (W() < H() * 0.8) { const s = F.cap ? casa(F.cap[0], F.cap[1]) : c; M.A = { x: s[0], y: s[1], z: q.alto() }; prende(M.A); } };
     // (how near for the sheet to take most of the height of the screen: a phone held upright)
-    q.alto = () => clamp(H() * 0.74 / (J().h * q.e(1)), 1, q.zmax());
+    q.capital = () => (F.cap ? casa(F.cap[0], F.cap[1]) : null); q.alto = () => clamp(H() * 0.74 / (J().h * q.e(1)), 1, q.zmax());
     // (ult: where the eye was left, for while the sheet is looked at over the whole screen)
     let ult = null; q.pose = function (c) { cam = c; F = Mp().folha(b) || F; if (!ult || M.sup === q) { const h = P.h / M.V.z, [a, z] = lado(M.V.x, M.V.y); ult = [pt(a, h, z + h * P.k), pt(a, 0, z)]; } const [e, o] = ult; c.position.set(e[0], e[1], e[2]); c.fov = P.f; c.near = 0.05; c.far = 1600; c.updateProjectionMatrix(); c.lookAt(o[0], o[1], o[2]); c.updateMatrixWorld(true); };
     q.e = z => (P ? H() * z / (2 * P.h * Math.hypot(1, P.k) * Math.tan(P.f * Math.PI / 360)) * F.w / J().w : 5); q.zmax = () => (P ? clamp(3.2 * Mp().LARGO[clamp(G.Nobre3D ? G.Nobre3D.nivel() || 1 : 1, 1, 3)] / J().w / q.e(1), 1.5, P.h / 0.27) : 1);
@@ -127,7 +127,7 @@
   // to another sheet: the plan of a town (set), or the realm (0)
   function leva(set, como) {
     const asp = M.sup.asp(), J = set ? Ma.cidade(set, asp, M.fid) : Ma.reino(M.fid, asp); if (!J) return false; para(); const ant = M.J, c = set ? G.S.settlements.get(set) : null; if (ant && !set && M.set) M.volta = M.set; M.set = set || 0; M.J = J; M.L = null; M.nomes = []; M.vistos.clear(); M.sel = null; M.volta = 0;
-    const no = M.casa0 && M.sup.tipo === 'mesa' && !ant ? M.casa0 : [J.x0 + J.w / 2, J.y0 + J.h / 2]; if (M.sup.tipo === 'mesa' && ant) no[1] = J.y0 + J.h * 0.48; M.V = { x: no[0], y: no[1], z: como === 'perto' ? 1.12 : 1 }; M.A = { x: no[0], y: no[1], z: 1 }; if ((c || ant) && M.sup.tipo === 'mesa' && (innerWidth || 1280) < (innerHeight || 720) * 0.8) { const g = c || G.Fac.capitalOf(M.fid); if (g) { M.A.x = g.cx; M.A.y = g.cy; } M.A.z = M.sup.alto(); } prende(M.A); if (M.sup.tipo === 'mesa') prende(M.V);
+    const no = M.casa0 && M.sup.tipo === 'mesa' && !ant ? M.casa0 : [J.x0 + J.w / 2, J.y0 + J.h / 2]; if (M.sup.tipo === 'mesa' && ant) no[1] = J.y0 + J.h * 0.48; M.V = { x: no[0], y: no[1], z: como === 'perto' ? 1.12 : 1 }; M.A = { x: no[0], y: no[1], z: 1 }; if ((c || ant) && M.sup.tipo === 'mesa' && (innerWidth || 1280) < (innerHeight || 720) * 0.8) { const g = c ? [c.cx, c.cy] : M.sup.capital(); if (g) { M.A.x = g[0]; M.A.y = g[1]; } M.A.z = M.sup.alto(); } prende(M.A); if (M.sup.tipo === 'mesa') prende(M.V);
     const pr = !set && M.sup.tipo === 'mesa' && Mp().leitura ? Mp().leitura(M.b) : null; M.sigDe = pr ? pr.sig : ''; M.vivas = {}; M.tVivas = 9; M.op = 0; M.gen = pr ? (function* () { M.J = pr.J; return pr.L; })() : Ma.lendo(J); if (c && G.Audio && como) G.Audio.play('click'); ficha(); barras(); M.sujo = 1; return true;
   }
   U.vai = set => (M ? leva(set, set ? 'perto' : 'longe') : false);

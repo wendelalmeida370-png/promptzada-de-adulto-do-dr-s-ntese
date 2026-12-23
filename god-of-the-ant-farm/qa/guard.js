@@ -3574,6 +3574,15 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
 // pela assinatura do que ela mostra, as casas também (mapa3d.js, Mp.sig → Ma.sig)
 { const q = (src['mapa-planta.js'] || []).join('\n'), t = (src['mapa3d.js'] || []).join('\n'); if (q) for (const f of ['planta', 'povoado', 'cresce']) if (!new RegExp(`Mp\\.${f} = function[\\s\\S]{0,1500}?new Cena\\(`).test(q)) fails.push(`a mesma cidade em toda folha: o Mp.${f} não pinta pela Cena (mapa-planta.js; regra 845)`);
   if (t && !/Mp\.sig = \(fid, asp\) => Ma\.sig\(Ma\.reino\(/.test(t)) fails.push('a mesma cidade em toda folha: a mesa não se refaz pela assinatura do G.Mapa (mapa3d.js; regra 845)'); }
+// 846. "quem olha o mapa não muda o mundo": a tela do mapa (mapa-ui.js) não chama porta que muda o mundo nem sorteia; o que um ofício fará sobre o mapa entra pelo registro
+// dele (G.MapaUI.ferramenta), no arquivo dele e pelas mãos (G.Possess.apply)
+{ (src['mapa-ui.js'] || []).forEach((l, k) => { const c = semC(l); if (/\bG\.(R|rr|ri|pick|chance|shuffle|VR|vrr|vri|vpick|vchance)\(|Math\.random|\bG\.(Depot|Possess(?!\.body\()|War|Wars|Naval|Fleets|Village|Trade|Expe|Know)\.\w+\(|\bG\.S(\.\w+)+ (\+|-|\*)?= /.test(c)) fails.push(`quem olha o mapa não muda o mundo: mapa-ui.js:${k + 1} (regra 846): ${l.trim().slice(0, 100)}`); }); }
+// 847. "uma folha, um dono": o que está sobre a mesa do conselho — a folha olhada, a planta que se desenrola, a cidade que cresce — só o mapa-ui.js pede (Mp.olhada, mostra, cobre)
+{ for (const f of files) if (!['mapa-ui.js', 'mapa3d.js'].includes(f)) (src[f] || []).forEach((l, k) => { if (/(Mapa3D|\bMp(\(\))?)\.(olhada = |mostra\(|cobre\()/.test(semC(l))) fails.push(`uma folha, um dono: ${f}:${k + 1} mexe na folha da mesa (regra 847)`); }); }
+// 848. "quem toma as teclas as devolve": o arquivo que põe o G.Modes.toma é o que o tira
+{ for (const f of files) { const t = (src[f] || []).map(semC).join('\n'); if (/Modes\.toma = (?!null)\w/.test(t) && !/Modes\.toma = null/.test(t)) fails.push(`quem toma as teclas as devolve: ${f} põe o Modes.toma e não o tira (regra 848)`); } }
+// 849. "nada depois de um comentário" nos arquivos do mapa: um laço, um if ou uma volta depois de «// (…)» na mesma linha é um código que ninguém vê sumir (as estradas do reino: L-2640)
+{ for (const f of files.filter(q => /^mapa/.test(q))) (src[f] || []).forEach((l, k) => { const i = l.search(/(^|[ ;{}])\/\/ /); if (i >= 0 && l.slice(0, i).trim() && /\b(for|while) \((let|const) |\b(const|let) [\w{\[][^=]{0,60} = .*;\s*$|\bif \(.*\) .*;\s*$|\breturn [^.]*;\s*$/.test(l.slice(i))) fails.push(`nada depois de um comentário: ${f}:${k + 1} (regra 849): ${l.slice(i).trim().slice(0, 100)}`); }); }
 
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
