@@ -43,7 +43,7 @@ def pele(P):
 
 def vela(P):
     """The sail: eight cloths, madder and undyed, sewn edge to edge; the ropes that keep a woollen sail whole crossed over it, stitched at each meeting; smoke and salt in it."""
-    l, n = 2.4, 768; F = Folha(l, l, n / l, 2, True, True, '#cdbb98', .93, 91, W=n, H=n); r = np.random.default_rng(92); w = l / 8
+    l, n = 2.4, 1024; F = Folha(l, l, n / l, 2, True, True, '#cdbb98', .93, 91, W=n, H=n); r = np.random.default_rng(92); w = l / 8
     ny, nx = F.z.shape; yy, xx = np.mgrid[0:ny, 0:nx] / F.px
     for i in range(4): F.pinta(F.mascara(lambda c, p, i=i: c.drawRect(skia.Rect.MakeLTRB(w * 2 * i, -.1, w * (2 * i + 1), l + .1), p)), ['#8a2c1d', '#7f2719', '#913222', '#84291b'][i])
     d = np.abs((xx / w + .5) % 1 - .5) * w; F.z += (.0022 * np.exp(-(d / .008) ** 2)).astype(np.float32); F.c *= (1 - .30 * np.exp(-((d - .010) / .003) ** 2))[..., None]
