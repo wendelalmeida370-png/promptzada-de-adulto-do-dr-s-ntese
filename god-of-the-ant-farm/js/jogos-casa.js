@@ -58,7 +58,7 @@
   // quantos a casa guarda, pelo degrau dela (os números de cada jogo: G.JogoDados.SETS, G.Cartas.SETS)
   JC.guarda = function (b, tipo) { const L = tipo === 'dados' ? G.JogoDados && G.JogoDados.SETS : G.Cartas && G.Cartas.SETS; return b && L ? L[b.esc] || L.taberna || 1 : 0; };
   const coin = b => !!b && E().coinage(G.Village.facOfSet(b.set));
-  const money = (b, n) => (G.Falas ? G.Falas.price((G.Fac.get(G.Village.facOfSet(b.set)) || {}).civ || 'classico', n) : String(n));
+  const money = (b, n) => (G.Falas ? G.Falas.price(b, n) : String(n));
   JC.money = money;
   const NUM = ['nenhum', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'];
 

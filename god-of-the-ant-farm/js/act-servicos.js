@@ -542,7 +542,7 @@
 
   // ------------------------------ the definition, and the god's body at the baths ------------------------------
   const where = b => G.Village.buildName(b).toLowerCase();
-  const money = (b, n) => (G.Falas ? G.Falas.price((G.Fac.get(facOf(b)) || {}).civ || 'classico', n) : String(n));
+  const money = (b, n) => (G.Falas ? G.Falas.price(b, n) : String(n));
   const de = b => 'd' + (G.gen(G.Village.buildName(b)) === 'a' ? 'a ' : 'o ') + where(b);
   A.def('termas', {
     name: 'Termas', conserve: false, many: false,

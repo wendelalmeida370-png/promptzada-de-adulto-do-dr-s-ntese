@@ -510,6 +510,12 @@
     // a coin into the purse: its ring, a little higher each one (i) — and the last (ultima): the purse's thump and the shine
     'moeda-bolsa': (t, v, o) => { const i = Math.max(0, Math.min(12, o.i | 0)); const f = G.vrr(2900, 3200) * Math.pow(2, i / 24); osc('sine', f, t, 0.12, 0.04 * v, sfx, f * 0.995); osc('sine', f * 1.51, t, 0.07, 0.022 * v, sfx); nz(t, 0.006, 0.05 * v, 'bandpass', 5200, 3);
       if (o.ultima) { osc('sine', 180, t + 0.03, 0.12, 0.14 * v, sfx, 110); nz(t + 0.03, 0.06, 0.06 * v, 'bandpass', 600, 1.5); sino(1568, t + 0.06, 0.035 * v, 0.7, true); sino(2093, t + 0.1, 0.025 * v, 0.6, true); } },
+    // the body's own coins, as it goes about (the front B, D-1164): one or more come in — two bright rings, each a step up, and the pot's
+    // small knock under them —; one goes out — a single ring that falls, and the leather closing over the place it left
+    'moeda-entra': (t, v, o) => { const n = Math.max(1, Math.min(4, (o.n | 0) || 1)); for (let k = 0; k <= n; k++) { const f = [2637, 3136, 3520, 3951, 4186][k], at = t + k * 0.07; osc('sine', f, at, 0.16, 0.034 * v, sfx, f * 0.997); osc('sine', f * 1.51, at, 0.08, 0.014 * v, sfx); nz(at, 0.005, 0.035 * v, 'bandpass', 5200, 3); }
+      osc('sine', 210, t + 0.02, 0.09, 0.05 * v, sfx, 140); },
+    'moeda-sai': (t, v, o) => { const n = Math.max(1, Math.min(3, (o.n | 0) || 1)); for (let k = 0; k < n; k++) { const at = t + k * 0.08, f = 2349 - k * 160; osc('sine', f, at, 0.13, 0.03 * v, sfx, f * 0.94); nz(at, 0.006, 0.03 * v, 'bandpass', 3600, 3); }
+      nz(t + 0.05 + n * 0.06, 0.09, 0.035 * v, 'bandpass', 520, 1.4); osc('sine', 165, t + 0.05 + n * 0.06, 0.09, 0.05 * v, sfx, 105); },
     // the fanfare of a game won: the brass up the major chord — sol, dó, mi — to the held chord, the drum under it, the lyre's run and the
     // coins' shimmer over it
     'vitoria-fanfarra': (t, v) => { const f0 = 261.63; for (const [r, at] of [[0.75, 0], [1, 0.12], [1.25, 0.24]]) metal(f0 * 2 * r, t + at, 0.1, 0.05 * v);
@@ -538,7 +544,9 @@
   const UI_GAIN = { 'dados-copo': 2.4, 'dados-rolar': 2, 'dados-parar': 2.2, 'cartas-embaralhar': 2, 'cartas-dar': 2, 'cartas-jogar': 1.3, 'cartas-virar': 2.4, aposta: 1.3, vitoria: 0.6, derrota: 0.75,
     // (the feast's, measured in a context with no speaker by the same chain as the speakers' — G.Audio.pico, qa/visual/festa-fotos.js, D-956: each one
     // under the clatter of the tablets and the dice it goes with, the fanfare and the applause the loudest, none of them nor all of a win together clipping)
-    pouso: 1.4, suspense: 1.2, 'rodada-ganha': 1, 'rodada-perdida': 1, 'rodada-empate': 1.2, 'gloria-tique': 3.3, 'moeda-bolsa': 1.3, 'vitoria-fanfarra': 0.6, aplauso: 2.1, 'derrota-suave': 0.9, cravou: 1.1, 'dado-voa': 3, tensao: 0.85, 'dado-conta': 3.5 };
+    pouso: 1.4, suspense: 1.2, 'rodada-ganha': 1, 'rodada-perdida': 1, 'rodada-empate': 1.2, 'gloria-tique': 3.3, 'moeda-bolsa': 1.3, 'vitoria-fanfarra': 0.6, aplauso: 2.1, 'derrota-suave': 0.9, cravou: 1.1, 'dado-voa': 3, tensao: 0.85, 'dado-conta': 3.5,
+    // (the coins of every day: under the feast's own, one hears them and goes on — D-1164)
+    'moeda-entra': 1.1, 'moeda-sai': 1.2 };
   for (const k in UI_GAIN) { const f0 = UI[k]; UI[k] = (t, v, o) => f0(t, v * UI_GAIN[k], o); }
   A.UI = Object.freeze(Object.keys(UI));
   A.tocouUi = []; // (what the screen rang — kept while A.gravar is on: the proofs')
