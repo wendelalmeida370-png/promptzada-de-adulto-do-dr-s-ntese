@@ -60,7 +60,7 @@ static F linhas(F x0, F y, F z) {
       F g[3] = {n[1] * T[2] - n[2] * T[1], n[2] * T[0] - n[0] * T[2], n[0] * T[1] - n[1] * T[0]}; F sd = (w[0] * g[0] + w[1] * g[1] + w[2] * g[2]) / (len3(g[0], g[1], g[2]) * mx(d, 1e-6f));   /* -1 … 1: which side, and past the ends 0 */
       F fa = l->a[bj] + (l->a[bj + 1] - l->a[bj]) * bt, fb = l->b[bj] + (l->b[bj + 1] - l->b[bj]) * bt, fora = expf(-h * h / 200.f), e = l->e;
       s -= fa * expf(-(sqrtf(d * d + e * e) - e) / l->wv) * fora;
-      if (fb != 0) { F u = d / l->wb, sb = sd * (fb > 0 ? 1 : -1); if (sb > 0) s += fabsf(fb) * sb * (1 - expf(-d / (l->wt))) * expf(-u * u) * fora; } } }
+      if (fb != 0) { F u = d / l->wb, sb = sd * (fb > 0 ? 1 : -1); if (sb > 0) s += fabsf(fb) * sb * (1 - expf(-d * d / (l->wt * l->wt))) * expf(-u * u) * fora; } } }
   return s;
 }
 
@@ -176,6 +176,14 @@ static F labios(F x, F y, F z) {
   return r * m * sst(1.16f, .98f, t);
 }
 
+/* unequal like a hand's work: a smooth noise over a lattice of hashed heights, -1..1 (a product of sines shows its weave in a low light) */
+static F canto_(int i, int j, int k) { unsigned h = (unsigned)i * 374761393u + (unsigned)j * 668265263u + (unsigned)k * 2246822519u; h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16; return (h & 65535) / 32767.5f - 1; }
+static F grao(F x, F y, F z) {
+  int i = (int)floorf(x), j = (int)floorf(y), k = (int)floorf(z); F u = x - i, v = y - j, w = z - k; u = u * u * u * (u * (u * 6 - 15) + 10); v = v * v * v * (v * (v * 6 - 15) + 10); w = w * w * w * (w * (w * 6 - 15) + 10); F r = 0;
+  for (int c = 0; c < 8; c++) r += canto_(i + (c & 1), j + (c >> 1 & 1), k + (c >> 2)) * ((c & 1) ? u : 1 - u) * ((c >> 1 & 1) ? v : 1 - v) * ((c >> 2) ? w : 1 - w);
+  return r;
+}
+
 static F pele(F x, F y, F z, int *mat, F *so) {
   F X = fabsf(x); F d = cranio_e_rosto(x, y, z); int perto = z > 30 && y > -62 && y < 40; F lado = x > 0 ? 1 : -1;
   F dl = 0; if (d < 26 && d > -26) { dl = bolas(x, y, z); d -= dl; }
@@ -188,7 +196,7 @@ static F pele(F x, F y, F z, int *mat, F *so) {
     c1 = mn(cap(X, y, z, 13, P(fossa_y) - 7, P(fossa_z) + 1, 90, P(fossa_y) + 4, P(fossa_z) - 24, 7.5f, 6), cap(X, y, z, 90, P(fossa_y) + 4, P(fossa_z) - 24, 122, P(fossa_y) - 3, P(fossa_z) - 42, 6, 5)); p = smin(p, c1, 10); d = smin(d, p, P(pescoco_junta)); }
   if (d < 14 && d > -14) d -= linhas(x, y, z);
   /* the hand on the clay: nothing alive is a perfect surface */
-  { F q = P(pele_fina); d -= q * (sinf(.62f * x + 1.4f * sinf(.27f * y + 1)) * sinf(.55f * y + 1.2f * sinf(.31f * z)) * sinf(.58f * z + 1.3f * sinf(.23f * x + 2)) + .45f * sinf(1.9f * x + 1.1f * sinf(.9f * z)) * sinf(1.7f * y + 1.3f * sinf(.8f * x + 1)) * sinf(1.8f * z)); }
+  d -= P(pele_fina) * (1.5f * grao(.17f * x, .15f * y, .17f * z) + .8f * grao(.41f * x + 9, .37f * y, .41f * z));
   /* the eye */
   *mat = PELE; F olho = 1e3;
   if (perto && X > 4 && X < 66 && y > -26 && y < 30 && z > 45) {
