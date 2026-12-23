@@ -51,14 +51,46 @@
   // (a part with presets of its own — the nature's pillars, NATUREZA.md — adds its fields to every preset from its own file, never by
   // editing this table: R3.qualAdd('mata', { baixa: 0, media: 0.5, alta: 0.8, ultra: 1 }); D-466)
   R3.qualAdd = function (k, byQ) { if (!byQ) return; for (const q in QUAL) if (byQ[q] !== undefined) QUAL[q][k] = byQ[q]; qc = null; };
-  R3.q = (() => { try { return localStorage.getItem('gotaf-3dq') || 'media'; } catch (e) { return 'media'; } })();
-  if (!QUAL[R3.q]) R3.q = 'media';
+  R3.q = (() => { try { return localStorage.getItem('gotaf-3dq') || ''; } catch (e) { return ''; } })();
+  let dada = !QUAL[R3.q]; if (dada) R3.q = 'media'; // (nobody chose this picture: the card does, once, as the renderer is made — D-1300)
   // (a preset, and the player's own changes over it: view distance, people drawn, resolution, shadows, grass)
   let over = {}; try { const o = JSON.parse(localStorage.getItem('gotaf-3dover') || 'null'); if (o && typeof o === 'object') for (const k in o) if (k in QUAL.media && Number.isFinite(o[k])) over[k] = o[k]; } catch (e) { }
+  if (Object.keys(over).length) dada = false;
   let qc = null;
+  // THE PICTURE NOBODY CHOSE (D-1300). The first quality of a browser whose player never touched the menu's: a strong card, known
+  // by its name, begins on the Alta — the picture the game is made for, on a computer —, and all the rest (a telephone, the
+  // processor's own card, a machine that draws by itself, a name nobody knows) on the Média, as before. A picture given like this
+  // that the card cannot carry goes back to the Média by itself, once, and says so; one that runs easily on a computer is told,
+  // once, that there is a richer one. What the player chooses is never touched. All of it stays in this browser
+  const FORTE = [/\bRTX\b/i, /\bGTX\s?(?:9[78]0|10[678]0|16[56]0)/i, /\bTITAN\b/i, /Radeon.*\bRX\s?(?:4[78]0|5[789]0|Vega|[5-9]\d{3})/i, /Radeon (?:Pro|VII)\b/i,
+    /\bArc\b.*\b(?:A[57]\d0|B5\d0)/i, /Apple M\d+ (?:Pro|Max|Ultra)\b/i, /Apple M(?:[3-9]|\d\d)\b/i];
+  R3.firstQ = (card, touch) => (!touch && card && !/SwiftShader|llvmpipe|softpipe|Basic Render/i.test(card) && FORTE.some(r => r.test(card)) ? 'alta' : 'media');
+  // (what a run of frames says of a given picture: too heavy for ten seconds on end, or easy for forty. st: { slow, easy }; a frame
+  // behind a passage's dark — the works take eight times their time there, D-1306 — says nothing)
+  R3.sente = function (st, fps, dt, livre) {
+    if (!(dt > 0) || dt > 1 || !livre) return null;
+    st.slow = fps < 26 ? (st.slow || 0) + dt : 0; st.easy = fps > 54 ? (st.easy || 0) + dt : 0;
+    return st.slow > 10 ? 'pesada' : st.easy > 40 ? 'folgada' : null;
+  };
+  const touchy = () => { try { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(pointer: fine)').matches); } catch (e) { return false; } };
+  // (the card's name: the plain one where the browser gives it, the extension's where the plain one says only the browser's own)
+  function cardName() {
+    try { const gl = renderer.getContext(); let n = String(gl.getParameter(gl.RENDERER) || ''); if (n && !/^(?:WebKit|Mozilla)/i.test(n)) return n;
+      const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL) || '') : n; } catch (e) { return ''; }
+  }
+  const sentiu = {};
+  R3.given = () => dada;
+  R3.pesa = pesa;
+  function pesa(rdt, livre) {
+    if (!dada) return; const k = R3.sente(sentiu, R3.fps, rdt, livre); if (!k) return; const say = t => { if (G.IncUI && G.IncUI.toast) G.IncUI.toast(t, 7); };
+    const key = G.Input3D && G.Input3D.label ? G.Input3D.label('menu') : 'Esc';
+    if (k === 'pesada' && R3.q !== 'media') { R3.setQuality('media'); say(`A imagem ficou mais leve sozinha, para o jogo correr liso. No menu (${key}) → Gráficos você escolhe outra.`); return; }
+    if (k === 'folgada' && R3.q === 'media' && !touchy()) say(`O jogo está correndo liso neste computador: no menu (${key}) → Gráficos → Alta a imagem fica bem mais rica.`);
+    dada = false; // (said once)
+  }
   R3.Q = () => qc || (qc = Object.assign({}, QUAL[R3.q] || QUAL.media, over));
-  R3.setQuality = function (k) { if (!QUAL[k]) return; R3.q = k; over = {}; qc = null; try { localStorage.setItem('gotaf-3dq', k); localStorage.removeItem('gotaf-3dover'); } catch (e) { } if (renderer) applyQuality(); };
-  R3.setOver = function (k, v) { if (!(k in QUAL.media) || !Number.isFinite(v)) return; over[k] = v; qc = null; try { localStorage.setItem('gotaf-3dover', JSON.stringify(over)); } catch (e) { } if (renderer) applyQuality(); };
+  R3.setQuality = function (k) { if (!QUAL[k]) return; dada = false; R3.q = k; over = {}; qc = null; try { localStorage.setItem('gotaf-3dq', k); localStorage.removeItem('gotaf-3dover'); } catch (e) { } if (renderer) applyQuality(); };
+  R3.setOver = function (k, v) { if (!(k in QUAL.media) || !Number.isFinite(v)) return; dada = false; over[k] = v; qc = null; try { localStorage.setItem('gotaf-3dover', JSON.stringify(over)); } catch (e) { } if (renderer) applyQuality(); };
 
   let THREE = null, renderer = null, scene = null, camera = null, canvas = null;
   let skyU = null; // (the sky's uniforms — G.Ceu3D's —: what reflects the sky reads them)
@@ -212,6 +244,7 @@
     canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:none;z-index:1;opacity:0;outline:none;';
     document.body.insertBefore(canvas, document.getElementById('game').nextSibling);
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
+    if (dada && R3.q === 'media') { R3.q = R3.firstQ(cardName(), touchy()); qc = null; } else dada = false; // (before anything is made in a quality: nothing is made twice)
     // (the neutral curve keeps the colours the god's view paints: ACES would darken and wash them; the exposure follows the
     // hour — light(): the eye opens a little at dusk and at night, as ours does)
     renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -785,6 +818,7 @@
     // (the clouds' shadows move as the sky's clouds do; darker under a bright sun, none at night)
     G.Ground3D.clouds(0, 0, skyU.cover.value, 0); // (the clouds' shadows are the sky's now, on every material along the key light — ceu3d.js: gxLightAt —, not the land's own)
     if (focus) stream(focus.X, focus.Z, (budget === undefined ? 6 : budget) * R3.folga);
+    const livre = R3.folga <= 1;
     G.Build3D && G.Build3D.insideTick && G.Build3D.insideTick(rdt, focus); // (the insides round the body: before the people who stand in them)
     G.People3D && G.People3D.update && G.People3D.update(rdt, focus);
     G.Things3D && G.Things3D.update && G.Things3D.update(rdt, focus); // (before the fire's drawing: it hands over its flames)
@@ -801,6 +835,7 @@
     if (hid) for (const g of hid) g.visible = true;
     R3.info = renderer.info;
     if (rdt > 0) R3.fps = R3.fps ? R3.fps * 0.95 + (1 / rdt) * 0.05 : 1 / rdt;
+    pesa(rdt, livre);
   };
   // the pictures of the shadows of the flames' lights that are due (D-707): drawn here, before the frame, in a scene of their own that
   // holds only the insides drawn and those lights — three.js's own pass takes every mesh that casts a shadow round a light, six times

@@ -33,10 +33,10 @@
   At.flush = drop; // (for the proofs: the world changed by hand within the same instant)
   function census() {
     const S = G.S; if (cen && cenS === S && cenK === S.clock && cenN === S.villagers.size) return cen;
-    const ins = new Map(), homes = new Map(), jobs = new Map(), sac = new Set(), vig = new Set();
+    const ins = new Map(), homes = new Map(), jobs = new Map(), sac = new Set(), vig = new Map();
     for (const v of S.villagers.values()) {
       if (v.role === 'sacerdote' && v.set > 0 && !v.captive && !v.jail && !(v.aboard > 0)) sac.add(v.set); // (the towns with a priest at home: At.guarda)
-      if ((v.role === 'guerreiro' || v.role === 'vigia') && v.set > 0 && !v.captive && !v.jail && !(v.aboard > 0)) vig.add(v.set); // (and the ones with a watch)
+      if ((v.role === 'guerreiro' || v.role === 'vigia') && v.set > 0 && !v.captive && !v.jail && !(v.aboard > 0)) { const q = vig.get(v.set); if (q) q.push(v); else vig.set(v.set, [v]); } // (and each town's watch: At.vela)
       if (v.job > 0) { const j = jobs.get(v.job); if (j) j.push(v); else jobs.set(v.job, [v]); } // (who works in each building: its post, economy.js E.place)
       if (v.inside > 0) {
         let e = ins.get(v.inside); if (!e) ins.set(v.inside, e = { n: 0, awake: 0, cook: 0, hearth: 0 });
@@ -109,10 +109,13 @@
   At.lit = b => !!b && !!b.built && b.type !== 'ruin' && At.awake(b) > 0 && !dark(b);
   // the kept fire of a temple (D-1296): the town's priest — free and at home: not in chains, not in jail, not at sea — feeds it at dusk and it burns the
   // night through, with nobody awake inside; a temple without a priest has nobody to keep it, and none burns while the New Fire is awaited
-  // (and the seat's, D-1307: the fire at the door of who governs is where the town's watch stands — a warrior or a watchman of the town, free and at
-  // home —; without a watch, whoever lives in the seat keeps it; an empty seat in a town with nobody to watch it stays dark)
+  // (and the seat's, D-1307, D-1250: the fire at the door of who governs is where the town's watch stands — a warrior or a watchman of the town, free and in
+  // the town, not on a march: within WATCH tiles of the door —; without a watch, whoever lives in the seat keeps it; an empty seat in a town with nobody
+  // to watch it stays dark)
+  At.WATCH = 45;
   const moram = b => { const h = census().homes.get(b.id); return !!h && h.vs.some(v => v.age >= 14 && !v.captive && !v.jail && !(v.aboard > 0)); };
-  At.guarda = b => !!b && !!b.built && !dark(b) && (b.type === 'temple' ? census().sac.has(b.set) : !!G.Casa && G.Casa.isSeat(b) && (census().vig.has(b.set) || moram(b)));
+  At.vela = b => !!G.Casa && G.Casa.isSeat(b) && !dark(b) && ((census().vig.get(b.set) || NONE).some(v => Math.hypot(v.x - b.x, v.y - b.y) < At.WATCH) || moram(b));
+  At.guarda = b => !!b && !!b.built && (b.type === 'temple' ? !dark(b) && census().sac.has(b.set) : At.vela(b));
 
   // ------------------------------ what lies about a building ------------------------------
   // only what its people and their trades have: the woodcutter's wood (a house keeps none of its own in the world, D-163),

@@ -20,7 +20,7 @@ JS = os.path.join(ROOT, 'js')
 PARTE = 8 * 1024 * 1024    # (a file of the pack at most)
 TOTAL = 14 * 1024 * 1024   # (a people's pack at most — palace and temple: the contract's budget, D-1288)
 Q = dict(a=88, n=90, o=84)  # (the pictures' qualities: colour in WebP; relief and ORM in JPEG 4:4:4 — WebP's halved chroma smears both)
-TETO = {'trono': 20000, 'coluna': 9000, 'estatua': 12000}  # (triangles, by the first word of a model's name; the others 6000)
+TETO = {'trono': 20000, 'coluna': 9000, 'estatua': 12000, 'deusa': 12000}  # (triangles, by the first word of a model's name; the others 6000)
 
 
 def _u8(a):
@@ -129,6 +129,17 @@ class Pacote:
             z = os.path.getsize(f); total += z; print('%s: %.2f MB' % (os.path.basename(f), z / 1048576))
         for it in sorted(itens, key=lambda q: -q[3])[:24]: print('   %-9s %-22s %7.0f KB%s' % (it[0], it[1], it[3] / 1024, '' if it[0] != 'modelos' else '   ' + ' / '.join(str(L['nt']) for L in it[2]['lod']) + ' tri'))
         return total
+
+
+    def troca(self, sufixo='', fora=(), pasta=None):
+        """Only the changed pieces of a file that is already there (its sufixo: '', '-2'…): what this bench holds goes over what the file has, what fora
+        names goes out of it, whatever its kind, and everything else stays byte for byte — a hand that made one picture again needs no draft of the others (D-1251)."""
+        f = os.path.join(pasta or JS, 'nobre-%s%s.js' % (self.povo, sufixo)); s = open(f, encoding='utf-8').read(); i, j = s.index('receive('), s.rindex(')'); povo, d = s[i + 8:j].split(',', 1); assert json.loads(povo) == self.povo; d = json.loads(d); novo = {k: dict(d.get(k, {})) for k in self.d}
+        for n in fora: assert any(n in novo[k] for k in novo), '%s não tem «%s»' % (os.path.basename(f), n); [novo[k].pop(n, None) for k in novo]
+        for k in self.d: novo[k].update(self.d[k])
+        out = {k: v for k, v in d.items() if k not in novo}; out.update({k: v for k, v in novo.items() if v}); mais = out.pop('mais', None)
+        if mais is not None: out['mais'] = mais
+        s = s[:i] + 'receive(%s,%s' % (povo, json.dumps(out, separators=(',', ':'), ensure_ascii=False)) + s[j:]; assert len(s.encode()) <= PARTE, 'passa de um arquivo'; open(f, 'w', encoding='utf-8').write(s); print('%s: %.2f MB' % (os.path.basename(f), len(s.encode()) / 1048576))
 
 
 # ------------------------------ read back ------------------------------

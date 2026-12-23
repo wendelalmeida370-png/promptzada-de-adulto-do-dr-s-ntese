@@ -3,7 +3,7 @@
 // palácio, e fecha. Confere: o corpo no lugar pedido e olhando para ele, a barra sem cobrir os painéis do alto nem o pé da tela, o filme
 // andando e a tecla que o acaba, nenhum erro nem aviso.
 //   bash qa/navegador.sh node qa/visual/passeio-fotos.js PASTA [pc|celular]
-//   env: SAVE (um save .json) ou WORLD (um mundo pronto; vitrine), Q (media), N (quantos palácios; 2), FILME (segundos do filme; 6), FRAMES
+//   env: LUGARES=trono,conselho,… (o conselho leva também ao mapa do reino, D-1308); SAVE (um save .json) ou WORLD (um mundo pronto; vitrine), Q (media), N (quantos palácios; 2), FILME (segundos do filme; 6), FRAMES
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const path = require('path'), fs = require('fs');
 const OUT = path.resolve(process.argv[2] || '.'); fs.mkdirSync(OUT, { recursive: true }); const ROOT = path.resolve(__dirname, '..', '..');
@@ -47,10 +47,13 @@ const W = process.env.WORLD || 'vitrine'; const N = +process.env.N || 2, FILME =
       let d = p.yaw - at.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
       const R = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' ? [r.left, r.top, r.right, r.bottom] : null; };
       const cor = [...document.querySelectorAll('.ps-chips button')].map(e => e.getBoundingClientRect().height);
-      return { onde: Pa.onde, dentro: v.inside === b.id, longe: +Math.hypot(p.X - X, p.Z - Z).toFixed(2), rumo: +d.toFixed(2), bar: R('.ps-bar'), who: R('.ih-who'), clock: R('.ih-clock'), compass: R('.ih-compass'), hot: R('.ih-hotbar'), corner: R('.ih-corner'), ban: R('#inc-banner'), tb: [...document.querySelectorAll('.ih-tbtn')].map(e => { const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' ? [r.left, r.top, r.right, r.bottom] : null; }).filter(Boolean), W: innerWidth, H: innerHeight, alt: Math.min(...cor) }; });
+      // (the hour, the film and the way out always whole in the bar, whatever the length of the list of places — L-2633)
+      const dona = e => { const r = e.getBoundingClientRect(), o = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!o && e.contains(o); }; const some = [...document.querySelectorAll('.ps-atos button')].filter(e => !dona(e)).map(e => e.dataset.p), on = document.querySelector('.ps-chips .on'); if (on && !dona(on)) some.push(on.dataset.l);
+      return { onde: Pa.onde, dentro: v.inside === b.id, longe: +Math.hypot(p.X - X, p.Z - Z).toFixed(2), rumo: +d.toFixed(2), bar: R('.ps-bar'), who: R('.ih-who'), clock: R('.ih-clock'), compass: R('.ih-compass'), hot: R('.ih-hotbar'), corner: R('.ih-corner'), ban: R('#inc-banner'), tb: [...document.querySelectorAll('.ih-tbtn')].map(e => { const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' ? [r.left, r.top, r.right, r.bottom] : null; }).filter(Boolean), W: innerWidth, H: innerHeight, some, atos: document.querySelectorAll('.ps-atos button').length, alt: Math.min(...cor) }; });
     const cruza = (a, c) => a && c && a[0] < c[2] - 1 && a[2] > c[0] + 1 && a[1] < c[3] - 1 && a[3] > c[1] + 1;
     console.log(nome, JSON.stringify({ onde: q.onde, dentro: q.dentro, longe: q.longe, rumo: q.rumo, bar: q.bar && q.bar.map(Math.round) }));
     if (q.longe > 0.6) bad.push(`${nome}: o corpo a ${q.longe} m do lugar`); if (Math.abs(q.rumo) > 0.35) bad.push(`${nome}: o corpo olha para outro lado (${q.rumo})`); if ((q.onde !== 'fora') !== q.dentro) bad.push(`${nome}: dentro ${q.dentro}`);
+    if (q.some.length || q.atos < 2) bad.push(`${nome}: na barra não se vê ${q.some.join(', ') || 'o filme e o fechar'}`);
     if (!q.bar) bad.push(`${nome}: a barra não aparece`); else { for (const k of ['who', 'clock', 'compass', 'hot', 'corner', 'ban']) if (cruza(q.bar, q[k])) bad.push(`${nome}: a barra cobre ${k} ${q.bar.map(Math.round)} × ${q[k].map(Math.round)}`); if (q.tb.some(t => cruza(q.bar, t))) bad.push(`${nome}: a barra cobre um botão do toque`); if (q.bar[0] < 0 || q.bar[2] > q.W) bad.push(`${nome}: a barra sai da tela`); }
   };
   await confere('fachada-0'); await foto('passeio-0-fachada');
@@ -59,6 +62,11 @@ const W = process.env.WORLD || 'vitrine'; const N = +process.env.N || 2, FILME =
     for (const lugar of (process.env.LUGARES || 'trono').split(',')) {
       await page.evaluate(l => { const e = document.querySelector(`.ps-chips button[data-l="${l}"]`); if (e) e.click(); }, lugar);
       await anda('false', 4); if (k === 0) await foto('passeio-titulo'); await vista(`passeio-${k}-${lugar}`, k > 0); r = await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`${lugar}-${k}`); await foto(`passeio-${k}-${lugar}`);
+      // (the realm's map, D-1308: asked for in the bar, close over the sheet, then the whole of it; a key and the eye is back)
+      if (lugar === 'conselho') { const tem = await page.evaluate(() => { const e = document.querySelector('.ps-chips [data-p="mapa"]'); if (!e) return false; e.click(); return true; }); if (!tem) { bad.push(`${lugar}-${k}: sem o «Ver o mapa»`); continue; }
+        r = await anda('G.Passeio.filmando() && G.Passeio.filmando().t > G.Passeio.filmando().planos[0].s * 0.66', 500); if (!r.ok) bad.push(`${lugar}-${k}: o olho não chegou ao mapa`); await foto(`passeio-${k}-mapa-de-perto`);
+        r = await anda('G.Passeio.filmando() && G.Passeio.filmando().t > G.Passeio.filmando().planos[0].s + 0.3', 500); if (!r.ok) bad.push(`${lugar}-${k}: o olho não ficou sobre o mapa`); await foto(`passeio-${k}-mapa`);
+        await page.evaluate(() => G.Input3D.press('interagir')); r = await anda('!G.Passeio.filmando()', 90); if (!r.ok) bad.push(`${lugar}-${k}: a tecla não trouxe o olho de volta`); await anda('false', 10); }
     }
     if (k + 1 < Math.min(N, total)) { await page.evaluate(() => document.querySelector('.ps-b[data-p="prox"]').click()); await anda('false', 14); await foto(`passeio-${k + 1}-titulo`); await vista(`passeio-${k + 1}-fachada`, true); await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`fachada-${k + 1}`); await foto(`passeio-${k + 1}-fachada`); }
   }

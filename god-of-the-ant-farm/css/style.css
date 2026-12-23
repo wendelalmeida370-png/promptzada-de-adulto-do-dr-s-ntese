@@ -2470,17 +2470,22 @@ canvas#game3d { touch-action: none; transition: none; }
 /* ================= o passeio pelos palácios (js/passeio.js, D-1241) ================= */
 /* the bar over the body's screen: the palace one is at, the one before and the one after, its places; the title over the dark while a hall
    is made behind it; the film's two bars and the blink between its shots */
-.ps-bar { position: absolute; z-index: 5; left: 50%; top: calc(46px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); display: flex; align-items: stretch; gap: 6px; padding: 7px; width: min(660px, calc(100vw - 560px)); min-width: 420px; pointer-events: auto; text-align: center; }
+.ps-bar { position: absolute; z-index: 5; left: 50%; top: calc(46px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); display: flex; align-items: stretch; gap: 6px; padding: 7px; width: min(820px, calc(100vw - 560px)); min-width: 420px; pointer-events: auto; text-align: center; }
 .ps-bar.hidden { display: none; }
 .ps-mid { flex: 1; min-width: 0; }
-.ps-tit { display: flex; align-items: baseline; justify-content: center; gap: 8px; white-space: nowrap; overflow: hidden; }
+.ps-cima { display: flex; align-items: center; gap: 8px; }
+.ps-atos { flex: none; display: flex; gap: 5px; }
+.ps-tit { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 8px; white-space: nowrap; overflow: hidden; }
 .ps-tit b { font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 15px; letter-spacing: .04em; color: var(--ih-gold-2); text-shadow: var(--ih-ts); overflow: hidden; text-overflow: ellipsis; }
 .ps-tit small { font-size: 11px; font-weight: 700; color: var(--ih-mute); flex: none; }
 .ps-tit kbd { font-size: 9.5px; flex: none; }
 .ps-chips { display: flex; gap: 5px; margin-top: 6px; overflow-x: auto; scrollbar-width: none; justify-content: safe center; }
 .ps-chips::-webkit-scrollbar { display: none; }
-.ps-chips button { flex: none; font: inherit; font-size: 11.5px; font-weight: 800; color: var(--ih-text); background: rgba(255, 255, 255, .07); border: 1px solid var(--ih-edge); border-radius: 8px; padding: 5px 10px; min-height: 30px; cursor: pointer; }
-.ps-chips button:hover { background: rgba(255, 255, 255, .13); }
+.ps-chips.mais { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 5px, #000 calc(100% - 22px), transparent); }
+.ps-chips button, .ps-atos button { flex: none; font: inherit; font-size: 11.5px; font-weight: 800; color: var(--ih-text); background: rgba(255, 255, 255, .07); border: 1px solid var(--ih-edge); border-radius: 8px; padding: 5px 10px; min-height: 30px; cursor: pointer; }
+.ps-chips button:hover, .ps-atos button:hover { background: rgba(255, 255, 255, .13); }
+.ps-chips .ps-mapa { color: #ffe6ac; border-color: rgba(245, 200, 107, .5); } .ps-chips .ps-mapa kbd { font-size: 9.5px; margin-left: 5px; }
+.ps-atos button { padding: 4px 9px; min-height: 28px; font-size: 11px; }
 .ps-chips button.on { background: rgba(245, 200, 107, .24); border-color: rgba(245, 200, 107, .7); color: #fff3d6; }
 .ps-b { flex: none; width: 38px; font-size: 26px; line-height: 1; font-weight: 700; color: var(--ih-gold-2); background: rgba(255, 255, 255, .06); border: 1px solid var(--ih-edge); border-radius: 9px; cursor: pointer; }
 .ps-b:hover { background: rgba(245, 200, 107, .2); }
@@ -2507,5 +2512,7 @@ canvas#game3d { touch-action: none; transition: none; }
 .ps-leg span { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: rgba(244, 236, 220, .62); }
 @media (max-width: 1080px) { .ps-bar { min-width: 0; width: min(440px, calc(100vw - 500px)); } .ps-tit kbd { display: none; } }
 /* (a phone upright: under the two panels of the top, the whole width; lying: between them, the title alone over the chips) */
-@media (max-width: 760px) { .ps-bar { width: calc(100vw - 20px); top: var(--ps-top, calc(134px + env(safe-area-inset-top, 0px))); padding: 6px; } #inc-root.ps-on .ih-news { top: calc(var(--ps-top, calc(134px + env(safe-area-inset-top, 0px))) + 82px); } #inc-root.ps-on #inc-banner { top: max(22%, calc(var(--ps-top, calc(134px + env(safe-area-inset-top, 0px))) + 88px)); } .ps-chips { justify-content: flex-start; } }
-@media (max-height: 499px) { .ps-bar { top: calc(42px + env(safe-area-inset-top, 0px)); padding: 4px; } .ps-chips { margin-top: 3px; } .ps-chips button { min-height: 26px; padding: 3px 8px; font-size: 10.5px; } .ps-tit b { font-size: 12.5px; } }
+@media (max-width: 760px) { .ps-bar { width: calc(100vw - 20px); top: var(--ps-top, calc(134px + env(safe-area-inset-top, 0px))); padding: 6px; } #inc-root.ps-on .ih-news { top: calc(var(--ps-top, calc(134px + env(safe-area-inset-top, 0px))) + 82px); } #inc-root.ps-on #inc-banner { top: max(22%, calc(var(--ps-top, calc(134px + env(safe-area-inset-top, 0px))) + 88px)); } .ps-chips { justify-content: flex-start; } .ps-atos button { min-height: 32px; min-width: 32px; padding: 2px 6px; font-size: 13px; } .ps-atos button span { display: none; } }
+@media (max-width: 1080px) { .ps-tit small { display: none; } }
+@media (max-width: 520px) { .ps-tit b { font-size: 13px; letter-spacing: .02em; } }
+@media (max-height: 499px) { .ps-bar { top: calc(42px + env(safe-area-inset-top, 0px)); padding: 4px; } .ps-chips { margin-top: 3px; } .ps-chips button, .ps-atos button { min-height: 26px; padding: 3px 8px; font-size: 10.5px; } .ps-atos button span { display: none; } .ps-tit b { font-size: 12.5px; } }

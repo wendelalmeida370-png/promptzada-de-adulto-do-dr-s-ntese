@@ -11,7 +11,7 @@ from atelie import Atelie
 from scipy import ndimage as nd
 from forma import Peca, TAU, le_img, mat, rot_x, rot_y, rot_z, v3, u, tira, corta
 
-A = Atelie('grego', herois=('trono',), Q=dict(trono=dict(a=50, n=48, o=72), leao=dict(a=56, n=72, o=74)), relevo=dict(trono=.45, leao=.6, moveis=.45, bronze=.5, edicula=.45, coluna=.45))  # (the throne's points are fine, its picture bears a hard squeeze; the lion's locks do not)
+A = Atelie('grego', herois=('trono',), Q=dict(trono=dict(a=50, n=48, o=72), leao=dict(a=54, n=60, o=64), deusa=dict(a=52, n=54, o=62)), relevo=dict(deusa=.5, trono=.45, leao=.6, moveis=.45, bronze=.5, edicula=.45, coluna=.45))  # (the throne's points are fine, its picture bears a hard squeeze; the lion's locks do not)
 feito, assado, guarda = A.feito, A.assado, A.guarda
 MARMORE, AZUL, VERM = '#e9e2d4', '#1f3f6e', '#8f3a28'
 
@@ -467,13 +467,13 @@ def _leao(h=.0045):
     # the head
     L_ = lambda a_, b_, ra, rb, k: u(f.RoundCone(v3(*a_), v3(*b_), ra, rb), k); H = [E((0, .015, -.02), (.124, .122, .155), 0), L_((0, -.104, .06), (0, -.104, .212), .066, .048, .03), E((0, -.116, .234), (.039, .032, .032), .016)]
     for s_ in dois:
-        H += [L_((.034 * s_, .112, .020), (.030 * s_, .090, .118), .060, .040, .03), L_((.030 * s_, -.035, .090), (.028 * s_, -.046, .212), .072, .055, .03), L_((.015 * s_, .044, .130), (.019 * s_, .000, .250), .030, .0265, .016), E((.088 * s_, -.034, .055), (.050, .072, .088), .04), T([(.050 * s_, .000, .172), (.096 * s_, .006, .118), (.124 * s_, .004, .040)], [.014, .021, .024], .03)]
-        H += [E((.040 * s_, -.062, .242), (.045, .040, .046), .013), E((.024 * s_, -.004, .268), (.021, .019, .021), .006), T([(.018 * s_, .066, .160), (.054 * s_, .088, .146), (.086 * s_, .068, .106), (.100 * s_, .040, .058)], [.014, .0185, .0135, .006], .020), tira(f.Ellipsoid(v3(.064 * s_, .046, .166), (.028, .015, .028)), .012)]
+        H += [L_((.034 * s_, .112, .020), (.030 * s_, .090, .118), .060, .040, .03), L_((.030 * s_, -.035, .090), (.028 * s_, -.046, .212), .072, .055, .03), L_((.021 * s_, .042, .130), (.026 * s_, -.002, .254), .034, .0315, .016), E((.088 * s_, -.034, .055), (.050, .072, .088), .04), T([(.050 * s_, .000, .172), (.096 * s_, .006, .118), (.124 * s_, .004, .040)], [.014, .021, .024], .03)]
+        H += [E((.047 * s_, -.062, .246), (.053, .043, .050), .013), E((.024 * s_, -.004, .268), (.021, .019, .021), .006), T([(.018 * s_, .066, .160), (.054 * s_, .088, .146), (.086 * s_, .068, .106), (.100 * s_, .040, .058)], [.018, .0270, .0205, .009], .018), tira(f.Ellipsoid(v3(.064 * s_, .046, .166), (.028, .015, .028)), .012)]
         c = v3(.0615 * s_, .043, .128); r = .0262; no = lambda dx, dy, e=0.0: c + f.nrm(np.array([dx * s_, dy, math.sqrt(max(2e-5, r * r - dx * dx - dy * dy))])) * (r + e)
         H += [u(f.Sphere(c, r), .002), T([no(-.0215, -.0070), no(-.0100, .0065), no(.0050, .0105), no(.0150, .0070), no(.0235, -.0010)], [.0030, .0052, .0058, .0052, .0036], .003), T([no(-.0215, -.0075), no(-.0080, -.0118), no(.0080, -.0112), no(.0235, -.0015)], [.0026, .0036, .0036, .0030], .003), tira(f.Tubo([no(-.0215, -.0075, .001), no(-.0215, -.0075) + [-.012 * s_, -.016, .012]], [.0036, .0015]), .008), tira(f.Sphere(no(0, .0005, .0030), .0072), .001), T([no(-.004, -.019, .001), no(.014, -.017, .001), no(.027, -.007, -.001)], [.002, .0035, .002], .006)]
-        H += [tira(f.Tubo([(.013 * s_, -.007, .294), (.027 * s_, -.004, .291), (.037 * s_, .002, .276)], [.0050, .0078, .0040]), .003)]
+        H += [tira(f.Tubo([(.016 * s_, -.009, .301), (.031 * s_, -.005, .297), (.046 * s_, .003, .279)], [.0050, .0088, .0045]), .003)]
         for k in range(2): H += [tira(f.Tubo([(.030 * s_, .030 - k * .020, .197 + k * .022), (.040 * s_, .012 - k * .018, .188 + k * .022)], [.0035, .0015]), .009)]
-    H += [E((0, -.002, .272), (.030, .0185, .018), .006), tira(f.Tubo([(0, -.036, .289), (0, -.082, .284)], .0036), .004)]
+    H += [E((0, .000, .278), (.044, .0215, .020), .006), E((0, -.022, .284), (.020, .016, .012), .006), tira(f.Tubo([(0, -.036, .289), (0, -.082, .284)], .0036), .004)]
     H0 = [q for q in H if q.op == 'u']; ri = []
     for s_ in dois:
         ri.append(tira(f.Tubo(f.na_pele(H0, [(x * s_, y, z) for x, y, z in ((0, -.088, .28), (.024, -.099, .272), (.047, -.103, .252), (.069, -.099, .220), (.086, -.089, .182), (.098, -.073, .148))]), [.0066, .0090, .0104, .0108, .0088, .0030]), .004))
@@ -486,7 +486,7 @@ def _leao(h=.0045):
     d = fl * (ri_ - .45) * .0050; d = d + do([(.58, -.20), (.44, -.095), (.32, -.02)], 2, .0085, .0050, f.passo(.30, .36, y) * f.passo(.60, .52, y) * (ax > .10) * (ax < .30)); d = d + do([(.62, -.005), (.46, -.012)], 2, .0095, .0030, f.passo(.45, .49, y) * f.passo(.63, .58, y) * (ax > .12))
     d = d + .0032 * np.sin(y * 210 + 9 * ax) * np.exp(-(((y - .205) / .030) ** 2)) * f.passo(.10, .05, z) * (ax > .15) * 0 + .0016 * np.sin(y * 330) * np.exp(-((y - .175) / .022) ** 2) * (z > .1); perna_ = f.passo(.16, .24, y) * f.passo(.54, .44, y) * (z > .10) * (z < .30); an_ = np.arctan2(ax - .182, z - (.150 + (.42 - y) * .14)); d = d + perna_ * .0052 * np.abs(np.cos(an_ * 2.5 + .3)) ** 3 - perna_ * .0015
     veia = np.interp(y, [.20, .30, .40, .52], [.205, .192, .210, .196]); d = d + .0032 * np.exp(-((ax - veia) / .0050) ** 2) * perna_ * (Nc[:, 2] > .2); corpo = corpo.desloca(nd.gaussian_filter1d(d, 0) if False else d)
-    for s_ in dois: Or += [E((.150 * s_, .165, -.012), (.056, .064, .030), 0, rot_z(-.50 * s_) @ rot_y(.45 * s_)), tira(f.Ellipsoid(v3(.150 * s_, .162, .020), (.037, .045, .030), rot_z(-.50 * s_) @ rot_y(.45 * s_)), .010)]
+    for s_ in dois: Or += [E((.150 * s_, .165, -.012), (.047, .052, .030), 0, rot_z(-.50 * s_) @ rot_y(.45 * s_)), tira(f.Ellipsoid(v3(.150 * s_, .162, .020), (.029, .035, .028), rot_z(-.50 * s_) @ rot_y(.45 * s_)), .010)]
     orelhas = f.barro(Or, h * .8, it=2).move(M)
     # the mane, in layers from below: a cape of long locks over the withers, the shoulders and the chest, its points breaking on the skin; a ruff
     # over it; short locks close round the face. It falls from the brow back over the nape, from the cheeks out and down
@@ -527,9 +527,87 @@ def _estatua(tam):
 def leao(tam=1024):
     p, m, dens = assado('leao', lambda: _estatua(tam)); T = t.Tela(m, dens); ju = T['juba']; ou, ve = T['ouro'], T['verm']; T.poe(t.marmore(T, MARMORE, '#978b7c', .8, .45 * T.id(1) + .06, .30, .6)); T.poe(t.tinta_terra(T, VERM, .62, .16, MARMORE), T.sob(ve, ou)); T.suja('#3a2c1c', .95, .15); T.gasta(.45, 1.12)
     # (the coat a breath of honey over the marble; the mane gilded over a red-ochre ground, which shows deep between the locks and where hands rubbed it; the eyes painted)
-    k = f.passo(.35, .8, ju) * T.id(1); co = T.id(1) * (1 - k); T.cor = T.cor * (1 + co[..., None] * (np.array([1.02, .93, .78], np.float32) - 1) * (.55 + .6 * t.ruido(T.P, .25, 17, 3)[..., None])); T.poe(t.tinta_terra(T, '#b87430', .50, .10, '#7a4418', brilho=.06), k * .92); gi = (1 - .85 * f.passo(.62, .86, T.fundo)) * k; T.poe(t.ouro(T, rug=.38, falha=.02, fundo='#7a4418'), np.maximum(ou, gi));  # (gilded over a brown earth that shows between the locks)
-    A = np.abs(T.P - np.float32([0, 0, 0])); c = np.float32(LEAO[:3, :3] @ [.0615, .043, .128] + LEAO[:3, 3] + [0, .398, .02]); A[..., 1:] = T.P[..., 1:]; q = np.linalg.norm(A - c, axis=-1); d = np.hypot(A[..., 0] - c[0] + .001, A[..., 1] - c[1] - .001); on = f.passo(.0323, .0315, q) * (A[..., 2] > c[2]) * T.id(1); T.poe((t.lin('#efe6d2') * np.ones_like(T.P), .22, 0.0, 0.0), on); T.poe((t.lin('#b8741c') * (.55 + .6 * f.passo(.004, .014, d))[..., None], .15, 0.0, 0.0), on * f.passo(.0166, .0156, d)); T.poe((t.lin('#140b06') * np.ones_like(T.P), .10, 0.0, 0.0), on * np.maximum(f.passo(.0080, .0070, d), f.passo(.0009, .0004, np.abs(d - .0163)))); T.poe((t.lin('#3a1f12') * np.ones_like(T.P), .5, 0.0, 0.0), f.passo(.0357, .0337, q) * (1 - on) * (A[..., 2] > c[2]) * T.id(1) * .75); tex = T.fim(ao=.92)
+    k = f.passo(.35, .8, ju) * T.id(1); co = T.id(1) * (1 - k); T.cor = T.cor * (1 + co[..., None] * (np.array([1.02, .93, .78], np.float32) - 1) * (.55 + .6 * t.ruido(T.P, .25, 17, 3)[..., None])); T.poe(t.tinta_terra(T, '#c39a62', .58, .18, '#8a5a2c'), k * .62); gi = (1 - f.passo(.16, .46, T.fundo)) * k * (.35 + .65 * f.passo(.34, .46, t.ruido(T.P, .035, 23, 3))); T.poe(t.ouro(T, rug=.42, falha=.05, fundo='#7a4418'), np.maximum(ou, gi))  # (leaf only on the backs of the locks, worn away here and there: a marble beast with a gilded mane, not a golden one)
+    # (the eye of a cat: amber to its rim, no white; a dark line round it that runs down beside the nose; the nose's leather, the mouth's line, the rows the whiskers grow from)
+    A = np.abs(T.P - np.float32([0, 0, 0])); c = np.float32(LEAO[:3, :3] @ [.0615, .043, .128] + LEAO[:3, 3] + [0, .398, .02]); A[..., 1:] = T.P[..., 1:]; q = np.linalg.norm(A - c, axis=-1); d = np.hypot(A[..., 0] - c[0] + .001, A[..., 1] - c[1] - .001); on = f.passo(.0323, .0315, q) * (A[..., 2] > c[2]) * T.id(1); tom = lambda h_, m, ru=.5: T.poe((t.lin(h_) * np.ones_like(T.P), ru, 0.0, 0.0), np.clip(m, 0, 1))
+    h_ = (np.stack([A[..., 0], A[..., 1], A[..., 2]], -1) - np.float32(LEAO[:3, 3] + [0, .398, .02])) @ np.float32(np.linalg.inv(LEAO[:3, :3]).T); so = T.id(1) * (1 - k); nariz = f.passo(1.15, .90, np.sqrt((h_[..., 0] / .046) ** 2 + ((h_[..., 1] + .004) / .026) ** 2 + ((h_[..., 2] - .2445) / .034) ** 2)); tom('#5a3426', nariz * so * .85, .46); tom('#4a2a1c', f.passo(.0060, .0030, np.abs(h_[..., 0]) + .4 * np.abs(h_[..., 1] + .055)) * (h_[..., 2] > .205) * so * .8)
+    for i in range(3):
+        for j in range(4): tom('#5a3a28', f.passo(.0040, .0026, np.hypot(h_[..., 0] - (.044 + .014 * j), h_[..., 1] + .050 + .013 * i)) * (h_[..., 2] > .20) * so * .75)
+    tom('#3a1f12', f.passo(.0385, .0345, q) * (1 - on) * (A[..., 2] > c[2]) * T.id(1) * .85); tom('#4a2a1a', f.passo(.0060, .0025, np.abs(h_[..., 0] - np.interp(h_[..., 1], [-.02, .036], [.034, .042]))) * f.passo(-.028, -.016, h_[..., 1]) * f.passo(.042, .032, h_[..., 1]) * (h_[..., 2] > .13) * so * .55)
+    T.poe((t.lin('#c07f24') * (.45 + .75 * f.passo(.004, .020, d))[..., None], .16, 0.0, 0.0), on); T.poe((t.lin('#140b06') * np.ones_like(T.P), .10, 0.0, 0.0), on * np.maximum(f.passo(.0088, .0076, d), f.passo(.0225, .0250, d))); tex = T.fim(ao=.92)
     guarda('leao', dict(leao=dict(t=tex)), {'estatua': dict(lods=f.lods(p, 2040), anc=None)})
+
+
+# ------------------------------ the goddess of the temple ------------------------------
+def _deusa(h=.0042):
+    """The image in the cella: the goddess of the sea and the olive, standing, of ivory and gold — a gilded peplos in long upright folds over the
+    foot she stands on, the other knee pressing through, its overfold belted and falling in points; a sea-blue mantle down her back, hemmed in
+    gold; on her open hand a small ship under sail, in the other a tall staff that ends in a palmette. Modelled 2 m tall. → by pieces."""
+    dois = (1, -1); g1 = lambda v, k=7: nd.gaussian_filter1d(v, k, mode='nearest'); ys = np.concatenate([np.linspace(0, .98, 260), np.linspace(.985, 1.606, 200)]); L = lambda *q: g1(np.interp(ys, [a for a, _ in q], [b for _, b in q])); T = lambda p, r, k=0.0, **q: u(f.Tubo(p, r, **q), k)
+    rx = L((0, .238), (.10, .222), (.52, .204), (.92, .212), (1.02, .200), (1.18, .152), (1.36, .186), (1.46, .190), (1.53, .172), (1.580, .112), (1.602, .076), (1.63, .072)); rz = L((0, .186), (.10, .168), (.52, .150), (.95, .160), (1.18, .118), (1.36, .150), (1.46, .132), (1.55, .100), (1.602, .078), (1.63, .074)); cz = L((0, .0), (.95, -.004), (1.18, .0), (1.36, .006), (1.63, -.012))
+    def saia(an, y, t):  # (upright folds like flutes over the left leg, the right one's thigh, knee and shin pressing through)
+        d = f.dobras(an, 21) * (.010 + .030 * f.passo(1.10, .10, y)) * f.passo(1.16, 1.02, y); kn = np.exp(-((an + .52) / .42) ** 2); perna = kn * f.passo(1.02, .84, y) * f.passo(.05, .26, y); d = d * (1 - .90 * perna) + perna * (.030 + .034 * np.exp(-((y - .56) / .11) ** 2) - .016 * f.passo(.42, .20, y)); d = d + .012 * np.sin(an * 7 + 1) * f.passo(.06, .0, y)
+        n_ = 26; li = np.floor((y - .13) / .092); u_ = an / TAU * n_ + .5 * (li % 2); w_ = np.hypot(((u_ % 1) - .5) * TAU / n_ * .20, ((y - .13) / .092 % 1 - .5) * .092); ro = f.passo(.0125, .0105, w_ * (1 + .16 * np.cos(8 * np.arctan2((y - .13) / .092 % 1 - .5, ((u_ % 1) - .5) * .52)))) * f.passo(.13, .14, y)  # (small gold rosettes sewn on the cloth, row by row)
+        ba = np.maximum(f.passo(.092, .088, y) * f.passo(.074, .078, y), f.passo(.020, .016, y)); az_ = f.passo(.076, .072, y) * f.passo(.018, .022, y); return d + .0035 * f.dobras(an * 1.0 + .7, 47, fase=.3) * f.passo(1.1, .9, y) * (1 - perna) + .0030 * ro + .0020 * ba, dict(ouro=np.maximum(ro, ba), azul=az_, alva=(1 - ro) * (1 - ba) * (1 - az_))
+    corpo = f.veste(ys, 0, cz, rx, rz, 1100, saia, tampa=True)
+    yo = np.linspace(.93, 1.602, 230); q = lambda a: np.interp(yo, ys, a)
+    def blusa(an, y, t):  # (the overfold: a deep fold between the breasts, a skirt of zigzag points under the belt)
+        b = f.dobras(an + .1, 19, fase=.25); d = .011 + b * (.030 * f.passo(1.20, .95, y) + .009 * f.passo(1.17, 1.24, y)); v = np.exp(-(an / .30) ** 2); d = d + .030 * np.exp(-((y - 1.365) / .072) ** 2) * (np.exp(-((an - .56) / .34) ** 2) + np.exp(-((an + .56) / .34) ** 2)); vv = y + .10 * np.abs(an)
+        d = d + v * .010 * np.abs(np.cos((vv - 1.22) / .046 * math.pi)) ** 2 * f.passo(1.24, 1.30, y) * f.passo(1.60, 1.50, y) - .012 * np.exp(-((y - 1.185) / .016) ** 2); m = f.passo(.985, .975, y - .024 * np.cos(an * 19 + .6)); return d, dict(ouro=1 - 0 * y, azul=0 * m)
+    so = f.veste(yo, 0, q(cz), q(rx), q(rz), 1100, blusa, tampa=True); an = np.arctan2(so.V[:, 0], so.V[:, 2]); k = f.passo(1.12, .93, so.V[:, 1]); so.V[:, 1] += k * (.046 * (np.abs(((an * 19 / TAU + .25) % 1) - .5) * 2 - .5) - .035 * np.cos(an))
+    a = np.linspace(0, TAU, 160, endpoint=False); anel = lambda y, e, r, r2=None: f.varre(f.redonda(14, r, r2 or r), np.stack([np.sin(a) * (np.interp(y, ys, rx) + e), 0 * a + y, np.cos(a) * (np.interp(y, ys, rz) + e)], 1), fecha=True, up=(0, 1, 0)); cinto = anel(1.185, .010, .012, .017).marca(verm=1); no = f.barro([E((0, 1.185, .134), (.022, .020, .014)), T([(.006, 1.18, .140), (.030, 1.10, .160), (.022, 1.02, .182)], [.010, .008, .006], .006), T([(-.006, 1.18, .140), (-.026, 1.11, .158), (-.030, 1.05, .176)], [.010, .008, .006], .006)], .003, it=1).marca(verm=1)
+    # the mantle: held at both shoulders, down her back to the calves, folded; its hem and its edges gold
+    ym = np.linspace(.13, 1.575, 260); qm = lambda b: np.interp(ym, ys, b)
+    def manto(an, y, t):
+        A_ = np.abs((an + math.pi) % TAU - math.pi); lim = 1.62 - .22 * f.passo(.9, 1.5, y) + .10 * np.sin(y * 9); on = f.passo(lim - .10, lim + .06, A_); d = -.055 + on * (.090 + .020 * f.passo(1.1, .2, y) + f.dobras(an + .4, 17, fase=.6) * (.012 + .026 * f.passo(1.5, .2, y))); ou = np.maximum(f.passo(.185, .178, y), f.passo(lim + .17, lim + .13, A_)) * (on > .2); return d, dict(azul=(on > .12) * (1 - ou), ouro=ou)
+    ma = f.veste(ym, 0, qm(cz), qm(rx), qm(rz), 1000, manto, tampa=True)
+    # her skin: the neck, the arms, the hands, the feet in sandals
+    P = [u(f.RoundCone(v3(0, 1.545, -.012), v3(0, 1.70, .006), .060, .049), 0), E((0, 1.565, -.004), (.130, .040, .070), .03)]
+    P += [T([(.182, 1.525, -.005), (.232, 1.36, -.012), (.262, 1.19, .010)], [.050, .047, .040], .02), T([(.262, 1.19, .010), (.238, 1.185, .16), (.196, 1.215, .325)], [.041, .036, .023], .02), E((.188, 1.222, .372), (.040, .014, .048), .012)]  # (her left arm, held out, the hand open under the ship)
+    P += [T([(.150 + .022 * k, 1.224 + .002 * k * k, .40 + .004 * k), (.149 + .024 * k, 1.228, .452 - .004 * abs(k - 1.5))], [.0105, .0070], .006) for k in range(4)] + [T([(.222, 1.224, .355), (.246, 1.240, .392)], [.012, .0075], .008)]
+    P += [T([(-.182, 1.525, -.005), (-.248, 1.38, -.025), (-.292, 1.22, -.010)], [.050, .047, .040], .02), T([(-.292, 1.22, -.010), (-.288, 1.30, .060), (-.262, 1.415, .112)], [.041, .036, .024], .02), E((-.254, 1.452, .118), (.026, .040, .026), .012)]  # (her right one raised to the staff)
+    P += [T([(-.236, 1.432 + .021 * k, .098), (-.226, 1.434 + .021 * k, .128), (-.246, 1.436 + .021 * k, .146), (-.270, 1.434 + .021 * k, .134)], [.0098, .0100, .0092, .0070], .004) for k in range(4)] + [T([(-.268, 1.448, .104), (-.276, 1.486, .118), (-.262, 1.506, .130)], [.012, .0105, .0080], .006)]
+    for x, z in ((.080, .150), (-.092, .178)): P += [E((x, .024, z), (.042, .026, .075), .0)] + [E((x + k * .0165, .016, z + .070 - .006 * abs(k - (1 if x < 0 else -1))), (.0095, .012, .018), .006) for k in (-2, -1, 0, 1, 2)]
+    pele = f.barro(P, h, it=2).marca(pele=1); jo = []
+    for c, d, r in (((.206, 1.208, .285), (-.12, .09, 1), .030), ((-.270, 1.372, .092), (.2, .9, .4), .030), ((.226, 1.385, -.012), (.2, -1, 0), .050), ((-.240, 1.400, -.022), (-.25, -1, 0), .050)):  # (two bracelets, two armlets)
+        d = f.nrm(v3(*d)); e1 = f.nrm(np.cross(d, v3(1, .3, .2))); e2 = np.cross(d, e1); aa = np.linspace(0, TAU, 40, endpoint=False); jo += [f.varre(f.redonda(10, .0062), np.stack([v3(*c) + d * w + (e1 * math.cos(q_) + e2 * math.sin(q_)) * r for q_ in aa]), fecha=True).marca(ouro=1) for w in (-.007, .007)]
+    mangas = []
+    for s_ in dois:  # (short sleeves pinned down the arm, a gold button between each two)
+        c = f.suave([(.120 * s_, 1.570, -.004), (.190 * s_, 1.530, -.006), (.236 * s_, 1.430, -.012), (.256 * s_, 1.325, -.012)], 80); e = np.stack([np.interp(np.linspace(0, 1, 80), [0, .35, 1], [.80, .98, 1.12])] * 2, 1); mangas.append(f.varre(f.redonda(260, .054), c, escala=e, relevo=lambda U, V: .0085 * f.dobras(V / .054, 15)).marca(ouro=1))
+        for k in range(4): b = c[20 + k * 17]; mangas.append(f.barro([u(f.Sphere(v3(b[0] + (.026 + .010 * k) * s_, b[1] + .046 - .009 * k, b[2] + .006), .0095), 0)], .0022, it=1).marca(pele=1))
+    aa = np.linspace(-1.9, 1.9, 60); mangas += [anel(1.574, .013, .0085).marca(verm=1)] + [f.barro([E((math.sin(q_) * (np.interp(1.545, ys, rx) + .017), 1.548, math.cos(q_) * (np.interp(1.545, ys, rz) + .022)), (.0080, .0200, .0075))], .0022, it=1).marca(pele=1) for q_ in np.linspace(-1.25, 1.25, 13)]  # (a collar of ivory drops)
+    # the head: calm, the hair waved from the middle and in three locks over each shoulder; a crown of the running wave
+    M = mat(rot_x(.05), (0, 1.690, .012), 1.10); cb = rosto(M, h=.0016, forte=0, forca=.45).marca(pele=1); ca = [m.move(M) for m in cabelo(.0022, faixa=False)]; tr = []
+    for s_ in dois:
+        for k, (x0, z0, x1, y1, z1) in enumerate(((.082, .002, .094, 1.44, .118), (.080, -.020, .128, 1.46, .092), (.074, -.040, .152, 1.49, .058))):
+            c = f.suave([(x0 * s_, 1.80, z0), ((x0 + .012) * s_, 1.70, z0 + .012), ((x1 - .012) * s_, 1.585, (z0 + z1) / 2 + .030), (x1 * s_, y1, z1)], 160); w = np.linspace(0, 1, 160); e = (.80 + .20 * np.abs(np.sin(w * math.pi * 11))) * (1 - .45 * w ** 3); tr.append(f.varre(f.redonda(18, .0165), c, escala=np.stack([e, e], 1), giro=w * 7 if False else None).marca(ouro=1))
+    pr, _ = f.perfil(('p', .088, .0), ('p', .1060, .0), ('r', .1075, .014, .4), ('p', .1040, .016), ('p', .1110, .080), ('r', .1160, .096, .4), ('p', .1100, .098), ('p', .088, .090), h=.0016); ON = f.ondas_v(512, 256, 2.0)
+    def coroa_(U, V, an, y): k = (y > .0165) * (y < .0795); H = le_img(ON, an / TAU * .70, (y - .018) / .058, .100, 1.0) * k; return H * .0060, dict(ouro=np.where(k > 0, f.passo(.12, .3, H), 1.0), azul=np.where(k > 0, f.passo(.3, .12, H), 0))
+    co = f.torno(pr, 720, coroa_).s(1.02, 1, 1.20).move(mat(rot_x(-.16), (0, 1.690 + .163 * 1.10, -.004)))  # (a tall crown of the running wave, over the brow)
+    # the staff, its palmette; the ship
+    PA = f.palmeta(512, 512, 1.0, 9, 1.55, .16); pa, pl = f.recorte(PA * .014, f.distancia(nd.gaussian_filter(PA, 1.2) > .10, .22), .22, .22, .012, quinas=96, miolo=6, passo_=.0010)
+    p1, c1 = f.perfil(('p', 0, 0), ('p', .016, 0), ('p', .0125, .02), ('p', .0125, 1.90), ('r', .022, 1.915, .3), ('r', .022, 1.935, .3), ('p', .0125, 1.945), ('r', .017, 1.965, .3), ('p', .008, 1.99), ('p', 0, 1.99), h=.004); ha = f.torno(p1, 60).marca(ouro=1).t(-.252, 0, .118); hl = f.torno_leve(c1, 10); hl = f.Malha(hl.V, hl.tri(), uv=hl.uv, N=hl.N).t(-.252, 0, .118); pa = pa.marca(ouro=1).t(-.252, 1.955, .112); pl = pl.t(-.252, 1.955, .112)
+    ca_ = f.barro([u(f.Tubo(f.suave([(0, .096, -.146), (0, .058, -.105), (0, .040, -.04), (0, .038, .05), (0, .046, .120), (0, .058, .150)], 40), np.interp(np.linspace(0, 1, 40), [0, .15, .5, .85, 1], [.008, .028, .040, .028, .008])), 0), tira(f.Ellipsoid(v3(0, .082, .0), (.026, .024, .115)), .004)], .0026, it=1); ca_.V[:, 0] *= .92; pop = f.varre(f.redonda(10, .0050), f.suave([(0, .088, -.146), (0, .125, -.163), (0, .152, -.146), (0, .150, -.122), (0, .136, -.124)], 40)); pro = f.varre(f.redonda(10, .0058), f.suave([(0, .030, .140), (0, .024, .176), (0, .030, .198)], 20)); mas = f.varre(f.redonda(10, .0034), np.array([(0, .02, .0), (0, .215, .0)])); ver_ = f.varre(f.redonda(8, .0028), np.array([(-.074, .200, .004), (.074, .200, .004)])); U_, V_ = np.meshgrid(np.linspace(-1, 1, 60), np.linspace(0, 1, 50), indexing='ij'); ve_ = f.grade(np.stack([U_ * (.070 - .006 * np.sin(V_ * math.pi)), .200 - V_ * .122, .006 + .034 * np.sin(V_ * math.pi * .85) * (1 - .35 * U_ ** 2) + .0016 * np.sin(U_ * 30)], -1)); vf = f.junta(ve_, f.Malha(ve_.V - [0, 0, .0025], ve_.F[:, ::-1])); conves = f.barro([E((0, .054, -.0), (.028, .006, .120))], .003, it=1); remos = [f.varre(f.redonda(6, .0017), np.array([(s_ * .026, .045, z), (s_ * .062, .008, z - .012)])) for s_ in dois for z in np.linspace(-.085, .085, 9)]
+    S = mat(rot_y(-.16), (.186, 1.236, .372), 1.12); nav = f.junta(ca_, conves, pop, pro, mas, ver_, *remos).marca(ouro=1); nav = f.junta(nav, vf.marca(pele=.0, ouro=0, vela=1)).move(S)
+    return dict(pano=f.junta(corpo, so, cinto, no, ma), pele=f.junta(pele, *jo, *mangas), cabeca=f.junta(cb, *ca, *tr, co), haste=(ha, hl), palma=(pa, pl), navio=nav)
+
+
+ALTA = 1.7  # (the goddess's scale over her clay)
+def _imagem(tam):
+    d = _deusa(); e = mat(s=ALTA); alta = f.junta(d['pano'], d['pele'], d['cabeca']).move(e); print('  barro %d' % len(alta.F), flush=True)
+    lv = f.leve_de(alta, 8900, .0085, angulo=64, peso=lambda V: np.where(V[:, 1] > 1.72 * ALTA, .16, np.where((V[:, 1] > 1.15 * ALTA) & (V[:, 2] > .15 * ALTA), .30, np.where(V[:, 2] < -.06 * ALTA, 1.6, .8))))
+    k = f.ilhas(lv.uv, lv.tri()); n = np.maximum(np.bincount(k), 1); co = np.array([np.bincount(k, lv.V[:, j]) for j in range(3)]) / n; m = np.where((co[1] > 1.70 * ALTA) & (co[2] > .02), 1.9, np.where(co[2] < -.10 * ALTA, .60, 1.0)); lv.uv = lv.uv * m[k][:, None]
+    nv = f.leve_de(d['navio'].move(e), 900, .0050, angulo=60); mv = lambda q: tuple(x.move(e) for x in q); (ha, hl), (pa, pl) = mv(d['haste']), mv(d['palma']); hl.uv = hl.uv * ALTA; pl.uv = pl.uv * ALTA
+    p = [Peca('corpo', alta, lv, id=1, gaiola=.026), Peca('navio', d['navio'].move(e), nv, id=2, gaiola=.012), Peca('haste', ha, hl, id=3, gaiola=.010, peso=.5), Peca('palma', pa, pl, id=3, gaiola=.016, peso=.8)]
+    dens = f.empacota(p, tam, 5); print('  densidade %.0f pontos/m, %d tri' % (dens, sum(len(q.leve.tri()) for q in p)), flush=True); return p, f.grava(p, tam, ('ouro', 'azul', 'verm', 'pele', 'olho', 'labio', 'vela', 'alva'), ao_longe=.7, ao_perto=.04), dens
+
+
+@feito
+def deusa(tam=1024):
+    p, m, dens = assado('deusa', lambda: _imagem(tam)); T = t.Tela(m, dens); pe, az, ve, vl = T['pele'], T['azul'], T['verm'], T['vela']; ou = np.clip(T['ouro'], 0, 1) * (1 - pe) * (1 - az) * (1 - ve) * (1 - vl) * (1 - T['alva'])
+    T.poe(t.marfim(T, rug=.40)); T.poe(t.tinta_terra(T, '#24508f', .56, .10, MARMORE), T.sob(az, ou)); T.poe(t.tinta_terra(T, '#8c2f20', .60, .10, MARMORE), T.sob(ve, ou)); T.poe(t.pano(T, '#efe4cb'), vl); T.poe(t.tinta_terra(T, '#ece0c6', .58, .05, '#d8c7a4'), T.sob(T['alva'], ou)); T.suja('#3a2414', .8, .14, np.where(ou > .5, .45, 1) * (1 - .45 * pe)); T.gasta(.35, 1.10)
+    T.poe(t.ouro(T, rug=.40, falha=.03, fundo='#6e2a12'), ou * (1 - .75 * f.passo(.66, .92, T.fundo))); T.poe((t.lin('#2a1408') * np.ones_like(T.P), .38, 0.0, 0.0), T['olho'] * pe); T.poe((t.lin('#a4452c') * np.ones_like(T.P), .5, 0.0, 0.0), T['labio'] * pe * .7); tex = T.fim(ao=.92)
+    guarda('deusa', dict(deusa=dict(t=tex)), {'deusa': dict(lods=f.lods(p, frac=.22), anc=None)})
 
 
 # ------------------------------ the bronzes ------------------------------

@@ -693,10 +693,15 @@
   };
   // a line of the chronicle told far from the body: it reaches the ears when it is of no place, or of a town the person can
   // name — their own, their people's, one of a people theirs has met; the rest is beyond what they could have heard
+  // (whose town a line is of: the building's that stands at its place — a mine dug far off is of those who dug it, L-2630 —, else the nearest)
+  function townOf(e) {
+    const S = G.S; const o = S.occ[G.W.idx(Math.floor(e.x), Math.floor(e.y))]; const b = o ? S.buildings.get(o) : null; const own = b && S.settlements.get(b.set); if (own) return own;
+    let set = null, sd = 1e9; for (const s of S.settlements.values()) { const d = G.dist(s.cx, s.cy, e.x, e.y); if (d < sd) { sd = d; set = s; } }
+    return set;
+  }
   K.hears = function (v, e) {
     if (god(v) || !e || !Number.isFinite(e.x)) return true;
-    let set = null, sd = 1e9; for (const s of G.S.settlements.values()) { const d = G.dist(s.cx, s.cy, e.x, e.y); if (d < sd) { sd = d; set = s; } }
-    return !set || !!K.town(v, set);
+    const set = townOf(e); return !set || !!K.town(v, set);
   };
   // (22b, D-623) what the lived person heard: the rumours they know now — by name or by the talk of their town —, in the version
   // they heard, «Dizem que…» (G.Boatos.doCorpo; the god, nothing: the chronicle is the god's). And the chronicle's line told far
@@ -707,8 +712,7 @@
   K.hearsNow = function (v, e) {
     if (god(v) || !e || !Number.isFinite(e.x)) return true;
     if (!G.Boatos) return K.hears(v, e);
-    let set = null, sd = 1e9; for (const s of G.S.settlements.values()) { const d = G.dist(s.cx, s.cy, e.x, e.y); if (d < sd) { sd = d; set = s; } }
-    return !set || set.id === v.set;
+    const set = townOf(e); return !set || set.id === v.set;
   };
   // (a record that came back from a save: only what it can hold — a damaged one is mended, never trusted)
   function mendKen(v) {

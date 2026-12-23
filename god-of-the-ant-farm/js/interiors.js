@@ -2945,6 +2945,7 @@
   // the side of the wall it is on. A prisoner is the jail's)
   function guestIn(b) { for (const v of insideOf(b.id)) if (!keyed(v, b) && !v.jail && !v.captive) return true; return false; }
   In.guestIn = guestIn;
+  const UMBRAL = { pronaos: 1, portico: 1, plataforma: 1, galeria: 1, patio: 1 }; // (what a temple's great door opens onto: its porch, its court)
   In.doorState = function (b, id) {
     const p = In.plan(b); if (!p) return null; const d = p.doors[id]; if (!d) return null;
     const S = G.S; const rec = b.ip;
@@ -2957,7 +2958,7 @@
     if (held === 'trancada') return { state: 'trancada', by: 'regra' };
     if (rec.dr && rec.dr[id] !== undefined && rec.dr[id] !== null) return { state: DS[rec.dr[id]] || 'fechada', by: 'pessoa' };
     const T = TYPES[rec.t] || {}; const night = G.isNight && G.isNight();
-    if (!d.outer) return { state: d.kind === 'vao' ? 'aberta' : 'fechada', by: 'regra' };
+    if (!d.outer) { const RP = T.use === 'templo' && d.kind === 'porta' && d.rooms && d.rooms.some(i => p.rooms[i] && UMBRAL[p.rooms[i].fn]) ? DOOR_RULES.templo : null; return { state: d.kind === 'vao' || (RP && RP(b, id) === 'aberta') ? 'aberta' : 'fechada', by: 'regra' }; } // (a temple's great door is within its porch: open while its use's rule holds it so, D-1251)
     // (the time's rule locks a door only with nobody within who has no key of it — shut, not locked, while a guest is in: the tavern shut
     // for the night with the god's body still in it locked it in, and from inside its hands had only the knock, L-2160; the house locked
     // at night with the family home and a guest in it, the temple with one praying, the same, L-2161)

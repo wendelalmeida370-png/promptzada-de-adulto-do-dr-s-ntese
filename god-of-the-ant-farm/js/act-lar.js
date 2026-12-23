@@ -426,6 +426,9 @@
     }
     return { order, pair, with: withM, crib, floor };
   };
+  // (the great doors of a temple stand open by day while its town has a priest at home to keep it: the god looks out to the altar in the court and
+  // the daylight comes in to the image — D-1251; by night, and with none, the common rule of the hour)
+  if (G.Interiors && G.Interiors.doorRule) G.Interiors.doorRule('templo', b => { if (G.isNight && G.isNight()) return null; for (const v of G.S.villagers.values()) if (v.role === 'sacerdote' && v.set === b.set && v.set > 0 && !v.captive && !v.jail && !(v.aboard > 0)) return 'aberta'; return null; });
   if (G.Interiors && G.Interiors.placeRule) { G.Interiors.placeRule('casa', (b, v) => L.want(v, b)); G.Interiors.placeRule('templo', (b, v) => L.want(v, b)); }
   if (G.Interiors && G.Interiors.bedRule) G.Interiors.bedRule((b, people) => L.beds(b, people));
 
