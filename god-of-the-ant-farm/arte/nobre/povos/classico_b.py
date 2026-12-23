@@ -219,8 +219,8 @@ def touro(tam=2048):
     # the beast: a dark green stone, waxed; pale where hands have passed, its veins faint, the hollows deep
     n = t.ruido(T.P, .24, 8, 4); g = t.ruido(T.P, .010, 5, 3); v = t.veio(T.P, .34, 3, .05); ba = t.mist(t.lin('#2a322c'), t.lin('#56635a'), .22 + .62 * n); ba = ba * (.84 + .36 * f.passo(.60, .85, g))[..., None]; ba = t.mist(ba, t.lin('#8f9c8a') * um, .42 * v); bi = np.maximum(I, L)
     T.poe((ba, .30 + .10 * n + .30 * f.passo(.40, .85, T.fundo), 0.0, 0.0), bi); T.cor = T.cor * (1 + .75 * (bi * T.aresta)[..., None]); T.poe((t.lin('#4b4238') * (.7 + .5 * n)[..., None], .70, 0.0, 0.0), L)
-    # (the dapples: the hide's paler patches, the same stone left without its wax, a fine line cut round each)
-    d = manchas(P, T.NO); so_ = I * f.passo(.10, .22, np.abs(T.NO[..., 0])); k = f.passo(-.0006, .0010, d) * so_; T.poe((t.mist(T.cor, t.lin('#a9ab95') * (.70 + .5 * t.ruido(T.P, .03, 21, 3))[..., None], .50), .52, 0.0, -.0003), k); T.cor = T.cor * (1 - .40 * (so_ * np.exp(-((d + .0016) / .0013) ** 2))[..., None])
+    # (the dapples: the hide's paler patches, the same stone left without its wax, seen in the light more than in the colour)
+    d = manchas(P, T.NO); so_ = I * f.passo(.10, .22, np.abs(T.NO[..., 0])); k = f.passo(-.0040, .0050, d) * so_; T.poe((t.mist(T.cor, t.lin('#a9ab95') * (.70 + .5 * t.ruido(T.P, .03, 21, 3))[..., None], .15), .46, 0.0, 0.0), k)
     # (the hooves: horn, darker and polished; the muzzle damp and dark; the curls and the crest dusty in their furrows)
     T.cor = T.cor * (1 - .40 * (I * f.passo(.075, .055, P[..., 1]))[..., None]); q = (P - np.float32(CAB[:3, 3])) @ np.float32(np.linalg.inv(CAB[:3, :3]).T); mz = I * f.passo(.355, .385, q[..., 2]) * f.passo(.09, .07, np.abs(q[..., 0])); T.cor = T.cor * (1 - .35 * mz[..., None]); T.rug = T.rug - .10 * mz if hasattr(T, 'rug') else 0
     T.suja('#241c14', .80, .14, np.maximum(B, I)); T.gasta(.35, 1.10)
