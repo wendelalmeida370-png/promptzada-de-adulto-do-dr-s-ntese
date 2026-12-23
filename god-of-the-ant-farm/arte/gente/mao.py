@@ -233,7 +233,7 @@ def parte(v, T, corta):
 
 def fio(B, p):
     """How long a thread of the net may be at each place (mm): short at a nail and at a joint's folds, long up the arm."""
-    q = (p - B.W) @ B.R.T; L = np.interp(q[:, 1], [-150, -60, -20, 10], [2.6, 2.1, 1.35, 1.05]); L = np.where(np.linalg.norm(q - [0, 90, -30], axis=1) > 230, 2.8, L)
+    q = (p - B.W) @ B.R.T; L = np.interp(q[:, 1], [-150, -60, -20, 10], [3.1, 2.3, 1.2, .88]); L = np.where(np.linalg.norm(q - [0, 90, -30], axis=1) > 230, 3.6, L)
     for f in range(5):
         n = 3 if f else 2; b = B.H['G']['b'][f]
         for j in range(2 if f else 1, n + 1): c = B.no(4 * f + j, 0, 0, .4 * b) + B.ori * 0; L = np.minimum(L, .60 + .42 * np.clip(np.linalg.norm(p - B.ori - c, axis=1) / b - 1., 0, 1))
@@ -361,14 +361,14 @@ def braco_dado(H):
     return Braco(H, dict(dedos=[None, (-2, 30, 34, 16), (0, 35, 38, 18), (1, 39, 41, 19), (1, 42, 42, 20)], polegar=dict(fora=13, palma=30, rola=80, mcp=10, ip=14), concha=.45), S, E, W, R)
 
 
-def mao_pousada(H, dele, t=.60, cruza=15., tomba=30., polo=(.22, -.72, -.66), so_lugar=False):
-    """Her right hand laid on his left forearm (dele). t: where along it; cruza: how much its fingers go over the top to the inner side (degrees), the thumb staying in front; tomba: how far to the outer side of its top."""
+def mao_pousada(H, dele, t=.80, cruza=32., tomba=-10., polo=(13., -255, 112), so_lugar=False):
+    """Her right hand laid on his left forearm (dele). t: where along it; cruza: how much its fingers go over the top to the inner side (degrees), the thumb staying in front; tomba: how far to the outer side of its top; polo: where her elbow goes, in her own frame (drawn forward, so that her forearm passes before his arm and not through it)."""
     A = ao_mundo(nrm(dele.W - dele.E), 'um', True); cima = nrm(np.array([0, 1., 0]) - A * A[1]); fora = nrm(np.cross(cima, A)); fora = fora if fora[0] > 0 else -fora; n = cima * math.cos(rad(tomba)) + fora * math.sin(rad(tomba))
     dele.liga(); no = do_mundo(n, 'um', True); z = np.linspace(10, 80, 281); eixo = lambda t: dele.E + (dele.W - dele.E) * t
     pele = lambda t: eixo(t) + no * z[np.argmax(dele.campo(eixo(t) + no * z[:, None])[0] > 0)]
     a, K, b = pele(t - .14), ao_mundo(pele(t), 'um'), pele(t + .14); A = ao_mundo(nrm(b - a), 'um', True); n = nrm(n - A * (n @ A))                    # (it lies along the slope of the arm, not along its bone)
     lado = np.cross(A, n); lado = lado if lado @ (fora * math.cos(rad(tomba)) - cima * math.sin(rad(tomba))) < 0 else -lado; Y = A * math.cos(rad(cruza)) + lado * math.sin(rad(cruza)); m = lambda v: do_mundo(v, 'dois', True) * ESP; Y, Z = nrm(m(Y)), nrm(m(n)); R = np.stack([np.cross(Y, Z), Y, Z]); K = do_mundo(K, 'dois') * ESP
-    S = np.array([158., 1434, -20]); W = K - np.array([8., 60, -14.5]) @ R; E = cotovelo(S, W, H['P']['braco_L'], H['P']['ante_L'], m(np.array(polo, float))); perto = lambda p: dele.campo(do_mundo(ao_mundo(np.asarray(p) * ESP, 'dois'), 'um'))[0]
+    S = np.array([158., 1434, -20]); W = K - np.array([8., 60, -14.5]) @ R; E = cotovelo(S, W, H['P']['braco_L'], H['P']['ante_L'], np.array(polo, float) * ESP); perto = lambda p: dele.campo(do_mundo(ao_mundo(np.asarray(p) * ESP, 'dois'), 'um'))[0]
     pose = dict(dedos=[None, (2, 12, 14, 8), (0, 15, 18, 10), (-2, 19, 22, 12), (-5, 23, 24, 13)], polegar=dict(fora=30, palma=34, rola=70, mcp=10, ip=12), concha=.5)
     if so_lugar: return Braco(H, pose, S, E, W, R)
     fecha(H, pose, lambda O: poe_ossos(O, R, W), perto, aperto=.9, quieto=.09)

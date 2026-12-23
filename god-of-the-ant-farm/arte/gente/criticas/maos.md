@@ -57,3 +57,19 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
 14. **Os cotovelos, por trás**
    - a ponta do osso é um botão → mais larga, mais funda na carne, a pele passando por cima
    - o cotovelo esticado tem um punho em volta → as duas cabeças de osso mais para dentro
+15. **O gesto inteiro, nos seis retratos**
+   - o braço de cima dele parece casca de laranja → o grão miúdo da pele só na mão, onde a malha o segura
+   - as veias dele com a beira roída na luz rasante → os fios da malha poupados no braço e gastos no dorso
+   - o retrato corta o cotovelo dele e a mão dela → o quadro mais largo e mais baixo
+16. **Os quatro braços à volta, cada um sozinho**
+   - o cotovelo dele e o antebraço dela têm um talho chato: um entra 15 mm no outro e 18 no outro, longe da mão → não é carne que cede, é lugar errado; procurados os lugares do cotovelo dela em volta do eixo do braço
+   - o cotovelo dela atrás dele → trazido para a frente: o antebraço dela passa adiante do braço dele sem o cortar
+   - a mão dela no meio do antebraço, em cima da curva → mais para o punho dele, onde a palma assenta
+17. **O mesmo gesto, o giro do antebraço dela**
+   - no primeiro lugar achado o antebraço torcia 246 graus → a mão mais para o alto do braço e o cotovelo mais baixo: 204
+   - os dedos dela no ar ao cruzar o punho dele → as polpas procuram a pele de novo
+   - a mão agarrava → o polegar pousa de lado, sem fechar
+18. **Os seis retratos finais** (o toque: nada mais fundo que 0,4 mm; todas as polpas na pele; o braço dele cede 5 mm debaixo da mão dela)
+   - o anelar e o mínimo dela descem pelo lado de dentro do braço dele: vistos de baixo, quase seguram → fica dito, não consertado
+   - no dorso dele as veias ainda têm a beira miúda serrilhada na luz rasante → fica dito
+   - as unhas dela, no polegar de lado, com um fio de luz na borda → fica dito

@@ -182,7 +182,7 @@ static F unha(int f, const F *q, F L, F d, int *mat) {
 }
 
 /* the lumps, the lines and the grain of the skin: before the nail, that lies over them */
-static F miudo(F x, F y, F z, F d) { if (fabsf(d) < 14) d -= bolas(x, y, z) + linhas(x, y, z) + P(pele_larga) * grao(.09f * x, .09f * y, .09f * z) + P(pele_fina) * grao(.55f * x, .55f * y, .55f * z); return d; }
+static F miudo(F x, F y, F z, F d) { F q[3]; lo(OS + MAO, x, y, z, q); F fino = sst(150, 95, len3(q[0], q[1] - 70, q[2] + 20)); if (fabsf(d) < 14) d -= bolas(x, y, z) + linhas(x, y, z) + P(pele_larga) * grao(.09f * x, .09f * y, .09f * z) + P(pele_fina) * fino * grao(.55f * x, .55f * y, .55f * z); return d; }
 static F pele(F x, F y, F z, int *mat) {
   *mat = 0; F q[3]; const Osso *M = OS + MAO; lo(M, x, y, z, q); F r = len3(q[0], q[1] - 95, q[2] + 25), A = 1e3f; int perto = r < 190;
   if (q[1] < 70) A = braco(x, y, z);
