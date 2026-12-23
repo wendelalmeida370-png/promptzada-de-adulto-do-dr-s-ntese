@@ -472,7 +472,7 @@ vec3 b3piece(vec3 p) {
   return b3T(16).rgb * b3weave(p);
 }
 vec3 b3paint() {
-  vec3 p = vBind; vec3 skin = b3T(4).rgb; skin = b3hum(skin) * vec3(1.02, 0.99, 1.0); // (the genes' own colour: what it was multiplied by, warm, made of every skin under the sun an orange — L-2813)
+  vec3 p = vBind; vec3 skin = b3T(4).rgb; skin = b3hum(skin) * vec3(1.02, 0.99, 1.0); skin *= 1.0 + 0.5 * smoothstep(0.17, 0.04, dot(skin, vec3(0.2126, 0.7152, 0.0722))); // (the genes' own colour: what it was multiplied by, warm, made of every skin under the sun an orange — L-2813)
   vec4 chP = b3T(B3_CH_PALE_T); float pale = chP[B3_CH_PALE_C]; skin = mix(skin, vec3(dot(skin, vec3(0.3, 0.59, 0.11))) * vec3(0.95, 0.97, 1.02), clamp(pale, 0.0, 1.0) * 0.45); // (22a: the colour gone in sickness and terror)
   if (vZoneI == 1 || vZoneI == 2) return b3eye(skin, false);
   if (vZoneI == 26 || vZoneI == 27) return b3eye(skin, true);
@@ -597,7 +597,7 @@ vec3 b3paint() {
         // the hour: at night it does not glow)
         .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim * (1.0 - 0.8 * b3sk) + vec3(0.92, 0.94, 1.0) * b3gl * 0.45;\n  if (b3sk > 0.0) { float b3L = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) * uExpo; if (b3L > 0.5) outgoingLight *= (0.5 + 0.4 * (1.0 - exp((0.5 - b3L) / 0.4))) / b3L; }\n#include <opaque_fragment>');
     };
-    mat.customProgramCacheKey = () => 'body3d-v15';
+    mat.customProgramCacheKey = () => 'body3d-v16';
     depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     depth.onBeforeCompile = sh => {
       sh.uniforms.uBody = B3.U; sh.uniforms.uTime = TU.time; sh.uniforms.uWind = TU.wind;
