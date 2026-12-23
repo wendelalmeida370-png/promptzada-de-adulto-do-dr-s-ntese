@@ -297,7 +297,7 @@ static F pano(F x, F y, F z, F *por_dentro, F *coberto) {
   F gx = x - 2, E = elip(gx, mn(y - P(gola_y) + .05f * gx, 0), z - P(gola_z), P(gola_l), P(gola_a), P(gola_f)), frente = sst(-62, -14, z); *coberto = E; F xs = P(prega_xs), ys = P(prega_ys), w = (x - P(prega_x)) / xs, junto = 1 - w * w - P(prega_vv) * (ab_(w, .12f) - w * w), q = (ys - y) / mx(junto, .12f), abre = cl(1 - w * w, 0, 1), f = 0, lento = grao(.021f * x + 5, .017f * y, .02f * z);
   /* in front: the same line through both shoulders for each fold, none like its neighbour; one of them breaks and hooks */
   { F kx = (x - P(quebra_x)) / 15; q += P(prega_ladeira) * w + 5.f * lento + P(quebra) * expf(-kx * kx) * sst(46, 74, q) * sst(150, 110, q); }
-  f += pregas(0, q, w) * sst(.10f, .52f, junto) * frente * powf(sst(.09f + .0021f * cl(q, 0, 170), .95f, abre), .8f) * sst(2, 26, E);
+  f += pregas(0, q, w) * sst(.22f, .74f, junto) * frente * powf(sst(.09f + .0021f * cl(q, 0, 170), .95f, abre), .8f) * sst(2, 26, E);
   /* behind: fewer and flatter */
   f += .8f * tb(T_prega_costas, q * .8f + 14) * (1 - frente) * sst(.2f, .9f, abre) * sst(0, 24, E);
   /* over the arm: they leave the point of the shoulder like the ribs of a fan */
