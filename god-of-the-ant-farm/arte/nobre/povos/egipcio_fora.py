@@ -383,21 +383,27 @@ FAZ = dict(rei=faz_rei, sol=faz_sol, porta=lambda: folha_porta(1.2, 'porta-folha
 NOME = dict(rei='painel-rei', sol='sol-alado', porta='porta-folha', portao='portao-folha')
 
 
+def tom(m, *g):
+    """The same picture in another light: its colour times g (in light, not in paint) — the front faces the north for half the world, and its stones are seen by the sky alone."""
+    from tinta import srgb; a = np.asarray(m[0]); return [np.clip(srgb(lin(a) * np.float32(g)), 0, 1).astype(a.dtype), *m[1:]]
+
+
 def monta(P):
     d = {k: pickle.load(open(os.path.join(DIR, k + '.pkl'), 'rb')) for k in FAZ if os.path.exists(os.path.join(DIR, k + '.pkl'))}; A = np.zeros((H, W, 3), np.float32) + .4; N = np.zeros((H, W, 3), np.float32) + [0, 0, 1]; O = np.zeros((H, W, 3), np.float32) + [1, .7, 0]
     for k, n in NOME.items():
         if k not in d: continue
         x, y, w, h = LUG[n]; g = np.s_[y:y + h, x:x + w]; A[g], N[g], O[g] = d[k]['mapa']
-    P.tex('fora', *leves(A, N, O), heroi=True, q=dict(a=70, n=40, o=32))
+        if k == 'rei': b = np.s_[y:y + h // 12, x:x + w]; O[b][..., 2] *= .35; O[b][..., 1] = np.maximum(O[b][..., 1], .55)  # (the row of rosettes: gilt gone dull, or it burns white against the sky)
+    P.tex('fora', *leves(*tom((A, N, O), 1.12, 1.05, .94)), heroi=True, q=dict(a=64, n=34, o=26))
     for k in NOME:
         for n, l in d.get(k, {}).get('modelos', {}).items(): P.modelo(n, 'fora', l)
     if 'faixas' in d:
-        P.tex('faixa-fora', *leves(*d['faixas']['mapa']), heroi=True, q=dict(a=70, n=44, o=34))
+        P.tex('faixa-fora', *leves(*tom(d['faixas']['mapa'], 1.12, 1.05, .94)), heroi=True, q=dict(a=66, n=38, o=28))
         for n, (a, b, h) in d['faixas']['trims'].items(): P.trim(n, 'faixa-fora', (a, b), h, 3.2)
     for n, q, m in (('bloco', dict(a=72, n=42, o=34), (3.0, 1.5)), ('liso', dict(a=66, n=38, o=30), (1.6, 1.6))):
-        if n in d: P.tex(n + '-fora', *leves(*d[n]['mapa']), q=q); P.tile(n + '-fora', n + '-fora', m)
+        if n in d: P.tex(n + '-fora', *leves(*tom(d[n]['mapa'], *((1.16, 1.08, .94) if n == 'bloco' else (1, 1, 1)))), q=q); P.tile(n + '-fora', n + '-fora', m)
     for n in ('colosso', 'esfinge'):
-        if n in d: P.tex(n, *leves(*d[n]['mapa'], 1.0, 1.8), q=dict(a=58, n=32, o=24)); P.modelo('estatua-' + n, n, d[n]['lods'])
+        if n in d: P.tex(n, *leves(*tom(d[n]['mapa'], *dict(colosso=(1.90, 1.68, 1.30), esfinge=(1.25, 1.22, 1.15))[n]), 1.0, 1.8), q=dict(a=58, n=32, o=24)); P.modelo('estatua-' + n, n, d[n]['lods'])
 
 
 if __name__ == '__main__':
