@@ -65,7 +65,7 @@
     const quadro = (k, a, b, y0, y1, cor) => { if (b - a < 0.35 || y1 - y0 < 0.3) return; if (!vasto || rica(k)) K.parede(k, { de: y0, ate: y1, u0: a, u1: b, tile: 'liso-fora', cor: '#fff8ea', sai: 0.055 }); K.parede(k, { de: y0 + 0.075, ate: y1 - 0.075, u0: a + 0.075, u1: b - 0.075, tile: 'liso-fora', cor: GIALLO, sai: 0.062 }); K.parede(k, { de: y0 + 0.10, ate: y1 - 0.10, u0: a + 0.10, u1: b - 0.10, tile: 'liso-fora', cor, sai: 0.066 }); };
     // (a roundel d across from its foot at y, the eagle's or — every other one, m — the oak wreath of who saved a citizen: the same bird on every
     //  wall is a stamp)
-    const medalha = (V, m, u, y, d, l) => (m && T('models', 'coroa-templo') ? K.modelo('coroa-templo', { p: ponto(V, u, y, 0.05), ry: vira(V), k: [d / 0.78, d / 0.78, 1], corte: 'trama', lod: l === undefined ? 1 : l }) : placa(V, 'clipeo-fora', u, y, d / 1.07, l));
+    const medalha = (V, m, u, y, d, l) => (m && T('modelo', 'coroa-templo') ? K.modelo('coroa-templo', { p: ponto(V, u, y, 0.05), ry: vira(V), k: [d / 0.78, d / 0.78, 1], corte: 'trama', lod: l === undefined ? 1 : l }) : placa(V, 'clipeo-fora', u, y, d / 1.07, l));
     const placa = (V, nome, u, y, k, l) => K.modelo(nome, { p: ponto(V, u, y, 0.03), ry: vira(V), k, corte: 'trama', lod: l === undefined ? 1 : l });
 
     // ---- the podium: its base, the courses, the crowning
@@ -175,7 +175,7 @@
       K.torno([[0.62, y2 - 0.12], [0.62, y2 + 0.06], [0.50, y2 + 0.10], [0.42, y2 + 0.28], [0.52, y2 + 0.36], [0.02, y2 + 0.38]], { p: [x, 0, z], tile: 'liso-fora', n: longe ? 10 : 24 }); K.modelo('aguia-fora', { p: [x, y2 + 0.36, z], ry: 0, k: 1.15, corte: 'trama', lod: 1 }); } }
 
     // ---- between the columns: the low walls, a roundel on the face of each
-    F.parapeitos.forEach((q, i) => { K.bloco([q.x0, q.y0, q.z0, q.x1, q.y1 - 0.14, q.z1], { tile: 'liso-fora', faces: 'xXzZ' }); K.bloco([q.x0 - 0.03, q.y0, q.z0 - 0.05, q.x1 + 0.03, q.y0 + 0.16, q.z1 + 0.05], { trim: 'base-fora', topo: 'liso-fora', faces: 'xXzZY' }); K.bloco([q.x0 - 0.03, q.y1 - 0.15, q.z0 - 0.05, q.x1 + 0.03, q.y1, q.z1 + 0.05], { trim: 'louro-fora', topo: 'liso-fora', base: 'liso-fora', faces: 'xXzZYy' }); const x = (q.x0 + q.x1) / 2, w = q.x1 - q.x0; if (!longe && w > 0.9) { const m = i & 1 && T('models', 'coroa-templo'); K.modelo(m ? 'coroa-templo' : 'clipeo-fora', { p: [x, q.y0 + 0.17, q.z1 + 0.005], ry: 0, k: m ? 0.85 : 0.62, corte: 'trama', lod: 1 }); } });
+    F.parapeitos.forEach((q, i) => { K.bloco([q.x0, q.y0, q.z0, q.x1, q.y1 - 0.14, q.z1], { tile: 'liso-fora', faces: 'xXzZ' }); K.bloco([q.x0 - 0.03, q.y0, q.z0 - 0.05, q.x1 + 0.03, q.y0 + 0.16, q.z1 + 0.05], { trim: 'base-fora', topo: 'liso-fora', faces: 'xXzZY' }); K.bloco([q.x0 - 0.03, q.y1 - 0.15, q.z0 - 0.05, q.x1 + 0.03, q.y1, q.z1 + 0.05], { trim: 'louro-fora', topo: 'liso-fora', base: 'liso-fora', faces: 'xXzZYy' }); const x = (q.x0 + q.x1) / 2, w = q.x1 - q.x0; if (!longe && w > 0.9) { const m = i & 1 && T('modelo', 'coroa-templo'); K.modelo(m ? 'coroa-templo' : 'clipeo-fora', { p: [x, q.y0 + 0.17, q.z1 + 0.005], ry: 0, k: m ? 0.85 : 0.62, corte: 'trama', lod: 1 }); } });
   }
   Sa.estilo('romano', { fora });
   Sa.oficina = Sa.oficina || {}; Sa.oficina.romano = Object.assign(Sa.oficina.romano || {}, { telhado, empena }); // (the hipped roof of tiles and the raking cornice, for the people's other buildings)

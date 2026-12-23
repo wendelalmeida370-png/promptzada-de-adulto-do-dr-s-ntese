@@ -122,7 +122,7 @@
       const g = q => LF.vaos.some(v => v.tipo === 'janela' && v.y1 > yE + 0.6 && v.y0 < yV && -v.u1 < q + 0.32 && -v.u0 > q - 0.32) ? D - 0.68 : D;
       for (const d of [-1, 1]) { const a = x + d * (e - 0.015), y = yE + 0.70, zf = g(a), C = [[a, y, zf], [a, y, -D]]; if (zf < D) C.unshift([x, y, zf]); K.varre(MODILHAO, d > 0 ? C : C.reverse(), { trim: 'modilhao', corte: 'olho' }); }
       const F = { lado: 'atico', len: S.D, o: [x - s * (e - 0.05), 0], u: [0, -s], n: [-s, 0], h: S.H, vaos: [] }; K.parede(F, { de: yV - 0.04, ate: yT + 0.2, tile: 'pavonazzetto', sai: 0.004 }); for (let i = 0; i < 4; i++) painel(K, F, -D + S.D / 4 * i + 0.12, -D + S.D / 4 * (i + 1) - 0.12, yV + 0.20, yT - 0.28, i & 1 ? 'porfiro' : 'serpentina', { w: 0.10 }); }
-    for (const c of cs) K.coluna(c, { kBase: 0.96, ate: yE + 0.012, ry: Math.floor(S.dado(c.z * 10 + c.x) * 4) * Math.PI / 2 });
+    for (const c of cs) K.coluna(c, { cor: [1.10, 1.02, 0.86], kBase: 0.96, ate: yE + 0.012, ry: Math.floor(S.dado(c.z * 10 + c.x) * 4) * Math.PI / 2 });
     // the vault, its archivolts on the two lunettes
     K.abobada(Object.assign({}, CAIXAO, { r: [xm - a - 0.02, -D, xm + a + 0.02, D], y: yV, fundo: fu, nu: 7, nv: 7 }));
     if (altas) { K.linha('acantos', { lados: ['frente'], de: -x1, ate: -x0, y: yE - 0.36, h: 0.36, sai: 0.05, vaos: false }); K.linha('moldura', { lados: ['frente'], de: -x1, ate: -x0, y: yE, h: 0.14, sai: 0.09, vaos: false });
@@ -191,10 +191,10 @@
     pecas(S, K); lunetas(S, K, A); if (o.festa) tapete(S, K, A); else tapete(S, K, A, { tile: 'pavonazzetto' }); K.fachos({ k: 0.7 });
   }
   // (a table of the plan in marble: a slab with a carved edge on two trestles of yellow, what is laid on it where it was)
-  function mesaPedra(S, K, it) {
+  function mesaPedra(S, K, it, cor) {
     const g = Math.abs(Math.sin(it.ry || 0)) > 0.7, w = (g ? it.d : it.w) / 2, d = (g ? it.w : it.d) / 2, x = it.x, z = it.z, y = it.y || 0, h = y + it.h, e = 0.07; K.toma(it);
-    K.bloco([x - w, h - e, z - d, x + w, h, z + d], { trim: 'moldura', topo: 'pavonazzetto', base: 'pavonazzetto', faces: 'xXzZyY', corte: 'trama' });
-    for (const s of [-1, 1]) { const c = g ? z + s * d * 0.62 : x + s * w * 0.62, B = (a, l, y0, y1, q) => K.bloco(g ? [x - l, y0, c - a, x + l, y1, c + a] : [c - a, y0, z - l, c + a, y1, z + l], Object.assign({ faces: 'xXzZY', corte: 'trama' }, q)); const l = (g ? w : d); B(0.07, l * 0.86, y + 0.012, y + 0.09, { tile: 'pavonazzetto', topo: 'pavonazzetto' }); B(0.045, l * 0.72, y + 0.09, h - e, { tile: 'amarelo' }); }
+    K.bloco([x - w, h - e, z - d, x + w, h, z + d], { trim: 'moldura', topo: 'pavonazzetto', base: 'pavonazzetto', faces: 'xXzZyY', corte: 'trama', cor });
+    for (const s of [-1, 1]) { const c = g ? z + s * d * 0.62 : x + s * w * 0.62, B = (a, l, y0, y1, q) => K.bloco(g ? [x - l, y0, c - a, x + l, y1, c + a] : [c - a, y0, z - l, c + a, y1, z + l], Object.assign({ faces: 'xXzZY', corte: 'trama', cor }, q)); const l = (g ? w : d); B(0.07, l * 0.86, y + 0.012, y + 0.09, { tile: 'pavonazzetto', topo: 'pavonazzetto' }); B(0.045, l * 0.72, y + 0.09, h - e, { tile: 'amarelo' }); }
   }
   // (a bed of the plan: turned legs of bronze, rails with the laurel, a mattress under a cover of purple with its yellow hem, the pillow at
   //  a head of marble with its carved edge; the top of it where the plan's is)
@@ -206,32 +206,33 @@
     B(-w, h - 0.29, -d, w, h + 0.36, -d + 0.06, { tile: 'serpentina', faces: 'xXzZ' }); B(-w - 0.02, h + 0.34, -d - 0.01, w + 0.02, h + 0.44, -d + 0.08, { trim: 'ovos', topo: 'pavonazzetto', base: 'pavonazzetto', faces: 'xXzZyY' });
   }
   // the temple's hall: a wide vault of coffers over pilasters of red marble, the rite carved at the two sides of the shrine — a pediment of
-  // the she-wolf on two of them, under it the goddess gilded, on her base —, the altar before her, benches of marble, the frieze of garlands
+  // the she-wolf on two of them, under it the goddess, on her base —, the altar before her, benches of marble, the frieze of garlands
   // and the skulls of oxen all round. No eagle: that is the state's
   function nave(S, K) {
-    const W = S.W / 2, D = S.D / 2; if (S.H < 7 || S.W < 7) return conselho(S, K);
+    const DIA = [1.4, 1.35, 1.24], // (a hall lit by its door alone: its walls a third lighter than their sheets)
+       W = S.W / 2, D = S.D / 2; if (S.H < 7 || S.W < 7) return conselho(S, K);
     const fu = 0.14, fl = Math.min(2.5, W * 0.40), yV = S.H - 0.06 - fu - fl, yE = yV - 1.04, yL = 1.14, FD = S.lados.fundo, im = S.itens.find(q => q.kind === 'idolo'), al = S.itens.find(q => q.kind === 'altar'), LP = 0.56, xE = 1.66;
     const R = (W * W + fl * fl) / (2 * fl), arc = 2 * R * Math.asin(Math.min(1, W / R)), nu = Math.max(3, Math.round(arc / 1.55)); molduras(S, K); lambri(S, K, yL);
-    for (const k of LADOS) if (paredeDe(S, k)) K.parede(k, { de: yL - 0.06, ate: S.H, tile: 'pavonazzetto', sai: 0.018 });
+    for (const k of LADOS) if (paredeDe(S, k)) K.parede(k, { de: yL - 0.06, ate: S.H, tile: 'pavonazzetto', sai: 0.018, cor: DIA });
     K.linha('arquitrave', { y: yE, h: 0.24, sai: 0.06 }); K.linha(K.tem('trim', 'friso-templo') ? 'friso-templo' : 'friso', { y: yE + 0.24, h: 0.56, sai: 0.04 }); K.linha('modilhao', { y: yE + 0.80, perfil: secaoM(0.92) });
     K.abobada(Object.assign({}, CAIXAO, { r: [-W, -D, W, D], y: yV, flecha: fl, fundo: fu, nu, nv: Math.max(2, Math.round(S.D / (arc / nu))) }));
     // (a pilaster: its foot on the dado, one shaft of red breccia, the head of acanthus)
     const VEIO = K.tem('tile', 'brecha') ? 'brecha' : 'porfiro', pil = (k, u, topo) => { const F = S.lados[k], w = LP / 2, hc = 0.64, y = topo - hc; K.linha('ovos', { lados: [k], de: u - w - 0.06, ate: u + w + 0.06, y: yL, h: 0.20, sai: 0.115, vaos: false }); K.parede(k, { u0: u - w, u1: u + w, de: yL + 0.18, ate: y + 0.03, tile: VEIO, sai: 0.085, cor: '#fff4ee' }); K.modelo('capitel-pilastra-fora', { p: em(F, u, y, 0.05), ry: giro(F), k: [LP * 1.28 / 0.826, hc / 0.862, 1], corte: 'olho' }); return [u - w - 0.08, u + w + 0.08]; };
     const livre = (k, u) => K.vaos(k).every(v => u + LP / 2 + 0.06 < v.u0 - MP || u - LP / 2 - 0.06 > v.u1 + MP);
     for (const k of ['esq', 'dir']) if (paredeDe(S, k)) { const F = S.lados[k], n = Math.max(2, Math.round(S.D / 2.9)), P = []; for (let i = 0; i <= n; i++) { const u = (S.D / 2 - LP / 2 - 0.10) * (2 * i / n - 1); if (livre(k, u)) P.push(pil(k, u, yE + 0.01)); }
-      let i = k === 'dir' ? 1 : 0; for (const [a, b] of campos(S, K, F, yL + 0.04, yE, P)) { const u = (a + b) / 2, w = b - a; if (w < 0.6) continue; painel(K, F, a + 0.04, b - 0.04, yL + 0.10, yE - 0.10, 'amarelo', { w: 0.11 }); if (i++ & 1) { const l = Math.min(0.72, w * 0.34); painel(K, F, u - l, u + l, 2.36, 2.36 + l * 2.5, 'porfiro', { w: 0.07, sai: 0.044, trim: 'ovos' }); coroa(K, F, u, 2.36 + l * 1.25, l * 1.5); } else nicho(S, K, k, u, (i >> 1) & 1, yE); } }
+      let i = k === 'dir' ? 1 : 0; for (const [a, b] of campos(S, K, F, yL + 0.04, yE, P)) { const u = (a + b) / 2, w = b - a; if (w < 0.6) continue; painel(K, F, a + 0.04, b - 0.04, yL + 0.10, yE - 0.10, 'amarelo', { w: 0.11, cor: DIA }); if (i++ & 1) { const l = Math.min(0.72, w * 0.34); painel(K, F, u - l, u + l, 2.36, 2.36 + l * 2.5, 'porfiro', { w: 0.07, sai: 0.044, trim: 'ovos' }); coroa(K, F, u, 2.36 + l * 1.25, l * 1.5); } else nicho(S, K, k, u, (i >> 1) & 1, yE); } }
     for (const k of ['fundo', 'frente']) if (paredeDe(S, k)) { const F = S.lados[k], P = [], x = k === 'fundo' && im ? 2.62 : 0; for (const s of [-1, 1]) { const u = s * (W - LP / 2 - 0.10); if (livre(k, u)) P.push(pil(k, u, yE + 0.01)); if (x && livre(k, s * x)) P.push(pil(k, s * x, yE + 0.01)); else if (!x && F.vaos.length) { const v = Math.max(...F.vaos.map(q => Math.max(-q.u0, q.u1))) + MP + LP / 2 + 0.16; if (v < W - 1.2) P.push(pil(k, s * v, yE + 0.01)); } }
-      if (x) P.push([-x, x]); for (const [a, b, c, d] of campos(S, K, F, yL + 0.04, yE, P)) { const w = b - a, u = (a + b) / 2; if (w < 0.6 || d - c < 0.4) continue; painel(K, F, a + 0.04, b - 0.04, c + 0.06, d - 0.10, d - c > 2 ? 'amarelo' : 'serpentina', { w: 0.11 }); const q = Math.min(1, (w - 0.62) / 3.5); if (d - c > 2.6 && q > 0.4) { const ym = c + (d - c) * 0.46; painel(K, F, u - 1.75 * q - 0.13, u + 1.75 * q + 0.13, ym - 0.66 * q - 0.13, ym + 0.66 * q + 0.13, 'serpentina', { w: 0.10, sai: 0.042 }); K.modelo(u < 0 === (k === 'fundo') ? 'rito-touro' : 'rito-carneiro', { p: em(F, u, ym - 0.651 * q, 0.03), ry: giro(F), k: [q, q, 0.62], corte: 'olho' }); } } }
+      if (x) P.push([-x, x]); for (const [a, b, c, d] of campos(S, K, F, yL + 0.04, yE, P)) { const w = b - a, u = (a + b) / 2; if (w < 0.6 || d - c < 0.4) continue; painel(K, F, a + 0.04, b - 0.04, c + 0.06, d - 0.10, d - c > 2 ? 'amarelo' : 'serpentina', { w: 0.11, cor: DIA }); const q = Math.min(1, (w - 0.62) / 3.5); if (d - c > 2.6 && q > 0.4) { const ym = c + (d - c) * 0.46; painel(K, F, u - 1.75 * q - 0.13, u + 1.75 * q + 0.13, ym - 0.66 * q - 0.13, ym + 0.66 * q + 0.13, 'serpentina', { w: 0.10, sai: 0.042 }); K.modelo(u < 0 === (k === 'fundo') ? 'rito-touro' : 'rito-carneiro', { p: em(F, u, ym - 0.651 * q, 0.03), ry: giro(F), k: [q, q, 0.62], corte: 'olho' }); } } }
     // the shrine: the goddess on her base, behind her green marble between two pilasters, over them the pediment
     if (im) { const y0 = 0.86, a = im.w / 2, d = im.d / 2, cx = (s, y, t, q) => K.bloco([im.x - a + s, y, im.z - d + s, im.x + a - s, t, im.z + d - s], Object.assign({ corte: 'trama', faces: 'xXZ' }, q)), ok = !FD.aberto && !FD.vaos.length, yT = yE - 0.02; K.toma(im);
       cx(0, 0.01, 0.14, { trim: 'moldura', topo: 'pavonazzetto', faces: 'xXZY' }); cx(0.05, 0.14, y0 - 0.14, { tile: 'porfiro' }); cx(0, y0 - 0.14, y0, { trim: 'moldura', topo: 'pavonazzetto', base: 'pavonazzetto', faces: 'xXZYy' }); coroa(K, { o: [im.x, im.z + d - 0.09], u: [1, 0], n: [0, 1] }, 0, y0 / 2, 0.50);
-      const k = Math.min(1.42, (yT - 1.5 - y0) / 2.05); K.modelo('estatua-vitoria-fora', { p: [im.x, y0, im.z + 0.04], k: [k, k, Math.min(k, 0.62)], corte: 'trama' });
+      const k = Math.min(1.2, (yT - 1.5 - y0) / 2.34); K.modelo('estatua-vitoria', { p: [im.x, y0, im.z + 0.04], k: [k, k, Math.min(k, 0.9)], corte: 'trama', lod: 0 });
       if (ok) { const yc = yT - 1.42; for (const s of [-1, 1]) pil('fundo', s * xE, yc); painel(K, FD, -xE + 0.34, xE - 0.34, yL + 0.06, yc - 0.06, 'serpentina', { w: 0.12, sai: 0.04 }); const lin = (n, y, h, q) => K.linha(n, Object.assign({ lados: ['fundo'], de: -xE - LP / 2 - 0.10, ate: xE + LP / 2 + 0.10, y, h, vaos: false }, q)); lin('arquitrave', yc, 0.22, { sai: 0.16 }); lin('ovos', yc + 0.22, 0.12, { sai: 0.24 }); const l = xE + LP / 2 + 0.10, q = 2 * l / 8.96; K.modelo('timpano-templo', { p: em(FD, 0, yc + 0.34, 0.0), ry: giro(FD), k: [q, q * 1.02, 0.5], corte: 'olho' });
         const hT = 1.763 * q * 1.02; for (const s of [-1, 1]) K.trave([s * (l + 0.10), yc + 0.36, -D + 0.17], [0, yc + 0.42 + hT, -D + 0.17], [0.13, 0.34], { trim: 'ovos', corte: 'olho' }); } }
     if (al) { const { x, z } = al, a = al.w / 2, d = al.d / 2, h = al.h, cx = (s, y, t, q) => K.bloco([x - a + s, y, z - d + s, x + a - s, t, z + d - s], Object.assign({ corte: 'trama', faces: 'xXzZ' }, q)); K.toma(al);
       cx(0, 0.01, 0.13, { trim: 'moldura', topo: 'pavonazzetto', faces: 'xXzZY' }); cx(0.06, 0.13, h - 0.14, { tile: 'pavonazzetto' }); cx(0, h - 0.14, h, { trim: 'moldura', topo: 'pavonazzetto', base: 'pavonazzetto', faces: 'xXzZyY' }); const m = (h - 0.27) / 1.302 * 0.98, r = (a - 0.06) / 1.75; K.modelo('rito-touro', { p: [x, 0.13 + (h - 0.27 - 1.302 * Math.min(m, r)) / 2, z + d - 0.075], k: [Math.min(m, r), Math.min(m, r), 0.45], corte: 'trama', lod: 0 });
       K.torno([[0.07, 0], [0.05, 0.02], [0.17, 0.08], [0.21, 0.12], [0.18, 0.12], [0.02, 0.05]], { p: [x, h, z], tile: 'liso-fora', cor: S.precioso === 'tinta' ? '#7a4a30' : '#b98a3c', n: 28 }); }
-    for (const it of S.itens) if (it.kind === 'banco-fieis') { K.toma(it); K.modelo('banco-corte', { p: [it.x, it.y, it.z], ry: it.ry, k: [it.w / 2.4, it.h / 0.459, it.d / 0.4546], corte: 'trama', lod: 1 }); }
+    for (const it of S.itens) if (it.kind === 'banco-fieis') mesaPedra(S, K, it, '#c4b7a4');
     pecas(S, K); ob(S).fl = fl; lunetas(S, K, { W, D: S.D / 2, yC: yV, teto: 'a' }, coroa); chao(S, K, [-Math.min(W - 0.5, 2.6), -D + 1.0, Math.min(W - 0.5, 2.6), D - 0.3], null); K.fachos();
   }
   function banquete(S, K) { for (const it of S.itens) if (it.kind === 'mesa') mesaPedra(S, K, it); comJardim(S, K, { festa: 1 }); }
