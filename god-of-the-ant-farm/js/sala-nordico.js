@@ -116,20 +116,22 @@
 
   // the red wool down the middle of the dais, from the seat's foot over its three steps to the floor
   function passadeira(S, K, t, e, w) { const p = 0.3, h = e.h / 3, g = 0.022, P = [[e.h + g, t.z + 0.5], [e.h + g, e.z1 - 2 * p + 0.012], [2 * h + g, e.z1 - 2 * p + 0.022], [2 * h + g, e.z1 - p + 0.012], [h + g, e.z1 - p + 0.022], [h + g, e.z1 + 0.012], [g, e.z1 + 0.022], [g, e.z1 + 0.75]]; const C = [0]; for (let i = 1; i < P.length; i++) C.push(C[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const T = C[C.length - 1];
-    for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; K.superficie({ tile: 'la', dupla: 1, nu: 2, nv: 2, f: (u, v) => [t.x + (u - 0.5) * w, b[0] + (a[0] - b[0]) * v, b[1] + (a[1] - b[1]) * v], uv: (u, v) => [((T - C[i]) + (C[i] - C[i - 1]) * v) / 1.2, (u - 0.5) * w / 1.2 + 0.654], sh: () => (i % 2 ? 1 : 0.8) }); } }
+    for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; K.superficie({ tile: 'la', dupla: 1, nu: 4, nv: 2, f: (u, v) => [t.x + (u - 0.5) * w, b[0] + (a[0] - b[0]) * v, b[1] + (a[1] - b[1]) * v], uv: (u, v) => [((T - C[i]) + (C[i] - C[i - 1]) * v) / 1.2, Math.abs(u - 0.5) * w / 1.2 + 0.546], sh: () => (i % 2 ? 1 : 0.8) }); } }
 
   function trono(S, K) {
     const D = S.D / 2, W = S.W / 2, e = estrado(S, K), t = S.itens.find(q => q.as === 'trono'), zs = [...new Set(S.colunas.map(c => c.z))].filter(z => Math.abs(z) < D - 0.8), xs = [...new Set(S.colunas.map(c => Math.round(c.x * 100) / 100))]; const X = W - 0.2;
     const nave = xs.length ? xs.concat(xs.map(x => Math.sign(x) * (Math.abs(x) + W) / 2)) : rit(S.W, 2.6); const A = paredes(S, K, S.H, zs.length ? { est: { fundo: nave, frente: nave.map(x => -x), dir: zs, esq: zs.map(z => -z) } } : {}); if (S.telhado) telhado(S, K); else plano(S, K);
     K.piso({ tile: 'tabua-chao' });
     // (behind the high seat the sail, the prow out of it, the two pillars at its sides)
-    const meio = t && e && Math.abs(t.x) < 0.3; if (meio) { vela(S, K, t.x, 4.7, e.h + 0.02, S.H - 0.1); K.modelo('proa', { p: [t.x, e.h, -D + 0.05], k: [1.12, 1.1, 1.05], cor: [1.75, 1.6, 1.4] }); for (const s of [-1, 1]) K.modelo('poste-alto', { p: [t.x + s * 1.12, e.h + 0.012, -D + 0.26], ry: -s * 0.12 }); passadeira(S, K, t, e, 1.1); }
+    const meio = t && e && Math.abs(t.x) < 0.3; if (meio) { vela(S, K, t.x, 4.7, e.h + 0.02, S.H - 0.1); K.modelo('proa', { p: [t.x, e.h, -D + 0.05], k: [1.12, 1.1, 1.05], cor: [2.5, 2.2, 1.8] }); for (const s of [-1, 1]) K.modelo('poste-alto', { p: [t.x + s * 1.12, e.h + 0.012, -D + 0.26], ry: -s * 0.12 }); passadeira(S, K, t, e, 1.2); }
     fila(S, K, A.est, 1.12, 0.86, { fora: (k, a, b) => meio && k === 'fundo' && a < 2.4 && b > -2.4 });
     const y = 3.0, poe = (k, L) => livres(S, K, k, 2.05, 3.05).filter(q => q[1] - q[0] > (L || 1.4)); const P = [['tapete-longo', 2.40, 5.47], ['tapete-longo-2', 0, 3.35], ['tapete-longo', 5.47, 8.0], ['tapete-longo-2', 5.05, 8.0], ['tapete-longo', 0, 2.42]]; let n = 0;
     for (const k of ['dir', 'esq', 'frente']) if (paredeDe(S, k)) for (const [a, b] of poe(k)) { const L = b - a - 0.24; if (L > 5.5 && L < 9) { const e1 = Math.min(1.08, L / 8); pano(S, K, k, k === 'dir' ? 'tapete-longo-2' : 'tapete-longo', 0, 8, (a + b) / 2, y, e1); continue; } let q = P[n++ % P.length]; const e1 = Math.min(1.08, L / (q[2] - q[1])); if (e1 > 0.6) pano(S, K, k, q[0], q[1], q[2], (a + b) / 2, y, e1); else pano(S, K, k, 'tapete-longo-2', 5.05, 5.05 + L / 1.05, (a + b) / 2, y, 1.05); }
     // (the hides before the high seat and by the fire; the rushes in the aisles, inside a sill of oak)
     if (meio) { pelego(S, K, t.x - 1.95, e.z1 + 1.35, 0.55, 1.22, [0.30, 0.22, 0.17]); pelego(S, K, t.x + 1.95, e.z1 + 1.4, -0.6, 1.15, [1.5, 1.5, 1.55]); }
     const f = S.itens.find(q => q.kind === 'fogo-comprido'); if (f) { const lx = Math.abs(Math.sin(f.ry)) > 0.5 ? f.d / 2 : f.w / 2, lz = Math.abs(Math.sin(f.ry)) > 0.5 ? f.w / 2 : f.d / 2, m = 0.36; K.cercadura('soleira', { r: [f.x - lx - m, f.z - lz - m, f.x + lx + m, f.z + lz + m], w: m + 0.03, y: 0.022 }); }
+    // (the great door's own jambs: the row of windows over it leaves its frame no width)
+    if (paredeDe(S, 'frente')) for (const v of K.vaos('frente')) if (v.tipo !== 'janela' && v.u1 - v.u0 > 1.5 && Math.min(...K.vaos('frente').filter(q => q !== v && q.y0 > 1).map(q => q.y0), 9) < v.y1 + 0.3) for (const s of [-1, 1]) estaca(S, K, 'frente', s < 0 ? v.u0 - R0 - 0.02 : v.u1 + R0 + 0.02, 0.02, v.y1 - 0.12);
     if (xs.length) for (const s of [-1, 1]) { const a = Math.max(...xs) + 0.42, b = W - 0.1, r = s < 0 ? [-b, -D + 0.1, -a, D - 0.1] : [a, -D + 0.1, b, D - 0.1]; K.piso({ tile: 'junco', r, y: 0.018, cor: '#cfc4ad' }); K.cercadura('degrau', { r, w: 0.12, y: 0.02 }); }
     pecas(S, K); K.fachos(); void X;
   }
@@ -145,21 +147,23 @@
   const inteiro = (S, m) => [-S.W / 2 + m, -S.D / 2 + m, S.W / 2 - m, S.D / 2 - m];
 
   // the council: the ravens round it, who hear everything; behind the head of the table the great beast; rushes under the feet, a bear's hide at the head
+  // (under each window of the long sides, between the rail and its frame: what hangs there)
+  function sobJanela(S, K, poe) { for (const k of ['dir', 'esq']) if (paredeDe(S, k)) for (const v of K.vaos(k)) if (v.tipo === 'janela') poe(k, (v.u0 + v.u1) / 2); }
   function conselho(S, K) {
     const A = paredes(S, K, S.H, { faixa: 'corvos', pinho: 1 }); if (S.telhado) telhado(S, K); else plano(S, K, { passo: 1.05 }); K.piso({ tile: 'tabua-chao' }); const r = inteiro(S, 0.34); K.piso({ tile: 'junco', r, y: 0.018, cor: '#cfc4ad' }); K.cercadura('degrau', { r, w: 0.13, y: 0.02 });
     const m = S.itens.find(q => q.kind === 'mesa-conselho'), cab = S.itens.filter(q => q.kind === 'cadeira-alta').sort((a, b) => a.z - b.z)[0]; const b = bicho(S, K, 'fundo', cab ? cab.x : 0, 0.62, Math.min(2.4, S.W - 1.2)); if (!b) bicho(S, K, 'frente', 0, 0.9, Math.min(2.4, S.W - 1));
     if (cab) pelego(S, K, cab.x - 0.2, cab.z + 0.05, 0.1, 0.92, [0.30, 0.22, 0.17], 0.026); void m;
-    historia(S, K, 2.98, ['navios', 'mesnada', 'bardo'], ['dir', 'esq']); fila(S, K, A.est, 1.95, 0.9, { lados: ['frente'] }); pecas(S, K); K.fachos();
+    historia(S, K, 2.98, ['navios', 'mesnada', 'bardo'], ['dir', 'esq']); fila(S, K, A.est, 1.95, 0.9, { lados: ['frente'] }); sobJanela(S, K, (k, u) => { for (const s of [-1, 1]) if (livres(S, K, k, 1.3, 2.1).some(q => q[0] < u + s * 0.34 - 0.42 && q[1] > u + s * 0.34 + 0.42)) escudo(S, K, k, u + s * 0.34, 1.72, 0.8, s > 0 ? 2 : 0, s > 0 ? 0.02 : 0); }); pecas(S, K); K.fachos();
   }
   // the lord's own room: the bed as a ship, the great tree with the deer over it, hides on the boards; no shield, no weapon
   function aposento(S, K) {
-    paredes(S, K, S.H, { faixa: 'corvos', pinho: 2 }); if (S.telhado) telhado(S, K); else plano(S, K, { passo: 1.3 }); K.piso({ tile: 'tabua-chao', cor: [1.35, 1.32, 1.26] }); historia(S, K, 2.98, ['arvore', 'caca', 'casa'], ['esq', 'dir']);
+    paredes(S, K, S.H, { faixa: 'corvos', pinho: 2 }); if (S.telhado) telhado(S, K); else plano(S, K, { passo: 1.3 }); K.piso({ tile: 'tabua-chao', cor: [1.35, 1.32, 1.26] }); historia(S, K, 2.98, ['arvore', 'caca', 'casa'], ['esq', 'dir']); sobJanela(S, K, (k, u) => bicho(S, K, k, u, 1.24, 1.44));
     const F = S.lados.frente; if (paredeDe(S, 'frente') && !F.vaos.length) { const L = Math.min(2.4, F.len - 0.9), y1 = 2.98, y0 = 0.95; K.superficie({ tile: 'la', dupla: 1, nu: 18, nv: 4, f: (a, b) => em(F, (a - 0.5) * L, y0 + (y1 - y0) * b, 0.108 + 0.012 * Math.sin(a * L * 6) * (1.1 - b)), uv: (a, b) => [(a - 0.5) * L / 1.2, b * (y1 - y0) / 1.2 + 0.1], sh: a => 0.9 + 0.1 * Math.sin(a * L * 6) }); K.trave(em(F, -L / 2 - 0.12, y1, 0.105), em(F, L / 2 + 0.12, y1, 0.105), [0.05, 0.05], { trim: 'cordao', pontas: 1 }); }
     const r = [-0.62, -S.D / 2 + 2.6, 0.62, S.D / 2 - 1.3]; if (S.D > 6 && S.W > 2.6) { K.piso({ tile: 'la', r, y: 0.019, corte: 'olho' }); K.cercadura('degrau', { r, w: 0.1, y: 0.021 }); } const c = S.itens.find(q => q.kind === 'cama-casal'); if (c) pelego(S, K, c.x + c.w / 2 + 0.5, c.z + c.d / 2 + 0.2, 0.7, 0.95, [1.5, 1.5, 1.55], 0.026); pecas(S, K); K.fachos();
   }
   // where people wait and are heard: calm planks, the story of the ships, one row of shields; a seat, where there is one, between the two pillars
   function audiencia(S, K) {
-    const A = paredes(S, K, S.H), e = estrado(S, K), t = S.itens.find(q => q.as === 'trono'); if (S.telhado) telhado(S, K); else plano(S, K); K.piso({ tile: 'tabua-chao' }); if (t && e) { for (const s of [-1, 1]) K.modelo('poste-alto', { p: [t.x + s * 1.12, e.h + 0.012, -S.D / 2 + 0.26], ry: -s * 0.12 }); passadeira(S, K, t, e, 1.1); }
+    const A = paredes(S, K, S.H), e = estrado(S, K), t = S.itens.find(q => q.as === 'trono'); if (S.telhado) telhado(S, K); else plano(S, K); K.piso({ tile: 'tabua-chao' }); if (t && e) { for (const s of [-1, 1]) K.modelo('poste-alto', { p: [t.x + s * 1.12, e.h + 0.012, -S.D / 2 + 0.26], ry: -s * 0.12 }); passadeira(S, K, t, e, 1.2); }
     if (t) bicho(S, K, 'fundo', t.x, (e ? e.h : 0) + 1.2, 2.1); historia(S, K, 2.98, ['navios', 'casa', 'mesnada']); if (!t) fila(S, K, A.est, 1.15, 0.86, { lados: ['frente'] }); pecas(S, K); K.fachos();
   }
   // the feast: the liveliest walls — shields all round, the bard, the wagon and the hunt over them, the ravens over all; rushes on the floor
