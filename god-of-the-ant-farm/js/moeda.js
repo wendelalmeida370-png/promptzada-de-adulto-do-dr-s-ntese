@@ -104,9 +104,9 @@
   // ------------------------------ whose money ------------------------------
   const regras = Mo.regras = []; Mo.regra = f => { regras.push(f); return Mo; };
   const facOf = x => { if (typeof x === 'number') return G.Fac && G.Fac.get(x); if (!x || typeof x !== 'object') return null; if (x.civ && x.stock) return x; if (x.type && x.set !== undefined && x.w !== undefined) return G.Fac.get(G.Village.facOfSet(x.set)); return G.Fac && G.Fac.get(G.Fac.idOfV(x)); };
-  const NOMES = civ => (G.Falas && G.Falas.MONEY && G.Falas.MONEY[civ]) || null; // (the name in full is the people's speech: act-falas.js)
+  const NOMES = civ => (G.Falas && G.Falas.MONEY && G.Falas.MONEY[civ]) || null; // (the name in full is the people's speech: act-falas.js, and only here is it read)
   Mo.de = function (x) {
-    const f = facOf(x); const civ = typeof x === 'string' ? x : f ? f.civ : 'classico'; const c = T[civ] ? civ : 'classico'; const t = T[c], nm = NOMES(c) || [t.curto, t.curtos];
+    const f = facOf(x); const civ = typeof x === 'string' ? x : f ? f.civ : 'classico'; const c = T[civ] ? civ : 'classico'; const t = T[c], nm = t.nome ? [t.nome, t.plural || t.nome + 's'] : NOMES(c) || [t.curto, t.curtos]; // (the money's own name first, if it says one)
     const M = { chave: c, civ: c, fac: f ? f.id : 0, nome: nm[0], plural: nm[1], curto: t.curto, curtos: t.curtos, g: t.g, forma: t.forma, cores: t.cores, desenha: t.desenha, troca: f && G.Eco && G.Eco.coinage && !G.Eco.coinage(f.id) ? 1 : 0 };
     if (f) for (const r of regras) { const o = r(f, M); if (o) Object.assign(M, o); }
     return M;
@@ -119,7 +119,7 @@
   Mo.nome = (n, x) => { const M = Mo.de(x); return um(n) ? M.nome : M.plural; };
   Mo.curto = (n, x) => { const M = Mo.de(x); return um(n) ? M.curto : M.curtos; };
   Mo.quanto = (n, x) => Mo.num(n) + ' ' + Mo.nome(n, x);
-  Mo.sinal = (n, x) => (n < 0 ? '\u2212' : '+') + Mo.num(n) + (x === undefined ? '' : ' ' + Mo.nome(n, x));
+  Mo.sinal = (n, x) => (Math.abs(n) < 0.005 ? '' : n < 0 ? '\u2212' : '+') + Mo.num(n) + (x === undefined ? '' : ' ' + Mo.nome(n, x));
 
   // ------------------------------ the figure ------------------------------
   // (made once for each key; an <img> of its own document: the colours and the lights of one never touch another's)

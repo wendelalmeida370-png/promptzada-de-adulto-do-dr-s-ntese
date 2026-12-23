@@ -2583,6 +2583,7 @@ canvas#game3d { touch-action: none; transition: none; }
 .bo-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 11.5px; line-height: 1.16; font-weight: 800; }
 .bo-nm span, .bo-nm small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bo-nm small { font-size: 10.5px; font-weight: 700; color: var(--ih-mute); }
+.bo-chip.bo-g1 .bo-n { font-size: 16.5px; letter-spacing: 0; } .bo-chip.bo-g2 .bo-n { font-size: 14.5px; letter-spacing: 0; }
 .bo-chip.seco .bo-n { display: none; } .bo-chip.seco .bo-f { opacity: .6; filter: saturate(.4); }
 /* what came in rises in green, what went out sinks in red */
 .bo-voo { position: absolute; right: 8px; top: 50%; width: 0; height: 0; }
@@ -2610,7 +2611,10 @@ canvas#game3d { touch-action: none; transition: none; }
 .bo-fim { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 9px; margin: 6px 0 4px; }
 .bo-fim .bo-de { width: 30px; height: 30px; } .bo-res { font: 900 21px/1.2 'Nunito', system-ui, sans-serif; } .bo-ag { font-size: 15px; font-weight: 700; } .bo-ag::before { content: '·'; margin-right: 9px; opacity: .6; } .bo-ag b { display: inline-block; font-weight: 900; font-variant-numeric: tabular-nums; }
 #tab-panel .bo-fim.up .bo-res { color: #23702a; } #tab-panel .bo-fim.down .bo-res { color: #a32c18; } #dados-panel .bo-fim.up .bo-res { color: #8df0a2; } #dados-panel .bo-fim.down .bo-res { color: #ff9f8a; }
-.bo-lucro { margin: 0 0 4px; font-size: 13px; line-height: 1.3; font-weight: 600; opacity: .85; }
+.bo-partes { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px 12px; margin: 0 0 5px; font-size: 13px; line-height: 1.35; font-weight: 600; } .bo-partes b, .bo-vale b { font-weight: 900; font-variant-numeric: tabular-nums; } .bo-vale { margin: 6px 0 0; font-size: 12.5px; line-height: 1.35; font-weight: 600; text-align: center; }
+#tab-panel :is(.bo-partes, .bo-vale) .up { color: #23702a; } #tab-panel :is(.bo-partes, .bo-vale) .down { color: #a32c18; } #tab-panel .bo-partes span, #dados-panel .bo-partes span { color: inherit; } /* (the table of the cup has a cloth of each people, light or dark: there the words are in its own ink) */
+/* (the card of the end says what there is: the footer's «Você tem» waits) */
+#dados-panel:has(.jd-banner.fim) .jd-purse { visibility: hidden; }
 /* the coins that fly from the pot, and the pot's own pile: the people's figure */
 html.tem-moeda .jfx-moeda { width: 24px; height: 24px; border-radius: 0; box-shadow: none; background: var(--moeda) center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); }
 html.tem-moeda #tab-panel .tb-coins { width: 30px; height: 44px; } html.tem-moeda #tab-panel .tb-coins i { width: 30px; height: 30px; border-radius: 0; box-shadow: none; background: var(--moeda) center / contain no-repeat; bottom: calc(var(--k) * 3.4px - 5px); transform: scaleY(.62); filter: drop-shadow(0 1.5px 0 rgba(20, 10, 0, .5)); }
@@ -2627,7 +2631,7 @@ html.tem-moeda #tab-panel .tb-coins { width: 30px; height: 44px; } html.tem-moed
 @media (max-width: 720px) { #inc-hud .ih-work { top: calc(var(--ih-who-b, 118px) + 6px); } }
 @media (max-width: 640px) { .ih-clock { max-width: calc(54vw - 34px); } .ih-news { top: calc(var(--ih-who-b, 118px) + 8px); } .bo-chip::after { content: ''; position: absolute; inset: -4px 0; } }
 .bo-chip:has(.bo-voo i) .bo-nm { opacity: .12; } .bo-nm { transition: opacity .25s; }
-@media (max-width: 640px) { .bo-chip { min-height: 38px; gap: 6px; padding-right: 5px; } .bo-n { font-size: 18px; } .bo-nm { font-size: 11px; } .bo-topo b { font-size: 19px; } }
+@media (max-width: 640px) { .bo-chip { min-height: 38px; gap: 6px; padding-right: 5px; } .bo-n { font-size: 18px; } .bo-chip.bo-g1 .bo-n { font-size: 14px; } .bo-chip.bo-g2 .bo-n { font-size: 12px; } .bo-nm { font-size: 11px; } .bo-topo b { font-size: 19px; } }
 #dados-panel .bo-ag { flex-basis: 100%; text-align: center; } #dados-panel .bo-ag::before { display: none; } @media (max-width: 640px) { .bo-ag { flex-basis: 100%; text-align: center; } .bo-ag::before { display: none; } } /* (on a line of its own: no dot before it) */
 @media (prefers-reduced-motion: reduce) { .bo-voo .up, .bo-voo .down { animation: bo-fica 1.9s linear forwards; } .bo-chip .bo-n, .bo-f .mo-fig, .bo-chip.bo-muito::before { animation: none; } @keyframes bo-fica { 0%, 85% { opacity: 1; } 100% { opacity: 0; } } }
 @media (max-width: 640px) { #inc-card.diario { background: rgba(14, 12, 18, .955); } } /* (on a phone the page lies over the portrait and the talk of the room: it is read, not looked through) */

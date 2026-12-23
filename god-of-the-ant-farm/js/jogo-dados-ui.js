@@ -520,8 +520,8 @@
     const ban = panel.querySelector('.jd-banner'); const F = fimDe(s, L, por); const [t1, t2] = F.tit.split(' — '); fimMostrado = Object.assign({}, s, { fim: por || s.fim });
     const v = P().body(); const pu = v ? purse(v, s) : { n: Infinity }; const ganho = F.tipo === 'win' && s.moeda ? s.ganho || 0 : 0; const fx = JFX();
     const again = F.tipo === 'ver' ? '' : F.tipo === 'lose' ? '<button class="jd-go jfx-brilha" data-a="denovo">Revanche!</button><button class="jd-no" data-a="close">Sair</button>' : '<button class="jd-no" data-a="close">Sair</button><button class="jd-go jfx-brilha" data-a="denovo">Jogar de novo</button>';
-    const perda = F.tipo === 'lose' && s.moeda && s.aposta ? s.aposta : 0;
-    const bolsa = (ganho > 0 || perda) && v ? `<div class="jd-fim-bolsa">${G.BolsaUI.fim(v, ganho > 0 ? { ganho, lucro: ganho - (s.aposta || 0) } : { perda })}</div>` : '';
+    // (what the game left, of all it took and gave: the pot, the stake, the rent of the dice — D-1169)
+    const conta = v && s.moeda && s.eu ? G.BolsaUI.fim(v, { jogo: s.op, pote: ganho, aposta: F.tipo === 'win' || F.tipo === 'lose' ? s.aposta || 0 : 0 }) : '', bolsa = conta ? `<div class="jd-fim-bolsa">${conta}</div>` : '';
     const h = `<div class="jd-sol" aria-hidden="true"></div><div class="jd-fim ${F.tipo}"><h4 class="jd-fim-tit"><span class="jd-fim-t1">${esc(t1)}</span>${t2 ? `<span class="jd-fim-t2"><span class="jfx-leitor"> — </span>${esc(t2)}</span>` : ''}</h4>${F.sub ? `<p class="jd-fim-sub">${esc(F.sub)}</p>` : ''}${bolsa}<p class="jd-fim-ap" aria-live="polite"></p>
       <div class="jd-fim-btns">${again || '<button class="jd-no" data-a="close">Fechar</button>'}</div></div>`;
     ban.dataset.h = 'fim:' + s.op; ban.innerHTML = h; ban.classList.add('on', 'fim'); sig = ''; quer = false;
@@ -536,7 +536,7 @@
     fx.raios(panel.querySelector('.jd-sol'), true); fx.clarao('radial-gradient(circle at 50% 45%, rgba(255,228,150,.6), rgba(255,200,90,0) 64%)', 760);
     fx.chuva({ cores, n: 140, dur: 1.8 }); fx.em(t1, { tipo: 'faisca', n: 34, cores, sobe: true, forca: 1.05 }); fx.em(t1, { tipo: 'brilho', n: 9, cores }); snd('vitoria-fanfarra');
     await wait(450); if (t !== festaTok) return;
-    const para = card.querySelector('.jd-fim-bolsa b');
+    const para = card.querySelector('.jd-fim-bolsa .bo-conta');
     if (ganho > 0 && para && Number.isFinite(pu.n)) { const n = Math.max(3, Math.min(12, Math.round(ganho / 0.1))); const r = cv.getBoundingClientRect(); const g = scene && scene.geo;
       const de = { x: r.left + (g ? g.mx + g.tw / 2 : r.width / 2), y: r.top + (g ? g.my + g.th / 2 : r.height / 2) };
       fx.conta(para, G.BolsaUI.antes(P().body(), ganho), pu.n, n * 90 + 620, G.BolsaUI.fmt(pu.n));
@@ -571,7 +571,7 @@
     // (where the dice on the table come from — «dados da casa, emprestados», «os seus dados», «os dados de Orm» — and the rent paid: D-932)
     const fonte = s.set ? ` · ${s.set.de} (${s.set.mat === 'osso' ? 'de osso' : 'de madeira'})${s.set.alug ? `, aluguel ${s.price(s.set.alug)}` : s.set.vem ? `, aluguel ${s.price(s.set.vem)} ao começar` : ''}` : '';
     top.querySelector('h3').textContent = lk.titulo; top.querySelector('.jd-tit small').textContent = s.torneio ? `torneio da noite · prêmio ${s.price(s.torneio.premio)}${fonte}` : `${lk.sub}${fonte}`;
-    top.querySelector('.jd-pote b').textContent = s.moeda ? String(Math.round((s.pote || 0) * 10) / 10).replace('.', ',') : '—'; top.querySelector('.jd-pote small').textContent = s.moeda ? `no pote` : 'sem moeda';
+    top.querySelector('.jd-pote b').textContent = s.moeda ? G.Moeda.num(s.pote || 0) : '—'; top.querySelector('.jd-pote small').textContent = s.moeda ? `no pote` : 'sem moeda';
     const k = (n, t) => (touch ? '' : `<kbd>${t}</kbd>`);
     let h = '';
     if (s.fase === 'convite' && s.euHost) {
@@ -579,7 +579,7 @@
       const vem = (s.set && s.set.vem) || 0, cabe = a => pu.n + 1e-6 >= a + vem;
       const chips = s.apostas.map((a, i) => `<button class="jd-chip${a === s.aposta ? ' sel' : ''}" data-a="aposta" data-n="${a}"${cabe(a) ? '' : ' disabled'}>${k(0, i + 1)}${esc(s.price(a))}${cabe(a) ? '' : `<small>${pu.n + 1e-6 >= a ? 'não chega, com o aluguel' : 'você não tem'}</small>`}</button>`).join('');
       const yes = s.convite.filter(x => x.sim).length;
-      h = `<div class="jd-sec">${s.moeda ? 'A aposta de cada um' : 'Pela glória: o povo não usa moeda'}</div>${s.moeda ? `<div class="jd-chips">${chips}</div>` : ''}
+      h = `<div class="jd-sec">${s.moeda ? 'A aposta de cada um' : 'Pela glória: o povo não usa moeda'}</div>${s.moeda ? `<div class="jd-chips">${chips}</div>${yes ? G.BolsaUI.vale(v, s.aposta, vem, yes + 1) : ''}` : ''}
         <div class="jd-who">${s.convite.length ? s.convite.map(x => `<span class="${x.sim ? 'sim' : 'nao'}">${x.sim ? '✓' : '✗'} ${esc(cap(x.nome))}${x.sim ? '' : ` <em>${esc(x.por)}</em>`}</span>`).join('') : '<span class="nao">Ninguém à mesa quer jogar.</span>'}</div>
         <div class="jd-btns"><button class="jd-no" data-a="sair">Agora não</button><button class="jd-go" data-a="comecar"${yes && !busy ? '' : ' disabled'}>${k(0, G.Input3D.label('interagir'))}Começar${yes ? ` (${yes + 1} à mesa)` : ''}</button></div>`;
     } else if (s.fase === 'convite' && !s.eu) {

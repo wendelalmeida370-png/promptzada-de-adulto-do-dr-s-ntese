@@ -228,7 +228,7 @@
         if (quer && n >= 0.5 && G.Eco.spend(o, n, G.Eco.coinRef(me), 'ajuda')) {
           L().ato(o, me, 'ajuda'); L().marca(me, 'ajudou', o.id, 40); L().marca(me, 'deve', o.id, 50, Math.round(n * 100));
           responde(o, me, 'help', 'Toma, é o que posso.', 2.5);
-          return { ok: true, say: `${Who(me, o)} lhe dá ${n} ${n === 1 ? 'moeda' : 'moedas'}.` };
+          return { ok: true, say: `${Who(me, o)} lhe dá ${G.Moeda.quanto(n, me)}.` };
         }
         if (quer) { L().ato(o, me, 'conversa'); responde(o, me, 'console', 'Não tenho o que dar, mas pode contar comigo.', 3); return { ok: true, say: `${Who(me, o)} não tem o que dar, mas escuta você.` }; }
         responde(o, me, 'refuse', pick(o, me, ['Não posso agora.', 'Cada um com os seus problemas.']), 2);

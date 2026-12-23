@@ -641,7 +641,7 @@
       levar: {
         deed: 'carga',
         can(v, o) { const b = S_().buildings.get(o.b); if (!b || v.job !== b.id) return { ok: false, why: 'Só quem trabalha aqui leva o que se faz aqui.' }; if (v.carry && v.carry.n > EPS) return { ok: false, why: 'Suas mãos já estão cheias.' }; return D.free('b:' + b.id, o.k) >= 1 ? { ok: true } : { ok: false, why: 'Não há o que levar.' }; },
-        run(v, o) { const S = S_(); const b = S.buildings.get(o.b); const f = G.Fac.ofV(v); const r = pickUp(v, b, f, o.k); return r.ok ? { ok: true, n: r.n, msg: `Você pega ${r.n} de ${E.name(o.k)} para o armazém${r.w ? ` e recebe ${G.Falas ? G.Falas.price(f.civ || 'classico', r.w) : r.w} de salário` : ''}.` } : r; },
+        run(v, o) { const S = S_(); const b = S.buildings.get(o.b); const f = G.Fac.ofV(v); const r = pickUp(v, b, f, o.k); return r.ok ? { ok: true, n: r.n, msg: `Você pega ${r.n} de ${E.name(o.k)} para o armazém${r.w ? ` e recebe ${G.Falas ? G.Falas.price(f, r.w) : r.w} de salário` : ''}.` } : r; },
       },
       comecar: {
         can(v, o) { const b = S_().buildings.get(o.b); if (!b || v.job !== b.id) return { ok: false, why: 'Só quem trabalha aqui começa uma fornada.' }; return canStart(b, o.p) ? { ok: true } : { ok: false, why: 'Já há uma fornada que ainda pede mãos.' }; },

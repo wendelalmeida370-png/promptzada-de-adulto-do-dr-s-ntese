@@ -734,7 +734,7 @@
     info(ctx, t) {
       const s = Tr.stall(ctx.v); if (!s) return null; const M = s.money;
       const sold = Object.keys(s.sold).map(k => `${Math.round(s.sold[k])} de ${G.Eco.name(k)}`).join(', ');
-      return { titulo: 'Na sua banca', pct: null, falta: s.goods.length ? s.goods.slice(0, 3).map(g => `${g.n} de ${G.Eco.name(g.k)} a ${String(g.price).replace('.', ',')}`).join(' · ') : 'a banca está vazia', rende: `hoje: ${s.cust} fregues${s.cust === 1 ? '' : 'es'}${sold ? ', vendeu ' + sold : ''}${M.troca ? '' : ` · ${String(Math.round(s.rev * 100) / 100).replace('.', ',')} ${M.plural}`}` };
+      return { titulo: 'Na sua banca', pct: null, falta: s.goods.length ? s.goods.slice(0, 3).map(g => `${g.n} de ${G.Eco.name(g.k)} a ${G.Moeda.num(g.price)}`).join(' · ') : 'a banca está vazia', rende: `hoje: ${s.cust} fregues${s.cust === 1 ? '' : 'es'}${sold ? ', vendeu ' + sold : ''}${M.troca ? '' : ` · ${G.Moeda.quanto(s.rev, ctx.v)}`}` };
     },
   });
 })(window.G);

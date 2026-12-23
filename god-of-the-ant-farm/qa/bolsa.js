@@ -9,9 +9,14 @@
 //  b6 o save no meio: a memória volta igual, os dois futuros iguais; um save com ela estragada abre limpo, e um de antes sem ela também
 //  b7 a taverna que cai no meio da partida (a mão do deus): a aposta volta, e a linha o diz
 //  b8 o mundo sem corpo não tem memória nenhuma, e o mundo com ela e sem ela é o mesmo (nada do mundo a lê)
-//  b9 a moeda de cada povo: seis figuras, seis nomes, os números escritos; a regra de um reino troca a figura
-//   node qa/bolsa.js          (≈ 2 min; ONLY=b1,b4 para algumas partes)
-const M = require('./nodemundo.js'); const G = M.load({ qa: true, extra: ['js/space.js', 'js/possess.js'] });
+//  b9 a moeda de cada povo: seis figuras, seis nomes, os números escritos; a regra de um reino troca a figura — e o nome em todo preço que se
+//     diz: as Tabuletas, o copo, os jogos da casa, a banca, a fala, a casa que se compra
+//  b10 a casa que cai com o pote (a mão do deus, o fogo): a perda dita uma vez, inteira, e o save no meio
+//  b11 a casa nova: a que o povo dá pronta, a obra acabada, a que não moveu moeda nenhuma — o dinheiro que vem junto não é ganho nem perda
+//  b12 o cartão do fim: o que a partida deixou é a diferença da bolsa, com o aluguel; vencer e ainda assim perder
+//  b13 o bolso de quem tem casa, os miúdos abaixo de um centavo, os fregueses de um dia numa linha, a página cheia que guarda o que pesou
+//   node qa/bolsa.js          (≈ 4 min; ONLY=b1,b4 para algumas partes)
+const M = require('./nodemundo.js'); const G = M.load({ qa: true, extra: ['js/space.js', 'js/possess.js', 'js/bolsa-ui.js'] });
 const Bo = G.Bolsa, Mo = G.Moeda, JD = G.JogoDados, C = G.Cartas, A = G.Act, D = G.Depot, T = G.Taverna, In = G.Interiors, Po = G.Possess, E = G.Eco;
 const fails = []; const ok = (n, c, info) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | bolsa ${n} | ${info}`); if (!c) fails.push(n); };
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean); const on = k => !ONLY.length || ONLY.includes(k);
@@ -26,9 +31,9 @@ const rec = v => (S().bolsa || []).find(r => r.id === v.id);
 // (the eye of the proof: at every movement of the body's coins the number is the ledger's, and the last line is that movement)
 const bad = []; let olho = 0, bodyMoves = [], cego = false; const say = m => { if (bad.length < 9 && !bad.includes(m)) bad.push(m); };
 D.onMove.push(e => {
-  const v = S().avatar && Po.body(); if (cego || !v || e[5] !== 'moedas') return; const ref = E.coinRef(v); if ((e[3] === ref) === (e[4] === ref)) return; olho++;
+  const v = S().avatar && Po.body(); if (cego || !v || e[5] !== 'moedas') return; const ref = E.coinRef(v); if ((e[3] === ref) === (e[4] === ref)) return; olho++; const passa = [e[3], e[4]].includes('p:' + v.id) && ref[0] === 'h'; // (from one's purse to one's pot: a passage, a note)
   const n = D.get(ref, 'moedas'); if (Math.abs(Bo.n(v) - n) > 1e-9) say(`«${e[8]}»: a tela diz ${Bo.n(v)}, o livro ${n}`); const q = Bo.de(v); if (Math.abs(q.n - n) > 0.0051) say(`«${e[8]}»: ${q.n} por ${n}`);
-  const L = Bo.linhas(v, 1)[0]; const dn = e[4] === ref ? e[6] : -e[6]; bodyMoves.push([e[8], dn]); if (!L || L.code !== e[8] || L.dn > 0 !== dn > 0 || Math.abs(L.s - n) > 0.0051) say(`«${e[8]}» ${dn}: a última linha é ${JSON.stringify(L)}`);
+  const L = Bo.linhas(v, 1)[0]; const dn = e[4] === ref ? e[6] : -e[6]; bodyMoves.push([e[8], dn]); if (Math.abs(dn) < 0.005) return; if (passa ? !L || !L.solto || !/^@/.test(L.code) : !L || L.code !== e[8] || L.dn > 0 !== dn > 0 || Math.abs(L.s - n) > 0.0051) say(`«${e[8]}» ${dn}: a última linha é ${JSON.stringify(L)}`);
   else if (!L.txt || /undefined|null|NaN|\{|#\d/.test(L.txt) || L.txt === e[8]) say(`«${e[8]}» sem palavras: «${L.txt}»`);
 });
 const inv = () => { for (const q of QA.check().filter(q => q.sys === 'bolsa' || q.sev <= 1)) say(`S${q.sev} ${q.sys}: ${q.msg}`); };
@@ -43,8 +48,8 @@ function seat(pred) {
     for (const [v] of L) { const pl = In.placeOf(v); if (!pl) continue; god(() => Po.take(v)); if (Po.body() !== v) continue; god(() => Po.use(v, b, pl)); M.viver(3); const s = T.corpo(v); if (s && s.seat && (!pred || pred(v, b))) return { v, b }; free(); } }
   return null;
 }
-let NOITE = null; const need = ['b1', 'b3', 'b6', 'b7'].some(on);
-if (need || on('b2') || on('b4')) { M.pronto('metropole'); calm(); if (need) { while (S().time < 0.65) { calm(); M.viver(1); } } NOITE = G.Save.serialize(); if (S().bolsa) say('a memória do dinheiro num mundo sem corpo'); }
+let NOITE = null; const need = ['b1', 'b3', 'b6', 'b7', 'b12'].some(on);
+if (need || ['b2', 'b4', 'b10', 'b11', 'b13'].some(on)) { M.pronto('metropole'); calm(); if (need) { while (S().time < 0.65) { calm(); M.viver(1); } } NOITE = G.Save.serialize(); if (S().bolsa) say('a memória do dinheiro num mundo sem corpo'); }
 
 function tabuletas(v, b) {
   if (!until(() => C.podeCorpo(v).ok, 40)) return 'sem partida: ' + C.podeCorpo(v).why; const pc = C.podeCorpo(v); const ap = pc.apostas[1] || 0; const o = pc.o; const n0 = Bo.n(v); const d = ask(w => C.desafia(w, o, ap)); if (!d.ok) return 'não: ' + d.why;
@@ -97,7 +102,7 @@ if (on('b4')) {
   god(() => { Po.take(v); D.move('h:' + h, 'f:' + f, 'moedas', 0.2, { code: 'imposto' }); }); if (!Bo.de(v).casa) say('com casa, o pote'); god(() => { v.home = 0; }); let q = Bo.de(v); if (q.casa || q.ref !== 'p:' + v.id || q.n !== r2(v.purse || 0)) say(`sem casa: ${JSON.stringify([q.casa, q.ref, q.n])}`);
   god(() => D.move('f:' + f, 'p:' + v.id, 'moedas', 0.5, { code: 'salario', by: v.id })); const p1 = page(v); if (!/^\+0,5 o salário/.test(p1[0]) || !/^· você está sem casa/.test(p1[1])) say(`no bolso: ${p1.join(' / ')}`); if (Math.abs(Bo.dia(v).n - 0.3) > 0.01) say(`o dia, da casa ao bolso: ${JSON.stringify(Bo.dia(v))}`);
   if (!/você tem/.test(Bo.cabe(v, 99)) || Bo.cabe(v, 0.5)) say(`o que cabe: «${Bo.cabe(v, 99)}» «${Bo.cabe(v, 0.5)}»`);
-  god(() => { v.home = h; D.move('p:' + v.id, 'h:' + h, 'moedas', 0.5, { code: 'bolso', by: v.id }); }); const p2 = page(v); if (!/^\+0,5 o que você trazia no bolso/.test(p2[0]) || !/^· a sua casa agora é outra/.test(p2[1])) say(`de novo com casa: ${p2.join(' / ')}`);
+  god(() => { v.home = h; D.move('p:' + v.id, 'h:' + h, 'moedas', 0.5, { code: 'bolso', by: v.id }); }); const p2 = page(v); if (!/^· você tem casa: o que trazia no bolso foi para o pote/.test(p2[0]) || !/^\+0,5 o salário/.test(p2[1])) say(`de novo com casa: ${p2.join(' / ')}`); if (Math.abs(Bo.dia(v).n - 0.3) > 0.01) say(`o bolso que foi ao pote contado como ganho: ${JSON.stringify(Bo.dia(v))}`);
   // (coins in the hands, one's own or the treasury's)
   { const m = god(() => D.move('h:' + h, 'v:' + v.id, 'moedas', 0.2, { code: 'imposto', by: v.id, to: 'f:' + f })); if (!m.ok) say('as moedas nas mãos: ' + JSON.stringify(m) + JSON.stringify(v.carry)); } q = Bo.de(v); if (!q.mao || q.mao.meu || Math.abs(q.mao.n - 0.2) > 1e-6) say(`nas mãos: ${JSON.stringify(q.mao)}`); free();
   close('b4 quem perde a casa: o bolso', p2.join(' / '));
@@ -135,7 +140,72 @@ if (on('b9')) {
   const K = Object.keys(Mo.TIPOS); const figs = new Set(K.map(c => Mo.svg(c))); if (K.length !== 6 || figs.size !== 6) say(`${K.length} povos, ${figs.size} figuras`); for (const c of K) { const s = Mo.svg(c); if (/<text|undefined|NaN/.test(s)) say(`a figura de ${c}`); if (s.length > 12000) say(`a figura de ${c} pesa ${s.length}`); if (!Mo.fig(c, 18).includes('width="18"')) say('o tamanho'); if (!/^data:image\/svg/.test(Mo.src(c))) say('o endereço'); }
   const casos = [[12.4, '12,4 dracmas'], [1, '1 dracma'], [0.35, '0,35 dracmas'], [0, '0 dracmas'], [1234.5, '1\u00a0234,5 dracmas']]; for (const [n, t] of casos) if (Mo.quanto(n, 'grego') !== t) say(`${n}: «${Mo.quanto(n, 'grego')}»`); if (Mo.sinal(-0.1) !== '\u22120,1' || Mo.sinal(0.4, 'grego') !== '+0,4 dracmas') say(`o sinal: ${Mo.sinal(-0.1)} ${Mo.sinal(0.4, 'grego')}`);
   for (const c of K) if (Mo.de(c).plural !== G.Falas.MONEY[c][1]) say(`o nome de ${c}`);
-  if (!S()) M.pronto('cidade'); const f = [...S().factions.values()].find(x => x.alive !== false); const n = Mo.regras.length; const s0 = Mo.src(f.id); Mo.regra(x => (x === f ? { chave: 'reino:' + f.id, nome: 'soberano', plural: 'soberanos', cores: ['#fff', '#eee', '#ddd', '#ccc', '#bbb'] } : null)); if (Mo.quanto(2, f.id) !== '2 soberanos' || Mo.src(f.id) === s0) say('a regra do reino não trocou a moeda'); Mo.regras.length = n; if (Mo.src(f.id) !== s0) say('a regra tirada ficou');
+  if (!S()) M.pronto('cidade'); const f = [...S().factions.values()].find(x => x.alive !== false); const n = Mo.regras.length; const s0 = Mo.src(f.id); Mo.regra(x => (x === f ? { chave: 'reino:' + f.id, nome: 'soberano', plural: 'soberanos', cores: ['#fff', '#eee', '#ddd', '#ccc', '#bbb'] } : null)); if (Mo.quanto(2, f.id) !== '2 soberanos' || Mo.src(f.id) === s0) say('a regra do reino não trocou a moeda');
+  { const b = [...S().buildings.values()].find(b => b.type === 'taverna' && b.built && G.Village.facOfSet(b.set) === f.id) || [...S().buildings.values()].find(b => b.built && b.set && G.Village.facOfSet(b.set) === f.id), v = [...S().villagers.values()].find(o => G.Fac.idOfV(o) === f.id && !o.captive);
+    const dizem = { 'as Tabuletas': C.preco(b, 0.35), 'o copo': JD.money(b, 0.35), 'os jogos da casa': G.JogosCasa.money(b, 0.35), 'a fala': G.Falas.line('preco', { v, k: 'food', preco: 0.35 }), 'o povo pelo número': G.Falas.price(f.id, 0.35), 'o povo': G.Falas.price(f, 0.35) }; for (const [k, t] of Object.entries(dizem)) if (!/0,35 soberanos/.test(t)) say(`${k}: «${t}»`);
+    if (G.Biz.money(f.id).plural !== 'soberanos') say('a banca: ' + G.Biz.money(f.id).plural); const w = G.Casa.can(v); if (w && /custa|moedas/.test(w.why || '') && !/soberanos/.test(w.why)) say(`a casa: «${w.why}»`); }
+  Mo.regras.length = n; if (Mo.src(f.id) !== s0) say('a regra tirada ficou');
   close('b9 a moeda de cada povo', K.map(c => Mo.quanto(12.4, c)).join('; '));
 }
+
+// (all the body's coins, pot and purse: what the memory of the day must account for)
+const todo = v => r2(rich(v) + (E.coinRef(v)[0] === 'h' ? D.get('p:' + v.id, 'moedas') : 0));
+const ricos = (min, ok2) => [...S().villagers.values()].filter(o => adult(o) && o.home && rich(o) >= min && E.coinage(G.Fac.idOfV(o)) && (!ok2 || ok2(o))).sort((a, c) => a.id - c.id);
+
+if (on('b10')) {
+  const said = [];
+  for (const how of ['god', 'fire']) { at(NOITE); calm(); bodyMoves = []; const v = ricos(5, o => !G.Casa.isSeat(S().buildings.get(o.home)))[0]; const h = S().buildings.get(v.home); god(() => { Po.take(v); D.move('h:' + h.id, 'f:' + G.Fac.idOfV(v), 'moedas', 0.2, { code: 'imposto' }); }); const n0 = Bo.n(v), c0 = Bo.corrido(), lar0 = v.home;
+    god(() => G.Village.damageBuilding(h, 1e6, how)); const s = G.Save.serialize(), antes = conta(S().bolsa); M.viver(0.3); const pg = page(v), z = Bo.virada(v); if (Po.body() !== v) { say(`${how}: o corpo foi junto`); continue; } if (v.home === lar0) say(`${how}: a casa ficou de pé`);
+    const i = pg.findIndex(t => t.startsWith(`${Mo.sinal(-n0)} a casa caiu`)); if (i < 0 || pg.filter(t => /a casa caiu/.test(t)).length !== 1) say(`${how}: de ${r2(n0)}: ${pg.join(' / ')}`); else if (i < 1 || !/^· você (está sem casa|tem casa)|^· a sua casa agora é outra/.test(pg[i - 1])) say(`${how}: a perda sem a casa: ${pg.join(' / ')}`);
+    if (Math.abs(Bo.corrido() - c0 + n0) > 0.02 + bodyMoves.filter(x => !['ruina', 'imposto'].includes(x[0])).reduce((a, x) => a + Math.abs(x[1]), 0)) say(`${how}: a tela veria ${r2(Bo.corrido() - c0)} por −${r2(n0)}`); if (!z || Math.abs(z.perdeu - n0) > 0.011) say(`${how}: a virada ${JSON.stringify(z)}`); if (Math.abs(Bo.dia(v).p - n0 - 0.2) > 0.3) say(`${how}: o dia ${JSON.stringify(Bo.dia(v))}`); inv();
+    at(s); const w = S().villagers.get(v.id); if (conta(S().bolsa) !== antes) say(`${how}: a memória no load`); M.viver(3); if (page(w).filter(t => /a casa caiu/.test(t)).length !== 1) say(`${how}: depois do load: ${page(w).join(' / ')}`); inv(); said.push(`${how}: ${Mo.sinal(-n0)}, ${page(w).slice(0, 3).join(' / ')}`); free(); }
+  close('b10 a casa que cai com o pote', said.join('; '));
+}
+
+if (on('b11')) {
+  const said = []; let nObra = 0, nDada = 0;
+  // (a work the family paid for, finished; the ones of the town's own free houses first, so that the family is the one waiting)
+  at(NOITE); const L = ricos(20, o => !S().buildings.get(o.home).encomenda && !G.Casa.isSeat(S().buildings.get(o.home))).map(o => o.id);
+  for (const id of L) { if (nObra) break; at(NOITE); calm(); bodyMoves = []; const v = S().villagers.get(id); if (!v) continue; for (const b of [...S().buildings.values()]) if (b.set === v.set && b.encomenda && !b.built) god(() => G.Village.completeBuilding(b)); god(() => Po.take(v)); if (Po.body() !== v) continue; M.viver(0.1); const t0 = todo(v), h0 = v.home; const r = god(() => G.Casa.order(v, {})); if (!r || !r.ok) { free(); continue; }
+    const paga = r2(t0 - todo(v)); const b = G.Casa.waiting(v) || (r.b && S().buildings.get(r.b.id)); if (v.home === h0 && b && !b.built) god(() => G.Village.completeBuilding(b)); for (let k = 0; k < 8 && v.home === h0; k++) M.viver(0.25); if (v.home === h0) { free(); continue; } nObra++; M.viver(0.1); const pg = page(v), d = Bo.dia(v), fora = bodyMoves.reduce((a, x) => a + (['mudança', 'obra-casa'].includes(x[0]) ? 0 : x[1]), 0);
+    const ficou = r2(D.get('h:' + h0, 'moedas')); if (Math.abs(d.n - (todo(v) - t0 + ficou)) > 0.02 || (paga > 0 && d.p < paga - 0.02)) say(`a obra acabada: o dia diz ${d.n}, e o corpo foi de ${t0} a ${todo(v)}, com ${ficou} na casa de antes (${pg.join(' / ')})`); if (pg.some(t => /^[−+].*(se mudou|na mudança)/.test(t))) say(`a mudança como perda ou ganho: ${pg.join(' / ')}`); if (!pg.some(t => /^· (vocês se mudaram|a sua casa agora é outra)/.test(t))) say(`a casa nova sem uma palavra: ${pg.join(' / ')}`); inv(); said.push(`a casa pedida (paga ${paga}, o resto ${r2(fora)}): ${pg.join(' / ')}`); free(); }
+  if (!nObra) say('nenhuma família a mudar de casa na prova');
+  // (half the household goes with the pot's share; and a home that changes with no coin at all: the repartidor's)
+  { at(NOITE); calm(); bodyMoves = []; const v = ricos(5)[0]; const o = [...S().buildings.values()].find(b => b.id !== v.home && G.Village.livable(b) && b.set === v.set && D.get('h:' + b.id, 'moedas') >= 5); god(() => Po.take(v)); M.viver(0.1); const t0 = todo(v), c0 = Bo.corrido(); const cota = r2(t0 / 3), alheio = r2(D.get('h:' + o.id, 'moedas'));
+    god(() => { D.move('h:' + v.home, 'h:' + o.id, 'moedas', cota, { code: 'mudança', by: v.id }); v.home = o.id; G.Bolsa.update(); }); let pg = page(v); if (!/^· vocês se mudaram com a sua parte do dinheiro/.test(pg[0]) || Bo.dia(v).n !== 0 || Bo.corrido() !== c0) say(`a parte que vem: ${pg.join(' / ')} ${JSON.stringify(Bo.dia(v))}`); if (Math.abs(rec(v).n - cota - alheio) > 0.02) say(`o pote de ${o.id}: ${rec(v).n} por ${cota} + ${alheio}`); inv();
+    const w = [...S().buildings.values()].find(b => ![v.home, o.id].includes(b.id) && G.Village.livable(b) && b.set === v.set); god(() => { v.home = w.id; G.Bolsa.update(); }); pg = page(v); if (!/^· a sua casa agora é outra/.test(pg[0]) || Bo.dia(v).n !== 0 || Bo.corrido() !== c0) say(`a casa sem movimento: ${pg.join(' / ')}`); inv(); nDada++; const s = G.Save.serialize(), a = page(v).join(); at(s); if (page(S().villagers.get(v.id)).join() !== a) say('a mudança no load'); M.viver(0.05); inv(); /* (the hand put them in a house without beds for them: the load sends them back, and the next step sees it) */ said.push(pg.join(' / ')); free(); }
+  close('b11 a casa nova: o que vem junto não é ganho nem perda', said.join('; '));
+}
+
+if (on('b12')) {
+  const said = [], tira = h => String(h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  // (after the end: what the memory says of the game, what the purse says, what the card says — the same sum)
+  const confere = (nome, v, id, jogo, t0, W) => { const P = Bo.partida(v, id), fora = bodyMoves.filter(x => !W.includes(x[0])).reduce((a, x) => a + x[1], 0), foi = r2(todo(v) - t0 - fora); if (!P || Math.abs(P.n - foi) > 0.011) { say(`${nome}: a partida diz ${JSON.stringify(P)}, e a bolsa mudou ${foi} (${JSON.stringify(bodyMoves)})`); return; }
+    const card = tira(G.BolsaUI.fim(v, { jogo: id, pote: P.premio, aposta: P.aposta })), deve = P.n ? Mo.sinal(P.n, v) : 'elas por elas'; if (!card.startsWith(deve + ' ')) say(`${nome}: o cartão «${card}», e a bolsa mudou ${foi}`); if (P.aluguel && !/o aluguel do jogo/.test(card)) say(`${nome}: o cartão sem o aluguel: «${card}»`); inv(); said.push(`${nome}: ${card}`); };
+  const joga = (ganha, quer) => { at(NOITE); calm(); let pc = null, d = null, t0 = 0, ap = 0; const p = seat(v => until(() => C.podeCorpo(v).ok && C.podeCorpo(v).aluguel > 0 && C.podeCorpo(v).apostas.length > quer, 20)); if (!p) return say('nenhuma mesa com o aluguel'); const { v } = p; bodyMoves = []; pc = C.podeCorpo(v); t0 = todo(v); ap = pc.apostas[quer];
+    for (const o of pc.todos) { d = ask(w => C.desafia(w, o, ap)); if (d.ok) break; } if (!d || !d.ok) return say(`sem partida a ${ap}: ${d && d.why}`);
+    const P = Bo.partida(v, d.jogo); if (!P || P.aluguel !== pc.aluguel || P.aposta !== ap || Math.abs(P.n + ap + pc.aluguel) > 0.011) say(`a partida no começo: ${JSON.stringify(P)}, aposta ${ap}, aluguel ${pc.aluguel}`);
+    // (the hand of the proof gives one of the two the glory of a whole match: the next round ends it, by the table's own rule)
+    god(() => { const j = C.jogo(d.jogo); j.s.p[ganha ? j.corpo : 1 - j.corpo].gl += 99; }); let j = C.jogo(d.jogo); for (let k = 0; k < 14 && j && j.fase === 'jogo'; k++) { const vv = C.doCorpo(v); if (!vv) break; if (vv.dobra === 'outro') { ask(w => C.respondeCorpo(w, j.id, false)); j = C.jogo(j.id); continue; } if (!ask(w => C.lance(w, j.id, C.ia(j.s, j.corpo, { ousado: 0.2 }), false)).ok) break; j = C.jogo(j.id); }
+    M.viver(0.3); if (!j || !j.s.fim) return say(`a partida não acabou`); confere(`as Tabuletas, ${j.s.fim.w === j.corpo ? 'vencidas' : 'perdidas'} a ${ap}`, v, d.jogo, 'tabuletas', t0, ['aposta', 'aluguel-jogo', 'pote', 'pote-volta']); if ((j.s.fim.w === j.corpo) !== ganha) say(`a partida que devia ser ${ganha ? 'vencida' : 'perdida'} acabou por ${j.s.fim.por}`); free(); };
+  joga(true, 1); joga(false, 1); if (Bo.partida(null, 3) || Bo.partida({ id: -1 }, 3)) say('uma partida de ninguém');
+  // (the cup, to its end by the game's own throws, with one die each so that it ends soon)
+  { at(NOITE); calm(); let op = null, t0 = 0; const p = seat(v => { if (!until(() => { const x = JD.verbo(v); return x && x.ok && x.k === 'chamar'; }, 20)) return false; const x = JD.verbo(v); t0 = todo(v); bodyMoves = []; const r = ask(w => JD.chamar(w, x.apostas[0])); const c = JD.corpo(v); if (!r.ok || !c) return false; until(() => (JD.corpo(v) || { convite: [{ sim: 1 }] }).convite.some(q => q.sim), 6); const c2 = JD.corpo(v); if (!c2 || !c2.convite.some(q => q.sim)) return false; const rc = ask(w => JD.comecar(w, c2.op)); op = rc.ok ? G.Act.get(c2.op) : null; return !!op; });
+    if (!p) say('nenhuma mesa quis o copo'); else { const { v } = p, d = op.data; god(() => { for (const id of d.quem) d.n[id] = 1; }); const c0 = S().clock; while (G.Act.live(op) && d.fase !== 'fim' && S().clock - c0 < 400) { calm(); if (d.fase === 'palpite' && d.ordem[d.vez] === v.id) { const L = JD.R.livres(d); ask(w => JD.palpite(w, op.id, L[L.length >> 1])); } else M.viver(0.5); } if (d.fase !== 'fim') say('o copo sem fim'); M.viver(0.3); confere(`o copo de ${d.quem.length} a ${d.aposta}`, v, op.id, 'dados', t0, ['dados-aposta', 'aluguel-jogo', 'dados-premio', 'dados-volta']); } free(); }
+  close('b12 o que a partida deixou é a diferença da bolsa, com o aluguel, e o cartão o diz', said.join('; '));
+}
+
+if (on('b13')) {
+  at(NOITE); calm(); bodyMoves = []; const v = ricos(2)[0], f = 'f:' + G.Fac.idOfV(v), h = 'h:' + v.home, p = 'p:' + v.id; god(() => { G.Fac.ofV(v).stock.moedas = Math.max(300, G.Fac.ofV(v).stock.moedas); Po.take(v); }); M.viver(0.05); const c0 = Bo.corrido(), n0 = Bo.n(v), said = [];
+  // (the purse of who has a house: a gain with its line; the purse that goes to the pot, no second gain)
+  god(() => D.move(f, p, 'moedas', 2, { code: 'salario', by: v.id })); let pg = page(v); if (!/^\+2 .*, no seu bolso$/.test(pg[0]) || r2(Bo.corrido() - c0) !== 2 || Bo.bolso(v) < 2 || Bo.n(v) !== n0) say(`no bolso: ${pg[0]}, ${Bo.corrido() - c0}`); said.push(pg[0]); god(() => D.move(p, h, 'moedas', Bo.bolso(v), { code: 'bolso', by: v.id })); pg = page(v); if (!/^· o que você trazia no bolso \(2/.test(pg[0]) || r2(Bo.corrido() - c0) !== 2 || r2(Bo.dia(v).g) !== 2) say(`do bolso ao pote: ${pg.join(' / ')} ${JSON.stringify(Bo.dia(v))}`); inv(); said.push(pg[0]);
+  // (the crumbs: ten of three thousandths are three cents, told as cents, and never the wrong sign)
+  const k0 = Bo.linhas(v).length; god(() => { for (let i = 0; i < 10; i++) D.move(h, f, 'moedas', 0.003, { code: 'imposto' }); }); let L = Bo.linhas(v); const som = L.filter(x => x.code === 'imposto').reduce((a, x) => a + x.dn, 0); if (L.length > k0 + 2 || L.some(x => !x.solto && Math.abs(x.dn) < 0.005) || som > -0.02 || som < -0.031) say(`os miúdos: ${L.slice(0, 4).map(x => x.dn).join()}`); inv();
+  // (the day of a trade: thirty customers, one line of each part of the day)
+  const fr = [...S().villagers.values()].filter(o => o.id !== v.id && o.home && o.home !== v.home && rich(o) >= 0.3).slice(0, 30); const casas = new Set(); const k1 = Bo.linhas(v).length; god(() => { for (const o of fr) { casas.add(o.id); D.move(E.coinRef(o), h, 'moedas', 0.2, { code: 'taverna', by: o.id }); } }); L = Bo.linhas(v); if (L.length !== k1 + 1 || L[0].dn !== r2(fr.length * 0.2) || !new RegExp(` a ${casas.size} fregueses`).test(L[0].txt)) say(`os fregueses: ${L.length - k1} linhas, «${L[0].txt}» ${L[0].dn}`); inv(); said.push(L[0].txt);
+  // (full: what weighed stays, the coppers go)
+  god(() => { D.move(f, h, 'moedas', 90, { code: 'segredo' }); const C1 = Bo.causas().filter(c => c[0] !== '@' && c !== 'segredo'); for (let i = 0; i < 70; i++) D.move(f, h, 'moedas', 0.1 + (i % 7) / 10, { code: C1[i % C1.length] }); }); L = Bo.linhas(v); if (L.length > Bo.MAX || !L.some(x => x.code === 'segredo' && x.dn === 90)) say(`a página cheia: ${L.length} linhas, o saco ${L.some(x => x.code === 'segredo')}`); inv(); const s = G.Save.serialize(), a = conta(S().bolsa); at(s); if (conta(S().bolsa) !== a) say('a página cheia no load'); inv(); free();
+  close('b13 o bolso, os miúdos, os fregueses, a página cheia', said.join(' / '));
+}
+
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'PASSOU'); process.exit(fails.length ? 1 : 0);

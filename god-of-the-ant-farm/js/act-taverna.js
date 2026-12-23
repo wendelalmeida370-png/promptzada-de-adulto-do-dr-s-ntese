@@ -1971,7 +1971,7 @@
 
   // ------------------------------ the definition, and the god's body at the tavern ------------------------------
   const where = b => G.Village.buildName(b).toLowerCase();
-  const money = (b, n) => (G.Falas ? G.Falas.price((G.Fac.get(G.Village.facOfSet(b.set)) || {}).civ || 'classico', n) : String(n));
+  const money = (b, n) => (G.Falas ? G.Falas.price(b, n) : String(n));
   A.def('taverna', {
     name: 'Taverna', conserve: false, many: false,
     purpose: 'O dia de uma taverna: abrir na hora, servir quem chega (comida e a bebida do povo), receber, comprar o que falta no armazém, fazer a cerveja na cuba, fechar.',
