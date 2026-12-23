@@ -34,7 +34,7 @@ def veste(m, q, i, z0=None):
 
 
 def fases(m, nome, saida, tmp, n=12, w=740, h=600):
-    v = VEL[nome]; q = P.quadros(os.path.join(tmp, nome + '.f32'), v=v, n=2, fps=1); S = q['passada']; q = P.quadros(os.path.join(tmp, nome + '.f32'), v=v, n=n, fps=n * v / S); im = Image.new('RGB', (w * n, h)); L = []; g = barro.chao(-1.6, 1.6, -2.2, 2.2, .025, cor=(.150, .128, .108))
+    v = VEL[nome]; q = P.quadros(os.path.join(tmp, nome + '.f32'), v=v, n=2, fps=1); S = q['passada']; q = P.quadros(os.path.join(tmp, nome + '.f32'), v=v, n=n, fps=n * v / S); im = Image.new('RGB', (w * n, h)); L = []; g = barro.chao(-1.9, 1.6, -2.2, 2.2, .025, cor=(.150, .128, .108))
     for i in range(n): L.append(barro.Cena([veste(m, q, i), g], 160, 800).foto(-90, 2.2, LUZ, w, h, alvo=(0, 1.02, .06), campo=2.52 if nome == 'galope' else 2.36, fov=7))
     for i, a in enumerate(L): im.paste(a, (i * w, 0)); barro._escreve(im, (i * w + 12, 10), ('%.2f' % (i / n)).replace('.', ','), tam=16)
     im.save(saida, quality=91); g2 = Image.new('RGB', (w * 4, h * 3)); [g2.paste(a, (i % 4 * w, i // 4 * h)) for i, a in enumerate(L)]; return g2
