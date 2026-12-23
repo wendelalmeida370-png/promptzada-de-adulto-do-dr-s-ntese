@@ -241,7 +241,7 @@ def oira(F, OU):
 
 
 def parede(w, h, W, H, seed, **k):
-    m = 2 if MEIO else 1; F = Mural(w, h, W / m / w, CREME, 1 if MEIO else 2, seed, W=W // m, H=H // m, **k); F.alma = np.broadcast_to(lin(hexa('#d6c8ab')), F.c.shape).astype(np.float32); return F
+    m = 2 if MEIO else 1; F = Mural(w, h, W / m / w, CREME, 1, seed, W=W // m, H=H // m, **k); F.alma = np.broadcast_to(lin(hexa('#d6c8ab')), F.c.shape).astype(np.float32); return F
 
 
 def lirios(P):
@@ -781,9 +781,9 @@ def golfinho(T, x, y, k, g=0., vira=False, curvo=.55):
         for a, c in ((-1, '#24566f'), (1, AZUL)): T.f(np.vstack([sm([(-.86, .0), (-1.00, .07 * a + .01), (-1.13, .22 * a), (-1.27, .27 * a)]), sm([(-1.27, .27 * a), (-1.18, .10 * a), (-1.12, .0), (-.86, -.02)])]), c, True, ln)
         T.f(np.vstack([sm([(.16, .24), (.02, .44), (-.18, .53), (-.30, .50)]), sm([(-.30, .50), (-.20, .40), (-.18, .24)])]), AZUL, True, ln)
         P = np.vstack([sm([(1.02, -.035), (.90, .02), (.77, .07), (.66, .185), (.42, .27), (.10, .295), (-.25, .24), (-.60, .10), (-.90, .03)], 9), sm([(-.90, -.03), (-.60, -.075), (-.25, -.185), (.12, -.245), (.45, -.20), (.68, -.115), (.80, -.085), (.98, -.080), (1.02, -.035)], 9)]); T.f(P, '#f4ead4', True, ln)
-        cima = np.vstack([sm([(1.05, -.03), (.90, .0), (.76, .02), (.60, .015), (.40, .055), (.10, .075), (-.25, .05), (-.60, .015), (-.95, .0)], 9), B([(-.95, .4), (1.05, .4)])])
+        cima = np.vstack([sm([(1.05, -.03), (.90, .0), (.76, .02), (.60, .015), (.40, .055), (.10, .075), (-.25, .05), (-.60, .015), (-.95, .0)], 9), B([(q, .45) for q in np.linspace(-.95, 1.05, 24)])])
         with T.corte(P):
-            T.f(cima, AZUL, None); T.lava(sm([(.60, .26), (.10, .32), (-.40, .22), (-.40, .16), (.10, .24), (.56, .20)]), '#7fb0c4', .8, .02); T.lava(sm([(.9, -.11), (.4, -.26), (-.2, -.24), (-.6, -.10), (-.1, -.13), (.4, -.14)]), '#c99a6c', .55, .04)
+            T.f(cima, AZUL, None); T.lava(np.vstack([sm([(.52, .225), (.10, .270), (-.30, .205)], 8), sm([(-.30, .185), (.10, .235), (.50, .195)], 8)]), '#8fbccd', .75, .012); T.lava(sm([(.9, -.11), (.4, -.26), (-.2, -.24), (-.6, -.10), (-.1, -.13), (.4, -.14)]), '#c99a6c', .55, .04)
             q = np.linspace(-.92, .66, 80); T.l(B(np.stack([q, .036 + .055 * np.exp(-((q - .12) / .5) ** 2) - .045 + .014 * np.sin(q * 17)], 1)), [.012, .046, .050, .044, .012], OCRE); T.l(B(np.stack([q, .036 + .055 * np.exp(-((q - .12) / .5) ** 2) - .085 + .014 * np.sin(q * 17)], 1)), [.004, .013, .013, .004], VERM)
         T.l(sm([(1.0, -.042), (.86, -.032), (.72, -.042), (.63, -.012)], 7), [.010, .014, .012, .005]); T.d(*B([(.60, .058)])[0], .036, '#fbf3e2', True, .012); T.d(*B([(.605, .058)])[0], .018, PRETO)
         T.f(np.vstack([sm([(.36, -.10), (.28, -.30), (.10, -.44), (-.02, -.46)]), sm([(-.02, -.46), (.04, -.32), (.16, -.13)])]), '#2b6484', True, ln)
@@ -796,15 +796,15 @@ def golfinhos(P):
     with T.em(w, h, 1, False, pi): rochas(T, 0, w, .29, .06, 8, .36, cores)
     for x, y, H, a, s_ in ((.38, .28, .44, 1.4, 1), (1.72, .26, .40, 1.7, 2), (3.20, .28, .48, 1.5, 3), (2.52, 1.54, .30, -1.5, 4), (1.22, 1.56, .26, -1.7, 6)): alga(T, x, y, H, a, ('#7fa06a', '#5d8a6a')[s_ % 2], s_)
     concha(T, 1.12, .30, .10, .4); ourico(T, 2.62, .28, .075); concha(T, 2.94, .28, .09, 2.2, '#e6c98a'); T.assenta(ang=.3, seed=1); T = Tela(F, larg=.007)
-    for x, y, k, g, c, v, l_ in ((.44, 1.24, .20, .3, VERM, 0, OCRE), (1.40, .56, .19, .15, OCRE, 0, VERM), (2.36, 1.42, .17, -.3, VERM, 1, OCRE), (1.62, .88, .16, .1, '#24566f', 0, VERM), (3.18, .82, .18, .35, OCRE, 1, VERM), (.52, .72, .16, -.2, '#24566f', 1, VERM), (2.84, .50, .15, -.15, VERM, 1, OCRE), (1.36, 1.46, .14, .4, '#24566f', 1, OCRE)): peixe(T, x, y, k, g, c, bool(v), '#fbf3e2', l_)
+    for x, y, k, g, c, v, l_ in ((.44, 1.24, .20, .3, VERM, 0, OCRE), (1.40, .56, .19, .15, OCRE, 0, VERM), (2.36, 1.42, .17, -.3, VERM, 1, OCRE), (1.62, .88, .16, .1, '#24566f', 0, VERM), (3.18, .82, .18, .35, OCRE, 1, VERM), (.36, .86, .15, -.2, '#24566f', 1, VERM), (2.84, .50, .15, -.15, VERM, 1, OCRE), (1.36, 1.46, .14, .4, '#24566f', 1, OCRE)): peixe(T, x, y, k, g, c, bool(v), '#fbf3e2', l_)
     T.assenta(ang=.5, seed=2); T = Tela(F, larg=.009); golfinho(T, .92, 1.06, .50, .30, False, .62); golfinho(T, 2.38, .86, .52, -.10, False, .66); golfinho(T, 1.74, 1.32, .29, -.25, False, .6); golfinho(T, 3.06, 1.30, .30, .20, True, .6); T.assenta(vario=.11, ang=.8, seed=3)
     moldura_mar(F, w, h, .13, CREME, AZUL); F.tempo(.22, .10, .0, .6); F.z *= .5; F.r = np.clip(F.r - .32, .30, 1); P.mural('golfinhos', 'golfinhos', (0, 0, 1, 1), (w, h)); return F.assa(raios=(.004, .012))
 
 
 
 FAZ = {'lirios': lirios, 'procissao': procissao, 'palmeira': palmeira, 'polvo': polvo, 'golfinhos': golfinhos, 'baixas': baixas, 'altas': altas, 'gesso': gesso, 'ortostato': ortostato, 'ondas-fresco': ondas_fresco, 'quadros': quadros, 'teto-espiral': teto_espiral}
-w_, j_ = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q)); mural_ = dict(heroi=1, a=w_(72), n=w_(34), o=w_(24)); faixa_ = dict(a=w_(68), n=w_(44), o=w_(32)); pedra_ = dict(a=w_(74), n=w_(34), o=w_(34))
-GUARDA = {'lirios': mural_, 'procissao': mural_, 'palmeira': mural_, 'polvo': mural_, 'golfinhos': mural_, 'baixas': dict(faixa_, heroi=1), 'altas': dict(faixa_, heroi=1), 'gesso': pedra_, 'ortostato': pedra_, 'ondas-fresco': pedra_, 'quadros': dict(pedra_, a=w_(72)), 'teto-espiral': faixa_}
+w_, j_ = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q)); mural_ = dict(heroi=1, a=w_(82), n=w_(72), o=w_(40)); faixa_ = dict(a=w_(74), n=w_(50), o=w_(36)); pedra_ = dict(a=w_(84), n=w_(66), o=w_(50))
+GUARDA = {'lirios': mural_, 'procissao': mural_, 'palmeira': mural_, 'polvo': mural_, 'golfinhos': mural_, 'baixas': dict(faixa_, heroi=1), 'altas': dict(faixa_, heroi=1), 'gesso': pedra_, 'ortostato': pedra_, 'ondas-fresco': pedra_, 'quadros': pedra_, 'teto-espiral': faixa_}
 
 if __name__ == '__main__':
     if MEIO:                                             # (a quick look at half the size: nothing kept)
