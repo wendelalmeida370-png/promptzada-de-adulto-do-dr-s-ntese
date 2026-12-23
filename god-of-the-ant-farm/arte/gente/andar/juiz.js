@@ -65,7 +65,7 @@ const QUER = [
   ['cotovelo E, ou o livre', m => fx(m.faixa('cotovelo')), '10–15 a 30–40', '30–60', '12–20 a 35–50', '15–40', '10–15 a 30–45'],
   ['cotovelo D, ou o que segura', m => fx(m.faixa('cotoveloD')), 'outro', 'outro', 'outro', 'outro', '> 90'],
   ['cabeça, de lado (cm)', m => { const [a, b] = m.faixa('cabecaX'); return f1(b - a); }, '3–5', '5–9', '3–5', '9–13', '4–7'],
-  ['de lado, o mais longe: bacia, peito (% da passada)', m => f1(m.onde('baciaX', 1)) + ' · ' + f1(m.onde('troncoCai', m.bate('troncoCai', 1).f < 50 ? 1 : -1)), '26–32', '26–32', '26–32', '27–28 · 31–32', '26–32'],
+  ['de lado, o mais longe: bacia, peito, cabeça (% da passada)', m => f1(m.onde('baciaX', 1)) + ' · ' + f1(m.onde('troncoCai', m.bate('troncoCai', 1).f < 50 ? 1 : -1)) + ' · ' + f1(m.onde('cabecaX', 1)), '26–32', '27–28 · 30 · 32–33', '26–32', '27–28 · 31–32', '27–28 · 30 · 32–33'],
   ['a barriga sobre a cintura: desce (cm, aos %); de lado (cm)', m => { const [a, b] = m.faixa('solBarY'), [c, d] = m.faixa('solBarX'); return f1(a) + ' a ' + f1(b) + ', aos ' + f1(m.onde('solBarY', -1) % 50) + '; ±' + f1((d - c) / 2); }, '', '', '', '-1,5–-2,5; 1,5–2', ''],
   ['o ombro da carga cede (cm, aos %)', m => m.p.carga ? f1(m.faixa('solOmbro')[0] - m.C.solOmbro.reduce((x, y) => x + y) / m.n) + ' aos ' + f1(m.onde('solOmbro', -1)) : '', '', '', '', '', '-1,5 aos 12'],
   ['o saco assenta: o meio, as pontas (cm, aos %)', m => { if (!m.p.carga) return ''; const k = [0, 1].map(i => { const t = m.C.mole[i]; let b = 0; t.forEach((v, j) => { if (v > t[b]) b = j; }); return f1(t[b] * 100) + ' aos ' + f1(b / m.n * 100); }); return k.join(' · '); }, '', '', '', '', '1–1,5 aos 15–16 · 2–3 aos 18–20'],
