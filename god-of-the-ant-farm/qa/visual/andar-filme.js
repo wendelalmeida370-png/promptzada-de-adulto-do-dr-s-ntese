@@ -75,7 +75,10 @@ const JOGO = path.resolve(A1), OUT = path.resolve(A2), CENA = A3, L = +E.L || 12
     void T; return { dur, quem: F.quem };
   }, o);
   if (r.err) { console.log('FALHOU: ' + r.err); await nav.close(); process.exit(1); } console.log(r.quem.join(' · '));
-  for (let v = 0; v < 6; v++) { const n = await page.evaluate(() => window.__F.assenta()); await page.waitForTimeout(400); if (n < 90 && v) break; } await page.evaluate(() => window.__F.pronto());
+  for (let v = 0; v < 6; v++) { const n = await page.evaluate(() => window.__F.assenta()); await page.waitForTimeout(400); if (n < 90 && v) break; }
+  // (and the palace behind them dressed whole: its art comes in packs, a step a frame — a façade that changes its stone in the middle of the film is all one sees)
+  for (let v = 0; v < 40 && !await page.evaluate(() => !window.__F.b || !G.Fachada3D || !G.Fachada3D.pronta || G.Fachada3D.pronta(window.__F.b)); v++) { await page.evaluate(() => window.__F.assenta()); await page.waitForTimeout(800); }
+  await page.evaluate(() => window.__F.pronto());
   const N = Math.round(r.dur * FPS), tmp = OUT + '.meio.mp4'; const ff = cp.spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', tmp], { stdio: ['pipe', 'inherit', 'inherit'] }); const fim = new Promise(q => ff.on('close', q)); const t0 = Date.now();
   if (E.DIZ) console.log(await page.evaluate(() => window.__F.diz()));
   for (let k = 0; k < N; k++) { const u = await page.evaluate(([k, f]) => window.__F.quadro(k, f), [k, FPS]); const b = Buffer.from(u.slice(u.indexOf(',') + 1), 'base64'); if (E.FOTO && k === Math.floor(N / 2)) fs.writeFileSync(E.FOTO, b); if (!ff.stdin.write(b)) await new Promise(q => ff.stdin.once('drain', q)); }
