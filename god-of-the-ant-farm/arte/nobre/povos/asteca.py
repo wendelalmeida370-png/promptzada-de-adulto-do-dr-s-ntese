@@ -14,7 +14,7 @@ from atelie import Atelie
 from cores import ASTECA as K
 
 TAM = next((int(a[4:]) for a in sys.argv if a.startswith('tam=')), 0); sys.argv = [a for a in sys.argv if not a.startswith('tam=')]
-A = Atelie('asteca', herois=('trono',), Q0=dict(a=50, n=50, o=66))
+A = Atelie('asteca', herois=('trono',), Q0=dict(a=27, n=27, o=34), relevo=dict(trono=1.5, serpente=1.6, pilar=1.5, penacho=1.6))  # (a point is a millimetre and a half: the relief smoothed by a little more than one weighs half and shows the same)
 feito, assado, guarda = A.feito, A.assado, A.guarda
 VERM, REBOCO, TURQ, OURO, OCRE, PLUMA, AZUL, PRETO, CEDRO, PEDRA, ROSA, JUNCO, BARRO = (K[k] for k in ('vermelho', 'reboco', 'turquesa', 'ouro', 'ocre', 'pluma', 'azul', 'preto', 'cedro', 'pedra', 'rosa', 'junco', 'barro'))
 MASC = ('r', 'g', 'b', 'pt', 'ou')  # (a colour, how much of it is paint, how much is gold: what the oven carries from the sculpture to the painter)
@@ -263,7 +263,8 @@ def serpente(tam=TAM or 2048):
     tras = vezes(q['corpo'], corpo_(0)); C_ = tras.leve.V[tras.leve.tri()].mean(1); tras.leve = f.enxuga(f.Malha(tras.leve.V, tras.leve.tri()[(C_[:, 1] > .8) | (C_[:, 2] < .05)], uv=tras.leve.uv, N=tras.leve.N))  # (behind the head the body goes down to the floor)
     base = [tras, vezes(q['corpo'], corpo_(MOD)), q['cabeca']] + [vezes(q[k], gola[k]) for k, *_ in PENAS]; fus = [vezes(q['corpo'], [M for i in range(3) for M in corpo_(i * MOD)])]
     cap = [vezes(q['corpo'], corpo_(0)), q['guizo'], vezes(q['abaco'], [mat(rot_y(k * math.pi / 2), (0, MOD + .10, 0)) for k in range(4)] + [mat(rot_y(k * math.pi / 2), (0, .055, 0)) @ np.diag([1.0, .55, 1.0, 1]) for k in range(4)]), vezes(q['abaco-tampa'], [mat(t=(0, MOD + .10, 0)), mat(t=(0, .055, 0)) @ np.diag([1.0, .55, 1.0, 1])])] + [vezes(q[k], cauda[k]) for k, *_ in PENAS]; E = mat(t=(0, 0, .10), s=.40); al = [vezes(q['cabeca'], [E @ M for M in DOIS]), vezes(q['abaco-tampa'], [E @ mat(rot_x(math.pi / 2), (0, .49, -.10)) @ np.diag([.77, .45, .92, 1])])] + [vezes(q[k], [E @ M for M in gola[k]]) for k, *_ in PENAS]
-    guarda('serpente', {'serpente': dict(t=(a, n, o))}, {'coluna-base': dict(set='serpente', lods=f.lods(base)), 'coluna-fuste': dict(set='serpente', lods=f.lods(fus)), 'coluna-capitel': dict(set='serpente', lods=f.lods(cap)), 'alfarda': dict(set='serpente', lods=f.lods(al))})
+    cap_ = f.lods(cap); cap_[1] = f.lods([vezes(x, x.vezes[::2]) if x.nome in ('turq', 'rubra') else x for x in cap], tri1=745)[1]  # (far off, half of the lower plumes)
+    guarda('serpente', {'serpente': dict(t=(a, n, o))}, {'coluna-base': dict(set='serpente', lods=f.lods(base)), 'coluna-fuste': dict(set='serpente', lods=f.lods(fus)), 'coluna-capitel': dict(set='serpente', lods=cap_), 'alfarda': dict(set='serpente', lods=f.lods(al))})
 
 
 def vezes(p, M):
@@ -421,9 +422,19 @@ def _trono(tam):
     n = sum(len(q.leve.tri()) * len(q.vezes) for q in p); print('  trono: %d tri' % n, {q.nome: len(q.leve.tri()) * len(q.vezes) for q in p}, flush=True); dens = f.empacota(p, tam, 5); print('  densidade %.0f pontos/m, %.0f s' % (dens, time.time() - t0), flush=True); m = f.grava(p, tam, MASC, ao_longe=.35, ao_perto=.02); return p, m, dens
 
 
+def junta_cantos(p):
+    """The posts of the seat's front corners up to under their discs, and the discs a little smaller: no hollow where the bundles meet."""
+    em_ = lambda c, k: mat(t=c) @ np.diag([*k, 1.0]) @ mat(t=(-c[0], -c[1], -c[2])); out = []
+    for q in p:
+        if q.nome == 'rolo-canto': q = vezes(q, [M @ em_((0, .125, 0), (1, 1.066, 1)) for M in q.vezes])
+        if q.nome == 'remate': c = q.leve.V.mean(0); q = vezes(q, [M @ em_(c, (.86, 1, .86)) for M in q.vezes])
+        out.append(q)
+    return out
+
+
 @feito
 def trono(tam=TAM or 2048):
-    p, m, dens = assado('trono', lambda: _trono(tam)); T = t.Tela(m, dens); T.poe(pinta(T, m, .16, .64)); T.suja('#24160e', .85, .10, 1 - .55 * T.id(5)); T.gasta(.25, 1.25); ou = t.passo(.45, .55, T['ou']); T.poe(t.ouro(T, rug=.28, falha=.03), ou); a, n, o = T.fim(ao=1.0)
+    p, m, dens = assado('trono', lambda: _trono(tam)); p = junta_cantos(p); T = t.Tela(m, dens); T.poe(pinta(T, m, .16, .64)); T.suja('#24160e', .85, .10, 1 - .55 * T.id(5)); T.gasta(.25, 1.25); ou = t.passo(.45, .55, T['ou']); T.poe(t.ouro(T, rug=.28, falha=.03), ou); a, n, o = T.fim(ao=1.0)
     guarda('trono', {'trono': dict(t=(a, n, o))}, {'trono': dict(set='trono', lods=f.lods(p), anc=dict(assento=(0, .505, .08)))})
 
 
@@ -479,7 +490,7 @@ def _penacho(tam):
 
 
 @feito
-def penacho(tam=min(TAM or 2048, 1024) if TAM else 1536):
+def penacho(tam=min(TAM or 2048, 1024) if TAM else 2048):
     p, m, dens = assado('penacho', lambda: _penacho(tam)); T = t.Tela(m, dens); T.poe(pinta(T, m, .14, .66)); T.suja('#1c120d', .8, .10); T.gasta(.25, 1.25); T.poe(t.ouro(T, rug=.28, falha=.03), t.passo(.45, .55, T['ou'])); a, n, o = T.fim(ao=1.0)
     guarda('penacho', {'penacho': dict(t=(a, n, o))}, {'penacho-relevo': dict(set='penacho', lods=f.lods(p))})
 
