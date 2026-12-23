@@ -2,7 +2,7 @@
 // a bancada dos efeitos: cada um pelo nome, entre duas tabuletas numa mesa; devagar; e a folha dos quadros dele
 (async () => {
   for (const n of LISTA) { const ok = await fetch('../js/' + n + '.js', { method: 'HEAD' }).then(r => r.ok, () => false); if (ok) await new Promise(k => { const s = document.createElement('script'); s.src = '../js/' + n + '.js'; s.onload = s.onerror = k; document.head.append(s); }); }
-  const T = window.T, E = T.Efeitos, C = T.Cena, V3 = THREE.Vector3, q = new URLSearchParams(location.search); E.PASTA_ = 0;
+  const T = window.T, E = T.Efeitos, C = T.Cena, V3 = THREE.Vector3, q = new URLSearchParams(location.search); 
   C.manual = q.has('manual'); if (q.has('nu')) document.body.classList.add('nu'); await C.abre(document.getElementById('tela')); if (q.has('nivel')) C.qualidade = +q.get('nivel');
   const B = window.BANCADA = { povo: q.get('povo') || 'romano', tab: [] };
   const CARTAS = { romano: 'romano.jupiter', grego: 'grego.medusa', egipcio: 'egipcio.anubis', nordico: 'nordico.thor', asteca: 'asteca.quetzalcoatl', classico: 'classico.gilgamesh', formigas: 'formigas.rainha' };
@@ -10,7 +10,15 @@
     o = o || {}; B.povo = povo || B.povo; for (const t of B.tab) t.solta(); B.tab = []; const m = C.marcas(), outro = o.outro || (B.povo === 'grego' ? 'romano.marte' : 'grego.medusa');
     if (C.lugar) await C.lugar(o.lugar || B.povo).catch(() => { }); if (T.Tabuleta.prepara) await T.Tabuleta.prepara([CARTAS[B.povo], outro]);
     [[CARTAS[B.povo], m.minha], [outro, m.dela]].forEach(([id, p], i) => { const t = T.Tabuleta.nova(id, {}); t.obj.rotation.x = -Math.PI / 2; t.obj.position.set(p.x, m.chao + .0375, p.z); C.cena.add(t.obj); B.tab[i] = t; });
+    if (!q.has('deitada')) return B.duelo();
     if (o.perto) { const a = m.altar; B.tab[0].obj.position.set(a.x - (m.pe ? 0 : .7), .06, a.z + (m.pe ? .95 : 0)); B.tab[1].obj.position.set(a.x + (m.pe ? 0 : .7), .06, a.z - (m.pe ? .75 : 0)); }
+  };
+  // o duelo como a mesa o faz: as duas de pé diante do olho, lado a lado, por cima do altar
+  B.duelo = () => {
+    const r = C.canvas.getBoundingClientRect(), W = r.width, H = r.height, pe = W < H * 1.05, u = pe ? Math.min(W / 390, H / 700) : Math.min(H / 810, W / 1100), fov = pe ? 36 : 32, larga = Math.min(W, 560 * u), S = (pe ? 118 : 205) * u * 1.18, a = 55 * Math.PI / 180, tv = Math.tan(fov * Math.PI / 360);
+    const F = H / 2 / tv, D = F / S, A = C.marcas().altar.clone(), f = new V3(0, -Math.sin(a), -Math.cos(a)), up = new V3(0, Math.cos(a), -Math.sin(a)), dy = (H * .12 - 6 * u) / F * D, p = A.clone().addScaledVector(up, -dy); C.camara({ c: [p.x, p.y, p.z], w: .01, h: D * 2 * tv / (Math.sin(a) * .35 + .65), inc: 55, fov }, .01); for (let i = 0; i < 3; i++) C.quadro(.02);
+    const cam = C.camera, P = cam.projectionMatrix.elements, w = pe ? larga * .385 : 280 * u, L = pe ? [[W / 2 + larga * .235, H * .43], [W / 2 - larga * .235, H * .375]] : [[W / 2 + 180 * u, H * .42], [W / 2 - 180 * u, H * .385]], d = W * P[0] / (2 * w); if (!cam.parent) C.cena.add(cam);
+    B.tab.forEach((t, i) => { cam.add(t.obj); t.obj.rotation.set(0, 0, i ? .035 : -.035); t.obj.position.set((2 * L[i][0] / W - 1) * d / P[0], (1 - 2 * L[i][1] / H) * d / P[5], -d); }); cam.updateMatrixWorld(true);
   };
   B.arma = (nome, o) => Object.assign({ povo: B.povo, de: B.tab[0], para: B.tab[1], tabuletas: B.tab, forca: 3, altar: new V3().copy(C.marcas().altar) }, B.caso && B.caso(nome) || {}, o || {});
   B.toca = (nome, o) => E.toca(nome, B.arma(nome, o));
@@ -24,7 +32,7 @@
     B.ultima = cont; return f;
   };
   B.png = async (nome, o, tempos, col, corte) => { const f = await B.folha(nome, o, tempos, col, corte); const r = f.toDataURL('image/jpeg', .88); if (T.Efeitos) E.limpa(); return r; };
-  await B.mesa(B.povo); await E.prepara(); await B.pose(q.get('pose') || 'duelo');
+  await B.mesa(B.povo); await E.prepara(); if (q.has('deitada') || q.has('pose')) await B.pose(q.get('pose') || 'duelo'); else B.duelo();
   // a mão
   const pv = document.getElementById('povo'), ps = document.getElementById('pose'), pa = document.getElementById('painel'); for (const p in E.PALETA) pv.append(new Option(p, p, p === B.povo, p === B.povo)); for (const p of ['duelo', 'mesa', 'altar', 'escolha', 'fim', 'arca', 'titulo']) ps.append(new Option(p));
   pv.onchange = () => B.mesa(pv.value); ps.onchange = () => B.pose(ps.value, .6); document.getElementById('lento').oninput = e => E.pressa(+e.target.value); for (const n of E.nomes()) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => B.toca(n); pa.append(b); }

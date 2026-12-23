@@ -106,7 +106,7 @@ varying vec4 vM;
 varying vec2 vR;
 void main() {
   vec2 q = position.xy;
-  float tam = a0.w, id = floor(a3.x + .5);
+  float tam = a0.w * clamp(-(viewMatrix * vec4(a0.xyz, 1.)).z / 6.5, .24, 1.), id = floor(a3.x + .5);
   float fum = step(3.5, id) * step(id, 7.5);
   float brilho = 1.;
   vec4 mv;
@@ -280,7 +280,7 @@ void main() {
     float R = vE.x * .92, d = ra - R - (n.x - .5) * vE.z;
     float w = max(vE.y, .004);
     a = exp(-d * d / (w * w)) + (d < 0. ? .42 * exp(d / (w * 5.)) : 0.);
-    a *= (.55 + .9 * n.y * n.y) * smoothstep(1., .9, ra);
+    a *= (.3 + .95 * n.y * n.y) * smoothstep(1., .9, ra);
     c = mix(c, v2.rgb, faixa(d, 0., w * .5));
   } else if (tipo == 2) {
     float s = an / 6.2832 * vE.x;
@@ -299,12 +299,12 @@ void main() {
     float y = q.y * .5 + .5, t = uT * vE.x;
     float n1 = texture2D(uR, vec2(q.x * .2 + se, y * .3 - t * .55)).r, n2 = texture2D(uR, vec2(q.x * .42 - se, y * .55 - t * .95)).g;
     float x = q.x + ((n1 - .5) * 1.7 * y + (n2 - .5) * .7) * min(y * 2.2, 1.);
-    float pf = .52 * pow(max(1. - y, 0.), .8) * sqrt(smoothstep(-.03, .22, y)) * (.75 + .5 * n1);
+    float pf = .64 * pow(max(1. - y, 0.), .8) * sqrt(smoothstep(-.03, .22, y)) * (.75 + .5 * n1);
     float h = clamp(1. - abs(x) / max(pf, .005), 0., 1.) * (1.15 - y * .75);
     h *= .62 + .75 * n2;
     a = smoothstep(.02, .3, h);
     c = mix(v2.rgb * .55, v1.rgb, smoothstep(.05, .42, h));
-    c = mix(c, vec3(1.9, 1.55, 1.05) * max(v1.r, max(v1.g, v1.b)) * .55, smoothstep(.42, .85, h));
+    c = mix(c, vec3(1.9, 1.5, .92) * max(v1.r, max(v1.g, v1.b)) * .5, smoothstep(.5, 1., h));
     a *= smoothstep(0., .1, y);
   } else if (tipo == 5) {
     vec2 p = q * vE.x;
@@ -406,7 +406,7 @@ void main() {
     vec2 d2 = abs(p) - h + .06 * vE.x;
     float d = length(max(d2, 0.)) + min(max(d2.x, d2.y), 0.) - .06 * vE.x;
     vec3 n = rui(p * .4 + vec2(se, -uT * .15));
-    a = (d > 0. ? exp(-d / vE.y) : exp(d / (vE.y * .5)) * .55) * (.55 + .8 * n.x) + faixa(d, 0., .012) * vE.z;
+    a = (d > 0. ? exp(-d / vE.y) : exp(d / (vE.y * .5)) * .45) * (.35 + .75 * n.x) + faixa(d, 0., .009) * vE.z;
     c = mix(c, v2.rgb, faixa(d, .0, vE.y * .35));
     a *= smoothstep(1., .75, max(abs(q.x), abs(q.y)));
   } else if (tipo == 18) {
@@ -542,10 +542,13 @@ void main() {
     c *= .7 + .6 * n.y;
     soma = 0.;
   } else if (tipo == 4) {
-    float fio = 1. - smoothstep(.2, .34, av);
-    a = max(fio, exp(-av * 4.5) * .55 * (1. - av));
-    c = mix(c, vec3(m * 1.2), fio * (.35 + .4 * smoothstep(.25, -.25, v)));
-    soma = 1. - fio * .55;
+    float fio = 1. - smoothstep(.2, .29, av), som = 1. - smoothstep(.27, .62, av), g = exp(-av * 3.6) * .42 * (1. - av);
+    vec3 dentro = mix(c * .92, vec3(m), .12 + .42 * smoothstep(.2, -.24, v));
+    vec3 P = dentro * fio + c * g * (1. - fio);
+    float A = max(fio * .96, som * .6);
+    a = max(A, .02 + g);
+    c = P / a;
+    soma = 1. - A / a;
   } else {
     vec3 n = rui(vec2(vU.x * .5 - uT * .1 + se, v * .22 + uT * .04));
     float d = av + (n.x - .5) * .55;
@@ -634,13 +637,21 @@ void main() {
   E.def = (nome, o) => { FIOS[nome] = o; }; E.defFica = (nome, fn) => { FICAM[nome] = fn; }; E.igual = (nome, a) => { IGUAL[nome] = a; };
   E.nomes = () => Object.keys(FIOS); E.tem = n => !!(FIOS[n] || IGUAL[n]);
   // um lugar com os seus eixos: x para a direita da tabuleta, y para o alto dela, z a cara. Um ponto solto: deitado na mesa, de cabeça para o fundo
+  // quanto uma coisa encolhe para se ver do mesmo tamanho estando perto do olho (a mão fica a dois passos dele; a mesa, a sete)
+  E.longe = p => { const q = lig && lig.camera && lig.camera.position; return q ? T.prende(q.distanceTo(p) / 6.8, .2, 1.15) : 1; };
+  // o ponto da mesa que se vê onde este se vê
+  E.noTampo = (p, h) => { const y = E.chao + (h || 0), q = lig && lig.camera && lig.camera.position; if (!q || Math.abs(p.y - q.y) < .01 || Math.abs(p.y - y) < .12) return p.clone().setY(y); const k = T.prende((y - q.y) / (p.y - q.y), 0, 6); return q.clone().lerp(p, 1).sub(q).multiplyScalar(k).add(q).setY(y); };
   class Lugar {
-    constructor(o) { this.obj = null; this.p = new V3(); this.x = new V3(1, 0, 0); this.y = new V3(0, 0, -1); this.z = new V3(0, 1, 0); this.esc = 1; if (o && o.obj && o.obj.isObject3D) { this.tab = o; o = o.obj; } if (o && o.isObject3D) { this.obj = o; this.le(); } else if (o) this.p.set(o.x || 0, o.y == null ? E.chao : o.y, o.z || 0); }
+    constructor(o) { this.obj = null; this.p = new V3(); this.x = new V3(1, 0, 0); this.y = new V3(0, 0, -1); this.z = new V3(0, 1, 0); this.esc = 1; if (o && o.obj && o.obj.isObject3D) { this.tab = o; o = o.obj; } if (o && o.isObject3D) { this.obj = o; this.le(); } else if (o) { this.p.set(o.x || 0, o.y == null ? E.chao : o.y, o.z || 0); this.esc = E.longe(this.p); } this.deitada = this.z.y > .8; }
     le() { const o = this.obj; if (!o || !o.parent) return this; o.updateWorldMatrix(true, false); const m = o.matrixWorld; m.extractBasis(this.x, this.y, this.z); this.esc = this.x.length() || 1; this.x.normalize(); this.y.normalize(); this.z.normalize(); this.p.setFromMatrixPosition(m);
-      this.costas = this.z.dot(cam.frente) < 0; if (this.costas) { this.z.negate(); this.x.negate(); } return this;                     // (de costas para nós: os eixos são os da face que se vê)
+      this.costas = this.z.dot(cam.frente) < 0; if (this.costas) { this.z.negate(); this.x.negate(); } this.deitada = this.z.y > .8; return this;                     // (de costas para nós: os eixos são os da face que se vê)
     }
     // um ponto da tabuleta: a, b em larguras (−,5 a ,5 e −,7 a ,7), c à frente da cara
     em(a, b, c, o) { const s = this.esc; return (o || new V3()).copy(this.p).addScaledVector(this.x, a * s).addScaledVector(this.y, b * s).addScaledVector(this.z, (c || 0) * s); }
+    // debaixo dela: na mesa, o tampo; no ar (o duelo é diante do olho), logo atrás
+    sob(h) { return this.deitada ? this.p.clone().setY(E.chao + .006 + (h || 0)) : this.em(0, 0, -.06 + (h || 0)); }
+    // na direção de outro lugar, sem sair do plano dela
+    rumo(q) { const d = q.clone().sub(this.p); d.addScaledVector(this.z, -d.dot(this.z)); return d.lengthSq() < .01 ? d.copy(this.y) : d.normalize(); }
     naBorda(u, c, o) { const L = 4.8, d = ((u % 1) + 1) % 1 * L; let a, b; if (d < 1) { a = d - .5; b = -.7; } else if (d < 2.4) { a = .5; b = d - 1.7; } else if (d < 3.4) { a = 2.9 - d; b = .7; } else { a = -.5; b = 4.1 - d; } return this.em(a, b, c, o); }
   }
   E.Lugar = Lugar;
@@ -650,7 +661,7 @@ void main() {
       this.povo = PAL[p] ? p : 'romano'; const P = PAL[this.povo]; this.pal = P; let cp = null; try { cp = o.cor || (T.Tabuleta && T.Tabuleta.cor && T.Tabuleta.cor(this.povo)); if (cp && typeof cp === 'object' && !cp.isColor) cp = cp.luz || cp.cor || cp.viva; } catch (e) { cp = null; }
       this.luz = new Cor(P.luz); this.cor = new Cor(P.cor); if (cp) try { this.cor.set(cp); } catch (e) { /* uma cor que não se lê: fica a do povo */ }
       this.funda = new Cor(P.funda); this.brilho = new Cor(P.brilho); this.metal = new Cor(P.metal); this.ouro = new Cor('#ffc24a');
-      const tb = o.tabuletas || []; this.A = new Lugar(o.de || tb[0] || { x: 0, z: 1 }); this.B = new Lugar(o.para || tb[1] || o.de || { x: 0, z: -1 }); this.M = new V3().addVectors(this.A.p, this.B.p).multiplyScalar(.5); this.altar = o.altar ? new Lugar(o.altar) : null; this.f = o.forca || 1; this.calmo = E.calmo;
+      const tb = o.tabuletas || []; this.A = new Lugar(o.de || tb[0] || { x: 0, z: 1 }); this.B = new Lugar(o.para || tb[1] || o.de || { x: 0, z: -1 }); this.M = new V3().addVectors(this.A.p, this.B.p).multiplyScalar(.5); const perto = L => { if (L.obj) return L; for (const t of tb) if (t && t.obj && t.obj.parent) { const n = new Lugar(t); if (n.p.distanceTo(L.p) < .5 * n.esc + .1) return n; } return L; }; this.A = perto(this.A); this.B = perto(this.B); const Q = this.B.obj ? this.B : this.A; this.px = Q.x.clone(); this.py = Q.y.clone(); this.pz = Q.z.clone(); this.flutua = !Q.deitada; this.altar = o.altar ? new Lugar(o.altar) : null; this.f = o.forca || 1; this.calmo = E.calmo;
       const e = this.calmo ? .75 : 1; this.dura = (typeof def.dura === 'function' ? def.dura(o) : def.dura || 1) * e; this.tc = (typeof def.contato === 'function' ? def.contato(o) : def.contato == null ? .4 : def.contato) * e; this.ve = 1 / e;
       this.contato = new Promise(k => { this.okC = k; }); this.fim = new Promise(k => { this.okF = k; });
     }
@@ -665,16 +676,20 @@ void main() {
       if (t >= this.tc * this.ve) this.okC(); if (t >= this.dura * this.ve) this.acaba();
     }
     acaba() { if (this.morto) return; this.morto = 1; this.okC(); for (const c of this.cart) c.morto = 1; for (const f of this.fit) f.morto = 1; for (const m of this.objs) solta(m); this.objs.length = 0; const i = atos.indexOf(this); if (i >= 0) atos.splice(i, 1); this.okF(); }
+    // o ponto entre as duas, à frente (h) do plano delas
+    meio(h) { return this.flutua ? this.M.clone().addScaledVector(this.pz, h || 0) : this.M.clone().setY(E.chao + (h || 0)); }
+    noPlano(p, a, R, o) { return (o || new V3()).copy(p).addScaledVector(this.px, Math.cos(a) * R).addScaledVector(this.py, Math.sin(a) * R); }
     // --- as ferramentas
     graos(rec, n, poe) { E.graos(rec, n, poe, this); return this; }
     jorra(a, b, rec, porSeg, poe) { let res = 0; const q = E.receita(rec); return this.vai(a, b, (k, t, dt) => { res += porSeg * dt; const n = res | 0; res -= n; if (n) E.graos(q, n, (p, i) => poe(p, i, k, t), this, 0); }); }
     cartao(tipo, o) { const c = E.novoCartao(tipo, o, 0); this.cart.push(c); return c; }
-    marca(tipo, o) { o = o || {}; const c = E.novoCartao(tipo, Object.assign({ x: EX, y: EMZ, soma: 0 }, o), 1); if (o.dura) { E.ficaMarca(c, o.dura); } else this.cart.push(c); return c; }
+    marca(tipo, o) { o = Object.assign({}, o); if (o.dura && o.p && o.p.y > E.chao + .1) { const a = this.t, b = this.dura * this.ve, al = o.alfa == null ? 1 : o.alfa; o.dura = 0; this.vai(Math.max(a, b - .35), b, k => { c.alfa = al * (1 - k); }); }   // (só o que está na mesa fica nela)
+      const c = E.novoCartao(tipo, Object.assign({ x: this.px, y: this.py, soma: 0 }, o), 1); if (o.dura) { E.ficaMarca(c, o.dura); } else this.cart.push(c); return c; }
     fita(o) { const f = E.novaFita(o); this.fit.push(f); return f; }
     poe(m) { this.objs.push(m); grupo.add(m); return m; }
     // um cartão que nasce, cresce e some sozinho: larg [de, a], alfa o alto dela
     luzinha(t, dura, tipo, o) { this.em(t, () => { const q = Object.assign({}, o), l = q.larg || 1, a = q.alfa == null ? 1 : q.alfa; if (Array.isArray(l)) q.larg = l[0]; const c = this.cartao(tipo, q); const at = q.ataque == null ? .15 : q.ataque; this.vai(t, t + dura, k => { if (Array.isArray(l)) c.larg = mix(l[0], l[1], 1 - Math.pow(1 - k, 3)); c.alfa = a * (k < at ? k / at : lisa(0, 1, (1 - k) / (1 - at))); c.k = k; if (q.move) q.move(c, k); if (k >= 1) c.morto = 1; }); }); return this; }
-    anel(t, p, o) { o = Object.assign({ dura: .5, larg: 1.2, cor: this.luz, luz: 1.4, grosso: .036, x: EX, y: EMZ, irreg: .06, alfa: 1, tipo: 'anel' }, o); this.em(t, () => { const c = this.cartao('anel', { p, x: o.olho ? null : o.x, y: o.olho ? null : o.y, larg: o.larg, c1: o.cor, c2: o.c2 || BR[0], luz: o.luz, soma: o.soma == null ? 1 : o.soma, e: [0, o.grosso, o.irreg, 0] }); this.vai(t, t + o.dura, k => { const q = 1 - Math.pow(1 - k, 3); c.e[0] = q; c.e[1] = o.grosso * (1 + q); c.alfa = o.alfa * (1 - k) * (1 - k * .3); if (k >= 1) c.morto = 1; }); }); return this; }
+    anel(t, p, o) { o = Object.assign({ dura: .5, larg: 1.2, cor: this.luz, luz: 1.4, grosso: .036, x: this.px, y: this.py, irreg: .06, alfa: 1, tipo: 'anel' }, o); this.em(t, () => { const c = this.cartao('anel', { p, x: o.olho ? null : o.x, y: o.olho ? null : o.y, larg: o.larg, c1: o.cor, c2: o.c2 || BR[0], luz: o.luz, soma: o.soma == null ? 1 : o.soma, e: [0, o.grosso, o.irreg, 0] }); this.vai(t, t + o.dura, k => { const q = 1 - Math.pow(1 - k, 3); c.e[0] = q; c.e[1] = o.grosso * (1 + q); c.alfa = o.alfa * (1 - k) * (1 - k * .3); if (k >= 1) c.morto = 1; }); }); return this; }
     // o raio: anda aos saltos, com galhos, e bate de novo umas vezes
     raio(t, de, ate, o) {
       o = Object.assign({ dura: .34, vezes: this.calmo ? 1 : 4, larg: .16, cor: this.luz, luz: 2.2, galhos: 5, torto: .16, segue: 0 }, o); this.em(t, () => {
@@ -685,7 +700,7 @@ void main() {
     }
     risca(a, b, torto, prof) { let P = [a.clone(), b.clone()], d = a.distanceTo(b) * torto; for (let i = 0; i < prof; i++) { const Q = [P[0]]; for (let j = 1; j < P.length; j++) { const m = P[j - 1].clone().lerp(P[j], rr(.42, .58)); m.addScaledVector(cam.lado, pm(d)).addScaledVector(cam.cima, pm(d * .7)).addScaledVector(cam.frente, pm(d * .3)); Q.push(m, P[j]); } P = Q; d *= .52; } return P; }
     // um sinal riscado que se desenha sozinho: linhas em −1…1, no plano x, y
-    sinal(linhas, o) { o = Object.assign({ p: this.B.p, x: cam.lado, y: cam.cima, esc: .4, cor: this.luz, luz: 1.5, larg: .055, tipo: 'risco' }, o); const s = { k: 0, alfa: 1, esc: o.esc, p: o.p.clone(), x: o.x.clone(), y: o.y.clone(), rot: 0, fitas: [] }, z = new V3().crossVectors(s.x, s.y).normalize(); const tot = linhas.reduce((a, l) => a + comprimento(l), 0); let ac = 0; for (const l of linhas) { const c = comprimento(l) / tot; s.fitas.push({ ini: ac, c, f: this.fita({ tipo: o.tipo, nitido: 1, pts: l.map(() => new V3()), larg: o.larg * o.esc / .4, cor: o.cor, luz: o.luz, plano: z, a1: 0 }), l }); ac += c * (o.junto || 1); } s.tot = o.junto ? ac + (linhas.length ? comprimento(linhas[linhas.length - 1]) / tot * (1 - o.junto) : 0) : 1; this.sempre(() => { const c = Math.cos(s.rot) * s.esc, d = Math.sin(s.rot) * s.esc; z.crossVectors(s.x, s.y).normalize(); for (const w of s.fitas) { const P = w.f.pts; w.l.forEach(([a, b], i) => { P[i].copy(s.p).addScaledVector(s.x, a * c - b * d).addScaledVector(s.y, a * d + b * c); }); w.f.a1 = T.prende((s.k * s.tot - w.ini) / w.c, 0, 1); w.f.alfa = s.alfa; } }); return s; }
+    sinal(linhas, o) { o = Object.assign({ p: this.B.p, x: cam.lado, y: cam.cima, esc: .4, cor: this.luz, luz: 1.5, larg: .055, tipo: 'risco' }, o); if (o.tipo === 'risco') { o.larg *= 1.35; o.luz *= .74; } const s = { k: 0, alfa: 1, esc: o.esc, p: o.p.clone(), x: o.x.clone(), y: o.y.clone(), rot: 0, fitas: [] }, z = new V3().crossVectors(s.x, s.y).normalize(); const tot = linhas.reduce((a, l) => a + comprimento(l), 0); let ac = 0; for (const l of linhas) { const c = comprimento(l) / tot; s.fitas.push({ ini: ac, c, f: this.fita({ tipo: o.tipo, nitido: 1, pts: l.map(() => new V3()), larg: o.larg * o.esc / .4, cor: o.cor, luz: o.luz, plano: z, a1: 0 }), l }); ac += c * (o.junto || 1); } s.tot = o.junto ? ac + (linhas.length ? comprimento(linhas[linhas.length - 1]) / tot * (1 - o.junto) : 0) : 1; this.sempre(() => { const c = Math.cos(s.rot) * s.esc, d = Math.sin(s.rot) * s.esc; z.crossVectors(s.x, s.y).normalize(); for (const w of s.fitas) { const P = w.f.pts; w.l.forEach(([a, b], i) => { P[i].copy(s.p).addScaledVector(s.x, a * c - b * d).addScaledVector(s.y, a * d + b * c); }); w.f.a1 = T.prende((s.k * s.tot - w.ini) / w.c, 0, 1); w.f.alfa = s.alfa; } }); return s; }
     // o pó de ouro que voa por uma curva e chega contado: cada chegada chama cai(i)
     voa(de, ate, n, o) { o = Object.assign({ vida: [.5, .8], alto: .6, cor: [c3('#fff2c0', 1.6), c3('#ffc24a', 1.5), c3('#ffb02e', 1.2)], t: [.03, .055], espalha: .28, s: [1, 18, 19] }, o); const q = E.receita({ s: o.s, t: o.t, vida: o.vida, cor: o.cor, soma: o.soma == null ? .85 : o.soma, desce: .1, sobe: .06, estica: .05, onda: .8, gira: 6 }); E.graos(q, n, p => { const a = de.isVector3 ? de : de(p); p.x = a.x + pm(o.espalha); p.y = a.y + r() * o.espalha * .6; p.z = a.z + pm(o.espalha); p.vx = pm(.9); p.vy = rr(.6, 1.6) * o.alto * 2; p.vz = pm(.9); p.alvo = ate; }, this, o.exato); return this; }
     // a cena, se ela quiser ouvir

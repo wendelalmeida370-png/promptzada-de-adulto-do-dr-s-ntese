@@ -252,9 +252,13 @@ void main() {
   vO = position;
   vC = color;
   vM2 = aM;
-  vec4 p = modelMatrix * vec4(position, 1.);
+  mat4 M = modelMatrix;
+#ifdef USE_INSTANCING
+  M = modelMatrix * instanceMatrix;
+#endif
+  vec4 p = M * vec4(position, 1.);
   vP = p.xyz;
-  vN = normalize(mat3(modelMatrix) * normal);
+  vN = normalize(mat3(M) * normal);
   gl_Position = projectionMatrix * viewMatrix * p;
 }
 `;
