@@ -14,7 +14,7 @@
 //   · **as fibras e o pano** (I-2, a frente V; D-1060 a D-1064): o linho e o algodão nascem só da colheita (S2); o tecido, só da
 //     fornada do tear que gastou a sua fibra, ou volta de uma coisa feita dele (S2); o pano de uma fibra num armazém é de um povo
 //     que a teve (S2); o linhal está na beira da água doce e o algodoal no chão quente (S3); o que a roupa e a vela dizem do pano de
-//     um povo é uma fibra que ele teve, que está no armazém ou nos seus campos — nunca a de um pano que ele não tem (S2) —, e cada
+//     um povo é uma fibra de que ele teve o pano — nunca a de um campo verde nem a de um tear vazio (S2; L-2304) —, e cada
 //     pessoa veste o do seu povo: a fibra do registro do dia, nenhuma onde o povo não tece (S3).
 (function () {
   if (!window.QA || !QA.more) return;
@@ -67,14 +67,17 @@
       if (p['?'] > 0.01) add('origem', 3, `${f.name}: ${p['?'].toFixed(1)} de ${k} de metal desconhecido`);
     }
     // (the cloth: of a fibre the people had woven; what its clothes are drawn of, a fibre it has or had; the fields of fibre on their ground)
-    const sown = {}; for (const bd of s.buildings.values()) { const g = bd.built && bd.type === 'plantacao' && GROWS[bd.crop]; if (!g) continue; const fid = facOfSet(bd.set); (sown[fid] || (sown[fid] = {}))[g] = 1;
-      let near = bd.crop === 'cotton'; if (bd.crop === 'flax') for (let y = bd.y - 3; y < bd.y + 6 && !near; y++) for (let x = bd.x - 3; x < bd.x + 6; x++) if (G.W.inb(x, y) && s.type[y * G.N + x] === G.T.RIVER) { near = true; break; }
+    for (const bd of s.buildings.values()) { if (!(bd.built && bd.type === 'plantacao' && GROWS[bd.crop])) continue;
+      if (bd.crop === 'cotton') { const bi = s.biome ? s.biome[(bd.y + 1) * G.N + bd.x + 1] : 4; if (s.day - (bd.born || 0) < 1 && bi !== 4 && bi !== 5 && bi !== 6) add('origem', 3, `algodoal #${bd.id} em ${bd.x},${bd.y} fundado em chão frio (bioma ${bi})`); continue; } // (as it is founded: the god may freeze the land under it afterwards)
+      let near = false; for (let y = bd.y - 3; y < bd.y + 6 && !near; y++) for (let x = bd.x - 3; x < bd.x + 6; x++) if (G.W.inb(x, y) && s.type[y * G.N + x] === G.T.RIVER) { near = true; break; }
       if (!near) add('origem', 3, `linhal #${bd.id} em ${bd.x},${bd.y} longe da água doce`); }
     for (const f of s.factions.values()) {
+      if (o.tear && o.tear[f.id] && !had(f.id, o.tear[f.id])) add('origem', 2, `${f.name}: o tear teceu ${o.tear[f.id]} por último, e o povo nunca o teve`);
       if (o.pano) { const p = (o.p['f:' + f.id] && o.p['f:' + f.id].tecido) || {}; for (const t of FIBRE) if (p[t] > EPS && !had(f.id, t)) add('origem', 2, `${f.name}: pano de ${t} no armazém, e o povo nunca o teve`); if (p['?'] > 0.01) add('origem', 3, `${f.name}: ${p['?'].toFixed(1)} de pano de fibra desconhecida`); }
       const w = f.eco && f.eco.last && f.eco.last.veste, t = w && w.fibra; if (!t || !O.pano || f.alive === false) continue;
       if (!FIBRE.includes(t)) add('origem', 2, `${f.name}: vestido de «${t}»`);
-      else if (O.pano(f.id) && !had(f.id, t) && !(sown[f.id] && sown[f.id][t]) && !((f.stock[t] || 0) > EPS) && t !== 'la') add('origem', 2, `${f.name}: vestido de ${t}, e não teve o pano dela, nem a fibra, nem o campo`);
+      else if (O.pano(f.id) && !had(f.id, t)) add('origem', 2, `${f.name}: vestido de ${t}, e nunca teve o pano dela`);
+      if (w.vem !== undefined && (!FIBRE.includes(w.vem) || w.vem === t || !(w.dias >= 1 && w.dias < O.VESTE.dias))) add('origem', 3, `${f.name}: o pano que vem é «${w.vem}» há ${w.dias} dias, vestido de ${t}`);
     }
     if (G.Atmos && G.Atmos.dress) { let nd = 0; for (const v of s.villagers.values()) { if (nd > 2) break; const f = v.set ? s.factions.get(facOfSet(v.set)) : null; const w = f && f.eco && f.eco.last && f.eco.last.veste; if (!w || typeof w !== 'object') continue;
       const want = w.fibra === undefined ? 'la' : w.fibra, wv = (w.tear > 0 || w.pano >= 1) && !!want, D1 = G.Atmos.dress(v); if (D1.weave !== wv || D1.fibra !== (wv ? want : null)) { nd++; add('origem', 3, `${v.name} #${v.id}: vestido de ${D1.fibra || 'pano nenhum'}, e o pano do povo dele é ${wv ? want : 'nenhum'}`, v.id); } } }

@@ -43,7 +43,9 @@
   // what a loom weaves, in a fixed order (the wool first: where two lie in the same measure, the loom does what it always did)
   E.FIBRAS = ['la', 'linho', 'algodao'];
   // (how much fibre a store or a shelf holds, all of them together: a people of sheep alone reads its wool, as before)
-  E.fibras = I => { let n = 0; if (I) for (const k of E.FIBRAS) n += I[k] || 0; return n; };
+  // (the batches of the field's fibres a loom has to weave: the whole ones its store and its shelf hold, one fibre each — as the loom picks,
+  // act-oficio.js — and the one on it now that has what it needs)
+  E.fornadas = (b, fac) => { const O = G.Oficio; return O && O.teares ? O.teares(b, fac) : 0; };
   // the brick of each people (none: it builds in stone and wood)
   E.BRICK = { egipcio: 'adobe', asteca: 'adobe', grego: 'tijolo', romano: 'tijolo' };
   E.brickOf = fid => { const f = G.Fac.get(fid); return (f && E.BRICK[f.civ]) || null; };
@@ -209,7 +211,7 @@
     const site = k => !!c.siteTypes[k];
     if (t >= 1 && pop >= 10 && n('curral') < 1 + Math.floor(pop / 45) && !site('curral') && (n('farm') || S.day >= 6)) want.push('curral');
     if (pop >= 16 && !n('acougue') && !site('acougue') && E.penCount(set.id) >= 4) want.push('acougue');
-    if (pop >= 18 && !n('tecelagem') && !site('tecelagem') && (E.hasSheep(set.id) || E.fibras(st) >= 6 || (G.Estates && G.Estates.fibreField(set.id)))) want.push('tecelagem'); // (where there is a fibre: the sheep, the store, a field of it — D-1061)
+    if (pop >= 18 && !n('tecelagem') && !site('tecelagem') && (E.hasSheep(set.id) || E.FIBRAS.some(k => st[k] >= 6) || (G.Estates && G.Estates.fibreField(set.id)))) want.push('tecelagem'); // (where there is a fibre: the sheep, half a batch in the store, a field of it — D-1061)
     if (pop >= 14 && !n('olaria') && !site('olaria') && E.riverNear(set, 16)) want.push('olaria');
     const ores = E.oresNear(set, 22);
     // (a mine on what the people needs — the gold always; the copper and the tin with the art of the bronze, the iron with the art
@@ -269,7 +271,8 @@
       switch (b.type) {
         case 'curral': case 'estabulo': { const k = E.penAnimals(b).length; n = k ? (k >= 5 ? 2 : 1) : 0; break; }
         case 'acougue': n = E.penCount(set.id) >= 4 ? 1 : 0; break;
-        case 'tecelagem': { const fb = E.fibras(st); n = Math.min(3, (fb >= 2 || E.fibras(b.inv) >= 2 ? 1 + Math.floor(fb / 8) : 0) + (b.inv && b.inv.tecido > 0 ? 1 : 0)); break; }
+        // (the wool's share as it always was; of the field's fibres, a hand a whole batch of one of them — two halves of two fibres weave nothing: L-2306)
+        case 'tecelagem': n = Math.min(3, (st.la >= 2 || (b.inv && b.inv.la >= 2) ? 1 + Math.floor(st.la / 8) : 0) + E.fornadas(b, fac) + (b.inv && b.inv.tecido > 0 ? 1 : 0)); break;
         case 'mina': { const o = S.ores && S.ores.find(q => q.id === b.ore); n = o && o.amt > 0 && !E.oreEnough(fac, o.kind, 2) ? Math.min(4, 2 + Math.floor(pop / 60)) : 0; break; }
         // (the forge asks its smiths while there is a metal it works — or a batch under way —; with nothing to forge, a hand for what lies on its shelf)
         case 'forja': n = E.forgeMetal(fac, b, 2) || (G.Oficio && G.Oficio.batches(b).length) ? 2 : (b.inv && (b.inv.armas || b.inv.ferramentas) ? 1 : 0); break;
@@ -1293,8 +1296,7 @@
     }
     // (fibra: what its cloth is of, D-1063; velo: whether it has a flock, whose fleece one wears as it comes)
     const r = { tear, bicho, pano: st.tecido || 0, seda: st.seda || 0, velo };
-    r.fibra = G.Origem && G.Origem.fibraDe ? G.Origem.fibraDe(f, r) : null;
-    return r;
+    return Object.assign(r, G.Origem && G.Origem.fibraDe ? G.Origem.fibraDe(f) : { fibra: null });
   };
 
   // ------------------------------ words ------------------------------

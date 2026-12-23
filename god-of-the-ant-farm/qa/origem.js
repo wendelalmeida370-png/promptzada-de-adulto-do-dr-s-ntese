@@ -527,7 +527,7 @@ if (on('o18')) {
     if (!op || op.st !== 'ok' || Math.abs(made - 6) > 1e-6 || Math.abs(used - 12) > 1e-6) bad.push(`${p}: ${op ? op.st : 'sumiu'}, ${r3(made)} de pano feitos de ${r3(used)} de ${good}`);
     const c1 = clothIn(f.id, good); if (Math.abs(c1 - c0 - made) > 2.01 && c1 < c0 + 1) bad.push(`${p}: o pano de ${good} no povo ${r3(c0)} → ${r3(c1)}`);
     for (const t of O.FIBRAS) if (t !== good && L.length && O.amount('b:' + b.id, 'tecido', t) > 0.01 && !O.had(f.id, t)) bad.push(`${p}: pano de ${t} na prateleira`);
-    M.viver(1.2); if (!O.had(f.id, good)) bad.push(`${p}: o povo não passou a ter tido o pano de ${good}`);
+    M.viver(1.2); if (!O.had(f.id, good)) bad.push(`${p}: o povo não passou a ter tido o pano de ${good}`); if (O.teceu(f.id) !== good) bad.push(`${p}: o tear teceu por último ${O.teceu(f.id)}`);
     const u = O.unknown().tecido || 0; if (u > 0.01) bad.push(`${p}: ${r3(u)} de pano de fibra desconhecida`);
     say.push(`${f.name}: ${p}, ${r3(used)} de ${G.Eco.name(good)} → ${r3(made)} de pano ${O.FIBRA[good].nome} (save no meio, a tecelã morta no meio${had0 ? '' : '; o primeiro do povo'})`);
   }
@@ -572,7 +572,7 @@ if (on('o20')) {
       G.Save.apply(o); S = G.S; const f2 = G.Fac.get(f.id); G.Atmos.flush(); const v2 = S.villagers.get(c.v.id);
       const p0 = parts(fr, 'tecido'), had = D.get(fr, 'tecido'); const dress1 = G.Atmos.dress(v2).code;
       if (Object.keys(p0).some(t => t !== 'la') || Math.abs((p0.la || 0) - had) > 0.01) bad.push('antes do primeiro passo: ' + JSON.stringify(p0)); if (dress0 !== dress1 || G.Atmos.dress(v2).fibra !== 'la') bad.push(`a roupa mudou no load (${dress0}, ${dress1})`);
-      M.viver(1.2); if (!S.orig.pano) bad.push('a mudança não foi feita no primeiro passo');
+      M.viver(1.2); if (!S.orig.pano) bad.push('a mudança não foi feita no primeiro passo'); if (!O.had(f.id, 'la')) bad.push('quem tinha pano no save de antes não o teve');
       let odd = 0; for (const r in S.orig.p) for (const t in S.orig.p[r].tecido || {}) if (t !== 'la') odd++; if (odd) bad.push(odd + ' lugares com pano que não é de lã');
       c.v = v2; c.b = S.buildings.get(b.id); const op2 = A.get(op.id); for (let k = 0; k < 9000 && op2 && A.live(op2); k++) { if (k % 20 === 0) c.keep(); M.viver(0.1); }
       if (!op2 || op2.st !== 'ok') bad.push('a fornada de antes: ' + (op2 ? op2.st : 'sumiu')); const u = O.unknown().tecido || 0; if (u > 0.01) bad.push(r3(u) + ' de pano de fibra desconhecida');
@@ -591,8 +591,19 @@ if (on('o21')) {
   only(eg, 'linho', 8); only(as, 'algodao', 8); only(ot, 'la', 8);
   for (const [f, t] of [[eg, 'linho'], [as, 'algodao'], [ot, 'la']]) { const p = O.pano(f.id), w = O.vela(f.id); if (!p || p.fibra !== t || w !== p) bad.push(`${f.name}: o pano é ${p && p.fibra}, a vela ${w && w.fibra}, e tem ${t}`); }
   if (O.velaCor(ot.id, '#a8322a') !== '#a8322a' || O.velaCor(eg.id, '#a8322a') === '#a8322a' || !(G.hex2rgb(O.velaCor(eg.id, '#a8322a'))[1] > 120)) bad.push('a tinta da vela: ' + O.velaCor(eg.id, '#a8322a'));
-  // (a caravan's bale does not change a people's clothes; a store most of another cloth does)
-  give('f:' + eg.id, 'tecido', 9, 'la'); eg.eco.last.veste = E.veste(eg); if (O.pano(eg.id).fibra !== 'linho') bad.push('um fardo de fora mudou a roupa do povo'); give('f:' + eg.id, 'tecido', 30, 'la'); eg.eco.last.veste = E.veste(eg); if (O.pano(eg.id).fibra !== 'la') bad.push('um armazém de lã, e a roupa ficou de linho');
+  // (one bale from abroad changes nobody's clothes, though the people's own store is bare; enough of it to dress in does, on the third day)
+  const turn = f => { f.eco.last.veste = E.veste(f); return O.pano(f.id) && O.pano(f.id).fibra; }; const much = Math.ceil(G.Fac.pop(eg.id) / 4) + 20;
+  clear('f:' + eg.id, 'tecido'); give('f:' + eg.id, 'tecido', 2, 'la'); const bale = [turn(eg), turn(eg), turn(eg), turn(eg)].join(' '); if (bale !== 'linho linho linho linho') bad.push('um fardo de fora mudou a roupa do povo: ' + bale);
+  give('f:' + eg.id, 'tecido', much, 'la'); const abroad = [turn(eg), turn(eg), turn(eg)].join(' '); if (abroad !== 'linho linho la') bad.push(`${much} de lã de fora, dia a dia: ${abroad}`);
+  only(eg, 'linho', 8);
+  // (what is not woven yet dresses nobody: a loom standing, the fibre in the store, the field sown — and never a cloth of it; with the first
+  // cloth, it does. The mark of having had it is taken by the proof's hand and given back)
+  { const hd = S.orig.had[eg.id], keep = Object.assign({}, hd), tr = S.orig.tear[eg.id]; only(eg, null); delete S.orig.tear[eg.id]; for (const t of O.FIBRAS) delete hd[t]; give('f:' + eg.id, 'linho', 40); const set = capOf(eg);
+    let lm = building(set, 'tecelagem'); if (!lm) { const p = V.findSite(set, 'tecelagem'); lm = p && god(() => V.addBuilding('tecelagem', p[0], p[1], set.id, true)); } if (!lm) bad.push('nenhum tear no Nilo'); const fd = fibreField(set, 'flax'); rec(eg); const nu = O.pano(eg.id), vela = O.vela(eg.id).fibra; G.Atmos.flush(); const who = handOf(set)[0], d = G.Atmos.dress(who);
+    if (nu || d.weave || d.fibra || O.FIBRA[vela]) bad.push(`um tear vazio e um linhal, e nenhum pano: o pano é ${nu && nu.fibra}, a vela ${vela}, ${who.name} veste ${d.fibra}`);
+    // (and the loom asks for a weaver when there is a whole batch of one fibre to weave, never for the leftovers of three)
+    const asks = (l, w) => { for (const k of E.FIBRAS) clear('f:' + eg.id, k); if (l) give('f:' + eg.id, 'linho', l); if (w) give('f:' + eg.id, 'algodao', w); return E.demand(set, eg, 10).tecelao || 0; }; const ws = [asks(0), asks(11, 11), asks(12)].join(' '); if (!/^0 0 [1-9]/.test(ws)) bad.push('tecelões pedidos sem fibra, com onze de linho e onze de algodão, com doze de linho: ' + ws); asks(40);
+    give('f:' + eg.id, 'tecido', 1, 'linho'); const first = turn(eg); if (first !== 'linho') bad.push('com o primeiro pano de linho, a roupa é ' + first); if (fd) god(() => V.removeBuilding(fd)); Object.assign(hd, keep); if (tr) S.orig.tear[eg.id] = tr; }
   only(eg, 'linho', 8);
   // (no cloth and no loom: a hide where it hunts, a mat where it never had a hide; and no colour takes on them)
   for (const b of [...S.buildings.values()]) if (b.type === 'tecelagem' && V.facOfSet(b.set) === ot.id) god(() => V.removeBuilding(b)); only(ot, null); const nd = O.pano(ot.id), h0 = O.vela(ot.id); const hd = S.orig.had[ot.id]; const cour = hd.couro; delete hd.couro; const h1 = O.vela(ot.id); if (cour) hd.couro = cour; else delete hd.couro;
@@ -614,9 +625,14 @@ if (on('o22')) {
   const field1 = (s, q) => { const t0 = s.tier; s.tier = 1; s._fibra = null; s._crop = null; const w = [], c = { siteTypes: {} }; for (const x of S.buildings.values()) if (x.set === s.id && x.built) c[x.type] = (c[x.type] || 0) + 1; const fd = q.stock.food; q.stock.food = 500; E.plan(s, q, c, w, 12); q.stock.food = fd; s.tier = t0; return w.includes('plantacao'); };
   const early = field1(set, f), crop = G.Estates.cropFor(set, 'plantacao'); if (!early || crop !== 'flax') bad.push(`uma aldeia de doze do Nilo: campo pedido ${early}, a cultura ${crop}`);
   for (const q of facs()) if (q.civ !== 'egipcio' && q.civ !== 'asteca') { const s = capOf(q); if (s && field1(s, q)) bad.push(`${q.name} pede uma plantação numa aldeia de doze`); }
+  // (and a town with no lot left for the fibre sows what it always sowed, instead of asking for a field that has nowhere to go: every lot the
+  // search finds taken by the proof's hand, wells on them — L-2307)
+  { const taken = []; let p; while (taken.length < 400 && (p = G.Estates.fibraSite(set, 'flax', false))) { const w = god(() => V.addBuilding('well', p[0] + 1, p[1] + 1, set.id, true)); if (!w) break; taken.push(w); } set._lin = set._crop = set._fibra = null;
+    const want = G.Estates.fibreWanted(set), c = G.Estates.cropFor(set, 'plantacao'); if (p || want || (CR[c] && CR[c].fibra)) bad.push(`com ${taken.length} beiras tomadas, a cidade ainda quer ${want} e semearia ${c}`); else say.push(`sem beira livre (${taken.length} tomadas), semearia ${c || 'nada'}`);
+    for (const w of taken) if (S.buildings.has(w.id)) god(() => V.removeBuilding(w)); set._lin = set._crop = set._fibra = null; }
   const none = plan(); const b = fibreField(set, 'flax'); set._fibra = null; if (b && field1(set, f)) bad.push('com o linhal de pé, uma aldeia de doze pede outro'); const field = b ? plan() : null; if (b) god(() => V.removeBuilding(b)); give('f:' + f.id, 'algodao', 8); const store = plan();
   if (none) bad.push('sem ovelha, campo nem fibra, o planejador pede um tear'); if (!b) bad.push('nenhuma beira para o linhal'); else if (!field) bad.push('com o linhal de pé, nenhum tear pedido'); if (!store) bad.push('com algodão no armazém, nenhum tear pedido');
-  ok('o22 quem tem fibra ergue o tear: o linhal basta; sem fibra nenhuma, nenhum', !bad.length && !errs(), `${f.name}, ${set.name}: sem nada ${none}, com o linhal ${field}, com algodão no armazém ${store}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
+  ok('o22 quem tem fibra ergue o tear: o linhal basta; sem fibra nenhuma, nenhum', !bad.length && !errs(), `${f.name}, ${set.name}: ${say.join('; ')}; sem nada ${none}, com o linhal ${field}, com algodão no armazém ${store}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
 }
 
 // ================================================================ o23 the fibre's hand past the ceiling

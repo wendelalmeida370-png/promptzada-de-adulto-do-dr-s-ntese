@@ -77,14 +77,13 @@
   G.Village.nameOf = function (type, b) { if (b && b.crop && CR[b.crop] && FIELDS[type]) return CR[b.crop].name; return oldNameOf(type, b); };
   // sampling the land round a town: does this kind grow here?
   function grows(k, set) {
-    if (k === 'flax') return !!Es.fibraSite(set, k, true);
+    if (CR[k].fibra) return !!Es.fibraSite(set, k, true); // (a lot that takes it, not ground of its kind about: a town with no bank or no hot lot free sows what it always sowed — L-2307)
     const S = G.S; const c = CR[k]; let ok = 0, n = 0;
     for (let a = 0; a < 24; a++) {
       const ang = a * 2.39996, r = 3 + (a % 6) * 2.2; const x = Math.floor(set.cx + Math.cos(ang) * r), y = Math.floor(set.cy + Math.sin(ang) * r);
       if (!W.inb(x, y)) continue; const i = y * N + x; if (S.type[i] < T.SAND || S.type[i] === T.RIVER) continue; n++;
       const bio = S.biome ? S.biome[i] : 0;
       if (k === 'grape') { if (bio === 0 || (bio === 5 && (S.moist ? S.moist[i] > 90 : true))) ok++; continue; }
-      if (k === 'cotton') { if (hot(i)) ok++; continue; }
       if (G.Biome && G.Biome.canGrow(c.tree, i)) ok++;
     }
     return n > 0 && ok / n >= 0.3;
@@ -134,9 +133,9 @@
   // (has the town a field of fibre — of this one, or of any?)
   Es.fibreField = function (setId, k) { for (const b of E.byType(setId, 'plantacao')) { const c = CR[b.crop]; if (c && c.fibra && (!k || b.crop === k)) return true; } return false; };
   // where a field of a fibre goes: flat free ground that takes it — the flax's, the bank of a river or a lake; the cotton's, hot ground —,
-  // the nearest to the town (test: is there one for the flax? once a day)
+  // the nearest to the town (test: is there one? asked once a day a fibre)
   Es.fibraSite = function (set, k, test) {
-    const S = G.S; if (test && set._linDay === S.day) return set._lin;
+    const S = G.S; const m = set._lin && set._lin.d === S.day ? set._lin : null; if (test && m && m[k] !== undefined) return m[k];
     let best = null, bs = -1e9; const R = Math.min(20, Math.round((set.radius || 8) + 7)); const cx = Math.floor(set.cx), cy = Math.floor(set.cy);
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
       const x = cx + dx, y = cy + dy; if (x < 3 || y < 3 || x + 4 > N - 3 || y + 4 > N - 3 || !Es.fits(k, x, y)) continue;
@@ -155,7 +154,7 @@
       const sc = -d - trees * 0.4 - sl * 2; if (sc <= bs || !G.Village.siteReached(set, x, y, { w: 3, h: 3 })) continue;
       bs = sc; best = [x, y];
     }
-    if (test) { set._linDay = S.day; set._lin = best; }
+    if (test) (m || (set._lin = { d: S.day }))[k] = best;
     return best;
   };
 
@@ -213,13 +212,16 @@
   function saltCoast(set) { const S = G.S; const i = W.idx(set.cx, set.cy); const bio = S.biome ? S.biome[i] : 0; return bio === 0 || bio === 5 || bio === 6 || bio === 3; }
   const oldPlan = E.plan;
   E.plan = function (set, fac, c, want, pop) {
-    oldPlan(set, fac, c, want, pop);
+    const n0 = want.length; oldPlan(set, fac, c, want, pop);
     const S = G.S; const t = set.tier || 0; const st = fac.stock;
+    // (what one wears before what one sells: the field of the people's fibre, and then the loom that has one of it to weave, right after the
+    // pen — a village of little timber raised its kiln, its mines and its butcher's first, and wore hides twenty years beside a free bank: L-2309)
+    const cedo = k => { const i = want.indexOf(k); if (i >= 0) want.splice(i, 1); want.splice(n0 + (want[n0] === 'curral' ? 1 : 0), 0, k); };
     const n = k => (c[k] || 0); const site = k => !!c.siteTypes[k];
     const fed = st.food >= pop * 2;
     // (the first field of the people's own fibre comes as early as another people's sheep, and a town saving for its climb is not without
     // it, as it is not without its pen: what one wears before what one sells — D-1060)
-    const fibre = t >= 1 && pop >= 12 && fed && !site('plantacao') && Es.fibreWanted(set); if (fibre) want.push('plantacao');
+    const fibre = t >= 1 && pop >= 12 && fed && !site('plantacao') && Es.fibreWanted(set); if (want.includes('tecelagem') && Es.fibreField(set.id)) cedo('tecelagem'); if (fibre) cedo('plantacao');
     // (a town still climbing to city plants only from spare wood, and builds no stone estates)
     const climb = G.City && G.City.saving(set, fac); if (climb && t >= 2 && st.wood < 60) return;
     if (t >= 2 && pop >= 18 && fed && n('pomar') < 1 + Math.floor(pop / 75) && !site('pomar') && Es.cropFor(set, 'pomar')) want.push('pomar');
@@ -463,9 +465,7 @@
           const take = Math.min(p.f, 2);
           // (the fibre: born of the field into the arms, in the ledger; with the hands full the plant keeps it for the next time — D-1060)
           if (c.fibra) {
-            const D = G.Depot, nf = Math.max(1, Math.round(take * c.n * 1.6)); if (D.room('v:' + v.id, c.out, { pack: true }) + 1e-6 < nf) return done(v, b, t, H);
-            const r = D.make('v:' + v.id, c.out, nf, { code: 'colheita', by: v.id, pack: true }); if (!r.ok) return done(v, b, t, H);
-            p.f -= take; E.made(f, c.out, r.n); E.pay(v, c.out, r.n); first(f, b, c); if (G.Urban) G.Urban.noteB(b, 'campo', 1);
+            if (!Es.cutFibre(v, b, t.k)) return done(v, b, t, H);
             G.Vg.emote(v, 'happy', 1); unclaim(b, t.k); H.end(v); G.Vg.setTask(v, { type: 'deliver', pri: 1, kind: 'work' }); return;
           }
           p.f -= take;
@@ -551,6 +551,14 @@
     }
     H.end(v);
   }
+  // the cut of a ripe plant of flax or cotton (the field's hand, and the body's own: js/trabalho.js), in the world's step: born of the field
+  // into the arms by the ledger, as many as the plant gives — or nothing, and the plant keeps it: arms too full, nothing ripe. → how much
+  Es.cutFibre = function (v, b, k) {
+    const c = CR[b.crop], p = c && c.fibra && b.type !== 'ruin' && b.pl && b.pl[k]; if (!p || p.g < 0 || !(p.f >= 1)) return 0;
+    const D = G.Depot, f = G.Fac.ofSet(b.set), take = Math.min(p.f, 2), n = Math.max(1, Math.round(take * c.n * 1.6)); if (!f || D.room('v:' + v.id, c.out) + 1e-6 < n) return 0;
+    const r = D.make('v:' + v.id, c.out, n, { code: 'colheita', by: v.id }); if (!r.ok) return 0;
+    p.f -= take; E.made(f, c.out, r.n); E.pay(v, c.out, r.n); first(f, b, c); if (G.Urban) G.Urban.noteB(b, 'campo', 1); return r.n;
+  };
   // the first harvest of an estate is news
   function first(f, b, c) {
     const fs = f.estFirst || (f.estFirst = {}); const k = c.out + (b.crop || ''); if (fs[k]) return; fs[k] = G.S.day;

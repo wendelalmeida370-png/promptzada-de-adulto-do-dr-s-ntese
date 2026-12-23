@@ -119,6 +119,13 @@
     // where two measure the same, E.FIBRAS. No chance in it, and nobody's people asked: what lies there decides)
     pick(b, f) { let best = null, bn = 0; for (const p of ['tecido', 'tecido.linho', 'tecido.algodao']) { const k = O.DEFS.tecelagem.rx[p].in; const n = D.free('f:' + f.id, k) + D.free('b:' + b.id, k); if (n >= 12 - EPS && n > bn + EPS) { best = p; bn = n; } } return best; },
   });
+  // (the batches of flax and of cotton this loom has work for: the whole ones in the store and on its shelf, and the one under way with its
+  // fibre at hand — the hands the town asks for it, economy.js; the wool's are asked as they always were)
+  O.teares = function (b, f) {
+    let n = 0; const RX = O.DEFS.tecelagem.rx; for (const p of ['tecido.linho', 'tecido.algodao']) { const k = RX[p].in; n += Math.floor((D.free('f:' + f.id, k) + D.free('b:' + b.id, k) + EPS) / RX[p].st[0].n); }
+    for (const op of O.batches(b)) { const R = rxOf(op), s = stageOf(op); if (R && s && R.in !== 'la' && (s.kind !== 'busca' || D.free('f:' + f.id, R.in) >= 1 || D.free('b:' + b.id, R.in, op.id) >= 1)) n++; }
+    return n;
+  };
   // (the forge works the metal the people has — 20h, D-441: the iron of the iron ore, with the art of the iron and more of the
   // people's wood in the fire; the bronze of the copper, with the art of the bronze and the tin the smith puts into the crucible
   // from the store (a stage of its own, 'liga': one of tin to a batch); what it makes is of that metal — the parts of the store's
