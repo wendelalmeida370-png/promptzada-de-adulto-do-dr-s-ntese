@@ -53,8 +53,8 @@
   const coroa = (K, y, h, s, q) => { K.linha('toro', Object.assign({ y: y - h - 0.12, perfil: TORO(0.13, s * 0.36) }, q)); K.linha('gola', Object.assign({ y: y - h, perfil: GOLA(h, s) }, q)); };
   // the plan's furniture of state in the people's own shapes
   const PECAS = { trono: 'trono', 'trono-estado': 'trono', estatua: 'estatua', 'braseiro-estado': 'braseiro', lampadario: 'lampadario', 'banco-corte': 'banco-corte', 'mesa-conselho': 'mesa-conselho', 'cadeira-alta': 'cadeira-alta' };
-  const AJUSTA = { 'banco-corte': 1, 'mesa-conselho': 1 };
-  const pecas = (S, K) => { for (const it of S.itens) if (PECAS[it.kind]) K.item(it, PECAS[it.kind], { ajusta: !!AJUSTA[it.kind] }); };
+  const AJUSTA = { 'banco-corte': 1, 'mesa-conselho': 1 }, CLAREIA = { 'mesa-conselho': [1.7, 1.7, 1.75], 'cadeira-alta': [1.5, 1.5, 1.5] }; // (the dark wood of the council's, a paler oil)
+  const pecas = (S, K) => { for (const it of S.itens) if (PECAS[it.kind]) K.item(it, PECAS[it.kind], { ajusta: !!AJUSTA[it.kind], cor: CLAREIA[it.kind] }); };
   // the dais of alabaster on the plan's own steps, a frieze of lotus on each riser
   function estrado(S, K) {
     const e = S.itens.find(q => q.kind === 'estrado-trono'); if (!e) return null; const n = 3, h = e.h / n, p = 0.3, x0 = e.x - e.w / 2, x1 = e.x + e.w / 2, z0 = e.z - e.d / 2, z1 = e.z + e.d / 2; K.toma(e);

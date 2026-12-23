@@ -461,15 +461,17 @@ void main() {
   // (a room's work begun: its recipe run — S told, K given —, nothing made yet)
   Sa.comeca = function (b, p, m, o) { const S = Sa.sala(b, p, m), ob = Sa.obra(S.povo, S, o); Sa.receita(S.povo, m.fn)(S, ob.K); for (const f of Sa.DEPOIS) f(S, ob.K, ob); return ob; };
   const VIDA = new Map(); // (the insides with noble rooms, by the building: for who waits to look)
+  const tenta = f => { let ok = false; G.tryRun('Sala3D', () => { f(); ok = true; }); return ok; };
   Sa.make = function (o) {
     VIDA.set(o.b.id, o);
     const sig = Sa.sigOf(o.b); let bom = false; const luz = { sombra: (q, cast) => { if (o.shade) o.shade(q); q.castShadow = cast; }, lod: Math.max(0, o.lod) };
     if (devePortas(o, sig)) { G.tryRun('Sala3D', () => { fazPortas(o, sig, luz); bom = true; }); if (!bom) { larga(o.folhasN); o.folhasN = null; o.folhasErro = sig; } return; } // (the leaves first: they are light, and the first thing the eye meets)
     G.tryRun('Sala3D', () => {
       if (!o.salaN || o.salaN.sig !== sig) { larga(o.salaN); o.salaN = null; const s = { sig, obras: [], toma: new Set(), grp: new (TR().Group)(), inteira: false, k: 0 }; s.grp.name = 'salas'; s.grp.matrixAutoUpdate = false; o.salaN = s;
-        for (const m of Sa.rooms(o.b, o.p)) s.obras.push(Sa.comeca(o.b, o.p, m, luz)); }
-      const s = o.salaN; while (s.k < s.obras.length) { const ob = s.obras[s.k]; if (!ob.anda(Sa.FATIA)) { bom = true; return; } for (const id of ob.toma) s.toma.add(id); if (ob.fachos) ob.ar = fazAr(ob, ob.fachos); s.grp.add(ob.grp); s.k++; if (s.k < s.obras.length) { bom = true; return; } }
-      s.inteira = true; o.itemsDue = true; bom = true; });
+        // (a recipe that breaks leaves its own room as it was, and only it: one of them had undressed the whole palace — L-2608)
+        for (const m of Sa.rooms(o.b, o.p)) tenta(() => s.obras.push(Sa.comeca(o.b, o.p, m, luz))); }
+      const s = o.salaN; while (s.k < s.obras.length) { const ob = s.obras[s.k]; let fim = false; if (!tenta(() => { fim = ob.anda(Sa.FATIA); })) { ob.larga(); s.obras.splice(s.k, 1); continue; } if (!fim) { bom = true; return; } for (const id of ob.toma) s.toma.add(id); if (ob.fachos) ob.ar = fazAr(ob, ob.fachos); s.grp.add(ob.grp); s.k++; if (s.k < s.obras.length) { bom = true; return; } }
+      if (!s.obras.length) return; s.inteira = true; o.itemsDue = true; bom = true; });
     if (!bom) { larga(o.salaN); o.salaN = null; o.salaErro = sig; } // (counted by tryRun; the inside as before, not tried again until something changes)
   };
   // (the furniture has just been made without what the new rooms draw: the new ones in, the old ones out)

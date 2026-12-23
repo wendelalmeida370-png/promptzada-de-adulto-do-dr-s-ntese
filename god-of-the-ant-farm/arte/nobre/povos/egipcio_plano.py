@@ -18,11 +18,12 @@ import skia
 from scipy import ndimage as nd
 import motivos as mo
 from afresco import marmore, veios, Mural
-from pacote import Pacote, _uri
+from pacote import Pacote
+from oficina import Oficina
 from PIL import Image
 from cores import EGIPCIO as C
 
-DIR = os.environ.get('NOBRE_RASCUNHO') or os.path.join(tempfile.gettempdir(), 'nobre-egipcio')
+of = Oficina('egipcio'); DIR = of.dir                 # (the bench all the peoples share: made, checked, weighed, written — D-1216)
 MEIO = '--meio' in sys.argv
 AZUL, GESSO, VERM, OURO, TURQ, OCRE, VERDE, PRETO, CALC, ALAB = (C[k] for k in ('azul', 'gesso', 'vermelho', 'ouro', 'turquesa', 'ocre', 'verde', 'preto', 'calcario', 'alabastro'))
 FOLHA_OURO, OURO_ASP = '#f0c674', .33                                # (leaf as the material reads it: see js/nobre3d.js, the precious)
@@ -105,6 +106,8 @@ class Tela:
         om = g(self.omb); t = np.clip(d / om, 0, 1); s = np.sqrt(np.maximum(1 - (1 - t) ** 2, 0)); F.z = nz + g(self.red) * s
         if afunda: F.z -= np.where(ids > 0, afunda, 0)
         F.ids = ids; F.z = borra(F.z, luva * .30 * F.px, F.em_x, F.em_y); F.z -= borra(L, .4, F.em_x, F.em_y) * corte; F.r = borra(g(self.asp), .6, F.em_x, F.em_y); F.m = g(self.met)
+        # (the gold is metal only where its leaf is still what the eye meets: an ink line, a jewel painted over it is paint)
+        k = np.clip(1.25 - np.abs(F.c - lin(hexa(FOLHA_OURO))).max(-1) / .22, 0, 1); F.r = np.where(F.m > 0, F.r * k + self.asp[0] * (1 - k), F.r); F.m = F.m * k
         # the painter's hand: each shape a breath lighter or darker than its neighbour, the brush in it, the grain of the plaster under it
         wx, wy = F.em_x, F.em_y; h, w_ = F.H, F.W; up = lambda A: np.repeat(np.repeat(A, F.ss, 0), F.ss, 1); nu = up(ruido(h, w_, .25 * F.W / F.w, F.seed + 5, 4)); fi = up(ruido(h, w_, .012 * F.W / F.w, F.seed + 6, 3)); k = 1 + g(self.tom) + nu * vario * 1.6 + fi * grao * 1.8; pig = F.m < .5; F.c *= np.where(pig, k, 1 + nu * .08)[..., None]
         F.r = np.where(pig, F.r + nu * .06, F.r + nu * .05 + fi * .04); F.z += up(ruido(h, w_, .16 * F.W / F.w, F.seed + 7, 4)) * mao * 2 + fi * mao * .5; F.c = np.clip(F.c, 0, .80); return F
@@ -970,26 +973,13 @@ def tanque(P):
 
 
 FAZ = dict(pantano=pantano, baixas=baixas, falcao=falcao, estrelas=estrelas, altas=altas, procissao=procissao, passadeira=passadeira, tanque=tanque, espirais=espirais, abutre=abutre, alabastro=alabastro, reboco=reboco, ondas=ondas)
-GUARDA = dict(pantano=dict(heroi=1, a=(67, 1), n=(38, 1), o=(26, 1)), falcao=dict(heroi=1, a=(70, 1), n=(42, 1), o=(26, 1)), baixas=dict(a=(72, 1), n=(44, 1), o=(28, 1)), altas=dict(a=(72, 1), n=(44, 1), o=(34, 1)), procissao=dict(a=(78, 1), n=(44, 1), o=(34, 1)), estrelas=dict(a=(70, 1), n=(46, 1), o=(20, 1)), passadeira=dict(a=(52, 1), n=(36, 1.4), o=(28, 1.4)), tanque=dict(a=(70, 1), n=(36, 1.4), o=(30, 1.4)), espirais=dict(a=(58, 1), n=(38, 1), o=(20, 1)), abutre=dict(a=(70, 1), n=(42, 1), o=(32, 1)), alabastro=dict(a=(72, 1), n=(34, 1.8), o=(28, 1.8)), reboco=dict(a=(84, 1), n=(74, 1), o=(40, 1.8)), ondas=dict(a=(68, 1), n=(42, 1), o=(28, 1)))
-
-
-def guarda(P, nome):
-    """One picture and its names into the pack, from what was kept in DIR."""
-    z = np.load(os.path.join(DIR, nome + '.npz')); k = GUARDA[nome]; s = k.get('set', nome); h, w = z['a'].shape[:2]; fig_ = dict(a=z['a'], n=np.uint8(np.round((z['n'].astype(np.float32) / 127 * .5 + .5) * 255)), o=z['o']); t = dict(w=w, h=h)
-    for c, im in fig_.items():
-        q, fino = k[c]; im = Image.fromarray(im); im = im if fino == 1 else im.resize((int(w / fino), int(h / fino)), Image.LANCZOS).resize((w, h), Image.BICUBIC); t[c] = _uri(im, 'webp', q)
-    if k.get('heroi'): t['heroi'] = 1
-    P.d['tex'][s] = t; print('%-13s %4d x %-4d  cor %4.0f  relevo %4.0f  orm %4.0f KB' % (s, w, h, *(len(t[c]) * .75 / 1024 for c in 'ano')))
-    for tipo, d in json.load(open(os.path.join(DIR, nome + '.json'))).items(): P.d[tipo].update(d)
+# (how each picture is kept: colour, relief, ORM — the quality, and how many times its fine grain is thinned first)
+w = lambda q, *f: ('webp', q, *f)
+GUARDA = dict(pantano=dict(heroi=1, a=w(67), n=w(38), o=w(26)), falcao=dict(heroi=1, a=w(70), n=w(42), o=w(26)), baixas=dict(a=w(72), n=w(44), o=w(28)), altas=dict(a=w(72), n=w(44), o=w(34)), procissao=dict(a=w(78), n=w(44), o=w(34)), estrelas=dict(a=w(70), n=w(46), o=w(20)), passadeira=dict(a=w(52), n=w(36, 1.4), o=w(28, 1.4)), tanque=dict(a=w(70), n=w(36, 1.4), o=w(30, 1.4)), espirais=dict(a=w(58), n=w(38), o=w(20)), abutre=dict(a=w(70), n=w(42), o=w(32)), alabastro=dict(a=w(72), n=w(34, 1.8), o=w(28, 1.8)), reboco=dict(a=w(84), n=w(74), o=w(40, 1.8)), ondas=dict(a=w(68), n=w(42), o=w(28)))
 
 
 if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]; os.makedirs(DIR, exist_ok=True); leva = '--grava' in sys.argv or '--pesa' in sys.argv; suf = '-meio' if MEIO else ''
-    for nome in args or ([k for k in FAZ if not os.path.exists(os.path.join(DIR, k + '.json'))] if leva else FAZ):
-        t = time.time(); P = Pacote('egipcio'); a = FAZ[nome](P); ver(a, os.path.join(DIR, nome + suf + '.png'))
-        if not MEIO: np.savez(os.path.join(DIR, nome + '.npz'), a=np.uint8(np.clip(a[0], 0, 1) * 255 + .5), n=np.int8(np.round(a[1] * 127)), o=np.uint8(np.clip(a[2], 0, 1) * 255 + .5)); json.dump({k: P.d[k] for k in ('trims', 'tiles', 'murais')}, open(os.path.join(DIR, nome + '.json'), 'w'))
-        print('%s: %s, %.1f s' % (nome, a[0].shape, time.time() - t), flush=True)
-    if leva:
-        P = Pacote('egipcio')
-        for nome in FAZ: guarda(P, nome)
-        P.grava(sufixo='-2', pasta=None if '--grava' in sys.argv else DIR)
+    if MEIO:                                            # (a quick look at half the size: nothing kept)
+        os.makedirs(DIR, exist_ok=True)
+        for nome in [a for a in sys.argv[1:] if not a.startswith('--')] or FAZ: t = time.time(); a = FAZ[nome](Pacote('egipcio')); ver(a, os.path.join(DIR, nome + '-meio.png')); print('%s: %s, %.1f s' % (nome, a[0].shape, time.time() - t), flush=True)
+    else: of.banca(FAZ, GUARDA, '-2')

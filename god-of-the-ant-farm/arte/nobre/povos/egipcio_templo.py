@@ -173,7 +173,7 @@ def sol():
 
 # ------------------------------ the needle of rose granite, its point gilt: 8 m on its base of .9 ------------------------------
 def obelisco():
-    hs, hp, hb, w0, w1 = 6.85, .60, .55, .70, .50; F = Folha(w0, hs + hp, 140, 3, em_x=False, W=164, H=1020, seed=5, cor='#8f4f3e', asp=.50); g = ruido(F.ny, F.nx, .016 * F.px, 3, 2); g2 = ruido(F.ny, F.nx, .010 * F.px, 9, 2); n = ruido(F.ny, F.nx, .5 * F.px, 4, 4); F.c *= (1 + n * .14)[..., None]
+    hs, hp, hb, w0, w1 = 6.85, .60, .55, .70, .50; F = Folha(w0, hs + hp, 140, 3, em_x=False, W=164, H=1020, seed=5, cor='#b9826f', asp=.50); g = ruido(F.ny, F.nx, .016 * F.px, 3, 2); g2 = ruido(F.ny, F.nx, .010 * F.px, 9, 2); n = ruido(F.ny, F.nx, .5 * F.px, 4, 4); F.c *= (1 + n * .14)[..., None]
     F.pinta(np.clip(g * 3 - .9, 0, 1), '#c08e78', .55); F.pinta(np.clip(g2 * 3 - 1.1, 0, 1), '#3a2a28', .65); b = F.mascara(lambda c, p: [mo.ret(c, p, x, .35, x + .016, hs - .12) for x in (.060, w0 - .076)] + [mo.ret(c, p, .06, y, w0 - .06, y + .016) for y in (.35, hs - .136)]); F.cava(b, .008, 'redondo', .006); F.pinta(b, '#d9a441', .8)
     m = np.zeros_like(F.z); r = np.random.default_rng(21); ant = -1; y = hs - .25
     while y > .95:  # (one column of great signs, a pair now and then)

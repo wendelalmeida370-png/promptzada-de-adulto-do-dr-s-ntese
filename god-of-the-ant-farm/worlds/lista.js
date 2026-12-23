@@ -1,6 +1,25 @@
 'use strict';
 // os mundos prontos que vêm com o jogo: o que cada um é, sem o seu peso (escrito por qa/prontos.js — não editar à mão)
 G.Ready.list({
+ "vitrine": {
+  "day": 5,
+  "pop": 259,
+  "peoples": 6,
+  "towns": 6,
+  "N": 128,
+  "map": "continente",
+  "seed": 132,
+  "city": {
+   "name": "Mênfis",
+   "tier": 3,
+   "pop": 47
+  },
+  "wars": 0,
+  "ww": null,
+  "world": "Zandun",
+  "bytes": 1339294,
+  "exposicao": 1
+ },
  "cidade": {
   "day": 15,
   "pop": 142,
