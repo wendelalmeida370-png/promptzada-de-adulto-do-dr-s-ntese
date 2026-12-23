@@ -15,10 +15,10 @@
   };
   // the levels: pix the inner picture's size (million points), N and C the sea's sum, rings and the angle of a sector, the panorama, the drops…
   X.NIVEIS = [
-    { pix: .20, N: 64, C: 3, aneis: 130, setor: .9, panW: 1024, panH: 320, passos: 22, luzes: 3, esp: 128, gotas: 500, borrifo: 200, jato: 300, aa: 0, brilho: 3, fino: 0, periodo: 9 },
-    { pix: .42, N: 128, C: 3, aneis: 170, setor: .7, panW: 1536, panH: 512, passos: 28, luzes: 4, esp: 256, gotas: 1500, borrifo: 420, jato: 600, aa: 4, brilho: 4, fino: 0, periodo: 8 },
-    { pix: .80, N: 128, C: 3, aneis: 230, setor: .5, panW: 1536, panH: 512, passos: 36, luzes: 4, esp: 256, gotas: 2400, borrifo: 800, jato: 1100, aa: 4, brilho: 4, fino: 1, periodo: 7 },
-    { pix: 1.7, N: 128, C: 4, aneis: 300, setor: .4, panW: 2304, panH: 768, passos: 40, luzes: 5, esp: 256, gotas: 5000, borrifo: 1800, jato: 4000, aa: 4, brilho: 5, fino: 1, periodo: 7 },
+    { pix: .20, N: 64, C: 3, aneis: 130, setor: .9, panW: 1024, panH: 320, passos: 22, luzes: 3, esp: 128, gotas: 900, borrifo: 200, jato: 300, aa: 0, brilho: 3, fino: 0, periodo: 9 },
+    { pix: .42, N: 128, C: 3, aneis: 170, setor: .7, panW: 1536, panH: 512, passos: 28, luzes: 4, esp: 256, gotas: 2600, borrifo: 420, jato: 600, aa: 4, brilho: 4, fino: 0, periodo: 8 },
+    { pix: .80, N: 128, C: 3, aneis: 230, setor: .5, panW: 1536, panH: 512, passos: 36, luzes: 4, esp: 256, gotas: 4200, borrifo: 800, jato: 1100, aa: 4, brilho: 4, fino: 1, periodo: 7 },
+    { pix: 1.7, N: 128, C: 4, aneis: 300, setor: .4, panW: 2304, panH: 768, passos: 40, luzes: 5, esp: 256, gotas: 6500, borrifo: 1800, jato: 4000, aa: 4, brilho: 5, fino: 1, periodo: 7 },
     { pix: 3.4, N: 256, C: 4, aneis: 400, setor: .3, panW: 3072, panH: 1024, passos: 48, luzes: 6, esp: 512, gotas: 9000, borrifo: 3200, jato: 4000, aa: 4, brilho: 5, fino: 1, periodo: 7 },
   ];
   X.NIVEIS.forEach((n, i) => { n.lado = i < 2 ? 32 : 64; });

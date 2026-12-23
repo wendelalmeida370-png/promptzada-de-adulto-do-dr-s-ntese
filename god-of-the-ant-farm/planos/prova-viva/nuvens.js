@@ -23,7 +23,7 @@ vec3 dirPan(vec2 u) { float a = 2.0 * atan(0.5 * tan((u.x - 0.5) * 3.1415926)), 
 `;
   const DENS = `
 uniform sampler3D rui; uniform sampler2D cobre; uniform vec4 nv, torre, cortina, vao; uniform vec3 deriva; uniform float bigorna; uniform vec4 bolha[12];
-float remapa(float v, float a, float b) { return (v - a) / (b - a); }
+float remapa(float v, float a, float b) { return (v - a) / max(b - a, 1e-3); }
 float topoN() { return max(nv.z, torre.w); }
 // the cloud at a point (metres, y up); fino: looked at closely
 float densidade(vec3 p, bool fino) {

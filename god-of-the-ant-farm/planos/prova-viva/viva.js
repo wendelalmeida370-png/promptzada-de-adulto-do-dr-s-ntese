@@ -31,7 +31,7 @@
     // ---- the level ----
     async sobe(k, ja) { // to level k: what is seen last changes first, one thing a frame
       if (k === this.nivel || this.mudando || k < 0 || k >= X.NIVEIS.length) return; this.mudando = true; const a = X.NIVEIS[this.nivel], n = X.NIVEIS[k], c = this.cena; if (a.C !== n.C || a.fino !== n.fino) { const p = c.par(n); for (const [o, m] of [[c.mar, p.mar], [c.navio, p.navio]]) { const v = o.o.material; o.o.material = m; const e = this.compila(o.s, c.cam); o.o.material = v; await e; } if (this.falhou()) { this.mudando = false; this.ruins[k] = 1; return; } }
-      this.nivel = k; const f = [() => c.quantos(n), () => { this.ceu.periodo = n.periodo; this.ceu.tamEsp(n.esp); }, () => c.malha(n), () => { if (a.N !== n.N || a.C !== n.C) { this.mar = new X.Mar(this.r, n.N, n.C, this.ondas, this.mar); this.semMar = true; } c.usa(n); }, () => this.mede(), () => { this.mudando = false; this.espera = this.relogio + 1.5; }]; if (k < a) f.reverse(); if (ja) { for (const g of f) g(); } else this.fila.push(...f);
+      this.nivel = k; const f = [() => c.quantos(n), () => { this.ceu.periodo = n.periodo; this.ceu.tamEsp(n.esp); }, () => c.malha(n), () => { if (a.N !== n.N || a.C !== n.C) { this.mar = new X.Mar(this.r, n.N, n.C, this.ondas, this.mar); this.semMar = true; } c.usa(n); }, () => this.mede(), () => { this.mudando = false; this.espera = this.relogio + 1.5; }]; if (ja) { for (const g of f) g(); } else this.fila.push(...f);
     }
     julga(ms) { // the page measures itself: down at once, up only after a calm while
       if (this.preso || this.mudando || !(ms < 1000)) return; this.relogio += ms / 1000; this.media = this.media ? this.media * .94 + ms * .06 : ms; if (this.relogio < (this.espera || 1)) { this.lento = 0; return; }
