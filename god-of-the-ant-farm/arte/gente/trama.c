@@ -56,3 +56,4 @@ void trama_alisa(const F *nn, F k) {
 }
 void trama_troca(F *v, long poe_) { if (poe_) memcpy(V, v, NV * 12); else memcpy(v, V, NV * 12); }
 void trama_da(int *t) { memcpy(t, T, NT * 12); for (long i = 0; i < NV; i++) free(R[i].f); free(R); free(V); free(L); free(T); }
+void trama_ve(int *t) { memcpy(t, T, NT * 12); }

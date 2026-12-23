@@ -1,6 +1,6 @@
 # medidas: a head measured as an anthropometrist would, on the solid itself (without hair): every landmark found on the skin, never read from
 # the numbers that made it — but these four, which are: the pupils' distance, the globe's radius, the iris, and the red of the lips, whose
-# border is a line drawn. The neck's lean is taken where it is bare (125 to 152 mm under the eyes). The means of the adult are the contract's; he is then aged.
+# border is a line drawn. The neck's lean is taken where it is bare (125 to 152 mm under the eyes). The angle under the chin: between the floor of the jaw and the throat above the pit. The means of the adult are the contract's; he is then aged.
 #   python arte/gente/medidas.py            the table: wanted, measured, how far
 import math, sys
 import numpy as np
@@ -28,7 +28,7 @@ def mede(C):
         i = (y > -2) & (y < 14); raiz = y[i][np.argmin(perfil[i])]; mm['raiz do nariz ao queixo'] = raiz - base
         nx = [ate((0, q, 0), (120, q, 0))[0] - ate((0, q, 0), (-120, q, 0))[0] for q in (-125, -135, -145)]; mm['pescoço'] = min(nx)
         meio = [(ate((0, q, -20), (0, q, 100))[2] + ate((0, q, -20), (0, q, -150))[2]) / 2 for q in (-125, -152)]; mm['pescoço: inclinação (graus)'] = math.degrees(math.atan2(meio[0] - meio[1], 27))  # (the bare neck: the collar begins under it)
-        a = ate((0, -100, 72), (0, -150, 72)); b = ate((0, -100, 58), (0, -160, 58)); f1, f2 = ate((0, -150, 0), (0, -150, 90)), ate((0, -180, 0), (0, -180, 90)); u, v = a - b, f2 - f1; mm['ângulo sob o queixo (graus)'] = math.degrees(math.acos(np.clip(u @ v / np.linalg.norm(u) / np.linalg.norm(v), -1, 1)))
+        a = ate((0, -100, 72), (0, -150, 72)); b = ate((0, -100, 58), (0, -160, 58)); f1, f2 = ate((0, -130, 0), (0, -130, 90)), ate((0, -158, 0), (0, -158, 90)); u, v = a - b, f2 - f1; mm['ângulo sob o queixo (graus)'] = math.degrees(math.acos(np.clip(u @ v / np.linalg.norm(u) / np.linalg.norm(v), -1, 1)))
     # the eyes: what is globe and what is lid, seen from before
     X, Y = np.meshgrid(np.arange(6, 58, .25), np.arange(-14, 14, .25)); q = C.frente(np.stack([X.ravel(), Y.ravel()], 1)); m = C.campo(q - [0, 0, .25])[1].reshape(X.shape) == 1; cols = np.flatnonzero(m.any(0)); mm['cantos de dentro'] = 2 * X[0, cols[0]]; mm['fenda: comprimento'] = X[0, cols[-1]] - X[0, cols[0]]; mm['fenda: altura'] = m.sum(0).max() * .25; mm['pupila a pupila'] = 2 * P['olho_x']; mm['raio do globo'] = P['olho_r']; mm['íris'] = 2 * P['iris_r']
     yb = np.arange(6, 30, .5); mm['sobrancelha à frente da córnea'] = C.frente(np.stack([0 * yb + P['olho_x'], yb], 1))[:, 2].max() - P['olho_z'] - P['olho_r']

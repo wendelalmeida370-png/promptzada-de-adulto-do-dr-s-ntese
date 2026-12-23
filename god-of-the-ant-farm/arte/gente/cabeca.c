@@ -249,11 +249,11 @@ static F pano(F x, F y, F z, F *por_dentro) {
   F gx = x - 2, E = elip(gx, mn(y - P(gola_y) + .05f * gx, 0), z - P(gola_z), P(gola_l), P(gola_a), P(gola_f)), frente = sst(-62, -14, z), xs = P(prega_xs), ys = P(prega_ys), w = (x - P(prega_x)) / xs, q = (ys - y) / mx(1 - w * w, .12f), abre = cl(1 - w * w, 0, 1), f = 0, lento = grao(.021f * x + 5, .017f * y, .02f * z);
   /* in front: the same line through both shoulders for each fold, none like its neighbour; one of them breaks and hooks */
   { F kx = (x - P(quebra_x)) / 15; q += P(prega_ladeira) * w + 5.f * lento + P(quebra) * expf(-kx * kx) * sst(46, 74, q) * sst(150, 110, q); }
-  f += tb(T_prega_frente, q) * frente * powf(sst(.10f, .92f, abre), .8f) * sst(2, 26, E);
+  f += tb(T_prega_frente, q) * frente * powf(sst(.14f + .0026f * cl(q, 0, 170), .96f, abre), .8f) * sst(2, 26, E);
   /* behind: fewer and flatter */
   f += .5f * tb(T_prega_costas, q * .8f + 14) * (1 - frente) * sst(.2f, .9f, abre) * sst(0, 24, E);
   /* over the arm: they leave the point of the shoulder like the ribs of a fan */
-  { F a = atan2f(z + 38, mx(P(ombro_y) + 40 - y, 0) + 14 + .35f * mx(X - 100, 0)), r = len3(X - 104, y - P(ombro_y) - 38, z + 38); f += tb(T_prega_braco, a + (x > 0 ? .13f : -.09f) + .10f * lento) * sst(88, 126, X) * sst(14, 52, r); }
+  { F a = atan2f(z + 38, mx(P(ombro_y) + 40 - y, 0) + 14 + .35f * mx(X - 100, 0)), r = len3(X - 104, y - P(ombro_y) - 38, z + 38); f += tb(T_prega_braco, a + (x > 0 ? .13f : -.09f) + .10f * lento) * sst(70, 118, X) * sst(8, 60, r); }
   F hem = 1.9f * expf(-(E - 3.8f) * (E - 3.8f) / 8.f) - 1.0f * expf(-(E - 9.2f) * (E - 9.2f) / 5.f);
   F d = p - P(pano_e) - f - hem; return smax(d, -E, 2.4f);
 }
