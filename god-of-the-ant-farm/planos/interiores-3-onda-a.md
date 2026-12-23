@@ -155,10 +155,56 @@ Depois das fundações (que vão até a regra 559, a D-1069, o L-2309 e o T-2209
 - **A8:** `ONLY=m1,m3,m4,m6,m9 node qa/movimento.js`, `ONLY=o1,o4,o8,o10 node qa/olho-dentro.js`, `qa/interacao.js` (`ONLY=n1,n4`),
   `qa/acoes.js`, e no navegador a tela pelo corpo no palácio.
 
-## 8. O que o supervisor decide antes de abrir (as decisões em aberto da ficha)
+## 8. O que está decidido (o supervisor, 23/12/2026 — D-1199)
 
-- Juntar a sala do conselho ao aposento do outro lado do trono (recomendado na ficha, para a mesa de 16 a 20).
-- O palácio «antigo» de 12 m: fica como está, ou a cidade o refaz no degrau novo.
-- Quanto cresce o salão do trono por degrau; os dois banquetes do grande palácio.
-- As camas do pessoal valem para a casa rica, ou o quarto do criado espera a condição do servo.
-- O colossal, que nunca aparece nos mundos prontos: provado num mundo de teste.
+- **O salão do trono e a sala do conselho do palácio de 24 m ficam como a vitrine os fez** (o lugar, o tamanho, a altura, as peças): são
+  a cara do jogo, já fotografada e filmada. A mesa de 16 a 20 é a do grande palácio, que já tem a sala larga.
+- **A forma de fora e as faces do pátio ficam** nos três palácios: as portas para o pátio, as janelas e as colunas não mudam de lugar (a
+  fachada nobre as desenha). Muda só o que se divide por dentro.
+- **O quarto da família ao lado do trono muda de andar.** Hoje é um quarto de 3,5 m por 9,4 com 9,4 de altura; vira, embaixo, o gabinete
+  e o tesouro, e, em cima, a câmara de quem governa.
+- **O palácio antigo de 12 m** (só os que já estão de pé) fica como está; a cidade o amplia pelo caminho de sempre.
+- **O salão do trono não cresce por degrau nesta onda**: os maiores ganham salas, não vazio. O colossal prova-se num mundo de teste
+  (`GRANDES=1` no `qa/visual/palco.js`).
+- **As camas do pessoal são só das sedes**: na casa rica, o quarto do criado existe, com a cama feita, e espera a condição do servo.
+- **O arquivo mora no gabinete** (as estantes na parede), a copa mora na cozinha, o oratório no quarto grande: um cômodo pequeno a mais
+  vale menos que um cômodo cheio de vida.
+- **Banquete armado e desarmado:** no nórdico (e no paço de todos) o salão é o mesmo do trono; a planta diz onde as mesas de cavalete
+  ficam **quando há festa** (`plan.festa`), e quem as arma é a causa do mundo (a A6 e a A3); fora da festa, encostadas na parede.
+
+## 9. A planta dos três palácios, sala por sala
+
+No quadro da forma: o salão do trono é a ala do **fundo**; as alas da **esquerda** e da **direita** abraçam o pátio; a rua é a **frente**.
+
+**O palácio (24 m), em baixo:** o fundo — o gabinete (3,5 × 4,4, com a porta do salão), atrás dele o tesouro (3,5 × 4,8, **a única porta é
+a do gabinete**, trancada), o trono, o conselho (igual); a esquerda (a ala do gabinete) — a cozinha (4,0 × 3,9) e a guarda (4,0 × 5,9:
+o armeiro, os catres de turno, o banco); a direita — **o banquete, a ala inteira** (4,0 × 9,9, uma porta de honra e uma de serviço).
+**Em cima:** a esquerda, a sala da família (a mesa, o braseiro, onde a escada chega) e o quarto dos filhos; dela se passa à **câmara de
+quem governa** (3,5 × 9,4 × 4,6, sobre o gabinete e o tesouro); a direita, a ala do serviço (os catres de quem trabalha ali, um armário,
+um banco) e o quarto dos hóspedes. Tantos lugares de dormir para a família quantos os `aposentos` do tipo, e de 6 a 8 do pessoal.
+
+**O grande palácio (32 m):** a audiência, o trono e o conselho iguais; a esquerda embaixo, a cozinha e **o banquete de duas salas juntas**
+(5,0 × 11,8); a direita embaixo, o gabinete com o arquivo, o tesouro pequeno trancado por dentro dele, a guarda; em cima, a família de um
+lado (a sala, os filhos, a câmara) e, do outro, o serviço e dois quartos de hóspedes. **O colossal (40 m):** o mesmo, com a ala da frente
+que ele já tem (o tesouro dela fica: lá é o tesouro grande).
+
+**O nórdico** tem um andar só e o salão aberto: a cozinha; a ala da família (as camas fechadas) onde hoje é o aposento; o conselho; no
+lugar do escritório, o tesouro com o gabinete na frente dele; de uma guarda, a guarda; da outra, a ala do serviço. O banquete é o salão.
+
+**O caminho de quem serve:** da cozinha ao banquete pela galeria do pátio, nunca pelo salão do trono. **As portas guardadas:** o portão (já
+há), o salão, o conselho, o tesouro, a escada da família — cada uma com a marca do posto (`papel: 'guarda'`).
+
+**O banquete de cada povo** (as peças do §4; o recheio é da A3, a cara é da receita):
+
+| Povo | A sala |
+|---|---|
+| romano | dois triclínios em linha: três leitos em U em volta de cada mesa baixa, o leito do meio é o de honra; o aparador das taças; o canto dos músicos |
+| grego | os leitos encostados nas paredes, em toda a volta, sobre a faixa mais alta do chão; a porta fora do meio; no centro livre, a cratera do vinho no seu suporte e o mosaico |
+| egípcio | as cadeiras de pés de leão em duas fileiras frente a frente, cada par com a sua mesinha; os jarros de pé na ponta; a harpa |
+| asteca | as esteiras em volta, cada prato no seu braseirinho; o assento de quem governa no fundo, com a mesa baixa e o biombo ao lado |
+| nórdico | o salão: as mesas de cavalete e os bancos dos dois lados do fogo comprido (`plan.festa`) |
+| clássico | as mesas baixas com os tamboretes, em volta de um braseiro; **a parede das taças** (as prateleiras com as taças às centenas, como em Pilos) |
+
+**O tesouro:** a arca de ferro ou os cofres do povo contra a parede do fundo, as prateleiras dos lados (o que o povo guarda de valor), um
+caminho livre no meio, o posto do guarda do lado de fora. **O gabinete:** a mesa de quem governa com o selo, a cadeira alta de costas
+para a parede do tesouro, a mesa do mapa (é uma mesa de mapa como a do conselho: `G.Mapa3D` a veste), as estantes do arquivo.
