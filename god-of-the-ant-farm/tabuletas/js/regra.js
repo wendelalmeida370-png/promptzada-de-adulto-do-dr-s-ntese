@@ -123,206 +123,208 @@
   };
 
   // ------------------------------ o virar ------------------------------
-  // s: o estado (muda); e: [a escolha de cada lado]; F: a fita, ou null quando só a conta interessa. Devolve { f: [a, b], vence: 0 | 1 | -1, pontos }
-  const resolve = (s, e, F) => {
-    const L = s.lados, of = daVez(s), A = [null, null]; const base = noAltar(s); let dob = 0, vale = base;
-    const diz = F ? o => { F.push(o); } : () => { };
-    const dobraVale = (por, nome) => { dob++; const de = vale; vale = base * (1 + Math.min(2, dob)); if (vale !== de) diz({ e: 'valor', de, para: vale, por, nome }); };
+  // o virar em curso mora nestas variáveis (uma conta de cada vez: o cérebro faz centenas por escolha, e assim não se cria nada à toa).
+  // S: o estado · L: os lados · F: a fita, ou null quando só a conta interessa · A: as duas tabuletas na mesa · VENCE: 0, 1, -1 (empate) ou null
+  let S = null, L = null, F = null, BASEV = 0, DOB = 0, VALE = 0, VENCE = null;
+  const mesa = i => ({ i, id: '', c: null, f: 0, ac: false, base: NADA, lit: NADA, semP: false, semL: false, firme: false, juiz: false, prox: 0, mal: 0, custo: 0, volta: 0, rouba: -1, sopra: false, calaP: null, calaL: null });
+  const A = [mesa(0), mesa(1)];
+  const dobraVale = (por, nome) => { DOB++; const de = VALE; VALE = BASEV * (1 + Math.min(2, DOB)); if (F && VALE !== de) F.push({ e: 'valor', de, para: VALE, por, nome }); };
+  const diP = (a, p, n, acesa, mais) => { if (F) F.push(Object.assign({ e: 'poder', lado: a.i, p, n, acesa: !!acesa, nome: a.c.nome }, mais)); };
+  // a força muda por uma porta só: quem é firme não desce
+  const muda = (i, para, por, nome) => {
+    const a = A[i]; if (para < 0) para = 0; if (para === a.f) return;
+    if (para < a.f && a.firme) { diP(a, a.c.p === 'escudo' ? 'escudo' : 'firme', 0, false, { segura: por }); return; }
+    if (F) F.push({ e: 'forca', lado: i, de: a.f, para, por, nome }); a.f = para;
+  };
+  const temIsto = (l, p) => { for (let k = 0; k < l.length; k++) if (l[k][0] === p) return true; return false; };
+  const ativo = (a, p) => (!a.semP && temIsto(a.base, p)) || (!a.semL && temIsto(a.lit, p));
+  // a soma de um poder que se repete (dela e da chama)
+  const soma = (a, p) => { let n = 0; if (!a.semP) for (const x of a.base) if (x[0] === p) n += x[1]; if (!a.semL) for (const x of a.lit) if (x[0] === p) n += x[1]; return n; };
+  const formigas = l => { let n = 0; for (const x of l.jog) if (C[x].povo === 'formigas') n++; return n; };
+
+  // o que apaga: quem cala o quê fica anotado, e só depois se cala (as duas ao mesmo tempo)
+  const apaga = (a, l, acesa) => {
+    const o = A[1 - a.i];
+    for (const [p, n] of l) {
+      if (!APAGA[p]) continue; diP(a, p, n, acesa);
+      if (p === 'egide' || p === 'escudo') o.calaP = a;
+      else if (p === 'noite') { o.calaP = a; o.calaL = a; }
+      else if (o.ac) o.calaL = a; else a.sopra = true;
+    }
+  };
+
+  // um poder acontece
+  const VALEM = {                                                       // (quando a condição não está lá, a fita diz «hoje não»)
+    furia: a => L[a.i].perdeu, virada: a => L[a.i].gloria < L[1 - a.i].gloria, legiao: a => L[a.i].ven > 0, bando: a => { for (const x of L[a.i].mao) if (C[x].tipo === 'heroi') return true; return false; },
+    alto: () => VALE >= 3, cacada: a => L[a.i].sub.length > 0, matador: a => A[1 - a.i].c.tipo === 'criatura', desafia: a => A[1 - a.i].c.tipo === 'deus', avesso: a => RAR[a.c.rar] !== RAR[A[1 - a.i].c.rar],
+    sacrificio: a => L[a.i].mao.length > 0, roda: a => L[a.i].monte.length > 0, enxame: a => formigas(L[a.i]) > 0,
+  };
+  const faz = (a, p, n, acesa, e) => {
+    if (CALADO[p]) return;                                               // (os que esperam a hora deles)
+    const i = a.i, j = 1 - i, o = A[j], l = L[i], m = L[j], nome = a.c.nome;
+    if (VALEM[p] && !VALEM[p](a)) { diP(a, p, n, acesa, { nada: 1 }); return; }
+    const alvo = p === 'mao' ? (e[i].alvo === 'volta' ? 'volta' : 'dobro') : null; diP(a, p, n, acesa, alvo ? { alvo } : null);
+    switch (p) {
+      case 'forca': case 'furia': case 'virada': case 'bando': case 'alto': case 'matador': case 'desafia': muda(i, a.f + n, p, nome); break;
+      case 'legiao': muda(i, a.f + n * Math.min(3, l.ven), p, nome); break;
+      case 'cacada': muda(i, a.f + n * Math.min(4, l.sub.length), p, nome); break;
+      case 'enxame': muda(i, a.f + n * formigas(l), p, nome); break;
+      case 'golpe': case 'martelo': muda(j, o.f - n, p, nome); break;
+      case 'provoca': muda(j, o.f - n, p, nome); compra(S, i, 1, p, F); break;
+      case 'raio': muda(j, Math.ceil(o.f / 2), p, nome); break;
+      case 'queda': if (o.f > n) muda(j, n, p, nome); break;
+      case 'troca': {
+        const x = a.f, y = o.f; if (x === y) break; const cai = x < y ? j : i;
+        if (A[cai].firme) muda(cai, Math.min(x, y), p, nome); else { muda(i, y, p, nome); muda(j, x, p, nome); } break;
+      }
+      case 'balanca': a.juiz = true; muda(i, n, p, nome); muda(j, n, p, nome); break;
+      case 'avesso': { const k = RAR[a.c.rar] < RAR[o.c.rar] ? i : j; muda(k, A[k].f + n, p, nome); break; }
+      case 'sacrificio': { const x = pior(l.mao), f = forca(l, x); daMao(l, x); l.sub.push(x); if (F) F.push({ e: 'perde', lado: i, id: x, por: p }); muda(i, a.f + f, p, nome); break; }
+      case 'roda': { const x = l.monte[0]; if (F) F.push({ e: 'mostra', lado: i, id: x, por: p, para: 2 }); muda(i, a.f + forca(l, x), p, nome); break; }
+      case 'mare': dobraVale(p, nome); break;
+      case 'mao': if (alvo === 'volta') { VENCE = -1; o.volta = 'mao'; } else dobraVale(p, nome); break;
+      case 'compra': compra(S, i, n, p, F); break;
+      case 'fio': {
+        const t = l.monte.splice(0, n); if (!t.length) break; const x = melhor(t, 99); tira(t, x); for (const y of t) l.monte.push(y);
+        if (l.mao.length >= R.MAO_CHEIA) { l.monte.unshift(x); if (F) F.push({ e: 'naocompra', lado: i, por: 'cheia' }); } else { l.mao.push(x); if (F) F.push({ e: 'compra', lado: i, id: x, por: p }); } break;
+      }
+      case 'guia': { const x = melhor(l.sub, n); if (!x || l.mao.length >= R.MAO_CHEIA) break; tira(l.sub, x); praMao(l, x, 1); if (F) F.push({ e: 'volta', lado: i, id: x, de: 'submundo', por: p, mais: 0 }); break; }
+      case 'presagio': l.prox[0] = (l.prox[0] || 0) + n; break;
+      case 'estandarte': l.prox[0] = (l.prox[0] || 0) + n; l.prox[1] = (l.prox[1] || 0) + n; break;
+      case 'maldicao': m.mal += n; break;
+      case 'visao': l.ve = true; break;
+      case 'vinho': m.seco = true; break;
+      case 'chama': chama(S, i, n, p, F); break;
+      case 'graca': l.graca = true; break;
+      case 'aberta': m.aberta = true; break;
+    }
+  };
+
+  // s: o estado (muda); e: [a escolha de cada lado]; fita: onde contar (e então devolve { f: [a, b], vence: 0 | 1 | -1, pontos, ganhou: [a, b] }), ou null
+  const resolve = (s, e, fita) => {
+    S = s; L = s.lados; F = fita; DOB = 0; VALE = BASEV = noAltar(s); VENCE = null; const of = daVez(s), ini0 = L[0].gloria, ini1 = L[1].gloria;
     // ---- as duas saem da mão; o que já pesava sobre elas
     for (let i = 0; i < 2; i++) {
-      const l = L[i], id = e[i].id, c = C[id], ac = !!(e[i].acesa && c.ac && !l.seco && of !== 'mascara'); const custo = ac ? R.custo(s, i, id) : 0;
-      daMao(l, id); A[i] = { i, id, c, f: forca(l, id), ac, custo, base: BASE[id], lit: ac ? ACESA[id] : NADA, semP: false, semL: false, firme: c.p === 'firme' || c.p === 'escudo', prox: l.prox.shift() || 0, mal: l.mal, volta: 0 };
-      l.mal = 0; l.graca = false; l.seco = false; l.ve = false; l.veMao = false;
+      const l = L[i], a = A[i], id = e[i].id, c = C[id]; a.id = id; a.c = c; a.ac = !!(e[i].acesa && c.ac && !l.seco && of !== 'mascara'); a.custo = a.ac ? R.custo(s, i, id) : 0; a.f = forca(l, id);
+      a.base = BASE[id]; a.lit = a.ac ? ACESA[id] : NADA; a.semP = a.semL = a.juiz = a.sopra = false; a.calaP = a.calaL = null; a.volta = 0; a.rouba = -1; a.firme = c.p === 'firme' || c.p === 'escudo';
+      a.prox = l.prox.shift() || 0; a.mal = l.mal; l.mal = 0; l.graca = l.seco = l.ve = l.veMao = false; daMao(l, id);
       if (l.mais[id]) { l.mais = Object.assign({}, l.mais); delete l.mais[id]; }
     }
-    diz({ e: 'vira', ids: [A[0].id, A[1].id], acesas: [A[0].ac, A[1].ac], f: [A[0].f, A[1].f] });
-    // a força muda por uma porta só: quem é firme não desce
-    const muda = (i, para, por, nome, livre) => {
-      const a = A[i]; if (para < 0) para = 0; if (para === a.f) return true;
-      if (para < a.f && a.firme && !livre) { diz({ e: 'poder', lado: i, p: a.c.p === 'escudo' ? 'escudo' : 'firme', n: 0, acesa: false, segura: por, nome: a.c.nome }); return false; }
-      const de = a.f; a.f = para; diz({ e: 'forca', lado: i, de, para, por, nome }); return true;
-    };
+    if (F) F.push({ e: 'vira', ids: [A[0].id, A[1].id], acesas: [A[0].ac, A[1].ac], f: [A[0].f, A[1].f] });
     for (let i = 0; i < 2; i++) {
       const a = A[i]; if (a.custo) chama(s, i, -a.custo, 'acende', F);
-      if (s.casa === 'saturnalia' && a.c.rar === 'comum') muda(i, a.f + 1, 'saturnalia', 'Saturnália');
-      if (a.prox) muda(i, a.f + a.prox, 'presagio', P.presagio.palavra); if (a.mal) muda(i, a.f - a.mal, 'maldicao', P.maldicao.palavra);
+      if (s.casa === 'saturnalia' && a.c.rar === 'comum') muda(i, a.f + 1, 'saturnalia', a.c.nome);
+      if (a.prox) muda(i, a.f + a.prox, 'presagio', a.c.nome); if (a.mal) muda(i, a.f - a.mal, 'maldicao', a.c.nome);
     }
     // ---- os milagres em segredo
-    let triunfo = [false, false];
+    let triunfo = -1;
     for (let i = 0; i < 2; i++) {
       const l = L[i], m = e[i].milagre && !l.usou ? l.mil : null; if (!m || R.MILAGRES[m].quando !== 'junto') continue;
-      const M = R.MILAGRES[m]; let alvo = null;
-      if (m === 'asteca') { alvo = l.mao.includes(e[i].alvo) ? e[i].alvo : pior(l.mao); if (!alvo) continue; }
-      l.usou = true; diz({ e: 'milagre', lado: i, povo: m, alvo, nome: M.nome });
-      if (m === 'romano') triunfo[i] = true;
+      const M = R.MILAGRES[m]; let alvo = null; if (m === 'asteca') { const quer = e[i].alvo, dela = P[A[i].c.p] && P[A[i].c.p].alvo; alvo = !dela && l.mao.includes(quer) ? quer : pior(l.mao.filter(x => !dela || x !== quer)); if (!alvo) continue; }
+      l.usou = true; if (F) F.push({ e: 'milagre', lado: i, povo: m, alvo, nome: M.nome });
+      if (m === 'romano') triunfo = triunfo === -1 ? i : 2;
       if (m === 'nordico') dobraVale('milagre', M.nome);
-      if (m === 'asteca') { const f = forca(l, alvo); daMao(l, alvo); l.sub.push(alvo); diz({ e: 'perde', lado: i, id: alvo, por: 'milagre' }); muda(i, A[i].f + f, 'milagre', M.nome); }
+      if (m === 'asteca') { const f = forca(l, alvo); daMao(l, alvo); l.sub.push(alvo); if (F) F.push({ e: 'perde', lado: i, id: alvo, por: 'milagre' }); muda(i, A[i].f + f, 'milagre', M.nome); }
     }
     // ---- 1. os destinos
-    let vence = null, proxima = false, fraca = of === 'espelho', atras = false; const par = PARES[A[0].id + '|' + A[1].id];
+    let proxima = null, fraca = of === 'espelho'; const par = PARES[A[0].id + '|' + A[1].id];
     if (par) {
-      const d = par.d, la = par.a, lb = 1 - la, lado = { a: la, b: lb };
-      vence = d.vence ? lado[d.vence] : d.empata ? -1 : null;
-      if (d.atras && L[0].gloria !== L[1].gloria) vence = L[0].gloria < L[1].gloria ? 0 : 1;
-      diz({ e: 'destino', chave: d.k, nome: d.nome, linha: d.linha, vence: vence === null ? null : vence });
-      if (d.dobro) dobraVale('destino', d.nome);
-      if (d.proxima) proxima = true;
+      const d = par.d, la = par.a, lb = 1 - la;
+      VENCE = d.vence ? (d.vence === 'a' ? la : lb) : d.empata ? -1 : null;
+      if (d.atras && L[0].gloria !== L[1].gloria) VENCE = L[0].gloria < L[1].gloria ? 0 : 1;
+      if (F) F.push({ e: 'destino', chave: d.k, nome: d.nome, linha: d.linha, vence: VENCE });
+      if (d.dobro) dobraVale('destino', d.nome); if (d.proxima) proxima = d.nome; if (d.fraca) fraca = !fraca;
       if (d.semPoder) for (const a of A) { a.semP = a.semL = true; a.firme = false; }
-      if (d.fraca) fraca = !fraca;
-      for (const k of ['a', 'b']) {
-        if (d.chama && d.chama[k]) chama(s, lado[k], d.chama[k], 'destino', F);
-        if (d.gloria && d.gloria[k]) gloria(s, lado[k], d.gloria[k], 'destino', F);
-        if (d.compra && d.compra[k]) compra(s, lado[k], d.compra[k], 'destino', F);
-        if (d.volta && d.volta.includes(k)) A[lado[k]].volta = 'destino';
+      for (let k = 0; k < 2; k++) {
+        const q = k ? 'b' : 'a', i = k ? lb : la;
+        if (d.chama && d.chama[q]) chama(s, i, d.chama[q], 'destino', F); if (d.gloria && d.gloria[q]) gloria(s, i, d.gloria[q], 'destino', F);
+        if (d.compra && d.compra[q]) compra(s, i, d.compra[q], 'destino', F); if (d.volta && d.volta.includes(q)) A[i].volta = 'destino';
       }
-      if (d.rouba) A[lb].rouba = la;
-      if (d.maos) { L[0].veMao = L[1].veMao = true; }
+      if (d.rouba) A[lb].rouba = la; if (d.maos) L[0].veMao = L[1].veMao = true;
     }
-    const decidido = vence !== null;
+    const decidido = VENCE !== null;                                     // (o destino já disse: poder nenhum acontece)
     if (!decidido) {
       // ---- 2. o que apaga
-      if (of === 'mascara') { for (const a of A) { if (a.base.length && !a.semP) diz({ e: 'apaga', lado: a.i, o: 'poder', por: 'mascara', nome: R.OFERENDAS.mascara.nome }); a.semP = a.semL = true; a.firme = false; } }
-      const diP = (a, p, n, acesa, mais) => { if (F) F.push(Object.assign({ e: 'poder', lado: a.i, p, n, acesa: !!acesa, nome: a.c.nome }, mais)); };
+      if (of === 'mascara') for (const a of A) { if (F && a.base.length && !a.semP) F.push({ e: 'apaga', lado: a.i, o: 'poder', por: 'mascara', nome: R.OFERENDAS.mascara.nome }); a.semP = a.semL = true; a.firme = false; }
       // (quem vira outra coisa vira primeiro: a Primeira Tabuleta, o Espelho, a Senhora das Serpentes)
       for (const a of A) if (!a.semP && a.base.length && a.base[0][0] === 'primeira') {
-        const l = L[a.i]; let id = e[a.i].alvo; if (!l.mao.includes(id) || !BASE[id].length || BASE[id][0][0] === 'primeira') id = melhor(l.mao.filter(x => BASE[x].length && BASE[x][0][0] !== 'primeira'), 99);
-        if (id) { diP(a, 'primeira', 0, 0, { alvo: id }); a.base = BASE[id]; if (a.base[0][0] === 'mao') a.base = NADA; }
+        const l = L[a.i], serve = x => BASE[x].length > 0 && BASE[x][0][0] !== 'primeira'; let id = e[a.i].alvo; if (!l.mao.includes(id) || !serve(id)) id = melhor(l.mao.filter(serve), 99);
+        if (id) { diP(a, 'primeira', 0, false, { alvo: id }); a.base = BASE[id]; }
       }
-      const antes = [A[0].base, A[1].base];
+      const b0 = A[0].base, b1 = A[1].base;
       for (const a of A) if (!a.semP && a.base.length) {
-        const o = A[1 - a.i], p = a.base[0][0], n = a.base[0][1];
-        if (p === 'eco') { const q = antes[1 - a.i]; diP(a, 'eco', n, 0); a.base = q.length && q[0][0] !== 'eco' && q[0][0] !== 'usurpa' ? q : NADA; muda(a.i, o.f + n, 'eco', a.c.nome); }
-        else if (p === 'usurpa') { const q = antes[1 - a.i]; a.base = q.length && q[0][0] !== 'usurpa' && q[0][0] !== 'eco' ? q : NADA; diP(a, 'usurpa', 0, 0, { alvo: a.base.length ? a.base[0][0] : null }); if (q.length) { o.semP = true; diz({ e: 'apaga', lado: o.i, o: 'poder', por: 'usurpa', nome: a.c.nome }); } }
+        const o = A[1 - a.i], p = a.base[0][0], n = a.base[0][1]; if (p !== 'eco' && p !== 'usurpa') continue;
+        const q = a.i ? b0 : b1, serve = q.length > 0 && q[0][0] !== 'eco' && q[0][0] !== 'usurpa'; a.base = serve ? q : NADA;
+        if (p === 'eco') { diP(a, 'eco', n, false); muda(a.i, o.f + n, 'eco', a.c.nome); }
+        else { diP(a, 'usurpa', 0, false, { alvo: serve ? q[0][0] : null }); if (serve) { o.semP = true; if (F) F.push({ e: 'apaga', lado: o.i, o: 'poder', por: 'usurpa', nome: a.c.nome }); } }
       }
-      const ativo = (a, p) => (!a.semP && a.base.length && a.base[0][0] === p) || (!a.semL && a.lit.some(x => x[0] === p));
-      const cala = [[0, 0], [0, 0]];                                  // o que cada uma sofre: [poder, chama]
+      for (const a of A) { if (!a.semP) apaga(a, a.base, false); if (!a.semL) apaga(a, a.lit, true); }
       for (const a of A) {
-        const o = A[1 - a.i];
-        const ve = (l, acesa) => { for (const [p, n] of l) {
-          if (!APAGA[p]) continue; diP(a, p, n, acesa);
-          if (p === 'egide' || p === 'escudo') cala[o.i][0] = a;
-          else if (p === 'noite') { cala[o.i][0] = a; cala[o.i][1] = a; }
-          else if (o.ac) cala[o.i][1] = a; else a.sopra = true;
-        } };
-        if (!a.semP) ve(a.base, false); if (!a.semL) ve(a.lit, true);
-      }
-      for (const a of A) {
-        const [p, l] = cala[a.i];
-        if (p && !a.semP) { if (a.base.length) diz({ e: 'apaga', lado: a.i, o: 'poder', por: APAGA[p.c.p] ? p.c.p : 'egide', nome: p.c.nome }); a.semP = true; }
-        if (l && !a.semL) { if (a.ac) diz({ e: 'apaga', lado: a.i, o: 'chama', por: 'vento', nome: l.c.nome }); a.semL = true; }
+        const p = a.calaP, l = a.calaL;
+        if (p && !a.semP) { if (F && a.base.length) F.push({ e: 'apaga', lado: a.i, o: 'poder', por: ativo(p, 'noite') ? 'noite' : 'egide', nome: p.c.nome }); a.semP = true; }
+        if (l && !a.semL) { if (F && a.ac) F.push({ e: 'apaga', lado: a.i, o: 'chama', por: 'vento', nome: l.c.nome }); a.semL = true; }
       }
       for (const a of A) { a.firme = ativo(a, 'firme') || ativo(a, 'escudo'); if (a.sopra) chama(s, 1 - a.i, -1, 'vento', F); }
-      // ---- 3 e 4. os poderes e as acesas: a mais fraca primeiro (empate: quem está atrás; depois, o dono da casa)
+      // ---- 3 e 4. os poderes, e depois as acesas: a mais fraca primeiro (empate: quem está atrás; depois, o dono da casa)
       const p0 = A[0].f !== A[1].f ? (A[0].f < A[1].f ? 0 : 1) : L[0].gloria !== L[1].gloria ? (L[0].gloria < L[1].gloria ? 0 : 1) : s.dono;
-      const faz = (a, p, n, acesa) => {
-        const i = a.i, j = 1 - i, o = A[j], l = L[i], m = L[j], nome = a.c.nome;
-        if (CALADO[p]) return;                                         // (os que esperam a hora deles)
-        let ok = true;
-        switch (p) {
-          case 'furia': ok = l.perdeu; break;
-          case 'virada': ok = l.gloria < m.gloria; break;
-          case 'legiao': ok = l.ven > 0; break;
-          case 'bando': ok = l.mao.some(x => C[x].tipo === 'heroi'); break;
-          case 'alto': ok = vale >= 3; break;
-          case 'cacada': ok = l.sub.length > 0; break;
-          case 'matador': ok = o.c.tipo === 'criatura'; break;
-          case 'desafia': ok = o.c.tipo === 'deus'; break;
-          case 'avesso': ok = RAR[a.c.rar] !== RAR[o.c.rar]; break;
-          case 'sacrificio': ok = l.mao.length > 0; break;
-          case 'roda': ok = l.monte.length > 0; break;
-          case 'enxame': ok = l.jog.some(x => C[x].povo === 'formigas'); break;
-        }
-        if (!ok) { diP(a, p, n, acesa, { nada: 1 }); return; }
-        const alvo = p === 'mao' ? (e[i].alvo === 'volta' ? 'volta' : 'dobro') : undefined; diP(a, p, n, acesa, alvo && { alvo });
-        switch (p) {
-          case 'forca': case 'furia': case 'virada': case 'bando': case 'alto': case 'matador': case 'desafia': muda(i, a.f + n, p, nome); break;
-          case 'legiao': muda(i, a.f + n * Math.min(3, l.ven), p, nome); break;
-          case 'cacada': muda(i, a.f + n * Math.min(4, l.sub.length), p, nome); break;
-          case 'enxame': muda(i, a.f + n * l.jog.filter(x => C[x].povo === 'formigas').length, p, nome); break;
-          case 'golpe': case 'martelo': muda(j, o.f - n, p, nome); break;
-          case 'provoca': muda(j, o.f - n, p, nome); compra(s, i, 1, p, F); break;
-          case 'raio': muda(j, Math.ceil(o.f / 2), p, nome); break;
-          case 'queda': if (o.f > n) muda(j, n, p, nome); break;
-          case 'troca': { const x = a.f, y = o.f; if (x === y) break; const cai = x < y ? j : i; if (A[cai].firme) { muda(cai, Math.min(x, y), p, nome); break; } muda(i, y, p, nome); muda(j, x, p, nome); break; }
-          case 'balanca': a.juiz = true; muda(i, n, p, nome); muda(j, n, p, nome); break;
-          case 'avesso': { const k = RAR[a.c.rar] < RAR[o.c.rar] ? i : j; muda(k, A[k].f + n, p, nome); break; }
-          case 'sacrificio': { const x = pior(l.mao); daMao(l, x); l.sub.push(x); diz({ e: 'perde', lado: i, id: x, por: p }); muda(i, a.f + forca(l, x), p, nome); break; }
-          case 'roda': { const x = l.monte[0]; diz({ e: 'mostra', lado: i, id: x, por: p, para: 2 }); muda(i, a.f + forca(l, x), p, nome); break; }
-          case 'mare': dobraVale(p, nome); break;
-          case 'mao': if (alvo === 'volta') { vence = -1; o.volta = 'mao'; } else dobraVale(p, nome); break;
-          case 'compra': compra(s, i, n, p, F); break;
-          case 'fio': {
-            const t = l.monte.splice(0, n); if (!t.length) break; const x = melhor(t, 99); tira(t, x); l.monte.push(...t);
-            if (l.mao.length >= R.MAO_CHEIA) { l.monte.unshift(x); diz({ e: 'naocompra', lado: i, por: 'cheia' }); } else { l.mao.push(x); diz({ e: 'compra', lado: i, id: x, por: p }); } break;
-          }
-          case 'guia': { const x = melhor(l.sub, n); if (!x || l.mao.length >= R.MAO_CHEIA) break; tira(l.sub, x); praMao(l, x, 1); diz({ e: 'volta', lado: i, id: x, de: 'submundo', por: p }); break; }
-          case 'presagio': l.prox[0] = (l.prox[0] || 0) + n; break;
-          case 'estandarte': l.prox[0] = (l.prox[0] || 0) + n; l.prox[1] = (l.prox[1] || 0) + n; break;
-          case 'maldicao': m.mal += n; break;
-          case 'visao': l.ve = true; break;
-          case 'vinho': m.seco = true; break;
-          case 'chama': chama(s, i, n, p, F); break;
-          case 'graca': l.graca = true; break;
-          case 'aberta': m.aberta = true; break;
-        }
-      };
-      for (const i of [p0, 1 - p0]) if (!A[i].semP) for (const x of A[i].base) faz(A[i], x[0], x[1], false);
-      for (const i of [p0, 1 - p0]) if (!A[i].semL) for (const x of A[i].lit) faz(A[i], x[0], x[1], true);
+      for (let k = 0; k < 2; k++) { const a = A[k ? 1 - p0 : p0]; if (!a.semP) for (const x of a.base) faz(a, x[0], x[1], false, e); }
+      for (let k = 0; k < 2; k++) { const a = A[k ? 1 - p0 : p0]; if (!a.semL) for (const x of a.lit) faz(a, x[0], x[1], true, e); }
       // ---- 5. o jeito da oferenda
       const O = R.OFERENDAS[of]; if (O && O.tipo) for (const a of A) if (a.c.tipo === O.tipo) muda(a.i, a.f + O.mais, 'oferenda', O.nome);
       // ---- 6. a comparação
-      if (vence === null) {
-        vence = A[0].f === A[1].f ? -1 : (A[0].f > A[1].f) !== fraca ? 0 : 1;
-        if (vence === -1) { const j0 = A[0].juiz || ativo(A[0], 'juiz'), j1 = A[1].juiz || ativo(A[1], 'juiz'); if (!!j0 !== !!j1) { vence = j0 ? 0 : 1; diP(A[vence], 'juiz', 0, 0); } }
-        if (vence >= 0 && ativo(A[1 - vence], 'pesagem')) { diP(A[1 - vence], 'pesagem', 0, 0); vence = -1; }
+      if (VENCE === null) {
+        VENCE = A[0].f === A[1].f ? -1 : (A[0].f > A[1].f) !== fraca ? 0 : 1;
+        if (VENCE === -1) { const j0 = A[0].juiz || ativo(A[0], 'juiz'), j1 = A[1].juiz || ativo(A[1], 'juiz'); if (j0 !== j1) { VENCE = j0 ? 0 : 1; diP(A[VENCE], 'juiz', 0, false); } }
+        if (VENCE >= 0 && ativo(A[1 - VENCE], 'pesagem')) { diP(A[1 - VENCE], 'pesagem', 0, false); VENCE = -1; }
       }
-      for (const a of A) a.tem = p => ativo(a, p);
-    }
-    const tem = (a, p) => !decidido && a.tem(p);
-    const cada = (a, p) => { let n = 0; if (decidido) return 0; if (!a.semP) for (const x of a.base) if (x[0] === p) n += x[1] || 1; if (!a.semL) for (const x of a.lit) if (x[0] === p) n += x[1] || 1; return n; };
-    diz({ e: 'duelo', f: [A[0].f, A[1].f], vence, fraca });
+    } else for (const a of A) { a.semP = a.semL = true; }
+    const vence = VENCE; if (F) F.push({ e: 'duelo', f: [A[0].f, A[1].f], vence, fraca });
     // ---- 7. o que acontece por vencer ou perder
-    const g0 = L[0].gloria, g1 = L[1].gloria; let pontos = 0;
+    let pontos = 0;
     if (vence >= 0) {
-      const w = A[vence], q = A[1 - vence], l = L[vence], m = L[1 - vence]; pontos = vale;
-      const mur = cada(q, 'muralha'); if (mur) { const de = pontos; pontos = Math.max(0, pontos - mur); diz({ e: 'poder', lado: q.i, p: 'muralha', n: mur, acesa: false, nome: q.c.nome }); diz({ e: 'valor', de, para: pontos, por: 'muralha', nome: q.c.nome }); }
+      const w = A[vence], q = A[1 - vence], l = L[vence], m = L[1 - vence]; pontos = VALE;
+      const mur = soma(q, 'muralha'); if (mur) { const de = pontos; pontos = Math.max(0, pontos - mur); diP(q, 'muralha', mur, false); if (F) F.push({ e: 'valor', de, para: pontos, por: 'muralha', nome: q.c.nome }); }
       const de = l.gloria; l.gloria += pontos; l.ven++; l.perdeu = false; m.perdeu = true;
-      diz({ e: 'leva', lado: vence, oferendas: s.altar.map(x => x.k), pontos, de, gloria: l.gloria }); s.altar = [];
-      if (triunfo[vence]) gloria(s, vence, R.MILAGRES.romano.n, 'milagre', F);
-      const tes = cada(w, 'oferenda'); if (tes) gloria(s, vence, tes, 'oferenda', F);
-      const mor = cada(w, 'mordida'); if (mor) gloria(s, 1 - vence, -mor, 'mordida', F);
+      if (F) F.push({ e: 'leva', lado: vence, oferendas: s.altar.map(x => x.k), pontos, de, gloria: l.gloria }); s.altar = [];
+      if (triunfo === vence || triunfo === 2) gloria(s, vence, R.MILAGRES.romano.n, 'milagre', F);
+      const tes = soma(w, 'oferenda'); if (tes) gloria(s, vence, tes, 'oferenda', F);
+      const mor = soma(w, 'mordida'); if (mor) gloria(s, 1 - vence, -mor, 'mordida', F);
       if (of === 'anfora') compra(s, vence, 1, 'anfora', F);
       if (of === 'pao') chama(s, 1 - vence, 1, 'pao', F);
       if (of === 'manto' && m.chamas) { chama(s, 1 - vence, -1, 'manto', F); chama(s, vence, 1, 'manto', F); }
       if (of === 'arca') l.veMao = true;
-      if (tem(w, 'furto') && m.mao.length) { const x = melhor(m.mao, 99); daMao(m, x); diP2(diz, w, 'furto'); diz({ e: 'rouba', lado: vence, id: x, por: 'furto' }); if (l.mao.length < R.MAO_CHEIA) praMao(l, x, 1); else l.sub.push(x); }
-      if (tem(w, 'devora') && m.mao.length) { const x = melhor(m.mao, 99); daMao(m, x); m.sub.push(x); diP2(diz, w, 'devora'); diz({ e: 'perde', lado: 1 - vence, id: x, por: 'devora' }); }
+      if (ativo(w, 'furto') && m.mao.length) { const x = melhor(m.mao, 99); daMao(m, x); diP(w, 'furto', 0, false); if (F) F.push({ e: 'rouba', lado: vence, id: x, por: 'furto' }); if (l.mao.length < R.MAO_CHEIA) praMao(l, x, 1); else l.sub.push(x); }
+      if (ativo(w, 'devora') && m.mao.length) { const x = melhor(m.mao, 99); daMao(m, x); m.sub.push(x); diP(w, 'devora', 0, false); if (F) F.push({ e: 'perde', lado: 1 - vence, id: x, por: 'devora' }); }
       if (of === 'lira' && !q.volta) q.volta = 'lira';
       if (s.casa === 'agon') compra(s, 1 - vence, 1, 'agon', F);
       if (s.casa === 'quintosol' && q.ac) gloria(s, 1 - vence, -1, 'quintosol', F);
     } else {
-      L[0].perdeu = L[1].perdeu = false;
-      if (of === 'barco' || proxima) { const k = s.altar.length - 1, o = s.altar[k]; s.altar = proxima ? s.altar.map(x => ({ k: x.k, v: x.v * 2 })) : s.altar.slice(0, k).concat({ k: o.k, v: o.v * 2 }); diz({ e: 'valor', de: base, para: noAltar(s), por: proxima ? 'destino' : 'barco', nome: proxima ? par.d.nome : R.OFERENDAS.barco.nome, depois: 1 }); }
-      diz({ e: 'empata', altar: s.altar.map(x => x.k), vale: noAltar(s) });
+      L[0].perdeu = L[1].perdeu = false; const k = s.altar.length - 1;
+      if (of === 'barco' || proxima) {
+        s.altar = s.altar.map((x, n) => (proxima || n === k ? { k: x.k, v: x.v * 2 } : x));
+        if (F) F.push({ e: 'valor', de: BASEV, para: noAltar(s), por: proxima ? 'destino' : 'barco', nome: proxima || R.OFERENDAS.barco.nome, depois: 1 });
+      }
+      if (F) F.push({ e: 'empata', altar: s.altar.map(x => x.k), vale: noAltar(s) });
     }
     // para onde vai cada uma: a mão, a do outro, ou o submundo
     for (const a of A) {
-      const l = L[a.i]; l.jog.push(a.id); let por = a.volta;
-      if (!por && a.i !== vence && tem(a, 'renasce')) por = 'renasce'; if (!por && tem(a, 'martelo')) por = 'martelo';
-      if (a.rouba !== undefined && L[a.rouba].mao.length < R.MAO_CHEIA) { praMao(L[a.rouba], a.id, 1); diz({ e: 'rouba', lado: a.rouba, id: a.id, por: 'destino' }); continue; }
+      const l = L[a.i]; l.jog.push(a.id); let por = a.volta; if (!por && a.i !== vence && ativo(a, 'renasce')) por = 'renasce'; if (!por && ativo(a, 'martelo')) por = 'martelo';
+      if (a.rouba >= 0 && L[a.rouba].mao.length < R.MAO_CHEIA) { praMao(L[a.rouba], a.id, 1); if (F) F.push({ e: 'rouba', lado: a.rouba, id: a.id, por: 'destino' }); continue; }
       if (por && l.mao.length < R.MAO_CHEIA) {
-        praMao(l, a.id, 1); let mais = 0; if (por === 'renasce') { if (!a.semP) for (const x of a.base) if (x[0] === 'renasce') mais += x[1]; if (!a.semL) for (const x of a.lit) if (x[0] === 'renasce') mais += x[1]; }
-        if (mais) l.mais = Object.assign({}, l.mais, { [a.id]: mais }); diz({ e: 'volta', lado: a.i, id: a.id, de: 'mesa', por, mais }); continue;
+        praMao(l, a.id, 1); const mais = por === 'renasce' ? soma(a, 'renasce') : 0; if (mais) l.mais = Object.assign({}, l.mais, { [a.id]: mais });
+        if (F) F.push({ e: 'volta', lado: a.i, id: a.id, de: 'mesa', por, mais }); continue;
       }
-      l.sub.push(a.id); diz({ e: 'cai', lado: a.i, id: a.id, perdeu: a.i !== vence });
+      l.sub.push(a.id); if (F) F.push({ e: 'cai', lado: a.i, id: a.id, perdeu: a.i !== vence });
     }
     // os conjuntos: a terceira da história
-    for (const a of A) { const l = L[a.i]; for (const c of SETS[a.id] || []) if (!l.conj.includes(c.k) && c.ids.every(x => l.jog.includes(x))) {
-      l.conj.push(c.k); diz({ e: 'conjunto', lado: a.i, chave: c.k, nome: c.nome, linha: c.linha, pontos: R.CONJUNTO_PONTOS }); gloria(s, a.i, R.CONJUNTO_PONTOS, 'conjunto', F);
-    } }
-    return { f: [A[0].f, A[1].f], vence, pontos, ganhou: [L[0].gloria - g0, L[1].gloria - g1] };
+    for (const a of A) if (SETS[a.id]) {
+      const l = L[a.i]; for (const c of SETS[a.id]) {
+        if (l.conj.includes(c.k) || !c.ids.every(x => l.jog.includes(x))) continue;
+        l.conj.push(c.k); if (F) F.push({ e: 'conjunto', lado: a.i, chave: c.k, nome: c.nome, linha: c.linha, pontos: R.CONJUNTO_PONTOS }); gloria(s, a.i, R.CONJUNTO_PONTOS, 'conjunto', F);
+      }
+    }
+    return F ? { f: [A[0].f, A[1].f], vence, pontos, ganhou: [L[0].gloria - ini0, L[1].gloria - ini1] } : null;
   };
-  const diP2 = (diz, a, p) => diz({ e: 'poder', lado: a.i, p, n: 0, acesa: false, nome: a.c.nome });
 
   // ------------------------------ a rodada abre ------------------------------
   const abre = (s, F) => {
@@ -399,7 +401,7 @@
     if (e.milagre) {
       const M = R.MILAGRES[l.mil]; if (M.quando !== 'junto') return 'Este milagre se pede antes de escolher a tabuleta.';
       const q = R.podeMilagre(s, lado); if (q !== true) return q;
-      if (l.mil === 'asteca' && e.alvo !== undefined && e.alvo !== null && (e.alvo === id && l.mao.filter(x => x === id).length < 2 || !l.mao.includes(e.alvo))) return 'Entregue ao fogo outra tabuleta da sua mão.';
+      if (l.mil === 'asteca' && !(P[c.p] && P[c.p].alvo) && e.alvo !== undefined && e.alvo !== null && (e.alvo === id && l.mao.filter(x => x === id).length < 2 || !l.mao.includes(e.alvo))) return 'Entregue ao fogo outra tabuleta da sua mão.';
     }
     return true;
   };
@@ -446,10 +448,17 @@
   R.desiste = (s, lado) => { const F = []; if (s.fase === 'fim') return F; F.push({ e: 'desiste', lado }); acaba(s, F, 1 - lado, 'desiste'); return F; };
 
   // ------------------------------ a previsão ------------------------------
-  // uma cópia leve: o que a rodada pode mudar; o resto é o mesmo objeto
-  const level = l => ({ povo: l.povo, mil: l.mil, baralho: l.baralho, ouro: l.ouro, monte: l.monte.slice(), mao: l.mao.slice(), sub: l.sub.slice(), jog: l.jog.slice(), sabida: l.sabida.slice(), conj: l.conj.slice(), gloria: l.gloria, chamas: l.chamas,
-    ven: l.ven, perdeu: l.perdeu, prox: l.prox.slice(), mal: l.mal, graca: l.graca, seco: l.seco, ve: l.ve, veMao: l.veMao, aberta: l.aberta, mais: l.mais, usou: l.usou });
-  const leve = s => ({ r: s.r, casa: s.casa, caminho: s.caminho, altar: s.altar, dono: s.dono, sem: s.sem, lados: [level(s.lados[0]), level(s.lados[1])] });
+  // uma cópia leve: o que a rodada pode mudar; o resto é o mesmo objeto. (O cérebro a faz centenas de vezes por escolha: por cima da mesma)
+  const ps = (a, b) => { a.length = 0; for (let k = 0; k < b.length; k++) a.push(b[k]); };
+  const vazio = () => ({ povo: '', mil: '', baralho: NADA, ouro: null, monte: [], mao: [], sub: [], jog: [], sabida: [], conj: [], gloria: 0, chamas: 0, ven: 0, perdeu: false, prox: [], mal: 0, graca: false, seco: false, ve: false, veMao: false, aberta: false, mais: null, usou: false });
+  const level = (d, l) => {
+    d.povo = l.povo; d.mil = l.mil; d.baralho = l.baralho; d.ouro = l.ouro; ps(d.monte, l.monte); ps(d.mao, l.mao); ps(d.sub, l.sub); ps(d.jog, l.jog); ps(d.sabida, l.sabida); ps(d.conj, l.conj); ps(d.prox, l.prox);
+    d.gloria = l.gloria; d.chamas = l.chamas; d.ven = l.ven; d.perdeu = l.perdeu; d.mal = l.mal; d.graca = l.graca; d.seco = l.seco; d.ve = l.ve; d.veMao = l.veMao; d.aberta = l.aberta; d.mais = l.mais; d.usou = l.usou;
+  };
+  const leve = (s, d) => {
+    if (!d) d = { r: 0, casa: null, caminho: null, altar: null, dono: 1, sem: null, lados: [vazio(), vazio()] };
+    d.r = s.r; d.casa = s.casa; d.caminho = s.caminho; d.altar = s.altar; d.dono = s.dono; d.sem = s.sem; level(d.lados[0], s.lados[0]); level(d.lados[1], s.lados[1]); return d;
+  };
   R._leve = leve; R._resolve = resolve; R._base = BASE; R._acesa = ACESA;                  // (só do cérebro e das provas)
   // f e vence pelo número do lado (0 é você, 1 o outro), como na fita; vence -1 é empate
   R.previsao = (s, lado, minha, dela) => {
