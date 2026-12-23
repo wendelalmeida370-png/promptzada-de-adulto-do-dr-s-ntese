@@ -3,43 +3,6 @@
 from asteca_figuras import *
 
 
-def penacho(P=None):
-    """The fan behind the throne, 4.4 × 3.0 m: two rows of the long green plumes laid one half over the next, then the short ones in bands — white
-    from a dark root, blue, red with its little moons of gold — round the half sun at their root. The throne hides the root; the rest stands round who sits."""
-    w, h = 4.4, 3.0; T = Tela(w, h, 2048, 1024, '#7a221b', 2, False, False, 41); T.pena = .22; ln = .010; CX, CY = w / 2, .60; L = T.em(CX, CY); A0, A1 = -.17, pi + .17; g = np.random.default_rng(4)
-    # the panel: its frame, the corners where a scroll carries a flower
-    T.forma(caixa(0, 0, w, h), REB, .014, .006, .016, linha=(.008, TINTA), tom=0); T.forma(caixa(.085, .085, w - .085, h - .085), OCRE, .004, .004, .010, linha=(.007, TINTA), tom=0); T.forma(caixa(.115, .115, w - .115, h - .115), '#8c2a20', -.006, .003, .012, linha=(.007, TINTA), tom=0)
-    for s in (0, 1):
-        n = 32 if s == 0 else 22; K = w if s == 0 else h
-        for i in range(s, n - s):
-            for lado in (0, 1): x = (i + .5) * K / n; p = (x, .042 if lado == 0 else h - .042) if s == 0 else (.042 if lado == 0 else w - .042, x); T.forma(bola(p[0], p[1], .020), (VERM, TURQ)[i % 2], .020, .006, .012, linha=(.004, TINTA))
-    for s in (-1, 1):
-        G = T.em(CX + s * 1.80, 2.62, 1, 0, s > 0); voluta(G, ab([(-.10, -.40), (-.13, -.12), (.02, .06)]), .085, OCRE, 1.25, .080, -1, .004, .009, VERM); voluta(G, ab([(.34, .10), (.16, .13), (.0, .07)]), .070, TURQ, 1.2, .070, -1, .006, .009, CREME); flor(G.em(-.10, .09, .13, .75), 1, CREME, VERM, OCRE, .012, .075); flor(G.em(.365, .10, .095, -1.35), 1, VERM2, OCRE2, CREME, .012, .09); concha(G.em(-.10, -.455, .075, .1), 1, .008, .10)
-    def raio(a): return 1.98 + .26 * sin(max(0, min(pi, a))) ** 2
-    def fila(n, r0, K, larg, cor, ponta, z, dobra=0., raque=None, de=.76, l=ln, meio=0.):
-        for i in sorted(range(n), key=lambda i: (abs(i - (n - 1) / 2) * -1 if meio == 0 else i % 2)):
-            a = A0 + (A1 - A0) * i / (n - 1); k = K(a) if callable(K) else K; pena(L, (cos(a) * r0, sin(a) * r0), a, k - r0 + g.normal(0, .006), larg, cor[i % len(cor)], z + .0009 * (n / 2 - abs(i - (n - 1) / 2)), dobra * (1 if i > (n - 1) / 2 else -1 if i < (n - 1) / 2 else 0), (l, TINTA), ponta, raque, de)
-    def barbas(n, r0, K, larg, cor):                                   # (the light along the long plumes: their barbs, a few)
-        for i in range(n): a = A0 + (A1 - A0) * i / (n - 1); k = K(a); [L.linha([(cos(a) * r - sin(a) * s * .008, sin(a) * r + cos(a) * s * .008), (cos(a) * (r + .045) - sin(a) * s * larg * .36, sin(a) * (r + .045) + cos(a) * s * larg * .36)], [.004, .008, .003], cor, alfa=.55) for r in np.arange(r0, k - .16, .052) for s in (-1, 1)]
-    fila(56, .50, lambda a: raio(a) + .05, .112, [(PLUMA3, '#1d6e72', (0, 0), 2.3)], None, .002, .10, '#7fc0a0', .88); fila(57, .50, lambda a: raio(a) - .03, .118, [('#1b6a48', '#3fa58f', (0, 0), 2.15), ('#237a50', '#58b08a', (0, 0), 2.15)], None, .008, .0, OCRE2, .88); barbas(57, 1.50, lambda a: raio(a) - .03, .118, '#a5dcae')
-    fila(45, .50, lambda a: raio(a) - .50, .116, [('#1c5f6c', '#3fa79f', (0, 0), 1.6), ('#1f4f74', '#4c8fb0', (0, 0), 1.6)], CREME, .016, .0, '#bfe6da', .92)
-    fila(47, .45, 1.14, .088, ('#5b3b28', '#6e4a30'), CREME, .020, 0, None, .62)
-    # the bands: blue under little steps of gold, red under moons, the white fillets between
-    arco = lambda r, a0=A0, a1=A1, n=90: np.stack([np.cos(np.linspace(a0, a1, n)) * r, np.sin(np.linspace(a0, a1, n)) * r], 1); faixa_ = lambda r0, r1, c, z, **k: L.forma(np.vstack([arco(r1), arco(r0)[::-1]]), c, z, k.get('red', .006), .014, linha=(ln, TINTA))
-    faixa_(.78, .90, AZUL, .030); faixa_(.755, .785, CREME, .036); faixa_(.60, .755, VERM, .032); faixa_(.575, .605, CREME, .038)
-    for i in range(24): a = A0 + (A1 - A0) * (i + .5) / 24; f = mo.poe(une(caixa(.790, -.036, .820, .036), caixa(.815, -.022, .850, .022), caixa(.845, -.009, .880, .009)) if 0 else [(.792, -.036), (.822, -.036), (.822, -.022), (.850, -.022), (.850, -.009), (.880, -.009), (.880, .009), (.850, .009), (.850, .022), (.822, .022), (.822, .036), (.792, .036)], 0, 0, a); L.ouro(f, .036, .005, .010, linha=(ln * .6, TINTA))
-    for i in range(17): a = A0 + (A1 - A0) * (i + .5) / 17; L.ouro(mo.poe(cv([(.632, -.040), (.655, -.030), (.690, 0), (.655, .030), (.632, .040), (.655, .046), (.705, .028), (.722, 0), (.705, -.028), (.655, -.046)], 5), 0, 0, a), .040, .006, .012, linha=(ln * .6, TINTA)); L.forma(mo.poe(bola(.655, 0, .013), 0, 0, a), CREME, .040, .004, .010)
-    # the half sun at the root
-    fila(19, .30, .585, .085, (TURQ, OCRE), VERM, .040, 0, None, .70, ln * .8); L.forma(np.vstack([arco(.40, -.2, pi + .2), [(0, -.02)]]), OCRE, .046, .012, .05, linha=(ln, TINTA)); L.forma(np.vstack([arco(.315, -.2, pi + .2), [(0, -.02)]]), VERM, .052, .008, .04, linha=(ln, TINTA)); joia(L, 0, .08, .16, .060, (TURQ, CREME, OCRE), True, 1.8, ln * .8)
-    # the brow band it is bound to, its ties
-    for s in (-1, 1):
-        for k, (dx, c) in enumerate(((.0, VERM2), (.16, TURQ))): X = s * (.70 + dx); f = cv([(X - .06, -.10), (X + .06, -.10), (X + s * .07 + .075, -.40), (X + s * .07 - .075, -.40)], 3); L.forma(f, c, .020 + k * .004, .008, .02, linha=(ln, TINTA)); [L.forma(mo.fita([(X + s * .045 - .07, -.30 - q), (X + s * .045 + .07, -.30 - q)], .022, (0, 0)), CREME, .030, .003, .008, linha=(ln * .6, TINTA)) for q in (0, .045)]
-    L.forma(caixa(-1.02, -.15, 1.02, .03), VERM, .050, .012, .025, linha=(ln, TINTA)); L.forma(caixa(-1.04, .012, 1.04, .040), CREME, .058, .006, .010, linha=(ln * .8, TINTA)); L.forma(caixa(-1.04, -.162, 1.04, -.134), CREME, .058, .006, .010, linha=(ln * .8, TINTA)); [joia(L, x, -.061, .050, .060, ((TURQ, CREME, OCRE), (OCRE, CREME, TURQ))[i % 2], i % 2 == 0, 1.2, ln * .7) for i, x in enumerate(np.linspace(-.90, .90, 11))]
-    F = T.folha(vario=.12, mao=.0005, corte=.0014); tempo(F, .12, .03, .08, '#b99a68', .45, .16); a = F.assa(raios=(.004, .012, .035))
-    if P: P.mural('penacho', 'penacho', (0, 0, 1, 1), (w, h))
-    return a
-
-
 def aguia(L, ln=.016):
     """The eagle that goes up with the day, seen from the front, its head to the side: 2 across its wings, a flower in each foot."""
     l = (ln, TINTA); A = dict(rem=['#7a4c2c', '#94643c'], ponta='#2a1c16', cob=[OCRE], cob2=[CREME], braco='#7a4c2c', fio=OCRE2, raque='#3a2418')
@@ -121,7 +84,7 @@ def tabuas(P=None):
     F = T.folha(vario=.16, mao=.0007, corte=.0010); g = up2(F, _fib(F.H, F.W, 5)); p = (np.abs(F.c - lin(hexa(pau))).max(-1) < .16)[..., None]; y_ = ((np.arange(F.ny) + .5) / F.py)[:, None]; nw = up2(F, ruido(F.H, F.W, .30 * F.W / F.w, 9, 3)); vv = .5 + .5 * np.sin(y_ * 190 + nw * 8); F.c *= np.where(p, 1 + g[..., None] * .32 + (vv[..., None] - .5) * .34, 1 + g[..., None] * .10); F.z += g * .0007; F.r = np.clip(F.r + g * .05, 0, 1); tempo(F, 0, .03, .03, '#b98a5a', .5, .18); return _ret(P, F, 'tabuas', m)
 
 
-def _fib(h, w, seed): r = np.random.default_rng(seed); g = nd.gaussian_filter(r.standard_normal((h, w)).astype(np.float32), (.8, w * .02), mode='wrap'); return g / (g.std() + 1e-9) * .4
+def _fib(h, w, seed): r = np.random.default_rng(seed); g = nd.gaussian_filter(r.standard_normal((h, w)).astype(np.float32), (1.2, w * .02), mode='wrap'); return g / (g.std() + 1e-9) * .4
 def _ret(P, F, nome, m):
     if P: P.tile(nome, nome, (m, m))
     return F.assa(raios=(.004, .012))
@@ -137,6 +100,6 @@ def esteira(P=None):
 
 
 SOL_K = 1
-TUDO = dict(penacho=penacho, sol=sol, reboco_polido=reboco_polido, reboco_branco=reboco_branco, tabuas=tabuas, esteira=esteira)
+TUDO = dict(sol=sol, reboco_polido=reboco_polido, reboco_branco=reboco_branco, tabuas=tabuas, esteira=esteira)
 if __name__ == '__main__':
     for nome in [a for a in sys.argv[1:] if not a.startswith('--')] or TUDO: t = time.time(); ver(TUDO[nome](), os.path.join(DIR, nome + '-olho.png')); print('%s %.1f s' % (nome, time.time() - t), flush=True)

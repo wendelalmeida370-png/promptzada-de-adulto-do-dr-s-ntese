@@ -142,11 +142,11 @@ def guerreiro(E, x, y, u, quem='aguia', vira=False, a=.0, seed=3):
 
 
 def painel(quem, w=.90, h=2.62, ppm=760):
-    """A pillar's panel: the warrior on deep red, a border of beads, a ground line, clouds cut in the ground behind him."""
-    E = Estela(w, h, ppm, cor='#7d2219'); g = np.random.default_rng(4 if quem == 'aguia' else 8); b = .052
+    """A pillar's panel: the warrior on lime, a border of beads, a ground line, clouds cut in the ground behind him, tone on tone."""
+    E = Estela(w, h, ppm, cor='#dccdae'); g = np.random.default_rng(4 if quem == 'aguia' else 8); b = .052
     for j in range(9):  # (tone on tone: the ground is never bare)
         for i in range(4):
-            x, y = .06 + (i + .5 * (j % 2)) * .235, .30 + j * .285; e, r = mo_espiral(.062); E.forma(fita(e * [1 if (i + j) % 2 else -1, 1] + [x, y], [.022, .020, .016, .010]), '#8f2d21', .0014, .0012, .005); E.forma([(x - .10, y - .085), (x + .10, y - .085)], '#8f2d21', .0014, .0010, .004, w=.013)
+            x, y = .06 + (i + .5 * (j % 2)) * .235, .30 + j * .285; e, r = mo_espiral(.062); E.forma(fita(e * [1 if (i + j) % 2 else -1, 1] + [x, y], [.022, .020, .016, .010]), '#cbb890', .0014, .0012, .005); E.forma([(x - .10, y - .085), (x + .10, y - .085)], '#cbb890', .0014, .0010, .004, w=.013)
     guerreiro(E, w / 2 + .012, .155, .1655, quem)
     for x in (0, w - b): E.forma([(x, 0), (x + b, 0), (x + b, h), (x, h)], '#17604f', .010, .002, .006)
     n = int(h / .047)

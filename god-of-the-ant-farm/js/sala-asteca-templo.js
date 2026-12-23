@@ -33,13 +33,13 @@
 
   const LARG = F => (F.escada ? Math.max(0.85, Math.min(1.08, (F.escada.x1 - F.escada.x0) * 0.21)) : 1);
 
-  // ---- a terrace: the slope of red stucco over a hand of bare stones, the framed band that stands out over it, its paved step; it opens where the
+  // ---- a terrace: the slope of white lime over a hand of bare stones, the framed band that stands out over it, its paved step; it opens where the
   // stair is cut into it
   function terraco(F, K, N, i, tem) {
     const h = N.y1 - N.y0, hs = h * 0.40, longe = F.longe, hb = 0.085, hf = h - hs - 2 * hb, x = 0.24, meio = F.escada ? F.escada.x1 + LARG(F) * 0.5 : 0;
     for (const k of N.lados) { const V = F.lados[k], L = V.len / 2, fr = V.n[1] > 0.5 && meio, T = fr ? [[-L, -meio], [meio, L]] : [[-L, L]];
       const s = v => 0.40 - 0.34 * v, tal = (a, b, tile, cor) => { for (const [c0, c1] of T) chapa(K, { tile, cor }, (u, v) => { const t = a + (b - a) * v, e = s(t), q = c => (Math.abs(Math.abs(c) - L) < 1e-3 ? c + Math.sign(c) * e : c); return ponto(V, q(c0) + (q(c1) - q(c0)) * u, hs * t, e); }, (u, v) => [(c0 + (c1 - c0) * u) / 2, hs * (a + (b - a) * v) / 2 + i * 0.37]); };
-      if (longe) tal(0, 1, 'reboco-fora', VERM); else { tal(0, 0.26, 'pedra-fora', PEDRA); tal(0.26, 1, 'reboco-fora', VERM); }
+      if (longe) tal(0, 1, 'reboco-fora', REB); else { tal(0, 0.24, 'pedra-fora', PEDRA); tal(0.24, 0.30, 'reboco-fora', SANGUE); tal(0.30, 1, 'reboco-fora', REB); } // (the slopes are lime: the red is the friezes' and the stair's)
       for (const [a, b] of T) { barra(K, V, liso(REB), a, b, hs, hs + hb, x + 0.04, longe ? null : { topo: REB, base: SANGUE }); barra(K, V, { trim: tem.tablero ? 'tablero' : 'discos-fora' }, a, b, hs + hb, h - hb, x - 0.05, { fase: i * 0.31 }); barra(K, V, liso(REB), a, b, h - hb, h + 0.006, x + 0.08, longe ? null : { base: SANGUE }); }
       // (on the way up's side the suns of the band stand out of the wall: one plumed disc on every painted one, five metres that repeat)
       if (fr && !longe && hf > 0.35) { const Lr = 5 * hf / 0.60, kd = hf * 0.66; for (const f of [2.26, 4.78]) for (let n = -9; n < 9; n++) { const u = (f / 5 + n - i * 0.31) * Lr; if (Math.abs(u) > meio + 0.62 && Math.abs(u) < L - 0.40) K.modelo('disco-fora', { p: ponto(V, u, hs + hb + hf / 2 - 0.70 * kd, 0.03), ry: giro(V), k: kd, corte: 'trama', lod: 0 }); } }

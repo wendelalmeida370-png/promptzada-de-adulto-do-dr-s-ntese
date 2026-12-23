@@ -377,6 +377,52 @@ def fogos(tam=1024):
     T.poe(t.ouro(T, rug=.32, falha=.04), np.clip(fa * T['disco'], 0, 1)); guarda('fogos', dict(fogos=dict(t=T.fim())), {'braseiro': dict(lods=f.lods(b), anc=dict(fogo=(0, 1.02, 0))), 'lampadario': dict(lods=f.lods(l), anc=dict(bico1=(TOCHA[0] - .035, 1.518, TOCHA[1] - .010)))})
 
 
+# ------------------------------ the one who brings the rain ------------------------------
+MASI = MASC + ('pedra', 'pano', 'jarro', 'agua', 'coroa', 'junta', 'manto', 'saia')
+
+
+def _idolo(tam):
+    """The rain, sitting: hewn out of one block, 0.9 × 0.7 × 2.1 — the feet and the knees together, the arms round a jar that spills, over the collar the ringed eyes and
+    the long teeth of the house's own rain, a crown of folded paper with its two bows. (No one god's portrait: this house's own.)"""
+    H = v3(0, 1.375, -.095); K = 1.10; M = mat(np.eye(3), H - v3(0, .610 * K, 0), K); G = {k: [u(f.Movido(v, M))] for k, v in _face_chuva().items() if k != 'pluma'}
+    B = lambda c, h, r, k=0.0, R=None: u(f.RBox(v3(*c), h, r, R), k)
+    G['pele'] += [E(H + v3(0, .02, .085), (.245, .300, .200), .02), T_([(0, 1.00, -.06), (0, 1.20, -.03)], .150, .05)]
+    corpo = []; G['manto'] = [B((0, .840, -.135), (.205, .240, .095), .075), B((0, 1.040, -.090), (.235, .040, .075), .075, .05), B((0, .620, -.150), (.285, .240, .110), .050, .04), tira(f.Tubo([(-.5, .372, -.30), (.5, .372, -.30)], .012), .004)]; G['saia'] = [B((0, .455, .030), (.225, .120, .200), .050), B((0, .400, .235), (.085, .095, .030), .020, .02), *[T_([(-.090 + .018 * k, .320, .262), (-.092 + .0184 * k, .300, .268)], .0085, .002) for k in range(11)]]; G['junta'] = []
+    for s in (1, -1):
+        corpo += [T_([(.150 * s, .520, -.04), (.175 * s, .720, .150), (.172 * s, .755, .205)], [.125, .115, .098], .04), T_([(.172 * s, .750, .205), (.178 * s, .550, .235), (.176 * s, .350, .215)], [.100, .092, .070], .03), E((.176 * s, .325, .262), (.078, .050, .110), .03)]
+        corpo += [T_([(.280 * s, 1.060, -.05), (.345 * s, .860, .030), (.330 * s, .790, .120), (.150 * s, .905, .262)], [.092, .076, .070, .052], .03, n=60), E((.112 * s, .905, .292), (.050, .058, .036), .02)] + [T_([(.128 * s, .938 - .028 * k, .300), (.070 * s, .936 - .028 * k, .322)], .0150, .004) for k in range(4)]
+        G['anel'] += [u(f.Tubo([(.330 * s + .080 * math.cos(a), .800 + .030 * math.cos(a) * s, .110 + .080 * math.sin(a)) for a in np.linspace(0, TAU, 30)], .020), 0), T_([(.176 * s + .092 * math.cos(a), .400, .215 + .092 * math.sin(a)) for a in np.linspace(0, TAU, 30)], .021)]
+        corpo += [E(((.128 + .033 * k) * s, .302, .362 - .006 * k), (.0165, .022, .026), .006) for k in range(4)]
+    G['junta'] = corpo; G['jarro'] = [E((0, .860, .245), (.118, .128, .112), 0), T_([(0, .955, .245), (0, 1.010, .245)], [.066, .088], .02)]
+    G['agua'] = [T_([(.044 * i, 1.000, .318), (.050 * i, .930, .356 + .006 * (i % 2)), (.056 * i, .760, .352), (.066 * i, .560, .330 + .004 * (i % 2)), (.070 * i, .330, .352), (.074 * i, .290, .376)], [.018, .022, .021, .023, .024, .016], .004, n=60) for i in (-1, 0, 1)] + [E((.044 * i, 1.005, .275), (.030, .020, .044), .01) for i in (-1, 0, 1)]
+    a = np.linspace(-1.35, 1.35, 60); G['disco'] += [E((.262 * math.sin(q), 1.085 - .035 * math.cos(q), -.045 + .215 * math.cos(q)), (.028, .028, .022), 0) for q in np.linspace(-1.2, 1.2, 9)]; G['faixa'] += [T_([(.258 * math.sin(q), 1.120 - .035 * math.cos(q), -.050 + .200 * math.cos(q)) for q in a], .026, .004), T_([(.262 * math.sin(q), 1.045 - .030 * math.cos(q), -.045 + .213 * math.cos(q)) for q in a], .018, .004)]
+    # the crown: a high band, the folded paper standing behind it like an open book, a bow on either side
+    G['coroa'] = [B((0, 1.705, -.060), (.222, .048, .135), .020), B((0, 1.768, -.060), (.240, .014, .152), .010)] + [B((0, 1.36, -.285), (.175, .255, .030), .014)]; G['pano'] = [T_([(.054 * i, 1.780, -.110), (.080 * i, 1.960, -.140), (.094 * i, 2.085 - .006 * i * i, -.165)], [.034, .040, .036], .002, achata=((0, 0, 1), .62)) for i in range(-4, 5)]
+    for s in (1, -1): G['pano'] += [E((.300 * s, 1.735, -.030), (.024, .085, .085), 0)] + [B((.292 * s, 1.440, -.070), (.022, .200, .070), .010)]; G['anel'] += [E((.330 * s, 1.735, -.030), (.022, .040, .040), 0)]
+    G['disco'] += [E((x, 1.700, .098), (.034, .034, .018), 0) for x in (-.165, -.055, .055, .165)]
+    def bloco(q):
+        """(the step of the block: waves in two rows, cut in)"""
+        x = np.where(np.abs(q.V[:, 0]) / .452 > np.abs(q.V[:, 2]) / .352, q.V[:, 2], q.V[:, 0]); y = q.V[:, 1]; L = .115; k = (x / L) % 1 - .5; o = np.hypot(k * L, y - .150); lado = np.abs(y - .150) < .10; d = -.010 * passo(.055, .062, np.abs(y - .150)) * lado * (np.abs(y - .150) < .085); d -= .009 * lado * passo(.006, .003, np.abs(o - .030)); d -= .009 * lado * passo(.006, .003, np.abs(o - .012)); return q.desloca(d)
+    h = .0062 if RASO else .0044; G['pedra'] = [B((0, .150, 0), (.440, .125, .340), .012), B((0, .014, 0), (.450, .020, .350), .008), B((0, .278, .0), (.448, .018, .348), .008)]
+    m = []
+    for k in MASI:
+        if not G.get(k): continue
+        q = f.barro(G[k], h if k in ('pele', 'junta', 'pedra', 'agua') else h * .75, it=2); m.append((bloco(q) if k == 'pedra' else q).marca(**{n: float(n == k) for n in MASI}))
+    m = f.junta(*m); lv = f.leve_de(m, 5600, .0085, angulo=60, peso=lambda V: np.where((V[:, 1] > 1.10) & (V[:, 1] < 1.68) & (V[:, 2] > .06), .5, 1.0)); p = [Peca('idolo', m, lv, id=1, gaiola=.030)]; dens = f.empacota(p, tam, 4); print('  %d tri, densidade %.0f' % (len(lv.tri()), dens), flush=True); return p, f.grava(p, tam, MASI, ao_longe=.5, ao_perto=.03), dens
+
+
+@feito
+def idolo(tam=1024):
+    p, m, dens = assado('idolo', lambda: _idolo(512 if RASO else tam)); T = t.Tela(m, dens); P = T.P; x, y, z = P[..., 0], P[..., 1], P[..., 2]; n1, n2 = t.ruido(P, .16, 1, 4), t.ruido(P, .009, 2, 3); cor = lambda c, a=.72, b=.42: t.lin(c) * (a + b * n1[..., None]) * (.88 + .24 * n2[..., None]); pd = t.pedra(T, '#9a9384', '#6f6a5e', .12, .82, .0010, 5); T.poe(pd, 1.0)
+    fio = passo(.40, .62, t.ruido(P, .10, 8, 3)); gasto = 1 - .75 * T.aresta - .25 * fio                 # (the earths left on the stone: whole in the hollows, gone where the hands and the water pass)
+    for k, c, r, q in (('manto', '#e2d8bf', .78, .80), ('saia', '#e2d8bf', .78, .85), ('pele', '#4b8285', .66, .80), ('anel', '#e6dcc0', .60, .95), ('olho', '#efe6cc', .32, 1), ('nariz', '#4b8285', .62, .8), ('labio', '#a8402c', .6, .9), ('dente', '#efe6cc', .42, 1), ('faixa', '#c08a3c', .6, .85), ('disco', '#4fa79a', .5, .95), ('jarro', '#a05a3a', .6, .9), ('agua', '#5f979f', .46, .85), ('coroa', '#8c3a2c', .70, .72), ('pano', '#e9dfc6', .74, .95)): T.poe((cor(c), r, 0.0, 0.0), np.clip(T[k] * q * gasto, 0, 1))
+    ps = T['pedra']; T.poe((cor('#3f8791'), .7, 0.0, 0.0), ps * (np.abs(y - .150) < .062) * (np.abs(T.NO[..., 1]) < .5) * .75 * gasto); T.poe((cor('#e6dcc0'), .7, 0.0, 0.0), ps * ((y > .262) + (y < .034)) * (np.abs(T.NO[..., 1]) < .5) * .7 * gasto)
+    on_ = passo(.004, .000, np.abs(np.hypot(((x / .11) % 1 - .5) * .11, y - .70) - .030)); T.poe((cor('#3f7f8a'), .7, 0.0, 0.0), T['manto'] * gasto * np.clip((np.abs(y - .455) < .022) + (np.abs(y - .940) < .016) * (z < -.1) + on_ * (np.abs(y - .70) < .05), 0, 1) * .85); T.poe((cor('#9c3a2a'), .7, 0.0, 0.0), T['manto'] * gasto * (np.abs(y - .412) < .014) * .85); T.poe((cor('#9c3a2a'), .7, 0.0, 0.0), T['saia'] * gasto * (np.abs((y % .074) - .037) < .012) * .85)
+    pn = T['pano'] * (np.abs(x) > .25); T.poe((cor('#231a17'), .7, 0.0, 0.0), np.clip(pn * passo(.030, .024, np.abs((y % .100) - .05)) * (y < 1.62) * .85, 0, 1)); T.poe((cor('#231a17'), .7, 0.0, 0.0), T['pano'] * (np.abs(x) < .40) * (y > 2.035) * .8)
+    q = y - (1.375 - .610 * 1.10); yy = q / 1.10; an = np.arctan2(x, z + .095); a = np.abs(an) * .27; T.poe((t.lin('#14100e'), .22, 0.0, 0.0), T['olho'] * passo(.0125, .0100, np.hypot(a - .088, yy - .678))); T.poe((t.lin('#1c1512'), .6, 0.0, 0.0), T['pele'] * (yy > .440) * (yy < .552) * (np.abs(an) < .46) * passo(.035, .015, np.abs(yy - .497) - .030) * .85)
+    T.poe((cor('#dfe9df'), .5, 0.0, 0.0), T['agua'] * passo(.55, .8, np.sin(y * 70 + x * 60)) * .7); T.suja('#241d16', .85, .10, longe=.45); T.gasta(.35, 1.25); guarda('idolo', dict(idolo=dict(t=T.fim())), {'idolo': dict(lods=f.lods(p))})
+
+
 # ------------------------------ the furniture of the court ------------------------------
 def esteira(a, b, s=.021):
     """The mat of split reeds, two over and two under, at (a, b) metres: → (its height 0..1, 1 where the reed on top runs along a)."""
@@ -717,7 +763,7 @@ _ver = A.ver; A.ver = lambda s, **k: _ver(s, **{**PERTO.get(s, {}), **k})
 
 
 A.relevo.update(onca=.8, fogos=.55, biombo=.55, moveis=.55)     # (the grain under a point's size: never seen, and it is a third of the file)
-Q = dict(onca=dict(a=30, n=36, o=30), fogos=dict(a=40, n=44, o=40), biombo=dict(a=40, n=42, o=40), porta=dict(a=60, n=74, o=60), moveis=dict(a=40, n=44, o=40))    # (each set's own: the beast is large and near, the door is small on the card)
+Q = dict(onca=dict(a=26, n=30, o=26), fogos=dict(a=40, n=44, o=40), biombo=dict(a=40, n=42, o=40), porta=dict(a=60, n=74, o=60), moveis=dict(a=40, n=44, o=40), idolo=dict(a=42, n=36, o=34))    # (each set's own: the beast is large and near, the door is small on the card)
 def pacote(pasta=None):
     """This hand's own part of the people's pack: js/nobre-asteca-4.js, which the first file lists (`mais`). Weighed beside the drafts first; --grava writes it."""
     from pacote import Pacote, _uri, _nor8

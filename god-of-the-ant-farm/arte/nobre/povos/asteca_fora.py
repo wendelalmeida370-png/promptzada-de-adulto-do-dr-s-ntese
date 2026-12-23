@@ -433,7 +433,7 @@ def faz_pedra():
     P = [((i + .5 * (j % 2) + g.uniform(-.13, .13)) / fl % 1, (j + .5 + g.uniform(-.10, .10)) / fl) for j in range(fl) for i in range(fl)]; d1 = np.full(F.z.shape, 9.)
     for k, (x, y) in enumerate(P):
         dx = np.abs(X / F.nx - x); dx = np.minimum(dx, 1 - dx) * .86; dy = np.abs(Y / F.ny - y); dy = np.minimum(dy, 1 - dy); d = (dx ** 3 + dy ** 3) ** (1 / 3); m = d < D; d1 = np.where(m, D, np.minimum(d1, d)); I = np.where(m, k, I); D = np.where(m, d, D)
-    j = np.clip((d1 - D) * 2.0 / .034, 0, 1) ** .5; F.z += j * .034 + ruido(F.ny, F.nx, 10, 5, 4) * .004 * j; tom = g.uniform(.62, 1.15, len(P))[I.astype(int)]; q = g.uniform(0, 1, len(P))[I.astype(int)]; pe = lin(hexa('#94877a')) * tom[..., None] * (1 + ruido(F.ny, F.nx, 14, 7, 4) * .30)[..., None]; pe = np.where((q > .86)[..., None], lin(hexa('#8a4334')) * tom[..., None], pe); k = np.clip((j - .35) * 4, 0, 1)[..., None]; F.c = F.c * (1 - k) + pe * k; F.gasta('#5f4f40', .4, .2); return dict(mapa=F.assa())
+    j = np.clip((d1 - D) * 2.0 / .034, 0, 1) ** .5; F.z += j * .034 + ruido(F.ny, F.nx, 10, 5, 4) * .004 * j; tom = g.uniform(.62, 1.15, len(P))[I.astype(int)]; q = g.uniform(0, 1, len(P))[I.astype(int)]; pe = lin(hexa('#b9ac9c')) * tom[..., None] * (1 + ruido(F.ny, F.nx, 14, 7, 4) * .30)[..., None]; pe = np.where((q > .90)[..., None], lin(hexa('#a5705c')) * tom[..., None], pe); k = np.clip((j - .35) * 4, 0, 1)[..., None]; F.c = F.c * (1 - k) + pe * k; F.gasta('#7d6c5a', .35, .2); return dict(mapa=F.assa())
 
 
 # ------------------------------ in the round: the serpent's head at the foot of the flight, the brazier ------------------------------
@@ -508,7 +508,7 @@ def t_(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t
 
 
 def faz_braseiro():
-    """The brazier of stone: two cups foot to foot, studded, a knotted bow round its waist, its bowl full of ash. 1.25 high, its rim 1.0 across."""
+    """The brazier of stone: two cups foot to foot, studded, a rosette of folded paper at its waist, black drops on it, its bowl full of ash. 1.25 high, its rim 1.0 across."""
     import ver as w
     from forma import Ellipsoid, RBox, Tubo, u, tira, rot_z, rot_y
     n = 48; pf = np.array([(.0, 0), (.44, 0), (.44, .10), (.40, .13), (.34, .40), (.265, .56), (.265, .68), (.33, .80), (.44, 1.00), (.50, 1.04), (.50, 1.22), (.42, 1.25), (.36, 1.13), (0, 1.09)])
@@ -519,14 +519,16 @@ def faz_braseiro():
             e = b - a; k = np.clip(((q - a) @ e) / max(e @ e, 1e-12), 0, 1); d = np.minimum(d, np.hypot(*(q - a - k[:, None] * e).T)); c = (a[1] > q[:, 1]) != (b[1] > q[:, 1]); ins ^= c & (q[:, 0] < (b[0] - a[0]) * (q[:, 1] - a[1]) / (b[1] - a[1] if b[1] != a[1] else 1e-12) + a[0])
         return np.where(ins, -d, d) - .004
     corpo = [u(CS.Custom(sd, ((-.52, -.02, -.52), (.52, 1.28, .52))))]; bot = [u(Ellipsoid((np.sin(a) * R, y, np.cos(a) * R), (r, r, r)), .006) for y, R, r, k, o in ((.235, .378, .040, 18, 0), (.90, .385, .040, 18, .5), (1.13, .50, .034, 24, 0)) for i in range(k) for a in [(i + o) * 2 * np.pi / k]]
-    laco = [u(CS.Torus((0, .62, 0), .262, .034, sy=1.9), .006)]
+    # (the rosette of folded paper that is tied to what belongs to the rain: pleats round a knob, two pleated ends hanging)
+    laco = [u(CS.Torus((0, .62, 0), .262, .030, sy=1.7), .006)]
     for g in (0, np.pi):
-        M = lambda x, y, z: (np.cos(g) * x + np.sin(g) * z, y, -np.sin(g) * x + np.cos(g) * z)
-        for s in (-1, 1): laco += [u(Tubo([M(0, .62, .33), M(s * .14, .75, .345), M(s * .25, .70, .30), M(s * .24, .57, .30), M(s * .12, .55, .335), M(0, .62, .33)], [.040, .066, .074, .070, .060, .040], achata=(M(0, .1, 1), .42)), .006), u(Tubo([M(s * .02, .60, .335), M(s * .07, .42, .37), M(s * .10, .22, .41)], [.050, .068, .086], achata=(M(0, .35, 1), .34)), .006)]
-        laco.append(u(Ellipsoid(M(0, .62, .345), (.062, .075, .045)), .01))
+        M = lambda x, y, z: (np.cos(g) * x + np.sin(g) * z, y, -np.sin(g) * x + np.cos(g) * z); n_ = 18; d_ = lambda x, y, z: np.array(M(x, y, z)) - np.array(M(0, 0, 0))
+        for i in range(n_): a = 2 * np.pi * i / n_; c, s_ = np.cos(a), np.sin(a); laco.append(u(Tubo([M(c * .045, .64 + s_ * .045, .345), M(c * .13, .64 + s_ * .13, .350 + .010 * (i % 2)), M(c * .215, .64 + s_ * .215, .362 + .016 * (i % 2))], [.014, .024, .034]), .003))
+        for s_ in (-1, 1): laco += [u(Tubo([M(s_ * (.030 + .030 * k), .46, .352 + .012 * (k % 2)), M(s_ * (.050 + .038 * k), .30, .385 + .012 * (k % 2)), M(s_ * (.062 + .044 * k), .17, .415 + .012 * (k % 2))], [.018, .021, .024]), .003) for k in range(3)]
+        laco.append(u(Ellipsoid(M(0, .64, .362), (.062, .062, .036)), .004))
     m = inteira(f.barro(corpo + bot + laco, .022 if RASC else .012)); V = m.V; r = np.hypot(V[:, 0], V[:, 2]); m.marca(bot=f.perto(bot, V, .012), laco=f.perto(laco, V, .012), cinza=(t_(1.06, 1.08, V[:, 1]) * (1 - t_(.37, .40, r))), aro=t_(1.02, 1.03, V[:, 1]) * t_(.40, .42, r), pe=1 - t_(.115, .125, V[:, 1]))
     def faz(T, t):
-        g = t.ruido(T.P, .012, 5, 3); T.poe((lin(hexa('#8d7a68')) * (1 + (g[..., None] - .5) * .5), .82, 0., g * .001)); terra(T, t, VERM, np.maximum(T['aro'], T['pe']), .80, .9, 1); terra(T, t, OCRE, T['bot'], .78, .8, 2); listra_ = (np.sin(T.P[..., 1] * 115) > .55).astype(np.float32); terra(T, t, REB, T['laco'], .84, .3, 3); terra(T, t, TURQ, T['laco'] * listra_, .84, .4, 4); c = t.ruido(T.P, .03, 8, 3); T.poe((lin(hexa('#2a2522')) * (.6 + c[..., None] * 1.3), .95, 0., c * .01), T['cinza']); T.poe((lin(hexa('#1d1815')), .9, 0., 0.), t.passo(1.10, 1.25, T.P[..., 1]) * t.passo(.50, .40, np.hypot(T.P[..., 0], T.P[..., 2])) * .7)
+        g = t.ruido(T.P, .012, 5, 3); T.poe((lin(hexa('#8d7a68')) * (1 + (g[..., None] - .5) * .5), .82, 0., g * .001)); terra(T, t, VERM, np.maximum(T['aro'], T['pe']), .80, .9, 1); terra(T, t, OCRE, T['bot'], .78, .8, 2); gota = t.passo(.68, .72, t.ruido(T.P, .026, 21, 2)); terra(T, t, REB, T['laco'], .84, .25, 3); terra(T, t, '#2b2622', T['laco'] * gota, .80, .3, 4); c = t.ruido(T.P, .03, 8, 3); T.poe((lin(hexa('#2a2522')) * (.6 + c[..., None] * 1.3), .95, 0., c * .01), T['cinza']); T.poe((lin(hexa('#1d1815')), .9, 0., 0.), t.passo(1.10, 1.25, T.P[..., 1]) * t.passo(.50, .40, np.hypot(T.P[..., 0], T.P[..., 2])) * .7)
     d = pinta_(m, 256 if RASC else 512, 2000, 'braseiro', faz, .02, claro=liso_(corpo + bot + laco, .022 if RASC else .014)); w.folha(os.path.join(DIR, 'braseiro.png'), d['lods'][0], *d['mapa'], vistas=((0, 8, 1), (90, 25, 1)), lado=460, legenda='braseiro'); return d
 
 
@@ -537,7 +539,7 @@ def monta(P):
     d = {k: pickle.load(open(os.path.join(DIR, k + '.pkl'), 'rb')) for k in FAZ if os.path.exists(os.path.join(DIR, k + '.pkl'))}; A = np.zeros((H, W, 3), np.float32) + .4; N = np.zeros((H, W, 3), np.float32) + [0, 0, 1]; O = np.zeros((H, W, 3), np.float32) + [1, .7, 0]
     for k in LUG:
         if k in d: x, y, w, h = LUG[k]; g = np.s_[y:y + h, x:x + w]; A[g], N[g], O[g] = d[k]['mapa']
-    P.tex('fora', *leves(A, N, O, .8, 1.6), heroi=True, leve=True, q=dict(a=34, n=16, o=34))
+    P.tex('fora', *leves(A, N, O, .8, 1.6), heroi=True, leve=True, q=dict(a=30, n=14, o=28))
     for k in LUG:
         for n, l in d.get(k, {}).get('modelos', {}).items(): P.modelo(n, 'fora', l)
     for k, w, h in (('aguia', 1.72, 2.9), ('onca', 1.72, 2.9), ('serpente', 4.4, 1.96), ('pilar', .85, 2.9), ('pilar2', .85, 2.9)): P.mural(k + '-fora', 'fora', uvde(k), (w, h))  # (from afar, the same pictures flat)
@@ -545,7 +547,7 @@ def monta(P):
         P.tex('faixa-fora', *leves(*d['faixas']['mapa'], .8, 1.6), heroi=True, leve=True, q=dict(a=38, n=18, o=34))
         for n, (a, b, h) in d['faixas']['trims'].items(): P.trim(n + '-fora', 'faixa-fora', (a, b), h, 4.0)
     for n, m in (('reboco', (2., 2.)), ('pedra', (2., 2.))):
-        if n in d: P.tex(n + '-fora', *leves(*d[n]['mapa']), leve=True, q=dict(a=60, n=30, o=40)); P.tile(n + '-fora', n + '-fora', m)
+        if n in d: P.tex(n + '-fora', *leves(*d[n]['mapa']), leve=True, q=dict(a=50, n=26, o=32)); P.tile(n + '-fora', n + '-fora', m)
     for n, q in (('cabeca', 'cabeca-serpente'), ('braseiro', 'braseiro-fora')):
         if n in d: P.tex(q, *leves(*d[n]['mapa'], 1.0, 1.6), leve=True, q=dict(a=40, n=18, o=36)); P.modelo(q, q, d[n]['lods'])
 
