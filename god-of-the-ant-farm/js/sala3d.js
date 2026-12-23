@@ -46,7 +46,9 @@
     const l = p.levels.find(q => q.lv === m.lv); const ez = FRENTE[p.side] || FRENTE.S, ex = [ez[1], -ez[0]]; const r = m.r; const cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2;
     const W = Math.abs((r[2] - r[0]) * ex[0] + (r[3] - r[1]) * ex[1]), D = Math.abs((r[2] - r[0]) * ez[0] + (r[3] - r[1]) * ez[1]);
     const loc = (x, z) => [(x - cx) * ex[0] + (z - cz) * ex[1], (x - cx) * ez[0] + (z - cz) * ez[1]];
-    const yaw = Math.atan2(ez[0], ez[1]); const H = l.h;
+    const yaw = Math.atan2(ez[0], ez[1]);
+    // (a room wholly under a higher storey ends at that storey's boards, not at the top of its own level: the great palace's banquet, beside a hall twice as high)
+    let H = l.h; if (!m.open) for (const q of p.levels) if (q.y > l.y + 0.5 && q.area) for (const a of q.areas || [q.area]) if (a[0] < r[0] + 0.15 && a[1] < r[1] + 0.15 && a[2] > r[2] - 0.15 && a[3] > r[3] - 0.15) H = Math.min(H, q.y - (q.slab || 0) - l.y);
     const lados = {
       fundo: { len: W, o: [0, -D / 2], u: [1, 0], n: [0, 1] }, frente: { len: W, o: [0, D / 2], u: [-1, 0], n: [0, -1] },
       esq: { len: D, o: [-W / 2, 0], u: [0, -1], n: [1, 0] }, dir: { len: D, o: [W / 2, 0], u: [0, 1], n: [-1, 0] } };

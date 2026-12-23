@@ -22,6 +22,8 @@
 //      que se vê de fora), e as venezianas nunca fechadas sobre ela
 //  l11 a sala alta: em cada cômodo fechado, do chão ao teto dele, o meio do cômodo é «dentro» — o salão do trono, que sobe até o
 //      beiral entre alas de dois andares, com a luz das janelas até em cima (a metade de cima ficava fora do volume, preta: L-2491)
+//  l12 toda janela da rua dá céu: em cada planta diferente, nenhum cômodo com janela para fora fica sem céu nenhum (a parede que não cai na
+//      grade da planta tapava a sua própria janela: L-2555)
 //   node qa/luz.js [mundo]        ONLY=l1,l2 …
 'use strict';
 const path = require('path');
@@ -195,6 +197,20 @@ if (want('l11')) {
       let lo = 0, loN = 0, hi = 0, hiN = 0, out = 0; for (let y = l.y + 0.6; y < l.y + l.h - 0.3; y += 0.3) { const q = L.sample(v, x, y, z); if (!q || q.dentro < 0.99) { out++; continue; } if (y < over[0].y) { lo += q.ceu; loN++; } else { hi += q.ceu; hiN++; } }
       const a = loN ? lo / loN : 0, c2 = hiN ? hi / hiN : 0; if (out) bad.push(`${b.type}#${b.id} ${m.fn} (${out} alturas fora)`); if (a > 0.001 && c2 < a * 0.2) dark.push(`${b.type}#${b.id} ${m.fn} (${a.toFixed(4)} embaixo, ${c2.toFixed(4)} em cima)`); } }
   ok('l11 a sala alta é «dentro» do chão ao teto, com o céu das janelas até em cima', n > 300 && tall > 0 && !bad.length && !dark.length, `${n} cômodos, ${tall} mais altos que um andar${bad.length ? '; fora do volume: ' + bad.slice(0, 5).join(', ') : ''}${dark.length ? '; no escuro em cima: ' + dark.slice(0, 5).join(', ') : ''}`);
+}
+
+if (want('l12')) {
+  // ---- l12: every street window gives sky to its room
+  let n = 0; const preto = [], vi = new Set();
+  for (const [b, p] of planned()) {
+    if (vi.has(p.key)) continue; vi.add(p.key); const v = L.bake(p, [], new Set()); if (!v) continue;
+    for (const m of p.rooms) { if (m.open) continue; const l = p.levels.find(q => q.lv === m.lv), r = m.r;
+      const jan = p.holes.some(h => { const w = p.walls[h.wall]; if (!w || !w.outer || w.lv !== m.lv || h.door >= 0) return false; const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, x = w.a[0] + (w.b[0] - w.a[0]) * h.at / len, z = w.a[1] + (w.b[1] - w.a[1]) * h.at / len;
+        const dx = Math.min(Math.abs(x - r[0]), Math.abs(x - r[2])), dz = Math.min(Math.abs(z - r[1]), Math.abs(z - r[3])); return (dx < w.t && z > r[1] && z < r[3]) || (dz < w.t && x > r[0] && x < r[2]); });
+      if (!jan) continue; n++; let mx = 0; for (let i = 1; i < 8; i++) for (let k = 1; k < 8; k++) { const s = L.sample(v, r[0] + (r[2] - r[0]) * i / 8, l.y + Math.min(1.5, l.h / 2), r[1] + (r[3] - r[1]) * k / 8); if (s) mx = Math.max(mx, s.ceu); }
+      if (mx < 1e-4) preto.push(`${b.type}#${b.id} ${m.fn}`); }
+  }
+  ok('l12 toda janela da rua dá céu ao seu cômodo', n > 50 && !preto.length, `${n} cômodos com janela para a rua, ${vi.size} plantas${preto.length ? `; sem céu nenhum, ${preto.length}: ` + preto.slice(0, 6).join(', ') : ''}`);
 }
 
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU'); process.exit(fails.length ? 1 : 0);
