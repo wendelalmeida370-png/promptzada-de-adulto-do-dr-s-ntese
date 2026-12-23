@@ -56,12 +56,12 @@ def loft(nome, est, osso, k=.02, sinal=1, passo=.012, **m):
     return Massa(LOFT, nome, k, sinal, [e[0] for e in est], pesos(osso, len(est)), u=np.array([e[1] for e in est], float), v=np.array([e[2] for e in est], float), R=np.array([e[3] for e in est], float), passo=passo, **m)
 
 
-def musculo(nome, pts, osso, fora=(1, 0, 0), k=.012, sinal=1, e=2., passo=.012, tampa=.8, **m):
+def musculo(nome, pts, osso, fora=(1, 0, 0), k=.012, sinal=1, e=2., passo=.012, tampa=1.5, mergulho=.9, **m):
     """A fusiform mass along a line. Each point: x, y, z, how thick (half, along «fora»), how broad (half); or x, y, z, F, B, L, M: four half-breadths, «fora» the front."""
     P = np.array([p[:3] for p in pts], float); O = pesos(osso, len(P)); R = [quadrantes(p[3], p[3], p[4], p[4], e) if len(p) == 5 else quadrantes(*p[3:7], p[7] if len(p) > 7 else e) for p in pts]; f = np.asarray(fora, float); f = np.broadcast_to(f, P.shape).copy()
     if tampa:  # (the ends rounded, as deep as the end is thin)
         for i, j in ((0, 1), (-1, -2)):
-            d = nrm(P[i] - P[j]); r = np.min(R[i]); C = [(P[i] + d * r * tampa * t, R[i] * w) for t, w in ((.5, .87), (.80, .6), (.95, .31), (1., .05))]; Q, S = [c[0] for c in C], [c[1] for c in C]
+            d = nrm(P[i] - P[j]); r = np.min(R[i]); m_ = nrm(f[i] - d * (f[i] @ d)); C = [(P[i] + d * r * tampa * t - m_ * r * mergulho * t * t, R[i] * w) for t, w in ((.5, .87), (.80, .6), (.95, .31), (1., .05))]; Q, S = [c[0] for c in C], [c[1] for c in C]
             if i == 0: P = np.concatenate([Q[::-1], P]); R = S[::-1] + list(R); O = [O[0]] * 4 + O; f = np.concatenate([f[:1]] * 4 + [f])
             else: P = np.concatenate([P, Q]); R = list(R) + S; O = O + [O[-1]] * 4; f = np.concatenate([f] + [f[-1:]] * 4)
     return Massa(LOFT, nome, k, sinal, P, O, fora=f, R=np.array(R), passo=passo, lat=m.pop('lat', (1, 0, 0)), **m)
@@ -136,7 +136,7 @@ class Campo:
         """The skin as a net of quads h apart: v, f, n."""
         lo = s.B[:, :3][s.I[:, 0] != RELEVO].min(0) if lo is None else np.asarray(lo); hi = s.B[:, 3:][s.I[:, 0] != RELEVO].max(0) if hi is None else np.asarray(hi); lo, hi = np.ascontiguousarray(lo - 2 * h, F32), np.ascontiguousarray(hi + 2 * h, F32); mv = int(16 / h ** 2) + 100000; V = np.zeros((mv, 3), F32); F = np.zeros((mv, 4), np.int32); nf = ctypes.c_long()
         nv = lib().rede(*s._a, _p(lo), _p(hi), ctypes.c_float(h), _p(V), ctypes.c_long(mv), _p(F), ctypes.c_long(mv), ctypes.byref(nf)); assert nv <= mv and nf.value <= mv, (nv, nf.value)
-        V = V[:nv].copy(); F = F[:nf.value].copy(); F = F[(F >= 0).all(1)]; N = np.zeros_like(V); lib().assenta(*s._a, _p(V), _p(N), ctypes.c_long(nv), ctypes.c_float(h), ctypes.c_float(eps), voltas); return V.astype(float), F, N.astype(float)
+        V = V[:nv].copy(); F = F[:nf.value].copy(); F = F[(F >= 0).all(1)][:, ::-1].copy(); N = np.zeros_like(V); lib().assenta(*s._a, _p(V), _p(N), ctypes.c_long(nv), ctypes.c_float(h), ctypes.c_float(eps), voltas); return V.astype(float), F, N.astype(float)
 
 
 def assenta(massas):
