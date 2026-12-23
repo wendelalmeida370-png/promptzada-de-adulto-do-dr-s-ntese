@@ -156,7 +156,7 @@ def pe(q):
     a(ovo('talao', (x + .021 * w, .052, z - .012), (.022, .030, .024), q2, k=.034)); a(ovo('talao-dentro', (x - .021 * w, .052, z - .012), (.022, .030, .024), q2, k=.034))
     # under it: the sole hollow, the frog a wedge with its cleft
     a(loft('sola', [((x, y, z + dz), X, Zf, quadrantes(F, B, L * w, L * w, 2.1)) for y, dz, F, B, L in ((-.02, .033, .062, .046, .052), (.0, .033, .060, .044, .050), (.006, .031, .048, .036, .040), (.010, .030, .020, .016, .016))], q2, k=.003, sinal=-1, passo=.003))
-    a(corda('ranilha', [(x + .016, .010, z - .024, .012), (x + .007, .007, z + .01, .008), (x, .006, z + .045, .004)], q2, k=.004)); a(corda('ranilha-dentro', [(x - .016, .010, z - .024, .012), (x - .007, .007, z + .01, .008), (x, .006, z + .045, .004)], q2, k=.004))
+    a(corda('ranilha', [(x + .016, .010, z - .006, .010), (x + .007, .007, z + .01, .008), (x, .006, z + .045, .004)], q2, k=.004)); a(corda('ranilha-dentro', [(x - .016, .010, z - .006, .010), (x - .007, .007, z + .01, .008), (x, .006, z + .045, .004)], q2, k=.004))
     return m
 
 def perna_tras():
@@ -316,6 +316,14 @@ def poupa(m, M, piso=.03, passo=.080):
     R, t = M['cabeca']; c = np.linalg.norm(m['v'] - R @ np.array(H(.28, -.08, 0)) - t, axis=1); return np.clip(piso + passo * np.sqrt(k) + .16 * np.clip((.46 - c) / .10, 0, 1), 0, 1)  # (and the head, which is looked at from near)
 
 
+def alisa(m, M, n=10):
+    """After the collapse: evens the teeth it leaves on the thin edges (Taubin's two strokes, which do not shrink) — whole on the head, half on the body, nothing on the hooves, whose edges are sharp."""
+    import barro; f = np.asarray(m['f']); a = f.ravel(); b = np.roll(f, -1, 1).ravel(); a, b = np.concatenate([a, b]), np.concatenate([b, a]); v = np.array(m['v'], float); g = np.maximum(np.bincount(a, minlength=len(v)), 1)[:, None]
+    R, t = M['cabeca']; c = np.linalg.norm(v - R @ np.array(H(.28, -.08, 0)) - t, axis=1); w = np.maximum(np.clip((.46 - c) / .10, 0, 1), .5 * np.clip((v[:, 1] - .10) / .05, 0, 1))[:, None]
+    for i in range(2 * n): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * w * (.5 if i % 2 == 0 else -.52)
+    return dict(m, v=v, n=np.where(w > 0, barro.normais(v, f), m['n']))
+
+
 def junta_corpos(L):
     """One model of many bodies: v, f, n, c, k."""
     V, F, N, C_, K, o = [], [], [], [], [], 0
@@ -325,6 +333,6 @@ def junta_corpos(L):
 
 if __name__ == '__main__':
     k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; t = time.time(); L = modelo(float(k.get('h', .003)), k.get('pose', 'repouso'), crina=k.get('crina', '1') != '0'); t1 = time.time() - t
-    if int(k.get('pele', 290000)): L[0] = reduz(L[0], int(k.get('pele', 290000)), poupa(L[0], ESQ.quadros(POSES[k.get('pose', 'repouso')])))
+    if int(k.get('pele', 290000)): M = ESQ.quadros(POSES[k.get('pose', 'repouso')]); L[0] = alisa(reduz(L[0], int(k.get('pele', 290000)), poupa(L[0], M)), M)
     if int(k.get('pelo', 190000)) and len(L) > 3: g = junta_corpos(L[3:]); L[3:] = [reduz(g, int(k.get('pelo', 190000)), np.full(len(g['v']), .5))]
     m = junta_corpos(L); np.savez_compressed(r[0], **m); print('%d points, %d triangles; %.1f s the sculpture, %.1f s in all' % (len(m['v']), len(m['f']), t1, time.time() - t))
