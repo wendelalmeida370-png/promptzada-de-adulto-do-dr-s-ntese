@@ -1,7 +1,7 @@
 # cavalo: a light riding horse of the ancient world, a stallion of eight years, 1.48 m at the withers — the bones, the masses that hang from them, the
 # skin over all. Metres, +y up, the head toward +z, the animal's left at +x, the ground at y = 0. The numbers are ours, written from the published
 # proportions (the head's length, 0.58, is the measure); medidas.py holds them against the ruler.
-#   python arte/gente/cavalo/cavalo.py SAIDA.npz [h=.003] [pose=repouso|quadrado] [crina=1] [pele=220000 (triangles; 0: as the net made them)]
+#   python arte/gente/cavalo/cavalo.py SAIDA.npz [h=.003] [pose=repouso|quadrado] [crina=1] [pele=260000 pelo=210000 (triangles of the skin and of the hair; 0: as they were made)]
 import math, os, sys, time
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path.dirname(AQUI)]
@@ -78,7 +78,7 @@ def tronco_massas():
     a(musculo('esplenio', [(.022, 1.455, .455, .010, .035), (.044, 1.555, .555, .018, .065), (.054, 1.655, .645, .025, .082), (.055, 1.76, .738, .027, .085), (.050, 1.87, .850, .022, .07), (.045, 1.93, .95, .012, .040)], ['torax2', 'pescoco1', 'pescoco1:.5 pescoco2:.5', 'pescoco2:.5 pescoco3:.5', 'pescoco3:.5 pescoco4:.5', 'pescoco4'], k=0.06))
     a(musculo('serratil-cervical', [(.095, 1.30, .53, .02, .07), (.092, 1.42, .62, .028, .075), (.080, 1.55, .715, .022, .055), (.068, 1.66, .80, .012, .03)], ['torax2', 'pescoco1', 'pescoco2', 'pescoco3'], k=0.06))
     a(musculo('braquiocefalico', [(.062, 1.80, .955, .010, .026), (.070, 1.70, .910, .013, .045), (.079, 1.55, .842, .016, .060), (.096, 1.38, .780, .021, .070), (.118, 1.22, .735, .027, .078), (.136, 1.08, .695, .028, .070), (.140, .97, .660, .016, .048)], ['cabeca', 'pescoco4', 'pescoco3', 'pescoco2', 'pescoco1', 'torax2', 'umeroE'], fora=(1, 0, .45), k=.045))
-    a(musculo('esternocefalico', [(.046, 1.70, .985, .008, .018), (.042, 1.60, .940, .012, .028), (.040, 1.45, .890, .015, .036), (.042, 1.30, .842, .018, .042), (.036, 1.16, .784, .018, .044), (.02, 1.08, .735, .012, .03)], ['cabeca', 'pescoco4', 'pescoco3', 'pescoco2', 'pescoco1', 'torax2'], fora=(.7, 0, .7), k=.03))
+    a(musculo('esternocefalico', [(.046, 1.70, .985, .008, .018), (.042, 1.60, .940, .012, .028), (.040, 1.45, .890, .015, .036), (.042, 1.30, .842, .018, .042), (.036, 1.16, .784, .018, .044), (.02, 1.08, .735, .012, .03)], ['cabeca', 'pescoco4', 'pescoco3', 'pescoco2', 'pescoco1', 'torax2'], fora=(.7, 0, .7), k=.045))
     a(corda('traqueia', [(0, 1.72, .945, .028), (0, 1.60, .905, .034), (0, 1.45, .862, .037), (0, 1.30, .815, .038), (0, 1.17, .755, .036), (0, 1.07, .690, .030)], ['pescoco4', 'pescoco4', 'pescoco3', 'pescoco2', 'pescoco1', 'torax2'], k=.045))
     a(musculo('parotida', [(.062, 1.875, .975, .012, .030), (.060, 1.80, .965, .018, .042), (.050, 1.72, .955, .020, .042), (.034, 1.655, .945, .016, .030)], 'cabeca:.5 pescoco4:.5', k=.04))
     a(ovo('peito-base', (0, 1.02, .625), (.135, .150, .090), 'torax2', k=.05))
@@ -100,7 +100,7 @@ def tronco_massas():
     a(musculo('tensor-da-fascia', [(.200, 1.30, -.300, .022, .040), (.206, 1.19, -.345, .030, .080), (.200, 1.07, -.365, .030, .085), (.192, .97, -.350, .018, .055)], ['bacia', 'femurE', 'femurE', 'tibiaE'], k=.06))
     a(musculo('coxa-base', [(.100, 1.27, -.49, .074, .150), (.124, 1.12, -.49, .086, .175), (.138, .99, -.455, .068, .140), (.148, .90, -.415, .046, .090)], ['bacia', 'femurE', 'femurE', 'tibiaE'], k=.05))
     a(ovo('trocanter', (.185, 1.18, -.545), (.045, .085, .085), 'femurE', k=0.07))
-    a(musculo('quadriceps', [(.150, 1.16, -.425, .055, .05), (.165, 1.06, -.380, .066, .062), (.172, .97, -.335, .046, .055), (.177, .915, -.316, .022, .034)], ['femurE', 'femurE', 'femurE', 'femurE:.5 tibiaE:.5'], fora=(.25, 0, 1), k=.05, passo=.006))
+    a(musculo('quadriceps', [(.150, 1.16, -.425, .055, .05), (.165, 1.06, -.380, .066, .062), (.172, .97, -.335, .046, .055), (.177, .915, -.316, .022, .034)], ['femurE', 'femurE', 'femurE', 'femurE:.5 tibiaE:.5'], fora=(.25, 0, 1), k=.05, passo=.004))
     a(ovo('patela', (.178, .915, -.318), (.030, .044, .028), 'femurE:.5 tibiaE:.5', k=.05))
     # the last ribs, faint, and the arch where they end
     for i, q in enumerate((.10, .28, .5, .75, 1., .9, .55)): zt = .145 - .0545 * i; a(relevo('costela', [(.24, 1.25, zt, .0, .016), (.27, 1.15, zt - .022, .0018 * q, .016), (.28, 1.05, zt - .040, .0036 * q, .016), (.27, .97, zt - .042, .0034 * q, .017), (.25, .92, zt - .025, .0, .018)], 'torax1' if zt > .02 else 'lombar3', proj=(-1, 0, 0)))
@@ -123,26 +123,26 @@ def tronco_massas():
 def perna_frente():
     m = []; a = m.append
     f = lambda y, x, z, F, B, L, M, e=2.: (x, y, z, F, B, L, M, e)
-    a(musculo('antebraco', mergulho=0, pts=[f(.905, .142, .490, .066, .070, .040, .045), f(.84, .142, .492, .068, .066, .046, .045), f(.76, .136, .494, .060, .054, .042, .040), f(.67, .128, .494, .047, .042, .034, .032), f(.58, .121, .493, .036, .034, .028, .027), f(.52, .117, .492, .034, .032, .030, .029, 2.3), f(.485, .116, .492, .036, .032, .036, .034, 2.7)], osso='antebracoE', fora=(0, 0, 1), k=0.05, passo=.006))
-    a(musculo('extensor-radial', [(.158, .915, .560, .018, .024), (.156, .83, .550, .026, .034), (.144, .73, .536, .024, .030), (.130, .63, .523, .015, .020), (.120, .53, .516, .008, .012), (.116, .47, .522, .005, .010)], ['umeroE'] + ['antebracoE'] * 5, fora=(.35, 0, 1), k=0.022, passo=.006))
-    a(musculo('extensor-dos-dedos', [(.180, .875, .520, .012, .018), (.176, .79, .512, .018, .024), (.160, .69, .505, .013, .019), (.146, .58, .502, .007, .011), (.146, .50, .502, .005, .008)], 'antebracoE', k=0.016, passo=.006))
-    a(musculo('ulnar', [(.166, .855, .440, .016, .022), (.164, .77, .452, .020, .026), (.148, .66, .456, .013, .020), (.132, .56, .452, .008, .013), (.124, .50, .448, .006, .010)], 'antebracoE', fora=(1, 0, -.5), k=0.018, passo=.006))
-    a(musculo('flexores', [(.130, .86, .425, .024, .032), (.128, .77, .444, .024, .032), (.122, .66, .452, .015, .024), (.117, .56, .454, .010, .017), (.116, .50, .450, .008, .013)], 'antebracoE', fora=(-.2, 0, -1), k=0.022, passo=.006))
+    a(musculo('antebraco', mergulho=0, pts=[f(.905, .142, .490, .066, .070, .040, .045), f(.84, .142, .492, .068, .066, .046, .045), f(.76, .136, .494, .060, .054, .042, .040), f(.67, .128, .494, .047, .042, .034, .032), f(.58, .121, .493, .036, .034, .028, .027), f(.52, .117, .492, .032, .031, .027, .026, 2.2), f(.490, .116, .492, .026, .024, .024, .024, 2.2)], osso='antebracoE', fora=(0, 0, 1), k=0.05, passo=.006))
+    a(musculo('extensor-radial', [(.158, .915, .560, .018, .024), (.156, .83, .550, .026, .034), (.144, .73, .536, .024, .030), (.130, .63, .523, .015, .020), (.120, .53, .516, .008, .012), (.116, .47, .522, .005, .010)], ['umeroE'] + ['antebracoE'] * 5, fora=(.35, 0, 1), k=0.022, passo=.004))
+    a(musculo('extensor-dos-dedos', [(.180, .875, .520, .012, .018), (.176, .79, .512, .018, .024), (.160, .69, .505, .013, .019), (.146, .58, .502, .007, .011), (.146, .50, .502, .005, .008)], 'antebracoE', k=0.016, passo=.004))
+    a(musculo('ulnar', [(.166, .855, .440, .016, .022), (.164, .77, .452, .020, .026), (.148, .66, .456, .013, .020), (.132, .56, .452, .008, .013), (.124, .50, .448, .006, .010)], 'antebracoE', fora=(1, 0, -.5), k=0.018, passo=.004))
+    a(musculo('flexores', [(.130, .86, .425, .024, .032), (.128, .77, .444, .024, .032), (.122, .66, .452, .015, .024), (.117, .56, .454, .010, .017), (.116, .50, .450, .008, .013)], 'antebracoE', fora=(-.2, 0, -1), k=0.022, passo=.004))
     a(ovo('olecrano', (.150, .868, .405), (.018, .036, .022), 'antebracoE', k=.02))
-    # the knee: a flat front with its corners, the pisiform behind, the canal of the tendons
-    a(musculo('joelho', mergulho=0, tampa=0, pts=[f(0.544, .118, .492, .020, .016, .016, .016, 2.), f(0.496, .117, .492, .031, .026, .028, .027, 2.3), f(0.464, .116, .492, .0355, .030, .0365, .0345, 2.6), f(0.438, .1155, .493, .0385, .029, .039, .037, 2.9), f(0.414, .115, .494, .0375, .028, .038, .036, 2.9), f(0.388, .1145, .495, .032, .025, .0335, .032, 2.6), f(0.358, .114, .497, .0235, .018, .0255, .025, 2.2), f(0.329, .113, .498, .012, .010, .013, .013, 2.)], osso=['antebracoE', 'antebracoE', 'antebracoE', 'antebracoE:.5 canelaE:.5', 'canelaE', 'canelaE', 'canelaE', 'canelaE'], fora=(0, 0, 1), k=0.026))
-    a(ovo('radio-fora', (.147, .470, .490), (.012, .022, .018), 'antebracoE', k=.020)); a(ovo('radio-dentro', (.086, .470, .490), (.012, .024, .019), 'antebracoE', k=.020))
-    a(relevo('sulco-do-joelho', [(.150, .444, .492, -.0003, .008), (.140, .442, .526, -.0016, .008), (.116, .441, .534, -.0018, .008), (.092, .442, .526, -.0016, .008), (.082, .444, .492, -.0003, .008)], 'antebracoE:.5 canelaE:.5'))
+    # the knee: one flat shield from the end of the forearm to the head of the cannon, wide above, drawn in below; the pisiform behind, the canal of the tendons
+    a(musculo('joelho', mergulho=0, tampa=0, pts=[f(.560, .119, .492, .020, .018, .018, .018, 2.), f(.525, .118, .492, .030, .026, .029, .028, 2.3), f(.495, .117, .492, .0350, .028, .0355, .0350, 2.6), f(.465, .116, .492, .0372, .028, .0395, .0385, 2.8), f(.440, .1155, .493, .0372, .028, .0395, .0380, 2.9), f(.415, .115, .494, .0362, .027, .0365, .0355, 2.8), f(.392, .1145, .495, .0318, .024, .0315, .0310, 2.6), f(.370, .114, .497, .0262, .020, .0262, .0262, 2.3), f(.348, .1135, .498, .0195, .015, .0205, .0210, 2.1), f(.322, .113, .498, .012, .010, .013, .013, 2.)],
+        osso=['antebracoE'] * 4 + ['antebracoE:.5 canelaE:.5'] + ['canelaE'] * 5, fora=(0, 0, 1), k=.012, passo=.005))
+    a(relevo('sulco-do-joelho', [(.138, .445, .530, -.0002, .010), (.116, .443, .536, -.0012, .010), (.094, .445, .530, -.0002, .010)], 'antebracoE:.5 canelaE:.5', proj=(0, 0, -1)))
     a(musculo('atras-do-joelho', [(.117, .51, .458, .020, .022), (.117, .47, .455, .023, .024), (.116, .43, .456, .020, .022), (.115, .40, .460, .016, .02)], ['antebracoE', 'antebracoE:.5 canelaE:.5', 'canelaE', 'canelaE'], k=.016))
-    a(corda('pisiforme', [(.121, .482, .447, .011), (.123, .468, .432, .0145), (.120, .450, .434, .012)], 'antebracoE:.5 canelaE:.5', k=0.028))
+    a(corda('pisiforme', [(.121, .488, .448, .010), (.122, .468, .4345, .0130), (.119, .446, .438, .0105)], 'antebracoE:.5 canelaE:.5', k=0.036))
     # the cannon: the bone, the two splints, the suspensory, the tendons standing off behind it
-    a(musculo('canela', mergulho=0, pts=[f(.40, .114, .498, .023, .017, .025, .025), f(.35, .113, .499, .020, .015, .0228, .0228), f(.29, .112, .499, .0195, .015, .0226, .0226), f(.25, .112, .498, .021, .017, .025, .025), f(.215, .112, .494, .027, .022, .031, .031, 2.3), f(.195, .112, .500, .022, .02, .026, .026)], osso=['canelaE'] * 5 + ['quartelaE'], fora=(0, 0, 1), k=0.02))
+    a(musculo('canela', mergulho=0, pts=[f(.385, .114, .498, .016, .012, .018, .018), f(.35, .113, .499, .020, .015, .0228, .0228), f(.29, .112, .499, .0195, .015, .0226, .0226), f(.25, .112, .498, .021, .017, .025, .025), f(.215, .112, .494, .027, .022, .031, .031, 2.3), f(.195, .112, .500, .022, .02, .026, .026)], osso=['canelaE'] * 5 + ['quartelaE'], fora=(0, 0, 1), k=0.02))
     a(corda('estilo', [(.130, .42, .484, .009), (.1295, .37, .482, .007), (.128, .31, .482, .0045), (.124, .27, .484, .002)], 'canelaE', k=.010)); a(corda('estilo-dentro', [(.098, .42, .484, .009), (.0985, .37, .482, .007), (.100, .31, .482, .0045), (.104, .27, .484, .002)], 'canelaE', k=.010))
     a(musculo('veu-da-canela', [(.113, .40, .474, .0185, .030), (.112, .33, .472, .0170, .028), (.112, .26, .472, .0175, .028), (.112, .222, .474, .020, .028)], ['canelaE'] * 3 + ['canelaE:.5 quartelaE:.5'], k=.008))
     a(musculo('suspensor', [(.113, .39, .470, .013, .014), (.112, .33, .467, .012, .010), (.112, .27, .467, .013, .010), (.112, .235, .468, .018, .012)], 'canelaE', k=0.02))
     a(musculo('tendoes', [(.114, .455, .446, .015, .012), (.113, .40, .449, .0155, .012), (.112, .34, .4505, .0145, .0125), (.112, .28, .449, .0155, .0125), (.112, .235, .448, .020, .013), (.112, .203, .464, .018, .012), (.112, .175, .492, .012, .008)], ['antebracoE:.5 canelaE:.5', 'canelaE', 'canelaE', 'canelaE', 'canelaE', 'quartelaE', 'quartelaE'], k=0.012))
     a(ovo('boleto', (.112, .220, .488), (.0345, .033, .031), 'canelaE:.5 quartelaE:.5', k=.024))
-    a(ovo('sesamoide', (.128, .222, .462), (.014, .020, .017), 'canelaE:.5 quartelaE:.5', k=.010)); a(ovo('sesamoide-dentro', (.096, .222, .462), (.014, .020, .017), 'canelaE:.5 quartelaE:.5', k=.010)); a(ovo('esporao', (.112, .193, .452), (.012, .013, .010), 'quartelaE', k=.010))
+    a(ovo('sesamoide', (.128, .222, .462), (.014, .020, .017), 'canelaE:.5 quartelaE:.5', k=.010)); a(ovo('sesamoide-dentro', (.096, .222, .462), (.014, .020, .017), 'canelaE:.5 quartelaE:.5', k=.010)); a(ovo('esporao', (.112, .197, .456), (.010, .012, .008), 'quartelaE', k=.010))
     a(relevo('veia-da-perna', [(.07, .74, .52, .0003, .004), (.07, .66, .518, .0020, .0038), (.07, .58, .505, .0022, .0036), (.07, .52, .488, .0014, .0036), (.07, .47, .470, .0003, .004)], 'antebracoE', proj=(1, 0, 0)))
     m += pe('F'); return m
 
@@ -163,9 +163,9 @@ def perna_tras():
     m = []; a = m.append
     f = lambda y, x, z, F, B, L, M, e=2.: (x, y, z, F, B, L, M, e)
     a(musculo('perna', mergulho=0, pts=[f(.945, .165, -.385, .070, .100, .046, .055), f(.87, .162, -.425, .062, .092, .050, .050), f(.79, .150, -.475, .050, .072, .046, .042), f(.71, .136, -.525, .040, .050, .036, .034), f(.64, .125, -.572, .034, .036, .030, .029), f(.585, .119, -.607, .032, .028, .030, .030, 2.2), f(.55, .118, -.628, .034, .024, .034, .035, 2.4)], osso=['tibiaE'] * 7, fora=(0, .55, .8), k=0.05, passo=.005))
-    a(musculo('extensor-longo', [(.196, .90, -.335, .012, .022), (.190, .82, -.385, .022, .034), (.168, .73, -.450, .018, .028), (.142, .64, -.522, .010, .016), (.124, .57, -.578, .006, .010), (.118, .50, -.603, .004, .009)], ['tibiaE'] * 5 + ['canelaTE'], fora=(.6, .3, .7), k=0.022, passo=.006))
-    a(musculo('flexor-da-perna', [(.192, .85, -.470, .014, .026), (.180, .77, -.520, .016, .028), (.156, .68, -.575, .010, .020), (.136, .60, -.622, .006, .012)], 'tibiaE', k=0.024, passo=.006))
-    a(musculo('gastrocnemio', [(.150, .93, -.50, .022, .045), (.146, .84, -.548, .026, .044), (.134, .755, -.594, .018, .030), (.122, .68, -.640, .012, .015)], 'tibiaE', fora=(1, 0, -.3), k=0.03, passo=.006))
+    a(musculo('extensor-longo', [(.196, .90, -.335, .012, .022), (.190, .82, -.385, .022, .034), (.168, .73, -.450, .018, .028), (.142, .64, -.522, .010, .016), (.124, .57, -.578, .006, .010), (.118, .50, -.603, .004, .009)], ['tibiaE'] * 5 + ['canelaTE'], fora=(.6, .3, .7), k=0.022, passo=.004))
+    a(musculo('flexor-da-perna', [(.192, .85, -.470, .014, .026), (.180, .77, -.520, .016, .028), (.156, .68, -.575, .010, .020), (.136, .60, -.622, .006, .012)], 'tibiaE', k=0.024, passo=.004))
+    a(musculo('gastrocnemio', [(.150, .93, -.50, .022, .045), (.146, .84, -.548, .026, .044), (.134, .755, -.594, .018, .030), (.122, .68, -.640, .012, .015)], 'tibiaE', fora=(1, 0, -.3), k=0.03, passo=.004))
     a(corda('aquiles', [(.130, .74, -.606, .014), (.122, .68, -.642, .0115), (.118, .62, -.678, .0105), (.117, .575, -.702, .0125), (.117, .550, -.708, .014)], ['tibiaE', 'tibiaE', 'tibiaE', 'canelaTE', 'canelaTE'], k=0.016))
     a(musculo('veu-do-jarrete', [(.124, .70, -.590, .018, .034), (.121, .63, -.630, .013, .038), (.118, .575, -.662, .015, .038), (.118, .53, -.668, .018, .034)], ['tibiaE', 'tibiaE', 'tibiaE:.5 canelaTE:.5', 'canelaTE'], k=0.028))
     # the hock: the heel bone and its point, the pulley in front, the flat bones under
@@ -177,8 +177,8 @@ def perna_tras():
     a(musculo('veu-da-canela-de-tras', [(.118, .42, -.670, .019, .032), (.118, .34, -.671, .0172, .029), (.118, .265, -.671, .0178, .029), (.118, .230, -.668, .020, .028)], ['canelaTE'] * 3 + ['canelaTE:.5 quartelaTE:.5'], k=.008))
     a(musculo('suspensor-tras', [(.118, .41, -.672, .013, .013), (.118, .34, -.676, .012, .010), (.118, .28, -.676, .013, .010), (.118, .245, -.674, .018, .012)], 'canelaTE', k=0.02))
     a(musculo('tendoes-tras', [(.118, .47, -.690, .015, .012), (.118, .41, -.695, .0155, .012), (.118, .35, -.696, .0145, .0125), (.118, .29, -.696, .0155, .0125), (.118, .245, -.693, .020, .013), (.118, .212, -.676, .018, .012), (.118, .183, -.646, .012, .008)], ['canelaTE'] * 5 + ['quartelaTE'] * 2, k=0.012))
-    a(ovo('boleto-tras', (.118, .230, -.646), (.0345, .034, .032), 'canelaTE:.5 quartelaTE:.5', k=.024))
-    a(ovo('sesamoide-tras', (.134, .231, -.678), (.014, .020, .017), 'canelaTE:.5 quartelaTE:.5', k=.010)); a(ovo('sesamoide-tras-dentro', (.102, .231, -.678), (.014, .020, .017), 'canelaTE:.5 quartelaTE:.5', k=.010)); a(ovo('esporao-tras', (.118, .202, -.688), (.012, .013, .010), 'quartelaTE', k=.010))
+    a(ovo('boleto-tras', (.118, .230, -.647), (.0330, .038, .031), 'canelaTE:.5 quartelaTE:.5', k=.036))
+    a(ovo('sesamoide-tras', (.134, .231, -.678), (.014, .020, .017), 'canelaTE:.5 quartelaTE:.5', k=.010)); a(ovo('sesamoide-tras-dentro', (.102, .231, -.678), (.014, .020, .017), 'canelaTE:.5 quartelaTE:.5', k=.010)); a(ovo('esporao-tras', (.118, .206, -.684), (.010, .012, .008), 'quartelaTE', k=.010))
     a(relevo('veia-safena', [(.08, .86, -.40, .0003, .005), (.08, .78, -.435, .0026, .0045), (.08, .70, -.490, .0030, .0042), (.08, .62, -.550, .0028, .004), (.08, .55, -.592, .0018, .004), (.08, .50, -.612, .0003, .004)], 'tibiaE', proj=(1, 0, 0)))
     m += pe('T'); return m
 
@@ -258,9 +258,12 @@ def seco(L, M, v):
 def esculpe(h=.004, pose='repouso', regiao=None, relevos=True, tensao=.010):
     """The horse as a model of the studio: v, f, n, c. regiao: (lo, hi) for a part alone, finer."""
     M = ESQ.quadros(POSES[pose] if isinstance(pose, str) else pose); L = massas(relevos); c = Campo(L, M); v, f, n = c.pele(h, *(regiao or (None, None)))
-    import barro; w = seco(L, M, v); f3 = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); acordo = (barro.normais(v, f3, 0) * n).sum(1); ruim = ((acordo < .6) & (w > .1)).astype(float)
-    for _ in range(3): np.maximum.at(ruim, f.ravel(), np.repeat(ruim[f].max(1), 4) * .9)  # (where two masses meet at a cusp the net and the field disagree: there the skin is drawn as over flesh)
-    v = tensiona(v, f, np.maximum(.02 + .98 * w, ruim), tensao, h); n2 = barro.normais(v, f3, 0); a = np.maximum(.85 - w, 0) * np.clip((acordo - .7) / .2, 0, 1) * (1 - ruim); n = nrm(n2 * (1 - a)[:, None] + n * a[:, None])
+    import barro; w = seco(L, M, v); f3 = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); acordo = (barro.normais(v, f3, 0) * n).sum(1); aneis = max(int(.016 / h), 2)
+    # where two masses meet at a cusp the net and the field disagree: there the skin is drawn as over flesh; an edge as sharp as the net (the sole's, the ear's) is only made even
+    ruim = ((acordo < .6) & (w > .1)).astype(float); beira = ((acordo < .93) & (w <= .1)).astype(float)
+    for m, n_, q in ((ruim, aneis, .93), (beira, 2, .85)):
+        for _ in range(n_): np.maximum.at(m, f.ravel(), np.repeat(m[f].max(1), 4) * q)
+    v = tensiona(v, f, ruim, .022, h); v = tensiona(v, f, beira, 1.4 * h, h); v = tensiona(v, f, .02 + .98 * w, tensao, h); ruim = np.maximum(ruim, beira); n2 = barro.normais(v, f3, 0); a = np.maximum(.85 - w, 0) * (1 - ruim); n = nrm(n2 * (1 - a)[:, None] + n * a[:, None])
     cor = np.tile((.40, .375, .35), (len(v), 1)); casco = np.zeros(len(v))  # (the horn, darker, under the coronet: high before, low at the heels)
     for o in ('cascoE', 'cascoD', 'cascoTE', 'cascoTD'): R, t = M[o]; q = (v - t) @ R - ESQ.cab[o]; b = (np.linalg.norm(q * (1, 0, 1), axis=1) < .13) & (np.abs(q[:, 1]) < .1); casco = np.maximum(casco, b * np.clip((-.008 + .42 * (q[:, 2] - .040) - q[:, 1]) / .004 + .5, 0, 1))
     cor = cor * (1 - .34 * casco[:, None]); return dict(v=v, f=f, n=n, c=cor), M, c
@@ -292,12 +295,23 @@ def modelo(h=.004, pose='repouso', regiao=None, crina=True):
 VER = {'perfil': dict(giro=90, alto=0, campo=2.32, alvo=(0, 1.03, .22), w=1000, h=940), 'outro-perfil': dict(giro=-90, alto=0, campo=2.32, alvo=(0, 1.03, .22), w=1000, h=940), 'tres-quartos': dict(giro=48, alto=4, campo=2.32, alvo=(0, 1.02, .15), w=940, h=940), 'frente': dict(giro=0, alto=2, campo=2.25, alvo=(0, 1.02, .2), w=640, h=940), 'costas': dict(giro=180, alto=4, campo=2.25, alvo=(0, 1.02, 0), w=640, h=940),
        'costas-meia': dict(giro=140, alto=6, campo=2.32, alvo=(0, 1.02, .1), w=940, h=940), 'de-cima': dict(giro=90, alto=75, campo=2.0, alvo=(0, 1.2, .2), w=1100, h=700), 'cabeca': dict(giro=58, alto=2, campo=.86, alvo=(.06, 1.76, 1.16), w=900, h=900), 'cabeca-perfil': dict(giro=90, alto=0, campo=.86, alvo=(.06, 1.76, 1.16), w=900, h=900), 'cabeca-frente': dict(giro=15, alto=-4, campo=.86, alvo=(.06, 1.78, 1.16), w=700, h=900),
        'pernas': dict(giro=62, alto=2, campo=1.02, alvo=(0, .45, .0), w=1300, h=860), 'pernas-perfil': dict(giro=90, alto=0, campo=1.02, alvo=(0, .45, .0), w=1400, h=860)}
-def reduz(m, alvo):
-    """The same skin with fewer triangles, where the form is quiet (Blender's collapse); normals and colours come from the fine one."""
+def reduz(m, alvo, fino=None):
+    """The same skin with fewer triangles, where the form is quiet (Blender's collapse); normals and colours come from the fine one. fino: 0..1 at each point, how much it is spared."""
     import bpy; from scipy.spatial import cKDTree
-    q = np.asarray(m['f']); f = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]) if q.shape[1] == 4 else q; bpy.ops.wm.read_factory_settings(use_empty=True); me = bpy.data.meshes.new('pele'); me.from_pydata(m['v'].tolist(), [], q.tolist()); o = bpy.data.objects.new('pele', me); bpy.context.collection.objects.link(o)
-    d = o.modifiers.new('reduz', 'DECIMATE'); d.ratio = alvo / len(f); r = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); r.calc_loop_triangles(); v = np.zeros(3 * len(r.vertices)); r.vertices.foreach_get('co', v); v = v.reshape(-1, 3); t = np.zeros(3 * len(r.loop_triangles), np.int32); r.loop_triangles.foreach_get('vertices', t)
-    i = cKDTree(m['v']).query(v)[1]; return dict(v=v, f=t.reshape(-1, 3), n=m['n'][i], c=m['c'][i])
+    f = np.asarray(m['f']); f = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]) if f.shape[1] == 4 else f
+    if len(f) <= alvo: return dict(m, f=f)
+    bpy.ops.wm.read_factory_settings(use_empty=True); me = bpy.data.meshes.new('pele'); me.from_pydata(m['v'].tolist(), [], f.tolist()); o = bpy.data.objects.new('pele', me); bpy.context.collection.objects.link(o); d = o.modifiers.new('reduz', 'DECIMATE'); d.ratio = alvo / len(f)
+    if fino is not None:
+        g = o.vertex_groups.new(name='quieto'); w = np.round((1 - fino) * 20).astype(int)
+        for k in range(21): g.add(np.flatnonzero(w == k).tolist(), k / 20, 'REPLACE')
+        d.vertex_group = 'quieto'; d.vertex_group_factor = 1.0
+    r = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); r.calc_loop_triangles(); v = np.zeros(3 * len(r.vertices)); r.vertices.foreach_get('co', v); v = v.reshape(-1, 3); t = np.zeros(3 * len(r.loop_triangles), np.int32); r.loop_triangles.foreach_get('vertices', t)
+    D, i = cKDTree(m['v']).query(v, k=4); p = 1 / (D + 1e-6); p /= p.sum(1, keepdims=True); return dict(v=v, f=t.reshape(-1, 3), n=nrm((m['n'][i] * p[..., None]).sum(1)), c=m['c'][i[:, 0]])
+
+
+def poupa(m, M):
+    """What the collapse spares: the head, the ears, what is below the knee and the hock."""
+    R, t = M['cabeca']; c = m['v'] - (R @ np.array(H(.28, -.08, 0)) + t); d = np.linalg.norm(c, axis=1); s = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1); return np.maximum(s(d, .50, .36), .75 * s(m['v'][:, 1], .62, .50))
 
 
 def junta_corpos(L):
@@ -309,5 +323,6 @@ def junta_corpos(L):
 
 if __name__ == '__main__':
     k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; t = time.time(); L = modelo(float(k.get('h', .003)), k.get('pose', 'repouso'), crina=k.get('crina', '1') != '0'); t1 = time.time() - t
-    if int(k.get('pele', 220000)): L[0] = reduz(L[0], int(k.get('pele', 220000)))
+    if int(k.get('pele', 260000)): L[0] = reduz(L[0], int(k.get('pele', 260000)), poupa(L[0], ESQ.quadros(POSES[k.get('pose', 'repouso')])))
+    if int(k.get('pelo', 210000)) and len(L) > 3: g = junta_corpos(L[3:]); L[3:] = [reduz(g, int(k.get('pelo', 210000)))]
     m = junta_corpos(L); np.savez_compressed(r[0], **m); print('%d points, %d triangles; %.1f s the sculpture, %.1f s in all' % (len(m['v']), len(m['f']), t1, time.time() - t))
