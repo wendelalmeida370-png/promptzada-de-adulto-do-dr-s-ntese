@@ -309,7 +309,7 @@ def brecha():
     b1, k1 = celas(84, 5); b2, k2 = celas(560, 6); passo = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1)); cor = lambda h: lin(hexa(h))
     chao_ = np.array([cor(h) for h in ('#8f3a34', '#a2473c', '#7c2f2e', '#a85548')])[g.integers(0, 4, 560)][k2] * (1 + .25 * dx)[..., None]; pal = np.array([cor(h) for h in ('#ead9c2', '#dcb9a0', '#c98d76', '#b46a58', '#e3c7ae', '#9c4a40', '#8f3a34')])[g.integers(0, 7, 84)][k1] * (1 + .16 * ex + .10 * dy)[..., None]
     c = chao_ + (pal - chao_) * passo(b1, 7, 11)[..., None]; me = np.array([cor(h) for h in ('#d9b49c', '#c07a66', '#e6d2bb')])[g.integers(0, 3, 560)][k2]; q = passo(b2, 3, 5) * (g.uniform(0, 1, 560)[k2] > .70) * (1 - passo(b1, 7, 11)); c = c + (me - c) * q[..., None]
-    c = c * .70 + cor('#c4806c') * .30
+    c = c * .56 + cor('#bb7463') * .44
     v = ruido(n, n, 120, 11, 4, True); v2 = ruido(n, n, 70, 12, 4, True); fio = np.clip(1 - np.abs(v) / .022, 0, 1) * .9 + np.clip(1 - np.abs(v2) / .012, 0, 1) * .5; c = c + (cor('#f0e6d6') - c) * np.clip(fio, 0, 1)[..., None] * .75; c = np.clip(c, 0, 1) ** (1 / 2.2) if c.max() < 1.01 else c
     z = -.0006 * (1 - passo(b1, 1, 5)); gx = (np.roll(z, -1, 1) - np.roll(z, 1, 1)) * n / 3.2; gy = (np.roll(z, -1, 0) - np.roll(z, 1, 0)) * n / 3.2; N = np.stack([-gx, gy, np.ones_like(z)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); r_ = .30 + .10 * (1 - passo(b1, 5, 11)) + .06 * np.clip(fio, 0, 1)
     return dict(mapa=(c.astype(np.float32), N.astype(np.float32), np.stack([np.ones_like(z), r_, np.zeros_like(z)], -1).astype(np.float32)))
