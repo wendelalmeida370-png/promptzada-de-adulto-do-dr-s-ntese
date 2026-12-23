@@ -19,7 +19,7 @@
   const P3 = G.People3D = { count: 0 };
   const Anim = G.Anim3D = G.Anim3D || {};
   let THREE = null, R3 = null, scene = null;
-  const TAU = Math.PI * 2;
+  const TAU = Math.PI * 2, MD = G.Esqueleto.HOJE.MED; // (the body's measures: js/esqueleto.js, D-1461)
   const MAX = 96, MAXC = 320; // (full bodies, and the simple figures of the crowd further off)
   // the parts of a body: [name, shape, x, y, z of its size]
   const PARTS = [
@@ -625,18 +625,18 @@
     const s = L.s; const lie = pose.lie || 0;
     const root = M.root.makeTranslation(X, Y, Z); M.b.makeRotationY(-yaw + Math.PI / 2); root.multiply(M.b);
     // (lying down: on the back to sleep, face down to swim)
-    if (lie > 0.01) { const pr = pose.prone ? 1 : -1; M.b.makeTranslation(0, 0.16 * s * lie, 0); root.multiply(M.b); M.b.makeRotationX(pr * lie * Math.PI / 2); root.multiply(M.b); M.b.makeTranslation(0, -0.92 * s * lie, 0); root.multiply(M.b); }
+    if (lie > 0.01) { const pr = pose.prone ? 1 : -1; M.b.makeTranslation(0, 0.16 * s * lie, 0); root.multiply(M.b); M.b.makeRotationX(pr * lie * Math.PI / 2); root.multiply(M.b); M.b.makeTranslation(0, -MD.bacia * s * lie, 0); root.multiply(M.b); }
     M.b.makeScale(s, s, s); root.multiply(M.b);
-    const hipY = 0.92 - pose.crouch * 0.92 + pose.bob;
+    const hipY = MD.bacia - pose.crouch * MD.bacia + pose.bob;
     // hips, then the trunk leaning and turning above them
     // (the pelvis turning with the stride and tilting to the free side; the trunk above it turning back, breathing)
     const pel = pose.pelY || 0, prl = pose.pelR || 0, brt = 1 + (pose.breath || 0) * 0.014;
     put('pelvis', idx, root, pose.shift || 0, hipY, 0, pose.pelP || 0, pose.twist * 0.3 + pel, (pose.sway || 0) + prl, 0, 0.02, 0, L.fem ? 0.39 : 0.36, 0.22, L.fem ? 0.26 : 0.24, L.robe ? L.cloth : L.pants, F.pel);
-    put(L.fem ? 'torsoF' : 'torso', idx, F.pel, 0, 0.06, 0, pose.lean, pose.twist * 0.7 - pel * 1.7, -(pose.sway || 0) * 0.6 - prl * 0.8, 0, 0.27, 0, (L.fem ? 0.4 : 0.43) * brt, 0.56, (L.fem ? 0.25 : 0.25) * brt, L.cloth, F.trunk); hide(L.fem ? 'torso' : 'torsoF', idx);
+    put(L.fem ? 'torsoF' : 'torso', idx, F.pel, 0, MD.tronco, 0, pose.lean, pose.twist * 0.7 - pel * 1.7, -(pose.sway || 0) * 0.6 - prl * 0.8, 0, 0.27, 0, (L.fem ? 0.4 : 0.43) * brt, 0.56, (L.fem ? 0.25 : 0.25) * brt, L.cloth, F.trunk); hide(L.fem ? 'torso' : 'torsoF', idx);
     put('belt', idx, F.trunk, 0, 0.03, 0, 0, 0, 0, 0, 0, 0, 0.37, 0.06, 0.24, L.belt);
     put('neckP', idx, F.trunk, 0, 0.54, 0, 0, 0, 0, 0, 0.02, 0, 0.1, 0.1, 0.1, L.skin);
     // (the head keeps looking where it looks while the shoulders turn under it)
-    F.neck.copy(F.trunk); M.b.makeTranslation(0, 0.56, 0); F.neck.multiply(M.b); M.eu.set(pose.neck, (pose.lookY || 0) - (pose.twist - pel * 0.7) * 0.85, 0, 'YXZ'); M.b.makeRotationFromEuler(M.eu); F.neck.multiply(M.b);
+    F.neck.copy(F.trunk); M.b.makeTranslation(0, MD.pescoco, 0); F.neck.multiply(M.b); M.eu.set(pose.neck, (pose.lookY || 0) - (pose.twist - pel * 0.7) * 0.85, 0, 'YXZ'); M.b.makeRotationFromEuler(M.eu); F.neck.multiply(M.b);
     put('head', idx, F.neck, 0, 0.14, 0.01, 0, 0, 0, 0, 0, 0, 0.23, 0.27, 0.25, L.skin);
     // (the face: two eyes that blink now and then, the brows over them, a nose)
     const bl = pose.blink || 1;
@@ -655,9 +655,9 @@
     const hold = (L.torch || L.lantern) && !lie; // (a torch or a lantern held up in the left hand, in front)
     for (const [sd, sp0, sr0, el0, u, f, h] of [[1, pose.shLp, pose.shLr, pose.elL, 'uArmL', 'fArmL', 'handL'], [-1, pose.shRp, pose.shRr, pose.elR, 'uArmR', 'fArmR', 'handR']]) {
       const sp = hold && sd > 0 ? -1.05 : sp0, sr = hold && sd > 0 ? 0.12 : sr0, el = hold && sd > 0 ? 1.25 : el0;
-      put(u, idx, F.trunk, sd * 0.235, 0.46, G.clamp(-sp, -1, 1) * 0.03, sp, 0, sr + sd * 0.05, 0, -0.15, 0, 0.11, 0.34, 0.11, L.cloth, F.sh); // (the shoulder goes a little forward with the arm)
-      put(f, idx, F.sh, 0, -0.3, 0, -el, 0, 0, 0, -0.14, 0, 0.09, 0.31, 0.09, L.skin, F.fa);
-      put(h, idx, F.fa, 0, -0.29, 0, 0, 0, 0, 0, -0.02, 0, 0.085, 0.12, 0.058, L.skin, F.hd);
+      put(u, idx, F.trunk, sd * MD.ombroX, MD.ombroDY, G.clamp(-sp, -1, 1) * MD.ombroZ, sp, 0, sr + sd * 0.05, 0, -0.15, 0, 0.11, 0.34, 0.11, L.cloth, F.sh); // (the shoulder goes a little forward with the arm)
+      put(f, idx, F.sh, 0, -MD.braco, 0, -el, 0, 0, 0, -0.14, 0, 0.09, 0.31, 0.09, L.skin, F.fa);
+      put(h, idx, F.fa, 0, -MD.antebraco, 0, 0, 0, 0, 0, -0.02, 0, 0.085, 0.12, 0.058, L.skin, F.hd);
       if (sd > 0) {
         if (hold) {
           // (the stick upright in the hand whatever the arm does; its flame handed to the fire's drawing)
@@ -670,9 +670,9 @@
     }
     // legs: from the hips, down to the knees, down to the feet
     for (const [sd, hp, kn, an, th, sn, ft] of [[1, pose.hipL, pose.knL, pose.anL || 0, 'thighL', 'shinL', 'footL'], [-1, pose.hipR, pose.knR, pose.anR || 0, 'thighR', 'shinR', 'footR']]) {
-      put(th, idx, F.pel, sd * 0.095, -0.04, 0, hp, 0, 0, 0, -0.22, 0, 0.155, 0.48, 0.16, L.pants, F.th);
-      put(sn, idx, F.th, 0, -0.44, 0, kn, 0, 0, 0, -0.22, 0, 0.125, 0.48, 0.13, L.pants, F.sn);
-      put(ft, idx, F.sn, 0, -0.45, 0.02, an, 0, 0, 0, 0, 0.05, 0.12, 0.09, 0.26, L.feet); // (the ankle: the heel strikes toes up, the toes push off)
+      put(th, idx, F.pel, sd * MD.quadrilX, MD.quadrilDY, 0, hp, 0, 0, 0, -0.22, 0, 0.155, 0.48, 0.16, L.pants, F.th);
+      put(sn, idx, F.th, 0, -MD.coxa, 0, kn, 0, 0, 0, -0.22, 0, 0.125, 0.48, 0.13, L.pants, F.sn);
+      put(ft, idx, F.sn, 0, -0.45, MD.tornozeloZ, an, 0, 0, 0, 0, 0.05, 0.12, 0.09, 0.26, L.feet); // (the ankle: the heel strikes toes up, the toes push off; these feet's own height, a block's)
       // (boots of leather to the middle of the shin)
       put(sd > 0 ? 'bootL' : 'bootR', idx, F.sn, 0, -0.3, 0, 0, 0, 0, 0, -0.04, 0, 0.145, 0.24, 0.155, L.feet);
     }
@@ -690,9 +690,10 @@
   // the shoulders, the elbows, the hips, the knees bend without the skin collapsing), the fingers and the thumb (the
   // grip), the toes (flat on the ground as the heel lifts), the skirt (front, back and sides following the legs), the
   // cloak, and what the hands hold (the torch upright, the tool, the load). Frames in the world, metres.
-  const BONES = (G.BODYMESH && G.BODYMESH.bones) || ['pel', 'spine', 'chest', 'neck', 'head', 'shL', 'shR', 'shHL', 'shHR', 'faL', 'faR', 'elHL', 'elHR', 'hdL', 'hdR', 'fgL', 'fgR', 'tbL', 'tbR', 'thL', 'thR', 'hpHL', 'hpHR', 'snL', 'snR', 'knHL', 'knHR', 'ftL', 'ftR', 'toeL', 'toeR', 'skF', 'skB', 'skL', 'skR', 'clk1', 'clk2', 'torch', 'tool', 'carry'];
+  // (the bones and the measures: js/esqueleto.js's table of today, D-1461 — no number of a joint is written here)
+  const BONES = G.Esqueleto.HOJE.OSSOS.map(b => b.nome);
   const B = {}; BONES.forEach((b, i) => { B[b] = i; });
-  const RIG = { shin: (G.BODYMESH && G.BODYMESH.shin) || 0.4, knuckle: (G.BODYMESH && G.BODYMESH.knuckle) || 0.092, toe: (G.BODYMESH && G.BODYMESH.toe) || 0.118, toeY: (G.BODYMESH && G.BODYMESH.toeY) || -0.035, roll: (G.BODYMESH && G.BODYMESH.roll) || 0.6 };
+  const RIG = { shin: MD.canela, knuckle: MD.no, toe: MD.ponta, toeY: MD.pontaY, roll: MD.roll };
   let RF = null; const Q = {};
   // (a frame: parent × (to the joint) × (its turn, YXZ as everywhere in the rig))
   function fr(out, parent, jx, jy, jz, rx, ry, rz) {
@@ -709,7 +710,7 @@
     M.c.makeRotationFromQuaternion(Q.a); out.multiply(M.c); return out;
   }
   // (the legs' measures: thigh, the sole under the ankle, the heel behind it and the ball in front)
-  const LEG = { L1: 0.44, sole: 0.044, heel: 0.062, ball: 0.122 };
+  const LEG = { L1: MD.coxa, sole: MD.sola, heel: MD.calcanhar, ball: MD.bola };
   P3.LEG = LEG;
   // a leg's turn at the hip in the pose: its swing (pitch), the toes turned out (yaw) and how far in toward the line under the
   // body the leg is drawn (adduction: the steps a hand apart, as people walk — not two tracks under the hips, 20a)
@@ -718,7 +719,7 @@
   // plane, not the foot's place)
   const hipYaw = (pose, k) => (k ? pose.hyR : pose.hyL) || 0, hipRoll = (pose, k) => (k ? 1 : -1) * ((k ? pose.adR : pose.adL) || 0), hipTwist = (pose, k) => (k ? pose.tyR : pose.tyL) || 0;
   function thighRot(out, hp, hy, hr, ty) { M.eu.set(hp, hy, hr, 'YXZ'); out.makeRotationFromEuler(M.eu); if (ty) { M.b.makeRotationY(ty); out.multiply(M.b); } return out; }
-  function thighAt(out, R, sd, rot) { out.copy(R[B.pel]); M.b.makeTranslation(sd * 0.095, -0.04, 0); out.multiply(M.b); return out.multiply(rot); }
+  function thighAt(out, R, sd, rot) { out.copy(R[B.pel]); M.b.makeTranslation(sd * MD.quadrilX, MD.quadrilDY, 0); out.multiply(M.b); return out.multiply(rot); }
   // the ground under a foot: the person's own where nothing else is known (L.gnd: each foot its own — a slope, a step, a stone)
   const groundOf = (L, X, Z) => { const g = L.gnd ? L.gnd(X, Z) : undefined; return Number.isFinite(g) ? g : L.ground; };
   // where a foot must be. A foot in a stride is in one of three states: swinging (where the pose has it — kept out of the
@@ -730,7 +731,7 @@
   // the pose's own — kneeling, lying, in the air) and its steps (L.plant[k].step: from where it stood to where it goes)
   function footFK(R, pose, k, out) {
     const sd = k ? -1 : 1; const hp = k ? pose.hipR : pose.hipL, kn = k ? pose.knR : pose.knL, an = (k ? pose.anR : pose.anL) || 0;
-    thighAt(M.a, R, sd, thighRot(M.th, hp, hipYaw(pose, k), hipRoll(pose, k), hipTwist(pose, k))); fr(M.c2, M.a, 0, -LEG.L1 * LK, 0, kn, 0, 0); return fr(out, M.c2, 0, -RIG.shin * LK, 0.02, an, 0, 0);
+    thighAt(M.a, R, sd, thighRot(M.th, hp, hipYaw(pose, k), hipRoll(pose, k), hipTwist(pose, k))); fr(M.c2, M.a, 0, -LEG.L1 * LK, 0, kn, 0, 0); return fr(out, M.c2, 0, -RIG.shin * LK, MD.tornozeloZ, an, 0, 0);
   }
   function strike(ft, e, L) {
     ft.on = 1; ft.x = e[12] - (e[4] * LEG.sole + e[8] * LEG.heel); ft.z = e[14] - (e[6] * LEG.sole + e[10] * LEG.heel); const l = Math.hypot(e[8], e[10]) || 1; ft.dx = e[8] / l; ft.dz = e[10] / l; ft.off = 0;
@@ -742,7 +743,7 @@
     // over the edge — come down on the ball, then, not on a heel with nothing under it —; no slope)
     if (Math.abs(ft.y - gb) > 0.05) { if (gb > ft.y) ft.pmin = 0; ft.y = Math.max(ft.y, gb); ft.gp = 0; } else if (!(Math.abs(ft.gp) < 0.6)) ft.gp = 0;
     // (the push-off over the toes only where the ground goes on under them: not against a step's riser nor over its edge)
-    ft.tip = 1; if (L.gnd) { const t = LEG.heel + LEG.ball + 0.07; ft.tip = Math.abs(groundOf(L, ft.x + ft.dx * t, ft.z + ft.dz * t) - gb) < 0.05 ? 1 : 0; }
+    ft.tip = 1; if (L.gnd) { const t = LEG.heel + LEG.ball + MD.dedos; ft.tip = Math.abs(groundOf(L, ft.x + ft.dx * t, ft.z + ft.dz * t) - gb) < 0.05 ? 1 : 0; }
   }
   P3.strike = strike; // (for the animator: a foot set down where it stands)
   // (the ankle of a foot standing on its spot, rolled to pitch p: on its heel while the toes are up, on its ball as the heel rises and,
@@ -756,7 +757,7 @@
   }
   const toesUp = p => (G.Gait && p > 0 ? G.Gait.toes(p) : 0);
   // (whether the leg k reaches the ankle of its standing foot rolled to pitch p — in front of the hips, always: the pelvis in M.k)
-  function reaches(ft, p, s, k) { rollTo(M.v, ft, p, s).applyMatrix4(M.k); const x = M.v.x - (k ? -0.095 : 0.095), y = M.v.y + 0.04, z = M.v.z; return z > 0 || x * x + y * y + z * z <= REACH * REACH * LK * LK; }
+  function reaches(ft, p, s, k) { rollTo(M.v, ft, p, s).applyMatrix4(M.k); const x = M.v.x - (k ? -MD.quadrilX : MD.quadrilX), y = M.v.y - MD.quadrilDY, z = M.v.z; return z > 0 || x * x + y * y + z * z <= REACH * REACH * LK * LK; }
   const DIR = [0, 0];
   function footWant(R, pose, L, k, s) {
     const ft = L.plant ? L.plant[k] : null; if (!ft) return null;
@@ -812,13 +813,13 @@
     return null;
   }
   // (how much lower the hips must be for the leg to reach T with the knee a little bent: 0 if it does; -1 if no lowering would do)
-  const REACH = Math.sqrt(LEG.L1 * LEG.L1 + (RIG.shin * RIG.shin + 0.0004) + 2 * LEG.L1 * Math.hypot(RIG.shin, 0.02) * Math.cos(0.1));
+  const REACH = Math.sqrt(LEG.L1 * LEG.L1 + (RIG.shin * RIG.shin + 0.0004) + 2 * LEG.L1 * Math.hypot(RIG.shin, MD.tornozeloZ) * Math.cos(0.1));
   // (the body's own proportions this rig: the leg, the arm and the trunk as the look gives them — a child's legs and arms shorter, its
   // trunk longer, G.Feicao.of(v).prop through L.legK, L.armK, L.trunkK: 22a with 22c, D-639, D-614. 1 for a grown one)
   let LK = 1, AK = 1, TK = 1;
   function dropFor(R, T, k) {
     M.k.copy(R[B.pel]).invert(); M.v.copy(T).applyMatrix4(M.k);
-    const vx = M.v.x - (k ? -0.095 : 0.095), vy = M.v.y + 0.04, vz = M.v.z, Lm = REACH * LK, h2 = vx * vx + vz * vz;
+    const vx = M.v.x - (k ? -MD.quadrilX : MD.quadrilX), vy = M.v.y - MD.quadrilDY, vz = M.v.z, Lm = REACH * LK, h2 = vx * vx + vz * vz;
     if (vy * vy + h2 <= Lm * Lm) return 0;
     if (h2 >= Lm * Lm) return -1;
     return -Math.sqrt(Lm * Lm - h2) - vy;
@@ -829,8 +830,8 @@
   const IKL = { rx: 0, ry: 0, rz: 0, kn: 0, ok: true, m: null };
   function legIK(R, k, T, dx0, dy0, dz0) {
     const sd = k ? -1 : 1; M.k.copy(R[B.pel]).invert(); M.v.copy(T).applyMatrix4(M.k);
-    const L1 = LEG.L1 * LK, L2 = Math.hypot(RIG.shin * LK, 0.02), dl = Math.atan2(0.02, RIG.shin * LK);
-    let dx = M.v.x - sd * 0.095, dy = M.v.y + 0.04, dz = M.v.z; let c = Math.hypot(dx, dy, dz); IKL.ok = true;
+    const L1 = LEG.L1 * LK, L2 = Math.hypot(RIG.shin * LK, MD.tornozeloZ), dl = Math.atan2(MD.tornozeloZ, RIG.shin * LK);
+    let dx = M.v.x - sd * MD.quadrilX, dy = M.v.y - MD.quadrilDY, dz = M.v.z; let c = Math.hypot(dx, dy, dz); IKL.ok = true;
     if (c < 1e-5) { dx = 0; dy = -1; dz = 0; c = 1e-5; }
     const ux = dx / c, uy = dy / c, uz = dz / c; const cmax = (L1 + L2) * 0.9995, cmin = Math.abs(L1 - L2) + 0.02; if (c > cmax) { c = cmax; IKL.ok = false; } else if (c < cmin) c = cmin;
     // (the pole: the foot's way, turned into the pelvis's frame; its part across the hip-to-ankle line)
@@ -853,7 +854,7 @@
   function leg(R, pose, L, k, s, grounded, want) {
     const sd = k ? -1 : 1; let hp = k ? pose.hipR : pose.hipL, kn = k ? pose.knR : pose.knL; let an = (k ? pose.anR : pose.anL) || 0;
     thighRot(M.th, hp, hipYaw(pose, k), hipRoll(pose, k), hipTwist(pose, k));
-    const chain = () => { thighAt(R[B.thL + k], R, sd, M.th); fr(R[B.snL + k], R[B.thL + k], 0, -LEG.L1 * LK, 0, kn, 0, 0); fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, 0.02, an, 0, 0); };
+    const chain = () => { thighAt(R[B.thL + k], R, sd, M.th); fr(R[B.snL + k], R[B.thL + k], 0, -LEG.L1 * LK, 0, kn, 0, 0); fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, MD.tornozeloZ, an, 0, 0); };
     chain();
     let toe = -Math.max(0, an) * 0.8; const ft = L.plant ? L.plant[k] : null;
     if (grounded) {
@@ -881,33 +882,33 @@
       if (want) {
         // (planted: the foot at the stride's pitch to the ground — its forward axis measured, the ankle turned by the difference)
         const f = R[B.ftL + k].elements; const cur = Math.atan2(-f[9], Math.hypot(f[8], f[10])); const p = G.lerp(cur, want.p, want.w);
-        an += p - cur; fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, 0.02, an, 0, 0); const g = ft && ft.on ? ft.gp || 0 : 0; toe = -Math.max(0, p - g) + (ft && ft.on && ft.tip ? toesUp(p - g) : 0); // (the toes flat on the ground's own slope)
+        an += p - cur; fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, MD.tornozeloZ, an, 0, 0); const g = ft && ft.on ? ft.gp || 0 : 0; toe = -Math.max(0, p - g) + (ft && ft.on && ft.tip ? toesUp(p - g) : 0); // (the toes flat on the ground's own slope)
       } else {
         // (free: where the heel or the ball would go into the ground, the ankle turns to set it on it instead)
         for (let it = 0; it < 2; it++) {
           const hh = ptY(R[B.ftL + k], 0, -LEG.sole, -LEG.heel), hb = ptY(R[B.ftL + k], 0, -LEG.sole, LEG.ball);
           const lo = Math.min(hh, hb); if (lo >= gy - 0.004) break;
           const a = Math.asin(G.clamp((gy - lo) / s / (hh < hb ? 0.075 : 0.13), 0, 0.8));
-          an += hh < hb ? a : -a; an = G.clamp(an, -0.9, 1.1); fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, 0.02, an, 0, 0);
+          an += hh < hb ? a : -a; an = G.clamp(an, -0.9, 1.1); fr(R[B.ftL + k], R[B.snL + k], 0, -RIG.shin * LK, MD.tornozeloZ, an, 0, 0);
         }
         toe = -Math.max(0, an) * 0.8;
         fr(R[B.toeL + k], R[B.ftL + k], 0, RIG.toeY, RIG.toe, toe, 0, 0);
-        const tt = ptY(R[B.toeL + k], 0, -0.004, 0.07); if (tt < gy) toe -= Math.asin(G.clamp((gy - tt) / s / 0.07, 0, 0.9));
+        const tt = ptY(R[B.toeL + k], 0, -0.004, MD.dedos); if (tt < gy) toe -= Math.asin(G.clamp((gy - tt) / s / MD.dedos, 0, 0.9));
       }
     }
     fr(R[B.toeL + k], R[B.ftL + k], 0, RIG.toeY, RIG.toe, toe, 0, 0);
-    { const H = R[B.hpHL + k]; H.copy(R[B.pel]); M.b.makeTranslation(sd * 0.095, -0.04, 0); H.multiply(M.b); Q.a.setFromRotationMatrix(M.th); Q.b.identity().slerp(Q.a, 0.5); M.c.makeRotationFromQuaternion(Q.b); H.multiply(M.c); }
+    { const H = R[B.hpHL + k]; H.copy(R[B.pel]); M.b.makeTranslation(sd * MD.quadrilX, MD.quadrilDY, 0); H.multiply(M.b); Q.a.setFromRotationMatrix(M.th); Q.b.identity().slerp(Q.a, 0.5); M.c.makeRotationFromQuaternion(Q.b); H.multiply(M.c); }
     fr(R[B.knHL + k], R[B.thL + k], 0, -LEG.L1 * LK, 0, kn / 2, 0, 0);
     LG[k * 2] = hp; LG[k * 2 + 1] = kn; LGR[k] = M.th.elements[1]; // (and how far the thigh is drawn in or out: its down axis's side)
     // (where the ankle came to, for the animator's steps: from here a step begins)
     if (ft) { const f = R[B.ftL + k].elements; ft.cx = f[12]; ft.cy = f[13]; ft.cz = f[14]; const l = Math.hypot(f[8], f[10]) || 1; ft.cdx = f[8] / l; ft.cdz = f[10] / l; }
   }
   // ------------------------------ the hands on what they hold ------------------------------
-  // The arm is two bones and a hand: from the shoulder 0.30 m to the elbow, then 0.29 m to the wrist and 0.076 m more to the
+  // The arm is two bones and a hand: from the shoulder to the elbow, then to the wrist and a little more to the
   // middle of the palm (a hair to the thumb's side of the forearm's line — the elbow's hinge carries it). armIK turns the
   // shoulder three ways and bends the elbow so the palm reaches a point, the elbow falling toward its pole (down and out, as a
   // real one goes): the shoulder's turn in the rig's own order (YXZ) and the elbow's bend. Points in the trunk's frame (body units)
-  const AU0 = 0.3, AF0 = 0.29, AX = 0.027; let AU = AU0, AF = AF0 + 0.076; // (the upper arm; the forearm to the palm — a child's shorter, AK: the hand as it is; the palm off the elbow's plane, along its hinge)
+  const AU0 = MD.braco, AF0 = MD.antebraco, AX = MD.palmaX; let AU = AU0, AF = AF0 + MD.palmaY; // (the upper arm; the forearm to the palm — a child's shorter, AK: the hand as it is; the palm off the elbow's plane, along its hinge)
   const IKO = { rx: 0, ry: 0, rz: 0, el: 0, ok: false, reach: 0 };
   function armIK(sd, S, T, pole) {
     // (the palm is off the arm's plane by AX along the hinge: reach for the point the plane must hold — twice, the hinge from
@@ -979,7 +980,7 @@
       if (w > 0) {
         // (where the point lies in the trunk of the body bent all the way down to it — the squat and the bow of reachDepth, from
         // the feet's own frame —, then, at the very end, the point itself in the trunk as it is)
-        const ground = L.ground !== undefined ? L.ground : r.Y; const D = Anim.reachDepth(H, L, r.Y - ground, 1); const hipF = (0.92 - 0.72 * D.sq * 0.92 + 0.06) * LK, ln = 1.05 * D.bw;
+        const ground = L.ground !== undefined ? L.ground : r.Y; const D = Anim.reachDepth(H, L, r.Y - ground, 1); const hipF = (MD.bacia - 0.72 * D.sq * MD.bacia + MD.tronco) * LK, ln = 1.05 * D.bw;
         V3.b.set(r.X, r.Y, r.Z).applyMatrix4(M.k.copy(M.root).invert()); V3.b.y -= hipF; { const c = Math.cos(-ln), sn = Math.sin(-ln), y = V3.b.y, z = V3.b.z; V3.b.y = c * y - sn * z; V3.b.z = sn * y + c * z; }
         V3.a.set(HP.p[0], HP.p[1], HP.p[2]).lerp(V3.b, w);
         const e = G.smooth(0.88, 1, r.w); if (e > 0) { V3.b.set(r.X, r.Y, r.Z).applyMatrix4(M.ci); V3.a.lerp(V3.b, e); }
@@ -1024,11 +1025,11 @@
   P3.rig = function (X, Y, Z, yaw, pose, L) {
     mats(); if (!RF) { RF = BONES.map(() => new THREE.Matrix4()); M.th = new THREE.Matrix4(); IKL.m = new THREE.Matrix4(); Q.a = new THREE.Quaternion(); Q.b = new THREE.Quaternion(); M.k = M.k || new THREE.Matrix4(); M.c2 = new THREE.Matrix4(); M.t = [new THREE.Vector3(), new THREE.Vector3()]; M.ci = new THREE.Matrix4(); V3.a = new THREE.Vector3(); V3.b = new THREE.Vector3(); Q.c = new THREE.Quaternion(); Q.d = new THREE.Quaternion(); M.eu2 = new THREE.Euler(); M.ic = new THREE.Matrix4(); M.tb = new THREE.Matrix4(); M.tb2 = new THREE.Matrix4(); }
     const R = RF; const s = L.s; const lie = pose.lie || 0;
-    LK = L.legK > 0 ? L.legK : 1; AK = L.armK > 0 ? L.armK : 1; TK = L.trunkK > 0 ? L.trunkK : 1; AU = AU0 * AK; AF = AF0 * AK + 0.076;
+    LK = L.legK > 0 ? L.legK : 1; AK = L.armK > 0 ? L.armK : 1; TK = L.trunkK > 0 ? L.trunkK : 1; AU = AU0 * AK; AF = AF0 * AK + MD.palmaY;
     const root = M.root.makeTranslation(X, Y, Z); M.b.makeRotationY(-yaw + Math.PI / 2); root.multiply(M.b);
-    if (lie > 0.01) { const pr = pose.prone ? 1 : -1; M.b.makeTranslation(0, 0.16 * s * lie, 0); root.multiply(M.b); M.b.makeRotationX(pr * lie * Math.PI / 2); root.multiply(M.b); M.b.makeTranslation(0, -0.92 * s * lie, 0); root.multiply(M.b); }
+    if (lie > 0.01) { const pr = pose.prone ? 1 : -1; M.b.makeTranslation(0, 0.16 * s * lie, 0); root.multiply(M.b); M.b.makeRotationX(pr * lie * Math.PI / 2); root.multiply(M.b); M.b.makeTranslation(0, -MD.bacia * s * lie, 0); root.multiply(M.b); }
     M.b.makeScale(s, s, s); root.multiply(M.b);
-    let hipY = (0.92 - pose.crouch * 0.92 + pose.bob) * LK; // (the hips at the leg's height: a child's short legs, D-614)
+    let hipY = (MD.bacia - pose.crouch * MD.bacia + pose.bob) * LK; // (the hips at the leg's height: a child's short legs, D-614)
     const pel = pose.pelY || 0, prl = pose.pelR || 0;
     const pelvis = () => fr(R[B.pel], root, pose.shift || 0, hipY, 0, pose.pelP || 0, pose.twist * 0.3 + pel, (pose.sway || 0) + prl);
     pelvis();
@@ -1048,9 +1049,9 @@
       if (drop > 0) { hipY -= Math.min(0.4, drop); pelvis(); L.drop = drop; } else L.drop = 0;
     }
     const tx = pose.lean, ty = pose.twist * 0.7 - pel * 1.7, tz = -(pose.sway || 0) * 0.6 - prl * 0.8 + (pose.tilt || 0);
-    fr(R[B.chest], R[B.pel], 0, 0.06 * TK, 0, tx, ty, tz); fr(R[B.spine], R[B.pel], 0, 0.06 * TK, 0, tx / 2, ty / 2, tz / 2);
+    fr(R[B.chest], R[B.pel], 0, MD.tronco * TK, 0, tx, ty, tz); fr(R[B.spine], R[B.pel], 0, MD.tronco * TK, 0, tx / 2, ty / 2, tz / 2);
     const nx = pose.neck, ny = (pose.lookY || 0) - (pose.twist - pel * 0.7) * 0.85;
-    const nz = pose.headR || 0; fr(R[B.head], R[B.chest], 0, 0.56 * TK, 0, nx, ny, nz); fr(R[B.neck], R[B.chest], 0, 0.56 * TK, 0, nx / 2, ny / 2, nz / 2);
+    const nz = pose.headR || 0; fr(R[B.head], R[B.chest], 0, MD.pescoco * TK, 0, nx, ny, nz); fr(R[B.neck], R[B.chest], 0, MD.pescoco * TK, 0, nx / 2, ny / 2, nz / 2);
     // (a child's head is big for the body; the grip of the hands: what they hold, the run's fists, the wave's open palm)
     if (L.headK && L.headK !== 1) { M.b.makeScale(L.headK, L.headK, L.headK); R[B.head].multiply(M.b); }
     const hold = (L.torch || L.lantern) && !lie && !L.bind;
@@ -1087,31 +1088,31 @@
       if (!k && kL && upright(pose)) { if (gL === 'escudo') { sp = -0.32; sr = 0.3; el = 1.5; } else if (gL === 'arco') { sp = 0.06; sr = 0.12; el = 0.3; } else if (gL === 'alca') { sp = 0.05; sr = 0.18; el = 0.1; } }
       // (a ball carried in the hand: the arm a little out, the ball clear of the thigh — 22c)
       if (k && kR && gR === 'bola' && !pose.tool && upright(pose)) sr -= 0.32;
-      let jz = G.clamp(-sp, -1, 1) * 0.03, roll = sr + sd * (0.05 + (L.armOut || 0)), ry = (k ? pose.shRy : pose.shLy) || 0; // (a wide skirt or a cape: the arms a little out; the yaw of the upper arm — across the body —, the pose's: 22c, D-597)
+      let jz = G.clamp(-sp, -1, 1) * MD.ombroZ, roll = sr + sd * (0.05 + (L.armOut || 0)), ry = (k ? pose.shRy : pose.shLy) || 0; // (a wide skirt or a cape: the arms a little out; the yaw of the upper arm — across the body —, the pose's: 22c, D-597)
       // (the hand on what it holds: the arm that reaches it, eased in from the pose's own by the hold's weight — or the left hand
       // on the thing of two hands the right holds, where the thing's art says the other hand goes)
       let T = hw > 0.001 ? HP.t[k] : null, w = hw, pole0 = HP.pole;
       if (!k && off) { V3.a.set(off[0], off[1], off[2]).applyMatrix4(R[B.tool]).applyMatrix4(M.ci); OFFT[0] = V3.a.x; OFFT[1] = V3.a.y; OFFT[2] = V3.a.z; T = OFFT; w = offW; pole0 = POLE_TWO; }
       if (CR.ok && k === CR.k) { T = CR.Tc; w = 1; pole0 = POLE_CRUTCH; } // (the hand on the crutch: 22c)
       if (T) {
-        const pole = PL; pole[0] = pole0[0] * sd; pole[1] = pole0[1]; pole[2] = pole0[2]; SH0[0] = sd * 0.235; SH0[1] = 0.46 * TK; SH0[2] = jz;
-        let o = armIK(sd, SH0, T, pole); const jz2 = G.clamp(-o.rx, -1, 1) * 0.03; if (Math.abs(jz2 - jz) > 0.004) { SH0[2] = jz2; o = armIK(sd, SH0, T, pole); }
+        const pole = PL; pole[0] = pole0[0] * sd; pole[1] = pole0[1]; pole[2] = pole0[2]; SH0[0] = sd * MD.ombroX; SH0[1] = MD.ombroDY * TK; SH0[2] = jz;
+        let o = armIK(sd, SH0, T, pole); const jz2 = G.clamp(-o.rx, -1, 1) * MD.ombroZ; if (Math.abs(jz2 - jz) > 0.004) { SH0[2] = jz2; o = armIK(sd, SH0, T, pole); }
         if (w >= 0.999) { sp = o.rx; ry = o.ry; roll = o.rz; el = o.el; }
         else { M.eu.set(sp, 0, roll, 'YXZ'); Q.c.setFromEuler(M.eu); M.eu.set(o.rx, o.ry, o.rz, 'YXZ'); Q.d.setFromEuler(M.eu); Q.c.slerp(Q.d, w); M.eu2.setFromQuaternion(Q.c, 'YXZ'); sp = M.eu2.x; ry = M.eu2.y; roll = M.eu2.z; el = G.lerp(el, o.el, w); }
-        jz = G.clamp(-sp, -1, 1) * 0.03;
+        jz = G.clamp(-sp, -1, 1) * MD.ombroZ;
       }
-      fr(R[B.shL + k], R[B.chest], sd * 0.235, 0.46 * TK, jz, sp, ry, roll);
-      frHalf(R[B.shHL + k], R[B.chest], sd * 0.235, 0.46 * TK, jz * 0.5, 0, 0, sd * RIG.roll, sp, ry, roll);
+      fr(R[B.shL + k], R[B.chest], sd * MD.ombroX, MD.ombroDY * TK, jz, sp, ry, roll);
+      frHalf(R[B.shHL + k], R[B.chest], sd * MD.ombroX, MD.ombroDY * TK, jz * 0.5, 0, 0, sd * RIG.roll, sp, ry, roll);
       fr(R[B.faL + k], R[B.shL + k], 0, -AU0 * AK, 0, -el, 0, 0); fr(R[B.elHL + k], R[B.shL + k], 0, -AU0 * AK, 0, -el / 2, 0, 0);
       fr(R[B.hdL + k], R[B.faL + k], 0, -AF0 * AK, 0, k ? 0 : (pose.wristL || 0), 0, 0);
       const onIt = !!PR || (H && H.hands.includes(k ? 'R' : 'L'));
       const g = (hold && sd > 0) || (k ? !!kR || pose.tool : !!kL || offW > 0.3 || (L.cups >= 2 && !!kR && gR === 'copo')) || onIt ? 1 : k ? grip : pose.gripL || grip; // (the hands close on what they hold)
       fr(R[B.fgL + k], R[B.hdL + k], 0, -RIG.knuckle, 0, 0, 0, -sd * g * 0.95);
-      fr(R[B.tbL + k], R[B.hdL + k], -sd * 0.0076, -0.0238, 0.0324, 0, -sd * g * 0.55, -sd * g * 0.25);
+      fr(R[B.tbL + k], R[B.hdL + k], -sd * MD.polegar[0], -MD.polegar[1], MD.polegar[2], 0, -sd * g * 0.55, -sd * g * 0.25);
       // (the thing in the right hand: through the hole of the closed fist — toward the palm, under the knuckles — along the fist's
       // axis; a shaft carried kept upright by the wrist, a tool carried hanging head down from the fist, a worked one turned by
       // the wrist as it strikes — the clip's wrist)
-      if (k) fr(R[B.tool], R[B.hdR], 0.027, -0.076, 0, Math.PI / 2 + (pose.tool ? (pose.wrist || 0) : shaftR ? -Math.PI / 2 + 1.0 : kR && gR === 'punho' ? 1.25 : 0), 0, 0);
+      if (k) fr(R[B.tool], R[B.hdR], MD.palmaX, -MD.palmaY, 0, Math.PI / 2 + (pose.tool ? (pose.wrist || 0) : shaftR ? -Math.PI / 2 + 1.0 : kR && gR === 'punho' ? 1.25 : 0), 0, 0);
     }
     for (let k = 0; k < 2; k++) leg(R, pose, L, k, s, grounded, want[k]);
     // (the skirt: its front follows the leg that is most forward, its back the one most behind, its sides their own leg —
@@ -1120,12 +1121,12 @@
     // (a thigh raised far — sitting, crouching, bent over the ground — carries the cloth over it all the way: in a step,
     // four fifths)
     const fk = a => a * (0.8 + 0.2 * G.clamp((-a - 0.4) * 3, 0, 1)), sk = a => a * (0.75 + 0.25 * G.clamp((-a - 0.4) * 3, 0, 1)); // (a run's long swing, all of it)
-    fr(R[B.skF], R[B.pel], 0, -0.04, 0, fk(Math.min(hl, hr, 0)) + Math.min(0, cl) * 0.5, 0, cs * 0.3);
+    fr(R[B.skF], R[B.pel], 0, MD.quadrilDY, 0, fk(Math.min(hl, hr, 0)) + Math.min(0, cl) * 0.5, 0, cs * 0.3);
     // (its back: the foot most behind — the thigh and half the knee's fold: the heel kicked up in the swing stays inside)
-    fr(R[B.skB], R[B.pel], 0, -0.04, 0, Math.max(hl + LG[1] * 0.5, hr + LG[3] * 0.5, 0) * 0.85 + Math.max(0, cl) * 0.5 - Math.min(hl, hr, 0) * (L.fem ? 0.2 : 0.12), 0, cs * 0.3); // (seated, drawn back over the buttocks — a woman's the fuller)
+    fr(R[B.skB], R[B.pel], 0, MD.quadrilDY, 0, Math.max(hl + LG[1] * 0.5, hr + LG[3] * 0.5, 0) * 0.85 + Math.max(0, cl) * 0.5 - Math.min(hl, hr, 0) * (L.fem ? 0.2 : 0.12), 0, cs * 0.3); // (seated, drawn back over the buttocks — a woman's the fuller)
     // (its sides: their thigh's swing, and its way in or out — a stride's legs are drawn in under the body, 20a)
-    fr(R[B.skL], R[B.pel], 0.095, -0.04, 0, sk(hl) + cl * 0.3, 0, cs * 0.4 + LGR[0] * 0.6); fr(R[B.skR], R[B.pel], -0.095, -0.04, 0, sk(hr) + cl * 0.3, 0, cs * 0.4 + LGR[1] * 0.6);
-    fr(R[B.clk1], R[B.chest], 0, 0.46 * TK, -0.11, Math.max(0, cl) * 0.6, 0, cs * 0.3); fr(R[B.clk2], R[B.clk1], 0, -0.45, 0, Math.max(0, cl) * 0.5, 0, cs * 0.3);
+    fr(R[B.skL], R[B.pel], MD.quadrilX, MD.quadrilDY, 0, sk(hl) + cl * 0.3, 0, cs * 0.4 + LGR[0] * 0.6); fr(R[B.skR], R[B.pel], -MD.quadrilX, MD.quadrilDY, 0, sk(hr) + cl * 0.3, 0, cs * 0.4 + LGR[1] * 0.6);
+    fr(R[B.clk1], R[B.chest], 0, MD.ombroDY * TK, -MD.capaZ, Math.max(0, cl) * 0.6, 0, cs * 0.3); fr(R[B.clk2], R[B.clk1], 0, -MD.capa, 0, Math.max(0, cl) * 0.5, 0, cs * 0.3);
     // (what is held: the torch upright in the left hand whatever the arm does; the tool in the right; the load at the chest)
     M.v.setFromMatrixPosition(R[B.hdL]); R[B.torch].makeRotationY(-yaw + Math.PI / 2); R[B.torch].setPosition(M.v.x, M.v.y, M.v.z); M.b.makeScale(s, s, s); R[B.torch].multiply(M.b);
     // (the things on the body this frame: the hands', the back's, the belt's — frames for the drawing, none of them a bone)
@@ -1135,10 +1136,10 @@
     // (the held thing that hangs from the fist — upright, its handle in the palm —, or waits on the ground at the right front)
     else if (H && (HP.mode === 'hand' || HP.mode === 'ground')) {
       const C = R[B.carry];
-      if (HP.mode === 'hand') { V3.a.set(0.027, -0.076, 0).applyMatrix4(R[B.hdR]); V3.a.y -= HANG[H.form] || H.size[1] * 0.5; }
+      if (HP.mode === 'hand') { V3.a.set(MD.palmaX, -MD.palmaY, 0).applyMatrix4(R[B.hdR]); V3.a.y -= HANG[H.form] || H.size[1] * 0.5; }
       else { V3.a.set(-0.42, 0, 0.3).applyMatrix4(root); V3.a.y = (L.ground !== undefined ? L.ground : Y) + H.size[1] / 2; }
       C.makeRotationY(-yaw + Math.PI / 2); C.setPosition(V3.a);
-    } else if (!H) fr(R[B.carry], R[B.chest], 0, 0.3, 0.26, 0, 0, 0);
+    } else if (!H) fr(R[B.carry], R[B.chest], 0, MD.carga[0], MD.carga[1], 0, 0, 0);
     // (a child's proportions, D-639, D-614: each bone's frame stretched along itself by its part's number — the leg's, the arm's, the
     // trunk's —, as the head's is by L.headK; the joints were placed at those lengths above, the things on the body by the frames
     // before the stretch; the skin follows the frame, R · inv, with nothing new)
@@ -1172,7 +1173,7 @@
   function crutchAt(R, pose, L, k, want, s, yaw) {
     if (!CR.F) { CR.F = new THREE.Matrix4(); CR.A = new THREE.Vector3(); CR.T = new THREE.Vector3(); CR.G = new THREE.Vector3(); CR.ci = new THREE.Matrix4(); }
     const sd = k ? -1 : 1; CR.k = k;
-    CR.A.set(sd * CRUTCH.A[0], CRUTCH.A[1] * TK, CRUTCH.A[2]).applyMatrix4(R[B.chest]); const pad = CRUTCH.pad * (0.92 * LK + 0.385 * TK) / 1.305; // (a child's crutch as long as its armpit is high: D-614)
+    CR.A.set(sd * CRUTCH.A[0], CRUTCH.A[1] * TK, CRUTCH.A[2]).applyMatrix4(R[B.chest]); const pad = CRUTCH.pad * (MD.bacia * LK + 0.385 * TK) / 1.305; // (a child's crutch as long as its armpit is high: D-614)
     // (the foot of that leg: where the stride has it standing, else where the pose puts it — its sole, a hand out)
     const wt = want && want[k] && want[k].T ? want[k].T : null;
     if (wt) CR.T.copy(wt); else { const e = footFK(R, pose, k, M.a).elements; CR.T.set(e[12], e[13], e[14]); }
@@ -1212,7 +1213,7 @@
     for (const [m, F] of [[T.r, RX.mao], [T.l, RX.alg]]) { const n = IMN.get(m); if (n < MAX) { m.setMatrixAt(n, F); IMN.set(m, n + 1); } }
   }
   // (the frames of this rig's things — reused, the drawing reads them right after the rig: RX.mao, outra, costas, cinto, and the keys)
-  const RX = { mao: null, outra: null, costas: null, cinto: null, cabeca: null, corpo: null, alg: null, kR: null, kL: null, kB: null, kC: null, kH: null, kT: null, kA: 0, x: null, y: null, z: null, th: [[0, -1, 0], [0, -1, 0], 0.095, -0.095] };
+  const RX = { mao: null, outra: null, costas: null, cinto: null, cabeca: null, corpo: null, alg: null, kR: null, kL: null, kB: null, kC: null, kH: null, kT: null, kA: 0, x: null, y: null, z: null, th: [[0, -1, 0], [0, -1, 0], MD.quadrilX, -MD.quadrilX] };
   P3.RX = RX;
   // (a frame: the parent's (scaled), moved by p in it, turned to the basis whose Y is up the thing and Z its front)
   function frameOn(out, parent, px, py, pz, yx, yy, yz, zx, zy, zz) {
@@ -1255,23 +1256,23 @@
     if (kR && !(gR === 'muleta' && !(CR.ok && CR.k === 1))) {
       RX.kR = kR;
       // (22c: the cup held upright — tipped to the mouth only as the drinking works it, pose.tool —; the crutch on its line; the bonds' left ring on the left wrist)
-      if (gR === 'alca' || gR === 'tocha' || gR === 'lira' || gR === 'tambor' || (gR === 'copo' && !pose.tool)) { V3.a.set(0.027, -0.076, 0).applyMatrix4(R[B.hdR]); uprightAt(RX.mao, V3.a, yaw, s, gR === 'tocha' ? -0.02 : 0); } // (the lyre and the drum held by the peg of their foot, the sounding part up: P7, D-764)
+      if (gR === 'alca' || gR === 'tocha' || gR === 'lira' || gR === 'tambor' || (gR === 'copo' && !pose.tool)) { V3.a.set(MD.palmaX, -MD.palmaY, 0).applyMatrix4(R[B.hdR]); uprightAt(RX.mao, V3.a, yaw, s, gR === 'tocha' ? -0.02 : 0); } // (the lyre and the drum held by the peg of their foot, the sounding part up: P7, D-764)
       else if (gR === 'muleta') RX.mao.copy(CR.F);
       else RX.mao.copy(R[B.tool]);
-      if (gR === 'algema') { RX.kA = 1; fr(RX.alg, R[B.hdL], -0.027, -0.076, 0, Math.PI / 2 + (pose.tool ? pose.wristL || 0 : 0), 0, 0); M.b.makeTranslation(CUFF_L[0], CUFF_L[1], CUFF_L[2]); RX.alg.multiply(M.b); }
+      if (gR === 'algema') { RX.kA = 1; fr(RX.alg, R[B.hdL], -MD.palmaX, -MD.palmaY, 0, Math.PI / 2 + (pose.tool ? pose.wristL || 0 : 0), 0, 0); M.b.makeTranslation(CUFF_L[0], CUFF_L[1], CUFF_L[2]); RX.alg.multiply(M.b); }
     }
     if (kL && gL !== 'tocha' && !(gL === 'muleta' && !(CR.ok && CR.k === 0))) {
       RX.kL = kL;
       if (gL === 'muleta') RX.outra.copy(CR.F);
       else if (gL === 'escudo') frameOn(RX.outra, R[B.faL], 0.06, -0.17, 0.01, 0, -1, 0, 1, 0, 0); // (strapped on the forearm, its face out)
-      else if (gL === 'arco' || gL === 'alca') { V3.a.set(-0.027, -0.076, 0).applyMatrix4(R[B.hdL]); uprightAt(RX.outra, V3.a, yaw, s, 0); }
-      else fr(RX.outra, R[B.hdL], -0.027, -0.076, 0, Math.PI / 2 + 1.25, 0, 0);
+      else if (gL === 'arco' || gL === 'alca') { V3.a.set(-MD.palmaX, -MD.palmaY, 0).applyMatrix4(R[B.hdL]); uprightAt(RX.outra, V3.a, yaw, s, 0); }
+      else fr(RX.outra, R[B.hdL], -MD.palmaX, -MD.palmaY, 0, Math.PI / 2 + 1.25, 0, 0);
     }
     // (the round the keeper carries to the table, D-757: the cups of it — L.cups, the inventory's G.Inv.roundOf —, the first in the right
     // hand, the second in the left, the third and the fourth held with them by their handles, a cup's breadth out)
     if (kR && gR === 'copo' && L.cups >= 2 && !kL && free) { RX.kCup = kR; RX.nCup = Math.min(4, L.cups) - 1;
       if (!RX.cups) RX.cups = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()];
-      V3.a.set(-0.027, -0.076, 0).applyMatrix4(R[B.hdL]); uprightAt(RX.cups[0], V3.a, yaw, s, 0);
+      V3.a.set(-MD.palmaX, -MD.palmaY, 0).applyMatrix4(R[B.hdL]); uprightAt(RX.cups[0], V3.a, yaw, s, 0);
       for (let k = 1; k < RX.nCup; k++) { const M0 = k === 1 ? RX.mao : RX.cups[0], sd = k === 1 ? -1 : 1; RX.cups[k].copy(M0); M.b.makeTranslation(sd * 0.095, 0, 0.02); RX.cups[k].multiply(M.b); } }
     // (the mouthful in the fingers of the meal — of the food the world served in these hands, by its part (L.food: G.Origem), never a
     // mouthful of nothing — at the hand the gesture keys, pose.morsel / morselL: D-795)
@@ -1292,7 +1293,7 @@
   // (a thing at the belt kept off the thighs: the thigh that swings into it — a stride, a run, a crouch — turns it about where
   // it hangs, as far as the thigh asks, L-1117. The thighs as the body's are (their skin's radius down from the hip, the
   // bind mesh's, a woman's a little wider), the thing as its own points are)
-  const THIGH_R = [[-0.05, 0.115], [0.07, 0.106], [0.15, 0.097], [0.3, 0.092], [0.4, 0.078], [0.44, 0.07]];
+  const THIGH_R = [[-0.05, 0.115], [0.07, 0.106], [0.15, 0.097], [0.3, 0.092], [0.4, 0.078], [MD.coxa, 0.07]];
   const thighR = t => { const T = THIGH_R; if (t <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (t <= T[i][0]) { const a = T[i - 1], b = T[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); } return T[T.length - 1][1]; };
   const BELT_P = new Map();
   function beltPts(key) {
@@ -1352,7 +1353,7 @@
     return th;
   }
   // (for the tests: where the palms of the hands are, in the world, from the rig's last frame)
-  P3.palms = R => [V3.a ? new THREE.Vector3(-0.027, -0.076, 0).applyMatrix4(R[B.hdL]) : null, V3.a ? new THREE.Vector3(0.027, -0.076, 0).applyMatrix4(R[B.hdR]) : null];
+  P3.palms = R => [V3.a ? new THREE.Vector3(-MD.palmaX, -MD.palmaY, 0).applyMatrix4(R[B.hdL]) : null, V3.a ? new THREE.Vector3(MD.palmaX, -MD.palmaY, 0).applyMatrix4(R[B.hdR]) : null];
   P3.B = B;
   // (standing, walking, talking, turning: a shaft can be carried upright — not lying, swimming, sitting, crouching)
   function upright(pose) { return !(pose.lie > 0.05) && !(pose.crouch > 0.25); }
@@ -1370,7 +1371,7 @@
     // (the things on the body: in the hands, on the back, at the belt — G.Inv.held's, in their own shapes)
     itemsPut(L); hide('tool', idx);
     // (the load: the thing it is, where the rig put it — the old box only if its form could not be drawn)
-    if (L.held && heldPut(R, L)) hide('carry', idx); else if (L.carry) put('carry', idx, R[B.chest], 0, 0.3, 0.26, 0, 0, 0, 0, 0, 0, 0.34, 0.26, 0.3, '#9a7a4a'); else hide('carry', idx);
+    if (L.held && heldPut(R, L)) hide('carry', idx); else if (L.carry) put('carry', idx, R[B.chest], 0, MD.carga[0], MD.carga[1], 0, 0, 0, 0, 0, 0, 0.34, 0.26, 0.3, '#9a7a4a'); else hide('carry', idx);
     if (marker) put('marker', idx, M.root, 0, 2.15 + Math.sin(performance.now() / 300) * 0.04, 0, 0, performance.now() / 600, 0, 0, 0, 0, 0.16, 0.22, 0.16, marker); else hide('marker', idx); // (M.root: the rig's root)
   }
   // the parts the skin replaces (the props stay: the torch, the tool, the load, the marker over a head)
@@ -1941,7 +1942,7 @@
     const k = 40, c = 7; s.cw += ((want - s.ca) * k - s.cw * c) * dt; s.ca += s.cw * dt; s.cs += (side - s.cs) * (1 - Math.exp(-5 * dt));
     pose.cloth = G.clamp(s.ca, -0.3, 0.9); pose.clothS = s.cs;
     // (the rise and fall of the steps: the cloth's free part lags the hips — a spring of its own; and how fast it goes)
-    const hy = (pose.bob || 0) + (pose.pelY || 0) - (pose.crouch || 0) * 0.92;
+    const hy = (pose.bob || 0) + (pose.pelY || 0) - (pose.crouch || 0) * MD.bacia;
     if (s.cb === undefined || Math.abs(hy - s.cb) > 0.3) { s.cb = hy; s.cbv = 0; }
     s.cbv += ((hy - s.cb) * 90 - s.cbv * 9) * dt; s.cb += s.cbv * dt;
     pose.clothB = G.clamp(s.cb - hy, -0.06, 0.06); pose.clothV = Math.max(0, fw);

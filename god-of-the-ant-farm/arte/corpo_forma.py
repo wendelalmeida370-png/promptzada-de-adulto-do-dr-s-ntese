@@ -1,23 +1,24 @@
 # corpo_forma: the shape of a person, in the clay of corpo_sdf — the body (a man's, a woman's), the hands with their
 # thumbs, the shoes, the face (eye sockets, nose, lips, ears). Every number is in metres in the rig's bind pose: the
-# frames js/people3d.js computes (pelvis at 0.92, the shoulders 0.235 out and 1.44 up, the arms open by BIND_ROLL, the
-# hips 0.095 out, thigh 0.44, shin SHIN, the ankle 0.02 forward). Each piece names the bone that carries it.
+# frames js/people3d.js computes from js/esqueleto.js's measures. Each piece names the bone that carries it.
 # The look is stylised: a head and hands a little big, a man's shoulders broad and his waist narrow, a woman's waist
 # and hips, round strong calves, sturdy shoes — clothes are painted over this shape, so it is a clothed shape.
 import numpy as np
+from esqueleto import MED
 from corpo_sdf import Sphere, Ellipsoid, RoundCone, RBox, Plane, Custom, rot_x, rot_y, rot_z
 
 # ------------------------------ the rig's bind pose (must match js/body3d.js: it checks) ------------------------------
-HIP_Y = 0.92
-TRUNK = 0.06            # pelvis → trunk
-NECK = 0.56             # trunk → neck (the head's pivot)
-SH_X, SH_Y = 0.235, 0.46  # trunk → shoulder
-UPPER, FORE = 0.30, 0.29
-HIP_X, HIP_DY = 0.095, -0.04
-THIGH, SHIN, ANKLE_Z = 0.44, 0.40, 0.02
-BIND_ROLL = 0.6         # the arms open from the body (A-pose) in the bind: the rig's roll sr + sd*0.05
-KNUCKLE = 0.092         # wrist → knuckles (the fingers' bone)
-TOE_Z, TOE_Y = 0.118, -0.035   # ankle → the ball of the foot, forward and down (the toes' bone)
+# (the numbers are js/esqueleto.js's, read through esqueleto.py: D-1461)
+HIP_Y = MED['bacia']
+TRUNK = MED['tronco']            # pelvis → trunk
+NECK = MED['pescoco']            # trunk → neck (the head's pivot)
+SH_X, SH_Y = MED['ombroX'], MED['ombroDY']  # trunk → shoulder
+UPPER, FORE = MED['braco'], MED['antebraco']
+HIP_X, HIP_DY = MED['quadrilX'], MED['quadrilDY']
+THIGH, SHIN, ANKLE_Z = MED['coxa'], MED['canela'], MED['tornozeloZ']
+BIND_ROLL = MED['roll']          # the arms open from the body (A-pose) in the bind: the rig's roll sr + sd*0.05
+KNUCKLE = MED['no']              # wrist → knuckles (the fingers' bone)
+TOE_Z, TOE_Y = MED['ponta'], MED['pontaY']   # ankle → the ball of the foot, forward and down (the toes' bone)
 
 S_L = np.array([SH_X, HIP_Y + TRUNK + SH_Y, 0.0])
 D_L = np.array([np.sin(BIND_ROLL), -np.cos(BIND_ROLL), 0.0])   # down the left arm

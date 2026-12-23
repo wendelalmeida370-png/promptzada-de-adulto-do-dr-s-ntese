@@ -40,7 +40,7 @@ const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
 // (a child's proportions as G.Feicao gives them by the age, D-639 — the head bigger, the legs and the arms shorter, the trunk as long as
 // keeps the height: the numbers of feicao.js's prop, here for the ages the proof draws; the rig poses the bones by them, D-614)
 const SM = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const PROP = age => { const ch = 1 - SM(0, 15, age), hk = 1 - SM(0, 13, age); const cab = 1 + 0.3 * hk, per = 1 - 0.22 * ch, bra = 1 - 0.12 * ch; return { headK: cab, legK: per, armK: bra, trunkK: (1.75 - 0.92 * per - 0.21 * cab) / 0.62 }; };
+const MD = G.Esqueleto.HOJE.MED; const PROP = age => { const p = G.Esqueleto.HOJE.proporcao(age); return { headK: p.cabeca, legK: p.perna, armK: p.braco, trunkK: p.tronco }; }; // (D-1461)
 const BODIES = [['homem 30', { s: 1, fem: false }], ['mulher 30', { s: 0.95, fem: true }], ['menino 8', Object.assign({ s: (0.75 + 0.5 * 0.9) / 1.75, fem: false }, PROP(8))], ['menina 8', Object.assign({ s: (0.75 + 0.5 * 0.9) / 1.75, fem: true }, PROP(8))], ['velho 75', { s: 1.68 / 1.75, fem: false }], ['velha 75', { s: 1.68 / 1.75 * 0.95, fem: true }]];
 const pos = (R, b) => { const e = R[b].elements; return [e[12], e[13], e[14]]; };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -68,10 +68,10 @@ function run(id, body, mirror) {
     // them; the weights and the heights are not angles)
     const Q = ANG.map(j => pose[j] || 0); if (prevQ) for (let k = 0; k < ANG.length; k++) { const w = Math.abs(Q[k] - prevQ[k]) / dt; if (w > out.spin) { out.spin = w; out.spinB = ANG[k]; out.spinT = r2(t); } } prevQ = Q;
     // (the planted feet: from the clip's own stance on, a foot down keeps its place)
-    if (inClip && t > T0 + Math.max(0.45, C.bin + 0.25)) for (let k = 0; k < 2; k++) { const ft = L.plant[k]; if (ft.on && ft.mode === 'plant') { const h = loc(R, B.ftL + k, 0, -0.044, 0.03); if (!plant0[k] || plant0[k].x !== ft.x || plant0[k].z !== ft.z) plant0[k] = { x: ft.x, z: ft.z, h }; else out.slip = Math.max(out.slip, Math.hypot(h[0] - plant0[k].h[0], h[2] - plant0[k].h[2])); } else plant0[k] = null; }
+    if (inClip && t > T0 + Math.max(0.45, C.bin + 0.25)) for (let k = 0; k < 2; k++) { const ft = L.plant[k]; if (ft.on && ft.mode === 'plant') { const h = loc(R, B.ftL + k, 0, -MD.sola, 0.03); if (!plant0[k] || plant0[k].x !== ft.x || plant0[k].z !== ft.z) plant0[k] = { x: ft.x, z: ft.z, h }; else out.slip = Math.max(out.slip, Math.hypot(h[0] - plant0[k].h[0], h[2] - plant0[k].h[2])); } else plant0[k] = null; }
     // (three moments: the ground and the body's own volume)
     for (const m of [0.15, 0.5, 0.85]) if (inClip && Math.abs(u - m) < dt / C.dur / 2 + 1e-9) {
-      const s = L.s; const soles = [0, 1].flatMap(k => [loc(R, B.ftL + k, 0, -0.044, -0.062), loc(R, B.ftL + k, 0, -0.044, 0.122)]); const palms = P3.palms(R).map(v => [v.x, v.y, v.z]);
+      const s = L.s; const soles = [0, 1].flatMap(k => [loc(R, B.ftL + k, 0, -MD.sola, -MD.calcanhar), loc(R, B.ftL + k, 0, -MD.sola, MD.bola)]); const palms = P3.palms(R).map(v => [v.x, v.y, v.z]);
       const low = Math.min(...soles.map(p => p[1]), ...palms.map(p => p[1])); const tol = DOWN(C) ? 0.045 * s : 0.015 * s; out.under = Math.max(out.under, -low - tol);
       // (the trunk an ellipse in the chest's frame — 15 cm to each side, 10 forward and back, from the hips to the shoulders —, the
       // head a ball; how far a palm is inside either)
@@ -134,7 +134,7 @@ if (on('g9')) {
       A.drive(a, I, pose, L, dt); const R = P3.rig(0, 0, z, Math.PI / 2, pose, L); if (i < 240 * 1.5) { for (let k = 0; k < 2; k++) on0[k] = L.plant[k].on ? 1 : 0; continue; }
       for (let k = 0; k < 2; k++) { const ft = L.plant[k], onk = ft.on ? 1 : 0; if (onk && !on0[k]) { st0[k] = { h: null, b: null }; ts.push(i * dt); }
         // (the point of the foot on the ground, the heel then the ball, against where it first touched in this stance)
-        if (onk && st0[k]) { const h = loc(R, B.ftL + k, 0, -0.044, -0.062), b = loc(R, B.ftL + k, 0, -0.044, 0.122);
+        if (onk && st0[k]) { const h = loc(R, B.ftL + k, 0, -MD.sola, -MD.calcanhar), b = loc(R, B.ftL + k, 0, -MD.sola, MD.bola);
           if (h[1] < 0.008) { if (!st0[k].h) st0[k].h = h; else slip = Math.max(slip, Math.hypot(h[0] - st0[k].h[0], h[2] - st0[k].h[2])); }
           if (b[1] < 0.008) { if (!st0[k].b) st0[k].b = b; else slip = Math.max(slip, Math.hypot(b[0] - st0[k].b[0], b[2] - st0[k].b[2])); } }
         if (!onk) st0[k] = null; on0[k] = onk; } }
@@ -222,7 +222,7 @@ if (on('g13')) { let bare = 0, over = 0, other = 0; const N = 400;
 // grown one's (the stride of a short leg); the skin's own check quiet
 if (on('g14')) { const bad = [], said = []; const cadOf = {};
   // (the point a foot stands on: the heel, the ball, or the toes' tips in the last of the push-off — the ankle over it moves, and quickly, T-2690)
-  const onto = (R, k, ft) => { const q = ft.ap <= 0 ? 0 : ft.ap < 0.55 ? 1 : 2, m = R[(q === 2 ? B.toeL : B.ftL) + k].elements, y = q === 2 ? -0.009 : -0.044, z = [-0.062, 0.122, 0.069][q]; return [m[4] * y + m[8] * z + m[12], m[5] * y + m[9] * z + m[13], m[6] * y + m[10] * z + m[14], q]; };
+  const onto = (R, k, ft) => { const q = ft.ap <= 0 ? 0 : ft.ap < 0.55 ? 1 : 2, m = R[(q === 2 ? B.toeL : B.ftL) + k].elements, y = q === 2 ? -0.009 : -MD.sola, z = [-MD.calcanhar, MD.bola, 0.069][q]; return [m[4] * y + m[8] * z + m[12], m[5] * y + m[9] * z + m[13], m[6] * y + m[10] * z + m[14], q]; };
   for (const [age, s0] of [[30, 1], [12, 1.45 / 1.75], [8, 1.2 / 1.75], [3, 0.92 / 1.75]]) for (const fem of [false, true]) { const P = age >= 15 ? { headK: 1, legK: 1, armK: 1, trunkK: 1 } : PROP(age); const s = s0 * (fem ? 0.97 : 1);
     const L = Object.assign({}, LOOK, { s, fem }, P, { plant: [{ on: 0 }, { on: 0 }], ground: 0, gnd: null, held: null, carry: false, reach: null, pair: null, lod: 0 });
     const a = A.memory(), pose = A.POSE0(), I = {}; let z = 0; const dt = 1 / 60; let slip = 0, low = 9, strikes = 0, prev = 0; const last = [null, null]; let m = null;
@@ -230,9 +230,9 @@ if (on('g14')) { const bad = [], said = []; const cadOf = {};
       Object.assign(I, { st: sp ? 'walk' : 'idle', t: i * dt, sp, yaw: Math.PI / 2, yawV: 0, acc: 0, X: 0, Z: z, ground: 0, s, run: 0, walk: sp ? 1 : 0, over: null, overK: undefined, clipK: undefined, drunk: 0, tired: 0, id: 7, porte: null, clock: i * dt });
       A.drive(a, I, pose, L, dt); const R = P3.rig(0, 0, z, Math.PI / 2, pose, L);
       if (i === 25) m = { hip: pos(R, B.pel)[1] / s, thigh: dist(pos(R, B.thL), pos(R, B.snL)) / s, shin: dist(pos(R, B.snL), pos(R, B.ftL)) / s, upper: dist(pos(R, B.shL), pos(R, B.faL)) / s, fore: dist(pos(R, B.faL), pos(R, B.hdL)) / s, trunk: dist(pos(R, B.pel), pos(R, B.head)) / s };
-      if (i > 90) { for (let k = 0; k < 2; k++) { const ft = L.plant[k], f = pos(R, B.ftL + k); if (ft.on) { const c = onto(R, k, ft); if (last[k] && last[k][3] === c[3]) slip = Math.max(slip, Math.hypot(c[0] - last[k][0], c[2] - last[k][2])); last[k] = c; } else last[k] = null; low = Math.min(low, f[1] - 0.044 * s); }
+      if (i > 90) { for (let k = 0; k < 2; k++) { const ft = L.plant[k], f = pos(R, B.ftL + k); if (ft.on) { const c = onto(R, k, ft); if (last[k] && last[k][3] === c[3]) slip = Math.max(slip, Math.hypot(c[0] - last[k][0], c[2] - last[k][2])); last[k] = c; } else last[k] = null; low = Math.min(low, f[1] - MD.sola * s); }
         if (pose.stL && !prev) strikes++; prev = pose.stL; } }
-    const want = { hip: 0.92 * P.legK, thigh: 0.44 * P.legK, shin: Math.hypot(0.4 * P.legK, 0.02), upper: 0.3 * P.armK, fore: 0.29 * P.armK, trunk: 0.62 * P.trunkK }, nm = `${fem ? 'menina' : 'menino'} ${age}`;
+    const want = { hip: MD.bacia * P.legK, thigh: MD.coxa * P.legK, shin: Math.hypot(MD.canela * P.legK, MD.tornozeloZ), upper: MD.braco * P.armK, fore: MD.antebraco * P.armK, trunk: MD.troncoTodo * P.trunkK }, nm = `${fem ? 'menina' : 'menino'} ${age}`;
     for (const k in want) if (Math.abs(m[k] - want[k]) > want[k] * (k === 'hip' ? 0.02 : 0.01)) bad.push(`${nm}: ${k} ${r2(m[k])} (quer ${r2(want[k])})`);
     if (slip > 0.02) bad.push(`${nm}: o pé de apoio escorrega ${r1(slip * 100)} cm`); if (low < -0.01) bad.push(`${nm}: a sola ${r1(low * 100)} cm debaixo do chão`);
     const cad = strikes * 2 * 60 / (210 / 60); cadOf[age] = Math.max(cadOf[age] || 0, cad);

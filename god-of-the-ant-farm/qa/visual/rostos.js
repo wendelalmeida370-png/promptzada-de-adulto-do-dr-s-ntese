@@ -25,7 +25,8 @@ if (!G.Genoma) run('js/genoma.js');
 const Fe = G.Feicao, RI = G.Rosto.IDX, NT = Fe.NT, X = Fe.IDX;
 const fails = []; const ok = (name, c, info) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | rostos ${name} | ${info}`); if (!c) fails.push(name); };
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean); const want = k => !ONLY.length || ONLY.includes(k);
-const D = G.BODYMESH, face = D.face; const v2 = D.v >= 2 && !!face;
+const D = G.BODYMESH, face = D.face, MD = G.Esqueleto.HOJE.MED; // (the measures: D-1461)
+ const v2 = D.v >= 2 && !!face;
 
 // a body posed at the origin facing +Z, with a shape (w: the weights of G.Feicao.ALVOS) and a face (the channels of G.Rosto)
 function posed(o) {
@@ -183,7 +184,7 @@ else {
       const w = Object.assign(w0(), { [X[n]]: 1 }); const d = B3.morphOf('corpoM', w), m = MESH.corpoM; let far = 0, moved = 0, worst = 0;
       for (let i = 0; i < m.n; i++) { const x = m.pos[i * 3] + d[i * 3], y = m.pos[i * 3 + 1] + d[i * 3 + 1], z = m.pos[i * 3 + 2] + d[i * 3 + 2]; if (Math.hypot(d[i * 3], d[i * 3 + 1], d[i * 3 + 2]) > 1e-4) moved++;
         if (leg) { if (Math.sign(m.pos[i * 3]) === side && m.pos[i * 3 + 1] < 0.4) { worst = Math.max(worst, 0.55 - y); if (y < 0.48) far++; } }
-        else { const t = (x * side - 0.235) * Math.sin(0.6) + (1.44 - y) * Math.cos(0.6); if (Math.sign(m.pos[i * 3]) === side && Math.abs(m.pos[i * 3]) > 0.3) { worst = Math.max(worst, t); if (t > 0.3) far++; } } }
+        else { const t = (x * side - MD.ombroX) * Math.sin(MD.roll) + (MD.ombroY - y) * Math.cos(MD.roll); if (Math.sign(m.pos[i * 3]) === side && Math.abs(m.pos[i * 3]) > 0.3) { worst = Math.max(worst, t); if (t > 0.3) far++; } } }
       if (far || moved < 50) good = false; res.push(`${n}: ${moved} pontos recolhidos, ${far} além do coto`);
     }
     ok('r6 o coto fecha', good, res.join(' · '));
@@ -210,7 +211,7 @@ if (want('r7')) {
 // ------------------------------ r8 the child's proportions, the grey of the years ------------------------------
 if (want('r8')) {
   const Ge = G.Genoma; const g = Ge.founder(88, 'romano', 0, 11); const rows = []; let mono = true, keep = 0, last = null, adult = true;
-  for (let a = 0; a <= 40; a += 0.5) { const p = Fe.of({ id: 88, age: a, g: 'f', genoma: g }).prop; const h = 0.92 * p.perna + 0.62 * p.tronco + 0.21 * p.cabeca; keep = Math.max(keep, Math.abs(h - 1.75));
+  for (let a = 0; a <= 40; a += 0.5) { const p = Fe.of({ id: 88, age: a, g: 'f', genoma: g }).prop; const h = MD.bacia * p.perna + MD.troncoTodo * p.tronco + MD.topo * p.cabeca; keep = Math.max(keep, Math.abs(h - MD.altura));
     if (last && (p.perna < last.perna - 1e-9 || p.braco < last.braco - 1e-9 || p.cabeca > last.cabeca + 1e-9)) mono = false; last = p;
     if (a >= 15 && (Math.abs(p.perna - 1) > 1e-6 || Math.abs(p.braco - 1) > 1e-6 || Math.abs(p.cabeca - 1) > 1e-6)) adult = false; if ([1, 5, 10, 15].includes(a)) rows.push(`${a} anos: cabeça ${p.cabeca.toFixed(2)}, perna ${p.perna.toFixed(2)}, braço ${p.braco.toFixed(2)}, tronco ${p.tronco.toFixed(2)}`); }
   const L = P3.look({ id: 88, age: 3, g: 'f', genoma: g, civ: 'romano', skin: '#d8a888', hair: '#3a2a1a' }); const fp = L.fe && L.fe.prop;
