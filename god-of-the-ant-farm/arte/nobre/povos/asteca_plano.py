@@ -178,16 +178,16 @@ def _fibra(h, w, seed): r = np.random.default_rng(seed); g = nd.gaussian_filter(
 
 
 def viga(ppm):
-    """The beam: cedar, its face cut with the twisted rope, the open eyes of the night between two rows of eagle down, colour left in the cuts."""
-    h = .40; T = _tira(h, L_ALTO, ppm, 15, '#a56a3c'); T.pena = .15; n = 9; u = L_ALTO / n
-    R(T, 0, .030, '#a56a3c', .020, .006, .014, linha=(.004, '#3a1f12')); R(T, .370, .40, '#a56a3c', .020, .006, .014, linha=(.004, '#3a1f12')); R(T, .030, .095, VERM, -.004); R(T, .305, .370, VERM, -.004); m = 60; v = L_ALTO / m
+    """The beam: cedar, its face cut with the twisted rope, the open eyes of the night between two rows of eagle down, colour left in the cuts. Light, for a ceiling is seen from below and lit by little."""
+    h = .40; T = _tira(h, L_ALTO, ppm, 15, '#c48a55'); T.pena = .15; n = 9; u = L_ALTO / n
+    R(T, 0, .030, '#c48a55', .020, .006, .014, linha=(.004, '#3a1f12')); R(T, .370, .40, '#c48a55', .020, .006, .014, linha=(.004, '#3a1f12')); R(T, .030, .095, VERM, -.004); R(T, .305, .370, VERM, -.004); m = 60; v = L_ALTO / m
     for i in range(m):
         for y, s in ((.095, -1), (.305, 1)): c = (OCRE2, CREME, TURQ2)[i % 3]; T.forma(cv([(i * v, y), (i * v + v * .96, y), (i * v + v * .90, y + s * .036), (i * v + v * .48, y + s * .058), (i * v + v * .06, y + s * .036)], 5), c, .006, .005, .016, linha=(.004, '#3a1f12'))
-    R(T, .095, .305, '#1d3f4a', -.006, linha=(.005, '#3a1f12'))
+    R(T, .095, .305, '#3f8a86', -.006, linha=(.005, '#3a1f12'))
     for i in range(n):
         x = (i + .5) * u; T.forma(cv([(x - .105, .20), (x - .05, .262), (x + .05, .262), (x + .105, .20), (x + .05, .138), (x - .05, .138)], 7), CREME, .006, .008, .03, linha=(.006, TINTA)); T.forma(bola(x, .20, .046), VERM, .012, .008, .04, linha=(.005, TINTA)); T.mancha(bola(x, .20, .018), TINTA); T.forma(mo.fita(ab([(x - .125, .212), (x - .06, .285), (x + .06, .285), (x + .125, .212)]), [.012, .026, .012]), '#b9804e', .014, .006, .012, linha=(.004, '#3a1f12'))
-        X = i * u; [T.forma(cv(mo.poe([(-.080, -.035), (-.03, -.052), (.05, .012), (.080, .035), (.03, .052), (-.05, -.012)], X + d, .20), 6), ('#b9804e', OCRE2)[k % 2], .008 + .003 * (k % 2), .009, .024, linha=(.005, '#3a1f12')) for k, d in enumerate((-.112, -.056, 0, .056, .112))]
-    F = _so(T, dict(corte=.0018, vario=.14)); c = np.abs(F.c - lin(hexa('#a56a3c'))).max(-1) < .10; madeira(F, borra(c.astype(np.float32), 1.), '#a86d40'); return tempo(F, 0, .04, .05, '#a9774a', .5, .28)
+        X = i * u; [T.forma(cv(mo.poe([(-.080, -.035), (-.03, -.052), (.05, .012), (.080, .035), (.03, .052), (-.05, -.012)], X + d, .20), 6), ('#c98f58', OCRE2)[k % 2], .008 + .003 * (k % 2), .009, .024, linha=(.005, '#3a1f12')) for k, d in enumerate((-.112, -.056, 0, .056, .112))]
+    F = _so(T, dict(corte=.0018, vario=.14)); c = np.abs(F.c - lin(hexa('#c48a55'))).max(-1) < .10; madeira(F, borra(c.astype(np.float32), 1.), '#c68d58'); return tempo(F, 0, .04, .05, '#a9774a', .5, .28)
 
 
 def batente(ppm):
