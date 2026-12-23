@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1114">
+<title>A tempestade</title>
+<link rel="stylesheet" href="pagina.css">
+</head>
+<body>
+<div id="palco"><canvas id="tela" aria-label="O convés de um navio em alto-mar"></canvas></div>
+<div id="queda" hidden><p></p></div>
+<button id="medida" hidden aria-expanded="false" aria-controls="ficha"></button>
+<div id="ficha" hidden></div>
+<div id="barra" hidden>
+  <div class="linha" id="momentos" role="group" aria-label="O momento"></div>
+  <div class="linha">
+    <label id="vento"><span class="nome">Vento</span><input type="range" min="3" max="30" step="0.5" value="24" aria-label="Vento"><span class="valor"></span></label>
+    <button id="raio">Raio</button>
+  </div>
+  <div class="linha">
+    <button class="chave" id="som" role="switch" aria-checked="true"><i></i>Som</button>
+    <button class="chave" id="suaves" role="switch" aria-checked="false"><i></i>Clarões suaves</button>
+  </div>
+</div>
+<div id="cartao">
+  <h1>A tempestade</h1>
+  <p>Uma prova do que vem aí para o mar e o céu do jogo. Ainda não está no jogo.</p>
+  <button id="sobe" disabled>Subir ao convés</button>
+  <div id="passo" role="status"><i></i><span>Abrindo…</span></div>
+</div>
+<script src="three.min.js"></script>
+<script src="base.js"></script>
+<script src="ceu-dados.js"></script>
+<script src="momentos.js"></script>
+<script src="mar.js"></script>
+<script src="nuvens.js"></script>
+<script src="navio.js"></script>
+<script src="barco.js"></script>
+<script src="cena.js"></script>
+<script src="viva.js"></script>
+<script src="som.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>
