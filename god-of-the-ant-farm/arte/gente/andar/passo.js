@@ -109,7 +109,7 @@
     // both feet on the ground: more when slow, old, heavy or laden
     J.D = cl(.615 + .055 * (1.45 - n) + .024 * velho + .022 * gordo + .055 * peso, .58, .72);
     // the feet: how far apart their lines are (thick thighs push them apart, an old body wants a base), turned out, and the free leg swung round the other
-    J.base = (.078 + .078 * velho + .115 * gordo + .150 * peso + .026 * cri) * lerp(1, c.escala, .5); J.abre = (6 + 10 * velho + 8 * gordo + 3 * peso + 1.5 * cri) * G; J.roda = .024 * gordo + .004 + .006 * cri; // (a child of seven still wants a base under it)
+    J.base = (.078 + .078 * velho + .115 * gordo + .150 * peso + .046 * cri) * lerp(1, c.escala, .5); J.abre = (6 + 10 * velho + 8 * gordo + 3 * peso + 1.5 * cri) * G; J.roda = .024 * gordo + .004 + .006 * cri; // (a child of seven still wants a base under it)
     J.p0 = -(3.5 + 15 * q) * G * (1 - .62 * velho) * (1 - .25 * peso) * (1 - .12 * gordo); // (the heel's strike: the foot's own pitch)
     J.sola = .013 - .004 * velho + .003 * cri; J.pula = .058 * q - .022 * velho - .008 * cri * q; // (what the toe clears passing the other leg, and how high it springs as it leaves)
     // the knee on the ground: at the strike, how much it gives under the weight, how straight it gets, as the foot leaves; and how it folds, free
@@ -215,7 +215,7 @@
     // it rocks over the foot that stands, a little after the weight has come there, and starts back before the other foot is down
     t.tomba = passa(push, k => { const m = mola(fs, 2.4 + .9 * J.gordo, .6)(k), a = -J.tomba * (k === 1 ? .86 : .45 / k), w = 0, x = m[0] * a, y = m[1] * a; return k ? [x * cos(w) - y * sin(w), x * sin(w) + y * cos(w)] : [0, 0]; });
     { const o = t.tomba.slice(), q = o.indexOf(min(...o.subarray(0, N))) / N; t.tomba = volta(u => le(o, u + q - J.pende - .026)); } // (the trunk a little after the hips, the head after the trunk)
-    if (J.manca) for (let i = 0; i <= N; i++) { const u = i / N - .5, b = m => { const x = u - floor(u - m + .5); return x - m; }, g = exp(-((b(.215) / .095) ** 2)); t.tomba[i] += 3.6 * G * J.manca * g; t.y[i] -= .009 * J.manca * c.escala * exp(-((b(.13) / .07) ** 2)); t.cai[i] -= 2.6 * G * J.manca * exp(-((b(.17) / .10) ** 2)); } // (over the worse leg the hip gives, and the trunk falls to that side to spare it)
+    if (J.manca) for (let i = 0; i <= N; i++) { const u = i / N - .5, b = m => { const x = u - floor(u - m + .5); return x - m; }, g = exp(-((b(.215) / .095) ** 2)); t.tomba[i] += 4.4 * G * J.manca * g; t.y[i] -= .009 * J.manca * c.escala * exp(-((b(.13) / .07) ** 2)); t.cai[i] -= 3.2 * G * J.manca * exp(-((b(.17) / .10) ** 2)); } // (over the worse leg the hip gives, and the trunk falls to that side to spare it)
     t.empurra = passa(volta(u => { const x = u - floor(2 * u) / 2; return exp(-(((x - .04) / .05) ** 2)) + exp(-(((x - .54) / .05) ** 2)); }), k => [k ? 1 : 0, 0]); // (both feet down, the one behind pushing)
     const azz = passa(t.z, acel(fs)); t.acena = passa(azz, k => { const m = mola(fs, 3.4, .45)(k), a = -.007 * (1 + .5 * J.gordo + .4 * J.cri); return [m[0] * a, m[1] * a]; });
     // the strike itself, going up the back joint by joint (read later and later: 5 % at the pelvis, 11 % at the chest)
@@ -323,10 +323,10 @@
       OL.x += ((J.cri ? (g > 0 ? 8 : -9) : o.x + o.dx * g) * k + 6 * k * (1 - k)) * G; } // (a head that turns dips on its way)
     if (J.peso) { const P = 2.25 * W.T, b = floor(s / P), t = (s - P * (b + .3 + .2 * caos(s0, 56, b))) / v; OL.x += 5.5 * G * sst(0, .3, t) * (1 - sst(.5, 1.05, t)); } // (under a load one sees the ground every few steps, and no more)
     return OL; }
-  const puxa = (W, s) => { let r = 0; for (let d = .5; d < 2.4; d += .3) r += olhar(W, s - W.v * d).y; return r * .045; }; // (a child goes where it looks, a little, and comes back)
+  const puxa = (W, s) => { let r = 0; for (let d = .5; d < 2.4; d += .3) r += olhar(W, s - W.v * d).y; return r * .022; }; // (a child goes where it looks, a little, and comes back)
   const F = { f: 0, k: 0, s0: 0, s1: 0, rit: 0 };
   function fase(W, s) { let k = floor(s / (W.T * .5)); while (marca(W, k) > s) k--; while (marca(W, k + 1) <= s) k++; const a = marca(W, k), b = marca(W, k + 1), h = b - a, x = (s - a) / h, m0 = 2 * h / (b - marca(W, k - 1)), m1 = 2 * h / (marca(W, k + 2) - a), x2 = x * x, x3 = x2 * x; noPulo(W, s, k, a, b); F.k = k; F.f = (k + (x3 - 2 * x2 + x) * m0 + (3 * x2 - 2 * x3) + (x3 - x2) * m1) / 2; return F; }
-  Passo.fase = (W, s) => fase(W, s).f; Passo.marca = marca;
+  Passo.fase = (W, s) => fase(W, s).f; Passo.marca = marca; Passo.olhar = (W, s) => { const o = olhar(W, s); return [o.y, o.x]; }; Passo.freia = (W, s) => freia(W, fase(W, s).f); Passo.encolhe = encolhe;
   const PG = [0, 0, 0]; // (a footprint: x, z of the place under the ankle, and its turn)
   function pegada(W, k) { const { J, c } = W, s = J.p.semente, l = k & 1 ? -1 : 1, n = W.nu ? 0 : 1, e = c.escala; PG[0] = l * (J.base / 2 + n * J.vida * .22 * e * caos(s, 3, k)) + n * desvio(W, marca(W, k)); PG[1] = marca(W, k) + W.zf - n * J.vida * .07 * e * (1 + caos(s, 4, k)); // (never further than the leg in front can reach)
     PG[2] = l * (J.abre + n * (J.vida * .9 * caos(s, 5, k) + (k & 1 ? .02 : -.015))); return PG; }
@@ -404,7 +404,7 @@
         rola(c, p); ax = px + S * PE[0]; ay = PE[1] + ar; az = pz + C * PE[0]; tp = PE[3] + min(.35, ar * 9);
       } else {
         const L = W.solto, x = (u - D) / (1 - D), y = x * L.n, i = min(L.n - 1, y | 0), h = y - i, e = L.az[i] + (L.az[i + 1] - L.az[i]) * h; p = L.ap[i] + (L.ap[i + 1] - L.ap[i]) * h; ay = L.ay[i] + (L.ay[i + 1] - L.ay[i]) * h;
-        const pX = saida(W, kc, l, torto, s); rola(c, pX); const t0 = PE[3], cede = 1 - sst(0, .5, x), ax0 = px + sin(rumo) * PE[0], az0 = pz + cos(rumo) * PE[0], r0 = rumo; p += (pX - W.pD) * cede; ay += (PE[1] - L.y0) * cede; if (viv && x < .7) ay += .0105 * (1 - .3 * J.velho) * (caos(sem, 71, kc) + .3) * sin(Math.PI * x / .7) ** 2; // (no two steps lift the foot alike)
+        const pX = saida(W, kc, l, torto, s); rola(c, pX); const t0 = PE[3], cede = 1 - sst(0, .5, x), ax0 = px + sin(rumo) * PE[0], az0 = pz + cos(rumo) * PE[0], r0 = rumo; p += (pX - W.pD) * cede; ay += (PE[1] - L.y0) * cede; if (viv && x < .7) ay += .0165 * (1 - .3 * J.velho) * (caos(sem, 71, kc) + .55) * sin(Math.PI * x / .7) ** 2; // (no two steps lift the foot alike)
         pegada(W, kc + 2); rola(c, J.p0); const ax1 = PG[0] + sin(PG[2]) * PE[0], az1 = PG[1] + cos(PG[2]) * PE[0]; az = lerp(az0, az1, e); ax = lerp(ax0, ax1, sst(0, 1, x)) + q * J.roda * sin(Math.PI * x) ** 2; rumo = lerp(r0, PG[2], sst(.1, .9, x)) + q * J.gordo * .06 * sin(Math.PI * x);
         if (hop && pulo.k === kc + 1 && hx0 < 1) { const h = sst(.23, .36, hx0) * (1 - sst(.90, 1, hx0)), a = PCOXA(hx0) * G * (.8 + .2 * pulo.m), g = PJOE(hx0) * G; if (h) { ay = lerp(ay, hh - c.coxa * cos(a) - c.canela * cos(a - g), h); az = lerp(az, hz + c.coxa * sin(a) + c.canela * sin(a - g), h); p = lerp(p, PPE(hx0) * G, h); } } // (the free knee goes up with it)
         if (x < .6) { const dx = ax - hx, dy = ay - hh, dz = az - hz, r = hypot(dx, dy, dz), M = c.coxa + c.canela, h = r - .975 * M; if (h > 0) { const r1 = .975 * M + .022 * M * (1 - exp(-h / (.022 * M))), k = (1 - r1 / r) * (1 - sst(.3, .6, x)); ax -= dx * k; ay -= dy * k; az -= dz * k; } } // (after a long step the toe is pulled along a little sooner)

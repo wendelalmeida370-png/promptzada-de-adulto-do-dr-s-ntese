@@ -101,7 +101,8 @@ class Boneco:
 
     def plano(b, m, y0, k):
         """No face, but a front: the block is planed flatter before, with a soft edge down each side, so that one sees which way it looks."""
-        v = m['v']; f = np.arctan2(v[:, 0], v[:, 2] - .02 * k); h = (v[:, 1] - y0) / k; r = 1 - .085 * np.cos(3 * f) * np.clip((2.0 - np.abs(f)) / .6, 0, 1) * np.clip(h / .12, 0, 1) * np.clip((.86 - h) / .22, 0, 1); v[:, 0] *= r; v[:, 2] = (v[:, 2] - .02 * k) * r + .02 * k; n = normal(v, m['f']); m['n'] = n if (n * m['n']).sum() > 0 else -n
+        v = m['v']; g = .012 * k; h = (v[:, 1] - y0) / k; A = v[:44 * 72].reshape(44, 72, 3); y = A[:, 0, 1]; zm = A[..., 2].max(1); o = np.argsort(y); M = np.interp(v[:, 1], y[o], zm[o]); c = .02 * k
+        lim = c + (M - c) * (1 - .15 * np.clip(h / .25, 0, 1) * np.clip((1 - h) / .25, 0, 1)) - .13 * np.abs(v[:, 0]) + (.004 + .06 * np.clip(1 - h / .16, 0, 1)) * k; z = v[:, 2]; v[:, 2] = np.where(z > c, -g * np.logaddexp(-z / g, -lim / g), z); n = normal(v, m['f']); m['n'] = n if (n * m['n']).sum() > 0 else -n
 
     def agarra(b, l, s, mole):
         """The hand on the sack s (seen from the hand): each finger lies down on it, knuckle by knuckle, until its tip has gone in; and the cloth gives way under the four tips and heaps between them."""

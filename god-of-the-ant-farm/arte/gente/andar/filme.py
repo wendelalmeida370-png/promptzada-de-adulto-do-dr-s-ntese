@@ -129,7 +129,7 @@ def fileira(saida, q, frente=False, n=12, h=760, dirs=224, s0=3., ss=2):
 FILA = {'velha': (2.60, .15), 'crianca': (.98, -.35), 'gordo': (-.18, .25), 'carga': (-1.42, -.1), 'jovem': (-2.70, .2)}
 RAIA = {'jovem': (2.10, .1), 'crianca': (1.12, .35), 'gordo': (.05, 0.), 'velha': (-1.02, .3), 'carga': (-2.05, -.1)}
 # (the second of each one's walk that is half way: so that no two look aside together, and two skipped steps, unlike each other, are seen)
-MEIO = {'jovem': 12.5, 'velha': 17., 'crianca': 14.8, 'gordo': 14.2, 'carga': 12.5}
+MEIO = dict(jovem=17.3, velha=17., crianca=14.8, gordo=14.2, carga=15.4)
 def filmes(pasta, quais=('lado', 'frente', 'costas'), seg=5., dirs=112, w=1280, h=430, fps=24, so=None):
     import barro
     c = corpos()['corpos']; n = int(seg * fps); vm = 1.15; t = (np.arange(n) - n / 2) / fps
