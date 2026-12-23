@@ -629,10 +629,10 @@ if (on('o23')) {
   const b = fibreField(set, 'cotton'); if (!b) bad.push('nenhum chão quente para o algodoal');
   else {
     ripe(b); for (const p of b.pl) { p.g = 0.5; p.f = 0; } const green = ask(); ripe(b); const with1 = ask();
-    give('f:' + f.id, 'algodao', 6); const loom = ask(); give('f:' + f.id, 'tecido', 6, 'algodao'); const clad = ask();
+    give('f:' + f.id, 'algodao', 6); const loom = ask(); give('f:' + f.id, 'tecido', 14, 'algodao'); const clad = ask(); give('f:' + f.id, 'algodao', 50); const glut = ask(); clear('f:' + f.id, 'algodao'); give('f:' + f.id, 'algodao', 6);
     const fd = f.stock.food; f.stock.food = 1; const risk = ask(); f.stock.food = fd;
-    const n = o => `${o.lavrador || 0}/${o.tecelao || 0}`; const got = [none, green, with1, loom, clad, risk].map(n).join(' ');
-    if (got !== '0/0 0/0 1/0 1/1 1/0 0/0') bad.push(`lavrador/tecelão sem campo, verde, maduro, com fibra, com pano, com fome: ${got}`);
+    const n = o => `${o.lavrador || 0}/${o.tecelao || 0}`; const got = [none, green, with1, loom, clad, glut, risk].map(n).join(' ');
+    if (got !== '0/0 0/0 1/0 1/1 1/0 0/0 0/0') bad.push(`lavrador/tecelão sem campo, verde, maduro, com fibra, com pano, com fibra de sobra, com fome: ${got}`);
     // (and the town asks for him, with an orchard ripe too and one hand to spare for all its estates)
     const pp = V.findSite(set, 'pomar'), po = god(() => V.addBuilding('pomar', pp[0], pp[1], set.id, true)); po.crop = 'apple'; ripe(po); ripe(b); f.stock.food = V.cap(f.id); if (!(E.demand(set, f, 5).lavrador >= 1)) bad.push('com o pomar maduro, a cidade não pede o lavrador do algodão'); god(() => V.removeBuilding(po));
     // (two plantations, one farmer: from the one picked bare to the one that waits, and he stays where he is while it does)

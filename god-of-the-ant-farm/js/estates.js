@@ -326,11 +326,12 @@
   };
 
   // (the fibre's hand is kept as the shepherd's is — D-1068, L-2303 —: with the people's food safe, one hand past the ceiling of the
-  // trades while a field of fibre stands ripe, and one at the loom while the people has that fibre and no cloth. A town of forty at its
+  // trades while a field of fibre stands ripe and the store has less than four batches of it, and one at the loom while the people has that
+  // fibre and less than a dozen of cloth. A town of forty at its
   // ceiling asked for the farmer, never got him, and its cotton stood ripe for years. No field of fibre: nothing changes)
   const ripeOf = b => { let n = 0; for (const p of b.pl || []) if (p.g >= 0 && p.f >= 1) n++; return n; };
   const fibreOf = b => { const c = CR[b.crop]; return c && c.fibra ? c.out : null; };
-  function fibreHand(set, fac) { return E.byType(set.id, 'plantacao').some(b => fibreOf(b) && ripeOf(b) >= 3) && !!(G.Village.foodSafe && G.Village.foodSafe(fac.id)); }
+  function fibreHand(set, fac) { return E.byType(set.id, 'plantacao').some(b => { const g = fibreOf(b); return !!g && ripeOf(b) >= 3 && !((fac.stock[g] || 0) >= 48); }) && !!(G.Village.foodSafe && G.Village.foodSafe(fac.id)); }
   const oldKept = E.kept;
   if (oldKept) E.kept = function (set, fac, ask) {
     let k = oldKept.apply(this, arguments);
@@ -338,7 +339,7 @@
     const has = E.byType(set.id, 'plantacao').some(b => { const g = fibreOf(b); return !!g && (fac.stock[g] || 0) >= 2; }), ripe = fibreHand(set, fac);
     if (!(ripe || has) || !(G.Village.foodSafe && G.Village.foodSafe(fac.id))) return k;
     const one = r => { if (ask[r] > 0) (k || (k = {}))[r] = Math.max(k[r] || 0, 1); };
-    if (ripe) one('lavrador'); if (has && !((fac.stock.tecido || 0) >= 4)) one('tecelao');
+    if (ripe) one('lavrador'); if (has && !((fac.stock.tecido || 0) >= 12)) one('tecelao');
     return k;
   };
   // (and the one farmer of a town of more than one plantation goes where the picking waits: from a field picked bare to the one with no hand;
