@@ -26,6 +26,8 @@
 //       terreiro, o chão a um dedo do piso da planta — o templo asteca, risco com corpo, também.
 //   c12. O teto de dentro de um salão no meio do lote (L-751): no Valhala de 10 e de 13 casas, o lado de baixo do telhado que o
 //       dentro desenha fica dentro das paredes do salão e sob o telhado de escudos da forma, em todo ponto do salão.
+//   c13. O ninho da cegonha (L-2614): em todo prédio com forma, pousado no que o desenho tem de mais alto e largo — o alto de uma
+//       torre, a cumeeira —, com o céu por cima; no templo egípcio ele boiava no céu, entre as duas torres do pilono.
 //   node qa/visual/monumentos-ajustes.js [c1,c2,…]   (as partes; todas sem nada)   VERB=1 os números de cada caso
 'use strict';
 const F = require('./fidelidade-lib.js');
@@ -301,6 +303,19 @@ if (want('c12')) {
     rows.push({ lab, why, k }); F.drop(P.b); }
   ok('c12. o teto de dentro de um salão no meio do lote (L-751): no Valhala de 10 e de 13 casas, dentro das paredes do salão e sob o telhado da forma', rows.length === 2 && rows.every(r => !r.why.length),
     rows.map(r => `${r.lab}: ${r.why.length ? r.why.join('; ') : `${r.k} pontos, o teto de dentro sob o telhado da forma em todos`}`).join(' · '));
+}
+
+// ================ the storks' nest on a building of a form (L-2614) ================
+// (a ray from the sky down through the nest: what it meets first is what the nest lies on — a palm under it, a hand over it at most — and
+// the nest within its building's lot)
+if (want('c13')) {
+  const T3 = G.Things3D, rows = []; let n = 0, sem = 0;
+  for (const t of Object.keys(G.BDEF)) for (const st of ['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico']) for (const L of [2, 3, 4, 6, 8]) {
+    if (!/^(temple|palacio|biblioteca|quartel|torre|celeiro|workshop|storehouse|house|insula|sobrado)$/.test(t)) continue; let Fm = null; try { Fm = Fo.of(t, st, L); } catch (e) { continue; } if (!Fm) continue; const p = Fo.perch(Fm); if (!p) { sem++; continue; }
+    const P = put(t, st, L), q = T3.nestOn(P.b), T = G.Space.TILE, near = F.near(P.b).tris; n++; const hit = shoot(near, [q[0] * T, 90, q[1] * T], [0, -1, 0]), y = hit ? hit.p[1] : null; const why = [];
+    if (q[0] < P.b.x || q[0] > P.b.x + L || q[1] < P.b.y || q[1] > P.b.y + L) why.push('fora do lote'); if (y === null) why.push('sobre nada'); else if (q[2] - y > 0.6) why.push(`${(q[2] - y).toFixed(2)} m no ar`); else if (y - q[2] > 0.35) why.push(`${(y - q[2]).toFixed(2)} m debaixo do desenho`);
+    if (why.length) rows.push(`${t} ${st} ${L}: ${why.join(', ')}`); F.drop(P.b); }
+  ok('c13. o ninho da cegonha pousado no alto do prédio, com o céu por cima (L-2614)', n > 40 && !rows.length, `${n} prédios com forma (${sem} sem lugar para um ninho)${rows.length ? '; ' + rows.slice(0, 8).join(' · ') : ''}`);
 }
 
 const e = M.erros(); ok('sem erro do jogo', M.limpo(), M.limpo() ? 'nenhum erro de módulo nem aviso no console' : JSON.stringify(e.mod) + ' ' + e.console.slice(0, 3).join(' | '));

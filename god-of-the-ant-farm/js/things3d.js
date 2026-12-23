@@ -417,6 +417,13 @@
     }
   }
 
+  // (where the storks' nest lies on a building, [x, y] in tiles and its height in metres: on a building of a form, where a bird would build —
+  // Fo.perch: a tower's top, a ridge —, turned to its side; any other, over the middle of its lot at its roof's top)
+  T3.nestOn = function (b) {
+    const Fo = G.Forma, B3 = G.Build3D, F = Fo && B3 && B3.formSide && Fo.of(b.type, b.style, b.w), p = F && Fo.perch(F);
+    if (p) { const l = Fo.toLot(B3.formSide(b, B3.shellOf(b)), F.L, p[0], p[1]); return [b.x + l[0] / TL(), b.y + l[1] / TL(), G.Space.plinth(b).y0 + p[2] + 0.12]; }
+    const x = b.x + b.w / 2, y = b.y + b.h / 2; return [x, y, gY(x, y) + (B3 ? B3.heightAt(W.idx(x, y)) : 4) + 0.2];
+  };
   // ---- the wild's small homes: hives hanging in the trees, nests in the trees, on the roofs, on the ground
   function wild(S, f, t, R) {
     for (const h of S.hives || []) {
@@ -428,7 +435,7 @@
     for (const n of S.nests || []) {
       let x = n.x, y = n.y, up = 0.15;
       if (n.type === 'tree') { const tr = S.trees.get(n.host); if (!tr) continue; x = tr.x; y = tr.y; up = 3 + tr.size * 3.2; const an = G.Arvore3D && G.Arvore3D.anchor(tr, 'ninho'); if (an) up = an[1] - gY(x, y); } // (21a: up in the crown as drawn — D-476)
-      else if (n.type === 'roof') { const b = S.buildings.get(n.host); if (!b) continue; x = b.x + b.w / 2; y = b.y + b.h / 2; up = (G.Build3D ? G.Build3D.heightAt(W.idx(x, y)) : 4) + 0.2; }
+      else if (n.type === 'roof') { const b = S.buildings.get(n.host); if (!b) continue; const q = T3.nestOn(b); x = q[0]; y = q[1]; up = q[2] - gY(x, y); }
       if (x === undefined || !W.inb(x, y)) continue; const X = x * TL(), Z = y * TL(); if (!near2(X, Z, f, Math.min(R, 70))) continue;
       put('nest', X, (n.type === 'cliff' && G.Space.cliffAt && G.S.cliff && G.S.cliff[W.idx(x, y)] ? G.Space.cliffAt(x, y) : gY(x, y)) + up, Z, 0, 1, 1, 1, '#7a5a3a'); // (21b: on the face of a cliff as it is drawn)
     }

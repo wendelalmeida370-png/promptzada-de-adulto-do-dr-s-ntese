@@ -20,6 +20,17 @@ para os próximos ofícios». Toda coisa que uma fundação mostra, gasta ou faz
 sem fonte no mundo é um erro, não um detalhe — D-440); e cada porta nova é feita para os ofícios que vêm plugarem a jogabilidade sem
 mexer no arquivo de outro.
 
+## 0. Onde estamos (23/12/2026)
+
+| Frente | Estado |
+|---|---|
+| K, L, X, M | no jogo |
+| O, Q, S, V, B | **a refazer** (os ramos não tinham subido quando a máquina da nuvem foi trocada); as especificações deste contrato valem como estão |
+| W, Y | por começar |
+| a onda A | a vitrine (a arte dos palácios e dos templos dos seis povos, [`vitrine.md`](vitrine.md)) anda agora; depois dela, as sete frentes de cima, e então a vida do palácio ([`interiores-3-onda-a.md`](interiores-3-onda-a.md)) |
+
+A ordem foi aprovada pelo dono (D-1304): os palácios → as fundações que faltam → a vida do palácio e a casa rica → as ondas B a I.
+
 ## 1. As frentes
 
 | Fase | Frente | O que entrega |

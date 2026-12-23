@@ -75,7 +75,9 @@ const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.0
       if (d.n !== b.n || d.t !== b.t) { fail(`${d.n} pontos e ${d.t} triângulos, antes ${b.n} e ${b.t}`); continue; }
       if (JSON.stringify(d.box) !== JSON.stringify(b.box)) fail(`a caixa ${JSON.stringify(d.box)}, antes ${JSON.stringify(b.box)}`);
       if (JSON.stringify(d.parts) !== JSON.stringify(b.parts)) fail('as partes não são as de antes');
-      for (const k of META) if (JSON.stringify(d[k]) !== JSON.stringify(b[k])) fail(`o ${k} não é o de antes`);
+      for (const k of META) if (k !== 'anc' && JSON.stringify(d[k]) !== JSON.stringify(b[k])) fail(`o ${k} não é o de antes`);
+      // (the places of the wicks — `chama`, `chama2`… — are of after: D-1303; every other anchor is the one of before)
+      { const de = b.anc || [], pavio = a => /^chama\d*$/.test(a.k) && !de.some(o => o.k === a.k); if (JSON.stringify((d.anc || []).filter(a => !pavio(a))) !== JSON.stringify(de)) fail('as âncoras não são as de antes'); }
       const g = M3.geo(name); if (!g) { fail('não decodifica'); continue; }
       // (before: the floats of the file, decoded as the reader of before did)
       const P0 = arr(b.pos, Float32Array), N0 = arr(b.nor, Int8Array), U0 = b.uv ? arr(b.uv, Float32Array) : null, C0 = b.col ? arr(b.col, Uint8Array) : null, I0 = arr(b.idx, b.i32 ? Uint32Array : Uint16Array);

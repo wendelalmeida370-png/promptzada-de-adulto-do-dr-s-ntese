@@ -517,23 +517,24 @@ def estrado(tam=1024):
 SETS = {'trono': 1}  # (the hero)
 Q = dict(trono=dict(a=46, n=70, o=50)); Q0 = dict(a=46, n=70, o=55); METADE = ('dossel',)  # (seen from three metres below: baked large, packed at half the side)
 def leva(a, n, o, k):
-    """The pictures ready for the pack (povos/grego.py): the grain under a point's size smoothed away, the shadow and the polish at half the detail."""
+    """The pictures ready for the pack (atelie.py): the grain under a point's size smoothed away, the shadow and the polish at half the detail, the
+    metal whole — a thread of gold halved is neither gold nor paint (D-1214, L-2615)."""
     s = lambda I, k: nd.gaussian_filter(np.asarray(I, np.float32), (k, k, 0)) if k else I
     def meia(I): h, w, c_ = I.shape; I = np.asarray(I, np.float32).reshape(h // 2, 2, w // 2, 2, c_).mean((1, 3)); return np.clip(nd.zoom(I, (2, 2, 1), order=1, grid_mode=True, mode='nearest'), 0, 1)
-    return a, s(n, k), meia(o)
+    return a, s(n, k), np.concatenate([meia(o)[..., :2], np.asarray(o, np.float32)[..., 2:3]], -1)
 def irmaos(js): return sorted(k for k in os.listdir(js) if re.match(r'nobre-egipcio-[\w-]+\.js$', k))
 def mais():
     """The list of the other files of this people's pack written again in the one that is there."""
     from pacote import JS
     f_ = os.path.join(JS, 'nobre-egipcio.js'); s = open(f_, encoding='utf-8').read(); novo = '"mais":' + json.dumps(irmaos(JS), separators=(',', ':')); s, n = re.subn(r'"mais":\[[^\]]*\]', lambda _: novo, s); assert n == 1, 'nobre-egipcio.js sem a lista'; open(f_, 'w', encoding='utf-8').write(s); print(novo)
 def pacote():
-    from pacote import Pacote, JS, _u8, _nor8, _uri
+    from pacote import Pacote, JS, _nor8, _uri
     from PIL import Image
     P = Pacote('egipcio'); P.mais = irmaos(JS)
     for s in FEITO:
         if not os.path.exists(os.path.join(RASC, s + '.pkl')): print('sem', s); continue
         d = abre(s)
-        for n, x in d['tex'].items(): a, r, o = x['t']; a, r, o = (I if n not in METADE else np.asarray(I, np.float32).reshape(I.shape[0] // 2, 2, I.shape[1] // 2, 2, 3).mean((1, 3)) for I in (a, r, o)); a, r, o = leva(a, r, o, .45 if n in SETS or n == 'fuste' else .3); q = Q.get(n, Q0); tx = P.tex(n, a, r, o, heroi=n in SETS, q=q); tx['o'] = _uri(Image.fromarray(_u8(o)), 'webp', q['o']); tx['n'] = _uri(Image.fromarray(_nor8(r)), 'webp', q['n']); print(n, {k: round(len(v) * .75 / 1e3) for k, v in tx.items() if isinstance(v, str)}, 'kB')
+        for n, x in d['tex'].items(): a, r, o = x['t']; a, r, o = (I if n not in METADE else np.asarray(I, np.float32).reshape(I.shape[0] // 2, 2, I.shape[1] // 2, 2, 3).mean((1, 3)) for I in (a, r, o)); o = o if n not in METADE else np.concatenate([o[..., :2], np.clip((o[..., 2:3] - .5) * 4 + .5, 0, 1)], -1); a, r, o = leva(a, r, o, .45 if n in SETS or n == 'fuste' else .3); q = Q.get(n, Q0); tx = P.tex(n, a, r, o, heroi=n in SETS, q=q, leve=True); tx['n'] = _uri(Image.fromarray(_nor8(r)), 'webp', q['n']); print(n, {k: round(len(v) * .75 / 1e3) for k, v in tx.items() if isinstance(v, str)}, 'kB')
         for n, x in d['modelos'].items(): x = x if isinstance(x, dict) else dict(lods=x); P.modelo(n, x.get('set', s), x['lods'], x.get('anc'))
     P.grava()
 

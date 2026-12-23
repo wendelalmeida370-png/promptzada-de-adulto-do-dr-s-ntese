@@ -1681,6 +1681,19 @@
     }
     return out;
   };
+  // where a bird builds on a building of a form: the highest place of it broad enough for a nest and open to the sky — a tower's flat top,
+  // the ridge of a roof toward its back —, [u, v, y] in the canonical frame; null: none. Pure, kept with the form (the storks' nest was hung
+  // over the middle of the lot as high as the tallest mast: in the sky between the two towers of a pylon — L-2614)
+  const POLEIRO = new WeakMap();
+  Fo.perch = function (F) {
+    if (POLEIRO.has(F)) return POLEIRO.get(F); const M = Fo.mass(F).filter(m => !m.fino), chao = m => (m.k === 'talude' ? m.r1 : m.r), L = []; let best = null;
+    for (const m of M) { const r = m.ralo ? null : chao(m); if (!r || !(m.k === 'box' || m.k === 'talude' || m.k === 'telhado')) continue; const w = r[2] - r[0], d = r[3] - r[1]; if (Math.min(w, d) < 1) continue;
+      if (m.k !== 'telhado') L.push([(r[0] + r[2]) / 2, (r[1] + r[3]) / 2, m.y1], [r[0] + 0.7, r[1] + 0.7, m.y1], [r[2] - 0.7, r[1] + 0.7, m.y1]);
+      else if (m.quatro) L.push([(r[0] + r[2]) / 2, (r[1] + r[3]) / 2, m.y1]); else L.push(m.ao === 'u' ? [r[0] + w * 0.25, (r[1] + r[3]) / 2, m.y1] : [(r[0] + r[2]) / 2, r[1] + d * 0.25, m.y1]); }
+    const coberto = ([u, v, y]) => M.some(m => { const c = m.c, e = m.k === 'piramide' ? m.e : m.r; const q = m.k === 'tronco' ? [Math.min(m.a[0], m.b[0]) - m.r0, Math.min(m.a[1], m.b[1]) - m.r0, Math.max(m.a[0], m.b[0]) + m.r0, Math.max(m.a[1], m.b[1]) + m.r0] : c && e > 0 ? [c[0] - e, c[1] - e, c[0] + e, c[1] + e] : m.r, y1 = m.k === 'tronco' ? Math.max(m.a[2], m.b[2]) : m.y1; return !!q && y1 > y + 0.05 && u > q[0] - 0.5 && u < q[2] + 0.5 && v > q[1] - 0.5 && v < q[3] + 0.5; });
+    for (const p of L) if ((!best || p[2] > best[2] + 0.01) && !coberto(p)) best = p;
+    POLEIRO.set(F, best); return best;
+  };
   // the far figure of a form: its masses alone, the simplest solids that keep its silhouette — a box, a battered block, a
   // pyramid, a drum, a gable roof, a round (tronco: from a [u, v, y], r0 round, to b, r1 round), a sheet (pano: its points) —
   // in the canonical frame:
