@@ -16,6 +16,8 @@
 //       ending its line, nothing after an #endif (rules 236, 266, the c14 of qa/ceu.js)
 //   m9. pure: the same plan, the same drawing; no draw on the world's chance nor on the eye's; the building and the world untouched
 //   m10. the leaves of the doors by their people's model, inside their opening (interior3d's 7 measures every one of the world's)
+//   m11. the cloth of a piece is its people's (D-1069): the blanket and the rug of wool, of linen, of cotton by the day's record of the cloth
+//       it has — another thread, another weave, a dye as deep as the fibre takes it, the look's signature changed —; with none, hides
 const path = require('path');
 const T = require(path.join(__dirname, 'tres-node.js'));
 const L = T.load(); const G = L.G, M = L.M, THREE = L.THREE;
@@ -47,7 +49,7 @@ function fitOf(plan, out, it) {
 }
 const taverns = () => [...G.S.buildings.values()].filter(b => b.type === 'taverna' && b.built && In.plan(b) && In.plan(b).ok);
 const sig = out => JSON.stringify(out.inst.map(q => [q.name, q.m.map(v => +v.toFixed(5)), q.parts])) + '|' + Object.keys(out.item).length;
-const bad = { m1: [], m2: [], m4: [], m5: [], m6: [], m7: [], m9: [], m10: [] }; let nTav = 0, nPiece = 0, nNew = 0, nLeaf = 0; const cost = [];
+const bad = { m1: [], m2: [], m4: [], m5: [], m6: [], m7: [], m9: [], m10: [], m11: [] }; let nTav = 0, nPiece = 0, nNew = 0, nLeaf = 0; const cost = [];
 let did4 = false, did5 = false, did6 = false;
 for (const W of WORLDS) {
   M.pronto(W); const S = G.S; const ts = taverns(); if (!ts.length) { console.log(`(${W}: sem tavernas)`); continue; }
@@ -80,6 +82,10 @@ for (const W of WORLDS) {
     if (look1.sig === look0.sig && look0.metal !== 'ferro') bad.m4.push(`taverna#${b.id}: o povo ganhou o ferro e a assinatura do desenho não mudou`);
     if (Object.keys(m1).length && Object.keys(m1).some(p => +p !== B3.PAT.iron)) bad.m4.push(`taverna#${b.id}: com o ferro, a ferragem ainda ${JSON.stringify(m1)}`);
     if (!Object.keys(m1).length) bad.m4.push(`taverna#${b.id}: nenhuma ferragem para provar o metal`);
+    // m11: the same tavern, its people clad in each fibre by the test's hand (the day's record), then in none
+    { const e = f.eco.last || (f.eco.last = {}), was = e.veste, seen = {}; for (const t of ['la', 'linho', 'algodao', null]) { e.veste = { tear: t ? 1 : 0, bicho: 0, pano: t ? 9 : 0, seda: 0, fibra: t }; const k = MV.look(b), q = MV.paint('pano', k, 1), r = MV.paint('pano2', Object.assign({}, k, { rico: 1 }), 1); seen[t || 'nada'] = { sig: k.sig, c: q.c.map(Math.round).join(), p: q.p, r: Math.max(...r.c) - Math.min(...r.c) }; }
+      e.veste = was; const v = Object.values(seen); if (new Set(v.map(x => x.sig)).size !== 4 || new Set(v.map(x => x.c)).size !== 4) bad.m11.push('dois panos iguais: ' + JSON.stringify(seen));
+      if (seen.la.p !== 'wool' || seen.linho.p !== 'linen' || seen.algodao.p !== 'linen' || seen.nada.p !== 'fur') bad.m11.push('a trama: ' + JSON.stringify(seen)); if (!(seen.linho.r < seen.la.r)) bad.m11.push(`o linho tinto como a lã: ${seen.linho.r} e ${seen.la.r}`); }
     if (hadF === undefined) delete had.ferro; else had.ferro = hadF; if (artF === undefined) delete f.tech.known.ferro;
     console.log(`  (m4: taverna#${b.id}, ${look0.civ}, o metal ${look0.metal || 'nenhum'} → ferro: ${JSON.stringify(m0)} → ${JSON.stringify(m1)})`); did4 = true;
   }
@@ -141,6 +147,7 @@ const cMax = cost.reduce((a, c) => [Math.max(a[0], c[0]), Math.max(a[1], c[1]), 
 const cMean = cost.length ? cost.reduce((a, c) => [a[0] + c[0], a[1] + c[1]], [0, 0]).map(v => v / cost.length) : [0, 0];
 ok('m1. nenhuma peça da taverna pelas caixas: cada uma pelo modelo do seu povo, no seu retângulo e no seu chão', nTav > 0 && nPiece > 30 && !bad.m1.length, `${nTav} tavernas, ${nPiece} peças${few(bad.m1)}`);
 ok('m2. as peças do contrato (§4) em cada um dos seis povos: o modelo, no retângulo, no chão; a chaminé até o teto', nNew === SEC4.length * CIVS.length && !bad.m2.length, `${nNew} peças${few(bad.m2)}`);
+ok('m11. o pano de um móvel é o do povo: a lã, o linho, o algodão, cada um com o seu fio; sem pano, as peles', did4 && !bad.m11.length, few(bad.m11) || 'quatro desenhos, quatro assinaturas');
 ok('m4. o metal é o do povo: sem ferro nem bronze, o vime; com o ferro tido e a arte, o ferro, e o desenho de novo', did4 && !bad.m4.length, few(bad.m4) || 'o vime e o ferro');
 ok('m5. a casa rica de agora tem as peças ricas, a pobre as simples; o taverneiro morto no meio, o desenho segue', did5 && !bad.m5.length, few(bad.m5) || 'a riqueza do taverneiro, a mesa de pedra, o taverneiro morto');
 ok('m6. um save e um load no meio: o mesmo desenho', did6 && !bad.m6.length, few(bad.m6) || 'iguais');

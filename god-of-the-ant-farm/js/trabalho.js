@@ -37,7 +37,7 @@
   // the woodcutter's stroke and the dt × workMul it adds to the tree, the quarryman's stroke and his load at 3.8 of work, a load
   // of berries in 2.2 s, the farmer's patch in 1.5 s, the potter's clay in 5 s, the hunter's skinning at 4 of work, a try of the
   // hands in the shallows (without the fishing module: the people's old 4 to 7 s). The presence of the player gives no work free
-  const WT = Tr.WT = { chop: 0.55, mine: 0.6, mineLoad: 3.8, gather: 2.2, fish: 5.5, reap: 1.5, clay: 5, skin: 4 };
+  const WT = Tr.WT = { chop: 0.55, mine: 0.6, mineLoad: 3.8, gather: 2.2, fish: 5.5, reap: 1.5, clay: 5, skin: 4, fibre: 3.4 };
   // the works: what each asks of the hand — tools: the kinds that do it, by preference, with what each does against the trade's
   // own (its share: 1 the tool of the work; less, a tool that does it worse); for the fishing, the way each gear fishes —; bare:
   // what the empty hands do (0: not done without a tool); sem: what is said of the work without its tool
@@ -49,13 +49,14 @@
     esfolar: { nome: 'Esfolar', tools: [['faca', 1]], bare: 0, sem: 'Sem faca não se tira o couro nem a carne.' },
     ceifar: { nome: 'Colher', tools: [['foice', 1]], bare: 0.5, sem: 'Sem foice: arrancando com as mãos, demora o dobro.' },
     colher: { nome: 'Colher frutas', tools: [], bare: 1 },
+    fibra: { nome: 'Colher a fibra', tools: [], bare: 1 },
     pescar: { nome: 'Pescar', tools: [['rede', 'rede'], ['vara', 'linha'], ['lanca', 'arpao']], bare: 'maos' },
     vender: { nome: 'Vender', tools: [], bare: 1 },
   };
   // (the gestures of the body for each work: the clip — trabalho-clips.js —, and what the world sees it doing meanwhile, v.act)
   const GEST = Tr.GEST = {
     cortar: ['machado', 'chop'], quebrar: ['picareta', 'mine'], minerar: ['picareta', 'mine'], cavar: ['pa', 'dig'], esfolar: ['esfolar', 'skin'],
-    ceifar: ['ceifar', 'harvest'], colher: ['colher-mato', 'gather'], vender: ['apregoar', 'sell'],
+    ceifar: ['ceifar', 'harvest'], colher: ['colher-mato', 'gather'], fibra: ['colher-mato', 'harvest'], vender: ['apregoar', 'sell'],
     linha: ['vara', 'fish'], rede: ['rede', 'fish'], arpao: ['lanca-agua', 'fish'], maos: ['maos-agua', 'fish'],
   };
   // (the vacts of these works are the body's own doings: the controller takes them back when the act ends, as the axe's)
@@ -539,6 +540,43 @@
     info(ctx, t) {
       const a = t && t.a; if (!a || !G.S.animals.has(a.id)) return null; const sp = hasSpoils(a) ? G.Riches.spoilsOf(a) : null;
       return { titulo: hasSpoils(a) ? 'Esfolando' : 'Tirando a carne', pct: cur && cur.id === 'esfolar' ? G.clamp((G.S.clock - cur.t0) / Math.max(0.01, cur.dur), 0, 1) : null, falta: '', rende: `≈ ${Math.max(1, Math.round(Math.min(8, Math.max(1, a.meat)) * G.Civ.tV(ctx.v, 'hunt')))} de carne${sp ? ' · ' + Object.keys(sp).map(k => G.Eco.name(k)).join(', ') : ''}` };
+    },
+  });
+
+  // ------------------------------ a ripe plant of flax or cotton ------------------------------
+  // the picker's harvest (estates.js cutFibre), in the picker's 3.4 s of the world ÷ workMul: the flax pulled up by the roots, the bolls
+  // picked — by the hands, both. Only a field of the body's own people, and never the plant another is at
+  const fibreOf = b => (b.type === 'plantacao' && b.built && b.pl && G.Estates.CROPS[b.crop] && G.Estates.CROPS[b.crop].fibra ? G.Estates.CROPS[b.crop] : null);
+  const picker = (v, t) => { const id = t.b.claim && t.b.claim[t.k], o = id && id !== v.id ? G.S.villagers.get(id) : null; return o && o.task && o.task.type === 'estate' && o.task.id === t.b.id && o.task.k === t.k ? o : null; };
+  function canFibre(v, t) {
+    const c = G.S.buildings.has(t.b.id) && fibreOf(t.b), p = c && t.b.pl[t.k]; if (!p || p.g < 0 || !(p.f >= 1)) return { ok: false, why: 'Não há o que colher aqui agora.' };
+    if (!hands(v)) return { ok: false, why: 'Você não tem mãos para isso.' };
+    const o = picker(v, t); if (o) return { ok: false, why: `${Who(v, o)} está colhendo aqui.` };
+    if (loaded(v) && !handsFor(v, c.out)) return { ok: false, why: 'Suas mãos já estão cheias: leve a carga ao armazém.' };
+    if (G.Depot.room('v:' + v.id, c.out) < Math.max(1, Math.round(Math.min(p.f, 2) * c.n * 1.6))) return { ok: false, why: 'Seus braços estão cheios: leve a colheita ao armazém.' };
+    return { ok: true };
+  }
+  I.add({
+    id: 'fibra', prio: 2.9, reach: 1.8, work: 'fibra',
+    find(ctx) {
+      const out = [], S = G.S, fid = G.Fac.idOfV(ctx.v); if (!G.Estates || !G.Estates.CROPS) return out;
+      for (const b of S.buildings.values()) { if (b.type !== 'plantacao' || b.x > ctx.x + 1.6 || b.x + 3 < ctx.x - 1.6 || b.y > ctx.y + 1.6 || b.y + 3 < ctx.y - 1.6 || !fibreOf(b) || G.Village.facOfSet(b.set) !== fid) continue;
+        for (let k = 0; k < 9; k++) { const p = b.pl[k]; if (!p || p.g < 0 || !(p.f >= 1)) continue; const [px, py] = G.Estates.plantPos(b, k); if (Math.abs(px - ctx.x) <= 1.6 && Math.abs(py - ctx.y) <= 1.6) out.push({ b, k, X: px * L(), Z: py * L() }); } }
+      return out;
+    },
+    label(ctx, t) { return `Colher o ${fibreOf(t.b).fruit}`; },
+    can(ctx, t) { return canFibre(ctx.v, t); },
+    run(ctx, t) {
+      const dur = WT.fibre / wm(ctx.v), nome = fibreOf(t.b).fruit;
+      stroke({ id: 'fibra', p: 'fibra', target: t, t: null, dur, contact: dur * 0.9, f: face(ctx, t.X, t.Z),
+        op: w => { const q = canFibre(w, t); if (!q.ok) return q; const n = G.Estates.cutFibre(w, t.b, t.k); if (!n) return { ok: false, why: 'Não há o que colher aqui agora.' }; G.Possess.deed('colheita'); return { ok: true, n }; },
+        then: r => { G.FX && G.FX.chips(t.X / L(), t.Z / L(), t.b.crop === 'cotton' ? '#f6f1e2' : '#cdb981'); say(`Você colhe ${r.n} de ${nome}.`, 2); } });
+      return { ok: true };
+    },
+    verbs(ctx, t) { return [Object.assign(holdVerb('Colher as plantas em volta', c2 => !!(c2.v.carry && G.Depot.room('v:' + c2.v.id, c2.v.carry.k) < 1)), { pid: 'fibra' })]; },
+    info(ctx, t) {
+      const c = t && t.b && fibreOf(t.b); if (!c) return null; const n = t.b.pl.filter(p => p.g >= 0 && p.f >= 1).length;
+      return { titulo: `Colhendo o ${c.fruit}`, pct: cur && cur.id === 'fibra' ? G.clamp((G.S.clock - cur.t0) / Math.max(0.01, cur.dur), 0, 1) : null, falta: `${n} planta${n === 1 ? '' : 's'} no ponto`, rende: 'o que a planta deu, até onde os braços levam' };
     },
   });
 

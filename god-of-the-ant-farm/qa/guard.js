@@ -3234,7 +3234,7 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
   // está); cada pacote, ao chegar, diz que chegou (o G.PACOTES, que o V.ready lê, e o G.Movel3D.got)
   { const mv = (src['movel3d.js'] || []).join('\n'), dt = (src['dentro3d.js'] || []).join('\n');
     if (!/V\.pick = function \(kind, civ, w, d, h, vr\) \{\n    if \(!V\.pacote\('movel', V\.familyOf\('movel', kind\)\)\) return null;/.test(mv)) fails.push('o desenho espera o pacote: o G.Movel3D.pick escolhe um modelo sem pedir o pacote do tipo (D-1022)');
-    if (!/out\.sig = \[civ, metal \|\| '-', out\.bronze \? 1 : 0, out\.couro \? 1 : 0, out\.barro \? 1 : 0, weave \? 1 : 0, r, 'p' \+ GEN\]\.join\('\|'\);/.test(mv)) fails.push('o desenho se refaz quando o pacote chega: a assinatura do G.Movel3D.look sem os pacotes que chegaram (o V.gen: D-1022)');
+    if (!/out\.sig = \[civ, metal \|\| '-', out\.bronze \? 1 : 0, out\.couro \? 1 : 0, out\.barro \? 1 : 0, fibra \|\| '-', r, 'p' \+ GEN\]\.join\('\|'\);/.test(mv)) fails.push('o desenho se refaz quando o pacote chega: a assinatura do G.Movel3D.look sem os pacotes que chegaram (o V.gen: D-1022)');
     if (!/V\.got = function \(lib, fam\) \{ asked\.delete\(lib \+ ':' \+ fam\); GEN\+\+; \};/.test(mv)) fails.push('o desenho se refaz quando o pacote chega: o G.Movel3D.got não conta o pacote que chegou (D-1022)');
     if (!/const MESH = k => \{ const m = G\.MESH3D \? G\.MESH3D\[NAME\(k\)\] : null; if \(m \|\| !G\.DECO \|\| !G\.DECO\.of \|\| !G\.Movel3D \|\| !G\.Movel3D\.pacote\) return m \|\| null;\n    G\.Movel3D\.pacote\('deco', G\.DECO\.of\[k\]\); return null; \};/.test(dt)) fails.push('o desenho espera o pacote: o MESH do dentro3d.js não pede o pacote da coisa que não está (D-1022)');
     for (const [lib, re] of libs) for (const f of files.filter(f => re.test(f) && f !== lib + '.js')) { const fam = f.slice(lib.length + 1, -3); const L = libs.find(q => q[0] === lib)[3];
@@ -3338,7 +3338,7 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
 // código «colheita»); nenhum outro arquivo faz uma fibra pelo nome dela nem a soma a um armazém à mão
 { const F = /'(linho|algodao)'/; for (const f of files) { src[f].forEach((l, i) => { const c = semC(l); if (!F.test(c)) return;
     if (/\b(?:D|Depot)\.make\([^;]*'(?:linho|algodao)'/.test(c) || /\baddStock\(\s*'(?:linho|algodao)'/.test(c)) fails.push(`a fibra só nasce do campo: ${f}:${i + 1} faz linho ou algodão fora da colheita (D-1060): ${l.trim().slice(0, 110)}`); }); }
-  const es = (src['estates.js'] || []).map(semC).join('\n'); if (!/if \(c\.fibra\)/.test(es) || !/D\.make\('v:' \+ v\.id, c\.out, nf, \{ code: 'colheita'/.test(es)) fails.push('a fibra só nasce do campo: o estates.js sem a colheita da fibra pelo livro, nas mãos de quem colhe (código «colheita», D-1060)'); }
+  const es = (src['estates.js'] || []).map(semC).join('\n'); if (!/if \(c\.fibra\) \{\s*(?:\/\/[^\n]*)?\s*if \(!Es\.cutFibre\(/.test(es) || !/Es\.cutFibre = function[\s\S]{0,700}?D\.make\('v:' \+ v\.id, c\.out, n, \{ code: 'colheita'/.test(es)) fails.push('a fibra só nasce do campo: o estates.js sem a colheita da fibra pelo livro, nas mãos de quem colhe (código «colheita», D-1060)'); }
 // 551. "o pano guarda a sua fibra" (D-1061, D-1062): o tecido é um bem guardado por partes (O.KEPT.tecido, O.FIBRA), cada receita do tear diz a
 // fibra que gasta e a parte que faz (woven: o mat e o in, um pelo outro no O.FIBRA), e quem escolhe a fornada olha só a fibra que há — nunca
 // o povo (civ), nunca o acaso
@@ -3380,6 +3380,25 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
   else { F.forEach((l, i) => { const c = semC(l); if (/^\s*\/\//.test(l)) return; if (ANY_CHANCE.test(c) || /\bG\.S\b|\b[bp]\.\w+\s*(=(?!=)|\+=|-=|\+\+|--)/.test(c)) fails.push(`o campo de fibra desenhado só lê: fibra3d.js:${i + 1} escreve, sorteia ou lê o mundo por conta própria (D-1060): ${l.trim().slice(0, 100)}`); });
     if (a < 0) fails.push('o campo de fibra desenhado só lê: o index.html sem o js/fibra3d.js (D-1060)');
     if (!(src['build3d.js'] || []).some(l => /G\.Fibra3D\.planta\(/.test(l)) || !(src['build3d.js'] || []).some(l => /G\.Fibra3D\.longe\(/.test(l))) fails.push('o campo de fibra desenhado só lê: o build3d.js não desenha os campos de fibra pelo G.Fibra3D, de perto e de longe (D-1060)'); } }
+// 557. "um povo só se veste do pano que teve" (L-2304, L-2305): o O.fibraDe — a fibra do dia de um povo — lê o que ele teve (O.had), a divisão do
+// pano (O.parts) e a do último pano dos teares dele (O.teceu), nunca a fibra crua do armazém nem o campo verde nem o povo (civ), e não escreve
+// nem sorteia; e a do último pano (S.orig.tear) só o origem.js escreve
+{ const og = (src['origem.js'] || []).map(semC).join('\n'); const i = og.indexOf('  O.fibraDe = function'), j = og.indexOf('\n  };', i); const body = i < 0 || j < 0 ? '' : og.slice(i, j);
+  if (!body || !/O\.had\(/.test(body) || !/O\.teceu\(/.test(body)) fails.push('um povo só se veste do pano que teve: o origem.js sem o O.fibraDe pelo O.had e pelo O.teceu (L-2304)');
+  else if (/\.stock\b|\bEstates\b|\bcrop\b|\bciv\b|\bbem\b|\bmark\(|\bput\(/.test(body) || ANY_CHANCE.test(body)) fails.push('um povo só se veste do pano que teve: o O.fibraDe lê a fibra crua, o campo ou o povo, escreve ou sorteia (L-2304)');
+  for (const f of files) if (f !== 'origem.js') src[f].forEach((l, k) => { if (/\borig\.tear\b/.test(semC(l))) fails.push(`um povo só se veste do pano que teve: ${f}:${k + 1} mexe no último pano dos teares (S.orig.tear) fora do origem.js — pergunte ao G.Origem.teceu (L-2304)`); }); }
+// 558. "o pano de dentro de casa é o do povo" (D-1069): a coberta, o tapete e o pano de um móvel e de uma coisa da decoração perguntam a cor e o
+// ponto ao V.fio, ao V.tinto e ao V.trama do movel3d.js, pela fibra do O.pano — nunca pelo tear nem pelo registro do dia por conta própria
+{ const mv = (src['movel3d.js'] || []).map(semC).join('\n'), d3 = (src['dentro3d.js'] || []).map(semC).join('\n');
+  if (!/O\.pano\(fid\)/.test(mv) || /\bveste\b/.test(mv)) fails.push('o pano de dentro de casa é o do povo: o look do movel3d.js não pergunta ao G.Origem.pano (D-1069)');
+  for (const [n, t] of [['movel3d.js', mv], ['dentro3d.js', d3]]) for (const k of ['pano', 'pano2']) { const i = t.indexOf(`case '${k}':`), e = t.indexOf('case ', i + 6); if (i < 0) continue; const c = t.slice(i, e < 0 ? i + 700 : e); if (!/\b(?:V\.)?(?:fio|tinto)\(/.test(c) || !/\b(?:V\.)?trama\(/.test(c) || (n === 'dentro3d.js' && !['fio', 'tinto', 'trama'].every(w => new RegExp(`\\bMV\\.${w}\\(`).test(d3)))) fails.push(`o pano de dentro de casa é o do povo: ${n} pinta «${k}» sem o fio e a trama do povo (V.fio, V.tinto, V.trama; D-1069)`); } }
+// 559. "uma fibra se vê onde passa" (D-1060): toda colheita de fibra (as culturas com fibra: 1) tem o seu desenho nas mãos de quem a leva, na
+// vista do deus (o carried do art.js), e a sua planta no mapa (o Mp.fibra do mapa-planta.js, perguntado por cada mão que desenha plantações);
+// e quem a corta — o lavrador e o corpo — corta pela porta única, o G.Estates.cutFibre
+{ const es = (src['estates.js'] || []).map(semC).join('\n'), art = (src['art.js'] || []).map(semC).join('\n'), mp = (src['mapa-planta.js'] || []).map(semC).join('\n'), fib = mp.slice(mp.indexOf('Mp.fibra = function'), mp.indexOf('Mp.fibra = function') + 2600);
+  for (const m of es.matchAll(/(\w+): \{ field: '\w+',[^}]*\bfibra: 1, out: '(\w+)'/g)) { if (!art.includes(`case '${m[2]}':`)) fails.push(`uma fibra se vê onde passa: o art.js sem o desenho de quem leva «${m[2]}» (D-1060)`); if (!fib.includes(`'${m[1]}'`)) fails.push(`uma fibra se vê onde passa: o Mp.fibra sem a planta «${m[1]}» (D-1060)`); }
+  for (const f of files) if (/^mapa-/.test(f)) src[f].forEach((l, k) => { if (/^\s+plantacao\(c, f\) \{/.test(l) && !/Mp\.fibra\(c, f, /.test(l)) fails.push(`uma fibra se vê onde passa: ${f}:${k + 1} desenha a plantação sem perguntar ao Mp.fibra — o linho sairia café (D-1060)`); });
+  if (!/G\.Estates\.cutFibre\(w, t\.b, t\.k\)/.test((src['trabalho.js'] || []).join('\n'))) fails.push('uma fibra se vê onde passa: o corpo não corta a fibra pelo G.Estates.cutFibre (js/trabalho.js; D-1060)'); }
 // === os interiores 3, a frente K: o motor da planta (480–489) ===
 // 480. "a gramática é de cada tipo" (F13, D-990): sobre a gramática do motor (In.VERSION) cada tipo tem a sua (In.VERSION_T: o
 // número de cada tipo cujas plantas mudaram, um inteiro de 1 para cima; quem não está, 0), e tudo o que diz de que gramática é uma

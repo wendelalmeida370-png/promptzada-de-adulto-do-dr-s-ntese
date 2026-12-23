@@ -4,8 +4,9 @@
 //  the flax and the cotton as the world grows them (b.pl), drawn as
 //  the grain is — thin blades in clumps on the ground of each tile —,
 //  with the shape Estates.fibrePlot says for both views: the flax up
-//  to the waist, blue in its flower, gold when it is pulled; the
-//  cotton in rows of bushes, white with its open bolls. Only seen:
+//  to the waist and thick as it is sown, blue in its flower, gold
+//  when it is pulled; the cotton in rows of leafy bushes, white with
+//  the bolls open in their husks. Only seen:
 //  it reads the field and writes nothing; every scatter by G.hash.
 //  A new fibre: its colours in Estates.FIBRE_COL and its plant here.
 //   planta(K, b, k, p)  one tile of a field, near (Build3D's kit K)
@@ -22,36 +23,48 @@
     const Es = G.Estates, C = Es.FIBRE_COL[b.crop]; if (!C) return; const q = Es.fibrePlot(p), L = K.L, gp = K.gp; const alto = F3.ALTO[b.crop] * q.h;
     const X0 = (b.x + (k % 3)) * L, Z0 = (b.y + Math.floor(k / 3)) * L; const col = mix(C.verde, C.maduro, q.maduro), pe = [col[0] * 0.6, col[1] * 0.62, col[2] * 0.5];
     const hv = n => G.hash(b.id * 97 + k * 131 + n * 7);
+    // (a blade ends in a point: what sits on a stem sits below its end, where there is still a stem under it — flowers at the very tip hung
+    // in the air)
     if (b.crop === 'flax') {
-      // (sown broadcast: clumps of three thin stems, each forking at its top into its flowers or its seed heads)
-      for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
-        const n = r * 7 + c, h0 = hv(n), h1 = hv(n + 60); const x = X0 + 0.28 + c * 0.57 + (h0 - 0.5) * 0.36, z = Z0 + 0.28 + r * 0.57 + (h1 - 0.5) * 0.36, Y = at(x, z, L);
-        for (let s = 0; s < 3; s++) {
-          const a = h0 * 9 + s * 2.1, h = alto * (0.82 + hv(n + s * 50 + 120) * 0.3); const tx = x + Math.cos(a) * (0.05 + h * 0.09), tz = z + Math.sin(a) * (0.05 + h * 0.09);
-          gp.blade(x + Math.cos(a) * 0.04, Y, z + Math.sin(a) * 0.04, 0.022, a, tx, Y + h, tz, pe, col, 0.5);
-          if (q.h > 0.3) gp.blade(x + Math.cos(a) * 0.05, Y + h * 0.45, z + Math.sin(a) * 0.05, 0.016, a + 1.2, tx + Math.cos(a + 1.6) * 0.1, Y + h * 0.78, tz + Math.sin(a + 1.6) * 0.1, col, col, 0.4); // (its narrow leaf)
-          if (q.flor || q.maduro > 0) { const cc = q.maduro > 0 ? mix(C.maduro, [150, 106, 48], 0.45) : C.flor; const w = q.maduro > 0 ? 0.03 : 0.05; gp.blade(tx, Y + h - w * 0.4, tz, w, a + 1.57, tx, Y + h + w * 1.5, tz, cc, cc, 0.9); gp.blade(tx, Y + h - w * 0.4, tz, w, a, tx, Y + h + w * 1.5, tz, cc, cc, 0.9); }
+      // (sown broadcast and thick, as flax is, to grow tall and straight: a dozen tufts a side of the tile, each a hand of stems close
+      // together — the mass one sees — and two that stand over it, with their flower or their seed heads)
+      const nT = 12, st = L / nT, cc = q.maduro > 0 ? mix(C.maduro, [150, 106, 48], 0.45) : C.flor, bl = q.flor || q.maduro > 0;
+      for (let r = 0; r < nT; r++) for (let c = 0; c < nT; c++) {
+        const n = r * nT + c, h0 = hv(n), h1 = hv(n + 200); const x = X0 + (c + 0.5 + (h0 - 0.5) * 0.8) * st, z = Z0 + (r + 0.5 + (h1 - 0.5) * 0.8) * st, Y = at(x, z, L); const h = alto * (0.8 + hv(n + 400) * 0.3); const tc = mix(col, [70, 118, 60], h1 * 0.35 * (1 - q.maduro));
+        for (let s = 0; s < 4; s++) { const a = h0 * 9 + s * 1.57, u = 0.03 + h * 0.13; gp.blade(x + Math.cos(a) * 0.05, Y, z + Math.sin(a) * 0.05, 0.05, a + s, x + Math.cos(a) * u, Y + h * (0.78 + s * 0.05), z + Math.sin(a) * u, pe, tc, 0.45); }
+        if (q.h < 0.3) continue; // (just sprouted: a green down)
+        for (let s = 0; s < 2; s++) {
+          const a = h1 * 7 + s * 3.3, u = h * 0.12, H = h * (1.14 + s * 0.08); const tx = x + Math.cos(a) * u, tz = z + Math.sin(a) * u; gp.blade(x, Y, z, 0.034, a + 1.57, tx, Y + H, tz, pe, col, 0.5);
+          if (!bl) continue; const f = 0.86, fx = x + Math.cos(a) * u * f, fz = z + Math.sin(a) * u * f, fy = Y + H * f, w = q.maduro > 0 ? 0.034 : 0.062, up = q.maduro > 0 ? 0.075 : 0.055;
+          for (let e = 0; e < 2; e++) gp.blade(fx, fy, fz, w, a + e * 1.57, fx, fy + up, fz, cc, cc, 0.5); // (two leaves crossed: a flower, or the round head of the seed)
         }
       }
       return;
     }
-    // (the cotton in rows, a bush at a time: a stem, broad leaves about it, and its bolls open where they ripen)
-    const SH = G.Realm.SH, R3 = G.Realm;
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
-      const n = r * 4 + c, h0 = hv(n), h1 = hv(n + 60); const x = X0 + 0.5 + c + (h0 - 0.5) * 0.24, z = Z0 + 0.66 + r * 1.32 + (h1 - 0.5) * 0.2, Y = at(x, z, L); const h = alto * (0.85 + h0 * 0.3), w = 0.12 + 0.32 * q.h;
-      gp.blade(x, Y, z, 0.03, h0 * 6, x + (h1 - 0.5) * 0.1, Y + h, z, [108, 84, 58], [96, 104, 62], 0.6);
-      for (let s = 0; s < 9; s++) { const a = h0 * 7 + s * 2.4, f = 0.25 + s / 9 * 0.7, e = w * (1.15 - f * 0.6); const lc = mix(col, [60, 100, 46], hv(n * 9 + s) * 0.5); gp.blade(x, Y + h * f, z, 0.1 + 0.06 * q.h, a + 1.57, x + Math.cos(a) * e, Y + h * f + 0.05, z + Math.sin(a) * e, lc, col, 0.7); }
-      if (q.maduro > 0.2) for (let s = 0; s < 4; s++) { const a = h1 * 8 + s * 1.9, f = 0.4 + s * 0.17, e = w * (1 - f * 0.55), d = (0.1 + hv(n * 5 + s + 200) * 0.05) * q.maduro; K.g.put(SH.ico0, R3.mat(x + Math.cos(a) * e, Y + h * f + 0.06, z + Math.sin(a) * e, a, d, d, d), C.capulho); }
-      else if (q.flor) { const a = h1 * 8; gp.blade(x + Math.cos(a) * w * 0.5, Y + h * 0.9, z + Math.sin(a) * w * 0.5, 0.05, a, x + Math.cos(a) * w * 0.6, Y + h * 0.9 + 0.08, z + Math.sin(a) * w * 0.6, C.flor, C.flor, 0.9); }
+    // (the cotton in rows, a bush at a time: a woody stem, its branches, broad leaves about them all the way down, and at the end of a
+    // branch the boll, open in its brown husk)
+    const SH = G.Realm.SH, R3 = G.Realm, PAU = [104, 78, 52], CASCA = [122, 88, 54]; const jovem = q.h < 0.3;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const n = r * 4 + c, h0 = hv(n), h1 = hv(n + 60); const x = X0 + 0.5 + c + (h0 - 0.5) * 0.2, z = Z0 + 0.5 + r + (h1 - 0.5) * 0.14, Y = at(x, z, L); const h = alto * (0.86 + h0 * 0.26), w = 0.1 + 0.42 * q.h;
+      gp.blade(x, Y, z, 0.05, h0 * 6, x + (h1 - 0.5) * 0.1, Y + h * 1.1, z, PAU, [96, 104, 62], 0.5);
+      const nb = jovem ? 0 : 6; const ram = s => { const a = h1 * 8 + s * 2.4, f = 0.28 + s * 0.12, e = w * (1.12 - f * 0.55); return [a, f, x + Math.cos(a) * e, Y + h * (f + 0.13), z + Math.sin(a) * e]; };
+      for (let s = 0; s < nb; s++) { const [a, f, bx, by, bz] = ram(s); gp.blade(x, Y + h * f, z, 0.026, a + 1.57, bx + Math.cos(a) * 0.08, by + 0.05, bz + Math.sin(a) * 0.08, PAU, CASCA, 0.5); }
+      const nl = jovem ? 6 : 18;
+      for (let s = 0; s < nl; s++) { const a = h0 * 7 + s * 2.4, f = 0.14 + s / nl * 0.82, e = w * (1.2 - f * 0.65); const i0 = e * (s % 2 ? 0.1 : 0.45); const lc = mix(col, [58, 98, 44], 0.2 + hv(n * 19 + s) * 0.5), dy = s % 3 ? 0.06 : -0.05;
+        gp.blade(x + Math.cos(a) * i0, Y + h * f, z + Math.sin(a) * i0, 0.11 + 0.08 * q.h, a + 1.57, x + Math.cos(a) * (i0 + e * 0.75), Y + h * f + dy, z + Math.sin(a) * (i0 + e * 0.75), mix(lc, [40, 60, 34], 0.35), lc, 0.6); }
+      if (q.maduro > 0.2) for (let s = 0; s < 5; s++) { const [a, , bx, by, bz] = ram(s + 1 - (s > 3 ? 4 : 0)); const d = (0.13 + hv(n * 5 + s + 200) * 0.05) * q.maduro;
+        for (let e = 0; e < 3; e++) { const g = a + e * 2.1; gp.blade(bx, by - 0.02, bz, 0.05, g + 1.57, bx + Math.cos(g) * d * 0.85, by + d * 0.45, bz + Math.sin(g) * d * 0.85, CASCA, CASCA, 0.5); }
+        K.g.put(SH.ico0, R3.mat(bx, by + d * 0.45, bz, a, d, d * 0.9, d), C.capulho); }
+      else if (q.flor) for (let s = 1; s < 4; s++) { const [a, , bx, by, bz] = ram(s); for (let e = 0; e < 2; e++) gp.blade(bx, by, bz, 0.07, a + e * 1.57, bx, by + 0.09, bz, C.flor, C.flor, 0.5); }
     }
   };
-  // (from afar: the flax one low bed, the cotton its three rows, the white of the bolls in their colour)
+  // (from afar: the flax one low bed, the cotton its four rows, the white of the bolls in their colour)
   F3.longe = function (g, b, k, p) {
     const Es = G.Estates, C = Es.FIBRE_COL[b.crop]; const q = Es.fibrePlot(p); if (!C || q.h < 0.25) return; const L = G.Space.TILE, R3 = G.Realm, SH = R3.SH; const h = F3.ALTO[b.crop] * q.h;
     const X = (b.x + (k % 3) + 0.5) * L, Z = (b.y + Math.floor(k / 3) + 0.5) * L; let col = mix(C.verde, C.maduro, q.maduro); if (q.flor) col = mix(col, C.flor, 0.25);
     if (b.crop === 'flax') { g.put(SH.box, R3.mat(X, at(X, Z, L), Z, 0, L * 0.94, h * 0.85, L * 0.94), col); return; }
     if (C.capulho) col = mix(col, C.capulho, q.maduro * 0.5);
-    for (let r = 0; r < 3; r++) { const z = Z + (r - 1) * 1.32; g.put(SH.box, R3.mat(X, at(X, z, L), z, 0, L * 0.94, h * 0.8, 0.7), col); }
+    for (let r = 0; r < 4; r++) { const z = Z + r - 1.5; g.put(SH.box, R3.mat(X, at(X, z, L), z, 0, L * 0.94, h * 0.8, 0.62), col); }
   };
   // (how they are carried from the field: a bundle on the shoulder, as the wool, in the good's own colour — the 3D's table of loads, People3D.GOOD)
   F3.CARGA = { linho: ['fardo', 'ombro', 2, 0], algodao: ['fardo', 'ombro', 1.5, 0] };
