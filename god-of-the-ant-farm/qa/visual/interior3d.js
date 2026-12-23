@@ -46,6 +46,7 @@
 //      meets the form, or a gap no body goes through —; each gate shut from the street (a gate the form paints, as far out of
 //      the face as it paints it: Build3D.PAINT), free with the inside drawn; each of its pieces drawn outside, and put aside
 //      by the cut where the inside draws them (T-458)
+//  14. a window's opening whole: with the inside drawn, its sides from one face of the wall to the other (L-2604)
 const path = require('path');
 const T = require(path.join(__dirname, 'tres-node.js'));
 const { G, M, THREE } = T.load();
@@ -127,8 +128,8 @@ const floorYP = (p, lv, x, z) => { const l = p.levels.find(q => q.lv === lv); re
 const jobs = list.map(b => [b, In.plan(b), 0]).filter(j => j[1] && j[1].ok && j[1].shell).concat(roundPlans.map(j => [j[0], j[1], 1]));
 ok('há plantas de lares neste mundo, e uma cabana redonda', jobs.length > 10 && roundPlans.length > 0, `${jobs.length} plantas (${[...new Set(jobs.map(j => j[0].type))].join(', ')}); redondas: ${roundPlans.length}`);
 
-const bad = { num: [], lot: [], wall: [], hole: [], floor: [], ceil: [], item: [], kind: new Set(), leaf: [], lid: [], pure: [], out: [], inside: [], sky: [], door: [], yard: [] }; let nYard = 0;
-const cost = {}, costX = {}; const found = []; let edgeY = 0, nWall = 0, nHole = 0, nFloor = 0, nCeil = 0, nItem = 0, nLeaf = 0, nLid = 0, nOut = 0, nIn = 0, nSky = 0, nDoor = 0;
+const bad = { num: [], lot: [], wall: [], hole: [], floor: [], ceil: [], item: [], kind: new Set(), leaf: [], lid: [], pure: [], out: [], inside: [], sky: [], door: [], yard: [], vao: [] }; let nYard = 0;
+const cost = {}, costX = {}; const found = []; let edgeY = 0, nWall = 0, nHole = 0, nFloor = 0, nCeil = 0, nItem = 0, nLeaf = 0, nLid = 0, nOut = 0, nIn = 0, nSky = 0, nDoor = 0, nVao = 0;
 const SIDE = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
 const draws = [0, 0]; const watch0 = G.rngWatch;
 for (const [b, plan, own] of jobs) {
@@ -178,8 +179,9 @@ for (const [b, plan, own] of jobs) {
   // (from the lowest floor — or the ground, where the steps of a building raised on posts come down to it — to the roof; a shell
   // open to the sky has no eaves nor roof — its height is its form's, as the outside's is (openChecks) —: the Colosseum's top
   // storey of seats stands at 4,9 m with the parapet over its last row to 8,74 m, the form's own block there, under a form of
-  // 25,6 m, and the bound of its storeys (8,1 m) called it out of the building, T-474)
-  { let nb = 0, far = 0; const lot = plan.lot.w; const ylo = Math.min(0, ...plan.levels.map(l => l.y)) - 0.4, yhi = Math.max(plan.shell.eave + ((plan.shell.roof && plan.shell.roof.h) || 0) + 0.6 + Math.max(0, ...plan.levels.map(l => l.y + l.h - plan.shell.eave)), plan.shell.kind === 'aberta' && FMb ? FMb.top + 0.5 : 0);
+  // 25,6 m, and the bound of its storeys (8,1 m) called it out of the building, T-474; and a lantern over a hall's fire up to its own
+  // little ridge, over the roof's: T-2499)
+  { let nb = 0, far = 0; const lot = plan.lot.w; const ylo = Math.min(0, ...plan.levels.map(l => l.y)) - 0.4, yhi = Math.max(plan.shell.eave + ((plan.shell.roof && plan.shell.roof.h) || 0) + 0.6 + Math.max(0, ...plan.levels.map(l => l.y + l.h - plan.shell.eave)), plan.shell.kind === 'aberta' && FMb ? FMb.top + 0.5 : 0, ...(plan.lanternas || []).map(q => q.yc + 0.3));
     for (const g of geos.concat(out.leaf.map(f => f.g), out.hatch.map(f => f.g))) { for (const a of [g.p, g.n]) for (let k = 0; k < a.length; k++) if (!Number.isFinite(a[k])) nb++; }
     for (const g of geos) for (let k = 0; k < g.p.length; k += 3) { const x = g.p[k] - X0, y = g.p[k + 1] - Y0, z = g.p[k + 2] - Z0; if (x < -0.05 || z < -0.05 || x > lot + 0.05 || z > lot + 0.05 || y < ylo || y > yhi) far++; }
     if (nb) bad.num.push(`${tag}: ${nb}`); if (far) bad.lot.push(`${tag}: ${far} pontos`);
@@ -515,6 +517,13 @@ for (const [b, plan, own] of jobs) {
       if (w.kind !== 'colunata' && !formGate && (!shut || shut.t < 1.19 - pg || shut.t > 1.2 + w.t + 0.08)) bad.door.push(`${tag} ${h.kind} na parede ${w.id}: fechada, ${shut ? 'a ' + ((shut.t - 1.2) * 100).toFixed(0) + ' cm da face' : 'nada no vão'}`);
       if (free) bad.door.push(`${tag} ${h.kind} na parede ${w.id}: com o interior, algo no vão a ${((free.t - HAND) * 100).toFixed(0)} cm da face`);
     }
+    // 14. a window's opening whole: with the inside drawn, its two sides — the inside's half and the outside's — from the wall's one
+    // face to the other, close by the pane's place at its middle: no thread of sky between the two (L-2604)
+    for (const h of S2.holes) { if (h.kind !== 'janela') continue; const w = S2.byId.get(h.wall), l = w && lvOf(w.lv); if (!w || !l || !w.outer || l.kind === 'terraco' || (B3.formWall && B3.formWall(b, plan, w))) continue;
+      const Lw = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / Lw, tz = (w.b[1] - w.a[1]) / Lw, nx = -tz, nz = tx, mx = w.a[0] + tx * h.at, mz = w.a[1] + tz * h.at, Y = l.y + (h.sill || 0) + h.h * 0.55; let furo = [];
+      for (const s of [-1, 1]) for (const o of [-w.t / 2 + 0.03, -0.06, -0.04, -0.025, -0.018, -0.012, -0.006, 0.006, 0.012, 0.018, 0.025, 0.04, 0.06, w.t / 2 - 0.03]) { if (Math.abs(o) > w.t / 2 - 0.02) continue; const u = s * (h.w / 2 - 0.08); nVao++;
+        const hit = cast(TA, W3([mx + tx * u + nx * o, Y, mz + tz * u + nz * o]), [tx * s, 0, tz * s], 0.11, cutAt); if (!hit) furo.push((o * 100).toFixed(1)); }
+      if (furo.length) bad.vao.push(`${tag} janela na parede ${w.id} (piso ${w.lv}): o céu a ${[...new Set(furo)].join(', ')} cm do meio da parede`); }
     // 13. a yard: its floor, its fence and gates, its pieces — outside, as the plan has them
     if (sh.yard) { const Yr = sh.yard.r, ly = lvOf(sh.yard.lv || 0), yy = ly ? ly.y : 0, R = sh.r, P = ex.solid.p, pieces = S2.yard || [];
       const near = (x, z, r, m) => x > r[0] - m && x < r[2] + m && z > r[1] - m && z < r[3] + m;
@@ -577,6 +586,7 @@ ok('9. o lado de fora fecha o prédio: de toda a rua, entre os vãos, a face ond
 ok('10. nada do lado de fora dentro dos cômodos (só o que o recorte põe de lado)', nIn > 10 && !bad.inside.length, `${nIn} prédios${few(bad.inside)}`);
 ok('11. o pátio e o terraço veem o céu', !bad.sky.length, `${nSky} pontos${few(bad.sky)}`);
 ok('12. as portas e os arcos de fora: fechada, a folha no vão; com o interior desenhado, o vão livre (o recorte)', nDoor > 10 && !bad.door.length, `${nDoor} portas${few(bad.door)}`);
+ok('14. o vão de cada janela inteiro com o interior desenhado, de uma face à outra da parede: nenhuma fresta no meio', nVao > 100 && !bad.vao.length, `${nVao} raios${few(bad.vao)}`);
 ok('13. o terreiro por fora: o chão sob os pés, a cerca, o portão fechado e livre com o interior, as peças e o recorte delas', !bad.yard.length, `${nYard} medidas${few(bad.yard)}`);
 console.log('custo (triângulos, com detalhe / sem):', Object.entries(cost).map(([t, c]) => `${t} ${c.n}: média ${Math.round(c.sum / c.n)}, máx ${c.max}, leve ${Math.round(c.lean / c.n)}`).join(' · '));
 console.log('custo do lado de fora (triângulos, com detalhe):', Object.entries(costX).map(([t, c]) => `${t} ${c.n}: média ${Math.round(c.sum / c.n)}`).join(' · '));

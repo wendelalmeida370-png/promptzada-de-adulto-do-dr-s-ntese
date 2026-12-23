@@ -352,7 +352,7 @@
     let beds = 0;
     for (const m of R.rooms) {
       const id = ids[m.id], lv = m.lv;
-      if (m.fn === 'audiencia' || m.fn === 'vestibulo') P.opt(() => { for (const s of ['esquerda', 'direita', 'fundo']) for (let g = 0; g < 2; g++) P.place('banco', lv, id, { sides: [s] }); if (m.fn === 'audiencia') P.place('lampadario', lv, id, { sides: ['livre'], margin: 0.8 }); });
+      if (m.fn === 'audiencia' || m.fn === 'vestibulo') P.opt(() => { for (const s of ['esquerda', 'direita', 'fundo']) for (let g = 0; g < 2; g++) P.place('banco', lv, id, { sides: [s] }); if (m.fn === 'audiencia') P.place('lampadario', lv, id, { sides: ['livre'], margin: 0.8 }); for (const s of ['esquerda', 'direita']) P.place('lampadario', lv, id, { sides: [s], center: true }); });
       // (the council's hall — vitrine §6, D-1223 —: its great table down the hall's length, the ruler's high seat at its head, facing the
       // door, the counsellors' along it, a metre to walk behind them; who works here confers at its foot. In the palace of 24 m, whose
       // council's hall is 3.5 m wide, the smaller table by the far wall and the counsellors on the side of the way only: at both sides
@@ -364,14 +364,21 @@
         const n = wide ? 6 : 4, pitch = (tl - 0.2) / n; for (const s of wide ? [-1, 1] : [-1]) for (let q = 0; q < n; q++) if (!at('cadeira-alta', r2(tu + s * (td / 2 + 0.35)), r2(v0 + 0.1 + pitch * (q + 0.5)), 0.6, 0.6, -s, 0)) return;
         const out = td / 2 + 0.7; for (const s of wide ? [-1, 1] : [-1]) { const a = tu + s * out, b = tu + s * (out + 1); P.zone(lv, [r2(Math.min(a, b)), r[1], r2(Math.max(a, b)), r[3]], { aisle: 1 }); }
         P.zone(lv, [r[0], r2(v0 + tl), r[2], r2(v0 + tl + 1)], { aisle: 1 });
+        // (its night, D-1302 — the council sits late —: a lamp stand behind the high seat, at its shoulder — either side of it in the wide
+        // hall; in the narrow one in the very corner, which it takes: a scribe's desk or the strongbox there had no way left to it —, and
+        // another down the hall, against the wall across the way — a pair in the wide one —; lit as every one: someone awake in the dark, and
+        // what its people burns)
+        const luz = (u, v) => at('lampadario', r2(u), r2(v), 0.45, 0.45, 0, 1);
+        if (wide) { for (const s of [-1, 1]) if (!luz(tu + s * 1.0, r[1] + 0.35) || !luz(tu + s * (W / 2 - 0.35), v0 + tl * 0.72)) return; }
+        else if (!luz(r[2] - 0.35, r[1] + 0.35) || !luz(r[0] + 0.28, v0 + tl - 0.35)) return;
         P.opt(() => { for (let g = 0; g < 2; g++) P.place('mesa-escriba', lv, id); P.place('cofre', lv, id); }); }
       else if (m.fn === 'escritorio' || m.fn === 'estudo') P.opt(() => { for (let g = 0; g < (m.fn === 'estudo' ? 1 : 2); g++) P.place('mesa-escriba', lv, id); P.place('arca', lv, id); });
       else if (m.fn === 'cozinha') { if (!fire(id)) { P.errs.push('sem lugar para o fogo da cozinha'); return; } P.opt(() => { P.place('mesa', lv, id, { sides: ['livre'] }); P.place('jarros', lv, id); }); }
-      else if (m.fn === 'banquete') P.opt(() => { for (let g = 0; g < 2; g++) if (P.place('mesa', lv, id, { sides: ['livre'], margin: 0.6 })) P.place('banco', lv, id); P.place('jarros', lv, id); });
+      else if (m.fn === 'banquete') P.opt(() => { for (let g = 0; g < 2; g++) if (P.place('mesa', lv, id, { sides: ['livre'], margin: 0.6 })) P.place('banco', lv, id); P.place('jarros', lv, id); for (const s of ['fundo', 'frente']) P.place('lampadario', lv, id, { sides: [s], center: true }); });
       else if (m.fn === 'guarda') P.opt(() => { P.place('armeiro', lv, id); P.place('banco', lv, id); P.place('catre', lv, id); });
       else if (m.fn === 'tesouro') P.opt(() => { for (let g = 0; g < 2; g++) P.place('cofre', lv, id); P.place('arca', lv, id); });
       // (a chamber: its bed and its chest — and, where it fits, a second bed: the ruler's household lives here, its children too, D-205)
-      else if (m.fn === 'aposento') { if (P.place('cama-casal', lv, id) || P.place('cama', lv, id)) { beds++; P.opt(() => { P.place('arca', lv, id); P.place('cama', lv, id); }); } }
+      else if (m.fn === 'aposento') { if (P.place('cama-casal', lv, id) || P.place('cama', lv, id)) { beds++; P.opt(() => { P.place('arca', lv, id); P.place('cama', lv, id); P.place('lampadario', lv, id, { wall: 1 }); }); } }
       else if (m.fn === 'patio') P.opt(() => { for (let g = 0; g < 2; g++) P.place('banco', lv, id, { sides: ['livre'], margin: 1.2 }); });
     }
     if (!beds) { P.errs.push('sem cama nos aposentos'); return; }
