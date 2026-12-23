@@ -970,7 +970,7 @@ def tanque(P):
 
 
 FAZ = dict(pantano=pantano, baixas=baixas, falcao=falcao, estrelas=estrelas, altas=altas, procissao=procissao, passadeira=passadeira, tanque=tanque, espirais=espirais, abutre=abutre, alabastro=alabastro, reboco=reboco, ondas=ondas)
-GUARDA = dict(pantano=dict(heroi=1, a=(67, 1), n=(38, 1), o=(26, 1)), falcao=dict(heroi=1, a=(70, 1), n=(42, 1), o=(26, 1)), baixas=dict(a=(72, 1), n=(44, 1), o=(28, 1)), altas=dict(a=(72, 1), n=(44, 1), o=(34, 1)), procissao=dict(a=(78, 1), n=(44, 1), o=(34, 1)), estrelas=dict(a=(70, 1), n=(46, 1), o=(20, 1)), passadeira=dict(a=(62, 1), n=(36, 1.4), o=(28, 1.4)), tanque=dict(a=(70, 1), n=(36, 1.4), o=(30, 1.4)), espirais=dict(a=(64, 1), n=(38, 1), o=(20, 1)), abutre=dict(a=(70, 1), n=(42, 1), o=(32, 1)), alabastro=dict(a=(72, 1), n=(34, 1.8), o=(28, 1.8)), reboco=dict(a=(84, 1), n=(74, 1), o=(40, 1.8)), ondas=dict(a=(68, 1), n=(42, 1), o=(28, 1)))
+GUARDA = dict(pantano=dict(heroi=1, a=(67, 1), n=(38, 1), o=(26, 1)), falcao=dict(heroi=1, a=(70, 1), n=(42, 1), o=(26, 1)), baixas=dict(a=(72, 1), n=(44, 1), o=(28, 1)), altas=dict(a=(72, 1), n=(44, 1), o=(34, 1)), procissao=dict(a=(78, 1), n=(44, 1), o=(34, 1)), estrelas=dict(a=(70, 1), n=(46, 1), o=(20, 1)), passadeira=dict(a=(52, 1), n=(36, 1.4), o=(28, 1.4)), tanque=dict(a=(70, 1), n=(36, 1.4), o=(30, 1.4)), espirais=dict(a=(58, 1), n=(38, 1), o=(20, 1)), abutre=dict(a=(70, 1), n=(42, 1), o=(32, 1)), alabastro=dict(a=(72, 1), n=(34, 1.8), o=(28, 1.8)), reboco=dict(a=(84, 1), n=(74, 1), o=(40, 1.8)), ondas=dict(a=(68, 1), n=(42, 1), o=(28, 1)))
 
 
 def guarda(P, nome):
