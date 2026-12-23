@@ -19,6 +19,10 @@
 //                      merchant's sash, the hood of the cold — painted (a canvas that records its colours)
 //   r9  o verificador  the rules of qa/atmos-inv.js for the clothes, along a lived stretch with a drunk in the street and
 //                      the god's winter over it: clean — and each accuses a lie told by the test's hand
+//   r10 o pano         (I-2, V — D-1063) what the cloth is of: a people with linen in its store in the white linen of the
+//                      Nile, one with cotton in the cotton's, one with only wool in wool — whoever it is, the Egyptian too —,
+//                      each with the weave of its stuff; a people with no fleece either, in hides; saved and loaded, the same;
+//                      and the verifier accuses a people dressed of a cloth it has not
 const fs = require('fs'), path = require('path');
 const M = require('./nodemundo.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -297,6 +301,31 @@ if (run('r9')) {
   const after = atm();
   ok('r9 o verificador: as regras do qa/atmos-inv.js para a roupa limpas com um bêbado na rua e o inverno do deus — e cada uma acusa a mentira contada pela mão do teste', !!d && !bad.length && !after.length && looks >= 8,
     `${looks} olhadas ao longo de ${looks * 6} s de mundo · ${told.join(' · ')} · depois, ${after.length} violações${bad.length ? ' · ' + bad.slice(0, 5).join(' · ') : ' · nenhuma violação'}`);
+}
+
+// ------------------------------ r10: what the cloth is of ------------------------------
+if (run('r10')) {
+  const O = G.Origem, D = G.Depot, bad = [], info = []; const god = f => { G.inSim++; try { return f(); } finally { G.inSim--; } };
+  const people = f => adults().filter(v => G.Fac.ofV(v) === f && !ruler(v)); const lum = h => { const c = G.hex2rgb(h); return (c[0] + c[1] + c[2]) / 3; };
+  const facs = () => [...S.factions.values()].filter(f => f.alive && people(f).length >= 6).sort((a, b) => a.id - b.id);
+  const cloth = (f, t) => { const r = 'f:' + f.id; god(() => { for (const k of G.Eco.FIBRAS.concat('tecido')) { const n = D.get(r, k); if (n > 1e-6) D.use(r, k, n, { code: 'teste', mine: true }); } if (t) D.make(r, 'tecido', 8, { code: 'teste', of: t }); if (f.eco && f.eco.last) f.eco.last.veste = null; }); flush(); };
+  const S3 = G.Look3D.STUFF; const plainOf = (f, o) => !o.silk && !o.raw && o.overK !== 2;
+  // (each people in each stuff: the weave of it, and the Egyptian's cloth of the pale undyed colours of it — the linen's only of linen)
+  let n = 0; for (const f of facs()) for (const t of ['la', 'linho', 'algodao']) {
+    cloth(f, t); const w = f.eco.last.veste; if (w.fibra !== t) { bad.push(`${f.name}: o registro diz ${w.fibra}, e o armazém é de ${t}`); continue; }
+    for (const v of people(f)) { const o = P3.outfit(v); if (!plainOf(f, o)) continue; n++; if (o.fab !== S3[t].fab) bad.push(`#${v.id} (${f.civ}) de ${t} com a trama ${o.fab}`);
+      if (f.civ === 'egipcio' && v.g === 'm' && At.dress(v).rich < 2 && !v.robe && !['sacerdote', 'guerreiro', 'escriba', 'anciao'].includes(v.role) && !S3[t].claro.includes(o.cloth)) bad.push(`#${v.id} egípcio de ${t}: ${o.cloth}`); }
+  }
+  // (the Aztecs' mantles in cotton and in wool, the same men: whiter in the cotton, all of them told — a noble's dyed one is near the same)
+  const az = facs().find(f => f.civ === 'asteca'); if (az) { const A = people(az).filter(o => o.g === 'm' && PLAIN[o.role]), men = () => A.reduce((q, v) => q + lum(P3.outfit(v).cloak), 0) / Math.max(1, A.length); const a = mild(() => { cloth(az, 'algodao'); return men(); }), b = mild(() => { cloth(az, 'la'); return men(); }); if (A.length >= 3 && !(a > b + 8)) bad.push(`o manto dos astecas: algodão ${Math.round(a)}, lã ${Math.round(b)}`); info.push(`o manto de ${A.length} astecas do povo: ${Math.round(a)} de algodão, ${Math.round(b)} de lã`); }
+  // (no loom, no cloth, no sheep and no fleece: hides, and never the fleece)
+  const f0 = facs()[0]; const down = [...S.buildings.values()].filter(b => b.built && G.Village.facOfSet(b.set) === f0.id && (b.type === 'tecelagem' || b.type === 'curral')); for (const b of down) b.built = false; cloth(f0, null); { const P = people(f0); const fl = P.filter(v => P3.outfit(v).fab !== 3 || P3.outfit(v).raw !== 2).length; if (fl) bad.push(`${f0.name} sem ovelha nem pano: ${fl}/${P.length} de lã crua`); info.push(`${f0.name} sem ovelha nem pano: ${P.length} de couro`); } for (const b of down) b.built = true;
+  // (saved and loaded with linen in the store: everyone the same)
+  cloth(f0, 'linho'); const ids = people(f0).map(v => v.id), ins = ids.map(id => !!S.villagers.get(id).inside), before = ids.map(id => shown(P3.outfit(S.villagers.get(id)))); // (who the save puts at the door — r7 — aside)
+   const J = G.Save.serialize(); G.Save.apply(JSON.parse(J)); S = G.S; const diff = ids.filter((id, k) => !!S.villagers.get(id).inside === ins[k] && shown(P3.outfit(S.villagers.get(id))) !== before[k]).length; if (diff) bad.push(`${diff} vestidos de outro jeito depois do load`);
+  // (the lie: the record says cotton, and the people never had it, nor a field of it)
+  { const f = facs().find(q => !O.had(q.id, 'algodao')) || facs()[0]; const w0 = f.eco.last.veste, h0 = S.orig.had[f.id].algodao; delete S.orig.had[f.id].algodao; f.eco.last.veste = Object.assign({}, w0, { fibra: 'algodao', pano: 8 }); const kept = f.stock.algodao; delete f.stock.algodao; At.flush(); const q = QA.check().filter(x => x.sys === 'origem' && /vestido de algodao/.test(x.msg)).length; f.eco.last.veste = w0; if (h0) S.orig.had[f.id].algodao = h0; if (kept !== undefined) f.stock.algodao = kept; At.flush(); if (!q) bad.push('o verificador cala diante de um povo vestido do algodão que não tem'); }
+  ok('r10 o pano: a roupa é do pano que o povo tem — o linho, o algodão, a lã —, a trama e a cor dele, em qualquer povo; sem nada, o couro; igual depois do load', !bad.length && n >= 30, `${n} roupas olhadas · ${info.join(' · ')}${bad.length ? ' · ' + bad.length + ' FALHAS: ' + bad.slice(0, 6).join(' · ') : ''}`);
 }
 
 const e = M.erros(); const clean = M.limpo();

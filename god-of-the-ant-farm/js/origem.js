@@ -1,7 +1,7 @@
 'use strict';
 // ============================================================
 //  A origem das coisas (G.Origem; a parte 20h, D-440: nada vem
-//  do nada). Three goods of the world are kept by parts, each part
+//  do nada). Four goods of the world are kept by parts, each part
 //  saying where that much of it came from, and the parts always
 //  add up to what the holder has:
 //   - the food (food): the grain of each field (trigo, cevada,
@@ -9,7 +9,9 @@
 //     milk, the eggs, the garden's, the fruit, the founders' stores;
 //   - the tools and the weapons of a store (ferramentas, armas):
 //     the metal they were forged of (bronze, ferro) — or the stone
-//     of a save from before.
+//     of a save from before;
+//   - the cloth (tecido): the fibre it was woven of — the wool (la),
+//     the flax (linho), the cotton (algodao): O.FIBRA (V, D-1062).
 //  The parts move with the good, by the one door every good moves
 //  by (G.Depot): a move, a make, a use, a drop carries its parts
 //  along — the ones a recipe asks for (c.of: the beer takes only
@@ -23,6 +25,40 @@
 //  a true source — mined, forged, hunted, bought, looted — is
 //  what lets its kit be drawn in it: the art only permits, the
 //  material makes it possible. The map of the causes: ORIGEM.md.
+//
+//  THE CLOTH — how a trade plugs in without touching this file (V):
+//   the farmer   a fibre is a crop of G.Estates.CROPS (fibra: 1, out: its
+//                good, know: the peoples whose custom sows it) with its
+//                ground in Estates.fits / grows; it is born by one make:
+//                G.Estates.cutFibre(v, b, k) — the ripe plant k of the
+//                field b into the arms of v, by the ledger («colheita») —,
+//                for the picker of the world and for the god's body alike
+//                (js/trabalho.js, the provider 'fibra');
+//   the weaver   a batch of the loom is a recipe a fibre (act-oficio.js,
+//                O.def('tecelagem')): G.Act picks the fibre there is; a new
+//                way of weaving is one more recipe with its mat — the make
+//                says of: mat, and the cloth keeps it for ever;
+//   what is cut  whoever makes a thing of cloth takes the cloth it wants:
+//   of cloth     D.use(ref, 'tecido', n, { code, by, of: 'linho' }) — only
+//                that part, or { of: ['linho', 'algodao'] }, or any by the
+//                rule —, and r.parts says what it got (the tailor, the
+//                sailmaker, the maker of a mantle that is money); how much
+//                there is: O.amount(ref, 'tecido', 'algodao'), O.free;
+//   the dyer     the undyed colour of each stuff is O.FIBRA[f].cor (the
+//                brown cotton: corEscura); a dye goes over it, and how well
+//                it takes is O.FIBRA[f].tinge (0 to 1); in an inside, the
+//                thread, the weave and the dyed cloth of a building's people
+//                are G.Movel3D.fio / trama / tinto(look, colour, twice);
+//   who shows it what a people's cloth is, for every drawing — the clothes,
+//                the sails, the tents, the rugs —: O.pano(fid) → { fibra,
+//                nome, cor, tinge } or null (the people weaves nothing);
+//                O.vela(fid) → the same for a sail, a hide or a mat where
+//                there is no cloth. Pure, of the day's record (L-1714):
+//                the same picture before a save and after the load.
+//                Which of its cloths a people wears is O.fibraDe: only one it
+//                has had (never the field's green nor the raw fibre), the one
+//                its looms wove last (O.teceu); a cloth from abroad only when
+//                there is of it to dress in, and after three days.
 // ============================================================
 (function (G) {
   const D = G.Depot, E = G.Eco; if (!D || !E) return;
@@ -42,13 +78,23 @@
   O.MEAT = ['carne', 'peixe']; // (what the salting yard salts)
   // the metal of a tool or a weapon of a store (stone: a save from before, or what a stone people keeps)
   O.METAL = { ferro: { nome: 'de ferro', ord: 2 }, bronze: { nome: 'de bronze', ord: 1 }, pedra: { nome: 'de pedra', ord: 0 }, '?': { nome: 'de origem desconhecida', ord: 0 } };
-  O.KEPT = { food: O.FOOD, ferramentas: O.METAL, armas: O.METAL };
+  // the fibre of a cloth: how it is said (nome: of a thing made of it), the good it is spun from (bem), its undyed colour (cor; the brown
+  // cotton's of the Aztecs, corEscura: grown so, no dye) and how a dye takes on it (tinge: the wool drinks it, the flax hardly: the
+  // Egyptian's linen is white for that)
+  O.FIBRA = {
+    la: { nome: 'de lã', bem: 'la', cor: '#e4dac4', tinge: 1 }, linho: { nome: 'de linho', bem: 'linho', cor: '#f1ece0', tinge: 0.35 },
+    algodao: { nome: 'de algodão', bem: 'algodao', cor: '#f5efe2', corEscura: '#b48a5c', tinge: 0.85 }, '?': { nome: 'de origem desconhecida' },
+  };
+  O.FIBRAS = ['la', 'linho', 'algodao']; // (in the fixed order, the unknown out)
+  O.KEPT = { food: O.FOOD, ferramentas: O.METAL, armas: O.METAL, tecido: O.FIBRA };
   O.kept = k => !!O.KEPT[k];
+  O.METAL_OF = { ferramentas: 1, armas: 1 }; // (the goods whose parts are metals)
   // the fixed rule: the order the parts leave in when nobody asks which — the unknown first (it is let go first), what spoils
   // first eaten first (the grain keeps, and goes last); the best tool and weapon is the one taken (the levy, the thief, the wear)
   O.RULE = {
     food: ['?', 'peixe', 'marisco', 'carne', 'leite', 'ovos', 'horta', 'fruta', 'mel', 'azeite', 'provisao', 'sorgo', 'milho', 'arroz', 'cevada', 'trigo'],
     ferramentas: ['ferro', 'bronze', 'pedra', '?'], armas: ['ferro', 'bronze', 'pedra', '?'],
+    tecido: ['?', 'la', 'linho', 'algodao'],
   };
   // what a make with no part named makes, by the cause the ledger gives it (the code)
   const CODE_OF = { food: { pesca: 'peixe', ordenha: 'leite', ovos: 'ovos', abate: 'carne', caca: 'carne', sacrificio: 'carne', horta: 'horta', fruta: 'fruta' } };
@@ -66,7 +112,9 @@
 
   // ------------------------------ where the parts live ------------------------------
   // S.orig = { p: { holder: { good: { part: n } } }, had: { people: { material: day } }, q: { good: n of unknown origin } }
-  const st = () => { const S = G.S; if (!S) return null; return S.orig || (S.orig = { p: {}, had: {}, q: {} }); };
+  // (pano: 1 once the cloth of this world has its parts — a save of before gets them at the first step: seedCloth)
+  // (tear: the fibre each people's looms last wove — what its own cloth is: O.teceu)
+  const st = () => { const S = G.S; if (!S) return null; return S.orig || (S.orig = { p: {}, had: {}, q: {}, pano: 1, tear: {} }); };
   const rec = (ref, k, make) => { const o = st(); if (!o) return null; let h = o.p[ref]; if (!h) { if (!make) return null; h = o.p[ref] = {}; } let p = h[k]; if (!p && make) p = h[k] = {}; return p || null; };
   const sum = p => { let s = 0; if (p) for (const t in p) s += p[t]; return s; };
   // (an amount of unknown origin, counted with its cause: the measure of the holes, ORIGEM.md)
@@ -85,6 +133,7 @@
   const addAll = (p, mv) => { for (const t in mv) if (mv[t] > EPS) p[t] = r4((p[t] || 0) + mv[t]); };
   // what an amount found with no part known is, at a holder: the hands say it by their load's marks; the rest is unknown
   function unknownAt(ref, k) {
+    if (k === 'tecido') { const o = st(); return o && !o.pano ? 'la' : '?'; } // (every cloth of a save of before was of wool: no other loom there was — D-1064)
     if (k !== 'food') return '?';
     const [kind, id] = D.parse(ref);
     if (kind === 'v') { const v = G.S.villagers.get(id); const t = v && fromMarks(v.carry); if (t) return t; }
@@ -130,9 +179,9 @@
   // a material entered a people when its good came into a holder of the people — the store, a house, the hands, a bag — from a
   // true source or from another people that had it; the day it first came is kept (the kit and the fight read it)
   // (and the pottery's ware: the fired clay a cup is made of — 22c, D-612)
-  // (and the loom's cloth: the wool a rag is of where the people has had woven cloth — P7, D-805)
+  // (and the loom's cloth, by its parts: the wool, the flax or the cotton a people has had woven — P7, D-805; V, D-1062)
   // (and the apiary's wax: the boards of a deck of the Tabuletas are coated with it — T5, D-868)
-  O.MAT_OF = { couro: 'couro', cobre: 'cobre', estanho: 'estanho', ouro: 'ouro', minerio: 'minerio', ceramica: 'barro', tecido: 'la', cera: 'cera' };
+  O.MAT_OF = { couro: 'couro', cobre: 'cobre', estanho: 'estanho', ouro: 'ouro', minerio: 'minerio', ceramica: 'barro', cera: 'cera' };
   const ownerFac = ref => { const o = D.owner(ref); return o && o.fac ? o.fac : 0; };
   function mark(fid, m) { if (!fid || !m || m === '?' || O.PLAIN[m]) return; const o = st(); const h = o.had[fid] || (o.had[fid] = {}); if (!h[m]) h[m] = G.S.day || 1; }
   O.had = (fid, m) => { const o = G.S && G.S.orig; const h = o && o.had[fid]; return h ? h[m] || 0 : 0; };
@@ -153,6 +202,7 @@
   O.matOK = function (fid, m, arts) {
     if (O.PLAIN[m]) return true;
     if (m === 'couro' || m === 'ouro' || m === 'barro' || m === 'la' || m === 'cera') return !!O.had(fid, m);
+    if (m === 'linho' || m === 'algodao') return !!O.had(fid, m); // (the cloth woven of it, as the wool: V, D-1062)
     if (m === 'papiro') return O.junco(fid);
     if (m === 'osso') return !!O.had(fid, 'osso') || !!O.had(fid, 'couro');
     if (m === 'bronze' || m === 'ferro') return !!(arts && arts[m] !== undefined) && !!O.had(fid, m);
@@ -215,6 +265,7 @@
     if (!t && CODE_OF[k] && CODE_OF[k][c.code]) t = CODE_OF[k][c.code];
     if (!t && k === 'food') t = fromMarks(Object.assign({ k }, c.rec || {}, c.tag || {}));
     if (!t) { t = '?'; odd(k, r.n, 'feito: ' + (c.code || '?')); }
+    if (k === 'tecido' && c.code === 'fornada' && t !== '?') { const fid = ownerFac(to), o = st(); if (fid) (o.tear || (o.tear = {}))[fid] = t; } // (what the people's looms wove last: O.teceu)
     moved(to, k, { [t]: r.n }, r.n);
     if (k === 'food' && t !== '?') { const fid = ownerFac(to); if (fid) { made(fid, t); if (t === 'carne') mark(fid, 'osso'); } }
     return r;
@@ -270,8 +321,8 @@
     moved(to, k, { [ok ? t : '?']: n }, n);
   };
   // (the ores of the bronze in the arms: heavy as the iron ore, in sacks — the depot's own weights and packs know the goods of before)
-  const weight0 = D.weight; D.weight = (k, n) => (k === 'cobre' || k === 'estanho' ? 3 * (n || 0) : weight0(k, n));
-  const form0 = D.form; D.form = (k, civ, r) => (k === 'cobre' || k === 'estanho' ? (r && r.crate ? 'caixa' : 'saco') : form0(k, civ, r));
+  const weight0 = D.weight; D.weight = (k, n) => (k === 'cobre' || k === 'estanho' ? 3 * (n || 0) : k === 'linho' || k === 'algodao' ? 0.5 * (n || 0) : weight0(k, n)); // (the fibres in bales, light as the wool)
+  const form0 = D.form; D.form = (k, civ, r) => (k === 'cobre' || k === 'estanho' ? (r && r.crate ? 'caixa' : 'saco') : (k === 'linho' || k === 'algodao') && !(r && r.crate) ? 'fardo' : form0(k, civ, r));
   // the old door of a delivery into a people's store (G.Village.addStock), now with the part of what came (of)
   const addStock0 = G.Village.addStock;
   G.Village.addStock = function (k, n, fid, of) {
@@ -293,15 +344,17 @@
   let pruneSoon = false; G.worldHooks.push(() => { pruneSoon = false; });
   if (G.Act && G.Act.hooks) G.Act.hooks.tick.push(function () {
     const S = G.S; if (!S) return; const o = st();
+    if (!o.pano) seedCloth();
     if (pruneSoon) { pruneSoon = false; for (const ref of Object.keys(o.p)) if (!D.exists(ref)) delete o.p[ref]; }
     for (const f of S.factions.values()) for (const k in O.KEPT) { const ref = 'f:' + f.id; if ((f.stock[k] || 0) > EPS || (o.p[ref] && o.p[ref][k])) sync(ref, k, true); }
     // (the pottery's ware in a store is the clay had — whatever hand put it there, and a save from before the mark: 22c, D-612)
-    for (const f of S.factions.values()) { if ((f.stock.ceramica || 0) > EPS) mark(f.id, 'barro'); if ((f.stock.tecido || 0) > EPS) mark(f.id, 'la'); }
+    for (const f of S.factions.values()) { if ((f.stock.ceramica || 0) > EPS) mark(f.id, 'barro'); if ((f.stock.tecido || 0) > EPS) { const p = rec('f:' + f.id, 'tecido', false); for (const t in p) mark(f.id, t); } }
     if (G.mod('orig.day') !== S.day) {
       G.mod('orig.day', S.day); o.t = {};
       for (const ref of Object.keys(o.p)) { if (!D.exists(ref)) { delete o.p[ref]; continue; } for (const k of Object.keys(o.p[ref])) sync(ref, k, true); }
       for (const fid of Object.keys(o.had)) if (!S.factions.has(+fid)) delete o.had[fid];
       if (o.mk) for (const fid of Object.keys(o.mk)) if (!S.factions.has(+fid)) delete o.mk[fid];
+      if (o.tear) for (const fid of Object.keys(o.tear)) if (!S.factions.has(+fid)) delete o.tear[fid];
     }
   });
   // a people born (a world's founders, the freed, a new folk): what its store starts with is the founders' provisions
@@ -341,7 +394,7 @@
       put('f:' + f.id, 'food', f.stock.food || 0, shares.get(f.id));
       const metal = metalOf(f);
       for (const k of ['ferramentas', 'armas']) if ((f.stock[k] || 0) > EPS) { put('f:' + f.id, k, f.stock[k], { [metal]: 1 }); mark(f.id, metal); }
-      for (const g of ['couro', 'cobre', 'estanho', 'ouro', 'minerio', 'ceramica', 'tecido']) if ((f.stock[g] || 0) > EPS) mark(f.id, O.MAT_OF[g]);
+      for (const g of ['couro', 'cobre', 'estanho', 'ouro', 'minerio', 'ceramica']) if ((f.stock[g] || 0) > EPS) mark(f.id, O.MAT_OF[g]);
     }
     for (const b of S.buildings.values()) {
       const fid = G.Village.facOfSet(b.set); const sh = shares.get(fid) || { '?': 1 };
@@ -354,7 +407,7 @@
     // the bags — each as its people's, or as its marks say: the catch in a crate, the grain of the fields in a farmer's arms)
     const share = fid => shares.get(fid) || { '?': 1 };
     const grainShare = fid => { const sh = share(fid); const g = {}; let s = 0; for (const t in sh) if (O.FOOD[t] && O.FOOD[t].cereal) { g[t] = sh[t]; s += sh[t]; } if (!(s > 0)) return null; for (const t in g) g[t] /= s; return g; };
-    const putAll = (ref, fid) => { if (!D.exists(ref)) return; for (const k in O.KEPT) { const n = total(ref, k); if (!(n > EPS)) continue; put(ref, k, n, k === 'food' ? share(fid) : { [metalOf(G.Fac.get(fid))]: 1 }); } };
+    const putAll = (ref, fid) => { if (!D.exists(ref)) return; for (const k in O.KEPT) { if (k === 'tecido') continue; const n = total(ref, k); if (!(n > EPS)) continue; put(ref, k, n, k === 'food' ? share(fid) : { [metalOf(G.Fac.get(fid))]: 1 }); } };
     for (const c of S.carts || []) putAll('c:' + c.id, c.fac);
     for (const s of S.ships || []) for (const h of ['s:', 'r:', 'l:', 'y:']) putAll(h + s.id, s.fac);
     for (const z of S.biz || []) putAll('z:' + z.id, z.fac);
@@ -363,14 +416,57 @@
     for (const v of S.villagers.values()) {
       const fid = G.Fac.idOfV(v); const c = v.carry;
       if (c && c.k === 'food' && c.n > EPS) { const t = fromMarks(c); const gs = c.grain && !t ? grainShare(fid) : null; put('v:' + v.id, 'food', c.n, t ? { [t]: 1 } : gs || share(fid)); }
-      else if (c && O.KEPT[c.k] && c.n > EPS) put('v:' + v.id, c.k, c.n, { [metalOf(G.Fac.get(fid))]: 1 });
+      else if (c && O.METAL_OF[c.k] && c.n > EPS) put('v:' + v.id, c.k, c.n, { [metalOf(G.Fac.get(fid))]: 1 });
       putAll('m:' + v.id, fid);
     }
     o.old = S.day || 1; // (the day the parts of a save from before were born by the guess)
   }
   O.seedOld = seedOld;
+  // (the cloth of a save from before the fibres — D-1064 —: all of it wool, wherever it lies, once, at the first step after the load, when
+  // every holder is back; until then whoever asks reads it so — unknownAt —, and writes nothing; whoever holds a piece of it has had it)
+  function seedCloth() {
+    const S = G.S, o = st(); const see = ref => { if (D.exists(ref) && total(ref, 'tecido') > EPS) { sync(ref, 'tecido', true); const p = rec(ref, 'tecido', false), fid = ownerFac(ref); if (fid && p) for (const t in p) mark(fid, t); } };
+    for (const f of S.factions.values()) see('f:' + f.id);
+    for (const b of S.buildings.values()) { see((G.Village.bedsOf(b) > 0 ? 'h:' : 'b:') + b.id); if (b.crates && b.crates.length) see('q:' + b.id); }
+    for (const c of S.carts || []) see('c:' + c.id);
+    for (const s of S.ships || []) for (const h of ['s:', 'r:', 'l:', 'y:']) see(h + s.id);
+    for (const z of S.biz || []) see('z:' + z.id);
+    for (const g of S.loose || []) see('g:' + g.id);
+    for (const v of S.villagers.values()) { if (v.carry) see('v:' + v.id); see('m:' + v.id); }
+    o.pano = 1;
+  }
+
+  // ------------------------------ the cloth of a people, for whoever draws it (V, D-1063) ------------------------------
+  // (the fibre a people's cloth is of, for the day's record — Eco.veste asks it when the day turns: { fibra, vem, dias } —: only of a cloth
+  // it has had, never of a loom still bare or a field still green (L-2304). What its own looms wove last is what it wears; a people with no
+  // loom's work of its own, yesterday's, or the cloth there is. The cloth from abroad changes a people's clothes only where there is enough
+  // of it to dress in — one piece for four people, twice what it has of its own — and after three days so: one bale changes nobody (L-2305))
+  O.VESTE = { cabeca: 0.25, dobro: 2, dias: 3 };
+  O.teceu = fid => { const o = G.S && G.S.orig; return (o && o.tear && o.tear[fid]) || null; }; // (the fibre of the last cloth its looms made)
+  O.fibraDe = function (f) {
+    const L = f.eco && f.eco.last && f.eco.last.veste, had = t => !!t && !!O.FIBRA[t] && O.had(f.id, t); const was = L && had(L.fibra) ? L.fibra : null; const p = O.parts('f:' + f.id, 'tecido');
+    let best = null, last = null; for (const t of O.FIBRAS) { if ((p[t] || 0) > (best ? p[best] : 0) + EPS) best = t; if (O.had(f.id, t) > (last ? O.had(f.id, last) : 0)) last = t; }
+    let alvo = O.teceu(f.id) || was || best || last; if (!alvo) return { fibra: null };
+    if (best && best !== alvo && p[best] >= Math.max(1, G.Fac.pop(f.id) * O.VESTE.cabeca) && p[best] > (p[alvo] || 0) * O.VESTE.dobro) alvo = best;
+    if (!was || alvo === was) return { fibra: alvo };
+    const dias = (L.vem === alvo ? L.dias || 0 : 0) + 1; return dias >= O.VESTE.dias ? { fibra: alvo } : { fibra: was, vem: alvo, dias };
+  };
+  // the cloth a people has, as its clothes, its sails, its tents and its rugs are drawn: { fibra, nome, cor, tinge }, or null — it weaves
+  // nothing and holds no cloth. The day's record (a save of before the fibres has none in it: wool, as every loom then wove)
+  const PANO = {}; for (const t of O.FIBRAS) PANO[t] = Object.freeze({ fibra: t, nome: 'pano ' + O.FIBRA[t].nome, cor: O.FIBRA[t].cor, tinge: O.FIBRA[t].tinge });
+  const CRU = { couro: Object.freeze({ fibra: 'couro', nome: 'couro costurado', cor: '#9a7a54', tinge: 0 }), esteira: Object.freeze({ fibra: 'esteira', nome: 'esteira de palha trançada', cor: '#c2a870', tinge: 0 }) };
+  O.vesteDe = f => { const e = f && f.eco; return !e ? null : (e.last && e.last.veste) || G.Eco.veste(f); };
+  O.pano = function (fid) {
+    const f = G.S && G.S.factions.get(fid); const w = O.vesteDe(f); if (!w) return null; const t = w.fibra === undefined ? (w.tear > 0 || w.pano >= 1 ? 'la' : null) : w.fibra;
+    return t && PANO[t] && (w.tear > 0 || w.pano >= 1) ? PANO[t] : null;
+  };
+  // (a sail: of the people's cloth; without any, of hides sewn, or of the straw every people plaits — what it has, never a cloth it has not)
+  O.vela = fid => O.pano(fid) || (O.had(fid, 'couro') ? CRU.couro : CRU.esteira);
+  // (and its colour, for whoever paints it: the dye the people would give it — hex —, as deep as its stuff takes it: the wool's whole, the
+  // flax's a tint over its white, a hide and a mat none)
+  O.velaCor = function (fid, hex) { const T = O.vela(fid); if (T.tinge >= 1 || !hex) return hex || T.cor; const k = T.tinge, a = G.hex2rgb(T.cor), q = G.hex2rgb(hex); return '#' + a.map((x, i) => Math.round(x + (q[i] - x) * k).toString(16).padStart(2, '0')).join(''); };
   (G.saveHooks = G.saveHooks || []).push({
-    save(out) { const o = G.S.orig; out.orig = o ? { p: o.p, had: o.had, q: o.q, qw: o.qw || {}, old: o.old || 0, mk: o.mk || undefined } : null; },
+    save(out) { const o = G.S.orig; out.orig = o ? { p: o.p, had: o.had, q: o.q, qw: o.qw || {}, old: o.old || 0, mk: o.mk || undefined, pano: o.pano ? 1 : 0, tear: o.tear || {} } : null; },
     load(o) {
       const S = G.S; const x = o.orig;
       const clean = m => { const out = {}; if (m && typeof m === 'object' && !Array.isArray(m)) for (const t of Object.keys(m)) if (fin(m[t]) && m[t] > EPS) out[t] = r4(m[t]); return out; };
@@ -386,9 +482,10 @@
         if (x.had && typeof x.had === 'object' && !Array.isArray(x.had)) for (const fid of Object.keys(x.had)) { const h = x.had[fid]; if (!h || typeof h !== 'object') continue; const c = {}; for (const m of Object.keys(h)) if (fin(h[m]) && h[m] > 0) c[m] = h[m]; had[fid] = c; }
         // (what each people made, the last day of each food — D-803; a save of before has none: the record starts with this world)
         let mk; if (x.mk && typeof x.mk === 'object' && !Array.isArray(x.mk)) { mk = {}; for (const fid of Object.keys(x.mk)) { const h = x.mk[fid]; if (!h || typeof h !== 'object') continue; const c = {}; for (const t of Object.keys(h)) if ((O.FOOD[t] || t === '_') && fin(h[t]) && h[t] > 0) c[t] = h[t]; if (!c._) c._ = G.S.day || 1; mk[fid] = c; } }
-        S.orig = { p, had, q: clean(x.q), qw: clean(x.qw), old: fin(x.old) ? x.old : 0 }; if (mk) S.orig.mk = mk;
+        S.orig = { p, had, q: clean(x.q), qw: clean(x.qw), old: fin(x.old) ? x.old : 0, pano: x.pano ? 1 : 0, tear: {} }; if (mk) S.orig.mk = mk;
+        if (x.tear && typeof x.tear === 'object' && !Array.isArray(x.tear)) for (const fid of Object.keys(x.tear)) if (O.FIBRAS.includes(x.tear[fid])) S.orig.tear[fid] = x.tear[fid];
         pruneSoon = true;
-      } else { S.orig = { p: {}, had: {}, q: {} }; seedOld(); }
+      } else { S.orig = { p: {}, had: {}, q: {}, pano: 0, tear: {} }; seedOld(); }
     },
   });
   // (the checker's round trip of a save: the parts and the materials had, as they are)
@@ -396,6 +493,6 @@
     const o = G.S && G.S.orig; if (!o) return null;
     const p = Object.keys(o.p).sort().map(ref => ref + ':' + Object.keys(o.p[ref]).sort().map(k => k + '=' + Object.keys(o.p[ref][k]).sort().map(t => t + r4(o.p[ref][k][t])).join('/')).join(','));
     const had = Object.keys(o.had).sort().map(f => f + ':' + Object.keys(o.had[f]).sort().join('/'));
-    return [p.join(';'), had.join(';')];
+    return [p.join(';'), had.join(';'), Object.keys(o.tear || {}).sort().map(f => f + ':' + o.tear[f]).join(';')];
   }]);
 })(window.G);

@@ -913,6 +913,8 @@
     const civ = W.civ, MV = G.Movel3D; const wood = (MV && MV.WOOD && (MV.WOOD[civ] || MV.WOOD.classico)) || [[122, 88, 58], [88, 62, 42]]; const clay = (MV && MV.CLAY && (MV.CLAY[civ] || MV.CLAY.classico)) || [176, 102, 66];
     const own = t.c && t.c[part]; const tone = 0.92 + G.hash(Math.imul(t.key.length + 7, 131) + t.x * 977 + t.z * 31) * 0.14;
     const mul = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
+    // (the cloth: the people's own thread, its weave and as deep a dye as it takes — Movel3D)
+    const LK = look && look.fibra ? look : { civ, fibra: 'la' }; const fio = () => (MV && MV.fio ? MV.fio(LK) : [206, 192, 164]), trama = () => (MV && MV.trama ? MV.trama(LK) : 'wool'), tinto = (c, twice) => (MV && MV.tinto ? MV.tinto(LK, c, twice) : c);
     // (the stuff of a lamp, of a pot: the iron, the bronze, the stone — the soapstone of the north, grey-green (D-1012) —, else the people's clay)
     const metal = m => (m === 'ferro' ? [[62, 60, 58], 'iron'] : m === 'bronze' ? [[150, 108, 56], 'bronze'] : m === 'pedra' ? [[150, 146, 138], 'stone'] : m === 'pedra-sabao' ? [[112, 118, 104], 'stone'] : [mul(clay, 0.9), 'barro']);
     switch (part) {
@@ -921,8 +923,8 @@
       case 'tampa': return [civ === 'egipcio' ? [150, 120, 84] : [120, 92, 66], 'mud'];
       case 'madeira': return [mul(wood[0], tone), 'madeira'];
       case 'madeira2': return [mul(wood[1], tone), 'madeira2'];
-      case 'pano': { if (t.pele) return [[130, 96, 66], 'fur']; if (!W.weave) return [[150, 116, 82], 'fur']; const c = t.pcor ? G.hex2rgb(t.pcor) : null; return t.k === 'tapete' || t.k === 'tapecaria' ? [c ? mul(c, 1.25) : civ === 'nordico' ? [170, 152, 126] : [206, 192, 164], 'tapete'] : [civ === 'nordico' ? [170, 152, 126] : [214, 204, 182], civ === 'nordico' ? 'wool' : 'linen']; }
-      case 'pano2': { if (t.pele) return [[96, 70, 48], 'fur']; if (!W.weave) return [[128, 96, 66], 'fur']; const L = (MV && MV.PAINT && (MV.PAINT[civ] || MV.PAINT.classico)) || ['#8a4a2a']; const c = t.pcor ? G.hex2rgb(t.pcor) : G.hex2rgb(L[Math.floor(G.hash(((look && look.id) | 0) * 13 + 5) * L.length) % L.length]); return [mul(c, 0.9), 'wool']; }
+      case 'pano': { if (t.pele) return [[130, 96, 66], 'fur']; if (!W.weave) return [[150, 116, 82], 'fur']; const c = t.pcor ? G.hex2rgb(t.pcor) : null; return t.k === 'tapete' || t.k === 'tapecaria' ? [c ? tinto(mul(c, 1.25)) : fio(), 'tapete'] : [mul(fio(), 0.97), trama()]; }
+      case 'pano2': { if (t.pele) return [[96, 70, 48], 'fur']; if (!W.weave) return [[128, 96, 66], 'fur']; const L = (MV && MV.PAINT && (MV.PAINT[civ] || MV.PAINT.classico)) || ['#8a4a2a']; const c = t.pcor ? G.hex2rgb(t.pcor) : G.hex2rgb(L[Math.floor(G.hash(((look && look.id) | 0) * 13 + 5) * L.length) % L.length]); return [tinto(mul(c, 0.9), true), trama()]; }
       case 'corda': return [[150, 118, 74], 'rope'];
       case 'palha': return [civ === 'egipcio' ? [182, 160, 104] : [190, 160, 100], 'wicker'];
       case 'saco': return t.sk === 'couro' ? [[120, 84, 52], 'leather'] : [[168, 140, 100], 'canvas'];

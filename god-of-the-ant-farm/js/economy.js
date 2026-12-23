@@ -36,7 +36,16 @@
     // where the Greeks and the Romans do; the Norse build in timber and turf, the nameless tribes as they always did — D-075)
     tijolo: { name: 'tijolo', title: 'Tijolo', price: 0.4, col: '#b5532f' },
     adobe: { name: 'adobe', title: 'Adobe', price: 0.3, col: '#b89466' },
+    // (the fibres a field gives, beside the wool the sheep give: the flax of the river's banks, the cotton of the hot ground — D-1060)
+    linho: { name: 'linho', title: 'Linho', price: 0.4, col: '#cdbb84' },
+    algodao: { name: 'algodão', title: 'Algodão', price: 0.45, col: '#f6f2e8' },
   };
+  // what a loom weaves, in a fixed order (the wool first: where two lie in the same measure, the loom does what it always did)
+  E.FIBRAS = ['la', 'linho', 'algodao'];
+  // (how much fibre a store or a shelf holds, all of them together: a people of sheep alone reads its wool, as before)
+  // (the batches of the field's fibres a loom has to weave: the whole ones its store and its shelf hold, one fibre each — as the loom picks,
+  // act-oficio.js — and the one on it now that has what it needs)
+  E.fornadas = (b, fac) => { const O = G.Oficio; return O && O.teares ? O.teares(b, fac) : 0; };
   // the brick of each people (none: it builds in stone and wood)
   E.BRICK = { egipcio: 'adobe', asteca: 'adobe', grego: 'tijolo', romano: 'tijolo' };
   E.brickOf = fid => { const f = G.Fac.get(fid); return (f && E.BRICK[f.civ]) || null; };
@@ -74,7 +83,7 @@
     curral: 'Cercado com gado de verdade. Pastores levam o rebanho para pastar, tosquiam, ordenham — e os animais dão cria.',
     estabulo: 'Cavalos criados por cavalariços. Sem eles não há cavalaria nem carros de guerra.',
     acougue: 'O açougueiro busca um animal no curral, abate e leva a carne ao armazém. O couro fica para os artesãos.',
-    tecelagem: 'Teares: a lã tosquiada vira tecido para roupas, velas de navio e tendas de campanha.',
+    tecelagem: 'Teares: a fibra que o povo tem — a lã tosquiada, o linho da beira do rio, o algodão do chão quente — vira tecido para roupas, velas de navio e tendas de campanha.',
     mina: 'Galerias escavadas num veio de ferro, de cobre, de estanho ou de ouro. Mineiros entram, somem na montanha e voltam carregados.',
     forja: 'O metal que o povo tem vira ferramentas e armas: bronze de cobre com um pouco de estanho, ferro do minério de ferro — com a lenha do armazém no fogo. Sem metal, a forja fica parada.',
     ourives: 'O ouro bruto vira joias — luxo das casas ricas e oferendas aos deuses.',
@@ -202,7 +211,7 @@
     const site = k => !!c.siteTypes[k];
     if (t >= 1 && pop >= 10 && n('curral') < 1 + Math.floor(pop / 45) && !site('curral') && (n('farm') || S.day >= 6)) want.push('curral');
     if (pop >= 16 && !n('acougue') && !site('acougue') && E.penCount(set.id) >= 4) want.push('acougue');
-    if (pop >= 18 && !n('tecelagem') && !site('tecelagem') && (E.hasSheep(set.id) || st.la >= 6)) want.push('tecelagem');
+    if (pop >= 18 && !n('tecelagem') && !site('tecelagem') && (E.hasSheep(set.id) || E.FIBRAS.some(k => st[k] >= 6) || (G.Estates && G.Estates.fibreField(set.id)))) want.push('tecelagem'); // (where there is a fibre: the sheep, half a batch in the store, a field of it — D-1061)
     if (pop >= 14 && !n('olaria') && !site('olaria') && E.riverNear(set, 16)) want.push('olaria');
     const ores = E.oresNear(set, 22);
     // (a mine on what the people needs — the gold always; the copper and the tin with the art of the bronze, the iron with the art
@@ -262,7 +271,8 @@
       switch (b.type) {
         case 'curral': case 'estabulo': { const k = E.penAnimals(b).length; n = k ? (k >= 5 ? 2 : 1) : 0; break; }
         case 'acougue': n = E.penCount(set.id) >= 4 ? 1 : 0; break;
-        case 'tecelagem': n = Math.min(3, (st.la >= 2 || (b.inv && b.inv.la >= 2) ? 1 + Math.floor(st.la / 8) : 0) + (b.inv && b.inv.tecido > 0 ? 1 : 0)); break;
+        // (the wool's share as it always was; of the field's fibres, a hand a whole batch of one of them — two halves of two fibres weave nothing: L-2306)
+        case 'tecelagem': n = Math.min(3, (st.la >= 2 || (b.inv && b.inv.la >= 2) ? 1 + Math.floor(st.la / 8) : 0) + E.fornadas(b, fac) + (b.inv && b.inv.tecido > 0 ? 1 : 0)); break;
         case 'mina': { const o = S.ores && S.ores.find(q => q.id === b.ore); n = o && o.amt > 0 && !E.oreEnough(fac, o.kind, 2) ? Math.min(4, 2 + Math.floor(pop / 60)) : 0; break; }
         // (the forge asks its smiths while there is a metal it works — or a batch under way —; with nothing to forge, a hand for what lies on its shelf)
         case 'forja': n = E.forgeMetal(fac, b, 2) || (G.Oficio && G.Oficio.batches(b).length) ? 2 : (b.inv && (b.inv.armas || b.inv.ferramentas) ? 1 : 0); break;
@@ -1279,9 +1289,14 @@
   // in its store — taken when the day turns (f.eco.last.veste, in the save): a people's clothes are the day's, the same before a
   // save and after the load (L-1714); nothing in the world decides by it
   E.veste = function (f) {
-    const S = G.S; let tear = 0, bicho = 0;
-    for (const b of S.buildings.values()) { if (!b.built || (b.type !== 'tecelagem' && b.type !== 'sericultura')) continue; const s = S.settlements.get(b.set); if (!s || s.fac !== f.id) continue; if (b.type === 'tecelagem') tear++; else bicho++; }
-    return { tear, bicho, pano: (f.stock && f.stock.tecido) || 0, seda: (f.stock && f.stock.seda) || 0 };
+    const S = G.S; const st = f.stock || {}; let tear = 0, bicho = 0, velo = (st.la || 0) >= 1;
+    for (const b of S.buildings.values()) {
+      if (!b.built || (b.type !== 'tecelagem' && b.type !== 'sericultura' && b.type !== 'curral')) continue; const s = S.settlements.get(b.set); if (!s || s.fac !== f.id) continue;
+      if (b.type === 'tecelagem') tear++; else if (b.type === 'sericultura') bicho++; else if (b.kind === 'ovelha') velo = true;
+    }
+    // (fibra: what its cloth is of, D-1063; velo: whether it has a flock, whose fleece one wears as it comes)
+    const r = { tear, bicho, pano: st.tecido || 0, seda: st.seda || 0, velo };
+    return Object.assign(r, G.Origem && G.Origem.fibraDe ? G.Origem.fibraDe(f) : { fibra: null });
   };
 
   // ------------------------------ words ------------------------------

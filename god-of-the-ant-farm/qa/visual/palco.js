@@ -1,6 +1,6 @@
 // palco: o mundo de prova da vitrine (planos/vitrine.md §7) — um continente pequeno com as seis artes do poder de pé: um palácio de cada
 // povo (grego, egípcio, romano, asteca, nórdico e o clássico, o povo sem civilização das primeiras cidades) e um grande palácio do grego
-// e do egípcio; quem governa mora neles, com a corte; cada povo teve o ouro, o bronze, o ferro, a lã, o couro e o barro (pelo livro); a
+// e do egípcio; quem governa mora neles, com a corte; cada povo teve o ouro, o bronze, o ferro, o pano da sua fibra (a lã, o linho, o algodão), o couro e o barro (pelo livro); a
 // praça diante de cada fachada aplainada, calçada e sem árvores, com a rua até a fogueira; casas em volta. Os lados da frente variam (os
 // quatro existem). Para as fotos (qa/visual/estudio.js) e as provas do que se vê (T-2430); com MUNDO=1, também o mundo da exposição que vem
 // com o jogo, «A vitrine: os seis palácios» (worlds/vitrine.js e a sua linha no worlds/lista.js; D-1281): o mesmo palco, com a marca que o
@@ -78,7 +78,9 @@ console.log(`a semente ${seed - 1} (${ms()} ms)`); sim(() => G.Politics.divinePe
 // (as much as the stores hold: the book refuses whole what does not fit whole — nine hundred of wood asked of a store for two hundred gave none at
 // all, and four of the six peoples had nothing to burn in their halls — T-2413)
 const poe = (f, k, a, o) => { const n = Math.min(a, G.Depot.room('f:' + f.id, k)); return n > 0 ? G.Depot.make('f:' + f.id, k, n, o) : { ok: false, n: 0 }; };
-const farta = f => { for (const [k, n] of [['wood', 240], ['stone', 300], ['food', 400], ['ouro', 60], ['ferramentas', 12], ['tecido', 40], ['couro', 20], ['ceramica', 20], ['azeite', 20], ['cobre', 20], ['estanho', 10], ['minerio', 20], ['cera', 6]]) { const a = n - (f.stock[k] || 0); if (a > 0 && (k in f.stock || G.Eco.GOODS[k] || k === 'wood' || k === 'stone' || k === 'food')) poe(f, k, a, k === 'food' ? { code: 'teste', of: 'cereal' } : { code: 'teste' }); } };
+// (the cloth of each people's own fibre — the front V, D-1060 —: cloth given with no fibre named was of nothing known, and the pharaoh wore hides: L-2308)
+const PANO = { egipcio: 'linho', asteca: 'algodao' };
+const farta = f => { for (const [k, n] of [['wood', 240], ['stone', 300], ['food', 400], ['ouro', 60], ['ferramentas', 12], ['tecido', 40], ['couro', 20], ['ceramica', 20], ['azeite', 20], ['cobre', 20], ['estanho', 10], ['minerio', 20], ['cera', 6]]) { const a = n - (f.stock[k] || 0); if (a > 0 && (k in f.stock || G.Eco.GOODS[k] || k === 'wood' || k === 'stone' || k === 'food')) poe(f, k, a, { code: 'teste', of: k === 'food' ? 'cereal' : k === 'tecido' ? PANO[f.civ] || 'la' : undefined }); } };
 sim(() => { for (const p of POVOS) { const f = G.Fac.get(sets[p].fac); G.Civ.initTech(f); for (const t in G.TECH) G.Civ.learn(f, t); farta(f); // (tools of bronze and of iron made: the metals had, as the forge's)
   for (const m of ['bronze', 'ferro']) G.Depot.make('f:' + f.id, 'ferramentas', 4, { code: 'teste', of: m }); } });
 
@@ -114,7 +116,7 @@ sim(() => { for (const p of POVOS) { const f = G.Fac.get(sets[p].fac); poe(f, 'w
 // ------------------------------ what stands, said ------------------------------
 for (const type of ['palacio', 'grande_palacio', 'temple']) for (const p in ids[type]) { const b = S.buildings.get(ids[type][p]); if (!b || b.type !== type || !b.built) { fails.push(`${type} ${p}: não está mais de pé (${b ? b.type + (b.built ? '' : ' em obra') : 'sumiu'}; ${S.history.slice(-400).filter(e => /queim|incênd|fogo|raio|derrub|ruína|palácio|salão/i.test(e.txt) && e.txt.includes(sets[p].name)).slice(-3).map(e => e.txt).join(' / ')})`); continue; }
   const pl = G.Space.planNow(b); if (!pl || !pl.ok) { fails.push(`${type} ${p}: a planta não se arma`); continue; } ids.frente[b.id] = pl.side; const m = pl.rooms.find(q => q.fn === 'trono'); if (!m && type !== 'temple') fails.push(`${type} ${p}: sem salão do trono`);
-  const f = G.Fac.get(V.facOfSet(b.set)); const O = G.Origem, arts = f.tech.known; const sem = ['ouro', 'bronze', 'ferro', 'la', 'couro', 'barro'].filter(q => !O.matOK(f.id, q, arts)); if (sem.length) fails.push(`${p}: não teve ${sem.join(', ')}`);
+  const f = G.Fac.get(V.facOfSet(b.set)); const O = G.Origem, arts = f.tech.known; const sem = ['ouro', 'bronze', 'ferro', PANO[f.civ] || 'la', 'couro', 'barro'].filter(q => !O.matOK(f.id, q, arts)); if (sem.length) fails.push(`${p}: não teve ${sem.join(', ')}`);
   const mora = [...S.villagers.values()].filter(v => v.home === b.id).length; const st = G.Court.seatOf(f); const e = b.ent && G.Space.entryFits(b, G.Interiors.shellOf(b));
   console.log(`${type} ${p} #${b.id}: ${b.w}×${b.h} em ${b.x},${b.y}, a frente ${pl.side}${type === 'palacio' ? (pl.side === FRENTE[p] ? '' : ` (pedida ${FRENTE[p]})`) : type === 'temple' || pl.side === GRANDE[p] ? '' : ` (pedida ${GRANDE[p]})`}, ${pl.rooms.length} cômodos (${[...new Set(pl.rooms.map(q => q.fn))].join(', ')}), ${mora} moram nele${st && st.id === b.id ? ' — a sede' : ''}${e ? `, a entrada ${e.ok ? 'cabe' : 'NÃO CABE'}` : ''}`); }
 if (new Set(Object.values(ids.frente)).size < 4) console.log('  (nota: nem todos os quatro lados da frente existem no palco)');
