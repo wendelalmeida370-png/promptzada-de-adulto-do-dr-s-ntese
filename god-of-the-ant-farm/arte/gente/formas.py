@@ -5,6 +5,7 @@
 #                                                         writes the forms again inside PASTA/pele-<quem>.js — run it after malha.py, every time
 # What it leaves in 'formas' (who drives them: prova/vida.js; a form is the way each point goes at its full measure):
 #   pisca [3]     the two lids shut by a third, two thirds, whole — the upper one ten millimetres down its arc, its fold unrolling; the lower one up a millimetre and toward the nose
+#   aberta        the lids where they are, off the cornea by the hair that the eye asks for
 #   olha_cima     the upper lid opened by a quarter of its way more (the eye looks up)
 #   desce         the lower lid going down with the eye (at 25 degrees down)
 #   olha_baixo    the two together at 25 degrees down (for whoever has no driver)
@@ -66,6 +67,9 @@ def palpebras(R, u, baixo=None, ang=None, lados=(1, -1)):
         o_ = np.argsort(n[8][b][:, 0]); ox = n[8][b][o_, 0]; cima = ~b; th = np.arctan2(n[..., 1], n[..., 2]); rho = np.hypot(n[..., 1], n[..., 2])
         for i in range(8, 13):
             j = min(i, 10); alvo = np.interp(n[i, :, 0], ox, th[j][b][o_]); ra = np.interp(n[i, :, 0], ox, rho[j][b][o_]); a = th[i] + u * (alvo - th[i]) if i < 11 else th[i] + u * (np.interp(n[10, :, 0], ox, th[10][b][o_]) - th[10]); k = max(u, 0.) ** 2 if i < 11 else 0.; rr = rho[i] * (1 - k) + ra * k; p = np.stack([n[i, :, 0], rr * np.sin(a), rr * np.cos(a)], 1); l = np.linalg.norm(p, axis=1); chao = cornea(o, p / l[:, None], ang) + {8: .62, 9: .30, 10: -.04}.get(i, -9.); p = p * (np.maximum(l, np.where(t > .02, np.minimum(chao, l + 2.5), l)) / l)[:, None]; n[i] = np.where(cima[:, None], p, n[i])
+        # (a lid lies on the globe: where the sculpture left its edge standing off it by a hair, it is pressed down, and what is behind it with it; at the corners it leaves it, as it must)
+        l = np.linalg.norm(n[10], axis=1); ex = l - cornea(o, n[10] / l[:, None], ang); k = np.clip(ex, 0, None) * sst(1.7, .7, ex) * (t > .02) * (t < .98)
+        for i, q_ in ((8, .25), (9, .6), (10, 1), (11, 1), (12, 1)): li_ = np.linalg.norm(n[i], axis=1); n[i] *= ((li_ - q_ * k) / li_)[:, None]
         # (the strip behind it, that at the corners comes in and shows, goes in behind the lid as the lid passes over it)
         q10 = n[10]; a10 = np.arctan2(q10[:, 1], q10[:, 2]); r10 = np.hypot(q10[:, 1], q10[:, 2]); k = sst(0, .5, u) * sst(.5, 1.5, np.linalg.norm(n[10] - n[12], axis=1) * (n[12, :, 1] < q10[:, 1]))
         for i, mm in ((11, 1.9), (12, 4.6)): p = np.stack([q10[:, 0], (r10 - .25) * np.sin(a10 + mm / r), (r10 - .25) * np.cos(a10 + mm / r)], 1); m = cima & (t > .02) & (t < .98); n[i, m] = (n[i] + (p - n[i]) * k[:, None])[m]
@@ -91,7 +95,9 @@ def desce(R, mm=DESCE):
     """The lower lid going down with the eye."""
     G, X = R.G, R.X; Y = X.copy(); w = np.array([0, .04, .10, .20, .36, .60, .85, 1, 1, 1, 1, 1, 1])[:, None]
     for sg in (1, -1):
-        _, li, _ = R.linha[sg]; A = G.aneis['olho', sg]; e = R.ao_olho(sg, X[A.ravel()]).reshape(13, 48, 3); d = np.linalg.norm(e, axis=2); n = e.copy(); n[..., 1] -= mm * w * np.sin(np.pi * li['t']) ** .9 * li['baixo']; f = w * li['baixo'] > 0; l = np.linalg.norm(n, axis=2); dd = n / l[..., None]; ce = cornea(R.ol[sg], dd, math.radians(-25)); chao = np.array([0, 0, 0, 0, 2.2, 1.9, 1.5, 1.0, .62, .30, -.04, -9, -9])[:, None] + ce; ch = np.where(np.arange(13)[:, None] >= 4, np.minimum(chao, d + 1.6), 0); n = np.where(f[..., None], dd * np.maximum(d, ch)[..., None], e); Y[A.ravel()] = X[A.ravel()] + (n - e).reshape(-1, 3) @ R.quadro[sg][1]
+        _, li, _ = R.linha[sg]; A = G.aneis['olho', sg]; e = R.ao_olho(sg, X[A.ravel()]).reshape(13, 48, 3); d = np.linalg.norm(e, axis=2); n = e.copy(); n[..., 1] -= mm * w * np.sin(np.pi * li['t']) ** .9 * li['baixo']; f = w * li['baixo'] > 0; l = np.linalg.norm(n, axis=2); dd = n / l[..., None]; ce = cornea(R.ol[sg], dd, math.radians(-25)); chao = np.array([0, 0, 0, 0, 2.2, 1.9, 1.5, 1.0, .62, .30, -.04, -9, -9])[:, None] + ce; ch = np.where(np.arange(13)[:, None] >= 4, np.minimum(chao, d + 1.6), 0); n = np.where(f[..., None], dd * np.maximum(d, ch)[..., None], e)
+        # (what is behind the edge stays under the globe, that comes forward there)
+        m = (li['baixo'] & (li['t'] > .12) & (li['t'] < .88))[None] & (np.arange(13)[:, None] > 10); fundo = np.minimum(l, ce - np.where(np.arange(13) < 12, .35, .9)[:, None]); n = np.where(m[..., None], dd * fundo[..., None], n); Y[A.ravel()] = X[A.ravel()] + (n - e).reshape(-1, 3) @ R.quadro[sg][1]
     return Y
 
 
@@ -175,7 +181,7 @@ def respira(R):
 # ------------------------------------------------------------------ the pack ------------------------------------------------------------------
 def faz(pasta, quem=tuple(QUEM), conta=print):
     for q in quem:
-        t0 = time.time(); R = Rosto(pasta, q); F = dict(pisca=[palpebras(R, u) for u in (1 / 3, 2 / 3, 1.)], olha_cima=palpebras(R, SOBE), desce=desce(R)); tab = tampa_da_iris(R); conta('%s: a íris coberta %.1f mm no repouso pede o fecho %s' % (q, COBRE, dict(zip(tab['graus'], tab['fecho']))))
+        t0 = time.time(); R = Rosto(pasta, q); F = dict(pisca=[palpebras(R, u) for u in (1 / 3, 2 / 3, 1.)], olha_cima=palpebras(R, SOBE, ang=math.radians(13)), aberta=palpebras(R, 0., 0.), desce=desce(R)); tab = tampa_da_iris(R); conta('%s: a íris coberta %.1f mm no repouso pede o fecho %s' % (q, COBRE, dict(zip(tab['graus'], tab['fecho']))))
         for i, u in enumerate(('um terço', 'dois terços', 'fechado')): conta(confere(R, u, F['pisca'][i], fim=i == 2))
         conta(confere(R, 'para cima', F['olha_cima'], math.radians(15))); u = float(np.interp(-25, tab['graus'], tab['fecho'])); F['olha_baixo'] = palpebras(R, u, 0.) + F['desce'] - R.X; conta(confere(R, '25 graus para baixo', F['olha_baixo'], math.radians(-25)))
         S = sorri(R); F['sorriso_e'], F['sorriso_d'] = [R.X + (S - R.X) * meio(R.X, sg)[:, None] for sg in (1, -1)]; F['sorriso'] = R.X + (F['sorriso_e'] - R.X) + .82 * (F['sorriso_d'] - R.X); F['olhos'] = olhos_sorriem(R); F['testa'] = testa(R); F['respira'] = respira(R); conta('  as formas em %.0f s' % (time.time() - t0)); escreve(pasta, q, R, F, tab); R.F = F
