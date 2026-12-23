@@ -249,7 +249,7 @@ def linha_do_cabelo(p, pts):
 
 def curto(C, seed=3, ralo=1.):
     """His: short, thin, combed from the crown; little comma locks laid one over the root of the next, scarce where the forehead has gained."""
-    r = np.random.default_rng(seed); n = 2000; D = nrm(np.array([[math.cos(a) * math.sqrt(1 - y * y), y, math.sin(a) * math.sqrt(1 - y * y)] for y, a in ((1 - 1.75 * (i + .5) / n, 2.399963 * i) for i in range(n))])); p = D * np.array([84, 96, 106]) + np.array([0, 26, -8]); borda = {0: 77, 12: 80, 24: 91, 36: 93, 48: 74, 58: 52, 68: 32, 76: 8, 82: -7, 86: -4, 91: 24, 108: 21, 122: -14, 138: -42, 160: -60, 180: -63}
+    r = np.random.default_rng(seed); n = 1750; D = nrm(np.array([[math.cos(a) * math.sqrt(1 - y * y), y, math.sin(a) * math.sqrt(1 - y * y)] for y, a in ((1 - 1.75 * (i + .5) / n, 2.399963 * i) for i in range(n))])); p = D * np.array([84, 96, 106]) + np.array([0, 26, -8]); borda = {0: 77, 12: 80, 24: 91, 36: 93, 48: 74, 58: 52, 68: 32, 76: 8, 82: -7, 86: -4, 91: 24, 108: 21, 122: -14, 138: -42, 160: -60, 180: -63}
     redemoinho = np.array([-9., 104, -58])
     with SemOrelha(C):
         p, nn = C.pousa(p + r.normal(0, 1.6, p.shape), 8); h = linha_do_cabelo(p, borda) + ruido(p, 26, 5) * 2.5; ok = h > -1; p, nn, h = p[ok], nn[ok], h[ok]
@@ -259,8 +259,8 @@ def curto(C, seed=3, ralo=1.):
         def rumo(q, n, t):
             d = nrm(q - redemoinho); lado = np.clip((78 - q[:, 1]) / 50, 0, 1) * np.clip((q[:, 2] + 45) / 50, 0, 1); d = d + np.stack([0 * lado, -.35 * lado, .75 * lado], 1) + np.array([0, -.9, 0]) * atras[:, None] * .8; d = nrm(d - n * (d * n).sum(1, keepdims=True)); w = np.cross(n, d); a = curva * (.25 + 1.1 * t); return d * np.cos(a)[:, None] + w * np.sin(a)[:, None]
         Q, N = anda(C, p, rumo, L, 11)
-    t = np.linspace(0, 1, 11); larg = np.interp(t, [0, .18, .5, .8, 1], [2.2, 4.0, 5.0, 3.4, .7]); alt = np.interp(t, [0, .3, .7, 1], [.9, 1.8, 1.9, .7]); sobe = np.interp(t, [0, .5, 1], [-.2, .9, 1.5]); ms = []
-    for i in range(m): g = (1 - .38 * topo[i]) * r.uniform(.85, 1.15) * ralo; ms.append(dict(p=Q[:, i] + N[:, i] * (sobe * g * r.uniform(.75, 1.3))[:, None], n=N[:, i], r=larg * g, h=alt * g, sulcos=3, fundo=.6, fase=r.random(), k=.9))
+    t = np.linspace(0, 1, 11); larg = np.interp(t, [0, .18, .5, .8, 1], [2.0, 3.7, 4.5, 3.0, .6]); alt = np.interp(t, [0, .3, .7, 1], [1.0, 2.2, 2.5, .8]); sobe = np.interp(t, [0, .5, 1], [-.5, .8, 1.7]); ms = []
+    for i in range(m): g = (1 - .38 * topo[i]) * r.uniform(.85, 1.15) * ralo; ms.append(dict(p=Q[:, i] + N[:, i] * (sobe * g * r.uniform(.4, 2.0))[:, None], n=N[:, i], r=larg * g, h=alt * g, sulcos=3, fundo=.75, fase=r.random(), k=.45))
     return ms
 
 
@@ -352,7 +352,7 @@ def faz(nome, passo=.62, teto=390000, cabelo=True):
     C = Cabeca(pessoa(nome))
     if cabelo: veste(C, nome)
     M = C.malha(passo); v, f, m = inteiras(M['v'], M['f'], M['m']); p = (v - [0, OLHOS_Y, 0]) * 1000 / C.e; X = np.abs(p[:, 0]); y, z = p[:, 1], p[:, 2]
-    solta = np.where(m == PANO, .7, np.where(m == CABELO, .55 if nome == 'um' else .65, np.where(y < -122, .95, np.where(z > 20, .8, .9)))); solta[(z > 60) & (y > -62) & (y < -34) & (X < 26) | (z > 60) & (y > -90) & (y < -60) & (X < 36)] = .55; solta[(z > 48) & (y > -16) & (y < 24) & (X > 12) & (X < 52)] = .3
+    solta = np.where(m == PANO, .7, np.where(m == CABELO, .55 if nome == 'um' else .65, np.where(y < -122, .95, np.where(z > 20, .85, .95)))); solta[(z > 60) & (y > -62) & (y < -34) & (X < 26) | (z > 60) & (y > -90) & (y < -60) & (X < 36)] = .55; solta[(z > 48) & (y > -16) & (y < 24) & (X > 12) & (X < 52)] = .18
     v, f = leve(v, f, teto, solta); q = (v - [0, OLHOS_Y, 0]) * 1000 / C.e
     _, n = C.pousa(q, 0); d, m = C.campo(q); return dict(v=v.astype(F32), f=f.astype(np.int32), n=n.astype(F32), c=CORES[m].astype(F32))
 
