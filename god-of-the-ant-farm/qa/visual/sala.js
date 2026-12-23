@@ -1,7 +1,7 @@
 // sala: as salas nobres (js/sala3d.js — o kit K e a vida de um interior aberto) provadas em Node, sem placa: as receitas de um povo sobre o
 // salão de palácios de verdade, nos quatro lados em que um palácio olha a rua, com um pacote de prova feito aqui (as faixas, os ladrilhos, os
 // murais e os modelos com os nomes e as medidas de js/nobre-<povo>.js, em caixas) — e, se o pacote do povo existe, com ele.
-//   node qa/visual/sala.js            (< 1 min)      env: ONLY=v1,v4  WORLD=mega  ID=29159  POVO=grego  PACOTE=PASTA (um pacote fora de js/)
+//   node qa/visual/sala.js            (< 1 min)      env: ONLY=v1,v4  WORLD=mega (ou um PALCO.json)  ID=29159  POVO=grego  PACOTE=PASTA (um pacote fora de js/)
 //   v1 nada dentro de uma abertura; v2 nada da casca à vista (os cantos, as emendas, o encontro com o teto e o chão); v3 a figura na sua
 //   medida (±15 %, sem esticar); v4 nada além das folgas da lei 1 onde um corpo anda; v5 os triângulos, as chamadas e a fatia no orçamento;
 //   v6 a vida: a troca num quadro só, as peças que a receita desenha fora da mobília, tudo devolvido; v7 a sala sem receita como antes; a
@@ -34,7 +34,7 @@ const MATS = new Map(); N.mat = (p, s, o) => { const k = s + JSON.stringify(o); 
 const MOD = Object.assign({}, G.modErr);
 
 // ------------------------------ the rooms ------------------------------
-M.pronto(WORLD); const S0 = G.S, b = S0.buildings.get(ID); if (!b || Sa.povoDe(b) !== POVO) { console.log(`FALHOU | sala | o prédio ${ID} do mundo ${WORLD} não é do povo ${POVO}`); process.exit(1); }
+if (/\.json$/.test(WORLD)) M.abrir(JSON.parse(require('fs').readFileSync(WORLD, 'utf8'))); else M.pronto(WORLD); const S0 = G.S, b = S0.buildings.get(ID); if (!b || Sa.povoDe(b) !== POVO) { console.log(`FALHOU | sala | o prédio ${ID} do mundo ${WORLD} não é do povo ${POVO}`); process.exit(1); }
 const vira = (q, lado) => { if (q.ip.s === lado) return true; G.inSim++; try { const r = G.Interiors.renovate(q, { side: lado }); if (!r.ok) console.log(`  (${q.type}#${q.id}: a frente não vai para ${lado} — ${r.why})`); return r.ok; } finally { G.inSim--; } };
 // (this palace turned to every side its lot lets it; a side it cannot look to, another people's palace that does — the same hall, the recipe on it)
 const salas = [], casas = [b, ...[...S0.buildings.values()].filter(q => q.built && q !== b && /^(palacio|grande_palacio)$/.test(q.type) && Sp.planNow(q).levels[0].h > 6)];
