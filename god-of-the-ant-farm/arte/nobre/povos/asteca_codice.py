@@ -151,7 +151,7 @@ def codice(P=None):
     # the river before everything
     nascente(T, 3.75, .60); agua(T); [peixe(T.em(x, y, k, g, v), c, d, .034, j) for x, y, k, g, v, c, d, j in ((.62, .27, .36, .05, 1, OCRE, VERM, 0), (1.62, .24, .30, -.05, 1, TURQ2, OCRE, 1), (2.48, .30, .34, .04, 1, VERM2, OCRE2, 0), (4.72, .26, .36, .0, 0, CREME, VERM, 1), (5.52, .31, .28, .06, 0, OCRE, TURQ, 0), (6.72, .25, .34, -.04, 0, VERM2, CREME, 0))]; tartaruga(T.em(3.30, .275, .40, .05, True), .030); tartaruga(T.em(6.10, .27, .36, -.05), .032); [concha(T.em(x, .17, .055, g), 1, .010, .13) for x, g in ((1.12, .5), (2.02, -.6), (3.86, .3), (5.05, -.4), (.16, .2))]; juncos(T.em(3.02, .36, .50), 4, 9, .014)
     moldura(T)
-    F = T.folha(vario=.12, mao=.0006, corte=.0011); F.z *= .55; tempo(F, .30, .07, .10, '#cda66c', .42, .20); a = F.assa(raios=(.004, .012, .035))
+    F = T.folha(vario=.12, mao=.0006, corte=.0011); F.z *= .55; tempo(F, .30, .035, .10, '#cda66c', .42, .20); a = F.assa(raios=(.004, .012, .035))
     if P: P.mural('codice', 'codice', (0, 0, 1, 1), (W_, H_)); P.trim('codice', 'codice', (0, 1), H_, W_)
     return a
 

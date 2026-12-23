@@ -47,7 +47,7 @@ def escudo(L, tipo=0, ln=.05):
     for i in range(9): x = -.86 + i * .215; y = -(max(.02, 1 - x * x)) ** .5 * .94; pena(L, (x, y + .06), -pi / 2 + x * .10, .62 + .06 * (i % 2), .20, ((PLUMA, PLUMA2), (OCRE, CREME), (VERM2, CREME), (TURQ, CREME))[tipo % 4][i % 2], -.004, 0, (ln * .7, TINTA), CREME if tipo % 2 == 0 else VERM, None)
     c = ((OCRE, VERM), (CREME, TURQ), (TURQ, OCRE), (VERM, CREME))[tipo % 4]; L.forma(bola(0, 0, 1, n=48), c[1], .006, .010, .10, linha=l); f = bola(0, 0, .84, n=44); L.forma(f, c[0], .012, .010, .16, linha=(ln * .8, TINTA))
     with L.dentro(f):
-        if tipo % 4 == 0: [L.forma(une(*[caixa(-1 + q * .22, y + q * .13, 1 - q * .22 * 0 - (0 if 1 else 0), y + (q + 1) * .13) for q in range(3)]), VERM, .018, .004, .03, linha=(ln * .7, TINTA)) for y in (-.62, .12)]
+        if tipo % 4 == 0: [L.forma(une(caixa(-1, y, 1, y + .16), caixa(-.46, y + .14, .46, y + .29), caixa(-.20, y + .27, .20, y + .42)), VERM, .018, .004, .03, linha=(ln * .7, TINTA)) for y in (-.62, .12)]
         elif tipo % 4 == 1: [L.forma(cv(mo.poe([(.10, -.16), (.70, -.26), (.92, 0), (.70, .26), (.10, .16)], 0, 0, a), 5), (VERM, OCRE)[k % 2], .016, .010, .08, linha=(ln * .7, TINTA)) for k, a in enumerate(np.arange(4) * pi / 2 + pi / 4)]; joia(L, 0, 0, .24, .024, (TURQ, CREME, VERM), w=ln * .7)
         elif tipo % 4 == 2: [L.forma(cv([(-1, y), (-.4, y + .20), (.3, y + .02), (1, y + .20), (1, y + .46), (.3, y + .28), (-.4, y + .46), (-1, y + .26)], 6), CREME, .016, .008, .05, linha=(ln * .7, TINTA)) for y in (-.72, -.12, .48)]
         else: [L.forma(bola(x, y, .19), OCRE, .018, .014, .10, linha=(ln * .7, TINTA)) for x, y in ((0, .02), (-.46, .30), (.46, .30), (-.40, -.40), (.40, -.40), (0, .60), (0, -.66))]
@@ -130,7 +130,7 @@ def tronco(L, traje, cor, cor2, ln=LN):
         with L.dentro(f): [pena(L, (x + (.018 if j % 2 else 0), .83 - j * .068), -pi / 2, .110, .042, (cor, cor2)[j % 2], .018 + .0003 * (8 - j), 0, (ln * .65, TINTA), CREME if j % 2 else OCRE2, None) for j in range(6, -1, -1) for x in np.arange(-.16, .17, .036)]
         ponta(CREME, VERM)
     elif traje == 'manto':                                             # (a long tunic, and the lord's mantle knotted on the shoulder)
-        L.forma(T0, CREME, .012, .016, .05, linha=l); f = cv([(-.115, .805), (.0, .800), (.085, .800), (.070, .70), (.035, .55), (.030, .36), (.020, .20), (-.20, .175), (-.215, .36), (-.165, .60), (-.150, .74)], 8); L.forma(cv([(-.10, .55), (.10, .55), (.125, .30), (-.10, .28)], 5), CREME, .012, .014, .05, linha=l); ponta(VERM, OCRE); L.forma(f, cor, .028, .022, .07, linha=l)
+        L.forma(T0, CREME, .012, .016, .05, linha=l); f = cv([(-.115, .805), (.0, .800), (.085, .800), (.070, .70), (.035, .55), (.030, .36), (.020, .20), (-.20, .175), (-.215, .36), (-.165, .60), (-.150, .74)], 8); L.forma(cv([(-.10, .55), (.10, .55), (.125, .30), (-.10, .28)], 5), CREME, .012, .014, .05, linha=l); ponta(VERM, OCRE); L.forma(f, cor, .028, .016, .024, linha=l)
         with L.dentro(f):
             [joia(L, x + (.05 if j % 2 else 0), .72 - j * .095, .027, .036, (cor2, CREME, VERM), w=ln * .6) for j in range(6) for x in (-.19, -.09, .01)]; e = ab([(.085, .800), (.070, .70), (.035, .55), (.030, .36), (.020, .20), (-.20, .175)], 10); L.linha(e, .040, VERM); L.linha(e, .012, OCRE2)
         [L.linha(ab([(-.10 + d, .70), (-.13 + d, .48), (-.14 + d, .22)]), ln * .6, mix(cor, TINTA, .5), .7) for d in (0, .07)]; L.forma(cv([(-.02, .80), (.02, .845), (.055, .81), (.02, .775)], 6), cor, .044, .012, .02, linha=l); L.forma(cv([(.02, .80), (.075, .765), (.055, .72), (.02, .77)], 5), cor, .042, .008, .02, linha=l)
@@ -138,7 +138,7 @@ def tronco(L, traje, cor, cor2, ln=LN):
         f = cv([(-.110, .800), (-.02, .818), (.080, .795), (.122, .72), (.106, .60), (.135, .26), (-.150, .24), (-.115, .60), (-.138, .72)], 7); L.forma(f, '#2b2526', .016, .020, .06, linha=l)
         with L.dentro(f): [L.linha(ab([(x, .80), (x * 1.1, .5), (x * 1.35, .2)]), ln * .6, '#574b48', .6) for x in (-.08, -.03, .02, .07)]; [L.forma(caixa(-.2, y, .2, y + h), c, .024, .005, .01, linha=(ln * .7, TINTA)) for y, h, c in ((.275, .045, VERM), (.335, .018, OCRE))]; [L.mancha(bola(x, .298, .011), CREME) for x in np.arange(-.14, .15, .036)]
     elif traje == 'huipil':                                            # (the lady's long blouse over her skirt)
-        L.forma(cv([(-.095, .50), (.095, .50), (.118, .062), (-.130, .062)], 4), cor2, .008, .016, .05, linha=l); [L.forma(caixa(-.125, y, .116, y + .026), c, .014, .005, .01, linha=(ln * .7, TINTA)) for y, c in ((.085, CREME), (.125, VERM), (.20, CREME))]; f = cv([(-.105, .800), (.0, .815), (.080, .795), (.125, .70), (.120, .55), (.125, .34), (-.135, .34), (-.130, .55), (-.140, .70)], 7); L.forma(f, cor, .016, .020, .06, linha=l)
+        L.forma(cv([(-.095, .50), (.095, .50), (.118, .062), (-.130, .062)], 4), cor2, .008, .012, .020, linha=l); [L.forma(caixa(-.125, y, .116, y + .026), c, .014, .005, .01, linha=(ln * .7, TINTA)) for y, c in ((.085, CREME), (.125, VERM), (.20, CREME))]; f = cv([(-.105, .800), (.0, .815), (.080, .795), (.125, .70), (.120, .55), (.125, .34), (-.135, .34), (-.130, .55), (-.140, .70)], 7); L.forma(f, cor, .016, .020, .06, linha=l)
         with L.dentro(f): L.forma(caixa(-.05, .58, .05, .66), VERM, .024, .005, .01, linha=(ln * .7, TINTA)); [L.forma(caixa(-.2, y, .2, y + h), c, .024, .004, .01, linha=(ln * .7, TINTA)) for y, h, c in ((.355, .036, VERM), (.405, .016, TURQ))]; [L.mancha(bola(x, .373, .009), OCRE2) for x in np.arange(-.12, .13, .032)]; [L.linha([(x, .345), (x, .70)], ln * .5, mix(cor, TINTA, .35), .6) for x in (-.085, .085)]
     # the collar
     if traje != 'sacerdote':
@@ -166,7 +166,7 @@ def antes(f): f.antes = True; return f
 def pega(x, y, d=0): return lambda G, a: x(G.em(0, 0, 1, y), *([] if not d else d))
 
 
-H_M, CHAO = 1.0, os.environ.get('CHAO', '#8a2a20')
+H_M, CHAO = 1.0, os.environ.get('CHAO', '#1f4c5e')
 def marcha(P=None):
     """The march to the throne: twelve who walk, no two alike, each with his own dress, arms and voice; between them the smoke, the flowers, the butterflies that are the dead who fought. 6.4 m, closed on itself, no one over its ends."""
     T = Tela(L_MARCHA, H_M, 2048, 512, CHAO, 2, True, False, 31); T.pena = .22; R(T, 0, .045, REB, .030, .010, .02, linha=(.006, TINTA)); R(T, .045, .070, OCRE, .022, .004, .01, linha=(.005, TINTA)); R(T, .070, .082, '#54160f', .008); R(T, .955, 1.0, REB, .030, .010, .02, linha=(.006, TINTA)); R(T, .940, .955, TURQ, .022, .004, .008, linha=(.005, TINTA)); y0 = .092; E = lambda x, k=.685: T.em(x, y0, k); u = L_MARCHA / 12; X = lambda i: (i + .5) * u - .05
@@ -176,26 +176,26 @@ def marcha(P=None):
     def concha_(G, a): b = G.em(.035, .035, .30, .25); b.z0 = .01; buzio(b, LN / .30)
     anda(E(X(0)), 'plumas', VERM2, OCRE, PELE, az, 'coluna', ((.215, .80), (.165, .825)), (-1, -1), frente=concha_, perneira=(TURQ, (OCRE, CREME)))
     voluta(T.em(X(0) + .30, .74, .9), ab([(0, 0), (.03, .05), (.02, .10)]), .05, CREME, 1.3, .035, -1, .010, .007, TURQ)
-    anda(E(X(1)), 'aguia', CREME, VERM, PELE, am, 'aguia', ((.285, .60), (.17, .66)), (-1, 1), meio=lambda G, a: escudo(G.em(.02, .0, .155), 0, LN / .155), frente=pega(espada, -.18), fala=CREME)
+    anda(E(X(1)), 'aguia', CREME, VERM, PELE, am, 'aguia', ((.285, .60), (.17, .66)), (-1, 1), meio=lambda G, a: escudo(G.em(.02, .0, .155), 0, LN / .155), frente=pega(espada, -.18))
     anda(E(X(2)), 'onca', TURQ, CREME, PELE, ver, 'onca', ((.27, .74), (.03, .50)), (-1, 1), meio=pega(espada, -.42), frente=esc(1), fala=OCRE2, joelho=.03)
-    anda(E(X(3)), 'acolchoado', CREME, TURQ, PELE, preto, 'leque', ((.26, .62), (.10, .555)), (-1, 1), meio=lambda G, a: lanca(G, .53), frente=esc(2), costas=0, perneira=(VERM, (PLUMA2, CREME)))
+    anda(E(X(3)), 'acolchoado', CREME, TURQ, PELE, preto, 'leque', ((.26, .62), (.10, .555)), (-1, 1), meio=lambda G, a: lanca(G, .53), frente=esc(2), costas=0, fala=CREME, perneira=(VERM, (PLUMA2, CREME)))
     def fumo(G, a):
         G.linha([(-.10, -.012), (.12, .022)], .026, TINTA); G.linha([(-.10, -.012), (.12, .022)], .015, BARRO); G.forma(cv([(.09, .05), (.10, -.01), (.14, -.03), (.19, -.01), (.205, .05)], 6), BARRO, .02, .012, .03, linha=(LN, TINTA)); G.mancha(bola(.148, .050, .040, .012), '#f0a24a')
         for P_, w_, s, c in (([(.14, .07), (.12, .14), (.17, .20)], .044, 1, '#d9cdb8'), ([(.16, .07), (.21, .12), (.20, .19), (.25, .25)], .040, -1, '#b9ad9c')): voluta(G, ab(P_), w_, c, 1.3, .034, s, .012, LN * .85, '#8a7f72')
     def bolsa(G, a): G.linha([(0, .0), (0, -.07)], .014, OCRE); G.forma(cv([(-.05, -.06), (.05, -.06), (.066, -.18), (-.066, -.18)], 4), CREME, .02, .012, .03, linha=(LN, TINTA)); joia(G, 0, -.125, .028, .028, (VERM, OCRE, CREME), w=LN * .6); [G.linha([(x, -.18), (x, -.215)], .010, VERM2) for x in (-.05, -.025, 0, .025, .05)]
-    anda(E(X(4)), 'sacerdote', pele='#4a3a38', cocar='cauda', maos=((.27, .64), (.06, .50)), dobra=(-1, 1), meio=fumo, frente=bolsa, perneira=None)
-    anda(E(X(5)), 'acolchoado', OCRE, VERM, PELE, am, 'simples', ((.27, .60), (.135, .70)), (-1, 1), meio=lambda G, a: escudo(G.em(.01, .0, .150), 3, LN / .150), frente=pega(dardos, -.10), costas=1, fala=CREME, perneira=(VERM, (OCRE2, CREME)))
+    anda(E(X(4)), 'sacerdote', pint=[(.26, 1., '#2f2422')], cocar='cauda', maos=((.27, .64), (.06, .50)), dobra=(-1, 1), meio=fumo, frente=bolsa, perneira=None)
+    anda(E(X(5)), 'acolchoado', OCRE, VERM, PELE, am, 'simples', ((.27, .60), (.135, .70)), (-1, 1), meio=lambda G, a: escudo(G.em(.01, .0, .150), 3, LN / .150), frente=pega(dardos, -.10), costas=1, perneira=(VERM, (OCRE2, CREME)))
     def ramo(G, a): G.linha(ab([(0, -.05), (.01, .05), (.03, .10)]), .016, PLUMA3, .4); [flor(G.em(x, y, .062, g_), 1, c, c2, CREME, .02, LN * .8 / .062) for x, y, g_, c, c2 in ((-.01, .10, .5, VERM2, OCRE2), (.085, .085, -.7, CREME, VERM), (.04, .125, -.1, ROSA, OCRE2))]
     def abano(G, a): leque(G.em(.0, .10), .55, pi - .55, .03, .16, 9, (TURQ, OCRE), CREME, .046, .02, LN * .8, None, 1.1); G.forma(mo.fita([(0, -.12), (0, .10)], .018), '#b8794a', .024, .006, .01, linha=(LN * .8, TINTA)); joia(G, 0, .11, .034, .03, (VERM, CREME, OCRE), True, 1., LN * .7)
     anda(E(X(6)), 'manto', TURQ, OCRE, PELE, None, 'cauda', ((.255, .72), (.175, .58)), (-1, -1), meio=ramo, frente=abano, fala=CREME, perneira=(OCRE, (PLUMA2, CREME)))
-    d = E(X(7) - .02); tambor(d.em(.255, 0, .98)); anda(d, 'plumas', TURQ, PLUMA2, PELE, ver, 'leque', ((.30, .60), (.235, .535)), (1, 1), perneira=(OCRE, (VERM2, OCRE)), passo=.7)
-    anda(E(X(8) + .03), 'acolchoado', VERM2, CREME, PELE, az, 'coluna', ((.27, .66), (.02, .52)), (-1, 1), meio=pega(espada, -.25), frente=esc(0), costas=2, perneira=(TURQ, (CREME, OCRE)))
+    d = E(X(7) - .02); tambor(d.em(.255, 0, .98)); anda(d, 'plumas', TURQ, PLUMA2, PELE, ver, 'leque', ((.31, .665), (.235, .535)), (-1, 1), perneira=(OCRE, (VERM2, OCRE)), passo=.7)
+    anda(E(X(8) + .03), 'acolchoado', VERM2, CREME, PELE, az, 'coluna', ((.27, .66), (.02, .52)), (-1, 1), meio=pega(espada, -.25), frente=esc(0), costas=2, fala=OCRE2, perneira=(TURQ, (CREME, OCRE)))
     def cesta(G, a):
         [G.forma(cv(mo.poe([(-.022, 0), (-.030, .06), (0, .13), (.030, .06), (.022, 0)], x, .015, -x * 4), 5), OCRE if i % 2 else OCRE2, .018, .010, .02, linha=(LN * .8, TINTA)) for i, x in enumerate((-.06, -.02, .02, .06))]; [folha(G, (x, .02), pi / 2 - x * 14, .11, .035, PLUMA2, .016, -x * 6, LN * .7) for x in (-.085, .085)]; G.forma(cv([(-.115, .03), (.115, .03), (.080, -.055), (-.080, -.055)], 5), BARRO, .026, .014, .04, linha=(LN, TINTA)); G.linha([(-.10, .0), (.10, .0)], .014, CREME); G.linha([(-.09, -.025), (.09, -.025)], .008, VERM)
     anda(E(X(9), .665), 'huipil', CREME, TURQ, '#b06c46', [(.14, .30, '#c98a5a')], 'flores', ((.235, .64), (.215, .625)), (-1, -1), meio=cesta, mulher=True, perneira=None)
-    anda(E(X(10)), 'aguia', TURQ, CREME, PELE, preto, 'aguia', ((.27, .66), (.04, .52)), (-1, 1), meio=lambda G, a: lanca(G, .50, cor=VERM2), frente=esc(3), fala=OCRE2)
+    anda(E(X(10)), 'aguia', TURQ, CREME, PELE, preto, 'aguia', ((.27, .66), (.04, .52)), (-1, 1), meio=lambda G, a: lanca(G, .50, cor=VERM2), frente=esc(3))
     anda(E(X(11)), 'onca', VERM, OCRE, PELE, am, 'onca', ((.275, .60), (.16, .70)), (-1, 1), meio=lambda G, a: escudo(G.em(.01, .0, .155), 1, LN / .155), frente=pega(dardos, -.05), costas=1)
-    F = T.folha(vario=.10, corte=.0016, mao=.0005); tempo(F, .15, .10, .06, '#c9a878', .5, .24); a = F.assa(raios=(.003, .010, .028))
+    F = T.folha(vario=.10, corte=.0016, mao=.0005); tempo(F, .15, .035, .06, '#a8926c', .5, .20); a = F.assa(raios=(.003, .010, .028))
     if P: P.trim('marcha', 'marcha', (0, 1), H_M, L_MARCHA)
     return a
 

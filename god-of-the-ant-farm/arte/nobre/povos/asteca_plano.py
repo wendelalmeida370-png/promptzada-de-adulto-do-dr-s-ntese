@@ -122,7 +122,7 @@ def cabeca_serpente(L, z=.016, cor=TURQ, penas=(PLUMA, PLUMA2), ln=.016, lingua=
 
 
 def _so(T, *q): return T.folha(**dict(dict(vario=.10, mao=.0005, corte=.0014), **(q[0] if q else {})))
-def pronto(T, trincas=.12, gasto=.10, sujo=.08, poeira=.5, quina=.22, **k): return tempo(_so(T, k), trincas, gasto, sujo, '#c9ae80', poeira, quina)
+def pronto(T, trincas=.12, gasto=.035, sujo=.08, poeira=.5, quina=.17, **k): return tempo(_so(T, k), trincas, gasto, sujo, '#b59a6c', poeira, quina)
 
 
 # ------------------------------ the strips ------------------------------
@@ -140,7 +140,7 @@ def serpentes(ppm):
     """The cornice: serpents that swim one behind the other, no two of a colour, in the red of the wall."""
     h = .36; T = _tira(h, L_BAIXO, ppm, 12, '#7d2119'); T.pena = .2; R(T, 0, .030, REB, .020, .006, .012, linha=(.004, TINTA)); R(T, .325, h, REB, .020, .006, .012, linha=(.004, TINTA)); R(T, .030, .040, TURQ, .010); R(T, .315, .325, TURQ, .010); u = L_BAIXO / 3
     for i, (c, c2, ve, pn) in enumerate(((TURQ, TURQ2, (OCRE, VERM), (PLUMA, PLUMA2)), (OCRE, OCRE2, (CREME, VERM), (VERM2, OCRE)), (AZUL2, '#a9c6d6', (CREME, OCRE), (PLUMA, TURQ)))):
-        x = np.linspace(0, 1, 160); X = i * u + .16 + x * (u - .46); Y = .172 + .070 * np.sin(x * 2 * pi * 2.5 + .6) * np.clip(x * 6, .2, 1) * np.clip((1 - x) * 5, 0, 1) + .012 * x; serpente(T, np.stack([X, Y], 1), .044, 1, .006, c, c2, ve, pn, CREME, 1.55, .62, .0055, kc=3.7)
+        x = np.linspace(0, 1, 160); X = i * u + .10 + x * (u - .31); Y = .168 + .058 * np.sin(x * 2 * pi * 3.5 + .6) * np.clip(x * 6, .2, 1) * np.clip((1 - x) * 5, 0, 1) + .012 * x; serpente(T, np.stack([X, Y], 1), .050, 1, .006, c, c2, ve, pn, CREME, 1.55, .62, .0055, kc=3.3)
     return pronto(T, corte=.0018)
 
 
@@ -187,7 +187,7 @@ def viga(ppm):
     for i in range(n):
         x = (i + .5) * u; T.forma(cv([(x - .105, .20), (x - .05, .262), (x + .05, .262), (x + .105, .20), (x + .05, .138), (x - .05, .138)], 7), CREME, .006, .008, .03, linha=(.006, TINTA)); T.forma(bola(x, .20, .046), VERM, .012, .008, .04, linha=(.005, TINTA)); T.mancha(bola(x, .20, .018), TINTA); T.forma(mo.fita(ab([(x - .125, .212), (x - .06, .285), (x + .06, .285), (x + .125, .212)]), [.012, .026, .012]), '#b9804e', .014, .006, .012, linha=(.004, '#3a1f12'))
         X = i * u; [T.forma(cv(mo.poe([(-.080, -.035), (-.03, -.052), (.05, .012), (.080, .035), (.03, .052), (-.05, -.012)], X + d, .20), 6), ('#b9804e', OCRE2)[k % 2], .008 + .003 * (k % 2), .009, .024, linha=(.005, '#3a1f12')) for k, d in enumerate((-.112, -.056, 0, .056, .112))]
-    F = _so(T, dict(corte=.0018, vario=.14)); c = np.abs(F.c - lin(hexa('#a56a3c'))).max(-1) < .10; madeira(F, borra(c.astype(np.float32), 1.), '#a86d40'); return tempo(F, 0, .16, .05, '#a9774a', .5, .34)
+    F = _so(T, dict(corte=.0018, vario=.14)); c = np.abs(F.c - lin(hexa('#a56a3c'))).max(-1) < .10; madeira(F, borra(c.astype(np.float32), 1.), '#a86d40'); return tempo(F, 0, .04, .05, '#a9774a', .5, .28)
 
 
 def batente(ppm):
@@ -216,7 +216,7 @@ def borda_piso(ppm):
     """The border of the floor, painted and burnished with it: a stem of flowers and shells in turn between lines of black and ochre."""
     h = .40; T = _tira(h, L_BAIXO, ppm, 18, '#7a221b'); T.pena = .15; R(T, 0, .4, None, 0); T.mancha(caixa(-1, 0, 7, .4), '#2b1f1c'); T.mancha(caixa(-1, .022, 7, .378), OCRE); T.mancha(caixa(-1, .040, 7, .360), '#2b1f1c'); T.mancha(caixa(-1, .048, 7, .352), '#ead9b2'); n = 6; u = L_BAIXO / n; x = np.linspace(-1, L_BAIXO + 1, 900); T.linha(np.stack([x, .20 + .070 * np.sin(2 * pi * x / u)], 1), .013, PLUMA3)
     for i in range(n):
-        x = i * u; L = T.em(x + u * .25, .195, .135, pi * .98); L.z0 = -.005; flor(L, 1, (VERM, TURQ, VERM2)[i % 3], OCRE2, z=.001, linha=.055); L = T.em(x + u * .75, .20, .135, -.02); L.z0 = -.005; (concha(L, 1, .001, .055) if i % 2 else flor(L, 1, (TURQ, OCRE, VERM)[i // 2], CREME, z=.001, linha=.055))
+        x = i * u; L = T.em(x + u * .25, .195, .122, pi * .98); L.z0 = -.005; flor(L, 1, (VERM, TURQ, VERM2)[i % 3], OCRE2, z=.001, linha=.055); L = T.em(x + u * .75, .20, .122, -.02); L.z0 = -.005; (concha(L, 1, .001, .055) if i % 2 else flor(L, 1, (TURQ, OCRE, VERM)[i // 2], CREME, z=.001, linha=.055))
         for a, y, g in ((.02, .20, 1.0), (.48, .20, -1.0), (.55, .16, -2.2), (.95, .24, 2.2)): p = np.array([x + a * u, .20 + .070 * sin(2 * pi * a)]); q = p + np.array([cos(g), sin(g)]) * .085; T.forma(mo.fita(ab([p, (p + q) / 2 + [.012, 0], q]), lambda t: .044 * sin(pi * min(1, .06 + t * .94)) + .002, (0, 0)), PLUMA2, .001, .0008, .01, linha=(.005, TINTA))
     F = pronto(T, .2, .10, .06, .15, .05, corte=.0006, mao=.0002); F.z *= .35; F.r = F.r * .4 + .10; return F
 
@@ -233,9 +233,13 @@ def empilha(nomes, H, L, set_, P):
     return [np.concatenate(o, 0) for o in out]
 
 
-FAZ = dict(baixas=baixas, altas=altas)
+def _de(modulo, nome): return lambda P: getattr(__import__(modulo), nome)(P)   # (the great pictures have files of their own: asteca_codice, asteca_gente, asteca_salas)
+
+
+FAZ = dict(codice=_de('asteca_codice', 'codice'), marcha=_de('asteca_gente', 'marcha'), baixas=baixas, altas=altas, penacho=_de('asteca_salas', 'penacho'), sol=_de('asteca_salas', 'sol'), reboco_polido=_de('asteca_salas', 'reboco_polido'), reboco_branco=_de('asteca_salas', 'reboco_branco'), tabuas=_de('asteca_salas', 'tabuas'), esteira=_de('asteca_salas', 'esteira'))
 w = lambda q, *f: ('webp', q, *f)
-GUARDA = dict(baixas=dict(a=w(70), n=w(44), o=w(30)), altas=dict(a=w(70), n=w(44), o=w(30)))
+GUARDA = dict(codice=dict(a=w(76), n=w(42), o=w(28), heroi=1), marcha=dict(a=w(74), n=w(44), o=w(28)), baixas=dict(a=w(68), n=w(42), o=w(28)), altas=dict(a=w(68), n=w(42), o=w(28)), penacho=dict(a=w(68), n=w(40), o=w(26)), sol=dict(a=w(74), n=w(44), o=w(28), heroi=1),
+              reboco_polido=dict(a=w(60), n=w(40), o=w(40), set='reboco-polido'), reboco_branco=dict(a=w(60), n=w(40), o=w(40), set='reboco-branco'), tabuas=dict(a=w(56), n=w(34), o=w(24)), esteira=dict(a=w(50), n=w(36), o=w(22)))
 
 
 if __name__ == '__main__':
