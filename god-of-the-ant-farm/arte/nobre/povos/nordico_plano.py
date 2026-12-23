@@ -91,7 +91,7 @@ def veste(F, T, cores, base, contorno=.70, linha=.0022):
     """Lays a weave on the sheet: each ribbon in its colour (by the beginning of its name), a line cut along both its edges, the dark where one dives."""
     d = T.cheio > .5; F.z = np.where(d, base + T.z, F.z); roda = np.clip(borra(T.cheio, .003 * F.px, F.em_x, F.em_y) * 2, 0, 1) * (1 - T.cheio); F.c *= (1 - roda * .5)[..., None]
     for n, cor in cores.items(): tinge(F, T.m(n), cor, .93, .56)
-    W = T.larg(); q = T.grava(contorno, linha) * (W > .0075); risca(F, q, .0020, .8); F.c *= (1 - T.junta(.004) * .62)[..., None]; F.c *= (1 - np.clip(np.abs(T.t) - .86, 0, 1) * 3.0 * T.cheio)[..., None]; return F
+    W = T.larg(); q = T.sulco(contorno, linha) * (W > .0075); risca(F, q, .0020, .8); F.c *= (1 - T.junta(.004) * .62)[..., None]; F.c *= (1 - np.clip(np.abs(T.t) - .86, 0, 1) * 3.0 * T.cheio)[..., None]; return F
 
 
 def moldes(F, h, a=.034, cor=MEL, sai=.018):
@@ -131,7 +131,7 @@ def frechal(ppm):
         for i in range(n): e = s * (1 if i % 2 == 0 else -1); p += [(i * U, c - e * A * .02), (i * U + U * .20, c + e * A * .66), (i * U + U * .5, c + e * A), (i * U + U * .80, c + e * A * .66)]
         T.fio('fita%d' % (s > 0), p + [(L, p[0][1])], [.042] , segue=True)
     for i in range(n): T.fio('anel%d' % (i % 2), [(i * U + .088 * cos(a), c + .088 * sin(a)) for a in np.arange(12) * pi / 6 + .1], [.031], fecha=True)
-    T.tece(alto=.014, sobe=.014); veste(F, T, {'fita': '#ad7c48', 'anel0': C['amarelo'], 'anel1': C['vermelho']}, .001, .74, .0026); W = T.larg(); q = T.grava(0, .0040) * T.m('fita'); risca(F, q, .0040, .8); q = np.clip(1.3 - np.hypot(((T.s / .0239) % 1 - .5) * .0239, T.t * W) / .0042, 0, 1) * T.m('anel'); F.z += q * .003; F.pinta(q, OSSO, .85, .5)
+    T.tece(alto=.014, sobe=.014); veste(F, T, {'fita': '#ad7c48', 'anel0': C['amarelo'], 'anel1': C['vermelho']}, .001, .74, .0026); W = T.larg(); q = T.sulco(0, .0040) * T.m('fita'); risca(F, q, .0040, .8); q = np.clip(1.3 - np.hypot(((T.s / .0239) % 1 - .5) * .0239, T.t * W) / .0042, 0, 1) * T.m('anel'); F.z += q * .003; F.pinta(q, OSSO, .85, .5)
     for i in range(n):
         for s in (1, -1):  # (a blunt face looks down from each gap, between two lobes)
             x, y = i * U, c + s * .112; P = lambda p: mo.poe(np.asarray(p, float) * [1, s], x, y, 0, .046); m = F.mascara(lambda c_, p: c_.drawPath(mo.via(P(mo.curva([(0, -.72), (.30, -.50), (.42, -.10), (.98, .42), (.55, .62), (0, .56), (-.55, .62), (-.98, .42), (-.42, -.10), (-.30, -.50)], 6, True)), True), p)); m = m * (T.cheio < .5); F.poe(m, .013, 'redondo', .012); tinge(F, m, '#ad7c48', .94, .55)
@@ -262,7 +262,7 @@ def grande_bicho(P):
     T.fio('cauda', [(.56, .80), (.40, .90), (.255, .82), (.20, .64), (.30, .52), (.46, .60), (.56, .76), (.50, 1.00), (.34, 1.10), (.235, 1.02)], [.075, .066, .058, .052, .046, .042, .038, .034, .030, .020])
     # the serpent, from its tail to its head; the mane's tendrils
     T.fio('serpe', [(2.205, .92), (2.165, 1.14), (1.985, 1.235), (1.80, 1.130), (1.60, 1.085), (1.395, 1.080), (1.255, .930), (1.300, .660), (1.480, .455), (1.760, .420), (1.980, .470), (2.120, .365), (2.040, .235), (1.840, .225), (1.500, .325), (1.180, .280), (1.020, .420), (1.050, .700), (1.075, .960), (1.035, 1.180), (1.000, 1.350), (.850, 1.430), (.680, 1.385), (.625, 1.250)], [.016, .040, .056, .066, .074, .080, .084, .086, .086, .084, .080, .078, .078, .080, .084, .088, .090, .088, .084, .080, .076, .072, .066, .062])
-    T.fio('crina', [(1.690, 1.240), (1.820, 1.395), (1.980, 1.430), (2.100, 1.350), (2.060, 1.225), (1.940, 1.175)], [.010, .058, .050, .044, .038, .032, .026, .012]); T.fio('crinb', [(1.560, 1.330), (1.500, 1.440), (1.350, 1.462), (1.225, 1.405), (1.215, 1.290), (1.300, 1.180), (1.420, 1.165)], [.050, .040, .032, .028, .025, .022, .010])
+    T.fio('crina', [(1.690, 1.240), (1.820, 1.395), (1.980, 1.430), (2.100, 1.350), (2.060, 1.225), (1.940, 1.175)], [.022, .040, .050, .046, .040, .034, .026, .012]); T.fio('crinb', [(1.560, 1.330), (1.500, 1.440), (1.350, 1.462), (1.225, 1.405), (1.215, 1.290), (1.300, 1.180), (1.420, 1.165)], [.050, .040, .032, .028, .025, .022, .010])
     T.fio('fina', [(2.215, .600), (2.160, .780), (2.040, .870), (1.900, .780), (1.820, .600), (1.690, .520), (1.560, .600), (1.500, .690), (1.400, .670), (1.320, .560), (1.220, .480), (1.130, .560), (1.040, .640), (.945, .600), (.830, .520), (.700, .470), (.600, .520), (.540, .420), (.590, .320), (.560, .240)], [.010, .022, .028, .031, .032, .033, .033, .033, .033, .033, .033, .033, .033, .032, .031, .030, .029, .028, .026, .024])
     for i, (x, y, dx, dy) in enumerate(((1.735, .985, .19, .045), (1.760, 1.065, .20, .075), (1.755, 1.150, .19, .115), (1.720, 1.230, .165, .150), (1.655, 1.300, .13, .150))): T.fio('juba', [(x - .05, y - .02), (x + dx * .45, y + dy * .25), (x + dx * .95, y + dy * .75), (x + dx * 1.02, y + dy * 1.25), (x + dx * .80, y + dy * 1.38), (x + dx * .74, y + dy * 1.02)], [.070, .062, .046, .034, .024, .010], cruza=False, nivel=.0005 * (i % 2))
     T.tece(alto=.021, sobe=.024, secao=.62); d0 = T.cheio > .5; F.z = np.where(d0, .002 + T.z, F.z); roda = np.clip(borra(T.cheio, .006 * F.px, False) * 2, 0, 1) * (1 - T.cheio); F.c *= (1 - roda * .55)[..., None]
@@ -300,7 +300,7 @@ def grande_bicho(P):
         for lado_ in (0, 1):
             for k in range(3):
                 t = np.linspace(a * .9, Lg - a * .9, nn * 8); c_ = (m0 if lado_ == 0 else (h if eixo == 0 else w) - m0) + .024 * np.sin((t - a) / (Lg - 2 * a) * nn * 2 * pi / 1.5 + k * 2 * pi / 3); Q.fio('p%d' % k, np.stack([t, c_] if eixo == 0 else [c_, t], 1), .0190, cru=True)
-    fm = (d < a).astype(np.float32); fu = ((d > .016) & (d < a - .016)).astype(np.float32); tinge(F, fu, TREVA, .85, .8); F.z -= fu * .010; Q.tece(alto=.010, sobe=.009); e = Q.cheio > .5; F.z = np.where(e, .007 + Q.z, F.z); tinge(F, Q.m('p0'), AM, .93, .55); tinge(F, Q.m('p1') + Q.m('p2'), OUT, .93, .55); risca(F, Q.grava(0, .0028), .0018, .75); F.c *= (1 - Q.junta(.004) * .6)[..., None]
+    fm = (d < a).astype(np.float32); fu = ((d > .016) & (d < a - .016)).astype(np.float32); tinge(F, fu, TREVA, .85, .8); F.z -= fu * .010; Q.tece(alto=.010, sobe=.009); e = Q.cheio > .5; F.z = np.where(e, .007 + Q.z, F.z); tinge(F, Q.m('p0'), AM, .93, .55); tinge(F, Q.m('p1') + Q.m('p2'), OUT, .93, .55); risca(F, Q.sulco(0, .0028), .0018, .75); F.c *= (1 - Q.junta(.004) * .6)[..., None]
     for x in (m0, w - m0):
         for y in (m0, h - m0): m = F.mascara(lambda c, p: c.drawRoundRect(skia.Rect.MakeLTRB(x - .056, y - .056, x + .056, y + .056), .014, .014, p)); F.z = np.where(m > .5, .016 + F.secao(m, 'suave', .010) * .008, F.z); tinge(F, m, OUT, .95, .55); m = F.mascara(lambda c, p: mo.disco(c, p, x, y, .036)); F.z += F.secao(m, 'redondo', .036) * .012; tinge(F, m, C['vermelho'], .95, .5); junta(F, x, y, .033, .6, 1.6, m, .16)
     for q0 in (.0, a - .014): m = ((d >= q0) & (d < q0 + .014)).astype(np.float32); F.z += F.secao(m, 'redondo', .006) * .006; tinge(F, m, MEL, .8, .55)
@@ -627,6 +627,6 @@ def tece_la(T, borda=.062):
 
 FAZ = {'grande-bicho': grande_bicho, 'tapete': tapete, 'faixas': faixas, 'prancha': prancha, 'tabua-chao': tabua_chao, 'tabua-teto': tabua_teto, 'junco': junco}
 w, j = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q))
-GUARDA = {'grande-bicho': dict(heroi=1, a=w(82), n=w(72), o=w(50)), 'tapete': dict(heroi=1, a=w(80), n=('jpeg', 88), o=w(30, 2)), 'faixas': dict(heroi=1, a=w(82), n=w(72), o=w(50)),
+GUARDA = {'grande-bicho': dict(heroi=1, a=w(80), n=w(68), o=w(50)), 'tapete': dict(heroi=1, a=w(80), n=('jpeg', 88), o=w(30, 2)), 'faixas': dict(heroi=1, a=w(80), n=w(68), o=w(50)),
           'prancha': dict(a=w(82), n=('jpeg', 78), o=w(50)), 'tabua-chao': dict(a=w(82), n=w(78), o=w(50)), 'tabua-teto': dict(a=w(82), n=w(78), o=w(50)), 'junco': dict(a=w(74), n=('jpeg', 76), o=w(36, 2))}   # (a weave, a rush, an adze mark are finer than WebP's halved colour can keep: those reliefs go in JPEG)
 if __name__ == '__main__': of.banca(FAZ, GUARDA, '-2')
