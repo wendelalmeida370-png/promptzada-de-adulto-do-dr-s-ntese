@@ -41,8 +41,17 @@ static Osso OS[24];                                    /* 4 f + j: finger f (0 t
 enum { MAO = 20, ANTE, BRACO };
 static F ES[4][3], BF[5], DOBRA[20];                   /* a ball round each finger (centre, radius); half the breadth of each at its middle joint; how far each joint is bent */
 static F BOLA_F[5][4];
+/* how each joint bends: the finger's middle line goes round on an arc some millimetres long, so that its back is one skin over a rounded bone and never two planes that meet in an edge.
+   th: how far; l: the arc's length; R: its radius (negative: bent backward); t: where on each bone it begins */
+static struct { F th, R, t, l, sg; } ARC[20];
+static struct { F f[3], Y[3], a[3], m[3], n[3], C[3], W[3], R, t, l, th; } PU;      /* the wrist, that bends the same way: the forearm's flesh goes round with it into the hand */
+static inline F ponto(const F *a, const F *b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 void poe_ossos(const F *o, const F *b, const F *dobra) {
   for (int i = 0; i < 23; i++) { memcpy(OS[i].o, o + 13 * i, 12); memcpy(OS[i].m, o + 13 * i + 3, 36); OS[i].L = o[13 * i + 12]; } memcpy(BF, b, 20); memcpy(DOBRA, dobra, 80);
+  for (int f = 0; f < 5; f++) for (int j = 1; j <= (f ? 3 : 2); j++) { int i = 4 * f + j; F a = mx(fabsf(dobra[i]), .01f), l = b[f] * (j == 1 ? P(arco_raiz) : P(arco_junta)); ARC[i].th = dobra[i]; ARC[i].l = l; ARC[i].sg = dobra[i] < 0 ? -1 : 1; ARC[i].R = ARC[i].sg * l / a; ARC[i].t = l / a * tanf(a / 2); }
+  { const F *f = OS[ANTE].m + 3, *Y = OS[MAO].m + 3; F a[3] = {f[1] * Y[2] - f[2] * Y[1], f[2] * Y[0] - f[0] * Y[2], f[0] * Y[1] - f[1] * Y[0]}, e = len3(a[0], a[1], a[2]); if (e < .01f) { memcpy(a, OS[ANTE].m, 12); e = 1; } PU.th = mx(atan2f(e, ponto(f, Y)), .01f); PU.l = P(arco_pulso); PU.R = PU.l / PU.th; PU.t = PU.R * tanf(PU.th / 2);
+    for (int k = 0; k < 3; k++) a[k] /= e; memcpy(PU.a, a, 12); memcpy(PU.f, f, 12); memcpy(PU.Y, Y, 12);
+    for (int k = 0; k < 3; k++) { int u = (k + 1) % 3, w = (k + 2) % 3; PU.m[k] = -(a[u] * f[w] - a[w] * f[u]); PU.n[k] = -(a[u] * Y[w] - a[w] * Y[u]); } for (int k = 0; k < 3; k++) { PU.W[k] = OS[ANTE].o[k] + OS[ANTE].L * f[k]; PU.C[k] = PU.W[k] - PU.t * f[k] - PU.R * PU.m[k]; } }
   for (int f = 0; f < 5; f++) { F c[3] = {0, 0, 0}, q[4][3]; int j0 = 1, n = f ? 3 : 2; for (int j = 0; j <= n; j++) { const Osso *B = OS + 4 * f + j0 + (j < n ? j : n - 1); F l = j < n ? 0 : B->L; for (int k = 0; k < 3; k++) { q[j][k] = B->o[k] + l * B->m[3 + k]; c[k] += q[j][k] / (n + 1); } }
     F r = 0; for (int j = 0; j <= n; j++) r = mx(r, len3(q[j][0] - c[0], q[j][1] - c[1], q[j][2] - c[2])); for (int k = 0; k < 3; k++) BOLA_F[f][k] = c[k]; BOLA_F[f][3] = r + 15; }
 }
@@ -92,11 +101,17 @@ static F toque(const Toque *t, F x, F y, F z) { F q[3] = {(x - t->o[0]) / t->h, 
   F r = 0; for (int c = 0; c < 8; c++) r += t->g[((long)(i[2] + (c >> 2)) * t->n[1] + i[1] + (c >> 1 & 1)) * t->n[0] + i[0] + (c & 1)] * ((c & 1) ? q[0] : 1 - q[0]) * ((c >> 1 & 1) ? q[1] : 1 - q[1]) * ((c >> 2) ? q[2] : 1 - q[2]); return r; }
 
 /* ---- the forearm that turns, the elbow, the upper arm ---- */
+/* a place near the wrist or past it, brought back to where it would be if the hand went straight on from the arm */
+static void estica(F *p) {
+  F u[3], e1, e2, va; for (int k = 0; k < 3; k++) u[k] = p[k] - PU.C[k]; e1 = ponto(u, PU.f); if (e1 <= 0) return; e2 = ponto(u, PU.Y); va = ponto(u, PU.a); F r, s;
+  if (e2 >= 0) { r = ponto(u, PU.n); s = PU.l + e2; } else { F c = ponto(u, PU.m); r = len3(c, e1, 0); s = atan2f(e1, c) / PU.th * PU.l; }
+  for (int k = 0; k < 3; k++) p[k] = PU.C[k] + PU.a[k] * va + PU.m[k] * r + PU.f[k] * s;
+}
 static F braco(F x, F y, F z) {
-  F q[3], d; const Osso *A = OS + ANTE, *B = OS + BRACO; lo(A, x, y, z, q); F L = A->L, s = q[1] / L, u = cl(s, -.25f, 1.12f);
+  F q[3], d; { F p[3] = {x, y, z}; estica(p); x = p[0]; y = p[1]; z = p[2]; } const Osso *A = OS + ANTE, *B = OS + BRACO; lo(A, x, y, z, q); F L = A->L, s = q[1] / L, u = cl(s, -.25f, 1.24f);
   /* the frame turns from the elbow to the wrist, late: the radius goes round the ulna */
   F a = P(giro) * tb(T_giro, u), c = cosf(a), e = sinf(a), X = q[0] * c + q[2] * e, Z = -q[0] * e + q[2] * c;
-  d = torno(X, Z, u, T_ante_r, T_ante_u, T_ante_d, T_ante_v, 2.15f); F e0 = -q[1] - .06f * L, e1 = q[1] - L * 1.11f; if (e0 > -20) d = smax(d, e0, 22); if (e1 > -20) d = smax(d, e1, 20);
+  d = torno(X, Z, u, T_ante_r, T_ante_u, T_ante_d, T_ante_v, 2.15f); F e0 = -q[1] - .06f * L, e1 = q[1] - L * 1.20f; if (e0 > -20) d = smax(d, e0, 22); if (e1 > -20) d = smax(d, e1, 20);
   F p[3]; lo(B, x, y, z, p); F t = cl(p[1] / B->L, 0, 1.12f), b = torno(p[0], p[2], t, T_braco_l, T_braco_m, T_braco_f, T_braco_t, 2.1f); b = smax(b, p[1] - B->L * 1.03f, 24);
   d = smin(d, b, P(cotovelo_junta));
   /* the point of the elbow, and the bone's two sides */
@@ -107,27 +122,30 @@ static F braco(F x, F y, F z) {
   return smax(d, B->L * P(corte) - p[1], 3);
 }
 
-/* ---- a finger, from its bone in the palm to its tip, is ONE tube along a bent line: at a joint the back goes round it as a wheel goes round its axle, the belly meets itself in a crease.
-   (Lengths of flesh laid end to end swelled into a ring wherever two of them met.) ---- */
-typedef struct { F d, y, raiz; F q[4][3]; } Dedo;       /* its field; how far past its knuckle the place is (mm) */
-/* the back of a bent joint: between the end of one length (q) and the start of the next (r) the section goes round, as on a wheel */
-static F roda(const F *q, const F *r, F L, F b, F s, int tw, int td, int tp) { F e = q[1] - L, t = e / mx(e - r[1], 1e-4f), xx = q[0] + (r[0] - q[0]) * t, zz = q[2] + (r[2] - q[2]) * t, g = len3(q[0], e, q[2]) / mx(sqrtf(xx * xx + zz * zz), 1e-3f); return fatia(xx * g, zz * g, b * tb(tw, s), b * tb(td, s), b * tb(tp, s), P(costas_n), P(barriga_n), 0); }
-static F alem(F u, F z, F b) { return u < 0 ? -u * (.8f + 5 * sst(0, .4f * b, z)) : 0; }      /* (a length's flesh fades past its end: softly at the belly, at once on the back) */
+/* ---- a finger, from its bone in the palm to its tip, is ONE tube along a line that bends on arcs: the back goes round as one skin; on the belly, where a joint is much bent, the flesh of the two
+   lengths meets and presses. (Lengths of flesh laid end to end swelled into a ring wherever two met; a tube on a broken line had an elbow at each joint.) ---- */
+typedef struct { F d, y; F q[4][3], c[4]; } Dedo;       /* its field; how far past its knuckle the place is (mm); the place in each bone; how far along the skin of the back from each joint */
+static inline F alem(F u, F z, F b) { return u < 0 ? -u * (.8f + 5 * sst(0, .4f * b, z)) : 0; }      /* (a length's flesh fades past its end: softly at the belly, at once on the back) */
+static inline F costas_de(F s) { F n = P(costas_n); return n + (P(costas_ponta) - n) * sst(2.05f, 2.45f, s); }      /* (the back is a flat vault along the finger and a round one under the nail) */
+static F perna(int f, int j, const F *q, F x, F yy, F z) {   /* one length, straight, its flesh by the tables: x, z across it, yy along */
+  int n = f ? 3 : 2, tw = f ? T_ded_w : T_pol_w, td = f ? T_ded_d : T_pol_d, tp = f ? T_ded_p : T_pol_p; F b = BF[f], s0 = f ? -1 : 0, L = OS[4 * f + j].L, c = b * (f ? P(ponta_c) : P(polegar_c)), Lx = j == n ? L - c : L, np = P(barriga_n), v, k; (void)q;
+  F s = s0 + j + (yy < 0 ? (j ? yy / OS[4 * f + j - 1].L : 0) : yy > L && j < n ? 1 + (yy - L) / OS[4 * f + j + 1].L : yy / L), w = b * tb(tw, s), hb = b * tb(td, s), hp = b * tb(tp, s);
+  if (j == n && yy > Lx) { F t = (yy - Lx) / c, ta = mn(t, 1); s = s0 + j + (Lx + c * (ta - .225f * ta * ta)) / L; w = b * tb(tw, s); hb = b * tb(td, s); hp = b * tb(tp, s); v = fatia(x, z, w, hb, hp, costas_de(s), np, &k); F m = P(ponta_n), g = powf(powf(k, m) + powf(t, m), 1 / m), e = powf(g, 1 - m) * sqrtf(powf(k, 2 * m - 2) * 1.f / (mn(w, hb) * mn(w, hp)) + powf(t, 2 * m - 2) / (c * c)); return v + ((g - 1) / mx(e, 1e-3f) - v) * sst(0, .4f, t); }      /* (the tube's measure becomes the cap's little by little: off the skin they differ, and the nail is made off the skin) */
+  v = fatia(x, z, w, hb, hp, costas_de(s), np, 0); return yy < 0 ? smax(v, -yy - 6, 8) : v;
+}
 static void dedo(int f, F x, F y, F z, Dedo *D) {
-  int n = f ? 3 : 2, tw = f ? T_ded_w : T_pol_w, td = f ? T_ded_d : T_pol_d, tp = f ? T_ded_p : T_pol_p; F b = BF[f], s0 = f ? -1 : 0, d = 1e3f, v; const F nb = P(costas_n), np = P(barriga_n);
-  for (int j = 0; j <= n; j++) lo(OS + 4 * f + j, x, y, z, D->q[j]);
-  for (int j = 0; j <= n; j++) { const F *q = D->q[j]; F L = OS[4 * f + j].L, c = b * (f ? P(ponta_c) : P(polegar_c)), Lx = j == n ? L - c : L, yy = q[1];
-    F reto = j ? 1 - sst(.12f, .34f, DOBRA[4 * f + j]) : 0, adiante = j < n ? 1 - sst(.12f, .34f, DOBRA[4 * f + j + 1]) : 0, m = P(junta_m);
-    if (yy > L + m && j < n) continue; if (yy < -m && j) continue; (void)adiante;
-    F s = s0 + j + (yy < 0 ? (j ? yy / OS[4 * f + j - 1].L : 0) : yy > L && j < n ? 1 + (yy - L) / OS[4 * f + j + 1].L : yy / L), w = b * tb(tw, s), hb = b * tb(td, s), hp = b * tb(tp, s), k;
-    if (j == n && yy > Lx) { F t = (yy - Lx) / c; F ta = mn(t, 1); s = s0 + j + (Lx + c * (ta - .225f * ta * ta)) / L; w = b * tb(tw, s); hb = b * tb(td, s); hp = b * tb(tp, s); v = fatia(q[0], q[2], w, hb, hp, nb, np, &k); F m = P(ponta_n), g = powf(powf(k, m) + powf(t, m), 1 / m), e = powf(g, 1 - m) * sqrtf(powf(k, 2 * m - 2) * 1.f / (mn(w, hb) * mn(w, hp)) + powf(t, 2 * m - 2) / (c * c)); v += ((g - 1) / mx(e, 1e-3f) - v) * sst(0, .4f, t); }      /* (the tube's measure becomes the cap's little by little: off the skin they differ, and the nail is made off the skin) */
-    else { v = fatia(q[0], q[2], w, hb, hp, nb, np, 0); if (yy < 0) v = smax(v, -yy - 6, 8); }
-    if (d > 900) { d = v; continue; }
-    /* a little bent, one length passes into the next over a few millimetres; much bent, they press on each other */
-    /* (at a finger's root the fold lies in the palm's own cushion, and is soft) */
-    F e = OS[4 * f + j - 1].L - D->q[j - 1][1], ov = mn(e, yy), passa = e < -m ? mn(d, v) : d + (v - d) * sst(0, 1, (yy + m) / mx(yy + e + 2 * m, 1e-3f)), aperta = yy < 0 && e < 0 ? roda(D->q[j - 1], q, OS[4 * f + j - 1].L, b, s0 + j, tw, td, tp) : smin(d + alem(e, D->q[j - 1][2], b), v + alem(yy, q[2], b), .02f + P(junta_k) * b * sst(0, .7f * b, ov) + (f && j == 1 ? 4.5f * sst(0, 1.8f, ov) * sst(-.2f * b, -.8f * b, .5f * (q[2] + D->q[0][2])) : 0)); d = passa * reto + aperta * (1 - reto); }
-  for (int j = 0; j < n; j++) { const F *q = D->q[j], *r = D->q[j + 1]; if (q[1] > OS[4 * f + j].L && r[1] < 0) { v = roda(q, r, OS[4 * f + j].L, b, s0 + j + 1, tw, td, tp); d = d > 900 ? v : mn(d, v); } }
-  D->d = d; F y1 = D->q[1][1], y0 = D->q[0][1] - OS[4 * f].L; D->y = y1 <= 0 ? mn(y0, 0) : y0 < 0 ? mn(y1, mx(y0 + 14, 0) / mx(-y0 / 14, .02f)) : y1;
+  int n = f ? 3 : 2, i0 = 4 * f; F b = BF[f], d = 1e3f, reg[4], U[4], wU[4]; const F *bo = BOLA_F[f]; F longe = len3(x - bo[0], y - bo[1], z - bo[2]) - bo[3];
+  for (int j = 0; j <= n; j++) { lo(OS + i0 + j, x, y, z, D->q[j]); reg[j] = 1e3f; wU[j] = 0; }
+  F y1 = D->q[1][1], y0 = D->q[0][1] - OS[i0].L; D->y = y1 <= 0 ? mn(y0, 0) : y0 < 0 ? mn(y1, mx(y0 + 14, 0) / mx(-y0 / 14, .02f)) : y1;
+  if (longe > 34) { D->d = mn(perna(f, 0, 0, D->q[0][0], D->q[0][1], D->q[0][2]) + (y0 > 0 ? .5f * y0 : 0), longe + 10); for (int j = 1; j <= n; j++) D->c[j] = 99; return; }
+  for (int j = 0; j <= n; j++) { const F *q = D->q[j]; if ((j && q[1] < ARC[i0 + j].t) || (j < n && q[1] > OS[i0 + j].L - ARC[i0 + j + 1].t)) continue; reg[j] = perna(f, j, q, q[0], q[1], q[2]); }
+  for (int j = 1; j <= n; j++) { int i = i0 + j; const F *q = D->q[j - 1], *r = D->q[j]; F e1 = q[1] - OS[i - 1].L + ARC[i].t, e2 = ARC[i].t - r[1], th = fabsf(ARC[i].th), l = ARC[i].l, meio = .5f * (l + .8f * b * ARC[i].th), zz = 0, w;
+    if (e1 > 0 && e2 > 0) { F sg = ARC[i].sg, R = ARC[i].R, a1 = mx(sg * (q[2] + R), 1e-3f), a2 = mx(sg * (r[2] + R), 1e-3f), p1 = atan2f(e1, a1), p2 = atan2f(e2, a2), u = p1 / mx(p1 + p2, 1e-6f), xx = q[0] + (r[0] - q[0]) * u, h1 = len3(e1, a1, 0), h2 = len3(e2, a2, 0); zz = sg * (h1 + (h2 - h1) * u) - R;
+      F La = OS[i - 1].L, Lb = OS[i].L; F v = u < .5f ? perna(f, j - 1, q, xx, La - ARC[i].t * (1 - 2 * u), zz) : perna(f, j, r, xx, ARC[i].t * (2 * u - 1), zz); (void)Lb; D->c[j] = (2 * u - 1) * meio;
+      if (th > .42f && zz < 0) { w = sst(.42f, .80f, th) * sst(-.02f * b, -.45f * b, zz); F e = -(q[1] - La), k = P(junta_k) * b + (f && j == 1 ? 5.f : 0); v += (smin(perna(f, j - 1, q, q[0], q[1], q[2]) + alem(e, q[2], b), perna(f, j, r, r[0], r[1], r[2]) + alem(r[1], r[2], b), k) - v) * w; } d = mn(d, v); }
+    else { D->c[j] = e2 <= 0 ? meio - e2 : -meio + e1; if (th > .42f && q[1] > OS[i - 1].L - 26 && r[1] < 26 && r[1] > -26) { F e = OS[i - 1].L - q[1], k = P(junta_k) * b + (f && j == 1 ? 5.f : 0); U[j] = smin(perna(f, j - 1, q, q[0], q[1], q[2]) + alem(e, q[2], b), perna(f, j, r, r[0], r[1], r[2]) + alem(r[1], r[2], b), k); wU[j] = sst(.42f, .80f, th); } } }
+  for (int j = 0; j <= n; j++) if (reg[j] < 900) { F v = reg[j], zz = D->q[j][2], w = sst(-.02f * b, -.45f * b, zz); if (j && wU[j] > 0) v += (U[j] - v) * w * wU[j]; if (j < n && wU[j + 1] > 0) v += (U[j + 1] - v) * w * wU[j + 1]; d = mn(d, v); }
+  D->d = d;
 }
 
 /* ---- the palm: what lies on the four bones ---- */
@@ -158,34 +176,35 @@ static F teia(F x, F y, F z) { F p[3] = {x, y, z}, d = 1e3f; const F *c = TEIA[N
 /* the folds of a joint: on the back a few short wrinkles, no two alike, that the bending pulls out flat, on a loose cushion; on the belly the crease the finger closes on, dying before the sides.
    q, r: the point in the bone before and after */
 static inline F acaso(int a, int b) { return canto_(a * 7 + 3, b * 5 + 1, a + 11 * b); }
-static F pregas(int f, int j, const F *q, const F *r, F L) {
-  F b = BF[f], th = DOBRA[4 * f + j], y0 = q[1] - L, y1 = r[1], zz = .5f * (q[2] + r[2]), xx = r[0], s, g = 0; if (fabsf(y0) > 16 && fabsf(y1) > 16) return 0;
-  int fim = f ? j == 3 : j == 2, id = 5 * f + j; F rr = b * .8f, nx = xx / b;
-  if (zz > -.30f * b) {
-    if (y1 > 0) s = y1 + rr * th * .5f; else if (y0 < 0) s = y0 - rr * th * .5f; else s = rr * (atan2f(mx(y0, 0), mx(q[2], .5f)) - th * .5f);
-    F S0 = b * (fim ? .42f : .74f), m = s / (1 + rr * th / (2 * S0)), quieto = 1 - .88f * sst(.15f, .95f, th), no = sst(-.30f, .20f, zz / b); int k = fim ? 3 : 5; F w = m + .55f * grao(.30f * xx + 7 * f, .25f * m + 3 * j, f + .5f);
-    for (int i = 0; i < k; i++) { F c = ((i + .5f) / k * 2 - 1) * S0 * .92f + .16f * S0 * acaso(id, i), lado = .16f * acaso(id + 40, i), meia = (.92f + .16f * acaso(id + 80, i)) * (1 - .22f * fabsf(c) / S0), forca = .62f + .38f * acaso(id + 120, i), lg = P(nos_larga) * (1.25f + .35f * acaso(id + 160, i));
-      F cur = c * (1 - .30f * nx * nx) + .5f * acaso(id + 200, i) * nx, e = (w - cur) / lg, a = (nx - lado) / meia; if (fabsf(e) > 3) continue; g -= P(nos_prega) * quieto * no * forca * expf(-e * e) * sst(1.f, .25f, fabsf(a)); }
-    F u = m / (S0 * 1.05f), t = nx / .85f; g += P(nos_fofo) * (1 - .8f * cl(th / .8f, 0, 1)) * no * expf(-u * u - t * t);
+static F pregas(int f, int j, const F *q, const F *r, F L, F m) {
+  F b = BF[f], th = DOBRA[4 * f + j], y0 = q[1] - L, y1 = r[1], zz = .5f * (q[2] + r[2]), xx = r[0], s, g = 0; if (fabsf(y0) > 18 && fabsf(y1) > 18) return 0;
+  int fim = f ? j == 3 : j == 2, id = 5 * f + j; F nx = xx / b;
+  if (zz > -.30f * b) {   /* (m: how far along the back's own skin from the middle of the joint) */
+    F S0 = b * (fim ? .30f : .74f), quieto = 1 - .88f * sst(.15f, .95f, th), no = sst(-.30f, .20f, zz / b); int k = fim ? 2 : 5; F w = m + .55f * grao(.30f * xx + 7 * f, .25f * m + 3 * j, f + .5f);
+    for (int i = 0; i < k; i++) { F c = ((i + .5f) / k * 2 - 1) * S0 * .92f + .16f * S0 * acaso(id, i), lado = .16f * acaso(id + 40, i), meia = fim ? .58f + .12f * acaso(id + 80, i) : (.80f + .16f * acaso(id + 80, i)) * (1 - .22f * fabsf(c) / S0), forca = .62f + .38f * acaso(id + 120, i), lg = P(nos_larga) * (1.25f + .35f * acaso(id + 160, i));
+      F cur = c * (1 - .30f * nx * nx) + .5f * acaso(id + 200, i) * nx, e = (w - cur) / lg, a = (nx - lado) / meia; if (fabsf(e) > 3) continue; g -= P(nos_prega) * (fim ? .60f : 1) * quieto * no * forca * expf(-e * e) * sst(1.f, .10f, fabsf(a)); }
+    F u = m / (b * .78f), t = nx / .85f; g += P(nos_fofo) * (fim ? .5f : 1) * (1 - .8f * cl(th / .8f, 0, 1)) * no * expf(-u * u - t * t);
   } else {
-    s = .5f * (y0 + y1); F pw = sst(-.38f, -.80f, zz / b) * sst(1.02f, .55f, fabsf(nx)), raso = 1 - .55f * cl(th / 1.0f, 0, 1), v = s + (.05f + .05f * acaso(id, 9)) * xx + .8f * nx * nx + .5f * grao(.22f * xx + 3 * f, j, 2.5f), l = P(prega_larga);
-    F o = v + (fim ? -2.4f : 3.0f + .4f * acaso(id, 7)) + .7f * nx * acaso(id, 5); g -= P(prega_dedo) * raso * pw * (expf(-v * v / (l * l)) + (fim ? .18f : .42f) * expf(-o * o / (l * l * .7f)));
+    s = .5f * (y0 + y1); F pw = sst(-.38f, -.80f, zz / b) * sst(1.02f, .55f, fabsf(nx)), raso = 1 - .35f * cl(th / 1.0f, 0, 1), v = s + (.05f + .05f * acaso(id, 9)) * xx + .8f * nx * nx + .5f * grao(.22f * xx + 3 * f, j, 2.5f), l = P(prega_larga);
+    F o = v + (fim ? -2.4f : 3.0f + .4f * acaso(id, 7)) + .7f * nx * acaso(id, 5), i = (fabsf(s) - .48f * b) / (.32f * b); g -= P(prega_dedo) * raso * pw * (expf(-v * v / (l * l)) + (fim ? .18f : .42f) * expf(-o * o / (l * l * .7f)));
+    g += P(prega_incha) * sst(.2f, .9f, th) * pw * expf(-i * i);      /* (bent, the flesh of the two lengths swells on each side of the fold) */
   }
   return g;
 }
-/* the nail: the flesh's own back carried straight on toward the tip as a thin plate; its root and its sides go under the skin without a step, a low roll of flesh round them, and only its free edge
-   stands on its own. All of it a smooth rise or fall of the skin, so that no hole can open at its border. q: the point in the last bone */
+/* the nail: a thin curved plate that comes out from under the skin — at its root the skin lies over it like a hem, at its sides it dives into the flesh without a step, and only its free edge stands on
+   its own, a little past the pad. No groove round it: a groove makes of it a lid. q: the point in the last bone */
 static F unha(int f, const F *q, F L, F d, int *mat) {
-  F b = BF[f], w = b * P(unha_l) * (f ? 1 : P(unha_pol)), y1 = L - P(unha_sai) * b, len = b * P(unha_c) * (f ? 1 : P(unha_pol)), y0 = y1 - len, x = q[0], y = q[1], z = q[2]; if (z < -.42f * b || y < y0 - 6 || d > 4 || y > y1 + 6) return d;
-  int tw = f ? T_ded_w : T_pol_w, td = f ? T_ded_d : T_pol_d; F ym = y0 + .42f * len, sm = 2 + ym / L, H = b * tb(td, sm), W = b * tb(tw, sm), n = P(costas_n), yb = y - y0, u = yb / len, inc = b * (tb(td, sm + .06f) - tb(td, sm - .06f)) / (.12f * L), ax = mn(fabsf(x) / W, .93f), alto = H * powf(1 - powf(ax, n), 1 / n), dx = -H / W * powf(ax, n - 1) * powf(1 - powf(ax, n), 1 / n - 1);
-  F N = alto + inc * (y - ym) - P(unha_arco) * (y - ym) * (y - ym) / len, c = 1 / sqrtf(1 + dx * dx + inc * inc), pl = (z - N) * c;
+  F b = BF[f], pol = f ? 1 : P(unha_pol), w = b * P(unha_l) * pol, y1 = L - P(unha_sai) * b, len = b * P(unha_c) * pol, y0 = y1 - len, x = q[0], y = q[1], z = q[2]; if (z < -.42f * b || y < y0 - 6 || d > 4 || y > y1 + 6) return d;
+  int td = f ? T_ded_d : T_pol_d; F ym = y0 + .40f * len, sm = 2 + ym / L, H = b * tb(td, sm), yb = y - y0, u = yb / len, inc = b * (tb(td, sm + .06f) - tb(td, sm - .06f)) / (.12f * L), R = b * P(unha_raio) * pol, xc = mn(fabsf(x), .93f * R), co = sqrtf(R * R - xc * xc), dx = xc / co;
+  F N = H + inc * (y - ym) - P(unha_arco) * (y - ym) * (y - ym) / len - (R - co), c = 1 / sqrtf(1 + dx * dx + inc * inc), pl = (z - N) * c;
   /* its outline: round at the root, nearly straight sides, the free edge a bow */
-  F wl = w * (.93f + .07f * sst(0, .45f, u) - .10f * sst(.65f, 1.f, u)), ov = P(unha_oval), fora = yb < len * .45f ? elip(x, mn(yb - len * .40f, 0), 0, wl, len * .40f, 1e3f) : elip(x, mx(yb - len * (1 - ov), 0), 0, wl, len * ov + 1e-3f, 1e3f);
-  F s = sst(.25f, .75f, u), livre = sst(.45f, .95f, u), bem = sst(-.42f * b, -.12f * b, z), risc = P(unha_risca) * grao(1.5f * x + 9 * f, .04f * y, 3 * f) + P(unha_onda) * grao(.35f * x + 5 * f, .10f * y, 7);
-  F Pn = (d + P(unha_baixa) * (.55f + .45f * sst(.4f * w, .9f * w, fabsf(x)))) * (1 - s) + (pl + .12f) * s - risc;
-  F t = (fora - 1.15f) / (fora < 1.15f ? .75f : 1.25f), g = fora / .42f; d += (P(unha_sulco) * expf(-g * g) * (1 - s * .5f) - P(unha_dobra) * (.85f - .25f * sst(.25f, 0, u)) * expf(-t * t)) * (1 - livre) * bem;
-  F dentro = sst(.40f, -.40f, fora) * bem; F r = d + dentro * cl(Pn - d, -.55f, 2.5f);
-  F esp = P(unha_e), Pf = Pn + 1.6f * sst(.80f, .45f, u), placa = smax(fora + .12f, smax(Pf, -Pf - esp, .12f), .22f); r = smin(r, placa + 1.5f * sst(.05f * b, -.35f * b, z), .28f);
+  F wl = w * (.92f + .08f * sst(0, .45f, u) - .08f * sst(.7f, 1.f, u)), ov = P(unha_oval), fora = yb < len * .45f ? elip(x, mn(yb - len * .40f, 0), 0, wl, len * .40f, 1e3f) : elip(x, mx(yb - len * (1 - ov), 0), 0, wl, len * ov + 1e-3f, 1e3f);
+  F s = sst(.12f, .55f, u), livre = sst(.50f, 1.0f, u), bem = sst(-.42f * b, -.12f * b, z), risc = P(unha_risca) * grao(1.5f * x + 9 * f, .04f * y, 3 * f) + P(unha_onda) * grao(.35f * x + 5 * f, .10f * y, 7), beira = sst(.50f * w, .92f * w, fabsf(x)) * (1 - livre);
+  F Pn = (d + P(unha_baixa)) * (1 - s) + (pl + .05f) * s - risc; Pn += (cl(Pn, d + .12f, d + .38f) - Pn) * beira;
+  F t = (fora - .80f) / (fora < .80f ? .62f : 1.9f), raiz = sst(.42f, .02f, u); d -= P(unha_dobra) * (.22f + .78f * raiz) * expf(-t * t) * (1 - livre) * bem;
+  F dentro = sst(.40f, -.42f, fora) * bem, ate = 2.5f - 1.7f * sst(.78f, .97f, u);      /* (past the flesh the plate stands alone, thin) */
+  F r = d + dentro * cl(Pn - d, -.75f, 2.5f) * sst(ate + .5f, ate - .3f, Pn - d);
+  F esp = P(unha_e), Pf = Pn + 1.6f * sst(.92f, .70f, u), placa = smax(fora + .12f, smax(Pf, -Pf - esp, .12f), .22f); r = smin(r, placa + 1.5f * sst(.05f * b, -.35f * b, z), .5f);
   if (dentro > .5f && fabsf(Pn) < 1.2f) { F lua = elip(x, yb - len * .05f, 0, w * .62f, len * .22f, 1e3f); *mat = lua < 0 ? 2 : 1; } return r;
 }
 
@@ -205,13 +224,13 @@ static F pele(F x, F y, F z, int *mat) {
     for (int f = 1; f < 4; f++) { const Osso *a = OS + 4 * f + 1, *b = OS + 4 * f + 5; F u[3], w[3]; mundo(a, 0, P(teia_y) * a->L, P(teia_z), u); mundo(b, 0, P(teia_y) * b->L * (f == 3 ? 1.12f : 1), P(teia_z), w); d = smin(d, cap(x, y, z, u[0], u[1], u[2], w[0], w[1], w[2], P(teia_r), P(teia_r)), P(teia_kk) * solo + .01f); } }
   if (A < 900) d = smin(d, A, P(pulso_k));
   { F t = tenar(D, x, y, z), k = .001f + P(encosta_k) * sst(0, 9, D[0].y) + P(tenar_junta) * sst(16, 0, D[0].y) * (solo * .9f + .1f); d = smin(d, t, k); F te = teia(x, y, z); d = smin(d, te, P(teia_k)); }
-  if (bf >= 0 && fabsf(d) < 6 && D[bf].y > 4) { Dedo *E = D + bf; int n = bf ? 3 : 2; F g = 0; for (int j = 2; j <= n; j++) g += pregas(bf, j, E->q[j - 1], E->q[j], OS[4 * bf + j - 1].L); d -= g * sst(.2f, 1.8f, seg - best); d = miudo(x, y, z, d); if (E->q[n][1] > 0) d = unha(bf, E->q[n], OS[4 * bf + n].L, d, mat); } else d = miudo(x, y, z, d);
+  if (bf >= 0 && fabsf(d) < 6 && D[bf].y > 4) { Dedo *E = D + bf; int n = bf ? 3 : 2; F g = 0; for (int j = 2; j <= n; j++) g += pregas(bf, j, E->q[j - 1], E->q[j], OS[4 * bf + j - 1].L, E->c[j]); d -= g * sst(.2f, 1.8f, seg - best); d = miudo(x, y, z, d); if (E->q[n][1] > 0) d = unha(bf, E->q[n], OS[4 * bf + n].L, d, mat); } else d = miudo(x, y, z, d);
   return d;
 }
 
 static F campo_(F x, F y, F z, int *mat) {
   int m; F d = pele(x, y, z, &m);
-  for (int i = 0; i < NTQ; i++) { F o = toque(TQ + i, x, y, z); if (o > 12) continue; F s = TQ[i].mole; if (s <= 0) { d -= P(incha) * sst(3.5f, 0, fabsf(d)) * sst(5, .3f, o); d = smax(d, -o - P(aperta), .5f); } else d = smax(d, d * s - o * (1 - s), .8f); }
+  for (int i = 0; i < NTQ; i++) { F o = toque(TQ + i, x, y, z); if (o > 12) continue; F s = TQ[i].mole; if (s <= 0) { d -= P(incha) * sst(3.5f, 0, fabsf(d)) * sst(5, .3f, o); d = smax(d, -o - P(aperta), .5f); } else { d -= P(rebordo) * sst(4.f, 0, fabsf(d)) * sst(.2f, 1.6f, o) * sst(7.5f, 2.4f, o); d = smax(d, d * s - o * (1 - s), .8f); } }
   if (mat) *mat = m; return d;
 }
 void campo(const F *p, long n, F *d, int *m) {
