@@ -123,7 +123,7 @@
     const pint = q => q.k === 'janelas' || q.k === 'porta';
     for (const w of R.walls) for (const o of w.ops || []) { const along = Math.abs(w.a[1] - w.b[1]) < 1e-6; const p = [o.p[0] - c, o.p[1] - c];
       for (const k of [...F.corpo, ...F.patio]) { const V = F.lados[k]; if ((V.n[1] !== 0) !== along) continue; const d = (V.o[0] - p[0]) * V.n[0] + (V.o[1] - p[1]) * V.n[1]; if (d < 0 || Math.abs(d - w.t / 2) > 0.12) continue; const u = (p[0] - V.o[0]) * V.u[0] + (p[1] - V.o[1]) * V.u[1]; if (Math.abs(u) > V.len / 2) continue;
-        const y0 = (w.lv ? R.H0 : 0) + (o.sill || 0), v = { tipo: o.k === 'janela' ? 'janela' : o.k === 'vao' ? 'vao' : 'porta', u0: r3(u - o.w / 2), u1: r3(u + o.w / 2), y0: r3(y0), y1: r3(y0 + o.h), rua: !!o.rua, lv: w.lv || 0, visto: !!w.outer, pintada: false, id: null };
+        const y0 = (w.lv ? R.H0 : 0) + (o.sill || 0), v = { tipo: o.k === 'janela' ? 'janela' : o.k === 'vao' ? 'vao' : 'porta', u0: r3(u - o.w / 2), u1: r3(u + o.w / 2), y0: r3(y0), y1: r3(y0 + o.h), rua: !!o.rua, lv: w.lv || 0, visto: !!w.outer, pintada: false, id: null, fundo: o.k === 'janela' ? w.t / 2 : 0.1 };
         const e = F.els.find(q => pint(q) && DIRV[q.e.na][0] === V.n[0] && DIRV[q.e.na][1] === V.n[1] && Math.abs((q.x0 + q.x1) / 2 - (V.o[0] + V.u[0] * u)) < 0.12 && Math.abs((q.z0 + q.z1) / 2 - (V.o[1] + V.u[1] * u)) < 0.12 && Math.abs(q.y0 - Hp - y0) < 0.05); if (e && !w.outer) { v.id = e.id; v.visto = v.pintada = true; }
         V.vaos.push(v); break; } }
     for (const k in F.lados) F.lados[k].vaos.sort((a, q) => a.u0 - q.u0 || a.y0 - q.y0);
@@ -171,7 +171,7 @@
     // ---- the openings: the plan's
     for (const w of R.walls) for (const o of w.ops || []) { const along = Math.abs(w.a[1] - w.b[1]) < 1e-6, p = [o.p[0] - c, o.p[1] - c];
       for (const k of [...F.corpo, ...F.muro, ...F.patio]) { const V = F.lados[k]; if ((V.n[1] !== 0) !== along) continue; const d = (V.o[0] - p[0]) * V.n[0] + (V.o[1] - p[1]) * V.n[1]; if (d < 0 || Math.abs(d - w.t / 2) > 0.12) continue; const u = (p[0] - V.o[0]) * V.u[0] + (p[1] - V.o[1]) * V.u[1]; if (Math.abs(u) > V.len / 2) continue;
-        V.vaos.push({ tipo: o.k === 'janela' ? 'janela' : o.k === 'vao' ? 'vao' : 'porta', u0: r3(u - o.w / 2), u1: r3(u + o.w / 2), y0: r3(o.sill || 0), y1: r3((o.sill || 0) + o.h), rua: !!o.rua, lv: 0, visto: true, pintada: false, id: null }); } }
+        V.vaos.push({ tipo: o.k === 'janela' ? 'janela' : o.k === 'vao' ? 'vao' : 'porta', u0: r3(u - o.w / 2), u1: r3(u + o.w / 2), y0: r3(o.sill || 0), y1: r3((o.sill || 0) + o.h), rua: !!o.rua, lv: 0, visto: true, pintada: false, id: null, fundo: o.k === 'janela' ? (w.t || 0.3) / 2 : 0.1 }); } }
     for (const k in F.lados) F.lados[k].vaos.sort((a, q) => a.u0 - q.u0 || a.y0 - q.y0);
     // ---- the pieces, by what they are, and the temple's own
     pecas(F, R, c); if (!F.escada && R.treads.length) { const q = F.els.find(e => e.k === 'escada'), T = R.treads.map(r => cx(r.r)); F.escada = { x0: T[0].x0, x1: T[0].x1, z0: r3(R.stair[1] - c), z1: r3(R.stair[3] - c), h: Hp, ids: q ? [q.id] : [] }; F.degraus = R.treads.map((r, i) => Object.assign({ id: null, y: r.y }, T[i])); }

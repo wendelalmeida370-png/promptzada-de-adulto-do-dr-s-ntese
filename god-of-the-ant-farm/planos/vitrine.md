@@ -117,6 +117,7 @@ simples que as amarram: as lavradas são dela. O kit que a receita recebe (as as
 | `K.linha(trim, { lados, y, perfil, sai, de, ate, vaos })` | uma faixa ou uma moldura ao longo das paredes: `perfil` é a seção ([[sai, sobe], …], a figura correndo por ela), com a meia-esquadria nos cantos, cortada nas aberturas que a cruzam |
 | `K.parede(lado, { de, ate, u0, u1, tile\|mural\|trim, sai })` | o revestimento de um lado entre duas alturas, recortado nas aberturas |
 | `K.moldura(lado, vao, { trim, w, sai })` | o batente de uma abertura; `K.vaos(lado, tipo)` as lista |
+| `K.pedra({ tile, cor })`, `K.ombreira(lado, vao, { tile, cor } \| false)` | o vão pela espessura da parede — os lados, a verga, o peitoril, a soleira — em pedra: toda abertura o tem sozinha, na pedra que veste aquele lado; `K.pedra` escolhe a da sala inteira, `K.ombreira` a de uma só (`false`: a receita tem o seu) (L-2637) |
 | `K.piso({ tile\|mural, r, y })`, `K.medalhao(mural, { x, z, ry, k })` | o pavimento e o seu emblema |
 | `K.teto({ tile\|mural, y })`, `K.caixoes({ nu, nv, fundo, trim, desce, modelo })`, `K.vigas({ eixo, passo, sec, trim, y })` | o teto: pintado, de caixotões fundos de verdade, de vigas |
 | `K.bloco(r3, { trim, tile, cor })`, `K.torno(perfil, o)`, `K.varre(perfil, caminho, o)` | as formas simples feitas no jogo |

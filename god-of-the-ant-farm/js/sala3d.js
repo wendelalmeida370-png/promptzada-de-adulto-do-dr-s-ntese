@@ -53,6 +53,9 @@
     const lados = {
       fundo: { len: W, o: [0, -D / 2], u: [1, 0], n: [0, 1] }, frente: { len: W, o: [0, D / 2], u: [-1, 0], n: [0, -1] },
       esq: { len: D, o: [-W / 2, 0], u: [0, -1], n: [1, 0] }, dir: { len: D, o: [W / 2, 0], u: [0, 1], n: [-1, 0] } };
+    // (how deep an opening goes from this room: through its wall, a hair less; to its middle where the room past it is dressed too — each lines its half)
+    const fundo = (w, h, L, F) => { const a = h.at / L, d = w.t / 2 + 0.2, x = w.a[0] + (w.b[0] - w.a[0]) * a - (ex[0] * F.n[0] + ez[0] * F.n[1]) * d, z = w.a[1] + (w.b[1] - w.a[1]) * a - (ex[1] * F.n[0] + ez[1] * F.n[1]) * d;
+      const v = h.kind !== 'janela' && p.rooms.find(q => q !== m && (q.lv === m.lv || q.lv === w.lv) && x > q.r[0] && x < q.r[2] && z > q.r[1] && z < q.r[3]); return v && Sa.receita(Sa.povoDe(b), v.fn) ? w.t / 2 : w.t - 0.004; };
     for (const k in lados) { const F = lados[k]; F.lado = k; F.h = H; F.vaos = []; let cover = 0;
       for (const w of p.walls) {
         // (an upper room at the side of a hall twice as high ends at the hall's own wall, of the storey below: it rises past this floor; `dy`, this floor over its foot — L-2565)
@@ -61,7 +64,7 @@
         if (Math.abs(off(A) + w.t / 2) > 0.12 || Math.abs(off(B) + w.t / 2) > 0.12) continue; const u0 = Math.max(-F.len / 2, Math.min(al(A), al(B))), u1 = Math.min(F.len / 2, Math.max(al(A), al(B))); if (u1 - u0 < 0.05) continue; cover += u1 - u0;
         const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1;
         for (const h of p.holes) { if (h.wall !== w.id || dy && ((h.sill || 0) + h.h < dy + 0.05 || (h.sill || 0) > dy + H - 0.05)) continue; const q = loc(w.a[0] + (w.b[0] - w.a[0]) * h.at / L, w.a[1] + (w.b[1] - w.a[1]) * h.at / L); const u = al(q); if (u + h.w / 2 < -F.len / 2 + 0.02 || u - h.w / 2 > F.len / 2 - 0.02) continue;
-          F.vaos.push({ tipo: h.kind === 'janela' ? 'janela' : h.kind === 'vao' ? 'vao' : 'porta', u0: u - h.w / 2, u1: u + h.w / 2, y0: Math.max(0, (h.sill || 0) - dy), y1: Math.min(H, (h.sill || 0) + h.h - dy), rua: !!w.outer, porta: h.door, grade: h.kind === 'grade' }); } }
+          F.vaos.push({ tipo: h.kind === 'janela' ? 'janela' : h.kind === 'vao' ? 'vao' : 'porta', u0: u - h.w / 2, u1: u + h.w / 2, y0: Math.max(0, (h.sill || 0) - dy), y1: Math.min(H, (h.sill || 0) + h.h - dy), rua: !!w.outer, porta: h.door, grade: h.kind === 'grade', fundo: fundo(w, h, L, F) }); } }
       F.vaos.sort((a, c) => a.u0 - c.u0); F.aberto = cover < F.len * 0.5; }
     const itens = p.items.filter(it => it.room === m.id && it.lv === m.lv).map(it => { const q = loc(it.x, it.z); const def = G.Interiors.ITEMS[it.kind]; return { id: it.id, kind: it.kind, as: (def && def.as) || it.kind, x: q[0], y: it.y || 0, z: q[1], ry: (it.ry || 0) - yaw, w: it.w, d: it.d, h: it.h, it }; });
     const mt = G.Nobre3D ? G.Nobre3D.materia(b) : { precioso: 'tinta' }; const lk = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : { rico: 0 };
@@ -134,7 +137,8 @@
   // (cantos: [left, right], 1 the corner of a room, −1 one that comes out, 0 none)
   Sa.obra = function (povo, S, o) {
     o = o || {}; const N = G.Nobre3D; const matOf = o.mat || N.mat; const ob = { povo, S, fila: [], falta: new Set(), toma: new Set(), malhas: new Map(), inst: new Map(), geos: [], grp: null, custo: { chamadas: 0, tri: 0 }, pronto: false, erro: null, lod: o.lod | 0, panos: [], vivos: [], luz: [], bicos: new Map(), portas: new Map(), ms: 0, fatia: 0 }; // (vivos: what lives in the room after it is made — the map on the table —: { quadro(rdt, perto), larga() })
-    const MOL = new Map(), SOM = {}; const viz = (F, k) => { const n = F.viz ? F.viz[k] : (VIZ[F.lado] || [])[k]; const V = n && S.lados[n]; return V && !V.aberto ? V : null; }; const canto = (F, k) => (F.cantos ? F.cantos[k] : viz(F, k) ? 1 : 0);
+    const MOL = new Map(), SOM = {}, PEDRA = new Map(), FORRO = new Set(); let forrado = false; // (PEDRA: each side's facings of stone, as the recipe lays them; FORRO: the openings whose lining is told)
+    const viz = (F, k) => { const n = F.viz ? F.viz[k] : (VIZ[F.lado] || [])[k]; const V = n && S.lados[n]; return V && !V.aberto ? V : null; }; const canto = (F, k) => (F.cantos ? F.cantos[k] : viz(F, k) ? 1 : 0);
     const lado = f => (typeof f === 'string' ? S.lados[f] : f); const pt = (F, u, y, s) => [F.o[0] + F.u[0] * u + F.n[0] * s, (F.y || 0) + y, F.o[1] + F.u[1] * u + F.n[1] * s];
     const nor = (F, a, y, s) => [F.u[0] * a + F.n[0] * s, y, F.u[1] * a + F.n[1] * s];
     const malha = (set, corte, dupla) => { const k = set + '|' + (corte || '') + (dupla ? '|2' : ''); let M = ob.malhas.get(k); if (!M) ob.malhas.set(k, M = new Malha(set, corte || '', !!dupla)); return M; };
@@ -213,7 +217,7 @@
     K.parede = function (f, q) {
       q = q || {}; const F = lado(f); if (!F || F.aberto) return false; if (q.trim) return K.linha(q.trim, Object.assign({}, q, { lados: [F.lado], y: q.de || 0, h: q.ate !== undefined ? q.ate - (q.de || 0) : undefined, de: q.u0, ate: q.u1 })); const T = pinta(q); if (!T) return false;
       const y0 = q.de || 0, y1 = q.ate === undefined ? S.H : q.ate, a = q.u0 === undefined ? -F.len / 2 : q.u0, b = q.u1 === undefined ? F.len / 2 : q.u1, sai = q.sai === undefined ? 0.02 : q.sai; const cor = linCor(q.cor), corte = q.corte === undefined ? 'olho' : q.corte;
-      if (sai >= 0.05) (SOM[F.lado] = SOM[F.lado] || []).push({ y: y0, sai, a, b });
+      if (sai >= 0.05) (SOM[F.lado] = SOM[F.lado] || []).push({ y: y0, sai, a, b }); if (T.tile) { if (!PEDRA.has(F)) PEDRA.set(F, []); PEDRA.get(F).push({ T, cor, y0, y1, a, b }); }
       return faz(() => { const M = malha(T.set, corte); const vs = vaosEm(F, y0, y1, 0.03).filter(v => v.u1 > a && v.u0 < b);
         const passo = S.longe ? 1.4 : 1.0, us = cortes(a, b, passo, pertos(F).concat(...vs.map(v => [v.u0, v.u1]))), volta = quina(F), ys = cortes(y0, y1, passo, volta.length > 1 ? daQuina(volta, y0, y1) : alturas(F, y0, y1).concat(...vs.map(v => [v.y0, v.y1])));
         let U, V; if (T.mural) { const m = T.mural, w = b - a, h = y1 - y0; const e = Math.max(w / m.m[0], h / m.m[1]); const cu = w / (m.m[0] * e), cv = h / (m.m[1] * e), ax = q.ax === undefined ? 0.5 : q.ax, ay = q.ay === undefined ? 0.5 : q.ay; const du = m.uv[2] - m.uv[0], dv = m.uv[3] - m.uv[1]; U = u => m.uv[0] + du * ((1 - cu) * ax + cu * (u - a) / w); V = y => m.uv[1] + dv * ((1 - cv) * ay + cv * (y - y0) / h); }
@@ -224,7 +228,7 @@
         const vira = (A, B, n2, dx, c, uv) => M.grade(2, 2, (i, j) => { const p = i ? B : A; return [j ? [p[0] + dx[0], p[1] + dx[1], p[2] + dx[2]] : p, n2, uv(i, j)[0], uv(i, j)[1], c]; }, null, cor); const tras = p => { const z = F.n; return [-z[0] * p, 0, -z[1] * p]; };
         const corre = (y, up) => { if (y < 0.03 || y > S.H - 0.03 || sai < 0.006) return; for (const [u0, u1] of livres(F, y - 0.005, y + 0.005, a, b)) vira(pt(F, u0, y, sai), pt(F, u1, y, sai), [0, up, 0], tras(sai), up > 0 ? 0.95 : 0.6, (i, j) => [U(i ? u1 : u0), V(y) - (j ? up * 0.004 : 0)]); }; corre(y0, -1); corre(y1, 1);
         for (const k of [0, 1]) { const u = k ? b : a; if ((!(k && q.quina) && Math.abs(Math.abs(u) - F.len / 2) < 0.02) || sai < 0.006) continue; const t = tras(sai), n2 = nor(F, k ? 1 : -1, 0, 0); M.grade(ys.length, 2, (i, j) => { const p = pt(F, u, ys[i], sai); return [j ? [p[0] + t[0], p[1], p[2] + t[2]] : p, n2, U(u) - (j ? (k ? 0.004 : -0.004) : 0), V(ys[i]), 0.8]; }, i => { const y = (ys[i] + ys[i + 1]) / 2; return !vs.some(v => u > v.u0 && u < v.u1 && y > v.y0 && y < v.y1); }, cor); } // (a free end that meets an opening stops at it)
-        for (const v of vs) { if (v.m) continue; const p = sai + (q.fundo === undefined ? 0.12 : q.fundo), i0 = 0.005; const u0 = Math.max(a, v.u0), u1 = Math.min(b, v.u1), e0 = Math.max(y0, v.y0), e1 = Math.min(y1, v.y1);
+        for (const v of vs) { if (v.m) continue; const p = sai + (q.fundo === undefined ? Math.max(0.12, S.longe ? 0 : v.v.fundo || 0) : q.fundo), i0 = 0.005; const u0 = Math.max(a, v.u0), u1 = Math.min(b, v.u1), e0 = Math.max(y0, v.y0), e1 = Math.min(y1, v.y1);
           if (v.u0 > a) vira(pt(F, u0 + i0, e0, sai), pt(F, u0 + i0, e1, sai), nor(F, 1, 0, 0), tras(p), 0.82, (i, j) => [U(u0 + (j ? p : 0)), V(i ? e1 : e0)]); if (v.u1 < b) vira(pt(F, u1 - i0, e0, sai), pt(F, u1 - i0, e1, sai), nor(F, -1, 0, 0), tras(p), 0.82, (i, j) => [U(u1 - (j ? p : 0)), V(i ? e1 : e0)]);
           if (v.y1 < y1) vira(pt(F, u0, e1 - i0, sai), pt(F, u1, e1 - i0, sai), [0, -1, 0], tras(p), 0.62, (i, j) => [U(i ? u1 : u0), V(e1 - (j ? p : 0))]); if (v.y0 > y0) vira(pt(F, u0, e0 + i0, sai), pt(F, u1, e0 + i0, sai), [0, 1, 0], tras(p), 0.95, (i, j) => [U(i ? u1 : u0), V(e0 + (j ? p : 0))]); } }); };
     // (the frame of an opening — the picture runs up one jamb, over the lintel and down the other, its foot (v0) toward the opening —, wide w,
@@ -233,8 +237,8 @@
       const F = lado(f); if (!F || F.aberto) return false; if (Array.isArray(vao)) return vao.map(v => K.moldura(f, v, q)).every(Boolean); q = q || {}; const T = acha('trim', q.trim || 'batente'); if (!T || !vao) return false; const jan = vao.y0 > 0.01; const w0 = q.w || T.h;
       // (never past the corner nor over the next opening's)
       let w = Math.min(w0, F.len / 2 - Math.abs(vao.u0) - 0.03, F.len / 2 - Math.abs(vao.u1) - 0.03, S.H - vao.y1 - 0.03); if (jan) w = Math.min(w, vao.y0 - 0.02); for (const v of F.vaos) if (v !== vao && v.y1 > vao.y0 - w0 && v.y0 < vao.y1 + w0) { const g = v.u0 >= vao.u1 ? v.u0 - vao.u1 : vao.u0 - v.u1; if (g >= 0) w = Math.min(w, g / 2 - 0.01); }
-      if (w < 0.04) return false; const sai = Math.max(q.sai === undefined ? 0.07 : q.sai, jan ? 0.065 : 0.046); MOL.set(vao, { w, sai }); const pr = q.fundo === undefined ? 0.1 : q.fundo; const cor = linCor(q.cor), corte = q.corte === undefined ? 'olho' : q.corte;
-      return faz(() => { const M = malha(T.set, corte); const q0 = q.perfil ? q.perfil.map(p => [p[0], p[1] * w / w0, p[2]]) : [[-pr, -0.006, 0.004], [sai * 0.78, -0.006, 0.01], [sai * 0.78, w * 0.62, 0.62], [sai, w * 0.64, 0.64], [sai, w, 0.99], [0, w, 1]];
+      if (w < 0.04) return false; const sai = Math.max(q.sai === undefined ? 0.07 : q.sai, jan ? 0.065 : 0.046); MOL.set(vao, { w, sai, boca: q.perfil ? Math.max(0, q.perfil[0][0]) : sai * 0.78 }); const pr = q.fundo === undefined ? 0.1 : q.fundo; const cor = linCor(q.cor), corte = q.corte === undefined ? 'olho' : q.corte;
+      return faz(() => { const M = malha(T.set, corte); const q0 = q.perfil ? q.perfil.map(p => [p[0], p[1] * w / w0, p[2]]) : [...(temForro(F, vao) ? [] : [[-pr, -0.006, 0.004]]), [sai * 0.78, -0.006, 0.01], [sai * 0.78, w * 0.62, 0.62], [sai, w * 0.64, 0.64], [sai, w, 0.99], [0, w, 1]];
         // (the section's normals: out of the wall, across away from the opening)
         const seg = []; for (let i = 0; i + 1 < q0.length; i++) { const a = q0[i], b = q0[i + 1]; const ds = b[0] - a[0], da = b[1] - a[1], l = Math.hypot(ds, da); if (l > 1e-5) seg.push([a, b, da / l, -ds / l]); }
         const lh = vao.y1 - vao.y0, lw = vao.u1 - vao.u0; const len = T.len * w / T.h, vs = T.v[1] - T.v[0];
@@ -242,6 +246,25 @@
         const L = [[[vao.u0, vao.y0], [0, 1], [-1, 0], lh, 0, jan ? 1 : 0, 1], [[vao.u0, vao.y1], [1, 0], [0, 1], lw, lh, 1, 1], [[vao.u1, vao.y1], [0, -1], [1, 0], lh, lh + lw, 1, jan ? 1 : 0]]; if (jan) L.push([[vao.u1, vao.y0], [-1, 0], [0, -1], lw, 2 * lh + lw, 1, 1]);
         for (const [c, al, ac, l, s0, m0, m1] of L) { const ts = cortes(0, l, 1.0, [0.2, l - 0.2]); for (const [a, b, ns, na] of seg) M.grade(ts.length, 2, (i, j) => { const p = j ? b : a; let t = ts[i]; if (i === 0) t = -m0 * p[1]; else if (i === ts.length - 1) t = l + m1 * p[1]; const u = c[0] + al[0] * t + ac[0] * p[1], y = c[1] + al[1] * t + ac[1] * p[1];
           const n = nor(F, ac[0] * na, ac[1] * na, ns); return [pt(F, u, y, p[0]), n, (s0 + t) / len, T.v[0] + vs * p[2], (p[0] < 0 ? 0.62 : p[0] < 0.002 ? 0.75 : 1) * (y < 0.3 ? 0.75 + y * 0.8 : 1)]; }, null, cor); } }); };
+
+    // (the lining of an opening: its two sides, its head and its sill through the wall, in stone — a frame turned back into it drew the picture's
+    // last row of points out over ten centimetres, and past it the shell's bare wall showed: L-2637. The stone: the one told, K.pedra's for the
+    // whole room, or the facing of its own side. A hair inside the bare wall's; fundo: how deep; false: the recipe has its own there. Every
+    // real opening the recipe says nothing of has one)
+    const pedraEm = (F, v) => { if (ob.pedra) return ob.pedra; let q0 = null, w0 = 0.2; for (const q of PEDRA.get(F) || []) { const w = q.a < v.u1 && q.b > v.u0 && (q.a < v.u0 - 0.02 || q.b > v.u1 + 0.02) ? (Math.min(q.y1, v.y1) - Math.max(q.y0, v.y0)) / (v.y1 - v.y0) : 0; if (w > w0 + 0.01) { w0 = w; q0 = q; } }
+      if (!q0) { w0 = 0; for (const L of PEDRA.values()) for (const q of L) { const w = (q.y1 - q.y0) * (q.b - q.a); if (w > w0) { w0 = w; q0 = q; } } } return q0; };
+    const temForro = (F, v) => !S.longe && v.fundo > 0.03 && !v.pintada && F.vaos.includes(v) && !!pedraEm(F, v);
+    K.pedra = function (q) { const T = pinta(q || {}); if (!T || !T.tile) return false; ob.pedra = { T, cor: linCor(q.cor) }; return true; };
+    K.ombreira = function (f, vao, q) { const F = lado(f); if (!F || F.aberto || !vao) return false; if (Array.isArray(vao)) return vao.map(v => K.ombreira(f, v, q)).every(Boolean); FORRO.add(vao); if (q === false) return true; q = q || {}; const T0 = q.tile ? pinta({ tile: q.tile }) : null;
+      return faz(() => { if (!temForro(F, vao) && !T0) return; const P = T0 ? { T: T0, cor: linCor(q.cor) } : pedraEm(F, vao), m = P.T.tile.m, M = malha(P.T.set, q.corte === undefined ? 'olho' : q.corte), g = MOL.get(vao), cor = P.cor, fora = !!S.corpo, porta = vao.y0 < 0.01; const d = q.fundo === undefined ? vao.fundo : q.fundo, e = fora ? 0.0045 : 0.003, s0 = g ? g.boca : 0.004;
+        // (a façade has dozens, each a hand deep: one face a side)
+        const ss = fora ? [-d, s0] : cortes(-d, s0, 0.4), ys = fora ? [vao.y0, vao.y1] : cortes(vao.y0, vao.y1, 1.0, porta ? [0.12, 0.35, vao.y1 - 0.25] : [vao.y0 + 0.2, vao.y1 - 0.25]), us = fora ? [vao.u0, vao.u1] : cortes(vao.u0, vao.u1, 1.0); const luz = s => mix(0.94, 0.76, lim((s0 - s) / Math.max(0.2, d), 0, 1)), alto = y => (1 - 0.22 * Math.exp(-(vao.y1 - y) / 0.2)) * (porta ? 1 - 0.3 * Math.exp(-y / 0.16) : 1);
+        for (const k of [0, 1]) { const u = k ? vao.u1 - e : vao.u0 + e, n = nor(F, k ? -1 : 1, 0, 0); M.grade(ss.length, ys.length, (i, j) => [pt(F, u, ys[j], ss[i]), n, (k ? -ss[i] : ss[i]) / m[0] + 0.5 + k * 0.37, ys[j] / m[1], luz(ss[i]) * alto(ys[j])], null, cor); }
+        M.grade(us.length, ss.length, (i, j) => [pt(F, us[i], vao.y1 - e, ss[j]), [0, -1, 0], us[i] / m[0], ss[j] / m[1] + 0.5, luz(ss[j]) * 0.72], null, cor);
+        // (the sill; at a door's foot the stone lies over the world's board, its edge down to the floor)
+        const ps = porta ? (vao.rua ? 0.0335 : 0.0215) : vao.y0 + e, sb = porta ? 0.012 : s0, s2 = cortes(-d, sb, 0.4); if (porta && (fora || vao.tipo === 'janela')) return; M.grade(us.length, s2.length, (i, j) => [pt(F, us[i], ps, s2[j]), [0, 1, 0], us[i] / m[0], s2[j] / m[1], luz(s2[j]) * (porta ? 0.9 : 1.02)], null, cor);
+        if (porta) M.grade(us.length, 2, (i, j) => [pt(F, us[i], j ? ps : 0, sb), nor(F, 0, 0, 1), us[i] / m[0], (sb + (j ? 0 : ps)) / m[1], j ? 0.85 : 0.6], null, cor); }); };
+    const forra = () => { for (const F of Object.values(S.lados)) if (!F.aberto) for (const v of F.vaos) if (!FORRO.has(v) && temForro(F, v) && (MOL.has(v) || PEDRA.has(F))) K.ombreira(F, v); };
 
     // ---- the floor and the ceiling
     // (a level face over a rectangle [x0, z0, x1, z1] at y, seen from above (1) or from under it (−1), its shade by sh(x, z))
@@ -353,7 +376,7 @@
       const poe = (gz, geo, vira) => { const m = new THREE.Mesh(geo, mt); m.name = 'sala:' + P.nome + (geo === aro ? '/aro' : ''); m.castShadow = m.receiveShadow = true; m.userData.vira = vira; if (o.sombra) o.sombra(m, true); gz.add(m); ob.custo.chamadas++; ob.custo.tri += geo.index.count / 3; };
       for (let k = 0; k < (P.duas ? 2 : 1); k++) { const gz = new THREE.Group(); poe(gz, g, 1); if (face) { poe(gz, g, -1); poe(gz, aro, 1); } P.folhas.push(gz); } }
     ob.anda = function (ms) { if (ob.pronto) return true; const t0 = performance.now(); let q; do {
-        if (fase === 0) { if (ob.fila.length) ob.fila.shift()(); else { fase = 1; ob.panos = []; it = [...ob.malhas.values()]; minst = [...ob.inst.values()]; mport = [...ob.portas.values()]; } }
+        if (fase === 0) { if (ob.fila.length) ob.fila.shift()(); else if (!forrado) { forrado = true; forra(); } else { fase = 1; ob.panos = []; it = [...ob.malhas.values()]; minst = [...ob.inst.values()]; mport = [...ob.portas.values()]; } }
         else if (passos.length) passos.shift()(); else if (it.length) malhaPronta(it.shift()); else if (minst.length) instPronta(minst.shift()); else if (mport.length) portaPronta(mport.shift()); else { G0(); ob.pronto = true; }
         q = performance.now() - t0; } while (!ob.pronto && q < ms); ob.ms += q; ob.fatia = Math.max(ob.fatia, q); return ob.pronto; };
     ob.nivel = function (k) { k = k | 0; if (k === ob.lod) return; ob.lod = k; for (const I of ob.inst.values()) if (I.m && I.lod === undefined) { const g = N.geo(povo, I.nome, k); if (g) { ob.custo.tri += (g.index.count - I.m.geometry.index.count) / 3 * I.list.length; I.m.geometry = branca(g); } } for (const P of ob.portas.values()) if (P.folhas) { const g = N.geo(povo, P.nome, k); if (g) for (const gz of P.folhas) for (const m of gz.children) if (!/aro$/.test(m.name)) { ob.custo.tri += (g.index.count - m.geometry.index.count) / 3; m.geometry = branca(g); } } };
