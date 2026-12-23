@@ -11,7 +11,7 @@ from atelie import Atelie
 from scipy import ndimage as nd
 from forma import Peca, TAU, le_img, mat, rot_x, rot_y, rot_z, v3, u, tira, corta
 
-A = Atelie('grego', herois=('trono',), Q=dict(trono=dict(a=50, n=48, o=72), leao=dict(a=56, n=72, o=74)), relevo=dict(leao=.6, moveis=.45, bronze=.5, edicula=.45, coluna=.45))  # (the throne's points are fine, its picture bears a hard squeeze; the lion's locks do not)
+A = Atelie('grego', herois=('trono',), Q=dict(trono=dict(a=50, n=48, o=72), leao=dict(a=56, n=72, o=74)), relevo=dict(trono=.45, leao=.6, moveis=.45, bronze=.5, edicula=.45, coluna=.45))  # (the throne's points are fine, its picture bears a hard squeeze; the lion's locks do not)
 feito, assado, guarda = A.feito, A.assado, A.guarda
 MARMORE, AZUL, VERM = '#e9e2d4', '#1f3f6e', '#8f3a28'
 
@@ -311,7 +311,7 @@ def acroterio(w=.66, h=.56, px=.0008):
     for an, L_, x0, y0 in ((1.35, .115, .240, .175), (.95, .105, .175, .185)): d, t_, b_ = f._petala(X / .4, Y / .4, x0 / .4, y0 / .4, an, L_ / .4, .10, .6); H = np.maximum(H, np.where(d > 0, f.domo(d, .05) * .8, 0))
     H = np.maximum(H, f.risco(X, Y, f.suave([[.206, .180], [.235, .188], [.262, .184]], 20), np.linspace(.0085, .006, 20)) * .8)
     for an, L_, w_, k in ((.62, .115, .17, .80), (.0, .125, .20, 1.0)): d, t_, b_ = f._petala(X / .4, Y / .4, 0, .012 / .4, an, L_ / .4, w_, .5); H = np.where(d > 0, np.maximum(H * (.55 if an == 0 else 1), f.domo(d, .05) * k), H)
-    H = np.maximum(H, f.domo(f.ell(X, Y, 0, .138, .020, .024), .02)); M = H > .02; M = nd.binary_closing(np.pad(M, 6), iterations=5)[6:-6, 6:-6]; M |= (np.hypot(X, Y - .150) < .165) & (Y > .118) & (X < .150)  # (the palm's heart a whole plate behind its leaves)
+    H = np.maximum(H, f.domo(f.ell(X, Y, 0, .138, .020, .024), .02)); M = H > .02; M = nd.binary_closing(np.pad(M, 6), iterations=5)[6:-6, 6:-6]; M |= np.hypot(X, Y - .262) < .158; M = nd.gaussian_filter(M.astype(np.float32), 2.5) > .5  # (the palm's heart a whole plate behind its leaves)
     H = np.concatenate([H[:, ::-1], H], 1).astype(np.float32); M = np.concatenate([M[:, ::-1], M], 1); return H, f.distancia(M, w)
 
 
