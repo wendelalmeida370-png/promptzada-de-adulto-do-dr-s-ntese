@@ -9,7 +9,8 @@
 //   o3  a quarta parede (D-730, D-738): na taverna, na casa, na ínsula, no sobrado e no paço, o olho fica na sala desde o primeiro
 //       quadro, a mediana nunca a menos de 1 m do ombro (a parte a menos de 1 m é dita), e vê a sala (o chão visto pela lente e pelo
 //       corte, no PC e no celular em pé)
-//   o4  a porta sem salto (D-735): entrando e saindo pela porta, o olho nunca salta num quadro (antes, 4 a 5 m)
+//   o4  a porta sem salto (D-735): entrando e saindo pela porta, o olho nunca salta num quadro (antes, 4 a 5 m) — um prédio de cada tipo, e
+//       um templo de cada povo (o pórtico, o peristilo, a galeria baixa) e os palácios (a parede grossa: L-2636); TIPOS=temple,paco só esses
 //   o5  o quarteirão colado: com o olho para o lado de um vizinho de parede (colado, ou do outro lado de um beco), o vizinho o para —
 //       nunca dentro dele, nada dele entre o olho e o corpo
 //   o6  o save no meio: salvo e aberto com o olho do outro lado da parede e a vista da sala ligada — o olho de volta atrás do corpo, a
@@ -34,6 +35,9 @@
 //       espessura de uma parede (as duas faces dela de costas para ele: não se desenham), o que sobraria dela no ar (os batentes das
 //       portas e das janelas até a verga, as molduras que saem da parede até 12 cm) está todo no corte, de canto a canto e até o teto; a
 //       folha aberta sai com o batente dela; e a parede ao lado fica inteira
+//   o17 o pórtico e o pátio (L-2636): num templo de cada povo com o anexo aberto entre colunas, o corpo vem da rua e fica de pé no pórtico
+//       — o olho longe da cabeça —, entra, volta ao pórtico e vira para a fachada: o prédio deixado se fecha, e nada da fachada é cortado; num
+//       pátio dentro da casca, chegando de uma sala, o olho fica nas paredes do pátio, nunca na cabeça
 //   node qa/olho-dentro.js [mundo]          (padrão: o mundo pronto «metropole»; ONLY=o1,o4 roda só essas partes)
 const path = require('path');
 const M = require(path.join(__dirname, 'nodemundo.js'));
@@ -226,7 +230,8 @@ if (want('o3')) {
 // ================================ o4: a porta sem salto ================================
 if (want('o4')) {
   const res = []; let worst = 0, bad = 0, tot = 0;
-  for (const t of ['house', 'taverna', 'insula', 'sobrado', 'temple', 'paco', 'armazem', 'biblioteca', 'olaria', 'workshop']) for (const b of built(t)) { // (the last two: the ready «cidade» has no ínsula, temple, armazém nor library)
+  const TIPOS = process.env.TIPOS ? process.env.TIPOS.split(',') : ['house', 'taverna', 'insula', 'sobrado', 'temple', 'paco', 'palacio', 'grande_palacio', 'armazem', 'biblioteca', 'olaria', 'workshop']; // (the last two: the ready «cidade» has no ínsula, temple, armazém nor library)
+  for (const t of TIPOS) for (const st of t === 'temple' ? [...new Set(built(t).map(b => b.style))] : [null]) for (const b of built(t).filter(q => st === null || q.style === st)) {
     const p = Sp.planNow(b); if (!p || !p.ok || !p.entrance) continue; const mr = mainRoom(b, p); if (!mr) continue;
     watch(); const r = enter(b, { x: mr.x, z: mr.z, lv: mr.lv }); if (!r.ok || !r.walked || !r.inside) { unwatch(); continue; }
     frames(20, 'dentro'); const In1 = unwatch();
@@ -235,9 +240,34 @@ if (want('o4')) {
     // building is passed over, T-1763)
     watch(); const outOk = r.leave('sai') && !Av.indoors(); frames(40, 'rua'); const Out = unwatch(); if (!outOk) continue;
     const j = Math.max(In1.jump, Out.jump); worst = Math.max(worst, j); bad += In1.bad + Out.bad; tot += In1.n + Out.n;
-    res.push(`${t}#${b.id} entra ${r2(In1.jump)} m · sai ${r2(Out.jump)} m${In1.bad + Out.bad ? ' (' + (In1.first || Out.first) + ')' : ''}`); break;
+    res.push(`${t}${st ? '/' + st : ''}#${b.id} entra ${r2(In1.jump)} m · sai ${r2(Out.jump)} m${In1.bad + Out.bad ? ' (' + (In1.first || Out.first) + ')' : ''}`); break;
   }
-  ok('o4 a porta sem salto: entrando e saindo pela porta, o olho nunca salta num quadro', res.length >= 5 && worst < 0.5 && bad === 0, `${res.length} prédios · o maior salto ${r2(worst)} m num quadro (antes: 4,2 a 4,8 m) · verificador ${bad}/${tot} · ${res.join(' · ')}`);
+  ok('o4 a porta sem salto: entrando e saindo pela porta, o olho nunca salta num quadro', res.length >= (process.env.TIPOS ? 1 : 5) && worst < 0.5 && bad === 0, `${res.length} prédios · o maior salto ${r2(worst)} m num quadro (antes: 4,2 a 4,8 m) · verificador ${bad}/${tot} · ${res.join(' · ')}`);
+}
+
+// ================================ o17: o pórtico e o pátio ================================
+if (want('o17')) {
+  const res = [], res2 = []; let mal = 0; const naSala = (p, m, x, z) => x > m.r[0] && x < m.r[2] && z > m.r[1] && z < m.r[3];
+  const alto = p => (p.shell.annex || []).find(a => p.rooms.some(m => m.open && (m.lv || 0) === (a.lv || 0) && m.r[0] >= a.r[0] - 0.1 && m.r[1] >= a.r[1] - 0.1 && m.r[2] <= a.r[2] + 0.1 && m.r[3] <= a.r[3] + 0.1) && naSala(p, a, p.entrance.x, p.entrance.z - 0.2));
+  for (const st of [...new Set(built('temple').map(b => b.style))]) for (const b of built('temple').filter(q => q.style === st)) {
+    const p = Sp.planNow(b); if (!p || !p.ok || !p.entrance) continue; const a = alto(p); if (!a) continue; const mr = mainRoom(b, p); if (!mr) continue;
+    // (from the street to the middle of the portico, and a moment there: the eye never at the head; then in, and out to the same place)
+    const e = p.entrance, S0 = p.shell.r; const P0 = [b.x * TL + e.x, b.y * TL + (S0[3] + a.r[3]) / 2]; watch(); const r = enter(b, { x: mr.x, z: mr.z, lv: mr.lv }); if (!r.ok || !r.walked || !r.inside) { unwatch(); continue; }
+    frames(20, 'dentro'); if (!walkTo(P0[0], P0[1], 'volta', { max: 1500 })) { unwatch(); continue; } frames(90, 'no pórtico'); const R = unwatch(); const cur1 = R.cur.slice(-40).reduce((x, c) => x + c, 0) / 40;
+    // (turned to the front, as a hand turns it — a second and a half —: the eye out in the street, the building closed, the front whole)
+    const y0 = C3.yaw, y1 = -Math.PI / 2; watch(); for (let k = 0; k < 90; k++) { C3.yaw = y0 + wrap(y1 - y0) * (k + 1) / 90; frame('vira'); } frames(60, 'olha a fachada'); const R2 = unwatch(); const E = C3.last.pos, ez = E[2] - b.y * TL; const cortes = C3.cutBoxes().length, aberto = !!C3.open();
+    // (and from the street, straight to the portico: another life, the eye behind it out of doors)
+    const D = r.D; release(); const v = grownUp(b); fresh(v); v.inside = 0; const o0 = stepsWay(b, p, D); v.x = o0.from[0] / TL; v.y = o0.from[1] / TL; let cur2 = -1; if (take(v, Math.atan2(-D.nz, -D.nx))) { frames(6, 'fora'); watch(); for (const q of o0.way) walkTo(q[0], q[1], 'chega'); walkTo(P0[0], P0[1], 'chega'); frames(150, 'parado no pórtico'); const R3 = unwatch(); cur2 = Math.min(...R3.cur.slice(-60)); if (R3.bad) mal++; }
+    const bom = R.bad === 0 && cur1 > 1.2 && R2.bad === 0 && !aberto && cortes === 0 && ez > S0[3] + 0.3 && cur2 > 1.2; if (!bom) mal++;
+    res.push(`${st}#${b.id} (o teto a ${r2(a.h)} m) no pórtico ${r2(cur1)} m do ombro · virado para a fachada ${aberto ? 'aberto' : 'fechado'}, ${cortes} cortes · da rua ${r2(cur2)} m${R.bad + R2.bad ? ' (' + (R.first || R2.first) + ')' : ''}`); break;
+  }
+  for (const t of ['house', 'quartel', 'tecelagem', 'workshop', 'storehouse', 'grande_palacio']) for (const b of built(t)) {
+    const p = Sp.planNow(b); if (!p || !p.ok || !p.entrance || p.shell.kind !== 'rect') continue; const S0 = p.shell.r; const m = p.rooms.find(q => q.open && (q.lv || 0) === (p.entryLv || 0) && q.r[0] > S0[0] - 0.05 && q.r[1] > S0[1] - 0.05 && q.r[2] < S0[2] + 0.05 && q.r[3] < S0[3] + 0.05); if (!m) continue;
+    const pts = []; for (let x = m.r[0] + 0.4; x < m.r[2] - 0.4; x += 0.2) for (let z = m.r[1] + 0.4; z < m.r[3] - 0.4; z += 0.2) if (In.walk(b, m.lv, x, z, 0.36)) pts.push([x, z]); if (!pts.length) continue; const cx = (m.r[0] + m.r[2]) / 2, cz = (m.r[1] + m.r[3]) / 2; pts.sort((q, c) => Math.hypot(q[0] - cx, q[1] - cz) - Math.hypot(c[0] - cx, c[1] - cz));
+    watch(); const r = enter(b, { x: pts[0][0], z: pts[0][1], lv: m.lv }); if (!r.ok || !r.walked || !r.inside) { unwatch(); continue; } frames(120, 'no pátio'); const R = unwatch(); const cur = Math.min(...R.cur.slice(-60)); if (R.bad || cur < 0.9) mal++;
+    res2.push(`${t}/${b.style}#${b.id} ${r2(cur)} m${R.bad ? ' (' + R.first + ')' : ''}`); break;
+  }
+  ok('o17 o pórtico e o pátio: o olho nunca na cabeça de quem para neles, e a fachada inteira para quem se vira para ela', res.length >= 2 && res2.length >= 2 && !mal, `${res.join(' | ')} || pátios: ${res2.join(' · ')}`);
 }
 
 // ================================ o5: o quarteirão colado ================================

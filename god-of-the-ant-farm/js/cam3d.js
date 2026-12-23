@@ -158,18 +158,23 @@
     const b = room.b, L = G.Space.TILE;
     return !G.Space.inBody(room.p.shell, room.lv || 0, X - b.x * L, Z - b.y * L);
   }
-  // (a point of the lot under the roof: the shell, or an annex of the storey — not the yard)
+  // (a point of the lot under the roof: the shell, or an annex of the storey — not the yard, nor an annex that is open air between its
+  // columns: a temple's portico, a peristyle. Taken for a room, the portico had no walls of its own and the eye was kept to those of the
+  // nave behind: the body two strides out of it, the eye was thrown 2,9 m into its head — L-2636)
   function roofed(p, lv, x, z) {
     const sh = p.shell; if (sh.kind === 'round' ? Math.hypot(x - sh.cx, z - sh.cz) < sh.r : x > sh.r[0] && x < sh.r[2] && z > sh.r[1] && z < sh.r[3]) return true;
-    return (sh.annex || []).some(a => (a.lv || 0) === (lv || 0) && x > a.r[0] && x < a.r[2] && z > a.r[1] && z < a.r[3]);
+    return !!annexAt(p, lv, x, z, 0) && !roomAt(p, lv, x, z, true);
   }
+  const annexAt = (p, lv, x, z, m) => (p.shell.annex || []).find(a => (a.lv || 0) === (lv || 0) && x > a.r[0] - m && x < a.r[2] + m && z > a.r[1] - m && z < a.r[3] + m);
+  const roomAt = (p, lv, x, z, open) => p.rooms.find(m => (m.lv || 0) === (lv || 0) && !!m.open === !!open && x >= m.r[0] - 0.05 && x <= m.r[2] + 0.05 && z >= m.r[1] - 0.05 && z <= m.r[3] + 0.05);
   C3.EYE_FLOOR = 0.3; // (metres: the eye keeps over the floor of the body's storey, all over its building's lot)
   // (the building open to the eye, with what the cut needs of it: its storey's floor and ceiling in the world's metres, the room the
   // body is in — the plan's —, the lot)
   function openTo(inn, body, was) {
     const b = inn.b, p = inn.p, L = G.Space.TILE; const l = p.levels.find(q => q.lv === inn.lv) || p.levels[0] || { y: 0, h: 2.6 };
     const y0 = G.Space.plinth(b).y0; const x = body.X - b.x * L, z = body.Z - b.y * L;
-    const rm = p.rooms.find(m => m.lv === inn.lv && !m.open && x >= m.r[0] - 0.05 && x <= m.r[2] + 0.05 && z >= m.r[1] - 0.05 && z <= m.r[3] + 0.05);
+    // (a court inside the shell — open to the sky, its rooms round it —: its own walls keep the eye, not those of the room just left)
+    const rm = roomAt(p, inn.lv, x, z) || roomAt(p, inn.lv, x, z, true);
     // (the floor: the storey's — or where the feet are, if lower: on the steps up through a podium inside the walls, the body stood
     // over a metre under its storey's floor, and the whole lot was floor over its head — the temple#5087 of the metropole)
     // (the ceiling: the storey's height, or the slab of the storey over it, or — the top one — under the roof's lowest band, as the
@@ -186,7 +191,7 @@
     // (the room's own ceiling, as G.Sala3D has it — its storey's height, less a slab over all of it —: a hall two storeys high goes on over the
     // ceiling the eye keeps under, and its walls with it)
     let alto = l.h || 2.6; if (rm) { const r = rm.r; for (const q of p.levels) if (q.y > l.y + 0.5 && q.area) for (const a of q.areas || [q.area]) if (a[0] < r[0] + 0.15 && a[1] < r[1] + 0.15 && a[2] > r[2] - 0.15 && a[3] > r[3] - 0.15) alto = Math.min(alto, q.y - (q.slab || 0) - l.y); }
-    return { b, p, alto: rm || !(was && was.b === b) ? y0 + l.y + alto : was.alto, lv: inn.lv, y0, fy: Math.min(y0 + l.y, body.Y), fc: y0 + Math.max(l.y + 1.9, top), ceilUp: up ? y0 + up.y - (up.slab || 0.2) - 0.02 : null, lyMin: y0 + l.y + 1.9,
+    return { b, p, alto: rm || !(was && was.b === b) ? y0 + l.y + alto : was.alto, lv: inn.lv, y0, piso: y0 + l.y, fy: Math.min(y0 + l.y, body.Y), fc: y0 + Math.max(l.y + 1.9, top), ceilUp: up ? y0 + up.y - (up.slab || 0.2) - 0.02 : null, lyMin: y0 + l.y + 1.9,
       upLv: up ? up.lv : null, upTop: up ? (up2 ? y0 + up2.y - (up2.slab || 0.2) - 0.02 : null) : null, upMin: up ? y0 + up.y + 1.9 : null,
       rm: rm ? rm.r : (was && was.b === b ? was.rm : null), box, X0: b.x * L, Z0: b.y * L, X1: (b.x + b.w) * L, Z1: (b.y + b.h) * L };
   }
@@ -201,7 +206,11 @@
   // (the ceiling over a point of the open building, world metres: the slab of the storey over it; the top storey's, the roof's
   // underside — the band the eye's solid has under the roof (planSolid) —; out of the shell, the shell's edge's nearest — the eaves:
   // the storey's lowest there dropped the eye backing out past a wall by a metre in a frame)
-  function ceilAt(o, X, Z, noHole) {
+  // (of the building just left, as much higher as the body has climbed since its floor — a slope at the door —: held under the ceiling of a
+  // room two metres below the feet, the boom ran down into the lintel and the eye came in 1,4 m in a frame, the armazém#23631 — L-2636)
+  const ceilAt = (o, X, Z, noHole) => ceilOf(o, X, Z, noHole) + (o === kept ? o.sobe || 0 : 0);
+  const inShell = (sh, x, z, m) => (sh.kind === 'round' ? Math.hypot(x - sh.cx, z - sh.cz) < sh.r + m : !!sh.r && x > sh.r[0] - m && x < sh.r[2] + m && z > sh.r[1] - m && z < sh.r[3] + m);
+  function ceilOf(o, X, Z, noHole) {
     const p = o.p, sh = p.shell; let x = X - o.X0, z = Z - o.Z0;
     if (sh.kind === 'round') { const dx = x - sh.cx, dz = z - sh.cz, d = Math.hypot(dx, dz), m = sh.r - 0.01; if (d > m) { x = sh.cx + dx * m / d; z = sh.cz + dz * m / d; } }
     else if (sh.r) { x = G.clamp(x, sh.r[0] + 0.01, sh.r[2] - 0.01); z = G.clamp(z, sh.r[1] + 0.01, sh.r[3] - 0.01); }
@@ -211,7 +220,7 @@
     return Math.max(o.fc, o.y0 + roofIn(p, x, z) - 0.3);
   }
   // (a point under the shell's roof or its eaves — m past its walls —, not over the yard: the open sky)
-  function underRoof(o, X, Z, m) { const sh = o.p.shell, x = X - o.X0, z = Z - o.Z0; return sh.kind === 'round' ? Math.hypot(x - sh.cx, z - sh.cz) < sh.r + m : !!sh.r && x > sh.r[0] - m && x < sh.r[2] + m && z > sh.r[1] - m && z < sh.r[3] + m; }
+  const underRoof = (o, X, Z, m) => inShell(o.p.shell, X - o.X0, Z - o.Z0, m);
   // (how far a point stands out of the room's box, along the ground, metres)
   const outOfBox = (o, X, Z) => { const r = o.box, x = X - o.X0, z = Z - o.Z0; return Math.hypot(Math.max(r[0] - x, 0, x - r[2]), Math.max(r[1] - z, 0, z - r[3])); };
   // (the room's volume to the eye: over the floor of its storey (all over the lot), under its ceiling, never further out of its walls
@@ -273,8 +282,8 @@
     const annex = !inShell && (sh.annex || []).find(a => x > a.r[0] && x < a.r[2] && z > a.r[1] && z < a.r[3]);
     if (!inShell && !annex) return stone(); // (the yard, the street: open — but for the form's stone there)
     // (another building's rooms, while the body is in one: closed — the eye stops at its walls; only the body's own is open to it)
-    if (eb && b !== eb.b) return annex ? y < (annex.h || 2.2) + 0.6 : y < roofIn(p, x, z) + 0.7;
-    if (annex) return y > (annex.h || 2.2) - 0.05 && y < (annex.h || 2.2) + 0.6; // (an annex's room under its lean-to)
+    if (eb && b !== eb.b) return annex ? y < floorOf(p, annex.lv) + (annex.h || 2.2) + 0.6 : y < roofIn(p, x, z) + 0.7;
+    if (annex) { const h = floorOf(p, annex.lv) + (annex.h || 2.2); return y > h - 0.05 && y < h + 0.6; } // (an annex's room under its lean-to: its height from its storey's floor, up on a temple's podium)
     const lv = p.levels.slice().sort((a, c) => a.y - c.y); let l = null; for (const q of lv) if (y >= q.y - 0.02) l = q;
     const C = G.Interiors.CELL;
     // (the hole a flight comes up through, in a storey's floor — its hatch, an open height —: where the head of one climbing it
@@ -298,6 +307,7 @@
     if (c === C.OUT || c === C.VOID) return stone();
     return false;
   }
+  const floorOf = (p, lv) => { const l = p.levels.find(q => q.lv === (lv || 0)); return l ? l.y : 0; };
   // (the top of the walls of a storey on its cells, over its floor — 0 where none of its walls is: the plan's walls laid on its
   // grid, once a plan; a cell a wall marks gets its height, the parapet's 0.9 m, the storey's wall its own)
   const tops = new WeakMap();
@@ -441,7 +451,10 @@
       if (P.X > X1 - ins) push([X1 - ins - 0.04, y0, za, X1 + outw, top, zb]);
       if (P.Z < Z0 + ins) push([xa, y0, Z0 - outw, xb, top, Z0 + ins + 0.04]);
       if (P.Z > Z1 - ins) push([xa, y0, Z1 - ins - 0.04, xb, top, Z1 + outw]); };
-    if (o.rm && !nobre(o.b)) sides(o.rm, 0, 0.6, C3.CUT_SPAN);
+    // (the body and the eye both out of the building just left, the eye clear of its wall: no wall of it is behind them — turned to look at it
+    // from its own portico, a temple's front had a hole where its door was, L-2636 —, only what stands on the line between them)
+    const fora = o === kept && !inShell(o.p.shell, P.X - o.X0, P.Z - o.Z0, 0.3) && !inShell(o.p.shell, body.X - o.X0, body.Z - o.Z0, 0);
+    if (fora) { /* (nothing) */ } else if (o.rm && !nobre(o.b)) sides(o.rm, 0, 0.6, C3.CUT_SPAN);
     else if (o.rm) { const r = o.rm, O = [o.X0, o.Z0], E = [P.X, P.Z], g = C3.CUT_NOBRE, sp = C3.CUT_SPAN;
       for (const [k, i, s] of [[0, 0, 1], [0, 2, -1], [1, 1, 1], [1, 3, -1]]) { const f = O[k] + r[i]; if ((f - E[k]) * s <= 0) continue; // (the eye past this wall's face)
         // (along it: past the corner only with the eye past the wall beside it too)
@@ -461,7 +474,7 @@
         const xs = [a[0] + nx * w, a[0] - nx * w, b[0] + nx * w, b[0] - nx * w], zs = [a[1] + nz * w, a[1] - nz * w, b[1] + nz * w, b[1] - nz * w];
         pushIn([Math.min(xs[0], xs[1], xs[2], xs[3]), y0, Math.min(zs[0], zs[1], zs[2], zs[3]), Math.max(xs[0], xs[1], xs[2], xs[3]), top, Math.max(zs[0], zs[1], zs[2], zs[3])]); } }
     // (the shell's sides that face the eye; a round one, the part of its ring on the eye's side)
-    if (sh.kind === 'round') { const cx = o.X0 + sh.cx, cz = o.Z0 + sh.cz, r = sh.r; if (Math.hypot(P.X - cx, P.Z - cz) > r - (sh.t || 0.3)) { const ax = Math.abs(P.X - cx) >= Math.abs(P.Z - cz);
+    if (fora) { /* (nothing) */ } else if (sh.kind === 'round') { const cx = o.X0 + sh.cx, cz = o.Z0 + sh.cz, r = sh.r; if (Math.hypot(P.X - cx, P.Z - cz) > r - (sh.t || 0.3)) { const ax = Math.abs(P.X - cx) >= Math.abs(P.Z - cz);
       const sp = C3.CUT_SPAN; if (ax) { const s = Math.sign(P.X - cx); push([s > 0 ? cx + r * 0.35 : cx - r - 40, y0, Math.max(cz - r - 0.6, P.Z - sp), s > 0 ? cx + r + 40 : cx - r * 0.35, top, Math.min(cz + r + 0.6, P.Z + sp)]); }
       else { const s = Math.sign(P.Z - cz); push([Math.max(cx - r - 0.6, P.X - sp), y0, s > 0 ? cz + r * 0.35 : cz - r - 40, Math.min(cx + r + 0.6, P.X + sp), top, s > 0 ? cz + r + 40 : cz - r * 0.35]); } } }
     else if (sh.r) sides(sh.r, sh.t || 0.3, 40, C3.CUT_SPAN); // (out to the lot's edge, the eaves': what hangs on the cut wall goes with it — a tavern's sign, L-1867)
@@ -486,22 +499,26 @@
     // on the way to the port, had the eye pushed into its own head and still out of the shell, L-449)
     if (inn && inn.p.shell && inn.p.shell.kind === 'aberta') inn = null;
     // (under the roof: the fourth wall; a cellar: the room of before; the yard: out of doors)
-    room = null; let open = null;
+    room = null; let open = null, alp = null; // (alp: the open portico or gallery the body stands in — its roof's underside and its rectangle, world metres)
     if (inn) { const L = G.Space.TILE; const l = inn.p.levels.find(q => q.lv === inn.lv);
-      if (!roofed(inn.p, inn.lv, body.X - inn.b.x * L, body.Z - inn.b.y * L)) inn = null; else if (l && l.y < -0.05) room = byOuterDoor(inn, body) ? null : inn; else open = inn; }
+      if (!roofed(inn.p, inn.lv, body.X - inn.b.x * L, body.Z - inn.b.y * L)) { const X0 = inn.b.x * L, Z0 = inn.b.y * L, a = annexAt(inn.p, inn.lv, body.X - X0, body.Z - Z0, 0);
+        if (a) alp = { y: G.Space.plinth(inn.b).y0 + floorOf(inn.p, a.lv) + (a.h || 2.2), r: [X0 + a.r[0], Z0 + a.r[1], X0 + a.r[2], Z0 + a.r[3]] }; inn = null; } else if (l && l.y < -0.05) room = byOuterDoor(inn, body) ? null : inn; else open = inn; }
     // (the fourth wall opens with the body in the door's opening: shut to the eye while the body crossed it, the boom met the jambs —
     // the walk turning through a door swept it across the front wall — and the eye was thrown in to them, 3,5 to 4,5 m in a frame)
     if (open) { eb = openTo(open, body, eb); kept = null; }
     else if (room) { eb = null; kept = null; }
     else { if (eb && eb !== kept && G.S.buildings.get(eb.b.id) === eb.b) kept = eb;
-      if (kept && !(G.S.buildings.get(kept.b.id) === kept.b && C3.last && through(kept, body, C3.last.pos))) kept = null;
+      if (kept && !(G.S.buildings.get(kept.b.id) === kept.b && C3.last && !kept.livre && through(kept, body, C3.last.pos))) kept = null;
       // (its floor follows the feet down — the steps of a podium out of its walls: the eye thrown in to the shoulder, the temple#5087)
-      if (kept) kept.fy = Math.min(kept.fy, body.Y);
+      if (kept) { kept.fy = Math.min(kept.fy, body.Y); kept.sobe = Math.max(0, body.Y - kept.piso); }
       eb = kept; }
     // (a new room for the eye — come in, gone from one to another —: what the eye had out of its box glides in)
     { const key = eb ? eb.b.id + ':' + eb.lv + ':' + (eb === kept ? 'k' : eb.box.join(',')) : '';
       if (key !== boxKey) { boxKey = key; allowH = allowV = 0; if (eb && C3.last && lastOk) { const q = C3.last.pos; allowH = Math.max(0, outOfBox(eb, q[0], q[2]) - C3.BEYOND) + 0.4; allowV = Math.max(0, q[1] - (ceilAt(eb, q[0], q[2]) - C3.CEIL_GAP)) + 0.2; } } // (and the eye's sphere round it)
-      else { allowH = Math.max(0, allowH - 3 * rdt); allowV = Math.max(0, allowV - 4 * rdt); } }
+      else { allowH = Math.max(0, allowH - 3 * rdt); allowV = Math.max(0, allowV - 4 * rdt); }
+      // (in the opening of a door through a thick wall the body itself is further out of the room than the eye may go: the eye goes with it —
+      // the great palace's street door, a wall of 0,8 m, threw it 3,2 m into the head, L-2636)
+      if (eb && eb !== kept) allowH = Math.max(allowH, outOfBox(eb, body.X, body.Z) + 0.4 - C3.BEYOND); }
     // (the «Vista da sala» ends out of the roof it was asked under; the lens opens a little under a roof, slowly)
     if (!open) vistaOn = false;
     vistaK += ((vistaOn ? 1 : 0) - vistaK) * (1 - Math.exp(-C3.VISTA.k * rdt)); if (vistaK < 1e-3) vistaK = 0;
@@ -554,7 +571,13 @@
         for (const [f, sd] of [[0.35, 0], [0.7, 0], [1, 0], [1, 0.2], [1, -0.2], [1.06, 0]]) { const ex = piv.X - cy * ch * f - sy * sd, ez = piv.Z - sy * ch * f + cy * sd;
           if (eb === kept && !(W.inb(ex / T, ez / T) && G.S.occ[W.idx(ex / T, ez / T)] === eb.b.id && underRoof(eb, ex, ez, 0.8))) continue;
           want = Math.min(want, Math.asin(G.clamp((ceilAt(eb, ex, ez) - C3.CEIL_GAP + allowV - 0.18 - piv.Y) / Math.max(0.6, dist * f), -0.35, 1))); } }
-      poCap = want < poCap ? want : poCap + (want - poCap) * (1 - Math.exp(-4 * rdt)); } // (down at once — the glide in is the allowance's —, up eased)
+      // (in an open gallery, the boom goes out under the edge of its roof: a low one — 1,8 m, the gallery round a temple of the north — had the
+      // eye against its boards, at the head)
+      if (alp && (!eb || eb === kept)) { const cy = -Math.cos(C3.yaw), sy = -Math.sin(C3.yaw), q = (k, u) => (u > 1e-6 ? (alp.r[k + 2] - [piv.X, piv.Z][k]) / u : u < -1e-6 ? (alp.r[k] - [piv.X, piv.Z][k]) / u : 1e9);
+        const sai = Math.max(0.05, Math.min(q(0, cy), q(1, sy), dist)); want = Math.min(want, Math.max(-0.35, Math.atan2(alp.y - 0.19 - piv.Y, sai))); }
+      // (down at once — the glide in is the allowance's —; up eased, toward the tilt the player has, and free from there: eased toward all the
+      // orbit has, the eye flew up 0,4 m a frame on coming out of a door — L-2636)
+      const alvo = Math.min(want, pit); poCap = want < poCap ? want : poCap > alvo - 0.01 ? want : poCap + (alvo - poCap) * (1 - Math.exp(-4 * rdt)); }
     const poAt = dd => Math.min(poCap, Math.max(pit, -Math.asin(Math.min(1, Math.max(0.2, piv.Y - (body.Y + 0.45)) / Math.max(0.5, dd)))));
     // over the shoulder — the right or the left, crossing over in a moment —, closer in, nearer the middle; aiming, farther out
     const shW = (OPT.side < 0 ? -1 : 1) * G.lerp(0.32 * G.clamp(C3.cur / 4, 0.3, 1), 0.58, aimK); shNow += (shW - shNow) * (1 - Math.exp(-7 * rdt));
@@ -621,6 +644,10 @@
     if (dk && dk.roll) cam.rotateZ(dk.roll);
     // (the cut of the fourth wall, and the body in a weave when the eye is at its head)
     cuts = eb ? cutFor(eb, P, body, piv) : NONE; keeps = eb && eb !== kept ? keepFor(eb, body) : NONE;
+    // (in its open portico, where the line to the eye crosses the lot whichever way one looks, the building just left is a building again to
+    // the eye as soon as the eye is out of its walls and nothing of it would stop the boom: the front whole, and the eye never thrown in when it
+    // closes. Without a portico it stays open while the eye is through it, as before: closed sooner, the front wall swept the eye in 1,9 m)
+    if (eb && eb === kept && alp) { eb = null; kept.livre = !inShell(kept.p.shell, P.X - kept.X0, P.Z - kept.Z0, 0.3) && reach(Q, d, C3.cur + 0.05) >= C3.cur + 0.04; eb = kept; }
     { const dH = Math.hypot(P.X - piv.X, P.Y - piv.Y, P.Z - piv.Z); fade = G.clamp((C3.FADE_NEAR - dH) / C3.FADE_SPAN, 0, 1); }
     C3.last = { pos: [P.X, P.Y, P.Z], at: aim, fov: cam.fov, cur: C3.cur, sh: shD, piv: [piv.X, piv.Y, piv.Z], body: [body.X, body.Y, body.Z] }; lastOk = true;
   };
