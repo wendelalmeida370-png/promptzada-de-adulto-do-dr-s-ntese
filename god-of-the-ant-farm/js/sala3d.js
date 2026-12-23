@@ -173,11 +173,9 @@
     K.toma = it => { if (it) ob.toma.add(it.id); return true; };
     // (the plan's piece with a model's face: as big as the model is, or — ajusta — as wide and as deep as the piece)
     K.item = function (it, nome, q) { if (!it) return false; q = q || {}; const M = acha('modelo', nome); if (!M) return false; const b = M.box; let k = q.k === undefined ? [1, 1, 1] : Array.isArray(q.k) ? q.k.slice() : [q.k, q.k, q.k]; if (q.ajusta) k = [it.w / (b[3] - b[0]), k[1], it.d / (b[5] - b[2])];
-      const p = [it.x, it.y + (q.y === undefined ? CHAO : q.y), it.z], ry = it.ry + (q.ry || 0);
+      const p = [it.x, it.y + (q.y === undefined ? CHAO : q.y), it.z], ry = it.ry + (q.ry || 0); K.modelo(nome, Object.assign({}, q, { p, ry, k }));
       // (where it burns: each wick of the model — its anchors bico1, bico2, … in the pack, or the ones the recipe says, q.bicos —, a flame on each: D-1303)
-      const B = q.bicos || Object.keys(M.anc || {}).filter(a => /^bico/.test(a)).sort().map(a => M.anc[a]);
-      // (a lampstand throws no shadow: its light stands in the middle of its wicks, and the candle an inch from it put half the room out — L-2586)
-      K.modelo(nome, Object.assign(B.length ? { sombra: false } : {}, q, { p, ry, k })); if (B.length) { const c = Math.cos(ry), s = Math.sin(ry); ob.bicos.set(it.id, B.map(a => [p[0] + a[0] * k[0] * c + a[2] * k[2] * s, p[1] + a[1] * k[1], p[2] - a[0] * k[0] * s + a[2] * k[2] * c])); }
+      const B = q.bicos || Object.keys(M.anc || {}).filter(a => /^bico/.test(a)).sort().map(a => M.anc[a]); if (B.length) { const c = Math.cos(ry), s = Math.sin(ry); ob.bicos.set(it.id, B.map(a => [p[0] + a[0] * k[0] * c + a[2] * k[2] * s, p[1] + a[1] * k[1], p[2] - a[0] * k[0] * s + a[2] * k[2] * c])); }
       return K.toma(it); };
     // (a column to the ceiling, or to ate: its base and its capital as they are, its shaft drawn out between them)
     K.coluna = function (it, q) { q = Object.assign({ base: 'coluna-base', fuste: 'coluna-fuste', capitel: 'coluna-capitel' }, q || {}); const M = ['base', 'fuste', 'capitel'].map(k => (q[k] ? acha('modelo', q[k]) : null)); if (!M[1]) return false; const topo = (q.ate === undefined ? S.H : q.ate) - (q.abaco ? q.abaco.h : 0);
