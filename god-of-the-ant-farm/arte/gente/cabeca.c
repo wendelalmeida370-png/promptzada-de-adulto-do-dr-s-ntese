@@ -85,6 +85,7 @@ static void orelha_faz(void) {
   curva(EC, H, 12, 8); curva(EC + 1, A, 5, 8); curva(EC + 2, A1, 3, 8); curva(EC + 3, A2, 3, 8); curva(EC + 4, R, 4, 8); }
 static F tubo(const Curva *c, F v, F u, F w) { F b = 1e9; for (int i = 0; i < c->n - 1; i++) b = mn(b, cap(v, u, w, c->q[i][0], c->q[i][1], c->q[i][2], c->q[i+1][0], c->q[i+1][1], c->q[i+1][2], c->q[i][3], c->q[i+1][3])); return b; }
 static F orelha(F v, F u, F w, F *oco) {
+  w += .11f * mx(2 - u, 0);   /* (its lower half lies nearer the head) */
   F lo = P(orelha_lobulo), uu = u - 3, vv = v - 1.2f + .06f * uu;
   /* the leaf: an egg, dished, that climbs to its rim */
   F egg = elip(vv, uu, 0, 15.6f + mn(uu, 0) * .14f, 27.f, 1e3f), wc = -1.0f + .0068f * (vv * vv + .22f * uu * uu); F d = smax(egg, fabsf(w - wc) - 1.25f, 2.f);
@@ -92,18 +93,20 @@ static F orelha(F v, F u, F w, F *oco) {
   F o = smin(elip(v + .2f, u + 6.4f, w - 3.4f, 8.2f, 8.6f, 9.0f), elip(v + 2.2f - .25f * (u - 6), u - 6.0f, w - 3.0f, 8.0f, 6.2f, 7.0f), 4.f); d = smin(d, smax(o - 2.5f, w + .4f, 1.5f), 3.f);
   d = smin(d, tubo(EC, v, u, w), 1.8f); F t = smin(tubo(EC + 1, v, u, w), smin(tubo(EC + 2, v, u, w), tubo(EC + 3, v, u, w), 2), 2); d = smin(d, t, 3.4f);
   /* the lobe: thin, soft, its front edge grown into the cheek */
-  d = smin(d, elip(v + 2.6f, u + 21.5f + lo * .5f, w - .2f + .10f * (v + 2.6f), 7.4f, 8.2f + lo * .6f, 2.7f), 5.f);
+  d = smin(d, elip(v + 3.2f, u + 20.8f + lo * .45f, w - .2f + .10f * (v + 2.6f), 7.8f, 7.4f + lo * .45f, 2.7f), 5.f);
+  /* behind, the bowl's back: a hill that fills half of the cleft between the ear and the skull */
+  d = smin(d, elip(v - 1.f, u - 1.f, w + 6.5f, 9.5f, 14.f, 8.f), 6.f);
   d = smax(d, -o, 1.8f); d = smin(d, tubo(EC + 4, v, u, w), 2.2f);
-  d = smin(d, elip(v + 9.8f, u + 18.f + lo * .45f, w + 8.f - .5f * (v + 9.8f), 3.4f, 7.f + lo * .5f, 8.5f), 5.f);
+  d = smin(d, elip(v + 10.2f, u + 19.5f + lo * .45f, w + 7.f - .5f * (v + 9.8f), 4.0f, 8.2f + lo * .45f, 8.5f), 5.f);
   /* tragus, antitragus */
-  F tr = smin(elip(v + 11.2f - .3f * (w - 1), u + 6.0f, w - .6f, 2.8f, 5.4f, 4.4f), elip(v - 1.0f, u + 15.4f, w - 1.2f, 4.0f, 2.5f, 2.8f), .5f); d = smin(d, tr, 2.6f);
+  F tr = smin(elip(v + 10.3f - .35f * (w - 1), u + 6.0f, w - .8f, 3.5f, 5.8f, 4.4f), elip(v - 1.0f, u + 15.4f, w - 1.2f, 4.0f, 2.5f, 2.8f), .5f); d = smin(d, tr, 2.6f);
   /* the canal, forward under the tragus */
-  F ca = cap(v, u, w, -6.6f, -6.8f, -3.6f, -12.5f, -6.0f, -10.f, 3.0f, 2.4f); d = smax(d, -ca, 1.2f); *oco = smin(smax(o, -tr, 1.5f), ca, 1.f); return d;
+  F ca = cap(v, u * .72f, w, -6.2f, -4.9f, -4.0f, -12.5f, -4.3f, -10.f, 2.5f, 2.2f); d = smax(d, -ca, 1.2f); *oco = smin(smax(o, -tr, 1.5f), ca, 1.f); return d;
 }
 
 /* ---- hair and cloth: swept locks ---- */
 typedef struct { F a[3], b[3], na[3], nb[3], ua[3], ub[3], ra, rb, ha, hb, ta, tb; int m; } Seg;   /* two ends, the way out of the skin and the way it runs at each, the half width, the half thickness, how far along the lock */
-typedef struct { F sulcos, fundo, fase, k; } Mecha;
+typedef struct { F sulcos, fundo, fase, k, cai; } Mecha;   /* (cai: how deep it is filled under its middle line, down into the head: no lock hangs over a slit) */
 static Seg *SG; static Mecha *ME; static long NSG, NME; static F GX0[3], GH = 7; static int GN[3]; static int *GI, *GL; static F SBUX;
 void poe_mechas(const F *s, long ns, const F *m, long nm, F folga) {
   free(SG); free(ME); free(GI); free(GL); GI = GL = 0; SG = malloc((ns + 1) * sizeof(Seg)); ME = malloc((nm + 1) * sizeof(Mecha)); NSG = ns; NME = nm; memcpy(ME, m, nm * sizeof(Mecha)); SBUX = folga; if (!ns) return;
@@ -125,7 +128,7 @@ static F uma_mecha(const Seg *g, F t, F x, F y, F z) {
   F vx = x - c[0], vy = y - c[1], vz = z - c[2], r = g->ra + (g->rb - g->ra) * t, h = g->ha + (g->hb - g->ha) * t, tx = T3[0], ty = T3[1], tz = T3[2]; il = 1 / mx(len3(tx, ty, tz), 1e-4f); tx *= il; ty *= il; tz *= il; r = mx(r, .1f); h = mx(h, .1f);
   F nx = g->na[0] + (g->nb[0] - g->na[0]) * t, ny = g->na[1] + (g->nb[1] - g->na[1]) * t, nz = g->na[2] + (g->nb[2] - g->na[2]) * t, dt = nx * tx + ny * ty + nz * tz; nx -= dt * tx; ny -= dt * ty; nz -= dt * tz; il = 1 / mx(len3(nx, ny, nz), 1e-4f); nx *= il; ny *= il; nz *= il;
   F bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx, H = vx * nx + vy * ny + vz * nz, B = vx * bx + vy * by + vz * bz, s = g->ta + (g->tb - g->ta) * t, T = (s < .001f || s > .999f) ? vx * tx + vy * ty + vz * tz : 0;
-  F a = B / r, b = H / h, k0 = sqrtf(a * a + b * b + 1e-9f), k1 = sqrtf(a * a / (r * r) + b * b / (h * h) + 1e-12f), d = k0 * (k0 - 1) / k1; if (T != 0) d = sqrtf(mx(d, 0) * mx(d, 0) + T * T) + mn(d, 0);
+  H = H < 0 ? mn(H + ME[g->m].cai, 0) : H; F a = B / r, b = H / h, k0 = sqrtf(a * a + b * b + 1e-9f), k1 = sqrtf(a * a / (r * r) + b * b / (h * h) + 1e-12f), d = k0 * (k0 - 1) / k1; if (T != 0) d = sqrtf(mx(d, 0) * mx(d, 0) + T * T) + mn(d, 0);
   const Mecha *M = ME + g->m; if (M->sulcos > 0 && d < 4 && H > -.5f * h) { F f = M->fundo * sst(0, .12f, s) * (1 - .6f * sst(.75f, 1, s)); F q = cl(a, -1.1f, 1.1f) * M->sulcos * .5f + M->fase + .35f * sinf(s * 5.1f + M->fase * 7); q -= floorf(q); F v = 1 - fabsf(2 * q - 1); d += f * (.5f + .5f * cosf(3.14159f * v)) * mn(r / 3.5f, 1.2f); }
   return d;
 }
@@ -143,9 +146,18 @@ static F *MG, *MA; static F MO[3], MP, MS0, MS1; static int MN[3], MH[2];
 void poe_manto(const F *g, F ox, F oy, F oz, F p, long nx, long ny, long nz, const F *a, long ns, long nt, F s0, F s1) { free(MG); free(MA); MG = MA = 0; if (!nx) return; MO[0] = ox; MO[1] = oy; MO[2] = oz; MP = p; MN[0] = nx; MN[1] = ny; MN[2] = nz; MH[0] = ns; MH[1] = nt; MS0 = s0; MS1 = s1; MG = malloc(nx * ny * nz * 2 * sizeof(F)); memcpy(MG, g, nx * ny * nz * 2 * sizeof(F)); MA = malloc(2 * ns * nt * sizeof(F)); memcpy(MA, a, 2 * ns * nt * sizeof(F)); }
 static F planta(int l, F s, F t) { F u = cl((s - MS0) / (MS1 - MS0), 0, 1) * (MH[0] - 1.001f), v = cl(t, 0, 1) * (MH[1] - 1.001f); int i = (int)u, j = (int)v; u -= i; v -= j; const F *q = MA + ((long)l * MH[0] + i) * MH[1] + j; return (q[0] * (1 - v) + q[1] * v) * (1 - u) + (q[MH[1]] * (1 - v) + q[MH[1] + 1] * v) * u; }
 static F manto(F x, F y, F z, F couro) {
-  if (!MG || couro > 24 || couro < -12) return 1e3f; F X = fabsf(x), q[3] = {(X - MO[0]) / MP, (y - MO[1]) / MP, (z - MO[2]) / MP}; int k[3]; for (int i = 0; i < 3; i++) { if (q[i] < 0 || q[i] >= MN[i] - 1) return 1e3f; k[i] = (int)q[i]; q[i] -= k[i]; }
-  F s = 0, t = 0; for (int c = 0; c < 8; c++) { F w = ((c & 1) ? q[0] : 1 - q[0]) * ((c >> 1 & 1) ? q[1] : 1 - q[1]) * ((c >> 2) ? q[2] : 1 - q[2]); const F *g = MG + 2 * (((long)(k[2] + (c >> 2)) * MN[1] + k[1] + (c >> 1 & 1)) * MN[0] + k[0] + (c & 1)); if (g[0] < -50) return 1e3f; s += w * g[0]; t += w * g[1]; }
+  if (!MG || couro > 24 || couro < -12) return 1e3f; F X = fabsf(x), q[3] = {(X - MO[0]) / MP, (y - MO[1]) / MP, (z - MO[2]) / MP}, W[3][3]; int k[3];
+  /* (a quadratic spline over the net: with straight steps the strands took a kink at each of its cells, and every groove a saw's edge) */
+  for (int i = 0; i < 3; i++) { if (q[i] < 1 || q[i] >= MN[i] - 2) return 1e3f; k[i] = (int)(q[i] + .5f); F f = q[i] - k[i]; W[i][0] = .5f * (.5f - f) * (.5f - f); W[i][1] = .75f - f * f; W[i][2] = .5f * (.5f + f) * (.5f + f); }
+  F s = 0, t = 0; for (int c = 0; c < 3; c++) for (int b = 0; b < 3; b++) { const F *g = MG + 2 * (((long)(k[2] + c - 1) * MN[1] + k[1] + b - 1) * MN[0] + k[0] - 1); for (int a = 0; a < 3; a++, g += 2) { if (g[0] < -50) return 1e3f; F w = W[0][a] * W[1][b] * W[2][c]; s += w * g[0]; t += w * g[1]; } }
   F w = cl(.5f + x / 5, 0, 1), h = w > .999f ? planta(0, s, t) : w < .001f ? planta(1, s, t) : w * planta(0, s, t) + (1 - w) * planta(1, s, t); return (couro - h) * .85f;
+}
+
+/* the short hair's mass: a coat born from NOTHING at the hairline (its first millimetres lie on the skin), thinner over the crown. T_borda: how low it comes, by the angle round the head */
+static F grao(F x, F y, F z);
+static F casaco(F x, F y, F z, F couro) {
+  if (P(casaco_h) <= 0 || couro > 20 || couro < -10 || y < -70) return 1e3f; F f = atan2f(fabsf(x), z + 10) * 57.29578f, b = tb(T_borda, f), s = (tb(T_borda, f + 1.5f) - tb(T_borda, f - 1.5f)) / 4.4f, q = (y - b) / sqrtf(1 + s * s) + 2.4f * grao(.13f * x + 7, .13f * y, .13f * z) + 1.2f * grao(.4f * x, .4f * y, .4f * z);
+  F t = mx(q, 0) / P(casaco_n), alto = 1 - .35f * sst(80, 104, y), h = P(casaco_h) * alto * (1 - expf(-t * sqrtf(t))) - .3f + .2f * mn(q, 0); return (couro - h) * .9f;
 }
 
 enum { PELE = 0, OLHO = 1, CABELO = 2, PANO = 3 };
@@ -171,43 +183,43 @@ static F cranio_e_rosto(F x, F y, F z) {
 static F nariz(F x, F y, F z, F d) {
   /* under the bone it leaves the middle a little; the tip half comes back */
   x -= P(nariz_desvio) * (sst(-10, -26, y) - .45f * sst(-28, -42, y)) * sst(70, 95, z);
-  F X = fabsf(x), zs = P(nariz_sub_z), yt = P(ponta_y), zt = P(ponta_z);
-  /* the back: three widths — the root, the bone, the waist under it —, its top round, its sides running out in a hollow to the cheek */
-  F zr = tb(T_nariz_z, y), a = tb(T_nariz_a, y), s = tb(T_nariz_s, y), sl = tb(T_nariz_z, y + 1) - zr, Xm = ab_(x, 1.2f); F top = (z - zr + Xm * Xm * P(nariz_rol)) / sqrtf(1 + sl * sl), sd = (Xm - a - s * (zr - z)) / sqrtf(1 + s * s); F n = smax(top, sd, 5.5f); n = smax(n, yt - 2 - y, 6); n = smax(n, y - 26, 8);
+  F X = fabsf(x), zs = P(nariz_sub_z), ys = P(nariz_sub_y), yt = P(ponta_y), zt = P(ponta_z), w = P(asa_x);
+  /* the back: three widths — the root, the bone, the waist under it —, its top round, its sides running out in a hollow to the cheek. It ends OVER the ball, that alone makes the tip */
+  F zr = tb(T_nariz_z, y), a = tb(T_nariz_a, y), s = tb(T_nariz_s, y), sl = tb(T_nariz_z, y + 1) - zr, Xm = ab_(x, 1.2f); F top = (z - zr + Xm * Xm * P(nariz_rol)) / sqrtf(1 + sl * sl), sd = (Xm - a - s * (zr - z)) / sqrtf(1 + s * s); F n = smax(top, sd, 5.5f); n = smax(n, yt + P(ponta_sobe) - y, 9); n = smax(n, y - 26, 8);
   /* the ball, and the two domes of its cartilage */
-  F tip = elip(x, y - yt, z - (zt - P(ponta_r)), P(ponta_l), P(ponta_r) * .92f, P(ponta_r)); tip = smin(tip, len3(X - P(ponta_d), y - yt + .5f, z - (zt - P(ponta_dr) - 1.3f)) - P(ponta_dr), 3); n = smin(n, tip, 6);
-  /* what stands between the nostrils: lower than the rims of the wings, bent down to the lip */
-  F ys = P(nariz_sub_y), w = P(asa_x), cl0 = P(columela), zm = (zt + zs) * .5f - 2; F col = smin(cap(X, y, z, .4f, yt - 6.6f - cl0, zt - 8.f, .3f, ys - cl0, zm, 3.6f, 2.9f), cap(X, y, z, .3f, ys - cl0, zm, .6f, ys - .2f - .75f * cl0, zs - 3.5f, 2.9f, 3.9f), 3); n = smin(n, col, 3.2f);
-  /* the wing: a lobe of its own, leaning on the nose — fullest low, drawn in above —, with a groove over it and behind it, open only toward the tip */
-  F ax = X - w, ay = y - P(asa_y), az = z - P(asa_z), c1 = .905f, s1 = .425f, u = ax * c1 + az * s1, v = -ax * s1 + az * c1, A = P(asa_a), C = P(asa_c); ay -= .035f * mx(30 - v * v, 0) - .6f; u += .42f * mx(ay + 3, 0) + .012f * v * v; ay -= .13f * mn(v, 0); C += 2.f * sst(1, -3, v);
-  F wing = elip(u, ay, v, P(asa_e), A, C), kw = P(asa_k) + 4.f * sst(-.1f * C, .8f * C, v) + 1.5f * sst(0, -A, ay) + 2.4f * sst(-.1f * A, .8f * A, ay); 
-  F er = sqrtf(ay * ay / (A * A) + v * v / (C * C)), onde = (ay / A * .9f - v / C * .75f) / mx(er, .2f), sulco = expf(-(er - 1.18f) * (er - 1.18f) / (.06f + .10f * sst(-.2f, .8f, ay / A))) * sst(-.05f, 1.f, onde) * sst(-.5f * A, .4f * A, ay) * sst(15, 9, fabsf(u));
-  n = smin(n, wing, kw);
-  /* the soft triangle between the ball and the wing: the rim of the nostril is one unbroken edge */
-  n = smin(n, cap(X, y, z, P(ponta_d) + 1.4f, yt - 2.6f, zt - 6.5f, w - 1.6f, P(asa_y) - .6f, P(asa_z) + 5.5f, 3.2f, 2.8f), 3.4f);
-  F kn = 3.0f + 9.5f * sst(yt + 5, yt + 24, y); d = smin(d, n, kn); d += P(asa_sulco) * sulco;
-  /* the nostrils: drops, narrow in front, that open down and a little out; what divides them is laid again over the cut, whole from the tip to the lip */
-  F nx = X - P(narina_x), ny = y - (ys - .4f), nz = z - (zs + P(narina_z)); F ca = cosf(P(narina_giro)), sa = sinf(P(narina_giro)); u = nx * ca + nz * sa; v = -nx * sa + nz * ca; F e = P(narina_e) * (1 - .075f * cl(v, -6, 6)); F h = elip(u - .22f * ny, ny + .10f * v, v, e, P(narina_a), P(narina_l)); d = smax(d, -h, 3.4f); d = smin(d, col, 2.6f);
+  F r = P(ponta_r); F tip = elip(x, y - yt, z - (zt - r), P(ponta_l), r * .92f, r); tip = smin(tip, len3(X - P(ponta_d), y - yt + .5f, z - (zt - P(ponta_dr) - 1.1f)) - P(ponta_dr), 3); n = smin(n, tip, 7);
+  /* the wing: one lobe, long, that comes out of the ball and curls into the cheek — fullest low and behind, thinner before */
+  F ay = P(asa_y), az = P(asa_z), e = P(asa_e), A = P(asa_a);
+  F ax = X - w + 1.4f, a3 = z - az - 1.5f, ca2 = .925f, sa2 = .38f, au = ax * ca2 + a3 * sa2, av = -ax * sa2 + a3 * ca2, ah = y - ay - .05f * av + .012f * av * av; au += .010f * av * av + .05f * mx(ah, 0) * mx(ah, 0) / 3; F asa = elip(au, ah, av, e, A, P(asa_c)); n = smin(n, asa, P(asa_k) + 4.f * sst(-.2f * A, A, ah) + 2.f * sst(2, 8, av));
+  n = smin(n, cap(X, y, z, P(ponta_d) + 1.8f, yt - .3f, zt - r + 1.f, w - 1.2f, ay - .2f, az + 5.f, e * .92f, e * .88f), 4);   /* (and what fills between the ball and the wing) */
+  /* what stands between the nostrils: out of the ball in a curve, two millimetres lower than the rims of the wings, wider where it meets the lip */
+  F yb = ys - P(columela), zm = zs + .45f * (zt - r - zs) + 1.5f, col = smin(cap(X, y, z, .5f, yt - r * .55f, zt - r - .5f, .5f, yb + 2.9f, zm, 3.6f, 2.7f), cap(X, y, z, .5f, yb + 2.9f, zm, 1.f, ys + 1.6f, zs - 2.5f, 2.7f, 3.6f), 3); n = smin(n, col, 3.2f);
+  F kn = 3.4f + 9.5f * sst(yt - 1, yt + 18, y); d = smin(d, n, kn);
+  /* the nostrils: drops, narrow before and round behind, whose axes meet at the tip; a round rim, a floor that slips into the lip. What divides them is laid again over the cut */
+  F nx = X - P(narina_x), nz = z - (zs + P(narina_z)), ca = cosf(P(narina_giro)), sa = sinf(P(narina_giro)), u = nx * ca + nz * sa, v = -nx * sa + nz * ca, ny = y - (ys + 1.f), fundo = P(narina_a), L = P(narina_l), E = P(narina_e); ny = ny > fundo ? ny - fundo : ny < -2.5f ? .6f * (ny + 2.5f) : 0;
+  F h = cap(u - .16f * (y - ys), ny, v, 0, 0, -(L - E), 0, 0, L - E * .55f, E, E * .55f); d = smax(d, -h, 2.4f); d = smin(d, col, 1.6f);
   return d;
 }
 
 /* the bones of the face as planes, over the flesh: where the cheek turns from its front to its side — a flat oval before, a soft edge that climbs to the tragus */
 static F malar(F X, F y, F z, F lado) {
-  F cy = P(malar_y) + lado * .5f, u = (X - P(malar_x)) * .94f - (y - cy) * .34f, v = (X - P(malar_x)) * .34f + (y - cy) * .94f, a = u / (u > 0 ? 9.f : 15.f), b = v / (v > 0 ? 9.f : 8.f), q = a * a + b * b;
-  F frente_ = expf(-powf(q, 1.5f)) * sst(40, 58, z);                                          /* the oval: flat in the middle, quick at its edge */
+  F cy = P(malar_y) + lado * .5f, u = (X - P(malar_x)) * .94f - (y - cy) * .34f, v = (X - P(malar_x)) * .34f + (y - cy) * .94f, a = u / (u > 0 ? 10.f : 16.f), b = v / (v > 0 ? P(malar_sobe) : 9.f), q = a * a + b * b;
+  F frente_ = expf(-powf(q, P(malar_quina))) * sst(40, 58, z);                                          /* the oval: flat in the middle, quicker at its edge the leaner the face */
   F t = cl((P(malar_z) - z) / 52.f, 0, 1), yl = cy + 3.f + 7.f * t, h = y - yl, arco = expf(-h * h / (h > 0 ? 190.f : 60.f)) * sst(P(malar_z) + 8, P(malar_z) - 8, z) * sst(4, 24, z);   /* the ridge along the bone to the ear */
   return P(malar_h) * frente_ + P(malar_arco) * arco;
 }
 
 /* the lips: over the arch of the teeth, one section from the fold of the chin to the nose, that thins toward the corners */
-static F labios(F x, F y, F z) {
-  if (z < 45) return 0; F X = fabsf(x), W = P(boca_l) + (x > 0 ? P(boca_torta) : -P(boca_torta)), t = ab_(x, 2.2f) / W, m = sst(45, 62, z); if (t > 1.5f) return 0;
+static F labios(F x, F y, F z, F *vinco) {   /* vinco: how far across the line of the mouth (mm), 1e3 where there is none */
+  *vinco = 1e3f; if (z < 45) return 0; F X = fabsf(x), W = P(boca_l) + (x > 0 ? P(boca_torta) : -P(boca_torta)), t = ab_(x, 2.2f) / W, m = sst(45, 62, z); if (t > 1.5f) return 0;
   F ys = tb(T_boca_meio, t) + P(boca_y) + (x > 0 ? 1 : -1) * P(boca_sobe) * t, yu = tb(T_boca_cima, t) + P(boca_y), yl = tb(T_boca_baixo, t) + P(boca_y), v, s, r = 0;
-  if (y > ys) { v = (y - ys) / mx(yu - ys, .9f); F lo = mx(P(nariz_sub_y) - yu, 4); s = v < 1 ? v : 1 + (y - yu) / lo; r = tb(T_labio_cima, s) * tb(T_boca_vc, t); }
-  else { v = (ys - y) / mx(ys - yl, .9f); s = v < 1 ? v : 1 + (yl - y) / P(sulco_mento); r = tb(T_labio_baixo, s) * tb(T_boca_vb, t); }
-  F g = fabsf(y - ys), corte = tb(T_boca_corte, t); r -= corte * expf(-g * g / 1.75f) + .45f * corte * expf(-g / 2.6f);
+  /* two rolls that meet at one height: each turns in only in its last millimetre */
+  F ru, rl; { v = (y - ys) / mx(yu - ys, .9f); F lo = mx(P(nariz_sub_y) - yu, 4); s = v < 1 ? v : 1 + (y - yu) / lo; ru = tb(T_labio_cima, mx(s, 0)) * tb(T_boca_vc, t); }
+  { v = (ys - y) / mx(ys - yl, .9f); s = v < 1 ? v : 1 + (yl - y) / P(sulco_mento); rl = tb(T_labio_baixo, mx(s, 0)) * tb(T_boca_vb, t); }
+  { F q = sst(-1.f, 1.f, y - ys); r = rl + (ru - rl) * q; }
+  *vinco = (y - ys) * .96f;
   r += .30f * expf(-(y - yu) * (y - yu) / 1.1f) * sst(1.f, .7f, t);
-  return r * m * sst(1.16f, .98f, t);
+  return r * m * sst(1.42f, .92f, t);
 }
 
 /* unequal like a hand's work: a smooth noise over a lattice of hashed heights, -1..1 (a product of sines shows its weave in a low light) */
@@ -222,13 +234,18 @@ static F pele(F x, F y, F z, const F *o, int *mat, F *so) {   /* o: the point be
   F X = fabsf(x); F d = cranio_e_rosto(x, y, z); int perto = z > 30 && y > -62 && y < 40; F lado = x > 0 ? 1 : -1;
   F dl = 0; if (d < 26 && d > -26) { dl = bolas(x, y, z); d -= dl; }
   if (z > 40 && y > -60 && y < 34 && X < 40) d = nariz(x, y, z, d);
-  if (z > 45 && y < -38 && y > -112) d -= labios(x, y, z);
-  if (y > -50 && y < 20 && X > 14 && z > 0 && d < 20 && d > -20) d -= malar(X, y, z, lado);
+  F vinco = 1e3f; if (z > 45 && y < -38 && y > -112) d -= labios(x, y, z, &vinco);
+  if (y > -50 && y < 20 && X > 8 && z > 0 && d < 20 && d > -20) d -= malar(X, y, z, lado) * sst(8, 20, X);
   /* the neck and the shoulders */
   if (y < 10) { F p = loft(x, y, z, T_tronco_f, T_tronco_b, T_tronco_l, T_tronco_z, T_tronco_n);
     p = smin(p, elip(X, y - P(laringe_y) + .25f * (z - P(laringe_z)), z - P(laringe_z), 9, 16, 9), 13);
     F c1 = smin(cap(X, y, z, 14, P(fossa_y) - 7, P(fossa_z) - 1, 58, P(fossa_y) - 3, P(fossa_z) - 13, 7.f, 5.5f), cap(X, y, z, 58, P(fossa_y) - 3, P(fossa_z) - 13, 116, P(fossa_y) - 4, P(fossa_z) - 54, 5.5f, 5), 3); p = smin(p, c1, 9); d = smin(d, p, P(pescoco_junta)); }
   if (d < 14 && d > -14) d -= linhas(o[0], o[1], o[2]);
+  /* the line of the mouth: one clean cut, a millimetre wide, that grows shallow and ends in the hollow of the corner */
+  if (vinco < 20 && vinco > -20 && d < 8 && d > -8) { F W = P(boca_l) + lado * P(boca_torta), t = X / W, f = P(boca_fundo) * sst(1.0f, .76f, t); if (f > .02f) { F l = .62f * (1 + mn(d, 1.f) / mx(f, .4f)); d = smax(d, (l - fabsf(vinco)) * .92f - 1.4f * mx(1 - f, 0), .55f); } }
+  /* a woman's brow: the bone's edge raised by half a millimetre that has no edge of its own, and on it hairs of two tenths that run along the arch */
+  if (P(sobr_h) > 0 && X > 6 && X < 60 && y > 2 && y < 36 && z > 40 && d < 8 && d > -8) { F xx = X + (lado > 0 ? 0 : .7f), t = (xx - 9) / 46, o = (y - tb(T_sobr_y, xx) - lado * .5f) / tb(T_sobr_m, xx), env = expf(-1.6f * o * o) * sst(-.02f, .16f, t) * sst(1.02f, .66f, t);
+    F fio = (y - tb(T_sobr_a, xx) + .5f * grao(.12f * x, .2f * y, 3)) * 4.4f + 1.3f * grao(.35f * x, .35f * y, 9); d -= P(sobr_h) * env * (1 + .36f * sinf(fio) * cl(.62f + 1.1f * grao(.22f * x + 3, .8f * y, 5), .1f, 1)); }
   /* the hand on the clay: nothing alive is a perfect surface */
   { F q = sst(-122, -104, y); d -= P(pele_fina) * (1.5f * grao(.17f * x, .15f * y, .17f * z) + .8f * grao(.41f * x + 9, .37f * y, .41f * z)) * q + P(pele_larga) * grao(.105f * x + 3, .085f * y, .105f * z); }
   /* the eye */
@@ -236,19 +253,20 @@ static F pele(F x, F y, F z, const F *o, int *mat, F *so) {   /* o: the point be
   if (perto && X > 4 && X < 66 && y > -26 && y < 30 && z > 45) {
     F ex = X - P(olho_x), ey = y - lado * P(olho_torto), ez = z - P(olho_z), R = P(olho_r), c1 = cosf(P(palpebra_giro)), s1 = sinf(P(palpebra_giro)), u = ex * c1 - ez * s1 * -1, w = -ex * s1 + ez * c1; u = ex * c1 + ez * s1 * 0 - ez * s1 * 0; w = ez + .12f * mx(ex, 0) ; u = ex;
     F tilt = P(olho_inclina) * ex / 15.5f, yy = ey - tilt; F yu = tb(T_palpebra_c, ex) - lado * P(olho_desigual) * sst(17, 8, fabsf(ex)), yl = tb(T_palpebra_b, ex), yc = tb(T_prega_y, ex), yb = tb(T_bolsa_y, ex);
-    F g = P(palpebra_e); F lid = elip(u, yy, w, P(canto_o) + P(olho_canto), R + g + .4f, R + g); d = smin(d, lid, 4.5f);
+    F g = P(palpebra_e); F lid = elip(u, yy, w, P(canto_o) + P(olho_canto), R + g + .4f, R + g); d = smin(d, lid, 4.5f + 4.5f * sst(-1, -7, yy));
     F m = sst(0, 7, ez) * sst(36, 26, fabsf(ex));
     /* the fold over the upper lid, the bag under the lower */
     { F q = yy - yc, f = tb(T_prega_v, ex) * m; d -= f * sst(-1.05f, .8f, q) * expf(-mx(q, 0) * mx(q, 0) / (P(prega_some) * P(prega_some))); d += P(prega_corte) * m * tb(T_prega_c, ex) * expf(-(sqrtf((q + .3f) * (q + .3f) + .3f) - .55f) / .95f); }
     { F q = yb + lado * P(bolsa_torta) - yy, f = tb(T_bolsa_v, ex) * m * (1 + lado * .14f); d -= f * sst(0, 6, yl - 2.0f - yy) * sst(4.5f, -4.5f, q); d += tb(T_bolsa_c, ex) * m * expf(-(sqrtf(q * q + 2.2f) - 1.5f) / 2.2f); }
     /* the opening, with the thickness of the lids: the upper one stands forward and shades the globe */
-    F ab = mx(yy - yu, yl - yy); F ab2 = elip(ex - (P(canto_o) - P(canto_i)) / 2 , 0, 0, (P(canto_o) + P(canto_i)) / 2, 1e3f, 1e3f); ab = smax(ab, ab2, .5f); if (ez > 0) { F q = (yy - yu - 1.7f), t = (yl - yy - 1.2f); d -= (P(palpebra_borda) * expf(-q * q / 1.9f) + .15f * expf(-t * t / 1.6f)) * m * sst(16, 12, fabsf(ex)); d = smax(d, -ab, 1.2f); }
+    F ab = mx(yy - yu, yl - yy); F ab2 = elip(ex - (P(canto_o) - P(canto_i)) / 2 , 0, 0, (P(canto_o) + P(canto_i)) / 2, 1e3f, 1e3f); ab = smax(ab, ab2, .5f); if (ez > 0) { F q = (yy - yu - 1.7f), t = (yl - yy - 1.2f); d -= (P(palpebra_borda) * expf(-q * q / 1.9f) + .04f * expf(-t * t / 1.6f)) * m * sst(16, 12, fabsf(ex)); d = smax(d, -ab, 1.2f); }
     /* the globe: round from corner to corner, two millimetres inside the lids all the way; the cornea a low dome with no rim */
     F gx = ex, gy = ey, gz = ez, gl = len3(gx, gy, gz) - R; gl = smin(gl, elip(ex - .3f, yy, gz, ex > 0 ? P(canto_o) + P(olho_canto) - 1.4f : P(canto_i) + 5.6f, R + .3f, R), 1.5f);
     /* the iris is one line — a groove, twelve millimetres round — and in it a shallow dish, plain; the pupil a bean against its upper third, its roof steep, its floor
        climbing like a ramp, and from the roof hangs the bridge that is its light */
     { F a = P(olhar_x) * lado + P(olhar_l), b = P(olhar_y), ox = gx - R * sinf(a), oy = gy - R * sinf(b); F r = sqrtf(ox * ox + oy * oy), ir = P(iris_r); if (gz > 0) { gl += P(iris_risco) * expf(-(r - ir) * (r - ir) / .30f) + P(iris_fundo) * sst(ir + .1f, ir - 1.1f, r);
-      F px = ox / P(pupila_l), py = (oy - P(pupila_y) + .28f * px * px) / P(pupila_a), pr = sqrtf(px * px + py * py), macio = py > 0 ? .13f : .13f + .42f * cl(-py / mx(pr, .05f), 0, 1), hol = sst(1 + macio, 1 - macio * 1.5f, pr), lx = ox - .55f; F lume = expf(-lx * lx / .42f) * sst(P(pupila_y) - 1.2f, P(pupila_y) + .3f, oy); gl += P(pupila_f) * hol * (1 - lume); } }
+      /* a real hole, not a height: its walls straight, the upper one going under, its floor deep above and climbing to the iris below; the light is a smooth tooth left standing from the roof */
+      F px = ox / P(pupila_l), oyb = oy - P(pupila_y) + .5f * px * px, py = oyb / P(pupila_a), pr = sqrtf(px * px + py * py) + 1e-4f, sd2 = (pr - 1) * mn(P(pupila_l), P(pupila_a)), prof = P(pupila_f) * sst(-1.35f, .15f, py); sd2 -= .35f * sst(0, 2.f, -gl) * (py > 0); F furo = smax(sd2, -(gl + prof), .5f), dente = smax(fabsf(ox - .75f) - P(lume_l), -(oy - P(pupila_y) - .1f), .7f); furo = smax(furo, -smax(dente, -gl - 2.2f, .3f), .35f); gl = smax(gl, -furo, .3f); } }
     /* the little pink of the inner corner, and the wet fold beside it */
     { F ca = elip(ex + P(canto_i) - 2.2f, yy + .8f, gz - P(caruncula), 2.6f, 1.7f, 2.6f); gl = smin(gl, ca, 1.4f); } gl = smax(gl, ab2 - 1.2f, .8f);
     if (gl < d) { *mat = OLHO; }
@@ -266,20 +284,28 @@ static F pele(F x, F y, F z, const F *o, int *mat, F *so) {   /* o: the point be
    and fan out on the arms. */
 static F TRONCO(F x, F y, F z) { return loft(x, y, z, T_tronco_f, T_tronco_b, T_tronco_l, T_tronco_z, T_tronco_n); }
 static F corpo_(F x, F y, F z) { F X = fabsf(x), p = TRONCO(x, y, z); if (p > 60 || p < -60) return p; if (P(peito) > 0) p = smin(p, elip(ab_(x, 14) - 42, y + 288, z - 24, 50, 48, P(peito)), 34); return smin(p, elip(X - P(ombro_x), y - P(ombro_y), z + 36, 74, 46, 52), 26); }
+/* the folds, one by one: where (q0, across), width, depth, from where to where they run (w0, w1), how they lean, and the fork — a fold with one leaves its neighbour's place and goes its own way.
+   Its upper side is long, its lower one falls quickly; the crest is narrow and the valley wide. Where two meet, the greater swallows the lesser. */
+static F PRG[2][20][8]; static int NPRG[2];
+void poe_pregas(long g, const F *p, long n) { NPRG[g] = n > 20 ? 20 : n; memcpy(PRG[g], p, NPRG[g] * 8 * sizeof(F)); }
+static F pregas(int g, F q, F w) {
+  F s = 0; for (int i = 0; i < NPRG[g]; i++) { const F *p = PRG[g][i]; F u = (q - p[0] - p[5] * w - p[6] * sst(p[7], p[7] + .5f, w)) / p[1]; if (u < -2 || u > 1.3f) continue; u /= u < 0 ? .98f : .56f; F h = p[2] * sst(p[3], p[3] + .45f, w) * sst(p[4], p[4] - .45f, w) * expf(-2.2f * u * u); s += h * h * h; }
+  return cbrtf(s);
+}
 static F pano(F x, F y, F z, F *por_dentro, F *coberto) {
   if (y > -116) { *por_dentro = 1e3f; *coberto = -1e3f; return 1e3f; } F X = fabsf(x), p = corpo_(x, y, z); *por_dentro = p; *coberto = -1e3f; if (p > 45 || p < -45) return p;
-  F gx = x - 2, E = elip(gx, mn(y - P(gola_y) + .05f * gx, 0), z - P(gola_z), P(gola_l), P(gola_a), P(gola_f)), frente = sst(-62, -14, z); *coberto = E; F xs = P(prega_xs), ys = P(prega_ys), w = (x - P(prega_x)) / xs, q = (ys - y) / mx(1 - w * w - P(prega_vv) * (ab_(w, .12f) - w * w), .12f), abre = cl(1 - w * w, 0, 1), f = 0, lento = grao(.021f * x + 5, .017f * y, .02f * z);
+  F gx = x - 2, E = elip(gx, mn(y - P(gola_y) + .05f * gx, 0), z - P(gola_z), P(gola_l), P(gola_a), P(gola_f)), frente = sst(-62, -14, z); *coberto = E; F xs = P(prega_xs), ys = P(prega_ys), w = (x - P(prega_x)) / xs, junto = 1 - w * w - P(prega_vv) * (ab_(w, .12f) - w * w), q = (ys - y) / mx(junto, .12f), abre = cl(1 - w * w, 0, 1), f = 0, lento = grao(.021f * x + 5, .017f * y, .02f * z);
   /* in front: the same line through both shoulders for each fold, none like its neighbour; one of them breaks and hooks */
   { F kx = (x - P(quebra_x)) / 15; q += P(prega_ladeira) * w + 5.f * lento + P(quebra) * expf(-kx * kx) * sst(46, 74, q) * sst(150, 110, q); }
-  f += tb(T_prega_frente, q) * frente * powf(sst(.09f + .0021f * cl(q, 0, 170), .95f, abre), .8f) * sst(2, 26, E);
+  f += pregas(0, q, w) * sst(.22f, .74f, junto) * frente * powf(sst(.09f + .0021f * cl(q, 0, 170), .95f, abre), .8f) * sst(2, 26, E);
   /* behind: fewer and flatter */
   f += .8f * tb(T_prega_costas, q * .8f + 14) * (1 - frente) * sst(.2f, .9f, abre) * sst(0, 24, E);
   /* over the arm: they leave the point of the shoulder like the ribs of a fan */
   { F a = atan2f(z + 38, mx(P(ombro_y) + 40 - y, 0) + 14 + .35f * mx(X - 100, 0)), r = len3(X - 104, y - P(ombro_y) - 38, z + 38); f += tb(T_prega_braco, a + (x > 0 ? .13f : -.09f) + .10f * lento) * sst(70, 118, X) * sst(8, 60, r); }
   /* the toga: a second, heavy cloth over his left shoulder, across the breast and under the other arm. Its upper edge is one loop round the trunk (a leaning plane that sags in front); behind
      the edge one thick roll, then pleats that part from the shoulder */
-  F toga = 0; if (P(toga_h) > 0) { F ax = x - P(toga_x), ay = y - P(toga_y), t = -.896f * ax - .444f * ay, s = .444f * ax - .896f * ay, r = len3(ax, ay, .5f * (z + 30)); F v = cl(t / 230, 0, 1); s += P(toga_barriga) * 4 * v * (1 - v) * (frente - .45f) + 5.f * lento; F larg = .42f + .58f * sst(10, 170, r); F u = s / larg, cobre = sst(-1.5f, 3.5f, s); toga = cobre * (P(toga_h) + tb(T_prega_toga, u) * (.35f + .65f * sst(6, 70, r))) * sst(-6, 13, E); f *= 1 - cobre; }
-  F hem = 1.9f * expf(-(E - 3.8f) * (E - 3.8f) / 8.f) - 1.0f * expf(-(E - 9.2f) * (E - 9.2f) / 5.f);
+  F toga = 0; if (P(toga_h) > 0) { F ax = x - P(toga_x), ay = y - P(toga_y), t = -.896f * ax - .444f * ay, s = .444f * ax - .896f * ay, r = len3(ax, ay, .5f * (z + 30)); F v = cl(t / 230, 0, 1); s += P(toga_barriga) * 4 * v * (1 - v) * (frente - .45f) + 5.f * lento; F larg = .42f + .58f * sst(10, 170, r); F u = s / larg, cobre = sst(-2.f, 2.4f, s); toga = cobre * (P(toga_h) + pregas(1, u, v) * (.3f + .7f * sst(6, 70, r)) - 1.4f + 2.4f * expf(-(s - 4.2f) * (s - 4.2f) / 9.f)) * sst(-6, 13, E); f *= 1 - cobre; }
+  F hem = 2.4f * expf(-(E - 3.9f) * (E - 3.9f) / 9.f) - 1.0f * expf(-(E - 9.2f) * (E - 9.2f) / 5.f);
   hem *= 1 - sst(0, 4, toga); F d = p - P(pano_e) - f - hem - toga; return smax(d, -E, 2.4f);
 }
 /* the bust ends in one clean line, that sinks before the breast and climbs to the arms; under it, it is hollowed like a marble */
@@ -295,7 +321,7 @@ static F campo_(F x, F y, F z, int *mat) {
   { F u = sst(-66, -176, y); if (u > 0) { F a = P(giro) * u, c = cosf(a), s = sinf(a), X = x, Z = z + 30; x = X * c + Z * s; z = -X * s + Z * c - 30; a = P(tomba) * u; c = cosf(a); s = sinf(a); X = x; F Y = y + 118; x = X * c - Y * s; y = X * s + Y * c - 118; } }
 y -= P(ombros_sobem) * sst(-112, -166, y);   /* the shoulders lifted, the neck shortened */
   int m; F d = pele(x, y, z, o, &m, &ox);
-  F h = smin(mechas(o[0], o[1], o[2], 9), manto(o[0], o[1], o[2], ox), 1.2f); if (h < d) m = CABELO; d = smin(d, h, P(cabelo_junta)); if (y < -112) { F de, co; h = pano(x, y, z, &de, &co); if (co > 5) d = mx(d, mn(de + 1.2f, d + .5f * (co - 5) * (1 - sst(9, 20, de)) * sst(-116, -134, y)));   /* (under the cloth nothing comes through; a chin over the breast is not under it) */ if (h < d) m = PANO; d = smin(d, h, 1.6f); d = corte_do_busto(x, y, z, d, de); } if (mat) *mat = m; return d * e;
+  F h = 1e3f; if (P(calvo) < .5f) h = smin(smin(mechas(o[0], o[1], o[2], 9), casaco(o[0], o[1], o[2], ox), 1.4f), manto(o[0], o[1], o[2], ox), 1.2f); if (h < d) m = CABELO; d = smin(d, h, P(cabelo_junta)); if (y < -112) { F de, co; h = pano(x, y, z, &de, &co); if (co > 5) d = mx(d, mn(de + 1.2f, d + .5f * (co - 5) * (1 - sst(9, 20, de)) * sst(-116, -134, y)));   /* (under the cloth nothing comes through; a chin over the breast is not under it) */ if (h < d) m = PANO; d = smin(d, h, 1.6f); d = corte_do_busto(x, y, z, d, de); } if (mat) *mat = m; return d * e;
 }
 void campo(const F *p, long n, F *d, int *m) {
 #pragma omp parallel for schedule(dynamic, 256) num_threads(2)
