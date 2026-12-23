@@ -26,7 +26,7 @@ class Trama:
 
     def fio(self, nome, pts, larg, fecha=False, segue=False, cruza=True, nivel=0., cru=False):
         """larg: its whole width. fecha: a ring. segue: its last point is its first, one sheet further. cruza=False: it lies where nivel says (metres) and weaves with nobody. cru: pts are samples already."""
-        P = np.asarray(pts, float) if cru else liso(pts, max(.0025, 3 / self.F.px), fecha); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; w = np.interp(d / d[-1], np.linspace(0, 1, np.size(larg)), np.atleast_1d(larg)) / 2
+        P = np.asarray(pts, float) if cru else liso(pts, .0025, fecha); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; w = np.interp(d / d[-1], np.linspace(0, 1, np.size(larg)), np.atleast_1d(larg)) / 2
         self.fios.append(dict(nome=nome, P=P, s=d, w=w, roda=fecha or segue, cruza=cruza, nivel=nivel)); return self
 
     def _cruza(self):
@@ -45,7 +45,9 @@ class Trama:
                             m += k0
                             if i == j and dx == 0 and (n <= m + 2 or (a['roda'] and m == 0 and n >= len(p) - 2)): continue
                             if i == j and dx == 1 and a['roda'] and (m >= len(p) - 2 and n <= 1): continue
-                            sa = a['s'][m] + t[m - k0, n] * (a['s'][m + 1] - a['s'][m]); sb = b['s'][n] + v[m - k0, n] * (b['s'][n + 1] - b['s'][n]); se = abs(den[m - k0, n]) / (np.hypot(*r[m]) * np.hypot(*u[n]) + 1e-12); X.append((i, sa, j, sb, max(se, .35), a['P'][m]))
+                            sa = a['s'][m] + t[m - k0, n] * (a['s'][m + 1] - a['s'][m]); sb = b['s'][n] + v[m - k0, n] * (b['s'][n + 1] - b['s'][n]); se = abs(den[m - k0, n]) / (np.hypot(*r[m]) * np.hypot(*u[n]) + 1e-12)
+                            if se < .04: continue   # (two steps of one straight stretch are no crossing: only the rounding says they meet)
+                            X.append((i, sa, j, sb, max(se, .35), a['P'][m]))
         return X
 
     def tece(self, alto=.012, sobe=.010, secao=.45, primeiro=1):
