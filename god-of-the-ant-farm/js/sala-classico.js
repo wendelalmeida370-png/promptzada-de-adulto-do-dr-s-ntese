@@ -80,7 +80,7 @@
     for (const k of ['fundo', 'frente']) { const de = -xi, ate = xi; K.parede(k, { u0: de, u1: ate, de: yA + 0.7, ate: S.H - 0.4, tile: 'gesso', cor: VERM, sai: 0.03 }); K.linha('viga', { y: yA, h: 0.32, lados: [k], de, ate, sai: 0.06 }); K.linha('discos', { y: yA + 0.32, lados: [k], de, ate, sai: 0.05 }); K.linha('viga', { y: S.H - 0.42, h: 0.4, lados: [k], de, ate, sai: 0.09 }); }
     // the nave's ceiling round the lantern: its boards, its beams; the lantern's own shaft
     const r = [-xi, -D, xi, D]; K.emVolta(r, q => { K.teto({ tile: 'teto-espiral', r: q, y: S.H - 0.03, cor: CLARO }); if (q[2] - q[0] > 2 * xi - 0.1) K.vigas({ r: q, eixo: 'x', passo: 1.15, sec: [0.24, 0.24], y: S.H - 0.03, trim: 'viga' }); });
-    K.lanterna({ tile: 'gesso', faixa: 'espiral', hFaixa: 0.3, trim: 'viga', sec: [0.30, 0.30], cor: CREME });
+    K.lanterna({ tile: 'jardim', faixa: 'espiral', hFaixa: 0.3, trim: 'viga', sec: [0.30, 0.30], cor: CREME });
     for (const c of cs) K.coluna(c, { ate: yA + 0.01, base: c.z < -D * 0.6 ? 'pilar-cones' : 'coluna-base' });
     // behind the throne: the grotto's frame, from the dais up, the palm in it; the griffins of stone at its foot
     const E = estrado(S, K), y0 = E ? E.h + CHAO : CHAO; if (t && !FD.vaos.some(v => v.u1 > -1.4 && v.u0 < 1.4 && v.y0 < 4.7) && K.tem('modelo', 'moldura-gruta')) {
