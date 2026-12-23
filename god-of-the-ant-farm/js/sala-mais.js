@@ -27,8 +27,9 @@
 
   // the underside of the roof over a room open to its rafters (the plan's abertos, D-1221), in the room's frame: { ao — the axis the ridge
   // runs along, 'x' | 'z' —, y(x, z) its height there, cume the ridge's, at — where the ridge is across, u0, u1, v0, v1 along and across }
+  // — and of a hall whose recipe asks for it (fn.aberta) under a shell's plain gable, which the engine leaves open over it (a temple's nave)
   Sa.telhado = function (p, m, S) {
-    const q = (p.abertos || []).find(a => a.room === m.id), In = G.Interiors; if (!q || !In.wingUnder) return null; const l = p.levels.find(e => e.lv === m.lv) || { y: 0 };
+    const In = G.Interiors, fn = Sa.receita && Sa.receita(S.povo, m.fn), sh = p.shell, R = (sh && sh.roof) || {}; const casca = fn && fn.aberta && sh.kind === 'rect' && R.kind === 'duas-aguas' && !sh.court && !p.levels.some(l => l.lv > m.lv) ? { ao: R.along === 'z' ? 'z' : 'x', r: sh.r, y0: sh.eave, h: R.h } : null; const q = (p.abertos || []).find(a => a.room === m.id) || casca; if (!q || !In.wingUnder) return null; const l = p.levels.find(e => e.lv === m.lv) || { y: 0 };
     const ez = [Math.sin(S.yaw), Math.cos(S.yaw)], ex = [ez[1], -ez[0]]; const cx = (m.r[0] + m.r[2]) / 2, cz = (m.r[1] + m.r[3]) / 2; const y = (x, z) => In.wingUnder(q, cx + ex[0] * x + ez[0] * z, cz + ex[1] * x + ez[1] * z) - l.y;
     const lx = Math.abs(ex[0]) > 0.5; const ao = (q.ao === 'x') === lx ? 'x' : 'z'; const rx = (q.r[0] + q.r[2]) / 2 - cx, rz = (q.r[1] + q.r[3]) / 2 - cz; const at = ao === 'x' ? rx * ez[0] + rz * ez[1] : rx * ex[0] + rz * ex[1];
     const W = S.W / 2, D = S.D / 2; return { ao, y, at, cume: ao === 'x' ? y(0, at) : y(at, 0), u0: ao === 'x' ? -W : -D, u1: ao === 'x' ? W : D, v0: ao === 'x' ? -D : -W, v1: ao === 'x' ? D : W };

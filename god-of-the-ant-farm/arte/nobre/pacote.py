@@ -144,12 +144,12 @@ class Pacote:
 
 # ------------------------------ read back ------------------------------
 def le(povo, pasta=None):
-    d = dict(tex={}, modelos={}, trims={}, tiles={}, murais={}); peso = 0
+    d = dict(tex={}, modelos={}, trims={}, tiles={}, murais={}); peso = 0; dois = []
     for f in sorted(os.listdir(pasta or JS)):
         if not re.match(r'nobre-%s(-[\w-]+)?\.js$' % povo, f): continue
         s = open(os.path.join(pasta or JS, f), encoding='utf-8').read(); peso += len(s.encode()); q = json.loads(s[s.index('receive(') + 8:s.rindex(')')].split(',', 1)[1])
-        for k in d: d[k].update(q.get(k, {}))
-    d['peso'] = peso; return d
+        for k in d: dois += ['%s %s' % (k, n) for n in q.get(k, {}) if n in d[k]]; d[k].update(q.get(k, {}))
+    d['peso'] = peso; d['dois'] = dois; return d
 
 
 def figura(uri):
@@ -195,6 +195,7 @@ def confere(povo):
         if f not in ped: say('%s: ninguém o pede, e nunca chega ao jogo (pacote.py lista %s)' % (f, povo))
     for f in ped:
         if not os.path.exists(os.path.join(JS, f)): say('%s: pedido, e não existe' % f)
+    for n in d['dois']: say('%s: em dois arquivos do pacote — o que chega por último toma o lugar do outro (dê outro nome a um deles)' % n)  # (L-2577)
     if d['peso'] > TOTAL: say('o pacote pesa %.1f MB, o teto é %.1f' % (d['peso'] / 1048576, TOTAL / 1048576))
     for n, t in d['tex'].items():
         for k in 'ano':

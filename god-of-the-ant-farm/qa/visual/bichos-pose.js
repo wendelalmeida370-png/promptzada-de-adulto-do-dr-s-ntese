@@ -65,7 +65,7 @@ if (process.argv[2] === 'dump') {
   fs.writeFileSync(out, JSON.stringify({ P: Array.from(P), idx, zone: Array.from(mesh.zone) })); console.log('wrote', out); return;
 }
 
-const report = { stand: [], hill: [], gait: [], sit: [], young: [], bird: [] };
+const report = { order: [], stand: [], hill: [], gait: [], sit: [], young: [], bird: [] };
 // a bird afoot: through its walk, a foot that is down stays where it was set (a stride as long as its leg: FaunaAnim.birdStride)
 function birdWalk(kind, e) {
   const f = forms[e.mesh]; const H = f.meta.H; const mesh = decode(D.meshes[e.mesh]); const ft = feetOf(mesh, H).slice(2);
@@ -94,17 +94,21 @@ for (const kind in D.species) {
     const a = LL * 0.08, fy = [a, a * 0.5, -a, -a * 0.5]; const Q = bend(mesh, f.J, FA.quad(THREE, I4, f, sp0, st0({ fy })));
     report.hill.push([kind, Math.max(...ft.map((ids, l) => Math.abs(lowOf(Q, ids)[0] - fy[l] - ys[l])))]); }
   // the stride: every gait the beast has, a cycle in 48 steps
-  const gaits = f.meta.hop ? [['hop', 1.2]] : f.meta.pillar ? [['walk', 0.3], ['trot', 1.4]] : [['walk', 0.3], ['trot', 0.9], ['gallop', 1.8]];
-  for (const [gname, fr] of gaits) {
-    const v = fr * Math.sqrt(9.8 * LL); const S = FA.strideOf(f.meta.hop ? 'hop' : FA.gaitOf(v, LL, f.meta.pillar), LL); const NS = 48;
+  for (const fr of f.meta.hop ? [1.2, 2.4] : kind === 'sloth' ? [0.05, 0.14] : f.meta.pillar ? [0.2, 0.45, 0.8] : [0.3, 0.75, 1.8]) {
+    const v = fr * Math.sqrt(9.8 * LL), gt = FA.gaitInto({ name: '' }, kind, f.meta, v, LL, 0), S = gt.S, gname = gt.name; const NS = 48;
     const tr = LEGS.map(() => []); let sink = 0, sinkB = ''; const Ps = [];
-    for (let k = 0; k <= NS; k++) { const P = bend(mesh, f.J, FA.quad(THREE, I4, f, sp0, st0({ v, ph: k / NS, t: 3 }))); Ps.push(P); ft.forEach((ids, l) => tr[l].push(lowestId(P, ids))); const my = minY(P); if (my < sink) { sink = my; sinkB = minBone(mesh, P) + '@' + k; } }
+    for (let k = 0; k <= NS; k++) { const P = bend(mesh, f.J, FA.quad(THREE, I4, f, sp0, st0({ v, ph: k / NS, t: 3, kind }))); Ps.push(P); ft.forEach((ids, l) => tr[l].push(lowestId(P, ids))); const my = minY(P); if (my < sink) { sink = my; sinkB = minBone(mesh, P) + '@' + k; } }
     // (a foot is down while its lowest point is at the ground; that point — the same point from one step to the next: a
     // foot rolling onto its toe changes it — slides back a stride a cycle while the body goes on: the slip is how far from that)
-    let slip = 0, down = 0, tot = 0;
+    const on = LEGS.map(() => []); let slip = 0, down = 0, tot = 0;
     tr.forEach((T, l) => { const lv = Math.min(0, ...ft[l].map(i => mesh.pos[i * 3 + 1])) + tol; // (down: within tol of where the foot stands as modelled)
-      for (let k = 0; k < NS; k++) { tot++; const i = T[k]; const y0 = Ps[k][i * 3 + 1], y1 = Ps[k + 1][i * 3 + 1]; if (y0 < lv && Ps[k + 1][T[k + 1] * 3 + 1] < lv) down++; if (y0 < lv && y1 < lv && T[k + 1] === i) { const dz = (Ps[k + 1][i * 3 + 2] - Ps[k][i * 3 + 2]) * NS; slip = Math.max(slip, Math.abs(dz + S) / S); } } });
+      const low = k => { const q = ((k % NS) + NS) % NS; return Ps[q][T[q] * 3 + 1] < lv; };
+      // (planted: down a step before and a step after too — a foot that comes down is within a finger of the ground, still going forward, for a forty-eighth of the stride, T-2710)
+      for (let k = 0; k < NS; k++) { tot++; const i = T[k]; on[l][k] = low(k) ? 1 : 0; if (low(k) && low(k + 1)) down++; if (low(k - 1) && low(k) && low(k + 1) && low(k + 2) && T[k + 1] === i) { const dz = (Ps[k + 1][i * 3 + 2] - Ps[k][i * 3 + 2]) * NS; slip = Math.max(slip, Math.abs(dz + S) / S); } } });
     report.gait.push([kind + ' ' + gname, slip, down / tot, sink, sinkB]);
+    // (when each foot comes down, in the stride: the middle of the time it is on the ground — the order they go in, and how long all four are in the air)
+    const mid = on.map(a => { let c = 0, q = 0; a.forEach((x, k) => { if (x) { c += Math.cos(k / NS * 2 * Math.PI); q += Math.sin(k / NS * 2 * Math.PI); } }); return Math.atan2(q, c) / 2 / Math.PI; }); const af = (a, b) => ((mid[b] - mid[a]) % 1 + 1) % 1; let air = 0; for (let k = 0; k < NS; k++) if (!on.some(a => a[k])) air++;
+    report.order.push([kind, gname, af(2, 0), af(2, 3), af(3, 1), air / NS]);
   }
   // sitting
   if (SITTERS[kind]) {
@@ -121,8 +125,12 @@ const f3 = x => x.toFixed(3);
 // (standing: the feet at the ground within 1% of the height — the decimator's own play)
 { const H = k => forms[D.species[k].mesh].meta.H; const bad = report.stand.filter(r => r[1] > Math.max(0.012, H(r[0]) * 0.012) || r[2] < -Math.max(0.01, H(r[0]) * 0.012)); ok('de pé', !bad.length, `${report.stand.length} espécies; os pés no chão (pior ${f3(Math.max(...report.stand.map(r => r[1])))} m)` + (bad.length ? '; fora: ' + bad.map(r => `${r[0]} ${f3(r[1])}/${f3(r[2])}`).join(', ') : '')); }
 { const bad = report.hill.filter(r => r[1] > 0.012); ok('no chão desigual', !bad.length, `${report.hill.length} espécies; cada pé no seu chão (pior a ${f3(Math.max(...report.hill.map(r => r[1])))} m)` + (bad.length ? '; fora: ' + bad.map(r => `${r[0]} ${f3(r[1])}`).join(', ') : '')); }
-{ const bad = report.gait.filter(r => r[1] > 0.25 || r[2] < 0.2 || r[3] < -0.03); const w = report.gait.slice().sort((a, b) => b[1] - a[1]).slice(0, 4);
+{ const bad = report.gait.filter(r => r[1] > 0.2 || r[2] < (/walk/.test(r[0]) ? 0.45 : 0.15) || r[3] < -0.03); const w = report.gait.slice().sort((a, b) => b[1] - a[1]).slice(0, 4);
   ok('o passo', !bad.length, `${report.gait.length} passos; o pé no chão escorrega no pior ${(w[0][1] * 100).toFixed(0)}% (${w.map(r => r[0] + ' ' + (r[1] * 100).toFixed(0) + '%').join(', ')}); no chão ${(Math.min(...report.gait.map(r => r[2])) * 100).toFixed(0)}% a ${(Math.max(...report.gait.map(r => r[2])) * 100).toFixed(0)}% do ciclo` + (bad.length ? '; fora: ' + bad.map(r => `${r[0]} (escorrega ${(r[1] * 100).toFixed(0)}%, no chão ${(r[2] * 100).toFixed(0)}%, afunda ${f3(r[3])} ${r[4]})`).join(', ') : '')); }
+// (each gait's order: in the walk a hind foot is followed by the fore foot of its own side — the monkey's and the sloth's by the other's —; the trot's
+// two beats; the pace's sides; the gallop's hind, hind, fore, fore and the time in the air; and the elephant never but walking, a foot always down)
+{ const near = (a, b) => { const d = Math.abs(a - b) % 1; return Math.min(d, 1 - d); }; const bad = report.order.filter(([k, g, side, hh, rr, air]) => g === 'walk' ? (k === 'monkey' || k === 'sloth' ? near(side, 0.75) > 0.09 : side < 0.04 || side > 0.32) || near(hh, 0.5) > 0.06 || air > 0 : g === 'trot' ? near(side, 0.5) > 0.07 || near(hh, 0.5) > 0.06 : g === 'pace' ? near(side, 0) > 0.07 || near(hh, 0.5) > 0.06 : g === 'gallop' || g === 'bound' ? near(hh, 0.1) > 0.08 || side < 0.15 || side > 0.65 || air < 0.05 : false);
+  ok('a ordem das patas', report.order.length > 100 && !bad.length && report.order.every(r => r[0] !== 'elephant' || r[1] === 'walk'), `${report.order.length} passos: ` + ['cavalo', 'tiger', 'camel', 'giraffe', 'elephant', 'monkey'].map(k => k + ' ' + report.order.filter(r => r[0] === k).map(r => `${r[1]} ${r[2].toFixed(2)}`).join(', ')).join(' · ') + (bad.length ? '; fora: ' + bad.map(r => `${r[0]} ${r[1]} ${r.slice(2).map(x => x.toFixed(2)).join('/')}`).join(', ') : '')); }
 { const bad = report.sit.filter(r => r[1] > Math.max(0.015, r[5] * 0.06) || r[2] > r[5] * 0.12 || r[3] < -Math.max(0.015, r[5] * 0.05) || r[4] < 0);
   ok('sentado', report.sit.length > 0 && !bad.length, `${report.sit.length} espécies: ` + report.sit.map(r => `${r[0]} pés ${f3(r[1])} anca ${f3(r[2])} fundo ${f3(r[3])} (${r[6]})`).join(', ')); }
 { const bad = report.young.filter(r => r[1] > Math.max(0.015, r[3] * 0.0125) || r[2] < -Math.max(0.015, r[3] * 0.0125)); // (the legs longer by a quarter: the decimator's play with them)

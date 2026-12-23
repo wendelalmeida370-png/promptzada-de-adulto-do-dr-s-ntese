@@ -125,9 +125,11 @@
   };
   U.aberto = () => M; U.agora = () => M && M.fer;
   // to another sheet: the plan of a town (set), or the realm (0)
+  // (a phone held upright: a sheet lying on the table, shown whole, is a strip across the screen — the eye goes to as tall as the sheet is, over the town)
+  function emPe(c) { if (M.sup.tipo !== 'mesa' || !((innerWidth || 1280) < (innerHeight || 720) * 0.8)) return; const g = c ? [c.cx, c.cy] : M.sup.capital(); if (g) { M.A.x = g[0]; M.A.y = g[1]; } M.A.z = M.sup.alto(); }
   function leva(set, como) {
     const asp = M.sup.asp(), J = set ? Ma.cidade(set, asp, M.fid) : Ma.reino(M.fid, asp); if (!J) return false; para(); const ant = M.J, c = set ? G.S.settlements.get(set) : null; if (ant && !set && M.set) M.volta = M.set; M.set = set || 0; M.J = J; M.L = null; M.nomes = []; M.vistos.clear(); M.sel = null; M.volta = 0;
-    const no = M.casa0 && M.sup.tipo === 'mesa' && !ant ? M.casa0 : [J.x0 + J.w / 2, J.y0 + J.h / 2]; if (M.sup.tipo === 'mesa' && ant) no[1] = J.y0 + J.h * 0.48; M.V = { x: no[0], y: no[1], z: como === 'perto' ? 1.12 : 1 }; M.A = { x: no[0], y: no[1], z: 1 }; if ((c || ant) && M.sup.tipo === 'mesa' && (innerWidth || 1280) < (innerHeight || 720) * 0.8) { const g = c ? [c.cx, c.cy] : M.sup.capital(); if (g) { M.A.x = g[0]; M.A.y = g[1]; } M.A.z = M.sup.alto(); } prende(M.A); if (M.sup.tipo === 'mesa') prende(M.V);
+    const no = M.casa0 && M.sup.tipo === 'mesa' && !ant ? M.casa0 : [J.x0 + J.w / 2, J.y0 + J.h / 2]; if (M.sup.tipo === 'mesa' && ant) no[1] = J.y0 + J.h * 0.48; M.V = { x: no[0], y: no[1], z: como === 'perto' ? 1.12 : 1 }; M.A = { x: no[0], y: no[1], z: 1 }; if (c || ant) emPe(c); prende(M.A); if (M.sup.tipo === 'mesa') prende(M.V);
     const pr = !set && M.sup.tipo === 'mesa' && Mp().leitura ? Mp().leitura(M.b) : null; M.sigDe = pr ? pr.sig : ''; M.vivas = {}; M.tVivas = 9; M.op = 0; M.gen = pr ? (function* () { M.J = pr.J; return pr.L; })() : Ma.lendo(J); if (c && G.Audio && como) G.Audio.play('click'); ficha(); barras(); M.sujo = 1; return true;
   }
   U.vai = set => (M ? leva(set, set ? 'perto' : 'longe') : false);
@@ -250,7 +252,7 @@
   U.DURA = 8;
   function cresce() {
     if (!M || !M.set || !M.L || M.cresce || !M.livre) return; const C = M.L.camadas, P = (C.predios || []).concat(C.campos || [], C.muros || [], C.aquedutos || [], C.pontes || [], C.ruas || []); const B = P.map(f => f.nasceu).filter(d => d !== undefined).sort((a, b) => a - b); if (!B.length) return; const d1 = Math.max(M.L.dia, B[B.length - 1]), d0 = Math.min(B[0], d1);
-    M.sel = null; ficha(); M.A.z = 1; prende(M.A); M.cresce = { t: 0, d0, d1, B, dia: d0, tela: null, gen: null, telas: [], n: 0 }; M.cresce.gen = fazCresce(M.cresce); barras(); M.sujo = 1;
+    M.sel = null; ficha(); M.A.z = 1; emPe(G.S.settlements.get(M.set)); prende(M.A); M.cresce = { t: 0, d0, d1, B, dia: d0, tela: null, gen: null, telas: [], n: 0 }; M.cresce.gen = fazCresce(M.cresce); barras(); M.sujo = 1;
   }
   U.cresce = cresce;
   const diaEm = (g, p) => (p >= 1 ? g.d1 : 0.5 * (g.d0 + (g.d1 - g.d0) * p) + 0.5 * g.B[Math.min(g.B.length - 1, Math.floor(p * g.B.length))]);
