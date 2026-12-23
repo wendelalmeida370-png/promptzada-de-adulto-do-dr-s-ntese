@@ -63,7 +63,7 @@ verdade.
 *Uma planta só (a R1): a ceia de uma família com três filhos; a mesma casa de madrugada; e a casa de um pescador viúvo, com um filho.
 Nenhuma parede mudou de lugar.*
 
-**A régua da onda**, na boca do dono: abrir dez portas de uma rua e contar, sem perguntar a ninguém, de que vivem, quantos são, se há
+**A régua da onda:** abrir dez portas de uma rua e contar, sem perguntar a ninguém, de que vivem, quantos são, se há
 criança, se há fartura, quem falta. Se em alguma o jogador só puder dizer «é uma casa», a onda não acabou.
 
 ---
@@ -81,7 +81,7 @@ boas, nunca quinze**. Toda planta desta onda é composta por sete partes fixas, 
 | **o herói** | 0,6 a 1,95 de frente | no eixo da porta (± 0,10 m; folga até ± 0,35), encostado ao fundo; o fogo de chão, a 1,0–1,4 m da porta |
 | a parede do ofício | ≥ 0,85 m de comprido, livre de 0,90 a 2,00 m de altura | no fundo ou no último metro de um lado: é o que se vê da rua |
 | a parede do culto | 0,6 a 0,9 m | no herói, por cima dele, ou ao lado |
-| o chão da família | um quadrado livre de 1,2 a 2,0 m | no meio |
+| o chão da família | um quadrado livre de 1,2 a 2,0 m (0,9 a 1,1 nas casas de cama, R3, G2 e N2, e na do fogo comprido) | no meio |
 | o canto dos rolos e o berço | 0,75 × 0,25 e 0,55 × 0,95 | onde se vejam da porta |
 | o guardado | jarros, arca, lenha | junto da parede da porta: o que a rua não vê |
 
@@ -89,8 +89,10 @@ Da rua, a um metro da soleira, uma porta de 0,90 mostra a parede do fundo inteir
 retrato mora no fundo e os jarros moram atrás da porta.
 
 **Todo caminho tem 0,70 m ou mais** (hoje um décimo das casas obriga o corpo a passar de lado, com 0,47 [P §1.2]). As plantas abaixo
-foram conferidas a 2,5 cm: o verde é por onde um corpo passa com essa folga. Chão livre de dia: de 5,9 a 7,9 m² nas casas de uma sala,
-contra 2,5 hoje. As medidas exatas de cada peça estão no §11.
+foram conferidas a 2,5 cm: o verde é por onde um corpo passa com essa folga. **O
+que se ganha não é tamanho, é ordem:** o centro do corpo anda em 1,8 a 3,7 m² nas casas de esteira (hoje, em média, 2,5, aos pedaços entre as
+camas), mas num chão só, inteiro, no meio, com tudo ao alcance; nas três casas de cama fica em 1,0 a 1,6 — por isso são só para duas a
+quatro pessoas. As medidas exatas de cada peça estão no §11.
 
 ### 2.2 Romano — o altar do fogo
 
@@ -502,8 +504,9 @@ parteira e o doente (38), o ladrão (34), o cozinheiro (27): ficam os lugares; a
 3. **Muda quem dorme onde** (B7): é o mundo. Um nascimento não pode trocar as famílias de cômodo: o lote de cada uma guarda-se no save (`b.lote`), escrito no dia da cidade.
 4. **O quarteirão muda o pátio que o deus vê**: um tipo só, dez na mega; refazem-se os mundos prontos. O caminho barato, se faltar tempo, é dividir as alas de hoje em cômodos de família, sem varanda.
 5. **As fontes que faltam** (a ocre, a cal, o chifre): a parede pintada é «tinta de terra», que a vitrine já admite a todo povo; o chifre é de barro. Se a Y as trouxer, a causa passa a ser o livro.
-6. **As fontes históricas** foram lidas pelos resumos de busca, não nos livros: o que está dito como provado o está em [H §12]; o resto é proposta de arte.
-7. **O mundo lido é o da madrugada** (0,003): as contas de quem está dentro são dessa hora.
+6. **As casas de cama são apertadas** (R3, G2, N2): se a B1 vir que o corpo se irrita nelas, a cama de casal encolhe para 1,25 × 1,85 ou vira a esteira de casal, e a planta fica.
+7. **As fontes históricas** foram lidas pelos resumos de busca, não nos livros: o que está dito como provado o está em [H §12]; o resto é proposta de arte.
+8. **O mundo lido é o da madrugada** (0,003): as contas de quem está dentro são dessa hora.
 
 ---
 
