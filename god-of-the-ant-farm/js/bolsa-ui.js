@@ -50,6 +50,8 @@
     for (const k of ['touchstart', 'mousedown', 'pointerdown']) el.addEventListener(k, e => e.stopPropagation(), { passive: true });
     return true;
   }
+  // (half a pixel over is an ellipsis already, and scrollWidth rounds it away: the words are measured themselves)
+  BU.cortado = e => { const w = e.getBoundingClientRect().width; if (!w) return false; const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width > w + 0.05 || e.scrollWidth > e.clientWidth + 1; };
   const num = n => { const p = el.querySelector('.bo-n'); const t = cur.fmt ? cur.fmt(n) : Mo().num(n); if (p._t !== t) { p._t = t; p.textContent = t; } };
   function rosto(v, q) {
     const nova = performance.now() < cur.nova, digitos = Mo().num(q.n).length;
@@ -58,7 +60,7 @@
     el.querySelector('.bo-f').innerHTML = Mo().fig(v, 26); const nm = el.querySelector('.bo-nm'); const seco = q.troca && q.n < 0.005;
     nm.firstChild.textContent = seco ? 'Aqui se troca' : Mo().nome(q.n, v); nm.lastChild.textContent = seco ? 'o povo não usa moeda' : (q.casa ? (nova ? 'da casa nova' : q.bolso >= 0.005 ? `da casa · bolso ${Mo().num(q.bolso)}` : 'da casa') : 'no bolso') + (q.troca ? ' · o povo troca' : '');
     // (no room for «grãos de cacau» on a phone held upright: the short name, never one cut in the middle)
-    const nome = nm.firstChild; if (!seco && nome.clientWidth && nome.scrollWidth > nome.clientWidth + 1) nome.textContent = Math.abs(q.n - 1) < 0.005 ? q.M.curto : q.M.curtos;
+    const nome = nm.firstChild; if (!seco && BU.cortado(nome)) nome.textContent = Math.abs(q.n - 1) < 0.005 ? q.M.curto : q.M.curtos;
     el.classList.toggle('seco', !!seco); el.dataset.forma = q.M.forma; el.title = `${seco ? 'O seu povo troca uma coisa por outra' : q.casa ? 'O pote da sua casa' : 'O que há no seu bolso'} — ${G.Input3D.label('diario')} abre o diário`;
   }
   // (seen: the body's screen on, and nothing over the coins themselves)

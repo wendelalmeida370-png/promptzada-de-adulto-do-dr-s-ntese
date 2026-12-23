@@ -2613,6 +2613,7 @@ canvas#game3d { touch-action: none; transition: none; }
 #tab-panel .bo-fim.up .bo-res { color: #23702a; } #tab-panel .bo-fim.down .bo-res { color: #a32c18; } #dados-panel .bo-fim.up .bo-res { color: #8df0a2; } #dados-panel .bo-fim.down .bo-res { color: #ff9f8a; }
 .bo-partes { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px 12px; margin: 0 0 5px; font-size: 13px; line-height: 1.35; font-weight: 600; } .bo-partes b, .bo-vale b { font-weight: 900; font-variant-numeric: tabular-nums; } .bo-vale { margin: 6px 0 0; font-size: 12.5px; line-height: 1.35; font-weight: 600; text-align: center; }
 #tab-panel :is(.bo-partes, .bo-vale) .up { color: #23702a; } #tab-panel :is(.bo-partes, .bo-vale) .down { color: #a32c18; } #tab-panel .bo-partes span, #dados-panel .bo-partes span { color: inherit; } /* (the table of the cup has a cloth of each people, light or dark: there the words are in its own ink) */
+#dados-panel .jd-fim-bolsa .bo-partes { font-size: 13px; } #dados-panel .jd-fim-bolsa .bo-partes b { font-size: 14px; color: inherit; } #dados-panel .jd-fim-bolsa .bo-partes .up { color: #8df0a2; } #dados-panel .jd-fim-bolsa .bo-partes .down { color: #ff9f8a; } /* (the card of the end is dark in every people) */
 /* (the card of the end says what there is: the footer's «Você tem» waits) */
 #dados-panel:has(.jd-banner.fim) .jd-purse { visibility: hidden; }
 /* the coins that fly from the pot, and the pot's own pile: the people's figure */
