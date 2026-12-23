@@ -1253,7 +1253,7 @@
       for (let ty = y - 1; ty <= y + n; ty++) for (let tx = x - 1; tx <= x + n; tx++) {
         if (tx < 2 || ty < 2 || tx >= N - 2 || ty >= N - 2) return false; const i = ty * N + tx;
         if (S.occ[i] || S.wall[i] || S.type[i] < T.SAND) return false;
-        if (tx >= x && tx < x + n && ty >= y && ty < y + n && (S.road[i] >= 2 || S.fire[i] > 0)) return false;
+        if (tx >= x && tx < x + n && ty >= y && ty < y + n && (S.road[i] >= 2 || S.fire[i] > 0 || (G.Caves && G.Caves.isMouth(i)))) return false; // (nor over a cave's mouth, as W.buildable has it for the town's own: L-2605)
       }
       return true;
     };
