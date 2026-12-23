@@ -19,7 +19,7 @@ def mede(h=.006):
     s = (v - POLL) @ Hd; cab = m(Z > 1.0, Y > 1.4); a('head, poll to muzzle', .58, s[cab].max()); zc = max(z(.30, .43), key=topo); a('neck, poll to withers', .80, math.hypot(POLL[1] - topo(zc), POLL[2] - zc))
     a('point of shoulder to buttock', 1.50, Z[m(X > .09, X < .2, Y > .9, Y < 1.08)].max() - Z[m(X > .03, Y > 1.0, Y < 1.34)].min())
     a('chest, depth', .67, topo(.40) - (corte((0, 1.1, .34), (0, 1, 0), 1.4)[0] + 1.1)); a('elbow, height (*)', .80, ARTIC['antebraco'][1])
-    a('neck, deep at the shoulder', .62, vao((0, 1.24, .53), (0, .465, -.385), 1.0)); a('neck, deep behind the jaw', .33, min(w for w in (vao((0, 1.79, .875), (0, math.cos(q), -math.sin(q)), .9) for q in np.radians(np.arange(0, 70, 5))) if w > .2))
+    a('neck, deep at the shoulder', .62, vao((0, 1.24, .53), (0, .465, -.385), 1.0)); a('neck, deep behind the jaw', .33, vao((0, 1.715, .864), (0, .764, -.645), .8))  # (square to the neck's own line, a hand behind the corner of the jaw)
     B = lambda *q: 2 * X[m(*q)].max(); q = np.abs(s - OLHO['s']) < .02; a('head, broad at the eyes', .21, B(cab, q)); a('chest, broad', .40, B(Z > .62, Z < .75, Y > .9, Y < 1.15)); a('barrel, broad', .56, B(np.abs(Z) < .12, Y > .9)); a('hips, broad', .50, B(Z < -.25, Z > -.40, Y > 1.24, Y < 1.42))
     # the legs: the joints where the leg swells
     F, T_ = m(X > .04, X < .2, Z > .25), m(X > .04, X < .22, Z < -.35)
