@@ -80,6 +80,8 @@ urso, morcegos e pinturas das coisas que aconteceram de verdade. **O que falta �
 **Uma nota de honestidade:** estas notas saíram da leitura do código, de medidas no mundo e das fotos dos palácios. As vinte fotos
 de «antes» são o primeiro trabalho do patch e podem mudar um ponto aqui e ali; a primeira, da savana, já confirmou o que está abaixo.
 
+![Hoje, no jogo: as árvores de placa, o capim que acaba num círculo e o mar listrado, sem onda.](pdf/natureza/hoje.jpg)
+
 **O que mais denuncia o jogo, hoje, numa foto:** a árvore feita de placas ao lado de um templo rico; as nuvens riscadas, todas iguais;
 a tarde inteira cor-de-rosa; a linha reta onde a areia encontra o capim; o morro de papelão no fundo; as quatro bandeiras do templo com
 **a mesma dobra**. Os palácios ficaram tão bonitos que a natureza virou o fundo pobre de um quadro caro. É isso que este patch conserta.
@@ -88,6 +90,8 @@ a tarde inteira cor-de-rosa; a linha reta onde a areia encontra o capim; o morro
 longe e **a cena do capitão**: o olho no convés de um navio comprido, a vaga na frente da proa, o raio, a última brecha de ouro no
 horizonte. Sem foto nenhuma, só por contas: o sol, o ar, as nuvens, as ondas, as tábuas. O que falta provar é a parte difícil: caber no
 quadro com a cidade, as pessoas e a mata todas juntas, com o movimento liso.
+
+![A prova, fora do jogo: o olho no convés, a vaga na frente da proa, o raio e a última brecha de ouro. Não é foto nem pintura: é conta, desenhada quadro a quadro.](pdf/natureza/conves.jpg)
 
 ## 4. A ideia que amarra tudo: a corrente
 
@@ -157,6 +161,8 @@ se deitar e queima de pé. Dá um passo para fora da quina, e o vento o pega: a 
 disso. De manhã cedo o sol passa por muito mais ar, e por isso é laranja; ao meio-dia, por pouco, e por isso é branco. Nenhum pôr do sol
 fica igual ao outro, porque o ar nunca é o mesmo — depois da chuva é limpo, na seca é leitoso, com fumaça é vermelho.
 
+![A prova: o amanhecer sobre o mar aberto. A cor não foi pintada — é a luz do sol baixo atravessando muito ar.](pdf/natureza/amanhecer.jpg)
+
 - **As nuvens com corpo**, que você pediu: de algodão nas tardes boas, uma torre de topo achatado quando vem tempestade, um lençol baixo
   no dia feio. Têm barriga escura e borda acesa. Crescem, mudam e passam.
 - **A sombra delas correndo no chão.** É a coisa mais barata e uma das mais bonitas: o morro acende, apaga e acende de novo.
@@ -182,6 +188,8 @@ gigantes, que acendem uma a uma, cor de mel; o resto da mata continua azul.
 ## 7. A tempestade
 
 Hoje ela aparece. No patch, ela **vem**. Uma tempestade bonita não é a mais barulhenta; é a que se faz esperar. São **seis atos**:
+
+![O primeiro ato, na prova: a torre da tempestade ao longe, com o topo achatado, e um clarão mudo dentro dela.](pdf/natureza/bigorna.jpg)
 
 | Ato | O que você vê e ouve | Por quê |
 |---|---|---|
@@ -451,6 +459,8 @@ que você não sabia que estavam ali. O vento cai, e as velas ficam frouxas. Nin
 arrepia e escurece. O convés sobe, sobe, e você vê a vaga seguinte **de cima**; e desce, e já não vê nada além de água. Um raio se abre
 sobre o mar, e o mundo inteiro aparece: fileiras de ondas mais altas que o navio, brancas de espuma, e outro barco, lá longe, com a proa
 no ar. O escuro volta. Você fica esperando o próximo raio para saber se ele ainda está lá.
+
+![A mesma cena num fim de tarde em brasa: o vento arranca a crista da vaga, e a luz passa por ela.](pdf/natureza/brasa.jpg)
 
 **O que este patch entrega disso:** o céu, a chuva, o raio, as ondas de 4 a 5 metros com a de 8 ao longe, o vento, os navios novos com o
 balanço de verdade do casco, a vela e as cordas no vento, o som — e **o olho no convés de um deles, em alto-mar**, para a cena ser
