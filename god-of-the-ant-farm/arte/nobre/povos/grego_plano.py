@@ -245,7 +245,7 @@ from afresco import Quadro
 CARA = dict(pele='#e6c09a', dedo='#e6c09a', sombra='#b57a58', corado='#d3a077', cabelo='#8a5233', cacho='#8a5233', mecha='#43261f', claro='#c98a52', barba='#8a5233', olho='#f6eedd', iris='#3a2420', linha='#43261f', labio='#a04a3a', orelha='#d9ab84', fita='#efe2c0', chapeu='#c98f4c', aba='#e0b46c')
 LEAO = dict(juba0='#a65a34', juba1='#8a4529', juba2='#bd733f', jubal='#dd9c5a', jubas='#5e2c1f', jubaf='#5e2c1f', orelha='#d3984f', orelhad='#6e3a26', boca='#5a1f1c', lingua='#b8584a', dente='#f4eddc', cara='#dba65e', caraq='#c48a45', caram='#f0d3a0', carae='#b87c3e', carac='#eac283', nariz='#4a2c26', linha='#4a2a20', ponto='#4a2a20', olho='#f6e3a4', iris='#3a2018')
 CAO = dict(cara='#d9c7a6', orelha='#a5835c', olho='#f3e6c8', iris='#2a1a18', linha='#3a2018', nariz='#2a1a18')
-VESTE_A = dict(tunica=('#f1ead9', '#cfc3ac', '#968d7e'), cinto=('#d98a5e', '#a9432f', '#6e2c24'), capa=('#c9674b', '#9c3f2f', '#662a28'), corpo=('#efd3ac', '#d9a87e', '#a8694c')); VESTE_B = dict(VESTE_A, tunica=('#e2b56a', '#c08a45', '#83592f'), cinto=('#8fa3b2', '#5c7489', '#3a4d61'), capa=('#a3b9c6', '#5c7d97', '#37506a'))
+VESTE_A = dict(tunica=('#f1ead9', '#cfc3ac', '#968d7e'), cinto=('#d98a5e', '#a9432f', '#6e2c24'), capa=('#c9674b', '#9c3f2f', '#662a28'), corpo=('#efd3ac', '#d9a87e', '#a8694c')); VESTE_B = dict(VESTE_A, tunica=('#b4c6cf', '#7593a8', '#465f77'), cinto=('#e8b765', '#b9843c', '#7a5228'), capa=('#c9674b', '#9c3f2f', '#662a28')); VESTE_A['capa'] = ('#e2b56a', '#b9803c', '#7a5228')     # (blue on the hunter the lion covers: in ochre he melted into its flank)
 W_EMB = .34     # (the emblem's own border)
 
 
