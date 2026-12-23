@@ -19,6 +19,8 @@
 //    K.mapa(it, q)        a folha sobre a mesa it, no kit de uma receita (js/sala3d.js): pintada em
 //                         fatias com a sala, pintada de novo quando o que o povo sabe muda; os
 //                         pesos nas pontas e as peças onde os exércitos e as frotas estão
+//    Mp.folha(b)          a folha de pé agora na mesa do conselho de um prédio — onde está no mundo,
+//                         o seu tamanho, a capital nela — para quem quer olhá-la (js/passeio.js); ou null
 //
 //  Só se vê: não escreve no mundo nem tira de acaso nenhum (regra 738).
 // ============================================================
@@ -118,6 +120,21 @@
 
   // ------------------------------ on the table ------------------------------
   Mp.LARGO = [0, 1024, 1536, 2048]; // (the sheet's width in points, by the quality of the noble things)
+  // the sheets lying on a table now, by their building; and where one is, for an eye that goes to it: its middle, the way along it (ex, to the
+  // east) and down it (ez, to the south), in the world's metres, its size, and where on it the people's capital is
+  const VIVAS = new Map();
+  Mp.folha = function (b) {
+    const q = b && VIVAS.get(b.id); if (!q || !q.est.D || !q.grp.parent) return null; q.grp.updateWorldMatrix(true, false); const m = q.grp.matrixWorld.elements, { D, w, d } = q.est; const c = D.meus.find(o => o.cap) || D.meus[0];
+    return { c: [m[12], m[13], m[14]], ex: [m[0], m[1], m[2]], ez: [m[8], m[9], m[10]], w, d: q.d, cap: [((c.x - D.x0) / D.w - 0.5) * w, ((c.y - D.y0) / D.h - 0.5) * d] };
+  };
+  // which way the sheet lies: it is read from its south, and that is the side of the table with the room before it, where the council sits — never the
+  // wall at its back —; with both sides as free, the side the widest way in is on (laid as the table stood, a table along the wall had the realm
+  // upside down before everybody at it: L-2631). What to turn it by
+  Mp.vira = function (S, it) {
+    const r = it.ry || 0, sx = Math.sin(r), sz = Math.cos(r), ate = k => { let t = 0; while (t < 6 && Math.abs(it.x + sx * k * t) < S.W / 2 && Math.abs(it.z + sz * k * t) < S.D / 2) t += 0.05; return t; }; const a = ate(1), b = ate(-1); if (Math.abs(a - b) > 0.3) return a > b ? 0 : Math.PI;
+    let larga = 0, lado = 0; for (const k in S.lados) { const F = S.lados[k]; for (const v of F.vaos || []) { if (v.tipo === 'janela' || v.grade) continue; const u = (v.u0 + v.u1) / 2, z = (F.o[0] + F.u[0] * u - it.x) * sx + (F.o[1] + F.u[1] * u - it.z) * sz; if (Math.abs(z) > 0.3 && v.u1 - v.u0 > larga + 1e-6) { larga = v.u1 - v.u0; lado = z; } } }
+    return lado < 0 ? Math.PI : 0;
+  };
   Mp.OLHA = 1.5; Mp.RELE = 6; // (seconds between two looks at the pieces, at what is known)
   // a little shape of many: turned pieces and flat ones, each its colour, one mesh
   function Lote() { this.P = []; this.N = []; this.C = []; this.I = []; }
@@ -170,20 +187,22 @@
     const sig = Mp.sig(fid); const D = yield* leia(fid, asp); if (!D) return null; const R = yield* risque(D); yield; let tela = null, cx = null; if (typeof document !== 'undefined' && document.createElement) { tela = document.createElement('canvas'); tela.width = w; tela.height = Math.round(w * R.alto / 4) * 4; cx = tela.getContext('2d'); } if (!cx) return { tela: null, D, sig, alto: R.alto };
     const A = Mp.arte(cx, R, w); while (!A.anda()) yield; return { tela, D, sig, alto: R.alto };
   }
+  // (how big the sheet is on a table: the top's width less a margin, twice as long as it is wide; the lamps of the council stand at its ends)
+  Mp.mede = (it, mg) => { const d = Math.min(it.d - 2 * (mg === undefined ? 0.13 : mg), 1.05); return { w: Math.min(it.w - 0.5, d * 2.05), d }; };
   // the kit's door: the sheet of the realm on the table it — y: the table's top (its model's, or its own height); ry; margem: how much of the
   // top is left bare round it. Nothing where nobody governs from there, nor before the people can paint: the sheet needs its own stuff (D-440)
   function porta(K, S, ob, tools) {
     K.mapa = function (it, q) {
       q = q || {}; THREE = THREE || window.THREE; const N = G.Nobre3D, b = q.b || S.b; if (!it || !THREE || !b || !Mp.pode(b)) return false; const fid = G.Fac.ofSet(b.set) ? G.Fac.ofSet(b.set).id : 0; if (!fid) return false; ob.temMapa = true; const M = N.modelo(ob.povo, q.modelo || 'mesa-conselho'); const topo = it.y + (q.y !== undefined ? q.y : M ? M.box[4] + 0.012 : it.h + 0.012); const mg = q.margem === undefined ? 0.13 : q.margem;
-      let d = Math.min(it.d - 2 * mg, 1.05), w = Math.min(it.w - 0.5, d * 2.05); if (w < d) return false; const asp = w / d; const nv = N.nivel ? N.nivel() : 1, W = Mp.LARGO[clamp(nv || 1, 1, 3)]; const seed = b.id; const grp = new THREE.Group(); grp.name = 'mapa'; grp.matrixAutoUpdate = false; grp.matrix.makeRotationY((it.ry || 0) + (q.ry || 0)); grp.matrix.setPosition(it.x, topo, it.z);
+      const { w, d } = Mp.mede(it, mg); if (w < d) return false; const asp = w / d; const nv = N.nivel ? N.nivel() : 1, W = Mp.LARGO[clamp(nv || 1, 1, 3)]; const seed = b.id; const grp = new THREE.Group(); grp.name = 'mapa'; grp.matrixAutoUpdate = false; grp.matrix.makeRotationY((it.ry || 0) + (q.ry === undefined ? Mp.vira(S, it) : q.ry)); grp.matrix.setPosition(it.x, topo, it.z);
       const gen = pinte(fid, asp, W); const est = { fid, D: null, sig: '', pt: null, folha: null, pecas: null, gen: null, t: 0, r: 0, w, d };
       const veste = o => { est.D = o.D; est.sig = o.sig; const pn = o.tela && N.pintado ? N.pintado({ a: o.tela, ouro: Mp.OURO, relevo: o.D.povo === 'classico' ? 2.6 : 0.5, liso: o.D.base === 'barro' ? 0.82 : 0.72 }) : null; const mt = pn ? pn.mat({ corte: 'trama', dupla: true, vcor: true, precioso: S.precioso }) : new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); if (est.folha) est.folha.material = mt; if (est.pt) est.pt.larga(); est.pt = pn; return mt; };
       const passo1 = () => { const r = gen.next(); if (!r.done) { ob.fila.unshift(passo1); return; } if (!r.value) return; const mt = veste(r.value); const d2 = w * r.value.alto; const g = Mp.formaFolha(w, Math.min(d, d2), r.value.D.base, seed); ob.geos.push(g); const m = est.folha = new THREE.Mesh(g, mt); m.name = 'mapa:folha'; m.matrixAutoUpdate = false; if (N.malha) N.malha(m); grp.add(m); ob.custo.chamadas++; ob.custo.tri += g.index.count / 3;
         const nt = Mp.neutro(S.precioso); const gp = pesos(w, d, ob.povo, r.value.D.base, seed); if (gp) { ob.geos.push(gp); const p = new THREE.Mesh(gp, nt || new THREE.MeshBasicMaterial({ vertexColors: true })); p.name = 'mapa:pesos'; p.matrixAutoUpdate = false; if (N.malha) N.malha(p); grp.add(p); ob.custo.chamadas++; ob.custo.tri += gp.index.count / 3; }
-        est.pecas = pecas(ob, nt); grp.add(est.pecas.grp); move(); ob.mapa = est; ob.grupo().add(grp); }; tools.faz(passo1);
+        est.pecas = pecas(ob, nt); grp.add(est.pecas.grp); move(); ob.mapa = est; ob.grupo().add(grp); VIVAS.set(b.id, viva = { grp, est, d: Math.min(d, d2) }); }; let viva = null; tools.faz(passo1);
       const move = () => { const D = est.D; if (!D || !est.pecas) return; est.pecas.poe(Mp.marcos(D).map(q => Object.assign({}, q, { x: ((q.x - D.x0) / D.w - 0.5) * w, z: ((q.y - D.y0) / D.h - 0.5) * d }))); };
       ob.vivos.push({ quadro(rdt, perto) { if (!est.folha || !perto) return; est.t += rdt; est.r += rdt; if (est.t > Mp.OLHA) { est.t = 0; move(); } if (est.gen) { const t0 = performance.now(); let r; do r = est.gen.next(); while (!r.done && performance.now() - t0 < 2); if (r.done) { est.gen = null; if (r.value) veste(r.value); } } else if (est.r > Mp.RELE) { est.r = 0; if (Mp.sig(fid) !== est.sig) est.gen = pinte(fid, asp, W); } },
-        larga() { if (est.pt) est.pt.larga(); if (est.pecas) est.pecas.larga(); est.gen = null; } });
+        larga() { if (viva && VIVAS.get(b.id) === viva) VIVAS.delete(b.id); if (est.pt) est.pt.larga(); if (est.pecas) est.pecas.larga(); est.gen = null; } });
       return true; };
   }
   // (who has a map: the table of who governs, with what the people knows — it is a drawing: no art of the letters is asked —, on the stuff it has)

@@ -26,6 +26,9 @@
 //      grade da planta tapava a sua própria janela: L-2555)
 //  l13 o que está a céu aberto é da rua: o meio de cada pátio e terreiro que a planta marca aberto (sem andar por cima), e o vão do portão
 //      entre ele e a rua, fora do volume — nos seis povos e nos três tamanhos dos templos também (o pátio ficava preto: L-2566)
+//  l14 a sala que as próprias paredes iluminam (L-2634): assada com e sem essa luz, em cada planta — a sala sem abertura nenhuma igual, byte a
+//      byte; a que tem janelas nunca mais escura, e a luz a mais nunca além do teto dela (L.SALA); a que já era clara, igual no meio; e, nos
+//      palácios da vitrine, a sala do conselho de janelas pequenas ao menos meia vez mais clara sobre a mesa
 //   node qa/luz.js [mundo]        ONLY=l1,l2 …
 'use strict';
 const path = require('path');
@@ -234,6 +237,30 @@ if (want('l13')) {
   for (const povo of T0 ? ['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico'] : []) for (const k of [4, 6, 8]) { const rec = { v: In.REC_V, f: 'forma.templo', r: 0, t: 'temple', u: In.TYPES.temple.use, s: 'S', o: (1 << k) - 1, c: povo, e: 3, k: 'ae', cl: povo === 'egipcio' ? 'q' : 't', fl: 0, d: 1, w: 1, pw: 0, h: [], m: 0, fx: [], dr: {}, hh: 0, nm: 0, vz: 0, ab: 0, n: k };
     const p = In.make(Object.assign({}, T0, { style: povo, w: k, h: k, ip: rec }), rec); if (p && p.ok && p.grid && p.shell) { feitos++; olha(p, `templo ${povo} ${k}`); } }
   ok('l13 o pátio e o portão a céu aberto são da rua', n > 0 && gates > 0 && feitos === 18 && !bad.length, `${n} pátios, ${gates} portões, ${feitos} templos da prova${bad.length ? '; dentro do volume: ' + bad.slice(0, 6).join(', ') : ''}`);
+}
+
+if (want('l14')) {
+  // ---- l14: the light a room's own walls spread (L-2634)
+  const T0 = L.SALA; let n = 0, cegas = 0, comJan = 0, claras = 0; const bad = []; let maior = 0; const vistos = new Set();
+  const dois = p => { L.SALA = 0; const a = L.bake(p, [], new Set()); L.SALA = T0; return [a, L.bake(p, [], new Set())]; };
+  const lum = q => Math.min(1.1, Math.max(0.05, q.ceu * L.SKY_GAIN + q.rebate));
+  // (a voxel whose middle is in a wall takes the mean of the rooms on its two sides: not the room's own)
+  const naParede = (p, lv, x, z, vs) => { const g = p.grid, i = Math.floor((Math.floor(x / vs) + 0.5) * vs / g.cs), j = Math.floor((Math.floor(z / vs) + 0.5) * vs / g.cs); return !g.lv[lv] || g.lv[lv][j * g.n + i] === C.WALL; };
+  try {
+    for (const [b, p] of planned()) { const k = b.type + (b.style || ''); if (vistos.has(k)) continue; vistos.add(k); const [v0, v1] = dois(p); if (!v0 || !v1) continue; n++; const tag = `${b.type}#${b.id}`;
+      // (by each room's own openings and its ways standing open: one with none, and none lent through a way, has nothing to spread)
+      const R = L.salas(p, null, null);
+      for (const m of p.rooms) { if (m.open || m.circ) continue; const q = R.find(z => z.r === m.r && z.lv === m.lv), l = p.levels.find(z => z.lv === m.lv); if (!q || !l) continue; const r = m.r; let dif = 0, menor = 0, alem = 0, meio = null;
+        for (let x = r[0] + 0.3; x < r[2] - 0.25; x += 0.45) for (let z = r[1] + 0.3; z < r[3] - 0.25; z += 0.45) for (const y of [0.4, 0.95, 1.8]) { if (y > (m.h || l.h || 2.6) - 0.3) continue; const A = L.sample(v0, x, l.y + y, z), B = L.sample(v1, x, l.y + y, z); if (!A || !B || A.dentro < 0.99 || naParede(p, l.lv, x, z, v0.vs)) continue; const d = B.rebate - A.rebate; dif = Math.max(dif, Math.abs(d)); menor = Math.min(menor, d); if (B.rebate > Math.max(A.rebate, T0) + 0.012) alem++; maior = Math.max(maior, d); }
+        const c = [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2], A = L.sample(v0, c[0], l.y + 0.95, c[1]), B = L.sample(v1, c[0], l.y + 0.95, c[1]); if (A && B && A.dentro > 0.9) meio = [lum(A), lum(B)];
+        if (q.k <= 1e-4) { cegas++; if (dif > 0.012) bad.push(`${tag} ${m.fn}${m.lv}: sem abertura, mudou ${dif.toFixed(3)}`); } else { comJan++; if (menor < -0.006) bad.push(`${tag} ${m.fn}${m.lv}: mais escura ${menor.toFixed(3)}`); if (alem) bad.push(`${tag} ${m.fn}${m.lv}: ${alem} pontos além do teto`); }
+        if (meio && meio[0] > 0.9) { claras++; if (Math.abs(meio[1] - meio[0]) > 0.03) bad.push(`${tag} ${m.fn}${m.lv}: era clara, mudou ${meio.map(z => z.toFixed(2)).join('→')}`); } } }
+    M.pronto('vitrine'); const cons = []; let escuras = 0;
+    for (const b of [...G.S.buildings.values()].filter(q => /palacio$/.test(q.type) && q.built).sort((a, c) => a.id - c.id)) { const p = Sp.planNow(b), it = p && p.ok && p.items.find(q => q.kind === 'mesa-conselho'); if (!it) continue; const m = p.rooms.find(q => q.id === it.room); const [v0, v1] = dois(p), l = p.levels.find(q => q.lv === m.lv); const A = L.sample(v0, it.x, l.y + 0.95, it.z), B = L.sample(v1, it.x, l.y + 0.95, it.z), k = L.clara(p, m); const a = lum(A), c = lum(B); cons.push(`${b.style || 'classico'} ${a.toFixed(2)}→${c.toFixed(2)} (${k.toFixed(2)})`);
+      if (k < 0.25) { escuras++; if (a < 0.2 && c < a * 1.3) bad.push(`o conselho ${b.style}#${b.id}: ${a.toFixed(3)}→${c.toFixed(3)}`); } }
+    if (escuras < 3) bad.push(`só ${escuras} conselhos de janelas pequenas`);
+    ok('l14 a sala que as próprias paredes iluminam', n > 20 && cegas > 0 && comJan > 40 && !bad.length, `${n} plantas: ${cegas} salas sem abertura (iguais), ${comJan} com (até +${maior.toFixed(2)}), ${claras} já claras (iguais no meio); sobre a mesa do conselho: ${cons.join(', ')}${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
+  } finally { L.SALA = T0; }
 }
 
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU'); process.exit(fails.length ? 1 : 0);

@@ -140,12 +140,27 @@
     const q = TRI(); q.m.material = mat; const o = ren.getRenderTarget(), ac = ren.autoClear; ren.autoClear = false;
     try { quieto(ren, () => { ren.setRenderTarget(rt, face || 0); ren.render(q.s, q.cam); }); } finally { ren.setRenderTarget(o); ren.autoClear = ac; }
   }
+  // (a picture is kept in squares of eight and of sixteen points, and in a flat or a polish each square is a hair off its neighbour: a stone like
+  // a mirror showed them, the glint of a lamp cut in little stairs — L-2638. Where a set is polished, once, as it goes to the card: every point
+  // takes the mean of those round it that are nearly as it is — an edge of the carving is not —, a slope under a degree on what is no metal is
+  // flat, and what is left goes to its eight bits with a grain, not in terraces. uTem.w: the squares' side here)
+  const LISA = `
+	if (uTem.z > 0.5 && o.g < 0.34) {
+		ivec2 z = textureSize(tO, 0); vec3 s = vec3(0.0); float cn = 0.0, cr = 0.0;
+		for (int k = 0; k < 16; k++) {
+			float a = float(k) * 2.39996, l = sqrt((float(k) + 0.5) / 16.0) * uTem.w; ivec2 q = p + ivec2(round(vec2(cos(a), sin(a)) * l)); q = (q % z + z) % z;
+			vec2 m = uTem.y > 0.5 ? texelFetch(tN, q, 0).xy * 2.0 - 1.0 : vec2(0.0); float r = texelFetch(tO, q, 0).g, dn = distance(m, n.xy) / 0.04, dr = (r - o.g) / 0.04; float wn = exp(-dn * dn), wr = exp(-dr * dr);
+			s.xy += m * wn; cn += wn; s.z += r * wr; cr += wr; }
+		if (cn > 0.001) n.xy = s.xy / cn; if (cr > 0.001) o.g = s.z / cr + dado(gl_FragCoord.xy) / 255.0;
+		if (o.b < 0.5) n.xy *= smoothstep(0.014, 0.05, length(n.xy)); if (dot(n.xy, n.xy) > 1e-7) n.xy += vec2(dado(gl_FragCoord.xy + 7.0), dado(gl_FragCoord.yx + 31.0)) / 127.5;
+	}
+`;
   let JUNTA = null;
   function junta(ren, t) {
     if (!JUNTA) { const pars = 'uniform sampler2D tA; uniform sampler2D tN; uniform sampler2D tO; uniform vec4 uTem;\n'; const u = { tA: { value: null }, tN: { value: null }, tO: { value: null }, uTem: { value: new THREE.Vector4() } };
       JUNTA = { u, a: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); cor = vec4(uTem.x > 0.5 ? texelFetch(tA, p, 0).rgb : vec3(0.8), uTem.z > 0.5 ? min(texelFetch(tO, p, 0).b, clamp(texelFetch(tO, p, 0).a * 2.008 - 1.008, 0.0, 1.0)) : 0.0); }', u),
-        n: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); vec3 n = uTem.y > 0.5 ? normalize(texelFetch(tN, p, 0).xyz * 2.0 - 1.0) : vec3(0.0, 0.0, 1.0); vec2 o = uTem.z > 0.5 ? texelFetch(tO, p, 0).rg : vec2(1.0, 0.7); cor = vec4(n.xy * 0.5 + 0.5, o); }', u) }; }
-    const X = t.tx; JUNTA.u.tA.value = X.a || null; JUNTA.u.tN.value = X.n || null; JUNTA.u.tO.value = X.o || null; JUNTA.u.uTem.value.set(X.a ? 1 : 0, X.n ? 1 : 0, X.o ? 1 : 0, 0);
+        n: passe(pars + 'float dado(vec2 q) { return fract(52.9829189 * fract(dot(q, vec2(0.06711056, 0.00583715)))) - 0.5; }\nvoid main() { ivec2 p = ivec2(gl_FragCoord.xy); vec3 n = uTem.y > 0.5 ? normalize(texelFetch(tN, p, 0).xyz * 2.0 - 1.0) : vec3(0.0, 0.0, 1.0); vec3 o = uTem.z > 0.5 ? texelFetch(tO, p, 0).rgb : vec3(1.0, 0.7, 0.0);' + LISA + ' cor = vec4(n.xy * 0.5 + 0.5, o.rg); }', u) }; }
+    const X = t.tx; JUNTA.u.tA.value = X.a || null; JUNTA.u.tN.value = X.n || null; JUNTA.u.tO.value = X.o || null; JUNTA.u.uTem.value.set(X.a ? 1 : 0, X.n ? 1 : 0, X.o ? 1 : 0, 17 * t.w / t.D.w);
     const alvo = srgb => new THREE.WebGLRenderTarget(t.w, t.h, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: Math.max(4, R3.Q().aniso || 1), colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace });
     t.ra = alvo(true); t.rn = alvo(false); pinta(ren, JUNTA.a, t.ra); pinta(ren, JUNTA.n, t.rn);
     for (const k in X) X[k].dispose(); t.tx = null; t.src = {}; t.a = t.ra.texture; t.n = t.rn.texture; t.st = 'pronto';
@@ -347,7 +362,8 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
       // (the diffuse light falls off as the game's own does — ceu3d.js, the painter's: the people and the furniture beside it are lit so —; the
       // shine, as the true one; and what the reflection loses between the grains of a rough metal it gets back from the reflection itself)
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'float nbNl = dot( geometryNormal, directLight.direction ); reflectedLight.directDiffuse += ( smoothstep( -0.06, 0.4, nbNl ) * 0.8 + saturate( nbNl ) * 0.2 ) * directLight.color * BRDF_Lambert( material.diffuseColor );'],
-      ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX(', 'reflectedLight.directSpecular += irradiance * nbVe( dotNL, material.roughness ) * BRDF_GGX('],
+      // (and a flame is no point: it is a finger wide a step or two away, and its glint on the smoothest stone is as broad — a point's was a crumb of white, L-2638)
+      ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'PhysicalMaterial nbPm = material; nbPm.roughness = max( material.roughness, 0.18 ); reflectedLight.directSpecular += irradiance * nbVe( dotNL, material.roughness ) * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, nbPm );'],
       ['p', 'reflectedLight.indirectSpecular += multiScattering * cosineWeightedIrradiance;', 'reflectedLight.indirectSpecular += multiScattering * radiance;'],
       // (the sun through a seam of the roof no wider than a grain of its picture of the shadows: pale crumbs on a polished floor — L-2500. A sun
       // worth its light comes in by more than a grain)

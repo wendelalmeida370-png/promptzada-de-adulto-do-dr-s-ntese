@@ -166,7 +166,9 @@
   // the surfaces of a building's pieces where things may rest — the anchors of each piece's model (its tops, its shelves, its ledges),
   // the top of a table drawn without one —, in the lot's frame and its storey: [{ it, k, i, x (a), y, z (n), w, d, yAbs, room (the
   // height clear over it) }]
-  const TABLES = { mesa: 1, 'mesa-redonda': 1, 'mesa-taverna': 1, 'mesa-casa': 1, 'mesa-baixa': 1, 'mesa-terreiro': 1, bancada: 1, 'mesa-leitura': 1, 'mesa-escriba': 1, 'esteira-comer': 1, arca: 1 };
+  const TABLES = { mesa: 1, 'mesa-redonda': 1, 'mesa-taverna': 1, 'mesa-casa': 1, 'mesa-baixa': 1, 'mesa-terreiro': 1, bancada: 1, 'mesa-leitura': 1, 'mesa-escriba': 1, 'mesa-conselho': 1, 'esteira-comer': 1, arca: 1 };
+  // (the council's table drawn by the noble hall is its people's own model, a finger taller than the plan's piece: what stands on it, on its top)
+  const topoNobre = (look, kind) => { const M = kind === 'mesa-conselho' && look && G.Nobre3D && G.Nobre3D.modelo ? G.Nobre3D.modelo(look.civ, kind) : null; return M && M.box ? M.box[4] : 0; };
   // (the pieces Build3D draws by its boxes whose top is not the whole piece: the table among its benches, the mat on the floor)
   const FURN_TOP = { 'mesa-casa': 1, 'esteira-comer': 1, 'banco-comer': 1 };
   // (the top of a piece Build3D draws by its boxes — its table part —: the boxes put no clay of their own on it any more, L-1880)
@@ -203,7 +205,7 @@
       const anc = mv ? G.Movel3D.anchorsOf(mv) : [];
       const tops = anc.filter(a => a.k === 'tampo' || a.k === 'prateleira'); let i = 0;
       for (const a of tops) out.push({ it, k: a.k, i: i++, x: a.x, y: foot + a.y, z: a.z, w: a.w, d: a.d, lv: it.lv });
-      if (!tops.length && TABLES[it.kind] && !FURN_TOP[it.kind]) out.push({ it, k: 'tampo', i: 0, x: 0, y: foot + (mv ? G.Movel3D.top(mv) : it.h), z: 0, w: it.w - 0.12, d: it.d - 0.12, lv: it.lv });
+      if (!tops.length && TABLES[it.kind] && !FURN_TOP[it.kind]) out.push({ it, k: 'tampo', i: 0, x: 0, y: foot + (mv ? G.Movel3D.top(mv) : topoNobre(look, it.kind) || it.h), z: 0, w: it.w - 0.12, d: it.d - 0.12, lv: it.lv });
       else if (!tops.length && !mv && FURN_TOP[it.kind]) { const f = furnTop(it, foot); if (f) out.push(f); }
     }
     // (the height clear over each: to the next surface over it on the same piece, or to what is over the room there)
@@ -244,7 +246,7 @@
   // the signature of what a building shows: the cause (G.Atmos.within), the plan, what its pieces are made of, and where each one
   // with a cup or a plate sits (the share-out of the places, In.placeOf: derived from the world)
   D.sig = function (b, p) {
-    const W = G.Atmos.within(b); const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null; let s = W.sig + '#' + (p ? p.sig : '') + '#' + (look ? look.sig : '');
+    const W = G.Atmos.within(b); const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null; let s = W.sig + '#' + (p ? p.sig : '') + '#' + (look ? look.sig : ''); const nt = topoNobre(look, 'mesa-conselho'); if (nt && G.Atmos.usoOf(b) === 'palacio') s += '#n' + nt;
     for (const q of W.mesa) { const v = G.S.villagers.get(q.id); const pl = v && G.Interiors.placeOf ? G.Interiors.placeOf(v) : null; s += '#' + q.id + (pl ? `@${pl.x},${pl.z}` : ''); }
     return s;
   };
@@ -727,6 +729,7 @@
         else { const fire = p.items.find(it => it.lv === lv0 && it.fire); if (fire) near(ctx, fire, [{ k: kind, key: 'luz-chao', why: `${what(kind)} no chão junto do fogo: ${L.why}`, c: oilC, o: Object.assign({ lit, lmat: L.mat, luz: luzK }, burn) }]); }
       }
     }
+    if (kind && MESH(kind)) council(ctx, { k: kind, luz: luzK, why, c: oilC, mat: L.mat, burn }); else if (L.braseira && MESH('braseira')) council(ctx, { k: 'braseira', luz: 'braseira', why: `${L.braseira.why} — ${L.why}`, c: null, mat: 'barro', burn: null });
     const lv = p.entryLv || 0; const l = lvOf(p, lv); if (!l) return;
     const pine = L.tocha && MESH(L.tocha.k) ? L.tocha : null;
     // (the lights on the walls of a tavern's hall — the light of a room people sit in at night —: one for every eighteen square metres of it,
@@ -758,6 +761,17 @@
     // (the lantern of horn hung by the door, inside: the one to go out with at night — on a peg of the wall a few steps from the door)
     if (L.lanterna && ctx.near && MESH('lanterna')) { const d = doorAt(p); if (d && d.lv === lv) pendura(ctx, [{ k: 'lanterna', key: 'lanterna', why: `${L.lanterna.why} — ${L.why}`, o: { lit, lmat: L.mat === 'bronze' ? 'bronze' : W.metal || 'madeira', luz: 'lanterna' } }],
       [{ x: d.cx + d.nx * 0.6, z: d.cz + d.nz * 0.6 }], { lv, teto: false, raio: 2.6, tag: 'porta' }); }
+  }
+  // the council's table (D-1309): a light at each corner of the sheet of the realm, its flame toward the map — the people's lamp, or its candle; on the
+  // lake, which lights no lamp, a brazier of clay with its embers. Lit in the dark with someone awake, as every lamp; and in a hall its windows
+  // leave dim (G.Luz3D.clara, by its plan) at noon too, while somebody is awake in the palace (W.conselho) — as the stands at its walls burn
+  const SOMBRIA = 0.25;
+  function council(ctx, q) {
+    const { p, W, S } = ctx; const s = S.find(z => z.k === 'tampo' && z.it.kind === 'mesa-conselho'); if (!s) return; const it = s.it, mo = MESH(q.k), r = Math.max(mo.w, mo.d) / 2;
+    const m = p.rooms.find(z => z.id === it.room); const dim = !!m && !!G.Luz3D && !!G.Luz3D.clara && G.Luz3D.clara(p, m) < SOMBRIA; const lit = W.luz.acesa || (dim && W.conselho) ? 1 : 0;
+    const why = `${q.why.replace(/; (acesa|apagada): [^;]*$/, '')}; à mesa do conselho${dim ? ', numa sala que as janelas deixam sombria' : ''}; ${lit ? `acesa: alguém acordado no palácio${W.luz.acesa ? ', no escuro' : ', de dia também'}` : `apagada: ${W.conselho ? 'de dia as janelas bastam' : 'ninguém acordado no palácio'}`}`;
+    const F = G.Mapa3D && G.Mapa3D.mede ? G.Mapa3D.mede(it) : { w: it.w * 0.45 }; const a = Math.min(it.w / 2 - r - 0.06, F.w / 2 + r + 0.08), n = Math.min(it.d / 2 - r - 0.06, (F.d || it.d * 0.6) / 2 - 0.05); if (!(a > r)) return;
+    for (const sd of [-1, 1]) for (const [j, na] of (n > r + 0.03 ? [-n, n] : [0]).entries()) { const P = frame(it)(sd * a, na); ctx.put(q.k, P[0], s.y, P[1], (it.ry || 0) - sd * Math.PI / 2, Object.assign({ lv: it.lv, on: 'tampo', it: it.id, key: `${it.id}/conselho/${(sd < 0 ? 0 : 1) + 2 * j}`, why, lit, lmat: q.mat, luz: q.luz, c: q.c, conselho: 1 }, q.burn || {})); }
   }
   const OCOTE_Y = 1.3; // (the holder of the ocote on the wall: its foot over the floor — the flame a little over the heads)
   // (n points on the walls of a storey for a light — a hand over the heads, clear of what is on the wall between y0 and y0 + h —: the first

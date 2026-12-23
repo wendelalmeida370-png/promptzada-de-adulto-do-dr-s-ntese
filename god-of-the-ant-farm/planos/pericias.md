@@ -143,7 +143,7 @@ mar como o navegador, e navega tão bem quanto a perícia de navegar dele deixar
 - *As técnicas:* Ler a presa, A emboscada do estreito, O sol nas costas, O disfarce, Quebrar os remos, O gancho, A razia ([o pirata](oficio-pirata.md)).
 - *Quem usa:* **o pirata**.
 
-**Tática** — planejar a guerra: o terreno, a formação, o cerco, a hora de atacar e de recuar (o general).
+**Tática** — planejar a guerra: o terreno, a formação, o cerco, a hora de atacar e de recuar (o general). Sobre o mapa do conselho ([`mapa.md`](mapa.md) §3.1).
 - *As técnicas:* A guerra planejada ([quem governa](oficio-governante.md)).
 - *Quem usa:* quem governa, o general, o comandante, o capitão de guerra.
 

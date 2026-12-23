@@ -70,7 +70,7 @@
   In.onUp = (a, f) => { (subsUp[a] || (subsUp[a] = [])).push(f); };
   In.fire = function (a) { const L = subs[a]; let took = false; if (L) for (const f of L) if (f(a)) took = true; return took; };
   const fireUp = a => { const L = subsUp[a]; if (L) for (const f of L) f(a); };
-  const KEYN = { ' ': 'Espaço', shift: 'Shift', control: 'Ctrl', alt: 'Alt', tab: 'Tab', escape: 'Esc', enter: 'Enter', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', backspace: '⌫', capslock: 'Caps Lock', pageup: 'Page Up', pagedown: 'Page Down', home: 'Home', end: 'End',
+  const KEYN = { ' ': 'Espaço', shift: 'Shift', control: 'Ctrl', alt: 'Alt', tab: 'Tab', escape: 'Esc', enter: 'Enter', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', backspace: '⌫', capslock: 'Caps Lock', pageup: 'Page Up', pagedown: 'Page Down', home: 'Home', end: 'End', insert: 'Insert',
     mouse0: 'Clique esquerdo', mouse1: 'Botão do meio', mouse2: 'Clique direito', mouse3: 'Botão lateral 1', mouse4: 'Botão lateral 2', wheelup: 'Roda para cima', wheeldown: 'Roda para baixo' };
   const PADN = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Back', 'Start', 'L3', 'R3', '↑ (cruz)', '↓ (cruz)', '← (cruz)', '→ (cruz)', 'Guia'];
   In.keyName = k => KEYN[k] || (/^pad\d+$/.test(k) ? PADN[+k.slice(3)] || k : k.toUpperCase());

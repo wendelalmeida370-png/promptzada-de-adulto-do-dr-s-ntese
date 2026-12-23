@@ -46,6 +46,11 @@
   const FIRE_REF = 3; // (the fire stored as the root of its light over this)
   const R0 = 0.85; // (how a flame's light falls: half at 0.85 m)
   const BOUNCE = 0.5; // (the share of the sky that comes in thrown back off the floor and the walls — a pale floor in the sun)
+  // (a room is lit by its own walls: what comes in goes from face to face until it is spent, and that light is the same all over the room — it
+  // grows with the openings and falls with the faces that drink it. CLARO: what a face gives back, a plastered wall, a painted one, a pale
+  // floor; SALA: the most of it, in the open sky's share — the bright halls keep their shades —. A council's room of the Nile, three windows
+  // under its ceiling at seven metres, had by noon a tenth of the light its own white walls give it: L-2634)
+  const CLARO = 0.6; L.SALA = 0.1;
   // ------------------------------ the sources, with their causes ------------------------------
   // (the colour of each light: the hearth's embers and flame, the oil lamp's, a candle's)
   const HEARTH = [1, 0.6, 0.3], LAMP = [1, 0.74, 0.44], CANDLE = [1, 0.8, 0.52];
@@ -145,7 +150,10 @@
   // (the street, a court open to the sky), and every door of one standing open (open: the doors' ids, a set) — each cut in
   // patches of half a metre or so, on the room's face of the wall: [x, y, z, area, nx, nz (into the room), lv]
   L.LANTERN = 1.8; // (a lantern's sky: 0.7 of it past the cap and the posts — and drawn 2.6 times stronger than the sum gives, for the eye to find the hall lit by it)
+  L.PORCH = 1.1; // (what a door under a porch gives of its sky: the roof takes half, the sunlit court throws as much back)
+  const PORCH = { portico: 1, pronaos: 1, peristilo: 1, plataforma: 1, galeria: 1 };
   function skyPatches(p, open, air) {
+    const por = p.rooms.filter(m => PORCH[m.fn]), varanda = (lv, x, z) => por.some(m => m.lv === lv && x > m.r[0] - 0.05 && x < m.r[2] + 0.05 && z > m.r[1] - 0.05 && z < m.r[3] + 0.05);
     const g = p.grid, n = g.n, cs = g.cs, K = C(); const out = [];
     const at = (lv, x, z) => { const lg = g.lv[lv]; const i = Math.floor(x / cs), j = Math.floor(z / cs); if (!lg || i < 0 || j < 0 || i >= n || j >= n) return K.OUT; return lg[j * n + i]; };
     const outside = (lv, x, z) => { const c = at(lv, x, z); return c === K.OUT || under(air, x, z); };
@@ -155,9 +163,10 @@
       if (d && d.kind !== 'vao' && d.kind !== 'grade' && !(open && open.has(d.id))) continue; // (a shut leaf: no sky through it)
       const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; const tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len; let nx = -tz, nz = tx;
       const cx = w.a[0] + tx * h.at, cz = w.a[1] + tz * h.at; const o = w.t / 2 + 0.2;
-      const oA = outside(w.lv, cx + nx * o, cz + nz * o), oB = outside(w.lv, cx - nx * o, cz - nz * o); if (oA === oB) continue; // (between two rooms, or two outsides)
+      let oA = outside(w.lv, cx + nx * o, cz + nz * o), oB = outside(w.lv, cx - nx * o, cz - nz * o), k = 1; if (oA && oB) continue;
+      if (oA === oB) { oA = varanda(w.lv, cx + nx * o, cz + nz * o); oB = varanda(w.lv, cx - nx * o, cz - nz * o); if (oA === oB) continue; k = L.PORCH; } // (between two rooms: only a porch, all columns and air, lends its sky to the hall behind it — L-2552)
       if (oA) { nx = -nx; nz = -nz; } // (into the room)
-      const nu = Math.max(1, Math.round(h.w / 0.55)), nv = Math.max(1, Math.round(h.h / 0.6)); const a = h.w * h.h / (nu * nv); const y0 = lvY(w.lv) + (h.sill || 0);
+      const nu = Math.max(1, Math.round(h.w / 0.55)), nv = Math.max(1, Math.round(h.h / 0.6)); const a = k * h.w * h.h / (nu * nv); const y0 = lvY(w.lv) + (h.sill || 0);
       for (let u = 0; u < nu; u++) { const s = -h.w / 2 + h.w * (u + 0.5) / nu; const x = cx + tx * s + nx * w.t / 2, z = cz + tz * s + nz * w.t / 2;
         for (let v = 0; v < nv; v++) out.push([x, y0 + h.h * (v + 0.5) / nv, z, a, nx, nz, w.lv, u]); }
     }
@@ -169,6 +178,25 @@
       for (let i = 0; i < n0; i++) for (let j = 0; j < n0; j++) out.push([q.r[0] + W0 * (i + 0.5) / n0, q.y, q.r[1] + D0 * (j + 0.5) / n0, A0 * k / (n0 * n0), 0, 0, m.lv, i, -1]); }
     return out;
   }
+  // the light each room of a plan throws from wall to wall (its share of the open sky's, the same all over it): what its openings let in —
+  // and what it is lent through the ways standing open, by the room beyond — over what its faces drink and its openings let out again.
+  // → [{ r, lv, k }], the rooms closed to the sky only. Pure
+  const largo = m => Math.max(0.1, (m.r[2] - m.r[0]) * (m.r[3] - m.r[1]));
+  L.salas = function (p, patches, open) {
+    patches = patches || skyPatches(p, open || new Set(), openAir(p));
+    const R = p.rooms.filter(m => !m.open).map(m => { const l = p.levels.find(q => q.lv === m.lv); const w = m.r[2] - m.r[0], d = m.r[3] - m.r[1], h = m.h || (l && l.h) || 2.6; return { r: m.r, lv: m.lv, A: Math.max(1, 2 * w * d + 2 * (w + d) * h), f: 0, E: 0, k: 0, v: [] }; });
+    // (the smallest room a point is in: a passage marked inside a hall is itself)
+    const de = (lv, x, z) => { let b = null; for (const q of R) if (q.lv === lv && x > q.r[0] - 0.05 && x < q.r[2] + 0.05 && z > q.r[1] - 0.05 && z < q.r[3] + 0.05 && (!b || largo(q) < largo(b))) b = q; return b; };
+    const cs = p.grid.cs; for (const P of patches) { const q = de(P[6], P[0] + P[4] * cs, P[2] + P[5] * cs); if (q) q.f += P[3]; }
+    for (const h of p.holes) { const w = p.walls[h.wall], d = h.door >= 0 ? p.doors[h.door] : null; if (!w || (d && d.kind !== 'vao' && d.kind !== 'grade' && !(open && open.has(d.id)))) continue;
+      const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len, o = w.t / 2 + 0.2, x = w.a[0] + tx * h.at, z = w.a[1] + tz * h.at; const a = de(w.lv, x - tz * o, z + tx * o), c = de(w.lv, x + tz * o, z - tx * o); if (a && c && a !== c) { const s = h.w * h.h; a.v.push([c, s]); c.v.push([a, s]); } }
+    for (let n = 0; n < 12; n++) for (const q of R) { let e = q.f, m = q.A * (1 - CLARO) + q.f; for (const [c, s] of q.v) { e += c.E * s; m += s; } q.E = e / m; }
+    for (const q of R) q.k = q.E * CLARO; return R;
+  };
+  // (how light a room is by its own openings, its doors shut: the share of the open sky's its walls give each other at noon — a hall of tall
+  // windows near a half, one lit from under its ceiling a tenth or less —; kept by plan. Pure)
+  const claras = new WeakMap();
+  L.clara = function (p, m) { let R = claras.get(p); if (!R) claras.set(p, R = L.salas(p, null, null)); const q = R.find(r => r.lv === m.lv && r.r === m.r); return q ? Math.min(1, q.k * L.SKY_GAIN) : 1; };
   // a job baking a plan's volume a piece at a time: step(ms) works its columns until the time is up — true once done — and its
   // volume is then .vol. Pure: the plan and the sources in, the bytes out
   L.job = function (p, src, open) {
@@ -189,7 +217,7 @@
     // its floor to its ceiling, lit by its own windows — its upper half read the storey over it, which has none, and stood black: L-2491)
     const storeyAt = (y, x, z) => { let s = null; for (const l of lvs) { if (y < l.y - 0.02) break; const c = s && y < s.y + s.h ? cell(l.lv, x, z) : K.FLOOR; if (c !== K.VOID && c !== K.OUT) s = l; } return s; };
     const capOf = l => (l === top ? yhi : l.y + l.h);
-    const patches = skyPatches(p, open, air);
+    const patches = skyPatches(p, open, air); const salas = L.salas(p, patches, open).sort((a, c) => largo(a) - largo(c)), sal = new Uint8Array(N3); // (the room of each voxel, by its place in the list; the smallest first)
     // (the shaft of a lantern, from its rim to its cap: its own light, the sky's, stronger the nearer the sill — what a face of it, read a
     // little into the shaft, shows; and what it throws back goes down into the hall with the rest)
     const SH = (p.lanternas || []).map(q => [q.r[0] - vs * 0.5, q.r[1] - vs * 0.5, q.r[2] + vs * 0.5, q.r[3] + vs * 0.5, q.y, q.y1, q.yc]);
@@ -208,7 +236,7 @@
       const x = (i + 0.5) * vs, z = (k + 0.5) * vs; if (x >= Lot || z >= Lot) return;
       const inCourt = under(air, x, z);
       // (the lines of sight from this column to each opening's place and each source, once per storey: the same at every height)
-      const losP = new Map(), losF = new Map();
+      const losP = new Map(), losF = new Map(), qual = new Map(); const salaDe = lv => { let q = qual.get(lv); if (q === undefined) { const acha = g => salas.findIndex(m => m.lv === lv && x > m.r[0] - g && x < m.r[2] + g && z > m.r[1] - g && z < m.r[3] + g) + 1; q = acha(0.02) || acha(vs); qual.set(lv, q = q > 255 ? 0 : q); } return q; }; // (its own room, a blind one too; a doorway's: the room beside it)
       for (let j = 0; j < ny; j++) {
         const y = ylo + (j + 0.5) * vy; const v = idx(i, j, k); const l = storeyAt(y, x, z);
         const po = SH.length ? shaft(x, y, z) : 0; if (po) { kind[v] = 1; sky[v] = po; continue; }
@@ -220,7 +248,7 @@
         if (c === K.WALL) { kind[v] = 2; continue; }
         if (y > capOf(l)) { kind[v] = 3; continue; } // (in the slab between two storeys)
         if (!INSIDE(c)) { kind[v] = 0; continue; }
-        kind[v] = 1;
+        kind[v] = 1; sal[v] = salaDe(l.lv);
         let E = 0; for (let q = 0; q < patches.length; q++) { const P = patches[q]; if (P[6] !== l.lv) continue;
           const dx = x - P[0], dy = y - P[1], dz = z - P[2]; const dd = dx * dx + dy * dy + dz * dz + 0.04; const cos = (dx * P[4] + dz * P[5] + (P[8] ? dy * P[8] : 0)) / Math.sqrt(dd); if (cos <= 0.02) continue;
           const e = P[3] * cos / (Math.PI * dd); if (e < 2e-5) continue;
@@ -256,7 +284,7 @@
     const bytes = (k0, k1) => { for (let k = k0; k < k1; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const v = idx(i, j, k); const o = v * 4;
         if (kind[v] === 0) { OUTV(o); continue; }
         if (kind[v] >= 2) continue; // (filled below, from its rooms)
-        const b = bnc[v] * BOUNCE + mean * BOUNCE * 0.25;
+        const b = Math.max(bnc[v] * BOUNCE + mean * BOUNCE * 0.25, sal[v] ? Math.min(L.SALA, salas[sal[v] - 1].k * L.SKY_GAIN) : 0);
         d1[o] = enc(sky[v]); d1[o + 1] = enc(fir[v] / FIRE_REF); d1[o + 2] = enc(b); d1[o + 3] = 255;
         const fl = Math.hypot(fdx[v], fdy[v], fdz[v]); if (fl > 1e-6) { d2[o] = Math.round((fdx[v] / fl * 0.5 + 0.5) * 255); d2[o + 1] = Math.round((fdy[v] / fl * 0.5 + 0.5) * 255); d2[o + 2] = Math.round((fdz[v] / fl * 0.5 + 0.5) * 255); d2[o + 3] = Math.round(G.clamp(fl / Math.max(1e-6, fir[v]), 0, 1) * 255); } else { d2[o] = d2[o + 1] = d2[o + 2] = 128; d2[o + 3] = 0; } }
       for (let k = k0; k < k1; k++) for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const v = idx(i, j, k); if (kind[v] !== 3) continue; let q = -1;

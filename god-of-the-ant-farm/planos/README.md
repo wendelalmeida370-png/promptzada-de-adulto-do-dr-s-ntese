@@ -30,6 +30,9 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 - [`roteiro.md`](roteiro.md) — o roteiro: a linha do brainstorm e a ordem de fazer.
 - [`natureza-sublime.md`](natureza-sublime.md) (o contrato da equipe: [`natureza-sublime-contrato.md`](natureza-sublime-contrato.md)) — a natureza sublime: o pedido do dono de 23/12/2026 e o desenho de cada parte (um vento só
   para o mundo, o mar que nasce do vento, a tempestade, a praia, a mata, as cavernas, o fogo que o vento leva).
+- [`mapa.md`](mapa.md) — o mapa de verdade: o pedido do dono de 23/12/2026 (o mapa do conselho mostra a cidade como ela é, casa por casa, e
+  se olha em qualquer partida), o que cada ofício vai fazer com ele depois — a guerra, as rotas, a emboscada, o cartógrafo — e a
+  arquitetura que já fica pronta para isso.
 - [`npcs-brainstorm.md`](npcs-brainstorm.md) — o brainstorm dos NPCs: a matriz de impacto e dificuldade, as falas
   contextuais, as animações e o teto delas, as missões geradas e os truques para chegarem perto das melhores.
 - [`patch23-as-vidas.md`](patch23-as-vidas.md) — o plano do Patch 23, com as ondas, as frentes, os números e as provas.

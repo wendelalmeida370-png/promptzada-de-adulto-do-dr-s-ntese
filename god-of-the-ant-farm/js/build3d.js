@@ -399,13 +399,14 @@ float m3scale(float p) {
   // doors of the outside, the inside keeps its reveals and its leaves there)
   // (the furniture and the decoration — M3FADE, their own material: never cut by the eye, L-1872 —: in the eye's boxes a weave of
   // holes, the screen's noise under 0,6, the same pixels from frame to frame; never in the boxes of the pieces the body sits on and
-  // uses — Cam3D.keepBoxes: the stool, the table at it and what stands on it)
+  // uses — Cam3D.keepBoxes: the stool, the table at it and what stands on it. The box of a noble wall cut whole, the last ones — from uEyeF
+  // on —, weaves only what is near the eye: a bench along the far end of it stands as it is, L-2635)
   const KEEP_N = 4;
   const EYEFRAG = `#ifdef M3EYE
   for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; vec3 ea = uEyeA[i], eb = uEyeB[i]; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) discard; }
   #endif
   #ifdef M3FADE
-  { bool fIn = false; for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; vec3 ea = uEyeA[i], eb = uEyeB[i]; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) { fIn = true; break; } }
+  { bool fIn = false; for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN || (i >= uEyeF && distance(vPP.xz, cameraPosition.xz) > 1.5)) break; vec3 ea = uEyeA[i], eb = uEyeB[i]; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) { fIn = true; break; } }
     if (fIn) { bool fKeep = false; for (int j = 0; j < ${KEEP_N}; j++) { if (j >= uKeepN) break; vec3 ka = uKeepA[j], kb = uKeepB[j]; if (vPP.x > ka.x && vPP.y > ka.y && vPP.z > ka.z && vPP.x < kb.x && vPP.y < kb.y && vPP.z < kb.z) { fKeep = true; break; } }
       if (!fKeep && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) < 0.6) discard; } }
   #endif
@@ -418,12 +419,12 @@ float m3scale(float p) {
   `;
   // (the eye's boxes and their reading, for the noble material — G.Nobre3D: its walls and its ceilings give way as the shell does, M3EYE, its
   // furniture stands in a weave, M3FADE; the varying vPP, the point in the world, is the material's own to write)
-  B3.eyeGLSL = () => ({ u: { uEyeA: EYEU.a, uEyeB: EYEU.b, uEyeN: EYEU.n, uKeepA: KEEPU.a, uKeepB: KEEPU.b, uKeepN: KEEPU.n }, pars: `uniform vec3 uEyeA[${EYE_N}]; uniform vec3 uEyeB[${EYE_N}]; uniform int uEyeN; uniform vec3 uKeepA[${KEEP_N}]; uniform vec3 uKeepB[${KEEP_N}]; uniform int uKeepN;\n`, frag: EYEFRAG });
+  B3.eyeGLSL = () => ({ u: { uEyeA: EYEU.a, uEyeB: EYEU.b, uEyeN: EYEU.n, uEyeF: EYEU.f, uKeepA: KEEPU.a, uKeepB: KEEPU.b, uKeepN: KEEPU.n }, pars: `uniform vec3 uEyeA[${EYE_N}]; uniform vec3 uEyeB[${EYE_N}]; uniform int uEyeN; uniform int uEyeF; uniform vec3 uKeepA[${KEEP_N}]; uniform vec3 uKeepB[${KEEP_N}]; uniform int uKeepN;\n`, frag: EYEFRAG });
   B3.dress = function (mat) {
     mat.onBeforeCompile = sh => {
       sh.uniforms.uDet = { value: G.Ground3D.detail() }; Object.assign(sh.uniforms, G.Ground3D.U3());
       if (G.Agua3D && mat === (G.Realm.mats && G.Realm.mats().solid)) { Object.assign(sh.uniforms, G.Agua3D.wetU()); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + G.Agua3D.solidGLSL()).replace('#include <opaque_fragment>', 'outgoingLight += gAgSheen;\n#include <opaque_fragment>'); } // (21c: the rain wets the roofs and the walls out of doors)
-      Object.assign(sh.uniforms, { uCutA: CUTU.a, uCutB: CUTU.b, uCutN: CUTU.n, uCutLo: CUTU.lo, uCutHi: CUTU.hi, uEyeA: EYEU.a, uEyeB: EYEU.b, uEyeN: EYEU.n, uKeepA: KEEPU.a, uKeepB: KEEPU.b, uKeepN: KEEPU.n });
+      Object.assign(sh.uniforms, { uCutA: CUTU.a, uCutB: CUTU.b, uCutN: CUTU.n, uCutLo: CUTU.lo, uCutHi: CUTU.hi, uEyeA: EYEU.a, uEyeB: EYEU.b, uEyeN: EYEU.n, uEyeF: EYEU.f, uKeepA: KEEPU.a, uKeepB: KEEPU.b, uKeepN: KEEPU.n });
       // (the world's place of a point — a piece drawn as one of many, the furniture of an inside (Movel3D, D-712): its own frame first,
       // then the object's; its normal through the instance as three's own normal is, the stretch undone —, and with M3UV its own
       // coordinates in metres, so a piece's grain runs along it: the leg of a table, the board of a bench, D-709)
@@ -447,7 +448,7 @@ float m3scale(float p) {
  #endif
 `);
       if (G.Ground3D.hiU) Object.assign(sh.uniforms, G.Ground3D.hiU());
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n#ifdef M3CUT\nuniform vec3 uCutA[' + CUT_N + ']; uniform vec3 uCutB[' + CUT_N + ']; uniform int uCutN; uniform vec3 uCutLo; uniform vec3 uCutHi;\n#endif\n#if defined(M3EYE) || defined(M3FADE)\nuniform vec3 uEyeA[' + EYE_N + ']; uniform vec3 uEyeB[' + EYE_N + ']; uniform int uEyeN;\n#endif\n#ifdef M3FADE\nuniform vec3 uKeepA[' + KEEP_N + ']; uniform vec3 uKeepB[' + KEEP_N + ']; uniform int uKeepN;\n#endif\n' + [G.Ground3D.texGLSL(), PFRAG, G.Ground3D.hiGLSL ? G.Ground3D.hiGLSL(PAT) : ''].join('\n'))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n#ifdef M3CUT\nuniform vec3 uCutA[' + CUT_N + ']; uniform vec3 uCutB[' + CUT_N + ']; uniform int uCutN; uniform vec3 uCutLo; uniform vec3 uCutHi;\n#endif\n#if defined(M3EYE) || defined(M3FADE)\nuniform vec3 uEyeA[' + EYE_N + ']; uniform vec3 uEyeB[' + EYE_N + ']; uniform int uEyeN; uniform int uEyeF;\n#endif\n#ifdef M3FADE\nuniform vec3 uKeepA[' + KEEP_N + ']; uniform vec3 uKeepB[' + KEEP_N + ']; uniform int uKeepN;\n#endif\n' + [G.Ground3D.texGLSL(), PFRAG, G.Ground3D.hiGLSL ? G.Ground3D.hiGLSL(PAT) : ''].join('\n'))
         .replace('#include <clipping_planes_fragment>', CUTFRAG + EYEFRAG + '#include <clipping_planes_fragment>').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float pp = floor(vPat + 0.5);
         #ifdef M3SPEC
@@ -4738,7 +4739,7 @@ float m3scale(float p) {
       const c = F.P(q.uc + dx, py + dy, n); K.box(c[0], c[1], c[2], F.ax ? w2 : d2, h2, F.ax ? d2 : w2, col || fc); };
     if (framed || st === 'nordico') K.as('jamb', () => { const fw = st === 'asteca' ? 0.13 : 0.09;
       fx(0, -0.08, ww + 0.2, 0.08, 0.05, fc, 0.025); fx(0, hh, ww + 0.2, 0.09, 0.05, fc, 0.025); fx(-ww / 2 - fw / 2, 0, fw, hh, 0.05, fc, 0.025); fx(ww / 2 + fw / 2, 0, fw, hh, 0.05, fc, 0.025);
-      if (st === 'classico' || st === 'grego') fx(0, 0, 0.05, hh, 0.04, fc, -0.03); });
+      if ((st === 'classico' || st === 'grego') && !(G.Fachada3D && G.Fachada3D.nua(K.b))) fx(0, 0, 0.05, hh, 0.04, fc, -0.03); }); // (a noble front has a lattice of its own: L-2550)
     if (st !== 'nordico') K.as(cut, () => fx(0, -0.14, ww + 0.3, 0.08, 0.2, stone, 0.06));
     if (st === 'romano' || st === 'grego' || st === 'egipcio') K.as(st === 'egipcio' ? 'stucco' : cut, () => fx(0, hh + 0.09, ww + 0.34, 0.12, 0.08, st === 'egipcio' ? (P.trim || '#2f8f8a') : stone, 0.04));
     const r = K.hv(130 + k);
@@ -5191,7 +5192,7 @@ float m3scale(float p) {
   // seen: nothing here writes the world nor makes a plan (Space.plan asks for one; the frame's pump makes it)
   const OPEN_R = 8, CLOSE_R = 12, OPEN_MAX = 3, CUT_MAX = CUT_N;
   let opened = new Map(); const CUTU = { a: { value: [] }, b: { value: [] }, n: { value: 0 }, lo: { value: null }, hi: { value: null } };
-  const EYEU = B3.eyeU = { a: { value: [] }, b: { value: [] }, n: { value: 0 } }; let eyeWant = null;
+  const EYEU = B3.eyeU = { a: { value: [] }, b: { value: [] }, n: { value: 0 }, f: { value: EYE_N } }; let eyeWant = null;
   const KEEPU = B3.keepU = { a: { value: [] }, b: { value: [] }, n: { value: 0 } }; // (the pieces the body uses: never in the weave — M3FADE)
   // the eye's box (the front P4's: G.Cam3D.cutBox() — [x0, y0, z0, x1, y1, z1] in the world, or null): the town's solid and the inside's
   // give way in it, the next frame and every frame until it is given again (D-708)
@@ -5265,8 +5266,8 @@ float m3scale(float p) {
     // so the wall between two rooms gives way too; never the ones left out)
     const eyes = [];
     if (G.Modes && G.Modes.inc && G.Modes.inc() && G.Cam3D && G.Cam3D.cutBoxes) for (const c of G.Cam3D.cutBoxes()) if (eyes.length < EYE_N) eyes.push(c);
-    if (eyeWant && eyes.length < EYE_N) eyes.push(eyeWant);
-    eyes.forEach((c, k) => { boxes.push(c); EYEU.a.value[k].set(c[0], c[1], c[2]); EYEU.b.value[k].set(c[3], c[4], c[5]); }); EYEU.n.value = eyes.length;
+    if (eyeWant && eyes.length < EYE_N) eyes.push(eyeWant); eyes.sort((a, c) => (a.casca || 0) - (c.casca || 0)); // (a noble wall's last: L-2635)
+    eyes.forEach((c, k) => { boxes.push(c); EYEU.a.value[k].set(c[0], c[1], c[2]); EYEU.b.value[k].set(c[3], c[4], c[5]); }); EYEU.n.value = eyes.length; olho = eyes; const cs = eyes.findIndex(c => c.casca); EYEU.f.value = cs < 0 ? EYE_N : cs;
     { const ks = G.Modes && G.Modes.inc && G.Modes.inc() && G.Cam3D && G.Cam3D.keepBoxes ? G.Cam3D.keepBoxes() : []; let n = 0; // (the pieces the body uses: whole in the weave)
       for (const c of ks) { if (n >= KEEP_N) break; KEEPU.a.value[n].set(c[0], c[1], c[2]); KEEPU.b.value[n].set(c[3], c[4], c[5]); n++; } KEEPU.n.value = n; }
     // (the one the body is in first: its cut is never the one left out)
@@ -5344,6 +5345,9 @@ float m3scale(float p) {
   function dropOpen(o) { if (G.Sala3D) G.Sala3D.drop(o); if (o.grp.parent) o.grp.parent.remove(o.grp); for (const g of o.geos) g.dispose(); if (o.items) { for (const g of o.items.geos) g.dispose(); for (const m of o.items.meshes) m.dispose(); } }
   let moving = false; // (a leaf of a door turning this frame: the flames' pictures of the shadows made again — FX3D)
   B3.leavesMoving = () => moving;
+  // (an open leaf hangs on its jamb: where the eye's cut takes the wall there, the leaf goes with it — cut alone it was half a plank standing in
+  // the air, L-2635 —; a shut one is in the wall and gives way with it, point by point)
+  let olho = []; B3.semBatente = (l, X, Y, Z) => Math.abs(l.cur) > 0.15 && olho.some(c => X > c[0] && Y + 1 > c[1] && Z > c[2] && X < c[3] && Y + 1 < c[4] && Z < c[5]);
   function stepOpen(o, rdt, focus) {
     const In = G.Interiors, b = o.b; const k = 1 - Math.exp(-7 * rdt);
     // (the leaves: open as the world has its doors; a creak and a knock as one turns, as loud as it is near — and the doors standing
@@ -5353,7 +5357,7 @@ float m3scale(float p) {
       const st = In.doorState(b, l.f.id); const open = !!st && st.state === 'aberta'; const w = open ? l.f.swing * 1.45 : 0; if (open) o.open.add(l.f.id);
       if (l.was !== undefined && open !== l.was && G.Audio && G.Audio.play) { const d = Math.hypot(l.f.at[0] - focus.X, l.f.at[2] - focus.Z); const v = G.clamp(1 - d / 14, 0, 1); if (v > 0.05) G.Audio.play(open ? 'door' : 'doorShut', v); }
       l.was = open; const c0 = l.cur; l.cur += (w - l.cur) * k; l.m.rotation.y = l.f.yaw + l.cur; if (Math.abs(l.cur - c0) > 1e-3) moving = true;
-      l.fora = !!(st && st.state === 'arrombada'); l.m.visible = !l.fora && !l.nobre; // (a door broken in: its leaf lies fallen inside — G.Dentro3D, T7 D-882 —, the doorway empty; a noble leaf on its hinges — Sala3D, D-1283: turned with this one)
+      l.fora = !!(st && st.state === 'arrombada'); l.m.visible = !l.fora && !l.nobre && !B3.semBatente(l, l.f.at[0], l.f.at[1], l.f.at[2]); // (a door broken in: its leaf lies fallen inside — G.Dentro3D, T7 D-882 —, the doorway empty; a noble leaf on its hinges — Sala3D, D-1283: turned with this one)
     }
     // (a lid lifts while the body goes through its hole: the flight it climbs on the stair the lid closes)
     const fl = G.Avatar && G.Avatar.flight ? G.Avatar.flight() : null;

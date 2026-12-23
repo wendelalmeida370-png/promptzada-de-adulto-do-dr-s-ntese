@@ -41,6 +41,10 @@
 //  d19 o desgaste e a riqueza não mudam num load (L-2261, L-2258): o mundo vivido até toda cidade ter o retrato do dia; o desgaste, a
 //      riqueza e a teia de cada prédio iguais depois de salvar e carregar, e o within inteiro igual com os retratos escondidos (a última
 //      parte: ela vive o mundo)
+//  d20 as quatro luzes da mesa do conselho (D-1309), nos palácios dos seis povos (o mundo da vitrine): a lamparina, a vela ou o braseiro do
+//      povo em cada ponta do mapa do reino, sobre o tampo e fora da folha; ninguém acordado, apagadas; alguém acordado, acesas no escuro —
+//      e ao meio-dia só onde as janelas deixam a sala sombria (G.Luz3D.clara) —; as palavras do estado; sem o que queimar (a mão do
+//      deus), nenhuma; o save no meio; o verificador limpo, e de olhos abertos para uma acesa com o palácio dormindo
 //   node qa/dentro.js            ONLY=d1,d2 …
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -636,6 +640,30 @@ if (want('d19')) {
   ok('d19 o desgaste e a riqueza não mudam num load: o cuidado é de quem mora em volta e a riqueza de quem paga, tudo no save; o retrato do dia da cidade não entra (L-2261, L-2258)',
     k < 600 && a.size > 300 && !back && !d1.length && !d2.length && !lost && care[0] > 0 && care[2] > 0 && teias > 0 && !!tw,
     `${a.size} prédios (${sem} sem anos), os retratos das ${sets().length} cidades em ${k} passos; o cuidado 0/1/2 ${care.join('/')}, ${teias} teia(s); salvo e carregado (${back} retratos logo depois): ${d1.length ? d1.length + ' DIFERENTES: ' + d1.slice(0, 4).join(', ') : 'o desgaste, a riqueza e a teia de todos iguais'}${lost ? `, ${lost} sumidos` : ''}; com os retratos escondidos, o within inteiro ${d2.length ? 'DIFERENTE em ' + d2.length + ': ' + d2.slice(0, 4).join(', ') : 'igual'}; a taverna ${tv ? `${tv.type}#${tv.id}: cuidado ${tw.care}, ${tt ? tt.n + ' teia(s)' : 'sem teia'}` : '-'}`);
+}
+
+if (want('d20')) {
+  // ---- the council's table: a light of the people's at each corner of the sheet of the realm (D-1309)
+  M.pronto('vitrine'); const L3 = G.Luz3D, Dp = G.Depot; const info = [], bad = []; const mesa = b => plan(b).items.find(it => it.kind === 'mesa-conselho');
+  const pals = [...S().buildings.values()].filter(b => /palacio$/.test(b.type) && b.built && plan(b) && plan(b).ok && mesa(b)).sort((a, c) => a.id - c.id); const luzes = b => D.plan(b, plan(b), true).list.filter(t => t.conselho);
+  const t0 = S().time; let escuras = 0, claras = 0, cedo = 0; const nomes = {};
+  for (const b of pals) { const c = b.style || 'classico', p = plan(b), it = mesa(b), m = p.rooms.find(q => q.id === it.room), dim = L3.clara(p, m) < 0.25, tag = `${b.type}/${c}#${b.id}`;
+    const inn = [...S().villagers.values()].filter(v => v.inside === b.id), was = inn.map(v => v.sleeping); let hosp = null; if (!inn.length) { hosp = [...S().villagers.values()].find(v => !v.inside && v.age >= 18 && !v.aboard && !v.jail); if (hosp) { hosp.inside = b.id; inn.push(hosp); was.push(hosp.sleeping); } }
+    const F = G.Mapa3D.mede(it), co = Math.cos(it.ry || 0), si = Math.sin(it.ry || 0), l = p.levels.find(q => q.lv === it.lv);
+    const ver = (hora, sono) => { S().time = hora; for (const v of inn) v.sleeping = sono; fresh(); const L = luzes(b), fs = L3.sources(b, p).filter(s => L.some(t => 'd:' + t.key === s.id)); const q = dentroQA(b); if (q.length) bad.push(`${tag} às ${hora}: ${q.map(x => x[1]).slice(0, 2).join(' | ')}`);
+      for (const t of L) { const a = (t.x - it.x) * co - (t.z - it.z) * si, n = (t.x - it.x) * si + (t.z - it.z) * co; if (Math.abs(a) > it.w / 2 - 0.04 || Math.abs(n) > it.d / 2 - 0.04) bad.push(`${tag} ${t.k} fora do tampo`); if (Math.abs(a) < F.w / 2 + 0.02) bad.push(`${tag} ${t.k} sobre a folha (a ${a.toFixed(2)} de ${(F.w / 2).toFixed(2)})`); if (Math.abs(t.y - l.y - it.h) > 0.05) bad.push(`${tag} ${t.k} a ${(t.y - l.y).toFixed(2)} m do chão`);
+        if (/; acesa/.test(t.why) !== !!t.lit || /; acesa.*; apagada|; apagada.*; acesa/.test(t.why)) bad.push(`${tag} as palavras: «${t.why.slice(-90)}» com a luz ${t.lit ? 'acesa' : 'apagada'}`); }
+      return [L.filter(t => t.lit).length, L.length, fs.length]; };
+    const dorme = ver(0.95, true), noite = ver(0.95, false), dia = ver(0.45, false); const n = noite[1];
+    if (n) { nomes[c] = luzes(b)[0].k; if (n !== 4) bad.push(`${tag} ${n} luzes`); { const Q = luzes(b).map(t => [(t.x - it.x) * co - (t.z - it.z) * si, (t.x - it.x) * si + (t.z - it.z) * co]); if ([[-1, -1], [-1, 1], [1, -1], [1, 1]].some(([i, j]) => !Q.some(q => q[0] * i > 0.3 && q[1] * j > 0.1))) bad.push(`${tag} um canto do mapa sem a sua luz`); } if (dorme[0] || dorme[2]) bad.push(`${tag} acesa com todos dormindo`); if (noite[0] !== 4 || noite[2] !== 4) bad.push(`${tag} no escuro, com alguém acordado: ${noite.join('/')}`); if (dia[0] !== (dim ? 4 : 0) || dia[2] !== dia[0]) bad.push(`${tag} ao meio-dia (${dim ? 'sombria' : 'clara'}): ${dia.join('/')}`); if (dim) escuras++; else claras++; if (dia[0]) cedo++; }
+    // (what burns taken away by the god's hand: no light on the table)
+    if (n && !info.length) { const f = G.Fac.ofSet(b.set), K = ['azeite', 'oleo', 'cera', 'wood'], refs = ['f:' + f.id, 'h:' + b.id, 'b:' + b.id], keep = []; inSim(() => { for (const r of refs) for (const k of K) { const q = Dp.get(r, k); if (q > 0) { keep.push([r, k, q]); Dp.use(r, k, q, { code: 'prova' }); } } }); const sem = ver(0.95, false); inSim(() => { for (const [r, k, q] of keep) Dp.make(r, k, q, { code: 'prova' }); }); fresh(); info.push(`${tag} sem óleo, cera nem lenha: ${sem[1]} luz(es)`); if (sem[1]) bad.push(`${tag} luz sem o que queimar`);
+      // (the checker's eyes: one lit with the palace asleep)
+      for (const v of inn) v.sleeping = true; fresh(); const pl = D.plan(b, p, true), t = pl.list.find(q => q.conselho); if (t) { t.lit = 1; const acha = QA.dentro([b]).some(q => /acesa sem ninguém acordado/.test(q[1])); t.lit = 0; if (!acha) bad.push('o verificador não vê a acesa sem ninguém'); } }
+    inn.forEach((v, k) => { v.sleeping = was[k]; }); if (hosp) hosp.inside = 0; }
+  S().time = t0; fresh(); const snap = () => pals.map(b => JSON.stringify(luzes(S().buildings.get(b.id)))); const a = snap(); M.salvarCarregar(); fresh(); const c = snap(); const dif = a.filter((q, k) => q !== c[k]).length; if (dif) bad.push(`${dif} mesas diferentes depois do save`);
+  ok('d20 as quatro luzes da mesa do conselho: do povo, nos cantos do mapa, acesas com alguém acordado no escuro — e de dia só na sala sombria', pals.length >= 7 && escuras >= 3 && claras >= 3 && !bad.length,
+    `${pals.length} palácios (${Object.keys(nomes).map(q => `${q} ${nomes[q]}`).join(', ')}): ${escuras} salas sombrias, acesas ao meio-dia em ${cedo}; ${claras} claras; ${info.join('; ')}; o save no meio igual${bad.length ? ' — ' + bad.slice(0, 6).join('; ') : ''}`);
 }
 
 const e = M.erros(); if (!M.limpo()) console.log('  erros:', JSON.stringify(e.mod), e.console.slice(0, 5).join(' | '));

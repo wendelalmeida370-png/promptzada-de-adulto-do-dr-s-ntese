@@ -147,7 +147,7 @@ mensageiro; a rota, as estações, a carta selada — aprovado em 21/11/2026, [`
 **cordoeiro** (a corda, a rede, o cesto) · **vidreiro** · **construtor** (inclui o pedreiro; arquiteto é título)
 
 **A luta (8):** **soldado** (inclui o arqueiro, o fundeiro, o escalador de muralhas, o besteiro, o artilheiro) · **cavaleiro** · **mercenário** ·
-**comandante** (general é título) · ★ [gladiador](oficio-gladiador.md) (inclui o bestiário; lanista é título) · **guarda** (inclui o
+**comandante** (general é título; planeja sobre o mapa do conselho, [`mapa.md`](mapa.md) §3) · ★ [gladiador](oficio-gladiador.md) (inclui o bestiário; lanista é título) · **guarda** (inclui o
 carcereiro, o guarda-costas, os vigias do fogo) · **caçador de recompensas** (inclui o rastreador de fugitivos) · ★ [capataz](oficio-capataz.md) (o
 comitre e o feitor)
 
