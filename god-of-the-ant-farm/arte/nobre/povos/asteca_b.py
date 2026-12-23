@@ -143,9 +143,19 @@ def no_colar(V):
     q = V - PE_; a = q @ EIXO; w = q - a[..., None] * EIXO; return a / .150, np.arctan2(w[..., 0], w @ np.cross([1., 0, 0], EIXO))
 
 
+def presa(q):
+    """The light model of a tooth: a cone of 9 (a fang) or 6 sides, from inside the gum to its point."""
+    if isinstance(q, f.Ellipsoid): c, r = q.c, q.r; a, b, ra, rb, n = c + [0, r[1] * .5, 0], c - [0, r[1], 0], r[0] * .95, r[0] * .45, 5; a, b = (a, b) if c[1] > -.13 else (c - [0, r[1] * .5, 0], c + [0, r[1], 0])
+    else: a, b, ra, rb = q.a, q.b, q.ra, q.rb; n = 9 if ra > .011 else 6
+    e = f.nrm(b - a); L = np.linalg.norm(b - a); x = f.nrm(np.cross(e, v3(0, .1, 1))); y = np.cross(e, x); ks = (0, .5, .9, 1.0) if n == 9 else (0, 1.0); w = np.arange(n + 1) / n * TAU; P = np.stack([a + e * (L * k + (rb * .6 if k == 1 else 0)) + (np.cos(w)[:, None] * x + np.sin(w)[:, None] * y) * ((ra + (rb - ra) * k) * (.55 if k == 1 else 1)) for k in ks], 1)
+    U = np.stack(np.broadcast_arrays(w[:, None] * ra * .8, L * np.array(ks)[None]), -1); g = f.grade(P, uv=U); t_ = f.Malha(P[:-1, -1], np.array([[0, i, i + 1] for i in range(1, n - 1)]), uv=np.stack([np.cos(w[:-1]), np.sin(w[:-1])], 1) * rb + [0, L * 1.3]); r = f.junta(f.Malha(g.V, g.tri(), uv=g.uv), t_)
+    T = r.tri(); N = np.cross(r.V[T[:, 1]] - r.V[T[:, 0]], r.V[T[:, 2]] - r.V[T[:, 0]]); m = r.V[T].mean(1) - (a + b) / 2; T = np.where(((N * m).sum(1) < 0)[:, None], T[:, ::-1], T); return f.Malha(r.V, T, uv=r.uv)
+
+
 def _onca(tam):
     h = .0070 if RASO else .0048; c, k, d, P = lembra('onca', lambda: onca_barro(h)); s0 = f.junta(c.marca(cab=0, dente=0, boca=0, olho=0), k.marca(cab=1, dente=0, boca=0, olho=0), *[q.marca(cab=1, **{n: float(n == o) for n in ('dente', 'boca', 'olho')}) for o, q in d.items()]).t(0, PLH - .004, 0)
-    lv = lembra('onca-leve', lambda: f.leve_de(s0, 8300, .0056, angulo=64, peso=lambda V: np.where((V[:, 1] > PLH + 1.02) & (V[:, 2] > .22), .13, np.where((V[:, 1] < PLH + .10) & (V[:, 2] > .1), .5, 1.0))))
+    sem = f.junta(*[q for q in (c, k, d['boca'], d['olho'])]).t(0, PLH - .004, 0); lv = lembra('onca-leve', lambda: f.leve_de(f.Malha(sem.V, sem.F), 7760, .0056, angulo=64, peso=lambda V: np.where((V[:, 1] > PLH + 1.02) & (V[:, 2] > .22), .13, np.where((V[:, 1] < PLH + .10) & (V[:, 2] > .1), .5, 1.0))))
+    lv = f.junta(f.Malha(lv.V, lv.tri(), uv=lv.uv), *[presa(q).move(CAB).t(0, PLH - .004, 0) for q in _cabeca_onca()[1]])      # (the teeth each a cone of its own: thinned with the head they were chips)
     # the collar: a sheath of mosaic round the neck, a rolled cord on each rim
     so = [q for q in P if q.op == 'u' and q.bbox()[1][1] > .85 and q.bbox()[1][2] > -.1]; G = [Cresce(q, .024, q.k) for q in so] + [corta(f.Plane(PE_, -EIXO, ((-.6, -.4, -.6), (.6, 1.9, 1.1))), .004), corta(f.Plane(PE_ + EIXO * .150, EIXO, ((-.6, -.4, -.6), (.6, 1.9, 1.1))), .004)]
     g = f.barro(G, .0045, it=2); a, an = no_colar(g.V); fio = lambda x: np.exp(-((a - x) / .055) ** 2); g = g.desloca((.012 * (fio(.07) + fio(.93)) + .006 * fio(.36)) * (a > -.02) * (a < 1.02)); lg = f.leve_de(g, 900, .0065, angulo=50)
@@ -211,7 +221,7 @@ def onca(tam=2048):
     # the eyes: shell, a dark round of polished resin, a thread of red about it
     d0 = OD; lx = f.nrm(np.cross([0, 1, 0], d0)); ly = np.cross(d0, lx); e_ = np.stack([a, Y, Z], -1) - F32(OLHO); ea, eb, ef = e_ @ F32(lx) / OR, e_ @ F32(ly) / OR, e_ @ F32(d0); ol = T['olho'] * bi * (ef > 0); r_ = np.hypot(ea - .02, eb - .02); T.poe((t.lin('#f0e6cf') * (.92 + .12 * n2[..., None]), .14, 0.0, 0.0), T['olho'] * bi); T.poe((t.lin('#b3301f'), .18, 0.0, 0.0), ol * passo(.52, .48, r_)); T.poe((t.lin('#0c0908'), .10, 0.0, 0.0), ol * passo(.43, .39, r_)); pal = fr * (T['olho'] < .5) * passo(1.24, 1.12, np.hypot(ea * .92, eb * 1.15)) * (ef > -.004); T.poe((t.lin('#1c1311'), .4, 0.0, 0.0), pal)
     # the collar: tesserae of turquoise, a row of red shell, gold cords; the bells
-    s_, an_ = no_colar(V.astype(float)); s_, an_ = s_.astype(F32), an_.astype(F32); fi = np.floor(s_ * 11); cu = an_ * (226 / TAU) + fi * .37 + (t.ruido(P, .05, 4, 1) - .5) * .5; ju = np.maximum(passo(.40, .47, np.abs(np.modf(cu + 99)[0] - .5)), passo(.40, .47, np.abs(np.modf(s_ * 11 + 9)[0] - .5))); hh = np.modf(np.sin(np.mod(np.floor(cu), 226) * 12.9 + fi * 78.2) * 437.5)[0]; tq = t.mist(t.lin('#1f8583') * np.ones((*x.shape, 3), F32), t.lin('#5cc0ae'), np.abs(hh)); vm_ = (s_ > .13) & (s_ < .30); tq = np.where(vm_[..., None], t.lin('#a8342a') * (.75 + .5 * np.abs(hh)[..., None]), tq)
+    s_, an_ = no_colar(V.astype(float)); s_, an_ = s_.astype(F32), an_.astype(F32); fi = np.floor(s_ * 11); cu = an_ * (226 / TAU) + fi * .37 + (t.ruido(P, .05, 4, 1) - .5) * .5; ju = np.maximum(passo(.40, .47, np.abs(np.modf(cu + 999)[0] - .5)), passo(.40, .47, np.abs(np.modf(s_ * 11 + 9)[0] - .5))); hh = np.modf(np.sin(np.mod(np.floor(cu), 226) * 12.9 + fi * 78.2) * 437.5)[0]; tq = t.mist(t.lin('#1f8583') * np.ones((*x.shape, 3), F32), t.lin('#5cc0ae'), np.abs(hh)); vm_ = (s_ > .13) & (s_ < .30); tq = np.where(vm_[..., None], t.lin('#a8342a') * (.75 + .5 * np.abs(hh)[..., None]), tq)
     T.poe((t.mist(tq, t.lin('#2a1c14'), ju * .85), .30 + .3 * ju, 0.0, (1 - ju) * F32(.0012) + np.abs(hh) * F32(.0004)), go); ouro_ = go * np.clip(passo(.125, .115, s_) + passo(.875, .885, s_) + passo(.055, .045, np.abs(s_ - .36)), 0, 1)
     ou = np.clip(ouro_ + gu, 0, 1)
     # the plinth: red ground, the fret in ochre, bare stone where feet and brooms rub
