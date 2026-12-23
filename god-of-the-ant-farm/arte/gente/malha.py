@@ -5,7 +5,7 @@
 # In here everything is in millimetres of the world, the origin between the eyes; the packs go out in the game's frame (metres, the eyes at 1.700).
 import ctypes, json, math, os, sys, time
 import numpy as np
-from scipy.sparse import coo_matrix, csr_matrix, diags, vstack
+from scipy.sparse import coo_matrix, csr_matrix, diags, hstack, vstack
 from scipy.sparse.linalg import splu, factorized
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
 import cabeca as cb
@@ -142,21 +142,42 @@ class Linhas:
     # the eye: k goes round the opening as the ring does — 0 the inner end of the lower side; 43 the inner corner, 19 the outer
     def olho(s, sg):
         C, P = s.C, s.P; R, g, ci, co = P['olho_r'], P['palpebra_e'], P['canto_i'], P['canto_o']; k = np.arange(48); u = ((k - 43) % 48) / 24.; baixo = u <= 1; t = np.where(baixo, u, 2 - u)  # t 0 inner corner … 1 outer
-        s_ = .55 * t + .45 * (1 - np.cos(np.pi * t)) / 2; ex = -ci + (ci + co) * s_; dens = np.linspace(-ci, co, 400)
-        yu = lambda x: C.T('palpebra_c', x) - sg * P['olho_desigual'] * sst(17, 8, np.abs(x)); yl = lambda x: C.T('palpebra_b', x)
+        base = np.array([sg * P['olho_x'], sg * P['olho_torto'], P['olho_z']])
+        def por(q, z): x, y = q[:, 0], q[:, 1]; return np.stack([base[0] + sg * x, base[1] + y + P['olho_inclina'] * x / 15.5, base[2] + z], 1)
+        s.por = por; yu, yl, ci, co = s.fenda(sg); s.ci, s.co, s.yu, s.yl = ci, co, yu, yl
+        s_ = .55 * t + .45 * (1 - np.cos(np.pi * t)) / 2; dens = np.linspace(-ci, co, 400)
         # (evenly along each lid, a little closer at the corners)
         def anda(f, s_): y = f(dens); a = np.r_[0, np.cumsum(np.hypot(np.diff(dens), np.diff(y)))]; return np.interp(s_ * a[-1], a, dens)
         ex = np.where(baixo, anda(yl, s_), anda(yu, s_)); yy = np.where(baixo, yl(ex), yu(ex)); meio = (yu(ex) + yl(ex)) / 2; canto = (t < 1e-6) | (t > 1 - 1e-6); yy = np.where(canto, meio, yy)
         # the way out of the opening, seen from the front: across the lid, turning to the side at the corners
         q = np.stack([ex, yy], 1); ta = np.roll(q, -1, 0) - np.roll(q, 1, 0); fora = np.stack([ta[:, 1], -ta[:, 0]], 1); fora /= np.maximum(np.linalg.norm(fora, axis=1, keepdims=True), 1e-9)
         for _ in range(2): fora = np.roll(fora, 1, 0) + 2 * fora + np.roll(fora, -1, 0); fora /= np.linalg.norm(fora, axis=1, keepdims=True)
-        s.ex, s.t, s.baixo = ex, t, baixo; base = np.array([sg * P['olho_x'], sg * P['olho_torto'], P['olho_z']])
-        def por(q, z): x, y = q[:, 0], q[:, 1]; return np.stack([base[0] + sg * x, base[1] + y + P['olho_inclina'] * x / 15.5, base[2] + z], 1)
+        s.ex, s.t, s.baixo = ex, t, baixo
         def casca(q, r): """The shell of the lid (r beyond the globe) over a place."""; x, y = q[:, 0], q[:, 1]; a, b = co + P['olho_canto'] + (r - g), R + r + .4 * r / g; return (R + r) * np.sqrt(np.maximum(1 - (x / a) ** 2 - (y / b) ** 2, .05)) - .12 * np.maximum(x, 0)
-        s.por, s.casca = por, casca; return q, fora
+        s.casca = casca; return q, fora
+    def fenda(s, sg):
+        """The opening of the eye as it is seen: rays from the front that find no lid. The two edges (functions of x) and where they meet."""
+        from scipy.interpolate import PchipInterpolator
+        from scipy.ndimage import gaussian_filter1d
+        C, P = s.C, s.P; r, rec, (ea, eb, ec) = esfera(P); x = np.linspace(-P['canto_i'] - 1, P['canto_o'] + 1, 75); y = np.linspace(-9, 8, 171); g = np.stack(np.meshgrid(x, y, indexing='ij'), -1).reshape(-1, 2); q0, q1 = s.por(g, 0 * g[:, 0] + P['olho_r'] + 16), s.por(g, 0 * g[:, 0])
+        a = C.mundo(q0); d = C.mundo(q1) - a; l = np.linalg.norm(d, axis=1); t = C.raio(a, nrm(d), 45, .15); z = (P['olho_r'] + 16) * (1 - np.where(t < 0, 99, t) / l); ovo = ec * np.sqrt(np.maximum(1 - ((g[:, 0] - .3) / ea) ** 2 - (g[:, 1] / eb) ** 2, .02)); ab = (z < ovo - .9).reshape(len(x), len(y))
+        cen = (C.T('palpebra_c', x) + C.T('palpebra_b', x)) / 2; ic = np.array([np.argmin(np.where(ab[i], np.abs(y - cen[i]), 99)) for i in range(len(x))]); hi = lo = None; U, B = np.full(len(x), np.nan), np.full(len(x), np.nan)
+        for i in range(len(x)):
+            if ab[i].any():
+                j = ic[i]; k = j
+                while k + 1 < len(y) and ab[i, k + 1]: k += 1
+                while j > 0 and ab[i, j - 1]: j -= 1
+                U[i], B[i] = y[k] + .05, y[j] - .05
+        ok = np.isfinite(U) & (U - B > .35); m = np.argmin(np.abs(x)); i0 = m
+        while i0 > 0 and ok[i0 - 1]: i0 -= 1
+        i1 = m
+        while i1 + 1 < len(x) and ok[i1 + 1]: i1 += 1
+        X, U, B = x[i0:i1 + 1], U[i0:i1 + 1], B[i0:i1 + 1]
+        # (the ends: the two edges go on until they meet, half a millimetre on)
+        U, B = gaussian_filter1d(U, 1.3, mode='nearest'), gaussian_filter1d(B, 1.3, mode='nearest'); a, b = X[0] - .5, X[-1] + .5; mi, mo = (U[0] + B[0]) / 2, (U[-1] + B[-1]) / 2; k = np.r_[a, X, b]; return PchipInterpolator(k, np.r_[mi, U, mo]), PchipInterpolator(k, np.r_[mi, B, mo]), -a, b
     def vinco(s, sg):
         """How far over the upper lid (and under the lower) the crease (and the fold of the bag) runs, along the way out at each k."""
-        C, P = s.C, s.P; yc = C.T('prega_y', s.ex) - .3 - C.T('palpebra_c', s.ex); return np.where(s.baixo, 7.5, yc)
+        C, P = s.C, s.P; yc = np.maximum(C.T('prega_y', s.ex) - .3 - s.yu(np.clip(s.ex, -s.ci, s.co)), 1.8); return np.where(s.baixo, 7.5, yc)
     def boca(s):
         C, P = s.C, s.P; k = np.arange(52); u = ((k - 48) % 52) / 26.; baixo = u <= 1; v = np.where(baixo, u, 2 - u) * 2 - 1; t = np.sign(v) * (.72 * np.abs(v) + .28 * np.sin(np.abs(v) * np.pi / 2)); s.bt, s.bb = t, baixo; return t, baixo
     def boca_em(s, t, h, z=None):
@@ -185,26 +206,27 @@ def fecha(pts, m, x):
 def esfera(P):
     """The globe the game draws, in the frame of the numbers: the sculpture's is an egg lying on its side (a, b, c); a ball that turns must be a ball. Returns the ball's radius and how far behind the egg's
     middle its own middle is, and the egg."""
-    R = P['olho_r']; r = 1.10 * R; return r, R - r, (P['canto_o'] + P['olho_canto'] - 1.4, R + .3, R)
+    R = P['olho_r']; r = 1.20 * R; return r, R - r, (P['canto_o'] + P['olho_canto'] - 1.4, R + .3, R)
+
+
+def frente(C, xy, z0=132.):
+    """The skin met from the front (of the head, not of the world) at places of the frame of the numbers."""
+    q = np.stack([xy[:, 0], xy[:, 1], np.full(len(xy), z0)], 1); p = C.mundo(q); u = nrm(C.mundo(q - [0, 0, 60]) - p); t = C.raio(p, u, 90, .15); return p + np.maximum(t, 0)[:, None] * u
 
 
 def poe_olho(C, L, G, X, sg):
     P = C.P; q, fora = L.olho(sg); A = G.aneis['olho', sg]; cv = L.vinco(sg); b = L.baixo; r, rec, (ea, eb, ec) = esfera(P); g = P['palpebra_e']; ax = np.abs(L.ex)
-    pele = {}
-    for i, (cima, baixo) in {3: (cv + 1.9, 10.2), 4: (cv, 7.6), 5: (.68 * cv, 5.3), 6: (.38 * cv, 3.3), 7: (np.full(48, 1.15), 1.5), 8: (np.full(48, .28), .30)}.items():
-        o = np.where(b, baixo, cima); o = (np.roll(o, 1) + 2 * o + np.roll(o, -1)) / 4 if i in (3, 4, 5, 6) else o; k = q + fora * o[:, None]; X[A[i]] = C.mundo(L.por(k, L.casca(k, g))); pele[i] = A[i]
-    ovo = lambda k: ec * np.sqrt(np.maximum(1 - ((k[:, 0] - .3) / ea) ** 2 - (k[:, 1] / eb) ** 2, .02)); bola = lambda k: rec + np.sqrt(np.maximum(r * r - k[:, 0] ** 2 - k[:, 1] ** 2, 1.))
-    X[A[9]] = C.mundo(L.por(q, (L.casca(q, g) * .5 + ovo(q) * .5))); X[A[10]] = C.mundo(L.por(q, ovo(q) - .10))
-    # (behind the lid the strip goes up along the globe; at the corners it comes in under the globe's edge: what is seen there is the pink of the corner)
-    w = sst(7.5, 10.5, ax)[:, None]; e = lambda x: np.where(ax > x, x / np.maximum(ax, 1e-6), 1)[:, None]
-    for i, (off, x, desce) in {11: (1.9, 10.6, .18), 12: (4.6, 7.4, .55)}.items():
-        atras = q + fora * off; dentro = q * e(x); k = atras * (1 - w) + dentro * w; z = (ovo(atras) + .12) * (1 - w[:, 0]) + w[:, 0] * ((ovo(dentro) if i == 11 else np.minimum(bola(dentro), ovo(dentro))) - desce); X[A[i]] = C.mundo(L.por(k, z))
+    bola = lambda k: rec + np.sqrt(np.maximum(r * r - k[:, 0] ** 2 - k[:, 1] ** 2, 1.)); na = lambda k: frente(C, L.por(k, 0 * k[:, 0])[:, :2], P['olho_z'] + P['olho_r'] + 16); fz = lambda p: C.dobra(p)[:, 2] - P['olho_z']
+    for i, (cima, baixo) in {3: (cv + 1.9, 10.2), 4: (cv, 7.6), 5: (.70 * cv, 5.3), 6: (.46 * cv, 3.3), 7: (np.minimum(1.15, .28 * cv), 1.5), 8: (np.full(48, .28), .30)}.items():
+        o = np.where(b, baixo, cima); o = np.minimum(o, {3: 4.6, 4: 3.7, 5: 2.8, 6: 1.9}.get(i, 9) + 11 * sst(-L.ci, -L.ci + 9, L.ex)); o = np.minimum(o, {3: 8.2, 4: 6.4, 5: 4.6, 6: 2.8}.get(i, 9) + 11 * sst(L.co, L.co - 9, L.ex)); o = (np.roll(o, 1) + 2 * o + np.roll(o, -1)) / 4 if i in (3, 4, 5, 6) else o; k = q + fora * o[:, None]; X[A[i]] = na(k)
+    # the edge itself has a thickness: from the lashes (8, never less than half a millimetre over the globe) by its middle (9) to the globe (10)
+    k8 = q + fora * .28; z8 = np.maximum(fz(X[A[8]]), bola(k8) + .7); z7 = np.maximum(fz(X[A[7]]), bola(q + fora * 1.3) + 1.); X[A[8]] = C.mundo(L.por(k8, z8)); X[A[7]] = X[A[7]] + (C.mundo(L.por(q + fora * 1.15, z7)) - C.mundo(L.por(q + fora * 1.15, fz(X[A[7]]))))
+    z10 = np.maximum(bola(q) - .06, z8 - 1.9); X[A[10]] = C.mundo(L.por(q, z10)); X[A[9]] = C.mundo(L.por(q + fora * .04, .55 * z8 + .45 * z10))
+    # (behind the lid the strip goes up a hair under the globe; at the corners it comes in till it dives under it: what is seen there is the pink of the corner)
+    w = sst(8.5, 11.5, ax)[:, None]; e = lambda x: np.where(ax > x, x / np.maximum(ax, 1e-6), 1)[:, None]
+    for i, (off, x, alto) in {11: (1.9, 11.2, .22), 12: (4.6, 7.6, -.6)}.items():
+        atras = q + fora * off; dentro = q * e(x); k = atras * (1 - w) + dentro * w; z = (bola(atras) - .18) * (1 - w[:, 0]) + w[:, 0] * (bola(dentro) + alto); X[A[i]] = C.mundo(L.por(k, z))
     return [A[i] for i in (3, 4, 5, 6, 7, 8)], [A[i] for i in (9, 10, 11, 12)]
-
-
-def frente(C, xy, z0=132.):
-    """The skin met from the front at places of the frame of the numbers."""
-    p = C.mundo(np.stack([xy[:, 0], xy[:, 1], np.full(len(xy), z0)], 1)); u = np.array([0, 0, -1.]); t = C.raio(p, u, 140, .2); return p + np.maximum(t, 0)[:, None] * u
 
 
 def poe_boca(C, L, G, X):
@@ -334,3 +356,170 @@ def tece(G, C, conta=print):
     X[~fino] = C.pousa(X[~fino], 3, .3)[0]; dentro = np.zeros(n, bool)
     for sg in (1, -1): dentro[G.aneis['olho', sg][3:].ravel()] = True; dentro[G.aneis['orelha', sg][3:7, 1:34].ravel()] = True; dentro[G.aneis['narina', sg][2:].ravel()] = True; dentro[G.aneis['narina_c', sg].ravel()] = True
     dentro[G.aneis['linha', 1]] = True; dentro[G.aneis['boca', 1][3:].ravel()] = True; conta('  avessos', desfaz(G, C, X, dentro, 60)); X = (X + X[m] * [-1, 1, 1]) / 2; return X
+
+
+# ------------------------------------------------------------------ from the quiet head to a person ------------------------------------------------------------------
+def marcos(C):
+    """Places every face has, straight from its numbers: what the lines of the eyes, the mouth, the nostrils and the ears do not say."""
+    P = C.P; M = [(0, P['ponta_y'], P['ponta_z']), (0, P['nariz_sub_y'], P['nariz_sub_z']), (0, P['glabela_y'], P['glabela_z']), (0, P['queixo_y'], P['queixo_z'] + 14), (0, P['queixo_y'] - 14, P['queixo_z']), (0, P['laringe_y'], P['laringe_z'] + 8), (0, P['fossa_y'], P['fossa_z'])]
+    for y in (-30, -18, -6, 4): M.append((0, y + (P['ponta_y'] + 37.45) * min(1, max(0, (4 - y) / 34)), C.T('nariz_z', y)[0]))
+    for sg in (1, -1):
+        M += [(sg * P['asa_x'], P['asa_y'], P['asa_z']), (sg * (P['asa_x'] + 7.4), P['asa_y'] - .4, P['asa_z'] - 7), (sg * (P['asa_x'] + 5.2), P['asa_y'] + 7.6, P['asa_z'] - 4), (sg * P['maca_x'], P['maca_y'], P['maca_z'] + P['maca_r'])]
+        for z in (8, 25, 45, 65): M.append((sg * (46 - .3 * z), C.T('mandibula', z)[0], z))
+        for y in (-98, -65, -25, 10, 40): z = float(C.T('rosto_z', y)[0]); M.append((sg * float(C.T('rosto_l', y)[0]), y, z))
+        for x in (14, 30, 46): M.append((sg * x, P['arcada_y'] - .1 * (x - 30), P['arcada_z'] + 4 - .012 * x * x))
+        for y in (-204, -174, -145, -115): M += [(sg * float(C.T('tronco_l', y)[0]), y, float(C.T('tronco_z', y)[0]))]
+        M += [(sg * P['cranio_l'], P['cranio_y'], P['cranio_z'])]
+    for y in (-204, -174, -145, -115): M += [(0, y, float(C.T('tronco_b', y)[0]))]
+    return np.array(M + [(0, P['cranio_y'], P['cranio_z'] - P['cranio_b']), (0, P['cranio_y'] + P['cranio_a'], P['cranio_z']), (0, P['cranio_y'], P['cranio_z'] + P['cranio_f'])], float)
+
+
+def quadro_orelha(L, sg):
+    em = L.orelha(sg); o = em(0., 0., 0.); return np.stack([em(1., 0., 0.) - o, em(0., 1., 0.) - o, em(0., 0., 1.) - o], 1), o
+
+
+def leva(G, X0, C0, C, conta=print):
+    """The cage carried from the quiet head to a person: its lines go to that person's lines, the ear by its own frame, the rest by the smoothest way between; then it settles into the shape it was woven in,
+    turned and stretched as little as may be, on this skin."""
+    from scipy.interpolate import RBFInterpolator
+    n = G.n; L0, L1 = Linhas(C0), Linhas(C); D0, D1 = np.full((n, 3), np.nan), np.full((n, 3), np.nan); C0.poe(); U0 = C0.dobra(X0); m0 = marcos(C0); fixa = np.zeros(n, bool); junto = np.zeros(n, bool)
+    for sg in (1, -1): poe_olho(C0, L0, G, D0, sg); poe_narina(C0, L0, G, D0, sg)
+    poe_boca(C0, L0, G, D0); A0 = [quadro_orelha(L0, sg) for sg in (1, -1)]
+    C.poe(); m1 = marcos(C)
+    for sg in (1, -1): poe_olho(C, L1, G, D1, sg); poe_narina(C, L1, G, D1, sg)
+    poe_boca(C, L1, G, D1); T = np.full((n, 3), np.nan); lo = C.P['orelha_lobulo']; orl = []
+    for sg, (A, o) in zip((1, -1), A0):
+        ids = np.unique(np.r_[G.aneis['orelha', sg][3:].ravel(), G.aneis['orelha', sg][1:3, 3:33].ravel(), G.aneis['orelha_c', sg].ravel()]); f = np.linalg.solve(A, (U0[ids] - o).T).T; f[:, 1] -= 1.1 * lo * sst(-17, -28, f[:, 1]); B, p = quadro_orelha(L1, sg); T[ids] = f @ B.T + p; orl.append(ids)
+    orl = np.concatenate(orl); fixa[np.isfinite(D1[:, 0])] = True
+    for sg in (1, -1): fixa[G.aneis['narina', sg][0]] = False; D1[G.aneis['narina', sg][0]] = np.nan
+    d = np.where(fixa)[0]; T[d] = C.dobra(D1[d])
+    # the smoothest way between: the displacement in the frame of the numbers
+    amostra = np.r_[d[::3], orl[::4]]; amostra = amostra[np.linalg.norm(T[amostra] - U0[amostra], axis=1) < 30]; Q = np.r_[U0[amostra], m0]; V = np.r_[T[amostra] - U0[amostra], m1 - m0]; Q, iu = np.unique(np.round(Q, 2), axis=0, return_index=True); V = V[iu]
+    W = U0 + RBFInterpolator(Q, V, kernel='linear', smoothing=.5, neighbors=None)(U0); W[orl] = T[orl]; W[d] = T[d]; X = C.mundo(W); X[d] = D1[d]; livre = ~fixa
+    # settled: every point's star of threads wants to be the woven one, turned (and, whole, as big as this head)
+    F = G.F; a = np.r_[F.ravel(), F[:, 0], F[:, 1]]; b = np.r_[np.roll(F, -1, 1).ravel(), F[:, 2], F[:, 3]]; w = np.r_[np.ones(4 * len(F)) * .5, np.ones(2 * len(F)) * .35]; i, j, w = np.r_[a, b], np.r_[b, a], np.r_[w, w]; esc = C.e / C0.e; l0 = np.linalg.norm(X0[i] - X0[j], axis=1); w = w / np.maximum(l0, .3)
+    K = coo_matrix((w, (i, j)), shape=(n, n)).tocsr(); Lp = (diags(np.asarray(K.sum(1)).ravel()) - K).tocsr(); S = splu((Lp[livre][:, livre] + diags(np.full(livre.sum(), .06))).tocsc()); e0 = (X0[i] - X0[j]) * esc
+    X[livre] = C.pousa(X[livre], 4, .5)[0]; X[orl] = C.mundo(T[orl]) if 0 else X[orl]
+    for it in range(14):
+        e1 = X[i] - X[j]; cov = np.zeros((n, 3, 3)); np.add.at(cov, i, w[:, None, None] * e1[:, :, None] * e0[:, None, :]); U, s_, Vt = np.linalg.svd(cov); dt = np.linalg.det(U @ Vt); U[:, :, 2] *= np.sign(dt)[:, None]; R = U @ Vt
+        r = .5 * np.einsum('ijk,ik->ij', R[i] + R[j], e0) * w[:, None]; B = np.zeros((n, 3)); np.add.at(B, i, r); Y = S.solve((B[livre] - Lp[livre][:, fixa] @ X[fixa]) + .06 * X[livre]); X[livre] = C.pousa(Y, 3, .3)[0]
+    preso = fixa.copy()
+    for sg in (1, -1): preso[G.aneis['orelha', sg][3:7, 1:34].ravel()] = True
+    conta('  avessos', desfaz(G, C, X, preso, 60)); return X
+
+
+# ------------------------------------------------------------------ the unfolded skin ------------------------------------------------------------------
+CORTE_Q = 6  # how far over the crown the seam comes: from the nape (CAPL) to here
+
+
+def costura(G):
+    """The cage cut into three skins — the head with the neck, and each ear — along a line that goes up the nape to the crown, under the hair, and round the root of each ear. Returns the quads by the split
+    points (wedges), and each wedge's point of the cage."""
+    linha_ = [G.g(H, j) for j in range(J + 1)] + [G.capa(CAPF, q) for q in range(CAPL - 1, CORTE_Q - 1, -1)]; corte = set()
+    for a, b in zip(linha_, linha_[1:]): corte.add((a, b)); corte.add((b, a))
+    for sg in (1, -1):
+        r = G.aneis['orelha', sg][1]
+        for a, b in zip(r, np.roll(r, -1)): corte.add((a, b)); corte.add((b, a))
+    F = G.F; n = len(F); dono = {}; pai = list(range(4 * n))
+    def raiz(i):
+        while pai[i] != i: pai[i] = pai[pai[i]]; i = pai[i]
+        return i
+    for f in range(n):
+        for k in range(4): dono[int(F[f, k]), int(F[f, (k + 1) % 4])] = (f, k)
+    for (a, b), (f, k) in dono.items():
+        o = dono.get((b, a))
+        if o and (a, b) not in corte: g, m = o; pai[raiz(4 * f + k)] = raiz(4 * g + (m + 1) % 4); pai[raiz(4 * f + (k + 1) % 4)] = raiz(4 * g + m)
+    r = np.array([raiz(i) for i in range(4 * n)]); u, inv = np.unique(r, return_inverse=True); return inv.reshape(n, 4).astype(np.int32), F.ravel()[u]
+
+
+def desdobra(X, T, escala, voltas=60, conta_=None):
+    """A piece of skin laid flat as rigidly as may be (each triangle turned, none pulled more than its neighbours ask), each as big as escala says. T: triangles, over the points X; the longest border goes
+    first to a circle, so that nothing starts folded."""
+    n = len(X); e = {}; 
+    for t in T:
+        for k in range(3): e[int(t[k]), int(t[(k + 1) % 3])] = 1
+    prox = {a: b for a, b in e if (b, a) not in e}; laços = []; vis = set()
+    for s in list(prox):
+        if s in vis: continue
+        l = [s]; vis.add(s); p = prox[s]
+        while p != s: l.append(p); vis.add(p); p = prox[p]
+        laços.append(l)
+    comp = lambda l: np.linalg.norm(X[l] - X[np.roll(l, -1)], axis=1).sum(); laços.sort(key=comp, reverse=True); fora = np.array(laços[0]); c = np.r_[0, np.cumsum(np.linalg.norm(X[fora] - X[np.roll(fora, -1)], axis=1))]; f = 2 * np.pi * c[:-1] / c[-1]
+    # nothing folded: the other holes closed by a point, every point at the middle of its neighbours
+    m = n + len(laços) - 1; I, J_ = np.array(list(e)).T; ex = [(a, n + i) for i, l in enumerate(laços[1:]) for a in l]; I = np.r_[I, J_, [a for a, _ in ex], [b for _, b in ex]].astype(int); J_ = np.r_[J_, np.array(list(e)).T[0], [b for _, b in ex], [a for a, _ in ex]].astype(int)
+    A = coo_matrix((np.ones(len(I)), (I, J_)), shape=(m, m)).tocsr(); A.data[:] = 1; Lp = (diags(np.asarray(A.sum(1)).ravel()) - A).tocsr(); fx = np.zeros(m, bool); fx[fora] = True; U = np.zeros((m, 2)); R0 = c[-1] / 6.28; U[fora] = R0 * np.stack([np.cos(f), np.sin(f)], 1); U[~fx] = splu(Lp[~fx][:, ~fx].tocsc()).solve(-Lp[~fx][:, fx] @ U[fx]); U = U[:n]
+    # each triangle in its own plane, at its size
+    a, b, c3 = X[T[:, 0]], X[T[:, 1]], X[T[:, 2]]; sx = nrm(b - a); nz = nrm(np.cross(b - a, c3 - a)); sy = np.cross(nz, sx); es = escala[T].mean(1); loc = np.zeros((len(T), 3, 2)); loc[:, 1, 0] = np.linalg.norm(b - a, axis=1); loc[:, 2, 0] = ((c3 - a) * sx).sum(1); loc[:, 2, 1] = ((c3 - a) * sy).sum(1); loc *= es[:, None, None]
+    A2 = loc[:, 1, 0] * loc[:, 2, 1]; peso = np.abs(A2) / 2 / es ** 2 * (1 if conta_ is None else conta_[T].mean(1)); peso /= peso.sum(); Li = np.linalg.inv(np.stack([loc[:, 1], loc[:, 2]], 2)); nt = len(T)
+    # the slope of the map in each triangle, from the points: J = sum U_k g_k
+    g = np.stack([-(Li[:, 0] + Li[:, 1]), Li[:, 0], Li[:, 1]], 1)  # (t, k, 2)
+    li = np.repeat(np.arange(nt), 3); Dx = coo_matrix((g[:, :, 0].ravel(), (li, T.ravel())), shape=(nt, n)).tocsr(); Dy = coo_matrix((g[:, :, 1].ravel(), (li, T.ravel())), shape=(nt, n)).tocsr()
+    jac = lambda U: np.stack([Dx @ U, Dy @ U], 2)
+    def energia(U): Jc = jac(U); d = Jc[:, 0, 0] * Jc[:, 1, 1] - Jc[:, 0, 1] * Jc[:, 1, 0]; q = (Jc ** 2).sum((1, 2)); return np.inf if (d <= 1e-12).any() else float((peso * (q + q / d ** 2)).sum())
+    if (np.linalg.det(jac(U)) < 0).mean() > .5: U = U * [1, -1]
+    U = U * math.sqrt(np.abs(A2).sum() / max(1e-9, np.abs(np.linalg.det(jac(U)) * A2).sum())); E = energia(U)
+    # step by step to the least pull (the symmetric energy: squeezed costs as much as stretched), never through a folded triangle
+    for it in range(voltas):
+        Q, sv, Vt = np.linalg.svd(jac(U)); sv = np.maximum(sv, 1e-6); sw = np.sqrt(np.where(np.abs(sv - 1) < 1e-4, 4, (sv - sv ** -3) / np.where(np.abs(sv - 1) < 1e-4, 1, sv - 1))); sw = np.minimum(sw, 1e4); W = np.einsum('tij,tj,tkj->tik', Q, sw, Q); R = Q @ Vt; r = np.sqrt(peso)
+        d = lambda i, k: diags(W[:, i, k] * r)
+        M_ = vstack([hstack([d(i, 0) @ D, d(i, 1) @ D]) for i in (0, 1) for D in (Dx, Dy)]).tocsr(); WR = W @ R; rhs = np.concatenate([WR[:, i, c] * r for i in (0, 1) for c in (0, 1)])
+        N = (M_.T @ M_).tocsc(); lam = 1e-9 * N.diagonal().mean() + 1e-10; u = U.T.ravel(); V = splu((N + diags(np.full(2 * n, lam))).tocsc()).solve(M_.T @ rhs + lam * u).reshape(2, n).T; P_ = V - U
+        # how far before a triangle dies
+        a0, b0 = U[T[:, 1]] - U[T[:, 0]], U[T[:, 2]] - U[T[:, 0]]; a1, b1 = P_[T[:, 1]] - P_[T[:, 0]], P_[T[:, 2]] - P_[T[:, 0]]; cz = lambda p, q: p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]; A_, B_, C_ = cz(a1, b1), cz(a0, b1) + cz(a1, b0), cz(a0, b0); D_ = np.sqrt(np.maximum(B_ ** 2 - 4 * A_ * C_, 0)); ok = B_ ** 2 - 4 * A_ * C_ >= 0
+        qq = -.5 * (B_ + np.where(B_ >= 0, 1, -1) * D_); r1, r2 = qq / np.where(np.abs(A_) < 1e-14, np.nan, A_), C_ / np.where(np.abs(qq) < 1e-14, np.nan, qq); rr = np.concatenate([r1[ok], r2[ok]]); rr = rr[np.isfinite(rr) & (rr > 0)]; h = min(1., .8 * rr.min()) if len(rr) else 1.; ant = E
+        for _ in range(14):
+            E1 = energia(U + h * P_)
+            if E1 < E: U = U + h * P_; E = E1; break
+            h *= .6
+        if ant - E < 2e-6 * ant and it > 5: break
+    Jc = jac(U); return U, np.linalg.svd(Jc, compute_uv=False), int((np.linalg.det(Jc) <= 0).sum())
+
+
+def uv_da_gaiola(G, X, conta=print):
+    """The uv, once for everybody. A wedge is a point of one skin; returns the quads by wedges, the wedge's point, its uv (0 … 1, v up), and the stretch of each triangle."""
+    Fw, dono = costura(G); nw = len(dono); T = np.concatenate([Fw[:, [0, 1, 2]], Fw[:, [0, 2, 3]]]); Xw = X[dono]; pai = np.arange(nw)
+    from scipy.sparse.csgraph import connected_components
+    k, rot = connected_components(coo_matrix((np.ones(3 * len(T)), (T.ravel(), np.roll(T, -1, 1).ravel())), shape=(nw, nw)), directed=False); tam = np.bincount(rot); cab = np.argmax(tam)
+    # how dense: the face three times the skull; the eyes and the lips a little more; what is never seen, little
+    y, z, x = Xw[:, 1], Xw[:, 2], np.abs(Xw[:, 0]); frente_ = sst(-5, 45, z) * sst(82, 40, y) * sst(-128, -112, y); d = .40 + .60 * frente_; olho = np.exp(-(((x - 31) / 20) ** 2 + ((y - 0) / 12) ** 2) ** 2); boca = np.exp(-((x / 30) ** 2 + ((y + 68) / 14) ** 2) ** 2) * sst(60, 80, z); nariz = np.exp(-((x / 18) ** 2 + ((y + 36) / 20) ** 2) ** 2) * sst(80, 95, z)
+    d = np.maximum(d, .40 + .28 * sst(-175, -130, y) * sst(-60, 20, z) * (y < -100)); d *= 1 + .22 * np.maximum(np.maximum(olho * sst(35, 60, z), boca), nariz); d *= 1 - .55 * sst(-185, -215, y); 
+    buraco = np.zeros(nw, bool)
+    for nome, sg in G.aneis:
+        A = G.aneis[nome, sg]
+        if nome == 'olho': buraco |= np.isin(dono, A[11:].ravel())
+        if nome == 'narina': buraco |= np.isin(dono, A[3:].ravel())
+        if nome == 'narina_c': buraco |= np.isin(dono, A[1:-1, 1:-1].ravel())
+    U = np.zeros((nw, 2)); esticado = np.ones((len(T), 2))
+    A_ = coo_matrix((np.ones(6 * len(T)), (np.r_[T.ravel(), np.roll(T, -1, 1).ravel()], np.r_[np.roll(T, -1, 1).ravel(), T.ravel()])), shape=(nw, nw)).tocsr(); A_.data[:] = 1
+    for i in range(6): d = .5 * d + .5 * (A_ @ d) / np.maximum(np.asarray(A_.sum(1)).ravel(), 1)
+    d[buraco] *= .45; conta_ = np.where(buraco, .02, .35 + 1.4 * frente_); ilhas = []
+    for c in np.argsort(-tam):
+        if tam[c] < 50: continue
+        t = np.where(rot[T[:, 0]] == c)[0]; ids = np.unique(T[t]); m = np.full(nw, -1); m[ids] = np.arange(len(ids)); u, s, vir = desdobra(Xw[ids], m[T[t]], d[ids] if c == cab else np.full(len(ids), .74), 90, conta_[ids]); esticado[t] = s; f = t[~buraco[T[t]].any(1) & ((frente_[T[t]].mean(1) > .7) | (c != cab))]; an = esticado[f, 0] / np.maximum(esticado[f, 1], 1e-6); conta('  ilha', len(ids), 'viradas', vir, 'torta p50 p95 p99 max', np.round(np.percentile(an, [50, 95, 99, 100]), 2))
+        # upright: what is up on the skin is up in the picture
+        p = u - u.mean(0); q = Xw[ids]; w = np.where(q[:, 2] > 40, 1., .02) if c == cab else np.ones(len(ids)); w /= w.sum(); p = u - w @ u; h = q[:, 1] - w @ q[:, 1]; g = np.linalg.lstsq(p * w[:, None] ** .5, h * w ** .5, rcond=None)[0]; a = math.atan2(g[0], g[1]); R = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]); U[ids] = p @ R.T; ilhas.append((c, ids))
+    return Fw, dono, arruma(U, T, rot, ilhas), T, esticado, d, buraco, rot
+
+
+def arruma(U, T, rot, ilhas, r=256, borda=5):
+    """The three skins in the square, the head as big as the ears let it be (found by trying: each ear, turned every way, in the first free corner)."""
+    from scipy.signal import fftconvolve
+    from scipy.ndimage import binary_dilation
+    def mancha(u, t, k): T_, B = np.zeros(r * r, np.int32), np.zeros(r * r * 2, F32); p = np.ascontiguousarray(u * k * r, F32); cb.lib().tinta(_p(p), _p(np.ascontiguousarray(t.astype(np.int32))), _l(len(t)), _l(r), _p(T_), _p(B)); return binary_dilation(T_.reshape(r, r) >= 0, iterations=2)
+    cab = ilhas[0]; u0 = U[cab[1]] - U[cab[1]].min(0); lado = u0.max(0); m = np.full(len(U), -1); melhor = None
+    for esc in np.arange(1., .7, -.02):
+        k = esc / lado.max() * (1 - 2 * borda / 1024); base = np.zeros((len(U), 2)); 
+        for dx in (0, .5, 1):
+            for dy in (0, 1):
+                V = np.full((len(U), 2), 0.); livre = 1 - lado * k - 2 * borda / 1024
+                if (livre < -1e-6).any(): continue
+                V[cab[1]] = u0 * k + borda / 1024 + livre * [dx, dy]; m[cab[1]] = np.arange(len(cab[1])); occ = mancha(V, T[rot[T[:, 0]] == cab[0]], 1.); ok = True
+                for c, ids in ilhas[1:]:
+                    t = T[rot[T[:, 0]] == c]; achou = None
+                    for a in np.arange(0, 2 * np.pi, np.pi / 10):
+                        R = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]); q = U[ids] @ R.T; q = (q - q.min(0)) * k; W = np.zeros((len(U), 2)); W[ids] = q + 3 / r; im = mancha(W, t, 1.); hh = np.where(im.any(1))[0].max() + 2; ww = np.where(im.any(0))[0].max() + 2; ker = im[:hh, :ww]; cv = fftconvolve(occ.astype(float), ker[::-1, ::-1].astype(float), mode='valid'); y, x = np.where(cv < .5)
+                        if len(y): achou = (q + 3 / r + np.array([x[0], y[0]]) / r); break
+                    if achou is None: ok = False; break
+                    V[ids] = achou; occ |= mancha(V, t, 1.)
+                if ok: return V
+    raise SystemExit('malha.py: as orelhas não couberam ao lado da cabeça')
