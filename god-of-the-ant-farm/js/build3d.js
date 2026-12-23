@@ -2915,6 +2915,7 @@ float m3scale(float p) {
   // scale for its growth, with its fruit
   function fieldPlant(K, F, b, k, p) {
     const cr = G.Estates && G.Estates.CROPS[b.crop]; if (!cr) return;
+    if (cr.fibra && G.Fibra3D) { G.Fibra3D.planta(K, b, k, p); return; } // (the flax and the cotton: a herb thick over its tile, D-1060)
     if (p.g < 0.25) { // (the god's sapling, 0.5 to 0.875 of it as it grows: its stem and three leaves)
       const s = 0.5 + 1.5 * Math.max(0, p.g);
       K.log(F, spx(F, s, 0, -6), 0.35 * s / EPX, '#6a4a2a');
@@ -3068,6 +3069,7 @@ float m3scale(float p) {
       if (p.g < 0) { const wine = b.crop === 'grape'; g.put(SH.cyl, R3.mat(F[0], F[1], F[2], 0, (wine ? 7 : 6) / EPX * 2, (wine ? 4.6 : 3.4) / Z, (wine ? 7 : 6) / EPX * 2), wine ? '#6a4a2c' : '#9a958c'); continue; }
       if (b.type === 'vinhedo') { for (const d of [-1.75, 1.75]) { const e = at(P[0] + d / L, P[1]); g.put(SH.box, R3.mat(e[0], e[1], e[2], 0, 0.12, 9 / Z, 0.12), '#6a4a2c'); }
         if (Math.min(1, Math.max(0, p.g)) >= 0.15) g.put(SH.box, R3.mat(F[0], F[1] + 5.2 / Z, F[2], 0, 3.25, 3.6 / Z, 0.2), '#5a8a32'); continue; } // (the leaves' band, 5.2 to 8.8 px up)
+      if (cr.fibra && G.Fibra3D) { G.Fibra3D.longe(g, b, k, p); continue; }
       if (p.g < 0.25) continue;
       const E = EFAR[cr.tree]; if (!E) continue; const s = (cr.tree === 'coffee' || cr.tree === 'pepper' || cr.tree === 'incense' ? 0.75 : 0.5) * (0.45 + 0.55 * Math.min(1, p.g));
       if (E[5]) { const r = E[5][1] * s / EPX; g.put(SH.cyl, R3.mat(F[0], F[1], F[2], 0, 2 * r, E[5][0] * s / Z, 2 * r), E[5][2]); }

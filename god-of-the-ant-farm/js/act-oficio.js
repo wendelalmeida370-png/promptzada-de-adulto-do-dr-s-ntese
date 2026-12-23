@@ -104,17 +104,20 @@
   // (the crafts of economy.js, on the same engine: what a unit takes and gives is the old recipe's — two of wool for a piece
   // of cloth, two of ore for two pieces of iron, an ounce of gold for a jewel —, the forge and the crucible lit with the
   // people's wood, and the people's tools wearing now and then as they are used: wear, the chance a unit takes one)
+  // (the loom weaves the fibre the people has — V, D-1061 —: the wool of its sheep, the flax of its river, the cotton of its hot fields,
+  // one recipe a fibre, the work the same — twelve of fibre for six pieces —; the piece keeps what it was woven of (mat → the parts of the
+  // cloth, G.Origem). 'tecido' is the wool's, its name of before the fibres: the batches of the saves of then go on)
+  const woven = (mat, bem, nome, a) => ({ k: 'tecido', mat, n: 6, in: bem, wear: 0.08, name: 'peças de tecido' + nome, one: 'peça de tecido' + nome, g: 'f', feito: 'Tecemos', st: [
+    { id: bem, kind: 'busca', n: 12, name: 'juntando ' + a.slice(2) },
+    { id: 'fiar', kind: 'mao', anim: 'fiar', use: 'tecer', take: 2, to: 'fio', give: 2, name: 'fiando ' + a, txt: 'Fiando ' + a, faz: 'Fiar ' + a, diz: `Você fia ${a}.` },
+    { id: 'tecer', kind: 'mao', anim: 'tecer', use: 'tecer', from: 'fio', take: 2, give: 1, make: 1, brk: 0, name: 'tecendo' },
+  ] });
   O.def('tecelagem', {
     b: 'tecelagem', role: 'tecelao', name: 'Tecelagem',
-    rx: {
-      tecido: { k: 'tecido', n: 6, in: 'la', wear: 0.08, name: 'peças de tecido', one: 'peça de tecido', g: 'f', feito: 'Tecemos', st: [
-        { id: 'la', kind: 'busca', n: 12, name: 'juntando lã' },
-        { id: 'fiar', kind: 'mao', anim: 'fiar', use: 'tecer', take: 2, to: 'fio', give: 2, name: 'fiando a lã' },
-        { id: 'tecer', kind: 'mao', anim: 'tecer', use: 'tecer', from: 'fio', take: 2, give: 1, make: 1, brk: 0, name: 'tecendo' },
-      ] },
-    },
-    // (cloth while there is wool for it: the store's, or what lies on the loom's shelf)
-    pick(b, f) { return inputFor(b, f, 'la', 12) ? 'tecido' : null; },
+    rx: { tecido: woven('la', 'la', '', 'a lã'), 'tecido.linho': woven('linho', 'linho', ' de linho', 'o linho'), 'tecido.algodao': woven('algodao', 'algodao', ' de algodão', 'o algodão') },
+    // (cloth while there is fibre for a batch — the store's, or what lies on the loom's shelf —: of the one there is most of; the wool first
+    // where two measure the same, E.FIBRAS. No chance in it, and nobody's people asked: what lies there decides)
+    pick(b, f) { let best = null, bn = 0; for (const p of ['tecido', 'tecido.linho', 'tecido.algodao']) { const k = O.DEFS.tecelagem.rx[p].in; const n = D.free('f:' + f.id, k) + D.free('b:' + b.id, k); if (n >= 12 - EPS && n > bn + EPS) { best = p; bn = n; } } return best; },
   });
   // (the forge works the metal the people has — 20h, D-441: the iron of the iron ore, with the art of the iron and more of the
   // people's wood in the fire; the bronze of the copper, with the art of the bronze and the tin the smith puts into the crucible
@@ -279,7 +282,7 @@
       d.quebrados = r2(d.quebrados + broke);
       const gm = R.g === 'f' ? 'a' : 'o';
       msg = `${Math.round(good)} ${Math.round(good) === 1 ? R.one || R.name : R.name} pront${gm}${Math.round(good) === 1 ? '' : 's'}${broke ? `, ${broke} quebrad${gm}${broke > 1 ? 's' : ''}` : ''}.`;
-    } else { d[s.to] = r2((d[s.to] || 0) + out); msg = ({ amassar: 'Você amassa o barro.', moldar: `Você molda ${Math.round(out)} tijolos.`, tornear: 'Você torneia um pote.', enfornar: `Você põe ${Math.round(out)} no forno.`, fiar: 'Você fia a lã.', macerar: 'Você põe o grão de molho.' })[s.id] || 'Feito.'; }
+    } else { d[s.to] = r2((d[s.to] || 0) + out); msg = s.diz || ({ amassar: 'Você amassa o barro.', moldar: `Você molda ${Math.round(out)} tijolos.`, tornear: 'Você torneia um pote.', enfornar: `Você põe ${Math.round(out)} no forno.`, fiar: 'Você fia a lã.', macerar: 'Você põe o grão de molho.' })[s.id] || 'Feito.'; }
     // (the people's tools wear as they are used: now and then a unit takes one of the store — in the ledger)
     if (R.wear && G.R() < R.wear) { const fr = 'f:' + op.fac; if (D.free(fr, 'ferramentas') >= 1 - EPS) D.use(fr, 'ferramentas', 1, { op: op.id, code: 'desgaste', by: v.id, key: key + ':w' }); }
     const me = op.roles && op.roles[v.id]; if (me) me.n = (me.n || 0) + 1;
@@ -579,7 +582,7 @@
   const mayWork = (v, b) => !!(v && b && v.age >= 14 && G.Village.facOfSet(b.set) === G.Fac.idOfV(v) && !v.captive);
   A.def('oficio', {
     name: 'Ofício', conserve: false, many: false,
-    purpose: 'Fazer uma fornada num prédio de trabalho — a olaria (juntar argila, amassar, moldar ou tornear, secar, queimar com lenha, contar), a tecelagem (fiar e tecer a lã), a forja (esquentar e forjar o minério), a ourivesaria (fundir e lavrar o ouro) — e levar o que ficou pronto ao armazém do povo, com o salário de quem leva.',
+    purpose: 'Fazer uma fornada num prédio de trabalho — a olaria (juntar argila, amassar, moldar ou tornear, secar, queimar com lenha, contar), a tecelagem (fiar e tecer a lã, o linho ou o algodão), a forja (esquentar e forjar o minério), a ourivesaria (fundir e lavrar o ouro) — e levar o que ficou pronto ao armazém do povo, com o salário de quem leva.',
     needs: 'uma oficina do ofício na cidade (a olaria: perto de um rio, de onde vem a argila), o que ela trabalha no armazém, e alguém dela para trabalhar',
     title(op) { const S = S_(); const b = S.buildings.get(op.at); const s = stageOf(op); return `Fornada de ${op.data.n} ${words(op)}${where(b)}${s ? ` (${op.st === 'wait' ? 'parada por ' + (PAUSE[op.wait] || op.wait) : s.name})` : ''}`; },
     avail(c, v, set) {
@@ -591,7 +594,7 @@
     text(v, t, op) {
       const R = rxOf(op); const s = stageOf(op);
       switch (t.do) {
-        case 'mao': return (s && STAGE_TXT[s.id]) || 'Trabalhando na fornada';
+        case 'mao': return (s && (s.txt || STAGE_TXT[s.id])) || 'Trabalhando na fornada';
         case 'cavar': return t.st < 1 ? 'Indo tirar argila na beira do rio' : t.st === 1 ? 'Cavando argila' : 'Levando argila para a olaria';
         case 'buscar': { const b = S_().buildings.get(t.b); return t.st < 2 ? `Buscando ${E.name(t.k || (R && R.in) || 'argila')} no armazém` : `Levando ${E.name(t.k || (R && R.in) || 'argila')} para ${b ? G.Village.buildName(b).toLowerCase() : 'o trabalho'}`; }
         case 'chao': { const b = S_().buildings.get(t.b); const k = E.name((R && R.in) || 'argila'); return t.st < 2 ? `Indo pegar ${k} caído no chão` : `Levando ${k} para ${b ? G.Village.buildName(b).toLowerCase() : 'o trabalho'}`; }
