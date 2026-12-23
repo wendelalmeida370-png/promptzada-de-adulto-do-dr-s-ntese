@@ -93,7 +93,7 @@
     if (l) { const a = l.z - 1.24 - (r[1] + b), k = Math.min(1, a / 1.8); if (k > 0.5) K.medalhao('polvo', { x: 0, z: r[1] + b + 0.9 * k, k, y: 0.021 }); const c = r[3] - b - (l.z + 1.24), g = Math.min(1.1, c / 1.8); if (g > 0.5) K.medalhao('golfinhos', { x: 0, z: r[3] - b - 0.9 * g, k: g, y: 0.021 }); }
   }
   // ------------------------------ the other rooms ------------------------------
-  const CEU = [1.5, 1.38, 1.2], CLARO = [1.35, 1.27, 1.15]; // (a ceiling gets only what the floor gives back)
+  const CEU = [1.5, 1.38, 1.2], CLARO = [1.35, 1.27, 1.15], CAL = [1.3, 1.22, 1.08]; // (a ceiling gets only what the floor gives back; the fresh lime of the high walls)
   // the ceiling of a room: flat and lower than its walls where they go on far over its windows, its beams across the short way; → its height
   function teto(S, K, folga) {
     const y = Math.min(S.H - 0.02, Math.max(topo(S, K, S.H) + folga, S.H < 6 ? 0 : 5.6)), x = S.W <= S.D; K.teto({ tile: 'teto-espiral', y, cor: CEU }); const L = x ? S.D : S.W, n = Math.max(2, Math.round(L / 1.25)); K.vigas({ eixo: x ? 'x' : 'z', passo: L / n, sec: [0.18, 0.20], y, trim: 'viga' }); return y;
@@ -103,8 +103,8 @@
   const liso = (S, K, de, ate, cor) => { if (ate - de > 0.02) for (const k of LADOS) if (paredeDe(S, k)) K.parede(k, { de, ate, tile: 'gesso', cor, sai: 0.018 }); };
   // the top of a wall under its ceiling: the rosettes where there is height, else the discs
   const coroa = (S, K, y) => { const alto = y > 5; K.linha(alto ? 'rosetas' : 'discos', { y: y - (alto ? 0.72 : 0.42), sai: 0.05 }); liso(S, K, y - (alto ? 0.74 : 0.44), Math.min(S.H, y + 0.02), VERM); return y - (alto ? 0.72 : 0.42); };
-  // a plain field of a wall ruled in panels by a painted fillet, on the stretches free of openings
-  function paineis(S, K, y0, y1, l) { if (y1 - y0 > 0.55) for (const k of LADOS) if (paredeDe(S, k)) for (const [a, b] of livres(S, K, k, y0, y1)) { const n = Math.max(1, Math.round((b - a) / l)), p = (b - a) / n, g = Math.min(0.14, p * 0.12); if (p > 0.5) for (let i = 0; i < n; i++) K.moldura(k, { u0: a + p * i + g + 0.12, u1: a + p * (i + 1) - g - 0.12, y0: y0 + g + 0.12, y1: y1 - g - 0.12 }, { trim: 'moldura', w: 0.12, sai: 0.035 }); } }
+  // a plain field of a wall ruled in panels by a painted fillet, on the stretches free of openings (so: not on a side its windows come down into)
+  function paineis(S, K, y0, y1, l, so) { if (y1 - y0 > 0.55) for (const k of LADOS) if (paredeDe(S, k) && !(so && K.vaos(k).some(v => v.tipo === 'janela' && v.y0 - MJ < y1))) for (const [a, b] of livres(S, K, k, y0, y1)) { const n = Math.max(1, Math.round((b - a) / l)), p = (b - a) / n, g = Math.min(0.14, p * 0.12); if (p > 0.5) for (let i = 0; i < n; i++) K.moldura(k, { u0: a + p * i + g + 0.12, u1: a + p * (i + 1) - g - 0.12, y0: y0 + g + 0.12, y1: y1 - g - 0.12 }, { trim: 'moldura', w: 0.12, sai: 0.035 }); } }
   // the great shields of hide hung on a wall, one by one on the stretches free of openings, their middle at y, h tall
   function escudos(S, K, k, y, h) {
     if (!paredeDe(S, k)) return; const F = S.lados[k], L = F.len / 2; for (const [a, b] of livres(S, K, k, y - h / 2, y + h / 2)) { const w = b - a, e = Math.min(h / 1.1, (w - 0.12) / 0.66); if (e < 0.6) continue; const n = Math.max(1, Math.floor(w / (0.66 * e + 0.42))), p = w / n; for (let i = 0; i < n; i++) { const u = a + p * (i + 0.5); if (Math.abs(u) + 0.33 * e < L - 0.03) K.modelo('escudo-oito', { p: em(F, u, y - 0.56 * e, 0.03), ry: giro(F), k: e, cor: (i + (k === 'dir' ? 1 : 0)) % 2 ? '#f0c9a4' : undefined }); } }
@@ -112,8 +112,8 @@
 
   // the council: a red room between two running spirals, and on the red the shields of the houses; the high seats, the great table
   function conselho(S, K) {
-    molduras(S, K); pe(S, K, 1.0); const y1 = teto(S, K, 0.62), baixa = y1 < 5.4, yE = 2.35, yT = coroa(S, K, y1), h = baixa ? Math.min(1.3, yT - yE - 0.75) : 1.75, y2 = baixa ? yT : yE + 0.3 + h + 0.7; liso(S, K, 1.28, yE + 0.02, OCRE); paineis(S, K, 1.3, yE, 1.55); K.linha('espiral', { y: yE, sai: 0.05 }); liso(S, K, yE + 0.28, y2 + 0.02, VERM);
-    for (const k of LADOS) escudos(S, K, k, yE + 0.3 + (y2 - yE - 0.3) / 2, h); if (!baixa) { K.linha('espiral', { y: y2, sai: 0.05 }); liso(S, K, y2 + 0.28, yT + 0.02, CREME); paineis(S, K, y2 + 0.3, yT, 2.3); } tapete(S, K, 0.25); pecas(S, K); K.fachos({ k: 0.8 });
+    molduras(S, K); pe(S, K, 1.0); const y1 = teto(S, K, 0.62), baixa = y1 < 5.4, yE = 2.35, yT = coroa(S, K, y1), h = baixa ? Math.min(1.3, yT - yE - 0.75) : 1.75, y2 = baixa ? yT : yE + 0.3 + h + 0.7; liso(S, K, 1.28, yE + 0.02, OCRE); paineis(S, K, 1.3, yE, 1.55, true); K.linha('espiral', { y: yE, sai: 0.05 }); liso(S, K, yE + 0.28, y2 + 0.02, VERM);
+    for (const k of LADOS) escudos(S, K, k, yE + 0.3 + (y2 - yE - 0.3) / 2, h); if (!baixa) { K.linha('espiral', { y: y2, sai: 0.05 }); liso(S, K, y2 + 0.28, yT + 0.02, CAL); paineis(S, K, y2 + 0.3, yT, 2.3); } tapete(S, K, 0.25); pecas(S, K); K.fachos({ k: 0.8 });
   }
   // a picture on a wall in its painted frame, whole or cut to its own middle: its left edge at u0, its foot at y0
   function quadro(S, K, k, mural, u0, u1, y0, y1, trim) { if (!K.tem('mural', mural)) return; const w = 0.12; K.parede(k, { mural, u0, u1, de: y0, ate: y1, sai: 0.03 }); K.moldura(k, { u0: u0 + 0.01, u1: u1 - 0.01, y0: y0 + 0.01, y1: y1 - 0.01 }, { trim: trim || 'moldura', w, sai: 0.05 }); }
@@ -124,20 +124,20 @@
   }
   // the audience: the pale room with its grove — a palm in each stretch of wall that takes one
   function audiencia(S, K) {
-    molduras(S, K); pe(S, K); const y1 = teto(S, K, 0.62), yT = coroa(S, K, y1), h = Math.min(3.6, yT - Y.esp - 0.4), w = h * 3 / 3.6; liso(S, K, 1.38, yT + 0.02, CREME); for (const k of LADOS) if (paredeDe(S, k)) for (const [a, b] of livres(S, K, k, Y.esp, Y.esp + h + 0.3)) mostra(S, K, k, a, b, Array(Math.max(0, Math.floor((b - a - 0.3) / (w + 0.5)))).fill(['palmeira', w]), Y.esp + 0.2, Y.esp + 0.2 + h, OCRE);
+    molduras(S, K); pe(S, K); const y1 = teto(S, K, 0.62), yT = coroa(S, K, y1), h = Math.min(3.6, yT - Y.esp - 0.4), w = h * 3 / 3.6; liso(S, K, 1.38, yT + 0.02, CAL); for (const k of LADOS) if (paredeDe(S, k)) for (const [a, b] of livres(S, K, k, Y.esp, Y.esp + h + 0.3)) mostra(S, K, k, a, b, Array(Math.max(0, Math.floor((b - a - 0.3) / (w + 0.5)))).fill(['palmeira', w]), Y.esp + 0.2, Y.esp + 0.2 + h, OCRE);
     const yM = Y.esp + h + 0.55; if (yT - yM > 1.2) { K.linha('espiral', { y: yM, sai: 0.05 }); paineis(S, K, yM + 0.3, yT, 2.3); }
     tapete(S, K, 0.4); pecas(S, K); K.fachos({ k: 0.8 });
   }
   // the banquet: the sea all round — the dolphins and the octopus by turns on pale plaster, between hangings woven with spirals
-  const banquete = (S, K) => mar(S, K, { tile: 'teto-espiral', cor: [1.15, 1.12, 1.05] }, 0.4, [1.3, 1.22, 1.08]);
+  const banquete = (S, K) => mar(S, K, { tile: 'teto-espiral', cor: [1.15, 1.12, 1.05] }, 0.4, CAL);
   function mar(S, K, campos, folga, cal) {
-    molduras(S, K); pe(S, K, 1.0); const y1 = teto(S, K, 0.62), yT = coroa(S, K, y1), h = Math.min(1.8, yT - 1.85), y0 = 1.3 + Math.min(0.35, (yT - 1.3 - h) / 2); liso(S, K, 1.28, yT > y0 + h + 1.2 ? y0 + h + 0.37 : yT + 0.02, cal || CREME); if (yT > y0 + h + 1.2) { K.linha('espiral', { y: y0 + h + 0.35, sai: 0.05 }); liso(S, K, y0 + h + 0.63, yT + 0.02, CREME); paineis(S, K, y0 + h + 0.65, yT, 2.3); }
+    molduras(S, K); pe(S, K, 1.0); const y1 = teto(S, K, 0.62), yT = coroa(S, K, y1), h = Math.min(1.8, yT - 1.85), y0 = 1.3 + Math.min(0.35, (yT - 1.3 - h) / 2); liso(S, K, 1.28, yT > y0 + h + 1.2 ? y0 + h + 0.37 : yT + 0.02, cal || CREME); if (yT > y0 + h + 1.2) { K.linha('espiral', { y: y0 + h + 0.35, sai: 0.05 }); liso(S, K, y0 + h + 0.63, yT + 0.02, CAL); paineis(S, K, y0 + h + 0.65, yT, 2.3); }
     let n = 0; for (const k of ['fundo', 'esq', 'dir', 'frente']) if (paredeDe(S, k)) for (const [a, b] of livres(S, K, k, y0 - 0.12, y0 + h + 0.12)) { let l = b - a - 0.3; const L = []; let q = n++ % 2; while (l > h + 0.2) { const m = (q % 2 === 0 && l > 2 * h + 0.2) ? 2 : 1; if (m === 1 && L.length && L[L.length - 1][1] < 1.5 * h) break; L.push([m === 2 ? 'golfinhos' : 'polvo', m * h]); l -= m * h + 0.5; q++; } mostra(S, K, k, a, b, L, y0, y0 + h, campos); }
     tapete(S, K, folga); pecas(S, K); K.fachos({ k: 0.8 });
   }
   // the hall one waits in, the chambers: the garden all round, as far up as the room goes
   function jardim(S, K, o) {
-    molduras(S, K); pe(S, K, o.y); const y0 = o.y + 0.3, y1 = teto(S, K, 0.62), yT = coroa(S, K, y1), ate = Math.min(yT, y0 + 3.8); for (const k of LADOS) campo(S, K, k, null, { de: y0, ate: ate + 0.02, fundo: 'jardim', fase: S.dado(LADOS.indexOf(k) + 11) * PASSO }); if (ate < yT - 0.05) { K.linha('espiral', { y: ate, sai: 0.05, h: Math.min(0.3, yT - ate) }); liso(S, K, ate + 0.28, yT + 0.02, CREME); paineis(S, K, ate + 0.3, yT, 2.3); } tapete(S, K, o.folga); pecas(S, K); K.fachos({ k: 0.8 });
+    molduras(S, K); pe(S, K, o.y); const y0 = o.y + 0.3, y1 = teto(S, K, 0.62), yT = coroa(S, K, y1), ate = Math.min(yT, y0 + 3.8); for (const k of LADOS) campo(S, K, k, null, { de: y0, ate: ate + 0.02, fundo: 'jardim', fase: S.dado(LADOS.indexOf(k) + 11) * PASSO }); if (ate < yT - 0.05) { K.linha('espiral', { y: ate, sai: 0.05, h: Math.min(0.3, yT - ate) }); liso(S, K, ate + 0.28, yT + 0.02, CAL); paineis(S, K, ate + 0.3, yT, 2.3); } tapete(S, K, o.folga); pecas(S, K); K.fachos({ k: 0.8 });
   }
   const vestibulo = (S, K) => jardim(S, K, { y: 1.1, folga: 0.3 });
   // (the chambers by turns, one and the next: the garden; the dolphins over a pale wall)
