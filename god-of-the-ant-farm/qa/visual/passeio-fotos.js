@@ -26,7 +26,7 @@ const W = process.env.WORLD || 'vitrine'; const N = +process.env.N || 2, FILME =
   const foto = async nome => { const f = path.join(OUT, `${nome}-${TAG}.png`); await page.screenshot({ path: f, timeout: 600000 }); console.log('foto ' + f); };
   // (the frames walked are not drawn — a software card spends seconds on each —, only the last ones before a look at the page)
   const anda = (ate, max, ver) => page.evaluate(([a, m, ver]) => { let k = 0; const t0 = Date.now(); const f = new Function('return ' + a);
-    const quiet = on => { const r = G.Realm.renderer && G.Realm.renderer(); if (!r) return; if (!window.__draw) window.__draw = r.render; r.render = on ? () => { } : window.__draw; };
+    const quiet = on => { if (!G.Post3D) return; if (!window.__draw) window.__draw = G.Post3D.render; G.Post3D.render = on ? () => true : window.__draw; }; // (never the renderer's own: the hall's reflection is drawn by it)
     while (k < m && !f()) { quiet(true); G.Main.frameFor(33); k++; if (Date.now() - t0 > 900000) break; } quiet(false); for (let i = 0; i < (ver === undefined ? 2 : ver); i++) G.Main.frameFor(33); return { k, ok: !!f(), s: G.Modes.state, ms: Date.now() - t0 }; }, [ate, max, ver]);
   const bad = [];
   await page.evaluate(([s, q, cel]) => { G.Realm.setQuality(q); if (G.Audio) G.Audio.mute = true; if (cel) { G.Input3D.touch = true; G.Input3D.device = 'touch'; } G.Main.openSave(JSON.parse(s), ''); }, [str, process.env.Q || 'media', CEL]);
