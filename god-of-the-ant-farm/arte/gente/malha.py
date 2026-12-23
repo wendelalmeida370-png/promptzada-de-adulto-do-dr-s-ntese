@@ -394,6 +394,9 @@ def leva(G, X0, C0, C, conta=print):
     poe_boca(C, L1, G, D1); T = np.full((n, 3), np.nan); lo = C.P['orelha_lobulo']; orl = []
     for sg, (A, o) in zip((1, -1), A0):
         ids = np.unique(np.r_[G.aneis['orelha', sg][3:].ravel(), G.aneis['orelha', sg][1:3, 3:33].ravel(), G.aneis['orelha_c', sg].ravel()]); f = np.linalg.solve(A, (U0[ids] - o).T).T; f[:, 1] -= 1.1 * lo * sst(-17, -28, f[:, 1]); B, p = quadro_orelha(L1, sg); T[ids] = f @ B.T + p; orl.append(ids)
+    # (the shell of the ear is a line too: left to the net alone its rim shrinks, and the lobe with it)
+    k_ = np.arange(1, 34)
+    for sg in (1, -1): E1 = np.full((n, 3), np.nan); poe_orelha(C, L1, G, E1, sg); ids = G.aneis['orelha', sg][3:11][:, k_].ravel(); D1[ids] = E1[ids]
     orl = np.concatenate(orl); fixa[np.isfinite(D1[:, 0])] = True
     for sg in (1, -1): fixa[G.aneis['narina', sg][0]] = False; D1[G.aneis['narina', sg][0]] = np.nan
     d = np.where(fixa)[0]; T[d] = C.dobra(D1[d])
@@ -633,6 +636,10 @@ def olhos(C, L):
 def assa(G, C, X, N, tan, Fw, T, dono, U, zonaq, cabelo_, r=1024, conta=print):
     """The bakes of a person, straight from the field."""
     k, tr, w = tinta(U, T, r); f = T[tr]; p = (X[dono[f]] * w[..., None]).sum(1); n = (N[dono[f]] * w[..., None]).sum(1); nn = nrm(n); esc = escondidos(G); fundo = esc[dono[f]].any(1); C.globo(False); q, g, ok = prumo(C, p, nn, .7); m = ~ok & ~fundo
+    # (under the jaw and behind the ear the flat triangles bridge a deep crease: there the way out may be long, for the light to fall as it does in the crease)
+    orl = np.zeros(G.n, bool)
+    for sg in (1, -1): orl[G.aneis['orelha', sg][1:].ravel()] = True; orl[G.aneis['orelha_c', sg].ravel()] = True
+    largo = m & ~orl[dono[f]].any(1) & ((p[:, 1] < -90) | (p[:, 2] < 10)); j = np.where(largo)[0]; a, b, o_ = prumo(C, p[j], nn[j], 7.); o_ &= (b * nn[j]).sum(1) > .1; j = j[o_]; q[j], g[j], ok[j] = a[o_], b[o_], True; m = ~ok & ~fundo
     # (where the way out finds nothing near — the bottom of a fold —: the nearest skin, not the next one along the way)
     if m.any(): a, b = C.pousa(p[m], 5, .16); perto = (np.linalg.norm(a - p[m], axis=1) < .9) & ((b * nn[m]).sum(1) > 0); j = np.where(m)[0][perto]; q[j], g[j], ok[j] = a[perto], nrm(b[perto]), True
     # (a point laid against the skin's back, or not laid at all — inside the lids, the nostrils —: the mesh speaks for itself, a little by little)
@@ -643,9 +650,12 @@ def assa(G, C, X, N, tan, Fw, T, dono, U, zonaq, cabelo_, r=1024, conta=print):
     t = nrm((tan[f, :3] * w[..., None]).sum(1)); b = nrm((np.cross(N[dono[f]], tan[f, :3]) * tan[f, 3:] * w[..., None]).sum(1)); M = np.stack([t, b, nn], 2); rel = nrm(np.linalg.solve(M, g[..., None])[..., 0]); rel[:, 2] = np.maximum(rel[:, 2], .12); rel = nrm(rel)
     # (where the mesh begins to speak for the skin the relief dies in a feather, not in rags; and in the crease of the upper lid, which opens like a drawer when the eye shuts, it is smooth)
     from scipy.ndimage import gaussian_filter as gau
-    R_ = poe(rel.astype(F32)); W_ = np.clip(1.7 * gau(poe((frouxo & ~fundo).astype(F32)), 2.2), 0, 1); R_ = R_ * (1 - W_[..., None]) + np.array([0, 0, 1], F32) * W_[..., None]
+    L_ = Linhas(C); qi = np.zeros(G.n, bool)
+    for sg in (1, -1): L_.olho(sg); A = G.aneis['olho', sg]; qi[A[7:][:, np.minimum(L_.t, 1 - L_.t) < .10].ravel()] = True
+    for sg in (1, -1): qi[G.aneis['narina', sg][1:].ravel()] = True
+    t_ = np.abs(L_.boca()[0]); A = G.aneis['boca', 1]; qi[A[5:][:, t_ > .93].ravel()] = True; qi[G.aneis['linha', 1][[0, 1, -2, -1]]] = True
+    R_ = poe(rel.astype(F32)); W_ = np.clip(1.7 * gau(poe(((frouxo & ~fundo) | qi[dono[f]].all(1)).astype(F32)), 2.2), 0, 1); R_ = R_ * (1 - W_[..., None]) + np.array([0, 0, 1], F32) * W_[..., None]
     pr = np.zeros(G.n, bool)
-    L_ = Linhas(C)
     for sg in (1, -1): L_.olho(sg); A = G.aneis['olho', sg]; pr[A[3:7][:, ~L_.baixo].ravel()] = True
     W_ = np.clip(1.4 * gau(poe(pr[dono[f]].all(1).astype(F32)), 1.6), 0, 1)[..., None]; R_ = nrm(R_ * (1 - W_) + gau(R_, (2.6, 2.6, 0)) * W_).astype(F32)
     imgs['lugar'] = poe(q.astype(F32)); imgs['normal'] = poe(g.astype(F32)); imgs['relevo'] = R_; d = ((q - p) * nn).sum(1); rosto = ~frouxo & (q[:, 2] > 40) & (q[:, 1] > -110); conta('  longe do campo no rosto (mm): p50 %.3f p95 %.3f p99 %.3f max %.2f; sem chão %.2f%%' % (*np.percentile(np.abs(d[rosto]), [50, 95, 99, 100]), 100 * (frouxo & ~fundo).mean()))
