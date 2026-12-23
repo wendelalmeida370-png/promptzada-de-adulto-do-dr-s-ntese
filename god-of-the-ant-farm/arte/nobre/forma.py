@@ -174,6 +174,14 @@ def grandes(m, frac=.01):
     F = m.F; k = partes(m); c = np.bincount(k); o = m.copia(); o.F = F[c[k] >= frac * len(F)]; return enxuga(o)
 
 
+def tampa(m):
+    """A cut shape closed: each open rim filled from its middle. (A skin laid over an open shell — leve_de — also lines its inside, and the two sides, cut down to a few triangles, show through each other.)"""
+    T = m.tri(); n = len(m.V); E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]).astype(np.int64); k, inv = E[:, 0] * n + E[:, 1], E[:, 1] * n + E[:, 0]; B = E[~np.isin(k, inv)]
+    if not len(B): return m
+    u = np.unique(B); q = np.full(n, -1); q[u] = np.arange(len(u)); a, b = q[B[:, 0]], q[B[:, 1]]; k = sp.csgraph.connected_components(sp.coo_matrix((np.ones(len(a)), (a, b)), (len(u), len(u))), directed=False)[1]; c = np.stack([np.bincount(k, m.V[u, j]) for j in range(3)], 1) / np.bincount(k)[:, None]
+    return Malha(np.concatenate([m.V, c]), np.concatenate([T, np.stack([B[:, 1], B[:, 0], n + k[a]], 1)]), {j: np.concatenate([v, np.zeros(len(c), v.dtype)]) for j, v in m.A.items()})
+
+
 def enxuga(m):
     """Without the points no face uses."""
     u = np.unique(m.F); k = np.full(len(m.V), -1); k[u] = np.arange(len(u)); return Malha(m.V[u], k[m.F], {q: v[u] for q, v in m.A.items()}, None if m.uv is None else m.uv[u], None if m.N is None else m.N[u])

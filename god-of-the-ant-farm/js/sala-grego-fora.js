@@ -78,7 +78,7 @@
       const V = F.lados[k], u = (v.u0 + v.u1) / 2, h = v.y1 - v.y0;
       // (a court's opening that is only there with the inside drawn: till then its leaf, or the dark behind its lattice)
       if (v.visto === false && porta && (longe || vasto)) K.folhas.superficie({ tile: 'bloco', cor: '#5d4022', nu: 1, nv: 1, f: (a, c) => ponto(V, v.u0 + (v.u1 - v.u0) * a, v.y0 + h * c, 0.03), uv: (a, c) => [a, c] });
-      else if (v.visto === false && porta) K.folha('porta-folha', { p: ponto(V, u, v.y0 + 0.01, 0.02), ry: Math.atan2(V.n[0], V.n[1]), k: [(v.u1 - v.u0) / 1.2, h / 4.2, 1], corte: 'trama', lod: 1 });
+      else if (v.visto === false && porta) K.fecha(ponto(V, u, v.y0, 0), Math.atan2(V.n[0], V.n[1]), v.u1 - v.u0, h, { lod: 1 });
       if (v.pintada && !porta) K.folhas.superficie({ tile: 'bloco', cor: '#1c1d24', nu: 1, nv: 1, f: (a, c) => ponto(V, v.u0 + (v.u1 - v.u0) * a, v.y0 + h * c, 0.012), uv: (a, c) => [a, c] });
       if (v.tipo === 'janela' && !longe) { const d = v.pintada ? 0.035 : -0.05, q = { tile: 'bloco', cor: BRONZE }; // (a lattice of bronze in the reveal)
         for (const x of [-1 / 6, 1 / 6]) K.trave(ponto(V, u + x * (v.u1 - v.u0), v.y0, d), ponto(V, u + x * (v.u1 - v.u0), v.y1, d), [0.035, 0.035], q); for (let i = 1, n = colosso || (vasto && !rica(k)) ? 0 : Math.max(3, Math.round(h / (vasto ? 0.8 : 0.5))); i < n; i++) K.trave(ponto(V, v.u0, v.y0 + h * i / n, d), ponto(V, v.u1, v.y0 + h * i / n, d), [0.03, 0.03], q); }
@@ -117,18 +117,18 @@
 
     // ---- the great door: two leaves of bronze, the consoles under its cornice
     const dono = F.portais.reduce((a, p) => (!a || Math.abs(p.x) + Math.abs(p.z + 0.9) * 0.2 < Math.abs(a.x) + Math.abs(a.z + 0.9) * 0.2 ? p : a), null);
-    for (const p of F.portais) { const w = p.w / 2, ry = Math.atan2(p.n ? p.n[0] : 0, p.n ? p.n[1] : 1), c = Math.cos(ry), s = Math.sin(ry), at = (u, d) => [p.x + c * u + s * d, p.z - s * u + c * d]; if (longe && p !== dono) { const [x, z] = at(0, 0.04); K.folhas.superficie({ tile: 'bloco', cor: '#5d4022', nu: 1, nv: 1, f: (u, v) => [x + c * (u - 0.5) * p.w, p.y + v * p.h, z - s * (u - 0.5) * p.w], uv: (u, v) => [u, v] }); continue; } for (const g of [-1, 1]) { const [x, z] = at(g * w / 2, 0.02); K.folha('porta-folha', { p: [x, p.y + 0.01, z], ry, k: [(w - 0.012) / 1.2, (p.h - 0.01) / 4.2, 1], corte: 'trama', lod: longe || p !== dono ? 1 : 0 }); const [X, Z] = at(g * (w + 0.52), 0.14); K.modelo('console', { p: [X, p.y + p.h - 0.02, Z], ry, k: 1.0, corte: 'trama', lod: longe || p !== dono ? 1 : 0 }); } }
+    for (const p of F.portais) { const w = p.w / 2, ry = Math.atan2(p.n ? p.n[0] : 0, p.n ? p.n[1] : 1), c = Math.cos(ry), s = Math.sin(ry), at = (u, d) => [p.x + c * u + s * d, p.z - s * u + c * d]; if (longe && p !== dono) { const [x, z] = at(0, 0.04); K.folhas.superficie({ tile: 'bloco', cor: '#5d4022', nu: 1, nv: 1, f: (u, v) => [x + c * (u - 0.5) * p.w, p.y + v * p.h, z - s * (u - 0.5) * p.w], uv: (u, v) => [u, v] }); continue; } K.fecha([p.x, p.y, p.z], ry, p.w, p.h, { lod: longe || p !== dono ? 1 : 0 }); for (const g of [-1, 1]) { const [X, Z] = at(g * (w + 0.52), 0.14); K.modelo('console', { p: [X, p.y + p.h - 0.02, Z], ry, k: 1.0, corte: 'trama', lod: longe || p !== dono ? 1 : 0 }); } }
 
     // ---- the court: the fountain turned in marble round the form's water, the cypresses in their vases
     for (const e of F.els) { const x = (e.x0 + e.x1) / 2, z = (e.z0 + e.z1) / 2, r = (e.x1 - e.x0) / 2, y = e.y0;
       if (e.k === 'bacia') { K.torno([[r + 0.14, 0], [r + 0.14, 0.09], [r + 0.05, 0.16], [r + 0.02, 0.36], [r + 0.10, 0.47], [r + 0.13, 0.53], [r + 0.13, 0.62], [r - 0.12, 0.62], [r - 0.12, 0.50]], { p: [x, y, z], tile: 'liso', n: 40 }); K.torno([[r + 0.026, 0.17], [r + 0.030, 0.36]], { p: [x, y, z], trim: 'meandro', n: 40 }); }
       else if (e.k === 'coluna' && r < 0.2 && e.y1 - e.y0 < 2) { K.toma(e); K.torno([[0.25, 0], [0.25, 0.60], [0.21, 0.66], [0.13, 0.74], [0.09, 0.90], [0.10, 1.02], [0.17, 1.10], [0.20, 1.13], [0.15, 1.17], [0.30, 1.22], [0.46, 1.33], [0.50, 1.42], [0.47, 1.44], [0.40, 1.37], [0.02, 1.33]], { p: [x, y, z], tile: 'liso', n: 28 }); for (const g of [0, 1, 2, 3]) if (!longe) K.modelo('antefixa', { p: [x + Math.sin(g * Math.PI / 2) * 0.10, y + 1.30, z + Math.cos(g * Math.PI / 2) * 0.10], ry: g * Math.PI / 2, k: 1.1, corte: 'trama', lod: 1 }); }
-      else if (e.k === 'bola' && e.y1 - e.y0 > 3) { K.toma(e); const y0 = F.quintal ? F.quintal.y : 1.5, h = e.y1 - y0, k = F.dado(7 + x) * 6; // (a cypress: a flame of many tongues)
-        K.torno([[r * 0.50, 0], [r * 0.52, 0.06], [r * 0.46, 0.10], [r * 0.80, 0.34], [r * 0.90, 0.52], [r * 0.80, 0.60], [r * 0.95, 0.64], [r * 0.95, 0.70], [r * 0.78, 0.70], [r * 0.70, 0.62], [0.02, 0.62]], { p: [x, y0, z], tile: 'liso', cor: '#c9805c', n: 24 });
-        const R = (a, v) => r * 1.02 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.10 + 0.90 * Math.pow(v, 0.72))), 0.8) * (1 + 0.10 * Math.sin(a * 9 + v * 7 + k) + 0.06 * Math.sin(a * 17 - v * 23 + k)) + 0.004; K.superficie({ tile: 'liso', cor: '#3f5f34', corte: 'trama', nu: longe ? 8 : 24, nv: longe ? 5 : 13, uv: (u, v) => [u * 1.5, v * 0.6], f: (u, v) => { const a = u * Math.PI * 2, q = R(a, v); return [x + Math.sin(a) * q, y0 + 0.60 + v * (h - 0.60), z + Math.cos(a) * q]; } }); } }
+      else if (e.k === 'bola' && e.y1 - e.y0 > 3) { const y0 = F.quintal ? F.quintal.y : 1.5; // (a cypress — the world's, with its leaves —: the jar of clay it stands in)
+        K.torno([[r * 0.50, 0], [r * 0.52, 0.06], [r * 0.46, 0.10], [r * 0.80, 0.34], [r * 0.90, 0.52], [r * 0.80, 0.60], [r * 0.95, 0.64], [r * 0.95, 0.70], [r * 0.78, 0.70], [r * 0.70, 0.62], [0.02, 0.62]], { p: [x, y0, z], tile: 'liso', cor: '#c9805c', n: 24 }); } }
 
     // ---- between the columns: the low walls, a meander on their face
     for (const q of F.parapeitos) K.bloco([q.x0, q.y0, q.z0, q.x1, q.y1, q.z1], { trim: 'meandro', topo: 'liso' });
   }
   Sa.estilo('grego', { fora });
+  Sa.oficina = Sa.oficina || {}; Sa.oficina.grego = Object.assign(Sa.oficina.grego || {}, { telhado, empena }); // (the roof of fired tiles and the painted gable, for the people's other buildings: js/sala-grego-saber.js)
 })(window.G);

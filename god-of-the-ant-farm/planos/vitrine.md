@@ -75,7 +75,7 @@ G.Nobre3D.receive('grego', {
 - **`trims`** — faixas horizontais de uma figura que se repete ao longo de u: `v` de baixo a cima, `h` a altura em metros, `len` os
   metros de uma repetição. **v = 0 é o pé da figura** (o `flipY` do three).
 - **`tiles`** — a figura inteira se repete a cada `m` metros. **`murais`** — um retângulo da figura, com o seu tamanho em metros.
-- **O orçamento de um povo:** 10 MB de arquivo ao todo (salão, conselho, fachada). Trono ≤ 20 mil triângulos; coluna inteira ≤ 9
+- **O orçamento de um povo:** 14 MB de arquivo ao todo (salão, conselho, fachada, templo; D-1288). Trono ≤ 20 mil triângulos; coluna inteira ≤ 9
   mil; estátua ≤ 12 mil; os outros ≤ 6 mil. A sala inteira ≤ 350 mil triângulos e ≤ 45 chamadas de desenho.
 
 ## 4. O material nobre — `G.Nobre3D` (V1)
@@ -102,7 +102,10 @@ remendos do sombreador no lugar e os orçamentos de todo pacote que existir.
 
 `S` já está escrita no `js/sala3d.js` (leia o cabeçalho): a sala no seu próprio quadro — o meio do chão na origem, o fundo (o trono)
 em −z, a frente (a porta) em +z, `S.lados.fundo|frente|esq|dir` com as aberturas, `S.itens`, `S.colunas`, `S.tem(m)`, `S.rico`,
-`S.precioso`, `S.dado(k)`. O kit que a receita recebe (as assinaturas são o contrato; o V2 pode acrescentar, não tirar):
+`S.precioso`, `S.dado(k)`. `S.H` é o teto do andar: o salão aberto até a cumeeira sobe além dele, e a altura de cada ponto é a do `S.telhado`
+(`null` onde há teto; com ele `K.aguas`, `K.caibros`, `K.trave`), com as aberturas do `S.lanternas`; o estrado, degrau a degrau, é o `S.estrados`
+(`[{ x0, z0, x1, z1, y }]`, o alto por último). A receita que desenha as colunas do salão aberto (`K.item`, `K.toma`) tira com elas as traves
+simples que as amarram: as lavradas são dela. O kit que a receita recebe (as assinaturas são o contrato; o V2 pode acrescentar, não tirar):
 
 | Porta | O que faz |
 |---|---|
@@ -117,7 +120,7 @@ em −z, a frente (a porta) em +z, `S.lados.fundo|frente|esq|dir` com as abertur
 | `K.bloco(r3, { trim, tile, cor })`, `K.torno(perfil, o)`, `K.varre(perfil, caminho, o)` | as formas simples feitas no jogo |
 | `K.pano({ mural, x, y, z, ry, w, h, ondas })` | o pano que pende e mexe de leve |
 | `K.fachos()` | o sol que entra pelas janelas em fachos de luz com poeira, só quando ele entra mesmo |
-| `K.porta(vao, nome, { duas })`, `K.portas({ folha, grande })` | a folha nobre de uma porta da sala no lugar da tábua (D-1283): o motor a pendura nos gonzos da porta do mundo e a vira com ela, do tamanho do vão, em duas folhas num vão de mais de 1,7 m. **Toda sala nobre já a tem sem pedir**, com os modelos `folha-dentro` (as de dentro, 1,2 × 2,6 m) e `porta-folha` (as grandes, 1,2 × 4,2 m: a mesma da fachada); a receita só chama para trocar uma (`K.porta(v, nome)`) ou para não as querer (`K.portas(false)`) |
+| `K.porta(vao, nome, { duas })`, `K.portas({ folha, grande })` | a folha nobre de uma porta da sala no lugar da tábua (D-1283): o motor a pendura nos gonzos da porta do mundo e a vira com ela, do tamanho do vão, em duas folhas num vão de mais de 1,5 m. **Toda porta de um prédio vestido já a tem sem pedir** (D-1289: as dos cômodos sem receita também, desde os primeiros quadros do interior aberto), com os modelos `folha-dentro` (1,2 × 2,6 m, uma folha) e, num vão de mais de 1,5 m, `porta-folha` (1,2 × 4,2 m, em duas: a mesma da fachada); a receita só chama para trocar uma (`K.porta(v, nome)`) ou para não as querer (`K.portas(false)`). Na fachada, fechadas: `K.fecha([x, y, z], ry, w, h)` |
 
 Tudo o que não é modelo é juntado por material (uma malha por jogo de figuras e modo de corte), com a cor do vértice para a sombra
 dos cantos. `Sa.make` trabalha por fatias: nenhum quadro pára mais que alguns milissegundos. `Sa.step`: o pano, o facho, o nível. As
@@ -134,7 +137,7 @@ O salão do trono de `palacio`, `grande_palacio` e `palacio_colossal`: 14 m de t
 do `S` (x para a direita, z para a porta, o fundo em z = −4,7):
 
 - **`estrado-trono`** 4,0 × 2,7 × 0,45, encostado no fundo, no meio (z −4,7 a −2,0): três degraus de 15 cm na frente (dois pisos de
-  0,30). O corpo e as pessoas sobem andando, sem pulo; quem senta no trono está à altura dele.
+  0,30); os lados são uma borda, que ninguém sobe nem desce. O corpo e as pessoas sobem andando, sem pulo; quem senta no trono está à altura dele.
 - **`trono-estado`** 1,2 × 1,0 (assento a 0,50 do estrado), em cima do estrado, z ≈ −4,1. É o trono do governante: tudo o que hoje
   procura a peça `trono` continua achando (a corte, a audiência, o retrato do lugar).
 - **`coluna`** × 8: duas fileiras em x = ±3,6, em z = −4,0, −1,4, +1,2, +3,8 (a porta de cada lado cai no meio de um vão), sólidas,

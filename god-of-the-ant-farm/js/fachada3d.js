@@ -12,7 +12,7 @@
 //   · fora(F, K): K the Sala3D's kit over F.lados, and two doors
 //     more — K.toma(x) takes a piece of the plain drawing away
 //     (whatever of F has an id), K.folha(nome, q) is a model that
-//     is gone while the inside is drawn (it turns its own leaves),
+//     is gone while the inside is drawn (it turns its own leaves), K.fecha(p, ry, w, h) the people's leaves shut in an opening, as the inside hangs them,
 //     K.fogo(p, q) the rim of a bowl that burns by the door at night;
 //   · Fa.tick(rdt, focus): the ones near the eye made, a slice of
 //     work a frame, the ones gone far given back (build3d.js asks);
@@ -200,7 +200,7 @@
   Fa.comeca = function (b, o) {
     const fn = Fa.fn(b), rec = fn && Sa.receita(Sa.povoDe(b), fn), F = rec && Fa.fora(b); if (!F) return null; o = o || {};
     const a = Sa.obra(F.povo, F, o), f = Sa.obra(F.povo, F, o); const K = a.K; K.toma = it => { if (it) for (const id of Array.isArray(it) ? it.flatMap(q => q.ids || [q.id]) : it.ids || [it.id]) if (id) a.toma.add(id); return true; };
-    K.folha = (nome, q) => f.K.modelo(nome, q); K.folhas = f.K;
+    K.folha = (nome, q) => f.K.modelo(nome, q); K.fecha = (p, ry, w, h, q) => f.K.fecha(p, ry, w, h, q); K.folhas = f.K;
     // (a fire that stands outside, in a bowl the recipe drew — p: the middle of its rim; r: the bowl's radius; alto: how high it burns —: Fa.arde says when)
     a.fogos = []; K.fogo = (p, q) => { q = q || {}; a.fogos.push({ p: [p[0], p[1], p[2]], r: q.r || 0.3, alto: q.alto || 0.8 }); return true; };
     // (a facing goes on to its neighbour's round a corner that comes out, its own end closing it: the kit's were made for a room, whose corners all go in)
@@ -230,6 +230,7 @@
   let passo = 0, perto = []; const TR = () => (G.Realm && G.Realm.three && G.Realm.three()) || null;
   const larga = s => { if (!s) return; for (const ob of s.obras) ob.larga(); };
   const nobre = b => !Fa.off && !!(G.Nobre3D && G.Nobre3D.on() && Sa && Fa.tem(b) && Sa.receita(Sa.povoDe(b), Fa.fn(b)));
+  Fa.veste = nobre; // (is a building's outside its people's art: its doors' leaves too — Sala3D)
   const mostra = (s, k) => { if (s) for (const ob of s.obras) if (ob.grp) ob.grp.visible = k; };
   // (what the picture of the chunk agrees with goes in; the old one out)
   function encaixa(o) {
@@ -250,12 +251,12 @@
   }
   const sigDe = o => Sa.sigOf(o.b) + '|' + G.Build3D.formSide(o.b, G.Build3D.shellOf(o.b)) + '|' + o.b.w + '|' + o.nivel;
   const deve = o => { const sig = sigDe(o); if (o.erro === sig) return false; if (o.novo && o.novo.sig === sig) return !o.novo.inteira; return !o.atual || o.atual.sig !== sig; };
-  function vivo(o) { const s = o.atual; if (!s) return; if (s.obras[1].grp) s.obras[1].grp.visible = !G.Build3D.isOpen(o.b.id); }
+  function vivo(o) { const s = o.atual; if (!s) return; if (s.obras[1].grp) s.obras[1].grp.visible = !(G.Build3D.isOpen(o.b.id) && Sa.penduradas(o.b.id)); } // (shut until the inside's own hang on their hinges)
   // ------------------------------ the fires by the door ------------------------------
   // (a bowl the recipe stood by the flight burns as the hall's brazier of state does — the wood the people has, G.Atmos.luzPeca — in the dark
   // hours, with someone awake in the palace to feed it, G.Atmos.lit: D-1285. Fa.flames: the ones burning now, in the world, for FX3D)
   Fa.flames = []; Fa.ESCURO = 0.22;
-  Fa.arde = b => { const A = G.Atmos; return !!(A && G.Render && G.Render.nightness() > Fa.ESCURO && A.lit(b) && A.luzPeca(b, 'braseiro-estado')); };
+  Fa.arde = b => { const A = G.Atmos; return !!(A && G.Render && G.Render.nightness() > Fa.ESCURO && (A.lit(b) || A.guarda(b)) && A.luzPeca(b, 'braseiro-estado')); };
   function fogos() {
     Fa.flames.length = 0; for (const o of VIDA.values()) { const s = o.atual, L = s ? s.obras[0].fogos : null; if (!L || !L.length || !Fa.arde(o.b)) continue; const F = s.F, c = Math.cos(F.yaw), n = Math.sin(F.yaw);
       L.forEach((q, i) => Fa.flames.push({ key: 'e' + o.b.id + ':' + i, seed: o.b.id * 7 + i, x: F.o[0] + q.p[0] * c + q.p[2] * n, y: F.o[1] + q.p[1], z: F.o[2] - q.p[0] * n + q.p[2] * c, lt: { r: q.r, w: q.r * 2, d: q.r * 2, ry: 0, n: 10, alto: q.alto } })); }

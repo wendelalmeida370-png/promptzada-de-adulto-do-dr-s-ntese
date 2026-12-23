@@ -6,7 +6,8 @@
 //  palace one is at — its people, its town, who rules from it —,
 //  steps to the one before and the one after, and to each of its
 //  places (the façade, the hall of the throne, the council, the
-//  audience, the banquet, the court, a chamber); and the film
+//  audience, the banquet, the court, a chamber, the town's temple
+//  dressed in the same art); and the film
 //  shows it all by itself, the eye flying through each hall.
 //   · Pa.sedes(): the palaces of this world, by people;
 //   · Pa.lugares(b): the places of one, from its plan;
@@ -37,10 +38,16 @@
   const povoDe = b => b.style || (b.ip && b.ip.c) || 'classico';
 
   // ------------------------------ the palaces, and their places ------------------------------
+  const vestido = (b, fn) => !!(G.Sala3D && G.Sala3D.receita && G.Sala3D.receita(povoDe(b), fn)); // (its people's art has a recipe for it)
+  // the temple the tour goes to from a palace: its town's, dressed in its people's art — the largest, then the nearest
+  Pa.templo = function (b) {
+    let best = null, bs = 1e9; for (const t of G.S.buildings.values()) { if (t.type !== 'temple' || !t.built || t.set !== b.set || !G.Interiors.has(t) || !vestido(t, 'templo')) continue; const s = Math.hypot(t.x - b.x, t.y - b.y) - t.w * 1000 + t.id * 1e-6; if (s < bs) { bs = s; best = t; } }
+    return best;
+  };
   Pa.sedes = function () {
     const S = G.S; if (!S || !S.buildings) return []; const L = [];
     for (const b of S.buildings.values()) if (b.built && SEDE.test(b.type) && G.Interiors.has(b)) L.push(b);
-    const o = b => { const k = ORDEM.indexOf(povoDe(b)); return k < 0 ? ORDEM.length : k; };
+    const o = b => { const k = ORDEM.indexOf(povoDe(b)); return (k < 0 ? ORDEM.length : k) + (vestido(b, 'trono') ? 0 : 100); }; // (the ones dressed in their people's art first)
     return L.sort((a, b) => o(a) - o(b) || a.w - b.w || a.id - b.id);
   };
   Pa.nome = function (b) {
@@ -51,7 +58,7 @@
   Pa.lugares = function (b) {
     const p = G.Space.planNow(b); const L = [{ id: 'fora', nome: 'Fachada' }]; if (!p) return L;
     for (const id in NOMES) if (salaDe(p, id)) L.push({ id, nome: NOMES[id] });
-    return L;
+    if (Pa.templo(b)) L.push({ id: 'templo', nome: 'Templo' }); return L;
   };
   // a room in its own frame: the origin the middle of its floor (world metres), ez toward the street, ex across, its size
   Pa.quadro = function (b, p, m) {
@@ -72,6 +79,7 @@
   // far as the front asks and nothing built in between; the throne's hall: by the way in, on the throne's own axis; another room: the free
   // place of it farthest from what it is looked at for
   Pa.ponto = function (b, id) {
+    if (id === 'templo') { const t = Pa.templo(b); return t ? Pa.ponto(t, 'fora') : null; }
     const p = G.Space.planNow(b); if (!p) return null; const T = TL(), n = b.w * T; const f = FRENTE[p.side] || FRENTE.S;
     if (id === 'fora') {
       const S = G.S, W = G.W; const cx = b.x * T + n / 2, cz = b.y * T + n / 2; let best = null, bs = 1e9; const alvo = n * 0.62 + 5;
@@ -110,7 +118,7 @@
     const v = Pa.corpo(b); if (!v) return false;
     if (filme && filme.um) solta(); const outro = Pa.on !== true || L[Pa.k] !== b || (o && o.titulo);
     // (the body beside what one looks at, not before it: the eye turned a little past it, and less tilted — the walls and the ceiling in the picture)
-    at.olhar = at.yaw + (id === 'fora' ? 0 : 0.15); at.tomba = id === 'fora' ? 0.16 : 0.1;
+    const rua = id === 'fora' || id === 'templo'; at.olhar = at.yaw + (rua ? 0 : 0.15); at.tomba = rua ? 0.16 : 0.1;
     at.espera = () => espera(b); at.chega = () => { if (o && o.chega) { titulo(null); o.chega(); } else if (revela(b, id) && outro) { if (!card || card.classList.contains('hidden')) titulo(b); tCard = -1.8; } else titulo(null); };
     const M3 = G.Modes;
     if (M3.state === 'INC') { if (outro) titulo(b); if (!M3.switchTo(v, at)) { titulo(null); return false; } }
@@ -136,12 +144,12 @@
   const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   function limpo(e0, e1) { const C3 = G.Cam3D; if (!C3.solidAll) return true; const n = Math.max(2, Math.ceil(Math.hypot(e1[0] - e0[0], e1[1] - e0[1], e1[2] - e0[2]) / 0.25)); for (let i = 0; i <= n; i++) { const q = mix(e0, e1, i / n); for (const [x, y, z] of [[0, 0, 0], [0.25, 0, 0], [-0.25, 0, 0], [0, 0, 0.25], [0, 0, -0.25], [0, 0.2, 0]]) if (C3.solidAll(q[0] + x, q[1] + y, q[2] + z)) return false; } return true; }
   const plano = (s, e0, e1, a0, a1, f0, f1, o) => Object.assign({ s, e0, e1, a0, a1, f0, f1: f1 === undefined ? f0 : f1 }, o || {});
-  Pa.planos = function (b) {
+  Pa.planos = function (b, soFora) {
     const p = G.Space.planNow(b); if (!p) return []; const T = TL(), n = b.w * T, f = FRENTE[p.side] || FRENTE.S, y0 = G.Space.plinth(b).y0; const out = [];
     { const cx = b.x * T + n / 2, cz = b.y * T + n / 2; const P = (s, y, d) => { const X = cx + f[0] * (n / 2 + d) - f[1] * s, Z = cz + f[1] * (n / 2 + d) + f[0] * s; return [X, y0 + y, Z]; };
       out.push(plano(7, P(-n * 0.42, 2.6, n * 0.5 + 5), P(0, 1.9, n * 0.22 + 4), P(0, n * 0.2, -n * 0.1), P(0, 3.2, -n * 0.05), 52, 46, { fora: 1 }));
       out.push(plano(6, P(n * 0.75, n * 0.5, n * 0.55), P(n * 0.3, n * 0.62, n * 0.8), P(0, n * 0.12, -n * 0.45), P(0, n * 0.14, -n * 0.35), 50, 46, { fora: 1 })); }
-    const m = salaDe(p, 'trono');
+    if (soFora) return out; const m = salaDe(p, 'trono');
     if (m) { const Q = Pa.quadro(b, p, m), F = foco(p, m), t = Q.loc(F.x, F.z); const W = Q.W / 2, D = Q.D / 2, H = Q.H; const A = (x, y, z) => Q.pt(x, y, z); const tz = t[1], tx = t[0];
       const lado = (fn, L) => { for (const x of L) { const [e0, e1] = fn(x); if (limpo(e0, e1)) return [e0, e1, x]; } const [e0, e1] = fn(L[0]); return [e0, e1, L[0]]; };
       { const [e0, e1] = lado(x => [A(x, 1.65, D - 0.75), A(x * 0.6, 1.8, D - 0.75 - Q.D * 0.36)], [0, 0.5, -0.5, 1, -1]); out.push(plano(8, e0, e1, A(tx, H * 0.55, tz), A(tx, 1.7, tz), 66, 50)); }
@@ -157,6 +165,7 @@
   // the first sight of a place, one shot: before the front, a crane from over its side down to behind the shoulders; in the throne's hall, the
   // throne close, and then all the hall opening round it as the eye goes back to the way in; in another room, the film's own shot of it
   Pa.revelacao = function (b, id) {
+    if (id === 'templo') { const t = Pa.templo(b); return t ? Pa.revelacao(t, 'fora') : null; }
     const p = G.Space.planNow(b); if (!p) return null; const T = TL(), n = b.w * T, f = FRENTE[p.side] || FRENTE.S, y0 = G.Space.plinth(b).y0;
     if (id === 'fora') {
       const at = Pa.ponto(b, 'fora'); if (!at) return null; const cx = b.x * T + n / 2, cz = b.y * T + n / 2; const X = at.x * T, Z = at.y * T, yb = G.Space.footAt ? G.Space.footAt(at.x, at.y) : y0; const u = [-Math.cos(at.yaw), -Math.sin(at.yaw)];
@@ -177,14 +186,14 @@
   const solta = () => { filme = null; tela(false); if (G.Modes.olho === olho) G.Modes.olho = null; };
   const VOLTA = 1.15; // (s: the way back behind the shoulders)
   Pa.filme = function (on) {
-    if (on === false) { if (!filme) return; if (filme.um) { if (filme.volta < 0) filme.volta = 0; return; } filme = null; tela(false); if (G.Modes.olho === olho) G.Modes.olho = null; if (Pa.on) Pa.vai(Pa.k, Pa.onde === 'fora' ? 'fora' : Pa.onde); return; }
+    if (on === false) { if (!filme) return; if (filme.um) { if (filme.volta < 0) filme.volta = 0; return; } filme = null; tela(false); if (G.Modes.olho === olho) G.Modes.olho = null; if (Pa.on) Pa.vai(Pa.k, Pa.onde); return; }
     const L = Pa.sedes(); if (!L.length) return; if (filme && filme.um) solta(); filme = { k: Pa.on ? Pa.k : 0, n: 0, i: 0, t: 0, planos: null }; cena();
   };
   Pa.filmando = () => filme;
   function cena() {
-    const fi = filme; if (!fi) return; const L = Pa.sedes(); if (fi.n >= L.length) { Pa.filme(false); return; }
-    tela(true);
-    const ok = Pa.vai(fi.k + fi.n, 'trono', { titulo: 1, chega: () => { if (filme !== fi) return; fi.planos = Pa.planos(L[(fi.k + fi.n) % L.length]); fi.i = 0; fi.t = 0; fi.sai = false; G.Modes.olho = olho; } });
+    const fi = filme; if (!fi) return; const L = Pa.sedes(), R = L.flatMap((_, i) => { const k = (fi.k + i) % L.length; return Pa.templo(L[k]) ? [[k, 'trono'], [k, 'templo']] : [[k, 'trono']]; }); if (fi.n >= R.length) { Pa.filme(false); return; }
+    tela(true); const [k, id] = R[fi.n], b = L[k]; // (each palace, and its temple after it)
+    const ok = Pa.vai(k, id, { titulo: id === 'trono' ? 1 : 0, chega: () => { if (filme !== fi) return; fi.planos = id === 'templo' ? Pa.planos(Pa.templo(b), true) : Pa.planos(b); fi.i = 0; fi.t = 0; fi.sai = false; G.Modes.olho = olho; } });
     if (!ok) { filme = null; tela(false); }
   }
   // (the lens on a screen upright: the picture as wide as a room asks, 44° of side)

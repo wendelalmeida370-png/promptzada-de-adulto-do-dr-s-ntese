@@ -2,8 +2,8 @@
 # lion, the griffin tripod, the aedicule of the sun. The mould of the other peoples' workshops: read arte/nobre/LEIA.md.
 #   VENV/bin/python arte/nobre/povos/grego.py coluna [trono leao bronze moveis] [ver]   sculpts, bakes and paints those sets (kept in the
 #                                                       draft folder, NOBRE_RASCUNHO), and with «ver» a sheet of each model
-#   VENV/bin/python arte/nobre/povos/grego.py pacote    writes js/nobre-grego.js from what the draft folder has
-import faulthandler, math, os, pickle, sys, time; faulthandler.register(10)
+#   VENV/bin/python arte/nobre/povos/grego.py pacote    writes js/nobre-grego.js from what the draft folder has («mais»: only its list of the other files)
+import faulthandler, json, math, os, pickle, re, sys, time; faulthandler.register(10)
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(AQUI)]
 import forma as f, tinta as t
@@ -283,7 +283,7 @@ def acroterio(w=.66, h=.56, px=.0008):
     for an, L_, x0, y0 in ((1.35, .115, .240, .175), (.95, .105, .175, .185)): d, t_, b_ = f._petala(X / .4, Y / .4, x0 / .4, y0 / .4, an, L_ / .4, .10, .6); H = np.maximum(H, np.where(d > 0, f.domo(d, .05) * .8, 0))
     H = np.maximum(H, f.risco(X, Y, f.suave([[.206, .180], [.235, .188], [.262, .184]], 20), np.linspace(.0085, .006, 20)) * .8)
     for an, L_, w_, k in ((.62, .115, .17, .80), (.0, .125, .20, 1.0)): d, t_, b_ = f._petala(X / .4, Y / .4, 0, .012 / .4, an, L_ / .4, w_, .5); H = np.where(d > 0, np.maximum(H * (.55 if an == 0 else 1), f.domo(d, .05) * k), H)
-    pe = f.domo(np.minimum(.028 - Y, .315 - X), .010) * .7; H = np.maximum(H, pe); H = np.maximum(H, f.domo(f.ell(X, Y, 0, .138, .020, .024), .02)); M = H > .02; M = nd.binary_closing(np.pad(M, 6), iterations=5)[6:-6, 6:-6]; M |= (np.hypot(X, Y - .150) < .115) & (Y > .118)  # (the palm's heart a whole plate behind its leaves)
+    H = np.maximum(H, f.domo(f.ell(X, Y, 0, .138, .020, .024), .02)); M = H > .02; M = nd.binary_closing(np.pad(M, 6), iterations=5)[6:-6, 6:-6]; M |= (np.hypot(X, Y - .150) < .115) & (Y > .118)  # (the palm's heart a whole plate behind its leaves)
     H = np.concatenate([H[:, ::-1], H], 1).astype(np.float32); M = np.concatenate([M[:, ::-1], M], 1); return H, f.distancia(M, w)
 
 
@@ -348,7 +348,7 @@ def _trono(tam):
     if (g.normais()[:, 2]).mean() < 0: g.F = g.F[:, ::-1]; alt.F = alt.F[:, ::-1]
     sg = 1 if c0.normais()[0, 0] > 0 else -1; pt = [f.Malha(c0.V + [.528, 0, 0], c0.F[:, ::sg], uv=c0.uv), f.Malha(c0.V - [.528, 0, 0], c0.F[:, ::-sg], uv=c0.uv + [.15, 0])]; lf = f.fecha_normais(f.junta(g, *pt), 35); tampa = [f.Malha(q.V, q.F) for q in pt]; add('cornija', f.junta(alt, *tampa), lf, [mat(t=(0, 1.745, -.418))], id=3, gaiola=.007)
     add('topo', f.caixa_alta(1.056, .034, .046, .003, .004), f.caixa(1.056, .034, .046, .003, faces='xXyYz'), [mat(t=(0, 1.761, -.440))], id=3, gaiola=.006, peso=.45)
-    Ha, Da = acroterio(); al, lv = f.recorte(Ha * .017, Da, .66, .56, .024, quinas=250, miolo=18, passo_=.0014); al.marca(ouro=1); add('acroterio', al, f.fecha_normais(lv, 45), [mat(t=(0, 1.774, -.425))], id=5, gaiola=.016, angulo=70)
+    Ha, Da = acroterio(); al, lv = f.recorte(Ha * .017, Da, .66, .56, .024, quinas=250, miolo=18, passo_=.0014); al.marca(ouro=1); add('acroterio', al, f.fecha_normais(lv, 45), [mat(t=(0, 1.774, -.425))], id=5, gaiola=.016, angulo=70); add('soco', f.caixa_alta(.63, .030, .034, .004, .0012, None, max_n=700), f.caixa(.63, .030, .034, .004), [mat(t=(0, 1.788, -.425))], id=5, gaiola=.006)
     # --- the caps of the uprights, the Victories on them
     P, _ = f.perfil(('p', .050, 0), ('r', .050, .010, .5), ('p', .046, .011), ('r', .066, .036, .2), ('p', .066, .050), h=.001)
     add('capitel', f.caixa_alta(.112, .05, .104, .006, .0016, lambda fa, a, b: (np.where(np.abs(b) < .014, .004 * np.abs(np.sin(a / .0075 * math.pi / 2)), 0) if fa in 'xXzZ' else 0 * a, dict(ouro=np.ones_like(a)))), f.caixa(.112, .05, .104, .006, faces='xXYyzZ'), [mat(t=(.476, 1.925, -.425)), f.ESPELHO @ mat(t=(.476, 1.925, -.425))], id=5, gaiola=.009)
@@ -570,7 +570,7 @@ def volta(w, d, pr, faces=(0, 1, 2, 3), rel=None, h=.0024, passo_=.0026, retas=(
 
 def busto(passo_=.0042):
     """The lion again, its head and mane down to the chest, 1 tall from the cut (y 0) to its crown, facing +Z: for a chair's arm, a table's leg."""
-    c, k, b, ls = _leao(.0085 if passo_ > .004 else .006); m = f.junta(k, b, *ls[:-1]); m = f.Malha(m.V, m.tri()); m = m.t(0, -.70, -.10).s(1 / .79); g = m.V[m.F].mean(1); return f.enxuga(f.Malha(m.V, m.F[g[:, 1] > -.03]))
+    c, k, b, ls = _leao(.0085 if passo_ > .004 else .006); m = f.junta(k, b, *ls[:-1]); m = f.Malha(m.V, m.tri()); m = m.t(0, -.70, -.10).s(1 / .79); g = m.V[m.F].mean(1); return f.tampa(f.enxuga(f.Malha(m.V, m.F[g[:, 1] > -.03])))
 
 
 def _moveis(tam):
@@ -717,13 +717,29 @@ def edicula(tam=1024):
 
 # ------------------------------ the pack ------------------------------
 SETS = {'trono': 1}  # (the heroes)
+# the pictures' weight, set by set (the people's whole pack has a ceiling): the throne's points are fine, its picture bears a hard squeeze; the lion's
+# locks do not
+Q = dict(trono=dict(a=50, n=48, o=72), leao=dict(a=56, n=72, o=74)); Q0 = dict(a=50, n=54, o=72)
+def leva(a, n, o, k):
+    """The pictures ready for the pack: the grain under a point's size, half of the file and never seen, smoothed away (k: the relief's)."""
+    s = lambda I, k: nd.gaussian_filter(np.asarray(I, np.float32), (k, k, 0)) if k else I
+    def meia(I):  # (the shadow, the polish and the metal hold no more than half the side's detail)
+        h, w, c = I.shape; I = np.asarray(I, np.float32).reshape(h // 2, 2, w // 2, 2, c).mean((1, 3)); return np.clip(nd.zoom(I, (2, 2, 1), order=1, grid_mode=True, mode='nearest'), 0, 1)
+    return a, s(n, k), meia(o)
+def irmaos(js): return sorted(k for k in os.listdir(js) if re.match(r'nobre-grego-\d+\.js$', k))  # (the flat art and the front, from their own workshops)
+def mais():
+    """The list of the other files of this people's pack written again in the one that is there (a new one came: nothing is packed anew)."""
+    from pacote import JS
+    f_ = os.path.join(JS, 'nobre-grego.js'); s = open(f_, encoding='utf-8').read(); novo = '"mais":' + json.dumps(irmaos(JS), separators=(',', ':')); s, n = re.subn(r'"mais":\[[^\]]*\]', lambda _: novo, s); assert n == 1, 'nobre-grego.js sem a lista'; open(f_, 'w', encoding='utf-8').write(s); print(novo)
 def pacote():
-    from pacote import Pacote
-    P = Pacote('grego'); P.mais = ['nobre-grego-2.js']
+    from pacote import Pacote, JS, _u8, _uri
+    from PIL import Image
+    P = Pacote('grego'); P.mais = irmaos(JS)
     for s in FEITO:
         if not os.path.exists(os.path.join(RASC, s + '.pkl')): print('sem', s); continue
         d = abre(s)
-        for n, x in d['tex'].items(): P.tex(n, *x['t'], heroi=n in SETS, q=x.get('q'))
+        for n, x in d['tex'].items():
+            a, r, o = leva(*x['t'], .45 if n in SETS else .3); q = Q.get(n, Q0); t = P.tex(n, a, r, o, heroi=n in SETS, q=q); t['o'] = _uri(Image.fromarray(_u8(o)), 'webp', q['o'])  # (its colour is halved already: WebP takes nothing more from it and weighs half)
         for n, x in d['modelos'].items(): x = x if isinstance(x, dict) else dict(lods=x); P.modelo(n, x.get('set', s), x['lods'], x.get('anc'))
     P.grava()
 
@@ -740,3 +756,4 @@ if __name__ == '__main__':
         if s in a: t0 = time.time(); FEITO[s](); print('%s: %.0f s' % (s, time.time() - t0))
         if s in a and 'ver' in a: ver(s)
     if 'pacote' in a: pacote()
+    if 'mais' in a: mais()
