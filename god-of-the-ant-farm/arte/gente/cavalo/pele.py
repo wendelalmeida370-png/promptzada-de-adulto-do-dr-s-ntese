@@ -27,8 +27,8 @@ def _vizinhos(f, n):
     f = np.asarray(f); a = f.ravel(); b = np.roll(f, -1, 1).ravel(); A = coo_matrix((np.ones(2 * len(a), F32), (np.r_[a, b], np.r_[b, a])), (n, n)).tocsr(); A.data[:] = 1; return diags((1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)).astype(F32)) @ A
 
 
-def pesos_pele(v, f, L, tau=.007, larga=.042, justa=.010):
-    """v: the skin at the bind. The masses near a point vote with the bones of the place on them that is nearest; then the votes are spread on the skin: far over the flesh, little over bone and tendon."""
+def pesos_pele(v, f, L, tau=.007, carnuda=.042, justa=.010, larga=.062):
+    """v: the skin at the bind. The masses near a point vote with the bones of the place on them that is nearest; then the votes are spread on the skin: far over the flesh (farther still inside the thigh and in the flank's fold, where the hide is loose), little over bone and tendon."""
     S = [m for m in L if m.sinal > 0 and m.tipo in (LOFT, OVO, CORDA)]; D = np.full((len(S), len(v)), 9., F32)
     for i, m in enumerate(S): D[i] = Campo([m]).mede(v)
     d0 = D.min(0); W = np.zeros((len(v), 72), F32)
@@ -44,7 +44,7 @@ def pesos_pele(v, f, L, tau=.007, larga=.042, justa=.010):
             a, b = m.P[k], m.P[k + 1]; u = np.clip((v[g] - a) @ (b - a) / max((b - a) @ (b - a), 1e-9), 0, 1); d = ((v[g] - a - u[:, None] * (b - a)) ** 2).sum(1); q = d < best; best[q] = d[q]; w[q] = T[k] * (1 - u[q, None]) + T[k + 1] * u[q, None]
         W[g] += e[g, None] * w
     W /= W.sum(1, keepdims=True); A = _vizinhos(f, len(v)); f = np.asarray(f); aresta = np.linalg.norm(v[f] - v[np.roll(f, -1, 1)], axis=2).mean(); carne = C.seco(L, C.ESQ.quadros({}), v)
-    perna = np.clip((v[:, 1] - .62) / .25, 0, 1); casco = np.clip((v[:, 1] - .075) / .05, .0, 1); cab = np.linalg.norm(v - np.array(C.H(.30, -.05)), axis=1) < .34; k = (justa ** 2 + (larga ** 2 - justa ** 2) * (carne * perna) ** 1.5) * casco; k = np.where(cab, justa ** 2, k); n = max(int(larga ** 2 / (.25 * aresta ** 2) + .5), 1); k = (.5 * np.sqrt(k / larga ** 2))[:, None].astype(F32)
+    perna = np.clip((v[:, 1] - .62) / .25, 0, 1); casco = np.clip((v[:, 1] - .075) / .05, .0, 1); cab = np.linalg.norm(v - np.array(C.H(.30, -.05)), axis=1) < .34; dentro = np.exp(-((v[:, 1] - 1.0) / .13) ** 2 - ((v[:, 2] + .50) / .15) ** 2) * np.clip((.125 - np.abs(v[:, 0])) / .05, 0, 1); flanco = np.exp(-((v[:, 1] - 1.0) / .11) ** 2 - ((v[:, 2] + .26) / .10) ** 2) * (np.abs(v[:, 0]) > .10); k = (justa ** 2 + (carnuda ** 2 + (larga ** 2 - carnuda ** 2) * np.maximum(dentro, flanco) - justa ** 2) * (carne * perna) ** 1.5) * casco; k = np.where(cab, justa ** 2, k); n = max(int(larga ** 2 / (.25 * aresta ** 2) + .5), 1); k = (.5 * np.sqrt(k / larga ** 2))[:, None].astype(F32)
     for _ in range(n): W += k * (A @ W - W)
     return W
 

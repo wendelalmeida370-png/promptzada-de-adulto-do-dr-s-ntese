@@ -238,7 +238,9 @@
     leva(s, I.lombar3, 0, 1.1, 0); const y = s.p[1], x = s.p[0]; const vy = zero ? 0 : (y - s.ant[1]) / dt, vx = zero ? 0 : (x - s.ant[2]) / dt, ay = zero ? 0 : lim((vy - s.ant[3]) / dt, -25, 25), ax = zero ? 0 : lim((vx - s.ant[4]) / dt, -12, 12); s.ant[1] = y; s.ant[2] = x; s.ant[3] = vy; s.ant[4] = vx;
     // (the belly is late, and it is drawn up when the back is bent and the legs come together)
     const ba = I.barriga * 3; lv[ba + 1] = lim(segue(s, 13, -ay * .0013 + s.curva * .11, 3.4, .34, dt), -.024, .044) - .004 * res; lv[ba] = lim(segue(s, 14, -ax * .0016, 2.6, .32, dt), -.02, .02); a[12] = lv[ba + 1] / .040; pendura(s, I.barriga);
-    for (const n of MOLES) { const k = I[n] * 3; lv[k + 1] = lim(segue(s, MOLES.indexOf(n) + 15, -ay * .00045, 6, .28, dt), -.010, .010); pendura(s, I[n]); }
+    for (const n of MOLES) { const k = I[n] * 3; lv[k + 1] = lim(segue(s, MOLES.indexOf(n) + 15, -ay * .0008, 5.5, .30, dt), -.015, .015); pendura(s, I[n]); }
+    // (the hide of the flank is drawn after the stifle, some thirty-five thousandths of a second late: the fold opens and closes as cloth does)
+    for (let l = 0; l < 2; l++) { const t = PERNAS[l].b[2] * 3, k = I[l ? 'flancoD' : 'flancoE'] * 3; leva(s, t / 3, CAB[t], CAB[t + 1], CAB[t + 2]); const y1 = s.p[1], z1 = s.p[2]; leva(s, I.lombar2, CAB[t], CAB[t + 1], CAB[t + 2]); lv[k + 1] = segue(s, 66 + l, (y1 - s.p[1]) * .26, 8.5, 1, dt); lv[k + 2] = segue(s, 68 + l, (z1 - s.p[2]) * .26, 8.5, 1, dt); }
     for (const n of QUIETOS) pendura(s, I[n]);
     // ears: each by itself; back a little at speed. lids. nostrils and the lips' end
     const vira1 = lim(desigual(T_ / 1.7, 51) * 2.6 - .6, -1, 1), vira2 = lim(desigual(T_ / 2.1, 52) * 2.6 - .4, -1, 1), sust = max(0, desigual(T_ / .22, 53) - .72) * 1.6 * (desigual(T_ / 2.6, 54) > .1 ? 1 : 0), tr = lim(v / 9, 0, 1), e1 = segue(s, 19, (vira1 > .35 ? 70 : 8 * vira1) * G + sust, 3.4, .6, dt), e2 = segue(s, 20, (vira2 > .55 ? -62 : 8 * vira2) * G, 3.4, .6, dt), q1 = segue(s, 21, -ay * .006, 5, .3, dt);
