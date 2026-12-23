@@ -5369,8 +5369,9 @@ float m3scale(float p) {
   }
   // (the wicks of a stand of the plan, in the world: the noble model's (Sala3D), the furniture's own (its model's anchor chama), or none told —
   // the flame at the middle of its top —; found once a reading of the lights: D-1303)
-  function bicosDe(o, s) {
-    if (s.bicos !== undefined) return s.bicos; s.bicos = null; if (s.kind !== 'lamparina' && s.kind !== 'vela') return null; const it = o.p.items.find(q => q.id === s.id); if (!it) return null;
+  B3.bicosDe = bicosDe; function bicosDe(o, s) {
+    const g = G.Movel3D ? G.Movel3D.gen() : 0; if (s.bicos !== undefined && s.daSala === o.sala && s.gen === g) return s.bicos; s.bicos = null; s.daSala = o.sala; s.gen = g; // (found again when the noble room comes in or a pack does: with the clock still — a menu, a photo — the reading lasts, L-2557)
+    if (s.kind !== 'lamparina' && s.kind !== 'vela') return null; const it = o.p.items.find(q => q.id === s.id); if (!it) return null;
     if (G.Sala3D && G.Sala3D.owns(o, it)) return (s.bicos = G.Sala3D.bicos ? G.Sala3D.bicos(o, it.id) : null);
     const MV = G.Movel3D, look = MV && MV.look(o.b); if (!look) return null; const L = TL(), l = o.p.levels.find(q => q.lv === it.lv) || { y: 0 }, c = Math.cos(it.ry || 0), t = Math.sin(it.ry || 0); const X = o.b.x * L + it.x, Y = o.out.at[1] + l.y + (it.y || 0) + FLOOR_UP, Z = o.b.y * L + it.z;
     const B = MV.anchors(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '').filter(a => a.k === 'chama').map(a => [X + a.x * c + a.z * t, Y + a.y, Z - a.x * t + a.z * c]); return (s.bicos = B.length ? B : null);
