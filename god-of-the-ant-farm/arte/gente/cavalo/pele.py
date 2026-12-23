@@ -183,7 +183,7 @@ def faz(pasta, h=.0034, tmp=None, pele=110000, pelo=90000, pagina=19400):
         q = cor(q); r = C.reduz(q, alvo, np.full(len(q['v']), .5)); t, = _passa(q, r['v'], r['n'], q['t']); from scipy.spatial import cKDTree; return dict(r, t=t, dono=q['dono'][cKDTree(q['v']).query(r['v'])[1]])
     a = junta(est, ol, [reduz_pelo(q, pelo // 2) for q in pe], W, reg, F, cham, O, 8); np.savez_compressed(os.path.join(pasta, 'cavalo-estudio.npz'), **a); fala('the studio\'s model: %d points, %d triangles' % (len(a['v']), len(a['f'])))
     # the page's
-    pag = C.alisa(C.reduz(fina, pagina, poupar), M, 6); w, f2, o2 = _passa(est, pag['v'], pag['n'], W, F, O); from scipy.spatial import cKDTree; r2 = reg[cKDTree(est['v']).query(pag['v'])[1]]; w /= w.sum(1, keepdims=True); ol2 = [_olho_simples(q) for q in ol]; pe2 = [cor(q) for q in C.pelos(c, M, m=5, n=9, q=3)]; fala('hair for a page: %s triangles' % [len(_tri(q['f'])) for q in pe2])
+    pag = C.alisa(C.reduz(fina, pagina, poupar), M, 6); w, f2, o2 = _passa(est, pag['v'], pag['n'], W, F, O); from scipy.spatial import cKDTree; r2 = reg[cKDTree(est['v']).query(pag['v'])[1]]; w /= w.sum(1, keepdims=True); ol2 = [_olho_simples(q) for q in ol]; pe2 = [cor(q) for q in C.pelos(c, M, m=5, so=9, q=3)]; fala('hair for a page: %s triangles' % [len(_tri(q['f'])) for q in pe2])
     sobra = 30000 - len(pag['f']) - sum(len(_tri(q['f'])) for q in ol2); tot = sum(len(_tri(q['f'])) for q in pe2); pe2 = [reduz_pelo(q, int(sobra * .98 * len(_tri(q['f'])) / tot)) for q in pe2] if tot > sobra else pe2
     b = junta(pag, ol2, pe2, w, r2, f2, cham, o2, 4); np.savez_compressed(os.path.join(pasta, 'cavalo-pagina.npz'), **b); escreve_pagina(pasta, b); fala('the page\'s model: %d points, %d triangles' % (len(b['v']), len(b['f'])))
 
