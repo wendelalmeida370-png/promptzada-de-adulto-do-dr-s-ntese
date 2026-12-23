@@ -3593,5 +3593,17 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
 // 849. "nada depois de um comentário" nos arquivos do mapa: um laço, um if ou uma volta depois de «// (…)» na mesma linha é um código que ninguém vê sumir (as estradas do reino: L-2640)
 { for (const f of files.filter(q => /^mapa/.test(q))) (src[f] || []).forEach((l, k) => { const i = l.search(/(^|[ ;{}])\/\/ /); if (i >= 0 && l.slice(0, i).trim() && /\b(for|while) \((let|const) |\b(const|let) [\w{\[][^=]{0,60} = .*;\s*$|\bif \(.*\) .*;\s*$|\breturn [^.]*;\s*$/.test(l.slice(i))) fails.push(`nada depois de um comentário: ${f}:${k + 1} (regra 849): ${l.slice(i).trim().slice(0, 100)}`); }); }
 
+// 900. "a passada do andar sai do chão" (D-1460, L-2860): o andar é a tabela resolvida do anim-gait.js (walkTable: o pé, a altura da bacia, os dois ossos), nunca uma
+// curva esticada — quem quer outro passo muda o passo (a cadência, a largura: as opções do G.Gait.pose) —, e o quadro das pessoas, que limita as tabelas feitas por quadro
+// (Gait.quota), solta o limite no fim
+{ const g = (src['anim-gait.js'] || []).join('\n'), p = (src['people3d.js'] || []).join('\n'); if (g && (!/function walkTable\(/.test(g) || !/W = w < 1 \? walkOf\(n, kw\) : null/.test(g))) fails.push('a passada do andar sai do chão: o G.Gait.pose não lê o andar da tabela resolvida (anim-gait.js walkOf; regra 900)');
+  if (/G\.Gait\.quota = \d/.test(p) !== /G\.Gait\.quota = Infinity/.test(p)) fails.push('a passada do andar sai do chão: o people3d.js limita as tabelas do quadro e não solta o limite no fim (Gait.quota; regra 900)');
+  { const b = (src['anim-body.js'] || []).join('\n'); if (b && (!/a\.vs = Math\.min\(tv, a\.t < 0\.25 \? Ga\.TOP : Ga\.START\)/.test(b) || !/Math\.min\(Ga\.TOP,/.test(b))) fails.push('a passada do andar sai do chão: a passada parte sem teto da velocidade do quadro (anim-body.js drive: Ga.START, Ga.TOP; regra 900, L-2863)'); }
+  for (const f of files) if (!['anim-gait.js', 'people3d.js'].includes(f)) (src[f] || []).forEach((l, k) => { if (/\bGait\.(quota|walkTable)\b/.test(semC(l))) fails.push(`a passada do andar sai do chão: ${f}:${k + 1} mexe nas tabelas do andar (regra 900)`); }); }
+// 920. "a ordem das patas é uma só" (D-1480, L-2884): o andar de um bicho — a ordem das patas, a passada, o tempo no chão — é o que o FA.gaitInto dá (fauna-anim.js), a fase
+// do quadro e a pose pelo mesmo; ninguém escolhe um andar nem mede uma passada por conta própria
+{ for (const f of files) if (f !== 'fauna-anim.js') (src[f] || []).forEach((l, k) => { if (/\b(FA|FaunaAnim)\.(gaitOf|strideOf)\(/.test(semC(l))) fails.push(`a ordem das patas é uma só: ${f}:${k + 1} pede o andar ou a passada fora do FA.gaitInto (regra 920): ${l.trim().slice(0, 100)}`); });
+  const p = (src['people3d.js'] || []).join('\n'); if (p && (!/FA\.gaitInto\(s\.stp/.test(p) || !/st\.gt = gt;/.test(p))) fails.push('a ordem das patas é uma só: o people3d.js não dá à pose o andar da fase (st.gt; regra 920)'); }
+
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);

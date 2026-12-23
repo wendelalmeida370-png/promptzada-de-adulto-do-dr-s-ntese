@@ -29,6 +29,7 @@
   FA.B = B;
   const TAU = Math.PI * 2;
   const sstep = u => u * u * (3 - 2 * u);
+  const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 
   // ------------------------------ the pose ------------------------------
   let THREE = null; const R = []; let Mb = null, Eu = null, Tm = null, Vs = null, I4 = null;
@@ -50,33 +51,72 @@
   // (the bone frames of a pose in the beast's own frame, the frame of the form — for the gesture's layers, js/fauna-gesto3d.js:
   // where the mouth is now, how low the skin goes)
   function chainI(J) { return chain(I4, J); }
-  // gaits:the offset of each leg in the stride (left fore, right fore, left hind, right hind), how long a foot stays down,
-  // how far the body goes in one stride (× the leg's length), how far a leg folds as it swings, how high the foot is lifted
+  // gaits: the offset of each leg in the stride (left fore, right fore, left hind, right hind — a foot lands at one less its own —),
+  // how far a leg folds as it swings, how high the foot is lifted (× the leg's length).
+  // (L-2884: the walk was a monkey's, each hind foot followed by the fore foot of the other side; a horse, an ox, a dog, a cat, an
+  // elephant walks hind left, fore left, hind right, fore right. The gallop: hind, hind, fore, fore, and all four in the air,
+  // gathered under it; the bound of a cat and a dog has them in the air stretched out as well, between the hind feet and the fore)
   const GAITS = {
-    walk: { off: [0.25, 0.75, 0.0, 0.5], duty: 0.62, stride: 1.25, fold: 0.8, lift: 0.1 },
-    trot: { off: [0.0, 0.5, 0.5, 0.0], duty: 0.46, stride: 1.9, fold: 1.0, lift: 0.15 },
-    gallop: { off: [0.55, 0.45, 0.0, 0.1], duty: 0.34, stride: 3.0, fold: 1.25, lift: 0.2 },
-    hop: { off: [0.5, 0.55, 0.0, 0.04], duty: 0.36, stride: 2.6, fold: 1.1, lift: 0.18 },
+    walk: { off: [0.78, 0.28, 0.0, 0.5], fold: 0.8, lift: 0.1 },
+    trot: { off: [0.0, 0.5, 0.5, 0.0], fold: 1.0, lift: 0.15 },
+    pace: { off: [0.0, 0.5, 0.0, 0.5], fold: 0.9, lift: 0.12 },
+    gallop: { off: [0.68, 0.56, 0.0, 0.9], fold: 1.25, lift: 0.2 },
+    bound: { off: [0.46, 0.56, 0.0, 0.9], fold: 1.25, lift: 0.2 },
+    hop: { off: [0.5, 0.55, 0.0, 0.04], fold: 1.1, lift: 0.18 },
   };
-  FA.gaitOf = (v, legLen, pillar, hop) => hop ? 'hop' : FA.gaitOf0(v, legLen, pillar);
-  FA.gaitOf0 = (v, legLen, pillar) => { const fr = v / Math.sqrt(9.8 * Math.max(0.05, legLen)); return fr < 0.42 || (pillar && fr < 1.6) ? 'walk' : fr < 1.25 || pillar ? 'trot' : 'gallop'; };
-  FA.strideOf = (gait, legLen) => GAITS[gait].stride * Math.max(0.05, legLen);
+  // (what a kind does its own way: lag, how long after a hind foot the fore foot of its side comes down in the walk, 0.22 of the
+  // stride; mid, top: its gaits past the walk — a camel paces, a giraffe goes from the walk to the gallop, an elephant only ever
+  // walks, faster —; the monkey keeps its own walk)
+  const WAY = { camel: { lag: 0.1, mid: 'pace' }, giraffe: { lag: 0.1, mid: 'gallop' }, elephant: { lag: 0.25, mid: 'walk', top: 'walk' }, hippo: { top: 'trot' }, monkey: { lag: 0.75 }, sloth: { lag: 0.75, mid: 'walk', top: 'walk' } }, NOWAY = {};
+  // the gait of a speed (v, in the beast's own measure), by its leg's length — was: the one it is in, kept a little past its bounds
+  FA.gaitOf = (v, legLen, meta, kind, was) => {
+    if (meta.hop) return 'hop'; const W = WAY[kind] || NOWAY, fr = v / Math.sqrt(9.8 * Math.max(0.05, legLen)), run = W.top || (meta.flex ? 'bound' : 'gallop'), mid = W.mid || 'trot';
+    if (fr < (was === 'walk' ? 0.54 : 0.48)) return 'walk'; return fr < (was === run ? 0.94 : 1.02) ? mid : run;
+  };
+  // the stride's length: longer with speed, as beasts of every size take it (R. McN. Alexander: 2.4 legs × F^0.34) — it was one length a
+  // gait, and the small ones ran like wind-up toys, seven strides a second
+  FA.strideOf = (gait, legLen, v) => { const l = Math.max(0.05, legLen); return clamp(2.4 * Math.pow(v / Math.sqrt(9.8 * l), 0.68), 0.45, gait === 'walk' ? 2.1 : 4.4) * l; };
+  // (how long a foot stays down, of the stride: less, the longer the stride)
+  const dutyOf = (gait, len) => gait === 'walk' ? clamp(0.8 - 0.13 * len, 0.52, 0.71) : gait === 'trot' || gait === 'pace' ? clamp(0.62 - 0.085 * len, 0.38, 0.5) : clamp(0.95 / len, 0.21, 0.38);
+  // the gait a beast is in now, into o (its own, kept from frame to frame: one gait eases into the next, no foot jumps from where one has
+  // it to where the other does, L-2885): the offsets, how long the feet stay down, the fold, the lift, and S, the stride's length
+  FA.gaitInto = function (o, kind, meta, v, legLen, dt) {
+    const name = FA.gaitOf(v, legLen, meta, kind, o.name), g = GAITS[name], lag = name === 'walk' ? (WAY[kind] || NOWAY).lag : undefined, S = o.S = FA.strideOf(name, legLen, v), duty = dutyOf(name, S / Math.max(0.05, legLen));
+    if (!o.off) { o.off = new Float32Array(4); dt = 0; } const k = dt ? 1 - Math.exp(-6 * dt) : 1; if (!dt) { o.duty = duty; o.fold = g.fold; o.lift = g.lift; o.run = 0; }
+    for (let i = 0; i < 4; i++) { const w = lag === undefined ? g.off[i] : i === 0 ? 1 - lag : i === 1 ? (1.5 - lag) % 1 : g.off[i]; let d = w - o.off[i]; d -= Math.round(d); o.off[i] = dt ? (o.off[i] + d * k + 1) % 1 : w; }
+    o.duty += (duty - o.duty) * k; o.fold += (g.fold - o.fold) * k; o.lift += (g.lift - o.lift) * k; o.run += ((name === 'gallop' || name === 'bound' ? 1 : 0) - o.run) * k; o.name = name; return o;
+  };
+  // (the young's own leg: longer below the elbow and the stifle, the hoofed most)
+  const hoofedOf = m => (m.foot ? /hoof|cloven|pad/.test(m.foot) : !m.dig && !m.pillar);
+  FA.youngLeg = (meta, yg) => 1 + yg * (hoofedOf(meta) ? 0.2 : 0.05);
+  // the body as its feet push it: each foot that is down bears it with half a wave of force, its share of the weight — the fore feet's
+  // more —; what they push past the weight, summed twice over the stride (T, its time), is how high the body is, and in the air it falls
+  // as a stone does. RD: the height, and the nose's rise (the fore feet's push against the hind's)
+  const RD = [0, 0];
+  function ride(o, ph, T, legLen, L) {
+    let d = o.duty, y = 0, q = 0; if (Math.abs(d * 2 - 1) < 0.01) d += 0.006; else if (Math.abs(d * 4 - 1) < 0.01) d += 0.003; else if (Math.abs(d * 6 - 1) < 0.01) d += 0.002; const A2 = (Math.PI / d) ** 2;
+    for (let n = 1; n < 4; n++) { const w = TAU * n, K = A2 / (A2 - w * w) / (w * w); for (let k = 0; k < 4; k++) { const u = ph + o.off[k], c = K * (Math.cos(w * u) + Math.cos(w * (u - d))); y += (k < 2 ? 0.3 : 0.2) * c; q += k < 2 ? c : -c; } }
+    const g = 9.8 * T * T; RD[0] = clamp(-g * y, -0.09 * legLen, 0.09 * legLen); RD[1] = clamp(-g * q * 0.12 / L, -0.1, 0.1); return RD;
+  }
   // ------------------------------ the legs: set by where the foot goes ------------------------------
   // (in the beast's side plane a point is (z forward, y up); a pitch t turns it as the bones turn — + takes forward to down)
   const rz = (z, y, t) => y * Math.sin(t) + z * Math.cos(t), ry = (z, y, t) => y * Math.cos(t) - z * Math.sin(t);
-  const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
   const LEGS = ['flL', 'flR', 'hlL', 'hlR'];
   // where the top of a leg is now (P0w), and how far its parent has turned — the hind legs hang from the root, the fore from
   // the chest
-  const P0w = [0, 0];
+  // (TW: how the hips and the shoulders are turned — yaw, roll — by the stride: the top of a leg goes with them, the leg under it still
+  // stands straight on its foot — see plumb)
+  const P0w = [0, 0], TW = new Float32Array(4);
   function legTop(J, L) {
     const i0 = B[L + '0'] * 3, C0 = E[0];
     let z = J[2] + OFF[2], y = J[1] + OFF[1];
-    if (L[0] === 'h') { const dz = J[i0 + 2] - J[2], dy = J[i0 + 1] - J[1]; P0w[0] = z + rz(dz, dy, C0); P0w[1] = y + ry(dz, dy, C0); return C0; }
+    if (L[0] === 'h') { const dz = J[i0 + 2] - J[2], dy = J[i0 + 1] - J[1]; P0w[0] = z + rz(dz, dy, C0) - J[i0] * TW[0]; P0w[1] = y + ry(dz, dy, C0) + J[i0] * TW[1]; return C0; }
     const sp = B.spine * 3, ch = B.chest * 3; let dz = J[sp + 2] - J[2], dy = J[sp + 1] - J[1]; z += rz(dz, dy, C0); y += ry(dz, dy, C0);
     const C1 = C0 + E[sp]; dz = J[ch + 2] - J[sp + 2]; dy = J[ch + 1] - J[sp + 1]; z += rz(dz, dy, C1); y += ry(dz, dy, C1);
-    const C2 = C1 + E[ch]; dz = J[i0 + 2] - J[ch + 2]; dy = J[i0 + 1] - J[ch + 1]; P0w[0] = z + rz(dz, dy, C2); P0w[1] = y + ry(dz, dy, C2); return C2;
+    const C2 = C1 + E[ch]; dz = J[i0 + 2] - J[ch + 2]; dy = J[i0 + 1] - J[ch + 1]; P0w[0] = z + rz(dz, dy, C2) - J[i0] * TW[2]; P0w[1] = y + ry(dz, dy, C2) + J[i0] * TW[3]; return C2;
   }
+  // (the leg turned back by as much as its hips or its shoulders are, and by what they have shifted it to the side: x, at the chest)
+  function plumb(J, L, x) { const b = B[L + '0'] * 3, h = L[0] === 'h' ? 0 : 2; E[b + 1] = -TW[h]; E[b + 2] = -TW[h + 1] - x / J[b + 1]; }
   // a leg brought to its target: the joint of its foot (the fetlock, the ankle) to (Tz, Ty) by the upper two bones, the lower
   // joint (the knee, the hock) bent by kap, the foot lying at the turn ft (0: flat, as it stands); s the size of the leg below the
   // elbow or the stifle (the young's). Returns whether the foot reached.
@@ -160,19 +200,20 @@
     return plant ? legToP(J0, L, Cp, Tz, Ty, ft, s) : legTo(J0, L, Cp, Tz, Ty, kap, ft, s);
   }
   let J0 = null; // (the joints of the form being posed, for put)
+  const GTS = { name: '' }, GT0 = () => { GTS.name = ''; return GTS; }; // (the gait of a pose asked alone, with none of its own)
   FA.quad = function (three, m, form, sp, st) {
     if (!THREE) start(three);
-    const J = form.J; E.fill(0); OFF.fill(0); SC.fill(1); J0 = J;
+    const J = form.J; E.fill(0); OFF.fill(0); SC.fill(1); TW.fill(0); J0 = J;
     const legF = J[B.flL0 * 3 + 1], legH = J[B.hlL0 * 3 + 1], LL = (legF + legH) * 0.5;
     const pillar = !!form.meta.pillar, dig = !!form.meta.dig;
     // (the gesture: its layers read now — js/fauna-gesto3d.js; a body down on the ground does not walk)
     const GX = st.gx && FA.Gest ? FA.Gest : null; const vv = GX ? st.v * GX.begin('quad', form, sp, st, LL) : st.v;
-    const gait = vv < 0.04 ? null : form.meta.hop ? 'hop' : FA.gaitOf(vv, LL, pillar); const G0 = gait ? GAITS[gait] : null;
-    const go = gait ? Math.min(1, vv / 0.25) : 0; // (from standing into the stride: the legs begin to swing)
+    const G0 = vv < 0.04 ? null : st.gt || FA.gaitInto(GT0(), st.kind, form.meta, vv, LL, 0), gait = G0 ? G0.name : null;
+    const go = gait ? Math.min(1, vv / (0.055 * Math.sqrt(9.8 * LL))) : 0; // (from standing into the stride: the legs begin to swing — by the beast's own pace: a sloth's creep is a walk)
     const ph = st.ph, t = st.t, id = st.id || 0;
     // the young: the head bigger, the legs longer below the elbow and the stifle (the hoofed most: a foal is all legs), the body
     // raised by as much
-    const yg = st.young || 0, hoofed = form.meta.foot ? /hoof|cloven|pad/.test(form.meta.foot) : !dig && !pillar;
+    const yg = st.young || 0, hoofed = hoofedOf(form.meta);
     const sL = 1 + yg * (hoofed ? 0.24 : 0.06);
     if (yg) { SC[B.head] = 1 + yg * (hoofed ? 0.26 : 0.34); SC[B.trunk0] = (1 - yg * 0.3) / SC[B.head]; for (const L of LEGS) SC[B[L + '1']] = sL; OFF[1] += (sL - 1) * (J[B.flL1 * 3 + 1] + J[B.hlL1 * 3 + 1]) * 0.5; } // (a calf's trunk is short)
     const lg = legsOf(form), fy = st.fy || null; // (fy: the ground under each foot, over or under the frame's plane)
@@ -180,21 +221,29 @@
     if (GX) GX.body(J, form, st, LL, sL, fy); // (the body as the gesture holds it: lowered, lying, reared, rolled — before the legs, which reach from it)
     else { E[B.spine * 3] += Math.sin(t * 1.7 + id) * 0.008; E[B.chest * 3] -= Math.sin(t * 1.7 + id) * 0.006; } // (the breath)
     if (G0) {
-      // (the body: a little rise and fall twice a stride in the walk and the trot, lower as the legs reach further; in the
-      // gallop it rocks, nose up and down, and a cat's back bends and stretches)
-      const S = FA.strideOf(gait, LL) * go, half = S * G0.duty * 0.5;
+      // (the body: lower as the legs reach further; carried by its feet, up and down and the nose with it — see ride —; a cat's and a
+      // dog's back bends as the hind legs come under and stretches as they push; in the walk the hips and the shoulders turn with
+      // their own feet, and drop on the side of the leg in the air)
+      const S = G0.S * go, half = S * G0.duty * 0.5;
       OFF[1] -= 0.45 * (LL - Math.sqrt(Math.max(LL * LL - half * half, LL * LL * 0.3)));
+      const run = G0.run; let side = 0;
       if (gait === 'hop') { // (the body flies between the feet: after the hind feet push off, and after the forefeet leave — down while they are on the ground)
         const fl = (a, b, h) => { let q = ph - a; q -= Math.floor(q); const w = b - a; return q < w ? Math.sin(Math.PI * q / w) * h : 0; };
         OFF[1] += (fl(0.34, 0.52, 0.3) + fl(0.84, 1.02, 0.14)) * LL * go; E[B.root * 3] += (Math.sin(ph * TAU + 2.2) * 0.16) * go;
       }
-      else if (gait === 'gallop') { E[B.root * 3] += Math.sin(ph * TAU + 1.0) * 0.07; OFF[1] += Math.sin(ph * TAU) * LL * 0.05; if (form.meta.flex) { E[B.spine * 3] += Math.sin(ph * TAU) * 0.12; E[B.chest * 3] -= Math.sin(ph * TAU) * 0.1; } }
-      else OFF[1] -= Math.abs(Math.sin(ph * TAU * 2)) * LL * (gait === 'trot' ? 0.03 : 0.012) * go;
+      else {
+        ride(G0, ph, Math.min(G0.S / Math.max(vv, 0.05), 0.5 * Math.sqrt(LL) * (gait === 'walk' ? 2 : 1.2 - 0.2 * run)), LL, form.meta.L); OFF[1] += Math.max(RD[0], -0.15 * J[B.flL1 * 3 + 1]) * go; const nose = RD[1] * go; let bow = -nose;
+        E[B.root * 3] -= nose;
+        if (run > 0.01 && form.meta.flex) { const b = Math.cos((ph - 0.9) * TAU) * run * go; E[B.root * 3] -= b * 0.07; E[B.spine * 3] += b * 0.17; E[B.chest * 3] -= b * 0.05; bow += b * 0.05; }
+        const wk = (1 - run) * go * (gait === 'walk' ? 1 : 0.35), c = B.chest * 3, lag = 1 - G0.off[0], hy = -Math.cos(ph * TAU) * 0.055 * wk, hr = Math.cos((ph - 0.32) * TAU) * 0.045 * wk, cy = -Math.cos((ph - lag) * TAU) * 0.05 * wk, cr = Math.cos((ph - lag - 0.32) * TAU) * 0.035 * wk;
+        E[1] += hy; E[2] += hr; E[B.spine * 3 + 1] -= hy; E[c + 1] += cy; E[c + 2] += cr - hr; TW[0] = hy; TW[1] = hr; TW[2] = cy; TW[3] = cr; side = (J[B.spine * 3 + 2] - J[2]) * hy; E[B.neck0 * 3 + 1] -= cy * 0.8; E[B.neck0 * 3 + 2] -= cr * 0.8; // (the head looks straight on)
+        E[B.neck0 * 3] -= bow * 0.55; E[B.head * 3] -= bow * 0.25;
+      }
       // each leg: a foot that is down stays where it was set while the body goes over it (rolling up on its toe at the end);
       // a foot that swings is lifted, the knee and the hock folding, and brought forward to where it will be set
       const fk = G0.fold * go;
       for (let k = 0; k < 4; k++) {
-        const L = LEGS[k], front = k < 2, g = lg[k]; let f = ph + G0.off[k]; f -= Math.floor(f);
+        const L = LEGS[k], front = k < 2, g = lg[k]; let f = ph + G0.off[k]; f -= Math.floor(f); plumb(J, L, front ? side : 0);
         const Cp = legTop(J, L), y3 = g.y3 * sL + (fy ? fy[k] : 0), rf = g.rf * sL;
         if (f < G0.duty) { const u = f / G0.duty; const q = downAt(J, L, g.z + half * (1 - 2 * u), y3, rf, sL);
           // (lame, a.wnd.l: the hurt leg barely set down, the weight off it — the head jerks up as it lands)
@@ -222,8 +271,8 @@
           }
         }
       }
-      // (the head nods with the steps: twice a stride in the walk, with the forelegs in the gallop)
-      const nod = gait === 'gallop' ? Math.sin(ph * TAU + 0.6) * 0.14 : Math.sin(ph * TAU * 2 + 0.4) * (gait === 'walk' ? 0.06 : 0.03);
+      // (the head nods with the steps: down as each fore foot comes to the ground in the walk; in the gallop once, over the fore feet)
+      const nod = gait === 'hop' ? Math.sin(ph * TAU * 2 + 0.4) * 0.03 : Math.cos((ph - 0.52) * TAU) * 0.1 * run + Math.cos((ph + G0.off[0]) * TAU * 2) * (gait === 'walk' ? 0.055 : 0.012) * (1 - run);
       E[B.neck0 * 3] += nod * go; E[B.head * 3] -= nod * 0.5 * go;
     } else {
       // standing: the weight shifts now and then from foot to foot — the body sways over the feet, which stay where they are

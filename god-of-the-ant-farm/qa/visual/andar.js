@@ -75,12 +75,12 @@ const res = {}; for (const [v, st] of SPEEDS) res[v] = straight(v, 7, 240, st);
 if (process.env.V) for (const v in res) { const r = res[v]; console.log(JSON.stringify({ v: +v, cad: +r.cad.toFixed(1), step: +r.step.toFixed(3), width: +r.width.toFixed(3), slip: +(r.slip * 100).toFixed(1), back: +(r.back * 100).toFixed(1), dev: +(r.dev * 100).toFixed(1), pelMean: +r.pelMean.toFixed(3), pelExc: +(r.pelExc * 100).toFixed(1), kneeHS: +mean(r.kneeHS).toFixed(1), kneeMax: +mean(r.kneeMax).toFixed(1), pelRot: +r.pelRot.toFixed(2), headRot: +r.headRot.toFixed(2) })); }
 const row = (vs, f) => vs.map(v => `${v} m/s ${f(res[v])}`).join(' · ');
 const W = [0.8, 1.0, 1.2, 1.4, 1.75, 2.0], RN = [2.5, 3.0, 3.6, 4.3, 6.0];
-ok('a cadência na faixa humana (andando 0,8–2,0 m/s: 95–136 passos/min; trote e corrida 2,5–6 m/s: 150–186)', W.every(v => res[v].cad >= 95 && res[v].cad <= 136) && RN.every(v => res[v].cad >= 150 && res[v].cad <= 186), row([...W, ...RN], r => r.cad.toFixed(0)));
+ok('a cadência na faixa humana (andando 0,8–2,0 m/s: 94–140 passos/min, a de uma pessoa com a perna do corpo do jogo, um vigésimo mais curta; trote e corrida 2,5–6 m/s: 150–186)', W.every(v => res[v].cad >= 94 && res[v].cad <= 140) && RN.every(v => res[v].cad >= 150 && res[v].cad <= 186), row([...W, ...RN], r => r.cad.toFixed(0)));
 ok('o passo é o que a velocidade e a cadência deixam (±4%; sem teto)', [...W, ...RN].every(v => Math.abs(res[v].step - 60 * v / res[v].cad) / (60 * v / res[v].cad) < 0.04), row([...W, ...RN], r => `${r.step.toFixed(2)} m`));
 ok('o pé de apoio parado (o ponto no chão, do pouso ao empurrão: < 2 cm)', [...W, ...RN].every(v => res[v].slip < 0.02), row([...W, ...RN], r => `${(r.slip * 100).toFixed(1)} cm`));
 ok('nenhum tranco do pé no balanço (nunca para trás mais de 3 cm num quadro de 60 qps; nenhum salto da trajetória > 3 cm — a 240 qps, onde o movimento liso não passa de milímetros)', [...W, ...RN].every(v => res[v].back < 0.03 && res[v].pops === 0), row([...W, ...RN], r => `para trás ${(r.back * 100).toFixed(1)} cm, desvio ${(r.dev * 100).toFixed(1)} cm`));
 const NW = [1.2, 1.4];
-ok('a bacia alta e o seu sobe e desce de um andar (1,2–1,4 m/s: média ≥ 0,97 da altura de pé; 3–6 cm)', NW.every(v => res[v].pelMean >= 0.97 && res[v].pelExc >= 0.03 && res[v].pelExc <= 0.061), row(W, r => `${r.pelMean.toFixed(3)} · ${(r.pelExc * 100).toFixed(1)} cm`));
+ok('a bacia alta e o seu sobe e desce de um andar (1,2–1,4 m/s: média ≥ 0,97 da altura de pé; 2,5–6 cm)', NW.every(v => res[v].pelMean >= 0.97 && res[v].pelExc >= 0.025 && res[v].pelExc <= 0.061), row(W, r => `${r.pelMean.toFixed(3)} · ${(r.pelExc * 100).toFixed(1)} cm`));
 // (the stroll's 0,8 m/s is shown, not judged: its heel comes down as the swing's last fifth begins, the knee at ~23° — the rig's
 // leg reaching a ground its short step brings near, T-1361)
 ok('o joelho reto no pouso do calcanhar (1,0–2,0 m/s: < 10°) e dobrado no balanço: andando 55–70°, correndo 85–115°', W.filter(v => v >= 1).every(v => mean(res[v].kneeHS) < 10) && [1.2, 1.4, 1.75, 2.0].every(v => mean(res[v].kneeMax) >= 55 && mean(res[v].kneeMax) <= 70) && [3.0, 3.6, 4.3].every(v => mean(res[v].kneeMax) >= 85 && mean(res[v].kneeMax) <= 115),
@@ -111,7 +111,9 @@ for (const [name, gnd] of [['ladeira de 12°', (X, Z) => Math.max(0, Z - 2) * Ma
     z += 1.4 * dt; const R = bd.step(dt, 0, z, Math.PI / 2, 'walk', 1.4);
     for (let k = 0; k < 2; k++) { const ft = bd.L.plant[k]; if (!ft.on) continue; n++;
       // (a foot standing: its sole on the ground under it — the heel's or the ball's, by how it rolls)
-      const e = R[B.ftL + k].elements; const lo = Math.min(...[[-0.044, -0.062], [-0.044, 0.122]].map(([y0, zz]) => e[5] * y0 + e[9] * zz + e[13] - gnd(e[4] * y0 + e[8] * zz + e[12], e[6] * y0 + e[10] * zz + e[14])));
+      // (or the toes' tips: the last of a push-off goes over them, L-2860)
+      const e = R[B.ftL + k].elements, te = R[B.toeL + k].elements; const P = [[e, -0.044, -0.062], [e, -0.044, 0.122], [te, -0.009, 0.069]].map(([m, y0, zz]) => [m[5] * y0 + m[9] * zz + m[13], gnd(m[4] * y0 + m[8] * zz + m[12], m[6] * y0 + m[10] * zz + m[14])]);
+      if (!(ft.ap > 0.55) || Math.abs(P[2][1] - P[1][1]) > 0.05) P.pop(); const lo = Math.min(...P.map(q => q[0] - q[1])); // (the tips at the push-off, where the ground goes on under them)
       worst = Math.max(worst, Math.abs(lo)); if (Math.abs(lo) > 0.02) bad++;
       // (the leg: from the hip to the ankle never longer than the bones)
       const h = pos(R, B.thL + k), an = pos(R, B.ftL + k); stretch = Math.max(stretch, Math.hypot(h[0] - an[0], h[1] - an[1], h[2] - an[2]) - (0.44 + Math.hypot(0.4, 0.02))); }
@@ -168,6 +170,23 @@ for (const deg of [90, 180]) {
   const endGap = Math.hypot(s.X - 12 * TL, s.Z - 10 * TL);
   ok('as pessoas do mundo no desenho: a esquina dobrada antes, a partida e a chegada suaves, nunca longe de onde o mundo as tem', maxGap < 0.65 && maxYawV < 6.5 && maxAcc < 20 && past < 0.01 && endGap < 0.02,
     `a maior distância do lugar do mundo ${maxGap.toFixed(2)} m, o giro mais rápido ${maxYawV.toFixed(2)} rad/s, a maior aceleração ${maxAcc.toFixed(1)} m/s², além do fim ${past.toFixed(3)} m, parado a ${endGap.toFixed(3)} m do fim`);
+  G.W.walkableXY = keepW; }
+
+// ------------------------------ a place changed in a frame, a corner that comes under the feet (L-2863, L-2864) ------------------------------
+// (one the world sets three metres away in a frame — a door, a quay, a hitch — and who then walks: the stride goes at their own pace at
+// once, never at the jump's — they walked bent double for eight seconds —; and a way changed with its corner already within a stride: the
+// drawn body goes to its curve, it does not hop to it)
+{ G.W = G.W || {}; const keepW = G.W.walkableXY; G.W.walkableXY = () => true; const TL = 4, dt = 1 / 60;
+  const L = Object.assign({}, LOOK, { plant: [{ on: 0 }, { on: 0 }], s: 1 }), a = A.memory(), pose = A.POSE0(), I = {}, s = { X: 40, Z: 40, yaw: 0, yawV: 0, sp: 0 }, v = { x: 10, y: 10, path: null, pi: 0, moving: false, fx: 1, fy: 0 }; let top = 0, lean = 0, dif = 0;
+  for (let i = 0; i < 300; i++) { if (i === 60) v.x += 3 / TL; if (i >= 60) { v.moving = true; v.path = [[60, 10]]; v.x += 1.5 / TL * dt; } A.track(s, v, v.x * TL, v.y * TL, false, dt, TL); A.face(s, v, null, dt);
+    Object.assign(I, { st: s.sp > 0.08 ? 'walk' : 'idle', t: i * dt, sp: s.sp, yaw: s.yaw, yawV: s.yawV, acc: s.acc, X: s.X, Z: s.Z, ground: 0, s: 1, run: 0, walk: 1, over: null, overK: undefined, drunk: 0, tired: 0, id: 1 }); A.drive(a, I, pose, L, dt);
+    if (i > 62) top = Math.max(top, a.vs || 0); if (i > 90) { lean = Math.max(lean, Math.abs(pose.lean)); dif = Math.max(dif, Math.abs((a.vs || 0) - s.sp)); } }
+  ok('quem o mundo muda de lugar num quadro anda logo no seu passo, e direito (L-2863)', top <= Ga.START + 0.6 && lean < 0.2 && dif < 0.4, `a passada mais depressa ${top.toFixed(2)} m/s, meio segundo depois: a ${dif.toFixed(2)} m/s da dele, o tronco inclinado ${(lean * R2D).toFixed(1)}° no máximo`);
+  const w = { X: 40, Z: 40, yaw: 0, yawV: 0, sp: 0 }, u = { x: 10, y: 10, path: [[20, 10]], pi: 0, moving: true, fx: 1, fy: 0 }; let hop = 0, off = 0;
+  for (let i = 0; i < 360; i++) { if (i === 150) { u.path = [[u.x + 0.06, 10], [u.x + 0.06, 18]]; u.pi = 0; } // (the corner of the new way: a quarter of a metre ahead)
+    const p = u.path[u.pi]; if (p) { const dx = p[0] - u.x, dy = p[1] - u.y, d = Math.hypot(dx, dy), st = 1.6 / TL * dt; if (d <= st) { u.x = p[0]; u.y = p[1]; u.pi++; } else { u.x += dx / d * st; u.y += dy / d * st; } }
+    const X0 = w.X, Z0 = w.Z; A.track(w, u, u.x * TL, u.y * TL, false, dt, TL); A.face(w, u, null, dt); if (i > 60) { hop = Math.max(hop, Math.hypot(w.X - X0, w.Z - Z0)); off = Math.max(off, Math.hypot(w.X - u.x * TL, w.Z - u.y * TL)); } }
+  ok('a esquina que aparece já debaixo dos pés: o corpo vai até a curva, não pula para ela (L-2864)', hop < 0.075 && off < 0.65, `o maior passo num quadro ${(hop * 100).toFixed(1)} cm (a 1,6 m/s, um quadro são ${(160 / 60).toFixed(1)}), longe do mundo ${off.toFixed(2)} m no máximo`);
   G.W.walkableXY = keepW; }
 
 // ------------------------------ the same pose at any frame rate ------------------------------

@@ -141,7 +141,7 @@
       a.rw += ((goal ? 1 : 0) - a.rw) * (1 - Math.exp(-dt / 0.12)); if (Math.abs(a.rw - (goal ? 1 : 0)) < 1e-3) a.rw = goal ? 1 : 0;
       // (the speed the stride is made for: the body's, eased — a speed that jumps (a road's edge, a sprint let go) is a stride that
       // grows or shortens over a step, never in a frame)
-      const tv = a.stop > 0 ? Math.max(0.25, a.lastSp * Math.exp(-a.stop * 6)) : sp; if (was !== 'move') a.vs = tv;
+      const tv = Math.min(Ga.TOP, a.stop > 0 ? Math.max(0.25, a.lastSp * Math.exp(-a.stop * 6)) : sp); if (was !== 'move') a.vs = Math.min(tv, a.t < 0.25 ? Ga.TOP : Ga.START); // (one first drawn already going: at their own speed)
       a.vs = clamp(tv, (a.vs || 0) - 7 * dt, (a.vs || 0) + 6 * dt); const v = a.vs; a.sp = v; if (!a.stop) a.lastSp = sp;
       if (was !== 'move') {
         // (a start: the foot behind leads — the one further back along the way the body goes; the stride's phase where that
@@ -215,8 +215,8 @@
     // them, the way begun again from there)
     const jump = tr ? Math.hypot(X - tr.wx, Z - tr.wz) : 0;
     if (!tr || jump > (inside ? 6 : 4) || s.snap) {
-      s.snap = 0; tr = s.tr = tr || { hx: new Float32Array(HN), hz: new Float32Array(HN), hd: new Float64Array(HN), n: 0, dw: 0, dd: 0, vd: 0, wx: X, wz: Z, ws: 0 };
-      tr.n = 1; tr.hx[0] = X; tr.hz[0] = Z; tr.hd[0] = 0; tr.dw = tr.dd = 0; tr.vd = 0; tr.wx = X; tr.wz = Z; tr.ws = 0; s.X = X; s.Z = Z; s.vx = s.vz = 0; s.sp = 0; s.acc = 0; s.lagMax = s.catchV = 0; return s;
+      s.snap = 0; tr = s.tr = tr || { hx: new Float32Array(HN), hz: new Float32Array(HN), hd: new Float64Array(HN), n: 0, dw: 0, dd: 0, vd: 0, wx: X, wz: Z, ws: 0, cx: 0, cz: 0 };
+      tr.cx = tr.cz = 0; tr.n = 1; tr.hx[0] = X; tr.hz[0] = Z; tr.hd[0] = 0; tr.dw = tr.dd = 0; tr.vd = 0; tr.wx = X; tr.wz = Z; tr.ws = 0; s.X = X; s.Z = Z; s.vx = s.vz = 0; s.sp = 0; s.acc = 0; s.lagMax = s.catchV = 0; return s;
     }
     // (the world's way so far: where they were, with how far along it each point is — the drawn place goes along it, behind)
     // (the world's speed, smoothed: the world loses a bit of a step at each point of a way — the drawing keeps the pace)
@@ -257,7 +257,10 @@
     }
     // (a corner of the way rounded: within a stride of a corner of their path, the drawn place is on a curve from before it to
     // after it — the body turning into it ahead, as people do)
-    if (!inside && v.path && v.path.length > 1) { const o = Math.max(0, tr.n - HN) % HN; RA[0] = tr.hx[o] / TLs; RA[1] = tr.hz[o] / TLs; const r = roundCorner(v, px / TLs, pz / TLs, TLs, RA); if (r) { px = r[0] * TLs; pz = r[1] * TLs; } }
+    let cx = 0, cz = 0; if (!inside && v.path && v.path.length > 1) { const o = Math.max(0, tr.n - HN) % HN; RA[0] = tr.hx[o] / TLs; RA[1] = tr.hz[o] / TLs; const r = roundCorner(v, px / TLs, pz / TLs, TLs, RA); if (r) { cx = r[0] * TLs - px; cz = r[1] * TLs - pz; } }
+    // (the curve never comes in a frame: a way that changes with its corner already under them — a new errand, a child at play — moved the
+    // drawn body up to forty centimetres at once: it goes to its curve no faster than a corner is rounded, L-2864)
+    { const dx = cx - tr.cx, dz = cz - tr.cz, dl = Math.hypot(dx, dz), mx = 1.1 * Math.max(0.5, vd) * dt, f = dl > mx ? mx / dl : 1; tr.cx += dx * f; tr.cz += dz * f; px += tr.cx; pz += tr.cz; }
     // (the drawn velocity, speed, turn: what the legs and the lean must show)
     const vx = (px - s.X) / dt, vz = (pz - s.Z) / dt, sp = Math.hypot(vx, vz);
     s.acc = (sp - (s.sp || 0)) / dt; s.X = px; s.Z = pz; s.vx = vx; s.vz = vz; s.sp = sp;
@@ -305,8 +308,8 @@
   // there)
   Anim.trackSeed = function (s, pts, catchV) {
     const m = Math.min(pts.length, HN); const P = pts.slice(pts.length - m);
-    const tr = s.tr = s.tr || { hx: new Float32Array(HN), hz: new Float32Array(HN), hd: new Float64Array(HN), n: 0, dw: 0, dd: 0, vd: 0, wx: 0, wz: 0, ws: 0 };
-    let d = 0; for (let i = 0; i < m; i++) { if (i) d += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); tr.hx[i] = P[i][0]; tr.hz[i] = P[i][1]; tr.hd[i] = d; }
+    const tr = s.tr = s.tr || { hx: new Float32Array(HN), hz: new Float32Array(HN), hd: new Float64Array(HN), n: 0, dw: 0, dd: 0, vd: 0, wx: 0, wz: 0, ws: 0, cx: 0, cz: 0 };
+    tr.cx = tr.cz = 0; let d = 0; for (let i = 0; i < m; i++) { if (i) d += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); tr.hx[i] = P[i][0]; tr.hz[i] = P[i][1]; tr.hd[i] = d; }
     tr.n = m; tr.dw = d; tr.dd = 0; tr.vd = s.sp || 0; tr.wx = P[m - 1][0]; tr.wz = P[m - 1][1]; tr.ws = 0;
     s.X = P[0][0]; s.Z = P[0][1]; s.lagMax = d + 0.1; s.catchV = catchV;
   };
