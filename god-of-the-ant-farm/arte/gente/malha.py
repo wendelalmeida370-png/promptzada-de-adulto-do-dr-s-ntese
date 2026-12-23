@@ -25,7 +25,7 @@ def _remenda():
     troca('typedef float F;', 'typedef float F;\nstatic int SO_PELE = 0, SEM_GLOBO = 0; static F *DOBRA = 0;')
     troca('d = smin(d, gl, .35f);', 'if (!SEM_GLOBO) d = smin(d, gl, .35f);')
     troca('int m; F d = pele(x, y, z, o, &m, &ox);', 'if (DOBRA) { DOBRA[0] = x; DOBRA[1] = y; DOBRA[2] = z; return 0; }\n  int m; F d = pele(x, y, z, o, &m, &ox);')
-    troca('if (y < -122) {', 'if (!SO_PELE && y < -122) {')
+    troca('if (y < -112) { F de, co;', 'if (!SO_PELE && y < -112) { F de, co;')
     # (the ear of the first clay is pierced: a bowl of cartilage two millimetres thick behind the hollow. A clay whose ear is mended keeps its own)
     troca('d = smax(d, -o, 2.0f); o = smin(o, elip(v + 6.5f, u + 5.f, w + 4.f, 3.4f, 4.2f, 7.f), 1.5f);',
           'd = smin(d, smax(o - 2.4f, w - 1.5f, 2.f), 2.5f); d = smax(d, -o, 2.0f); { F ca = elip(v + 6.5f, u + 5.f, w + 4.f, 3.4f, 4.2f, 7.f); d = smax(d, -ca, 1.5f); o = smin(o, ca, 1.5f); }', falta=False)
@@ -523,3 +523,47 @@ def arruma(U, T, rot, ilhas, r=256, borda=5):
                     V[ids] = achou; occ |= mancha(V, t, 1.)
                 if ok: return V
     raise SystemExit('malha.py: as orelhas não couberam ao lado da cabeça')
+
+
+# ------------------------------------------------------------------ triangles, levels, normals ------------------------------------------------------------------
+NIVEIS = (5000, 1200)
+
+
+def triangula(Fw, dono, XS):
+    """Each quad cut by the thread that folds least, over all the heads."""
+    a = 0.; 
+    for X in XS:
+        q = X[dono[Fw]]; n = lambda i, j, k: nrm(np.cross(q[:, j] - q[:, i], q[:, k] - q[:, i])); a = a + (n(0, 1, 2) * n(0, 2, 3)).sum(1) - (n(1, 2, 3) * n(1, 3, 0)).sum(1)
+    A = a >= -.02; T = np.empty((2 * len(Fw), 3), np.int32); T[0::2] = np.where(A[:, None], Fw[:, [0, 1, 2]], Fw[:, [1, 2, 3]]); T[1::2] = np.where(A[:, None], Fw[:, [0, 2, 3]], Fw[:, [1, 3, 0]]); return T
+
+
+def escondidos(G):
+    """The points nobody sees: inside the lids, the nostrils, the line of the mouth."""
+    e = np.zeros(G.n, bool)
+    for sg in (1, -1): e[G.aneis['olho', sg][11:].ravel()] = True; e[G.aneis['narina', sg][3:].ravel()] = True; e[G.aneis['narina_c', sg].ravel()] = True
+    e[G.aneis['linha', 1]] = True; return e
+
+
+def niveis(G, T, dono, U, XS):
+    """The coarser levels: the same points, fewer of them, chosen for every head at once (malha.c, reduz)."""
+    n = G.n; peso = np.ones(n, F32); Y = np.mean(XS, axis=0); x, y, z = Y.T
+    peso *= 1 + 3 * np.exp(-((x / 20) ** 2 + ((y + 33) / 22) ** 2)) * (z > 70) + 2 * np.exp(-((x / 32) ** 2 + ((y + 68) / 13) ** 2)) * (z > 60) + 2.5 * np.exp(-((x / 30) ** 2 + ((y + 100) / 14) ** 2)) * (z > 50); peso *= 1 - .75 * sst(-160, -200, y); peso *= 1 - .4 * sst(55, 90, y)
+    for sg in (1, -1): A = G.aneis['olho', sg]; peso[A[4:8].ravel()] = 5; peso[A[8:11].ravel()] = 9; A = G.aneis['orelha', sg]; peso[A[2:].ravel()] = 1.3; peso[A[3:6].ravel()] = 3
+    peso[G.aneis['boca', 1][3:].ravel()] = 4; peso[escondidos(G)] = .03; V = np.ascontiguousarray(np.stack(XS), F32); f = np.ascontiguousarray(dono[T].astype(np.int32)); w = np.ascontiguousarray(T.astype(np.int32)); alvo = np.array(NIVEIS, np.int64); S = np.zeros((sum(NIVEIS) + 64, 3), np.int32); SN = np.zeros(2, np.int64); trava = np.zeros(n, np.uint8)
+    k = cb.lib().reduz(_p(V), _l(len(XS)), _l(n), _p(np.ascontiguousarray(U * 1024, F32)), _p(f), _p(w), _l(len(T)), _p(peso), _p(trava), _p(alvo), _l(2), _p(S), _p(SN)); 
+    if k != 2: raise SystemExit('malha.py: os níveis pararam no meio (%d, %s)' % (k, SN))
+    return [T, S[:SN[0]].copy(), S[SN[0]:SN[0] + SN[1]].copy()]
+
+
+def normais(X, F, dono=None):
+    """The mesh's own soft normals (by angle and area), a point of the cage each."""
+    n = np.zeros_like(X); f = dono[F] if dono is not None else F
+    for k in range(3): a, b, c = X[f[:, k]], X[f[:, (k + 1) % 3]], X[f[:, (k + 2) % 3]]; u, v = b - a, c - a; w = np.cross(u, v); ang = np.arctan2(np.linalg.norm(w, axis=1), (u * v).sum(1)); np.add.at(n, f[:, k], nrm(w) * ang[:, None])
+    return nrm(n)
+
+
+def tangentes(X, N, T, dono, U):
+    """Along u, on the skin; w: which way v goes. (three.js: the third axis is cross(n, t) · w)"""
+    x, u = X[dono[T]], U[T]; e1, e2, d1, d2 = x[:, 1] - x[:, 0], x[:, 2] - x[:, 0], u[:, 1] - u[:, 0], u[:, 2] - u[:, 0]; r = d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]; s = np.sign(r)[:, None]; t = (e1 * d2[:, 1:] - e2 * d1[:, 1:]) * s; b = (e2 * d1[:, :1] - e1 * d2[:, :1]) * s; A = np.zeros((len(dono), 3)); B = A.copy()
+    for k in range(3): np.add.at(A, T[:, k], t); np.add.at(B, T[:, k], b)
+    n = N[dono]; A = nrm(A - n * (A * n).sum(1, keepdims=True)); w = np.where((np.cross(n, A) * B).sum(1) < 0, -1., 1.); return np.c_[A, w]
