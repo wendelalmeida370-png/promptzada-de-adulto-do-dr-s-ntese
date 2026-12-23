@@ -132,14 +132,6 @@ def pedra():
 def gesso(): F = Folha(1.6, 1.6, 320, 2, em_x=True, em_y=True, W=512, H=512, seed=35); gesso_(F, 7, '#ebe2d2'); F.z += ruido(F.ny, F.nx, .05 * F.px, 3, 5, True, True) * .0008; F.gasta(k_po=.35, k_qu=.1); return dict(mapa=F.assa())
 
 
-def telha():
-    """Tiles of clay with a rounded foot, laid like scales: each its own firing, a dark one here and there."""
-    F = Folha(1.80, 1.50, 284, 2, em_x=True, em_y=True, W=512, H=512, seed=37); r = np.random.default_rng(5); X, Y = np.meshgrid((np.arange(F.nx) + .5) / F.px, (F.ny - np.arange(F.ny) - .5) / F.py); nf, nc = 5, 6; ph, pw = 1.5 / nf, 1.8 / nc; F.c[:] = lin(hexa('#3a2018')); F.r[:] = .78; T = r.uniform(.72, 1.18, (nf, nc)); Q = r.random((nf, nc))
-    for j in range(-1, nf + 1):
-        s = (j % 2) * .5; q = X / pw + s; i = np.floor(q); u = (q - i - .5) * 2; t = (Y - j * ph) / ph; pe = .30 * (1 - np.sqrt(np.clip(1 - np.abs(u) ** 2.4, 0, 1))); m = (t > pe) & (t < 1.55); h = .034 - .020 * t + .010 * np.sqrt(np.clip(1 - u ** 2, 0, 1)) - np.clip(np.abs(u) - .94, 0, .06) * .35; h = h - .010 * np.clip(1 - (t - pe) / .035, 0, 1) ** 2; novo = m & (h > F.z); F.z = np.where(novo, h, F.z); ii = (i % nc).astype(int); jj = j % nf; tm = T[jj][ii]; dk = Q[jj][ii]; cc = np.where((dk > .86)[..., None], lin(hexa('#5b3a30')), np.where((dk < .12)[..., None], lin(hexa('#c78656')), lin(hexa('#b0583a')))) * tm[..., None]; F.c = np.where(novo[..., None], cc, F.c).astype(np.float32)
-    b = ruido(F.ny, F.nx, .06 * F.px, 11, 5, True, True); F.c *= (1 + b * .28)[..., None]; F.z += b * .001; F.gasta(poeira='#5a4636', k_po=.7, k_qu=.25); return dict(mapa=F.assa())
-
-
 # ------------------------------ the griffins at the column ------------------------------
 def fronte(x, w=5.1, h=3.0):  # (the stone's outline: a corbelled triangle, its sides a little hollow, its head blunt)
     t = np.clip((np.abs(np.asarray(x, float) - w / 2) - .42) / (w / 2 - .42 - .10), 0, 1); return np.where(np.abs(np.asarray(x) - w / 2) < .42, h, np.interp(t, [0, .25, .5, .75, .97, 1], [h, 2.64, 2.12, 1.46, .62, .36]))
@@ -276,22 +268,22 @@ def pinta_touro():
     """Gypsum gone to old ivory; the colour whole in the hollows and thin on what the wind rubs."""
     import classico_touro as ct, tinta as t
     from tinta import Tela
-    pc, M_, lods = pickle.load(open(os.path.join(DIR, 'touro.assado'), 'rb')); lods = lods[:2] + f.lods(pc, None, .055)[1:]; T = Tela(M_, 300); P = T.P; ps = t.passo; n = lambda e, s=0, o=3: t.ruido(P, e, s, o); X, Y, Z = P[..., 0], P[..., 1], P[..., 2]
+    pc, M_, lods = pickle.load(open(os.path.join(DIR, 'touro.assado'), 'rb')); lods = lods[:2] + f.lods(pc, None, .055)[1:]; T = Tela(M_, 300); P = T.P; ps = t.passo; ru = {}; n = lambda e, s=0, o=3: ru[(e, s, o)] if (e, s, o) in ru else ru.setdefault((e, s, o), t.ruido(P, e, s, o)); X, Y, Z = P[..., 0], P[..., 1], P[..., 2]
     base = lin(hexa('#d9c9ab')) * (1 + (n(.35, 3, 4)[..., None] - .5) * .34); v = ps(.030, .0, np.abs(n(.42, 9, 5) - .5)); base = t.mist(base, lin(hexa('#a98f70')), v * .45); T.poe((base, .50 + .12 * (n(.05, 4) - .5), 0., n(.02, 5) * .0006))
     g = lambda k: np.clip(k * (.70 + .62 * n(.13, 6, 4) + .5 * T.fundo), 0, .97); tin = lambda M, c, k=.9, r=.66: T.poe((lin(hexa(c)) * (1 + (n(.05, 4)[..., None] - .5) * .24), r, 0., 0.), np.clip(M, 0, 1) * g(k)); asa, fila, num = T['asa'], T['fila'], np.round(T['num'])
-    corpo = np.clip(1 - asa - T['rosto'] - T['barba'] - T['cabelo'] - T['coroa'] - T['laje'] - T['miolo'], 0, 1); tin(corpo, '#a8482f', .62); borda = ps(.62, .86, np.abs(T['ac'])) + ps(.05, .02, T['bs'])
+    corpo = np.clip(1 - asa - T['rosto'] - T['barba'] - T['cabelo'] - T['coroa'] - T['laje'] - T['miolo'], 0, 1); tin(corpo, '#c98f62', .16); borda = ps(.62, .86, np.abs(T['ac'])) + ps(.05, .02, T['bs'])
     for k, cs in ((0, (C['azul'], '#e9dcbe', C['vermelho'])), (1, ('#e9dcbe', C['ocre'], '#e9dcbe')), (2, (C['azul'], C['vermelho'], C['azul'])), (3, (C['ocre'],) * 3)):
         for i, c in enumerate(cs): tin(asa * (np.abs(fila - k) < .5) * (np.abs(num - i) < .5), c, .95)
     tin(asa * np.clip(borda, 0, 1), '#efe3c8', .72); tin(asa * ps(.10, .05, np.abs(T['ac'])), '#efe3c8', .6)
     tin(T['cacho'], '#2c5a78', .93); tin(T['cacho'] * ps(.55, .9, T['ch']), '#7fa6b4', .45); tin(T['barba'], '#26394a', .95); tin(T['barba'] * ps(.6, .95, T['hb']), '#5d7f92', .4); tin(T['cabelo'], '#26394a', .95); tin(T['cabelo'] * ps(.6, .95, T['hc']), '#5d7f92', .4); tin(T['tufo'], '#26394a', .9)
-    ro = T['rosto'] * (1 - T['barba']); tin(ro, '#c98a68', .55, .55); O, e = ct.O, ct.E_; ex, ey = (np.abs(X) - .092 * e) / e, (Y - O[1] - .050 * e) / e; el = np.hypot(ex / .056, ey / np.where(ey > 0, .030, .025)); fr = ro * (Z > O[2] + .10); T.poe((lin(hexa('#efe6d2')) * np.ones_like(P), .30, 0., 0.), fr * ps(1.02, .92, el)); ir = np.hypot(ex, ey - .002); T.poe((lin(hexa('#1a1414')) * np.ones_like(P), .16, 0., 0.), fr * ps(.0265, .0240, ir) * ps(1.02, .92, el))
-    kohl = ps(1.55, 1.36, el) * ps(.92, 1.03, el); sob = ps(.0165, .0125, np.abs(ey - np.interp(ex, [-.10, -.02, .05, .115], [.066, .088, .078, .046]))) * ps(-.095, -.088, ex) * ps(.120, .108, ex); T.poe((lin(hexa('#1d2028')) * np.ones_like(P), .45, 0., 0.), fr * np.clip(kohl + sob, 0, 1) * .93); tin(fr * (np.abs(X) < .085 * e) * ps(.030, .022, np.abs(Y - O[1] + .127 * e)), '#8c3f2e', .8)
-    co = T['coroa'] * (1 - T['chifre']); tin(co, '#efe3c8', .95); tin(co * ps(2.945, 2.950, Y) * ps(3.045, 3.040, Y), C['vermelho'], .97); tin(T['rosa'], '#efe3c8', 1.2); tin(T['plu'] > .35, C['azul'], .95); tin(co * ps(2.84, 2.83, Y), C['azul'], .9); tin(T['orelha'], '#a8482f', .6); tin(T['casco'], '#2a2320', .95, .5); tin(T['miolo'], '#3f3a36', .95); tin(T['laje'], '#4a4642', .8)
+    ro = T['rosto'] * (1 - T['barba']); tin(ro, '#d09a72', .42, .58); O, e = ct.O, ct.E_; ex, ey = (np.abs(X) - .092 * e) / e, (Y - O[1] - .050 * e) / e; el = np.hypot(ex / .055, (ey + .002) / np.where(ey > -.002, .0205, .0185)); fr = ro * (Z > O[2] + .10); T.poe((lin(hexa('#efe6d2')) * np.ones_like(P), .30, 0., 0.), fr * ps(1.02, .92, el)); ir = np.hypot(ex, ey - .003); T.poe((lin(hexa('#1a1414')) * np.ones_like(P), .16, 0., 0.), fr * ps(.0245, .0225, ir) * ps(1.02, .92, el))
+    kohl = ps(1.62, 1.44, el) * ps(.92, 1.03, el); sob = ps(.0165, .0125, np.abs(ey - np.interp(ex, [-.10, -.02, .05, .115], [.050, .070, .080, .062]))) * ps(-.095, -.088, ex) * ps(.120, .108, ex); T.poe((lin(hexa('#1d2028')) * np.ones_like(P), .45, 0., 0.), fr * np.clip(kohl + sob, 0, 1) * .93); tin(fr * (np.abs(X) < .085 * e) * ps(.030, .022, np.abs(Y - O[1] + .127 * e)), '#8c3f2e', .8)
+    co = T['coroa'] * (1 - T['chifre']); tin(co, '#efe3c8', .95); tin(co * ps(2.945, 2.950, Y) * ps(3.045, 3.040, Y), C['vermelho'], .97); tin(T['rosa'], '#efe3c8', 1.2); tin(T['plu'] > .35, C['azul'], .95); tin(co * ps(2.84, 2.83, Y), C['azul'], .9); tin(T['orelha'], '#d09a72', .4); tin(T['casco'], '#2a2320', .95, .5); tin(T['miolo'], '#3f3a36', .95); tin(T['laje'], '#4a4642', .8)
     T.poe(t.ouro(T, tom=(1.0, .66, .26), rug=.36, falha=.05), np.maximum.reduce([T['chifre'], T['fri'], T['brinco']]) * ps(.35, .42, np.maximum.reduce([T['chifre'], T['fri'], T['brinco']])))
-    T.suja('#4a3524', .8, .15, longe=.55); T.gasta(.45, 1.25); ch = ps(.5, .78, n(.09, 9, 4)); T.cor = T.cor * (1 - .14 * ch * (1 - T.met if hasattr(T, 'met') else 1))[..., None]; a, nn, o = T.fim(); return dict(mapa=[a, nn, o], modelos={'touro-alado': lods})
+    T.suja('#4a3524', .8, .15, longe=.55); T.gasta(.45, 1.25); ch = ps(.5, .78, n(.09, 9, 4)); T.cor = T.cor * (1 - .14 * ch * (1 - T.met if hasattr(T, 'met') else 1))[..., None]; a, nn, o = T.fim(); return dict(mapa=[a, nn, o], modelos={'estatua-touro': lods})
 
 
-FAZ = dict(faixas=faixas, reboco=reboco, pedra=pedra, gesso=gesso, telha=telha, grifos=faz_grifos, porta=faz_porta, boi=boi, escudo=escudo, medalha=medalha, laje=laje, chifres=chifres, touro=touro)
+FAZ = dict(faixas=faixas, reboco=reboco, pedra=pedra, gesso=gesso, grifos=faz_grifos, porta=faz_porta, boi=boi, escudo=escudo, medalha=medalha, laje=laje, chifres=chifres, touro=touro)
 NOME = dict(grifos='grifos', porta='porta', boi='boi', escudo='escudo', medalha='medalha', laje='laje')
 
 
@@ -307,16 +299,16 @@ def monta(P):
     d = {k: pickle.load(open(os.path.join(DIR, k + '.pkl'), 'rb')) for k in FAZ if os.path.exists(os.path.join(DIR, k + '.pkl'))}; A = np.zeros((H, W, 3), np.float32) + .5; N = np.zeros((H, W, 3), np.float32) + [0, 0, 1]; O = np.zeros((H, W, 3), np.float32) + [1, .7, 0]
     for k, n in NOME.items():
         if k in d: x, y, w, h = LUG[n]; g = np.s_[y:y + h, x:x + w]; A[g], N[g], O[g] = d[k]['mapa']
-    P.tex('fora', *leves(A, N, O), heroi=True, q=dict(a=62, n=36, o=26))
+    P.tex('fora', *leves(A, N, O), heroi=True, q=dict(a=60, n=33, o=26), leve=True)
     for k, q in d.items():
         for n, l in q.get('modelos', {}).items(): P.modelo(n, q.get('set', 'touro' if k == 'touro' else 'fora'), l)
         for n, (uv, m) in q.get('murais', {}).items(): P.mural(n, 'fora', uv, m)
     if 'faixas' in d:
-        P.tex('faixa-fora', *leves(*d['faixas']['mapa']), heroi=True, q=dict(a=68, n=40, o=28))
+        P.tex('faixa-fora', *leves(*d['faixas']['mapa']), heroi=True, q=dict(a=68, n=40, o=28), leve=True)
         for n, (a, b, h) in d['faixas']['trims'].items(): P.trim(n, 'faixa-fora', (a, b), h, L)
-    for n, q, m in (('reboco', dict(a=62, n=34, o=24), (2.4, 2.4)), ('pedra', dict(a=66, n=38, o=28), (3.2, 1.5)), ('gesso', dict(a=66, n=34, o=26), (1.6, 1.6)), ('telha', dict(a=66, n=40, o=28), (1.8, 1.5))):
-        if n in d: P.tex(n + '-fora', *leves(*d[n]['mapa']), q=q); P.tile(n + '-fora', n + '-fora', m)
-    if 'touro' in d: m = d['touro']['mapa']; P.tex('touro', *leves(*m, .9, 1.6), heroi=True, q=dict(a=52, n=34, o=22))
+    for n, q, m in (('reboco', dict(a=92, n=82, o=60), (2.4, 2.4)), ('pedra', dict(a=62, n=30, o=26), (3.2, 1.5)), ('gesso', dict(a=90, n=78, o=60), (1.6, 1.6))):
+        if n in d: P.tex(n + '-fora', *leves(*d[n]['mapa']), q=q, leve=True); P.tile(n + '-fora', n + '-fora', m)
+    if 'touro' in d: m = d['touro']['mapa']; P.tex('touro', *leves(*m, .9, 1.6), heroi=True, q=dict(a=46, n=26, o=20), leve=True)
 
 
 if __name__ == '__main__':
@@ -324,6 +316,6 @@ if __name__ == '__main__':
     if '--tinta' in sys.argv: FAZ['touro'] = pinta_touro
     for nome in args or ([] if leva else list(FAZ)):
         t0 = time.time(); d = FAZ[nome](); pickle.dump(d, open(os.path.join(DIR, nome + '.pkl'), 'wb')); print('%s: %.0f s' % (nome, time.time() - t0), {k: [len(l[3]) for l in v] for k, v in d.get('modelos', {}).items()}, flush=True)
-        if nome == 'touro': import ver as w; w.folha(os.path.join(DIR, 'touro-ver.png'), d['modelos']['touro-alado'][0], *d['mapa'], legenda='touro', vistas=((0, 3, 1), (40, 6, 1), (90, 4, 1), (200, 12, 1)), perto=[((0, 2.6, .7), 1.3, 10, 0), ((.4, 2.0, -.2), 2.2, 70, 5), ((0, 1.6, .7), 1.8, 25, 5), ((0, 2.8, .6), 1.1, 60, 12)])
+        if nome == 'touro': import ver as w; w.folha(os.path.join(DIR, 'touro-ver.png'), d['modelos']['estatua-touro'][0], *d['mapa'], legenda='touro', vistas=((0, 3, 1), (40, 6, 1), (90, 4, 1), (200, 12, 1)), perto=[((0, 2.6, .7), 1.3, 10, 0), ((.4, 2.0, -.2), 2.2, 70, 5), ((0, 1.6, .7), 1.8, 25, 5), ((0, 2.8, .6), 1.1, 60, 12)])
         elif 'mapa' in d: ver(d.get('ver') or d['mapa'], os.path.join(DIR, nome + '.png'))
     if leva: P = Pacote('classico'); monta(P); P.grava(sufixo='-3', pasta=None if '--grava' in sys.argv else DIR)
