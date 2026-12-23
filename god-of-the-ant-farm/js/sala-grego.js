@@ -78,9 +78,16 @@
     if (emblema) { const k = Math.min(1.25, (m[2] - m[0] - 0.12) / 3.2, (m[3] - m[1] - 0.12) / 3.2); if (k > 0.5) { const z = Math.max(m[1] + 1.6 * k + 0.06, Math.min(m[3] - 1.6 * k - 0.06, emblema[1])); K.medalhao('emblema', { x: emblema[0], z, k, y: 0.021 }); } }
   }
   // the plan's furniture of state in the people's own shapes
-  const PECAS = { trono: 'trono', 'trono-estado': 'trono', estatua: 'estatua', 'braseiro-estado': 'braseiro', lampadario: 'lampadario', 'banco-corte': 'banco-corte', 'mesa-conselho': 'mesa-conselho', 'cadeira-alta': 'cadeira-alta' };
-  const AJUSTA = { 'banco-corte': 1, 'mesa-conselho': 1 };
-  const pecas = (S, K) => { for (const it of S.itens) if (PECAS[it.kind]) K.item(it, PECAS[it.kind], { ajusta: !!AJUSTA[it.kind] }); };
+  const PECAS = { trono: 'trono', 'trono-estado': 'trono', estatua: 'estatua', 'braseiro-estado': 'braseiro', lampadario: 'lampadario', 'banco-corte': 'banco-corte', 'mesa-conselho': 'mesa-conselho', 'cadeira-alta': 'cadeira-alta', banco: 'banco-corte' };
+  const AJUSTA = { 'banco-corte': 1, banco: 1, 'mesa-conselho': 1 }, BRONZE = '#9a6430';
+  // (and of their marble what the pack has no sculpture of: the benches of who comes to pray, the table with its key along the edge and its bronze legs)
+  const pecas = (S, K) => { for (const it of S.itens) { if (PECAS[it.kind]) K.item(it, PECAS[it.kind], { ajusta: !!AJUSTA[it.kind] }); else if (it.kind === 'banco-fieis') laje(K, it, 0.07, 'ovos', 0); else if (it.kind === 'mesa') laje(K, it, 0.09, 'meandro', 1); } };
+  function laje(K, it, orla, trim, pernas) {
+    const { x, y, z, w, d, h } = it, ry = it.ry || 0, c = Math.cos(ry), s = Math.sin(ry), t = 0.035, cx = (u0, u1, v0, v1, y0, y1, q) => { const um = (u0 + u1) / 2, vm = (v0 + v1) / 2, X = x + um * c + vm * s, Z = z - um * s + vm * c, a = (u1 - u0) / 2, b = (v1 - v0) / 2; K.bloco([X - a, y + y0, Z - b, X + a, y + y1, Z + b], Object.assign({ ry, corte: 'trama', tile: 'liso' }, q)); };
+    K.toma(it); cx(-w / 2, w / 2, -d / 2, d / 2, h - t, h, { topo: 'liso', base: 'liso', faces: 'xXzZyY' }); cx(-w / 2 + 0.03, w / 2 - 0.03, -d / 2 + 0.03, d / 2 - 0.03, h - t - orla, h - t, { tile: null, trim, base: 'liso', faces: 'xXzZy' });
+    if (!pernas) { for (const e of [-1, 1]) cx(e * w * 0.36 - 0.06, e * w * 0.36 + 0.06, -d / 2 + 0.05, d / 2 - 0.05, 0.012, h - t - orla, { faces: 'xXzZ' }); return; }
+    for (const e of [-1, 1]) for (const f of [-1, 1]) { const u = e * (w / 2 - 0.09), v = f * (d / 2 - 0.09), H = h - t - orla; K.torno([[0.045, 0], [0.045, 0.025], [0.022, 0.05], [0.030, H * 0.5], [0.022, H - 0.06], [0.042, H - 0.02], [0.042, H]], { p: [x + u * c + v * s, y + 0.012, z - u * s + v * c], tile: 'liso', cor: BRONZE, n: 14, corte: 'trama' }); }
+  }
   // the dais: its steps' faces strips of marble, its treads and its top slabs — on the plan's own steps (three of fifteen centimetres,
   // their treads thirty)
   function estrado(S, K) {
@@ -174,7 +181,7 @@
     if (al) {
       const { x, z } = al, a = al.w / 2, d = al.d / 2, h = al.h, cx = (s, y, t, q) => K.bloco([x - a + s, y, z - d + s, x + a - s, t, z + d - s], Object.assign({ corte: 'trama' }, q)); K.toma(al);
       cx(0, 0.01, 0.10, { tile: 'liso', topo: 'liso' }); cx(0.05, 0.10, h - 0.27, { trim: 'friso', faces: 'xXzZ' }); cx(0.045, h - 0.27, h - 0.16, { trim: 'meandro', faces: 'xXzZ' }); cx(0.02, h - 0.16, h - 0.08, { trim: 'ovos', base: 'liso', faces: 'xXzZy' }); cx(0, h - 0.08, h, { tile: 'liso', topo: 'liso', base: 'liso', faces: 'xXzZyY' });
-      K.torno([[0.07, 0], [0.05, 0.02], [0.15, 0.07], [0.18, 0.10], [0.155, 0.10], [0.02, 0.05]], { p: [x, h, z], tile: 'liso', cor: '#9a6430', n: 24 });
+      K.torno([[0.07, 0], [0.05, 0.02], [0.15, 0.07], [0.18, 0.10], [0.155, 0.10], [0.02, 0.05]], { p: [x, h, z], tile: 'liso', cor: BRONZE, n: 24 });
     }
     if (M && !F.aberto && !F.vaos.length && W > M.box[3] * 0.7) edicula(S, K, A, y0, W);
     const pode = (k, u) => K.vaos(k).every(v => u + 0.37 < v.u0 - MP || u - 0.37 > v.u1 + MP), d = Math.min(1.15, A.yA - A.yM - 0.8);
