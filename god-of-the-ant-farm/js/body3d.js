@@ -27,6 +27,8 @@
   // paints the skin, 1 none) · the blood near the surface · the sheen of the skin's own oil · how
   // much of the genes' chroma is painted: the picture's own curve and grade give the rest back (measured: qa/visual/gente-luz.js pele)
   B3.pele = { value: { x: 0.45, y: 1, z: 1, w: 0.72 } };
+  // (the eye's opening, for the skin's own shoulder: a pale face two steps from a hall's fire was a white hole — it stops at a bright skin)
+  B3.expo = { get value() { const r = G.Realm && G.Realm.renderer && G.Realm.renderer(); return r ? r.toneMappingExposure : 1; } };
   // (the body the player lives in, in a weave of holes when the eye comes near its head — a stair, a loft, a gap: G.Cam3D.bodyFade,
   // D-736 —: its row, found by its look in B3.put, and how much of it goes. Only seen: the shadow keeps the whole body)
   B3.fadeRow = { value: -10 }; B3.fade = { value: 0 };
@@ -61,7 +63,15 @@
     g.setAttribute('aAO', new THREE.BufferAttribute(bytes(m.ao), 1, true));
     const zone = bytes(m.zone); const mo = new Float32Array(n * 2); for (let i = 0; i < n; i++) { mo[i * 2] = -1; mo[i * 2 + 1] = i; }
     g.setAttribute('aMorph', new THREE.BufferAttribute(mo, 2));
-    const ib = bytes(m.idx); g.setIndex(new THREE.BufferAttribute(m.i32 ? new Uint32Array(ib.buffer) : new Uint16Array(ib.buffer), 1));
+    const ib = bytes(m.idx), idx = m.i32 ? new Uint32Array(ib.buffer) : new Uint16Array(ib.buffer);
+    // (a handful of the skin's triangles are wound against their own normals — holes under the ear —: turned; and a
+    // triangle between a lid and its rim of lashes is the lid's: the card gives the whole of it the zone of its last corner, and one eye had
+    // a saw of black teeth on the upper lid, the other on the lower — L-2818)
+    const nn = g.attributes.normal.array;
+    for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2], z = zone[a]; if ((z === 22 || z === 28) && zone[c] === 28) { if (z === 22) { idx[t] = b; idx[t + 1] = c; idx[t + 2] = a; } else if (zone[b] === 22) { idx[t] = c; idx[t + 1] = a; idx[t + 2] = b; } } if (z !== 0) continue;
+      const A = a * 3, B = b * 3, C = c * 3, e0 = pos[B] - pos[A], e1 = pos[B + 1] - pos[A + 1], e2 = pos[B + 2] - pos[A + 2], f0 = pos[C] - pos[A], f1 = pos[C + 1] - pos[A + 1], f2 = pos[C + 2] - pos[A + 2]; const x = e1 * f2 - e2 * f1, y = e2 * f0 - e0 * f2, w = e0 * f1 - e1 * f0;
+      if (x * nn[A] + y * nn[A + 1] + w * nn[A + 2] < 0 && x * nn[B] + y * nn[B + 1] + w * nn[B + 2] < 0 && x * nn[C] + y * nn[C + 1] + w * nn[C + 2] < 0) { idx[t + 1] = c; idx[t + 2] = b; } }
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
     const rows = new Float32Array(MAXR); const ra = new THREE.InstancedBufferAttribute(rows, 1); ra.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('aRow', ra); g.instanceCount = 0;
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
@@ -281,11 +291,14 @@ vec3 b3eye(vec3 skin, bool lidded) {
 // the blood near the surface: the nose's tip, the ears, the knuckles, the knees and the elbows — redder and no darker, on every skin as much
 // as its own colour lets it be seen
 float b3g(float x) { return exp(-x * x); }
+// what a person is made of — the skin, the hair — painted with part of the chroma the genes gave (uPele.w), the more there is the more is
+// left out, the brightness kept: the picture's own curve gives it back
+vec3 b3hum(vec3 c) { float mx = max(c.r, max(c.g, c.b)), ch = (mx - min(c.r, min(c.g, c.b))) / max(mx, 1e-4); return max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, mix(1.0, uPele.w, smoothstep(0.25, 0.7, ch))), 0.0); }
 vec3 b3sangue(vec3 c, float k) { vec3 w = c * vec3(1.14, 0.9, 0.95); float l = dot(c, vec3(0.3, 0.59, 0.11)); w *= l / max(dot(w, vec3(0.3, 0.59, 0.11)), 1e-4); return mix(c, w, clamp(k * uPele.y, 0.0, 1.0)); }
 // the face: brows, lips, the mouth (open, smiling, laughing, shouting), the cheeks. Its moods: texel 1 (smile, brows up,
 // anger, blush) and 40 (grief, eyes wide, eyes smiling, the jaw open)
 vec3 b3face(vec3 p, vec3 skin) {
-  vec3 c = skin; vec4 m = b3T(1), x = b3T(40); vec3 hair = b3T(10).rgb; float ax = abs(p.x);
+  vec3 c = skin; vec4 m = b3T(1), x = b3T(40); vec3 hair = b3hum(b3T(10).rgb); float ax = abs(p.x);
   if (p.z > 0.06) {
     // (the brows: an arc over each eye, thick at the inner end, darker than the skin whatever the hair — raised in fear and
     // awe, drawn in and down in anger, their inner ends up and the outer down in grief)
@@ -358,8 +371,8 @@ vec3 b3face(vec3 p, vec3 skin) {
     }
     // (the freckles: small spots over the nose and the cheeks, as many as the gene — a hash on the place, the same every frame)
     if (pp.x > 0.02 && fine > 0.0 && p.y > 1.63 && p.y < 1.71 && ax < 0.07) {
-      vec2 q = vec2(p.x, p.y) * 420.0; vec2 cell = floor(q); float rnd = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-      float sp = smoothstep(0.32, 0.18, length(fract(q) - 0.5)) * step(1.0 - pp.x * 0.55, rnd) * smoothstep(0.075, 0.03, length(vec2(ax - 0.03, p.y - 1.67)));
+      vec2 q = vec2(p.x, p.y) * 420.0; float lin = floor(q.y); q.x += fract(sin(lin * 91.17) * 4375.85); vec2 cell = floor(q); float rnd = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+      float sp = smoothstep(0.32, 0.18, length(fract(q) - 0.5 + 0.28 * (vec2(fract(rnd * 57.3), fract(rnd * 131.7)) - 0.5))) * step(1.0 - pp.x * 0.55, rnd) * smoothstep(0.075, 0.03, length(vec2(ax - 0.03, p.y - 1.67)));
       c = mix(c, c * vec3(0.78, 0.62, 0.5), sp * fine * 0.8);
     }
     // (beads of sweat on the brow, near only — the face's channel, D-641; the shine of the wet skin is the light's, below)
@@ -400,7 +413,7 @@ vec3 b3skirtc(vec3 p) {
 vec3 b3piece(vec3 p) {
   int z = vZoneI; float ang = atan(p.x, p.z + 0.015);
   if (z == 3 || z == 4) {
-    vec3 h = b3T(10).rgb; float st = sin(ang * (z == 3 ? 46.0 : 30.0) + p.y * 30.0 + sin(ang * 7.0) * 2.0) * 0.5 + 0.5;
+    vec3 h = b3hum(b3T(10).rgb); float st = sin(ang * (z == 3 ? 46.0 : 30.0) + p.y * 30.0 + sin(ang * 7.0) * 2.0) * 0.5 + 0.5;
     float k = 1.0 - smoothstep(0.0, 0.02, fwidth(ang) * 46.0);
     return h * mix(1.0, 0.8 + 0.32 * st, k) * (z == 4 ? 0.92 : 1.0);
   }
@@ -459,7 +472,7 @@ vec3 b3piece(vec3 p) {
   return b3T(16).rgb * b3weave(p);
 }
 vec3 b3paint() {
-  vec3 p = vBind; vec3 skin = b3T(4).rgb; skin = max(mix(vec3(dot(skin, vec3(0.2126, 0.7152, 0.0722))), skin, uPele.w), 0.0) * vec3(1.02, 0.99, 1.0); // (the genes' own colour: what it was multiplied by, warm, made of every skin under the sun an orange — L-2813)
+  vec3 p = vBind; vec3 skin = b3T(4).rgb; skin = b3hum(skin) * vec3(1.02, 0.99, 1.0); // (the genes' own colour: what it was multiplied by, warm, made of every skin under the sun an orange — L-2813)
   vec4 chP = b3T(B3_CH_PALE_T); float pale = chP[B3_CH_PALE_C]; skin = mix(skin, vec3(dot(skin, vec3(0.3, 0.59, 0.11))) * vec3(0.95, 0.97, 1.02), clamp(pale, 0.0, 1.0) * 0.45); // (22a: the colour gone in sickness and terror)
   if (vZoneI == 1 || vZoneI == 2) return b3eye(skin, false);
   if (vZoneI == 26 || vZoneI == 27) return b3eye(skin, true);
@@ -551,7 +564,7 @@ vec3 b3paint() {
     mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     mat.onBeforeCompile = sh => {
       sh.uniforms.uBody = B3.U; sh.uniforms.uMorph = B3.U2; sh.uniforms.uMorphH = B3.U3; sh.uniforms.uTime = TU.time; sh.uniforms.uWind = TU.wind; sh.uniforms.uRim = B3.rim;
-      sh.uniforms.uFadeRow = B3.fadeRow; sh.uniforms.uFade = B3.fade; sh.uniforms.uPele = B3.pele;
+      sh.uniforms.uFadeRow = B3.fadeRow; sh.uniforms.uFade = B3.fade; sh.uniforms.uPele = B3.pele; sh.uniforms.uExpo = B3.expo;
       if (TEX) Object.assign(sh.uniforms, G.Ground3D.U3());
       sh.vertexShader = pb + '#define B3_LUZ\n' + SKIN + CLOTH + VARY + sh.vertexShader
         .replace('#include <beginnormal_vertex>', `vec3 b3P, b3N; vec3 b3Q = b3morph(position, 0, B3_NT); b3skin(b3Q, b3nor(normal), b3P, b3N);
@@ -576,15 +589,15 @@ vec3 b3paint() {
 		reflectedLight.directDiffuse += b3olho( directLight.color ) * ( dotNL * uPele.z * b3sk * ( 0.012 * pow( b3hn, 9.0 ) + 0.02 * pow( b3hn, 34.0 ) ) );
 		if ( b3sw > 0.0 ) reflectedLight.directDiffuse += directLight.color * ( b3sw * 0.45 * pow( b3hn, 36.0 ) ); }`)
         .replace(LB, 'reflectedLight.indirectDiffuse += b3olho( irradiance ) * BRDF_Lambert( material.diffuseColor );');
-      sh.fragmentShader = pb + (TEX ? G.Ground3D.texGLSL() : '#define B3_NOTEX\n') + 'uniform highp sampler2D uBody; uniform float uRim; uniform float uFadeRow; uniform float uFade; uniform vec4 uPele;\n' + VARY + PAINT + sh.fragmentShader.replace('#include <lights_lambert_pars_fragment>', LIGHT)
+      sh.fragmentShader = pb + '#define RIM (0.14 - 0.11 * b3sk)\n' + (TEX ? G.Ground3D.texGLSL() : '#define B3_NOTEX\n') + 'uniform highp sampler2D uBody; uniform float uRim; uniform float uFadeRow; uniform float uFade; uniform vec4 uPele; uniform float uExpo;\n' + VARY + PAINT + sh.fragmentShader.replace('#include <lights_lambert_pars_fragment>', LIGHT)
         // (the weave: a hole where the screen's noise is under the fade — the same pixels from frame to frame, no shimmer)
         .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (uFade > 0.0 && float(vRowI) == uFadeRow && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) < uFade * 0.85) discard;\n')
-        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = b3paint(); diffuseColor.rgb *= mix(1.0, max(vAO, b3fk > 0.5 ? 0.8 : 0.6), b3sk > 0.0 ? 0.45 : 0.75); // (less on the skin: the hollows of the modelled head, the same on every face)\n  vec4 b3chS = b3T(B3_CH_SWEAT_T); b3sw = b3sk * clamp(b3chS[B3_CH_SWEAT_C], 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.06 * b3sw;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = b3paint(); diffuseColor.rgb *= mix(1.0, max(vAO, b3fk > 0.5 ? 0.8 : 0.6), b3sk > 0.0 ? 0.35 : 0.75); // (less on the skin: the hollows of the modelled head, the same on every face)\n  vec4 b3chS = b3T(B3_CH_SWEAT_T); b3sw = b3sk * clamp(b3chS[B3_CH_SWEAT_C], 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.06 * b3sw;')
         // (a soft light on the edges, as the old figures had: the people read against the ground — as bright as the sky of
         // the hour: at night it does not glow)
-        .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim + vec3(0.92, 0.94, 1.0) * b3gl * 0.45;\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim * (1.0 - 0.8 * b3sk) + vec3(0.92, 0.94, 1.0) * b3gl * 0.45;\n  if (b3sk > 0.0) { float b3L = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) * uExpo; if (b3L > 0.5) outgoingLight *= (0.5 + 0.4 * (1.0 - exp((0.5 - b3L) / 0.4))) / b3L; }\n#include <opaque_fragment>');
     };
-    mat.customProgramCacheKey = () => 'body3d-v12';
+    mat.customProgramCacheKey = () => 'body3d-v14';
     depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     depth.onBeforeCompile = sh => {
       sh.uniforms.uBody = B3.U; sh.uniforms.uTime = TU.time; sh.uniforms.uWind = TU.wind;
@@ -651,7 +664,10 @@ vec3 b3paint() {
   // side, as two whole numbers in −NQ/2…NQ/2 of the target's largest: 247 × 247 of them fit the finite halves (no zero, no infinity: a
   // card gives them back as they were written)
   const NQ = 247, NHALF = 30504, HF = 1 / 2048; const DN = [0, 0, 0], JC = new Float64Array(9);
-  function jac(Fe, k, x, y, z, J) { const q = Fe.at(k, x, y, z), a = q[0], b = q[1], c = q[2]; for (let e = 0; e < 3; e++) { const p = Fe.at(k, x + (e === 0 ? HF : 0), y + (e === 1 ? HF : 0), z + (e === 2 ? HF : 0)); J[e] = (p[0] - a) / HF; J[3 + e] = (p[1] - b) / HF; J[6 + e] = (p[2] - c) / HF; } }
+  function jac(Fe, k, x, y, z, J) { const q = Fe.at(k, x, y, z), a = q[0], b = q[1], c = q[2]; for (let e = 0; e < 3; e++) { const p = Fe.at(k, x + (e === 0 ? HF : 0), y + (e === 1 ? HF : 0), z + (e === 2 ? HF : 0)); let u = (p[0] - a) / HF, v = (p[1] - b) / HF, w = (p[2] - c) / HF;
+    // (steeper than any flesh: the step fell over the edge of a field — taken from the other side, the gentler of the two; it left a bright speck by the jaw)
+    if (Math.abs(u) + Math.abs(v) + Math.abs(w) > 0.8) { const r = Fe.at(k, x - (e === 0 ? HF : 0), y - (e === 1 ? HF : 0), z - (e === 2 ? HF : 0)), u1 = (a - r[0]) / HF, v1 = (b - r[1]) / HF, w1 = (c - r[2]) / HF; if (Math.abs(u1) + Math.abs(v1) + Math.abs(w1) < Math.abs(u) + Math.abs(v) + Math.abs(w)) { u = u1; v = v1; w = w1; } }
+    J[e] = u; J[3 + e] = v; J[6 + e] = w; } }
   // (n turned by the field's gradient J → the step on the plane across n, in DN)
   function turn(J, n0, n1, n2, o) {
     const a = 1 + J[o], b = J[o + 1], c = J[o + 2], d = J[o + 3], e = 1 + J[o + 4], f = J[o + 5], g = J[o + 6], h = J[o + 7], i = 1 + J[o + 8];

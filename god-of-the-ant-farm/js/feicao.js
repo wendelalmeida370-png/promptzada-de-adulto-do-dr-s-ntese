@@ -74,6 +74,7 @@
     const t = (ax - SH[0]) * AD[0] + (y - SH[1]) * AD[1], q = Math.hypot(ax - SH[0] - AD[0] * t, y - SH[1] - AD[1] * t); const br = ax > 0.12 && q < 0.16 ? sm(0.16, 0.1, q) * sm(-0.1, 0.0, t) * (1 - 0.6 * sm(0.3, 0.6, t)) : 0;
     o[0] -= Math.sign(x) * Math.max(0.045 * br, 0.045 * sm(0.13, 0.24, ax) * sm(1.24, 1.38, y) * sm(1.6, 1.5, y));
     limb(o, x, y, z, [0, 1.46, -0.012], [0, 1.545, 0], 0.085, () => -0.011);
+    if (ax > 0.12) limb(o, x, y, z, [Math.sign(x) * SH[0], SH[1], z * 0], [Math.sign(x) * (SH[0] + AD[0] * 0.54), SH[1] + AD[1] * 0.54, 0], 0.09, () => -0.007); // (no grown man's arms)
   }
   // the stump of a lost limb: what is past the cut closes in a round end at it
   function stump(o, x, y, z, a, b, at, r0, rFar) {
@@ -213,7 +214,7 @@
     // (the body: the genes, and a little of the life — never «the rich are fat»: the house plays no part, D-548)
     const grown = sm(10, 18, aQ); const mass = zs(P[I.massa]) * 0.45 - hungry * 0.45, musc = zs(P[I.musculo]) * 0.4 + heavy * 0.35 * grown - (aQ > 65 ? 0.25 : 0);
     w[X.gordo] = clamp(mass, 0, 1.2) * (0.5 + 0.5 * grown); w[X.magro] = clamp(-mass, 0, 1) * (0.5 + 0.5 * grown);
-    w[X.musculo] = clamp(musc, -0.4, 1.1) * grown * (v.g === 'f' ? 0.75 : 1); w[X.ombros] = zs(P[I.ombros]) * 0.4 * grown; w[X.crianca] = 1 - sm(11, 18, aQ);
+    w[X.musculo] = clamp(musc, -0.4, 1.1) * grown * (v.g === 'f' ? 0.75 : 1); w[X.ombros] = zs(P[I.ombros]) * 0.4 * grown; w[X.crianca] = 1 - sm(14.5, 19, aQ);
     // (a pregnancy: the belly grows over its half-day — 0.55 of a day, villagers.js)
     w[X.gestante] = preg ? clamp(1 - Math.ceil(preg / 8) * 8 / ((G.DAY_LEN || 200) * 0.55), 0, 1) * 0.85 + 0.15 : 0;
     // (a limb lost: the stump, only where the world has the cause — v.lost; which leg, by the id, as the god's view draws it)

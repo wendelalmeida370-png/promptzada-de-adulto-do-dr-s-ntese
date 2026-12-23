@@ -357,7 +357,7 @@
       if (o.overK === 1 || o.overK === 3) o.over = mixHex(o.over, '#f6eede', 0.3); else o.cloth = mixHex(o.cloth, '#f6eede', 0.3);
     }
     // (who is not grown is always covered: a loose tunic wherever the people's men go bare to the waist — D-1428)
-    if (ad < 18) { if (o.torso) { o.torso = 0; o.sleeve = Math.max(o.sleeve, 0.2); } if (o.skirt === 'tanga') o.skirt = 'saiaC'; if (o.sleeve < 0.16) o.sleeve = 0.16; }
+    if (ad < 18) { if (o.torso) { o.torso = 0; o.sleeve = Math.max(o.sleeve, 0.2); } if (o.skirt === 'tanga') o.skirt = 'saiaC'; if (o.sleeve < 0.16) o.sleeve = 0.16; o.beltH = 0; }
     // (the cold out of doors: a cloak over whatever one wears — of hide where the people do not weave —, the chest and the
     // arms covered, the legs wrapped, shoes on the feet; freezing, a hood too — a cap in the north. Indoors it comes off)
     o.cold = 0;
