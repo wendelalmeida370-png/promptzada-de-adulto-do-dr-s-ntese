@@ -767,6 +767,11 @@ def _arruma(I, G, W, H, s, gira):
     return out
 
 
+def _estica(V, T, uv):
+    """How much of its picture each triangle takes for its own size."""
+    a = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1); e, g = uv[T[:, 1]] - uv[T[:, 0]], uv[T[:, 2]] - uv[T[:, 0]]; return np.sqrt(np.abs(e[:, 0] * g[:, 1] - e[:, 1] * g[:, 0]) / np.maximum(a, 1e-15))
+
+
 def empacota(pecas, lado, margem=5, area=(0, 0, 1, 1), gira=True):
     """The pieces' uv laid in one square, the density the same in all (times each one's peso); a piece with lugar = (u0, v0, u1, v1) keeps that
     place whole. area: the part of the square the others may take; margem: points between two islands. Returns the density, points a metre."""
@@ -776,7 +781,8 @@ def empacota(pecas, lado, margem=5, area=(0, 0, 1, 1), gira=True):
     if not livres: return 0
     cel = max(2.0, margem / 1.5); G = int(lado / cel); W, H = int((area[2] - area[0]) * G), int((area[3] - area[1]) * G); I = []; onde = []
     for p in livres:
-        T = p.leve.tri(); k = ilhas(p.leve.uv, T); kf = k[T[:, 0]]; o = np.argsort(kf, kind='stable')
+        # (a hard edge splits the points, not the picture: the points of one place and one uv stay in one island, so the far level finds its strips whole)
+        T = p.leve.tri(); w = np.unique(np.concatenate([np.round(p.leve.V / 2e-5), np.round(p.leve.uv * 1e6)], 1).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); k = ilhas(p.leve.uv, w[T])[w]; kf = k[T[:, 0]]; o = np.argsort(kf, kind='stable')
         for q, fs in zip(np.unique(kf), np.split(T[o], np.nonzero(np.diff(kf[o]))[0] + 1)): v = np.nonzero(k == q)[0]; back = np.full(len(k), -1); back[v] = np.arange(len(v)); I.append((p.leve.uv[v] * p.peso, back[fs])); onde.append((p, v))
     ar = sum(np.abs((q[t[:, 1], 0] - q[t[:, 0], 0]) * (q[t[:, 2], 1] - q[t[:, 0], 1]) - (q[t[:, 1], 1] - q[t[:, 0], 1]) * (q[t[:, 2], 0] - q[t[:, 0], 0])).sum() / 2 for q, t in I)
     hi = math.sqrt(W * H / ar); lo = 0; bom = None; s = hi * .82
@@ -790,7 +796,9 @@ def empacota(pecas, lado, margem=5, area=(0, 0, 1, 1), gira=True):
     for (uv, _), (p, v), (x, y, g) in zip(I, onde, r):
         q = uv[:, ::-1] * [-1, 1] if g else uv; p.leve.uv[v] = ((q - q.min(0)) * s + 1.5 + [x, y]) / G + [area[0], area[1]]
     for p in pecas:
-        if getattr(p, '_longe', None): m, i = p._longe; m.uv = p.leve.uv[i]; p.longe = m
+        if getattr(p, '_longe', None):
+            m, i = p._longe; dm = _estica(m.V, m.tri(), m.uv); m.uv = p.leve.uv[i]; p.longe = m; e = _estica(m.V, m.tri(), m.uv) / np.maximum(dm, 1e-9); e = e / np.median(e)
+            if e.max() > 2 or e.min() < .5: raise ValueError('%s: o nível de longe lê a figura esticada (%.2f a %.2f vezes)' % (p.nome, e.min(), e.max()))
     return s / G * lado
 
 
