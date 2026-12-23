@@ -147,9 +147,9 @@
     const hip = (u, o) => { const y = le(t.gira, u), r = le(t.cai, u), X = c.quadrilX; o[0] = X * cos(y) * cos(r) + le(t.x, u); o[1] = X * sin(r); o[2] = -X * sin(y) * cos(r) + le(t.z, u); return o; }, HH = [0, 0, 0];
 
     // 2 — the ground: the foot's pitch and the knee's bend round the stance
-    const A = c.coxa, B = c.canela, LL = A * A + B * B, AB = 2 * A * B, r2 = g => LL + AB * cos(g), RM = r2(1.6 * G), off = 40 + 27 * J.q - 7 * J.velho - 6 * J.cri + 3 * J.gordo;
+    const A = c.coxa, B = c.canela, LL = A * A + B * B, AB = 2 * A * B, r2 = g => LL + AB * cos(g), RM = r2(1.6 * G), off = 40 + 27 * J.q - 7 * J.velho - 6 * J.cri + 9 * J.gordo + 1.5;
     const tCalc = .30 + .09 * (1 - J.q * .55) - .02 * J.cri; // (when the heel leaves)
-    const pit = curva([[0, J.p0], [.045, J.p0 * .42], [.09, 0], [tCalc, 0], [.5, (4 + 15 * J.q) * G], [D, off * G]], -12 * J.p0, undefined), joe = curva([[0, J.j0], [.135, J.j0 + J.cede], [.22, lerp(J.jm, J.j0 + J.cede, .5)], [.3, J.jm + 1.5 * G], [.39, J.jm], [.5, J.j5], [D, J.jt]], J.cede * 11);
+    const pit = curva([[0, J.p0], [.045, J.p0 * .42], [.09, 0], [tCalc, 0], [.5, (2 + 13 * J.q) * G], [D, off * G]], -12 * J.p0, undefined), joe = curva([[0, J.j0], [.135, J.j0 + J.cede], [.22, lerp(J.jm, J.j0 + J.cede, .5)], [.3, J.jm + 1.5 * G], [.39, J.jm], [.5, J.j5], [D, J.jt]], J.cede * 11);
     const sobre = (u, zf, p, g2) => { rola(c, p); hip(u, HH); const dz = zf - T * u + PE[0] - HH[2], dx = J.base / 2 - HH[0], q = g2 - dz * dz - dx * dx; return q > 0 ? PE[1] + sqrt(q) - HH[1] : 0; };
     let lo = 0, hi = .75 * c.escala; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (sobre(0, m, J.p0, r2(J.j0)) > sobre(.5, m, pit(.5), r2(J.j5))) lo = m; else hi = m; } let zf = (lo + hi) / 2; // (where the heel strikes: at first, where both legs ask the same height)
     // the hips' height: a wave of the step, a few harmonics, near what the knee asks and never above the leg's reach
@@ -176,14 +176,15 @@
     const knS = curva([[D, k1], [em(.27), max(J.dobra, k1 + .12)], [em(.47), J.dobra * .86], [em(.63), J.dobra * .52], [em(.77), J.dobra * .16 + J.j0 * .3], [em(.89), max(J.j0 - 1.5 * G, 2 * G)], [1, kt[0]]], vk, 0);
     const an0 = th1 + k1 - pD, an1 = th[0] + kt[0] - J.p0, anS = curva([[D, an0], [em(.09), an0 - 1.5 * G], [em(.28), lerp(an0, 0, .55)], [em(.48), 1.5 * G], [em(.72), 3 * G], [1, an1]], 0, undefined); // (the foot by its ankle: it hangs as it was pushed, then the shin draws the toes up)
     const ergue = W.ergue = x => 14 * G * sst(.12, .4, x) * (1 - .6 * sst(.8, 1, x)); // (the toes themselves are lifted, passing)
-    const n1 = 64, az = new Float64Array(n1 + 1), ay = new Float64Array(n1 + 1), ap = new Float64Array(n1 + 1), livre = i => { const s = sin(ap[i]), k = cos(ap[i]), y = ay[i] - c.tornozelo * k; return min(y - c.bola * s, y - c.bola * s - c.ponta * .9 * sin(ap[i] - ergue(i / n1)), y + c.calcanhar * s); };
+    rola(c, pD); const tD = PE[3], n1 = 64, az = new Float64Array(n1 + 1), ay = new Float64Array(n1 + 1), ap = new Float64Array(n1 + 1), livre = i => { const x = i / n1, s = sin(ap[i]), k = cos(ap[i]), y = ay[i] - c.tornozelo * k, tp = ap[i] - (pD - tD) * exp(-x * 9) - ergue(x), b = y - c.bola * s + c.hBola * k; return min(y - c.bola * s, b - c.hBola * cos(tp) - c.ponta * sin(tp), y + c.calcanhar * s); };
     for (let i = 0; i <= n1; i++) { const x = i / n1, u = em(x), a = thS(u), g = knS(u); hip(u, HH); ap[i] = a + g - anS(u); az[i] = T * u + HH[2] - A * sin(a) - B * sin(a + g); ay[i] = le(t.y, u) + HH[1] - A * cos(a) - B * cos(a + g); }
     rola(c, pD); const z0 = zf + PE[0], y0 = PE[1]; rola(c, J.p0); const z1 = zf + T + PE[0], y1 = PE[1];
     // (over the ground by just what this person clears; nowhere under it)
-    if (typeof process !== 'undefined' && process.env.DEP) for (let i = 16; i < 56; i += 4) console.log('livre', (em(i / n1) * 100).toFixed(1), (livre(i) * 1000).toFixed(1), 'joelho', (knS(em(i / n1)) / G).toFixed(1), 'coxa', (thS(em(i / n1)) / G).toFixed(1), 'pe', (ap[i] / G).toFixed(1));
     for (let r = 0; r < 4; r++) { let m = 1e9, im = 0; for (let i = floor(n1 * .32); i <= n1 * .74; i++) if (livre(i) < m) { m = livre(i); im = i / n1; } const d = J.sola - m; for (let i = 0; i <= n1; i++) { const x = i / n1; ay[i] += d * exp(-(((x - im) / .23) ** 2)) * sst(0, .2, x) * (1 - sst(.75, 1, x)); } }
-    for (let i = 1; i < n1; i++) { const x = i / n1, m = livre(i), q = .012 * sst(0, .25, x) * (1 - sst(.8, 1, x)); if (m < q) ay[i] += (q - m) * .9; }
+    for (let i = 1; i < n1; i++) { const x = i / n1, m = livre(i), q = .010 * sst(0, .14, x) * (1 - sst(.8, 1, x)); if (m < q) ay[i] += (q - m) * .9; }
     for (let r = 0; r < 2; r++) for (let i = 1, a = ay[0]; i < n1; i++) { const b = ay[i]; ay[i] = (a + 2 * b + ay[i + 1]) / 4; a = b; }
+    // (and the shin is thrown out in time: near the end the ankle is where the knee, as straight as it should be, puts it)
+    for (let i = 0; i < n1; i++) { const x = i / n1, w = sst(.50, .72, x); if (!w) continue; const u = em(x); hip(u, HH); const dy = le(t.y, u) + HH[1] - ay[i], dx = J.base / 2 - HH[0], q = r2(knS(u)) - dy * dy - dx * dx; if (q > 0) az[i] = lerp(az[i], T * u + HH[2] + sqrt(q), w); }
     const e0z = az[0] - z0, e1z = az[n1] - z1, e0y = ay[0] - y0, e1y = ay[n1] - y1; for (let i = 0; i <= n1; i++) { const x = i / n1, a = 1 - sst(0, .5, x), b = sst(.5, 1, x); az[i] = (az[i] - e0z * a - e1z * b - z0) / (z1 - z0); ay[i] -= e0y * a + e1y * b; }
     W.solto = { az, ay, ap, n: n1, y0, y1 }; t.pe = pt; t.joelho = kt; W.pD = pD; W.vp = vp;
 
@@ -244,7 +245,15 @@
 
   // ------------------------------ the pose ------------------------------
   // where the body is when the heel of step k strikes (even: the left), in metres of the way: every step a little its own, the left never the right
-  function marca(W, k) { const { J, T } = W; if (W.nu) return k * .5 * T; const s = J.p.semente; return T * (.5 * k + J.vida * .5 * (.6 * ruido(s, 1, k * .37) + .5 * caos(s, 2, k)) + (k & 1 ? J.torto : -J.torto) * .25); }
+  function marca(W, k) { const { J, T } = W; if (W.nu) return k * .5 * T; const s = J.p.semente; return T * (.5 * k + J.vida * .5 * (.6 * ruido(s, 1, k * .37) + .5 * caos(s, 2, k)) + (k & 1 ? J.torto : -J.torto) * .25) + atraso(W, k); }
+  // A child beside grown people falls a little behind at every step and makes it good with a hop, one step in eight or so: the foot that stands
+  // leaves the ground and comes down PULO metres on. In each eight steps the lag and the hop cancel, so nothing need be remembered
+  const pulaEm = (W, b) => (W.J.salta < .3 || W.nu || caos(W.J.p.semente, 41, b) > .45 ? -1 : b * 8 + 2 + floor(2 * (caos(W.J.p.semente, 42, b) + 1)));
+  const PULO = W => .19 * W.c.escala * min(1.2, W.J.salta);
+  function atraso(W, k) { if (!(W.J.salta > .3)) return 0; const b = floor(k / 8), q = pulaEm(W, b); return q < 0 ? 0 : PULO(W) * ((k > q ? 1 : 0) - (k - b * 8) / 8); }
+  const pula = (W, k) => W.J.salta > .3 && pulaEm(W, floor(k / 8)) === k; Passo.pula = pula;
+  // (the hips in a hop: they sink to spring, fly, and give on landing; x: the part of the step gone)
+  function voo(W, f) { const k = floor(2 * f); if (!pula(W, k)) return 0; const x = 2 * f - k; return W.c.escala * (-.030 * exp(-(((x - .27) / .13) ** 2)) + .052 * exp(-(((x - .55) / .13) ** 2)) - .030 * exp(-(((x - .84) / .10) ** 2))) * sst(0, .12, x) * (1 - sst(.92, 1, x)); }
   const F = { f: 0, k: 0, s0: 0, s1: 0, rit: 0 };
   function fase(W, s) { let k = floor(s / (W.T * .5)); while (marca(W, k) > s) k--; while (marca(W, k + 1) <= s) k++; const a = marca(W, k), b = marca(W, k + 1), h = b - a, x = (s - a) / h, m0 = 2 * h / (b - marca(W, k - 1)), m1 = 2 * h / (marca(W, k + 2) - a), x2 = x * x, x3 = x2 * x; F.k = k; F.f = (k + (x3 - 2 * x2 + x) * m0 + (3 * x2 - 2 * x3) + (x3 - x2) * m1) / 2; return F; }
   Passo.fase = (W, s) => fase(W, s).f;
@@ -267,9 +276,9 @@
     const gira = le(t.gira, f) * vg, cai = le(t.cai, f), torce = le(t.torce, f - .004) * vt, tomba = le(t.tomba, f) * vx, acena = le(t.acena, f), yb = le(t.y, f), quica = yb - W.m_y, senta = le(t.senta, f), px = le(t.x, f) * vx + equ.dx + viv * desvio(W, s);
     const lerGira = d => le(t.gira, f - d) * vg, lerTorce = d => le(t.torce, f - d) * vt, lerTomba = d => le(t.tomba, f - d) * vx, lerCai = d => le(t.cai, f - d);
     // the pelvis
-    O[0] = px; O[1] = yb; O[2] = s + le(t.z, f); euler(O, 3, gira, J.basc + acena * .5 + .012 * sin(2 * TAU * (f - .05)), cai);
+    const vo = voo(W, f), vo1 = vo ? voo(W, f - .02) - vo : 0; O[0] = px; O[1] = yb + vo; O[2] = s + le(t.z, f); euler(O, 3, gira, J.basc + acena * .5 + .012 * sin(2 * TAU * (f - .05)), cai);
     // the spine: from the pelvis's turn to the chest's, each joint a little after the one below; the lean that the balance asks; the round of the years
-    const eixo = J.eixo + equ.pit, cor = J.corcova, rol = equ.rol, sen = senta; let b = I.lombar * 7;
+    const eixo = J.eixo + equ.pit, cor = J.corcova, rol = equ.rol, sen = senta + vo1 * .5; let b = I.lombar * 7;
     ponto(O, b, O, 0, O, 3, 0, c.lombarY, -.012 * c.escala); O[b + 1] += sen * .3; euler(O, b + 3, lerp(lerGira(.008), torce, .16), LINHA[0] + eixo * .8 + acena * .5, lerp(lerCai(.01), lerTomba(-.01), .34) + rol * .55);
     let a = b; b = I.dorso * 7; ponto(O, b, O, a, O, a + 3, 0, c.dorsoY, 0); O[b + 1] += sen * .35; euler(O, b + 3, lerp(lerGira(.016), lerTorce(-.012), .6), LINHA[1] + eixo + cor * .36 + le(t.acena, f - .012) * .8, lerp(lerCai(.02), lerTomba(0), .72) + rol * .9);
     a = b; b = I.peito * 7; ponto(O, b, O, a, O, a + 3, 0, c.peitoY, 0); O[b + 1] += sen * .35; const yP = torce, xP = LINHA[2] + eixo + cor * .97 + le(t.acena, f - .024), rP = tomba + rol; euler(O, b + 3, yP, xP, rP);
@@ -281,7 +290,7 @@
     a = b; b = I.cabeca * 7; ponto(O, b, O, a, O, a + 3, 0, c.cabecaY, 0); euler(O, b + 3, yC, xC, rC);
 
     // the girdle and the arms
-    const ip = I.peito * 7, ob = le(t.ombro, f) * (1 + .4 * J.gordo);
+    const ip = I.peito * 7, ob = le(t.ombro, f) * (1 + .4 * J.gordo) + vo1 * 1.2, asa = pula(W, floor(2 * f)) ? .42 * sin(Math.PI * (2 * f - floor(2 * f))) ** 2 : 0; // (asa: the arms go out in a hop)
     for (let l = 0; l < 2; l++) {
       const q = l ? -1 : 1, seg = J.p.carga && lado === q, B = W.b[l], vv = l ? va2 : va, bA = seg ? 0 : tr((le(B.a, f) - 0) * vv, 0), ic = (I.claviculaE + l) * 7, ib = (I.bracoE + l) * 7, ia = (I.antebracoE + l) * 7, im = (I.maoE + l) * 7, idd = (I.dedosE + l) * 7, xc = .022 * c.escala, lc = c.ombroX - xc;
       // (the collar bone: a third of the arm's going forward and back, the shoulder's drop after the chest's, round shoulders carried forward; under a sack it is up)
@@ -289,7 +298,7 @@
       ponto(O, ib, O, ic, O, ic + 3, q * lc, 0, 0);
       if (seg) { // the arm that holds the sack: the hand on its front end, the elbow out before the ribs
         const g = I.carga * 7; carga(W, O, f, q); ponto(LE, 0, O, g, O, g + 3, q * .045, -.055, .27); O[ib + 3] = 0; perna(O, I.bracoE + l, I.antebracoE + l, LE[0], LE[1], LE[2], c.braco, c.antebraco + .03, q * 2.35 + yP, 1); euler(Q, 0, -q * 1.2, -.75, 0); mul(O, im + 3, O, ia + 3, Q, 0); ponto(O, im, O, ia, O, ia + 3, 0, -c.antebraco, 0); euler(Q, 0, 0, -.7, 0); mul(O, idd + 3, O, im + 3, Q, 0); ponto(O, idd, O, im, O, im + 3, 0, -c.mao * .52, 0); continue; }
-      const fr = le(B.f, f) * vv, e = fr - bA, mo = cl(le(B.m, f) * vv - fr, -.45, .6), de = cl(le(B.d, f) * vv - le(B.m, f) * vv + .32, .05, .9), av = (bA + J.atras) / (J.atras + J.frente), fora = J.fora * (1 + .10 * (1 - av)) + V * 1.2 * ruido(sem, 31 + l, f * .8) + (l ? .01 : 0);
+      const fr = le(B.f, f) * vv, e = fr - bA, mo = cl(le(B.m, f) * vv - fr, -.45, .6), de = cl(le(B.d, f) * vv - le(B.m, f) * vv + .32, .05, .9), av = (bA + J.atras) / (J.atras + J.frente), fora = J.fora * (1 + .10 * (1 - av)) + V * 1.2 * ruido(sem, 31 + l, f * .8) + (l ? .01 : 0) + asa;
       euler(Q, 0, yP * .55 - q * .10, 0, q * fora); euler(Q, 4, 0, -bA, 0); mul(O, ib + 3, Q, 0, Q, 4); ponto(O, ia, O, ib, O, ib + 3, 0, -c.braco, 0); // (it swings forward and in, back and out)
       euler(Q, 0, -q * (J.dentro + .16 * av), 0, 0); euler(Q, 4, 0, -e, -q * .06); mul(Q, 8, Q, 0, Q, 4); mul(O, ia + 3, O, ib + 3, Q, 8); ponto(O, im, O, ia, O, ia + 3, 0, -c.antebraco, 0);
       euler(Q, 0, -q * (.30 + .30 * av), 0, 0); euler(Q, 4, 0, -mo, -q * .05); mul(Q, 8, Q, 0, Q, 4); mul(O, im + 3, O, ia + 3, Q, 8); ponto(O, idd, O, im, O, im + 3, 0, -c.mao * .52, 0); euler(Q, 0, 0, 0, 0); euler(Q, 4, 0, -de * .4, q * de * .75); mul(O, idd + 3, O, im + 3, Q, 4);
@@ -301,17 +310,18 @@
     // the legs
     for (let l = 0; l < 2; l++) {
       const q = l ? -1 : 1, kc = ((k & 1) === l) ? k : k - 1, u = f - kc / 2, ic = I.coxaE + l, il = I.canelaE + l, ie = (I.peE + l) * 7, io = (I.pontaE + l) * 7; ponto(O, ic * 7, O, 0, O, 3, q * c.quadrilX, 0, 0); const hx = O[ic * 7], hh = O[ic * 7 + 1], hz = O[ic * 7 + 2];
-      let px, pz, rumo, ax, ay, az, p, tp; pegada(W, kc); px = PG[0]; pz = PG[1]; rumo = PG[2];
+      let px, pz, rumo, ax, ay, az, p, tp; pegada(W, kc); px = PG[0]; pz = PG[1]; rumo = PG[2]; const sal = pula(W, kc); if (sal) pz += PULO(W) * sst(.40, .68, 2 * u);
       if (u < D) {
         p = u * N > W.nd ? lerp(t.pe[W.nd], W.pD, (u - W.nd / N) / (D - W.nd / N)) : le(t.pe, u);
         const S = sin(rumo), C = cos(rumo), dist = pp => { rola(c, pp); const x = hx - px - S * PE[0], y = hh - PE[1], z = hz - pz - C * PE[0]; return x * x + y * y + z * z; };
         // (the heel rises as far as the knee keeps its own bend, whatever the step's length was)
         if (u > .2) { const g = le(t.joelho, min(u, W.nd / N)), alvo = c.coxa * c.coxa + c.canela * c.canela + 2 * c.coxa * c.canela * cos(g), w = 1 - sst(.51, D, u); if (w > 0) { let x0 = max(0, p - .2), x1 = p + .2, pp; if (dist(x0) <= alvo) pp = x0; else { for (let i = 0; i < 11; i++) { const m = (x0 + x1) / 2; if (dist(m) > alvo) x0 = m; else x1 = m; } pp = (x0 + x1) / 2; } p = lerp(p, pp, w); } const teto = (c.coxa + c.canela) ** 2 * .9997; for (let i = 0; i < 12 && dist(p) > teto; i++) p += .012; }
-        rola(c, p); ax = px + S * PE[0]; ay = PE[1]; az = pz + C * PE[0]; tp = PE[3];
+        let ar = 0; if (sal && u < .5) { const x = 2 * u, h = sst(.22, .40, x) * (1 - sst(.66, .84, x)); p = lerp(p, .62, h); ar = .045 * c.escala * exp(-(((x - .54) / .085) ** 2)); }
+        rola(c, p); ax = px + S * PE[0]; ay = PE[1] + ar; az = pz + C * PE[0]; tp = PE[3] + (ar > .002 ? min(.3, ar * 12) : 0);
       } else {
         const L = W.solto, x = (u - D) / (1 - D), y = x * L.n, i = min(L.n - 1, y | 0), h = y - i, e = L.az[i] + (L.az[i + 1] - L.az[i]) * h; p = L.ap[i] + (L.ap[i + 1] - L.ap[i]) * h; ay = L.ay[i] + (L.ay[i + 1] - L.ay[i]) * h;
         rola(c, W.pD); const t0 = PE[3], ax0 = px + sin(rumo) * PE[0], az0 = pz + cos(rumo) * PE[0], r0 = rumo; pegada(W, kc + 2); rola(c, J.p0); const ax1 = PG[0] + sin(PG[2]) * PE[0], az1 = PG[1] + cos(PG[2]) * PE[0]; az = lerp(az0, az1, e); ax = lerp(ax0, ax1, sst(0, 1, x)) + q * J.roda * sin(Math.PI * x) ** 2; rumo = lerp(r0, PG[2], sst(.1, .9, x)) + q * J.gordo * .12 * sin(Math.PI * x);
-        tp = p - (W.pD - t0) * exp(-x * 9) - W.ergue(x); // (the toes let go of their bend)
+        if (pula(W, kc + 1)) ay += .085 * c.escala * sin(Math.PI * cl(x * 1.15, 0, 1)) ** 2; tp = p - (W.pD - t0) * exp(-x * 9) - W.ergue(x); // (the toes let go of their bend; in a hop the free knee goes up)
       }
       perna(O, ic, il, ax, ay, az, c.coxa, c.canela, .45 * gira + .55 * rumo, 1);
       O[ie] = ax; O[ie + 1] = ay; O[ie + 2] = az; euler(O, ie + 3, rumo, p, 0); ponto(O, io, O, ie, O, ie + 3, 0, c.hBola - c.tornozelo, c.bola); euler(O, io + 3, rumo, tp, 0);
@@ -339,12 +349,12 @@
   const cinto = (c, i) => 1 / hypot(SX[i] / c.cintoX, SZ[i] / (SZ[i] > 0 ? c.cintoF : c.cintoZ));
   function saia(W) {
     const { c, O, T, fs, t, J } = W, L = c.saia, req = new Float64Array((N + 1) * SET), al = W.saia = new Float64Array((N + 1) * SET), rep = new Float64Array(SET);
-    for (let i = 0; i < SET; i++) rep[i] = (9 + 4 * abs(SX[i])) * G - .03 * SZ[i];
-    for (let n = 0; n <= N; n++) { pose(W, T * n / N, O, true); cintura(W, O); for (let i = 0; i < SET; i++) { let m = -.5; const R0 = cinto(c, i); for (let r = 1; r < ANE; r++) { const l = L * r / (ANE - 1), dx = CN[3] * SX[i] + CN[4] * SZ[i], dz = CN[3] * SZ[i] - CN[4] * SX[i]; m = max(m, atan2(fundo(W, O, CN[1] - l * .97, CN[0], CN[2], dx, dz) - R0, l * .97)); } req[n * SET + i] = m; } }
+    for (let i = 0; i < SET; i++) rep[i] = (5.5 + 1.5 * abs(SX[i]) + 1.5 * J.gordo) * G - .03 * SZ[i];
+    for (let n = 0; n <= N; n++) { pose(W, T * n / N, O, true); cintura(W, O); for (let i = 0; i < SET; i++) { let m = -.5; const R0 = cinto(c, i); for (let r = 4; r < ANE; r++) { const l = L * r / (ANE - 1), dx = CN[3] * SX[i] + CN[4] * SZ[i], dz = CN[3] * SZ[i] - CN[4] * SX[i]; m = max(m, atan2(fundo(W, O, CN[1] - l * .97, CN[0], CN[2], dx, dz) - R0, l * .97)); } req[n * SET + i] = m; } }
     const X = passa(t.x, acel(fs)), Zz = passa(t.z, acel(fs)), a = Float64Array.from(rep), va = new Float64Array(SET), sub = 6, dt = 1 / (fs * N * sub), w2 = 1.5 * GRAV / L, C = 2 * .36 * sqrt(w2), at = new Float64Array(SET);
     for (let i = 0; i < SET; i++) a[i] = max(a[i], req[i]);
     for (let n = 0; n < N * 4; n++) { const j = n % N; if (n >= N * 3) for (let i = 0; i < SET; i++) al[j * SET + i] = a[i];
-      for (let r = 0; r < sub; r++) { let m = 0, m0 = 0; for (let i = 0; i < SET; i++) { m += a[i]; m0 += rep[i]; } const w = r / sub; for (let i = 0; i < SET; i++) { const e = (i + 1) % SET, d = (i + SET - 1) % SET; at[i] = -w2 * sin(a[i] - rep[i]) - C * va[i] + 150 * (a[e] + a[d] - 2 * a[i]) - 34 * (m - m0) / SET - (lerp(X[j], X[j + 1], w) * SX[i] + lerp(Zz[j], Zz[j + 1], w) * SZ[i]) / L * 1.3; }
+      for (let r = 0; r < sub; r++) { let m = 0, m0 = 0; for (let i = 0; i < SET; i++) { m += a[i]; m0 += rep[i]; } const w = r / sub; for (let i = 0; i < SET; i++) { const e = (i + 1) % SET, d = (i + SET - 1) % SET; at[i] = -w2 * sin(a[i] - rep[i]) - C * va[i] + 150 * (a[e] + a[d] - 2 * a[i]) - 130 * (m - m0) / SET - (lerp(X[j], X[j + 1], w) * SX[i] + lerp(Zz[j], Zz[j + 1], w) * SZ[i]) / L * 1.3; }
         for (let i = 0; i < SET; i++) { va[i] += at[i] * dt; a[i] += va[i] * dt; const q0 = req[j * SET + i], q = lerp(q0, req[(j + 1) * SET + i], w), vq = (req[(j + 1) * SET + i] - q0) * N * fs; if (a[i] < q) { a[i] = q; va[i] = max(va[i], vq * .75); } } } }
     for (let i = 0; i < SET; i++) al[N * SET + i] = al[i]; W.redemoinho = passa(t.gira, fica(fs, 1.25, .4)); // (the hem turns after the belt)
   }
