@@ -18,3 +18,12 @@ Cada rodada: olhar (o juiz, as varetas, as figuras, o filme), escrever as três 
 14. **O filme de lado, 24 quadros seguidos.** A barriga do gordo está no peito, como a de um pombo; a criança passa na frente da velha no fim; a marcha dos outros sem falta grave (nenhum pé que patina, nenhuma perna pelo pano). → O mais largo da barriga desceu para cima da cinta; os lugares da fila.
 15. **Os pontos de luz, de novo.** A criança ainda é um moço pequeno: o mesmo balanço, os mesmos braços. → Os braços dela mais abertos (17°) e o cotovelo mais dobrado, a bacia mais alta no meio do passo, sobre a bola do pé; a passada mostrada nos pontos é a décima de todos, e na da criança cai um pulo.
 16. **O juiz.** Com a mola nova o calcanhar da criança descolava aos 20 % da passada. → A subida veio para perto dos 40 %: descola aos 29 %.
+17. **As figuras prontas, grandes.** Mãos cortadas na beira do quadro do carregador; os braços da criança cobrem os da vizinha na fila; nada na marcha pede volta. → Mais margem e mais espaço entre as fases.
+18. **O pulo no filme, 18 quadros seguidos.** O corpo se encolhe, o pé de apoio rola até a ponta e sai do chão, o joelho livre leva a túnica junto, a queda é na bola do pé e o pano assenta depois. Fica uma ponta dura no pano por três quadros, na descida.
+
+## O que fica
+
+- O tornozelo do moço dobra 17° no fim do apoio (a régua pede 8 a 14) e o do gordo empurra 22° (8 a 16): a perna de trás ainda paga com o tornozelo o que o quadril pagaria.
+- Os dedos dobram sempre os mesmos 30°.
+- O gordo pede a barriga mais solta: ela chega por último (7 % da passada), mas quase sem segundo balanço.
+- O pano é de 28 gomos com uma regra só; não faz dobra que nasce e morre.

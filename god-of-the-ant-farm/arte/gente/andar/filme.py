@@ -113,9 +113,9 @@ def salto(saida, q='crianca', passo=10, n=16, h=330):
 def fileira(saida, q, frente=False, n=12, h=760, dirs=224, s0=3., ss=2):
     """One alone, twelve phases of a stride side by side on one ground line, in the studio's light."""
     import barro
-    c = corpos()['corpos'][q]; s = s0 * c['T'] + np.arange(n) / n * c['T']; (P, S), = poses([(q, s, None)]); b = boneco(q); passo = (.62 if frente else .86) * c['alt'] / 1.75 * (1.25 if frente and c['gordo'] > .5 else 1.12 if frente and c['lado'] else 1); m = []
+    c = corpos()['corpos'][q]; s = s0 * c['T'] + np.arange(n) / n * c['T']; (P, S), = poses([(q, s, None)]); b = boneco(q); passo = (.62 if frente else .86) * c['alt'] / 1.75 * (1.25 if frente and c['gordo'] > .5 else 1.12 if frente and (c['lado'] or c['anos'] < 14) else 1); m = []
     for i in range(n): m += b.poe(P[i], S[i], ((i * passo) if frente else 0, -s[i] if frente else i * passo - s[i]))
-    L = (n - 1) * passo; m.append(piso(-.7, L + .7, -.9, .9, .035) if frente else piso(-.9, .9, -.7, L + .7, .035)); C = barro.Cena(m, dirs, 1700); campo = c['alt'] * 1.16; w = int(h * (L + .95 * c['alt'] / 1.75) / campo)
+    L = (n - 1) * passo; m.append(piso(-.7, L + .7, -.9, .9, .035) if frente else piso(-.9, .9, -.7, L + .7, .035)); C = barro.Cena(m, dirs, 1700); campo = c['alt'] * 1.16; w = int(h * (L + (1.2 if c['lado'] else 1.05) * c['alt'] / 1.75) / campo)
     im = C.foto(0 if frente else -90, 5, 'atelie', w, h, alvo=(L / 2, c['alt'] * .485, 0) if frente else (0, c['alt'] * .485, L / 2), campo=campo, fov=9, ss=ss); im.save(saida, quality=93)
 
 
