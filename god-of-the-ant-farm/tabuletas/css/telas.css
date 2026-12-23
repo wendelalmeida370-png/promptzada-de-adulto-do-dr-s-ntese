@@ -1,0 +1,131 @@
+/* ============================================================
+   As telas das Tabuletas: a taverna à noite. Primeiro o que é de todos
+   (as cores, as letras, as peças: a tábua, o botão, a fita, o painel, o
+   medalhão, a aba, a corda, os pinos), depois cada tela.
+   Quem faz a mesa usa as mesmas peças e as mesmas variáveis.
+   ============================================================ */
+@font-face { font-family: 'Cinzel'; src: url(../fontes/cinzel.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url(../fontes/alegreya.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url(../fontes/alegreya-italica.woff2) format('woff2'); font-weight: 400 900; font-style: italic; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  /* a noite e a madeira */
+  --noite: #0d0705; --noite-2: #180d08; --madeira: #2b190f; --madeira-2: #44291a; --mel: #8a5a30;
+  /* o pergaminho e a tinta */
+  --pergaminho: #ecdcb6; --pergaminho-2: #d2b987; --tinta: #2a190e; --tinta-2: #5d4127;
+  /* o que se lê sobre o escuro */
+  --osso: #f6ead0; --osso-2: #d9c39a; --osso-3: #b79d72;
+  /* os metais */
+  --ouro: #dba548; --ouro-claro: #fbe3a2; --ouro-velho: #8d6426; --prata: #cfd6dc; --prata-velha: #6f7a84; --bronze: #c98650; --bronze-velho: #6e4020;
+  /* a cera e a chama */
+  --cera: #a02c20; --cera-clara: #d44a34; --cera-funda: #5c130d; --chama: #ff9d3f; --chama-clara: #ffd98a; --brasa: #e4571d;
+  /* os povos */
+  --romano: #a3302e; --grego: #c8622c; --egipcio: #1f7f8c; --nordico: #4a6f96; --asteca: #2f8f5b; --classico: #3b4fa3; --formigas: #c98a22;
+  /* as letras */
+  --letra-nome: 'Cinzel', 'Trajan Pro', Georgia, serif; --letra: 'Alegreya', 'Palatino Linotype', Palatino, Georgia, serif;
+  /* as peles */
+  --pele-madeira: url(../arte/telas/madeira.webp); --pele-tabua: url(../arte/telas/tabua.webp); --pele-pergaminho: url(../arte/telas/pergaminho.webp);
+  /* os cantos seguros do telefone */
+  --sa-c: env(safe-area-inset-top, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-e: env(safe-area-inset-left, 0px); --sa-d: env(safe-area-inset-right, 0px);
+  --curva: cubic-bezier(.2, .8, .25, 1); --mola: cubic-bezier(.3, 1.6, .5, 1);
+  /* o fio de ouro com os cantos recortados e um prego em cada um (nove fatias) */
+  --fio-ouro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23e2b25a' stroke-width='1.3'%3E%3Cpath d='M16 5H44A11 11 0 0 0 55 16V44A11 11 0 0 0 44 55H16A11 11 0 0 0 5 44V16A11 11 0 0 0 16 5Z'/%3E%3C/g%3E%3Cg fill='%23b98434' stroke='%23341c0b' stroke-width='.8'%3E%3Ccircle cx='6.5' cy='6.5' r='2.6'/%3E%3Ccircle cx='53.5' cy='6.5' r='2.6'/%3E%3Ccircle cx='6.5' cy='53.5' r='2.6'/%3E%3Ccircle cx='53.5' cy='53.5' r='2.6'/%3E%3C/g%3E%3Cg fill='%23ffe9b5'%3E%3Ccircle cx='5.8' cy='5.8' r='.8'/%3E%3Ccircle cx='52.8' cy='5.8' r='.8'/%3E%3Ccircle cx='5.8' cy='52.8' r='.8'/%3E%3Ccircle cx='52.8' cy='52.8' r='.8'/%3E%3C/g%3E%3C/svg%3E");
+  /* a moldura de tinta do pergaminho: dois traços e um losango em cada canto */
+  --fio-tinta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%235f3d1c'%3E%3Cpath stroke-width='1.6' d='M20 7H52M65 20V52M52 65H20M7 52V20'/%3E%3Cpath stroke-width='.7' d='M20 11H52M61 20V52M52 61H20M11 52V20'/%3E%3Cpath stroke-width='1.1' d='M20 7C14 7 13 13 13 13S7 14 7 20M52 7C58 7 59 13 59 13S65 14 65 20M20 65C14 65 13 59 13 59S7 58 7 52M52 65C58 65 59 59 59 59S65 58 65 52'/%3E%3C/g%3E%3Cg fill='%23a02c20'%3E%3Cpath d='M7 3.6 10.4 7 7 10.4 3.6 7ZM65 3.6 68.4 7 65 10.4 61.6 7ZM7 61.6 10.4 65 7 68.4 3.6 65ZM65 61.6 68.4 65 65 68.4 61.6 65Z'/%3E%3C/g%3E%3C/svg%3E");
+  --corda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Crect width='16' height='10' rx='0' fill='%235b3d20'/%3E%3Cpath d='M-3 10C1 9 3 1 7 0H12C8 1 6 9 2 10ZM5 10C9 9 11 1 15 0H20C16 1 14 9 10 10Z' fill='%23b98d55'/%3E%3Cpath d='M-1 10C3 8 4 2 8 0M7 10C11 8 12 2 16 0' stroke='%23e6c68d' stroke-width='.9' fill='none'/%3E%3Cpath d='M0 0H16V1.4H0ZM0 8.6H16V10H0Z' fill='%23000' opacity='.28'/%3E%3C/svg%3E");
+}
+
+#telas { position: fixed; inset: 0; z-index: 20; pointer-events: none; font-family: var(--letra); font-size: 17px; line-height: 1.35; color: var(--osso); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#telas *, #telas *::before, #telas *::after { box-sizing: border-box; }
+#telas button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+#telas button:focus-visible, #telas [tabindex]:focus-visible, #telas input:focus-visible { outline: 2px solid var(--chama-clara); outline-offset: 3px; }
+#telas h1, #telas h2, #telas h3, #telas p { margin: 0; font-weight: inherit; }
+
+/* ------------------------------ as peças de todos ------------------------------ */
+/* os nomes: a letra lapidar, com o ouro batido por cima quando é título */
+.nome { font-family: var(--letra-nome); font-weight: 700; letter-spacing: .02em; line-height: 1.12; }
+.ouro-batido { background: linear-gradient(178deg, #fff2c8 6%, #f1c868 34%, #a9742a 52%, #f7d98d 60%, #c08a38 88%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 #3a1f0a) drop-shadow(0 2px 5px rgba(0, 0, 0, .7)); }
+.miudo { font-size: 15px; color: var(--osso-2); }
+.fala { font-style: italic; }
+
+/* a tábua: o fundo de quase tudo; madeira com espessura */
+.tabua { position: relative; border-radius: 5px; background: linear-gradient(180deg, rgba(255, 214, 150, .13), rgba(0, 0, 0, .12) 30%, rgba(0, 0, 0, .34)), linear-gradient(90deg, rgba(0, 0, 0, .42), transparent 9%, transparent 91%, rgba(0, 0, 0, .42)), var(--pele-madeira) 0 0 / 420px;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 165, .28), inset 0 -2px 0 rgba(0, 0, 0, .5), 0 3px 0 #150a05, 0 10px 22px rgba(0, 0, 0, .55); }
+.tabua::before, .botao::before { content: ''; position: absolute; inset: 2px; border: 18px solid transparent; border-image: var(--fio-ouro) 20 / 18px stretch; pointer-events: none; border-radius: 4px; }
+
+/* o botão: uma tábua clara que afunda no dedo */
+#telas .botao, .botao { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 10px 26px 11px; border-radius: 5px; font-family: var(--letra-nome); font-weight: 700; font-size: 18px; line-height: 1.12; letter-spacing: .03em; color: var(--osso); text-align: center;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .75), 0 0 12px rgba(0, 0, 0, .5); background: linear-gradient(180deg, rgba(255, 214, 150, .22), rgba(0, 0, 0, .05) 34%, rgba(0, 0, 0, .38)), linear-gradient(90deg, rgba(0, 0, 0, .4), transparent 12%, transparent 88%, rgba(0, 0, 0, .4)), var(--pele-tabua) 30% 40% / 380px;
+  box-shadow: inset 0 1px 0 rgba(255, 226, 172, .5), inset 0 -2px 0 rgba(0, 0, 0, .4), 0 4px 0 #26130a, 0 5px 0 #0c0603, 0 12px 18px rgba(0, 0, 0, .5); transition: transform .12s var(--curva), box-shadow .12s var(--curva), filter .2s; }
+#telas .botao:active, .botao:active, .botao.fundo { transform: translateY(3px); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55), 0 1px 0 #26130a, 0 2px 0 #0c0603, 0 4px 8px rgba(0, 0, 0, .5); }
+@media (hover: hover) { .botao:hover { filter: brightness(1.14); } }
+.botao > * { position: relative; }
+/* o que se quer que o dedo ache primeiro: a placa de ouro */
+#telas .botao.ouro, .botao.ouro { color: #311a07; text-shadow: 0 1px 0 rgba(255, 244, 205, .75); background: linear-gradient(180deg, rgba(255, 255, 255, .45), transparent 20%, rgba(94, 51, 8, .34) 96%), repeating-linear-gradient(91deg, rgba(255, 255, 255, .06) 0 1px, rgba(90, 50, 0, .05) 1px 3px), linear-gradient(100deg, #c2872f, #f6d583 22%, #d39c40 46%, #f9e09a 64%, #b97e2b);
+  box-shadow: inset 0 1px 0 #fff3c9, inset 0 -2px 0 rgba(90, 48, 4, .6), 0 4px 0 #6b430f, 0 5px 0 #231203, 0 0 26px rgba(255, 170, 70, .33), 0 14px 20px rgba(0, 0, 0, .5); }
+.botao.ouro::before { filter: brightness(.36) sepia(.4); }
+#telas .botao.ouro:active, .botao.ouro:active { box-shadow: inset 0 2px 6px rgba(90, 48, 4, .6), 0 1px 0 #6b430f, 0 2px 0 #231203; }
+/* a cera: o que não tem volta */
+#telas .botao.cera, .botao.cera { background: linear-gradient(180deg, rgba(255, 190, 160, .34), transparent 30%, rgba(40, 0, 0, .5)), linear-gradient(100deg, #7d1d14, #b8392a 40%, #8f251b); box-shadow: inset 0 1px 0 rgba(255, 200, 180, .55), 0 4px 0 #430c07, 0 5px 0 #140302, 0 12px 18px rgba(0, 0, 0, .5); }
+#telas .botao.menor, .botao.menor { min-height: 44px; font-size: 15px; padding: 8px 18px 9px; }
+#telas .botao[disabled], .botao[disabled], .botao.apagado { filter: grayscale(.75) brightness(.62); cursor: default; }
+.botao small { display: block; font-family: var(--letra); font-weight: 500; font-size: 15px; letter-spacing: 0; opacity: .92; margin-top: 2px; }
+/* o botão redondo: voltar, ajustes, fechar */
+#telas .rodela, .rodela { position: relative; width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 50%; color: var(--ouro-claro); background: radial-gradient(circle at 35% 28%, rgba(255, 220, 160, .3), transparent 45%), radial-gradient(circle, transparent 62%, rgba(0, 0, 0, .5)), var(--pele-tabua) center / 260px;
+  box-shadow: inset 0 0 0 2px #8d6426, inset 0 0 0 3px #1f1007, inset 0 1px 2px 3px rgba(255, 226, 172, .25), 0 3px 0 #1a0c05, 0 7px 14px rgba(0, 0, 0, .55); transition: transform .12s, filter .2s; }
+.rodela:active { transform: translateY(2px) scale(.97); }
+.rodela svg { width: 24px; height: 24px; }
+
+/* o painel: o pergaminho, com a borda queimada e a moldura de tinta */
+.painel { position: relative; color: var(--tinta); border-radius: 3px; background: radial-gradient(120% 100% at 50% 45%, transparent 55%, rgba(96, 52, 16, .5) 100%), var(--pele-pergaminho) 20% 10% / 520px;
+  box-shadow: inset 0 0 34px rgba(110, 62, 20, .5), inset 0 0 3px rgba(60, 28, 6, .9), 0 2px 0 #7d5b30, 0 14px 34px rgba(0, 0, 0, .6); padding: 22px 22px; }
+.painel::before { content: ''; position: absolute; inset: 3px; border: 22px solid transparent; border-image: var(--fio-tinta) 22 / 22px stretch; pointer-events: none; opacity: .8; }
+.painel > * { position: relative; }
+.painel .miudo { color: var(--tinta-2); }
+
+/* a fita de pano com as pontas dobradas */
+.fita { position: relative; display: inline-block; padding: 7px 24px 8px; font-family: var(--letra-nome); font-weight: 700; font-size: 16px; letter-spacing: .04em; line-height: 1.15; color: #ffeccb; text-shadow: 0 1px 1px rgba(40, 0, 0, .8); text-align: center;
+  background: linear-gradient(180deg, rgba(255, 190, 160, .28), transparent 25%, transparent 72%, rgba(40, 0, 0, .38)), repeating-linear-gradient(90deg, rgba(0, 0, 0, .045) 0 1px, transparent 1px 3px), var(--cor, var(--cera)); box-shadow: 0 3px 8px rgba(0, 0, 0, .45); }
+.fita::before, .fita::after { content: ''; position: absolute; top: 5px; bottom: -5px; width: 22px; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, .5)), var(--cor, var(--cera)); }
+.fita::before { left: -14px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
+.fita::after { right: -14px; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
+
+/* o medalhão: um rosto num aro de metal */
+.medalhao { --t: 84px; --aro: conic-gradient(from 210deg, #7b5320, #f5d58a, #a8742c, #ffe9b0, #7e561f, #e4b75f, #6c4718, #f1cd7d, #7b5320); position: relative; display: block; width: var(--t); height: var(--t); border-radius: 50%; flex: none; background: var(--aro); box-shadow: 0 1px 0 rgba(255, 240, 200, .5) inset, 0 4px 10px rgba(0, 0, 0, .6); }
+.medalhao::after { content: ''; position: absolute; inset: calc(var(--t) * .065); border-radius: 50%; box-shadow: inset 0 calc(var(--t) * .03) calc(var(--t) * .09) rgba(0, 0, 0, .75), inset 0 0 0 1px rgba(30, 12, 2, .9), 0 0 0 1px rgba(60, 32, 6, .8); pointer-events: none; }
+.medalhao > .cara { position: absolute; inset: calc(var(--t) * .065); border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--cor, #7a4a22) 78%, #fff 10%), color-mix(in srgb, var(--cor, #7a4a22) 45%, #000) 78%); }
+.medalhao > .cara img { position: absolute; width: 107%; left: -3.5%; top: -4.6%; height: auto; }
+.medalhao > .cara svg { position: absolute; inset: 14%; width: 72%; height: 72%; color: #ffe9bf; opacity: .92; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55)); }
+.medalhao.prata { --aro: conic-gradient(from 210deg, #59646e, #eff4f7, #8b98a3, #fff, #5d6872, #cfd8df, #59646e); }
+.medalhao.bronze { --aro: conic-gradient(from 210deg, #56301a, #e0a06a, #7e4a28, #f0bd8b, #5a331c, #c98650, #56301a); }
+.medalhao.ferro { --aro: conic-gradient(from 210deg, #1f1713, #6b5a4e, #2c211b, #7a6859, #241a15, #5a4a3f, #1f1713); }
+
+/* a corda que separa */
+.corda { height: 10px; background: var(--corda) 0 0 / 16px 10px repeat-x; border-radius: 5px; box-shadow: 0 3px 5px rgba(0, 0, 0, .45); }
+.risco { height: 11px; background: linear-gradient(90deg, transparent, currentColor 22%, currentColor 78%, transparent) center / 100% 1px no-repeat; position: relative; opacity: .65; }
+.risco::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; background: var(--cera); transform: rotate(45deg); box-shadow: 0 0 0 3px var(--fundo-risco, transparent); }
+
+/* as abas: plaquinhas penduradas */
+.abas { display: flex; gap: 6px; }
+#telas .aba, .aba { position: relative; min-width: 48px; min-height: 48px; padding: 8px 12px; border-radius: 0 0 8px 8px; font-family: var(--letra-nome); font-weight: 700; font-size: 15px; color: var(--osso-2); background: linear-gradient(180deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .15) 40%), var(--pele-madeira) 0 0 / 300px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(219, 165, 72, .26), 0 4px 8px rgba(0, 0, 0, .4); transition: transform .25s var(--mola), color .2s; }
+.aba.viva { color: var(--ouro-claro); transform: translateY(6px); background: linear-gradient(180deg, rgba(255, 190, 90, .28), rgba(0, 0, 0, .12)), var(--pele-tabua) 0 0 / 300px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .4), inset 0 0 0 1px var(--ouro), 0 6px 14px rgba(0, 0, 0, .5), 0 0 18px rgba(255, 160, 60, .25); }
+
+/* as pedras da raridade: losangos que se enchem */
+.pinos { display: inline-flex; gap: 5px; align-items: center; }
+.pino { width: 12px; height: 12px; transform: rotate(45deg); border-radius: 2px; background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 1.5px currentColor; opacity: .75; }
+.pino.cheio { background: linear-gradient(135deg, #fff, currentColor 45%, color-mix(in srgb, currentColor 55%, #000)); opacity: 1; box-shadow: 0 0 6px color-mix(in srgb, currentColor 60%, transparent); }
+.r-comum { color: #c9a77c; } .r-incomum { color: #d68a4e; } .r-rara { color: #d5dee6; } .r-lendaria { color: #ffcf5e; } .r-unica { color: #ff9d5c; }
+
+/* a chaminha: a força do adversário, as chamas de um poder */
+.chaminha { display: inline-block; width: 17px; height: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 22'%3E%3Cpath d='M8.6.6C9.6 4.6 16 8.4 16 14.4A7.5 7.2 0 0 1 1 14.6C1 11 3.4 9.8 4 6.6 5.8 7.8 6.2 9 6.4 10.2 8.2 7.6 9 4.4 8.6.6Z' fill='%23f0772a'/%3E%3Cpath d='M8.7 6.4C9.6 9 13.2 11 13.2 15A4.7 4.9 0 0 1 3.9 15.2C4 13 5.4 12.4 5.8 10.6 7 11.6 7 12.6 7.2 13.4 8.4 11.6 9 9.4 8.7 6.4Z' fill='%23ffc04d'/%3E%3Cpath d='M8.7 12.6C9.4 14 10.7 14.8 10.7 16.6A2.2 2.4 0 0 1 6.3 16.6C6.4 15 8.2 14.6 8.7 12.6Z' fill='%23fff3c4'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 5px rgba(255, 140, 40, .7)); }
+.chaminha.fria { filter: grayscale(1) brightness(.42); }
+
+/* o lacre de cera */
+.lacre { --t: 54px; width: var(--t); height: var(--t); display: grid; place-items: center; color: #ffd9c4; border-radius: 47% 53% 50% 50% / 52% 47% 53% 48%; background: radial-gradient(circle at 34% 26%, rgba(255, 214, 196, .65), transparent 26%), radial-gradient(circle at 50% 50%, transparent 46%, rgba(255, 150, 120, .4) 50%, rgba(60, 5, 0, .5) 56%, transparent 62%), radial-gradient(circle at 60% 70%, #7d1a11, #b13325 60%, #8d2217); box-shadow: 0 2px 5px rgba(0, 0, 0, .55), inset 0 -3px 5px rgba(50, 4, 0, .55); }
+.lacre svg { width: 48%; height: 48%; }
+
+/* a fileira que rola de lado, sem barra */
+.rola { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
+.rola::-webkit-scrollbar, .rola-x::-webkit-scrollbar { display: none; }
+.rola-x { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
