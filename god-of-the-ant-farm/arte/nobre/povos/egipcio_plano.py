@@ -906,18 +906,36 @@ def abutre(P):
 
 def falcao(P):
     """5.0 × 2.6, behind the throne: the great falcon, its wings over the whole wall, the disc on its head — cut down into the stone, then painted."""
-    w, h = 5.0, 2.6; T = Tela(w, h, 2048, 1024, '#cfb684', 2, False, False, 53, .80); cx = w / 2
+    w, h = 5.0, 2.6; T = Tela(w, h, 2048, 1024, '#1c3468', 2, False, False, 53, .80); cx = w / 2
     # the disc's light: long thin rays, only cut; the sky over it, the papyrus at its two sides, the ground
-    for i in range(-9, 10): a = -pi / 2 + i * .155; T.linha([(cx + .46 * cos(a), 2.10 + .46 * sin(a)), (cx + 3.2 * cos(a), 2.10 + 3.2 * sin(a))], [.012, .020], '#b99c68', .9)
-    T.forma(caixa(-1, 2.40, 6, 2.7), '#1b3064', .001, .001, .006, tom=0); _ceu(T, (.0, 2.42, w, 2.585), .165, .062, 5, .002)
+    for i in range(-9, 10): a = -pi / 2 + i * .155; T.linha([(cx + .46 * cos(a), 2.10 + .46 * sin(a)), (cx + 3.2 * cos(a), 2.10 + 3.2 * sin(a))], [.010, .022], '#b98a3e', .9)
+    T.forma(caixa(-1, 2.40, 6, 2.7), '#122450', .001, .001, .006, tom=0); _ceu(T, (.0, 2.42, w, 2.585), .165, .062, 5, .002)
     for s in (0, 1):
         x0 = 0 if s == 0 else w - .075; T.forma(caixa(x0 - .01, -.1, x0 + .085, 2.40), TINTA, .001, .001, .004, tom=0); T.forma(caixa(x0 + .008, -.1, x0 + .067, 2.40), '#e6dabd', .0014, .001, .004, tom=0); [T.forma(caixa(x0 + .015, i * .125 + .022, x0 + .060, i * .125 + .120), (AZUL, VERM, VERDE, OCRE)[i % 4], .002, .0014, .006, linha=(.0035, TINTA)) for i in range(19)]
-    T.forma(caixa(-1, -.1, 6, .10), AZUL, .001, .001, .006, tom=0); [T.linha([(.08 + i * .1, .022 + d + (.026 if i % 2 else 0)) for i in range(50)], .010, '#7fb7b4', .4) for d in (0, .036)]
+    T.forma(caixa(-1, -.1, 6, .10), '#122450', .001, .001, .006, tom=0); [T.linha([(.08 + i * .1, .022 + d + (.026 if i % 2 else 0)) for i in range(50)], .010, '#7fb7b4', .4) for d in (0, .036)]
     for s in (-1, 1):
         for d, y, r_, q in ((2.24, .98, .20, 1), (2.02, .72, .18, 2), (1.80, .92, .19, 3), (1.56, .62, .17, 4), (1.33, .74, .165, 5)): papiro(T, cx + s * d, .10, y, r_, s * .03, 1., .95, q + (7 if s > 0 else 0), .001)
         for d, r_, q in ((1.92, .15, 'azul'), (1.68, .14, 'rosa'), (1.44, .145, 'azul'), (1.20, .13, 'rosa'), (2.14, .13, 'azul')): T.forma(mo.fita([(cx + s * d, .09), (cx + s * d, .31)], .018), VERDE, .001, .002, .008, linha=(.003, TINTA)); lotus(T.em(cx + s * d, .30, r_), q, 7)
     ave_real(T, cx, 1.26, 2.00, 'falcao', .002, (.42, .265, .925, .325, .335, .43, .38)); d = (cx + .02, 2.105); T.ouro(bola(*d, .272), .012, .020, .16, linha=(.014, TINTA)); T.forma(bola(*d, .204), VERM, .020, .016, .16, linha=(.010, TINTA)); [T.ouro(bola(d[0] + .238 * cos(a), d[1] + .238 * sin(a), .014), .026, .006, .015, linha=(.004, TINTA)) for a in np.linspace(0, 2 * pi, 25)[:-1]]
-    F = T.folha(corte=.0028, afunda=.016, vario=.10, luva=.003); m, r_ = marmore(F.H, F.W, F.W / w, '#cfb684', '#b99a68', '#cfb585', 7, .8, .35, .02, .2, .8); f = (F.ids == 0)[..., None]; F.c = np.where(f, F.c * .45 + up2(F, m) * .55, F.c); return _sai(P, 'falcao', tempo(F, .35, .22, .08, '#d3bd8f', .5, .30), w, h)
+    F = T.folha(corte=.0028, afunda=.016, vario=.10, luva=.003); f = F.ids == 0; rim = f & (nd.distance_transform_edt(f) < .0095 * f.shape[1] / w); g = nd.gaussian_filter(rim.astype(np.float32), .7)[..., None]; F.c = F.c * (1 - .9 * g) + lin(hexa('#d9ab55')) * .9 * g  # (the night behind it, as behind everything high in this hall; a line of ochre round each thing parts it from the dark)
+    return _sai(P, 'falcao', tempo(F, .15, .12, .08, '#b9b48e', .35, .20), w, h)
+
+
+def esteira(P):
+    """2.4 × 2.4: the great mats of coloured reed that hung on the walls of the living rooms: nets of stepped lozenges between plain bands, every rush counted — quiet from afar."""
+    w = 2.4; T = Tela(w, w, 1024, 1024, '#e2d0a2', 2, True, True, 61, .84); q = w / 160; X = lambda k: k * q  # (q: a rush, a centimetre and a half; everything stands on it)
+    P_ = ((VERM, '#e2d0a2', AZUL, OCRE), (VERDE, '#e2d0a2', VERM, OCRE2)); faixa = 40                                             # (four mats side by side, each .60: a band, a net, a band)
+    degrau = lambda cx, cy, r: [(cx + X(a), cy + X(b)) for a, b in sum(([(r - 2 * i, 2 * i), (r - 2 * i, 2 * i + 2)] for i in range(r // 2)), [])]
+    def losango(cx, cy, r): d = [(x - cx, y - cy) for x, y in degrau(cx, cy, r)]; c = d + [(-x, y) for x, y in d[::-1]] + [(-x, -y) for x, y in d] + [(x, -y) for x, y in d[::-1]]; return [(cx + x, cy + y) for x, y in c]
+    for m in range(4):
+        x0 = X(m * faixa); C_ = P_[m % 2]
+        for a, b, cor in ((0, 1, TINTA), (1, 4, C_[2]), (4, 5, '#efe3c4'), (5, 6, TINTA), (34, 35, TINTA), (35, 36, '#efe3c4'), (36, 39, C_[2]), (39, 40, TINTA)): T.forma(caixa(x0 + X(a), -1, x0 + X(b), 4), cor, .0006, .0006, .004, tom=0)
+        for j in range(8):
+            cy = X(20 * j + 10); cx = x0 + X(20)
+            for r, cor, z in ((14, TINTA, .001), (12, C_[0], .0014), (8, C_[1], .0018), (6, C_[2], .0022), (2, C_[3], .0026)): T.forma(losango(cx, cy, r), cor, z, .0006, .004, tom=0)
+            for s in (-1, 1): [T.forma(losango(cx + s * X(14), cy + X(10), r), cor, .001 + .0004 * i, .0006, .004, tom=0) for i, (r, cor) in enumerate(((4, TINTA), (2, C_[3])))]
+    F = T.folha(corte=.0004, vario=.16); fios = lambda A: (lambda y, x: (np.abs(np.sin(np.pi * y * 160)) ** .5, np.sin(np.pi * x * 80) * np.where((y * 160).astype(int) % 2 == 0, 1, -1)))(*(np.mgrid[0:A.shape[0], 0:A.shape[1]] / A.shape[0])); a, b = fios(F.z); F.z = F.z + .0013 * a + .0003 * b; a, b = fios(F.c); F.c = F.c * (.80 + .22 * a + .05 * b)[..., None]
+    return _ladrilho(P, 'esteira', tempo(F, 0, .05, .05, '#c9b98e', .25), (w, w))
 
 
 def passadeira(P):
@@ -972,10 +990,10 @@ def tanque(P):
     T.niv = [v * .5 for v in T.niv]; T.red = [v * .45 for v in T.red]; F = T.folha(corte=.0007, mao=.0002, vario=.10); return _sai(P, 'tanque', tempo(F, .30, .12, .07, '#cdb98c', .30, .08), w, w)
 
 
-FAZ = dict(pantano=pantano, baixas=baixas, falcao=falcao, estrelas=estrelas, altas=altas, procissao=procissao, passadeira=passadeira, tanque=tanque, espirais=espirais, abutre=abutre, alabastro=alabastro, reboco=reboco, ondas=ondas)
+FAZ = dict(pantano=pantano, baixas=baixas, falcao=falcao, estrelas=estrelas, altas=altas, procissao=procissao, passadeira=passadeira, tanque=tanque, espirais=espirais, abutre=abutre, alabastro=alabastro, reboco=reboco, ondas=ondas, esteira=esteira)
 # (how each picture is kept: colour, relief, ORM — the quality, and how many times its fine grain is thinned first)
 w = lambda q, *f: ('webp', q, *f)
-GUARDA = dict(pantano=dict(heroi=1, a=w(67), n=w(38), o=w(26)), falcao=dict(heroi=1, a=w(70), n=w(42), o=w(26)), baixas=dict(a=w(72), n=w(44), o=w(28)), altas=dict(a=w(72), n=w(44), o=w(34)), procissao=dict(a=w(78), n=w(44), o=w(34)), estrelas=dict(a=w(70), n=w(46), o=w(20)), passadeira=dict(a=w(52), n=w(36, 1.4), o=w(28, 1.4)), tanque=dict(a=w(70), n=w(36, 1.4), o=w(30, 1.4)), espirais=dict(a=w(58), n=w(38), o=w(20)), abutre=dict(a=w(70), n=w(42), o=w(32)), alabastro=dict(a=w(72), n=w(34, 1.8), o=w(28, 1.8)), reboco=dict(a=w(84), n=w(74), o=w(40, 1.8)), ondas=dict(a=w(68), n=w(42), o=w(28)))
+GUARDA = dict(pantano=dict(heroi=1, a=w(67), n=w(38), o=w(26)), falcao=dict(heroi=1, a=w(58), n=w(38), o=w(24)), baixas=dict(a=w(60), n=w(44), o=w(28)), altas=dict(a=w(60), n=w(44), o=w(34)), procissao=dict(a=w(62), n=w(44), o=w(34)), estrelas=dict(a=w(70), n=w(46), o=w(20)), passadeira=dict(a=w(68), n=w(36, 1.4), o=w(28, 1.4)), tanque=dict(a=w(62), n=w(36, 1.4), o=w(30, 1.4)), espirais=dict(a=w(62), n=w(38), o=w(20)), abutre=dict(a=w(62), n=w(42), o=w(32)), alabastro=dict(a=w(72), n=w(34, 1.8), o=w(28, 1.8)), reboco=dict(a=w(84), n=w(74), o=w(40, 1.8)), ondas=dict(a=w(68), n=w(42), o=w(28)), esteira=dict(a=w(50), n=w(70), o=w(20)))
 
 
 if __name__ == '__main__':
