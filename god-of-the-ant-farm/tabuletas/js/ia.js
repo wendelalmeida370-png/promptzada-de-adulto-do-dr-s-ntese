@@ -11,10 +11,14 @@
   // ------------------------------ quanto vale uma tabuleta guardada ------------------------------
   // em pontos de força: a dela mais o que o poder costuma render (medido no qa/equilibrio.js)
   const VAL = {
-    forca: n => n, golpe: n => n * 0.95, raio: () => 2.6, queda: n => 4.5 - n * 0.6, troca: () => 4.6, balanca: n => n - 1.4, avesso: n => n * 0.45, furia: n => n * 0.45, virada: n => n * 0.45, legiao: n => n * 1.3, bando: n => n * 0.6, alto: n => n * 0.75,
-    cacada: n => n * 2.6, matador: n => n * 0.3, desafia: n => n * 0.4, sacrificio: () => 1.6, roda: () => 4, egide: () => 1.4, vento: () => 0.8, vinho: () => 0.6, noite: () => 1.6, usurpa: () => 2, firme: () => 0.6, pesagem: n => n * 0.4, juiz: () => 0.8,
-    muralha: n => n * 0.4, renasce: n => 1.4 + n * 0.7, compra: n => n * 0.6, fio: () => 1.1, guia: n => n * 0.17, provoca: n => n * 0.95 + 0.6, furto: () => 1.3, devora: () => 0.9, presagio: n => n * 0.75, estandarte: n => n * 1.4, maldicao: n => n * 0.75,
-    visao: () => 1.3, chama: n => n * 0.75, graca: () => 1.2, mare: () => 1.2, oferenda: n => n * 0.8, mordida: n => n * 0.6, escudo: () => 1.8, martelo: n => n + 1.8, eco: () => 6, aberta: () => 1.5, primeira: () => 2, enxame: n => n * 0.8, mao: () => 2,
+    forca: n => n, golpe: n => n * 0.95, raio: () => 2.6, queda: n => 4.5 - n * 0.6, troca: () => 4.6, balanca: n => n - 1.4, avesso: n => n * 0.45, furia: n => n * 0.45, virada: n => n * 0.45,
+      legiao: n => n * 1.3, bando: n => n * 0.6, alto: n => n * 0.75,
+    cacada: n => n * 2.6, matador: n => n * 0.3, desafia: n => n * 0.4, sacrificio: () => 1.6, roda: () => 4, egide: () => 1.4, vento: () => 0.8, vinho: () => 0.6, noite: () => 1.6, usurpa: () => 2,
+      firme: () => 0.6, pesagem: n => n * 0.4, juiz: () => 0.8,
+    muralha: n => n * 0.4, renasce: n => 1.4 + n * 0.7, compra: n => n * 0.6, fio: () => 1.1, guia: n => n * 0.17, provoca: n => n * 0.95 + 0.6, furto: () => 1.3, devora: () => 0.9,
+      presagio: n => n * 0.75, estandarte: n => n * 1.4, maldicao: n => n * 0.75,
+    visao: () => 1.3, chama: n => n * 0.75, graca: () => 1.2, mare: () => 1.2, oferenda: n => n * 0.8, mordida: n => n * 0.6, escudo: () => 1.8, martelo: n => n + 1.8, eco: () => 6, aberta: () => 1.5,
+      primeira: () => 2, enxame: n => n * 0.8, mao: () => 2,
   };
   IA.VAL = VAL;
   const val = (p, n) => (VAL[p] ? VAL[p](n) : 0);
@@ -34,8 +38,10 @@
     for (let i = 1; i < n; i++) { const x = ESC[i]; let j = i - 1; while (j >= 0 && ESC[j] < x) { ESC[j + 1] = ESC[j]; j--; } ESC[j + 1] = x; }
     let t = 0; for (let k = 0; k < falta; k++) t += (cam[6 - k].v + (k === falta - 1 ? extra : 0)) * ESC[k] * K * g.guarda;        // (as melhores para as maiores)
     const v1 = cam[r].v + extra; t += ((l.prox[0] || 0) - l.mal) * v1 * K + (falta > 1 ? (l.prox[1] || 0) * cam[r + 1].v * K : 0);
-    t += Math.min(l.chamas, falta * 2) * 0.3 * g.chama; if (l.graca) t += 0.4; if (l.seco) t -= 0.35 * (l.chamas > 0 ? 1 : 0.2); if (l.ve) t += 0.22 * v1; if (l.veMao) t += 0.12 * v1; if (l.aberta) t -= 0.12 * falta; if (!l.usou) t += 0.9;
-    for (const id of l.mao) { const cs = R.conjuntosDe(id); for (let q = 0; q < cs.length; q++) { const c = cs[q]; if (l.conj.includes(c.k)) continue; let j = 0; for (const x of c.ids) if (l.jog.includes(x)) j++; if (j === 2) t += 1.2; else if (j === 1 && falta > 1) t += 0.2; } }
+    t += Math.min(l.chamas, falta * 2) * 0.3 * g.chama; if (l.graca) t += 0.4; if (l.seco) t -= 0.35 * (l.chamas > 0 ? 1 : 0.2); if (l.ve) t += 0.22 * v1; if (l.veMao) t += 0.12 * v1;
+      if (l.aberta) t -= 0.12 * falta; if (!l.usou) t += 0.9;
+    for (const id of l.mao) { const cs = R.conjuntosDe(id); for (let q = 0; q < cs.length; q++) { const c = cs[q]; if (l.conj.includes(c.k)) continue; let j = 0;
+      for (const x of c.ids) if (l.jog.includes(x)) j++; if (j === 2) t += 1.2; else if (j === 1 && falta > 1) t += 0.2; } }
     return t;
   };
   const chance = (s, eu, r, g) => {
@@ -45,24 +51,30 @@
     return 1 / (1 + Math.exp(-1.9 * d / Math.sqrt(v)));
   };
   const NEUTRO = { guarda: 1, chama: 1 };
-  const gosto = (j, forca) => { const k = forca === 3 ? 0.6 : 1; return { guarda: 1 + k * (0.35 * (j.paciente || 0) - 0.4 * (j.ousado || 0) + 0.1 * (j.avaro || 0)), chama: 1 + k * (1.6 * (j.avaro || 0) - 0.6 * (j.ousado || 0)) }; };
+  const gosto = (j, forca) => { const k = forca === 3 ? 0.6 : 1;
+    return { guarda: 1 + k * (0.35 * (j.paciente || 0) - 0.4 * (j.ousado || 0) + 0.1 * (j.avaro || 0)), chama: 1 + k * (1.6 * (j.avaro || 0) - 0.6 * (j.ousado || 0)) }; };
 
   // ------------------------------ o que o outro pode ter ------------------------------
   const POVO = {}; for (const id in C) (POVO[C[id].povo] = POVO[C[id].povo] || []).push(id);
-  const acasoDe = (o, v) => { const a = o && o.acaso; if (a && a.um) return a; if (typeof a === 'function') return { um: a }; let h = 7; for (const id of v.eu.mao) h = T.mistura(h, T.semente(id)); return new T.Acaso(T.mistura(h, v.r * 97 + v.lado)); };
+  const acasoDe = (o, v) => { const a = o && o.acaso; if (a && a.um) return a; if (typeof a === 'function') return { um: a }; let h = 7; for (const id of v.eu.mao) h = T.mistura(h, T.semente(id));
+    return new T.Acaso(T.mistura(h, v.r * 97 + v.lado)); };
   const imagina = (v, ac) => {                                         // uma mão possível do outro
     const o = v.outro; if (o.mao) return o.mao.slice(); const mao = o.sabida.slice(); if (o.escolha && !mao.includes(o.escolha.id)) mao.push(o.escolha.id);
     const usadas = new Set(o.jog); for (const id of mao) usadas.add(id); const l = POVO[o.povo] || POVO.romano; let guarda = 0;
-    while (mao.length < o.maoN && guarda++ < 200) { const id = l[Math.floor(ac.um() * l.length)]; if (usadas.has(id) || (C[id].exp && ac.um() > 0.3) || (C[id].rar === 'unica' && C[id].exp > 1)) continue; usadas.add(id); mao.push(id); }
+    while (mao.length < o.maoN && guarda++ < 200) { const id = l[Math.floor(ac.um() * l.length)];
+      if (usadas.has(id) || (C[id].exp && ac.um() > 0.3) || (C[id].rar === 'unica' && C[id].exp > 1)) continue; usadas.add(id); mao.push(id); }
     return mao;
   };
   // um estado inteiro, como o cérebro o imagina (o monte: uns quaisquer, só para as compras terem o que trazer)
-  const MONTE = {}; for (const p in POVO) { const l = POVO[p].filter(id => C[id].rar === 'comum' || C[id].rar === 'incomum').sort((a, b) => peso[a] - peso[b]), m = l.length >> 1; MONTE[p] = [l[m], l[Math.max(0, m - 1)], l[Math.min(l.length - 1, m + 1)], l[m]]; }
+  const MONTE = {}; for (const p in POVO) { const l = POVO[p].filter(id => C[id].rar === 'comum' || C[id].rar === 'incomum').sort((a, b) => peso[a] - peso[b]), m = l.length >> 1;
+    MONTE[p] = [l[m], l[Math.max(0, m - 1)], l[Math.min(l.length - 1, m + 1)], l[m]]; }
   const monta = (v, mao) => {
-    const lado = (x, m, topo) => ({ povo: x.povo, mil: x.mil, baralho: [], ouro: x.ouro || {}, monte: x.monteN ? (topo ? [topo] : []).concat(MONTE[x.povo] || MONTE.romano).slice(0, x.monteN) : [], mao: m.slice(), sub: x.sub, jog: x.jog, sabida: [], conj: x.conj, gloria: x.gloria, chamas: x.chamas,
+    const lado = (x, m, topo) => ({ povo: x.povo, mil: x.mil, baralho: [], ouro: x.ouro || {}, monte: x.monteN ? (topo ? [topo] : []).concat(MONTE[x.povo] || MONTE.romano).slice(0, x.monteN) : [],
+      mao: m.slice(), sub: x.sub, jog: x.jog, sabida: [], conj: x.conj, gloria: x.gloria, chamas: x.chamas,
       ven: x.ven, perdeu: x.perdeu, prox: x.prox, mal: x.mal, graca: x.graca, seco: x.seco, ve: x.ve, veMao: false, aberta: x.aberta, mais: x.mais, usou: x.usou });
     const eu = lado(v.eu, v.eu.mao, v.eu.topo), ele = lado(v.outro, mao);
-    const vals = [1, 1, 2, 2, 3, 3, 4]; return { r: v.r, casa: v.casa, caminho: v.caminho.map((c, i) => ({ k: c.k || 'cesta', v: c.v || vals[i] })), altar: v.altar, dono: v.dono, sem: v.sem, lados: v.lado === 0 ? [eu, ele] : [ele, eu] };
+    const vals = [1, 1, 2, 2, 3, 3, 4]; return { r: v.r, casa: v.casa, caminho: v.caminho.map((c, i) => ({ k: c.k || 'cesta', v: c.v || vals[i] })), altar: v.altar, dono: v.dono, sem: v.sem,
+      lados: v.lado === 0 ? [eu, ele] : [ele, eu] };
   };
   const pode = (s, i, id) => { const l = s.lados[i], a = C[id].ac; return a && !s.sem.chama && !l.seco && s.altar[s.altar.length - 1].k !== 'mascara' && R.custo(s, i, id) <= l.chamas; };
   const jogadas = (s, i, so) => {
@@ -73,7 +85,8 @@
     }
     return r;
   };
-  const emprestado = (mao, eu) => { let m = null, v = -1; for (const id of mao) { if (id === eu || !C[id].p || C[id].p === 'primeira') continue; const x = val(C[id].p, C[id].n); if (x > v) { v = x; m = id; } } return m; };
+  const emprestado = (mao, eu) => { let m = null, v = -1; for (const id of mao) { if (id === eu || !C[id].p || C[id].p === 'primeira') continue; const x = val(C[id].p, C[id].n);
+    if (x > v) { v = x; m = id; } } return m; };
 
   // ------------------------------ a tabela e a mistura ------------------------------
   let copia = null; const par = [null, null];
@@ -94,7 +107,8 @@
   // os dois aprendem jogando um contra o outro na tabela (o arrependimento de cada escolha): a mistura de cada um, em poucas voltas
   const W = new Float64Array(32);
   const mistura = (M, voltas) => {
-    const n = M.minhas.length, rx = new Float64Array(n), sx = new Float64Array(n), x = new Float64Array(n), ry = M.map(m => new Float64Array(m.dela.length)), y = M.map(m => new Float64Array(m.dela.length)), u = new Float64Array(n);
+    const n = M.minhas.length, rx = new Float64Array(n), sx = new Float64Array(n), x = new Float64Array(n), ry = M.map(m => new Float64Array(m.dela.length)),
+      y = M.map(m => new Float64Array(m.dela.length)), u = new Float64Array(n);
     const pega = (r, p) => { let t = 0; for (let k = 0; k < r.length; k++) t += r[k] > 0 ? r[k] : 0; for (let k = 0; k < r.length; k++) p[k] = t > 0 ? (r[k] > 0 ? r[k] / t : 0) : 1 / r.length; };
     let valor = 0;
     for (let q = 0; q < voltas; q++) {
@@ -147,7 +161,8 @@
     }
     if (L.mil === 'classico') {
       if (fim) return null; const a = tabela(v, o, ac, 3), x = mistura(a, 40).valor, w = JSON.parse(JSON.stringify(v)), i = v.r - 1, t = w.caminho[i]; w.caminho[i] = w.caminho[i + 1]; w.caminho[i + 1] = t;
-      w.altar[w.altar.length - 1] = { k: w.caminho[i].k || 'cesta', v: w.caminho[i].v }; w.eu.usou = true; const y = mistura(tabela(w, o, ac, 3), 40).valor; return y - x > (v.r >= 6 ? 0.005 : 0.03) ? { alvo: null } : null;
+      w.altar[w.altar.length - 1] = { k: w.caminho[i].k || 'cesta', v: w.caminho[i].v }; w.eu.usou = true; const y = mistura(tabela(w, o, ac, 3), 40).valor;
+        return y - x > (v.r >= 6 ? 0.005 : 0.03) ? { alvo: null } : null;
     }
     return null;
   };
@@ -160,13 +175,15 @@
     const de = 0.72 - 0.1 * (j.ousado || 0) + 0.06 * (j.paciente || 0) + (o.forca === 1 ? 0.06 : 0); if (c > de && c < 0.95) return ac.um() < 0.55 + 0.3 * (j.ousado || 0);
     return c < 0.45 && c > 0.15 && ac.um() < 0.16 * (j.blefe || 0);                                // (o blefe: dobra quem devia ter medo)
   };
-  IA.aceita = (v, o) => { o = quer(o); const j = o.jeito, c = IA.chance(v, o), ac = acasoDe(o, v); return c + (ac.um() - 0.5) * (o.forca === 1 ? 0.16 : 0.06) > 0.25 - 0.12 * (j.ousado || 0) + 0.1 * (j.avaro || 0) + 0.04 * (j.paciente || 0) - 0.04 * (j.blefe || 0); };
+  IA.aceita = (v, o) => { o = quer(o); const j = o.jeito, c = IA.chance(v, o), ac = acasoDe(o, v);
+    return c + (ac.um() - 0.5) * (o.forca === 1 ? 0.16 : 0.06) > 0.25 - 0.12 * (j.ousado || 0) + 0.1 * (j.avaro || 0) + 0.04 * (j.paciente || 0) - 0.04 * (j.blefe || 0); };
 
   // «monta para mim»: o melhor baralho do molde com o que se tem (ids: a coleção; povo: de quem é o milagre)
   IA.monta = (ids, povo) => {
     const M = R.MOLDE, q = { unica: 0, lendaria: 0, rara: 0, incomum: 0 }, r = []; let fora = 0; const nota = id => peso[id] + (C[id].povo === povo ? 0.8 : 0);
     const l = [...new Set(ids)].filter(id => C[id]).sort((a, b) => nota(b) - nota(a));
-    const tenta = teto => { for (const id of l) { if (r.length >= teto || r.includes(id)) continue; const c = C[id], v = c.povo !== povo; if (v && fora >= M.viajantes) continue; if (c.rar !== 'comum' && q[c.rar] >= M[c.rar]) continue; if (c.rar !== 'comum') q[c.rar]++; if (v) fora++; r.push(id); } };
+    const tenta = teto => { for (const id of l) { if (r.length >= teto || r.includes(id)) continue; const c = C[id], v = c.povo !== povo; if (v && fora >= M.viajantes) continue;
+      if (c.rar !== 'comum' && q[c.rar] >= M[c.rar]) continue; if (c.rar !== 'comum') q[c.rar]++; if (v) fora++; r.push(id); } };
     tenta(M.total); return r;
   };
 })(typeof window !== 'undefined' ? (window.T = window.T || {}) : (globalThis.T = globalThis.T || {}));

@@ -82,7 +82,8 @@
     const lados = o.lados.map((l, i) => {
       const bar = l.baralho.filter(id => C[id]); const m = op.montes && op.montes[i];
       return { povo: l.povo || R.povoDe(bar), nome: l.nome || '', baralho: bar, ouro: l.ouro || {}, monte: m ? m.filter(id => C[id]) : ac.embaralha(bar), mao: [], sub: [], jog: [], sabida: [], conj: [],
-        gloria: 0, chamas: R.CHAMA_INICIAL, ven: 0, perdeu: false, prox: [], mal: 0, graca: false, seco: false, ve: false, veMao: false, aberta: false, mais: {}, usou: false, dobrou: false, trocou: false, escolha: null };
+        gloria: 0, chamas: R.CHAMA_INICIAL, ven: 0, perdeu: false, prox: [], mal: 0, graca: false, seco: false, ve: false, veMao: false, aberta: false, mais: {}, usou: false, dobrou: false,
+          trocou: false, escolha: null };
     });
     // (quem olha pelo vidro não tem milagre próprio: usa o do outro)
     for (let i = 0; i < 2; i++) lados[i].mil = R.MILAGRES[lados[i].povo] ? lados[i].povo : R.MILAGRES[lados[1 - i].povo] ? lados[1 - i].povo : 'romano';
@@ -126,7 +127,8 @@
   // o virar em curso mora nestas variáveis (uma conta de cada vez: o cérebro faz centenas por escolha, e assim não se cria nada à toa).
   // S: o estado · L: os lados · F: a fita, ou null quando só a conta interessa · A: as duas tabuletas na mesa · VENCE: 0, 1, -1 (empate) ou null
   let S = null, L = null, F = null, BASEV = 0, DOB = 0, VALE = 0, VENCE = null;
-  const mesa = i => ({ i, id: '', c: null, f: 0, ac: false, base: NADA, lit: NADA, semP: false, semL: false, firme: false, juiz: false, prox: 0, mal: 0, custo: 0, volta: 0, rouba: -1, sopra: false, calaP: null, calaL: null });
+  const mesa = i => ({ i, id: '', c: null, f: 0, ac: false, base: NADA, lit: NADA, semP: false, semL: false, firme: false, juiz: false, prox: 0, mal: 0, custo: 0, volta: 0, rouba: -1, sopra: false,
+    calaP: null, calaL: null });
   const A = [mesa(0), mesa(1)];
   const dobraVale = (por, nome) => { DOB++; const de = VALE; VALE = BASEV * (1 + Math.min(2, DOB)); if (F && VALE !== de) F.push({ e: 'valor', de, para: VALE, por, nome }); };
   const diP = (a, p, n, acesa, mais) => { if (F) F.push(Object.assign({ e: 'poder', lado: a.i, p, n, acesa: !!acesa, nome: a.c.nome }, mais)); };
@@ -220,7 +222,8 @@
     let triunfo = -1;
     for (let i = 0; i < 2; i++) {
       const l = L[i], m = e[i].milagre && !l.usou ? l.mil : null; if (!m || R.MILAGRES[m].quando !== 'junto') continue;
-      const M = R.MILAGRES[m]; let alvo = null; if (m === 'asteca') { const quer = e[i].alvo, dela = P[A[i].c.p] && P[A[i].c.p].alvo; alvo = !dela && l.mao.includes(quer) ? quer : pior(l.mao.filter(x => !dela || x !== quer)); if (!alvo) continue; }
+      const M = R.MILAGRES[m]; let alvo = null; if (m === 'asteca') { const quer = e[i].alvo, dela = P[A[i].c.p] && P[A[i].c.p].alvo;
+        alvo = !dela && l.mao.includes(quer) ? quer : pior(l.mao.filter(x => !dela || x !== quer)); if (!alvo) continue; }
       l.usou = true; if (F) F.push({ e: 'milagre', lado: i, povo: m, alvo, nome: M.nome });
       if (m === 'romano') triunfo = triunfo === -1 ? i : 2;
       if (m === 'nordico') dobraVale('milagre', M.nome);
@@ -245,7 +248,8 @@
     const decidido = VENCE !== null;                                     // (o destino já disse: poder nenhum acontece)
     if (!decidido) {
       // ---- 2. o que apaga
-      if (of === 'mascara') for (const a of A) { if (F && a.base.length && !a.semP) F.push({ e: 'apaga', lado: a.i, o: 'poder', por: 'mascara', nome: R.OFERENDAS.mascara.nome }); a.semP = a.semL = true; a.firme = false; }
+      if (of === 'mascara') for (const a of A) { if (F && a.base.length && !a.semP) F.push({ e: 'apaga', lado: a.i, o: 'poder', por: 'mascara', nome: R.OFERENDAS.mascara.nome });
+        a.semP = a.semL = true; a.firme = false; }
       // (quem vira outra coisa vira primeiro: a Primeira Tabuleta, o Espelho, a Senhora das Serpentes)
       for (const a of A) if (!a.semP && a.base.length && a.base[0][0] === 'primeira') {
         const l = L[a.i], serve = x => BASE[x].length > 0 && BASE[x][0][0] !== 'primeira'; let id = e[a.i].alvo; if (!l.mao.includes(id) || !serve(id)) id = melhor(l.mao.filter(serve), 99);
@@ -293,7 +297,8 @@
       if (of === 'pao') chama(s, 1 - vence, 1, 'pao', F);
       if (of === 'manto' && m.chamas) { chama(s, 1 - vence, -1, 'manto', F); chama(s, vence, 1, 'manto', F); }
       if (of === 'arca') l.veMao = true;
-      if (ativo(w, 'furto') && m.mao.length) { const x = melhor(m.mao, 99); daMao(m, x); diP(w, 'furto', 0, false); if (F) F.push({ e: 'rouba', lado: vence, id: x, por: 'furto' }); if (l.mao.length < R.MAO_CHEIA) praMao(l, x, 1); else l.sub.push(x); }
+      if (ativo(w, 'furto') && m.mao.length) { const x = melhor(m.mao, 99); daMao(m, x); diP(w, 'furto', 0, false); if (F) F.push({ e: 'rouba', lado: vence, id: x, por: 'furto' });
+        if (l.mao.length < R.MAO_CHEIA) praMao(l, x, 1); else l.sub.push(x); }
       if (ativo(w, 'devora') && m.mao.length) { const x = melhor(m.mao, 99); daMao(m, x); m.sub.push(x); diP(w, 'devora', 0, false); if (F) F.push({ e: 'perde', lado: 1 - vence, id: x, por: 'devora' }); }
       if (of === 'lira' && !q.volta) q.volta = 'lira';
       if (s.casa === 'agon') compra(s, 1 - vence, 1, 'agon', F);
@@ -378,7 +383,8 @@
     if (l.usou) return 'Um milagre por partida, e o seu já aconteceu.';
     if (l.escolha) return 'A sua tabuleta já está na mesa.';
     if (l.mil === 'grego') { if (l.ve) return 'Você já vai ver a tabuleta dele nesta rodada.'; if (o.ve) return 'O outro já espera para ver a sua: duas visões se anulam.'; }
-    if (l.mil === 'egipcio') { if (!l.sub.length) return 'O seu submundo ainda está vazio.'; if (l.mao.length >= R.MAO_CHEIA) return 'A sua mão está cheia.'; if (alvo !== undefined && !l.sub.includes(alvo)) return 'Escolha uma que esteja no seu submundo.'; }
+    if (l.mil === 'egipcio') { if (!l.sub.length) return 'O seu submundo ainda está vazio.'; if (l.mao.length >= R.MAO_CHEIA) return 'A sua mão está cheia.';
+      if (alvo !== undefined && !l.sub.includes(alvo)) return 'Escolha uma que esteja no seu submundo.'; }
     if (l.mil === 'classico' && s.r >= ULT) return 'Não há próxima: esta é a última oferenda.';
     if (l.mil === 'asteca' && l.mao.length < 2) return 'É preciso outra tabuleta na mão para entregar ao fogo.';
     return M ? true : 'Este baralho não tem milagre.';
@@ -401,7 +407,8 @@
     if (e.milagre) {
       const M = R.MILAGRES[l.mil]; if (M.quando !== 'junto') return 'Este milagre se pede antes de escolher a tabuleta.';
       const q = R.podeMilagre(s, lado); if (q !== true) return q;
-      if (l.mil === 'asteca' && !(P[c.p] && P[c.p].alvo) && e.alvo !== undefined && e.alvo !== null && (e.alvo === id && l.mao.filter(x => x === id).length < 2 || !l.mao.includes(e.alvo))) return 'Entregue ao fogo outra tabuleta da sua mão.';
+      if (l.mil === 'asteca' && !(P[c.p] && P[c.p].alvo) && e.alvo !== undefined && e.alvo !== null && (e.alvo === id || !l.mao.includes(e.alvo)))
+        return 'Entregue ao fogo outra tabuleta da sua mão.';
     }
     return true;
   };
@@ -409,7 +416,8 @@
   R.milagre = (s, lado, alvo) => {
     const F = [], l = s.lados[lado], M = R.MILAGRES[l.mil]; if (M.quando !== 'antes') throw new Error('Este milagre vai junto com a escolha.');
     barra(R.podeMilagre(s, lado, l.mil === 'egipcio' ? (alvo === undefined ? melhor(l.sub, 99) || undefined : alvo) : undefined)); l.usou = true;
-    if (l.mil === 'grego') { l.ve = true; F.push({ e: 'milagre', lado, povo: 'grego', alvo: null, nome: M.nome }); const x = s.lados[1 - lado].escolha; if (x) F.push({ e: 'mostra', lado: 1 - lado, id: x.id, por: 'oraculo', para: lado }); }
+    if (l.mil === 'grego') { l.ve = true; F.push({ e: 'milagre', lado, povo: 'grego', alvo: null, nome: M.nome }); const x = s.lados[1 - lado].escolha;
+      if (x) F.push({ e: 'mostra', lado: 1 - lado, id: x.id, por: 'oraculo', para: lado }); }
     if (l.mil === 'egipcio') {
       const id = alvo === undefined ? melhor(l.sub, 99) : alvo; tira(l.sub, id); praMao(l, id, 1); if (M.n) l.mais = Object.assign({}, l.mais, { [id]: (l.mais[id] || 0) + M.n });
       F.push({ e: 'milagre', lado, povo: 'egipcio', alvo: id, nome: M.nome }, { e: 'volta', lado, id, de: 'submundo', por: 'milagre', mais: M.n });
@@ -436,7 +444,8 @@
   };
   R.podeDobrar = (s, lado) => {
     const l = s.lados[lado]; if (s.sem.dobra) return 'Hoje ninguém dobra.'; if (s.fase !== 'escolha') return 'Agora não dá para dobrar.';
-    if (s.r < 3) return 'Só se dobra a partir da terceira rodada.'; if (s.pede) return 'Já há um dobro na mesa.'; if (l.dobrou) return 'Você já dobrou nesta partida.'; if (l.escolha) return 'A sua tabuleta já está na mesa.';
+    if (s.r < 3) return 'Só se dobra a partir da terceira rodada.'; if (s.pede) return 'Já há um dobro na mesa.'; if (l.dobrou) return 'Você já dobrou nesta partida.';
+      if (l.escolha) return 'A sua tabuleta já está na mesa.';
     return true;
   };
   R.dobra = (s, lado) => { barra(R.podeDobrar(s, lado)); s.lados[lado].dobrou = true; s.pede = { lado }; return [{ e: 'dobra', lado, vale: s.aposta * 2 }]; };
@@ -450,7 +459,8 @@
   // ------------------------------ a previsão ------------------------------
   // uma cópia leve: o que a rodada pode mudar; o resto é o mesmo objeto. (O cérebro a faz centenas de vezes por escolha: por cima da mesma)
   const ps = (a, b) => { const n = b.length; for (let k = 0; k < n; k++) a[k] = b[k]; if (a.length > n) a.length = n; };
-  const vazio = () => ({ povo: '', mil: '', baralho: NADA, ouro: null, monte: [], mao: [], sub: [], jog: [], sabida: [], conj: [], gloria: 0, chamas: 0, ven: 0, perdeu: false, prox: [], mal: 0, graca: false, seco: false, ve: false, veMao: false, aberta: false, mais: null, usou: false });
+  const vazio = () => ({ povo: '', mil: '', baralho: NADA, ouro: null, monte: [], mao: [], sub: [], jog: [], sabida: [], conj: [], gloria: 0, chamas: 0, ven: 0, perdeu: false, prox: [], mal: 0,
+    graca: false, seco: false, ve: false, veMao: false, aberta: false, mais: null, usou: false });
   const level = (d, l) => {
     d.povo = l.povo; d.mil = l.mil; d.baralho = l.baralho; d.ouro = l.ouro; ps(d.monte, l.monte); ps(d.mao, l.mao); ps(d.sub, l.sub); ps(d.jog, l.jog); ps(d.sabida, l.sabida); ps(d.conj, l.conj); ps(d.prox, l.prox);
     d.gloria = l.gloria; d.chamas = l.chamas; d.ven = l.ven; d.perdeu = l.perdeu; d.mal = l.mal; d.graca = l.graca; d.seco = l.seco; d.ve = l.ve; d.veMao = l.veMao; d.aberta = l.aberta; d.mais = l.mais; d.usou = l.usou;
@@ -469,24 +479,29 @@
 
   // ------------------------------ o que cada lado pode saber ------------------------------
   R.fitaDe = (fita, lado) => fita.map(p => {
-    if (p.lado === 1 - lado && (p.e === 'compra' || p.e === 'mao' || p.e === 'troca')) return Object.assign({}, p, p.e === 'compra' ? { id: null } : p.e === 'mao' ? { ids: p.ids.map(() => null) } : { sai: p.sai.map(() => null), entra: p.entra.map(() => null) });
+    if (p.lado === 1 - lado && (p.e === 'compra' || p.e === 'mao' || p.e === 'troca')) return Object.assign({}, p, p.e === 'compra' ? { id: null } : p.e === 'mao' ? { ids: p.ids.map(() => null) } : {
+      sai: p.sai.map(() => null), entra: p.entra.map(() => null) });
     if (p.e === 'mostra' && p.para === 1 - lado) return Object.assign({}, p, { id: null });
     if (p.e === 've' && p.o === 'mao' && p.lado !== lado) return Object.assign({}, p, { ids: null });
     return p;
   });
   R.vista = (s, lado) => {
     const l = s.lados[lado], o = s.lados[1 - lado], tudo = s.casa === 'primeira' || s.fase === 'fim', maoVista = veMao(s, lado);
-    const pub = x => ({ povo: x.povo, nome: x.nome, gloria: x.gloria, chamas: x.chamas, maoN: x.mao.length, monteN: x.monte.length, sub: x.sub.slice(), jog: x.jog.slice(), conj: x.conj.slice(), ven: x.ven, perdeu: x.perdeu, prox: x.prox.slice(), mal: x.mal,
+    const pub = x => ({ povo: x.povo, nome: x.nome, gloria: x.gloria, chamas: x.chamas, maoN: x.mao.length, monteN: x.monte.length, sub: x.sub.slice(), jog: x.jog.slice(), conj: x.conj.slice(),
+      ven: x.ven, perdeu: x.perdeu, prox: x.prox.slice(), mal: x.mal,
       graca: x.graca, seco: x.seco, ve: x.ve, aberta: x.aberta, mil: x.mil, usou: x.usou, dobrou: x.dobrou, trocou: x.trocou, escolheu: !!x.escolha, sabida: x.sabida.slice(), mais: Object.assign({}, x.mais) });
-    const eu = Object.assign(pub(l), { mao: l.mao.slice(), monte: l.monte.slice().sort(), ouro: Object.assign({}, l.ouro), escolha: l.escolha ? Object.assign({}, l.escolha) : null, topo: l.monte.length && l.mao.some(id => C[id].p === 'roda') ? l.monte[0] : null });
+    const eu = Object.assign(pub(l), { mao: l.mao.slice(), monte: l.monte.slice().sort(), ouro: Object.assign({}, l.ouro), escolha: l.escolha ? Object.assign({}, l.escolha) : null,
+      topo: l.monte.length && l.mao.some(id => C[id].p === 'roda') ? l.monte[0] : null });
     const ele = Object.assign(pub(o), { mao: maoVista ? o.mao.slice() : null, escolha: o.escolha && l.ve ? { id: o.escolha.id } : null });
 
-    return { lado, r: s.r, fase: s.fase, casa: s.casa, aposta: s.aposta, pede: s.pede ? { lado: s.pede.lado } : null, dono: s.dono, sem: Object.assign({}, s.sem), caminho: s.caminho.map((x, i) => ({ v: x.v, k: tudo || i < s.r + 2 ? x.k : null })),
+    return { lado, r: s.r, fase: s.fase, casa: s.casa, aposta: s.aposta, pede: s.pede ? { lado: s.pede.lado } : null, dono: s.dono, sem: Object.assign({}, s.sem),
+      caminho: s.caminho.map((x, i) => ({ v: x.v, k: tudo || i < s.r + 2 ? x.k : null })),
       altar: s.altar.map(x => ({ k: x.k, v: x.v })), vale: noAltar(s), eu, outro: ele, vez: R.vez(s).includes(lado), fim: s.fim ? Object.assign({}, s.fim, { gloria: s.fim.gloria.slice() }) : null };
   };
 
   // ------------------------------ um passo da fita, dito em português ------------------------------
-  const POR = { rodada: 'a rodada', acende: 'acender', vento: 'Vento', manto: 'Manto de púrpura', pao: 'Pão da festa', lamparina: 'Lamparina', anfora: 'Ânfora de vinho', destino: 'o destino', milagre: 'o milagre', agon: 'Agón', quintosol: 'O Sol Tem Sede', pesagem: 'A Vigília', conjunto: 'o conjunto', presagio: 'Sinal' };
+  const POR = { rodada: 'a rodada', acende: 'acender', vento: 'Vento', manto: 'Manto de púrpura', pao: 'Pão da festa', lamparina: 'Lamparina', anfora: 'Ânfora de vinho', destino: 'o destino',
+    milagre: 'o milagre', agon: 'Agón', quintosol: 'O Sol Tem Sede', pesagem: 'A Vigília', conjunto: 'o conjunto', presagio: 'Sinal' };
   R.porque = por => POR[por] || (P[por] && P[por].palavra) || por || '';
   R.conta = (p, nomes) => {
     const q = i => (nomes && nomes[i]) || (i === 0 ? 'Você' : 'O outro'), n = id => (C[id] ? C[id].nome : 'uma tabuleta'), lig = p.nome ? ` · ${p.nome}` : '';
