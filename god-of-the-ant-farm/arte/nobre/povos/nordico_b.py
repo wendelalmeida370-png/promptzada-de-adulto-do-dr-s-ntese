@@ -517,12 +517,19 @@ def _moveis(tam):
     P = {'banco-corte': _banco(), 'mesa-conselho': _mesa(), 'cadeira-alta': _cadeira()}; tudo = [q for v in P.values() for q in v]; dens = f.empacota(tudo, tam, 4); print('  densidade %.0f pontos/m, tri %s' % (dens, {k: sum(len(q.leve.tri()) * len(q.vezes) for q in v) for k, v in P.items()}), flush=True); return P, f.grava(tudo, tam, MASC, ao_longe=.25, ao_perto=.022), dens
 
 
+def na_caixa(k, ls):
+    """The beasts' snouts drawn in to the plan's box (width × depth): the table 1.10 deep, the chair .60 × .60."""
+    e, z0 = {'mesa-conselho': ((1, 1, .96), 0), 'cadeira-alta': ((.964, 1, .89), .0225)}.get(k, ((1, 1, 1), 0))
+    for V, *_ in ls: V[:] = (V - [0, 0, z0]) * e
+    return ls
+
+
 @feito
 def moveis(tam=2048):
     P, m, dens = assado('moveis', lambda: _moveis(lado_(tam))); T = t.Tela(m, dens); carvalho(T, eixos(T.ids, {1: (1, 0, 0), 2: (0, 1, 0), 3: (0, 0, 1), 4: (0, 0, 1)}), '#80502e', '#45291a'); n = t.ruido(T.P, .30, 2, 3); T.cor = T.cor * (.86 + .30 * n[..., None]); la = T.id(5)
     ou = pinta_talha(T, 'vermelho', on=(1 - la) * passo(.80, .55, np.abs(T.NO[..., 1]))); T.suja('#160d08', .55, .12, mask=1 - la); T.gasta(.70, 1.65, -.10, 1 - la); cima = passo(.8, .95, T.NO[..., 1]) * (1 - la) * (1 - passo(.3, .5, T['corpo'])); T.rug = t.mist(T.rug, T.rug * .80, cima); T.cor = t.mist(T.cor, T.cor * np.float32((1.18, 1.14, 1.05)), cima)      # (where hands and sleeves pass: rubbed)
     T.poe(t.pano(T, '#7d2a1d', .94, .0028, 3), la); fx = passo(.55, .75, np.abs(np.sin(T.P[..., 0] * PI / .055))) * passo(.118, .124, np.abs(T.P[..., 0])) * passo(.195, .189, np.abs(T.P[..., 0])); T.poe(t.pano(T, '#b08237', .94, .0028, 4), la * fx); T.poe(t.ouro(T, rug=.32, falha=.05), ou * (1 - la)); T.poe((t.lin('#0d0908') * np.ones_like(T.P), .5, 0.0, 0.0), 0 * la)
-    guarda('moveis', dict(moveis=dict(t=T.fim(ao=.95))), {k: dict(lods=f.lods(v, frac=.17), anc=None) for k, v in P.items()})
+    guarda('moveis', dict(moveis=dict(t=T.fim(ao=.95))), {k: dict(lods=na_caixa(k, f.lods(v, frac=.17)), anc=None) for k, v in P.items()})
 
 
 # ------------------------------ the walls: shields, the truss, the leaf of the inner doors ------------------------------
