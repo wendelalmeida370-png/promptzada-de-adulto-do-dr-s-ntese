@@ -186,11 +186,11 @@
   // the olive, of ivory and gold, a ship in her hand, twice a man's height over her carved base; the altar before her with its four emblems
   function nave(S, K) {
     const W = S.W / 2, D = S.D / 2, y1 = teto(S, K), A = paredes(S, K, y1, { meio: 'muro', cor: MARMORE, corAlta: MARMORE }), n = Math.max(1, Math.round((S.D - 1.6) / 2.4)), F = S.lados.fundo, im = S.itens.find(q => q.kind === 'idolo'), al = S.itens.find(q => q.kind === 'altar'), M = G.Nobre3D.modelo(S.povo, 'deusa');
-    const hB = Math.min(0.5, A.yM - 1.75); if (hB > 0.15) for (const k of LADOS) if (paredeDe(S, k)) K.parede(k, { de: A.yM - hB, ate: A.yM + 0.05, tile: 'liso', sai: 0.024, cor: AZUL }); // (the blue band)
+    const hB = Math.min(0.5, A.yM - 1.75); if (hB > 0.15) for (const k of LADOS) if (paredeDe(S, k)) K.parede(k, { de: A.yM - hB, ate: A.yM + 0.05, tile: 'liso', sai: 0.036, cor: AZUL }); // (the blue band)
     if (im && M) {
       K.toma(im); const a = im.w / 2, d = im.d / 2, hp = 0.62, topoE = A.alto ? A.yF - 0.05 : y1 - 0.45, cx = (s, y, t, q) => K.bloco([im.x - a + s, y, im.z - d + s, im.x + a - s, t, im.z + d - s], Object.assign({ corte: 'trama', faces: 'xXZ' }, q)), pe = 0.55, u = 1.02, yc = topoE - altoEdicula(u, pe), livre = !F.aberto && !F.vaos.length && yc > 2.6, k = Math.min(1, ((livre ? yc : topoE) - 0.10 - hp) / M.box[4]);
       cx(0, 0.01, 0.10, { tile: 'liso', topo: 'liso' }); cx(0.045, 0.10, hp - 0.14, { trim: K.tem('trim', 'friso-2') ? 'friso-2' : 'friso' }); cx(0.01, hp - 0.14, hp, { trim: 'moldura', topo: 'liso', base: 'liso', faces: 'xXZYy' }); K.modelo('deusa', { p: [im.x, hp, im.z], k });
-      if (livre) { edicula(S, K, 1.52, yc, u, pe, 0); K.parede('fundo', { u0: -u + 0.14, u1: u - 0.14, de: 1.5, ate: yc, tile: 'liso', sai: 0.03, cor: AZUL }); }
+      if (livre) { edicula(S, K, 1.52, yc, u, pe, 0); K.parede('fundo', { u0: -u + 0.14, u1: u - 0.14, de: 1.5, ate: yc, tile: 'liso', sai: 0.06, cor: AZUL }); }
     }
     if (al) {
       const { x, z } = al, a = al.w / 2, d = al.d / 2, h = al.h, cx = (s, y, t, q) => K.bloco([x - a + s, y, z - d + s, x + a - s, t, z + d - s], Object.assign({ corte: 'trama' }, q)); K.toma(al);
