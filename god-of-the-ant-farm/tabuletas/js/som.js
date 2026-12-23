@@ -10,7 +10,8 @@
 //  toca(nome, { de, vol, tom, em, nota, ate, povo, povos })  → { contato, dura, para() } | null
 //    de: -1 esquerda … 1 direita (ou um vetor da mesa) · vol: 1 · tom: 1 (o dobro é uma oitava acima)
 //    em: daqui a quantos segundos · nota: 0, 1, 2… a escada que sobe (a glória) · ate: o contato cai daqui a tantos segundos
-//    povo: o material da tabuleta, ou o povo do som ('vitoria' + povo) · povos: os dois do destino
+//    povo: o material da tabuleta, ou o povo do som ('vitoria' + povo) · povos: os dois do destino e da batida · forca: o peso da batida
+//    raridade: 0…4 (ou o nome): o que a arca trouxe
 //  conta(n, { em, cada, de })    a glória contada: n notas que sobem e a que resolve → segundos até resolver
 //  musica(nome | null, segundos) · tensao(k) · volume({ musica, efeitos, mudo }) · contato(nome) → segundos
 //  prepara([bancos])             pede os bancos antes da hora
@@ -28,11 +29,22 @@
   // o material de cada povo: a tabuleta romana é de mármore, a grega de barro…
   const MAT = S.MATERIAL = { romano: 'pedra', asteca: 'pedra', grego: 'barro', classico: 'barro', egipcio: 'madeira', nordico: 'madeira', formigas: 'vidro' };
   // os outros nomes por que se pode pedir a mesma coisa
-  const APELIDO = S.APELIDOS = {};
+  const APELIDO = S.APELIDOS = {
+    acende: 'chama-acende', chamas: 'chama-ganha', aceita: 'dobra-aceita', recusa: 'entrega', fita: 'rodada', bate: 'pousa', quebra: 'cacos', larga: 'volta-mao', cai: 'submundo', puxa: 'desliza',
+    sobe: 'forca-sobe', desce: 'forca-desce', menos: 'gloria-menos', destinofinal: 'destino-final', olha: 'perto', murmurio: 'fala-homem', fala: 'fala-homem', tabuleta: 'pega', estrada: 'caminho',
+    dourar: 'doura', clique: 'botao',
+    triunfo: 'vitoria', vence: 'vitoria', perde: 'derrota', incomum: 'raridade-incomum', comum: 'raridade-comum', rara: 'raridade-rara', lendaria: 'raridade-lendaria', unica: 'raridade-unica',
+    'arca.cai': 'arca-cai', 'arca.toque': 'arca-treme', 'arca.abre': 'arca-abre', 'arca.sobem': 'arca-sobem', 'arca.pega': 'pega', 'arca.vira': 'arca-carta', 'arca.fim': 'arca-fim',
+    'tabuleta.perto': 'perto', 'tabuleta.gira': 'vira',
+    'musica mapa': 'titulo', 'musica jornada': 'titulo', 'musica arca': 'album', 'musica formigas': 'ultimo', 'musica vidro': 'ultimo', 'musica deus': 'ultimo', 'musica vitoria': 'titulo', 'musica derrota': 'album',
+  };
+  // (o mesmo nome, em dois momentos: a chama com a sua nota é a do braseiro, sem ela é o poder; a tabuleta comprada sem povo é só a que sai do monte)
+  const EM_OUTRO = { chama: o => o.nota !== undefined && 'chama-ganha', apaga: o => o.nota !== undefined && 'chama-gasta', compra: o => !o.povo && 'desliza' };
+  const RARO = S.RARIDADES = ['comum', 'incomum', 'rara', 'lendaria', 'unica'];
   S.apelida = o => { for (const k in o) APELIDO[k] = o[k]; };
 
   function acha(nome, o) {
-    const s = D().s; const p = o && o.povo;
+    const s = D().s; const p = o && o.povo; const x = o && EM_OUTRO.hasOwnProperty(nome) && EM_OUTRO[nome](o); if (x && (s[x] || s[x + '-madeira'])) nome = x;
     for (let n = String(nome), i = 0; i < 4 && n; i++) {
       if (p && s[n + '-' + p]) return n + '-' + p;
       if (p && s[n + '-' + MAT[p]]) return n + '-' + MAT[p];
@@ -60,7 +72,8 @@
     bus.fim = G(1); const lim = ac.createDynamicsCompressor();
     lim.threshold.value = -7; lim.knee.value = 8; lim.ratio.value = 14; lim.attack.value = 0.002; lim.release.value = 0.16;
     // (a última porta: uma curva macia, que nunca deixa estalar)
-    const mole = ac.createWaveShaper(); const cv = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const v = i / 512 - 1; cv[i] = Math.abs(v) < 0.7 ? v : Math.sign(v) * (0.7 + 0.27 * Math.tanh((Math.abs(v) - 0.7) / 0.27)); }
+    const mole = ac.createWaveShaper(); const cv = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const v = i / 512 - 1;
+      cv[i] = Math.abs(v) < 0.7 ? v : Math.sign(v) * (0.7 + 0.27 * Math.tanh((Math.abs(v) - 0.7) / 0.27)); }
     mole.curve = cv; bus.fim.connect(lim); lim.connect(mole); mole.connect(ac.destination);
     bus.efeitos = G(vol.efeitos); bus.efeitos.connect(bus.fim);
     bus.cede = G(1); bus.musica = G(vol.musica); bus.musica.connect(bus.cede); bus.cede.connect(bus.fim);   // cede: a música abre lugar para o grande golpe
@@ -70,7 +83,8 @@
   const vai = (p, v, s) => { if (!ac) return; const t = ac.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + Math.max(0.01, s || 0.01)); };
   function volumes(s) { if (!bus) return; vai(bus.efeitos.gain, vol.efeitos, s); vai(bus.musica.gain, vol.musica, s); vai(bus.fim.gain, vol.mudo ? 0 : 1, s); }
   S.volume = o => {
-    if (o) { for (const k of ['musica', 'efeitos']) if (typeof o[k] === 'number' && isFinite(o[k])) vol[k] = T.prende(o[k], 0, 1); if (o.mudo !== undefined) vol.mudo = !!o.mudo; T.tenta('som', () => volumes(0.12)); }
+    if (o) { for (const k of ['musica', 'efeitos']) if (typeof o[k] === 'number' && isFinite(o[k])) vol[k] = T.prende(o[k], 0, 1); if (o.mudo !== undefined) vol.mudo = !!o.mudo;
+      T.tenta('som', () => volumes(0.12)); }
     return { musica: vol.musica, efeitos: vol.efeitos, mudo: vol.mudo };
   };
 
@@ -120,29 +134,43 @@
 
   // ------------------------------ tocar ------------------------------
   const vivas = []; const ultimo = {}, sorte = {};
-  const ESCADA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31];   // a glória sobe por aqui (cinco notas, nunca uma errada)
-  const lado = de => { if (typeof de === 'number') return T.prende(de, -1, 1); if (de && typeof de === 'object') { const p = de.isObject3D ? de.position : de; if (typeof p.x === 'number') return T.prende(p.x / 4, -1, 1); } return 0; };
+  const ESCADA = [0, 2, 5, 7, 9, 12, 14, 17, 19, 21, 24, 26, 29, 31];   // a glória sobe por aqui (cinco notas, nunca uma errada)
+  // (a escada inteira é só da glória; o resto sobe meia escada, até uma oitava: mais do que isso vira brinquedo)
+  const degrau = (n, k) => k === undefined ? 0 : ESCADA[/^gloria/.test(n) ? T.prende(k | 0, 0, 5) : T.prende(Math.round(k * 0.5), 0, 5)];
+  const lado = de => { if (typeof de === 'number') return T.prende(de, -1, 1); if (de && typeof de === 'object') { const p = de.isObject3D ? de.position : de;
+    if (typeof p.x === 'number') return T.prende(p.x / 4, -1, 1); } return 0; };
   function cede(peso, em, dura) {                            // a música abaixa para o golpe e volta devagar
     const g = bus.cede.gain, t = ac.currentTime + em; g.cancelScheduledValues(t); g.setTargetAtTime(1 - peso, t, 0.03); g.setTargetAtTime(1, t + dura, 0.45);
   }
+  // (os que são cena: o destino chama os dois povos; as duas tábuas da batida soam, cada uma do seu material; a arca diz o que trouxe)
+  function acompanha(nome, o, x) {
+    const c = o.ate !== undefined ? o.ate : (o.em || 0) + (x.c || 0), ps = Array.isArray(o.povos) ? o.povos.slice(0, 2) : null;
+    if (nome === 'destino' && ps) ps.forEach((p, i) => { if (D().s['destino-' + p]) S.toca('destino-' + p, { em: c + i * 0.14, de: i ? 0.35 : -0.35, vol: o.vol }); });
+    if (nome === 'batida' && ps && ps[1] && MAT[ps[1]] !== MAT[ps[0]]) S.toca('racha', { povo: ps[1], ate: c + 0.012, de: 0.3, vol: 0.55 * (o.vol === undefined ? 1 : o.vol) });
+    const r = o.raridade === undefined ? null : typeof o.raridade === 'number' ? RARO[T.prende(o.raridade | 0, 0, 4)] : o.raridade; if (!r) return;
+    if (nome === 'arca.vira' || nome === 'arca-carta') S.toca('raridade-' + r, { ate: c, de: o.de });
+    if (nome === 'arca.abre' || nome === 'arca-abre') S.toca('arca-luz', { ate: c + 0.9, vol: 0.55 + 0.15 * Math.max(0, RARO.indexOf(r)) });
+  }
   S.toca = (nome, o) => {
-    o = o || {}; let n = acha(nome, o);
+    o = o || {}; if (nome === 'batida' && Array.isArray(o.povos)) o = Object.assign({ povo: o.povos[0], tom: 1.1 - 0.016 * T.prende(o.forca || 6, 1, 14) }, o);
+    if (nome === 'gloria' && o.nota > 4 && D().s['gloria-alta']) { nome = 'gloria-alta'; o = Object.assign({}, o, { nota: o.nota - 5 }); }   // (a escada vai longe: a parte de cima tem o seu próprio sino)
+    let n = acha(nome, o);
     if (!n) { S.faltam[nome] = (S.faltam[nome] || 0) + 1; n = D().s.padrao ? 'padrao' : null; }
     if (S.tocados) S.tocados.push(nome + (n && n !== nome ? ' → ' + n : ''));
     if (!n) return null; const x = D().s[n]; const h = { contato: x.c || 0, dura: x.v[0].d, para() { h.morta = 1; if (h.fonte) try { vai(h.g.gain, 0, 0.06); h.fonte.stop(ac.currentTime + 0.08); } catch (_) { } } };
-    if (o.povos && o.povos.length && nome === 'destino') o.povos.slice(0, 2).forEach((p, i) => { if (D().s['destino-' + p]) S.toca('destino-' + p, { em: (o.em || 0) + (x.c || 0) + i * 0.14, de: i ? 0.35 : -0.35, vol: o.vol }); });
+    acompanha(nome, o, x);
     if (morto || !ac || !vis || ac.state !== 'running') return h;
     try {
       const t0 = ac.currentTime; if (!o.em && !o.ate && ultimo[n] && t0 - ultimo[n] < 0.028) return h; ultimo[n] = t0;   // (dois iguais no mesmo instante são um só)
       let i = 0; const q = x.v.length; if (q > 1) { i = Math.floor(Math.random() * (q - 1)); if (i >= (sorte[n] === undefined ? q : sorte[n])) i++; sorte[n] = i; }
-      const a = amostra(n, i); if (a && a.b) solta(a, x, o, h, t0); else a.then(b => { if (b && !h.morta && ac.currentTime - t0 < (x.p ? 0.7 : 0.18)) solta(b, x, o, h, t0); });
+      const a = amostra(n, i); if (a && a.b) solta(n, a, x, o, h, t0); else a.then(b => { if (b && !h.morta && ac.currentTime - t0 < (x.p ? 0.7 : 0.18)) solta(n, b, x, o, h, t0); });
     } catch (e) { T.erro('som', e); }
     return h;
   };
-  function solta(a, x, o, h, t0) {
+  function solta(n, a, x, o, h, t0) {
     const f = ac.createBufferSource(), g = ac.createGain(); f.buffer = a.b; h.fonte = f; h.g = g;
     const livre = o.tom === undefined && o.nota === undefined && !x.fixo ? 1 + (Math.random() - 0.5) * 0.05 : 1;   // (nunca duas vezes a mesma)
-    const r = T.prende((o.tom || 1) * Math.pow(2, (o.nota === undefined ? 0 : ESCADA[T.prende(o.nota | 0, 0, ESCADA.length - 1)]) / 12) * livre, 0.25, 4); f.playbackRate.value = r;
+    const r = T.prende((o.tom || 1) * Math.pow(2, degrau(n, o.nota) / 12) * livre, 0.25, 4); f.playbackRate.value = r;
     let em = Math.max(0, t0 + (o.em || 0) - ac.currentTime), de = a.d;
     if (o.ate !== undefined) { const falta = o.ate - (ac.currentTime - t0) - (x.c || 0) / r; if (falta >= 0) em = falta; else de += -falta * r; }   // (o rufar que tem de acabar na hora começa do meio)
     const v = (x.g || 1) * (o.vol === undefined ? 1 : o.vol) * (x.fixo ? 1 : 0.94 + Math.random() * 0.12); const t = ac.currentTime + em; g.gain.setValueAtTime(o.ate !== undefined && de > a.d + 0.02 ? 0 : v, t);
@@ -162,12 +190,13 @@
   S.cala = () => { while (vivas.length) vivas.pop().para(); };
 
   // ------------------------------ a música ------------------------------
-  let quer = null, demora = 1.5, agora = null, aperto = 0; const guardada = {};
+  let quer = null, demora = 1.5, agora = null, aperto = 0, volta = 0; const guardada = {};
   function camadas(nome) {
     const m = D().m[nome]; if (guardada[nome]) return guardada[nome];
     const pega = c => c ? busca(c.arq).then(abre).catch(() => null) : Promise.resolve(null);
     const p = guardada[nome] = Promise.all([pega(m.calma), pega(m.tensao)]);
-    p.then(l => { if (!l[0]) delete guardada[nome]; const ks = Object.keys(guardada); for (const k of ks) if (ks.length > 2 && k !== nome && k !== (agora && agora.nome) && k !== quer) { delete guardada[k]; break; } });   // (duas na memória, não mais: são grandes)
+    p.then(l => { if (!l[0]) delete guardada[nome]; const ks = Object.keys(guardada);
+      for (const k of ks) if (ks.length > 2 && k !== nome && k !== (agora && agora.nome) && k !== quer) { delete guardada[k]; break; } });   // (duas na memória, não mais: são grandes)
     return p;
   }
   function calaMusica(s) {
@@ -179,7 +208,8 @@
     camadas(nome).then(l => {
       if (quer !== nome || (agora && agora.nome === nome)) return; const m = D().m[nome]; calaMusica(s); if (!l[0]) return;
       const g = ac.createGain(); g.gain.value = 0; g.connect(bus.musica); const v = agora = { nome, g, fontes: [] }; const t = ac.currentTime + 0.06;
-      const liga = (b, c, ganho, saida) => { const f = ac.createBufferSource(); f.buffer = b; f.loop = true; f.loopStart = c.de; f.loopEnd = c.de + c.dura; const w = ac.createGain(); w.gain.value = ganho; f.connect(w); w.connect(saida); f.start(t, c.de); v.fontes.push(f); return w; };
+      const liga = (b, c, ganho, saida) => { const f = ac.createBufferSource(); f.buffer = b; f.loop = true; f.loopStart = c.de; f.loopEnd = c.de + c.dura; const w = ac.createGain(); w.gain.value = ganho;
+        f.connect(w); w.connect(saida); f.start(t, c.de); v.fontes.push(f); return w; };
       // (o arquivo dá a volta em si mesmo antes e depois do laço: o atraso do mp3 move os dois cortes juntos, e a emenda não se ouve)
       v.calma = liga(l[0], m.calma, m.g || 1, g);
       if (l[1]) { v.filtro = ac.createBiquadFilter(); v.filtro.type = 'lowpass'; v.filtro.Q.value = 0.4; v.filtro.connect(g); v.tensa = liga(l[1], m.tensao, 0, v.filtro); }
@@ -191,8 +221,10 @@
     vai(v.tensa.gain, g * Math.pow(k, 0.8) * (v.m.gt || 1), s); vai(v.calma.gain, g * (1 - 0.22 * k), s); vai(v.filtro.frequency, 700 + 15000 * k * k, s);
   }
   S.musica = (nome, s) => {
-    if (nome && !D().m[nome]) { const n = APELIDO['musica ' + nome]; if (!n || !D().m[n]) { S.faltam['musica ' + nome] = (S.faltam['musica ' + nome] || 0) + 1; return; } nome = n; }
-    quer = nome || null; demora = s === undefined ? 1.6 : s; T.tenta('som', retoma);
+    let espera = 0; if (nome) { nome = String(nome).replace(/^partida-/, ''); if (nome === 'vitoria' || nome === 'derrota') espera = 3600; }   // (o hino do fim primeiro; a música volta depois, devagar)
+    clearTimeout(volta); if (nome && !D().m[nome]) { const n = APELIDO['musica ' + nome]; if (!n || !D().m[n]) { S.faltam['musica ' + nome] = (S.faltam['musica ' + nome] || 0) + 1; return; } nome = n; }
+    demora = s === undefined ? 1.6 : Math.max(0, +s || 0); if (!espera) { quer = nome || null; T.tenta('som', retoma); return; }
+    if (quer === nome) return; quer = null; T.tenta('som', retoma); volta = setTimeout(() => { quer = nome; demora = 2.5; T.tenta('som', retoma); }, espera);
   };
   S.tensao = k => { aperto = T.prende(+k || 0, 0, 1); T.tenta('som', () => aperta(1.4)); };
   S.tocando = () => agora ? agora.nome : null;
