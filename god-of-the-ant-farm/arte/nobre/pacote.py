@@ -9,7 +9,9 @@
 #   P.modelo('trono', 'trono', [(V, N, UV, F), (V1, N1, UV1, F1)], anc={'assento': (0, .5, .1)})
 #   P.trim('friso', 'faixas', v=(.62, .74), h=.9, len=3.6); P.tile('reboco', 'parede', (2.4, 2.4)); P.mural('emblema', 'piso', (0, 0, .5, .5), (3.2, 3.2))
 #   P.grava()                                    # js/nobre-grego.js, and -2, -3… when it grows past PARTE; says what weighs what
+#   Pacote('grego', 'corte')                     # a group of its own (GRUPOS, D-1206): js/nobre-grego-corte.js, that only the rooms drawing with it ask for
 #   python arte/nobre/pacote.py confere [povo]   # reads the packs back and checks them against the contract
+#   python arte/nobre/pacote.py prova            # the packer's own proof, in a folder of its own: the groups apart, what each file asks for, what confere refuses
 #   python arte/nobre/pacote.py lista povo       # the first file of the people asks for all the others there are (mais): after a file is born or dies
 import base64, io, json, os, re, sys
 import numpy as np
@@ -19,8 +21,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 JS = os.path.join(ROOT, 'js')
 PARTE = 8 * 1024 * 1024    # (a file of the pack at most)
 TOTAL = 14 * 1024 * 1024   # (a people's pack at most — palace and temple: the contract's budget, D-1288)
+GRUPOS = {'corte': 6 * 1024 * 1024}  # (the pack's other groups and what each may weigh, apart from the first: 'corte', the lived palace's — the banquet, the treasury, the study —,
+#                            come only when a room whose recipe says «grupo» is opened: js/nobre3d.js N.want(povo, g), D-1206)
 Q = dict(a=88, n=90, o=84)  # (the pictures' qualities: colour in WebP; relief and ORM in JPEG 4:4:4 — WebP's halved chroma smears both)
-TETO = {'trono': 20000, 'coluna': 9000, 'estatua': 12000, 'deusa': 12000}  # (triangles, by the first word of a model's name; the others 6000)
+TETO = {'trono': 20000, 'coluna': 9000, 'estatua': 12000, 'deusa': 12000, **dict.fromkeys(('cratera', 'harpa', 'biombo', 'parede', 'aparador', 'arca', 'cofre', 'estante', 'leito', 'cama'), 9000)}  # (triangles, by the first word of a model's name; the others 6000. The nine thousand: what a room of the lived palace may have for its hero, D-1206)
 
 
 def _u8(a):
@@ -76,8 +80,8 @@ def solda(V, N, UV, F, casa=1e-5):
 
 
 class Pacote:
-    def __init__(self, povo):
-        self.povo = povo; self.d = dict(tex={}, modelos={}, trims={}, tiles={}, murais={})
+    def __init__(self, povo, grupo=''):
+        assert not grupo or grupo in GRUPOS, 'não sei do grupo «%s» (%s)' % (grupo, ', '.join(GRUPOS)); self.povo, self.grupo = povo, grupo; self.d = dict(tex={}, modelos={}, trims={}, tiles={}, murais={})
 
     def tex(self, nome, a, n, o, heroi=False, q=None, leve=False):
         """leve: the AO and the polish in WebP and the metal, whole, in its alpha (D-1214) — a third of the JPEG's weight, and the gold's edges exact."""
@@ -110,7 +114,7 @@ class Pacote:
 
     def grava(self, sufixo='', pasta=None):
         """sufixo: a part of its own ('-2'…) when two workshops write one people's pack; the first file must then list it (mais)."""
-        dump = lambda x: json.dumps(x, separators=(',', ':'), ensure_ascii=False); base = 'nobre-%s%s' % (self.povo, sufixo)
+        dump = lambda x: json.dumps(x, separators=(',', ':'), ensure_ascii=False); base = _base(self.povo, self.grupo) + sufixo
         itens = [(k, n, v, len(dump(v))) for k in self.d for n, v in self.d[k].items()]; partes = [[]]; soma = 0
         for it in sorted(itens, key=lambda q: (q[0] == 'tex' or q[0] == 'modelos', -q[3])):
             if soma + it[3] > PARTE and partes[-1]: partes.append([]); soma = 0
@@ -120,6 +124,7 @@ class Pacote:
             if re.match(re.escape(base) + r'-p\d+\.js$', f): os.remove(os.path.join(pasta or JS, f))
         for k, its in enumerate(partes):
             d = {'v': 1}
+            if self.grupo: d['g'] = self.grupo
             for kind, n, v, _ in its: d.setdefault(kind, {})[n] = v
             if k == 0 and mais: d['mais'] = mais
             f = os.path.join(pasta or JS, base + ('' if k == 0 else '-p%d' % (k + 1)) + '.js')
@@ -134,7 +139,7 @@ class Pacote:
     def troca(self, sufixo='', fora=(), pasta=None):
         """Only the changed pieces of a file that is already there (its sufixo: '', '-2'…): what this bench holds goes over what the file has, what fora
         names goes out of it, whatever its kind, and everything else stays byte for byte — a hand that made one picture again needs no draft of the others (D-1251)."""
-        f = os.path.join(pasta or JS, 'nobre-%s%s.js' % (self.povo, sufixo)); s = open(f, encoding='utf-8').read(); i, j = s.index('receive('), s.rindex(')'); povo, d = s[i + 8:j].split(',', 1); assert json.loads(povo) == self.povo; d = json.loads(d); novo = {k: dict(d.get(k, {})) for k in self.d}
+        f = os.path.join(pasta or JS, _base(self.povo, self.grupo) + sufixo + '.js'); s = open(f, encoding='utf-8').read(); i, j = s.index('receive('), s.rindex(')'); povo, d = s[i + 8:j].split(',', 1); assert json.loads(povo) == self.povo; d = json.loads(d); novo = {k: dict(d.get(k, {})) for k in self.d}
         for n in fora: assert any(n in novo[k] for k in novo), '%s não tem «%s»' % (os.path.basename(f), n); [novo[k].pop(n, None) for k in novo]
         for k in self.d: novo[k].update(self.d[k])
         out = {k: v for k, v in d.items() if k not in novo}; out.update({k: v for k, v in novo.items() if v}); mais = out.pop('mais', None)
@@ -142,14 +147,23 @@ class Pacote:
         s = s[:i] + 'receive(%s,%s' % (povo, json.dumps(out, separators=(',', ':'), ensure_ascii=False)) + s[j:]; assert len(s.encode()) <= PARTE, 'passa de um arquivo'; open(f, 'w', encoding='utf-8').write(s); print('%s: %.2f MB' % (os.path.basename(f), len(s.encode()) / 1048576))
 
 
+# ------------------------------ the files of a people ------------------------------
+def _base(povo, g=''): return 'nobre-' + povo + ('-' + g if g else '')
+def _grupo(povo, f):
+    """The group a file of the people is of: '' the first (halls, fronts, temples)."""
+    m = re.match(r'nobre-%s-([a-z]+)(-|\.js$)' % re.escape(povo), f); return m.group(1) if m and m.group(1) in GRUPOS else ''
+def _json(f): q = open(f, encoding='utf-8').read(); return json.loads(q[q.index('receive(') + 8:q.rindex(')')].split(',', 1)[1])
+
+
 # ------------------------------ read back ------------------------------
 def le(povo, pasta=None):
-    d = dict(tex={}, modelos={}, trims={}, tiles={}, murais={}); peso = 0; dois = []
+    """The whole pack, its groups together. de: which group each name is of; pesos: what each weighs; fora: files that say another group than their name's."""
+    d = dict(tex={}, modelos={}, trims={}, tiles={}, murais={}); peso = 0; dois = []; de = {}; pesos = {}; fora = []
     for f in sorted(os.listdir(pasta or JS)):
         if not re.match(r'nobre-%s(-[\w-]+)?\.js$' % povo, f): continue
-        s = open(os.path.join(pasta or JS, f), encoding='utf-8').read(); peso += len(s.encode()); q = json.loads(s[s.index('receive(') + 8:s.rindex(')')].split(',', 1)[1])
-        for k in d: dois += ['%s %s' % (k, n) for n in q.get(k, {}) if n in d[k]]; d[k].update(q.get(k, {}))
-    d['peso'] = peso; d['dois'] = dois; return d
+        z = os.path.getsize(os.path.join(pasta or JS, f)); g = _grupo(povo, f); peso += z; pesos[g] = pesos.get(g, 0) + z; q = _json(os.path.join(pasta or JS, f)); fora += [f] if q.get('g', '') != g else []
+        for k in d: dois += ['%s %s' % (k, n) for n in q.get(k, {}) if n in d[k]]; d[k].update(q.get(k, {})); de.update({(k, n): g for n in q.get(k, {})})
+    d.update(peso=peso, dois=dois, de=de, pesos=pesos, fora=fora); return d
 
 
 def figura(uri):
@@ -166,35 +180,43 @@ def forma(m, k=0):
     UV = ub[:2] + g(L['t'], '<u2').reshape(-1, 2) / 65535 * (ub[2:] - ub[:2]); return V, N, UV, g(L['i'], '<u4' if L.get('i32') else '<u2').reshape(-1, 3)
 
 
-def _outros(povo, pasta=None): return sorted(f for f in os.listdir(pasta or JS) if re.match(r'nobre-%s-[\w-]+\.js$' % povo, f))
-def _pedidos(povo, pasta=None):
-    """Every file the game comes to ask, beginning by the people's first."""
-    tem = []; fila = ['nobre-%s.js' % povo]
+def _outros(povo, pasta=None, g=''):
+    """The files of a group besides its first."""
+    return sorted(f for f in os.listdir(pasta or JS) if re.match(r'nobre-%s-[\w-]+\.js$' % povo, f) and _grupo(povo, f) == g and f != _base(povo, g) + '.js')
+def _pedidos(povo, pasta=None, g=''):
+    """Every file the game comes to ask, beginning by the group's first."""
+    tem = []; fila = [_base(povo, g) + '.js']
     while fila:
         f = fila.pop(0)
         if f in tem: continue
-        tem.append(f); g = os.path.join(pasta or JS, f)
-        if os.path.exists(g): q = open(g, encoding='utf-8').read(); q = json.loads(q[q.index('receive(') + 8:q.rindex(')')].split(',', 1)[1]); fila += q.get('mais', [])
+        tem.append(f); a = os.path.join(pasta or JS, f)
+        if os.path.exists(a): fila += _json(a).get('mais', [])
     return tem
 
 
 def lista(povo, pasta=None):
-    """The first file asks for all the others of the people on the disk: the workshops write theirs apart, in their own branches."""
-    f = os.path.join(pasta or JS, 'nobre-%s.js' % povo); out = _outros(povo, pasta)
-    if os.path.exists(f): s = open(f, encoding='utf-8').read()
-    else: s = "// nobre-%s.js: made by arte/nobre — never by hand: the pictures and the shapes of the people's noble art (planos/vitrine.md §3)\nG.Nobre3D.receive(%s,{\"v\":1});\n" % (povo, json.dumps(povo))
-    i, j = s.index('receive(') + 8, s.rindex(')'); nome, corpo = s[i:j].split(',', 1); d = json.loads(corpo); d.pop('mais', None)
-    if out: d['mais'] = out
-    with open(f, 'w', encoding='utf-8') as fo: fo.write(s[:i] + nome + ',' + json.dumps(d, separators=(',', ':'), ensure_ascii=False) + s[j:])
-    print('nobre-%s.js pede: %s' % (povo, ', '.join(out) or 'só ele')); return out
+    """The first file of the people — and of each group there is — asks for all the others of it on the disk: the workshops write theirs apart, in their own branches."""
+    for g in [''] + [g for g in GRUPOS if any(_grupo(povo, f) == g for f in os.listdir(pasta or JS) if f.startswith('nobre-%s-' % povo))]:
+        f = os.path.join(pasta or JS, _base(povo, g) + '.js'); out = _outros(povo, pasta, g)
+        if os.path.exists(f): s = open(f, encoding='utf-8').read()
+        else: s = "// %s: made by arte/nobre — never by hand: the pictures and the shapes of the people's noble art (planos/vitrine.md §3)\nG.Nobre3D.receive(%s,{\"v\":1%s});\n" % (os.path.basename(f), json.dumps(povo), ',"g":"%s"' % g if g else '')
+        i, j = s.index('receive(') + 8, s.rindex(')'); nome, corpo = s[i:j].split(',', 1); d = json.loads(corpo); d.pop('mais', None)
+        if out: d['mais'] = out
+        with open(f, 'w', encoding='utf-8') as fo: fo.write(s[:i] + nome + ',' + json.dumps(d, separators=(',', ':'), ensure_ascii=False) + s[j:])
+        print('%s pede: %s' % (os.path.basename(f), ', '.join(out) or 'só ele'))
 
 
-def confere(povo):
-    d = le(povo); bad = []; say = bad.append; ped = _pedidos(povo)
-    for f in _outros(povo):
-        if f not in ped: say('%s: ninguém o pede, e nunca chega ao jogo (pacote.py lista %s)' % (f, povo))
-    for f in ped:
-        if not os.path.exists(os.path.join(JS, f)): say('%s: pedido, e não existe' % f)
+def confere(povo, pasta=None):
+    d = le(povo, pasta); bad = []; say = bad.append; ped = {g: _pedidos(povo, pasta, g) for g in d['pesos']}
+    for g in d['pesos']:
+        for f in _outros(povo, pasta, g):
+            if f not in ped[g]: say('%s: ninguém o pede, e nunca chega ao jogo (pacote.py lista %s)' % (f, povo))
+        for f in ped[g]:
+            if not os.path.exists(os.path.join(pasta or JS, f)): say('%s: pedido, e não existe' % f)
+            elif _grupo(povo, f) != g: say('%s: pedido pelo grupo «%s», e é do «%s»' % (f, g or 'das salas', _grupo(povo, f) or 'das salas'))
+        teto = GRUPOS.get(g, TOTAL)
+        if d['pesos'][g] > teto: say('o pacote%s pesa %.1f MB, o teto é %.1f' % (' «%s»' % g if g else '', d['pesos'][g] / 1048576, teto / 1048576))
+    for f in d['fora']: say('%s: diz um grupo que não é o do nome dele' % f)
     for n in d['dois']: say('%s: em dois arquivos do pacote — o que chega por último toma o lugar do outro (dê outro nome a um deles)' % n)  # (L-2577)
     if d['peso'] > TOTAL: say('o pacote pesa %.1f MB, o teto é %.1f' % (d['peso'] / 1048576, TOTAL / 1048576))
     for n, t in d['tex'].items():
@@ -209,6 +231,7 @@ def confere(povo):
         if meio > 9: say('%s.o: o metal pela metade em %.1f %% dos pontos (as bordas do ouro borradas: guarde-o inteiro)' % (n, meio))
     for n, m in d['modelos'].items():
         if m['set'] not in d['tex']: say('%s: sem as figuras %s' % (n, m['set']))
+        elif d['de'][('tex', m['set'])] not in ('', d['de'][('modelos', n)]): say('%s: com as figuras %s, de um grupo que pode não ter chegado (%s)' % (n, m['set'], d['de'][('tex', m['set'])]))
         teto = TETO.get(n.split('-')[0], 6000)
         for k in range(len(m['lod'])):
             V, N, UV, F = forma(m, k); L = m['lod'][k]
@@ -219,12 +242,37 @@ def confere(povo):
     for kind in ('trims', 'tiles', 'murais'):
         for n, t in d[kind].items():
             if t['set'] not in d['tex']: say('%s %s: sem as figuras %s' % (kind, n, t['set']))
-    print('%s: %.2f MB, %d jogos de figuras, %d modelos, %d faixas, %d ladrilhos, %d murais — %s' % (povo, d['peso'] / 1048576, len(d['tex']), len(d['modelos']), len(d['trims']), len(d['tiles']), len(d['murais']), 'confere' if not bad else 'NÃO CONFERE'))
+            elif d['de'][('tex', t['set'])] not in ('', d['de'][(kind, n)]): say('%s %s: com as figuras %s, de um grupo que pode não ter chegado (%s)' % (kind, n, t['set'], d['de'][('tex', t['set'])]))
+    print('%s: %.2f MB%s, %d jogos de figuras, %d modelos, %d faixas, %d ladrilhos, %d murais — %s' % (povo, d['pesos'].get('', 0) / 1048576, ''.join(' + %s %.2f' % (g, z / 1048576) for g, z in d['pesos'].items() if g), len(d['tex']), len(d['modelos']), len(d['trims']), len(d['tiles']), len(d['murais']), 'confere' if not bad else 'NÃO CONFERE'))
     for b in bad: print('   ' + b)
     return bad
 
 
+def prova():
+    import contextlib, tempfile
+    global PARTE; ruim = []; tudo = dict(GRUPOS); parte = PARTE
+    def ok(que, c): print('  %s %s' % ('ok   ' if c else 'FALHA', que)); ruim.append(que) if not c else None
+    def quieto(fn, *a, **k):
+        with contextlib.redirect_stdout(io.StringIO()): return fn(*a, **k)
+    V = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], float); N = np.tile([0, 0, 1.], (4, 1)); peca = [(V, N, V[:, :2], np.array([[0, 1, 2], [0, 2, 3]]))]; ruido = np.random.default_rng(1)
+    def figs(P, nome): P.tex(nome, ruido.random((128, 128, 3)), np.dstack([np.zeros((128, 128)), np.zeros((128, 128)), np.ones((128, 128))]), np.dstack([np.ones((128, 128)), np.full((128, 128), .5), np.zeros((128, 128))]))
+    with tempfile.TemporaryDirectory() as D:
+        try:
+            A = Pacote('prova'); figs(A, 'muro'); A.modelo('banco', 'muro', peca); quieto(A.grava, pasta=D); B = Pacote('prova'); figs(B, 'chao'); B.tile('laje', 'chao', (1, 1)); quieto(B.grava, sufixo='-2', pasta=D)
+            PARTE = 8 * 1024; C = Pacote('prova', 'corte'); figs(C, 'prata'); figs(C, 'couro'); C.modelo('leito', 'couro', peca); C.modelo('mesa', 'muro', peca); C.trim('barra', 'prata', (0, 1), .2, 1); quieto(C.grava, pasta=D); PARTE = parte; quieto(lista, 'prova', D)
+            tem = sorted(os.listdir(D)); ok('o grupo em arquivos seus: ' + ', '.join(tem), [f for f in tem if _grupo('prova', f) == 'corte'] == [f for f in tem if 'corte' in f] and 'nobre-prova-corte-p2.js' in tem and _grupo('prova', 'nobre-prova-2.js') == '' and _grupo('prova', 'nobre-prova-p2.js') == '')
+            ok('o primeiro do povo pede o -2, e nunca os do grupo', _json(os.path.join(D, 'nobre-prova.js')).get('mais') == ['nobre-prova-2.js']); ok('o primeiro do grupo pede os outros seus, e cada um diz o grupo', _json(os.path.join(D, 'nobre-prova-corte.js')).get('mais') == [f for f in tem if '-corte-p' in f] and all(_json(os.path.join(D, f)).get('g') == 'corte' for f in tem if 'corte' in f))
+            ok('confere: a mesa do grupo com o muro das salas pode', not quieto(confere, 'prova', D)); T = Pacote('prova', 'corte'); T.modelo('leito', 'prata', peca); onde = next(f for f in tem if 'leito' in _json(os.path.join(D, f)).get('modelos', {})); quieto(T.troca, sufixo=onde[len('nobre-prova-corte'):-3], pasta=D); d = le('prova', D); ok('uma peça trocada no arquivo do grupo, o resto como estava', d['modelos']['leito']['set'] == 'prata' and d['modelos']['mesa']['set'] == 'muro' and not d['dois'] and not d['fora'])
+            GRUPOS['corte'] = 1000; r = quieto(confere, 'prova', D); GRUPOS.update(tudo); ok('acusa o grupo que passa do seu teto', any('«corte» pesa' in q for q in r))
+            M = Pacote('prova'); M.modelo('trave', 'prata', peca); quieto(M.troca, sufixo='-2', pasta=D); r = quieto(confere, 'prova', D); ok('acusa a peça das salas com as figuras do grupo', any(q.startswith('trave: com as figuras prata') for q in r))
+            M = Pacote('prova'); M.modelo('mesa', 'muro', peca); quieto(M.grava, sufixo='-3', pasta=D); r = quieto(confere, 'prova', D); ok('acusa o mesmo nome em dois grupos, e o arquivo que ninguém pede', any('mesa: em dois' in q for q in r) and any(q.startswith('nobre-prova-3.js: ninguém o pede') for q in r))
+            f = os.path.join(D, 'nobre-prova-corte.js'); q = open(f, encoding='utf-8').read(); open(f, 'w', encoding='utf-8').write(q.replace('"g":"corte",', '')); r = quieto(confere, 'prova', D); ok('acusa o arquivo que não diz o seu grupo', any('diz um grupo que não é o do nome' in x for x in r))
+        finally: PARTE = parte; GRUPOS.update(tudo)
+    print('PASSOU' if not ruim else 'FALHOU: ' + '; '.join(ruim)); return ruim
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['prova']: sys.exit(1 if prova() else 0)
     if sys.argv[1:2] == ['lista']: [lista(q) for q in sys.argv[2:]]; sys.exit(0)
     povos = sys.argv[2:] or sorted({re.match(r'nobre-(\w+)', f).group(1) for f in os.listdir(JS) if re.match(r'nobre-\w+(-[\w-]+)?\.js$', f)})
     sys.exit(1 if sum(len(confere(p)) for p in povos) else 0)

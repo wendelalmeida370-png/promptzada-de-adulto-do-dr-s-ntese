@@ -872,9 +872,12 @@
   // from the eye still stands in the sun: it is shown again for the sun's picture of the shadows — sombraInteira —, or the light came into the hall
   // through what covers its window)
   R3.portalCull = true; R3.culled = 0;
-  const PL = [], FORA = []; let sala = false, casa = null, escondidos = null, ordem = false, quadroN = 0, solQ = -9, solP = null; let _FR = null, _M4 = null, _BX = null, _V3 = null, _V4 = null;
+  const PL = [], FORA = [], DENTRO = []; let sala = false, casa = null, escondidos = null, ordem = false, quadroN = 0, solQ = -9, solP = null; let _FR = null, _M4 = null, _BX = null, _V3 = null, _V4 = null;
   // fn(eye) → [object, …]: what of a module's things out there no opening of the eye's room shows (it asks R3.vista): hidden for this frame
   R3.fora = fn => { FORA.push(fn); };
+  // fn(camera) → [object, …]: what of the insides themselves the eye, wherever it is, sees nothing of (a palace's rooms behind their shut doors, D-1207): hidden for
+  // this frame. One that says userData.semSol is left out of the sun's picture of the shadows too: no open way leads from it to a room that is seen
+  R3.dentro = fn => { DENTRO.push(fn); };
   // (the insides open for this frame, the eye in its place: the openings of its room that are in the picture, each the pyramid from the eye through it. Only while
   // the body is lived: the eye that flies in from the god's view, or up from a death, goes through the walls)
   function olhaSala() {
@@ -906,7 +909,7 @@
   R3.naCasa = b => sala && !!casa && casa.id === b.id;
   const cabe = m => { const b = m.geometry.boundingBox; return R3.vista(b.min.x - 1, b.min.y - 1, b.min.z - 1, b.max.x + 1, b.max.y + 1, b.max.z + 1); }; // (a metre round it: the wind, the waves)
   function portalCull() {
-    R3.culled = 0; if (!sala) return null; const out = [], some = g => { if (g.visible) { g.visible = false; out.push(g); } }; const c = camera.position, S = C * G.Space.TILE, ex = Math.floor(c.x / S), ey = Math.floor(c.z / S);
+    R3.culled = 0; const out = [], some = g => { if (g.visible) { g.visible = false; out.push(g); } }; if (R3.portalCull && (!G.Modes || !G.Modes.inc || G.Modes.inc())) for (const fn of DENTRO) for (const g of fn(camera)) some(g); if (!sala) return out.length ? out : null; const c = camera.position, S = C * G.Space.TILE, ex = Math.floor(c.x / S), ey = Math.floor(c.z / S);
     const kx0 = Math.min(ex, Math.floor(casa.x / C)), kx1 = Math.max(ex, Math.floor((casa.x + casa.w - 1) / C)), ky0 = Math.min(ey, Math.floor(casa.y / C)), ky1 = Math.max(ey, Math.floor((casa.y + casa.h - 1) / C));
     // (the chunks its lot stands on, whole. Of the others, each mesh by its own box — a building is drawn whole by the chunk of its corner, and a big one stands well past the chunk's edge)
     for (const ch of chunks.values()) { if (ch.cx >= kx0 && ch.cx <= kx1 && ch.cy >= ky0 && ch.cy <= ky1) continue;
@@ -928,7 +931,7 @@
       if (s !== scene) return r0.call(sm, luzes, s, c); const sol = luzes.find(l => l.isDirectionalLight);
       if (sala && sol && sm.autoUpdate && !sm.needsUpdate && solQ === quadroN - 1 && solP.distanceToSquared(sol.position) < 0.25) return;
       if (sm.autoUpdate || sm.needsUpdate) { solQ = quadroN; if (sol) solP.copy(sol.position); }
-      const h = escondidos; if (h) for (const g of h) g.visible = true; try { r0.call(sm, luzes, s, c); } finally { if (h) for (const g of h) g.visible = false; }
+      const h = escondidos; if (h) for (const g of h) g.visible = !g.userData.semSol; try { r0.call(sm, luzes, s, c); } finally { if (h) for (const g of h) g.visible = false; }
     };
   }
   // (what the GPU holds — counted by three.js when a geometry is first drawn — and what the scene holds right now, drawn or not)
