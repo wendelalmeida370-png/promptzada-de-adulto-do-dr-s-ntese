@@ -166,10 +166,10 @@ def loba():
     B.cap(at(.035, .052, .055), at(.092, .032, .050), .014 * K, .010 * K, .012, 'corpo'); B.tira(at(.066, .018, .060), r(.026, .015, .014), h + .1, .008); B.elip(at(.066, .018, .054), r(.014, .011, .010), h, .002, 'olho'); B.tira(at(.125, -.046, .045), r(.080, .0045, .020), h + .02, .004)
     for dx, z in ((.012, -.045), (-.030, .035)): B.fio([at(dx, .055, z), at(dx - .020, .115, z + .01), at(dx - .040, .168, z)], [.034 * K, .024 * K, .003], .010, 'corpo', .55); z > 0 and B.tira(at(dx - .012, .105, z + .030), r(.010, .034, .012), h + .30, .006)
     def mecha(o, a, L, q, z, v): P = [(o[0], o[1], z)]; [P.append((P[-1][0] + math.cos(a + v * k / 4) * L / 4, P[-1][1] + math.sin(a + v * k / 4) * L / 4, z - .008 * k)) for k in range(1, 5)]; B.fio(P, [q * .7, q, q * .85, q * .55, .002], .007, 'juba')
-    b0, b1 = np.array([.30, .80]), c + np.array([-.03, -.01])   # (the ruff, from the shoulder up to the cheeks: each row lies over the one behind it)
+    b0, b1 = np.array([.34, .84]), c + np.array([-.045, -.02])   # (the ruff, from the shoulder up to the cheeks: each row lies over the one behind it)
     for k in range(7):
-        f_ = k / 6; o = b0 + (b1 - b0) * f_; R = np.interp(f_, [0, 1], [.235, .125]); m = 9; ei = (b1 - b0) / np.hypot(*(b1 - b0)); la = np.array([-ei[1], ei[0]])
-        for i in range(m): v = -1 + 2 * (i + .5 * (k % 2) + .25) / m; q = o + la * v * R; mecha(q, math.atan2(-ei[1], -ei[0]) + v * -.75, .135 * g.uniform(.85, 1.15), .021, .15 * math.sqrt(max(0, 1 - v * v)) + .030, g.uniform(-.25, .25) - v * .3)
+        f_ = k / 6; o = b0 + (b1 - b0) * f_; R = np.interp(f_, [0, 1], [.165, .112]); m = 11; ei = (b1 - b0) / np.hypot(*(b1 - b0)); la = np.array([-ei[1], ei[0]])
+        for i in range(m): v = -1 + 2 * (i + .5 * (k % 2) + .25) / m; q = o + la * v * R; mecha(q, math.atan2(-ei[1], -ei[0]) + v * -.75, .085 * g.uniform(.85, 1.15), .0145, .125 * math.sqrt(max(0, 1 - v * v)) + .030, g.uniform(-.25, .25) - v * .3)
     for i in range(16): x = .22 - i * .058; mecha((x, 1.005 + .012 * math.sin(i)), math.pi - .10, .10, .017, .035, g.uniform(-.2, .2))
     for i in range(9): x = .02 - i * .062; mecha((x, .70 + .010 * (i % 2)), math.pi + .55, .075, .013, .10, .2)
     C = np.array([(-.70, .98), (-.80, .90), (-.88, .76), (-.92, .60), (-.93, .46)]); C = mo.curva(C, 5)
@@ -297,11 +297,25 @@ def coroa():
 
 def telha():
     """The bronze tiles: the same pans and covers as the palace's, hammered in bronze, green where the rain stands (binary: a point is metal, or it is the green)."""
-    a, n, o = gf.telha()['mapa']; g = nd.gaussian_filter; lum = a.mean(-1); lum = lum / g(lum, 60, mode='wrap'); H_, W_ = lum.shape; ry = ruido(H_, W_, .16 * W_, 5, 4, True, True) if False else ruido(H_, W_, .10 * W_, 5, 4, True); fio = ruido(H_, W_, .02 * W_, 9, 3, True); s = (1 - o[..., 0]) * 2.2 + .55 * ry + .35 * fio - .42; ve = s > .10
+    a, n, o = gf.telha()['mapa']; g = nd.gaussian_filter; lum = a.mean(-1); lum = lum / g(lum, 60, mode='wrap'); H_, W_ = lum.shape; ry = ruido(H_, W_, .10 * W_, 5, 4, True); fio = ruido(H_, W_, .02 * W_, 9, 3, True); s = (1 - o[..., 0]) * 2.2 + .55 * ry + .35 * fio - .42; ve = s > .10
     base_ = np.array([.565, .375, .185]); c = base_ * np.clip(lum * (1 + .14 * ry), .45, 1.45)[..., None]; pat = np.array([.40, .56, .47]) * np.clip(lum * (1 + .20 * fio), .5, 1.35)[..., None]; c = np.where(ve[..., None], pat, c); r = np.where(ve, .72, np.clip(.38 + .16 * ry + .12 * (1 - o[..., 0]), .28, .65)); return dict(mapa=(np.clip(c, 0, 1).astype(np.float32), n, np.stack([o[..., 0], r, 1. - ve], -1).astype(np.float32)))
 
 
-FAZ = dict(faixas=faixas, timpano=timpano, ritos=ritos, coroa=coroa, telha=telha)
+def brecha():
+    """The marble of the columns: a red breccia, polished — clasts of cream, of rose and of flesh in a red ground, white veins that cut them; a tile of 1.6 m that closes on itself."""
+    from scipy.spatial import cKDTree
+    n = 512; g = np.random.default_rng(31); dx, dy = ruido(n, n, 90, 3, 4, True), ruido(n, n, 90, 4, 4, True); ex, ey = ruido(n, n, 18, 6, 3, True), ruido(n, n, 18, 7, 3, True); Y, X = np.mgrid[0:n, 0:n].astype(float); X = X + 22 * dx + 5 * ex; Y = Y + 22 * dy + 5 * ey
+    def celas(q, sem): P = np.random.default_rng(sem).uniform(0, n, (q, 2)); K = np.concatenate([P + [i * n, j * n] for i in (-1, 0, 1) for j in (-1, 0, 1)]); d, k = cKDTree(K).query(np.stack([X.ravel(), Y.ravel()], 1), k=2); return (d[:, 1] - d[:, 0]).reshape(n, n), (k[:, 0] % q).reshape(n, n)
+    b1, k1 = celas(84, 5); b2, k2 = celas(560, 6); passo = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1)); cor = lambda h: lin(hexa(h))
+    chao_ = np.array([cor(h) for h in ('#8f3a34', '#a2473c', '#7c2f2e', '#a85548')])[g.integers(0, 4, 560)][k2] * (1 + .25 * dx)[..., None]; pal = np.array([cor(h) for h in ('#ead9c2', '#dcb9a0', '#c98d76', '#b46a58', '#e3c7ae', '#9c4a40', '#8f3a34')])[g.integers(0, 7, 84)][k1] * (1 + .16 * ex + .10 * dy)[..., None]
+    c = chao_ + (pal - chao_) * passo(b1, 7, 11)[..., None]; me = np.array([cor(h) for h in ('#d9b49c', '#c07a66', '#e6d2bb')])[g.integers(0, 3, 560)][k2]; q = passo(b2, 3, 5) * (g.uniform(0, 1, 560)[k2] > .70) * (1 - passo(b1, 7, 11)); c = c + (me - c) * q[..., None]
+    c = c * .70 + cor('#c4806c') * .30
+    v = ruido(n, n, 120, 11, 4, True); v2 = ruido(n, n, 70, 12, 4, True); fio = np.clip(1 - np.abs(v) / .022, 0, 1) * .9 + np.clip(1 - np.abs(v2) / .012, 0, 1) * .5; c = c + (cor('#f0e6d6') - c) * np.clip(fio, 0, 1)[..., None] * .75; c = np.clip(c, 0, 1) ** (1 / 2.2) if c.max() < 1.01 else c
+    z = -.0006 * (1 - passo(b1, 1, 5)); gx = (np.roll(z, -1, 1) - np.roll(z, 1, 1)) * n / 3.2; gy = (np.roll(z, -1, 0) - np.roll(z, 1, 0)) * n / 3.2; N = np.stack([-gx, gy, np.ones_like(z)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); r_ = .30 + .10 * (1 - passo(b1, 5, 11)) + .06 * np.clip(fio, 0, 1)
+    return dict(mapa=(c.astype(np.float32), N.astype(np.float32), np.stack([np.ones_like(z), r_, np.zeros_like(z)], -1).astype(np.float32)))
+
+
+FAZ = dict(brecha=brecha, faixas=faixas, timpano=timpano, ritos=ritos, coroa=coroa, telha=telha)
 
 
 def monta(P):
@@ -311,6 +325,7 @@ def monta(P):
         for n, m in d.get(k, {}).get('mapas', {}).items(): x, y, w, h = LUG[n]; g = np.s_[y:y + h, x:x + w]; A[g], N[g], O[g] = m
         for n, l in d.get(k, {}).get('modelos', {}).items(): P.modelo(n, 'romano-templo', l)
     P.tex('romano-templo', *leves(A, N, O, .8, 1.5), heroi=True, q=dict(a=62, n=38, o=28))
+    if 'brecha' in d: P.tex('romano-brecha', *leves(*d['brecha']['mapa'], 0, 1.4), q=dict(a=60, n=32, o=26)); P.tile('brecha', 'romano-brecha', (1.6, 1.6))
     if 'telha' in d: P.tex('romano-telha-bronze', *leves(*d['telha']['mapa'], .8, 1.4), q=dict(a=58, n=38, o=28)); P.tile('telha-templo', 'romano-telha-bronze', (1.68, 1.65))
 
 
