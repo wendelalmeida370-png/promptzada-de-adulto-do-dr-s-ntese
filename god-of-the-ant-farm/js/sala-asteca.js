@@ -52,7 +52,7 @@
   // the frames: ribbons and jewels round every door and window
   const vaos = (S, K) => { for (const k of LADOS) if (!S.lados[k].aberto) for (const v of K.vaos(k)) K.moldura(k, v, v.tipo === 'janela' ? { trim: 'batente', w: 0.2, sai: 0.07 } : { trim: 'batente', w: 0.3, sai: 0.12 }); };
   // the painted boards, a board's way across the beams
-  const tabuas = (S, K, r, y, x) => K.superficie({ tile: 'tabuas', nu: 6, nv: 6, vira: 0, f: (u, v) => [r[0] + (r[2] - r[0]) * u, y, r[1] + (r[3] - r[1]) * v], uv: (u, v) => { const a = (r[2] - r[0]) * u / 2.4, b = (r[3] - r[1]) * v / 2.4; return x ? [b, a] : [a, b]; }, sh: () => 0.92, cor: [1.25, 1.18, 1.1] });
+  const tabuas = (S, K, r, y, x) => K.superficie({ tile: 'tabuas', nu: 6, nv: 6, vira: 0, f: (u, v) => [r[0] + (r[2] - r[0]) * u, y, r[1] + (r[3] - r[1]) * v], uv: (u, v) => { const a = (r[2] - r[0]) * u / 2.4, b = (r[3] - r[1]) * v / 2.4; return x ? [b, a] : [a, b]; }, sh: () => 0.92, cor: [1.05, 0.9, 0.78] });
   // a ceiling of heavy cedar beams across the room, their ends on the serpents' heads; y the boards', sec the beams'
   function cedro(S, K, y, sec, n, o) {
     const W = S.W / 2, D = S.D / 2, x = !o || o.x === undefined ? true : o.x, L = x ? S.D : S.W; tabuas(S, K, [-W, -D, W, D], y, x); K.vigas({ trim: 'viga', base: { trim: 'viga' }, eixo: x ? 'x' : 'z', sec, n, y: y + 0.01, cor: [1.2, 1.15, 1.1] });
@@ -67,7 +67,7 @@
   function pecas(S, K) {
     for (const it of S.itens) { const nome = PECAS[it.kind];
       if (nome) { if (nome === 'mesa-conselho') { const M = G.Nobre3D.modelo(POVO, nome), n = M ? Math.max(1, Math.round(it.w / (M.box[3] - M.box[0]) / 1.05)) : 1; if (n > 1) { const c = Math.cos(it.ry), s = Math.sin(it.ry), l = it.w / n, k = l / (M.box[3] - M.box[0]); for (let i = 0; i < n; i++) { const e = (i + 0.5) * l - it.w / 2; K.modelo(nome, { p: [it.x + e * c, it.y + 0.012, it.z - e * s], ry: it.ry, k: [k, 1, it.d / (M.box[5] - M.box[2])] }); } K.toma(it); } else K.item(it, nome, { ajusta: 1 }); }
-        else K.item(it, nome, nome === 'cadeira-alta' ? { k: 0.95 } : nome === 'banco-corte' ? { ajusta: 1 } : {}); continue; }
+        else K.item(it, nome, nome === 'trono' ? { cor: [1.3, 1.24, 1.15] } : nome === 'cadeira-alta' ? { k: 0.95 } : nome === 'banco-corte' ? { ajusta: 1 } : {}); continue; }
       if (/^cama/.test(it.kind)) { caixa(K, it, 0, 0.3, 0.02, { trim: 'serpentes', topo: 'esteira' }); caixa(K, it, 0.3, 0.42, 0.06, { tile: 'esteira', topo: 'esteira' }); caixa(K, it, 0.42, 0.45, 0.05, { tile: 'reboco-polido', topo: 'reboco-polido' }); K.toma(it); }
       else if (/^(arca|cofre|bau)/.test(it.kind)) { caixa(K, it, 0, it.h * 0.8, 0.03, { trim: 'discos', topo: 'tabuas' }); caixa(K, it, it.h * 0.8, it.h, 0, { trim: 'degrau', topo: 'esteira' }); K.toma(it); }
       else if (/^banco/.test(it.kind) && it.w > 0.7) K.item(it, 'banco-corte', { ajusta: 1 });
@@ -96,7 +96,7 @@
   function trono(S, K) {
     const W = S.W / 2, D = S.D / 2, cs = S.colunas, xs = [...new Set(cs.map(c => Math.round(c.x * 10) / 10))].filter(x => Math.abs(x) > 1).sort((a, b) => a - b), zs = [...new Set(cs.map(c => Math.round(c.z * 10) / 10))].sort((a, b) => a - b); const duas = xs.length === 2;
     // the ceiling: beams across the hall on two great ones along the nave, over the windows' heads
-    const yT = S.H - 0.2, sec = [0.36, 0.44], yV = 8.24, n = Math.max(3, Math.round(S.D / 1.34)); cedro(S, K, yT, sec, n);
+    const yT = S.H - 0.2, sec = [0.56, 0.46], yV = 8.24, n = Math.max(3, Math.round(S.D / 1.34)); cedro(S, K, yT, sec, n);
     for (const x of duas ? xs : []) K.bloco([x - 0.34, yV, -D, x + 0.34, yT - sec[1] + 0.02, D], { trim: 'viga', base: { trim: 'viga' }, corte: 'olho', faces: 'xXy', teto: 1, cor: [1.2, 1.15, 1.1] });
     // the columns: the feathered serpents in the middle, their mouths to who comes in; by the door and by the dais the eagle and the jaguar
     for (const c of cs) { const i = zs.findIndex(z => Math.abs(z - c.z) < 0.2), ponta = i === 0 || i === zs.length - 1; const y1 = 7.62;
@@ -123,7 +123,7 @@
 
   // ---- the lesser rooms
   // their ceiling: high, over the windows' heads; low, under the storey's own. → the boards' height
-  function teto(S, K, o) { const alto = S.H > 8, x = S.W <= S.D, L = x ? S.D : S.W, y = S.H - (alto ? 0.3 : 0.05), sec = alto ? [0.34, 0.42] : [0.24, 0.26]; cedro(S, K, y, sec, Math.max(2, Math.round(L / (alto ? 1.34 : 1.2))), { x, mensulas: alto && !(o && o.mensulas === false), k: Math.min(S.W, S.D) < 4 ? 0.8 : 1 }); return y; }
+  function teto(S, K, o) { const alto = S.H > 8, x = S.W <= S.D, L = x ? S.D : S.W, y = S.H - (alto ? 0.3 : 0.05), sec = alto ? [0.46, 0.42] : [0.3, 0.26]; cedro(S, K, y, sec, Math.max(2, Math.round(L / (alto ? 1.34 : 1.2))), { x, mensulas: alto && !(o && o.mensulas === false), k: Math.min(S.W, S.D) < 4 ? 0.8 : 1 }); return y; }
   const centros = (n, passo) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * passo);
   // the white wall over a height, a line of discs at yd
   function branca(S, K, y0, y1, yd, passo) { for (const k of LADOS) { if (S.lados[k].aberto) continue; K.parede(k, { de: y0, ate: y1, tile: 'reboco-branco', cor: CAL }); if (yd) discos(S, K, k, yd, centros(Math.max(1, Math.floor((S.lados[k].len - 0.4) / passo)), passo), 1); } }

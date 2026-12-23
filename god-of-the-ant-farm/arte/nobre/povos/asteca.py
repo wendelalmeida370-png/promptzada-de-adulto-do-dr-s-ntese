@@ -14,7 +14,7 @@ from atelie import Atelie
 from cores import ASTECA as K
 
 TAM = next((int(a[4:]) for a in sys.argv if a.startswith('tam=')), 0); sys.argv = [a for a in sys.argv if not a.startswith('tam=')]
-A = Atelie('asteca', herois=('trono',), Q0=dict(a=27, n=27, o=34), relevo=dict(trono=1.5, serpente=1.6, pilar=1.5, penacho=1.6))  # (a point is a millimetre and a half: the relief smoothed by a little more than one weighs half and shows the same)
+A = Atelie('asteca', herois=('trono',), Q0=dict(a=27, n=27, o=34), relevo=dict(trono=1.5, serpente=1.6, pilar=1.5, leque=1.6))  # (a point is a millimetre and a half: the relief smoothed by a little more than one weighs half and shows the same)
 feito, assado, guarda = A.feito, A.assado, A.guarda
 VERM, REBOCO, TURQ, OURO, OCRE, PLUMA, AZUL, PRETO, CEDRO, PEDRA, ROSA, JUNCO, BARRO = (K[k] for k in ('vermelho', 'reboco', 'turquesa', 'ouro', 'ocre', 'pluma', 'azul', 'preto', 'cedro', 'pedra', 'rosa', 'junco', 'barro'))
 MASC = ('r', 'g', 'b', 'pt', 'ou')  # (a colour, how much of it is paint, how much is gold: what the oven carries from the sculpture to the painter)
@@ -494,7 +494,8 @@ def penacho(tam=min(TAM or 2048, 1024) if TAM else 2048):
     p, m, dens = assado('penacho', lambda: _penacho(tam)); T = t.Tela(m, dens); T.poe(pinta(T, m, .14, .66)); T.suja('#1c120d', .8, .10); T.gasta(.25, 1.25); T.poe(t.ouro(T, rug=.28, falha=.03), t.passo(.45, .55, T['ou'])); a, n, o = T.fim(ao=1.0)
     # the plume as long as the sheet is wide: the pieces fill less than its lower half, and only that half is kept, twice as wide as it is high
     l = f.lods(p); assert max(float(q[2][:, 1].max()) for q in l) < .49; h = a.shape[0] // 2; vao = nd.binary_dilation(np.asarray(m['ok']) > .5, iterations=20)[h:]; a, n, o = (np.asarray(k)[h:].copy() for k in (a, n, o)); n[~vao] = (0, 0, 1)
-    guarda('penacho', {'penacho': dict(t=(a, n, o))}, {'penacho-relevo': dict(set='penacho', lods=[(V, N, uv * [1, 2], F) for V, N, uv, F in l])})
+    # (its pictures are the «leque»: «penacho» is the mural's, in the pack's other file — L-2577)
+    guarda('penacho', {'leque': dict(t=(a, n, o))}, {'penacho-relevo': dict(set='leque', lods=[(V, N, uv * [1, 2], F) for V, N, uv, F in l])})
 
 
 if __name__ == '__main__': A.main()
