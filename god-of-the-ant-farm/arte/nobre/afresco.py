@@ -20,22 +20,46 @@ def torce(h, w, passo, forca, seed, oit=3):
     return ruido(h, w, passo, seed, oit) * forca, ruido(h, w, passo, seed + 1, oit) * forca
 
 
-def veios(h, w, passo, seed=1, larg=.05, inclina=1, torto=.5, redes=((1., 1.), (.45, .55), (.2, .3)), falha=.6, halo=.07):
-    """Veins: the lines where a bent noise crosses nothing — each net finer and fainter than the last, broken where the stone healed.
-    inclina: how many times the slab they climb (a whole number: it tiles)."""
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); out = np.zeros((h, w), np.float32)
+def rumo(h, w, longo, curto, ang, seed, oit=3):
+    """Clouds drawn out along a direction (radians from +x, y up): −1..1, longo × curto pixels; it tiles."""
+    r = np.random.default_rng(seed); fy, fx = np.meshgrid(np.fft.fftfreq(h), np.fft.rfftfreq(w), indexing='ij'); u, v = np.cos(ang) * fx - np.sin(ang) * fy, np.sin(ang) * fx + np.cos(ang) * fy; out = np.zeros((h, w), np.float32)
+    for o in range(oit): k = .5 ** o; b = np.fft.irfft2(np.fft.rfft2(r.standard_normal((h, w))) * np.exp(-2 * np.pi ** 2 * ((u * longo * k) ** 2 + (v * curto * k) ** 2)), (h, w)); out += (b / (b.std() + 1e-12) * .55 ** o).astype(np.float32)
+    return np.clip(out * .36, -1, 1)
+
+
+def _angulo(inclina): return .16 if inclina == 0 else np.sign(inclina) * (.52 + .26 * min(abs(inclina), 2))
+
+
+def veios(h, w, passo, seed=1, larg=.05, inclina=1, torto=.5, redes=((1., 1.), (.45, .55), (.2, .3)), falha=.6):
+    """Veins as fractures: open lines that run in the stone's own direction, kink, fork, swell and die away to nothing, here and there healed
+    over; each net finer and fainter than the last, the finest crossing the others at an angle. passo: pixels between the great ones;
+    larg: their width, a part of that; inclina: which way they climb (0 along the slab, ±1, ±2 steeper); torto: how much they wander. It tiles."""
+    import skia
+    a0 = _angulo(inclina); S = skia.Surface(w, h); cv = S.getCanvas(); cv.clear(skia.ColorBLACK); r = np.random.default_rng(seed * 101 + 7); tinta = skia.Paint(AntiAlias=True, BlendMode=skia.BlendMode.kLighten)
+    def corre(x, y, a, L, lw, k, fundo, volta):
+        """One fracture from (x, y), and what forks from it."""
+        ds = max(2., min(6., lw * 1.5 + 2)); n = max(6, int(L / ds)); s = np.linspace(0, 1, n); g = r.normal(0, 1, n); dev = np.zeros(n); d = 0.; quina = r.random(n) < ds / max(14., passo * .10)
+        for i in range(n): d += -.05 * d + g[i] * .055 * torto * ds ** .5 + (r.normal(0, .42 * torto) if quina[i] else 0); dev[i] = d
+        b = a + np.clip(dev, -.9, .9); P = np.stack([x + np.cumsum(np.cos(b)) * ds, y - np.cumsum(np.sin(b)) * ds], 1); f = np.interp(s, np.linspace(0, 1, 11), r.lognormal(0, .55, 11)); env = np.minimum(1, np.minimum((s + (.0 if volta else 1)) * 7, (1 - s) * 3.2)) ** .8; W = lw * f * env; A = k * np.clip(np.interp(s, np.linspace(0, 1, 9), r.uniform(1 - falha, 1.15, 9)), .04, 1) * np.clip(env * 1.6, 0, 1)
+        T = np.gradient(P, axis=0); T /= np.maximum(np.hypot(*T.T)[:, None], 1e-6); N = np.stack([-T[:, 1], T[:, 0]], 1) * (W[:, None] / 2 + .35); E, D = P + N, P - N; x0, y0 = P.min(0) - 6; x1, y1 = P.max(0) + 6
+        for ox in range(int(np.floor(x0 / w)), int(np.floor(x1 / w)) + 1):
+            for oy in range(int(np.floor(y0 / h)), int(np.floor(y1 / h)) + 1):
+                cv.save(); cv.translate(-ox * w, -oy * h)
+                for i in range(0, n - 1, 4): q = slice(i, min(n, i + 6)); C = np.vstack([E[q], D[q][::-1]]); v = int(255 * min(1, float(A[q].mean()) * min(1., .55 + float(W[q].mean()) * .45))); tinta.setColor(skia.Color(v, v, v)); cv.drawPath(skia.Path().addPoly([skia.Point(float(p), float(t)) for p, t in C], True), tinta)
+                cv.restore()
+        if fundo:
+            for i in np.nonzero(r.random(n) < ds / (passo * .55))[0]:
+                if .06 < s[i] < .9: corre(*P[i], b[i] + r.choice((-1, 1)) * r.uniform(.22, .75), L * (1 - s[i]) * r.uniform(.25, .75), max(.5, W[i] * r.uniform(.35, .8)), A[i] * r.uniform(.6, 1), fundo - 1, False)
     for i, (esc, k) in enumerate(redes):
-        p = max(passo * esc, 4); dy, dx = torce(h, w, p * 1.3, p * torto, seed * 7 + i * 5, 4); ey, ex = torce(h, w, max(p * .16, 4), p * .05, seed * 19 + i, 3); dy, dx = dy + ey, dx + ex; n = ruido(h, w, p, seed * 11 + i, 2); q = _pega(n, yy + dy, xx + dx + (yy * w / h) * inclina); gy, gx = np.gradient(q); g = np.hypot(gx, gy) + .10 / p
-        lw = larg * p * (.35 + 1.1 * np.clip(ruido(h, w, p * 1.7, seed * 13 + i, 2) + .45, 0, 1.4)); d = np.abs(q) / g; v = np.exp(-(d / np.maximum(lw, .7)) ** 1.25); v *= .62 + .38 * np.clip(ruido(h, w, max(p * .12, 4), seed * 23 + i, 3) * 2 + .8, 0, 1.2); v += halo * np.exp(-(d / (lw * 5)) ** 1.0) * (i == 0)
-        out = np.maximum(out, v * k * np.clip(1 - falha + falha * 2.2 * (ruido(h, w, p * 1.1, seed * 17 + i, 2) + .35), 0, 1))
-    return np.clip(out, 0, 1)
+        p = max(passo * esc, 6); L = p * 3.4; n = max(1, int(round(h * w / (p * L) * 1.15)))
+        for _ in range(n): cruza = i and r.random() < .30 + .12 * i; corre(r.uniform(0, w), r.uniform(0, h), a0 + r.normal(0, .13 + .05 * i) + (r.choice((-1, 1)) * r.uniform(.8, 1.25) if cruza else 0) + (np.pi if r.random() < .5 else 0), L * r.lognormal(0, .4), max(.5, 2 * larg * p * r.lognormal(-.1, .55)), k * r.uniform(.5, 1), max(0, 2 - i), True)
+    v = S.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[..., 0].astype(np.float32) / 255; v = nd.gaussian_filter(v, .5, mode='wrap'); return np.clip(v * (.72 + .40 * ruido(h, w, max(passo * .05, 3), seed * 23, 3)), 0, 1)
 
 
 def marmore(h, w, ppm, cor='#e9e2d4', veio='#8d8a86', nuvem='#d8cfc0', seed=1, passo=.5, forca=.7, larg=.02, inclina=1, asp=.34, torto=.6, falha=.6, nuv=.55, redes=((1., 1.), (.45, .55), (.2, .3))):
-    """→ colour (linear h, w, 3), roughness (h, w). ppm: pixels a metre; passo: metres between the great veins."""
-    c = np.broadcast_to(lin(hexa(cor)), (h, w, 3)).copy(); n = ruido(h, w, passo * ppm * .8, seed + 3, 4); k = np.clip(n * .9 + .4, 0, 1) * nuv; c += (lin(hexa(nuvem)) - c) * k[..., None]
-    v = veios(h, w, passo * ppm, seed, larg, inclina, torto, redes, falha) * forca; c += (lin(hexa(veio)) - c) * v[..., None]
-    g = np.random.default_rng(seed + 9).standard_normal((h, w)).astype(np.float32); g = nd.gaussian_filter(g, .8, mode='wrap'); c *= (1 + g * .035)[..., None]
+    """→ colour (linear h, w, 3), roughness (h, w). ppm: pixels a metre; passo: metres between the great veins. The clouds lie the way the veins run, and are darker beside them."""
+    a = _angulo(inclina); p = passo * ppm; c = np.broadcast_to(lin(hexa(cor)), (h, w, 3)).copy(); n = rumo(h, w, p * .62, p * .13, a, seed + 3) * .75 + ruido(h, w, p * .5, seed + 4, 4) * .5; k = np.clip(n * .8 + .42, 0, 1) * nuv; v = veios(h, w, p, seed, larg, inclina, torto, redes, falha) * forca; c += (lin(hexa(nuvem)) - c) * k[..., None]
+    c += (lin(hexa(veio)) - c) * v[..., None]; g = np.random.default_rng(seed + 9).standard_normal((h, w)).astype(np.float32); g = nd.gaussian_filter(g, .8, mode='wrap'); c *= (1 + g * .035 + rumo(h, w, p * .10, p * .012, a, seed + 5, 2) * .05)[..., None]
     return np.clip(c, 0, 1).astype(np.float32), np.clip(asp + v * .10 + n * .05, .05, 1).astype(np.float32)
 
 
@@ -75,12 +99,18 @@ class Mural(Folha):
         P = np.asarray(pts, float); n = max(8, len(P)); s = np.linspace(0, 1, n); r = np.random.default_rng(self.seed * 53 + seed); f = np.interp(s, np.linspace(0, 1, 9), r.uniform(.72, 1.22, 9)); f *= np.clip(np.minimum(s, 1 - s) * 14 + .35, 0, 1); Q = np.stack([np.interp(s, np.linspace(0, 1, len(P)), P[:, i]) for i in (0, 1)], 1)
         m = self.mascara(lambda c, p: c.drawPath(mo.fita(Q, w * f), p)); return self.chapa(m, cor, cobre=1 - falha * .4, vario=.12, grosso=.0003) if k == 1 else self.pinta(m, cor, k)
 
-    def tempo(self, trincas=.5, gasto=.35, sujo=.25, passo=.5):
-        """Time on a wall: fine cracks, the paint rubbed thin to the plaster in places, grime from below."""
+    def tempo(self, trincas=.5, gasto=.35, sujo=.25, passo=.5, pe=0.):
+        """Time on a wall: fine cracks, the paint paler where it was rubbed, grime from below; pe: how much of the coat has fallen near the
+        foot — few pieces, each with its broken edge, a step down to the bare plaster, a crack running from it."""
         h, w, px = self.ny, self.nx, self.px; s = self.seed
-        n = ruido(h, w, passo * .5 * px, s + 61, 5, k=.72); g = suave(.36, .62, n) * gasto; self.c += (self.alma * .92 - self.c) * (g * np.clip(.7 + self.pincel(.01, .7) * .8, 0, 1))[..., None]; self.r += g * .12; self.z -= g * .00035
-        t = veios(h, w, passo * px, s + 71, .0035, 0, .9, ((1., 1.), (.5, .5)), .75); t = np.where(t > .3, t, 0) * trincas; self.c *= (1 - t * .62)[..., None]; self.z -= t * .0011
-        y = np.linspace(1, 0, h)[:, None]; d = np.clip((ruido(h, w, .4 * px, s + 81, 4) + .3) * (.35 + .65 * (1 - y)) , 0, 1) * sujo; self.c *= (1 - d * .5)[..., None]; self.c = self.c * (1 - d[..., None] * .2) + lin(hexa('#6a5434')) * d[..., None] * .2
+        n = ruido(h, w, passo * .5 * px, s + 61, 5, k=.72); g = suave(.30, .70, n) * gasto; self.c += (self.alma * .92 - self.c) * (g * np.clip(.42 + self.pincel(.006, .7) * .25, 0, 1))[..., None]; self.r += g * .10
+        t = veios(h, w, passo * px, s + 71, .0035, 2, .9, ((1., 1.), (.5, .5)), .75); t = np.where(t > .2, t, 0) * trincas; self.c *= (1 - t * .62)[..., None]; self.z -= t * .0011; y = np.linspace(1, 0, h)[:, None]
+        if pe:
+            Y = y * self.h; X = (np.arange(w) + .5)[None] / px; r = np.random.default_rng(s + 5); m = np.full((h, w), 9., np.float32); q = ruido(h, w, .10 * px, s + 91, 5, k=.62) * .055
+            for i in range(int(3 + 4 * pe)): cx, cy, R = r.uniform(0, self.w), r.beta(1., 5.) * self.h * .55, r.uniform(.022, .075) * (1.2 if i < 2 else .8); m = np.minimum(m, np.hypot((X - cx) / r.uniform(.9, 1.9), Y - cy) - R)
+            m = (m + q) < 0; lb, k_ = nd.label(m); m = m & (np.bincount(lb.ravel())[lb] > (.012 * px) ** 2); f = m.astype(np.float32); f = nd.gaussian_filter(f, .6); d = nd.distance_transform_edt(m) / px; borda = np.exp(-((d - .0025) / .0022) ** 2) * m; clara = nd.gaussian_filter(nd.binary_dilation(m, iterations=max(1, int(.003 * px))).astype(np.float32), .7) * (1 - f)
+            self.c += (lin(hexa('#efe6d2')) - self.c) * (clara * .55)[..., None]; massa = self.alma * (1 + ruido(h, w, .012 * px, s + 93, 4) * .28 + ruido(h, w, .08 * px, s + 94, 3) * .2)[..., None]; self.c += (massa - self.c) * f[..., None]; self.c *= (1 - borda * .45)[..., None]; self.z += -.0032 * f * np.clip(d / .004, 0, 1) + ruido(h, w, .010 * px, s + 95, 4) * .0009 * f; self.r += (.86 - self.r) * f; self.m = np.where(m, 0, self.m)
+        d = np.clip((ruido(h, w, .4 * px, s + 81, 4) + .3) * (.35 + .65 * (1 - y)) , 0, 1) * sujo; self.c *= (1 - d * .5)[..., None]; self.c = self.c * (1 - d[..., None] * .2) + lin(hexa('#6a5434')) * d[..., None] * .2
         self.z += ruido(h, w, .09 * px, s + 63, 4) * .0016; return self
 
 
@@ -126,6 +156,27 @@ class Quadro:
         if traco: M3 = np.maximum(nd.gaussian_filter(mf, .8), .02)[..., None]; cor = nd.gaussian_filter(cor * mf[..., None], (.8, .8, 0)) / M3  # (a brush leaves no staircase)
         L = junto.astype(np.float32); cl = lin(hexa(linha)); cor = cor + (cl - cor) * np.clip(nd.gaussian_filter(L, .85 if traco else .5) * (1.15 if traco else 1), 0, 1)[..., None]
         mm = nd.gaussian_filter(mf, .5)[q_] * m[q_]; F.c[g_] += (cor[q_] - F.c[g_]) * mm[..., None]; self.n += 1; self.dono[g_] = np.where(m[q_], self.n, self.dono[g_]); f = self.fio[g_]; self.fio[g_] = np.where(m[q_], 0, f); self.fio[g_] = np.maximum(self.fio[g_], ((junto | (muda & m)) | (nd.binary_dilation(m) & ~m))[q_]); return self
+
+    def desenha(self, camadas, cores, linha='#2a1a18', larg=.006, contorno=('juba', 'crista', 'orelha', 'cara', 'pena', 'cabecag', 'bico', 'q', 'cob', 'braco', 'pele', 'cabelo', 'barba', 'dedo', 'veu', 'chapeu', 'aba', 'dente', 'cacho'), finos=False, k=1.):
+        """Drawn layers (gente.cabeca, feras.*, set by gente.poe_camadas) in flat colour, the farthest first. cores: { a layer's name, or its
+        beginning: colour }; contorno: which carry their outline; finos: the thin lines are given to the stones to follow too. → what they cover."""
+        import gente as ge
+        F = self.F; G, g, q = ge.janela(F, camadas); s = 2; S = skia.Surface(G.nx * s, G.ny * s); c = S.getCanvas(); c.clear(skia.ColorTRANSPARENT); c.translate(0, G.ny * s); c.scale(G.px * s, -G.py * s); cab = skia.Path(); fios = skia.Surface(G.nx, G.ny); cf = fios.getCanvas(); cf.clear(skia.ColorBLACK); cf.translate(0, G.ny); cf.scale(G.px, -G.py)
+        for _, P in ge.dentro_do_cabelo(q): cab.addPath(mo.via(P, True)) if not isinstance(P, tuple) else cab.addCircle(float(P[0]), float(P[1]), float(P[2]))
+        tinta = lambda cor: skia.Paint(AntiAlias=True, Color=skia.Color(*(int(round(v * 255)) for v in hexa(cor)))); branco, preto = skia.Paint(AntiAlias=False, Color=skia.ColorWHITE), skia.Paint(AntiAlias=False, Color=skia.ColorBLACK); achou = {}
+        for n, P, w in q:
+            if n == 'base': continue
+            if n not in achou: b = [t for t in cores if n.startswith(t)]; achou[n] = cores[max(b, key=len)] if b else None
+            cor = achou[n]
+            if cor is None: continue
+            d = skia.Path().addCircle(float(P[0]), float(P[1]), float(P[2])) if isinstance(P, tuple) else mo.via(P, True) if w is None else mo.fita(P, w)
+            if n in ('mecha', 'claro'): c.save(); c.clipPath(cab, True); c.drawPath(d, tinta(cor)); c.restore(); continue
+            com = w is None or n == 'dedo'
+            if com and any(n.startswith(t) for t in contorno) and n[-1:] not in 'c': t = tinta(linha); t.setStyle(skia.Paint.kStroke_Style); t.setStrokeWidth(larg * 2 * k); t.setStrokeJoin(skia.Paint.kRound_Join); c.drawPath(d, t); t = skia.Paint(branco); t.setStyle(skia.Paint.kStroke_Style); t.setStrokeWidth(2 / G.px); cf.drawPath(d, preto); cf.drawPath(d, t)
+            elif finos and w is not None: cf.drawPath(d, branco)
+            c.drawPath(d, tinta(cor))
+        A = S.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType, alphaType=skia.kPremul_AlphaType).astype(np.float32) / 255; al = A[..., 3:]; C = np.where(al > 0, lin(A[..., :3] / np.maximum(al, 1e-4)), 0) * al; dn = lambda a: a.reshape(G.ny, s, G.nx, s, -1).mean((1, 3)); al, C = dn(al), dn(C); fu = ge.funde(G, q, .03 * k)[..., None]; al, C = al * fu, C * fu
+        F.c[g] = F.c[g] * (1 - al) + C; m = al[..., 0] > .5; f = self.fio[g]; fi = fios.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[..., 0] > 127; f = np.where(m, 0, f); self.fio[g] = np.maximum(f, (fi & (al[..., 0] > .3)) | (nd.binary_dilation(m) & ~m)); self.n += 1; o = self.dono[g]; self.dono[g] = np.where(m, self.n, o); M_ = np.zeros_like(F.z); M_[g] = al[..., 0]; return M_
 
     def traco(self, pts, larg, cor, pontas=(1, 1)):
         F = self.F; m = F.mascara(lambda c, p: c.drawPath(mo.fita(np.asarray(pts, float), larg, pontas), p)); F.pinta(m, cor); b = m > .5; self.fio = np.where(b, 0, self.fio); self.fio = np.maximum(self.fio, nd.binary_dilation(b) & ~b); return m
