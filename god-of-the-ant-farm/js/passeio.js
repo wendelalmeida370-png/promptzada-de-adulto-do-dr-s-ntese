@@ -186,12 +186,23 @@
   let filme = null; const suave = t => t * t * (3 - 2 * t);
   const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   function limpo(e0, e1) { const C3 = G.Cam3D; if (!C3.solidAll) return true; const n = Math.max(2, Math.ceil(Math.hypot(e1[0] - e0[0], e1[1] - e0[1], e1[2] - e0[2]) / 0.25)); for (let i = 0; i <= n; i++) { const q = mix(e0, e1, i / n); for (const [x, y, z] of [[0, 0, 0], [0.25, 0, 0], [-0.25, 0, 0], [0, 0, 0.25], [0, 0, -0.25], [0, 0.2, 0]]) if (C3.solidAll(q[0] + x, q[1] + y, q[2] + z)) return false; } return true; }
+  // (what the eye sees from a path: the share of the looks that get from six points of it to the points asked for — a town's wall or a house over the
+  // way stops them; L-2678)
+  const ve = (a, c) => { const C3 = G.Cam3D; if (!C3.solidAll) return true; const n = Math.max(2, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]) / 0.6)); for (let i = 1; i < n; i++) { const q = mix(a, c, i / n); if (C3.solidAll(q[0], q[1], q[2])) return false; } return true; };
+  const avista = (e0, e1, alvos) => { let n = 0; for (let i = 0; i <= 5; i++) { const e = mix(e0, e1, i / 5); for (const c of alvos) if (ve(e, c)) n++; } return n / (6 * alvos.length); };
   const plano = (s, e0, e1, a0, a1, f0, f1, o) => Object.assign({ s, e0, e1, a0, a1, f0, f1: f1 === undefined ? f0 : f1 }, o || {});
   Pa.planos = function (b, soFora) {
     const p = G.Space.planNow(b); if (!p) return []; const T = TL(), n = b.w * T, f = FRENTE[p.side] || FRENTE.S, y0 = G.Space.plinth(b).y0; const out = [];
     { const cx = b.x * T + n / 2, cz = b.y * T + n / 2; const P = (s, y, d) => { const X = cx + f[0] * (n / 2 + d) - f[1] * s, Z = cz + f[1] * (n / 2 + d) + f[0] * s; return [X, y0 + y, Z]; };
-      out.push(plano(7, P(-n * 0.42, 2.6, n * 0.5 + 5), P(0, 1.9, n * 0.22 + 4), P(0, n * 0.2, -n * 0.1), P(0, 3.2, -n * 0.05), 52, 46, { fora: 1, chao: y0 }));
-      out.push(plano(6, P(n * 0.75, n * 0.5, n * 0.55), P(n * 0.3, n * 0.62, n * 0.8), P(0, n * 0.12, -n * 0.45), P(0, n * 0.14, -n * 0.35), 50, 46, { fora: 1, chao: y0 })); }
+      // (the way to the front from the street's side, from the other, from nearer — and, where a wall closes the street, down from over it: the first clear
+      // one that sees the whole front from end to end; none, the one that sees the most)
+      const frente = [-1, 0, 1].map(s => P(s * n * 0.3, n * 0.12, 1.2)); const acha = L => { let m = null, mv = 0; for (const q of L) { if (!limpo(q[0], q[1])) continue; const v = avista(q[0], q[1], frente); if (v === 1) return q; if (!m || v > mv + 0.01) { m = q; mv = v; } } return m || L[0]; };
+      const rua = [], alto = [], fim = k => Math.min(n * 0.22 + 4, (n * 0.5 + 5) * k * 0.72), LADOS = [-1, 1]; for (const k of [1, 0.8, 0.62]) for (const s of LADOS) rua.push([P(s * n * 0.42, 2.6, (n * 0.5 + 5) * k), P(0, 1.9, fim(k))]);
+      for (const d of [8.5, 7, 5.5]) for (const s of LADOS) rua.push([P(s * n * 0.5, 2.4, d), P(0, 1.9, d), 66, 60]); // (a narrow street, the town's wall at the eye's back: along the front, the lens wider)
+      for (const k of [1, 0.8, 0.62]) for (const s of LADOS) rua.push([P(s * n * 0.42, n * 0.42, (n * 0.5 + 5) * k), P(0, 1.9, fim(k))]);
+      for (const k of [1, 0.75, 0.5]) for (const s of [1, -1]) alto.push([P(s * n * 0.75, n * 0.5, n * 0.55 * k), P(s * n * 0.3, n * 0.62, n * 0.8 * k)]);
+      { const [e0, e1, f0, f1] = acha(rua); out.push(plano(7, e0, e1, P(0, n * 0.2, -n * 0.1), P(0, 3.2, -n * 0.05), f0 || 52, f1 || 46, { fora: 1, chao: y0 })); }
+      { const [e0, e1] = acha(alto); out.push(plano(6, e0, e1, P(0, n * 0.12, -n * 0.45), P(0, n * 0.14, -n * 0.35), 50, 46, { fora: 1, chao: y0 })); } }
     if (soFora) return out; const m = salaDe(p, 'trono');
     if (m) { const Q = Pa.quadro(b, p, m), F = foco(p, m), t = Q.loc(F.x, F.z); const W = Q.W / 2, D = Q.D / 2, H = Q.H; const A = (x, y, z) => Q.pt(x, y, z), C = { chao: Q.o[1] }; const tz = t[1], tx = t[0];
       const lado = (fn, L) => { for (const x of L) { const [e0, e1] = fn(x); if (limpo(e0, e1)) return [e0, e1, x]; } const [e0, e1] = fn(L[0]); return [e0, e1, L[0]]; };
