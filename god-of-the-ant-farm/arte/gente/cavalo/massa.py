@@ -1,7 +1,7 @@
 # massa: the sculptor's few tools, for any beast — the masses (a loft, a muscle, a cord, an ovoid, a relief), the skeleton they hang from, the pose, and
 # the skin drawn over them all (campo.c). A mass is written once, in the standing square; every one of its points says from which bones it hangs, so that a
 # pose moves the points and the skin is made again over them: a joint that bends keeps its flesh. The left side (+x) is written, the right is its mirror.
-import ctypes, hashlib, math, os, subprocess, tempfile
+import ctypes, hashlib, math, os, re, subprocess, tempfile
 import numpy as np
 from scipy.interpolate import Akima1DInterpolator
 AQUI = os.path.dirname(os.path.abspath(__file__)); F32 = np.float32; LOFT, OVO, CORDA, RELEVO, ABRE, FECHA = range(6)
@@ -18,8 +18,8 @@ _p = lambda a: None if a is None else a.ctypes.data_as(ctypes.c_void_p)
 
 
 def outro(n):
-    """The bone of the other side: ombroE → ombroD."""
-    return n[:-1] + 'D' if n.endswith('E') else n
+    """The bone of the other side: ombroE → ombroD, orelhaE1 → orelhaD1."""
+    return re.sub(r'E(?=\d*$)', 'D', n)
 
 
 class Massa:
