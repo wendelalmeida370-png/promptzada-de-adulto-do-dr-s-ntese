@@ -4770,7 +4770,8 @@ float m3scale(float p) {
     const P = K.P, st = K.st; const dw = q.u1 - q.u0, dh = q.y1 - q.y0, y = q.y0;
     const bx = (a, yy, n, wa, hy, wn, col) => { const c = F.P(q.uc + a, yy, n); K.box(c[0], c[1], c[2], F.ax ? wa : wn, hy, F.ax ? wn : wa, col); };
     const tr = P.trim || '#6b4a30'; const stone = P.base ? P.base[2] : '#a09a8e'; const cut = st === 'grego' ? 'marble' : st === 'romano' ? 'ashlar' : st === 'egipcio' ? 'sandstone' : 'stone';
-    if (st === 'nordico') { const wd = nordWood(K).dark; K.as('beam', () => { for (const s2 of [-1, 1]) bx(s2 * (dw / 2 + 0.08), y, 0.06, 0.16, dh + 0.1, 0.12, wd); bx(0, y + dh, 0.07, dw + 0.4, 0.18, 0.14, wd); }); }
+    // (a noble front has its own portal: no plain posts, lintel or little gable over it — L-2573)
+    if (G.Fachada3D && G.Fachada3D.nua(K.b)) { /* the front's */ } else if (st === 'nordico') { const wd = nordWood(K).dark; K.as('beam', () => { for (const s2 of [-1, 1]) bx(s2 * (dw / 2 + 0.08), y, 0.06, 0.16, dh + 0.1, 0.12, wd); bx(0, y + dh, 0.07, dw + 0.4, 0.18, 0.14, wd); }); }
     else {
       const sl = st === 'romano' || st === 'grego' || st === 'egipcio' || st === 'asteca';
       K.as('beam', () => { for (const s2 of [-1, 1]) bx(s2 * (dw / 2 + 0.07), y, 0.07, 0.14, dh, 0.14, tr); });
