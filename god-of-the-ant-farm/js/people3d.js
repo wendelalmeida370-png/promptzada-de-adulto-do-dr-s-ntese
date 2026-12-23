@@ -1174,14 +1174,15 @@
   // hips rise and sink in the stride. CR: the side (k), the hand's place in the trunk's frame (Tc, for the arm), its frame (F)
   const CR = { ok: false, k: -1, Tc: [0, 0, 0], F: null, A: null, T: null, G: null, d: 0, kY: 1 };
   P3.CR = CR; // (for the tests)
-  const POLE_CRUTCH = [0.25, -0.2, -0.95], CRUTCH = { pad: 1.305, grip: 0.445, out: 0.12, A: [0.205, 0.32, 0.01] };
+  const AXILA = +(MD.axila - MD.bacia).toFixed(4); // (from the hips up to the armpit)
+  const POLE_CRUTCH = [0.25, -0.2, -0.95], CRUTCH = { pad: MD.axila, grip: 0.445, out: 0.12, A: [0.205, 0.32, 0.01] };
   P3.CRUTCH = CRUTCH;
   // (the side whose hand holds a crutch: 1 the right, 0 the left, -1 none)
   function crutchSide(kR, gR, kL, gL) { return kR && gR === 'muleta' ? 1 : kL && gL === 'muleta' ? 0 : -1; }
   function crutchAt(R, pose, L, k, want, s, yaw) {
     if (!CR.F) { CR.F = new THREE.Matrix4(); CR.A = new THREE.Vector3(); CR.T = new THREE.Vector3(); CR.G = new THREE.Vector3(); CR.ci = new THREE.Matrix4(); }
     const sd = k ? -1 : 1; CR.k = k;
-    CR.A.set(sd * CRUTCH.A[0], CRUTCH.A[1] * TK, CRUTCH.A[2]).applyMatrix4(R[B.chest]); const pad = CRUTCH.pad * (MD.bacia * LK + 0.385 * TK) / 1.305; // (a child's crutch as long as its armpit is high: D-614)
+    CR.A.set(sd * CRUTCH.A[0], CRUTCH.A[1] * TK, CRUTCH.A[2]).applyMatrix4(R[B.chest]); const pad = CRUTCH.pad * (MD.bacia * LK + AXILA * TK) / MD.axila; // (a child's crutch as long as its armpit is high: D-614)
     // (the foot of that leg: where the stride has it standing, else where the pose puts it — its sole, a hand out)
     const wt = want && want[k] && want[k].T ? want[k].T : null;
     if (wt) CR.T.copy(wt); else { const e = footFK(R, pose, k, M.a).elements; CR.T.set(e[12], e[13], e[14]); }

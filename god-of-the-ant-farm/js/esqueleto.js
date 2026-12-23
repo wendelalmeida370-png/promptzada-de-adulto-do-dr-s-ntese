@@ -20,6 +20,7 @@
 (function (G) {
   const E = G.Esqueleto = {};
   E.VERSAO = 1; // (up at every change of the 96: a place, a parent, an order)
+  const VEZES = new Map(); E.negadas = []; E.vezes = x => VEZES.get(x) || 0; const nega = (nome, por) => { const x = `${nome}: ${por}`, n = VEZES.get(x) || 0; if (!n && E.negadas.length < 200) E.negadas.push(x); if (n || VEZES.size < 200) VEZES.set(x, n + 1); return false; };
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const r9 = x => Math.round(x * 1e9) / 1e9; // (a sum of measures says the number one would write)
 
@@ -36,6 +37,7 @@
     coxa: 0.44, canela: 0.4, tornozeloZ: 0.02,            // the leg's two bones; the ankle a hair forward of the shin's line
     sola: 0.044, calcanhar: 0.062, bola: 0.122,           // from the ankle: down to the sole, back to the heel, forward to the ball
     ponta: 0.118, pontaY: -0.035, dedos: 0.07,            // from the ankle to the toes' joint; the toes' length
+    axila: 1.305,                                         // a crutch's pad under the arm, off the ground
     capaZ: 0.11, capa: 0.45, carga: [0.3, 0.26],          // the cloak's joint behind the shoulders and its lower one; a load before the chest
   };
   M.peito = r9(M.bacia + M.tronco); M.cabeca = r9(M.peito + M.pescoco); M.ombroY = r9(M.peito + M.ombroDY);
@@ -161,10 +163,12 @@
   E.NIVEIS = [96, 30, 18]; // (up to 10 m, up to 26, beyond: how many bones a level writes of its own)
 
   // ------------------------------ this person's joints ------------------------------
-  // eixos: what the shape says of the bones — { idade (years), ombro, bacia, pernaTronco, maosPes, gordura (in deviations, −2.5 to 2.5), nanismo
-  // (0 or 1), prop: { cabeca, perna, braco, tronco } (instead of the years') } —; null: the grown one of the table. { hoje: true, prop }: today's body, its
+  // eixos: what the shape says of the bones — { idade (years), ombro, bacia, pernaTronco, maosPes, gordura, pescoco (in deviations, −2.5 to 2.5), nanismo
+  // (0 or 1), prop: { cabeca, perna, braco, tronco } (instead of the years') }: E.EIXOS, what this door reads and what each one moves; the others of a
+  // person's shape (the height is the row's scale; the muscle, the belly, the face) move no bone, and a number that is none is refused by name —; null: the grown one of the table. { hoje: true, prop }: today's body, its
   // places under the new names (the waist, the neck and the shoulder one joint each, as it has them) and its own frames at rest
   // (out.giros). The places as modelled, metres, for a body of 1.75 m: the size is the row's scale
+  E.EIXOS = { idade: 'a proporção dos anos', ombro: 'a largura dos ombros', bacia: 'a largura dos quadris', pernaTronco: 'as pernas contra o tronco', maosPes: 'o tamanho das mãos e dos pés', gordura: 'os braços e as coxas mais afastados', pescoco: 'o comprimento do pescoço', nanismo: 'os membros curtos' };
   const cl = x => Math.max(-2.5, Math.min(2.5, +x || 0));
   const PERNA = new Set(['quadril', 'coxa', 'torcaoCoxa', 'joelho', 'canela', 'pe', 'ponta', 'dedao', 'saia'].flatMap(n => ['E', 'D', 'F', 'T'].map(s => I[n + s])).filter(i => i !== undefined));
   const CABECA = new Set(['cabeca', 'mandibula', 'olhoE', 'olhoD'].map(n => I[n]).concat([...Array(10)].map((_, k) => 86 + k))), MAO = i => i >= I.maoE && i <= I.minimo3D && i !== undefined || i === I.coisaD || i === I.coisaE;
@@ -172,10 +176,14 @@
   E.juntas = function (eixos, out) {
     out = out || new Float32Array(N * 3); if (eixos && eixos.hoje) return velho(out, eixos.prop || null); out.giros = null; out.med = W;
     if (!eixos) { out.set(JUN); out.prop = null; return out; }
-    const id = eixos.idade === undefined ? 30 : eixos.idade, an = eixos.nanismo ? 1 : 0, pt = cl(eixos.pernaTronco), P = eixos.prop || H.proporcao(id), c = P.cabeca * (1 + 0.12 * an), pe = P.perna * (1 + 0.012 * pt) * (1 - 0.36 * an), br = P.braco * (1 - 0.36 * an);
+    for (const k in E.EIXOS) if (eixos[k] !== undefined && eixos[k] !== null && !Number.isFinite(+eixos[k])) nega(`o eixo ${k}`, 'sem número: fica no meio');
+    // (the short limbs — nanismo —: against a body of the same scale, three quarters of the grown one's, the leg two thirds and the arm four fifths: the
+    // hand still reaches the mouth and the forehead, and the hip just about, as a person's of that body does; whoever sculpts it measures it again)
+    const id = Number.isFinite(parseFloat(eixos.idade)) ? +eixos.idade : 30, an = eixos.nanismo ? 1 : 0, pt = cl(eixos.pernaTronco), P = eixos.prop || H.proporcao(id), c = P.cabeca * (1 + 0.12 * an), pe = P.perna * (1 + 0.012 * pt) * (1 - 0.32 * an), br = P.braco * (1 - 0.18 * an);
     // (the trunk takes what is left of the height, or the row's scale would lie about it)
     const tr = (W.altura - W.quadrilY * pe - (W.altura - W.cabeca) * c) / (W.cabeca - W.quadrilY), mp = 1 + 0.02 * cl(eixos.maosPes), ho = W.quadrilY * pe;
-    const y = q => (q < W.quadrilY ? q * pe : ho + (q - W.quadrilY) * tr), dx = 0.006 * cl(eixos.ombro) + 0.002 * cl(eixos.gordura), qx = 0.004 * cl(eixos.bacia) + 0.002 * cl(eixos.gordura);
+    // (a long neck in the same height: the shoulders' line lower, all the trunk a little shorter)
+    const nk = 0.0048 * cl(eixos.pescoco), y = q => { if (q < W.quadrilY) return q * pe; const h = ho + (q - W.quadrilY) * tr; return !nk || q >= W.cabeca ? h : h - nk * (q <= W.pescoco ? (q - W.quadrilY) / (W.pescoco - W.quadrilY) : (W.cabeca - q) / (W.cabeca - W.pescoco)); }, dx = 0.006 * cl(eixos.ombro) + 0.002 * cl(eixos.gordura), qx = 0.004 * cl(eixos.bacia) + 0.002 * cl(eixos.gordura);
     for (let i = 0; i < N; i++) { const o = i * 3, X = JUN[o], Y = JUN[o + 1], Z = JUN[o + 2], sd = X < 0 ? -1 : 1;
       if (CABECA.has(i)) { out[o] = X * c; out[o + 1] = y(W.cabeca) + (Y - W.cabeca) * c; out[o + 2] = Z * c; }
       else if (BRACO(i)) { const sx = sd * W.ombroX, n = MAO(i) ? I['mao' + (sd < 0 ? 'D' : 'E')] * 3 : -1, k = br * mp; // (the hand by its own size from the wrist, the arm from the shoulder)
@@ -199,71 +207,100 @@
   // P: q — each bone's own turn in its parent's frame (absolute: the rest is one pose among others; the arm's in the chest's) —, v — how
   // far its joint has slid from its place, in the frame its turn is counted in (a shoulder going forward, the breath) —, the root (x, y, z, yaw — 0
   // looks along +z —, and tomba, a turn of the whole body about the ground: lying), s the body's size, folego the breath, clavL and
-  // clavR a shrug (radians, optional). A pose starts at rest
+  // clavR a shrug (radians, optional), pai: whose each rented bone is now (E.pendura writes it, the rest gives it back). A pose starts at rest
   const QR = new Float64Array(N * 4); for (let i = 0; i < N; i++) { const g = GPAI[i]; if (g < 0) { QR.set([0, 0, 0, 1], 0); continue; } invMul(QR, i * 4, GIR, g * 4, GIR, i * 4); }
   E.pose = function () { return E.repouso({ q: new Float64Array(N * 4), v: new Float64Array(N * 3), g: new Float64Array(N * 4), l: new Float64Array(N * 3), pai: Int16Array.from(PAI), x: 0, y: 0, z: 0, yaw: 0, tomba: null, s: 1, folego: 0, clavL: 0, clavR: 0, versao: E.VERSAO }); };
-  E.repouso = function (P) { P.q.set(QR); P.v.fill(0); P.x = P.y = P.z = P.yaw = 0; P.tomba = null; P.s = 1; P.folego = 0; P.clavL = P.clavR = 0; return P; };
+  E.repouso = function (P) { P.q.set(QR); P.pai.set(PAI); P.v.fill(0); P.x = P.y = P.z = P.yaw = 0; P.tomba = null; P.s = 1; P.folego = 0; P.clavL = P.clavR = 0; return P; };
   // the helpers, filled from the guided ones (never by a clip, rule 901): run again, the same answer
   const DA = new Float64Array(3);
   // (a turn's part about the bone's own length, its Y; what is left is the swing)
   const torce = (o, q, j) => { const y = q[j + 1], w = q[j + 3], n = Math.hypot(y, w); o[0] = o[2] = 0; if (n < 1e-9) { o[1] = 0; o[3] = 1; } else { o[1] = y / n; o[3] = w / n; } return o; };
   E.CLAVICULA = 1 / 6; E.ESCAPULA = 1 / 3; // (of an arm's raise in the chest: the collarbone's, and the blade's with it — a third, the arm the other two)
   E.ajuda = function (P) {
-    const q = P.q;
-    for (let k = 0; k < 2; k++) { const sd = k ? -1 : 1, br = I.bracoE + k, cl = I.claviculaE + k, es = I.escapulaE + k, hd = I.maoE + k;
+    const q = P.q; for (let k = 0; k < 2; k++) { E.ajudaBraco(P, k); E.ajudaPerna(P, k); }
+    const f = P.folego || 0, c = I.costelas * 3, b = I.barriga * 3; P.v[c + 1] = 0.003 * f; P.v[c + 2] = 0.006 * f; P.v[b + 2] = 0.004 * f;
+    parte(q, I.costelas * 4, q, I.peito * 4, 0.5); parte(q, I.barriga * 4, q, I.dorso * 4, 0.5);
+    return P;
+  };
+  // (one arm's, one leg's: who moves only that limb)
+  E.ajudaBraco = function (P, k) {
+      const q = P.q, sd = k ? -1 : 1, br = I.bracoE + k, cl = I.claviculaE + k, es = I.escapulaE + k, hd = I.maoE + k;
       // (the raise: from where the arm is modelled to where it is, the shortest way)
-      const rx = sd * SR, ry = -CR; gira(DA, 0, q, br * 4, 0, -1, 0); const cx = ry * DA[2], cy = -rx * DA[2], cz = rx * DA[1] - ry * DA[0], w = 1 + rx * DA[0] + ry * DA[1], n = Math.hypot(cx, cy, cz, w);
+      const rx = sd * SR, ry = -CR; gira(DA, 0, q, br * 4, 0, -1, 0); const w = 1 + rx * DA[0] + ry * DA[1], alto = w < 0.5 ? (1 - w * 2) * (1 - w * 2) * (1 + w * 4) * 0.6 : 0; let cx = ry * DA[2], cy = -rx * DA[2], cz = rx * DA[1] - ry * DA[0];
+      // (an arm over the head: every way up is as short there, and the shoulder flipped from one to another within a degree — it goes the way arms go, out and forward)
+      cx -= 0.5 * alto; cz += 0.87 * sd * alto; const n = Math.hypot(cx, cy, cz, w);
       if (n < 1e-6) { S1[0] = 0; S1[1] = 0; S1[2] = 1; S1[3] = 0; } else { S1[0] = cx / n; S1[1] = cy / n; S1[2] = cz / n; S1[3] = w / n; }
       parte(q, cl * 4, S1, 0, E.CLAVICULA); const shrug = k ? P.clavR : P.clavL; if (shrug) { euler(S2, 0, 0, 0, sd * shrug); mul(T2, 0, S2, 0, q, cl * 4); for (let j = 0; j < 4; j++) q[cl * 4 + j] = T2[j]; }
       parte(q, es * 4, S1, 0, E.ESCAPULA - E.CLAVICULA);
       torce(S2, q, br * 4); parte(q, (I.torcaoBracoE + k) * 4, S2, 0, -0.5); // (near the shoulder the skin turns half as much about the arm)
       parte(q, (I.cotoveloE + k) * 4, q, (I.antebracoE + k) * 4, 0.5);
       torce(S2, q, hd * 4); parte(q, (I.giroE + k) * 4, S2, 0, 0.5);
-      const cx0 = I.coxaE + k; parte(q, (I.quadrilE + k) * 4, q, cx0 * 4, 0.5); torce(S2, q, cx0 * 4); parte(q, (I.torcaoCoxaE + k) * 4, S2, 0, -0.5); parte(q, (I.joelhoE + k) * 4, q, (I.canelaE + k) * 4, 0.5); }
-    const f = P.folego || 0, c = I.costelas * 3, b = I.barriga * 3; P.v[c + 1] = 0.003 * f; P.v[c + 2] = 0.006 * f; P.v[b + 2] = 0.004 * f;
-    parte(q, I.costelas * 4, q, I.peito * 4, 0.5); parte(q, I.barriga * 4, q, I.dorso * 4, 0.5);
-    return P;
   };
+  E.ajudaPerna = function (P, k) { const q = P.q, cx = I.coxaE + k; parte(q, (I.quadrilE + k) * 4, q, cx * 4, 0.5); torce(S2, q, cx * 4); parte(q, (I.torcaoCoxaE + k) * 4, S2, 0, -0.5); parte(q, (I.joelhoE + k) * 4, q, (I.canelaE + k) * 4, 0.5); };
   // each bone's frame in the world (P.g the turn, P.l its joint's place) for this person's joints — the chain every other answer reads
   const RT = new Float64Array(4), V = new Float64Array(3);
-  E.anda = function (P, juntas) {
-    const J = juntas || JUN, R = J.giros || GIR, g = P.g, l = P.l, s = P.s, q = P.q, v = P.v;
+  // (so: a list of bones, E.abaixo's, whose parents stand where they stood — one arm, one leg —: only those are walked)
+  E.anda = function (P, juntas, so) {
+    const J = juntas || JUN, R = J.giros || GIR, g = P.g, l = P.l, s = P.s, q = P.q, v = P.v, M = so ? so.length : N;
     euler(RT, 0, 0, P.yaw, 0); let ox = P.x, oy = P.y, oz = P.z;
-    if (P.tomba) { const t = P.tomba; gira(V, 0, RT, 0, t.x || 0, t.y || 0, t.z || 0); ox += V[0]; oy += V[1]; oz += V[2]; mul(T2, 0, RT, 0, t.q, 0); RT.set(T2); }
-    for (let i = 0; i < N; i++) { const a = i >= 86 ? P.pai[i] : PAI[i], b = a < 0 ? -1 : GPAI[i] === PAI[i] ? a : GPAI[i], o = i * 3;
+    if (P.tomba && (!so || !so[0])) { const t = P.tomba; gira(V, 0, RT, 0, t.x || 0, t.y || 0, t.z || 0); ox += V[0]; oy += V[1]; oz += V[2]; mul(T2, 0, RT, 0, t.q, 0); RT.set(T2); }
+    for (let n = 0; n < M; n++) { const i = so ? so[n] : n, a = i >= 86 ? P.pai[i] : PAI[i], b = a < 0 ? -1 : GPAI[i] === PAI[i] ? a : GPAI[i], o = i * 3;
       if (a < 0) { mul(g, 0, RT, 0, q, 0); gira(V, 0, RT, 0, J[0] + v[0], J[1] + v[1], J[2] + v[2]); l[0] = ox + s * V[0]; l[1] = oy + s * V[1]; l[2] = oz + s * V[2]; continue; }
       mul(g, i * 4, g, b * 4, q, i * 4);
       // (its place: the parent's frame carries the way between the two joints as modelled)
-      mulInv(T2, 0, g, a * 4, R, a * 4); gira(V, 0, T2, 0, J[o] - J[a * 3], J[o + 1] - J[a * 3 + 1], J[o + 2] - J[a * 3 + 2]); let x = V[0], y = V[1], z = V[2];
+      const A = a * 4; V[0] = J[o] - J[a * 3]; V[1] = J[o + 1] - J[a * 3 + 1]; V[2] = J[o + 2] - J[a * 3 + 2]; if (R[A + 3] !== 1) { inv(T1, R, A); gira(V, 0, T1, 0, V[0], V[1], V[2]); } gira(V, 0, g, A, V[0], V[1], V[2]); let x = V[0], y = V[1], z = V[2];
       if (v[o] || v[o + 1] || v[o + 2]) { gira(V, 0, g, b * 4, v[o], v[o + 1], v[o + 2]); x += V[0]; y += V[1]; z += V[2]; }
       l[o] = l[a * 3] + s * x; l[o + 1] = l[a * 3 + 1] + s * y; l[o + 2] = l[a * 3 + 2] + s * z; }
     return P;
   };
+  // (a bone and all that hangs from it, in order; ate: only down to that bone — an arm to its hand, without the fingers)
+  const BAIXO = {}; E.abaixo = function (raiz, ate) { const n = raiz + ' ' + ate; if (BAIXO[n]) return BAIXO[n]; const r = []; for (let i = raiz; i <= (ate === undefined ? 85 : ate); i++) { let a = i; while (a > raiz) a = PAI[a]; if (a === raiz) r.push(i); } return BAIXO[n] = Int16Array.from(r); };
   // the pose into a row (contract 4.4): 96 bones × 2 texels — the turn from the rest, and the place with the scale —: a point p of the mesh
-  // goes to  place + scale · (turn · p). nivel 0, 1, 2 (near, middle, far): a bone out of the level repeats its nearest parent in it
-  E.passa = function (P, juntas, linha, nivel) {
+  // goes to  place + scale · (turn · p). nivel 0, 1, 2 (near, middle, far): a bone out of the level repeats its nearest parent in it. The middle one's
+  // hand is of three groups — the thumb, the forefinger, the other three —, each one stiff finger with the mean turn of the bones it stands for: a closed
+  // hand stays closed
+  const GRUPOS = []; for (const s of ['E', 'D']) for (const [de, dd] of [['polegar', ['polegar']], ['indicador', ['indicador']], ['medio', ['medio', 'anelar', 'minimo']]]) { const o = []; for (const d of dd) for (let k = 0; k < 3; k++) o.push([I[d + (k + 1) + s], [0.5, 0.29, 0.21][k]]); GRUPOS.push([I[de + '1' + s], o]); }
+  const SO = new Float64Array(4);
+  function grupo(P, J, R, linha, [i, ossos]) {
+    SO.fill(0); for (const [b, w] of ossos) { mulInv(T2, 0, P.g, b * 4, R, b * 4); const f = SO[0] * T2[0] + SO[1] * T2[1] + SO[2] * T2[2] + SO[3] * T2[3] < 0 ? -w : w; for (let k = 0; k < 4; k++) SO[k] += f * T2[k]; }
+    const n = Math.hypot(SO[0], SO[1], SO[2], SO[3]) || 1; for (let k = 0; k < 4; k++) SO[k] /= n; gira(V, 0, SO, 0, J[i * 3], J[i * 3 + 1], J[i * 3 + 2]);
+    for (const [b] of ossos) { const o = b * 8; for (let k = 0; k < 4; k++) linha[o + k] = SO[k]; for (let k = 0; k < 3; k++) linha[o + 4 + k] = P.l[i * 3 + k] - P.s * V[k]; linha[o + 7] = P.s; }
+  }
+  E.passa = function (P, juntas, linha, nivel, andada) { // (andada: true from who has just walked it, as js/tradutor.js leaves it)
     if (P.versao !== E.VERSAO) throw new Error(`uma pose do esqueleto ${P.versao}, este é o ${E.VERSAO}`);
-    const J = juntas || JUN, R = J.giros || GIR; linha = linha || new Float32Array(N * 8); E.anda(P, J); nivel = nivel | 0;
-    for (let i = 0; i < N; i++) { const o = i * 8; if (nivel && OS[i].nivel < nivel) { let a = i >= 86 ? P.pai[i] : PAI[i]; while (OS[a].nivel < nivel) a = PAI[a]; for (let k = 0; k < 8; k++) linha[o + k] = linha[a * 8 + k]; continue; }
+    const J = juntas || JUN, R = J.giros || GIR; linha = linha || new Float32Array(N * 8); if (!andada) E.anda(P, J); nivel = nivel | 0;
+    for (let i = 0; i < N; i++) { const o = i * 8; if (nivel && OS[i].nivel < nivel) { let a = P.pai[i]; while (OS[a].nivel < nivel) a = P.pai[a]; for (let k = 0; k < 8; k++) linha[o + k] = linha[a * 8 + k]; continue; }
       mulInv(T2, 0, P.g, i * 4, R, i * 4); gira(V, 0, T2, 0, J[i * 3], J[i * 3 + 1], J[i * 3 + 2]);
       linha[o] = T2[0]; linha[o + 1] = T2[1]; linha[o + 2] = T2[2]; linha[o + 3] = T2[3]; linha[o + 4] = P.l[i * 3] - P.s * V[0]; linha[o + 5] = P.l[i * 3 + 1] - P.s * V[1]; linha[o + 6] = P.l[i * 3 + 2] - P.s * V[2]; linha[o + 7] = P.s; }
+    if (nivel === 1) for (const x of GRUPOS) grupo(P, J, R, linha, x);
     return linha;
   };
   // ------------------------------ the rented ten (86 to 95) ------------------------------
-  // A person's ten free bones: the tail of the hair, the tip of a shawl, a bag, an ornament that swings. E.aluga(dono, n): dono the person's
-  // drawing (any object: its own ten) or { corpo, nome } for one renter among several of the same person; asked again, the same places. They
-  // are given back when the person is gone: E.devolve(corpo), at the end of the frame, or by themselves with the object
+  // A person's ten free bones: the tail of the hair, the tip of a shawl, a bag, an ornament that swings. E.aluga(dono, n, nome): dono the person's
+  // drawing (the object that is hers: its own ten), nome what is hung ('cabelo', 'xale'), n how many; asked again by the same name, the same places —
+  // more of them, where they fit —, another name, others. Without a name a person has one renter only: a second asking for another n is refused, or
+  // two things would write the same bones. They are given back by E.devolve(dono, nome) — the thing taken
+  // off —, by E.devolve(dono) — the person gone, or her drawing's record used for another —, or by themselves with the object
   const CASA = new WeakMap(); const DE0 = 86, ATE = 95;
-  function aluga(dono, n) {
-    const corpo = dono && dono.corpo ? dono.corpo : dono, nome = dono && dono.corpo ? String(dono.nome) : ''; if (!corpo || typeof corpo !== 'object' || !(n >= 1) || n > 10) return null; n = Math.ceil(n);
-    let A = CASA.get(corpo); if (!A) CASA.set(corpo, A = []); const t = A.find(a => a.nome === nome); if (t) { if (t.ate - t.de + 1 >= n) return { de: t.de, ate: t.ate }; A.splice(A.indexOf(t), 1); }
+  const deQuem = (dono, nome) => (dono && typeof dono === 'object' ? [dono, nome === undefined || nome === null ? '' : String(nome)] : null);
+  function aluga(dono, n, nome) {
+    const d = deQuem(dono, nome); if (!d) return nega(`alugar para «${typeof dono === 'symbol' ? '?' : dono}»`, 'o dono é o desenho da pessoa, um objeto') || null; if (!(n >= 1) || n > 10) return nega(`alugar ${n} ossos`, 'são de 1 a 10') || null; n = Math.ceil(n);
+    let A = CASA.get(d[0]); if (!A) CASA.set(d[0], A = []); const t = A.find(a => a.nome === d[1]); if (t) { const q = t.ate - t.de + 1; if (!d[1] && q !== n) return nega(`alugar ${n} ossos sem nome`, `a mesma pessoa já tem ${q}: diga o nome do que aluga`) || null; if (q >= n) return { de: t.de, ate: t.de + n - 1 }; A.splice(A.indexOf(t), 1); }
     A.sort((a, b) => a.de - b.de); let de = DE0; for (const a of A) { if (a.de - de >= n) break; de = a.ate + 1; } if (de + n - 1 > ATE) { if (t) A.push(t); return null; }
-    A.push({ nome, de, ate: de + n - 1 }); return { de, ate: de + n - 1 };
+    A.push({ nome: d[1], de, ate: de + n - 1 }); return { de, ate: de + n - 1 };
   }
-  Object.assign(E, { aluga });
-  E.devolve = function (dono) { if (dono && dono.corpo) { const A = CASA.get(dono.corpo); if (A) { const k = A.findIndex(a => a.nome === String(dono.nome)); if (k >= 0) A.splice(k, 1); } } else if (dono && typeof dono === 'object') CASA.delete(dono); };
-  // a mesh, a clip or a pack says the version it was made for: another one is refused, by name
-  E.aceita = (nome, versao) => { if (versao === E.VERSAO) return true; E.negadas.push(`${nome}: feito para o esqueleto ${versao}, este é o ${E.VERSAO}`); return false; }; E.negadas = [];
+  Object.assign(E, { aluga }); // (written so: rule 61 of the guard looks for a house's rent being set)
+  E.devolve = function (dono, nome) { const d = deQuem(dono, nome), A = d && CASA.get(d[0]); if (!A) return; if (d[1] === '') { CASA.delete(d[0]); return; } const k = A.findIndex(a => a.nome === d[1]); if (k >= 0) A.splice(k, 1); };
+  // a rented bone hung: on the bone pai (one of the eighty-six, or a rented one before it: a chain), its joint at ponto — a place of this person's body
+  // at rest, metres; without it, the parent's own joint — and at rest there, whatever way that bone is modelled. The one door that writes a pose's pai
+  // (rule 909): called at each new pose — E.repouso hangs them on the head again —, before the turn of the bone is given (a turn on top of this one)
+  E.pendura = function (P, juntas, i, pai, ponto) {
+    pai = typeof pai === 'string' ? I[pai] : pai; if (!(i >= DE0 && i <= ATE)) return nega(`pendurar o osso ${i}`, 'só os alugados, 86 a 95'); if (!(pai >= 0 && pai < i)) return nega(`pendurar o osso ${i} em ${pai}`, 'o pai vem antes dele'); if (!juntas || juntas === JUN) return nega(`pendurar o osso ${i}`, 'sem as juntas da pessoa (E.juntas)');
+    const J = juntas, R = J.giros || GIR, o = i * 3, a = pai * 3; P.pai[i] = pai; for (let k = 0; k < 3; k++) J[o + k] = ponto ? ponto[k] : J[a + k]; P.v[o] = P.v[o + 1] = P.v[o + 2] = 0; invMul(P.q, i * 4, R, a / 3 * 4, R, i * 4); return true;
+  };
+  // a mesh, a clip or a pack says the version it was made for: another one is refused, by name. (E.negadas: what was refused, each once —
+  // E.vezes how many times: a thing asked at every frame is one line, not ten thousand)
+  E.aceita = (nome, versao) => versao === E.VERSAO || nega(nome, `feito para o esqueleto ${versao}, este é o ${E.VERSAO}`);
 
   // both tables, for who is not JavaScript (arte/esqueleto.py)
   E.dados = () => ({ versao: E.VERSAO, n: N, med: W, ossos: OS, hoje: { versao: H.VERSAO, med: M, ossos: H.OSSOS } });
