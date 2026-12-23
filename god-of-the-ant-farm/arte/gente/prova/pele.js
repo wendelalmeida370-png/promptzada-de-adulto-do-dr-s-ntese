@@ -1,0 +1,134 @@
+// pele: a matéria da pele do protótipo — a parte «pele» do palco (palco.js), no lugar da de barro da pele-malha.js. As figuras são do
+// arte/gente/pele.py: a cor (o sangue debaixo da melanina), o relevo e a matéria de cada um (uma pilha de três, `pelefig:<pessoa>`) e o
+// poro, um só para todos (`peleporo`). Três imagens nossas ao todo, com a da segunda sombra.
+//
+// O que faz disto pele e não plástico, na ordem em que o olho pede:
+//   1. a luz ENTRA, o vermelho mais fundo que o verde e o verde que o azul: a virada da luz para a sombra é uma faixa quente, da largura que a
+//      curva da carne ali pede (gpBeira: larga no nariz e na orelha, estreita na face); o relevo fino é lido mais macio pelo vermelho; a beira
+//      de uma sombra avermelha do lado aceso; a carne fina deixa a luz passar (a orelha contra o sol);
+//   2. a cor é de lugar em lugar (do pele.py), e o sangue pode subir (`c.vida.rubor`);
+//   3. o brilho tem duas larguras, a do óleo e a seca, que o poro quebra; o buço da face apanha a luz de trás;
+//   4. numa cova a luz que chega já atravessou pele: quente e escura, nunca cinza.
+// De longe: o poro vira aspereza antes de caber num ponto da tela (gpPx, os milímetros de um ponto).
+(function () {
+  const GP = window.__GP;
+  // the pictures come as pairs of three channels (without loss) and are laid together, four by four, on a stack
+  async function pilha(X, t, f, lado, camadas) {
+    const D = new Uint8Array(lado * lado * 4 * camadas), n = lado * lado; const abre = async u => { const im = new Image(); im.src = u; await im.decode(); const k = document.createElement('canvas'); k.width = k.height = lado; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); return x.getImageData(0, 0, lado, lado).data; };
+    const P = await Promise.all(f.map(abre)); for (let c = 0; c < camadas * 4; c++) { const s = P[(c / 3) | 0], k = c % 3, o = ((c / 4) | 0) * n * 4 + c % 4; for (let i = 0; i < n; i++) D[o + i * 4] = s[i * 4 + k]; }
+    t.image.data = D; t.needsUpdate = true;
+  }
+  const figura = (X, d, camadas) => { const t = camadas ? new X.DataArrayTexture(null, d.lado, d.lado, camadas) : new X.DataTexture(null, d.lado, d.lado); t.format = X.RGBAFormat; t.type = X.UnsignedByteType; t.colorSpace = X.NoColorSpace; t.minFilter = X.LinearMipmapLinearFilter; t.magFilter = X.LinearFilter; t.generateMipmaps = true; t.wrapS = t.wrapT = camadas ? X.ClampToEdgeWrapping : X.RepeatWrapping; t.anisotropy = 8; t.flipY = false; GP.usa.push(t); GP.espera.push(pilha(X, t, d.f, d.lado, camadas || 1)); return t; };
+
+  const PARS = `
+uniform sampler2DArray gpPele; uniform vec4 gpPv; uniform vec4 gpPuxa;
+// gpPv: the blood that rises (-1 … 1), the oil, the pore, the down — each 1 as painted
+// gpPuxa: how far towards its light the game's own shadows are read, in the depth of the sun's picture and in metres: past the two heads, whose shades the stage's fine picture throws
+vec3 gpNr; vec3 gpNg; vec3 gpNb; vec3 gpNw; vec3 gpBr; vec3 gpSv; float gpFina; float gpMm; float gpCeuK; float gpOleo; float gpVelo; float gpPx; float gpSeco; float gpRlx;
+// (a light that has walked under the skin: the cosine of the face with its edge at zero melted over b on each side — b the way the colour walks over the radius of the flesh there)
+vec3 gpBeira( vec3 c, vec3 b ) { vec3 q = clamp( c + b, vec3( 0.0 ), 2.0 * b ); return max( q * q / ( 4.0 * b ), c * step( b, c ) ); }
+// (what is left of a light after d millimetres of flesh)
+vec3 gpCarne( float d ) { return 0.62 * exp( - d * vec3( 0.21, 0.72, 1.25 ) ) + 0.38 * exp( - d * vec3( 0.62, 2.2, 3.6 ) ); }
+void gpDaLuz( vec3 p, vec3 L ) {
+	gpSv = vec3( 1.0 ); gpMm = 1e3; if ( gpK.x < 0.5 ) return;
+	vec3 w = ( vec4( L, 0.0 ) * viewMatrix ).xyz, m = gpLuz.w > 0.5 ? normalize( gpLuz.xyz - p ) : gpLuz.xyz; if ( dot( w, m ) < 0.996 ) return;
+	float s = gpSombra( p + gpNw * 0.0012, gpNw ); gpSv = pow( vec3( s ), vec3( 0.60, 0.92, 1.04 ) ); gpMm = gpFina > 0.01 ? gpEspessura( p, gpNw ) * 1000.0 : 1e3;
+}
+`;
+  // the pictures read once; the colour, the relief, the matter
+  const LE = `
+	vec4 gpA = texture( gpPele, vec3( vNormalMapUv, 0.0 ) ), gpB = texture( gpPele, vec3( vNormalMapUv, 1.0 ) ), gpC = texture( gpPele, vec3( vNormalMapUv, 2.0 ) );
+	gpPx = max( length( dFdx( vViewPosition ) ), length( dFdy( vViewPosition ) ) ) * 1000.0;
+	vec4 gpD = texture2D( normalMap, vNormalMapUv * 8.0 ), gpE = texture2D( normalMap, mat2( 0.83, 0.56, -0.56, 0.83 ) * vNormalMapUv * 3.1 );
+	diffuseColor.rgb = gpA.rgb * gpA.rgb;
+	diffuseColor.rgb *= exp( - gpPv.x * gpA.a * vec3( 0.10, 0.66, 0.52 ) * 0.9 );
+	float gpPor = gpC.b * gpPv.z, gpFade = 1.0 - smoothstep( 0.16, 0.62, gpPx );
+	diffuseColor.rgb *= 1.0 - vec3( 0.16, 0.24, 0.26 ) * gpD.b * gpPor * gpFade;
+	diffuseColor.rgb *= 1.0 + ( gpE.a - 0.5 ) * vec3( 0.05, 0.13, 0.12 ) * ( 1.0 - smoothstep( 1.2, 4.0, gpPx ) );
+	gpCeuK = gpB.a; gpOleo = clamp( gpC.g * gpPv.y + ( gpD.a - 0.5 ) * 0.22 * gpFade, 0.0, 1.0 ); gpVelo = gpC.a * gpPv.w; gpFina = 1.0 - smoothstep( 0.22, 0.60, gpC.r ); gpRlx = gpB.b * gpB.b * 0.5;`;
+  const RELEVO = `
+	vec3 gpM = vec3( gpB.xy * 2.0 - 1.0, 0.0 ); gpM.z = sqrt( max( 1.0 - dot( gpM.xy, gpM.xy ), 0.02 ) );
+	vec3 gpF = normalize( tbn * gpM ); vec2 gpP = ( gpD.xy * 2.0 - 1.0 ) * gpFade * gpPor * 1.15;
+	vec3 gpS = normalize( tbn * vec3( gpM.xy + gpP, gpM.z ) );
+	// (each colour its own relief: what is fine is felt whole by the shine, almost whole by the blue, half by the red)
+	gpNr = normalize( mix( nonPerturbedNormal, gpF, 0.45 ) ); gpNg = normalize( mix( gpF, gpS, 0.25 ) * 0.8 + nonPerturbedNormal * 0.2 ); gpNb = normalize( mix( gpF, gpS, 0.6 ) );
+	normal = gpS; gpNw = normalize( ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz );
+	// (how far the red, the green and the blue walk — mm, a hand wider than nature's, as a painter lays them — over the radius of the flesh)
+	gpBr = clamp( vec3( 3.0, 1.15, 0.62 ) * ( gpRlx + 0.008 ), vec3( 0.03, 0.02, 0.015 ), vec3( 0.62, 0.36, 0.24 ) );`;
+  const MATERIA = `#include <lights_physical_fragment>
+	material.specularColor = vec3( 0.028 ); material.specularF90 = 1.0;
+	// (two shines: the skin's own, dry and broad, and the oil's over it; what the pore was when it could be seen is roughness when it cannot)
+	gpSeco = clamp( 0.60 - 0.10 * gpOleo + 0.06 * gpPor, 0.3, 0.9 ); material.roughness = clamp( 0.40 - 0.12 * gpOleo + 0.07 * gpPor * ( 1.0 - gpFade ) + min( geometryRoughness, 0.2 ), 0.2, 0.9 );`;
+  const DIRETA = `{
+		vec3 gpC3 = gpBeira( vec3( dot( gpNr, directLight.direction ), dot( gpNg, directLight.direction ), dot( gpNb, directLight.direction ) ), gpBr );
+		float gpNV = saturate( dot( geometryNormal, geometryViewDir ) ), gpNL = dot( geometryNormal, directLight.direction );
+		reflectedLight.directDiffuse += gpC3 * gpSv * directLight.color * BRDF_Lambert( material.diffuseColor );
+		PhysicalMaterial gpS2 = material; gpS2.roughness = gpSeco;
+		vec3 gpSp = BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, gpS2 ) * ( 1.0 - 0.45 * gpOleo ) + BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material ) * ( 0.10 + 0.75 * gpOleo );
+		reflectedLight.directSpecular += saturate( gpNL ) * directLight.color * gpSv.g * gpSp * mix( 1.0, gpCeuK, 0.6 );
+		// (the down: threads that stand out of the skin and take the light that grazes them, most of all from behind)
+		float gpRz = pow( 1.0 - gpNV, 3.5 ); reflectedLight.directSpecular += directLight.color * gpSv.g * gpRz * smoothstep( - 0.25, 0.6, gpNL ) * ( 0.35 + 0.65 * saturate( - dot( geometryViewDir, directLight.direction ) ) ) * gpVelo * 0.055 * vec3( 1.0, 0.93, 0.84 );
+		// (and the light that comes through thin flesh)
+		if ( gpFina > 0.01 && gpMm < 40.0 ) { float gpAt = saturate( 0.35 - gpNL ); reflectedLight.directDiffuse += directLight.color * gpCarne( gpMm + 0.8 ) * gpAt * gpFina * vec3( 0.95, 0.42, 0.26 ) * RECIPROCAL_PI; }
+	}`;
+  // (the light of the sky and of the room: with its own shine, by the way it comes from)
+  const AMBIENTE = `vec3 gpI0 = irradiance;
+#include <lights_fragment_maps>
+	{
+		vec3 gpFogo = max( irradiance - gpI0, 0.0 ), gpR = reflect( - geometryViewDir, geometryNormal ); gpR = normalize( mix( gpR, geometryNormal, 0.35 ) ); vec3 gpE2 = vec3( 0.0 );
+		#if ( NUM_HEMI_LIGHTS > 0 )
+		gpE2 = getHemisphereLightIrradiance( hemisphereLights[ 0 ], gpR ) * gxSK;
+		#endif
+		vec3 gpDf = EnvironmentBRDF( geometryNormal, geometryViewDir, material.specularColor, 0.9, gpSeco ) * ( 1.0 - 0.3 * gpOleo ) + EnvironmentBRDF( geometryNormal, geometryViewDir, material.specularColor, 0.9, material.roughness ) * 0.6 * gpOleo;
+		float gpHz = saturate( 1.0 + 1.2 * dot( gpR, nonPerturbedNormal ) ), gpNV = saturate( dot( geometryNormal, geometryViewDir ) );
+		reflectedLight.indirectSpecular += ( gpE2 + gpFogo * 0.7 ) * RECIPROCAL_PI * gpDf * gpHz * gpCeuK * gpCeuK;
+		reflectedLight.indirectSpecular += ( gpE2 + gpFogo ) * RECIPROCAL_PI * pow( 1.0 - gpNV, 3.0 ) * gpVelo * gpCeuK * 0.05;
+		// (thin flesh is lit from behind by the sky too)
+		reflectedLight.indirectDiffuse += ( gpI0 + gpFogo ) * RECIPROCAL_PI * gpCarne( gpC.r * 20.0 + 1.0 ) * vec3( 0.9, 0.4, 0.25 ) * gpFina * 0.45;
+	}`;
+  // (in a hollow the light has bounced from skin to skin: each bounce takes the blue and leaves the red)
+  const COVA = `{
+		vec3 al = min( material.diffuseColor * vec3( 1.15, 1.0, 0.95 ), vec3( 0.9 ) ); float a = gpCeuK; vec3 gpM3 = max( vec3( a ), ( ( a * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * a + ( 2.7552 * al + 0.6903 ) ) * a );
+		gpM3 = mix( gpM3, pow( gpM3, vec3( 0.82, 1.03, 1.10 ) ), 0.8 ); reflectedLight.indirectDiffuse *= gpM3; reflectedLight.directDiffuse *= mix( vec3( 1.0 ), gpM3, 0.45 );
+		reflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 4.0 ) );
+	}`;
+  const REMENDOS = [
+    ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra + PARS],
+    ['f', '#include <map_fragment>', LE + '\n'],
+    ['f', '#include <normal_fragment_maps>', RELEVO + '\n'],
+    ['f', '#include <lights_physical_fragment>', MATERIA + '\n'],
+    ['f', '#include <lights_fragment_maps>', AMBIENTE + '\n'],
+    ['f', '#include <aomap_fragment>', COVA + '\n'],
+    ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', ''],
+    ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', DIRETA + '\n'],
+    // (the shade of the two on themselves is the fine picture's; the game's sun and flames bring only the shade of what stands farther)
+    ['l', 'directLight.color *= gxKS;', 'directLight.color *= gxKS; gpDaLuz( gxWP, directLight.direction );'],
+    ['l', 'UNROLLED_LOOP_INDEX, gxWP, gxNW );', 'UNROLLED_LOOP_INDEX, gxWP, gpNw ); gpDaLuz( gxWP, directLight.direction );'],
+    ['l', 'directionalLightShadow.shadowBias', 'directionalLightShadow.shadowBias - gpPuxa.x'],
+    ['l', 'pointLightShadow.shadowBias', 'pointLightShadow.shadowBias - gpPuxa.y / ( pointLightShadow.shadowCameraFar - pointLightShadow.shadowCameraNear )'],
+    ['l', 'getHemisphereLightIrradiance( gxH, geometryNormal )', 'getHemisphereLightIrradiance( gxH, gpNr )'],
+  ];
+  GP.materialDaPele = function (c) {
+    const X = c.THREE, d = c.pac('pelefig:' + c.quem), po = c.pac('peleporo'); if (!d || !po) return null; const u = c.uPele = { gpPele: { value: figura(X, d, 3) }, gpPv: { value: new X.Vector4(0, 1, 1, 1) }, gpPuxa: { value: new X.Vector4(0, 0.45, 0, 0) } };
+    const m = new X.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, normalMap: GP.poroDaPele || (GP.poroDaPele = figura(X, po, 0)) });
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U, u); GP.remenda(sh, REMENDOS); }; m.customProgramCacheKey = () => 'gp:pele'; return m;
+  };
+  // (a painted globe, only while the eye hand has not brought its own)
+  const globo = (c, e) => {
+    const X = c.THREE, g = new X.SphereGeometry(e.r, 40, 60), p = g.attributes.position, fi = Math.asin(e.iris_r / e.r), C = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const f = Math.acos(Math.max(-1, Math.min(1, p.getY(i) / e.r))) / fi; const q = f < 0.36 ? [0.004, 0.004, 0.004] : f < 1 ? [0.075, 0.04, 0.02] : f < 1.12 ? [0.2, 0.16, 0.14] : [0.52, 0.46, 0.42]; C.set(q, i * 3); } g.setAttribute('color', new X.BufferAttribute(C, 3));
+    const mt = new X.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0 }); mt.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U); GP.remenda(sh, [['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra], ...GP.recebe]); }; mt.customProgramCacheKey = () => 'gp:pele-globo';
+    const m = new X.Mesh(g, mt), a = new X.Vector3(...e.eixo), yaw = Math.atan2(a.x, a.z) + e.olhar[0] * Math.PI / 180, alto = Math.asin(a.y) + e.olhar[1] * Math.PI / 180; m.quaternion.setFromUnitVectors(new X.Vector3(0, 1, 0), new X.Vector3(Math.sin(yaw) * Math.cos(alto), Math.sin(alto), Math.cos(yaw) * Math.cos(alto))); m.position.set(...e.c); return m;
+  };
+  GP.poroDaPele = null;
+  GP.parte('pele', {
+    ordem: 10,
+    faz(c) {
+      const g = GP.malhaDaPele(c); if (!g) return null; const m = GP.materialDaPele(c); if (!m) { GP.erros.push('a pele de ' + c.quem + ' não tem as figuras (pele-fig-*.js, pele-poro.js)'); return null; }
+      const o = new c.THREE.Mesh(g, m); o.name = 'pele'; o.updateMorphTargets(); const S = [o], d = c.pac('pele:' + c.quem); if (!GP.partes.olho && d.olho) for (const k of ['e', 'd']) S.push(globo(c, d.olho[k])); return S;
+    },
+    cada(c) {
+      const v = c.vida || {}, u = c.uPele; c.grupo.traverse(o => { if (o.name === 'pele') GP.vidaDaPele(o, c.vida); }); if (!u) return;
+      const s = c.G.Realm.sun; u.gpPuxa.value.x = s && s.shadow ? 0.45 / Math.max(1, s.shadow.camera.far - s.shadow.camera.near) : 0; u.gpPv.value.x = v.rubor || 0;
+    },
+  });
+})();
