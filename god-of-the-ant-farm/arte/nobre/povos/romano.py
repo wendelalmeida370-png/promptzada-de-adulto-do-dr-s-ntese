@@ -210,7 +210,7 @@ def grifo_romano(h=.0026):
     """The griffin that is an arm and a leg of the throne, facing +Z, its middle at x = 0: one great lion's foot, the breast rising out of a cup of acanthus,
     a neck of feathers, the eagle's head with its hooked beak and a horse's ears, a crest of locks. The floor at y 0, its brow at .93."""
     L = [(0, .430, .250), (0, .540, .268), (0, .640, .262), (0, .730, .276), (0, .800, .312), (0, .850, .336)]; P = [TB(L, [.066, .094, .087, .070, .057, .050], n=60), E((0, .560, .230), (.084, .130, .120), .05), E((0, .470, .160), (.070, .110, .130), .06)]
-    P += garra(1.0, .285) + [TB([(0, .07, .298), (0, .15, .290), (0, .27, .312), (0, .36, .300), (0, .45, .270)], [.050, .043, .058, .070, .070], .025, n=40), TB([(0, .12, .262), (0, .19, .245), (0, .27, .262)], [.012, .017, .010], .02)]
+    P += garra(1.0, .285) + [TB([(0, .07, .298), (0, .15, .290), (0, .27, .312), (0, .36, .300), (0, .45, .270)], [.050, .043, .058, .070, .070], .025, n=110), TB([(0, .12, .262), (0, .19, .245), (0, .27, .262)], [.012, .017, .010], .02)]
     for s_ in (1, -1): P += [TB([(.034 * s_, .36, .320), (.036 * s_, .25, .342), (.026 * s_, .15, .318)], [.016, .017, .008], .018), E((.048 * s_, .600, .270), (.042, .090, .070), .04)]
     # the head: a broad flat crown, a ledge over the eye, the beak a hook as deep as the skull
     H = [E((0, .868, .352), (.050, .048, .062), .02), E((0, .884, .372), (.043, .030, .050), .02), TB([(0, .878, .392), (0, .874, .436), (0, .846, .470), (0, .812, .474)], [.034, .0275, .0165, .0028], .012, n=30), TB([(0, .838, .378), (0, .824, .420), (0, .818, .444)], [.024, .0155, .005], .008)]
@@ -257,7 +257,7 @@ def _coroa(R=.222, n=26, h=.0011):
     an = np.linspace(0, TAU, 160, endpoint=False); out.append(f.varre(f.redonda(12, .011), np.stack([R * np.sin(an), R * np.cos(an), 0 * an + .004], 1), fecha=True)); out.append(f.barro([u(f.Ellipsoid(v3(0, R, .018), (.026, .020, .018)))], .002, it=1)); out.append(f.barro([u(f.Ellipsoid(v3(0, -R, .016), (.030, .020, .018)))], .002, it=1))
     for s_ in (1, -1):
         q = np.linspace(0, 1, 110); c = np.stack([s_ * (.018 + .150 * q + .020 * np.sin(q * 9.5)), -R - .008 - .075 * q - .020 * np.sin(q * 9.5 + .6), .012 + .006 * np.cos(q * 9.5)], 1); out.append(varre_fora(np.array([(-1, -1), (0, -.8), (1, -1), (1, 1), (.75, .55), (0, .35), (-.75, .55), (-1, 1)]) * [.0145, .0030], c, (0, .55, .83), np.interp(q, [0, .2, 1], [.7, 1, 1.25])[:, None]))
-    a = np.linspace(0, TAU, 720); q = np.linspace(-1, 1, 40); S = np.stack([.043 * q, .023 * np.sqrt(np.clip(1 - np.abs(q) ** 2.2, 0, 1)) - .0065], 1); g = f.grade(np.stack([(R + S[None, :, 0]) * np.sin(a)[:, None], (R + S[None, :, 0]) * np.cos(a)[:, None], np.broadcast_to(S[None, :, 1], (720, 40))], -1)); g = g if g.normais()[:, 2].sum() > 0 else f.Malha(g.V, g.F[:, ::-1]); out.append(g)  # (the ground the leaves are tied on)
+    a = np.linspace(0, TAU, 720); q = np.linspace(-1, 1, 40); S = np.stack([.043 * q, .0125 * np.sqrt(np.clip(1 - np.abs(q) ** 2.2, 0, 1)) - .0065], 1); g = f.grade(np.stack([(R + S[None, :, 0]) * np.sin(a)[:, None], (R + S[None, :, 0]) * np.cos(a)[:, None], np.broadcast_to(S[None, :, 1], (720, 40))], -1)); g = g if g.normais()[:, 2].sum() > 0 else f.Malha(g.V, g.F[:, ::-1]); out.append(g)  # (the ground the leaves are tied on)
     return f.junta(*out).marca(ouro=1)
 
 
@@ -286,13 +286,6 @@ def rinceau(w=.80, h=.25, px=.0006):
         H = np.maximum(H, f.domo(.008 - rs, .008) * .021)
     for a_, l, la in ((1.25, .070, .034), (.80, .090, .038), (.38, .105, .040), (0, .115, .044)): folha_((0, h * .10), a_, l * h / .25 * 1.35, la * 1.2, .015)
     fio([(.02, h * .22), (h * .16, h * .10), (h * .30, h * .20)], .0075); fio([(h * .90, h * .80), (h * .97, c), (h * 1.02, h * .20)], .006); return nd.gaussian_filter(H, .9), H > .0004
-
-
-def moldura(C, secd, secl, nl, up, escala=1, rel=None, A=None, n=700):
-    """A moulding swept along the points C: its high with a relief rel(u, v) and masks A(u, v) and its light of nl steps. sec: (toward up, across)."""
-    Cd = f.reparte(C, n); hi = f.varre(secd, Cd, up=up, sec_fecha=False, tampas=False, relevo=rel); 
-    if A: uv = hi.uv; hi.marca(**{k: g(uv[:, 0], uv[:, 1]) for k, g in A.items()})
-    idx = np.unique(np.round(np.interp(nl, [0, 1], [0, n - 1])).astype(int)); lo = f.varre(secl, Cd[idx], up=up, sec_fecha=False, tampas=False); return hi, lo
 
 
 def _trono(tam):
@@ -347,7 +340,7 @@ def _trono(tam):
         s_ = np.sign(X) + (X == 0); t_ = np.clip((Y - .46) / (yb - .028 - .46), 0, 1); xs = np.abs(X) + .040 * np.sin((t_ - .5) * math.pi * 1.0) * 1.0 + .022 * np.sin(t_ * TAU); q = (xs / .046) % 1; b_ = Y < yb - .028; fun = -.013 * np.sqrt(np.clip(1 - ((q - .5) / .42) ** 2, 0, 1)) * passo(0, .03, yb - .028 - Y) * passo(.10, .13, Y); d = np.where(b_, fun, d); return d, dict(porf=po, ouro=ou)
     nx, ny = 700, 1500; x = np.linspace(-1, 1, nx); yy = np.linspace(.05, ya + Rf, ny); XX, YY = np.meshgrid(x, yy, indexing='ij'); la = np.where(yy > ya, np.sqrt(np.clip(Rf ** 2 - (np.maximum(yy, ya) - ya) ** 2, 1e-6, None)), Rf); XX = XX * la[None]; d, A_ = campo(XX, YY); hi = f.grade(np.stack([XX, YY, d + .026], -1), A={k: v.ravel() for k, v in A_.items()})
     bo = np.concatenate([[(Rf, .05), (Rf, 1.0)], np.stack([Rf * np.cos(np.linspace(0, math.pi, 29)), ya + Rf * np.sin(np.linspace(0, math.pi, 29))], 1), [(-Rf, 1.0), (-Rf, .05)]]); V = np.concatenate([bo, [[0, 1.2]]]); n = len(bo); F = np.stack([np.arange(n), (np.arange(n) + 1) % n, np.full(n, n)], 1); lo = f.Malha(np.concatenate([V, np.full((n + 1, 1), .026)], 1), F, uv=V); add('campo', hi, f.fecha_normais(lo, 40), vv, gaiola=.018)
-    add('coroa', _coroa().t(0, ya - .005, .028), _coroa_leve().t(0, ya - .005, .028), vv, id=5, gaiola=.016)
+    add('coroa', _coroa().t(0, ya - .005, .028), _coroa_leve().t(0, ya - .005, .028), vv, id=5, gaiola=.024)
     # (in the wreath, the star of eight rays round a jewel)
     r = .118; n = 400; X, Y = np.meshgrid(np.linspace(-r, r, n), np.linspace(r, -r, n)); rr = np.hypot(X, Y); an = np.arctan2(X, Y); k8 = np.abs(((an / (TAU / 8)) + .5) % 1 - .5) * TAU / 8; k16 = np.abs(((an / (TAU / 8)) % 1) - .5) * TAU / 8; lar = lambda R, w, a: (w * (1 - rr / R)) * np.cos(a) - rr * np.sin(a); d1, d2 = lar(.112, .026, k8), lar(.080, .018, k16); D = np.maximum(np.maximum(d1, d2), .030 - rr); H = np.maximum(np.clip(d1, 0, .02) * .62 * (d1 > 0), np.clip(d2, 0, .02) * .45 * (d2 > 0)); H = np.where(rr < .030, .010 + .012 * np.sqrt(np.clip(1 - (rr / .030) ** 2, 0, 1)) - .006 * (np.abs(rr - .021) < .0022), H); al, lv = f.recorte(nd.gaussian_filter(H, .8), D, 2 * r, 2 * r, .010, quinas=32, miolo=6, passo_=.0010, verso=False); al.marca(ouro=np.where(np.hypot(al.V[:, 0], al.V[:, 1] - r) < .0195, 0, 1), porf=np.hypot(al.V[:, 0], al.V[:, 1] - r) < .0195); add('estrela', al.t(0, ya - .005 - r, .028), f.fecha_normais(lv, 50).t(0, ya - .005 - r, .028), vv, id=5, gaiola=.012)
     # --- the eagle on its globe, on a cup of leaves on the arch's crown
@@ -486,7 +479,7 @@ def _abside(tam):
     if al.normais()[:, 2].sum() < 0: al.F, lv.F = al.F[:, ::-1], lv.F[:, ::-1]
     add('cornija', al, f.fecha_normais(lv, 40), [mat(t=(-WA / 2 + .25 + .5 * k, HA - .30, 0)) for k in range(10)], id=1, peso=1.1, gaiola=.05)
     q = np.concatenate([pr[[0, 2, 4, 6, 8, 10, 12, 14, 15]], [[0, 0]]]); n = len(q); V = np.concatenate([np.stack([0 * q[:, 0], q[:, 1], q[:, 0]], 1), [[0, .15, .10]]]); Fp = np.stack([np.arange(n), (np.arange(n) + 1) % n, np.full(n, n)], 1); m = f.Malha(V, Fp, uv=V[:, [2, 1]]); m = m if m.normais()[:, 0].sum() > 0 else f.Malha(V, Fp[:, ::-1], uv=m.uv); m = f.fecha_normais(m, 40); add('ponta', f.Malha(m.V, m.tri(), uv=m.uv), m, [M @ mat(t=(WA / 2, HA - .30, 0)) for M in dois], id=1, peso=.5)
-    q = [(.0, 0), (.012, .10), (.030, .22), (.085, .315), (.150, .330), (.180, .290)]; L = np.linalg.norm(np.diff(f.suave(q, 300), axis=0), axis=1).sum(); al, lv = folha_solta(.27, L, q, 4, quinas=34, miolo=6, esp=.014, fundo=.018, lado=.0, borda=.004); W_ = mat(t=(0, YC + RC - .04, .565)); al, lv = [f.Malha(m.V, m.F, m.A, m.uv, None if m.N is None else m.N) for m in (al, lv)]; add('chave', al.move(mat(rot_y(0))).move(W_), lv.move(W_), None, id=1, gaiola=.016, peso=1.2)
+    q = [(.50 + a, b) for a, b in ((.0, 0), (.012, .10), (.030, .22), (.085, .315), (.150, .330), (.180, .290))]; L = np.linalg.norm(np.diff(f.suave(q, 300), axis=0), axis=1).sum(); al, lv = folha_solta(.27, L, q, 4, quinas=34, miolo=6, esp=.014, fundo=.018, lado=.0, borda=.004); W_ = mat(t=(0, YC + RC - .04, .565 - .50)); al, lv = [f.Malha(m.V, m.F, m.A, m.uv, None if m.N is None else m.N) for m in (al, lv)]; add('chave', al.move(mat(rot_y(0))).move(W_), lv.move(W_), None, id=1, gaiola=.016, peso=1.2)
     dens = f.empacota(p, tam, 5); print('  densidade %.0f pontos/m, %.0f s' % (dens, time.time() - t0), sum(len(q.leve.tri()) * len(q.vezes) for q in p), {q.nome: len(q.leve.tri()) * len(q.vezes) for q in p}, flush=True); return p, f.grava(p, tam, ('ouro', 'porf'), ao_longe=.5), dens
 
 
