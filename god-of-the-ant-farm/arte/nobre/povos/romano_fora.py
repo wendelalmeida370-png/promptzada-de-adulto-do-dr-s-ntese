@@ -263,10 +263,12 @@ def placas():
     # the pilaster's Corinthian capital (.62 at its foot, .80 at the abacus, .82 tall)
     F = Folha(.84, .866, 393, 2, em_x=False, W=330, H=340, seed=13); of.pedra(F, 13, .2); cx = .42; corpo = F.mascara(lambda c, p: c.drawPath(mo.via(np.concatenate([mo.bez((cx - .25, 0), (cx - .25, .35), (cx - .27, .55), (cx - .40, .735), 20), [(cx - .40, .866), (cx + .40, .866)], mo.bez((cx + .40, .735), (cx + .27, .55), (cx + .25, .35), (cx + .25, 0), 20)]), True), p)); tudo = corpo.copy()
     q = F.faixa(0, .05); F.poe(q, .030, 'redondo', .025, 'max')
-    def fl(R, onde, alto): q = folhagem(F, 0, 0, R, None, alto, onde=onde, larg=.50, lob=3, dedos=3); np.maximum(tudo, q, out=tudo)
+    nua = F.c.copy()
+    def fl(R, x, g, alto, larg):  # (what is under a leaf is smoothed away first: no vein shows through another leaf)
+        m = np.maximum.reduce([F.mascara(lambda c, p: mo.acanto(c, p, x, .03, R, g, parte=q, larg=larg, lob=3, dedos=3)) for q in (0, 1, 2)]) > .5; F.z = np.where(m, nd.gaussian_filter(F.z, .022 * F.px), F.z); F.c = np.where(m[..., None], nua, F.c); np.maximum(tudo, folhagem(F, x, .03, R, None, alto, g=g, larg=larg, lob=3, dedos=3), out=tudo)
     for s in (-1, 1):
         S_ = np.concatenate([mo.bez((cx + s * .07, .34), (cx + s * .10, .56), (cx + s * .20, .69), (cx + s * .325, .70), 24), mo.espiral(cx + s * .325, .630, .070, .014, np.pi / 2, -1.7 * s)[1:]]); q = F.mascara(lambda c, p: c.drawPath(mo.fita(S_, [.034, .040, .028, .020]), p)); np.maximum(tudo, q, out=tudo); F.poe(q, .050, 'redondo', .016, 'max', F.z * .4 + .02); S2 = np.concatenate([mo.bez((cx + s * .05, .36), (cx + s * .04, .50), (cx + s * .03, .60), (cx + s * .055, .655), 18), mo.espiral(cx + s * .070, .62, .038, .008, np.pi / 2 + .4 * s, -1.4 * s)[1:]]); q = F.mascara(lambda c, p: c.drawPath(mo.fita(S2, [.020, .022, .014]), p)); F.poe(q, .030, 'redondo', .010, 'max', F.z * .4 + .016)
-    [fl(R_, [(cx + x_, .03, g_)], a_) for R_, x_, g_, a_ in ((.60, -.215, .06, .012), (.60, .215, -.06, .012), (.54, 0, 0, .014), (.34, -.19, 0, .016), (.34, .19, 0, .016), (.36, 0, 0, .018))]  # (each leaf whole before the next is laid on it)
+    [fl(R_, cx + x_, g_, a_, l_) for R_, x_, g_, a_, l_ in ((.60, -.20, .10, .012, .36), (.60, .20, -.10, .012, .36), (.52, 0, 0, .014, .38), (.32, -.18, .05, .016, .48), (.32, .18, -.05, .016, .48), (.35, 0, 0, .018, .48))]
     y_ = (F.ny - .5 - np.arange(F.ny)) / F.py; ab = F.faixa(.728, .866) * corpo; tudo = np.maximum(tudo, ab); F.z = np.where(ab > .5, np.interp(y_, [.728, .745, .770, .790, .80, .83, .866], [.060, .068, .060, .062, .075, .088, .088])[:, None], F.z).astype(np.float32); our(F, F.faixa(.792, .806) * ab)
     for par, a in ((0, .030), (1, .044)): q = M(F, mo.roseta, cx, .795, .075, 8, .2, par); F.poe(q, a, 'folha', .016, 'sobre', .07 * np.ones_like(F.z)); np.maximum(tudo, q, out=tudo)
     our(F, M(F, mo.roseta, cx, .795, .075, 8, .2, 2), .05, .012); fim(F, .5, .25); F.c *= (1 - .35 * F.fundos(.014))[..., None]; out['capitel'] = mapas(F, .009); A = recorte(F, nd.binary_closing(tudo > .5, iterations=5).astype(np.float32), uvde('capitel'), .055, .012, .0085, 2600, .006, borda=.012); mod['capitel-pilastra-fora'] = [A, longe(A, 460)]
@@ -431,10 +433,20 @@ def telha():
     d = gf.telha(); a, n, o = d['mapa']; d['mapa'] = (np.clip(a * np.array([1.02, 1.04, 1.0]), 0, 1).astype(np.float32), n, o); return d
 
 
-FAZ = dict(faixas=faixas, timpano=timpano, placas=placas, porta=porta, vulto=vulto, bloco=bloco, liso=liso, telha=telha)
+def escama():
+    """The dome's plates: gilt bronze leaves laid one over another in rows, the green of the rain in their joints (1.6 m, eight to a row)."""
+    F = Folha(1.6, 1.6, 320, 2, em_x=True, em_y=True, W=512, H=512, seed=41, cor='#a8782e', asp=.42); F.m[:] = 1.; X, Y = np.meshgrid((np.arange(F.nx) + .5) / F.px, (F.ny - np.arange(F.ny) - .5) / F.py); n, a, b = 8, .20, .20; r = np.random.default_rng(12); alt = np.full(F.z.shape, -1., np.float32); tom = np.ones_like(F.z)
+    for j in range(8, -3, -1):  # (from the top down: each row laid under the one above it — its tips over the row below)
+        for i in range(-1, n + 1):
+            cx, y1 = (i + .5 * (j % 2) + .5) * a, (j + 1) * b + .13; u = np.abs(X - cx) / (a * .5); t = (y1 - Y) / .34; w = np.where(t < .55, 1., np.sqrt(np.clip(1 - ((t - .55) / .45) ** 2, 0, 1))); m = (u < w) & (t > 0) & (t < 1); bo = np.minimum((w - u) * a * .5, (1 - t) * .34); h = .010 + .030 * t + np.interp(bo, [0, .006, .014, .022], [-.012, .0, .002, -.002]) + .006 * np.exp(-(u / .09) ** 2) * (t < .93); q = m & (h > alt); k = r.uniform(.86, 1.10); alt = np.where(q, h, alt); tom = np.where(q, k, tom)
+    F.z = np.maximum(alt, 0).astype(np.float32); F.c *= (tom * (1 + ruido(F.ny, F.nx, 60, 42, 4) * .18))[..., None]; fu = F.fundos(.016); F.c *= (1 - .55 * fu)[..., None]; qu = F.quinas(.006) * .5; F.c = F.c + (np.minimum(F.c * 1.6, 1) - F.c) * qu[..., None]; ve = np.clip(fu * 1.3 - .55 + ruido(F.ny, F.nx, 40, 43, 3) * .25, 0, .45); F.pinta(ve, '#5d7f69', .6); F.r = np.clip(F.r + fu * .3, 0, 1); return dict(mapa=F.assa())
 
 
-LEVE = {'painel-armas-fora': 1900, 'painel-lumes-fora': 1700, 'capitel-pilastra-fora': 1900, 'timpano-fora': 5000, 'porta-folha': 3300}  # (what the whole front can afford of each: 160 thousand triangles)
+FAZ = dict(escama=escama, faixas=faixas, timpano=timpano, placas=placas, porta=porta, vulto=vulto, bloco=bloco, liso=liso, telha=telha)
+
+
+LEVE = {'painel-armas-fora': (1800, 380), 'painel-lumes-fora': (1600, 340), 'capitel-pilastra-fora': (1900, 300), 'timpano-fora': (4600, 1200), 'porta-folha': (3300, 600), 'clipeo-fora': (1100, 220), 'palmeta-fora': (700, 72), 'carranca-fora': (800, 170)}  # (what the whole front can afford of each, near and far: 160 thousand triangles)
+magra = lambda n, l: [longe(l[0], q) for q in LEVE[n]] if n in LEVE else l
 
 
 def monta(P):
@@ -442,15 +454,15 @@ def monta(P):
     if 'faixas' in d: P.tex('romano-faixa', *leves(*d['faixas']['mapa'], .6, 1.4), heroi=True, q=dict(a=68, n=46, o=34)); P.d['trims'].update(d['faixas']['trims'])
     for k in ('timpano', 'placas'):
         for n, m in d.get(k, {}).get('mapas', {}).items(): x, y, w, h = LUG[n]; g = np.s_[y:y + h, x:x + w]; A[g], N[g], O[g] = m
-        for n, l in d.get(k, {}).get('modelos', {}).items(): P.modelo(n, 'romano-fora', [longe(l[0], LEVE[n]) if n in LEVE else l[0]] + l[1:])
+        for n, l in d.get(k, {}).get('modelos', {}).items(): P.modelo(n, 'romano-fora', magra(n, l))
     P.tex('romano-fora', *leves(A, N, O), heroi=True, q=dict(a=68, n=44, o=32))
-    for n, q, t in (('bloco', dict(a=68, n=44, o=30), (3.2, 1.6)), ('liso', dict(a=68, n=40, o=30), (1.6, 1.6)), ('telha', dict(a=66, n=46, o=34), (1.68, 1.65))):
+    for n, q, t in (('bloco', dict(a=68, n=44, o=30), (3.2, 1.6)), ('liso', dict(a=68, n=40, o=30), (1.6, 1.6)), ('telha', dict(a=66, n=46, o=34), (1.68, 1.65)), ('escama', dict(a=66, n=44, o=34), (1.6, 1.6))):
         if n in d: P.tex('romano-' + n, *leves(*d[n]['mapa']), q=q); P.tile(n + '-fora', 'romano-' + n, t)
     g = [np.zeros((1024, 1024, 3), np.float32) + c for c in ([.5, .4, .3], [0, 0, 1], [1, .6, 0])]
     for k, x0, x1 in (('porta', 0, 292), ('vulto', 300, 1024)):
         if k in d:
             for a, b in zip(g, d[k]['mapa']): a[:, x0:x1] = b
-            for n, l in d[k]['modelos'].items(): P.modelo(n, 'romano-guarda', [longe(l[0], LEVE[n]) if n in LEVE else l[0]] + l[1:])
+            for n, l in d[k]['modelos'].items(): P.modelo(n, 'romano-guarda', magra(n, l))
     P.tex('romano-guarda', *leves(*g, .9, 1.6), heroi=True, q=dict(a=64, n=44, o=32))
 
 
