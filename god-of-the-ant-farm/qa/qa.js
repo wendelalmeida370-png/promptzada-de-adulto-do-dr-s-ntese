@@ -3837,7 +3837,8 @@
 //     fogo de outro andar;
 //   · o volume desenhado é o da planta e das fontes de agora, ou o próximo está assando (S3: um volume velho que ficou);
 //   · nenhuma luz de verdade de um prédio acende outro (S2): a máscara de cada luz diz o volume do seu prédio; nem atravessa as paredes dele
-//     (S2): a vista que o sombreador lê para ela é a da chama em que ela arde, com as portas de agora (D-1197).
+//     (S2): a vista que o sombreador lê para ela é a da chama em que ela arde, com as portas de agora (D-1197);
+//   · num salão nobre a gente é iluminada pelas chamas na mesma medida do mármore, e só nele (S3, L-2673).
 // O que o mundo tem é contado aqui de novo das portas do mundo (G.Atmos, a planta, as portas abertas que o 3D desenha); o que está
 // desenhado é perguntado ao desenho (Build3D.flames, G.Luz3D.of / state, FX3D.lamps). Só com o 3D do corpo desenhado. Carregado
 // depois do qa/qa.js (QA.more); o junta-inv.js o leva para dentro do qa.js.
@@ -3872,6 +3873,9 @@
     const F3 = G.FX3D; if (F3 && F3.lamps && F3.lampsIn) for (const l of F3.lampsIn()) { if (!l.bid || l.i <= 0) continue; const s = L.slotOf(l.bid);
       if (l.mask !== (s >= 0 ? s : 9)) out.push([2, `a luz de uma chama de dentro do prédio #${l.bid} com a máscara de outro volume (${l.mask} ≠ ${s})`]);
       if (l.vista >= 0 && L.vistaEm) { const v = L.vistaEm(l.vista), st = L.state(l.bid), f = st && (st.src || []).find(q => String(q.id) === String(l.key).slice(String(l.bid).length + 2)); if (v && f && v.ch && !v.ch.startsWith(`${f.x.toFixed(2)}/${f.z.toFixed(2)}/${f.lv}|`)) out.push([2, `a luz da chama ${l.key} do prédio #${l.bid} com a vista de outra (${v.ch})`]); } }
+    // who stands in a noble hall is lit by its flames as its marble is, and nobody in a room that is not one (gxTeto, a slot each)
+    const T = G.Realm.GX && G.Realm.GX.gxTeto, Sa = G.Sala3D; if (T && Sa && Sa.vestida) for (const q of L.drawn) { const quer = Sa.vestida(q.id) ? 1 : 0, tem = [T.value.x, T.value.y, T.value.z][q.slot];
+      if (tem !== quer) out.push([3, `o prédio #${q.id}, ${quer ? 'com a sala nobre' : 'sem sala nobre'}, com o teto da luz das chamas ${tem ? 'ligado' : 'desligado'}: quem está nele é iluminado por outra medida que as paredes (L-2673)`]); }
     return out;
   };
   QA.more.push(function (add) { for (const [sev, msg] of QA.luz()) add('luz', sev, msg); });

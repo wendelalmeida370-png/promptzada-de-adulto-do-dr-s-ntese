@@ -68,9 +68,10 @@
     // sky's gain inside) · gxLamp[8]: each point light of the scene, in three.js's own order — (the slot of the inside it burns in,
     // -1 the open air; whether it has its picture of the shadows; the slot of the room it goes out of; whether it has its sight) · gxLampV[8]: that
     // sight — the share of the flame each place of its storey sees, a row of gxVol: G.Luz3D.vistaDe, D-1197 —, the world's x, z of its window's
-    // corner, the heights its storey goes from and to: FX3D sets them both
+    // corner, the heights its storey goes from and to: FX3D sets them both · gxTeto: (in each slot, a noble hall or not — who stands in one is lit
+    // by its flames as its marble is, L-2673 —, -)
     gxVol: { value: null }, gxVolD: { value: null }, gxVolA: { value: new Float32Array(12) }, gxVolB: { value: new Float32Array(12) }, gxVolF: { value: new Float32Array(12) },
-    gxVolK: v4(0, 0, 0.22, 3), gxLamp: { value: new Float32Array(32).fill(-1) }, gxLampV: { value: new Float32Array(32) } };
+    gxVolK: v4(0, 0, 0.22, 3), gxLamp: { value: new Float32Array(32).fill(-1) }, gxLampV: { value: new Float32Array(32) }, gxTeto: v4(0, 0, 0, 0) };
   R3.GX = GX;
   // the pieces of shader of the air of each place, for every material that is lit or lies in the air — declared once whichever
   // piece comes first: gxMapUV (a point of the land to the maps), gxCloud (the clouds' stuff over a point of their plane),
@@ -118,7 +119,7 @@ void gxLightAt( vec3 wp, out float ks, out vec3 sk ) {
   const GXVOL = `#ifndef GX_VOL
 #define GX_VOL
 uniform sampler3D gxVol; uniform sampler3D gxVolD;
-uniform vec4 gxVolA[ 3 ]; uniform vec4 gxVolB[ 3 ]; uniform vec4 gxVolF[ 3 ]; uniform vec4 gxVolK; uniform vec4 gxLamp[ 8 ]; uniform vec4 gxLampV[ 8 ];
+uniform vec4 gxVolA[ 3 ]; uniform vec4 gxVolB[ 3 ]; uniform vec4 gxVolF[ 3 ]; uniform vec4 gxVolK; uniform vec4 gxLamp[ 8 ]; uniform vec4 gxLampV[ 8 ]; uniform vec4 gxTeto;
 float gxVolAt( vec3 wp, vec3 nW, out vec4 v, out vec4 d, out float s ) {
 	v = vec4( 1.0, 0.0, 0.0, 0.0 ); d = vec4( 0.5, 0.5, 0.5, 0.0 ); s = - 1.0;
 	if ( gxVolK.x < 0.5 ) return 0.0;
@@ -317,11 +318,17 @@ gxIn = gxVolAt( gxWP, gxNW, gxV, gxVD, gxVS );
 float gxOut = mix( 1.0, clamp( gxV.r * 1.5, 0.0, 1.0 ), gxIn );
 gxSK *= mix( vec3( 1.0 ), clamp( gxV.r * gxV.r * gxVolK.w + gxV.b * gxV.b, 0.05, 1.1 ) * vec3( 1.05, 0.98, 0.88 ), gxIn );
 gxKS *= gxVolK.y > 0.5 ? 1.0 : gxOut;
+#ifdef NOBRE
+float gxTetoK = 1.0;
+#else
+float gxTetoK = gxVS < - 0.5 ? 0.0 : gxVS < 0.5 ? gxTeto.x : gxVS < 1.5 ? gxTeto.y : gxTeto.z;
+#endif
 IncidentLight directLight;`);
     // (in a noble hall — the define NOBRE of its material, js/nobre3d.js — a flame is as wide as its basin, not a point: a column two feet
     // from a brazier is lit, not burnt white —, and the light it throws has a shoulder: twice as near is brighter, never past what the eye
-    // still reads as marble — L-2598)
-    rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g, UNROLLED_LOOP_INDEX, gxWP, gxNW );\n\t\t#ifdef NOBRE\n\t\t{ vec3 nbL = pointLight.position - geometryPosition; float nbD = dot( nbL, nbL ); directLight.color *= nbD / ( nbD + 0.8 ); float nbM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + nbM * nbM * 0.3 ); }\n\t\t#endif');
+    // still reads as marble — L-2598. And so is whoever stands in it, and each thing of it that is not of that material: the hands of who
+    // prays over the altar's flame were two white gloves, L-2673)
+    rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g, UNROLLED_LOOP_INDEX, gxWP, gxNW );\n\t\tif ( gxTetoK > 0.5 ) { vec3 nbL = pointLight.position - geometryPosition; float nbD = dot( nbL, nbL ); directLight.color *= nbD / ( nbD + 0.8 ); float nbM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + nbM * nbM * 0.3 ); }');
     rep('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= gxKS;');
     // (what lights a ceiling is the room's own floor, lit by the same openings — not the land out of doors, whose bounce is the sun's on the
     // ground and dies with the afternoon: from two o'clock on every ceiling went black under a hall still full of day. A noble floor, of

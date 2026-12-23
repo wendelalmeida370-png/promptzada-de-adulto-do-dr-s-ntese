@@ -469,7 +469,9 @@
     for (const o of want) { const e = kept.get(o.b.id); if (!e || !e.vol || next.includes(o.b.id)) continue; const s = next.indexOf(null); if (s < 0) break; next[s] = o.b.id; e.dirty = true; }
     for (let s = 0; s < SLOTS; s++) { const id = next[s]; const e = id ? kept.get(id) : null; if (id !== slots[s] && !id) upload(s, null); if (e && e.dirty) { upload(s, e.vol); e.dirty = false; } }
     slots = next;
-    const A = GX.gxVolA.value, B = GX.gxVolB.value, F = GX.gxVolF.value; let any = 0; L.drawn = [];
+    const A = GX.gxVolA.value, B = GX.gxVolB.value, F = GX.gxVolF.value, H = GX.gxTeto.value; let any = 0; L.drawn = [];
+    // (which of them is a noble hall now: its people are lit by its flames as its marble is, L-2673)
+    const nobre = s => (slots[s] && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(slots[s]) ? 1 : 0); H.x = nobre(0); H.y = nobre(1); H.z = nobre(2);
     for (let s = 0; s < SLOTS; s++) {
       const id = slots[s]; const e = id ? kept.get(id) : null; const o = id ? want.find(q => q.b.id === id) : null;
       if (!e || !o) { A[s * 4] = A[s * 4 + 1] = A[s * 4 + 2] = 0; A[s * 4 + 3] = 0; B[s * 4] = B[s * 4 + 1] = B[s * 4 + 2] = 0; B[s * 4 + 3] = 0; F[s * 4] = F[s * 4 + 1] = F[s * 4 + 2] = F[s * 4 + 3] = 0; continue; }
