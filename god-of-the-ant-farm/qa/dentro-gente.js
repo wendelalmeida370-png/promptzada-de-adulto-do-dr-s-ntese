@@ -29,6 +29,9 @@
 //     baralho, a caneca, a arma), o desmaiado e o arrastado deitados parados e andando, as duas partes de cada ato a dois, a bebida
 //     (v.ebrio) no andar, à mesa, de pé e no rosto pela índole (nunca pela aparência), a vida do salão pelo relógio e pelo id, o aplauso
 //     no fim da música, o taverneiro que enxuga a caneca; quem dá o pulso (a banda da festa); a roupa molhada que escurece e seca;
+//  a lista aberta (os interiores 3, a frente O): TIPO=cadeia,quartel ONLY=d1 olha o prédio mais cheio de cada tipo em vez da taverna — só o
+//     que é de todo prédio (nenhum salto, ninguém num móvel nem numa parede); quem a mão da prova põe dentro é da taverna. HORA=0.45 a
+//     hora do mundo (padrão 0.665, a tardinha); SAIDA=arquivo, uma marca por tipo para a qa/padrao.js
 //   node qa/dentro-gente.js [mundo]     ONLY=d1,d3 para algumas partes (≈ 3 min inteira; ONLY=d6 ≈ 1,5 min, sempre no mega; ONLY=d8 ≈ 40 s)
 const path = require('path');
 const T = require(path.join(__dirname, 'visual', 'tres-node.js'));
@@ -46,7 +49,7 @@ const frame = draw => { G.debug.step(RDT * G.Space.TIME); if (draw) { B3.insideT
 const look = () => { if (G.VidaInv) G.VidaInv((k, sev, msg) => { if (said.length < 8) said.push(msg); }, G.S); };
 function open(t0, w) { M.pronto(w || WORLD); M.viver(2); let g = 0; while (!(G.S.time > t0 && G.S.time < t0 + 0.02) && g++ < 6000) M.viver(1); P3.clear(); B3.insideClear(); }
 // (the tavern with the most people in it or on their way to it)
-function tavern() { const S = G.S; const L = [...S.buildings.values()].filter(b => b.type === 'taverna' && b.built && b.ip && In.plan(b) && In.plan(b).ok);
+function tavern(tipo) { const S = G.S; const L = [...S.buildings.values()].filter(b => b.type === (tipo || 'taverna') && b.built && b.ip && In.plan(b) && In.plan(b).ok);
   const n = b => [...S.villagers.values()].filter(v => v.inside === b.id || (v.task && v.task.id === b.id)).length; L.sort((a, c) => n(c) - n(a) || a.id - c.id); return L[0]; }
 const jumps = { ent: 0, entJ: 0, ex: 0, exJ: 0, mov: 0, movJ: 0 }; const tops = {}; let pairs = 0, keeperSt = null;
 function watch(b, n) {
@@ -76,7 +79,19 @@ function putIn(b) { const S = G.S; const d = In.door(b); const op = G.Taverna &&
     if (v.inside === b.id) { putWhy = ''; return v; } why.push(`#${v.id} ${v.task ? v.task.type + ' ' + (v.task.st || 0) : 'sem tarefa'}`); }
   putWhy = 'ninguém entrou: ' + why.join(', '); return null; }
 
-if (on('d1') || on('d2')) {
+const TIPO = process.env.TIPO ? process.env.TIPO.split(',') : null;
+if (TIPO) {
+  // (any type's: the fullest of each, watched as the tavern of the d1 — the people the world itself sends in and out, no hand of the proof's)
+  open(+(process.env.HORA || 0.665)); const marca = {};
+  for (const t of TIPO) {
+    const b = tavern(t); if (!b) { console.log(`(nenhum prédio «${t}» com planta no ${WORLD})`); continue; } FOCUS = { X: (b.x + b.w / 2) * TL, Z: (b.y + b.h / 2) * TL };
+    for (const k in jumps) jumps[k] = 0; said.length = 0; const dentro = () => [...G.S.villagers.values()].filter(v => v.inside === b.id).length, n0 = dentro(); watch(b, +(process.env.QUADROS || 600));
+    const J = jumps.entJ + jumps.exJ + jumps.movJ, good = !J && !said.length, info = `${t}#${b.id}: ${n0} dentro ao abrir, ${dentro()} no fim; entradas ${jumps.ent}, saídas ${jumps.ex}, trocas de lugar ${jumps.mov} (${J} aos saltos)${said.length ? '; ' + [...new Set(said)].slice(0, 3).join(' · ') : ''}`;
+    const nn = jumps.ent + jumps.ex + n0; marca[t] = { ok: good && nn > 0, n: nn, t: info }; ok(`d1 (${t}) quem entra e sai anda pela porta, ninguém dentro de um móvel nem de uma parede`, good && nn > 0, nn ? info : `${info} — ninguém para olhar a esta hora`);
+  }
+  if (process.env.SAIDA) require('fs').writeFileSync(process.env.SAIDA, JSON.stringify(marca));
+}
+if (!TIPO && (on('d1') || on('d2'))) {
   open(0.665); const b = tavern(); FOCUS = { X: (b.x + b.w / 2) * TL, Z: (b.y + b.h / 2) * TL };
   console.log(`(a taverna ${b.id}, ${b.w}×${b.h}, às ${(G.S.time * 24).toFixed(1)} h)`);
   if (on('d1')) {
@@ -107,7 +122,7 @@ if (on('d1') || on('d2')) {
     ok('d2 os casos ruins no meio de uma entrada: o save, a mão do deus, a morte, o fogo', !errs.length && !Object.keys(e.mod).length && !e.console.length && !chk.length && res.length === 4 && !res.some(r => /ninguém/.test(r)), `${res.join(' · ')}${errs.length ? ' · ERROS: ' + errs.join('; ') : ''}; o verificador do desenho: ${chk.join('; ') || 'nada'}`);
   }
 }
-if (on('d3')) {
+if (!TIPO && on('d3')) {
   const V3 = G.Vida3D, out = [], bad = []; if (!G.S || !G.S.villagers) open(0.665); // (alone: the world of the d1)
   // (one grown person, seated at a place of the proof's own, given the round of the house on a copy — the cup is the inventory's:
   // G.Inv.held; a load that is not the round empties the hands, and the gesture is not made)
@@ -139,7 +154,7 @@ if (on('d3')) {
     if (pairs > 0 && !tops['soc-conversa-sentado']) bad.push('dois à mesa sem conversa'); }
   ok('d3 o ato por cima do lugar: a caneca à boca, a música sem alaúde de mentira, a briga de pé, a conversa por turnos; o chapéu que sai e o elmo do posto', !bad.length, out.join(' · ') + (bad.length ? ' · ' + bad.join('; ') : ''));
 }
-if (on('d5')) {
+if (!TIPO && on('d5')) {
   // the tavern of the night (P7, D-760 to D-766) as the view draws it: the keeper's cups in the hands — on the way and at the table, turned
   // to the one served —, the musician with the instrument in the hands (and nobody playing without one), the walks in and out by the
   // world's clock (In.passage, the errand's t.ww and t.mw: nobody at the place before the world, nobody mid-room after), the door open
@@ -185,7 +200,7 @@ if (on('d5')) {
   const good = seen.keeperBasket === 0 && seen.keeperCup === seen.keeper && seen.keeperTurned >= Math.floor(seen.keeperAt * 0.8) && (seen.keeperHolds || 0) >= Math.floor(seen.keeperAt * 0.8) && (seen.cupDrawn || 0) >= Math.floor(seen.keeperAt * 0.8) && seen.musicMimed === 0 && seen.musicWith >= Math.floor(seen.music * 0.98) && seen.early === 0 && seen.late === 0 && seen.doorShut === 0 && seen.ways > 0 && (!mus || seen.music > 0);
   ok('d5 a taverna da noite no desenho: as canecas do taverneiro, o músico com o instrumento, a caminhada no relógio do mundo, a porta aberta', good, out.join(' · '));
 }
-if (on('d6')) {
+if (!TIPO && on('d6')) {
   // the god's body walked in and out of a tavern and of a house by the stick, as the player walks it — with a baby in its arms and
   // without, and with a load in the arms and the baby —: while the body is inside, nobody drawn standing on the way in at the place of
   // nobody (In.placeOf with no place left at all: the body has but its disc there, and its baby fell to the way in — L-1908), the
@@ -246,7 +261,7 @@ if (on('d6')) {
   if (G.Possess.body()) G.Possess.release('deus'); G.Avatar.detach();
   ok('d6 o corpo entra e sai com o bebê no colo e sem ele: ninguém deixado na entrada, o bebê com o corpo, o corpo uma vez só', !bad.length, out.join(' · ') + (bad.length ? ' — FALHAS: ' + bad.join('; ') : ''));
 }
-if (on('d7')) {
+if (!TIPO && on('d7')) {
   // the living tavern as the view draws it (D-795 to D-799): the reader's choice for each act of the night at a place — on copies of one
   // grown person of the world, as the d3 —, the hands' things (G.Inv.held: never a gesture of a thing not in the hands), the pair of the
   // brawler put out, the music's compass by the musician's clock, the face that chews and the nap's shut eyes, and the frame's own
@@ -309,7 +324,7 @@ if (on('d7')) {
   out.push(`o bocado nos dedos: com a comida ${a ? a[0] : 'NENHUM'}, sem ela ${b ? b[0] : 'nenhum'}`); if (!a || a[0] !== 'bocado|peixe' || b) bad.push('o bocado de mentira, ou sem ele');
   ok('d7 a taverna viva: cada ato com a sua pose, ninguém fazendo o gesto da coisa que não tem, os dois corpos do expulsar, a mesa, o prato do taverneiro, o compasso, o rosto', !bad.length, out.join(' · ') + (bad.length ? ' — FALHAS: ' + bad.join('; ') : ''));
 }
-if (on('d8')) {
+if (!TIPO && on('d8')) {
   // the fourth wave's acts as the view draws them (T6, D-870 to D-875): the reader's choice for each act — on copies of one grown person
   // of the world, as the d7 —, the thing of the gesture in a hand or no gesture (the dice, the deck, the cup, the weapon), the body on the
   // floor lying whatever it is moved at, the two parts of each act of two, the drink of T2 (v.ebrio) in the walk, at the table and on the
@@ -411,7 +426,7 @@ if (on('d8')) {
 }
 if (on('d4')) {
   // (the same world lived 600 frames with the inside drawn round the tavern and without the 3D at all: the same save)
-  const run = draw => { open(0.665); const b = tavern(); FOCUS = { X: (b.x + b.w / 2) * TL, Z: (b.y + b.h / 2) * TL }; for (let k = 0; k < 600; k++) frame(draw); return G.Save.serialize(); };
+  const run = draw => { open(0.665); const b = tavern(TIPO && TIPO[0]); FOCUS = { X: (b.x + b.w / 2) * TL, Z: (b.y + b.h / 2) * TL }; for (let k = 0; k < 600; k++) frame(draw); return G.Save.serialize(); };
   const a = run(true), c = run(false);
   ok('d4 o que só se vê só se vê: o mesmo save com o desenho de dentro e sem ele', a === c, `${a.length} caracteres: ${a === c ? 'iguais' : 'DIFERENTES'}`);
 }

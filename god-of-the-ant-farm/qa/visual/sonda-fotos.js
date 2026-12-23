@@ -71,8 +71,8 @@ const SMALL = { width: 320, height: 180 }, BIG = { width: +process.env.W || 1280
         await page.setViewportSize(BIG);
         await page.evaluate(k => {
           window.dispatchEvent(new Event('resize')); const s = window.__s, Sp = G.Space, TL = Sp.TILE, b = G.S.buildings.get(s.id), p = Sp.planNow(b), l = p.levels.find(q => q.lv === s.lv), X0 = b.x * TL, Z0 = b.y * TL, Y0 = Sp.plinth(b).y0 + (l ? l.y : 0), cam = G.Realm.camera();
-          if (k !== 'vista') { const i = k === 'perto' ? -1 : +k.slice(5) - 1, e = i < 0 ? s.at : s.seq[i], para = i === 0 ? [s.seq[1][0] - s.fora[0], s.seq[1][1] - s.fora[1]] : s.t; let y = Y0 + 1.6; if (i === 0) y = Math.max(Sp.footAt(b.x + e[0] / TL, b.y + e[1] / TL) + 1.6, Y0 + 0.6);
-            cam.position.set(X0 + e[0], y, Z0 + e[1]); cam.lookAt(X0 + para[0], Y0 + (i === 0 ? 1.4 : Math.min(1.5, Math.max(0.7, s.h * 0.7))), Z0 + para[1]); cam.fov = i < 0 ? 66 : 62; }
+          if (k !== 'vista') { const i = k === 'perto' ? -1 : +k.slice(5) - 1, e = i < 0 ? s.at : s.seq[i], para = i === 0 || i === 1 ? [s.seq[1][0] - s.fora[0] * 3, s.seq[1][1] - s.fora[1] * 3] : s.t; let y = Y0 + 1.6; if (i === 0) y = Math.max(Sp.footAt(b.x + e[0] / TL, b.y + e[1] / TL) + 1.6, Y0 + 0.6);
+            cam.position.set(X0 + e[0], y, Z0 + e[1]); cam.lookAt(X0 + para[0], Y0 + (i === 0 || i === 1 ? 1.4 : Math.min(1.5, Math.max(0.7, s.h * 0.7))), Z0 + para[1]); cam.fov = i < 0 ? 66 : 62; }
           cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); const scene = G.Realm.scene(); if (!(G.Post3D && G.Post3D.render && G.Post3D.render(scene, cam))) G.Realm.renderer().render(scene, cam);
         }, cam);
         const f = path.join(OUT, `${TIPO}-${c.civ}-${hour}h-${cam}-${TAG}.png`); await page.screenshot({ path: f, timeout: 900000 }); fotos++; console.log(`foto ${f}`);
