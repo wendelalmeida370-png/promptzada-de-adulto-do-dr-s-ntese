@@ -558,7 +558,7 @@ def candelabro(P):
 def mistura(a, b, k): A, B = hexa(a), hexa(b); return '#%02x%02x%02x' % tuple(int(np.clip(x + (y - x) * k, 0, 1) * 255 + .5) for x, y in zip(A, B))
 
 
-def pincelada(F, P, cor, nervo=(), vario=.10): lasca(F, P, .0005, .006, cor, 0., 'folha', nervo, .25, tom=vario, fresta=.0035, sombra=.20, luz=.26)
+def pincelada(F, P, cor, nervo=(), vario=.10, luz=.26): lasca(F, P, .0005, .006, cor, 0., 'folha', nervo, .25, tom=vario, fresta=.0035, sombra=.20, luz=luz)
 
 
 def copa(F, x, y, a, b, r, n, L, larg, cores, longe=.0, sobe=.5, fora=1.):
@@ -603,7 +603,7 @@ def jardim(P):
     for q in range(120):  # (flowers against the thicket: poppies, white daisies, violet)
         x = r.uniform(0, W); y = r.uniform(.70, 1.12); c, m, k_, R = [('#c0503a', '#2c1c18', 5, .034), ('#efe6cf', '#d6a43c', 9, .028), ('#8a6796', '#e8c878', 5, .024), ('#e0b050', '#7a4a20', 7, .026)][r.integers(4)]; e = mo.bez((x + r.uniform(-.05, .05), y - .22), (x, y - .15), (x, y - .06), (x, y), 10); pincelada(F, mo_fita(e, .006), V[3]); florida(F, x, y, R, c, m, k_, r.uniform(0, 1))
     # (the parapet of marble: a foot, panels of pierced lattice by turns with plain ones, a coping)
-    M_, S1, S2 = '#e4dbc8', '#b9ad98', '#8d8371'; ret = lambda x0, y0, x1, y1, c, v=.02: [pincelada(F, mo.curva([(a, y0), (b, y0), (b, y1), (a, y1)], 1, True), c, vario=v) for a, b in ([(x0, x1)] if x1 - x0 < W * .9 else [(-.05, W * .51), (W * .49, W)])]   # (a course all round goes in two lengths: one longer than the wall would cover its own seam)
+    M_, S1, S2 = '#e4dbc8', '#b9ad98', '#8d8371'; ret = lambda x0, y0, x1, y1, c, v=.02: [pincelada(F, mo.curva([(a, y0), (b, y0), (b, y1), (a, y1)], 1, True), c, vario=v if x1 - x0 < W * .9 else 0, luz=.26 if x1 - x0 < W * .9 else .02) for a, b in ([(x0, x1)] if x1 - x0 < W * .9 else [(-.05, W * .51), (W * .49, W)])]   # (a course all round goes in two lengths: one longer than the wall would cover its own seam)
     ret(-.01, .36, W + .01, .74, '#d2c7b2')
     for i in range(6):
         x0 = i * 1. + .06; x1 = x0 + .88; ret(x0, .43, x1, .67, S1); ret(x0 + .012, .43, x1, .658, '#4e6350' if i % 2 == 0 else '#dcd2be')
