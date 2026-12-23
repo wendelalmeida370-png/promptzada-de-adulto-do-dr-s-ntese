@@ -28,7 +28,7 @@ De `god-of-the-ant-farm/`, pela fila:
     VAGAS=4 bash qa/navegador.sh node planos/prova-viva/prova.js SAIDA        (ONLY=p1,p3 para uma parte)
     W=412 H=870 VAGAS=4 bash qa/navegador.sh node planos/prova-viva/foto.js SAIDA '[{"n":"a","t":2,"raio":0.55},{"n":"b","t":1,"tira":6,"de":0.5}]'
 
-p1 os cinco níveis no celular; p2 os momentos e o vento; p3 o navio em dois minutos de temporal e a altura em JavaScript contra a da placa (também com meia precisão); p4 os clarões por segundo; p5 o contexto perdido e o retrato; p6 a página andando sozinha, com o toque. Na página, `?nivel=0..4` abre num nível, `?momento=torre`, `?semgl` mostra o retrato, `?meio` obriga a meia precisão, `?prova` deixa a cena parada para o `window.VIVA`.
+p1 os cinco níveis no celular; p2 os momentos e o vento; p3 o navio em dois minutos de temporal e a altura em JavaScript contra a da placa (também com meia precisão); p4 os clarões por segundo; p5 o contexto perdido e o retrato; p6 a página andando sozinha, a barra em quatro telas; p7 a página que se mede (sobe, desce, não volta). Na página, `?nivel=0..4` abre num nível, `?momento=torre`, `?semgl` mostra o retrato, `?meio` obriga a meia precisão, `?prova` deixa a cena parada para o `window.VIVA`.
 
 ## Quanto custa
 

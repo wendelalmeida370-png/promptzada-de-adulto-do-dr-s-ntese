@@ -34,7 +34,7 @@
       this.nivel = k; const f = [() => c.quantos(n), () => { this.ceu.periodo = n.periodo; this.ceu.tamEsp(n.esp); }, () => c.malha(n), () => { if (a.N !== n.N || a.C !== n.C) { this.mar = new X.Mar(this.r, n.N, n.C, this.ondas, this.mar); this.semMar = true; } c.usa(n); }, () => this.mede(), () => { this.mudando = false; this.espera = this.relogio + 1.5; }]; if (ja) { for (const g of f) g(); } else this.fila.push(...f);
     }
     julga(ms) { // the page measures itself: down at once, up only after a calm while
-      if (this.preso || this.mudando || !(ms < 5000)) return; this.relogio += ms / 1000; this.media = this.media ? this.media * .94 + ms * .06 : ms; if (this.relogio < (this.espera || 1)) { this.lento = 0; return; }
+      if (!(ms < 5000)) return; this.media = this.media ? this.media * .94 + ms * .06 : ms; if (this.preso || this.mudando) return; this.relogio += ms / 1000; if (this.relogio < (this.espera || 1)) { this.lento = 0; return; }
       const lim = this.celular ? 36 : 21; this.lento = ms > 40 ? this.lento + 1 : Math.max(0, this.lento - .2); if (this.nivel > 0 && (this.lento >= 3 || this.media > lim)) { this.ruins[this.nivel] = 1; this.calmo = 0; this.lento = 0; this.media = 0; this.sobe(this.nivel - 1); return; }
       const folga = this.gpu ? this.gpu < (this.celular ? 13 : 7) : this.media < (this.celular ? 21 : 17.6); this.calmo = folga ? this.calmo + ms / 1000 : 0; if (this.calmo > 6 && this.nivel < 4 && !this.ruins[this.nivel + 1]) { this.calmo = 0; this.media = 0; this.sobe(this.nivel + 1); }
     }

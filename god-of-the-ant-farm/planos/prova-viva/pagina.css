@@ -23,8 +23,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brasa); out
 #momentos button { flex: 1 1 auto; padding: 0 8px; border-bottom: 2px solid transparent; white-space: nowrap; opacity: .72; }
 #momentos button[aria-pressed=true] { opacity: 1; border-color: var(--brasa); }
 #vento { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 48px; padding-left: 8px; }
-#vento .valor { min-width: 6.4em; font-size: 14px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-#vento input { flex: 1; min-width: 60px; height: 44px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; }
+#vento .valor { width: 5.6em; flex: none; font-size: 14px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+#vento input { flex: 1 1 0; width: 0; min-width: 60px; height: 44px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; }
 #vento input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: rgba(236, 231, 218, .45); }
 #vento input::-moz-range-track { height: 3px; border-radius: 2px; background: rgba(236, 231, 218, .45); }
 #vento input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10.5px; border-radius: 50%; background: var(--papel); }
@@ -32,8 +32,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brasa); out
 #raio { padding: 0 18px; border: 1px solid var(--risco); border-radius: 22px; }
 #raio:active { background: var(--papel); color: #11181b; }
 #raio:disabled { opacity: .35; cursor: default; }
-.chave { display: flex; align-items: center; gap: 9px; padding: 0 12px 0 8px; }
-.chave i { width: 36px; height: 20px; border-radius: 10px; background: rgba(236, 231, 218, .25); position: relative; transition: background .2s; }
+.chave { white-space: nowrap; display: flex; align-items: center; gap: 9px; padding: 0 12px 0 8px; }
+.chave i { flex: none; width: 36px; height: 20px; border-radius: 10px; background: rgba(236, 231, 218, .25); position: relative; transition: background .2s; }
 .chave i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--papel); transition: transform .2s; }
 .chave[aria-checked=true] i { background: #b9793a; }
 .chave[aria-checked=true] i::after { transform: translateX(16px); }
@@ -42,5 +42,5 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brasa); out
 #ficha dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
 #ficha dt { opacity: .7; } #ficha dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 #ficha p { margin: 10px 0 0; }
-@media (max-height: 480px) { #cartao { padding-bottom: calc(20px + env(safe-area-inset-bottom)); gap: 8px; } #barra { display: flex; width: auto; max-width: calc(100vw - 20px); gap: 6px; } #vento { min-width: 230px; } }
+@media (max-height: 480px) { #cartao { padding-bottom: calc(20px + env(safe-area-inset-bottom)); gap: 8px; } #barra { display: flex; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)); padding: 4px 8px; font-size: 14px; } #barra .linha { gap: 2px; } #vento { width: 215px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
