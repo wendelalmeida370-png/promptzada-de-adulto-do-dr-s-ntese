@@ -16,11 +16,17 @@ def corpos():
     return _C
 
 
+class Saia:
+    """The skirt of some frames, with the numbers of what is soft beside it (Passo.MOLES)."""
+    def __init__(s, v, m): s.v, s.m = v, m
+    def __getitem__(s, i): return s.v[i], dict(zip(corpos()['moles'], s.m[i]))
+
+
 def poses(lista):
     """[(who, [metres of the way…], {nu, passadas})] -> for each, (the parts (n, parts, 7), the skirt (n, rings, sectors, 3))."""
     c = corpos(); f = tempfile.NamedTemporaryFile(suffix='.f32', delete=False).name
     _no('poses', f, entra=json.dumps([dict(nome=q, s=list(map(float, s)), **(k or {})) for q, s, k in lista])); d = np.fromfile(f, np.float32).reshape(-1, c['tam']).astype(float); os.unlink(f); o, r = 0, []
-    for q, s, k in lista: x = d[o:o + len(s)]; o += len(s); n = len(c['partes']) * 7; r.append((x[:, :n].reshape(len(s), -1, 7), x[:, n:].reshape(len(s), c['aneis'], c['setores'], 3)))
+    for q, s, k in lista: x = d[o:o + len(s)]; o += len(s); n = len(c['partes']) * 7; m = n + c['aneis'] * c['setores'] * 3; r.append((x[:, :n].reshape(len(s), -1, 7), Saia(x[:, n:m].reshape(len(s), c['aneis'], c['setores'], 3), x[:, m:])))
     return r
 
 
