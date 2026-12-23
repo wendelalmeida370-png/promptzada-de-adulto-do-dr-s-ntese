@@ -606,7 +606,7 @@ float m3scale(float p) {
     g.ao = () => lo; // (its walls darken toward the ground)
     // (and the grime of its years where nobody cares for the walls, a little darker: G.Atmos.wear)
     const worn = b.built ? wornBy(b) : null; const hvw = [-1, -1];
-    const P = palOf(b); const hurt = b.maxHp ? G.clamp(b.hp / b.maxHp, 0, 1) : 1; const soot = (hurt < 0.6 ? 0.55 + hurt * 0.75 : 1) * (worn ? 1 - worn.grime * 0.12 : 1);
+    const P = palOf(b); const hurt = inteiro(b); const soot = B3.fuligem(b) * (worn ? 1 - worn.grime * 0.12 : 1);
     const c = cc => (soot < 1 ? (typeof cc === 'function' ? (X, Y, Z, a, b2, d2) => dim(cc(X, Y, Z, a, b2, d2), soot) : dim(cc, soot)) : cc);
     const K = {
       g, b, P, L, x0, z0, w, d, y0, lo, hi, st: styleOf(b), cx: x0 + w / 2, cz: z0 + d / 2, c, built: b.built, prog: b.built ? 1 : G.clamp(b.progress || 0, 0, 1), hurt,
@@ -1002,6 +1002,10 @@ float m3scale(float p) {
   // G.Atmos.wear (D-165), each house a little its own by its id; a monument drawn by its form keeps the id's, as it always
   // had. Every other number is the id's)
   const hv0 = (b, k) => G.hash(b.id * 7919 + k * 104729 + 13);
+  // (how whole a building is, 0 to 1, and the soot of one badly hurt — the same factor on its plain drawing and on its people's art over it:
+  // js/fachada3d.js, D-1235)
+  const inteiro = b => (b.maxHp ? G.clamp(b.hp / b.maxHp, 0, 1) : 1);
+  B3.fuligem = b => { const h = inteiro(b); return h < 0.6 ? 0.55 + h * 0.75 : 1; };
   const wornBy = b => (G.Atmos && G.Atmos.wear && !formOf(b) ? G.Atmos.wear(b) : null);
   const hvOf = (b, k) => { if (k !== 3 && k !== 4) return hv0(b, k); const w = wornBy(b); return w ? G.clamp((k === 3 ? w.age : w.damp) * 0.75 + hv0(b, k) * 0.25, 0, 1) : hv0(b, k); };
   // (on a square lot a timber house of the north turns its ridge along the wall with its door — the door in the long side,
