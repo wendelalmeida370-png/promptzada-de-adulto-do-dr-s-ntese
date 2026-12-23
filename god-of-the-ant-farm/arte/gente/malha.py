@@ -242,7 +242,7 @@ def poe_boca(C, L, G, X):
         ti = np.where(canto, np.sign(t) * k, t * (1 - (1 - min(k, 1)) * np.abs(t) ** 3)); q, l = L.boca_em(ti, s * h), L.boca_em(ti, 0. * h * s); dy = s * (q[:, 1] - l[:, 1]); q[:, 1] = np.where(canto, l[:, 1], l[:, 1] + s * np.maximum(dy, m)); X[A[i]] = frente(C, q)
     M = G.aneis['linha', 1]; k0 = 48; tl = np.array([.5 * (t[(k0 + i) % 52] + t[(k0 - i) % 52]) for i in range(1, 26)]); tl = tl * (1 - .075 * np.abs(tl) ** 3); X[M] = frente(C, L.boca_em(tl, np.zeros(25)))
     # (and round each corner the first ring of skin goes outside them, or the net pulls it in and the corner folds over)
-    k = np.abs(t) > .87; ti = np.sign(t) * np.where(canto, 1.14, np.abs(t) + .11 * sst(.8, 1, np.abs(t))); l = L.boca_em(ti, 0. * t); q3 = L.boca_em(t, s * 1.); l3 = L.boca_em(t, 0. * t); q = l.copy(); q[:, 1] += np.where(canto, 0, s * (np.maximum(s * (q3[:, 1] - l3[:, 1]), 1.7) + 1.8)); X[A[2][k]] = frente(C, q[k])
+    k = np.abs(t) > .92; ti = np.sign(t) * np.where(canto, 1.085, np.abs(t) + .045); l = L.boca_em(ti, 0. * t); q3 = L.boca_em(t, s * 1.); l3 = L.boca_em(t, 0. * t); q = l.copy(); q[:, 1] += np.where(canto, 0, s * (np.maximum(s * (q3[:, 1] - l3[:, 1]), 1.7) + .5)); X[A[2][k]] = frente(C, q[k])
     return [A[i] for i in (3, 4, 5, 6, 7)] + [A[2][k]], [M]
 
 
