@@ -217,6 +217,31 @@ vec3 gxGrade( vec3 c ) {
     rep('shadowmap_pars_fragment', `) * ( 1.0 / 9.0 );
 		#elif defined( SHADOWMAP_TYPE_VSM )`, `) * ( 1.0 / 9.0 ); }
 		#elif defined( SHADOWMAP_TYPE_VSM )`);
+    // the shade of a wide fire — a brazier of State, a long hearth: the light's shadow.radius is 4 and a hundred times the fire's own radius in
+    // metres (fx3d.js). A fire is a body: the shade it throws is crisp at the foot of what stands in its way and melts as it falls farther off —
+    // the first thing in the way is looked for in a cone, the edge gathered from one as wide as the fire is seen from there, each sample held to
+    // the depth the receiving face itself has in that direction —, and it is never whole far off: the fire looks round what hides it, and the
+    // walls throw its light back. A column of the hall drew a sheer line down the wall behind the throne (L-2598)
+    rep('shadowmap_pars_fragment', 'float getPointShadow( sampler2D shadowMap,', `float gxLargo( sampler2D sm, float tx, float r, vec3 v, float len, float near, float far, float bias ) {
+		float R = ( r - 4.0 ) * 0.01; vec3 bd = v / len; vec3 T = normalize( abs( bd.y ) < 0.9 ? vec3( - bd.z, 0.0, bd.x ) : vec3( 0.0, bd.z, - bd.y ) ), B = cross( bd, T );
+		vec3 n = cross( dFdx( v ), dFdy( v ) ); float nl = length( n ); n = nl > 1e-12 ? n / nl : - bd; float h = dot( v, n ); if ( h < 0.0 ) { n = - n; h = - h; }
+		float an = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ); mat2 rot = mat2( cos( an ), sin( an ), - sin( an ), cos( an ) );
+		float a0 = clamp( R * ( 1.8 - 1.0 / len ), 0.02, 0.14 ), zb = 0.0, nb = 0.0;
+		for ( int i = 0; i < 10; i ++ ) { vec2 o = rot * GXB[ i ] * a0; vec3 w = bd + T * o.x + B * o.y; float d = near + unpackRGBAToDepth( texture2D( sm, cubeToUV( w, tx ) ) ) * ( far - near ), c = dot( normalize( w ), n );
+			if ( c > 0.02 && d < h / c + bias * ( far - near ) - 0.03 ) { zb += d; nb += 1.0; } }
+		if ( nb < 0.5 ) return 1.0;
+		float db = zb / nb, pen = clamp( R * ( 1.0 / db - 1.0 / len ), 0.006, 0.12 ), s = 0.0;
+		for ( int i = 0; i < 16; i ++ ) { vec2 o = rot * GXP[ i ] * pen; vec3 w = bd + T * o.x + B * o.y; float d = near + unpackRGBAToDepth( texture2D( sm, cubeToUV( w, tx ) ) ) * ( far - near ), c = dot( normalize( w ), n );
+			s += c > 0.02 ? step( h / c + bias * ( far - near ) - 0.03, d ) : 1.0; }
+		return mix( 1.0, s * ( 1.0 / 16.0 ), 0.3 + 0.7 * exp( - max( len - db, 0.0 ) * 0.35 ) );
+	}
+	float getPointShadow( sampler2D shadowMap,`);
+    rep('shadowmap_pars_fragment', 'vec2 offset = vec2( - 1, 1 ) * shadowRadius * texelSize.y;', 'if ( shadowRadius > 4.0 ) shadow = gxLargo( shadowMap, texelSize.y, shadowRadius, lightToPosition, lightToPositionLength, shadowCameraNear, shadowCameraFar, shadowBias ); else {\n\t\t\t\tvec2 offset = vec2( - 1, 1 ) * shadowRadius * texelSize.y;');
+    rep('shadowmap_pars_fragment', `) * ( 1.0 / 9.0 );
+			#else
+				shadow = texture2DCompare( shadowMap, cubeToUV( bd3D, texelSize.y ), dp );`, `) * ( 1.0 / 9.0 ); }
+			#else
+				shadow = texture2DCompare( shadowMap, cubeToUV( bd3D, texelSize.y ), dp );`);
     // the light of the flames and the lit doorways round the body (FX3D paints it into gxLM each frame: its colour, and in
     // gxLM2 where it comes from): every lit material adds it to the light of the sky, as a light of its own — turned to it,
     // falling off with the distance — a pool of warm light round a campfire, the street before a door, the face by a torch
@@ -267,8 +292,9 @@ gxSK *= mix( vec3( 1.0 ), clamp( gxV.r * gxV.r * gxVolK.w + gxV.b * gxV.b, 0.05,
 gxKS *= gxVolK.y > 0.5 ? 1.0 : gxOut;
 IncidentLight directLight;`);
     // (in a noble hall — the define NOBRE of its material, js/nobre3d.js — a flame is as wide as its basin, not a point: a column two feet
-    // from a brazier is lit, not burnt white)
-    rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g );\n\t\t#ifdef NOBRE\n\t\t{ vec3 nbL = pointLight.position - geometryPosition; float nbD = dot( nbL, nbL ); directLight.color *= nbD / ( nbD + 0.8 ); }\n\t\t#endif');
+    // from a brazier is lit, not burnt white —, and the light it throws has a shoulder: twice as near is brighter, never past what the eye
+    // still reads as marble — L-2598)
+    rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g );\n\t\t#ifdef NOBRE\n\t\t{ vec3 nbL = pointLight.position - geometryPosition; float nbD = dot( nbL, nbL ); directLight.color *= nbD / ( nbD + 0.8 ); float nbM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + nbM * nbM * 0.3 ); }\n\t\t#endif');
     rep('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= gxKS;');
     rep('lights_fragment_begin', 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );', 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal ) * gxSK;');
     // (a lightning flash: the whole sky lights up for an instant — what is under the canopy less)
@@ -451,8 +477,9 @@ ${GXAIR}`;
   function cloudTex() {
     const S = 128; const cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'); c.clearRect(0, 0, S, S);
     for (let k = 0; k < 26; k++) { const a = G.hash(k * 3 + 1) * TAU, r = Math.sqrt(G.hash(k * 5 + 2)) * 38, x = 64 + Math.cos(a) * r * 1.2, y = 70 + Math.sin(a) * r * 0.75 - Math.max(0, -Math.sin(a)) * r * 0.25, rr = 18 + G.hash(k * 7 + 3) * 22;
-      const g = c.createRadialGradient(x, y, 0, x, y, rr); const v = 200 + Math.round(G.hash(k * 11) * 55); g.addColorStop(0, `rgba(${v},${v},${v},0.5)`); g.addColorStop(0.6, `rgba(${v},${v},${v},0.22)`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill(); }
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+      // (each lump drawn again a width to either side: the picture goes round — a card takes it from any column on, L-2599)
+      for (const w of [-S, 0, S]) { const g = c.createRadialGradient(x + w, y, 0, x + w, y, rr); const v = 200 + Math.round(G.hash(k * 11) * 55); g.addColorStop(0, `rgba(${v},${v},${v},0.5)`); g.addColorStop(0.6, `rgba(${v},${v},${v},0.22)`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x + w, y, rr, 0, TAU); c.fill(); } }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t;
   }
   function makeClouds() {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0]), 3));
@@ -463,7 +490,7 @@ ${GXAIR}`;
           vU = position.xy + 0.5; vK = aK; vD = normalize(w - cameraPosition); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }`,
       fragmentShader: `uniform sampler2D tMap; uniform vec3 uLit; uniform vec3 uSh; uniform vec4 gxFlash; varying vec2 vU; varying vec4 vK; varying vec3 vD;
         ${GXHAZE}
-        void main() { vec4 t = texture2D(tMap, vec2(fract(vU.x + vK.w), vU.y)); float a = t.a * vK.x; if (a < 0.004) discard;
+        void main() { vec4 t = texture2D(tMap, vec2(vU.x + vK.w, vU.y)); vec2 e = abs(vU * 2.0 - 1.0); float a = t.a * vK.x * (1.0 - smoothstep(0.35, 1.0, e.x)) * (1.0 - smoothstep(0.55, 1.0, e.y)); if (a < 0.004) discard;
           // (lit on top and toward the key light, dark at the base — darker as the cloud is heavier with rain; the far ones in the haze)
           float up = smoothstep(0.1, 0.85, vU.y); vec3 c = mix(uSh * (1.0 - vK.y * 0.55), uLit, up * (0.55 + 0.45 * t.r)) + gxFlash.rgb * 2.2 * vK.y;
           c = mix(c, gxHaze(normalize(vec3(vD.x, max(vD.y, 0.0) * 0.25, vD.z))), clamp(1.0 - vK.z, 0.0, 0.85));
@@ -476,10 +503,12 @@ ${GXAIR}`;
     // the curtains of rain: an open cylinder of streaks under each cloud, rolling down
     const cg = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true); cg.translate(0, 0.5, 0);
     const cm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, uniforms: { uT: U.time, uCol: { value: new THREE.Color() }, uA: { value: 0 }, gxGr: GX.gxGr, gxTn: GX.gxTn },
-      vertexShader: 'varying vec2 vU; varying float vY; void main() { vU = uv; vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform float uT; uniform vec3 uCol; uniform float uA; varying vec2 vU; varying float vY;
-        void main() { float st = fract(sin(floor(vU.x * 90.0) * 12.9898) * 43758.5453); float fall = fract(vU.y * 3.0 + uT * (0.9 + st * 0.6) + st);
-          float a = uA * (0.55 + 0.45 * smoothstep(0.2, 0.9, fall)) * smoothstep(0.0, 0.25, vY) * (1.0 - smoothstep(0.7, 1.0, vY)) * (0.6 + 0.4 * st);
+      vertexShader: 'varying vec2 vU; varying float vY; varying float vR; void main() { vU = uv; vY = position.y; vec4 w = modelMatrix * vec4(position, 1.0); vR = abs(dot(normalize(position.xz), normalize(w.xz - cameraPosition.xz))); gl_Position = projectionMatrix * viewMatrix * w; }',
+      // (each streak falls at its own pace and melts into the next; none at the cylinder's edge, where the two walls would draw a line: L-2599)
+      fragmentShader: `uniform float uT; uniform vec3 uCol; uniform float uA; varying vec2 vU; varying float vY; varying float vR;
+        float fio(float i) { float st = fract(sin(mod(i, 90.0) * 12.9898) * 43758.5453); float fall = fract(vU.y * 3.0 + uT * (0.9 + st * 0.6) + st); return (0.55 + 0.45 * smoothstep(0.2, 0.75, fall) * (1.0 - smoothstep(0.8, 1.0, fall))) * (0.6 + 0.4 * st); }
+        void main() { float x = vU.x * 90.0, i = floor(x), f = smoothstep(0.0, 1.0, x - i);
+          float a = uA * mix(fio(i), fio(i + 1.0), f) * smoothstep(0.0, 0.25, vY) * (1.0 - smoothstep(0.55, 1.0, vY)) * smoothstep(0.0, 0.6, vR);
           gl_FragColor = vec4(uCol * a, a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
