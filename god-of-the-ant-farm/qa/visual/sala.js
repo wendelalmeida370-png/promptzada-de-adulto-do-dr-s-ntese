@@ -1,7 +1,7 @@
 // sala: as salas nobres (js/sala3d.js — o kit K e a vida de um interior aberto) provadas em Node, sem placa: as receitas de um povo sobre o
 // salão de palácios de verdade, nos quatro lados em que um palácio olha a rua, com um pacote de prova feito aqui (as faixas, os ladrilhos, os
 // murais e os modelos com os nomes e as medidas de js/nobre-<povo>.js, em caixas) — e, se o pacote do povo existe, com ele.
-//   node qa/visual/sala.js            (< 1 min)      env: ONLY=v1,v4  WORLD=mega  ID=29159  POVO=grego  PACOTE=PASTA (um pacote fora de js/)
+//   node qa/visual/sala.js            (< 1 min)      env: ONLY=v1,v4  WORLD=mega (ou um PALCO.json)  ID=29159  POVO=grego  PACOTE=PASTA (um pacote fora de js/)
 //   v1 nada dentro de uma abertura; v2 nada da casca à vista (os cantos, as emendas, o encontro com o teto e o chão); v3 a figura na sua
 //   medida (±15 %, sem esticar); v4 nada além das folgas da lei 1 onde um corpo anda; v5 os triângulos, as chamadas e a fatia no orçamento;
 //   v6 a vida: a troca num quadro só, as peças que a receita desenha fora da mobília, tudo devolvido; v7 a sala sem receita como antes; a
@@ -11,7 +11,7 @@
 //   espessura da parede, é da pedra da sala — os lados, a verga, o peitoril, a soleira —, nunca o reboco da casca (L-2637)
 const fs = require('fs'), path = require('path'); process.chdir(path.join(__dirname, '..', '..'));
 const T = require('./tres-node.js'); const { G, M, THREE } = T.load({ extra: [] }); const Sa = G.Sala3D, N = G.Nobre3D, Sp = G.Space;
-const POVO = process.env.POVO || 'grego', WORLD = process.env.WORLD || 'mega', ID = +(process.env.ID || (POVO === "egipcio" ? 10609 : 29159)); const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null; const quer = k => !ONLY || ONLY.has(k);
+const POVO = process.env.POVO || 'grego', WORLD = process.env.WORLD || (POVO === 'romano' ? 'vitrine' : 'mega'), ID = +(process.env.ID || (WORLD === 'vitrine' ? 2126 : POVO === "egipcio" ? 10609 : 29159)); const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null; const quer = k => !ONLY || ONLY.has(k);
 const fails = [], ok = (k, c, t) => { console.log(`${c ? '  ok   ' : '  FALHA'} ${k} ${t}`); if (!c) fails.push(`${k} ${t}`); };
 
 // ------------------------------ the pack ------------------------------
@@ -36,7 +36,7 @@ const MATS = new Map(); N.mat = (p, s, o) => { const k = s + JSON.stringify(o); 
 const MOD = Object.assign({}, G.modErr);
 
 // ------------------------------ the rooms ------------------------------
-M.pronto(WORLD); const S0 = G.S, b = S0.buildings.get(ID); if (!b || Sa.povoDe(b) !== POVO) { console.log(`FALHOU | sala | o prédio ${ID} do mundo ${WORLD} não é do povo ${POVO}`); process.exit(1); }
+if (/\.json$/.test(WORLD)) M.abrir(JSON.parse(require('fs').readFileSync(WORLD, 'utf8'))); else M.pronto(WORLD); const S0 = G.S, b = S0.buildings.get(ID); if (!b || Sa.povoDe(b) !== POVO) { console.log(`FALHOU | sala | o prédio ${ID} do mundo ${WORLD} não é do povo ${POVO}`); process.exit(1); }
 const vira = (q, lado) => { if (q.ip.s === lado) return true; G.inSim++; try { const r = G.Interiors.renovate(q, { side: lado }); if (!r.ok) console.log(`  (${q.type}#${q.id}: a frente não vai para ${lado} — ${r.why})`); return r.ok; } finally { G.inSim--; } };
 // (this palace turned to every side its lot lets it; a side it cannot look to, another people's palace that does — the same hall, the recipe on it)
 const salas = [], casas = [b, ...[...S0.buildings.values()].filter(q => q.built && q !== b && /^(palacio|grande_palacio)$/.test(q.type) && Sp.planNow(q).levels[0].h > 6)];
@@ -72,7 +72,7 @@ if (quer('v3')) for (const { nome, S, ob } of salas) { let area = 0, fora = 0, p
     const u1 = U[1][0] - U[0][0], v1 = U[1][1] - U[0][1], u2 = U[2][0] - U[0][0], v2 = U[2][1] - U[0][1], d = u1 * v2 - u2 * v1; if (Math.abs(d) < 1e-9) return; const du = a.map((q, k) => (q * v2 - c[k] * v1) / d), dv = a.map((q, k) => (c[k] * u1 - q * u2) / d); const eu = Math.hypot(...du) / mu, ev = Math.hypot(...dv) / mv;
     // (an edge turned back to the wall — a hand wide at most — shows its picture's last line drawn out: of one colour, never a figure)
     const lu = Math.max(...U.map(q => q[0])) - Math.min(...U.map(q => q[0])), lv = (Math.max(...U.map(q => q[1])) - Math.min(...U.map(q => q[1]))) * mv; if ((lu * mu < 0.012 || lv < 0.012) && Math.min(eu, ev, 1e9) >= 0 && Math.min(Math.hypot(...a), Math.hypot(...c), Math.hypot(...a.map((q, k) => q - c[k]))) < 0.2) return;
-    area += A; const med = t && !/^caixao(-\d+)?$/.test(nm) ? Math.max(eu, 1 / eu, ev, 1 / ev) : Math.max(eu / ev, ev / eu); if (med > 1.15) { fora += A; pior[nm] = Math.max(pior[nm] || 0, med); } });
+    area += A; const med = t && !/^caixao/.test(nm) ? Math.max(eu, 1 / eu, ev, 1 / ev) : Math.max(eu / ev, ev / eu); if (med > 1.15) { fora += A; pior[nm] = Math.max(pior[nm] || 0, med); } });
   ok('v3', fora < area * 0.02, `${nome}: ${(100 - fora / area * 100).toFixed(1)} % de ${area.toFixed(0)} m² na medida da figura${Object.keys(pior).length ? ` (fora: ${Object.entries(pior).map(q => `${q[0]} ×${q[1].toFixed(2)}`).join(', ')})` : ''}`); }
 
 if (quer('v4')) for (const { nome, S, ob } of salas) { let n = 0, onde = ''; const E = estrado(S); const livre = (x, y, z, q) => { if (y > 2.6 || y < 0.034 || pecaDe(S, x, z, 0.13)) return; const F = Math.min(S.W / 2 - Math.abs(x), S.D / 2 - Math.abs(z)); const faixa = z < (E ? E.z + E.d / 2 : -S.D / 2 + 0.6) && Math.abs(x) < 2.4; if (F > (faixa ? 0.6 : 0.125)) { n++; onde = `${q} em (${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)})`; } };
@@ -120,7 +120,7 @@ if (quer('v9')) { const p = Sp.planNow(b), out = G.Build3D.interior(p, b, { part
       ok('v9', l(v[0]).nobre && !casa(v[0]).vale && casa(v[0]).folhas.every(g => !g.visible) && !l(v[1]).nobre && !casa(v[1]).vale, 'a folha que a sala pede fica no lugar da do prédio; a porta que ela quer de tábuas volta a ser de tábuas'); void s0; Sa.drop(o); for (let q = 0; Sa.due(o) && q < 4000 && !(o.salaN && o.salaN.inteira); q++) Sa.make(o); Sa.entra(o); T.length = 0; T.push(...o.folhas.portas); } }
   // (each leaf's box in the frame of its opening: along it from the hinge's jamb, up, out of the wall)
   const mede = (q, gz) => { const f = q.l.f, c = Math.cos(f.yaw), t = Math.sin(f.yaw); grp.updateMatrixWorld(true); gz.updateMatrixWorld(true); const B = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], v = new THREE.Vector3(); for (const m of gz.children) { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); const x = v.x - f.at[0], z = v.z - f.at[2]; [x * c - z * t, v.y - f.at[1], x * t + z * c].forEach((w, k) => { B[k] = Math.min(B[k], w); B[k + 3] = Math.max(B[k + 3], w); }); } } return B; };
-  let ruim = []; for (const q of T) { const f = q.l.f, L = q.folhas.map(gz => mede(q, gz)), x0 = Math.min(...L.map(B => B[0])), x1 = Math.max(...L.map(B => B[3])), y0 = Math.min(...L.map(B => B[1])), y1 = Math.max(...L.map(B => B[4])); const meio = L.length > 1 ? Math.abs(L[1][0] - L[0][3]) : 0; if (Math.abs(x0 - 0.015) > 0.004 || Math.abs(x1 - f.w + 0.015) > 0.004 || Math.abs(y0 - 0.01) > 0.004 || Math.abs(y1 - f.h + 0.01) > 0.004 || meio > 0.02 || (f.w > Sa.LARGA) !== (L.length > 1)) ruim.push(`#${f.id} ${f.w.toFixed(2)}×${f.h.toFixed(2)}: ${L.length} folhas, ${x0.toFixed(3)}..${x1.toFixed(3)} × ${y0.toFixed(3)}..${y1.toFixed(3)}, meio ${meio.toFixed(3)}`); }
+  let ruim = []; for (const q of T) { const f = q.l.f, L = q.folhas.map(gz => mede(q, gz)), x0 = Math.min(...L.map(B => B[0])), x1 = Math.max(...L.map(B => B[3])), y0 = Math.min(...L.map(B => B[1])), y1 = Math.max(...L.map(B => B[4])); const meio = L.length > 1 ? Math.abs(L[1][0] - L[0][3]) : 0; if (Math.abs(x0 - Sa.FOLGA) > 0.003 || Math.abs(x1 - f.w + Sa.FOLGA) > 0.003 || Math.abs(y0 - Sa.FOLGA) > 0.003 || Math.abs(y1 - f.h + Sa.FOLGA) > 0.003 || meio > 0.02 || (f.w > Sa.LARGA) !== (L.length > 1)) ruim.push(`#${f.id} ${f.w.toFixed(2)}×${f.h.toFixed(2)}: ${L.length} folhas, ${x0.toFixed(3)}..${x1.toFixed(3)} × ${y0.toFixed(3)}..${y1.toFixed(3)}, meio ${meio.toFixed(3)}`); }
   ok('v9', !ruim.length, `fechadas, cada uma enche o seu vão, e as duas da porta grande se encontram no meio${ruim.length ? ' — ' + ruim.join('; ') : ''}`);
   // (open: every free end on the side the planks' leaf opens to, and out of the way)
   o.lod = 1; ruim = []; for (const q of T) q.l.cur = q.l.f.swing * 1.45; Sa.step(o, 0.016); for (const q of T) { const f = q.l.f; const s0 = -Math.sin(f.swing * 1.45); q.folhas.forEach((gz, k) => { const B = mede(q, gz), longe = s0 > 0 ? B[5] : -B[2]; const fora = k ? B[0] < f.w * 0.75 : B[3] > f.w * 0.25 + 0.05; if (longe < (f.w / q.folhas.length) * 0.9 || fora) ruim.push(`#${f.id} folha ${k}: vai a ${longe.toFixed(2)} de ${(f.w / q.folhas.length).toFixed(2)}, vão ${B[0].toFixed(2)}..${B[3].toFixed(2)}`); }); }

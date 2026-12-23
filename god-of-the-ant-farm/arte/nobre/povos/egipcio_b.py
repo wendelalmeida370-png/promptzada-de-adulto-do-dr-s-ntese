@@ -14,7 +14,8 @@ import grego as gr                                      # (the mould: assado, gu
 from cores import EGIPCIO as COR
 from scipy import ndimage as nd
 from forma import Peca, TAU, le_img, mat, rot_x, rot_y, rot_z, v3, u, tira, corta, passo
-from grego import assado, guarda, volta, outra, E, RASC
+from grego import volta, outra, E
+A = gr.Atelie('egipcio', herois=('chacal',)); assado, guarda, RASC = A.assado, A.guarda, A.rasc
 
 FEITO = {}
 def feito(fn): FEITO[fn.__name__] = fn; return fn
@@ -600,6 +601,69 @@ def mesa(tam=1024): _moveis_('mesa', tam)
 def assentos(tam=1024): _moveis_('assentos', tam)
 
 
+# ------------------------------ the bedroom: the beds on their bulls' legs, the chest ------------------------------
+PE1, PE2, PEH = .78, 1.28, .40                            # (the footboards' panels: a bed for one, a bed for two; their height)
+ARC, ARH = (.84, .44), .335                               # (the chest's box, its height)
+
+
+def painel_pe(w, seed):
+    """A footboard: under the night the thicket of papyrus over the water, a border of blocks and gilt."""
+    F = rv.Folha(w, PEH, 900, 1, em_x=False, seed=seed, cor='#2f1a10', asp=.38); P1 = cercadura(F, .020, .020, w - .020, PEH - .020, .026, alto=.0014); F.pinta(P1, '#22386b', 1, .58); cx = w / 2; y0 = .050; ag = F.mascara(lambda c, p: mo.ret(c, p, .046, y0 - .004, w - .046, y0 + .040)); F.pinta(ag, TQ, .95, .45)
+    soma_(F, F.mascara(lambda c, p: [c.drawPath(mo.fita([(x, y0 + .008 + .012 * k + .003 * math.sin(x * 230 + k)) for x in np.linspace(.050, w - .050, 90)], [.0016] * 2), p) for k in range(3)]), GE, .0010, .002); n = max(4, int((w / 2 - .06) / .052))
+    pl = [(cx + sg * .052 * i, y0 + .028, h, r, i % 3 == 1, sg * .012 * i) for i in range(n) for sg in ((1, -1) if i else (1,)) for h, r in (((.215 - .006 * i, .036) if i % 3 != 1 else (.130, .026)),)]; moita(F, pl, P1, .0095)
+    dour(F, F.mascara(lambda c, p: [estrela(c, p, .072 + (w - .144) * (i + .5 * (j % 2)) / (int(w / .06)), PEH - .066 - .032 * j, .0095, .1) for j in range(2) for i in range(int(w / .06) + 1 - j % 2)]), .0016, .003); return mao(F, seed + 1, .18)
+
+
+def painel_arca(w, seed):
+    """A side of the chest: ivory ground, lotus open and shut in a row between two borders, the gilt line."""
+    F = rv.Folha(w, ARH, 900, 1, em_x=False, seed=seed, cor='#2f1a10', asp=.40); P1 = cercadura(F, .026, .026, w - .026, ARH - .026, .028, alto=.0014); F.pinta(P1, GE, 1, .62); n = max(3, int(round((w - .11) / .105))); p = (w - .11) / n; y0 = .056
+    pl = [(.055 + p * (i + .5), y0, .150 if i % 2 == 0 else .105, .046 if i % 2 == 0 else .030, i % 2 == 1, 0) for i in range(n)]; moita(F, pl, P1, .0105); m = F.mascara(lambda c, p_: mo.ret(c, p_, .055, y0 - .003, w - .055, y0 + .012)); soma_(F, m, VM, .0010, .003); return mao(F, seed + 1, .20)
+
+
+def _cama(tam):
+    p = {}; add = lambda n, a, l, id, g, **k: p.__setitem__(n, Peca(n, a.marca(z=0), l, modelo=n, id=id, gaiola=g, **k)); cx = lambda n, w, h, d, r, id, g=.008, faces='xXyYzZ', **k: add(n, f.caixa_alta(w, h, d, r, .004), f.caixa(w, h, d, r, faces=faces), id, g, **k)
+    P, C = f.perfil(('p', .001, 0), ('p', .029, 0), ('r', .029, .010, .4, 2), ('p', .026, .0105), ('r', .026, .0165, .5, 2), ('r', .026, .0225, .5, 2), ('r', .026, .0285, .5, 2), ('p', .029, .029), ('r', .029, .0445, .4, 2), ('p', .001, .045), h=.0010); pt = f.barro(pata_touro(), .0024, it=2); base = f.torno(P, 120).t(0, 0, .010)
+    lp = f.leve_de(pt, 285, .0036, angulo=66, peso=lambda V: np.where(V[:, 1] < .11, .45, 1.0)); bl = f.torno_leve(np.array([(.0295, 0), (.0295, .045), (.001, .045)]), 10, quina=60).t(0, 0, .010); add('perna', f.junta(base, pt), f.junta(lp, f.Malha(bl.V, bl.tri(), uv=bl.uv, N=bl.N)), 1, .009, peso=1.1)
+    cx('barra', .046, .060, 1.88, .006, 2, faces='xXyYzZ', peso=.8); cx('travessa', .40, .050, .040, .005, 2, faces='yYzZ', peso=.8)
+    a, l = almofada(.80, 1.80, .096, 460, .0085); add('lencol', a, l, 3, .016, peso=.62); a, l = almofada(.84, .40, .050, 260, .0060); add('manta', a, l, 4, .014, peso=.9)
+    for n, w, id in (('pe1', PE1, 5), ('pe2', PE2, 6)): cx(n, w, PEH, .026, .004, id, faces='xXzZ', peso=1.35); cx(n + '-topo', w + .03, .034, .044, .010, 7, peso=.7, faces='xXyYzZ')
+    # the head's rest: a foot, a stem bound with a cord, the crescent
+    ap = [u(f.RBox(v3(0, .012, 0), (.095, .010, .036), .006), 0), C_((0, .02, 0), (0, .12, 0), .024, .017, .014)] + [T_([(-.105, .180, 0), (-.070, .142, 0), (0, .126, 0), (.070, .142, 0), (.105, .180, 0)], [.012, .016, .018, .016, .012], .010, n=50, achata=((0, 0, 1), 2.1))]
+    ap = f.barro(ap, .0022, it=2); add('apoio', ap, f.leve_de(ap, 300, .0036, angulo=66), 8, .010, peso=.9)
+    # the chest: its box on four square feet, the painted sides, the hollow cornice, the arched lid with its two knobs
+    w, d = ARC; cx('caixa', w, ARH, d, .004, 9, faces='xXzZ', peso=1.2); cx('pe-arca', .050, .075, .050, .003, 7, faces='xXzZ', peso=.5); P, C = f.perfil(('p', .0, 0), ('r', .0, .014, .5, 3), ('p', .002, .015), ('c', .028, .046, .55, 5), ('p', .028, .060), h=.0016)
+    for n, L in (('corn', w + .056), ('corn2', d + .056)): a, l = (corrida(Q, Q * [0, 1] - [.03, 0], L, k) for Q, k in ((P, 150), (C, 2))); add(n, a, solto(l, 50), 10, .008, peso=1.1)
+    t_ = np.linspace(0, PI / 2, 40); arco = lambda n: np.array([(( d / 2 + .024) * math.cos(a) ** .7, .012 + .115 * math.sin(a)) for a in np.linspace(0, PI / 2 * .999, n)]); A, B = (np.concatenate([[(d / 2 + .024, 0)], arco(n)]) for n in (60, 9)); a, l = (corrida(Q, Q * [-1, 1], w + .048, k) for Q, k in ((A, 200), (B, 2))); add('tampa', a, solto(l, 50), 11, .010, peso=1.1)
+    K, C = f.perfil(('p', .001, 0), ('p', .010, 0), ('p', .009, .012), ('r', .022, .020, .5, 3), ('r', .001, .034, .5, 6), h=.0010); add('botao', f.torno(K, 90), f.torno_leve(C, 9, quina=50), 12, .006, peso=.8)
+    pecas = list(p.values()); dens = f.empacota(pecas, tam, 4); M_ = _monta_cama(p); print('  densidade %.0f; %s' % (dens, {k: sum(len(q.leve.tri()) * len(q.vezes) for q in v) for k, v in M_.items()}), flush=True); return p, f.grava(pecas, tam, ('z',), ao_longe=.2, ao_perto=.015), dens
+
+
+def _monta_cama(p):
+    o = outra; T = lambda x, y, z, r=0.0, s=(1, 1, 1): mat(rot_y(r), (x, y, z)) @ np.diag([*s, 1]); q = PI / 2; r = {}
+    for nome, w, pe, n in (('cama', .90, 'pe1', 1), ('cama-casal', 1.40, 'pe2', 2)):  # (the head at -z, by the wall; the footboard at +z)
+        X = w / 2 - .035; k = (w - .10) / .80; r[nome] = [o(p['perna'], *[T(x, 0, z) for x in (-X, X) for z in (-.86, .86)]), o(p['barra'], T(X, .383, 0), T(-X, .383, 0, PI)), o(p['travessa'], *[T(0, .383, z, a, ((w - .07) / .40, 1, 1)) for z, a in ((-.92, PI), (.92, 0))]), o(p['lencol'], T(0, .430, -.02, 0, (k, 1, 1))), o(p['manta'], T(0, .468, .56, 0, ((w - .03) / .84, 1, 1))),
+            o(p[pe], T(0, .413 + PEH / 2, .955)), o(p[pe + '-topo'], T(0, .413 + PEH + .012, .955)), o(p['apoio'], *([T(0, .462, -.72)] if n == 1 else [T(x, .462, -.72) for x in (-.32, .32)]))]
+    w, d = ARC; y = .070; r['arca'] = [o(p['pe-arca'], *[T(x, .0375, z) for x in (-w / 2 + .03, w / 2 - .03) for z in (-d / 2 + .03, d / 2 - .03)]), o(p['caixa'], T(0, y + ARH / 2, 0)), o(p['corn'], T(0, y + ARH - .010, d / 2), T(0, y + ARH - .010, -d / 2, PI)), o(p['corn2'], T(w / 2, y + ARH - .010, 0, q), T(-w / 2, y + ARH - .010, 0, -q)), o(p['tampa'], T(0, y + ARH + .050, 0)), o(p['botao'], mat(rot_x(q), (0, y + ARH - .075, d / 2 - .002)), mat(rot_x(.30 * PI), (0, y + ARH + .118, .11)))]
+    return r
+
+
+@feito
+def cama(tam=1024):
+    p, m, dens = assado('cama', lambda: _cama(tam)); T = t.Tela(m, dens); P, N, I = T.P, T.NO, T.id; X, Y, Z = P[..., 0], P[..., 1], P[..., 2]; T.poe(t.madeira(T, (1, 0, 0), '#4a2b1a', '#1c0f08', rug=.32)); T.poe(t.madeira(T, (0, 1, 0), '#4a2b1a', '#1c0f08', rug=.32), I(1, 9)); T.poe(t.madeira(T, (0, 0, 1), '#4a2b1a', '#1c0f08', rug=.32), I(2)); ou = I(1) * (Y < .0452); T.poe(t.marfim(T), I(1) * passo(.0452, .0460, Y) * passo(.079, .077, Y + .10 * np.clip(Z - .01, -.02, .05))); ou = np.maximum(ou, I(1) * passo(.3375, .3425, Y))
+    s = np.where(np.abs(N[..., 0]) > .7, Z, X); n = .030; k = np.floor(s / n + 100); dd = np.abs(s / n + 100 - k - .5) * n; bl = I(2) * (np.abs(N[..., 1]) < .4) * (np.abs(Y) < .0145) * (dd < .0125); T.poe(t.marfim(T), bl * (k % 2 == 0)); T.poe(t.tinta_terra(T, AZ, .4, .1, '#1c0f08'), bl * (k % 4 == 1)); T.poe(t.tinta_terra(T, VM, .4, .1, '#1c0f08'), bl * (k % 4 == 3)); ou = np.maximum(ou, I(2) * (np.abs(N[..., 1]) < .4) * (np.abs(np.abs(Y) - .0205) < .0022))
+    # the linen, a fringe of colour at its sides; the wool folded at the feet, striped
+    T.poe(t.pano(T, '#d8cdb2'), I(3)); T.poe(t.pano(T, '#7f2a1c'), I(4)); [T.poe(t.pano(T, c), I(4) * (np.abs(np.abs(Z) - z) < e)) for z, e, c in ((.150, .016, '#20366b'), (.118, .007, '#d3ad62'), (.060, .010, '#3a6b4a'), (.0, .020, '#d3ad62'), (.0, .010, '#20366b'))]
+    for i, w, sd in ((5, PE1, 61), (6, PE2, 64)): F = painel_pe(w, sd); co = I(i) * (np.abs(N[..., 2]) > .7); T.poe(lida(F, np.where(Z > 0, X, -X) + w / 2, Y + PEH / 2), co)
+    ou = np.maximum(ou, I(7) * (Y > -.05) * (np.abs(N[..., 1]) > -1) * ((P[..., 1] > .0) & (np.abs(X) > -1)) * (np.abs(Y) < .018)); T.poe(t.madeira(T, (1, 0, 0), '#6a3f22', '#24130a', rug=.30), I(8)); T.poe(t.marfim(T), I(8) * (Y > .112)); ou = np.maximum(ou, I(8) * (np.abs(Y - .070) < .010))
+    F = painel_arca(ARC[0], 71); co = I(9) * (np.abs(N[..., 2]) > .7); T.poe(lida(F, np.where(Z > 0, X, -X) + ARC[0] / 2, Y + ARH / 2), co); F = painel_arca(ARC[1], 74); co = I(9) * (np.abs(N[..., 0]) > .7); T.poe(lida(F, np.where(X > 0, -Z, Z) + ARC[1] / 2, Y + ARH / 2), co)
+    n = .0187; k = np.floor(X / n + 100); dd = np.abs(X / n + 100 - k - .5) * n; pe = I(10) * (Y > .0155) * (Y < .0445); T.poe(t.tinta_terra(T, GE, .55, .1, '#1c0f08'), pe)
+    for j, cor in enumerate((AZ, VD, AZ, VM)): T.poe(t.tinta_terra(T, cor, .5, .12, '#1c0f08'), pe * (k % 4 == j) * (dd < .0078) * (Y < .0425))
+    ou = np.maximum(ou, I(10) * ((Y < .0140) | (Y > .0455)))
+    # the lid: a night of stars between two gilt lines, its ends plain
+    L = ARC[0] + .048; fx = I(11) * (Y > .014) * (np.abs(N[..., 0]) < .5); T.poe(t.tinta_terra(T, '#1f3a72', .5, .12, '#1c0f08'), fx * (np.abs(X) < L / 2 - .030)); W = np.sign(Z) * (.235 - np.abs(Z)) + 0; e = .070; j = np.floor(Z / e + 50.5); cu = np.where(j % 2 == 0, 0, .5); i_ = np.floor(X / e + 50 + cu); u_ = (X / e + 50 + cu - i_ - .5) * e; v_ = (Z / e + 50.5 - j - .5) * e; a_ = np.arctan2(v_, u_); rr = np.hypot(u_, v_) / (.021 * (.52 + .48 * np.abs(np.cos(a_ * 2.5)) ** 3)); ou = np.maximum(ou, fx * (np.abs(X) < L / 2 - .045) * (rr < 1)); ou = np.maximum(ou, fx * (np.abs(np.abs(X) - L / 2 + .032) < .0045)); T.poe(t.marfim(T), I(12))
+    T.suja('#1a1009', .55, .12, np.where(ou > .5, .25, 1)); T.gasta(.35, 1.2); T.poe(t.ouro(T, rug=.30, falha=.03), ou); tex = T.fim(ao=.92); guarda('cama', {'cama': dict(t=tex)}, {k: dict(lods=f.lods(v), anc=None) for k, v in _monta_cama(p).items()})
+
+
 # ------------------------------ the stone grille of the high windows ------------------------------
 def _grade(tam):
     p = {}; rs = np.random.default_rng(2); add = lambda n, a, l, id, **k: p.__setitem__(n, Peca(n, a.marca(z=0), l, id=id, gaiola=.010, modelo=n, **k)); tosco = lambda a, x, y: .0010 * np.sin(x * 61 + 3 * np.sin(y * 23)) * np.sin(y * 47 + 2 * np.sin(x * 31))
@@ -624,24 +688,22 @@ def grade(tam=512):
 
 
 # (each set's weight in the file: its colour, its relief, its shades; and how much of the relief's finest grain goes)
-Q = dict(chacal=(dict(a=76, n=76, o=74), .62), fogos=(dict(a=62, n=62, o=62), .35), mesa=(dict(a=64, n=62, o=62), .30), assentos=(dict(a=64, n=62, o=62), .30), grade=(dict(a=58, n=56, o=56), .40), porta=(dict(a=80, n=64, o=60), .30))
+Q = dict(chacal=(dict(a=62, n=36, o=50), .62), fogos=(dict(a=60, n=44, o=58), .35), mesa=(dict(a=62, n=45, o=58), .30), assentos=(dict(a=60, n=45, o=58), .30), grade=(dict(a=58, n=56, o=56), .40), cama=(dict(a=58, n=48, o=58), .30), porta=(dict(a=78, n=46, o=56), .30))
 
 
 def pacote(grava_):
     """js/nobre-egipcio-4.js from what the draft folder has: every picture in WebP (the relief and the shades weigh a third of what they did)."""
-    from pacote import Pacote, _nor8, _u8, _uri
-    from PIL import Image
-    P = Pacote('egipcio')
+    from pacote import Pacote
+    P = Pacote('egipcio'); A.relevo = {n: q[1] for n, q in Q.items()}
     for s in FEITO:
-        d = gr.abre(s)
-        for n, x in d['tex'].items():
-            a, r, o = gr.leva(*(np.asarray(I, np.float32) for I in x['t']), Q[n][1]); q = Q[n][0]; r = r / np.maximum(np.linalg.norm(r, axis=-1, keepdims=True), 1e-6); k = P.tex(n, a, r, o, heroi=n == 'chacal', q=q); k['n'] = _uri(Image.fromarray(_nor8(r)), 'webp', q['n']); k['o'] = _uri(Image.fromarray(_u8(o)), 'webp', q['o']); print(n, k['w'], k['h'], {c: '%.0f KB' % (len(k[c]) / 1024) for c in 'ano'})
+        d = A.abre(s)
+        for n, x in d['tex'].items(): k = P.tex(n, *A.leva(n, *x['t']), heroi=n in A.herois, q=Q[n][0], leve=True); print(n, k['w'], k['h'], {c: '%.0f KB' % (len(k[c]) / 1024) for c in 'ano'})
         for n, x in d['modelos'].items(): P.modelo(n, s, x['lods'], x.get('anc'))
     P.grava(sufixo='-4', pasta=None if grava_ else RASC)
 
 
 def ver(s, vistas=None, **kw):
-    import ver as w; d = gr.abre(s); a, n, o = next(iter(d['tex'].values()))['t']
+    import ver as w; d = A.abre(s); a, n, o = next(iter(d['tex'].values()))['t']
     for k, x in d['modelos'].items(): fo = os.path.join(RASC, 'ver-%s.png' % k); V = np.asarray(x['lods'][0][0]); print(k, [len(q[3]) for q in x['lods']], V.min(0).round(3), V.max(0).round(3), '%.0f s' % w.folha(fo, x['lods'][0], a, n, o, vistas=VISTAS_.get(k, ((25, 12, 1), (90, 8, 1), (200, 14, 1))), perto=PERTO.get(k), lado=640, colunas=3, legenda=k, **kw), flush=True)
 
 

@@ -45,6 +45,9 @@ onda, espalha o incêndio e traz a nuvem. **Lindo e lógico.**
 
 ## 2. Onde entra
 
+*(23/12/2026, mais tarde: entre os palácios e a natureza entra o patch G, [`gente-e-bichos.md`](gente-e-bichos.md) — o vento daqui sopra a roupa, o
+cabelo e a crina de lá, e é feito uma vez só: D-1195.)*
+
 **Logo depois dos palácios** (a primeira onda dos interiores 3), ao lado das sete fundações que faltam (D-1304): os ateliês que esculpem
 os palácios passam à natureza, e as fundações (os postos, a porta, o assento, as fibras, as moedas) mexem em outros arquivos. **Antes do
 calendário:** as quatro estações encontram a natureza pronta para elas — cada estação só muda o vento, a chuva, a seca, o mar e as cores.
@@ -54,6 +57,11 @@ O mar, o céu e a tempestade nascem aqui; o convés do navio debaixo deles é do
 **De onde veio este plano:** de sete estudos (o vento, o céu, o mar, os rios e as cavernas, a mata, a terra, o fogo) e de duas críticas
 duras — a de um engenheiro, que somou os custos, e a de um diretor de arte, que julgou o gosto. Onde os estudos sonharam mais do que
 cabe, valeu a crítica. Nenhuma linha do jogo mudou ainda.
+
+**A prova viva** (23/12/2026): a cena do convés na tempestade, numa página que se abre no navegador — o mar que nasce do vento, o raio que
+acende o navio, o amanhecer, o som —, em [`prova-viva/`](prova-viva/README.md); está no ar em
+<https://claude.ai/artifact/MgeLVeVqCCXvGg3DVYcfvA> (só o dono a vê). Os números do canto dela, medidos no PC e no celular do dono, dizem
+o que cada qualidade aguenta: são a primeira medida numa placa de vídeo de verdade.
 
 ## 3. O que o jogo tem hoje, com nota
 
