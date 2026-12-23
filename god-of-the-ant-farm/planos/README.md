@@ -12,6 +12,7 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 | Patch | O quê |
 |---|---|
 | **antes de tudo** | **Os interiores 2.0** — o piloto da taverna, depois as outras ondas (aprovado, 23/11/2026) |
+| logo depois dos palácios | **N — A natureza sublime** (o céu, a tempestade, o vento, o mar, a praia, os rios, a mata, a terra, as cavernas, o fogo — lindos e lógicos; o pedido de 23/12/2026) |
 | antes do 23 | **O calendário** — o ano de quatro estações e a natureza viva (aprovado; três ondas) |
 | 23 | As Vidas (a memória, os laços, a aba de Relacionamentos, a voz, as animações, as missões; a memória do mundo e o livro das vidas) |
 | 24 | Os grupos e o conflito (os companheiros, as equipes, as tripulações, as tropas; o inimigo que age) |
@@ -27,6 +28,8 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 ## Os arquivos
 
 - [`roteiro.md`](roteiro.md) — o roteiro: a linha do brainstorm e a ordem de fazer.
+- [`natureza-sublime.md`](natureza-sublime.md) — a natureza sublime: o pedido do dono de 23/12/2026 e o desenho de cada parte (um vento só
+  para o mundo, o mar que nasce do vento, a tempestade, a praia, a mata, as cavernas, o fogo que o vento leva).
 - [`npcs-brainstorm.md`](npcs-brainstorm.md) — o brainstorm dos NPCs: a matriz de impacto e dificuldade, as falas
   contextuais, as animações e o teto delas, as missões geradas e os truques para chegarem perto das melhores.
 - [`patch23-as-vidas.md`](patch23-as-vidas.md) — o plano do Patch 23, com as ondas, as frentes, os números e as provas.
