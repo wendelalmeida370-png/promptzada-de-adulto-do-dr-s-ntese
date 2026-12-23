@@ -47,7 +47,7 @@
   }
   const num = n => { const p = el.querySelector('.bo-n'); const t = cur.fmt ? cur.fmt(n) : Mo().num(n); if (p._t !== t) { p._t = t; p.textContent = t; } };
   function rosto(v, q) {
-    const k = [q.M.chave, q.casa, q.troca, q.n >= 0.005 ? 1 : 0, Math.abs(q.n - 1) < 0.005, Mo().num(q.n).length, innerWidth].join(); if (cur.k === k) return; cur.k = k; BU.veste(v);
+    const k = [q.M.chave, q.casa, q.troca, q.n >= 0.005 ? 1 : 0, Math.abs(q.n - 1) < 0.005, Mo().num(q.n).length, innerWidth, !!el.offsetParent].join(); if (cur.k === k) return; cur.k = k; BU.veste(v);
     el.querySelector('.bo-f').innerHTML = Mo().fig(v, 26); const nm = el.querySelector('.bo-nm'); const seco = q.troca && q.n < 0.005;
     nm.firstChild.textContent = seco ? 'Aqui se troca' : Mo().nome(q.n, v); nm.lastChild.textContent = seco ? 'o povo não usa moeda' : (q.casa ? 'da casa' : 'no bolso') + (q.troca ? ' · o povo troca' : '');
     // (no room for «grãos de cacau» on a phone held upright: the short name, never one cut in the middle)
@@ -59,8 +59,8 @@
   const de0 = (c, cls) => { c.classList.remove(cls); void c.offsetWidth; c.classList.add(cls); };
   function muda(v, dn) {
     const up = dn > 0; const agora = performance.now();
-    if (voo && voo.up === up && agora - voo.t < JUNTA * 1000 && voo.el.isConnected) voo.n += dn; // (a family that eats, one coin after another: one sum)
-    else { const e = document.createElement('i'); el.querySelector('.bo-voo').appendChild(e); voo = { el: e, up, n: dn, t: agora }; e.className = up ? 'up' : 'down'; const x = voo; e.addEventListener('animationend', () => { e.remove(); if (voo === x) voo = null; }); }
+    if (voo && voo.up === up && agora - voo.t < JUNTA * 1000 && voo.el.isConnected) voo.n += dn; // (a family that eats, one coin after another: one sum; a loss right after a gain takes its place)
+    else { if (voo && voo.up !== up) voo.el.remove(); const e = document.createElement('i'); el.querySelector('.bo-voo').appendChild(e); voo = { el: e, up, n: dn, t: agora }; e.className = up ? 'up' : 'down'; const x = voo; e.addEventListener('animationend', () => { e.remove(); if (voo === x) voo = null; }); }
     voo.el.textContent = Mo().sinal(voo.n);
     const f = el.querySelector('.bo-f'); if (!menos()) de0(f, up ? 'bo-gira' : 'bo-cai'); de0(el, up ? 'bo-mais' : 'bo-menos');
     if (up && dn >= Math.max(1, (cur.vi - dn) * 0.2)) de0(el, 'bo-muito'); // (a fifth more at once, or a whole coin: the light runs along it)

@@ -93,7 +93,7 @@ if (on('b3')) {
 }
 
 if (on('b4')) {
-  at(NOITE); calm(); bodyMoves = []; const v = [...S().villagers.values()].filter(o => adult(o) && !o.carry && o.home && rich(o) >= 1 && E.coinage(G.Fac.idOfV(o))).sort((a, c) => a.id - c.id)[1]; const h = v.home; const f = G.Fac.idOfV(v);
+  at(NOITE); calm(); bodyMoves = []; const v = [...S().villagers.values()].filter(o => adult(o) && !o.carry && D.room('v:' + o.id, 'moedas') >= 0.2 && o.home && rich(o) >= 1 && E.coinage(G.Fac.idOfV(o))).sort((a, c) => a.id - c.id)[1]; const h = v.home; const f = G.Fac.idOfV(v);
   god(() => { Po.take(v); D.move('h:' + h, 'f:' + f, 'moedas', 0.2, { code: 'imposto' }); }); if (!Bo.de(v).casa) say('com casa, o pote'); god(() => { v.home = 0; }); let q = Bo.de(v); if (q.casa || q.ref !== 'p:' + v.id || q.n !== r2(v.purse || 0)) say(`sem casa: ${JSON.stringify([q.casa, q.ref, q.n])}`);
   god(() => D.move('f:' + f, 'p:' + v.id, 'moedas', 0.5, { code: 'salario', by: v.id })); const p1 = page(v); if (!/^\+0,5 o salário/.test(p1[0]) || !/^· você está sem casa/.test(p1[1])) say(`no bolso: ${p1.join(' / ')}`); if (Math.abs(Bo.dia(v).n - 0.3) > 0.01) say(`o dia, da casa ao bolso: ${JSON.stringify(Bo.dia(v))}`);
   if (!/você tem/.test(Bo.cabe(v, 99)) || Bo.cabe(v, 0.5)) say(`o que cabe: «${Bo.cabe(v, 99)}» «${Bo.cabe(v, 0.5)}»`);
