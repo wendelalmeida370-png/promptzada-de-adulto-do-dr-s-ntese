@@ -18,7 +18,7 @@ CARV, PINHO, VERM, AMAR, PRETO, AZUL, LA, VERDE, PEDRA = (C_[k] for k in ('carva
 # (outside, under the northern sky and in its long shade, the woods and the earths go a step paler than in the hall: from the square
 # the carving has to stand out of its dark ground)
 VERM, AMAR, VERDE = '#b5432c', '#dca94c', '#648560'
-MEL, DRG, FERRO, OURO, OURO_ASP, FUNDO = '#d2a267', '#bd8748', '#3d3b3a', '#e2b45c', .36, '#1a0f0a'
+MEL, DRG, FERRO, OURO, OURO_ASP, FUNDO = '#d2a267', '#ad7038', '#3d3b3a', '#e2b45c', .36, '#1a0f0a'
 RAP = '--rapido' in sys.argv; SS = 1 if RAP else 2
 via, cur, bez, fita = mo.via, mo.curva, mo.bez, mo.fita
 P_ = lambda pts: (lambda c, p: c.drawPath(via(np.asarray(pts, float), True), p))
@@ -262,20 +262,26 @@ DW, DH = 1.62, 1.92
 def dragao():
     """A dragon's neck and head cut from a thick plank, in relief on both its faces: the jaws open, the tongue curled, a mane of whorls down the neck, gold on the edges."""
     F = folha(LUG2, 'dragao', DW, DH, 51); lenho(F, '#936030', 9, 'y', .30)
-    pesc = cur([(.10, .0), (.13, .40), (.26, .78), (.30, 1.10), (.40, 1.42), (.62, 1.62), (.84, 1.60), (.98, 1.50), (1.10, 1.50), (1.26, 1.60), (1.32, 1.74), (1.46, 1.78), (1.53, 1.66), (1.50, 1.48), (1.38, 1.36), (1.16, 1.32), (.96, 1.26), (.78, 1.18), (.70, 1.04), (.70, .78), (.66, .46), (.56, .20), (.52, .0)], 10, False)
-    mand = cur([(.72, 1.14), (.92, 1.12), (1.14, 1.10), (1.34, 1.04), (1.44, .92), (1.36, .88), (1.22, .94), (1.02, .94), (.82, .92), (.70, .92)], 8, True); lin_ = cur([(.86, 1.17), (1.10, 1.22), (1.30, 1.20), (1.46, 1.24), (1.56, 1.16), (1.50, 1.06), (1.44, 1.12)], 10)
-    cr = [(x, y, r, a) for x, y, r, a in ((.13, .60, .105, .2), (.20, .98, .11, .2), (.26, 1.34, .115, .0), (.46, 1.64, .115, -.5))]
+    pesc = cur([(.10, .0), (.13, .40), (.26, .78), (.30, 1.10), (.40, 1.42), (.62, 1.60), (.82, 1.565), (.98, 1.465), (1.14, 1.455), (1.28, 1.535), (1.33, 1.69), (1.45, 1.775), (1.55, 1.69), (1.53, 1.50), (1.40, 1.36), (1.18, 1.305), (.96, 1.25), (.78, 1.18), (.70, 1.04), (.70, .78), (.66, .46), (.56, .20), (.52, .0)], 10, False)
+    mand = cur([(.72, 1.14), (.92, 1.12), (1.14, 1.085), (1.32, 1.04), (1.46, 1.06), (1.40, .95), (1.26, .92), (1.06, .93), (.98, .78), (.90, .92), (.70, .92)], 8, True); lin_ = cur([(.86, 1.17), (1.10, 1.22), (1.30, 1.20), (1.46, 1.24), (1.56, 1.16), (1.50, 1.06), (1.44, 1.12)], 10)
+    cr = [(x, y, r, a) for x, y, r, a in ((.13, .60, .105, .2), (.20, .98, .11, .2), (.265, 1.28, .110, .0), (.41, 1.545, .100, -.3))]
     ling = F.mascara(lambda c, p: c.drawPath(fita(lin_, [.05, .055, .05, .045, .035, .02]), p)); mm = F.mascara(P_(mand)); mp_ = F.mascara(P_(pesc)); mj = F.mascara(lambda c, p: [c.drawPath(fita(espir(x, y, r, a, 1.35), [r * .62, r * .34]), p) for x, y, r, a in cr] + [mo.disco(c, p, x, y, r * .55) for x, y, r, a in cr])
-    dn = F.mascara(lambda c, p: [c.drawPath(via([(x, 1.345 + (x - 1.0) * .10), (x + .06, 1.355 + (x - 1.0) * .10), (x + .035, 1.255 + (x - 1) * .05)], True), p) for x in (.98, 1.08, 1.18, 1.28)] + [c.drawPath(via([(x, 1.10 - (x - .9) * .10), (x + .05, 1.10 - (x - .9) * .12), (x + .030, 1.175 - (x - .9) * .10)], True), p) for x in (.95, 1.05, 1.15, 1.24)])
-    tudo = np.maximum.reduce([ling, mm, mp_, mj, dn])
+    dn = F.mascara(lambda c, p: [c.drawPath(via([(x, 1.345 + (x - 1.0) * .10), (x + .062, 1.350 + (x - 1.0) * .10), (x + .015, 1.255 - g + (x - 1) * .05)], True), p) for x, g in ((.98, .0), (1.08, .0), (1.18, .02), (1.30, .085))] + [c.drawPath(via([(x, 1.10 - (x - .9) * .10), (x + .05, 1.10 - (x - .9) * .12), (x + .010, 1.170 + g - (x - .9) * .10)], True), p) for x, g in ((.95, .0), (1.05, .0), (1.14, .01), (1.27, .075))])
+    ch = F.mascara(lambda c, p: c.drawPath(fita(bez((.74, 1.50), (.62, 1.74), (.36, 1.89), (.17, 1.83), 14), [.090, .070, .040]), p))  # (a horn swept back)
+    tudo = np.maximum.reduce([ling, mm, mp_, mj, dn, ch])
     for m, b, a, l, cor in ((mj, .0, .030, .035, VERM), (dn, .0, .018, .012, LA), (ling, .0, .024, .02, VERM), (mm, .004, .036, .045, DRG), (mp_, .010, .046, .070, DRG)):
         F.z = np.where(m > .5, b + F.secao(m, 'redondo', l) * a, F.z).astype(np.float32); F.pinta(m, cor, .93, .5)
         if cor == DRG: q = np.exp(-((F.dist(m, teto=.08) - .026) / .0055) ** 2) * (m > .5); F.z -= (q * .010).astype(np.float32); F.pinta(np.clip(q * 1.4, 0, 1), PRETO, .8)
-    es = F.mascara(lambda c, p: [mo.escamas(c, p, .05, .04, .68, 1.16, .062)]) * (F.dist(mp_, teto=.09) > .040) * (np.arange(F.ny)[::-1, None] / F.py < 1.10); F.poe(es, .010, 'redondo', .02, 'soma')
-    fr = np.clip(np.exp(-((F.dist(es, teto=.02) - .003) / .003) ** 2) * (es > .5), 0, 1); F.c *= (1 - .6 * fr)[..., None]
+    F.z = np.where(ch > .5, .034 + F.secao(ch, 'redondo', .03) * .034, F.z).astype(np.float32); F.pinta(ch, AMAR, .93, .45)
+    su = F.mascara(lambda c, p: [c.drawPath(fita(bez((x, 1.33 + d), (x + .05, 1.41 + d), (x + .11, 1.41 + d), (x + .15, 1.35 + d), 10), [.004, .013, .004]), p) for x, d in ((1.08, .0), (1.17, .025), (1.26, .07))] + [c.drawPath(fita(bez((.82, 1.02), (1.0, 1.0), (1.16, 1.01), (1.32, .985), 10), [.004, .012, .004]), p)])  # (the wrinkles of its muzzle, its cheek, its jaw)
+    F.poe(su, -.012, 'redondo', .008, 'soma'); F.pinta(su, PRETO, .75)
+    # (down the neck a sunken field, three cords plaited in it)
+    es = (F.dist(mp_, teto=.09) > .046) * (mp_ > .5) * (np.arange(F.ny)[::-1, None] / F.py < 1.17); es = es.astype(np.float32); F.z = np.where(es > .5, .026, F.z).astype(np.float32); F.pinta(es, FUNDO, .85, .85)
+    ei = cur([(.325, -.06), (.375, .20), (.455, .52), (.490, .80), (.500, 1.02), (.545, 1.20)], 40, False); t = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(ei, axis=0).T))]); d_ = np.gradient(ei, axis=0); d_ /= np.hypot(*d_.T)[:, None]; lado = np.stack([d_[:, 1], -d_[:, 0]], 1); amp = np.interp(t, [0, t[-1] * .75, t[-1]], [.128, .098, .060])
+    z0 = F.z.copy(); c0 = F.c.copy(); r0 = F.r.copy() if hasattr(F, 'r') else None; trama(F, [fio(ei + lado * (np.sin(t * 2 * np.pi / .54 + k * 2 * np.pi / 3) * amp)[:, None], .034, .022, c, liso=True) for k, c in enumerate((AMAR, VERM, LA))], .010, .030); fora = es < .5; F.z = np.where(fora, z0, F.z).astype(np.float32); F.c = np.where(fora[..., None], c0, F.c)
     ou = lambda m, a, l: (F.poe(m, a, 'redondo', l, 'soma'), F.pinta(m, OURO, 1, OURO_ASP, 1))
-    e = F.mascara(S_([(.66, 1.385), (.76, 1.475), (.90, 1.445), (1.01, 1.375), (.90, 1.340), (.76, 1.330)])); ou(e, .018, .03); e = F.mascara(S_([(.71, 1.390), (.78, 1.440), (.88, 1.415), (.945, 1.378), (.88, 1.362), (.78, 1.358)])); F.pinta(e, LA, .95, .4, 0); e = F.mascara(lambda c, p: mo.disco(c, p, .825, 1.398, .026)); F.poe(e, .008, 'redondo', .02, 'soma'); F.pinta(e, PRETO, .97, .25, 0)
-    e = F.mascara(lambda c, p: [c.drawPath(fita(bez((.56, 1.50), (.70, 1.60), (.90, 1.53), (1.10, 1.40), 14), [.02, .075, .045]), p), c.drawPath(fita(espir(1.41, 1.62, .085, 2.2, 1.3), [.034, .014]), p), c.drawPath(fita(espir(.60, 1.12, .12, .8, -1.6), [.044, .016]), p), mo.disco(c, p, 1.40, 1.46, .022)]); ou(e, .014, .018)
+    e = F.mascara(S_([(.64, 1.420), (.76, 1.475), (.90, 1.420), (1.02, 1.330), (.90, 1.325), (.76, 1.345)])); ou(e, .018, .03); e = F.mascara(S_([(.71, 1.405), (.78, 1.438), (.88, 1.400), (.955, 1.345), (.88, 1.348), (.78, 1.366)])); F.pinta(e, LA, .95, .4, 0); e = F.mascara(lambda c, p: mo.disco(c, p, .840, 1.385, .025)); F.poe(e, .008, 'redondo', .02, 'soma'); F.pinta(e, PRETO, .97, .25, 0)
+    e = F.mascara(lambda c, p: [c.drawPath(fita(bez((.54, 1.50), (.70, 1.575), (.90, 1.50), (1.12, 1.345), 14), [.02, .070, .030]), p), c.drawPath(fita(espir(1.435, 1.625, .080, 2.2, 1.3), [.032, .013]), p), c.drawPath(fita(espir(.595, 1.290, .085, .6, -1.5), [.034, .013]), p), mo.disco(c, p, 1.44, 1.47, .020), c.drawPath(fita(bez((.355, 1.185), (.46, 1.160), (.58, 1.160), (.715, 1.150), 10), [.046, .046]), p)]); ou(e, .014, .018)
     e = F.mascara(lambda c, p: [c.drawPath(fita(espir(x, y, r * .80, a, 1.25), [r * .16, r * .08]), p) for x, y, r, a in cr]); F.poe(e, .010, 'redondo', .01, 'soma'); F.pinta(e, OURO, 1, OURO_ASP, 1)
     acaba(F, .5, .3, .012, .5); uv = uvde(LUG2, 'dragao', W2, H2); A_ = recorte(F, np.where(np.arange(F.ny)[:, None] > F.ny - .01 * F.py, 0, tudo), uv, .055, .055, .014, 2900, .010, True, .045); L_ = longe(A_, 430); mp = mapas(F, .010); return dict(mapa=mp, modelos={'dragao-fora': [A_, L_]})
 
@@ -392,7 +398,7 @@ def cola(d, L, W, H, cor):
 
 def monta(P):
     d = {k: pickle.load(open(os.path.join(DIR, k + '.pkl'), 'rb')) for k in FAZ if os.path.exists(os.path.join(DIR, k + '.pkl'))}
-    P.tex('fora', *leves(*cola(d, LUG, W, H, [.25, .15, .09])), heroi=True, q=dict(a=54, n=29, o=20), leve=True); P.tex('peca-fora', *leves(*cola(d, LUG2, W2, H2, [.25, .15, .09])), q=dict(a=56, n=31, o=22), leve=True)
+    P.tex('fora', *leves(*cola(d, LUG, W, H, [.25, .15, .09])), heroi=True, q=dict(a=54, n=29, o=20), leve=True); P.tex('peca-fora', *leves(*cola(d, LUG2, W2, H2, [.25, .15, .09])), q=dict(a=54, n=28, o=20), leve=True)
     for k in d:
         for n, l in d[k].get('modelos', {}).items(): P.modelo(n, 'fora' if k in LUG else 'peca-fora', l)
     if 'faixas' in d:
