@@ -96,8 +96,9 @@
   Ar.letras = function (povo) {
     const l = LETRA[povo] || LETRA.romano; if (vindas[l.f]) return vindas[l.f]; if (typeof FontFace === 'undefined') return Promise.resolve();
     const url = raiz() + l.u[0], veste = b => new FontFace(l.f, b, { weight: l.f === 'TabRomano' ? '400 900' : l.p }).load().then(f => { document.fonts.add(f); });
-    return (vindas[l.f] = fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(veste).catch(() => { }));
+    return (vindas[l.f] = fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(veste).then(() => { Ar.prontas.add(l.f); }).catch(() => { }));
   };
+  Ar.prontas = new Set();
   const letra = (povo, px) => { const l = LETRA[povo] || LETRA.romano; return `${l.p} ${(px * l.k).toFixed(1)}px ${l.f}${RESTO}`; };
   Ar.letra = letra;
   // quantos pontos de claro tem um pedaço de figura (para a tinta da letra contrastar com a placa que o povo pintou)

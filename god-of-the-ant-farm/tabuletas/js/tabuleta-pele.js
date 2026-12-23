@@ -150,10 +150,10 @@ void frente( vec2 uv ) {
   }
   // ---- a única tem luz própria: a janela transborda e um pó de luz sobe nela
   if ( uRar > 3.5 ) {
-    float e = max( abs( p.x - .5 ) * .88, abs( p.y - .5 ) * .99 ), pulso = .75 + .25 * sin( uT * 1.1 + uFase * 7. ); gEmi += j * vec3( 1., .62, .22 ) * smoothstep( .33, .50, e ) * .34 * pulso * ( 1. - uSom );
+    float e = max( abs( p.x - .5 ) * .88, abs( p.y - .5 ) * .99 ), pulso = .75 + .25 * sin( uT * 1.1 + uFase * 7. ); float fora = 1. - smoothstep( 1.4, 1., bd ); gEmi += j * fora * vec3( 1., .50, .13 ) * pow( smoothstep( .30, .50, e ), 2.2 ) * .30 * pulso * ( 1. - uSom );
     for ( int i = 0; i < 2; i ++ ) {
       float f = float( i ); vec2 k = p * ( 7. + f * 5. ) + V.xy * ( .9 + f * .8 ) + vec2( sin( uT * .3 + f ) * .3, - uT * ( .16 + f * .09 ) ), id = floor( k ), r = h22( id + f * 17. ); vec2 c = .5 + ( r - .5 ) * .7;
-      gEmi += j * vec3( 1., .80, .45 ) * smoothstep( .07, 0., length( fract( k ) - c ) ) * step( .62, r.x ) * ( .5 + .5 * sin( uT * ( 1. + r.y * 2. ) + r.x * 40. ) ) * 2.6 * ( 1. - uSom );
+      gEmi += j * vec3( 1., .80, .45 ) * smoothstep( .055, 0., length( fract( k ) - c ) ) * step( .74, r.x ) * ( .5 + .5 * sin( uT * ( 1. + r.y * 2. ) + r.x * 40. ) ) * 2. * fora * ( 1. - uSom );
     }
   }
   // ---- acesa: as brasas respiram nos sulcos e a luz delas entra na pintura

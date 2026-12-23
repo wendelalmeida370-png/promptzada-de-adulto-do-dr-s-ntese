@@ -38,9 +38,9 @@
     function poeMoeda() {
       if (moeda || o.semMoeda) return; const d = Ar.daMedalha(povo);
       um = { uMed: { value: Pl.liso('c' + povo, 200, 160, 90, true) }, uMedR: { value: Pl.liso('n', 128, 128, 0) }, uNum: { value: Pl.liso('m', 0, 0, 0) }, uCorN: { value: CORN.normal.clone() }, uBeiraN: { value: BEIRA.clone() }, uMetal: u.uMetal, uRar: u.uRar, uAcesa: u.uAcesa, uEsc: u.uEsc, uSom: u.uSom, uPulso: { value: 0 } };
-      moeda = t.moeda = new THREE.Mesh(Fo.moeda(), Pl.moeda(um)); moeda.position.set(-.375, .565, .0375 + .010); moeda.receiveShadow = true; moeda.userData.semToque = true; t.obj.add(moeda); pede(um.uMed, d[0]); pede(um.uMedR, d[1]); numero(t.n); Ar.letras('numeros').then(() => { if (!solta) numero(t.n); });
+      moeda = t.moeda = new THREE.Mesh(Fo.moeda(), Pl.moeda(um)); moeda.position.set(-.375, .565, .0375 + .010); moeda.receiveShadow = true; moeda.userData.semToque = true; t.obj.add(moeda); pede(um.uMed, d[0]); pede(um.uMedR, d[1]); Ar.letras('numeros').then(() => { letras = true; if (!solta) numero(t.n); });
     }
-    function numero(n) { if (!um) return; um.uNum.value = Ar.numero(n); um.uCorN.value.copy(CORN[n > t.escrita ? 'mais' : n < t.escrita ? 'menos' : 'normal']); }
+    let letras = Ar.prontas.has('TabNumeros'); function numero(n) { if (!um) return; if (letras) um.uNum.value = Ar.numero(n); um.uCorN.value.copy(CORN[n > t.escrita ? 'mais' : n < t.escrita ? 'menos' : 'normal']); }
     t.olha = i => { const q = T.carta(i); if (!q) return Promise.resolve(); t.id = i; t.escrita = q.f + (t.ouro ? 1 : 0); t.n = o.forca != null ? o.forca : t.escrita; o.forca = null; Pl.poeRaridade(u, q.rar, t.ouro); poeMoeda(); numero(t.n); return (t.pronta = cara(i)); };
     t.pronta = Promise.all(veste()); if (id) { const v = t.pronta; t.olha(id); t.pronta = Promise.all([v, t.pronta]); }
     t.forca = (n, q) => {
