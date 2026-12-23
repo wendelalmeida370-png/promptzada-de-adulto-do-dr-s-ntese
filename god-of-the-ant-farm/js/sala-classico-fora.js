@@ -16,7 +16,7 @@
 // ============================================================
 (function (G) {
   const Sa = G.Sala3D; if (!Sa) return;
-  const PI = Math.PI, VERM = '#a63a2a', OCRE = '#d9a441', PRETO = '#26211e', AZUL = '#2e6c8e', CREME = '#fff8ea', ROSA = '#cf8a63', TERRA = '#c9a27c', BRONZE = '#8a5c2c', ESCURO = '#15161b', LENHO = '#6a3324';
+  const PI = Math.PI, VERM = '#a63a2a', OCRE = '#d9a441', PRETO = '#26211e', AZUL = '#2e6c8e', CREME = '#fff8ea', ROSA = '#d49a82', TERRA = '#c9a27c', BRONZE = '#8a5c2c', ESCURO = '#15161b', LENHO = '#6a3324', DEGRAU = '#cdbb9f'; // (the treads: gypsum many feet have walked on — new white over the dark blocks reads as stripes)
   const GR = { w: 5.1, h: 3.0 }; // (the griffins' stone, its picture's metres; its outline as arte/nobre/povos/classico_fora.py cuts it)
   const fronte = x => { const t = Math.max(0, Math.min(1, (Math.abs(x) - 0.42) / (GR.w / 2 - 0.52))), X = [0, 0.25, 0.5, 0.75, 0.97, 1], Y = [3.0, 2.64, 2.12, 1.46, 0.62, 0.36]; let i = 0; while (i < 4 && t > X[i + 1]) i++; return Y[i] + (Y[i + 1] - Y[i]) * (t - X[i]) / (X[i + 1] - X[i]); };
   // (a place on a face: along it, its height from the face's foot, out from it)
@@ -109,7 +109,7 @@
       if (T('modelo', 'chifres')) for (const [x, z, ry] of [[0, 1, 0], [0, -1, PI], [1, 0, PI / 2], [-1, 0, -PI / 2]]) K.modelo('chifres', { p: [cx + x * q * 0.92, yc + 0.51, cz + z * q * 0.92], ry, k: 0.98, corte: 'trama', lod: 1 }); }
 
     // ---- the flight, and at its sides the winged bulls on their blocks
-    for (const d of F.degraus) { if (!(longe && vasto)) K.bloco([d.x0, 0.01, d.z0 - 0.025, d.x1, d.y - 0.05, d.z1 - 0.035], { tile: 'pedra-fora', faces: 'xXZ' }); K.bloco([d.x0, longe && vasto ? 0.01 : d.y - 0.05, d.z0 - 0.045, d.x1, d.y + 0.012, d.z1], { tile: 'gesso-fora', faces: longe && vasto ? 'ZY' : 'xXZYy' }); }
+    for (const d of F.degraus) { if (!(longe && vasto)) K.bloco([d.x0, 0.01, d.z0 - 0.025, d.x1, d.y - 0.05, d.z1 - 0.035], { tile: 'pedra-fora', faces: 'xXZ' }); K.bloco([d.x0, longe && vasto ? 0.01 : d.y - 0.05, d.z0 - 0.045, d.x1, d.y + 0.012, d.z1], { tile: 'gesso-fora', cor: DEGRAU, faces: longe && vasto ? 'ZY' : 'xXZYy' }); }
     const e = F.escada; if (e) for (const s of [-1, 1]) { const k = 0.95, x = s > 0 ? e.x1 + 0.92 : e.x0 - 0.92, z0 = e.z0 + 0.05, z1 = Math.min(z0 + 2.30, F.D ? F.D / 2 - 0.03 : 1e9), z = (z0 + z1) / 2, yb = 0.52, bl = (a, y0, y1, q) => K.bloco([x - 0.66 - a, y0, z0 - (a > 0 ? 0.02 : 0), x + 0.66 + a, y1, z1 + a], q);
       bl(0.06, 0.01, 0.12, { tile: 'pedra-fora', faces: 'xXZY' }); bl(0, 0.10, yb - 0.07, { trim: 'meias-fora', topo: 'gesso-fora', faces: 'xXZ' }); bl(0.05, yb - 0.08, yb, { tile: 'gesso-fora', faces: 'xXZYy' });
       if (T('modelo', 'estatua-touro')) K.modelo('estatua-touro', { p: [x, yb - 0.01, z], ry: 0, k: [k, k, k * 0.98], corte: 'trama', lod: colosso ? 1 : lod }); }
