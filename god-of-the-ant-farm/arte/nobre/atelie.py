@@ -42,10 +42,17 @@ class Atelie:
     def abre(self, set_): return pickle.load(open(self.em(set_ + '.pkl'), 'rb'))
 
     # ------------------------------ the pack ------------------------------
+    @staticmethod
+    def _liso(n, k):
+        """A relief smoothed is made of unit vectors again: a wide smoothing shortens them, and the packer, that tells a vector by its length,
+        took them for a picture and bent every face to one corner (L-2574)."""
+        n = nd.gaussian_filter(n, (k, k, 0)); return n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
+
     def leva(self, nome, a, n, o):
         """The pictures ready for the pack. The AO and the polish hold no more than half the side's detail; the metal keeps all of its own — a
         key of gold four points wide, halved, is neither gold nor paint (D-1214)."""
-        k = self.relevo.get(nome, .45 if nome in self.herois else .3); n = nd.gaussian_filter(np.asarray(n, np.float32), (k, k, 0)) if k else n; o = np.asarray(o, np.float32).copy(); h, w = o.shape[:2]
+        from pacote import vetores
+        k = self.relevo.get(nome, .45 if nome in self.herois else .3); n = self._liso(vetores(n), k) if k else n; o = np.asarray(o, np.float32).copy(); h, w = o.shape[:2]
         o[..., :2] = np.clip(nd.zoom(o[..., :2].reshape(h // 2, 2, w // 2, 2, 2).mean((1, 3)), (2, 2, 1), order=1, grid_mode=True, mode='nearest'), 0, 1); return a, n, o
 
     def irmaos(self, js): return sorted(k for k in os.listdir(js) if re.match(r'nobre-%s-\d+\.js$' % self.povo, k))  # (the flat art, the front: from their own workshops)
