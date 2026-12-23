@@ -52,18 +52,18 @@ def crina(c, M, est, H, semente=7):
     # the ridge where they are all born: the hairs side by side, going over the crest
     u = np.linspace(.0, 1, 520); r = ln(u); tg = nrm(np.gradient(r, axis=0)); up = nrm(np.cross(np.cross(tg, (0, 1, 0)), tg)); sd = np.cross(tg, up); sd *= -np.sign(sd[:, :1]); a = np.linspace(0, 2 * math.pi, 40, endpoint=False); x = np.arange(520)[:, None] * 1.0; o = np.sin(a)[None] * 1.5 + .35 * np.sin(x * .05)
     fio = sum(k_ * np.sin(x * w_ + o * 1.6 + p_ + 2.6 * np.sin(x * (.017 + .011 * i) + i)) * (.6 + .4 * np.sin(x * .031 * (i + 1) + 2 * i)) for i, (w_, k_, p_) in enumerate(((.83, .035, .3), (1.27, .03, 1.1), (1.9, .022, 2.0), (.29, .055, 4.0), (.071, .10, 2.2)))); g = np.minimum(np.minimum(u / .07, (1 - u) / .05), 1)[:, None] ** .6 * .94 + .06; h = (1 + fio) * g
-    V = r[:, None] + sd[:, None] * (.0055 + .0150 * np.cos(a)[None] * h)[..., None] + up[:, None] * (-.008 + .0185 * np.sin(a)[None] * h)[..., None]; i = np.arange(519)[:, None] * 40 + np.arange(40); j = np.arange(519)[:, None] * 40 + (np.arange(40) + 1) % 40; F = np.stack([i, i + 40, j + 40, j], -1).reshape(-1, 4)
+    V = r[:, None] + sd[:, None] * (.0060 + .0170 * np.cos(a)[None] * h)[..., None] + up[:, None] * (-.006 + .0210 * np.sin(a)[None] * h)[..., None]; i = np.arange(519)[:, None] * 40 + np.arange(40); j = np.arange(519)[:, None] * 40 + (np.arange(40) + 1) % 40; F = np.stack([i, i + 40, j + 40, j], -1).reshape(-1, 4)
     q = V[260]; k_ = np.cross(q[1] - q[0], V[261, 0] - q[0]) @ (q[0] - q.mean(0)); out.append((V.reshape(-1, 3), F if k_ < 0 else F[:, ::-1]))
     # the forelock, down the brow between the eyes, a little to the right of the line
-    R, t = M['cabeca']; m = 20; h = np.array([H(rng.uniform(-.020, .030), .004, x) for x in np.linspace(-.022, .022, m)]) @ R.T + t; up = R @ np.array([0, .8, .35]); fr = R @ (H(1, 0) - H(0, 0)); L = np.interp(np.arange(m), [0, 7, 14, 19], [.20, .29, .27, .18]) * rng.uniform(.85, 1.1, m); lid = np.array([5] * 11 + [14] * 9)
+    R, t = M['cabeca']; m = 20; h = np.array([H(rng.uniform(.0, .034), .004, x) for x in np.linspace(-.017, .017, m)]) @ R.T + t; up = R @ np.array([0, .8, .35]); fr = R @ (H(1, 0) - H(0, 0)); L = np.interp(np.arange(m), [0, 7, 14, 19], [.20, .29, .27, .18]) * rng.uniform(.85, 1.1, m); lid = np.array([5] * 11 + [14] * 9)
     P, G = cai(c, h, np.tile(up * .55 + fr * .8, (m, 1)) + R[:, 0] * np.linspace(-.22, .22, m)[:, None], L, lid, .007 + rng.uniform(0, .011, m), rng.uniform(.25, .5, m), rng.uniform(0, .25, m), n=30, puxa=.35, leva=(-.05, 0, 0)); w = .0105 * rng.uniform(.75, 1.25, m); out.append(mechas(P, G, w, w * .5, rng, raiz=.6)); return out
 
 
 def cauda(c, M, ossos, semente=11):
     """The tail: the dock in the middle, the hair born all along it, longest from the top."""
     rng = np.random.default_rng(semente); from scipy.interpolate import Akima1DInterpolator as Ak; Q = np.array([M[n][0] @ np.array(h) + M[n][1] for n, h in ossos]); s = np.linspace(0, 1, len(Q)); ln = Ak(s, Q); out = []
-    for m, k, r0, larg, comp in ((26, 4, .012, .0225, 1.0), (30, 6, .022, .0190, .94), (12, 5, .030, .012, .80)):
+    for m, k, r0, larg, comp in ((34, 4, .014, .0240, 1.0), (42, 7, .026, .0200, .93), (22, 7, .034, .012, .82)):
         u = rng.uniform(.02, .75, m) ** 1.15; a = np.linspace(-2.5, 2.5, m) + rng.uniform(-.1, .1, m); tg = nrm(ln(np.minimum(u + .05, 1)) - ln(np.maximum(u - .05, 0))); sd = np.tile([1., 0, 0], (m, 1)); bk = np.cross(sd, tg); bk *= -np.sign(bk[:, 2:]); rad = sd * np.sin(a)[:, None] + bk * np.cos(a)[:, None]; r = ln(u) + rad * r0 * .55
-        L = (np.interp(u, [0, 1], [1.02, .74]) * comp * rng.uniform(.86, 1.06, m)); lid = _tufos(m, k, rng)
-        P, G = cai(c, r, tg * 1. + rad * .42 + bk * .30, L, lid, np.full(m, .012), rng.uniform(.06, .20, m), rng.uniform(0, 1, m)[lid] + rng.uniform(-.1, .1, m), puxa=.16, peso=.14, n=44, leva=(-.03, 0, 0)); G = nrm(G * 0 + np.tile(rad, (44, 1, 1)) + 1e-6); w = larg * rng.uniform(.75, 1.25, m); out.append(mechas(P, G, w, w * .5, rng, raiz=.42))
+        L = (np.interp(u, [0, 1], [1.02, .74]) * comp * rng.uniform(.74, 1.06, m)); lid = _tufos(m, k, rng)
+        P, G = cai(c, r, tg * 1. + rad * .42 + bk * .30, L, lid, np.full(m, .012), rng.uniform(.10, .30, m), rng.uniform(0, 1, m)[lid] + rng.uniform(-.1, .1, m), puxa=.24, peso=.13, n=44, leva=(-.03, 0, 0)); G = nrm(G * 0 + np.tile(rad, (44, 1, 1)) + 1e-6); w = larg * rng.uniform(.75, 1.25, m); out.append(mechas(P, G, w, w * .5, rng, raiz=.42))
     P = ln(np.linspace(0, 1, 30))[:, None]; G = np.tile([[0, .3, -1.]], (30, 1, 1)); out.append(mechas(P, G, np.array([.030]), np.array([.026]), rng, raiz=.95)); return out
