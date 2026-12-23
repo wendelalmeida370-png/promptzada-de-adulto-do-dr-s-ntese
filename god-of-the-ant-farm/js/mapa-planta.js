@@ -178,7 +178,7 @@
   const agora = () => (typeof performance !== 'undefined' ? performance.now() : 0); const PASSO = 1.6; // (ms of drawing a step, then the rest in another: the picture is the same)
   Mp.planta = function (cx, R, w, S, F, u) {
     const D = R.D, K = (D.L && D.L.camadas) || {}, e = w / D.w, X = x => (x - D.x0) * e, Y = y => (y - D.y0) * e, c = new Caneta(cx, D.povo, Mp.PENA * u), t = c.t; const L = id => K[id] || [];
-    const todos = (lista, f) => { let i = 0; F(() => { const t0 = agora(); while (i < lista.length) { f(lista[i++]); if ((i & 3) === 0 && agora() - t0 > PASSO) return 'mais'; } }); };
+    const todos = (lista, f) => { let i = 0; F(() => { const t0 = agora(); while (i < lista.length) { f(lista[i++]); if (agora() - t0 > PASSO) return 'mais'; } }); };
     // (where a feature's frame stands: a lot by its own width; a thing of lines by the tile)
     const no = f => { if (LINHA[f.k]) { const h = f.lado === 'h'; coisa(c, f, X(f.x + f.w / 2), Y(f.y + f.h - (h && f.k !== 'ponte' ? 0.2 : 0)), e); } else if (f.k === 'arvore') coisa(c, f, X(f.x), Y(f.y), e * (0.8 + 0.35 * (f.t ? 1 : 0.2) + 0.25 * f.v)); else if (f.k === 'barco') coisa(c, f, X(f.x), Y(f.y + 0.3), e * (f.t ? 2 : 1.4)); else coisa(c, f, X(f.x + f.w / 2), Y(f.y + f.h), f.w * e); };
     const predios = L('predios').concat(L('campos'));
