@@ -83,35 +83,42 @@ def sol(P=None):
 
 
 # ------------------------------ what covers a plane ------------------------------
-def _cal(W, m, cor, cor2, seed, asp):
-    """Lime burnished with a stone: broad slow clouds, the arcs of the arm that rubbed it, a hair crack; a skin that shines unevenly."""
+def _cal(W, m, cor, cor2, seed, asp, laje=0, gasto=None):
+    """Lime burnished with a stone: broad slow clouds, the arcs of the arm that rubbed it, a hair crack; a skin that shines unevenly. laje [m]: a floor laid in squares of that side — the joint, a narrow
+    line of cream run in it, a small stepped stone where four meet, no two squares of quite one tone; gasto: the paler lime that shows where the oxide is walked off."""
     F = Folha(m, m, W / m, 2, True, True, cor, asp, seed, W=W, H=W); h, w = F.H, F.W; up = lambda a: up2(F, a); px = w / m; g = np.random.default_rng(seed); nu = ruido(h, w, .55 * px, seed + 1, 3, k=.42); me = ruido(h, w, .12 * px, seed + 2, 4); fi = ruido(h, w, .010 * px, seed + 3, 3)
     T = skia.Surface(w, h); c = T.getCanvas(); c.clear(skia.Color(128, 128, 128)); c.scale(px, px)
     for i in range(620):                                               # (the strokes of the stone, each a wide faint arc)
         x, y = g.uniform(0, m, 2); r = g.uniform(.35, .75); a = g.uniform(0, 2 * pi); d = g.uniform(.35, .8); v = int(128 + g.choice((-1, 1)) * g.uniform(8, 26)); t = np.linspace(a, a + d, 14); Q = mo.via(np.stack([np.cos(t) * r - cos(a) * r, np.sin(t) * r - sin(a) * r], 1), False); p = skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=float(g.uniform(.012, .05)), StrokeCap=skia.Paint.kRound_Cap, Color=skia.Color(v, v, v, 70)); p.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, .003))
         for dx in (-m, 0, m):
             for dy in (-m, 0, m): q = skia.Path(Q); q.offset(float(x + dx), float(y + dy)); c.drawPath(q, p)
-    ar = (T.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[..., 0].astype(np.float32) - 128) / 40; tr = veios(h, w, .85 * px, seed + 9, .0030, 0, .9, ((1., 1.), (.5, .4)), .70); tr = np.where(tr > .35, tr, 0); k = np.clip(.5 + nu * .55 + me * .40, 0, 1); F.c = up(lin(hexa(cor)) + (lin(hexa(cor2)) - lin(hexa(cor))) * k[..., None]); F.c *= up(1 + ar * .085 + fi * .035 - tr * .13)[..., None]; F.r = np.clip(up(asp + ar * .085 + me * .07 + np.clip(nu, 0, 1) * .10 + tr * .3 + fi * .03), .16, .9); F.z += up(nu * .0016 + me * .0007 + ar * .00022 + fi * .00006 - tr * .0004); F.c = np.clip(F.c, 0, .8); return F.assa(raios=(.004, .012))
+    ar = (T.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[..., 0].astype(np.float32) - 128) / 40; tr = veios(h, w, .85 * px, seed + 9, .0030, 0, .9, ((1., 1.), (.5, .4)), .70); tr = np.where(tr > .35, tr, 0); k = np.clip(.5 + nu * .55 + me * .40, 0, 1); C_ = lin(hexa(cor)) + (lin(hexa(cor2)) - lin(hexa(cor))) * k[..., None]; R_ = 0; Z_ = 0
+    if gasto: q = np.clip((nu * .8 + me * .8 + fi * .25 - .42) * 2.2, 0, 1); C_ = C_ + (lin(hexa(gasto)) - C_) * (q * .55)[..., None]; R_ = R_ + q * .16; Z_ = Z_ - q * .0004
+    if laje:
+        N = int(round(m / laje)); y, x = np.mgrid[0:h, 0:w].astype(np.float32); x = (x + .5) / px; y = (y + .5) / px; tom = g.uniform(-.13, .13, (N, N)); C_ = C_ * (1 + tom[(y / laje).astype(int) % N, (x / laje).astype(int) % N])[..., None]; dx, dy = (np.abs((q_ + laje / 2) % laje - laje / 2) for q_ in (x, y)); d = np.minimum(dx, dy) + me * .0006; liso = lambda a, r: np.clip((r - a) * px * .8 + .5, 0, 1)
+        for r0, r1, cc, zz in ((.066, .074, '#c9ab78', 0), (0, .0045, '#1c1210', -.0022)): s = np.clip(liso(d, r1) - liso(d, r0) * (r0 > 0), 0, 1) * np.clip(1 - fi * .35 * (r0 > 0), 0, 1); C_ = C_ + (lin(hexa(cc)) - C_) * (s * (.80 if r0 else .92))[..., None]; R_ = R_ + s * .12; Z_ = Z_ + s * zz
+        e = np.maximum(np.maximum(dx, dy), (dx + dy) * .75); s = liso(e, .083); C_ = C_ + (lin(hexa('#241a18')) - C_) * s[..., None]; s = liso(e, .068); C_ = C_ + (lin(hexa('#d8c49a')) - C_) * s[..., None]; s = liso(np.hypot(dx, dy), .034); C_ = C_ + (lin(hexa('#6e2018')) - C_) * s[..., None]
+    F.c = up(C_); F.c *= up(1 + ar * .085 + fi * .035 - tr * .13)[..., None]; F.r = np.clip(up(asp + ar * .085 + me * .07 + np.clip(nu, 0, 1) * .10 + tr * .3 + fi * .03 + R_), .16, .9); F.z += up(nu * .0016 + me * .0007 + ar * .00022 + fi * .00006 - tr * .0004 + Z_); F.c = np.clip(F.c, 0, .8); return F.assa(raios=(.004, .012))
 
 
 def reboco_polido(P=None):
     if P: P.tile('reboco-polido', 'reboco-polido', (2.4, 2.4))
-    return _cal(1024, 2.4, '#9f3122', '#8a281d', 61, .30)
+    return _cal(1024, 2.4, '#7a2a1e', '#63211a', 61, .36, 1.2, '#9a5e48')
 def reboco_branco(P=None):
     if P: P.tile('reboco-branco', 'reboco-branco', (2.4, 2.4))
-    return _cal(1024, 2.4, '#ece2cc', '#dfd0b2', 62, .42)
+    return _cal(1024, 2.4, '#efe7d6', '#e6dac2', 62, .42)
 
 
 def tabuas(P=None):
-    """The boards over the beams, 2.4 m square: twelve across, limed white and painted along, in four ways by turns, so that the day goes up and comes back."""
-    m, n = 2.4, 12; T = Tela(m, m, 1024, 1024, '#3a2416', 2, True, True, 71); T.pena = .1; b = m / n; jeito = (0, 1, 0, 2, 0, 3, 0, 1, 0, 2, 0, 3); cores = ('#f0e4c8', '#ecd9ae', '#efe0c0'); X = lambda a, y0, c, h: T.forma(caixa(-m * 1.5, y0 - h / 2, m * 2.5, y0 + h / 2), c, .0002, .0004, .003, linha=(.0045, TINTA), tom=0); ln = (.005, TINTA)
-    for i, q in enumerate(jeito):
-        y = (i + .5) * b; T.forma(caixa(-m * 1.5, i * b + .005, m * 2.5, (i + 1) * b - .005), (cores[i % 3], '#e9bd62', '#ecdcb8', '#e2a08a')[q], .003 * ((i * 7) % 3), .005, .010, tom=0); z = .003 * ((i * 7) % 3) + .005
-        if q == 0: [X(0, y + s * .058, VERM2, .016) for s in (-1, 1)]; [T.forma(bola((k + .5) * m / 12 + (i % 4) * .05, y, .021), (TURQ, OCRE)[(k + i // 2) % 2], z, .003, .008, linha=ln) for k in range(12)]
-        elif q == 1: [T.forma([(k * .2, y - .075), (k * .2 + .2, y - .075), (k * .2 + .2, y - .04), (k * .2 + .165, y - .04), (k * .2 + .165, y - .005), (k * .2 + .13, y - .005), (k * .2 + .13, y + .03), (k * .2 + .07, y + .03), (k * .2 + .07, y - .005), (k * .2 + .035, y - .005), (k * .2 + .035, y - .04), (k * .2, y - .04)], VERM2, z, .003, .010, linha=ln) for k in range(12)]; X(0, y + .068, CREME, .018)
-        elif q == 2: [roseta(T, k * .3 + .10, y, .062, 8, CREME, VERM, z, .005) for k in range(8)]; [joia(T, k * .3 + .25, y, .034, z, (TURQ, CREME, OCRE), w=.005) for k in range(8)]; [X(0, y + s * .080, OCRE, .014) for s in (-1, 1)]
-        else: x = np.linspace(-m * 1.5, m * 2.5, 1441); T.linha(np.stack([x, y + .045 * (2 * np.abs(2 * ((x / .24) % 1) - 1) - 1)], 1), .046, TINTA); T.linha(np.stack([x, y + .045 * (2 * np.abs(2 * ((x / .24) % 1) - 1) - 1)], 1), .034, CREME); [T.forma(bola(k * .12, y + (.052 if k % 2 else -.052), .016), VERM, z, .003, .007, linha=(.004, TINTA)) for k in range(20)]
-    F = T.folha(vario=.16, mao=.0007, corte=.0010); g = up2(F, _fib(F.H, F.W, 5)); F.c *= (1 + g * .10)[..., None]; F.z += g * .0007; F.r = np.clip(F.r + g * .05, 0, 1); tempo(F, 0, .03, .03, '#b98a5a', .5, .18); return _ret(P, F, 'tabuas', m)
+    """The boards over the beams, 2.4 m square: eight across; one in two is bare cedar, the others limed white, along each of them one thing told large — the ringed disc, the stair, the flower —, so that the day goes up and comes back."""
+    m, n = 2.4, 8; T = Tela(m, m, 1024, 1024, '#3a2416', 2, True, True, 71); T.pena = .1; b = m / n; X = lambda a, y0, c, h: T.forma(caixa(-m * 1.5, y0 - h / 2, m * 2.5, y0 + h / 2), c, .0002, .0004, .003, linha=(.0045, TINTA), tom=0); ln = (.006, TINTA); pau = '#c79263'
+    for i in range(n):
+        y = (i + .5) * b; z = .003 * ((i * 5) % 3); q = i % 2; T.forma(caixa(-m * 1.5, i * b + .006, m * 2.5, (i + 1) * b - .006), pau if not q else ('#f1e7cf', '#ecdfc0')[i // 2 % 2], z, .005, .010, tom=0); z += .005
+        if not q: continue
+        [X(0, y + s * .110, '#8a3426', .014) for s in (-1, 1)]; j = i // 2
+        if j % 2 == 0: [joia(T, (k + .5) * .6, y, .074, z, (TURQ, CREME, VERM), w=.006) or [T.forma(bola((k + .5) * .6 + s * .135, y, .018), OCRE, z, .003, .008, linha=(.004, TINTA)) for s in (-1, 1)] for k in range(4)]
+        else: [T.forma([(k * .4 + .05, y - .07), (k * .4 + .35, y - .07), (k * .4 + .35, y - .025), (k * .4 + .30, y - .025), (k * .4 + .30, y + .02), (k * .4 + .25, y + .02), (k * .4 + .25, y + .065), (k * .4 + .15, y + .065), (k * .4 + .15, y + .02), (k * .4 + .10, y + .02), (k * .4 + .10, y - .025), (k * .4 + .05, y - .025)], ('#8a3426', '#2f7d78')[k % 2], z, .003, .010, linha=ln) for k in range(6)]
+    F = T.folha(vario=.16, mao=.0007, corte=.0010); g = up2(F, _fib(F.H, F.W, 5)); p = (np.abs(F.c - lin(hexa(pau))).max(-1) < .16)[..., None]; y_ = ((np.arange(F.ny) + .5) / F.py)[:, None]; nw = up2(F, ruido(F.H, F.W, .30 * F.W / F.w, 9, 3)); vv = .5 + .5 * np.sin(y_ * 190 + nw * 8); F.c *= np.where(p, 1 + g[..., None] * .32 + (vv[..., None] - .5) * .34, 1 + g[..., None] * .10); F.z += g * .0007; F.r = np.clip(F.r + g * .05, 0, 1); tempo(F, 0, .03, .03, '#b98a5a', .5, .18); return _ret(P, F, 'tabuas', m)
 
 
 def _fib(h, w, seed): r = np.random.default_rng(seed); g = nd.gaussian_filter(r.standard_normal((h, w)).astype(np.float32), (.8, w * .02), mode='wrap'); return g / (g.std() + 1e-9) * .4
@@ -121,12 +128,12 @@ def _ret(P, F, nome, m):
 
 
 def esteira(P=None):
-    """The mat of rushes, 1.2 m square: flat strips, two over two, so that it runs in slanting ribs; the weft a shade browner than the warp."""
-    m, n = 1.2, 48; F = Folha(m, m, 1024 / m, 2, True, True, JUNCO, .70, 81, W=1024, H=1024); g = np.random.default_rng(8); y, x = np.mgrid[0:F.ny, 0:F.nx].astype(np.float32); y = (F.ny - .5 - y) / F.ny * n; x = (x + .5) / F.nx * n; i, j = x.astype(int) % n, y.astype(int) % n; u, v = x - np.floor(x), y - np.floor(y); urd = ((i + j) % 4) < 2      # (the upright strip on top)
+    """The mat of rushes, .6 m square: split reed a finger wide, two over two, so that it runs in slanting ribs; the weft a shade browner than the warp."""
+    m, n = .60, 48; F = Folha(m, m, 512 / m, 2, True, True, JUNCO, .70, 81, W=512, H=512); g = np.random.default_rng(8); y, x = np.mgrid[0:F.ny, 0:F.nx].astype(np.float32); y = (F.ny - .5 - y) / F.ny * n; x = (x + .5) / F.nx * n; i, j = x.astype(int) % n, y.astype(int) % n; u, v = x - np.floor(x), y - np.floor(y); urd = ((i + j) % 4) < 2      # (the upright strip on top)
     def alto(t, k): a = np.abs(t - .5) * 2; return np.sqrt(np.clip(1 - a ** 4, 0, 1)) * k
     fase = lambda p, q: ((p + q) % 4)                                   # (each strip rises and dips over its two)
     along = np.where(urd, ((y + i) % 4) / 2, ((x + j - 2) % 4) / 2); along = np.clip(along, 0, 1); z = np.where(urd, alto(u, 1), alto(v, 1)) * (.35 + .65 * np.sin(along * pi) ** .5); tv, th = g.normal(0, .10, n), g.normal(0, .10, n); tom = np.where(urd, tv[i], th[j]); fv = nd.gaussian_filter(g.standard_normal((F.ny, F.nx)).astype(np.float32), (24, .9), mode='wrap'); fh = nd.gaussian_filter(g.standard_normal((F.ny, F.nx)).astype(np.float32), (.9, 24), mode='wrap'); f = np.where(urd, fv / fv.std(), fh / fh.std())
-    c = np.where(urd[..., None], lin(hexa('#dcbd7e')), lin(hexa('#bd9654'))); F.c = (c * (1 + tom + f * .07)[..., None] * (.45 + .55 * np.clip(z * 1.3, 0, 1))[..., None]).astype(np.float32); F.z += (z * .0040 + f * .00012).astype(np.float32); F.r = (.62 + f * .05).astype(np.float32); return _ret(P, F, 'esteira', m)
+    c = np.where(urd[..., None], lin(hexa('#cdb98f')), lin(hexa('#ae9668'))); F.c = (c * (1 + tom + f * .07)[..., None] * (.45 + .55 * np.clip(z * 1.3, 0, 1))[..., None]).astype(np.float32); F.z += (z * .0022 + f * .00008).astype(np.float32); F.r = (.62 + f * .05).astype(np.float32); return _ret(P, F, 'esteira', m)
 
 
 SOL_K = 1

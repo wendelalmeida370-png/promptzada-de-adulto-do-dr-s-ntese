@@ -6,8 +6,8 @@
 from asteca_figuras import *
 
 W_, H_ = 7.0, 3.6
-CLARO = os.environ.get('CLARO')
-CEU0, CEU1, LONGE, LONGE2, SOL0, SOL1, SOL2, RISCO = ('#d9a660', '#ecd09a', '#d8a862', '#cf9850', '#e6b468', '#dd9a4c', '#e8b25e', '#a86a30') if CLARO else ('#a03a29', '#8f2d22', '#8c3022', '#7a271d', '#a84a2c', '#c8703a', '#dfa04a', '#5c1a14')
+# (painted on the white lime itself, as a book is: the hall's walls are light, and its red is kept for the floor and the throne — D-1269)
+CEU0, CEU1, LONGE, LONGE2, SOL0, SOL1, SOL2, RISCO = '#e6d3a4', '#efe5cf', '#dcc596', '#cfb27e', '#efdcae', '#e0a650', '#b0462e', '#a9743f'
 AGUA, AGUA2, AGUA3 = '#2f8f93', '#1c5f6c', '#8fcfc2'
 
 

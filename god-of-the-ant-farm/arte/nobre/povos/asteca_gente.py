@@ -168,10 +168,10 @@ def antes(f): f.antes = True; return f
 def pega(x, y, d=0): return lambda G, a: x(G.em(0, 0, 1, y), *([] if not d else d))
 
 
-H_M, CHAO = 1.0, os.environ.get('CHAO', '#1f4c5e')
+H_M, CHAO = 1.0, '#eadfc6'
 def marcha(P=None):
     """The march to the throne: twelve who walk, no two alike, each with his own dress, arms and voice; between them the smoke, the flowers, the butterflies that are the dead who fought. 6.4 m, closed on itself, no one over its ends."""
-    T = Tela(L_MARCHA, H_M, 2048, 512, CHAO, 2, True, False, 31); T.pena = .22; R(T, 0, .045, REB, .030, .010, .02, linha=(.006, TINTA)); R(T, .045, .070, OCRE, .022, .004, .01, linha=(.005, TINTA)); R(T, .070, .082, '#54160f', .008); R(T, .955, 1.0, REB, .030, .010, .02, linha=(.006, TINTA)); R(T, .940, .955, TURQ, .022, .004, .008, linha=(.005, TINTA)); y0 = .092; E = lambda x, k=.685: T.em(x, y0, k); u = L_MARCHA / 12; X = lambda i: (i + .5) * u - .05
+    T = Tela(L_MARCHA, H_M, 2048, 512, CHAO, 2, True, False, 31); T.pena = .22; R(T, 0, .045, REB, .030, .010, .02, linha=(.006, TINTA)); R(T, .045, .070, OCRE, .022, .004, .01, linha=(.005, TINTA)); R(T, .070, .082, '#1f1815', .008); R(T, .955, 1.0, REB, .030, .010, .02, linha=(.006, TINTA)); R(T, .940, .955, TURQ, .022, .004, .008, linha=(.005, TINTA)); y0 = .092; E = lambda x, k=.685: T.em(x, y0, k); u = L_MARCHA / 12; X = lambda i: (i + .5) * u - .05
     esc = lambda t, r=.150: (lambda G, a=0: escudo(G.em(.0, .0, r), t, LN / r)); g = np.random.default_rng(5)
     preto = [(.30, .50, '#2a2020')]; am = [(.44, .66, OCRE), (.16, .28, OCRE)]; ver = [(-.1, .24, VERM)]; az = [(.66, 1., AZUL), (.0, .16, AZUL)]
     # 1 the shell, 2 eagle, 3 jaguar, 4 the captain with his standard, 5 the priest with smoke, 6 quilted with darts, 7 the lord, 8 the drum, 9 the plumed one, 10 the lady with maize, 11 eagle with spear, 12 jaguar with the fan

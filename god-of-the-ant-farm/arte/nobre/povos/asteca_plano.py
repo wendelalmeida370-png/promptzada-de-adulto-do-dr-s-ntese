@@ -137,8 +137,8 @@ def rodape(ppm):
 
 
 def serpentes(ppm):
-    """The cornice: serpents that swim one behind the other, no two of a colour, in the red of the wall."""
-    h = .36; T = _tira(h, L_BAIXO, ppm, 12, '#7d2119'); T.pena = .2; R(T, 0, .030, REB, .020, .006, .012, linha=(.004, TINTA)); R(T, .325, h, REB, .020, .006, .012, linha=(.004, TINTA)); R(T, .030, .040, TURQ, .010); R(T, .315, .325, TURQ, .010); u = L_BAIXO / 3
+    """The cornice: serpents that swim one behind the other, no two of a colour, in the dark of the water."""
+    h = .36; T = _tira(h, L_BAIXO, ppm, 12, '#33201c'); T.pena = .2; R(T, 0, .030, REB, .020, .006, .012, linha=(.004, TINTA)); R(T, .325, h, REB, .020, .006, .012, linha=(.004, TINTA)); R(T, .030, .040, TURQ, .010); R(T, .315, .325, TURQ, .010); u = L_BAIXO / 3
     for i, (c, c2, ve, pn) in enumerate(((TURQ, TURQ2, (OCRE, VERM), (PLUMA, PLUMA2)), (OCRE, OCRE2, (CREME, VERM), (VERM2, OCRE)), (AZUL2, '#a9c6d6', (CREME, OCRE), (PLUMA, TURQ)))):
         x = np.linspace(0, 1, 160); X = i * u + .10 + x * (u - .31); Y = .168 + .058 * np.sin(x * 2 * pi * 3.5 + .6) * np.clip(x * 6, .2, 1) * np.clip((1 - x) * 5, 0, 1) + .012 * x; serpente(T, np.stack([X, Y], 1), .050, 1, .006, c, c2, ve, pn, CREME, 1.55, .62, .0055, kc=3.3)
     return pronto(T, corte=.0018)
@@ -146,7 +146,7 @@ def serpentes(ppm):
 
 def discos(ppm):
     """The ringed discs in their row, each in a square of its own, and between them the pair of tied reeds."""
-    h = .50; T = _tira(h, L_ALTO, ppm, 13, '#6f1d17'); T.pena = .15; n = 9; u = L_ALTO / n
+    h = .50; T = _tira(h, L_ALTO, ppm, 13, '#4f1712'); T.pena = .15; n = 9; u = L_ALTO / n
     for y0, y1, c in ((0, .045, REB), (.455, .5, REB)): R(T, y0, y1, c, .018, .006, .016, linha=(.005, TINTA))
     R(T, .045, .062, OCRE, .012); R(T, .438, .455, OCRE, .012)
     for i in range(n):
@@ -157,8 +157,8 @@ def discos(ppm):
 
 
 def greca(ppm):
-    """The stepped fret: the stair that climbs and the hook that comes out of it, cream over a red bed three fingers deep, its lip painted; in what is left open, a smaller stair in blue."""
-    h = .90; T = _tira(h, L_ALTO, ppm, 14, '#701c16'); T.pena = .15; n = 5; u = L_ALTO / n; gx, y0 = u / 9, .075; gy = (h - .15) / 7
+    """The stepped fret: the stair that climbs and the hook that comes out of it, cream over a black bed three fingers deep, its lip painted; in what is left open, a smaller stair in blue."""
+    h = .90; T = _tira(h, L_ALTO, ppm, 14, '#2a1d1a'); T.pena = .15; n = 5; u = L_ALTO / n; gx, y0 = u / 9, .075; gy = (h - .15) / 7
     R(T, 0, y0 - .012, REB, .034, .008, .018, linha=(.006, TINTA)); R(T, h - .063, h, REB, .034, .008, .018, linha=(.006, TINTA)); R(T, y0 - .012, y0, OCRE, .026)
     for i in range(n):
         q = lambda a, b, c, d: caixa(i * u + a * gx, y0 + b * gy, i * u + c * gx, y0 + d * gy); f = une(q(0, 0, 1.02, 1), q(1, 0, 2.02, 2), q(2, 0, 3.02, 3), q(3, 0, 4, 6.6), q(3, 5.6, 8, 6.6), q(7, 1.9, 8, 6.6), q(5, 1.9, 8, 2.9), q(5, 1.9, 6, 4.5))
@@ -178,30 +178,36 @@ def _fibra(h, w, seed): r = np.random.default_rng(seed); g = nd.gaussian_filter(
 
 
 def viga(ppm):
-    """The beam: cedar, its face cut with the twisted rope, the open eyes of the night between two rows of eagle down, colour left in the cuts. Light, for a ceiling is seen from below and lit by little."""
-    h = .40; T = _tira(h, L_ALTO, ppm, 15, '#c48a55'); T.pena = .15; n = 9; u = L_ALTO / n
-    R(T, 0, .030, '#c48a55', .020, .006, .014, linha=(.004, '#3a1f12')); R(T, .370, .40, '#c48a55', .020, .006, .014, linha=(.004, '#3a1f12')); R(T, .030, .095, VERM, -.004); R(T, .305, .370, VERM, -.004); m = 60; v = L_ALTO / m
+    """The beam: cedar left bare, two grooves run along it, between them the twisted rope; at every yard and more one ringed disc, its colour in the cut. Light, for a ceiling is seen from below and lit by little."""
+    h = .40; T = _tira(h, L_ALTO, ppm, 15, '#c48a55'); T.pena = .15; n = 4; u = L_ALTO / n; pau = '#c48a55'
+    for a, b in ((0, .045), (.355, .40)): R(T, a, b, pau, .016, .012, .024, linha=(.004, '#3a1f12'))
+    for a, b in ((.075, .087), (.313, .325)): R(T, a, b, '#8a3426', -.006)
+    m = 54; v = L_ALTO / m
     for i in range(m):
-        for y, s in ((.095, -1), (.305, 1)): c = (OCRE2, CREME, TURQ2)[i % 3]; T.forma(cv([(i * v, y), (i * v + v * .96, y), (i * v + v * .90, y + s * .036), (i * v + v * .48, y + s * .058), (i * v + v * .06, y + s * .036)], 5), c, .006, .005, .016, linha=(.004, '#3a1f12'))
-    R(T, .095, .305, '#3f8a86', -.006, linha=(.005, '#3a1f12'))
+        x = (i + .5) * v
+        if min(abs((x % u) - u / 2), u) > .19: T.forma(cv(mo.poe([(-.075, -.030), (-.03, -.046), (.05, .010), (.075, .030), (.03, .046), (-.05, -.010)], x, .20), 6), pau, .010, .012, .024, linha=(.004, '#5a3319'))
     for i in range(n):
-        x = (i + .5) * u; T.forma(cv([(x - .105, .20), (x - .05, .262), (x + .05, .262), (x + .105, .20), (x + .05, .138), (x - .05, .138)], 7), CREME, .006, .008, .03, linha=(.006, TINTA)); T.forma(bola(x, .20, .046), VERM, .012, .008, .04, linha=(.005, TINTA)); T.mancha(bola(x, .20, .018), TINTA); T.forma(mo.fita(ab([(x - .125, .212), (x - .06, .285), (x + .06, .285), (x + .125, .212)]), [.012, .026, .012]), '#b9804e', .014, .006, .012, linha=(.004, '#3a1f12'))
-        X = i * u; [T.forma(cv(mo.poe([(-.080, -.035), (-.03, -.052), (.05, .012), (.080, .035), (.03, .052), (-.05, -.012)], X + d, .20), 6), ('#c98f58', OCRE2)[k % 2], .008 + .003 * (k % 2), .009, .024, linha=(.005, '#3a1f12')) for k, d in enumerate((-.112, -.056, 0, .056, .112))]
-    F = _so(T, dict(corte=.0018, vario=.14)); c = np.abs(F.c - lin(hexa('#c48a55'))).max(-1) < .10; madeira(F, borra(c.astype(np.float32), 1.), '#c68d58'); return tempo(F, 0, .04, .05, '#a9774a', .5, .28)
+        x = (i + .5) * u; T.forma(bola(x, .20, .135, n=48), pau, .008, .012, .030, linha=(.005, '#3a1f12'))
+        for k in range(12): a = k * pi / 6; T.mancha(bola(x + cos(a) * .112, .20 + sin(a) * .112, .010), '#8a3426')
+        joia(T, x, .20, .082, .018, (TURQ, CREME, VERM), False, 1.4, .006)
+    F = _so(T, dict(corte=.0018, vario=.14)); c = np.abs(F.c - lin(hexa(pau))).max(-1) < .10; madeira(F, borra(c.astype(np.float32), 1.), '#c68d58'); return tempo(F, 0, .04, .05, '#a9774a', .5, .28)
 
 
 def batente(ppm):
-    """What runs round a door: a red band bound at every foot by a knotted ribbon, between the knots a jewel with its gold bells; a white fillet each side."""
-    h = .30; T = _tira(h, L_BAIXO, ppm, 16, VERM); T.pena = .15; n = 9; u = L_BAIXO / n
-    for a, b, c, z in ((0, .038, REB, .020), (.262, .30, REB, .020), (.038, .052, TURQ, .012), (.248, .262, TURQ, .012)): R(T, a, b, c, z, .006, .014, linha=(.004, TINTA))
+    """What runs round a door: a cord of two strands, cotton and red, on the burnt oxide, a ball of eagle's down tied to it at every foot; on each side the little stair, a white fillet out of all."""
+    h = .30; T = _tira(h, L_BAIXO, ppm, 16, '#6e2018'); T.pena = .15; n = 9; u = L_BAIXO / n; g = np.random.default_rng(6)
+    for a, b, c, z in ((0, .034, REB, .020), (.266, .30, REB, .020), (.034, .044, TINTA, .006), (.256, .266, TINTA, .006)): R(T, a, b, c, z, .006, .014)
+    k = 54; e = L_BAIXO / k
+    for i in range(k):
+        x = i * e
+        for y, s in ((.044, 1), (.256, -1)): T.forma([(x + .006, y), (x + e - .006, y), (x + e - .006, y + s * .014), (x + e * .74, y + s * .014), (x + e * .74, y + s * .028), (x + e * .26, y + s * .028), (x + e * .26, y + s * .014), (x + .006, y + s * .014)], ('#d9c79c', '#2f7d78')[i % 2], .006, .003, .008, linha=(.003, TINTA))
+    m = 108; v = L_BAIXO / m
+    for i in range(m): T.forma(cv(mo.poe([(-.042, -.016), (-.016, -.025), (.028, .006), (.042, .016), (.016, .025), (-.028, -.006)], (i + .5) * v, .150), 5), (CREME, '#9c3a2a')[i % 4 == 1], .012, .010, .016, linha=(.003, TINTA))
     for i in range(n):
-        x = (i + .5) * u; X = i * u
-        for s in (-1, 1):                                              # (the knot: two loops, two tails)
-            T.forma(cv([(X, .15), (X + s * .04, .205), (X + s * .115, .225), (X + s * .125, .165), (X + s * .05, .148)], 7), TURQ, .008, .007, .02, linha=(.005, TINTA)); T.forma([(X, .155), (X + s * .035, .095), (X + s * .120, .068), (X + s * .100, .098), (X + s * .125, .118), (X + s * .05, .150)], OCRE, .006, .005, .016, linha=(.005, TINTA)); T.linha(ab([(X + s * .02, .165), (X + s * .07, .192), (X + s * .10, .190)]), .006, CREME)
-        T.forma(caixa(X - .022, .115, X + .022, .185), CREME, .016, .006, .012, linha=(.005, TINTA)); T.linha([(X, .12), (X, .18)], .009, VERM)
-        joia(T, x, .160, .062, .010, (TURQ, CREME, VERM), True, 1.5, .007)
-        for d in (-.095, .095): joia(T, x + d, .150, .026, .008, (OCRE, VERM, CREME), False, .8, .005)
-        for d in (-.034, 0, .034): T.linha([(x + d, .10), (x + d, .085)], .006, TINTA); T.ouro(cv([(x + d - .006, .098), (x + d + .006, .098), (x + d + .015, .068), (x + d, .058), (x + d - .015, .068)], 5), .012, .006, .010, linha=(.004, TINTA)); T.mancha(bola(x + d, .066, .003), TINTA)
+        x = (i + .5) * u; L = T.em(x, .150)
+        for r, q, z in ((.066, 15, .016), (.047, 11, .022), (.027, 7, .028)):    # (the down: tuft over tuft, each its own way)
+            for j in range(q): a = 2 * pi * (j + g.uniform(-.2, .2)) / q; L.forma(bola(cos(a) * r * .62, sin(a) * r * .62, r * .46, r * .40, n=12), (CREME, '#f3ead6', '#e3d6b8')[j % 3], z, .010, .020, linha=(.0022, '#8c7c60'))
+        L.forma(bola(0, 0, .020, n=14), '#f3ead6', .034, .008, .016)
     return pronto(T, corte=.0016)
 
 
@@ -222,7 +228,7 @@ def borda_piso(ppm):
 
 
 def baixas(P): return empilha([('borda-piso', .40, borda_piso), ('serpentes', .36, serpentes), ('batente', .30, batente), ('rodape', .25, rodape), ('degrau', .15, degrau)], 1024, L_BAIXO, 'baixas', P)
-def altas(P): return empilha([('greca', .90, greca), ('discos', .50, discos), ('viga', .40, viga)], 512, L_ALTO, 'altas', P)
+def altas(P): return empilha([('ondas', 1.0, lambda ppm: getattr(__import__('asteca_camaras'), 'ondas')(ppm)), ('greca', .90, greca), ('discos', .50, discos), ('viga', .40, viga)], 768, L_ALTO, 'altas', P)
 
 
 def empilha(nomes, H, L, set_, P):
@@ -236,10 +242,10 @@ def empilha(nomes, H, L, set_, P):
 def _de(modulo, nome): return lambda P: getattr(__import__(modulo), nome)(P)   # (the great pictures have files of their own: asteca_codice, asteca_gente, asteca_salas)
 
 
-FAZ = dict(codice=_de('asteca_codice', 'codice'), marcha=_de('asteca_gente', 'marcha'), jardim=_de('asteca_codice', 'jardim'), baixas=baixas, altas=altas, penacho=_de('asteca_salas', 'penacho'), sol=_de('asteca_salas', 'sol'), reboco_polido=_de('asteca_salas', 'reboco_polido'), reboco_branco=_de('asteca_salas', 'reboco_branco'), tabuas=_de('asteca_salas', 'tabuas'), esteira=_de('asteca_salas', 'esteira'))
+FAZ = dict(codice=_de('asteca_codice', 'codice'), marcha=_de('asteca_gente', 'marcha'), jardim=_de('asteca_codice', 'jardim'), baixas=baixas, altas=altas, penacho=_de('asteca_salas', 'penacho'), sol=_de('asteca_salas', 'sol'), reboco_polido=_de('asteca_salas', 'reboco_polido'), reboco_branco=_de('asteca_salas', 'reboco_branco'), tabuas=_de('asteca_salas', 'tabuas'), esteira=_de('asteca_salas', 'esteira'), tributos=_de('asteca_camaras', 'tributos'), noite=_de('asteca_camaras', 'noite'), estrelas=_de('asteca_camaras', 'estrelas'))
 w = lambda q, *f: ('webp', q, *f)
-GUARDA = dict(codice=dict(a=w(80), n=w(46), o=w(28), heroi=1), marcha=dict(a=w(78), n=w(48), o=w(28)), jardim=dict(a=w(72), n=w(42), o=w(26)), baixas=dict(a=w(72), n=w(50), o=w(28)), altas=dict(a=w(70), n=w(44), o=w(28)), penacho=dict(a=w(74), n=w(44), o=w(26)), sol=dict(a=w(80), n=w(48), o=w(28), heroi=1),
-              reboco_polido=dict(a=w(80), n=w(80), o=w(66), set='reboco-polido'), reboco_branco=dict(a=w(80), n=w(80), o=w(66), set='reboco-branco'), tabuas=dict(a=w(60), n=w(38), o=w(24)), esteira=dict(a=w(50), n=w(46), o=w(22)))
+GUARDA = dict(codice=dict(a=w(80), n=w(46), o=w(28), heroi=1), marcha=dict(a=w(78), n=w(48), o=w(28)), jardim=dict(a=w(72), n=w(42), o=w(26)), baixas=dict(a=w(72), n=w(50), o=w(28)), altas=dict(a=w(70), n=w(44), o=w(28)), penacho=dict(a=w(56), n=w(32), o=w(14)), sol=dict(a=w(80), n=w(48), o=w(28), heroi=1),
+              reboco_polido=dict(a=w(80), n=w(80), o=w(66), set='reboco-polido'), reboco_branco=dict(a=w(80), n=w(80), o=w(66), set='reboco-branco'), tabuas=dict(a=w(62), n=w(78), o=w(26)), esteira=dict(a=w(56), n=w(58), o=w(24)), tributos=dict(a=w(74), n=w(42), o=w(24)), noite=dict(a=w(74), n=w(40), o=w(22)), estrelas=dict(a=w(66), n=w(60), o=w(24)))
 
 
 if __name__ == '__main__':
