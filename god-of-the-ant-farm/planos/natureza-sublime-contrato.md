@@ -424,6 +424,9 @@ da parte mexida** (D-666); as longas marcadas «antes da versão». Cada `qa/X-i
   giro de 180° em meio segundo sem rastro · `ONLY=e11` e as fotos na Alta e na Ultra · as salas dos palácios de novo ao nascer, ao pôr e à
   noite.
 - **Na Média:** as cores novas, o panorama de nuvens, a sombra delas, a chuva com telhado, o raio em galhos.
+- **Herdado (achado com a L-2629, regra 739), já na onda 0:** na Média o 3D desenha direto na tela, com a curva de tom dentro de cada
+  material. Os cartões de luz sob a copa (`shafts`, `js/ceu3d.js`) somam a sua luz pequena **depois** dela e ficam claros demais nas bordas
+  finas: a cor entra inteira na curva e só então é multiplicada pela transparência, e a força deles é reafinada com a luz nova.
 
 ### F3 — O mar e a praia (regras 780–789 · D-1330–1339 · L-2725–2736 · T-2580–2589)
 

@@ -451,7 +451,11 @@ void main() {
   // pieces they draw, and in that same frame the one goes in and the other out (Sa.entra): the old inside is drawn until then)
   Sa.FATIA = 3.5; const fatia = () => Sa.FATIA * ((G.Realm && G.Realm.folga) || 1); // (milliseconds a frame; more behind the dark of a passage: Realm.folga)
   const nobre = b => !!(G.Nobre3D && G.Nobre3D.on() && RECEITAS.has(Sa.povoDe(b)));
-  Sa.rooms = (b, p) => p.rooms.filter(m => Sa.receita(Sa.povoDe(b), m.fn));
+  // (the houses of power and of worship, and no other: a room is named by what is done in it, and a store's hall is a 'nave' too, a tavern-keeper's
+  // chamber an 'aposento', a Greek house's entrance a 'vestibulo' — they wore the palace's marble and its bronze doors, L-2626. A building a later
+  // wave dresses says its type here)
+  Sa.CASAS = new Set(['paco', 'palacio', 'grande_palacio', 'palacio_colossal', 'temple', 'biblioteca', 'banhos']);
+  Sa.rooms = (b, p) => (Sa.CASAS.has(b.type) ? p.rooms.filter(m => Sa.receita(Sa.povoDe(b), m.fn)) : []);
   // (a building the people's art dresses: a noble room in it, or a front of its own)
   const vestida = (b, p) => nobre(b) && (Sa.rooms(b, p).length > 0 || !!(G.Fachada3D && G.Fachada3D.veste && G.Fachada3D.veste(b)));
   const devePortas = (o, sig) => !!(o.leaves && o.leaves.length) && o.folhasErro !== sig && !(o.folhas && o.folhas.sig === sig);

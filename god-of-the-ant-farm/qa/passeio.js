@@ -12,11 +12,11 @@
 //   p7  quando o palácio cai com o corpo dentro, o passeio não quebra e a lista não o tem mais
 //   p8  a primeira vista (D-1282): todo palácio tem a do salão e a da fachada, o olho passa livre do começo ao fim e acaba atrás do corpo, e a
 //       do trono começa perto dele
-//   p9  o olho tem lugar atrás do corpo em todo lugar do passeio (L-2623), e a cortina só abre com a fachada, ou as salas, vestidas — a arte a
+//   p9  o olho tem lugar atrás do corpo em todo lugar do passeio — pela planta e pela própria câmera do jogo (L-2623) —, e a cortina só abre com a fachada, ou as salas, vestidas — a arte a
 //       caminho e a obra por fazer a seguram, um prazo a solta, e os quadros do escuro trabalham mais (L-2624); dentro de um palácio, a linha do
 //       lugar diz a cidade dele (L-2625)
 //   node qa/passeio.js [mundo ou save.json,…]        ONLY=p1,p2
-const path = require('path'), fs = require('fs'); const T = require(path.join(__dirname, 'visual', 'tres-node.js')); const { G, M } = T.load({ extra: [] });
+const path = require('path'), fs = require('fs'); const T = require(path.join(__dirname, 'visual', 'tres-node.js')); const { G, M, THREE } = T.load({ extra: [] });
 const Pa = G.Passeio, TL = G.Space.TILE; const has = k => fs.existsSync(path.join(__dirname, '..', 'worlds', k + '.js'));
 const MUNDOS = (process.argv[2] || ['vitrine', 'metropole', 'mega'].filter(has).join(',')).split(','); const ONLY = (process.env.ONLY || '').split(',').filter(Boolean); const on = p => !ONLY.length || ONLY.includes(p);
 const bad = []; let n = 0; const ok = (c, m) => { n++; if (!c) bad.push(m); return c; };
@@ -35,11 +35,15 @@ for (const M0 of MUNDOS) {
       const d1 = Math.hypot(q.e1[0] - X, q.e1[2] - Z); ok(d1 < (id === 'trono' ? 3 : 5.5), `${W} #${b.id}: a primeira vista (${id}) acaba a ${d1.toFixed(1)} m do corpo`); if (id === 'trono') { const d0 = Math.hypot(q.e0[0] - q.a0[0], q.e0[2] - q.a0[2]); ok(d0 < 3.2 && d0 > 1.2, `${W} #${b.id}: a primeira vista começa a ${d0.toFixed(1)} m do trono`); } }
   if (on('p6')) for (const b of L) { const v = Pa.corpo(b); if (!ok(v, `${W} #${b.id}: ninguém para viver ali`)) continue; const l = G.Casa.lordOf(b); if (l && G.Possess.can(l).ok && l.age >= 16) ok(v === l, `${W} #${b.id}: o corpo é de ${v.name}, e quem governa é ${l.name}`); ok(v.age >= 16, `${W} #${b.id}: o corpo é de uma criança (${v.age})`); ok(v === l || G.Vg.canSend(v), `${W} #${b.id}: o corpo é de quem a cidade não pode mandar (${v.name})`);
     if (v !== l) { const livre = [...G.S.villagers.values()].some(q => q.set === b.set && q.age >= 16 && G.Possess.can(q).ok && G.Vg.canSend(q) && !(q.carry && q.carry.n > 0)); ok(!livre || !(v.carry && v.carry.n > 0), `${W} #${b.id}: o corpo é de quem leva carga nos braços (${v.name}), havendo quem não leve`); } }
-  if (on('p9')) { const { CELL } = G.Interiors; void CELL; const pior = [];
+  if (on('p9')) { const { CELL } = G.Interiors; void CELL; const pior = [], fora = [], dentro = [];
     for (const b of L) for (const q of Pa.lugares(b)) { const at = Pa.ponto(b, q.id); if (!at) continue; const ux = -Math.cos(at.yaw), uz = -Math.sin(at.yaw);
       if (at.b) { const p = G.Space.planNow(b), r = p.rooms.find(m => m.lv === at.lv && at.x >= m.r[0] && at.x <= m.r[2] && at.z >= m.r[1] && at.z <= m.r[3]).r; let d = 0; while (d < 6 && at.x + ux * d > r[0] && at.x + ux * d < r[2] && at.z + uz * d > r[1] && at.z + uz * d < r[3]) d += 0.05; const lado = Math.hypot(r[2] - r[0], r[3] - r[1]); pior.push(d); ok(d >= Math.min(q.id === 'trono' ? 1.9 : 1.3, lado * 0.2), `${W} #${b.id}: ${q.id} com ${d.toFixed(1)} m atrás do corpo, num cômodo de ${lado.toFixed(0)} m`); }
       else { const cheia = d => { const x = Math.floor(at.x + ux * d / TL), y = Math.floor(at.y + uz * d / TL), o = G.S.buildings.get(G.S.occ[G.W.idx(x, y)]); return !!(o && !/^(square|road|well|farm|garden)$/.test(o.type)); }; const c = [1.2, 2.4, 3.6].filter(cheia).length; ok(c < 2, `${W} #${b.id}: um prédio a menos de 2,4 m atrás do corpo na fachada (${q.id})`); } }
-    console.log(`   atrás do corpo, nos cômodos: de ${Math.min(...pior).toFixed(1)} a ${Math.max(...pior).toFixed(1)} m`);
+    // (and the game's own camera, two seconds of it behind the body put there: a hand from a wall that ran along beside it, the eye went in and out of
+    // the wall, from 0.4 to 2 m — the plan alone did not say so)
+    { const cam = new THREE.PerspectiveCamera(60, 390 / 844, 0.1, 2000), C3 = G.Cam3D; for (const b of L) for (const q of Pa.lugares(b)) { const at = Pa.ponto(b, q.id), v = Pa.corpo(b); if (!at || !v || !G.Possess.take(v).ok) continue; if (G.Possess.pousa(at) === true) { G.Avatar.attach(v, at.yaw); C3.attach(G.Avatar.pos(), at.yaw); let m = 99;
+        for (let k = 0; k < 60; k++) { C3.update(0.033, Object.assign({ h: 1.75 }, G.Avatar.pos()), cam); if (k > 25) m = Math.min(m, C3.cur); } (at.b ? dentro : fora).push(m); ok(m > (at.b ? 1.4 : 2.6), `${W} #${b.id}: o olho a ${m.toFixed(1)} m do corpo (${q.id})`); G.Avatar.detach(); } G.Possess.release(); } }
+    console.log(`   atrás do corpo, nos cômodos: de ${Math.min(...pior).toFixed(1)} a ${Math.max(...pior).toFixed(1)} m; o olho do jogo, na rua: de ${Math.min(...fora).toFixed(1)} a ${Math.max(...fora).toFixed(1)} m; dentro: de ${Math.min(...dentro).toFixed(1)} a ${Math.max(...dentro).toFixed(1)} m`);
     // (the curtain: asked as the modes ask it, with the art's and the works' answers put by hand)
     const N = G.Nobre3D, Fa = G.Fachada3D, Sa = G.Sala3D, M3 = G.Modes, st = M3.state, sw = M3.switchTo, g = { e: N.estado, f: Fa.pronta, s: Sa.pronta, t: M3.t }; let at = null; const b = L[0]; M3.state = 'INC'; M3.switchTo = (v, a) => { at = a; return true; };
     try { let est = 'vindo', vest = false; N.estado = () => est; Fa.pronta = () => vest; Sa.pronta = () => vest; M3.t = 100; const on0 = Pa.on;

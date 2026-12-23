@@ -296,7 +296,16 @@ IncidentLight directLight;`);
     // still reads as marble — L-2598)
     rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g );\n\t\t#ifdef NOBRE\n\t\t{ vec3 nbL = pointLight.position - geometryPosition; float nbD = dot( nbL, nbL ); directLight.color *= nbD / ( nbD + 0.8 ); float nbM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + nbM * nbM * 0.3 ); }\n\t\t#endif');
     rep('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= gxKS;');
-    rep('lights_fragment_begin', 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );', 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal ) * gxSK;');
+    // (what lights a ceiling is the room's own floor, lit by the same openings — not the land out of doors, whose bounce is the sun's on the
+    // ground and dies with the afternoon: from two o'clock on every ceiling went black under a hall still full of day. A noble floor, of
+    // polished stone, gives back more than half of what falls on it; beaten earth and boards, a third — L-2628)
+    rep('lights_fragment_begin', 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );', `{ HemisphereLight gxH = hemisphereLights[ i ];
+		#ifdef NOBRE
+		gxH.groundColor = max( gxH.groundColor, gxH.skyColor * vec3( 0.66, 0.58, 0.48 ) * gxIn );
+		#else
+		gxH.groundColor = max( gxH.groundColor, gxH.skyColor * vec3( 0.38, 0.33, 0.27 ) * gxIn );
+		#endif
+		irradiance += getHemisphereLightIrradiance( gxH, geometryNormal ) * gxSK; }`);
     // (a lightning flash: the whole sky lights up for an instant — what is under the canopy less)
     rep('lights_fragment_begin', '#if ( NUM_HEMI_LIGHTS > 0 )', '#if ( NUM_HEMI_LIGHTS > 0 )\n\tirradiance += gxFlash.rgb * gxSK * 0.6;');
     // the air: where each point is in the world (for the mist, which lies low), carried to the fragment
@@ -494,9 +503,12 @@ ${GXAIR}`;
           // (lit on top and toward the key light, dark at the base — darker as the cloud is heavier with rain; the far ones in the haze)
           float up = smoothstep(0.1, 0.85, vU.y); vec3 c = mix(uSh * (1.0 - vK.y * 0.55), uLit, up * (0.55 + 0.45 * t.r)) + gxFlash.rgb * 2.2 * vK.y;
           c = mix(c, gxHaze(normalize(vec3(vD.x, max(vD.y, 0.0) * 0.25, vD.z))), clamp(1.0 - vK.z, 0.0, 0.85));
-          gl_FragColor = vec4(c * a, a);
+          // (a veil's colour goes through the tone curve before its transparency, not after: drawn straight to the screen — the Média —, a colour
+          // already thinned by its alpha came out of the curve far too bright, and a grey shower shone in front of the sky — L-2629)
+          gl_FragColor = vec4(c, a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
+          gl_FragColor.rgb *= a;
         }` });
     m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; // (premultiplied: soft over the sky)
     cl3 = new THREE.Mesh(g, m); cl3.frustumCulled = false; cl3.renderOrder = -0.3; scene.add(cl3);
@@ -504,14 +516,16 @@ ${GXAIR}`;
     const cg = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true); cg.translate(0, 0.5, 0);
     const cm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, uniforms: { uT: U.time, uCol: { value: new THREE.Color() }, uA: { value: 0 }, gxGr: GX.gxGr, gxTn: GX.gxTn },
       vertexShader: 'varying vec2 vU; varying float vY; varying float vR; void main() { vU = uv; vY = position.y; vec4 w = modelMatrix * vec4(position, 1.0); vR = abs(dot(normalize(position.xz), normalize(w.xz - cameraPosition.xz))); gl_Position = projectionMatrix * viewMatrix * w; }',
-      // (each streak falls at its own pace and melts into the next; none at the cylinder's edge, where the two walls would draw a line: L-2599)
+      // (each streak falls at its own pace and melts into the next; none at the cylinder's edge, where the two walls would draw a line — of twenty
+      // sides, the corner one sees as its edge may be turned nine degrees to the eye, 0.16: nothing yet there — L-2599, L-2629)
       fragmentShader: `uniform float uT; uniform vec3 uCol; uniform float uA; varying vec2 vU; varying float vY; varying float vR;
         float fio(float i) { float st = fract(sin(mod(i, 90.0) * 12.9898) * 43758.5453); float fall = fract(vU.y * 3.0 + uT * (0.9 + st * 0.6) + st); return (0.55 + 0.45 * smoothstep(0.2, 0.75, fall) * (1.0 - smoothstep(0.8, 1.0, fall))) * (0.6 + 0.4 * st); }
         void main() { float x = vU.x * 90.0, i = floor(x), f = smoothstep(0.0, 1.0, x - i);
-          float a = uA * mix(fio(i), fio(i + 1.0), f) * smoothstep(0.0, 0.25, vY) * (1.0 - smoothstep(0.55, 1.0, vY)) * smoothstep(0.0, 0.6, vR);
-          gl_FragColor = vec4(uCol * a, a);
+          float a = uA * mix(fio(i), fio(i + 1.0), f) * smoothstep(0.0, 0.25, vY) * (1.0 - smoothstep(0.55, 1.0, vY)) * smoothstep(0.17, 0.75, vR);
+          gl_FragColor = vec4(uCol, a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
+          gl_FragColor.rgb *= a;
         }` });
     cm.blending = THREE.CustomBlending; cm.blendSrc = THREE.OneFactor; cm.blendDst = THREE.OneMinusSrcAlphaFactor;
     curtain = []; for (let k = 0; k < 6; k++) { const mt = cm.clone(); mt.uniforms.uT = U.time; mt.blending = THREE.CustomBlending; mt.blendSrc = THREE.OneFactor; mt.blendDst = THREE.OneMinusSrcAlphaFactor; const mm = new THREE.Mesh(cg, mt); mm.frustumCulled = false; mm.visible = false; mm.renderOrder = -0.2; scene.add(mm); curtain.push(mm); }

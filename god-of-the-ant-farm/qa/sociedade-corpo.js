@@ -54,7 +54,7 @@ M.pronto(WORLD); const S = () => G.S;
 // the body: a grown one with a house, in a town with others
 // (the world to the morning first: people awake and out of doors)
 { let k = 0; while (k++ < 300 && (G.isNight() || G.isEvening() || G.S.time < 0.15)) M.viver(1); }
-let v = null; for (const set of [...S().settlements.values()].sort((a, b) => G.Village.pop(b.id) - G.Village.pop(a.id) || a.id - b.id)) { const vs = people(o => o.set === set.id && o.age >= 18 && o.age < 55 && !o.captive && !o.jail && !o.aboard && o.home && S().buildings.get(o.home) && G.Village.bedsOf(S().buildings.get(o.home)) > 0); if (vs.length > 3) { v = vs[0]; break; } }
+let v = null; for (const set of [...S().settlements.values()].sort((a, b) => G.Village.pop(b.id) - G.Village.pop(a.id) || a.id - b.id)) { const vs = people(o => o.set === set.id && o.age >= 18 && o.age < 55 && !o.captive && !o.jail && !o.aboard && o.home && S().buildings.get(o.home) && G.Village.bedsOf(S().buildings.get(o.home)) > 0 && (o.sleeping || o.inside ? !o.ug : Po.can(o).ok)); if (vs.length > 3) { v = vs[0]; break; } }
 if (v) god(() => { G.Vg.endTask(v); v.sleeping = false; v.inside = 0; });
 if (!v || !Po.take(v).ok) { ok('c0 encarnar', false, v ? `${v.name}: ${JSON.stringify(Po.can(v))}` : 'ninguém'); process.exit(1); }
 god(() => { v.hunger = 5; v.energy = 100; }); G.Avatar.attach(v, 0); frames(6);
@@ -70,6 +70,10 @@ if (on('c1')) {
   const p = folk.find(o => o !== folk[0] && o !== folk[1] && B.sabe(o, r) === 'boato'); const line = p ? K.boatos(p).find(n => n.id === r.id) : null;
   const god0 = K.boatos(null);
   const h = Z ? [K.hearsNow(p, { txt: 'x', x: Z.cx, y: Z.cy }), K.hearsNow(p, { txt: 'x', x: A.cx, y: A.cy }), K.hearsNow(p, { txt: 'x' }), K.hearsNow(null, { txt: 'x', x: Z.cx, y: Z.cy })] : [false, true, true, true];
+  // (a building of another town standing nearer to this one's middle: the news of it is of those who own it — L-2630)
+  const mid = b => ({ txt: 'x', x: b.x + b.w / 2, y: b.y + b.h / 2 }); const wb = Z ? [...S().buildings.values()].find(b => b.set === A.id && b.built && G.S.occ[G.W.idx(Math.floor(b.x + b.w / 2), Math.floor(b.y + b.h / 2))] === b.id) : null; let dono = !Z || !!wb;
+  if (wb) { wb.set = Z.id; dono = K.hearsNow(p, mid(wb)) === false; wb.set = A.id; dono = dono && K.hearsNow(p, mid(wb)) === true; }
+  ok('c1 a-notícia-é-de-quem-é-o-prédio', dono, wb ? `${wb.type}: ${dono ? 'da cidade dona dele' : 'DA MAIS PERTO'}` : 'uma cidade só');
   ok('c1 a-faixa-do-corpo', !!line && line.txt.startsWith('Dizem que ') && line.txt.includes(folk[1].name) && !god0.length && h[0] === false && h[1] && h[2] && h[3],
     `${p ? p.name : '—'} ouve: «${line ? line.txt : '—'}»; o deus: ${god0.length} boatos; a crônica de ${Z ? Z.name : 'outra cidade'} na hora: ${h[0] ? 'SIM' : 'não (só pela conversa)'}, a da própria cidade: ${h[1] ? 'sim' : 'NÃO'}`);
 }

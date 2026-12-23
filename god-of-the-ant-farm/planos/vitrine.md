@@ -328,3 +328,35 @@ bronze dourado.
   cada vez; o Cycles com poucas amostras.
 - **O registro:** cada defeito achado no jogo, cada limite e cada decisão numa linha do `qa/AUDIT.md` (§24, «A vitrine»), com os números da
   frente; regra nova no `qa/guard.js` com o seu número; prova nova com a sua linha no `qa/README.md`.
+
+## 11. O que as revisões ensinaram (leia antes de esculpir, desenhar ou armar)
+
+Dois críticos de olhos frescos olharam o grego pronto: o salão do trono ficou com 8,5, e as outras salas não. O que separou uma nota da
+outra, medido nas fotos — vale para todo povo:
+
+1. **O dia entra.** Às 10 h, o teto grego media 0,15 de luminância contra 0,48 da coluna: caixotão azul-marinho com viga ocre vira cáqui e
+   preto. O teto pede vigas claras e fundos um tom e meio mais claros do que parecem certos na folha: **0,28 ou mais às 10 h**. Uma nave sem
+   janela é uma cripta ao meio-dia: dê-lhe a porta, uma abertura ou uma superfície que brilhe.
+2. **Cada sala tem o seu tema, e o tema não se repete.** O emblema do povo mora no salão do trono. O conselho, a audiência, o banquete, os
+   aposentos e a nave têm, cada um, a sua imagem grande. A nave é a casa do deus — a estátua do culto, o altar, a parede de pedra —, nunca o
+   salão do rei com bancos. Um segundo desenho para o painel de cima das portas.
+3. **Nenhum campo de cor maior que 1,2 m de lado sem filete, painel ou figura.** No conselho, a parede do fundo tinha 20 m² de ocre liso.
+4. **As peças da planta também se vestem** (`K.item`, `K.toma`): o leito e a mesa do banquete, a cama e o armário do rei, os bancos da nave, a
+   arca. Um móvel comum no meio de uma sala nobre derruba a sala inteira.
+5. **Uma faixa guarda a sua proporção.** No degrau, a faixa cobre só o espelho que se vê (do topo do degrau de baixo ao topo deste, com um bocel
+   na beirada); num parapeito, um ladrilho ou um painel em relevo, com a faixa numa tira de 20 a 25 cm. Um meandro de 1 m de altura é brinquedo.
+6. **O trono manda.** O que está atrás dele o emoldura do chão para cima e não pesa mais que ele: nada pendurado sobre a cabeça de quem governa,
+   nada com o dobro da largura dele. Os braços do trono são peças — 8 a 9 cm, curva, encaixe no espaldar —, não tábuas.
+7. **As caras.** O leão com lábio e queixo de homem é a falha que mais se vê: focinho largo e curto, arcada marcada, lábio partido, dedos
+   separados, costela e tendão. A juba é uma massa só com as mechas gravadas (nunca folhas soltas), com ouro só nas pontas. O rosto pequeno pede o
+   dobro da área na folha.
+8. **O fundo de um relevo posto na parede fica à frente dela** (4,5 cm no plano da peça): atrás, a parede fura a figura.
+9. **Nenhuma fresta.** Pedaços de parede e de chão que se encontram dividem os mesmos vértices, ou se sobrepõem 5 mm a 2 mm de altura; um
+   ponto acima de 0,8 de luminância dentro de uma parede escura é luz vazando.
+10. **O bronze tem causa em toda parte** (`S.tem`, `S.precioso`): a bacia da entrada, a perna da mesa, a grade. Sem o metal, barro ou pedra — e
+    com ele, o material de metal, nunca mármore tingido.
+11. **O que encosta no que é da planta:** a pilastra fica entre os bancos, não através deles, e a base dela chega ao chão.
+12. **Todo tamanho é um tamanho:** o templo de 4 × 4 casas tem a nave de 5,8 m, e ela também se veste — uma receita que desiste deixa a porta
+    nobre numa sala nua. As canaluras de uma coluna trazem a sombra do sulco no próprio mapa, para se lerem sem sol.
+13. **As fatias** (`Sa.FATIA`) ficam em 4 ms: meça-as no conselho e na audiência do grande palácio, e pare no meio de um laço comprido.
+14. **As noites de todas as salas**, não só a do trono: 21,5 h na audiência, no banquete, nos aposentos e na nave.
