@@ -18,10 +18,10 @@ import forma as f
 
 
 class Atelie:
-    def __init__(self, povo, herois=(), Q=None, Q0=None, relevo=None, rasc=None):
+    def __init__(self, povo, herois=(), Q=None, Q0=None, relevo=None, rasc=None, sufixo=''):
         """herois: the sets of the first rank (one step finer on the card). Q: a set's qualities (a the colour, n the relief, o AO and polish), Q0
-        the others'. relevo: how much of the relief's grain, under a point's size, is smoothed away (never seen, and half of the file)."""
-        self.povo, self.herois, self.Q, self.Q0 = povo, set(herois), Q or {}, Q0 or dict(a=50, n=54, o=72); self.relevo = relevo or {}
+        the others'. sufixo: '-4' for a bench that writes one of the people's other files. relevo: how much of the relief's grain, under a point's size, is smoothed away (never seen, and half of the file)."""
+        self.sufixo = sufixo; self.povo, self.herois, self.Q, self.Q0 = povo, set(herois), Q or {}, Q0 or dict(a=50, n=54, o=72); self.relevo = relevo or {}
         self.rasc = rasc or os.environ.get('NOBRE_RASCUNHO', '/tmp/nobre-' + povo); os.makedirs(self.rasc, exist_ok=True); self.FEITO = {}; self.so_tinta = 'tinta' in sys.argv; faulthandler.register(10)
 
     def feito(self, fn): self.FEITO[fn.__name__] = fn; return fn
@@ -57,13 +57,13 @@ class Atelie:
 
     def pacote(self, pasta=None):
         from pacote import Pacote, JS
-        P = Pacote(self.povo); P.mais = self.irmaos(JS)
+        P = Pacote(self.povo); P.mais = [] if self.sufixo else self.irmaos(JS)  # (only the first file asks for the others)
         for s in self.FEITO:
             if not os.path.exists(self.em(s + '.pkl')): print('sem', s); continue
             d = self.abre(s)
             for n, x in d['tex'].items(): P.tex(n, *self.leva(n, *x['t']), heroi=n in self.herois, q=self.Q.get(n, self.Q0), leve=True)
             for n, x in d['modelos'].items(): x = x if isinstance(x, dict) else dict(lods=x); P.modelo(n, x.get('set', s), x['lods'], x.get('anc'))
-        return P.grava(pasta=pasta)
+        return P.grava(sufixo=self.sufixo, pasta=pasta)
 
     # ------------------------------ to look ------------------------------
     def ver(self, s, **kw):
