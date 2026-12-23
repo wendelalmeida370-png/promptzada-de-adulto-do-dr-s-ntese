@@ -93,7 +93,7 @@
   function chao(S, K, r, roda, o) {
     o = o || {}; const W = S.W / 2, D = S.D / 2, b = 0.4; if (r[0] - -W > 0.02 || o.lajes) for (const q of [[-W, -D, r[0], D], [r[2], -D, W, D], [r[0], -D, r[2], r[1]], [r[0], r[3], r[2], D]]) if (q[2] - q[0] > 0.02 && q[3] - q[1] > 0.02) K.piso({ tile: 'pavonazzetto', r: q });
     K.cercadura('borda-piso', { r, w: b, y: 0.018 }); const m = [r[0] + b, r[1] + b, r[2] - b, r[3] - b]; K.piso({ tile: o.tile || 'piso', r: m, cor: o.cor });
-    if (roda) { const k = Math.min(1.25, (m[2] - m[0]) / 3.2, (m[3] - m[1]) / 3.2); if (k > 0.4) K.medalhao('emblema', { cor: '#dcd8d2', x: roda[0], z: Math.max(m[1] + 1.6 * k, Math.min(m[3] - 1.6 * k, roda[1])), k, y: 0.021 }); }
+    if (roda) { const k = Math.min(1.25, (m[2] - m[0]) / 3.2, (m[3] - m[1]) / 3.2); if (k > 0.4) K.medalhao('emblema', { cor: '#b7b1a8', x: roda[0], z: Math.max(m[1] + 1.6 * k, Math.min(m[3] - 1.6 * k, roda[1])), k, y: 0.021 }); }
   }
 
   function trono(S, K) {
@@ -105,7 +105,7 @@
     const ab = G.Nobre3D.modelo(S.povo, 'abside'), t = S.itens.find(q => q.as === 'trono'), livre = !FD.aberto && !FD.vaos.some(v => v.u0 < 2.7 && v.u1 > -2.7), comAbside = ab && t && livre && Math.abs(t.x) < 0.3;
     if (comAbside) sem.fundo = [{ u0: -2.3, u1: 2.3, y0: -1, y1: 4.0 }];
     lambri(S, K, 1.4, sem);
-    for (const k of LADOS) if (paredeDe(S, k)) { const F = S.lados[k], u = 2.5 * (yV - 0.012 - ((S.itens.find(q => q.kind === 'estrado-trono') || { h: 0 }).h)) / 6.1 - 0.05, p = { de: 1.34, ate: S.H, tile: 'pavonazzetto', sai: 0.018 }; if (k !== 'fundo' || !comAbside) K.parede(F, p); else for (const q of [{ u1: -u }, { u0: u }, { u0: -u, u1: u, de: yV - 0.06 }]) K.parede(F, Object.assign({}, p, q)); } // (never behind the apse: the relief of its shoulders is thinner than a facing)
+    for (const k of LADOS) if (paredeDe(S, k)) { const F = S.lados[k], u = 2.5 * (yV - 0.012 - ((S.itens.find(q => q.kind === 'estrado-trono') || { h: 0 }).h)) / 6.1 - 0.05, p = { de: 1.34, ate: S.H, tile: 'pavonazzetto', sai: 0.018 }; if (k !== 'fundo' || !comAbside) K.parede(F, p); else for (const q of [{ u1: -u }, { u0: u }, { u0: -u, u1: u, de: yV - 0.06 }, { u0: -1.7, u1: 1.7, de: 3.2, ate: yV - 0.05, sai: 0.006 }]) K.parede(F, Object.assign({}, p, q)); } // (behind the apse only the thinnest skin, for who looks up into the shell: the relief of its shoulders is thinner than a facing)
     entablamento(S, K, yE, { sem });
     // the side walls answer the columns: a candelabrum before each, a niche in each bay that is free
     for (const k of ['esq', 'dir']) if (paredeDe(S, k)) { const F = S.lados[k], s = k === 'esq' ? -1 : 1, us = cs.filter(c => c.x * s > 1).map(c => c.z * F.u[1]).sort((p, q) => p - q), c = []; for (const u of us) if (F.vaos.every(v => u + 0.38 < v.u0 - MP + 0.03 || u - 0.38 > v.u1 + MP - 0.03)) c.push(candelabro(S, K, k, u, 1.41, yE + 0.005)); c.push([-F.len / 2, -F.len / 2 + 0.16], [F.len / 2 - 0.16, F.len / 2]); paineis(S, K, k, 1.44, yE, c, { nicho: true, troca: k === 'dir' }); }
@@ -136,9 +136,9 @@
     // the lunettes: porphyry under an archivolt, 
     if (paredeDe(S, 'fundo')) K.parede(FD, { u0: -xm - a, u1: -xm + a, de: yV - 0.02, ate: yV + a, tile: 'porfiro', sai: 0.028 });
     for (const k of ['fundo', 'frente']) if (paredeDe(S, k)) K.arco(k, { u: xm * S.lados[k].u[0], y: yV, raio: a - 0.15, w: 0.14, trim: 'moldura', sai: 0.05 });
-    for (const it of S.itens) { const n = PECAS[it.kind]; if (!n) continue; const s = it.kind === 'lampadario' && comAbside && Math.abs(it.x) > 1.6 && Math.abs(it.x) < 1.9 ? Object.assign({}, it, { x: Math.sign(it.x) * 1.56, z: it.z + 0.12 }) : it; K.item(s, n, { ajusta: !!AJUSTA[it.kind] }); }
+    for (const it of S.itens) { const n = PECAS[it.kind]; if (!n) continue; const s = it.kind === 'lampadario' && comAbside && Math.abs(it.x) > 1.6 && Math.abs(it.x) < 1.9 ? Object.assign({}, it, { x: Math.sign(it.x) * 1.56, z: it.z + 0.12 }) : it; K.item(s, n, { ajusta: !!AJUSTA[it.kind], cor: n === 'trono' ? [1.36, 1.30, 1.22] : undefined }); } // (the seat of the state a tone lighter than its sheet: it is what the door sees)
     if (t) { const z = t.z + 0.82; if (es) K.modelo('escabelo', { p: [t.x, t.y + 0.012, z] }); }
-    const z0 = es ? es.z1 + 0.10 : -D + 1; chao(S, K, [xs[0] + 0.62, z0, xs[1] - 0.62, D - 0.10], [0, z0 + 2.1]); K.fachos();
+    const z0 = es ? es.z1 + 0.10 : -D + 1; chao(S, K, [xs[0] + 0.62, z0, xs[1] - 0.62, D - 0.10], [0, z0 + 2.1], { cor: '#c6c0b6' }); K.fachos();
   }
   function simples(S, K) { return conselho(S, K); }
 
@@ -203,7 +203,7 @@
     const B = (a0, y0, b0, a1, y1, b1, q) => { const [p, m] = at(a0, b0), [n, o] = at(a1, b1); K.bloco([Math.min(p, n), y + y0, Math.min(m, o), Math.max(p, n), y + y1, Math.max(m, o)], Object.assign({ faces: 'xXzZY', corte: 'trama' }, q)); }, pano = (cor, q) => Object.assign({ tile: 'liso-fora', topo: 'liso-fora', cor }, q);
     for (const a of [-1, 1]) for (const b of [-1, 1]) { const [x, z] = at(a * (w - 0.07), b * (d - 0.07)); K.torno([[0.045, 0], [0.055, 0.03], [0.022, 0.07], [0.048, 0.13], [0.026, 0.19], [0.05, h - 0.27]], { p: [x, y, z], tile: 'liso-fora', cor: '#8a6230', n: 14 }); }
     B(-w, h - 0.29, -d, w, h - 0.15, d, { trim: 'louro', topo: 'pavonazzetto', base: 'pavonazzetto', faces: 'xXzZyY' }); B(-w + 0.03, h - 0.15, -d + 0.07, w - 0.03, h - 0.02, d - 0.03, pano('#e9dcc2')); B(-w + 0.005, h - 0.13, -d + 0.52, w - 0.005, h, d - 0.005, pano('#6d2338')); B(-w, h - 0.135, -d + 0.52, w, h + 0.004, -d + 0.62, pano('#c99a44')); B(-w + 0.10, h - 0.03, -d + 0.09, w - 0.10, h + 0.07, -d + 0.42, pano('#8c3446'));
-    B(-w, h - 0.29, -d, w, h + 0.36, -d + 0.06, { tile: 'serpentina', faces: 'xXzZ' }); B(-w - 0.02, h + 0.34, -d - 0.01, w + 0.02, h + 0.44, -d + 0.08, { trim: 'ovos', topo: 'pavonazzetto', base: 'pavonazzetto', faces: 'xXzZyY' });
+    B(-w, h - 0.29, -d, w, h + 0.36, -d + 0.06, { tile: 'amarelo', faces: 'xXzZ', cor: '#f6e6c8' }); B(-w - 0.02, h + 0.34, -d - 0.01, w + 0.02, h + 0.44, -d + 0.08, { trim: 'ovos', topo: 'pavonazzetto', base: 'pavonazzetto', faces: 'xXzZyY' });
   }
   // the temple's hall: a wide vault of coffers over pilasters of red marble, the rite carved at the two sides of the shrine — a pediment of
   // the she-wolf on two of them, under it the goddess, on her base —, the altar before her, benches of marble, the frieze of garlands
