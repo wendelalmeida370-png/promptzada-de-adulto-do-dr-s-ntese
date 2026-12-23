@@ -10,7 +10,12 @@
 //   · **o livro sabe de onde vem**: o minério, o cobre, o estanho e o ouro nascem só da mina (ou da veia de uma caverna) — nada
 //     feito do nada com outro código —; as ferramentas e as armas de metal nascem só da fornada da forja que gastou o seu metal (o
 //     estanho da liga no bronze), ou voltam de uma coisa feita delas (S2);
-//   · as armas e as ferramentas de origem desconhecida (que nada no mundo de agora faz) (S3).
+//   · as armas e as ferramentas de origem desconhecida (que nada no mundo de agora faz) (S3);
+//   · **as fibras e o pano** (I-2, a frente V; D-1060 a D-1064): o linho e o algodão nascem só da colheita (S2); o tecido, só da
+//     fornada do tear que gastou a sua fibra, ou volta de uma coisa feita dele (S2); o pano de uma fibra num armazém é de um povo
+//     que a teve (S2); o linhal está na beira da água doce e o algodoal no chão quente (S3); o que a roupa e a vela dizem do pano de
+//     um povo é uma fibra que ele teve, que está no armazém ou nos seus campos — nunca a de um pano que ele não tem (S2) —, e cada
+//     pessoa veste o do seu povo: a fibra do registro do dia, nenhuma onde o povo não tece (S3).
 (function () {
   if (!window.QA || !QA.more) return;
   const fin = x => typeof x === 'number' && isFinite(x);
@@ -18,6 +23,7 @@
   const ORE = { minerio: 1, cobre: 1, estanho: 1, ouro: 1 };
   const ORE_OK = { mina: 1, desfeito: 1, teste: 1 };
   const METAL_GOOD = { armas: 1, ferramentas: 1 };
+  const FIELD = { linho: 1, algodao: 1 }, FIELD_OK = { colheita: 1, desfeito: 1, teste: 1 }, FIBRE = ['la', 'linho', 'algodao'], GROWS = { flax: 'linho', cotton: 'algodao' };
   let seenN = 0, seenS = null; // (the ledger's count at the last look)
   QA.more.push(function (add, s) {
     const O = G.Origem, It = G.Itens; if (!O || !It) return;
@@ -60,6 +66,18 @@
       for (const m of ['bronze', 'ferro']) if (p[m] > EPS && !had(f.id, m)) add('origem', 2, `${f.name}: ${k} de ${m} no armazém, e o povo nunca teve ${m}`);
       if (p['?'] > 0.01) add('origem', 3, `${f.name}: ${p['?'].toFixed(1)} de ${k} de metal desconhecido`);
     }
+    // (the cloth: of a fibre the people had woven; what its clothes are drawn of, a fibre it has or had; the fields of fibre on their ground)
+    const sown = {}; for (const bd of s.buildings.values()) { const g = bd.built && bd.type === 'plantacao' && GROWS[bd.crop]; if (!g) continue; const fid = facOfSet(bd.set); (sown[fid] || (sown[fid] = {}))[g] = 1;
+      let near = bd.crop === 'cotton'; if (bd.crop === 'flax') for (let y = bd.y - 3; y < bd.y + 6 && !near; y++) for (let x = bd.x - 3; x < bd.x + 6; x++) if (G.W.inb(x, y) && s.type[y * G.N + x] === G.T.RIVER) { near = true; break; }
+      if (!near) add('origem', 3, `linhal #${bd.id} em ${bd.x},${bd.y} longe da água doce`); }
+    for (const f of s.factions.values()) {
+      if (o.pano) { const p = (o.p['f:' + f.id] && o.p['f:' + f.id].tecido) || {}; for (const t of FIBRE) if (p[t] > EPS && !had(f.id, t)) add('origem', 2, `${f.name}: pano de ${t} no armazém, e o povo nunca o teve`); if (p['?'] > 0.01) add('origem', 3, `${f.name}: ${p['?'].toFixed(1)} de pano de fibra desconhecida`); }
+      const w = f.eco && f.eco.last && f.eco.last.veste, t = w && w.fibra; if (!t || !O.pano || f.alive === false) continue;
+      if (!FIBRE.includes(t)) add('origem', 2, `${f.name}: vestido de «${t}»`);
+      else if (O.pano(f.id) && !had(f.id, t) && !(sown[f.id] && sown[f.id][t]) && !((f.stock[t] || 0) > EPS) && t !== 'la') add('origem', 2, `${f.name}: vestido de ${t}, e não teve o pano dela, nem a fibra, nem o campo`);
+    }
+    if (G.Atmos && G.Atmos.dress) { let nd = 0; for (const v of s.villagers.values()) { if (nd > 2) break; const f = v.set ? s.factions.get(facOfSet(v.set)) : null; const w = f && f.eco && f.eco.last && f.eco.last.veste; if (!w || typeof w !== 'object') continue;
+      const want = w.fibra === undefined ? 'la' : w.fibra, wv = (w.tear > 0 || w.pano >= 1) && !!want, D1 = G.Atmos.dress(v); if (D1.weave !== wv || D1.fibra !== (wv ? want : null)) { nd++; add('origem', 3, `${v.name} #${v.id}: vestido de ${D1.fibra || 'pano nenhum'}, e o pano do povo dele é ${wv ? want : 'nenhum'}`, v.id); } } }
     // (the ledger since the last look: the ores only from the mine; the metal tools and weapons only from the forge's batch that
     // used its metal, or back from a thing made of them)
     if (seenS !== s) { seenS = s; seenN = s.ledgerN || 0; }
@@ -69,6 +87,11 @@
       if (e[3] !== '@mundo') continue;
       const k = e[5], code = e[8];
       if (ORE[k] && !ORE_OK[code]) add('origem', 2, `${k} feito do nada (código «${code}», para ${e[4]}): o minério só sai da mina`);
+      if (FIELD[k] && !FIELD_OK[code]) add('origem', 2, `${k} feito do nada (código «${code}», para ${e[4]}): a fibra só nasce do campo`);
+      if (k === 'tecido' && code !== 'desfeito' && code !== 'teste') {
+        if (code === 'fornada') { const op = G.Act.get(e[7]); const R = op && G.Oficio ? G.Oficio.rx(op) : null; if (op && (!R || R.k !== k || !FIBRE.includes(R.mat) || !(op.data.usado > EPS))) add('origem', 2, `tecido de uma fornada que não gastou fibra (op ${op.id})`); else if (!op && !e[7]) add('origem', 2, `tecido de uma fornada sem operação (para ${e[4]})`); }
+        else { let ok = false; for (let j = i - 1; j >= Math.max(0, i - 3) && !ok; j--) { const pr = L[j]; ok = pr[4] === '@uso' && pr[8] === code; } if (!ok) add('origem', 2, `tecido feito do nada (código «${code}», para ${e[4]})`); }
+      }
       if (METAL_GOOD[k] && code !== 'desfeito' && code !== 'teste') {
         if (code === 'fornada') {
           // (an operation let go since — kept a day and a half — can no longer be asked: only one still kept is judged)

@@ -3333,6 +3333,53 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
   if (a < 0) fails.push('quem registra na barra carrega depois dela: o index.html sem o js/acoes-ui.js (D-1030)');
   for (const f of files) { if (f === 'acoes-ui.js') continue; const s = src[f].map(l => semC(l)).join('\n'); if (!/\bAcoesUI\.(bar|slot|icone)\(/.test(s)) continue;
     const i = at(f); if (i < 0 || i < a) fails.push(`quem registra na barra carrega depois dela: ${f} registra no G.AcoesUI ${i < 0 ? 'e não está no index.html' : 'e carrega antes do acoes-ui.js no index.html'} — registre de um arquivo da tela que carrega depois dele (D-1030)`); } }
+// === os interiores 3, a frente V: as fibras (550–559) ===
+// 550. "a fibra só nasce do campo" (D-1060): o linho e o algodão são feitos num lugar só, a colheita do estates.js (E.run, pelo livro, com o
+// código «colheita»); nenhum outro arquivo faz uma fibra pelo nome dela nem a soma a um armazém à mão
+{ const F = /'(linho|algodao)'/; for (const f of files) { src[f].forEach((l, i) => { const c = semC(l); if (!F.test(c)) return;
+    if (/\b(?:D|Depot)\.make\([^;]*'(?:linho|algodao)'/.test(c) || /\baddStock\(\s*'(?:linho|algodao)'/.test(c)) fails.push(`a fibra só nasce do campo: ${f}:${i + 1} faz linho ou algodão fora da colheita (D-1060): ${l.trim().slice(0, 110)}`); }); }
+  const es = (src['estates.js'] || []).map(semC).join('\n'); if (!/if \(c\.fibra\)/.test(es) || !/D\.make\('v:' \+ v\.id, c\.out, nf, \{ code: 'colheita'/.test(es)) fails.push('a fibra só nasce do campo: o estates.js sem a colheita da fibra pelo livro, nas mãos de quem colhe (código «colheita», D-1060)'); }
+// 551. "o pano guarda a sua fibra" (D-1061, D-1062): o tecido é um bem guardado por partes (O.KEPT.tecido, O.FIBRA), cada receita do tear diz a
+// fibra que gasta e a parte que faz (woven: o mat e o in, um pelo outro no O.FIBRA), e quem escolhe a fornada olha só a fibra que há — nunca
+// o povo (civ), nunca o acaso
+{ const og = (src['origem.js'] || []).map(semC).join('\n'), of = (src['act-oficio.js'] || []).map(semC).join('\n');
+  if (!/O\.KEPT = \{[^}]*tecido: O\.FIBRA\b/.test(og)) fails.push('o pano guarda a sua fibra: o tecido fora do O.KEPT (D-1062)');
+  const a = of.indexOf("O.def('tecelagem'"), b = of.indexOf('O.def(', a + 5); const loom = a < 0 ? '' : of.slice(a, b < 0 ? of.length : b);
+  if (!loom) fails.push('o pano guarda a sua fibra: o act-oficio.js sem a tecelagem (D-1061)');
+  else { if (/\bciv\b|\bG\.(R|rr|ri|pick|chance|VR|vrr|vri)\(/.test(loom)) fails.push('o pano guarda a sua fibra: a tecelagem pergunta pelo povo ou sorteia — quem decide é a fibra que há (D-1061)');
+    const rx = [...loom.matchAll(/woven\('(\w+)', '(\w+)'/g)].map(m => m[1] + ':' + m[2]); const tab = [...(/O\.FIBRA = \{([\s\S]*?)\n  \};/.exec(og) || ['', ''])[1].matchAll(/(\w+): \{ nome: '[^']*', bem: '(\w+)'/g)].map(m => m[1] + ':' + m[2]);
+    if (!tab.length || tab.slice().sort().join() !== rx.slice().sort().join()) fails.push(`o pano guarda a sua fibra: as receitas do tear (${rx.join(', ')}) não são as fibras do O.FIBRA (${tab.join(', ')}) (D-1061)`); } }
+// 552. "o costume do povo semeia, nunca a cara de alguém" (D-1060; a regra 194 no campo): o que decide a cultura de um campo de fibra
+// (Es.fibreWanted, Es.cropFor, a pergunta knows, Es.fibraSite) não lê a aparência nem a índole de ninguém, e não sorteia
+{ const es = (src['estates.js'] || []).map(semC).join('\n'); for (const [n, a] of [['Es.fibreWanted', 'Es.fibreWanted = '], ['Es.fibraSite', 'Es.fibraSite = '], ['Es.fibreField', 'Es.fibreField = '], ['Es.fits', 'Es.fits = ']]) {
+    const i = es.indexOf(a); if (i < 0) { fails.push(`o costume do povo semeia: o estates.js sem o ${n} (D-1060)`); continue; } const j = es.indexOf('\n  };', i), k = es.indexOf('\n', i); const body = es.slice(i, /\{\s*$/.test(es.slice(i, k)) && j > 0 ? j : k);
+    if (/\b(genoma|indole|skin|hair|villagers|Genoma|Indole|Feicao)\b/.test(body)) fails.push(`o costume do povo semeia: o ${n} lê uma pessoa — quem semeia é o costume do povo (know) ou a fibra que ele tem (D-1060)`); if (ANY_CHANCE.test(body)) fails.push(`o costume do povo semeia: o ${n} sorteia (D-1060)`); } }
+// 553. "a roupa lê o pano num lugar só" (D-1063; o contrato do patch da gente): no look3d.js a fibra do pano (D.fibra) só no stuffOf, e o
+// retrato pergunta a ele — quem refizer a roupa chama o Lk.stuffOf; e nenhum outro arquivo do 3D ou do deus lê D.fibra por conta própria
+{ const L = (src['look3d.js'] || []).map(semC); const at = L.map((l, i) => [l, i]).filter(([l]) => /\bD\.fibra\b/.test(l)); if (at.length !== 1 || !/const stuffOf = /.test(at[0][0])) fails.push(`a roupa lê o pano num lugar só: o look3d.js lê D.fibra ${at.length ? 'nas linhas ' + at.map(x => x[1] + 1).join(', ') : 'em lugar nenhum'} — só o stuffOf (D-1063)`);
+  if (!L.some(l => /Lk\.stuffOf = stuffOf/.test(l))) fails.push('a roupa lê o pano num lugar só: o look3d.js sem a porta Lk.stuffOf (D-1063)');
+  for (const f of ['people3d.js', 'body3d.js', 'art.js', 'render.js', 'retrato3d.js', 'naval.js', 'fx3d.js', 'dentro3d.js', 'movel3d.js']) (src[f] || []).forEach((l, i) => { if (/\bveste\.fibra\b/.test(semC(l))) fails.push(`a roupa lê o pano num lugar só: ${f}:${i + 1} lê a fibra do registro à mão — pergunte ao G.Origem.pano / vela (D-1063)`); }); }
+// 554. "a vela e o tapete perguntam pelo pano" (D-1063): as portas do pano para quem desenha (O.pano, O.vela, O.velaCor) são puras — não escrevem,
+// não sorteiam —, e quem pinta uma vela pede a cor dela ao G.Origem.velaCor (naval.js, fx3d.js): nem a vela mostra um pano que o povo não tem
+{ const og = (src['origem.js'] || []).map(semC).join('\n'); const i = og.indexOf('  O.vesteDe = '), j = og.indexOf('(G.saveHooks', i); const body = i < 0 || j < 0 ? '' : og.slice(i, j);
+  if (!body || !/O\.pano = /.test(body) || !/O\.vela = /.test(body) || !/O\.velaCor = /.test(body)) fails.push('a vela e o tapete perguntam pelo pano: o origem.js sem as portas O.pano, O.vela e O.velaCor juntas (D-1063)');
+  else if (ANY_CHANCE.test(body) || /\bmark\(|\bput\(|\bD\.(use|make|move|drop)\(|\.(stock|had|veste)\b[^;=]*=(?!=)/.test(body.replace(/=>/g, ''))) fails.push('a vela e o tapete perguntam pelo pano: uma porta do pano escreve no mundo ou sorteia (D-1063)');
+  for (const f of ['naval.js', 'fx3d.js']) if (!(src[f] || []).some(l => /velaCor\(/.test(semC(l)))) fails.push(`a vela e o tapete perguntam pelo pano: ${f} pinta a vela sem perguntar ao G.Origem.velaCor (D-1063)`); }
+// 555. "uma fibra nova chega inteira" (D-1060 a D-1063): cada fibra do O.FIBRA está nos bens da economia (E.GOODS), na lista do tear (E.FIBRAS), na
+// ordem das partes (RULE.tecido), no pano da roupa (STUFF) e no ORIGEM.md; e cada cultura de fibra (fibra: 1) dá uma delas, tem as suas cores
+// (Es.FIBRE_COL), a sua altura no 3D (F3.ALTO) e a sua linha do mapa
+{ const og = (src['origem.js'] || []).map(semC).join('\n'), ec = (src['economy.js'] || []).map(semC).join('\n'), es = (src['estates.js'] || []).map(semC).join('\n'), lk = (src['look3d.js'] || []).map(semC).join('\n'), f3 = (src['fibra3d.js'] || []).map(semC).join('\n');
+  const map = fs.readFileSync(path.join(dir, '..', 'ORIGEM.md'), 'utf8'); const list = (/E\.FIBRAS = \[([^\]]*)\]/.exec(ec) || ['', ''])[1], rule = (/tecido: \[([^\]]*)\]/.exec(og) || ['', ''])[1], stuff = (/const STUFF = \{([\s\S]*?)\n  \};/.exec(lk) || ['', ''])[1], cols = (/Es\.FIBRE_COL = \{([^\n]*)/.exec(es) || ['', ''])[1], alto = (/F3\.ALTO = \{([^}]*)\}/.exec(f3) || ['', ''])[1];
+  const fib = [...(/O\.FIBRA = \{([\s\S]*?)\n  \};/.exec(og) || ['', ''])[1].matchAll(/(\w+): \{ nome: '[^']*', bem: '(\w+)'/g)].map(m => [m[1], m[2]]); if (fib.length < 3) fails.push('uma fibra nova chega inteira: o O.FIBRA sem a lã, o linho e o algodão (D-1062)');
+  for (const [t, bem] of fib) { const miss = []; if (!new RegExp(`\\b${bem}: \\{ name:`).test(ec)) miss.push('o bem (E.GOODS)'); if (!list.includes(`'${bem}'`)) miss.push('E.FIBRAS'); if (!rule.includes(`'${t}'`)) miss.push('a ordem das partes (RULE.tecido)'); if (!new RegExp(`\\b${t}: \\{`).test(stuff)) miss.push('o pano da roupa (STUFF)'); if (!map.includes('`' + bem + '`')) miss.push('a linha do ORIGEM.md'); if (miss.length) fails.push(`uma fibra nova chega inteira: «${t}» sem ${miss.join(', ')} (D-1062)`); }
+  for (const m of es.matchAll(/(\w+): \{ field: '\w+',[^}]*\bfibra: 1, out: '(\w+)'/g)) { const miss = []; if (!fib.some(x => x[1] === m[2])) miss.push('a fibra no O.FIBRA'); if (!new RegExp(`\\b${m[1]}: \\{ verde`).test(cols)) miss.push('as cores (Es.FIBRE_COL)'); if (!new RegExp(`\\b${m[1]}:`).test(alto)) miss.push('a altura no 3D (F3.ALTO)'); if (miss.length) fails.push(`uma fibra nova chega inteira: a cultura «${m[1]}» sem ${miss.join(', ')} (D-1060)`); } }
+// 556. "o campo de fibra desenhado só lê" (D-1060): o fibra3d.js não escreve no mundo, não sorteia de acaso nenhum (o espalhar é do G.hash) e só
+// o build3d.js o chama; o index.html o carrega
+{ const F = src['fibra3d.js']; const html = fs.readFileSync(path.join(dir, '..', 'index.html'), 'utf8'); const a = html.indexOf('src="js/fibra3d.js"');
+  if (!F) fails.push('o campo de fibra desenhado só lê: sem o js/fibra3d.js (D-1060)');
+  else { F.forEach((l, i) => { const c = semC(l); if (/^\s*\/\//.test(l)) return; if (ANY_CHANCE.test(c) || /\bG\.S\b|\b[bp]\.\w+\s*(=(?!=)|\+=|-=|\+\+|--)/.test(c)) fails.push(`o campo de fibra desenhado só lê: fibra3d.js:${i + 1} escreve, sorteia ou lê o mundo por conta própria (D-1060): ${l.trim().slice(0, 100)}`); });
+    if (a < 0) fails.push('o campo de fibra desenhado só lê: o index.html sem o js/fibra3d.js (D-1060)');
+    if (!(src['build3d.js'] || []).some(l => /G\.Fibra3D\.planta\(/.test(l)) || !(src['build3d.js'] || []).some(l => /G\.Fibra3D\.longe\(/.test(l))) fails.push('o campo de fibra desenhado só lê: o build3d.js não desenha os campos de fibra pelo G.Fibra3D, de perto e de longe (D-1060)'); } }
 // === os interiores 3, a frente K: o motor da planta (480–489) ===
 // 480. "a gramática é de cada tipo" (F13, D-990): sobre a gramática do motor (In.VERSION) cada tipo tem a sua (In.VERSION_T: o
 // número de cada tipo cujas plantas mudaram, um inteiro de 1 para cima; quem não está, 0), e tudo o que diz de que gramática é uma

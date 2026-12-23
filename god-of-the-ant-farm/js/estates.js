@@ -77,7 +77,7 @@
   G.Village.nameOf = function (type, b) { if (b && b.crop && CR[b.crop] && FIELDS[type]) return CR[b.crop].name; return oldNameOf(type, b); };
   // sampling the land round a town: does this kind grow here?
   function grows(k, set) {
-    if (k === 'flax') return !!Es.linhalSite(set, true);
+    if (k === 'flax') return !!Es.fibraSite(set, k, true);
     const S = G.S; const c = CR[k]; let ok = 0, n = 0;
     for (let a = 0; a < 24; a++) {
       const ang = a * 2.39996, r = 3 + (a % 6) * 2.2; const x = Math.floor(set.cx + Math.cos(ang) * r), y = Math.floor(set.cy + Math.sin(ang) * r);
@@ -133,12 +133,13 @@
   };
   // (has the town a field of fibre — of this one, or of any?)
   Es.fibreField = function (setId, k) { for (const b of E.byType(setId, 'plantacao')) { const c = CR[b.crop]; if (c && c.fibra && (!k || b.crop === k)) return true; } return false; };
-  // where a field of flax goes: flat free ground on the bank of a river or a lake, the nearest to the town (test: is there one? once a day)
-  Es.linhalSite = function (set, test) {
+  // where a field of a fibre goes: flat free ground that takes it — the flax's, the bank of a river or a lake; the cotton's, hot ground —,
+  // the nearest to the town (test: is there one for the flax? once a day)
+  Es.fibraSite = function (set, k, test) {
     const S = G.S; if (test && set._linDay === S.day) return set._lin;
     let best = null, bs = -1e9; const R = Math.min(20, Math.round((set.radius || 8) + 7)); const cx = Math.floor(set.cx), cy = Math.floor(set.cy);
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
-      const x = cx + dx, y = cy + dy; if (x < 3 || y < 3 || x + 4 > N - 3 || y + 4 > N - 3 || !byRiver(x, y, Es.BEIRA)) continue;
+      const x = cx + dx, y = cy + dy; if (x < 3 || y < 3 || x + 4 > N - 3 || y + 4 > N - 3 || !Es.fits(k, x, y)) continue;
       if (G.Village.resOver && G.Village.resOver(set, 'plantacao', x, y, 3, 3, false)) continue; // (a lot kept for a great work: D-121)
       const d = G.dist(x + 1.5, y + 1.5, set.cx, set.cy); if (d < 4) continue;
       let ok = true, trees = 0;
@@ -246,7 +247,11 @@
     return best;
   };
   const oldSite = E.findSite;
-  E.findSite = function (set, type) { if (type === 'salina') return Es.salinaSite(set, false); if (type === 'plantacao' && Es.cropFor(set, type) === 'flax') return Es.linhalSite(set, false); return oldSite(set, type); };
+  E.findSite = function (set, type) {
+    if (type === 'salina') return Es.salinaSite(set, false);
+    if (type === 'plantacao') { const k = Es.cropFor(set, type); if (k && CR[k].fibra) return Es.fibraSite(set, k, false); }
+    return oldSite(set, type);
+  };
   const oldPlaced = E.onPlaced;
   E.onPlaced = function (b) {
     oldPlaced(b);
@@ -394,7 +399,7 @@
   E.run = function (v, t, dt, H) { if (t.type === 'estate') return runEstate(v, t, dt, H), true; return oldRun(v, t, dt, H); };
   function runEstate(v, t, dt, H) {
     const S = G.S; const b = S.buildings.get(t.id);
-    if (!b || !b.built) return H.end(v);
+    if (!b || !b.built || b.type === 'ruin') return H.end(v); // (rubble keeps its crop's name: whoever was on the way gathered from a field that had fallen — L-2300)
     const f = G.Fac.ofV(v); if (!f) return done(v, b, t, H);
     const I = b.inv || (b.inv = {});
     switch (t.do) {

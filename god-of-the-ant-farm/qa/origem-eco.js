@@ -1,5 +1,5 @@
 // origem-eco: o medidor da economia para quem mexe nas fontes das coisas (I-2, a frente V: as fibras; D-1067). Não é uma prova: mede.
-//   node qa/origem-eco.js [mundos=103:nordico+egipcio+asteca+romano,7:grego+egipcio+asteca+nordico,2024:nordico+romano+grego+classico]
+//   node qa/origem-eco.js [mundos=103:nordico+egipcio+asteca+romano,7:grego+egipcio+asteca+nordico,2024:nordico+romano+grego]
 //                         [anos=40] [tipo=continente] [tam=128]
 // Cada mundo do zero no salto, um ano por vez, com os povos pedidos. No fim, por povo: a gente, os mortos de fome e de guerra, os
 // adultos por ofício (a média dos anos), as armas, o pano e as fibras feitos, os teares e os campos. No fim de cada mundo, a marca
@@ -7,7 +7,7 @@
 // Rode no jogo de antes (JOGO=PASTA) e no de depois, com os mesmos mundos, e compare povo a povo.
 const path = require('path');
 const M = require('./nodemundo.js'); const G = M.load({ qa: true, root: process.env.JOGO ? path.resolve(process.env.JOGO) : undefined });
-const WORLDS = (process.argv[2] || '103:nordico+egipcio+asteca+romano,7:grego+egipcio+asteca+nordico,2024:nordico+romano+grego+classico').split(',').map(w => { const [s, c] = w.split(':'); return { seed: +s, civs: c.split('+') }; });
+const WORLDS = (process.argv[2] || '103:nordico+egipcio+asteca+romano,7:grego+egipcio+asteca+nordico,2024:nordico+romano+grego').split(',').map(w => { const [s, c] = w.split(':'); return { seed: +s, civs: c.split('+') }; });
 const YEARS = +(process.argv[3] || 40), TYPE = process.argv[4] || 'continente', SIZE = +(process.argv[5] || 128);
 let dead = {}; const kill0 = G.Village.kill;
 G.Village.kill = function (v, cause) { const s = v && G.S.settlements.get(v.set); const f = s ? s.fac : 0; const o = dead[f] || (dead[f] = {}); o[cause] = (o[cause] || 0) + 1; return kill0.apply(this, arguments); };

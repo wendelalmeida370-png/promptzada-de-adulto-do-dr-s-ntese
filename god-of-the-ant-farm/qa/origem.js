@@ -22,7 +22,19 @@
 //  o12 a mão do deus na jazida: o meteoro derruba a mina, e a jazida fica livre de novo para outra mina (L-1361);
 //  o13 o povo que acaba: as partes e o que ele teve não dão erro, e nada é feito do nada depois;
 //  o14 o pulque: sem o maguey no mundo, o povo do pulque faz a cerveja do seu milho;
-//  o15 a salga: com só grão, nem busca nem salga; a busca traz o peixe, não o trigo; do peixe o bacalhau, da carne a carne-seca.
+//  o15 a salga: com só grão, nem busca nem salga; a busca traz o peixe, não o trigo; do peixe o bacalhau, da carne a carne-seca;
+//  o16 a fornada da forja de um save de antes;
+//  as fibras (I-2, a frente V; D-1060 a D-1067):
+//  o17 a fibra nasce do campo: o linho só na beira da água doce, o algodão só no chão quente, semeados por costume do povo; a colheita
+//     põe a fibra nas mãos pelo livro («colheita»), as mãos cheias a deixam no pé, quem morre com ela a deixa no chão, o campo que cai
+//     (a mão do deus) não dá mais nada; e o povo sem o costume nunca a semeia;
+//  o18 o tear tece a fibra que há, e o pano guarda a sua: uma fornada de linho com o save no meio e a tecelã morta no meio; de
+//     algodão; de lã, como sempre; sem fibra, nada;
+//  o19 o pano guarda a sua parte pelo caminho — a casa, a feira, as mãos, o chão —, e quem corta uma coisa pede a que quer;
+//  o20 o save de antes das fibras: todo o pano dele é de lã, a fornada do tear dele acaba, a roupa dele é a mesma;
+//  o21 o pano do povo, para quem o desenha (a roupa, a vela): o do egípcio de linho, o do asteca de algodão, o de quem não tem a
+//     fibra nunca; sem pano, o couro ou a esteira; igual antes de um save e depois do load;
+//  o22 quem tem fibra ergue o tear: o campo de linho basta ao planejador; sem ovelha nem campo nem fibra, nenhum.
 const fs = require('fs'), path = require('path');
 const M = require('./nodemundo.js');
 const G = M.load({ qa: true, extra: ['js/space.js', 'qa/origem-inv.js'] });
@@ -427,6 +439,177 @@ if (on('o16')) {
     }
   }
   ok('o16 a fornada da forja de um save de antes: de ferro para quem sabe o ferro; para quem não sabe, acaba', !bad.length && !errs(), `${said.join('; ')}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
+}
+
+// ================================================================ the fibres (V)
+const r3 = n => Math.round(n * 1000) / 1000;
+const CR = G.Estates.CROPS, FIB = { flax: 'linho', cotton: 'algodao' };
+const ofCiv = c => facs().find(f => f.civ === c);
+// (a town's field of a fibre, ripe: founded by the proof's hand where the planner's own search puts it — its crop the town's choice, asked —
+// or the one already there)
+function fibreField(set, k) {
+  const b0 = E.byType(set.id, 'plantacao').find(b => b.crop === k); if (b0) return b0;
+  const pos = G.Estates.fibraSite(set, k, false); if (!pos) return null;
+  return god(() => { const b = V.addBuilding('plantacao', pos[0], pos[1], set.id, true); b.crop = k; set._crop = null; set._fibra = null; return b; });
+}
+const ripe = b => { for (let i = 0; i < 40 && !b.pl; i++) M.viver(0.1); for (const p of b.pl) { p.g = 1; p.f = 2; } };
+const handOf = set => people(x => x.set === set.id && grown(x) && !x.carry && !x.merchant && x.role !== 'mercador' && !x.chosen && !x.prophet && x.id !== G.Fac.get(set.fac).leader && !['nobreza', 'sacerdotes', 'militares'].includes(x.grp) && !(S.avatar && S.avatar.id === x.id));
+const fresh = v => { v.hunger = 0; v.energy = 100; v.sleeping = false; };
+const day = () => { if (G.isNight() || S.time > 0.6) S.time = 0.3; };
+
+// ================================================================ o17 the fibre is born of the field
+if (on('o17')) {
+  open(); const bad = [], say = []; day();
+  // (a people without the custom: no town of it would ever sow them, though its ground takes them)
+  for (const f of facs()) { if (f.civ === 'egipcio' || f.civ === 'asteca') continue; for (const st of S.settlements.values()) if (st.fac === f.id) { st._crop = null; st._fibra = null; const c = G.Estates.cropFor(st, 'plantacao'); if (G.Estates.fibreWanted(st) || (CR[c] && CR[c].fibra)) bad.push(`${f.name} semearia ${c}`); } }
+  for (const [civ, k] of [['egipcio', 'flax'], ['asteca', 'cotton']]) {
+    // (the Aztecs of the ready world live on temperate ground, where no cotton grows: a new world, where a people begins in its own land)
+    if (k === 'cotton') { M.novo({ seed: 11, type: 'continente', size: 96, tribes: 2, civs: ['asteca', 'nordico'], clima: 'variado' }); S = G.S; M.viver(1); day(); }
+    const f = ofCiv(civ), set = f && capOf(f); if (!set) { bad.push('nenhum povo ' + civ); continue; }
+    const good = FIB[k]; const b = fibreField(set, k);
+    if (!b) { bad.push(`${f.name}: nenhum chão para ${CR[k].name} em volta de ${set.name}`); continue; }
+    if (!G.Estates.fits(k, b.x, b.y)) bad.push(`o ${CR[k].name} em ${b.x},${b.y} fora do chão dele`);
+    M.viver(0.5); ripe(b); const v = handOf(set)[0]; if (!v) { bad.push('ninguém para colher'); continue; }
+    const hold = o => { o.job = b.id; fresh(o); };
+    const pick = o => { hold(o); G.Vg.endTask(o); const P = b.pl; const i = P.findIndex(p => (p.f || 0) >= 1); const q = G.Estates.plantPos(b, i); god(() => G.Vg.H.setTask(o, { type: 'estate', id: b.id, do: 'harvest', k: i, x: q[0] + 0.32, y: q[1] + 0.3, pri: 1 })); return i; };
+    const n0 = lastN(), st0 = f.stock[good] || 0; pick(v);
+    for (let i = 0; i < 1200 && !lines(n0, e => e[5] === good && e[3] === '@mundo').length; i++) { if (!v.task || v.task.type !== 'estate') pick(v); fresh(v); M.viver(0.1); }
+    const born = lines(n0, e => e[5] === good && e[3] === '@mundo'); const n = born.reduce((a, e) => a + e[6], 0);
+    if (!born.length || born.some(e => e[8] !== 'colheita' || !/^v:/.test(e[4]))) bad.push(`${good}: a colheita não nasceu no livro (${JSON.stringify(born.slice(0, 2))})`);
+    if (!(D.get('v:' + v.id, good) > 0)) bad.push(`${good}: nada nas mãos de quem colheu`);
+    // (it goes to the store by the ledger, and there is no more of it anywhere than was born)
+    for (let i = 0; i < 1500 && D.get('v:' + v.id, good) > 0; i++) { fresh(v); M.viver(0.1); }
+    const st1 = f.stock[good] || 0; const all = lines(n0, e => e[5] === good && e[3] === '@mundo').reduce((a, e) => a + e[6], 0);
+    if (!(st1 > st0) || st1 - st0 > all + 1e-6) bad.push(`${good}: o armazém ${r3(st0)} → ${r3(st1)}, nasceram ${r3(all)}`);
+    // (the hands full of another thing: the plant keeps its fibre)
+    ripe(b); const w = handOf(set).find(o => o !== v) || v; if (w.carry) clear('v:' + w.id, w.carry.k); const kg = D.strength ? D.strength(w) : 30; give('v:' + w.id, 'stone', Math.max(1, Math.floor(D.room('v:' + w.id, 'stone'))), null);
+    const st = w.carry && w.carry.k === 'stone' ? w.carry.n : 0; if (!st) bad.push('a mão cheia não tem a pedra: ' + JSON.stringify(w.carry));
+    const iw = pick(w); const fr0 = b.pl[iw].f; const n1 = lastN(); for (let i = 0; i < 300 && w.task && w.task.type === 'estate' && w.task.do === 'harvest'; i++) { fresh(w); M.viver(0.1); }
+    if (lines(n1, e => e[5] === good && e[4] === 'v:' + w.id).length || (b.pl[iw].f < fr0 - 1e-6 && !lines(n1, e => e[5] === good && e[3] === '@mundo').length)) bad.push(`${good}: colhido com as mãos cheias de pedra (${st} de pedra, ${JSON.stringify(w.carry)}, o pé ${fr0} → ${b.pl[iw].f}, ${JSON.stringify(lines(n1, e => e[3] === 'v:' + w.id || e[4] === 'v:' + w.id).slice(0, 3))})`);
+    // (who dies with the fibre in the arms leaves it in the world: nothing lost without a line, nothing born)
+    ripe(b); const z = handOf(set).find(o => o !== v && o !== w); if (z) { give('v:' + z.id, good, 3, null, 'colheita'); const n2 = lastN(); god(() => V.kill(z, 'sick')); M.viver(1); if (!lines(n2, e => e[5] === good && e[3] === 'v:' + z.id).length) bad.push(`${good}: a fibra de quem morreu sumiu sem uma linha no livro`); if (lines(n2, e => e[5] === good && e[3] === '@mundo' && e[8] !== 'colheita').length) bad.push(`${good}: nasceu da morte`); }
+    // (the field falls by the god's hand with a picker on the way: no more fibre of it)
+    ripe(b); const y = handOf(set)[0]; if (y) { pick(y); const n3 = lastN(); god(() => V.damageBuilding(b, 99999, 'meteor')); M.viver(15); const L3 = lines(n3, e => e[5] === good && e[3] === '@mundo' && e[4] === 'v:' + y.id); if (L3.length) bad.push(`${good}: colhido de um campo que caiu`); }
+    say.push(`${f.name}: ${CR[k].name} em ${b.x},${b.y}, ${r3(n)} de ${G.Eco.name(good)} nas mãos de ${v.name} («colheita»), o armazém ${r3(st0)} → ${r3(st1)}`);
+  }
+  const inv = viol('origem'); if (inv.length) bad.push(inv.slice(0, 2).join(' | '));
+  ok('o17 a fibra nasce do campo: o linho da beira do rio, o algodão do chão quente, pelo livro e só por costume', !bad.length && !errs(), `${say.join('; ')}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
+}
+
+// (a loom of a people, a weaver held at it, the store with only the fibre of the case)
+function loomWorld(civ) {
+  open(); day(); const f = ofCiv(civ), set = f && capOf(f); if (!set) return null; const b = building(set, 'tecelagem'); if (b && !b.built) god(() => V.completeBuilding(b));
+  for (const k of E.FIBRAS) { clear('f:' + f.id, k); if (b) clear('b:' + b.id, k); } if (b) for (const op of Of.batches(b)) god(() => Of.cut(op, 'prova'));
+  const v = handOf(set)[0]; const c = { f, set, b, v, fr: 'f:' + f.id, ref: b ? 'b:' + b.id : null };
+  c.keep = () => god(() => { const o = S.villagers.get(c.v.id); if (o) { o.role = 'tecelao'; o.job = c.b.id; fresh(o); } });
+  return b && v ? c : null;
+}
+const clothIn = (fid, t) => { let n = O.amount('f:' + fid, 'tecido', t); for (const b of S.buildings.values()) if (V.facOfSet(b.set) === fid) n += O.amount((V.bedsOf(b) > 0 ? 'h:' : 'b:') + b.id, 'tecido', t); for (const v of S.villagers.values()) if (G.Fac.idOfV(v) === fid) n += O.amount('v:' + v.id, 'tecido', t); return n; };
+
+// ================================================================ o18 the loom takes the fibre there is
+if (on('o18')) {
+  const bad = [], say = [];
+  for (const [civ, good, p] of [['egipcio', 'linho', 'tecido.linho'], ['asteca', 'algodao', 'tecido.algodao'], ['egipcio', 'la', 'tecido']]) {
+    const c = loomWorld(civ); if (!c) { bad.push('nenhum tear ou tecelão: ' + civ); continue; }
+    const { f, b, fr } = c, T = Of.trade(b); const none = T.pick(b, f); give(fr, good, 11, null); const few = T.pick(b, f); give(fr, good, 13, null); const p1 = T.pick(b, f);
+    if (none || few || p1 !== p) bad.push(`${civ}: sem fibra ${none}, com onze ${few}, com vinte e quatro de ${good} ${p1}`);
+    c.keep(); let op = god(() => Of.start(b, p, c.v)); if (!op) { bad.push(`${civ}: a fornada ${p} não começou`); continue; }
+    const id = op.id, had0 = O.had(f.id, good), c0 = clothIn(f.id, good), n0 = lastN(); let saved = false, died = false;
+    for (let k = 0; k < 9000 && op && A.live(op); k++) {
+      if (k % 20 === 0) c.keep(); M.viver(0.1);
+      // (the save in the middle — half spun —, and then the weaver dead in the middle: another hand ends the batch)
+      if (!saved && op.data.s >= 1 && op.data.q >= 2) { saved = true; const d0 = JSON.stringify(op.data); const parts0 = JSON.stringify(parts(fr, 'tecido')); G.Save.apply(JSON.parse(G.Save.serialize())); S = G.S; op = A.get(id); if (!op || JSON.stringify(op.data) !== d0) bad.push(`${p}: a fornada mudou no load`); if (JSON.stringify(parts(fr, 'tecido')) !== parts0) bad.push(`${p}: as partes do pano mudaram no load`); c.f = G.Fac.get(f.id); c.b = S.buildings.get(b.id); c.v = S.villagers.get(c.v.id); }
+      else if (saved && !died && op.data.s >= 2) { died = true; god(() => V.kill(c.v, 'sick')); const set = S.settlements.get(c.set.id); c.v = handOf(set).find(x => S.villagers.has(x.id)); if (!c.v) { bad.push('ninguém para acabar'); break; } }
+    }
+    const L = lines(n0, e => e[5] === 'tecido' && e[3] === '@mundo'); const made = L.reduce((a, e) => a + e[6], 0); const used = lines(n0, e => e[5] === good && e[4] === '@uso').reduce((a, e) => a + e[6], 0);
+    if (!op || op.st !== 'ok' || Math.abs(made - 6) > 1e-6 || Math.abs(used - 12) > 1e-6) bad.push(`${p}: ${op ? op.st : 'sumiu'}, ${r3(made)} de pano feitos de ${r3(used)} de ${good}`);
+    const c1 = clothIn(f.id, good); if (Math.abs(c1 - c0 - made) > 2.01 && c1 < c0 + 1) bad.push(`${p}: o pano de ${good} no povo ${r3(c0)} → ${r3(c1)}`);
+    for (const t of O.FIBRAS) if (t !== good && L.length && O.amount('b:' + b.id, 'tecido', t) > 0.01 && !O.had(f.id, t)) bad.push(`${p}: pano de ${t} na prateleira`);
+    M.viver(1.2); if (!O.had(f.id, good)) bad.push(`${p}: o povo não passou a ter tido o pano de ${good}`);
+    const u = O.unknown().tecido || 0; if (u > 0.01) bad.push(`${p}: ${r3(u)} de pano de fibra desconhecida`);
+    say.push(`${f.name}: ${p}, ${r3(used)} de ${G.Eco.name(good)} → ${r3(made)} de pano ${O.FIBRA[good].nome} (save no meio, a tecelã morta no meio${had0 ? '' : '; o primeiro do povo'})`);
+  }
+  // (two fibres in the store: the one there is most of, whichever people)
+  { const c = loomWorld('egipcio'); if (c) { give(c.fr, 'la', 14); give(c.fr, 'linho', 20); const a = Of.trade(c.b).pick(c.b, c.f); give(c.fr, 'la', 10); const q = Of.trade(c.b).pick(c.b, c.f); if (a !== 'tecido.linho' || q !== 'tecido') bad.push(`duas fibras: ${a}, ${q}`); } }
+  const inv = viol('origem'); if (inv.length) bad.push(inv.slice(0, 2).join(' | '));
+  ok('o18 o tear tece a fibra que há, e o pano guarda a sua, com o save e a morte no meio', !bad.length && !errs(), `${say.join('; ')}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
+}
+
+// ================================================================ o19 the cloth keeps its part on its way
+if (on('o19')) {
+  open(); const bad = []; const f = facs()[0], fr = 'f:' + f.id, set = capOf(f); clear(fr, 'tecido');
+  give(fr, 'tecido', 6, 'linho'); give(fr, 'tecido', 4, 'la');
+  const h = [...S.buildings.values()].filter(b => b.set === set.id && b.built && V.bedsOf(b) > 0 && D.room('h:' + b.id, 'tecido') >= 3).sort(byId)[0]; const hr = 'h:' + h.id; clear(hr, 'tecido');
+  const v = handOf(set)[0], vr = 'v:' + v.id; G.Vg.endTask(v);
+  const r = god(() => D.move(fr, vr, 'tecido', 2, { code: 'teste', of: 'linho' })); if (!r.ok || Math.abs(O.amount(vr, 'tecido', 'linho') - 2) > 1e-6) bad.push('das mãos: ' + JSON.stringify(parts(vr, 'tecido')));
+  god(() => D.move(vr, hr, 'tecido', 2, { code: 'teste' })); if (Math.abs(O.amount(hr, 'tecido', 'linho') - 2) > 1e-6) bad.push('da casa: ' + JSON.stringify(parts(hr, 'tecido')));
+  if (Math.abs(O.amount(fr, 'tecido', 'linho') - 4) > 1e-6 || Math.abs(O.amount(fr, 'tecido', 'la') - 4) > 1e-6) bad.push('o armazém: ' + JSON.stringify(parts(fr, 'tecido')));
+  // (whoever cuts a thing of cloth asks the one it wants: only that part goes; more than there is of it, refused and nothing taken)
+  const u = god(() => D.use(fr, 'tecido', 3, { code: 'teste', of: 'linho' })); if (!u.ok || !u.parts || Math.abs((u.parts.linho || 0) - 3) > 1e-6 || Math.abs(O.amount(fr, 'tecido', 'la') - 4) > 1e-6) bad.push('o corte: ' + JSON.stringify(u.parts || u.why));
+  const no = god(() => D.use(fr, 'tecido', 3, { code: 'teste', of: 'linho' })); if (no.ok || Math.abs(O.amount(fr, 'tecido', 'linho') - 1) > 1e-6) bad.push('cortou linho que não há');
+  const cot = god(() => D.use(fr, 'tecido', 1, { code: 'teste', of: 'algodao' })); if (cot.ok) bad.push('cortou algodão que não há');
+  // (the rag of wool is of wool: with only linen in the store, the store has none to give)
+  clear(fr, 'tecido'); give(fr, 'tecido', 5, 'linho'); const of = G.Itens.feitoDe('pano.la')[0]; if (!of || of.of !== 'la' || O.free(fr, 'tecido', of.of) > 0) bad.push('o pano de lã feito de linho');
+  // (the house falls: what was its cloth lies on the ground, its parts with it)
+  const L0 = lastN(); god(() => V.damageBuilding(h, 99999, 'meteor')); M.viver(0.5); const went = lines(L0, e => e[5] === 'tecido' && e[3] === hr); const at = went.length ? went[0][4] : null; const p = at && D.exists(at) ? parts(at, 'tecido') : null;
+  if (!went.length) bad.push('o pano da casa que caiu sumiu sem uma linha'); else if (p && at[0] === 'g' && !(p.linho > 0)) bad.push(`o pano da casa que caiu, em ${at}: ${JSON.stringify(p)}`);
+  const inv = viol('origem'); if (inv.length) bad.push(inv.slice(0, 2).join(' | '));
+  ok('o19 o pano guarda a sua parte pelo caminho, e quem corta pede a que quer', !bad.length && !errs(), `${f.name}: 6 de linho e 4 de lã; 2 de linho às mãos e à casa; 3 de linho cortados, o quarto recusado; a casa caiu e o pano dela foi para ${at} (${JSON.stringify(p)})${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
+}
+
+// ================================================================ o20 the save from before the fibres
+if (on('o20')) {
+  const c = loomWorld('egipcio'); const bad = []; let say = '';
+  if (!c) bad.push('nenhum tear'); else {
+    const { f, b, fr } = c; clear(fr, 'tecido'); give(fr, 'tecido', 8, 'la'); give(fr, 'la', 24); c.keep(); const op = god(() => Of.start(b, 'tecido', c.v)); if (!op) bad.push('a fornada de lã não começou');
+    else {
+      for (let k = 0; k < 6000 && A.live(op) && op.data.s < 1; k++) { if (k % 20 === 0) c.keep(); M.viver(0.1); }
+      f.eco.last = Object.assign({}, f.eco.last, { veste: { tear: 1, bicho: 0, pano: 8, seda: 0 } }); G.Atmos.flush(); const dress0 = G.Atmos.dress(c.v).code;
+      // (the save as the game of before wrote it: no parts of the cloth, no word of them; the day's record of the clothes without the fibre)
+      const o = JSON.parse(G.Save.serialize()); if (o.orig) { delete o.orig.pano; for (const r in o.orig.p) delete o.orig.p[r].tecido; }
+      G.Save.apply(o); S = G.S; const f2 = G.Fac.get(f.id); G.Atmos.flush(); const v2 = S.villagers.get(c.v.id);
+      const p0 = parts(fr, 'tecido'), had = D.get(fr, 'tecido'); const dress1 = G.Atmos.dress(v2).code;
+      if (Object.keys(p0).some(t => t !== 'la') || Math.abs((p0.la || 0) - had) > 0.01) bad.push('antes do primeiro passo: ' + JSON.stringify(p0)); if (dress0 !== dress1 || G.Atmos.dress(v2).fibra !== 'la') bad.push(`a roupa mudou no load (${dress0}, ${dress1})`);
+      M.viver(1.2); if (!S.orig.pano) bad.push('a mudança não foi feita no primeiro passo');
+      let odd = 0; for (const r in S.orig.p) for (const t in S.orig.p[r].tecido || {}) if (t !== 'la') odd++; if (odd) bad.push(odd + ' lugares com pano que não é de lã');
+      c.v = v2; c.b = S.buildings.get(b.id); const op2 = A.get(op.id); for (let k = 0; k < 9000 && op2 && A.live(op2); k++) { if (k % 20 === 0) c.keep(); M.viver(0.1); }
+      if (!op2 || op2.st !== 'ok') bad.push('a fornada de antes: ' + (op2 ? op2.st : 'sumiu')); const u = O.unknown().tecido || 0; if (u > 0.01) bad.push(r3(u) + ' de pano de fibra desconhecida');
+      say = `${f2.name}: ${r3(had)} de pano, todo de lã; a fornada do tear dele ${op2 ? op2.st : '?'}`;
+    }
+    const inv = viol('origem'); if (inv.length) bad.push(inv.slice(0, 2).join(' | '));
+  }
+  ok('o20 o save de antes das fibras: o pano dele é de lã, o tear dele acaba o que fazia, a roupa é a mesma', !bad.length && !errs(), `${say}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
+}
+
+// ================================================================ o21 the cloth of a people, as it is drawn
+if (on('o21')) {
+  open(); const bad = [], say = []; const rec = f => { f.eco.last = Object.assign({}, f.eco.last, { veste: undefined }); f.eco.last.veste = E.veste(f); };
+  const eg = ofCiv('egipcio'), as = ofCiv('asteca'), ot = facs().find(f => f !== eg && f !== as);
+  const only = (f, t, n) => { for (const k of E.FIBRAS) clear('f:' + f.id, k); clear('f:' + f.id, 'tecido'); if (t) give('f:' + f.id, 'tecido', n, t); rec(f); };
+  only(eg, 'linho', 8); only(as, 'algodao', 8); only(ot, 'la', 8);
+  for (const [f, t] of [[eg, 'linho'], [as, 'algodao'], [ot, 'la']]) { const p = O.pano(f.id), w = O.vela(f.id); if (!p || p.fibra !== t || w !== p) bad.push(`${f.name}: o pano é ${p && p.fibra}, a vela ${w && w.fibra}, e tem ${t}`); }
+  if (O.velaCor(ot.id, '#a8322a') !== '#a8322a' || O.velaCor(eg.id, '#a8322a') === '#a8322a' || !(G.hex2rgb(O.velaCor(eg.id, '#a8322a'))[1] > 120)) bad.push('a tinta da vela: ' + O.velaCor(eg.id, '#a8322a'));
+  // (a caravan's bale does not change a people's clothes; a store most of another cloth does)
+  give('f:' + eg.id, 'tecido', 9, 'la'); eg.eco.last.veste = E.veste(eg); if (O.pano(eg.id).fibra !== 'linho') bad.push('um fardo de fora mudou a roupa do povo'); give('f:' + eg.id, 'tecido', 30, 'la'); eg.eco.last.veste = E.veste(eg); if (O.pano(eg.id).fibra !== 'la') bad.push('um armazém de lã, e a roupa ficou de linho');
+  only(eg, 'linho', 8);
+  // (no cloth and no loom: a hide where it hunts, a mat where it never had a hide; and no colour takes on them)
+  for (const b of [...S.buildings.values()]) if (b.type === 'tecelagem' && V.facOfSet(b.set) === ot.id) god(() => V.removeBuilding(b)); only(ot, null); const nd = O.pano(ot.id), h0 = O.vela(ot.id); const hd = S.orig.had[ot.id]; const cour = hd.couro; delete hd.couro; const h1 = O.vela(ot.id); if (cour) hd.couro = cour; else delete hd.couro;
+  if (nd || h1.fibra !== 'esteira' || (cour && h0.fibra !== 'couro') || O.velaCor(ot.id, '#a8322a') !== h0.cor) bad.push(`${ot.name} sem pano: ${nd && nd.fibra}, ${h0.fibra}, ${h1.fibra}`);
+  // (the same words before a save and after the load, and asking changes nothing)
+  const word = () => facs().map(f => { const p = O.pano(f.id), w = O.vela(f.id); return `${f.id}:${p && p.fibra}:${w.fibra}:${O.velaCor(f.id, '#3f6fb0')}`; }).join(' '); const a = word(), rng = JSON.stringify(S.rng), or = JSON.stringify(S.orig.p); word(); if (JSON.stringify(S.rng) !== rng || JSON.stringify(S.orig.p) !== or) bad.push('perguntar mudou o mundo');
+  G.Save.apply(JSON.parse(G.Save.serialize())); S = G.S; const b1 = word(); if (a !== b1) bad.push(`antes ${a} depois ${b1}`);
+  ok('o21 o pano do povo, para a roupa e a vela: o linho, o algodão, a lã; sem pano, o couro ou a esteira', !bad.length && !errs(), `${a}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
+}
+
+// ================================================================ o22 who has a fibre raises the loom
+if (on('o22')) {
+  open(); const bad = [], say = []; const f = ofCiv('egipcio'), set = f && [...S.settlements.values()].filter(s => s.fac === f.id).sort((a, b) => (b.tier || 0) - (a.tier || 0) || a.id - b.id)[0];
+  for (const b of [...S.buildings.values()]) if (b.set === set.id && (b.type === 'tecelagem' || b.type === 'curral' || (b.type === 'plantacao' && CR[b.crop] && CR[b.crop].fibra))) god(() => V.removeBuilding(b));
+  for (const k of E.FIBRAS) clear('f:' + f.id, k);
+  const plan = () => { M.viver(1.2); const w = [], c = { siteTypes: {} }; for (const q of S.buildings.values()) if (q.set === set.id) { if (q.built) c[q.type] = (c[q.type] || 0) + 1; else c.siteTypes[q.type] = 1; } E.plan(set, f, c, w, Math.max(20, V.pop(set.id))); return w.includes('tecelagem'); };
+  const none = plan(); const b = fibreField(set, 'flax'); const field = b ? plan() : null; if (b) god(() => V.removeBuilding(b)); give('f:' + f.id, 'algodao', 8); const store = plan();
+  if (none) bad.push('sem ovelha, campo nem fibra, o planejador pede um tear'); if (!b) bad.push('nenhuma beira para o linhal'); else if (!field) bad.push('com o linhal de pé, nenhum tear pedido'); if (!store) bad.push('com algodão no armazém, nenhum tear pedido');
+  ok('o22 quem tem fibra ergue o tear: o linhal basta; sem fibra nenhuma, nenhum', !bad.length && !errs(), `${f.name}, ${set.name}: sem nada ${none}, com o linhal ${field}, com algodão no armazém ${store}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
 }
 
 console.log(fails.length ? `FALHARAM: ${fails.join(', ')}` : 'tudo passou');
