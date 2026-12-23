@@ -324,7 +324,7 @@
       if (b && t.counted && t.mat && b.incoming && b.incoming[t.mat] !== undefined) b.incoming[t.mat] = Math.max(0, b.incoming[t.mat] - (t.cn || 0));
       t.counted = false;
     }
-    if (v.inside && !(o && o.stay === v.inside)) leave(v, !!(o && o.walk && WALK_OUT[t.type]));
+    if (v.inside && !(o && o.stay === v.inside)) leave(v, !!(o && o.walk && (WALK_OUT[t.type] || Vg.leaving(v)))); // (an errand let go while it waited at the door: the walk out goes on)
     v.sleeping = false;
     v.task = null; v.path = null; v.act = '';
   };
