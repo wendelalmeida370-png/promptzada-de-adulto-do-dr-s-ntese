@@ -9,7 +9,7 @@
 //   · K.modelo(name, { m }): the piece by its whole matrix —
 //     K.posto(p, { z, y, k }): one, its front toward z, its head to y;
 //   · K.superficie({ tile | mural | trim, f(u, v) → [x, y, z], ... });
-//   · K.abobada({ r, y, flecha, tile, fundo, ... }): over the nave;
+//   · K.abobada({ r, y, flecha, tile, fundo, oito, ... }): over the nave;
 //   · K.arco(side, { u, y, raio, trim, ... }): an archivolt;
 //   · K.trave(a, b, [w, h], { trim | tile }): a beam at any slant;
 //   · S.telhado (null under a ceiling) and K.aguas({ tile, ... }),
@@ -79,6 +79,22 @@
       if (!fu) return faz(() => { const M = malha(T.set, corte); const nt = Math.max(12, Math.ceil(arc / 0.3)), ts = Array.from({ length: nt + 1 }, (_, i) => -tm + 2 * tm * i / nt), ss = cortes(0, L, 1.0); const mu = T.tile ? arc / Math.max(1, Math.round(arc / m[0])) : arc, mv = T.tile ? L / Math.max(1, Math.round(L / m[1])) : L; const U = T.mural ? T.mural.uv : [0, 0, 1, 1];
         M.grade(ts.length, ss.length, (i, j) => { const u = (ts[i] + tm) * R / mu, v = 1 - ss[j] / mv; return [P(ts[i], ss[j], 0), N(ts[i]), T.mural ? mix(U[0], U[2], u) : u, T.mural ? mix(U[1], U[3], v) : v, beira(ts[i])]; }, null, cor); });
       let nu = q.nu || Math.max(1, Math.round(arc / m[0])); if (!q.nu && nu % 2 === 0) nu += arc / m[0] > nu ? 1 : -1; const nv = q.nv || Math.max(1, Math.round(L / (arc / nu))); const cw = 2 * tm / nu, cd = L / nv; // (an odd number across: a coffer at the crown)
+      // (octagons: oito = { octo: [[apothem, depth], ...], losango: the same for the coffer that four corners make, by its distance from the corner },
+      // from the rib inward — from there in, the ground lies that deep —, in parts of the tile and of fundo; every corner is a point of the
+      // barrel, so that nothing gapes)
+      if (q.oito) { const oc = q.oito.octo, lo = q.oito.losango || [], K8 = Math.tan(Math.PI / 8), r2 = Math.SQRT2, tom = n => 0.82 + 0.05 * n;
+        const gira = (x, y, k) => { x -= 0.5; y -= 0.5; for (let n = 0; n < k; n++) [x, y] = [-y, x]; return [x + 0.5, y + 0.5]; }, canto = (a, k) => (k & 1 ? gira(0.5 + a * K8, 0.5 + a, k >> 1) : gira(0.5 + a, 0.5 + a * K8, k >> 1));
+        for (let j = 0; j < nv; j++) faz(() => { const M = malha(T.set, corte);
+          for (let i = 0; i < nu; i++) { const t0 = -tm + i * cw, s0 = j * cd, at = (p, h) => P(t0 + p[0] * cw, s0 + p[1] * cd, h * fu), luz = (p, c) => c * beira(t0 + p[0] * cw);
+            const meio = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)]; // (each side in two, its middle on the barrel as well: half a metre of straight chord hangs a centimetre under it)
+            const chapa = (a, b, c, d, h, k) => { const v = [a, b, meio(a, c, 0.5), meio(b, d, 0.5), c, d]; M.grade(2, 3, (x, y) => { const p = v[y * 2 + x]; return [at(p, h), N(t0 + p[0] * cw), p[0], 1 - p[1], luz(p, k)]; }, null, cor); };
+            const degrau = (a, b, h0, h1, para, k) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], nn = N(t0 + m[0] * cw), e = sub(at(para, h1), at(m, h1)), f = pto(e, nn), n = un(e.map((x, q) => x - nn[q] * f)); M.grade(3, 2, (x, y) => { const p = meio(a, b, x / 2), d = y ? 0.05 : 0; return [at(p, y ? h1 : h0), n, mix(p[0], para[0], d), 1 - mix(p[1], para[1], d), luz(p, y ? k * 0.7 : k)]; }, null, cor); };
+            const a0 = oc[0][0], l0_ = lo.length ? lo[0][0] * r2 : 0; for (let k = 0; k < 4; k++) { const V1 = canto(a0, 2 * k), V2 = canto(a0, 2 * k + 1), g = (x, y) => gira(x, y, k), C1 = g(1, 1 - l0_), C2 = g(1 - l0_, 1); chapa(g(0.5 + a0, 0.5), g(1, 0.5), V1, C1, 0, 1); if (k & 1) chapa(C1, V1, C2, V2, 0, 1); else chapa(V1, C1, V2, C2, 0, 1); // (cut the way that spans less of the curve)
+              chapa(V2, C2, g(0.5, 0.5 + a0), g(0.5, 1), 0, 1);
+              lo.forEach((q, n) => { const Z = g(1, 1), l = q[0] * r2, a = g(1, 1 - l), b = g(1 - l, 1), x = lo[n + 1]; degrau(a, b, n ? lo[n - 1][1] : 0, q[1], Z, 0.95 - 0.08 * n); if (x) chapa(a, g(1, 1 - x[0] * r2), b, g(1 - x[0] * r2, 1), q[1], tom(n)); else chapa(a, Z, b, Z, q[1], tom(n)); }); }
+            oc.forEach((q, n) => { const x = oc[n + 1], c = [0.5, 0.5]; for (let k = 0; k < 8; k++) { const a = canto(q[0], k), b = canto(q[0], (k + 1) % 8); degrau(a, b, n ? oc[n - 1][1] : 0, q[1], c, 0.95 - 0.08 * n); if (x) chapa(a, canto(x[0], k), b, canto(x[0], (k + 1) % 8), q[1], tom(n)); else chapa(a, c, b, c, q[1], tom(n)); } }); } });
+        if (q.modelo) for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const t = -tm + (i + 0.5) * cw; K.modelo(q.modelo, { m: K.posto(P(t, (j + 0.5) * cd, fu), { z: N(t), y: E, k: q.kModelo }), corte, cor: q.corModelo }); }
+        return true; }
       const bq = q.quadro === undefined ? 0.13 : q.quadro, dg = q.degrau === undefined ? 0.05 : q.degrau; const TR = q.trim ? pinta({ trim: q.trim }) : null; const D0 = 0, D1 = fu * 0.5, D2 = fu;
       for (let j = 0; j < nv; j++) faz(() => { const M = malha(T.set, corte), MR = TR ? malha(TR.set, corte) : M;
         for (let i = 0; i < nu; i++) { const t0 = -tm + i * cw, s0 = j * cd; const at = (x, w, h) => P(t0 + x * cw, s0 + w * cd, h); const luz = x => beira(t0 + x * cw);
