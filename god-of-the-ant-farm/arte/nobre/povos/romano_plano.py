@@ -115,7 +115,7 @@ def _janela(F, x0, y0, x1, y1):
     return None if J1 <= J0 or not len(I) else (np.arange(J0, J1), I)
 
 
-def lasca(F, P, alto=.006, larg=.01, cor=None, base=0., jeito='folha', nervo=(), corte=.35, metal=0, tom=.07, fresta=.0025, sombra=.5):
+def lasca(F, P, alto=.006, larg=.01, cor=None, base=0., jeito='folha', nervo=(), corte=.35, metal=0, tom=.07, fresta=.0025, sombra=.5, luz=0):
     """One piece in its place: P a closed line, or (x, y, r); base: the height it lies at (a number, or f(X, Y)); nervo: [(line, widths), …] grooved in it."""
     P = mo.poe([(P[2] * np.cos(a), P[2] * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 40, endpoint=False)], P[0], P[1]) if isinstance(P, tuple) else np.asarray(P, float); g = fresta * 2.5 + 2 / F.px; q = _janela(F, P[:, 0].min() - g, P[:, 1].min() - g, P[:, 0].max() + g, P[:, 1].max() + g)
     if q is None: return
@@ -123,6 +123,7 @@ def lasca(F, P, alto=.006, larg=.01, cor=None, base=0., jeito='folha', nervo=(),
     cv.clear(skia.ColorBLACK); cv.drawPath(mo.via(T(P), True), tinta()); a = le(); b = a > .5
     if not b.any(): return
     t = np.clip(nd.distance_transform_edt(np.pad(b, 1))[1:-1, 1:-1] / F.px / larg, 0, 1); S = dict(redondo=lambda: np.sqrt(np.maximum(1 - (1 - t) ** 2, 0)), chanfro=lambda: t, reto=lambda: b * 1., folha=lambda: .35 + .65 * np.sin(t * np.pi / 2), cordao=lambda: np.clip(t * 3, 0, 1) * (.55 + .45 * np.sin(t * np.pi / 2)), concha=lambda: 1 - .55 * np.sin(t * np.pi / 2))[jeito](); W = F.dado.uniform(1 - tom, 1 + tom) * np.ones((h, w), np.float32)
+    if luz: xx, yy = np.linspace(-1, 1, w)[None], np.linspace(1, -1, h)[:, None]; W *= 1 + luz * np.clip(yy * .75 - xx * .55, -1, 1) + F.brocha[np.ix_(J % F.ny, I % F.nx)] * luz * .55
     if nervo:
         cv.clear(skia.ColorBLACK); [cv.drawPath(mo.via(T(mo_fita(L, wl)), True), tinta()) for L, wl in nervo]; v = nd.gaussian_filter(le(), max(.4, .0006 * F.px)); S = S - v * corte; W *= 1 - v * .30
     ix = np.ix_(J % F.ny, I % F.nx); B = base(I[None] / F.px, (F.ny - J)[:, None] / F.py) if callable(base) else base; F.z[ix] = np.where(b, B + S * alto, F.z[ix]); roda = np.clip(nd.gaussian_filter(a, fresta * F.px) * 2, 0, 1) * (1 - a) * sombra; col = lin(hexa(cor)) if cor else F.nua[ix]; c = F.c[ix] * (1 - roda)[..., None]; F.c[ix] = c + (np.clip(col * W[..., None], 0, 1) - c) * a[..., None]
@@ -557,7 +558,7 @@ def candelabro(P):
 def mistura(a, b, k): A, B = hexa(a), hexa(b); return '#%02x%02x%02x' % tuple(int(np.clip(x + (y - x) * k, 0, 1) * 255 + .5) for x, y in zip(A, B))
 
 
-def pincelada(F, P, cor, nervo=(), vario=.10): lasca(F, P, .0005, .006, cor, 0., 'folha', nervo, .25, tom=vario, fresta=.0035, sombra=.20)
+def pincelada(F, P, cor, nervo=(), vario=.10): lasca(F, P, .0005, .006, cor, 0., 'folha', nervo, .25, tom=vario, fresta=.0035, sombra=.20, luz=.26)
 
 
 def copa(F, x, y, a, b, r, n, L, larg, cores, longe=.0, sobe=.5, fora=1.):
@@ -582,11 +583,12 @@ def florida(F, x, y, R, cor, miolo, n=6, g=0.):
 
 def jardim(P):
     """A garden painted on the wall, 6 × 3 m, closing on itself: beyond a cane fence and a marble parapet, quinces, pomegranates, laurels and cypresses in flower and in fruit together, birds among them, the air blue-green behind."""
-    W, H, n = 6., 3., PX(2048); F = talha(Folha(W, H, n / W, 2, True, False, '#a9c4ba', .72, 91, W=n, H=PX(1024))); r = np.random.default_rng(12); Y = ((F.ny - np.arange(F.ny) - .5) / F.py)[:, None]
+    W, H, n = 6., 3., PX(2048); F = talha(Folha(W, H, n / W, 2, True, False, '#a9c4ba', .72, 91, W=n, H=PX(1024))); F.brocha = np.clip(rumo(F.ny, F.nx, .045 * F.px, max(1.6, .0045 * F.px), 1.1, 30, 2) + rumo(F.ny, F.nx, .05 * F.px, max(1.6, .006 * F.px), -.5, 31, 2) * .7, -1.6, 1.6).astype(np.float32); r = np.random.default_rng(12); Y = ((F.ny - np.arange(F.ny) - .5) / F.py)[:, None]
     k = np.clip((Y - .9) / 2.1, 0, 1); F.c = (lin(hexa('#c3d3c2')) * (1 - k)[..., None] + lin(hexa('#6fa3a4')) * k[..., None]) * np.ones((1, F.nx, 1), np.float32); nu = nuv(F.ny, F.nx, .9 * F.px, 3, 5); F.c *= (1 + nu * .10 + nuv(F.ny, F.nx, .03 * F.px, 4, 3) * .05)[..., None]; F.c = F.c.astype(np.float32); V = ['#26392a', '#35503a', '#4a6a48', '#648455', '#84a066', '#a3b87c']
     for i in range(26): x = i * W / 26 + r.uniform(-.1, .1); copa(F, x, 1.02 + .20 * np.sin(i * 1.9) + r.uniform(0, .14), .26, .46 + r.uniform(0, .22), r, 70, .10, .34, V[1:], .62)                                   # (far trees lost in the air)
     def tronco(x, y1, w, dx=.0, longe=.15): c = mistura('#5b4634', '#9dbab0', longe); L = mo.curva([(x, .55), (x + dx * .5 + .02, .55 + (y1 - .55) * .45), (x + dx, y1)], 14); pincelada(F, mo_fita(L, [w * 1.25, w, w * .55]), c); pincelada(F, mo_fita(L + [-w * .22, 0], [w * .22, w * .18, w * .08]), mistura(c, '#d9c39a', .35)); return L[-1]
     for x, h, w in ((.05, 2.74, .19), (3.72, 2.62, .17), (2.18, 2.30, .13)): copa(F, x, 1.62, w, h - 1.62, r, int(1500 * w * 3.2), .085, .24, V[:4], .18, 1.6, .5)            # (cypresses)
+    so = np.clip((1.22 + .10 * np.sin(np.arange(F.nx) / F.nx * 2 * np.pi * 9)[None] + nuv(F.ny, F.nx, .3 * F.px, 35, 4) * .10 - Y) / .30, 0, 1) * .82; F.c += (lin(hexa('#2f4a36')) * (1 + F.brocha * .16)[..., None] - F.c) * so[..., None]   # (the dark of the thicket's heart)
     for q in range(17): x = q * W / 17 + r.uniform(-.08, .08); copa(F, x, .92 + r.uniform(-.04, .12), .27, .36, r, 95, .125, .30, V[:5], .22)                                                              # (the thicket)
     arv = [(.92, 1.78, .54, .46, 'marmelo'), (2.92, 1.82, .58, .48, 'roma'), (4.62, 1.80, .52, .46, 'marmelo'), (5.46, 1.62, .36, .56, 'louro'), (1.88, 1.40, .30, .44, 'loendro'), (3.86, 1.34, .30, .42, 'loendro')]
     for x, y, a, b, tipo in arv:
@@ -629,7 +631,8 @@ def jardim(P):
     for x, y, e, b, v, q in ((.52, .756, .24, 'pomba', 0, 0), (.80, .756, .24, 'pomba', 1, .5), (2.36, .756, .27, 'pega', 0, .2), (3.30, 1.052, .20, 'tordo', 0, .9), (4.30, .756, .22, 'papafigo', 1, 0), (5.72, .756, .23, 'tordo', 1, .1), (1.42, .10, .30, 'perdiz', 0, .7), (5.00, .09, .30, 'perdiz', 1, .1), (1.22, 2.04, .22, 'papafigo', 0, .3), (3.30, 2.12, .22, 'tordo', 1, .3), (4.36, 2.08, .21, 'pega', 0, .1), (2.70, 1.52, .20, 'papafigo', 1, .6)):
         if y > 1.3: L = mo.bez((x - .26, y - .05), (x - .1, y - .015), (x + .1, y - .01), (x + .24, y + .03), 14); pincelada(F, mo_fita(L, [.018, .014, .005]), '#5b4634')
         ave(F, x, y, e, bool(v), .0005, None, q, B[b])
-    # (time and the brush: a breath of dust, the wall under the paint)
+    # (time and the brush: a breath of dust, the wall under the paint, worn where it shows)
+    F.c *= (1 + F.brocha * .055)[..., None]; g = suave(.30, .95, nuv(F.ny, F.nx, .40 * F.px, 36, 6)) * np.clip(.55 + F.brocha * .35, 0, 1) * .34; F.c += (lin(hexa('#cfc6ac')) - F.c) * g[..., None]
     F.z = (np.clip(F.z, 0, .0012) * .5 + nuv(F.ny, F.nx, .12 * F.px, 21, 4) * .0007).astype(np.float32); F.c *= (1 + nuv(F.ny, F.nx, .010 * F.px, 22, 3) * .05 + nuv(F.ny, F.nx, 1.2 * F.px, 23, 4) * .05)[..., None]; F.m[:] = 0; F.r = np.clip(.62 + nuv(F.ny, F.nx, .3 * F.px, 24, 4) * .06, .5, .85).astype(np.float32); P.mural('jardim', 'jardim', (0, 0, 1, 1), (W, H)); return F.assa()
 
 
