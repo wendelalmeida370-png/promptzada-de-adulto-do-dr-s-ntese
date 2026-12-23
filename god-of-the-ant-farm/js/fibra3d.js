@@ -53,4 +53,7 @@
     if (C.capulho) col = mix(col, C.capulho, q.maduro * 0.5);
     for (let r = 0; r < 3; r++) { const z = Z + (r - 1) * 1.32; g.put(SH.box, R3.mat(X, at(X, z, L), z, 0, L * 0.94, h * 0.8, 0.7), col); }
   };
+  // (how they are carried from the field: a bundle on the shoulder, as the wool, in the good's own colour — the 3D's table of loads, People3D.GOOD)
+  F3.CARGA = { linho: ['fardo', 'ombro', 2, 0], algodao: ['fardo', 'ombro', 1.5, 0] };
+  G.worldHooks.push(() => { const T = G.People3D && G.People3D.GOOD; if (T) for (const k in F3.CARGA) if (!T[k]) T[k] = F3.CARGA[k]; });
 })(window.G);
