@@ -356,17 +356,23 @@ def colosso():
 
 
 def barro_esfinge():
-    """The lion couched with the king's face: 3.3 m from the paws to the tail, facing +z."""
-    from forma import RBox, u
-    P, B, J = gf.barro_leao(); k = 1.72; ruim = lambda p: (p.bbox()[1][1] > .95 and p.bbox()[0][2] > -.10) or (p.bbox()[0][1] > .60 and p.bbox()[0][2] > .15) or (p.op == 'u' and p.bbox()[0][1] > .33 and np.ptp(np.array(p.bbox())[:, 0]) < .09 and p.bbox()[0][2] > -.45); cheio = lambda p: p.bbox()[0][2] > 0 and np.ptp(np.array(p.bbox())[:, 0]) > .42; B = [p for p in B if not ruim(p) and not cheio(p)]; B = [p for p in B if not (p.op == 's' and p.bbox()[0][1] > .6)]
-    corpo_ = f.Movido(B, f.mat(s=k, t=(0, -.10, .10))); corpo_ = u(corpo_, .10); base = [u(RBox((0, .11, .02), (.64, .11, 1.64), .012), .0)]; c, bb, N, G, K = cabeca_rei((0, 1.80, .74), 1.16, False)
-    peito = [u(f.Ellipsoid((0, .86, .46), (.41, .50, .36)), .10), u(f.RoundCone((0, .95, .44), (0, 1.38, .60), .30, .18), .10)]; return base, [corpo_] + peito, c, bb, N, G
+    """The lion couched with the king's face: 3.3 m from the paws to the tail, facing +z. Long and lean, the haunch and the shoulder cut clean out of the flank."""
+    from forma import Ellipsoid, RoundCone, RBox, Tubo, u, tira
+    E = lambda c, r, k=.05: u(Ellipsoid(c, r), k); C = lambda a, b, ra, rb, k=.05: u(RoundCone(a, b, ra, rb), k); base = [u(RBox((0, .11, .02), (.64, .11, 1.64), .012), .0)]
+    B = [C((0, .72, -.78), (0, .79, .30), .275, .305, .02), E((0, .92, -.86), (.17, .10, .36), .14), E((0, .80, .50), (.30, .50, .30), .10), C((0, 1.02, .50), (0, 1.42, .62), .27, .17, .10)]
+    for s in (-1, 1):
+        B += [E((s * .235, .70, .46), (.140, .40, .285), .035), C((s * .26, .345, .50), (s * .26, .325, 1.28), .130, .100, .04), E((s * .26, .305, 1.40), (.128, .090, .150), .04)]
+        B += [E((s * (.26 + x), .285, 1.515 - abs(x) * .35), (.026, .058, .050), .008) for x in (-.084, -.028, .028, .084)]
+        B += [E((s * .245, .58, -.74), (.155, .385, .420), .018), C((s * .375, .305, -.92), (s * .385, .300, -.22), .080, .070, .018), E((s * .385, .290, -.10), (.085, .072, .135), .02)] + [E((s * (.385 + x), .275, .005 - abs(x) * .3), (.019, .042, .036), .006) for x in (-.054, -.018, .018, .054)]
+        for q in range(4): B.append(tira(Tubo([(s * (.310 - .010 * q), .98 - .012 * q, .10 - q * .125), (s * .325, .78, .07 - q * .125), (s * .295, .58, .02 - q * .125)], [.004, .013, .004]), .012))  # (the ribs, three strokes of the chisel)
+    B.append(u(Tubo([(0, .84, -1.08), (.02, .66, -1.24), (.10, .40, -1.34), (.30, .285, -1.36), (.50, .270, -1.18), (.555, .270, -.85), (.545, .270, -.50)], [.060, .054, .048, .046, .046, .048, .062]), .03))
+    c, bb, N, G, K = cabeca_rei((0, 1.80, .72), 1.16, False); return base, B, c, bb, N, G
 
 
 def esfinge():
     import ver as w
     P, B, c, bb, N, G = barro_esfinge(); h = float(os.environ.get('PASSO', .014)); t0 = time.time(); m = f.barro(B + P + c + bb + N + G, h); V = m.V; print('  barro', len(m.F), '%.0f s' % (time.time() - t0), flush=True)
-    m.marca(nemes=f.perto(N, V, .010) * (1 - f.perto(c, V, .012)), ouro=f.perto(G, V, .008)); nem = m.A['nemes']; ang = V[:, 1] * 27 + np.where(V[:, 2] > .85, np.abs(V[:, 0]) * 6, 0); m.desloca(np.where(nem > .5, np.sin(ang * 2.4) * .0065, 0)); m.marca(risca=(np.sin(ang * 2.4) > 0) * nem)
+    m.marca(nemes=f.perto(N, V, .010) * (1 - f.perto(c, V, .012)), ouro=f.perto(G, V, .008)); nem = m.A['nemes']; ang = V[:, 1] * 27 + np.where(V[:, 2] > .85, np.abs(V[:, 0]) * 6, 0); m.desloca(np.where(nem > .5, np.sin(ang * 2.4) * .0065, 0) + np.where((nem < .3) & (V[:, 2] > .62) & (V[:, 1] > .55) & (V[:, 1] < 1.30) & (np.abs(V[:, 0]) < .24), np.sin(V[:, 1] * 62 + np.cos(V[:, 0] * 30) * 1.6) * .0055, 0)); m.marca(risca=(np.sin(ang * 2.4) > 0) * nem)
     if '--argila' in sys.argv: w.argila(os.path.join(DIR, 'esfinge-argila.png'), m, vistas=((0, 5, 1), (40, 10, 1), (90, 5, 1), (150, 25, 1)), lado=460); return None
     def faz(T, t):
         for q, cor, k in (('risca', AZUL, .50), ('ouro', '#c9983f', .55)): T.poe((lin(hexa(cor)) * (1 + (t.ruido(T.P, .05, 4, 3)[..., None] - .5) * .4), .6, 0., 0.), T[q] * k * (.35 + .8 * t.ruido(T.P, .16, 6, 4)))
