@@ -76,7 +76,7 @@ float fiCobre = fiCasco ? 1.0 : saturate( fiA.a * ( 1.0 + 0.10 * min( fiLod, 4.0
 if ( fiFino < 0.5 ) { float g = fiHash( floor( vFF.y * 255.0 ), 5.0 ) - 0.5; fiCobre = saturate( fiCobre + g * 0.2 * smoothstep( 0.0, 0.12, fiCobre ) * smoothstep( 1.0, 0.88, fiCobre ) ); }
 if ( fiCobre < 0.02 ) discard;
 // the colour of this strand: from the root to the tip, no two alike; and the white ones among the dark
-float fiS = fiHash( floor( vFF.y * 255.0 ), 9.0 ); vec3 fiEsc = mix( fiRaiz, fiPonta, smoothstep( 0.05, 1.0, fiPara ) ) * ( 0.62 + 0.76 * mix( fiN, 0.5, saturate( fiLod * 0.25 ) ) ) * ( 0.82 + 0.36 * fiS );
+float fiS = fiHash( floor( vFF.y * 255.0 ), 9.0 ); vec3 fiEsc = mix( fiRaiz, fiPonta, smoothstep( 0.05, 1.0, fiPara ) ) * ( 0.62 + 0.76 * mix( fiN, 0.5, saturate( fiLod * 0.25 ) ) ) * ( 0.90 + 0.20 * fiS );
 float fiQ = 0.10 + 0.13 * min( fiLod, 4.0 ); fiAlvura = 1.0 - smoothstep( vFF.z - fiQ, vFF.z + fiQ, fract( fiN * 7.0 + vFF.y ) * 0.999 ); fiAlvura = mix( fiAlvura, vFF.z, saturate( fiLod * 0.3 - 0.3 ) ); fiAlvura *= step( 0.004, vFF.z );
 fiCor = mix( fiEsc, fiAlvo * ( 0.85 + 0.25 * fiN ), fiAlvura );
 if ( fiTipo > 1.5 && fiTipo < 2.5 ) fiCor *= 0.45; // (a lash is darker than the hair of the head)
@@ -118,7 +118,7 @@ normal = normalize( vNormal ); vec3 nonPerturbedNormal2 = normal; fiTg = normali
     const X = c.THREE, g = GP.malhaDaPele && GP.malhaDaPele(c); if (!g || !d.raiz) return null; g.setIndex(new X.BufferAttribute(GP.abre(d.raiz.i, Uint32Array), 1));
     const m = new X.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), V = Object.assign({ fiMapa: { value: GP.imagem(d.raiz.img, { aniso: 8 }) }, fiBranco: { value: d.cor.branco } }, U);
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U, V); GP.remenda(sh, [['v', '#include <common>', '#include <common>\nvarying vec2 vRU;'], ['v', '#include <begin_vertex>', '#include <begin_vertex>\nvRU = uv; transformed += normal * 0.00012;\n'], ['f', '#include <common>', '#include <common>\nvarying vec2 vRU; uniform sampler2D fiMapa; uniform vec3 fiRaiz; uniform vec3 fiAlvo; uniform float fiBranco;'], ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra], ['f', '#include <map_fragment>', `
-vec3 rz = texture2D( fiMapa, vRU ).rgb; float rzB = smoothstep( fiBranco + 0.06, fiBranco - 0.06, rz.g ); float rzS = rz.b * 0.30, rzF = min( rz.r * 1.25, 1.0 );
+vec3 rz = texture2D( fiMapa, vRU ).rgb; float rzB = smoothstep( fiBranco + 0.06, fiBranco - 0.06, rz.g ); float rzS = rz.b * 0.80, rzF = min( rz.r * 1.25, 1.0 );
 diffuseColor.a = 1.0 - ( 1.0 - rzS ) * ( 1.0 - rzF ); diffuseColor.rgb = mix( fiRaiz * 1.7 + vec3( 0.012, 0.016, 0.022 ), mix( fiRaiz, fiAlvo * 0.8, rzB ), rzF / max( diffuseColor.a, 1e-3 ) );
 `], ...GP.recebe]); }; m.customProgramCacheKey = () => 'gp:fios-raiz'; const o = new X.Mesh(g, m); o.name = 'fios-raiz'; o.userData.semSombra = true; o.updateMorphTargets(); o.renderOrder = 2; return o;
   }
