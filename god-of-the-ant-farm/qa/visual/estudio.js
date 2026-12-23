@@ -170,7 +170,7 @@ async function fica() {
   page.on('pageerror', e => erros.push(e.message)); page.on('console', m => { const t = m.text(); if ((m.type() === 'warning' || m.type() === 'error') && !/ERR_FAILED|fonts|GL Driver|GroupMarker|software WebGL/.test(t)) erros.push(t.slice(0, 1200)); });
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; try { localStorage.clear(); } catch (e) { } }); await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   try {
-    await page.goto('file://' + path.join(JOGO, 'index.html')); await page.waitForFunction(() => !!(window.G && G.Main && G.Realm && G.Build3D), null, { polling: 100, timeout: 60000 });
+    await page.goto('file://' + path.join(JOGO, 'index.html'), { timeout: 240000 }); await page.waitForFunction(() => !!(window.G && G.Main && G.Realm && G.Build3D), null, { polling: 100, timeout: 240000 }); // (a full machine takes minutes to open it: T-2537)
     await page.waitForFunction(() => !(G.Ground3D && G.Ground3D.texReady) || G.Ground3D.texReady(), null, { polling: 100, timeout: 180000 }); await page.waitForFunction(() => !(G.Movel3D && G.Movel3D.wantAll) || G.Movel3D.wantAll(), null, { polling: 100, timeout: 180000 });
     await page.evaluate(`(${PAGINA.toString()})(window.G)`); const r = await page.evaluate(async ([s, i, q]) => window.__E.abre(s, i, q), [fs.readFileSync(MUNDO, 'utf8'), lê(MUNDO.replace(/\.json$/, '') + '.ids.json'), Q]);
     console.log(`aberto em ${Math.round((Date.now() - t0) / 1000)} s (${Math.round((Date.now() - tv) / 1000)} s com a vaga): ${JSON.stringify(r)}`);
