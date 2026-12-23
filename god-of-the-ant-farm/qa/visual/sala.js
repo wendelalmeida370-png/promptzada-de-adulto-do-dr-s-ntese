@@ -8,7 +8,8 @@
 //   receita que quebra é contada e o interior fica; v8 cada porta do kit sozinha; v9 as folhas nobres das portas (D-1283): em todo vão de porta
 //   das salas, no lugar da tábua, do tamanho do vão, a grande em duas, virando com a porta do mundo, e a tábua de volta ao largar; v10 a arte
 //   nobre é do poder e do culto: o armazém, a tecelagem, a taverna e a casa do mesmo povo ficam como eram (L-2626); v11 o vão de cada porta e de cada janela, pela
-//   espessura da parede, é da pedra da sala — os lados, a verga, o peitoril, a soleira —, nunca o reboco da casca (L-2637)
+//   espessura da parede, é da pedra da sala — os lados, a verga, o peitoril, a soleira —, nunca o reboco da casca (L-2637);
+//   v12 nenhuma face pedida com um ladrilho e uma faixa ao mesmo tempo (L-2596: o ladrilho esconde a faixa em silêncio)
 const fs = require('fs'), path = require('path'); process.chdir(path.join(__dirname, '..', '..'));
 const T = require('./tres-node.js'); const { G, M, THREE } = T.load({ extra: [] }); const Sa = G.Sala3D, N = G.Nobre3D, Sp = G.Space;
 const POVO = process.env.POVO || 'grego', WORLD = process.env.WORLD || (POVO === 'romano' ? 'vitrine' : 'mega'), ID = +(process.env.ID || (WORLD === 'vitrine' ? 2126 : POVO === "egipcio" ? 10609 : 29159)); const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null; const quer = k => !ONLY || ONLY.has(k);
@@ -152,6 +153,8 @@ if (quer('v10')) { const outros = new Map(); for (const q of S0.buildings.values
   try { ok('v10', outros.size > 0, `prédios comuns com um cômodo de nome conhecido: ${[...outros].map(([t, [, p]]) => `${t} (${[...new Set(p.rooms.filter(m => Sa.receita(POVO, m.fn)).map(m => m.fn))].join(', ')})`).join(', ')}`);
     for (const [t, [q, p]] of outros) { pediu = 0; const o = { b: q, p, grp: new THREE.Group(), lod: 0, leaves: [{ f: { id: 0 } }] }; ok('v10', !Sa.rooms(q, p).length && !Sa.due(o) && !pediu, `${t}: não se veste, a porta fica a sua e o pacote do povo não é pedido`); }
     ok('v10', Sa.rooms(b, Sp.planNow(b)).length > 0, 'e o palácio se veste'); } finally { Sa.povoDe = quem; N.want = want; } }
+// v12. no face is asked for two pictures (L-2596): with a tile and a trim in one call the tile hides the trim, and a chest, a bed, a table loses its band in silence
+if (quer('v12')) { const d = salas.filter(q => q.ob.dobra.size); ok('v12', !d.length, `nenhuma face pedida com um ladrilho e uma faixa ao mesmo tempo${d.length ? ' — ' + d.map(q => `${q.nome}: ${[...q.ob.dobra].join(', ')}`).join('; ') : ''}`); }
 const novo = Object.entries(G.modErr).filter(q => q[1] > (MOD[q[0]] || 0)); ok('fim', !novo.length, `nenhum erro de módulo${novo.length ? ' — ' + JSON.stringify(novo) : ''}`);
 for (const { ob, nome } of salas) if (ob.falta.size) console.log(`  (falta no pacote, ${nome}: ${[...ob.falta].join(', ')})`);
 console.log(fails.length ? `FALHOU | sala | ${fails.length}\n${fails.join('\n')}` : 'PASSOU | sala | as salas nobres: o kit e a vida delas'); process.exit(fails.length ? 1 : 0);
