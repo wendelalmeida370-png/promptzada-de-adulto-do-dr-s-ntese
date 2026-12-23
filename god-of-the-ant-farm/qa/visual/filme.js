@@ -3,6 +3,8 @@
 // (o que já está feito não se faz de novo: uma prova cortada no meio continua de onde parou), e a montagem: as passagens, o nome de cada
 // palácio, a trilha.
 //   bash qa/navegador.sh node qa/visual/filme.js filma PASTA      os planos (env abaixo); PARTE=1/2 e PARTE=2/2 em duas vagas
+//   node qa/visual/filme.js meio PASTA PASTA_24               metade do desenho (D-1208): as tomadas filmadas com FPS=12 ganham o quadro do
+//                                                                 meio, feito pelo movimento; as que já têm 24 são copiadas — a montagem lê a PASTA_24
 //   node qa/visual/filme.js monta PASTA SAIDA.mp4 [TRILHA.wav]    a montagem (o ffmpeg; as letras pelo navegador, sem vaga: uma página só)
 //   node qa/visual/filme.js tempos PASTA                          só os tempos: PASTA/cenas.json, de que segundo a que segundo cada palácio fica na
 //                                                                 tela — o que a trilha lê (python arte/trilha.py PASTA/cenas.json TRILHA.wav; D-1280)
@@ -12,7 +14,7 @@
 //        duração de cada plano multiplicada), GENTE (0: só o lugar, sem gente nem bichos), SO=povo:plano,… (só estes
 //        planos do roteiro agora, com os números dele: os melhores primeiro)
 const path = require('path'), fs = require('fs'), cp = require('child_process');
-const [, , CMD, DIR, ...REST] = process.argv; if (!CMD || !DIR || !/^(filma|monta|tempos)$/.test(CMD)) { console.log('uso: node qa/visual/filme.js filma|monta|tempos PASTA … (veja o cabeçalho)'); process.exit(2); }
+const [, , CMD, DIR, ...REST] = process.argv; if (!CMD || !DIR || !/^(filma|meio|monta|tempos)$/.test(CMD)) { console.log('uso: node qa/visual/filme.js filma|meio|monta|tempos PASTA … (veja o cabeçalho)'); process.exit(2); }
 const OUT = path.resolve(DIR); fs.mkdirSync(OUT, { recursive: true }); const JOGO = path.resolve(process.env.JOGO || path.join(__dirname, '..', '..'));
 const E = process.env, L = +E.L || 1280, A = +E.A || 720, FPS = +E.FPS || 24, Q = E.Q || 'alta', RITMO = +E.RITMO || 1;
 // (what G.Passeio.planos gives, by its place in the list: the front twice, the hall's five, then the other rooms by their own names)
@@ -75,6 +77,19 @@ function linha() {
   C.forEach((c, k) => c.planos.forEach((p, i) => { const f = path.join(OUT, `${String(k).padStart(2, '0')}-${c.povo}-${i}-${p.n}.mp4`); if (fs.existsSync(f)) P.push({ f, d: dura(f), povo: c.povo, primeiro: !P.length || P[P.length - 1].k !== k, k }); else console.log('falta ' + path.basename(f)); }));
   let t = 0; P.forEach((p, i) => { p.x = !i ? 0 : p.primeiro ? XP : X; p.t0 = t - p.x; t = p.t0 + p.d; }); return { P, fim: t };
 }
+// (half the drawing: the shots filmed at half the pace get the frame between two of theirs, made by the motion — measured against a shot filmed whole, the
+// Norse hall by its door: the frames made are 0.976 like the true ones, the ones kept 0.996, two neighbours 0.8 —; what was filmed whole is copied. The
+// first and the last frame are held at the ends, or the motion's filter eats them)
+function meio() {
+  const para = path.resolve(REST[0] || OUT + '-' + FPS); fs.mkdirSync(para, { recursive: true }); const de = f => cp.execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=nb_frames,r_frame_rate', '-of', 'csv=p=0', f]).toString().trim().split(',');
+  const L = fs.readdirSync(OUT).filter(n => /^\d\d-\w+-\d-\w+\.mp4$/.test(n)).sort(); if (!L.length) { console.log('FALHOU: nenhuma tomada em ' + OUT); return 1; } let mal = 0;
+  if (fs.existsSync(path.join(OUT, 'roteiro.json'))) fs.copyFileSync(path.join(OUT, 'roteiro.json'), path.join(para, 'roteiro.json'));
+  for (const n of L) { const a = path.join(OUT, n), b = path.join(para, n); if (fs.existsSync(b)) continue; const [r, q] = de(a);
+    if (r === FPS + '/1') { fs.copyFileSync(a, b); console.log(`${n} já tem ${FPS} por segundo (${q})`); continue; }
+    const m = 2 * +q - 1, tmp = path.join(para, 'fazendo-' + n); const x = cp.spawnSync('ffmpeg', ['-nostdin', '-y', '-loglevel', 'error', '-i', a, '-vf', `tpad=start_mode=clone:start=2:stop_mode=clone:stop=2,minterpolate=fps=${FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none,trim=start_frame=4:end_frame=${4 + m},setpts=N/${FPS}/TB`, '-r', String(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', tmp], { stdio: 'inherit' });
+    if (x.status || +de(tmp)[1] !== m) { console.log(`FALHOU: ${n}`); mal++; continue; } fs.renameSync(tmp, b); console.log(`${n} ${r} ${q} → ${m}`); }
+  console.log(mal ? `FALHOU: ${mal}` : `PASSOU | ${L.length} tomadas em ${para}`); return mal ? 1 : 0;
+}
 // (what the music reads: each palace from the first of its picture out of the black)
 function tempos() {
   const { P, fim } = linha(); if (!P.length) { console.log('FALHOU: nenhum plano em ' + OUT); return 1; } const c = P.filter(p => p.primeiro).map((p, i) => ({ povo: p.povo, t0: +(i ? p.t0 + XP * 0.55 : 0).toFixed(3) })); c.forEach((q, i) => { q.t1 = i < c.length - 1 ? c[i + 1].t0 : +fim.toFixed(3); });
@@ -98,4 +113,4 @@ async function monta() {
   args.push('-filter_complex', fil.join(';'), '-map', '[vf]'); if (trilha) args.push('-map', '[af]', '-c:a', 'aac', '-b:a', '192k'); args.push('-t', t.toFixed(2), '-c:v', 'libx264', '-preset', 'slow', '-crf', E.CRF || '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', saida);
   const r = cp.spawnSync('ffmpeg', args, { stdio: 'inherit' }); if (r.status) { console.log('FALHOU: a montagem'); return 1; } console.log(`PASSOU | filme montado: ${saida} (${t.toFixed(1)} s, ${(fs.statSync(saida).size / 1048576).toFixed(1)} MB)`); return 0;
 }
-(CMD === 'filma' ? filma() : CMD === 'tempos' ? Promise.resolve(tempos()) : monta()).then(c => process.exit(c)).catch(e => { console.log('FALHOU: ' + (e.stack || e)); process.exit(1); });
+(CMD === 'filma' ? filma() : CMD === 'meio' ? Promise.resolve(meio()) : CMD === 'tempos' ? Promise.resolve(tempos()) : monta()).then(c => process.exit(c)).catch(e => { console.log('FALHOU: ' + (e.stack || e)); process.exit(1); });
