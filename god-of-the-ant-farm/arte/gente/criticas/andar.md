@@ -68,7 +68,7 @@ A terceira mão começou pelas doze faltas que a segunda crítica escreveu (nota
 - A velha quase não empurra com o tornozelo na saída (a régua pede 6 a 14° e ela dá 0) e a criança empurra pouco (3,9°): o pé vira pelos dedos e pelo joelho.
 - O tornozelo dobra 1 a 2° além da régua no fim do apoio, e o calcanhar do moço e da criança descola um pouco cedo (33 e 29 % da passada).
 - A sola do moço ainda chega a 66° ao largar o chão (os críticos pediam 60), e a ponta do pé dele escorrega 3,1 mm num apoio (a régua: 3).
-- A altura da ponta varia de um passo ao outro 2,4 a 4 mm; pediam 5. Mais do que isso e a ponta da velha raspava.
+- A altura da ponta varia de um passo ao outro 2,4 a 4 mm; pediam 5. Com o dobro da variação chega-se aos 5 e nada raspa, mas em sessenta passadas a ponta mais baixa cai de 5–10 mm do chão para 2–4: ficou a folga.
 - A cabeça do que leva o saco chega ao lado aos 35 % da passada, 2 % depois do pedido; a do gordo vai 13,1 cm (a régua: 13).
 - O pouso do pulo ainda é o maior tranco dos cinco (1010 contra 1264 antes; os adultos ficam abaixo de 490).
 - O pano continua com 28 gomos e não bate nele mesmo: no pulo a frente da saia fica dura por dois ou três quadros, e a barra não tem dobra dupla.
