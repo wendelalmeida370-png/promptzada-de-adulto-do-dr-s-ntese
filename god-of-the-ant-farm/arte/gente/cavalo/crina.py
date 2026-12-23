@@ -1,0 +1,64 @@
+# crina: the mane, the forelock and the tail, carved as a sculptor carves them — the masses first (a tuft drawn to its leader), then the locks, then the
+# strands cut along each. A lock is born on the skin, rises, and falls by its own weight; the skin it meets (the horse's own field) turns it aside. So the
+# hair follows any pose: nothing here is placed by hand but the roots.
+import math
+import numpy as np
+from massa import nrm, Campo, _posa, pesos
+COR = (.255, .236, .218)
+
+
+def _campo(c, p, e=.004):
+    """The distance to the skin and the way out of it."""
+    n = len(p); d = c.mede(np.concatenate([p] + [p + s * e * np.eye(3)[i] for i in range(3) for s in (1, -1)])).reshape(7, n); return d[0], nrm(np.stack([d[1 + 2 * i] - d[2 + 2 * i] for i in range(3)], 1) + 1e-9)
+
+
+def cai(c, r, d, comp, lider, folga, onda, fase, puxa=.5, peso=.24, n=34, leva=(0, 0, 0)):
+    """The locks fall together. r: the roots; d: how each is born; comp: its length; lider: the lock it is drawn to; folga: how far its heart keeps from the skin. Returns the lines (n, locks, 3) and the way out at each point."""
+    p = r.copy(); d = nrm(d); ds = (comp / (n - 1))[:, None]; P, G = [p.copy()], [_campo(c, p)[1]]
+    for j in range(1, n):
+        t = j / (n - 1); g = G[-1]; b = np.cross(d, g); w = onda[:, None] * np.sin(2 * math.pi * (1.35 * t * comp / .34 + fase))[:, None] * b; q = p[lider] - p; q -= d * (q * d).sum(1, keepdims=True); l = np.linalg.norm(q, axis=1, keepdims=True); q = q / np.maximum(l, .02) * np.minimum(l / .03, 1)
+        d = nrm(d * (1 - peso) + peso * (np.array([0, -1., 0]) + np.asarray(leva) + w + q * puxa * min(t * 1.6, 1))); D, g = _campo(c, p + d * ds); perto = D < folga * 1.5
+        d = np.where(perto[:, None], d - g * np.minimum((d * g).sum(1), 0)[:, None], d); d = nrm(d); p = p + d * ds; D, g2 = _campo(c, p); p = p + g2 * np.clip(folga - D, 0, .02)[:, None]; a = np.exp(-np.maximum(D, 0) / .05)[:, None]; P.append(p.copy()); G.append(nrm(G[-1] * .55 + .45 * (g2 * a + G[-1] * (1 - a))))
+    return np.stack(P), np.stack(G)
+
+
+def mechas(P, G, larg, esp, rng, q=26, fios=(5, 7), raiz=.5):
+    """The skin of the locks: a flat section with the strands cut in it, turning a little on itself, thin at the end."""
+    n, m = P.shape[:2]; T = nrm(np.gradient(P, axis=0)); B = nrm(np.cross(T, G)); N = np.cross(B, T); t = np.linspace(0, 1, n)[:, None]; perfil = (raiz + (1 - raiz) * np.minimum(t / .22, 1) ** .7) * np.maximum(1 - t ** 2.4, 0) ** .75; perfil[0] = .05; perfil[-1] = .02
+    a = np.linspace(0, 2 * math.pi, q, endpoint=False); k = rng.integers(fios[0], fios[1] + 1, m); f1, f2 = rng.uniform(0, 6.28, (2, m)); gira = rng.uniform(-2.2, 2.2, m)
+    fio = 1 + .115 * np.cos(k[None, :, None] * a + f1[None, :, None] + gira[None, :, None] * t[..., None]) + .055 * np.cos((2 * k + 1)[None, :, None] * a + f2[None, :, None] - 1.4 * gira[None, :, None] * t[..., None])
+    torce = (gira * .22)[None, :] * t; ca, sa = np.cos(torce)[..., None], np.sin(torce)[..., None]; B2, N2 = B * ca + N * sa, N * ca - B * sa
+    V = P[:, :, None] + (perfil * larg)[..., None, None] * (np.cos(a) * fio)[..., None] * B2[:, :, None] + (perfil * esp)[..., None, None] * (np.sin(a) * fio)[..., None] * N2[:, :, None]
+    V = V.transpose(1, 0, 2, 3).reshape(-1, 3); i = np.arange(n - 1)[:, None] * q + np.arange(q); j = np.arange(n - 1)[:, None] * q + (np.arange(q) + 1) % q; F = np.stack([i, j, j + q, i + q], -1).reshape(-1, 4); F = np.concatenate([F + o * n * q for o in range(m)])
+    v = V.reshape(m, n, q, 3); cr = np.cross(v[:, 5, 1] - v[:, 5, 0], v[:, 6, 0] - v[:, 5, 0]); fora = (cr * (v[:, 5, 0] - v[:, 5].mean(1))).sum(1) > 0; troca = np.repeat(~fora, (n - 1) * q); F[troca] = F[troca][:, ::-1]; return V, F
+
+
+def _tufos(m, k, rng):
+    """m locks in k tufts, neighbours together: the leader of each."""
+    b = np.sort(np.concatenate([[0, m], np.round(np.linspace(0, m, k + 1)[1:-1] + rng.uniform(-1.4, 1.4, k - 1)).astype(int)])); L = np.zeros(m, int)
+    for x, y in zip(b, b[1:]): L[x:y] = (x + y) // 2 if y > x else 0
+    return L
+
+
+def crina(c, M, est, H, semente=7):
+    """est: the crest in the bind pose [(point, bone)]. Everything falls to the animal's right; a few locks stay on the left."""
+    rng = np.random.default_rng(semente); from scipy.interpolate import Akima1DInterpolator as Ak; Q = _posa(np.array([e[0] for e in est], float), pesos([e[1] for e in est], len(est)), M); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]); s /= s[-1]; ln = Ak(s, Q); out = []
+    # the mane: two layers, the one below longer and flatter
+    for m, k, comp, larg, off, lado in ((58, 10, 1.05, .0200, .009, -1), (54, 13, .86, .0165, .018, -1), (9, 5, .42, .0105, .008, 1)):
+        u = np.clip((np.arange(m) + .5 + rng.uniform(-.3, .3, m)) / m, 0, 1); u = .02 + .96 * u if lado < 0 else .15 + .7 * u; r = ln(u); tg = nrm(ln(np.minimum(u + .02, 1)) - ln(np.maximum(u - .02, 0))); up = nrm(np.cross(np.cross(tg, (0, 1, 0)), tg)); sd = np.cross(tg, up); sd *= -np.sign(sd[:, :1]); sd = -sd if lado > 0 else sd
+        L = np.interp(u, [0, .12, .35, .6, .85, 1], [.15, .24, .32, .345, .33, .27]) * comp * rng.uniform(.84, 1.10, m); r = r + sd * rng.uniform(-.002, .016, m)[:, None] - up * .012; lid = _tufos(m, k, rng)
+        P, G = cai(c, r, up * .75 + sd * rng.uniform(.6, 1.1, m)[:, None] + tg * rng.uniform(.0, .45, m)[:, None], L, lid, np.full(m, off) + rng.uniform(-.002, .004, m), rng.uniform(.25, .6, m), (rng.uniform(0, 1, m)[lid] + rng.uniform(-.08, .08, m)), leva=(0, 0, 0))
+        w = larg * rng.uniform(.75, 1.25, m); out.append(mechas(P, G, w, w * .44, rng))
+    # the forelock, down the brow between the eyes, a little to the right of the line
+    R, t = M['cabeca']; m = 11; h = np.array([H(rng.uniform(-.012, .034), .006, x) for x in np.linspace(-.026, .024, m)]) @ R.T + t; up = R @ np.array([0, .8, .35]); fr = R @ (H(1, 0) - H(0, 0)); L = np.interp(np.arange(m), [0, 5, 10], [.21, .27, .19]) * rng.uniform(.85, 1.1, m); lid = np.array([4] * 7 + [8] * 4)
+    P, G = cai(c, h, np.tile(up * .8 + fr * .7, (m, 1)) + R[:, 0] * np.linspace(-.35, .3, m)[:, None], L, lid, .008 + rng.uniform(0, .010, m), rng.uniform(.25, .5, m), rng.uniform(0, .25, m), n=30, leva=(-.10, 0, 0)); w = .0135 * rng.uniform(.8, 1.2, m); out.append(mechas(P, G, w, w * .5, rng)); return out
+
+
+def cauda(c, M, ossos, semente=11):
+    """The tail: the dock in the middle, the hair born all along it, longest from the top."""
+    rng = np.random.default_rng(semente); from scipy.interpolate import Akima1DInterpolator as Ak; Q = np.array([M[n][0] @ np.array(h) + M[n][1] for n, h in ossos]); s = np.linspace(0, 1, len(Q)); ln = Ak(s, Q); out = []
+    for m, k, r0, larg, comp in ((26, 4, .012, .0225, 1.0), (30, 6, .022, .0190, .94), (12, 5, .030, .012, .80)):
+        u = rng.uniform(.02, .75, m) ** 1.15; a = np.linspace(-2.5, 2.5, m) + rng.uniform(-.1, .1, m); tg = nrm(ln(np.minimum(u + .05, 1)) - ln(np.maximum(u - .05, 0))); sd = np.tile([1., 0, 0], (m, 1)); bk = np.cross(sd, tg); bk *= -np.sign(bk[:, 2:]); rad = sd * np.sin(a)[:, None] + bk * np.cos(a)[:, None]; r = ln(u) + rad * r0 * .55
+        L = (np.interp(u, [0, 1], [1.02, .74]) * comp * rng.uniform(.86, 1.06, m)); lid = _tufos(m, k, rng)
+        P, G = cai(c, r, tg * 1. + rad * .42 + bk * .30, L, lid, np.full(m, .012), rng.uniform(.06, .20, m), rng.uniform(0, 1, m)[lid] + rng.uniform(-.1, .1, m), puxa=.16, peso=.14, n=44, leva=(-.03, 0, 0)); G = nrm(G * 0 + np.tile(rad, (44, 1, 1)) + 1e-6); w = larg * rng.uniform(.75, 1.25, m); out.append(mechas(P, G, w, w * .5, rng, raiz=.42))
+    P = ln(np.linspace(0, 1, 30))[:, None]; G = np.tile([[0, .3, -1.]], (30, 1, 1)); out.append(mechas(P, G, np.array([.030]), np.array([.026]), rng, raiz=.95)); return out
