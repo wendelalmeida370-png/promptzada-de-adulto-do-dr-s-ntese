@@ -24,8 +24,9 @@ varying vec3 vOd; varying vec3 vOs; varying vec2 vOq; varying vec3 vOn;
 `;
   const FRAG_PARS = `
 uniform sampler2D oTI; uniform sampler2D oTB; uniform mat3 oGiro[ 2 ]; uniform mat3 oV; uniform float oLid[ 24 ];
-uniform vec4 oR; uniform vec4 oI; uniform vec4 oQ; uniform vec3 oBranco; uniform vec3 oCanto;
+uniform vec4 oR; uniform vec4 oI; uniform vec4 oQ; uniform vec3 oBranco; uniform vec3 oCanto; uniform vec2 oPuxa;
 // oR: the globe's radius, the height of the cornea's foot, the cornea's radius, the height of its middle · oI: the iris' radius, the pupil's, the height of the iris, where the pupil's edge is in the figure
+// oPuxa: how far towards its light the game's own shadows are read (in the depth of the sun's picture, in metres): past the heads, whose shades the stage's fine picture throws — as the skin does
 // oQ: how much of the veins, of the amber, of the old man's ring, how far the light that rules is spread (its half angle)
 varying vec3 vOd; varying vec3 vOs; varying vec2 vOq; varying vec3 vOn;
 int oE; float oS1; vec3 oP; vec3 oN; vec3 oNb; vec3 oVi; vec3 oAlb; vec3 oIri; vec3 oNi; vec2 oU; float oMi; float oMc; float oUp; float oLo; float oCeu; vec3 oNvd; float oLarg; float oPup; float oMole; vec3 oFr;
@@ -36,7 +37,7 @@ float oPalp( vec3 p, vec3 d, float m, out float pestana ) {
 	vec3 q2 = p + d * ( t + 4.5 ); pestana = smoothstep( - 0.6, 1.4, q2.y - yu - 0.9 ) * smoothstep( 14.0, 9.0, abs( q2.x ) );
 	return smoothstep( - m, m, yu - q.y ) * smoothstep( - m, m, q.y - oCurva( 1, q.x ) + 0.25 ) * smoothstep( 0.5, 3.0, q.z );
 }
-float oPalp( vec3 p, vec3 d, float m ) { float e; float v = oPalp( p, d, m, e ); return v * ( 1.0 - 0.42 * e ); }
+float oPalp( vec3 p, vec3 d, float m ) { float e; float v = oPalp( p, d, m, e ); return v * ( 1.0 - 0.52 * e ); }
 // a light, on the matter of the eye. L: its way, of the view
 vec3 oDifusa( vec3 Lv, vec3 cor ) {
 	vec3 L = Lv * oV; float md = 0.30 + 5.0 * oQ.w;
@@ -76,7 +77,7 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 	oUp = oCurva( 0, oP.x ) - oP.y; oLo = oP.y - oCurva( 1, oP.x ); oMi = 0.0; oMole = 0.0; oMc = 0.0; oU = vec2( 0.0 ); oNi = vec3( 0.0, 0.0, 1.0 ); oIri = vec3( 0.0 );
 	float du = max( oUp, 0.0 ), dl = max( oLo, 0.0 );
 	// how much of the sky the lids leave: the upper one a wall two millimetres high with its lashes and the brow, the lower one low and of light flesh
-	oCeu = ( 0.36 + 0.64 * du / sqrt( du * du + 8.0 ) ) * ( 0.62 + 0.38 * dl / sqrt( dl * dl + 1.6 ) ) * smoothstep( 17.5, 9.0, abs( oP.x ) );
+	float ab = 0.05 + 0.22 * ( du + dl ) * ( du + dl ); oCeu = ( 0.26 + 0.74 * du / sqrt( du * du + min( 10.0, ab ) ) ) * ( 0.62 + 0.38 * dl / sqrt( dl * dl + min( 1.6, ab ) ) ) * mix( 0.45, 1.0, smoothstep( 16.5, 9.0, abs( oP.x ) ) );
 	if ( vOq.y < 0.5 || vOq.y > 2.5 ) {
 		if ( vOq.y > 2.5 ) pd = vOs * G;
 		float ro = length( pd.xy ); vec3 nb = pd / length( pd ), nc = normalize( pd - vec3( 0.0, 0.0, oR.w ) ); float kc = 1.0 - smoothstep( oI.x - 0.35, oI.x + 0.75, ro );
@@ -87,7 +88,7 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 		if ( vOq.y > 2.5 ) { oNb = normalize( vOn ); oN = normalize( oNb + G * on ); }
 		// the white: warm grey, darker and pinker to the corners, amber where the sun and the years were, its veins, and grey-blue at the foot of the cornea
 		float lado = saturate( ( abs( oP.x ) - 5.0 ) / 9.0 ), nasal = saturate( ( - oP.x * oS1 - 5.5 ) / 7.0 ); oAlb = oBranco * mix( 1.0, 0.62, lado * lado );
-		oAlb *= mix( vec3( 1.0 ), vec3( 0.97, 0.84, 0.60 ), oQ.y * b.g ); oAlb = mix( oAlb, oCanto, saturate( nasal * nasal * 0.75 + 0.22 * lado * lado + 0.25 * smoothstep( 1.6, 0.0, oLo ) ) );
+		oAlb *= mix( vec3( 1.0 ), vec3( 0.97, 0.84, 0.60 ), oQ.y * b.g ); oAlb = mix( oAlb, oCanto, saturate( nasal * nasal * 1.05 + 0.25 * lado * lado + 0.25 * smoothstep( 1.6, 0.0, oLo ) ) );
 		oAlb *= mix( vec3( 1.0 ), vec3( 0.86, 0.36, 0.30 ), saturate( oQ.x * b.r * ( 0.55 + 0.9 * lado ) ) ); oAlb *= mix( vec3( 1.0 ), vec3( 0.80, 0.80, 0.80 ), smoothstep( oI.x + 1.5, oI.x - 0.1, ro ) );
 		// the iris: where the ray, bent at the cornea, meets it
 		oMi = 1.0 - smoothstep( oI.x - 0.42, oI.x + 0.16 + 0.12 * ( b.b - 0.5 ), ro );
@@ -99,7 +100,7 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 			// (the edge of the pupil, soft by half a tenth of a millimetre; and it lies in the shade of the threads)
 			float bp = max( 0.018, fwidth( l ) * 0.7 ); oPup = smoothstep( pu - bp, pu + bp, l ); oIri *= oPup;
 			// the old man's ring: a clouding of the cornea itself, so it does not move with the iris
-			float ar = oQ.z * smoothstep( oI.x - 1.75, oI.x - 0.95, ro ) * smoothstep( oI.x + 0.05, oI.x - 0.55, ro ) * ( 0.8 + 0.2 * abs( pd.y ) / oI.x ); oIri = mix( oIri, vec3( 0.300, 0.290, 0.255 ), ar );
+			float ar = oQ.z * smoothstep( oI.x - 1.45, oI.x - 0.85, ro ) * smoothstep( oI.x - 0.15, oI.x - 0.60, ro ) * ( 0.8 + 0.2 * abs( pd.y ) / oI.x ); oIri = mix( oIri, vec3( 0.225, 0.205, 0.168 ), ar );
 		}
 	} else if ( vOq.y < 1.5 ) {
 		// the tear: a thread of water in the corner between the lid and the globe
@@ -126,8 +127,9 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 		reflectedLight.directSpecular += oMundo( oCe + ambientLightColor, oCh + ambientLightColor, oFo, oDf, gxIn );
 	}`;
   const INDIRETA = `{
-		vec3 oB = irradiance * vec3( 0.40, 0.22, 0.17 ) * ( 1.0 - oCeu ) * 0.6;
-		reflectedLight.indirectDiffuse += RECIPROCAL_PI * ( irradiance * oCeu * mix( oAlb, oIri * 0.85, oMi ) + oB * mix( oAlb, oIri * 0.4, oMi ) );
+		// (the sky's blue half taken off: a part of what reaches the white has crossed the flesh of the lids)
+		vec3 oIr = mix( irradiance, dot( irradiance, vec3( 0.30, 0.55, 0.15 ) ) * vec3( 1.07, 1.0, 0.90 ), 0.55 ); vec3 oB = oIr * vec3( 0.40, 0.22, 0.17 ) * ( 1.0 - oCeu ) * 0.6;
+		reflectedLight.indirectDiffuse += RECIPROCAL_PI * ( oIr * oCeu * mix( oAlb, oIri * 0.85, oMi ) + oB * mix( oAlb, oIri * 0.4, oMi ) );
 	}`;
   // (the second shadow asked from a place out of the lids, straight ahead of the face: the brow's, the nose's, the hair's; the lids' own is oPalp's)
   const RECEBE = GP.recebe.map(r => [r[0], r[1], r[2].replace('gpManda( gxWP, gxNW,', 'gpManda( gxWP, normalize( ( vec4( oV[ 2 ], 0.0 ) * viewMatrix ).xyz ),')]);
@@ -137,8 +139,9 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U, U); GP.remenda(sh, [
       ['v', '#include <common>', '#include <common>\n' + VERT_PARS], ['v', '#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n\tvOn = normal; if ( oQual < 1.5 ) objectNormal = oGiro[ int( oQual + 0.5 ) ] * normal;'], ['v', '#include <begin_vertex>', '#include <begin_vertex>\n' + VERT],
       // (the lids lie over the bulge of the cornea, which the mesh of the skin does not know: in depth alone, the eye stands a millimetre behind where it is seen)
-      ['v', '#include <project_vertex>', '#include <project_vertex>\n\t{ vec4 oz = projectionMatrix * vec4( mvPosition.xyz * ( 1.0 + oAtras / length( mvPosition.xyz ) ), 1.0 ); gl_Position.z = oz.z / oz.w * gl_Position.w; }'],
+      ['v', '#include <project_vertex>', '#include <project_vertex>\n\t{ vec4 oz = projectionMatrix * vec4( mvPosition.xyz * ( 1.0 + ( oQual < 1.5 ? oAtras : oQual > 5.5 ? - 0.0005 : - 0.0002 ) / length( mvPosition.xyz ) ), 1.0 ); gl_Position.z = oz.z / oz.w * gl_Position.w; }'],
       ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra + FRAG_PARS], ...RECEBE,
+      ['l', 'directionalLightShadow.shadowBias', 'directionalLightShadow.shadowBias - oPuxa.x'], ['l', 'pointLightShadow.shadowBias', 'pointLightShadow.shadowBias - oPuxa.y / ( pointLightShadow.shadowCameraFar - pointLightShadow.shadowCameraNear )'],
       ['f', '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG], ['f', '#include <lights_fragment_maps>', LUZ],
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'reflectedLight.directDiffuse += oDifusa( directLight.direction, directLight.color ) * RECIPROCAL_PI;'],
       ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'reflectedLight.directSpecular += oBrilho( directLight.direction, directLight.color );'],
@@ -151,7 +154,7 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
   // photograph on the lids as they are; the pink corner a small lump that goes with them. N: rings and turns by the level)
   const PERFIL = (r, rc, ri) => { const z0 = Math.sqrt(r * r - ri * ri), zc = z0 - Math.sqrt(rc * rc - ri * ri); return { z0, zc, z: q => { const a = Math.sqrt(Math.max(r * r - q * q, 0)); if (q > ri + 0.75) return a; const b = zc + Math.sqrt(Math.max(rc * rc - q * q, 0)), k = Math.max(0, Math.min(1, (q - ri + 0.45) / 1.2)), t = k * k * (3 - 2 * k); return b * (1 - t) + a * t; } }; };
   const NIV = [[17, 40, 6, 8], [9, 24, 3, 6], [5, 14, 0, 0]];
-  const TIRA = 48, FL = 8;
+  const TIRA = 48, FL = 6;
   function forma(c, d, K) {
     const X = c.THREE, [NR, NT, CR, CT] = NIV[Math.min(c.nivel || 0, 2)], P = [], N = [], Q = [], I = []; const at = {};
     ['e', 'd'].forEach((s, e) => {
@@ -162,8 +165,8 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
       if (!CR) return;
       const t0 = at['tira' + e] = P.length / 3; for (let i = 0; i < 4 * TIRA; i++) { P.push(0, 0, 0); N.push(0, 0, 1); Q.push(2 + e); } const vira = e ? 1 : 0;
       for (let k = 0; k < 3; k++) for (let i = 0; i < TIRA; i++) { const i2 = (i + 1) % TIRA, A = t0 + k * TIRA + i, B = t0 + k * TIRA + i2, C = A + TIRA, D = B + TIRA; if (vira) I.push(A, C, D, A, D, B); else I.push(A, D, C, A, B, D); }
-      const f0 = at['folha' + e] = P.length / 3; for (let i = 0; i < 25 * FL; i++) { P.push(0, 0, 0); N.push(0, 0, 1); Q.push(6 + e); }
-      for (let i = 0; i < 24; i++) for (let j = 0; j < FL - 1; j++) { const A = f0 + i * FL + j, B = A + 1, C = A + FL, D = C + 1; if (vira) I.push(A, B, D, A, D, C); else I.push(A, D, B, A, C, D); }
+      const f0 = at['folha' + e] = P.length / 3; for (let i = 0; i < TIRA * FL; i++) { P.push(0, 0, 0); N.push(0, 0, 1); Q.push(6 + e); }
+      for (let i = 0; i < TIRA; i++) for (let j = 0; j < FL - 1; j++) { const A = f0 + i * FL + j, B = A + 1, C = f0 + (i + 1) % TIRA * FL + j, D = C + 1; if (vira) I.push(A, B, D, A, D, C); else I.push(A, D, B, A, C, D); }
       const c0 = at['canto' + e] = P.length / 3; for (let i = 0; i <= CR; i++) for (let j = 0; j <= CT; j++) { P.push(0, 0, 0); N.push(0, 0, 1); Q.push(4 + e); }
       for (let i = 0; i < CR; i++) for (let j = 0; j < CT; j++) { const A = c0 + i * (CT + 1) + j, B = A + 1, C = A + CT + 1, D = C + 1; if (vira) I.push(A, C, D, A, D, B); else I.push(A, D, C, A, B, D); }
     });
@@ -196,14 +199,13 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
         for (let k = 0; k < 4; k++) { const t = k / 3, a = (1 - t) * (1 - t), b = t * t; let q = P0.map((x, j) => x + sobe[j] * alto * a + de[j] * (fora * b + 0.02)); const l = Math.hypot(...q); if (k === 3) q = q.map(x => x * (r - 0.03) / l); else if (l < r + 0.02) q = q.map(x => x * (r + 0.02) / l);
           const j = t0 + k * TIRA + i, m = un(de.map((x, z) => x * (1 - t) * 1.0 + nb[z] * (0.25 + t))); p.setXYZ(j, (q[0] + C[0]) / 1000, (q[1] + C[1]) / 1000, (q[2] + C[2]) / 1000); n.setXYZ(j, ...m); }
       }
-      // the white goes on to the corners, where a ball that turns has left the lids: a sheet between the two, full as the globe is, that ends under it
-      const f0 = at['folha' + e];
-      for (let i = 0; i <= 24; i++) { const lo = v3(i), hi = v3((o.n - i) % o.n); if (i === 0 || i === 24) hi.splice(0, 3, ...lo); const ab = Math.hypot(...lo.map((x, k) => x - hi[k]));
-        for (let j = 0; j < FL; j++) { const t = j / (FL - 1), q = lo.map((x, k) => x + (hi[k] - x) * t), b2 = r * r - q[0] * q[0] - q[1] * q[1], bola = b2 > 0 ? Math.sqrt(b2) : 0; q[2] += 4 * t * (1 - t) * Math.min(1.5, 0.22 * ab) + 0.05; const ax = Math.abs(q[0]), k0 = Math.max(0, Math.min(1, (ax - 6.5) / 3)); if (k0 < 1) q[2] = Math.min(q[2], bola - 0.35 * (1 - k0) + 0.3 * k0);
-          const nn = un([q[0] / (17.5 * 17.5) , q[1] / (15 * 15), q[2] / (13.5 * 13.5)]); const m = f0 + i * FL + j; p.setXYZ(m, (q[0] + C[0]) / 1000, (q[1] + C[1]) / 1000, (q[2] + C[2]) / 1000); n.setXYZ(m, ...nn); } }
+      // the white goes on to the corners, where a ball that turns has left the lids: over the strip by which the skin closes them (its last three rings), a hair before it, and down into the globe
+      const f0 = at['folha' + e], anel = (k, i) => [A[k][i * 3], A[k][i * 3 + 1], A[k][i * 3 + 2]];
+      for (let i = 0; i < TIRA; i++) { const a = anel(2, i), b = anel(3, i), d = anel(4, i), md = (x, y) => x.map((v, k) => (v + y[k]) / 2), fim = d.map((v, k) => v * (k < 2 ? 0.74 : 1)); fim[2] = Math.sqrt(Math.max(r * r - fim[0] * fim[0] - fim[1] * fim[1], 1));
+        [a, md(a, b), b, md(b, d), d, fim].forEach((q0, j) => { const ov = un([q0[0] / 420, q0[1] / 300, q0[2] / 182]), kb = [0, 0, 0.25, 0.6, 0.9, 1][j], bl = un(q0), nn = un(ov.map((v, k) => v + (bl[k] - v) * kb)), q = q0.map((v, k) => v + nn[k] * (j === 5 ? 0 : j ? 0.22 : 0.06)), m = f0 + i * FL + j; p.setXYZ(m, (q[0] + C[0]) / 1000, (q[1] + C[1]) / 1000, (q[2] + C[2]) / 1000); n.setXYZ(m, ...nn); }); }
       // the pink corner: a lump that fills the inner end of the opening between the two lids
       const c0 = at['canto' + e], i0 = 0, B = v3(i0), q1 = v3(4), q2 = v3(o.n - 4), M = q1.map((x, k) => (x + q2[k]) / 2), eixo = un(M.map((x, k) => x - B[k])), alt = Math.hypot(...q1.map((x, k) => x - q2[k])) / 2, comp = 3.4, fr = [0, 0, 1], up = un([-eixo[1], eixo[0], 0].map(x => x * -sg));
-      for (let i = 0; i <= CR; i++) for (let j = 0; j <= CT; j++) { const u = i / CR, v = j / CT * 2 - 1, larg = Math.min(alt, 1.5) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(u * 2 - 1), 2.4))), z = 0.9 * Math.sqrt(Math.max(0, 1 - v * v)) * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, u * 0.96 + 0.02)))); const q = B.map((x, k) => x + eixo[k] * (0.3 + comp * u) + up[k] * v * larg + fr[k] * (z - 1.1)); const nn = un(fr.map((x, k) => x * 0.75 + up[k] * v * 0.8 + eixo[k] * (u - 0.45) * 0.9)); const k = c0 + i * (CT + 1) + j; p.setXYZ(k, (q[0] + C[0]) / 1000, (q[1] + C[1]) / 1000, (q[2] + C[2]) / 1000); n.setXYZ(k, ...nn); }
+      for (let i = 0; i <= CR; i++) for (let j = 0; j <= CT; j++) { const u = i / CR, v = j / CT * 2 - 1, larg = Math.min(alt, 1.5) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(u * 2 - 1), 2.4))), z = 0.9 * Math.sqrt(Math.max(0, 1 - v * v)) * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, u * 0.96 + 0.02)))); const q = B.map((x, k) => x + eixo[k] * (0.3 + comp * u) + up[k] * v * larg + fr[k] * (z - 0.30)); const nn = un(fr.map((x, k) => x * 0.75 + up[k] * v * 0.8 + eixo[k] * (u - 0.45) * 0.9)); const k = c0 + i * (CT + 1) + j; p.setXYZ(k, (q[0] + C[0]) / 1000, (q[1] + C[1]) / 1000, (q[2] + C[2]) / 1000); n.setXYZ(k, ...nn); }
     });
     p.needsUpdate = n.needsUpdate = true;
   }
@@ -222,14 +224,14 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
     faz(c) {
       const d = c.pac('olho:' + c.quem); if (!d) return null; const X = c.THREE, r = d.palpebra.e.r * 1000, K = { ri: d.iris_r, rc: 7.9 }, f = PERFIL(r, K.rc, K.ri), v3 = a => new X.Vector3(...a);
       const U = { oTI: { value: GP.imagem(d.iris, { cor: true }) }, oTB: { value: GP.imagem(d.branca) }, oGiro: { value: [new X.Matrix3(), new X.Matrix3()] }, oCentro: { value: [v3(d.palpebra.e.c), v3(d.palpebra.d.c)] }, oAtras: { value: [0.0009, 0.0014, 0.0022][Math.min(c.nivel || 0, 2)] }, oV: { value: new X.Matrix3() }, oLid: { value: new Float32Array(24) },
-        oR: { value: new X.Vector4(r, f.z0, K.rc, f.zc) }, oI: { value: new X.Vector4(K.ri, 1.9, f.z0 - 0.35, d.pup) }, oQ: { value: new X.Vector4(d.veias, d.ambar, d.arco, 0.075) }, oBranco: { value: v3(d.branco) }, oCanto: { value: v3(d.canto) } };
+        oR: { value: new X.Vector4(r, f.z0, K.rc, f.zc) }, oI: { value: new X.Vector4(K.ri, 1.9, f.z0 - 0.35, d.pup) }, oQ: { value: new X.Vector4(d.veias, d.ambar, d.arco, 0.075) }, oBranco: { value: v3(d.branco) }, oCanto: { value: v3(d.canto) }, oPuxa: { value: new X.Vector2(0, 0.45) } };
       const o = new X.Mesh(forma(c, d, K), material(c, d, U)), m4 = new X.Matrix4(); o.name = 'olho'; o.userData.semSombra = true; o.onBeforeRender = (rr, sc, cam) => { U.oV.value.setFromMatrix4(m4.multiplyMatrices(cam.matrixWorldInverse, o.matrixWorld)); };
       c.olhos = { malha: o, U }; return o;
     },
     cada(c) {
       const S = c.olhos, d = c.pac('olho:' + c.quem); if (!S) return; palpebras(c, d, S); olha(c, d, S);
       // (the pupil by the light there is: a pin at noon, wide by a fire; less in the old)
-      const v = c.vida || {}, sol = c.G.Realm.sun ? c.G.Realm.sun.intensity : 1, luz = GP.dentro ? Math.min(1, sol) * 0.25 : Math.min(1, sol / 2); S.U.oI.value.y = v.pupila || (2.75 - 1.35 * Math.sqrt(luz)) * d.pupila; S.U.oQ.value.w = GP.dentro ? 0.15 : 0.075;
+      const v = c.vida || {}, sol = c.G.Realm.sun ? c.G.Realm.sun.intensity : 1, luz = GP.dentro ? Math.min(1, sol) * 0.25 : Math.min(1, sol / 2); S.U.oI.value.y = v.pupila || (2.75 - 1.35 * Math.sqrt(luz)) * d.pupila; S.U.oQ.value.w = GP.dentro ? 0.15 : 0.075; const s = c.G.Realm.sun; S.U.oPuxa.value.x = s && s.shadow ? 0.45 / Math.max(1, s.shadow.camera.far - s.shadow.camera.near) : 0;
     },
   });
 })();

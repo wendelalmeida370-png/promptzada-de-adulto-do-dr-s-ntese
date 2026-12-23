@@ -15,9 +15,9 @@ LADO = 512; PUP = .30      # the side of a figure; where the edge of the pupil l
 # A person's eye. Colours are of paint (linear light, 0 to 1); lengths in millimetres.
 #   fundo — what is seen between the threads —, fora, dentro — the threads of the outer and of the inner ring —, claro — the crest —, aro — the dark rim
 PESSOAS = {
-    'pai': dict(semente=62, fundo=(.030, .021, .014), fora=(.150, .137, .112), dentro=(.150, .092, .048), claro=(.235, .190, .135), aro=(.020, .018, .017), crista=.47, fios=.85, criptas=11, sulcos=.8,
-                branco=(.560, .490, .385), canto=(.46, .235, .175), veias=1.0, ambar=1.0, arco=.62, pupila=.86, iris=6.05, olhar=(.6, -.9)),
-    'filha': dict(semente=30, fundo=(.030, .018, .010), fora=(.112, .084, .044), dentro=(.205, .102, .037), claro=(.300, .180, .080), aro=(.014, .011, .009), crista=.50, fios=1., criptas=8, sulcos=.45,
+    'pai': dict(semente=62, fundo=(.030, .021, .014), fora=(.112, .094, .070), dentro=(.128, .076, .040), claro=(.195, .150, .102), aro=(.020, .018, .017), crista=.47, fios=.85, criptas=7, sulcos=.8,
+                branco=(.560, .490, .385), canto=(.46, .235, .175), veias=1.0, ambar=1.0, arco=.50, pupila=.86, iris=6.05, olhar=(.6, -.9)),
+    'filha': dict(semente=30, fundo=(.030, .018, .010), fora=(.098, .067, .036), dentro=(.170, .084, .034), claro=(.255, .156, .078), aro=(.014, .011, .009), crista=.50, fios=1., criptas=6, sulcos=.45,
                   branco=(.655, .600, .525), canto=(.52, .265, .215), veias=.42, ambar=.25, arco=0., pupila=1., iris=6.15, olhar=(-.4, -1.0)),
 }
 
@@ -27,36 +27,40 @@ def iris(D):
     """→ (colour, height), LADO × LADO: drawn unrolled — a row a turn, a column a step out — and rolled up at the end."""
     g = np.random.default_rng(D['semente']); A, R = 2048, 384; r = np.linspace(0, 1, R)[None]; a = np.arange(A)[:, None] / A * 2 * np.pi  # (r: 0 the pupil's edge, 1 the root)
     onda = lambda n, amp, r0: sum(amp / k ** .8 * np.cos(k * a[:, 0] + g.uniform(0, 7)) for k in range(r0, r0 + n)) if n else 0
-    crista = (D['crista'] * .62 + onda(9, .022, 2) + onda(8, .012, 11))[:, None]                     # the wavy crest
+    dente = np.abs(np.sin(9.5 * a[:, 0] + 1.6 * np.sin(3 * a[:, 0] + 1) + g.uniform(0, 7))) ** .7; crista = (D['crista'] * .62 + onda(7, .045, 2) + onda(8, .016, 11) + .035 * (dente - .6))[:, None]   # the wavy crest: arches that meet in points
+    cr = lambda x: np.interp(x % (2 * np.pi), a[:, 0], crista[:, 0])
+    # the lozenges, just out of the crest: the threads part round them and close again
+    furos = [(x, cr(x) + g.uniform(.09, .30), g.uniform(.012, .055), g.uniform(.05, .17)) for x in ((i + g.uniform(-.4, .4)) / D['criptas'] * 2 * np.pi for i in range(D['criptas']))]
     alt = np.zeros((A, R)); quem = np.zeros((A, R)); col = np.arange(A)[:, None]
     def fio(a0, r0, r1, larg, forca, torce, cor):
         """One thread: a soft ridge that wanders, thins at its ends and lies over what is under it."""
-        k = np.arange(int(r0 * (R - 1)), int(r1 * (R - 1)) + 1); t = (k - k[0]) / max(len(k) - 1, 1); c = a0 + torce[0] * np.sin(t * 3.1 * torce[2] + torce[3]) + torce[1] * (t - .5); c = c / (2 * np.pi) * A
+        k = np.arange(int(r0 * (R - 1)), int(r1 * (R - 1)) + 1); t = (k - k[0]) / max(len(k) - 1, 1); c = a0 + torce[0] * np.sin(t * 3.1 * torce[2] + torce[3]) + torce[1] * (t - .5); rr = k / (R - 1)
+        for x, rc, la, lr in furos: dx = (c - x + np.pi) % (2 * np.pi) - np.pi; c = c + np.where(dx < 0, -1, 1) * la * np.exp(-((rr - rc) / lr) ** 2) * np.exp(-(dx / (2.4 * la)) ** 2)
+        c = c / (2 * np.pi) * A
         w = larg * (1 + .45 * t) * A / (2 * np.pi) / 60; h = forca * np.sin(np.pi * np.clip(t * .92 + .06, 0, 1)) ** .45; n = int(w.max() * 2.6) + 2; o = np.arange(-n, n + 1)[:, None]
         q = (np.floor(c)[None].astype(int) + o); d = (q - c[None]) / w[None]; v = h[None] * np.exp(-d * d); q %= A; kk = np.broadcast_to(k[None], q.shape); m = v > alt[q, kk] + .02
         quem[q[m], kk[m]] = cor; alt[q, kk] = np.maximum(alt[q, kk], v)
     # behind, a fine nap; then the threads of the outer ring in bundles that part and meet; then the straight ones round the pupil
     n = int(520 * D['fios'])
     for i in range(n): fio(g.uniform(0, 7), g.uniform(.25, .5), g.uniform(.8, 1.), g.uniform(.35, .6), g.uniform(.25, .5), (g.normal(0, .012), g.normal(0, .03), 1, g.uniform(0, 6)), g.uniform(0, 1))
-    n = int(150 * D['fios']); cr = lambda x: float(np.interp(x % (2 * np.pi), a[:, 0], crista[:, 0]))
+    n = int(150 * D['fios'])
     for i in range(n):
         a0 = (i + g.uniform(-.45, .45)) / n * 2 * np.pi; f = g.uniform(.6, 1.)
         for s in (-1, 1): fio(a0 + s * .004, cr(a0) - .04, g.uniform(.90, 1.), g.uniform(.55, 1.05), f, (s * g.uniform(.006, .02), g.normal(0, .02), g.choice([1, 1, 2]), 0), g.uniform(0, 1))
     n = int(230 * D['fios'])
     for i in range(n): a0 = (i + g.uniform(-.4, .4)) / n * 2 * np.pi; fio(a0, 0., cr(a0) + g.uniform(-.05, .03), g.uniform(.45, .75), g.uniform(.45, .85), (g.normal(0, .004), g.normal(0, .01), 1, 0), 2 + g.uniform(0, 1))
-    # the lozenges, just out of the crest, where no thread passes
     furo = np.zeros((A, R))
-    for i in range(D['criptas']):
-        a0 = (i + g.uniform(-.35, .35)) / D['criptas'] * 2 * np.pi; c = cr(a0) + g.uniform(.09, .2); la, lr = g.uniform(.035, .085), g.uniform(.07, .13); da = (a - a0 + np.pi) % (2 * np.pi) - np.pi; q = np.abs(da / la) ** 1.4 + np.abs((r - c) / lr) ** 1.5; furo = np.maximum(furo, g.uniform(.6, 1) * sst(1.1, .55, q))
-    alt = alt * (1 - .85 * furo); topo = np.exp(-((r - crista) / .035) ** 2) * (.75 + .25 * np.cos(a * 23 + 2 * np.sin(a * 3))); alt = np.maximum(alt, .82 * topo * (1 - furo))
+    for x, rc, la, lr in furos: da = (a - x + np.pi) % (2 * np.pi) - np.pi; q = np.abs(da / la) * 1. + ((r - rc) / lr) ** 2; furo = np.maximum(furo, sst(1.15, .35, q))
+    forte = gaussian_filter1d(np.concatenate([g.normal(0, 1, (A, 1))] * 3), 26, axis=0)[A:2 * A]; forte = np.clip(.52 + .42 * forte / forte.std(), .05, 1.15)
+    alt = alt * (1 - .85 * furo); topo = np.exp(-((r - crista) / .022) ** 2) * forte; alt = np.maximum(alt, .82 * topo * (1 - furo))
     # the rings the pupil leaves when it opens; the root falls away; the ruff at the pupil's edge
     for c in (.70, .80, .885): alt = alt * (1 - .30 * D['sulcos'] * np.exp(-((r - c - .012 * np.sin(a * 2 + 9 * c) - .008 * np.sin(5 * a + c * 40)) / .012) ** 2) * (.4 + .6 * np.cos(a * 1.5 + 11 * c) ** 2))
     alt = gaussian_filter(np.concatenate([alt] * 3), (1.2, .8))[A:2 * A]; alt *= 1 - .7 * sst(.90, 1., r); alt = np.maximum(alt, .75 * sst(.030, .008, r) * (.7 + .3 * np.cos(a * 61)))
     C = lambda k: np.array(D[k])[None, None]; dentro = sst(.04, -.05, r - crista) * 1.; manchado = gaussian_filter(np.concatenate([g.normal(0, 1, (A, R))] * 3), (90, 40))[A:2 * A]; manchado /= manchado.std()
-    dentro = np.clip(dentro + .55 * sst(.32, .0, r - crista + .05 * manchado) * (1 - dentro), 0, 1); fio_ = mix(C('fora'), C('dentro'), dentro[..., None]); fio_ = fio_ * (1 + .22 * (quem % 1 - .5) + .10 * np.clip(manchado, -1.6, 1.6))[..., None]
+    dentro = np.clip(dentro + .55 * sst(.32, .0, r - crista + .05 * manchado) * (1 - dentro), 0, 1); fio_ = mix(C('fora'), C('dentro'), dentro[..., None]); fio_ = fio_ * (1 + .26 * (quem % 1 - .5) + .20 * np.clip(manchado, -1.5, 1.5))[..., None]
     luz = np.clip(alt, 0, 1)[..., None]; cor = mix(C('fundo') * (1 + 1.2 * dentro[..., None]), fio_, luz ** .8); cor = mix(cor, C('claro'), (.55 * sst(.62, 1., alt) * np.exp(-((r - crista) / .16) ** 2))[..., None])
     # the rim: wide, soft and not even — it is the root seen through the cloudy edge of the cornea
-    aro = sst(.74 + .03 * np.sin(a * 2 + 1) + .015 * np.sin(a * 7), .985, r)[..., None]; cor = mix(cor, C('aro') + .16 * cor, .93 * aro); cor = mix(cor, np.array([.020, .011, .007]), sst(.028, .004, r)[..., None])
+    aro = sst(.66 + .03 * np.sin(a * 2 + 1) + .015 * np.sin(a * 7), .97, r)[..., None]; cor = mix(cor, C('aro') + .12 * cor, .95 * aro); cor = mix(cor, np.array([.020, .011, .007]), sst(.028, .004, r)[..., None])
     # rolled up
     y, x = np.mgrid[0:LADO * 2, 0:LADO * 2]; x = (x + .5) / LADO - 1; y = (y + .5) / LADO - 1; q = np.hypot(x, y) / .96; th = (np.arctan2(y, x) % (2 * np.pi)) / (2 * np.pi) * A; k = np.clip((q - PUP) / (1 - PUP), 0, 1) * (R - 1)
     pega = lambda m: map_coordinates(np.concatenate([m, m[:2]]), [th.ravel(), k.ravel()], order=1).reshape(q.shape); red = lambda m: m.reshape(LADO, 2, LADO, 2, *m.shape[2:]).mean((1, 3))
@@ -102,7 +106,7 @@ def palpebras(pasta, quem):
     for s in 'ed':
         c = np.array(d['olho'][s]['c']); cima, baixo = (np.array(L[f'cilio_{k}_{s}']['p']) for k in ('cima', 'baixo')); alvo = np.concatenate([baixo, cima[::-1]]); i8 = np.array([np.argmin(((P - p) ** 2).sum(1)) for p in alvo]); erro = np.sqrt(((P[i8] - alvo) ** 2).sum(1)).max(); assert erro < 2e-5, f'the row of the lashes is not in the mesh ({erro * 1000:.2f} mm)'
         # (the cage numbers each ring of an opening after the one before, forty-eight a turn: said, and then checked by the distances to the globe)
-        aneis = [i8, i8 + 48, i8 + 96]; raio = [np.linalg.norm(P[a] - c, axis=1)[9:16].mean() * 1000 for a in aneis]; assert np.ptp(i8) == 47 and raio[0] - .5 > raio[1] > raio[2] + .5 and abs(raio[2] - d['olho'][s]['r'] * 1000) < .15, f'the rings of the lid are not where they were: {raio}'
+        aneis = [i8 + 48 * k for k in range(5)]; raio = [np.linalg.norm(P[a] - c, axis=1)[9:16].mean() * 1000 for a in aneis]; assert np.ptp(i8) == 47 and raio[0] - .5 > raio[1] > raio[2] + .5 and abs(raio[2] - d['olho'][s]['r'] * 1000) < .15, f'the rings of the lid are not where they were: {raio}'
         r4 = lambda m: [round(float(x), 6) for x in m.ravel()]; S[s] = dict(c=d['olho'][s]['c'], r=d['olho'][s]['r'], n=len(i8), nb=len(baixo), aneis=[dict(p=r4(P[a]), d=[r4(m[a]) for m in formas]) for a in aneis])
     S['formas'] = nomes; return S
 
