@@ -66,10 +66,10 @@
   function teto(S, K, y) {
     const cs = S.colunas, fundo = S.H > 6 ? 0.28 : 0.2, t = (y || S.H) - 0.03, y1 = t - fundo; const xs = [...new Set(cs.map(c => Math.round(c.x * 10) / 10))].filter(x => Math.abs(x) > 1).sort((a, b) => a - b); const W = S.W / 2, D = S.D / 2;
     if (xs.length === 2) {
-      const e = 0.42, hv = 0.5; for (const r of [[-W, -D, xs[0] - e, D], [xs[0] + e, -D, xs[1] - e, D], [xs[1] + e, -D, W, D]]) K.caixoes({ r, fundo, y: t, trim: 'ovos', outra: 'caixao-2' });
+      const e = 0.42, hv = 0.5; for (const r of [[-W, -D, xs[0] - e, D], [xs[0] + e, -D, xs[1] - e, D], [xs[1] + e, -D, W, D]]) K.caixoes({ r, fundo, y: t, trim: 'ovos', outra: 'caixao-2', sombra: 0.45 });
       for (const x of xs) { K.bloco([x - e, y1 - hv, -D, x + e, y1 + 0.05, D], { trim: 'arquitrave', corte: 'olho', faces: 'xXy', teto: 1 }); for (const s of [-1, 1]) K.varre([[0, 0], [0.05, 0.005], [0.09, 0.06], [0.1, 0.12], [0, 0.12]], s > 0 ? [[x + e, y1 - 0.12, D], [x + e, y1 - 0.12, -D]] : [[x - e, y1 - 0.12, -D], [x - e, y1 - 0.12, D]], { trim: 'ovos', corte: 'olho' }); }
       for (const c of cs) K.coluna(c, { ate: y1 - hv + 0.01 });
-    } else K.caixoes({ fundo, y: t, trim: 'ovos', outra: 'caixao-2' });
+    } else K.caixoes({ fundo, y: t, trim: 'ovos', outra: 'caixao-2', sombra: 0.45 });
     return y1;
   }
   // the pavement: marble slabs, and on them a carpet of pebbles in its two borders, the emblem in it (or, claro, the borders alone on the marble)

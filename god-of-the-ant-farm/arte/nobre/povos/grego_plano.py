@@ -15,7 +15,7 @@ from oficina import Oficina, M, folhagem, camadas, volta
 from pacote import Pacote
 
 MARMORE, AZUL, VERM, OURO, ESCURO, CREME = '#e9e3d8', '#1c3d72', '#8f3a28', '#f0c674', '#2b2b2e', '#e4dac4'
-CEU = '#2f5fa0'  # (the ceiling's blue, seen from under it in a hall's half light: the walls' own blue read black there)
+CEU = '#5688c2'  # (the ceiling's blue, seen from under it in a hall's half light: the walls' own blue read black there)
 OURO_ASP, L_FAIXA = .33, 5.4
 
 
