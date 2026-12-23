@@ -4,6 +4,8 @@
 # Ex.: bash qa/navegador.sh node qa/encarna.js /tmp/fotos
 # Por ordem de chegada (T-2533): cada um tira a sua senha, e o mais antigo da fila entra na primeira vaga que abre; os outros só numa vaga
 # que ficou livre duas olhadas seguidas (a que o mais antigo não quis: outra árvore, outro VAGAS). Antes entrava quem acordasse na hora certa.
+# (e com paciência para a página abrir, na máquina cheia: T-2537)
+export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--require $(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/navegador-espera.js"
 VAGAS=${VAGAS:-2}; TRAVA=/tmp/gotaf-navegador; F=$TRAVA-fila; mkdir -p "$F"
 exec 8>"$F/.conta.lock"; flock 8; n=$(( $(cat "$F/.conta" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$F/.conta"; flock -u 8; exec 8>&-
 T="$F/$(printf %09d "$n").$$"; : > "$T"; trap 'rm -f "$T"' EXIT; declare -A LIVRE
