@@ -122,7 +122,7 @@ def cabeca_serpente(L, z=.016, cor=TURQ, penas=(PLUMA, PLUMA2), ln=.016, lingua=
 
 
 def _so(T, *q): return T.folha(**dict(dict(vario=.10, mao=.0005, corte=.0014), **(q[0] if q else {})))
-def pronto(T, trincas=.12, gasto=.035, sujo=.08, poeira=.5, quina=.17, **k): return tempo(_so(T, k), trincas, gasto, sujo, '#b59a6c', poeira, quina)
+def pronto(T, trincas=.12, gasto=.018, sujo=.08, poeira=.5, quina=.17, **k): return tempo(_so(T, k), trincas, gasto, sujo, '#b59a6c', poeira, quina)
 
 
 # ------------------------------ the strips ------------------------------
@@ -216,7 +216,7 @@ def borda_piso(ppm):
     """The border of the floor, painted and burnished with it: a stem of flowers and shells in turn between lines of black and ochre."""
     h = .40; T = _tira(h, L_BAIXO, ppm, 18, '#7a221b'); T.pena = .15; R(T, 0, .4, None, 0); T.mancha(caixa(-1, 0, 7, .4), '#2b1f1c'); T.mancha(caixa(-1, .022, 7, .378), OCRE); T.mancha(caixa(-1, .040, 7, .360), '#2b1f1c'); T.mancha(caixa(-1, .048, 7, .352), '#ead9b2'); n = 6; u = L_BAIXO / n; x = np.linspace(-1, L_BAIXO + 1, 900); T.linha(np.stack([x, .20 + .070 * np.sin(2 * pi * x / u)], 1), .013, PLUMA3)
     for i in range(n):
-        x = i * u; L = T.em(x + u * .25, .195, .122, pi * .98); L.z0 = -.005; flor(L, 1, (VERM, TURQ, VERM2)[i % 3], OCRE2, z=.001, linha=.055); L = T.em(x + u * .75, .20, .122, -.02); L.z0 = -.005; (concha(L, 1, .001, .055) if i % 2 else flor(L, 1, (TURQ, OCRE, VERM)[i // 2], CREME, z=.001, linha=.055))
+        x = i * u; L = T.em(x + u * .25, .247, .122, pi * .98); L.z0 = -.005; flor(L, 1, (VERM, TURQ, VERM2)[i % 3], OCRE2, z=.001, linha=.055); L = T.em(x + u * .75, .153, .122, -.02); L.z0 = -.005; (concha(L, 1, .001, .055) if i % 2 else flor(L, 1, (TURQ, OCRE, VERM)[i // 2], CREME, z=.001, linha=.055))
         for a, y, g in ((.02, .20, 1.0), (.48, .20, -1.0), (.55, .16, -2.2), (.95, .24, 2.2)): p = np.array([x + a * u, .20 + .070 * sin(2 * pi * a)]); q = p + np.array([cos(g), sin(g)]) * .085; T.forma(mo.fita(ab([p, (p + q) / 2 + [.012, 0], q]), lambda t: .044 * sin(pi * min(1, .06 + t * .94)) + .002, (0, 0)), PLUMA2, .001, .0008, .01, linha=(.005, TINTA))
     F = pronto(T, .2, .10, .06, .15, .05, corte=.0006, mao=.0002); F.z *= .35; F.r = F.r * .4 + .10; return F
 
@@ -236,10 +236,10 @@ def empilha(nomes, H, L, set_, P):
 def _de(modulo, nome): return lambda P: getattr(__import__(modulo), nome)(P)   # (the great pictures have files of their own: asteca_codice, asteca_gente, asteca_salas)
 
 
-FAZ = dict(codice=_de('asteca_codice', 'codice'), marcha=_de('asteca_gente', 'marcha'), baixas=baixas, altas=altas, penacho=_de('asteca_salas', 'penacho'), sol=_de('asteca_salas', 'sol'), reboco_polido=_de('asteca_salas', 'reboco_polido'), reboco_branco=_de('asteca_salas', 'reboco_branco'), tabuas=_de('asteca_salas', 'tabuas'), esteira=_de('asteca_salas', 'esteira'))
+FAZ = dict(codice=_de('asteca_codice', 'codice'), marcha=_de('asteca_gente', 'marcha'), jardim=_de('asteca_codice', 'jardim'), baixas=baixas, altas=altas, penacho=_de('asteca_salas', 'penacho'), sol=_de('asteca_salas', 'sol'), reboco_polido=_de('asteca_salas', 'reboco_polido'), reboco_branco=_de('asteca_salas', 'reboco_branco'), tabuas=_de('asteca_salas', 'tabuas'), esteira=_de('asteca_salas', 'esteira'))
 w = lambda q, *f: ('webp', q, *f)
-GUARDA = dict(codice=dict(a=w(76), n=w(42), o=w(28), heroi=1), marcha=dict(a=w(74), n=w(44), o=w(28)), baixas=dict(a=w(68), n=w(42), o=w(28)), altas=dict(a=w(68), n=w(42), o=w(28)), penacho=dict(a=w(68), n=w(40), o=w(26)), sol=dict(a=w(74), n=w(44), o=w(28), heroi=1),
-              reboco_polido=dict(a=w(60), n=w(40), o=w(40), set='reboco-polido'), reboco_branco=dict(a=w(60), n=w(40), o=w(40), set='reboco-branco'), tabuas=dict(a=w(56), n=w(34), o=w(24)), esteira=dict(a=w(50), n=w(36), o=w(22)))
+GUARDA = dict(codice=dict(a=w(80), n=w(46), o=w(28), heroi=1), marcha=dict(a=w(78), n=w(48), o=w(28)), jardim=dict(a=w(72), n=w(42), o=w(26)), baixas=dict(a=w(72), n=w(50), o=w(28)), altas=dict(a=w(70), n=w(44), o=w(28)), penacho=dict(a=w(74), n=w(44), o=w(26)), sol=dict(a=w(80), n=w(48), o=w(28), heroi=1),
+              reboco_polido=dict(a=w(80), n=w(80), o=w(66), set='reboco-polido'), reboco_branco=dict(a=w(80), n=w(80), o=w(66), set='reboco-branco'), tabuas=dict(a=w(60), n=w(38), o=w(24)), esteira=dict(a=w(50), n=w(46), o=w(22)))
 
 
 if __name__ == '__main__':

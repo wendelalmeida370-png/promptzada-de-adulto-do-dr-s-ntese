@@ -114,7 +114,9 @@ def faixa_testa(H, ln, cor): H.forma(mo.fita(ab([(-.45, .62), (-.24, .80), (.04,
 def tronco(L, traje, cor, cor2, ln=LN):
     """The dress from the neck to the knee."""
     l = (ln, TINTA); T0 = cv([(-.105, .795), (-.02, .815), (.075, .790), (.110, .72), (.095, .60), (.100, .50), (-.110, .50), (-.105, .60), (-.130, .72)], 8)
-    def ponta(c0, c1, larg=.062, comp=.27, x=.045): F_ = cv([(x - larg / 2, .52), (x + larg / 2, .52), (x + larg * .62, .52 - comp), (x - larg * .62, .52 - comp)], 3); L.forma(F_, c0, .022, .008, .016, linha=l); [L.forma(caixa(x - larg * .56, .52 - comp + q, x + larg * .56, .52 - comp + q + .018), c1, .026, .004, .008, linha=(ln * .6, TINTA)) for q in (.030, .068)]; [L.linha([(x + d * larg, .52 - comp), (x + d * larg, .49 - comp)], .008, c1) for d in (-.45, -.15, .15, .45)]
+    def ponta(c0, c1, larg=.096, comp=.25, x=.030):                     # (the sash round the waist, its broad end hanging in front, fringed)
+        F_ = [(x - larg * .46, .53), (x + larg * .46, .53), (x + larg * .60, .53 - comp), (x - larg * .60, .53 - comp)]; L.forma(F_, c0, .022, .006, .012, linha=l); [L.forma(caixa(x - larg * .59, .53 - comp + q, x + larg * .59, .53 - comp + q + h), c, .026, .003, .008, linha=(ln * .6, TINTA)) for q, h, c in ((.020, .022, c1), (.062, .012, OCRE), (.094, .022, c1))]; [L.linha([(x + d * larg, .53 - comp), (x + d * larg, .505 - comp)], .009, c1) for d in (-.5, -.25, 0, .25, .5)]
+        L.forma(caixa(-.112, .505, .108, .548), c1, .030, .008, .014, linha=l); [L.mancha(bola(q, .526, .008), CREME) for q in np.linspace(-.095, .092, 7)]
     if traje in ('aguia', 'onca'):
         f = cv([(-.105, .795), (-.02, .815), (.075, .790), (.112, .72), (.100, .60), (.130, .46), (.110, .36), (-.120, .36), (-.140, .47), (-.108, .60), (-.132, .72)], 8); L.forma(f, COURO if traje == 'onca' else '#6b4329', .016, .020, .06, linha=l)
         if traje == 'onca': manchas(L, f, (-.15, .34, .15, .82), .066, .025, 7)
@@ -195,7 +197,7 @@ def marcha(P=None):
     anda(E(X(9), .665), 'huipil', CREME, TURQ, '#b06c46', [(.14, .30, '#c98a5a')], 'flores', ((.235, .64), (.215, .625)), (-1, -1), meio=cesta, mulher=True, perneira=None)
     anda(E(X(10)), 'aguia', TURQ, CREME, PELE, preto, 'aguia', ((.27, .66), (.04, .52)), (-1, 1), meio=lambda G, a: lanca(G, .50, cor=VERM2), frente=esc(3))
     anda(E(X(11)), 'onca', VERM, OCRE, PELE, am, 'onca', ((.275, .60), (.16, .70)), (-1, 1), meio=lambda G, a: escudo(G.em(.01, .0, .155), 1, LN / .155), frente=pega(dardos, -.05), costas=1)
-    F = T.folha(vario=.10, corte=.0016, mao=.0005); tempo(F, .15, .035, .06, '#a8926c', .5, .20); a = F.assa(raios=(.003, .010, .028))
+    F = T.folha(vario=.10, corte=.0016, mao=.0005); tempo(F, .15, .012, .06, '#a8926c', .5, .20); a = F.assa(raios=(.003, .010, .028))
     if P: P.trim('marcha', 'marcha', (0, 1), H_M, L_MARCHA)
     return a
 
