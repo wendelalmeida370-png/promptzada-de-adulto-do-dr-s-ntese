@@ -41,7 +41,7 @@ def mestra(mulher=0.):
              ponta_y=m(-38.5, -35.7), ponta_z=m(113.7, 114.6), ponta_r=m(9.5, 8.2), ponta_l=m(8.2, 6.), ponta_d=m(4., 3.1), ponta_dr=m(7., 5.6), nariz_sub_y=m(-44.8, -42.4), nariz_sub_z=m(99.3, 96.5), asa_x=m(11.4, 10.7), asa_y=m(-39.5, -38), asa_z=m(97, 95.5), asa_e=m(4.8, 4.0), asa_a=m(7.2, 6.6), narina_x=m(6.6, 6.1), narina_z=4.4, narina_giro=.30, narina_e=m(3.2, 2.9), narina_l=m(6.6, 6.0),
              boca_y=m(-68.2, -67.9), boca_l=m(26.5, 25.3), boca_torta=.4, boca_sobe=.5, sulco_mento=8.5,
              orelha_t=1., orelha_l=m(1.1, 1.16), orelha_x=m(70, 69), orelha_y=-15, orelha_z=-1, orelha_abre=.42, orelha_tomba=.30, orelha_lobulo=0,
-             ecm_r=m(8.5, 4.6), ecm_x=m(57, 51), ecm_k=m(7, 14), laringe_y=-146, laringe_z=m(37.6, 14), fossa_y=m(-200, -205), fossa_z=m(17, 13), pescoco_junta=m(10, 12), pele_fina=m(.09, .05),
+             ecm_r=m(8.5, 4.6), ecm_x=m(57, 51), ecm_k=m(7, 14), laringe_y=-146, laringe_z=m(39, 16), fossa_y=m(-200, -205), fossa_z=m(21, 17), pescoco_junta=m(10, 12), ombros_sobem=m(18, 15), pele_fina=m(.09, .05),
              gola_y=m(-172, -178), gola_z=-28, gola_l=m(92, 84), gola_a=m(58, 56), gola_f=m(78, 74), pano_e=2.6, pano_peito=m(24, 32), busto_l=m(196, 178),
              torto_x=.9, torto_y=.7, cabelo_junta=.8)
     T = dict(  # y: the front, the back, the half width, where it is widest, how square
@@ -72,8 +72,8 @@ def mestra(mulher=0.):
         prega_v={-22: 0, -16: .5, -8: 1.0, 0: 1.2, 8: 1.4, 15: 1.2, 21: .5, 26: 0, 30: 0}, prega_c={-22: 0, -17: .2, -10: .8, 0: .9, 10: .8, 16: .4, 22: 0, 30: 0},
         bolsa_y={-22: -5, -14: -8.5, -5: -13, 5: -14, 14: -11, 22: -6}, bolsa_v={-22: 0, -12: .4, 0: .5, 10: .3, 18: 0, 30: 0}, bolsa_c={-22: 0, -16: .3, -10: .5, -2: .3, 8: .05, 18: 0, 30: 0},
         # the neck and the shoulders
-        tronco_f={-500: 70, -345: 84, -292: 77, -252: 60, -224: 38, -204: m(20, 16), -182: m(23, 19), -160: m(36, 28), -135: m(45, 37), -110: m(49, 43), -70: 40, -20: 30, 10: 20},
-        tronco_b={-500: -110, -345: -128, -252: -128, -202: -116, -172: m(-99, -93), -150: m(-93, -84), -110: m(-84, -75), -70: m(-76, -71), -40: -72, 10: -60},
+        tronco_f={-500: 70, -345: 84, -292: 77, -252: 60, -224: 38, -204: m(24, 20), -182: m(29, 25), -160: m(41, 33), -135: m(45, 37), -110: m(49, 43), -70: 40, -20: 30, 10: 20},
+        tronco_b={-500: -110, -345: -128, -252: -128, -202: -116, -172: m(-96, -89), -150: m(-91.5, -85.5), -110: m(-84, -75), -70: m(-76, -71), -40: -72, 10: -60},
         tronco_l={-500: 140, -345: m(165, 160), -292: m(190, 178), -257: m(204, 184), -232: m(194, 172), -214: m(163, 142), -198: m(122, 104), -182: m(97, 81), -164: m(76, 63), -150: m(67.5, 60), -120: m(64, 57), -80: m(61, 54.5), -40: 56, 10: 50},
         tronco_z={-500: -30, -292: -32, -232: -44, -192: -42, -150: -28, -100: -20, 10: -16}, tronco_n={-500: 2.3, -252: 2.3, -192: 2.1, -100: 2.0, 10: 2},
              # the folds of the tunic: how far each stands out, by how deep it hangs (mm) and by the angle round the shoulder
@@ -85,7 +85,7 @@ def mestra(mulher=0.):
         ('infraorbital', (24, -19, 82), (15, 6, 14), -1.2, (1, -.45, -.2)), ('canto_osso', (55, 6, 58), (9, 13, 12), m(0, 2.0)), ('bochecha', (47, -45, 62), (27, 22, 20), m(.5, 4.2), (.3, 1, 0)), ('masseter', (56, -56, 20), (24, 14, 14), m(2.0, .6), (-.15, 1, -.2)),
         ('canto_boca', (30.5, -68, 84), (6, 7, 9), -1.5), ('modiolo', (36, -70, 80), (8, 12, 10), .8), ('sob_labio', (0, -84, 95), (17, 5.5, 10), m(-1.8, -1.0)), ('mento_lado', (25, -94, 78), (9, 9, 12), m(-.4, -.6)), ('mento_canto', (12, -104, 90), (8, 7, 10), m(1.2, .4)),
         ('covinha_philtro', (0, -55, 100), (3.4, 9, 9), m(-.8, -.45)), ('philtro_borda', (5.2, -56, 100), (8, 2.8, 9), m(.45, .2), (.12, 1, 0)), ('raiz', (0, 7, 92), (9, 7, 9), -.8), ('raiz_lado', (13, 2, 84), (6, 8, 8), -2.2),
-        ('sob_queixo_mole', (0, m(-122, -112), m(58, 53)), (24, 16, m(22, 20)), m(5.5, 10.5)), ('nuca', (0, -34, -84), (26, 14, 18), -2), ('occipital', (0, 6, -100), (30, 22, 20), 1.5), ('sob_queixo', (20, -116, 50), (24, 14, 14), m(-1.5, -.5), (0, 0, 1)), ('fossa_ext', (0, -202, 22), (9, 9, 12), -3.5), ('supraclav', (52, -188, -6), (24, 11, 16), -5)]
+        ('sob_queixo_mole', (0, m(-122, -112), m(58, 53)), (24, 16, m(22, 20)), m(5.5, 9.3)), ('nuca', (0, -34, -84), (26, 14, 18), -2), ('occipital', (0, 6, -100), (30, 22, 20), 1.5), ('sob_queixo', (20, -116, 50), (24, 14, 14), m(-1.5, -.5), (0, 0, 1)), ('fossa_ext', (0, -202, 26), (9, 9, 12), -3.5), ('supraclav', (52, -188, -6), (24, 11, 16), -5)]
     return dict(P=P, T=T, B=[list(b) + ([(1, 0, 0)] if len(b) < 5 else []) for b in B], L=[], G={}, lado={})
 
 
@@ -352,7 +352,7 @@ def faz(nome, passo=.62, teto=390000, cabelo=True):
     C = Cabeca(pessoa(nome))
     if cabelo: veste(C, nome)
     M = C.malha(passo); v, f, m = inteiras(M['v'], M['f'], M['m']); p = (v - [0, OLHOS_Y, 0]) * 1000 / C.e; X = np.abs(p[:, 0]); y, z = p[:, 1], p[:, 2]
-    solta = np.where(m == PANO, .7, np.where(m == CABELO, .55 if nome == 'um' else .65, np.where(y < -122, .95, np.where(z > 20, .85, .95)))); solta[(z > 60) & (y > -62) & (y < -34) & (X < 26) | (z > 60) & (y > -90) & (y < -60) & (X < 36)] = .55; solta[(z > 48) & (y > -16) & (y < 24) & (X > 12) & (X < 52)] = .18
+    solta = np.where(m == PANO, .7, np.where(m == CABELO, .55 if nome == 'um' else .65, np.where(y < -122, .62, np.where(z > 20, .85, .95)))); solta[(z > 60) & (y > -62) & (y < -34) & (X < 26) | (z > 60) & (y > -90) & (y < -60) & (X < 36)] = .55; solta[(z > 48) & (y > -16) & (y < 24) & (X > 12) & (X < 52)] = .18
     v, f = leve(v, f, teto, solta); q = (v - [0, OLHOS_Y, 0]) * 1000 / C.e
     _, n = C.pousa(q, 0); d, m = C.campo(q); return dict(v=v.astype(F32), f=f.astype(np.int32), n=n.astype(F32), c=CORES[m].astype(F32))
 

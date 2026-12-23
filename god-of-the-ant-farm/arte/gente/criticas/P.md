@@ -62,3 +62,27 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
     - frestas na risca, vista de cima → a pele do cabelo por baixo das duas metades
     - um floco solto no ar ao lado da testa dele → fica só o que toca a cabeça
     - a pele lisa como plástico → a irregularidade da mão no barro, um décimo de milímetro
+16. **O modelo inteiro, três quartos e fogo**
+    - a pele em couro de tambor, riscada → metade da irregularidade
+    - o filtro dela cavado demais, a boca pequena → mais raso, os lábios mais cheios
+    - por baixo do queixo dela um degrau (91° onde se quer 110°) → a carne mole por baixo
+17. **A boca e os olhos de perto**
+    - o sulco do nariz à boca é um risco de faca → a borda de cima macia
+    - a pálpebra serrilhada → a malha mais fina nos olhos e na boca
+    - o coque solto por um fio → encostado
+18. **O fogo de lado**
+    - uma trama em diagonal na pele: a irregularidade era um produto de senos → um grão de verdade, sem trama
+    - a malha poupada nos olhos derreteu o cabelo e as pregas → repartida de novo
+    - o ombro cortado na fotografia → o quadro mais largo
+19. **O cabelo dele**
+    - a franja virou uma placa → mechas de altura desigual, a ponta erguida
+    - os sulcos rasos → mais fundos, só três por mecha
+    - as mechas fundidas → a junta pela metade
+20. **A folha inteira, de longe**
+    - os dois pescoços compridos: 95 mm do queixo à gola → os ombros sobem 18 e 15 mm
+    - o pescoço cai para a frente depois disso → a garganta para a frente, a nuca para dentro
+    - a medida da inclinação caía no pano → medida só no pescoço nu (125 a 152 mm abaixo dos olhos; antes, 170)
+21. **A silhueta negra, o espelho, de baixo e de cima**
+    - a gola serrilhada contra a pele → mais malha ali
+    - pequenas frestas na risca dela, vistas de cima → ficam
+    - o rosto dele no espelho pende um pouco para um lado → fica: é dele

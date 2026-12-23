@@ -26,7 +26,7 @@ def mede(C):
         mm['maçã a maçã'] = larg(range(-26, -2, 4), range(16, 40, 4)); mm['ângulo a ângulo da mandíbula'] = larg((P['boca_y'] - 8, P['boca_y'] - 4), (12, 16))
         i = (y > -2) & (y < 14); raiz = y[i][np.argmin(perfil[i])]; mm['raiz do nariz ao queixo'] = raiz - base
         nx = [ate((0, q, 0), (120, q, 0))[0] - ate((0, q, 0), (-120, q, 0))[0] for q in (-125, -135, -145)]; mm['pescoço'] = min(nx)
-        meio = [(ate((0, q, -20), (0, q, 100))[2] + ate((0, q, -20), (0, q, -150))[2]) / 2 for q in (-125, -170)]; mm['pescoço: inclinação (graus)'] = math.degrees(math.atan2(meio[0] - meio[1], 45))
+        meio = [(ate((0, q, -20), (0, q, 100))[2] + ate((0, q, -20), (0, q, -150))[2]) / 2 for q in (-125, -152)]; mm['pescoço: inclinação (graus)'] = math.degrees(math.atan2(meio[0] - meio[1], 27))  # (the bare neck: the collar begins under it)
         a = ate((0, -100, 72), (0, -150, 72)); b = ate((0, -100, 58), (0, -160, 58)); f1, f2 = ate((0, -150, 0), (0, -150, 90)), ate((0, -180, 0), (0, -180, 90)); u, v = a - b, f2 - f1; mm['ângulo sob o queixo (graus)'] = math.degrees(math.acos(np.clip(u @ v / np.linalg.norm(u) / np.linalg.norm(v), -1, 1)))
     # the eyes: what is globe and what is lid, seen from before
     X, Y = np.meshgrid(np.arange(6, 58, .25), np.arange(-14, 14, .25)); q = C.frente(np.stack([X.ravel(), Y.ravel()], 1)); m = C.campo(q - [0, 0, .25])[1].reshape(X.shape) == 1; cols = np.flatnonzero(m.any(0)); mm['cantos de dentro'] = 2 * X[0, cols[0]]; mm['fenda: comprimento'] = X[0, cols[-1]] - X[0, cols[0]]; mm['fenda: altura'] = m.sum(0).max() * .25; mm['pupila a pupila'] = 2 * P['olho_x']; mm['raio do globo'] = P['olho_r']; mm['íris'] = 2 * P['iris_r']

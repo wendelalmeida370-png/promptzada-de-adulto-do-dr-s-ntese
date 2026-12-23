@@ -246,7 +246,9 @@ static F torce(F *x, F *y, F *z) { /* no face is the same on both sides: a slow 
 }
 
 static F campo_(F x, F y, F z, int *mat) {
-  F e = P(escala), ox; x /= e; y /= e; z /= e; torce(&x, &y, &z); int m; F d = pele(x, y, z, &m, &ox);
+  F e = P(escala), ox; x /= e; y /= e; z /= e; torce(&x, &y, &z);
+  { F u = cl((-122 - y) / 48, 0, 1); y -= P(ombros_sobem) * u * u * (3 - 2 * u); } /* the shoulders come up to the head: everything under the chin, a shorter neck */
+  int m; F d = pele(x, y, z, &m, &ox);
   F h = mechas(x, y, z, 9); if (h < d) m = CABELO; d = smin(d, h, P(cabelo_junta)); if (y < -150) { h = pano(x, y, z); if (h < d) m = PANO; d = smin(d, h, .8f); F c = corte_do_busto(x, y, z); d = smax(d, c, 5); } if (mat) *mat = m; return d * e;
 }
 void campo(const F *p, long n, F *d, int *m) {
