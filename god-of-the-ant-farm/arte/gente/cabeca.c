@@ -187,6 +187,8 @@ static F pele(F x, F y, F z, int *mat, F *so) {
     p = smin(p, elip(X, y - P(laringe_y) + .25f * (z - P(laringe_z)), z - P(laringe_z), 9, 16, 9), 15);
     c1 = mn(cap(X, y, z, 13, P(fossa_y) - 7, P(fossa_z) + 1, 90, P(fossa_y) + 4, P(fossa_z) - 24, 7.5f, 6), cap(X, y, z, 90, P(fossa_y) + 4, P(fossa_z) - 24, 122, P(fossa_y) - 3, P(fossa_z) - 42, 6, 5)); p = smin(p, c1, 10); d = smin(d, p, P(pescoco_junta)); }
   if (d < 14 && d > -14) d -= linhas(x, y, z);
+  /* the hand on the clay: nothing alive is a perfect surface */
+  { F q = P(pele_fina); d -= q * (sinf(.62f * x + 1.4f * sinf(.27f * y + 1)) * sinf(.55f * y + 1.2f * sinf(.31f * z)) * sinf(.58f * z + 1.3f * sinf(.23f * x + 2)) + .45f * sinf(1.9f * x + 1.1f * sinf(.9f * z)) * sinf(1.7f * y + 1.3f * sinf(.8f * x + 1)) * sinf(1.8f * z)); }
   /* the eye */
   *mat = PELE; F olho = 1e3;
   if (perto && X > 4 && X < 66 && y > -26 && y < 30 && z > 45) {

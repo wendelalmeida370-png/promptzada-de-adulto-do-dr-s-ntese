@@ -34,14 +34,14 @@ def mestra(mulher=0.):
     P = dict(escala=e,
              cranio_y=28, cranio_z=-7, cranio_f=m(92, 92), cranio_b=m(95, 96), cranio_a=m(87.5, 88), cranio_l=m(76.5, 77.5), cranio_ovo=m(.06, .09),
              mandibula_x=.05, mandibula_quina=m(11, 14),
-             glabela_y=13, glabela_z=m(83, 80.5), arcada_y=m(17, 21), arcada_z=m(78.6, 77.5), maca_x=m(44, 43.5), maca_y=m(-22, -20), maca_z=m(60, 60.5), maca_l=m(57, 54), maca_r=m(11, 12), maca_junta=m(20, 27), borda_x=m(55, 53), borda_k=m(9, 18),
+             glabela_y=13, glabela_z=m(82.3, 80.5), arcada_y=m(17, 21), arcada_z=m(77.2, 78), maca_x=m(44, 43.5), maca_y=m(-22, -20), maca_z=m(60, 60.5), maca_l=m(57, 54), maca_r=m(11, 12), maca_junta=m(20, 27), borda_x=m(55, 53), borda_k=m(9, 18),
              queixo_y=m(-99, -95.5), queixo_z=m(79, 74.5), queixo_l=m(23, 13),
              olho_x=32 / m(1, .975), olho_z=m(67.5, 66.8), olho_r=12.6 / m(1, .97), olho_torto=.35, orbita_giro=.30, orbita_l=m(22, 22.5), orbita_a=m(15.5, 16.5), orbita_f=m(15, 13),
              palpebra_giro=.2, palpebra_e=2.0, olho_canto=2.8, olho_inclina=m(.9, 1.7), olho_desigual=.03, prega_some=m(9, 8), prega_corte=1., canto_i=m(15.6, 16.4), canto_o=m(15.7, 17.3), iris_r=6.25 / m(1, .955), pupila_r=3.1, olhar_x=.05, olhar_y=-.01,
-             ponta_y=m(-38.5, -36.5), ponta_z=m(116, 115), ponta_r=m(9.5, 8.6), ponta_l=m(8.2, 6.6), ponta_d=m(4., 3.4), ponta_dr=m(7., 6.1), nariz_sub_y=m(-44.8, -42.4), nariz_sub_z=m(98.5, 96.5), asa_x=m(12.0, 11.0), asa_y=m(-39.5, -38), asa_z=m(97, 95.5), asa_e=m(4.8, 4.3), asa_a=m(7.2, 6.6), narina_x=m(6.6, 6.1), narina_z=4.4, narina_giro=.30, narina_e=m(3.2, 2.9), narina_l=m(6.6, 6.0),
-             boca_y=m(-67, -66.5), boca_l=m(26.5, 24.8), boca_torta=.4, boca_sobe=.5, sulco_mento=8.5,
+             ponta_y=m(-38.5, -36.5), ponta_z=m(114.8, 114.6), ponta_r=m(9.5, 8.6), ponta_l=m(8.2, 6.6), ponta_d=m(4., 3.4), ponta_dr=m(7., 6.1), nariz_sub_y=m(-44.8, -42.4), nariz_sub_z=m(99.3, 96.5), asa_x=m(11.4, 10.7), asa_y=m(-39.5, -38), asa_z=m(97, 95.5), asa_e=m(4.8, 4.3), asa_a=m(7.2, 6.6), narina_x=m(6.6, 6.1), narina_z=4.4, narina_giro=.30, narina_e=m(3.2, 2.9), narina_l=m(6.6, 6.0),
+             boca_y=m(-68.2, -67.6), boca_l=m(26.5, 24.8), boca_torta=.4, boca_sobe=.5, sulco_mento=8.5,
              orelha_t=1., orelha_l=m(1.1, 1.16), orelha_x=m(70, 69), orelha_y=-15, orelha_z=-1, orelha_abre=.42, orelha_tomba=.30, orelha_lobulo=0,
-             ecm_r=m(8.5, 4.6), ecm_x=m(57, 51), ecm_k=m(7, 14), laringe_y=-146, laringe_z=m(39, 14), fossa_y=m(-200, -205), fossa_z=m(17, 13), pescoco_junta=9,
+             ecm_r=m(8.5, 4.6), ecm_x=m(57, 51), ecm_k=m(7, 14), laringe_y=-146, laringe_z=m(39, 14), fossa_y=m(-200, -205), fossa_z=m(17, 13), pescoco_junta=m(10, 12), pele_fina=m(.13, .07),
              gola_y=m(-172, -178), gola_z=-28, gola_l=m(92, 84), gola_a=m(58, 56), gola_f=m(78, 74), pano_e=2.6, pano_peito=m(24, 32), busto_l=m(196, 178),
              torto_x=.9, torto_y=.7, cabelo_junta=.8)
     T = dict(  # y: the front, the back, the half width, where it is widest, how square
@@ -53,7 +53,7 @@ def mestra(mulher=0.):
         # z: the lower border of the jaw
         mandibula={-40: -58, -10: -64, 8: m(-74, -73), 25: m(-87, -85), 45: m(-100, -97), 65: m(-110.5, -105), 80: m(-115, -110), 95: m(-115.5, -111), 120: -112},
         # y: the ridge of the nose, half the width of its back, the slope of its sides
-        nariz_z={-50: 118, -39: m(117, 115), -30: m(112.5, 110), -18: m(105, 102.5), -6: m(96, 93), 4: m(88.5, 86), 12: m(88.5, 85.5), 20: 84, 27: 74, 40: 50},
+        nariz_z={-50: 118, -39: m(116, 114.7), -30: m(112.5, 110), -18: m(105, 102.5), -6: m(96, 93), 4: m(88.5, 86), 12: m(88.5, 85.5), 20: 84, 27: 74, 40: 50},
         nariz_a={-50: 4.5, -38: 4.2, -30: 3.3, -18: m(4.0, 3.4), -6: m(3.4, 3.0), 4: m(3.8, 3.6), 14: 6, 26: 12, 40: 16},
         nariz_s={-50: .62, -36: .60, -18: .58, 0: .62, 10: .8, 26: 1.2, 40: 1.4},
         # t = |x| over half the mouth: the line, the two borders, how full each lip is, how deep the cut
@@ -72,9 +72,9 @@ def mestra(mulher=0.):
         prega_v={-22: 0, -16: .5, -8: 1.0, 0: 1.2, 8: 1.4, 15: 1.2, 21: .5, 26: 0, 30: 0}, prega_c={-22: 0, -17: .2, -10: .8, 0: .9, 10: .8, 16: .4, 22: 0, 30: 0},
         bolsa_y={-22: -5, -14: -8.5, -5: -13, 5: -14, 14: -11, 22: -6}, bolsa_v={-22: 0, -12: .4, 0: .5, 10: .3, 18: 0, 30: 0}, bolsa_c={-22: 0, -16: .3, -10: .5, -2: .3, 8: .05, 18: 0, 30: 0},
         # the neck and the shoulders
-        tronco_f={-500: 70, -345: 84, -292: 77, -252: 60, -224: 38, -204: m(20, 16), -182: m(23, 19), -160: m(36, 28), -135: m(44, 34), -110: m(48, 38), -70: 40, -20: 30, 10: 20},
-        tronco_b={-500: -110, -345: -128, -252: -128, -202: -116, -172: m(-104, -98), -150: m(-94, -85), -110: m(-84, -75), -70: m(-76, -71), -40: -72, 10: -60},
-        tronco_l={-500: 140, -345: m(165, 160), -292: m(190, 178), -257: m(204, 184), -232: m(194, 172), -214: m(163, 142), -198: m(122, 104), -182: m(97, 81), -164: m(76, 63), -150: m(67, 58), -120: m(63, 55), -80: m(61, 53), -40: 56, 10: 50},
+        tronco_f={-500: 70, -345: 84, -292: 77, -252: 60, -224: 38, -204: m(20, 16), -182: m(23, 19), -160: m(36, 28), -135: m(45, 37), -110: m(49, 43), -70: 40, -20: 30, 10: 20},
+        tronco_b={-500: -110, -345: -128, -252: -128, -202: -116, -172: m(-101, -94), -150: m(-93, -84), -110: m(-84, -75), -70: m(-76, -71), -40: -72, 10: -60},
+        tronco_l={-500: 140, -345: m(165, 160), -292: m(190, 178), -257: m(204, 184), -232: m(194, 172), -214: m(163, 142), -198: m(122, 104), -182: m(97, 81), -164: m(76, 63), -150: m(67.5, 60), -120: m(64, 57), -80: m(61, 54.5), -40: 56, 10: 50},
         tronco_z={-500: -30, -292: -32, -232: -44, -192: -42, -150: -28, -100: -20, 10: -16}, tronco_n={-500: 2.3, -252: 2.3, -192: 2.1, -100: 2.0, 10: 2},
              # the folds of the tunic: how far each stands out, by how deep it hangs (mm) and by the angle round the shoulder
              prega_frente={-20: 0, 6: 0, 24: .4, 33: 3.4, 38: 1.0, 47: .2, 56: 4.6, 62: 1.4, 72: .5, 80: 3.2, 86: .8, 98: .6, 107: 5.0, 115: 1.2, 130: .8, 141: 4.2, 150: .8, 175: 3.5, 190: .5, 220: 3, 240: 0, 400: 0},
@@ -85,7 +85,7 @@ def mestra(mulher=0.):
         ('infraorbital', (24, -19, 82), (15, 6, 14), -1.2, (1, -.45, -.2)), ('canto_osso', (55, 6, 58), (9, 13, 12), m(0, 2.0)), ('bochecha', (47, -45, 62), (27, 22, 20), m(.5, 4.2), (.3, 1, 0)), ('masseter', (56, -56, 20), (24, 14, 14), m(2.0, .6), (-.15, 1, -.2)),
         ('canto_boca', (30.5, -68, 84), (6, 7, 9), -1.5), ('modiolo', (36, -70, 80), (8, 12, 10), .8), ('sob_labio', (0, -84, 95), (17, 5.5, 10), m(-1.8, -1.0)), ('mento_lado', (25, -94, 78), (9, 9, 12), m(-.4, -.6)), ('mento_canto', (12, -104, 90), (8, 7, 10), m(1.2, .4)),
         ('covinha_philtro', (0, -55, 100), (3.4, 9, 9), -.8), ('philtro_borda', (5.2, -56, 100), (8, 2.8, 9), .45, (.12, 1, 0)), ('raiz', (0, 7, 92), (9, 7, 9), -.8), ('raiz_lado', (13, 2, 84), (6, 8, 8), -2.2),
-        ('sob_queixo_mole', (0, -122, 58), (24, 16, 22), m(3.5, 3.5)), ('nuca', (0, -34, -84), (26, 14, 18), -2), ('occipital', (0, 6, -100), (30, 22, 20), 1.5), ('sob_queixo', (20, -116, 50), (24, 14, 14), -1.5, (0, 0, 1)), ('fossa_ext', (0, -202, 22), (9, 9, 12), -3.5), ('supraclav', (52, -188, -6), (24, 11, 16), -5)]
+        ('sob_queixo_mole', (0, -122, 58), (24, 16, 22), m(5.5, 7.)), ('nuca', (0, -34, -84), (26, 14, 18), -2), ('occipital', (0, 6, -100), (30, 22, 20), 1.5), ('sob_queixo', (20, -116, 50), (24, 14, 14), -1.5, (0, 0, 1)), ('fossa_ext', (0, -202, 22), (9, 9, 12), -3.5), ('supraclav', (52, -188, -6), (24, 11, 16), -5)]
     return dict(P=P, T=T, B=[list(b) + ([(1, 0, 0)] if len(b) < 5 else []) for b in B], L=[], G={}, lado={})
 
 
@@ -182,10 +182,10 @@ def anos(H, idade):
     """What the years do: the bone thins, the fat goes down, the skin gives way and folds where the face has moved. Nothing before 25; at 62 all that is written here."""
     a = (idade - 25) / 37.; j = min(a * 3, 1) * .35 + a * .65; P, T = H['P'], H['T']; q = max(0., a - .25) / .75
     # the nose longer and its tip lower, the ear longer, the red of the lips thinner under a longer lip
-    P['ponta_y'] -= 3.4 * a; P['nariz_sub_y'] -= 2.6 * a; P['asa_y'] -= 2.4 * a; P['asa_a'] += .6 * a; P['asa_x'] += .5 * a; P['boca_y'] -= 5.2 * a; P['orelha_t'] += .09 * a; P['orelha_lobulo'] += 3.5 * a; P['orelha_y'] -= 1.5 * a
-    T['boca_cima'] = {x: v * (1 - .36 * a) for x, v in T['boca_cima'].items()}; T['boca_baixo'] = {x: v * (1 - .04 * a) for x, v in T['boca_baixo'].items()}; T['boca_vc'] = {x: v * (1 - .32 * a) for x, v in T['boca_vc'].items()}; T['boca_vb'] = {x: v * (1 - .24 * a) for x, v in T['boca_vb'].items()}
+    P['ponta_y'] -= 3.4 * a; P['nariz_sub_y'] -= 2.6 * a; P['asa_y'] -= 2.4 * a; P['asa_a'] += .6 * a; P['asa_x'] += .5 * a; P['boca_y'] -= 6. * a; P['orelha_t'] += .09 * a; P['orelha_lobulo'] += 3.5 * a; P['orelha_y'] -= 1.5 * a
+    T['boca_cima'] = {x: v * (1 - .36 * a) for x, v in T['boca_cima'].items()}; T['boca_baixo'] = {x: v for x, v in T['boca_baixo'].items()}; T['boca_vc'] = {x: v * (1 - .32 * a) for x, v in T['boca_vc'].items()}; T['boca_vb'] = {x: v * (1 - .24 * a) for x, v in T['boca_vb'].items()}
     # the brow down over the lid, the lid heavier toward the ear, the opening smaller, the eye deeper
-    P['arcada_y'] -= 2.4 * a; P['olho_z'] -= .8 * a; P['olho_inclina'] -= 1.7 * a; P['prega_some'] += 3 * a; P['prega_corte'] += .3 * a; T['palpebra_c'] = {x: v * (1 - .13 * a) - (.7 * a if 6 < x < 14 else 0) for x, v in T['palpebra_c'].items()}; T['palpebra_b'] = {x: v * (1 - .04 * a) for x, v in T['palpebra_b'].items()}
+    P['arcada_y'] -= 2.4 * a; P['olho_z'] -= .8 * a; P['olho_inclina'] -= 1.7 * a; P['prega_some'] += 3 * a; P['prega_corte'] += .3 * a; T['palpebra_c'] = {x: v * (1 - .10 * a) - (.7 * a if 6 < x < 14 else 0) for x, v in T['palpebra_c'].items()}; T['palpebra_b'] = {x: v * (1 - .04 * a) for x, v in T['palpebra_b'].items()}
     soma(H, prega_y=[(4, -2.6 * a, 14), (17, -2.6 * a, 9)], prega_v=[(8, 1.5 * a, 13)], bolsa_v=[(0, 2.1 * q, 12)], bolsa_c=[(-6, .8 * q, 10), (6, .5 * q, 8)])
     bola(H, 'tempora', -2.8 * a); bola(H, 'sob_maca', -.6 * a); bola(H, 'maca_frente', -1.8 * a); bola(H, 'infraorbital', -1.2 * a); bola(H, 'modiolo', 1.2 * a); bola(H, 'testa_alta', -1.0 * a); bola(H, 'sob_labio', -.4 * a)
     # the jowl, the notch before it, the soft under the chin that opens its angle, the loose skin of the neck
@@ -218,7 +218,7 @@ def sorriso(H, k):
 
 def pessoa(nome):
     if nome == 'um': H = mestra(0.); familia(H, 1.); anos(H, 62); rugas_dele(H); sorriso(H, 1.3); return H
-    H = mestra(1.); familia(H, .62); anos(H, 30); sorriso(H, .55); return H
+    H = mestra(1.); familia(H, .62); anos(H, 30); sorriso(H, .75); return H
 
 
 # ------------------------------------------------------------------ the hair: masses, then locks, then strands ------------------------------------------------------------------
@@ -287,14 +287,16 @@ def preso(C, seed=8):
             relevo = r.uniform(-1, 1, 40)
             for camada, nl, raio in ((0, 13, 11.), (1, 30, 4.8), (2, 26, 2.3)):
                 for i in range(nl):
-                    s = np.clip((i + .5 + r.uniform(-.25, .25) * camada) / nl, 0, 1); q = liso(s); t = np.linspace(0, 1, K); q = q * np.array([lado, 1, 1]); q, n = C.pousa(q, 6); d = nrm(np.gradient(q, axis=0)); w = np.cross(n, d)
+                    s = np.clip((i + .5 + r.uniform(-.25, .25) * camada * (i > 0)) / nl, 0, 1); q = liso(s); t = np.linspace(0, 1, K); q = q * np.array([lado, 1, 1]); q, n = C.pousa(q, 6); d = nrm(np.gradient(q, axis=0)); w = np.cross(n, d)
                     # the waves: neighbours rise and fall together
-                    f = 2 * math.pi * (4.2 * t + .30 * s + (.12 if lado < 0 else 0)); on = np.interp(t, [0, .06, .18, .5, .75, 1], [0, .35, 1, .95, .3, 0]) * (1 - .75 * min(1, s * 1.6)); vai = np.sin(f) * 5.0 * on + r.normal(0, (0, .9, 1.6)[camada]) * np.sin(math.pi * t * r.uniform(.8, 2.2) + r.random()); alto = 2.9 * np.cos(f - .4) * on
+                    f = 2 * math.pi * (4.2 * t + .30 * s + (.12 if lado < 0 else 0) * np.minimum(t * 5, 1)); on = np.interp(t, [0, .06, .18, .5, .75, 1], [0, .35, 1, .95, .3, 0]) * (1 - .75 * min(1, s * 1.6)); vai = np.sin(f) * 5.0 * on + r.normal(0, (0, .9, 1.6)[camada]) * np.sin(math.pi * t * r.uniform(.8, 2.2) + r.random()); alto = 2.9 * np.cos(f - .4) * on
                     corpo = np.interp(t, [0, .06, .2, .5, .8, 1], [.8, 2.6, 5.6, 7.0, 6.0, 4.5]) * np.interp(s, [0, .14, 1], [.6, 1, .9]); q = q + w * vai[:, None] * lado; q, n = C.pousa(q, 3)
                     # the masses: what of the strand stands on the roll of the lock beneath it, and what sinks between two
                     u = s * 13; massa = 1.5 * math.cos(2 * math.pi * (u - .5)) * np.interp(t, [0, .1, .8, 1], [.2, 1, 1, .4])
                     esp = np.interp(t, [0, .1, .5, .9, 1], [.45, .85, 1, .85, .6]); h = corpo * .62 + alto + massa * (0, 1, 1)[camada] + ((0, 1.0, 2.2)[camada] + r.normal(0, .35) * camada) * np.interp(t, [0, .12], [0, 1])
                     ms.append(dict(p=q + n * h[:, None], n=n, r=raio * esp * (1 + r.uniform(-.15, .15) * np.minimum(t * 6, 1)), h=np.maximum(corpo * (.75, .5, .28)[camada], .8), sulcos=(0, 3, 0)[camada], fundo=.4, fase=r.random(), k=(2.5, 1.5, 1.3)[camada]))
+        # the parting: the skin of the hair where the two sides meet, and what lies between them down the back
+        k = 40; q = np.concatenate([liso(np.linspace(.02, 1, k))[:, 0] * [0, 1, 1], G[-1][3:40:3] * [0, 1, 1]]); q, n = C.pousa(q, 6); t = np.linspace(0, 1, len(q)); ms.append(dict(p=q + n * np.interp(t, [0, .7, .85, 1], [.2, .5, 2.2, 2.4])[:, None], n=n, r=np.interp(t, [0, .05, 1], [2, 6, 7]), h=np.interp(t, [0, .1, .7, .85, 1], [.5, 1.2, 1.4, 2.5, 2.6]), sulcos=0, k=1.5))
         # the knot: three ropes that turn together into the middle
         c = np.array([0, -37., -106]); ex, ey, ez = np.array([1., 0, 0]), nrm(np.array([0, 1., -.30])), nrm(np.array([0, -.30, -1.]))
         for j in range(4):
@@ -323,3 +325,32 @@ def veste(C, nome):
 
 CORES = np.array([(.40, .375, .35), (.40, .375, .35), (.30, .28, .26), (.40, .375, .35)])
 def modelo(M): return dict(v=M['v'].astype(F32), f=M['f'], n=M['n'], c=CORES[M['m']].astype(F32))
+
+
+def inteiras(v, f, m, ao_menos=400):
+    """Without the crumbs: what does not touch the head is not of it."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    a = f.ravel(); b = np.roll(f, -1, 1).ravel(); k, l = connected_components(coo_matrix((np.ones(len(a), np.int8), (a, b)), shape=(len(v), len(v))), directed=False); fica = np.bincount(l)[l] >= ao_menos; novo = np.cumsum(fica) - 1; return v[fica], novo[f[fica[f[:, 0]]]], m[fica]
+
+
+def leve(v, f, teto):
+    """Fewer triangles where the form is quiet, as many as it needs where it is not (the edges that cost least go first)."""
+    import bpy
+    t = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]) if f.shape[1] == 4 else f
+    if len(t) <= teto: return v, t
+    me = bpy.data.meshes.new('m'); me.from_pydata((v * 1000).tolist(), [], t.tolist()); me.update(); o = bpy.data.objects.new('m', me); bpy.context.scene.collection.objects.link(o); mod = o.modifiers.new('d', 'DECIMATE'); mod.ratio = teto / len(t); mod.use_collapse_triangulate = True
+    e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); n = e.to_mesh(); V = np.zeros(len(n.vertices) * 3, F32); n.vertices.foreach_get('co', V); n.calc_loop_triangles(); T = np.zeros(len(n.loop_triangles) * 3, np.int32); n.loop_triangles.foreach_get('vertices', T); e.to_mesh_clear(); bpy.data.objects.remove(o); return V.reshape(-1, 3) / 1000, T.reshape(-1, 3)
+
+
+def faz(nome, passo=.62, teto=390000, cabelo=True):
+    """One of the two, ready for the studio: v, f, n, c."""
+    C = Cabeca(pessoa(nome))
+    if cabelo: veste(C, nome)
+    M = C.malha(passo); v, f, m = inteiras(M['v'], M['f'], M['m']); v, f = leve(v, f, teto); q = (v - [0, OLHOS_Y, 0]) * 1000 / C.e
+    _, n = C.pousa(q, 0); d, m = C.campo(q); return dict(v=v.astype(F32), f=f.astype(np.int32), n=n.astype(F32), c=CORES[m].astype(F32))
+
+
+if __name__ == '__main__':
+    pasta = sys.argv[1] if len(sys.argv) > 1 else '.'; quem = [a for a in sys.argv[2:] if a in ('um', 'dois')] or ['um', 'dois']; k = dict(a.split('=') for a in sys.argv[2:] if '=' in a)
+    for q in quem: t = time.time(); M = faz(q, float(k.get('passo', .62)), int(k.get('teto', 390000)), int(k.get('cabelo', 1))); np.savez_compressed(os.path.join(pasta, q + '.npz'), **M); print(q, len(M['v']), 'points', len(M['f']), 'triangles', round(time.time() - t, 1), 's', flush=True)
