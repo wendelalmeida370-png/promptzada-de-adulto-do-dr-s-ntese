@@ -41,21 +41,24 @@
       }
       return;
     }
-    // (the cotton in rows, a bush at a time: a woody stem, its branches, broad leaves about them all the way down, and at the end of a
-    // branch the boll, open in its brown husk)
+    // (the cotton in rows, a bush at a time: a woody stem and its branches, the dark of its leaves in the middle, broad leaves about them all
+    // the way down, and at the end of a branch the boll, open in its brown husk)
     const SH = G.Realm.SH, R3 = G.Realm, PAU = [104, 78, 52], CASCA = [122, 88, 54]; const jovem = q.h < 0.3;
+    // (a leaf: two blades back to back on its widest line — narrow at the stalk, broad, a point; two in three hang, as the cotton's do in the heat)
+    const folha = (x, y, z, a, len, w, dy, c0, c1) => { const ca = Math.cos(a), sa = Math.sin(a), mx = x + ca * len * 0.42, mz = z + sa * len * 0.42, my = y + 0.02 + Math.min(0, dy) * 0.3; gp.blade(mx, my, mz, w, a + 1.57, x, y, z, c1, c0, 0.5); gp.blade(mx, my, mz, w, a + 1.57, x + ca * len, y + dy, z + sa * len, c1, c1, 0.6); };
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-      const n = r * 4 + c, h0 = hv(n), h1 = hv(n + 60); const x = X0 + 0.5 + c + (h0 - 0.5) * 0.2, z = Z0 + 0.5 + r + (h1 - 0.5) * 0.14, Y = at(x, z, L); const h = alto * (0.86 + h0 * 0.26), w = 0.1 + 0.42 * q.h;
+      const n = r * 4 + c, h0 = hv(n), h1 = hv(n + 60); const x = X0 + 0.5 + c + (h0 - 0.5) * 0.2, z = Z0 + 0.5 + r + (h1 - 0.5) * 0.14, Y = at(x, z, L); const h = alto * (0.86 + h0 * 0.26), w = 0.12 + 0.42 * q.h;
       gp.blade(x, Y, z, 0.05, h0 * 6, x + (h1 - 0.5) * 0.1, Y + h * 1.1, z, PAU, [96, 104, 62], 0.5);
-      const nb = jovem ? 0 : 6; const ram = s => { const a = h1 * 8 + s * 2.4, f = 0.28 + s * 0.12, e = w * (1.12 - f * 0.55); return [a, f, x + Math.cos(a) * e, Y + h * (f + 0.13), z + Math.sin(a) * e]; };
+      const nb = jovem ? 0 : 6; const ram = s => { const a = h1 * 8 + s * 2.4, f = 0.3 + s * 0.12, e = w * (1.12 - f * 0.5); return [a, f, x + Math.cos(a) * e, Y + h * (f + 0.13), z + Math.sin(a) * e]; };
       for (let s = 0; s < nb; s++) { const [a, f, bx, by, bz] = ram(s); gp.blade(x, Y + h * f, z, 0.026, a + 1.57, bx + Math.cos(a) * 0.08, by + 0.05, bz + Math.sin(a) * 0.08, PAU, CASCA, 0.5); }
-      const nl = jovem ? 6 : 18;
-      for (let s = 0; s < nl; s++) { const a = h0 * 7 + s * 2.4, f = 0.14 + s / nl * 0.82, e = w * (1.2 - f * 0.65); const i0 = e * (s % 2 ? 0.1 : 0.45); const lc = mix(col, [58, 98, 44], 0.2 + hv(n * 19 + s) * 0.5), dy = s % 3 ? 0.06 : -0.05;
-        gp.blade(x + Math.cos(a) * i0, Y + h * f, z + Math.sin(a) * i0, 0.11 + 0.08 * q.h, a + 1.57, x + Math.cos(a) * (i0 + e * 0.75), Y + h * f + dy, z + Math.sin(a) * (i0 + e * 0.75), mix(lc, [40, 60, 34], 0.35), lc, 0.6); }
-      if (q.maduro > 0.2) for (let s = 0; s < 5; s++) { const [a, , bx, by, bz] = ram(s + 1 - (s > 3 ? 4 : 0)); const d = (0.13 + hv(n * 5 + s + 200) * 0.05) * q.maduro;
-        for (let e = 0; e < 3; e++) { const g = a + e * 2.1; gp.blade(bx, by - 0.02, bz, 0.05, g + 1.57, bx + Math.cos(g) * d * 0.85, by + d * 0.45, bz + Math.sin(g) * d * 0.85, CASCA, CASCA, 0.5); }
-        K.g.put(SH.ico0, R3.mat(bx, by + d * 0.45, bz, a, d, d * 0.9, d), C.capulho); }
-      else if (q.flor) for (let s = 1; s < 4; s++) { const [a, , bx, by, bz] = ram(s); for (let e = 0; e < 2; e++) gp.blade(bx, by, bz, 0.07, a + e * 1.57, bx, by + 0.09, bz, C.flor, C.flor, 0.5); }
+      const esc = mix(col, [34, 54, 30], 0.62); if (!jovem) for (let s = 0; s < 3; s++) { const a = h0 * 5 + s * 2.1, e = w * 0.22, d = w * (0.92 - s * 0.13); K.g.put(SH.ico0, R3.mat(x + Math.cos(a) * e, Y + h * (0.36 + s * 0.2), z + Math.sin(a) * e, a, d, h * 0.34, d), mix(esc, col, s * 0.12)); }
+      const nl = jovem ? 8 : 38;
+      for (let s = 0; s < nl; s++) { const a = h0 * 7 + s * 2.4, f = 0.14 + s / nl * 0.88, e = w * (1.1 - f * 0.55), i0 = e * (jovem ? 0.1 : 0.5), cai = s % 3 > 0 && !jovem, up = cai ? -0.13 - hv(n * 41 + s) * 0.12 : (hv(n * 41 + s) - 0.4) * 0.22; const lc = mix(col, s % 3 ? [58, 98, 44] : [128, 158, 84], 0.15 + hv(n * 29 + s) * 0.45);
+        folha(x + Math.cos(a) * i0, Y + h * f, z + Math.sin(a) * i0, a + (hv(n * 13 + s) - 0.5) * 0.9, cai ? 0.13 : e * 0.4 + 0.17, 0.12 + 0.13 * q.h, up, mix(lc, [40, 60, 34], 0.45), lc); }
+      if (q.maduro > 0.2) for (let s = 0; s < 5; s++) { const [a, , bx, by, bz] = ram(s + 1); const d = (0.115 + hv(n * 7 + s + 200) * 0.035) * q.maduro;
+        for (let e = 0; e < 3; e++) { const g = a + e * 2.1; gp.blade(bx, by - 0.03, bz, 0.05, g + 1.57, bx + Math.cos(g) * d * 1.1, by + d * 0.55, bz + Math.sin(g) * d * 1.1, CASCA, CASCA, 0.5); }
+        K.g.put(SH.ico0, R3.mat(bx, by + d * 0.55, bz, a, d * 1.35, d * 1.1, d * 1.35), mix(C.capulho, [222, 212, 188], hv(n * 3 + s) * 0.4)); }
+      else if (q.flor) for (let s = 1; s < 5; s++) { const [a, , bx, by, bz] = ram(s); for (let e = 0; e < 3; e++) gp.blade(bx, by, bz, 0.05, a + e * 2.1 + 1.57, bx + Math.cos(a + e * 2.1) * 0.06, by + 0.08, bz + Math.sin(a + e * 2.1) * 0.06, C.flor, C.flor, 0.5); }
     }
   };
   // (from afar: the flax one low bed, the cotton its four rows, the white of the bolls in their colour)
