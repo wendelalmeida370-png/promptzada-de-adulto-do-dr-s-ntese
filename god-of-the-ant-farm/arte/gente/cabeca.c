@@ -114,12 +114,14 @@ void poe_mechas(const F *s, long ns, const F *m, long nm, F folga) {
 }
 /* one lock where the point is nearest its middle line: its frame turns smoothly from end to end, so the strands run on */
 static F uma_mecha(const Seg *g, F t, F x, F y, F z) {
-  F vx = x - g->a[0] - t * (g->b[0] - g->a[0]), vy = y - g->a[1] - t * (g->b[1] - g->a[1]), vz = z - g->a[2] - t * (g->b[2] - g->a[2]), r = g->ra + (g->rb - g->ra) * t, h = g->ha + (g->hb - g->ha) * t, il;
-  F tx = g->ua[0] + (g->ub[0] - g->ua[0]) * t, ty = g->ua[1] + (g->ub[1] - g->ua[1]) * t, tz = g->ua[2] + (g->ub[2] - g->ua[2]) * t; il = 1 / mx(len3(tx, ty, tz), 1e-4f); tx *= il; ty *= il; tz *= il;
+  /* the middle line bends between its points (a curve, not a chain): the place on it nearest the point, by the way it runs there */
+  F L = len3(g->b[0] - g->a[0], g->b[1] - g->a[1], g->b[2] - g->a[2]), c[3], T3[3], il; int A = g->ta < .001f, Z = g->tb > .999f;
+  for (int it = 0; it < 3; it++) { F t2 = t * t, t3 = t2 * t, h1 = 2 * t3 - 3 * t2 + 1, h2 = t3 - 2 * t2 + t, h3 = 3 * t2 - 2 * t3, h4 = t3 - t2, m = 0, q = 0; for (int k = 0; k < 3; k++) { c[k] = h1 * g->a[k] + h2 * L * g->ua[k] + h3 * g->b[k] + h4 * L * g->ub[k]; T3[k] = g->ua[k] + (g->ub[k] - g->ua[k]) * t; } m = (x - c[0]) * T3[0] + (y - c[1]) * T3[1] + (z - c[2]) * T3[2]; q = T3[0] * T3[0] + T3[1] * T3[1] + T3[2] * T3[2]; if (it < 2) t = cl(t + m / (L * mx(q, .2f)), A ? 0 : -.3f, Z ? 1 : 1.3f); }
+  F vx = x - c[0], vy = y - c[1], vz = z - c[2], r = g->ra + (g->rb - g->ra) * t, h = g->ha + (g->hb - g->ha) * t, tx = T3[0], ty = T3[1], tz = T3[2]; il = 1 / mx(len3(tx, ty, tz), 1e-4f); tx *= il; ty *= il; tz *= il; r = mx(r, .1f); h = mx(h, .1f);
   F nx = g->na[0] + (g->nb[0] - g->na[0]) * t, ny = g->na[1] + (g->nb[1] - g->na[1]) * t, nz = g->na[2] + (g->nb[2] - g->na[2]) * t, dt = nx * tx + ny * ty + nz * tz; nx -= dt * tx; ny -= dt * ty; nz -= dt * tz; il = 1 / mx(len3(nx, ny, nz), 1e-4f); nx *= il; ny *= il; nz *= il;
   F bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx, H = vx * nx + vy * ny + vz * nz, B = vx * bx + vy * by + vz * bz, s = g->ta + (g->tb - g->ta) * t, T = (s < .001f || s > .999f) ? vx * tx + vy * ty + vz * tz : 0;
   F a = B / r, b = H / h, k0 = sqrtf(a * a + b * b + 1e-9f), k1 = sqrtf(a * a / (r * r) + b * b / (h * h) + 1e-12f), d = k0 * (k0 - 1) / k1; if (T != 0) d = sqrtf(mx(d, 0) * mx(d, 0) + T * T) + mn(d, 0);
-  const Mecha *M = ME + g->m; if (M->sulcos > 0 && d < 4 && H > -.5f * h) { F f = M->fundo * sst(0, .12f, s) * (1 - .6f * sst(.75f, 1, s)); F q = cl(a, -1.1f, 1.1f) * M->sulcos * .5f + M->fase + .35f * sinf(s * 5.1f + M->fase * 7); q -= floorf(q); F v = 1 - fabsf(2 * q - 1); d += f * (1 - sqrtf(1 - (1 - v) * (1 - v) * .98f)) * mn(r / 3.5f, 1.2f); }
+  const Mecha *M = ME + g->m; if (M->sulcos > 0 && d < 4 && H > -.5f * h) { F f = M->fundo * sst(0, .12f, s) * (1 - .6f * sst(.75f, 1, s)); F q = cl(a, -1.1f, 1.1f) * M->sulcos * .5f + M->fase + .35f * sinf(s * 5.1f + M->fase * 7); q -= floorf(q); F v = 1 - fabsf(2 * q - 1); d += f * (.5f + .5f * cosf(3.14159f * v)) * mn(r / 3.5f, 1.2f); }
   return d;
 }
 static F mechas(F x, F y, F z, F longe) {
@@ -143,7 +145,7 @@ static F cranio_e_rosto(F x, F y, F z) {
   F f = loft(x, y, z, T_rosto_f, T_rosto_b, T_rosto_l, T_rosto_z, T_rosto_n); F jy = tb(T_mandibula, z), js = (tb(T_mandibula, z + 1) - jy); F under = (jy - y - P(mandibula_x) * Xs) / sqrtf(1 + js * js); f = smax(f, under, P(mandibula_quina)); f = smax(f, y - 30 - .10f * z, 34); d = smin(d, f, 26);
   /* brow, cheekbones, chin */
   F br = smin(smin(cap(Xs, y, z, 2, P(glabela_y), P(glabela_z), 29, P(arcada_y), P(arcada_z), 8, 8), cap(X, y, z, 29, P(arcada_y), P(arcada_z), 48, P(arcada_y) - 8, 66, 8, 6.5f), 9), cap(X, y, z, 48, P(arcada_y) - 8, 66, 55, P(arcada_y) - 27, 57, 6.5f, 5.5f), 9); d = smin(d, br, 12);
-  d = smin(d, smin(cap(X, y, z, P(maca_x), P(maca_y), P(maca_z), P(maca_x) + 14, P(maca_y) + 5, P(maca_z) - 24, 11, 8), cap(X, y, z, P(maca_x) + 14, P(maca_y) + 5, P(maca_z) - 24, 62.5f, P(maca_y) + 8, 8, 8, 5), 9), 20);
+  d = smin(d, smin(cap(X, y, z, P(maca_x), P(maca_y), P(maca_z), P(maca_l) - 3, P(maca_y) + 5, P(maca_z) - 24, 11, 8), cap(X, y, z, P(maca_l) - 3, P(maca_y) + 5, P(maca_z) - 24, P(maca_l), P(maca_y) + 8, 8, 8, 5), 9), 20);
   d = smin(d, elip(x, y - P(queixo_y), z - P(queixo_z), P(queixo_l), 14, 15), 18);
   /* the orbit: hollowed in the bone, its roof crisper than its floor */
   { F ox = X - P(olho_x) - 1, oy = y + 1.5f, oz = z - P(olho_z) - 21, c1 = cosf(P(orbita_giro)), s1 = sinf(P(orbita_giro)); F o = elip(ox * c1 + oz * -s1, oy, ox * s1 + oz * c1, P(orbita_l), P(orbita_a), P(orbita_f)); d = smax(d, -o, 9 + 8 * sst(2, -10, y) + 5 * sst(40, 54, X)); }
@@ -153,7 +155,7 @@ static F cranio_e_rosto(F x, F y, F z) {
 static F nariz(F x, F y, F z, F d) {
   F X = fabsf(x), zs = P(nariz_sub_z), yt = P(ponta_y), zt = P(ponta_z);
   F zr = tb(T_nariz_z, y), a = tb(T_nariz_a, y), s = tb(T_nariz_s, y), sl = tb(T_nariz_z, y + 1) - zr; F top = (z - zr) / sqrtf(1 + sl * sl), sd = (ab_(x, 1.2f) - a - s * (zr - z)) / sqrtf(1 + s * s); F n = smax(top, sd, 5); n = smax(n, yt - 2 - y, 6); n = smax(n, y - 26, 8);
-  F tip = elip(x, y - yt, z - (zt - P(ponta_r)), P(ponta_l), P(ponta_r) * .92f, P(ponta_r)); tip = smin(tip, len3(X - 4.0f, y - yt + .5f, z - (zt - 8.3f)) - 7.0f, 3); n = smin(n, tip, 7);
+  F tip = elip(x, y - yt, z - (zt - P(ponta_r)), P(ponta_l), P(ponta_r) * .92f, P(ponta_r)); tip = smin(tip, len3(X - P(ponta_d), y - yt + .5f, z - (zt - P(ponta_dr) - 1.3f)) - P(ponta_dr), 3); n = smin(n, tip, 7);
   F ys = P(nariz_sub_y), w = P(asa_x); F col = cap(X, y, z, 0, yt - 5.0f, zt - 7.5f, 0, ys - .2f, zs - 3, 4.2f, 3.6f); n = smin(n, col, 3.5f);
   /* the wing: a leaf that turns from the tip into the cheek */
   F ax = X - w, ay = y - P(asa_y), az = z - P(asa_z), c1 = .927f, s1 = .375f, u = ax * c1 + az * s1, v = -ax * s1 + az * c1; F wing = elip(u, ay + .10f * v, v, P(asa_e), P(asa_a), 10.0f); n = smin(n, wing, 4.5f);
@@ -207,7 +209,7 @@ static F pele(F x, F y, F z, int *mat, F *so) {
   /* the ears */
   if (X > 48 && fabsf(z) < 60 && y > -75 && y < 45) { F s = P(orelha_t), px = X - P(orelha_x), py = y - P(orelha_y) - lado * .8f, pz = z - P(orelha_z), ab = P(orelha_abre) + lado * .03f, c1 = cosf(ab), s1 = sinf(ab), ct = cosf(P(orelha_tomba)), st = sinf(P(orelha_tomba));
     /* it opens about the tragus, like a door */
-    F v0 = -pz, w = px * c1 - v0 * s1, v1 = px * s1 + v0 * c1 - 11 * s, v = v1 * ct - py * st, u = v1 * st + py * ct, oco; F o = orelha(v / s, u / s, w / s, &oco) * s; d = smax(d, -oco * s, 2.5f); d = smin(d, o, 3.2f); }
+    F v0 = -pz, w = px * c1 - v0 * s1, v1 = px * s1 + v0 * c1 - 11 * s, v = v1 * ct - py * st, u = v1 * st + py * ct, oco; F o = orelha(v / (s * P(orelha_l)), u / s, w / s, &oco) * s; d = smax(d, -oco * s, 2.5f); d = smin(d, o, 3.2f); }
   *so = olho; return d;
 }
 
