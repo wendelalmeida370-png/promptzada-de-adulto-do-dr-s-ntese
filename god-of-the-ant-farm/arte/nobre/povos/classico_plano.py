@@ -3,7 +3,7 @@
 # ceiling, and the frescoes: the griffins among the lilies, the bearers, the palm in its grotto, the octopus, the dolphins.
 #   VENV/bin/python arte/nobre/povos/classico_plano.py [what …] [--pesa | --grava]
 # CLASSICO_MEIO=1: half the size and one sample, a quick look (kept as <name>-meio.png only).
-import os, sys, time
+import itertools, os, sys, time
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(AQUI)); sys.path.insert(0, AQUI)
 from relevo import *
 import skia
@@ -412,8 +412,21 @@ def ondas_fresco(P):
     m = 2 if MEIO else 1; F = Mural(3.5, 3.8, 1024 / m / 3.5, CREME, 1, 17, True, True, W=1024 // m, H=1024 // m); F.alma = np.broadcast_to(lin(hexa('#d6c8ab')), F.c.shape).astype(np.float32); ondas_de(F, 3.5); F.tempo(.25, .10, .0, .8); F.r = np.clip(F.r, .5, 1); P.tile('ondas-fresco', 'ondas-fresco', (3.5, 3.8)); return F.assa(raios=(.004, .012))
 
 
+def jardim(P):
+    """The same country with its flowers and nobody in it: three clumps and the swallows over the painted rocks. It closes on itself, so it
+    runs on behind a door or a window wherever they fall."""
+    w, m = 3.5, 2 if MEIO else 1; F = Mural(w, 3.8, 1024 / m / w, CREME, 1, 19, True, True, W=1024 // m, H=1024 // m); F.alma = np.broadcast_to(lin(hexa('#d6c8ab')), F.c.shape).astype(np.float32); ondas_de(F, w); T = Tela(F)
+    def fecha(f):
+        for k in (-1, 0, 1):
+            with T.em(k * w): f()
+    def longe(): touceira(T, 1.42, .30, 1.62, 3, CREME, seed=31); papiro(T, 2.62, .30, 2.25, 3, 32); papiro(T, .16, .30, 1.35, 2, 36); andorinha(T, 1.34, 3.00, .27, .35, False, -.1); andorinha(T, 3.16, 2.88, .24, -.2, True, .15)
+    def perto(): touceira(T, .72, .26, 2.35, 3, CREME, seed=33); touceira(T, 1.98, .26, 1.05, 3, VERM, seed=34); touceira(T, 3.16, .26, 1.55, 3, CREME, seed=35)
+    fecha(longe); T.assenta(ang=.9, seed=1); T = Tela(F); fecha(perto); T.assenta(ang=.9, seed=2); T = Tela(F); fecha(lambda: rochas(T, .2, w - .1, .36, 0, 53, .42)); T.assenta(ang=.2, seed=3)
+    F.tempo(.30, .11, .0, .8); F.r = np.clip(F.r, .5, 1); P.tile('jardim', 'jardim', (w, 3.8)); return F.assa(raios=(.004, .012))
+
+
 def quadros(P):
-    """The painted floor: sixteen squares, no two alike, between red lines, on plaster rubbed until it shines."""
+    """The painted floor: eight painted squares, no two alike, chequered with eight of plain polished gypsum, between red lines."""
     L, u = 2.4, .6; F = Mural(L, L, 1024 / L, CREME, 1, 71, True, True, W=1024, H=1024); F.alma = np.broadcast_to(lin(hexa('#d6c8ab')), F.c.shape).astype(np.float32); T = Tela(F, larg=.006); A, C, V, O, B = '#4a86a2', '#eee0c2', '#b04a34', '#dcab52', '#a9c3c4'; q = u / 2
     def caixa(c): T.f([(0, 0), (u, 0), (u, u), (0, u)], c, None)
     def esp(): caixa(C); [T.d(q, q, q * k, c) for k, c in ((.90, A), (.78, C))]; T.l(mo.espiral(q, q, q * .70, .012, 0, 3.4, 160), .030, V)
@@ -432,7 +445,11 @@ def quadros(P):
     def tre(): caixa(C); [T.f(curva([(.0, 0), (.11, .13), (.215, .10), (.245, 0), (.215, -.10), (.11, -.13)], 8, True) @ np.array([[cos(a), sin(a)], [-sin(a), cos(a)]]) + [q, q], c, True) for a, c in zip(np.arange(4) * pi / 2 + pi / 4, (V, A, V, A))]; T.d(q, q, .07, O, True); [T.d(x, y, .045, O) for x in (0, u) for y in (0, u)]
     def lir(): caixa(V); [T.l(fo, .012, '#5d7d55') for fo in (curva([(q, .04), (q + .01, .18), (q, .30)], 5), curva([(q, .05), (q - .07, .15), (q - .15, .20)], 5), curva([(q, .05), (q + .07, .15), (q + .15, .20)], 5))]; lirio(T, q, .29, .235, 0, C, O, seed=5); lirio(T, q - .15, .19, .16, .45, C, O, seed=6); lirio(T, q + .15, .19, .16, -.45, C, O, seed=7)
     def qes(): caixa(C); [T.l(mo.espiral(x, y, .125, .012, a, 1.9 * g, 70), .026, c) for x, y, a, g, c in ((.15, .15, 0, 1, A), (.45, .15, pi, -1, V), (.15, .45, 0, -1, V), (.45, .45, pi, 1, A))]
-    for i, linha in enumerate(((esp, dia, pei, red), (che, qua, ped, tre), (pon, lir, zig, ros), (ond, xad, qes, esc))):
+    def lis():  # (the plain ones: the slab's own clouds, a thin line inside it, a dot at each corner)
+        caixa('#ded0b4' if next(vez) % 2 else '#e6dabf'); r = np.random.default_rng(next(vez) + 90); [T.lava(curva([(x + .11 * cos(a) * g, y + .06 * sin(a) * g) for a, g in zip(np.linspace(0, tau, 9)[:-1], r.uniform(.6, 1.3, 8))], 5, True), '#c9b394', .30, .03) for x, y in r.uniform(.08, .52, (4, 2))]
+        T.l([(.075, .075), (u - .075, .075), (u - .075, u - .075), (.075, u - .075), (.075, .075)], .007, '#b9744f'); [T.d(x, y, .016, V) for x in (.075, u - .075) for y in (.075, u - .075)]
+    vez = itertools.count()
+    for i, linha in enumerate(((esp, lis, pei, lis), (lis, qua, lis, tre), (ros, lis, qes, lis), (lis, lir, lis, ond))):
         for j, d in enumerate(linha):
             with T.em(j * u, i * u), T.corte([(0, 0), (u, 0), (u, u), (0, u)]): d()
     for k in range(5): [T.l([a, b], w, c) for a, b in (((-.1, k * u), (L + .1, k * u)), ((k * u, -.1), (k * u, L + .1))) for w, c in ((.046, C), )]
@@ -845,9 +862,9 @@ def golfinhos(P):
 
 
 
-FAZ = {'lirios': lirios, 'procissao': procissao, 'procissao-2': volta, 'palmeira': palmeira, 'polvo': polvo, 'golfinhos': golfinhos, 'baixas': baixas, 'altas': altas, 'gesso': gesso, 'ortostato': ortostato, 'ondas-fresco': ondas_fresco, 'quadros': quadros, 'teto-espiral': teto_espiral}
+FAZ = {'lirios': lirios, 'procissao': procissao, 'procissao-2': volta, 'palmeira': palmeira, 'polvo': polvo, 'golfinhos': golfinhos, 'baixas': baixas, 'altas': altas, 'gesso': gesso, 'ortostato': ortostato, 'ondas-fresco': ondas_fresco, 'jardim': jardim, 'quadros': quadros, 'teto-espiral': teto_espiral}
 w_, j_ = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q)); mural_ = dict(heroi=1, a=w_(78), n=w_(72), o=w_(40)); faixa_ = dict(a=w_(70), n=w_(50), o=w_(36)); pedra_ = dict(a=w_(84), n=w_(66), o=w_(50))
-GUARDA = {'lirios': mural_, 'procissao': mural_, 'procissao-2': mural_, 'palmeira': dict(mural_, a=w_(70)), 'polvo': mural_, 'golfinhos': mural_, 'baixas': dict(faixa_, heroi=1), 'altas': dict(faixa_, heroi=1), 'gesso': pedra_, 'ortostato': pedra_, 'ondas-fresco': pedra_, 'quadros': pedra_, 'teto-espiral': faixa_}
+GUARDA = {'lirios': mural_, 'procissao': mural_, 'procissao-2': mural_, 'palmeira': dict(mural_, a=w_(70)), 'polvo': mural_, 'golfinhos': mural_, 'baixas': dict(faixa_, heroi=1), 'altas': dict(faixa_, heroi=1), 'gesso': pedra_, 'ortostato': pedra_, 'ondas-fresco': pedra_, 'jardim': dict(mural_, heroi=0), 'quadros': pedra_, 'teto-espiral': faixa_}
 
 if __name__ == '__main__':
     if MEIO:                                             # (a quick look at half the size: nothing kept)
