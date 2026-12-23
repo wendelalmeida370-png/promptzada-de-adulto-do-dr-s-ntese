@@ -152,6 +152,7 @@
   }
   // (the court: its walls are the front's — js/sala-classico-fora.js —; here a line of waves along them, the sea laid round the basin, and what stands there)
   const patio = (S, K) => { const f = S.itens.find(i => /fonte|bacia|poco/.test(i.kind)) || { x: 0, z: 0, w: 2 }, borda = (r, w, y) => K.cercadura('borda-piso', { r, w, y }), a = S.W / 2 - 0.7, b = S.D / 2 - 0.7, m = Math.min(3.2, a - Math.abs(f.x) - 0.8, b - Math.abs(f.z) - 0.8);
+    for (const k of LADOS) for (const v of paredeDe(S, k) ? K.vaos(k) : []) K.ombreira(k, v, { tile: 'gesso' });
     borda([-a, -b, a, b], 0.36, 0.016); if (m > 1.4) { K.piso({ tile: 'mar-chao', r: [f.x - m, f.z - m, f.x + m, f.z + m], y: 0.014 }); borda([f.x - m - 0.3, f.z - m - 0.3, f.x + m + 0.3, f.z + m + 0.3], 0.32, 0.018); } pecas(S, K); };
   const vestibulo = (S, K) => jardim(S, K, { y: 1.1, folga: 0.3 });
   // (the chambers by turns, one and the next: the garden; the dolphins over a pale wall)
