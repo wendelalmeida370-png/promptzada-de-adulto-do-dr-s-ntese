@@ -503,7 +503,7 @@ def recorte(H, D, w, h, esp, quinas=60, miolo=26, passo_=.0016, verso=True, masc
     z = np.zeros(len(P)); z[len(bor):] = esp / 2 + nd.gaussian_filter(H, 2)[tuple(np.clip(((1 - q[:, 1] / h) * n).astype(int), 0, n - 1) if j == 0 else np.clip(((q[:, 0] / w + .5) * m).astype(int), 0, m - 1) for j in (0, 1))]; z[:len(bor)] = esp * .28; F = Malha(np.concatenate([P, z[:, None]], 1), T, uv=P + [w / 2, 0]); out.append(F)
     if verso: V = F.V * [1, 1, -1]; out.append(Malha(V, T[:, ::-1], uv=F.uv))
     leve = Malha(np.concatenate([o.V for o in out]), np.concatenate([o.F + i * len(P) for i, o in enumerate(out)]), uv=np.concatenate([o.uv for o in out]))
-    if verso:  # (the rim between the two faces: strips of its own in the picture — it had the border's line, no width at all, and a relief without a frame: black teeth round every leaf, L-2528)
+    if verso:  # (the rim between the two faces: strips of its own in the picture — it had the border's line, no width at all, and a relief without a frame: black teeth round every leaf, L-2612)
         Vs, Us, Fs, n0, k0 = [leve.V], [leve.uv], [leve.F], len(leve.V), 0; al_ = esp * .56
         for i0, k_ in seg:
             i = np.concatenate([np.arange(k_) + i0, [i0]]); d = np.linalg.norm(np.diff(bor[i], axis=0), axis=1); s_ = np.concatenate([[0], np.cumsum(d)]); np_ = max(1, int(math.ceil(s_[-1] / (w * .45)))); co = np.unique(np.searchsorted(s_, np.linspace(0, s_[-1], np_ + 1)).clip(0, k_))
@@ -696,7 +696,7 @@ def abre(m, angulo=66, margem=.004):
 
 
 def desdobra(r):
-    """An island that folds over itself gives two places of the piece the same points of the picture (a dark cut on a lion's shin, L-2526): the
+    """An island that folds over itself gives two places of the piece the same points of the picture (a dark cut on a lion's shin, L-2610): the
     triangles that lie on another of their own island are cut out of it, each to be laid by itself."""
     T = r.F; k = ilhas(r.uv, T)[T[:, 0]]; B = np.array([(1, 1, 1), (4, 1, 1), (1, 4, 1), (1, 1, 4), (3, 3, .6), (.6, 3, 3), (3, .6, 3)], float); B /= B.sum(1)[:, None]; fora = []
     for q in np.unique(k):
