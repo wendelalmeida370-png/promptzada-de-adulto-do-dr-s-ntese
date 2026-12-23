@@ -241,6 +241,9 @@ def parte(v, T, corta):
 def fio(B, p):
     """How long a thread of the net may be at each place (mm): short at a nail and at a joint's folds, long up the arm."""
     q = (p - B.W) @ B.R.T; L = np.interp(q[:, 1], [-150, -60, -20, 10], [3.1, 2.3, 1.2, .88]); L = np.where(np.linalg.norm(q - [0, 90, -30], axis=1) > 230, 3.6, L)
+    # (a vein is four millimetres wide: the net has to be finer than it, or it comes out as beads; the arm that lies under the sleeve pays for it)
+    L = np.where((p - B.E) @ nrm(B.S - B.E) > 45, 5.5, L); r = [c[np.abs(a) > .2] for c, n, a, w, e, z in getattr(B, 'prontas', []) if np.max(w) < 2.2]; r = [c for c in r if len(c)]
+    if r: from scipy.spatial import cKDTree; d = cKDTree(np.concatenate([np.concatenate([c, (c[1:] + c[:-1]) / 2]) for c in r]) + B.ori).query(p, distance_upper_bound=12)[0]; L = np.minimum(L, .85 + .30 * np.clip(d - 3., 0, 9))
     for f in range(5):
         n = 3 if f else 2; b = B.H['G']['b'][f]
         for j in range(2 if f else 1, n + 1): c = B.no(4 * f + j, 0, 0, .4 * b) + B.ori * 0; L = np.minimum(L, .60 + .42 * np.clip(np.linalg.norm(p - B.ori - c, axis=1) / b - 1., 0, 1))
@@ -372,10 +375,10 @@ def mao_da_caneca(H, can, C=(5, 80, -52.5), inclina=5., alca=(0, .12, -1.)):
     return Braco(H, pose, S, E, W, R)
 
 
-def braco_dado(H, W=(15., 1100, 196), dorso=(0, .95, .32), polo=(.5, -1, -.35)):
+def braco_dado(H, W=(60., 1104, 275), dorso=(0, .95, .32), polo=(.35, -1, -.35)):
     """His left forearm, given: bent across the waist with its back upward and a little to who looks, a broad flat place to lean on; the hand at its end at rest, palm to his body, half closed."""
-    S = np.array([186., 1424, -20]); W = np.array(W, float); E = cotovelo(S, W, H['P']['braco_L'], H['P']['ante_L'], polo); f = nrm(W - E); Y = nrm(f + [.04, -.07, -.30]); R = quadro(Y, dorso)
-    return Braco(H, dict(dedos=[None, (-7, 36, 46, 20), (-1, 43, 53, 23), (4, 48, 57, 25), (8, 51, 56, 25)], polegar=dict(fora=16, palma=40, rola=92, mcp=14, ip=16), concha=.6), S, E, W, R)
+    S = np.array([186., 1424, -20]); W = np.array(W, float); E = cotovelo(S, W, H['P']['braco_L'], H['P']['ante_L'], polo); f = nrm(W - E); Y = nrm(f + [.04, .06, -.30]); R = quadro(Y, dorso)
+    return Braco(H, dict(dedos=[None, (-7, 44, 33, 13), (0, 50, 38, 15), (6, 54, 41, 16), (11, 56, 40, 16)], polegar=dict(fora=16, palma=40, rola=92, mcp=14, ip=16), concha=.6), S, E, W, R)
 
 
 def assento(H, pose):
@@ -386,7 +389,7 @@ def assento(H, pose):
     return np.array(p), np.array(k)
 
 
-def mao_pousada(H, dele, t=.45, cruza=28., tomba=16., polo=(-38., -280, 5), so_lugar=False, voltas=3):
+def mao_pousada(H, dele, t=.58, cruza=33., tomba=16., polo=(-38., -280, 5), so_lugar=False, voltas=3):
     """Her right hand laid on his left forearm (dele). t: where along it; cruza: how much its fingers go over the top to the inner side (degrees), the thumb staying in front; tomba: how far to the front of its top;
     polo: where her elbow goes, in her own frame. The palm is seated first (it sinks and leans until its cushions lie on him), then the fingers go down as one wave, then both again."""
     A = ao_mundo(nrm(dele.W - dele.E), 'um', True); cima = nrm(np.array([0, 1., 0]) - A * A[1]); fora = nrm(np.cross(cima, A)); fora = fora if fora[2] > 0 else -fora; n = cima * math.cos(rad(tomba)) + fora * math.sin(rad(tomba))

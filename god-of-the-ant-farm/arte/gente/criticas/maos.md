@@ -115,3 +115,12 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
 28. **A mão dela no braço dele, o lugar escolhido entre dezesseis**
    - a mão arqueava, só o punho e as pontas tocavam → um pouco mais acima no antebraço, deitada ao comprido dele: a palma assenta e a onda dos dedos não salta
    - o cotovelo dela entrava na manga dele quando ia para trás → fica ao lado, a três dedos do antebraço dele
+29. **A mão dela no braço dele, na rede final**
+   - as veias dele picadas em contas → a rede era mais grossa que a veia: agora aperta ao longo de cada risco da pele, e o braço debaixo da manga paga por isso
+   - a mão dele pendia em gancho, os nós para fora → o punho sobe um pouco, os dedos dobram mais na raiz e menos no meio: um braço que se oferece
+30. **O par inteiro**
+   - o cotovelo dela tinha ido parar atrás da cintura, e o antebraço saía do corpo → o pai estende o braço oito centímetros mais para a frente; o cotovelo dela fica ao lado do corpo, e o dele também
+   - o punho dela dobrava 27 graus → 22, e a mão vira menos
+31. **A mão dela, de perto, no lugar novo**
+   - o mais fundo 0,24 mm; as cinco polpas a menos de 0,15 mm da pele dele; a pele dele cede 1 mm em média, 2,9 onde ela mais pesa
+   - os dedos passam por cima do braço e descem pelo lado de dentro, numa onda só; o polegar fica à frente, encostado
