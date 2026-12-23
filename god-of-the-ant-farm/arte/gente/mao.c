@@ -114,11 +114,14 @@ static void dedo(int f, F x, F y, F z, Dedo *D) {
   int n = f ? 3 : 2, tw = f ? T_ded_w : T_pol_w, td = f ? T_ded_d : T_pol_d, tp = f ? T_ded_p : T_pol_p; F b = BF[f], s0 = f ? -1 : 0, d = 1e3f, v; const F nb = P(costas_n), np = P(barriga_n);
   for (int j = 0; j <= n; j++) lo(OS + 4 * f + j, x, y, z, D->q[j]);
   for (int j = 0; j <= n; j++) { const F *q = D->q[j]; F L = OS[4 * f + j].L, c = b * (f ? P(ponta_c) : P(polegar_c)), Lx = j == n ? L - c : L, yy = q[1];
-    if (yy > L && j < n) continue; if (yy < 0 && j) continue;
-    F s = s0 + j + mx(yy, 0) / L, w = b * tb(tw, s), hb = b * tb(td, s), hp = b * tb(tp, s), k;
+    F reto = j ? 1 - sst(.45f, 1.f, DOBRA[4 * f + j]) : 0, adiante = j < n ? 1 - sst(.45f, 1.f, DOBRA[4 * f + j + 1]) : 0, m = P(junta_m);
+    if (yy > L + m * adiante && j < n) continue; if (yy < -m * reto && j) continue;
+    F s = s0 + j + (yy < 0 ? (j ? yy / OS[4 * f + j - 1].L : 0) : yy > L && j < n ? 1 + (yy - L) / OS[4 * f + j + 1].L : yy / L), w = b * tb(tw, s), hb = b * tb(td, s), hp = b * tb(tp, s), k;
     if (j == n && yy > Lx) { F t = (yy - Lx) / c; s = s0 + j + (Lx + .55f * mn(yy - Lx, c)) / L; w = b * tb(tw, s); hb = b * tb(td, s); hp = b * tb(tp, s); v = fatia(q[0], q[2], w, hb, hp, nb, np, &k); F m = P(ponta_n), g = powf(powf(k, m) + powf(t, m), 1 / m), e = powf(g, 1 - m) * sqrtf(powf(k, 2 * m - 2) * 1.f / (mn(w, hb) * mn(w, hp)) + powf(t, 2 * m - 2) / (c * c)); v = (g - 1) / mx(e, 1e-3f); }
     else { v = fatia(q[0], q[2], w, hb, hp, nb, np, 0); if (yy < 0) v = smax(v, -yy - 6, 8); }
-    if (d > 900) d = v; else { F ov = mn(OS[4 * f + j - 1].L - D->q[j - 1][1], yy); F e = OS[4 * f + j - 1].L - D->q[j - 1][1], t = yy / mx(e + yy, 1e-3f), dob = sst(.45f, 1.f, DOBRA[4 * f + j]); v = smin(d, v, .02f + P(junta_k) * b * sst(0, .7f * b, ov)) * dob + (e > 0 ? d + (v - d) * t : mn(d, v)) * (1 - dob); d = v; }   /* (a little bent, one length passes into the next; much bent, they press on each other) */ }
+    if (d > 900) { d = v; continue; }
+    /* a little bent, one length passes into the next over a few millimetres; much bent, they press on each other */
+    F e = OS[4 * f + j - 1].L - D->q[j - 1][1], ov = mn(e, yy), passa = e < -m ? mn(d, v) : d + (v - d) * sst(-m, m, (yy - e) * .5f), aperta = yy < 0 ? d : e < 0 ? mn(d, v) : smin(d, v, .02f + P(junta_k) * b * sst(0, .7f * b, ov)); d = passa * reto + aperta * (1 - reto); }
   for (int j = 0; j < n; j++) { const F *q = D->q[j], *r = D->q[j + 1]; F e = q[1] - OS[4 * f + j].L; if (e <= 0 || r[1] >= 0) continue; F t = e / (e - r[1]), xx = q[0] + (r[0] - q[0]) * t, zz = q[2] + (r[2] - q[2]) * t, g = len3(q[0], e, q[2]) / mx(sqrtf(xx * xx + zz * zz), 1e-3f), s = s0 + j + 1; xx *= g; zz *= g; v = fatia(xx, zz, b * tb(tw, s), b * tb(td, s), b * tb(tp, s), nb, np, 0); d = d > 900 ? v : mn(d, v); }
   D->d = d; F y1 = D->q[1][1], y0 = D->q[0][1] - OS[4 * f].L; D->y = y1 <= 0 ? mn(y0, 0) : y0 < 0 ? mn(y1, mx(y0 + 14, 0) / mx(-y0 / 14, .02f)) : y1;
 }
