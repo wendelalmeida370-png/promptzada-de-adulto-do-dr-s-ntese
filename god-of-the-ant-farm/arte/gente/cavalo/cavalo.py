@@ -1,7 +1,7 @@
 # cavalo: a light riding horse of the ancient world, a stallion of eight years, 1.48 m at the withers — the bones, the masses that hang from them, the
 # skin over all. Metres, +y up, the head toward +z, the animal's left at +x, the ground at y = 0. The numbers are ours, written from the published
 # proportions (the head's length, 0.58, is the measure); medidas.py holds them against the ruler.
-#   python arte/gente/cavalo/cavalo.py SAIDA.npz [h=.003] [pose=repouso|quadrado] [crina=1] [pele=260000 pelo=210000 (triangles of the skin and of the hair; 0: as they were made)]
+#   python arte/gente/cavalo/cavalo.py SAIDA.npz [h=.003] [pose=repouso|quadrado] [crina=1] [pele=290000 pelo=190000 (triangles of the skin and of the hair; 0: as they were made)]
 import math, os, sys, time
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path.dirname(AQUI)]
@@ -235,7 +235,7 @@ def orelha():
     b = H(.052, -.002, .046); up = nrm(-.50 * Hd + .80 * Hn + np.array([.16, 0, 0])); fr = nrm(np.array([.55, .0, .85])); fr = nrm(fr - up * (fr @ up)); la = np.cross(up, fr); la *= np.sign(la[0]); m = []
     P = lambda l, f=0., s=0.: b + up * l * .93 + fr * f + la * s; os = ['cabeca', 'cabeca:.5 orelhaE1:.5', 'orelhaE1', 'orelhaE1', 'orelhaE1:.5 orelhaE2:.5', 'orelhaE2', 'orelhaE2', 'orelhaE2']
     m.append(abre('orelha')); m.append(musculo('concha', mergulho=0, tampa=.4, pts=[(*P(-.030, .0), .018, .018, .018, .018), (*P(-.010, .0), .023, .024, .023, .023), (*P(.015, .0), .024, .025, .026, .026), (*P(.045, -.002), .022, .024, .0315, .0305), (*P(.080, -.003, .002), .018, .021, .0325, .031), (*P(.115, -.002, .003), .012, .015, .0245, .024), (*P(.142, .003, .001), .007, .008, .0125, .0125), (*P(.158, .008, -.003), .003, .003, .004, .004)], osso=os, fora=fr, lat=la, k=.01, passo=.006))
-    m.append(musculo('vao-da-orelha', mergulho=0, tampa=.4, pts=[(*P(.018, .014), .010, .010, .010, .010), (*P(.045, .010), .024, .016, .0225, .0215), (*P(.080, .008, .002), .026, .016, .0265, .025), (*P(.115, .006, .003), .020, .011, .0200, .0195), (*P(.142, .008, .001), .012, .0055, .0095, .0095), (*P(.156, .011, -.003), .004, .002, .002, .002)], osso=os[2:], fora=fr, lat=la, k=.005, sinal=-1, passo=.006))
+    m.append(musculo('vao-da-orelha', mergulho=0, tampa=.4, pts=[(*P(.018, .014), .010, .010, .010, .010), (*P(.045, .010), .024, .016, .0212, .0202), (*P(.080, .008, .002), .026, .016, .0250, .0235), (*P(.115, .006, .003), .020, .011, .0185, .0180), (*P(.142, .008, .001), .012, .0050, .0080, .0080), (*P(.156, .011, -.003), .004, .002, .002, .002)], osso=os[2:], fora=fr, lat=la, k=.005, sinal=-1, passo=.006))
     m.append(fecha('orelha', k=.030)); return m
 
 def masculino():
@@ -273,7 +273,7 @@ def globos(M):
     """The two eyes: a wet ball, the iris dark, the pupil a lying oval (it lies level with the ground, not with the face)."""
     out = []
     for sx, nome in ((1, 'cabeca'), (-1, 'cabeca')):
-        a = np.concatenate([np.linspace(0, 1.1, 90, endpoint=False), np.linspace(1.1, math.pi, 14)]); b = np.linspace(0, 2 * math.pi, 96, endpoint=False); A, B = np.meshgrid(a, b, indexing='ij'); ax = nrm(np.array([1, .02, .12])); up = nrm(np.array([0, 1, 0]) - ax * ax[1]); fr = np.cross(ax, up) * -1
+        a = np.concatenate([np.linspace(0, 1.1, 44, endpoint=False), np.linspace(1.1, math.pi, 8)]); b = np.linspace(0, 2 * math.pi, 64, endpoint=False); A, B = np.meshgrid(a, b, indexing='ij'); ax = nrm(np.array([1, .02, .12])); up = nrm(np.array([0, 1, 0]) - ax * ax[1]); fr = np.cross(ax, up) * -1
         d = np.cos(A)[..., None] * ax + np.sin(A)[..., None] * (np.cos(B)[..., None] * fr + np.sin(B)[..., None] * up); q = d.reshape(-1, 3); o = OLHO; v = H(o['s'], o['t'], o['x']) + q * o['r']; w = len(b); i = (np.arange(len(a) - 1)[:, None] * w + np.arange(w)).ravel(); j = np.where((i + 1) % w == 0, i + 1 - w, i + 1); f = np.stack([i, i + w, j + w, j], 1)
         e = np.hypot((q @ fr) / .42, (q @ up) / .19); iris = np.hypot(q @ fr, q @ up); s = lambda x, m, l: np.clip((x - m) / l + .5, 0, 1)[:, None]; cor = np.array([.30, .275, .25]) * s(iris, .80, .1) + (1 - s(iris, .80, .1)) * (np.array([.022, .020, .018]) * (1 - s(e, 1, .12)) + np.array([.085, .072, .060]) * s(e, 1, .12)); n = q.copy()
         if sx < 0: v = v * (-1, 1, 1); n = n * (-1, 1, 1); f = f[:, ::-1]
@@ -309,9 +309,11 @@ def reduz(m, alvo, fino=None):
     D, i = cKDTree(m['v']).query(v, k=4); p = 1 / (D + 1e-6); p /= p.sum(1, keepdims=True); return dict(v=v, f=t.reshape(-1, 3), n=nrm((m['n'][i] * p[..., None]).sum(1)), c=m['c'][i[:, 0]])
 
 
-def poupa(m, M):
-    """What the collapse spares: the head, the ears, what is below the knee and the hock."""
-    R, t = M['cabeca']; c = m['v'] - (R @ np.array(H(.28, -.08, 0)) + t); d = np.linalg.norm(c, axis=1); s = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1); return np.maximum(s(d, .50, .36), .75 * s(m['v'][:, 1], .62, .50))
+def poupa(m, M, piso=.03, passo=.080):
+    """Where the skin turns fast (0..1): the collapse takes the shortest edges first, each weighed by this, so the edges come out long on the flanks and short on the lids, the ears, the tendons."""
+    f = np.asarray(m['f']); a = f.ravel(); b = np.roll(f, -1, 1).ravel(); d = np.linalg.norm(m['v'][a] - m['v'][b], axis=1) + 1e-6; q = np.linalg.norm(m['n'][a] - m['n'][b], axis=1) / d; k = np.zeros(len(m['v'])); g = np.zeros(len(k)); np.add.at(k, a, q); np.add.at(g, a, 1); k /= np.maximum(g, 1)
+    for _ in range(4): t = np.zeros(len(k)); np.add.at(t, a, k[b]); k = .5 * k + .5 * t / np.maximum(g, 1)
+    R, t = M['cabeca']; c = np.linalg.norm(m['v'] - R @ np.array(H(.28, -.08, 0)) - t, axis=1); return np.clip(piso + passo * np.sqrt(k) + .16 * np.clip((.46 - c) / .10, 0, 1), 0, 1)  # (and the head, which is looked at from near)
 
 
 def junta_corpos(L):
@@ -323,6 +325,6 @@ def junta_corpos(L):
 
 if __name__ == '__main__':
     k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; t = time.time(); L = modelo(float(k.get('h', .003)), k.get('pose', 'repouso'), crina=k.get('crina', '1') != '0'); t1 = time.time() - t
-    if int(k.get('pele', 260000)): L[0] = reduz(L[0], int(k.get('pele', 260000)), poupa(L[0], ESQ.quadros(POSES[k.get('pose', 'repouso')])))
-    if int(k.get('pelo', 210000)) and len(L) > 3: g = junta_corpos(L[3:]); L[3:] = [reduz(g, int(k.get('pelo', 210000)))]
+    if int(k.get('pele', 290000)): L[0] = reduz(L[0], int(k.get('pele', 290000)), poupa(L[0], ESQ.quadros(POSES[k.get('pose', 'repouso')])))
+    if int(k.get('pelo', 190000)) and len(L) > 3: g = junta_corpos(L[3:]); L[3:] = [reduz(g, int(k.get('pelo', 190000)), np.full(len(g['v']), .5))]
     m = junta_corpos(L); np.savez_compressed(r[0], **m); print('%d points, %d triangles; %.1f s the sculpture, %.1f s in all' % (len(m['v']), len(m['f']), t1, time.time() - t))
