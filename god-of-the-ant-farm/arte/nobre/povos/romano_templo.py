@@ -62,8 +62,6 @@ def friso(ppm, h=.62):
         vaso(F, ('jarro', 'patera', 'ramos', 'arca')[i], (x0 + x1) / 2, y0 - .012, .40)
     q = F.mascara(lambda c, p: [c.drawPath(mo.fita(mo.curva([(i * u + s * .03, y0 + .02), (i * u + s * .085, y0 - .10), (i * u + s * .055, y0 - .21), (i * u + s * .105, y0 - .33)], 14), [.016, .026, .020, .034], (0, 0)), p) for i in range(5) for s in (-1, 1)]); F.poe(q, .022, 'cordao', .008, 'max'); F.pinta(q, RUBRO, .85, .6, 0)
     for i in range(4): (candelabro(F, i * u, .040, .53) if i % 2 == 0 else bucranio(F, i * u, h - .135, .375, .016))
-    if True:  # (the one that stands on the seam, said again at the far end)
-        n = int(.20 * F.px); 
     F.z *= 1.35; F.pinta(F.fundos(.012) * F.faixa(.032, h - .032), '#142a22', .55); return fim(F, .30)
 
 
