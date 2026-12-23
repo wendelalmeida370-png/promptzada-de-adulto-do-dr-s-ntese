@@ -55,7 +55,7 @@
   // tile at the middle, and how near, 1 the whole sheet
   // over the whole screen: the sheet painted here, on a canvas of its own; once it is still, what is in sight is painted again as fine as the screen (the lupa)
   function naTela() {
-    const D = () => R0.fundo; let folhas = [], lupa = null, tq = 0, gen = null; const q = { tipo: 'tela' };
+    const D = () => R0.fundo; let folhas = [], lupa = null, meia = null, tq = 0, gen = null; /* (meia: the fine window half painted) */ const q = { tipo: 'tela' };
     const area = () => { const W = innerWidth || 1280, H = innerHeight || 720, a = R0.cima.getBoundingClientRect(), b = R0.baixo.getBoundingClientRect(); const t = (a.height > 0 ? a.bottom : 48) + 4, p = (b.height > 0 ? H - b.top : 52) + 4, m = W < 700 ? 5 : 10; return { x: m, y: t, w: Math.max(60, W - 2 * m), h: Math.max(60, H - t - p) }; }; q.area = area;
     const cabe = J => { const a = area(), k = Math.min(a.w / J.w, a.h / J.h); return { k, x: a.x + a.w / 2, y: a.y + a.h / 2 }; };
     q.asp = () => { const a = area(); return clamp(a.w / a.h, 0.42, 2.4); };
@@ -65,12 +65,12 @@
     const solta = f => { if (!f) return; f.c.remove(); f.c.width = f.c.height = 0; };
     // (in steps; the sheet is in the picture from the first of them: one sees it being painted)
     function* pinta(J, L, f) { const MP = Mp(), D0 = Ma.abre(L), R = yield* Ma.risque(D0); if (f.fora) return; f.R = R; f.L = L; const cx = f.c.getContext('2d'), A = MP.arte(cx, R, f.c.width); if (!f.troca) D().appendChild(f.c); while (!A.anda()) { yield; if (f.fora) return; } f.pronta = true; if (f.troca) D().appendChild(f.c); f.c.classList.add('ok'); while (folhas[0] !== f) solta(folhas.shift()); tq = 0; if (lupa && lupa.L !== L) { solta(lupa); lupa = null; } }
-    q.mostra = function (J, L, troca) { const a = area(), k = Math.min(a.w / J.w, a.h / J.h), lado = clamp(Math.round(Math.max(J.w, J.h) * k * dpr() * 1.1 / 64) * 64, 768, 2048), w = J.w >= J.h ? lado : Math.round(lado * J.w / J.h); for (const f of folhas) if (!f.pronta) f.fora = 1; folhas = folhas.filter(f => (f.fora ? (solta(f), false) : true)); if (!troca) { solta(lupa); lupa = null; }
+    q.mostra = function (J, L, troca) { const a = area(), k = Math.min(a.w / J.w, a.h / J.h), lado = clamp(Math.round(Math.max(J.w, J.h) * k * dpr() * 1.1 / 64) * 64, 768, 2048), w = J.w >= J.h ? lado : Math.round(lado * J.w / J.h); for (const f of folhas) if (!f.pronta) f.fora = 1; folhas = folhas.filter(f => (f.fora ? (solta(f), false) : true)); solta(meia); meia = null; if (!troca) { solta(lupa); lupa = null; }
       const f = { J, L, c: quadro2d(w, Math.round(w * J.h / J.w), 'mp-folha' + (troca ? '' : ' nova')), troca }; folhas.push(f); gen = pinta(J, L, f); };
     // (the part in sight, painted over again at the points of the screen: the same drawings, the same steps, only what is there)
-    function* fina(de) { const MP = Mp(), J = de.J, e = q.e(M.V.z), d = dpr(), [hx, hy] = q.vista(); const m = 1.12, x0 = Math.max(J.x0, M.V.x - hx * m), y0 = Math.max(J.y0, M.V.y - hy * m), x1 = Math.min(J.x0 + J.w, M.V.x + hx * m), y1 = Math.min(J.y0 + J.h, M.V.y + hy * m); const pt = Math.min(e * d, 2600 / Math.max(x1 - x0, y1 - y0)); const c = quadro2d(Math.max(2, Math.round((x1 - x0) * pt)), Math.max(2, Math.round((y1 - y0) * pt)), 'mp-folha lupa'); const f = { c, x0, y0, w: x1 - x0, h: y1 - y0, L: de.L, z: M.V.z }; const dentro = o => { if (o.pts) return o.pts.some(p => p[0] > x0 - 8 && p[0] < x1 + 8 && p[1] > y0 - 8 && p[1] < y1 + 8); const w = o.w || 0, h = o.h || 0; return o.x + w > x0 - 4 && o.x < x1 + 4 && o.y + h > y0 - 3 && o.y < y1 + 8; };
+    function* fina(de) { const MP = Mp(), J = de.J, e = q.e(M.V.z), d = dpr(), [hx, hy] = q.vista(); const m = 1.12, x0 = Math.max(J.x0, M.V.x - hx * m), y0 = Math.max(J.y0, M.V.y - hy * m), x1 = Math.min(J.x0 + J.w, M.V.x + hx * m), y1 = Math.min(J.y0 + J.h, M.V.y + hy * m); const pt = Math.min(e * d, 2600 / Math.max(x1 - x0, y1 - y0)); const c = quadro2d(Math.max(2, Math.round((x1 - x0) * pt)), Math.max(2, Math.round((y1 - y0) * pt)), 'mp-folha lupa'); const f = { c, x0, y0, w: x1 - x0, h: y1 - y0, L: de.L, z: M.V.z }; solta(meia); meia = f; const dentro = o => { if (o.pts) return o.pts.some(p => p[0] > x0 - 8 && p[0] < x1 + 8 && p[1] > y0 - 8 && p[1] < y1 + 8); const w = o.w || 0, h = o.h || 0; return o.x + w > x0 - 4 && o.x < x1 + 4 && o.y + h > y0 - 3 && o.y < y1 + 8; };
       const C = {}; for (const k in de.L.camadas) C[k] = de.L.camadas[k].filter(dentro); const R = Object.assign({}, de.R, { D: Object.assign({}, de.R.D, { L: Object.assign({}, de.L, { camadas: C }) }), montes: de.R.montes.filter(o => dentro({ x: J.x0 + o.x * J.w - 6, y: J.y0 + o.y * J.w - 6, w: 12, h: 12 })), arvores: de.R.arvores.filter(o => dentro({ x: J.x0 + o.x * J.w, y: J.y0 + o.y * J.w })) });
-      const cx = c.getContext('2d'); cx.translate(-(x0 - J.x0) * pt, -(y0 - J.y0) * pt); const A = MP.arte(cx, R, J.w * pt); while (!A.anda()) yield; solta(lupa); lupa = f; D().appendChild(c); c.classList.add('ok'); }
+      const cx = c.getContext('2d'); cx.translate(-(x0 - J.x0) * pt, -(y0 - J.y0) * pt); const A = MP.arte(cx, R, J.w * pt); while (!A.anda()) yield; solta(lupa); lupa = f; meia = null; D().appendChild(c); c.classList.add('ok'); }
     const poe = (c, x0, y0, w, z) => { const [X, Y] = q.tela(x0, y0); c.style.transform = `translate(${X.toFixed(2)}px,${Y.toFixed(2)}px) scale(${(w * q.e(M.V.z) / c.width).toFixed(5)})`; if (z !== undefined) c.style.zIndex = z; };
     q.quadro = function (rdt, parada) {
       const a = folhas[folhas.length - 1]; for (const f of folhas) if (f.J === M.J || f.J.set === M.J.set) poe(f.c, f.J.x0, f.J.y0, f.J.w); if (lupa) { poe(lupa.c, lupa.x0, lupa.y0, lupa.w); lupa.c.style.opacity = M.cresce && M.cresce.tela ? 0 : 1; } if (M.cresce && M.cresce.tela) poe(M.cresce.tela, M.J.x0, M.J.y0, M.J.w);
@@ -79,7 +79,7 @@
     };
     q.pintando = () => !!gen || !folhas.length || !folhas[folhas.length - 1].pronta; q.folha = () => folhas[folhas.length - 1] || null; q.lupa = () => lupa; q.refaz = () => { if (M.L) q.mostra(M.J, M.L, true); };
     q.cresce = c => { if (c) { c.className = 'mp-folha ok cresce'; if (!c.parentNode) D().appendChild(c); } }; q.apaga = c => { if (c) { c.remove(); c.width = c.height = 0; } };
-    q.larga = () => { gen = null; for (const f of folhas) { f.fora = 1; solta(f); } folhas = []; solta(lupa); lupa = null; }; return q;
+    q.larga = () => { gen = null; for (const f of folhas) { f.fora = 1; solta(f); } folhas = []; solta(lupa); solta(meia); lupa = meia = null; }; return q;
   }
   // on the council's table: the sheet is js/mapa3d.js's, the eye is ours from when it gets there (the way to it and back is js/passeio.js's)
   function naMesa(b) {
@@ -89,7 +89,7 @@
     // (the eye has come: from where it stands — the last place of its way — the view is taken)
     q.chega = function (Q) { const E = Q.E[Q.E.length - 1], A = Q.A[Q.A.length - 1], de = e => [(e[0] - F.c[0]) * F.ex[0] + (e[2] - F.c[2]) * F.ex[2], e[1] - F.c[1], (e[0] - F.c[0]) * F.ez[0] + (e[2] - F.c[2]) * F.ez[2]], e = de(E), a = de(A); P = { h: e[1], k: (e[2] - a[2]) / e[1], f: Q.F[Q.F.length - 1][0] }; const c = casa(a[0], a[2]); M.V = { x: c[0], y: c[1], z: 1 }; M.A = { x: c[0], y: c[1], z: 1 }; M.casa0 = [c[0], c[1]]; };
     q.pose = function (c) { cam = c; F = Mp().folha(b) || F; const h = P.h / M.V.z, [a, z] = lado(M.V.x, M.V.y); const e = pt(a, h, z + h * P.k), o = pt(a, 0, z); c.position.set(e[0], e[1], e[2]); c.fov = P.f; c.near = 0.05; c.far = 1600; c.updateProjectionMatrix(); c.lookAt(o[0], o[1], o[2]); c.updateMatrixWorld(true); };
-    q.e = z => (P ? H() * z / (2 * P.h * Math.hypot(1, P.k) * Math.tan(P.f * Math.PI / 360)) * F.w / J().w : 5); q.zmax = () => (P ? clamp(3.2 * Mp().LARGO[clamp(G.Nobre3D ? G.Nobre3D.nivel() || 1 : 1, 1, 3)] / J().w / q.e(1), 1.5, P.h / 0.2) : 1);
+    q.e = z => (P ? H() * z / (2 * P.h * Math.hypot(1, P.k) * Math.tan(P.f * Math.PI / 360)) * F.w / J().w : 5); q.zmax = () => (P ? clamp(3.2 * Mp().LARGO[clamp(G.Nobre3D ? G.Nobre3D.nivel() || 1 : 1, 1, 3)] / J().w / q.e(1), 1.5, P.h / 0.27) : 1);
     q.vista = () => { const e = q.e(M.V.z); return [W() / 2 / e, H() / 2 / e]; };
     q.tela = function (x, y) { if (!cam || !P) return null; v3 = v3 || cam.position.clone(); const [a, c] = lado(x, y), p = pt(a, 0.004, c); v3.set(p[0], p[1], p[2]).project(cam); if (v3.z > 1) return null; return [(v3.x + 1) / 2 * W(), (1 - v3.y) / 2 * H()]; };
     q.mundo = function (px, py) { if (!cam || !P) return null; v3 = v3 || cam.position.clone(); v3.set(px / W() * 2 - 1, 1 - py / H() * 2, 0.5).unproject(cam).sub(cam.position); if (v3.y > -1e-6) return null; const t = (F.c[1] + 0.004 - cam.position.y) / v3.y, X = cam.position.x + v3.x * t - F.c[0], Z = cam.position.z + v3.z * t - F.c[2]; return casa(X * F.ex[0] + Z * F.ex[2], X * F.ez[0] + Z * F.ez[2]); };
@@ -103,10 +103,10 @@
   // long way over the sheet (the tour's first sight). False where there is nothing to show
   U.abre = function (o) {
     if (!G.S || !o) return false; if (M) larga(); const b = o.b ? (o.b.id ? o.b : G.S.buildings.get(o.b)) : null; const f = b ? G.Fac.ofSet(b.set) : o.fid ? G.Fac.get(o.fid) : o.set ? G.Fac.ofSet(o.set.id || o.set) : null; if (!f || !Ma.reino(f.id, 1.4)) return false; const set = o.set ? o.set.id || o.set : 0; if (set && !Ma.temPlanta(f.id, set)) return false;
-    const mesa = !!(b && inc() && !o.tela && Mp().folha(b)); monta(); const dentro = inc();
+    const mesa = !!(b && inc() && !o.tela && Mp().folha(b)); monta(); const dentro = inc(); if (dentro) G.IncUI.closeAll(); // (the other sheets first: it is this one's closer too)
     M = { fid: f.id, set: 0, b, inc: dentro, sup: null, J: null, L: null, V: { x: 0, y: 0, z: 1 }, A: { x: 0, y: 0, z: 1 }, liga: { bairros: true, rotas: false, tropas: true }, fer: 'olhar', sel: null, nomes: [], vistos: new Map(), sujo: 1, t: 0, tSig: 0, tTropa: 9, gen: null, de: set || 0, livre: !mesa, dedos: new Map(), cresce: null, sig: '' };
     M.sup = mesa ? naMesa(b) : naTela(); R0.raiz.className = 'mp-raiz ' + (mesa ? 'mesa' : 'tela') + (dentro ? ' inc' : ''); poe(true);
-    if (dentro) { G.IncUI.closeAll(); G.Modes.setPanel('mapa'); G.Input3D.free(); G.Modes.toma = acao; const r = G.IncUI.root && G.IncUI.root(); if (r && r.classList) r.classList.add('mp-on'); } else window.addEventListener('keydown', tecla, true);
+    if (dentro) { G.Modes.setPanel('mapa'); G.Input3D.free(); G.Modes.toma = acao; const r = G.IncUI.root && G.IncUI.root(); if (r && r.classList) r.classList.add('mp-on'); } else window.addEventListener('keydown', tecla, true);
     if (mesa && !G.Passeio.sobe(b, !o.longo)) { larga(); return false; }
     if (!leva(set)) { larga(); return false; } barras(); if (!dentro) laco(); return true;
   };
@@ -186,15 +186,17 @@
   // the names that fit, the ones that matter first, none over another nor under the screen's own: a list of { q, r: [x0, y0, x1, y1] }
   function arruma(cx) {
     const e = M.sup.e(M.V.z), W = innerWidth || 1280, H = innerHeight || 720, B = [], out = [], ja = new Map(); const poeCaixa = el => { if (!el || el.classList.contains('hidden')) return; const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0) B.push([r.left - 2, r.top - 2, r.right + 2, r.bottom + 2]); }; for (const el of [R0.cima, R0.baixo, R0.ficha, R0.lado, R0.dia]) poeCaixa(el);
+    const J = M.J, mo = J.w * Ma.MOLDURA, q0 = M.sup.tela(J.x0 + mo, J.y0 + mo), q1 = M.sup.tela(J.x0 + J.w - mo, J.y0 + J.h - mo), q2 = M.sup.tela(J.x0 + mo, J.y0 + J.h - mo), q3 = M.sup.tela(J.x0 + J.w - mo, J.y0 + mo); // (the frame is the paper's: no name on it)
+    const fm = [q0, q1, q2, q3].some(p => !p) ? [4, 4, W - 4, H - 4] : [Math.max(4, Math.min(q0[0], q2[0])), Math.max(4, Math.max(q0[1], q3[1])), Math.min(W - 4, Math.max(q1[0], q3[0])), Math.min(H - 4, Math.min(q1[1], q2[1]))];
     const L = []; const eu = M.eu; if (eu) { const p = M.sup.tela(eu[0], eu[1]); if (p) { B.push([p[0] - 9, p[1] - 27, p[0] + 9, p[1] + 3]); L.push({ id: 'eu', t: 'Você', x: eu[0], y: eu[1], est: 'eu', pri: 300, de: 0, alto: 27, pt: 1 }); } }
     if (M.liga.tropas && M.tropas) for (const f of M.tropas) { const p = M.sup.tela(f.x, f.y); if (p) B.push([p[0] - 6, p[1] - 28, p[0] + 22, p[1] + 4]); L.push({ id: 't' + f.id, t: f.n ? `${f.nome} · ${f.n}` : f.nome, x: f.x, y: f.y, est: 'lugar', pri: 120, de: 0, pt: 1 }); }
     const cand = L.concat(M.nomes.filter(q => (e >= q.de || (M.sel && M.sel === q.f)) && !(q.cam && M.liga[q.cam] === false))); if (M.sel) cand.sort((a, b) => (b.f === M.sel) - (a.f === M.sel) || 0); let n = 0; const max = W < 700 ? 26 : 60;
     // (the ones already there keep their place against others as good: names do not dance as the sheet goes by)
     const D = cand.map((q, i) => [q, i, q.pri + (M.vistos.has(q.id) ? 6 : 0) + (M.sel && q.f === M.sel ? 1000 : 0)]).sort((a, b) => b[2] - a[2] || a[1] - b[1]);
     for (const [q] of D) { if (n >= max) break; const p = M.sup.tela(q.x, q.y); if (!p || p[0] < -40 || p[0] > W + 40 || p[1] < 0 || p[1] > H + 30) continue; const w = mede(cx, q) + 8, h = q.est === 'cidade' ? 22 : 17, lote = (q.h || 0) * e, r = q.est === 'cidade' ? clamp((q.meu ? (q.r || 5) * 0.62 : 2.6) * e, 9, 90) : 0; let c;
-      if (q.est === 'bairro') c = [[p[0], p[1]], [p[0], p[1] + 20], [p[0], p[1] - 20]]; else if (q.est === 'cidade') c = [[p[0], p[1] + r + 9], [p[0], p[1] - r - 16], [p[0] + r + w / 2, p[1]], [p[0] - r - w / 2, p[1]]]; else if (q.pt) c = [[p[0], p[1] + 13], [p[0] + w / 2 + 14, p[1] - 12], [p[0] - w / 2 - 12, p[1] - 12]]; else c = [[p[0], p[1] + 9], [p[0], p[1] - lote * 1.28 - 9], [p[0] + (q.f.w || 1) * e / 2 + w / 2 + 2, p[1] - lote * 0.5], [p[0] - (q.f.w || 1) * e / 2 - w / 2 - 2, p[1] - lote * 0.5]];
+      if (q.est === 'bairro') c = [[p[0], p[1]], [p[0], p[1] + 20], [p[0], p[1] - 20]]; else if (q.est === 'cidade') c = [[p[0], p[1] + r + 9], [p[0], p[1] - r - 16], [p[0] + r + w / 2, p[1]], [p[0] - r - w / 2, p[1]]]; else if (q.pt) c = [[p[0], p[1] + 13], [p[0] + w / 2 + 14, p[1] - 12], [p[0] - w / 2 - 12, p[1] - 12]]; else c = [[p[0], p[1] + (q.f === M.sel ? 15 : 9)], [p[0], p[1] - lote * 1.28 - 9], [p[0] + (q.f.w || 1) * e / 2 + w / 2 + 2, p[1] - lote * 0.5], [p[0] - (q.f.w || 1) * e / 2 - w / 2 - 2, p[1] - lote * 0.5]];
       const v = M.vistos.get(q.id); if (v && v.onde && v.onde < c.length) { const k = v.onde, a = c[k]; c.splice(k, 1); c.unshift(a); a.k = k; } const g = ja.get(q.t); if (g && g.some(o => Math.hypot(o[0] - p[0], o[1] - p[1]) < 190)) continue;
-      for (let i = 0; i < c.length; i++) { const [x, y] = c[i], b = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]; if (b[0] < 4 || b[2] > W - 4 || b[1] < 4 || b[3] > H - 4 || B.some(o => cruza(o, b))) continue; B.push(b); out.push({ q, r: b, x, y, onde: c[i].k !== undefined ? c[i].k : v && v.onde ? (i <= v.onde ? i - 1 : i) : i }); if (g) g.push(p); else ja.set(q.t, [p]); n++; break; } }
+      for (let i = 0; i < c.length; i++) { const [x, y] = c[i], b = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]; if (b[0] < fm[0] || b[2] > fm[2] || b[1] < fm[1] || b[3] > fm[3] || B.some(o => cruza(o, b))) continue; B.push(b); out.push({ q, r: b, x, y, onde: c[i].k !== undefined ? c[i].k : v && v.onde ? (i <= v.onde ? i - 1 : i) : i }); if (g) g.push(p); else ja.set(q.t, [p]); n++; break; } }
     return out;
   }
   function escreve(cx, o, a) { const q = o.q, bairro = q.est === 'bairro'; cx.font = FONTE(q); cx.textAlign = bairro ? 'left' : 'center'; cx.textBaseline = 'middle'; const t = texto(q); cx.globalAlpha = a * (bairro ? 0.82 : 1); cx.lineJoin = 'round'; cx.strokeStyle = CLARO; cx.lineWidth = q.est === 'cidade' ? 4.6 : 4; cx.fillStyle = q.est === 'eu' ? '#8a1f12' : bairro ? '#5b3a1c' : q.est === 'cidade' && !q.meu ? '#4a3626' : TINTA; if (bairro) { let x = o.r[0] + 4 + ESP / 2; const L = [...t]; const X = L.map(c => { const r = x; x += cx.measureText(c).width + ESP; return r; }); L.forEach((c, i) => cx.strokeText(c, X[i], o.y)); L.forEach((c, i) => cx.fillText(c, X[i], o.y)); } else { cx.strokeText(t, o.x, o.y); cx.fillText(t, o.x, o.y); } cx.globalAlpha = 1; }
@@ -210,7 +212,7 @@
     if (M.mira) { const x = W / 2, y = H / 2; cx.lineWidth = 4; cx.strokeStyle = 'rgba(40,20,6,.7)'; for (const k of [0, 1]) { cx.beginPath(); cx.arc(x, y, 9, 0, 7); cx.moveTo(x - 15, y); cx.lineTo(x - 5, y); cx.moveTo(x + 5, y); cx.lineTo(x + 15, y); cx.moveTo(x, y - 15); cx.lineTo(x, y - 5); cx.moveTo(x, y + 5); cx.lineTo(x, y + 15); cx.stroke(); cx.lineWidth = 1.8; cx.strokeStyle = '#ffe9b4'; } }
   }
   // (the marks of the layers stay on the sheet, inside its border)
-  function recorta(cx) { const J = M.J, m = J.w * 0.04, t = M.sup.tela, P = [t(J.x0 + m, J.y0 + m), t(J.x0 + J.w - m, J.y0 + m), t(J.x0 + J.w - m, J.y0 + J.h - m), t(J.x0 + m, J.y0 + J.h - m)]; if (P.some(p => !p)) return; cx.beginPath(); P.forEach((p, i) => (i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]))); cx.closePath(); cx.clip(); }
+  function recorta(cx) { const J = M.J, m = J.w * Ma.MOLDURA, t = M.sup.tela, P = [t(J.x0 + m, J.y0 + m), t(J.x0 + J.w - m, J.y0 + m), t(J.x0 + J.w - m, J.y0 + J.h - m), t(J.x0 + m, J.y0 + J.h - m)]; if (P.some(p => !p)) return; cx.beginPath(); P.forEach((p, i) => (i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]))); cx.closePath(); cx.clip(); }
   U.postos = () => (M && M.postos ? M.postos.map(o => ({ id: o.q.id, t: o.q.t, est: o.q.est, r: o.r })) : []);
 
   // ------------------------------ the town that grows ------------------------------
@@ -220,12 +222,12 @@
   U.DURA = 8;
   function cresce() {
     if (!M || !M.set || !M.L || M.cresce || !M.livre) return; const C = M.L.camadas, P = (C.predios || []).concat(C.campos || [], C.muros || [], C.aquedutos || [], C.pontes || [], C.ruas || []); const B = P.map(f => f.nasceu).filter(d => d !== undefined).sort((a, b) => a - b); if (!B.length) return; const d1 = Math.max(M.L.dia, B[B.length - 1]), d0 = Math.min(B[0], d1);
-    M.sel = null; ficha(); M.A.z = 1; prende(M.A); M.cresce = { t: 0, d0, d1, B, dia: d0, tela: null, atras: null, gen: null, T0: null, T1: null, n: 0 }; M.cresce.gen = fazCresce(M.cresce); barras(); M.sujo = 1;
+    M.sel = null; ficha(); M.A.z = 1; prende(M.A); M.cresce = { t: 0, d0, d1, B, dia: d0, tela: null, atras: null, gen: null, telas: [], n: 0 }; M.cresce.gen = fazCresce(M.cresce); barras(); M.sujo = 1;
   }
   U.cresce = cresce;
   const diaEm = (g, p) => (p >= 1 ? g.d1 : 0.5 * (g.d0 + (g.d1 - g.d0) * p) + 0.5 * g.B[Math.min(g.B.length - 1, Math.floor(p * g.B.length))]);
   function* fazCresce(g) {
-    const MP = Mp(), L = M.L, J = M.J, C = L.camadas, D = Ma.abre(L); const Rz = yield* Ma.risque(D); const w = M.sup.tipo === 'mesa' ? 1024 : Math.min(1536, (M.sup.folha() || { c: { width: 1024 } }).c.width), h = Math.round(w * J.h / J.w); const nova = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    const MP = Mp(), L = M.L, J = M.J, C = L.camadas, D = Ma.abre(L); const Rz = yield* Ma.risque(D); const w = M.sup.tipo === 'mesa' ? 1024 : Math.min(1536, (M.sup.folha() || { c: { width: 1024 } }).c.width), h = Math.round(w * J.h / J.w); const nova = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; g.telas.push(c); return c; };
     const vazias = k => { const o = {}; for (const id in C) o[id] = k.includes(id) ? C[id] : []; return o; }; const faz = function* (ids) { const c = nova(), R = Object.assign({}, Rz, { D: Object.assign({}, D, { L: Object.assign({}, L, { camadas: vazias(ids) }) }) }); const A = MP.arte(c.getContext('2d'), R, w); while (!A.anda()) yield; return c; };
     g.T0 = yield* faz(['cidades', 'arvores']); g.T1 = yield* faz(['cidades', 'arvores', 'ruas']); const e = w / J.w, X = x => (x - J.x0) * e, Y = y => (y - J.y0) * e, pena = (MP.PENA || 0.62) * w / 1024, LINHA = { muro: 1, portao: 1, aqueduto: 1, ponte: 1 };
     const no = (cx, f) => { if (LINHA[f.k]) MP.desenha(cx, f, X(f.x + f.w / 2), Y(f.y + f.h - (f.lado === 'h' && f.k !== 'ponte' ? 0.2 : 0)), e, D.povo, pena); else MP.desenha(cx, f, X(f.x + f.w / 2), Y(f.y + f.h), f.w * e, D.povo, pena); }; const lote = (C.predios || []).concat(C.campos || []), chao = lote.filter(f => MP.CHAO && MP.CHAO[f.k] && f.est !== 'obra'), pe = f => (f.lado === 'v' ? f.y + 0.3 : f.y + f.h); const T = chao.concat(C.pontes || [], lote.filter(f => !chao.includes(f)).concat(C.muros || [], C.aquedutos || []).map((f, i) => [f, pe(f), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(q => q[0]));
@@ -235,7 +237,7 @@
       const velha = g.tela; g.tela = c; g.atras = velha; g.dia = Math.round(d); g.n++; M.sup.cresce(c, true); if (velha && M.sup.tipo === 'tela' && velha.parentNode) velha.remove(); if (p >= 1) return; do yield 'pausa'; while (g.t / U.DURA < 1 && diaEm(g, clamp(g.t / U.DURA, 0, 1)) === d); }
   }
   function anda(rdt) { const g = M.cresce; if (!g) return; if (g.anda) g.t += rdt; if (g.gen) { const t0 = agora(); let r; do r = g.gen.next(); while (!r.done && r.value !== 'pausa' && agora() - t0 < U.MS); if (r.done) { g.gen = null; g.fim = 1.6; } } else if ((g.fim -= rdt) <= 0) { para(); return; } const t = g.anda ? `Dia ${g.dia}` : 'Dia ' + g.d0; if (R0.dia.dataset.t !== t) { R0.dia.dataset.t = t; R0.dia.innerHTML = `<b>${t}</b>`; } R0.dia.style.setProperty('--p', clamp(g.t / U.DURA, 0, 1)); }
-  function para() { const g = M && M.cresce; if (!g) return; M.cresce = null; g.gen = null; M.sup.apaga(g.tela); for (const c of [g.atras, g.T0, g.T1]) if (c) c.width = c.height = 0; barras(); M.sujo = 1; }
+  function para() { const g = M && M.cresce; if (!g) return; M.cresce = null; g.gen = null; M.sup.apaga(g.tela); for (const c of g.telas) c.width = c.height = 0; barras(); M.sujo = 1; }
   U.para = para;
 
   // ------------------------------ each frame ------------------------------
@@ -282,7 +284,7 @@
   // ------------------------------ in the game ------------------------------
   // (called once, when the body's own files are there — the last of them, js/passeio.js: this one is read before the keys and the hands are)
   U.liga = function () {
-    G.worldHooks.push(() => { larga(); medidas.clear(); }); G.IncUI.frames.push(rdt => { if (M && M.inc) U.quadro(rdt); }); G.IncUI.closers.push(() => { if (M && M.inc) U.fecha(); });
+    G.worldHooks.push(() => { larga(); medidas.clear(); }); G.IncUI.frames.push(rdt => { if (M && M.inc) U.quadro(rdt); }); G.IncUI.closers.push(() => { if (M && M.inc) U.fecha(); if (!inc()) G.Passeio.desce(); });
     const In = G.Input3D; In.def('mapaPerto', 'No mapa: chegar mais perto', ['+', '=']); In.def('mapaLonge', 'No mapa: olhar de mais longe', ['-', '_']);
     // «Olhar o mapa»: at the council's table, by the hand's reach from any side of it
     const T = G.Space.TILE, mesa = (b, lv) => { const p = b && G.Space.planNow(b); return p ? p.items.filter(i => i.kind === 'mesa-conselho' && (i.lv | 0) === (lv | 0)) : []; };

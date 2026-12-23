@@ -142,7 +142,7 @@
     return true;
   };
   function up(v, text) {
-    G.Input3D.unlock(); G.Input3D.clear(); menuOpen = false; panel = null; G.IncUI.closeAll();
+    G.Input3D.unlock(); G.Input3D.clear(); menuOpen = false; panel = null; G.IncUI.closeAll(); if (G.Passeio) G.Passeio.desce(); // (an eye over the council's table goes with the body)
     const cam3 = G.Realm.camera(); fromPose = G.Cam3D.pose() || { pos: [cam3.position.x, cam3.position.y, cam3.position.z], at: [cam3.position.x + 1, cam3.position.y, cam3.position.z], fov: cam3.fov };
     G.Avatar.detach();
     // the god's canvas waits where the eye will arrive: on the person, at a near zoom
@@ -161,7 +161,7 @@
   // the beast over the body, the place —; the words say what killed it; then the flight up
   const FALL = [0.28, 1.05], DIE_T = 5.4; // (the knees give, then down; how long the eye stays over it)
   function die(rec, cause, a) {
-    G.Input3D.unlock(); G.Input3D.clear(); menuOpen = false; panel = null; G.IncUI.closeAll(); G.IncUI.show(false);
+    G.Input3D.unlock(); G.Input3D.clear(); menuOpen = false; panel = null; G.IncUI.closeAll(); if (G.Passeio) G.Passeio.desce(); G.IncUI.show(false);
     const p = G.Avatar.pos(); const st = G.Avatar.state(); const L = G.Space.TILE;
     const end = a && a.end; const hit = end && end.hit && G.S.clock - end.hit.t < 3 ? end.hit : null;
     const beast = (end && end.beast) || (hit && hit.kind) || rec.lastBeast || null;

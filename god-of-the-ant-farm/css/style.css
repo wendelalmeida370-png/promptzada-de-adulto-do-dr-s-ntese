@@ -1107,7 +1107,7 @@ body.skipping #dev-badge, body.skipping #dev-overlay { display: none; }
 /* ================= Modo Encarnado (js/incui.js, js/modes.js) ================= */
 /* the god's interface fades as the eye goes down; the body's appears — quieter than the god's: small type, dark glass that
    still reads over snow and a white sky, gold only where the eye should go, and nothing that slides about as it shows */
-body.inc-ui > *:not(#game):not(#game3d):not(#inc-root):not(#dev):not(#dev-badge):not(script) { opacity: 0 !important; pointer-events: none !important; transition: opacity .7s ease; }
+body.inc-ui > *:not(#game):not(#game3d):not(#inc-root):not(#mapa):not(#dev):not(#dev-badge):not(script) { opacity: 0 !important; pointer-events: none !important; transition: opacity .7s ease; }
 body.inc-on > #game { visibility: hidden; }
 canvas#game3d { touch-action: none; transition: none; }
 #inc-root {
@@ -2540,10 +2540,9 @@ canvas#game3d { touch-action: none; transition: none; }
 #mapa .mp-b { pointer-events: auto; flex: none; min-width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 13px 0 9px; border-radius: 12px; background: var(--mp-vidro); border: 1px solid var(--mp-beira); font-size: 13.5px; font-weight: 800; }
 #mapa .mp-b.so { width: 44px; padding: 0; } #mapa .mp-b.vazio { visibility: hidden; }
 #mapa .mp-b:hover, #mapa .mp-c:hover { background: rgba(48, 36, 26, .94); }
-#mapa .mp-tit { min-width: 0; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; overflow: hidden; padding: 4px 14px; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+#mapa .mp-tit { min-width: 0; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; overflow: hidden; padding: 7px 16px; border-radius: 12px; background: var(--mp-vidro); border: 1px solid var(--mp-beira); }
 #mapa .mp-tit b { font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 19px; letter-spacing: .04em; color: var(--mp-ouro); overflow: hidden; text-overflow: ellipsis; }
 #mapa .mp-tit small { font-size: 12.5px; font-weight: 700; color: var(--mp-mudo); flex: none; }
-#mapa.mesa .mp-tit { background: var(--mp-vidro); border: 1px solid var(--mp-beira); border-radius: 12px; padding: 7px 16px; }
 #mapa .mp-baixo { position: absolute; left: 0; right: 0; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 calc(8px + env(safe-area-inset-right, 0px)) 0 calc(8px + env(safe-area-inset-left, 0px)); pointer-events: none; }
 #mapa .mp-c { pointer-events: auto; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 15px; border-radius: 12px; background: var(--mp-vidro); border: 1px solid var(--mp-beira); font-size: 13.5px; font-weight: 800; color: var(--mp-mudo); white-space: nowrap; }
 #mapa .mp-c.on { color: #fff3d6; border-color: rgba(245, 200, 107, .62); background: rgba(74, 52, 26, .92); }
@@ -2564,7 +2563,7 @@ canvas#game3d { touch-action: none; transition: none; }
 #inc-root.mp-on #inc-hud, #inc-root.mp-on #inc-label, #inc-root.mp-on #inc-banner { visibility: hidden; }
 .insp-mapa { margin-top: 8px; } .insp-mapa svg, .rm-mapa svg { width: 15px; height: 15px; vertical-align: -3px; margin-right: 5px; }
 @media (max-width: 760px) {
-  #mapa .mp-tit { flex-direction: column; align-items: center; gap: 0; padding: 0 4px; flex: 1; } #mapa .mp-tit b { font-size: 16px; max-width: 100%; } #mapa .mp-tit small { font-size: 11.5px; } #mapa.mesa .mp-tit { padding: 3px 10px; flex: 0 1 auto; }
+  #mapa .mp-tit { flex-direction: column; align-items: center; gap: 0; padding: 3px 12px; line-height: 1.2; } #mapa .mp-tit b { font-size: 16px; max-width: 100%; } #mapa .mp-tit small { font-size: 11.5px; }
   #mapa kbd { display: none; } #mapa .mp-baixo { gap: 6px; } #mapa .mp-c { padding: 0 11px; font-size: 13px; } #mapa .mp-lado { right: calc(12px + env(safe-area-inset-right, 0px)); }
   #mapa .mp-ficha { left: 8px; right: 8px; width: auto; bottom: calc(58px + env(safe-area-inset-bottom, 0px)); } #mapa.com-ficha .mp-lado { display: none; }
 }

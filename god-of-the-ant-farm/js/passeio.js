@@ -242,6 +242,7 @@
     const v = G.Possess.body(), b = v && G.S.buildings.get(v.inside); if (!Pa.on || filme || !G.Modes.inc() || !b || b.id !== Pa.b || !Pa.temMapa(b)) return false; return G.MapaUI.abre({ b, longo: 1 });
   };
   Pa.sobe = function (b, direto) { if (filme && filme.um) { if (!filme.mapa) tela(false); filme = null; } if (filme || !G.Modes.inc() || !folha(b)) return false; filme = { um: 1, mapa: 1, b: b.id, planos: [{ s: 13, mapa: b.id, fica: 1, direto }], i: 0, t: 0, volta: -1, de: null }; G.Modes.olho = olho; return true; };
+  Pa.desce = () => { if (filme && filme.mapa) solta(); }; // (at once: the body is left)
   // (a touch on the way there: straight to the end of it, in little more than half a second)
   Pa.apressa = function () { const fi = filme, q = fi && fi.planos && fi.planos[fi.i]; if (!q || !q.mapa || !q.E || fi.t >= q.s || fi.pula) return; const c = G.Realm.camera && G.Realm.camera(); if (!c) { fi.t = q.s; return; } fi.pula = { p: c.position.clone(), q: c.quaternion.clone(), f: c.fov, t: 0 }; };
   const VOLTA = 1.15; // (s: the way back behind the shoulders)
