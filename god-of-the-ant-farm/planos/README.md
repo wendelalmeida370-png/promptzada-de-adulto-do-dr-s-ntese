@@ -49,6 +49,12 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 - [`mapa.md`](mapa.md) — o mapa de verdade: o pedido do dono de 23/12/2026 (o mapa do conselho mostra a cidade como ela é, casa por casa, e
   se olha em qualquer partida), o que cada ofício vai fazer com ele depois — a guerra, as rotas, a emboscada, o cartógrafo — e a
   arquitetura que já fica pronta para isso.
+- [`interiores-3-onda-b.md`](interiores-3-onda-b.md) — a onda B dos interiores: as casas do povo («uma olhada da porta, e você sabe quem mora
+  ali»: o fundo diz o povo, o alto diz o ofício, o chão diz a hora, a família assina a casa), com os desenhos em `onda-b/`, as oito
+  frentes e os números delas. Abre depois de a planta dos palácios (a onda A) entrar.
+- [`../tabuletas/CONTRATO.md`](../tabuletas/CONTRATO.md) — as Tabuletas como um jogo à parte (pedido do dono de 23/12/2026, para ele se
+  divertir enquanto o jogo é feito): as cartas novas, a chama, os milagres, os destinos do mito; as ideias que derem certo voltam para o
+  [`tabuletas.md`](tabuletas.md).
 - [`npcs-brainstorm.md`](npcs-brainstorm.md) — o brainstorm dos NPCs: a matriz de impacto e dificuldade, as falas
   contextuais, as animações e o teto delas, as missões geradas e os truques para chegarem perto das melhores.
 - [`patch23-as-vidas.md`](patch23-as-vidas.md) — o plano do Patch 23, com as ondas, as frentes, os números e as provas.

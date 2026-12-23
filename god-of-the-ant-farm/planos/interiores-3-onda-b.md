@@ -2,7 +2,8 @@
 
 *Do arquiteto, 23/12/2026, depois da leitura do diretor de arte e do engenheiro. As portas das fundações (o kit, os postos, a decoração
 por uso, os pacotes, a barra do lugar, a demora, o assento, as fibras) entram pelos nomes do [contrato delas](interiores-3-contrato.md).
-Os números das regras, das decisões, dos defeitos e dos limites de prova estão escritos «R+0, D+0, L+0, T+0»: o supervisor dá o primeiro.*
+Os números são desta onda: as regras do guard 930 a 1009, as decisões D-1490 a D-1569, os defeitos L-2900 a L-2979, os limites de prova
+T-2720 a T-2799.*
 
 A onda B é a cabana, a casa, o sobrado, a ínsula, o quarteirão e o barraco: **nove de cada dez prédios em que o jogador vai entrar na
 vida** (200 moradias na metrópole pronta, 376 na megalópole [P §1.1]). A casa rica é da onda A; daqui recebe só o retrato da família.
@@ -178,7 +179,7 @@ dois. **A luz:** a mais baixa das seis.
 - Ninguém passa por cima das pedras: dá-se a volta. As tortilhas só estão na chapa com milho no livro; no sofrimento, a chapa está vazia.
 - **A assinatura:** as miniaturas, 0,17 a 0,30 m, uma por pessoa nascida ali, cada uma com a ferramenta do pai ou da mãe: o machadinho,
   a rede, o fuso (o Códice Mendoza, fólio 57 [H §1]). É o achado mais terno da leitura.
-- **Nunca uma cama nem um banco** (hoje a tradição asteca dá `cama` a quem é rico, no `int-familias.js`: erro, L+0). O rico tem esteiras
+- **Nunca uma cama nem um banco** (hoje a tradição asteca dá `cama` a quem é rico, no `int-familias.js`: erro, L-2900). O rico tem esteiras
   mais finas e mais mantas. À porta, meia cortina de tiras com um guizo.
 
 ### 2.6 Nórdico — o fogo entre os dois postes
@@ -340,7 +341,7 @@ hoje um dia é um ano; com o calendário aprovado serão quatro dias (`calendari
 | **estação e fartura** | as partes da comida (`G.Origem.parts('h:' + b.id)`), `G.Atmos.cold` | na viga, o que a casa **tem**: peixe, milho, alho, tâmaras, pimentas; no frio, a manta na janela e a lenha ao pé do fogo; na fome, a viga nua e o pote de boca para baixo | o alto | o fiscal do grão, o cozinheiro |
 | **água** | `h.water` (guardada desde sempre, nunca desenhada) | o jarro cheio, a meio, seco | os jarros | quem vai à fonte |
 | **festa** | `festivals.js` (nunca `b.festa`, que é da taverna) | o ramo à porta, e a casa vazia: estão todos na praça | porta | — |
-| **anos** | o dia da mudança, `b.born`, `G.Atmos.wear` | a fuligem por cima do fogo, o batente gasto, a cal remendada. **Teia só em casa vazia** (hoje: 51 de 360 casas habitadas [D §0]; L+1) | parede, alto | — |
+| **anos** | o dia da mudança, `b.born`, `G.Atmos.wear` | a fuligem por cima do fogo, o batente gasto, a cal remendada. **Teia só em casa vazia** (hoje: 51 de 360 casas habitadas [D §0]; L-2901) | parede, alto | — |
 | **como veio a casa** | `b.nasceu` (campo novo) | erguida pelas próprias mãos: a marca do machado na viga da porta (115 mudanças na mega); mudou ontem ou hoje: as trouxas; alugada: a arca junto da porta, nenhuma assinatura na parede ainda | batente, chão | o credor, o juiz |
 | **o que se gastou** | `h.uso[k] = [n, dia]` (campo novo, na linha do consumo do `economy.js`) | o pote, a manta e o couro, que hoje somem num dia, ficam **em uso**: novo, usado, remendado, no fim | prateleira, rolos | ninguém o pode vender nem furtar |
 | **bicho** | `a.home`, `a.owner` | a tigela e o canto do cão ou do gato | ao pé do fogo | — |
@@ -493,7 +494,7 @@ anos, quantos lá nasceram; `Dc.forma`), e só no empate pelo id: duas casas viz
   cadinho e fole; fila de canecas); a **sombra** de cada ferramenta (uma figura, não um modelo); rolo de esteira ×3; manta dobrada;
   trouxa; tigela de criança; bula; pano sem cor; ramo de oliveira, fita de lã, cipreste, ramo de festa; boneca, bicho de barro, pião,
   barquinho; faixas a secar; o pote e a manta em 4 idades.
-- **O que sai, por não ter causa** (L+2): o pote e a tigela sempre postos da `prateleira-parede`; o jarro da `mesa-terreiro` em caixa; o
+- **O que sai, por não ter causa** (L-2902): o pote e a tigela sempre postos da `prateleira-parede`; o jarro da `mesa-terreiro` em caixa; o
   braseiro de ferro de quem nunca teve ferro e a brasa pintada no fogo apagado (todos no `build3d.js`: são da B4); a mesa posta às três da
   manhã (`dentro3d.js`: da B6); a teia na casa habitada.
 
@@ -607,26 +608,29 @@ versão é uma só: quem juntar por último sobe o número e refaz o catálogo d
 que faltam: a ocre, a cal, o chifre), W (a moeda, para a arca do corpo), a A0 (a planta aos pedaços: já no jogo). A gente nova do patch G não
 é precisa: os gestos entram pela fila de clipes.
 
-**Os números** (dez de cada por frente; o supervisor dá R, D, L e T):
+**Os números** (dez de cada por frente):
 
-| B0 | B1 | B2 | B3 | B4 | B5 | B6 | B7 |
-|---|---|---|---|---|---|---|---|
-| +0 a +9 | +10 a +19 | +20 a +29 | +30 a +39 | +40 a +49 | +50 a +59 | +60 a +69 | +70 a +79 |
+| | B0 | B1 | B2 | B3 | B4 | B5 | B6 | B7 |
+|---|---|---|---|---|---|---|---|---|
+| regras | 930 a 939 | 940 a 949 | 950 a 959 | 960 a 969 | 970 a 979 | 980 a 989 | 990 a 999 | 1000 a 1009 |
+| decisões D- | 1490 a 1499 | 1500 a 1509 | 1510 a 1519 | 1520 a 1529 | 1530 a 1539 | 1540 a 1549 | 1550 a 1559 | 1560 a 1569 |
+| defeitos L- | 2900 a 2909 | 2910 a 2919 | 2920 a 2929 | 2930 a 2939 | 2940 a 2949 | 2950 a 2959 | 2960 a 2969 | 2970 a 2979 |
+| limites T- | 2720 a 2729 | 2730 a 2739 | 2740 a 2749 | 2750 a 2759 | 2760 a 2769 | 2770 a 2779 | 2780 a 2789 | 2790 a 2799 |
 
 **As regras a escrever no guard:**
-- **R+0** a peça `noite` nunca entra como sólida, e só o `In.beds` diz de quem é a esteira. **R+1** a chave da planta não lê hora nem família.
-- **R+10** `b.nasceu`, `b.riscos`, `b.lote` só o `act-casa.js` escreve; `v.moves` só o `K.moved`; `h.uso` só a linha do consumo. **R+11** o
+- **930** a peça `noite` nunca entra como sólida, e só o `In.beds` diz de quem é a esteira. **931** a chave da planta não lê hora nem família.
+- **940** `b.nasceu`, `b.riscos`, `b.lote` só o `act-casa.js` escreve; `v.moves` só o `K.moved`; `h.uso` só a linha do consumo. **941** o
   degrau da casa vem do `In.wealthRule('casa')`, e o `G.Atmos.rich` de uma casa lê esse degrau.
-- **R+20** a receita das casas tira as escolhas do `P.axes` e as zonas do `P.zone` (as 481 e 482 estendidas a `int-casas.js` e
-  `int-andares.js`). **R+21** nenhum fogo sob um jirau. **R+30** todo andar de moradia comum tem uma porta por casa, e a escada comum não passa
+- **950** a receita das casas tira as escolhas do `P.axes` e as zonas do `P.zone` (as 481 e 482 estendidas a `int-casas.js` e
+  `int-andares.js`). **951** nenhum fogo sob um jirau. **960** todo andar de moradia comum tem uma porta por casa, e a escada comum não passa
   por dentro de nenhuma.
-- **R+40** a barra é do povo em todo degrau de bolsa. **R+41** o `C3.soleira` não gira o olho. **R+50** nenhum móvel de casa traz louça, comida
-  ou panela (a 265 estendida). **R+51** as mãos e os riscos só leem a idade e a família, nunca o genoma nem a feição. **R+52** nada de crânio,
+- **970** a barra é do povo em todo degrau de bolsa. **971** o `C3.soleira` não gira o olho. **980** nenhum móvel de casa traz louça, comida
+  ou panela (a 265 estendida). **981** as mãos e os riscos só leem a idade e a família, nunca o genoma nem a feição. **982** nada de crânio,
   osso ou cativo nos arquivos da onda.
-- **R+60** toda coisa do `dentro-casa.js` tem a sua linha no `CAUSA`. **R+61** o prego só mostra o que não está na mão nem na mochila. **R+62**
-  comida na mesa só com `h.ceia === S.day`. **R+63** nenhuma moeda à vista. **R+64** sem `peek`, `valueAt`, `skin`, `hair`, `genoma`. **R+65**
+- **990** toda coisa do `dentro-casa.js` tem a sua linha no `CAUSA`. **991** o prego só mostra o que não está na mão nem na mochila. **992**
+  comida na mesa só com `h.ceia === S.day`. **993** nenhuma moeda à vista. **994** sem `peek`, `valueAt`, `skin`, `hair`, `genoma`. **995**
   um sinal do ofício só com o material do livro.
-- **R+70** a causa `casa` do `G.linger` é só do corpo e só na casa dele. **R+71** a porta que responde não escreve no mundo nem sorteia.
+- **1000** a causa `casa` do `G.linger` é só do corpo e só na casa dele. **1001** a porta que responde não escreve no mundo nem sorteia.
 
 ---
 
