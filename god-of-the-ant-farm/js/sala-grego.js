@@ -7,11 +7,11 @@
 //  stucco between fluted pilasters, the bronze shields of the wars
 //  on the ivory over them, the procession whole round the hall
 //  under the dentils, blue coffers with their gilded roses, a
-//  carpet of pebbles down the nave to the throne, and over it the
-//  aedicule of the two griffins, as high as the wall. The council:
+//  carpet of pebbles down the nave to the throne, and over its crest
+//  the aedicule of the two griffins, up to the procession. The council:
 //  yellow earth, the painted sea, a coffered vault. The audience:
-//  the frieze of the eight emblems. The banquet: the liveliest
-//  wall. The contract and the art direction: planos/vitrine.md.
+//  the frieze of the eight emblems under a loggia. The banquet: the
+//  liveliest wall. The temple: the god's own throne, empty. The contract and the art direction: planos/vitrine.md.
 //  Only seen.
 // ============================================================
 (function (G) {
