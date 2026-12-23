@@ -206,7 +206,8 @@ if (want('l12')) {
     if (vi.has(p.key)) continue; vi.add(p.key); const v = L.bake(p, [], new Set()); if (!v) continue;
     for (const m of p.rooms) { if (m.open) continue; const l = p.levels.find(q => q.lv === m.lv), r = m.r;
       const jan = p.holes.some(h => { const w = p.walls[h.wall]; if (!w || !w.outer || w.lv !== m.lv || h.door >= 0) return false; const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, x = w.a[0] + (w.b[0] - w.a[0]) * h.at / len, z = w.a[1] + (w.b[1] - w.a[1]) * h.at / len;
-        const dx = Math.min(Math.abs(x - r[0]), Math.abs(x - r[2])), dz = Math.min(Math.abs(z - r[1]), Math.abs(z - r[3])); return (dx < w.t && z > r[1] && z < r[3]) || (dz < w.t && x > r[0] && x < r[2]); });
+        const dx = Math.min(Math.abs(x - r[0]), Math.abs(x - r[2])), dz = Math.min(Math.abs(z - r[1]), Math.abs(z - r[3])); if (p.rooms.some(q => q !== m && !q.open && q.lv === m.lv && x > q.r[0] - w.t && x < q.r[2] + w.t && z > q.r[1] - w.t && z < q.r[3] + w.t)) return false; // (between two rooms — the high windows of the Norse temple, over its gallery —: not the street's)
+        return (dx < w.t && z > r[1] && z < r[3]) || (dz < w.t && x > r[0] && x < r[2]); });
       if (!jan) continue; n++; let mx = 0; for (let i = 1; i < 8; i++) for (let k = 1; k < 8; k++) { const s = L.sample(v, r[0] + (r[2] - r[0]) * i / 8, l.y + Math.min(1.5, l.h / 2), r[1] + (r[3] - r[1]) * k / 8); if (s) mx = Math.max(mx, s.ceu); }
       if (mx < 1e-4) preto.push(`${b.type}#${b.id} ${m.fn}`); }
   }
