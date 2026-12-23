@@ -169,9 +169,12 @@
     const p = G.Space.planNow(b); if (!p) return null; const T = TL(), n = b.w * T, f = FRENTE[p.side] || FRENTE.S, y0 = G.Space.plinth(b).y0;
     if (id === 'fora') {
       const at = Pa.ponto(b, 'fora'); if (!at) return null; const cx = b.x * T + n / 2, cz = b.y * T + n / 2; const X = at.x * T, Z = at.y * T, yb = G.Space.footAt ? G.Space.footAt(at.x, at.y) : y0; const u = [-Math.cos(at.yaw), -Math.sin(at.yaw)];
-      const P = (s, y, d) => [cx + f[0] * (n / 2 + d) - f[1] * s, y0 + y, cz + f[1] * (n / 2 + d) + f[0] * s]; const e1 = [X + u[0] * 4.5, (Number.isFinite(yb) ? yb : y0) + 3.1, Z + u[1] * 4.5];
-      for (const [s, y, d] of [[0.55, 0.6, 0.3], [-0.55, 0.6, 0.3], [0.3, 0.75, 0.45], [-0.3, 0.75, 0.45]]) { const e0 = P(n * s, n * y + 2, n * d + 4); if (limpo(e0, e1)) return plano(6.5, e0, e1, P(0, n * 0.3, -n * 0.15), P(0, n * 0.2, 0), 58, 56, { fora: 1 }); }
-      const e0 = [e1[0], e1[1] + 9, e1[2]]; return limpo(e0, e1) ? plano(5.5, e0, e1, P(0, n * 0.3, -n * 0.15), P(0, n * 0.2, 0), 58, 56, { fora: 1 }) : null;
+      const P = (s, y, d) => [cx + f[0] * (n / 2 + d) - f[1] * s, y0 + y, cz + f[1] * (n / 2 + d) + f[0] * s];
+      // (it ends behind the shoulders; in a crowded street, where a wall stands right behind the body, nearer to it, and it begins nearer to the front — L-2620)
+      for (const [r, h] of [[4.5, 3.1], [3.2, 2.9], [2.1, 2.7], [1.3, 2.6], [0.8, 2.6]]) { const e1 = [X + u[0] * r, (Number.isFinite(yb) ? yb : y0) + h, Z + u[1] * r]; if (!limpo(e1, e1)) continue;
+        for (const k of [1, 0.6, 0.35]) for (const [s, y, d] of [[0.55, 0.6, 0.3], [-0.55, 0.6, 0.3], [0.3, 0.75, 0.45], [-0.3, 0.75, 0.45]]) { const e0 = P(n * s, n * y + 2, (n * d + 4) * k); if (limpo(e0, e1)) return plano(6.5, e0, e1, P(0, n * 0.3, -n * 0.15), P(0, n * 0.2, 0), 58, 56, { fora: 1 }); }
+        const e0 = [e1[0], e1[1] + 9, e1[2]]; if (limpo(e0, e1)) return plano(5.5, e0, e1, P(0, n * 0.3, -n * 0.15), P(0, n * 0.2, 0), 58, 56, { fora: 1 }); }
+      return null;
     }
     if (id !== 'trono') return Pa.planos(b).find(q => q.sala === id) || null;
     const m = salaDe(p, 'trono'); if (!m) return null; const Q = Pa.quadro(b, p, m), F = foco(p, m), [tx, tz] = Q.loc(F.x, F.z), D = Q.D / 2, H = Q.H; const A = (x, y, z) => Q.pt(x, y, z);

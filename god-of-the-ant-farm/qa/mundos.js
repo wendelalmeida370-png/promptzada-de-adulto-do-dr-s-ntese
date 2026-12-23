@@ -10,7 +10,7 @@ const LIVE = +(process.env.LIVE || 0.3); // anos vividos depois de abrir
   const browser = await chromium.launch({ args: ['--js-flags=--expose-gc', '--enable-precise-memory-info'] });
   const page = await browser.newPage({ viewport: { width: 1100, height: 760 } });
   const errs = []; page.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 4).join(' | ')));
-  page.on('console', m => { const t = m.text(); if ((m.type() === 'warning' || m.type() === 'error') && !/ERR_FAILED|fonts/.test(t)) errs.push('console: ' + t.slice(0, 300)); });
+  page.on('console', m => { const t = m.text(); if ((m.type() === 'warning' || m.type() === 'error') && !/ERR_FAILED|fonts|GL Driver Message|GroupMarkerNotSet|software WebGL/.test(t)) errs.push('console: ' + t.slice(0, 300)); });
   await page.addInitScript(() => { try { localStorage.clear(); } catch (e) { } });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await page.goto(process.env.GAME || 'file://' + path.join(ROOT, 'index.html')); await page.waitForTimeout(1200);
@@ -49,14 +49,22 @@ const LIVE = +(process.env.LIVE || 0.3); // anos vividos depois de abrir
       if (S.N !== m.N || S.mapType !== m.map) out.load.push(`mapa ${S.N} ${S.mapType} ≠ ${m.N} ${m.map}`);
       const info = G.Save.info(); out.saved = !!(info && info.day === S.day);
       out.v0 = QA.check().filter(q => q.sev <= 2).map(q => `S${q.sev} ${q.sys} ${q.msg}`).slice(0, 8);
-      const w0 = performance.now(); G.UI.setSpeed(0); QA.run(live); out.msYear = Math.round((performance.now() - w0) / live);
+      const w0 = performance.now(); G.UI.setSpeed(0); QA.run(live); out.msYear = Math.round((performance.now() - w0) / live); out.on = !!(G.Realm && G.Realm.on); out.clock = S.clock;
+      G.UI.setSpeed(1);
+      return out;
+    }, [m, LIVE]);
+    // (the exhibition opens on its tour, with the 3D drawing: the time above was lived in one go, with no frame drawn, and the near pictures
+    // follow the world at their next look, a second and a half of its clock at most — judged before it they are the pictures of the year before, T-2500)
+    if (r.on) await page.waitForFunction(c => G.S.clock > c + 2.1, r.clock, { timeout: 300000 });
+    Object.assign(r, await page.evaluate(() => {
+      const S = G.S; const out = {}; G.UI.setSpeed(0);
       out.v1 = QA.check().filter(q => q.sev <= 2).map(q => `S${q.sev} ${q.sys} ${q.msg}`).slice(0, 8);
       let trip; try { trip = QA.roundTrip(); } catch (e) { trip = { diff: ['erro: ' + e.message] }; }
       out.trip = trip.diff.slice(0, 6); out.bytes = trip.bytes; out.mods = G.modErr ? Object.keys(G.modErr).length : 0;
       if (window.gc) window.gc(); out.mem = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0;
       G.UI.setSpeed(1);
       return out;
-    }, [m, LIVE]);
+    }));
     console.log(`${k}: ano ${m.day}, ${m.pop} almas, aberto em ${Math.round((Date.now() - t0) / 100) / 10} s; ${r.msYear} ms por ano vivido; save ${(r.bytes / 1e6).toFixed(2)} MB; memória ${r.mem} MB`);
     for (const x of r.load) bad(`${k}: ${x}`);
     if (!r.saved) bad(`${k}: o salvamento automático não guardou o mundo aberto`);
