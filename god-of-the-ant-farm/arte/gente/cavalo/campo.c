@@ -78,6 +78,8 @@ long rede(const int*I, const f*K, const f*B, const f*D, long n, const f *lo, con
         for (long k = 0; k <= 8; k++) for (long j = (yb ? 1 : 0); j <= 8; j++) for (long i = (xb ? 1 : 0); i <= 8; i++) { if (k == 0) { if (zb) continue; } long o = k*S + (yb*8+j)*X + xb*8+i;
           if (!cheio) { G[o] = val; continue; } f p[3] = { a[0]+i*h, a[1]+j*h, a[2]+k*h }; G[o] = mede(&C, L, nl, p); } }
       free(L); }
+    /* a corner alone against its neighbours is a jump of the field (a point changes the bit of a mass it is nearest to), not a form: it takes their mean, or the net would tie a knot there */
+    for (int vez = 0; vez < 3; vez++) for (long k = zb ? 1 : 0; k <= 8; k++) for (long j = 1; j+1 < Y; j++) for (long i = 1; i+1 < X; i++) { long o = k*S+j*X+i; f x = G[o]; if (fabsf(x) > .8f*h) continue; long N6[6] = { o-1, o+1, o-X, o+X, o-S, o+S }; int m = k == 0 || k == 8 ? 4 : 6, d = 0; f t = 0; for (int e = 0; e < m; e++) { d += (G[N6[e]] < 0) != (x < 0); t += G[N6[e]]; } if (d >= m-1 && fabsf(t) < 6*h) G[o] = t/m; }
     for (long k = 0; k < 8; k++) { for (long i = 0; i < S; i++) Q[i] = -1;
       for (long j = 0; j+1 < Y; j++) for (long i = 0; i+1 < X; i++) { long o = k*S+j*X+i; f c[8]; int s = 0; for (int e = 0; e < 8; e++) { c[e] = G[o + (e&1) + ((e>>1)&1)*X + (e>>2)*S]; if (c[e] < 0) s |= 1<<e; } if (s == 0 || s == 255) continue;
         f P[3] = {0,0,0}; int m = 0; static const int E[12][2] = {{0,1},{2,3},{4,5},{6,7},{0,2},{1,3},{4,6},{5,7},{0,4},{1,5},{2,6},{3,7}};
