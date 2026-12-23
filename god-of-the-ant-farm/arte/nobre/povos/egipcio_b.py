@@ -374,7 +374,7 @@ def _fogos(tam):
     sep = [(.085, .634), (.170, .676), (.246, .762), (.292, .870), (.312, .975), (.326, 1.040), (.338, 1.080)]; pet = [(.120, .652), (.246, .762), (.292, .870), (.312, .975), (.320, 1.030), (.330, 1.062)]
     def marca_(m, n, nome):  # (the gilt edge: near the leaf's rim and its rib)
         nt, ns = n; s = np.tile(np.concatenate([np.linspace(-1, 1, ns), np.linspace(1, -1, ns)]), nt); q = np.repeat(np.linspace(0, 1, nt), 2 * ns); fr = np.tile(np.r_[np.zeros(ns), np.ones(ns)], nt); return m.marca(ouro=0, cor=np.where(fr > 0, np.abs(s), 1), brasa=q)          # (the painter reads across and along)
-    na, nl = (80, 45), (7, 3); B('sepala', marca_(petala3(sep, 0, .335, .004, na, .0075, .52, .0026), na, 's'), solto(petala3(sep, 0, .335, .004, nl, .0075, .52), 60), f.giros(8), id=4, gaiola=.014); B('petala', marca_(petala3(pet, 0, .34, .000, na, .006, .55, .0020), na, 'p'), solto(petala3(pet, 0, .34, .000, nl, .006, .55), 60), f.giros(8, TAU / 16), id=5, gaiola=.014, peso=.8)
+    na, nl = (80, 61), (9, 5); B('sepala', marca_(petala3(sep, 0, .335, .004, na, .0075, .52, .0026), na, 's'), solto(petala3(sep, 0, .335, .004, nl, .0075, .52), 60), f.giros(8), id=4, gaiola=.014); B('petala', marca_(petala3(pet, 0, .34, .000, na, .006, .55, .0020), na, 'p'), solto(petala3(pet, 0, .34, .000, nl, .006, .55), 60), f.giros(8, TAU / 16), id=5, gaiola=.014, peso=.8)
     # ---- the lamp: a papyrus that grew indoors — its foot in the black earth, two buds beside it, the oil in its open head
     P, C = f.perfil(('p', .001, 0), ('p', .190, 0), ('r', .190, .034, .35, 3), ('p', .172, .037), *arco_([(.168, .037), (.110, .046), (.066, .068), (.046, .105)], 6), ('p', .040, .112), ('p', .026, .330), ('p', .0225, .800), ('p', .0185, 1.262), h=.0018)
     def rh(U, V, an, y):
@@ -556,7 +556,7 @@ def costas_(frente):
 
 
 def tampo_(fim):
-    """The table's top: ebony, a line of ivory, a border of ebony and ivory teeth with red and blue between, a net of ivory stars drawn wide. A module 1.125 long that meets itself; fim: the .25 end."""
+    """The table's top: ebony, a line of ivory, a border of ebony and ivory teeth with red and blue between, a night of ivory stars drawn wide. A module 1.125 long that meets itself; fim: the .25 end."""
     L = .25 if fim else 1.125; F = rv.Folha(L, TW, 640 if not fim else 700, 1, em_x=not fim, seed=41, cor=COR['ebano'], asp=.30); Y = (F.ny - .5 - np.arange(F.ny)) / F.py; X = (np.arange(F.nx) + .5) / F.px; y_, x_ = np.meshgrid(np.minimum(Y, TW - Y), X, indexing='ij'); e = np.minimum(y_, L - x_) if fim else y_; g = rv.ruido(F.ny, F.nx, .006 * F.px, 4, 3, wx=not fim, wy=False); gl = nd.zoom(rv.ruido(F.ny, max(8, F.nx // 24), .0035 * F.px, 5, 3, wx=False, wy=False), (1, F.nx / max(8, F.nx // 24)), order=1)[:F.ny, :F.nx]; F.c *= (1 + .35 * gl + .1 * g)[..., None]; F.r += .05 * gl
     MF = COR['marfim']; tira_ = lambda a, b: (passo(a - .0007, a + .0007, e) * passo(b + .0007, b - .0007, e)).astype(np.float32); emb = lambda m, cor, r=.30: F.pinta(m, cor, 1, r)
     s_ = np.where(e == y_, x_, y_) if fim else x_; n = .0375; dente = (np.floor(s_ / n) % 2 == 0)
@@ -564,9 +564,11 @@ def tampo_(fim):
     m = tira_(.030, .072) * dente; emb(m, MF); q = tira_(.041, .061) * (np.abs(s_ % n - n / 2) < .0095); emb(q * dente, VM, .4); emb(q * ~dente, OURO_, .28); F.m = np.where(q * ~dente > .5, 1., F.m).astype(np.float32)
     # the field: a wide net of eight-petalled flowers and thin ivory lines
     if not fim:
-        ny_ = 6; ax = L / 7; ay = (TW - .25) / ny_; dentro = passo(.100, .102, e); li = F.mascara(lambda c, p: [c.drawPath(mo.via(np.array([(x, y - ay / 2), (x + ax / 2, y), (x, y + ay / 2), (x - ax / 2, y)]), True), rv.traco(.0020, 'butt', 'miter')) for i in range(7) for j in range(ny_) for x, y in ((ax * (i + .5), .125 + ay * (j + .5)),)]) * dentro; emb(li, MF); fl = F.mascara(lambda c, p: [mo.roseta(c, p, ax * (i + .5), .125 + ay * (j + .5), .030, 8, 0, 0) for i in range(7) for j in range(ny_)]) * dentro; emb(fl, MF); emb(F.mascara(lambda c, p: [mo.disco(c, p, ax * (i + .5), .125 + ay * (j + .5), .0080) for i in range(7) for j in range(ny_)]), VM, .4); q = F.mascara(lambda c, p: [mo.disco(c, p, ax * i, .125 + ay * j, .0085) for i in range(8) for j in range(1, ny_)]); F.pinta(q, OURO_, 1, .28, 1)
+        # (the night on the wood: ivory stars in quincunx, a gold one every third, none on the joint; seven rows, so that both ends match; the ebony between left calm; the module meets itself)
+        nx_, ny_ = 6, 7; ax = L / nx_; ay = (TW - .26) / ny_; pos = [(ax * (i + .25 + .5 * (j % 2)), .13 + ay * (j + .5), (i + abs(j - 3)) % 3 == 0) for j in range(ny_) for i in range(nx_)]; emb(F.mascara(lambda c, p: [estrela(c, p, x, y, .0215, .1) for x, y, o_ in pos if not o_]), MF); q = F.mascara(lambda c, p: [estrela(c, p, x, y, .0215, .1) for x, y, o_ in pos if o_]); F.pinta(q, OURO_, 1, .26, 1); emb(F.mascara(lambda c, p: [mo.disco(c, p, x, y, .0040) for x, y, o_ in pos if not o_]), VM, .4)
     else:
-        q = F.mascara(lambda c, p: [papiro(c, p, .010, .19 + .118 * j, .055, .026, k, -PI / 2, .006, j % 2 == 1) for j in range(8) for k in (0, 2)]); emb(q, MF)
+        ay = (TW - .26) / 7; fila_ = [.13 + ay * (j + .5) for j in range(7)];
+        emb(F.mascara(lambda c, p: [papiro(c, p, .012 + .040 * (j % 2), y, .075 if j % 2 == 0 else .050, .028, k, -PI / 2, .006, j % 2 == 1) for j, y in enumerate(fila_) for k in (0, 2)]), MF)
     junta_ = (np.abs(F.c - rv.lin(rv.hexa(COR['ebano']))).max(-1) > .15).astype(np.float32); F.z -= .0004 * np.abs(junta_ - nd.gaussian_filter(junta_, 1.2)); n2 = rv.ruido(F.ny, F.nx, .08 * F.px, 6, 4, wx=not fim, wy=False); F.r = np.clip(F.r + .09 * n2, .08, 1); F.c *= (1 + .10 * n2)[..., None]; return F
 
 
@@ -622,7 +624,7 @@ def grade(tam=512):
 
 
 # (each set's weight in the file: its colour, its relief, its shades; and how much of the relief's finest grain goes)
-Q = dict(chacal=(dict(a=62, n=60, o=62), .50), fogos=(dict(a=62, n=62, o=62), .35), mesa=(dict(a=64, n=62, o=62), .30), assentos=(dict(a=64, n=62, o=62), .30), grade=(dict(a=58, n=56, o=56), .40), porta=(dict(a=80, n=64, o=60), .30))
+Q = dict(chacal=(dict(a=76, n=76, o=74), .62), fogos=(dict(a=62, n=62, o=62), .35), mesa=(dict(a=64, n=62, o=62), .30), assentos=(dict(a=64, n=62, o=62), .30), grade=(dict(a=58, n=56, o=56), .40), porta=(dict(a=80, n=64, o=60), .30))
 
 
 def pacote(grava_):
