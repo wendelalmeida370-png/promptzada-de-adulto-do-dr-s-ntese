@@ -11,7 +11,7 @@ from atelie import Atelie
 from scipy import ndimage as nd
 from forma import Peca, TAU, le_img, mat, rot_x, rot_y, rot_z, v3, u, tira, corta
 
-A = Atelie('grego', herois=('trono',), Q=dict(trono=dict(a=50, n=48, o=72), leao=dict(a=56, n=72, o=74)))  # (the throne's points are fine, its picture bears a hard squeeze; the lion's locks do not)
+A = Atelie('grego', herois=('trono',), Q=dict(trono=dict(a=50, n=48, o=72), leao=dict(a=56, n=72, o=74)), relevo=dict(leao=.6, moveis=.45, bronze=.5, edicula=.45, coluna=.45))  # (the throne's points are fine, its picture bears a hard squeeze; the lion's locks do not)
 feito, assado, guarda = A.feito, A.assado, A.guarda
 MARMORE, AZUL, VERM = '#e9e2d4', '#1f3f6e', '#8f3a28'
 
@@ -490,7 +490,7 @@ def _leao(h=.0045):
     orelhas = f.barro(Or, h * .8, it=2).move(M)
     # the mane, in layers from below: a cape of long locks over the withers, the shoulders and the chest, its points breaking on the skin; a ruff
     # over it; short locks close round the face. It falls from the brow back over the nape, from the cheeks out and down
-    J = [E((0, 1.180, .150), (.268, .285, .195), 0), E((0, 1.000, .110), (.272, .270, .235), .06), E((0, .790, .180), (.232, .235, .172), .08), E((0, .930, -.050), (.205, .215, .175), .08), u(f.RoundCone(v3(0, .840, -.090), v3(0, .665, -.275), .160, .095), .07), tira(f.Ellipsoid(v3(0, 1.165, .432), (.148, .164, .205)), .04)]; base = f.barro(J, .010, it=1); cara = v3(0, 1.165, .33); ro = lambda V: np.hypot(V[:, 0] / .150, (V[:, 1] - 1.165) / .164)
+    J = [E((0, 1.180, .150), (.268, .285, .195), 0), E((0, 1.000, .110), (.272, .270, .235), .06), E((0, .790, .180), (.232, .235, .172), .08), E((0, .930, -.050), (.205, .215, .175), .08), u(f.RoundCone(v3(0, .840, -.090), v3(0, .665, -.275), .160, .095), .07), E((0, 1.300, .215), (.180, .140, .165), .06), tira(f.Ellipsoid(v3(0, 1.172, .432), (.146, .152, .205)), .04)]; base = f.barro(J, .010, it=1); cara = v3(0, 1.165, .33); ro = lambda V: np.hypot(V[:, 0] / .150, (V[:, 1] - 1.165) / .164)
     def onde(V): return ((ro(V) > .93) | (V[:, 2] < .235)) & (V[:, 1] > .585) & ~((V[:, 1] < .72) & (V[:, 2] < .15) & (V[:, 2] > -.12))
     def rumo(V): q = V - cara; w_ = f.passo(.30, .10, V[:, 2])[:, None]; frente = f.nrm(q * [1, 1, 0]) + v3(0, -.45, -.10); tras = np.stack([V[:, 0] * 2.0, -.80 - 0 * V[:, 0], -.75 + 0 * V[:, 0]], 1); al_ = f.passo(.04, .20, q[:, 1])[:, None]; return frente * (1 - w_) + tras * w_ + v3(0, .1, -.6) * al_ + np.stack([np.sin(V[:, 1] * 31 + V[:, 2] * 17) * .30, 0 * V[:, 0], np.sin(V[:, 0] * 23 + V[:, 1] * 19) * .15], 1)
     lo_ = lambda V: f.passo(.18, .42, np.linalg.norm(V - cara, axis=1)); ls = f.juba(base, lambda V: onde(V) & ((V[:, 1] < 1.02) | (V[:, 2] < .02)), rumo, .058, lambda V: .22 + .05 * lo_(V), .086, .040, semente=5, ponta=.75, onda=.20)
