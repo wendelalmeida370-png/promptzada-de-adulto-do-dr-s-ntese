@@ -189,7 +189,7 @@ function CACA() {
 
   // ---- people and beasts: their parts joined into bodies (boxes that touch), each body on the floor the world has there
   C.bodies = function () {
-    const s = S(); const owners = { 'people3d.js': 1, 'body3d.js': 1 }; const bx = []; const m = M4(); const scene = G.Realm.scene(); scene.updateMatrixWorld();
+    const s = S(); const owners = { 'people3d.js': 1, 'feras3d.js': 1, 'body3d.js': 1 }; const bx = []; const m = M4(); const scene = G.Realm.scene(); scene.updateMatrixWorld();
     scene.traverseVisible(o => {
       if (!o.isInstancedMesh || !o.count || !owners[V.byOf(o)]) return; const g = o.geometry; const bb = boxOf(g); if (!fin(bb.min.x)) return;
       for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m); const e = m.elements; if (Math.abs(e[0]) + Math.abs(e[1]) + Math.abs(e[2]) + Math.abs(e[4]) + Math.abs(e[5]) + Math.abs(e[6]) + Math.abs(e[8]) + Math.abs(e[9]) + Math.abs(e[10]) < 1e-6) continue; m.premultiply(o.matrixWorld); _b.copy(bb).applyMatrix4(m); if (!fin(_b.min.x)) continue; bx.push([_b.min.x, _b.min.y, _b.min.z, _b.max.x, _b.max.y, _b.max.z]); }

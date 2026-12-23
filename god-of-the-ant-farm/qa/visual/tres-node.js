@@ -7,16 +7,16 @@ const fs = require('fs'), path = require('path');
 const M = require(path.join(__dirname, '..', 'nodemundo.js'));
 exports.load = function (o) {
   o = o || {};
-  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(o.root || path.join(__dirname, '..', '..'), 'index.html'), 'utf8');
   const all = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map(m => m[1]);
   const three = all.slice(all.indexOf('js/lib/three.min.js'));
   global.atob = global.atob || (s => Buffer.from(s, 'base64').toString('binary'));
   global.performance = global.performance || { now: () => Date.now() };
-  const G = M.load({ qa: o.qa !== false, extra: three.concat(o.extra || []), pacotes: o.pacotes }); // (pacotes: false — the libraries' indexes alone: F8)
+  const G = M.load({ root: o.root, qa: o.qa !== false, extra: three.concat(o.extra || []), pacotes: o.pacotes }); // (pacotes: false — the libraries' indexes alone: F8)
   global.THREE = window.THREE;
   G.Realm.shapes(); G.Build3D.init(THREE, G.Realm);
   // (the people's meshes in a scene of their own: no renderer, nothing drawn — the instances counted)
-  const scene = new THREE.Scene(); const realm = Object.assign(Object.create(G.Realm), { scene: () => scene, renderer: () => null, camera: () => null });
+  const scene = new THREE.Scene(); const realm = Object.assign(Object.create(G.Realm), { scene: () => scene, renderer: () => null, camera: o.camera || (() => null) }); // (root: another copy of the game; camera: the eye, for the field and the levels)
   G.People3D.init(THREE, realm);
   return { G, M, scene, THREE };
 };

@@ -70,7 +70,8 @@ M.load = function (o) {
   // is seen (22c) were cut from js/people3d.js into the files the page runs under their marks of index.html: a proof that runs
   // people3d.js runs them right after it, in the page's order, unless it runs them itself)
   const marked = (mk, end) => { const i = html.indexOf(mk); if (i < 0) return []; const j = html.indexOf(end, i + mk.length); return [...html.slice(i, j < 0 ? undefined : j).matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map(m => m[1]); };
-  const after3d = marked('<!-- 22a: os personagens — os arquivos do 3D', '<!-- 22c:').concat(marked('<!-- 22c: a vida que se vê — os arquivos do 3D aqui', 'js/fx3d.js'));
+  // (and the beasts, cut into js/feras3d.js under the mark G-G8: D-1486)
+  const after3d = marked('<!-- G-G8: the beasts of the 3D', '<!-- 20a:').concat(marked('<!-- 22a: os personagens — os arquivos do 3D', '<!-- 22c:'), marked('<!-- 22c: a vida que se vê — os arquivos do 3D aqui', 'js/fx3d.js'));
   for (const f of o.extra || []) if (!ran.has(f)) { M.run(f); ran.add(f); if (f === 'js/people3d.js') for (const g of after3d) if (!ran.has(g) && !(o.extra || []).includes(g)) { M.run(g); ran.add(g); } }
   // (the libraries of the interiors' models in packs — js/movelmesh.js and js/decomesh.js are their indexes, F8, D-1024 —: the page asks
   // for a pack when it draws a piece of its family; a proof runs them all here, after the files, and sees every model as the page does

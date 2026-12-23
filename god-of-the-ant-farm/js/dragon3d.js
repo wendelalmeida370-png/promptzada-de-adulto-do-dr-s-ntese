@@ -16,7 +16,7 @@
 //  (a wyvern: its wings are its forelimbs) through G.Fauna3D,
 //  posed by G.FaunaAnim.dragon — its mesh with the wings spread
 //  in the air, the one with them folded asleep — in the rows
-//  after People3D's beasts; where that cannot be drawn (no data,
+//  after Feras3D's beasts; where that cannot be drawn (no data,
 //  a shader refused, no row left) the old tube and fans below.
 //  Only seen: nothing here is saved, nothing touches the world;
 //  what flickers draws from the view's own chance (G.VR).
@@ -256,7 +256,7 @@
   // ------------------------------ the dragon as one skin (G.Fauna3D) ------------------------------
   const STAND = 3.05; // (the body's middle over its feet, standing — the spine's joint in the meshes: a body in the air never lower)
   const SKIN = { m: null, b: null, p: [0, 0, 0], q: [0, 0, 0] };
-  let seenF3 = 0; // (the frame of People3D's beasts this one's rows follow: a new one each frame, or People3D drew no skins)
+  let seenF3 = 0; // (the frame of Feras3D's beasts this one's rows follow: a new one each frame, or Feras3D drew no skins)
   let drawnL = []; // (what was drawn this frame, for the tests and the checker)
   function skinReady() { const F3 = G.Fauna3D, FA = G.FaunaAnim; return !!(F3 && F3.ready && F3.has('dragon') && F3.hasFly('dragon') && FA && FA.dragon && FA.dragonCoat && FA.point); }
   // what the dragon does, as a pose: the world's state, how high, how it moves; the landing eased down (only seen)
@@ -339,7 +339,7 @@
     const R = q.view + 120; let n = 0, lightK = 0, lx = 0, ly = 0, lz = 0, ice = false;
     const F3 = G.FX3D;
     let blobDone = false;
-    // (as one skin: in the rows after People3D's beasts, in a frame People3D began with them — else in the old pieces)
+    // (as one skin: in the rows after Feras3D's beasts, in a frame Feras3D began with them — else in the old pieces)
     const FS = G.Fauna3D; let skinOn = false, skins = 0; const list = [];
     if (skinReady() && FS.frame !== seenF3) { seenF3 = FS.frame; skinOn = true; }
     for (const d of L) {
