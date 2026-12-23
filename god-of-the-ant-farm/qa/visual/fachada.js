@@ -1,13 +1,17 @@
 // fachada: a prova da fachada nobre em Node (js/fachada3d.js, planos/vitrine.md §7, D-1231 a D-1234) — sem navegador, < 1 min.
 //   f1  o F dos seis povos, nos dois palácios, virado para os quatro lados: as faces fecham a volta do corpo e do pátio, olham para fora,
-//       os cantos se acham; as aberturas são as da casca que a planta dá, no lugar delas; as colunas, os degraus e os portais, os da forma
+//       os cantos se acham; as aberturas são as da casca que a planta dá, no lugar delas, e as do pátio as da planta inteira (L-2540); as
+//       colunas, os degraus e os portais, os da forma; o revestimento fecha as quinas de fora sem fresta (L-2543)
 //   f2  a vida de uma fachada com o quarteirão que se refaz atrasado: em todo quadro, ou as peças de antes ou as nobres — nunca as duas,
-//       nunca nenhuma —, ao chegar, ao mudar o que ela tira, ao mudar de nível, ao ir embora; duas no máximo; a folha some com o dentro aberto
+//       nunca nenhuma —, ao chegar, ao mudar o que ela tira, ao mudar de nível, ao ir embora — e com a obra pronta à espera do
+//       quarteirão: o pacote que chega, o nível que muda, a receita que quebra na segunda vez (L-2541), o quarteirão que se atrasa ou perde o
+//       desenho de perto (L-2542) —; duas no máximo; a folha some com o dentro aberto
 //   f3  nada sobra na cena depois do clear, do mundo novo e do prédio que some; toda forma feita é devolvida
 //   f4  sem fachada o desenho do quarteirão é o mesmo de antes, vértice por vértice; a parada do olho (stoneAt) não muda com ela
 //   f5  as receitas `fora` que existirem, com o seu pacote: nada falta, e o orçamento (160 mil triângulos de perto, 40 mil no segundo nível)
 //   f6  os fogos da entrada (K.fogo, D-1285): a bacia que a receita põe arde de noite, com alguém acordado no palácio e lenha do povo — e só
 //       assim —, no lugar dela, virada para os quatro lados; some com a fachada
+//   f7  o prédio ferido: a fuligem do desenho de antes na fachada nobre também, pelos mesmos degraus, dita à receita (F.ferido; D-1235)
 //   node qa/visual/fachada.js [PASTA_DO_JOGO]     (com a pasta, as receitas e os pacotes dela: para um ateliê) — ONLY=f1,f2
 'use strict';
 const fs = require('fs'), path = require('path'); const F0 = require('./fidelidade-lib.js'); const { G, THREE, scene } = F0.load(); const JOGO = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -23,7 +27,7 @@ const mundo = (F, p) => { const c = Math.cos(F.yaw), s = Math.sin(F.yaw); return
 const larga = q => { for (const k in q) if (q[k] && q[k].dispose) q[k].dispose(); };
 
 parte('f1', 'o F dos palácios, seis povos, quatro lados', () => {
-  let faces = 0, vaos = 0; for (const tipo of ['palacio', 'grande_palacio', 'palacio_colossal']) for (const povo of POVOS) for (const s of LADOS) {
+  let faces = 0, vaos = 0, abertas = 0; for (const tipo of ['palacio', 'grande_palacio', 'palacio_colossal']) for (const povo of POVOS) for (const s of LADOS) {
     F0.blank(); const b = poe(tipo, povo, s), nm = `${tipo} ${povo} ${s}`; const F = Fa.fora(b); if (!ok(F, nm + ': sem F')) continue; const S = B3.shellOf(b); ok(F.side === s, nm + ': virado para ' + F.side);
     // (the street's side: the way in of the shell in front of the middle, out in +z)
     { const e = S.entrance, w = mundo(F, [0, F.D / 2]); const d = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[s]; ok(Math.abs(w[0] - (F.o[0] + d[0] * F.D / 2)) < 0.01 && Math.abs(w[1] - (F.o[2] + d[1] * F.D / 2)) < 0.01, nm + ': o +z não é a rua'); ok(e.side === s, nm + ': a entrada da casca noutro lado'); }
@@ -34,10 +38,15 @@ parte('f1', 'o F dos palácios, seis povos, quatro lados', () => {
     // (the shell's openings, turned into the frame: each one of F's, and F's outer ones no more than those)
     let casca = 0; for (const h of S.holes) { const w = S.byId.get(h.wall); if (h.kind !== 'janela') continue; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), X = b.x * T + w.a[0] + (w.b[0] - w.a[0]) * h.at / L, Z = b.y * T + w.a[1] + (w.b[1] - w.a[1]) * h.at / L; const l = S.levels.find(q => q.lv === w.lv); casca++;
       const y = l.y + h.sill - F.risco.Hp; const ha = F.corpo.some(k => { const V = F.lados[k]; return V.vaos.some(v => { const q = mundo(F, [V.o[0] + V.u[0] * (v.u0 + v.u1) / 2, V.o[1] + V.u[1] * (v.u0 + v.u1) / 2]); return Math.hypot(q[0] - X, q[1] - Z) < w.t / 2 + 0.06 && Math.abs(v.y0 - y) < 0.02 && Math.abs(v.y1 - v.y0 - h.h) < 0.02 && Math.abs(v.u1 - v.u0 - h.w) < 0.02; }); }); ok(ha, `${nm}: a janela da casca em ${X.toFixed(1)}, ${Z.toFixed(1)} não está no F`); }
+    { // (and the whole plan's, round about and onto the court: each one on a face is F's, and F's no more than those — a window of the form the plan had lower was a noble frame round a blank wall: L-2540)
+      const p = G.Space.planNow(b), Z0 = mundo(F, [0, 0]), vira = q => { const w = mundo(F, q); return [w[0] - Z0[0], w[1] - Z0[1]]; }, usado = new Set(); if (ok(p && p.ok, nm + ': sem planta')) { for (const h of p.holes) { const w = p.walls[h.wall]; if (!w) continue; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), d = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], X = b.x * T + w.a[0] + d[0] * h.at, Z = b.y * T + w.a[1] + d[1] * h.at, y = p.levels.find(q => q.lv === w.lv).y + (h.sill || 0) - F.risco.Hp;
+          for (const k of [...F.corpo, ...F.patio]) { const V = F.lados[k], O = mundo(F, V.o), n = vira(V.n), u0 = vira(V.u), u = (X - O[0]) * u0[0] + (Z - O[1]) * u0[1]; if (Math.abs(d[0] * n[0] + d[1] * n[1]) > 0.1 || Math.abs((O[0] - X) * n[0] + (O[1] - Z) * n[1] - w.t / 2) > 0.15 || Math.abs(u) > V.len / 2) continue;
+            const v = V.vaos.find(v => Math.abs((v.u0 + v.u1) / 2 - u) < 0.08 && Math.abs(v.y0 - y) < 0.05 && Math.abs(v.y1 - v.y0 - h.h) < 0.05 && Math.abs(v.u1 - v.u0 - h.w) < 0.05); if (ok(v, `${nm}: a abertura da planta em ${k} (${h.kind}, ${h.w} × ${h.h.toFixed(2)} a ${y.toFixed(2)}) não é a do F`)) usado.add(v); } }
+        for (const k of [...F.corpo, ...F.patio]) for (const v of F.lados[k].vaos) ok(usado.has(v), `${nm}: ${k} tem ${v.tipo} de ${v.y0} a ${v.y1} que a planta não tem`); abertas += usado.size; } }
     const meus = F.corpo.reduce((a, k) => a + F.lados[k].vaos.filter(v => v.tipo === 'janela').length, 0); if (tipo !== 'palacio_colossal') ok(meus === casca, `${nm}: ${meus} janelas no F, ${casca} na casca`); vaos += meus;
     ok(F.degraus.length === F.risco.treads.length && F.escada, nm + ': os degraus'); ok(F.colunas.length === F.risco.cols.reduce((a, c) => a + c.pts.length, 0), nm + ': as colunas'); ok(F.roupa.ids.length === (/egipcio|asteca/.test(povo) ? 1 + 2 * F.risco.alas.length + (povo === 'asteca' ? 1 : 0) : 1), nm + ': as faixas pintadas na roupa: ' + F.roupa.ids.join(' ')); ok(F.portais.length > 0, nm + ': sem portal'); ok(F.telhados.length === (/egipcio|asteca/.test(povo) ? 0 : F.risco.alas.length), nm + ': os telhados');
     ok(Math.abs(Math.sqrt((F.o[0] - (b.x + b.w / 2) * T) ** 2 + (F.o[2] - (b.y + b.h / 2) * T) ** 2)) < 0.01, nm + ': fora do meio do lote'); ok(JSON.stringify(Fa.fora(b).lados) === JSON.stringify(F.lados), nm + ': o F muda de uma vez para outra'); }
-  return `${faces} faces, ${vaos} janelas`;
+  return `${faces} faces, ${vaos} janelas de fora, ${abertas} aberturas iguais às da planta`;
 });
 
 // ------------------------------ a stand-in pack, and the town's chunk redrawn late ------------------------------
@@ -48,9 +57,10 @@ function fingePacote() {
   N.on = () => liga; N.nivel = () => (liga ? 2 : 0); N.gen = () => gen; N.want = N.ready = () => liga; const m = new THREE.MeshBasicMaterial(); N.mat = () => m; N.trim = () => ({ set: 't', v: [0, 1], h: 0.3, len: 3 }); N.tile = () => ({ set: 't', m: [1, 1] }); N.mural = () => null;
   N.modelo = (p, n) => (n === 'coluna' || n === 'folha' ? { set: 't', box: [-0.5, -3, -0.5, 0.5, 3, 0.5], lod: [1, 1] } : null); N.geo = (p, n, l) => geos[l ? 1 : 0]; Sa.receita = (p, f) => (f === 'fora' ? REC.get(p) || null : RCT(p, f)); }
 function devolve() { for (const k in REAL) N[k] = REAL[k]; Sa.receita = RCT; }
-const R3 = G.Realm, camera = { position: { x: 0, y: 2, z: 0 } }; const RS = { scene: R3.scene, camera: R3.camera, three: R3.three }; const palco = new THREE.Scene(); R3.scene = () => palco; R3.camera = () => camera; R3.three = () => THREE;
+const R3 = G.Realm, camera = { position: { x: 0, y: 2, z: 0 } }; const RS = { scene: R3.scene, camera: R3.camera, three: R3.three, nearAt: R3.nearAt }; const palco = new THREE.Scene(); R3.scene = () => palco; R3.camera = () => camera; R3.three = () => THREE;
 const CH = 16; // (the town's chunks, drawn again as the realm's stream does it: when their signature is another — looked at some frames late)
 function Quadra(bs) { const Q = { t: 0, ch: new Map(), feitos: 0 }; for (const b of bs) { const k = Math.floor(b.x / CH) + ',' + Math.floor(b.y / CH); if (!Q.ch.has(k)) Q.ch.set(k, { x: Math.floor(b.x / CH) * CH, y: Math.floor(b.y / CH) * CH, sig: null, P: null }); }
+  R3.nearAt = (x, y) => { const c = Q.ch.get(x + ',' + y); return !!(c && c.P); }; Q.larga = () => { for (const c of Q.ch.values()) { c.P = null; c.sig = null; } }; // (beyond the eye's reach: the far figure stands there)
   Q.passo = atraso => { Q.t++; if (Q.t % atraso) return; for (const c of Q.ch.values()) { const s = B3.sig(c.x, c.y, CH); if (s === c.sig) continue; c.sig = s; const g = B3.nearGeo(c.x, c.y, CH); c.P = g.solid ? g.solid.attributes.position.array.slice() : new Float32Array(0); larga(g); Q.feitos++; } };
   // (is there a plain column there: a point of the picture at its capital's foot, by its place in the world)
   Q.tem = (X, Y, Z, r) => { for (const c of Q.ch.values()) { const P = c.P; for (let i = 0; P && i < P.length; i += 3) if (Math.abs(P[i + 1] - Y) < 0.02 && Math.hypot(P[i] - X, P[i + 2] - Z) < r) return true; } return false; };
@@ -61,7 +71,7 @@ const sigGrupo = g => { g.updateMatrixWorld && g.updateMatrixWorld(true); return
 parte('f2', 'chegar, mudar, abrir, ir embora: nunca as duas, nunca nenhuma', () => {
   fingePacote(); let quadros = 0, trocas = 0;
   for (const [povo, s] of [['grego', 'S'], ['romano', 'W'], ['asteca', 'E'], ['classico', 'N']]) {
-    F0.blank(); Fa.clear(); const b = poe('palacio', povo, s), nm = `${povo} ${s}`; let modo = 1; REC.clear(); REC.set(povo, (F, K) => { const cs = modo === 1 ? F.colunas : F.colunas.slice(0, 2); K.toma(cs); K.toma(F.roupa); for (const c of cs) K.modelo('coluna', { p: [c.x, c.y + c.h / 2, c.z] }); for (const p of F.portais) K.folha('folha', { p: [p.x, p.y, p.z] }); });
+    F0.blank(); Fa.clear(); const b = poe('palacio', povo, s), nm = `${povo} ${s}`; let modo = 1, quebra = false; REC.clear(); REC.set(povo, (F, K) => { if (quebra) throw new Error('a receita quebrou (de propósito)'); const cs = modo === 1 ? F.colunas : F.colunas.slice(0, 2); K.toma(cs); K.toma(F.roupa); for (const c of cs) K.modelo('coluna', { p: [c.x, c.y + c.h / 2, c.z] }); for (const p of F.portais) K.folha('folha', { p: [p.x, p.y, p.z] }); });
     const F = Fa.fora(b); const cols = F.colunas.map(c => [...mundo(F, [c.x, c.z]), F.o[1] + c.y + c.h - 0.18, c.r * 2.1]); const Q = Quadra([b]); Q.passo(1);
     const frente = F.yaw, longe = d => { camera.position.x = F.o[0] + Math.sin(frente) * (12 + d); camera.position.z = F.o[2] + Math.cos(frente) * (12 + d); };
     const roda = (n, atraso, q) => { for (let k = 0; k < n; k++) { Q.passo(atraso); Fa.tick(1 / 30, { X: camera.position.x, Z: camera.position.z }); quadros++; if (q) q(k); if (k % 3) continue; cols.forEach((c, i) => { const a = Q.tem(c[0], c[2], c[1], c[3]), n2 = nobreAli(c[0], c[1]); ok(a !== n2, `${nm} quadro ${k}: a coluna ${i} ${a ? 'duas vezes' : 'nenhuma vez'}`); }); } };
@@ -70,6 +80,14 @@ parte('f2', 'chegar, mudar, abrir, ir embora: nunca as duas, nunca nenhuma', () 
     const folha = () => palco.children.some(g => g.visible && g.children.some(m => m.name === 'sala:folha')); ok(folha(), nm + ': sem a folha'); const ab = B3.isOpen, pn = Sa.penduradas; B3.isOpen = () => true; roda(1, 7); ok(folha(), nm + ': a folha da fachada foi embora antes de a de dentro pender'); Sa.penduradas = () => true; roda(1, 7); ok(!folha(), nm + ': a folha com o dentro aberto'); B3.isOpen = ab; Sa.penduradas = pn; roda(1, 7); ok(folha(), nm + ': a folha não voltou');
     const n0 = Q.feitos; modo = 2; gen++; roda(70, 5); ok(Q.feitos === n0 + 1, `${nm}: ${Q.feitos - n0} vezes o quarteirão ao mudar o que ela tira`); const n1 = Q.feitos; gen++; roda(40, 5); ok(Q.feitos === n1, nm + ': o quarteirão refeito sem mudar o que ela tira');
     longe(64); roda(30, 5); ok(palco.children.length === 2, nm + ': largada dentro da folga'); longe(80); roda(60, 9); ok(!palco.children.length && !Fa.info().length, nm + ': não foi embora'); trocas += Q.feitos;
+    // (whole and waiting for its chunk — a chunk very late —: another pack in, another level, the recipe broken the second time)
+    const ate = (f, n) => { let k = 0; while (!f() && k++ < n) roda(1, 1e9); return f(); }, espera = () => !!(Fa.info()[0] || {}).espera, chegou = () => !!(Fa.info()[0] || {}).mostra && !Fa.busy();
+    for (const como of ['pacote', 'nível', 'quebra']) { longe(20); modo = 1; gen++; roda(80, 7); ok(chegou(), `${nm} ${como}: não chegou`); modo = 2; gen++; if (!ok(ate(espera, 60), `${nm} ${como}: nada à espera`)) continue;
+      if (como === 'nível') longe(40); else gen++; if (como === 'quebra') quebra = true; roda(30, 1e9); ok(espera(), `${nm} ${como}: a que esperava foi largada`); roda(60, 7); ok(!palco.children.some(g => !g.visible && !g.children.some(m => m.name === 'sala:folha')) && !espera(), `${nm} ${como}: não entrou`);
+      if (como === 'quebra') { ok(Fa.info()[0].erro && Fa.info()[0].mostra, nm + ': a que quebrou não deixou a de antes'); ok(G.modErr.Fachada3D === 1, nm + ': a quebra não foi contada'); G.modErr.Fachada3D = 0; quebra = false; gen++; roda(60, 7); ok(chegou(), nm + ': não voltou depois da quebra'); } }
+    // (left behind by a chunk as slow as may be: it waits, whatever the world's clock says; and one whose near picture goes: at once, and never beside the far figure)
+    longe(20); modo = 1; gen++; roda(80, 7); longe(90); for (let k = 0; k < 30; k++) { G.S.clock += 1; roda(10, 1e9); } ok(palco.children.length === 2, nm + ': não esperou o quarteirão'); roda(20, 7); ok(!palco.children.length && !Fa.info().length, nm + ': não foi embora depois do atraso');
+    longe(20); roda(80, 7); ok(chegou(), nm + ': não voltou'); Q.larga(); Fa.tick(1 / 30, { X: camera.position.x, Z: camera.position.z }); ok(!palco.children.length, nm + ': ao lado da figura de longe'); for (let k = 0; k < 40; k++) Fa.tick(1 / 30, { X: camera.position.x, Z: camera.position.z }); ok(!palco.children.length && !Fa.busy(), nm + ': feita sem o desenho de perto'); roda(1, 1); roda(80, 7); ok(chegou(), nm + ': não voltou com o quarteirão');
     longe(20); roda(60, 7); liga = false; roda(60, 7); ok(!palco.children.length, nm + ': fica na qualidade sem a arte nobre'); liga = true; }
   // (three of them about the eye: two; and the one of the farthest never)
   F0.blank(); Fa.clear(); REC.clear(); const tres = [poe('palacio', 'grego', 'S', 16, 16), poe('palacio', 'grego', 'S', 24, 16), poe('palacio', 'grego', 'S', 33, 16)]; REC.set('grego', (F, K) => { K.toma(F.colunas); for (const c of F.colunas) K.modelo('coluna', { p: [c.x, c.y, c.z] }); });
@@ -100,6 +118,9 @@ parte('f5', 'as receitas `fora` e o seu orçamento', () => {
   for (const povo of POVOS) { if (!Sa.receita(povo, 'fora')) continue; for (const f of fs.readdirSync(path.join(JOGO, 'js')).filter(f => f === `nobre-${povo}.js` || f.startsWith(`nobre-${povo}-`)).sort((a, c) => a.length - c.length)) (0, eval)(fs.readFileSync(path.join(JOGO, 'js', f), 'utf8'));
     for (const tipo of ['palacio', 'grande_palacio', 'palacio_colossal']) for (const s of ['S', 'W']) { F0.blank(); const b = poe(tipo, povo, s); const q = [0, 1].map(lod => { const c = Fa.comeca(b, { lod, mat: () => m }); for (const ob of c.obras) while (!ob.anda(1000)); const r = { tri: c.obras.reduce((a, o) => a + o.custo.tri, 0), ch: c.obras.reduce((a, o) => a + o.custo.chamadas, 0), falta: c.obras.flatMap(o => [...o.falta]), toma: [...c.toma].sort().join(',') }; for (const o of c.obras) o.larga(); return r; });
       ok(!q[0].falta.length, `${povo} ${tipo}: falta ${q[0].falta.join(', ')}`); ok(q[0].toma === q[1].toma, `${povo} ${tipo}: tira outra coisa no segundo nível`); ok(q[0].tri <= 160000, `${povo} ${tipo}: ${Math.round(q[0].tri)} triângulos de perto (160 mil)`); ok(q[1].tri <= 40000, `${povo} ${tipo}: ${Math.round(q[1].tri)} no segundo nível (40 mil)`); if (s === 'S') ditas.push(`${povo} ${tipo} ${Math.round(q[0].tri / 1000)} mil / ${Math.round(q[1].tri / 1000)} mil, ${q[0].ch} chamadas`); } }
+  // (and no piece of the work is long: each step of it, the least of six times — a busy machine makes any of them long once —; the outside told and the recipe asked, a frame each: D-1237)
+  for (const povo of POVOS) { if (!Sa.receita(povo, 'fora')) continue; let menor = [], comeco = 1e9; for (let v = 0; v < 6; v++) { F0.blank(); const b = poe('palacio_colossal', povo, 'S'), F = Fa.fora(b); let t = agora(); const c = Fa.comeca(b, { lod: 0, mat: () => m, F }), p = []; comeco = Math.min(comeco, agora() - t); for (const ob of c.obras) { let fim = false; while (!fim) { t = agora(); fim = ob.anda(0); p.push(agora() - t); } ob.larga(); } menor = p.map((q, i) => Math.min(q, menor[i] === undefined ? 1e9 : menor[i])); }
+    const mx = Math.max(...menor); ok(mx <= 5, `${povo}: um passo do trabalho leva ${mx.toFixed(1)} ms (5)`); ditas.push(`${povo}: a receita ${comeco.toFixed(1)} ms, o maior passo ${mx.toFixed(1)}`); }
   return ditas.join('; ') || 'nenhum povo tem a sua ainda';
 });
 parte('f6', 'os fogos da entrada: a causa e o lugar', () => {
@@ -113,5 +134,23 @@ parte('f6', 'os fogos da entrada: a causa e o lugar', () => {
     camera.position.x = F.o[0] + 200; roda(40); ok(fs() === 0, nm + ': arde sem a fachada'); }
   A.lit = V.lit; A.luzPeca = V.luz; R.nightness = V.noite; Fa.clear(); devolve(); return `${n} fogos`;
 });
-R3.scene = RS.scene; R3.camera = RS.camera; R3.three = RS.three; for (const k in G.modErr || {}) if (G.modErr[k]) { ruins++; console.log('  FALHOU erro de módulo: ' + k + ' ' + G.modErr[k]); }
+parte('f7', 'o prédio ferido: a mesma fuligem nos dois', () => {
+  fingePacote(); const media = (a, g) => { let s = 0; for (let i = 0; i < a.count; i++) s += a.getX(i) + a.getY(i) + a.getZ(i); return s / a.count / 3; }; const ditas = [];
+  for (const povo of POVOS) { F0.blank(); Fa.clear(); REC.clear(); const b = poe('palacio', povo, 'S'); b.maxHp = 100; const visto = []; REC.set(povo, (F, K) => { visto.push(F.ferido); for (const k of F.corpo) K.parede(k, { tile: 'x' }); K.modelo('coluna', { p: [0, 0, 0] }); K.folha('folha', { p: [0, 0, 0] }); });
+    const F = Fa.fora(b), Q = Quadra([b]); Q.passo(1); camera.position.x = F.o[0] + Math.sin(F.yaw) * 25; camera.position.z = F.o[2] + Math.cos(F.yaw) * 25; const roda = () => { for (let k = 0; k < 60; k++) { Q.passo(3); Fa.tick(1 / 30, { X: camera.position.x, Z: camera.position.z }); } }; let p0 = 0, n0 = null, ant = 2;
+    for (const [hp, deg] of [[100, 0], [62, 0], [55, 1], [30, 2], [10, 3]]) { b.hp = hp; roda(); if (!ok(palco.children.length === 2 && Fa.info()[0].mostra, `${povo} ${hp}: não chegou`)) continue; const g = B3.nearGeo(b.x, b.y, 1), p = media(g.solid.attributes.color); larga(g); const ms = palco.children.flatMap(q => q.children); const nn = [media(ms.find(m => m.name.startsWith('sala:t/')).geometry.attributes.color), ...['coluna', 'folha'].map(k => { const c = ms.find(m => m.name === 'sala:' + k).instanceColor; return c ? c.getX(0) : 1; })];
+      ok(visto[visto.length - 1] === deg, `${povo} ${hp}: a receita ouviu ${visto[visto.length - 1]}`); if (hp === 100) { p0 = p; n0 = nn; } const r = p / p0; nn.forEach((v, i) => ok(Math.abs(v / n0[i] - r) < 0.045, `${povo} ${hp}: a peça ${i} a ${(v / n0[i]).toFixed(3)}, o desenho de antes a ${r.toFixed(3)}`)); ok(deg ? r < ant - 0.02 : r > 0.999, `${povo} ${hp}: o desenho de antes a ${r.toFixed(3)}`); ant = r; if (povo === 'grego') ditas.push(`${hp} de vida ${Math.round(r * 100)} %`); }
+    const n = visto.length; b.hp = 12; roda(); ok(visto.length === n, povo + ': refeita sem mudar de degrau'); }
+  Fa.clear(); devolve(); return ditas.join(', ');
+});
+parte('f8', 'as quinas de fora do revestimento, soldadas', () => {
+  fingePacote(); let n = 0; const Q4 = v => Math.round(v * 5000);
+  for (const [povo, tipo, sai, lod] of [['romano', 'palacio', 0.02, 0], ['grego', 'palacio', 0.04, 0], ['nordico', 'grande_palacio', 0.03, 0], ['egipcio', 'grande_palacio', 0.012, 0], ['romano', 'palacio_colossal', 0.05, 1]]) { F0.blank(); REC.clear(); const b = poe(tipo, povo, 'S'), nm = `${povo} ${tipo}`; let F = null; REC.set(povo, (F2, K) => { F = F2; for (const k of [...F.volta, ...F.podio]) K.parede(k, { tile: 'x', sai, ate: F.lados[k].h }); K.linha('b', { lados: F.volta, y: 1.7, h: 0.3, sai: 0.09 }); });
+    const c = Fa.comeca(b, { prova: true, lod }); for (const o of c.obras) while (!o.anda(1000)); const quinas = []; for (const k of [...F.volta, ...F.podio]) { const V = F.lados[k]; if (V.cantos[1] !== -1) continue; quinas.push([V.o[0] + V.u[0] * V.len / 2, V.o[1] + V.u[1] * V.len / 2, V.y, V.y + V.h]); }
+    // (each upright edge at such a corner belongs to two triangles: with a point on one side and none on the other it is another edge, alone)
+    const E = new Map(); for (const M of c.obras[0].dados) { if (!M.set) continue; const pt = i => [Q4(M.P[i * 3]), Q4(M.P[i * 3 + 1]), Q4(M.P[i * 3 + 2])]; for (let i = 0; i < M.I.length; i += 3) for (let j = 0; j < 3; j++) { const p = pt(M.I[i + j]), q = pt(M.I[i + (j + 1) % 3]); if (p[0] !== q[0] || p[2] !== q[2] || p[1] === q[1]) continue; const [y0, y1] = p[1] < q[1] ? [p[1], q[1]] : [q[1], p[1]]; const k = [p[0], p[2], y0, y1].join(','); E.set(k, (E.get(k) || 0) + 1); } }
+    for (const [x, z, y0, y1] of quinas) for (const [k, v] of E) { const [a, c2, h0, h1] = k.split(',').map(q => q / 5000), d = Math.hypot(a - x, c2 - z); if (d < sai * 0.9 || d > sai * 1.5 || h0 < y0 - 0.01 || h1 > y1 + 0.01) continue; n++; ok(v === 2, `${nm}: a quina em ${x}, ${z} com uma aresta solta de ${h0.toFixed(2)} a ${h1.toFixed(2)} (${v})`); } for (const o of c.obras) o.larga(); ok(quinas.length >= 4, nm + ': sem quinas'); }
+  devolve(); return `${n} arestas de quina, todas de dois lados`;
+});
+R3.scene = RS.scene; R3.camera = RS.camera; R3.three = RS.three; R3.nearAt = RS.nearAt; for (const k in G.modErr || {}) if (G.modErr[k]) { ruins++; console.log('  FALHOU erro de módulo: ' + k + ' ' + G.modErr[k]); }
 console.log(ruins ? `FALHOU: ${ruins}` : `PASSOU (${((agora() - t00) / 1000).toFixed(0)} s)`); process.exit(ruins ? 1 : 0);

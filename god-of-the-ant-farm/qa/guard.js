@@ -3414,6 +3414,15 @@ for (const f of files) if (/^sala-.*\.js$/.test(f) && f !== 'sala-mais.js') (src
   if (!/B3\.tops\.set\(b\.id, top\);[^\n]*\n\s*if \(G\.Fachada3D\) G\.Fachada3D\.desenhou\(b\);/.test(bd)) fails.push('o aperto de mão da fachada: o nearGeo não avisa o G.Fachada3D.desenhou de cada prédio que desenhou (D-1231)');
   if (!/skip \? 'r' \+ \(skip\.chave \|\| ''\) : '-'/.test(bd)) fails.push('o aperto de mão da fachada: a forma guardada não leva na chave o que a fachada tomou (skip.chave, D-1231)');
   for (const f of files) if (f !== 'build3d.js' && f !== 'fachada3d.js') (src[f] || []).forEach((l, k) => { if (/\bFachada3D\.(skip|nua|codigo|desenhou)\b/.test(semC(l))) fails.push(`o aperto de mão da fachada: ${f}:${k + 1} usa uma porta que é do quarteirão (só o build3d.js, D-1231): ${l.trim().slice(0, 110)}`); }); }
+// 722. "a fachada não larga o que o quarteirão já tirou" (V5, D-1235, D-1236): (a) a obra inteira que espera o seu quarteirão nunca é
+// refeita nem trocada antes de entrar (o `deve` responde isso primeiro); (b) quem vai embora espera o quarteirão inteiro, nunca o relógio
+// (o fachada3d.js não lê o S.clock) — ou larga na hora, se o quarteirão perdeu o desenho de perto (R3.nearAt); (c) a fuligem de um prédio
+// ferido é uma conta só, a do build3d.js (B3.fuligem), no desenho de antes e na arte nobre, e o degrau dela está na assinatura
+{ const fa = (src['fachada3d.js'] || []).map(l => l.replace(/(^|\s)\/\/\s.*$/, '')).join('\n'), bd = (src['build3d.js'] || []).join('\n');
+  if (!/const deve = o => \{ const sig = sigDe\(o\); if \(o\.novo && o\.novo\.inteira\) return false;/.test(fa)) fails.push('a fachada não larga o que o quarteirão já tirou: o deve não segura a obra inteira que espera o quarteirão (D-1236)');
+  if (/\.clock\b/.test(fa)) fails.push('a fachada não larga o que o quarteirão já tirou: o fachada3d.js conta uma espera pelo relógio do mundo (D-1236)');
+  if (!/G\.Realm\.nearAt\(/.test(fa)) fails.push('a fachada não larga o que o quarteirão já tirou: o fachada3d.js não pergunta se o quarteirão tem o desenho de perto (D-1236)');
+  if (!/const soot = B3\.fuligem\(b\)/.test(bd) || !/Fa\.tom = b => Math\.pow\(G\.Build3D\.fuligem\(b\), 2\.2\)/.test(fa) || !/const sigDe = o => [^\n]*Fa\.ferido\(o\.b\)/.test(fa)) fails.push('a fuligem é uma conta só: o build3d.js e o fachada3d.js escurecem um prédio ferido cada um do seu jeito, ou a fachada não a tem na assinatura (D-1235)'); }
 // 721. "o F é da forma" (V5, D-1232): o que a fachada diz a uma receita vem do risco da forma do prédio — nenhum povo pelo nome no
 // fachada3d.js, nem uma medida de um deles: a planta nova de um palácio muda o F sozinha
 (src['fachada3d.js'] || []).forEach((l, k) => { const m = /'(romano|grego|egipcio|asteca|nordico|classico)'/.exec(semC(l)); if (m) fails.push(`o F é da forma: fachada3d.js:${k + 1} conhece o povo «${m[1]}» pelo nome (D-1232)`); });
