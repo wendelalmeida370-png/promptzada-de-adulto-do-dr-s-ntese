@@ -379,8 +379,9 @@ def painel(P, lado=2048):
 FAZ = dict(faixas=faixas, friso=friso, bordas=bordas, ortostato=ortostato, reboco=reboco, marmore=piso_marmore, seixo=seixo, caixao=caixao, emblema=emblema, painel=painel, desenho=lambda P: emblema(P, True))
 
 # how each picture is kept (oficina.guarda): colour, relief, ORM, each (format, quality[, how many times its fine grain is thinned first]).
-# The relief of what is laid in pebbles goes in JPEG 4:4:4, whole: in WebP it lost half its steepness, and the floor went flat (T-2418)
+# The relief of what is laid in pebbles goes in JPEG 4:4:4, whole: WebP halves two of its three channels, whatever its quality, and with
+# them a quarter of a small stone's steepness — the floor went flat (T-2418)
 w, j = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q))
-GUARDA = dict(faixas=dict(heroi=1, a=w(66), n=w(42), o=w(32)), friso=dict(heroi=1, a=w(78), n=w(55), o=w(45)), bordas=dict(a=w(44), n=j(68), o=w(20, 2)), ortostato=dict(a=w(80), n=w(70), o=w(60)), reboco=dict(a=w(78), n=w(70), o=w(60)), marmore=dict(a=w(80), n=w(70), o=w(60)), caixao=dict(a=w(74), n=w(45), o=w(36)), seixo=dict(a=w(50), n=j(68), o=w(20, 2)),
-    emblema=dict(heroi=1, a=w(44), n=j(60), o=w(14, 2)), painel=dict(set='painel-trono', heroi=1, a=w(76), n=w(55), o=w(50)))
+GUARDA = dict(faixas=dict(heroi=1, a=w(66), n=w(42), o=w(32)), friso=dict(heroi=1, a=w(78), n=w(55), o=w(45)), bordas=dict(a=w(42), n=j(50), o=w(18, 3)), ortostato=dict(a=w(80), n=w(70), o=w(60)), reboco=dict(a=w(78), n=w(70), o=w(60)), marmore=dict(a=w(80), n=w(70), o=w(60)), caixao=dict(a=w(74), n=w(45), o=w(36)), seixo=dict(a=w(50), n=j(46), o=w(18, 3)),
+    emblema=dict(heroi=1, a=w(36), n=j(38), o=w(14, 4)), painel=dict(set='painel-trono', heroi=1, a=w(76), n=w(55), o=w(50)))
 if __name__ == '__main__': of.banca(FAZ, GUARDA, '-2', extra=('desenho',))
