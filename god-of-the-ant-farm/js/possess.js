@@ -677,11 +677,13 @@
   const GROUND = { estrada: 'Na estrada', ponte: 'Na ponte', bosque: 'No bosque', mar: 'No mar', rio: 'Na água' };
   K.where = function (v) {
     const w = Po.where(v); if (!w) return null; const S = G.S;
-    const q = quarterAt(v.x, v.y); const dq = q && !q.whole ? q : null;
+    let q = quarterAt(v.x, v.y);
     // (the town one is in: the one whose ground this is — a quarter's, a town's whole —, else the nearest when within it; two
     // towns side by side, the ground says which)
-    const near = w.setId ? S.settlements.get(w.setId) : null; const set = (q && S.settlements.get(q.set)) || (w.town ? near : null);
-    const kt = set ? K.town(v, set) : '', tn = set && kt ? set.name : null, nn = near && K.town(v, near) ? near.name : null;
+    // (inside a building one is in its town, whoever's ground lies nearest: in the hall of Mênfis's palace the line said Roma — L-2625)
+    const casa = v.inside ? S.buildings.get(v.inside) : null, dela = casa ? S.settlements.get(casa.set) : null; if (dela && q && q.set !== dela.id) q = null;
+    const near = dela || (w.setId ? S.settlements.get(w.setId) : null); const set = dela || (q && S.settlements.get(q.set)) || (w.town ? near : null);
+    const dq = q && !q.whole ? q : null; const kt = set ? K.town(v, set) : '', tn = set && kt ? set.name : null, nn = near && K.town(v, near) ? near.name : null;
     let kd = '', seen = '', txt;
     if (dq) { kd = K.district(v, dq); if (!kd) seen = K.seen(dq, v.x, v.y); txt = kd ? dq.name + (tn ? ', ' + tn : '') : G.cap(seen) + (tn ? ' — ' + tn : ''); }
     else if (set) { if (!tn) seen = K.seen(q && q.whole ? q : { whole: 1, set: set.id }, v.x, v.y); txt = tn || G.cap(seen); }

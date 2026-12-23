@@ -206,11 +206,15 @@
       person = o.id; M3.n++;
       const yaw = at && Number.isFinite(at.yaw) ? at.yaw : G.Cam3D.yaw; G.Avatar.attach(o, yaw); G.Cam3D.attach(G.Avatar.pos(), at && Number.isFinite(at.olhar) ? at.olhar : yaw); if (at && Number.isFinite(at.tomba)) G.Cam3D.pitch = at.tomba;
       const mostra = () => { G.IncUI.fade(1, 0, at ? 0.9 : 0.5); if (at && at.chega) at.chega(); else G.IncUI.toast(`Agora você vive a vida de ${o.name}.`); };
-      if (!at || !at.espera) { mostra(); return; }
-      const t0 = M3.t; const olha = () => { if (M3.state !== 'INC') return; const t = M3.t - t0; if (t > 0.3 && (t > (at.limite ? at.limite() : 9) || !at.espera())) mostra(); else G.IncUI.fade(1, 1, 0.12, olha); }; olha();
+      if (!at || !at.espera) mostra(); else segura(at, mostra);
     });
     return true;
   };
+  // (the dark held while the place asked for is made ready — at.espera —, a few seconds at most — at.limite)
+  function segura(at, mostra) { const t0 = M3.t; const olha = () => { if (M3.state !== 'INC') return; const t = M3.t - t0; if (t > 0.3 && (t > (at.limite ? at.limite() : 9) || !at.espera())) mostra(); else G.IncUI.fade(1, 1, 0.12, olha); }; olha(); }
+  // (the same dark drawn over the body where it stands: the tour's first palace, the eye just come down from the god's view and the front not
+  // dressed yet — L-2624)
+  M3.cortina = function (at) { if (M3.state !== 'INC') return false; G.IncUI.fade(0, 1, 0.35, () => { if (M3.state === 'INC') segura(at, () => { G.IncUI.fade(1, 0, 0.9); at.chega(); }); }); return true; };
 
   // ------------------------------ the frame ------------------------------
   M3.cover = () => M3.state === 'INC' || M3.state === 'DYING' || (M3.state === 'TO_INC' && M3.t >= TIN[1]) || (M3.state === 'TO_GOD' && M3.t < TOUT[0]);

@@ -448,7 +448,7 @@ void main() {
   // (o: the record of makeOpen — b, p, grp, shade. Until the people's pack is in, or on the leanest quality, or with no recipe: nothing, the
   // inside as before. The new rooms are made in slices of a frame, out of sight (o.salaN); whole, the furniture is made again without the
   // pieces they draw, and in that same frame the one goes in and the other out (Sa.entra): the old inside is drawn until then)
-  Sa.FATIA = 3.5; // (milliseconds a frame)
+  Sa.FATIA = 3.5; const fatia = () => Sa.FATIA * ((G.Realm && G.Realm.folga) || 1); // (milliseconds a frame; more behind the dark of a passage: Realm.folga)
   const nobre = b => !!(G.Nobre3D && G.Nobre3D.on() && RECEITAS.has(Sa.povoDe(b)));
   Sa.rooms = (b, p) => p.rooms.filter(m => Sa.receita(Sa.povoDe(b), m.fn));
   // (a building the people's art dresses: a noble room in it, or a front of its own)
@@ -473,7 +473,7 @@ void main() {
       if (!o.salaN || o.salaN.sig !== sig) { larga(o.salaN); o.salaN = null; const s = { sig, obras: [], toma: new Set(), grp: new (TR().Group)(), inteira: false, k: 0 }; s.grp.name = 'salas'; s.grp.matrixAutoUpdate = false; o.salaN = s;
         // (a recipe that breaks leaves its own room as it was, and only it: one of them had undressed the whole palace — L-2608)
         for (const m of Sa.rooms(o.b, o.p)) tenta(() => s.obras.push(Sa.comeca(o.b, o.p, m, luz))); }
-      const s = o.salaN; while (s.k < s.obras.length) { const ob = s.obras[s.k]; let fim = false; if (!tenta(() => { fim = ob.anda(Sa.FATIA); })) { ob.larga(); s.obras.splice(s.k, 1); continue; } if (!fim) { bom = true; return; } for (const id of ob.toma) s.toma.add(id); if (ob.fachos) ob.ar = fazAr(ob, ob.fachos); s.grp.add(ob.grp); s.k++; if (s.k < s.obras.length) { bom = true; return; } }
+      const s = o.salaN; while (s.k < s.obras.length) { const ob = s.obras[s.k]; let fim = false; if (!tenta(() => { fim = ob.anda(fatia()); })) { ob.larga(); s.obras.splice(s.k, 1); continue; } if (!fim) { bom = true; return; } for (const id of ob.toma) s.toma.add(id); if (ob.fachos) ob.ar = fazAr(ob, ob.fachos); s.grp.add(ob.grp); s.k++; if (s.k < s.obras.length) { bom = true; return; } }
       if (!s.obras.length) return; s.inteira = true; o.itemsDue = true; bom = true; });
     if (!bom) { larga(o.salaN); o.salaN = null; o.salaErro = sig; } // (counted by tryRun; the inside as before, not tried again until something changes)
   };
@@ -489,7 +489,7 @@ void main() {
   function fazPortas(o, sig, luz) {
     if (!o.folhasN || o.folhasN.sig !== sig) { larga(o.folhasN); const povo = Sa.povoDe(o.b), S = { povo, lados: {}, itens: [], colunas: [], yaw: 0, o: [0, 0, 0], precioso: G.Nobre3D.materia(o.b).precioso }; const ob = Sa.obra(povo, S, luz), grp = new (TR().Group)(); grp.name = 'portas'; o.folhasN = { sig, obras: [ob], grp };
       for (const l of o.leaves) { const d = o.p.doors.find(q => q.id === l.f.id), f = d && d.kind !== 'grade' && Sa.folhaDe(povo, l.f.w); if (f) ob.portas.set(l.f.id, { nome: f.nome, duas: f.duas, w: l.f.w, h: l.f.h }); } }
-    const s = o.folhasN; if (!s.obras[0].anda(Sa.FATIA)) return; larga(o.folhas); o.folhas = s; o.folhasN = null; pendura(o, s); arruma(o); o.grp.add(s.grp);
+    const s = o.folhasN; if (!s.obras[0].anda(fatia())) return; larga(o.folhas); o.folhas = s; o.folhasN = null; pendura(o, s); arruma(o); o.grp.add(s.grp);
   }
   // (are the leaves of an open inside hung — the front keeps its own, shut, until then: Fachada3D)
   Sa.penduradas = id => { const o = VIDA.get(id); return !!o && !!(o.folhas || o.folhasErro); };

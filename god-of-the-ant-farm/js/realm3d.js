@@ -16,7 +16,9 @@
 (function (G) {
   let N = G.N; const T = G.T, W = G.W;
   G.mapHooks.push(n => { N = n; });
-  const R3 = G.Realm = { on: false, built: 0, failed: null, stats: { chunks: 0, near: 0, builds: 0, rebuilds: 0, parts: 0, farBuilds: 0, ms: 0 } };
+  // (folga: how many times its milliseconds each worker of a frame may take — the chunks, the noble rooms, the fronts, the light's bake —: 1, but
+  // in a frame nobody sees, behind a passage's dark; asked frame by frame, it falls back to 1 by itself — D-1306)
+  const R3 = G.Realm = { folga: 1, on: false, built: 0, failed: null, stats: { chunks: 0, near: 0, builds: 0, rebuilds: 0, parts: 0, farBuilds: 0, ms: 0 } };
   const C = 16, TAU = Math.PI * 2;
   const Sp = () => G.Space;
   // quality: what the machine can carry (the player's choice, kept in this browser only) — the same world and the same light
@@ -782,13 +784,14 @@
     G.Ground3D.tick(focus);
     // (the clouds' shadows move as the sky's clouds do; darker under a bright sun, none at night)
     G.Ground3D.clouds(0, 0, skyU.cover.value, 0); // (the clouds' shadows are the sky's now, on every material along the key light — ceu3d.js: gxLightAt —, not the land's own)
-    if (focus) stream(focus.X, focus.Z, budget === undefined ? 6 : budget);
+    if (focus) stream(focus.X, focus.Z, (budget === undefined ? 6 : budget) * R3.folga);
     G.Build3D && G.Build3D.insideTick && G.Build3D.insideTick(rdt, focus); // (the insides round the body: before the people who stand in them)
     G.People3D && G.People3D.update && G.People3D.update(rdt, focus);
     G.Things3D && G.Things3D.update && G.Things3D.update(rdt, focus); // (before the fire's drawing: it hands over its flames)
     G.FX3D && G.FX3D.update && G.FX3D.update(rdt, focus);
     G.Dragon3D && G.Dragon3D.update && G.Dragon3D.update(rdt, focus);
     G.Grass3D && G.Grass3D.update && G.Grass3D.update(rdt, focus, camera);
+    R3.folga = 1;
     G.Agua3D.frame(); // (21c: a new frame — the picture behind the water copied again, where the quality has it)
     // (the flames' lights' pictures of the shadows, in a pass of their own: only what stands in the insides casts — D-707)
     shadeInsides();

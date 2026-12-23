@@ -254,7 +254,7 @@
     G.tryRun('Fachada3D', () => {
       if (!o.novo) { const F = Fa.fora(o.b); bom = true; if (F) o.novo = { sig, F, obras: [], inteira: false }; else o.erro = sig; return; }
       if (!o.novo.obras.length) { const s = Fa.comeca(o.b, { F: o.novo.F, sombra: (m, cast) => { m.castShadow = cast; m.receiveShadow = true; }, lod: o.nivel }); bom = true; if (s) o.novo = Object.assign(s, { sig, inteira: false }); else { o.novo = null; o.erro = sig; } return; }
-      const s = o.novo; if (!s.obras[0].anda(Fa.FATIA) || !s.obras[1].anda(Fa.FATIA)) { bom = true; return; }
+      const s = o.novo, ms = Fa.FATIA * ((G.Realm && G.Realm.folga) || 1); if (!s.obras[0].anda(ms) || !s.obras[1].anda(ms)) { bom = true; return; }
       s.tira = tira(s.F, s.toma); s.tira.form = s.F.form; s.inteira = true; mostra(s, false); pede.set(o.b.id, s.tira); bom = true; });
     if (!bom) { larga(o.novo); o.novo = null; o.erro = sig; } // (counted by tryRun; the front as it was, not tried again until something changes)
     else if (o.novo && o.novo.inteira) { if (!o.novo.tira.chave && !feito.has(o.b.id)) feito.set(o.b.id, ''); encaixa(o); }
@@ -295,6 +295,8 @@
   Fa.clear = function () { for (const o of [...VIDA.values()]) fora(o); VIDA.clear(); Fa.flames.length = 0; pede = new Map(); feito = new Map(); vez++; passo = 0; perto = []; };
   // (is a front being made, or waiting for its chunk — for who waits to look: the studio, the proofs)
   Fa.busy = () => { for (const b of perto) if (nobre(b) && temQuadra(b)) { const o = VIDA.get(b.id); if (!o) return true; if (o.novo || deve(o)) return true; } for (const o of VIDA.values()) if (o.sai) return true; return false; };
+  // (is this building's front whole and in its place — or has it none to make —: for who waits behind the dark, the tour)
+  Fa.pronta = b => { if (!TR() || !nobre(b)) return true; const o = VIDA.get(b.id); if (!o) return false; return o.erro === sigDe(o) || (!!o.atual && !o.novo && !o.sai && !deve(o)); };
   Fa.info = () => [...VIDA.values()].map(o => ({ id: o.b.id, povo: Sa.povoDe(o.b), nivel: o.nivel, mostra: !!o.atual, falta_fazer: o.novo ? o.novo.obras.reduce((a, q) => a + q.fila.length, 0) + (o.novo.inteira ? 0 : 1) : 0, espera: !!(o.novo && o.novo.inteira), erro: o.erro, sai: o.sai, chave: o.atual ? o.atual.tira.chave : null, tri: o.atual ? Math.round(o.atual.obras.reduce((a, q) => a + q.custo.tri, 0)) : 0, chamadas: o.atual ? o.atual.obras.reduce((a, q) => a + q.custo.chamadas, 0) : 0, falta: o.atual ? [...o.atual.obras[0].falta, ...o.atual.obras[1].falta] : [], fatia: o.atual ? Math.max(...o.atual.obras.map(q => q.fatia)) : 0 }));
   G.worldHooks.push(() => Fa.clear());
 })(window.G);
