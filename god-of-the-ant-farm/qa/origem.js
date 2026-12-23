@@ -34,7 +34,9 @@
 //  o20 o save de antes das fibras: todo o pano dele é de lã, a fornada do tear dele acaba, a roupa dele é a mesma;
 //  o21 o pano do povo, para quem o desenha (a roupa, a vela): o do egípcio de linho, o do asteca de algodão, o de quem não tem a
 //     fibra nunca; sem pano, o couro ou a esteira; igual antes de um save e depois do load;
-//  o22 quem tem fibra ergue o tear: o campo de linho basta ao planejador; sem ovelha nem campo nem fibra, nenhum.
+//  o22 quem tem fibra ergue o tear: o campo de linho basta ao planejador; sem ovelha nem campo nem fibra, nenhum;
+//  o23 a mão da fibra: com o teto dos ofícios cheio, o campo maduro ainda tem a sua mão, e o tear a dele enquanto não há pano; com a comida
+//     em risco, ou sem campo de fibra, a conta de sempre; e o lavrador de duas plantações vai à que espera a colheita (L-2303).
 const fs = require('fs'), path = require('path');
 const M = require('./nodemundo.js');
 const G = M.load({ qa: true, extra: ['js/space.js', 'qa/origem-inv.js'] });
@@ -615,6 +617,32 @@ if (on('o22')) {
   const none = plan(); const b = fibreField(set, 'flax'); set._fibra = null; if (b && field1(set, f)) bad.push('com o linhal de pé, uma aldeia de doze pede outro'); const field = b ? plan() : null; if (b) god(() => V.removeBuilding(b)); give('f:' + f.id, 'algodao', 8); const store = plan();
   if (none) bad.push('sem ovelha, campo nem fibra, o planejador pede um tear'); if (!b) bad.push('nenhuma beira para o linhal'); else if (!field) bad.push('com o linhal de pé, nenhum tear pedido'); if (!store) bad.push('com algodão no armazém, nenhum tear pedido');
   ok('o22 quem tem fibra ergue o tear: o linhal basta; sem fibra nenhuma, nenhum', !bad.length && !errs(), `${f.name}, ${set.name}: sem nada ${none}, com o linhal ${field}, com algodão no armazém ${store}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
+}
+
+// ================================================================ o23 the fibre's hand past the ceiling
+if (on('o23')) {
+  open(); const bad = []; const f = ofCiv('asteca'), set = capOf(f); for (const k of E.FIBRAS) clear('f:' + f.id, k); clear('f:' + f.id, 'tecido');
+  // (the ceiling full of the trades that come first: the farmer and the weaver are left out of it)
+  const full = () => ({ estivador: 9, vigia: 9, oleiro: 9, lavrador: 1, tecelao: 1 }), A = 10; const ask = () => E.share(full(), set, f, A);
+  for (const b of [...S.buildings.values()]) if (b.set === set.id && b.type === 'plantacao') god(() => V.removeBuilding(b));
+  f.stock.food = V.cap(f.id); const none = ask();
+  const b = fibreField(set, 'cotton'); if (!b) bad.push('nenhum chão quente para o algodoal');
+  else {
+    ripe(b); for (const p of b.pl) { p.g = 0.5; p.f = 0; } const green = ask(); ripe(b); const with1 = ask();
+    give('f:' + f.id, 'algodao', 6); const loom = ask(); give('f:' + f.id, 'tecido', 6, 'algodao'); const clad = ask();
+    const fd = f.stock.food; f.stock.food = 1; const risk = ask(); f.stock.food = fd;
+    const n = o => `${o.lavrador || 0}/${o.tecelao || 0}`; const got = [none, green, with1, loom, clad, risk].map(n).join(' ');
+    if (got !== '0/0 0/0 1/0 1/1 1/0 0/0') bad.push(`lavrador/tecelão sem campo, verde, maduro, com fibra, com pano, com fome: ${got}`);
+    // (and the town asks for him, with an orchard ripe too and one hand to spare for all its estates)
+    const pp = V.findSite(set, 'pomar'), po = god(() => V.addBuilding('pomar', pp[0], pp[1], set.id, true)); po.crop = 'apple'; ripe(po); ripe(b); f.stock.food = V.cap(f.id); if (!(E.demand(set, f, 5).lavrador >= 1)) bad.push('com o pomar maduro, a cidade não pede o lavrador do algodão'); god(() => V.removeBuilding(po));
+    // (two plantations, one farmer: from the one picked bare to the one that waits, and he stays where he is while it does)
+    set._crop = { plantacao: { d: S.day, k: 'cacao' } }; const pos = V.findSite(set, 'plantacao'); set._crop = null; const c = pos && god(() => { const q = V.addBuilding('plantacao', pos[0], pos[1], set.id, true); q.crop = 'cacao'; return q; }); if (!c) bad.push('nenhum chão para a segunda plantação'); else {
+      ripe(c); for (const p of c.pl) p.f = 0; ripe(b); const v = handOf(set)[0]; const was = v.role; for (const o of people(x => x.set === set.id && x.role === 'lavrador')) { o.role = 'coletor'; o.job = 0; } v.role = 'lavrador'; v.job = c.id;
+      E.place(set); const a1 = v.job === b.id; ripe(c); E.place(set); const a2 = v.job === b.id; for (const p of b.pl) p.f = 0; E.place(set); const a3 = v.job === c.id; v.role = was;
+      if (!a1 || !a2 || !a3) bad.push(`o lavrador: ao algodão ${a1}, fica ${a2}, volta ao cacau ${a3}`);
+    }
+  }
+  ok('o23 a mão da fibra: o campo maduro e o tear têm a sua, com o teto dos ofícios cheio; com fome ou sem campo, a conta de sempre', !bad.length && !errs(), `${set.name}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
 }
 
 console.log(fails.length ? `FALHARAM: ${fails.join(', ')}` : 'tudo passou');

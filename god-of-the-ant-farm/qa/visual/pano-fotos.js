@@ -35,10 +35,10 @@ const POVOS = (process.env.POVOS || 'egipcio,asteca').split(',');
         const pos = env.at || (G.Estates.fibraSite && G.Estates.fibraSite(set, CROP[0], false)); if (!pos) return { err: 'sem chão para o campo de ' + CROP[1] };
         const until = (c, m) => { for (let k = 0; k < m; k++) { if (c()) return k; G.Main.frameFor(33); } return -1; };
         // (the side the eye is on: the most open and dry; the row in the middle of the field, its far third ripe behind them, the rest just
-        // sown, so the clothes are seen whole; the game of before has no such crop: the same lot tilled and bare)
+        // sown, so the clothes are seen whole; the game of before has no such crop: the same people on the same bare lot, its field not yet made)
         const side = env.side || [[0, 1], [1, 0], [0, -1], [-1, 0]].map(d => { let bad = 0; for (let a = 1.6; a < 4; a += 0.5) for (let l = -1.5; l <= 1.5; l += 0.5) { const i = W.idx(pos[0] + 1.5 + d[0] * a + d[1] * l, pos[1] + 1.5 + d[1] * a + d[0] * l); if (S.type[i] <= G.T.RIVER || !W.walkable(i)) bad += 3; if (S.treeAt[i] || S.objAt[i]) bad += 1; } return [bad, d]; }).sort((a, b) => a[0] - b[0])[0][1];
         const nova = !!G.Estates.fibraSite, far = k => ((k % 3) - 1) * side[0] + (Math.floor(k / 3) - 1) * side[1] < 0; let campo = '';
-        G.inSim++; try { const b = G.Village.addBuilding('plantacao', pos[0], pos[1], set.id, true); b.crop = nova ? CROP[0] : CROP[2]; b.pl = Array.from({ length: 9 }, (_, k) => (nova && far(k) ? { g: 1, f: 1.6 } : { g: nova ? 0.12 : -1, f: 0 })); campo = G.Village.nameOf('plantacao', b);
+        G.inSim++; try { const b = G.Village.addBuilding('plantacao', pos[0], pos[1], set.id, true); b.crop = nova ? CROP[0] : CROP[2]; if (!nova) b.built = false; b.pl = Array.from({ length: 9 }, (_, k) => (nova && far(k) ? { g: 1, f: 1.6 } : { g: 0.12, f: 0 })); campo = G.Village.nameOf('plantacao', b);
           if (nova) { G.Depot.make('f:' + f.id, 'tecido', 8, { code: 'teste', of: CROP[1] }); const e = f.eco || (f.eco = {}); (e.last || (e.last = {})).veste = null; e.last.veste = G.Eco.veste(f); G.Atmos.flush(); } } finally { G.inSim--; }
         const cx = pos[0] + 1.5, cy = pos[1] + 1.5;
         const people = [...S.villagers.values()].filter(o => o.fac === undefined ? G.Fac.ofV(o) === f : o.fac === f.id).filter(o => o.age >= 18 && !o.aboard).sort((a, b) => a.id - b.id);

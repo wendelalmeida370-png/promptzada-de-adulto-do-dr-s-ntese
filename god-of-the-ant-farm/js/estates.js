@@ -319,8 +319,39 @@
     let budget = Math.max(hungry ? 0 : 1, Math.floor(A * (hungry ? 0.08 : climb ? 0.12 : 0.2)));
     const give = {};
     for (let round = 0; budget > 0 && round < 4; round++) for (const r in mine) { if (budget <= 0) break; if ((give[r] || 0) < mine[r]) { give[r] = (give[r] || 0) + 1; budget--; } }
+    if (mine.lavrador && !give.lavrador && fibreHand(set, fac)) give.lavrador = 1; // (the ripe fibre's hand, before the orchard's took the one the town spares)
     for (const r in give) out[r] = (out[r] || 0) + give[r];
     void tot; return out;
+  };
+
+  // (the fibre's hand is kept as the shepherd's is — D-1068, L-2303 —: with the people's food safe, one hand past the ceiling of the
+  // trades while a field of fibre stands ripe, and one at the loom while the people has that fibre and no cloth. A town of forty at its
+  // ceiling asked for the farmer, never got him, and its cotton stood ripe for years. No field of fibre: nothing changes)
+  const ripeOf = b => { let n = 0; for (const p of b.pl || []) if (p.g >= 0 && p.f >= 1) n++; return n; };
+  const fibreOf = b => { const c = CR[b.crop]; return c && c.fibra ? c.out : null; };
+  function fibreHand(set, fac) { return E.byType(set.id, 'plantacao').some(b => fibreOf(b) && ripeOf(b) >= 3) && !!(G.Village.foodSafe && G.Village.foodSafe(fac.id)); }
+  const oldKept = E.kept;
+  if (oldKept) E.kept = function (set, fac, ask) {
+    let k = oldKept.apply(this, arguments);
+    if (!ask || !(ask.lavrador > 0 || ask.tecelao > 0)) return k;
+    const has = E.byType(set.id, 'plantacao').some(b => { const g = fibreOf(b); return !!g && (fac.stock[g] || 0) >= 2; }), ripe = fibreHand(set, fac);
+    if (!(ripe || has) || !(G.Village.foodSafe && G.Village.foodSafe(fac.id))) return k;
+    const one = r => { if (ask[r] > 0) (k || (k = {}))[r] = Math.max(k[r] || 0, 1); };
+    if (ripe) one('lavrador'); if (has && !((fac.stock.tecido || 0) >= 4)) one('tecelao');
+    return k;
+  };
+  // (and the one farmer of a town of more than one plantation goes where the picking waits: from a field picked bare to the ripe fibre with
+  // no hand, and back)
+  const oldPlace = E.place;
+  E.place = function (set) {
+    oldPlace(set);
+    const F = E.byType(set.id, 'plantacao'); if (F.length < 2 || !F.some(fibreOf)) return;
+    const at = new Map(); for (const v of G.S.villagers.values()) if (v.set === set.id && v.role === 'lavrador' && v.job) { const o = at.get(v.job); if (o) o.push(v); else at.set(v.job, [v]); }
+    for (const b of F) {
+      if (at.has(b.id) || ripeOf(b) < 3) continue;
+      const from = F.find(q => q !== b && at.has(q.id) && (at.get(q.id).length > 1 || ripeOf(q) < 3)); if (!from) continue;
+      const v = at.get(from.id).pop(); if (!at.get(from.id).length) at.delete(from.id); v.job = b.id; at.set(b.id, [v]);
+    }
   };
 
   // ------------------------------ the day's work ------------------------------
