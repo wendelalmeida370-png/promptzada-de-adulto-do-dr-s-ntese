@@ -714,6 +714,8 @@ class Peca:
     def __init__(self, nome, alta, leve, vezes=None, peso=1.0, gaiola=.02, id=0, angulo=60, inteira=False, sombra=True, lugar=None, longe=None, modelo=''):
         self.nome = nome; self.alta = junta(alta) if isinstance(alta, (list, tuple)) else alta; self.leve = leve if leve.N is not None else fecha_normais(leve, angulo); self.vezes = [np.eye(4)] if vezes is None else [np.asarray(M, float) for M in vezes]
         self.peso, self.gaiola, self.id, self.inteira, self.sombra, self.lugar, self.longe, self.modelo = peso, gaiola, id, inteira, sombra, lugar, longe, modelo; self._longe = None
+        T, V, q = self.leve.tri(), self.leve.V, self.leve.uv; a = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1); e1, e2 = q[T[:, 1]] - q[T[:, 0]], q[T[:, 2]] - q[T[:, 0]]; b = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]); k = np.sqrt(b / np.maximum(a, 1e-15)); sem = a[k < .2 * np.median(k)].sum() / a.sum()
+        if sem > .2 or b.sum() == 0: raise ValueError('%s: %.0f %% da pele leve sem lugar na figura (junta de uma forma sem uv? abre() lhe dá uma)' % (nome, 100 * sem))
 
     def de_longe(self, m):
         """The far one laid by hand, its points some of the light one's (the same uv, in metres): the packing gives them the same place in the
