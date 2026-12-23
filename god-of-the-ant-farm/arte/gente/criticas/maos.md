@@ -168,7 +168,16 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
    - o vão debaixo do indicador → fechado; fica a sombra na raiz do polegar
 43. **As quatro mãos à procura de falhas na conta, e não só no olho**
    - um caçador de saltos: 160 mil pontos junto da pele, à procura de onde a distância dá um pulo → um degrau de um quarto de milímetro no meio do anelar dele, porque a palma era somada aos dedos já longe dela; agora entra aos poucos (restam 2 pontos em 140 mil, no fundo de uma dobra)
-- **44.** As veias do dorso com a beira esfiapada, «cicatriz»; a beira das unhas em dentes; a palma dela entrava até 8 mm no braço dele. → As veias eram boas no barro e más na rede: os fios cruzavam a crista. Porta nova (`deita`): de duas maneiras de cruzar um par de triângulos, a que fica mais perto da pele verdadeira. A veia ficou lisa sem um triângulo a mais. O antebraço longe da mão paga fios mais finos no dorso. O assento dela pousa mais de leve.
-- **45.** O punho dele com um degrau do lado do mínimo (a almofada caía fora do antebraço); o arco das veias em cano ligado; as juntas das pontas sem idade. → A almofada do mínimo inclinada para dentro, o arco com metade da altura e mais fino no meio, dois grãos desiguais na última junta (a artrose), só nele.
-- **46.** Um corte serrilhado na palma da mão que pende, na raiz do mínimo. → Não era ruga: a dobra da junta do meio deixava de valer de repente a 26 mm dela, e a palma tinha um degrau de 0,4 mm. Agora morre aos poucos; a caça aos saltos do campo dá zero nas mãos (um, no fundo de uma dobra, na da caneca).
-- **47.** A beira livre da unha era uma lâmina em pé, mais fina do que o fio da rede: serra. → Refeita: a unha sai de baixo da pele na raiz e deita na carne na ponta, cortada rente, com um degrau da grossura dela e o sulco por baixo. As quinas mais redondas.
+44. **As veias esfiapadas, os dentes na beira das unhas, a palma dela funda no braço dele**
+   - a veia parecia uma cicatriz: era boa no barro e má na rede, cujos fios cruzavam a crista → uma porta nova (`deita`): de duas maneiras de cruzar um par de triângulos, a que fica mais perto da pele verdadeira; lisa, sem um triângulo a mais
+   - fios de mais no antebraço → pagam fios mais finos no dorso
+   - 8,6 mm da palma dela dentro do braço dele, escondidos → pousa mais de leve: quase nada passa de 5
+45. **As abertas**
+   - um degrau no punho dele do lado do mínimo → a almofada inclina-se para dentro, sobre o antebraço
+   - o arco das veias em cano ligado → metade da altura, mais fino no meio
+   - as juntas das pontas sem idade → dois grãos desiguais (a artrose), só nele
+46. **A palma da que pende**
+   - um corte serrilhado na raiz do mínimo → não era ruga: a dobra da junta do meio deixava de valer de repente a 26 mm dela e a palma tinha um degrau de 0,4 mm; agora morre aos poucos (a caça aos saltos dá zero em três mãos e um na da caneca, no fundo de uma dobra)
+47. **As unhas**
+   - a beira livre era uma lâmina em pé, mais fina do que o fio da rede: uma serra → refeita: sai de baixo da pele na raiz, deita na carne na ponta, cortada rente, com um degrau da grossura dela e o sulco por baixo
+   - as quinas quadradas alargavam a ponta do dedo → mais redondas
