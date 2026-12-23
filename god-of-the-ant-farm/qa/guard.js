@@ -3653,6 +3653,11 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
   if (t && (P.size < 30 || U.size < 40)) fails.push(`todo papel tem as suas palavras: a regra só achou ${P.size} papéis e ${U.size} usos no int-postos.js (regra 493)`);
   for (const f of files) if (/^(int-|act-)/.test(f) || /In\.posto(Rule|Uso|Peca)\(/.test((src[f] || []).join('\n'))) (src[f] || []).forEach((l, k) => { const c = semC(l); for (const x of c.matchAll(f === 'int-postos.js' ? /\bo\('([\w-]+)'/g : /\bpapel: '([\w-]{2,})'/g)) if (!P.has(x[1])) fails.push(`todo papel tem as suas palavras: ${f}:${k + 1} dá um posto a «${x[1]}», que o In.PAPEIS não conhece (regra 493)`); });
   const st = ((src['interiors.js'] || []).join('\n').match(/In\.USE_ST = \{([^}]*)\}/) || [])[1] || ''; for (const x of st.matchAll(/(?:^|[\s,])'?([\w-]+)'?: '/g)) if (t && !U.has(x[1])) fails.push(`todo papel tem as suas palavras: o uso «${x[1]}» (In.USE_ST) não diz quem o faz (USOS ou POSTO_SEM do int-postos.js; regra 493)`); }
+// 494. "a tábua dos postos primeiro": o int-postos.js carrega logo depois do interiors.js, antes de todo arquivo de planta — a regra de um tipo no arquivo dele (In.postoRule) chega
+// depois da de sempre e vale por cima dela —; um arquivo que o index.html carrega antes (um act-*.js) só registra num G.worldHooks.push, ou o In.postoRule ainda não existe e a página quebra
+{ const ord = [...fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').matchAll(/<script src="js\/([\w-]+\.js)"/g)].map(m => m[1]), at = ord.indexOf('int-postos.js');
+  if (at < 0 || ord[at - 1] !== 'interiors.js') fails.push('a tábua dos postos primeiro: o int-postos.js não vem logo depois do interiors.js no index.html (regra 494)');
+  for (const f of files) if (ord.indexOf(f) >= 0 && ord.indexOf(f) < at) (src[f] || []).forEach((l, k) => { if (/\.posto(Rule|Uso|Peca|Papel)\(/.test(semC(l)) && !/worldHooks\.push/.test(l)) fails.push(`a tábua dos postos primeiro: ${f}:${k + 1} registra um posto antes de o int-postos.js carregar (num G.worldHooks.push; regra 494)`); }); }
 
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);

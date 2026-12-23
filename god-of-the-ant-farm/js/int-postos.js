@@ -32,7 +32,8 @@
 //    2. a rule of the type: In.postoRule(tipo, fn), from the trade's own file — never by editing this one;
 //    3. the tables: In.postoUso (by the plan's use) and In.postoPeca (by the piece), which any file may add to.
 //
-//  A NEW TRADE, in its own file (loaded after this one):
+//  A NEW TRADE, in its own file (this one loads right after the interiors.js: every int-*.js may say it as it loads; a file before
+//  them in index.html — an act-*.js — says it in a G.worldHooks.push, with a function of its own, not one made anew each time):
 //    In.postoUso('sondar', { papel: 'fiscal', oficio: 'fiscal' });                      // a new use of a place, whatever the piece
 //    In.postoPeca('mesa-alfandega', 'conferir', { papel: 'fiscal', oficio: 'fiscal' }); // that piece's use only
 //    In.postoRule('cadeia', K => [
@@ -102,7 +103,7 @@
 
   // ------------------------------ the rules of the types ------------------------------
   const RULES = new Map();
-  In.postoRule = function (tipo, fn) { if (typeof fn !== 'function') { RULES.delete(tipo); sayVer++; return; } let L = RULES.get(tipo); if (!L) RULES.set(tipo, L = []); L.push(fn); sayVer++; };
+  In.postoRule = function (tipo, fn) { if (typeof fn !== 'function') { RULES.delete(tipo); sayVer++; return; } let L = RULES.get(tipo); if (!L) RULES.set(tipo, L = []); if (L.includes(fn)) return; L.push(fn); sayVer++; }; // (the same rule twice — a file that says it in a world hook — is one)
 
   // ------------------------------ reading a plan ------------------------------
   const STANDS = { sit: 1, eat: 1, rock: 1, sittalk: 1 };

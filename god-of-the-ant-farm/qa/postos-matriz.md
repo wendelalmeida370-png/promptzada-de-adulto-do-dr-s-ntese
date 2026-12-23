@@ -71,7 +71,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | **chumbo** | **nenhuma**: nenhuma jazida | — | 1 postos: falsificador |
 | **feno** | **nenhuma**: a manjedoura gasta comida do armazém (ORIGEM.md §6 E) | — | 3 postos: pastor, cavalarico, mensageiro |
 | **sebo e gordura** | **nenhuma**: o abate não o separa (D-1014) | — | 1 postos: acougueiro |
-| **chifre de boi** | **nenhuma**: o abate não o separa (D-1014) | — | 1 postos: acougueiro |
+| chifre de boi | o armazém: chifre de rinoceronte | sim | 1 postos |
 | **ervas de remédio** | **nenhuma**: nenhuma colheita de erva | — | 7 postos: medico, doente, curandeiro |
 | **casca de curtir** | **nenhuma**: o couro já chega curtido | — | 1 postos: coureiro |
 | **garum** | **nenhuma**: a salga só faz bacalhau e atum | — | 1 postos: salgador |
@@ -494,7 +494,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | ◻ | acougueiro · abater | açougueiro, pastor | o lugar do abate, com a argola | pedra, metal (bronze ou ferro) | 28 | 0/4 · 0/12 · 0/16 |  |
 | ◻ | acougueiro · vender | quem compra, pescador | o balcão e a balança | madeira, metal (bronze ou ferro) | 28 | 0/4 · 0/12 · 1/16 |  |
 | ◻ | acougueiro · defumar | açougueiro | o defumadouro | lenha, madeira | 28 | 0/4 · 0/12 · 0/16 |  |
-| ◻ | acougueiro · separar | coureiro, navegador | o sebo, o chifre e o couro à parte | **sebo e gordura**, **chifre de boi** | 28 | 0/4 · 0/12 · 0/16 |  |
+| ◻ | acougueiro · separar | coureiro, navegador | o sebo, o chifre e o couro à parte | **sebo e gordura**, chifre de boi | 28 | 0/4 · 0/12 · 0/16 |  |
 
 ### o curtume (não existe; a saída provável: um tipo novo, longe das casas)
 
