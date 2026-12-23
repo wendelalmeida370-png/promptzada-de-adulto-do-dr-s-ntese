@@ -9,7 +9,7 @@
 //   das salas, no lugar da tábua, do tamanho do vão, a grande em duas, virando com a porta do mundo, e a tábua de volta ao largar
 const fs = require('fs'), path = require('path'); process.chdir(path.join(__dirname, '..', '..'));
 const T = require('./tres-node.js'); const { G, M, THREE } = T.load({ extra: [] }); const Sa = G.Sala3D, N = G.Nobre3D, Sp = G.Space;
-const POVO = process.env.POVO || 'grego', WORLD = process.env.WORLD || 'mega', ID = +(process.env.ID || 29159); const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null; const quer = k => !ONLY || ONLY.has(k);
+const POVO = process.env.POVO || 'grego', WORLD = process.env.WORLD || 'mega', ID = +(process.env.ID || (POVO === "egipcio" ? 10609 : 29159)); const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null; const quer = k => !ONLY || ONLY.has(k);
 const fails = [], ok = (k, c, t) => { console.log(`${c ? '  ok   ' : '  FALHA'} ${k} ${t}`); if (!c) fails.push(`${k} ${t}`); };
 
 // ------------------------------ the pack ------------------------------
