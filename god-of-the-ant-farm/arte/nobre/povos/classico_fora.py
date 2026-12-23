@@ -142,23 +142,23 @@ def telha():
 
 # ------------------------------ the griffins at the column ------------------------------
 def fronte(x, w=5.1, h=3.0):  # (the stone's outline: a corbelled triangle, its sides a little hollow, its head blunt)
-    t = np.clip((np.abs(np.asarray(x, float) - w / 2) - .42) / (w / 2 - .42 - .10), 0, 1); return np.where(np.abs(np.asarray(x) - w / 2) < .42, h, np.interp(t, [0, .25, .5, .75, .97, 1], [h, 2.50, 1.90, 1.24, .55, .36]))
+    t = np.clip((np.abs(np.asarray(x, float) - w / 2) - .42) / (w / 2 - .42 - .10), 0, 1); return np.where(np.abs(np.asarray(x) - w / 2) < .42, h, np.interp(t, [0, .25, .5, .75, .97, 1], [h, 2.64, 2.12, 1.46, .62, .36]))
 
 
 def grifos():
     w, h = 5.1, 3.0; F = Folha(w, h, LUG['grifos'][2] / w, 2, em_x=False, W=LUG['grifos'][2], H=LUG['grifos'][3], seed=41); gesso_(F, 8); nua = F.c.copy(); xs = np.linspace(0, w, 121); borda = np.stack([xs, fronte(xs)], 1); P_ = lambda d: via(np.vstack([[(d, d * .9)], [(x, y) for x, y in [(x, min(y, h) - d * 1.15) for x, y in borda] if d <= x <= w - d and y > d * .9], [(w - d, d * .9)]]), True)
-    campo = F.mascara(lambda c, p: c.drawPath(P_(.27), p)); F.z += .060 * (1 - campo); tinta_(F, campo, '#24506e', .97, seed=5, gasto=.5); fora = 1 - campo
+    campo = F.mascara(lambda c, p: c.drawPath(P_(.27), p)); F.z += .060 * (1 - campo); tinta_(F, campo, '#24506e', .97, seed=5, gasto=.22); fora = 1 - campo
     aro = F.mascara(lambda c, p: c.drawPath(P_(.05), p)) * fora; tinta_(F, aro, C['vermelho'], .95, seed=6)
     for d, c in ((.075, C['creme']), (.235, C['creme'])): m = F.mascara(lambda q, p: q.drawPath(P_(d), mo.traca(p, .020))); tinta_(F, m, c, .97); F.poe(m, .006, 'redondo', .010, 'soma')
     # (rosettes along the frame, one after another over its length)
     k = P_(.155); ms = skia.PathMeasure(k, True); Lp = ms.getLength(); n = int(Lp / .215); pts = [ms.getPosTan((i + .5) * Lp / n)[0] for i in range(n)]; m = F.mascara(lambda c, p: [mo.roseta(c, p, q.x(), q.y(), .070, 8, .3, None) for q in pts]); F.poe(m, .013, 'redondo', .012, 'soma'); tinta_(F, m, C['creme'], .97, gasto=.15); m = F.mascara(lambda c, p: [mo.disco(c, p, q.x(), q.y(), .018) for q in pts]); F.poe(m, .007, 'redondo', .012, 'soma'); tinta_(F, m, C['ocre'], 1, gasto=0)
     X = w / 2; Q = fg.Cena(F, nua)
     # the altar with its hollow sides, the column that grows upward, the beam and the four round ends it carries
-    al = lambda c, p: c.drawPath(via(np.vstack([[(X - .62, .27), (X + .62, .27), (X + .62, .37)], bez((X + .56, .39), (X + .30, .50), (X + .30, .62), (X + .56, .72), 10), [(X + .62, .74), (X + .62, .84), (X - .62, .84), (X - .62, .74)], bez((X - .56, .72), (X - .30, .62), (X - .30, .50), (X - .56, .39), 10), [(X - .62, .37)]]), True), p); m = F.mascara(al); F.poe(m, .062, 'redondo', .03, 'max'); tinta_(F, m, C['creme'], .95, seed=9); [tinta_(F, m * F.faixa(a, b), c, .95, seed=3) for a, b, c in ((.275, .365, C['vermelho']), (.745, .835, C['vermelho']), (.38, .40, C['preto']), (.71, .73, C['preto']))]
-    fu = F.mascara(lambda c, p: c.drawPath(via([(X - .105, .84), (X + .105, .84), (X + .165, 1.90), (X - .165, 1.90)], True), p)); F.poe(fu, .115, 'redondo', .13, 'max'); tinta_(F, fu, C['vermelho'], .97, seed=4)
+    al = lambda c, p: c.drawPath(via(np.vstack([[(X - .62, .27), (X + .62, .27), (X + .62, .34)], bez((X + .56, .36), (X + .34, .42), (X + .34, .52), (X + .56, .58), 10), [(X + .62, .60), (X + .62, .68), (X - .62, .68), (X - .62, .60)], bez((X - .56, .58), (X - .34, .52), (X - .34, .42), (X - .56, .36), 10), [(X - .62, .34)]]), True), p); m = F.mascara(al); F.poe(m, .062, 'redondo', .03, 'max'); tinta_(F, m, C['creme'], .95, seed=9); [tinta_(F, m * F.faixa(a, b), c, .95, seed=3) for a, b, c in ((.275, .335, C['vermelho']), (.605, .675, C['vermelho']))]
+    fu = F.mascara(lambda c, p: c.drawPath(via([(X - .105, .68), (X + .105, .68), (X + .165, 1.90), (X - .165, 1.90)], True), p)); F.poe(fu, .115, 'redondo', .13, 'max'); tinta_(F, fu, C['vermelho'], .97, seed=4)
     for y0, y1, r_, c, a in ((1.90, 1.95, .20, C['ocre'], .115), (1.95, 2.09, .265, C['preto'], .135), (2.09, 2.13, .22, C['ocre'], .110), (2.13, 2.22, .30, C['azul'], .120), (2.22, 2.33, .40, C['creme'], .100)): m = F.mascara(lambda q, p: q.drawRoundRect(skia.Rect.MakeLTRB(X - r_, y0, X + r_, y1), .03 if r_ != .265 else .07, .03 if r_ != .265 else .07, p)); F.poe(m, a, 'redondo', (y1 - y0) * .5, 'max'); tinta_(F, m, c, .97, gasto=.2)
     m = F.mascara(lambda q, p: [mo.disco(q, p, X + (i - 1) * .245, 2.45, .105) for i in range(3)]); F.poe(m, .100, 'redondo', .04, 'max'); tinta_(F, m, C['vermelho'], .97, gasto=.2); m = F.mascara(lambda q, p: [mo.disco(q, p, X + (i - 1) * .245, 2.45, .060) for i in range(3)]); F.poe(m, .014, 'redondo', .02, 'soma'); tinta_(F, m, C['creme'], .97, gasto=.1)
-    e = .98; cores = {'pescoco': (C['creme'], .9), 'escama': (C['azul'], .85), 'bico': (C['ocre'], .97), 'lingua': (C['vermelho'], .9), 'crista': (C['azul'], .9), 'olho': (C['preto'], .95), 'asa-p0': (C['azul'], .92), 'asa-p1': (C['creme'], .95), 'asa-p2': (C['vermelho'], .92), 'asa-c': (C['ocre'], .92), 'asa-d': (C['azul'], .9), 'asa-braco': (C['creme'], .95), 'aza': (C['azul'], .75), 'garra': (C['preto'], .9), '*': ('#ead7ae', .92)}
+    e = .80; cores = {'pescoco': (C['creme'], .9), 'escama': (C['azul'], .85), 'bico': (C['ocre'], .97), 'lingua': (C['vermelho'], .9), 'crista': (C['azul'], .9), 'olho': (C['preto'], .95), 'asa-p0': (C['azul'], .92), 'asa-p1': (C['creme'], .95), 'asa-p2': (C['vermelho'], .92), 'asa-c': (C['ocre'], .92), 'asa-d': (C['azul'], .9), 'asa-braco': (C['creme'], .95), 'aza': (C['azul'], .75), 'garra': (C['preto'], .9), '*': ('#ead7ae', .92)}
     pose = dict(ergue=40, pf=((40, 88, 70, 86), (22, 74, 58, 80)), ph=((92, -54, 76, 88), (74, -60, 70, 88)))
     for s, sd in ((-1, 3), (1, 8)):
         P = fg.molda(fg.felino(pose, 'grifo', 'alta', seed=sd, cauda=3, boca=.35, gordo=.92, olha=.05), F.px * e); y0 = P.y0 + (P.m.shape[0] - 1 - np.nonzero(P.m.any(1))[0][-1]) / P.px; frente = P.x0 + P.m.shape[1] / P.px
@@ -169,7 +169,7 @@ def grifos():
 
 
 def faz_grifos():
-    F = grifos(); u_ = uvde('grifos'); m = pano_(F, .012, .036, u_, lambda x: fronte(x), 11800); m2 = pano_(F, .030, .10, u_, lambda x: fronte(x), 1700); return dict(mapa=mapas(F, .012), ver=F.assa(), modelos={'relevo-porta': [m, m2]})
+    F = grifos(); u_ = uvde('grifos'); m = pano_(F, .012, .036, u_, lambda x: fronte(x), 5900); m2 = pano_(F, .030, .10, u_, lambda x: fronte(x), 1300); return dict(mapa=mapas(F, .012), ver=F.assa(), modelos={'relevo-porta': [m, m2]})
 
 
 # ------------------------------ the bull's head, face to face; the shield; the disc ------------------------------
