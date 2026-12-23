@@ -2665,7 +2665,7 @@
     // for them if they said so (hold[2]), else let go. Nobody is put off a place they are on: the share-out of before gave the
     // places again in the order of the ids at every look, and whoever came in took the seat of the one sitting on it (L-1922)
     const rule = RULES[T.use];
-    const bedward = v => !v.sleeping && !!v.task && v.task.type === 'sleep' && (v.task.inW > S.clock || v.task.ww > S.clock); // (walking to bed, from the door or from the fire)
+    const bedward = v => !v.sleeping && !!v.task && v.task.type === 'sleep' && v.task.st >= 2; // (on the way to bed, from the door or from the fire, and rising from it: the walk is to that bed and from it, L-2281)
     const usesOf = v => {
       if (v.sleeping || bedward(v)) return ['deitar'];
       const tk = v.task; if (tk && tk.use) return [tk.use];
@@ -2811,7 +2811,7 @@
   }
   In.walkBetween = function (b, a, c) {
     const p = b && b.ip && TYPES[b.ip.t] ? In.plan(b) : null; if (!p || !p.ok || !p.grid || !a || !c) return Infinity;
-    return walkTo(fieldFrom(p, a), c.lv || 0, c.x, c.z, 0.35);
+    const m = walkTo(fieldFrom(p, a), c.lv || 0, c.x, c.z, 0.35); if (m < Infinity) return m; const w = In.pathIn(b, c, a); return w ? w.len : Infinity; // (as In.walkIn)
   };
   // who is passing the way in now (D-765): walking in from the door to their place (the errand's t.inW, the clock the walk ends
   // at) or out from their place to the door (v.saiT, G.Vg.leave) — { b, out, until } or null. The door opens for them; the
@@ -2870,8 +2870,11 @@
   // Infinity where the door does not reach it
   In.walkIn = function (b, pl) {
     const t = b && b.ip ? tableOf(b) : null; if (!t || !pl) return Infinity;
-    if (pl.it) { const e = t.spots.find(s => s.it.id === pl.item && s.q === pl.q); return e ? e.din : Infinity; }
-    const L = pl.use === 'chao' ? t.lie : t.floor; const f = L.find(q => q.lv === pl.lv && Math.abs(q.x - pl.x) < 1e-6 && Math.abs(q.z - pl.z) < 1e-6); return f ? f.din : Infinity;
+    const L = pl.use === 'chao' ? t.lie : t.floor; const e = pl.it ? t.spots.find(s => s.it.id === pl.item && s.q === pl.q) : L.find(q => q.lv === pl.lv && Math.abs(q.x - pl.x) < 1e-6 && Math.abs(q.z - pl.z) < 1e-6); if (!e) return Infinity;
+    // (a place one leans over to — the hearth behind the eating mat —, out of the feet's reach of any floor the walk comes to: the way
+    // the drawing takes there. With no metres, whoever was at it was in the street in the same step, L-2282)
+    if (e.din === Infinity && e.ok !== 0) { if (e.away === undefined) { const w = In.pathIn(b, pl); e.away = w ? w.len : Infinity; } return e.away; }
+    return e.din;
   };
   // the way itself (for the drawing — who goes in walks it, as the world times it: In.walkIn): from the door to the place, a few
   // points of the lot, each with its storey, [[x, z, lv], …], cut short where the floor between two of them is open (the walk
@@ -2889,7 +2892,7 @@
     const W = from ? fieldFrom(p, from) : fieldOf(p); const n = W.n;
     // (the point walked to: the place, standing; on a piece, the standing point of it the walk comes to first)
     let goal = [pl.x, pl.z];
-    if (pl.it) { let best = Infinity; for (const sp of ontoOf(pl.it)) { const f = fitStand(p, pl.it.lv, sp.x, sp.z, pl.it.niche ? null : pl.it.r); if (!f) continue; const d = walkTo(W, pl.it.lv, f[0], f[1], 0.35); if (d < best) { best = d; goal = f; } } if (!(pl.it.spots[pl.q] || {}).on) goal = [pl.x, pl.z]; }
+    if (pl.it) { let best = Infinity, any = false; for (const sp of ontoOf(pl.it)) { const f = fitStand(p, pl.it.lv, sp.x, sp.z, pl.it.niche ? null : pl.it.r); if (!f) continue; const d = walkTo(W, pl.it.lv, f[0], f[1], 0.35); if (d < best || !any) { best = d; goal = f; any = true; } } if (!(pl.it.spots[pl.q] || {}).on) goal = [pl.x, pl.z]; }
     // (the cell the walk ends at, near it; then back cell by cell to the door)
     const D = W.D[pl.lv]; if (!D) return null; const gx = Math.floor(goal[0] / CS), gz = Math.floor(goal[1] / CS); let end = -1, eb = Infinity;
     // (a cell the place is seen from in a straight line first — the last leg, as the first, never round a corner: L-1920)

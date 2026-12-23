@@ -2,8 +2,8 @@
 // quadro a quadro: a porta fechada com a pessoa chegando, a folha aberta com ela no vão, ela do outro lado e a porta fechada atrás. No
 // Modo Encarnado, com o mundo andando no tempo do corpo; o corpo de outra pessoa num canto do cômodo, o olho olhando a porta. A mão da
 // prova só põe a cena (os dois à porta do prédio, a hora) numa cópia do mundo que não se salva; quem anda, anda pelo jogo (G.Vg.goIn).
-//   bash qa/navegador.sh node qa/visual/porta-fotos.js PASTA      env: WORLD (metropole), Q (media), HOUR (11), TIPO (house,sobrado,temple:
-//   os tipos onde procurar a porta, na ordem), CASOS (1: quantos prédios), LADO (fora: o olho no cômodo de onde ela vem; dentro: no de chegada)
+//   bash qa/navegador.sh node qa/visual/porta-fotos.js PASTA      env: WORLD (metropole), Q (media), HOUR (11), TIPO (sobrado,house: os
+//   tipos de casa onde procurar a porta, na ordem), CASOS (1: quantos prédios), LADO (fora: o olho no cômodo de onde ela vem; dentro: no de chegada)
 // FALHA: um erro de página, um aviso ou erro no console, um erro de módulo, a porta que não abre com a pessoa no vão ou não fecha depois
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const path = require('path'); const fs = require('fs'); const OUT = path.resolve(process.argv[2] || '.'); fs.mkdirSync(OUT, { recursive: true });
@@ -34,7 +34,7 @@ const ROOT = path.join(__dirname, '..', '..');
     G.Modes.enter(livres[0]); for (let k = 0; k < 300 && G.Modes.state !== 'INC'; k++) G.Main.frameFor(33); G.Cam3D.OPT.follow = false;
     document.querySelectorAll('#inc-hud, #hud, #inc-root, #inc-label, #inc-compass, #inc-news, .toast').forEach(e => e.style.visibility = 'hidden');
     return out;
-  }, { Q: process.env.Q || 'media', W, TIPO: (process.env.TIPO || 'sobrado,house,temple').split(','), CASOS: +(process.env.CASOS || 1), LADO: process.env.LADO || 'fora' });
+  }, { Q: process.env.Q || 'media', W, TIPO: (process.env.TIPO || 'sobrado,house').split(','), CASOS: +(process.env.CASOS || 1), LADO: process.env.LADO || 'fora' });
   console.log('CASOS ' + JSON.stringify(cases)); if (!cases.length) errs.push('nenhuma porta de dentro para a cena');
   for (const c of cases) {
     await page.setViewportSize({ width: 320, height: 180 });
@@ -44,7 +44,7 @@ const ROOT = path.join(__dirname, '..', '..');
       G.Avatar.attach(body, o.lv); G.Cam3D.attach(G.Avatar.pos(), 0); S.time = o.hour / 24; if (G.Atmos.flush) G.Atmos.flush();
       const LZ = G.Luz3D, b0 = LZ.BUDGET; LZ.BUDGET = 250; const baked = () => { const st = LZ.state(b.id); return !!(st && st.sig && !st.jsig); }; try { for (let k = 0; k < 160 && (k < 30 || !baked()); k++) G.Main.frameFor(33); } finally { LZ.BUDGET = b0; }
       // (the other at the door of the building, sent in by the world's own door to the place behind the leaf: from here the game walks them)
-      G.inSim++; try { const [dx, dy] = Vg.door(b); Vg.endTask(v); v.x = dx; v.y = dy; v.path = null; Vg.setTask(v, { type: 'shelter', id: b.id, pri: 2.9, kind: 'shelter', st: 0, dur: 60 }); Vg.goIn(v, b, v.task, [o.use], { choose: L => L.find(q => q.item === o.item && q.q === o.q) || L[0] }); } finally { G.inSim--; }
+      G.inSim++; try { const [dx, dy] = Vg.door(b); Vg.endTask(v); v.x = dx; v.y = dy; v.path = null; v.home = b.id; /* (home from the storm: the errand that stays) */ Vg.setTask(v, { type: 'shelter', pri: 2.9, kind: 'shelter', st: 2 }); S.weather.storm = 200; S.weather.rain = 0.25; Vg.goIn(v, b, v.task, [o.use], { choose: L => L.find(q => q.item === o.item && q.q === o.q) || L[0] }); } finally { G.inSim--; }
       G.Modes.menu(false); window.__c = o; window.__foi = {};
     }, Object.assign({ hour: +process.env.HOUR || 11 }, c));
     // (the frames run in the small window till each moment of the way; the photo of it in the big one)
@@ -61,7 +61,7 @@ const ROOT = path.join(__dirname, '..', '..');
         cam.position.set(X0 + o.eye[0], Y0 + 1.6, Z0 + o.eye[1]); cam.lookAt(X0 + o.px, Y0 + 1.05, Z0 + o.pz); cam.fov = 60; cam.updateProjectionMatrix(); G.Realm.renderer().render(G.Realm.scene(), cam); });
       const f = path.join(OUT, `porta-${c.tipo}-${c.id}-${nome}.png`); await page.screenshot({ path: f, timeout: 480000 }); st.push(r); console.log('foto ' + f + ' ' + JSON.stringify(r));
     }
-    if (st[2].estado.state !== 'aberta') console.log('(o mundo já a tinha fechado quando o olho a viu no vão: a folha segue quem se vê)'); if (st[4].estado.state === 'aberta' && st[4].estado.by === 'passagem') errs.push('a porta ficou aberta depois da passagem');
+    if (st.some((q, i) => i < 4 && q.onde === 'parado')) errs.push('quem devia andar não andou'); if (st[2].estado.state !== 'aberta') console.log('(o mundo já a tinha fechado quando o olho a viu no vão: a folha segue quem se vê)'); if (st[4].estado.state === 'aberta' && st[4].estado.by === 'passagem') errs.push('a porta ficou aberta depois da passagem');
   }
   const me = await page.evaluate(() => JSON.stringify(G.modErr || {})); await browser.close(); if (me !== '{}') errs.push('erros de módulo: ' + me);
   console.log(errs.length ? 'FALHOU:\n' + errs.slice(0, 10).join('\n') : 'PASSOU | porta-fotos | as fotos tiradas, nenhum erro nem aviso'); process.exit(errs.length ? 1 : 0);
