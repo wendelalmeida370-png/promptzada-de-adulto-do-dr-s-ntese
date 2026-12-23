@@ -23,7 +23,7 @@ TINTA = '#1d1715'                                                    # (soot, th
 CREME, VERM2, TURQ2, PLUMA2, PLUMA3, AZUL2, OCRE2, VINHO = '#ecdfc0', '#c4523a', '#6fbfb2', '#3f9a68', '#124a38', '#5f8fb8', '#edc878', '#6b1c18'
 PELE, PELE2 = '#a5613c', '#8a4c2f'                                   # (skin as they painted it: red-brown)
 L_BAIXO, L_ALTO, L_MARCHA = 5.4, 5.4, 6.4
-R = lambda T, y0, y1, cor, z=.002, red=.0016, omb=.006, **k: T.forma(caixa(-T.w * .6, y0, T.w * 1.6, y1), cor, z, red, omb, tom=0, **k)   # (a fillet the whole length)
+R = lambda T, y0, y1, cor, z=.002, red=.0016, omb=.006, **k: T.forma(caixa(-T.w * 1.5, y0, T.w * 2.5, y1), cor, z, red, omb, tom=0, **k)   # (a fillet the whole length)
 
 
 # ------------------------------ the signs that everything is made of ------------------------------
@@ -117,7 +117,7 @@ def cabeca_serpente(L, z=.016, cor=TURQ, penas=(PLUMA, PLUMA2), ln=.016, lingua=
     L.linha(ab([(.02, -.075), (.16, -.02), (.34, .055), (.54, .080), (.70, .075), (.82, .13)]), [.02, .05, .055, .04], VERM); L.forma(cv([(.76, .22), (.86, .24), (.85, .34), (.76, .32)], 5), TINTA, z + .012, .001, .01)
     for q in ([(-.10, .06), (-.02, .14), (-.06, .22)], [(-.02, .0), (.06, .08), (.04, .18)]): L.linha(ab(q), ln * .8, TINTA, .5)
     # the eye under its scroll
-    L.forma(bola(.24, .165, .105, .098), CREME, z + .022, .010, .08, linha=l); L.mancha(bola(.255, .16, .060), OCRE); L.mancha(bola(.265, .157, .034), TINTA); L.mancha(bola(.248, .182, .012), '#ffffff')
+    L.forma(bola(.24, .165, .105, .098), CREME, z + .022, .010, .08, linha=l); L.mancha(bola(.255, .16, .060), OCRE); L.mancha(bola(.265, .157, .034), TINTA)
     voluta(L, ab([(.46, .20), (.38, .29), (.22, .325), (.06, .27)]), .085, AZUL2, 1.05, .075, 1, z + .024, ln, CREME)
 
 

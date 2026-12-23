@@ -17,22 +17,31 @@ def folha(L, b, a, comp, larg, cor, z=.006, curva_=.5, ln=.010, nervo=None):
     t = np.linspace(0, 1, 16); an = a + curva_ * t; P = np.stack([b[0] + np.concatenate([[0], np.cumsum(np.cos(an[1:]))]) * comp / 15, b[1] + np.concatenate([[0], np.cumsum(np.sin(an[1:]))]) * comp / 15], 1); L.forma(mo.fita(P, lambda u: larg * (sin(pi * min(1, .08 + u * .92) ** .8) + .02), (0, 0)), cor, z, .004, larg * .4, linha=(ln, TINTA)); L.linha(P[:14], [larg * .10, larg * .04], nervo or mix(cor, TINTA, .45)); return P[-1]
 
 
-def manchas(L, f, box, passo, r, seed=1, miolo=COURO2, cor=MANCHA, fora=()):
-    """The rosettes of the coat inside an outline: broken rings round a darker heart, no two the same, smaller toward the limbs."""
+def manchas(L, f, box, passo, r, seed=1, miolo='#a8651f', cor=MANCHA, a=1.2):
+    """The rosettes of the coat inside an outline: broken rings of black drawn out along the body (a: its way), a darker heart, no two the same; between them plain spots."""
     g = np.random.default_rng(seed); x0, y0, x1, y1 = box
     with L.dentro(f):
         for j in range(int((y1 - y0) / passo) + 2):
             for i in range(int((x1 - x0) / passo) + 2):
-                x, y = x0 + (i + .5 * (j % 2)) * passo + g.normal(0, passo * .09), y0 + j * passo * .88 + g.normal(0, passo * .09); q = r * g.uniform(.82, 1.15)
-                L.mancha(bola(x, y, q * .66, q * .58, n=14), miolo); n = int(g.integers(3, 5)); a0 = g.uniform(0, 6)
-                for k in range(n): a = a0 + 2 * pi * k / n; w_ = 2 * pi / n * g.uniform(.56, .74); L.linha(np.stack([x + np.cos(np.linspace(a, a + w_, 7)) * q * .80, y + np.sin(np.linspace(a, a + w_, 7)) * q * .72], 1), [q * .30, q * .48, q * .26], cor)
-                if g.random() < .5: L.mancha(bola(x + g.normal(0, q * .1), y, q * .13, n=8), cor)
+                x, y = x0 + (i + .5 * (j % 2)) * passo + g.normal(0, passo * .13), y0 + j * passo * .92 + g.normal(0, passo * .13); q = r * g.uniform(.72, 1.2); e = a + g.normal(0, .35); P = lambda t, k: mo.poe(np.stack([np.cos(t) * q * k * 1.18, np.sin(t) * q * k * .86], 1), x, y, e)
+                L.mancha(P(np.linspace(0, 6.1, 14), .72), miolo); n = int(g.integers(2, 5)); t = g.uniform(0, 6)
+                for k in range(n): c = 2 * pi / n * g.uniform(.66, .92); L.linha(P(np.linspace(t, t + c, 9), .86), [q * .22, q * g.uniform(.42, .62), q * .5, q * .20], cor); t += 2 * pi / n
+                if g.random() < .45: L.mancha(P(np.linspace(0, 6.1, 8), .16), cor)
+                u, v = x + passo * .5, y + passo * g.normal(.02, .08); L.mancha(mo.poe(np.stack([np.cos(np.linspace(0, 6, 9)) * r * .26, np.sin(np.linspace(0, 6, 9)) * r * .17], 1), u, v, e), cor)
 
 
 # ------------------------------ the jaguar ------------------------------
+class _curto(Lugar):
+    """A place whose front is pressed back: the short broad muzzle of a great cat."""
+    def __init__(self, L, de=.34, k=.80): self.__dict__.update(L.__dict__); self.de, self.f = de, k
+    def p(self, pts):
+        if isinstance(pts, skia.Path): return Lugar.p(self, pts)
+        P = np.array(pts, float); P[:, 0] = np.where(P[:, 0] > self.de, self.de + (P[:, 0] - self.de) * self.f, P[:, 0]); return Lugar.p(self, P)
+
+
 def cabeca_onca(L, ln=.030, z=.03, aberta=0., cocar=False):
     """Its head, a unit from the nape to the nose; aberta: the jaws apart (the helmet of a warrior, the maw)."""
-    l = (ln, TINTA)
+    l = (ln, TINTA); L = _curto(L)
     if aberta: L.forma(cv([(-.10, -.10), (.60, -.06), (.62, -.40), (.10, -.52), (-.24, -.40)], 6), VINHO, z, .002, .05, linha=l)
     def orelha(x, y, s, zz): L.forma(cv([(x - .17, y - .16), (x - .20, y + .08), (x - .06, y + .20), (x + .11, y + .13), (x + .15, y - .06)], 7), COURO, zz, .02, .08, linha=l); L.forma(cv([(x - .10, y - .10), (x - .11, y + .05), (x - .03, y + .11), (x + .05, y + .04), (x + .06, y - .08)], 6), '#c8785c' if s else MANCHA, zz + .004, .001, .04)
     orelha(.05, .42, 0, z - .004)
@@ -43,7 +52,7 @@ def cabeca_onca(L, ln=.030, z=.03, aberta=0., cocar=False):
     if aberta: [L.forma(cv([(x - .035, -.10), (x + .035, -.10), (x, -.10 - h)], 4), CREME, z + .008, .004, .02, linha=(ln * .7, TINTA)) for x, h in ((.36, .13), (.46, .14), (.56, .14))]; L.forma(mo.fita(ab([(.66, -.10), (.68, -.24), (.63, -.38)]), [.11, .08, .01], (0, 0)), CREME, z + .009, .008, .04, linha=(ln * .8, TINTA))
     L.forma(C, COURO, z + .010, .030, .20, linha=l)
     with L.dentro(C):
-        L.forma(cv([(.40, .04), (.58, .11), (.74, .03), (.90, -.10), (.80, -.60), (.30, -.60), (.10, -.46), (.24, -.20)] if not aberta else [(.38, .02), (.58, .10), (.76, .02), (.90, -.10), (.80, -.24), (.40, -.26), (.22, -.16)], 7), CREME, z + .014, .016, .12); L.mancha(cv([(-.02, -.02), (.16, -.02), (.26, -.10), (.10, -.24), (-.10, -.18)], 6), CREME)
+        L.forma(cv([(.40, .04), (.58, .11), (.74, .03), (.90, -.10), (.80, -.60), (.30, -.60), (.10, -.46), (.24, -.20)] if not aberta else [(.38, .02), (.58, .10), (.76, .02), (.90, -.10), (.80, -.24), (.40, -.26), (.22, -.16)], 7), CREME, z + .014, .016, .12); L.mancha(cv([(.10, -.06), (.24, -.05), (.30, -.12), (.18, -.20)], 6), '#e6c48c')
         for x, y, r in ((-.30, .16, .055), (-.36, -.02, .06), (-.18, .28, .05), (-.02, .30, .045), (.10, .33, .035), (-.20, .08, .05), (-.08, .16, .045), (.05, .22, .036), (.17, .27, .030), (-.26, -.16, .06), (-.12, -.10, .045), (-.34, -.32, .06), (-.16, -.30, .055), (.02, -.32, .05), (.27, .25, .022), (.16, -.36, .04)): L.mancha(bola(x, y, r, r * .72, .5, 12), MANCHA)
     orelha(-.20, .46, 1, z + .016)
     L.forma(cv([(.62, .185), (.76, .14), (.81, .05), (.75, -.02), (.66, .04), (.60, .11)], 6), '#8c4a3c', z + .024, .012, .05, linha=(ln * .8, TINTA)); L.mancha(bola(.755, .045, .022, .016), TINTA); L.linha(ab([(.75, -.02), (.73, -.10), (.75, -.16)]), ln * .9, TINTA)
@@ -52,7 +61,7 @@ def cabeca_onca(L, ln=.030, z=.03, aberta=0., cocar=False):
     for k, (x, y) in enumerate(((.48, -.02), (.56, -.05), (.64, -.08), (.46, -.09), (.55, -.13))): L.mancha(bola(x, y, .014), TINTA)
     for d in ((.36, .02), (.33, -.08), (.36, -.18)): L.linha(ab([(.52, -.06), (.52 - .20, -.06 + d[1] * .9), (.52 - .20 - d[0] * .8, -.02 + d[1] * 2.0)]), [.014, .008, .003], '#f6ecd2')
     # the eye: amber, a heavy lid, the dark tear toward the nose, the pale patch over it
-    L.mancha(cv([(.14, .22), (.30, .235), (.42, .17), (.30, .19)], 6), CREME); E = cv([(.155, .105), (.225, .175), (.325, .165), (.405, .080), (.310, .060), (.215, .065)], 7); L.forma(E, OCRE2, z + .024, .012, .05, linha=(ln, TINTA)); L.mancha(bola(.292, .118, .046, .050), TINTA); L.mancha(bola(.278, .138, .013), '#ffffff'); L.linha(ab([(.10, .125), (.22, .205), (.34, .190), (.43, .075), (.52, .035)]), [.02, .050, .045, .03, .012], TINTA)
+    L.mancha(cv([(.14, .22), (.30, .235), (.42, .17), (.30, .19)], 6), CREME); E = cv([(.155, .105), (.225, .175), (.325, .165), (.405, .080), (.310, .060), (.215, .065)], 7); L.forma(E, OCRE2, z + .024, .012, .05, linha=(ln, TINTA)); L.mancha(bola(.292, .118, .046, .050), TINTA); L.linha(ab([(.10, .125), (.22, .205), (.34, .190), (.43, .075), (.52, .035)]), [.02, .050, .045, .03, .012], TINTA)
 
 
 def buzio(L, ln=.022, z=.02):
@@ -79,10 +88,10 @@ def onca(L, ln=.013, seed=4):
     # the farther limbs
     membro(L, [(.02, .30), (.20, .22), (.22, .06), (.40, .035)], [.24, .17, .11, .10], COURO2, z - .002, ln); membro(L, [(.16, .90), (.36, .72), (.60, .90), (.72, 1.12)], [.20, .15, .115, .11], COURO2, z - .002, ln)
     # the trunk
-    T_ = cv([(-.10, 1.16), (-.26, .98), (-.38, .70), (-.46, .38), (-.44, .10), (-.30, .005), (.00, .005), (.16, .10), (.24, .36), (.29, .62), (.33, .84), (.28, 1.06), (.16, 1.20)], 9); L.forma(T_, COURO, z, .022, .14, linha=l); manchas(L, T_, (-.5, .0, .16, 1.2), .125, .056, seed)
+    T_ = cv([(-.10, 1.16), (-.26, .98), (-.38, .70), (-.46, .38), (-.44, .10), (-.30, .005), (.00, .005), (.16, .10), (.24, .36), (.29, .62), (.33, .84), (.28, 1.06), (.16, 1.20)], 9); L.forma(T_, COURO, z, .022, .14, linha=l); manchas(L, T_, (-.5, .0, .16, 1.2), .138, .062, seed, a=1.25)
     with L.dentro(T_): L.forma(cv([(.34, 1.10), (.20, .96), (.17, .66), (.12, .38), (.10, .10), (.30, .05), (.42, .60)], 7), CREME, z + .004, .010, .06); [L.linha(ab([(.155 + .012 * (k % 2), y), (.205, y - .02), (.24, y - .075)]), [.012, .008, .003], MANCHA) for k, y in enumerate(np.linspace(.92, .16, 13))]; L.linha(ab([(-.02, .92), (.02, .74), (-.06, .60)]), .010, MANCHA, .5)
     # the haunch, the long foot
-    Q = cv([(-.40, .14), (-.36, .44), (-.12, .54), (.10, .40), (.12, .20), (.00, .08), (-.22, .02)], 8); P_ = une(Q, cv([(-.26, .10), (-.05, .115), (.12, .125), (.30, .13), (.385, .085), (.38, .02), (.20, .002), (-.10, .0), (-.30, .02)], 7)); L.forma(P_, COURO, z + .010, .020, .10, linha=l); manchas(L, Q, (-.42, .12, .06, .54), .115, .050, seed + 3)
+    Q = cv([(-.40, .14), (-.36, .44), (-.12, .54), (.10, .40), (.12, .20), (.00, .08), (-.22, .02)], 8); P_ = une(Q, cv([(-.26, .10), (-.05, .115), (.12, .125), (.30, .13), (.385, .085), (.38, .02), (.20, .002), (-.10, .0), (-.30, .02)], 7)); L.forma(P_, COURO, z + .010, .020, .10, linha=l); manchas(L, Q, (-.42, .12, .06, .54), .130, .058, seed + 3, a=.6)
     for x in (.255, .315, .365): L.linha(ab([(x - .025, .118), (x - .005, .07), (x + .002, .02)]), ln * .8, TINTA, .6)
     for x in (.285, .340, .385): L.forma(cv([(x, .035), (x + .045, .022), (x + .05, .002), (x, .004)], 4), CREME, z + .014, .004, .01, linha=(ln * .6, TINTA))
     # the belt's ribbon, tied behind
@@ -97,8 +106,8 @@ def onca(L, ln=.013, seed=4):
     for i in range(13): p = G[int(i / 12 * (len(G) - 1))]; pena(L, p, -pi / 2 - .55 + i / 12 * 1.0, .17, .056, (PLUMA, TURQ, VERM2)[i % 3], z + .026, 0, (ln * .7, TINTA), CREME)
     L.forma(mo.fita(G, .085), OCRE, z + .032, .014, .03, linha=l); [joia(L, *G[int((i + .5) / 6 * (len(G) - 1))], .030, z + .044, (TURQ, CREME, VERM), w=ln * .6) for i in range(6)]
     # the nearer arm, and the shell in both paws
-    b = L.em(.445, 1.315, .62, .34); buzio(b, ln / .62, z + .040)
-    A = membro(L, [(.02, .98), (.17, .72), (.40, .82), (.60, 1.16)], [.23, .185, .135, .115], COURO, z + .036, ln, .018, .07); manchas(L, A, (-.10, .62, .52, 1.05), .098, .038, seed + 7)
+    b = L.em(.415, 1.305, .64, .34); buzio(b, ln / .62, z + .040)
+    A = membro(L, [(.02, .98), (.17, .72), (.40, .82), (.60, 1.16)], [.23, .185, .135, .115], COURO, z + .036, ln, .018, .07); manchas(L, A, (-.10, .62, .60, 1.12), .100, .036, seed + 7, a=.5)
     L.forma(cv([(.545, 1.13), (.60, 1.24), (.71, 1.27), (.755, 1.20), (.70, 1.10), (.62, 1.065)], 7), COURO, z + .056, .014, .05, linha=l); [L.linha(ab([(x, y), (x + .035, y + .055), (x + .035, y + .10)]), ln * .7, TINTA, .5) for x, y in ((.60, 1.135), (.645, 1.125))]; [L.forma(cv([(x, y), (x + .022, y + .035), (x + .038, y - .004)], 4), CREME, z + .06, .004, .01, linha=(ln * .5, TINTA)) for x, y in ((.635, 1.255), (.682, 1.262), (.722, 1.235))]
     L.forma(mo.fita(ab([(.44, .925), (.49, .885), (.545, .855)]), [.056, .060, .056]), VERM, z + .056, .008, .02, linha=l); joia(L, .492, .886, .026, z + .062, (CREME, TURQ, OCRE), w=ln * .5)
 
@@ -157,8 +166,8 @@ def borboleta(L, c1=OCRE, c2=VERM, c3=TURQ, ln=.030):
 
 def garca(L, ln=.012):
     """A white heron, 1.0 to the crown, one foot lifted from the water."""
-    l = (ln, TINTA); BR, SO = '#f0e8d6', '#c9c4b4'; pt = '#6a5a38'
-    L.linha(ab([(.0, .42), (.10, .30), (.02, .20), (.10, .16)]), .022, pt, .5); L.linha(ab([(-.05, .42), (-.03, .22), (-.05, .0)]), .024, pt, .5); [L.linha([(-.05, .005), (-.05 + x, .0)], .014, pt) for x in (.09, .07, -.05)]; [L.linha([(.10, .16), (.10 + x, .16 + y)], .013, pt) for x, y in ((.06, -.04), (.02, -.06), (-.03, -.04))]
+    l = (ln, TINTA); BR, SO = '#f0e8d6', '#c9c4b4'; pt = '#dba648'; pe = lambda P, w_, z=.006: L.forma(mo.fita(np.asarray(P, float), w_), pt, z, .004, .01, linha=(ln * .75, TINTA))
+    [pe([(.10, .16), (.10 + x, .16 + y)], .016) for x, y in ((.07, -.04), (.02, -.07), (-.04, -.05))]; pe(ab([(.0, .42), (.10, .30), (.02, .20), (.10, .16)]), .024); [pe([(-.05, .010), (-.05 + x, .006)], .018) for x in (.11, -.06)]; pe(ab([(-.05, .42), (-.03, .22), (-.05, .0)]), .026)
     [pena(L, (-.20, .50), pi + .55 + d, .26, .06, SO, .008, 0, l) for d in (-.12, .10)]
     N = ab([(.12, .52), (.24, .60), (.20, .72), (.08, .78), (.07, .90), (.16, .955)], 10); L.forma(une(cv([(-.26, .46), (-.10, .60), (.08, .62), (.20, .56), (.12, .43), (-.06, .38)], 8), mo.fita(N, [.16, .10, .068, .058, .060, .085])), BR, .012, .014, .05, linha=l)
     L.forma(cv([(-.30, .42), (-.16, .55), (.04, .585), (.11, .54), (.0, .44), (-.16, .39)], 7), SO, .018, .010, .05, linha=l); [L.linha(ab([(.04 - i * .07, .55 - i * .012), (-.06 - i * .07, .50 - i * .015), (-.16 - i * .05, .435 - i * .006)]), ln * .7, TINTA, .5) for i in range(3)]
@@ -245,15 +254,15 @@ def nopal(L, ln=.016, seed=3):
 
 def milho(L, ln=.012, vira=0):
     """The maize, 1.5 high: its hanging leaves, two ears with their silk, the tassel."""
-    L.linha(ab([(0, 0), (.02, .7), (0, 1.30)]), [.052, .040, .022], '#6f9a48', .5); [L.linha(ab([(-.012, y), (.02, y - .01), (.045, y)]), .012, '#3f6a30') for y in (.3, .6, .9)]
+    L.forma(mo.fita(ab([(0, 0), (.02, .7), (0, 1.30)]), [.056, .044, .024]), '#7fa04a', .008, .008, .02, linha=(ln, TINTA)); [L.linha(ab([(-.012, y), (.02, y - .01), (.045, y)]), .012, '#3f6a30') for y in (.3, .6, .9)]
     for y, s, K, c in ((.12, -1, .60, PLUMA2), (.30, 1, .66, '#5aa06a'), (.52, -1, .66, '#5aa06a'), (.74, 1, .58, PLUMA2), (.96, -1, .46, PLUMA2), (1.10, 1, .36, '#5aa06a')): folha(L, (.01, y), pi / 2 - s * .55, K, .085, c, .010, -s * 1.9, ln)
     for y, s in ((.56, 1), (.78, -1)): G = L.em(.02, y, 1, -s * .42); f = cv([(-.040, 0), (-.062, .11), (-.034, .24), (0, .275), (.034, .24), (.062, .11), (.040, 0)], 7); G.forma(f, OCRE, .018, .014, .04, linha=(ln, TINTA)); [G.linha([(x, .03), (x * .8, .23)], .006, COURO2) for x in (-.03, 0, .03)]; [G.linha([(-.05, yy), (.05, yy)], .005, COURO2) for yy in np.linspace(.04, .23, 9)]; [G.linha(ab([(0, .26), (k * .03, .32), (k * .06, .30 + .02 * abs(k))]), [.012, .006], VERM2) for k in (-1.4, -.6, .4, 1.3)]; [folha(G, (q * .015, -.01), pi / 2 + q * .55, .19, .055, PLUMA2, .022, -q * .75, ln * .9) for q in (-1, 1)]
-    for k in (-.5, -.22, .06, .34, .6): L.linha(ab([(0, 1.28), (sin(k) * .10, 1.28 + cos(k) * .12), (sin(k * 1.4) * .22, 1.28 + cos(k * 1.4) * .20)]), [.012, .022, .008], OCRE)
+    for k in (-.5, -.22, .06, .34, .6): L.linha(ab([(0, 1.28), (sin(k) * .10, 1.28 + cos(k) * .12), (sin(k * 1.4) * .22, 1.28 + cos(k * 1.4) * .20)]), [.034, .042, .020], TINTA); L.linha(ab([(0, 1.28), (sin(k) * .10, 1.28 + cos(k) * .12), (sin(k * 1.4) * .22, 1.28 + cos(k * 1.4) * .20)]), [.012, .022, .008], OCRE)
 
 
 def tagete(L, n=3, ln=.012, cor='#d9812a'):
     """The marigolds, .6 high."""
-    for i, (x, h) in enumerate(((-.12, .40), (.10, .52), (.0, .30), (.24, .34), (-.26, .28))[:n]): L.linha(ab([(x * .3, 0), (x * .6, h * .5), (x, h)]), .016, PLUMA3, .4); [folha(L, (x * .6, h * (.35 + .22 * k)), pi / 2 - s * 1.0, .10, .032, PLUMA2, .006, -s * .3, ln * .8) for k, s in enumerate((-1, 1))]; [L.forma(bola(x, h + .02 + r * .1, r, r * .86, n=18), c, z, .008, .02, linha=(ln, TINTA)) for r, c, z in ((.075, cor, .010), (.050, OCRE, .014), (.024, OCRE2, .018))]; [L.linha([(x + cos(a) * .052, h + .025 + sin(a) * .046), (x + cos(a) * .070, h + .025 + sin(a) * .060)], .006, TINTA) for a in np.arange(12) * pi / 6]
+    for i, (x, h) in enumerate(((-.12, .40), (.10, .52), (.0, .30), (.24, .34), (-.26, .28))[:n]): L.linha(ab([(x * .3, 0), (x * .6, h * .5), (x, h)]), .016, PLUMA3, .4); [folha(L, (x * .6, h * (.35 + .22 * k)), pi / 2 - s * 1.0, .10, .032, PLUMA2, .006, -s * .3, ln * .8) for k, s in enumerate((-1, 1))]; [L.forma(bola(x, h + .02 + r * .1, r, r * .86, n=18), c, z, .008, .02, linha=(ln, TINTA)) for r, c, z in ((.092, cor, .010), (.056, OCRE, .014), (.024, OCRE2, .018))]; [L.linha([(x + cos(a) * .054, h + .025 + sin(a) * .046), (x + cos(a) * .074, h + .025 + sin(a) * .064)], .004, TINTA) for a in np.arange(9) * pi / 4.5]
 
 
 def juncos(L, n=6, seed=2, ln=.010, alto=1.):
