@@ -45,6 +45,9 @@ onda, espalha o incêndio e traz a nuvem. **Lindo e lógico.**
 
 ## 2. Onde entra
 
+*(23/12/2026, mais tarde: entre os palácios e a natureza entra o patch G, [`gente-e-bichos.md`](gente-e-bichos.md) — o vento daqui sopra a roupa, o
+cabelo e a crina de lá, e é feito uma vez só: D-1195.)*
+
 **Logo depois dos palácios** (a primeira onda dos interiores 3), ao lado das sete fundações que faltam (D-1304): os ateliês que esculpem
 os palácios passam à natureza, e as fundações (os postos, a porta, o assento, as fibras, as moedas) mexem em outros arquivos. **Antes do
 calendário:** as quatro estações encontram a natureza pronta para elas — cada estação só muda o vento, a chuva, a seca, o mar e as cores.
