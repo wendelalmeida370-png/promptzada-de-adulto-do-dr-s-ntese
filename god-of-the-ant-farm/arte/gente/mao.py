@@ -40,9 +40,9 @@ def mestra(mulher=0.):
         hipo_x=m(-26, -22.7), hipo_y=m(40, 36), hipo_z=m(-8, -7), hipo_a=m(13.5, 11.5), hipo_b=m(37, 33), hipo_c=m(15, 12.8), hipo_k=12,
         tenar_a=m(16.5, 14), tenar_b=m(36, 32.5), tenar_c=m(15, 12.8), tenar_x=m(-7, -6), tenar_y=.42, tenar_z=m(7, 6), tenar_k=13, tenar_junta=17,
         teia_k=7, teia_y=.36, teia_z=m(-3.5, -3), teia_r=m(5.2, 4.4), teia_kk=9, raiz_k=9, raiz_de=8, raiz_ate=m(25, 23), encosta_k=.8,
-        olec_x=5, olec_y=m(5, 5), olec_z=m(26, 22), olec_k=16, epi_m=m(31, 27), epi_l=m(27, 23), cotovelo_junta=26, corte=.45,
+        olec_x=5, olec_y=m(3, 1), olec_z=m(24, 18.5), olec_k=m(20, 24), epi_m=m(30, 24.5), epi_l=m(26, 21), cotovelo_junta=26, corte=.45,
         nos_prega=m(.42, .22), nos_larga=.62, nos_fofo=m(.35, .2), prega_dedo=m(.50, .42),
-        unha_l=.70, unha_pol=1.0, unha_c=m(1.18, 1.3), unha_r=m(1.22, 1.08), unha_sai=m(-.9, .7), unha_funda=.045, unha_desce=.16, unha_arco=.10, unha_oval=m(.24, .36), unha_dobra=m(.42, .30), unha_e=m(.5, .45), unha_baixa=m(.30, .22), unha_livre=m(.95, .90), unha_risca=0, unha_onda=0,
+        unha_l=.70, unha_pol=1.0, unha_c=m(1.18, 1.3), unha_r=m(1.22, 1.08), unha_sai=m(-.9, .35), unha_funda=.045, unha_desce=.16, unha_arco=.10, unha_oval=m(.24, .30), unha_dobra=m(.42, .30), unha_e=m(.5, .45), unha_baixa=m(.30, .22), unha_livre=m(1.0, .92), unha_risca=0, unha_onda=0,
         pele_larga=m(.22, .12), pele_fina=.03, incha=.45, aperta=.15)
     T = dict(
         giro={-.25: 0, 0: 0, .2: .08, .45: .34, .7: .70, .9: .95, 1: 1, 1.12: 1},
@@ -339,8 +339,10 @@ def cotovelo(S, W, a, b, polo):
 
 def pessoa(nome):
     H = mestra(0. if nome == 'um' else 1.); H['P']['ante_L'] = 262. if nome == 'um' else 238.; H['P']['braco_L'] = 305. if nome == 'um' else 283.; H['nome'] = nome
-    if nome == 'um': anos(H, 1.); formas(H, 1., .78); palmares(H, 1.2)
-    else: formas(H, .30, .16); palmares(H, .8)
+    if nome == 'um': anos(H, 1.); formas(H, 1., .78); palmares(H, .95)
+    else:
+        lisa = lambda t, xs, ys, a: H['T'].__setitem__(t, {k: (1 - a) * v + a * float(np.interp(k, xs, ys)) for k, v in H['T'][t].items()})   # (hers: the joints hardly wider than the bones, the knuckles in a level with the back)
+        lisa('ded_w', [0, 1, 2, 2.45, 3], [1.04, .985, .91, .86, .56], .5); lisa('ded_d', [0, 1, 2, 2.5, 3], [.87, .82, .69, .57, .38], .5); H['T']['mc_d'][1] = .90; H['T']['mc_d'][.85] = .90; formas(H, .14, .16); palmares(H, .62)
     return H
 
 

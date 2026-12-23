@@ -102,7 +102,7 @@ static F braco(F x, F y, F z) {
   d = smin(d, b, P(cotovelo_junta));
   /* the point of the elbow, and the bone's two sides */
   mundo(A, 0, 0, 0, q); F r[3] = {x - B->o[0] - B->L * B->m[3], y - B->o[1] - B->L * B->m[4], z - B->o[2] - B->L * B->m[5]}; (void)q;
-  { F g[3]; lo(A, x, y, z, g); F fx = g[0] + P(olec_x), fy = g[1] + P(olec_y), fz = g[2] - P(olec_z); d = smin(d, elip(fx, fy, fz, 11, 17, 10), P(olec_k)); (void)r; }
+  { F g[3]; lo(A, x, y, z, g); F fx = g[0] + P(olec_x), fy = g[1] + P(olec_y), fz = g[2] - P(olec_z); d = smin(d, elip(fx, fy, fz, 15, 19, 12), P(olec_k)); (void)r; }
   { F g[3]; lo(B, x, y, z, g); g[1] -= B->L; d = smin(d, elip(g[0] + P(epi_m), g[1] + 4, g[2] + 2, 9, 11, 10), 13); d = smin(d, elip(g[0] - P(epi_l), g[1] + 4, g[2] + 1, 9, 13, 11), 15); }
   /* it ends as a sculptor cuts it: one clean plane at the middle of the upper arm */
   return smax(d, B->L * P(corte) - p[1], 3);

@@ -46,3 +46,14 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
    - os ombros caem para fora do busto → nove milímetros para dentro, como o busto pede
    - as mangas soltas no ar → fechadas em cima, entrando por baixo do pano do busto
    - sem o corpo os braços flutuam e não se lê o gesto → um tronco e duas mangas simples, só para olhar
+12. **As malhas finais e o toque medido**
+   - a dobra do braço dela entra nove milímetros no braço dele, longe da mão → um braço cede ao outro no antebraço inteiro, e o cotovelo dela dois centímetros mais para fora
+   - o polegar dele sobe por cima da borda da caneca → ele procura o lugar diante dos dedos, ao lado da asa
+   - a caneca baixa demais na mão → quatro milímetros para cima, o mínimo ainda na parede
+13. **As quatro mãos abertas, lado a lado**
+   - as juntas dela são nós, como os dele → nela os dedos quase lisos, os nós dos dedos no nível do dorso
+   - as unhas dela pontudas, quase garras → mais curtas e mais redondas
+   - as linhas da palma cortadas a estilete → um quarto a menos nele, nela menos ainda
+14. **Os cotovelos, por trás**
+   - a ponta do osso é um botão → mais larga, mais funda na carne, a pele passando por cima
+   - o cotovelo esticado tem um punho em volta → as duas cabeças de osso mais para dentro
