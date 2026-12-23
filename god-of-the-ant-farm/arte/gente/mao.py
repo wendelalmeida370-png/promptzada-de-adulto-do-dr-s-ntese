@@ -43,7 +43,7 @@ def mestra(mulher=0.):
         teia_k=9, teia_y=.36, teia_z=m(-3.5, -3), teia_r=m(5.2, 4.4), teia_kk=9, raiz_de=6, raiz_ate=m(24, 22), encosta_k=.8,
         olec_x=5, olec_y=m(3, 1), olec_z=m(24, 18.5), olec_k=m(20, 24), epi_m=m(30, 24.5), epi_l=m(26, 21), cotovelo_junta=26, corte=.45,
         nos_prega=m(.26, .12), nos_larga=.70, nos_fofo=m(.30, .18), prega_dedo=m(.42, .30), prega_larga=m(1.05, .85),
-        unha_l=m(.70, .63), unha_pol=1.0, unha_c=m(1.36, 1.50), unha_sai=m(.14, -.05), unha_arco=m(.12, .16), unha_oval=m(.22, .34), unha_dobra=m(.34, .24), unha_sulco=.16, unha_e=m(.5, .42), unha_baixa=m(.34, .26), unha_risca=0, unha_onda=0,
+        unha_l=m(.70, .63), unha_pol=1.0, unha_c=m(1.36, 1.50), unha_sai=m(.15, .10), unha_arco=m(.12, .16), unha_oval=m(.22, .34), unha_dobra=m(.34, .24), unha_sulco=.16, unha_e=m(.5, .42), unha_baixa=m(.34, .26), unha_risca=0, unha_onda=0,
         pele_larga=m(.14, .08), pele_fina=.012, incha=.45, aperta=.15)
     T = dict(
         giro={-.25: 0, 0: 0, .2: .08, .45: .34, .7: .70, .9: .95, 1: 1, 1.12: 1},
@@ -363,19 +363,19 @@ def pessoa(nome):
     return H
 
 
-def mao_da_caneca(H, can, C=(5, 80, -52.5), inclina=5., alca=(0, -.35, -1.)):
+def mao_da_caneca(H, can, C=(5, 80, -52.5), inclina=5., alca=(0, .12, -1.)):
     """His right hand closed round the mug (in the mirror: a left one): the wall lies in the fork of the thumb and against the root of the index, the fingers go round it to their pads."""
     S = np.array([186., 1424, -20]); W = np.array([92., 1198, 212]); E = cotovelo(S, W, H['P']['braco_L'], H['P']['ante_L'], (.45, -1, -.25)); i = rad(inclina); X = nrm(np.array([0, 1., 0]) * math.cos(i) - nrm(np.array([-.55, 0, .835])) * math.sin(i)); Y = np.array([-.55, 0, .835]); Y = nrm(Y - X * (Y @ X)); R = np.stack([X, Y, np.cross(X, Y)])
     corte = lambda n, p, a, w: linha(H, n, [(9, x * 9.4, y) for x, y in p], a, w, e=.25, alc=4); corte('cicatriz', [(-.75, .47), (-.25, .56), (.25, .60), (.75, .70)], [0, .26, .24, 0], [.6, .8, .8, .6]); corte('cicatriz2', [(-.65, .43), (-.2, .51), (.2, .545), (.7, .63)], [0, -.16, -.16, 0], [.9, 1., 1., .9])  # (an old cut across a finger: a smooth low seam, the skin a little drawn beside it)
     centro = W + np.array(C, float) @ R; can.poe(centro, [0, 1., 0], np.array(alca, float) @ R)
-    pose = dict(dedos=[None, (2, 40, 36, 18), (0, 46, 44, 22), (0, 48, 46, 23), (-2, 46, 44, 22)], polegar=dict(fora=36, palma=44, rola=88, mcp=14, ip=16), concha=.7); fecha(H, pose, lambda O: poe_ossos(O, R, W), can.longe, aperto=1.3, polegar_em=centro + np.array([17., -33, -23]) @ R, junto={2: None, 3: (2, -.6), 4: (3, .6), 1: (2, 3.5)})
+    pose = dict(dedos=[None, (2, 40, 36, 18), (0, 46, 44, 22), (0, 48, 46, 23), (-2, 46, 44, 22)], polegar=dict(fora=42, palma=50, rola=92, mcp=24, ip=30), concha=.7); fecha(H, pose, lambda O: poe_ossos(O, R, W), can.longe, aperto=1.3, polegar_em=centro + np.array([24., -18, -35]) @ R, junto={2: None, 3: (2, -.6), 4: (3, .6), 1: (2, 3.5)})
     return Braco(H, pose, S, E, W, R)
 
 
-def braco_dado(H, W=(15., 1080, 198), dorso=(0, .95, .32), polo=(.5, -1, -.35)):
+def braco_dado(H, W=(15., 1100, 196), dorso=(0, .95, .32), polo=(.5, -1, -.35)):
     """His left forearm, given: bent across the waist with its back upward and a little to who looks, a broad flat place to lean on; the hand at its end at rest, palm to his body, half closed."""
-    S = np.array([186., 1424, -20]); W = np.array(W, float); E = cotovelo(S, W, H['P']['braco_L'], H['P']['ante_L'], polo); f = nrm(W - E); Y = nrm(f + [.02, -.03, -.24]); R = quadro(Y, dorso)
-    return Braco(H, dict(dedos=[None, (-7, 20, 25, 11), (-1, 25, 29, 13), (3, 30, 32, 14), (8, 35, 33, 14)], polegar=dict(fora=18, palma=24, rola=74, mcp=8, ip=12), concha=.45), S, E, W, R)
+    S = np.array([186., 1424, -20]); W = np.array(W, float); E = cotovelo(S, W, H['P']['braco_L'], H['P']['ante_L'], polo); f = nrm(W - E); Y = nrm(f + [.04, -.07, -.30]); R = quadro(Y, dorso)
+    return Braco(H, dict(dedos=[None, (-7, 36, 46, 20), (-1, 43, 53, 23), (4, 48, 57, 25), (8, 51, 56, 25)], polegar=dict(fora=16, palma=40, rola=92, mcp=14, ip=16), concha=.6), S, E, W, R)
 
 
 def assento(H, pose):
@@ -390,7 +390,7 @@ def mao_pousada(H, dele, t=.58, cruza=26., tomba=12., polo=(-38., -280, 5), so_l
     """Her right hand laid on his left forearm (dele). t: where along it; cruza: how much its fingers go over the top to the inner side (degrees), the thumb staying in front; tomba: how far to the front of its top;
     polo: where her elbow goes, in her own frame. The palm is seated first (it sinks and leans until its cushions lie on him), then the fingers go down as one wave, then both again."""
     A = ao_mundo(nrm(dele.W - dele.E), 'um', True); cima = nrm(np.array([0, 1., 0]) - A * A[1]); fora = nrm(np.cross(cima, A)); fora = fora if fora[2] > 0 else -fora; n = cima * math.cos(rad(tomba)) + fora * math.sin(rad(tomba))
-    no = do_mundo(n, 'um', True); z = np.linspace(10, 80, 281); eixo = lambda t: dele.E + (dele.W - dele.E) * t; pose = dict(dedos=[None, (-1, 15, 17, 8), (0, 22, 23, 9), (1, 30, 28, 10), (2, 38, 32, 10)], polegar=dict(fora=17, palma=24, rola=70, mcp=8, ip=8), concha=.35)
+    no = do_mundo(n, 'um', True); z = np.linspace(10, 80, 281); eixo = lambda t: dele.E + (dele.W - dele.E) * t; pose = dict(dedos=[None, (-1, 15, 17, 8), (0, 22, 23, 9), (1, 30, 28, 10), (2, 38, 32, 10)], polegar=dict(fora=12, palma=27, rola=72, mcp=8, ip=8), concha=.35)
     if not so_lugar: P, kp = assento(H, pose)
     dele.liga(); pele = lambda t: eixo(t) + no * z[np.argmax(dele.campo(eixo(t) + no * z[:, None])[0] > 0)]
     a, K, b = pele(t - .14), ao_mundo(pele(t), 'um'), pele(t + .14); A = ao_mundo(nrm(b - a), 'um', True); n = nrm(n - A * (n @ A))                    # (it lies along the slope of the arm, not along its bone)
@@ -406,7 +406,7 @@ def mao_pousada(H, dele, t=.58, cruza=26., tomba=12., polo=(-38., -280, 5), so_l
             R, W = poe(x); e = perto(P @ R + W) + .8; O = poe_ossos(esqueleto(H, pose)[0], R, W); q = [np.maximum(-(perto(polpas(H, O, f)[0][2:]) + 2), 0) for f in range(1, 5)] if v else [np.zeros(1)]
             return np.r_[np.where(e < 0, 1.6 * e, .7 * e) * kp, np.concatenate(q), .05 * x[0], .06 * x[1], .05 * x[2]]
         x = resolve(erro, x, [-9, -22, -26], [14, 22, 26], [.1, .3, .3]); R, W = poe(x)
-        pose['dedos'] = [None if q is None else tuple(q) for q in antes[0]]; pose['polegar'] = dict(antes[1]); fecha(H, pose, lambda O: poe_ossos(O, R, W), perto, aperto=.9, quieto=.22, peso=(.2, .35, .5, .8, 1, 1.2), junto={2: None, 1: (2, 2.5), 3: (2, .4), 4: (3, 1.)}, lado_a_lado=.6, calmo=.9)
+        pose['dedos'] = [None if q is None else tuple(q) for q in antes[0]]; pose['polegar'] = dict(antes[1]); fecha(H, pose, lambda O: poe_ossos(O, R, W), perto, aperto=.9, quieto=.22, peso=(.2, .35, .5, .8, 1, 1.2), junto={2: None, 1: (2, 2.5), 3: (2, .4), 4: (3, 1.)}, lado_a_lado=.6, calmo=2.)
     B = feito(x); B.assento = x; return B
 
 
