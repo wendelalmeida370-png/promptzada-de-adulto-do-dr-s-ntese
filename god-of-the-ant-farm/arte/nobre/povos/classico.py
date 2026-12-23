@@ -146,7 +146,7 @@ def _pilar(ESP, disco):
 MAS = ('ouro', 'azul', 'preto', 'creme', 'verm', 'ocre', 'polido')
 def _coluna(tam):
     t0 = time.time(); ESP = espirais(); disco = _disco(); base = [disco, _colarinho(R0 + .002, .204, HB, R0 + .002, ESP)]; cap = _capitel(ESP); pil = _pilar(ESP, disco); print('  esculpida em %.0f s' % (time.time() - t0), flush=True)
-    aa = np.linspace(-q_ - .03, q_ + .03, 620); ys = np.linspace(0, HF, 2300); X, Y = np.meshgrid(aa, ys, indexing='ij'); r = raio(Y) + enxo((X + q_) % math.pi, Y); fu = Peca('fuste', f.grade(np.stack([r * np.sin(X), Y, r * np.cos(X)], -1)), fuste_leve(LINHAS, 20), f.giros(2), id=9, gaiola=.012, lugar=(0, 0, FU, 1), modelo='fuste')
+    aa = np.linspace(-q_ - .03, q_ + .03, 620); ys = np.linspace(0, HF, 2300); X, Y = np.meshgrid(aa, ys, indexing='ij'); r = raio(Y) + enxo((X + q_) % math.pi, Y); fu = Peca('fuste', f.grade(np.stack([r * np.sin(X), Y, r * np.cos(X)], -1)), fuste_leve(LINHAS, 28), f.giros(2), id=9, gaiola=.012, lugar=(0, 0, FU, 1), modelo='fuste')
     outras = base + cap + pil[1:]; dens = f.empacota(outras, tam, 5, (FU + .010, 0, 1, 1)); f.empacota([fu], tam); print('  densidade %.0f pontos/m' % dens, {q.nome: len(q.leve.tri()) * len(q.vezes) for q in [fu, *outras]}, flush=True); m = f.grava([fu, *outras], tam, MAS, ao_longe=.35); return dict(base=base, cap=cap, pil=pil), m, dens
 
 
@@ -180,7 +180,7 @@ def coluna(tam=0):
     v = esmalte(T, K['vermelho'], .40, 7, .4, gasto=.0); fe = np.abs(t.ruido(P, .055, 9, 2, estica=((0, 1, 0), 22)) - .5); fe = passo(.012, .003, fe) * passo(.46, .60, t.ruido(P, .5, 10, 2)); alt = P[..., 1] - 5; tom = t.ruido(P, .9, 12, 3, estica=((0, 1, 0), 3)); c = np.asarray(v[0]) * F32([.80, .74, .74]) * (1 + (tom[..., None] - .5) * F32([.55, .8, .8])) * (1 - .10 * passo(.45, .7, t.ruido(P, .045, 15, 3, estica=((0, 1, 0), 30)))[..., None]) * (1 - .62 * fe[..., None]); us = passo(1.5, .1, alt) * passo(.50, .68, t.ruido(P, .10, 13, 4)); c = t.mist(c, t.lin('#7c4a35'), us * .45); T.poe((c, v[1] + .20 * fe + .12 * us + .16 * (t.ruido(P, .06, 16, 3, estica=((0, 1, 0), 14)) - .5), 0.0, v[3] - fe * F32(.0012)), fu)
     T.suja('#2a1d16', .75, .12, np.where(ou > .5, .25, 1)); T.gasta(.35, 1.12, mask=1 - co); T.poe(t.ouro(T, rug=.30, falha=.03), ou); tex = T.fim(ao=.95)
     def fmod(rows, sg): a = f.junta(*[fuste_leve(rows, sg).move(M) for M in f.giros(2)]); a.uv = a.uv * [FU / (math.pi * .4), 1 / HF]; a.V[:, 1] /= HF; a.N = nrm(a.N * [1, HF, 1]); return a.V, a.N, a.uv, a.tri()
-    guarda('coluna', dict(coluna=dict(t=tex)), {'coluna-base': f.lods(d['base']), 'coluna-fuste': [fmod(LINHAS, 20), fmod((0, 6.9), 10)], 'coluna-capitel': f.lods(d['cap']), 'pilar-cones': f.lods(d['pil'])})
+    guarda('coluna', dict(coluna=dict(t=tex)), {'coluna-base': f.lods(d['base']), 'coluna-fuste': [fmod(LINHAS, 28), fmod((0, 6.9), 10)], 'coluna-capitel': f.lods(d['cap']), 'pilar-cones': f.lods(d['pil'])})
 
 
 
@@ -359,8 +359,8 @@ def _grifo(tam):
     h = .0042 if tam > 1024 else .0056; ch = dict(achata=((0, 0, 1), .74)); G = lambda x, y, z=0.0, a=0.0: mat(rot_z(a), (x, y, z))
     P = [TB([(-.470, .285, 0), (-.300, .305, 0), (-.090, .300, 0), (.090, .325, 0), (.190, .370, 0)], [.115, .152, .128, .158, .150], n=60, **ch), TB([(.130, .390, 0), (.215, .520, 0), (.248, .650, 0), (.275, .770, 0), (.332, .880, 0)], [.165, .134, .104, .083, .070], .05, n=70, achata=((0, 0, 1), .84)), E((.245, .340, 0), (.105, .150, .105), .05)]
     for z, k in ((.072, 1), (-.072, 0)):  # (the near legs and the far ones, a little ahead)
-        dx = 0 if k else .070; P += [E((-.360 + dx * .3, .255, z * .82), (.200, .168, .064), .035), TB([(-.250 + dx * .3, .200, z * 1.12), (-.170 + dx, .120, z * 1.2), (-.205 + dx, .090, z * 1.2)], [.085, .056, .046], .03), TB([(-.300 + dx, .090, z * 1.25), (-.160 + dx, .082, z * 1.25), (-.040 + dx, .072, z * 1.25)], [.036, .038, .036], .02), pata(G(-.060 + dx, .030, z * 1.25), 1.14)]
-        P += [E((.130, .300, z * .86), (.115, .168, .058), .03), TB([(.120, .235, z * 1.05), (.075 + dx * .4, .130, z * 1.18), (.130 + dx, .098, z * 1.2)], [.075, .056, .048], .025), TB([(.110 + dx, .098, z * 1.2), (.270 + dx, .092, z * 1.2), (.420 + dx, .074, z * 1.2)], [.056, .052, .044], .02), pata(G(.392 + dx, .030, z * 1.2), 1.18)]
+        dx = 0 if k else .070; P += [E((-.360 + dx * .3, .255, z * .82), (.200, .168, .064), .035), TB([(-.250 + dx * .3, .200, z * 1.12), (-.170 + dx, .120, z * 1.2), (-.205 + dx, .090, z * 1.2)], [.085, .056, .046], .03, n=110), TB([(-.300 + dx, .090, z * 1.25), (-.160 + dx, .082, z * 1.25), (-.040 + dx, .072, z * 1.25)], [.036, .038, .036], .02, n=110), pata(G(-.060 + dx, .030, z * 1.25), 1.14)]
+        P += [E((.130, .300, z * .86), (.115, .168, .058), .03), TB([(.120, .235, z * 1.05), (.075 + dx * .4, .130, z * 1.18), (.130 + dx, .098, z * 1.2)], [.075, .056, .048], .025, n=110), TB([(.110 + dx, .098, z * 1.2), (.270 + dx, .092, z * 1.2), (.420 + dx, .074, z * 1.2)], [.056, .052, .044], .02, n=110), pata(G(.392 + dx, .030, z * 1.2), 1.18)]
         P += [tira(f.Tubo([(.150 + dx, .066, z * 1.2 + .042 * np.sign(z)), (.290 + dx, .070, z * 1.2 + .042 * np.sign(z)), (.400 + dx, .066, z * 1.2 + .038 * np.sign(z))], .0045), .010)]
     P.append(TB([(-.545, .240, 0), (-.640, .165, .010), (-.668, .270, .014), (-.610, .385, .012), (-.625, .500, .006), (-.560, .560, 0)], [.034, .024, .021, .019, .017, .015], .02, n=80))
     corpo = [*P, f.Movido(cabeca_grifo(), CAB).set('u', .030)]; m = f.barro(corpo, h, it=2); V = m.V; loc = (V - CAB[:3, 3]) @ CAB[:3, :3] / 1.24 ** 2; al = np.abs(loc[:, 0])
@@ -371,7 +371,7 @@ def _grifo(tam):
     on, hh, _, _, _ = escama(V); m = m.desloca(on * (.0105 * hh - .004)).marca(ouro=np.maximum(bico, un), preto=0, creme=0)
     out = [m]; leves = [m]; cp = lambda q: np.asarray(q, float) @ CAB[:3, :3].T + CAB[:3, 3]
     for s_ in (1, -1):
-        an = np.linspace(0, math.pi, 40); bola = f.torno(np.stack([np.sin(an) + 1e-4, -np.cos(an)], 1), 56, lambda U, V_, a, y: (0 * y, dict(preto=(y > .80) * 1.0, ouro=((y > .52) & (y <= .80)) * 1.0, creme=(y <= .52) * 1.0))); B = f.Malha(np.asarray(bola.V) * [.0140, .0140, .0165], bola.tri(), bola.A).r(rot_z(-q_ * s_)); out.append(f.Malha(cp(B.V + [.0378 * s_, .006, .041]), B.tri(), B.A))  # (the pupil on its axle, which looks out)
+        an = np.linspace(0, math.pi, 160); bola = f.torno(np.stack([np.sin(an) + 1e-4, -np.cos(an)], 1), 110, lambda U, V_, a, y: (0 * y, dict(preto=(y > .80) * 1.0, ouro=((y > .52) & (y <= .80)) * 1.0, creme=(y <= .52) * 1.0))); B = f.Malha(np.asarray(bola.V) * [.0148, .0148, .0172], bola.tri(), bola.A).r(rot_z(-q_ * s_)); out.append(f.Malha(cp(B.V + [.0378 * s_, .006, .041]), B.tri(), B.A))  # (the pupil on its axle, which looks out)
         for si, h_ in ((1, .0140), (-1, .0105)):  # (the lids, painted black, running out in a long line)
             tt = np.linspace(-1, 1, 40); L = np.stack([s_ * (.0475 - .0040 * tt ** 2 + .0018 * (si > 0)), .0055 + si * h_ * (1 - np.abs(tt) ** 2.4) - .0035 * (tt > 0) * tt, .041 + tt * .0225 - (.013 * passo(-.5, -1, tt) if si > 0 else 0)], 1); out.append(f.varre(f.redonda(12, .0030), cp(L), escala=np.interp(tt, [-1, -.7, .7, 1], [.35, 1, 1, .5])).marca(preto=1))
     def pousa(xy, sg, sobe): p_ = np.stack([xy[:, 0], xy[:, 1], np.full(len(xy), sg * .30)], 1); d_ = np.array([0, 0, -sg]); z_ = np.zeros(len(xy)); [z_.__iadd__(np.clip(f.campo(corpo, p_ + d_ * z_[:, None]) - sobe, -.02, .02) * .8) for _ in range(40)]; return p_ + d_ * np.clip(z_, 0, .30)[:, None]
