@@ -49,8 +49,8 @@
     K.superficie({ trim: nome, nu: 2, nv: 6, f: (a, b) => dobro(F, u + (a - 0.5) * w, y0 + b * L, sai), uv: (a, b) => [desce ? (1 - b) * m : b * m, T.v[0] + (T.v[1] - T.v[0]) * (0.004 + 0.992 * (desce ? a : 1 - a))] });
     for (const s of [-1, 1]) K.superficie({ trim: nome, nu: 1, nv: 4, f: (a, b) => dobro(F, u + s * w / 2, y0 + b * L, s > 0 ? sai * (1 - a) : sai * a), uv: (a, b) => [desce ? (1 - b) * m : b * m, T.v[0] + (T.v[1] - T.v[0]) * (s > 0 ? 0.99 : 0.01)] });
   }
-  // the frames: ribbons and jewels round every door and window
-  const vaos = (S, K) => { for (const k of LADOS) if (!S.lados[k].aberto) for (const v of K.vaos(k)) K.moldura(k, v, v.tipo === 'janela' ? { trim: 'batente', w: 0.2, sai: 0.07 } : { trim: 'batente', w: 0.3, sai: 0.12 }); };
+  // the frames: ribbons and jewels round every door and window, their thickness in white plaster whatever the wall wears
+  const vaos = (S, K) => { K.pedra({ tile: 'reboco-branco', cor: CAL }); for (const k of LADOS) if (!S.lados[k].aberto) for (const v of K.vaos(k)) K.moldura(k, v, v.tipo === 'janela' ? { trim: 'batente', w: 0.2, sai: 0.07 } : { trim: 'batente', w: 0.3, sai: 0.12 }); };
   // the painted boards, a board's way across the beams
   const tabuas = (S, K, r, y, x) => K.superficie({ tile: 'tabuas', nu: 6, nv: 6, vira: 0, f: (u, v) => [r[0] + (r[2] - r[0]) * u, y, r[1] + (r[3] - r[1]) * v], uv: (u, v) => { const a = (r[2] - r[0]) * u / 2.4, b = (r[3] - r[1]) * v / 2.4; return x ? [b, a] : [a, b]; }, sh: () => 0.92, cor: [0.95, 0.78, 0.64] });
   // a ceiling of heavy cedar beams across the room, their ends on the serpents' heads; y the boards', sec the beams'
@@ -59,7 +59,7 @@
     if (o && o.mensulas === false) return; const h = 0.726, k = (o && o.k) || 1; for (let i = 0; i < n; i++) { const c = (i + 0.5) * L / n - L / 2; for (const s of [-1, 1]) K.modelo('mensula', { p: x ? [s * W, y - sec[1] - h * k, c] : [c, y - sec[1] - h * k, s * D], ry: x ? -s * Math.PI / 2 : s > 0 ? Math.PI : 0, k }); }
   }
   // discs of gold on a side at y, one at each place us, where nothing is cut
-  const discos = (S, K, k, y, us, e) => { const F = S.lados[k]; if (!F || F.aberto) return; for (const u of us) if (Math.abs(u) < F.len / 2 - 0.3 && livre(S, K, k, u - 0.3 * (e || 1), u + 0.3 * (e || 1), y - 0.3, y + 0.3)) K.modelo('disco', { p: dobro(F, u, y, 0.021), ry: ryDe(F), k: e || 1 }); };
+  const discos = (S, K, k, y, us, e) => { const F = S.lados[k]; if (!F || F.aberto) return; for (const u of us) if (Math.abs(u) < F.len / 2 - 0.3 && livre(S, K, k, u - 0.3 * (e || 1) - 0.24, u + 0.3 * (e || 1) + 0.24, y - 0.5, y + 0.5)) K.modelo('disco', { p: dobro(F, u, y, 0.021), ry: ryDe(F), k: e || 1 }); };
 
   // the plan's furniture of state in the people's own shapes; what the pack has no shape for, built of its strips and its mats
   const PECAS = { trono: 'trono', 'trono-estado': 'trono', estatua: 'estatua', 'braseiro-estado': 'braseiro', braseiro: 'braseiro', lampadario: 'lampadario', 'banco-corte': 'banco-corte', 'mesa-conselho': 'mesa-conselho', 'cadeira-alta': 'cadeira-alta' };
@@ -68,7 +68,7 @@
     for (const it of S.itens) { const nome = PECAS[it.kind];
       if (nome) { if (nome === 'mesa-conselho') { const M = G.Nobre3D.modelo(POVO, nome), n = M ? Math.max(1, Math.round(it.w / (M.box[3] - M.box[0]) / 1.05)) : 1; if (n > 1) { const c = Math.cos(it.ry), s = Math.sin(it.ry), l = it.w / n, k = l / (M.box[3] - M.box[0]); for (let i = 0; i < n; i++) { const e = (i + 0.5) * l - it.w / 2; K.modelo(nome, { p: [it.x + e * c, it.y + 0.012, it.z - e * s], ry: it.ry, k: [k, 1, it.d / (M.box[5] - M.box[2])] }); } K.toma(it); } else K.item(it, nome, { ajusta: 1 }); }
         else K.item(it, nome, nome === 'trono' ? { cor: [1.3, 1.24, 1.15] } : nome === 'cadeira-alta' ? { k: 0.95 } : nome === 'banco-corte' ? { ajusta: 1 } : {}); continue; }
-      if (/^cama/.test(it.kind)) { caixa(K, it, 0, 0.3, 0.02, { trim: 'serpentes', topo: 'esteira' }); caixa(K, it, 0.3, 0.42, 0.06, { tile: 'esteira', topo: 'esteira' }); caixa(K, it, 0.42, 0.45, 0.05, { tile: 'reboco-polido', topo: 'reboco-polido' }); K.toma(it); }
+      if (/^cama/.test(it.kind)) { caixa(K, it, 0, 0.3, 0.02, { trim: 'serpentes', topo: 'esteira' }); caixa(K, it, 0.3, 0.42, 0.06, { tile: 'esteira', topo: 'esteira' }); caixa(K, it, 0.42, 0.45, 0.05, { tile: 'tabuas', topo: 'tabuas' }); K.toma(it); }
       else if (/^(arca|cofre|bau)/.test(it.kind)) { caixa(K, it, 0, it.h * 0.8, 0.03, { trim: 'discos', topo: 'tabuas' }); caixa(K, it, it.h * 0.8, it.h, 0, { trim: 'degrau', topo: 'esteira' }); K.toma(it); }
       else if (/^mesa/.test(it.kind)) { const h = it.h || 0.74, c = Math.cos(it.ry), t = Math.sin(it.ry), l = Math.min(0.24, it.w * 0.2); for (const e of [-1, 1]) { const d = e * (it.w / 2 - l / 2 - 0.05); caixa(K, Object.assign({}, it, { x: it.x + d * c, z: it.z - d * t, w: l }), 0, h - 0.12, 0, { trim: 'serpentes' }); } caixa(K, it, h - 0.13, h, 0, { trim: 'degrau', topo: 'tabuas', base: 'tabuas', faces: 'xXzZYy' }); K.toma(it); }
       else if (/^banco/.test(it.kind) && it.w > 0.7) K.item(it, 'banco-corte', { ajusta: 1 });
@@ -154,16 +154,20 @@
   // the audience: who waits walks with the procession, white walls over it, the herald with his shell on the wall
   function audiencia(S, K) {
     const alto = S.H > 8, yT = teto(S, K); K.linha('rodape', { y: 0, sai: 0.09 }); cortejo(S, K, Y.foot, 1, 0.075, 0); K.linha('serpentes', { y: Y.marcha, sai: 0.115 });
-    if (alto) { branca(S, K, Y.codice, 5.12, 0); const z = topo(S, K, 5.1); branca(S, K, z, yT + 0.02, z + 1, 1.5); arauto(S, K, 'fundo', 1.75, 2.9); for (const k of ['esq', 'dir']) arauto(S, K, k, 1.75, 2.9); } else { branca(S, K, Y.codice, yT + 0.02, 0); K.linha('greca', { y: yT - 0.26 - 0.86, h: 0.8, sai: 0.035 }); }
-    vaos(S, K); pecas(S, K); chao(S, K, 0.45); K.fachos({ k: 0.8 });
+    if (alto) { branca(S, K, Y.codice, 5.12, 0); const z = topo(S, K, 5.1); branca(S, K, z, yT + 0.02, z + 1, 1.5); arauto(S, K, 'fundo', 1.75, 2.9); for (const k of ['esq', 'dir']) arauto(S, K, k, 1.75, 2.9); leque(S, K, 'frente', 1.9, 3.6); } else { branca(S, K, Y.codice, yT + 0.02, 0); K.linha('greca', { y: yT - 0.26 - 0.86, h: 0.8, sai: 0.035 }); }
+    vaos(S, K); pecas(S, K); chao(S, K, 0.45); sala(S, K, 1.5); K.fachos({ k: 0.8 });
   }
+  // (the painted fan in its frame, on a wall with the room for it)
+  function leque(S, K, k, y, w) { const F = S.lados[k], h = w * 3 / 4.4; if (F.aberto || F.len < w + 0.8 || !livre(S, K, k, -w / 2 - 0.3, w / 2 + 0.3, y - 0.2, y + h + 0.2)) return; K.parede(k, { u0: -w / 2, u1: w / 2, de: y, ate: y + h, mural: 'penacho', sai: 0.045 }); }
+  // (the sun in the floor where who is received stands: on the room's middle line, the free place nearest its middle)
+  function sala(S, K, r) { const L = S.D / 2 - 0.9 - r; for (let d = 0; d <= L; d += 0.1) for (const z of [-d, d]) if (!S.itens.some(q => Math.abs(q.x) < r + 0.3 && Math.abs(q.z - z) < r + 0.3)) return sol(S, K, 0, z, r); }
   // (the jaguar who blows the shell, alone, out of the painted book: a panel in a frame of ribbons)
   function arauto(S, K, k, y, h) { const M = G.Nobre3D.mural(POVO, 'codice'), F = S.lados[k]; if (!M || F.aberto) return; const w = 2.75; if (!livre(S, K, k, -w / 2 - 0.3, w / 2 + 0.3, y - 0.1, y + h + 0.1) || F.len < w + 0.8) return; const a = 4.28 / 7, b = (4.28 + w) / 7, v0 = 0.16, v1 = v0 + h / 3.6;
     K.superficie({ mural: 'codice', nu: 4, nv: 4, f: (u, v) => dobro(F, (u - 0.5) * w, y + v * h, 0.05), uv: (u, v) => [a + (b - a) * u, v0 + (Math.min(1, v1) - v0) * v] }); for (const s of [-1, 1]) emPe(S, K, k, 'batente', s * (w / 2 + 0.1), 0.24, y - 0.12, y + h + 0.12, 0.08, s > 0); for (const q of [y - 0.24, y + h]) K.linha('batente', { lados: [k], de: -w / 2 - 0.22, ate: w / 2 + 0.22, y: q, h: 0.24, sai: 0.085 }); }
   // the banquet: the garden all round, as high as the people who eat before it
   function banquete(S, K) {
     const alto = S.H > 8, yT = teto(S, K), hj = alto ? 2.3 : 1.7, y0 = alto ? 1.15 : 0.85; K.linha('rodape', { y: 0, sai: 0.07 }); for (const k of LADOS) K.parede(k, { de: Y.foot, ate: y0 - 0.28, tile: 'reboco-polido', cor: [1.25, 1.2, 1.2], sai: 0.03 }); K.linha('batente', { y: y0 - 0.3, sai: 0.07 }); K.linha('jardim', { y: y0, h: hj, sai: 0.03 });
-    let y = y0 + hj; K.linha('serpentes', { y, sai: 0.07 }); y += 0.36; if (alto) { branca(S, K, y, 5.12, y + 0.62, 1.4); const z = topo(S, K, 5.1); branca(S, K, z, yT + 0.02, 0); } else branca(S, K, y, yT + 0.02, 0);
+    let y = y0 + hj; K.linha('serpentes', { y, sai: 0.07 }); y += 0.36; if (alto) { branca(S, K, y, 5.12, y + 0.62, 1.4); const z = topo(S, K, 5.1); branca(S, K, z, yT + 0.02, 0); } else { branca(S, K, y, yT + 0.02, 0); if (yT - 1.12 > y + 0.3) K.linha('greca', { y: yT - 0.26 - 0.86, h: 0.8, sai: 0.035 }); }
     vaos(S, K); pecas(S, K); chao(S, K, 0.4); K.fachos({ k: 0.8 });
   }
   // the bedchamber: white and quiet, the garden at the height of who lies down, the four trees at the head of the great bed
