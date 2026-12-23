@@ -68,6 +68,10 @@ def dedo(q, em, L, r, dobra, cor=CLARA, s=0):
     v, f = grade(c[:, None] + g[:, None, None] * (.96 * np.sin(t)[None, :, None] * w[:, None] + np.cos(t)[None, :, None] * np.array([0, 0, 1.]))); return _peca(v, f, cor, s, .42)
 
 
+# the fingers, forefinger first: where each knuckle is on the palm (z, y), how long, how thick, how its three joints are bent at rest (degrees)
+DEDOS = [(.0290, -.001, .92, .0092, (-6, 22, 11)), (.0098, .002, 1., .0095, (1, 29, 15)), (-.0092, .000, .94, .0090, (8, 35, 18)), (-.0268, -.007, .76, .0080, (13, 39, 20))]
+
+
 def _rosca(R, r, n=8):  # a cord round a ring of points (k, 3)
     k = len(R); t = nrm(np.roll(R, -1, 0) - np.roll(R, 1, 0)); u = np.broadcast_to([0, 1., 0], t.shape); w = nrm(np.cross(t, u)); a = np.arange(n) / n * 2 * math.pi; return R[:, None] + r * (np.cos(a)[None, :, None] * w[:, None] + np.sin(a)[None, :, None] * np.cross(w, t)[:, None])
 
@@ -95,13 +99,34 @@ class Boneco:
         b.ombro = .046 * a; [P['braco' + l].append(bola(b.ombro, s=s + i, n=14, k=36)) for i, l in enumerate('ED')]
         if c['lado']: P['carga'] = [b.saco()]
 
+    def agarra(b, l, s, mole):
+        """The hand on the sack s (seen from the hand): each finger lies down on it, knuckle by knuckle, until its tip has gone in; and the cloth gives way under the four tips and heaps between them."""
+        d = b.dd[l]; q, m = d['q'], d['m']; V, Nn = s['v'], s['n']; o = []; pontas = []; per = np.linalg.norm(V - [0, -.12 * m, 0], axis=1) < .16 * m; Vp, Np = V[per], Nn[per]
+        def fora(x): e = x - Vp; w = np.exp(-((e ** 2).sum(1) / .014 ** 2 - ((e ** 2).sum(1) / .014 ** 2).min())); return (w * (e * Np).sum(1)).sum() / w.sum() # (how far above the cloth)
+        aperto = .004 * max(0., mole['aperta'])
+        for i, (z, y, n, x, a) in enumerate(DEDOS):
+            f = (1.5 - i) * .050; C, S = math.cos(f), math.sin(f); L = d['M'] * .475 * n; r = x * m; em = np.array([0, -(.004 - y) * m, z * m]); ang = [0., .1, .1]
+            def ate(u, A): # the finger's middle line at u
+                t = np.linspace(0, u, 24); k = A[0] + A[1] * np.clip((t - .40) / .16, 0, 1) + A[2] * np.clip((t - .68) / .14, 0, 1); c = np.trapezoid(np.stack([-q * np.sin(k), -np.cos(k), 0 * k], 1), t, axis=0) * L; return np.array([c[0], c[1] * C + c[2] * S, -c[1] * S + c[2] * C]) + em
+            for j, u, lo, hi, alto in ((0, .47, -.6, .9, 1.9 * r), (1, .74, .05, 1.1, .95 * r), (2, .97, .05, 1.2, -.006 - aperto)):
+                for _ in range(9): ang[j] = (lo + hi) / 2; lo, hi = (ang[j], hi) if fora(ate(u, ang)) > alto else (lo, ang[j])
+            o.append(b.dedo(d, i, ang, f)); pontas.append(ate(.93, ang))
+        v = V.copy(); e = v[:, None] - np.array(pontas)[None]; D = (e ** 2).sum(-1); v -= Nn * ((.011 + aperto) * np.exp(-D / .013 ** 2)).max(1)[:, None]
+        pp = np.array(pontas); vale = (pp[1:] + pp[:-1]) / 2; eixo = nrm(pp - np.array([0, -.03 * m, 0])); eixo = (eixo[1:] + eixo[:-1]) / 2
+        for k in range(3): w = v - vale[k]; ao = w @ eixo[k]; lado = np.linalg.norm(w - ao[:, None] * eixo[k], axis=1); v += Nn * ((.0075 + aperto) * np.exp(-(lado / .0065) ** 2) * np.exp(-((ao - .012) / .034) ** 2))[:, None] # (three folds run on from between them)
+        n = normal(v, s['f']); n = -n if (n * Nn).sum() < 0 else n; return o, dict(s, v=v, n=n)
+
+    def dedo(b, d, i, a, f):
+        z, y, n, x, _ = DEDOS[i]; q, m = d['q'], d['m']; p = dedo(q, (0, 0, 0), d['M'] * .475 * n, x * m, a, s=d['S'] + 50 + i); C, S = math.cos(f), math.sin(f)
+        g = lambda v: np.stack([v[:, 0], v[:, 1] * C + v[:, 2] * S, -v[:, 1] * S + v[:, 2] * C], 1); p['v'] = g(p['v']) + [0, -(.004 - y) * m, z * m]; p['n'] = g(p['n'])
+        if d['cor']: p['c'] = d['cor'][i]
+        return p
+
     def dedos(b, l, c0, c1):
         """The four fingers closed by c0 (the forefinger) to c1 (the little one), rad: the knuckle, the middle joint and the last each its share."""
-        d = b.dd[l]; q, m = d['q'], d['m']; o = []
-        for i, (z, y, n, x, a) in enumerate([(.0290, -.001, .92, .0092, (-6, 22, 11)), (.0098, .002, 1., .0095, (1, 29, 15)), (-.0092, .000, .94, .0090, (8, 35, 18)), (-.0268, -.007, .76, .0080, (13, 39, 20))]):
-            k = c0 + (c1 - c0) * i / 3; a = np.radians(a); a = a * (.55, 1., 1.5) + np.array([-.04, .16 + k, .22 + k]) if d['seg'] else a + k * np.array([.75, 1.1, .55]); p = dedo(q, (0, 0, 0), d['M'] * .475 * n, x * m, a, s=d['S'] + 50 + i)
-            f = (1.5 - i) * (.050 - .16 * (0 if d['seg'] else k)); C, S = math.cos(f), math.sin(f); g = lambda v: np.stack([v[:, 0], v[:, 1] * C - v[:, 2] * -S, v[:, 1] * -S + v[:, 2] * C], 1); p['v'] = g(p['v']) + [0, -(.004 - y) * m, z * m]; p['n'] = g(p['n']); o.append(p) # (an open hand is a wider one)
-            if d['cor']: p['c'] = d['cor'][i]
+        d = b.dd[l]; o = []
+        for i in range(4):
+            k = c0 + (c1 - c0) * i / 3; o.append(b.dedo(d, i, np.radians(DEDOS[i][4]) + k * np.array([.75, 1.1, .55]), (1.5 - i) * (.050 - .16 * k))) # (an open hand is a wider one)
         return o
 
     def polegar(b, l, k):
@@ -113,21 +138,24 @@ class Boneco:
 
     def saco(b):
         """Thirty kilos of grain, long, its two ends hanging, the mouth tied behind."""
-        z = np.linspace(-1, 1, 60); k = 90; a = np.arange(k) / k * 2 * math.pi; r = np.clip(1 - np.abs(z) ** 5.5, 0, 1) ** .55; g = np.where(z < -.88, .20 + .22 * np.clip((-.90 - z) / .10, 0, 1), 0); r = np.where(z < -.70, np.maximum(r * (1 - np.clip((-.72 - z) / .17, 0, 1) ** 1.5), g), r); r[0] = .05; q = np.random.RandomState(5); S, C = np.sin(a), np.cos(a); V = np.zeros((60, k, 3))
-        for i in range(60):
+        m = 116; z = np.linspace(-1, 1, m); k = 170; a = np.arange(k) / k * 2 * math.pi; r = np.clip(1 - np.abs(z) ** 5.5, 0, 1) ** .55; g = np.where(z < -.88, .20 + .22 * np.clip((-.90 - z) / .10, 0, 1), 0); r = np.where(z < -.70, np.maximum(r * (1 - np.clip((-.72 - z) / .17, 0, 1) ** 1.5), g), r); r[0] = .05; q = np.random.RandomState(5); S, C = np.sin(a), np.cos(a); V = np.zeros((m, k, 3))
+        for i in range(m):
             f = 1 + .020 * np.sin(5 * a + z[i] * 4) + .02 * np.sin(3 * a - z[i] * 6) + .035 * abs(z[i]) ** 4 * np.sin(13 * a + 2 * z[i]) + .006 * np.sin(z[i] * 17 + 2 * np.sin(2 * a)); V[i, :, 0] = .145 * r[i] * f * np.sign(S) * np.abs(S) ** .85; h = .128 * r[i] * f * C; V[i, :, 1] = np.where(h < 0, h * .80, h) - .105 * abs(z[i]) ** 1.7 + .012; V[i, :, 2] = z[i] * .40
         v, f = grade(V); p = _peca(v, f, SACO, 3, .95); t = q.uniform(-1, 1, len(v)); u = np.sin(v[:, 2] * 9 + 1) * np.sin(3 * np.arctan2(v[:, 0], v[:, 1])); p['c'] = np.asarray(SACO) * (1 + .10 * t + .07 * u)[:, None]; return p
 
     def poe(b, P, S, em=(0, 0)):
         """The figure of one frame: P (parts, 7), S (rings, sectors, 3) from the walk; em: where on the floor (x, z are added)."""
         o = []; t = np.array([em[0], 0, em[1]])
-        S, mole = S
+        S, mole = S; c_ = next((l for l, d in b.dd.items() if d['seg']), None)
+        if c_: p, q = P[b.I['carga'], :3] + t, P[b.I['carga'], 3:]; m = b.pesa(b.partes['carga'][0], mole); saco = dict(m, v=gira(q, m['v']) + p, n=gira(q, m['n']))
         for n, L in b.partes.items():
             p, q = P[b.I[n], :3] + t, P[b.I[n], 3:]
-            if n == 'carga': L = [b.pesa(L[0], mole)]
+            if n == 'carga': continue
             if n[:-1] == 'dedos': L = b.dedos(n[-1], mole[n + '0'], mole[n + '1'])
             if n[:-1] == 'mao': L = L + [b.polegar(n[-1], .25 if b.dd[n[-1]]['seg'] else mole['dedos' + n[-1] + '0'])]
+            if c_ and n == 'dedos' + c_: g = lambda v: gira(q * [-1, -1, -1, 1], v); L, s = b.agarra(c_, dict(saco, v=g(saco['v'] - p), n=g(saco['n'])), mole); saco.update(v=gira(q, s['v']) + p, n=gira(q, s['n']))
             for m in L: o.append(dict(v=gira(q, m['v']) + p, f=m['f'], n=gira(q, m['n']), c=m['c'], k=m['k']))
+        if c_: o.append(dict(v=saco['v'], f=saco['f'], n=saco['n'], c=saco['c'], k=saco['k']))
         return o + b.tunica(P, S + t, t, mole)
 
     def pesa(b, m, mole):

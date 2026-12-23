@@ -12,6 +12,17 @@ const pitch = (O, i) => { const d = eixo(O, i, 0, -1, 0); return Math.atan2(-d[2
 const giro = (O, i) => { const z = eixo(O, i, 0, 0, 1); return Math.atan2(z[0], z[2]) / G; }, cai = (O, i) => { const x = eixo(O, i, 1, 0, 0); return Math.asin(x[1]) / G; };
 const inclina = (O, i) => { const y = eixo(O, i, 0, 1, 0); return Math.atan2(y[2], y[1]) / G; };
 
+// The life of a walk: forty steps with it on. How unlike each other the steps are (as a deviation: their length in %, how high the toe comes in cm, how
+// far the hand gets and the trunk leans in degrees), and how often the head looks aside. A hop is not counted among the steps.
+function vive(nome) {
+  const p = P.GENTE[nome], W = P.prepara(p, p.v), O = new Float64Array(P.TAM), c = W.c, N = 40, R = { passo: [], ponta: [], braco: [], tronco: [] }; W.nu = 0; let olha = 0, em = 0;
+  const lp = p.carga && p.carga.lado === 1 ? 'D' : 'E', dp = v => { const m = v.reduce((a, b) => a + b, 0) / v.length; return [Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length), m]; };
+  for (let k = 2; k < N; k++) { const a = P.marca(W, k), b = P.marca(W, k + 1), l = k & 1 ? 'E' : 'D'; let alto, mao = -99, tr = 0, sobe = []; const pulo = [-1, 0, 1].some(d => P.pula(W, k + d));
+    for (let i = 0; i < 48; i++) { P.pose(W, a + (b - a) * i / 48, O); const y = pt(O, I['ponta' + l], 0, -c.hBola, c.ponta)[1]; sobe.push(y); mao = Math.max(mao, -pitch(O, I['antebraco' + lp])); tr += inclina(O, I.peito) / 48; const g = Math.abs(giro(O, I.cabeca)) > 6; if (g && !em) olha++; em = g; }
+    alto = Math.max(...sobe.slice(14, 34)); if (!pulo) { if (k & 1) R.passo.push(b - a); else R.ponta.push(alto * 100); (k & 1 ? R.braco : R.tronco).push(k & 1 ? mao : tr); if (!(k & 1)) (R.passo2 = R.passo2 || []).push(b - a); } }
+  const q = [dp(R.passo), dp(R.passo2)]; return { passo: (q[0][0] / q[0][1] + q[1][0] / q[1][1]) * 50, ponta: dp(R.ponta)[0], braco: dp(R.braco)[0], tronco: dp(R.tronco)[0], olha: (P.marca(W, N) - P.marca(W, 2)) / p.v / olha };
+}
+
 function mede(nome, nu = 1) {
   const p = P.GENTE[nome], W = P.prepara(p, p.v), O = new Float64Array(P.TAM), n = 200, m = { nome, W, p }; W.nu = nu;
   const C = m.C = { joelho: [], coxa: [], quadril: [], tornozelo: [], pe: [], dedos: [], baciaY: [], baciaX: [], baciaGira: [], baciaCai: [], tronco: [], troncoCai: [], peitoGira: [], peitoY: [], ombroY: [], cabecaY: [], cabecaPitch: [], cabecaGira: [], barrigaY: [], braco: [], cotovelo: [], bracoD: [], cotoveloD: [], cotX: [], maoZ: [], limpo: [], maoAng: [], anteAng: [], dedAng: [], cabecaX: [], solOmbro: [], solSaco: [], solBarY: [], solBarX: [], coluna: [], mole: P.MOLES.map(() => []) };
@@ -29,10 +40,11 @@ function mede(nome, nu = 1) {
   for (let l = 0; l < 2; l++) { let ant = null, soma = sola.map(() => 0), total = 0; for (let s = 0; s < W.T * 6; s += p.v / 240) { P.pose(W, s, O); const q = sola.map(([i, x, y, z]) => pt(O, i + l, x, y, z)); q.forEach((a, i) => { fundo = Math.min(fundo, a[1] * 1000); if (ant) { if (a[1] < .0008 && ant[i][1] < .0008) { soma[i] += Math.hypot(a[0] - ant[i][0], a[2] - ant[i][2]) * 1000; pior = Math.max(pior, soma[i]); } else soma[i] = 0; } }); ant = q; } }
   m.desliza = pior; m.fundo = fundo; W.nu = nu;
   // when each part gets there: the phase of its own first beat (a stride's for the turns, a step's for the drops), in % of the stride
-  const bate = (k, h, fn) => { let a = 0, b = 0; for (let i = 0; i < n; i++) { const v = fn ? fn(i) : C[k][i], x = 2 * Math.PI * h * i / n; a += v * Math.cos(x); b += v * Math.sin(x); } return { f: ((Math.atan2(b, a) / (2 * Math.PI * h) * 100) % (100 / h) + 100 / h) % (100 / h), a: Math.hypot(a, b) * 2 / n }; }; m.bate = bate; return m;
+  const bate = (k, h, fn) => { let a = 0, b = 0; for (let i = 0; i < n; i++) { const v = fn ? fn(i) : C[k][i], x = 2 * Math.PI * h * i / n; a += v * Math.cos(x); b += v * Math.sin(x); } return { f: ((Math.atan2(b, a) / (2 * Math.PI * h) * 100) % (100 / h) + 100 / h) % (100 / h), a: Math.hypot(a, b) * 2 / n }; }; m.bate = bate; m.vive = vive(nome); return m;
 }
 const f1 = x => (x === undefined || x !== x ? '—' : (Math.abs(x) < .05 ? 0 : x).toFixed(1)), fx = a => a.map(f1).join(' a ');
 // what is known of people, for each of the five (young and at ease; seventy-two; seven; a hundred and twenty kilos; a sack of thirty)
+// (the rulers of the old one's arms, elbows and chin and of the laden one's free arm are the second critique's own: an old round back hangs its arms behind and lifts the chin to see)
 const QUER = [
   ['cadência (passos/min)', m => f1(m.W.fs * 120), '112–120', '100–118', '140–160', '100–115', '112–122'],
   ['passo (cm)', m => f1(m.W.T * 50), '72–76', '40–48', '43–50', '58–66', '57–64'],
@@ -58,14 +70,15 @@ const QUER = [
   ['tronco à frente', m => fx(m.faixa('tronco')), '1–3', '8–20', '0–4', '-8–0', '3–10'],
   ['peito tomba (± graus)', m => { const [a, b] = m.faixa('troncoCai'); return f1((b - a) / 2) + (Math.abs(a + b) > 1 ? ' em volta de ' + f1((a + b) / 2) : ''); }, '1–2,5', '3–5', '1–3', '4–7', '1–2 em volta de 5–10'],
   ['peito gira contra a bacia (±)', m => { const [a, b] = m.faixa('peitoGira'); return f1((b - a) / 2); }, '5–8', '1–2,5', '4–7', '2–4', '0,5–2'],
-  ['cabeça: inclinação', m => fx(m.faixa('cabecaPitch')), '±2', '-6–0', '±3', '±3', '±5'],
+  ['cabeça: inclinação', m => fx(m.faixa('cabecaPitch')), '±2', '-11–-5', '±3', '±3', '±5'],
   ['cabeça: giro (±)', m => { const [a, b] = m.faixa('cabecaGira'); return f1((b - a) / 2); }, '< 2', '< 2', '< 2', '< 2', '< 2'],
-  ['braço E, ou o livre (atrás a frente)', m => fx(m.faixa('braco')), '-20–-25 a 10–15', '-5–-12 a 3–8', '-18–-30 a 10–20', '-14–-22 a 4–12', '-22–-32 a 14–24'],
+  ['braço E, ou o livre (atrás a frente)', m => fx(m.faixa('braco')), '-20–-25 a 10–15', '-18–-25 a -8–0', '-18–-30 a 10–20', '-14–-22 a 4–12', '-17–-24 a 10–18'],
   ['braço D, ou o que segura', m => fx(m.faixa('bracoD')), 'outro', 'outro', 'outro', 'outro', 'segura'],
-  ['cotovelo E, ou o livre', m => fx(m.faixa('cotovelo')), '10–15 a 30–40', '30–60', '12–20 a 35–50', '15–40', '10–15 a 30–45'],
+  ['cotovelo E, ou o livre', m => fx(m.faixa('cotovelo')), '10–15 a 30–40', '20 a 32', '12–20 a 35–50', '15–40', '10–15 a 30–45'],
   ['cotovelo D, ou o que segura', m => fx(m.faixa('cotoveloD')), 'outro', 'outro', 'outro', 'outro', '> 90'],
   ['cabeça, de lado (cm)', m => { const [a, b] = m.faixa('cabecaX'); return f1(b - a); }, '3–5', '5–9', '3–5', '9–13', '4–7'],
   ['de lado, o mais longe: bacia, peito, cabeça (% da passada)', m => f1(m.onde('baciaX', 1)) + ' · ' + f1(m.onde('troncoCai', m.bate('troncoCai', 1).f < 50 ? 1 : -1)) + ' · ' + f1(m.onde('cabecaX', 1)), '26–32', '27–28 · 30 · 32–33', '26–32', '27–28 · 31–32', '27–28 · 30 · 32–33'],
+  ['passo a passo: comprimento (%), ponta (cm), braço, tronco (graus); um olhar a cada (s)', m => { const v = m.vive; return [v.passo, v.ponta, v.braco, v.tronco].map(x => x.toFixed(2)).join(' · ') + ' · ' + f1(v.olha); }, '2–3 · 0,5 · 3–4 · 1 · 3–5', '5 · 0,5 · 3–4 · 1 · 3–5', '2–4 · 0,5 · 3–4 · 1 · 3–5', '2–3 · 0,5 · 3–4 · 1 · 3–5', '2–3 · 0,5 · 3–4 · 1 · 3–5'],
   ['a barriga sobre a cintura: desce (cm, aos %); de lado (cm)', m => { const [a, b] = m.faixa('solBarY'), [c, d] = m.faixa('solBarX'); return f1(a) + ' a ' + f1(b) + ', aos ' + f1(m.onde('solBarY', -1) % 50) + '; ±' + f1((d - c) / 2); }, '', '', '', '-1,5–-2,5; 1,5–2', ''],
   ['o ombro da carga cede (cm, aos %)', m => m.p.carga ? f1(m.faixa('solOmbro')[0] - m.C.solOmbro.reduce((x, y) => x + y) / m.n) + ' aos ' + f1(m.onde('solOmbro', -1)) : '', '', '', '', '', '-1,5 aos 12'],
   ['o saco assenta: o meio, as pontas (cm, aos %)', m => { if (!m.p.carga) return ''; const k = [0, 1].map(i => { const t = m.C.mole[i]; let b = 0; t.forEach((v, j) => { if (v > t[b]) b = j; }); return f1(t[b] * 100) + ' aos ' + f1(b / m.n * 100); }); return k.join(' · '); }, '', '', '', '', '1–1,5 aos 15–16 · 2–3 aos 18–20'],
