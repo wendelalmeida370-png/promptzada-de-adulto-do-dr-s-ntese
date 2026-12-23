@@ -606,7 +606,7 @@ float m3scale(float p) {
     g.ao = () => lo; // (its walls darken toward the ground)
     // (and the grime of its years where nobody cares for the walls, a little darker: G.Atmos.wear)
     const worn = b.built ? wornBy(b) : null; const hvw = [-1, -1];
-    const P = palOf(b); const hurt = b.maxHp ? G.clamp(b.hp / b.maxHp, 0, 1) : 1; const soot = (hurt < 0.6 ? 0.55 + hurt * 0.75 : 1) * (worn ? 1 - worn.grime * 0.12 : 1);
+    const P = palOf(b); const hurt = inteiro(b); const soot = B3.fuligem(b) * (worn ? 1 - worn.grime * 0.12 : 1);
     const c = cc => (soot < 1 ? (typeof cc === 'function' ? (X, Y, Z, a, b2, d2) => dim(cc(X, Y, Z, a, b2, d2), soot) : dim(cc, soot)) : cc);
     const K = {
       g, b, P, L, x0, z0, w, d, y0, lo, hi, st: styleOf(b), cx: x0 + w / 2, cz: z0 + d / 2, c, built: b.built, prog: b.built ? 1 : G.clamp(b.progress || 0, 0, 1), hurt,
@@ -1002,6 +1002,10 @@ float m3scale(float p) {
   // G.Atmos.wear (D-165), each house a little its own by its id; a monument drawn by its form keeps the id's, as it always
   // had. Every other number is the id's)
   const hv0 = (b, k) => G.hash(b.id * 7919 + k * 104729 + 13);
+  // (how whole a building is, 0 to 1, and the soot of one badly hurt — the same factor on its plain drawing and on its people's art over it:
+  // js/fachada3d.js, D-1235)
+  const inteiro = b => (b.maxHp ? G.clamp(b.hp / b.maxHp, 0, 1) : 1);
+  B3.fuligem = b => { const h = inteiro(b); return h < 0.6 ? 0.55 + h * 0.75 : 1; };
   const wornBy = b => (G.Atmos && G.Atmos.wear && !formOf(b) ? G.Atmos.wear(b) : null);
   const hvOf = (b, k) => { if (k !== 3 && k !== 4) return hv0(b, k); const w = wornBy(b); return w ? G.clamp((k === 3 ? w.age : w.damp) * 0.75 + hv0(b, k) * 0.25, 0, 1) : hv0(b, k); };
   // (on a square lot a timber house of the north turns its ridge along the wall with its door — the door in the long side,
@@ -2270,7 +2274,7 @@ float m3scale(float p) {
     placa(K, e, X) { const v = e.v + 0.03; K.as('slab', () => K.quad(X.pt(e.u - e.w / 2, v, e.y0), X.pt(e.u + e.w / 2, v, e.y0), X.pt(e.u + e.w / 2, v, e.y1), X.pt(e.u - e.w / 2, v, e.y1), X.col(e.cor), [X.front[0], 0, X.front[1]])); },
     // a flag: its pole, and the pennant at its top out to the right of one who faces the front, seen from both sides
     bandeira(K, e, X) {
-      const a = X.pt(e.p[0], e.p[1], e.p[2] <= 0.001 ? X.foot(0) + X.lift : e.p[2]), b = X.pt(e.p[0], e.p[1], e.p[2] + e.h); K.as('beam', () => K.log(a, b, 0.05, '#5a3c22'));
+      const a = X.pt(e.p[0], e.p[1], e.p[2] <= 0.001 ? X.foot(0) + X.lift : e.p[2] - (e.desce || 0)), b = X.pt(e.p[0], e.p[1], e.p[2] + e.h); K.as('beam', () => K.log(a, b, 0.05, '#5a3c22'));
       const ac = [X.across[0], 0, X.across[1]], fr = [X.front[0], 0, X.front[1]]; const t = [b[0], b[1] - 0.04, b[2]]; const w = 1.25, hh = 1.0;
       const A = t, B = [t[0] + ac[0] * w, t[1] - hh / 2, t[2] + ac[2] * w], C = [t[0], t[1] - hh, t[2]];
       K.as('linen', () => { K.tri(A, B, C, X.col(e.cor), fr); K.tri(A, C, B, X.col(e.cor), [-fr[0], 0, -fr[2]]); });

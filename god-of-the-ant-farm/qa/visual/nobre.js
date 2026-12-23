@@ -29,7 +29,7 @@ function caixote() { const p = [], n = [], t = [], i = []; const F = [[[1, 0, 0]
 const PNG1 = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
 const DADOS = () => ({ v: 1, tex: { pedra: { w: 1024, h: 512, a: PNG1, n: PNG1, o: PNG1 }, trono: { w: 2048, h: 2048, heroi: 1, a: PNG1, n: PNG1, o: PNG1 } }, modelos: { caixote: { set: 'pedra', box: [-0.5, 0, -0.5, 0.5, 1, 0.5], lod: [caixote()] } }, trims: { friso: { set: 'pedra', v: [0, 0.5], h: 0.4, len: 2 } } });
 
-// the size said by the picture itself: WebP (VP8, VP8L, VP8X) or JPEG
+// the size said by the picture itself: WebP (VP8, VP8L, VP8X) or JPEG — the relief in either: side by side, enlarged, a good WebP is not told from the JPEG and weighs a third (T-2418)
 function lado(uri) { const m = /^data:image\/(webp|jpeg);base64,/.exec(uri); if (!m) return null; const b = Buffer.from(uri.slice(m[0].length), 'base64');
   if (m[1] === 'webp') { if (b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP') return null; const k = b.toString('latin1', 12, 16);
     if (k === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; if (k === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >>> 14) & 0x3fff) + 1]; } if (k === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1]; return null; }
