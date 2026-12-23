@@ -15,6 +15,7 @@ from oficina import Oficina, M, folhagem, camadas, volta
 from pacote import Pacote
 
 MARMORE, AZUL, VERM, OURO, ESCURO, CREME = '#e9e3d8', '#1c3d72', '#8f3a28', '#f0c674', '#2b2b2e', '#e4dac4'
+CEU = '#5688c2'  # (the ceiling's blue, seen from under it in a hall's half light: the walls' own blue read black there)
 OURO_ASP, L_FAIXA = .33, 5.4
 
 
@@ -209,11 +210,12 @@ def seixo(P):
     L = .92; c = np.broadcast_to(lin(hexa(PEDRAS['noite'])), (512, 512, 3)).copy(); c *= (1 + ruido(512, 512, 12, 4, 2) * .16)[..., None]; a = ms.assenta(c, np.zeros((512, 512)), 512 / L, .0135, em_x=True, em_y=True, seed=8, vario=.15, irr=.20, perde=0); P.tile('seixo', 'seixo', (L, L)); return a
 
 
-def caixao(P):
-    """One coffer, 1.4 × 1.4: two stepped frames with eggs and beads, the deep blue field, a gilded rose of three crowns of leaves."""
-    L = 1.4; F = pedra(Folha(L, L, 1024 / L, 2, True, True, seed=54, W=1024, H=1024), 7, .2); y = (np.arange(F.ny) + .5) / F.py; x = (np.arange(F.nx) + .5) / F.px; X, Y = np.meshgrid(x - L / 2, L / 2 - y); d = L / 2 - np.maximum(np.abs(X), np.abs(Y))
+def caixao(P, nome='caixao', clara=False):
+    """One coffer, 1.4 × 1.4: beams of bare marble, two stepped frames with eggs and beads, a field of clear blue, a gilded rose of three
+    crowns of leaves — or (clara) one of marble, sixteen narrow petals about a gilded heart, for every other coffer."""
+    L = 1.4; F = pedra(Folha(L, L, 1024 / L, 2, True, True, seed=54, W=1024, H=1024), 7, .2, '#f4eee0'); y = (np.arange(F.ny) + .5) / F.py; x = (np.arange(F.nx) + .5) / F.px; X, Y = np.meshgrid(x - L / 2, L / 2 - y); d = L / 2 - np.maximum(np.abs(X), np.abs(Y))
     F.z += np.interp(d, [0, .060, .0601, .068, .0681, .118, .1181, .186, .1861, .200, .2001, .270, .2701, .284, .2841], [.02, .02, .012, .012, .004, -.012, -.018, -.018, -.026, -.026, -.030, -.046, -.052, -.052, -.066]).astype(np.float32); q = lambda a, b: ((d >= a) & (d < b)).astype(np.float32)
-    F.pinta(q(.1181, .1861), VERM, .93, .65); F.pinta(q(.2841, 9), AZUL, .97, .62); F.pinta(q(.0681, .118), AZUL, .93, .65); F.pinta(q(.2001, .270), AZUL, .93, .65)
+    F.pinta(q(.0681, .118), VERM, .90, .65); F.pinta(q(.1181, .1861), '#f1e8d6', .8, .55); F.pinta(q(.2841, 9), CEU, .97, .62); F.pinta(q(.2001, .270), CEU, .93, .65)
     def quadro(desenha, a, b, n, *k):
         """A straight run turned four times into a frame, mitred at the corners (n pieces a side)."""
         lado = L - 2 * a
@@ -221,20 +223,25 @@ def caixao(P):
             for i in range(4): c.save(); c.translate(L / 2, L / 2); c.rotate(90 * i); c.translate(-lado / 2, -L / 2 + a); c.clipPath(mo.via([(0, 0), (lado, 0), (lado - (b - a), b - a), (b - a, b - a)], True), skia.ClipOp.kIntersect, True); desenha(c, p, lado, 0, b - a, n, *k); c.restore()
         return F.mascara(f) * (d < b + .001)
     for a, b, n in ((.0681, .118, 30), (.2001, .270, 14)): o, cs, dd = (quadro(mo.ovos, a, b, n, t) for t in ('ovo', 'casca', 'dardo')); w = b - a; F.poe(o, w * .30, 'redondo', w * .25, 'soma'); F.poe(cs, w * .22, 'cordao', w * .05, 'soma'); F.poe(dd, w * .18, 'chanfro', w * .05, 'soma'); F.pinta(np.maximum(o, dd), '#efe6d2', .95, .42); ouro(F, cs)
-    m = quadro(lambda c, p, W, y0, y1, n: mo.meandro(c, p, W, y0 + .010, y1 - .010, n, 0), .1181, .1861, 14); F.poe(m, .007, 'chanfro', .003, 'soma'); ouro(F, m)
+    m = quadro(lambda c, p, W, y0, y1, n: mo.meandro(c, p, W, y0 + .010, y1 - .010, n, 0), .1181, .1861, 14); F.poe(m, .007, 'chanfro', .003, 'soma'); F.pinta(m, '#234c8c', .95, .55)  # (the key in blue on the marble: a ceiling is light, or it is a lid)
     for r_ in (.193, .277): k = 4 * int((L - 2 * r_) / .034); lado = L - 2 * r_; B = F.mascara(lambda c, p: [mo.disco(c, p, L / 2 + sx * (-lado / 2 + (i + .5) * lado * 4 / k) if not v else L / 2 + sx * lado / 2, L / 2 + sx * lado / 2 if not v else L / 2 + sx * (-lado / 2 + (i + .5) * lado * 4 / k), .0085) for i in range(k // 4) for sx in (1, -1) for v in (0, 1)]); F.poe(B, .009, 'redondo', .008, 'soma'); ouro(F, B)
     # the rose: a crown of narrow leaves, a crown of broad petals, a small one, the heart
     c0 = L / 2; f0 = -.066
-    for alto, r_, n, larg, giro, w, jeito in ((.016, .375, 16, .20, .0, .030, 'folha'), (.034, .300, 8, .52, np.pi / 8, .050, 'folha'), (.050, .205, 8, .52, 0, .040, 'folha'), (.062, .115, 8, .55, np.pi / 8, .026, 'folha')):
+    for alto, r_, n, larg, giro, w, jeito in ((.020, .300, 16, .21, .0, .026, 'folha'), (.034, .185, 16, .20, np.pi / 16, .018, 'folha')) if clara else ((.016, .375, 16, .20, .0, .030, 'folha'), (.034, .300, 8, .52, np.pi / 8, .050, 'folha'), (.050, .205, 8, .52, 0, .040, 'folha'), (.062, .115, 8, .55, np.pi / 8, .026, 'folha')):
         def folhas(c, p, so=None):
             for i in range(n):
                 if so is not None and i % 2 != so: continue
                 a = giro + i * 2 * np.pi / n; t = np.linspace(0, 1, 40); W = r_ * larg * np.sin(np.pi * np.clip(t, 0, 1) ** 1.35) ** .75 + .001; c.drawPath(mo.fita(np.stack([c0 + np.cos(a) * t * r_, c0 + np.sin(a) * t * r_], 1), W, (0, 0)), p)
         for so in (0, 1):
-            q_ = F.mascara(lambda c, p: folhas(c, p, so)); rr = np.hypot(X, Y) / r_; h = F.secao(q_, jeito, w) * alto * (.55 + .75 * np.clip(rr, 0, 1) ** 1.5) - np.clip(rr - .82, 0, 1) * alto * 1.6; F.z = np.where(q_ > .5, np.maximum(F.z, f0 + h + alto * .35 + so * .003), F.z); ouro(F, q_)
+            q_ = F.mascara(lambda c, p: folhas(c, p, so)); rr = np.hypot(X, Y) / r_; h = F.secao(q_, jeito, w) * alto * (.55 + .75 * np.clip(rr, 0, 1) ** 1.5) - np.clip(rr - .82, 0, 1) * alto * 1.6; F.z = np.where(q_ > .5, np.maximum(F.z, f0 + h + alto * .35 + so * .003), F.z); F.pinta(q_, '#f6f0e3', .97, .5) if clara else ouro(F, q_)
         v = F.mascara(lambda c, p: [c.drawPath(mo.fita([(c0 + np.cos(a + e) * r_ * .25, c0 + np.sin(a + e) * r_ * .25), (c0 + np.cos(a + e * .35) * r_ * .86, c0 + np.sin(a + e * .35) * r_ * .86)], .006, (1, 1)), p) for i in range(n) for a in (giro + i * 2 * np.pi / n,) for e in ((0,) if n > 8 else (-.16, 0, .16))]); F.cava(v * (np.hypot(X, Y) > r_ * .3), .0045, 'redondo', .003)
+    if clara:  # (a thread of gold round it, a red ring between its heart and its petals)
+        a = F.mascara(lambda c, p: mo.disco(c, p, c0, c0, .345)) - F.mascara(lambda c, p: mo.disco(c, p, c0, c0, .328)); F.poe(a, .012, 'redondo', .008, 'max', f0); ouro(F, a); F.pinta(F.mascara(lambda c, p: mo.disco(c, p, c0, c0, .070)), VERM, .9, .6)
     o = F.mascara(lambda c, p: mo.disco(c, p, c0, c0, .046)); F.poe(o, .034, 'redondo', .046, 'max', f0 + .062); ouro(F, o); g = F.mascara(lambda c, p: [mo.disco(c, p, c0 + .030 * np.cos(i * np.pi / 4), c0 + .030 * np.sin(i * np.pi / 4), .009) for i in range(8)]); F.poe(g, .008, 'redondo', .009, 'soma')
-    es = F.mascara(lambda c, p: [mo.sol(c, p, c0 + sx * .355, c0 + sy * .355, .050, 8) for sx in (1, -1) for sy in (1, -1)]); F.poe(es, .010, 'chanfro', .010, 'max', f0); ouro(F, es); F.mao(.0003, .03); F.gasta(k_po=.5, k_qu=.15); return _lista(P, 'caixao', (L, L), F)
+    es = F.mascara(lambda c, p: [mo.sol(c, p, c0 + sx * .355, c0 + sy * .355, .050, 8) for sx in (1, -1) for sy in (1, -1)]); F.poe(es, .010, 'chanfro', .010, 'max', f0); ouro(F, es); F.mao(.0003, .03); F.gasta(k_po=.22, k_qu=.15); return _lista(P, nome, (L, L), F)
+
+
+def caixao2(P): return caixao(P, 'caixao-2', True)
 
 
 
@@ -376,12 +383,12 @@ def painel(P, lado=2048):
     F.tempo(.35, .09, .10, .8, pe=.9); F.r = np.where(F.m > .5, OURO_ASP + .08, np.clip(F.r, .45, 1)); P.mural('painel-trono', 'painel-trono', (0, 0, 1, 1), (w, h)); return F.assa(raios=(.004, .012))
 
 
-FAZ = dict(faixas=faixas, friso=friso, bordas=bordas, ortostato=ortostato, reboco=reboco, marmore=piso_marmore, seixo=seixo, caixao=caixao, emblema=emblema, painel=painel, desenho=lambda P: emblema(P, True))
+FAZ = dict(faixas=faixas, friso=friso, bordas=bordas, ortostato=ortostato, reboco=reboco, marmore=piso_marmore, seixo=seixo, caixao=caixao, **{'caixao-2': caixao2}, emblema=emblema, painel=painel, desenho=lambda P: emblema(P, True))
 
 # how each picture is kept (oficina.guarda): colour, relief, ORM, each (format, quality[, how many times its fine grain is thinned first]).
 # The relief of what is laid in pebbles goes in JPEG 4:4:4, whole: WebP halves two of its three channels, whatever its quality, and with
 # them a quarter of a small stone's steepness — the floor went flat (T-2418)
 w, j = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q))
-GUARDA = dict(faixas=dict(heroi=1, a=w(66), n=w(42), o=w(32)), friso=dict(heroi=1, a=w(78), n=w(55), o=w(45)), bordas=dict(a=w(42), n=j(50), o=w(18, 3)), ortostato=dict(a=w(80), n=w(70), o=w(60)), reboco=dict(a=w(78), n=w(70), o=w(60)), marmore=dict(a=w(80), n=w(70), o=w(60)), caixao=dict(a=w(74), n=w(45), o=w(36)), seixo=dict(a=w(50), n=j(46), o=w(18, 3)),
+GUARDA = dict(faixas=dict(heroi=1, a=w(66), n=w(42), o=w(32)), friso=dict(heroi=1, a=w(78), n=w(55), o=w(45)), bordas=dict(a=w(42), n=j(50), o=w(18, 3)), ortostato=dict(a=w(80), n=w(70), o=w(60)), reboco=dict(a=w(78), n=w(70), o=w(60)), marmore=dict(a=w(80), n=w(70), o=w(60)), caixao=dict(a=w(66), n=w(46), o=w(32)), **{'caixao-2': dict(a=w(62), n=w(46), o=w(30))}, seixo=dict(a=w(50), n=j(46), o=w(18, 3)),
     emblema=dict(heroi=1, a=w(36), n=j(38), o=w(14, 4)), painel=dict(set='painel-trono', heroi=1, a=w(76), n=w(55), o=w(50)))
 if __name__ == '__main__': of.banca(FAZ, GUARDA, '-2', extra=('desenho',))

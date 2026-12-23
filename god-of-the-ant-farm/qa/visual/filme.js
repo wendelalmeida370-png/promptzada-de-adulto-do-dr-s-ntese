@@ -43,9 +43,8 @@ async function filma() {
       finally { cala(false); if (LZ) LZ.BUDGET = bu; } return { n, ok: ok > 24, ms: Math.round(window.__real() - t0) }; };
     F.vai = (p, t) => { const b = F.acha(p, t); if (!b) return null; F.b = b; F.chegou = 0; const k = G.Passeio.sedes().indexOf(b); if (!G.Passeio.vai(k, 'trono', { chega: () => { F.chegou = 1; } })) return null; return b.id; };
     F.hora = h => { G.S.time = h / 24; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); const w = G.S.weather; if (w) { w.rain = 0; w.t = Math.max(w.t || 0, 100); } };
-    const suave = t => t * t * (3 - 2 * t), mix = (a, c, k) => [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k, a[2] + (c[2] - a[2]) * k];
     F.plano = n => { const L = G.Passeio.planos(F.b); const i = nomes.indexOf(n); const q = i >= 0 ? L[i] : L.find(o => o.sala === n); F.q = q || null; return q ? q.s : 0; };
-    F.olho = k => { G.Modes.olho = (rdt, cam) => { const q = F.q, t = suave(Math.max(0, Math.min(1, k))); const e = mix(q.e0, q.e1, t), a = mix(q.a0, q.a1, t); G.Cam3D.solta(); cam.position.set(e[0], e[1], e[2]); cam.fov = q.f0 + (q.f1 - q.f0) * t; cam.near = q.fora ? 0.3 : 0.08; cam.far = 1600; cam.updateProjectionMatrix(); cam.lookAt(a[0], a[1], a[2]); return true; }; };
+    F.olho = k => { G.Modes.olho = (rdt, cam) => { G.Cam3D.solta(); G.Passeio.poe(cam, F.q, F.q.s * Math.max(0, Math.min(1, k))); return true; }; }; // (the tour's own way of the eye: a straight look, or the curved one over the map)
     F.quadro = (k, ms) => { F.olho(k); window.__passa(ms); G.Main.frameFor(ms); return G.Realm.canvas().toDataURL('image/jpeg', 0.96); };
   }, [save, Q, NOMES]);
   let atual = ''; const t0 = Date.now(); const bad = [];

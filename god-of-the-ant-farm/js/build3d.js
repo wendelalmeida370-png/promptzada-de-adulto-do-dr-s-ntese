@@ -4738,7 +4738,7 @@ float m3scale(float p) {
       const c = F.P(q.uc + dx, py + dy, n); K.box(c[0], c[1], c[2], F.ax ? w2 : d2, h2, F.ax ? d2 : w2, col || fc); };
     if (framed || st === 'nordico') K.as('jamb', () => { const fw = st === 'asteca' ? 0.13 : 0.09;
       fx(0, -0.08, ww + 0.2, 0.08, 0.05, fc, 0.025); fx(0, hh, ww + 0.2, 0.09, 0.05, fc, 0.025); fx(-ww / 2 - fw / 2, 0, fw, hh, 0.05, fc, 0.025); fx(ww / 2 + fw / 2, 0, fw, hh, 0.05, fc, 0.025);
-      if (st === 'classico' || st === 'grego') fx(0, 0, 0.05, hh, 0.04, fc, -0.03); });
+      if ((st === 'classico' || st === 'grego') && !(G.Fachada3D && G.Fachada3D.nua(K.b))) fx(0, 0, 0.05, hh, 0.04, fc, -0.03); }); // (a noble front has a lattice of its own: L-2550)
     if (st !== 'nordico') K.as(cut, () => fx(0, -0.14, ww + 0.3, 0.08, 0.2, stone, 0.06));
     if (st === 'romano' || st === 'grego' || st === 'egipcio') K.as(st === 'egipcio' ? 'stucco' : cut, () => fx(0, hh + 0.09, ww + 0.34, 0.12, 0.08, st === 'egipcio' ? (P.trim || '#2f8f8a') : stone, 0.04));
     const r = K.hv(130 + k);

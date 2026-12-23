@@ -67,10 +67,10 @@
     if (!longe) { K.cercadura('borda-ondas', { r: [T.x0, T.z0, T.x1, T.z1], w: 0.36, y: Hp + 0.017, corte: 'trama' }); if (Q) { K.bloco([Q.x0, Hp, T.z1, Q.x1, Hp + 0.009, Q.z1], { tile: 'liso', cor: '#efe6d4', faces: 'Y' }); K.bloco([Q.x0, Hp, Q.z0, Q.x1, Hp + 0.009, T.z0], { tile: 'liso', cor: '#efe6d4', faces: 'Y' }); K.bloco([Q.x0, Hp, T.z0, T.x0, Hp + 0.009, T.z1], { tile: 'liso', cor: '#efe6d4', faces: 'Y' }); K.bloco([T.x1, Hp, T.z0, Q.x1, Hp + 0.009, T.z1], { tile: 'liso', cor: '#efe6d4', faces: 'Y' }); if (L) K.cercadura('borda-flores', { r: [L.x0 + 0.1, T.z1 + 0.15, L.x1 - 0.1, Q.z1 - 0.15], w: 0.5, y: Hp + 0.015, corte: 'trama' }); } }
 
     // ---- the flight between its two cheeks
-    for (const d of F.degraus) K.bloco([d.x0, 0.01, d.z0 - 0.025, d.x1, d.y + 0.012, d.z1], { trim: 'degrau', topo: 'liso', faces: 'xXZY' });
+    Sa.oficina.grego.degraus(F, K);
     const bacia = (x, y, z, k, l) => { // (a fire's bowl: the sculptor's brazier, or one turned in bronze on a foot; the world lights it)
       if (!longe && K.tem('modelo', 'braseiro')) { K.modelo('braseiro', { p: [x, y, z], k, corte: 'trama', lod: l === undefined ? lod : l }); K.fogo([x, y + 1.02 * k, z], { r: 0.34 * k, alto: 0.80 * k }); return; }
-      K.torno(vezes([[0.26, 0], [0.26, 0.05], [0.10, 0.12], [0.07, 0.30], [0.13, 0.38], [0.30, 0.46], [0.43, 0.60], [0.48, 0.74], [0.54, 0.77], [0.54, 0.81], [0.47, 0.81], [0.38, 0.64], [0.02, 0.56]], k), { p: [x, y, z], tile: 'liso', cor: BRONZE, n: 28 }); K.fogo([x, y + 0.66 * k, z], { r: 0.38 * k, alto: 0.80 * k }); };
+      K.torno(vezes([[0.26, 0], [0.26, 0.05], [0.10, 0.12], [0.07, 0.30], [0.13, 0.38], [0.30, 0.46], [0.43, 0.60], [0.48, 0.74], [0.54, 0.77], [0.54, 0.81], [0.47, 0.81], [0.38, 0.64], [0.02, 0.56]], k), { p: [x, y, z], tile: 'liso', cor: Sa.oficina.grego.bacia(F), n: 28 }); K.fogo([x, y + 0.66 * k, z], { r: 0.38 * k, alto: 0.80 * k }); };
     if (L) for (const s of [-1, 1]) { const x = s > 0 ? L.x1 + 0.70 : L.x0 - 0.70, z0 = L.z0 + 0.02, z1 = L.z1 - 0.04, y = L.h; const cx = (a, y0, y1, q) => K.bloco([x - 0.54 - a, y0, z0, x + 0.54 + a, y1, z1 + a], q);
       cx(0.07, 0.01, 0.20, { trim: 'rodape', topo: 'liso', faces: 'xXZY' }); cx(0, 0.20, y - 0.16, { tile: 'liso', faces: 'xXZ' }); cx(0.08, y - 0.16, y + 0.02, { trim: 'moldura', topo: 'liso', faces: 'xXZYy' }); if (y > 0.8) K.modelo('escudo', { p: [x, 0.24, z1], ry: 0, k: (y - 0.46) / 1.49, corte: 'trama', lod }); bacia(x, y + 0.02, (z0 + z1) / 2, 1); }
 

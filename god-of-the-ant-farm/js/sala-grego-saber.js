@@ -49,11 +49,11 @@
       if (Q && L) K.cercadura('borda-flores', { r: [L.x0 + 0.5, zB + 0.12, L.x1 - 0.5, Q.z1 - 0.18], w: 0.55, y: y + 0.015, corte: 'trama' }); }
 
     // ---- the low flight, and at its sides two bowls of bronze on their blocks (the world lights them)
-    for (const d of F.degraus) K.bloco([d.x0, 0.01, d.z0 - 0.025, d.x1, d.y + 0.012, d.z1], { trim: 'degrau', topo: 'liso', faces: 'xXZY' });
+    Sa.oficina.grego.degraus(F, K);
     if (L) for (const s of [-1, 1]) { const x = s > 0 ? L.x1 + 0.62 : L.x0 - 0.62, z0 = L.z0 + 0.02, z1 = L.z1 - 0.04, h = L.h + 0.10; const cx = (a, y0, y1, q) => K.bloco([x - 0.46 - a, y0, z0, x + 0.46 + a, y1, z1 + a], q);
       cx(0.06, 0.01, 0.18, { trim: 'rodape', topo: 'liso', faces: 'xXZY' }); cx(0, 0.18, h - 0.15, { tile: 'liso', faces: 'xXZ' }); cx(0.07, h - 0.15, h, { trim: 'moldura', topo: 'liso', faces: 'xXZYy' });
       const k = 0.82, zm = (z0 + z1) / 2; if (!longe && K.tem('modelo', 'braseiro')) { K.modelo('braseiro', { p: [x, h, zm], k, corte: 'trama', lod }); K.fogo([x, h + 1.02 * k, zm], { r: 0.34 * k, alto: 0.72 }); }
-      else { K.torno(vezes([[0.26, 0], [0.26, 0.05], [0.10, 0.12], [0.07, 0.30], [0.13, 0.38], [0.30, 0.46], [0.43, 0.60], [0.48, 0.74], [0.54, 0.77], [0.54, 0.81], [0.47, 0.81], [0.38, 0.64], [0.02, 0.56]], k), { p: [x, h, zm], tile: 'liso', cor: BRONZE, n: 24 }); K.fogo([x, h + 0.66 * k, zm], { r: 0.38 * k, alto: 0.72 }); } }
+      else { K.torno(vezes([[0.26, 0], [0.26, 0.05], [0.10, 0.12], [0.07, 0.30], [0.13, 0.38], [0.30, 0.46], [0.43, 0.60], [0.48, 0.74], [0.54, 0.77], [0.54, 0.81], [0.47, 0.81], [0.38, 0.64], [0.02, 0.56]], k), { p: [x, h, zm], tile: 'liso', cor: Sa.oficina.grego.bacia(F), n: 24 }); K.fogo([x, h + 0.66 * k, zm], { r: 0.38 * k, alto: 0.72 }); } }
 
     // ---- the walls of the hall: dark orthostates, drafted marble, a belt under the high windows, fluted pilasters at the corners and between
     const fora = F.corpo.filter(k => k !== 'cela-frente'), hA = ya - Hp; // (up to the architrave)
