@@ -15,7 +15,7 @@ from scipy import ndimage as nd, spatial
 from forma import Peca, TAU, le_img, mat, rot_x, rot_y, rot_z, v3, u, tira, corta, passo
 
 RASO = 'raso' in sys.argv; GRAVA = 'grava' in sys.argv; sys.argv = [a for a in sys.argv if a not in ('raso', 'grava')]        # (raso: a quick bake to look at, a quarter of the points)
-A = Atelie('nordico', herois=('lobo',), Q=dict(lobo=dict(a=62, n=62, o=58), ferros=dict(a=44, n=38, o=40)), Q0=dict(a=50, n=46, o=46)); feito, assado, guarda = A.feito, A.assado, A.guarda
+A = Atelie('nordico', herois=('lobo',), Q=dict(lobo=dict(a=46, n=46, o=40), ferros=dict(a=34, n=24, o=26), lar=dict(a=50, n=46, o=44), paredes=dict(a=42, n=54, o=40)), Q0=dict(a=40, n=38, o=34)); feito, assado, guarda = A.feito, A.assado, A.guarda
 PI = math.pi; I4 = np.eye(4); ES = f.ESPELHO; F32 = np.float32; N_ = f.nrm
 T_ = lambda p, r, k=0.0, **q: u(f.Tubo(p, r, **q), k)
 C_ = lambda a, b, ra, rb, k=0.0: u(f.RoundCone(v3(*a), v3(*b), ra, rb), k)
@@ -618,13 +618,25 @@ def pinta_escudos(T):
     return di
 
 
+def polo(n, M):
+    """The crown of a shield's iron boss, smooth: where the wedges of the turning meet in a point the picture's frame has no direction (it showed a star), so there the light points' own round speaks."""
+    from PIL import Image, ImageDraw
+    H, W = n.shape[:2]; im = Image.new('L', (W, H)); dr = ImageDraw.Draw(im)
+    for k, m in M.items():
+        if not k.startswith('escudo'): continue
+        for i, l in enumerate(m['lods']):
+            V, N, uv, F = l[:4]; r = np.hypot(V[:, 0], V[:, 1]); c = (V[:, 2] > .115) & (r < .054); N[c & (r < .003)] = (0, 0, 1)
+            if i == 0: [dr.polygon([(float(a) * W, (1 - float(b)) * H) for a, b in uv[q]], fill=1, outline=1) for q in F[c[F].all(1)]]
+    n[np.asarray(im) > 0] = (0, 0, 1)
+
+
 @feito
 def paredes(tam=2048):
     P, m, dens = assado('paredes', lambda: _paredes(lado_(tam))); T = t.Tela(m, dens); fo, fe2 = T.id(1), T.id(2); te = T.id(21) + T.id(22) + T.id(23); fe = np.clip(fo * T['campo'] + fe2 + T.id(5), 0, 1); quad = fo * T['corpo']
     carvalho(T, eixos(T.ids, {21: (1, 0, 0), 23: (0, 0, 1)}), '#7a4b2b', '#3e2415', 5); T.poe(t.madeira(T, eixos(T.ids, {}), '#5c3a20', '#331e10', .022, .60, 6, .5), fo); tb = T['outra'] * 8; T.cor = T.cor * (1 + fo * (1 - quad) * (.10 * np.sin(tb * 2.4 + 1) - .05))[..., None]; hz = quad * np.maximum(passo(.088, .080, T.P[..., 1]), passo(2.512, 2.520, T.P[..., 1])); T.cor = t.mist(T.cor, T.cor * np.float32((.74, .70, .66)), quad)
     T.cor = t.mist(T.cor, t.lin('#1d1009'), fo * (1 - fe) * passo(1.1, .0, T.P[..., 1]) * .45); T.suja('#120a06', .6, .10, mask=(fo + te) * (1 - fe)); T.gasta(.55, 1.5, mask=(fo + te) * (1 - fe)); ou = pinta_talha(T, 'vermelho', on=te); T.poe(t.ouro(T, rug=.34, falha=.06), ou * te); pinta_escudos(T)
     forjado(T, fe, 3); T.suja('#0c0908', .5, .10, mask=fe); a = passo(.15, 1.1, T.aresta) * fe; T.cor = t.mist(T.cor, np.float32((.50, .47, .44)), a * .72); T.rug = t.mist(T.rug, .28 + 0 * T.rug, a); mao = fe * np.exp(-(np.hypot(T.P[..., 0] - 1.04, T.P[..., 1] - 1.36) / .10) ** 2) * (fo + fe2); T.cor = t.mist(T.cor, np.float32((.52, .49, .46)), mao * .75); T.rug = t.mist(T.rug, .22 + 0 * T.rug, mao * .8); T.poe(t.ouro(T, rug=.32, falha=.03), fe2 * passo(.4, .6, T['ouro']))        # (the iron, bright where hands have been)
-    anc = {'tesoura': dict(cume=(0, 5.26, 0))}; guarda('paredes', dict(paredes=dict(t=T.fim(ao=.95))), {k: dict(lods=f.lods(v, frac=.17), anc=anc.get(k)) for k, v in P.items()})
+    anc = {'tesoura': dict(cume=(0, 5.26, 0))}; tx = T.fim(ao=.95); M = {k: dict(lods=f.lods(v, frac=.17), anc=anc.get(k)) for k, v in P.items()}; polo(tx[1], M); guarda('paredes', dict(paredes=dict(t=tx)), M)
 
 
 if __name__ == '__main__' and 'talha' in sys.argv:
@@ -639,13 +651,19 @@ if __name__ == '__main__' and 'esboco' in sys.argv:
 
 VISTAS_ = {'lar': ((25, 30, 1.2), (90, 25, 1.2), (0, 60, 1.2)), 'roda-luz': ((20, -25, 1.2), (20, 25, 1.2), (0, 0, 1.2)), 'estatua': ((28, 8, 1.15), (90, 6, 1.1), (205, 16, 1.1)), 'folha-dentro': ((0, 0, 1.5), (35, 5, 1.2))}
 PERTO = {'folha-dentro': [((.35, 2.05, .03), .9, 10, 5), ((1.0, 1.36, .05), .55, 25, 10), ((.45, 1.25, .03), .9, -10, 0)], 'escudo-1': [((0, .0, .05), .7, 25, 10), ((.4, 0, .02), .5, 60, 5), ((0, 0, 0), 1.2, 180, 0)], 'tesoura': [((0, 0, 0), 2.6, 30, -25), ((4.0, .2, 0), 2.2, 40, -15), ((-1.2, .2, 0), 2.6, 10, -30)], 'banco-corte': [((1.17, .35, 0), .8, 60, 10), ((.6, .35, .2), .9, 15, 12), ((-1.0, .4, 0), .9, -140, 20)], 'mesa-conselho': [((1.3, .35, 0), 1.2, 60, 5), ((1.3, .15, .45), .7, 40, 12), ((1.2, .76, .2), 1.2, 30, 30)], 'cadeira-alta': [((0, .85, -.2), .95, 0, 5), ((.26, 1.28, -.2), .55, 40, 5), ((0, .35, .26), .8, 25, 12)], 'lar': [((-.4, .2, .5), 1.1, 20, 20), ((.8, .4, .3), .8, 40, 15), ((1.5, .15, 0), 1.0, 80, 20)], 'braseiro': [((0, 1.0, .2), .7, 20, 15), ((0, .5, 0), .8, 30, 10), ((.2, .05, .2), .5, 45, 25)], 'lampadario': [((0, 1.35, 0), .6, 20, 12), ((0, .75, 0), .45, 0, 5), ((0, .08, .1), .5, 20, 25)], 'roda-luz': [((0, .03, .86), .5, 0, -15), ((.33, .03, .8), .5, 20, 20), ((0, 0, 0), .8, 20, -30)], 'estatua': [((0, 1.50, .36), 1.3, 0, 2), ((0, 1.50, .36), 1.3, 40, 4), ((0, .95, .2), 1.7, 70, 5), ((0, .30, .7), 1.2, 25, 14)]}
-MEIO = ('lobo', 'moveis', 'paredes')        # (baked at twice the side they go out with: each point of the pack is the mean of four, and a ribbon's edge is a clean line)
+MEIO = ('lobo', 'moveis', 'paredes', 'lar')        # (baked at twice the side they go out with: each point of the pack is the mean of four, and a ribbon's edge is a clean line)
 
 
 def metade(a, n, o):
     """The pictures at half their side: metal or paint by the greater part, and the colour only of the points that are of that part."""
     q = lambda x: x.reshape(x.shape[0] // 2, 2, x.shape[1] // 2, 2, -1); a, n, o = (np.asarray(x, F32) for x in (a, n, o)); e = 255. if a.max() > 1.5 else 1.; m = q(o[..., 2] > (127 if o.max() > 1.5 else .5)); mm = m.mean((1, 3), keepdims=True) > .5; w = (m == mm).astype(F32); w /= w.sum((1, 3), keepdims=True); oo = q(o).mean((1, 3)); oo[..., 2] = mm[:, 0, :, 0, 0] * (255. if o.max() > 1.5 else 1.); A_ = (q(a) * w).sum((1, 3))
     return np.round(A_).astype(np.uint8) if e > 1 else A_, q(n).mean((1, 3)), oo
+
+
+def solda(l, graus):
+    """One level's points that are the same place on the piece and in the picture, made one where their normals agree within `graus` (from afar a bar's edge needs no second point)."""
+    V, N, uv, F, *re = l; _, g = np.unique(np.c_[V.round(5), uv.round(5)], axis=0, return_inverse=True); g = g.ravel(); M = np.zeros((g.max() + 1, 3)); np.add.at(M, g, N); M /= np.maximum(np.linalg.norm(M, axis=1, keepdims=True), 1e-9); ok = np.ones(len(M), bool); np.logical_and.at(ok, g, (N * M[g]).sum(1) > math.cos(math.radians(graus)))
+    c = np.where(ok[g], g, len(M) + np.arange(len(V))); _, i, j = np.unique(c, return_index=True, return_inverse=True); return (V[i], np.where(ok[g][i][:, None], M[g][i], N[i]).astype(N.dtype), uv[i], j.ravel()[F].astype(F.dtype), *re)
 
 
 def pacote(grava_):
@@ -656,7 +674,7 @@ def pacote(grava_):
         if not os.path.exists(A.em(s_ + '.pkl')): print('  sem', s_); continue
         d = A.abre(s_)
         for n, x in d['tex'].items(): P.tex(n + '-4', *A.leva(n, *(metade(*x['t']) if n in MEIO and x['t'][0].shape[0] > 512 else x['t'])), heroi=n in A.herois, q=A.Q.get(n, A.Q0), leve=True)
-        for n, x in d['modelos'].items(): P.modelo(n, x.get('set', s_) + '-4', x['lods'], x.get('anc'))
+        for n, x in d['modelos'].items(): P.modelo(n, x.get('set', s_) + '-4', [solda(l, 85 if i else 8) for i, l in enumerate(x['lods'])], x.get('anc'))
         k = sum(len(v) if isinstance(v, str) else sum(len(q) for q in v.values() if isinstance(q, str)) if isinstance(v, dict) else 0 for g in P.d.values() for v in (g.values() if isinstance(g, dict) else [])); print('  %-9s %5.0f KB' % (s_, (k - antes) / 1024)); antes = k
     print(P.grava(sufixo='-4', pasta=pasta))
 
