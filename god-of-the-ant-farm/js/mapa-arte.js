@@ -21,7 +21,7 @@
   const CAM = new Map(); const svg = (cx, d, fill, stroke, lw) => { if (cx.svg) return cx.svg(d, fill || null, stroke || null, lw || 0); let p = CAM.get(d); if (!p) { if (CAM.size > 6000) CAM.clear(); CAM.set(d, p = new Path2D(d)); } if (fill) { cx.fillStyle = fill; cx.fill(p); } if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = lw; cx.stroke(p); } };
   // (a soft field of colour over the sheet: f(i, j) → [r, g, b, a] of each cell, made smooth as it grows)
   // (a field of colour, coarse, spread over the sheet: worked out a few rows a step, then laid — poe, what holds it: the land's outline —)
-  const deita = (cx, gw, gh, w, h, d) => { if (cx.campo) return cx.campo(gw, gh, w, h, d); const q = document.createElement('canvas'); q.width = gw; q.height = gh; q.getContext('2d').putImageData(new ImageData(d, gw, gh), 0, 0); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(q, 0, 0, w, h); };
+  const deita = (cx, q, w, h, y0, y1) => { cx.save(); cx.beginPath(); cx.rect(0, y0, w, y1 - y0); cx.clip(); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(q, 0, 0, w, h); cx.restore(); };
   const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
   const ru = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return mix(mix(H(i, j, s), H(i + 1, j, s), u), mix(H(i, j + 1, s), H(i + 1, j + 1, s), u), v); }; const nuvem = (x, y, s) => ru(x, y, s) * 0.55 + ru(x * 2.1, y * 2.1, s + 1) * 0.3 + ru(x * 4.3, y * 4.3, s + 2) * 0.15;
   const trilha = (cx, p, w) => { const n = p.length; if (n < 2) return; const f = p.fechada; const X = i => p[(i + n) % n][0] * w, Y = i => p[(i + n) % n][1] * w; if (f) { cx.moveTo((X(n - 1) + X(0)) / 2, (Y(n - 1) + Y(0)) / 2); for (let i = 0; i < n; i++) cx.quadraticCurveTo(X(i), Y(i), (X(i) + X(i + 1)) / 2, (Y(i) + Y(i + 1)) / 2); cx.closePath(); } else { cx.moveTo(X(0), Y(0)); for (let i = 1; i < n - 1; i++) cx.quadraticCurveTo(X(i), Y(i), (X(i) + X(i + 1)) / 2, (Y(i) + Y(i + 1)) / 2); cx.lineTo(X(n - 1), Y(n - 1)); } };
@@ -112,9 +112,12 @@
     // (the map lies inside its border: past it, the bare support)
     const quadro = f => () => Mp.dentro(cx, D.povo, D.escala, w, h, f); const F = f => passos.push((S.barro && !cidade) || !solto.dentro ? f : quadro(f)), solto = { dentro: 0 };
     const naTerra = f => { cx.save(); cx.beginPath(); for (const p of R.costa) trilha(cx, p, w); cx.clip('evenodd'); f(); cx.restore(); };
-    const campo = (gw, gh, f, poe) => { const d = new Uint8ClampedArray(gw * gh * 4), T = gw > 200 ? 5 : 16; for (let j0 = 0; j0 < gh; j0 += T) passos.push(() => { for (let j = j0, k = j0 * gw * 4; j < Math.min(gh, j0 + T); j++) for (let i = 0; i < gw; i++, k += 4) { const c = f(i, j, j * gw + i); d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = c[3] * 255; } }); F(() => (poe ? poe(() => deita(cx, gw, gh, w, h, d)) : deita(cx, gw, gh, w, h, d))); };
+    // (where a river comes to the sea its mouth is open: the shore is not drawn across it, nor its own line out over the sea)
+    const foraRio = f => { cx.save(); cx.beginPath(); cx.rect(0, 0, w, h); for (const p of R.rios) trilha(cx, p, w); cx.clip('evenodd'); f(); cx.restore(); };
+    const campo = (gw, gh, f, poe) => { const d = new Uint8ClampedArray(gw * gh * 4), T = gw > 200 ? 5 : 16; for (let j0 = 0; j0 < gh; j0 += T) passos.push(() => { for (let j = j0, k = j0 * gw * 4; j < Math.min(gh, j0 + T); j++) for (let i = 0; i < gw; i++, k += 4) { const c = f(i, j, j * gw + i); d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = c[3] * 255; } }); // (laid in strips, one a step: over a sheet of three thousand points the whole at once held a frame)
+      if (cx.campo) return F(() => (poe ? poe(() => cx.campo(gw, gh, w, h, d)) : cx.campo(gw, gh, w, h, d))); let q = null; passos.push(() => { q = document.createElement('canvas'); q.width = gw; q.height = gh; q.getContext('2d').putImageData(new ImageData(d, gw, gh), 0, 0); }); const n = Math.ceil(h / 170); for (let k = 0; k < n; k++) F(() => { const y0 = Math.round(h * k / n), y1 = Math.round(h * (k + 1) / n), f = () => deita(cx, q, w, h, y0, y1); if (poe) poe(f); else f(); }); };
     // (only what comes over all: the years)
-    if (so === 'anos') { if (S.barro && !cidade) barro(cx, R, w, h, u, S, F, null, campo, so); else anos(); return corre(passos); }
+    if (so === 'anos') { if (S.barro && !cidade) barro(cx, R, w, h, u, S, F, null, null, campo, so); else anos(); return corre(passos); }
     // the support: its colour, its clouds, darker by the edge
     campo(128, Math.round(128 * R.alto), (i, j) => { const x = i / 127, y = j / (128 * R.alto - 1); const b = Math.min(x, 1 - x, y * R.alto, (1 - y) * R.alto) * 1.2; const n = nuvem(x * 7, y * 5, 31); const e = passo(0.16, 0, b + (n - 0.5) * 0.08); const k = clamp(n * 0.62 + e * 0.35, 0, 1); const c = [0, 1, 2].map(z => mix(mix(rf[0][z], rf[1][z], k), rf[2][z], e * e * (couro ? 0.75 : 0.34))); return [c[0], c[1], c[2], 1]; });
     F(() => { // (its grain)
@@ -122,7 +125,7 @@
       else if (base === 'papiro') { cx.globalAlpha = 0.16; for (let i = 0; i < 420; i++) { const y = h * H(i, 1, 41), a = 0.5 + H(i, 2, 41); cx.fillStyle = H(i, 3, 41) < 0.5 ? '#7a5a22' : '#fff2c8'; cx.fillRect(0, y, w, a * u * 1.1); } for (let i = 0; i < 560; i++) { const x = w * H(i, 4, 41); cx.fillStyle = H(i, 5, 41) < 0.55 ? '#7a5a22' : '#fff2c8'; cx.fillRect(x, 0, (0.4 + H(i, 6, 41)) * u * 1.1, h); } cx.globalAlpha = 0.3; for (let k = 1; k < 5; k++) { cx.fillStyle = '#7a5a22'; cx.fillRect(w * k * 0.21, 0, 2.4 * u, h); cx.fillStyle = '#fff2c8'; cx.fillRect(w * k * 0.21 + 2.4 * u, 0, 2 * u, h); } cx.globalAlpha = 1; }
       else if (base === 'amate') { cx.globalAlpha = 0.13; cx.lineCap = 'round'; for (let i = 0; i < 900; i++) { const x = w * H(i, 1, 43), y = h * H(i, 2, 43), l = (20 + 70 * H(i, 3, 43)) * u, a = (H(i, 4, 43) - 0.5) * 0.7; cx.strokeStyle = H(i, 5, 43) < 0.6 ? '#5a3a18' : '#fff0cc'; cx.lineWidth = (0.7 + 1.5 * H(i, 6, 43)) * u; cx.beginPath(); cx.moveTo(x, y); cx.quadraticCurveTo(x + l / 2, y + l * a * 0.5, x + l, y + l * a); cx.stroke(); } cx.globalAlpha = 1; }
       else { cx.globalAlpha = 0.1; for (let i = 0; i < 1500; i++) { cx.fillStyle = H(i, 5, 44) < 0.6 ? '#4a2c12' : '#fff4d8'; const r = (0.6 + 1.6 * H(i, 3, 44)) * u; cx.fillRect(w * H(i, 1, 44), h * H(i, 2, 44), r, r); } cx.globalAlpha = 1; } });
-    if (S.barro && !cidade) { barro(cx, R, w, h, u, S, F, naTerra, campo, so); return corre(passos); }
+    if (S.barro && !cidade) { barro(cx, R, w, h, u, S, F, naTerra, foraRio, campo, so); return corre(passos); }
     solto.dentro = 1;
     // the sea it has seen: a wash that ends in the brush's edge, deeper far from the shore
     campo(gw, gh, (i, j, k) => { const n = nuvem(i / 9, j / 9, 51), s = passo(0.30, 0.62, D.mar[k] + (n - 0.5) * 0.62); const f = passo(1, 16, D.fora[k]); const c = [0, 1, 2].map(z => mix(rm[z], rmf[z], f * 0.8 + (n - 0.5) * 0.3)); return [c[0], c[1], c[2], D.fora[k] > -3 ? s * (0.72 + 0.2 * f) : 0]; });
@@ -132,8 +135,8 @@
     campo(gw, gh, (i, j, k) => { const n = nuvem(i / 7, j / 7, 71); const g = clamp(D.mata[k] * 0.9 + (n - 0.5) * 0.25, 0, 1) * 0.62, a = passo(2.5, 13, D.alt[k]) * 0.75; let c = [0, 1, 2].map(z => mix(mix(rt[z], rc[z], g), ra[z], a)); const b = passo(-3.2, 0, D.fora[k]); c = c.map((v, z) => mix(v, v * 0.72 + rt[z] * 0.06, b * 0.55)); const s = clamp(D.visto[k] * 1.25 + 0.12, 0, 1); return [c[0], c[1], c[2], mix(0.25, 0.94, s) * (0.93 + 0.14 * (n - 0.5))]; }, naTerra);
     if (S.verdeRio) F(() => naTerra(() => { cx.globalAlpha = 0.75; linhas(cx, R.rios, w, '#7f9d52', 13 * u); cx.globalAlpha = 0.5; linhas(cx, R.rios, w, '#a9bd6e', 8 * u); cx.globalAlpha = 1; }));
     if (S.cadastro && !cidade) F(() => naTerra(() => { for (const c of R.casas) { if (!c.meu || c.t < 1) continue; cx.save(); cx.translate(c.x * w, c.y * w); cx.rotate((H(c.id, 1, 81) - 0.5) * 0.9); const p = 11 * u, n = 4 + c.t; cx.strokeStyle = '#8a5a2a'; cx.lineWidth = 0.9 * u; for (let i = -n; i <= n; i++) { const l = Math.sqrt(Math.max(0, n * n - i * i)) * p; cx.globalAlpha = 0.5; cx.beginPath(); cx.moveTo(i * p, -l); cx.lineTo(i * p, l); cx.moveTo(-l, i * p); cx.lineTo(l, i * p); cx.stroke(); } cx.restore(); } cx.globalAlpha = 1; }));
-    F(() => { massa(cx, R.rios, w, S.rio); linhas(cx, R.rios, w, S.tinta, 1.1 * u); });
-    F(() => { linhas(cx, R.costa, w, S.costa, 3.4 * u); cx.globalAlpha = 0.5; naTerra(() => linhas(cx, R.costa, w, S.costa, 9 * u)); cx.globalAlpha = 1; linhas(cx, R.costa, w, S.tinta, 1.3 * u); });
+    F(() => naTerra(() => { massa(cx, R.rios, w, S.rio); linhas(cx, R.rios, w, S.tinta, 1.1 * u); }));
+    F(() => foraRio(() => { linhas(cx, R.costa, w, S.costa, 3.4 * u); cx.globalAlpha = 0.5; naTerra(() => linhas(cx, R.costa, w, S.costa, 9 * u)); cx.globalAlpha = 1; linhas(cx, R.costa, w, S.tinta, 1.3 * u); }));
     if (cidade) { // (a town's plan, js/mapa-planta.js: the river's bed, then the town over the same ground, in the same border)
       F(() => { cx.globalAlpha = 0.5; linhas(cx, R.leito || [], w, S.barro ? S.tinta : '#eef3ea', 0.9 * u); cx.globalAlpha = 1; });
       if (so) return corre(passos); Mp.planta(cx, R, w, S, F, u); anos(); return corre(passos); }
@@ -171,7 +174,7 @@
   }
   // the tablet of the first cities: the world pressed into the clay — every line a groove, its far lip lit —, the bitter sea a ring around it and
   // beyond it the points of the far lands
-  function barro(cx, R, w, h, u, S, F, naTerra, campo, so) {
+  function barro(cx, R, w, h, u, S, F, naTerra, foraRio, campo, so) {
     const D = R.D; const X = w / 2, Y = h / 2, rx = w * 0.43, ry = h * 0.405; const elip = (a, b) => elipse(cx, w, h, a / rx);
     const sulco = f => { cx.save(); cx.translate(1.5 * u, 1.7 * u); f('#e9c79a', 0.85); cx.restore(); f('#54321a', 1); }; const dentro = f => { cx.save(); elip(rx * 0.93, ry * 0.93); cx.clip(); const r = f(); cx.restore(); return r; };
     // (what is cut in the clay: the far lip of each line lit)
@@ -179,7 +182,7 @@
     Mp.gravado = grav; if (so !== 'anos') {
     F(() => { elip(rx, ry); cx.fillStyle = 'rgba(120,80,44,0.35)'; cx.fill(); elip(rx * 0.93, ry * 0.93); cx.fillStyle = 'rgba(206,164,116,0.55)'; cx.fill(); });
     F(() => dentro(() => { naTerra(() => { cx.fillStyle = 'rgba(224,186,138,0.55)'; cx.fillRect(0, 0, w, h); }); cx.globalAlpha = 0.55; R.aguas.slice(0, 3).forEach(L => sulco(c => linhas(cx, L, w, c, 1.4 * u))); cx.globalAlpha = 1; }));
-    F(() => dentro(() => { massa(cx, R.rios, w, 'rgba(110,72,38,0.45)'); sulco(c => linhas(cx, R.rios, w, c, 1.8 * u)); sulco(c => linhas(cx, R.costa, w, c, 3.6 * u)); }));
+    F(() => dentro(() => { naTerra(() => { massa(cx, R.rios, w, 'rgba(110,72,38,0.45)'); sulco(c => linhas(cx, R.rios, w, c, 1.8 * u)); }); foraRio(() => sulco(c => linhas(cx, R.costa, w, c, 3.6 * u))); }));
     F(() => dentro(() => { for (const v of R.vias) ao(v, 0.011, (x, y, a) => { cx.save(); cx.translate(x * w, y * w); cx.rotate(a); cx.scale(u, u); svg(cx, 'M-5 -2L4 0L-5 2Z', '#54321a', null); cx.restore(); }); }));
     F(() => dentro(() => { const L = R.montes.map(m => [m.y, () => por(cx, m.x * w, m.y * w, m.s * w * 0.95, grav(c => S.monte(c, m)))]).concat(R.arvores.filter((a, i) => i % 2 === 0).map(a => [a.y, () => por(cx, a.x * w, a.y * w, a.s * w * 1.25, grav(c => S.arvore(c, a)))])).sort((a, b) => a[0] - b[0]); for (const l of L) l[1](); }));
     if (so) return; if (!(D.L && Mp.povoado && Mp.povoado(cx, R, w, S, f => F(() => dentro(f)), u))) F(() => dentro(() => { for (const c of R.casas) por(cx, c.x * w, c.y * w + 8 * u, (c.meu ? 0.030 : 0.024) * (1 + 0.15 * c.t) * w, grav(q => S.cidade(q, c))); })); }

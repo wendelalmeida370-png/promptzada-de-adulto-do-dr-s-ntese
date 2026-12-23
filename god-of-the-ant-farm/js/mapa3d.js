@@ -33,7 +33,7 @@
   Mp.suporte = Ma.suporte; Mp.leia = Ma.leia; Mp.risque = Ma.risque; Mp.marcos = Ma.marcos; Mp.dados = (fid, asp) => Ma.tudo(Ma.leia(fid, asp)); Mp.risca = D => Ma.tudo(Ma.risque(D)); const risque = Ma.risque;
   // (what is known has changed: the towns, the lands, the ground — not the pieces, which move by themselves)
   // (the houses are on it too, D-1390: every work begun, finished, burning or gone is another sheet; the ways of trade are not painted on it)
-  const PINTA = c => !c.liga; Mp.sig = (fid, asp) => Ma.sig(Ma.reino(fid, asp || 2.05), PINTA);
+  Mp.sig = (fid, asp) => Ma.sig(Ma.reino(fid, asp || 2.05), Ma.PINTA);
 
   Mp.passo = passo; Mp.H = H; Mp.mix = mix; Mp.clamp = clamp;
   // the whole sheet at once (the proofs, a picture): cx a 2D context, D the realm's (Mp.dados) or what G.Mapa.le gave of any window — a town's plan —, w its width in points
@@ -106,7 +106,7 @@
   // the painting of a sheet, step by step: yields until its canvas is whole; returns { tela, D, sig }, or null where that people has no map
   // (the realm as G.Mapa reads it, its own towns house by house; J, L given: any other sheet, a town's plan)
   function* pinte(fid, asp, w, J, L) {
-    const sig = Mp.sig(fid, asp); if (!L) { J = Ma.reino(fid, asp); if (!J) return null; L = yield* Ma.lendo(J); } const sigL = Ma.sig(J); yield; const D = Ma.abre(L); D.sigL = sigL; yield; const R = yield* risque(D); yield; let tela = null, cx = null; if (typeof document !== 'undefined' && document.createElement) { tela = document.createElement('canvas'); tela.width = w; tela.height = Math.round(w * R.alto / 4) * 4; cx = tela.getContext('2d'); } if (!cx) return { tela: null, D, sig, alto: R.alto };
+    const sig = Mp.sig(fid, asp); if (!L) { J = Ma.reino(fid, asp); if (!J) return null; L = yield* Ma.lendo(J); } yield; const D = Ma.abre(L); yield; const R = yield* risque(D); yield; let tela = null, cx = null; if (typeof document !== 'undefined' && document.createElement) { tela = document.createElement('canvas'); tela.width = w; tela.height = Math.round(w * R.alto / 4) * 4; cx = tela.getContext('2d'); } if (!cx) return { tela: null, D, sig, alto: R.alto };
     const A = Mp.arte(cx, R, w); let k = 0; while (!A.anda()) yield (++k % 8 ? undefined : { tela, D, sig, alto: R.alto, parte: A.k / A.n }); return { tela, D, sig, alto: R.alto };
   }
   // the second sheet, over the first: a town's plan, unrolled from the west in half a second as soon as its ground is painted, the rest of it painted in
@@ -145,7 +145,7 @@
       const { w, d } = Mp.mede(it, mg); if (w < d) return false; const asp = w / d; const nv = N.nivel ? N.nivel() : 1, W = Mp.LARGO[clamp(nv || 1, 1, 3)]; const seed = b.id; const grp = new THREE.Group(); grp.name = 'mapa'; grp.matrixAutoUpdate = false; grp.matrix.makeRotationY((it.ry || 0) + (q.ry === undefined ? Mp.vira(S, it) : q.ry)); grp.matrix.setPosition(it.x, topo, it.z);
       const gen = pinte(fid, asp, W); const est = { fid, D: null, sig: '', pt: null, folha: null, pecas: null, gen: null, t: 0, r: 0, w, d };
       const pintado = (tela, D) => { const pn = tela && N.pintado ? N.pintado({ a: tela, ouro: Mp.OURO, relevo: D.povo === 'classico' ? 2.6 : 0.5, liso: D.base === 'barro' ? 0.82 : 0.72 }) : null; return { pn, mt: pn ? pn.mat({ corte: 'trama', dupla: true, vcor: true, precioso: S.precioso }) : new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }) }; };
-      const veste = o => { est.D = o.D; est.sig = o.sig; est.sigL = o.D.sigL; const { pn, mt } = pintado(o.tela, o.D); if (o.tela) o.tela.width = o.tela.height = 0; // (its points are on the card now)
+      const veste = o => { est.D = o.D; est.sig = o.sig; const { pn, mt } = pintado(o.tela, o.D); if (o.tela) o.tela.width = o.tela.height = 0; // (its points are on the card now)
         if (est.folha) est.folha.material = mt; if (est.pt) est.pt.larga(); est.pt = pn; return mt; };
       const passo1 = () => { const r = gen.next(); if (!r.done) { ob.fila.unshift(passo1); return; } if (!r.value) return; const mt = veste(r.value); const d2 = w * r.value.alto; const g = Mp.formaFolha(w, Math.min(d, d2), r.value.D.base, seed); ob.geos.push(g); const m = est.folha = new THREE.Mesh(g, mt); m.name = 'mapa:folha'; m.matrixAutoUpdate = false; if (N.malha) N.malha(m); grp.add(m); ob.custo.chamadas++; ob.custo.tri += g.index.count / 3;
         const nt = Mp.neutro(S.precioso); const gp = pesos(w, d, ob.povo, r.value.D.base, seed); if (gp) { ob.geos.push(gp); const p = new THREE.Mesh(gp, nt || new THREE.MeshBasicMaterial({ vertexColors: true })); p.name = 'mapa:pesos'; p.matrixAutoUpdate = false; if (N.malha) N.malha(p); grp.add(p); ob.custo.chamadas++; ob.custo.tri += gp.index.count / 3; }
@@ -156,7 +156,7 @@
       const clareia = (rdt, olhada) => { const E = G.Ceu3D && G.Ceu3D.EYE, cp = olhada && E && G.Realm.camera && G.Realm.camera(), l = cp && G.Luz3D && G.Luz3D.at ? G.Luz3D.at(cp.position.x, cp.position.y, cp.position.z) : null, quer = l && l.dentro > 0.5 ? 1 + (Mp.CLARO - 1) * clamp((E.max - E.cur) / (E.max - 1), 0, 1) : 1;
         const de = est.cl || 1; if (quer === 1 && de === 1) return; let k = de + (quer - de) * (1 - Math.exp(-rdt * 3)); if (Math.abs(k - quer) < 0.004) k = quer; est.cl = k; for (const m of [est.folha, est.outra && est.outra.malha()]) if (m && m.material && m.material.color) m.material.color.setScalar(k); };
       ob.vivos.push({ quadro(rdt, perto) { if (!est.folha || !perto) return; est.t += rdt; est.r += rdt; if (est.t > Mp.OLHA) { est.t = 0; move(); } const olhada = Mp.olhada === b.id; clareia(rdt, olhada); if (est.outra) est.outra.quadro(rdt, olhada); if (est.pecas) est.pecas.grp.visible = !(est.outra && est.outra.cobre()); if (olhada && est.outra && est.outra.vem()) return;
-          if (est.gen) { const t0 = performance.now(); let r; do r = est.gen.next(); while (!r.done && performance.now() - t0 < 2); if (r.done) { est.gen = null; if (r.value) veste(r.value); } } else if (est.r > Mp.RELE) { est.r = 0; if (Mp.sig(fid, asp) !== est.sig || (olhada && Ma.sig(est.D.L.J) !== est.sigL)) est.gen = pinte(fid, asp, W); } },
+          if (est.gen) { const t0 = performance.now(); let r; do r = est.gen.next(); while (!r.done && performance.now() - t0 < 2); if (r.done) { est.gen = null; if (r.value) veste(r.value); } } else if (est.r > Mp.RELE) { est.r = 0; if (Mp.sig(fid, asp) !== est.sig) est.gen = pinte(fid, asp, W); } },
         larga() { if (viva && VIVAS.get(b.id) === viva) VIVAS.delete(b.id); if (est.pt) est.pt.larga(); if (est.pecas) est.pecas.larga(); if (est.outra) est.outra.larga(); est.gen = null; } });
       return true; };
   }
