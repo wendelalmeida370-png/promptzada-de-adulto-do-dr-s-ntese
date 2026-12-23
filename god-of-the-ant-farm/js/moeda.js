@@ -14,7 +14,7 @@
 //    G.Moeda.sinal(n, x)  → «+0,4 dracmas»     G.Moeda.sinal(n) → «−0,1»
 //    G.Moeda.fig(x, px)   → the figure, as HTML of px pixels (an <img> of an SVG: sharp at any size)
 //    G.Moeda.src(x)       → the same, as an address (for CSS, for an <image>)
-//    G.Moeda.imagem(x)    → the same, as an Image for a canvas — null until it is ready
+//    G.Moeda.imagem(x)    → the same, as a picture for a canvas — null until it is ready
 //
 //  HOW A NEW MONEY COMES (the front of the coins of each people,
 //  a mint, a realm that strikes its own):
@@ -127,5 +127,11 @@
   Mo.svg = function (x) { const M = Mo.de(x); return `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">${M.desenha(M)}</svg>`; };
   Mo.src = function (x) { const k = Mo.de(x).chave; let s = SRC.get(k); if (!s) { s = 'data:image/svg+xml,' + encodeURIComponent(Mo.svg(x)).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'); if (SRC.size > 40) SRC.clear(); SRC.set(k, s); } return s; };
   Mo.fig = function (x, px, cls) { const M = Mo.de(x); return `<img class="mo-fig${cls ? ' ' + cls : ''}" data-forma="${M.forma}" src="${Mo.src(x)}" width="${px}" height="${px}" alt="" draggable="false" decoding="sync">`; };
-  Mo.imagem = function (x) { const s = Mo.src(x); let i = IMG.get(s); if (!i) { i = new Image(); i.src = s; if (IMG.size > 40) IMG.clear(); IMG.set(s, i); } return i.complete === true && i.naturalWidth > 0 ? i : null; };
+  // (the figure drawn once into its own picture: a canvas that drew the SVG itself would trace every curve and every shade again, coin by
+  // coin and frame by frame — a pot of forty made the cup skip its count)
+  Mo.imagem = function (x) {
+    const s = Mo.src(x); let e = IMG.get(s); if (!e) { e = { i: new Image(), c: null }; e.i.src = s; if (IMG.size > 40) IMG.clear(); IMG.set(s, e); }
+    if (!e.c && e.i.complete === true && e.i.naturalWidth > 0) { e.c = document.createElement('canvas'); e.c.width = e.c.height = 160; e.c.getContext('2d').drawImage(e.i, 0, 0, 160, 160); }
+    return e.c;
+  };
 })(window.G);
