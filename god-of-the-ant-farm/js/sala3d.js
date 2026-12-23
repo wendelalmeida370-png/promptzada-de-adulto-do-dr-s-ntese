@@ -266,11 +266,12 @@
     // (coffers: nu × nv of them over r — as many as the tile's own size asks —, their soffits fundo under the top (H − desce), stepping in and
     // up to the back; the tile is one coffer from beam's middle to beam's middle, laid flat on every level face: the picture stays whole; the
     // steps' sides a strip (trim) or the tile's own edge. quadro: the share of a coffer its half beam takes; modelo: one at the middle)
-    K.caixoes = function (q) { q = q || {}; const T = acha('tile', q.tile || 'caixao'); if (!T) return false; const r = q.r || inteira(), W = r[2] - r[0], D = r[3] - r[1]; const [nu, nv] = q.nu && q.nv ? [q.nu, q.nv] : quantos(W / T.m[0], D / T.m[1]), cw = W / nu, cd = D / nv; const topo = (q.y === undefined ? S.H - 0.03 : q.y) - (q.desce || 0), fu = q.fundo || 0.34, bq = q.quadro === undefined ? 0.13 : q.quadro, dg = q.degrau === undefined ? 0.05 : q.degrau;
+    K.caixoes = function (q) { q = q || {}; const T = acha('tile', q.tile || 'caixao'); if (!T) return false; const T2 = q.outra && K.tem('tile', q.outra) ? acha('tile', q.outra) : null; // (outra: a second picture, every other coffer)
+      const r = q.r || inteira(), W = r[2] - r[0], D = r[3] - r[1]; const [nu, nv] = q.nu && q.nv ? [q.nu, q.nv] : quantos(W / T.m[0], D / T.m[1]), cw = W / nu, cd = D / nv; const topo = (q.y === undefined ? S.H - 0.03 : q.y) - (q.desce || 0), fu = q.fundo || 0.34, bq = q.quadro === undefined ? 0.13 : q.quadro, dg = q.degrau === undefined ? 0.05 : q.degrau;
       const R = q.trim ? acha('trim', q.trim) : null, cor = linCor(q.cor), corte = q.corte === undefined ? 'olho' : q.corte; ob.teto = Math.min(ob.teto === undefined ? 1e9 : ob.teto, topo - fu);
       const niv = [[0, bq, topo - fu], [bq, bq + dg, topo - fu * 0.5], [bq + dg, 0.5, topo]]; // (each level: its ring in shares of the coffer, its height)
-      for (let j = 0; j < nv; j++) faz(() => { const M = malha(T.set, corte), MR = R ? malha(R.set, corte) : M; const n = [0, -1, 0];
-        for (let i = 0; i < nu; i++) { const x0 = r[0] + i * cw, z0 = r[1] + j * cd; const at = (a, b) => [x0 + a * cw, z0 + b * cd]; const borda = (x, z) => 1 - 0.28 * Math.exp(-Math.min(x - r[0], r[2] - x, z - r[1], r[3] - z) / 0.25);
+      for (let j = 0; j < nv; j++) faz(() => { const n = [0, -1, 0];
+        for (let i = 0; i < nu; i++) { const M = malha((T2 && (i + j) & 1 ? T2 : T).set, corte), MR = R ? malha(R.set, corte) : M; const x0 = r[0] + i * cw, z0 = r[1] + j * cd; const at = (a, b) => [x0 + a * cw, z0 + b * cd]; const borda = (x, z) => 1 - 0.28 * Math.exp(-Math.min(x - r[0], r[2] - x, z - r[1], r[3] - z) / 0.25);
           const anel = (a, b, y, ca, cb) => { const P = [[a, a], [1 - a, a], [1 - a, 1 - a], [a, 1 - a]], Q = [[b, b], [1 - b, b], [1 - b, 1 - b], [b, 1 - b]]; const id = (p, c) => { const [x, z] = at(p[0], p[1]); return M.v([x, y, z], n, p[0], 1 - p[1], c * borda(x, z), cor); }; const A = P.map(p => id(p, ca)), B = Q.map(p => id(p, cb)); for (let k = 0; k < 4; k++) { const l = (k + 1) % 4; M.tri(A[k], A[l], B[l]); M.tri(A[k], B[l], B[k]); } };
           anel(niv[0][0], niv[0][1], niv[0][2], 1, 1); anel(niv[1][0], niv[1][1], niv[1][2], 0.72, 0.8);
           { const a = niv[2][0], y = niv[2][2]; M.grade(5, 5, (u, v) => { const p = a + (1 - 2 * a) * u / 4, s = a + (1 - 2 * a) * v / 4; const [x, z] = at(p, s); const e = Math.min(u, 4 - u, v, 4 - v); return [[x, y, z], n, p, 1 - s, [0.52, 0.8, 0.92][e]]; }, null, cor); }
@@ -450,7 +451,10 @@ void main() {
   // pieces they draw, and in that same frame the one goes in and the other out (Sa.entra): the old inside is drawn until then)
   Sa.FATIA = 3.5; // (milliseconds a frame)
   const nobre = b => !!(G.Nobre3D && G.Nobre3D.on() && RECEITAS.has(Sa.povoDe(b)));
-  Sa.rooms = (b, p) => p.rooms.filter(m => Sa.receita(Sa.povoDe(b), m.fn));
+  // (whose rooms are noble: the seats of government, the temples, and what has a front of its own — the library, the baths —; a common house of the
+  // same people keeps its plaster, its deposit its boards, whatever its rooms are called: L-2551)
+  Sa.nobreza = b => !!(b && (b.type === 'temple' || (G.Court && G.Court.APOSENTOS[b.type]) || (G.Fachada3D && G.Fachada3D.veste && G.Fachada3D.veste(b))));
+  Sa.rooms = (b, p) => (Sa.nobreza(b) ? p.rooms.filter(m => Sa.receita(Sa.povoDe(b), m.fn)) : []);
   // (a building the people's art dresses: a noble room in it, or a front of its own)
   const vestida = (b, p) => nobre(b) && (Sa.rooms(b, p).length > 0 || !!(G.Fachada3D && G.Fachada3D.veste && G.Fachada3D.veste(b)));
   const devePortas = (o, sig) => !!(o.leaves && o.leaves.length) && o.folhasErro !== sig && !(o.folhas && o.folhas.sig === sig);
