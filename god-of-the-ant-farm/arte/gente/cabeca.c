@@ -60,7 +60,7 @@ static F linhas(F x0, F y, F z) {
       F g[3] = {n[1] * T[2] - n[2] * T[1], n[2] * T[0] - n[0] * T[2], n[0] * T[1] - n[1] * T[0]}; F sd = (w[0] * g[0] + w[1] * g[1] + w[2] * g[2]) / (len3(g[0], g[1], g[2]) * mx(d, 1e-6f));   /* -1 … 1: which side, and past the ends 0 */
       F fa = l->a[bj] + (l->a[bj + 1] - l->a[bj]) * bt, fb = l->b[bj] + (l->b[bj + 1] - l->b[bj]) * bt, fora = expf(-h * h / 200.f), e = l->e;
       s -= fa * expf(-(sqrtf(d * d + e * e) - e) / l->wv) * fora;
-      if (fb != 0) { F u = d / l->wb, sb = sd * (fb > 0 ? 1 : -1); if (sb > 0) s += fabsf(fb) * sb * (1 - expf(-d * d / (l->wt * l->wt))) * expf(-u * u) * fora; } } }
+      if (fb != 0) { F u = d / l->wb, sb = mn(1.15f * sd * (fb > 0 ? 1 : -1), 1); if (sb > 0) s += fabsf(fb) * sb * (1 - expf(-d * d / (l->wt * l->wt))) * expf(-u * u) * fora; } } }
   return s;
 }
 
@@ -180,7 +180,7 @@ static F nariz(F x, F y, F z, F d) {
   /* the wing: a lobe of its own, leaning on the nose — fullest low, drawn in above —, with a groove over it and behind it, open only toward the tip */
   F ax = X - w, ay = y - P(asa_y), az = z - P(asa_z), c1 = .905f, s1 = .425f, u = ax * c1 + az * s1, v = -ax * s1 + az * c1, A = P(asa_a), C = P(asa_c); ay -= .035f * mx(30 - v * v, 0) - .6f; u += .42f * mx(ay + 3, 0) + .012f * v * v; ay -= .13f * mn(v, 0); C += 2.f * sst(1, -3, v);
   F wing = elip(u, ay, v, P(asa_e), A, C), kw = P(asa_k) + 4.f * sst(-.1f * C, .8f * C, v) + 1.5f * sst(0, -A, ay) + 2.4f * sst(-.1f * A, .8f * A, ay); 
-  F er = sqrtf(ay * ay / (A * A) + v * v / (C * C)), onde = (ay / A * .9f - v / C * .75f) / mx(er, .2f), sulco = expf(-(er - 1.18f) * (er - 1.18f) / (.06f + .10f * sst(-.2f, .8f, ay / A))) * sst(.15f, 1.05f, onde) * sst(-.75f * A, -.1f * A, ay) * sst(9, 4, fabsf(u)) * sst(-9, -3, u);
+  F er = sqrtf(ay * ay / (A * A) + v * v / (C * C)), onde = (ay / A * .9f - v / C * .75f) / mx(er, .2f), sulco = expf(-(er - 1.18f) * (er - 1.18f) / (.06f + .10f * sst(-.2f, .8f, ay / A))) * sst(-.05f, 1.f, onde) * sst(-.5f * A, .4f * A, ay) * sst(15, 9, fabsf(u));
   n = smin(n, wing, kw);
   /* the soft triangle between the ball and the wing: the rim of the nostril is one unbroken edge */
   n = smin(n, cap(X, y, z, P(ponta_d) + 1.4f, yt - 2.6f, zt - 6.5f, w - 1.6f, P(asa_y) - .6f, P(asa_z) + 5.5f, 3.2f, 2.8f), 3.4f);
@@ -204,7 +204,7 @@ static F labios(F x, F y, F z) {
   F ys = tb(T_boca_meio, t) + P(boca_y) + (x > 0 ? 1 : -1) * P(boca_sobe) * t, yu = tb(T_boca_cima, t) + P(boca_y), yl = tb(T_boca_baixo, t) + P(boca_y), v, s, r = 0;
   if (y > ys) { v = (y - ys) / mx(yu - ys, .9f); F lo = mx(P(nariz_sub_y) - yu, 4); s = v < 1 ? v : 1 + (y - yu) / lo; r = tb(T_labio_cima, s) * tb(T_boca_vc, t); }
   else { v = (ys - y) / mx(ys - yl, .9f); s = v < 1 ? v : 1 + (yl - y) / P(sulco_mento); r = tb(T_labio_baixo, s) * tb(T_boca_vb, t); }
-  F g = fabsf(y - ys), corte = tb(T_boca_corte, t); r -= corte * expf(-g * g / 1.35f) + .45f * corte * expf(-g / 2.6f);
+  F g = fabsf(y - ys), corte = tb(T_boca_corte, t); r -= corte * expf(-g * g / 1.75f) + .45f * corte * expf(-g / 2.6f);
   r += .30f * expf(-(y - yu) * (y - yu) / 1.1f) * sst(1.f, .7f, t);
   return r * m * sst(1.16f, .98f, t);
 }
@@ -238,7 +238,7 @@ static F pele(F x, F y, F z, const F *o, int *mat, F *so) {   /* o: the point be
     F g = P(palpebra_e); F lid = elip(u, yy, w, P(canto_o) + P(olho_canto), R + g + .4f, R + g); d = smin(d, lid, 4.5f);
     F m = sst(0, 7, ez) * sst(36, 26, fabsf(ex));
     /* the fold over the upper lid, the bag under the lower */
-    { F q = yy - yc, f = tb(T_prega_v, ex) * m; d -= f * sst(-.7f, .5f, q) * expf(-mx(q, 0) * mx(q, 0) / (P(prega_some) * P(prega_some))); d += P(prega_corte) * m * tb(T_prega_c, ex) * expf(-(sqrtf((q + .3f) * (q + .3f) + .12f) - .35f) / .9f); }
+    { F q = yy - yc, f = tb(T_prega_v, ex) * m; d -= f * sst(-1.05f, .8f, q) * expf(-mx(q, 0) * mx(q, 0) / (P(prega_some) * P(prega_some))); d += P(prega_corte) * m * tb(T_prega_c, ex) * expf(-(sqrtf((q + .3f) * (q + .3f) + .3f) - .55f) / .95f); }
     { F q = yb + lado * P(bolsa_torta) - yy, f = tb(T_bolsa_v, ex) * m * (1 + lado * .14f); d -= f * sst(0, 6, yl - 2.0f - yy) * sst(4.5f, -4.5f, q); d += tb(T_bolsa_c, ex) * m * expf(-(sqrtf(q * q + 2.2f) - 1.5f) / 2.2f); }
     /* the opening, with the thickness of the lids: the upper one stands forward and shades the globe */
     F ab = mx(yy - yu, yl - yy); F ab2 = elip(ex - (P(canto_o) - P(canto_i)) / 2 , 0, 0, (P(canto_o) + P(canto_i)) / 2, 1e3f, 1e3f); ab = smax(ab, ab2, .5f); if (ez > 0) { F q = (yy - yu - 1.7f), t = (yl - yy - 1.2f); d -= (P(palpebra_borda) * expf(-q * q / 1.9f) + .15f * expf(-t * t / 1.6f)) * m * sst(16, 12, fabsf(ex)); d = smax(d, -ab, 1.2f); }

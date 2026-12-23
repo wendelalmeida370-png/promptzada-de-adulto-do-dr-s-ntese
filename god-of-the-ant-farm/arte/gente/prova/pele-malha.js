@@ -30,6 +30,13 @@
   };
   GP.relevoDaPele = c => { const d = c.pac('pele:' + c.quem); return GP.imagem(d.relevo, { aniso: 8 }); };
 
+  // (a globe of clay as a sculptor leaves it: the rim of the iris a groove, the pupil a hole; it looks where the eye rests)
+  const globo = (c, e) => {
+    const X = c.THREE, g = new X.SphereGeometry(e.r, 48, 64), p = g.attributes.position, q = new X.Vector3(), fi = Math.asin(e.iris_r / e.r), sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i); const f = Math.acos(Math.max(-1, Math.min(1, q.y / e.r))) / fi, r = 1 - 0.012 * (1 - sst(0, 0.1, Math.abs(f - 1))) - 0.085 * sst(0.44, 0.34, f); q.multiplyScalar(r); p.setXYZ(i, q.x, q.y, q.z); } g.computeVertexNormals();
+    const m = new X.Mesh(g, c.barro()), a = new X.Vector3(...e.eixo), yaw = Math.atan2(a.x, a.z) + e.olhar[0] * Math.PI / 180, alto = Math.asin(a.y) + e.olhar[1] * Math.PI / 180; m.quaternion.setFromUnitVectors(new X.Vector3(0, 1, 0), new X.Vector3(Math.sin(yaw) * Math.cos(alto), Math.sin(alto), Math.cos(yaw) * Math.cos(alto))); m.position.set(...e.c); return m;
+  };
+
   GP.parte('pele', {
     ordem: 10,
     faz(c) {
@@ -37,7 +44,7 @@
       const m = new X.MeshStandardMaterial({ color: 0x9a958c, roughness: 0.85, metalness: 0, normalMap: GP.relevoDaPele(c) });
       m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U); GP.remenda(sh, [['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra], ...GP.recebe]); }; m.customProgramCacheKey = () => 'gp:pele-barro';
       const o = new X.Mesh(g, m); o.name = 'pele'; o.updateMorphTargets(); const S = [o];
-      if (!GP.partes.olho && d.olho) for (const k of ['e', 'd']) { const e = d.olho[k], b = new X.Mesh(new X.SphereGeometry(e.r, 40, 28), c.barro()); b.position.set(...e.c); S.push(b); }
+      if (!GP.partes.olho && d.olho) for (const k of ['e', 'd']) S.push(globo(c, d.olho[k]));
       return S;
     },
     cada(c) { c.grupo.traverse(o => { if (o.name === 'pele') GP.vidaDaPele(o, c.vida); }); },
