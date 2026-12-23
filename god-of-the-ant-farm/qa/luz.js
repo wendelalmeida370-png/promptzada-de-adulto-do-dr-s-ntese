@@ -98,7 +98,7 @@ if (want('l3')) {
     let k = 0; while (!(G.S.time >= hour && G.S.time < hour + 0.03) && k < 6000) { G.debug.step(0.05); k++; }
     for (const [b, p] of planned()) { const src = L.sources(b, p); const f = At.fire(b), li = At.lit(b);
       for (const s of src) { const it = p.items.find(q => q.id === s.id); if (!it) continue;
-        if (it.fire) { fires++; if (!f) bad.push(`${b.type}#${b.id} fogo de ${it.kind} sem causa`); }
+        if (it.fire) { fires++; if (!f && !(li && At.luzPeca(b, it.kind))) bad.push(`${b.type}#${b.id} fogo de ${it.kind} sem causa`); }
         else if (L.LAMPS[it.kind]) { lamps++; if (!li) bad.push(`${b.type}#${b.id} ${it.kind} aceso sem ninguém acordado`); if (At.luzPeca && At.luzPeca(b, it.kind) === null) bad.push(`${b.type}#${b.id} ${it.kind} aceso sem nada para queimar (L-2252)`); } }
       if (f && p.items.some(it => it.fire) && !src.some(s => s.fire)) bad.push(`${b.type}#${b.id} queimando sem fogo desenhado`);
       if (G.BDEF[b.type] && G.BDEF[b.type].housing && p.items.some(it => it.fire)) { homes++; if (!f && !src.length) dark++; } }

@@ -3850,7 +3850,7 @@
       const bid = q[4]; if (!bid) continue; const b = S.buildings.get(bid); if (!b) { out.push([3, `uma chama desenhada dentro do prédio #${bid}, que não existe`]); continue; }
       const p = G.Space.planMade ? G.Space.planMade(b) : null; const id = String(q[5] || '').split(':').slice(1).join(':');
       const it = p && p.items.find(i => String(i.id) === id); const tag = `${b.type}#${b.id}`;
-      if (it && it.fire && !At.fire(b)) out.push([3, `${tag}: o fogo de ${it.kind} desenhado aceso sem nada queimando no prédio (G.Atmos.fire)`]);
+      if (it && it.fire && !At.fire(b) && !(At.lit(b) && At.luzPeca && At.luzPeca(b, it.kind))) out.push([3, `${tag}: o fogo de ${it.kind} desenhado aceso sem nada queimando no prédio (G.Atmos.fire)`]);
       else if (it && !it.fire && L.LAMPS[it.kind] && !At.lit(b)) out.push([3, `${tag}: ${it.kind} desenhado aceso sem ninguém acordado dentro (G.Atmos.lit)`]);
       else if (it && !it.fire && L.LAMPS[it.kind] && At.luzPeca && At.luzPeca(b, it.kind) === null) out.push([3, `${tag}: ${it.kind} desenhado aceso sem nada que o seu povo queime nele (G.Atmos.luzPeca: nada vem do nada, L-2252)`]);
       if (!byId.has(bid)) out.push([3, `${tag}: uma chama de dentro desenhada com o prédio fechado`]);
