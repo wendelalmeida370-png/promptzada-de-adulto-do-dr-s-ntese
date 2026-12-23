@@ -32,3 +32,5 @@ O mestre de cada volta é a fotografia do estúdio (`barro.py`), olhada como a o
 | 34 | o joelho refeito: um escudo chato do antebraço à canela; o pisiforme saltado | o pisiforme afundado |
 | 35 | a nádega acaba numa prateleira sobre a perna; dois cortes de faca no pescoço; um ponto atrás da cernelha | os dois músculos de trás descem e somem na perna; as massas do pescoço com a junta mais larga |
 | 36 | o aro do olho ainda se nota no perfil; a crina em trança junto da nuca; a veia da queixada | a veia mais larga e mais rasa |
+| 37 | a crina em trança resistiu mais de três voltas: **jogada fora** a borda da crista; com as mechas nascendo dela, só cascas e buracos | cada mecha nasce da pele, numa faixa ao longo da crista, passa por cima dela e cai; por cima, o pelo curto da raiz |
+| 38 | os pontos escuros atrás da cernelha eram um salto do campo onde o músculo longo do dorso acabava à flor da pele; a garupa facetada pela redução; a ponta do cotovelo em botão | a ponta do músculo enterrada; a redução pela curvatura (aresta longa no flanco, curta na pálpebra) |
