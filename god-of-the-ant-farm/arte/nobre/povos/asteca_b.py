@@ -16,7 +16,7 @@ from forma import Peca, TAU, mat, rot_x, rot_y, rot_z, v3, u, tira, corta, passo
 
 RASO = '--raso' in sys.argv
 if RASO: sys.argv.remove('--raso')
-ARGS = [q for q in sys.argv if q == '--grava']; [sys.argv.remove(q) for q in ARGS]
+ARGS = [q for q in sys.argv if q in ('--grava', 'grande')]; [sys.argv.remove(q) for q in ARGS]
 A = Atelie('asteca', herois=('onca',))
 feito, assado, guarda = A.feito, A.assado, A.guarda
 I4 = np.eye(4); PI = math.pi; F32 = np.float32
@@ -502,7 +502,7 @@ def moveis(tam=1024):
     me = I['mensula']; T.poe(t.madeira(T, (0, 0, 1), '#8a5230', '#54301a', .5), me); pe_ = me * (1 - np.clip(T['labio'] + T['dente'] + T['olho'] + T['plu'] + T['laje'], 0, 1)); ax = np.abs(P[..., 0]); z = P[..., 2]
     esc = np.hypot(np.mod(y / .030 + .5 * np.mod(np.floor(z / .034), 2), 1) - .5, np.mod(z / .034, 1) - .5); T.poe((t.mist(cor('#1f7c6c'), cor('#2f9a8a'), passo(.50, .42, esc)), .5, 0.0, F32(.0008) * passo(.50, .36, esc)), pe_); T.poe((cor(OC), .5, 0.0, 0.0), pe_ * passo(.078, .070, ax) * (y < .36) * (N[..., 2] > .15)); T.poe((cor('#7c1f18'), .5, 0.0, 0.0), pe_ * passo(.105, .098, ax) * (y > .355) * (y < .450) * (z > .22))
     T.poe((cor(OC), .45, 0.0, 0.0), pe_ * passo(.040, .043, np.hypot(y - .553, z - .315)) * passo(.066, .063, np.hypot(y - .553, z - .315)) * (ax > .085)); T.poe((cor('#a4281c'), .45, 0.0, 0.0), me * T['labio']); T.poe((cor('#efe3c6'), .32, 0.0, 0.0), me * T['dente']); T.poe((cor('#e9dcc0'), .30, 0.0, 0.0), me * T['olho']); T.poe((t.lin('#120d0b'), .3, 0.0, 0.0), me * T['olho'] * passo(.021, .018, np.hypot(y - .553, z - .315)))
-    T.poe((t.mist(cor('#1f7a4a'), cor('#c98324'), passo(.158, .166, ax)), .5, 0.0, 0.0), me * T['plu']); T.poe((cor(VM), .55, 0.0, 0.0), me * T['laje'] * (np.abs(N[..., 1]) < .8) * (y > .660)); T.poe((cor(OC), .5, 0.0, 0.0), me * T['laje'] * np.maximum(passo(.6035, .6050, z), passo(.2030, .2045, ax)))
+    T.poe((t.mist(cor('#1f7a4a'), cor('#c98324'), passo(.158, .166, ax)), .5, 0.0, 0.0), me * T['plu']); T.poe((cor(VM), .55, 0.0, 0.0), me * T['laje'] * (np.abs(N[..., 1]) < .8) * (y > .660)); T.poe((cor(OC), .5, 0.0, 0.0), me * T['laje'] * np.maximum(passo(.6070, .6085, z), passo(.2070, .2085, ax)))
     T.suja('#1c120c', .62, .12); T.gasta(.30, 1.35, mask=1 - ju)
     chao_ = I['disco'] * passo(.0600, .0615, T['rr']) * passo(.1475, .1460, T['rr']) * (1 - T['raio']); ou = np.clip(di * T['raio'] + I['disco'] * (1 - chao_), 0, 1); T.poe((cor(VM), .55, 0.0, 0.0), chao_); T.poe(t.ouro(T, rug=.26, falha=.03, martelo=.0006), ou); T.poe((cor(TQ), .4, 0.0, 0.0), I['disco'] * passo(.0490, .0475, T['rr']) * 1.0)
     mo_ = _monta(p); [print('  ', k, sum(len(q.leve.tri()) * len(q.vezes) for q in v)) for k, v in mo_.items()]; guarda('moveis', dict(moveis=dict(t=T.fim())), {k: dict(lods=f.lods(v), anc=dict(assento=(0, .455, 0)) if k in ('banco-corte', 'cadeira-alta') else None) for k, v in mo_.items()})
@@ -715,17 +715,20 @@ PERTO = dict(onca=dict(vistas=((0, 6, 1.0), (38, 8, 1.0), (90, 6, 1.0), (180, 14
 _ver = A.ver; A.ver = lambda s, **k: _ver(s, **{**PERTO.get(s, {}), **k})
 
 
-Q = dict(onca=dict(a=40, n=50, o=46), fogos=dict(a=50, n=58, o=56), biombo=dict(a=48, n=52, o=52), porta=dict(a=62, n=78, o=64), moveis=dict(a=48, n=55, o=52))    # (each set's own: the beast is large and near, the door is small on the card)
+A.relevo.update(onca=.8, fogos=.55, biombo=.55, moveis=.55)     # (the grain under a point's size: never seen, and it is a third of the file)
+Q = dict(onca=dict(a=30, n=36, o=30), fogos=dict(a=40, n=44, o=40), biombo=dict(a=40, n=42, o=40), porta=dict(a=60, n=74, o=60), moveis=dict(a=40, n=44, o=40))    # (each set's own: the beast is large and near, the door is small on the card)
 def pacote(pasta=None):
     """This hand's own part of the people's pack: js/nobre-asteca-4.js, which the first file lists (`mais`). Weighed beside the drafts first; --grava writes it."""
     from pacote import Pacote, _uri, _nor8
     from PIL import Image
+    # (mesa-grande, 6.0 × 1.30, is baked and stays out: a fifth of a megabyte for a second table; two of 4.0 set end to end at .75 of their length make it. «grande» packs it)
     P = Pacote('asteca'); pasta = pasta or (None if '--grava' in ARGS else A.rasc)
     for s in A.FEITO:
         if not os.path.exists(A.em(s + '.pkl')): print('sem', s); continue
         d = A.abre(s)
         for n, x in d['tex'].items(): c, r, o = A.leva(n, *x['t']); q = Q[n]; P.tex(n, c, r, o, heroi=n in A.herois, q=q, leve=True)['n'] = _uri(Image.fromarray(_nor8(r)), 'webp', q['n'])     # (clay and carving, no pebbles: the relief in WebP, half the JPEG's weight at the same error)
-        for n, x in d['modelos'].items(): P.modelo(n, x.get('set', s), x['lods'], x.get('anc'))
+        for n, x in d['modelos'].items():
+            if n != 'mesa-grande' or 'grande' in ARGS: P.modelo(n, x.get('set', s), x['lods'], x.get('anc'))
     return P.grava(sufixo='-4', pasta=pasta)
 
 
