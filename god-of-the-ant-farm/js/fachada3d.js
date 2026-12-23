@@ -256,7 +256,7 @@
   // (a bowl the recipe stood by the flight burns as the hall's brazier of state does — the wood the people has, G.Atmos.luzPeca — in the dark
   // hours, with someone awake in the palace to feed it, G.Atmos.lit: D-1285. Fa.flames: the ones burning now, in the world, for FX3D)
   Fa.flames = []; Fa.ESCURO = 0.22;
-  Fa.arde = b => { const A = G.Atmos; return !!(A && G.Render && G.Render.nightness() > Fa.ESCURO && A.lit(b) && A.luzPeca(b, 'braseiro-estado')); };
+  Fa.arde = b => { const A = G.Atmos; return !!(A && G.Render && G.Render.nightness() > Fa.ESCURO && (A.lit(b) || A.guarda(b)) && A.luzPeca(b, 'braseiro-estado')); };
   function fogos() {
     Fa.flames.length = 0; for (const o of VIDA.values()) { const s = o.atual, L = s ? s.obras[0].fogos : null; if (!L || !L.length || !Fa.arde(o.b)) continue; const F = s.F, c = Math.cos(F.yaw), n = Math.sin(F.yaw);
       L.forEach((q, i) => Fa.flames.push({ key: 'e' + o.b.id + ':' + i, seed: o.b.id * 7 + i, x: F.o[0] + q.p[0] * c + q.p[2] * n, y: F.o[1] + q.p[1], z: F.o[2] - q.p[0] * n + q.p[2] * c, lt: { r: q.r, w: q.r * 2, d: q.r * 2, ry: 0, n: 10, alto: q.alto } })); }

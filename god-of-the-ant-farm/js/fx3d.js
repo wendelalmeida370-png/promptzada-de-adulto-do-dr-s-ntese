@@ -341,14 +341,14 @@
     // (a lamp keeps its source while it is still among the strongest — a torch that moved a little is the same torch)
     for (const l of lamps) { const u = l.userData; if (!u.key) continue;
       let m = top.find(s => !used.has(s) && s[1] === u.key); if (!m && u.key[0] === 't') m = top.find(s => !used.has(s) && s[1][0] === 't' && (s[2] - u.X) ** 2 + (s[4] - u.Z) ** 2 < 2.5);
-      if (m) { used.add(m); u.key = m[1]; u.X = m[2]; u.Y = m[3]; u.Z = m[4]; u.want = m[5]; u.fl = m[8]; u.bid = m[9] || 0; u.spill = m[10] || 0; u.dec = m[11] || 0; l.distance = m[6]; l.color.setRGB(m[7][0], m[7][1], m[7][2]); } else u.want = 0; }
+      if (m) { used.add(m); u.key = m[1]; u.X = m[2]; u.Y = m[3]; u.Z = m[4]; u.want = m[5]; u.fl = m[8]; u.bid = m[9] || 0; u.spill = m[10] || 0; u.dec = m[11] || 0; u.larg = m[12] || 0; l.distance = m[6]; l.color.setRGB(m[7][0], m[7][1], m[7][2]); } else u.want = 0; }
     // (the new ones to the lamps that are free — a lamp still fading out of its old place waits)
     for (const s of top) { if (used.has(s)) continue; const free = q => !q.userData.key || (q.userData.want === 0 && q.userData.cur < 0.05);
       const l = s[9] ? lamps.find(q => q.userData.sh && free(q)) || lamps.find(q => !q.userData.sh && free(q)) : lamps.find(q => !q.userData.sh && free(q)); if (!l) continue;
-      const u = l.userData; used.add(s); u.key = s[1]; u.X = s[2]; u.Y = s[3]; u.Z = s[4]; u.cur = 0; u.want = s[5]; u.fl = s[8]; u.bid = s[9] || 0; u.spill = s[10] || 0; u.dec = s[11] || 0; l.distance = s[6]; l.color.setRGB(s[7][0], s[7][1], s[7][2]); }
+      const u = l.userData; used.add(s); u.key = s[1]; u.X = s[2]; u.Y = s[3]; u.Z = s[4]; u.cur = 0; u.want = s[5]; u.fl = s[8]; u.bid = s[9] || 0; u.spill = s[10] || 0; u.dec = s[11] || 0; u.larg = s[12] || 0; l.distance = s[6]; l.color.setRGB(s[7][0], s[7][1], s[7][2]); }
     const k = 1 - Math.exp(-9 * dt);
     for (const l of lamps) { const u = l.userData; u.cur += (u.want - u.cur) * k; if (u.want === 0 && u.cur < 0.02) { u.cur = 0; u.key = ''; }
-      l.position.set(u.X, u.Y, u.Z); l.decay = u.dec || LAMP.decay; l.intensity = u.cur > 0.01 ? u.cur * LAMP.k * (1 + (G.VR() - 0.5) * 2 * (u.fl || 0)) : 0; }
+      l.position.set(u.X, u.Y, u.Z); l.decay = u.dec || LAMP.decay; if (u.sh) l.shadow.radius = u.larg ? 4 + u.larg * 100 : 2; l.intensity = u.cur > 0.01 ? u.cur * LAMP.k * (1 + (G.VR() - 0.5) * 2 * (u.fl || 0)) : 0; }
     lampMasks(); shadeLamps(dt);
   }
   // (each point light of the scene says where its light may go — the sky's gxLamp, in three.js's own order of the lights: those
@@ -518,6 +518,9 @@
     // fires of camps and pyres, the hearths of the houses drawn open round the body — each a flame, a spark now and then,
     // and the nearest one lights round it)
     F3.torches = 0; let ti = 0;
+    // (the buildings where a wide fire burns: the real lights are its own; the lamps by it — always a pair, or more — light by the baked
+    // light, all alike: one of a pair with a real light and the other without was a glare on one side of the throne — L-2598)
+    const largos = new Set(); if (G.Build3D && G.Build3D.flames) for (const q of G.Build3D.flames) if (q[4] && !largos.has(q[4])) { const st = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(q[4]) : null; if (st && st.src && st.src.some(z => z.leito)) largos.add(q[4]); }
     const inB = G.Possess && G.Possess.body && G.Possess.body() ? G.Possess.body().inside || 0 : 0;
     for (const fs of [G.People3D && G.People3D.flames, G.Things3D && G.Things3D.flames, G.Build3D && G.Build3D.flames]) if (fs) for (const q of fs) {
       // (a light of an inside burns a flame of its own size — the source's chama, G.Luz3D.LAMPS: the lantern's candle, the lamp of the north,
@@ -525,7 +528,7 @@
       if (n >= MAXF) break; const so = q[4] ? srcOf(q[4], q[5]) : null, ls = so && !so.fire ? so : null, lt = so ? so.leito : null; const k = ls && ls.chama > 0 ? ls.chama : q[3]; const fl = 0.8 + Math.sin(t * 11 + q[0] * 3.1) * 0.15 + G.VR() * 0.1;
       // (a wide fire: its bed and its tongues, and one light that falls as a wide fire's does — G.Luz3D.LEITO, D-1247)
       if (lt) { const Y = q[1] + (so.fire ? 0.3 : 0.06) + lt.y; n = leito(n, q[0], Y, q[2], lt, +so.id || 1, t); F3.torches++; ti++;
-        src.push([8 * lt.alto / (1 + near2(q[0], q[2]) / 40) * (q[4] === inB ? 6 : 1), q[5], q[0], Y + lt.alto * 0.5, q[2], lt.real, 18, so.cor, so.tremor, q[4], 0, lt.queda]);
+        src.push([8 * lt.alto / (1 + near2(q[0], q[2]) / 40) * (q[4] === inB ? 6 : 1), q[5], q[0], Y + lt.alto * 0.5, q[2], lt.real, 18, so.cor, so.tremor, q[4], 0, lt.queda, G.clamp(lt.r || Math.min(lt.w, lt.d) * 0.4, 0.12, 0.5)]); // (and how wide it is: the shade it throws, ceu3d.js)
         if (G.VR() < rdt * 2.2 * lt.alto) { const a = G.vrr(0, TAU), r = Math.min(lt.w, lt.d) * 0.4 * G.VR(); spawn(PG, { x: q[0] + Math.cos(a) * r, y: Y + lt.alto * 0.4, z: q[2] + Math.sin(a) * r, vx: G.vrr(-0.2, 0.2), vy: G.vrr(0.9, 1.9), vz: G.vrr(-0.2, 0.2), life: G.vrr(0.6, 1.3), s0: 0.05, s1: 0.015, c: [1, 0.66, 0.26], a: 1, sh: 1, drag: 0.5, wob: 1 }); }
         continue; }
       tongue(n, q[0], q[1], q[2], 0.26 * k, 0.55 * k * fl, G.hash(ti * 13 + 5), true); n++; F3.torches++;
@@ -533,7 +536,7 @@
       // (a flame of an inside — Build3D's: its building and its own key —: the strongest lights go first to the room the body is in)
       // (its real light the colour and the flicker of what burns in it — the decoration's lamp of each people, the torch of ocote, the
       // brazier: its source's, G.Luz3D.LAMPS (D-1012) —; a fire's, the hearth's)
-      if (q[4]) { src.push([8 * k / (1 + near2(q[0], q[2]) / 40) * (q[4] === inB ? 6 : 1), q[5], q[0], q[1] + 0.35, q[2], Math.min(8, 9 * k), 14, ls ? ls.cor : k < 0.4 ? CANDLE : HEARTH, ls ? ls.tremor : k < 0.4 ? 0.06 : 0.12, q[4]]); ti++; }
+      if (q[4]) { if (!(ls && ls.id === +ls.id && largos.has(q[4]))) src.push([8 * k / (1 + near2(q[0], q[2]) / 40) * (q[4] === inB ? 6 : 1), q[5], q[0], q[1] + (ls && ls.id === +ls.id && G.Sala3D && G.Sala3D.vestida(q[4]) ? 0.1 : 0.35), q[2], Math.min(8, 9 * k), 14, ls ? ls.cor : k < 0.4 ? CANDLE : HEARTH, ls ? ls.tremor : k < 0.4 ? 0.06 : 0.12, q[4]]); ti++; }
       else src.push([8 * k / (1 + near2(q[0], q[2]) / 40), 't' + (ti++), q[0], q[1] + 0.35, q[2], Math.min(8, 9 * k), 16, TORCH, 0.12]);
       if (G.VR() < rdt * 1.6 * k) spawn(PG, { x: q[0], y: q[1] + 0.3 * k, z: q[2], vx: G.vrr(-0.2, 0.2), vy: G.vrr(0.8, 1.6), vz: G.vrr(-0.2, 0.2), life: G.vrr(0.5, 0.9), s0: 0.06, s1: 0.02, c: [1, 0.7, 0.3], a: 1, sh: 1, drag: 0.5, wob: 1 });
     }
