@@ -294,14 +294,18 @@
   // who is not in a shot of the film (L-2677): the body one visits with — it waits by the way in, on the hall's own axis, and the eye went through its
   // head; in the first sight of a place, which ends behind its shoulders, it stays —, whoever stands within PERTO of the eye's way as the shot begins,
   // where it goes at people's height, and whoever comes that near to the eye itself later on. Out once is out till the shot's end: nobody blinks.
+  // In the film, too, who stands before what the shot looks at — the eye came up to the throne of Rome and stopped at the back of a man asking there
+  // (L-2679) —: nobody between the eye and its aim, where the look passes at a body's height; who is at the aim itself (on the throne) is what it shows.
   // (The drawing asks it: People3D.fora, given anew each frame)
-  const PERTO = 1.1, ALTO = 2.6;
+  const PERTO = 1.1, ALTO = 2.6, TAPA = 0.6, NO_ALVO = 1.2, CORPO = 2;
   Pa.fora = function (q, semCorpo) {
     const W = []; for (let i = 0; i <= 32; i++) { const e = q.E ? curva(q.E, i / 32) : mix(q.e0, q.e1, i / 32); if (e[1] - q.chao < ALTO) W.push(e); }
+    const O = []; if (semCorpo && !q.fora) for (let i = 0; i <= 16; i++) { const k = i / 16; O.push([q.E ? curva(q.E, k) : mix(q.e0, q.e1, k), q.A ? curva(q.A, k) : mix(q.a0, q.a1, k)]); }
+    const tapa = (X, Z) => O.some(([e, a]) => { const dx = a[0] - e[0], dz = a[2] - e[2], d = dx * dx + dz * dz; if (d < 0.01) return false; const u = ((X - e[0]) * dx + (Z - e[2]) * dz) / d; return u > 0 && u < 1 && Math.hypot(e[0] + dx * u - X, e[2] + dz * u - Z) < TAPA && Math.hypot(a[0] - X, a[2] - Z) > NO_ALVO && G.lerp(e[1], a[1], u) - q.chao < CORPO; });
     const saiu = new Set(), visto = new Set(), eu = G.Possess.body() ? G.Possess.body().id : 0;
     return (id, X, Z) => {
       if (id === eu) return !!semCorpo; if (saiu.has(id)) return true; const perto = (x, z) => Math.hypot(x - X, z - Z) < PERTO; let sai = false;
-      if (!visto.has(id)) { visto.add(id); sai = W.some(e => perto(e[0], e[2])); }
+      if (!visto.has(id)) { visto.add(id); sai = W.some(e => perto(e[0], e[2])) || tapa(X, Z); }
       const c = G.Realm.camera && G.Realm.camera(); if (!sai && c && c.position.y - q.chao < ALTO) sai = perto(c.position.x, c.position.z);
       if (sai) saiu.add(id); return sai; };
   };

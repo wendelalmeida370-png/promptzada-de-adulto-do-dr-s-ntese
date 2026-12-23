@@ -479,7 +479,6 @@
   // (the prompt's words: E, F and E held, each with what it does — or why not —; how many there are to switch to)
   function renderPrompt(c) {
     const pr = $('.ih-prompt', hud); const I = G.Interact;
-    G.People3D.highlight = best && best.id === 'pessoa' && !hudOff ? best.t.o.id : 0; // (the mark over the one faced is the screen's)
     // (the place one is at, with its bar in sight — the tavern's table, the throne a wave gives its bar —: the bar says its E and its verbs,
     // and the prompt would say them again over it; the E still does the place's E: acoes-ui.js, the wave 4 I, F14 — G.AcoesUI.daBarra)
     const tableBar = !!(best && G.AcoesUI && G.AcoesUI.daBarra && G.AcoesUI.daBarra(best));
@@ -510,8 +509,11 @@
       else { hold.t += rdt; if (hold.t >= IU.HOLD_T) { const h = hold; hold = null; IU.useVerb('segurar', h.b); } }
     }
     placePrompt(rdt);
-    // (the 3D mark round what is shown: firm, crossfaded by Mira3D — only seen; nothing with the screen put away)
-    if (G.Mira3D) G.Mira3D.set(best && !hudOff && !G.Modes.panel() ? { key: aim.key, id: best.id, t: best.t, ok: best.ok } : null);
+    // (the marks of what the hands would take: the gold over the one faced, and the 3D mark round what is shown — firm, crossfaded by Mira3D, only seen.
+    // Nothing with the screen put away, nor to an eye that is not the body's — the palaces' film, the first sight of a place, the map —: the film of Rome
+    // showed one of its people in gold, with an arrow over the head, L-2680)
+    const marca = !hudOff && !G.Modes.olho; G.People3D.highlight = marca && best && best.id === 'pessoa' ? best.t.o.id : 0;
+    if (G.Mira3D) G.Mira3D.set(best && marca && !G.Modes.panel() ? { key: aim.key, id: best.id, t: best.t, ok: best.ok } : null);
   }
   // (the prompt by the target: to its right at the height of its middle, kept on the picture, eased so it never jitters; with the
   // target off the picture or behind the eye, or with nothing in the 3D to point at, at the foot of the screen)

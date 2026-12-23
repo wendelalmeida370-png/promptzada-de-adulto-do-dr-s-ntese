@@ -9,7 +9,7 @@
 //   env: SAVE (um save .json) ou WORLD (um mundo pronto; vitrine), Q (alta), L, A (1280×720), FPS (24), JOGO (a pasta do jogo),
 //        ROTEIRO — «povo[:tipo]=plano[@hora],plano;…» (os planos por nome: rua, alto, porta, lado, teto, trono, volta, conselho, audiencia,
 //        banquete, patio; sem a hora, a mais bonita daquele lugar, a do passeio: G.Passeio.sol, D-1198; sem isto, o de sempre), RITMO (1: a
-//        duração de cada plano multiplicada)
+//        duração de cada plano multiplicada), GENTE (0: ninguém no filme, só o lugar)
 const path = require('path'), fs = require('fs'), cp = require('child_process');
 const [, , CMD, DIR, ...REST] = process.argv; if (!CMD || !DIR || !/^(filma|monta|tempos)$/.test(CMD)) { console.log('uso: node qa/visual/filme.js filma|monta|tempos PASTA … (veja o cabeçalho)'); process.exit(2); }
 const OUT = path.resolve(DIR); fs.mkdirSync(OUT, { recursive: true }); const JOGO = path.resolve(process.env.JOGO || path.join(__dirname, '..', '..'));
@@ -31,7 +31,7 @@ async function filma() {
   await page.goto('file://' + path.join(JOGO, 'index.html')); await page.waitForTimeout(500);
   await page.waitForFunction(() => !(G.Ground3D && G.Ground3D.texReady) || G.Ground3D.texReady(), null, { timeout: 180000, polling: 200 }); await page.waitForFunction(() => !(G.Movel3D && G.Movel3D.wantAll) || G.Movel3D.wantAll(), null, { polling: 200, timeout: 180000 });
   let save = E.SAVE ? fs.readFileSync(E.SAVE, 'utf8') : null; if (!save) { const W = E.WORLD || 'vitrine'; await page.addScriptTag({ path: path.join(JOGO, 'worlds', W + '.js') }); save = await page.evaluate(w => G.Ready.data[w], W); }
-  await page.evaluate(([s, q, nomes]) => {
+  await page.evaluate(([s, q, nomes, gente]) => {
     const F = window.__F = { b: null, surdo: 0 }; if (G.Audio) G.Audio.mute = true; G.Realm.setQuality(q); G.Main.openSave(JSON.parse(s), ''); G.UI.setSpeed(1);
     F.tam = (w, h) => { Object.defineProperty(window, 'innerWidth', { value: w, configurable: true }); Object.defineProperty(window, 'innerHeight', { value: h, configurable: true }); window.dispatchEvent(new Event('resize')); };
     // (the frames that settle a place live everything but the picture for the eye; the hall's own reflection is drawn by the renderer itself)
@@ -47,10 +47,10 @@ async function filma() {
       finally { cala(false); if (LZ) LZ.BUDGET = bu; } return { n, ok: ok > 24, ms: Math.round(window.__real() - t0), falta: quer && !quer() ? ['a chegada'] : F.falta }; };
     F.vai = (p, t) => { const b = F.acha(p, t); if (!b) return null; F.b = b; F.chegou = 0; const k = G.Passeio.sedes().indexOf(b); if (!G.Passeio.vai(k, 'trono', { chega: () => { F.chegou = 1; } })) return null; return b.id; };
     F.hora = h => { G.S.time = (h === null ? G.Passeio.sol(F.b, G.Passeio.doPlano(F.q)) : h) / 24; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); const w = G.S.weather; if (w) { w.rain = 0; w.t = Math.max(w.t || 0, 100); } };
-    F.plano = n => { const L = G.Passeio.planos(F.b); const i = nomes.indexOf(n); const q = i >= 0 ? L[i] : L.find(o => o.sala === n); F.q = q || null; F.sem = q ? G.Passeio.fora(q, true) : null; return q ? q.s : 0; };
+    F.plano = n => { const L = G.Passeio.planos(F.b); const i = nomes.indexOf(n); const q = i >= 0 ? L[i] : L.find(o => o.sala === n); F.q = q || null; F.sem = !gente ? () => true : q ? G.Passeio.fora(q, true) : null; return q ? q.s : 0; };
     F.olho = k => { G.Modes.olho = (rdt, cam) => { G.Cam3D.solta(); G.Passeio.poe(cam, F.q, F.q.s * Math.max(0, Math.min(1, k))); G.People3D.fora = F.sem; return true; }; }; // (the tour's own way of the eye: a straight look, or the curved one over the map)
     F.quadro = (k, ms) => { F.olho(k); window.__passa(ms); G.Main.frameFor(ms); return G.Realm.canvas().toDataURL('image/jpeg', 0.96); };
-  }, [save, Q, NOMES]);
+  }, [save, Q, NOMES, E.GENTE !== '0']);
   let atual = ''; const t0 = Date.now(); const bad = [];
   for (const f of minha) {
     const quem = f.c.povo + ':' + f.c.tipo;

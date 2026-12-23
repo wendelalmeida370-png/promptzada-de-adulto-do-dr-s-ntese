@@ -3396,6 +3396,11 @@ for (const f of files) { if (f === 'possess.js') continue; (src[f] || []).forEac
 { for (const f of files) if (f !== 'passeio.js') (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\b(?:G\.People3D|P3)\.fora\s*=(?!=)/.test(c) && !(f === 'people3d.js' && /P3\.fora = null;/.test(c))) fails.push(`ninguém no caminho do olho do filme: ${f}:${k + 1} diz quem não aparece (é do js/passeio.js, L-2677): ${l.trim().slice(0, 100)}`); });
   if (src['people3d.js'] && !/const av = P3\.avatar, fora = P3\.fora; P3\.fora = null;/.test(src['people3d.js'].join('\n'))) fails.push('ninguém no caminho do olho do filme: o People3D.update não esquece o P3.fora a cada quadro (L-2677)');
   if (src['passeio.js'] && !/poe\(cam, q, fi\.t\); semQuem\(fi, q\);/.test(src['passeio.js'].join('\n'))) fails.push('ninguém no caminho do olho do filme: o quadro do filme não diz quem não aparece nele (L-2677)'); }
+// 744. "a marca das mãos é do olho do corpo" (L-2680): o realce de quem se encara (People3D.highlight) e a marca em volta do alvo (Mira3D.set) só o
+// js/incui.js põe, a cada quadro, e nenhum dos dois com outro olho no lugar do do corpo (Modes.olho: o filme, a primeira vista, o mapa)
+{ for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\b(?:G\.People3D|P3)\.highlight\s*=(?!=)/.test(c) && !(f === 'people3d.js' && /P3\.highlight = 0;/.test(c)) && !(f === 'incui.js' && /highlight = (?:0;|marca && best && best\.id === 'pessoa' \? best\.t\.o\.id : 0;)/.test(c))) fails.push(`a marca das mãos é do olho do corpo: ${f}:${k + 1} (L-2680): ${l.trim().slice(0, 110)}`);
+    if (/\bG\.Mira3D\.set\(/.test(c) && !(f === 'incui.js' && /G\.Mira3D\.set\(best && marca && /.test(c))) fails.push(`a marca das mãos é do olho do corpo: ${f}:${k + 1} (L-2680): ${l.trim().slice(0, 110)}`); });
+  if (src['incui.js'] && !/const marca = !hudOff && !G\.Modes\.olho;/.test(src['incui.js'].join('\n'))) fails.push('a marca das mãos é do olho do corpo: o incui.js não pergunta de quem é o olho (L-2680)'); }
 
 
 // ------------------------------ a vitrine: as salas nobres (js/sala3d.js, D-1200 a D-1204) ------------------------------
