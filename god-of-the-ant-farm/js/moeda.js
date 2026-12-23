@@ -1,0 +1,131 @@
+'use strict';
+// ============================================================
+//  Moeda: the money of a people as it is seen and said — its
+//  name, its figure and how a sum is written —, one door for
+//  every screen (the coins in sight, the bag, the diary, the
+//  tables of the Tabuletas and of the cup). Pure: it reads which
+//  people is asked for and answers; nothing here is of the world.
+//
+//  HOW TO ASK (x is a people's number, a person, a building, or
+//  the name of a civilization):
+//    G.Moeda.de(x)        → { chave, civ, fac, nome, plural, curto, curtos, g, troca, forma, cores }
+//                           (troca: 1 — that people knows no coin: it barters)
+//    G.Moeda.quanto(n, x) → «12,4 dracmas»     G.Moeda.num(n)   → «12,4»
+//    G.Moeda.sinal(n, x)  → «+0,4 dracmas»     G.Moeda.sinal(n) → «−0,1»
+//    G.Moeda.fig(x, px)   → the figure, as HTML of px pixels (an <img> of an SVG: sharp at any size)
+//    G.Moeda.src(x)       → the same, as an address (for CSS, for an <image>)
+//    G.Moeda.imagem(x)    → the same, as an Image for a canvas — null until it is ready
+//
+//  HOW A NEW MONEY COMES (the front of the coins of each people,
+//  a mint, a realm that strikes its own):
+//    G.Moeda.TIPOS[civ] is the money of a civilization: its form
+//    (disco, anel, barra, grao: how it turns), its colours and
+//    desenha(M) → the inside of an SVG of 100 × 100;
+//    G.Moeda.regra(f => null | { chave, ... }) says what a realm's
+//    own money changes over its civilization's — the name, the
+//    colours, the drawing with the face of who governs now —, from
+//    the realm alone (f, a people of the world). The key (chave)
+//    says everything the figure depends on: another ruler, another
+//    key, another figure. The last rule that answers holds.
+// ============================================================
+(function (G) {
+  const Mo = G.Moeda = {};
+
+  // ============================== the drawing ==============================
+  // every figure is lit from the upper left, as the rest of the screens' small things. A motif in relief is one path drawn by
+  // the light over its own height (the filter «rel»): the same path gives the lit edge, the shade and the body
+  const rel = (id, h, z, luz) => `<filter id="${id}" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="${h}" result="a"/><feDiffuseLighting in="a" surfaceScale="${z}" diffuseConstant="1.25" lighting-color="#fff" result="d"><feDistantLight azimuth="228" elevation="50"/></feDiffuseLighting><feSpecularLighting in="a" surfaceScale="${z}" specularConstant="${luz || 0.8}" specularExponent="18" lighting-color="#fff" result="s"><feDistantLight azimuth="228" elevation="52"/></feSpecularLighting><feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="c"/><feComposite in="c" in2="s" operator="arithmetic" k1="0" k2="1" k3="0.9" k4="0" result="e"/><feComposite in="e" in2="SourceAlpha" operator="in"/></filter>`;
+  // (the shadow a coin throws where it lies)
+  const chao = '<filter id="ch" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>';
+  const grad = (id, a, b, c, d) => `<radialGradient id="${id}" cx="34%" cy="28%" r="82%"><stop offset="0" stop-color="${a}"/><stop offset=".38" stop-color="${b}"/><stop offset=".78" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient>`;
+  // (a struck coin: the edge's thickness under it, the flan — never a perfect round: a hand's work —, the field a little sunk)
+  function flan(c, d, o) {
+    o = o || {};
+    return `<defs>${rel('r', o.h || 1.1, o.z || 5, o.luz)}${chao}${grad('f', c[0], c[1], c[2], c[3])}<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[4]}"/></linearGradient></defs>`
+      + `<path d="${d}" transform="translate(2.6 5)" fill="#000" opacity=".42" filter="url(#ch)"/><path d="${d}" transform="translate(.9 3)" fill="${c[4]}"/><path d="${d}" fill="url(#b)"/><path d="${d}" transform="translate(50 50) scale(.93) translate(-50 -50)" fill="url(#f)"/>`;
+  }
+  const RODA = 'M50 6C64 5 77 10 85 20C94 30 96 42 94 54C92 68 85 80 74 87C62 94 46 96 33 91C20 86 10 75 7 62C4 47 7 31 17 20C26 11 37 6 50 6Z';
+  // (the beads round the field)
+  const contas = (n, r, q, x, y) => { let s = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; s += `<circle cx="${(x + Math.cos(a) * r).toFixed(1)}" cy="${(y + Math.sin(a) * r).toFixed(1)}" r="${q}"/>`; } return s; };
+  // (a laurel: two branches from the foot, their leaves in pairs)
+  function louro(r, n, L, W) {
+    let s = '';
+    for (const lado of [-1, 1]) for (let i = 0; i < n; i++) {
+      const a = Math.PI / 2 + lado * (0.2 + i / (n - 1) * 2.42); const x = 50 + Math.cos(a) * r, y = 50 + Math.sin(a) * r; const t = a * 180 / Math.PI + lado * 90;
+      for (const q of [-1, 1]) s += `<path d="M0 0C${L * 0.3} ${-W} ${L * 0.8} ${-W} ${L} 0C${L * 0.8} ${W} ${L * 0.3} ${W} 0 0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(t + q * 27).toFixed(1)})"/>`;
+    }
+    return s;
+  }
+
+  // ============================== the money of each civilization ==============================
+  // nome, plural: as it is said in full; curto, curtos: where there is no room. g: «um dracma», «uma peça». forma: how it turns
+  // when the coins change (a round one spins, a bean and a bar tumble). cores: the metal from the light to the shade (also the
+  // edge the tables draw under a coin lying down)
+  const T = Mo.TIPOS = {
+    // (the drachma: thick silver, the little owl standing with the olive sprig and the moon, in the punch's sunk square)
+    grego: { curto: 'dracma', curtos: 'dracmas', g: 'm', forma: 'disco', cores: ['#ffffff', '#dfe3e6', '#a9b0b6', '#737b84', '#474e57'],
+      desenha: M => flan(M.cores, 'M49 5C65 3 80 11 88 23C96 35 97 50 92 64C86 80 72 93 55 95C40 97 24 91 14 78C5 66 3 49 8 35C14 19 31 7 49 5Z', { z: 4.5, h: 1.4, luz: 0.5 })
+        + `<path d="M19 18L82 15L85 81L17 84Z" fill="${M.cores[4]}" opacity=".55"/><path d="M22 21L81 18L83 80L20 82.500Z" fill="${M.cores[2]}"/><path d="M22 21L81 18L83 80L20 82.500Z" fill="url(#f)" opacity=".45"/>`
+        + `<g fill="${M.cores[1]}" filter="url(#r)"><path d="M55 22C67 22 73 30 72 39C78 48 78 62 69 72L74 79L60 77C49 77 41 70 39 59C37 50 38 45 40 39C38 29 45 22 55 22Z"/><path d="M47 76L45 84M58 77L58 84" stroke="${M.cores[1]}" stroke-width="4.500" stroke-linecap="round"/><path d="M29 27C24 33 25 41 31 45C28 39 28 33 33 28Z"/><path d="M27 72C27 62 29 56 34 50" stroke="${M.cores[1]}" stroke-width="2.200" fill="none"/><ellipse cx="26.500" cy="58" rx="3" ry="6" transform="rotate(-24 26.500 58)"/><ellipse cx="34" cy="62" rx="3" ry="6" transform="rotate(28 34 62)"/></g>`
+        + `<g fill="${M.cores[4]}"><circle cx="49" cy="35" r="6.600"/><circle cx="63.500" cy="35" r="6.600"/></g><g fill="none" stroke="${M.cores[0]}" stroke-width="1.700"><circle cx="49" cy="35" r="6.600"/><circle cx="63.500" cy="35" r="6.600"/></g><g fill="${M.cores[0]}"><circle cx="47.300" cy="33.300" r="2"/><circle cx="61.800" cy="33.300" r="2"/></g><path d="M56.300 37L59.400 45L56.300 49L53.200 45Z" fill="${M.cores[0]}" stroke="${M.cores[4]}" stroke-width=".8"/>`
+        + `<g fill="none" stroke="${M.cores[3]}" stroke-width="1.700" stroke-linecap="round"><path d="M45 54q2.500 3 5 0M53 54q2.500 3 5 0M61 54q2.500 3 5 0M48 61q2.500 3 5 0M56 61q2.500 3 5 0M52 68q2.500 3 5 0"/><path d="M69 47C70 57 68 66 63 73" stroke-width="1.300"/></g>` },
+    // (the denarius: thinner, the beaded edge, the eagle within the laurel)
+    romano: { curto: 'denário', curtos: 'denários', g: 'm', forma: 'disco', cores: ['#ffffff', '#e6e4dd', '#b4b0a5', '#7f7a6e', '#504b42'],
+      desenha: M => flan(['#fbfaf6', '#d3d0c6', '#9c978a', '#6b665a', M.cores[4]], RODA, { h: 1, z: 4, luz: 0.6 })
+        + `<g fill="${M.cores[1]}" filter="url(#r)">${louro(37.500, 9, 12.500, 3.500)}`
+        + '<g transform="translate(50 50) scale(1.22) translate(-50 -50.500)"><path d="M50 31C53.500 29 57.500 30.500 58.500 33.500L63 36L58 37.500C58 40.500 57 42 56 43.500C62.500 42 69 35 71 28C75 41 69 53.500 58.500 58L61 69L50 65L39 69L41.500 58C31 53.500 25 41 29 28C31 35 37.500 42 44 43.500C45.500 37 46.500 33 50 31Z"/></g></g>'
+        + `<g fill="none" stroke="${M.cores[4]}" stroke-width="1.500" stroke-linecap="round" opacity=".7" transform="translate(50 50) scale(1.22) translate(-50 -50.500)"><path d="M32 37C36 45 40 49 45 50M35.500 47C38.500 51.500 41.500 53.500 45 54.500M68 37C64 45 60 49 55 50M64.500 47C61.500 51.500 58.500 53.500 55 54.500M50 48V61M46 50V59M54 50V59"/></g><circle cx="54.500" cy="29" r="1.300" fill="${M.cores[4]}"/>` },
+    // (the copper of Egypt goes by weight — the deben —: a ring beaten round and left open, its two ends flattened)
+    egipcio: { curto: 'deben', curtos: 'debens', g: 'm', forma: 'anel', cores: ['#ffe2c0', '#eb9a62', '#b85f31', '#7c371b', '#47190b'],
+      desenha: M => { const A = 'M61 15C80 19 92 34 91 52C90 74 73 91 51 91C28 91 10 74 9 52C8 34 19 19 37 15L43 34C33 37 28 44 28.500 53C29 64 39 72.500 51 72.500C62.500 72.500 71.500 64 71.500 53C71.500 44 66 37 57 34Z';
+        return `<defs>${rel('r', 4.2, 9, 0.7)}${chao}${grad('f', M.cores[0], M.cores[1], M.cores[2], M.cores[3])}</defs><path d="${A}" transform="translate(3 5.500)" fill="#000" opacity=".45" filter="url(#ch)"/><path d="${A}" transform="translate(.8 2.800)" fill="${M.cores[4]}"/><path d="${A}" fill="url(#f)" filter="url(#r)"/>`
+          + `<g fill="none" stroke="${M.cores[4]}" stroke-width="1.500" stroke-linecap="round" opacity=".6"><path d="M15 45L25 47M14 58L25 57M19 72L29 65M31 83L37 73M49 88V77M67 83L62 73M80 72L72 65M86 58L76 57M85 45L75 47"/></g><g fill="none" stroke="${M.cores[0]}" stroke-width="1.300" stroke-linecap="round" opacity=".75"><path d="M15 47.200L25 49.200M14 60L25 59M20 73.500L30 66.700M32.300 84L38.300 74M50.700 88V77M68.300 82.300L63.300 72.300"/></g>`
+          + `<path d="M17.500 45C19 36 24 29 31 25" stroke="${M.cores[0]}" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/><path d="M61 15L57 34L62.500 36L66.500 17Z" fill="${M.cores[0]}" opacity=".55"/><path d="M37 15L43 34L38.500 36L32 17.500Z" fill="${M.cores[4]}" opacity=".35"/>`; } },
+    // (hacked silver: a bar with the nicks of those who tried the metal, and a piece cut of a coin come from far away)
+    nordico: { curto: 'peça', curtos: 'peças', g: 'f', forma: 'barra', cores: ['#ffffff', '#dbe4ec', '#9caab7', '#647382', '#3a4754'],
+      desenha: M => { const C = 'M33 30C35 15 49 4 65 5C83 6 96 20 95 38C95 52 88 62 77 68Z', B = 'M5 70L58 40L71 48L74 61L21 93L7 84Z';
+        return `<defs>${rel('r', 1.3, 6)}${chao}${grad('f', M.cores[0], M.cores[1], M.cores[2], M.cores[3])}<linearGradient id="b" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${M.cores[0]}"/><stop offset=".5" stop-color="${M.cores[1]}"/><stop offset="1" stop-color="${M.cores[2]}"/></linearGradient></defs>`
+          + `<g fill="#000" opacity=".42" filter="url(#ch)" transform="translate(3 5.500)"><path d="${C}"/><path d="${B}"/></g><path d="${C}" transform="translate(.8 2.600)" fill="${M.cores[4]}"/><path d="${C}" fill="url(#f)"/><g fill="${M.cores[1]}" filter="url(#r)">${contas(30, 27, 1.700, 65, 35)}<path d="M61.500 17H68.500L67 31L80 28V41L67 38L69 50L61 44L62.500 38L49 34L50 28L63 31Z"/></g>`
+          + `<path d="${B}" transform="translate(.8 3.400)" fill="${M.cores[4]}"/><path d="M58 40L71 48L18 79L5 70Z" fill="url(#b)"/><path d="M71 48L74 61L21 93L18 79Z" fill="${M.cores[2]}"/><path d="M5 70L18 79L21 93L7 84Z" fill="${M.cores[3]}"/>`
+          + `<path d="M5 70L58 40L71 48" fill="none" stroke="${M.cores[0]}" stroke-width="1.600" stroke-linejoin="round"/><path d="M18 79L71 48M18 79L21 93" fill="none" stroke="${M.cores[0]}" stroke-width="1.300" opacity=".85"/>`
+          + `<g stroke="${M.cores[4]}" stroke-width="2.800" stroke-linecap="round"><path d="M20 63L32 70.500M29.500 57.500L41.500 65M46 48L58 55.500"/></g><g stroke="${M.cores[0]}" stroke-width="1.100" stroke-linecap="round" opacity=".9"><path d="M22.300 62L34.300 69.500M31.800 56.500L43.800 64M48.300 47L60.300 54.500"/></g>`; } },
+    // (the cacao bean, counted one by one)
+    asteca: { curto: 'grão', curtos: 'grãos', g: 'm', forma: 'grao', cores: ['#f0bb8c', '#b8713f', '#7d4220', '#4d2410', '#261006'],
+      desenha: M => { const B = 'M71 9C86 15 92 33 86 52C79 74 60 91 40 91C22 91 11 78 13 60C15 40 29 21 47 12C55 8 63 6 71 9Z';
+        return `<defs>${rel('r', 5, 17, 0.55)}${chao}${grad('f', M.cores[0], M.cores[1], M.cores[2], M.cores[3])}</defs><path d="${B}" transform="translate(3.500 5.500)" fill="#000" opacity=".45" filter="url(#ch)"/><path d="${B}" transform="translate(.6 2)" fill="${M.cores[4]}"/><path d="${B}" fill="url(#f)" filter="url(#r)"/>`
+          + `<g fill="none" stroke-linecap="round"><g stroke="${M.cores[4]}" stroke-width="2.400" opacity=".62"><path d="M74 13C76 34 58 66 27 83"/><path d="M63 12C58 34 41 57 17 68"/><path d="M84 27C82 48 66 73 44 87"/></g><g stroke="${M.cores[0]}" stroke-width="1.500" opacity=".5"><path d="M71 14C73 34 55 64 25 80"/><path d="M60 13C55 34 39 55 17 65"/><path d="M81 27C79 47 63 71 42 85"/></g></g>`
+          + `<ellipse cx="39" cy="33" rx="13" ry="5" transform="rotate(-47 39 33)" fill="#fff" opacity=".42"/><path d="M71 9C75 8 78 10 79 14C76 16 72 15 71 9Z" fill="${M.cores[0]}" opacity=".8"/>`; } },
+    // (the first cities: bronze, the house of the many turns)
+    classico: { curto: 'moeda', curtos: 'moedas', g: 'f', forma: 'disco', cores: ['#fff3c8', '#eec568', '#bd8630', '#82561a', '#4a2e0b'],
+      desenha: M => flan(M.cores, RODA, { h: 0.9, z: 5 })
+        + `<g fill="${M.cores[1]}" filter="url(#r)">${contas(28, 39, 2, 50, 49.500)}</g><g fill="none" stroke="${M.cores[1]}" stroke-width="5.200" stroke-linejoin="round" stroke-linecap="round" filter="url(#r)"><path d="M50 51H59V41H41V60H69V31H31V69.500H70"/></g>` },
+  };
+
+  // ------------------------------ whose money ------------------------------
+  const regras = Mo.regras = []; Mo.regra = f => { regras.push(f); return Mo; };
+  const facOf = x => { if (typeof x === 'number') return G.Fac && G.Fac.get(x); if (!x || typeof x !== 'object') return null; if (x.civ && x.stock) return x; if (x.type && x.set !== undefined && x.w !== undefined) return G.Fac.get(G.Village.facOfSet(x.set)); return G.Fac && G.Fac.get(G.Fac.idOfV(x)); };
+  const NOMES = civ => (G.Falas && G.Falas.MONEY && G.Falas.MONEY[civ]) || null; // (the name in full is the people's speech: act-falas.js)
+  Mo.de = function (x) {
+    const f = facOf(x); const civ = typeof x === 'string' ? x : f ? f.civ : 'classico'; const c = T[civ] ? civ : 'classico'; const t = T[c], nm = NOMES(c) || [t.curto, t.curtos];
+    const M = { chave: c, civ: c, fac: f ? f.id : 0, nome: nm[0], plural: nm[1], curto: t.curto, curtos: t.curtos, g: t.g, forma: t.forma, cores: t.cores, desenha: t.desenha, troca: f && G.Eco && G.Eco.coinage && !G.Eco.coinage(f.id) ? 1 : 0 };
+    if (f) for (const r of regras) { const o = r(f, M); if (o) Object.assign(M, o); }
+    return M;
+  };
+
+  // ------------------------------ a sum, written ------------------------------
+  // (the comma, at most two places and no empty ones; the thousands apart; the minus as long as the plus)
+  Mo.num = function (n) { const a = Math.round(Math.abs(+n || 0) * 100) / 100; const p = String(a).split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + (p[1] ? ',' + p[1] : ''); };
+  const um = n => Math.abs(Math.round(Math.abs(n) * 100) / 100 - 1) < 0.005;
+  Mo.nome = (n, x) => { const M = Mo.de(x); return um(n) ? M.nome : M.plural; };
+  Mo.curto = (n, x) => { const M = Mo.de(x); return um(n) ? M.curto : M.curtos; };
+  Mo.quanto = (n, x) => Mo.num(n) + ' ' + Mo.nome(n, x);
+  Mo.sinal = (n, x) => (n < 0 ? '\u2212' : '+') + Mo.num(n) + (x === undefined ? '' : ' ' + Mo.nome(n, x));
+
+  // ------------------------------ the figure ------------------------------
+  // (made once for each key; an <img> of its own document: the colours and the lights of one never touch another's)
+  const SRC = new Map(), IMG = new Map();
+  Mo.svg = function (x) { const M = Mo.de(x); return `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">${M.desenha(M)}</svg>`; };
+  Mo.src = function (x) { const k = Mo.de(x).chave; let s = SRC.get(k); if (!s) { s = 'data:image/svg+xml,' + encodeURIComponent(Mo.svg(x)).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'); if (SRC.size > 40) SRC.clear(); SRC.set(k, s); } return s; };
+  Mo.fig = function (x, px, cls) { const M = Mo.de(x); return `<img class="mo-fig${cls ? ' ' + cls : ''}" data-forma="${M.forma}" src="${Mo.src(x)}" width="${px}" height="${px}" alt="" draggable="false" decoding="sync">`; };
+  Mo.imagem = function (x) { const s = Mo.src(x); let i = IMG.get(s); if (!i) { i = new Image(); i.src = s; if (IMG.size > 40) IMG.clear(); IMG.set(s, i); } return i.complete === true && i.naturalWidth > 0 ? i : null; };
+})(window.G);
