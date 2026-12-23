@@ -15,7 +15,7 @@
   const E = T.Efeitos = {};
   const V3 = THREE.Vector3, Cor = THREE.Color;
   E.chao = 0; E.contaErros = 0; E.lento = 1;
-  const PASTA = E.PASTA = 'arte/efeitos/';
+  const PASTA = E.PASTA = (T.RAIZ || '') + 'arte/efeitos/';
   const lisa = E.lisa = (a, b, x) => { const t = T.prende((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const mix = T.entre, TAU = Math.PI * 2;
 
@@ -609,7 +609,7 @@ void main() {
 }
 ` });
       this.malha = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); this.malha.frustumCulled = false; this.malha.renderOrder = 1060; this.malha.visible = false; this.malha.name = 'onda';
-      this.malha.onBeforeRender = R => { if (R.getRenderTarget()) return; R.getDrawingBufferSize(U.uRes.value); const z = U.uRes.value; if (!this.tex || this.tex.image.width !== z.x || this.tex.image.height !== z.y) { if (this.tex) this.tex.dispose(); this.tex = new THREE.FramebufferTexture(z.x, z.y); this.mat.uniforms.uTela.value = this.tex; } R.copyFramebufferToTexture(this.tex); }; g.add(this.malha);
+      this.malha.onBeforeRender = R => { if (R.getRenderTarget()) { this.mat.uniforms.uF.value.fill(0); return; } R.getDrawingBufferSize(U.uRes.value); const z = U.uRes.value; if (!this.tex || this.tex.image.width !== z.x || this.tex.image.height !== z.y) { if (this.tex) this.tex.dispose(); this.tex = new THREE.FramebufferTexture(z.x, z.y); this.mat.uniforms.uTela.value = this.tex; } R.copyFramebufferToTexture(this.tex); }; g.add(this.malha);
     },
     solta() { if (this.tex) { this.tex.dispose(); this.tex = null; } if (this.malha) { this.malha.geometry.dispose(); this.malha = null; } this.v.length = 0; },
     quadro(dt) {
@@ -617,7 +617,10 @@ void main() {
       for (let i = 0; i < 3; i++) { const o = this.v[i]; if (!o) { u.uF.value[i] = 0; continue; } const k = o.i / o.dura; pa.copy(o.p).project(lig.camera); u.uO.value[i].set(pa.x * .5 + .5, pa.y * .5 + .5, o.raio * (1 - (1 - k) * (1 - k)), o.larg * (.5 + k)); u.uF.value[i] = o.f * (1 - k) * (1 - k); }
     },
   };
-  E.onda = (p, o) => { if (loteOnda.v.length < 3) loteOnda.v.push(Object.assign({ p: p.clone(), i: 0, dura: .55, raio: .5, larg: .07, f: .03 }, o)); };
+  E.onda = (p, o) => {
+    if (T.Cena && T.Cena.onda && !E.calmo) { T.tenta('onda', () => T.Cena.onda(p, o)); return; }                    // (a cena que pinta em duas vezes torce no acabamento dela)
+    if (loteOnda.v.length < 3) loteOnda.v.push(Object.assign({ p: p.clone(), i: 0, dura: .55, raio: .5, larg: .07, f: .03 }, o));
+  };
   const LOTES = [lMarcas, loteFitas, lCartoes, loteGraos, loteOnda];
   // a cena que pinta numa imagem de luz (para o brilho e o acabamento) recebe luz linear; a que pinta direto na tela, a cor já pronta
   E.vePano = R => { U.uLin.value = R.getRenderTarget() ? 1 : 0; };
