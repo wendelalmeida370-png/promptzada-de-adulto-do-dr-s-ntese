@@ -2,7 +2,7 @@
 # marble between its griffins under the gilded eagle, the footstool, the apse of the golden shell. The workshop: arte/nobre/LEIA.md.
 #   NOBRE_RASCUNHO=/tmp/x VENV/bin/python arte/nobre/povos/romano.py coluna [abside trono] [ver] [tinta]
 #   … romano.py pacote | mais          writes js/nobre-romano.js from what the draft folder has; only its list of the other files
-import math, os, sys, time
+import math, os, pickle, sys, time
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(AQUI), AQUI]
 import forma as f, tinta as t
@@ -209,7 +209,7 @@ def escamas(m, C, n, voltas, alto, onde, sent=1):
 
 def grifo_romano(h=.0026):
     """The griffin that is an arm and a leg of the throne, facing +Z, its middle at x = 0: one great lion's foot, the breast rising out of a cup of acanthus,
-    a neck of feathers, the eagle's head with its hooked beak and a horse's ears, a crest of locks. The floor at y 0, its brow at .93."""
+    a neck of feathers, the eagle's head with its hooked beak, its ears laid back, a crest of locks. The floor at y 0, its brow at .93."""
     L = [(0, .430, .250), (0, .540, .268), (0, .640, .262), (0, .730, .276), (0, .800, .312), (0, .850, .336)]; P = [TB(L, [.066, .094, .087, .070, .057, .050], n=60), E((0, .560, .230), (.084, .130, .120), .05), E((0, .470, .160), (.070, .110, .130), .06)]
     P += garra(1.0, .285) + [TB([(0, .07, .298), (0, .15, .290), (0, .27, .312), (0, .36, .300), (0, .45, .270)], [.050, .043, .058, .070, .070], .025, n=110), TB([(0, .12, .262), (0, .19, .245), (0, .27, .262)], [.012, .017, .010], .02)]
     for s_ in (1, -1): P += [TB([(.034 * s_, .36, .320), (.036 * s_, .25, .342), (.026 * s_, .15, .318)], [.016, .017, .008], .018), E((.048 * s_, .600, .270), (.042, .090, .070), .04)]
@@ -217,8 +217,8 @@ def grifo_romano(h=.0026):
     H = [E((0, .868, .352), (.050, .048, .062), .02), E((0, .884, .372), (.043, .030, .050), .02), TB([(0, .878, .392), (0, .874, .436), (0, .846, .470), (0, .812, .474)], [.034, .0275, .0165, .0028], .012, n=30), TB([(0, .838, .378), (0, .824, .420), (0, .818, .444)], [.024, .0155, .005], .008)]
     for s_ in (1, -1):
         H += [TB([(.020 * s_, .900, .418), (.044 * s_, .898, .386), (.050 * s_, .880, .344)], [.0075, .0125, .008], .007), tira(f.Ellipsoid(v3(.050 * s_, .874, .386), (.012, .0135, .019)), .004), u(f.Sphere(v3(.0375 * s_, .873, .386), .0150), .001), TB([(.0475 * s_, .8595, .404), (.0520 * s_, .8585, .386), (.0490 * s_, .8620, .368)], [.003, .005, .003], .003), TB([(.030 * s_, .846, .408), (.044 * s_, .838, .384), (.046 * s_, .836, .356)], [.006, .010, .012], .010)]
-        H += [TB([(.034 * s_, .900, .336), (.050 * s_, .948, .306), (.044 * s_, 1.000, .284)], [.0165, .0190, .0022], .008), tira(f.Tubo([(.042 * s_, .915, .345), (.058 * s_, .950, .322), (.048 * s_, .984, .299)], [.006, .0095, .002]), .003), tira(f.Tubo([(.024 * s_, .848, .400), (.022 * s_, .842, .432), (.010 * s_, .834, .462)], [.0030, .0042, .0020]), .003), tira(f.Sphere(v3(.0225 * s_, .866, .440), .0045), .003)]
-    m = f.barro(P + H, h, it=2); V = m.V; m = m.desloca(escamas(m, L, 15, 14, .0095, lambda V: passo(.455, .50, V[:, 1]) * passo(.835, .800, V[:, 1] + (V[:, 2] - .33) * .35) * passo(.10, .16, V[:, 2]), -1)); V = m.V; bico = passo(.400, .408, V[:, 2] - .10 * (V[:, 1] - .85)) * passo(.80, .805, V[:, 1]); q = np.linalg.norm(np.abs(V) - [.0375, .873, .386], axis=1); olho = passo(.0166, .0158, q); un = 0 * V[:, 0]
+        H += [TB([(.034 * s_, .894, .332), (.050 * s_, .922, .296), (.051 * s_, .938, .246)], [.0150, .0165, .0020], .008), tira(f.Tubo([(.045 * s_, .908, .338), (.061 * s_, .927, .304), (.055 * s_, .936, .266)], [.005, .0085, .002]), .003), tira(f.Tubo([(.024 * s_, .848, .400), (.022 * s_, .842, .432), (.010 * s_, .834, .462)], [.0030, .0042, .0020]), .003), tira(f.Sphere(v3(.0225 * s_, .866, .440), .0045), .003)]
+    m = f.barro(P + H, h, it=2); V = m.V; m = m.desloca(escamas(m, L, 21, 17, .0062, lambda V: passo(.455, .50, V[:, 1]) * passo(.835, .800, V[:, 1] + (V[:, 2] - .33) * .35) * passo(.10, .16, V[:, 2]), -1)); V = m.V; bico = passo(.400, .408, V[:, 2] - .10 * (V[:, 1] - .85)) * passo(.80, .805, V[:, 1]); q = np.linalg.norm(np.abs(V) - [.0375, .873, .386], axis=1); olho = passo(.0166, .0158, q); un = 0 * V[:, 0]
     for k in (-1.5, -.5, .5, 1.5): z = .285 + .104 + (.018 if abs(k) < 1 else 0); un = np.maximum(un, passo(.0195, .0165, np.linalg.norm((V - [k * .0300, .014, z + .046]) * [1.3, 1, 1], axis=1)))
     m.marca(ouro=np.maximum(bico, un), olho=olho); out = [m]
     # the crest: locks that stand along the nape and curl back; the ruff where the feathers end behind the cheek
@@ -334,11 +334,11 @@ def _trono(tam):
     vv = [mat(t=(0, 0, zc)), mat(rot_y(math.pi), (0, 0, zc))]; hi, lo = quadro(frd, 700, True), quadro(fr[[0, 1, 3, 5, 7, 9, 11, 13]], 29); sg = 1 if (hi.normais()[:, 2] > 0).mean() > .5 else -1
     if sg < 0: hi.F, lo.F = hi.F[:, ::-1], lo.F[:, ::-1]
     add('moldura', hi, f.fecha_normais(lo, 42), vv, gaiola=.012)
-    # its field: porphyry in the lunette, strigils below, a band of gold leaves between
+    # its field: porphyry in the lunette, the vine of the seat's front below, over the cushion, a band of gold leaves between
     Rf, yb = Ra - .106, .955
     def campo(X, Y):
         d = np.zeros_like(X); po = (Y > yb + .028) * 1.0; ou = np.zeros_like(X); k = np.abs(Y - yb) < .028; H = le_img(FO, X, np.clip((Y - yb + .020) / .040, 0, 1), .040, 1.0) * (np.abs(Y - yb) < .020); d = np.where(k, .006 + H * .007, d); ou = np.where(k, np.maximum(passo(.10, .22, H), (np.abs(Y - yb) > .0205) * 1.0), 0); po = np.where(k & (ou < .5), 1.0, po)
-        s_ = np.sign(X) + (X == 0); t_ = np.clip((Y - .46) / (yb - .028 - .46), 0, 1); xs = np.abs(X) + .040 * np.sin((t_ - .5) * math.pi * 1.0) * 1.0 + .022 * np.sin(t_ * TAU); q = (xs / .046) % 1; b_ = Y < yb - .028; fun = -.013 * np.sqrt(np.clip(1 - ((q - .5) / .42) ** 2, 0, 1)) * passo(0, .03, yb - .028 - Y) * passo(.10, .13, Y); d = np.where(b_, fun, d); return d, dict(porf=po, ouro=ou)
+        b_ = Y < yb - .028; r = le_img(HR.astype(np.float32), X / .95 + .40, (Y - .787) / .95 + .125, .80, .25, False) * (np.abs(X) < .37) * (np.abs(Y - .787) < .117); d = np.where(b_, r * 1.1 - .004, d); po = np.where(b_, 1.0, po); ou = np.where(b_, passo(.0012, .0024, r), ou); return d, dict(porf=po, ouro=ou)
     nx, ny = 700, 1500; x = np.linspace(-1, 1, nx); yy = np.linspace(.05, ya + Rf, ny); XX, YY = np.meshgrid(x, yy, indexing='ij'); la = np.where(yy > ya, np.sqrt(np.clip(Rf ** 2 - (np.maximum(yy, ya) - ya) ** 2, 1e-6, None)), Rf); XX = XX * la[None]; d, A_ = campo(XX, YY); hi = f.grade(np.stack([XX, YY, d + .026], -1), A={k: v.ravel() for k, v in A_.items()})
     bo = np.concatenate([[(Rf, .05), (Rf, 1.0)], np.stack([Rf * np.cos(np.linspace(0, math.pi, 29)), ya + Rf * np.sin(np.linspace(0, math.pi, 29))], 1), [(-Rf, 1.0), (-Rf, .05)]]); V = np.concatenate([bo, [[0, 1.2]]]); n = len(bo); F = np.stack([np.arange(n), (np.arange(n) + 1) % n, np.full(n, n)], 1); lo = f.Malha(np.concatenate([V, np.full((n + 1, 1), .026)], 1), F, uv=V); add('campo', hi, f.fecha_normais(lo, 40), vv, gaiola=.018)
     add('coroa', _coroa().t(0, ya - .005, .028), _coroa_leve().t(0, ya - .005, .028), vv, id=5, gaiola=.024)
@@ -375,7 +375,7 @@ def porfiro(T, s=0):
 
 @feito
 def trono(tam=2048):
-    p, m, dens = assado('trono', lambda: _trono(tam)); T = t.Tela(m, dens); P = T.P; ou, po = T['ouro'], T['porf']; pn = T.id(7); T.poe(t.marmore(T, K['marmore'], '#978d86', .42, .42, .46, .4)); T.poe(porfiro(T), T.sob(po, ou)); X_, Z_ = (P[..., 0] / .062) % 2 - 1, (P[..., 2] / .062 + np.floor(P[..., 0] / .124) % 2) % 2 - 1; rs = np.hypot(X_, Z_); flor = passo(.06, -.06, rs - .62 * (.62 + .38 * np.abs(np.cos(np.arctan2(X_, Z_) * 3)))) + passo(.07, .02, np.abs(rs - .84)); T.poe(t.pano(T, K['purpura'], sombra=.5), pn); T.cor = T.cor * (1 + (pn * np.clip(flor, 0, 1) * .55)[..., None]).astype(np.float32); T.suja('#33231c', .85, .12, np.where(ou > .5, .25, 1)); T.gasta(.5, 1.08); mb = T.id(4); T.poe(t.ouro(T, rug=.30, falha=.03), np.maximum(ou, np.maximum(mb, T.id(5) * (1 - po)))); T.poe((t.lin('#1c0f0a') * np.ones_like(P), .16, 0.0, 0.0), T['olho'] * T.id(2)); tex = T.fim(ao=.92)
+    p, m, dens = assado('trono', lambda: _trono(tam)); T = t.Tela(m, dens); P = T.P; ou, po = T['ouro'], T['porf']; pn = T.id(7); T.poe(t.marmore(T, K['marmore'], '#978d86', .42, .42, .46, .4)); T.poe(porfiro(T), T.sob(po, ou)); X_, Z_ = (P[..., 0] / .062) % 2 - 1, (P[..., 2] / .062 + np.floor(P[..., 0] / .124) % 2) % 2 - 1; rs = np.hypot(X_, Z_); flor = passo(.06, -.06, rs - .62 * (.62 + .38 * np.abs(np.cos(np.arctan2(X_, Z_) * 3)))) + passo(.07, .02, np.abs(rs - .84)); T.poe(t.pano(T, K['purpura'], sombra=.5), pn); T.cor = T.cor * (1 + (pn * np.clip(flor, 0, 1) * .55)[..., None]).astype(np.float32); T.suja('#33231c', .85, .12, np.where(ou > .5, .25, 1)); T.gasta(.5, 1.08); mb = T.id(4); T.poe(t.ouro(T, rug=.30, falha=.03), np.maximum(ou, np.maximum(mb, T.id(5) * (1 - po)))); T.cor = T.cor * (1 - .45 * (T['olho'] * T.id(2) * passo(.2, .8, T.fundo))[..., None]); tex = T.fim(ao=.92)
     guarda('trono', dict(trono=dict(t=tex)), {'trono': dict(lods=f.lods([q for q in p if q.modelo == 'trono']), anc=dict(assento=(0, .56, .02))), 'escabelo': dict(lods=f.lods([q for q in p if q.modelo == 'escabelo']))})
 
 
@@ -384,28 +384,41 @@ def trono(tam=2048):
 RC, YC, RA = 1.88, 3.55, 2.26; WA, HA = 5.0, 6.1  # (the shell's radius, the height its arch springs from, the arch's outer radius; the whole)
 
 
-def vitoria(px=760):
-    """The spandrel on the right, a relief: a winged Victory in a long gown flies up along the arch and holds out a wreath toward its crown.
-    → heights in metres and masks, over x 0..2.5, y YC..5.80."""
-    import figura as fg, gente as ge, relevo as rl
-    w, h = 2.50, 2.25; F = rl.Folha(w, h, px, 1, False, False, seed=3); F.z[:] = 0; C = fg.Cena(F); q = rl.figuras([dict(id='v', gente='idle', fem=True, chao=0, t=.3, pose=dict(hipL=.42, knL=.42, hipR=.10, knR=.62, lean=.10, shRp=-2.15, elR=.45, shLp=-1.35, elL=.55, neck=-.10))], os.path.join(A.rasc, 'g-vitoria'))['v']; M = {}
-    e = .80; g = -.76; cx, cy = 2.03, 1.51  # (her hips, her lean: she flies to the left, toward the crown)
-    V, J = ge.vulto(q, F.px * e, [('peplo', dict(seed=4, n=11, manga=.24)), ('capa', dict(vento=.9, comp=.40, largo=.26, seed=8, sobe=.10))], (0, 0), g, 1., 'tres', True); X, Y = np.meshgrid((np.arange(F.nx) + .5) / F.px, (F.ny - np.arange(F.ny) - .5) / F.py)
-    # the wings behind her: long quills, two rows of coverts over them
-    om = np.array([cx + J['ombroE'][0] * e, cy + J['ombroE'][1] * e]); asa_ = np.zeros_like(F.z)
-    for wg, (a0, da, esc, zb) in enumerate(((.40, 1.00, .66, .000), (.90, 1.25, .84, .010))):
-        o0 = om + [.03 * wg, .02]; br = lambda t_: o0 + esc * np.array([math.sin(a0 + .15) * .34 * t_, math.cos(a0 + .15) * .34 * t_])
-        for fila, (n, l0, l1, la, zf) in enumerate(((13, .34, .78, .078, .010), (12, .20, .42, .068, .017), (10, .11, .20, .060, .024))):
-            for i in range(n): t_ = i / (n - 1); o = br(1 - .9 * t_); d, tt, b = f._petala(X, Y, o[0], o[1], a0 + da * t_, esc * (l1 + (l0 - l1) * t_ ** 1.2), la, .72); k = zb + zf + .0016 * (i % 2) + .008 * tt + f.domo(d, .010) * .007 - .0035 * np.exp(-(b / .0035) ** 2) - .0012 * np.abs(np.sin((tt * 26 - np.abs(b) * 60))) * (tt > .1); asa_ = np.where(d > 0, np.maximum(k, np.where(asa_ > k + .004, asa_, k)), asa_)
-    F.z = np.maximum(F.z, asa_.astype(np.float32)); M['asa'] = asa_ > .001
-    # her scarf in the wind, her gown, her body
-    C.por(V, cx, cy, e, alto=.058, sobe=.012); fig_ = C.dono == C.n
-    x, y, gc, _ = J['cab']; C.cabeca(ge.poe_camadas(ge.cabeca('coque', fita=1, seed=2), cx + x * e, cy + y * e, gc, e * 1.06, True), {}, e, alto=.060); M['fig'] = fig_ | (C.dono >= C.n - 0) & (C.dono > 0)
-    # the wreath in her hand
-    p_ = J['punhoD']; p_ = np.array([cx + p_[0] * e, cy + p_[1] * e]) + [-.055, .13]; r_ = .125; co = np.zeros_like(F.z)
-    for i in range(22): a = (i + .5) / 22 * TAU; o = p_ + [r_ * math.sin(a), r_ * math.cos(a)]; s_ = 1 if a < math.pi else -1; d, tt, b = f._petala(X, Y, o[0], o[1], a - s_ * (q_ + (.45 if i % 2 else -.45)), .075, .030, .5); k = .046 + f.domo(d, .010) * .012 - .004 * np.exp(-(b / .0028) ** 2); co = np.where(d > 0, np.maximum(co, k), co)
-    F.z = np.maximum(F.z, co.astype(np.float32)); M['coroa'] = co > .001; M['asa'] &= ~M['fig']; return F.z.astype(np.float32), M, F.px
+def sombreia(m, px, w, h, M):
+    """How far a sculpture stands out to who looks along −Z, on a sheet w × h: the front of its skin, point by point, moved by M first. → heights, NaN where it is not, and the marks there."""
+    V = m.V @ M[:3, :3].T + M[:3, 3]; T = m.tri(); a, b, c = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]; fr = np.cross(b - a, c - a)[:, 2] > 0; T, a, b, c = T[fr], a[fr], b[fr], c[fr]; nx, ny = int(w * px), int(h * px); Z = np.full(nx * ny, -9., np.float32); D = np.zeros(nx * ny, np.int64); L = np.max([np.hypot(*(p - q)[:, :2].T) for p, q in ((a, b), (b, c), (c, a))], 0) * px
+    for lo, hi, n in ((0, 1, 1), (1, 2, 3), (2, 5, 7), (5, 12, 16), (12, 1e9, 60)):
+        k = np.flatnonzero((L >= lo) & (L < hi))
+        for i in range(n):
+            for j in range(n - i):
+                s, t_ = (i + 1 / 3) / n, (j + 1 / 3) / n; p = a[k] * (1 - s - t_) + b[k] * s + c[k] * t_; x, y = (p[:, 0] * px).astype(int), ny - 1 - (p[:, 1] * px).astype(int); g = (x >= 0) & (x < nx) & (y >= 0) & (y < ny); q = y[g] * nx + x[g]; z = p[g, 2]; o = np.argsort(z, kind='stable'); q, z, kk = q[o], z[o], k[g][o]; v = z > Z[q]; Z[q[v]] = z[v]; D[q[v]] = kk[v]
+    Z = Z.reshape(ny, nx); D = D.reshape(ny, nx); fora_ = Z < -8; i = nd.distance_transform_edt(fora_, return_indices=True); perto = i[0] < 1.6; Z, D = Z[tuple(i[1])], D[tuple(i[1])]; Z = np.where(perto, Z, np.nan); cor = {k: np.asarray(v)[T[D, 0]] * perto for k, v in m.A.items()}; return Z, cor
 
+
+def vitoria(px=760):
+    """The spandrel on the right, a relief cut from a whole figure: a winged Victory in a long gown flies up along the arch and holds out a wreath toward its crown.
+    → heights in metres and masks, over x 0..2.5, y YC..5.80."""
+    import romano_fora as rf
+    w, h = 2.50, 2.25; ar = A.em('barro-vitoria.pkl')  # (the Victory of the chariot, the front's workshop's: a clay takes minutes, and is kept)
+    if not os.path.exists(ar): pickle.dump(rf._vitoria(), open(ar, 'wb'))
+    B = pickle.load(open(ar, 'rb')); co, cb, asa_ = B['corpo'][0], B['cabeca'][0], B['asa'][0]; T = co.tri(); c = co.V[T].mean(1); co = f.Malha(co.V, T[~((c[:, 2] > .405) & (c[:, 1] < 1.2) & (c[:, 1] > .9))], co.A, co.uv)  # (no reins)
+    # (she flies: from the hips down she bends along the arch, her gown blown behind her; her wings swept back into the corner)
+    def voa(m): V = m.V.copy(); s = np.clip(.92 - V[:, 1], 0, None); V[:, 0] += -.44 * s ** 1.35 + .040 * np.sin(s * 8) * s; V[:, 1] += .06 * s; return f.Malha(V, m.F, m.A, m.uv)
+    e = .70; onde = mat(rot_z(.68) @ rot_y(-.46) @ np.diag([e, e, e]), (2.40, .98, 0)); om = np.array([.09, 1.12, -.10]); gira = lambda a, k, x=0., z=0.: mat(t=tuple(om + [x, 0, z])) @ mat(rot_z(a) @ np.diag([k, k, k])) @ mat(t=tuple(-om)); q = B['asa'][2][0]
+    ps = [('asa1', asa_.move(gira(-.62, .74, -.12, -.12) @ q)), ('asa2', asa_.move(gira(-1.18, .88) @ q)), ('fig', voa(co)), ('cab', cb)]; H = np.zeros((int(h * px), int(w * px)), np.float32); our = np.zeros_like(H); vi = np.zeros(H.shape, bool); X, Y = np.meshgrid((np.arange(H.shape[1]) + .5) / px, (H.shape[0] - np.arange(H.shape[0]) - .5) / px)
+    def poe(q, k, o): nonlocal H, our, vi; borda = np.sqrt(np.clip(nd.distance_transform_edt(k) / (px * .010), 0, 1)); v = k & (q * borda > H - .004); H = np.where(v, np.maximum(q * (.35 + .65 * borda), .006), H); our = np.where(v, o, our); vi |= k
+    # (the palm of the victor in her other hand, behind her)
+    mao = (onde @ np.array([.178, 1.09, .39, 1.]))[:2]; C = f.suave([tuple(mao), tuple(mao + [.16, -.02]), tuple(mao + [.34, -.12]), tuple(mao + [.46, -.30])], 44)
+    for i in range(3, 43, 2):
+        tg = C[min(43, i + 1)] - C[i - 1]; an = math.atan2(tg[0], tg[1]); l = .15 * math.sin(math.pi * min(1, .25 + .75 * i / 43)) + .03
+        for s_ in (-1, 1): d, tt, b = f._petala(X, Y, C[i][0], C[i][1], an + s_ * .52, l, .028, .6); poe(.032 + f.domo(d, .007) * .012 - .003 * np.exp(-(b / .0025) ** 2), d > 0, 1.0)
+    # (each pressed flat over the one behind it: the wings a thin shell, the body half round, the head the most)
+    for n, m in ps:
+        z, cor = sombreia(m, px, w, h, onde); k = ~np.isnan(z); q = np.where(k, z, 0).astype(np.float64)
+        if n[:3] == 'asa': G_ = np.stack([X[k], Y[k], np.ones(k.sum())], 1); c = np.linalg.lstsq(G_[::7], q[k][::7], rcond=None)[0]; q = (.017 if n == 'asa1' else .030) + np.clip(q - (c[0] * X + c[1] * Y + c[2]), -.03, .03) * .42; poe(q, k, 1.0)
+        else: lo = np.percentile(z[k], 3); q = np.minimum((.042 if n == 'fig' else .056) + np.clip(q - lo, -.03, None) * (.25 if n == 'fig' else .31), .125); poe(q, k, cor.get('ouro', 0 * z) if n == 'fig' else 0.0)
+    r = np.hypot(X - mao[0], Y - mao[1]); poe(H[r < .05].max() - .006 + .012 * np.sqrt(np.clip(1 - (r / .036) ** 2, 0, 1)), r < .036, 0.0)  # (the fist closed on it)
+    H = nd.gaussian_filter(H, .6); return H.astype(np.float32), dict(fig=vi & (our < .5), asa=vi & (our >= .5), coroa=np.zeros(H.shape, bool)), px
 
 
 def _abside(tam):
