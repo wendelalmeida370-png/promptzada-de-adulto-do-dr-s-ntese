@@ -566,3 +566,5 @@ E **um pedido**: quando a onda 0 sair, rode o medidor uma vez no seu PC. A placa
 
 O céu, o vento, a água, a mata, a terra e o fogo deixam de ser cenário e passam a ser **uma coisa só, com causa** — e o dia em que você
 parar na beira de um penhasco, sem nada para fazer, só para olhar a tempestade chegar, o patch cumpriu o que você pediu.
+
+![A última da prova: a chuva caindo contra o sol, e o mar que responde ao vento.](pdf/natureza/fim.jpg)

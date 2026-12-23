@@ -20,7 +20,7 @@ function html(txt) {
     if (/^>/.test(s)) { const b = []; while (i < L.length && /^>/.test(L[i])) b.push(L[i++].replace(/^> ?/, '')); out.push(`<blockquote>${html(b.join('\n'))}</blockquote>`); continue; }
     if (/^\|/.test(s)) { const b = []; while (i < L.length && /^\|/.test(L[i])) b.push(L[i++]); const cel = r => r.replace(/^\||\|\s*$/g, '').split(/(?<!\\)\|/).map(c => linha(c.trim().replace(/\\\|/g, '|')));
       const tem = b[1] && /^\|[\s:|-]+$/.test(b[1]); const H = tem ? cel(b[0]) : null, R = b.slice(tem ? 2 : 0).map(cel); const cab = H && H.some(c => c) ? `<thead><tr>${H.map(c => `<th>${c}</th>`).join('')}</tr></thead>` : '';
-      out.push(`<table>${cab}<tbody>${R.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`); continue; }
+      out.push(`<table${R.length <= 14 ? ' class="junta"' : ''}>${cab}<tbody>${R.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`); continue; }
     m = /^(\s*)([-*]|\d+\.) /.exec(s); if (m) { const tag = /\d/.test(m[2]) ? 'ol' : 'ul', it = []; const re = /^(\s*)([-*]|\d+\.) (.*)$/;
       while (i < L.length && !vazia(L[i])) { const q = re.exec(L[i]); if (q) it.push({ n: q[1].length, t: q[3] }); else if (it.length && !/^#/.test(L[i])) it[it.length - 1].t += ' ' + L[i].trim(); else break; i++; }
       let h = `<${tag}>`, dentro = false; const n0 = it[0].n; for (const q of it) { if (q.n > n0 && !dentro) { h += '<ul>'; dentro = true; } else if (q.n <= n0 && dentro) { h += '</ul>'; dentro = false; } h += `<li>${linha(q.t)}</li>`; } out.push(h + (dentro ? '</ul>' : '') + `</${tag}>`); continue; }
@@ -35,8 +35,9 @@ function html(txt) {
   const pagina = `<!doctype html><meta charset="utf-8"><style>${css}
     pre { font-family: "DejaVu Sans Mono", monospace; font-size: 7.6pt; line-height: 1.35; background: #f4ecdc; padding: 8px 10px; border-radius: 4px; white-space: pre-wrap; }
     blockquote { margin: 10px 0; padding: 2px 14px; border-left: 3px solid #c8962a; background: #fbf6ea; } a { color: #6b3a12; } h3 { font-size: 11.5pt; color: #6b3a12; }
+    body { margin: 0; } table.junta, tr { break-inside: avoid; } h1, h2, h3 { break-after: avoid; }
     figure { margin: 12px 0 16px; page-break-inside: avoid; } figure img { display: block; width: 100%; border-radius: 4px; } figcaption { font-size: 8.8pt; font-style: italic; color: #6b5a45; margin-top: 5px; }
-    @page capa { margin: 0; } .capa { page: capa; box-sizing: border-box; width: 210mm; height: 296.5mm; background-size: cover; background-position: center; display: flex; align-items: flex-end; page-break-after: always; }
+    @page capa { margin: 0; } .capa { page: capa; box-sizing: border-box; width: 210mm; height: 296.9mm; background-size: cover; background-position: center; display: flex; align-items: flex-end; page-break-after: always; }
     .capa div { width: 100%; padding: 60mm 18mm 20mm; background: linear-gradient(transparent, rgba(10, 8, 6, .55) 45%, rgba(10, 8, 6, .82)); color: #f6ecd8; } .capa small { display: block; font-size: 10pt; letter-spacing: .22em; text-transform: uppercase; color: #e2b661; margin-bottom: 8px; }
     .capa b { display: block; font-size: 34pt; line-height: 1.1; color: #fff6e2; } .capa span { display: block; font-size: 13pt; margin-top: 6px; color: #e9d9b8; } .capa p { font-size: 11pt; line-height: 1.5; margin: 14px 0 0; max-width: 150mm; } .capa strong { color: #ffd98a; }
   </style>${frente}${html(txt)}`;
