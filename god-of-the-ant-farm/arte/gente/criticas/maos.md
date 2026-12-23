@@ -124,3 +124,8 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
 31. **A mão dela, de perto, no lugar novo**
    - o mais fundo 0,24 mm; as cinco polpas a menos de 0,15 mm da pele dele; a pele dele cede 1 mm em média, 2,9 onde ela mais pesa
    - os dedos passam por cima do braço e descem pelo lado de dentro, numa onda só; o polegar fica à frente, encostado
+32. **As mãos na luz final, e os quatro braços de toda a volta**
+   - a ponta do cotovelo dele era um botão, visto de trás → larga e rombuda, dentro da carne
+   - a base da palma estreitava de repente para o punho → o monte do mínimo corre mais três milímetros para baixo e funde-se devagar
+33. **A palma dela que pende, de perto**
+   - onde os dedos dobram, a palma fechava em fendas finas e picadas → na raiz do dedo a dobra é da almofada da palma: macia

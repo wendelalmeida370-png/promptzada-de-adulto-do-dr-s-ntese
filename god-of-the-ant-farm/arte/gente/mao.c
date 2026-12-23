@@ -101,7 +101,7 @@ static F braco(F x, F y, F z) {
   d = smin(d, b, P(cotovelo_junta));
   /* the point of the elbow, and the bone's two sides */
   mundo(A, 0, 0, 0, q); F r[3] = {x - B->o[0] - B->L * B->m[3], y - B->o[1] - B->L * B->m[4], z - B->o[2] - B->L * B->m[5]}; (void)q;
-  { F g[3]; lo(A, x, y, z, g); F fx = g[0] + P(olec_x), fy = g[1] + P(olec_y), fz = g[2] - P(olec_z); d = smin(d, elip(fx, fy, fz, 15, 19, 12), P(olec_k)); (void)r; }
+  { F g[3]; lo(A, x, y, z, g); F fx = g[0] + P(olec_x), fy = g[1] + P(olec_y), fz = g[2] - P(olec_z); d = smin(d, elip(fx, fy, fz, 21, 23, 14), P(olec_k)); (void)r; }
   { F g[3]; lo(B, x, y, z, g); g[1] -= B->L; d = smin(d, elip(g[0] + P(epi_m), g[1] + 4, g[2] + 2, 9, 11, 10), 13); d = smin(d, elip(g[0] - P(epi_l), g[1] + 4, g[2] + 1, 9, 13, 11), 15); }
   /* it ends as a sculptor cuts it: one clean plane at the middle of the upper arm */
   return smax(d, B->L * P(corte) - p[1], 3);
@@ -124,7 +124,8 @@ static void dedo(int f, F x, F y, F z, Dedo *D) {
     else { v = fatia(q[0], q[2], w, hb, hp, nb, np, 0); if (yy < 0) v = smax(v, -yy - 6, 8); }
     if (d > 900) { d = v; continue; }
     /* a little bent, one length passes into the next over a few millimetres; much bent, they press on each other */
-    F e = OS[4 * f + j - 1].L - D->q[j - 1][1], ov = mn(e, yy), passa = e < -m ? mn(d, v) : d + (v - d) * sst(0, 1, (yy + m) / mx(yy + e + 2 * m, 1e-3f)), aperta = yy < 0 && e < 0 ? roda(D->q[j - 1], q, OS[4 * f + j - 1].L, b, s0 + j, tw, td, tp) : smin(d + alem(e, D->q[j - 1][2], b), v + alem(yy, q[2], b), .02f + P(junta_k) * b * sst(0, .7f * b, ov)); d = passa * reto + aperta * (1 - reto); }
+    /* (at a finger's root the fold lies in the palm's own cushion, and is soft) */
+    F e = OS[4 * f + j - 1].L - D->q[j - 1][1], ov = mn(e, yy), passa = e < -m ? mn(d, v) : d + (v - d) * sst(0, 1, (yy + m) / mx(yy + e + 2 * m, 1e-3f)), aperta = yy < 0 && e < 0 ? roda(D->q[j - 1], q, OS[4 * f + j - 1].L, b, s0 + j, tw, td, tp) : smin(d + alem(e, D->q[j - 1][2], b), v + alem(yy, q[2], b), .02f + P(junta_k) * b * sst(0, .7f * b, ov) + (f && j == 1 ? 4.5f * sst(0, 1.8f, ov) * sst(-.2f * b, -.8f * b, .5f * (q[2] + D->q[0][2])) : 0)); d = passa * reto + aperta * (1 - reto); }
   for (int j = 0; j < n; j++) { const F *q = D->q[j], *r = D->q[j + 1]; if (q[1] > OS[4 * f + j].L && r[1] < 0) { v = roda(q, r, OS[4 * f + j].L, b, s0 + j + 1, tw, td, tp); d = d > 900 ? v : mn(d, v); } }
   D->d = d; F y1 = D->q[1][1], y0 = D->q[0][1] - OS[4 * f].L; D->y = y1 <= 0 ? mn(y0, 0) : y0 < 0 ? mn(y1, mx(y0 + 14, 0) / mx(-y0 / 14, .02f)) : y1;
 }

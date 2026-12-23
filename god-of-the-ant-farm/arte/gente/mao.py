@@ -37,11 +37,11 @@ def mestra(mulher=0.):
         base=np.array([[19, 13, -7], [13, 14, 4], [3, 12, 6.5], [-7, 13, 5], [-16, 15, .5]], float) * [cx, cy, cz], junta=np.array([[0, 0, 0], [30.8, 86, 4], [7.8, 88, 7], [-13.6, 82.5, 5], [-32.4, 73.5, -1]], float) * [cx, cy, cz],
         dedos=np.array([[46, 34, 28.5], [45.5, 26, 23], [49.5, 30, 24.5], [47, 29, 24.5], [39.5, 22.2, 22.8]], float) * m(1, .912), b=np.array([m(11.3, 9.3), m(9.35, 8.1), m(9.4, 8.1), m(8.9, 7.65), m(7.9, 6.7)]), abre=[0, 3.5, 0, -4, -9], rola=[0, 7, 1, -6, -15])
     P = dict(giro=0, costas_n=2.35, barriga_n=2.1, ponta_n=2.3, junta_k=.36, ponta_c=m(.92, 1.0), polegar_c=1., palma_junta=m(9.5, 10.5), palma_carne=28, junta_m=7.,
-        carpo_x=m(1, 1), carpo_y=m(14, 12.5), carpo_z=m(-3, -2.5), carpo_a=m(27.5, 22.5), carpo_b=m(24, 21), carpo_c=m(18.5, 15.5), carpo_k=14, pulso_k=m(24, 22),
-        hipo_x=m(-26, -22.7), hipo_y=m(43, 39), hipo_z=m(-8, -7), hipo_a=m(13.5, 11.5), hipo_b=m(37, 33), hipo_c=m(15, 12.8), hipo_k=14,
+        carpo_x=m(1, 1), carpo_y=m(14, 12.5), carpo_z=m(-3, -2.5), carpo_a=m(28, 23), carpo_b=m(30, 26), carpo_c=m(18.5, 15.5), carpo_k=14, pulso_k=m(24, 22),
+        hipo_x=m(-26, -22.7), hipo_y=m(43, 39), hipo_z=m(-8, -7), hipo_a=m(13.5, 11.5), hipo_b=m(40, 35.5), hipo_c=m(15, 12.8), hipo_k=18,
         tenar_a=m(16.5, 14), tenar_b=m(36, 32.5), tenar_c=m(15, 12.8), tenar_x=m(-7, -6), tenar_y=.42, tenar_z=m(7, 6), tenar_k=16, tenar_junta=17, garfo_x=m(4, 3.4), garfo_z=m(-3, -2.5), garfo_i=m(4, 3.4), garfo_j=m(-5, -4.4), garfo_r=m(8.6, 7.4), garfo_k=16,
         teia_k=9, teia_y=.36, teia_z=m(-3.5, -3), teia_r=m(5.2, 4.4), teia_kk=9, raiz_de=6, raiz_ate=m(24, 22), encosta_k=.8,
-        olec_x=5, olec_y=m(3, 1), olec_z=m(24, 18.5), olec_k=m(20, 24), epi_m=m(30, 24.5), epi_l=m(26, 21), cotovelo_junta=26, corte=.45,
+        olec_x=5, olec_y=m(3, 1), olec_z=m(20.5, 16), olec_k=m(30, 31), epi_m=m(30, 24.5), epi_l=m(26, 21), cotovelo_junta=26, corte=.45,
         nos_prega=m(.26, .12), nos_larga=.70, nos_fofo=m(.30, .18), prega_dedo=m(.42, .30), prega_larga=m(1.05, .85),
         unha_l=m(.70, .63), unha_pol=1.0, unha_c=m(1.36, 1.50), unha_sai=m(.15, .10), unha_arco=m(.12, .16), unha_oval=m(.22, .34), unha_dobra=m(.34, .24), unha_sulco=.16, unha_e=m(.5, .42), unha_baixa=m(.34, .26), unha_risca=0, unha_onda=0,
         pele_larga=m(.14, .08), pele_fina=.012, incha=.45, aperta=.15)
