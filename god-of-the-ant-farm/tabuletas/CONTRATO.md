@@ -150,6 +150,13 @@ O nível está dado: a serpente do mundo com o pôr do sol dentro da volta (`jor
 8. **A mesma mão em cada povo.** O rosto da `kubau` e o da `medusa` parecem de outro pintor: na oficina do embutido, a pele também são placas de concha com linha escura e risco fino; na do vaso, o rosto também é risco sobre barro.
 9. **Fundo com ideia, não chapado.** Nuvem não é bola: é a voluta do oleiro. Pedra, água, noite e poeira têm cada uma o seu desenho no jeito do povo.
 10. **De longe.** Ao lado das outras vinte, a 90 pixels, cada uma se conhece pela silhueta e pela cor. Quando duas do mesmo povo se confundem, muda a que tem menos.
+11. **A ponta do pano da cintura não é um rolo.** (Segunda vista, às 23:45.) No `macuahuitl` (a barra vermelha arredondada) e no `aguia` (a branca) o pano pende como um cilindro de ponta redonda, e lê-se como outra coisa. É pano chato: retângulo largo de cantos vivos, com a barra bordada e a franja embaixo, uma prega no meio, caído de lado ou batido pelo vento. Conferir em todo homem de tanga, de qualquer povo.
+12. **A mão segura o que segura.** A da `melita` está embaixo da taça sem tocá-la; a do `nilo` é pequena demais para o braço e sai solta da manga; as do `ciclope` parecem luvas de dedos compridos; as do `draugr` param no pulso. Mão do tamanho do rosto (do queixo à testa), o punho entra na manga ou na pulseira, os dedos dão a volta na coisa.
+13. **O Minotauro ainda não está de pé.** O ombro de trás está rasgado do corpo e as costas dobram ao meio: um touro-homem em pé, o tronco de frente, a cabeça de lado baixa para investir, um braço no batente do labirinto. É uma das mais esperadas: refazer a pose, não remendar.
+14. **Perfil que não faz bico.** Na `nefret` e um pouco no `uraeus` a boca salta mais que o nariz. No perfil egípcio a boca fica atrás da linha que vai da ponta do nariz ao queixo.
+15. **O meio de baixo do `thor`** (os bodes, a mão, o cinto e o carro embolados) e **os cascos do `sleipnir`** (quadrados pretos e pingos): contar as formas de novo, cada uma com a sua borda e o seu escuro atrás; oito pernas que se contam.
+16. **O fogo do `uraeus`** hoje lê-se como penas: línguas de fogo no jeito da pintura egípcia, da boca da naja para fora, com o miolo claro.
+17. **O gatinho da `bastet`** tem braços e cara de gente: é um gato.
 A medida de tudo é a dos salões dos palácios: o dono viu o filme deles e disse «essa é a direção de arte que eu quero; essa é a direção do projeto».
 
 ---
