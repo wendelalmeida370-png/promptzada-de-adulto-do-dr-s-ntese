@@ -90,3 +90,11 @@ O crítico de fora olhou os filmes e as fotografias da volta 66 e devolveu cator
 | 78 | (nas figuras finais) a borda escura do olho redonda, como um olho roxo, na figura pequena | ela segue agora a amêndoa da abertura, e só ela (`borda_do_olho`) |
 
 **O que ainda desagrada (depois da rodada 78, com os cinco filmes e as nove figuras finais vistos).** O rabo no galope sobe quase ao nível da garupa no fim do empurrão (≈ 20° abaixo) e tem riscos escuros entre as mechas; o casco de trás passa a 16 cm no meio do voo (o crítico pedia 20 a 25); a escápula gira 22 a 23° (ele pedia 15 a 18; o pedido da peça, 20 a 25); as mechas da crina têm comprimentos parecidos demais e caem de um lado só, como franja; a borda da orelha ondula de perto e o focinho tem degraus muito leves; as costelas quase não se leem; a sombra do estúdio tem a beira dura e serrilhada sobre a perna de lá; o olho no perfil pequeno ainda lê escuro. A pelagem e a pele de verdade não são desta prova.
+
+## A quarta mão — as catorze faltas da segunda crítica
+
+O crítico deu 6,9 à volta 78: «nobre de longe, mas de porcelana lisa, sem osso nem veia por baixo da pele». As figuras de antes ficam em `antes2/`.
+
+| volta | os três piores defeitos | o que se fez |
+|---|---|---|
+| 79 | (o movimento) o posterior dobra pouco no meio do voo do galope (16 cm) e em duas bossas; no fim do passo fica quase deitado; o rabo do cavalo parado sobe acima da garupa | no ar, a soldra e a coxa seguem alvos seus, uma curva só: casco a 37 cm, jarrete a 85° a 42 % do voo; o passo empurra até a soldra abrir (141–153°) e só depois o casco sai; o rabo parado dá uma ou duas batidas, 0,25 s de ida e 0,61 de volta, cada junta atrás da de cima, nunca acima de 1,34 m |
