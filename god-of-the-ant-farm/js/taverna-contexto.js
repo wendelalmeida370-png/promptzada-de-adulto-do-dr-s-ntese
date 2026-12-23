@@ -281,7 +281,7 @@
       if (c.k === 'abrigar') log(`Com a guerra à porta, ${v.name} abriu a taverna de ${set ? set.name : ''} ao povo da rua: lá dentro, quem não tem onde se esconder fica a salvo.`, 'war', b.x, b.y);
     }
     const ab = b.abrigo;
-    if (t.ks === undefined) t.ks = barred(b) ? 'esconde' : ab.k === 'abrigar' ? 'chama' : 'tranca';
+    if (t.ks === undefined) { t.ks = barred(b) ? 'esconde' : ab.k === 'abrigar' ? 'chama' : 'tranca'; v.actT = 0; } // (the gesture from its start: come running from the town, the seconds of the run had already barred the door, L-2285)
     if (TC.of(b).perigo) ab.calma = r1(S.clock);
     if (t.ks === 'chama') {
       v.act = 'abrigar'; if (!t.said) { t.said = 1; say(v, 'abrigar_chama', {}); }

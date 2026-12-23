@@ -222,7 +222,7 @@
   function drop(op, v, why) {
     const c = v.carry; if (!c || c.op !== op.id) return;
     const S = S_(); const dock = S.buildings.get(op.at); const dest = P.destOf(op);
-    if (dest) { const [fx, fy] = G.Village.frontTile(dest); if (G.dist(v.x, v.y, fx, fy) < 1.6) { const nmL = loadName(c, v), k = c.k; const r = D.move('v:' + v.id, op.to, c.k, c.n, { op: op.id, code: 'depositar', by: v.id, key: 'dep:' + nmL }); if (r.ok && !v.carry) { pay(op, v, k, r.n, nmL); return; } } }
+    if (dest) { if (G.Vg.atDoor(v, dest, 1.6)) { const nmL = loadName(c, v), k = c.k; const r = D.move('v:' + v.id, op.to, c.k, c.n, { op: op.id, code: 'depositar', by: v.id, key: 'dep:' + nmL }); if (r.ok && !v.carry) { pay(op, v, k, r.n, nmL); return; } } }
     if (dock && dock.type === 'doca') { const p = crateSpot(dock); if (G.dist(v.x, v.y, p[0], p[1]) < 2.5) { const r = D.move('v:' + v.id, 'q:' + dock.id, c.k, c.n, { op: op.id, code: 'devolveu', by: v.id }); if (r.ok) return; } }
     D.drop('v:' + v.id, c.k, c.n, v.x, v.y, { op: op.id, code: why === 'morte' ? 'caiu' : 'pousou', by: v.id, fac: op.fac });
     A.log(op, 'pousou', v.id, why || '');

@@ -353,6 +353,7 @@
     if (!b || !b.built || v.jail !== b.id) { v.jail = 0; v.jailUntil = 0; v.sleeping = false; return H.end(v); }
     Cr.feed(v, b.set);
     if (v.inside !== b.id) {
+      if (S.day >= (v.jailUntil || 0)) return release(v, b, 'cumpriu', H); // (served before the door: let go on the street)
       // (on the way, bound: to the door on foot. Only with no way there on foot — an island, a door walled up — is one put behind
       // the bars by the hand of the law, a force of the world and said so)
       v.act = 'bound';
