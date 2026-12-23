@@ -820,9 +820,10 @@ function s16() {
     try {
       // (and the feast of the tables, the front F — D-950 to D-959: each moment of a game, each a sound with nodes, with and without what it is given)
       const LISTA = ['dados-copo', 'dados-rolar', 'dados-parar', 'cartas-embaralhar', 'cartas-dar', 'cartas-jogar', 'cartas-virar', 'aposta', 'vitoria', 'derrota',
-        'pouso', 'suspense', 'rodada-ganha', 'rodada-perdida', 'rodada-empate', 'gloria-tique', 'moeda-bolsa', 'vitoria-fanfarra', 'aplauso', 'derrota-suave', 'cravou', 'dado-voa', 'tensao', 'dado-conta'];
+        'pouso', 'suspense', 'rodada-ganha', 'rodada-perdida', 'rodada-empate', 'gloria-tique', 'moeda-bolsa', 'vitoria-fanfarra', 'aplauso', 'derrota-suave', 'cravou', 'dado-voa', 'tensao', 'dado-conta',
+        'moeda-entra', 'moeda-sai']; // (the body's own coins: the front B, D-1164)
       for (const n of LISTA) { FakeAC.last.currentTime += 0.5; const m0 = mk(); const r = A.ui(n); const d = mk() - m0; if (!r || d <= 0) good = false; rows.push(`${n} ${d}`); }
-      for (const [n, o] of [['rodada-ganha', { n: 3 }], ['moeda-bolsa', { i: 4, ultima: 1 }], ['aplauso', { n: 9, povo: 'asteca' }], ['cravou', { n: 3, mat: 'osso', povo: 'grego' }], ['tensao', { n: 2 }], ['dado-conta', { i: 12, mat: 'madeira' }], ['gloria-tique', { i: 30 }]]) { FakeAC.last.currentTime += 0.5; const m0 = mk(); const r = A.ui(n, o); if (!r || mk() - m0 <= 0) { good = false; rows.push(`${n} com ${JSON.stringify(o)} CALADO`); } }
+      for (const [n, o] of [['rodada-ganha', { n: 3 }], ['moeda-bolsa', { i: 4, ultima: 1 }], ['aplauso', { n: 9, povo: 'asteca' }], ['cravou', { n: 3, mat: 'osso', povo: 'grego' }], ['tensao', { n: 2 }], ['dado-conta', { i: 12, mat: 'madeira' }], ['gloria-tique', { i: 30 }], ['moeda-entra', { n: 4 }], ['moeda-sai', { n: 3 }]]) { FakeAC.last.currentTime += 0.5; const m0 = mk(); const r = A.ui(n, o); if (!r || mk() - m0 <= 0) { good = false; rows.push(`${n} com ${JSON.stringify(o)} CALADO`); } }
       FakeAC.last.currentTime += 0.5; const bone = mk(); const rb = A.ui('dados-rolar', 'osso'); const nb = mk() - bone; FakeAC.last.currentTime += 0.5; const wood = mk(); const rw = A.ui('dados-rolar', { mat: 'madeira', n: 3 }); const nw = mk() - wood;
       const none = A.ui('nada-disso'); A.sfxOn = false; FakeAC.last.currentTime += 0.5; const off = A.ui('aposta');
       const fora = A.UI.filter(n => !LISTA.includes(n)); good = good && rb && rw && nb > 0 && nw > nb && none === false && off === false && A.UI.length === LISTA.length && !fora.length;

@@ -63,7 +63,7 @@
   // (o.god: the person's page, read only). Returns { html, lines } — lines in the order of their data-i
   DU.page = function (v, o) {
     o = o || {}; const S = G.S; const secs = DU.data(v) || []; const lines = [];
-    let h = '';
+    let h = o.mine && G.BolsaUI ? G.BolsaUI.pagina(v) : ''; // (the body's money first: how much, the day, the night, each movement — bolsa-ui.js)
     for (const sec of secs) {
       h += `<div class="dl-sec" data-k="${sec.k}"><label>${esc(sec.title)}</label>`;
       for (const e of sec.lines) {
@@ -75,7 +75,7 @@
       }
       h += '</div>';
     }
-    if (!secs.length) h = `<div class="dl-none">${o.god ? 'Nada anotado na vida desta pessoa ainda.' : 'Nada anotado ainda.'}</div>`;
+    if (!secs.length) h += `<div class="dl-none">${o.god ? 'Nada anotado na vida desta pessoa ainda.' : 'Nada anotado ainda.'}</div>`;
     const head = `<div class="dl-head"><span>${S ? 'Dia ' + S.day : ''}</span> · ${o.god ? `o que ${esc(v.name)} sabe, viveu e pretende` : 'o que você sabe, viveu e pretende'}</div>`;
     return { html: head + h, lines };
   };
