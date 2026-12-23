@@ -1,0 +1,14 @@
+# A oficina da gente
+
+O patch G («A gente e os bichos sublimes»; o plano é o `planos/gente-e-bichos.md`, o contrato o `planos/gente-e-bichos-contrato.md`)
+esculpe aqui as cabeças, os corpos e os bichos novos. Três regras de sempre: tudo por código nosso, sem malha, foto nem dado de fora
+(D-549); nenhum rosto de pessoa real; **o barro antes da tinta** — nada recebe pele, cabelo ou pano antes de a forma convencer em cinza.
+
+- **`barro.py` (com o `barro.c`) — o estúdio de barro.** Uma peça sem tinta, nas mesmas oito voltas e nas mesmas três luzes de todas
+  (o ateliê, o fogo de lado, o sol do meio-dia), para que um rosto, um corpo ou um cavalo sejam julgados só pela forma. Não usa placa nem
+  Blender: o que cada ponto vê do céu é achado uma vez, em quinhentas direções, e qualquer luz é uma soma sobre elas.
+  `python arte/gente/barro.py SAIDA.png MODELO.npz [MODELO.npz …] [vistas=frente,perfil] [luzes=atelie,fogo,sol] [lado=420] [dirs=512]`
+  (meio minuto a folha inteira; `dirs=160` e uma vista só, segundos). Um modelo é um `.npz` com `v` (metros, +y para cima, o rosto para
+  +z), `f` (triângulos ou quadros) e, se quiser, `n`, `c` (a cor, linear) e `k` (a aspereza). Num roteiro: `barro.folha`,
+  `barro.Cena(...).foto(...)`, `barro.filme(...)` (um clipe em barro, com `barro.chao` para a sombra do pé).
+- **`criticas/`** — o parecer de quem não fez, volta por volta.

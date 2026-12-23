@@ -26,7 +26,7 @@ const JOGO = path.resolve(A1), OUT = path.resolve(A2), CENA = A3, L = +E.L || 12
   const W = E.WORLD || 'vitrine'; await page.addScriptTag({ path: path.join(JOGO, 'worlds', W + '.js') });
   const o = { w: W, q: E.Q || 'alta', cena: CENA, povo: E.POVO || 'romano', hora: +E.HORA || 10, seg: +E.SEG || 0, v: +E.V || 1.5, d: +E.D || 1, L, A, nome: E.NOME || '' };
   const r = await page.evaluate(o => {
-    const F = window.__F = {}, TL = G.Space.TILE, Sp = G.Space, R3 = G.Realm, N = G.N; if (G.Audio) G.Audio.mute = true; R3.setQuality(o.q); G.Save.apply(JSON.parse(G.Ready.data[o.w])); const S = G.S; G.Main.mode = 'game'; document.querySelector('#menu').classList.add('hidden'); G.UI.showHUD(true); G.UI.setSpeed(1);
+    const F = window.__F = {}, TL = G.Space.TILE, Sp = G.Space, R3 = G.Realm; if (G.Audio) G.Audio.mute = true; R3.setQuality(o.q); G.Save.apply(JSON.parse(G.Ready.data[o.w])); const S = G.S, N = G.N; /* (the world's own size: read after it is opened) */ G.Main.mode = 'game'; document.querySelector('#menu').classList.add('hidden'); G.UI.showHUD(true); G.UI.setSpeed(1);
     const corpo = [...S.villagers.values()].filter(v => v.age >= 18 && v.age < 55 && !v.aboard && !v.jail && !v.captive && !v.inside && G.Possess.can(v).ok).sort((a, b) => a.id - b.id)[0]; G.Modes.enter(corpo); R3.ready();
     const mudo = on => { if (!F.p) F.p = G.Post3D.render; G.Post3D.render = on ? () => true : F.p; }; mudo(true); for (let k = 0; k < 400 && G.Modes.state !== 'INC'; k++) G.Main.frameFor(33); G.Modes.menu(true); G.Cam3D.OPT.follow = false; G.Cam3D.cutBoxes = () => []; G.Cam3D.keepBoxes = () => [];
     document.querySelectorAll('#inc-hud, #hud, #inc-root, #inc-label, #inc-compass, #inc-news, .toast').forEach(e => { e.style.visibility = 'hidden'; });
