@@ -320,7 +320,7 @@
   }
   Passo.pose = pose;
   // the sack: long, lying over the shoulder and against the neck, settling after the chest
-  function carga(W, O, f, q) { const { c, t } = W, ip = I.peito * 7, g = I.carga * 7, e = c.escala, a = le(t.ombro, f - .02) * 1.2; ponto(O, g, O, ip, O, ip + 3, q * c.ombroX * .80, c.ombroY + .155 * e + a, -.045 * e); euler(Q, 0, q * .10, .10 - le(t.acena, f - .05) * .6, q * .10); mul(O, g + 3, O, ip + 3, Q, 0); }
+  function carga(W, O, f, q) { const { c, t } = W, ip = I.peito * 7, g = I.carga * 7, e = c.escala, a = le(t.ombro, f - .02) * 1.2; ponto(O, g, O, ip, O, ip + 3, q * c.ombroX * 1.0, c.ombroY + .150 * e + a, -.045 * e); euler(Q, 0, q * .10, .10 - le(t.acena, f - .05) * .6, q * .10); mul(O, g + 3, O, ip + 3, Q, 0); }
 
   // ------------------------------ the tunic's skirt ------------------------------
   // A bell of SET sectors hung from the belt. At each height the body is the hull of the two thighs (the cloth is stretched from one to the
@@ -362,7 +362,7 @@
     velha: { alt: 1.55, kg: 55, anos: 72, forca: .3, solto: .4, semente: 31, v: .8, prop: { quadril: .835, tronco: .575 } },
     crianca: { alt: 1.21, kg: 22, anos: 7, forca: .2, solto: .9, semente: 12, v: 1.15, prop: { quadril: .575, tornozelo: .05, quadrilX: .062, pe: .186, tronco: .475, ombroX: .122, ombroY: .092, braco: .212, antebraco: .172, mao: .13, cabeca: .202 } },
     gordo: { alt: 1.72, kg: 120, anos: 45, forca: .6, solto: .5, semente: 44, v: 1.15 },
-    carga: { alt: 1.71, kg: 76, anos: 35, forca: 1, solto: .4, semente: 58, v: 1.2, carga: { kg: 30, lado: -1 } },
+    carga: { alt: 1.71, kg: 76, anos: 35, forca: 1, solto: .4, semente: 58, v: 1.2, carga: { kg: 30, lado: 1 } },
   };
   return Object.assign(Passo, { _: { le, passa, mola, volta, lerp, cl, sst, ruido, caos, marca, pegada, PG, floor } });
 });

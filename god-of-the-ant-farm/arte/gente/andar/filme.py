@@ -87,9 +87,59 @@ def varetas(saida, quem, n=12, s0=3., h=330, frente=False, nu=None):
     im.resize((im.width // ss, im.height // ss), Image.LANCZOS).save(saida)
 
 
+def piso(x0, x1, z0, z1, passo=.03):
+    """The studio's floor: pale stone with thin joints, so that one sees a foot stay where it was put."""
+    import barro
+    x0, z0 = math.floor(x0 / passo) * passo, math.floor(z0 / passo) * passo; m = barro.chao(x0, x1, z0, z1, passo); v = m['v']; j = np.minimum(np.abs((v[:, 2] + 50) % .6 - .3), np.abs((v[:, 0] + 50 + .3 * (np.floor((v[:, 2] + 50.3) / .6) % 2)) % .9 - .45)); m['c'] = np.asarray([.34, .33, .315]) * np.where(j < passo * .5, .72, 1)[:, None]; return m
+
+
+_B = {}
+def boneco(q):
+    from boneco import Boneco
+    if q not in _B: _B[q] = Boneco(q)
+    return _B[q]
+
+
+def fileira(saida, q, frente=False, n=12, h=760, dirs=224, s0=3., ss=2):
+    """One alone, twelve phases of a stride side by side on one ground line, in the studio's light."""
+    import barro
+    c = corpos()['corpos'][q]; s = s0 * c['T'] + np.arange(n) / n * c['T']; (P, S), = poses([(q, s, None)]); b = boneco(q); passo = (.62 if frente else .86) * c['alt'] / 1.75 * (1.25 if frente and c['gordo'] > .5 else 1.12 if frente and c['lado'] else 1); m = []
+    for i in range(n): m += b.poe(P[i], S[i], ((i * passo) if frente else 0, -s[i] if frente else i * passo - s[i]))
+    L = (n - 1) * passo; m.append(piso(-.7, L + .7, -.9, .9, .035) if frente else piso(-.9, .9, -.7, L + .7, .035)); C = barro.Cena(m, dirs, 1700); campo = c['alt'] * 1.16; w = int(h * (L + .95 * c['alt'] / 1.75) / campo)
+    im = C.foto(0 if frente else -90, 5, 'atelie', w, h, alvo=(L / 2, c['alt'] * .485, 0) if frente else (0, c['alt'] * .485, L / 2), campo=campo, fov=9, ss=ss); im.save(saida, quality=93)
+
+
+# where each one is when the film is half way: along the way for the side view (the quick behind, so that nobody hides another), and in what lane
+FILA = {'velha': (2.45, .15), 'crianca': (1.15, -.35), 'gordo': (-.05, .25), 'carga': (-1.30, -.1), 'jovem': (-2.55, .2)}
+RAIA = {'jovem': (2.10, .1), 'crianca': (1.12, .35), 'gordo': (.05, 0.), 'velha': (-1.02, .3), 'carga': (-2.05, -.1)}
+def filmes(pasta, quais=('lado', 'frente', 'costas'), seg=5., dirs=112, w=1280, h=430, fps=24, so=None):
+    import barro
+    c = corpos()['corpos']; n = int(seg * fps); vm = 1.15; t = (np.arange(n) - n / 2) / fps
+    for qual in quais:
+        lado = qual == 'lado'; L = []
+        for q in FILA:
+            s0 = 6 * c[q]['T'] + c[q]['v'] * seg; s = s0 + c[q]['v'] * t; (P, S), = poses([(q, s, None)]); a, r = FILA[q]
+            if lado: em = (r, a - s0)
+            else: r, a = RAIA[q]; em = (r, a - s0)
+            L.append((boneco(q), P, S, em))
+        def quadro(i):
+            z = vm * t[i]; m = []
+            for b, P, S, em in L: m += b.poe(P[i], S[i], em)
+            return m + [piso(-1.3, 1.3, z - 4.2, z + 4.2, .04) if lado else piso(-3.1, 3.1, z - 2.3, z + 2.3, .04)]
+        def foto(i):
+            z = vm * t[i]
+            if lado: return dict(giro=-90, alto=6, alvo=(0, .86, z), campo=2.55, fov=13)
+            return dict(giro=0 if qual == 'frente' else 180, alto=7, alvo=(0, .84, z), campo=2.35, fov=12)
+        if so is not None: barro.Cena(quadro(so), dirs, 900).foto(w=w, h=h, **foto(so)).save(os.path.join(pasta, qual + '.jpg'), quality=92); continue
+        barro.filme(os.path.join(pasta, qual + '.mp4'), quadro, n, fps, w, h, dirs, 900, foto=foto)
+
+
 if __name__ == '__main__':
-    o, pasta = sys.argv[1:3]; k = dict(a.split('=') for a in sys.argv[3:]); num = {a: int(k.pop(a)) for a in ('quadros', 'dirs', 'lado') if a in k}; os.makedirs(pasta, exist_ok=True); P = lambda n: os.path.join(pasta, n)
+    o, pasta = sys.argv[1:3]; k = dict(a.split('=') for a in sys.argv[3:]); num = {a: int(k.pop(a)) for a in ('dirs', 'so', 'seg') if a in k}; quais = k.pop('quais', 'lado,frente,costas').split(','); os.makedirs(pasta, exist_ok=True); P = lambda n: os.path.join(pasta, n); num_d = {a: b for a, b in num.items() if a == 'dirs'}
     if o == 'varetas': varetas(P('varetas.png'), list(k.values())); varetas(P('varetas-frente.png'), list(k.values()), frente=True)
+    if o == 'filmes': filmes(pasta, quais, **num)
     for letra, q in k.items():
         if o == 'pontos': pontos(P(letra + '-pontos.png'), q)
         if o == 'rastro': rastro(P(letra + '-rastro.png'), q)
+        if o == 'fases': fileira(P(letra + '.jpg'), q, **num_d)
+        if o == 'frente': fileira(P(letra + '-frente.jpg'), q, True, **num_d)
