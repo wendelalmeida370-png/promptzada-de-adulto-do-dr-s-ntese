@@ -12,6 +12,8 @@
 //   f6  os fogos da entrada (K.fogo, D-1285): a bacia que a receita põe arde de noite, com alguém acordado no palácio e lenha do povo — e só
 //       assim —, no lugar dela, virada para os quatro lados; some com a fachada
 //   f7  o prédio ferido: a fuligem do desenho de antes na fachada nobre também, pelos mesmos degraus, dita à receita (F.ferido; D-1235)
+//   f9  nada da fachada atravessa um cômodo fechado: um bloco — uma torre, um pilono — que entre na casa mostra as costas dele dentro do
+//       quarto (L-2560b); os três palácios, virados para os quatro lados
 //   node qa/visual/fachada.js [PASTA_DO_JOGO]     (com a pasta, as receitas e os pacotes dela: para um ateliê) — ONLY=f1,f2
 'use strict';
 const fs = require('fs'), path = require('path'); const F0 = require('./fidelidade-lib.js'); const { G, THREE, scene } = F0.load(); const JOGO = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -164,6 +166,23 @@ parte('f8', 'as quinas de fora do revestimento, soldadas', () => {
     const E = new Map(); for (const M of c.obras[0].dados) { if (!M.set) continue; const pt = i => [Q4(M.P[i * 3]), Q4(M.P[i * 3 + 1]), Q4(M.P[i * 3 + 2])]; for (let i = 0; i < M.I.length; i += 3) for (let j = 0; j < 3; j++) { const p = pt(M.I[i + j]), q = pt(M.I[i + (j + 1) % 3]); if (p[0] !== q[0] || p[2] !== q[2] || p[1] === q[1]) continue; const [y0, y1] = p[1] < q[1] ? [p[1], q[1]] : [q[1], p[1]]; const k = [p[0], p[2], y0, y1].join(','); E.set(k, (E.get(k) || 0) + 1); } }
     for (const [x, z, y0, y1] of quinas) for (const [k, v] of E) { const [a, c2, h0, h1] = k.split(',').map(q => q / 5000), d = Math.hypot(a - x, c2 - z); if (d < sai * 0.9 || d > sai * 1.5 || h0 < y0 - 0.01 || h1 > y1 + 0.01) continue; n++; ok(v === 2, `${nm}: a quina em ${x}, ${z} com uma aresta solta de ${h0.toFixed(2)} a ${h1.toFixed(2)} (${v})`); } for (const o of c.obras) o.larga(); ok(quinas.length >= 4, nm + ': sem quinas'); }
   devolve(); return `${n} arestas de quina, todas de dois lados`;
+});
+// (a face of the outside inside a shut room — a porch is the outside's own —: measured by points laid over it, the room drawn in a hand all round, its floor to its ceiling)
+parte('f9', 'nada da fachada dentro de um cômodo fechado', () => {
+  if (process.argv[2]) for (const p of POVOS) { const f = path.join(JOGO, 'js', `sala-${p}.js`); if (fs.existsSync(f)) (0, eval)(fs.readFileSync(f, 'utf8')); } N.init(THREE, R3); const m = new THREE.MeshBasicMaterial(), Sp = G.Space; let n = 0;
+  for (const povo of POVOS) { if (!Sa.receita(povo, 'fora')) continue; for (const f of fs.readdirSync(path.join(JOGO, 'js')).filter(f => f === `nobre-${povo}.js` || f.startsWith(`nobre-${povo}-`)).sort((a, c) => a.length - c.length)) (0, eval)(fs.readFileSync(path.join(JOGO, 'js', f), 'utf8'));
+    for (const tipo of Object.keys(LOTE)) for (const s of LADOS) { F0.blank(); const b = poe(tipo, povo, s), p = Sp.planNow(b); if (!p) continue; const F = Fa.fora(b), c = Fa.comeca(b, { lod: 0, mat: () => m, F }); for (const o of c.obras) while (!o.anda(1000));
+      const cy = Math.cos(F.yaw), sy = Math.sin(F.yaw), q = (x, z) => { const X = b.x * T + x - F.o[0], Z = b.y * T + z - F.o[2]; return [X * cy - Z * sy, X * sy + Z * cy]; }, R = [];
+      for (const k of p.rooms) { if (k.open || k.fn === 'portico') continue; const a = q(k.r[0], k.r[1]), d = q(k.r[2], k.r[3]), lv = p.levels.find(l => l.lv === k.lv), y0 = Sp.plinth(b).y0 + lv.y - F.o[1]; R.push({ k, r: [Math.min(a[0], d[0]) + 0.25, y0 + 0.15, Math.min(a[1], d[1]) + 0.25, Math.max(a[0], d[0]) - 0.25, y0 + (k.h || lv.h) - 0.2, Math.max(a[1], d[1]) - 0.25], area: 0 }); }
+      // (the models, drawn by instances: one whose middle stands in a closed room — a modillion of the portico on the bedchamber's side of the wall, L-2617)
+      const dentro = {}, C0 = new THREE.Vector3(), M4 = new THREE.Matrix4(); for (const o of c.obras[0].grp.children) if (o.isInstancedMesh && o.geometry) { o.geometry.computeBoundingBox(); const cc = o.geometry.boundingBox.getCenter(new THREE.Vector3()); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M4); C0.copy(cc).applyMatrix4(M4); const v = [C0.x, C0.y, C0.z]; const e = R.find(e => [0, 1, 2].every(j => v[j] > e.r[j] && v[j] < e.r[j + 3])); if (e) dentro[`${o.name || 'modelo'} no ${e.k.fn}${e.k.id}`] = (dentro[`${o.name || 'modelo'} no ${e.k.fn}${e.k.id}`] || 0) + 1; } }
+      for (const k in dentro) ok(0, `${povo} ${tipo} ${s}: ${dentro[k]} modelo(s) da fachada dentro de um cômodo — ${k}`);
+      for (const o of c.obras[0].grp.children) { if (!o.geometry || !o.geometry.index || o.isInstancedMesh) continue; const P = o.geometry.attributes.position, I = o.geometry.index;
+        for (let i = 0; i < I.count; i += 3) { const t = [0, 1, 2].map(j => { const v = I.getX(i + j); return [P.getX(v), P.getY(v), P.getZ(v)]; }), lo = [0, 1, 2].map(j => Math.min(t[0][j], t[1][j], t[2][j])), hi = [0, 1, 2].map(j => Math.max(t[0][j], t[1][j], t[2][j])); const X = R.filter(e => [0, 1, 2].every(j => hi[j] > e.r[j] && lo[j] < e.r[j + 3])); if (!X.length) continue;
+          const u = t[1].map((v, j) => v - t[0][j]), v = t[2].map((w, j) => w - t[0][j]), ar = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2, K = Math.min(40, Math.ceil(Math.sqrt(ar) / 0.2) + 1); let tt = 0; const cc = X.map(() => 0);
+          for (let a = 0; a <= K; a++) for (let d = 0; a + d <= K; d++) { tt++; const w = [0, 1, 2].map(j => (t[0][j] * a + t[1][j] * d + t[2][j] * (K - a - d)) / K); X.forEach((e, x) => { if ([0, 1, 2].every(j => w[j] > e.r[j] && w[j] < e.r[j + 3])) cc[x]++; }); } X.forEach((e, x) => { e.area += ar * cc[x] / tt; }); } }
+      for (const e of R) { n++; ok(e.area < 0.1, `${povo} ${tipo} ${s}: ${e.area.toFixed(1)} m² da fachada dentro do cômodo ${e.k.fn}${e.k.id} (andar ${e.k.lv})`); } for (const o of c.obras) o.larga(); } }
+  return n ? `${n} cômodos` : 'nenhum povo tem a sua ainda';
 });
 R3.scene = RS.scene; R3.camera = RS.camera; R3.three = RS.three; R3.nearAt = RS.nearAt; for (const k in G.modErr || {}) if (G.modErr[k]) { ruins++; console.log('  FALHOU erro de módulo: ' + k + ' ' + G.modErr[k]); }
 console.log(ruins ? `FALHOU: ${ruins}` : `PASSOU (${((agora() - t00) / 1000).toFixed(0)} s)`); process.exit(ruins ? 1 : 0);

@@ -70,6 +70,8 @@
       if (v.partner) {
         const p = P(v.partner);
         { const p = v.partner && P(v.partner); if (p && (p.id === v.mother || p.id === v.father || v.id === p.mother || v.id === p.father || (v.mother && v.mother === p.mother) || (v.father && v.father === p.father))) add('fam', 2, `${nm}: companheiro ${p.name} é parente próximo`, v.id); }
+        // (love is of the grown: D-1196 — a save of before may still hold one married at seventeen)
+        if (v.age < 17) add('fam', 2, `${nm}: tem par aos ${Math.floor(v.age)} anos (o amor é de gente crescida, D-1196)`, v.id);
         if (v.partner === v.id) add('fam', 1, `${nm}: companheiro de si mesmo`, v.id);
         else if (p && p.partner !== v.id) add('fam', 2, `${nm}: companheiro ${p.name} não corresponde (aponta para ${p.partner})`, v.id);
         else if (!p && !s.dead.has(v.partner)) add('fam', 2, `${nm}: companheiro ${v.partner} sumiu`, v.id);

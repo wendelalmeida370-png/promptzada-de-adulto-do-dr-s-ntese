@@ -28,6 +28,9 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 ## Os arquivos
 
 - [`roteiro.md`](roteiro.md) — o roteiro: a linha do brainstorm e a ordem de fazer.
+- [`gente-e-bichos.md`](gente-e-bichos.md) (o contrato da equipe: [`gente-e-bichos-contrato.md`](gente-e-bichos-contrato.md)) — a gente e os bichos sublimes (o
+  patch G): o pedido do dono de 23/12/2026, o rework completo das pessoas e dos animais (a arte e a animação) sobre a genética que já existe;
+  entra logo depois dos palácios, antes da natureza. O primeiro passo é o protótipo «O pai e a filha».
 - [`natureza-sublime.md`](natureza-sublime.md) (o contrato da equipe: [`natureza-sublime-contrato.md`](natureza-sublime-contrato.md)) — a natureza sublime: o pedido do dono de 23/12/2026 e o desenho de cada parte (um vento só
   para o mundo, o mar que nasce do vento, a tempestade, a praia, a mata, as cavernas, o fogo que o vento leva).
 - [`mapa.md`](mapa.md) — o mapa de verdade: o pedido do dono de 23/12/2026 (o mapa do conselho mostra a cidade como ela é, casa por casa, e

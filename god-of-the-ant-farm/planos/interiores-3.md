@@ -411,7 +411,7 @@ obsidiana, a cal e os pigmentos (§6.3).
 
 | Quem (o patch) | O que fará | O que já fica pronto |
 |---|---|---|
-| quem governa (40) | a audiência, o conselho, o livro do reino, selar o decreto, o mapa de guerra, julgar, sair disfarçado | o trono no estrado e o eixo de Estado; o gabinete com o selo e a arca das cartas; a mesa do mapa; a porta de serviço; o oratório |
+| quem governa (40) | a audiência, o conselho, o livro do reino, selar o decreto, o mapa de guerra, julgar, sair disfarçado | o trono no estrado e o eixo de Estado; o gabinete com o selo e a arca das cartas; a mesa do mapa (o mapa que ela mostra já é o reino de verdade, casa por casa: [`mapa.md`](mapa.md)); a porta de serviço; o oratório |
 | o conselho: o general, o tesoureiro, o sumo-sacerdote, o chefe da guarda, o espião-mor; os estamentos; os cargos do saber (24, 40) | discutir a guerra, o tesouro, a lei; mentir; conspirar | a mesa grande com a cabeceira e os lugares por posição; as mesas do escrivão; a antecâmara; a saleta do conselho de poucos |
 | a família: o par, os filhos, o herdeiro, a mãe que governava antes (23, 40) | a vida da casa, a intriga, a sucessão | a ala privada fechada, um quarto para cada um, o berço e a ama; a mesa da família |
 | o pessoal: os escribas, o secretário, o camareiro, o mordomo, os criados (38, 40) | morar e trabalhar na sede | a ala do serviço com as camas (D-972) |

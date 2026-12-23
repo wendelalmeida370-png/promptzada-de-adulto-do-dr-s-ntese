@@ -74,6 +74,7 @@ void main() {
   const PREFS = `varying vec2 vUv; uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uExp; uniform float uTh;
 void main() {
   vec3 c = (texture2D(tSrc, vUv + uTexel * vec2(-1.0, -1.0)).rgb + texture2D(tSrc, vUv + uTexel * vec2(1.0, -1.0)).rgb + texture2D(tSrc, vUv + uTexel * vec2(-1.0, 1.0)).rgb + texture2D(tSrc, vUv + uTexel * vec2(1.0, 1.0)).rgb) * 0.25 * uExp;
+  if (isnan(c.r + c.g + c.b)) c = vec3(0.0); // (what is no number has no light to spread: a glow of the most there is came out of it, L-2639)
   float br = max(c.r, max(c.g, c.b)); float kn = uTh * 0.35; float sq = clamp(br - uTh + kn, 0.0, 2.0 * kn); sq = sq * sq / (4.0 * kn + 1e-5);
   gl_FragColor = vec4(min(c * max(sq, br - uTh) / max(br, 1e-4), vec3(32.0)), 1.0);
 }`;

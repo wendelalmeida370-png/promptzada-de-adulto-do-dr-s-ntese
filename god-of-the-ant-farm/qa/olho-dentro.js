@@ -9,7 +9,8 @@
 //   o3  a quarta parede (D-730, D-738): na taverna, na casa, na ínsula, no sobrado e no paço, o olho fica na sala desde o primeiro
 //       quadro, a mediana nunca a menos de 1 m do ombro (a parte a menos de 1 m é dita), e vê a sala (o chão visto pela lente e pelo
 //       corte, no PC e no celular em pé)
-//   o4  a porta sem salto (D-735): entrando e saindo pela porta, o olho nunca salta num quadro (antes, 4 a 5 m)
+//   o4  a porta sem salto (D-735): entrando e saindo pela porta, o olho nunca salta num quadro (antes, 4 a 5 m) — um prédio de cada tipo, e
+//       um templo de cada povo (o pórtico, o peristilo, a galeria baixa) e os palácios (a parede grossa: L-2636); TIPOS=temple,paco só esses
 //   o5  o quarteirão colado: com o olho para o lado de um vizinho de parede (colado, ou do outro lado de um beco), o vizinho o para —
 //       nunca dentro dele, nada dele entre o olho e o corpo
 //   o6  o save no meio: salvo e aberto com o olho do outro lado da parede e a vista da sala ligada — o olho de volta atrás do corpo, a
@@ -34,6 +35,14 @@
 //       espessura de uma parede (as duas faces dela de costas para ele: não se desenham), o que sobraria dela no ar (os batentes das
 //       portas e das janelas até a verga, as molduras que saem da parede até 12 cm) está todo no corte, de canto a canto e até o teto; a
 //       folha aberta sai com o batente dela; e a parede ao lado fica inteira
+//   o17 o pórtico e o pátio (L-2636): num templo de cada povo com o anexo aberto entre colunas, o corpo vem da rua e fica de pé no pórtico
+//       — o olho longe da cabeça —, entra, volta ao pórtico e vira para a fachada: o prédio deixado se fecha, e nada da fachada é cortado; num
+//       pátio dentro da casca, chegando de uma sala, o olho fica nas paredes do pátio, nunca na cabeça
+//   o18 os lances (L-2529): cada tipo de escada da cidade — à galeria aberta, pelo alçapão, a de mão ao jirau, ao andar e ao terraço —, o corpo
+//       posto no pé dela sobe e desce com o olho atrás, de lado e olhando para baixo — o olho nunca na cabeça, nenhum salto num quadro, o
+//       verificador limpo, o corpo no andar de chegada; no terraço o olho está ao ar livre; o pé da escada de um porão é dito à parte (T-2405:
+//       as paredes dele são terra, e o olho fica nelas). E a parede do lado (L-2535): com o olho e o corpo dentro da sala, junto de uma
+//       parede que nenhum dos dois passou, nada da face dela está no corte
 //   node qa/olho-dentro.js [mundo]          (padrão: o mundo pronto «metropole»; ONLY=o1,o4 roda só essas partes)
 const path = require('path');
 const M = require(path.join(__dirname, 'nodemundo.js'));
@@ -76,8 +85,9 @@ function frame(tag) {
   const p = Av.pos(); if (!p) return; C3.update(RDT, Object.assign({ h: 1.75 }, p), CAM);
   if (rec) { const bad = QA.eye(); const sky = skyNow(); if (sky) bad.push(sky); rec.n++; if (bad.length) { rec.bad++; if (!rec.first) rec.first = `${tag}: ${bad[0]}`; }
     // (the jump: with the building open to the eye now or the frame before — the door's frames; out of doors on the way to it, a wall
-    // swept into the boom brings the eye in at once, the L-1140's rule — T-1765)
-    const l = C3.last; const op = !!C3.open(); if (rec.prev && (op || rec.op)) { const j = Math.hypot(l.pos[0] - rec.prev[0], l.pos[1] - rec.prev[1], l.pos[2] - rec.prev[2]); if (j > rec.jump) { rec.jump = j; rec.jumpAt = tag; } } rec.prev = l.pos.slice(); rec.op = op; rec.cur.push(l.cur); }
+    // swept into the boom brings the eye in at once, the L-1140's rule — T-1765; less the arc the hand itself turned the eye through in the
+    // frame, up to 4 rad/s: the eye going round the body is no jump — T-2409)
+    const l = C3.last; const op = !!C3.open(); if (rec.prev && (op || rec.op)) { const j = Math.hypot(l.pos[0] - rec.prev[0], l.pos[1] - rec.prev[1], l.pos[2] - rec.prev[2]) - Math.abs(wrap(C3.yaw - rec.yaw)) * rec.raio; if (j > rec.jump) { rec.jump = j; rec.jumpAt = tag; } } rec.prev = l.pos.slice(); rec.yaw = C3.yaw; rec.raio = Math.hypot(l.pos[0] - l.piv[0], l.pos[2] - l.piv[2]); rec.op = op; rec.cur.push(l.cur); }
 }
 const frames = (n, tag) => { for (let k = 0; k < n; k++) frame(tag || ''); };
 const watch = () => (rec = { n: 0, bad: 0, first: '', jump: 0, jumpAt: '', prev: null, cur: [] });
@@ -226,7 +236,8 @@ if (want('o3')) {
 // ================================ o4: a porta sem salto ================================
 if (want('o4')) {
   const res = []; let worst = 0, bad = 0, tot = 0;
-  for (const t of ['house', 'taverna', 'insula', 'sobrado', 'temple', 'paco', 'armazem', 'biblioteca', 'olaria', 'workshop']) for (const b of built(t)) { // (the last two: the ready «cidade» has no ínsula, temple, armazém nor library)
+  const TIPOS = process.env.TIPOS ? process.env.TIPOS.split(',') : ['house', 'taverna', 'insula', 'sobrado', 'temple', 'paco', 'palacio', 'grande_palacio', 'armazem', 'biblioteca', 'olaria', 'workshop']; // (the last two: the ready «cidade» has no ínsula, temple, armazém nor library)
+  for (const t of TIPOS) for (const st of t === 'temple' ? [...new Set(built(t).map(b => b.style))] : [null]) for (const b of built(t).filter(q => st === null || q.style === st)) {
     const p = Sp.planNow(b); if (!p || !p.ok || !p.entrance) continue; const mr = mainRoom(b, p); if (!mr) continue;
     watch(); const r = enter(b, { x: mr.x, z: mr.z, lv: mr.lv }); if (!r.ok || !r.walked || !r.inside) { unwatch(); continue; }
     frames(20, 'dentro'); const In1 = unwatch();
@@ -235,12 +246,68 @@ if (want('o4')) {
     // building is passed over, T-1763)
     watch(); const outOk = r.leave('sai') && !Av.indoors(); frames(40, 'rua'); const Out = unwatch(); if (!outOk) continue;
     const j = Math.max(In1.jump, Out.jump); worst = Math.max(worst, j); bad += In1.bad + Out.bad; tot += In1.n + Out.n;
-    res.push(`${t}#${b.id} entra ${r2(In1.jump)} m · sai ${r2(Out.jump)} m${In1.bad + Out.bad ? ' (' + (In1.first || Out.first) + ')' : ''}`); break;
+    res.push(`${t}${st ? '/' + st : ''}#${b.id} entra ${r2(In1.jump)} m · sai ${r2(Out.jump)} m${In1.bad + Out.bad ? ' (' + (In1.first || Out.first) + ')' : ''}`); break;
   }
-  ok('o4 a porta sem salto: entrando e saindo pela porta, o olho nunca salta num quadro', res.length >= 5 && worst < 0.5 && bad === 0, `${res.length} prédios · o maior salto ${r2(worst)} m num quadro (antes: 4,2 a 4,8 m) · verificador ${bad}/${tot} · ${res.join(' · ')}`);
+  ok('o4 a porta sem salto: entrando e saindo pela porta, o olho nunca salta num quadro', res.length >= (process.env.TIPOS ? 1 : 5) && worst < 0.5 && bad === 0, `${res.length} prédios · o maior salto ${r2(worst)} m num quadro (antes: 4,2 a 4,8 m) · verificador ${bad}/${tot} · ${res.join(' · ')}`);
+}
+
+// ================================ o17: o pórtico e o pátio ================================
+if (want('o17')) {
+  const res = [], res2 = []; let mal = 0; const naSala = (p, m, x, z) => x > m.r[0] && x < m.r[2] && z > m.r[1] && z < m.r[3];
+  const alto = p => (p.shell.annex || []).find(a => p.rooms.some(m => m.open && (m.lv || 0) === (a.lv || 0) && m.r[0] >= a.r[0] - 0.1 && m.r[1] >= a.r[1] - 0.1 && m.r[2] <= a.r[2] + 0.1 && m.r[3] <= a.r[3] + 0.1) && naSala(p, a, p.entrance.x, p.entrance.z - 0.2));
+  for (const st of [...new Set(built('temple').map(b => b.style))]) for (const b of built('temple').filter(q => q.style === st)) {
+    const p = Sp.planNow(b); if (!p || !p.ok || !p.entrance) continue; const a = alto(p); if (!a) continue; const mr = mainRoom(b, p); if (!mr) continue;
+    // (from the street to the middle of the portico, and a moment there: the eye never at the head; then in, and out to the same place)
+    const e = p.entrance, S0 = p.shell.r; const P0 = [b.x * TL + e.x, b.y * TL + (S0[3] + a.r[3]) / 2]; watch(); const r = enter(b, { x: mr.x, z: mr.z, lv: mr.lv }); if (!r.ok || !r.walked || !r.inside) { unwatch(); continue; }
+    frames(20, 'dentro'); if (!walkTo(P0[0], P0[1], 'volta', { max: 1500 })) { unwatch(); continue; } frames(90, 'no pórtico'); const R = unwatch(); const cur1 = R.cur.slice(-40).reduce((x, c) => x + c, 0) / 40;
+    // (turned to the front, as a hand turns it — a second and a half —: the eye out in the street, the building closed, the front whole)
+    const y0 = C3.yaw, y1 = -Math.PI / 2; watch(); for (let k = 0; k < 90; k++) { C3.yaw = y0 + wrap(y1 - y0) * (k + 1) / 90; frame('vira'); } frames(60, 'olha a fachada'); const R2 = unwatch(); const E = C3.last.pos, ez = E[2] - b.y * TL; const cortes = C3.cutBoxes().length, aberto = !!C3.open();
+    // (and from the street, straight to the portico: another life, the eye behind it out of doors)
+    const D = r.D; release(); const v = grownUp(b); fresh(v); v.inside = 0; const o0 = stepsWay(b, p, D); v.x = o0.from[0] / TL; v.y = o0.from[1] / TL; let cur2 = -1; if (take(v, Math.atan2(-D.nz, -D.nx))) { frames(6, 'fora'); watch(); for (const q of o0.way) walkTo(q[0], q[1], 'chega'); walkTo(P0[0], P0[1], 'chega'); frames(150, 'parado no pórtico'); const R3 = unwatch(); cur2 = Math.min(...R3.cur.slice(-60)); if (R3.bad) mal++; }
+    const bom = R.bad === 0 && cur1 > 1.2 && R2.bad === 0 && !aberto && cortes === 0 && ez > S0[3] + 0.3 && cur2 > 1.2; if (!bom) mal++;
+    res.push(`${st}#${b.id} (o teto a ${r2(a.h)} m) no pórtico ${r2(cur1)} m do ombro · virado para a fachada ${aberto ? 'aberto' : 'fechado'}, ${cortes} cortes · da rua ${r2(cur2)} m${R.bad + R2.bad ? ' (' + (R.first || R2.first) + ')' : ''}`); break;
+  }
+  for (const t of ['house', 'quartel', 'tecelagem', 'workshop', 'storehouse', 'grande_palacio']) for (const b of built(t)) {
+    const p = Sp.planNow(b); if (!p || !p.ok || !p.entrance || p.shell.kind !== 'rect') continue; const S0 = p.shell.r; const m = p.rooms.find(q => q.open && (q.lv || 0) === (p.entryLv || 0) && q.r[0] > S0[0] - 0.05 && q.r[1] > S0[1] - 0.05 && q.r[2] < S0[2] + 0.05 && q.r[3] < S0[3] + 0.05); if (!m) continue;
+    const pts = []; for (let x = m.r[0] + 0.4; x < m.r[2] - 0.4; x += 0.2) for (let z = m.r[1] + 0.4; z < m.r[3] - 0.4; z += 0.2) if (In.walk(b, m.lv, x, z, 0.36)) pts.push([x, z]); if (!pts.length) continue; const cx = (m.r[0] + m.r[2]) / 2, cz = (m.r[1] + m.r[3]) / 2; pts.sort((q, c) => Math.hypot(q[0] - cx, q[1] - cz) - Math.hypot(c[0] - cx, c[1] - cz));
+    watch(); const r = enter(b, { x: pts[0][0], z: pts[0][1], lv: m.lv }); if (!r.ok || !r.walked || !r.inside) { unwatch(); continue; } frames(120, 'no pátio'); const R = unwatch(); const cur = Math.min(...R.cur.slice(-60)); if (R.bad || cur < 0.9) mal++;
+    res2.push(`${t}/${b.style}#${b.id} ${r2(cur)} m${R.bad ? ' (' + R.first + ')' : ''}`); break;
+  }
+  ok('o17 o pórtico e o pátio: o olho nunca na cabeça de quem para neles, e a fachada inteira para quem se vira para ela', res.length >= 2 && res2.length >= 2 && !mal, `${res.join(' | ')} || pátios: ${res2.join(' · ')}`);
 }
 
 // ================================ o5: o quarteirão colado ================================
+if (want('o18')) {
+  const med = L => { const a = L.slice().sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; }; const res = [], pes = []; let mal = 0, feitos = 0;
+  // (one building of each kind of flight, of the first types that have it; the kind said by where it goes)
+  const alvo = new Map(); for (const t of ['taverna', 'house', 'hut', 'sobrado', 'insula', 'storehouse', 'oficina', 'quartel']) for (const b of built(t)) { const p = Sp.planNow(b); if (!p || !p.ok || p.shell.kind === 'aberta') continue;
+    for (const s of p.stairs) { if (s.kind === 'degraus') continue; const up = p.levels.find(q => q.lv === s.lv1), nm = s.lv0 < 0 ? 'porão' : `${s.kind} ${s.hole ? 'pelo alçapão ' : ''}→ ${up ? up.kind : '?'}`; if (!alvo.has(nm)) alvo.set(nm, [b, p, s]); } }
+  // (the eye given a turn and a tilt, held to them as the hand holds it, up and down the flight)
+  const lance = (b, p, s, giro, tilt, nm) => { const dir = Math.atan2(s.dir[1], s.dir[0]); if (!pousaEm(b, s.a, s.lv0)) return null; const out = [];
+    for (const [tag, vai, chega] of [['sobe', () => Av.up(s.id), s.lv1], ['desce', () => Av.down(s.id), s.lv0]]) {
+      C3.pitch = tilt; C3.yaw = dir + giro; frames(40, 'antes'); watch(); if (!vai()) { unwatch(); out.push({ tag, no: true }); break; } const cs = [];
+      for (let k = 0; k < 900; k++) { const was = !!Av.flight(); C3.yaw = dir + giro; frame(`${nm} ${tag} ${r2(giro)}/${tilt}`); const l = C3.last; cs.push(Math.hypot(l.pos[0] - l.piv[0], l.pos[1] - l.piv[1], l.pos[2] - l.piv[2])); if (was && !Av.flight()) break; }
+      const R = unwatch(); frames(45, 'fim'); const inn = Av.indoors(), l = C3.last;
+      out.push({ tag, min: Math.min(...cs), med: med(cs), perto: cs.filter(c => c < 0.6).length, n: cs.length, R, lv: inn && inn.lv === chega, ceu: !C3.open(), longe: Math.hypot(l.pos[0] - l.piv[0], l.pos[1] - l.piv[1], l.pos[2] - l.piv[2]) }); }
+    return out; };
+  for (const [nm, [b, p, s]] of alvo) for (const [giro, tilt] of [[0, 0.26], [Math.PI / 2, 0.26], [0, 0.9]]) {
+    const L = lance(b, p, s, giro, tilt, nm); if (!L) continue; const ar = nm.includes('terraco');
+    for (const q of L) { if (q.no) continue; feitos++;
+      if (nm === 'porão') { if (tilt === 0.26 && !giro) pes.push(`${b.type}#${b.id} ${q.tag}: ${q.perto} de ${q.n} quadros com o olho na cabeça`); if (q.R.jump > 0.6) { mal++; res.push(`${nm} ${b.type}#${b.id} ${q.tag}: salto de ${r2(q.R.jump)} m`); } continue; }
+      const bad = q.min < 0.6 || q.R.jump > 0.5 || q.R.bad || !q.lv || (ar && q.tag === 'sobe' && (!q.ceu || q.longe < 2.5)); if (bad) mal++;
+      if (bad || (!giro && tilt === 0.26)) res.push(`${nm} (${b.type}#${b.id}) ${q.tag}: a ${r2(q.med)} m (o menos ${r2(q.min)}), salto ${r2(q.R.jump)}${q.R.bad ? `, ${q.R.bad} quadros maus: ${q.R.first.slice(0, 120)}` : ''}${q.lv ? '' : ', NÃO CHEGOU'}`); } }
+  ok('o18 os-lances', !mal && alvo.size >= 4 && feitos >= alvo.size * 4, `${alvo.size} tipos de lance, ${feitos} subidas e descidas: ${res.join(' · ')}${pes.length ? ` · o porão (T-2405): ${pes.join('; ')}` : ''}`);
+  // (the wall at the side: a body in the middle of a room and one near a wall, the eye turned all round; the frames with the eye in the room too)
+  const furos = []; let vistos = 0, casas = 0; const naFace = (b, p, m) => { const E = C3.last.pos, P0 = Av.pos(), X0 = b.x * TL, Z0 = b.y * TL, r = m.r, y = Sp.plinth(b).y0 + (p.levels.find(q => q.lv === (m.lv || 0)) || { y: 0 }).y;
+    for (const [k, i, s] of [[0, 0, 1], [1, 1, 1], [0, 2, -1], [1, 3, -1]]) { const O = k ? Z0 : X0, U = k ? X0 : Z0, f = O + r[i], de = ((k ? E[2] : E[0]) - f) * s, db = ((k ? P0.Z : P0.X) - f) * s; if (de < 0.12 || db < 0.12) continue; vistos++;
+      for (let u = r[k ? 0 : 1] + 0.1; u < r[k ? 2 : 3] - 0.1; u += 0.15) for (const h of [0.4, 1.3, 2]) if (C3.inCut(k ? U + u : f - s * 0.02, y + h, k ? f - s * 0.02 : U + u)) return `${b.type}#${b.id}, a face a ${r2(de)} m do olho e ${r2(db)} do corpo`; }
+    return ''; };
+  for (const t of ['house', 'taverna', 'insula']) for (const b of built(t).slice(0, 3)) { const p = Sp.planNow(b), mr = p && p.ok && mainRoom(b, p); if (!mr) continue; casas++;
+    const quina = mr.pts.slice().sort((a, c) => Math.min(a[0] - mr.m.r[0], mr.m.r[2] - a[0]) - Math.min(c[0] - mr.m.r[0], mr.m.r[2] - c[0]))[0];
+    for (const at of [mr.pts[0], quina]) { if (!pousaEm(b, at, mr.lv)) continue; C3.pitch = 0.3; for (let k = 0; k < 72; k++) { C3.yaw += Math.PI / 36; frame('a parede do lado'); const inn = Av.indoors(); if (!inn || inn.b !== b) break; const f = naFace(b, p, mr.m); if (f && furos.length < 4) furos.push(f); } } }
+  ok('o18 a-parede-do-lado', casas >= 5 && vistos > 1000 && !furos.length, `${casas} salas, ${vistos} paredes olhadas com o olho e o corpo dentro: ${furos.length ? 'CORTADAS: ' + furos.join(' · ') : 'nenhuma com a face no corte'}`);
+}
+
 if (want('o5')) {
   const N = G.N; const res = []; let bad = 0, tot = 0, stopped = 0; const first = [];
   for (const t of ['house', 'insula', 'sobrado', 'taverna']) for (const b of built(t)) {
@@ -332,12 +399,13 @@ if (want('o9')) {
   const out = {}; const v = grownUp(b); release(); fresh(v); v.inside = 0; const D = doorOut(b, p); const o0 = D.at(4); v.x = o0[0] / TL; v.y = o0[1] / TL;
   take(v, 0); CAM.aspect = PHONE; frames(200, 'rua'); out.celRua = [Math.round(C3.last.fov), Math.round(across(C3.last.fov, PHONE))];
   CAM.aspect = PC; frames(200, 'rua'); out.pcRua = Math.round(C3.last.fov);
+  // (slowly: less than a quarter of the opening in the first three tenths of a second — of the number the eye has, not of 2° written here, T-2501)
   placeIn(b, mr.pts[0]); CAM.aspect = PC; const f0 = C3.last.fov; frames(18, 'entra'); out.pcEntra03 = r2(C3.last.fov - f0); frames(240, 'dentro'); out.pcDentro = Math.round(C3.last.fov);
   CAM.aspect = PHONE; frames(200, 'dentro'); out.celDentro = [Math.round(C3.last.fov), Math.round(across(C3.last.fov, PHONE))]; CAM.aspect = PC; frames(200, 'dentro');
   // (someone talking with the body, by it: the eye comes in — the lens stays)
   const me = G.Possess.body(); const o = grownUp(b, q => q.id !== me.id); fresh(o); o.inside = 0; o.x = me.x + 0.8 / TL; o.y = me.y; G.Vg.setTask(o, { type: 'talk', id: me.id, pri: 1.3, wait: 30 * Sp.TIME, kind: 'talk' }); frames(150, 'conversa');
   out.conversa = [Math.round(C3.last.fov), r2(C3.last.cur), !!C3.talking()]; G.Vg.endTask(o); frames(30, 'fim');
-  ok('o9 a lente pela tela: nunca menos de 50° de lado; uns graus a mais dentro, devagar; a conversa dentro de casa não fecha a lente', out.celRua[1] >= 49.5 && out.pcRua === 58 && out.pcEntra03 < 2 && out.pcDentro === 58 + C3.IN_FOV && out.celDentro[1] >= 49.5 && out.conversa[0] >= 58 + C3.IN_FOV - 1, JSON.stringify(out));
+  ok('o9 a lente pela tela: nunca menos de 50° de lado; uns graus a mais dentro, devagar; a conversa dentro de casa não fecha a lente', out.celRua[1] >= 49.5 && out.pcRua === 58 && out.pcEntra03 < 0.25 * C3.IN_FOV && out.pcDentro === 58 + C3.IN_FOV && out.celDentro[1] >= 49.5 && out.conversa[0] >= 58 + C3.IN_FOV - 1, JSON.stringify(out));
 }
 
 // ================================ o10: o corpo contra os móveis ================================

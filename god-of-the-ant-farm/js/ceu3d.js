@@ -173,6 +173,9 @@ vec3 gxGrade( vec3 c ) {
     if (toned) return; toned = true; const SC = THREE.ShaderChunk;
     // (each patch must find its place: a three.js that changed under it is said out loud, not drawn wrong in silence)
     const rep = (n, a, b) => { if (SC[n].indexOf(a) < 0) { console.warn('3D: o pedaço ' + n + ' do three.js mudou — luz incompleta'); return; } SC[n] = SC[n].replace(a, b); };
+    // (a point without a direction — a pole of a turned shape — stays without one, and its triangle has its neighbours': divided by its
+    // own length it was no number, and the whole triangle drew black — L-2639)
+    rep('normal_vertex', 'vNormal = normalize( transformedNormal );', 'vNormal = transformedNormal / max( length( transformedNormal ), 1e-6 );');
     rep('lights_lambert_pars_fragment', 'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', `float nl = dot( geometryNormal, directLight.direction );
 	float dotNL = smoothstep( -0.06, 0.4, nl ) * 0.8 + saturate( nl ) * 0.2;
 	#ifndef RIM

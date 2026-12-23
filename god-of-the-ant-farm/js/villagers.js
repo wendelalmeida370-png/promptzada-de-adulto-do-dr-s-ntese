@@ -805,9 +805,12 @@
   // the one back from the dead, the first families, the newcomers —, so the society hears every couple made and undone in one
   // place: Vg.pairHooks, in the order registered; guard rule 207. The door does what each writer did: both partners, the
   // widowhood over; and the death leaves the survivor a widow of the dead)
+  // (love is of grown people alone — D-1196: the courtship, the kiss, the match, the children, whoever asks and whoever is asked;
+  // the door itself opens to nobody younger, and every module asks Vg.grown; guard rule 745)
+  Vg.LOVE_AGE = 18; Vg.grown = v => !!v && v.age >= Vg.LOVE_AGE;
   Vg.pairHooks = [];
   Vg.pair = function (a, b, como) {
-    if (!a || !b || a === b) return false;
+    if (!a || !b || a === b || !Vg.grown(a) || !Vg.grown(b)) return false;
     a.partner = b.id; b.partner = a.id; a.widow = 0; b.widow = 0;
     for (let i = 0; i < Vg.pairHooks.length; i++) Vg.pairHooks[i](a, b, como || '', true);
     return true;
@@ -832,7 +835,7 @@
   function courtTarget(v) {
     let best = null, bs = -Infinity; const L = G.Lacos;
     for (const o of L.roster(v.set)) {
-      if (o === v || o.g === v.g || o.partner || o.set !== v.set || o.age < 17 || o.age > 55 || o.mourn > 0 || o.sleeping || o.inside || !o.captive !== !v.captive) continue;
+      if (o === v || o.g === v.g || o.partner || o.set !== v.set || !Vg.grown(o) || o.age > 55 || o.mourn > 0 || o.sleeping || o.inside || !o.captive !== !v.captive) continue;
       if (Math.abs(o.age - v.age) > 16 || relatedClose(v, o)) continue;
       if (o.task && o.task.pri > 1) continue;
       const d = G.dist2(v.x, v.y, o.x, o.y); if (d >= 400) continue;
@@ -840,7 +843,7 @@
     }
     return best;
   }
-  const canCourt = v => !v.partner && v.age >= 17 && v.age <= 50 && v.mourn <= 0 && v.courtCD <= 0;
+  const canCourt = v => !v.partner && Vg.grown(v) && v.age <= 50 && v.mourn <= 0 && v.courtCD <= 0;
   // (a talk goes to whom one is fond of, the nearest still counting — a friend ten houses off before a stranger three; whoever one
   // hates is not sought: G.Lacos.peso, the town's own people only, 22b D-573)
   function socialTarget(v) {
@@ -2197,7 +2200,7 @@
   function tryConceive(v) {
     const S = G.S;
     if (v.conceiveDay === S.day) return; v.conceiveDay = S.day;
-    if (v.preg > 0 || v.age < 17 || v.age > 46 || !v.partner || v.sick > 0) return;
+    if (v.preg > 0 || !Vg.grown(v) || v.age > 46 || !v.partner || v.sick > 0) return;
     const p = S.villagers.get(v.partner); if (!p || p.set !== v.set) return;
     if (S.day - v.lastBirth < 1.5) return;
     const kids = v.kids.length; if (kids >= 6) return;

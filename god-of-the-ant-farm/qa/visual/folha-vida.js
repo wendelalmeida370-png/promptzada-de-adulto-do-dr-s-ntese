@@ -21,13 +21,13 @@ const KID = (L, age, s) => Object.assign({}, L, { s }, PROP(age));
 // ------------------------------ many bodies a cell: the pairs and the scenes (22c onda 2) ------------------------------
 // each cell: bodies [mesh, look, X, Z, yaw, state, time 0..1, the other's index for the hands (or -1), the part of two] posed by the
 // game's animator, each one's hands to the other by the frame's own aim (People3D.duoAim) from the other's chest — the bodies of a
-// cell written one after another (the same meshes, in the same order, in every cell of a sheet: the triangles once — a girl for the
-// child taken up, so the second body is a woman's mesh in every cell)
+// cell written one after another (the same meshes, in the same order, in every cell of a sheet: the triangles once — the neutral form
+// for everybody: a child is never posed on a grown woman's, L-2618)
 if (what === 'pares' || what === 'grupos' || what === 'criancas') {
   const THREE = L0.THREE, M0 = () => new THREE.Matrix4(); const LM = Object.assign({}, LOOK, { fem: false, s: 1 }), LF = Object.assign({}, LOOK, { fem: true, s: 0.95 }), LK = KID(LOOK, 8, 1.2 / 1.75);
-  const cells = [], names = []; const KIND = what === 'pares' ? 2 : 4;
+  const cells = [], names = []; const KIND = what === 'pares' ? 2 : 4, C = MESH.corpoM;
   if (what === 'criancas') { // (the man, the girl of 12, the boy of 8, the girl of 3: the size and the proportions of each age)
-    const AGES = [[MESH.corpoM, LM], [MESH.corpoF, KID(LF, 12, 1.45 / 1.75 * 0.97)], [MESH.corpoM, KID(LM, 8, 1.2 / 1.75)], [MESH.corpoF, KID(LF, 3, 0.92 / 1.75 * 0.97)]];
+    const AGES = [[C, LM], [C, KID(LM, 12, 1.45 / 1.75 * 0.97)], [C, KID(LM, 8, 1.2 / 1.75)], [C, KID(LM, 3, 0.92 / 1.75 * 0.97)]];
     const row = (st, u) => AGES.map(([m, L], i) => [m, L, (i - 1.5) * 0.7, 0, Math.PI / 2, st ? { clip: st } : null, u + 0.1 * i, -1]);
     cells.push(row(null, 0.3)); names.push('30, 12, 8 e 3 anos, parados');
     cells.push(row('brincar', 0.3)); names.push('brincando');
@@ -38,17 +38,17 @@ if (what === 'pares' || what === 'grupos' || what === 'criancas') {
   if (what === 'pares') {
     for (const act of ['hug', 'kiss', 'console', 'handhold', 'carry', 'toast', 'shove', 'separate']) { const d = A.DUO[act]; const ea = d.a, eb = d.b || (act === 'console' ? { clip: 'mourn' } : act === 'carry' ? A.DUO.carried.b : null);
       const kid = act === 'carry'; const mid = (ea.win[0] + ea.win[1]) / 2;
-      cells.push([[MESH.corpoM, LM, 0, 0, Math.PI / 2, ea, mid, 1], [MESH.corpoF, kid ? KID(LF, 8, 0.69) : LF, 0, SA[act], -Math.PI / 2, eb, mid, 0]]); names.push(act); }
+      cells.push([[C, LM, 0, 0, Math.PI / 2, ea, mid, 1], [C, kid ? KID(LF, 8, 0.69) : LF, 0, SA[act], -Math.PI / 2, eb, mid, 0]]); names.push(act); }
     for (const k of ['aperto', 'antebraco', 'reverencia', 'baixa']) { const e = A.GREET[k], o = k === 'baixa' ? A.GREET.nobre : e; const mid = e.hands ? (e.win[0] + e.win[1]) / 2 : 0.5;
-      cells.push([[MESH.corpoM, LM, 0, 0, Math.PI / 2, e, mid, e.hands ? 1 : -1], [MESH.corpoF, LF, 0, 0.95, -Math.PI / 2, o, mid, o.hands ? 0 : -1]]); names.push('cumprimento ' + k); }
+      cells.push([[C, LM, 0, 0, Math.PI / 2, e, mid, e.hands ? 1 : -1], [C, LF, 0, 0.95, -Math.PI / 2, o, mid, o.hands ? 0 : -1]]); names.push('cumprimento ' + k); }
   } else if (what === 'grupos') {
-    const ring = (sts, r) => sts.map((st, i) => { const a = i / sts.length * Math.PI * 2 + 0.4; return [i % 2 ? MESH.corpoF : MESH.corpoM, i % 2 ? LF : LM, Math.cos(a) * r, Math.sin(a) * r, a + Math.PI, { clip: st }, 0.3 + 0.17 * i, -1]; });
+    const ring = (sts, r) => sts.map((st, i) => { const a = i / sts.length * Math.PI * 2 + 0.4; return [C, i % 2 ? LF : LM, Math.cos(a) * r, Math.sin(a) * r, a + Math.PI, { clip: st }, 0.3 + 0.17 * i, -1]; });
     cells.push(ring(['ato-chorar-joelhos', 'mourn', 'ato-luto-roda', 'ato-luto-roda'], 1.1)); names.push('a roda do luto');
-    const row = (sts, gap, yaw) => sts.map((st, i) => [i % 2 ? MESH.corpoF : MESH.corpoM, i % 2 ? LF : LM, (i - 1.5) * gap, 0, yaw, { clip: st }, 0.2 + 0.23 * i, -1]);
+    const row = (sts, gap, yaw) => sts.map((st, i) => [C, i % 2 ? LF : LM, (i - 1.5) * gap, 0, yaw, { clip: st }, 0.2 + 0.23 * i, -1]);
     cells.push(row(['fam-festa', 'ato-vaia', 'mourn', 'ato-olhar-longe'], 0.75, Math.PI / 2)); names.push('a multidao no cadafalso');
     cells.push(row(['ato-treino', 'ato-treino', 'ato-treino', 'ato-treino'], 0.85, Math.PI / 2)); names.push('o treino (cada um na sua fase)');
     cells.push(row(['ato-alegria', 'fam-festa', 'dance', 'ato-alegria'], 0.8, Math.PI / 2)); names.push('a festa');
-    const LG = KID(LF, 8, 1.2 / 1.75 * 0.97); cells.push([[MESH.corpoM, LK, -1.35, 0, 1.2, { clip: 'brincar' }, 0.3, -1], [MESH.corpoF, LG, -0.45, 0, 1.9, { clip: 'soc-rir' }, 0.4, -1], [MESH.corpoM, LK, 0.45, 0, Math.PI / 2, { clip: 'crianca-cao' }, 0.5, -1], [MESH.corpoF, LG, 1.35, 0, 2.2, { clip: 'brincar' }, 0.7, -1]]); names.push('as criancas (e o cao, fora da folha)');
+    const LG = KID(LF, 8, 1.2 / 1.75 * 0.97); cells.push([[C, LK, -1.35, 0, 1.2, { clip: 'brincar' }, 0.3, -1], [C, LG, -0.45, 0, 1.9, { clip: 'soc-rir' }, 0.4, -1], [C, LK, 0.45, 0, Math.PI / 2, { clip: 'crianca-cao' }, 0.5, -1], [C, LG, 1.35, 0, 2.2, { clip: 'brincar' }, 0.7, -1]]); names.push('as criancas (e o cao, fora da folha)');
   }
   const first = cells[0]; const meshes = first.map(b => b[0]); const ns = meshes.map(m => m.n); const N = ns.reduce((x, y) => x + y, 0);
   const tri = []; let off = 0; for (const m of meshes) { for (const i of m.idx) tri.push(i + off); off += m.n; }

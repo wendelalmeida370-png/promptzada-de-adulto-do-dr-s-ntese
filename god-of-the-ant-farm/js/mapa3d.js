@@ -25,101 +25,22 @@
 //  Só se vê: não escreve no mundo nem tira de acaso nenhum (regra 738).
 // ============================================================
 (function (G) {
-  const Mp = G.Mapa3D = {}; const T = G.T, SEA = G.SEA; let THREE = null;
-  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), mix = (a, b, t) => a + (b - a) * t; const passo = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  const H = (a, b, c) => G.hash(Math.imul(a | 0, 7919) + Math.imul(b | 0, 104729) + (c | 0)); // (0–1, of the place alone)
-
-  // what each people draws its world on, the first of these it has (D-440): the hide scraped thin, the pith of the river's reed, the bark beaten
-  // flat, the clay it fires — or a board of the wood that every people fells
-  const SUPORTE = { grego: ['couro'], egipcio: ['papiro', 'couro'], romano: ['couro'], asteca: ['amate'], nordico: ['couro'], classico: ['barro'] };
-  Mp.suporte = function (fid) { const f = G.Fac.get(fid), O = G.Origem; for (const m of SUPORTE[(f && f.civ) || 'classico'] || SUPORTE.classico) if (O && O.matOK && O.matOK(fid, m)) return m; return 'madeira'; };
-  // ------------------------------ what the people knows ------------------------------
-  // (a town of its own or of a people it has met; a ruin is nobody's)
-  const COR = q => { const c = G.Fac.COLORS && G.Fac.COLORS[q.color]; return typeof c === 'string' ? c : (c && (c.hex || c.c || c.main)) || '#a33d2a'; };
-  const vive = s => s && !s.ruin && !s.dead && s.cx !== undefined;
-  // D: { fid, povo, N, x0, y0, w, h (the window, in tiles), G (cells across), gw, gh, ter (land, −1…1 about the shore), rio, alt (metres over
-  // the sea), mata, neve, sabe (0–1, how well this place is known), mar (0–1, the sea seen), casas: [{ x, y, t (its tier), cap, meu, cor, nome }],
-  // vias: [[x, y]…]…, marcos: [{ k: 'exercito' | 'frota' | 'inimigo', x, y, n, cor }], sig }
-  // (the long works are done in steps — yield —, so a room that opens never stops a frame for them; asked at once, all of them)
-  const tudo = g => { let r; do r = g.next(); while (!r.done); return r.value; }; Mp.dados = (fid, asp) => tudo(leia(fid, asp)); Mp.risca = D => tudo(risque(D)); Mp.leia = leia; Mp.risque = risque;
-  function* leia(fid, asp) {
-    const S = G.S, f = S && G.Fac.get(fid); if (!f) return null; const N = G.N, K = G.Know; asp = asp || 1.4; const KN = (S.know && S.know[fid]) || null;
-    const corDe = COR; const casas = [];
-    // (nothing is made by asking: the relations are read where they are, G.Fac.rel would make the one that is missing)
-    const conhece = o => { const r = f.rel && f.rel[o.id]; return !!(r && r.met) || !!(KN && KN.f && KN.f[o.id]); }, guerra = o => { const r = f.rel && f.rel[o]; return !!r && r.st === 'guerra'; };
-    for (const s of S.settlements.values()) { if (!vive(s)) continue; const o = G.Fac.ofSet(s.id || s); if (!o) continue; const meu = o.id === fid; if (!meu && !conhece(o)) continue; const cap = o.capital === s.id;
-      casas.push({ id: s.id, x: s.cx, y: s.cy, t: s.tier || 0, cap, meu, cor: corDe(o), povo: o.civ, r: s.radius || 6 }); }
-    const meus = casas.filter(c => c.meu); if (!meus.length) return null;
-    // the window: the people's towns with room around, the towns it knows within reach, the whole world at most
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const cabe = (x, y, r) => { x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r); }; for (const c of meus) cabe(c.x, c.y, 26); const mx = (x0 + x1) / 2, my = (y0 + y1) / 2; for (const c of casas) if (!c.meu && Math.hypot(c.x - mx, c.y - my) < N * 0.45) cabe(c.x, c.y, 12);
-    let w = Math.max(x1 - x0, 64), h = Math.max(y1 - y0, 64 / asp); if (w / h < asp) w = h * asp; else h = w / asp; const mxw = N * 1.12; if (w > mxw * Math.max(1, asp)) { w = mxw * Math.max(1, asp); h = w / asp; } if (h > mxw) { h = mxw; w = h * asp; }
-    const meio = (a, b, l) => { const m = (a + b) / 2; return l >= N ? (N - l) / 2 : clamp(m - l / 2, -4, N + 4 - l); }; x0 = meio(x0, x1, w); y0 = meio(y0, y1, h);
-    // the lands: what is known of each (G.Know's states; the one where one of its towns stands is home)
-    const regs = K ? K.regions() : []; const est = new Uint8Array(regs.length + 1); if (K) for (const r of regs) { const e = KN && KN.r[r.key]; est[r.idx] = e ? e.s : 0; } for (const c of meus) { const r = K && K.at(Math.floor(c.x), Math.floor(c.y)); if (r) est[r.idx] = 5; }
-    const reg = (x, y) => { if (!K) return 5; const i = K.compAt(y * N + x); return i >= 0 ? est[i] : 0; };
-    // (a tile's land, its river, its woods, its height, blurred by its neighbours: so a shore is a line, not a stair)
-    const gw = 176, gh = Math.max(24, Math.round(gw / asp)), n = gw * gh; const D = { fid, povo: f.civ || 'classico', base: Mp.suporte(fid), N, x0, y0, w, h, gw, gh, ter: new Float32Array(n), rio: new Float32Array(n), alt: new Float32Array(n), mata: new Float32Array(n), neve: new Float32Array(n), visto: new Float32Array(n), mar: new Float32Array(n), casas, vias: [], marcos: [], cor: corDe(f) };
-    const inb = (x, y) => x >= 0 && y >= 0 && x < N && y < N; const V = N + 1; const L1 = new Float32Array(N * N), R1 = new Float32Array(N * N); for (let i = 0; i < N * N; i++) { L1[i] = S.type[i] > T.SEA ? 1 : 0; R1[i] = S.type[i] === T.RIVER ? 1 : 0; } yield;
-    const PES = [1, 2, 1]; const turva = A => { const B = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let s = 0, p = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const q = PES[i + 1] * PES[j + 1]; p += q; if (inb(x + i, y + j)) s += q * A[(y + j) * N + x + i]; } B[y * N + x] = s / p; } return B; };
-    const LB = turva(L1); yield; const RB = turva(R1); yield; const le = (A, x, y) => { x -= 0.5; y -= 0.5; const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j; const q = (p, r) => (inb(p, r) ? A[r * N + p] : 0); return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; };
-    const C = 8, cells = KN && KN.c ? KN.c : {}, NC = Math.ceil(N / C); const viu = (x, y) => { let m = 0; for (const c of meus) { const d = Math.hypot(c.x - x, c.y - y); m = Math.max(m, 1 - passo(12, 30, d)); } const cx = Math.floor(x / C), cy = Math.floor(y / C); for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { if (cx + i < 0 || cy + j < 0 || cx + i >= NC) continue; if (cells[(cy + j) * NC + cx + i]) { const d = Math.hypot((cx + i + 0.5) * C - x, (cy + j + 0.5) * C - y); m = Math.max(m, 1 - passo(C * 0.5, C * 1.5, d)); } } return m; };
-    let hmx = 1; for (let j = 0; j < gh; j++) { if (j % 8 === 7) yield; for (let i = 0; i < gw; i++) {
-      const k = j * gw + i, x = x0 + (i + 0.5) / gw * w, y = y0 + (j + 0.5) / gh * h, X = Math.floor(x), Y = Math.floor(y); let t = le(LB, x, y) * 2 - 1, sb = 0;
-      if (inb(X, Y) && t > -0.6) { let e = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if (inb(X + a, Y + b)) e = Math.max(e, reg(X + a, Y + b)); let d = 1e9; for (const c of casas) d = Math.min(d, Math.hypot(c.x - x, c.y - y) * (c.meu ? 1 : 1.6)); const perto = 1 - passo(14, 70, d); sb = e >= 5 ? 0.35 + 0.65 * perto : e === 4 ? 0.8 : e === 3 ? 0.55 : e === 2 ? 0.25 : 0; if (!e) t = -1; else if (e < 2) t = -1; }
-      D.ter[k] = t; D.visto[k] = sb; D.rio[k] = le(RB, x, y); const q = inb(X, Y) ? S.H[Y * V + X] - SEA : 0; D.alt[k] = Math.max(0, q); if (t > 0) hmx = Math.max(hmx, q); D.mar[k] = viu(x, y);
-      if (inb(X, Y) && t > 0) { let m = 0, c = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if (inb(X + a, Y + b)) { c++; if (S.treeAt[(Y + b) * N + X + a]) m++; } D.mata[k] = m / c; D.neve[k] = S.temp ? 1 - S.temp[Y * N + X] / 255 : 0; } } }
-    yield; D.hmx = hmx; const dentro = (x, y) => x > x0 && y > y0 && x < x0 + w && y < y0 + h; D.casas = casas.filter(c => dentro(c.x, c.y));
-    // the roads: outside the streets of a town, from tile to tile, each drawn a little to the middle of its neighbours
-    const E = new Uint8Array(N * N); const naRua = (x, y) => casas.some(c => Math.hypot(c.x - x, c.y - y) < c.r * 0.8); for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (S.road[y * N + x] && dentro(x, y) && !naRua(x + 0.5, y + 0.5)) E[y * N + x] = 1; const VZ = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
-    const lisa = i => { const x = i % N, y = (i / N) | 0; let a = x + 0.5, b = y + 0.5, c = 1; for (const [p, q] of VZ) if (E[(y + q) * N + x + p]) { a += x + p + 0.5; b += y + q + 0.5; c++; } return [a / c, b / c]; };
-    for (let i = 0; i < N * N; i++) if (E[i] === 1) { const cam = [i]; E[i] = 2; let a = i; for (let g = 0; g < 400; g++) { const x = a % N, y = (a / N) | 0; let p = -1; for (const [u, v] of VZ) { const j = (y + v) * N + x + u; if (E[j] === 1) { p = j; break; } } if (p < 0) break; E[p] = 2; cam.push(p); a = p; } const a0 = lisa(cam[0]), b0 = lisa(cam[cam.length - 1]), vai = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]); if (vai > 7 && cam.length < vai * 1.9) D.vias.push(cam.map(lisa)); } // (a way that goes somewhere: not the streets of a town, wound upon themselves)
-    yield; D.meus = meus; D.marcos = Mp.marcos(D); return D;
-  }
-  // the pieces on it: its armies and its fleets where they are now, the enemy's near its towns (pure: only reads)
-  Mp.marcos = function (D) {
-    const S = G.S, fid = D.fid, f = G.Fac.get(fid), meus = D.meus, out = []; if (!f) return out; const dentro = (x, y) => x > D.x0 && y > D.y0 && x < D.x0 + D.w && y < D.y0 + D.h; const guerra = o => { const r = f.rel && f.rel[o]; return !!r && r.st === 'guerra'; }; const corDe = COR;
-    if (S.wz && S.wz.armies) for (const a of S.wz.armies) { if (a.done) continue; const meu = a.fac === fid; if (!meu && !guerra(a.fac)) continue; let sx = 0, sy = 0, c = 0; for (const id of a.members || []) { const v = S.villagers.get(id); if (v && !v.aboard) { sx += v.x; sy += v.y; c++; } } if (c < 3) continue; const x = sx / c, y = sy / c; if (!dentro(x, y) || (!meu && !meus.some(q => Math.hypot(q.x - x, q.y - y) < 34))) continue; const o = G.Fac.get(a.fac); out.push({ id: 'e' + a.id, k: meu ? 'exercito' : 'inimigo', x, y, n: c, cor: o ? corDe(o) : '#222' }); }
-    if (S.fleets) for (const l of S.fleets) { if (l.fac !== fid || l.end || l.done) continue; const ns = (l.ships || []).map(id => (S.ships || []).find(o => o.id === id)).filter(Boolean); if (!ns.length) continue; const x = ns.reduce((p, o) => p + o.x, 0) / ns.length, y = ns.reduce((p, o) => p + o.y, 0) / ns.length; if (dentro(x, y)) out.push({ id: 'f' + l.id, k: 'frota', x, y, n: ns.length, cor: corDe(f) }); }
-    return out;
-  };
+  const Mp = G.Mapa3D = {}, Ma = G.Mapa; let THREE = null; const { clamp, mix, passo, H } = Ma;
+  // (what the people knows, the stuff it draws on and the lines of the land are of js/mapa.js, the one map of the game: here their doors for the table)
+  // D: { fid, povo, N, x0, y0, w, h (the window, in tiles), gw, gh (cells), ter, rio, alt, mata, neve, visto, mar, casas: [{ x, y, t (its tier), cap, meu, cor }],
+  // vias: [[x, y]…]…, marcos: [{ k: 'exercito' | 'frota' | 'inimigo', x, y, n, cor }] } — the long works in steps (yield), so a room that opens never stops
+  // a frame for them; asked at once, all of them
+  Mp.suporte = Ma.suporte; Mp.leia = Ma.leia; Mp.risque = Ma.risque; Mp.marcos = Ma.marcos; Mp.dados = (fid, asp) => Ma.tudo(Ma.leia(fid, asp)); Mp.risca = D => Ma.tudo(Ma.risque(D)); const risque = Ma.risque;
   // (what is known has changed: the towns, the lands, the ground — not the pieces, which move by themselves)
-  Mp.sig = function (fid) { const S = G.S, KN = S.know && S.know[fid]; let s = Mp.suporte(fid) + (S.typeVer || 0) + ':'; for (const q of S.settlements.values()) if (vive(q)) { const o = G.Fac.ofSet(q.id || q); s += q.id + (o ? 'f' + o.id : '') + 't' + (q.tier || 0) + ','; } if (KN) { for (const k in KN.r) s += k + '=' + KN.r[k].s + ';'; s += Object.keys(KN.c || {}).length >> 3; } return s; };
+  // (the houses are on it too, D-1390: every work begun, finished, burning or gone is another sheet; the ways of trade are not painted on it)
+  Mp.sig = (fid, asp) => Ma.sig(Ma.reino(fid, asp || 2.05), Ma.PINTA);
 
-  // ------------------------------ the lines ------------------------------
-  // the lines where a field crosses a level (marching squares over the grid, joined end to end): [[[x, y]…]…] in cells; closed ones say so
-  function* curva(D, A, n) {
-    const { gw, gh } = D; const M = new Map(), out = []; const at = (i, j) => (i < 0 || j < 0 || i >= gw || j >= gh ? -1 : A[j * gw + i]); const cruza = (a, b) => clamp((n - a) / ((b - a) || 1e-9), 0.02, 0.98);
-    const seg = (p, q) => { const a = p[2], b = q[2]; if (!M.has(a)) M.set(a, []); if (!M.has(b)) M.set(b, []); const s = { p, q, u: 0 }; M.get(a).push(s); M.get(b).push(s); };
-    for (let j = -1; j < gh; j++) { if (j % 24 === 23) yield; for (let i = -1; i < gw; i++) { const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); const k = (a > n ? 1 : 0) | (b > n ? 2 : 0) | (c > n ? 4 : 0) | (d > n ? 8 : 0); if (!k || k === 15) continue; const id = (x, y, v) => ((y + 1) * (gw + 2) + x + 1) * 2 + v; const N0 = () => [i + cruza(a, b), j, id(i, j, 0)], E0 = () => [i + 1, j + cruza(b, c), id(i + 1, j, 1)], S0 = () => [i + cruza(d, c), j + 1, id(i, j + 1, 0)], O0 = () => [i, j + cruza(a, d), id(i, j, 1)];
-      if (k === 1 || k === 14) seg(O0(), N0()); else if (k === 2 || k === 13) seg(N0(), E0()); else if (k === 4 || k === 11) seg(E0(), S0()); else if (k === 8 || k === 7) seg(S0(), O0()); else if (k === 3 || k === 12) seg(O0(), E0()); else if (k === 6 || k === 9) seg(N0(), S0()); else if (k === 5) { seg(O0(), N0()); seg(E0(), S0()); } else { seg(N0(), E0()); seg(S0(), O0()); } } } yield;
-    for (const [k0, L] of M) for (const s0 of L) { if (s0.u) continue; const vai = (s, k) => { const o = []; for (let g = 0; g < 20000; g++) { s.u = 1; const q = s.p[2] === k ? s.q : s.p; o.push(q); k = q[2]; const nx = M.get(k).find(z => !z.u); if (!nx) break; s = nx; } return o; }; const ini = s0.p[2] === k0 ? s0.p : s0.q; const fr = vai(s0, k0); const rest = M.get(k0).find(z => !z.u); const tr = rest ? vai(rest, k0) : []; const linha = tr.reverse().concat([ini], fr); const fechada = linha.length > 3 && linha[0][2] === linha[linha.length - 1][2]; if (fechada) linha.pop(); const p = linha.map(q => [q[0], q[1]]); p.fechada = fechada; if (p.length > 3) out.push(p); }
-    return out;
-  }
-  // (made smooth, and a little of the hand in it)
-  function mao(p, voltas, treme, seed) { let q = p; for (let v = 0; v < voltas; v++) { const o = [], n = q.length, f = p.fechada; for (let i = 0; i < n; i++) { const a = q[f ? (i + n - 1) % n : Math.max(0, i - 1)], b = q[i], c = q[f ? (i + 1) % n : Math.min(n - 1, i + 1)]; o.push([(a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4]); } q = o; } if (treme) q = q.map((b, i) => [b[0] + (H(i, seed, 3) - 0.5) * treme, b[1] + (H(i, seed, 4) - 0.5) * treme]); q.fechada = p.fechada; return q; }
-  // how far each cell is from the shore, in cells: over the sea (+) and into the land (−)
-  function* longe(D) { const { gw, gh, ter } = D; const n = gw * gh, A = new Float32Array(n).fill(1e6), B = new Float32Array(n).fill(1e6); for (let i = 0; i < n; i++) { if (ter[i] > 0) A[i] = 0; else B[i] = 0; } const passa = X => { for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const k = j * gw + i; let v = X[k]; if (i) v = Math.min(v, X[k - 1] + 1); if (j) { v = Math.min(v, X[k - gw] + 1); if (i) v = Math.min(v, X[k - gw - 1] + 1.414); if (i < gw - 1) v = Math.min(v, X[k - gw + 1] + 1.414); } X[k] = v; } for (let j = gh - 1; j >= 0; j--) for (let i = gw - 1; i >= 0; i--) { const k = j * gw + i; let v = X[k]; if (i < gw - 1) v = Math.min(v, X[k + 1] + 1); if (j < gh - 1) { v = Math.min(v, X[k + gw] + 1); if (i) v = Math.min(v, X[k + gw - 1] + 1.414); if (i < gw - 1) v = Math.min(v, X[k + gw + 1] + 1.414); } X[k] = v; } }; passa(A); yield; passa(B); yield; const O = new Float32Array(n); for (let i = 0; i < n; i++) O[i] = ter[i] > 0 ? -B[i] : A[i]; return O; }
-  // R: { costa: lines, aguas: [lines at 1.6, 3, 4.8… cells out], rios: lines (closed bands), montes: [{ x, y, s, k (0–1 how high), neve }], arvores: [{ x, y, s, k }],
-  // vias, casas, marcos — all in the sheet's units: x from 0 to 1, y from 0 to 1 / asp }
-  function* risque(D) {
-    const { gw, gh } = D, e = 1 / gw; const pt = p => [(p[0] + 0.5) * e, (p[1] + 0.5) * e]; const lin = L => { const q = L.map(pt); q.fechada = L.fechada; return q; }; const R = { D, asp: gw / gh, alto: gh / gw, e }; const at = (A, x, y) => { const i = clamp(Math.floor(x * gw), 0, gw - 1), j = clamp(Math.floor(y * gw), 0, gh - 1); return A[j * gw + i]; }; R.at = (k, x, y) => at(D[k], x, y);
-    R.costa = (yield* curva(D, D.ter, 0)).map((l, i) => lin(mao(l, 2, 0.18, i))); yield; D.fora = yield* longe(D); R.aguas = []; for (const [z, n] of [1.7, 3.3, 5.4, 8].entries()) { yield; const A = new Float32Array(gw * gh); for (let i = 0; i < A.length; i++) A[i] = n - D.fora[i]; R.aguas.push((yield* curva(D, A, 0)).map((l, i) => lin(mao(l, 3, 0.25, i + 77 * z)))); } yield;
-    const RI = new Float32Array(gw * gh); for (let i = 0; i < RI.length; i++) RI[i] = D.ter[i] > -0.5 && D.visto[i] > 0.1 ? D.rio[i] - 0.3 : -0.3; R.rios = (yield* curva(D, RI, 0)).map((l, i) => lin(mao(l, 2, 0.1, i + 900)));
-    const px = (x, y) => [(x - D.x0) / D.w, (y - D.y0) / D.w]; R.casas = D.casas.map(c => { const p = px(c.x, c.y); return Object.assign({}, c, { x: p[0], y: p[1] }); }).sort((a, b) => a.y - b.y); R.marcos = D.marcos.map(c => { const p = px(c.x, c.y); return Object.assign({}, c, { x: p[0], y: p[1] }); }); R.vias = D.vias.map((v, i) => mao(v.map(p => px(p[0], p[1])), 2, 0, i)).filter(v => v.length > 3); yield;
-    const livre = (x, y, r) => R.casas.every(c => Math.hypot(c.x - x, (c.y - y) * 1.15) > r + (c.meu ? 0.022 : 0.015) + c.t * 0.004);
-    // the mountains: the highest first, each keeping the others away by its size
-    const q = 0.5 / gw * 2.4, cand = []; for (let y = q, j = 0; y < R.alto; y += q, j++) { if (j % 24 === 23) yield; for (let x = q, i = 0; x < 1; x += q, i++) { const X = x + (H(i, j, 11) - 0.5) * q, Y = y + (H(i, j, 12) - 0.5) * q; if (at(D.ter, X, Y) < 0.3 || at(D.visto, X, Y) < 0.3) continue; const h = at(D.alt, X, Y); if (h < 4.2 || at(D.rio, X, Y) > 0.1) continue; cand.push({ x: X, y: Y, h, k: clamp((h - 4.2) / Math.max(8, Math.min(22, D.hmx - 4.2)), 0, 1), neve: at(D.neve, X, Y), i: cand.length }); } } yield; cand.sort((a, b) => b.h - a.h || a.i - b.i);
-    R.montes = []; let vez = 0; for (const c of cand) { if (++vez % 150 === 0) yield; const s = 0.016 + 0.026 * c.k; if (!livre(c.x, c.y, s * 0.9)) continue; if (R.montes.every(m => Math.hypot(m.x - c.x, (m.y - c.y) * 1.7) > (m.s + s) * 0.62)) { c.s = s; R.montes.push(c); if (R.montes.length > 260) break; } } R.montes.sort((a, b) => a.y - b.y);
-    // the woods: a tree where the trees are, off the mountains, the waters, the towns and the roads
-    R.arvores = []; const q2 = 0.0125; const via = new Set(); for (const v of R.vias) for (const p of v) via.add(Math.floor(p[0] / q2) + ',' + Math.floor(p[1] / q2)); for (let y = q2, j = 0; y < R.alto; y += q2 * 0.92, j++) { if (j % 6 === 5) yield; for (let x = q2, i = 0; x < 1; x += q2, i++) { const X = x + (j & 1 ? q2 / 2 : 0) + (H(i, j, 21) - 0.5) * q2 * 0.7, Y = y + (H(i, j, 22) - 0.5) * q2 * 0.7; const m = at(D.mata, X, Y); if (m < 0.34 || at(D.ter, X, Y) < 0.5 || at(D.visto, X, Y) < 0.42 || at(D.rio, X, Y) > 0.12 || at(D.fora, X, Y) > -1.6) continue; if (H(i, j, 23) > 0.35 + m) continue; if (!livre(X, Y, 0.012) || via.has(Math.floor(X / q2) + ',' + Math.floor(Y / q2)) || R.montes.some(o => Math.abs(o.x - X) < o.s * 0.75 && Y - o.y < o.s * 0.25 && o.y - Y < o.s * 1.0)) continue; R.arvores.push({ x: X, y: Y, s: 0.0078 + 0.003 * H(i, j, 24), k: H(i, j, 25), neve: at(D.neve, X, Y) }); } }
-    return R;
-  }
   Mp.passo = passo; Mp.H = H; Mp.mix = mix; Mp.clamp = clamp;
-  // the whole sheet at once (the proofs, a picture): cx a 2D context, w its width in points
-  Mp.pinta = function (cx, D, w) { const R = Mp.risca(D); const P = Mp.arte(cx, R, w); while (!P.anda()) { /* (all its steps) */ } return R; };
+  // the whole sheet at once (the proofs, a picture): cx a 2D context, D the realm's (Mp.dados) or what G.Mapa.le gave of any window — a town's plan —, w its width in points
+  Mp.pinta = function (cx, D, w) { const R = Mp.risca(D.terra ? Ma.abre(D) : D); const P = Mp.arte(cx, R, w); while (!P.anda()) { /* (all its steps) */ } return R; };
 
   // ------------------------------ on the table ------------------------------
-  Mp.LARGO = [0, 1024, 1536, 2048]; // (the sheet's width in points, by the quality of the noble things)
+  Mp.LARGO = [0, 1536, 2048, 3072]; // (the sheet's width in points, by the quality of the noble things)
   // the sheets lying on a table now, by their building; and where one is, for an eye that goes to it: its middle, the way along it (ex, to the
   // east) and down it (ez, to the south), in the world's metres, its size, and where on it the people's capital is
   const VIVAS = new Map();
@@ -183,10 +104,37 @@
         for (const id of [...onde.keys()]) if (!vistos.has(id)) onde.delete(id); for (const k in M) { M[k].instanceMatrix.needsUpdate = true; if (M[k].instanceColor) M[k].instanceColor.needsUpdate = true; } } };
   }
   // the painting of a sheet, step by step: yields until its canvas is whole; returns { tela, D, sig }, or null where that people has no map
-  function* pinte(fid, asp, w) {
-    const sig = Mp.sig(fid); const D = yield* leia(fid, asp); if (!D) return null; const R = yield* risque(D); yield; let tela = null, cx = null; if (typeof document !== 'undefined' && document.createElement) { tela = document.createElement('canvas'); tela.width = w; tela.height = Math.round(w * R.alto / 4) * 4; cx = tela.getContext('2d'); } if (!cx) return { tela: null, D, sig, alto: R.alto };
-    const A = Mp.arte(cx, R, w); while (!A.anda()) yield; return { tela, D, sig, alto: R.alto };
+  // (the realm as G.Mapa reads it, its own towns house by house; J, L given: any other sheet, a town's plan)
+  function* pinte(fid, asp, w, J, L) {
+    const sig = Mp.sig(fid, asp); if (!L) { J = Ma.reino(fid, asp); if (!J) return null; L = yield* Ma.lendo(J); } yield; const D = Ma.abre(L); yield; const R = yield* risque(D); yield; let tela = null, cx = null; if (typeof document !== 'undefined' && document.createElement) { tela = document.createElement('canvas'); tela.width = w; tela.height = Math.round(w * R.alto / 4) * 4; cx = tela.getContext('2d'); } if (!cx) return { tela: null, D, sig, alto: R.alto };
+    const A = Mp.arte(cx, R, w); let k = 0; while (!A.anda()) yield (++k % 8 ? undefined : { tela, D, sig, alto: R.alto, parte: A.k / A.n }); return { tela, D, sig, alto: R.alto };
   }
+  // the second sheet, over the first: a town's plan, unrolled from the west in half a second as soon as its ground is painted, the rest of it painted in
+  // slices under the eyes; and rolled up again (a slab of clay, or a board, is laid down and taken away). Its card's memory is given back when it goes
+  Mp.ROLO = 0.5; Mp.MS = 6; // (s of paper; ms of painting a frame while an eye is over it)
+  function segunda(q) {
+    let cur = null, gen = null, quer = null, capa = null; const solta = c => { if (!c) return; q.grp.remove(c.m); c.g.dispose(); if (c.pt) c.pt.larga(); if (c.tela) c.tela.width = c.tela.height = 0; };
+    // (rolled up to a length: what is past it goes round and round a roll that grows)
+    const rola = c => { const s = c.s, P = c.g.attributes.position, O = c.P0; if (c.laje) { c.m.matrix.setPosition(0, 0.006 + 0.32 * (1 - s) * (1 - s), 0); c.m.visible = s > 0.02; return; } const k = s * (q.w + 0.12) - q.w / 2; for (let i = 0; i < P.count; i++) { const x = O[i * 3], y = O[i * 3 + 1]; const l = x - k; if (l <= 0) { P.setXYZ(i, x, y, O[i * 3 + 2]); continue; } const r = 0.017 + l * 0.0045, t = l / r; P.setXYZ(i, k + Math.sin(t) * r, y + r * (1 - Math.cos(t)), O[i * 3 + 2]); } P.needsUpdate = true; c.g.computeVertexNormals(); c.m.visible = s > 0.004; };
+    const nasce = o => { const laje = o.D.base === 'barro' || o.D.base === 'madeira', g = Mp.formaFolha(q.w, q.d, o.D.base, q.seed + 7), { pn, mt } = q.mat(o.tela, o.D); const m = new THREE.Mesh(g, mt); m.name = 'mapa:segunda'; m.matrixAutoUpdate = false; m.frustumCulled = false; m.matrix.setPosition(0, 0.006, 0); if (q.malha) q.malha(m); q.grp.add(m); solta(cur); cur = { m, g, pt: pn, laje, P0: g.attributes.position.array.slice(), s: 0, vai: 1, J: o.D.L.J, D: o.D }; rola(cur); };
+    const veste = (tela, D) => { const { pn, mt } = q.mat(tela, D); cur.m.material = mt; if (cur.pt) cur.pt.larga(); cur.pt = pn; };
+    return { J: () => (cur && cur.vai > 0 ? cur.J : quer), cobre: () => !!(cur && cur.s > 0.5), aberta: set => !!(cur && cur.vai > 0 && cur.s >= 1 && cur.J.set === set), vem: () => !!gen, pinta: () => !!gen, malha: () => cur && cur.m,
+      mostra(J, L) { capa = null; if (!J) { gen = null; quer = null; if (cur) cur.vai = -1; return; } const mesma = cur && cur.vai > 0 && cur.J.set === J.set; quer = J; gen = pinte(J.fid, J.asp, q.W, J, L); gen.mesma = mesma; gen.viu = mesma ? 2 : 0; },
+      // (another picture over the sheet for a while — the town that grows —: a canvas of the asker's, never kept)
+      cobreCom(c) { if (!cur || !c) { if (capa && cur && cur.pt0) { if (cur.pt) cur.pt.larga(); cur.pt = cur.pt0; cur.m.material = cur.mt0; cur.pt0 = cur.mt0 = null; } capa = null; return; } const { pn, mt } = q.mat(c, cur.D); if (!capa) { cur.pt0 = cur.pt; cur.mt0 = cur.m.material; cur.pt = null; } capa = c; if (cur.pt) cur.pt.larga(); cur.pt = pn; cur.m.material = mt; },
+      quadro(rdt, olhada) {
+        if (gen) { const t0 = performance.now(), ms = olhada ? Mp.MS : 2; let r, meio = null; do { r = gen.next(); if (!r.done && r.value && r.value.tela) meio = r.value; } while (!r.done && performance.now() - t0 < ms);
+          if (r.done) { gen.mesma = 0; const o = r.value; gen = null; if (o) { if (!cur || cur.vai < 0 || cur.J.set !== o.D.set) nasce(o); else veste(o.tela, o.D); cur.D = o.D; cur.J = o.D.L.J; if (o.tela) o.tela.width = o.tela.height = 0; } }
+          else if (meio && gen.viu < 2 && meio.parte > [0.16, 0.6][gen.viu]) { if (!gen.viu) nasce(meio); else veste(meio.tela, meio.D); gen.viu++; } }
+        if (cur && (cur.vai > 0 ? cur.s < 1 : true)) { cur.s = clamp(cur.s + cur.vai * Math.min(rdt, 0.05) / Mp.ROLO, 0, 1); rola(cur); if (cur.vai < 0 && cur.s <= 0) { solta(cur); cur = null; } } },
+      larga() { gen = null; if (cur && cur.pt0) cur.pt0.larga(); solta(cur); cur = null; } };
+  }
+  // the doors of it, by the building whose table it is: a sheet (J, L: a window and what G.Mapa read of it) unrolled over the realm's — or, nothing, rolled
+  // away —; if it is being painted; a canvas over it for a while; and what the realm's sheet itself was painted from ({ J, L }), for the names over it
+  const viva1 = b => { const q = b && VIVAS.get(b.id); return q && q.est.outra ? q.est : null; };
+  Mp.mostra = (b, J, L) => { const e = viva1(b); if (!e) return false; e.outra.mostra(J, L); return true; }; Mp.pintando = b => { const e = viva1(b); return !!(e && e.outra.pinta()); }; Mp.cobre = (b, c) => { const e = viva1(b); if (e) e.outra.cobreCom(c); }; Mp.leitura = b => { const e = viva1(b); return e && e.D && e.D.L ? { J: e.D.L.J, L: e.D.L, sig: e.sig } : null; }; Mp.segunda = b => { const e = viva1(b); return e ? e.outra : null; };
+  Mp.CLARO = 2.6; // (how much more light the sheet looked at answers with, at the most: read at a table in the shade, with the eye shut by the sun at the doors)
+  Mp.olhada = 0; // (the building over whose table an eye is now: its sheets are painted quicker, and looked at for what changed)
   // (how big the sheet is on a table: the top's width less a margin, twice as long as it is wide; the lamps of the council stand at its ends)
   Mp.mede = (it, mg) => { const d = Math.min(it.d - 2 * (mg === undefined ? 0.13 : mg), 1.05); return { w: Math.min(it.w - 0.5, d * 2.05), d }; };
   // the kit's door: the sheet of the realm on the table it — y: the table's top (its model's, or its own height); ry; margem: how much of the
@@ -196,13 +144,20 @@
       q = q || {}; THREE = THREE || window.THREE; const N = G.Nobre3D, b = q.b || S.b; if (!it || !THREE || !b || !Mp.pode(b)) return false; const fid = G.Fac.ofSet(b.set) ? G.Fac.ofSet(b.set).id : 0; if (!fid) return false; ob.temMapa = true; const M = N.modelo(ob.povo, q.modelo || 'mesa-conselho'); const topo = it.y + (q.y !== undefined ? q.y : M ? M.box[4] + 0.012 : it.h + 0.012); const mg = q.margem === undefined ? 0.13 : q.margem;
       const { w, d } = Mp.mede(it, mg); if (w < d) return false; const asp = w / d; const nv = N.nivel ? N.nivel() : 1, W = Mp.LARGO[clamp(nv || 1, 1, 3)]; const seed = b.id; const grp = new THREE.Group(); grp.name = 'mapa'; grp.matrixAutoUpdate = false; grp.matrix.makeRotationY((it.ry || 0) + (q.ry === undefined ? Mp.vira(S, it) : q.ry)); grp.matrix.setPosition(it.x, topo, it.z);
       const gen = pinte(fid, asp, W); const est = { fid, D: null, sig: '', pt: null, folha: null, pecas: null, gen: null, t: 0, r: 0, w, d };
-      const veste = o => { est.D = o.D; est.sig = o.sig; const pn = o.tela && N.pintado ? N.pintado({ a: o.tela, ouro: Mp.OURO, relevo: o.D.povo === 'classico' ? 2.6 : 0.5, liso: o.D.base === 'barro' ? 0.82 : 0.72 }) : null; const mt = pn ? pn.mat({ corte: 'trama', dupla: true, vcor: true, precioso: S.precioso }) : new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); if (est.folha) est.folha.material = mt; if (est.pt) est.pt.larga(); est.pt = pn; return mt; };
+      const pintado = (tela, D) => { const pn = tela && N.pintado ? N.pintado({ a: tela, ouro: Mp.OURO, relevo: D.povo === 'classico' ? 2.6 : 0.5, liso: D.base === 'barro' ? 0.82 : 0.72 }) : null; return { pn, mt: pn ? pn.mat({ corte: 'trama', dupla: true, vcor: true, precioso: S.precioso }) : new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }) }; };
+      const veste = o => { est.D = o.D; est.sig = o.sig; const { pn, mt } = pintado(o.tela, o.D); if (o.tela) o.tela.width = o.tela.height = 0; // (its points are on the card now)
+        if (est.folha) est.folha.material = mt; if (est.pt) est.pt.larga(); est.pt = pn; return mt; };
       const passo1 = () => { const r = gen.next(); if (!r.done) { ob.fila.unshift(passo1); return; } if (!r.value) return; const mt = veste(r.value); const d2 = w * r.value.alto; const g = Mp.formaFolha(w, Math.min(d, d2), r.value.D.base, seed); ob.geos.push(g); const m = est.folha = new THREE.Mesh(g, mt); m.name = 'mapa:folha'; m.matrixAutoUpdate = false; if (N.malha) N.malha(m); grp.add(m); ob.custo.chamadas++; ob.custo.tri += g.index.count / 3;
         const nt = Mp.neutro(S.precioso); const gp = pesos(w, d, ob.povo, r.value.D.base, seed); if (gp) { ob.geos.push(gp); const p = new THREE.Mesh(gp, nt || new THREE.MeshBasicMaterial({ vertexColors: true })); p.name = 'mapa:pesos'; p.matrixAutoUpdate = false; if (N.malha) N.malha(p); grp.add(p); ob.custo.chamadas++; ob.custo.tri += gp.index.count / 3; }
-        est.pecas = pecas(ob, nt); grp.add(est.pecas.grp); move(); ob.mapa = est; ob.grupo().add(grp); VIVAS.set(b.id, viva = { grp, est, d: Math.min(d, d2) }); }; let viva = null; tools.faz(passo1);
+        est.pecas = pecas(ob, nt); grp.add(est.pecas.grp); move(); ob.mapa = est; est.outra = segunda({ grp, w, d: Math.min(d, d2), seed, W, est, mat: pintado, malha: N.malha }); ob.grupo().add(grp); VIVAS.set(b.id, viva = { grp, est, d: Math.min(d, d2) }); }; let viva = null; tools.faz(passo1);
       const move = () => { const D = est.D; if (!D || !est.pecas) return; est.pecas.poe(Mp.marcos(D).map(q => Object.assign({}, q, { x: ((q.x - D.x0) / D.w - 0.5) * w, z: ((q.y - D.y0) / D.h - 0.5) * d }))); };
-      ob.vivos.push({ quadro(rdt, perto) { if (!est.folha || !perto) return; est.t += rdt; est.r += rdt; if (est.t > Mp.OLHA) { est.t = 0; move(); } if (est.gen) { const t0 = performance.now(); let r; do r = est.gen.next(); while (!r.done && performance.now() - t0 < 2); if (r.done) { est.gen = null; if (r.value) veste(r.value); } } else if (est.r > Mp.RELE) { est.r = 0; if (Mp.sig(fid) !== est.sig) est.gen = pinte(fid, asp, W); } },
-        larga() { if (viva && VIVAS.get(b.id) === viva) VIVAS.delete(b.id); if (est.pt) est.pt.larga(); if (est.pecas) est.pecas.larga(); est.gen = null; } });
+      // (the page looked at is read: where the room's own light left the eye half shut — a hall with the sun at its doors and the table in the shade —,
+      // the sheet alone answers with more light, eased, as far as the eye did not open, G.Ceu3D.EYE; nobody over it, or an eye wide open: as it is)
+      const clareia = (rdt, olhada) => { const E = G.Ceu3D && G.Ceu3D.EYE, cp = olhada && E && G.Realm.camera && G.Realm.camera(), l = cp && G.Luz3D && G.Luz3D.at ? G.Luz3D.at(cp.position.x, cp.position.y, cp.position.z) : null, quer = l && l.dentro > 0.5 ? 1 + (Mp.CLARO - 1) * clamp((E.max - E.cur) / (E.max - 1), 0, 1) : 1;
+        const de = est.cl || 1; if (quer === 1 && de === 1) return; let k = de + (quer - de) * (1 - Math.exp(-rdt * 3)); if (Math.abs(k - quer) < 0.004) k = quer; est.cl = k; for (const m of [est.folha, est.outra && est.outra.malha()]) if (m && m.material && m.material.color) m.material.color.setScalar(k); };
+      ob.vivos.push({ quadro(rdt, perto) { if (!est.folha || !perto) return; est.t += rdt; est.r += rdt; if (est.t > Mp.OLHA) { est.t = 0; move(); } const olhada = Mp.olhada === b.id; clareia(rdt, olhada); if (est.outra) est.outra.quadro(rdt, olhada); if (est.pecas) est.pecas.grp.visible = !(est.outra && est.outra.cobre()); if (olhada && est.outra && est.outra.vem()) return;
+          if (est.gen) { const t0 = performance.now(); let r; do r = est.gen.next(); while (!r.done && performance.now() - t0 < 2); if (r.done) { est.gen = null; if (r.value) veste(r.value); } } else if (est.r > Mp.RELE) { est.r = 0; if (Mp.sig(fid, asp) !== est.sig) est.gen = pinte(fid, asp, W); } },
+        larga() { if (viva && VIVAS.get(b.id) === viva) VIVAS.delete(b.id); if (est.pt) est.pt.larga(); if (est.pecas) est.pecas.larga(); if (est.outra) est.outra.larga(); est.gen = null; } });
       return true; };
   }
   // (who has a map: the table of who governs, with what the people knows — it is a drawing: no art of the letters is asked —, on the stuff it has)

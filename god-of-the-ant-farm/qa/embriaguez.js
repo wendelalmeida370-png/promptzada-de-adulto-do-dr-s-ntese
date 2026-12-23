@@ -41,7 +41,8 @@ calm();
 
 // ---------------- e1 the doses ----------------
 if (on('e1')) {
-  const a = [...S().villagers.values()].filter(v => v.age >= 25 && v.age < 45 && !v.captive && !v.aboard && !(v.ebrio > 0)).sort((x, y) => x.id - y.id)[0];
+  // (one of a town with a tavern: the habit is what a tavern remembers)
+  const a = [...S().villagers.values()].filter(v => v.age >= 25 && v.age < 45 && !v.captive && !v.aboard && !(v.ebrio > 0) && G.Eco.byType(v.set, 'taverna').length).sort((x, y) => x.id - y.id)[0];
   const keep = { hunger: a.hunger, sleeping: a.sleeping, ebrio: a.ebrio, ebrioG: a.ebrioG, ebrioP: a.ebrioP, ressaca: a.ressaca, age: a.age };
   // (the drink's way through one body, by the door the needs call each step: E.passo — the peak and the time to it)
   const curve = (k, rounds, hunger, sleep) => god(() => { a.ebrio = 0; a.ebrioG = 0; a.ebrioP = 0; a.ebrioD = 0; a.ressaca = 0; a.hunger = hunger; a.sleeping = !!sleep; for (let r = 0; r < rounds; r++) E.dose(a, k); let pk = 0, tp = 0, t = 0; while (t < 1200) { E.passo(a, 0.25); t += 0.25; if (a.ebrio > pk) { pk = a.ebrio; tp = t; } if (t > 5 && !(a.ebrioG > 0) && !(a.ebrio > 0)) break; } return { pk: r2(pk), tp, t, res: r2(a.ressaca || 0) }; });
@@ -50,9 +51,10 @@ if (on('e1')) {
   const night = curve('vinho', 4, 70, false), sono = curve('vinho', 4, 70, true);
   // (the hangover in the day: the door the needs weigh the hunger and the tiredness by — E.passo gives it, the needs multiply)
   const rk = god(() => { a.ressaca = 1; a.sleeping = false; const r = E.passo(a, 0.1); return r; });
-  // (what one bears: the habit — the nights a tavern of one's town remembers —, the years)
+  // (what one bears: the habit — the nights a tavern of one's town remembers —, the years; the one the house already knew has its own line
+  // there, and the door reads the first: the proof's thirty nights take its place — T-2406)
   const tv = G.Eco.byType(a.set, 'taverna')[0]; const tol0 = E.tol(a);
-  let tolH = tol0; if (tv) { const f0 = tv.freg; tv.freg = (f0 || []).concat([[a.id, 30, S().day, {}]]); tolH = E.tol(a); tv.freg = f0; }
+  let tolH = tol0; if (tv) { const f0 = tv.freg; tv.freg = (f0 || []).filter(e => e[0] !== a.id).concat([[a.id, 30, S().day, {}]]); tolH = E.tol(a); tv.freg = f0; }
   a.age = 17; const tolY = E.tol(a); a.age = keep.age;
   Object.assign(a, keep); god(() => { a.ebrioD = 0; a.ressaca = 0; });
   console.log(`   ${a.name}#${a.id}: uma rodada — cerveja ${one.cerveja.pk}, pulque ${one.pulque.pk}, vinho ${one.vinho.pk}, hidromel ${one.mel.pk} no sangue (o pico em ${one.vinho.tp} s); o vinho de estômago cheio ${cheio.pk}; quatro de vinho: ${night.pk} acordado (zera em ${night.t} s, ressaca ${night.res}), ${sono.pk} dormindo (zera em ${sono.t} s); aguenta ${tol0.toFixed(2)}, com 30 noites de taverna ${tolH.toFixed(2)}, aos 17 anos ${tolY.toFixed(2)}`);
@@ -111,7 +113,7 @@ if (on('e3')) {
   M.abrir(JSON.parse(SNAP)); calm();
   const L0 = []; D.onMove.push(e => { if (e[8] === 'jogou') L0.push(e); });
   // (two at the same table, one with a cup of drink in the hand)
-  let pair = null; for (let k = 0; k < 60 && !pair; k++) { const at = atTables(); for (const [v, m, op] of at) { const c = v.carry; if (!c || c.op !== op.id || c.k === 'food' || !(c.n > 0) || m.eb) continue; const o = at.find(q => q[2] === op && q[0] !== v && !q[1].eb && q[1].g === m.g) || at.find(q => q[2] === op && q[0] !== v && !q[1].eb); if (o) { pair = [v, o[0], op, c.k, c.n]; break; } } if (!pair) M.viver(0.5); }
+  let pair = null; for (let k = 0; k < 60 && !pair; k++) { const at = atTables(); for (const [v, m, op] of at) { const c = v.carry; if (!c || c.op !== op.id || c.k === 'food' || !(c.n > 0) || m.eb || m.ebR || m.zz) continue; const quem = q => q[2] === op && q[0] !== v && !q[1].eb && !q[1].ebR && !q[1].zz && !(q[0].ebrioD > 0); const o = at.find(q => quem(q) && q[1].g === m.g) || at.find(quem); /* (both free of another's act, and awake: T-2408) */ if (o) { pair = [v, o[0], op, c.k, c.n]; break; } } if (!pair) M.viver(0.5); }
   if (!pair) ok('e3 jogar a bebida', false, 'ninguém com a caneca e outro à mesa');
   else {
     const [a, b, op] = pair; const chao0 = (op.data.chao || []).length;

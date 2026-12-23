@@ -124,12 +124,12 @@
       const P = g.attributes.position.array, Nn = g.attributes.normal.array, I = g.index ? g.index.array : null;
       const e = m.elements; const nm = R3._nm.getNormalMatrix(m).elements;
       const cc = typeof color === 'function' ? null : lin(color);
-      const cnt = I ? I.length : P.length / 3;
+      const cnt = I ? I.length : P.length / 3; let sem = false;
       for (let k = 0; k < cnt; k++) {
         const j = I ? I[k] : k; const x = P[j * 3], y = P[j * 3 + 1], z = P[j * 3 + 2];
         const X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Z = e[2] * x + e[6] * y + e[10] * z + e[14];
         const a = Nn[j * 3], b = Nn[j * 3 + 1], d = Nn[j * 3 + 2];
-        let nx = nm[0] * a + nm[3] * b + nm[6] * d, ny = nm[1] * a + nm[4] * b + nm[7] * d, nz = nm[2] * a + nm[5] * b + nm[8] * d; let l = Math.hypot(nx, ny, nz) || 1;
+        let nx = nm[0] * a + nm[3] * b + nm[6] * d, ny = nm[1] * a + nm[4] * b + nm[7] * d, nz = nm[2] * a + nm[5] * b + nm[8] * d; let l = Math.hypot(nx, ny, nz); if (!(l > 1e-9)) { l = 1; sem = true; }
         // (a crown lit as one soft volume: its normals lean out from the crown's heart — no facets in the light, as a painter does a tree)
         if (this.sph) { const S = this.sph; const rx = X - S[0], ry = Y - S[1], rz = Z - S[2]; const rl = Math.hypot(rx, ry, rz) || 1; nx = nx / l * (1 - S[3]) + rx / rl * S[3]; ny = ny / l * (1 - S[3]) + ry / rl * S[3]; nz = nz / l * (1 - S[3]) + rz / rl * S[3]; l = Math.hypot(nx, ny, nz) || 1; }
         this.p.push(X, Y, Z); this.n.push(nx / l, ny / l, nz / l);
@@ -141,12 +141,21 @@
         else if (this.ao3) { const f = this.ao3(X, Y, Z, nx / l, ny / l, nz / l); this.c.push(q[0] * f, q[1] * f, q[2] * f); } else this.c.push(q[0], q[1], q[2]);
         if (sway || this.k) this._k(typeof sway === 'function' ? sway(y) : sway, 1);
         if (this.pat || this.q) this._q(1);
+        if (sem && k % 3 === 2) { this._apruma(); sem = false; }
       }
+    }
+    // a point its shape gives no direction (the tip of a cone made of rings: all its neighbours are the one point) takes that of its own
+    // triangle, the last one put — or up, where the triangle is a line —: a nothing divided by its own length is no number, and the card
+    // draws the whole triangle as a black hole with a white glow round it (L-2639)
+    _apruma() {
+      const p = this.p, n = this.n, i = p.length - 9; const ux = p[i + 3] - p[i], uy = p[i + 4] - p[i + 1], uz = p[i + 5] - p[i + 2], vx = p[i + 6] - p[i], vy = p[i + 7] - p[i + 1], vz = p[i + 8] - p[i + 2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l > 1e-12) { nx /= l; ny /= l; nz /= l; } else { nx = nz = 0; ny = 1; }
+      for (let k = i; k < i + 9; k += 3) if (Math.hypot(n[k], n[k + 1], n[k + 2]) < 0.5) { n[k] = nx; n[k + 1] = ny; n[k + 2] = nz; }
     }
     // a raw triangle (three points, one colour each or one for all), with its own normal
     tri(a, b, c, ca, cb, cc) {
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l > 1e-12) { nx /= l; ny /= l; nz /= l; } else { nx = nz = 0; ny = 1; }
       const A = lin(ca), B = lin(cb || ca), Cc = lin(cc || ca);
       this.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); this.n.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
       if (this.ao3) { const fa = this.ao3(a[0], a[1], a[2], nx, ny, nz), fb = this.ao3(b[0], b[1], b[2], nx, ny, nz), fc = this.ao3(c[0], c[1], c[2], nx, ny, nz); this.c.push(A[0] * fa, A[1] * fa, A[2] * fa, B[0] * fb, B[1] * fb, B[2] * fb, Cc[0] * fc, Cc[1] * fc, Cc[2] * fc); }

@@ -243,6 +243,7 @@
       else if (b.dataset.act === 'urb') { const d = G.Urban && G.Urban.byId(+b.dataset.id); if (d) UI.select(G.Urban.select(d)); }
       else if (b.dataset.act === 'incarnate') { const s = UI.selected; if (s && !s.dead && G.Modes) G.Modes.enter(s); }
       else if (b.dataset.act === 'passeio') { const s = UI.selected; if (s && G.Passeio) G.Passeio.visita(s, 'trono'); }
+      else if (b.dataset.act === 'mapa') { const s = UI.selected, d = s && s.urbD && G.Urban.byId(s.urbD), set = s && (s.urbS || (d && d.set) || s.set), f = set && G.Fac.ofSet(set); if (f && G.MapaUI) G.MapaUI.abre({ fid: f.id, set }); }
       else if (b.dataset.act === 'tree') UI.openTree(UI.selected.id);
       else if (b.dataset.act === 'bio') UI.openBio(UI.selected.id);
       else if (b.dataset.act === 'diary') UI.openDiary(UI.selected.id);
@@ -278,6 +279,7 @@
         else G.Main.newGame(o.opts);
       }
       else if (m === 'realm') { UI.viewFac = +b.dataset.id; const c = G.Fac.capitalOf(UI.viewFac); if (c) { G.Render.cam.follow = 0; G.Render.panTo(c.cx, c.cy); } UI.update(1, true); UI.openRealms(); }
+      else if (m === 'mapa') { UI.closeModal(); if (G.MapaUI) G.MapaUI.abre({ fid: +b.dataset.id }); }
       else if (m === 'realm-go') { const c = G.Fac.capitalOf(+b.dataset.id); if (c) { G.Render.cam.follow = 0; G.Render.panTo(c.cx, c.cy); UI.viewFac = +b.dataset.id; UI.closeModal(); UI.update(1, true); } }
       else if (m === 'leader') { const p = G.person(+b.dataset.id); if (p) { UI.closeModal(); UI.select(p); if (!p.dead) { G.Render.cam.follow = 0; G.Render.panTo(p.x, p.y); } } }
       else if (m === 'mainmenu') { G.Save.save(true); UI.closeModal(); G.Main.toMenu(); }
@@ -513,7 +515,8 @@
     const o = UI.selected; const el = $('#inspector'); if (!o) return;
     const S = G.S;
     let html = '';
-    if (G.Urban && G.Urban.owns(o)) html = G.Urban.inspectorHTML(o, esc);
+    // (a town's, or a quarter's: the plan of the town at a touch — js/mapa-ui.js)
+    if (G.Urban && G.Urban.owns(o)) html = G.Urban.inspectorHTML(o, esc).replace('<div class="food-chain">', `<div class="btns insp-mapa"><button data-act="mapa">${ICON.map} O mapa</button></div><div class="food-chain">`);
     else if (G.Caves && G.Caves.owns(o)) html = G.Caves.inspectorHTML(o);
     else if (G.Sea && G.Sea.owns(o)) html = G.Sea.inspectorHTML(o);
     else if (o.type && G.BDEF[o.type]) html = buildingHTML(o);
@@ -676,7 +679,7 @@
     if (b.type === 'cercado' && b.built) { const n = [...S.villagers.values()].filter(v => v.captive && v.set === b.set).length; body += `<div class="doing">${n ? n + (n > 1 ? ' cativos vivem' : ' cativo vive') + ' nesta vila.' : 'Vazio, por enquanto.'}</div>`; }
     if (b.type === 'quartel' && b.built && bf) body += `<div class="doing">${G.War.warriorsOf(bf.id)} guerreiros em ${esc(bf.name)}.</div>`;
     // (a palace one can walk through: the god goes down into it, in the body of who rules from it — js/passeio.js, D-1241)
-    if (G.Passeio && b.built && G.Passeio.sedes().includes(b)) body += `<div class="btns"><button data-act="passeio" class="incarnate">${ICON.eye} Visitar por dentro</button></div>`;
+    if (G.Passeio && b.built && G.Passeio.sedes().includes(b)) body += `<div class="btns"><button data-act="passeio" class="incarnate">${ICON.eye} Visitar por dentro</button><button data-act="mapa" class="insp-mapa">${ICON.map} O mapa</button></div>`;
     return `<div class="insp-head"><div class="insp-title"><h3>${esc(title)}</h3><div class="sub">${set ? esc(set.name) + ' · ' + G.City.tierName(set).toLowerCase() : ''}${!b.built && b.type !== 'ruin' ? ' · em construção' : ''}${b.style && G.CIVS[b.style] ? ' · arquitetura ' + G.CIVS[b.style].adj : ''}</div></div><button class="x" data-act="close">${ICON.close}</button></div>${bf ? `<div class="fline">${UI.flag(bf.id, 'mini')}${esc(bf.name)}${set && G.Fac.capitalOf(bf.id) === set ? ' · capital' : ''}${set ? ' · lealdade ' + Math.round(set.loyalty) + '%' : ''}</div>` : ''}${body}`;
   }
 
@@ -987,6 +990,7 @@
       ${others.length ? `<div class="rm-rels">${others.map(o => relChip(f, o)).join('')}</div>` : ''}
       <div class="rm-foot">${f.st.kills || f.st.deaths ? `${f.st.kills} mortes causadas · ${f.st.deaths} baixas` : G.Fac.enemiesOf(f.id).length ? 'Em guerra, ainda sem batalhas' : 'Nunca lutou uma batalha'}${f.st.conquests ? ' · ' + f.st.conquests + (f.st.conquests > 1 ? ' conquistas' : ' conquista') : ''}${f.st.massacres ? ' · ' + f.st.massacres + (f.st.massacres > 1 ? ' massacres' : ' massacre') : ''}${f.st.captives ? ' · ' + f.st.captives + ' capturados' : ''}${f.st.executions ? ' · ' + f.st.executions + (f.st.executions > 1 ? ' execuções' : ' execução') : ''}</div>
       ${past.length ? `<div class="rm-hist">${past.map(r => `<span>${esc(r.title || '')} ${esc(r.name)}${r.ord > 1 ? ' ' + ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][r.ord] : ''}${r.ep ? ', ' + esc(r.ep) : ''} <em>dia ${r.from}–${r.to !== undefined ? r.to : '?'}${END_TXT[r.end] ? ' · ' + END_TXT[r.end] : ''}</em></span>`).join('')}</div>` : ''}
+      <button class="rm-view rm-mapa" data-m="mapa" data-id="${f.id}">${ICON.map}O mapa</button>
       <button class="rm-view" data-m="realm" data-id="${f.id}">${f.id === UI.viewFac ? 'Acompanhando' : 'Acompanhar este povo'}</button>
     </div>`;
   }

@@ -67,7 +67,7 @@
       ext: ax('ext'), neu: ax('neu'), ama: ax('ama'), hum: Ix.humor(o) };
   };
   const adult = v => v.age >= 16;
-  const canLove = (a, b) => adult(a) && adult(b) && a.g !== b.g && !G.Vg.relatedClose(a, b);
+  const canLove = (a, b) => G.Vg.grown(a) && G.Vg.grown(b) && a.g !== b.g && !G.Vg.relatedClose(a, b);
   // (the body, and the other there to be spoken to)
   function base(me, o) {
     if (!me || !o || !S_().villagers.has(o.id) || o.id === me.id) return { ok: false, why: 'Não está mais aqui.' };
@@ -147,7 +147,7 @@
         deed('elogio');
         return { ok: true, say: cre ? `${Who(me, o)} gosta do elogio.` : `${Who(me, o)} desconfia do elogio.` };
       } },
-    { id: 'beijar', anim: 'hug', dur: 1.6, label: (me, o) => (adult(me) && adult(o) && !G.Vg.relatedClose(me, o) ? `Beijar ${who(me, o)}` : ''), can: base,
+    { id: 'beijar', anim: 'hug', dur: 1.6, label: (me, o) => (G.Vg.grown(me) && G.Vg.grown(o) && !G.Vg.relatedClose(me, o) ? `Beijar ${who(me, o)}` : ''), can: base,
       faz(me, o, R) {
         const par = o.partner === me.id; const quer = par || (R.s.atracao >= 40 && R.af >= 25 && !R.ferida);
         const timido = !par && R.olhos >= 3 && R.ext < 0.35;
