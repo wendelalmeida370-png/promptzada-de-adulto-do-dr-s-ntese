@@ -10,8 +10,9 @@
 //  carpet of pebbles down the nave to the throne, and behind it, up
 //  from the dais, the aedicule with the two griffins. The council:
 //  yellow earth, the painted sea, a coffered vault. The audience:
-//  the frieze of the eight emblems under a loggia. The banquet: the
-//  liveliest wall. The temple: the goddess of ivory and gold. The contract and the art direction: planos/vitrine.md.
+//  the frieze of the eight emblems under a loggia. The temple: the
+//  goddess of ivory and gold. The lived rooms are in
+//  sala-grego-corte.js. The contract and the art direction: planos/vitrine.md.
 //  Only seen.
 // ============================================================
 (function (G) {

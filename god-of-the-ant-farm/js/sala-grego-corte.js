@@ -43,13 +43,14 @@
   const filete = (K, k, u0, u1, y0, y1, w, sai) => K.moldura(k, { tipo: 'janela', u0: u0 + w, u1: u1 - w, y0: y0 + w, y1: y1 - w }, { trim: 'ovos', w, perfil: sai || [[0.024, 0, 0.04], [0.034, w * 0.12, 0.1], [0.034, w * 0.88, 0.9], [0.024, w, 0.96]] });
   // (a painted field between two heights, in panels as wide as they are pleasant to look at: each a deeper tone inside a thin carved fillet)
   function campos(S, K, y0, y1, q) { // (pinax: the small pictures hung in them, one after the other — in a long row not in every field)
-    let at = Math.floor(S.dado(41) * 4); const g = q.folga === undefined ? 0.13 : q.folga; for (const k of LADOS) if (parede(S, k)) { K.parede(k, { de: y0 - 0.03, ate: y1 + 0.03, tile: 'liso', sai: 0.02, cor: q.cor });
+    let at = Math.floor(S.dado(41) * 3); const g = q.folga === undefined ? 0.13 : q.folga; for (const k of LADOS) if (parede(S, k)) { K.parede(k, { de: y0 - 0.03, ate: y1 + 0.03, tile: 'liso', sai: 0.02, cor: q.cor });
       // (between the openings, and over and under them: what one of them breaks is left plain when it is too little for a panel)
       for (const [a, b] of livres(S, K, k, y0 + 0.02, y1 - 0.02)) { const L = b - a - g, n = Math.max(1, Math.round(L / (q.largo || 1.35))), w = L / n - g; if (w < 0.34) continue; for (let i = 0; i < n; i++) { const u = a + g + i * (w + g); if (q.sem && q.sem(k, u, u + w)) continue; K.parede(k, { u0: u + 0.02, u1: u + w - 0.02, de: y0 + g + 0.02, ate: y1 - g - 0.02, tile: 'liso', sai: 0.026, cor: q.dentro || q.cor }); filete(K, k, u, u + w, y0 + g, y1 - g, 0.045); if (q.pinax && w > 0.72 && (n < 3 || (n % 2 ? i % 2 === 1 : i > 0 && i < n - 1 && (n < 6 || i % 3 !== 0))) && !(q.livre && q.livre(k, u + w / 2))) pinax(K, k, u + w / 2, q.alto || (y0 + y1) / 2 + 0.12, q.pinax[at++ % q.pinax.length]); } } }
   }
 
   // (a small painted panel of wood hung in the middle of a field: what breaks a wall of one colour, and the room's wit)
-  function pinax(K, k, u, y, nome) { const m = 'pinax-' + nome, a = 0.28; if (!K.tem('mural', m)) return false; K.parede(k, { u0: u - a, u1: u + a, de: y - a, ate: y + a, mural: m, sai: 0.042 }); K.moldura(k, { tipo: 'janela', u0: u - a, u1: u + a, y0: y - a, y1: y + a }, { trim: 'ovos', w: 0.035, perfil: [[0.026, -0.001, 0.02], [0.056, 0.002, 0.08], [0.058, 0.02, 0.5], [0.05, 0.033, 0.92], [0.02, 0.035, 0.98]], cor: '#c79a5c' }); return true; }
+  function pinax(K, k, u, y, nome) { const m = 'pinax-' + nome, a = 0.28; // (its true size)
+    if (!K.tem('mural', m)) return false; K.parede(k, { u0: u - a, u1: u + a, de: y - a, ate: y + a, mural: m, sai: 0.042 }); K.moldura(k, { tipo: 'janela', u0: u - a, u1: u + a, y0: y - a, y1: y + a }, { trim: 'ovos', w: 0.035, perfil: [[0.026, -0.001, 0.02], [0.056, 0.002, 0.08], [0.058, 0.02, 0.5], [0.05, 0.033, 0.92], [0.02, 0.035, 0.98]], cor: '#c79a5c' }); return true; }
 
   // ------------------------------ the bands of figures ------------------------------
   // (a band is only cut where nobody stands: the places its painter left empty, in metres from its beginning; each free run of a wall takes the stretch
@@ -97,7 +98,6 @@
   }
   const metal = S => S.tem('bronze') || S.tem('ouro');
   // (a bronze shield on a wall, where its people has the metal)
-  const escudo = (S, K, k, u, y, d) => metal(S) && K.tem('modelo', 'escudo') && K.modelo('escudo', { p: em(S.lados[k], u, y - d / 2, 0.03), ry: giro(S.lados[k]), k: [d / 1.47, d / 1.47, Math.min(d / 1.47, 0.5)], corte: 'olho', lod: 0 });
   // (the painting in its carved frame, on a wall)
   function quadro(S, K, k, u0, u1, y0, y1, mural) { if (!K.tem('mural', mural)) return false; K.parede(k, { u0, u1, de: y0, ate: y1, mural, sai: 0.034 }); filete(K, k, u0 - 0.07, u1 + 0.07, y0 - 0.07, y1 + 0.07, 0.08, [[0.03, 0, 0.02], [0.05, 0.006, 0.1], [0.062, 0.03, 0.38], [0.062, 0.05, 0.62], [0.045, 0.074, 0.94], [0.02, 0.08, 0.99]]); return true; }
 
@@ -149,17 +149,25 @@
     pecas(S, K); chao(S, K, 0.34, { cor: q.chao }); return { W, D, yF };
   }
   // (a tall piece stands before this place of the wall: nothing is hung behind it)
-  const atras = (S, k, u) => { const F = S.lados[k]; return S.itens.some(it => it.h > 1.3 && it.w > 0.7 && Math.abs((it.x - F.o[0]) * F.u[0] + (it.z - F.o[1]) * F.u[1] - u) < it.w / 2 + (it.kind === 'cama-casal' ? 0.85 : 0.3) && Math.abs((it.x - F.o[0]) * F.n[0] + (it.z - F.o[1]) * F.n[1]) < 1.3); };
+  const atras = (S, k, u) => { const F = S.lados[k]; return S.itens.some(it => (it.h > 1.3 || it.kind === 'cama-casal') && it.w > 0.7 && Math.abs((it.x - F.o[0]) * F.u[0] + (it.z - F.o[1]) * F.u[1] - u) < it.w / 2 + (it.kind === 'cama-casal' ? 0.85 : 0.3) && Math.abs((it.x - F.o[0]) * F.n[0] + (it.z - F.o[1]) * F.n[1]) < 1.7); };
   // the ruler's chamber: the bed between two hangings, the rug at its foot
   function aposento(S, K) {
-    const A = quarto(S, K, { cor: MARFIM, dentro: '#c3d5de', lambri: '#a9c3d2', alta: '#f5ead4', pinax: ['coruja', 'golfinho', 'lira', 'grinalda'] }), b = S.itens.find(q => q.kind === 'cama-casal'); if (b) cama(S, K, b, A); K.fachos({ k: 0.7 });
+    const A = quarto(S, K, { cor: MARFIM, dentro: '#c3d5de', lambri: '#a9c3d2', alta: '#f5ead4', pinax: ['golfinho', 'lira', 'grinalda'] }), b = S.itens.find(q => q.kind === 'cama-casal'); if (b) cama(S, K, b, A); K.fachos({ k: 0.7 });
   }
   aposento.grupo = 'corte';
   // (what frames a great bed: a hanging of striped wool at each side of its head, from a rail, against the wall behind it; the rug it gives on)
   function cama(S, K, b, A) {
     const n = [Math.sin(b.ry), Math.cos(b.ry)], F = Object.values(S.lados).find(f => f.n[0] * n[0] + f.n[1] * n[1] > 0.9 && Math.abs((b.x - f.o[0]) * f.n[0] + (b.z - f.o[1]) * f.n[1] - b.d / 2) < 0.4); const lar = Math.min(b.w + 0.5, 2.0), z = b.d / 2 + 0.62; tapete(S, K, b.x + n[0] * z, b.z + n[1] * z, Math.abs(n[1]) > 0.5 ? lar : 1.0, Math.abs(n[1]) > 0.5 ? 1.0 : lar);
-    if (!F || F.aberto || !K.tem('tile', 'listas')) return; const u = b.x * F.u[0] + b.z * F.u[1], y = A.yF - 0.04, w = 0.42; for (const e of [-1, 1]) { let c = u + e * (b.w / 2 + 0.24); for (const v of F.vaos) if (c + w / 2 > v.u0 - MJ && c - w / 2 < v.u1 + MJ) c = e < 0 ? v.u0 - w / 2 - 0.03 : v.u1 + w / 2 + 0.03; c = Math.max(-F.len / 2 + w / 2 + 0.04, Math.min(F.len / 2 - w / 2 - 0.04, c)); const p = em(F, c, y, 0.095); K.pano({ tile: 'listas', x: p[0], y, z: p[2], ry: giro(F), w, h: y - 0.12, ondas: 0.006, dobras: 0.022 }); }
-    const a = em(F, u - b.w / 2 - 0.62, y, 0.095), c = em(F, u + b.w / 2 + 0.62, y, 0.095), L = F.len / 2 - 0.05, lim = p => [F.o[0] + F.u[0] * Math.max(-L, Math.min(L, p)) + F.n[0] * 0.095, y + 0.012, F.o[1] + F.u[1] * Math.max(-L, Math.min(L, p)) + F.n[1] * 0.095]; if (a && c) K.varre([[-0.013, -0.013], [0.013, -0.013], [0.013, 0.013], [-0.013, 0.013], [-0.013, -0.013]], [lim(u - b.w / 2 - 0.62), lim(u + b.w / 2 + 0.62)], { tile: 'liso', cor: metal(S) ? '#8a5a30' : '#5a3b26' });
+    if (!F || F.aberto || !K.tem('tile', 'listas')) return; const u = b.x * F.u[0] + b.z * F.u[1], y = A.yF - 0.04, w = 0.42, cs = []; for (const e of [-1, 1]) {
+      // (each hanging beside the bed, clear of an opening and inside the wall — narrower where the wall has no more to give, none in a sliver)
+      let a = u + e * (b.w / 2 + 0.24) - w / 2, c = a + w; for (const v of F.vaos) if (c > v.u0 - MJ && a < v.u1 + MJ) { if (e < 0) { c = v.u0 - 0.03; a = c - w; } else { a = v.u1 + 0.03; c = a + w; } }
+      a = Math.max(a, 0.04 - F.len / 2); c = Math.min(c, F.len / 2 - 0.04); if (c - a < 0.18) continue; cs.push([a, c]); const p = em(F, (a + c) / 2, y, 0.095); K.pano({ tile: 'listas', x: p[0], y, z: p[2], ry: giro(F), w: c - a, h: y - 0.12, ondas: 0.006, dobras: 0.022 }); }
+    // (no window behind it: between the two hangings the wall is the evening's blue, the owl over who sleeps)
+    const m = Math.min(b.w / 2 + 0.14, F.len / 2 - Math.abs(u) - 0.05), kF = LADOS.find(k => S.lados[k] === F); if (!F.vaos.some(v => v.u0 - MJ < u + m && v.u1 + MJ > u - m)) { K.parede(kF, { u0: u - m, u1: u + m, de: 0.93, ate: A.yF + 0.02, tile: 'liso', sai: 0.036, cor: AZUL }); pinax(K, kF, u, (A.yF + 1.9) / 2, 'coruja'); }
+    const L = F.len / 2 - 0.05, lim = p => [F.o[0] + F.u[0] * Math.max(-L, Math.min(L, p)) + F.n[0] * 0.095, y + 0.012, F.o[1] + F.u[1] * Math.max(-L, Math.min(L, p)) + F.n[1] * 0.095];
+    const vara = (a, c) => K.varre([[-0.013, -0.013], [0.013, -0.013], [0.013, 0.013], [-0.013, 0.013], [-0.013, -0.013]], [lim(a), lim(c)], { tile: 'liso', cor: metal(S) ? '#8a5a30' : '#5a3b26' });
+    // (one rod for the two; over a window between them, a short one each)
+    if (!cs.length) return; const x0 = Math.min(...cs.map(q => q[0])) - 0.1, x1 = Math.max(...cs.map(q => q[1])) + 0.1; if (F.vaos.some(v => v.u0 < x1 && v.u1 > x0 && v.y1 > y)) cs.forEach(q => vara(q[0] - 0.02, q[1] + 0.02)); else vara(x0, x1);
   }
   // where the family sits and eats: the warmest of them, ochre under the sea's waves
   function familia(S, K) { quarto(S, K, { cor: '#f1dfbd', dentro: '#ebcf9c', faixa: 'batente', pinax: ['golfinho', 'coruja', 'grinalda', 'lira'] }); K.fachos({ k: 0.7 }); }
