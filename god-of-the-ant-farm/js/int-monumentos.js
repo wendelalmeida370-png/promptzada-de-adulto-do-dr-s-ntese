@@ -246,7 +246,7 @@
     return { id: P.room(0, fn, I), I };
   }
   function meadHall(P, F) {
-    if (F.amphi && F.amphi.salao) { salaoGrande(P, F, F.amphi.salao); return; } // (the mead hall of a city: Valhalla's hall, of turf)
+    if (F.amphi && F.amphi.salao) return salaoGrande(P, F, F.amphi.salao); // (the mead hall of a city: Valhalla's hall, of turf)
     const h = hallOf(P, F, 'salao'); if (!h) return; const { id, I } = h;
     const fire = P.at('lar', 0, id, [(I[0] + I[2]) / 2 - 0.6, (I[1] + I[3]) / 2 - 0.4, (I[0] + I[2]) / 2 + 0.6, (I[1] + I[3]) / 2 + 0.4], 0, 1);
     if (!fire) { P.errs.push('sem lugar para o fogo do salão'); return; }
@@ -262,7 +262,7 @@
   // not walked: no floor of the plan there
   function amphitheatre(P, F) {
     const A = F.amphi; if (!A) { P.errs.push('a forma do anfiteatro sem os seus números'); return; }
-    if (A.oval) { coliseu(P, F, A.oval); return; } // (the Colosseum of a capital, the split oval: D-107)
+    if (A.oval) return coliseu(P, F, A.oval); // (the Colosseum of a capital, the split oval: D-107)
     const L = P.L, m = 0.1; const sh = [m, m, L - m, L - m]; const [cu, cv] = A.c; const hw = A.aw / 2; const ro = A.fundo + A.tr1;
     P.shell = { kind: 'aberta', r: sh, t: 0, mat: 'chao', base: 'chao', floors: 1, eave: 0 }; P.roof = null;
     // (the storeys: the ground — the passage, the undercroft —, the sand, the podium)
@@ -315,7 +315,7 @@
   // the form has floor: each storey's rooms are rectangles of the lot, and what they hold that is no floor of the form — the
   // facade, the solid under the rows, the sand's quarters on the podium's storey, the lot's corners on the rows' — is shut in
   // by walls where the form has its faces (the facade's, the podium's, the ends of the rows), and never reached
-  function coliseu(P, F, O) {
+  function* coliseu(P, F, O) { // (in steps: D-1070)
     const L = P.L, m = 0.1; const sh = [m, m, L - m, L - m];
     const { cu, cv, g, h, Au, Bv, ya, yb, dp } = O; const hg = g / 2, hh = h / 2, W = O.ways; const wt = 0.2; const y0 = groundOf(F, L); // (the square's top)
     P.shell = { kind: 'aberta', r: sh, t: 0, mat: 'chao', base: openBase(y0), baseH: y0, floors: 1, eave: 0 }; P.roof = null;
@@ -394,7 +394,7 @@
     // inside it: along the round, in chords of 0.4 m, it stood up to 4.3 cm off it, T-457 —, the parapet's stone where the 3D
     // lays it, on the row from its edge (rB to rB + 0.12): on the box's floor before it, 12 cm short of the riser, L-600)
     for (const X of O.boxes || []) ringWalls(P, 2, X.c, X.rB + 0.06, X.span[0], X.span[1], 0.12, r2(X.y3 - yb + 0.9), 'parapeito');
-    if (P.inside()) return;
+    if (P.inside()) return; yield;
     // (the rooms, rectangles of the lot: on the ground the four quarters and the passages between them, the crossing under the
     // middle of the sand; the sand; on the podium's storey the four quarters, the landings and the bridges)
     const quad = (su, sv) => [su > 0 ? cu + hg : m, sv > 0 ? cv + hh : m, su > 0 ? L - m : cu - hg, sv > 0 ? L - m : cv - hh].map(r2);
@@ -410,6 +410,7 @@
     // (the posts round the square: solid at their feet — the form's, FM)
     for (const e of F.els) { if (e.k !== 'coluna') continue; const id = P.rooms.findIndex(q => q.lv === 0 && In.inRoomPt(q, e.c[0], e.c[1]));
       if (id < 0 || !P.at('solido', 0, id, [e.c[0] - e.r, e.c[1] - e.r, e.c[0] + e.r, e.c[1] + e.r].map(r2), 0, 1, Object.assign({ h: e.y1 }, FM))) { P.errs.push('um marco da praça onde a planta não o põe'); return; } }
+    yield;
     // (who fights: on the sand, two and two facing each other, off the hatch)
     const fight = []; for (const [du, dv] of [[-0.55, 0], [0.32, -0.27], [-0.32, -0.27], [0.55, 0]]) { const u = cu + du * Au, v = cv + dv * Bv; fight.push([r2(u - 0.55), r2(v), Math.PI / 2], [r2(u + 0.55), r2(v), -Math.PI / 2]); }
     stage(P, 1, ar, 'lutar', fight, { st: 'fight' });
@@ -427,9 +428,10 @@
       const [u0, u1] = [Math.min(...cs.map(q => q[0])), Math.max(...cs.map(q => q[0]))], [v0, v1] = [Math.min(...cs.map(q => q[1])), Math.max(...cs.map(q => q[1]))];
       for (let x = Math.floor(u0 / CS); x <= Math.floor(u1 / CS); x++) { const u = (x + 0.5) * CS; let lo = Infinity, hi = -Infinity;
         for (let z = Math.floor(v0 / CS); z <= Math.floor(v1 / CS); z++) { const v = (z + 0.5) * CS; if (inRow(u, v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
-        if (lo > hi) continue;
+        if (lo > hi) continue; yield;
         if (!P.at('solido', 2, id, [u - 0.11, lo - 0.01, u + 0.11, hi + 0.01].map(r2), 0, 1, Object.assign({ h: r2(X.y3 - yb) }, FM))) { P.errs.push('a fileira de trás do camarote onde a planta não a põe'); return; } }
       if (!P.at(X.seat === 'trono' ? 'trono-camarote' : 'banco-corte', 2, id, X.r.map(r2), 0, 1, FM)) { P.errs.push(`${X.seat === 'trono' ? 'o trono' : 'o banco da corte'} do camarote onde a planta não o põe`); return; } }
+    yield;
     // (who watches standing: along the podium, 0.52 m in from its parapet, every 0.8 m, facing the sand — but on the landings and
     // the bridges, where the flights come up and the passages are crossed, and before the emperor's box)
     const inBox = (u, v) => (O.boxes || []).some(X => { const a = Math.atan2(v - X.c[1], u - X.c[0]); return [a, a + TAU, a - TAU].some(q => q > X.span[0] - 0.02 && q < X.span[1] + 0.02); });
@@ -544,7 +546,7 @@
   // middle, facing the door (sentar, audiencia); the two long hearths along the middle; the benches along the long walls
   // (sentar); the tables of the feast where they fit (comer); the skald between the fires, facing the king (atuar)
   function valhalla(P, F) {
-    if (F.amphi && F.amphi.salao) { salaoGrande(P, F, F.amphi.salao); return; } // (Valhalla of a capital)
+    if (F.amphi && F.amphi.salao) return salaoGrande(P, F, F.amphi.salao); // (Valhalla of a capital)
     const h = hallOf(P, F, 'salao'); if (!h) return; const { id, I } = h; const cu = (I[0] + I[2]) / 2, cv = (I[1] + I[3]) / 2;
     if (!P.at('trono', 0, id, [r2(cu - 0.5), r2(I[1] + 0.05), r2(cu + 0.5), r2(I[1] + 0.85)], 0, 1)) { P.errs.push('sem lugar para o assento do rei'); return; }
     for (const du of [-2.6, 2.6]) if (!P.at('lar', 0, id, [r2(cu + du - 0.6), r2(cv - 0.4), r2(cu + du + 0.6), r2(cv + 0.4)], 0, 1)) { P.errs.push('sem lugar para os fogos do salão'); return; }
@@ -557,9 +559,10 @@
   // from the street; its posts solid, as the form stands them; the king's high seat at the back wall's middle, facing the door;
   // the two long hearths along the middle; the benches along both long walls (sentar), the tables of the feast between (comer);
   // the skald between the fires, facing the king (atuar)
-  function salaoGrande(P, F, A) {
-    const h = hallOf(P, F, 'salao'); if (!h) return; const { id, I } = h; const cu = (I[0] + I[2]) / 2, cv = (I[1] + I[3]) / 2;
+  function* salaoGrande(P, F, A) { // (in steps: D-1070)
+    const h = hallOf(P, F, 'salao'); if (!h) return; yield; const { id, I } = h; const cu = (I[0] + I[2]) / 2, cv = (I[1] + I[3]) / 2;
     for (const [u, v, r] of A.posts) if (!P.at('solido', 0, id, [u - r, v - r, u + r, v + r].map(r2), 0, 1, Object.assign({ h: A.hh }, FM))) { P.errs.push('um poste do salão onde a planta não o põe'); return; }
+    yield;
     if (!P.at('trono', 0, id, [r2(cu - 0.5), r2(I[1] + 0.05), r2(cu + 0.5), r2(I[1] + 0.85)], 0, 1)) { P.errs.push('sem lugar para o assento do rei'); return; }
     for (const du of [-A.hearth, A.hearth]) if (!P.at('lar', 0, id, [r2(cu + du - 2.0), r2(cv - 0.5), r2(cu + du + 2.0), r2(cv + 0.5)], 0, 1)) { P.errs.push('sem lugar para os fogos do salão'); return; }
     // (the benches against both long walls every 1.6 m, clear of the door and of the high seat; the tables of the feast in the
@@ -567,10 +570,10 @@
     // in 0.4 s)
     let n = 0; const DOOR = P.entrance ? P.entrance.u : cu;
     for (let u = I[0] + 0.9; u + 1.1 <= I[2] - 0.9; u += 1.6) for (const [v0, v1, fv, keep] of [[I[1] + 0.05, I[1] + 0.4, 1, Math.abs(u + 0.55 - cu) < 1.4], [I[3] - 0.4, I[3] - 0.05, -1, Math.abs(u + 0.55 - DOOR) < 2.0]]) {
-      if (keep) continue; if (P.opt(() => P.at('banco', 0, id, [r2(u), r2(v0), r2(u + 1.1), r2(v1)], 0, fv))) n++; }
+      if (keep) continue; if (P.opt(() => P.at('banco', 0, id, [r2(u), r2(v0), r2(u + 1.1), r2(v1)], 0, fv))) n++; yield; }
     if (n < 12) { P.errs.push(`só ${n} bancos no salão`); return; }
     const vs = A.posts.map(q => q[1]), va = Math.min(...vs), vb = Math.max(...vs);
-    for (let u = I[0] + 2.0; u + 1.1 <= I[2] - 2.0; u += 3.2) for (const v of [(I[1] + 0.4 + va - 0.22) / 2, (vb + 0.22 + I[3] - 0.4) / 2]) P.opt(() => P.at('mesa', 0, id, [r2(u), r2(v - 0.35), r2(u + 1.1), r2(v + 0.35)], 0, 1));
+    for (let u = I[0] + 2.0; u + 1.1 <= I[2] - 2.0; u += 3.2) { for (const v of [(I[1] + 0.4 + va - 0.22) / 2, (vb + 0.22 + I[3] - 0.4) / 2]) P.opt(() => P.at('mesa', 0, id, [r2(u), r2(v - 0.35), r2(u + 1.1), r2(v + 0.35)], 0, 1)); yield; }
     // (the skald between the fires, facing the high seat — on the mead hall of a theatre, at the posts of those it employs)
     stage(P, 0, id, 'atuar', [[r2(cu - 0.6), r2(cv + 0.9), Math.PI], [r2(cu + 0.6), r2(cv + 0.9), Math.PI]]);
   }
@@ -778,14 +781,14 @@
   function wonder(P) {
     const F = G.Forma && G.Forma.of(P.rec.t, P.rec.c, In.nOf(P.rec)); if (!F) { P.errs.push('a maravilha sem forma'); return; }
     const f = WONDER[F.style] || WONDER[P.rec.c]; if (!f) { P.errs.push(`a maravilha de ${P.rec.c} ainda sem planta`); return; }
-    f(P, F);
+    return f(P, F); // (a great one's steps: D-1070)
   }
   function theatre(P) {
     const F = G.Forma && G.Forma.of(P.rec.t, P.rec.c, In.nOf(P.rec)); if (!F) { P.errs.push('o teatro sem forma'); return; }
-    if (F.amphi && F.amphi.teatro) { teatroPlan(P, F, F.amphi.teatro); return; } // (the theatre of a city: D-109)
+    if (F.amphi && F.amphi.teatro) return teatroPlan(P, F, F.amphi.teatro); // (the theatre of a city: D-109)
     if (F.amphi && F.amphi.campo) { campoPlan(P, F, F.amphi.campo); return; } // (the great ball court of a city: D-109)
     const f = THEATRE[F.style] || THEATRE[P.rec.c]; if (!f) { P.errs.push(`o teatro de ${P.rec.c} ainda sem planta`); return; }
-    f(P, F);
+    return f(P, F);
   }
   // the great ball court of a city (the Aztec's theatre, the steps of 6, 8 and 10 tiles, js/forma-espetaculo.js — D-109): the
   // ground — the alley, the fields at its ends, round the walls (solid) — and the stands on the walls' tops a storey up: the walk
@@ -825,7 +828,7 @@
   // Greek's skene's on the ground —, the doors where the form has them: the three in the wall behind the stage, one from the
   // corridor into each room, the hall's opening on the street side. Who acts on the Roman's stage, in the Greek's orchestra (the
   // actors' posts, P2's trade, and the places); the musicians in the orchestra; the dressing rooms' hangers and benches
-  function teatroPlan(P, F, A) {
+  function* teatroPlan(P, F, A) { // (in steps: D-1070)
     const L = P.L, m = 0.1; const sh = [m, m, L - m, L - m]; const roman = A.st === 'romano'; const { cu, vD, yq, u0, u1, vS, vC, vR, vF, wm } = A;
     // (the stage building is a closed part under its roof — D-131 —: its storey from its floor — the Roman's podium, the Greek's
     // ground — up to the form's ceiling of it, A.teto, the foot of the roof over its rooms, and no wall of it above that: the
@@ -860,7 +863,7 @@
     // treads, the feet on its steps as they are drawn: a slope across its four risers of 23.5 cm left the feet up to 20 cm under
     // the step drawn, L-506)
     if (roman) { A.flights.forEach((r, k) => P.stair('escada', 0, 1, r, 0, 1, null, { treads: A.treads[k] })); P.stair('escada', 0, 1, A.front, 0, -1, null, { treads: A.frontTreads }); }
-    if (P.inside()) return;
+    if (P.inside()) return; yield;
     // (the rooms: the rows and the orchestra and the ways in, the yards, the forecourt; the stage, the corridor, the rooms, the
     // opening of the hall's door)
     const cav = P.room(0, 'teatro', [sh[0], sh[1], sh[2], roman ? A.vP : vS], 1);
@@ -873,8 +876,9 @@
     P.room(lb, 'entrada', [r2(cu - 0.8), r2(vF - 0.3), r2(cu + 0.8), vF], 0);
     // (what stands in the back — the Greek's proskenion's columns —, on the Roman's stage — the frons's lowest columns —: solid)
     if (!solids(P, F, cav)) return; if (roman && !solids(P, F, stg, { y: A.ys })) return;
+    yield;
     // (the dressing rooms' hangers and bench, the hall's benches)
-    for (const id of rooms) { P.opt(() => P.place('cabide', lb, id, { sides: ['fundo'] })); P.opt(() => P.place('banco', lb, id, {})); }
+    for (const id of rooms) { P.opt(() => P.place('cabide', lb, id, { sides: ['fundo'] })); P.opt(() => P.place('banco', lb, id, {})); yield; }
     for (const sd of ['esquerda', 'direita']) P.opt(() => P.place('banco', lb, hall, { sides: [sd] }));
     // (who acts: on the Roman's stage along its middle, in the Greek's orchestra; facing the rows. The musicians in the
     // orchestra, before the stage — the Greek's at its sides —, facing the rows)

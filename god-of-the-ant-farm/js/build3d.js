@@ -4119,7 +4119,12 @@ float m3scale(float p) {
       for (const q of e.sob ? cutRect(e.r, e.sob) : standsOn(F, e) ? [] : [e.r]) { const a = G.Forma.toLot(side, F.L, q[0], q[1]), c = G.Forma.toLot(side, F.L, q[2], q[3]); out.push([Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[0], c[0]), Math.max(a[1], c[1])]); } }
     return out;
   }
-  B3.interior = function (plan, b, o) {
+  // (an inside whole at once — who asks for a drawing: the outside, the proofs —, and the same in steps — B3.interiorG: a floor, a wall, a
+  // flight, a piece of furniture a step, never within a K.as nor with a shared matrix in the hand —, for a few milliseconds of it a frame:
+  // a palace's shell in one went took a tenth of a second, D-1071)
+  const deUma = g => { let q = g.next(); while (!q.done) q = g.next(); return q.value; };
+  B3.interior = (plan, b, o) => deUma(B3.interiorG(plan, b, o));
+  B3.interiorG = function* (plan, b, o) {
     o = o || {}; if (!plan || !plan.levels || !plan.levels.length || !plan.shell) return null;
     const levels = plan.levels.slice().sort((p, q) => p.y - q.y); const fine = o.fine !== undefined ? !!o.fine : undefined; const fill = o.fill || null;
     // (o.part: 'shell' — the floors, the walls, the stairs, the roof, the leaves —, or 'items' — the furniture —: made in two frames, and
@@ -4145,11 +4150,11 @@ float m3scale(float p) {
       if (CP && !CP.lvs.has(l.lv)) continue;
       const K = Ks[l.lv]; const g = out.lv[l.lv];
       if (shellOn) {
-        if (CP) closedFloor(K, plan, l, CP); else inFloor(K, plan, l, under(l));
-        if (!CP) for (const w of plan.walls) if (w.lv === l.lv && l.kind !== 'terraco' && !formWall(b, plan, w)) inWall(K, plan, w, l);
+        if (CP) closedFloor(K, plan, l, CP); else inFloor(K, plan, l, under(l)); yield;
+        if (!CP) for (const w of plan.walls) if (w.lv === l.lv && l.kind !== 'terraco' && !formWall(b, plan, w)) { inWall(K, plan, w, l); yield; }
         if (round && l.lv === levels[0].lv) inRing(K, plan, l);
-        for (const s of plan.stairs) if ((s.kind === 'degraus' ? s.lv1 : s.lv0) === l.lv && !outSteps.has(s) && inCP(l.lv, s.r)) inStair(K, plan, s);
-        for (const s of plan.stairs) if (s.lv1 === l.lv && grandWell(s) && inCP(l.lv, s.r)) wellRail(K, plan, s, l);
+        for (const s of plan.stairs) if ((s.kind === 'degraus' ? s.lv1 : s.lv0) === l.lv && !outSteps.has(s) && inCP(l.lv, s.r)) { inStair(K, plan, s); yield; }
+        for (const s of plan.stairs) if (s.lv1 === l.lv && grandWell(s) && inCP(l.lv, s.r)) { wellRail(K, plan, s, l); yield; }
       }
       if (itemsOn) for (const it of plan.items) {
         if (it.lv !== l.lv || (it.form && Fm) || !inCP(it.lv, it.r) || (o.sem && o.sem(it))) continue; const from = g.p.length / 3; const foot = l.y + (it.y || 0) + FLOOR_UP; const F = piece(K, it, foot);
@@ -4167,12 +4172,13 @@ float m3scale(float p) {
         else { const f = FURN[it.kind]; if (f) f(F, it, { ceil, fill: fill ? fill[it.id] : undefined }); else F.box(0, 0, 0, it.w, it.h, it.d, IWOOD, 'plankH');
           out.item[it.id] = [l.lv, from, g.p.length / 3]; }
         if (it.fire) out.light.push([K.x0 + it.x, K.y0 + l.y + (it.y || 0) + Math.min(it.h, 0.6), K.z0 + it.z, FIRE_K[it.kind] || 0.5]);
+        yield;
       }
       if (itemsOn && K.fine) hallTies(K, plan, l, o.sem);
       // (a temple's pieces inside its cella — the papyrus columns of the hypostyle hall, the hof's rows of posts —: solid in the
       // plan, marked the form's, and the form paints only the courts' — the god does not see in —: drawn here as the form draws
       // the court's, where the plan stands them)
-      if (shellOn && RT && l.lv === RT.lv) { const X = formCtx(K, Fm, RT.side, true); for (const e of innerEls(RT.R)) FORMK[e.k](K, e, X); }
+      if (shellOn && RT && l.lv === RT.lv) { const X = formCtx(K, Fm, RT.side, true); for (const e of innerEls(RT.R)) { FORMK[e.k](K, e, X); yield; } }
     }
     if (!shellOn) out.roof = R3.Geo();
     else { const g = R3.Geo(); const K = kit(g, b, undefined, undefined, fine); g.ao = null;
@@ -4183,6 +4189,7 @@ float m3scale(float p) {
       if (CP) K.as('beam', () => { for (const m of CP.rooms) { const l = levels.find(q => q.lv === m.lv); if (!l) continue; const y = l.y + l.h;
         for (const r of cutRect(m.r, soffitsAt(b, plan, K, y))) flatQ(K, r, y, dim(ICEIL, 0.95), -1); } });
       else inRoof(K, plan);
+      yield;
       // (an annex's lean-to, its ceiling at its own height — the room on a terrace is the outside's, whole; a palace's porch, a
       // temple's peristyle and gallery, the form's entablature and skirt roofs over its columns)
       if (!riskForm(b)) K.as('tabuado', () => { for (const a of sh.annex || []) { const l = levels.find(q => q.lv === (a.lv || 0)) || levels[0]; flatQ(K, a.r, l.y + a.h, dim(ICEIL, 0.9), -1); } });
@@ -4199,6 +4206,7 @@ float m3scale(float p) {
       // (turning by +θ carries the free end along (uz, −ux): toward the room, or the other way — leafPose; the foot at the sill)
       const hole = plan.holes.find(h => h.door === d.id); const ps = leafPose(w, Object.assign({}, d, { sill: hole ? hole.sill || 0 : d.sill || 0 }), l, sg);
       out.leaf.push({ id: d.id, lv: w.lv, at: [b.x * TLm + ps.hx, K0.y0 + ps.y, b.y * TLm + ps.hz], yaw: ps.yaw, swing: ps.swing, w: d.w, h: d.h, g: d.kind === 'grade' ? gradeGeo(d.w, d.h) : leafModel(d.w, d.h, K0, MVL, fine === false ? 1 : 0) || leafGeo(d.w, d.h, (K0.P && K0.P.door) || '#5a3b25') });
+      yield;
     }
     // the lids over the holes the stairs come up through, shut — hinged along the hole's edge at the stair's top (a grand
     // stair's well open: its rail round it, wellRail)
@@ -5233,7 +5241,18 @@ float m3scale(float p) {
       if (q.ct && X > q.ct[0] && X < q.ct[2] && Z > q.ct[1] && Z < q.ct[3]) continue; return true; }
     return false;
   };
-  B3.insideClear = function () { for (const o of opened.values()) dropOpen(o); opened = new Map(); CUTU.n.value = 0; SUNKU.n.value = 0; EYEU.n.value = 0; KEEPU.n.value = 0; B3.flames.length = 0; placeMemo.clear(); if (G.Fachada3D && !(R3 && R3.on)) G.Fachada3D.clear(); }; // (the noble fronts with the near pictures: gone with the god's view)
+  B3.insideClear = function () { for (const o of opened.values()) dropOpen(o); opened = new Map(); obras.clear(); CUTU.n.value = 0; SUNKU.n.value = 0; EYEU.n.value = 0; KEEPU.n.value = 0; B3.flames.length = 0; placeMemo.clear(); if (G.Fachada3D && !(R3 && R3.on)) G.Fachada3D.clear(); }; // (the noble fronts with the near pictures: gone with the god's view)
+  // ------------------------------ the work on the insides, a few milliseconds of it a frame (D-1071) ------------------------------
+  // (a shell, a furniture: each a work in steps — a generator —, kept by its building until it is done: a palace's shell and furniture in one
+  // go each held a frame for a twentieth of a second and more, on a good machine)
+  B3.FATIA = 4;
+  const obras = new Map(); // ('c' | 'm' + the building → { b, p, o (the inside open, of a furniture), g })
+  // (work on it for ms: → its end, { value }, or null while it goes on. One that breaks is gone, and begun again: tryRun counts it, a frame at a time)
+  function trabalha(k, comeca, ms) {
+    const j = obras.get(k) || comeca(); obras.delete(k); const t0 = performance.now();
+    for (;;) { const q = j.g.next(); if (q.done) return q; if (!(performance.now() - t0 < ms)) { obras.set(k, j); return null; } }
+  }
+  B3.emObra = () => obras.size > 0 || [...opened.values()].some(o => o.itemsDue); // (is there work on an inside still to do: for who waits to look — a photo, a proof)
   B3.insideTick = function (rdt, focus) {
     if (!THREE || !focus || !R3.scene || !R3.mats().inner || !G.Space.plan) return;
     const S = G.S, L = TL(); const v0 = G.Possess && G.Possess.body && G.Possess.body();
@@ -5255,12 +5274,17 @@ float m3scale(float p) {
     for (const [id, o] of opened) { const b = S.buildings.get(id); const p = b && G.Space.planMade(b);
       // (its furniture made again alone — D-708 — when what its keeping pieces hold has changed, or what it is made of — the people's
       // metal, its loom, the house's wealth: Movel3D.look —, or the body came in: the furniture wanted at the near level, D-712)
-      if (b && o.items && S.clock - o.fillT >= 1) { o.fillT = S.clock; if (B3.fillSig(b) !== o.fill || (!!o.look && G.Movel3D.look(b).sig !== o.look) || furnLod(b) !== o.lod) o.itemsDue = true; }
+      if (b && o.items && !obras.has('m' + id) && S.clock - o.fillT >= 1) { o.fillT = S.clock; if (B3.fillSig(b) !== o.fill || (!!o.look && G.Movel3D.look(b).sig !== o.look) || furnLod(b) !== o.lod) o.itemsDue = true; }
       if (!b || p !== o.p || (!keep.has(id) && (dRect(b) > CLOSE_R || opened.size > OPEN_MAX))) { dropOpen(o); opened.delete(id); } }
-    // (one piece of work a frame, at most — a shell, or a furniture —: a few milliseconds; the one the body is in first)
-    let made = false;
-    for (const [, b, p] of want.slice(0, OPEN_MAX)) if (!opened.has(b.id) && opened.size < OPEN_MAX) { const o = makeOpen(b, p); if (o) opened.set(b.id, o); made = true; break; }
-    if (!made) for (const [, b] of want.slice(0, OPEN_MAX)) { const o = opened.get(b.id); if (o && o.itemsDue) { makeItems(o); made = true; break; } }
+    // (one piece of work a frame, at most — a shell, or a furniture —, and a few milliseconds of it: B3.FATIA; the one the body is in first. What
+    // is begun and nobody wants any more — a building left behind, another plan, a furniture whose stores changed meanwhile — is let go: D-1071)
+    let made = false; const ms = B3.FATIA * ((G.Realm && G.Realm.folga) || 1), aqui = want.slice(0, OPEN_MAX);
+    for (const [k, j] of obras) if (j.o ? opened.get(j.b.id) !== j.o || j.o.itemsDue : !keep.has(j.b.id) || S.buildings.get(j.b.id) !== j.b || G.Space.planMade(j.b) !== j.p) obras.delete(k);
+    // (under a roof that is not drawn yet — the body put there at once, by a load, by the tour —, its shell whole in this frame: a frame lost
+    // is less than a house seen from inside its own walls)
+    for (const [d, b, p] of aqui) if (!opened.has(b.id) && opened.size < OPEN_MAX) { const q = trabalha('c' + b.id, () => ({ b, p, g: makeOpen(b, p) }), d < 0 ? Infinity : ms); if (q && q.value) opened.set(b.id, q.value); made = true; break; }
+    if (!made) for (const [d, b] of aqui) { const o = opened.get(b.id), k = 'm' + b.id; if (!o || !(o.itemsDue || obras.has(k))) continue;
+      trabalha(k, () => { o.itemsDue = false; return { b, p: o.p, o, g: makeItems(o) }; }, d < 0 && !o.items ? ms * 3 : ms); made = true; break; }
     // (the noble rooms over it — the halls of power, G.Sala3D: the people's art from its pack —, one building's a frame)
     if (!made && G.Sala3D) for (const [, b] of want.slice(0, OPEN_MAX)) { const o = opened.get(b.id); if (o && G.Sala3D.due(o)) { G.Sala3D.make(o); break; } }
     B3.flames.length = 0; const boxes = []; let ns = 0; moving = false;
@@ -5288,41 +5312,46 @@ float m3scale(float p) {
   B3.fillOf = function (b) { const In = G.Interiors; const st = In && In.state ? In.state(b) : null; const out = {}; if (st) for (const id in st.items) if (Number.isFinite(st.items[id].fill)) out[id] = st.items[id].fill; return out; };
   const fillSig = f => Object.keys(f).sort().map(id => id + ':' + Math.round(f[id] * 9)).join(',');
   B3.fillSig = b => fillSig(B3.fillOf(b));
-  function makeOpen(b, p) {
+  function* makeOpen(b, p) {
     // (the shell this frame — the floors, the walls, the stairs, the roof, the leaves —, the furniture in another: makeItems, D-708)
     // (the shell in the inside's material — cut by the eye, M3EYE —; the furniture and the decoration in their own, never cut — o.MI:
     // the makeItems', the Dentro3D's —, L-1872)
     const q = R3.Q(); const MI = q.shine && R3.mats().innerHi ? R3.mats().innerHi : R3.mats().inner; const MF = q.shine && R3.mats().innerFHi ? R3.mats().innerFHi : R3.mats().innerF || MI;
-    const out = B3.interior(p, b, { fine: q.detail ? undefined : false, part: 'shell' }); if (!out) return null;
+    const out = yield* B3.interiorG(p, b, { fine: q.detail ? undefined : false, part: 'shell' }); if (!out) return null;
     const grp = new THREE.Group(); grp.matrixAutoUpdate = false; const geos = [];
     // (its meshes cast the shadows of the flames' lights inside — on the insides' own layer, G.Luz3D.LAYER, which only those lights'
     // pictures read — and the sun's through its windows: D-707)
     const LY = G.Luz3D ? G.Luz3D.LAYER : 6; const shade = m => { m.castShadow = true; m.layers.enable(LY); };
     const add = g => { if (!g || g.empty) return; const geo = g.build(true); geos.push(geo); const m = new THREE.Mesh(geo, MI); m.receiveShadow = true; shade(m); m.matrixAutoUpdate = false; grp.add(m); };
-    for (const k in out.lv) add(out.lv[k]); add(out.roof);
+    for (const k in out.lv) { yield; add(out.lv[k]); } yield; add(out.roof); yield;
     const piece = (f, order) => { const geo = f.g.build(true); geos.push(geo); const m = new THREE.Mesh(geo, MI); m.receiveShadow = true; shade(m); m.rotation.order = order || 'XYZ'; m.position.set(f.at[0], f.at[1], f.at[2]); m.rotation.y = f.yaw; grp.add(m); return m; };
-    const leaves = out.leaf.map(f => ({ f, m: piece(f), cur: 0, was: undefined }));
-    const lids = out.hatch.map(f => ({ f, m: piece(f, 'YXZ'), cur: 0 }));
-    R3.scene().add(grp);
+    const leaves = [], lids = [];
+    for (const f of out.leaf) { leaves.push({ f, m: piece(f), cur: 0, was: undefined }); yield; }
+    for (const f of out.hatch) { lids.push({ f, m: piece(f, 'YXZ'), cur: 0 }); yield; }
+    const cuts = B3.cuts(b, B3.shellOf(b)); yield;
+    R3.scene().add(grp); // (whole: in, in this step)
     // (the floors under the street — a sunken one, a cellar: the ground over them given way, from their floor to the plinth's top)
     const L = TL(), X0 = b.x * L, Z0 = b.y * L, Y0 = G.Space.plinth(b).y0; const sunk = [];
     for (const l of p.levels) if (l.y < -0.05 && l.area) sunk.push([X0 + l.area[0] + 0.02, Y0 + l.y - 0.1, Z0 + l.area[1] + 0.02, X0 + l.area[2] - 0.02, Y0 - 0.01, Z0 + l.area[3] - 0.02]);
-    return { b, p, out, grp, geos, leaves, lids, cuts: B3.cuts(b, B3.shellOf(b)), sunk, homeT: -1, home: false, fill: null, fillT: G.S.clock, items: null, itemsDue: true, MI: MF, MS: MI, shade, lod: -1, look: null };
+    return { b, p, out, grp, geos, leaves, lids, cuts, sunk, homeT: -1, home: false, fill: null, fillT: G.S.clock, items: null, itemsDue: true, MI: MF, MS: MI, shade, lod: -1, look: null };
   }
   // the furniture of an inside open — in a frame of its own after its shell, and made again alone when what its keeping pieces hold,
   // what it is made of or the level it is wanted at changes (the old one drawn until the new one is in: D-708, D-712)
-  function makeItems(o) {
+  // (in steps too; asked for again while it is made — itemsDue, false as it begins —, it begins again: insideTick)
+  function* makeItems(o) {
     const q = R3.Q(); const fill = B3.fillOf(o.b); const lod = furnLod(o.b);
-    const out = B3.interior(o.p, o.b, { fine: q.detail ? undefined : false, fill, part: 'items', sem: G.Sala3D ? it => G.Sala3D.owns(o, it) : null }); o.itemsDue = false; if (!out) { if (G.Sala3D) G.Sala3D.entra(o); return; }
+    const out = yield* B3.interiorG(o.p, o.b, { fine: q.detail ? undefined : false, fill, part: 'items', sem: G.Sala3D ? it => G.Sala3D.owns(o, it) : null }); if (!out) { if (G.Sala3D) G.Sala3D.entra(o); return; }
     const grp = new THREE.Group(); grp.matrixAutoUpdate = false; const geos = [], meshes = [];
-    for (const k in out.lv) { const g = out.lv[k]; if (!g || g.empty) continue; const geo = g.build(true); geos.push(geo); const m = new THREE.Mesh(geo, o.MI); m.receiveShadow = true; o.shade(m); m.matrixAutoUpdate = false; grp.add(m); }
+    for (const k in out.lv) { const g = out.lv[k]; if (!g || g.empty) continue; const geo = g.build(true); geos.push(geo); const m = new THREE.Mesh(geo, o.MI); m.receiveShadow = true; o.shade(m); m.matrixAutoUpdate = false; grp.add(m); yield; }
     // (the furniture modelled: one instanced mesh a model's part and pattern, every piece of that model one instance of it, its
     // colour the instance's — D-712. The building the body is in, or at its door, at the near level; the others, the middle one)
     const MT = new THREE.Matrix4(), CL = new THREE.Color();
     for (const G0 of instGroups(out, lod)) { const geo = G.Movel3D.partGeo(G0.name, G0.pt, G0.pat); if (!geo) continue;
       const m = new THREE.InstancedMesh(geo, o.MI, G0.list.length); m.name = 'movel:' + G0.name + '/' + G0.pt; m.receiveShadow = true; o.shade(m); m.matrixAutoUpdate = false;
       G0.list.forEach(([e, col], k) => { MT.fromArray(e); m.setMatrixAt(k, MT); const L = R3.lin(col); m.setColorAt(k, CL.setRGB(L[0], L[1], L[2])); });
-      m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); grp.add(m); meshes.push(m); }
+      m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); grp.add(m); meshes.push(m); yield; }
+    if (G.Dentro3D && G.Dentro3D.prepara) { G.Dentro3D.prepara(o); yield; } // (the places of what the building shows, found in a step of their own)
+    // (whole: from here to the end in one step — the old furniture out as the new one goes in)
     if (G.Dentro3D && G.Dentro3D.draw) G.Dentro3D.draw(o, grp, meshes); // (what the building shows, with its cause: its own meshes among these — P5, D-740)
     if (o.items) { o.grp.remove(o.items.grp); for (const g of o.items.geos) g.dispose(); for (const m of o.items.meshes) m.dispose(); }
     o.grp.add(grp); o.items = { grp, geos, meshes, item: out.item }; o.fill = fillSig(fill); o.fillT = G.S.clock; o.look = out.look; o.lod = lod;

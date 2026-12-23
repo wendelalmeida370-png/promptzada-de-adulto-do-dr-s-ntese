@@ -119,7 +119,7 @@ function PAGINA(G) {
     const povo = b.style || (b.ip && b.ip.c) || 'classico', N = G.Nobre3D; const pronto = () => { why = '';
       if (n < 45) return false; const c = R3.chunkCount().near; if (c !== E.near) { E.near = c; why = 'os quarteirões'; return false; }
       if (!fora) { const o = B3.isOpen(b.id); if (!o) { why = 'o interior não abriu'; return false; } const q = LZ && LZ.state ? LZ.state(b.id) : null; if (LZ && !(q && q.sig && !q.jsig)) { why = 'a luz'; return false; } }
-      if (G.Movel3D && G.Movel3D.busy && G.Movel3D.busy()) { why = 'os móveis'; return false; }
+      if (G.Movel3D && G.Movel3D.busy && G.Movel3D.busy() || (!fora && B3.emObra && B3.emObra())) { why = 'os móveis'; return false; } // (made in pieces, some a frame: D-1071)
       if (N && N.on() && N.FEITOS.includes(povo) && !N.ready(povo)) { why = 'o pacote'; return false; }
       if (!fora) { const q = E.salas.get(b.id); if (!q && G.Sala3D.rooms && N && N.on() && G.Sala3D.rooms(b, Sp.planNow(b)).length) { why = 'a sala nobre'; return false; } /* (not even asked for yet — the first photo of each palace came undressed: T-2531) */ if (q && q.due && !(q.tries > 40 && !q.o.sala)) { why = 'a sala nobre'; return false; } if (q && q.o && !q.o.salaErro && G.Sala3D.pronta && !G.Sala3D.pronta(b, Sp.planNow(b), true)) { why = 'a sala nobre'; return false; } /* (made whole is not yet hung: it waits for the furniture made again without its pieces, T-2455) */ if (q && q.o && q.o.sala && N && N.sondaPronta && N.nivel() > 1 && !N.sondaPronta(b.id)) { why = 'o reflexo do salão'; return false; } }
       if (fora && G.Fachada3D && G.Fachada3D.busy && G.Fachada3D.busy()) { why = 'a fachada'; return false; } return true; };

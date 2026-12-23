@@ -1050,11 +1050,12 @@
     // read, D-971. The ties by the building's draws (P.hashOf), the attempts' dice only between equals. → the packer: pack(mix,
     // more, wt, fine, ban) lays a round — of the kinds in mix, the first the most of them (wt: how much a kind's place in it
     // weighs); more: over the groups laid; fine: on the lattice's eighth; ban: the first groups (tp|rot|u|v) not laid again —;
-    // reset() takes back every group it laid; seats, groups and first (the first group of the last round) say how it stands
+    // reset() takes back every group it laid; seats, groups and first (the first group of the last round) say how it stands; packG, the
+    // same round in steps — a hall's thousands of middles judged were a quarter of a second in one go, D-1070 —, for a recipe made in steps
     groups(lv, room, o) {
       const P = this; o = o || {}; const K = o.K, start = o.start, fixed = o.fixed || [], pre = o.pre || [];
       // (the way the groups keep open is the corridor's: with no raster of the room or no start of the way, nothing laid — said)
-      if (!P.rooms[room] || !K || !start) { P.errs.push('os grupos de mesa sem o cômodo, o quadriculado do corredor (o.K) ou o começo do caminho (o.start)'); return { pack() {}, reset() {}, seats: 0, groups: [], first: null }; }
+      if (!P.rooms[room] || !K || !start) { P.errs.push('os grupos de mesa sem o cômodo, o quadriculado do corredor (o.K) ou o começo do caminho (o.start)'); return { pack() {}, *packG() {}, reset() {}, seats: 0, groups: [], first: null }; }
       const R = P.rooms[room].r;
       const half = o.half || 0.5, thalf = o.thalf || 0.55, cap = o.cap || Infinity; const G0 = Object.assign({}, GRP, o.measure || {}); const nr = G0.near, sg = G0.snug, fo = G0.falloff; // (the measures the hot loops read, once — as the tavern's own numbers were —, and the seats of a shape by a plain loop: read at each turn, the kit's packer cost the tavern 7 % of its plan time, T-2133)
       // (the models whose seats are pieces one sits on: the others refused, said — nobody seated in the air)
@@ -1083,7 +1084,7 @@
       const inR = (a, g) => a[0] >= R[0] + (g || 0) - 1e-6 && a[1] >= R[1] + (g || 0) - 1e-6 && a[2] <= R[2] - (g || 0) + 1e-6 && a[3] <= R[3] - (g || 0) + 1e-6;
       const solids = () => { const F = P.floorOf(lv); return F.solid.map(it => it.r).concat(F.zones); };
       const seats0 = pre.reduce((s, g) => s + g.got, 0);
-      const pack = (mix, more, wt, fine, ban) => {
+      const packG = function* (mix, more, wt, fine, ban) { let judged = 0;
         if (!more) { groups = pre.slice(); seats = seats0; } first = null;
         mix = mix.filter(tp => M[tp]);
         // (the candidates: every middle on the lattice — a quarter metre, a big hall's coarser where its groups have room, the last
@@ -1096,7 +1097,7 @@
         while (seats < cap && tries < 150) {
           // (what stands now: the solids, the corridor, the groups laid with the way behind their seats — each rectangle in the cells
           // of a metre it touches: a candidate asks only the ones within its reach, all its seats, the ways onto them and the snug's)
-          const S0 = solids(); const claims = groups.map(g => g.claim); const cell = new Map(); const seen = new Uint32Array(S0.length); let stamp = 0;
+          yield; const S0 = solids(); const claims = groups.map(g => g.claim); const cell = new Map(); const seen = new Uint32Array(S0.length); let stamp = 0;
           S0.forEach((q, i) => { for (let a = Math.floor(q[0]); a <= Math.floor(q[2]); a++) for (let b = Math.floor(q[1]); b <= Math.floor(q[3]); b++) { const l = cell.get(a * 1024 + b); if (l) l.push(i); else cell.set(a * 1024 + b, [i]); } });
           const nearOf = (u, v) => { stamp++; const out = []; const a1 = Math.floor(u + nr), b0 = Math.floor(v - nr), b1 = Math.floor(v + nr); for (let a = Math.floor(u - nr); a <= a1; a++) for (let b = b0; b <= b1; b++) { const l = cell.get(a * 1024 + b); if (l) for (const i of l) if (seen[i] !== stamp) { seen[i] = stamp; out.push(S0[i]); } } return out; };
           let best = null; cands = cands.filter(c => !c.dead); // (the dead ones out: the round goes on over the few left)
@@ -1108,7 +1109,7 @@
             // (the table first — cheap —, the seats only where it stands)
             const T0 = M[c.tp], tw0 = c.rot ? T0.d : T0.w, td0 = c.rot ? T0.w : T0.d; const tab0 = [c.cu - tw0 / 2, c.cv - td0 / 2, c.cu + tw0 / 2, c.cv + td0 / 2];
             if (!inR(tab0) || claims.some(q => ov2(tab0, q))) { c.dead = 1; continue; }
-            const S = nearOf(c.cu, c.cv); if (S.some(q => ov2(tab0, q, -0.02))) { c.dead = 1; continue; }
+            if (++judged % 64 === 0) yield; const S = nearOf(c.cu, c.cv); if (S.some(q => ov2(tab0, q, -0.02))) { c.dead = 1; continue; }
             const sp = c.sp || (c.sp = shape(c.tp, c.cu, c.cv, c.rot));
             // (its seats that fit: in the room, off every solid and the corridor, one of the ways onto them open — behind, or at a
             // side — at least two)
@@ -1158,7 +1159,8 @@
       };
       // (every group it laid taken back: the pieces, the places they took, the raster as it was)
       const reset = () => { P.items.length = n00; P.items.forEach((it, q) => { it.drop = drops0[q]; }); P._ver = (P._ver || 0) + 1; K.C.set(C00); groups = pre.slice(); seats = seats0; first = null; for (const g of own.splice(0)) { const i = P.groupList.indexOf(g); if (i >= 0) P.groupList.splice(i, 1); } };
-      return { pack, reset, get seats() { return seats; }, get groups() { return groups; }, get first() { return first; } };
+      const pack = (...a) => run(packG(...a));
+      return { pack, packG, reset, get seats() { return seats; }, get groups() { return groups; }, get first() { return first; } };
     },
   };
   // (the kit's choices and frame on an object that is not a plan in the making — { b, L, rec, tr }: a proof asking a recipe's
@@ -1172,20 +1174,23 @@
   // the family's recipe, tried a few times with its own dice; a family that cannot be laid out gives way to the next one
   // the type allows (always the same way: the plan stays a function of the record)
   const cache = new Map();
-  // (made as a generator: between two attempts whoever makes plans a little at a time — the line below — may stop)
+  // (made as a generator: between two attempts whoever makes plans a little at a time — the line below — may stop. And within one: a big
+  // building's recipe is a generator too, which stops between its rooms — a palace of twenty rooms was one step of a hundred
+  // milliseconds, a frame lost as one came to it —, and its finishing stops between the grid, the checks and the walk: D-1070)
+  const steps = r => (r && typeof r.next === 'function' ? r : null);
   function* makeG(b, rec, famId, probe, relax, from, lastResort) {
     const F = FAMS[famId]; let last = null, best = null; from = from || 0;
     if (F) for (let a = from; a < from + In.TRIES; a++) {
       if (a > from) yield;
       const P = Plan(b, rec, famId, a); if (relax) P.relax = 1; if (lastResort) P.last = 1;
-      try { F.build(P); } catch (e) { P.errs.push('receita: ' + (e && e.message)); }
-      let plan = finish(P);
+      try { const g = steps(F.build(P)); if (g) yield* g; } catch (e) { P.errs.push('receita: ' + (e && e.message)); }
+      let plan = yield* finishG(P);
       // (a plan that fails only on the way through: what was put in for comfort — the table, the bench, the wood — goes
       // first, the last one in first, until the way is open or nothing of comfort is left)
       while (!plan.ok && P.errs.length === 0 && P.items.some(it => it.opt)) {
         let k = -1; for (let q = P.items.length - 1; q >= 0; q--) if (P.items[q].opt) { k = q; break; }
         P.items.splice(k, 1); P.items.forEach((it, q) => { it.k = q; }); P._ver = (P._ver || 0) + 1;
-        plan = finish(P);
+        plan = yield* finishG(P);
       }
       // (a plan that fails on a storey already cut off with no piece in it — a flight's end with no floor to stand on, a room
       // with no way in —: it says so first, for the piece that found no place, or the room not reached, is not to blame — T-409)
@@ -1210,7 +1215,7 @@
   // the shell alone of a family on a building (the recipe up to P.inside())
   function shellPlan(b, rec, f) {
     const F = FAMS[f]; if (!F) return null; const P = Plan(b, rec.f === f ? rec : Object.assign({}, rec, { f }), f, 0); P.shellOnly = 1;
-    try { F.build(P); } catch (e) { P.errs.push('receita: ' + (e && e.message)); }
+    try { const g = steps(F.build(P)); if (g) run(g); } catch (e) { P.errs.push('receita: ' + (e && e.message)); }
     return P;
   }
   // the family a building is laid out in: the record's, unless its shell does not stand on this lot — then the next one the
@@ -1322,7 +1327,7 @@
   function* buildG(b, rec) {
     // (the family by its shell; when the inside does not go in on this lot, the same shell laid out for fewer sleepers than
     // the house holds — the ones left over sleep on the floor, and the plan says so —, never another shell)
-    const fo = famOf(b, rec); const f = fo.f; const r1 = f === rec.f ? rec : Object.assign({}, rec, { f });
+    const fo = famOf(b, rec); const f = fo.f; const r1 = f === rec.f ? rec : Object.assign({}, rec, { f }); if (fo.P && (fo.P.L >= 24 || fo.P.levels.length > 3)) yield;
     let p = yield* makeG(b, r1, f); const stands = fo.P && !fo.P.errs.length;
     // (the shell stands and the inside did not go in: as many attempts again; then the other families the catalogue offers
     // there that raise the same shell — the same outside, another inside —; then the fewer sleepers)
@@ -1348,6 +1353,8 @@
   }
   function build(b, rec) { return run(buildG(b, rec)); }
   In.make = (b, rec) => build(b, rec); // (for the proofs: a plan from a record given by hand, outside the cache)
+  In.makeSteps = (b, rec) => buildG(b, rec); // (for the proofs: the same, step by step, as the pump makes it)
+  In.steps1 = steps; // (for the recipes that call another's: the steps of what it gave, or null — D-1070)
   In.makeFam = (b, rec, f, relax) => make(b, Object.assign({}, rec, { f }), f, false, !!relax); // (for the proofs: that family only, no fallback — or its last resort, laid out for fewer)
 
   // ------------------------------ from the canonical plan to the lot (metres from its corner) ------------------------------
@@ -1408,7 +1415,9 @@
   // (a ruin's shell, as ruinOf makes a ruin of the plan: the ground storey, no roof, nothing open in walls broken low)
   const ruinWall = (b, w) => Object.assign({}, w, { h: r2(0.15 + G.hash(Math.imul(b.id, 31) + w.id) * 0.3), kind: 'ruina' });
   const ruinShell = (s, b) => Object.assign({}, s, { shell: Object.assign({}, s.shell, { roof: null, eave: 0.45, floors: 1 }), levels: s.levels.filter(l => l.lv === s.entryLv), walls: s.walls.filter(w => w.lv === s.entryLv).map(w => ruinWall(b, w)), holes: [], steps: [], yard: undefined });
-  function finish(P) {
+  // (in steps where the building is big — a lot of 24 m or more, a tall block —: the same plan, in as many steps as it asks)
+  function* finishG(P) {
+    const big = P.L >= 24 || P.levels.length > 3;
     const s = P.rec.s, L = P.L; const loc = (u, v) => toLoc(s, L, u, v).map(r2); const R = r => rectLoc(s, L, r).map(r2);
     const plan = { id: P.b.id, hot: P.rec.cl === 'q' ? 1 : 0, ver: P.rec.r + '.' + P.rec.t, type: P.rec.t, use: P.rec.u, fam: P.famId, famName: P.fam ? P.fam.name : P.famId, style: P.rec.c, side: s, lot: { w: L, d: L }, errs: P.errs.slice(), notes: P.notes };
     if (!P.shell) { plan.ok = false; plan.errs.push('sem casca'); return plan; }
@@ -1464,8 +1473,8 @@
     const gp = P.groupList.filter(g => g.papel); if (gp.length) plan.groups = gp.map((g, id) => postOf(g, { id, lv: g.lv, room: g.room, model: g.model, items: g.its.filter(it => P.items.includes(it)).map(it => P.b.id + ':' + it.k), r: R(g.box) }));
     plan._P = P; // (the canonical builder kept for the grid's headroom; not part of the contract)
     if (P._pisa) { const E = P.items.filter(it => ITEMS[it.kind].piso).flatMap(it => bandsOf(it).map(q => ({ lv: it.lv, r: R(q.r), y: r2(q.y) }))); if (E.length) plan.estrados = E; } // (the steps and the tops of the pieces walked over: In.hAt)
-    gridOf(plan, P);
-    validate(plan);
+    if (big) yield; gridOf(plan, P); if (big) yield;
+    yield* validateG(plan, big);
     // (the floor under each place where one stands at a piece, on a dais: In.rootY)
     if (plan.estrados) for (const it of plan.items) for (const sp of it.spots) if (!sp.on) { const y = r2(hAt(plan, it.lv, sp.x, sp.z)); if (y) sp.fy = y; if (it.sobre) sp.y = y; }
     plan.sig = signature(plan);
@@ -1854,7 +1863,7 @@
     return null;
   }
   In.facadeGap = facadeGap; // (for the proofs)
-  function validate(plan) {
+  function* validateG(plan, big) {
     const E = plan.errs; const T = TYPES[plan.type] || {}; const def = G.BDEF[plan.type] || {}; const L = plan.lot.w;
     const lotR = [0, 0, L, L]; const sh = plan.shell;
     const shR = sh.kind === 'round' ? [sh.cx - sh.r, sh.cz - sh.r, sh.cx + sh.r, sh.cz + sh.r] : sh.r;
@@ -1916,7 +1925,8 @@
     // the walk: every room, every place of use, from the door
     // (in the plan's own frame, on the cells its pieces were laid out on: what is proved is what the arranging saw)
     if (!E.length) {
-      const P = P0(plan); const { pc, seen } = reachCan(P); const n = pc.grid.n;
+      if (big) yield;
+      const P = P0(plan); const { pc, seen } = reachCan(P); const n = pc.grid.n; if (big) yield;
       for (const m of P.rooms) {
         let ok = false; const s = seen[m.lv];
         if (s) { const [x0, z0] = cellAt(pc, [m.r[0] + 0.01, m.r[1] + 0.01]), [x1, z1] = cellAt(pc, [m.r[2] - 0.01, m.r[3] - 0.01]); for (let z = Math.max(0, z0); z <= Math.min(n - 1, z1) && !ok; z++) for (let x = Math.max(0, x0); x <= Math.min(n - 1, x1); x++) if (s[z * n + x] && !(m.circ && !inRoomPt(m, (x + 0.5) * CS, (z + 0.5) * CS))) { ok = true; break; } }
@@ -1928,7 +1938,7 @@
         for (const [use, ok] of uses) if (!ok) { E.push(`não se chega a ${ITEMS[it.kind].name.toLowerCase()} (${use}, piso ${it.lv})`); break; }
       }
       const m = turnOf(plan.side, plan.lot.w); plan.reach = {}; for (const lv in seen) plan.reach[lv] = turn(seen[lv], m);
-      fitBody(plan, E);
+      if (big) yield; yield* fitBodyG(plan, E, big);
       // (the rows of seats: each block in its room, with places to watch from, and the door reaching one of them — up its
       // aisles, half a row at a step)
       if (plan.tiers) { const seats = tierSeats(plan); plan.cap.watch = 0;
@@ -1962,12 +1972,12 @@
     for (const [use, n] of own) if (!APPROACH[use] && n < Math.max(1, (D.min && D.min[use]) || 1)) return use;
     return null;
   }
-  function fitBody(plan, E) {
+  function* fitBodyG(plan, E, big) {
     for (const M of plan.marks || []) {
       let any = 0; for (const q of M.pts) { const pt = fitStand(plan, M.lv, q.x, q.z, null); q.ok = pt && rimNear(plan, M.lv, pt[0], pt[1]) ? 1 : 0; if (pt) { q.x = pt[0]; q.z = pt[1]; } if (q.ok) any = 1; }
       if (!any) E.push(`o corpo não fica nos lugares de ${M.use} (piso ${M.lv})`);
     }
-    for (const it of plan.items) { const use = fitItem(plan, it); if (use) E.push(`o corpo não fica em ${ITEMS[it.kind].name.toLowerCase()} (${use}, piso ${it.lv})`); }
+    let n = 0; for (const it of plan.items) { if (big && ++n % 24 === 0) yield; const use = fitItem(plan, it); if (use) E.push(`o corpo não fica em ${ITEMS[it.kind].name.toLowerCase()} (${use}, piso ${it.lv})`); }
     for (const s of plan.stairs) {
       if (s.kind === 'degraus') continue;
       const a = fitLanding(plan, s, s.lv0, s.a, -1), b = fitLanding(plan, s, s.lv1, s.b, 1);

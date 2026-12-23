@@ -114,11 +114,11 @@
   // ------------------------------ the models of the file ------------------------------
   // (kind → the people's tag — 'romano', 'romano~rico' — → its models, by size; made once, from what the files hold — the index's
   // base and the packs in)
-  let IDX = null, IDXN = -1;
+  // (made again when a pack comes, GEN: to list the thousand names of the file at every piece asked for was half of what a decoration cost — D-1072)
+  let IDX = null, IDXG = -1, IDXM = null;
   function index() {
-    const M = G.MESH3D || {}; const names = Object.keys(M);
-    if (IDX && IDXN === names.length) return IDX;
-    IDX = {}; IDXN = names.length;
+    const M = G.MESH3D || {}; if (IDX && IDXG === GEN && IDXM === M) return IDX;
+    const names = Object.keys(M); IDX = {}; IDXG = GEN; IDXM = M;
     for (const name of names) {
       if (name.slice(0, 6) !== 'movel-' || name.slice(-2) === '@1') continue; const d = M[name]; if (!d || !d.kind) continue;
       const tag = d.civ + (d.var ? '~' + d.var : ''); const k = IDX[d.kind] || (IDX[d.kind] = {}); const l = k[tag] || (k[tag] = []);

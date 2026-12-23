@@ -173,7 +173,7 @@
   }
 
   // ------------------------------ the recipe of a home ------------------------------
-  function home(P) {
+  function* home(P) { // (in steps — a yield between its rooms, its beds, its things: D-1070)
     const F = P.fam, rec = P.rec, tr = P.tr, L = P.L; const def = G.BDEF[rec.t] || {}; const need = def.housing || 0;
     const hut = rec.t === 'hut', shack = rec.t === 'barraco';
     const H = F.H, V = F.V; const roofK = roofOf(rec, tr); const round = H === 'redonda';
@@ -249,7 +249,7 @@
     if (V === 'esteios') { const fv = round ? P.shell.cv + P.shell.rad : P.shell.r[3]; const e = P.entrance; const w = 0.95; P.stair('degraus', -1, 0, [e.u - w / 2, fv + 0.02, e.u + w / 2, fv + porch], 0, -1); }
     if (V === 'funda') { const e = P.entrance; const w = Math.max(0.9, e.w + 0.05); const v1 = I[3]; const r = [e.u - w / 2, v1 - 0.8, e.u + w / 2, v1]; P.stair('degraus', -1, 0, r, 0, -1); P.zones.push({ lv: 0, r: [r[0] - 0.1, r[1] - 0.25, r[2] + 0.1, r[3]] }); }
     windows(P, round);
-    if (P.inside()) return;
+    if (P.inside()) return; yield;
     // ======== the inside: each attempt's own dice ========
     const rooms = {};
     if (round) { const ri = S.rad - t; rooms.lar = P.room(0, 'lar', [S.cu - ri, S.cv - ri, S.cu + ri, S.cv + ri], 0, [S.cu, S.cv, ri]); }
@@ -283,11 +283,12 @@
       P.door(w.id, at, dw, Math.min(1.95, h0 - 0.15), a.id, b2.id, 0, P.chance(0.5) ? 'vao' : 'porta');
     }
     // ---- the storeys over and under the ground, the loft, the roof terrace: what is in them, the ways up and down ----
+    yield;
     if (two) upper(P, rooms, I, SV.q, floors);
     if (cellar) porao(P, rooms, I);
     if (topK === 'jirau') loft(P, rooms, top, lvT);
     if (topK === 'terraco' || topK === 'quarto') terrace(P, rooms, top, lvT);
-    furnishHome(P, rooms, need);
+    yield; yield* furnishHome(P, rooms, need);
   }
   const touches = (r, w) => { const vert = Math.abs(w.a[0] - w.b[0]) < 1e-6; const e = w.t / 2 + 0.02; if (vert) { const x = w.a[0]; return (Math.abs(r[0] - x) <= e || Math.abs(r[2] - x) <= e) && r[1] < Math.max(w.a[1], w.b[1]) && r[3] > Math.min(w.a[1], w.b[1]); } const z = w.a[1]; return (Math.abs(r[1] - z) <= e || Math.abs(r[3] - z) <= e) && r[0] < Math.max(w.a[0], w.b[0]) && r[2] > Math.min(w.a[0], w.b[0]); };
   In.touches = touches;
@@ -534,7 +535,7 @@
   }
 
   // ------------------------------ the furniture of a home ------------------------------
-  function furnishHome(P, rooms, need) {
+  function* furnishHome(P, rooms, need) { // (in steps: D-1070)
     const e0 = P.errs.length; // (what the house itself could not raise — a stair, a loft —, before any piece went in)
     const tr = P.tr, rec = P.rec; const rich = rec.w >= 2; const shack = rec.t === 'barraco';
     const lar = rooms.lar; const hot = rec.cl === 'q';
@@ -567,16 +568,16 @@
     const rows = need >= 3 && !shack && P.attempt % 3 === 1;
     const rowKinds = [couple].concat(kinds, ['esteira-casal', 'esteira']).filter(k => k && IT[k] && !IT[k].per);
     const wallLen = (R, s) => (s === 'fundo' || s === 'frente' ? R.r[2] - R.r[0] : R.r[3] - R.r[1]);
-    const beds = () => {
+    const beds = function* () {
       if (rows) for (const id of order) {
         const R = P.rooms[id]; if (!R || R.circ || P.places() >= need) continue;
-        for (const s of ['fundo', 'esquerda', 'direita', 'frente'].sort((a, b) => wallLen(R, b) - wallLen(R, a))) { if (P.places() >= need) break; rowOf(P, id, s, rowKinds, need); }
+        for (const s of ['fundo', 'esquerda', 'direita', 'frente'].sort((a, b) => wallLen(R, b) - wallLen(R, a))) { if (P.places() >= need) break; rowOf(P, id, s, rowKinds, need); } yield;
       }
-      if (dense) for (const id of order) { if (P.places() >= need - 1) break; fill('esteira-casal', id); }
-      for (const id of order) { for (const k of kinds) { if (P.places() >= need) break; fill(k, id); } if (P.places() >= need) break; }
+      if (dense) for (const id of order) { if (P.places() >= need - 1) break; fill('esteira-casal', id); yield; }
+      for (const id of order) { for (const k of kinds) { if (P.places() >= need) break; fill(k, id); yield; } if (P.places() >= need) break; }
       // (what is still short: the mat two share — children, most often —, then the single mat, wherever they go)
-      for (const k of ['esteira-casal', 'esteira']) for (const id of order) { if (P.places() >= need - (k === 'esteira-casal' ? 1 : 0)) break; fill(k, id); }
-      if (P.places() < need) for (const id of order) { if (P.places() >= need) break; fill('esteira', id); }
+      for (const k of ['esteira-casal', 'esteira']) for (const id of order) { if (P.places() >= need - (k === 'esteira-casal' ? 1 : 0)) break; fill(k, id); yield; }
+      if (P.places() < need) for (const id of order) { if (P.places() >= need) break; fill('esteira', id); yield; }
     };
     // the fire: the open hearth in the middle (never under a loft) where the people keeps one, else the wall hearth or the oven,
     // else a brazier — the one that kept the fire's place before the beds (keepFire), back where it stood
@@ -662,17 +663,19 @@
     // (the round hut laid by its ring's own measure — the fire, then the three mats round it: roundHut —, its things up on the
     // ring; where the ring is too small for that, as any other)
     const laid = round && roundHut(P, lar); if (laid) keep(true);
-    if (!laid) for (const step of plans[P.attempt % plans.length]) step();
+    // (a step of the plan may be in steps of its own — the beds, the rows —: In.steps1)
+    const go = function* (fn) { const q = In.steps1(fn()); if (q) yield* q; yield; };
+    if (!laid) for (const step of plans[P.attempt % plans.length]) yield* go(step);
     // (still short after all of it: the free stretches left along the walls filled with beds in rows — rowOf: the mix that
     // sleeps most in each —, room by room, the longest walls first; and the last of all, where the people sleeps on its flat
     // roofs and the land is not cold, the roof: who does not fit inside sleeps under the stars rather than on the floor. A
     // house that holds its household already is not touched)
     const roofTo = !hot && tr.roofSleep && rec.cl !== 'f' ? [rooms.terraco, rooms.terracoFrente].filter(x => x !== undefined) : [];
-    const rowsIn = ids => { if (!shack) for (const id of ids) {
+    const rowsIn = function* (ids) { if (!shack) for (const id of ids) {
       const R = P.rooms[id]; if (!R || R.circ || P.places() >= need) continue;
-      for (const s of ['fundo', 'esquerda', 'direita', 'frente'].sort((a, b) => wallLen(R, b) - wallLen(R, a))) { if (P.places() >= need) break; rowOf(P, id, s, rowKinds, need); }
+      for (const s of ['fundo', 'esquerda', 'direita', 'frente'].sort((a, b) => wallLen(R, b) - wallLen(R, a))) { if (P.places() >= need) break; rowOf(P, id, s, rowKinds, need); yield; }
     } };
-    if (P.places() < need) rowsIn(order.concat(roofTo));
+    if (P.places() < need) yield* rowsIn(order.concat(roofTo));
     // (and a house that still does not hold its household, or where the fire or the things kept found no place: its floor
     // cleared — the same rooms, doors and stairs — and laid out again in two orders more: the beds in rows along every wall,
     // the couple's among them and no longer before them, and the things kept up on the walls first; the fire before the beds,
@@ -684,7 +687,7 @@
       let best = snap();
       for (const steps of round ? [[fireUp, () => keep(true), beds]] : [[fireUp, keepEat, () => rowsIn(order), () => keep(true), beds], [keepCore, () => rowsIn(order), beds, () => keep(true), fireUp]]) {
         P.items.length = 0; P._ver = (P._ver || 0) + 1; P.errs.length = e0;
-        for (const st of steps) st(); if (P.places() < need) rowsIn(order.concat(roofTo));
+        for (const st of steps) yield* go(st); if (P.places() < need) yield* rowsIn(order.concat(roofTo));
         if (score() > best.s) best = snap(); if (best.s >= need) break;
       }
       P.items.length = 0; P.items.push(...best.items); P.errs.length = 0; P.errs.push(...best.errs); P._ver++;
@@ -703,11 +706,11 @@
       if (P.places() >= need || !P.items.some(it => it.res === 1)) break;
       const keep0 = snap(); const n0 = P.places(); dropAt(P.items.findIndex(it => it.res === 1));
       if (both) { const k = P.items.findIndex(it => it.lv === 0 && IT[it.kind].fire); if (k < 0) break; dropAt(k); }
-      rowsIn(order.concat(roofTo)); if (P.places() < need) beds(); if (both) fireUp();
+      yield* rowsIn(order.concat(roofTo)); if (P.places() < need) yield* beds(); if (both) fireUp();
       if (P.places() <= n0 || P.errs.length > e0 || !keepAt(LEAST[0], LEAST[1], LEAST[2], 1)) { P.items.length = 0; P.items.push(...keep0.items); P.errs.length = 0; P.errs.push(...keep0.errs); P._ver++; }
     }
     // (the house laid out: the table it has room for, in the place of the least one that kept the core's floor — D-196)
-    if (!laid) eatUp();
+    yield; if (!laid) eatUp(); yield;
     // the work front: the bench (or the counter) facing the door
     // (and in a work front too shallow for either — the front of a house of 4 m with its yard, 1.45 m deep, its back wall
     // taken by the door to the hall —, the short bench along a side wall: with the core's floor kept in the hall (D-196) the
@@ -763,7 +766,7 @@
   // house's (furnishHome: the couple's bed, the children's, the fire, the pantry, the chest, the table). The house has no form:
   // a plan of the lot's size (TYPES.house.sizes), what the god and the 3D draw of it its shell's (Arch.home, D-082); the family
   // domus.patio (int-civicos.js gives it to the type, as its bigger step's)
-  function domusBuild(P) {
+  function* domusBuild(P) { // (in steps: D-1070)
     const tr = P.tr, rec = P.rec, L = P.L; const def = G.BDEF[rec.t] || {}; const need = def.housing || 6;
     const m = 0.3, t = rr2(tr.t || 0.25), ti = 0.12, c = t / 2; const B = [m, m, rr2(L - m), rr2(L - m)]; const I = [rr2(m + t), rr2(m + t), rr2(L - m - t), rr2(L - m - t)];
     const h0 = rr2(Math.max(2.6, (tr.h0 || 2.4) + 0.2)); const dr = rr2(Math.min(2.5, (I[3] - I[1] - 2 * ti - 1.6) / 2)); // (the rows' depth: the court at least 1.6 m)
@@ -792,7 +795,7 @@
     for (const wl of walls) Ly.lay(wl);
     if (Ly.gate < 0) { P.errs.push('sem a porta da rua'); return; }
     P.entrance = { door: Ly.gate, u: rr2(L / 2), v: B[3], w: 1.0, lv: 0 };
-    if (P.inside()) return;
+    if (P.inside()) return; yield;
     // ======== the inside ========
     // (the court's walls — the back row's front, the front row's back —, each room's door on the court and its window by it;
     // the partitions between the rooms of a row)
@@ -807,7 +810,7 @@
     const court = room('patio', C, true);
     // the household's furniture as every house's: the couple's bed and the others' in the chambers, the fire, the table and
     // the pantry in the hall, the chest; the court's fountain
-    furnishHome(P, { lar: back[0], quarto: back[1], up: [front[0], front[2]] }, need);
+    yield* furnishHome(P, { lar: back[0], quarto: back[1], up: [front[0], front[2]] }, need);
     P.opt(() => P.place('fonte', 0, court, { sides: ['centro'], margin: 0.4 }));
     P.opt(() => P.place('banco', 0, front[1], { sides: ['esquerda', 'direita'] }));
   }

@@ -77,16 +77,21 @@
   const rectsOf = it => (it.parts && it.parts.length ? it.parts : [it.r]);
   // is a rectangle of floor free for a thing that stands on it: all of it over the storey's floor, clear of every piece and of what
   // the storey keeps clear
+  // (the pieces' rectangles of each storey listed once a plan, and asked before the cells: thousands of places are tried — D-1072)
+  const PECAS = new WeakMap();
+  const pecasDe = (p, lv) => { let m = PECAS.get(p); if (!m) PECAS.set(p, m = new Map()); let out = m.get(lv); if (!out) { out = []; for (const it of p.items) if (it.lv === lv) for (const q of rectsOf(it)) out.push(q); m.set(lv, out); } return out; };
   function floorFree(p, lv, r) {
-    const C = G.Interiors.CELL;
+    const C = G.Interiors.CELL; const A = pecasDe(p, lv), B = D.clear(p, lv);
+    for (let k = 0; k < A.length; k++) if (ovR(A[k], r, 0.02)) return false;
+    for (let k = 0; k < B.length; k++) if (ovR(B[k], r, -0.01)) return false;
     for (let z = r[1] + 0.04; z < r[3]; z += 0.12) for (let x = r[0] + 0.04; x < r[2]; x += 0.12) { if (cellAt(p, lv, x, z) !== C.FLOOR) return false; }
-    if (cellAt(p, lv, r[2] - 0.04, r[3] - 0.04) !== C.FLOOR) return false;
-    for (const it of p.items) if (it.lv === lv) for (const q of rectsOf(it)) if (ovR(q, r, 0.02)) return false;
-    for (const q of D.clear(p, lv)) if (ovR(q, r, -0.01)) return false;
-    return true;
+    return cellAt(p, lv, r[2] - 0.04, r[3] - 0.04) === C.FLOOR;
   }
   // (how high a piece stands over its foot, drawn as it is: its model's top, or its rectangle's height)
-  const pickOf = (it, look) => (look && G.Movel3D && G.MESH3D ? G.Movel3D.pick(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '') : null);
+  // (each piece's asked once for a look — the look of one drawing, made for it —, and the runs of its walls below: every thing put on a
+  // wall asked them of every piece of the storey again, a tenth of a second in a palace, D-1072)
+  const VISTO = new WeakMap(); const visto = look => { let m = VISTO.get(look); if (!m) VISTO.set(look, m = { pick: new Map(), runs: new Map() }); return m; };
+  const pickOf = (it, look) => { if (!look || !G.Movel3D || !G.MESH3D) return null; const m = visto(look).pick; let q = m.get(it); if (q === undefined) m.set(it, q = G.Movel3D.pick(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '')); return q; };
   const topOf = (it, look) => { const mv = pickOf(it, look); return mv ? G.Movel3D.top(mv) : it.h; };
 
   // ------------------------------ the walls: where a thing may hang ------------------------------
@@ -95,6 +100,9 @@
   // always — and of every piece standing against it taller than y0, and of the stairs along it: [{ x, z (the face at its start),
   // tx, tz (along it), nx, nz (into the room), s0, s1 (the stretch, along it), wall }]
   function runs(p, lv, y0, y1, look) {
+    if (!look) return runsOf(p, lv, y0, y1, look); const m = visto(look).runs, k = `${lv}|${y0}|${y1}`; let q = m.get(k); if (!q || q.p !== p) m.set(k, q = { p, R: runsOf(p, lv, y0, y1, look) }); return q.R; // (read, never changed)
+  }
+  function runsOf(p, lv, y0, y1, look) {
     const C = G.Interiors.CELL; const out = []; const l = lvOf(p, lv); if (!l) return out;
     for (const w of p.walls) {
       if (w.lv !== lv || w.kind === 'colunata' || w.kind === 'ruina' || (w.h || 0) < y1 + 0.05) continue;
@@ -189,9 +197,10 @@
       const ta = q.at ? s.x + q.at[0] : s.x - s.w / 2 + (i + 0.5) * s.w / list.length, tn = q.at ? s.z + q.at[1] : s.z + (i % 2 ? -1 : 1) * s.d * 0.12;
       let best = null, bd = 1e9;
       for (let a = s.x - s.w / 2 + rad; a <= s.x + s.w / 2 - rad + EPS; a += 0.03) for (let n = s.z - s.d / 2 + rad; n <= s.z + s.d / 2 - rad + EPS; n += 0.03) {
+        const dd = Math.abs(a - ta) + Math.abs(n - tn) * 0.6; if (dd >= bd) continue;
         if ((s.avoid || []).some(v => Math.hypot(v[0] - a, v[1] - n) < v[2] + rad + 0.01)) continue;
         if (taken.some(v => Math.hypot(v[0] - a, v[1] - n) < v[2] * 0.82 + rad + 0.012)) continue;
-        const dd = Math.abs(a - ta) + Math.abs(n - tn) * 0.6; if (dd < bd) { bd = dd; best = [a, n]; } }
+        bd = dd; best = [a, n]; }
       if (!best) return; taken.push([best[0], best[1], rad / 0.82]);
       const P = fr(best[0], best[1]); const t = ctx.put(q.k, P[0], s.y, P[1], (s.it.ry || 0) + (q.ry !== undefined ? q.ry : (hv(ctx.b, 200 + i + (s.it.k | 0) * 7) - 0.5) * 2), Object.assign({ lv: s.lv, on: s.k, it: s.it.id, key: `${s.it.id}/${s.k}${s.i}/${q.key || q.k}`, why: q.why || why0, c: q.c || null, s: [sc, sc, sc] }, q.o || {}));
       if (t) done.push(t);
@@ -832,10 +841,12 @@
       const r = room.r; const cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2; let best = null, bd = 1e9;
       for (const sc of [1, 0.8, 0.65]) for (const turn of [0, 1]) { const w = (turn ? 1.0 : 1.6) * sc, d = (turn ? 1.6 : 1.0) * sc;
         for (let z = r[1] + d / 2 + 0.05; z <= r[3] - d / 2 - 0.05; z += 0.125) for (let x = r[0] + w / 2 + 0.05; x <= r[2] - w / 2 - 0.05; x += 0.125) {
+          const lim = bd - (1 - sc) * 2; if (lim < 1e6 && (x - cx) * (x - cx) + (z - cz) * (z - cz) > lim * lim + 1e-6) continue; // (farther from the middle than one that goes: not asked — a palace's hall has forty thousand places, D-1072)
+          const dd = Math.hypot(x - cx, z - cz) + (1 - sc) * 2; if (dd >= bd) continue;
           const q = [x - w / 2, z - d / 2, x + w / 2, z + d / 2]; if (p.items.some(it => it.lv === fire.lv && (it.fire ? ovR(q, it.r, 0.5) : rectsOf(it).some(rr => ovR(q, rr, 0.02))))) continue;
           if (p.stairs.some(st => (st.lv0 === fire.lv || st.lv1 === fire.lv) && ovR(q, st.r, 0.1))) continue;
           const C2 = G.Interiors.CELL; let ok = true; for (const [px, pz] of [[q[0] + 0.05, q[1] + 0.05], [q[2] - 0.05, q[1] + 0.05], [q[2] - 0.05, q[3] - 0.05], [q[0] + 0.05, q[3] - 0.05], [x, z]]) if (cellAt(p, fire.lv, px, pz) !== C2.FLOOR && cellAt(p, fire.lv, px, pz) !== C2.DOOR) ok = false; if (!ok) continue;
-          const dd = Math.hypot(x - cx, z - cz) + (1 - sc) * 2; if (dd < bd) { bd = dd; best = { x, z, sc, turn }; } }
+          bd = dd; best = { x, z, sc, turn }; }
         if (best) break; }
       if (best) ctx.put('tapete', best.x, lvOf(p, fire.lv).y + FLOOR_UP + 0.001, best.z, best.turn ? HALF : 0, { lv: fire.lv, on: 'chao', key: 'tapete', why: C.why, s: [best.sc, 1, best.sc], pcor: C.cor, pele: C.pele });
     }
@@ -1074,6 +1085,7 @@
   const DRAWN = new WeakMap(); // (an inside open → what of it is drawn: its group, its meshes, its signature)
   // draw the things of an inside open (o: Build3D's record of it — its building, its plan, its material, its shade) into the group
   // of its furniture; their meshes added to the furniture's, so they go when the furniture goes
+  D.prepara = o => { if (o && o.b && o.p) D.plan(o.b, o.p, nearOf(o.b)); }; // (its things' places found ahead, kept by their signature: D.plan)
   D.draw = function (o, grp, meshes) {
     if (!o || !o.b || !o.p || !grp || !G.MESH3D || !G.Mesh3D || !G.Movel3D || !G.Movel3D.partGeo) return;
     const THREE = (G.Realm && G.Realm.three && G.Realm.three()) || window.THREE; if (!THREE) return;

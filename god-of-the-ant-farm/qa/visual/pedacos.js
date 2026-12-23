@@ -1,0 +1,57 @@
+// pedacos: um prédio abre aos pedaços? A planta (In.makeSteps), a casca e os móveis (Build3D.interiorG, os trabalhos do insideTick) são feitos uns milésimos por quadro, para
+// um palácio, uma taverna ou um quarteirão não segurarem a imagem (D-1070, D-1071). Em Node, um minuto e meio por mundo:
+//   d1. a planta de cada tipo, povo e tamanho feita aos pedaços COM OUTRA PLANTA INTEIRA FEITA NO MEIO é a mesma que feita de uma vez (nada dela mora num módulo), e nenhum
+//       pedaço passa de PIOR ms do processador (o menor de três vezes: a máquina ocupada mente para cima, nunca para baixo);
+//   d2. o mesmo da casca e dos móveis: ponto por ponto, com outro prédio desenhado no meio;
+//   d3. aberto como o jogo abre, um passo por quadro: fechado até a casca estar inteira, os móveis depois, e no fim igual ao que se abre de uma vez; os móveis refeitos com os de
+//       antes à vista até os novos entrarem; quem vai embora no meio não deixa nada na cena; um save aberto no meio também não;
+//   d4. o corpo posto debaixo de um teto ainda não desenhado: a casca inteira no mesmo quadro (ninguém vê uma casa por dentro das paredes);
+//   d5. atrás da cortina (Realm.folga) anda mais depressa.
+//   node qa/visual/pedacos.js [mega,vitrine,…]      env: PIOR=40 · POR=1 (prédios por tipo, povo e tamanho) · ONLY=d1,d3
+const path = require('path'); const T = require(path.join(__dirname, 'tres-node.js')); const { G, M, THREE } = T.load({ extra: [] }); const B3 = G.Build3D, In = G.Interiors, Sp = G.Space, TL = Sp.TILE;
+let falhas = 0; const ok = (n, c, x) => { console.log((c ? 'PASSOU' : 'FALHOU') + ' | ' + n + (x ? ' | ' + x : '')); if (!c) falhas++; };
+const PIOR = +process.env.PIOR || 40, POR = +process.env.POR || 1, SO = process.env.ONLY ? process.env.ONLY.split(',') : null, quer = k => !SO || SO.includes(k);
+const cpu = () => { const u = process.threadCpuUsage ? process.threadCpuUsage() : process.cpuUsage(); return (u.user + u.system) / 1000; }; const deUma = g => { let q = g.next(); while (!q.done) q = g.next(); return q.value; };
+const canon = o => JSON.stringify(o, (k, v) => (k === 'key' || k === '_P' ? undefined : ArrayBuffer.isView(v) ? Array.from(v) : v));
+// (a geometry's numbers: every array the pen holds)
+const numeros = g => { if (!g || g.empty) return ''; let h = 17, n = 0; for (const k of Object.keys(g).sort()) { const a = g[k]; if (!Array.isArray(a) && !ArrayBuffer.isView(a)) continue; for (let i = 0; i < a.length; i++) { const v = a[i]; h = (Math.imul(h, 31) + Math.round((typeof v === 'number' ? v : 0) * 1e5)) | 0; } n += a.length; } return n + ':' + h; };
+const desenho = o => canon({ lv: Object.fromEntries(Object.entries(o.lv).map(([k, g]) => [k, numeros(g)])), roof: numeros(o.roof), leaf: o.leaf.map(f => [f.id, f.at, f.yaw, numeros(f.g)]), hatch: o.hatch.map(f => [f.id, f.at, numeros(f.g)]), item: o.item, inst: o.inst.map(q => [q.id, q.name, q.m, q.parts]) });
+for (const mundo of (process.argv[2] || 'mega').split(',')) {
+  M.pronto(mundo); const por = new Map(); for (const b of G.S.buildings.values()) { if (!b.built || !b.ip || b.type === 'ruin') continue; const k = `${b.type}/${b.style}/${b.w}`; const L = por.get(k) || []; if (!por.has(k)) por.set(k, L); if (L.length < POR) L.push(b); }
+  const alvos = [...por.values()].flat(), outro = alvos.find(b => b.type === 'taverna') || alvos.find(b => b.type === 'paco') || alvos[0];
+  if (quer('d1')) { const mudam = [], lentos = []; let n = 0, passos = 0, pior = [0, '']; const meio = () => In.make(outro, outro.ip);
+    for (const b of alvos) { const de = canon(In.make(b, b.ip)); let j = 0, r = null; const g = In.makeSteps(b, b.ip); for (;;) { const q = g.next(); j++; if (q.done) { r = q.value; break; } if (j <= 3 || j % 97 === 0) meio(); } n++; passos += j; if (canon(r) !== de) mudam.push(`${b.type}/${b.style}#${b.id}`);
+      let men = 1e9; for (let v = 0; v < 3 && men > PIOR / 4; v++) { let m = 0; const g2 = In.makeSteps(b, b.ip); for (;;) { const a = cpu(), q = g2.next(), d = cpu() - a; if (d > m) m = d; if (q.done) break; } men = Math.min(men, m); } if (men > pior[0]) pior = [men, `${b.type}/${b.style}#${b.id}`]; if (men > PIOR) lentos.push(`${b.type}/${b.style}#${b.id}: ${men.toFixed(0)} ms`); }
+    ok(`${mundo}: d1 a planta aos pedaços, com outra feita no meio, é a mesma`, n > 10 && !mudam.length, `${n} prédios, ${passos} pedaços${mudam.length ? '; mudam: ' + mudam.slice(0, 6).join(', ') : ''}`);
+    ok(`${mundo}: d1 nenhum pedaço de planta passa de ${PIOR} ms`, !lentos.length, `o pior: ${pior[1]}, ${pior[0].toFixed(1)} ms${lentos.length ? '; ' + lentos.slice(0, 6).join('; ') : ''}`); }
+  if (quer('d2')) { const mudam = [], lentos = []; let n = 0, passos = 0, pior = [0, '']; const po = Sp.planNow(outro); const meio = () => B3.interior(po, outro, { fine: true });
+    for (const b of alvos) { const p = Sp.planNow(b); if (!p || !p.ok) continue; n++; for (const part of ['shell', 'items']) { const o = { fine: true, part, fill: B3.fillOf(b) }; const de = desenho(B3.interior(p, b, o)); let j = 0, r = null; const g = B3.interiorG(p, b, o); for (;;) { const q = g.next(); j++; if (q.done) { r = q.value; break; } if (j <= 2 || j % 41 === 0) meio(); }
+        passos += j; if (desenho(r) !== de) mudam.push(`${b.type}/${b.style}#${b.id} (${part})`); let men = 1e9; for (let v = 0; v < 3 && men > PIOR / 4; v++) { let m = 0; const g2 = B3.interiorG(p, b, o); for (;;) { const a = cpu(), q = g2.next(), d = cpu() - a; if (d > m) m = d; if (q.done) break; } men = Math.min(men, m); }
+        if (men > pior[0]) pior = [men, `${b.type}/${b.style}#${b.id} (${part})`]; if (men > PIOR) lentos.push(`${b.type}/${b.style}#${b.id} (${part}): ${men.toFixed(0)} ms`); } }
+    ok(`${mundo}: d2 a casca e os móveis aos pedaços, com outro prédio no meio, são os mesmos`, n > 10 && !mudam.length, `${n} prédios, ${passos} pedaços${mudam.length ? '; mudam: ' + mudam.slice(0, 6).join(', ') : ''}`);
+    ok(`${mundo}: d2 nenhum pedaço de desenho passa de ${PIOR} ms`, !lentos.length, `o pior: ${pior[1]}, ${pior[0].toFixed(1)} ms${lentos.length ? '; ' + lentos.slice(0, 6).join('; ') : ''}`); }
+  // (the insides opened as the game opens them, in a scene of the proof's own)
+  const cena = new THREE.Scene(), MI = new THREE.MeshBasicMaterial(), sc0 = G.Realm.scene, mt0 = G.Realm.mats; G.Realm.scene = () => cena; G.Realm.mats = () => Object.assign({}, mt0 ? mt0() : {}, { inner: MI, solid: MI, innerF: MI }); const fatia = B3.FATIA, RDT = 1 / 30;
+  const perto = b => ({ X: (b.x + b.w / 2) * TL, Z: (b.y + b.h + 0.4) * TL }), longe = { X: 2, Z: 2 }, tick = f => B3.insideTick(RDT, f), assenta = f => { let n = 0; do { tick(f); n++; } while (B3.emObra() && n < 60000); return n; };
+  const retrato = () => { const L = []; cena.traverse(m => { if (m.isMesh) L.push([m.name, m.isInstancedMesh ? m.count : 0, m.geometry.attributes.position ? m.geometry.attributes.position.count : 0, m.isInstancedMesh ? Array.from(m.instanceMatrix.array).reduce((a, v) => (a * 31 + Math.round(v * 1e4)) | 0, 7) : 0].join('|')); }); return L.sort().join('\n'); };
+  const aberto = b => B3.isOpen(b.id), moveis = () => { let n = 0; cena.traverse(m => { if (m.name && /^(movel|dentro):/.test(m.name)) n++; }); return n; };
+  try { const casos = ['taverna', 'palacio', 'insula', 'quarteirao', 'biblioteca'].map(t => alvos.find(b => b.type === t && !(Sp.planNow(b).shell || {}).kind !== 'aberta')).filter(Boolean); const limpa = () => { B3.insideClear(); tick(longe); };
+    if (quer('d3')) { const mau = []; let quadros = 0, n = 0; for (const b of casos) { const f = perto(b), nm = `${b.type}/${b.style}#${b.id}`; for (let y = -3; y <= b.h + 3; y++) for (let x = -3; x <= b.w + 3; x++) { const i = (b.y + y) * G.N + b.x + x, c = G.S.buildings.get(G.S.occ[i]); if (c && c.ip) Sp.planNow(c); }
+        limpa(); const vazio = cena.children.length; B3.FATIA = 1e9; assenta(f); const de = retrato(); if (!aberto(b)) { mau.push(`${nm}: não abriu`); continue; } n++;
+        // (one step a frame: shut till the shell is whole, its furniture after it)
+        limpa(); if (cena.children.length !== vazio) mau.push(`${nm}: a limpeza deixou ${cena.children.length - vazio}`); B3.FATIA = 0; let q = 0, abriu = 0, mob = 0; for (; q < 60000; q++) { tick(f); if (!abriu && aberto(b)) { abriu = q + 1; } if (abriu && !mob && moveis()) mob = q + 1; if (!B3.emObra()) break; } quadros += q; const at = retrato();
+        if (abriu < 5) mau.push(`${nm}: a casca entrou no ${abriu}º quadro (aos pedaços?)`); if (mob && mob <= abriu) mau.push(`${nm}: os móveis antes da casca`); if (at !== de) mau.push(`${nm}: aberto aos pedaços não é o mesmo que de uma vez (${at.split('\n').length} malhas contra ${de.split('\n').length})`);
+        // (its furniture made again — the packs' generation changes its look —, the old one in sight till the new one is in)
+        if (mob) { G.Movel3D.got('nada', 'nada'); for (let k = 0; k < 12; k++) G.debug.step(0.1); let menos = moveis(), k = 0; const antes = menos; tick(f); for (; k < 60000 && B3.emObra(); k++) { tick(f); menos = Math.min(menos, moveis()); } if (!k) mau.push(`${nm}: o aspecto mudou e os móveis não se refizeram`); if (menos < antes * 0.6) mau.push(`${nm}: os móveis sumiram enquanto se refaziam (${menos} de ${antes} malhas)`); }
+        // (gone in the middle; a save opened in the middle)
+        limpa(); for (let k = 0; k < 4; k++) tick(f); if (aberto(b)) mau.push(`${nm}: aberto em 4 passos`); for (let k = 0; k < 3; k++) tick(longe); if (B3.emObra() || cena.children.length !== vazio) mau.push(`${nm}: quem foi embora no meio deixou ${B3.emObra() ? 'uma obra' : cena.children.length - vazio + ' coisas na cena'}`); }
+      if (casos.length) { const f = perto(casos[0]); for (let k = 0; k < 4; k++) tick(f); M.salvarCarregar(); if (B3.emObra() || B3.opened().length) mau.push('um save aberto no meio deixou a obra'); const b = G.S.buildings.get(casos[0].id); Sp.planNow(b); B3.FATIA = 1e9; assenta(f); if (!aberto(b)) mau.push('depois do save, não abre'); }
+      ok(`${mundo}: d3 aberto como o jogo abre, um passo por quadro`, n > 1 && !mau.length, `${n} prédios (${casos.map(b => b.type).join(', ')}), ${quadros} quadros${mau.length ? '; ' + mau.slice(0, 6).join('; ') : ''}`); }
+    if (quer('d4') || quer('d5')) { const b0 = casos[casos.length > 1 ? 1 : 0], b = G.S.buildings.get(b0.id), f = perto(b); Sp.planNow(b); limpa(); B3.FATIA = 0; const corpo0 = G.Possess.body; let v = null; for (const q of G.S.villagers.values()) if (!q.dead) { v = q; break; }
+      G.Possess.body = () => Object.assign(Object.create(v), { inside: b.id, x: b.x + b.w / 2, y: b.y + b.h / 2 }); try { tick(f); } finally { G.Possess.body = corpo0; } ok(`${mundo}: d4 o corpo já debaixo do teto: a casca inteira no mesmo quadro`, aberto(b), `${b.type}#${b.id}`);
+      let soma = [0, 0]; for (const [i, fg] of [1, 4].entries()) { let men = 1e9; for (let r = 0; r < 4; r++) { limpa(); B3.FATIA = 1.5; let q = 0; do { G.Realm.folga = fg; tick(f); q++; } while (B3.emObra() && q < 5000); men = Math.min(men, q); } soma[i] = men; } G.Realm.folga = 1; ok(`${mundo}: d5 atrás da cortina anda mais depressa`, soma[1] < soma[0], `${soma[0]} quadros, ${soma[1]} com a folga de 4`); }
+    limpa();
+  } finally { G.Realm.scene = sc0; G.Realm.mats = mt0; B3.FATIA = fatia; }
+  const E = JSON.stringify(G.modErr || {}); ok(`${mundo}: nenhum erro de módulo`, E === '{}', E === '{}' ? '' : E.slice(0, 300));
+}
+console.log(falhas ? 'FALHOU: ' + falhas : 'PASSOU'); process.exit(falhas ? 1 : 0);

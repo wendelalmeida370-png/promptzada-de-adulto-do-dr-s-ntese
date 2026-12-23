@@ -195,11 +195,11 @@
     const p = G.Space.planNow(b); if (!p) return []; const T = TL(), n = b.w * T, f = FRENTE[p.side] || FRENTE.S, y0 = G.Space.plinth(b).y0; const out = [];
     { const cx = b.x * T + n / 2, cz = b.y * T + n / 2; const P = (s, y, d) => { const X = cx + f[0] * (n / 2 + d) - f[1] * s, Z = cz + f[1] * (n / 2 + d) + f[0] * s; return [X, y0 + y, Z]; };
       // (the way to the front from the street's side, from the other, from nearer — and, where a wall closes the street, down from over it: the first clear
-      // one that sees the whole front from end to end; none, the one that sees the most)
-      const frente = [-1, 0, 1].map(s => P(s * n * 0.3, n * 0.12, 1.2)); const acha = L => { let m = null, mv = 0; for (const q of L) { if (!limpo(q[0], q[1])) continue; const v = avista(q[0], q[1], frente); if (v === 1) return q; if (!m || v > mv + 0.01) { m = q; mv = v; } } return m || L[0]; };
-      const rua = [], alto = [], fim = k => Math.min(n * 0.22 + 4, (n * 0.5 + 5) * k * 0.72), LADOS = [-1, 1]; for (const k of [1, 0.8, 0.62]) for (const s of LADOS) rua.push([P(s * n * 0.42, 2.6, (n * 0.5 + 5) * k), P(0, 1.9, fim(k))]);
-      for (const d of [8.5, 7, 5.5]) for (const s of LADOS) rua.push([P(s * n * 0.5, 2.4, d), P(0, 1.9, d), 66, 60]); // (a narrow street, the town's wall at the eye's back: along the front, the lens wider)
-      for (const k of [1, 0.8, 0.62]) for (const s of LADOS) rua.push([P(s * n * 0.42, n * 0.42, (n * 0.5 + 5) * k), P(0, 1.9, fim(k))]);
+      // one that sees the whole front from end to end; none, the one that sees the most. O: where the ground rises before the front, the eye walks on it)
+      const frente = [-1, 0, 1].map(s => P(s * n * 0.3, n * 0.12, 1.2)), O = (s, y, d) => { const q = P(s, y, d); q[1] = Math.max(q[1], G.Space.footAt(q[0] / T, q[2] / T) + 1.75); return q; }; const acha = L => { let m = null, mv = 0; for (const q of L) { if (!limpo(q[0], q[1])) continue; const v = avista(q[0], q[1], frente); if (v === 1) return q; if (!m || v > mv + 0.01) { m = q; mv = v; } } return m || L[0]; };
+      const rua = [], alto = [], fim = k => Math.min(n * 0.22 + 4, (n * 0.5 + 5) * k * 0.72), LADOS = [-1, 1]; for (const k of [1, 0.8, 0.62]) for (const s of LADOS) rua.push([O(s * n * 0.42, 2.6, (n * 0.5 + 5) * k), O(0, 1.9, fim(k))]);
+      for (const d of [8.5, 7, 5.5]) for (const s of LADOS) rua.push([O(s * n * 0.5, 2.4, d), O(0, 1.9, d), 66, 60]); // (a narrow street, the town's wall at the eye's back: along the front, the lens wider)
+      for (const k of [1, 0.8, 0.62]) for (const s of LADOS) rua.push([O(s * n * 0.42, n * 0.42, (n * 0.5 + 5) * k), O(0, 1.9, fim(k))]);
       for (const k of [1, 0.75, 0.5]) for (const s of [1, -1]) alto.push([P(s * n * 0.75, n * 0.5, n * 0.55 * k), P(s * n * 0.3, n * 0.62, n * 0.8 * k)]);
       { const [e0, e1, f0, f1] = acha(rua); out.push(plano(7, e0, e1, P(0, n * 0.2, -n * 0.1), P(0, 3.2, -n * 0.05), f0 || 52, f1 || 46, { fora: 1, chao: y0 })); }
       { const [e0, e1] = acha(alto); out.push(plano(6, e0, e1, P(0, n * 0.12, -n * 0.45), P(0, n * 0.14, -n * 0.35), 50, 46, { fora: 1, chao: y0 })); } }

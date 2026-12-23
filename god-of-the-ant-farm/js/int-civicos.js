@@ -470,8 +470,8 @@
   In.formSized = (type, fn) => { FORM_SIZED[type] = fn; };
   const sizedOf = rec => { const fn = FORM_SIZED[rec.t], n = In.nOf(rec); return fn && n !== ((G.BDEF[rec.t] || {}).w || 1) && G.Forma && G.Forma.has(rec.t, rec.c, n) ? fn : null; };
   const formCanOf = rec => (sizedOf(rec) || (FORM_BARE[rec.t] && G.Forma && G.Forma.of(rec.t, rec.c, In.nOf(rec))) ? null : formCan(rec));
-  const formBuild = P => { const fn = sizedOf(P.rec); if (fn) { fn(P, G.Forma.of(P.rec.t, P.rec.c, In.nOf(P.rec))); return; }
-    const F = G.Forma && G.Forma.of(P.rec.t, P.rec.c, In.nOf(P.rec)); if (F && !G.Forma.body(F) && FORM_BARE[P.rec.t]) FORM_BARE[P.rec.t](P, F); else formHall(P); };
+  const formBuild = P => { const fn = sizedOf(P.rec); if (fn) return fn(P, G.Forma.of(P.rec.t, P.rec.c, In.nOf(P.rec))); // (a big one's recipe gives its steps: D-1070)
+    const F = G.Forma && G.Forma.of(P.rec.t, P.rec.c, In.nOf(P.rec)); return F && !G.Forma.body(F) && FORM_BARE[P.rec.t] ? FORM_BARE[P.rec.t](P, F) : formHall(P); };
   In.formType = function (type, o) {
     FORM_FAM[type] = o.fam; FORM_FURNISH[type] = o.furnish; if (o.hall) HALL_FN[type] = o.hall; if (o.split) FORM_SPLIT[type] = o.split;
     if (o.t) FORM_T[type] = o.t; if (o.bare) FORM_BARE[type] = o.bare;

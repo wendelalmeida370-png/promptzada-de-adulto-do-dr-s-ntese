@@ -1913,8 +1913,8 @@ for (const f of files) { if (f === 'movel3d.js' || MOVELIB.test(f)) continue; (s
 // a cor de cada peça a da instância —; nenhum modelo de móvel juntado ponto a ponto na geometria do andar (só a folha da porta,
 // que gira sozinha, é feita da parte do modelo: leafModel)
 { const all = (src['build3d.js'] || []).join('\n'); const body = (a, z) => { const i = all.indexOf(a), j = all.indexOf(z, i + 1); return i < 0 ? '' : all.slice(i, j < 0 ? undefined : j); };
-  for (const [nm, f] of [['o B3.interior', body('B3.interior = function', '\n  };')], ['o modelled', body('function modelled(', '\n  }\n')]]) if (/G\.Mesh3D\.(?:part|geo)\(|\.put\(G\.Movel3D/.test(f)) fails.push(`a geometria compartilhada: ${nm} junta um modelo de móvel ponto a ponto (os móveis são instâncias, D-712)`);
-  if (!/new THREE\.InstancedMesh\(geo, (?:o\.)?MI, G0\.list\.length\)/.test(body('function makeItems(', '\n  }\n'))) fails.push('a geometria compartilhada: o makeItems (os móveis de um interior aberto, feitos à parte da casca: D-708) não os desenha por instâncias (D-712)'); }
+  for (const [nm, f] of [['o B3.interior', body('B3.interiorG = function*', '\n  };')], ['o modelled', body('function modelled(', '\n  }\n')]]) if (/G\.Mesh3D\.(?:part|geo)\(|\.put\(G\.Movel3D/.test(f)) fails.push(`a geometria compartilhada: ${nm} junta um modelo de móvel ponto a ponto (os móveis são instâncias, D-712)`);
+  if (!/new THREE\.InstancedMesh\(geo, (?:o\.)?MI, G0\.list\.length\)/.test(body('function* makeItems(', '\n  }\n'))) fails.push('a geometria compartilhada: o makeItems (os móveis de um interior aberto, feitos à parte da casca: D-708) não os desenha por instâncias (D-712)'); }
 // 266. "o sombreador sabe da instância" (D-712): o material de dentro põe o desenho do padrão onde a peça está — a matriz da
 // instância antes da do objeto, a normal pela instância como a do three
 { const b3 = (src['build3d.js'] || []).join('\n');
@@ -2032,7 +2032,7 @@ for (const f of files) { if (f === 'movel3d.js' || MOVELIB.test(f)) continue; (s
 // D-991), as mesmas em toda tentativa; o dado das tentativas (P.rnd) só desempata as mesas (os grupos do kit, P.groups) — nunca o
 // acaso do mundo nem o do que só se vê. (Mudada pela frente K dos interiores 3: as escolhas pelo kit)
 { const tw = (src['int-trabalho.js'] || []).join('\n'); const body = (a, b) => { const i = tw.indexOf(a), j = b ? tw.indexOf(b, i + 1) : -1; return i < 0 ? null : tw.slice(i, j < 0 ? undefined : j); };
-  const ax = body('function tavAxes(P)', 'In.tavAxes = '), lay = body('function tavLayout(', 'function tavWindows('), ins = body('function tavInside(', 'const TPL = {'), bld = body('function tavernBuild(P)', 'In.tavernBuild = ');
+  const ax = body('function tavAxes(P)', 'In.tavAxes = '), lay = body('function tavLayout(', 'function tavWindows('), ins = body('function* tavInside(', 'const TPL = {'), bld = body('function* tavernBuild(P)', 'In.tavernBuild = ');
   if (!ax || !lay || !ins || !bld) fails.push('a escolha da taverna é do registro: o int-trabalho.js sem o tavAxes, o tavLayout, o tavInside ou o tavernBuild (D-720)');
   else { if (!/const bar = P\.choose\(1, bars\);/.test(ax) || !/const stage = P\.choose\(3, \['frente', 'fundo'\]\);/.test(ax) || /\btavHash\b|\bG\.hash\(/.test(ax)) fails.push('a escolha da taverna é do registro: o tavAxes não tira as escolhas dos sorteios do prédio (P.choose, D-722, F1)');
     for (const [n, f] of [['tavAxes', ax], ['tavLayout', lay], ['tavInside', ins], ['tavernBuild', bld]]) if (/\bP\.rnd\(|\bG\.(?:R|VR|rr|ri|pick|chance|vrr|vri|vpick|vchance|shuffle|vshuffle)\(|Math\.random/.test(f)) fails.push(`a escolha da taverna é do registro: o ${n} sorteia (só as mesas desempatam pelo dado das tentativas: D-722)`); } }
@@ -2044,7 +2044,7 @@ for (const f of files) { if (f === 'movel3d.js' || MOVELIB.test(f)) continue; (s
   for (const k of new Set(kinds)) if (!SEAT[k]) fails.push(`ninguém sentado no ar: o grupo de mesa da taverna com o assento ${k}, que não é peça de sentar (D-722)`);
   for (const k of ['banquinho', 'cadeira']) if (!new RegExp(`\\b${k}: \\{[^\\n]*\\{ use: 'sentar', a: 0, n: 0, on: 1 \\}`).test(mv)) fails.push(`ninguém sentado no ar: o ${k} sem o lugar de sentar sobre a peça (on: 1, D-722)`);
   if (!/out\.push\(\{ use: 'sentar', a, n: 0, on: 1 \}/.test(mv)) fails.push('ninguém sentado no ar: o banco comprido sem os seus lugares sobre a peça (on: 1, D-725)');
-  const ins = tw.slice(tw.indexOf('function tavInside('), tw.indexOf('const TPL = {')); if (/P\.place\('mesa',/.test(ins)) fails.push('ninguém sentado no ar: a cozinha da taverna com a mesa de comer de pé (o freguês sentaria no ar: D-722)'); }
+  const ins = tw.slice(tw.indexOf('function* tavInside('), tw.indexOf('const TPL = {')); if (/P\.place\('mesa',/.test(ins)) fails.push('ninguém sentado no ar: a cozinha da taverna com a mesa de comer de pé (o freguês sentaria no ar: D-722)'); }
 // 272. "o corredor de 1 m" (D-721): o corredor da taverna, da porta ao balcão, ao fogo, ao estrado, à escada e às mesas, tem 1 m de
 // largura ao menos (AISLE, TAISLE), e as faixas dele, a roda do fogo comprido e as saídas do taverneiro são zonas de passagem (aisle).
 // Desde a F1 (D-991) o corredor é do kit — P.aisle, nunca mais estreito que 1 m, as faixas zonas de caminho pelo P.zone —, e a
@@ -2128,9 +2128,9 @@ for (const f of files) { if (f === 'movel3d.js' || MOVELIB.test(f)) continue; (s
 { const r3 = (src['realm3d.js'] || []).join('\n'), b3 = (src['build3d.js'] || []).join('\n');
   for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l); if (/defines\.M3EYE\s*=/.test(c) && !(f === 'realm3d.js' && /for \(const m of \[MAT\.inner, MAT\.innerHi\]\) if \(m\) m\.defines\.M3EYE = 1;/.test(c))) fails.push(`o corte do olho é só da casca (L-1872): ${f}:${k + 1} põe o corte do olho num material que não é o da casca: ${l.trim().slice(0, 100)}`); });
   if (!/for \(const m of \[MAT\.innerF, MAT\.innerFHi\]\) if \(m\) m\.defines\.M3FADE = 1;/.test(r3)) fails.push('o corte do olho é só da casca (L-1872): o material dos móveis e da decoração sem a trama (M3FADE)');
-  const i = b3.indexOf('function makeOpen('), j = b3.indexOf('function instGroups(', i); const f = i < 0 || j < 0 ? '' : b3.slice(i, j);
+  const i = b3.indexOf('function* makeOpen('), j = b3.indexOf('function instGroups(', i); const f = i < 0 || j < 0 ? '' : b3.slice(i, j);
   if (!/const MF = q\.shine && R3\.mats\(\)\.innerFHi \? R3\.mats\(\)\.innerFHi : R3\.mats\(\)\.innerF/.test(f) || !/MI: MF, MS: MI,/.test(f)) fails.push('o corte do olho é só da casca (L-1872): o makeOpen do build3d.js não dá aos móveis e à decoração (o.MI) o material deles');
-  const mi = f.slice(f.indexOf('function makeItems(')); if ((mi.match(/new THREE\.(?:Instanced)?Mesh\(geo, o\.MI\b/g) || []).length < 2 || /new THREE\.(?:Instanced)?Mesh\(geo, (?!o\.MI\b)/.test(mi)) fails.push('o corte do olho é só da casca (L-1872): o makeItems desenha um móvel fora do material dos móveis (o.MI)');
+  const mi = f.slice(f.indexOf('function* makeItems(')); if ((mi.match(/new THREE\.(?:Instanced)?Mesh\(geo, o\.MI\b/g) || []).length < 2 || /new THREE\.(?:Instanced)?Mesh\(geo, (?!o\.MI\b)/.test(mi)) fails.push('o corte do olho é só da casca (L-1872): o makeItems desenha um móvel fora do material dos móveis (o.MI)');
   if (!/if \(!fKeep && fract\(52\.9829189/.test(b3)) fails.push('o corte do olho é só da casca (L-1872): a trama dos móveis (M3FADE) some com eles, ou não poupa as peças do corpo (uKeep)');
   if (!/new THREE\.InstancedMesh\(geo, o\.MI,/.test((src['dentro3d.js'] || []).join('\n'))) fails.push('o corte do olho é só da casca (L-1872): a decoração do Dentro3D fora do material dos móveis (o.MI)'); }
 // 290. "o que o prédio mostra só se lê" (D-740, D-651): o G.Atmos.within (o within e o withinOf do atmos.js) só lê o mundo — nenhuma
@@ -3333,6 +3333,24 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
   if (a < 0) fails.push('quem registra na barra carrega depois dela: o index.html sem o js/acoes-ui.js (D-1030)');
   for (const f of files) { if (f === 'acoes-ui.js') continue; const s = src[f].map(l => semC(l)).join('\n'); if (!/\bAcoesUI\.(bar|slot|icone)\(/.test(s)) continue;
     const i = at(f); if (i < 0 || i < a) fails.push(`quem registra na barra carrega depois dela: ${f} registra no G.AcoesUI ${i < 0 ? 'e não está no index.html' : 'e carrega antes do acoes-ui.js no index.html'} — registre de um arquivo da tela que carrega depois dele (D-1030)`); } }
+// === os interiores 3, a onda A, a frente A0: os prédios grandes aos pedaços (560–569) ===
+// 560. "os prédios grandes são feitos aos pedaços" (D-1070, D-1071): a planta de um prédio é feita em passos — a receita pode ser uma função em passos (function*), e o motor
+// a anda (makeG) —, a casca e os móveis de um interior que se abre também (o B3.interiorG), e o jogo só os faz pelas obras do insideTick (trabalha: uns milésimos por quadro,
+// B3.FATIA, mais atrás de uma cortina, Realm.folga): nenhum módulo desenha um interior inteiro de uma vez (B3.interior, das provas) nem chama o makeOpen e o makeItems por fora
+{ const ir = (src['interiors.js'] || []).map(semC).join('\n'), b3 = (src['build3d.js'] || []).map(semC).join('\n'), md = (src['modes.js'] || []).join('\n'); const F560 = 'os prédios grandes são feitos aos pedaços';
+  if (ir && !/const g = steps\(F\.build\(P\)\); if \(g\) yield\* g;/.test(ir)) fails.push(`${F560}: o makeG do interiors.js não anda a receita em passos (regra 560)`);
+  if (b3 && (!/trabalha\('c' \+ b\.id, \(\) => \(\{ b, p, g: makeOpen\(b, p\) \}\)/.test(b3) || !/o\.itemsDue = false; return \{ b, p: o\.p, o, g: makeItems\(o\) \};/.test(b3) || (b3.match(/\bmakeOpen\(/g) || []).length !== 2 || (b3.match(/\bmakeItems\(/g) || []).length !== 2)) fails.push(`${F560}: o insideTick não faz a casca e os móveis pelas obras (trabalha), ou alguém os faz por fora (regra 560)`);
+  if (b3 && (!/B3\.FATIA \* \(\(G\.Realm && G\.Realm\.folga\) \|\| 1\)/.test(b3) || !/obras\.clear\(\)/.test(b3))) fails.push(`${F560}: as obras sem a folga da cortina, ou deixadas por um mundo que acabou (regra 560)`);
+  if (md && !/G\.Space\.pump\(\(M3\.state === 'INC' \? 3 : 2\) \* \(R3\.folga \|\| 1\)\)/.test(md)) fails.push(`${F560}: a fila das plantas não tem a folga da cortina (modes.js; regra 560)`);
+  for (const f of files) (src[f] || []).forEach((l, k) => { if (/\b(B3|Build3D)\.interior\(/.test(semC(l))) fails.push(`${F560}: ${f}:${k + 1} desenha um interior inteiro de uma vez (B3.interior é das provas; regra 560)`); }); }
+// 561. "a função em passos é andada até o fim" (D-1070): chamada como uma função qualquer, uma function* não faz nada, em silêncio — uma cozinha sem fogão, uma casa sem camas.
+// Quem a chama a anda (yield*), a devolve a quem anda (return, =>), ou a corre inteira (run, deUma); pelo nome no arquivo dela e pela porta com que outro arquivo a chama
+{ const ALVOS = files.filter(f => /^(int-.*|interiors|build3d|dentro3d|movel3d|sala3d|sala-.*|fachada3d|luz3d|mapa3d)\.js$/.test(f)), portas = new Map(); const ANDA = /(function\*?|yield\*|return|=>|\*|\bg:|\bgen =)\s*(?:[\w$]+\.)*$|\b(run|deUma|steps|steps1)\((?:[\w$]+\.)*$/; let n561 = 0;
+  const nomes = f => { const t = (src[f] || []).map(semC).join('\n'), N = new Set(); for (const m of t.matchAll(/function\*\s*([\w$]+)\s*\(|\b(?:const|let) ([\w$]+) = function\*/g)) N.add(m[1] || m[2]); for (const m of t.matchAll(/\b(In|B3|Sa|Fa|Mp|D|L|V)\.([\w$]+) = (function\*|[\w$]+)(?=[;\s(])/g)) if (m[3] === 'function*' || N.has(m[3])) portas.set(m[1] + '.' + m[2], f); return N; };
+  const N = new Map(ALVOS.map(f => [f, nomes(f)]));
+  for (const f of ALVOS) (src[f] || []).forEach((l0, k) => { if (l0.length > 20000) return; const l = semC(l0); const ve = (q, i) => { n561++; if (!ANDA.test(l.slice(0, i))) fails.push(`a função em passos é andada até o fim: ${f}:${k + 1} chama ${q} e não a anda (yield*): não faz nada (regra 561)`); };
+    for (const m of l.matchAll(/(?<![\w$])((?:In|B3|Sa|Fa|Mp|D|L|V)\.)?([\w$]+)\(/g)) { if (m[1] ? portas.has(m[1] + m[2]) : N.get(f).has(m[2]) && l[m.index - 1] !== '.') ve((m[1] || '') + m[2], m.index); } });
+  if (src['int-quadras.js'] && n561 < 40) fails.push(`a função em passos é andada até o fim: a regra só achou ${n561} chamadas (regra 561)`); }
 // === os interiores 3, a frente K: o motor da planta (480–489) ===
 // 480. "a gramática é de cada tipo" (F13, D-990): sobre a gramática do motor (In.VERSION) cada tipo tem a sua (In.VERSION_T: o
 // número de cada tipo cujas plantas mudaram, um inteiro de 1 para cima; quem não está, 0), e tudo o que diz de que gramática é uma
