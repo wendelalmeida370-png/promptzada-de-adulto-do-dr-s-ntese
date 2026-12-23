@@ -11,4 +11,11 @@ esculpe aqui as cabeças, os corpos e os bichos novos. Três regras de sempre: t
   (meio minuto a folha inteira; `dirs=160` e uma vista só, segundos). Um modelo é um `.npz` com `v` (metros, +y para cima, o rosto para
   +z), `f` (triângulos ou quadros) e, se quiser, `n`, `c` (a cor, linear) e `k` (a aspereza). Num roteiro: `barro.folha`,
   `barro.Cena(...).foto(...)`, `barro.filme(...)` (um clipe em barro, com `barro.chao` para a sombra do pé).
+- **`cabeca.py` (com o `cabeca.c` e o `trama.c`) — a cabeça mestra.** Um corpo de barro contínuo, feito de números: `mestra` (o osso
+  e a carne), `familia` (o que o pai e a filha têm igual), `anos` (o que a idade faz), as rugas, os cordões do pescoço, as sobrancelhas
+  fio a fio, o cabelo e a túnica; `pessoa` junta tudo. O cabelo curto dele são mechas; o dela é penteado num plano (da risca ao nó, da
+  testa à nuca), como uma folha pintada, e assentado na cabeça (`penteado`, `poe_manto`). A malha sai fina do campo e é tecida de novo
+  em triângulos iguais (`trama.c`, `tece`): miúda no olho, na boca e nas mechas, larga na pele lisa e no pano.
+  `python arte/gente/cabeca.py PASTA [um|dois] [passo=.62] [teto=390000]` faz os dois bustos (quatro a sete minutos cada, com a máquina
+  ocupada; os modelos ficam fora do repositório). **`medidas.py`** mede os dois contra as medidas pedidas.
 - **`criticas/`** — o parecer de quem não fez, volta por volta.
