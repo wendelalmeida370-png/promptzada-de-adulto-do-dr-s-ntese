@@ -39,7 +39,7 @@ máquina livre.
 | **G3** | A cabeça | a cabeça-mestra, as onze idades, os eixos, os 20 genes novos, a pele, o olho, a boca, as expressões, a lágrima e o suor |
 | **G4** | Os fios | as lâminas, o casco, o cabelo, a barba, a sobrancelha; **a crina, a juba e a cauda dos bichos saem da mesma máquina** |
 | **G5** | A roupa e os adornos | o ateliê do pano, as camadas com causa, a matéria do tecido, elmos e joias, os acessórios; a física pequena (`G.Fisica`) |
-| **G6** | O movimento da gente | **o esqueleto**, o andar, o jeito de cada um, as mãos que seguram, o tradutor dos 189 clipes, os 60 refeitos, a gramática |
+| **G6** | O movimento da gente | **o esqueleto**, o andar, o jeito de cada um, as mãos que seguram, o tradutor dos clipes (327 gestos e 124 gêmeos), os 60 refeitos, a gramática |
 | **G7** | Os bichos | as famílias esculpidas, macho, fêmea e filhote, a pelagem com genes, o pelo em cascas, a pena, a escama, o olho |
 | **G8** | O movimento dos bichos | o esqueleto dos bichos, os passos, virar e frear, a manada, a luta, **o cavaleiro e o carro**, o contato da gente com o bicho, o dragão |
 
@@ -145,7 +145,10 @@ G.Esqueleto.MED                     // { ombroX, ombroY, quadrilY, coxa, canela,
 G.Esqueleto.juntas(eixos, out)      // Float32Array(96*3): onde ficam as juntas DESTA pessoa (a criança, o gordo, o nanismo)
 G.Esqueleto.ajuda(P)                // enche os ajudantes a partir dos guiados
 G.Esqueleto.passa(P, juntas, linha) // a pose → as matrizes da linha (4.4): giro em quatérnio, já com a inversa do repouso
-G.Esqueleto.aluga(dono, n)          // → { de, ate } dentro de 86..95, ou null; devolve no fim do quadro em que a pessoa some
+G.Esqueleto.aluga(dono, n, nome)    // → { de, ate } dentro de 86..95, ou null; o dono é a pessoa, o nome é o que aluga ('cabelo', 'xale'…): cada nome tem os seus lugares
+G.Esqueleto.devolve(dono[, nome])   // devolve quem alugou, quando a pessoa some: não há devolução automática
+G.Esqueleto.pendura(P, juntas, i, pai, ponto)   // a única porta que escreve o pai de um osso alugado, com a junta e o repouso dele (regra 909)
+G.Esqueleto.EIXOS                   // os eixos do corpo que as juntas leem (feito na onda 0: D-1461 a D-1464)
 G.Esqueleto.VERSAO                  // sobe a cada mudança: malha, clipe e pacote de versão diferente são recusados com o nome
 ```
 
@@ -402,7 +405,7 @@ cede** (na Alta ≈ 3,5; na Ultra ≈ 7). Escrever isto na tabela 6 de lá.
 | memória na placa | meta 90 MB, **teto 200** | meta 240 MB, **teto 450** | 45 MB |
 | pessoas montadas por quadro | 1 | 2 | 1 |
 
-- **O ritmo por distância paga o processador:** perto a cada quadro (≈ 60 µs por pessoa), rua a cada dois, praça a cada quatro (≈ 30 e 12
+- **O ritmo por distância paga o processador:** perto a cada quadro (≈ 70 µs por pessoa com um gesto, medido na onda 0; 30 só com a pose), rua a cada dois, praça a cada quatro (≈ 30 e 12
   µs). O pé plantado é sempre do quadro.
 - **As imagens por material: ≤ 14** (regra 830 da natureza). As do mundo já gastam oito a dez (a sombra do sol, a das chamas, o volume de
   dentro, o céu, a névoa, o molhado, o quadro do vento). **Restam quatro para nós, em pilhas:** o molde, o relevo, a cor e a matéria, o
@@ -425,7 +428,7 @@ bicho; (4) as lâminas além de 5 m; (5) as dobras miúdas e a ruga fina; (6) qu
 2. **O `people3d.js` partido** (bichos para o `feras3d.js`): só mudança de lugar; a imagem igual, o `vida-custo` igual.
 3. **Os números num lugar só:** código, geradores e provas leem `js/esqueleto.js` com os valores **de hoje**; a imagem tem de sair igual
    ponto a ponto. É a metade segura da mudança perigosa.
-4. **A tabela dos apelidos** (45 → 96): cada osso velho aponta para um novo; `G.Tradutor` prova com os 189 clipes que a pose traduzida,
+4. **A tabela dos apelidos** (45 → 96): cada osso velho aponta para um novo; `G.Tradutor` prova com todos os clipes (327 gestos e 124 gêmeos) que a pose traduzida,
    desenhada no **corpo velho**, dá a pose velha (≤ 2 mm, ≤ 1°).
 5. **O corpo novo ao lado,** `G.Gente3D.nova = 'nova'`, na **vila de ensaio** (o modo desenvolvedor, F2): o mesmo mundo, a mesma gente, uma
    tecla troca. O jogo publicado continua com o velho.
@@ -623,7 +626,7 @@ qa/junta-inv.js`. Os números sem dono na lista são a reserva da frente.
   o escorregão < 3 mm. Fukuchi, Fukuchi e Duarte servem de **régua no juiz**, nunca de curva copiada.
 - **Virar** (hoje, gira como um poste): os olhos primeiro, a cabeça ≥ 0,15 s à frente do peito, depois a bacia, depois os pés em 2 ou 3
   passos. **Ficar de pé:** o peso numa perna, a troca a cada 8 a 25 s.
-- **Os 189 clipes:** hoje 94 % dos canais têm o seu extremo no mesmo instante, e 12 atos usam o mesmo «talk». O tradutor escalona tronco,
+- **Os 327 gestos** (e 124 gêmeos, a outra mão): hoje 94 % dos canais têm o seu extremo no mesmo instante, e 12 atos usam o mesmo «talk». O tradutor escalona tronco,
   ombro, cotovelo e punho; **60 são refeitos**, na ordem do dono: tremer, esfregar as mãos, abanar, enxugar a testa, repreender um filho, o
   bêbado, lamentar um morto, comemorar, conversar em pé e sentado, o carinho; depois os de sala e de rua. O gesto de ofício fica para cada
   ofício.
@@ -635,7 +638,7 @@ qa/junta-inv.js`. Os números sem dono na lista são a reserva da frente.
 - **Decisões:** D-1460 96 lugares, sem pálpebra · 1461 a pose de repouso a 34° · 1462 os 15 a 20 jeitos · 1463 os 60 gestos e a ordem ·
   1464 a gramática para os ofícios · 1465 três quedas de ensaio por física, um dia; senão, seis por regra.
 - **Provas:** `andar.js` (as faixas acima) · `gestos-vida.js` + `gesto-poste.js` (nenhum clipe com mais da metade dos canais no mesmo
-  extremo) · `maos.js` (toda coisa do catálogo, < 5 mm) · `tradutor.js` (189 clipes no corpo velho: ≤ 2 mm) · `virar.js` ·
+  extremo) · `maos.js` (toda coisa do catálogo, < 5 mm) · `tradutor.js` (todos os clipes no corpo velho: ≤ 2 mm) · `virar.js` ·
   `jeito-costas.js` (três conhecidos entre dez, pelas costas) · `vida-custo.js` ≤ 2 ms.
 
 ### G7 — Os bichos (regras 910–919 · D-1470–1479 · L-2872–2883 · T-2700–2709)
@@ -733,7 +736,7 @@ contra o de hoje. Os três juntos respondem às três queixas dele: «feios», �
 | **O rosto continua boneco** | o barro reprovado depois de 20 rodadas | o estilo mais simples; o corpo, o andar e a roupa seguem iguais |
 | **O pano parece papel** | nervura diagonal, esticão > 6 % | as grandes dobras esculpidas à mão no forno; a física só as assenta |
 | **O curto em riscos** | cinco rodadas sem passar | casco esculpido em mechas com franja de fio |
-| **O ombro estreito quebra os 189 clipes** | mãos que não se encontram, a roupa que fura | o tradutor guarda o ponto; os que falharem entram nos 60 |
+| **O ombro estreito quebra os gestos de hoje** | mãos que não se encontram, a roupa que fura | o tradutor guarda o ponto; os que falharem entram nos 60 |
 | **O povo do save fica irreconhecível** | a `rosto-vida` e a folha do antes e depois | os genes novos começam pela conta de hoje; o traço marcante cede primeiro |
 | **O molde de quem chega custa um soluço** | > 4 ms num quadro ao entrar na praça | uma pessoa por quadro, a de longe primeiro no nível baixo, o casco enquanto isso |
 | **A Média não vê diferença** | a gb-34 igual ao antes | é reprovação, não detalhe: a forma e o andar são de todas as qualidades |
