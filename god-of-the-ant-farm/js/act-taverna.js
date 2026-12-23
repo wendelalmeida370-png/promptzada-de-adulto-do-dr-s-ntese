@@ -744,7 +744,7 @@
       // L-1987; and the one past his slate's term without the coins for it does not serve himself: the house's shelf is not his, L-1989)
       if (t.wt > T.SELF && !serving(b, op) && !m.vem && !counterTaken(b) && !(coin(b) && T.caloteiro(b, v) && E.purse(v) + EPS < T.fiado(b, v).deve + T.PRICE.drink + T.FIADO_PAGA)) {
         const In = G.Interiors; const seat = In && In.placeOf ? In.placeOf(v) : null; m.use = t.use; t.use = 'comprar'; const ctr = seat ? In.placeOf(v) : null;
-        if (ctr && ctr.use === 'comprar') { const w = In.walkBetween(b, seat, ctr); t.st = 7; t.ww = r1(S.clock + (Number.isFinite(w) ? w / G.Vg.walkMS(v) : 0)); v.actT = 0; return; }
+        if (ctr && ctr.use === 'comprar') { t.st = 7; t.ww = r1(S.clock + G.Vg.within(v, b, seat, ctr)); v.actT = 0; return; }
         t.use = m.use; const r = serve(op, v, v, true); t.wt = r.ok ? 0 : t.wt; if (r.ok) return;
       }
       if (t.wt > T.WAIT && !held) { d.recusas++; say(v, 'sem_servico', {}); return leave(v, t, op, H); }
@@ -875,8 +875,7 @@
     if (t.st === 7) {
       v.act = AN.servir.act; if (v.actT < AN.servir.contact) return;
       const r = serve(op, v, v, true); const ctr = In.placeOf(v); t.use = m.use || 'sentar'; const seat = In.placeOf(v);
-      const w = ctr && seat && In.walkBetween ? In.walkBetween(b, ctr, seat) : 0;
-      t.st = 8; m.st = r.ok ? 3 : 2; t.wt = 0; t.ww = r1(S.clock + (Number.isFinite(w) ? w / G.Vg.walkMS(v) : 0)); v.actT = 0; return;
+      t.st = 8; m.st = r.ok ? 3 : 2; t.wt = 0; t.ww = r1(S.clock + G.Vg.within(v, b, ctr, seat)); v.actT = 0; return;
     }
     // (back at the seat: with the cup, the round; without, waiting again — or home, the shelf out of it)
     if (v.carry && v.carry.op === op.id) { t.st = 3; m.st = 3; m.cup = r1(S.clock); veio(m); v.actT = 0; return; }
@@ -888,10 +887,10 @@
     const seat = In && In.placeOf ? In.placeOf(v) : null; d.mesa[v.id].use = t.use;
     t.use = (In && In.table && In.table(b) && (In.table(b).byUse.get('tocar') || []).length) ? 'tocar' : 'sentar';
     const stage = t.use === 'tocar' && In.placeOf ? In.placeOf(v) : null;
-    const mt = seat && stage && stage.use === 'tocar' && In.walkBetween ? In.walkBetween(b, seat, stage) : 0;
+    const mt = seat && stage && stage.use === 'tocar' ? G.Vg.within(v, b, seat, stage) : 0;
     if (t.use === 'tocar' && !(stage && stage.use === 'tocar')) t.use = d.mesa[v.id].use || 'sentar'; // (the stage taken: at the table)
     t.st = 6; d.mesa[v.id].st = 6; d.mus = v.id; d.sets++; if (!d.musicos.includes(v.id)) d.musicos.push(v.id);
-    t.mw = r1(S.clock + (Number.isFinite(mt) ? mt / G.Vg.walkMS(v) : 0)); t.me = r1(t.mw + T.SET); v.actT = 0;
+    t.mw = r1(S.clock + mt); t.me = r1(t.mw + T.SET); v.actT = 0;
   }
   function playing(v, t, b, op, dt, H) {
     const S = S_(); const d = op.data; const m = d.mesa[v.id];
@@ -1053,16 +1052,14 @@
       if (!r.ok) { for (const q of L) { d.faltas++; d.mesa[q].out = 1; } if (L.length) say(v, 'acabou', { bem: t.k === 'food' ? 'a comida' : 'a bebida' }); t.st = 1; t.cust = null; return; }
       t.cust = L; for (const q of L) d.mesa[q].vem = 1; // (on its way: the guest waits for it, not for a self-service)
       const from = counterOf(b, v); t.near = L[0]; t.nearAt = nearSeat(L[0], b); const to = counterOf(b, v);
-      const m = from && to && to.near && G.Interiors.walkBetween ? G.Interiors.walkBetween(b, from, to) : 0;
-      t.st = 3; t.ww = r1(S.clock + (Number.isFinite(m) ? m / G.Vg.walkMS(v) : 0)); v.actT = 0; return;
+      t.st = 3; t.ww = r1(S.clock + (to && to.near ? G.Vg.within(v, b, from, to) : 0)); v.actT = 0; return;
     }
     if (t.st === 3) { t.st = 4; v.actT = 0; return; } // (at the table)
     if (t.st === 4) { // handing over, one by one, each paid
       v.act = AN.entregar.act; if (v.actT < AN.entregar.contact) return;
       for (const q of t.cust) { const c = S.villagers.get(q); const m = d.mesa[q]; if (m) delete m.vem; if (!c || !m || m.st !== 2 || !v.carry || v.carry.k !== t.k) continue; serve(op, v, c, false, 'v:' + v.id, t.k, null, t.dish || null, t.n1); }
       const from = counterOf(b, v); t.near = null; t.nearAt = null; t.use = 'vender'; const to = counterOf(b, v);
-      const m = from && to && G.Interiors.walkBetween ? G.Interiors.walkBetween(b, from, to) : 0;
-      t.st = 5; t.ww = r1(S.clock + (Number.isFinite(m) ? m / G.Vg.walkMS(v) : 0)); t.cust = null; v.actT = 0; return;
+      t.st = 5; t.ww = r1(S.clock + G.Vg.within(v, b, from, to)); t.cust = null; v.actT = 0; return;
     }
     if (t.st === 5) { // back at the counter: a cup nobody took, to the shelf
       if (v.carry && v.carry.op === op.id && v.carry.n > EPS) D.move('v:' + v.id, 'b:' + b.id, v.carry.k, v.carry.n, { op: op.id, code: 'taverna-volta', by: v.id, part: true });
@@ -1398,7 +1395,7 @@
   // (the next of the body's to see to, for a keeper at the counter: its call at a table, or its order nobody is fetching)
   function corpoNext(d) { for (const id of Object.keys(d.mesa)) { const m = d.mesa[id]; if (m.corpo && !m.srv && ((m.cv === 'chama' && m.seat) || (m.cv === 'pedido' && m.pedido))) return { id: +id, m }; } return null; }
   // (the keeper's walk between the counter and the body's table: In.walkBetween of the places the share-out gives him before and after)
-  function walkTo(v, t, b, near) { const S = S_(); const from = counterOf(b, v); t.near = near || null; t.nearAt = nearSeat(near, b); if (!near) t.use = 'vender'; const to = counterOf(b, v); const w = from && to && G.Interiors.walkBetween ? G.Interiors.walkBetween(b, from, to) : 0; t.ww = r1(S.clock + (Number.isFinite(w) ? w / G.Vg.walkMS(v) : 0)); v.actT = 0; }
+  function walkTo(v, t, b, near) { const S = S_(); const from = counterOf(b, v); t.near = near || null; t.nearAt = nearSeat(near, b); if (!near) t.use = 'vender'; const to = counterOf(b, v); t.ww = r1(S.clock + G.Vg.within(v, b, from, to)); v.actT = 0; }
   // (the seat of the one the keeper walks to — [the piece, its place] —: where he stands if they get up meanwhile, In.places)
   function nearSeat(near, b) { if (!near || Array.isArray(near)) return null; const op = T.dia(b); const m = op && op.data.mesa[near]; return m && m.it ? [m.it, m.q] : m && m.guarda ? [m.guarda[0], m.guarda[1]] : null; }
   // (back to the counter, done with the body or let go by it: st 5 puts what is in the hands back on the shelf)

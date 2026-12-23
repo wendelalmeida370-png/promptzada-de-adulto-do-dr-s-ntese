@@ -103,7 +103,7 @@
     f.exec = { j: e.id };
     // the condemned are held, bound, until the hour
     const hold = holdSpot(f, set, e);
-    vs.forEach((v, i) => { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'condemned', j: e.id, i, pri: 6, x: hold[0] + (i - (vs.length - 1) / 2) * 0.6, y: hold[1], st: 0, kind: 'condemned' }); });
+    vs.forEach((v, i) => { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'condemned', j: e.id, i, pri: 6, x: hold[0] + (i - (vs.length - 1) / 2) * 0.6, y: hold[1], st: 0, kind: 'condemned' }); });
     const r = P.ruler(f); const M = METHOD[method];
     const who = vs.length === 1 ? vs[0].name : vs.slice(0, -1).map(v => v.name).join(', ') + ' e ' + vs[vs.length - 1].name;
     const allF = vs.every(v => v.g === 'f');
@@ -120,7 +120,7 @@
   J.jail = function (f, vs, reason, o) {
     const S = G.S; const set = (o && o.set && S.settlements.get(o.set)) || G.Fac.capitalOf(f.id); if (!set) return false;
     const at = holdSpot(f, set, { x: set.cx, y: set.cy });
-    vs.forEach((v, i) => { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'jail', fac: f.id, pri: 6, st: 0, x: at[0] + (i - (vs.length - 1) / 2) * 0.55, y: at[1] + 0.5, kind: 'jail' }); });
+    vs.forEach((v, i) => { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'jail', fac: f.id, pri: 6, st: 0, x: at[0] + (i - (vs.length - 1) / 2) * 0.55, y: at[1] + 0.5, kind: 'jail' }); });
     (f.execQ || (f.execQ = [])).push({ ids: vs.map(v => v.id), reason: reason || '', o: Object.assign({}, o || {}, { set: set.id }), day: S.day });
     G.Stories && G.Stories.signal('jailed', { fac: f.id, ids: vs.map(v => v.id), reason: reason || '', set: set.id, x: at[0], y: at[1] });
     return true;
@@ -277,7 +277,7 @@
         e.phase = 'gather'; e.t = 0;
         const sc = { id: S.nextId++, ex: e.id, kind: METHOD[e.method].kind, x: e.x, y: e.y, set: e.set, built: e.method === 'sacrificio' || e.method === 'pedras' ? 1 : 0, since: S.day, n: e.n0, fac: e.fac };
         if (e.method !== 'sacrificio' || !e.pyr) scaffolds().push(sc); e.sc = sc.id;
-        const exe = pickExecutioner(f, set, e); if (exe) { e.exe = exe.id; G.Vg.endTask(exe); G.Vg.setTask(exe, { type: 'justice', role: 'exe', j: e.id, x: e.x - 0.6, y: e.y + 0.4, pri: 5, st: 0, kind: 'justice', perch: false }); }
+        const exe = pickExecutioner(f, set, e); if (exe) { e.exe = exe.id; G.Vg.endTask(exe, { walk: 1 }); G.Vg.setTask(exe, { type: 'justice', role: 'exe', j: e.id, x: e.x - 0.6, y: e.y + 0.4, pri: 5, st: 0, kind: 'justice', perch: false }); }
         const her = pickHerald(f, set, e); if (her) { e.her = her.id; G.Vg.setTask(her, { type: 'justice', role: 'her', j: e.id, x: e.x - 1.2, y: e.y + 1.6, pri: 4.5, st: 0, kind: 'justice' }); }
         gather(f, set, e);
         G.Audio && G.Audio.at(e.x, e.y, 'horn', true);

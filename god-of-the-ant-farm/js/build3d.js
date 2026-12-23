@@ -5355,9 +5355,11 @@ float m3scale(float p) {
     const In = G.Interiors, b = o.b; const k = 1 - Math.exp(-7 * rdt);
     // (the leaves: open as the world has its doors; a creak and a knock as one turns, as loud as it is near — and the doors standing
     // open, for the light: the sky comes in through them, G.Luz3D)
-    o.open = new Set();
+    // (an inner one opens for who passes too, as the world has them at it or as the eye sees them, and shuts behind them: the light is not
+    // baked again for that breath of a door — only for one that stands open)
+    o.open = new Set(); const passa = G.People3D && G.People3D.nasPortas ? G.People3D.nasPortas(b) : null;
     for (const l of o.leaves) {
-      const st = In.doorState(b, l.f.id); const open = !!st && st.state === 'aberta'; const w = open ? l.f.swing * 1.45 : 0; if (open || (st && st.state === 'arrombada')) o.open.add(l.f.id); // (a door broken in lets the light through as an open one does)
+      const st = In.doorState(b, l.f.id), inner = !o.p.doors[l.f.id].outer; const open = !!st && (st.state === 'aberta' || (inner && !!passa && passa.has(l.f.id) && st.state !== 'arrombada')); const w = open ? l.f.swing * 1.45 : 0; if ((open && !(inner && (st.by === 'passagem' || st.state !== 'aberta'))) || (st && st.state === 'arrombada')) o.open.add(l.f.id); // (a door broken in lets the light through as an open one does)
       if (l.was !== undefined && open !== l.was && G.Audio && G.Audio.play) { const d = Math.hypot(l.f.at[0] - focus.X, l.f.at[2] - focus.Z); const v = G.clamp(1 - d / 14, 0, 1); if (v > 0.05) G.Audio.play(open ? 'door' : 'doorShut', v); }
       l.was = open; const c0 = l.cur; l.cur += (w - l.cur) * k; l.m.rotation.y = l.f.yaw + l.cur; if (Math.abs(l.cur - c0) > 1e-3) moving = true;
       l.fora = !!(st && st.state === 'arrombada'); l.m.visible = !l.fora && !l.nobre && !B3.semBatente(l, l.f.at[0], l.f.at[1], l.f.at[2]); // (a door broken in: its leaf lies fallen inside — G.Dentro3D, T7 D-882 —, the doorway empty; a noble leaf on its hinges — Sala3D, D-1283: turned with this one)

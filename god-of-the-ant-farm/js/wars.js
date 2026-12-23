@@ -446,7 +446,7 @@
     a.name = nameArmy(f, front, role, tgt);
     armies().push(a); w.armies.push(a.id);
     w.side[f.id] = w.side[f.id] || newSide(f); w.side[f.id].mob += n; w.side[f.id].levies++;
-    ms.forEach((v, k) => { G.Vg.endTask(v); v.sleeping = false; G.Vg.setTask(v, { type: 'muster', army: a.id, k, pri: 3.15, kind: 'muster', st: 0 }); v.mob = (v.mob || 0) + 1; G.Life && G.Life.bio(v, 'mustered', F(liveFoes(w, f.id)[0]) ? F(liveFoes(w, f.id)[0]).name : '', w.name); });
+    ms.forEach((v, k) => { G.Vg.endTask(v, { walk: 1 }); v.sleeping = false; G.Vg.setTask(v, { type: 'muster', army: a.id, k, pri: 3.15, kind: 'muster', st: 0 }); v.mob = (v.mob || 0) + 1; G.Life && G.Life.bio(v, 'mustered', F(liveFoes(w, f.id)[0]) ? F(liveFoes(w, f.id)[0]).name : '', w.name); });
     const kindTxt = relief ? `${f.name} junta um exército de socorro para ${tgt.name}: ${n} se reúnem em ${front.name}` : role === 'defesa' ? `${front.name} chama seus defensores: ${n} pegam em armas` : o.reinforce ? `Segunda leva: ${f.name} chama mais ${n} para a guerra` : `${f.name} convoca ${n} para a guerra`;
     if (relief) a.relief = 1;
     event(w, `${kindTxt}${role === 'defesa' ? '' : `. O ponto de reunião é ${front.name}`}.`, muster[0], muster[1], 'army');
@@ -1069,7 +1069,7 @@
         if (v.set !== tgt.id || v.captive || v.held || (v.task && v.task.pri >= 3)) continue;
         const frail = v.age < 13 || v.age >= 58 || (v.g === 'f' && (v.kids || []).some(id => { const k = P(id); return k && k.age < 6; }));
         if (!frail || G.R() > 0.65) continue;
-        G.Vg.endTask(v); G.Vg.setTask(v, { type: 'refugio', to: safe.id, from: tgt.id, pri: 3.05, kind: 'refugio', st: 0 }); n++;
+        G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'refugio', to: safe.id, from: tgt.id, pri: 3.05, kind: 'refugio', st: 0 }); n++;
       }
       if (n >= 3) { const w = Wz.get(a.war); event(w, `Com ${a.name} a caminho, ${n} pessoas de ${tgt.name} — velhos, crianças, mães com bebês — fogem para ${safe.name}.`, tgt.cx, tgt.cy, 'flee'); G.Stories && G.Stories.signal('refugees', { set: tgt.id, to: safe.id, n, war: a.war }); }
     }

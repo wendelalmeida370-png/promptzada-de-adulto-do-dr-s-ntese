@@ -806,7 +806,7 @@
   function board(ship, crew) {
     ship.crew = crew.map(v => v.id); ship.t = 0;
     const h = home(ship);
-    for (const v of crew) { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'embark', ship: ship.id, pri: 3.3, kind: 'embark', x: h.quay[0], y: h.quay[1] }); }
+    for (const v of crew) { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'embark', ship: ship.id, pri: 3.3, kind: 'embark', x: h.quay[0], y: h.quay[1] }); }
   }
   // the villager side: walk to the quay and step aboard
   function runEmbark(v, t, dt, H) {

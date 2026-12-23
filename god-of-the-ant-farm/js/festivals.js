@@ -136,7 +136,7 @@
   }
   function enlist(fe, v, role, extra) {
     if (!v || v.set !== fe.set || !free(v) || fe.parts.includes(v.id)) return false;
-    G.Vg.endTask(v);
+    G.Vg.endTask(v, { walk: 1 });
     G.Vg.setTask(v, Object.assign({ type: 'fest', fid: fe.id, role, pri: role === 'victim' ? 6 : 3.2, kind: 'fest', st: 0, delay: G.R() * 1.5 }, extra || {}));
     fe.parts.push(v.id);
     if (role !== 'crowd') fe.roles[role] = (fe.roles[role] || []).concat(v.id);

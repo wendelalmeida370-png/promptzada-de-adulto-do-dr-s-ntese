@@ -75,7 +75,7 @@
     }
     if (!m) return;
     d.r.luxDay = S.day + 0.6 + G.R() * 0.6;
-    G.Vg.endTask(m); m.merchant = (m.merchant || 0) + 1;
+    G.Vg.endTask(m, { walk: 1 }); m.merchant = (m.merchant || 0) + 1;
     // (the goods out of the people's store onto the pack horse, in the ledger; a fur keeps the beast it came from)
     const beast = d.k === 'peles' ? G.pick(['wolf', 'bear', 'fox']) : undefined;
     if (!G.Depot.move('f:' + a.id, 'v:' + m.id, d.k, d.n, { code: 'caravana', by: m.id, pack: true, tag: beast ? { from: beast } : undefined }).ok) return;

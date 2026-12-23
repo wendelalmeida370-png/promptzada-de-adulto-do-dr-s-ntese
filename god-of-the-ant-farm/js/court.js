@@ -406,7 +406,7 @@
     return true;
   };
   // (the end of an audience: everyone in it back to their day)
-  function audEnd(f) { const S = G.S; const a = f.aud; if (!a) return; f.aud = null; for (const v of S.villagers.values()) if (v.task && v.task.type === 'assembly' && v.task.kind === 'audiencia' && v.task.fid === f.id) G.Vg.endTask(v); }
+  function audEnd(f) { const S = G.S; const a = f.aud; if (!a) return; f.aud = null; for (const v of S.villagers.values()) if (v.task && v.task.type === 'assembly' && v.task.kind === 'audiencia' && v.task.fid === f.id) G.Vg.endTask(v, { walk: 1 }); }
   Co.audEnd = f => (G.inSim ? audEnd(f) : null);
   // (it ends with the answer — its time —, with the ruler dead, changed, fled aboard, taken or in the cell, and with its palace no
   // more the seat of the capital: fallen, in works, the town lost; the fall itself ends it at once, Co.audGone)

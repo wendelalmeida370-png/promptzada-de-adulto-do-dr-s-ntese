@@ -1682,6 +1682,18 @@
   const B3open = id => !!(G.Build3D && G.Build3D.isOpen && G.Build3D.isOpen(id));
   const openSkyOf = id => !!(G.Build3D && G.Build3D.openShell && G.Build3D.openShell(id));
   P3.wayOf = id => { const s = vis.get(id); return s && s.way ? { kind: s.way.kind, b: s.way.b.id, pts: s.way.pts.map(q => q.slice()), d: s.way.d, len: s.way.len, until: s.way.until || 0 } : null; }; // (for the proofs)
+  // the inner doors of a building that someone drawn is walking through now — a set of their ids, or null —: the leaf opens for the one
+  // the eye sees at it, on time to the frame, whatever the world's clock of the walk (a change of place inside has none of its own); the
+  // ways' own doors, found once each: G.Portas.cruza (D-1041)
+  P3.nasPortas = function (b) {
+    const Pt = G.Portas; if (!Pt) return null; let out = null; const TL = G.Space.TILE;
+    for (const s of vis.values()) {
+      const w = s.way; if (!w || !w.p || !w.len || w.b !== b) continue;
+      if (!w.dz) w.dz = Pt.cruza(w.p, w.pts.map(q => [q[0] - b.x * TL, q[1] - b.y * TL, q[3] >= 0 ? q[3] : -9])).filter(q => !w.p.doors[q.id].outer);
+      for (const q of w.dz) if (w.d > q.d - Pt.ANTES && w.d < q.d + Pt.DEPOIS) (out = out || new Set()).add(q.id);
+    }
+    return out;
+  };
   const NEAR = [], NEARP = [], INS = [], DRAWN = [], DRAWNP = []; const byD2 = (a, b) => a[0] - b[0]; let frameNo = 0, vt = 0;
   const IN_REACH = 60; // (metres: how far inside its building someone's place can be from where the world has them — the biggest lot, and more)
   const visAt = id => vis.get(id);

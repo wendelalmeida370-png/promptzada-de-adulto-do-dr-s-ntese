@@ -387,7 +387,7 @@
     chapter(e, 'O chamado', why, 'ship', scale !== 'so' || !!c.rumor);
     G.Stories && G.Stories.signal('expPlanned', { exp: e.id, fac: f.id, leader: e.leader, sponsor: e.sponsor, scale, ids: e.crew.slice(), x: di.moor[0], y: di.moor[1] });
     // the crew goes to the quay; a few carry the provisions down (who is in bed is called in the morning, by the tick: L-682)
-    let k = 0; for (const id of e.crew) { const v = P(id); if (!v) continue; if (!abed(v)) { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'cais', exp: e.id, k: k, job: quayJob(e, k), pri: 3.25, st: 0 }); } k++; }
+    let k = 0; for (const id of e.crew) { const v = P(id); if (!v) continue; if (!abed(v)) { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'cais', exp: e.id, k: k, job: quayJob(e, k), pri: 3.25, st: 0 }); } k++; }
     return e;
   };
   const WHY = {
@@ -539,10 +539,10 @@
       const home = k => !!(G.Trade && G.Trade.homeBound(k));
       for (const v of crew) {
         const kin = G.Stories ? G.Stories.kin(v).filter(k => !k.captive && !k.sleeping && k.age >= 4 && !X.memberOf(k.id) && !G.Vg.busy(k, BYE) && !home(k) && G.dist(k.x, k.y, e.port[0], e.port[1]) < 50) : [];
-        for (const k of kin.slice(0, e.scale === 'grande' ? 1 : 2)) { if (n > 24) break; G.Vg.endTask(k); G.Vg.setTask(k, { type: 'adeus', exp: e.id, of: v.id, pri: 2.4, st: 0, k: n }); n++; }
+        for (const k of kin.slice(0, e.scale === 'grande' ? 1 : 2)) { if (n > 24) break; G.Vg.endTask(k, { walk: 1 }); G.Vg.setTask(k, { type: 'adeus', exp: e.id, of: v.id, pri: 2.4, st: 0, k: n }); n++; }
       }
       // a royal voyage: the ruler comes down too, and a banner goes up on the quay
-      if (e.scale === 'grande') { const ru = G.Politics.ruler(f); if (ru && !ru.captive && !ru.sleeping && G.dist(ru.x, ru.y, e.port[0], e.port[1]) < 70 && !G.Vg.busy(ru, BYE) && !home(ru)) { G.Vg.endTask(ru); G.Vg.setTask(ru, { type: 'adeus', exp: e.id, of: e.leader, pri: 2.4, st: 0, k: n, ruler: 1 }); } e.banner = 1; }
+      if (e.scale === 'grande') { const ru = G.Politics.ruler(f); if (ru && !ru.captive && !ru.sleeping && G.dist(ru.x, ru.y, e.port[0], e.port[1]) < 70 && !G.Vg.busy(ru, BYE) && !home(ru)) { G.Vg.endTask(ru, { walk: 1 }); G.Vg.setTask(ru, { type: 'adeus', exp: e.id, of: e.leader, pri: 2.4, st: 0, k: n, ruler: 1 }); } e.banner = 1; }
       chapter(e, 'O cais', e.scale === 'grande' ? `No cais de ${e.fromName}, ${crew.length} pessoas esperam a ordem de embarcar. As famílias vieram; há bandeiras, choro, e um sacerdote que abençoa os cascos.` : e.scale === 'media' ? `${crew.length} pessoas no cais de ${e.fromName}, e quem ficou veio dizer adeus.` : `De manhã cedo, ${P(e.leader).name} desce para o cais de ${e.fromName}${n ? ', e quem gosta del' + (P(e.leader).g === 'f' ? 'a' : 'e') + ' vem junto' : ' sozinh' + oa(P(e.leader))}.`, 'ship', e.scale === 'grande');
     }
     if ((there >= crew.length * 0.85 && e.t > 8) || e.t > 70) { e.st = 'embarque'; e.t = 0; e.bq = 0; }
@@ -797,7 +797,7 @@
     const nat = [...S.villagers.values()].filter(o => o.set === set.id && !o.captive && o.age >= 16 && o.age < 66 && !o.aboard && !(o.task && o.task.pri >= 3)).sort((a, b) => (b.role === 'guerreiro') - (a.role === 'guerreiro') || b.courage - a.courage).slice(0, e.scale === 'grande' ? 8 : 5);
     const ruler = G.Politics.ruler(F(set.fac)); if (ruler && ruler.set === set.id && !nat.includes(ruler) && !ruler.captive && !(ruler.task && ruler.task.pri >= 3) && e.scale === 'grande') nat.unshift(ruler);
     e.ct.nat = nat.map(v => v.id);
-    nat.forEach((v, k) => { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'contato', exp: e.id, k, pri: 3.1, st: 0 }); });
+    nat.forEach((v, k) => { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'contato', exp: e.id, k, pri: 3.1, st: 0 }); });
     chapter(e, 'Os outros', `Perto de ${set.name}, gente saiu das casas para ver quem descia da praia. ${nat.length ? `${nat.length} vieram ao encontro` : 'Ninguém se aproximou'}; ${lead.name} foi na frente${party.length > 1 ? ', com ' + (party.length - 1) + ' atrás' : ''}.`, 'eye', false);
   }
   function contactTick(e, f, ash) {
@@ -896,7 +896,7 @@
     e.dq -= 0.5; if (e.dq > 0) return;
     const ash = [...new Set(crew.filter(v => !v.aboard))];
     // whoever ashore lost the errand (a feast with the strangers, a meal, a fright) is called back down to the boats
-    for (const v of ash) if (!v.captive && !(v.task && (v.task.type === 'expl' || v.task.pri >= 6)) && !(G.Scene && G.Scene.actorScene(v))) { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'expl', exp: e.id, pri: 3.3, st: 'back', n: 0 }); }
+    for (const v of ash) if (!v.captive && !(v.task && (v.task.type === 'expl' || v.task.pri >= 6)) && !(G.Scene && G.Scene.actorScene(v))) { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'expl', exp: e.id, pri: 3.3, st: 'back', n: 0 }); }
     const at = ash.filter(v => G.dist(v.x, v.y, e.landAt[0], e.landAt[1]) < 2.4);
     for (const v of at.slice(0, 2)) { const s = berth(e, v, ships); if (!s) continue; Nv.board(v, s); }
     e.dq = 0.6;
@@ -1527,7 +1527,7 @@
     X.prof(f).lastCol = S.day;
     const WHYC = { ferro: `por causa do ferro ${K.na(K.name(r))}`, ouro: `atrás do ouro ${K.na(K.name(r))}`, terra: `porque em ${from.name} já não cabe tanta gente`, porto: 'para ter um porto perto do inimigo', expansao: `porque ${K.name(r)} é boa terra e ninguém mora lá` };
     chapter(e, 'Os colonos', `${crew.length} pessoas de ${from.name} vão fundar ${colName || 'uma colônia'} ${K.na(K.name(r))}, ${WHYC[best.motive] || ''}. Levam sementes, ferramentas e o que cabe nos braços.`, 'settle', true);
-    let k = 0; for (const v of crew) { if (!abed(v)) { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'cais', exp: e.id, k, job: k > 0 && k <= 3 ? 'load' : 'wait', pri: 3.25, st: 0 }); } k++; } // (who is in bed, in the morning: L-682)
+    let k = 0; for (const v of crew) { if (!abed(v)) { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'cais', exp: e.id, k, job: k > 0 && k <= 3 ? 'load' : 'wait', pri: 3.25, st: 0 }); } k++; } // (who is in bed, in the morning: L-682)
     G.Stories && G.Stories.signal('expPlanned', { exp: e.id, fac: f.id, leader: e.leader, colony: 1, ids: e.crew.slice(), x: di.moor[0], y: di.moor[1] });
     // the colony sails straight to the known shore
     e.obj.a = e.a;

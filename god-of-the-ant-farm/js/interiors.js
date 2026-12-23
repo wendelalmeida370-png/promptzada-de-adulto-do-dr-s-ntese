@@ -2803,12 +2803,15 @@
   // the plan's walk for a body from the first (In.walkIn's own, from there instead of the way in); Infinity where it does not
   // reach. The fields kept a few for each plan: the counter's is asked at every round
   const bfields = new WeakMap();
-  In.walkBetween = function (b, a, c) {
-    const p = b && b.ip && TYPES[b.ip.t] ? In.plan(b) : null; if (!p || !p.ok || !p.grid || !a || !c) return Infinity;
+  function fieldFrom(p, a) {
     let M = bfields.get(p); if (!M) { M = new Map(); bfields.set(p, M); }
     const key = (a.lv || 0) + ':' + r2(a.x) + ':' + r2(a.z); let W = M.get(key);
     if (!W) { W = run(walkFieldG(p, { lv: a.lv || 0, x: a.x, z: a.z })); M.set(key, W); if (M.size > 24) M.delete(M.keys().next().value); }
-    return walkTo(W, c.lv || 0, c.x, c.z, 0.35);
+    return W;
+  }
+  In.walkBetween = function (b, a, c) {
+    const p = b && b.ip && TYPES[b.ip.t] ? In.plan(b) : null; if (!p || !p.ok || !p.grid || !a || !c) return Infinity;
+    return walkTo(fieldFrom(p, a), c.lv || 0, c.x, c.z, 0.35);
   };
   // who is passing the way in now (D-765): walking in from the door to their place (the errand's t.inW, the clock the walk ends
   // at) or out from their place to the door (v.saiT, G.Vg.leave) — { b, out, until } or null. The door opens for them; the
@@ -2880,9 +2883,10 @@
   In.sight = sight; // (for the proofs: the plan's straight walk between two points of a storey)
   In.THRESH = 0.4; // (the metres of the threshold from the way in: the first leg's own measure, L-1920)
   In.STAND = 0.35; // (and of the standing point at a piece, the last leg's: the feet's rule there, not the walk's)
-  In.pathIn = function (b, pl) {
+  // (from: another place of the building the walk begins at, in the door's stead — the way between two places, In.walkBetween's)
+  In.pathIn = function (b, pl, from) {
     const p = b && b.ip && TYPES[b.ip.t] ? In.plan(b) : null; if (!p || !p.ok || !p.grid || !pl || !p.entrance) return null;
-    const W = fieldOf(p); const n = W.n;
+    const W = from ? fieldFrom(p, from) : fieldOf(p); const n = W.n;
     // (the point walked to: the place, standing; on a piece, the standing point of it the walk comes to first)
     let goal = [pl.x, pl.z];
     if (pl.it) { let best = Infinity; for (const sp of ontoOf(pl.it)) { const f = fitStand(p, pl.it.lv, sp.x, sp.z, pl.it.niche ? null : pl.it.r); if (!f) continue; const d = walkTo(W, pl.it.lv, f[0], f[1], 0.35); if (d < best) { best = d; goal = f; } } if (!(pl.it.spots[pl.q] || {}).on) goal = [pl.x, pl.z]; }
@@ -2898,7 +2902,7 @@
     const back = []; let lv = pl.lv, k = end; for (let g = 0; g < n * n * 4 && k >= 0; g++) { back.push([lv, k]); const fl = W.FL[lv][k], fc = W.FC[lv][k]; if (fl === -100) break; lv = fl; k = fc; }
     back.reverse();
     const pt = ([l, c]) => [r2((c % n + 0.5) * CS), r2((Math.floor(c / n) + 0.5) * CS), l];
-    const e = p.entrance; const out = [[r2(e.x), r2(e.z), e.lv || 0]]; let run = [];
+    const e = from || p.entrance; const out = [[r2(e.x), r2(e.z), e.lv || 0]]; let run = [];
     // (a storey's run of cells pulled straight where the floor is open between its points)
     const flush = () => { if (!run.length) return; let i = 0; out.push(run[0]); while (i < run.length - 1) { let j = run.length - 1; while (j > i + 1 && !sight(p, run[i][2], run[i], run[j])) j--; out.push(run[j]); i = j; } run = []; };
     for (let i = 0; i < back.length; i++) {
@@ -2946,19 +2950,26 @@
   // never locks them in, the bar is on the inside (D-910). The world's record of who is inside, v.inside: the body's by its controller, by
   // the side of the wall it is on. A prisoner is the jail's)
   function guestIn(b) { for (const v of insideOf(b.id)) if (!keyed(v, b) && !v.jail && !v.captive) return true; return false; }
-  In.guestIn = guestIn;
+  In.guestIn = guestIn; In.keyed = keyed; In.insideOf = insideOf; // (for the doors to read: portas.js)
   const UMBRAL = { pronaos: 1, portico: 1, plataforma: 1, galeria: 1, patio: 1 }; // (what a temple's great door opens onto: its porch, its court)
   In.doorState = function (b, id) {
     const p = In.plan(b); if (!p) return null; const d = p.doors[id]; if (!d) return null;
     const S = G.S; const rec = b.ip;
     if (S.fire && S.fire[b.y * N + b.x] > 0.2) return { state: 'bloqueada', by: 'fogo' };
     const HD = d.outer ? DOOR_HOLD[(TYPES[rec.t] || {}).use] : null; const held = HD ? HD(b, id) : null;
+    // (and what a trade says of it — the porter, the gaoler, the thief: G.Portas.regra, portas.js —: a forced door before all, the rest below)
+    const PT = G.Portas, of = PT ? PT.diz(b, d) : null;
     if (held === 'arrombada') return { state: 'arrombada', by: 'regra' };
+    if (of && of.state === 'arrombada') return { state: 'arrombada', by: 'oficio' };
     // (someone passing the way in — in from it or out to it —: the door open for them as they go through, D-766. It stayed shut,
     // and the drawing walked them through the leaf, L-1923)
     if (d.outer && p.entrance && p.entrance.door === id) for (const v of insideOf(b.id)) if (In.passage(v)) return { state: 'aberta', by: 'passagem' };
+    // (an inner door: open while one of the world is in its doorway, and shut behind them — D-1041. It stayed shut, and whoever crossed it
+    // was walked through the leaf, L-2280)
+    if (!d.outer && d.kind !== 'vao' && PT && PT.passa(b, id).length) return { state: 'aberta', by: 'passagem' };
     if (held === 'trancada') return { state: 'trancada', by: 'regra' };
     if (rec.dr && rec.dr[id] !== undefined && rec.dr[id] !== null) return { state: DS[rec.dr[id]] || 'fechada', by: 'pessoa' };
+    if (of) return { state: of.state, by: 'oficio' };
     const T = TYPES[rec.t] || {}; const night = G.isNight && G.isNight();
     if (!d.outer) { const RP = T.use === 'templo' && d.kind === 'porta' && d.rooms && d.rooms.some(i => p.rooms[i] && UMBRAL[p.rooms[i].fn]) ? DOOR_RULES.templo : null; return { state: d.kind === 'vao' || (RP && RP(b, id) === 'aberta') ? 'aberta' : 'fechada', by: 'regra' }; } // (a temple's great door is within its porch: open while its use's rule holds it so, D-1251)
     // (the time's rule locks a door only with nobody within who has no key of it — shut, not locked, while a guest is in: the tavern shut

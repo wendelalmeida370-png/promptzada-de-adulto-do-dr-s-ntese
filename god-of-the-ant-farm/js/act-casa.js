@@ -861,7 +861,7 @@
     const S = G.S; const cap = S.settlements.get(b.set); const old = S.settlements.get(r.set);
     G.mod('casa.corte.' + f.id, S.day);
     enter(b, r, f, fam);
-    for (const m of fam) { G.Vg.endTask(m); m.set = cap.id; m.sleeping = false; G.Vg.putOut(m, 'mudança'); G.Vg.setTask(m, { type: 'migrate', pri: 1.6, kind: 'migrate' }); G.Life && G.Life.bio(m, 'moved', cap.name); }
+    for (const m of fam) { G.Vg.endTask(m, { walk: 1 }); m.set = cap.id; m.sleeping = false; G.Vg.setTask(m, { type: 'migrate', pri: 1.6, kind: 'migrate' }); G.Life && G.Life.bio(m, 'moved', cap.name); }
     if (old) G.Village.log(`${r.name} deixou ${old.name}${fam.length > 1 ? ' com a família' : ''}: quem governa ${f.name} mora em ${cap.name}.`, 'crown', old.cx, old.cy);
   }
   K.reign = function () {
