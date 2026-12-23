@@ -2628,4 +2628,5 @@ html.tem-moeda #tab-panel .tb-coins { width: 30px; height: 44px; } html.tem-moed
 @media (max-width: 640px) { .ih-clock { max-width: calc(54vw - 34px); } .ih-news { top: calc(var(--ih-who-b, 118px) + 8px); } .bo-chip::after { content: ''; position: absolute; inset: -4px 0; } }
 .bo-chip:has(.bo-voo i) .bo-nm { opacity: .12; } .bo-nm { transition: opacity .25s; }
 @media (max-width: 640px) { .bo-chip { min-height: 38px; gap: 6px; padding-right: 5px; } .bo-n { font-size: 18px; } .bo-nm { font-size: 11px; } .bo-topo b { font-size: 19px; } }
+#dados-panel .bo-ag { flex-basis: 100%; text-align: center; } #dados-panel .bo-ag::before { display: none; } @media (max-width: 640px) { .bo-ag { flex-basis: 100%; text-align: center; } .bo-ag::before { display: none; } } /* (on a line of its own: no dot before it) */
 @media (prefers-reduced-motion: reduce) { .bo-voo .up, .bo-voo .down { animation: bo-fica 1.9s linear forwards; } .bo-chip .bo-n, .bo-f .mo-fig, .bo-chip.bo-muito::before { animation: none; } @keyframes bo-fica { 0%, 85% { opacity: 1; } 100% { opacity: 0; } } }

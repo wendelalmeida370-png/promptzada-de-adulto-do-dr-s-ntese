@@ -71,8 +71,11 @@
     const n = Bo().n(v); if (n === null) { el.classList.add('hidden'); cur = null; return; }
     const ref = Bo().onde(v);
     // (another body, another house, a world just opened: its own number from the first, nothing gained nor lost)
-    if (!cur || cur.id !== v.id || cur.ref !== ref) { cur = { id: v.id, ref, vi: n, de: n, t: 1, k: '', kt: 0 }; el.classList.remove('hidden'); el.querySelector('.bo-voo').textContent = ''; voo = null; rosto(v, Bo().de(v)); num(n); }
-    if (Math.abs(n - cur.vi) >= 0.005 && aVista()) { const dn = r2(n) - r2(cur.vi); cur.de = cur.t < 1 ? cur.de + (cur.vi - cur.de) * suave(cur.t) : cur.vi; cur.vi = n; cur.t = menos() ? 1 : 0; cur.fmt = BU.fmt(n); rosto(v, Bo().de(v)); if (Math.abs(dn) >= 0.005) muda(v, dn); if (cur.t === 1) num(n); }
+    if (!cur || cur.id !== v.id || cur.ref !== ref) { cur = { id: v.id, ref, vi: n, ol: null, de: n, t: 1, k: '', kt: 0 }; el.classList.remove('hidden'); el.querySelector('.bo-voo').textContent = ''; voo = null; rosto(v, Bo().de(v)); num(n); }
+    // (a game's table over the coins: the number under its veil is the true one at once; what changed is told as the coins are seen again)
+    if (Math.abs(n - cur.vi) >= 0.005 && !aVista()) { if (cur.ol === null) cur.ol = cur.vi; cur.vi = n; cur.t = 1; cur.fmt = null; num(n); }
+    else if (Math.abs(n - (cur.ol === null ? cur.vi : cur.ol)) >= 0.005) { if (aVista()) { const foi = cur.ol === null ? cur.vi : cur.ol, dn = r2(n) - r2(foi); cur.de = cur.ol === null && cur.t < 1 ? cur.de + (cur.vi - cur.de) * suave(cur.t) : foi; cur.ol = null; cur.vi = n; cur.t = menos() ? 1 : 0; cur.fmt = BU.fmt(n); rosto(v, Bo().de(v)); if (Math.abs(dn) >= 0.005) muda(v, dn); if (cur.t === 1) num(n); } }
+    else cur.ol = null;
     if (cur.t < 1) { cur.t = Math.min(1, cur.t + rdt / ROLA); num(cur.t >= 1 ? cur.vi : cur.de + (cur.vi - cur.de) * suave(cur.t)); }
     if ((cur.kt -= rdt) <= 0) { cur.kt = 0.5; rosto(v, Bo().de(v)); if (el.offsetParent) { const p = Math.round(el.closest('.ih-who').getBoundingClientRect().bottom); if (p !== pe) { pe = p; IU().root().style.setProperty('--ih-who-b', p + 'px'); } } } // (the people that strikes its first coin, the realm that changes hands)
   }

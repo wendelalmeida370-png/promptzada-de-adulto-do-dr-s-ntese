@@ -575,7 +575,9 @@
     const k = (n, t) => (touch ? '' : `<kbd>${t}</kbd>`);
     let h = '';
     if (s.fase === 'convite' && s.euHost) {
-      const chips = s.apostas.map((a, i) => `<button class="jd-chip${a === s.aposta ? ' sel' : ''}" data-a="aposta" data-n="${a}"${pu.n + 1e-6 >= a ? '' : ' disabled'}>${k(0, i + 1)}${esc(s.price(a))}${pu.n + 1e-6 >= a ? '' : '<small>você não tem</small>'}</button>`).join('');
+      // (a stake fits with the rent of the dice one pays as the game begins; the one that does not stays in sight, dim, with its why)
+      const vem = (s.set && s.set.vem) || 0, cabe = a => pu.n + 1e-6 >= a + vem;
+      const chips = s.apostas.map((a, i) => `<button class="jd-chip${a === s.aposta ? ' sel' : ''}" data-a="aposta" data-n="${a}"${cabe(a) ? '' : ' disabled'}>${k(0, i + 1)}${esc(s.price(a))}${cabe(a) ? '' : `<small>${pu.n + 1e-6 >= a ? 'não chega, com o aluguel' : 'você não tem'}</small>`}</button>`).join('');
       const yes = s.convite.filter(x => x.sim).length;
       h = `<div class="jd-sec">${s.moeda ? 'A aposta de cada um' : 'Pela glória: o povo não usa moeda'}</div>${s.moeda ? `<div class="jd-chips">${chips}</div>` : ''}
         <div class="jd-who">${s.convite.length ? s.convite.map(x => `<span class="${x.sim ? 'sim' : 'nao'}">${x.sim ? '✓' : '✗'} ${esc(cap(x.nome))}${x.sim ? '' : ` <em>${esc(x.por)}</em>`}</span>`).join('') : '<span class="nao">Ninguém à mesa quer jogar.</span>'}</div>
