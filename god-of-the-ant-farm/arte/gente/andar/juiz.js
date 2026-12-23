@@ -1,0 +1,77 @@
+'use strict';
+// juiz: the judge of the walk. It asks passo.js for a person's parts and measures them as a gait laboratory would, from the places and
+// turns alone (never from the tables they were made from), beside what is known of real people: the numbers are a ruler here, nothing else.
+//   node juiz.js                     the five, one line a measure: wanted | measured
+//   node juiz.js curva jovem         that person's joints each 5 % of the stride
+//   node juiz.js corpos              the bodies, as JSON (for boneco.py)
+//   node juiz.js poses SAIDA < LISTA [{ "nome": …, "s": [metres, …], "nu": 0|1 }, …] → Float32 rows of passo's parts (for filme.py)
+const P = require('./passo.js'), fs = require('fs'), G = Math.PI / 180, I = P.I, V3 = new Float64Array(3);
+const pt = (O, i, x, y, z) => { P.mat.ponto(V3, 0, O, i * 7, O, i * 7 + 3, x, y, z); return [V3[0], V3[1], V3[2]]; };
+const eixo = (O, i, x, y, z) => { const a = pt(O, i, x, y, z), o = i * 7; return [a[0] - O[o], a[1] - O[o + 1], a[2] - O[o + 2]]; };
+const pitch = (O, i) => { const d = eixo(O, i, 0, -1, 0); return Math.atan2(-d[2], -d[1]) / G; }; // (of a bone that hangs: plus = its end goes back)
+const giro = (O, i) => { const z = eixo(O, i, 0, 0, 1); return Math.atan2(z[0], z[2]) / G; }, cai = (O, i) => { const x = eixo(O, i, 1, 0, 0); return Math.asin(x[1]) / G; };
+const inclina = (O, i) => { const y = eixo(O, i, 0, 1, 0); return Math.atan2(y[2], y[1]) / G; };
+
+function mede(nome, nu = 1) {
+  const p = P.GENTE[nome], W = P.prepara(p, p.v), O = new Float64Array(P.TAM), n = 200, m = { nome, W, p }; W.nu = nu;
+  const C = m.C = { joelho: [], coxa: [], quadril: [], tornozelo: [], pe: [], dedos: [], baciaY: [], baciaX: [], baciaGira: [], baciaCai: [], tronco: [], troncoCai: [], peitoGira: [], peitoY: [], ombroY: [], cabecaY: [], cabecaPitch: [], cabecaGira: [], barrigaY: [], braco: [], cotovelo: [], bracoD: [], cotoveloD: [], cotX: [], maoZ: [], limpo: [], maoAng: [], anteAng: [], dedAng: [] };
+  for (let i = 0; i < n; i++) { const s = W.T * i / n; P.pose(W, s, O); const th = pitch(O, I.coxaE), sh = pitch(O, I.canelaE), ft = (() => { const z = eixo(O, I.peE, 0, 0, 1); return -Math.atan2(z[1], Math.hypot(z[0], z[2])) / G; })(), tz = eixo(O, I.pontaE, 0, 0, 1), tp = -Math.atan2(tz[1], Math.hypot(tz[0], tz[2])) / G;
+    const a = eixo(O, I.coxaE, 0, -1, 0), b = eixo(O, I.canelaE, 0, -1, 0); C.joelho.push(Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) / G); C.coxa.push(-th); C.quadril.push(-th + inclina(O, I.bacia)); C.tornozelo.push(sh - ft); C.pe.push(ft); C.dedos.push(ft - tp);
+    C.baciaY.push(O[1] * 100); C.baciaX.push(O[0] * 100); C.baciaGira.push(giro(O, I.bacia)); C.baciaCai.push(cai(O, I.bacia)); const q = [0, 1, 2].map(k => O[I.pescoco1 * 7 + k] - O[k]); C.tronco.push(Math.atan2(q[2], q[1]) / G); C.troncoCai.push(-cai(O, I.peito)); C.peitoGira.push(giro(O, I.peito)); C.peitoY.push(O[I.peito * 7 + 1] * 100); C.ombroY.push((O[I.bracoE * 7 + 1] + O[I.bracoD * 7 + 1]) * 50); C.cabecaY.push(O[I.cabeca * 7 + 1] * 100); C.cabecaPitch.push(inclina(O, I.cabeca)); C.cabecaGira.push(giro(O, I.cabeca)); C.barrigaY.push(O[I.barriga * 7 + 1] * 100);
+    for (const [l, x, y] of [['E', 'braco', 'cotovelo'], ['D', 'bracoD', 'cotoveloD']]) { C[x].push(-pitch(O, I['braco' + l])); const u = eixo(O, I['braco' + l], 0, -1, 0), v = eixo(O, I['antebraco' + l], 0, -1, 0); C[y].push(Math.acos(Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2])) / G); }
+    const L = p.carga && p.carga.lado === 1 ? 'D' : 'E'; C.anteAng.push(-pitch(O, I['antebraco' + L])); C.maoAng.push(-pitch(O, I['mao' + L])); C.dedAng.push(-pitch(O, I['dedos' + L]));
+    const c = W.c, y = [pt(O, I.pontaE, 0, -c.hBola, c.ponta * .9), pt(O, I.pontaE, 0, -c.hBola, 0), pt(O, I.peE, 0, -c.tornozelo, -c.calcanhar + c.rCalc)].map(k => k[1]); C.limpo.push(Math.min(...y) * 1000); }
+  m.n = n; m.at = (k, f) => { const t = C[k], x = ((f % 1 + 1) % 1) * n, i = x | 0; return t[i] + (t[(i + 1) % n] - t[i]) * (x - i); };
+  m.faixa = k => [Math.min(...C[k]), Math.max(...C[k])]; m.onde = (k, s) => { let b = 0; C[k].forEach((v, i) => { if ((v - C[k][b]) * s > 0) b = i; }); return b / n * 100; };
+  // the slip: every point of the sole that is on the ground in two frames running, how far it goes there (mm a stance), and how deep a foot ever goes under
+  W.nu = 0; let pior = 0, fundo = 0; const c = W.c, sola = []; for (let a = -.5; a <= .3; a += .05) sola.push([I.peE, 0, -c.tornozelo + c.rCalc - c.rCalc * Math.cos(a), -c.calcanhar + c.rCalc - c.rCalc * Math.sin(a) * -1]); for (const z of [0, .3, .6, .9, 1]) sola.push([I.pontaE, 0, -c.hBola, c.ponta * z]); sola.push([I.peE, 0, -c.tornozelo, c.bola * .5]);
+  for (let l = 0; l < 2; l++) { let ant = null, soma = sola.map(() => 0), total = 0; for (let s = 0; s < W.T * 6; s += p.v / 240) { P.pose(W, s, O); const q = sola.map(([i, x, y, z]) => pt(O, i + l, x, y, z)); q.forEach((a, i) => { fundo = Math.min(fundo, a[1] * 1000); if (ant) { if (a[1] < .0008 && ant[i][1] < .0008) { soma[i] += Math.hypot(a[0] - ant[i][0], a[2] - ant[i][2]) * 1000; pior = Math.max(pior, soma[i]); } else soma[i] = 0; } }); ant = q; } }
+  m.desliza = pior; m.fundo = fundo; W.nu = nu;
+  // when each part gets there: the phase of its own first beat (a stride's for the turns, a step's for the drops), in % of the stride
+  const bate = (k, h, fn) => { let a = 0, b = 0; for (let i = 0; i < n; i++) { const v = fn ? fn(i) : C[k][i], x = 2 * Math.PI * h * i / n; a += v * Math.cos(x); b += v * Math.sin(x); } return { f: ((Math.atan2(b, a) / (2 * Math.PI * h) * 100) % (100 / h) + 100 / h) % (100 / h), a: Math.hypot(a, b) * 2 / n }; }; m.bate = bate; return m;
+}
+const f1 = x => (x === undefined || x !== x ? '—' : (Math.abs(x) < .05 ? 0 : x).toFixed(1)), fx = a => a.map(f1).join(' a ');
+// what is known of people, for each of the five (young and at ease; seventy-two; seven; a hundred and twenty kilos; a sack of thirty)
+const QUER = [
+  ['cadência (passos/min)', m => f1(m.W.fs * 120), '112–120', '100–118', '140–160', '100–115', '112–122'],
+  ['passo (cm)', m => f1(m.W.T * 50), '72–76', '40–48', '43–50', '58–66', '57–64'],
+  ['apoio (% da passada)', m => f1(m.W.D * 100), '61–63', '65–69', '60–63', '64–67', '64–67'],
+  ['joelho no contato', m => f1(m.at('joelho', 0)), '5', '10–16', '5–10', '4–8', '8–14'],
+  ['joelho cede (12–15 %)', m => f1(Math.max(...[.11, .12, .13, .14, .15, .16].map(f => m.at('joelho', f)))), '16–18', '15–22', '14–22', '12–18', '18–26'],
+  ['joelho a 40 %', m => f1(m.at('joelho', .4)), '4–8', '9–16', '5–10', '4–9', '8–15'],
+  ['joelho na saída da ponta', m => f1(m.at('joelho', m.W.D)), '35–40', '28–36', '35–42', '32–40', '32–40'],
+  ['joelho dobrado ao máximo', m => f1(Math.max(...m.C.joelho)) + ' aos ' + f1(m.onde('joelho', 1)), '60–62 aos 73', '48–56 aos 74–78', '60–68 aos 72–75', '52–60 aos 74–77', '52–60 aos 73–76'],
+  ['joelho antes do calcanhar', m => f1(m.at('joelho', .97)), '2–6', '8–14', '3–9', '3–8', '6–12'],
+  ['tornozelo no contato', m => f1(m.at('tornozelo', 0)), '-3–3', '-2–6', '-4–4', '-4–4', '-2–6'],
+  ['tornozelo, empurrão (mín. 55–70 %)', m => f1(Math.min(...[.58, .6, .62, .64, .66, .68, .7].map(f => m.at('tornozelo', f)))), '-15–-20', '-6–-14', '-12–-20', '-8–-16', '-8–-16'],
+  ['tornozelo, dobra (máx. 30–55 %)', m => f1(Math.max(...[.3, .35, .4, .42, .45, .5, .55].map(f => m.at('tornozelo', f)))), '8–14', '8–15', '8–15', '8–15', '9–16'],
+  ['dedos dobrados à saída', m => f1(m.at('dedos', m.W.D - .01)), '25–30', '15–28', '22–30', '18–30', '18–30'],
+  ['o calcanhar descola (%)', m => { let i = Math.round(m.n * .15); while (i < m.n * .6 && m.C.pe[i] < 1) i++; return f1(i / m.n * 100); }, '34–42', '36–48', '32–40', '36–44', '34–44'],
+  ['a ponta passa sobre o chão (mm)', m => { let b = 99; for (let i = Math.round(m.n * (m.W.D + .12)); i < m.n * .92; i++) b = Math.min(b, m.C.limpo[i]); return f1(b); }, '12–15', '7–11', '12–20', '10–16', '9–15'],
+  ['escorrega (mm por apoio)', m => f1(m.desliza), '< 3', '< 3', '< 3', '< 3', '< 3'],
+  ['entra no chão (mm)', m => f1(m.fundo), '> -1', '> -1', '> -1', '> -1', '> -1'],
+  ['bacia, sobe e desce (cm)', m => { const [a, b] = m.faixa('baciaY'); return f1(b - a) + ' (baixa aos ' + f1(m.onde('baciaY', -1) % 50) + ')'; }, '4–5', '1–2,5', '2–4', '2,5–4', '2–4'],
+  ['bacia, de lado (cm)', m => { const [a, b] = m.faixa('baciaX'); return f1(b - a); }, '3,5–4,5', '5–8', '2,5–4', '7–12', '3–6'],
+  ['bacia gira (± graus)', m => { const [a, b] = m.faixa('baciaGira'); return f1((b - a) / 2); }, '4–5', '1,5–3', '4–7', '3–5', '2–4'],
+  ['bacia cai do lado livre', m => f1(m.faixa('baciaCai')[1]) + ' aos ' + f1(m.onde('baciaCai', 1)), '4–5', '2–5', '4–6', '3–6', '3–6'],
+  ['tronco à frente', m => fx(m.faixa('tronco')), '1–3', '8–20', '0–4', '-8–0', '3–10'],
+  ['peito tomba (± graus)', m => { const [a, b] = m.faixa('troncoCai'); return f1((b - a) / 2) + (Math.abs(a + b) > 1 ? ' em volta de ' + f1((a + b) / 2) : ''); }, '1–2,5', '3–5', '1–3', '4–7', '1–2 em volta de 5–10'],
+  ['peito gira contra a bacia (±)', m => { const [a, b] = m.faixa('peitoGira'); return f1((b - a) / 2); }, '3–5', '1–2,5', '4–7', '2–4', '0,5–2'],
+  ['cabeça: inclinação', m => fx(m.faixa('cabecaPitch')), '±2', '-6–0', '±3', '±3', '±5'],
+  ['cabeça: giro (±)', m => { const [a, b] = m.faixa('cabecaGira'); return f1((b - a) / 2); }, '< 2', '< 2', '< 2', '< 2', '< 2'],
+  ['braço E (atrás a frente)', m => fx(m.faixa('braco')), '-20–-25 a 10–15', '-5–-12 a 3–8', '-18–-30 a 10–20', '-14–-22 a 4–12', '-22–-32 a 14–24'],
+  ['braço D', m => fx(m.faixa('bracoD')), 'outro', 'outro', 'outro', 'outro', 'segura'],
+  ['cotovelo E', m => fx(m.faixa('cotovelo')), '10–15 a 30–40', '30–60', '12–20 a 35–50', '15–40', '10–15 a 30–45'],
+  ['cotovelo D', m => fx(m.faixa('cotoveloD')), 'outro', 'outro', 'outro', 'outro', '> 90'],
+  ['quem chega: bacia, peito, braço, antebraço, mão, dedos (% da passada, giro)', m => { const q = (k, s) => { let v = m.bate(k, 1).f + (s ? 50 : 0); v = (v + 50) % 100 - 50; return f1(v); }; return [q('baciaGira', 1), q('peitoGira', 0), q('braco', 1), q('anteAng', 1), q('maoAng', 1), q('dedAng', 1)].join(' · '); }, 'uma depois da outra', '', '', '', ''],
+  ['quem desce: bacia, peito, ombros, barriga (% da passada)', m => ['baciaY', 'peitoY', 'ombroY', 'barrigaY'].map(k => f1((m.bate(k, 2).f + 25) % 50)).join(' · '), 'uma depois da outra', '', '', '', ''],
+];
+const NOMES = Object.keys(P.GENTE);
+if (require.main === module) {
+  const a = process.argv.slice(2);
+  if (a[0] === 'corpos') { const o = {}; for (const n of NOMES) { const W = P.prepara(P.GENTE[n], P.GENTE[n].v); o[n] = { ...W.c, T: W.T, D: W.D, v: P.GENTE[n].v, lado: P.GENTE[n].carga ? P.GENTE[n].carga.lado : 0, anos: P.GENTE[n].anos }; } console.log(JSON.stringify({ partes: P.PARTES, linha: P.LINHA, setores: P.SETORES, aneis: P.ANEIS, tam: P.TAM, corpos: o })); }
+  else if (a[0] === 'poses') { const L = JSON.parse(fs.readFileSync(0, 'utf8')), tot = L.reduce((n, x) => n + x.s.length, 0), F = new Float32Array(tot * P.TAM), O = new Float64Array(P.TAM), cache = {}; let o = 0; for (const x of L) { const W = cache[x.nome] = cache[x.nome] || P.prepara(P.GENTE[x.nome], P.GENTE[x.nome].v); W.nu = x.nu ? 1 : 0; for (const s of x.s) { P.pose(W, s * (x.passadas ? W.T : 1), O); F.set(O, o); o += P.TAM; } } fs.writeFileSync(a[1], Buffer.from(F.buffer)); }
+  else if (a[0] === 'curva') { const m = mede(a[1] || 'jovem'); console.log('   %  joelho  coxa  tornoz.  pé  dedos  baciaY  peitoY  cabY  braco  cotov.  mao  giroB  giroP  cai  tomba'); for (let i = 0; i < 100; i += 4) console.log(String(i).padStart(4) + ['joelho', 'coxa', 'tornozelo', 'pe', 'dedos', 'baciaY', 'peitoY', 'cabecaY', 'braco', 'cotovelo', 'maoAng', 'baciaGira', 'peitoGira', 'baciaCai', 'troncoCai'].map(k => f1(m.at(k, i / 100)).padStart(7)).join('')); }
+  else { const M = (a.length ? a : NOMES).map(n => mede(n)); for (const [t, fn, ...q] of QUER) { console.log(t); M.forEach(m => console.log('    ' + m.nome.padEnd(8) + (q[NOMES.indexOf(m.nome)] || '').padEnd(24) + ' | ' + fn(m))); } }
+}
+module.exports = { mede, QUER, NOMES };
