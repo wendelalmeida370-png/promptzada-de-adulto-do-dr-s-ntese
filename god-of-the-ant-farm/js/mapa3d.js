@@ -30,7 +30,7 @@
   // D: { fid, povo, N, x0, y0, w, h (the window, in tiles), gw, gh (cells), ter, rio, alt, mata, neve, visto, mar, casas: [{ x, y, t (its tier), cap, meu, cor }],
   // vias: [[x, y]…]…, marcos: [{ k: 'exercito' | 'frota' | 'inimigo', x, y, n, cor }] } — the long works in steps (yield), so a room that opens never stops
   // a frame for them; asked at once, all of them
-  Mp.suporte = Ma.suporte; Mp.leia = Ma.leia; Mp.risque = Ma.risque; Mp.marcos = Ma.marcos; Mp.dados = (fid, asp) => Ma.tudo(Ma.leia(fid, asp)); Mp.risca = D => Ma.tudo(Ma.risque(D)); const leia = Ma.leia, risque = Ma.risque;
+  Mp.suporte = Ma.suporte; Mp.leia = Ma.leia; Mp.risque = Ma.risque; Mp.marcos = Ma.marcos; Mp.dados = (fid, asp) => Ma.tudo(Ma.leia(fid, asp)); Mp.risca = D => Ma.tudo(Ma.risque(D)); const risque = Ma.risque;
   // (what is known has changed: the towns, the lands, the ground — not the pieces, which move by themselves)
   Mp.sig = function (fid) { const S = G.S, KN = S.know && S.know[fid]; let s = Mp.suporte(fid) + (S.typeVer || 0) + ':'; for (const q of S.settlements.values()) if (Ma.vive(q)) { const o = G.Fac.ofSet(q.id || q); s += q.id + (o ? 'f' + o.id : '') + 't' + (q.tier || 0) + ','; } if (KN) { for (const k in KN.r) s += k + '=' + KN.r[k].s + ';'; s += Object.keys(KN.c || {}).length >> 3; } return s; };
 
@@ -39,7 +39,7 @@
   Mp.pinta = function (cx, D, w) { const R = Mp.risca(D.terra ? Ma.abre(D) : D); const P = Mp.arte(cx, R, w); while (!P.anda()) { /* (all its steps) */ } return R; };
 
   // ------------------------------ on the table ------------------------------
-  Mp.LARGO = [0, 1024, 1536, 2048]; // (the sheet's width in points, by the quality of the noble things)
+  Mp.LARGO = [0, 1536, 2048, 3072]; // (the sheet's width in points, by the quality of the noble things)
   // the sheets lying on a table now, by their building; and where one is, for an eye that goes to it: its middle, the way along it (ex, to the
   // east) and down it (ez, to the south), in the world's metres, its size, and where on it the people's capital is
   const VIVAS = new Map();
@@ -103,10 +103,36 @@
         for (const id of [...onde.keys()]) if (!vistos.has(id)) onde.delete(id); for (const k in M) { M[k].instanceMatrix.needsUpdate = true; if (M[k].instanceColor) M[k].instanceColor.needsUpdate = true; } } };
   }
   // the painting of a sheet, step by step: yields until its canvas is whole; returns { tela, D, sig }, or null where that people has no map
-  function* pinte(fid, asp, w) {
-    const sig = Mp.sig(fid); const D = yield* leia(fid, asp); if (!D) return null; const R = yield* risque(D); yield; let tela = null, cx = null; if (typeof document !== 'undefined' && document.createElement) { tela = document.createElement('canvas'); tela.width = w; tela.height = Math.round(w * R.alto / 4) * 4; cx = tela.getContext('2d'); } if (!cx) return { tela: null, D, sig, alto: R.alto };
-    const A = Mp.arte(cx, R, w); while (!A.anda()) yield; return { tela, D, sig, alto: R.alto };
+  // (the realm as G.Mapa reads it, its own towns house by house; J, L given: any other sheet, a town's plan)
+  function* pinte(fid, asp, w, J, L) {
+    const sig = Mp.sig(fid); if (!L) { J = Ma.reino(fid, asp); if (!J) return null; L = yield* Ma.lendo(J); } const sigL = Ma.sig(J); yield; const D = Ma.abre(L); D.sigL = sigL; yield; const R = yield* risque(D); yield; let tela = null, cx = null; if (typeof document !== 'undefined' && document.createElement) { tela = document.createElement('canvas'); tela.width = w; tela.height = Math.round(w * R.alto / 4) * 4; cx = tela.getContext('2d'); } if (!cx) return { tela: null, D, sig, alto: R.alto };
+    const A = Mp.arte(cx, R, w); let k = 0; while (!A.anda()) yield (++k % 8 ? undefined : { tela, D, sig, alto: R.alto, parte: A.k / A.n }); return { tela, D, sig, alto: R.alto };
   }
+  // the second sheet, over the first: a town's plan, unrolled from the west in half a second as soon as its ground is painted, the rest of it painted in
+  // slices under the eyes; and rolled up again (a slab of clay, or a board, is laid down and taken away). Its card's memory is given back when it goes
+  Mp.ROLO = 0.5; Mp.MS = 6; // (s of paper; ms of painting a frame while an eye is over it)
+  function segunda(q) {
+    let cur = null, gen = null, quer = null, capa = null; const solta = c => { if (!c) return; q.grp.remove(c.m); c.g.dispose(); if (c.pt) c.pt.larga(); if (c.tela) c.tela.width = c.tela.height = 0; };
+    // (rolled up to a length: what is past it goes round and round a roll that grows)
+    const rola = c => { const s = c.s, P = c.g.attributes.position, O = c.P0; if (c.laje) { c.m.matrix.setPosition(0, 0.006 + 0.32 * (1 - s) * (1 - s), 0); c.m.visible = s > 0.02; return; } const k = s * (q.w + 0.12) - q.w / 2; for (let i = 0; i < P.count; i++) { const x = O[i * 3], y = O[i * 3 + 1]; const l = x - k; if (l <= 0) { P.setXYZ(i, x, y, O[i * 3 + 2]); continue; } const r = 0.017 + l * 0.0045, t = l / r; P.setXYZ(i, k + Math.sin(t) * r, y + r * (1 - Math.cos(t)), O[i * 3 + 2]); } P.needsUpdate = true; c.g.computeVertexNormals(); c.m.visible = s > 0.004; };
+    const nasce = o => { const laje = o.D.base === 'barro' || o.D.base === 'madeira', g = Mp.formaFolha(q.w, q.d, o.D.base, q.seed + 7), { pn, mt } = q.mat(o.tela, o.D); const m = new THREE.Mesh(g, mt); m.name = 'mapa:segunda'; m.matrixAutoUpdate = false; m.frustumCulled = false; m.matrix.setPosition(0, 0.006, 0); if (q.malha) q.malha(m); q.grp.add(m); solta(cur); cur = { m, g, pt: pn, laje, P0: g.attributes.position.array.slice(), s: 0, vai: 1, J: o.D.L.J, D: o.D }; rola(cur); };
+    const veste = (tela, D) => { const { pn, mt } = q.mat(tela, D); cur.m.material = mt; if (cur.pt) cur.pt.larga(); cur.pt = pn; };
+    return { J: () => (cur && cur.vai > 0 ? cur.J : quer), cobre: () => !!(cur && cur.s > 0.5), vem: () => !!gen, pinta: () => !!gen, malha: () => cur && cur.m,
+      mostra(J, L) { capa = null; if (!J) { gen = null; quer = null; if (cur) cur.vai = -1; return; } const mesma = cur && cur.vai > 0 && cur.J.set === J.set; quer = J; gen = pinte(J.fid, J.asp, q.W, J, L); gen.mesma = mesma; gen.viu = mesma ? 2 : 0; },
+      // (another picture over the sheet for a while — the town that grows —: a canvas of the asker's, never kept)
+      cobreCom(c) { if (!cur || !c) { if (capa && cur && cur.pt0) { if (cur.pt) cur.pt.larga(); cur.pt = cur.pt0; cur.m.material = cur.mt0; cur.pt0 = cur.mt0 = null; } capa = null; return; } const { pn, mt } = q.mat(c, cur.D); if (!capa) { cur.pt0 = cur.pt; cur.mt0 = cur.m.material; cur.pt = null; } capa = c; if (cur.pt) cur.pt.larga(); cur.pt = pn; cur.m.material = mt; },
+      quadro(rdt, olhada) {
+        if (gen) { const t0 = performance.now(), ms = olhada ? Mp.MS : 2; let r, meio = null; do { r = gen.next(); if (!r.done && r.value && r.value.tela) meio = r.value; } while (!r.done && performance.now() - t0 < ms);
+          if (r.done) { gen.mesma = 0; const o = r.value; gen = null; if (o) { if (!cur || cur.vai < 0 || cur.J.set !== o.D.set) nasce(o); else veste(o.tela, o.D); cur.D = o.D; cur.J = o.D.L.J; if (o.tela) o.tela.width = o.tela.height = 0; } }
+          else if (meio && gen.viu < 2 && meio.parte > [0.16, 0.6][gen.viu]) { if (!gen.viu) nasce(meio); else veste(meio.tela, meio.D); gen.viu++; } }
+        if (cur && (cur.vai > 0 ? cur.s < 1 : true)) { cur.s = clamp(cur.s + cur.vai * Math.min(rdt, 0.05) / Mp.ROLO, 0, 1); rola(cur); if (cur.vai < 0 && cur.s <= 0) { solta(cur); cur = null; } } },
+      larga() { gen = null; if (cur && cur.pt0) cur.pt0.larga(); solta(cur); cur = null; } };
+  }
+  // the doors of it, by the building whose table it is: a sheet (J, L: a window and what G.Mapa read of it) unrolled over the realm's — or, nothing, rolled
+  // away —; if it is being painted; a canvas over it for a while; and what the realm's sheet itself was painted from ({ J, L }), for the names over it
+  const viva1 = b => { const q = b && VIVAS.get(b.id); return q && q.est.outra ? q.est : null; };
+  Mp.mostra = (b, J, L) => { const e = viva1(b); if (!e) return false; e.outra.mostra(J, L); return true; }; Mp.pintando = b => { const e = viva1(b); return !!(e && e.outra.pinta()); }; Mp.cobre = (b, c) => { const e = viva1(b); if (e) e.outra.cobreCom(c); }; Mp.leitura = b => { const e = viva1(b); return e && e.D && e.D.L ? { J: e.D.L.J, L: e.D.L } : null; }; Mp.segunda = b => { const e = viva1(b); return e ? e.outra : null; };
+  Mp.olhada = 0; // (the building over whose table an eye is now: its sheets are painted quicker, and looked at for what changed)
   // (how big the sheet is on a table: the top's width less a margin, twice as long as it is wide; the lamps of the council stand at its ends)
   Mp.mede = (it, mg) => { const d = Math.min(it.d - 2 * (mg === undefined ? 0.13 : mg), 1.05); return { w: Math.min(it.w - 0.5, d * 2.05), d }; };
   // the kit's door: the sheet of the realm on the table it — y: the table's top (its model's, or its own height); ry; margem: how much of the
@@ -116,13 +142,16 @@
       q = q || {}; THREE = THREE || window.THREE; const N = G.Nobre3D, b = q.b || S.b; if (!it || !THREE || !b || !Mp.pode(b)) return false; const fid = G.Fac.ofSet(b.set) ? G.Fac.ofSet(b.set).id : 0; if (!fid) return false; ob.temMapa = true; const M = N.modelo(ob.povo, q.modelo || 'mesa-conselho'); const topo = it.y + (q.y !== undefined ? q.y : M ? M.box[4] + 0.012 : it.h + 0.012); const mg = q.margem === undefined ? 0.13 : q.margem;
       const { w, d } = Mp.mede(it, mg); if (w < d) return false; const asp = w / d; const nv = N.nivel ? N.nivel() : 1, W = Mp.LARGO[clamp(nv || 1, 1, 3)]; const seed = b.id; const grp = new THREE.Group(); grp.name = 'mapa'; grp.matrixAutoUpdate = false; grp.matrix.makeRotationY((it.ry || 0) + (q.ry === undefined ? Mp.vira(S, it) : q.ry)); grp.matrix.setPosition(it.x, topo, it.z);
       const gen = pinte(fid, asp, W); const est = { fid, D: null, sig: '', pt: null, folha: null, pecas: null, gen: null, t: 0, r: 0, w, d };
-      const veste = o => { est.D = o.D; est.sig = o.sig; const pn = o.tela && N.pintado ? N.pintado({ a: o.tela, ouro: Mp.OURO, relevo: o.D.povo === 'classico' ? 2.6 : 0.5, liso: o.D.base === 'barro' ? 0.82 : 0.72 }) : null; const mt = pn ? pn.mat({ corte: 'trama', dupla: true, vcor: true, precioso: S.precioso }) : new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); if (est.folha) est.folha.material = mt; if (est.pt) est.pt.larga(); est.pt = pn; return mt; };
+      const pintado = (tela, D) => { const pn = tela && N.pintado ? N.pintado({ a: tela, ouro: Mp.OURO, relevo: D.povo === 'classico' ? 2.6 : 0.5, liso: D.base === 'barro' ? 0.82 : 0.72 }) : null; return { pn, mt: pn ? pn.mat({ corte: 'trama', dupla: true, vcor: true, precioso: S.precioso }) : new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }) }; };
+      const veste = o => { est.D = o.D; est.sig = o.sig; est.sigL = o.D.sigL; const { pn, mt } = pintado(o.tela, o.D); if (o.tela) o.tela.width = o.tela.height = 0; // (its points are on the card now)
+        if (est.folha) est.folha.material = mt; if (est.pt) est.pt.larga(); est.pt = pn; return mt; };
       const passo1 = () => { const r = gen.next(); if (!r.done) { ob.fila.unshift(passo1); return; } if (!r.value) return; const mt = veste(r.value); const d2 = w * r.value.alto; const g = Mp.formaFolha(w, Math.min(d, d2), r.value.D.base, seed); ob.geos.push(g); const m = est.folha = new THREE.Mesh(g, mt); m.name = 'mapa:folha'; m.matrixAutoUpdate = false; if (N.malha) N.malha(m); grp.add(m); ob.custo.chamadas++; ob.custo.tri += g.index.count / 3;
         const nt = Mp.neutro(S.precioso); const gp = pesos(w, d, ob.povo, r.value.D.base, seed); if (gp) { ob.geos.push(gp); const p = new THREE.Mesh(gp, nt || new THREE.MeshBasicMaterial({ vertexColors: true })); p.name = 'mapa:pesos'; p.matrixAutoUpdate = false; if (N.malha) N.malha(p); grp.add(p); ob.custo.chamadas++; ob.custo.tri += gp.index.count / 3; }
-        est.pecas = pecas(ob, nt); grp.add(est.pecas.grp); move(); ob.mapa = est; ob.grupo().add(grp); VIVAS.set(b.id, viva = { grp, est, d: Math.min(d, d2) }); }; let viva = null; tools.faz(passo1);
+        est.pecas = pecas(ob, nt); grp.add(est.pecas.grp); move(); ob.mapa = est; est.outra = segunda({ grp, w, d: Math.min(d, d2), seed, W, est, mat: pintado, malha: N.malha }); ob.grupo().add(grp); VIVAS.set(b.id, viva = { grp, est, d: Math.min(d, d2) }); }; let viva = null; tools.faz(passo1);
       const move = () => { const D = est.D; if (!D || !est.pecas) return; est.pecas.poe(Mp.marcos(D).map(q => Object.assign({}, q, { x: ((q.x - D.x0) / D.w - 0.5) * w, z: ((q.y - D.y0) / D.h - 0.5) * d }))); };
-      ob.vivos.push({ quadro(rdt, perto) { if (!est.folha || !perto) return; est.t += rdt; est.r += rdt; if (est.t > Mp.OLHA) { est.t = 0; move(); } if (est.gen) { const t0 = performance.now(); let r; do r = est.gen.next(); while (!r.done && performance.now() - t0 < 2); if (r.done) { est.gen = null; if (r.value) veste(r.value); } } else if (est.r > Mp.RELE) { est.r = 0; if (Mp.sig(fid) !== est.sig) est.gen = pinte(fid, asp, W); } },
-        larga() { if (viva && VIVAS.get(b.id) === viva) VIVAS.delete(b.id); if (est.pt) est.pt.larga(); if (est.pecas) est.pecas.larga(); est.gen = null; } });
+      ob.vivos.push({ quadro(rdt, perto) { if (!est.folha || !perto) return; est.t += rdt; est.r += rdt; if (est.t > Mp.OLHA) { est.t = 0; move(); } const olhada = Mp.olhada === b.id; if (est.outra) est.outra.quadro(rdt, olhada); if (est.pecas) est.pecas.grp.visible = !(est.outra && est.outra.cobre()); if (olhada && est.outra && est.outra.vem()) return;
+          if (est.gen) { const t0 = performance.now(); let r; do r = est.gen.next(); while (!r.done && performance.now() - t0 < 2); if (r.done) { est.gen = null; if (r.value) veste(r.value); } } else if (est.r > Mp.RELE) { est.r = 0; if (Mp.sig(fid) !== est.sig || (olhada && Ma.sig(est.D.L.J) !== est.sigL)) est.gen = pinte(fid, asp, W); } },
+        larga() { if (viva && VIVAS.get(b.id) === viva) VIVAS.delete(b.id); if (est.pt) est.pt.larga(); if (est.pecas) est.pecas.larga(); if (est.outra) est.outra.larga(); est.gen = null; } });
       return true; };
   }
   // (who has a map: the table of who governs, with what the people knows — it is a drawing: no art of the letters is asked —, on the stuff it has)

@@ -33,7 +33,9 @@
   M3.panel = () => !!(panel || menuOpen || filmando());
   // (the film of the tour, js/passeio.js: M3.olho(rdt, cam, corpo) places the eye instead of Cam3D while it runs — corpo() the body's own eye,
   // for the way back to it —; the body stays still, any key ends it)
-  M3.olho = null; const filmando = () => !!(G.Passeio && G.Passeio.filmando());
+  M3.olho = null; const filmando = () => { const f = G.Passeio && G.Passeio.filmando(); return !!f && !f.mapa; }; // (the eye over the council's table is no film: its keys are the map's — M3.toma)
+  // (a sheet the hands are on — the map, js/mapa-ui.js —: M3.toma(action, event) hears every action first while it is open; true, it was its own)
+  M3.toma = null;
   // (a panel shut — none open after it, nor the menu —: the mouse is taken back where it was held, without another click where the
   // browser lets it, and the keys still held go on walking: D-355)
   M3.setPanel = p => { const was = panel; panel = p || null; if (was && !panel && !menuOpen && M3.state === 'INC') G.Input3D.regain(); };
@@ -361,6 +363,7 @@
   G.Input3D.onAction = function (a, e) {
     if (M3.state !== 'INC') return;
     if (filmando()) { G.Passeio.filme(false); return; }
+    if (M3.toma && M3.toma(a, e)) return;
     if (a === 'menu') { if (panel) { G.IncUI.closeAll(); panel = null; } else M3.menu(!menuOpen); return; }
     if (menuOpen) return;
     // (20e, D-397: the controller's cross ← → switches between the targets in reach while there are several — before the quick

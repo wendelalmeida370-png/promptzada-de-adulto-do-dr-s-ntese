@@ -200,14 +200,15 @@
     asp = asp || (typeof innerWidth === 'number' && innerHeight > 0 ? innerWidth / innerHeight : 16 / 9); const P = (x, y, z) => [M.c[0] + M.ex[0] * x + M.ez[0] * z, M.c[1] + y, M.c[2] + M.ex[2] * x + M.ez[2] * z];
     const w = M.w / 2, d = M.d / 2, cx = G.clamp(M.cap[0], -w * 0.8, w * 0.8), cz = G.clamp(M.cap[1], -d * 0.75, d * 0.6), s = (de ? (de.e[0] - M.c[0]) * M.ex[0] + (de.e[2] - M.c[2]) * M.ex[2] < 0 : cx > 0) ? -1 : 1; const L = f => lente(f, { aspect: asp });
     // (as high as the whole asks, never into what is over the table)
+    // (de.direto: no long way over the sheet — up, over the body's head, and there)
     const f = L(42), v = Math.tan(f * Math.PI / 360), C3 = G.Cam3D; let h = Math.min(1.95, 1.1 * Math.max(d / v, w / (v * asp))); const alto = (x, y) => P(x, y, d * 0.1 + y * 0.24); while (h > 0.8 && C3.solidAll && C3.solidAll(...alto(0, h + 0.2))) h -= 0.1;
     const vis = h * v * asp, fx = vis >= w ? 0 : G.clamp(cx, vis - w, w - vis);
     const E = [P(s * w * 0.8, 0.85, d * 1.05), P(s * w * 0.5, 0.42, d * 0.75), P(cx, 0.34, cz + 0.38), alto(fx, h)], A = [P(s * w * 0.3, 0, 0), P(s * w * 0.05, 0, -d * 0.1), P(cx, 0, cz), P(fx, 0, -d * 0.02)], F = [[L(52)], [L(46)], [L(42)], [f]];
-    if (!de) return { s: 11, E, A, F };
+    if (!de) return { s: 11, E, A, F }; if (de.direto) for (const Q of [E, A, F]) Q.splice(0, 3);
     // (from behind the shoulders: over the body's own head, where it stands in the way; and from the north of the table, round its side)
     const vai = (e, a, f) => { E.unshift(e); A.unshift(a); F.unshift([f]); }, meio = L(56), e = de.e, z = (e[0] - M.c[0]) * M.ez[0] + (e[2] - M.c[2]) * M.ez[2]; if (z < 0) vai(P(s * (w + 0.3), 1.2, 0), P(0, 0, 0), meio);
     const b = de.corpo; if (b && (b[0] - e[0]) * (M.c[0] - e[0]) + (b[2] - e[2]) * (M.c[2] - e[2]) > 0 && Math.hypot(b[0] - e[0], b[2] - e[2]) < Math.hypot(M.c[0] - e[0], M.c[2] - e[2])) { let y = b[1] + 2.3; while (y > b[1] + 1.95 && C3.solidAll && C3.solidAll(b[0], y + 0.2, b[2])) y -= 0.05; vai([b[0], y, b[2]], P(0, 0, 0), meio); }
-    const D = Math.max(4, Math.hypot(M.c[0] - e[0], M.c[2] - e[2])); vai(e, e.map((x, i) => x + de.o[i] * D), de.f); return { s: 1.5 + 2.4 * (E.length - 1), E, A, F }; // (looking as far as the table is: at what is nearer, the eye went past it and swung round)
+    const D = Math.max(4, Math.hypot(M.c[0] - e[0], M.c[2] - e[2])); vai(e, e.map((x, i) => x + de.o[i] * D), de.f); return { s: de.direto ? 0.8 + 0.75 * (E.length - 1) : 1.5 + 2.4 * (E.length - 1), E, A, F }; // (looking as far as the table is: at what is nearer, the eye went past it and swung round)
   };
   // the first sight of a place, one shot: before the front, a crane from over its side down to behind the shoulders; in the throne's hall, the
   // throne close, and then all the hall opening round it as the eye goes back to the way in; in another room, the film's own shot of it
@@ -233,16 +234,19 @@
     const c = b.id + '|' + id; if (filme || vistos.has(c) || !G.Modes.inc()) return false; vistos.add(c); const q = Pa.revelacao(b, id); if (!q) return false;
     filme = { um: 1, b: b.id, planos: [q], i: 0, t: 0, volta: -1, de: null }; tela(true); legenda((Pa.lugares(b).find(l => l.id === id) || {}).nome || ''); G.Modes.olho = olho; return true;
   }
-  const solta = () => { filme = null; tela(false); if (G.Modes.olho === olho) G.Modes.olho = null; };
-  // the map of the council one is in: the eye goes from behind the shoulders to it, and stays over it until a key or a touch (olho's «fica»)
+  const solta = () => { const m = filme && filme.mapa; filme = null; if (!m) tela(false); else if (G.MapaUI) G.MapaUI.larga(); if (G.Modes.olho === olho) G.Modes.olho = null; };
+  // the map of the council one is in: the eye goes from behind the shoulders to it, and stays over it — there it is the map's own (js/mapa-ui.js: drag, come
+  // near, touch), until it is shut —; the tour's button takes the long way over the sheet, the hand at the table (Pa.sobe, asked by G.MapaUI.abre) the short one
   Pa.temMapa = b => Pa.onde === 'conselho' && !!folha(b);
   Pa.mapa = function () {
-    const v = G.Possess.body(), b = v && G.S.buildings.get(v.inside); if (!Pa.on || filme || !G.Modes.inc() || !b || b.id !== Pa.b || !Pa.temMapa(b)) return false;
-    filme = { um: 1, b: b.id, planos: [{ s: 13, mapa: b.id, fica: 1 }], i: 0, t: 0, volta: -1, de: null }; tela(true); legenda('O mapa do reino', 'voltar'); G.Modes.olho = olho; return true;
+    const v = G.Possess.body(), b = v && G.S.buildings.get(v.inside); if (!Pa.on || filme || !G.Modes.inc() || !b || b.id !== Pa.b || !Pa.temMapa(b)) return false; return G.MapaUI.abre({ b, longo: 1 });
   };
+  Pa.sobe = function (b, direto) { if (filme && filme.um) { if (!filme.mapa) tela(false); filme = null; } if (filme || !G.Modes.inc() || !folha(b)) return false; filme = { um: 1, mapa: 1, b: b.id, planos: [{ s: 13, mapa: b.id, fica: 1, direto }], i: 0, t: 0, volta: -1, de: null }; G.Modes.olho = olho; return true; };
+  // (a touch on the way there: straight to the end of it, in little more than half a second)
+  Pa.apressa = function () { const fi = filme, q = fi && fi.planos && fi.planos[fi.i]; if (!q || !q.mapa || !q.E || fi.t >= q.s || fi.pula) return; const c = G.Realm.camera && G.Realm.camera(); if (!c) { fi.t = q.s; return; } fi.pula = { p: c.position.clone(), q: c.quaternion.clone(), f: c.fov, t: 0 }; };
   const VOLTA = 1.15; // (s: the way back behind the shoulders)
   Pa.filme = function (on) {
-    if (on === false) { if (!filme) return; if (filme.um) { if (filme.volta < 0) filme.volta = 0; return; } filme = null; tela(false); if (G.Modes.olho === olho) G.Modes.olho = null; if (Pa.on) Pa.vai(Pa.k, Pa.onde); return; }
+    if (on === false) { if (!filme) return; if (filme.um) { if (filme.volta < 0) filme.volta = 0; if (filme.mapa && G.MapaUI) G.MapaUI.larga(); return; } filme = null; tela(false); if (G.Modes.olho === olho) G.Modes.olho = null; if (Pa.on) Pa.vai(Pa.k, Pa.onde); return; }
     const L = Pa.sedes(); if (!L.length) return; if (filme && filme.um) solta(); filme = { k: Pa.on ? Pa.k : 0, n: 0, i: 0, t: 0, planos: null }; cena();
   };
   Pa.filmando = () => filme;
@@ -263,10 +267,11 @@
     if (!fi.planos.length) { G.Modes.olho = null; fi.n++; cena(); return false; }
     let q = fi.planos[fi.i]; fi.t += rdt;
     if (fi.um) {
-      if (q.mapa && !q.E) { corpo(); const M = folha(G.S.buildings.get(q.mapa)); if (!M) { solta(); return true; } const o = cam.getWorldDirection(cam.position.clone()), p = cam.position, c = G.Avatar.pos(); Object.assign(q, Pa.sobreOMapa(M, cam.aspect, { e: [p.x, p.y, p.z], o: [o.x, o.y, o.z], f: cam.fov, corpo: c && [c.X, c.Y, c.Z] })); fi.t = 0; const b = G.S.buildings.get(q.mapa), m = salaDe(G.Space.planNow(b), 'conselho'), T = TL(); q.r = [b.x * T + m.r[0], b.y * T + m.r[1], b.x * T + m.r[2], b.y * T + m.r[3]]; }
-      if (fi.volta < 0 && (fi.t < q.s || q.fica)) { poe(cam, q, fi.t); if (q.mapa && G.Ceu3D && G.Ceu3D.sobreAFolha) G.Ceu3D.sobreAFolha(); const r = q.r, p = cam.position; if (r && (p.x < r[0] + 0.12 || p.z < r[1] + 0.12 || p.x > r[2] - 0.12 || p.z > r[3] - 0.12)) { corpo(); poe(cam, q, fi.t); } return true; } // (the body's eye may stand in the wall behind it, cut open: the cut stays until this one is out of it)
+      if (q.mapa && !q.E) { corpo(); const M = folha(G.S.buildings.get(q.mapa)); if (!M) { solta(); return true; } const o = cam.getWorldDirection(cam.position.clone()), p = cam.position, c = G.Avatar.pos(); Object.assign(q, Pa.sobreOMapa(M, cam.aspect, { e: [p.x, p.y, p.z], o: [o.x, o.y, o.z], f: cam.fov, corpo: c && [c.X, c.Y, c.Z], direto: q.direto })); fi.t = 0; const b = G.S.buildings.get(q.mapa), m = salaDe(G.Space.planNow(b), 'conselho'), T = TL(); q.r = [b.x * T + m.r[0], b.y * T + m.r[1], b.x * T + m.r[2], b.y * T + m.r[3]]; }
+      const vai = () => { if (fi.pula) { const u = fi.pula, k = suave(Math.min(1, u.t / 0.65)); poe(cam, q, q.s); const p1 = cam.position.clone(), q1 = cam.quaternion.clone(), f1 = cam.fov; cam.position.copy(u.p).lerp(p1, k); cam.quaternion.copy(u.q).slerp(q1, k); cam.fov = G.lerp(u.f, f1, k); cam.updateProjectionMatrix(); return; } if (!(q.mapa && fi.t >= q.s && G.MapaUI && G.MapaUI.olho(cam, q))) poe(cam, q, fi.t); }; if (fi.pula && fi.volta < 0) { fi.pula.t += rdt; if (fi.pula.t >= 0.65) { fi.pula = null; fi.t = q.s; } }
+      if (fi.volta < 0 && (fi.t < q.s || q.fica)) { vai(); if (q.mapa && G.Ceu3D && G.Ceu3D.sobreAFolha) G.Ceu3D.sobreAFolha(); const r = q.r, p = cam.position; if (r && (p.x < r[0] + 0.12 || p.z < r[1] + 0.12 || p.x > r[2] - 0.12 || p.z > r[3] - 0.12)) { corpo(); vai(); } return true; } // (the body's eye may stand in the wall behind it, cut open: the cut stays until this one is out of it)
       // back behind the shoulders: from where the eye was left to the body's own, the lens with it
-      if (!fi.de) { if (fi.volta < 0) { fi.volta = 0; poe(cam, q, q.s); } fi.de = { p: cam.position.clone(), q: cam.quaternion.clone(), f: cam.fov }; tela(false); }
+      if (!fi.de) { if (fi.volta < 0) { fi.volta = 0; poe(cam, q, q.s); } fi.de = { p: cam.position.clone(), q: cam.quaternion.clone(), f: cam.fov }; if (!fi.mapa) tela(false); }
       fi.volta += rdt; corpo(); const k = suave(Math.min(1, fi.volta / VOLTA)); const p1 = cam.position.clone(), q1 = cam.quaternion.clone();
       cam.position.copy(fi.de.p).lerp(p1, k); cam.quaternion.copy(fi.de.q).slerp(q1, k); cam.fov = G.lerp(fi.de.f, cam.fov, k); cam.updateProjectionMatrix(); if (k >= 1) solta(); return true;
     }
@@ -329,6 +334,7 @@
     // (the dark that lasts says why)
     if (card && tCard === 0 && !card.classList.contains('hidden')) { tArte += rdt; const em = card.querySelector('em'), b = G.S.buildings.get(Pa.b); if (em && b && tArte > 1.4) { const t = arte(b) === 'vindo' ? 'trazendo a arte deste povo…' : em.dataset.v ? '' : em.textContent; if (em.textContent !== t) { em.textContent = t; em.dataset.v = 1; } } }
     if (chegou && G.Modes.inc()) { const f = chegou; chegou = null; f(); }
+    if (filme && filme.mapa && !G.Modes.inc()) { solta(); G.Modes.olho = null; } // (death, a load, the god's view: the eye over the table goes with the body)
     if (!Pa.on && !sigBar) return; if (Pa.on && !G.Modes.inc() && !G.Modes.is('TO_INC')) { Pa.on = false; if (filme) { filme = null; G.Modes.olho = null; tela(false); } }
     dT -= rdt; if (dT > 0) return; dT = 0.2; desenha();
   });
@@ -337,4 +343,5 @@
     In.on('passeioAnt', () => { if (Pa.on) Pa.vai(Pa.k - 1, 'fora'); return Pa.on; }); In.on('passeioProx', () => { if (Pa.on) Pa.vai(Pa.k + 1, 'fora'); else Pa.comeca(); return true; });
     In.on('passeioLugar', () => { if (Pa.on) passo(1); return Pa.on; }); In.on('passeioHora', () => { if (Pa.on) Pa.hora(); return Pa.on; }); In.on('passeioMapa', () => Pa.on && Pa.mapa());
   }
+  if (G.MapaUI && G.MapaUI.liga && G.Interact && G.IncUI) G.MapaUI.liga(); // (the map's screen joins the keys and the hands: all of the body's files are here now)
 })(window.G);
