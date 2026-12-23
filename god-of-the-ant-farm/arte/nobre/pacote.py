@@ -218,7 +218,6 @@ def confere(povo, pasta=None):
         if d['pesos'][g] > teto: say('o pacote%s pesa %.1f MB, o teto é %.1f' % (' «%s»' % g if g else '', d['pesos'][g] / 1048576, teto / 1048576))
     for f in d['fora']: say('%s: diz um grupo que não é o do nome dele' % f)
     for n in d['dois']: say('%s: em dois arquivos do pacote — o que chega por último toma o lugar do outro (dê outro nome a um deles)' % n)  # (L-2577)
-    if d['peso'] > TOTAL: say('o pacote pesa %.1f MB, o teto é %.1f' % (d['peso'] / 1048576, TOTAL / 1048576))
     for n, t in d['tex'].items():
         for k in 'ano':
             im = figura(t[k])
