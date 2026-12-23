@@ -49,6 +49,13 @@
     const a = He * 0.86, lod = longe || !fr ? 1 : 0, d = s - 0.16; if (longe && !fr) return; K.modelo('acroterio', { p: P(0, y(0) + c - 0.02, d), ry, k: a * 1.12, corte: 'trama', lod }); for (const g of [-1, 1]) K.modelo('acroterio', { p: P(g * (w + e - 0.36 * a), y(w + e - 0.36 * a) + c * 0.9, d), ry, k: a * 0.80, corte: 'trama', lod: 1 });
   }
 
+  // a low wall round a yard: panels of waves and rosettes between piers, a coping of eggs
+  function muro(F, K, q) {
+    const longe = F.longe; const x = q.x1 - q.x0 > q.z1 - q.z0, a0 = x ? q.x0 : q.z0, a1 = x ? q.x1 : q.z1, m = x ? (q.z0 + q.z1) / 2 : (q.x0 + q.x1) / 2, e = (x ? q.z1 - q.z0 : q.x1 - q.x0) / 2, at = (l0, y0, l1, y1, h, o) => K.bloco(x ? [l0, y0, m - h, l1, y1, m + h] : [m - h, y0, l0, m + h, y1, l1], o);
+      at(a0, q.y0, a1, q.y1 - 0.14, e - 0.05, { trim: 'arquitrave', faces: x ? 'zZ' : 'xX' }); at(a0, q.y1 - 0.14, a1, q.y1, e, { trim: 'moldura', topo: 'liso', base: 'liso', faces: longe ? 'xXzZY' : 'xXzZYy' });
+      const n = Math.max(1, Math.round((a1 - a0) / 2.6)); if (longe) return; for (let i = 0; i <= n; i++) { if ((i === 0 || i === n) && !x && F.parapeitos.length > 3) continue; const l = Math.min(a1 - 0.19, Math.max(a0 + 0.19, a0 + (a1 - a0) * i / n)); at(l - 0.19, q.y0, l + 0.19, q.y1 + 0.03, e + 0.04, { tile: 'liso', faces: 'xXzZ' }); at(l - 0.24, q.y1 + 0.03, l + 0.24, q.y1 + 0.13, e + 0.09, { trim: 'ovos', topo: 'liso', base: 'liso' }); }
+  }
+
   function templo(F, K) {
     const longe = F.longe, lod = longe ? 1 : 0, Hp = F.cela.y, frente = Math.max(...F.colunas.map(c => c.z)), perto = (x, z) => (longe || z < frente - 0.6 || Math.abs(x) > 5 ? 1 : 0);
     K.toma(F.roupa); K.toma(F.degraus); K.toma(F.portais); K.toma(F.telhados); K.toma(F.entablamentos); K.toma(F.parapeitos); K.toma(F.colunas); if (F.disco) K.toma(F.disco);
@@ -102,10 +109,8 @@
     for (const p of F.portais) { const v = V.vaos.find(q => q.tipo === 'porta'), u = p.w / 2, wB = p.w * 0.16; if (v) { K.moldura('cela-frente', v, { trim: 'batente', w: wB, sai: 0.15, corte: 'trama' }); const y = v.y1 + wB; K.linha('denticulo', { lados: ['cela-frente'], de: v.u0 - wB, ate: v.u1 + wB, y, h: 0.15, sai: 0.14, corte: 'trama' }); K.linha('cornija', { lados: ['cela-frente'], de: v.u0 - wB - 0.12, ate: v.u1 + wB + 0.12, y: y + 0.15, h: 0.36, perfil: longe ? undefined : 'cornija', sai: 0.30, corte: 'trama' }); }
       K.fecha([p.x, p.y, p.z], 0, p.w, p.h, { lod }); for (const g of [-1, 1]) { K.modelo('console', { p: [p.x + g * (u + wB + 0.10), p.y + p.h - 0.02, p.z + 0.13], ry: 0, k: 1.05, corte: 'trama', lod }); } }
 
-    // ---- the precinct's wall: panels of waves and rosettes between piers, a coping of eggs
-    for (const q of F.parapeitos) { const x = q.x1 - q.x0 > q.z1 - q.z0, a0 = x ? q.x0 : q.z0, a1 = x ? q.x1 : q.z1, m = x ? (q.z0 + q.z1) / 2 : (q.x0 + q.x1) / 2, e = (x ? q.z1 - q.z0 : q.x1 - q.x0) / 2, at = (l0, y0, l1, y1, h, o) => K.bloco(x ? [l0, y0, m - h, l1, y1, m + h] : [m - h, y0, l0, m + h, y1, l1], o);
-      at(a0, q.y0, a1, q.y1 - 0.14, e - 0.05, { trim: 'arquitrave', faces: x ? 'zZ' : 'xX' }); at(a0, q.y1 - 0.14, a1, q.y1, e, { trim: 'moldura', topo: 'liso', base: 'liso', faces: longe ? 'xXzZY' : 'xXzZYy' });
-      const n = Math.max(1, Math.round((a1 - a0) / 2.6)); if (longe) continue; for (let i = 0; i <= n; i++) { if ((i === 0 || i === n) && !x && F.parapeitos.length > 3) continue; const l = Math.min(a1 - 0.19, Math.max(a0 + 0.19, a0 + (a1 - a0) * i / n)); at(l - 0.19, q.y0, l + 0.19, q.y1 + 0.03, e + 0.04, { tile: 'liso', faces: 'xXzZ' }); at(l - 0.24, q.y1 + 0.03, l + 0.24, q.y1 + 0.13, e + 0.09, { trim: 'ovos', topo: 'liso', base: 'liso' }); } }
+    // ---- the precinct's wall
+    for (const q of F.parapeitos) muro(F, K, q);
 
     // ---- what stands in the precinct: the altars, the statues' pedestals (the statues and the cypresses are the form's)
     for (const it of F.itens) {
@@ -116,4 +121,5 @@
           K.modelo('coluna-fuste', { p: [it.x, y0 + hb, it.z], k: [k, y1 - hc - y0 - hb, k], corte: 'trama', lod }); if (!longe) K.modelo('coluna-capitel', { p: [it.x, y1 - hc, it.z], k, corte: 'trama', lod: 1 }); else K.torno(vezes([[0.29, 0], [0.45, 0.60], [0.42, 0.75]], k), { p: [it.x, y1 - hc, it.z], tile: 'liso', n: 10 }); K.bloco([it.x - 0.27, y1, it.z - 0.47, it.x + 0.27, y1 + 0.08, it.z + 0.47], { trim: 'moldura', topo: 'liso', base: 'liso', faces: 'xXzZyY' }); K.modelo('estatua', { p: [it.x, y1 + 0.08, it.z], ry: 0, k: kl, corte: 'trama', lod: perto(it.x, it.z) }); } } }
   }
   Sa.estilo('grego', { templo });
+  Sa.oficina = Sa.oficina || {}; Sa.oficina.grego = Object.assign(Sa.oficina.grego || {}, { muro }); // (for the people's other buildings)
 })(window.G);
