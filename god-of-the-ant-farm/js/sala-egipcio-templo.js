@@ -19,6 +19,8 @@
 (function (G) {
   const Sa = G.Sala3D; if (!Sa) return;
   const AZUL = '#1f3a7a', VERM = '#a4452c', OCRE = '#d9a441', CEDRO = '#8a5230', BRONZE = '#7d5a34', OURO = '#c9983f', PEDRA = '#e2d8c0', TERRA = '#cdbb96', GRANITO = '#a67262', LIN = '#efe6d0', ESCURO = '#17131a';
+  // (metal and gilding only as this people has them: js/sala-egipcio-fora.js)
+  const bronze = F => (F.tem('bronze') ? BRONZE : '#5b3a22'), ouro = F => (F.precioso === 'ouro' ? OURO : F.precioso === 'bronze' ? '#9c7440' : OCRE);
   const ponto = (V, u, y, d) => [V.o[0] + V.u[0] * u + V.n[0] * d, V.y + y, V.o[1] + V.u[1] * u + V.n[1] * d], liso = (cor, o) => Object.assign({ tile: 'liso-fora', cor }, o);
   const gola = (s, h, n) => { const P = [[0, 0]]; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI / 2; P.push([0.02 + (s - 0.02) * (1 - Math.cos(a)), h * 0.78 * Math.sin(a)]); } P.push([s, h * 0.78], [s + 0.01, h], [0, h]); return P; };
   const toro = (r, n) => { const P = []; for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + i / n * Math.PI; P.push([r * Math.cos(a) * 1.05, r + r * Math.sin(a)]); } return P; };
@@ -43,9 +45,9 @@
 
   // a flag mast of cedar: its foot in bronze, its rings, its gilt point, two long ribbons, the red and the white
   function mastro(F, K, x, z, alto, cai, k, vento) {
-    const longe = F.longe, em = y => [x, y, z - cai * y], n = longe ? 6 : 12; K.torno([[0.25, 0], [0.25, 0.10], [0.20, 0.15], [0.17, 0.80], [0.19, 0.83], [0.19, 0.90], [0.14, 0.93]].map(p => [p[0] * k, p[1]]), { p: [x, 0.01, z], tile: 'liso-fora', cor: BRONZE, n: longe ? 8 : 18 });
-    K.varre(roda(0.125 * k, n), [em(0.8), em(alto * 0.6)], liso(CEDRO)); K.varre(roda(0.095 * k, n), [em(alto * 0.6), em(alto)], liso(CEDRO)); if (!longe) for (const t of [0.22, 0.40, 0.6, 0.78, 0.95]) { const r = (t < 0.6 ? 0.125 : 0.10) * k; K.torno([[r, 0], [r + 0.03, 0.02], [r + 0.03, 0.14], [r, 0.16]], { p: em(alto * t), tile: 'liso-fora', cor: t > 0.9 ? OURO : BRONZE, n: 12 }); }
-    const p = em(alto); K.torno([[0.10, 0], [0.16, 0.05], [0.15, 0.14], [0.05, 0.46], [0.005, 0.74]].map(q => [q[0] * k, q[1]]), { p, tile: 'liso-fora', cor: OURO, n: longe ? 6 : 14 });
+    const longe = F.longe, em = y => [x, y, z - cai * y], n = longe ? 6 : 12; K.torno([[0.25, 0], [0.25, 0.10], [0.20, 0.15], [0.17, 0.80], [0.19, 0.83], [0.19, 0.90], [0.14, 0.93]].map(p => [p[0] * k, p[1]]), { p: [x, 0.01, z], tile: 'liso-fora', cor: bronze(F), n: longe ? 8 : 18 });
+    K.varre(roda(0.125 * k, n), [em(0.8), em(alto * 0.6)], liso(CEDRO)); K.varre(roda(0.095 * k, n), [em(alto * 0.6), em(alto)], liso(CEDRO)); if (!longe) for (const t of [0.22, 0.40, 0.6, 0.78, 0.95]) { const r = (t < 0.6 ? 0.125 : 0.10) * k; K.torno([[r, 0], [r + 0.03, 0.02], [r + 0.03, 0.14], [r, 0.16]], { p: em(alto * t), tile: 'liso-fora', cor: t > 0.9 ? ouro(F) : bronze(F), n: 12 }); }
+    const p = em(alto); K.torno([[0.10, 0], [0.16, 0.05], [0.15, 0.14], [0.05, 0.46], [0.005, 0.74]].map(q => [q[0] * k, q[1]]), { p, tile: 'liso-fora', cor: ouro(F), n: longe ? 6 : 14 });
     // (two long ribbons on the wind: each falls by its weight, its waves grow to the free end)
     [[VERM, 0.36], [LIN, 0.30]].forEach(([cor, h], q) => { const L = alto * h, w = 0.52 * k, a = vento + q * 0.55, c = Math.cos(a), s = Math.sin(a), fz = vento * 9 + q * 2.1; const f = (t, b) => { const l = L * t * (0.92 - 0.22 * t), o = Math.sin(t * 9 + fz) * 0.34 * k * Math.pow(t, 0.7), y = L * t * (0.10 + 0.30 * t) + Math.sin(t * 11 + fz) * 0.26 * k * Math.sqrt(t), g = (b - 0.5) * w * (1 - 0.15 * t); return [p[0] + c * l - s * o, p[1] - 0.14 - (q + 0.5) * w * 1.15 - y + g, p[2] + 0.03 + s * l + c * o + g * 0.35 * Math.sin(t * 5 + fz)]; };
       K.superficie({ tile: 'liso-fora', cor, corte: 'trama', nu: longe ? 6 : 24, nv: longe ? 1 : 2, f, dupla: true, sh: t => 0.88 + 0.12 * Math.sin(t * 7.5 + fz + 0.8) }); });
@@ -100,7 +102,7 @@
       const y = yM + hm + 0.86 * kr, q = 0.34 * kr; for (const g of [-1, 1]) { K.superficie(liso(TERRA, { corte: 'trama', nu: 1, nv: 1, f: (u, v) => [(g > 0 ? x - 0.3 : -x) - q + (0.3 + 2 * q) * u, y, z + q - (z + q - zf) * v] })); K.superficie(liso(TERRA, { corte: 'trama', nu: 1, nv: 1, f: (u, v) => [g > 0 ? a + (x - a) * u : -x + (x - a) * u, y - 0.004, z + q - (0.3 + 2 * q) * v] })); } }
 
     // ---- the floor of the court: pale slabs, the painted way from the gate to the god, the beds of lotus on its either side
-    if (F.quintal) { const Q = F.quintal, zt = T.length ? T[0].z0 : Q.z1, y = F.patio.length ? Q.y + 0.055 : Q.y + 0.01; K.bloco([Q.x0 + 0.1, Q.y, Q.z0, Q.x1 - 0.1, y, Q.z1 - 0.1], { tile: K.tem('tile', 'alabastro') ? 'alabastro' : 'liso-fora', cor: '#f0e6d2', faces: 'Y' }); const d = Q.z1 - 0.35 - Q.z0, kp = Math.min((d - 0.15) / 6.0, (rua ? rua.w : 3) / 2.3); K.medalhao('passadeira', { x: 0, z: Q.z0 + 0.1 + 3.0 * kp, y: y + 0.008, k: kp });
+    if (F.quintal) { const Q = F.quintal, zt = T.length ? T[0].z0 : Q.z1, y = Q.y + 0.012; K.bloco([Q.x0 + 0.1, Q.y - 0.02, Q.z0, Q.x1 - 0.1, y, Q.z1 - 0.1], { tile: K.tem('tile', 'alabastro') ? 'alabastro' : 'liso-fora', cor: '#f0e6d2', faces: 'Y' }); const d = Q.z1 - 0.35 - Q.z0, kp = Math.min((d - 0.15) / 6.0, (rua ? rua.w : 3) / 2.3); K.medalhao('passadeira', { x: 0, z: Q.z0 + 0.1 + 3.0 * kp, y: y + 0.008, k: kp });
       const dz = zt - Q.z0 - 0.5, col = F.colunas.length ? Math.min(...F.colunas.map(c => Math.abs(c.x) - c.r)) - 0.4 : Q.x1 - 0.6, xa = Math.max(3.2, 1.1 * kp + 0.4), nb = Math.max(1, Math.floor((col - xa) / (dz * 0.92))), kt = Math.min(dz, (col - xa) / nb - 0.2) / 4; for (const s of [-1, 1]) for (let i = 0; i < nb; i++) K.medalhao('tanque', { x: s * (xa + (col - xa) * (i + 0.5) / nb), z: Q.z0 + 0.25 + dz / 2, y: y + 0.008, k: kt, ry: i % 2 ? Math.PI / 2 : 0 }); }
 
     // ---- the painted columns of the court: a dark foot, sheaths, the procession round them, bonds, the open papyrus
@@ -110,7 +112,7 @@
 
     // ---- the altars: a small shrine's foot with its cornice, the bronze cup, the incense
     for (const i of F.itens) { const w = 0.335, y = i.y, h = 0.72, x = i.x, z = i.z; K.bloco([x - w, y, z - w, x + w, y + 0.12, z + w], liso(GRANITO)); K.bloco([x - w + 0.05, y + 0.12, z - w + 0.05, x + w - 0.05, y + h - 0.2, z + w - 0.05], { trim: 'signos-fora' }); const V = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(p => [x + p[0] * (w - 0.05), y + h - 0.22, z + p[1] * (w - 0.05)]); K.varre(gola(0.075, 0.22, longe ? 3 : 6), V, { trim: 'gola-fora', fechado: true }); K.bloco([x - w - 0.01, y + h - 0.02, z - w - 0.01, x + w + 0.01, y + h, z + w + 0.01], liso(PEDRA, { faces: 'Y' }));
-      if (!longe && K.tem('modelo', 'braseiro')) { K.modelo('braseiro', { p: [x, y + h, z], k: 0.96, corte: 'trama', lod }); K.fogo([x, y + h + 0.98, z], { r: 0.31, alto: 0.75 }); } else { K.torno([[0.2, 0], [0.06, 0.1], [0.05, 0.6], [0.3, 0.9], [0.33, 0.98], [0.02, 0.85]], { p: [x, y + h, z], tile: 'liso-fora', cor: BRONZE, n: longe ? 10 : 20 }); K.fogo([x, y + h + 0.98, z], { r: 0.31, alto: 0.75 }); } }
+      if (!longe && K.tem('modelo', 'braseiro')) { K.modelo('braseiro', { p: [x, y + h, z], k: 0.96, corte: 'trama', lod }); K.fogo([x, y + h + 0.98, z], { r: 0.31, alto: 0.75 }); } else { K.torno([[0.2, 0], [0.06, 0.1], [0.05, 0.6], [0.3, 0.9], [0.33, 0.98], [0.02, 0.85]], { p: [x, y + h, z], tile: 'liso-fora', cor: bronze(F), n: longe ? 10 : 20 }); K.fogo([x, y + h + 0.98, z], { r: 0.31, alto: 0.75 }); } }
 
     // ---- the two towers, white, each leaning back from the street on its own feet
     if (T.length === 2 && rua) { const zw = rua.z, topo = T[0].y1, kt = Math.min(1.45, (topo - Hp) / 12), zA = zw + (pequeno ? 0.03 : 0.03 + 0.085 * kt) + cai * (Hp + hm + 0.2), c = 1 / Math.hypot(1, cai), incl = [0, cai, 1], up = [0, 1, -cai], b0 = T[0].z0 - 0.05, rt = 0.14 * kt, e = 0.5; const w = rua.w / 2, W = Math.max(w + 0.3, F.escada ? F.escada.x1 + 0.06 : w + 0.4), b = W - w; const Zf = y => zA - cai * y, Zb = y => b0 + e * Math.max(0, y - Hp) / (topo - Hp); const yc = topo + 0.02;
