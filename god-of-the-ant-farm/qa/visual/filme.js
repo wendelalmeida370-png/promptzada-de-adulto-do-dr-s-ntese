@@ -9,7 +9,7 @@
 //   env: SAVE (um save .json) ou WORLD (um mundo pronto; vitrine), Q (alta), L, A (1280×720), FPS (24), JOGO (a pasta do jogo),
 //        ROTEIRO — «povo[:tipo]=plano[@hora],plano;…» (os planos por nome: rua, alto, porta, lado, teto, trono, volta, conselho, audiencia,
 //        banquete, patio; sem a hora, a mais bonita daquele lugar, a do passeio: G.Passeio.sol, D-1198; sem isto, o de sempre), RITMO (1: a
-//        duração de cada plano multiplicada), GENTE (0: ninguém no filme, só o lugar)
+//        duração de cada plano multiplicada), GENTE (0: só o lugar, sem gente nem bichos)
 const path = require('path'), fs = require('fs'), cp = require('child_process');
 const [, , CMD, DIR, ...REST] = process.argv; if (!CMD || !DIR || !/^(filma|monta|tempos)$/.test(CMD)) { console.log('uso: node qa/visual/filme.js filma|monta|tempos PASTA … (veja o cabeçalho)'); process.exit(2); }
 const OUT = path.resolve(DIR); fs.mkdirSync(OUT, { recursive: true }); const JOGO = path.resolve(process.env.JOGO || path.join(__dirname, '..', '..'));
@@ -48,6 +48,8 @@ async function filma() {
     F.vai = (p, t) => { const b = F.acha(p, t); if (!b) return null; F.b = b; F.chegou = 0; const k = G.Passeio.sedes().indexOf(b); if (!G.Passeio.vai(k, 'trono', { chega: () => { F.chegou = 1; } })) return null; return b.id; };
     F.hora = h => { G.S.time = (h === null ? G.Passeio.sol(F.b, G.Passeio.doPlano(F.q)) : h) / 24; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); const w = G.S.weather; if (w) { w.rain = 0; w.t = Math.max(w.t || 0, 100); } };
     F.plano = n => { const L = G.Passeio.planos(F.b); const i = nomes.indexOf(n); const q = i >= 0 ? L[i] : L.find(o => o.sala === n); F.q = q || null; F.sem = !gente ? () => true : q ? G.Passeio.fora(q, true) : null; return q ? q.s : 0; };
+    // (the place alone: the beasts out of the picture too — they are not read by the drawing, nothing else of the frame knows)
+    if (!gente) { const P3 = G.People3D, u0 = P3.update; P3.update = function () { const S = G.S, a = S.animals; S.animals = Array.isArray(a) ? [] : new a.constructor(); try { return u0.apply(this, arguments); } finally { S.animals = a; } }; }
     F.olho = k => { G.Modes.olho = (rdt, cam) => { G.Cam3D.solta(); G.Passeio.poe(cam, F.q, F.q.s * Math.max(0, Math.min(1, k))); G.People3D.fora = F.sem; return true; }; }; // (the tour's own way of the eye: a straight look, or the curved one over the map)
     F.quadro = (k, ms) => { F.olho(k); window.__passa(ms); G.Main.frameFor(ms); return G.Realm.canvas().toDataURL('image/jpeg', 0.96); };
   }, [save, Q, NOMES, E.GENTE !== '0']);

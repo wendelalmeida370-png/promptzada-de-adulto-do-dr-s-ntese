@@ -1167,6 +1167,7 @@ canvas#game3d { touch-action: none; transition: none; }
 /* the news that reach the ears, under the compass; what happens near has no label, what comes from afar says so */
 .ih-news { position: absolute; top: calc(46px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(460px, calc(100vw - 600px)); display: flex; flex-direction: column; align-items: center; gap: 4px; transition: opacity .4s ease; }
 #inc-root.ib-on .ih-news { opacity: .16; }
+@media (max-width: 720px) { #inc-root.ib-on .ih-work { visibility: hidden; } } /* (upright, the work's card lies where the name is said) */
 /* (where the two panels at the top leave no room between them, the news come down below them instead of over them) */
 @media (max-width: 900px) { .ih-news { top: calc(124px + env(safe-area-inset-top, 0px)); width: min(520px, 92vw); } }
 .ih-news div { font-size: 12px; line-height: 1.35; font-weight: 700; color: var(--ih-text); background: var(--ih-glass-2); padding: 4px 12px 5px; border-radius: 8px; border: 1px solid var(--ih-edge); text-shadow: var(--ih-ts); text-align: center; max-width: 100%; animation: ihIn .35s ease both; transition: opacity .2s linear; }
@@ -1308,7 +1309,7 @@ canvas#game3d { touch-action: none; transition: none; }
 #inspector .btns button.incarnate[disabled] { opacity: .45; cursor: not-allowed; }
 @media (max-width: 860px) { #inc-root { --ih-cw: 200px; } .ih-clock { min-width: 0; max-width: 200px; } }
 /* (a phone: no room between the two panels — the compass goes under the clock, on the right) */
-@media (max-width: 640px) { .ih-who { width: 46vw; padding: 8px 10px; } .ih-compass { left: auto; right: calc(14px + env(safe-area-inset-right, 0px)); transform: none; top: calc(72px + env(safe-area-inset-top, 0px)); } #inc-root { --ih-cw: 150px; } .ih-hint { display: none; } }
+@media (max-width: 640px) { .ih-who { width: 46vw; padding: 8px 10px; } .ih-clock { max-width: calc(54vw - 34px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); } .ih-compass { left: auto; right: calc(14px + env(safe-area-inset-right, 0px)); transform: none; top: max(calc(72px + env(safe-area-inset-top, 0px)), calc(var(--ih-clock-b, 0px) + 5px)); } #inc-root { --ih-cw: 150px; } .ih-hint { display: none; } }
 
 /* ================= a base do corpo (JOGABILIDADE.md): cada parte escreve só abaixo da sua marca ================= */
 /* the hotbar's place on the body's screen (the inventory fills it, 20c) */
@@ -1474,10 +1475,14 @@ canvas#game3d { touch-action: none; transition: none; }
 #inc-root .ih-prompt.at { left: 0; top: 0; bottom: auto; flex-direction: column; align-items: flex-start; gap: 4px; border-radius: 12px; padding: 6px 13px 6px 6px; animation: none; }
 #inc-root .ih-prompt.at .ih-alt, #inc-root .ih-prompt.at .ih-hold, #inc-root .ih-prompt.at .ih-cyc { margin-left: 0; padding-left: 0; border-left: 0; padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, .1); }
 #inc-root .ih-prompt.at .ih-cyc { padding-top: 3px; }
+/* (never wider than the picture: a long «why» takes two lines — on the phone it ran off the right side, L-2681) */
+#inc-root .ih-prompt { max-width: calc(100vw - 24px); box-sizing: border-box; } #inc-root .ih-prompt kbd, #inc-root .ih-prompt em { flex: none; }
+#inc-root .ih-prompt.at { white-space: normal; max-width: min(430px, calc(100vw - 24px)); }
+@media (max-width: 760px) { #inc-root .ih-prompt:not(.at) { width: max-content; flex-wrap: wrap; row-gap: 4px; white-space: normal; border-radius: 16px; } }
 /* a panel over the middle (the bag, the things kept): what is behind it steps away; the world's answers rise above it */
 #inc-root.panel-on .ih-news, #inc-root.panel-on .ih-hint, #inc-root.panel-on .ih-prompt, #inc-root.panel-on .ih-lead, #inc-root.panel-on .ih-mark, #inc-root.panel-on .ih-calls, #inc-root.panel-on #inc-label { visibility: hidden; }
 #inc-root.panel-on .ih-toasts { bottom: auto; top: calc(6px + env(safe-area-inset-top, 0px)); }
-#inc-root #inv-panel, #inc-root #guard-panel { background: rgb(15, 13, 19); }
+#inc-root #inv-panel, #inc-root #guard-panel, #inc-root #inc-card { background: rgb(15, 13, 19); } /* (and the card and the diary: the words said in the room showed through its lines, L-2681) */
 /* the screen of what is kept: the bag on the left, the other side (a house, a shelf, a stall, the store, someone to give to) on the right */
 #guard-panel { pointer-events: auto; position: absolute; left: 50%; top: calc(54px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(1040px, calc(100vw - 32px)); max-height: calc(100vh - 140px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow: auto; padding: 14px 16px 12px; animation: ihIn .22s ease both; font-size: 13px; line-height: 1.4; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
 #guard-panel .x { position: absolute; right: 8px; top: 6px; width: 28px; height: 28px; border-radius: 7px; background: transparent; border: 0; font-size: 20px; line-height: 1; color: var(--ih-mute); }

@@ -12,7 +12,8 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 | Patch | O quê |
 |---|---|
 | **antes de tudo** | **Os interiores 2.0** — o piloto da taverna, depois as outras ondas (aprovado, 23/11/2026) |
-| logo depois dos palácios | **N — A natureza sublime** (o céu, a tempestade, o vento, o mar, a praia, os rios, a mata, a terra, as cavernas, o fogo — lindos e lógicos; o pedido de 23/12/2026) |
+| logo depois dos palácios | **G — A gente e os bichos sublimes** (o rework completo das pessoas e dos animais: a escultura, a pele, o cabelo, a roupa, o andar, os gestos; o pedido de 23/12/2026) |
+| depois do G | **N — A natureza sublime** (o céu, a tempestade, o vento, o mar, a praia, os rios, a mata, a terra, as cavernas, o fogo — lindos e lógicos; o pedido de 23/12/2026) |
 | antes do 23 | **O calendário** — o ano de quatro estações e a natureza viva (aprovado; três ondas) |
 | 23 | As Vidas (a memória, os laços, a aba de Relacionamentos, a voz, as animações, as missões; a memória do mundo e o livro das vidas) |
 | 24 | Os grupos e o conflito (os companheiros, as equipes, as tripulações, as tropas; o inimigo que age) |
@@ -24,6 +25,16 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 | 33 a 36 | A arena e a guerra, a sombra e a lei (o juiz), o porto e o navio por dentro, a viagem e a batalha no mar |
 | 37 a 40 | O comércio, a fé, o saber e o passado, a arte, o poder |
 | 41 e 42 | **O mundo grande** (quando o PC novo chegar) e **a montanha** de dias |
+
+## Onde estamos (23/12/2026, a versão 28.2 no ar)
+
+- **Pronto e no jogo:** a taverna (o piloto); quatro fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
+  lugar); os seis palácios e os templos vestidos (a vitrine), com a luz nova, o passeio, a noite, a primeira vista e o ▶ Filme; o mapa de verdade; o
+  andar das pessoas e as patas dos bichos consertados; o amor só de gente crescida.
+- **Nas mãos agora:** as sete fundações que faltam dos interiores (a carteira do corpo e os postos de ofício; o linho e o algodão, a moeda de cada povo e as
+  fontes; a porta e o assento), que abrem a onda do palácio vivido e as casas; e, ao lado, os protótipos do patch G (o pai e a filha, os cinco que
+  andam, o cavalo), que esperam o «sim» do dono para as ondas de verdade.
+- **Depois:** G → N → o calendário → o 23.
 
 ## Os arquivos
 

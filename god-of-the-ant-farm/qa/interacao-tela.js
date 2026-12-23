@@ -11,6 +11,8 @@
 //  w6 a tela dos guardados no PC: o F no armazém do povo a abre (o mouse solto, o corpo parado), o que está atrás some, o painel é
 //     opaco; arrastar do armazém para a mochila faz uma ferramenta do que ele tem; o clique duplo devolve; Esc fecha e o mouse volta;
 //  w7 a tela dos guardados no celular: um toque escolhe, outro toque no outro lado faz; e dar a alguém pelo F;
+//  w9 a tela em pé (celular): a dica inteira na tela e fora dos botões do polegar, com um porquê comprido e o alvo em toda parte; a
+//     bússola abaixo do relógio de duas linhas; o cartão do trabalho cala-se enquanto o nome é dito; o cartão e o diário opacos (L-2681);
 //  w8 a tela não muda o mundo sozinha (com o mundo parado, os quadros dela não mudam o estado canônico nem o acaso); o verificador
 //     sem nada novo (as regras «interacao» limpas); nenhum erro de página, de console nem de módulo (nem um clipe recusado).
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
@@ -228,6 +230,32 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; const on = k
     await page.setViewportSize({ width: 1280, height: 760 }); await E(() => window.__T.f(4));
     ok('w7 a tela dos guardados no celular: um toque escolhe, outro toque no outro lado faz; e dar a alguém pelo F', r7.open && r7.moved && r7b.open && r7b.given,
       `aberta ${r7.open}, tocou e pegou: ${r7.moved}; diante de «${r7b.best}»: a tela de dar ${r7b.open} (pelo ${r7b.via}${r7b.via === 'cartão' ? ', o botão ' + (r7b.btn ? 'achado' : 'NÃO achado') : ''}), dado a ${r7b.who}: ${r7b.given}`);
+  }
+  // ================================ w9: the screen upright: nothing runs off it, nothing under the thumb's buttons, no words over words
+  if (on('w9')) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const r9 = await E(() => {
+      const T = window.__T; const out = { n: 0, fora: [], sob: [], y: [] }; const I3 = G.Input3D, tc = I3.touch, dv = I3.device; I3.touch = true; I3.device = 'touch'; G.IncUI.touchOn();
+      const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(q => Math.round(q)); }; const vis = e => { if (!e || e.classList.contains('hidden')) return false; const c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden'; }; const over = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+      const pr = document.querySelector('.ih-prompt'); const bts = () => [...document.querySelectorAll('.ih-tb button')].filter(e => vis(e) && !e.classList.contains('canto')).map(e => [e.textContent, box(e)]);
+      // (a long reason on the E and on the F of the target before the body, as a storm gives the fishing)
+      const I = G.Interact, best0 = I.best, offer0 = I.offer; const why = 'Com esta tempestade, ninguém pesca: espere o tempo melhorar';
+      I.best = function () { const b = best0.apply(this, arguments); if (b) { b.ok = false; b.why = why; } return b; }; I.offer = function () { const o = offer0.apply(this, arguments); if (o) for (const x of o.verbs) if (x.k !== 'usar') { x.ok = false; x.why = why; } return o; };
+      const place = G.Possess.knows.where; G.Possess.knows.where = function () { return Object.assign({}, place.apply(this, arguments), { txt: 'Chinampas do Leste, Tenochtitlan' }); };
+      const v = G.Possess.body(); const o = [...G.S.villagers.values()].filter(x => x.id !== v.id && x.age >= 18 && !x.inside && !x.sleeping && !x.aboard && !x.held).sort((a, b) => G.dist2(a.x, a.y, v.x, v.y) - G.dist2(b.x, b.y, v.x, v.y))[0];
+      const p = T.open(v.x + 2, v.y + 2, 0); T.clear(p[0], p[1], 3, [v.id, o.id]); T.god(() => { G.Vg.endTask(o); G.Vg.setTask(o, { type: 'idle', wait: 60, pri: 0.3 }); o.x = p[0] + 0.32; o.y = p[1]; o.path = null; }); T.at(p[0], p[1], o.x, o.y); T.f(8);
+      const yaw = G.Cam3D.yaw, pit = G.Cam3D.pitch;
+      for (const dy of [0, 0.35, -0.35, 0.7, -0.7]) for (const dp of [0, -0.22, 0.2]) { G.Cam3D.yaw = yaw + dy; G.Cam3D.pitch = pit + dp; T.f(12); if (!vis(pr)) continue; const q = box(pr); out.n++; if (pr.classList.contains('at')) out.at = (out.at || 0) + 1; out.y.push(q.join(','));
+        if (q[0] < 0 || q[2] > innerWidth || q[1] < 0 || q[3] > innerHeight) out.fora.push(q.join(',')); for (const [nm, b] of bts()) if (over(q, b)) { out.sob.push(nm + ' ' + b.join(',') + ' × ' + q.join(',')); break; } }
+      out.bts = bts().length; G.Cam3D.yaw = yaw; G.Cam3D.pitch = pit; T.f(12);
+      const ck = box(document.querySelector('.ih-clock')), cp = box(document.querySelector('.ih-compass')); out.ck = ck; out.cp = cp; out.wh = box(document.querySelector('.ih-who')); out.lado = over(ck, cp) || over(ck, out.wh) || over(cp, out.wh);
+      const wk = document.querySelector('.ih-work'); if (wk) { const h = wk.classList.contains('hidden'); G.IncUI.banner('Xiuhtonal · 49 anos · Sacerdotisa · Tenochtitlan', 3); T.f(2); wk.classList.remove('hidden'); out.wk = getComputedStyle(wk).visibility; if (h) wk.classList.add('hidden'); }
+      out.bg = getComputedStyle(document.querySelector('#inc-card')).backgroundColor; window.__w9 = () => { I.best = best0; I.offer = offer0; G.Possess.knows.where = place; I3.touch = tc; I3.device = dv; }; return out;
+    });
+    await shot('interacao-celular-dica'); await E(() => window.__w9());
+    ok('w9 a dica com um porquê comprido inteira na tela em pé, e nunca debaixo dos botões do polegar', r9.n >= 8 && r9.at >= 4 && r9.bts >= 3 && !r9.fora.length && !r9.sob.length, `${r9.n} vistas (${r9.at || 0} junto do alvo), ${r9.bts} botões; fora da tela: ${r9.fora.slice(0, 3).join(' ; ') || 'nenhuma'}; sob um botão: ${r9.sob.slice(0, 3).join(' ; ') || 'nenhuma'}; ex.: ${r9.y.slice(0, 3).join(' ; ')}`);
+    ok('w9 a bússola abaixo do relógio, e os dois ao lado da ficha de quem se vive; o cartão do trabalho cala-se com o nome; o cartão e o diário opacos', !r9.lado && (r9.wk === undefined || r9.wk === 'hidden') && /^rgb\(/.test(r9.bg), `relógio ${r9.ck.join(',')}, bússola ${r9.cp.join(',')}, ficha ${r9.wh.join(',')}; o cartão do trabalho ${r9.wk || '(não há)'}; o fundo ${r9.bg}`);
+    await page.setViewportSize({ width: 1280, height: 760 }); await E(() => window.__T.f(4));
   }
   // ================================ w8: the screen does not change the world; the checker; the errors
   const r8 = await E(() => {

@@ -16,6 +16,24 @@ critério da prova padrão (`qa/padrao.js`), e cada degrau maior mais majestoso 
 as tapeçarias, o material de escrever — cada um só onde o povo o tem, pelo livro e pela origem; e **a estrutura dos ofícios fica
 pronta** (os postos da frente O): quando o Patch 40 chegar, o governante, o conselho, a corte e o pessoal só ligam a jogabilidade.
 
+## 0. O que já está de pé (acertado em 23/12/2026, com a vitrine dos palácios no jogo)
+
+A vitrine ([`vitrine.md`](vitrine.md), versão 28) fez a cara dos salões; esta onda faz **a vida** deles. Cada frente parte daqui:
+
+| Frente | O que a vitrine já entregou | O que falta |
+|---|---|---|
+| A0 | as salas vestidas em fatias e trocadas num quadro só; `G.Realm.folga` atrás de uma cortina | a planta e a casca de dentro ainda saem de uma vez (150 a 700 ms em Node um palácio de 24 a 32 m) |
+| A1 | nos três palácios: o estrado que se sobe sem pulo (`plan.estrados`), o trono, as oito colunas, as estátuas, os braseiros, os bancos da corte, a mesa grande do conselho com a cadeira alta, os lampadários de cada sala, o salão nórdico aberto até a cumeeira (D-1220 a D-1225, D-1302; a versão 3 dos três tipos) | o banquete no palácio de 24 m, o tesouro, o gabinete e o arquivo, a ala do serviço, a copa, os hóspedes, a mesa da família, a antecâmara, as portas guardadas; o paço (8 e 12 m) e a casa rica |
+| A2 | os tronos, as mesas do conselho, as cadeiras, os braseiros, os lampadários, as estátuas e as portas de cada povo, na arte nobre (`js/nobre-<povo>*.js`, ≤ 14 MB por povo: quase cheios) | as peças do banquete, do tesouro, do arquivo, do armeiro e da cozinha grande, pelo pacote do poder dos móveis (`G.Movel3D`), não pelos pacotes nobres |
+| A3 | a luz de cada povo, a chama no pavio, o fogo em volume, o mapa do reino sobre a mesa do conselho (`G.Mapa3D`), as tapeçarias e os despojos **pintados** nas receitas | o que se guarda e se usa: o ouro e as moedas do tesouro, a comida do banquete, as armas do armeiro, o material de escrever, pelo livro e pela origem |
+| A5 | — | tudo; e **depois** do patch G (a gente nova): os gestos da corte entram na fila de clipes, nunca no desenho antigo |
+| A8 | o passeio pelos salões, a primeira vista, a câmera nas salas nobres (a parede que o olho passou sai inteira, o lance e o terraço) | o corpo no estrado, nos bancos, no banquete e no conselho; a porta guardada; as barras do lugar |
+
+**As receitas mandam na cara de uma sala nova**: uma sala com nome novo (`banquete`, `tesouro`, `arquivo`…) nasce com as paredes simples
+de dentro e fica bonita com uma função a mais na receita do povo (`Sa.estilo(povo, { banquete(S, K) { … } })`, o guia no `vitrine.md` §5);
+a A1 entrega a planta com a sala, e a cara dela é da A3, com os motivos que os pacotes nobres já têm. **A planta não muda de lugar o que a
+vitrine fotografou** — o salão do trono, o conselho, as portas grandes — sem refazer a receita dos seis povos.
+
 ## 1. O que o dono vai ver (a régua da onda)
 
 1. O portão com a guarda, o pátio de honra e a fila de quem vem pedir.

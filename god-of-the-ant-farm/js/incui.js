@@ -153,13 +153,20 @@
       if (vis !== q.vis) { q.vis = vis; q.el.classList.toggle('hidden', !vis); }
       if (!vis) continue;
       const lab = typeof d.label === 'function' ? d.label() : d.label; if (lab !== q.lab) { q.lab = lab; q.el.textContent = lab; }
-      const on = d.toggle && d.on ? !!d.on() : false; if (on !== q.on) { q.on = on; q.el.classList.toggle('on', on); }
+      const on = d.toggle && d.on ? !!d.on() : false; if (on !== q.on) { q.on = on; q.el.classList.toggle('on', on); } q.box = null;
       if (d.slot !== 'canto') {
         let r, b; if (tight) { const cols = innerWidth < 600 ? 2 : 4; r = 8 + (k % cols) * 52; b = foot + 8 + Math.floor(k / cols) * 52; } else { const p = ARC[Math.min(k, ARC.length - 1)]; r = p[0]; b = foot + 8 + p[1] - 22; }
         k++; const st = `${r}px|${b}px`; if (q.el._at !== st) { q.el._at = st; q.el.style.right = `calc(${r}px + env(safe-area-inset-right, 0px))`; q.el.style.bottom = b + 'px'; } }
     }
   }
   IU.touchButtons = () => [...tbEls.values()].filter(q => q.vis).map(q => q.d.a); // (for the proofs: the buttons shown now)
+  // (the top of the thumb's buttons between two heights of the picture's width, or none: what is written beside a target stays over
+  // them — on the phone the words lay behind «Travar», L-2681; read where they were laid, four times a second)
+  function thumbTop(l, r) {
+    let t = Infinity; if (!G.Input3D.touch) return t;
+    for (const [, q] of tbEls) { if (!q.vis || q.d.slot === 'canto') continue; if (!q.box) q.box = q.el.getBoundingClientRect(); const b = q.box; if (b.width && b.right > l - 6 && b.left < r + 6) t = Math.min(t, b.top); }
+    return t;
+  }
   // (the target held, marked where the 3D draws it — a diamond over it —, and the reticle of the aim: only the eye's, D-369)
   let lockEl = null; IU.lockAt = null;
   function lockFrame() {
@@ -324,6 +331,7 @@
       $('.ih-carry', hud).textContent = tv && tv.hold ? `${tv.seat ? 'À mesa' : 'Nas mãos'}: ${tv.hold.nome}` : v.carry && v.carry.n > 0 ? `Carregando ${v.carry.n} de ${G.Eco ? G.Eco.name(v.carry.k) : v.carry.k}` : ''; }
     $('.ih-time', hud).textContent = `Dia ${S.day} · ${hourOf(S.time)}${S.weather && S.weather.rain > 0.2 ? ' · chuva' : ''}`;
     $('.ih-place', hud).textContent = w.txt;
+    { const k = w.txt + innerWidth; if (k !== clkK) { clkK = k; const c = $('.ih-clock', hud); if (c && c.offsetHeight) root.style.setProperty('--ih-clock-b', c.offsetTop + c.offsetHeight + 'px'); else clkK = ''; } } // (upright, the compass hangs under the clock, whose place takes one line or two: L-2681)
     // the compass: the strip turns with the eye
     const yaw = G.Cam3D.yaw; const deg = ((yaw * 180 / Math.PI) % 360 + 360) % 360;
     // (a tick every 15°, the eight winds at every 45° — the four great ones bigger, the north in gold —, 1.4 px a degree)
@@ -356,6 +364,7 @@
   // (for the tests: what was drawn this frame — a bubble { id, txt, t0, n, x, y, box }: t0 when it was said, n the letters typed,
   // x y the point over the head, box [x, y, w, h] where it was painted, pixels of the screen; a text { text, x, y })
   IU.airAt = [];
+  let clkK = ''; // (the words and the width the clock's foot was read for)
   let airC = null, airInk = false; // (airInk: something is painted on the layer — wiped only then: an empty layer is left alone)
   function drawAir() {
     const cv = $('#inc-air', hud); IU.airAt = []; if (!cv) return;
@@ -529,7 +538,7 @@
       // (on the side of the target away from the middle of the picture, where the body is: never over the body itself; the side
       // kept while the target stays near the middle, so the box does not jump across it)
       if (at) { const w = pr.offsetWidth || 260, h = pr.offsetHeight || 60; const c = Wd / 2; aim.side = Math.abs(x - c) < 40 && aim.side ? aim.side : x < c ? -1 : 1;
-        x = G.clamp(aim.side < 0 ? x - 34 - w : x + 34, 12, Wd - w - 12); y = G.clamp(y - h / 2, 64, Ht - h - Math.max(G.Input3D.touch ? 240 : 96, G.AcoesUI && G.AcoesUI.alto ? G.AcoesUI.alto() + 12 : 0)); } // (over the bar of the table, when it is up)
+        x = G.clamp(aim.side < 0 ? x - 34 - w : x + 34, 12, Wd - w - 12); y = G.clamp(y - h / 2, 64, Math.max(64, Math.min(Ht - h - Math.max(G.Input3D.touch ? 240 : 96, G.AcoesUI && G.AcoesUI.alto ? G.AcoesUI.alto() + 12 : 0), thumbTop(x, x + w) - h - 8))); } // (over the bar of the table, when it is up; and over the thumb's buttons)
     }
     if (at !== aim.at) { aim.at = at; pr.classList.toggle('at', at); if (!at) { pr.style.transform = ''; aim.sx = NaN; } }
     if (!at) return;
