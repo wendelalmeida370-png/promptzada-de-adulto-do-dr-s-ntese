@@ -265,3 +265,14 @@ do jogo de dentro, e as três valem aqui: «o texto ficou amassado», «não ent
 8. **Menos é mais entre as rodadas**: a mesa respira; o barulho fica para o golpe, o destino, o conjunto, o milagre e o fim.
 9. **A página no celular do dono é pesada só uma vez**: a capa e a lição abrem com o que elas mostram; as pinturas dos outros povos vêm depois, em segundo
    plano, uma de cada vez, e nada espera por elas (a tabuleta sem pintura mostra o selo do povo).
+10. **Já está ensaiado** (05:35 de 24/12): o ramo **`tab-previa`** tem as seis mãos e as sete pinturas acabadas (`tab-<povo>-fim`, `tab-formigas-fim`) juntas **sem
+    um conflito**, e a página `qa/bancada-telas.html?jogo=1` já toca tudo: título → povo → arca → mapa → antes da mesa → partida inteira → vitória → arca → mapa,
+    com o dedo, 275 s, `T.erros` vazio (`qa/ensaio-inteiro.js`; as fotos em `$P/tab/r/previa/`). Comece dele (ou junte igual: **só os ramos `-fim`**, nunca
+    os `-a`, `-b`, `-c`, que são mais velhos). As mãos podem ter gravado um último commit depois: junte de novo cada ramo. O que falta é a `index.html`, o `principal.js`,
+    a lição e o acabamento — por isso **«A PRIMEIRA INTEIRA» sai cedo** (a primeira hora do seu trabalho): o dono acorda por volta das 11 h UTC, e é ela que ele abre.
+11. O que ainda estava torto no ensaio: a faixa («DOBRO!») cai por cima da frase que ainda estava lá (lê-se «Tita vê a sua mão nesta rodada» por trás dela):
+    **a faixa apaga a frase**; «A sua mão está cheia: não cabe outra» sai numa tira vermelha de cinco linhas, tapando a mão: uma linha larga, acima dela;
+    na escolha do povo, o leque chega um ou dois segundos depois do texto: as dezoito daquela tela carregam enquanto o título se mostra; a Coroa, no altar,
+    tem de se ver coroa (dourada, alta, sobre a almofada) assim que o painel diz «A Coroa».
+12. **O selo dos nórdicos agora é um navio** (era um nó de três voltas; nenhum nó de três voltas, três pernas ou cruz em roda em lugar nenhum do jogo).
+
