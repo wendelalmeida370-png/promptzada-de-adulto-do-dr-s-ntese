@@ -6,7 +6,7 @@
   const GP = window.__GP;
   // cor: the wool (linear); palida: where the sun and the wash took it; fundo: what the light becomes in a fold; pelo: the loose hair against the light
   const COR = {
-    pai: { cor: [0.192, 0.138, 0.105], palida: [0.325, 0.255, 0.208], fundo: [1.0, 0.765, 0.60], pelo: [0.62, 0.50, 0.37], fio: 0.85, linha: [0.36, 0.29, 0.21], corda: [0.30, 0.215, 0.125], gasto: 1.0, cerzido: [0.205, 0.075, 0.021, 0.017] },
+    pai: { cor: [0.192, 0.138, 0.105], palida: [0.325, 0.255, 0.208], fundo: [1.0, 0.765, 0.60], pelo: [0.62, 0.50, 0.37], fio: 0.85, linha: [0.36, 0.29, 0.21], corda: [0.30, 0.215, 0.125], gasto: 1.0, cerzido: [-0.140, 0.070, 0.021, 0.017] },
     filha: { cor: [0.160, 0.044, 0.037], palida: [0.335, 0.168, 0.140], fundo: [1.0, 0.58, 0.52], pelo: [0.58, 0.37, 0.32], fio: 0.7, linha: [0.42, 0.13, 0.08], corda: [0.42, 0.33, 0.22], gasto: 0.35, cerzido: [9, 9, 1, 1] },
   };
   const PARS = `
