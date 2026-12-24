@@ -391,6 +391,10 @@
 
 /* ------------------------------ deitado, e o PC ------------------------------ */
 @media (max-height: 520px) and (orientation: landscape) {
+  /* o resultado em duas colunas: quem ganhou de um lado, o que se leva do outro */
+  .tela-resultado .r-corpo { display: grid; grid-template-columns: 1fr 1fr; align-content: center; align-items: center; gap: 8px 18px; max-width: 800px; }
+  .tela-resultado .r-topo { grid-area: 1 / 1 / span 2 / 2; align-self: end; } .tela-resultado .balao { grid-area: 3 / 1 / span 2 / 2; align-self: start; padding: 8px 14px 9px; font-size: 17px; }
+  .tela-resultado .r-ganhos, .tela-resultado .r-melhor, .tela-resultado .r-abre { grid-column: 2; } .tela-resultado .r-topo h1 { font-size: 34px; }
   .tela-titulo { justify-content: space-between; } .t-nome { margin: 6px 0 0; flex: none; } .t-nome h1 { font-size: min(7vw, 62px); } .t-nome .risco { display: none; } .t-nome .fala { font-size: 17px; margin-top: -4px; }
   .t-pe { flex: none; flex-flow: row wrap; justify-content: center; max-width: 900px; padding: 0 16px 10px; gap: 10px; } #telas .t-jogar { width: auto; flex: 1 1 280px; max-width: 420px; min-height: 60px !important; }
   .t-placas { flex: 1 1 360px; width: auto; } #telas .placa { min-height: 60px; } #telas .t-arca { position: absolute; bottom: calc(100% + 6px); } .t-ajustes { right: 12px; left: auto; }

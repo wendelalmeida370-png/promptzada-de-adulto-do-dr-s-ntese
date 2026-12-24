@@ -1,6 +1,6 @@
 // uma partida inteira pelos dedos: node qa/foto.js SAIDA celular|deitado|pc qa/mesa-partida.js "qa/bancada-mesa.html?prova=1&parada=1&eu=grego&ele=asteca&s=3"
 // joga de todos os jeitos (toque e botão, arrastar, passar pelo braseiro, o milagre, o dobro) e confere que cada gesto fez o que devia, uma vez só.
-//   FOTOS=1: uma foto em cada passo novo da fita e em cada estado · PARA=n: só até a rodada n · TELA=360x640
+//   FOTOS=1: uma foto em cada passo novo da fita e em cada estado · PARA=n: só até a rodada n · TELA=360x640 · BOM=1: escolhe como o campeão (para ver a vitória)
 module.exports = async c => {
   const D = await require(__dirname + '/mesa-dedo.js')(c), { T, page } = c; const fotos = +(process.env.FOTOS || 0), para = +(process.env.PARA || 99);
   await page.evaluate(() => { window.VISTOS = {}; window.PASSOS = []; T.ouve('mesa.passo', p => { PASSOS.push(p); }); }); let n = 0; const ja = {};
@@ -26,7 +26,8 @@ module.exports = async c => {
       e = await D.est(); if (e.pergunta) { const b = e.pergunta.find(x => x.id === 'sim') || e.pergunta[0]; await D.toca(b.x, b.y); } continue; }
     if (k === 6) { const m = await T('T.Mesa.prova.onde("no")'); if (m && m.w) { await D.toca(m.x, m.y); await page.waitForTimeout(350); await ve('dobro-pergunta');
         e = await D.est(); if (e.pergunta) { const b = e.pergunta.find(x => x.id === 'sim') || e.pergunta[0]; await D.toca(b.x, b.y); } continue; } }
-    const jeito = k % 3; let i = (k * 7) % e.mao.length; const m = e.mao[i];
+    const jeito = k % 3; let i = (k * 7) % e.mao.length;
+    if (process.env.BOM) { const id = await T('T.IA.escolhe(T.Regra.vista(T._M.s, 0), { forca: 3, jeito: {} }).id'), q = e.mao.findIndex(x => x.id === id); if (q >= 0) i = q; } const m = e.mao[i];
     if (jeito === 0) { await D.toca(m.x, m.y); await D.passa(.7); e = await D.est(); certo(e.sel === m.id, `rodada ${r}: o toque escolheu ${e.sel}, não ${m.id}`);
       if (e.acender) { await D.toca(e.acender.x, e.acender.y); await D.passa(.5); await ve('acesa-escolhida'); } else await ve('escolhida'); e = await D.est();
       await D.toca(e.jogar.x, e.jogar.y); }
