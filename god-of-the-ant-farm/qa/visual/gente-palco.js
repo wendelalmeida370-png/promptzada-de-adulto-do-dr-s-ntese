@@ -111,9 +111,14 @@
     const n = Math.max(1, Math.round(seg / dt)); for (let k = 0; k < n; k++) { if (cena && cena.anda) cena.anda(tempo, dt); tempo += dt; S().clock += dt; for (const v of atores.keys()) if (v.act && !(cena && cena.anda && v.act === 'fight')) v.actT = (v.actT || 0) + dt; for (const a of bichos) if (a && a.gest) { a.gestT += dt; if (a.gestD > 0 && a.gestT > a.gestD) G.Animals.gestEnd(a); }
       const cu = V[P.nome]; if (cu) S().weather.rain = cu.chuva || 0; S().time = cu ? cu.hora : S().time; if (!mostra) G.Realm.folga = 5; G.Main.frameFor(dt * 1000); }
     if (P3) P3.render = r; };
-  P.mundo = () => { for (const k in LUG) delete LUG[k]; }; // (another world, other places)
+  // (every scene begins at the same instant — the clocks, the wind, both chances, the first number a beast is given —, whatever was
+  // lived or shot before it: two copies of the game photographed at one instant differ only in how they draw)
+  let base = null, semente = 7; const acaso = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+  function instante() { const s = S(), w = s.weather; if (!base) { base = [Math.floor(s.clock / 1000 + 1) * 1000, Math.floor(s.nextId / 10000 + 1) * 10000]; G.VR = acaso; G.vrr = (a, b) => a + acaso() * (b - a); G.vri = (a, b) => Math.floor(a + acaso() * (b - a + 1)); G.vpick = L => L[Math.floor(acaso() * L.length)]; G.vchance = p => acaso() < p; }
+    s.clock = base[0]; s.nextId = base[1]; s.rng = 20262; semente = 7; w.windA = 0.6; w.windS = 0.4; if (G.Realm && G.Realm.U) G.Realm.U.time.value = 100; }
+  P.mundo = () => { base = null; for (const k in LUG) delete LUG[k]; }; // (another world, other places)
   P.monta = function (nome) {
-    P.desmonta(); const v = V[nome]; if (!v) return { erro: 'não há a cena ' + nome }; P.nome = nome; const c = P.chao(v.chao || 'cidade'); if (!c && !v.sala) return { erro: 'este mundo não tem o chão «' + (v.chao || 'cidade') + '»' };
+    P.desmonta(); const v = V[nome]; if (!v) return { erro: 'não há a cena ' + nome }; instante(); P.nome = nome; const c = P.chao(v.chao || 'cidade'); if (!c && !v.sala) return { erro: 'este mundo não tem o chão «' + (v.chao || 'cidade') + '»' };
     tempo = 0; olhar = null; nuvens = S().clouds; S().clouds = []; // (the world's own rain clouds put away, and given back: a scene has the weather it asks for)
     S().weather.rain = v.chuva || 0; S().weather.storm = 0; S().time = v.hora; if (v.sala || v.deus) { cena = null; return { t: v.t, chao: c }; }
     C = [c[0], c[1], chaoH(c[0], c[1]), c[2]]; const b = C[0], y = C[1]; for (const o of povo()) if (Math.hypot(o.x - b, o.y - y) < (v.chao === 'pista' ? 8 : 7)) { guarda(o); o.x = 2; o.y = 2; o.px = 2; o.py = 2; } for (const o of S().animals.values()) if (Math.hypot(o.x - b, o.y - y) < (v.chao === 'pista' ? 16 : 12)) { postos.set(o, [o.x, o.y]); o.x = 2; o.y = 2; } for (const o of [...atores.keys()]) atores.get(o).fora = 1; // (who stood there: out of the picture)
