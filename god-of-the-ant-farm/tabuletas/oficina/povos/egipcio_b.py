@@ -1,4 +1,4 @@
-# egipcio_b: the beasts, the heroes and the omens of the Egyptian tablets — anubis ammit bastet esfinge bennu uraeus nilo khepri apofis carro.
+# egipcio_b: the beasts, the heroes and the omens of the Egyptian tablets — anubis ammit bastet esfinge bennu uraeus khepri apofis carro.
 # First the hand they share (the hand itself, the collar bead by bead, pleated linen, gold, light), then each picture, one function each.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -1084,144 +1084,6 @@ def _besouro(L, z):
     for s in (-1, 1): L.forma(bola(s * .120, .850, .022, .017), '#ffc04a', z + .018, .004, .006, linha=(lf, TINTA)); L.mancha(bola(s * .120, .850, .009), TINTA)
 
 
-# ------------------------------ nilo ------------------------------
-def palmeira(T, x, y0, y1, r, z=.004, tomba=0., seed=0, cor=('#4f8a4a', '#2c5f3c'), tronco='#8a5f3a'):
-    """A date palm: the trunk ring over ring, the fronds leaflet by leaflet, two bunches of dates."""
-    g = np.random.default_rng(seed); P = ab([(x, y0), (x + tomba * .35, (y0 + y1) / 2), (x + tomba, y1)], 12); w = r * .16
-    T.forma(mo.fita(P, [w * 1.25, w, w * .9], (0, 0)), (tronco, mix(tronco, '#3a2418', .5), (x - w, y0), (x + w * 1.4, y0)), z, .005, w * .5, linha=(LF, TINTA))
-    n = int((y1 - y0) / (w * .62))
-    for i in range(n): q = P[int((i + .5) / n * (len(P) - 1))]; T.linha([(q[0] - w * .5, q[1] + w * .16), (q[0], q[1] - w * .14), (q[0] + w * .5, q[1] + w * .16)], .0016, '#3a2418', .6)
-    c = P[-1]
-    for a, k in sorted(((a, g.uniform(.86, 1.08)) for a in np.linspace(-.42, pi + .42, 11)), key=lambda q: -abs(q[0] - pi / 2)):
-        t = np.linspace(0, 1, 14); s = -1 if a > pi / 2 else 1; an = a - s * t * (1.15 - .25 * sin(a))
-        q = c + np.stack([np.concatenate([[0], np.cumsum(np.cos(an[1:]))]), np.concatenate([[0], np.cumsum(np.sin(an[1:]))])], 1) * r * k / 13
-        m = np.stack([-np.sin(an), np.cos(an)], 1); lado = []
-        for f in (1, -1):
-            for i in range(1, 14): lado.append((i, f))
-        fo = [q[0]] + [q[i] + m[i] * r * .15 * sin(min(1., i / 13 * 1.15) * pi * .92) ** .6 for i in range(1,
-                14)] + [q[i] - m[i] * r * .15 * sin(min(1., i / 13 * 1.15) * pi * .92) ** .6 for i in range(13, 0, -1)]
-        T.forma(fo, (cor[0], cor[1], tuple(c), tuple(q[-1])), z + .002 + .0002 * k, .004, .008, linha=(LF * .8, '#17301f'))
-        for i, f in lado: T.linha([q[i] - (q[i] - q[i - 1]) * .8, q[i] + m[i] * f * r * .125 * sin(min(1., i / 13 * 1.15) * pi * .92) ** .6 + (q[i] - q[i - 1]) * .3], .0013, '#17301f', .4)
-        T.linha(q, .0024, '#b9c972', .2)
-    for s in (-1, 1):
-        for i in range(12): u = i / 11; T.forma(bola(c[0] + s * r * (.12 + .05 * (i % 3 - 1)), c[1] - r * (.08 + .30 * u), r * .036), '#a8452a', z + .006, .003, .004, linha=(LF * .5, TINTA))
-
-
-def casa(T, x, y, w, h, z, gente_=0, cor='#efe2c2'):
-    """A house of mud brick, whitewashed, the water already at its door; those who live there are on the roof, and glad."""
-    T.forma([(x - w / 2, y - .10), (x + w / 2, y - .10), (x + w * .46, y + h), (x - w * .46, y + h)], (cor, '#c9b184', (x - w * .3, y + h), (x + w * .5, y)), z, .003, .01, linha=(LN * .8, TINTA))
-    T.forma(caixa(x - w * .50, y + h - .003, x + w * .50, y + h + .012), '#f8efd6', z + .002, .002, .005, linha=(LF, TINTA))
-    for i in range(3): u = x - w * .28 + i * w * .28; T.forma(caixa(u - .010, y + h * .52, u + .010, y + h * .78), '#4a3430', z + .001, -.001, .004,
-            linha=(LF * .8, '#a8652b')); T.linha([(u, y + h * .52), (u, y + h * .78)], .0014, '#d9c08a')
-    T.linha([(x - w * .47, y + h * .34), (x + w * .47, y + h * .34)], .004, VERM, .3); T.linha([(x - w * .47, y + h * .26), (x + w * .47, y + h * .26)], .003, AZUL2, .3)
-    for i in range(gente_):
-        u = x + (i - (gente_ - 1) / 2) * w * .34; e = (.050, .042, .052)[i % 3]; q = T.em(u, y + h + .011, e); pele = ('#9a5232', '#c98f58', '#8a4a2c')[i % 3]
-        for s in (-1, 1): q.linha(ab([(s * .16, .80), (s * .34, .98), (s * .30, 1.26)]), .11, pele, .3)
-        q.forma(cv([(-.20, .84), (.20, .84), (.17, .40), (.28, .0), (-.28, .0), (-.17, .40)], 4), LINHO, z + .003, .002, .005, linha=(LF * .7 / q.k, TINTA))
-        q.forma(bola(0, 1.02, .16, .18), pele, z + .003, .003, .005, linha=(LF * .7 / q.k, TINTA))
-        q.forma(cv([(-.20, .92), (-.20, 1.12), (0, 1.26), (.20, 1.12), (.14, 1.08), (-.02, 1.12), (-.10, .92)], 4), TINTA, z + .004, .002, .005)
-
-
-def nilo():
-    """He is broad, green as the water at midsummer, papyrus growing on his head; he tips his two jars, and the river comes up among the palms to the roofs."""
-    T = nova('#b9c98a', 93); g = np.random.default_rng(17); X, AG = .405, .245
-    faixa_cor(T, [(0, '#f1e2a0'), (.30, '#c3d491'), (.70, '#7fb184'), (1, '#4a8a74')], 0, AG, 0, .9); sopro(T, '#fff4be', X, .60, .34, .8)
-    # the far bank: fields in strips, thin palms, a small temple; the birds that come with the water
-    T.forma(cv([(-.1, .20), (-.1, .335), (.12, .350), (.35, .338), (.60, .352), (.9, .335), (.9, .20)], 7), ('#8fae5a', '#5f8a4a', (0, .35), (0, .25)), .001, .002, .02, linha=(LF, '#3a6a40'))
-    for i in range(26): x = -.02 + i * .033; T.linha([(x, .25), (x + .010, .340)], .0018, '#4a7a40', .4)
-    for x, y0, y1, r, t, k in ((.055, .24, .535, .115, .010, 3), (.745, .24, .560, .120, -.012, 4), (.165, .27, .435, .060, .006, 5),
-            (.655, .27, .440, .062, -.004, 6)): palmeira(T, x, y0, y1, r, .0025, t, k)
-    for x, y, k, a, v in ((.60, .800, .115, .30, 0), (.685, .715, .095, .20, 0), (.22, .790, .085, .25, 1)): ep.voa(T.em(x, y, k, -a if v else a, bool(v)), 'branca', 'sobe')
-    # the river: up to the houses
-    agua = caixa(-.1, -.1, .9, AG); T.forma(agua, ('#3f9f92', '#17586a', (0, AG), (0, .0)), .003, .002, .01, linha=(LN, '#12404c'))
-    casa(T, .095, AG - .005, .150, .085, .005, 2); casa(T, .715, AG - .010, .160, .095, .005, 3)
-    onda = lambda y: np.array([(x, y + .006 * sin(x * 34 + y * 90)) for x in np.linspace(-.1, .9, 60)])
-    f = np.vstack([onda(.232), [(.9, -.1), (-.1, -.1)]]); T.forma(f, ('#3a9a90', '#144e62', (0, .23), (0, .0)), .009, .003, .012, linha=(LN, '#12404c'))
-    # the god, out of the water from the belly up
-    P1, P2, P3 = '#4f9c86', '#2a6660', '#9fd0a8'; L = T.em(0, 0)
-    tras = cv([(X - .02, .770), (X + .070, .755), (X + .100, .690), (X + .102, .600), (X + .118, .515), (X + .04, .50), (X - .03, .58)], 7)
-    L.forma(tras, '#1f3f78', .012, .008, .03, linha=(LN, TINTA))
-    with L.dentro(tras): [L.linha(ab([(X - .04 + i * .017, .78), (X + .0 + i * .015, .66), (X + .012 + i * .016, .50)]), .0022, '#0f2048', .7) for i in range(10)]
-    # the farther and the nearer arm hang from the same broad shoulders
-    for s in (-1, 1):
-        # the jar
-        J = T.em(X + s * .205, .402, .215, s * -2.10)
-        jar = cv([(-.115, .52), (-.070, .43), (-.085, .37), (-.205, .24), (-.235, .06), (-.160, -.22), (-.095, -.40), (-.120, -.47), (.120, -.47), (.095, -.40), (.160, -.22),
-                (.235, .06), (.205, .24), (.085, .37), (.070, .43), (.115, .52)], 6)
-        b = J.p([(0, .52)])[0]; _jorro_agua(T, b, s, AG - .035, .0165)
-        J.forma(jar, ('#c9683a', '#7a2f22', (-.1, .1), (.24, 0)), .024, .014, .04, linha=(LN / J.k, TINTA))
-        with J.dentro(jar):
-            for y, c, e in ((.20, OCRE2, .030), (.135, LAPIS, .055), (.07, OCRE2, .030)): J.linha(ab([(-.3, y + .02), (0, y - .02), (.3, y + .02)]), e, c, .2)
-            for i in range(7): x = -.18 + i * .06; J.forma(cv([(x, .0), (x + .026, -.08), (x, -.22), (x - .026, -.08)], 4), (LAPIS, OCRE2)[i % 2], .0245, .013, .04, linha=(LF * .5 / J.k, TINTA))
-        J.ouro(mo.fita([(-.125, .505), (.125, .505)], .055, (0, 0)), .036, .004, .008, linha=(LF / J.k, TINTA))
-    # the broad body in its linen, the belly that is the good year
-    corpo = cv([(X, .592), (X + .085, .588), (X + .150, .566), (X + .172, .520), (X + .150, .455), (X + .146, .385), (X + .168, .310), (X + .160, .220), (X, .195),
-            (X - .160, .220), (X - .172, .310), (X - .150, .385), (X - .148, .455), (X - .172, .520), (X - .150, .566), (X - .085, .588)], 7)
-    t = massa(L, corpo, (LINHO, '#cfd9b2', (0, .55), (0, .22)), .016, .014, .08)
-    sopro(T, P1, X, .30, .125, .34, .085, 0, dentro=corpo); sopro(T, P1, X, .47, .13, .22, .06, 0, dentro=corpo); musculo(L, bola(X, .305, .128, .092, n=40), .0165, t, .016, .09)
-    pregas(L, corpo, [[(X + u * .055, .590), (X + u * .118, .450), (X + u * .125 * (1 + .25 * (1 - abs(u))), .330), (X + u * .15, .20)] for u in np.linspace(-1.15, 1.15, 17)])
-    with L.dentro(corpo):                                          # (over the linen a net of beads, its meshes wider where the belly is)
-        no = lambda i, j: (X + (i + .5 * (j % 2)) * .0370 * (1 + .30 * sin(max(0., min(1., j / 9)) * pi) ** 2 * (1 if j > 3 else .3)), .555 - j * .0335 - .012 * (1 - (i * .037 / .15) ** 2) * (j > 3))
-        for j in range(10):
-            for i in range(-6, 7):
-                p = np.array(no(i, j))
-                for k in ((0, -1) if j % 2 == 0 else (0, 1)):
-                    q = np.array(no(i + k, j + 1)); c = (TURQ, LAPIS)[(i + j + (k != 0)) % 2]
-                    for u, v in ((.13, .47), (.53, .87)): L.forma(mo.fita([p + (q - p) * u, p + (q - p) * v], .0052, (0, 0)), c, .0168, .0135, .08, linha=(LF * .5, TINTA))
-        for j in range(11):
-            for i in range(-6, 7): L.forma(bola(*no(i, j), .0056), (OCRE2, VERM)[j % 3 == 1], .0172, .0140, .08, linha=(LF * .6, TINTA))
-    f = cv([(X - .175, .272), (X - .08, .238), (X, .230), (X + .08, .238), (X + .175, .272), (X + .172, .232), (X, .190), (X - .172, .232)], 6); L.forma(f, LAPIS, .034, .004, .014, linha=(LN, TINTA))
-    with L.dentro(f): [L.forma(bola(X - .165 + i * .0275, .243 - .036 * (1 - ((i - 6) / 6.2) ** 2), .0095), (OCRE2, TURQ, VERM)[i % 3], .0355, .003, .006, linha=(LF * .6, TINTA)) for i in range(13)]
-    # the arms, round and strong, each with its hand under a jar
-    for s in (-1, 1):
-        f, t = braco(L, (X + s * .150, .535), (X + s * .232, .505), (X + s * .212, .428), (.088, .044), P1 if s < 0 else mix(P1, P2, .25), .030, incha=.3)
-        sopro(T, P3, X + s * .180, .535, .050, .7, .022, s * -.40, dentro=f)
-        aro(L, (X + s * .186, .521), s * -.36 + (0 if s > 0 else pi), .094, .024, .038, (LAPIS, VERM, TURQ)); aro(L, (X + s * .2145, .440), -pi / 2 - s * .20, .054, .020, .038, (TURQ, VERM))
-        mao(L, X + s * .211, .424, .084, (-pi / 2 if s > 0 else pi / 2) + .30 * s, P1 if s < 0 else mix(P1, P2, .25), .039, 'aberta', s < 0, '#143a38', '#cfe6c8')
-    colar(L, X, .592, .062, .150, .036, pi * 1.0, pi * 2.0, (TURQ, OCRE2, VERM, LAPIS, OCRE2), VERDE, ry=.80, passo=.0135)
-    # the head, looking to the left; an old god, heavy in the jaw
-    H = T.em(X + .004, .652, .200, 0, True)
-    perfil(H, .038, (P1, mix(P1, P2, .4), (.2, .3), (.1, -.5)), '#a8574a', '#6a3a1c', '#10262a', '#10262a', tinta='#143a38', pescoco=-.52)
-    f = H.p(cv([(.10, .05), (.33, .02), (.30, -.18), (.14, -.18)])); q = H.p([(.235, -.045)])[0]; sopro(T, P3, q[0], q[1], .026, .8, .018)
-    traco(H, [(.235, -.425), (.275, -.375), (.330, -.375)], LF * 1.2, '#143a38', .6); traco(H, [(.300, .025), (.262, -.005), (.225, .0)], LF, '#143a38', .5)
-    b = cv([(.300, -.425), (.385, -.405), (.430, -.56), (.445, -.80), (.400, -.90), (.350, -.80), (.320, -.58)], 7); H.forma(b, '#1f3f78', .050, .008, .02, linha=(LN / H.k, TINTA))
-    with H.dentro(b): [H.linha(ab([(.26, y + .04), (.37, y), (.48, y + .045)], 5), LF * 1.2 / H.k, '#0f2048', .7) for y in np.arange(-.90, -.42, .05)]
-    pr = cv([(.340, .330), (.275, .300), (.130, .300), (.060, .20), (.055, .08), (-.085, .10), (-.110, -.10), (-.02, -.18), (.05, -.42), (.06, -.78), (-.30, -.86), (-.36, -.40),
-            (-.40, .10), (-.30, .46), (-.02, .600), (.230, .545), (.335, .430)], 7)
-    H.forma(pr, '#1f3f78', .052, .010, .03, linha=(LN / H.k, TINTA))
-    with H.dentro(pr):
-        for i in range(12): H.linha(ab([(.36 - i * .02, .33 + i * .026), (.10 - i * .022, .40 + i * .014), (-.12 - i * .024, .24), (-.18 - i * .016, -.2), (-.14 - i * .016, -.90)],
-                6), LF * 1.1 / H.k, '#0f2048', .7)
-        for i in range(7): H.linha(ab([(.05 - i * .024, .05 - i * .02), (.02 - i * .024, -.2), (.07 - i * .035, -.86)], 6), LF * 1.1 / H.k, '#0f2048', .7)
-        for y in (-.62, -.69): H.linha([(-.4, y - .03), (.1, y + .02)], .034, OCRE2, .4)
-    orelha(H.em(.008, .040, 1.0), .058, P1, tinta='#143a38')
-    H.ouro(mo.fita(ab([(-.375, .215), (-.20, .335), (.06, .395), (.342, .375)], 8), .062, (0, 0)), .064, .003, .008, linha=(LF / H.k, TINTA))
-    [H.forma(bola(*q, .020), (VERM, TURQ)[i % 2], .067, .002, .005, linha=(LF * .6 / H.k, TINTA)) for i, q in enumerate(ab([(-.32, .262), (-.18, .345), (.06, .397), (.30, .380)], 6)[::2])]
-    # the papyrus on his head: three stalks, two buds bending
-    c = H.p([(-.03, .56)])[0]
-    for x1, y1, r, a, z in ((-.080, .046, .050, .60, .050), (.080, .046, .050, -.60, .050), (-.044, .068, .055, .28, .054), (.044, .068, .055, -.28, .054), (.0, .076, .060, 0, .058)):
-        b = ab([(c[0] + x1 * .15, c[1] - .012), (c[0] + x1 * .5, c[1] + y1 * .55), (c[0] + x1, c[1] + y1)], 8)
-        T.forma(mo.fita(b, [.012, .010]), '#4f8a4a', z, .003, .005, linha=(LF, '#17301f')); umbela(T, b[-1][0], b[-1][1], r, a, 1., 1.0, z + .001)
-    T.ouro(mo.fita(ab([(c[0] - .034, c[1] - .008), (c[0], c[1] + .001), (c[0] + .034, c[1] - .008)]), .018), .062, .004, .008, linha=(LF, TINTA))
-    # the near water, over his girdle: waves as they wrote them, fish, lotus, the young wheat already
-    f = np.vstack([onda(.175), [(.9, -.1), (-.1, -.1)]]); T.forma(f, ('#46aa98', '#17586a', (0, .18), (0, .0)), .046, .003, .014, linha=(LN, '#12404c'))
-    sopro(T, '#c8f0c8', .115, .165, .10, .7, .03, dentro=f if isinstance(f, skia.Path) else mo.via(f, True))
-    sopro(T, '#c8f0c8', .695, .165, .10, .7, .03, dentro=mo.via(f, True))
-    ep.ziguezague(T, -.02, .82, .012, .150, .0215, .044, .0046, .0029, '#10414f', 3, .8); T.linha(onda(.171), .0034, '#e4f5d6', .3)
-    ep.peixe(T.em(.235, .082, .190, .10), 'tilapia'); ep.peixe(T.em(.560, .072, .175, -.06, True), 'tainha'); ep.peixe(T.em(.400, .040, .110, 0), 'tilapia')
-    for x, y, r, a, k in ((.062, .125, .060, .10, 'azul'), (.735, .118, .066, -.10, 'azul'),
-            (.680, .070, .046, -.05, 'rosa')): T.linha(ab([(x - a * .1, -.02), (x, y * .5), (x, y)]), .006, '#1d5a48', .4); q = T.em(x, y, r, a); q.z0 = .050; lotus(q, k, 7, 1.05)
-    return acaba(T, .5, vario=.08, mao=.00035)
-
-
-def _jorro_agua(T, b, s, y, z):
-    """The water that leaves the jar: a band that widens, line by line, and breaks white where it meets the river."""
-    P = lambda k: ab([(b[0] + s * .0 + k * .012, b[1]), (b[0] + s * .028 + k * .018, b[1] - .035), (b[0] + s * .040 + k * .026, (b[1] + y) / 2 - .01), (b[0] + s * .040 + k * .040, y - .02)], 9)
-    f = np.vstack([P(-1), P(1)[::-1]]); T.forma(f, ('#7fd0c0', '#2f8f98', tuple(b), (b[0], y)), z, .006, .02, linha=(LN, '#12404c'))
-    with T.dentro(f):
-        for i, k in enumerate(np.linspace(-.8, .8, 6)): q = P(k); d = np.where(np.arange(len(q)) % 4 < 2, 1, -1) * .0022; T.linha(q + np.stack([d, d * 0], 1), .0024, ('#e9f8e0', '#1c6474')[i % 2], .5)
-
-
 # ------------------------------ apofis ------------------------------
 def serpente_grande(T, P, W, z, cores, centro, passo=.0165, filas=7):
     """The great serpent along the line P: rows of scales, each a little plate; the belly's bands on the side of `centro`, where the light is."""
@@ -1514,6 +1376,6 @@ def _arqueiro(L):
     mao(L, .010, .4765, .052, .0, P1, .064, 'punho', False, TINTA, '#eac09a')
 
 
-FAZ = dict(anubis=anubis, ammit=ammit, bastet=bastet, esfinge=esfinge, bennu=bennu, uraeus=uraeus, nilo=nilo, khepri=khepri, apofis=apofis, carro=carro)
+FAZ = dict(anubis=anubis, ammit=ammit, bastet=bastet, esfinge=esfinge, bennu=bennu, uraeus=uraeus, khepri=khepri, apofis=apofis, carro=carro)
 
 if __name__ == '__main__': banca('egipcio', FAZ)
