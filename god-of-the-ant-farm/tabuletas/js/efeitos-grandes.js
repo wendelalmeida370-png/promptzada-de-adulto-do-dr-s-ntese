@@ -331,13 +331,15 @@ void main() {
   } });
   def('milagre-nordico', { dura: 2.5, contato: 1.3, faz(c) {                // o Crepúsculo: neva, o sol sobe vermelho, e a boca do lobo se fecha nele
     const y = cam.cima, p = E.cabe(inicio(c).p, 1.95), o0 = p.clone().addScaledVector(y, .8).addScaledVector(cam.frente, .1),
-      sol = c.cartao('sol', { p: o0.clone().addScaledVector(y, -1), larg: .8, soma: .6, c1: c3('#ff6a2a'), c2: c3('#ffd08a'), luz: 1, e: [.46, 1], alfa: 0 });
+      sol = c.cartao('sol', { p: o0.clone().addScaledVector(y, -1), larg: .8, soma: .12, c1: c3('#ff6a2a'), c2: c3('#ffd08a'), luz: 1, e: [.46, 1], alfa: 0 });
       c.vai(0, .75, k => { sol.alfa = Math.min(1, k * 2); sol.p.copy(o0).addScaledVector(y, -1 * (1 - sai(k))); });
-    const b = c.cartao('boca', { p: o0, larg: .3, alto: .95, soma: 0, c1: c3('#e6eef6'), c2: c3('#7a0f14'), luz: 1, e: [1.1, 6], perto: .35, alfa: 0 });
-      c.vai(.65, .95, k => { b.alfa = k; b.larg = mix(.8, 1.25, mola(k)); b.e[0] = 1.15; }); c.vai(1.18, 1.3, k => { b.e[0] = 1.15 * (1 - entra(k)); sol.larg = .8 * (1 - .4 * k); });
+    const jaw = ['maxila-nordico', 'maxila-nordico-b'].map(n => c.poe(E.peca(n, { aura: c3('#7fb0ff'), solido: 1, brilho: .16, k: 0 }))), X1 = new THREE.Vector3(1, 0, 0), q0 = new THREE.Quaternion(), qg = new THREE.Quaternion();
+      const lobo = (ab, es, k) => jaw.forEach((m, i) => { const s = i ? -1 : 1; m.material.k = 1.1 * k; m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(cam.lado, cam.cima, cam.frente)).multiply(q0.setFromAxisAngle(X1, .20 - s * .50 * ab));
+        if (i) m.quaternion.multiply(qg.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI)); m.position.copy(o0).addScaledVector(cam.frente, -.35).addScaledVector(y, .06 + s * (.05 + .34 * ab) * es); m.scale.set(es * 1.05, es, es); });
+      c.vai(.55, .95, k => lobo(sai(k) * 1.1, mix(.9, 1.62, mola(k)), Math.min(1, k * 3))); c.vai(.95, 1.18, k => lobo(1.1 + .1 * k, 1.62, 1)); c.vai(1.18, 1.3, k => { lobo(1.2 * (1 - entra(k)), 1.62, 1); sol.larg = .8 * (1 - .4 * k); });
       c.em(1.3, () => { sol.alfa = 0; c.treme(.8, .5); c.clarao(c3('#ff5a2a'), .4, .25); E.onda(o0, { f: -.05, raio: .8 }); c.graos(K.brasa(), 130, bola(o0, .3, 3.4));
-      c.graos(K.faisca(c3('#ff8a3a')), 60, bola(o0, .2, 4)); c.escurece(.9, .12); }); c.vai(1.33, 1.52, k => { b.alfa = 1 - k; b.larg = 1.25 + .2 * k; });
-    const lb = grandeSinal(c, 'lobo', o0.clone().addScaledVector(y, .98), .3, .4, .5, { cor: c3('#9cc8ff') }); void lb; chuva(c, 0, 2.2, GR.neve(), 110);
+      c.graos(K.faisca(c3('#ff8a3a')), 60, bola(o0, .2, 4)); c.escurece(.9, .12); }); c.vai(1.34, 1.6, k => lobo(.10 * vaiVolta(k), 1.62, 1)); c.vai(1.75, 2.1, k => lobo(0, 1.62 * (1 - .12 * k), 1 - k));
+    chuva(c, 0, 2.2, GR.neve(), 110);
       c.anel(1.3, o0, { olho: 1, larg: 1.9, cor: c3('#ff6a3a') });
       for (let i = 0; i < 5; i++) c.raio(.75 + i * .12, c.ceu(p, 2.6, .1).addScaledVector(cam.lado, pm(1.3)), p.clone().add(tm.set(pm(1.4), 0, pm(1))).clone(),
       { cor: c3('#8fb8ff'), larg: .09, vezes: 2, dura: .14, galhos: 3 }); c.jorra(1.3, 2.1, K.cinza(), 60, q => { bola(o0, .5, .8)(q); });
