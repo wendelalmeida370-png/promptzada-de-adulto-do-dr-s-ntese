@@ -599,10 +599,12 @@
     const la = !fora && ear.lance ? M.pas.find(k => k.escada && k.st === ear.lance.s) : null;
     if (la) { const em = e => { const i = Object.assign({}, ear, { x: b.x + la.p[e][0] / TILE, y: b.y + la.p[e][1] / TILE, lv: M.salas[la.l[e]].lv, lance: null, era: null }); const R = A.rotas(i); R.ear = i; return R; }; const dois = [em(0), em(1)]; return Object.assign({}, dois[ear.lance.u < 0.5 ? 0 : 1], { dois, u: ear.lance.u, ear: null }); }
     const x = (ear.x - b.x) * TILE, y = (ear.y - b.y) * TILE; let s0 = fora ? -1 : A.salaEm(M, ear.lv, x, y);
-    // (a body going to and fro on a threshold stays in the room it was in till a foot past it: ear.era)
-    if (ear.era && ear.era[0] === b.id && ear.era[1] !== s0 && !fora) { const z = M.salas[ear.era[1]]; if (z && z.cod.some(i => { const m = M.P.rooms[i]; if (m.lv !== (ear.lv || 0)) return false; const c = caixa(m); return Math.hypot(Math.max(c[0] - x, 0, x - c[2]), Math.max(c[1] - y, 0, y - c[3])) < 0.3; })) s0 = z.i; } const n = M.pas.length * 2; const In = G.Interiors;
+    // (a body going to and fro on a threshold stays in the room it was in till it is a foot nearer the other: ear.era)
+    if (ear.era && ear.era[0] === b.id && ear.era[1] !== s0 && !fora) { const longe = q => { let d = Infinity; if (q) for (const i of q.cod) { const m = M.P.rooms[i]; if (m.lv !== (ear.lv || 0)) continue; const c = caixa(m); d = Math.min(d, Math.hypot(Math.max(c[0] - x, 0, x - c[2]), Math.max(c[1] - y, 0, y - c[3]))); } return d; };
+      const z = M.salas[ear.era[1]]; if (longe(z) - (s0 >= 0 ? longe(M.salas[s0]) : 0) < 0.3) s0 = z.i; } const n = M.pas.length * 2; const In = G.Interiors;
     const R = { b, M, x, y, lv: ear.lv || 0, s0, unica: s0 >= 0 && M.unica === s0, len: new Float64Array(n).fill(Infinity), perda: new Float64Array(n), ab: new Float64Array(n), passo: new Float64Array(n), prim: new Int16Array(n).fill(-1), seg: new Array(n).fill(null) };
     const folha = M.pas.map(() => null); const passa = j => folha[j] || (folha[j] = (() => { const k = M.pas[j]; if (k.folha === 'vao') return A.FOLHA.vao; const st = k.porta >= 0 ? In.doorState(b, k.porta) : null; return st && (st.state === 'aberta' || st.state === 'arrombada') ? A.FOLHA.vao : A.FOLHA[k.folha]; })());
+    R.solta = j => passa(j)[0]; // (how much of a sound the leaf of a passage lets by, as it stands now)
     const custo = new Float64Array(n).fill(Infinity), feito = new Uint8Array(n); const PESO = 8; // (a loss of e is worth so many metres of way)
     // (each doorway more, a little lost — as one leaves the one before it behind, m metres back: so that passing one is no step in what is heard)
     const VAO = m => 1 - 0.3 * Math.min(1, m / 2);
@@ -639,10 +641,17 @@
       g1 = h.g; ab1 = h.ab; ax = h.x; ay = h.y; via = h.via; dv = h.ml;
     }
     // (through: one wall between two rooms side by side, two past that; a floor for each storey, and beside the room below it a wall too, as far as one is from under it)
-    let g2 = 0; if (z0) { let k = 1; if (z.lv !== z0.lv) { k = Math.pow(A.SOBRADO, Math.max(1, Math.abs(z.lv - z0.lv))); if (pisada && z.lv === z0.lv + 1) k = A.PISADA; } const gap = Math.max(0, z.r[0] - z0.r[2], z0.r[0] - z.r[2], z.r[1] - z0.r[3], z0.r[1] - z.r[3]); const m = A.MURO[A.paredeDe(R.b)] || 0.05; if (k === 1) k = gap > 0.8 ? m * m : m; else if (gap > 0.05) { const e = Math.hypot(Math.max(z.r[0] - R.x, 0, R.x - z.r[2]), Math.max(z.r[1] - R.y, 0, R.y - z.r[3])); k *= Math.pow(m, G.clamp(e - gap, 0, gap > 0.8 ? 2 : 1)); } g2 = alcanca(reta) * k; }
+    let g2 = 0, tx = lx, ty = ly, td = reta; if (z0) {
+      const m = A.MURO[A.paredeDe(R.b)] || 0.05; const longe = q => Math.max(0, z.r[0] - q.r[2], q.r[0] - z.r[2], z.r[1] - q.r[3], q.r[1] - z.r[3]);
+      const piso = (q, qx, qy) => { const k = pisada && z.lv === q.lv + 1 ? A.PISADA : Math.pow(A.SOBRADO, Math.max(1, Math.abs(z.lv - q.lv))), gap = longe(q); if (gap <= 0.05) return k; const e = Math.hypot(Math.max(z.r[0] - qx, 0, qx - z.r[2]), Math.max(z.r[1] - qy, 0, qy - z.r[3])); return k * Math.pow(m, G.clamp(e - Math.min(gap, 0.8), 0, gap > 0.8 ? 2 : 1)); };
+      if (z.lv === z0.lv) g2 = alcanca(reta) * (longe(z0) > 0.8 ? m * m : m);
+      else { g2 = alcanca(reta) * piso(z0, R.x, R.y);
+        // (or down into the room next door, and in by its doorway: at a threshold, the same as from within that room)
+        for (const j of z0.pas) { const K = M.pas[j], o = K.l[0] === R.s0 ? 1 : 0, q = M.salas[K.l[o]]; if (!q || q === z0 || q.lv !== z0.lv || K.escada) continue; const p = K.p[o], d1 = Math.hypot(p[0] - R.x, p[1] - R.y), d2 = Math.hypot(p[0] - lx, p[1] - ly, dy); const g = alcanca(d1 + d2) * piso(q, p[0], p[1]) * R.solta(j) * (1 - 0.3 * Math.min(1, d1 / 2)); if (g > g2) { const perto = Math.min(1, d1 / 1.5); g2 = g; tx = lx + (p[0] - lx) * perto; ty = ly + (p[1] - ly) * perto; td = d1 + d2; } } }
+    }
     const e1 = g1 * g1, e2 = g2 * g2, som = e1 + e2; if (!(som > 0)) return { d: r3(dv / TILE), gain: 0, pan: 0, muf: 1, abafa: 1, sala: R.b.id };
-    const u = e1 / som; const px = (ax * u + lx * (1 - u) - R.x) / TILE, py = (ay * u + ly * (1 - u) - R.y) / TILE; const dd = Math.hypot(px, py); const lat = ear.rx === null ? 0 : px * ear.rx + py * ear.ry; const abafa = r3(ab1 * u + 0.92 * (1 - u));
-    return { d: r3((dv * u + reta * (1 - u)) / TILE), gain: r3(Math.sqrt(som)), pan: r3(dd < 1e-6 ? 0 : G.clamp(lat / Math.max(dd, 0.35), -1, 1)), muf: abafa > 0.5 ? 1 : 0, abafa, sala: R.b.id, umido: 1.2, via: u > 0.5 ? via : -2 };
+    const u = e1 / som; const px = (ax * u + tx * (1 - u) - R.x) / TILE, py = (ay * u + ty * (1 - u) - R.y) / TILE; const dd = Math.hypot(px, py); const lat = ear.rx === null ? 0 : px * ear.rx + py * ear.ry; const abafa = r3(ab1 * u + 0.92 * (1 - u));
+    return { d: r3((dv * u + td * (1 - u)) / TILE), gain: r3(Math.sqrt(som)), pan: r3(dd < 1e-6 ? 0 : G.clamp(lat / Math.max(dd, 0.35), -1, 1)), muf: abafa > 0.5 ? 1 : 0, abafa, sala: R.b.id, umido: 1.2, via: u > 0.5 ? via : -2 };
   };
   // the floor under a foot in a room of a building of rooms: a mat or a carpet of the plan where it lies, else the floor the 3D lays
   A.pisoEm = function (b, lv, x, y) {
