@@ -72,8 +72,8 @@
     r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 1; r.info.autoReset = false; r.debug.checkShaderErrors = /[?&]prova/.test(location.search);
     const c = Ce.cena = new THREE.Scene(); c.background = new THREE.Color(0x070504);
     Ce.camera = new THREE.PerspectiveCamera(34, 1, .1, 60); c.add(Ce.camera);
-    // a luz que manda: uma chama alta, atrás e à esquerda; o cone dela morre antes da beira da mesa e o altar fica o mais claro
-    const L = Ce.luz = new THREE.SpotLight(0xffc98a, 150, 0, .52, .95, 2); L.position.set(-3.6, 7.6, -3.4); L.target.position.set(.15, 0, .35); L.castShadow = true;
+    // a luz que manda: uma chama alta, à esquerda e um pouco à frente (o que se segura de pé também a recebe); o cone dela morre antes da beira da mesa e o altar fica o mais claro
+    const L = Ce.luz = new THREE.SpotLight(0xffc98a, 230, 0, .50, .95, 2); L.position.set(-3.7, 7.6, 1.9); L.target.position.set(.1, 0, -.1); L.castShadow = true;
     L.shadow.mapSize.set(NIVEL[nivel].sombra, NIVEL[nivel].sombra); L.shadow.camera.near = 3; L.shadow.camera.far = 16; L.shadow.bias = -.0006; L.shadow.normalBias = .02; L.shadow.radius = 3; c.add(L, L.target);
     const F = Ce.fria = new THREE.DirectionalLight(0x7fa4e6, .55); F.position.set(5, 3.2, -6); c.add(F);
     if (Ce.Luz) Ce.Luz.abre(r, c);
