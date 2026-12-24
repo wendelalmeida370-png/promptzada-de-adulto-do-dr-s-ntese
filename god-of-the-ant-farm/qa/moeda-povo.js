@@ -12,7 +12,7 @@
 //      e o preço da feira e o do mercador a leem
 //  d11 sem coletoria: pesa-se e conta-se no mercado ou no armazém, uma vez por dia; cunhar pede a forja
 //  d9  o rosto: outro governante, outro cunho; o mesmo, o mesmo; o desenho são (sem número quebrado, sem letra) e o mundo igual
-//  d10 nada do nada: num mundo de vinte anos, toda moeda que nasceu nasceu do material, e a soma das moedas do mundo fecha com o livro
+//  d10 nada do nada: num mundo de dez anos, toda moeda que nasceu nasceu do material, e a soma das moedas do mundo fecha com o livro
 const M = require('./nodemundo.js'); const G = M.load({ qa: true, extra: ['js/feicao.js'] });
 const D = G.Depot, E = G.Eco, V = G.Village, Di = G.Dinheiro;
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; const fails = [];
@@ -101,6 +101,12 @@ parte('d5', () => {
   S.ores.push({ id: S.nextId++, x: at[0], y: at[1], kind: 'prata', amt: 80, max: 80, mine: 0 }); const pede = () => { const w = []; E.plan(c.set, c.f, { siteTypes: {} }, w, 30); return w.includes('mina'); };
   poe(c, 'prata', 0); const com = pede(); poe(c, 'prata', 60); const sem = pede();
   ok('d5 a mina só enquanto precisa', certo && com === true && sem === false, `quer prata: ${CIVS.filter(c => q[c].sabe[0]).join(', ')}; quer cobre sem o bronze: ${CIVS.filter(c => q[c].sabe[1]).join(', ')}; o planejador grego com o armazém vazio ${com ? 'pede' : 'não pede'} a mina de prata, com 60 de prata ${sem ? 'pede' : 'não pede'}`);
+  // (L-2415: the miners shared — a mine of gold and one of copper dug first, the silver last, and four miners at the first two)
+  G.Civ.learn(c.f, 'bronze', 'prova'); const mina = kind => { const o = { id: S.nextId++, x: at[0], y: at[1], kind, amt: 80, max: 80, mine: 0 }; S.ores.push(o); const b = { id: S.nextId++, type: 'mina', set: c.set.id, built: true, ore: o.id, x: at[0], y: at[1], w: 1, h: 1, hp: 1 }; S.buildings.set(b.id, b); return b.id; };
+  const L = [mina('ouro'), mina('cobre'), mina('prata')]; const vs = [...S.villagers.values()].filter(v => v.set === c.set.id && v.age >= 16).slice(0, 4); for (const v of S.villagers.values()) if (v.role === 'mineiro') v.role = 'coletor';
+  const conta = () => L.map(id => vs.filter(v => v.job === id).length).join('/'); const reparte = (cobre, donde) => { vs.forEach((v, i) => { v.role = 'mineiro'; v.job = donde(i); }); poe(c, 'prata', 0); poe(c, 'cobre', cobre); G.inSim++; E.place(c.set); const a = conta(); E.place(c.set); const b = conta(); G.inSim--; return a === b ? a : a + ' depois ' + b; };
+  const farto = reparte(66, i => L[1]), falta = reparte(0, i => L[i < 2 ? 0 : 1]), ouro = reparte(66, i => L[0]);
+  ok('d5 os mineiros repartidos', vs.length === 4 && farto === '2/0/2' && /^(2\/1\/1|1\/2\/1|1\/1\/2)$/.test(falta) && ouro === '2/0/2', `quatro mineiros, as minas de ouro/cobre/prata: com 66 de cobre no armazém ${farto}; com nada no armazém ${falta}; todos no ouro ${ouro}`);
 });
 
 parte('d6', () => {
@@ -131,7 +137,9 @@ parte('d9', () => {
 });
 
 parte('d10', () => {
-  const BONS = new Set(['cunhagem', 'pesagem', 'contagem', 'chuva-de-moedas', 'ouro-achado']); M.novo({ seed: 9, type: 'continente', size: 96, tribes: 3, civs: ['grego', 'asteca', 'nordico'] }); const S = G.S; for (const f of S.factions.values()) for (const k of ['roda', 'escrita', 'moeda']) G.Civ.learn(f, k, 'prova'); const L0 = linhas.length = 0; const m0 = moedas(); M.saltar(+process.env.ANOS || 20);
+  const BONS = new Set(['cunhagem', 'pesagem', 'contagem', 'chuva-de-moedas', 'ouro-achado']); M.novo({ seed: 9, type: 'continente', size: 96, tribes: 3, civs: ['grego', 'asteca', 'nordico'] }); const S = G.S; for (const f of S.factions.values()) for (const k of ['roda', 'escrita', 'moeda']) G.Civ.learn(f, k, 'prova'); 
+  // (a small people opens its mine late: the hand gives each its stuff, as a mine or a grove would)
+  G.inSim++; for (const f of S.factions.values()) D.make('f:' + f.id, Di.do(f).k, 40, { code: 'prova' }); G.inSim--; linhas.length = 0; const m0 = moedas(); M.saltar(+process.env.ANOS || 10);
   let nasc = 0, fim = 0; const de = {}, para = {}; for (const e of linhas) if (e[5] === 'moedas') { if (e[3][0] === '@') { nasc += e[6]; de[e[8]] = r2((de[e[8]] || 0) + e[6]); } if (e[4][0] === '@') { fim += e[6]; para[e[8]] = r2((para[e[8]] || 0) + e[6]); } } let loc = 0; for (const s of S.acts || []) { } for (const l of (S.loose || [])) if (l.k === 'moedas') loc += l.n;
   // (whatever else keeps coins — a table's pot, a bag on the ground — is read from the ledger: what went in and has not come out)
   const fora = {}; for (const e of linhas) if (e[5] === 'moedas') for (const [r, s] of [[e[3], -1], [e[4], 1]]) if (!/^[fhpv@]/.test(r)) fora[r] = (fora[r] || 0) + s * e[6]; const out = Object.values(fora).reduce((a, b) => a + b, 0); const m1 = moedas(); const ruins = Object.keys(de).filter(k => !BONS.has(k)); const q = bad(); const dif = r2(m1 - m0 - nasc + fim + out);

@@ -91,7 +91,7 @@ if (on('o1')) {
   M.abrir(JSON.parse(JSON.stringify(raw))); S = G.S; M.viver(1);
   const by = k => S.ores.filter(o => o.kind === k);
   const cu = by('cobre'), sn = by('estanho');
-  if (S.oresV !== 2) bad.push('a versão das jazidas ' + S.oresV);
+  if (S.oresV !== 3 || !by('prata').length) bad.push('a versão das jazidas ' + S.oresV + ', a prata ' + by('prata').length); // (3: the silver of the peoples' money, D-1171 — where it lies, moeda-povo d1)
   if (cu.length < 4 || sn.length < 2 || sn.length >= cu.length) bad.push(`cobre ${cu.length}, estanho ${sn.length}`);
   const N = G.N; const river = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (W.inb(x + dx, y + dy) && S.type[(y + dy) * N + x + dx] === T.RIVER) return true; return false; };
   for (const o of cu) { const i = o.y * N + o.x; if (!(S.type[i] === T.ROCKY || W.tileH(i) > G.SEA + 2.0)) bad.push(`cobre fora das colinas em ${o.x},${o.y}`); }
@@ -102,7 +102,7 @@ if (on('o1')) {
   const a = M.novo({ seed: 7, type: 'ilha', size: 64, tribes: 2 }); M.viver(0.2); const k1 = JSON.stringify(a.ores.map(o => [o.kind, o.x, o.y, o.max]));
   const b = M.novo({ seed: 7, type: 'ilha', size: 64, tribes: 2 }); M.viver(0.2); const k2 = JSON.stringify(b.ores.map(o => [o.kind, o.x, o.y, o.max]));
   if (k1 !== k2) bad.push('a mesma semente, outras jazidas');
-  M.salvarCarregar(); const k3 = JSON.stringify(G.S.ores.map(o => [o.kind, o.x, o.y, o.max])); if (k3 !== k2 || G.S.oresV !== 2) bad.push('o save mudou as jazidas');
+  M.salvarCarregar(); const k3 = JSON.stringify(G.S.ores.map(o => [o.kind, o.x, o.y, o.max])); if (k3 !== k2 || G.S.oresV !== 3) bad.push('o save mudou as jazidas');
   const kinds = {}; for (const o of G.S.ores) kinds[o.kind] = (kinds[o.kind] || 0) + 1;
   ok('o1 as jazidas: o cobre das colinas, o estanho raro, onde a pedra os põe', !bad.length && !errs(), `o save antigo das provas (de antes das jazidas): ${cu.length} de cobre, ${sn.length} de estanho, o ferro e o ouro onde estavam; mundo novo (ilha 64): ${JSON.stringify(kinds)}, iguais na mesma semente e depois do save${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
 }

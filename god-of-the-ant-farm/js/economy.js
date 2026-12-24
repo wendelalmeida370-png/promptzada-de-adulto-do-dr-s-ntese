@@ -297,7 +297,7 @@
         case 'acougue': n = E.penCount(set.id) >= 4 ? 1 : 0; break;
         // (the wool's share as it always was; of the field's fibres, a hand a whole batch of one of them — two halves of two fibres weave nothing: L-2306)
         case 'tecelagem': n = Math.min(3, (st.la >= 2 || (b.inv && b.inv.la >= 2) ? 1 + Math.floor(st.la / 8) : 0) + E.fornadas(b, fac) + (b.inv && b.inv.tecido > 0 ? 1 : 0)); break;
-        case 'mina': { const o = S.ores && S.ores.find(q => q.id === b.ore); n = o && o.amt > 0 && !E.oreEnough(fac, o.kind, 2) ? Math.min(4, 2 + Math.floor(pop / 60)) : 0; break; }
+        case 'mina': n = E.mineHands(b, fac, pop); break;
         // (the forge asks its smiths while there is a metal it works — or a batch under way —; with nothing to forge, a hand for what lies on its shelf)
         case 'forja': n = E.forgeMetal(fac, b, 2) || (G.Oficio && G.Oficio.batches(b).length) ? 2 : (b.inv && (b.inv.armas || b.inv.ferramentas) ? 1 : 0); break;
         case 'ourives': n = st.ouro >= 1 || (b.inv && b.inv.ouro) ? 1 : 0; break;
@@ -403,11 +403,19 @@
   // a miner of Tenochtitlan in the metrópole of the generation 28, kept his post at a spent gold mine and stood a third of a day
   // at his door, as tired as at work, L-827. With no post he is a miner of the hills — the stone and the wood, villagers.js —
   // until the trade's memory lets him go: E.demand asks no miner of a spent vein)
+  // (the hands a mine asks: none when its vein is out, or when the store holds plenty of that ore already. And E.place reads the same
+  // number: every mine had its four posts whatever was asked, filled in the order they were dug, so the newest got nobody — a Greek
+  // people sat on 410 of copper, a Norse one on its gold, each with a silver mine nobody had ever gone down, and no money: L-2415)
+  E.mineHands = (b, fac, pop) => { const o = (G.S.ores || []).find(q => q.id === b.ore); return o && o.amt > 0 && !E.oreEnough(fac, o.kind, 2) ? Math.min(4, 2 + Math.floor(pop / 60)) : 0; };
   const spent = E.spent = b => b.type === 'mina' && !(((G.S.ores || []).find(q => q.id === b.ore) || {}).amt > 0);
   // every worker of a workplace role gets a concrete workplace (and keeps it)
   E.place = function (set) {
-    const S = G.S; const slots = new Map();
-    for (const b of S.buildings.values()) { if (b.set !== set.id || !b.built || spent(b)) continue; const j = E.jobsOf(b); if (j && j.n > 0) slots.set(b.id, { b, left: j.n, role: j.role }); }
+    const S = G.S; const slots = new Map(); const fac = G.Fac.get(set.fac), pop = G.Village.pop(set.id);
+    for (const b of S.buildings.values()) {
+      if (b.set !== set.id || !b.built || spent(b)) continue; const j = E.jobsOf(b); if (!j || !(j.n > 0)) continue;
+      const ask = b.type === 'mina' && fac ? E.mineHands(b, fac, pop) : 0; if (b.type === 'mina' && !ask) continue;
+      slots.set(b.id, { b, left: j.n, role: j.role, ask });
+    }
     const workers = [];
     for (const v of S.villagers.values()) {
       if (v.set !== set.id || v.captive) continue;
@@ -430,12 +438,15 @@
       for (const s of slots.values()) { if (s.left <= 0 || s.role !== v.role) continue; const d = G.dist2(v.x, v.y, s.b.x, s.b.y); if (d < bd) { bd = d; best = s; } }
       if (best) { v.job = best.b.id; best.left--; }
     }
-    // idle miners take up the free places in the mines
-    for (const s of slots.values()) {
-      if (s.b.type !== 'mina' || s.left <= 0) continue;
-      const o = S.ores && S.ores.find(q => q.id === s.b.ore); if (!o || o.amt <= 0) continue;
-      for (const v of S.villagers.values()) { if (s.left <= 0) break; if (v.set === set.id && v.role === 'mineiro' && !v.job && !v.captive) { v.job = s.b.id; s.left--; } }
+    // the miners, shared: one for every mine before the second of any — of those without a post, or else of the mine that has more —,
+    // up to what each asks; and the ones left over take the free places
+    const mines = [...slots.values()].filter(s => s.b.type === 'mina'); if (!mines.length) return;
+    const got = s => E.jobsOf(s.b).n - s.left; const miners = [...S.villagers.values()].filter(v => v.set === set.id && v.role === 'mineiro' && !v.captive);
+    const send = (v, s) => { const s0 = v.job && slots.get(v.job); if (s0) s0.left++; v.job = s.b.id; s.left--; };
+    for (let q = 1; q <= 4; q++) for (const s of mines) {
+      if (s.ask < q || got(s) >= q) continue; const v = miners.find(v => !v.job) || miners.find(v => { const s0 = v.job !== s.b.id && slots.get(v.job); return !!s0 && got(s0) > q; }); if (v) send(v, s);
     }
+    for (const s of mines) for (const v of miners) { if (s.left <= 0) break; if (!v.job) send(v, s); }
   };
 
   // ------------------------------ money ------------------------------

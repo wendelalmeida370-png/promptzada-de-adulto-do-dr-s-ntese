@@ -954,7 +954,7 @@ function stallNow() {
       const owe = r2(Object.values(z.owe).reduce((a, b) => a + b, 0));
       G.Possess.release('deus'); M.viver(0.2);
       // (the people learns the coin — a dream sent by the god, by the world's own door), and the stall closes
-      learn0.call(G.Civ, f, 'moeda', 'divina'); const coinNow = E.coinage(f.id);
+      learn0.call(G.Civ, f, 'moeda', 'divina'); G.Dinheiro.prova(f); const coinNow = E.coinage(f.id);
       const Lw = S.ledgerN; B.close(z, 'teste'); M.viver(0.2);
       const lines = book('acerto', e => e[0] > Lw); const toStore = lines.every(e => e[4] === 'f:' + f.id);
       fine = tk.ok && r.ok && owe > 0 && coinNow && lines.length >= 1 && toStore && !Object.keys(z.owe).length && !bad().length;
