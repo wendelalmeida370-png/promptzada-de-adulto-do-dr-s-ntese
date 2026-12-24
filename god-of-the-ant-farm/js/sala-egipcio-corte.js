@@ -23,7 +23,7 @@
 (function (G) {
   const Sa = G.Sala3D; if (!Sa || !Sa.oficina || !Sa.oficina.egipcio) return;
   const { GOLA, TORO, NOITE, CLARO, DIA, corrido, esteiras, arca, movel } = Sa.oficina.egipcio;
-  const LADOS = ['fundo', 'dir', 'frente', 'esq'], PE = 0.25, DADO = 0.8, MJ = 0.13, MP = 0.2, TERRA = '#7d3424', JUNCO = [0.62, 0.80, 0.42];
+  const LADOS = ['fundo', 'dir', 'frente', 'esq'], PE = 0.25, DADO = 0.8, MJ = 0.13, MP = 0.2, TERRA = '#7d3424', JUNCO = [0.62, 0.80, 0.42], CEU = [1.55, 1.5, 1.42]; // (CEU: a ceiling is lit only by what the floor gives back — its painter's colours lifted, or the night has no stars)
   const parede = (S, k) => !S.lados[k].aberto, giro = F => Math.atan2(F.n[0], F.n[1]), em = (F, u, y, d) => [F.o[0] + F.u[0] * u + F.n[0] * d, y, F.o[1] + F.u[1] * u + F.n[1] * d], uDe = (F, it) => (it.x - F.o[0]) * F.u[0] + (it.z - F.o[1]) * F.u[1], longeDe = (F, it) => (it.x - F.o[0]) * F.n[0] + (it.z - F.o[1]) * F.n[1];
   const mol = v => (v.tipo === 'janela' ? MJ : MP);
   // (the free runs of a side between two heights, the frames of its openings out)
@@ -48,7 +48,7 @@
   // one lies under each. Its bunches (the pack's 'cacho') hang free under the leaves. → the lowest place of it
   function latada(S, K) {
     const W = S.W / 2, D = S.D / 2, n = Math.max(1, Math.round(S.D / 1.5)), p = S.D / n, y = S.H - 0.09, f = 0.14, furos = pocos(S, true), r = 0.052, alto = z => { const v = (z + D) / p; return y - f * Math.sin(Math.PI * (v - Math.floor(v + 1e-9))); };
-    for (let i = 0; i < n; i++) for (const c of sobra([-W, -D + p * i, W, -D + p * (i + 1)], furos)) { const w = c[2] - c[0], d = c[3] - c[1], z0 = -D + p * i; K.superficie({ tile: 'parreira', nu: Math.max(2, Math.round(w / 0.5)), nv: 10, f: (u, v) => { const z = c[1] + v * d, t = Math.max(0, Math.min(1, (z - z0) / p)); return [c[0] + u * w, y - f * Math.sin(Math.PI * t), z]; }, uv: (u, v) => [(c[0] + u * w) / 3, 0.25 + 0.5 * (i + (c[1] + v * d - z0) / p)], sh: (u, v) => { const z = c[1] + v * d, x = c[0] + u * w; return 1 - 0.3 * Math.exp(-(W - Math.abs(x)) / 0.3) - 0.22 * Math.exp(-Math.min(z - z0, z0 + p - z) / 0.12); } }); }
+    for (let i = 0; i < n; i++) for (const c of sobra([-W, -D + p * i, W, -D + p * (i + 1)], furos)) { const w = c[2] - c[0], d = c[3] - c[1], z0 = -D + p * i; K.superficie({ tile: 'parreira', cor: CEU, nu: Math.max(2, Math.round(w / 0.5)), nv: 10, f: (u, v) => { const z = c[1] + v * d, t = Math.max(0, Math.min(1, (z - z0) / p)); return [c[0] + u * w, y - f * Math.sin(Math.PI * t), z]; }, uv: (u, v) => [(c[0] + u * w) / 3, 0.25 + 0.5 * (i + (c[1] + v * d - z0) / p)], sh: (u, v) => { const z = c[1] + v * d, x = c[0] + u * w; return 1 - 0.3 * Math.exp(-(W - Math.abs(x)) / 0.3) - 0.22 * Math.exp(-Math.min(z - z0, z0 + p - z) / 0.12); } }); }
     const C = []; for (let i = 0; i <= 14; i++) { const a = Math.PI * 2 * i / 14; C.push([r * Math.cos(a), r * Math.sin(a)]); }
     for (let i = 0; i <= n; i++) { const z = Math.max(-D + 0.05, Math.min(D - 0.05, -D + p * i)); for (const c of sobra([-W, z - 0.03, W, z + 0.03], furos)) if (c[3] - c[1] > 0.05) K.varre(C, [[c[0], y - 0.035, z], [c[2], y - 0.035, z]], { trim: 'toro', corte: 'olho' }); }
     for (const h of furos) boca(S, K, h, y - f - 0.03);
@@ -64,7 +64,7 @@
     for (const k of ['esq', 'fundo', 'dir', 'frente']) if (parede(S, k)) for (const [a, b] of livres(S, K, k, y + 0.01, y + h - 0.01)) {
       const L = b - a; let m = null; for (const v0 of VAGOS) for (const v1 of vs) { const d = v1 - v0; if (d < 0.5 || d > L + 0.06) continue; const c = Math.abs(L - d) + (Math.abs((v0 - at + 6.4 + 12.8) % 12.8 - 6.4)) * 0.03; if (!m || c < m.c) m = { c, v0, v1, d }; }
       if (!m) { ponta(K, k, a, b, y, h); continue; }
-      const g = Math.max(0, (L - m.d) / 2), u0 = a + (g > 0.03 ? g : 0), u1 = b - (g > 0.03 ? g : 0); at = m.v1 % 12.8; K.linha('festa', { lados: [k], de: u0, ate: u1, y, h, sai: 0.03, mais: ['festa-2'], cor: [1.2, 1.12, 0.96], fase: (m.v0 + m.v1) / 2 / 6.4 });
+      const g = Math.max(0, (L - m.d) / 2), u0 = a + (g > 0.03 ? g : 0), u1 = b - (g > 0.03 ? g : 0); at = m.v1 % 12.8; K.linha('festa', { lados: [k], de: u0, ate: u1, y, h, sai: 0.03, mais: ['festa-2'], cor: [1.34, 1.23, 1.02], fase: (m.v0 + m.v1) / 2 / 6.4 });
       if (g > 0.03) for (const [x0, x1] of [[a, u0], [u1, b]]) ponta(K, k, x0, x1, y, h); }
   }
   // (what is over at its ends: red earth where it is a hand wide, else a mat of reeds between two posts of it)
@@ -72,7 +72,7 @@
 
   // ------------------------------ the walls ------------------------------
   // the foot of black stone and over it the painted doors, to 1.05 m
-  function pe(S, K, q) { const T = G.Nobre3D.trim(S.povo, 'rodape'), n = T ? 2 * (S.W + S.D) / T.len : 1; if (Math.abs(n / Math.max(1, Math.round(n)) - 1) < 0.1) K.linha('rodape', { y: 0, sai: 0.06 }); else for (const k of LADOS) K.linha('rodape', { lados: [k], y: 0, sai: 0.06 }); /* (round a small room the ring would pull it out of its measure) */ if (!q || q.dado !== false) K.linha('nichos', { y: PE, h: DADO, sai: 0.045, cor: (q && q.cor) || [0.86, 0.82, 0.82] }); }
+  function pe(S, K, q) { const T = G.Nobre3D.trim(S.povo, 'rodape'), n = T ? 2 * (S.W + S.D) / T.len : 1; if (Math.abs(n / Math.max(1, Math.round(n)) - 1) < 0.1) K.linha('rodape', { y: 0, sai: 0.06 }); else for (const k of LADOS) K.linha('rodape', { lados: [k], y: 0, sai: 0.06 }); /* (round a small room the ring would pull it out of its measure) */ if (!q || q.dado !== false) K.linha('nichos', { y: PE, h: DADO, sai: 0.045, cor: (q && q.cor) || [1.06, 1, 0.96] }); }
   // the crown: khekers, the roll and the cavetto, their top at y; behind them the night, to the ceiling. → the khekers' foot
   function coroa(S, K, y, q) { q = q || {}; const g = q.gola === undefined ? 0.24 : q.gola, t = 0.085, hk = q.kheker === undefined ? 0.42 : q.kheker, yk = y - g - t - hk; if (g) K.linha('gola', { y: y - g, perfil: GOLA(g, 0.17) }); K.linha('toro', { y: y - g - t, perfil: TORO(t, 0.075) }); if (hk) K.linha('kheker', { y: yk, h: hk, sai: 0.035 });
     for (const k of LADOS) if (parede(S, k)) K.parede(k, { de: yk, ate: S.H - 0.004, tile: 'reboco', sai: 0.014, cor: NOITE }); return yk; }
@@ -116,9 +116,9 @@
 
   // white walls hung with mats, the painted shelf over them; the baboon over the ruler's chair
   function gabinete(S, K) {
-    const yV = teto(S, K, 'espirais'), yk = coroa(S, K, yV), g = 0.45, yg = Math.min(yk - g - 0.12, 2.98); pe(S, K, { dado: false }); K.linha('degrau', { y: PE, sai: 0.03 }); for (const k of LADOS) if (parede(S, k)) cal(S, K, k, PE + 0.14, yk + 0.02); K.linha('gavetas', { y: yg, h: g, sai: 0.036 }); vaos(S, K, yg); K.pedra({ tile: 'reboco', cor: CLARO });
+    const yV = teto(S, K, 'espirais', { cor: CEU }), yk = coroa(S, K, yV), g = 0.45, yg = Math.min(yk - g - 0.12, 2.98); pe(S, K, { dado: false }); K.linha('degrau', { y: PE, sai: 0.03 }); for (const k of LADOS) if (parede(S, k)) cal(S, K, k, PE + 0.14, yk + 0.02); K.linha('gavetas', { y: yg, h: g, sai: 0.036 }); vaos(S, K, yg); K.pedra({ tile: 'reboco', cor: CLARO });
     const c = S.itens.find(q => q.kind === 'cadeira-alta'); let nk = null, nu = [0, 0]; if (c && K.tem('mural', 'babuino')) { nk = LADOS.filter(k => parede(S, k)).sort((a, b) => longeDe(S.lados[a], c) - longeDe(S.lados[b], c))[0]; const F = S.lados[nk], w = 1.16, run = livres(S, K, nk, 1.5, 2.8).find(r => r[1] - r[0] > w + 0.3 && uDe(F, c) > r[0] && uDe(F, c) < r[1]); if (run) { const u = Math.max(run[0] + w / 2 + 0.14, Math.min(run[1] - w / 2 - 0.14, uDe(F, c))), y = 1.62; nu = [u - w / 2 - 0.2, u + w / 2 + 0.2]; K.parede(nk, { u0: u - w / 2, u1: u + w / 2, de: y, ate: y + w, mural: 'babuino', sai: 0.03 }); K.moldura(nk, { tipo: 'janela', u0: u - w / 2, u1: u + w / 2, y0: y, y1: y + w }, { trim: 'batente', w: 0.11, perfil: [[0.028, 0, 0.02], [0.07, 0.004, 0.1], [0.085, 0.03, 0.4], [0.085, 0.08, 0.7], [0.05, 0.106, 0.95], [0.012, 0.11, 0.99]] }); } else nk = null; }
-    for (const k of LADOS) if (parede(S, k)) esteiras(S, K, k, 0.5, yg - 0.14, [...tapados(S, k), ...(k === nk ? [nu] : [])], JUNCO);
+    for (const k of LADOS) if (parede(S, k)) esteiras(S, K, k, 0.5, yg - 0.14, [...tapados(S, k), ...(k === nk ? [nu] : [])], JUNCO, 0.62);
     pecas(S, K); const mp = S.itens.find(q => q.kind === 'mesa-mapa'); if (mp && K.mapa) K.mapa(mp, { y: 0.862, margem: 0.1, modelo: 'mesa-mapa' }); portaForte(S, K); chao(S, K, 0.12, 0.34); K.fachos({ k: 1 });
   }
   gabinete.grupo = 'corte';
@@ -129,7 +129,7 @@
 
   // a white coffer under the night: what it keeps, painted round it in two registers
   function tesouro(S, K) {
-    const yV = noite(S, K, 0.62, '#9aa0b8'), yk = coroa(S, K, yV, { gola: 0, kheker: 0.4 }), g = 0.48; pe(S, K, { dado: false }); K.linha('degrau', { y: PE, sai: 0.03 }); for (const k of LADOS) if (parede(S, k)) cal(S, K, k, PE + 0.14, yk + 0.02);
+    const yV = noite(S, K, 0.62, CEU), yk = coroa(S, K, yV, { gola: 0, kheker: 0.4 }), g = 0.48; pe(S, K, { dado: false }); K.linha('degrau', { y: PE, sai: 0.03 }); for (const k of LADOS) if (parede(S, k)) cal(S, K, k, PE + 0.14, yk + 0.02);
     for (const y of [1.2, 2.06]) K.linha('gavetas', { y, h: g, sai: 0.036 }); for (const y of [1.72, 2.58]) K.linha('degrau', { y, h: 0.12, sai: 0.03 }); vaos(S, K, yk); K.pedra({ tile: 'reboco', cor: CLARO }); lua(S, K, yV); pecas(S, K); portaForte(S, K); chao(S, K, 0.12, 0); K.fachos({ k: 1 });
   }
   tesouro.grupo = 'corte';
@@ -138,7 +138,7 @@
 
   // the ruler's chamber: the stars low over the bed, the ducks rising from the reeds on the sides the day comes in by, the others white, with their mats
   function aposento(S, K) {
-    const cc = S.itens.some(q => q.kind === 'cama-casal'), yV = noite(S, K, 0.78), yk = coroa(S, K, yV, { gola: 0, kheker: 0.38 }), y0 = PE + DADO, e = Math.min(1, Math.max(0.6, (yk + 0.02 - y0) / 3.3)); pe(S, K); const luz = LADOS.filter(k => parede(S, k) && K.vaos(k, 'janela').length); if (!luz.length) luz.push('fundo');
+    const cc = S.itens.some(q => q.kind === 'cama-casal'), yV = noite(S, K, 0.78, CEU), yk = coroa(S, K, yV, { gola: 0, kheker: 0.38 }), y0 = PE + DADO, e = Math.min(1, Math.max(0.6, (yk + 0.02 - y0) / 3.3)); pe(S, K); const luz = LADOS.filter(k => parede(S, k) && K.vaos(k, 'janela').length); if (!luz.length) luz.push('fundo');
     LADOS.forEach((k, i) => { if (!parede(S, k)) return; if (luz.includes(k)) corrido(S, K, k, 'pantano', y0, yk + 0.02, -2.4 + i * 1.7, { cor: DIA, escala: e }); else { cal(S, K, k, y0, yk + 0.02); esteiras(S, K, k, y0 + 0.1, yk - 0.16, tapados(S, k), JUNCO, 0.95); } }); vaos(S, K, yk); K.pedra({ tile: 'reboco', cor: CLARO }); if (cc) lua(S, K, yV);
     pecas(S, K); chao(S, K, 0.12, 0.34); const b = S.itens.find(q => q.kind === 'cama-casal'); if (b) { const v = Math.abs(Math.sin(b.ry)) > 0.7, n = [Math.sin(b.ry), Math.cos(b.ry)], w = (v ? b.d : b.w) / 2 + 0.42, d = (v ? b.w : b.d) / 2 + 0.42; tapete(S, K, [b.x - w + n[0] * 0.3, b.z - d + n[1] * 0.3, b.x + w + n[0] * 0.3, b.z + d + n[1] * 0.3]); } K.fachos({ k: 1 });
   }
@@ -146,7 +146,7 @@
 
   // where the family sits and eats, and where a guest sleeps: white, a garland of lotus over the openings, the spirals overhead
   function clara(S, K, q) {
-    const yV = teto(S, K, q.teto, { cor: q.cor }), yk = coroa(S, K, yV), y0 = PE + DADO, yb = Math.min(yk - 0.52, 2.98); pe(S, K); for (const k of LADOS) if (parede(S, k)) { cal(S, K, k, y0, yk + 0.02); if (k === q.pantano) corrido(S, K, k, 'pantano', y0, yb, -1.9, { cor: DIA, escala: 0.6 }); else esteiras(S, K, k, y0 + 0.1, yb - 0.14, tapados(S, k), JUNCO, 0.95); } K.linha('borda-piso', { y: yb, h: 0.4, sai: 0.034 }); vaos(S, K, yb); K.pedra({ tile: 'reboco', cor: CLARO }); pecas(S, K); chao(S, K, 0.12, 0.34); K.fachos({ k: 1 });
+    const yV = teto(S, K, q.teto, { cor: CEU }), yk = coroa(S, K, yV), y0 = PE + DADO, yb = Math.min(yk - 0.52, 2.98); pe(S, K); for (const k of LADOS) if (parede(S, k)) { cal(S, K, k, y0, yk + 0.02); if (k === q.pantano) corrido(S, K, k, 'pantano', y0, yb, -1.9, { cor: DIA, escala: 0.6 }); else esteiras(S, K, k, y0 + 0.1, yb - 0.14, tapados(S, k), JUNCO, 0.95); } K.linha('borda-piso', { y: yb, h: 0.4, sai: 0.034 }); vaos(S, K, yb); K.pedra({ tile: 'reboco', cor: CLARO }); pecas(S, K); chao(S, K, 0.12, 0.34); K.fachos({ k: 1 });
   }
   // (the side with the most whole wall between the dado and the garland: there the marsh is painted)
   const cheia = (S, K) => { const m = k => Math.max(0, ...livres(S, K, k, 1.1, 2.9).map(q => q[1] - q[0])); return LADOS.filter(k => parede(S, k)).sort((a, b) => m(b) - m(a))[0]; };
