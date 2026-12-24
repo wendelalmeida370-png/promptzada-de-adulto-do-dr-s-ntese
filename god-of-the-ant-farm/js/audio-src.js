@@ -805,7 +805,7 @@
     // (what of the street an air lets in: under the open sky, all that its walls do not cut; in a room with neither a window nor a door to it, next
     // to nothing — and in any other, less than a house of one room: there is a whole building about it. On a flight, between the two: A.entre)
     const ar = (e, q) => { const z = q && !q.unica ? q.M.salas[q.s0] : null; return { e, z, alto: z && z.aberta ? Object.assign({}, e, { dentro: 0 }) : e, cega: !!z && !z.aberta && !z.jan && !z.fora.length }; }; const ares = R && R.dois ? R.dois.map(q => ar(q.ear, q)) : [ar(ear, R)];
-    const chega = (a, x, y, d, alc) => { const h = A.hear(a.alto, x, y, d, alc); if (a.cega) { h.gain = r3(h.gain * 0.2); h.abafa = 1; } else if (a.alto !== a.e) { const c = a.z.cerco; h.gain = r3(h.gain * (1 - 0.5 * c)); if (c > 0.05) h.abafa = r3(h.muf ? 0.75 : 0.45 * c); } else if (a.z) { h.gain = r3(h.gain * 0.5); h.abafa = 0.8; } return h; };
+    const chega = (a, x, y, d, alc) => { const h = A.hear(a.alto, x, y, d, alc); if (a.cega) { h.gain = r3(h.gain * 0.2); h.abafa = 1; } else if (a.alto !== a.e) { const c = a.z.cerco; h.gain = r3(h.gain * (1 - 0.5 * c)); if (c > 0.05) h.abafa = r3(h.muf ? 0.75 : 0.45 * c); } else if (a.z) { h.gain = r3(h.gain * 0.4); h.abafa = 0.8; } return h; };
     const deFora = (x, y, d, alc) => (ares.length > 1 ? A.entre(chega(ares[0], x, y, d, alc), chega(ares[1], x, y, d, alc), R.u) : chega(ares[0], x, y, d, alc));
     // (from the street, the building of rooms close by: its court over the wall and by its gate — open, it lets the court out by its side: L-2358)
     const casa = !ear.dentro && !ear.ug && G.Interiors && G.Interiors.ready ? casaPerto(ear) : null, Rc = casa ? A.rotas(ear, casa) : null;
