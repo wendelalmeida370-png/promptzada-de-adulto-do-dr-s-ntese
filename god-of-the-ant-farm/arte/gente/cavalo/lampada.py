@@ -7,12 +7,12 @@ import barro
 de = lambda az, el: np.array([math.sin(math.radians(az)) * math.cos(math.radians(el)), math.sin(math.radians(el)), math.cos(math.radians(az)) * math.cos(math.radians(el))])
 LUZ = {'picadeiro': dict(k=(-72, 44), raio=20, c=(2.20, 2.08, 1.91), base=(.040, .066), volta=(98, 24), v=(.44, .51, .62)), 'sela': dict(k=(-62, 44), raio=17, c=(2.05, 1.95, 1.80), base=(.044, .072), volta=(112, 24), v=(.46, .52, .62))}
 for n in LUZ: barro.FUNDO[n] = ((.105, .112, .125), (.038, .039, .042))
-_esfera, _luz = barro.esfera, barro.luz; MIRA = [None]
+_esfera, _luz = barro.esfera, barro.luz; MIRA, LAMP = [None], [None]
 
 
-def mira(nome=None, giro=0, alto=0):
-    """The lamp goes with the lens: say where the lens will stand before the scene is made. No name: the old even sphere."""
-    a, e = math.radians(giro), math.radians(alto); z = np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)]); x = barro.nrm(np.cross([0, 1, 0], z)); MIRA[0] = None if nome not in LUZ else (nome, de(*LUZ[nome]['k']) @ np.stack([x, np.cross(z, x), z]))
+def mira(nome=None, giro=0, alto=0, lamp=None):
+    """The lamp goes with the lens: say where the lens will stand before the scene is made. No name: the old even sphere. lamp: another place for it (degrees round, degrees up)."""
+    a, e = math.radians(giro), math.radians(alto); z = np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)]); x = barro.nrm(np.cross([0, 1, 0], z)); LAMP[0] = lamp or LUZ.get(nome, {}).get('k'); MIRA[0] = None if nome not in LUZ else (nome, de(*LAMP[0]) @ np.stack([x, np.cross(z, x), z]))
 
 
 def esfera(n):
@@ -23,7 +23,7 @@ def esfera(n):
 
 def luz(nome, D, R):
     if nome not in LUZ: return _luz(nome, D, R)
-    q = LUZ[nome]; m = len(D) // 2; u = len(D) - m; y = np.maximum(D[:, 1], 0); L = D @ R.T; w = np.zeros((len(D), 3)); w[:u] = (q['base'][0] + q['base'][1] * y[:u])[:, None] * np.array([.90, 1., 1.14]) * 4 * math.pi / u + barro._disco(L[:u], de(*q['volta']), 18, q['v']); w[u:] = np.array(q['c']) / m; return w, R.T @ de(*q['k']), q['c']
+    q = LUZ[nome]; m = len(D) // 2; u = len(D) - m; y = np.maximum(D[:, 1], 0); L = D @ R.T; w = np.zeros((len(D), 3)); w[:u] = (q['base'][0] + q['base'][1] * y[:u])[:, None] * np.array([.90, 1., 1.14]) * 4 * math.pi / u + barro._disco(L[:u], de(*q['volta']), 18, q['v']); w[u:] = np.array(q['c']) / m; return w, R.T @ de(*LAMP[0]), q['c']
 
 
 class Cena(barro.Cena):

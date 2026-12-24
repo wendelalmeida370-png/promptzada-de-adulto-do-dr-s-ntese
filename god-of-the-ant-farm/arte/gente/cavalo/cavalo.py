@@ -119,7 +119,7 @@ def tronco_massas():
     for dx, h_ in ((-.017, .0032), (.000, .0042), (.017, .0034)): a(relevo('cordas-da-patela', [(.182 + dx, .945, -.30, .0003, .007), (.178 + dx * .9, .905, -.31, h_, .0062), (.170 + dx * .6, .860, -.335, h_ * .8, .0060), (.162 + dx * .3, .815, -.365, .0003, .006)], ['femurE:.5 tibiaE:.5', 'tibiaE', 'tibiaE', 'tibiaE'], proj=(-.3, -.1, -1)))
     a(musculo('ligamento-da-patela', [(.180, .915, -.322, .010, .020), (.176, .885, -.332, .012, .022), (.168, .845, -.360, .010, .018), (.160, .80, -.392, .004, .010)], ['femurE:.4 tibiaE:.6', 'tibiaE', 'tibiaE', 'tibiaE'], fora=(.3, .2, 1), k=.028))
     # the last ribs, faint, and the arch where they end
-    for i, (q, w_) in enumerate(((.25, 0), (.55, .003), (.85, -.002), (1., .002), (.8, -.003), (.5, .002))): zt = .06 - .050 * i + w_; a(relevo('costela', [(.24, 1.27, zt + .010, .0, .015), (.26, 1.17, zt - .018, .0014 * q, .017), (.265, 1.07, zt - .046, .0029 * q, .0165), (.26, .985, zt - .060, .0026 * q, .017), (.24, .93, zt - .052, .0, .019)], 'torax1' if zt > .02 else 'lombar3', proj=(-1, 0, 0)))
+    for i, (q, w_) in enumerate(((.25, 0), (.55, .003), (.85, -.002), (1., .002), (.8, -.003), (.5, .002))): zt = .06 - .050 * i + w_; a(relevo('costela', [(.24, 1.27, zt + .010, .0, .015), (.26, 1.17, zt - .018, .0022 * q, .017), (.265, 1.07, zt - .046, .0044 * q, .0165), (.26, .985, zt - .060, .0038 * q, .017), (.24, .93, zt - .052, .0, .019)], 'torax1' if zt > .02 else 'lombar3', proj=(-1, 0, 0)))
     a(relevo('vazio-do-flanco', [(.24, 1.27, -.215, -.002, .048), (.25, 1.19, -.240, -.0075, .050), (.25, 1.11, -.255, -.005, .044)], 'lombar2', proj=(-1, 0, 0)))
     a(relevo('arco-das-costelas', [(.25, 1.14, -.268, .003, .022), (.26, 1.03, -.232, .006, .022), (.24, .945, -.135, .006, .024), (.18, .875, -.01, .004, .026)], 'lombar3', proj=(-1, .1, 0)))
     a(relevo('espinha-da-espadua', [(.09, 1.40, .380, .0005, .012), (.13, 1.30, .440, .0060, .010), (.15, 1.20, .508, .0072, .010), (.16, 1.11, .575, .0040, .011), (.16, 1.05, .620, .0004, .012)], 'escapulaE', proj=(-1, 0, 0)))
@@ -127,7 +127,8 @@ def tronco_massas():
     a(relevo('sulco-do-triceps', [(.16, 1.24, .375, -.0005, .014), (.17, 1.15, .400, -.0035, .013), (.18, 1.06, .445, -.0035, .013), (.18, .97, .520, -.0030, .012), (.17, .90, .555, -.0005, .012)], ['escapulaE', 'escapulaE', 'escapulaE:.5 umeroE:.5', 'umeroE', 'umeroE'], proj=(-1, 0, 0)))
     a(relevo('sulco-da-coxa', [(.11, 1.32, -.665, -.0005, .010), (.15, 1.22, -.700, -.0050, .009), (.17, 1.10, -.690, -.0060, .009), (.18, .99, -.635, -.0050, .009), (.17, .90, -.565, -.0010, .009)], ['bacia', 'bacia', 'femurE', 'femurE', 'tibiaE'], proj=(-1, 0, .5)))
     a(relevo('sulco-do-gluteo', [(.14, 1.37, -.565, -.0005, .013), (.18, 1.27, -.555, -.0028, .016), (.20, 1.16, -.500, -.0036, .017), (.21, 1.06, -.440, -.0032, .016), (.20, .97, -.395, -.0008, .012)], ['bacia', 'bacia', 'femurE', 'femurE', 'femurE'], proj=(-1, 0, 0)))
-    a(relevo('veia-do-flanco', [(.25, 1.02, .36, .0003, .005), (.26, .985, .26, .0014, .0068), (.27, .965, .15, .0017, .0068), (.27, .945, .04, .0015, .0068), (.26, .915, -.06, .0009, .0068), (.24, .895, -.13, .0002, .005)], 'torax1', proj=(-1, .15, 0)))
+    a(relevo('veia-do-flanco', [(.25, 1.02, .36, .0003, .005), (.26, .985, .26, .0022, .0066), (.27, .962, .15, .0029, .0066), (.27, .945, .04, .0027, .0064), (.26, .915, -.06, .0020, .0062), (.24, .895, -.13, .0003, .005)], 'torax1', proj=(-1, .15, 0)))
+    a(relevo('ramo-do-flanco', [(.27, .955, .095, .0004, .005), (.27, .985, .035, .0018, .0050), (.27, 1.010, -.030, .0017, .0046), (.26, 1.022, -.100, .0002, .004)], 'torax1', proj=(-1, .15, 0)))
     a(relevo('veia-do-ombro', [(.17, 1.085, .70, .0003, .005), (.17, 1.03, .69, .0022, .0045), (.17, .965, .665, .0026, .0045), (.17, .90, .625, .0018, .0045), (.17, .855, .59, .0003, .005)], 'umeroE', proj=(-.8, 0, -.6)))
     a(relevo('dobra-do-cotovelo', [(.21, .94, .330, -.0002, .010), (.21, .89, .342, -.0026, .010), (.20, .845, .362, -.0022, .010), (.18, .82, .385, -.0003, .010)], 'umeroE:.5 torax2:.5', proj=(-1, 0, 0)))
     # the thigh behind: the biceps, the two that make the horse's trousers, the furrow between them
@@ -264,7 +265,7 @@ def cabeca_lados():
     a(relevo('asa-de-dentro', [(*p(-.028, -.006), .0020, .006), (*p(-.010, -.0190), .0056, .0066), (*p(.010, -.0145), .0060, .0066), (*p(.024, -.004), .0040, .0060), (*p(.036, .008), .0008, .006)], 'focinho', proj=nrm(-np.array(X) - .8 * Hd)))
     a(relevo('falsa-narina', [(*p(.036, .020), -.0012, .006), (*p(.056, .024), -.0040, .009), (*p(.082, .026), -.0030, .010), (*p(.102, .026), -.0003, .011)], 'cabeca:.5 focinho:.5', proj=lado))
     # the mouth: one line from the front of the lips to a corner under the nostril, a fold behind it
-    a(relevo('fenda-da-boca', [(*H(.470, -.1215, .04), -.0006, .0036), (*H(.482, -.1200, .04), -.0046, .0036), (*H(.510, -.1150, .04), -.0046, .0032), (*H(.540, -.1125, .04), -.0044, .0030), (*H(.566, -.1115, .03), -.0036, .0030)], 'cabeca:.3 mandibula:.7', proj=lado)); a(relevo('canto-da-boca', [(*H(.462, -.112, .04), -.0004, .004), (*H(.462, -.122, .04), -.0050, .0052), (*H(.470, -.133, .04), -.0004, .004)], 'cabeca:.5 mandibula:.5', proj=lado))
+    a(relevo('fenda-da-boca', [(*H(.470, -.1215, .04), -.0006, .0036), (*H(.482, -.1200, .04), -.0046, .0036), (*H(.510, -.1150, .04), -.0046, .0032), (*H(.540, -.1125, .04), -.0044, .0030), (*H(.566, -.1115, .03), -.0036, .0030)], 'cabeca:.3 mandibula:.7', proj=lado)); a(relevo('canto-da-boca', [(*H(.462, -.112, .04), -.0004, .004), (*H(.462, -.122, .04), -.0032, .0062), (*H(.470, -.133, .04), -.0004, .004)], 'cabeca:.5 mandibula:.5', proj=lado))
     return m
 
 def orelha():
@@ -296,11 +297,13 @@ def seco(L, M, v):
 
 def _orelhas(v, f, M, h):
     """The ears' rims, thin as the net's own step, evened (Taubin's two strokes, which do not shrink) over some five millimetres."""
-    a = f.ravel(); b = np.roll(f, -1, 1).ravel(); g = np.maximum(np.bincount(a, minlength=len(v)), 1)[:, None]; w = np.zeros(len(v))
+    w = np.zeros(len(v))
     for o in ('orelhaE1', 'orelhaD1'): R, t = M[o]; q = (v - t) @ R - ESQ.cab[o]; w = np.maximum(w, np.clip((.17 - np.linalg.norm(q, axis=1)) / .02, 0, 1) * np.clip((q[:, 1] - .004) / .02, 0, 1))
-    v = np.array(v, float); w = w[:, None]
-    for i in range(2 * max(int((.0075 / h) ** 2 * 4.5), 3)): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * w * (.5 if i % 2 == 0 else -.52)
-    return v
+    F = np.asarray(f); F = F[w[F].max(1) > 0]  # (only the ears are worked: it takes hundreds of strokes to quiet a rim that runs aslant of the net)
+    if not len(F): return v
+    u, i = np.unique(F, return_inverse=True); i = i.reshape(F.shape); a = i.ravel(); b = np.roll(i, -1, 1).ravel(); a, b = np.r_[a, b], np.r_[b, a]; g = np.maximum(np.bincount(a, minlength=len(u)), 1)[:, None]; x = np.array(v[u], float); w = w[u][:, None]
+    for i in range(2 * int(np.clip((.0075 / h) ** 2 * 45, 30, 420))): x += (np.stack([np.bincount(a, x[b, k], len(u)) for k in range(3)], 1) / g - x) * w * (.5 if i % 2 == 0 else -.52)
+    v = np.array(v, float); v[u] = x; return v
 
 
 def onde_couro(q):
@@ -373,7 +376,7 @@ def modelo(h=.004, pose='repouso', regiao=None, crina=True):
     import barro; m, M, c = esculpe(h, pose, regiao); out = [m] + globos(M)
     if crina:
         import crina as cr
-        for g in pelos(c, M): f = g['f']; f3 = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); out.append(dict(v=g['v'], f=f, n=barro.normais(g['v'], f3), c=np.tile(cr.COR, (len(g['v']), 1)), t=g['t'], dono=g['dono']))
+        for g in pelos(c, M): f = g['f']; f3 = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); out.append(dict(v=g['v'], f=f, n=barro.normais(g['v'], f3), c=np.where(g['dono'][:, None] == 3, (.05, .045, .04), cr.COR), t=g['t'], dono=g['dono']))
     return out
 
 
