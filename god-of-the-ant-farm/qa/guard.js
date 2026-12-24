@@ -3492,6 +3492,11 @@ for (const f of files) { if (f === 'possess.js') continue; (src[f] || []).forEac
 { for (const f of files) if (f !== 'passeio.js') (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\b(?:G\.People3D|P3)\.fora\s*=(?!=)/.test(c) && !(f === 'people3d.js' && /P3\.fora = null;/.test(c))) fails.push(`ninguém no caminho do olho do filme: ${f}:${k + 1} diz quem não aparece (é do js/passeio.js, L-2677): ${l.trim().slice(0, 100)}`); });
   if (src['people3d.js'] && !/const av = P3\.avatar, fora = P3\.fora; P3\.fora = null;/.test(src['people3d.js'].join('\n'))) fails.push('ninguém no caminho do olho do filme: o People3D.update não esquece o P3.fora a cada quadro (L-2677)');
   if (src['passeio.js'] && !/poe\(cam, q, fi\.t\); semQuem\(fi, q\);/.test(src['passeio.js'].join('\n'))) fails.push('ninguém no caminho do olho do filme: o quadro do filme não diz quem não aparece nele (L-2677)'); }
+// 748. "a praça de um prédio grande não é chão de muro" (L-2484): a linha de um muro sai da frente de um palácio, de um templo, de um teatro
+// (Sg.squareOf) antes de ser posta — o planWall pergunta ao offSquares —, e quem procura o lote de um prédio grande foge dos muros
+// (V.WALLED × G.Siege.walledSides, na busca e no lugar que se abre)
+{ const sg = (src['siege.js'] || []).join('\n'), vl = (src['village.js'] || []).join('\n'); if (sg && !/\[x0, y0, x1, y1\] = offSquares\(s, \[x0, y0, x1, y1\]\);[^\n]*\n\s*const tiles = \[\];/.test(sg)) fails.push('a praça de um prédio grande: o planWall põe a linha sem perguntar ao offSquares (regra 748)');
+  if (vl && (vl.match(/V\.WALLED \* G\.Siege\.walledSides\(x, y, /g) || []).length < 2) fails.push('a praça de um prédio grande: uma busca de lote que não foge dos muros (regra 748)'); }
 // 747. "o comentário não engole código" (L-2694): o que vem depois de um // some em silêncio. Num comentário de fim de linha cujo parêntese se
 // fechou, o que ainda vem depois não pode ter cara de código — o ofício de quem morre ficou assim fora do corpo no chão, da 22a até aqui
 for (const f of files) if (!TEXA.test(f)) (src[f] || []).forEach((l, k) => { if (l.length > 4000) return; const m = /(^|[\s;,{}()])\/\/ ?(.*)$/.exec(l); if (!m || !l.slice(0, m.index).trim()) return; const c = m[2];
