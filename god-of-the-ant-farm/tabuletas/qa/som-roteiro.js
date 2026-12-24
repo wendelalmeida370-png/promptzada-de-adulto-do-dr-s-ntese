@@ -8,7 +8,8 @@ module.exports = async ({ page, foto, toca, T }) => {
   await page.evaluate(() => {
     const ac = T.Som.contexto(); window.__grava = async (seg, f) => {
       const p = ac.createScriptProcessor(4096, 2, 2), L = [], t0 = []; const fim = window.__saida; fim.connect(p); p.connect(ac.destination);
-      p.onaudioprocess = e => { t0.push(e.playbackTime); L.push(new Float32Array(e.inputBuffer.getChannelData(0))); }; await new Promise(k => setTimeout(k, 260)); const em = ac.currentTime; f && f();
+      p.onaudioprocess = e => { t0.push(e.playbackTime - 8192 / ac.sampleRate); L.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+      await new Promise(k => setTimeout(k, 260)); const em = ac.currentTime; f && f();
         await new Promise(k => setTimeout(k, seg * 1000)); p.disconnect(); fim.disconnect(p);
       const n = L.reduce((a, x) => a + x.length, 0), y = new Float32Array(n); let o = 0; for (const x of L) { y.set(x, o); o += x.length; } let pico = 0, soma = 0; for (const v of y) {
         pico = Math.max(pico, Math.abs(v)); soma += v * v; }
