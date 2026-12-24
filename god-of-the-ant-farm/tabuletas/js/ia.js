@@ -14,7 +14,7 @@
     forca: n => n, golpe: n => n * 0.95, raio: () => 2.6, queda: n => 4.5 - n * 0.6, troca: () => 4.6, balanca: n => n - 1.4, avesso: n => n * 0.45, furia: n => n * 0.45, virada: n => n * 0.45,
       legiao: n => n * 1.3, bando: n => n * 0.6, alto: n => n * 0.75,
     cacada: n => n * 2.6, matador: n => n * 0.3, desafia: n => n * 0.4, sacrificio: () => 1.6, roda: () => 4, egide: () => 1.4, vento: () => 0.8, vinho: () => 0.6, noite: () => 1.6, usurpa: () => 2,
-      firme: () => 0.6, pesagem: n => n * 0.4, juiz: () => 0.8,
+      firme: () => 0.6, pesagem: n => n * 0.7, juiz: () => 0.8,
     muralha: n => n * 0.4, renasce: n => 1.4 + n * 0.7, compra: n => n * 0.6, fio: () => 1.1, guia: n => n * 0.17, provoca: n => n * 0.95 + 0.6, furto: () => 1.3, devora: () => 0.9,
       presagio: n => n * 0.75, estandarte: n => n * 1.4, maldicao: n => n * 0.75,
     visao: () => 1.3, chama: n => n * 0.75, graca: () => 1.2, mare: () => 1.2, oferenda: n => n * 0.8, mordida: n => n * 0.6, escudo: () => 1.8, martelo: n => n + 1.8, eco: () => 6, aberta: () => 1.5,
@@ -125,7 +125,7 @@
   };
   const sorteia = (p, ac) => { let t = 0; for (const x of p) t += x; let r = ac.um() * t; for (let k = 0; k < p.length; k++) { r -= p[k]; if (r <= 0) return k; } return p.length - 1; };
   const quer = o => { o = o || {}; const f = [0, 1, 3].includes(o.forca) ? o.forca : 2; return { forca: f, jeito: o.jeito || {}, acaso: o.acaso }; };
-  const MAOS = { 0: 1, 1: 2, 2: 4, 3: 7 };
+  const MAOS = { 0: 1, 1: 2, 2: 4, 3: 8 };
 
   // ------------------------------ as portas ------------------------------
   // a escolha da rodada → { id, acesa, milagre, alvo }
@@ -133,10 +133,10 @@
     o = quer(o); const ac = acasoDe(o, v), M = tabela(v, o, ac, MAOS[o.forca]), J = M.minhas, n = J.length; let p;
     if (o.forca < 2) {                                                 // (o que perdoa: acha que o outro joga qualquer uma, e às vezes se distrai)
       const u = J.map((_, a) => { let t = 0; for (const m of M) { let q = 0; for (const x of m.t[a]) q += x; t += q / m.t[a].length; } return t / M.length; }); const mx = Math.max(...u);
-      p = u.map((x, k) => Math.exp((x - mx) / (o.forca ? 0.07 : 0.03)) * (J[k].acesa && o.forca ? 0.6 : 1));
+      p = u.map((x, k) => (o.forca && x < mx - 0.22 ? 0 : Math.exp((x - mx) / (o.forca ? 0.14 : 0.03)) * (J[k].acesa && o.forca ? 0.6 : 1)));     // (distraído, sim; bobo, não)
     } else {
-      const m = mistura(M, o.forca === 3 ? 160 : 70), mx = Math.max(...m.u), solta = (o.forca === 3 ? 0.03 : 0.16) + 0.22 * (o.jeito.blefe || 0);
-      p = Array.from(m.p, (x, k) => (x < 0.03 ? 0 : x) * (1 - solta) + solta * Math.exp((m.u[k] - mx) / (0.035 + 0.05 * (o.jeito.blefe || 0))) / n);
+      const m = mistura(M, o.forca === 3 ? 180 : 70), mx = Math.max(...m.u), solta = (o.forca === 3 ? 0 : 0.35) + 0.22 * (o.jeito.blefe || 0);
+      p = Array.from(m.p, (x, k) => (x < 0.03 ? 0 : x) * (1 - solta) + solta * Math.exp((m.u[k] - mx) / (0.05 + 0.05 * (o.jeito.blefe || 0))) / n);
     }
     const e = Object.assign({}, J[sorteia(p, ac)]); const L = v.eu, mil = R.MILAGRES[L.mil];
     // o milagre em segredo: vale agora mais do que vale guardado?
@@ -160,8 +160,9 @@
       return sabendo / q - m.valor > (fim ? 0 : 0.17 - 0.02 * v.r) ? { alvo: null } : null;
     }
     if (L.mil === 'classico') {
-      if (fim) return null; const a = tabela(v, o, ac, 3), x = mistura(a, 40).valor, w = JSON.parse(JSON.stringify(v)), i = v.r - 1, t = w.caminho[i]; w.caminho[i] = w.caminho[i + 1]; w.caminho[i + 1] = t;
-      w.altar[w.altar.length - 1] = { k: w.caminho[i].k || 'cesta', v: w.caminho[i].v }; w.eu.usou = true; const y = mistura(tabela(w, o, ac, 3), 40).valor;
+      if (fim || (v.caminho[v.r].v <= v.caminho[v.r - 1].v && v.r < 5)) return null;      // (só quando a próxima vale mais, ou perto do fim)
+      const n = o.forca ? 3 : 1, a = tabela(v, o, ac, n), x = mistura(a, 40).valor, w = JSON.parse(JSON.stringify(v)), i = v.r - 1, t = w.caminho[i]; w.caminho[i] = w.caminho[i + 1]; w.caminho[i + 1] = t;
+      w.altar[w.altar.length - 1] = { k: w.caminho[i].k || 'cesta', v: w.caminho[i].v }; w.eu.usou = true; const y = mistura(tabela(w, o, ac, n), 40).valor;
         return y - x > (v.r >= 6 ? 0.005 : 0.03) ? { alvo: null } : null;
     }
     return null;

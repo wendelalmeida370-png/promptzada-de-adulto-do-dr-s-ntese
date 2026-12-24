@@ -91,7 +91,8 @@ faz('p', 'os poderes', () => {
     x).f), [[5, 1], [5, 1], [5, 1], [5, 1]]); eh('firme contra a maldição', duelo(fi, liso(4), { a: { mal: 3 } }).f, [5, 4]);
   eh('firme deixa subir na trapaça', duelo(carta('fraca', 2, 'firme'), carta('forte', 6, 'troca')).f, [6, 2]);
     eh('égide cala a firmeza', duelo(fi, carta('eg', 5, 'egide', 0, { ac: { c: 1, p: 'golpe', n: 2 } })).f, [5, 5]);
-  const pn = R._pes || 0; d = duelo(c('pesagem', pn || 3), liso(8)); eh('pesagem perdendo por 3: empata', d.v, -1); eh('pesagem perdendo por mais: perde', duelo(c('pesagem', 3), liso(9)).v, 1);
+  d = duelo(c('pesagem', 3), liso(8)); eh('pesagem perdendo por 3: vence', [d.v, d.f], [0, [5, 8]]); eh('duas pesagens se anulam', duelo(c('pesagem', 3), carta('pe2', 6, 'pesagem', 2)).v, 1);
+    eh('pesagem perdendo por mais: perde', duelo(c('pesagem', 3), liso(9)).v, 1);
     eh('pesagem calada', duelo(c('pesagem', 3), carta('eg2', 8, 'egide')).v, 1);
   eh('justiça', duelo(c('juiz', 0), liso(5)).v, 0); eh('duas justiças', duelo(c('juiz', 0), carta('j2', 5, 'juiz')).v, -1); d = duelo(c('muralha', 2, 1), liso(5), { r: 5 });
     eh('muralha', d.s.lados[1].gloria, 2); eh('muralha não dá glória negativa', duelo(c('muralha', 3, 1), liso(5)).s.lados[1].gloria, 0);

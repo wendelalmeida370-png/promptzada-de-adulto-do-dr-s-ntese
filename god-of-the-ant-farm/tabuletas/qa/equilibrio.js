@@ -1,6 +1,6 @@
 // equilíbrio: o cérebro joga contra si mesmo com as primeiras caixas, aos milhares, em até três trabalhadores, e imprime as tábuas.
 //   node qa/equilibrio.js [partidas por par = 200] [forca = 2]      CASA=saturnalia  SEM=1 (sem o detalhe)  EXP=1 (baralhos com a expansão e a relíquia)
-//   SALVA=arquivo.json guarda a soma bruta. A promessa (CONTRATO.md §2.6) no fim: sai com 1 se não se cumpre.
+//   W=1 (quantos trabalhadores)  SALVA=arquivo.json guarda a soma bruta; LE=a.json,b.json soma as guardadas em vez de jogar. A promessa (CONTRATO.md §2.6) no fim: sai com 1 se não se cumpre.
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'); const path = require('path');
 for (const f of ['base', 'cartas-dados', 'regra-tabelas', 'regra', 'ia']) require(path.join(__dirname, '..', 'js', f + '.js'));
 const T = globalThis.T, R = T.Regra, IA = T.IA, C = T.CARTAS; const POVOS = Object.keys(T.POVOS).filter(p => p !== 'formigas');
@@ -53,10 +53,11 @@ function trabalha({ pares, n, base, o }) {
 }
 if (!isMainThread) { parentPort.postMessage(trabalha(workerData)); }
 else if (require.main === module) (async () => {
-  const n = +process.argv[2] || 200, o = { forca: +process.argv[3] || 2, casa: process.env.CASA || null, exp: +process.env.EXP || 0 }, W = 3, t0 = Date.now(), pares = [];
+  const n = +process.argv[2] || 200, o = { forca: +process.argv[3] || 2, casa: process.env.CASA || null, exp: +process.env.EXP || 0 }, W = +process.env.W || 3, t0 = Date.now(), pares = [];
   for (let i = 0; i < 6; i++) for (let j = i; j < 6; j++) if (i !== j || !process.env.SEM) pares.push([POVOS[i], POVOS[j]]);
   const part = Math.ceil(n / W), S = {};
   const soma = (a, b) => { for (const k in b) if (typeof b[k] === 'number') a[k] = (a[k] || 0) + b[k]; else a[k] = soma(a[k] || (Array.isArray(b[k]) ? [] : {}), b[k]); return a; };
+  if (process.env.LE) for (const f of process.env.LE.split(',')) soma(S, JSON.parse(require('fs').readFileSync(f, 'utf8'))); else
   for (const r of await Promise.all(Array.from({ length: W },
     (_, k) => new Promise((ok, no) => { const w = new Worker(__filename, { workerData: { pares, n: part, base: (+process.env.BASE || 1) + k * 50000017, o } }); w.on('message', ok); w.on('error', no); })))) soma(S, r);
   const pc = (a, b) => (b ? (100 * a / b).toFixed(1) : '-').padStart(5), D = S.drama, N = D.partidas; let ruim = 0; const acusa = t => { ruim++; console.log('  FORA: ' + t); };
