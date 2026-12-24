@@ -106,10 +106,14 @@ void main() {
   cor = vec4( c / 16. * f, 1. );
 }`, { t: { value: null }, px: { value: new THREE.Vector2() }, f: { value: 1 } }, { blending: THREE.AdditiveBlending, transparent: true });
   const luzes = { clarao: new THREE.Color(0, 0, 0) };
-  const mFim = mat(CURVA + `uniform sampler2D t; uniform sampler2D b; uniform float fb; uniform float exp0; uniform float vin; uniform float esc; uniform float tp; uniform float rel; uniform vec3 clarao;
+  const mFim = mat(CURVA + `uniform sampler2D t; uniform sampler2D b; uniform float fb; uniform float exp0; uniform float vin; uniform float esc; uniform float tp; uniform float rel; uniform vec3 clarao; uniform vec4 onda[ 3 ]; uniform float ondaF[ 3 ];
 float r21( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
 void main() {
-  vec3 c = texture( t, vUv ).rgb, br = texture( b, vUv ).rgb;
+  // as ondas de um golpe: a imagem se dobra num anel que cresce
+  vec2 uv = vUv; float cromo = 0.;
+  for ( int i = 0; i < 3; i ++ ) if ( ondaF[ i ] > .0001 ) { vec2 d = ( vUv - onda[ i ].xy ) * vec2( rel, 1. ); float l = length( d ), k = ( l - onda[ i ].z ) / onda[ i ].w, a = max( 0., 1. - k * k ) * ondaF[ i ]; uv -= d / max( l, .001 ) * a * sign( k + .0001 ) * abs( k ) * 2. / vec2( rel, 1. ); cromo += a; }
+  vec3 c = texture( t, uv ).rgb, br = texture( b, uv ).rgb;
+  if ( cromo > .0002 ) { vec2 e = ( uv - .5 ) * cromo * .6; c.r = texture( t, uv + e ).r; c.b = texture( t, uv - e ).b; }
   c = mix( c, br, .035 ) + br * fb;
   vec2 q = ( vUv - vec2( .5, .52 ) ) * vec2( min( 1., rel * .92 + .18 ), min( 1., .72 / rel + .34 ) );
   float v = 1. - vin * smoothstep( .16, .92, length( q ) * 1.25 );
@@ -121,7 +125,7 @@ void main() {
   c = mix( c * 12.92, 1.055 * pow( max( c, vec3( 0. ) ), vec3( 1. / 2.4 ) ) - .055, step( vec3( .0031308 ), c ) );
   c += ( r21( gl_FragCoord.xy * .713 + tp ) - .5 ) * mix( .030, .012, l );
   cor = vec4( c, 1. );
-}`, { t: { value: null }, b: { value: null }, fb: { value: .5 }, exp0: { value: 1 }, vin: { value: .62 }, esc: { value: 0 }, tp: { value: 0 }, rel: { value: 1 }, clarao: { value: luzes.clarao } });
+}`, { t: { value: null }, b: { value: null }, fb: { value: .5 }, exp0: { value: 1 }, vin: { value: .62 }, esc: { value: 0 }, tp: { value: 0 }, rel: { value: 1 }, clarao: { value: luzes.clarao }, onda: { value: [0, 1, 2].map(() => new THREE.Vector4(.5, .5, 0, .1)) }, ondaF: { value: [0, 0, 0] } });
   // o caminho barato: a vinheta, o escuro e o clarão num véu só, por cima de tudo
   const mVeu = mat(`uniform float vin; uniform float esc; uniform float rel; uniform vec3 clarao;
 void main() {
@@ -146,9 +150,13 @@ void main() {
     A = new THREE.WebGLRenderTarget(w, h, Object.assign({ samples: n.amostras, depthBuffer: true }, o));
     let bw = w >> 1, bh = h >> 1; for (let i = 0; i < 5 && Math.min(bw, bh) > 8; i++) { B.push(new THREE.WebGLRenderTarget(bw, bh, Object.assign({ depthBuffer: false }, o))); bw >>= 1; bh >>= 1; }
   };
+  Lz.peso = () => (A ? W * H * (8 + 8 * A.samples + 4 * A.samples) + B.reduce((a, b) => a + b.width * b.height * 8, 0) : 0) / 1048576;
   const flashes = new Set(); Lz.clarao = c => { const o = { c, k: 0, fim: () => flashes.delete(o) }; flashes.add(o); return o; };
-  Lz.exposicao = 1; Lz.vinheta = .62; Lz.halo = .5;
+  Lz.exposicao = 1; Lz.vinheta = .62; Lz.halo = .42;
+  const ondas = [], po = new THREE.Vector3(); Lz.onda = (p, o) => { if (A && ondas.length < 3) ondas.push(Object.assign({ p: p.clone(), i: 0, dura: .55, raio: .5, larg: .07, f: .03 }, o)); };
   Lz.desenha = function (dt) {
+    for (let i = ondas.length - 1; i >= 0; i--) if ((ondas[i].i += dt || 0) >= ondas[i].dura || ondas[i].morto) ondas.splice(i, 1);
+    for (let i = 0; i < 3; i++) { const o = ondas[i]; if (!o) { mFim.uniforms.ondaF.value[i] = 0; continue; } const k = o.i / o.dura; po.copy(o.p).project(Ce.camera); mFim.uniforms.onda.value[i].set(po.x * .5 + .5, po.y * .5 + .5, o.raio * (1 - (1 - k) * (1 - k)), o.larg * (.5 + k)); mFim.uniforms.ondaF.value[i] = o.f * (1 - k) * (1 - k); }
     luzes.clarao.setRGB(0, 0, 0); for (const f of flashes) { luzes.clarao.r += f.c.r * f.k; luzes.clarao.g += f.c.g * f.k; luzes.clarao.b += f.c.b * f.k; }
     const u = mFim.uniforms; u.esc.value = Lz.escuro; u.vin.value = Lz.vinheta; u.rel.value = Ce.rel; u.exp0.value = Lz.exposicao; u.fb.value = Lz.halo; u.tp.value = (u.tp.value + .618) % 7;
     if (!A) { R.toneMappingExposure = Lz.exposicao; R.setRenderTarget(null); R.render(cena, Ce.camera); return; }

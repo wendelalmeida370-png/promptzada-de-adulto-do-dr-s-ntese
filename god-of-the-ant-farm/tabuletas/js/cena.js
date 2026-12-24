@@ -13,7 +13,7 @@
 //   abre(canvas) · cena, camera, renderer, rel · lugar(povo) · cadaQuadro(fn(dt, t)) → desfaz · anima(s, fn(k), curva) · curvas
 //   camara(pose, s) · treme(f, s) · clarao(cor, f, s) · escurece(k, s) · tempo(k) · brasas(k) · ponto(x, y) · pega(x, y, objs) · naTela(v)
 //   qualidade (0, 1, 2; escrever fixa) · pausa(bool)
-//   a mais: marcas() · chama({ alto, cor, luz }) → { obj, forca(k), solta() } · quadro(dt) e manual (as provas andam quadro a quadro) · conta()
+//   a mais: marcas() · chama({ alto, cor, luz }) → { obj, forca(k), solta() } · onda(p, { dura, raio, larg, f }) · quadro(dt) e manual (as provas andam quadro a quadro) · conta()
 // ============================================================
 (function (T) {
   const Ce = T.Cena = { cena: null, camera: null, renderer: null, rel: 1, manual: false, larg: 390, alt: 700, t: 0, pouco: false };
@@ -171,10 +171,12 @@
     moveCamera(real); if (Ce.Lugar) T.tenta('lugar', () => Ce.Lugar.quadro(dt, Ce.t));
     Ce.renderer.info.reset(); if (Ce.Luz) Ce.Luz.desenha(real); else Ce.renderer.render(Ce.cena, Ce.camera);
   };
-  Ce.conta = () => { const i = Ce.renderer.info; return { desenhos: i.render.calls, triangulos: i.render.triangles, imagens: i.memory.textures, programas: i.programs.length, nivel }; };
+  Ce.conta = () => { const i = Ce.renderer.info; return { desenhos: i.render.calls, triangulos: i.render.triangles, imagens: i.memory.textures, programas: i.programs.length, nivel, mb: Math.round((T.Tabuleta && T.Tabuleta.Arte ? T.Tabuleta.Arte.peso() : 0) + Ce.Lugar.peso()), alvosMb: Math.round(Ce.Luz.peso()) }; };
 
   // ------------------------------ a luz da hora: clarões e sombras ------------------------------
   Ce.clarao = function (cor, forca, s) { const L = Ce.Luz; if (!L) return Promise.resolve(); const c = new THREE.Color(cor || '#ffe9c0'), f = (forca == null ? .6 : forca) * (Ce.pouco ? .35 : 1), o = L.clarao(c); return Ce.anima(s || .35, k => { o.k = f * (1 - k) * (1 - k); }, C.reta).then(() => o.fim()); };
+  // a onda de um golpe: a imagem se dobra num anel que nasce no ponto p da mesa (só no acabamento inteiro)
+  Ce.onda = (p, o) => { if (Ce.Luz && !Ce.pouco) Ce.Luz.onda(p, o || {}); };
   let escuro = 0, passoEsc = 0;
   Ce.escurece = function (k, s) { const de = escuro, n = ++passoEsc; return Ce.anima(s == null ? .4 : s, q => { if (n !== passoEsc) return; escuro = de + (T.prende(k, 0, 1) - de) * q; if (Ce.Luz) Ce.Luz.escuro = escuro; }); };
   Ce.brasas = k => { if (Ce.Lugar) Ce.Lugar.brasas(k); };

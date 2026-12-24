@@ -21,18 +21,20 @@
   const pedeImg = url => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => { (i.decode ? i.decode().catch(() => { }) : Promise.resolve()).then(() => ok(i)); }; i.onerror = () => no(new Error('não veio: ' + url)); i.src = raiz() + url; });
   Ar.pedeImg = pedeImg;
   function menor(img, f) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * f)); c.height = Math.max(1, Math.round(img.height * f)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); return c; }
-  Ar.textura = function (img, srgb, o) {
-    const leve = T.Cena && T.Cena.renderer && T.Cena.qualidade === 0 && img.width > 500; const t = new THREE.Texture(leve ? menor(img, .5) : img); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  // a altura e as máscaras são lisas: metade do tamanho não se nota e poupa a placa; no aparelho fraco, tudo pela metade
+  Ar.textura = function (img, srgb, o, k) {
+    const q = T.Cena && T.Cena.renderer ? T.Cena.qualidade : 2, lisa = /-z\.jpg|-m\.png/.test(k || '') || (q < 2 && /^versos.*-r/.test(k || '')), f = img.width < 500 ? 1 : q === 0 ? .5 : lisa ? .5 : 1; const t = new THREE.Texture(f < 1 ? menor(img, f) : img); if (/-z\.jpg/.test(k || '')) t.format = THREE.RedFormat; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; Object.assign(t, o || {}); t.needsUpdate = true; return t;
   };
   // pega(chave, faz, srgb): faz() → Promise da figura. A mesma figura é uma textura só, contada; devolvida por todos, sai da placa (com um pouco de paciência)
   Ar.pega = async function (k, faz, srgb, o) {
     let g = guarda.get(k); if (!g) { g = { usos: 0, tex: null, img: null }; g.img = Promise.resolve().then(faz); guarda.set(k, g); g.img.catch(() => guarda.delete(k)); }
-    g.usos++; g.h = ++hora; const img = await g.img; if (!g.tex) { g.tex = Ar.textura(img, srgb, o); g.tex.name = k; } return g.tex;
+    g.usos++; g.h = ++hora; const img = await g.img; if (!g.tex) { g.tex = Ar.textura(img, srgb, o, k); g.tex.name = k; } return g.tex;
   };
   Ar.larga = function (k) { const g = guarda.get(k); if (!g || g.usos <= 0) return; g.usos--; g.h = ++hora; varre(); };
   function varre(tudo) { const l = [...guarda.values()].filter(g => g.usos <= 0 && g.tex); l.sort((a, b) => a.h - b.h); while (l.length > (tudo ? 0 : 12)) { const g = l.shift(); g.tex.dispose(); g.tex = null; } const s = [...guarda.entries()].filter(e => e[1].usos <= 0 && !e[1].tex); s.sort((a, b) => a[1].h - b[1].h); while (s.length > 90) guarda.delete(s.shift()[0]); }
   Ar.varre = varre; Ar.conta = () => [...guarda.values()].filter(g => g.tex).length;
+  const pesa = t => t && t.image ? t.image.width * t.image.height * (t.format === THREE.RedFormat ? 1 : 4) * 1.33 / 1048576 : 0; Ar.pesa = pesa; Ar.peso = () => [...guarda.values()].reduce((a, g) => a + pesa(g.tex), 0) + [...(Tb.vivas || [])].reduce((a, t) => a + (t.u.uTemTex.value ? pesa(t.u.uTex.value) : 0), 0);
 
   // ------------------------------ uma figura talhada aqui mesmo ------------------------------
   // a altura (cinza) vira declive; o ouro, onde a terceira folha é branca
@@ -113,7 +115,7 @@
     const C = T.carta(id); await Promise.all([Ar.letras(povo), Ar.letras('numeros')]); const mol = await guardaImg(Ar.daMoldura(povo)[0]);
     const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), K = 1024 / 880, X = x => (x - 60) * K, Y = y => (y - 1048) * K, l = LETRA[povo] || LETRA.romano, q = Tb.cor(povo);
     const tinta = (x, y, w, h) => claro(mol, x / 1000, y / 1400, w / 1000, h / 1400) > .42 ? { a: '#24130a', b: 'rgba(255,240,210,.55)' } : { a: '#ffe9bd', b: 'rgba(12,5,2,.85)' };
-    const escreve = (s, x, y, px, max, al, t, pov) => { g.textAlign = al; g.textBaseline = 'alphabetic'; let p = px; g.font = letra(pov || povo, p); const w = g.measureText(s).width; if (w > max) { p *= Math.max(.62, max / w); g.font = letra(pov || povo, p); } g.lineJoin = 'round'; const r = (LETRA[pov || povo] || l).risco; g.strokeStyle = t.b; g.lineWidth = p * (.07 + r * 2); g.strokeText(s, x, y + p * .02, max); g.fillStyle = g.strokeStyle = t.a; if (r) { g.lineWidth = p * r * 2; g.strokeText(s, x, y, max); } g.fillText(s, x, y, max); return Math.min(max, g.measureText(s).width); };
+    const escreve = (s, x, y, px, max, al, t, pov) => { g.textAlign = al; g.textBaseline = 'alphabetic'; let p = px; g.font = letra(pov || povo, p); const w = g.measureText(s).width; if (w > max) { p *= Math.max(.80, max / w); g.font = letra(pov || povo, p); } g.lineJoin = 'round'; const r = (LETRA[pov || povo] || l).risco; g.strokeStyle = t.b; g.lineWidth = p * (.07 + r * 2); g.strokeText(s, x, y + p * .02, max); g.fillStyle = g.strokeStyle = t.a; if (r) { g.lineWidth = p * r * 2; g.strokeText(s, x, y, max); } g.fillText(s, x, y, max); return Math.min(max, g.measureText(s).width); };
     const t1 = tinta(120, 1080, 760, 74), nome = l.caps ? C.nome.toUpperCase() : C.nome; escreve(nome, X(500), Y(1118) + 38, 118, 850 * K, 'center', t1);
     const t2 = tinta(150, 1220, 600, 80), P = Ar.palavra(C), ch = C.ac ? C.ac.c : 0, lado = 104, base = Y(1263), fim = ch ? 940 - 24 - ch * 58 : 916, L = (fim - 78) * K; g.font = letra(povo, 100); let wt = g.measureText(P.t).width, wn = 0; const nn = P.n ? String(P.n) : ''; if (nn) { g.font = letra('numeros', 112); wn = g.measureText(nn).width + 22; }
     const cabe = Math.min(1, (L - lado - 22 - wn) / wt), tot = lado + 22 + wt * cabe + wn; let x = ch ? X(84) : X(500) - tot / 2;
