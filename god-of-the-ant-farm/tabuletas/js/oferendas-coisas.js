@@ -140,7 +140,8 @@
       for (let i = -2; i < 3; i++) f.em(0, .192, .012, -.15, 0, -i * .5, 1, () => f.tinta(ouro, .25, 1).bola(.008, .03, .006, 6, 5));
     f.em(0, .362, 0, -.07, 0, 0, 1, () => {
       const R = .158; f.tinta('#ffe2b0', .05, 1).grade(40, 5, (u, v, p) => { const a = u * TAU, r = R * .93 * (1 - v); p.set(sin(a) * r, cos(a) * r, .0085 + .007 * (1 - pow(r / R, 2))); },
-        { fecha: 1, vira: 1, cor: (u, v) => [mist(C('#e8b878'), C('#fff0d0'), v), .045 + .03 * (1 - v), 1] });
+        { fecha: 1, vira: 1, cor: (u, v) => { const a = u * TAU, r = 1 - v, x = sin(a) * r, y = cos(a) * r, d = x * .6 + y * .8, luz = exp(-pow((d - .3) / .2, 2)) + .5 * exp(-pow((d + .25) / .1, 2));
+        return [mist(mist(C('#7a4a20'), C('#d99a52'), .5 + .5 * y), C('#fff4dc'), min(1, luz)), .08, .55]; } });
       f.tinta(ouro, .25, 1).grade(48, 6, (u, v, p) => { const a = u * TAU, b = v * TAU, k = 1 + .16 * cos(a * 48 / 2);
         p.set(sin(a) * (R + cos(b) * .0125 * k), cos(a) * (R + cos(b) * .0125 * k), sin(b) * .0125 * k); }, { fecha: 1, cor: (u, v) => (sin(v * TAU) > .3 ? ouro : ouroV) });
       f.tinta(branco, .3, 1).pintura(G('espelho')).em(0, 0, 0, 0, Math.PI, 0, 1, () => f.junta(new THREE.CircleGeometry(R * .97, 32).translate(0, 0, .006))); f.pintura(null);
@@ -284,9 +285,8 @@
       p.set(sin(a) * r, .43 + .06 * k, cos(a) * r); } else if (v > .3) { const [x, y, z] = sup(a, 1 - (v - .3) / .4, -.012); p.set(x, y, z); } else { const [x, y, z] = sup(a, 1, -.012), k = v / .3;
       p.set(mix(.05, x, pow(k, .5)), mix(.085, y, k), mix(sin(a) * 0 + cos(a) * .05, z, pow(k, .5))); if (k < 1) p.x = sin(a) * mix(.05, .2, pow(k, .5)); } },
       { fecha: 1, cor: (u, v) => mist(C('#4a2816'), C('#8a5430'), .3 + .3 * sin(v * 26 + sin(u * TAU) * 2)) }); f.em(0, .492, 0, () => f.tinta('#6a4026', .4, 0).bola(.06, .016, .06, 14, 4));
-    f.tinta(branco, .22, 0).grade(52, nv, (u, v, p) => { const a = u * TAU, j = Math.round(v * nv), sobe = j % 2 ? .0085 : -.001; p.set(...sup(a, v, sobe)); },
-      { fecha: 1, vira: 1, cor: (u, v) => { const j = min(6, Math.floor(v * 6.999)), i = Math.round(u * 52), q = cores[j], claro = i % 2 === 0;
-      return [claro ? mist(q, branco, .22) : mist(q, negro, .42), j === 0 || j === 3 || j === 6 ? .2 : .16, j === 0 || j === 3 || j === 6 ? 1 : .1]; } });
+    f.tinta(branco, .24, .35).pintura(G('contas')).grade(40, 6, (u, v, p) => p.set(...sup(u * TAU, v, .006 + .006 * sin(v * Math.PI))),
+      { fecha: 1, vira: 1, repete: [4, 1], cor: () => [C('#fff6e4'), .24, .35] }); f.pintura(null);
     for (let i = 0; i < 20; i++) { const a = (i + .5) / 20 * TAU, [x, y, z] = sup(a, 1.04, .004);
       f.em(x, y - .012, z, .1, a, 0, 1, () => f.tinta(i % 2 ? '#d9a441' : '#2aa79a', .18, i % 2 ? 1 : .1).torno([[.001, -.024], [.0075, -.013], [.0055, 0], [.001, .012]], 5)); }
     f.em(0, .222, .134, -.1, 0, 0, 1, () => { f.tinta(ouro, .2, 1).torno([[.024, 0], [.028, .004]], 14);
@@ -407,7 +407,7 @@
       Z * .225 * q * (1 + .06 * canto)); }, { fecha: 1, repete: [2, 1] }); f.pintura(null);
     f.tinta(ouro, .35, .9).tubo([...Array(32)].map((_, i) => { const a = i * TAU / 32, ca = cos(a), sa = sin(a), X = Math.sign(sa) * pow(abs(sa), .5), Z = Math.sign(ca) * pow(abs(ca), .5),
       k = 1 + .06 * abs(X * Z); return [X * .253 * k, .075, Z * .228 * k]; }), .0065, 6, { anel: 1, n: 40, cor: (u, v) => (Math.round(v * 40) % 2 ? ouro : ouroV) });
-      for (const x of [-1, 1]) for (const z of [-1, 1]) f.em(x * .266, .066, z * .24, 0, Math.atan2(x, z), 0, 1,
+      for (const x of [-1, 1]) for (const z of [-1, 1]) f.em(x * .232, .066, z * .208, 0, Math.atan2(x, z), 0, 1,
       () => { f.em(0, 0, 0, .9, 0, 0, 1, () => { f.tinta(ouro, .3, .9).bola(.0135, .0135, .0135, 8, 5);
       f.em(0, .0, .034, Math.PI / 2, 0, 0, 1, () => f.tinta(ouro, .5, .6).torno([[.001, -.024], [.016, -.02], [.0125, .008], [.008, .02], [.001, .022]], 9,
       { raio: (u, v) => 1 + .1 * cos(u * TAU * 9) })); }); });

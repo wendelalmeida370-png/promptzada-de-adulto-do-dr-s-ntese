@@ -300,7 +300,7 @@ void main() {
   float rolo = smoothstep(.13, .125, da), ci = clamp(1. - abs(da - .062) / .064, 0., 1.);
   float be = abs(vQ.y) + (rui(vec2(p.x * 1.4, .3)).x - .5) * .09;
   if (be > .93 && rolo < .5) discard;
-  vec3 c = mix(vec3(.5, .33, .15), vec3(.86, .66, .36), fb * .8 + ma.x * .35);
+  vec3 c = mix(vec3(.5, .29, .11), vec3(.9, .62, .28), fb * .8 + ma.x * .35);
   c *= mix(.55, 1., smoothstep(.95, .74, be)) * mix(.5, 1., smoothstep(.1, .34, da));
   float fr = step(.8, abs(vQ.y)) * step(abs(vQ.y), .83) * step(.2, da);
   c = mix(c, vec3(.12, .09, .05), fr * .8);
@@ -315,8 +315,8 @@ void main() {
     pp.position.copy(o0).addScaledVector(cam.frente, -.05); pp.quaternion.copy(daTela()); c.vai(0, .55, k => { pu.uK.value = Math.max(.04, suave(k)); pu.uAl.value = Math.min(1, k * 4); });
     const G = ['wedjat', 'pata3', 'onda', 'balanca', 'sol', 'mao', 'serpente', 'anfora'];
       G.forEach((g, i) => { const t = .4 + i * .07, q = c.sinal(E.sinal(g),
-      { p: o0.clone().addScaledVector(x, -.83 + (i % 4) * .555).addScaledVector(y, i < 4 ? .33 : -.33).addScaledVector(cam.frente, .03), esc: .18, cor: i % 3 ? c3('#17465e') : c3('#8a1f10'), luz: 1,
-      larg: .062, tipo: 'seda', nitido: 1, soma: 0 }); c.vai(t, t + .3, k => { q.k = k; });
+      { p: o0.clone().addScaledVector(x, -.83 + (i % 4) * .555).addScaledVector(y, i < 4 ? .33 : -.33).addScaledVector(cam.frente, .03), esc: .19, cor: i % 3 ? c3('#123c52') : c3('#8a1f10'), luz: 1.2,
+        larg: .11, tipo: 'sombra' }); c.vai(t, t + .3, k => { q.k = k; });
       c.vai(1.3, 1.6, k => { q.fitas.forEach(w => { w.f.cor = OURO; w.f.luz = 2; }); pu.uB.value = vaiVolta(k); q.p.addScaledVector(U, .012); q.alfa = 1 - k; }); });
     const b = c.poe(E.peca('barca', { aura: OURO, solido: .9, brilho: 1, k: 1.1 })); b.scale.setScalar(1.35);
       c.vai(.45, 1.95, (k, t) => { b.position.copy(o0).addScaledVector(x, mix(-1.7, 1.7, k)).addScaledVector(y, -.72 + .03 * Math.sin(t * 6)).addScaledVector(cam.frente, .3);
@@ -335,7 +335,7 @@ void main() {
     const b = c.cartao('boca', { p: o0, larg: .3, alto: .95, soma: 0, c1: c3('#e6eef6'), c2: c3('#7a0f14'), luz: 1, e: [1.1, 6], perto: .35, alfa: 0 });
       c.vai(.65, .95, k => { b.alfa = k; b.larg = mix(.8, 1.25, mola(k)); b.e[0] = 1.15; }); c.vai(1.18, 1.3, k => { b.e[0] = 1.15 * (1 - entra(k)); sol.larg = .8 * (1 - .4 * k); });
       c.em(1.3, () => { sol.alfa = 0; c.treme(.8, .5); c.clarao(c3('#ff5a2a'), .4, .25); E.onda(o0, { f: -.05, raio: .8 }); c.graos(K.brasa(), 130, bola(o0, .3, 3.4));
-      c.graos(K.faisca(c3('#ff8a3a')), 60, bola(o0, .2, 4)); c.escurece(.9, .12); }); c.vai(1.38, 1.72, k => { b.alfa = 1 - k; b.larg = 1.25 + .2 * k; });
+      c.graos(K.faisca(c3('#ff8a3a')), 60, bola(o0, .2, 4)); c.escurece(.9, .12); }); c.vai(1.33, 1.52, k => { b.alfa = 1 - k; b.larg = 1.25 + .2 * k; });
     const lb = grandeSinal(c, 'lobo', o0.clone().addScaledVector(y, .98), .3, .4, .5, { cor: c3('#9cc8ff') }); void lb; chuva(c, 0, 2.2, GR.neve(), 110);
       c.anel(1.3, o0, { olho: 1, larg: 1.9, cor: c3('#ff6a3a') });
       for (let i = 0; i < 5; i++) c.raio(.75 + i * .12, c.ceu(p, 2.6, .1).addScaledVector(cam.lado, pm(1.3)), p.clone().add(tm.set(pm(1.4), 0, pm(1))).clone(),
@@ -361,7 +361,7 @@ void main() {
   } });
   def('milagre-classico', { dura: 2.5, contato: 1.3, faz(c) {               // as Tábuas do Destino: sete tábuas de barro sobem em roda, as marcas se acendem, o vento da tempestade as gira
     const y = cam.cima, p = E.cabe(inicio(c).p, 1.6), o0 = p.clone().addScaledVector(y, .7).addScaledVector(cam.frente, .2), V = [], cor = c3('#7ad0e8'), M = [];
-      for (let i = 0; i < 7; i++) { const m = c.poe(E.peca('sacrificada', { aura: i % 2 ? cor : OURO, solido: 1, brilho: .7, k: 0, cor: ['#c08a58', '#b07a4c', '#cc9a68'][i % 3], pad: 0 }));
+      for (let i = 0; i < 7; i++) { const m = c.poe(E.peca('sacrificada', { aura: i % 2 ? cor : OURO, solido: 1, brilho: .22, k: 0, cor: ['#8a5630', '#7a4a2a', '#96643c'][i % 3], pad: 0 }));
       m.scale.set(.36, .36, .5); V.push(m); const s = c.sinal(CUNHAS(i), { p: o0, esc: .13, cor: i % 2 ? cor : OURO, luz: 1.4, larg: .06, junto: .2 }); M.push(s);
       c.vai(.5 + i * .05, 1 + i * .05, k => { s.k = k; }); c.vai(1.95, 2.45, k => { s.alfa = 1 - k; }); }
     c.sempre(t => { const g = t < 1.3 ? t * t * 1.6 : 2.7 + (t - 1.3) * .8, R = 1.02 - .25 * Math.exp(-Math.pow((t - 1.3) * 5, 2));

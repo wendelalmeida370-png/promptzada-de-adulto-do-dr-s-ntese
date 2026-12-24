@@ -4,7 +4,7 @@
   for (const n of LISTA) { const ok = await fetch('../js/' + n + '.js', { method: 'HEAD' }).then(r => r.ok, () => false);
     if (ok) await new Promise(k => { const s = document.createElement('script'); s.src = '../js/' + n + '.js'; s.onload = s.onerror = k; document.head.append(s); }); }
   const T = window.T, E = T.Efeitos, C = T.Cena, V3 = THREE.Vector3, q = new URLSearchParams(location.search); 
-  C.manual = q.has('manual'); if (q.has('nu')) document.body.classList.add('nu'); await C.abre(document.getElementById('tela')); if (q.has('nivel')) C.qualidade = +q.get('nivel');
+  C.manual = q.has('manual'); if (q.has('nu')) document.body.classList.add('nu'); await C.abre(document.getElementById('tela')); if (q.has('nivel')) C.qualidade = +q.get('nivel'); if (q.has('calmo')) E.calmo = true;
   const B = window.BANCADA = { povo: q.get('povo') || 'romano', tab: [] };
   const CARTAS = { romano: 'romano.jupiter', grego: 'grego.medusa', egipcio: 'egipcio.anubis', nordico: 'nordico.thor', asteca: 'asteca.quetzalcoatl', classico: 'classico.gilgamesh',
     formigas: 'formigas.rainha' };
@@ -33,7 +33,10 @@
   B.caso = nome => { const so = /^(arca|vitoria|derrota|milagre-|oferenda-desce|conjunto|dobra)/.test(nome); for (const t of B.tab) t.obj.visible = !so;
     if (nome === 'arca') { C.camara('arca', .01); for (let i = 0; i < 3; i++) C.quadro(.02);
     return { para: null, de: null, tabuletas: null, tipo: q.get('tipo') || 'bronze', raridades: (q.get('rar') || 'incomum,rara,unica').split(',') }; } return {}; };
-  B.toca = (nome, o) => E.toca(nome, B.arma(nome, o));
+  // '+nome' é um dos que ficam (T.Efeitos.poe) na minha tabuleta
+  B.toca = (nome, o) => { if (nome[0] !== '+') return E.toca(nome, B.arma(nome, o)); B.caso(nome);
+    const tira = E.poe(nome.slice(1), B.tab[0].obj, Object.assign({ povo: B.povo, tabuleta: B.tab[0] }, o || {})); return { ato: { dura: 2.4, ve: 1 }, tira }; };
+  if (q.has('manual') && !q.has('onda')) E.onda = () => { };                                                      // (parada, a onda da cena não anda)
   B.anda = (s, passo) => { passo = passo || 1 / 40; const d = C.Luz && C.Luz.desenha; if (d) C.Luz.desenha = () => { };
     for (let t = 0; t < s - 1e-6; t += passo) { if (d) C.quadro(Math.min(passo, s - t)); else E.passo(Math.min(passo, s - t)); } if (d) C.Luz.desenha = d; };
   B.pose = async (p, s) => { C.camara(p, s || .01); if (C.manual) for (let i = 0; i < 3; i++) C.quadro(.02); else await T.espera(60); };

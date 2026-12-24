@@ -16,7 +16,7 @@
   // cada pedaço é desenhado duas vezes pela mesma função: t(cor, altura) dá a tinta da vez (altura de 0 a 1, .5 a face)
   const FOLHA = {
     anfora: [0, 0, 1000, 230], manto: [0, 240, 512, 200], arca: [520, 240, 490, 200], espelho: [0, 450, 256, 256], madeira: [264, 450, 240, 256],
-    pao: [512, 450, 256, 256], junco: [776, 450, 240, 256], trono: [0, 714, 300, 300], palha: [308, 714, 240, 300], lavra: [556, 714, 460, 140], pano: [556, 862, 460, 150],
+    pao: [512, 450, 256, 256], junco: [776, 450, 240, 256], trono: [0, 714, 300, 300], palha: [308, 714, 240, 300], lavra: [556, 714, 460, 140], pano: [556, 862, 210, 150], contas: [774, 862, 242, 150],
   };
   O.pedaco = (k, corte) => { const [x, y, w, h] = FOLHA[k], c = corte || [0, 0, 1, 1];
     return [(x + 2 + (w - 4) * c[0]) / N, 1 - (y + h - 2 - (h - 4) * c[1]) / N, (x + 2 + (w - 4) * c[2]) / N, 1 - (y + h - 2 - (h - 4) * c[3]) / N]; };
@@ -110,6 +110,12 @@
       } x.fillStyle = D; x.fillRect(0, 25, w, 4); x.fillRect(0, h - 29, w, 4); for (const s of [0, Math.PI]) for (const [l, q] of [[19, D], [12, L]]) { x.strokeStyle = q; x.lineWidth = l;
       x.beginPath(); for (let i = 0; i <= 230; i++) { const a = i * 2, y = h / 2 + Math.sin(a / p * Math.PI + s) * 20; if (i) x.lineTo(a, y); else x.moveTo(a, y); } x.stroke(); } for (let i = 0;
       i < n; i++) { x.fillStyle = t('#fff6d0', .95); x.beginPath(); x.arc(i * p + p / 2, h / 2, 7, 0, TAU); x.fill(); } },
+    // o colar largo: seis voltas de contas de faiança, e entre elas os fios de ouro
+    contas(x, t, w, h) { x.fillStyle = t('#2a1608', .1); x.fillRect(0, 0, w, h); const V = ['#e2ac46', '#1f9a90', '#e2ac46', '#1d4a9c', '#c8462c', '#e2ac46', '#28a89c'], l = h / V.length;
+      V.forEach((cor, j) => { const o = cor === '#e2ac46', n = o ? 20 : 14, p = w / n; for (let i = 0; i < n; i++) { const a = i * p + p / 2, b = j * l + l / 2;
+        x.fillStyle = t(cor, .6); x.beginPath(); if (o) x.arc(a, b, p * .44, 0, TAU); else x.ellipse(a, b, p * .42, l * .47, 0, 0, TAU); x.fill();
+        x.fillStyle = t('rgba(20,8,0,.35)', .35); x.beginPath(); x.ellipse(a + p * .14, b + l * .1, p * .24, l * .34, 0, 0, TAU); x.fill();
+        x.fillStyle = t(o ? '#ffe9a8' : 'rgba(255,255,255,.75)', .95); x.beginPath(); x.ellipse(a - p * .1, b - l * .14, p * .13, l * .17, 0, 0, TAU); x.fill(); } }); },
     pano(x, t, w, h) { x.fillStyle = t('#ffffff', .5); x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 4) { x.fillStyle = t('rgba(110,90,80,.16)', .4); x.fillRect(i, 0, 1.6, h);
       } for (let i = 0; i < h; i += 4) { x.fillStyle = t('rgba(110,90,80,.13)', .42); x.fillRect(0, i, w, 1.6); } },
   };
@@ -199,7 +205,7 @@ void main() {
 
   // ------------------------------ as portas ------------------------------
   // o tanto de detalhe de cada um, para nenhum passar de 2 500 triângulos
-  const FINO = { pao: 0.86, flauta: 0.86, cesta: 0.76, espelho: 0.9, touro: 0.78, elmo: 0.74, mascara: 0.46, lira: 0.88, colar: 0.46, taca: 0.7, manto: 0.86, barco: 0.74, arca: 0.9, coroa: 0.68,
+  const FINO = { pao: 0.86, flauta: 0.86, cesta: 0.76, espelho: 0.9, touro: 0.78, elmo: 0.74, mascara: 0.46, lira: 0.88, colar: 0.9, taca: 0.7, manto: 0.86, barco: 0.74, arca: 0.9, coroa: 0.68,
     fogo: 0.7, trono: 0.62 };
   const geos = new Map();
   // cabe no altar: o pé em zero, até .55 de alto e .6 de largo
@@ -216,7 +222,7 @@ void main() {
       const b = (c, i, w, h, x, y, z) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.scale.set(w, h, 1);
       m.position.set(x, y, z); m.lookAt(0, 0, 0); M.push(m); q.add(m); };
     q.background = new THREE.Color('#4a2f1c'); b('#ffe2b0', 11, 3.4, 3.4, -4, 4, 3.4); b('#ffc98a', 5, 1.6, 6, 4.6, 1.5, 2.6); b('#ffd9a8', 2.6, 6, 1.6, 0, 1.4, 5.5);
-      b('#a8c4ff', 2.6, 5, 2.4, 1.5, 3, -5); b('#ff9a50', 3.5, 1.4, 4, -5, 1, -1.5); b('#5a3218', 1, 12, 12, 0, -3, 0); b('#1a0e08', 1, 2.2, 5, 1.6, 0, 5.2);
+      b('#a8c4ff', 2.6, 5, 2.4, 1.5, 3, -5); b('#ff9a50', 3.5, 1.4, 4, -5, 1, -1.5); b('#a8682e', 1.5, 12, 12, 0, -3, 0); b('#1a0e08', 1, 2.2, 5, 1.6, 0, 5.2);
     const p = new THREE.PMREMGenerator(R), rt = p.fromScene(q, .015); p.dispose(); g.dispose(); M.forEach(m => m.material.dispose()); refl = { R, t: rt.texture }; const m = materia();
       m.envMap = rt.texture; m.needsUpdate = true; return rt.texture;
   };
@@ -244,7 +250,7 @@ void main() {
         if (!R) { minha = R = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false }); }
       const E = estudio(R), g = O.nova(chave), b = O.geo(O.MODELOS[chave] ? chave : 'taca').g.boundingBox,
         alto = Math.max(b.max.y, .3, ...O.geo(O.MODELOS[chave] ? chave : 'taca').chamas.map(q => q[1] + q[4] * .9)), meio = new V3((b.min.x + b.max.x) / 2, alto / 2, 0),
-        raio = Math.max(alto / 2, (b.max.x - b.min.x) / 2 * .91 + (b.max.z - b.min.z) / 2 * .36) * 1.08; g.rotation.y = -.42; E.s.add(g);
+        raio = 1.05 * Math.max(alto / 2, (b.max.x - b.min.x) / 2 * .91 + (b.max.z - b.min.z) / 2 * .36) * 1.08; g.rotation.y = -.42; E.s.add(g);
         E.cam.position.copy(meio).add(new V3(0, .34, 1).normalize().multiplyScalar(raio / Math.tan(11 * Math.PI / 180))); E.cam.lookAt(meio); E.cam.updateMatrixWorld(true);
       const W = lado * 2, A = new THREE.WebGLRenderTarget(W, W, { type: THREE.HalfFloatType, samples: 4 }), rt = R.getRenderTarget(), cc = new THREE.Color(), al = R.getClearAlpha(),
         sm = R.shadowMap.autoUpdate; R.getClearColor(cc); R.shadowMap.autoUpdate = false; R.setClearColor(0, 0); g.traverse(q => { if (q.isMesh) q.castShadow = false; });

@@ -412,11 +412,13 @@ void main() {
     a = (m * (.35 + .8 * n) * .8 + fio) * vis * smoothstep(1., .8, abs(q.x));
     c = mix(c, v2.rgb, clamp(fio + m * n * .5, 0., 1.));
   } else if (tipo == 13) {
-    vec3 n = rui(q * .24 + se), m = rui(q * .5 + n.xy * .15 + se);
-    float l = pow(n.y, 5.) * 1.3 + pow(m.y, 9.) * .8;
-    a = clamp(l * 1.5, 0., 1.) * smoothstep(vE.x, vE.x - .35, ra + (n.x - .5) * .3) * smoothstep(1., .72, ra);
-    a += .3 * smoothstep(vE.x, 0., ra) * n.y * n.y;
-    c = mix(c, v2.rgb, smoothstep(.5, 1., a));
+    vec3 n = rui(q * .16 + se), m = rui(q * .42 + n.xy * .1 - se), o = rui(q * 1.1 + se);
+    float fio = (.012 + .03 * n.z) * (1.15 - ra), nb = (n.x - .5) * .3;
+    float r1 = abs(n.x - n.y) * .42 + .004 * o.x, r2 = abs(m.x - m.z) * .5;
+    float g1 = 1. - smoothstep(fio * .5, fio * 1.4, r1), g2 = (1. - smoothstep(fio * .4, fio * 1.2, r2)) * smoothstep(.95, .25, ra + nb);
+    float perto = smoothstep(vE.x, vE.x - .45, ra + nb) * smoothstep(1., .75, ra);
+    a = clamp(max(g1, g2 * .8) + .16 * exp(-r1 * 30.), 0., 1.) * perto;
+    c = mix(c, v2.rgb, g1 * smoothstep(.7, 0., ra) * .7);
   } else if (tipo == 14) {
     vec3 n = rui(q * .35 + se), m = rui(vec2(an / 6.2832 * 8., ra * .3) + se), o = rui(q * 1.3 + se);
     float d = ra + (n.x - .5) * .35 + (m.y - .5) * .35;
@@ -700,6 +702,7 @@ void main() {
     },
   };
   E.onda = (p, o) => {
+    o = Object.assign({}, o); o.f = T.prende((o.f == null ? .03 : o.f) * .32, -.016, .016);                      // (um ar que treme, nunca uma lente)
     if (T.Cena && T.Cena.onda && !E.calmo) { T.tenta('onda', () => T.Cena.onda(p, o)); return; }                    // (a cena que pinta em duas vezes torce no acabamento dela)
     if (loteOnda.v.length < 3) loteOnda.v.push(Object.assign({ p: p.clone(), i: 0, dura: .55, raio: .5, larg: .07, f: .03 }, o));
   };
@@ -724,14 +727,16 @@ void main() {
   // o ponto da mesa que se vê onde este se vê
   E.noTampo = (p, h) => { const y = E.chao + (h || 0), q = lig && lig.camera && lig.camera.position; if (!q || Math.abs(p.y - q.y) < .01 || Math.abs(p.y - y) < .12) return p.clone().setY(y);
     const k = T.prende((y - q.y) / (p.y - q.y), 0, 6); return q.clone().lerp(p, 1).sub(q).multiplyScalar(k).add(q).setY(y); };
+  // deitada: de face para cima E perto do tampo (as do duelo também olham para o alto, mas estão no ar, diante do olho)
+  const noChao = L => L.z.y > .97 || (L.z.y > .8 && L.p.y - E.chao < .3 * L.esc + .05);
   class Lugar {
     constructor(o) { this.obj = null; this.p = new V3(); this.x = new V3(1, 0, 0); this.y = new V3(0, 0, -1); this.z = new V3(0, 1, 0); this.esc = 1;
       if (o && o.obj && o.obj.isObject3D) { this.tab = o; o = o.obj; } if (o && o.isObject3D) { this.obj = o; this.le(); } else if (o) { this.p.set(o.x || 0, o.y == null ? E.chao : o.y, o.z || 0);
-      this.esc = E.longe(this.p); } this.deitada = this.z.y > .8; }
+      this.esc = E.longe(this.p); } this.deitada = noChao(this); }
     le() { const o = this.obj; if (!o || !o.parent) return this; o.updateWorldMatrix(true, false); const m = o.matrixWorld; m.extractBasis(this.x, this.y, this.z);
       this.esc = this.x.length() || 1; this.x.normalize(); this.y.normalize(); this.z.normalize(); this.p.setFromMatrixPosition(m);
       // (de costas para nós: os eixos são os da face que se vê)
-      this.costas = this.z.dot(cam.frente) < 0; if (this.costas) { this.z.negate(); this.x.negate(); } this.deitada = this.z.y > .8; return this;
+      this.costas = this.z.dot(cam.frente) < 0; if (this.costas) { this.z.negate(); this.x.negate(); } this.deitada = noChao(this); return this;
     }
     // um ponto da tabuleta: a, b em larguras (−,5 a ,5 e −,7 a ,7), c à frente da cara
     em(a, b, c, o) { const s = this.esc; return (o || new V3()).copy(this.p).addScaledVector(this.x, a * s).addScaledVector(this.y, b * s).addScaledVector(this.z, (c || 0) * s); }
