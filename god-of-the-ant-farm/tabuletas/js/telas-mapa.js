@@ -44,16 +44,20 @@
       <div class="mapa-pe tabua"></div>`;
 
     // ---------- a câmera do mapa ----------
-    const mapa = q('.mapa'), mundo = q('.mundo'), pe = q('.mapa-pe'); let vw = 1, vh = 1, c = { x: 500, y: 750, z: .4 }, alvo = null, z0 = .4, vivo = true; limpa(() => { vivo = false; });
-    const mede = () => { vw = mapa.clientWidth || 390; vh = mapa.clientHeight || 700; z0 = vw > vh ? Math.max(vh / 1500 * 1.02, vw / 2600) : Math.max(vw / 1000, (vh - 130) / 1500); };
-    const poe = () => { mundo.style.transform = `translate(${(vw / 2 - c.x * c.z).toFixed(1)}px, ${(vh / 2 - c.y * c.z).toFixed(1)}px) scale(${c.z.toFixed(4)})`; mundo.style.setProperty('--iz', (1 / c.z).toFixed(4)); };
-    const cabe = v => { const mx = vw / 2 / v.z, my = vh / 2 / v.z, fr = 60 / v.z; v.x = mx * 2 >= 1000 ? 500 : T.prende(v.x, mx - 8, 1008 - mx); v.y = my * 2 >= 1500 + fr * 2 ? 750 : T.prende(v.y,
-      my - fr, 1500 + fr * 2.6 - my); return v; };
+    const mapa = q('.mapa'), mundo = q('.mundo'), pe = q('.mapa-pe'); let vw = 1, vh = 1, sob = 0, c = { x: 500, y: 750, z: .4 }, alvo = null, z0 = .4, vivo = true; limpa(() => { vivo = false; });
+    // deitado e no PC o cartão fica à direita: o mapa vive no que sobra (sob = a largura dele)
+    const mede = () => { vw = mapa.clientWidth || 390; vh = mapa.clientHeight || 700;
+      sob = vw > vh ? (vw > 1000 ? 430 : 330) : 0; z0 = sob ? Math.max(vh / 1500 * 1.02, (vw - sob) * .92 / 1000) : Math.max(vw / 1000, (vh - 130) / 1500);
+      mapa.classList.toggle('largo', sob > 0); };
+    const poe = () => { mundo.style.transform = `translate(${((vw - sob) / 2 - c.x * c.z).toFixed(1)}px, ${(vh / 2 - c.y * c.z).toFixed(1)}px) scale(${c.z.toFixed(4)})`;
+      mundo.style.setProperty('--iz', (1 / c.z).toFixed(4)); };
+    const cabe = v => { const mx = (vw - sob) / 2 / v.z, my = vh / 2 / v.z, fr = 60 / v.z; v.x = mx * 2 >= 1000 ? 500 : T.prende(v.x, mx - 8, 1008 - mx); v.y = my * 2 >= 1500 + fr * 2 ? 750 : T.prende(v.y,
+      my - (sob ? 12 / v.z : fr), 1500 + (sob ? 12 / v.z : fr * 2.6) - my); return v; };
     const voa = (v, s) => { v = cabe(v); if (S.calmo() || !s) { c = v; poe(); return Promise.resolve(); } const a = Object.assign({}, c), t0 = performance.now(), meu = alvo = {};
       return new Promise(r => { const f = n => { if (!vivo || alvo !== meu) return r(); const k = Math.min(1, (n - t0) / 1000 / s), u = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       c = { x: T.entre(a.x, v.x, u), y: T.entre(a.y, v.y, u), z: a.z * Math.pow(v.z / a.z, u) }; poe(); if (k < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); }); };
     const visao = k => { const l = PAR[k], x0 = Math.min(...l.map(a => a[0])), x1 = Math.max(...l.map(a => a[0])), y0 = Math.min(...l.map(a => a[1])), y1 = Math.max(...l.map(a => a[1])),
-      lar = vw > vh, larg = lar ? vw * .5 : vw, alto = vh - (lar ? 120 : 285), z = Math.min(1.5, larg / (x1 - x0 + 200), alto / (y1 - y0 + 110)); return { x: (x0 + x1) / 2 + (lar ? vw * .14 / z : 0),
+      lar = sob > 0, larg = vw - sob, alto = vh - (lar ? 120 : 285), z = Math.min(1.5, larg / (x1 - x0 + 200), alto / (y1 - y0 + 110)); return { x: (x0 + x1) / 2,
       y: (y0 + y1) / 2 + (lar ? 10 : 62) / z, z }; };
     // ---------- o pé: o que dá para fazer daqui ----------
     const poePe = () => {
@@ -75,7 +79,9 @@
       pe.innerHTML = h;
     };
     const entra = (k, s) => { terra = k; no.dataset.terra = k; mapa.classList.add('perto'); qq('.parada').forEach(b => b.classList.toggle('aqui', b.dataset.terra === k)); poePe(); return voa(visao(k), s); };
-    const longe = s => { terra = null; delete no.dataset.terra; mapa.classList.remove('perto'); poePe(); return voa({ x: 500, y: 750, z: z0 }, s); };
+    const longe = s => { terra = null; delete no.dataset.terra; mapa.classList.remove('perto'); poePe(); 
+      const k = on.povo || (on.rival && J.RIVAIS[on.rival].povo), l = sob && PAR[k] ? PAR[k].map(a => a[1]) : [750];   // o mundo não cabe inteiro de alto quando a tela é larga: começa onde se está
+      return voa({ x: 500, y: l.reduce((a, b) => a + b, 0) / l.length, z: z0 }, s); };
     // ---------- o dedo ----------
     const dedos = new Map(); let andou = 0, dist = 0;
     mapa.addEventListener('pointerdown', ev => { alvo = null; dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); andou = 0; dist = 0; });

@@ -32,7 +32,7 @@
   };
   J.JEITO = JEITO;
   const ESTRELAS = p => K.primeira(p).filter(id => ['unica', 'lendaria'].includes(T.CARTAS[id].rar)).slice(0, 3);
-  S.registra('escolha', { fundo: 'madeira', titulo: 'O seu primeiro baralho', musica: 'album' }, ({ no, ac, fim, q, qq }) => {
+  S.registra('escolha', { fundo: 'madeira', titulo: 'O seu primeiro baralho', musica: 'album' }, ({ no, ac, fim, q, qq, t }) => {
     no.innerHTML += `<div class="e-topo"><h1 class="nome ouro-batido">Qual povo joga com você?</h1><p class="miudo">Os outros cinco se ganham na Jornada.</p></div>
       <div class="e-fila rola-x">${K.SEIS.map(p => { const [l] = [ESTRELAS(p)], M = T.Regra && T.Regra.MILAGRES && T.Regra.MILAGRES[p]; return `<article class="painel e-povo" data-povo="${p}" style="--cor:${A.cor(p)}">
         <div class="e-leque">${[l[1], l[0], l[2]].map((id, i) => A.peq(id, 112, { classe: 'l' + i })).join('')}</div><span class="fita">${T.POVOS[p].nome}</span><h2 class="nome">${
@@ -41,12 +41,17 @@
       <div class="e-pontos">${K.SEIS.map(p => `<button data-ac="vai" data-p="${p}" aria-label="${T.POVOS[p].nome}" style="--cor:${A.cor(p)}">${A.selo(p)}</button>`).join('')}</div>
       <div class="pe"><button class="botao ouro" data-ac="quero"><span>Jogar com os <em></em></span></button></div>`;
     const fila = q('.e-fila'), arts = qq('.e-povo'); let i = 0;
-    const olha = () => { const m = fila.scrollLeft + fila.clientWidth / 2; let k = 0, d = 1e9; arts.forEach((a, j) => { const x = Math.abs(a.offsetLeft + a.offsetWidth / 2 - m); if (x < d) { d = x;
-      k = j; } }); if (k !== i || !q('.viva')) { i = k; arts.forEach((a, j) => a.classList.toggle('viva', j === k)); qq('.e-pontos button').forEach((b, j) => b.classList.toggle('viva', j === k));
-      q('.pe em').textContent = T.POVOS[K.SEIS[k]].nome; } };
-    const ate = k => { const a = arts[T.prende(k, 0, 5)]; fila.scrollTo({ left: a.offsetLeft + a.offsetWidth / 2 - fila.clientWidth / 2, behavior: S.calmo() ? 'auto' : 'smooth' }); };
+    const marca = k => { i = k; arts.forEach((a, j) => a.classList.toggle('viva', j === k)); qq('.e-pontos button').forEach((b, j) => b.classList.toggle('viva', j === k)); q('.pe ' +
+      'em').textContent = T.POVOS[K.SEIS[k]].nome; };
+    // na tela larga os seis cabem lado a lado: escolhe-se tocando, não rolando
+    const cabem = () => fila.scrollWidth <= fila.clientWidth + 4, olha = () => {
+      if (cabem()) { if (!q('.viva')) marca(0); return; } const m = fila.scrollLeft + fila.clientWidth / 2; let k = 0, d = 1e9;
+      arts.forEach((a, j) => { const x = Math.abs(a.offsetLeft + a.offsetWidth / 2 - m); if (x < d) { d = x; k = j; } }); if (k !== i || !q('.viva')) marca(k);
+    };
+    const ate = k => { k = T.prende(k, 0, 5); if (cabem()) return marca(k); const a = arts[k]; fila.scrollTo({ left: a.offsetLeft + a.offsetWidth / 2 - fila.clientWidth / 2, behavior: S.calmo() ? 'auto' : 'smooth' }); };
     fila.addEventListener('scroll', olha, { passive: true }); requestAnimationFrame(olha); fila.addEventListener('click', e => { const a = e.target.closest('.e-povo'); if (a) ate(arts.indexOf(a)); });
     ac({ vai: b => ate(K.SEIS.indexOf(b.dataset.p)), quero: () => fim({ povo: K.SEIS[i] }) });
+    t.tecla = ev => { if (ev.key === 'ArrowRight') ate(i + 1); else if (ev.key === 'ArrowLeft') ate(i - 1); else if (ev.key === 'Enter') fim({ povo: K.SEIS[i] }); };
   });
 
   // ------------------------------ os ajustes ------------------------------

@@ -16,7 +16,7 @@
     const tot = K.conta(e);
     no.innerHTML += `${S.topo('Álbum', { dir: S.po(e.po) })}<nav class="selos rola-x">${POVOS.map(p => { const c = K.conta(e, p), n = Object.keys(e.novas).some(id => C(id).povo === p);
       return `<button data-ac="povo" data-p="${p}" data-som="pagina" style="--cor:${A.cor(p)};--k:${c.tem / c.de}" aria-label="${T.POVOS[p].nome}, ${c.tem} de ${c.de}">${A.selo(p)}${n ?
-      '<i class="novo"></i>' : ''}</button>`; }).join('')}<button data-ac="povo" data-p="destinos" data-som="pagina" style="--cor:#6b4a8a;--k:${dests().length ?
+      '<i class="novo"></i>' : ''}</button>`; }).join('')}<button data-ac="povo" data-p="destinos" data-som="pagina" style="--cor:#a8641c;--k:${dests().length ?
       Object.keys(e.destinos).length / dests().length : 0}" aria-label="Destinos">${A.icone('estrela')}</button></nav>
       <div class="al rola"></div>`;
     const al = q('.al');
