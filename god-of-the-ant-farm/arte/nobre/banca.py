@@ -146,7 +146,7 @@ def ao_longe(ps, tri=None, LONGE={}):
 def guarda(A, set_, r, tex, LONGE={}):
     M, _, _, anc, perto = r
     for k, ps in M.items(): ao_longe(ps, anc[k][1], LONGE)
-    A.guarda(set_, {set_: dict(t=tex)}, {k: dict(lods=f.lods(v, anc[k][1]), anc={a: [round(float(q), 4) for q in c] for a, c in anc[k][0].items()} or None) for k, v in M.items()}); pickle.dump(perto, open(A.em(set_ + '.perto'), 'wb'))
+    A.guarda(set_, {set_: dict(t=tex)}, {k: dict(lods=(lambda q: q[:1] if len(q[0][3]) <= 120 else q)(f.lods(v, anc[k][1])), anc={a: [round(float(q), 4) for q in c] for a, c in anc[k][0].items()} or None) for k, v in M.items()}); pickle.dump(perto, open(A.em(set_ + '.perto'), 'wb'))
 
 
 def olha(A, set_, lado=640, **kw):
