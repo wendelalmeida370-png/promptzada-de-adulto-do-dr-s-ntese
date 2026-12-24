@@ -439,10 +439,11 @@ TREVA2, OSSO2, CAL = '#1d130e', '#efe2c0', '#dcc593'
 
 def arvore(P):
     """The great tree, carved in pine and painted. Its trunk is three stems twisted; its boughs pass over and under one another and end in curls; a stag stands up against it to reach the leaves,
-    a hind stretches her neck on the other side, a squirrel runs up between, two ravens sit in the crown; under the earth a serpent lies woven through the roots, and there the water is."""
-    F = Folha(LARG, ALTO, 640, 2, False, False, C['pinho'], .6, 611, W=px_(1024), H=px_(2048)); w, h, a = LARG, ALTO, MOLD; s = F.ss
+    a hind stretches her neck on the other side, a squirrel runs up between, two ravens sit in the crown; under the earth a serpent lies woven through the roots, and there the water is.
+    (Baked on the grid it is kept on: 640 to the metre is finer than any chisel here, and twice that is four times the work.)"""
+    F = Folha(LARG, ALTO, 640, 1, False, False, C['pinho'], .6, 611, W=px_(1024), H=px_(2048)); w, h, a = LARG, ALTO, MOLD; s = F.ss
     # planed boards standing: the grain runs up
-    G = Folha(ALTO, LARG, 640, 2, False, False, C['pinho'], .6, 612, W=px_(2048), H=px_(1024)); madeira(G, '#9a6a3c', seed=613, anel=.020, nos=[(.55, .42, .015), (1.62, 1.16, .012), (2.05, .33, .010)], z=.0007); F.c, F.z, F.r = np.rot90(G.c).copy(), np.rot90(G.z).copy(), np.rot90(G.r).copy(); G = None
+    G = Folha(ALTO, LARG, 640, 1, False, False, C['pinho'], .6, 612, W=px_(2048), H=px_(1024)); madeira(G, '#9a6a3c', seed=613, anel=.020, nos=[(.55, .42, .015), (1.62, 1.16, .012), (2.05, .33, .010)], z=.0007); F.c, F.z, F.r = np.rot90(G.c).copy(), np.rot90(G.z).copy(), np.rot90(G.r).copy(); G = None
     X, Y = (np.arange(F.nx) + .5) / F.px, (F.ny - np.arange(F.ny) - .5) / F.py; d = np.minimum.outer(np.minimum(Y, h - Y), np.minimum(X, w - X)); campo = np.clip((d - a) * F.py + .5, 0, 1).astype(np.float32)
     n = ruido(F.ny, F.nx, .32 * F.px, 614, 4, wx=False, wy=False); n2 = np.rot90(ruido(F.nx, F.ny, .05 * F.px, 615, 3, wx=False, wy=False)); terra = .46 + .030 * np.sin(X * 4.6 + .7) + .016 * np.sin(X * 11 + 2); sob = np.clip((terra[None] - Y[:, None]) * F.py + .5, 0, 1).astype(np.float32) * campo; ceu = campo * (1 - sob)
     tinge(F, ceu, CAL, .93, .78); F.c *= (1 - ceu * (.05 + n * .10 + n2 * .05 + .30 * np.exp(-(d - a) / .10)))[..., None]; tinge(F, sob, '#7c2c20', .94, .8); F.c *= (1 - sob * (.12 + n * .25))[..., None]; F.z += np.where(d < a, .018, 0); xx, yy = X[None], Y[:, None]
@@ -504,7 +505,7 @@ def arvore(P):
     np_.cabeca(F, .430, .372, 2.70, .150, '#7d9a8c', True, 1.25, base=.026, alto=.018, dentro='#a5382a', lingua=[(.40, -.12), (.80, -.10), (1.10, -.02), (1.32, -.14)])
     for x, k, g in ((.150, .13, .2), (1.05, .10, -.25), (1.10, .13, .25), (1.455, .12, -.3), (.62, .085, .3), (.565, .11, -.2)): np_.samambaia(F, x, .452 + .030 * sin(x * 4.6 + .7), k, g, '#6f8b4c', .006, .010)
     # the frame: a cord of two strands on red, a bead in each eye of it, a boss in each corner
-    G = Folha(w, h, 640, 2, False, False, '#ffffff', .6, 5, W=F.W, H=F.H); Q = Trama(G); m0 = a * .5; olhos = []; fm = (d < a).astype(np.float32); fu = ((d > .016) & (d < a - .016)).astype(np.float32); tinge(F, fm, '#a5733f', .6); tinge(F, fu, '#8c2c20', .95, .7); F.z -= fu * .012
+    G = Folha(w, h, 640, 1, False, False, '#ffffff', .6, 5, W=F.W, H=F.H); Q = Trama(G); m0 = a * .5; olhos = []; fm = (d < a).astype(np.float32); fu = ((d > .016) & (d < a - .016)).astype(np.float32); tinge(F, fm, '#a5733f', .6); tinge(F, fu, '#8c2c20', .95, .7); F.z -= fu * .012
     for eixo, Lg, nn in ((0, w, 9), (1, h, 14)):
         for lado_ in (0, 1):
             c0 = m0 if lado_ == 0 else (h if eixo == 0 else w) - m0; olhos += [((t_, c0) if eixo == 0 else (c0, t_)) for t_ in (a + (np.arange(nn * 2) + .5) / (nn * 2) * (Lg - 2 * a))]
@@ -537,5 +538,5 @@ def trama(P):
 
 FAZ = {'tapete-festa': tapete_festa, 'arvore': arvore, 'pinho': pinho, 'trama': trama}
 w, j = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q))
-GUARDA = {'tapete-festa': dict(heroi=1, a=w(80), n=j(76), o=w(26, 2)), 'arvore': dict(heroi=1, a=w(76), n=w(54), o=w(30, 2)), 'pinho': dict(heroi=1, a=w(80), n=j(66), o=w(28, 2)), 'trama': dict(a=w(80), n=j(72), o=w(34, 2))}
+GUARDA = {'tapete-festa': dict(heroi=1, a=w(80), n=j(76), o=w(26, 2)), 'arvore': dict(heroi=1, a=w(74), n=w(52), o=w(16, 2)), 'pinho': dict(heroi=1, a=w(80), n=j(66), o=w(28, 2)), 'trama': dict(a=w(80), n=j(72), o=w(34, 2))}
 if __name__ == '__main__': of.banca(FAZ, GUARDA, '-2')
