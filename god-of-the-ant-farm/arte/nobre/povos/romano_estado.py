@@ -19,7 +19,7 @@ import grego as gr, romano_b as rb
 from romano_b import E, K2, T_ as Tb, S2, _k
 volta = gr.volta; PI = math.pi
 
-A = Atelie('romano', grupo='corte', sufixo='-3', herois=(), Q0=dict(a=34, n=27, o=35), relevo={k: .85 for k in ('arca', 'cofres', 'pedras', 'lenhos', 'camara')})
+A = Atelie('romano', grupo='corte', sufixo='-3', herois=(), Q0=dict(a=31, n=23, o=32), relevo={k: .85 for k in ('arca', 'cofres', 'pedras', 'lenhos', 'camara')})
 feito, assado, guarda = A.feito, A.assado, A.guarda
 TAM = bc.TAM or 1024; MASC = ('ouro', 'marfim', 'porf', 'serp', 'bronze', 'escuro', 'purp')
 # what each number is made of: 1 white marble, 2 veined marble, 3 dark wood along x, 4 along y, 8 along z, 5 gold, 6 bone, 7 cloth, 9 iron, 10 bronze, 11 yellow marble, 12 wax and paper, 13 fresco
@@ -631,7 +631,7 @@ def pinta(set_, r, extra=None):
 
 
 # (what is laid many times weighs as many: once baked, these lose the rings that nobody tells)
-MAGRA = {'prego': 24, 'argola': 180, 'pe': 200, 'acroterio': 96, 'antefixa': 92, 'sinete': 340, 'anel': 190, 'g-asa': 210, 'e-perna': 800, 'e-pinha': 120, 'b-perna': 620, 'b-travesseiro-corda': 150, 'o-coluna': 860, 'r-tampa': 380, 'r-caixa': 270}
+MAGRA = {'prego': 24, 'g-cabeca': 370, 'g-leao': 290, 'grade': 410, 'argola': 180, 'pe': 200, 'acroterio': 96, 'antefixa': 84, 'sinete': 340, 'anel': 190, 'g-asa': 190, 'e-perna': 690, 'e-pinha': 120, 'b-perna': 620, 'b-travesseiro-corda': 150, 'o-coluna': 860, 'r-tampa': 380, 'r-caixa': 270}
 def _chapa_longe(m, quinas=44):
     """The far leaf of a cut-out plate: its outline with fewer corners, two flat faces, a rim of the border's own colour (the quadrics stop at
     half of it: the seams all round the edge hold them)."""
