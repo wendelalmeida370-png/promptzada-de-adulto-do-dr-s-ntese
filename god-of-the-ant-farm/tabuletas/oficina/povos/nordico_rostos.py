@@ -3,6 +3,7 @@
 #   VENV/bin/python oficina/povos/nordico_rostos.py orm gudrun ulf ragna        (→ arte/gente/nordico/; the bust inside the circle of radius .375 m at (.40, .4875))
 import os, sys; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 from nordico_moldura import *
+import nordico_a                                                        # (its grava_leve: the three files of a face under 230 KB)
 
 PELE, PELE_F, PELE_V = '#e0a97e', '#eebf98', '#cf9870'
 LARGURA = ((-.50, .060), (-.475, .115), (-.40, .195), (-.30, .262), (-.18, .312), (-.04, .338), (.10, .345), (.25, .325), (.38, .262), (.46, .160), (.50, .015))
@@ -519,6 +520,4 @@ def ragna():
 
 FAZ = dict(orm=orm, gudrun=gudrun, ulf=ulf, ragna=ragna)
 if __name__ == '__main__':
-    import carta
-    carta.grava.__defaults__ = (84, 74)                                 # (small on the page: the relief of the grain need not weigh so much)
     banca('nordico', FAZ, onde='gente')
