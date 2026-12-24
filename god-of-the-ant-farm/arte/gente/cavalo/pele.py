@@ -181,7 +181,7 @@ def faz(pasta, h=.0034, tmp=None, pele=130000, pagina=19400):
     guarda = os.path.join(tmp, 'forma-%g.npz' % h); c = Campo(L, M)
     if not os.path.exists(guarda): g, _, _ = C.esculpe(.006, {}); W0 = pesos_pele(g['v'], g['f'], L); fina, _, _ = C.esculpe(h, {}); np.savez(guarda, W0=W0.astype(np.float16), **{'g_' + a: g[a] for a in 'vfnc'}, **{'f_' + a: fina[a] for a in 'vfnc'})  # (kept: throw it away when the sculpture changes)
     z = np.load(guarda); W0 = z['W0'].astype(F32); g, fina = [{a: z[q + a] for a in 'vfnc'} for q in ('g_', 'f_')]; fala('the skin at the bind, %d points' % len(fina['v'])); ol = C.globos(M); cor = lambda q: dict(q, n=barro.normais(q['v'], _tri(q['f'])), c=np.tile(cr.COR, (len(q['v']), 1)))
-    poupar = C.poupa(fina, M); est = C.alisa(C.reduz(fina, pele, poupar), M); W, = _passa(g, est['v'], est['n'], W0); W /= W.sum(1, keepdims=True); fala('the studio\'s skin: %d points, %d triangles' % (len(est['v']), len(est['f'])))
+    poupar = C.poupa(fina, M); est = C.alisa(C.reduz(fina, pele, poupar), M, fina='alisa'); W, = _passa(g, est['v'], est['n'], W0); W /= W.sum(1, keepdims=True); fala('the studio\'s skin: %d points, %d triangles' % (len(est['v']), len(est['f'])))
     guarda = os.path.join(tmp, 'licao-%d.npz' % pele)
     if not os.path.exists(guarda): reg, F, cham = aprende(est['v'], est['f'], W, L, tmp); np.savez(guarda, v=est['v'], reg=reg, F=F, cham=np.array(cham, object))
     z = np.load(guarda, allow_pickle=True); assert len(z['v']) == len(est['v']) and np.abs(z['v'] - est['v']).max() < 1e-6, 'the lesson kept is of another sculpture'; reg, F, cham = z['reg'], z['F'], [np.array(q, float) for q in z['cham']]; O = obras(est['v'], est['n'], L); fala('the corrections')

@@ -406,25 +406,52 @@ def poupa(m, M, piso=.03, passo=.080):
     """Where the skin turns fast (0..1): the collapse takes the shortest edges first, each weighed by this, so the edges come out long on the flanks and short on the lids, the ears, the tendons."""
     f = np.asarray(m['f']); a = f.ravel(); b = np.roll(f, -1, 1).ravel(); d = np.linalg.norm(m['v'][a] - m['v'][b], axis=1) + 1e-6; q = np.linalg.norm(m['n'][a] - m['n'][b], axis=1) / d; k = np.zeros(len(m['v'])); g = np.zeros(len(k)); np.add.at(k, a, q); np.add.at(g, a, 1); k /= np.maximum(g, 1)
     for _ in range(4): t = np.zeros(len(k)); np.add.at(t, a, k[b]); k = .5 * k + .5 * t / np.maximum(g, 1)
-    R, t = M['cabeca']; c = np.linalg.norm(m['v'] - R @ np.array(H(.28, -.08, 0)) - t, axis=1); return np.clip(piso + passo * np.sqrt(k) + .16 * np.clip((.46 - c) / .10, 0, 1) + .5 * _nas_orelhas(np.asarray(m['v'], float), M), 0, 1)  # (and the head, which is looked at from near; and the ears, whose rim is a cord of four millimetres)
+    R, t = M['cabeca']; c = np.linalg.norm(m['v'] - R @ np.array(H(.28, -.08, 0)) - t, axis=1); return np.clip(piso + passo * np.sqrt(k) + .16 * np.clip((.46 - c) / .10, 0, 1), 0, 1)  # (and the head, which is looked at from near)
 
 
+def _miuda(v, f, n, quais):
+    """The triangles that are asked for cut in four, and their neighbours in two or three so that no edge is left open. Returns v, f, n."""
+    f = np.asarray(f); q = np.flatnonzero(quais); e = np.sort(np.concatenate([f[q][:, [0, 1]], f[q][:, [1, 2]], f[q][:, [2, 0]]]), 1); N = len(v); u = np.unique(e[:, 0].astype(np.int64) * N + e[:, 1]); i, j = u // N, u % N; m = nrm(n[i] + n[j])
+    V = np.concatenate([v, (v[i] + v[j]) / 2]); F, resto = [], f; meio = []
+    for k in range(3): c = np.sort(f[:, [k, (k + 1) % 3]], 1); c = c[:, 0].astype(np.int64) * N + c[:, 1]; p = np.minimum(np.searchsorted(u, c), len(u) - 1); meio.append(np.where(u[p] == c, p + N, -1))
+    M_ = np.stack(meio, 1); s = (M_ >= 0).sum(1); F = [f[s == 0]]; a, b, c = f[s == 3].T; x, y, z = M_[s == 3].T; F += [np.stack(t, 1) for t in ((a, x, z), (x, b, y), (z, y, c), (x, y, z))]
+    for k in range(3):
+        r = lambda A, w: A[w][:, [k, (k + 1) % 3, (k + 2) % 3]]; w = (s == 1) & (M_[:, k] >= 0); a, b, c = r(f, w).T; x = r(M_, w)[:, 0]; F += [np.stack(t, 1) for t in ((a, x, c), (x, b, c))]
+        w = (s == 2) & (M_[:, k] < 0); a, b, c = r(f, w).T; _, y, z = r(M_, w).T; F += [np.stack(t, 1) for t in ((a, b, y), (a, y, z), (z, y, c))]
+    return V, np.concatenate(F).astype(np.int32), np.concatenate([n, m])
 def _concorda(n, a, b):
     """A lone point whose way out leaves its neighbours', while they agree among themselves (a sliver of the collapse): it takes theirs, or it is seen as a black grain."""
     g = np.maximum(np.bincount(a, minlength=len(n)), 1)[:, None]; q = np.stack([np.bincount(a, n[b, k], len(n)) for k in range(3)], 1) / g; c = np.linalg.norm(q, axis=1); q /= np.maximum(c, 1e-9)[:, None]; so = ((q * n).sum(1) < .955) & (c > .975); return np.where(so[:, None], q, n)
 
 
-def alisa(m, M, n=10):
+def _ao_longo(v, n, w, longe=.009, perto=.0022):
+    """Evens a rim along itself and never across: each point goes to a bent sheet laid over its neighbours, seen far along the way the skin turns least, near across it."""
+    from scipy.spatial import cKDTree; q = np.flatnonzero(w > 0); d, j = cKDTree(v[q]).query(v[q], min(220, len(q))); x = v[q][j] - v[q][:, None]; N = n[q]; Nj = N[j]; ig = (Nj * N[:, None]).sum(2); p = np.exp(-(d / .005) ** 2) * (ig > .3)
+    dn = Nj - ig[..., None] * N[:, None]; C = np.einsum('nk,nki,nkj->nij', p, dn, dn) + 1e3 * np.einsum('ni,nj->nij', N, N); t = np.linalg.eigh(C)[1][:, :, 0]; u = np.cross(N, t)  # (the least turning of the normals: the way of the rim)
+    a, b, h = (np.einsum('nki,ni->nk', x, e) for e in (t, u, N)); p = np.exp(-(a / longe) ** 2 - (b / perto) ** 2 - (h / .004) ** 2) * (ig > .2); B = np.stack([np.ones_like(a), a / longe, b / perto, (a / longe) ** 2, (b / perto) ** 2, a * b / longe / perto], 2); A = np.einsum('nk,nki,nkj->nij', p, B, B) + 1e-3 * np.eye(6); y = np.linalg.solve(A, np.einsum('nk,nki,nk->ni', p, B, h)[..., None])[:, 0, 0]
+    v = v.copy(); v[q] += N * (np.clip(y, -.002, .002) * w[q])[:, None]; return v
+
+
+def _beira_fina(m, M, corta=True):
+    """The rims of the ears: a cord of four millimetres on triangles of four is a saw. They are cut twice as small and evened along themselves."""
+    import barro; v, f, n = np.array(m['v'], float), np.asarray(m['f']), np.array(m['n'], float); c = np.asarray(m['c'], float); w = _nas_orelhas(v, M)
+    for _ in range(2): v = _ao_longo(v, barro.normais(v, f, 0), w)
+    if not corta: n[w > 0] = barro.normais(v, f, 0)[w > 0]; return dict(m, v=v, n=n)
+    g = barro.normais(v, f, 0); viva = np.minimum(np.minimum((g[f[:, 0]] * g[f[:, 1]]).sum(1), (g[f[:, 1]] * g[f[:, 2]]).sum(1)), (g[f[:, 2]] * g[f[:, 0]]).sum(1)) < .80; q = viva & (w[f].min(1) > .02); v, f, n = _miuda(v, f, n, q); w = _nas_orelhas(v, M)
+    for _ in range(3): v = _ao_longo(v, barro.normais(v, f, 0), w)
+    w = w > 0; n[w] = barro.normais(v, f, 0)[w]; from scipy.spatial import cKDTree; j = cKDTree(m['v']).query(v)[1]; k = m.get('k'); return dict(m, v=v, f=f, n=n, c=c[j], **({} if k is None else dict(k=np.asarray(k)[j])))
+
+
+def alisa(m, M, n=10, fina=None):
     """After the collapse: evens the teeth it leaves on the thin edges (Taubin's two strokes, which do not shrink) — whole on the head, half on the body, nothing on the hooves, whose edges are sharp."""
     import barro; f = np.asarray(m['f']); a = f.ravel(); b = np.roll(f, -1, 1).ravel(); a, b = np.concatenate([a, b]), np.concatenate([b, a]); v = np.array(m['v'], float); g = np.maximum(np.bincount(a, minlength=len(v)), 1)[:, None]
     R, t = M['cabeca']; c = np.linalg.norm(v - R @ np.array(H(.28, -.08, 0)) - t, axis=1); w = np.maximum(np.clip((.46 - c) / .10, 0, 1), .5 * np.clip((v[:, 1] - .10) / .05, 0, 1))[:, None]
     for i in range(2 * n): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * w * (.5 if i % 2 == 0 else -.52)
-    v = _orelhas(v, f, M, .0055)  # (the ears again: the collapse scallops their rims)
     # (where the collapse folded the net over itself, a point or two that look away from what the fine skin says: they go back among their neighbours and keep the fine skin's way out)
     g2 = barro.normais(v, f); no = ((g2 * m['n']).sum(1) < .7).astype(float)[:, None]; quieto = np.stack([np.bincount(a, m['n'][b, k], len(v)) for k in range(3)], 1) / g; no *= np.linalg.norm(quieto, axis=1)[:, None] > .93; torto = no[:, 0] > 0
     for _ in range(2): np.maximum.at(no, a, no[b] * .8)
     for _ in range(12): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * no * .8
-    g2 = barro.normais(v, f); torto |= (no[:, 0] > 0) & ((g2 * m['n']).sum(1) < .93); return dict(m, v=v, n=_concorda(np.where((w > 0) & ~torto[:, None], g2, m['n']), a, b))
+    g2 = barro.normais(v, f); torto |= (no[:, 0] > 0) & ((g2 * m['n']).sum(1) < .93); n = _concorda(np.where((w > 0) & ~torto[:, None], g2, m['n']), a, b); return _beira_fina(dict(m, v=v, f=f, n=n), M, fina == 'corta') if fina else dict(m, v=v, n=n)
 
 
 def junta_corpos(L):
@@ -436,6 +463,6 @@ def junta_corpos(L):
 
 if __name__ == '__main__':
     k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; t = time.time(); L = modelo(float(k.get('h', .003)), k.get('pose', 'repouso'), crina=k.get('crina', '1') != '0'); t1 = time.time() - t
-    if int(k.get('pele', 290000)): M = ESQ.quadros(POSES[k.get('pose', 'repouso')]); L[0] = alisa(reduz(L[0], int(k.get('pele', 290000)), poupa(L[0], M)), M)
-    if int(k.get('pelo', 190000)) and len(L) > 3: g = junta_corpos(L[3:]); L[3:] = [reduz(g, int(k.get('pelo', 190000)), np.full(len(g['v']), .5))]
+    if int(k.get('pele', 290000)): M = ESQ.quadros(POSES[k.get('pose', 'repouso')]); L[0] = alisa(reduz(L[0], int(k.get('pele', 290000)), poupa(L[0], M)), M, fina='corta')
+    if int(k.get('pelo', 172000)) and len(L) > 3: g = junta_corpos(L[3:]); L[3:] = [reduz(g, int(k.get('pelo', 172000)), np.full(len(g['v']), .5))]
     m = junta_corpos(L); np.savez_compressed(r[0], **m); print('%d points, %d triangles; %.1f s the sculpture, %.1f s in all' % (len(m['v']), len(m['f']), t1, time.time() - t))
