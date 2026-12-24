@@ -46,10 +46,12 @@
           3).map(id => (K.tem(e, id) ? A.peq(id, Math.round(W * .82), { ouro: K.dourada(e, id) }) : S.vulto(id, Math.round(W * .82)))).join('')}</div><div><b class="nome">${T.esc(d.nome)}</b><p>${f ?
           T.esc(d.linha) : d.ids.map(id => (K.tem(e, id) ? T.esc(C(id).nome) : '?')).join(' · ')}</p></div></article>`; }).join('')}</div>`;
     };
-    const poe = () => { qq('.selos button').forEach(b => b.classList.toggle('viva', b.dataset.p === onde.povo)); const v = q('.selos .viva');
+    // a página virada foi vista: o ponto da aba e as fitas de «Nova» saem dela
+    let aberta = null; const vista = () => { if (!aberta || aberta === onde.povo) return; for (const id of Object.keys(e.novas)) if (C(id).povo === aberta) K.viu(e, id); const n = q('.selos [data-p="' + aberta + '"] .novo'); if (n) n.remove(); };
+    const poe = () => { vista(); aberta = onde.povo; qq('.selos button').forEach(b => b.classList.toggle('viva', b.dataset.p === onde.povo)); const v = q('.selos .viva');
       if (v) v.scrollIntoView({ inline: 'center', block: 'nearest' }); al.innerHTML = onde.povo === 'destinos' ? paginaDest() : paginaPovo(onde.povo); al.scrollTop = onde.rola[onde.povo] || 0;
       al.classList.remove('vira-pag'); void al.offsetWidth; al.classList.add('vira-pag'); A.liga(al); };
-    al.addEventListener('scroll', () => { onde.rola[onde.povo] = al.scrollTop; }, { passive: true }); limpa(() => { T.Guarda.grava(); });
+    al.addEventListener('scroll', () => { onde.rola[onde.povo] = al.scrollTop; }, { passive: true }); limpa(() => { onde.povo = null; vista(); onde.povo = aberta; T.Guarda.grava(); });
     ac({ voltar: () => fim({ ir: 'titulo' }), povo: b => { onde.povo = b.dataset.p; poe(); }, filtro: b => { onde.filtro = b.dataset.f; onde.rola = {}; poe(); }, ver: async b => {
       const id = b.dataset.id, ids = qq('.al-c').map(x => x.dataset.id); K.viu(e, id); await S.carta(id, { ids, muda: i => { const el = al.querySelector('.al-c[data-id="' + i + '"]');
         if (el) { K.viu(e, i); el.outerHTML = carta(i); A.liga(al); } q('.moeda-po').outerHTML = S.po(e.po); } });

@@ -44,8 +44,9 @@
     M.dizCaminho(); M.dizMontes(); M.dizMilagre(); M.dizNo(); M.tensiona(); const of = s.altar, u = of[of.length - 1], n = R().oferenda(u.k);
     of.slice().reverse().forEach((o, i) => M.of.unshift(M.poeOferenda(o.k, i))); T.tenta('mesa.brasas', () => T.Cena.brasas(M.brasas = .35 + .12 * n.v));
     M.dizAltar({ nome: n.nome, jeito: M.vale > n.v ? n.texto.replace(/\.$/, '') + '. E há mais no altar.' : n.texto, vale: M.vale });
-    for (const id of L[0].mao) { const o = !!(M.voce.ouro || {})[id], p = M.nova(id, { ouro: o, povo: T.CARTAS[id].povo }); M.poeNaMao(id, p, o); if (L[0].mais[id]) T.tenta('mesa.forca', () => p.t.forca(M.forcaReal(0, id))); }
-    for (let i = 0; i < L[1].mao.length; i++) M.dela.push(M.deCostas(M.povoOutro)); M.arruma({ ja: 1 }); M.arrumaDela({ ja: 1 }); M.poeSub(0); if (v.outro.mao) M.mostraDela(v.outro.mao);
+    // (a escolhida continua na mão pela regra até se revelar; na mesa ela já está no altar: nunca nos dois sítios)
+    for (const id of L[0].mao) { if (eu && eu.id === id) continue; const o = !!(M.voce.ouro || {})[id], p = M.nova(id, { ouro: o, povo: T.CARTAS[id].povo }); M.poeNaMao(id, p, o); if (L[0].mais[id]) T.tenta('mesa.forca', () => p.t.forca(M.forcaReal(0, id))); }
+    for (let i = ele ? 1 : 0; i < L[1].mao.length; i++) M.dela.push(M.deCostas(M.povoOutro)); M.arruma({ ja: 1 }); M.arrumaDela({ ja: 1 }); M.poeSub(0); if (v.outro.mao) M.mostraDela(v.outro.mao);
     const noAltar = (l, p) => { M.duelo[l] = p; p.vai(M.noAltar(l), { ja: 1 }); };
     if (ele) { const p = M.deCostas(M.povoOutro); noAltar(1, p); } if (eu) { const p = M.nova(eu.id, { ouro: !!(M.voce.ouro || {})[eu.id] }); noAltar(0, p); M.jogada0 = { id: eu.id, p, acesa: eu.acesa }; }
     M.som('comeca'); const [a, z] = M.glorias; await M.grande('De volta à mesa', `Rodada ${s.r} de 7. ${a} a ${z}${a === z ? '.' : a > z ? ' para você.' : ' para ' + M.nomeOutro + '.'}`, 'alto', 1.7);

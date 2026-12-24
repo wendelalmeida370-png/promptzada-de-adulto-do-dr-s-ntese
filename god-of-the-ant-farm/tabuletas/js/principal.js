@@ -41,6 +41,8 @@
     try { R.shadowMap.autoUpdate = false; for (const [o] of l) o.layers.mask = 0; let i = 0;
       for (const [o, m] of l) { i++; const k = [].concat(o.material).map(x => x.uuid).join() + (o.isInstancedMesh ? 'i' : '') + (o.receiveShadow ? 's' : ''); if (ja.has(k)) continue; ja.add(k); o.layers.mask = m;
         const a = R.getRenderTarget(); R.setRenderTarget(w); R.render(Ce.cena, Ce.camera); R.setRenderTarget(a); o.layers.mask = 0; A.poe(de + (ate - de) * i / l.length); await respira(); }
+      // todas juntas, e depois com a sombra: o que sobra para o primeiro quadro de verdade é só a tela grande
+      for (const [o, m] of l) o.layers.mask = m; for (const s of [false, sombra]) { R.shadowMap.autoUpdate = s; const a = R.getRenderTarget(); R.setRenderTarget(w); R.render(Ce.cena, Ce.camera); R.setRenderTarget(a); await respira(); }
     } finally { for (const [o, m] of l) o.layers.mask = m; R.shadowMap.autoUpdate = sombra; if (w) w.dispose(); else R.setScissorTest(false); }
   };
   const aquece = async (de, ate) => {

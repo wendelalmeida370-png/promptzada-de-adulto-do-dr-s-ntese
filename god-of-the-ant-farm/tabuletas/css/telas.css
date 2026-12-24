@@ -468,3 +468,5 @@
   .perdeu.tela-resultado .r-medida { margin-top: 4px; padding: 6px 12px; font-size: 16px; } .perdeu.tela-resultado .balao { padding: 6px 14px 7px; } .tela-resultado .r-premios figcaption b { font-size: 17.5px; } .r-miudos small { white-space: nowrap; }
   .mapa-topo .mt-meio { opacity: 0; }
 }
+/* de longe o mapa fala por si: o título só cobria a terra de cima; volta quando se chega a uma terra */
+.mapa-topo h1 { transition: opacity .4s; } .mapa:not(.perto) ~ .mapa-topo h1 { opacity: 0; }

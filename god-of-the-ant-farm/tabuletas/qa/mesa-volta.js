@@ -6,7 +6,7 @@ module.exports = async c => {
   const comeca = (o, volta) => page.evaluate(([o, volta]) => { window.LANCES = volta ? volta.slice() : []; window.PREMIO = null;
     return comeca(Object.assign({}, o, { mais: Object.assign({ retoma: volta || null, aoLance: l => { window.LANCES = l.lances.slice(); }, aoAcabar: r => { window.PREMIO = r; } }, o.mais || {}) })); }, [o, volta || null]);
   // (se a mesa e a regra se desencontram, diz-se logo em que passo: a mão dele contada passo a passo)
-  await page.evaluate(() => { window.CONTA = []; T.ouve('mesa.passo', p => { const M = T._M; CONTA.push([M.vez, p.e, p.lado, p.id || '', p.por || '', 'dela ' + M.dela.length + ' regra ' + M.s.lados[1].mao.length].join(' ')); }); const e = T.erro; T.erro = (o, x) => { if (/confere/.test(o)) console.log('DESENCONTRO ' + x + '\n' + CONTA.slice(-70).join('\n')); return e(o, x); }; });
+  await page.evaluate(() => { window.CONTA = []; T.ouve('mesa.passo', p => { const M = T._M; CONTA.push([M.vez, p.e, p.lado, p.id || '', p.por || '', 'dela ' + M.dela.length + ' regra ' + M.s.lados[1].mao.length].join(' ')); }); const e = T.erro; T.erro = (o, x) => { if (/confere/.test(o)) window.DESVIO = x + '\n' + CONTA.slice(-70).join('\n'); return e(o, x); }; });
   const sinal = () => T('T.Regra.sinal(T._M.s)');
   // (a cena parada não anda sozinha: o letreiro «De volta à mesa» espera pelo relógio do jogo)
   const nasce = async () => { for (let i = 0; i < 400; i++) { if (await T("!!(T._M.rolo || T._M.fase === 'escolha' || T._M.fase === 'troca')")) return; await D.passa(.3); await page.waitForTimeout(250); } throw new Error('a mesa não nasceu'); };
@@ -27,6 +27,14 @@ module.exports = async c => {
     await joga(); await D.passa(.4);
   }
   certo(cortes === 4, 'cortada quatro vezes');
+  // 1b. cortada com uma já escolhida (a dele, e a sua): a tabuleta está no altar e não também na mão, e a rodada acaba sem a mesa ter de se consertar
+  for (const quem of [1, 0]) {
+    await T('T.Mesa.sai()'); await D.passa(.1); await comeca(BASE); await nasce(); for (let k = 0; k < 4; k++) { const e = await pede(); if (e.fase === 'escolha') break; await joga(); await D.passa(.4); }
+    const l = await page.evaluate(quem => LANCES.filter(x => x[0] !== 'escolhe').concat([['escolhe', quem, { id: T._M.s.lados[quem].mao[0] }]]), quem); await T('T.Mesa.sai()'); await D.passa(.1);
+    await comeca(BASE, l); await nasce(); await D.passa(quem ? 2.5 : .2); const x = await T('({ mao: T._M.mao.length, dela: T._M.dela.length, altar: [!!T._M.duelo[0], !!T._M.duelo[1]], regra: T._M.s.lados.map(l => l.mao.length - (l.escolha ? 1 : 0)) })');
+    certo(x.altar[quem] && x.mao === x.regra[0] && x.dela === x.regra[1], (quem ? 'ele' : 'você') + ' já tinha escolhido: ' + JSON.stringify(x)); await D.ve('escolhida-' + quem);
+    if (!quem) await D.ate(e => e.r === 2 && (e.fase === 'escolha' || e.pergunta), 120); const er = await T('T.erros.join(" | ")'); certo(!er, 'e a rodada acaba sem conserto ' + er); if (er) { console.log(await T('(window.DESVIO || CONTA.slice(-60).join("\\n"))')); await T('T.erros.length = 0'); }
+  }
 
   // 2. a qualidade muda no meio: a mesa se rearruma, e nada some
   for (const q of [0, 1, 2]) { await page.evaluate(q => { T.Cena.qualidade = q; T.diz('cena:qualidade', q); T.diz('cena:medida'); }, q); await D.passa(.8);
