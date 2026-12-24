@@ -31,7 +31,7 @@ module.exports = async c => {
   for (const quem of [1, 0]) {
     await T('T.Mesa.sai()'); await D.passa(.1); await comeca(BASE); await nasce(); for (let k = 0; k < 4; k++) { const e = await pede(); if (e.fase === 'escolha') break; await joga(); await D.passa(.4); }
     const l = await page.evaluate(quem => LANCES.filter(x => x[0] !== 'escolhe').concat([['escolhe', quem, { id: T._M.s.lados[quem].mao[0] }]]), quem); await T('T.Mesa.sai()'); await D.passa(.1);
-    await comeca(BASE, l); await nasce(); await D.passa(quem ? 2.5 : .2); const x = await T('({ mao: T._M.mao.length, dela: T._M.dela.length, altar: [!!T._M.duelo[0], !!T._M.duelo[1]], regra: T._M.s.lados.map(l => l.mao.length - (l.escolha ? 1 : 0)) })');
+    await comeca(BASE, l); for (let i = 0; i < 400 && !await T('!!T._M.duelo[' + quem + ']'); i++) { await D.passa(.03); await page.waitForTimeout(120); } const x = await T('({ mao: T._M.mao.length, dela: T._M.dela.length, altar: [!!T._M.duelo[0], !!T._M.duelo[1]], regra: T._M.s.lados.map(l => l.mao.length - (l.escolha ? 1 : 0)) })');
     certo(x.altar[quem] && x.mao === x.regra[0] && x.dela === x.regra[1], (quem ? 'ele' : 'você') + ' já tinha escolhido: ' + JSON.stringify(x)); await D.ve('escolhida-' + quem);
     if (!quem) await D.ate(e => e.r === 2 && (e.fase === 'escolha' || e.pergunta), 120); const er = await T('T.erros.join(" | ")'); certo(!er, 'e a rodada acaba sem conserto ' + er); if (er) { console.log(await T('(window.DESVIO || CONTA.slice(-60).join("\\n"))')); await T('T.erros.length = 0'); }
   }
