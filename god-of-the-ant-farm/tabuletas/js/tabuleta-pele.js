@@ -106,7 +106,7 @@ void frente( vec2 uv ) {
   if ( uOuro > .01 ) {
     float r = fb( p * vec2( 9., 10. ) ), c = abs( fb( p * vec2( 26., 30. ) + 4. ) - .5 );
     folha = j * uOuro * smoothstep( .36, .58, alt + ( r - .5 ) * .20 ) * mix( .75, 1., smoothstep( .012, .03, c ) );
-    float l = luz3( pin ); pin = mix( pin, mix( vec3( 1., .64, .20 ) * ( .22 + 1.15 * sqrt( l ) ), pin * 1.5, .22 ), folha * .92 ); pm = max( pm, folha * .94 ); prg = mix( prg, .36 + r * .20, folha );
+    float l = luz3( pin ); pin = mix( pin, mix( vec3( 1., .64, .20 ) * ( .26 + 1.14 * sqrt( l ) ), pin * 1.5, .22 ), folha * .92 ); pm = max( pm, folha * .94 ); prg = mix( prg, .36 + r * .20, folha );
   }
   // ---- a moldura: onde a máscara diz ouro, o metal da raridade
   float mo = smoothstep( .3, .7, mr.b ), l = luz3( mol ), gasto = fb( uv * vec2( 21., 29. ) + uFase );
@@ -150,7 +150,7 @@ void frente( vec2 uv ) {
   }
   if ( folha > .01 ) {
     vec3 H = normalize( luzTg() + V ); vec2 k = p * vec2( 84., 94. ), id = floor( k ), r = h22( id ); float d = length( fract( k ) - .5 - ( r - .5 ) * .7 );
-    float a = fract( r.x * 5.3 + dot( H.xy * 5.5 + V.xy * 4., vec2( cos( r.y * 6.28 ), sin( r.y * 6.28 ) ) ) ); gEmi += vec3( 1., .70, .26 ) * folha * smoothstep( .93, 1., a ) * smoothstep( .20, .0, d ) * 2.6 * step( .72, r.y );
+    float a = fract( r.x * 5.3 + dot( H.xy * 5.5 + V.xy * 4., vec2( cos( r.y * 6.28 ), sin( r.y * 6.28 ) ) ) ); gEmi += gAlb * vec3( 1., .82, .58 ) * folha * .16; gEmi += vec3( 1., .70, .26 ) * folha * smoothstep( .93, 1., a ) * smoothstep( .20, .0, d ) * 2.6 * step( .72, r.y );
   }
   // ---- a única tem luz própria: a janela transborda e um pó de luz sobe nela
   if ( uRar > 3.5 ) {
