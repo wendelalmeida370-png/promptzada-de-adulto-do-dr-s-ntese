@@ -13,6 +13,7 @@
 #   olhos         the smile in the eyes: the lower lid tighter, the cheek under it
 #   testa         the brow raised by two millimetres
 #   respira       the breath taken in
+#   labios        the lips touching from corner to corner (at rest, always; only speech and effort part them: `c.vida.fala`)
 # and in 'palpebra' how much the upper lid is down at each angle of the gaze, so that it always covers the top of the iris a little.
 import copy, json, math, os, re, sys, time
 import numpy as np
@@ -165,6 +166,20 @@ def olhos_sorriem(R):
     return X + Y + R.N * n[:, None]
 
 
+def labios(R, fundo=2.1):
+    """Lips that touch, corner to corner: at rest the two roll into each other, and what is between them is a shallow crease, not a gap. The
+    sculpture leaves there a groove of four millimetres or more; here its floor comes forward to two, and its two sides close on it."""
+    A = R.G.aneis['boca', 1]; M = R.G.aneis['linha', 1]; X = R.X; Y = X.copy(); t = R.L.boca()[0]; b = R.L.boca()[1]; o = np.argsort(X[M][:, 0]); mx, my, mz = X[M][o].T; w = lambda x: sst(1., .86, np.abs(np.interp(x, mx, np.linspace(-1, 1, len(mx)))))
+    alto = []  # (how far ahead each lip stands, over each point of the line)
+    for lado in (b, ~b): P = X[A[3:6][:, lado]].max(0, initial=-1e9, where=np.array([[[False, False, True]]])); q = X[A[4][lado]]; k = np.argsort(q[:, 0]); alto.append(np.interp(mx, q[k, 0], P[k, 2]))
+    liso = lambda v, n=2: v if n == 0 else liso(np.concatenate([v[:1], (v[:-2] + 2 * v[1:-1] + v[2:]) / 4, v[-1:]]), n - 1)
+    crista = liso(np.minimum(*alto), 4); ly = liso(my, 2); f = fundo * (.55 + .45 * w(mx) * sst(1.02, .5, np.abs(np.linspace(-1, 1, len(mx))))); piso = crista - f; g = w(mx); Y[M[o], 2] = mz + (piso - mz) * g; Y[M[o], 1] = my + (ly - my) * g
+    # (the crease as one curve, whatever the solid left at its bottom: the two rings that go down to it follow it)
+    for r, sobe, junta in ((7, .40, .45), (6, .80, .72), (5, .97, .94)):
+        a = A[r]; x, y, z = X[a].T; g = w(x) * ((x > mx[0]) & (x < mx[-1])); yl, y2, zq = (np.interp(x, mx, v) for v in (my, ly, piso + sobe * f)); Y[a, 1] = y + (y2 + junta * (y - yl) - y) * g; Y[a, 2] = z + (np.where(zq > z, zq - z, 0) if r < 7 else zq - z) * g
+    return Y
+
+
 def testa(R):
     """The brow raised by two millimetres, its inner end a little more: the skin slides up over the bone and dies toward the hair."""
     X, U = R.X, R.C.dobra(R.X); P = R.C.P; x, y, z = U.T; a = np.abs(x); yb = P['arcada_y'] - .1 * (a - 30) - 3; s = np.where(y < yb, np.exp(-((y - yb) / 6.5) ** 2), np.exp(-((y - yb) / 24) ** 2)) * sst(68, 46, a) * sst(20, 40, z) * (1 + .15 * np.exp(-((a - 16) / 10) ** 2))
@@ -184,7 +199,7 @@ def faz(pasta, quem=tuple(QUEM), conta=print):
         t0 = time.time(); R = Rosto(pasta, q); F = dict(pisca=[palpebras(R, u) for u in (1 / 3, 2 / 3, 1.)], olha_cima=palpebras(R, SOBE, ang=math.radians(13)), aberta=palpebras(R, 0., 0.), desce=desce(R)); tab = tampa_da_iris(R); conta('%s: a íris coberta %.1f mm no repouso pede o fecho %s' % (q, COBRE, dict(zip(tab['graus'], tab['fecho']))))
         for i, u in enumerate(('um terço', 'dois terços', 'fechado')): conta(confere(R, u, F['pisca'][i], fim=i == 2))
         conta(confere(R, 'para cima', F['olha_cima'], math.radians(15))); u = float(np.interp(-25, tab['graus'], tab['fecho'])); F['olha_baixo'] = palpebras(R, u, 0.) + F['desce'] - R.X; conta(confere(R, '25 graus para baixo', F['olha_baixo'], math.radians(-25)))
-        S = sorri(R); F['sorriso_e'], F['sorriso_d'] = [R.X + (S - R.X) * meio(R.X, sg)[:, None] for sg in (1, -1)]; F['sorriso'] = R.X + (F['sorriso_e'] - R.X) + .82 * (F['sorriso_d'] - R.X); F['olhos'] = olhos_sorriem(R); F['testa'] = testa(R); F['respira'] = respira(R); conta('  as formas em %.0f s' % (time.time() - t0)); escreve(pasta, q, R, F, tab); R.F = F
+        S = sorri(R); F['sorriso_e'], F['sorriso_d'] = [R.X + (S - R.X) * meio(R.X, sg)[:, None] for sg in (1, -1)]; F['sorriso'] = R.X + (F['sorriso_e'] - R.X) + .82 * (F['sorriso_d'] - R.X); F['olhos'] = olhos_sorriem(R); F['testa'] = testa(R); F['respira'] = respira(R); F['labios'] = labios(R); conta('  as formas em %.0f s' % (time.time() - t0)); escreve(pasta, q, R, F, tab); R.F = F
     return R
 
 
@@ -192,7 +207,11 @@ def escreve(pasta, q, R, F, tab):
     arq = os.path.join(pasta, 'pele-%s.js' % q); s = open(arq).read(); i = s.index('{'); d = json.loads(s[i:s.rstrip().rstrip(';').rindex(')')]); X, dono = R.X, R.dono
     def forma(Y): D = (Y[dono] - X[dono]) / 1000; k = np.where(np.abs(D).max(1) > 1.5e-5)[0]; D = D[k]; e = max(float(np.abs(D).max()), 1e-6) if len(k) else 1e-6; return dict(k=ml.b64(k.astype('<u4')), d=ml.b64(np.round(D / e * 32767).astype('<i2')), e=e / 32767)
     d['formas'] = {k: [forma(y) for y in Y] if isinstance(Y, list) else forma(Y) for k, Y in F.items()}; d['palpebra'] = tab; ml.grava(arq, (s[:i] + json.dumps(d) + ');\n').encode())
+    # (and the forms alone, for whoever has this same skin in a pack of another hand: vida.js lays them over it if the points are the same ones)
+    so = dict(de=chave(d), formas=d['formas'], palpebra=tab); ml.grava(f'{pasta}/formas-{q}.js', (f'window.__GP.pacote("formas:{q}", ' + json.dumps(so) + ');\n').encode())
 
+
+def chave(d): return f"{len(d['v'])}:{d['v'][4000:4064]}" # (which skin these forms were made on)
 
 if __name__ == '__main__':
     a = sys.argv[1:]; faz(a[0], tuple(x for x in a[1:] if x in QUEM) or tuple(QUEM))

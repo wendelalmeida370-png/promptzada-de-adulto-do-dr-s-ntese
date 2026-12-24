@@ -2,7 +2,7 @@
 // Registra-se depois do pele-malha.js: as duas funções dele que tratam das formas passam a ser as daqui, que sabem de todas.
 //   c.vida = { pisca 0..1, olhar [graus para a esquerda dela, graus para cima] — em relação à cabeça —, converge (graus que cada olho entra),
 //              sorriso 0..1, lados [esquerdo, direito] (quanto do sorriso cabe a cada canto), olhos 0..1 (o sorriso nos olhos), testa 0..1,
-//              respira -1..1, rubor 0..1, cabeca [guinada para a esquerda dela, para cima, tombo para o ombro esquerdo dela] em graus }
+//              respira -1..1, rubor 0..1, fala 0..1 (the lips parted), cabeca [guinada para a esquerda dela, para cima, tombo para o ombro esquerdo dela] em graus }
 //   GP.pesosDaPele(c.pac('pele:pai'), c.vida)   → { nome da forma: peso }: quem precisa saber onde está a pálpebra (a lágrima, os cílios) usa estes
 //   GP.vidaDaPele(malha, c.vida)                 põe os pesos numa malha que tenha as formas (chama-se no `cada`): a pele, ou o que foi preso a ela
 //   (o que cresce na pele ou pousa nela — os cílios, a lágrima — leva as mesmas formas, pelo mesmo nome, todas as do pacote; `aberta` é a do repouso)
@@ -10,7 +10,7 @@
 // inteiro): a parte «vida» o põe sozinha em tudo o que as outras partes fizeram para a pessoa, na sombra também. GP.semPescoco = true o tira.
 (function () {
   const GP = window.__GP, rad = Math.PI / 180, prende01 = x => Math.max(0, Math.min(1, x)), sst = (a, b, x) => { const t = prende01((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
-  const NOMES = ['aberta', 'pisca1', 'pisca2', 'pisca3', 'olha_cima', 'desce', 'sorriso_e', 'sorriso_d', 'olhos', 'testa', 'respira'], SOBE = 0.25;
+  const NOMES = ['aberta', 'pisca1', 'pisca2', 'pisca3', 'olha_cima', 'desce', 'sorriso_e', 'sorriso_d', 'olhos', 'testa', 'respira', 'labios'], SOBE = 0.25;
   const forma = (F, n) => n.startsWith('pisca') ? F.pisca[+n[5] - 1] : F[n];
 
   // ------------------------------ the skin with every form ------------------------------
@@ -25,6 +25,7 @@
     for (let i = 0; i < n; i++) { const r = irmao[i] * 3, la = Math.hypot(A[r], A[r + 1], A[r + 2]), lb = Math.hypot(B[r], B[r + 1], B[r + 2]); if (la && lb) for (let j = 0; j < 3; j++) N[i * 3 + j] = B[r + j] / lb - A[r + j] / la; } return { P, N };
   }
   GP.malhaDaPele = function (c) {
+    const dp = c.pac('pele:' + c.quem), f = c.pac('formas:' + c.quem); if (dp && f && f.de === dp.v.length + ':' + dp.v.slice(4000, 4064)) { dp.formas = f.formas; dp.palpebra = f.palpebra; } // (the forms made apart, on this same skin)
     const d = c.pac('pele:' + c.quem); if (!d) return null; if (!d.formas.sorriso_e) return nua(c); const X = c.THREE;
     const g = nua({ ...c, pac: k => (k === 'pele:' + c.quem ? { ...d, formas: { pisca: [VAZIA, VAZIA, VAZIA], olha_baixo: VAZIA, sorriso: VAZIA, respira: VAZIA } } : c.pac(k)) }), p = g.attributes.position.array, irmao = new Uint32Array(p.length / 3), onde = new Map();
     for (let i = 0; i < irmao.length; i++) { const k = `${Math.round(p[i * 3] * 2e5)},${Math.round(p[i * 3 + 1] * 2e5)},${Math.round(p[i * 3 + 2] * 2e5)}`; if (!onde.has(k)) onde.set(k, i); irmao[i] = onde.get(k); } g.userData.irmao = irmao;
@@ -38,7 +39,7 @@
   GP.pesosDaPele = function (d, v) {
     v = v || {}; const T = d.palpebra || d, alto = (v.olhar && v.olhar[1]) || 0, p = prende01(v.pisca || 0), s = v.sorriso || 0, l = v.lados || [1, 0.8], ol = v.olhos === undefined ? s * 0.8 : v.olhos;
     let u0 = naTabela(T, alto); if (u0 < 0) u0 *= sst(-2, 6, alto) * 0.6 + 0.4; u0 += 0.05 * ol * (1 - u0); const u = u0 + (1 - u0) * p, k = Math.max(0, u) * 3, q = i => Math.max(0, 1 - Math.abs(k - i)), baixo = Math.max(-0.22, Math.min(1.25, -alto / 25));
-    return { aberta: u < 0 ? 1 + u / SOBE : q(0), pisca1: q(1), pisca2: q(2), pisca3: k >= 3 ? 1 : q(3), olha_cima: u < 0 ? -u / SOBE : 0, desce: (baixo + Math.max(0, u0) / 2.3) * (1 - p), sorriso_e: s * l[0], sorriso_d: s * l[1], olhos: ol * (1 - 0.6 * p), testa: v.testa || 0, respira: v.respira || 0,
+    return { aberta: u < 0 ? 1 + u / SOBE : q(0), pisca1: q(1), pisca2: q(2), pisca3: k >= 3 ? 1 : q(3), olha_cima: u < 0 ? -u / SOBE : 0, desce: (baixo + Math.max(0, u0) / 2.3) * (1 - p), sorriso_e: s * l[0], sorriso_d: s * l[1], olhos: ol * (1 - 0.6 * p), testa: v.testa || 0, respira: v.respira || 0, labios: 1 - prende01(v.fala || 0),
       // (the names of whoever knows only the first six)
       olha_baixo: 0, sorriso: s };
   };
@@ -74,10 +75,10 @@ const vec3 gpCabEixo = vec3( 0.0, 1.600, -0.012 );
   const h = (n, s) => { const x = Math.sin(n * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); }, min = t => t * t * t * (t * (t * 6 - 15) + 10), rampa = (t, a, b) => min(prende01((t - a) / (b - a)));
   const FILME = 20, COMO = { pai: { s: 7, sopro: 14, piscas: [2.6, 6.2] }, filha: { s: 3, sopro: 16, piscas: [2.2, 5.4] } };
   // The little scene, twenty seconds: they look out at the street, or at the fire, each on their own; at 6 she looks at him; at 8 he feels it; at 10 a smile begins in her, at 11 in him; at 15 he looks at the
-  // mug in his hand, and she goes on looking at him; at 18 both look out again. Each line: when, at what, how much of the way the head goes, how long it takes, its tilt.
+  // mug in his hand, and she goes on looking at him; at 18 both look out again. Each line: when, at what, how much of the way the head goes, how long it takes, its tilt toward the other, the chin (degrees up).
   const CENA = {
-    pai: [[-9, 'fora', .75, .9, 0], [3.1, 'fora2', .6, .8, 0], [8.0, 'outro', .60, .95, 2.5], [15.0, 'caneca', .52, .9, 1.5], [18.0, 'fora', .75, 1.1, 0]],
-    filha: [[-9, 'fora', .75, .9, -1], [2.2, 'fora2', .5, .8, -1.5], [4.3, 'fora', .6, .8, -.5], [6.0, 'outro', .58, .85, 3.5], [18.35, 'fora', .75, 1.2, 1]],
+    pai: [[-9, 'fora', .75, .9, 0, 0], [3.1, 'fora2', .6, .8, 0, 0], [8.0, 'outro', .60, 1.25, 2.5, 0], [11.1, 'outro', .60, 1.7, 7, -2.5], [15.0, 'caneca', .52, .9, 4, 0], [18.0, 'fora', .75, 1.1, 0, 0]],
+    filha: [[-9, 'fora', .75, .9, 0, 0], [2.2, 'fora2', .5, .8, .5, 0], [4.3, 'fora', .6, .8, 0, 0], [6.0, 'outro', .58, 1.15, 3, 0], [10.0, 'outro', .58, 1.6, 8, -2.5], [13.1, 'outro', .58, 1.4, 5, -.5], [15.5, 'outro', .58, 1.6, 9, -3], [18.35, 'fora', .75, 1.2, 1, 0]],
   };
   // (places seen: of the pair's own frame, or the person's; metres)
   const LUGAR = { pai: { fora: [-0.75, 1.50, 4.0], fora2: [0.35, 1.40, 3.6] }, filha: { fora: [0.65, 1.46, 3.8], fora2: [1.45, 1.55, 4.2] } }, CANECA = [0.05, 1.42, 0.42], OLHO = [0, 1.700, 0.075];
@@ -91,7 +92,7 @@ const vec3 gpCabEixo = vec3( 0.0, 1.600, -0.012 );
     const K = COMO[c.quem], L = CENA[c.quem], R = []; let n = 0;
     for (let i = 0; i < L.length; i++) { const [t0, alvo, , , ] = L[i], t1 = i + 1 < L.length ? L[i + 1][0] : FILME + 8, [y, p, d] = rumo(c, alvo); let t = t0, prim = true;
       while (t < t1) { n++; const a = h(n, K.s), b = h(n, K.s + 1), e = h(n, K.s + 2); let dy = 0, dp = 0, dura;
-        if (alvo === 'outro') { if (!prim) { const q = a; if (q < .42) dy = 1.7; else if (q < .8) dy = -1.7; else { dp = -5.2; dy = (b - .5) * 2; } } dura = prim ? 1.1 + a * .5 : .55 + 1.5 * b * b; } // (from one of the other's eyes to the other, and now and then the mouth)
+        if (alvo === 'outro') { if (!prim) { const q = a; if (q < .46) dy = 1.7; else if (q < .88) dy = -1.7; else { dp = -4.6; dy = (b - .5) * 2; } } dura = prim ? 1.1 + a * .5 : .55 + 1.5 * b * b; } // (from one of the other's eyes to the other, and now and then the mouth)
         else if (alvo === 'caneca') { if (!prim) { dy = (a - .5) * 5; dp = (b - .5) * 3; } dura = .8 + 1.4 * e; }
         else { if (!prim) { dy = (a - .5) * 11; dp = (b - .55) * 4.5; } dura = .5 + 2.5 * e * e; }
         if (t + dura > t1 - .35) dura = t1 - t; R.push({ t, y: y + dy, p: p + dp, d, cena: prim ? L[i] : null }); prim = false; t += dura; } }
@@ -103,15 +104,15 @@ const vec3 gpCabEixo = vec3( 0.0, 1.600, -0.012 );
     // (and almost always when the gaze jumps far: it goes shut as the eye sets out. What was to come just before or after it does not)
     const saltos = R.filter((r, i) => i && Math.hypot(r.y - R[i - 1].y, r.p - R[i - 1].p) > 11 && h(i, K.s + 12) < .92).map(r => ({ t: r.t - .015, k: 1 })); return P.filter(p => !saltos.some(s => Math.abs(p.t - s.t) < 1.1)).concat(saltos).sort((a, b) => a.t - b.t);
   }
-  function memoria(c) { if (c.memoria) return c.memoria; const R = olhares(c), M = { R, P: piscas(c, R), L: CENA[c.quem].map(l => ({ t: l[0], para: rumo(c, l[1]), k: l[2], dura: l[3], tomba: l[4], alvo: l[1] })) }; return (c.memoria = M); }
+  function memoria(c) { if (c.memoria) return c.memoria; const R = olhares(c), M = { R, P: piscas(c, R), L: CENA[c.quem].map(l => ({ t: l[0], para: rumo(c, l[1]), k: l[2], dura: l[3], tomba: l[4], queixo: l[5], alvo: l[1] })) }; return (c.memoria = M); }
   // the breath: in in two fifths of its time, out in the rest, and a small rest before the next
   const sopro = f => { f -= Math.floor(f); return f < .38 ? -1 + 2 * min(f / .38) : 1 - 2 * Math.pow(sst(.38, .97, f), .85); };
 
   GP.vive = function (c, t) {
     const K = COMO[c.quem], M = memoria(c), v = { }, el = c.quem === 'pai', lado = el ? 1 : -1;
     // the head: late and soft; a small part of it never still
-    let cy = 0, cp = 0, cr = 0, ant = null; for (const l of M.L) { let y = l.para[0] * l.k, p = l.para[1] * l.k; if (l.alvo === 'outro') y = Math.max(Math.abs(y), Math.abs(l.para[0]) - 27) * Math.sign(y); y = Math.max(-39, Math.min(39, y)); const a = l.t + .09, w = rampa(t, a, a + l.dura * (.75 + .012 * Math.abs(y - (ant ? ant[0] : 0)))); if (!ant) { cy = y; cp = p; cr = l.tomba * lado; } else { cy = mix(cy, y, w); cp = mix(cp, p, w); cr = mix(cr, l.tomba * lado, rampa(t, a + .1, a + l.dura * 1.5)); } ant = [y, p]; }
-    const on = (f, s) => Math.sin(t * f + s) * .6 + Math.sin(t * f * 1.71 + s * 2.3) * .4; cy += .55 * on(.83, K.s); cp += .45 * on(.67, K.s + 2); cr += .4 * on(.49, K.s + 4);
+    let cy = 0, cp = 0, cr = 0, ant = null; for (const l of M.L) { let y = l.para[0] * l.k, p = l.para[1] * l.k + l.queixo; if (l.alvo === 'outro') y = Math.max(Math.abs(y), Math.abs(l.para[0]) - 27) * Math.sign(y); y = Math.max(-39, Math.min(39, y)); const a = l.t + .09, w = rampa(t, a, a + l.dura * (.75 + .012 * Math.abs(y - (ant ? ant[0] : 0)))); if (!ant) { cy = y; cp = p; cr = l.tomba * lado; } else { cy = mix(cy, y, w); cp = mix(cp, p, w); cr = mix(cr, l.tomba * lado, rampa(t, a + .1, a + l.dura * 1.5)); } ant = [y, p]; }
+    const on = (f, s) => Math.sin(t * f + s) * .6 + Math.sin(t * f * 1.71 + s * 2.3) * .4; cy += .85 * on(.83, K.s); cp += .65 * on(.67, K.s + 2); cr += .6 * on(.49, K.s + 4);
     // the eye: from the last place to this one in three to six hundredths of a second (longer the longer the way), and in between a trembling of a quarter of a degree in tiny jumps
     let i = M.R.length - 1; while (i > 0 && M.R[i].t > t) i--; const r = M.R[i], a = i ? M.R[i - 1] : r, amp = Math.hypot(r.y - a.y, r.p - a.p), w = sst(0, 1, (t - r.t) / Math.min(.075, .024 + .0016 * amp)), j = Math.floor((t - r.t) * 2.6), tre = (n, s) => (h(i * 31 + n, s) - .5) * .5, wj = sst(0, .02, (t - r.t) - j / 2.6), tr = s => mix(j ? tre(j - 1, s) : 0, tre(j, s), wj);
     const gy = mix(a.y, r.y, w) + tr(21), gp = mix(a.p, r.p, w) + tr(22), d = mix(a.d, r.d, w); v.cabeca = [cy, cp, cr]; const cl = (x, m) => m * Math.tanh(x / m); v.olhar = [cl(gy - cy, 40), Math.max(-32, Math.min(24, gp - cp))]; v.converge = Math.atan(.031 / d) / rad; v.olha_a = d;
@@ -130,6 +131,8 @@ const vec3 gpCabEixo = vec3( 0.0, 1.600, -0.012 );
   const VIDA = {
     ordem: 90,
     faz(c) { c.memoria = null; return GP.semPescoco ? null : pescoco(c); },
-    cada(c) { const e = GP.partes.ensaio; c.vida = e && e.pose ? { pisca: 0, olhar: [0, 0], converge: 0, sorriso: 0, testa: 0, respira: 0, cabeca: [0, 0, 0], ...e.pose(c) } : GP.vive(c, c.t || 0); const d = c.pac('pele:' + c.quem); c.vida.palpebra = d && d.palpebra; if (c.giraCabeca) c.giraCabeca(c.vida.cabeca); },
+    cada(c) { const e = GP.partes.ensaio; c.vida = e && e.pose ? { pisca: 0, olhar: [0, 0], converge: 0, sorriso: 0, testa: 0, respira: 0, cabeca: [0, 0, 0], ...e.pose(c) } : GP.vive(c, c.t || 0); const d = c.pac('pele:' + c.quem); c.vida.palpebra = d && d.palpebra; if (c.giraCabeca) c.giraCabeca(c.vida.cabeca);
+      // (and every mesh that has the forms wears them now: whoever reads the lids in this same picture — the tear, the shade of the lashes — finds them where they are)
+      c.grupo.traverse(o => { if (o.isMesh && o.geometry.morphAttributes.position) GP.vidaDaPele(o, c.vida); }); },
   }; const P0 = GP.partes; delete P0.vida; GP.partes = { vida: VIDA, ...P0 };
 })();
