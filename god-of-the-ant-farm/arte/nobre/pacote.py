@@ -24,6 +24,7 @@ TOTAL = 14 * 1024 * 1024   # (a people's pack at most — palace and temple: the
 GRUPOS = {'corte': 6 * 1024 * 1024}  # (the pack's other groups and what each may weigh, apart from the first: 'corte', the lived palace's — the banquet, the treasury, the study —,
 #                            come only when a room whose recipe says «grupo» is opened: js/nobre3d.js N.want(povo, g), D-1206)
 Q = dict(a=88, n=90, o=84)  # (the pictures' qualities: colour in WebP; relief and ORM in JPEG 4:4:4 — WebP's halved chroma smears both)
+CONTORNO = .25   # (what a far level may lose of its outline: the good ones lose under .08, the leaves about .2)
 TETO = {'trono': 20000, 'coluna': 9000, 'estatua': 12000, 'deusa': 12000, **dict.fromkeys(('cratera', 'harpa', 'biombo', 'parede', 'aparador', 'arca', 'cofre', 'estante', 'leito', 'cama'), 9000)}  # (triangles, by the first word of a model's name; the others 6000. The nine thousand: what a room of the lived palace may have for its hero, D-1206)
 
 
@@ -207,6 +208,21 @@ def lista(povo, pasta=None):
         print('%s pede: %s' % (os.path.basename(f), ', '.join(out) or 'só ele'))
 
 
+def contorno(perto, longe, lado=160):
+    """How much of a piece's outline its far level loses: along the worst of the three axes, the points that only one of the two covers, over the largest
+    face of the piece (the holes filled: a far leaf may close them). Of a piece taller than a man nobody sees the top; under 90 cm it counts by its size.
+    A decimated far level shrinks at its open edges and takes boards apart (L-2695)."""
+    from PIL import Image, ImageDraw
+    from scipy.ndimage import binary_fill_holes
+    a0 = perto[0].min(0); vai = perto[0].max(0) - a0; passo = (lado - 3) / max(vai.max(), 1e-6)
+    def sombra(m, k):
+        o = [j for j in range(3) if j != k]; im = Image.new('1', (lado, lado)); d = ImageDraw.Draw(im); q = (m[0][:, o] - a0[o]) * passo + 1
+        for t in np.asarray(m[3]).reshape(-1, 3): d.polygon([tuple(q[j]) for j in t], fill=1, outline=1)
+        return binary_fill_holes(np.asarray(im))
+    S = [(sombra(perto, k), sombra(longe, k)) for k in range(3) if k != 1 or vai[1] < 1.8]
+    return min(1, vai.max() / .9) * max(int((x ^ y).sum()) for x, y in S) / max(1, max(int(x.sum()) for x, y in S))
+
+
 def confere(povo, pasta=None):
     d = le(povo, pasta); bad = []; say = bad.append; ped = {g: _pedidos(povo, pasta, g) for g in d['pesos']}
     for g in d['pesos']:
@@ -239,6 +255,7 @@ def confere(povo, pasta=None):
             if len(V) != L['nv'] or len(F) != L['nt'] or F.max() >= len(V): say('%s@%d: as contas não batem' % (n, k))
             if k == 0 and len(F) > teto: say('%s: %d triângulos, o teto é %d' % (n, len(F), teto))
             if k == 1 and len(F) > .3 * m['lod'][0]['nt'] + 60: say('%s: o nível de longe com %d de %d' % (n, len(F), m['lod'][0]['nt']))
+            if k == 1 and (c := contorno(forma(m, 0), (V, N, UV, F))) > CONTORNO: say('%s: o nível de longe perde %.0f %% do contorno (faça-o à mão, de formas inteiras, com o mesmo recorte: L-2695)' % (n, 100 * c))
         if len(m['lod']) < 2 and m['lod'][0]['nt'] > 400: say('%s: sem o nível de longe' % n)
     for kind in ('trims', 'tiles', 'murais'):
         for n, t in d[kind].items():
@@ -268,6 +285,8 @@ def prova():
             M = Pacote('prova'); M.modelo('trave', 'prata', peca); quieto(M.troca, sufixo='-2', pasta=D); r = quieto(confere, 'prova', D); ok('acusa a peça das salas com as figuras do grupo', any(q.startswith('trave: com as figuras prata') for q in r))
             M = Pacote('prova'); M.modelo('mesa', 'muro', peca); quieto(M.grava, sufixo='-3', pasta=D); r = quieto(confere, 'prova', D); ok('acusa o mesmo nome em dois grupos, e o arquivo que ninguém pede', any('mesa: em dois' in q for q in r) and any(q.startswith('nobre-prova-3.js: ninguém o pede') for q in r))
             f = os.path.join(D, 'nobre-prova-corte.js'); q = open(f, encoding='utf-8').read(); open(f, 'w', encoding='utf-8').write(q.replace('"g":"corte",', '')); r = quieto(confere, 'prova', D); ok('acusa o arquivo que não diz o seu grupo', any('diz um grupo que não é o do nome' in x for x in r))
+            def cubo(k): v = np.array([[x, y, z] for x in (0, k) for y in (0, k) for z in (0, k)], float); return (v, np.tile([0, 0, 1.], (8, 1)), v[:, :2], np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]]))
+            ok('o contorno: o longe inteiro não perde nada, o que encolhe um terço perde mais do que pode', contorno(cubo(1.), cubo(1.)) == 0 and contorno(cubo(1.), cubo(.7)) > CONTORNO)  # (L-2695)
         finally: PARTE = parte; GRUPOS.update(tudo)
     print('PASSOU' if not ruim else 'FALHOU: ' + '; '.join(ruim)); return ruim
 
