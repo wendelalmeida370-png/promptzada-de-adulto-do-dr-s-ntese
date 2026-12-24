@@ -74,6 +74,7 @@ As de navegador passam pelo `qa/foto.js` (`node qa/foto.js SAIDA celular|deitado
 | as miniaturas da Jornada (uma por parada) | `oficina/telas_paradas.py` (o jogo de peças delas: `paradas_kit.py`); `--junta` só cola de novo → `arte/telas/paradas.webp` |
 | o mapa, de noite e de dia | depois das miniaturas: `oficina/telas_mapa.py` e `oficina/telas_mapa.py dia` (uns quatro minutos cada) |
 | os vultos do Álbum | `oficina/telas_vultos.py`, sempre que mudar uma pintura ou entrar uma tabuleta |
+| as três arcas dos prêmios | `oficina/telas_arcas.py bronze FOTO.png`, sempre que mudar a arca em 3D (`js/efeitos-arca.js`) |
 | a mesa grega | `oficina/mesa.py` primeiro, `oficina/mesa_grega.py` depois (uma vez só por cima do tapete original) |
 | as arcas dos prêmios | `arte/telas/arca-*.webp` são fotografias da arca do jogo, recortadas: mudou a arca (`js/efeitos-arca.js`), fotografe-a de novo |
 
