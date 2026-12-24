@@ -1762,11 +1762,13 @@ def berserker():
     pelos(H, cv([(-.40, -.10), (-.50, .30), (-.50, .70), (-.38, 1.02), (-.14, 1.17), (.14, 1.17), (.38, 1.02), (.50, .70), (.50, .30), (.40, -.10)], 6), PU, .13, .27,
             lambda x, y: atan2(y - .45, x), z=.024, alto=.10, seed=8, cor2=P2)
     for x in (-1, 1):
-        H.peca(bola(x * .36, 1.13, .165, .16, n=30), PU, alto=.09, sobre=.02)
-        H.tinta(bola(x * .36, 1.115, .085, .080), '#2f1a12', .85, .02)
-        H.risco([[(x * .36 + cos(a) * .115, 1.13 + sin(a) * .11), (x * .36 + cos(a) * .165, 1.13 + sin(a) * .16)] for a in np.linspace(-.3, pi + .3, 13)], .014, .0012,
-                .6)
-        H.barro(bola(x * .36, 1.115, .08, .075), -.04, .03)
+        # (the ears of the skin: a pale rim, a dark cup, tufts out of the cup and the scalp's fur over the root)
+        H.peca(bola(x * .37, 1.10, .155, .165, n=30), '#a8713f', alto=.085, sobre=.02)
+        H.tinta(bola(x * .36, 1.085, .092, .100), '#2a1610', .95, .02)
+        H.barro(bola(x * .36, 1.085, .09, .095), -.05, .03)
+        for i, d in enumerate((-.055, .055, 0)): H.mecha([(x * .335 + d, .95), (x * .35 + d * 1.3, 1.06), (x * .365 + d * 1.1, 1.17 - abs(d))], [.05, .055, .008], P2, 2, alto=.03, sobre=.006)
+        for i, d in enumerate((-.13, .13, -.07, .07, 0)):
+            H.mecha([(x * .30 + d * .6, .86), (x * .335 + d, .95), (x * .35 + d * 1.35, 1.045 - abs(d) * .3)], [.07, .09, .010], mix(PU, P2, .15 * (i % 3)), 2, alto=.045, sobre=.01)
     CB = '#2c1d17'
     def guerra(L, q):
         L.tinta(q(cv([(-.36, .60), (.36, .60), (.36, .455), (-.36, .455)], 3)), '#2b4f86', .85, .012)
