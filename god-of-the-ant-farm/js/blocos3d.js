@@ -128,23 +128,25 @@
     const porImagem = () => { const i = new Image(); i.onload = () => { if (i.decode) i.decode().then(() => veio(i), () => veio(i)); else veio(i); }; i.onerror = () => erro('a imagem não abriu'); i.src = fonte; }; if (!M) { porImagem(); return null; }
     const P = []; let k = M[0].length; return () => { if (k < 0) return false; if (k < fonte.length) { const t = atob(fonte.slice(k, k += 65536)), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); P.push(u); return true; } k = -1; createImageBitmap(new Blob(P, { type: M[1] }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(veio, porImagem); return false; };
   }
+  // (a name that broke is refused by the queue for half a minute: whoever asks again is told so at once, never left waiting)
+  const fila = (nome, o, nao) => { if (G.Fila.pede(nome, o)) return true; nao(); return false; };
   // a picture asked for: pronto(tex) when it is on the card (null: it did not come). The queue's 'molde', unless said otherwise
   Bl.pede = function (nome, o) {
     const tipo = o.tipo || 'cor', bom = Bl.tem(tipo), lado = Math.min(o.lado || 1024, bom ? 1 << 13 : Bl.SEM); let P = null, O = null;
-    return G.Fila.pede('blocos:' + nome, { prio: o.prio === undefined ? 'molde' : o.prio, perto: o.perto, pagina: o.pagina !== false, passo(ms) {
+    return fila('blocos:' + nome, { prio: o.prio === undefined ? 'molde' : o.prio, perto: o.perto, pagina: o.pagina !== false, passo(ms) {
       try {
         if (!P) P = pontos(o.fonte, lado, tipo); if (!O) { if (!P.passo(ms)) return false; O = Bl.obra(P.px, P.w, P.h, tipo, !bom); P = { passo: () => true }; return false; }
         if (!O.passo(ms)) return false; if (!bom) { const q = new THREE.DataTexture(O.mips[0].data, O.w, O.h, THREE.RGBAFormat); q.mipmaps = O.mips; conta(veste(q, tipo, o), O.w * O.h * 16 / 3 | 0); q.generateMipmaps = false; o.pronto(q); return true; } const t = conta(veste(new THREE.CompressedTexture(O.mips, O.w, O.h, FORM(tipo)), tipo, o), Bl.peso(O.w, O.h, tipo)); t.generateMipmaps = false; o.pronto(t);
-      } catch (e) { o.pronto(null); throw e; } return true; } }); // (the queue counts it as a module's error)
+      } catch (e) { o.pronto(null); throw e; } return true; } }, () => o.pronto(null)); // (the queue counts it as a module's error)
   };
   // one picture of many layers, all of a side: { tex, poe(k, fonte, perto, feito) } — a layer is empty until its picture is made
   Bl.pilha = function (nome, o) {
     const tipo = o.tipo || 'cor', bom = Bl.tem(tipo), L = bom ? o.lado : Math.min(o.lado, Bl.SEM), n = o.camadas; let t, by; if (!Bl.vale(L)) throw new Error('a pilha ' + nome + ' pede um lado potência de dois');
     if (bom) { const M = []; let w = L; for (;;) { M.push({ data: new Uint8Array(Math.ceil(w / 4) ** 2 * BYTES[tipo] * n), width: w, height: w }); if (w === 1) break; w >>= 1; } t = new THREE.CompressedArrayTexture(M, L, L, n, FORM(tipo)); t.generateMipmaps = false; by = Bl.peso(L, L, tipo) * n; } else { t = new THREE.DataArrayTexture(new Uint8Array(L * L * 4 * n), L, L, n); t.format = THREE.RGBAFormat; t.generateMipmaps = true; by = L * L * n * 16 / 3 | 0; }
     conta(veste(t, tipo, o), by); const S = { tex: t, lado: L, camadas: n, tipo, tem: new Set() };
-    S.poe = function (k, fonte, perto, feito) { if (!(k >= 0 && k < n)) return false; let P = null, O = null; return G.Fila.pede('blocos:' + nome + ':' + k, { prio: 'molde', perto, pagina: true, passo(ms) {
+    S.poe = function (k, fonte, perto, feito) { if (!(k >= 0 && k < n)) return false; let P = null, O = null; return fila('blocos:' + nome + ':' + k, { prio: 'molde', perto, pagina: true, passo(ms) {
       try { if (!P) P = pontos(fonte, L, tipo); if (!O) { if (!P.passo(ms)) return false; if (P.w !== L || P.h !== L) throw new Error(`a camada ${k} de ${nome} é ${P.w}×${P.h}, a pilha ${L}`); O = Bl.obra(P.px, L, L, tipo, !bom); return false; } if (!O.passo(ms)) return false; if (bom) O.mips.forEach((m, i) => t.mipmaps[i].data.set(m.data, m.data.length * k)); else t.image.data.set(O.mips[0].data, L * L * 4 * k);
-        t.addLayerUpdate(k); t.needsUpdate = true; S.tem.add(k); if (feito) feito(true); } catch (e) { if (feito) feito(false); throw e; } return true; } }); };
+        t.addLayerUpdate(k); t.needsUpdate = true; S.tem.add(k); if (feito) feito(true); } catch (e) { if (feito) feito(false); throw e; } return true; } }, () => { if (feito) feito(false); }); };
     S.larga = () => { for (let k = 0; k < n; k++) G.Fila.tira('blocos:' + nome + ':' + k); t.dispose(); }; return S;
   };
   // (what they may weigh on the card: the ladder's, by the quality of now — 200 MB on the Alta, 450 on the Ultra (§5.3). The 64 MB are the FILES': guard 857 — L-2808)

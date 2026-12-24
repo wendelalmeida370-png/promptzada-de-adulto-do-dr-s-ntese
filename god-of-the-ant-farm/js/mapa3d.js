@@ -159,7 +159,7 @@
       const onde = () => { const e = grp.matrixWorld.elements; return [e[12], e[13], e[14]]; };
       const repinta = ms => { if (!est.gen) return true; if (est.outra && est.outra.vem()) return false; const t0 = performance.now(); let r; do r = est.gen.next(); while (!r.done && performance.now() - t0 < ms); if (!r.done) return false; est.gen = null; if (r.value) veste(r.value); return true; };
       ob.vivos.push({ quadro(rdt, perto) { if (!est.folha || !perto) return; est.t += rdt; est.r += rdt; if (est.t > Mp.OLHA) { est.t = 0; move(); } const olhada = Mp.olhada === b.id; clareia(rdt, olhada); if (est.outra) est.outra.quadro(rdt, olhada); if (est.pecas) est.pecas.grp.visible = !(est.outra && est.outra.cobre()); if (olhada && est.outra && est.outra.vem()) return;
-          if (!est.gen && est.r > Mp.RELE) { est.r = 0; if (Mp.sig(fid, asp) !== est.sig) { est.gen = pinte(fid, asp, W); G.Fila.pede('mapa:' + b.id, { prio: 'natureza', perto: onde, passo: repinta }); } } },
+          if (!est.gen && est.r > Mp.RELE) { est.r = 0; if (Mp.sig(fid, asp) !== est.sig) { est.gen = pinte(fid, asp, W); if (!G.Fila.pede('mapa:' + b.id, { prio: 'natureza', perto: onde, passo: repinta })) est.gen = null; } } },
         larga() { if (viva && VIVAS.get(b.id) === viva) VIVAS.delete(b.id); if (est.pt) est.pt.larga(); if (est.pecas) est.pecas.larga(); if (est.outra) est.outra.larga(); est.gen = null; G.Fila.tira('mapa:' + b.id); } });
       return true; };
   }
