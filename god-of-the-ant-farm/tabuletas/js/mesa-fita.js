@@ -167,8 +167,8 @@
     const m = T.Regra.MILAGRES[p.povo] || {}; if (p.lado === 0) { M.armado = null; M.usouMilagre = 1; M.dizMilagre(); } M.som('milagre', { povo: p.povo });
     const b = M.L.duelo[p.lado]; const de = p.lado === 0 ? M.pontoTela(M.L.monte[0].x - 60 * M.L.u, M.L.monte[0].y, 4) : M.pontoTela(M.L.leque.x, M.L.leque.y, 5);
     const e = M.efeito('milagre-' + p.povo, { de, para: M.altarV(), povo: p.povo, tabuletas: M.duelo.filter(Boolean).map(q => q.t) });
-    M.grande(m.nome || 'Milagre', (p.lado === 0 ? 'O seu milagre: ' : 'O milagre de ' + M.nomeOutro + ': ') + (m.texto || '').replace(/^em segredo: /, ''),
-      'alto ' + (p.lado ? 'perigo' : ''), 2.1); if (p.lado === 1) M.reage('milagre', 1); await ate(e.contato, 1.6); await M.dorme(1.2);
+    M.grande(m.nome || 'Milagre', (p.lado === 0 ? 'O seu milagre' : M.nomeOutro + ' usa o milagre') + ': «' + (m.texto || '').replace(/^em segredo: /, '').replace(/\.$/, '') + '»',
+      'baixo ' + (p.lado ? 'perigo' : ''), 2.1); if (p.lado === 1) M.reage('milagre', 1); await ate(e.contato, 1.6); await M.dorme(1.2);
     if (p.povo === 'classico' && p.alvo) { const velha = M.of.pop(); const nova = poeOferenda(p.alvo, 0); nova.g.scale.setScalar(.01);
       M.anda(.7, k => { if (velha) { velha.g.position.y = velha.y + k * 2.4; velha.g.scale.setScalar(Math.max(.01, velha.base * (1 - k)));
             } nova.g.scale.setScalar(Math.max(.01, nova.base * k)); nova.g.rotation.y = (1 - k) * 5;
@@ -373,7 +373,7 @@
   // ------------------------------ o dobro e o fim ------------------------------
   P.dobra = async p => { const n = M.el.no; n.classList.add('puxa'); M.som('dobra'); T.Cena.treme(.6, .4); M.efeito('dobra', { para: M.altarV(), forca: p.vale });
     setTimeout(() => n.classList.remove('puxa'), 700); if (p.lado === 1) M.reage('dobra', 1);
-    await M.grande('Dobro!', p.lado === 0 ? `Você quer que a partida valha ${p.vale}.` : `${M.nomeOutro} quer que a partida valha ${p.vale}.`, 'alto perigo', 1.5); };
+    await M.grande('Dobro!', p.lado === 0 ? `Você quer que a partida valha ${p.vale}.` : `${M.nomeOutro} quer que a partida valha ${p.vale}.`, 'baixo perigo', 1.5); };
   P.responde = async p => { if (p.aceita) { M.som('aceita'); M.reage(p.lado === 1 ? 'aceita' : 'aceitaram', 1);
       M.frase(p.lado === 1 ? `${esc(M.nomeOutro)} aceita` : 'Você aceita'); await M.dorme(1); } else { M.som('recusa'); M.reage(p.lado === 1 ? 'recusa' : 'recusaram', 1);
       M.frase(p.lado === 1 ? `${esc(M.nomeOutro)} entrega as tabuletas` : 'Você entrega a partida', p.lado === 1 ? 'bom' : 'mau'); await M.dorme(1.6); } };

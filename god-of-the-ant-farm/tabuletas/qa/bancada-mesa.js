@@ -11,8 +11,8 @@
     const l = Object.keys(T.CARTAS).filter(id => T.CARTAS[id].povo === povo && T.CARTAS[id].rar !== 'unica');
     const m = T.IA && T.IA.monta ? T.tenta('monta', () => T.IA.monta(ac.embaralha(l).slice(0, 25), povo)) : null; return m && m.length === 20 ? m : ac.embaralha(l).slice(0, 20);
   };
-  const JEITO = { romano: ['Severo', 'severo'], grego: ['Melita', 'melita'], egipcio: ['Nefret', 'nefret'], nordico: ['Sigrun', 'sigrun'], asteca: ['Citlali', 'citlali'],
-    classico: ['Enlil', 'enlil'] };
+  const JEITO = { romano: ['Severo', 'severo'], grego: ['Melita', 'melita'], egipcio: ['Nefret', 'nefret'], nordico: ['Ragna', 'ragna'], asteca: ['Citlali', 'citlali'],
+    classico: ['Kubau', 'kubau'] };
   window.comeca = async o => {
     o = o || {}; const eu = o.eu || q.get('eu') || 'romano', ele = o.ele || q.get('ele') || 'nordico', s = o.s || +(q.get('s') || 7), ac = new T.Acaso(s);
     const n = JEITO[ele] || ['Alguém', ''];
@@ -32,10 +32,12 @@
 })();
 // as provas andam o relógio à mão: passa(seg) vive tantos segundos sem desenhar (a máquina cheia não muda nada) e desenha uma vez no fim
 window.passa = async (seg, ate) => {
-  const C = T.Cena, R = C.renderer, d = R.render; C.manual = true; R.render = () => { };   // (a luz vive, só não pinta: as ondas e os clarões envelhecem)
+  const C = T.Cena, R = C.renderer, d = R.render, L = C.Luz, pinta = L.desenha; let mudo = 0; C.manual = true;
+  // a luz vive, só não pinta (as ondas e os clarões envelhecem); o que se desenha fora dela, as figuras das oferendas, sim
+  R.render = function (a, b) { if (!mudo) return d.call(R, a, b); }; L.desenha = function (x) { mudo = 1; try { return pinta.call(L, x); } finally { mudo = 0; } };
   let t = 0;
   try { for (; t < seg; t += 1 / 30) { C.quadro(1 / 30); await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
-      if (ate && ate(T.Mesa.prova.estado())) break; } } finally { delete R.render; if (R.render !== d) R.render = d; }
+      if (ate && ate(T.Mesa.prova.estado())) break; } } finally { R.render = d; L.desenha = pinta; }
   return t;
 };
 window.desenha = () => T.Cena.quadro(1 / 1000);

@@ -54,9 +54,9 @@
       const x0 = W / 2 - Math.min(W, 560 * u) / 2, x1 = W - x0, base = L.mao.y - L.carta * .7;
       em(E.outro, x0 + 6 * u, 6 * u, 172 * u, 64 * u); em(E.gloria1, x1 - 106 * u, 8 * u, 56 * u, 56 * u); em(E.menu, x1 - 47 * u, 11 * u);
       em(E.fala, x0 + 14 * u, 78 * u, 250 * u); em(E.ganhos1, x1 - 106 * u, 64 * u, 100 * u, 22 * u);
-      const n = 7, h = Math.min(44 * u, (H * .55 - 84 * u) / n); L.chip = { h, w: 42 * u, vert: 1 }; em(E.caminho, x0 + 5 * u, H * .375 - n * h / 2 + 12 * u, 46 * u, n * h);
+      const n = 7, h = Math.max(44, Math.min(48 * u, (H * .55 - 84 * u) / n)); L.chip = { h, w: 42 * u, vert: 1 }; em(E.caminho, x0 + 5 * u, H * .375 - n * h / 2 + 12 * u, 46 * u, n * h);
       const ya = Math.min(L.altar.y + 70 * u, base - 244 * u); em(E.altar, W / 2 - 124 * u, ya, 248 * u); L.yAltar = ya;
-      em(E.frase, x0 + 8 * u, 0, x1 - x0 - 16 * u); E.frase.style.top = 'auto'; E.frase.style.bottom = px(H - base + 78 * u);
+      em(E.frase, x0 + 57 * u, 0, x1 - x0 - 114 * u); E.frase.style.top = 'auto'; E.frase.style.bottom = px(H - base + 75 * u);
       em(E.no, x1 - 52 * u, L.altar.y - 38 * u, 48 * u, 70 * u); em(E.prazo, W / 2 - 30 * u, 62 * u, 60 * u, 16 * u);
       em(E.gloria0, x0 + 84 * u, base - 72 * u, 62 * u, 62 * u); em(E.ganhos0, x0 + 82 * u, base - 96 * u, 110 * u, 22 * u); em(E.fogos0, x0 + 8 * u, base - 38 * u, 68 * u, 26 * u);
       em(E.milagre, x1 - 126 * u, base - 76 * u, 62 * u, 66 * u); em(E.monte0, x1 - 56 * u, base - 66 * u, 48 * u, 58 * u); em(E.sub0, x1 - 56 * u, base - 128 * u, 48 * u, 52 * u);
@@ -66,7 +66,7 @@
       const cx = L.altar.x; em(E.outro, 56 * u, 6 * u, 172 * u, 64 * u); em(E.gloria1, 60 * u, 74 * u, 54 * u, 54 * u); em(E.ganhos1, 118 * u, 90 * u, 96 * u, 22 * u);
       em(E.menu, W - 54 * u, 6 * u); em(E.fala, 66 * u, 134 * u, 176 * u);
       const h = Math.min(50 * u, (H - 16 * u) / 7); L.chip = { h, w: 40 * u, vert: 1 }; em(E.caminho, 6 * u, (H - 7 * h) / 2, 44 * u, 7 * h);
-      L.yAltar = H * .5; em(E.altar, cx - 124 * u, H * .52, 248 * u); em(E.frase, cx - 210 * u, 8 * u, 420 * u); em(E.no, W - 128 * u, 8 * u, 46 * u, 66 * u);
+      L.yAltar = H * .5; em(E.altar, cx - 124 * u, H * .52, 248 * u); em(E.frase, W - 262 * u, H * .36, 250 * u); em(E.no, W - 128 * u, 8 * u, Math.max(44, 46 * u), 66 * u);
       em(E.prazo, cx - 30 * u, 48 * u, 60 * u, 16 * u);
       em(E.gloria0, L.braseiro.x - 32 * u, H - 176 * u, 62 * u, 62 * u); em(E.ganhos0, L.braseiro.x + 32 * u, H - 156 * u, 96 * u, 22 * u);
       em(E.fogos0, L.braseiro.x - 36 * u, H - 30 * u, 72 * u, 26 * u);

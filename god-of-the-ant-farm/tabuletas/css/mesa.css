@@ -102,7 +102,8 @@
   box-shadow: inset 0 0 0 2px rgba(255, 190, 160, .35), 0 1px 3px rgba(0, 0, 0, .6); }
 #mesa[data-modo=pc] .mz-altar h3 { font-size: calc(22px * var(--u)); }
 #mesa[data-modo=pc] .mz-altar p { font-size: calc(19px * var(--u)); }
-#mesa.com-sel[data-modo=pe] .mz-altar { transform: translateY(-14px) scale(.94); }
+#mesa.com-sel[data-modo=pe] .mz-altar { transform: translateY(var(--sobe, -14px)) scale(.94); }
+#mesa.com-sel[data-modo=pe] .mz-frase { opacity: 0; }
 #mesa.lutando .mz-altar { opacity: 0; transform: translateY(16px); pointer-events: none; }
 
 /* a frase do meio: o porquê */
@@ -229,7 +230,7 @@
 
 /* ---------- as letras grandes ---------- */
 #mesa .mz-grande { inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity .25s; z-index: 9; }
-.mz-grande.viva { opacity: 1; }
+#mesa .mz-grande.viva { opacity: 1; }
 .mz-grande > div { position: relative; text-align: center; padding: 20px 10px; width: 100%;
   background: linear-gradient(90deg, transparent, rgba(12, 5, 2, .84) 18%, rgba(12, 5, 2, .84) 82%, transparent); transform: translateY(-14%); }
 .mz-grande > div::before, .mz-grande > div::after { content: ''; position: absolute; left: 6%; right: 6%; height: 2px;
@@ -246,6 +247,10 @@
 .mz-grande.destino h2 { background-image: linear-gradient(180deg, #fff 8%, #cda6ff 52%, #6d3fc0 92%); filter: drop-shadow(0 2px 1px #000) drop-shadow(0 0 22px rgba(160, 100, 255, .7)); }
 .mz-grande.alto > div { transform: translateY(-92%); }
 #mesa[data-modo=deitado] .mz-grande.alto > div { transform: translateY(-30%); }
+/* embaixo: o que acontece no altar continua à vista */
+.mz-grande.baixo > div { transform: translateY(calc(96px * var(--u))); }
+#mesa[data-modo=pc] .mz-grande.baixo > div { transform: translateY(calc(158px * var(--u))); }
+#mesa[data-modo=deitado] .mz-grande.baixo > div { transform: translateY(calc(86px * var(--u))); }
 .mz-grande.vitoria h2 { font-size: clamp(40px, calc(52px * var(--u)), 120px); }
 .mz-grande.derrota h2 { background-image: linear-gradient(180deg, #f1e3c8 10%, #b09a78 50%, #5d4a36 90%); filter: drop-shadow(0 2px 1px #000); }
 

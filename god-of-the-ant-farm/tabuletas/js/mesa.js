@@ -40,7 +40,8 @@
     let r = document.getElementById('mesa'); if (!r) { r = document.createElement('div'); r.id = 'mesa';
       const c = T.Cena.canvas || (T.Cena.renderer && T.Cena.renderer.domElement); ((c && c.parentNode) || document.body).appendChild(r); }
     r.className = ''; r.hidden = false; M.raiz = r; M.raizArte = T.RAIZ || ''; M.desfaz = []; M.vivo = true; M.voce = o.voce; M.outro = o.outro;
-    M.nomeOutro = o.outro.nome || 'O outro'; M.povoOutro = o.outro.povo; M.falas = o.outro.falas || null; M.revanche = !!o.outro.revanche; { const v = T.Jornada && T.Jornada.RIVAIS && T.Jornada.RIVAIS[o.outro.rosto] || {};
+    M.nomeOutro = o.outro.nome || 'O outro'; M.povoOutro = o.outro.povo; M.falas = o.outro.falas || null; M.revanche = !!o.outro.revanche;
+    { const v = T.Jornada && T.Jornada.RIVAIS && T.Jornada.RIVAIS[o.outro.rosto] || {};
       M.lugarNome = [o.outro.titulo || v.titulo, o.lugar || v.taverna].filter(Boolean).join(' · '); }
     M.roteiro = o.roteiro || null;
     M.vistos = new Set(o.destinos || Object.keys(T.Guarda && T.Guarda.g && T.Guarda.g.destinos || {}));
@@ -308,7 +309,7 @@
     if (r === 'entrega') { const s = await M.pergunta({ titulo: 'Entregar a partida?', texto: `${M.nomeOutro} vence, e esta partida acaba ` +
       `aqui.`, opcoes: [{ id: 'nao', nome: 'Continuar jogando', cls: 'ouro' }, { id: 'sim', nome: 'Entregar', cls: 'cera' }], fecha: 'nao' }); if (s === 'sim') Me.desiste(); }
   };
-  Me.desiste = async () => { if (!M.vivo || !M.s || M.s.fim || !M.aoFim) return; M.vez++; if (M.olhando) M.fechaOlha(); M.fase = 'fora';
+  Me.desiste = async () => { if (!M.vivo || !M.s || M.s.fim || !M.aoFim) return; M.vez++; if (M.olhando) M.fechaOlha(); M.fase = 'fora'; M.sel = null; M.dizPainel(); M.arruma();
     for (const l of [0, 1]) M.placa(l, null); M.fitas0(); M.el.acao.classList.remove('viva'); M.el.prazo.classList.remove('viva'); M.pressa = 1; M.poeTempo();
     for (const p of M.pecas) { p.viagem = null; p.extra = null; } const f = R().desiste(M.s, 0); await conta(f); encerra(); };
   Me.pausa = () => M.pausa();
@@ -347,7 +348,8 @@
     estado: () => ({ vivo: !!M.vivo, fase: M.fase, r: M.rodada, sel: M.sel && M.sel.id, acesa: !!(M.sel && M.sel.acesa), olhando: M.olhando && M.olhando.p.id,
         pergunta: M.perguntando ? [...M.el.pergunta.querySelectorAll('.botao')].map(b => Object.assign({ id: b.dataset.id, nome: b.textContent },
             centro(b.getBoundingClientRect().toJSON ? (r => ({ x: r.left, y: r.top, w: r.width, h: r.height }))(b.getBoundingClientRect()) : null))) : null,
-              mao: M.mao.map((m, i) => { const n = M.mao.length, passo = n > 1 && M.mao[i + 1] ? (M.mao[i + 1].p.cur || {}).x - m.p.cur.x : m.p.cur.w, meia = m === M.sel || passo < 1 ? 1e4 : passo; const c = daCarta(m);
+              mao: M.mao.map((m, i) => { const n = M.mao.length, passo = n > 1 && M.mao[i + 1] ? (M.mao[i + 1].p.cur || {}).x - m.p.cur.x : m.p.cur.w,
+                  meia = m === M.sel || passo < 1 ? 1e4 : passo; const c = daCarta(m);
                   return { id: m.id, x: Math.round(c.x + Math.min(meia, c.w) / 2), y: Math.round(c.y + c.h * .45), w: Math.round(c.w) }; }),
                     jogar: centro(M.el.painel.classList.contains('viva') ? Me.onde('jogar') : null),
                       acender: centro(M.el.painel.classList.contains('viva') ? Me.onde('acender') : null), trocar: M.fase === 'troca' ? centro(Me.onde('trocar')) : null,

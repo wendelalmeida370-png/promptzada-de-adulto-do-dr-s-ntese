@@ -84,6 +84,8 @@
       `mz-joga">Jogar</button>` + (ac ? `<button class="botao menor mz-acende ${m.acesa ? 'acesa' : ''} ${pode !== true && !m.acesa ? 'apagado' : ''}" ` +
         `aria-pressed="${!!m.acesa}" aria-label="${m.acesa ? 'Apagar' : 'Acender por ' + custo + ' chamas; você tem ' + tenho}">${m.acesa ? 'Apagar' : 'Acender'} <span ` +
           `class="custo">${M.fig.chama}${custo}</span></button>` : '') + '</div>';
+    if (M.L.modo === 'pe') {   // o que está no altar sobe até o painel não o cobrir: a oferenda pesa na escolha
+      const a = M.el.altar, sobra = a.offsetTop + a.offsetHeight - (M.L.painel.pe - e.offsetHeight) + 4; a.style.setProperty('--sobe', -T.prende(sobra, 14, 74) + 'px'); }
   };
   M.aqui = m => { const t = T.tenta('mesa.aqui', () => M.textoAqui(m.id, !!m.acesa, m.ouro)); return t || ''; };
 
