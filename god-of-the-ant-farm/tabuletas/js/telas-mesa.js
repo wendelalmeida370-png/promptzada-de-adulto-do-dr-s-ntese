@@ -28,7 +28,7 @@
     S.musica(v ? 'vitoria' : 'derrota'); no.classList.add(v ? 'venceu' : 'perdeu');
     const feito = mel && (mel.txt || (mel.pontos ? 'levou ' + mel.pontos + ' de glória' : mel.f ? 'chegou a ' + mel.f + ' de força' : 'a melhor da partida'));
     no.innerHTML += `<i class="r-raios" aria-hidden="true"></i><div class="r-corpo rola"><div class="r-topo"><h1 class="nome ouro-batido">${v ? 'Vitória!' : 'Hoje não'}</h1>
-      <div class="r-placar">${A.medalhao(p.voce.povo, null, { t: 62, classe: v ? '' : 'bronze' })}<b class="nome">${a}</b><i class="risco"></i><b class="nome">${b}</b>${A.medalhao(p.outro.povo,
+      <div class="r-placar">${A.medalhao(p.voce.povo, null, { t: 62, classe: v ? '' : 'bronze' })}<b class="nome" data-conta="${a}">${a}</b><i class="risco"></i><b class="nome" data-conta="${b}">${b}</b>${A.medalhao(p.outro.povo,
         p.rival, { t: 62, classe: v ? 'bronze' : '' })}</div><p class="r-por">${T.esc(res.porque ? res.porque + '.' : (POR[res.por] || POR.gloria)[v ? 0 : 1].replace('%', riv.nome).replace('de O ', 'do '))}</p>${medida ? `<p class="r-medida">${T.esc(medida)}</p>` : ''}</div>
       <blockquote class="balao"><p>${T.esc(T.Falas.diz(p.rival, v ? 'perde' : 'vence'))}</p><cite>${T.esc(riv.nome)}</cite></blockquote>
       <div class="tabua r-ganhos">${serie ? `<p class="r-serie nome">${serie.acabou ? 'A disputa foi de ' + riv.nome + ': ' + serie.d + ' a ' + serie.v + '. Pode tentar de novo.' :
@@ -40,7 +40,7 @@
       ${abre.map(x => `<p class="r-abre"><span class="lacre">${A.icone('estrela')}</span><span>${T.esc(x.txt)}</span></p>`).join('')}
       ${mel ? `<button class="r-melhor painel" data-ac="melhor" data-id="${mel.id}" data-som="tabuleta">${A.peq(mel.id, 58, { ja: 1, ouro: K.dourada(g(),
         mel.id) })}<span><small>A tabuleta da partida</small><b class="nome">${T.esc(T.CARTAS[mel.id].nome)}</b><em>${T.esc(feito)}</em></span></button>` : ''}</div>
-      <div class="pe"><div class="lado-a-lado">${prox && arcas ? `<button class="botao" data-ac="prox">Contra ${T.esc(prox.nome)}</button><button class="botao ouro" data-ac="segue">${arcas > 1 ? 'Abrir as arcas' : 'Abrir a arca'}</button>` : prox ? `<button class="botao" data-ac="segue">Ver o mapa</button><button class="botao ouro" data-ac="prox">Contra ${T.esc(prox.nome)}</button>` :
+      <div class="pe"><div class="lado-a-lado">${prox && arcas ? `<button class="botao" data-ac="prox">Contra ${T.esc(prox.nome)}</button><button class="botao ouro" data-ac="segue">${arcas > 1 ? 'Abrir as arcas' : 'Abrir a arca'}</button>` : prox ? `<button class="botao" data-ac="segue">Ver o mapa</button><button class="botao ouro" data-ac="prox">${A.medalhao(prox.povo, prox.k, { t: 34 })}<span>Contra ${T.esc(prox.nome)}</span></button>` :
         `<button class="botao ${v || arcas ? '' : 'ouro'}" data-ac="outra">${v ? 'Outra' : 'Outra vez'}</button>${!v && !arcas ? '<button class="botao" data-ac="mexe">Mexer no baralho</button>' : `<button class="botao ouro" data-ac="segue">${arcas ?
         (arcas > 1 ? 'Abrir as arcas' : 'Abrir a arca') : 'Seguir'}</button>`}`}</div>${!v && !arcas ? '<button class="r-sai" data-ac="segue">Voltar ao mapa</button>' : ''}</div>`;
     // o que se ganhou chega um por um; um toque mostra tudo
@@ -48,6 +48,8 @@
       S.som(grandes[i].t === 'arca' ? 'arca.cai' : grandes[i].t === 'dourada' ? 'dourar' : 'arca.pega'); S.vibra(12); } }; const rel = [], ms = S.calmo() ? 0 : 1;
     fig.forEach((f, i) => rel.push(setTimeout(() => mostra(i), ms * (900 + i * 520)))); rel.push(setTimeout(() => { const l = q('.r-colar .colar'); if (l && colar) { [...l.children].forEach((x,
       i) => x.classList.toggle('cheia', i < colar.total)); l.classList.add('novas'); } }, ms * (1000 + fig.length * 520)));
+    // o placar conta até onde chegou
+    if (ms) for (const el of qq('[data-conta]')) { const n = +el.dataset.conta; if (n < 2) continue; el.textContent = '0'; for (let i = 1; i <= n; i++) rel.push(setTimeout(() => { el.textContent = i; }, 250 + 700 * Math.sqrt(i / n))); }
     limpa(() => rel.forEach(clearTimeout)); no.addEventListener('pointerdown', () => fig.forEach((_, i) => mostra(i)), { once: true });
     const segue = () => fim({ ir: arcas ? 'arca' : 'segue' }); ac({ outra: () => fim({ ir: 'outra' }), prox: () => fim({ ir: 'prox' }), mexe: () => fim({ ir: 'mexe' }), segue, voltar: segue, melhor: x => S.carta(x.dataset.id) }); t.tecla = e => { if (e.key === 'Enter') { const b = q('.pe .botao.ouro'); if (b) b.click(); } };
   });

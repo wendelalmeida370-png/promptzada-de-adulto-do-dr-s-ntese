@@ -23,7 +23,7 @@
     const par = k => J.rivais(k).map((r, i) => {
       const s = J.estado(e, r.k), [x, y] = PAR[k][i];
       return `<button class="ponto parada ${s} ${r.campeao ? 'campeao' : ''}" data-terra="${k}" data-ac="rival" data-som="tabuleta" data-r="${r.k}" style="left:${x}px;top:${y}px;--cor:${
-        A.cor(k)}" aria-label="${r.nome}, ${r.titulo}"><span class="fixa">${A.medalhao(k, r.k, { t: r.campeao ? 98 : 82, classe: s === 'feita' ? '' : s === 'vez' ? 'bronze' : 'ferro',
+        A.cor(k)}" aria-label="${r.nome}, ${r.titulo}"><span class="fixa"><i class="monu" style="--c:${J.ORDEM.indexOf(k)};--l:${i}"></i>${A.medalhao(k, r.k, { t: r.campeao ? 66 : 56, classe: s === 'feita' ? '' : s === 'vez' ? 'bronze' : 'ferro',
         mais: s === 'feita' ? `<i class="lacre feito">${A.icone('certo')}</i>` : s === 'fechada' ? `<i class="tranca">${A.icone('cadeado')}</i>` : '' })}${s === 'vez' ?
         '<i class="chaminha voce"></i>' : ''}<b class="nome">${r.nome}</b><small>${r.campeao ? 'guarda a relíquia' : r.titulo}</small></span></button>`;
     }).join('');
@@ -32,8 +32,12 @@
       'fechada'}" data-ac="terra" data-p="${k}" style="left:${NOME[k][0]}px;top:${NOME[k][1]}px;--cor:${A.cor(k)}"><span class="fixa"><span class="medalhao ${c ? '' : ab ? 'bronze' :
       'ferro'}" style="--t:58px"><span class="cara" style="--cor:${A.cor(k)}">${A.selo(k)}</span>${c ? A.selo('louro', 'class="coroa"') : ''}</span><b class="nome">${J.TERRAS[k].curto}</b>${ab ?
       `<em class="passos">${[0, 1, 2, 3].map(i => `<i class="${i < f ? 'cheio' : ''}"></i>`).join('')}</em>` : ''}${mesaEm === k ? '<span class="aqui-estou espera">Mesa à espera</span>' : aqui === k && !on.nova ? '<span class="aqui-estou"><i class="chaminha"></i>Você está aqui</span>' : ''}</span></button>`; };
+    // o sol chega aonde se chegou: a mesma terra pintada de dia, só em volta das paradas abertas; sobre as fechadas, névoa
+    const luzes = () => { const sol = [], nev = []; for (const k of J.ORDEM) for (const [i, r] of J.rivais(k).entries()) { const [x, y] = PAR[k][i], s = J.estado(e, r.k);
+        if (s === 'fechada') nev.push(`radial-gradient(ellipse 104px 78px at ${x}px ${y - 6}px, rgba(172, 188, 212, .34), rgba(150, 168, 196, .16) 55%, transparent)`); else sol.push(`radial-gradient(circle ${s === 'vez' ? 150 : 170}px at ${x}px ${y}px, #000 38%, transparent)`); }
+      const m = sol.join(','); return (m ? `<img alt="" class="dia" draggable="false" src="arte/telas/mapa-dia.webp" style="-webkit-mask-image:${m};mask-image:${m}">` : '') + `<i class="nevoa" style="background:${nev.join(',') || 'none'}"></i>`; };
     const nl = J.jogosFeitos(e), ja = J.jogosAbertos(e), va = J.vidroAberto(e);
-    no.innerHTML += `<div class="mapa"><div class="mundo"><img alt="" draggable="false" src="arte/telas/mapa.webp"><svg class="caminhos" viewBox="0 0 1000 1500">${estr}${va ?
+    no.innerHTML += `<div class="mapa"><div class="mundo"><img alt="" draggable="false" src="arte/telas/mapa.webp">${luzes()}<svg class="caminhos" viewBox="0 0 1000 1500">${estr}${va ?
       `<g class="racha"><path d="${RACHA}"/><path class="fina" d="${RACHA}"/></g>` : ''}</svg>
       ${J.ORDEM.map(placa).join('')}${J.ORDEM.map(par).join('')}
       <button class="ponto ilha ${ja ? 'aberta' : 'fechada'}" data-ac="ilha" style="left:${ILHA[0]}px;top:${ILHA[1]}px"><span class="fixa"><em class="louros">${J.ORDEM.map(k => `<i class="${
@@ -73,8 +77,9 @@
             'Ir até lá' : on.fase === 'jogos' ? (j.serie ? 'Continuar a disputa' : 'Escolher o campeão') : 'Olhar de volta'}</button>`}`;
       } else {
         const f = j.terras[terra] || 0, ab = J.terraAberta(e, terra), r = J.rivais(terra)[Math.min(3, f)];
-        h = `<div class="mp-terra"><b class="nome">${J.TERRAS[terra].nome}</b><p class="fala">${
-          J.TERRAS[terra].linha}</p></div><div class="lado-a-lado"><button class="botao menor" data-ac="longe">Ver o mar</button>${!ab ?
+        const pr = ab && f < 4 && T.CARTAS[r.premio];
+        h = `<div class="mp-terra ${pr ? 'premio' : ''}">${pr ? A.peq(r.premio, 62, { ja: 1 }) : ''}<div><b class="nome">${J.TERRAS[terra].nome}</b><p class="fala">${
+          J.TERRAS[terra].linha}</p>${pr ? `<p class="mp-leva">Ganhe de ${T.esc(r.nome)} e leve <b>${T.esc(pr.nome)}</b></p>` : ''}</div></div><div class="lado-a-lado"><button class="botao menor" data-ac="longe">Ver o mar</button>${!ab ?
           `<button class="botao menor" disabled>Primeiro, ${J.TERRAS[J.porta(e)].curto}</button>` : f < 4 ? `<button class="botao ouro menor" data-ac="rival" data-r="${r.k}">Jogar com ${r.nome}</button>` :
           `<button class="botao menor" disabled>Terra vencida</button>`}</div>`;
       }

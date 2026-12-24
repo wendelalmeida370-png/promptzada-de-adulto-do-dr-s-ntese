@@ -47,14 +47,14 @@
       <div class="a-pe"><p class="a-dica nome">Toque na arca</p><div class="pe-bts"></div></div>`;
     const d3 = emCena(e, a), f = d3 ? { solta() {}, fim() {} } : faiscas(no);
     if (d3) { no.classList.add('em3d'); T.tenta('telas.arca3', () => T.Cena.camara(innerWidth > innerHeight ?
-      { c: [0, 1.12, .1], w: 5.4, h: 3.9, inc: 20, fov: 32 } : 'arca', 1)); }   // (na tela larga, mais longe: as três sobem por cima da arca)
+      { c: [0, 1.12, .1], w: 5.4, h: 3.9, inc: 20, fov: 32 } : { c: [0, .47, -.35], w: 1.56, h: 1.9, inc: 24, fov: 36 }, 1)); }   // (na tela larga, mais longe: as três sobem por cima da arca)
     limpa(() => { f.fim(); tm.forEach(clearTimeout); if (d3) d3.v.sai().then(d3.solta, d3.solta); }); const arca = q('.a-arca'), dica = q('.a-dica'), palco = q('.a-palco'), meio = el => {
       const r = el.getBoundingClientRect(), n = no.getBoundingClientRect(); return [r.left + r.width / 2 - n.left, r.top + r.height / 2 - n.top]; };
     // onde cada uma das três está na tela (as letras e o toque vão com ela)
     const poe3 = () => {
-      const n = no.getBoundingClientRect(), l = saiu.cartas.map((_, i) => T.Cena.naTela(d3.v.lugar(i))), w = l.length > 1 ? Math.abs(l[1].x - l[0].x) / 1.13 : 110;
-      qq('.a-carta').forEach((b, i) => { b.style.cssText += `;left:${l[i].x - n.left - w / 2}px;top:${l[i].y - n.top - w * .7}px;width:${w}px;height:${w * 1.4}px`; });
-      qq('.a-leg').forEach((b, i) => { b.style.cssText += `;left:${l[i].x - n.left - w * .56}px;top:${l[i].y - n.top + w * .78}px;width:${w * 1.12}px`; });
+      const n = no.getBoundingClientRect(), l = saiu.cartas.map((_, i) => T.Cena.naTela(d3.v.lugar(i))), ws = l.map((p, i) => { const r = T.Cena.naTela(d3.v.lugar(i).addScaledVector(d3.v.lado, d3.v.tam(i) / 2)); return Math.hypot(r.x - p.x, r.y - p.y) * 2; });
+      qq('.a-carta').forEach((b, i) => { const w = ws[i]; b.style.cssText += `;left:${l[i].x - n.left - w / 2}px;top:${l[i].y - n.top - w * .7}px;width:${w}px;height:${w * 1.4}px`; });
+      qq('.a-leg').forEach((b, i) => { const w = ws[i]; b.style.cssText += `;left:${l[i].x - n.left - w * .56}px;top:${l[i].y - n.top + w * .725}px;width:${w * 1.12}px`; });
     };
     if (d3) { const m = () => { if (saiu && fase !== 'abrindo') T.tenta('telas.arca3', poe3); }; addEventListener('resize', m); limpa(() => removeEventListener('resize', m)); }
     depois(420, () => { if (d3) { d3.v.obj.visible = true; d3.v.treme(1); } S.som('arca.cai'); S.vibra(30); const [x, y] = meio(arca); f.solta(x, y + 60, 40, '#b98d5a', 190, { larg: 180, g: 60 }); });
@@ -76,11 +76,11 @@
     const vira = i => {
       const b = qq('.a-carta')[i]; if (fase !== 'virar' || !b || b.classList.contains('virou')) return; const c = saiu.cartas[i], r = R(c.id); b.classList.add('virou'); viradas++; if (d3) T.tenta('telas.arca3', poe3);
         S.som('arca.vira', { raridade: r }); S.vibra(r > 2 ? [15, 30, 50] : 12); delete e.novas[c.id];
-      if (d3) d3.v.vira(i); depois(d3 && r > 3 ? 1150 : 300, () => { const [x, y] = meio(b); f.solta(x, y, [16, 26, 46, 90, 140][r] + (c.ouro ? 60 : 0), COR[r], 150 + r * 70, { larg: 70, alto: 100, g: 130 });
+      const sus = d3 && r < 4 && i === saiu.cartas.length - 1 && !calmo ? 620 : 0; if (d3) d3.v.vira(i); depois((d3 && r > 3 ? 1150 : 300) + sus, () => { const [x, y] = meio(b); f.solta(x, y, [16, 26, 46, 90, 140][r] + (c.ouro ? 60 : 0), COR[r], 150 + r * 70, { larg: 70, alto: 100, g: 130 });
         if (r > 2) { no.classList.remove('clarao'); void no.offsetWidth; no.classList.add('clarao'); } });
-      const d = T.CARTAS[c.id], leg = qq('.a-leg')[i]; leg.innerHTML = `<b class="nome">${T.esc(d.nome)}</b><small class="r-${d.rar}">${K.NOME_RAR[d.rar]}${c.ouro ? ' · dourada' : ''}</small><em>${
-        c.nova ? 'Nova!' : c.dourou ? 'Virou ouro' : '+' + c.po + ' de pó'}</em>`; depois(d3 && r > 3 ? 1500 : 420, () => leg.classList.add('veio'));
-      if (viradas === saiu.cartas.length) depois(d3 && r > 3 ? 1900 : 700, () => { fase = 'fim'; if (d3) T.tenta('telas.arca3', poe3); palco.classList.add('pronto');
+      const d = T.CARTAS[c.id], leg = qq('.a-leg')[i]; leg.style.setProperty('--luz', COR[r]); leg.innerHTML = `${d3 ? '' : `<b class="nome">${T.esc(d.nome)}</b>`}<small class="r-${d.rar}"><i class="gema"></i>${K.NOME_RAR[d.rar]}${c.ouro ? ' · dourada' : ''}</small><em>${
+        c.nova ? 'Nova!' : c.dourou ? 'Virou ouro' : '+' + c.po + ' de pó'}</em>`; depois((d3 && r > 3 ? 1500 : 420) + sus, () => leg.classList.add('veio'));
+      if (viradas === saiu.cartas.length) depois((d3 && r > 3 ? 1900 : 700) + sus, () => { fase = 'fim'; if (d3) T.tenta('telas.arca3', poe3); palco.classList.add('pronto');
         dica.textContent = 'Toque numa para ver de perto'; const n = e.arcas.length;
         q('.pe-bts').innerHTML = `${n ? `<button class="botao" data-ac="mais">Outra arca (${n})</button>` : ''}<button class="botao ouro" data-ac="segue">Guardar no Álbum</button>`; S.som('arca.fim');
         T.Guarda.grava(); });

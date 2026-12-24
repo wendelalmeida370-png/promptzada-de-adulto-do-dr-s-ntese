@@ -308,7 +308,7 @@ void main() { vec3 p = position; float t = uT * ( .05 + s * .06 ); p += vec3( si
   Lg.quadro = (dt, t) => {
     Lg.uT.value = t % 1000; brasa += (brasaA - brasa) * (1 - Math.exp(-dt * (brasaA < brasa ? 9 : 5))); const br = brasa < .45 ? brasa : .45 + (brasa - .45) * .5; Lg.uBrasa.value = br * (.92 + .16 * Ce.ruido(t * 3.1, 21)); if (!G) return; const calmo = Ce.pouco ? .3 : 1;
     if (G0) G0.userData.anda(t); G.fogos.forEach((l, i) => { l.intensity = 3.6 * (1 + (Ce.ruido(t * 6.5, 30 + i) * .20 + Ce.ruido(t * 14, 40 + i) * .08) * calmo); });
-      G.luz.intensity = (.25 + 2.7 * br) * (1 + Ce.ruido(t * 5.2, 50) * .22 * calmo); if (Ce.luz.userData.f0 == null) Ce.luz.userData.f0 = Ce.luz.intensity;
+      G.luz.intensity = (.22 + 2.0 * br) * (1 + Ce.ruido(t * 5.2, 50) * .22 * calmo); if (Ce.luz.userData.f0 == null) Ce.luz.userData.f0 = Ce.luz.intensity;
         Ce.luz.intensity = Ce.luz.userData.f0 * (1 + (Ce.ruido(t * 4.4, 60) * .045 + Ce.ruido(t * 11, 61) * .02) * calmo);
   };
 })(window.T = window.T || {});

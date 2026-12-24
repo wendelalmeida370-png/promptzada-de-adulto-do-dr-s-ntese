@@ -244,14 +244,10 @@
   def('milagre-romano', { dura: 2.5, contato: 1.3, faz(c) {                 // o Triunfo: um arco de mármore de luz, os estandartes, a coroa que desce, as rosas
     const { p } = inicio(c), y = cam.cima, x = cam.lado, b = E.cabe(p, 1.72), V = [], mk = (n, o) => { const m = c.poe(E.peca(n, Object.assign({ aura: OURO, solido: 1, brilho: .3, k: 0 }, o)));
       V.push(m); return m; };
-    const arco = []; for (const [i, w] of [[-1, .95], [1, .95], [-1, .42], [1, .42]].map((q, j) => [q[0] * q[1], j])) { const m = mk('coluna');
-      m.position.copy(b).addScaledVector(x, i).addScaledVector(U, -.02); m.scale.set(1.35, .72, 1.35); m.quaternion.setFromUnitVectors(U, y); arco.push(m); void w;
-      } c.vai(.05, .55, k => V.forEach((m, i) => { m.material.k = T.prende(k * 1.6 - i * .12, 0, 1) * 1.1; }));
-    const q = E.arco(0, 0, .46, 0, Math.PI, 26), sq = [[-1.12, .06], [1.12, .06]],
-      s = c.sinal([q, E.arco(0, 0, .36, 0, Math.PI, 26), ...[-1, 1].flatMap(l => [E.arco(l * .72, 0, .2, 0, Math.PI, 14)]), sq.map(v => [v[0], .56]), sq.map(v => [v[0] * 1.05, .64]),
-      sq.map(v => [v[0] * 1.05, .94]), [[-1.17, .64], [-1.17, .94]], [[1.17, .64], [1.17, .94]], [[-1.1, 0], [-1.1, .56]], [[1.1, 0], [1.1, .56]], [[-.95, 0], [-.46, 0]],
-      [[.46, 0], [.95, 0]]].concat(E.sinal('coroa').slice(0, 2).map(L => L.map(v => [v[0] * .13, v[1] * .12 + .79]))),
-      { p: b.clone().addScaledVector(y, .74), esc: 1, cor: c3('#ffcf6a'), luz: 1.7, larg: .022, junto: .12 }); c.vai(.35, .95, k => { s.k = suave(k); }); c.vai(1.95, 2.5, k => { s.alfa = 1 - k; });
+    // (o arco é de mármore, inteiro, atrás do altar: cresce da mesa, com a sua sombra)
+    const ar = mk('arco-triunfo', { brilho: .10, k: 1.1 }), so = c.cartao('sombra', { p: b, larg: 1.5, alto: .5, soma: 0, c1: c3('#080402'), c2: c3('#080402'), alfa: 0, perto: -.1 }); ar.quaternion.setFromUnitVectors(U, y); ar.rotateX(.10);
+    c.vai(.05, .62, k => { const e = mola(k); ar.scale.set(.98, .98 * Math.max(.02, e), .98); ar.position.copy(b).addScaledVector(cam.frente, -.25); so.alfa = .6 * Math.min(1, k * 2); so.p.copy(b).addScaledVector(y, .02); }); c.em(.40, () => { c.treme(.3, .3); c.graos(K.poeira(c3('#d8c8a8')), 40, bola(b, 1.0, 1.2)); });
+    c.vai(1.95, 2.5, k => { so.alfa = .6 * (1 - k); });
     for (const l of [-1, 1]) { const t = .55, pn = c.poe(E.bandeira(c3('#a5161c'), OURO)); pn.quaternion.copy(daTela());
       pn.position.copy(b).addScaledVector(x, l * .72).addScaledVector(y, .74).addScaledVector(cam.frente, .1); pn.scale.setScalar(.62);
       c.vai(t, t + .4, k => { pn.material.uniforms.uK.value = mola(k); }); c.vai(1.95, 2.4, k => { pn.material.uniforms.uAl.value = 1 - k; }); }

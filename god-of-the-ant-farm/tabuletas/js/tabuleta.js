@@ -47,7 +47,7 @@
     }
     let letras = Ar.prontas.has('TabNumeros'); function numero(n) { if (!um) return; if (letras) um.uNum.value = Ar.numero(n); um.uCorN.value.copy(CORN[n > t.escrita ? 'mais' : n < t.escrita ? 'menos' : 'normal']); }
     // no leque: o sinal e o preço à esquerda, a palavra se couber no que a vizinha deixa ver (larg em milésimos; px, a largura dela na tela)
-    function poeMao() { const f = folha && folha.mao; if (!f) return; const em = Math.max(126, 13.4 / Math.max(40, maoW) * 1000), s = em / 112, livre = maoV - 112, palavra = f.w2 * s <= livre;
+    function poeMao() { const f = folha && folha.mao; if (!f) return; const em = Math.max(126, 13.4 / Math.max(40, maoW) * 1000), s = em / 112, livre = maoV - 118, palavra = f.w2 * s <= livre + 6;
       u.uMaoM.value.set(f.w1, palavra ? s : Math.min(1.95, livre / f.w1), palavra ? 1 : 0, f.ch); }
     t.mao = (k, larg, px) => { maoA = k ? 1 : 0; if (larg) maoV = Math.min(1000, larg); if (px) maoW = px; poeMao(); };
     const naMao = () => { const v = u.uMao.value; if (v === maoA) return; u.uMao.value = Math.abs(maoA - v) < .02 ? maoA : v + (maoA - v) * .22; if (moeda) { moeda.position.x = -.375 + .024 * u.uMao.value; moeda.position.y = .565 - .024 * u.uMao.value; if (!girando) moeda.scale.setScalar(1 + .36 * u.uMao.value); } };

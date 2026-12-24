@@ -92,7 +92,7 @@
       const c = C(id), tem = K.tem(e, id) || o.so, our = K.dourada(e, id) || o.ouro; palco.style.setProperty('--cor', A.cor(c.povo)); no.classList.toggle('dourada', !!our);
       const W = Math.round(Math.min(innerWidth * (innerWidth > innerHeight ? .3 : .6), (innerHeight * (innerWidth > innerHeight ? .82 : .385)) / 1.4, 420)); palco.style.setProperty('--w', W + 'px');
       d3.innerHTML = `<div class="ct-giro">${[0, 1, 2, 3, 4, 5].map(i => `<i class="fatia" style="--z:${i}"></i>`).join('')}<div class="ct-costas">${A.verso(c.povo)}</div><div class="ct-frente r-${
-        c.rar}">${tem ? A.peq(id, W, { ouro: our, ja: 1 }) : S.vulto(id, W)}<i class="brilho"></i>${our ? '<i class="folha"></i>' : ''}</div></div>`; A.liga(d3); info.innerHTML = `<div class="ct-rola rola">${texto()}</div>${pe()}`; const rl = info.firstChild, ve = () => info.classList.toggle('mais', rl.scrollHeight - rl.clientHeight - rl.scrollTop > 6);
+        c.rar}">${tem ? A.peq(id, W, { ouro: our, ja: 1, nitida: 1 }) : S.vulto(id, W)}<i class="brilho"></i>${our ? '<i class="folha"></i>' : ''}</div></div>`; A.liga(d3); info.innerHTML = `<div class="ct-rola rola">${texto()}</div>${pe()}`; const rl = info.firstChild, ve = () => info.classList.toggle('mais', rl.scrollHeight - rl.clientHeight - rl.scrollTop > 6);
         rl.addEventListener('scroll', ve, { passive: true }); requestAnimationFrame(ve); if (dir != null) { ry = dir * 100; vy = 0; }
     };
     S.som('tabuleta.perto');

@@ -309,9 +309,9 @@
 #mesa .mz-lista canvas { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 5px rgba(40, 20, 5, .55)); }
 .mz-ajuste { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 2px; font-size: 17px; text-align: left; border-bottom: 1px solid rgba(95, 61, 28, .25); }
 .mz-ajuste input[type=range] { width: 150px; height: 44px; accent-color: #a02c20; }
-#mesa .mz-chave { width: 66px; height: 34px; margin: 5px 0; border-radius: 99px; background: #7d6340; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .55); position: relative; }
-#mesa .mz-chave::before { content: ''; position: absolute; inset: -6px; }
-#mesa .mz-chave::after { content: ''; position: absolute; left: 4px; top: 4px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1cd, #b98a42);
+#mesa .mz-chave { width: 66px; height: 34px; margin: 9px 0; flex: none; border-radius: 99px; background: #7d6340; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .55); position: relative; }
+#mesa .mz-ajuste { position: relative; } #mesa .mz-chave { position: static; } #mesa .mz-chave::before { content: ''; position: absolute; inset: 0; }
+#mesa .mz-chave::after { content: ''; position: absolute; right: 36px; top: 50%; margin-top: -13px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1cd, #b98a42);
   box-shadow: 0 2px 4px rgba(0, 0, 0, .5); transition: transform .2s; }
 #mesa .mz-chave[aria-checked=true] { background: linear-gradient(180deg, #a8420a, #e4872a); }
 #mesa .mz-chave[aria-checked=true]::after { transform: translateX(32px); }
@@ -409,3 +409,5 @@
 #mesa[data-modo=pc] .mz-gloria { transform: scale(1.12); } #mesa[data-modo=pc] .mz-fogos.eu { font-size: calc(18px * var(--u)); } #mesa[data-modo=pc] .mz-fogos.eu b { font-size: calc(32px * var(--u)); }
 /* quando já se sabe quem ganha: ir direto ao fim */
 .mz-convite .mz-verfim { pointer-events: auto; min-height: 44px; min-width: 104px; padding: 4px 12px; border: 0; border-radius: 22px; font: 700 max(15px, calc(15px * var(--u))) var(--letra-nome, Georgia, serif); color: #ffeec0; background: linear-gradient(180deg, #7a3a1a, #45190a); box-shadow: 0 0 0 1px #d9a441, 0 4px 10px rgba(0, 0, 0, .6); cursor: pointer; }
+/* a pausa com o telefone deitado: tudo à vista, os botões lado a lado */
+@media (orientation: landscape) and (max-height: 520px) { .mz-folha { width: min(100%, 560px); padding: 14px 22px 16px; } .mz-opcoes { flex-direction: row; margin-top: 12px; } .mz-opcoes .botao { padding-left: 8px; padding-right: 8px; } .mz-ajuste { padding: 1px 2px; } }

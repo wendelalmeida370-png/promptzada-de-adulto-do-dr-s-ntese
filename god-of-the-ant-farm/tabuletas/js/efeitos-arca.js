@@ -45,10 +45,17 @@
       pinta = lados[povo];
     const caixa = (f, x, y, z, a, b, c, ch2) => f.em(x, y, z, () => f.caixa(a, b, c, ch2 == null ? .008 : ch2)), metal = f => f.tinta(mc, mr, 1), tabua = f => f.tinta(orla, .55, 0);
     // o corpo: as quatro faces, a moldura, as cantoneiras, os pés, o fundo escuro
-    const face = (f, w, h) => { if (J.reg) { f.tinta(J.cor, .5, 0).pintura(G(J.reg)); f.grade(1, 1, (u, v, p) => p.set((u - .5) * w, (v - .5) * h, 0)); f.pintura(null);
-      } else { f.tinta('#ffffff', .5, 0); const q = []; const nu = Math.round(w * 38), nv = Math.round(h * 34);
-      f.grade(nu, nv, (u, v, p) => { const x = pinta(u * .999, v * .999, mc); q.push(x); p.set((u - .5) * w, (v - .5) * h, x[3]); },
-      { cor: (u, v) => { const x = pinta(u * .999, v * .999, mc); return [x[0], x[1], x[2]]; } }); } };
+    const folheada = tipo === 'ouro', cedro = C(folheada ? '#e0a448' : tipo === 'bronze' ? '#6a4030' : '#92603c'), junta = C(folheada ? '#8a5a1c' : '#1c0d06');
+    // uma tábua: o veio corrido, uma tira da folha só dela, a beira escura da junta
+    const tabuas = (f, w, h, n) => { for (let i = 0; i < n; i++) { const y = (i + .5) / n - .5, a = (i * .37 + .06) % .7; f.tinta(junta, .9, 0); f.em(0, y * h, -.004, () => f.grade(1, 1, (u, v, p) => p.set((u - .5) * w, (v - .5) * h / n, 0)));
+        f.tinta(cedro.clone().multiplyScalar(.86 + .28 * ((i * 5 + n) % 4) / 3), folheada ? .3 : .52, folheada ? 1 : 0).pintura(G('madeira', [0, a, 1, a + .28])); f.em(0, y * h, 0, () => f.grade(1, 1, (u, v, p) => p.set((u - .5) * w, (v - .5) * (h / n - .012), 0))); f.pintura(null); } };
+    const calma = c => (folheada ? c : c.clone().lerp(C('#6a4a34'), .30));
+    const face = (f, w, h) => { tabuas(f, w, h, 4); const nor = povo === 'nordico', fh = h * (nor ? .72 : povo === 'grego' ? .50 : .40);
+      metal(f); for (const s of [-1, 1]) caixa(f, 0, s * (fh / 2 + .012), .012, w - .1, .024, .024, .006);
+      if (J.reg) { f.tinta(C(J.cor).multiplyScalar(folheada ? 1 : .92), .5, 0).pintura(G(J.reg, nor ? [.03, .09, .97, .91] : povo === 'romano' ? [0, .02, w > 1 ? 1 : .66, .24] : w > 1 ? null : [0, 0, .66, 1])); f.em(0, 0, .010, () => f.grade(1, 1, (u, v, p) => p.set((u - .5) * (w - .08), (v - .5) * fh, 0))); f.pintura(null);
+      } else { f.tinta('#ffffff', .5, 0); const q = []; const nu = Math.round(w * 38), nv = Math.round(h * 20); f.em(0, 0, .010, () =>
+      f.grade(nu, nv, (u, v, p) => { const x = pinta(u * .999, v * .999, mc); q.push(x); p.set((u - .5) * (w - .08), (v - .5) * fh, x[3]); },
+      { cor: (u, v) => { const x = pinta(u * .999, v * .999, mc); return [x[2] ? x[0] : calma(x[0]), x[1], x[2]]; } })); } };
     F.em(0, .07 + H / 2, 0, () => { for (const s of [0, Math.PI]) F.em(0, 0, s ? -P / 2 : P / 2, 0, s, 0, 1, () => face(F, W, H));
       for (const s of [-1, 1]) F.em(s * W / 2, 0, 0, 0, s * Math.PI / 2, 0, 1, () => face(F, P, H)); });
     for (const y of [.09, .05 + H]) { tabua(F); for (const s of [-1, 1]) { caixa(F, 0, y, s * P / 2, W + .06, .055, .05); caixa(F, s * W / 2, y, 0, .05, .055, P + .06); } } metal(F);
@@ -71,13 +78,19 @@
     const A = new E.Forma(), pf = perfil[J.tampa](), LP = P + .05, LW = W + .06; A.em(0, 0, P / 2, () => {
       const sup = J.reg ? 'madeira' : null; A.tinta(J.reg ? J.orla : J.cor, .5, 0);
         if (sup && tipo === 'ouro') A.tinta('#e2a544', .3, 1);                    // (a de ouro tem a tampa folheada; as outras, a laca do povo sobre a madeira)
-        else if (sup) A.tinta({ grego: '#4e1e0e', romano: '#7a1c2a', nordico: '#8a5a38' }[povo] || '#a06c38', .42, 0).pintura(G(sup));
+        else if (sup) A.tinta(cedro, .46, 0);
         const L = [];
         for (let i = 0; i < pf.length - 1; i++) { L.push([pf[i], pf[i + 1]]); }
-      for (const [a, b] of L) { const d = Math.abs(a[1] - b[1]) > Math.abs(a[0] - b[0]);
+      let ns = 0; for (const [a, b] of L) { const d = Math.abs(a[1] - b[1]) > Math.abs(a[0] - b[0]);
+        if (sup) { const larga = Math.hypot(a[0] - b[0], a[1] - b[1]) > .3, k = larga ? 4 : 1;   // (uma água de telhado é larga: quatro tábuas)
+          for (let i = 0; i < k; i++, ns++) { const fr = J.tampa === 'redonda' && (ns === 3 || ns === 4), q = (ns * .31) % .72, tr = folheada ? C('#e2a544') : cedro.clone().multiplyScalar(fr ? 1.25 : .86 + .1 * (ns % 3)), em = v => (i + v) / k;
+            const ex = fr ? [0, 1, 2] : [0]; for (const z of ex) { A.tinta(tr, folheada ? .3 : .48, folheada ? 1 : 0).pintura(fr ? G('lavra', [0, ns === 3 ? .5 : 0, 1, ns === 3 ? 1 : .5]) : G('madeira', [0, q, 1, q + .24]));
+              A.grade(1, 1, (u, v, p) => { const w = fr ? (z + u) / 3 : u, e = em(v); p.set((w - .5) * LW, mix(a[1], b[1], e), mix(a[0], b[0], e) * LP); }); }
+            A.pintura(null); if (!fr && ns % 2 === 0) A.tinta(junta, .9, 0).tubo([[-LW / 2, mix(a[1], b[1], em(0)) + .001, mix(a[0], b[0], em(0)) * LP], [LW / 2, mix(a[1], b[1], em(0)) + .001, mix(a[0], b[0], em(0)) * LP]], .0045, 4, { n: 1 }); }
+          continue; }
         A.grade(povo === 'asteca' || povo === 'egipcio' || povo === 'classico' ? 24 : 1, 1, (u, v, p) => p.set((u - .5) * LW, mix(a[1], b[1], v), mix(a[0], b[0], v) * LP),
-        sup ? {} : { cor: u => { const n = Math.floor(u * 23.99); return povo === 'egipcio' ? (n % 4 === 0 ? [C(mc), mr, 1] : [C(n % 4 === 2 ? '#2fa79a' : '#1f4fae'), .28, 0]) : povo === 'asteca'
-        ? (d ? [n % 3 === 0 ? C(mc) : C('#2fb89a'), n % 3 ? .45 : mr, n % 3 ? 0 : 1] : [C('#a04a34'), .7, 0]) : d ? [n % 4 === 1 ? C('#f4ead0') : C('#2a52b8'), .24, 0] : [C('#1f3f9a'), .3, 0]; } });
+        sup ? {} : { cor: u => { const n = Math.floor(u * 23.99); return povo === 'egipcio' ? (n % 4 === 0 ? [C(mc), mr, 1] : [calma(C(n % 4 === 2 ? '#2fa79a' : '#1f4fae')), .28, 0]) : povo === 'asteca'
+        ? (d ? [n % 3 === 0 ? C(mc) : calma(C('#2fb89a')), n % 3 ? .45 : mr, n % 3 ? 0 : 1] : [cedro.clone().multiplyScalar(.9 + .1 * (n % 2)), .6, 0]) : d ? [n % 4 === 1 ? C('#e8dcc0') : calma(C('#2a52b8')), .24, 0] : [cedro.clone().multiplyScalar(.9 + .1 * (n % 2)), .5, 0]; } });
         }
       for (const s of [-1, 1]) { A.grade(pf.length - 1, 1, (u, v, p) => { const q = pf[Math.round(u * (pf.length - 1))]; p.set(s * LW / 2, mix(q[1], .02, v), mix(q[0], 0, v) * LP); },
         { vira: s < 0 }); } A.pintura(null); A.tinta('#24120a', .95, 0).em(0, .004, 0, Math.PI / 2, 0, 0, 1, () => A.grade(1, 1, (u, v, p) => p.set((u - .5) * W, (v - .5) * P, 0)));
@@ -117,7 +130,7 @@
       c.em(1.12, () => { b.morto = 1; }); c.em(.5, () => c.treme(.15, .6)); }
     c.em(t, () => { c.graos(K.faisca(cor), [14, 26, 44, 64, 110][n], bola(p, .5 * z, [1.4, 1.9, 2.5, 3.2, 4.2][n]));
       c.graos(K.po(cor), [20, 34, 50, 90, 150][n], q ? daBorda(q, 1 + n * .4, .4) : bola(p, .4 * z, 1.4));
-      if (n >= 1) { c.treme(.08 + n * .13, .3); } if (n >= 2) { E.onda(p, { f: .015 * n, raio: .5 + n * .15 }); c.clarao(cor, .12 * n, .3);
+      if (n >= 1) { c.treme(.08 + n * .13, .3); } if (n >= 2) { E.onda(p, { f: .015 * n, raio: .5 + n * .15 }); c.clarao(cor, Math.min(.22, .10 * n), .3);
       } if (n >= 3) E.petalas(c, 40 * (n - 2) + 20, bola(p, .4 * z, 2.8)); });
     for (let i = 0; i <= Math.min(2, n >> 1); i++) c.anel(t + i * .1, p, { olho: 1, larg: (1 + n * .42) * (1 - i * .2) * z, cor: i ? CLARO : cor, luz: 1.1 });
       if (n >= 1) c.luzinha(t, .5 + n * .25, 'raios', { p, perto: -.12, larg: [.7 * z, (1.1 + n * .3) * z], c1: cor, c2: CLARO, luz: .6 + n * .07, e: [6 + n, 2.4 - n * .15, .15], ataque: .1 });
@@ -139,8 +152,7 @@
     const pv = JEITO[c.povo] ? c.povo : 'romano', M = malhas(pv, METAL[o.tipo] ? o.tipo : 'madeira'), g = new THREE.Group(), mt = T.Oferendas.materia(), co = new THREE.Mesh(M.corpo, mt),
       ta = new THREE.Mesh(M.tampa, mt), R = (o.raridades || ['comum', 'comum', 'incomum']).slice(0, 5), nt = R.length, melhor = Math.max(...R.map(x => raro(x)[1])), cor = c3(raro(melhor)[0]);
     for (const m of [co, ta]) { m.castShadow = m.receiveShadow = true; g.add(m); } ta.position.set(0, .07 + H, -P / 2);
-      const p0 = (o.para && !o.para.obj ? new E.Lugar(o.para).p : c.altar ? c.altar.p : new V3(0, 0, .1)).clone(); g.position.copy(p0); g.rotation.y = -.0; c.poe(g); g.scale.setScalar(o.esc || .82);
-      const S = o.esc || .82;
+      const p0 = (o.para && !o.para.obj ? new E.Lugar(o.para).p : c.altar ? c.altar.p : new V3(0, 0, .1)).clone(); g.position.copy(p0); g.rotation.y = -.0; c.poe(g); const S = o.esc || .82; g.scale.setScalar(S);
     // as três: as que vieram, ou as costas do povo; e onde cada uma para no ar, à frente do olho
     const Tb = T.Tabuleta, minhas = !(o.tabuletas && o.tabuletas.length),
       tabs = minhas ? R.map((_, i) => T.tenta('arca.tabuleta', () => Tb.nova(o.ids ? o.ids[i] : null, { povo: pv }))).filter(Boolean) : o.tabuletas.slice(0, nt), pai = g.parent;
@@ -149,8 +161,12 @@
     const cama = T.Cena && T.Cena.camera, dist = () => (cama ? cama.position.distanceTo(p0) : 7), meia = () => (cama ? Math.tan(cama.fov * Math.PI / 360) * dist() * .8 * cama.aspect : 1.5),
       em_pe = !!cama && cama.aspect < 1, esc = () => Math.min(.86, meia() * 2 / (nt * (em_pe ? 1.16 : 1.24))), lugar = i => p0.clone().addScaledVector(cam.cima,
         (.07 + H) * S + esc() * (.92 - .55 * some)).addScaledVector(cam.frente,
-      dist() * .2).addScaledVector(cam.lado, (i - (nt - 1) / 2) * esc() * 1.13).addScaledVector(cam.cima, -.05 * Math.pow(i - (nt - 1) / 2, 2));
-    const boca = (a, b) => g.localToWorld(new V3(a * W * .5, .07 + H, b * P * .5)), dentro = p0.clone().addScaledVector(U, (.05 + H) * S), viva = { obj: g, tabuletas: tabs, lugar, melhor };
+      dist() * .2).addScaledVector(cam.lado, (i - (nt - 1) / 2) * esc() * 1.13).addScaledVector(cam.cima, -.05 * Math.pow(i - (nt - 1) / 2, 2)),
+      tri = em_pe && nt === 3, D = () => dist() * .72, mv = () => Math.tan(cama.fov * Math.PI / 360) * D(), mh = () => mv() * cama.aspect,
+      // (a largura de cada uma e o lugar, em partes da meia tela: cabem entre o alto e o convite do pé, em qualquer altura de aparelho)
+      tam = i => (tri ? Math.min((i === 2 ? 1.02 : .80) * mh(), (i === 2 ? .50 : .395) * mv()) : esc()),
+      onde = i => { if (!tri) return lugar(i); const v = mv(); return cama.position.clone().addScaledVector(cam.frente, -D()).addScaledVector(cam.lado, i === 2 ? 0 : (i ? 1 : -1) * Math.min(.47 * mh(), tam(0) * .56)).addScaledVector(cam.cima, i === 2 ? -.235 * v : .90 * v - tam(0) * .72); };
+    const boca = (a, b) => g.localToWorld(new V3(a * W * .5, .07 + H, b * P * .5)), dentro = p0.clone().addScaledVector(U, (.05 + H) * S), viva = { obj: g, tabuletas: tabs, lugar: onde, tam, melhor, lado: cam.lado };
       let forca = 0, treme = 0, aberta = 0, saiu = 0, saindo = null;
     // a luz que escapa pela fresta, e a que sobe de dentro
     const fr = c.fita({ tipo: 'luz', nitido: 1, n: 2, pts: [boca(-1, 1), boca(1, 1)], cor, luz: 1.5, larg: .08, alfa: 0, plano: cam.frente }),
@@ -163,10 +179,10 @@
         const f = forca * (.75 + .25 * Math.sin(t * 9)) * (1 - aberta); fr.pts[0].copy(boca(-1, 1.05)); fr.pts[1].copy(boca(1, 1.05)); fr.alfa = Math.min(1, f * .6 + w * .4); fr.larg = .05 + .05 * f;
         fb.p.copy(boca(0, 1.12)); fb.alfa = Math.min(1, f * .45); col.alfa = aberta * (1 - saiu * .75) * (1 - some * .6) * (.8 + .12 * Math.sin(t * 4)); ra.alfa = aberta * (1 - saiu * .4) * .8;
         ra.larg = 1 + .5 * aberta + .06 * Math.sin(t * 2); if (forca > 0 && !aberta && r() < dt * 14 * forca) c.graos(K.po(cor, { g: -.8 }), 1, q => { bola(boca(pm(1), 1.05), .03, .4)(q); });
-      if (saiu) tabs.forEach((x, i) => { if (x.arcaK == null) return; const k = suave(x.arcaK), a = lugar(i);
+      if (saiu) tabs.forEach((x, i) => { if (x.arcaK == null) return; const k = suave(x.arcaK), a = onde(i);
         x.obj.position.copy(po).lerp(a, k).addScaledVector(cam.cima, .35 * vaiVolta(x.arcaK) + .018 * Math.sin(t * 1.7 + i * 2) * k);
         x.obj.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(cam.lado, cam.cima, cam.frente)); x.obj.rotateY(Math.PI * (1 - (x.arcaV || 0)) + (1 - k) * 3);
-        x.obj.rotateZ(.03 * Math.sin(t * 1.3 + i) - (i - (nt - 1) / 2) * .035); x.obj.scale.setScalar(Math.max(.01, mix(.25, esc(), k))); x.obj.updateMatrixWorld(true); });
+        x.obj.rotateZ(.02 * Math.sin(t * 1.3 + i) - (tri ? [-.03, .03, 0][i] : (i - (nt - 1) / 2) * .035)); x.obj.scale.setScalar(Math.max(.01, mix(.25, tam(i), k))); x.obj.updateMatrixWorld(true); });
     });
     const depois = (d, fn) => new Promise(ok => { const t = c.t; c.vai(t, t + d, (k) => fn(k)); c.em(t + d + .001, ok); });
     viva.treme = k => { k = Math.max(1, Math.min(3, k || 1)); forca = Math.max(forca, k * .34); treme = .7 + k * .18; c.treme(.08 * k, .2);
@@ -174,7 +190,7 @@
       q.vx = Math.cos(a) * rr(.4, 1.1); q.vz = Math.sin(a) * rr(.4, 1.1); q.vy = rr(.1, .4); }); c.graos(K.faisca(cor), 6 * k, q => { leque(boca(pm(1), 1.05), cam.frente, .9, [.6, 1.6])(q); }); };
     viva.abre = () => { if (aberta) return Promise.resolve(); forca = 1; treme = 1; c.escurece([.2, .3, .4, .55, .75][melhor], .3);
       const f = depois(.62, k => { const a = k < .35 ? .06 * vaiVolta(k / .35) : mola((k - .35) / .65); ta.rotation.x = -(k < .35 ? a : .06 + 1.9 * a); aberta = k < .35 ? 0 : suave((k - .35) / .65);
-      }); c.em(c.t + .24, () => { c.treme(.3 + melhor * .08, .35); c.clarao(cor, .2 + melhor * .1, .35); E.onda(dentro, { f: .02 + .008 * melhor, raio: .7 });
+      }); c.em(c.t + .24, () => { c.treme(.3 + melhor * .08, .35); c.clarao(cor, Math.min(.30, .16 + melhor * .06), .35); E.onda(dentro, { f: .02 + .008 * melhor, raio: .7 });
       c.graos(K.faisca(cor), 50 + 25 * melhor, leque(dentro, U, .8, [1.6, 4], .4)); c.graos(K.po(cor), 60 + 20 * melhor, leque(dentro, U, .6, [.6, 2.4], .45));
       c.graos(K.po(c3('#ffc24a'), { s: [18, 19, 31], t: [.03, .05], g: 2.4, vira: 6, soma: .4, pousa: 1 }), 34, leque(dentro, U, .7, [1.6, 3.2], .4)); }); return f; };
     viva.saem = () => { if (saiu) return Promise.resolve(); saiu = .001;
@@ -189,8 +205,13 @@
     const prontas = new Set(); for (const x of tabs) { if (x.pronta && x.pronta.then) x.pronta.then(() => prontas.add(x), () => prontas.add(x)); else prontas.add(x); }
     viva.vira = i => { const x = tabs[i]; if (!x || x.arcaV || x.arcaVai) return Promise.resolve(); if (!prontas.has(x)) {
       return Promise.race([x.pronta, T.espera(3000)]).catch(() => { }).then(() => { prontas.add(x); return viva.vira(i); }); } x.arcaVai = 1;
-      const n = raro(R[i])[1], q = E.toca('revela', { para: x, raridade: R[i], povo: x.povo || (o.ids && o.ids[i] ? String(o.ids[i]).split('.')[0] : pv) }), s = n === 4 ? 1.02 : .02, t = c.t;
-      if (n === 4) c.vai(t, t + 1, () => { x.arcaV = 0; }); c.vai(t + s, t + s + .34, k => { x.arcaV = Math.max(.001, suave(k)); }); return q.fim; };
+      const n = raro(R[i])[1], sus = n < 4 && i === nt - 1 && nt > 1 && !(T.Cena && T.Cena.pouco) ? .5 : 0, q = () => E.toca('revela', { para: x, raridade: R[i], povo: x.povo || (o.ids && o.ids[i] ? String(o.ids[i]).split('.')[0] : pv) }), s = n === 4 ? 1.02 : .02, t = c.t;
+      // a última para de quina: meio segundo, e pela fresta escapa a luz da cor dela
+      if (sus) { const cr = c3(raro(R[i])[0]), l = c.fita({ tipo: 'luz', nitido: 1, n: 8, pts: [new V3(), new V3(), new V3()], cor: cr, luz: 1.5, larg: .01, alfa: 0, plano: cam.frente }), b = c.cartao('brilho', { p: x.obj.position.clone(), perto: -.12, x: cam.lado, y: cam.cima, larg: .1, alto: .7 * tam(i), c1: cr, c2: CLARO, luz: 1.1, alfa: 0 });
+        c.vai(t, t + .24, k => { x.arcaV = Math.max(.001, .47 * suave(k)); });
+        c.vai(t + .12, t + .24 + sus, k => { const w = tam(i), p = x.obj.position; for (let j = 0; j < 3; j++) l.pts[j].copy(p).addScaledVector(cam.cima, (j - 1) * .78 * w).addScaledVector(cam.frente, -.06); l.alfa = Math.min(1, k * 2.4); l.larg = (.16 + .34 * k * k) * w; b.p.copy(p).addScaledVector(cam.frente, -.1); b.alfa = k * .9; b.larg = (.22 + .60 * k * k) * w; });
+        c.vai(t + .24 + sus, t + .52 + sus, k => { l.alfa = 1 - k; b.alfa = .8 * (1 - k); x.arcaV = .47 + .53 * suave(k); if (k >= 1) { l.morta = l.morto = 1; b.morto = 1; } }); return new Promise(ok => c.em(t + .2 + sus, ok)).then(() => q().fim); }
+      if (n === 4) c.vai(t, t + 1, () => { x.arcaV = 0; }); c.vai(t + s, t + s + .34, k => { x.arcaV = Math.max(.001, suave(k)); }); return q().fim; };
     viva.sai = () => saindo || (saindo = depois(.5, k => { aberta *= 1 - k * .2; if (!some) g.scale.setScalar(Math.max(.001, S * (1 - entra(k)))); g.position.y = p0.y - .2 * k;
       tabs.forEach(x => { x.arcaF = k; if (minhas) x.obj.scale.multiplyScalar(Math.max(.01, 1 - k * .3)); }); }).then(() => { c.escurece(0, .4); c.acaba(); }));
       viva.solta = () => { if (minhas) for (const x of tabs) T.tenta('arca.solta', () => x.solta()); else for (const x of tabs) { delete x.arcaK; delete x.arcaV; delete x.arcaB; delete x.arcaF;
