@@ -8,8 +8,27 @@
 (function (T) {
   const S = T.Telas, J = T.Jornada, K = T.Colecao, g = () => T.Guarda.g;
   let anda = 0;
+  // a partida na mesa de verdade: o que a mesa precisa saber, e o que se guarda do que ela conta (quem jogou, quem venceu, a melhor)
+  S.joga = async p => {
+    const conta = { jogadas: [], venceram: [], melhor: null }, pts = {}, fs = {}; let minha = null;
+    const passo = f => {
+      if (!f) return; if (f.e === 'vira') { minha = f.ids && f.ids[0]; if (minha && !conta.jogadas.includes(minha)) conta.jogadas.push(minha); if (minha) fs[minha] = f.f && f.f[0]; }
+      if (!minha) return; if (f.e === 'duelo') { if (f.f) fs[minha] = f.f[0]; if (f.vence === 0 && !conta.venceram.includes(minha)) conta.venceram.push(minha); }
+      if (f.e === 'leva' && f.lado === 0) pts[minha] = (pts[minha] || 0) + (f.pontos || 0); if (f.e === 'gloria' && f.lado === 0 && f.para > f.de) pts[minha] = (pts[minha] || 0) + f.para - f.de;
+    };
+    const larga = T.ouve ? T.ouve('mesa.passo', passo) : null, r = J.RIVAIS[p.rival];
+    try {
+      if (T.Mesa.ajusta) T.Mesa.ajusta({ ligeiro: !!g().ajustes.rapido });
+      const res = await T.Mesa.partida(Object.assign({}, p, { lugar: r && r.taverna, aposta: 1, destinos: Object.keys(g().destinos) })); if (!res) return null;
+      for (const id of conta.jogadas) if (pts[id] && (!conta.melhor || pts[id] > conta.melhor.pontos)) conta.melhor = { id, pontos: pts[id], f: fs[id] };
+      return Object.assign({}, res, { conta: Object.assign({}, res.conta, conta) });
+    } finally {
+      if (typeof larga === 'function') larga();              // o que se mudou na pausa da mesa vale para o jogo todo
+      const m = T.Mesa.ajusta ? T.Mesa.ajusta() || {} : {}, a = g().ajustes; if ('ligeiro' in m) a.rapido = !!m.ligeiro; if (m.volume) Object.assign(a, m.volume);
+    }
+  };
   S.vive = async (d, ini) => {
-    d = d || {}; const eu = ++anda, joga = d.joga || (p => T.Mesa.partida(p)), ensina = d.ensina || (T.Ensina && T.Ensina.comeca ? () => T.Ensina.comeca() : null); S.aplica();
+    d = d || {}; const eu = ++anda, joga = d.joga || S.joga, ensina = d.ensina || (T.Ensina && T.Ensina.comeca ? () => T.Ensina.comeca() : null); S.aplica();
     let vez = ini || { ir: 'titulo' }, vistas = 0;
     const camara = (pose, s) => { if (S.temCena()) T.tenta('telas.camara', () => T.Cena.camara(pose, s == null ? 1.4 : s)); }, lugar = p => { if (S.temCena() && T.Cena.lugar) T.tenta('telas.lugar', () => T.Cena.lugar(p)); };
     // o caminho de sempre: a lição na primeira vez, a escolha do baralho, o mapa
@@ -20,7 +39,7 @@
         const e = g(); S.fecha(); lugar(p.povo); let res = null; e.onde = { alvo }; T.Guarda.grava();
         try { res = await joga(p); } catch (x) { T.erro('telas.joga', x); } if (eu !== anda) return null;
         e.onde = null; if (!res) { T.Guarda.grava(); return p.tipo === 'livre' ? { ir: 'livre' } : { ir: 'jornada', terra: p.tipo === 'jornada' ? p.povo : null }; }
-        const fz = J.terrasFeitas(e), nl = J.jogosFeitos(e), r = J.recebe(e, p, res); T.Guarda.grava({ ja: true }); camara('fim', 1.2);
+        const fz = J.terrasFeitas(e), nl = J.jogosFeitos(e), r = J.recebe(e, p, res); T.Guarda.grava({ ja: true }); if (T.Mesa && T.Mesa.sai) T.tenta('telas.sai', () => T.Mesa.sai()); camara('fim', 1.2);
         const x = await S.abre('resultado', { partida: p, res, r }); if (eu !== anda) return null;
         const abriu = r.premios.find(y => y.t === 'abre'), venceuJ = p.tipo === 'jornada' && r.venceu && r.premios.some(y => ['tabuleta', 'reliquia', 'dourada'].includes(y.t));
         if (x && x.ir === 'outra') {                          // a mesma mesa; vencida, vira livre; nos Jogos, a série continua
@@ -45,5 +64,5 @@
   };
   S.para = () => { anda++; S.fecha(); };
   // o guardado juntou o que o outro aparelho fez: a tela aberta se refaz com o que é novo
-  if (T.ouve) T.ouve('guarda', o => { if (o.juntou && ['titulo', 'jornada', 'album', 'baralho'].includes(S.nome) && !S.pilha.length) { const n = S.nome; T.tenta('telas.junta', () => { const a = S.atual; if (a && a.t !== null) a.fim({ ir: n }); }); S.aplica(); } });
+  if (T.ouve) T.ouve('guarda', o => { if (o.juntou && ['titulo', 'jornada', 'album', 'baralho'].includes(S.nome) && !S.pilha.length) { const n = S.nome; T.tenta('telas.junta', () => { const a = S.atual; if (a) a.fim({ ir: n }); }); S.aplica(); } });
 })(typeof window !== 'undefined' ? (window.T = window.T || {}) : (globalThis.T = globalThis.T || {}));

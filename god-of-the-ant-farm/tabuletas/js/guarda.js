@@ -15,6 +15,7 @@
   const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), lista = x => (Array.isArray(x) ? x : []);
   const sorte = () => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0]; } catch (e) { return Math.floor(Math.random() * 4294967296); } };   // só para dar nome a um guardado novo
 
+  Object.defineProperty(G, 'ajustes', { get: () => G.g && G.g.ajustes });      // a mesa e o som leem os ajustes daqui
   G.AJUSTES = { musica: .7, efeitos: .9, rapido: false, calmo: false, qualidade: 'auto' };
   G.novo = o => Object.assign({ v: V, vida: 0, criado: agora(), hora: 0, semente: 't' + sorte().toString(36), aparelho: sorte().toString(36).slice(0, 4), col: {}, po: 0, colar: 0, arcas: [], abertas: [], novas: {}, caixas: [], baralhos: [], apagados: {}, ativo: null,
     jornada: T.Jornada.nova(), destinos: {}, conjuntos: {}, jogadas: {}, venceram: {}, contas: { partidas: 0, vitorias: 0, derrotas: 0, seguidas: 0, melhor: 0, arcas: 0, baralhos: 0, colares: 0, poG: 0, poS: 0, povo: {} },

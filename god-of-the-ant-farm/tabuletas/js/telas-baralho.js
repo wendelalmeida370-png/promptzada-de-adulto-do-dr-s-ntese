@@ -48,6 +48,6 @@
     ac({ voltar: () => { guarda(); fim({ ir: 'baralho', depois: o.depois }); }, aba: x => { aba = x.dataset.p; poeBaixo(); q('.ed-poco').scrollTop = 0; },
       tira: x => { if (segurou) return; l = l.filter(id => id !== x.dataset.id); guarda(); poeCima(); marca(); }, poe: x => { if (segurou) return; const id = x.dataset.id; if (l.includes(id)) l = l.filter(y => y !== id); else { const c = K.cabe(l, id, l.length ? povo : null); if (c !== true) { S.aviso(c); return; } l.push(id); } guarda(); poeCima(); marca(); },
       monta: () => { const antes = l.slice(), m = K.montaMeu(e, aba === 'formigas' ? povo : aba); l = m.cartas; guarda(); poeCima(); marca(); S.som('arca.sobem'); const d = q('.ed-diz'); if (antes.length && antes.slice().sort().join() !== l.slice().sort().join()) { d.innerHTML = '<button class="desfaz" data-ac="desfaz">Desfazer</button>'; o._antes = antes; } }, desfaz: () => { if (o._antes) { l = o._antes; o._antes = null; guarda(); poeCima(); marca(); } } });
-    poeCima(); poeBaixo(); if (!e.visto.montar) { e.visto.montar = 1; T.Guarda.grava(); setTimeout(() => S.aviso('Toque para pôr ou tirar. Segure para ver de perto.'), 700); }
+    poeCima(); poeBaixo(); if (!e.visto.montar) { e.visto.montar = 1; T.Guarda.grava(); setTimeout(() => S.aviso('Toque para pôr ou tirar. Segure para ver de perto.', { classe: 'baixo' }), 700); }
   });
 })(typeof window !== 'undefined' ? (window.T = window.T || {}) : (globalThis.T = globalThis.T || {}));

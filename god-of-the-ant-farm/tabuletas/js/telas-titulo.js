@@ -15,7 +15,7 @@
       <div class="t-pe">
         <button class="botao ouro t-jogar" data-ac="jogar"><span>${novo ? 'Jogar' : 'Continuar'}<small>${T.esc(novo ? 'O Velho Taverneiro já puxou o banco' : onde.texto)}</small></span></button>
         ${e.arcas.length ? `<button class="t-arca" data-ac="arca">${A.icone('arca')}<span>${e.arcas.length === 1 ? 'Há uma arca por abrir' : 'Há ' + e.arcas.length + ' arcas por abrir'}</span></button>` : ''}
-        ${novo ? `<button class="t-pula" data-ac="pula">Já sei jogar</button>` : `<nav class="t-placas">${placa('mapa', 'jornada', 'Jornada')}${placa('mesa', 'livre', 'Partida livre')}${placa('tabuletas', 'album', 'Álbum', novas)}${placa('baralho', 'baralho', 'Baralho')}</nav>`}
+        ${novo ? `<button class="t-pula" data-ac="pula">Já sei jogar</button>` : `<nav class="t-placas">${placa('mapa', 'jornada', 'Jornada')}${placa('mesa', 'livre', 'Partida livre')}${placa('tabuletas', 'album', 'Álbum', novas > 99 ? '99+' : novas)}${placa('baralho', 'baralho', 'Baralho')}</nav>`}
       </div>`;
     const vai = ir => () => fim({ ir }); ac({ jogar: vai('jogar'), jornada: vai('jornada'), livre: vai('livre'), album: vai('album'), baralho: vai('baralho'), arca: vai('arca'), pula: () => fim({ ir: 'escolha' }), ajustes: async () => { const r = await S.sobre('ajustes'); if (r && r.ir) fim(r); } });
   });

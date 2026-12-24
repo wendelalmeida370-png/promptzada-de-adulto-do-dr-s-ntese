@@ -38,11 +38,12 @@ agua = np.minimum(RIOS + 1.4 * n4, LAGO); terra = (campo > 0) & (agua > 0)
 terra = nd.binary_opening(terra, iterations=2); terra = nd.binary_fill_holes(terra) & (agua > 0)
 dt, dm = nd.distance_transform_edt(terra) / E, nd.distance_transform_edt(~terra) / E
 # ---------- a altura e a luz da lua (de cima, à esquerda)
-livre = np.clip((o[0] - 34) / 40, 0, 1); beira = np.clip(dt / 46, 0, 1)
-MONT = np.array([.42, .5, .16, 1.15, .7, .14])[quem]; crista = 1 - np.abs(ruido(1.55, 5, 9)) ; crista2 = 1 - np.abs(ruido(1.5, 12, 10))
-MONT = nd.gaussian_filter(MONT, 14 * E); h = beira * (6 + MONT * livre * np.clip(crista + .35 + .45 * crista2 + .4 * n1, 0, 3) * 30) + 1.1 * n4 * beira
-h = np.where(terra, h, 0); hs = nd.gaussian_filter(h, 1.1 * E); gy, gx = np.gradient(hs, 1 / E); luz = (-gx * -.62 + -gy * -.62 + .55 * 1.7) / np.sqrt(gx ** 2 + gy ** 2 + 2.89) * 1.7 / 1.2
-luz = np.clip(luz, .12, 1.7); oclu = np.clip(1 - (nd.gaussian_filter(h, 9 * E) - hs) / 16, .45, 1.15)
+MONU = [(215,1240),(70,1215),(255,1420),(390,1270),(735,1185),(880,1200),(745,1365),(925,1300),(930,900),(825,840),(845,690),(930,720),(775,430),(930,470),(780,320),(905,290),(290,245),(120,280),(420,400),(305,130),(195,580),(60,660),(190,745),(130,860)]
+plano = np.min([np.hypot(X - a, (Y - b + 6) * 1.5) for a, b in MONU], 0); livre = np.clip((o[0] - 34) / 46, 0, 1) * np.clip((plano - 20) / 40, 0, 1); beira = np.clip(dt / 46, 0, 1)
+MONT = np.array([.42, .5, .16, 1.15, .7, .14])[quem]; crista = 1 - np.abs(ruido(2.15, 5, 9)); crista2 = 1 - np.abs(ruido(2.0, 14, 10))
+MONT = nd.gaussian_filter(MONT, 14 * E); h = beira * (6 + MONT * livre * np.clip(crista + .3 + .3 * crista2 + .4 * n1, 0, 3) * 32) + .9 * n4 * beira
+h = np.where(terra, h, 0); hs = nd.gaussian_filter(h, 1.5 * E); gy, gx = np.gradient(hs, 1 / E); luz = (-gx * -.62 + -gy * -.62 + .55 * 1.7) / np.sqrt(gx ** 2 + gy ** 2 + 2.89) * 1.7 / 1.2
+luz = np.clip(.26 + .74 * luz, .24, 1.45); oclu = np.clip(1 - (nd.gaussian_filter(h, 9 * E) - hs) / 16, .45, 1.15)
 # ---------- as cores
 C = lambda s: np.array([int(s[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)
 BAIXO = np.stack([C(c) for c in ['#59693a', '#8a8455', '#c39a55', '#4a5f63', '#2f6b45', '#a87a45']]); ALTO = np.stack([C(c) for c in ['#8c7a4c', '#c4b48c', '#dcb873', '#dfe9f2', '#5c7d4c', '#c79b62']]); MANCHA = np.stack([C(c) for c in ['#8a5b36', '#5f7040', '#94713e', '#2c4448', '#1d4a3a', '#6f7440']])
@@ -55,12 +56,12 @@ alt = np.clip(hs / 34, 0, 1); cor = mx(liso(BAIXO), liso(ALTO), np.clip(alt * 1.
 verde = np.clip(1 - (RIOS - 1) / 24, 0, 1) * (np.isin(quem, [2, 5])); cor = mx(cor, np.broadcast_to(C('#4f7a3c'), cor.shape), verde * .85)   # o verde só onde o rio molha
 neve = np.clip((alt - .33 + .12 * n4) * 3.2, 0, 1) * (quem == 3); cor = mx(cor, np.broadcast_to(C('#eef5ff'), cor.shape), neve)
 areia = np.clip(1 - dt / 5, 0, 1); cor = mx(cor, np.broadcast_to(C('#d9bd84'), cor.shape), areia * .75)
-cor = cor * (luz * oclu)[..., None] * np.array([.80, .84, .98]) * .93
+cor = cor * (luz * oclu)[..., None] * np.array([.86, .84, .90]) * .9; cor = mx(cor, cor * np.array([.62, .80, 1.12]), np.clip(1.05 - luz, 0, 1) * .8)   # a sombra é azul, a luz é quente
 # o mar: fundo, com as linhas que copiam o litoral (o jeito dos mapas antigos) e o caminho da lua
-fundo = np.exp(-dm / 60); mar = mx(np.broadcast_to(C('#081326'), cor.shape), np.broadcast_to(C('#1c5162'), cor.shape), np.clip(fundo * .95 + .05 * n1, 0, 1))
-for k, dd in enumerate([5, 12, 21, 33, 48]): mar = mar + (np.exp(-((dm - dd - 1.2 * n3) / (.75 + .1 * k)) ** 2) * [.5, .34, .22, .14, .08][k])[..., None] * C('#9fd0cf')
+fundo = np.exp(-dm / 60); mar = mx(np.broadcast_to(C('#081326'), cor.shape), np.broadcast_to(C('#1d4a55'), cor.shape), np.clip(fundo * .95 + .05 * n1, 0, 1))
+for k, dd in enumerate([5, 12, 21, 33, 48]): mar = mar + (np.exp(-((dm - dd - 1.2 * n3) / (.75 + .1 * k)) ** 2) * [.34, .2, .12, .07, .04][k])[..., None] * C('#c2c9ac')
 onda = np.clip(np.sin(Y * .62 + n1 * 2.2 + np.sin(X * .05) * 1.3) * .5 + .5, 0, 1) ** 9 * np.clip(.5 + .7 * n3, 0, 1); mar += (onda * .05)[..., None] * C('#a8d8e0')
-lua = np.exp(-((X - 505 - 10 * n1) / 62) ** 2) * np.exp(-((Y - 640) / 400) ** 2); mar += (lua * (.05 + .5 * onda + .10 * np.clip(n4, 0, 2)))[..., None] * C('#dcd6b4')
+lua = np.exp(-((X - 505 - 10 * n1) / 62) ** 2) * np.exp(-((Y - 640) / 400) ** 2); mar += (lua * (.07 + .26 * onda * np.clip(.4 + n3, 0, 1.6) + .09 * np.clip(n4, 0, 2)))[..., None] * C('#dcd6b4')
 img = np.where(terra[..., None], cor, mar); sombra = nd.gaussian_filter(terra.astype(np.float32), 5 * E); img = np.where(terra[..., None], img, img * (1 - .35 * np.roll(sombra, (int(4 * E), int(4 * E)), (0, 1)))[..., None])
 img = mx(img, np.broadcast_to(C('#1c0f07'), img.shape), np.exp(-(np.minimum(dt, 99) / .9) ** 2) * terra * .8)       # o traço de tinta do litoral
 img = np.clip(img, 0, 1) ** .94
@@ -87,7 +88,7 @@ dest = nd.distance_transform_edt(estr) / E
 # os monumentos de cada terra: (x, y, tamanho)
 MON = {'romano': [(215, 1240, 1.0), (70, 1215, .8), (255, 1420, .8), (390, 1270, .7)], 'grego': [(735, 1185, .95), (880, 1200, .75), (745, 1365, .8), (925, 1300, .7)], 'egipcio': [(930, 900, 1.15), (825, 840, .9), (845, 690, 1.0), (930, 720, .8)],
        'nordico': [(775, 430, .9), (930, 470, .8), (780, 320, .9), (905, 290, .9)], 'asteca': [(290, 245, 1.1), (120, 280, .9), (420, 400, .8), (305, 130, .8)], 'classico': [(195, 580, 1.15), (60, 660, .8), (190, 745, .9), (130, 860, .8)]}
-def longe(x, y, r=32): return all((x - a) ** 2 + (y - b) ** 2 > r * r for p in P for a, b in PAR[p]) and all((x - a) ** 2 + (y - b) ** 2 > (r * .98 * s) ** 2 for p in P for a, b, s in MON[p]) and math.hypot(x - ILHA[0], y - ILHA[1]) > 62
+def longe(x, y, r=32): return all((x - a) ** 2 + (y - b) ** 2 > r * r for p in P for a, b in PAR[p]) and all((x - a) ** 2 + (y - b + 8) ** 2 > (r * 1.42 * s) ** 2 for p in P for a, b, s in MON[p]) and math.hypot(x - ILHA[0], y - ILHA[1]) > 62
 obj = []
 for _ in range(5200):
     x, y = rng.random() * 1000, rng.random() * 1500; i, j = int(y * E), int(x * E)
@@ -142,14 +143,15 @@ def monumento(p, x, y, s):
     else:
         for k in range(4): w = (56 - k * 13) * s; a = 7.4 * s; ret(x - w / 2, y - (k + 1) * a, w, a, ['#94693f', '#a87a4a', '#b98a56', '#3b5fa0'][k]); [ret(x - w / 2 + j * 3.4 * s, y - (k + 1) * a, 1 * s, a, '#2b1a10', .22) for j in range(int(w / (3.4 * s)))]; ret(x + w * .2, y - (k + 1) * a, w * .3, a, '#0a0f18', .32); ret(x - w / 2, y - (k + 1) * a, w, 1 * s, '#e2bd80')
         pol([(x - 5 * s, y), (x - 3 * s, y - 23 * s), (x + 3 * s, y - 23 * s), (x + 5 * s, y)], '#d3a96e'); brilho(x, y - 27 * s, 14 * s, .55); ret(x - 1.6 * s, y - 28 * s, 3.2 * s, 5 * s, '#ffce6a')
-for y, t, x, s in sorted(obj):
-    try:
-        if t[0] == 'M': monumento(t[1:], x, y, s)
-        elif t[0] == 'c' and t[1:] in P: casa(t[1:], x, y, s)
-        else: arv(t, x, y, s)
-    except Exception as e: print('não desenhei', t, repr(e))
 # as estradas: poeira clara, por baixo do que o jogo acende
 for p in P: pol([tuple(q) for q in ESTR[p]], '#1a0f07', .35, 1.2, 6.5, False); pol([tuple(q) for q in ESTR[p]], '#cdb283', .5, .5, 3.2, False)
+MG = 1.42
+for y, t, x, s in sorted(obj):
+    try:
+        if t[0] == 'M': brilho(x, y - 6, 62 * s, .3); monumento(t[1:], x, y, s * MG)
+        elif t[0] == 'c' and t[1:] in P: casa(t[1:], x, y, s * 1.35)
+        else: arv(t, x, y, s * 1.12)
+    except Exception as e: print('não desenhei', t, repr(e))
 # a ilha dos Jogos: a arena redonda com seis colunas
 x, y = ILHA; bola(x + 4, y + 8, 36, '#04070a', .5, 6, 15); [bola(x, y + 6 - k * 4.4, 35 - k * 4, ['#8b7a5c', '#a5936f', '#c0ad86'][k], 1, 0, 15 - k * 1.8) for k in range(3)]; bola(x, y - 3.6, 21, '#d9b877', 1, 0, 8.4); brilho(x, y - 5, 34, .5)
 for k in range(6): a = -math.pi / 2 + (k + .5) * math.pi / 3; cx, cy = x + 25 * math.cos(a), y - 2 + 10.4 * math.sin(a); ret(cx - 1.7, cy - 17, 3.4, 17, '#ece4cf'); ret(cx + .3, cy - 17, 1.4, 17, '#0a0f18', .3); ret(cx - 2.5, cy - 18.4, 5, 1.9, '#fff6df')
@@ -158,6 +160,8 @@ def barco(x, y, s, c, v=1):
     bola(x, y + 3 * s, 13 * s, '#050a14', .5, 2, 3 * s); pol([(x - 12 * s, y - 3 * s), (x - 8 * s, y + 3 * s), (x + 8 * s, y + 3 * s), (x + 13 * s, y - 4 * s)], '#4a2e1b'); pol([(x, y - 2 * s), (x, y - 19 * s)], '#2b1a10', 1, 0, 1.1 * s, False); pol([(x - 8 * s, y - 17 * s), (x + 8 * s, y - 17 * s), (x + 10 * s * v, y - 6 * s), (x - 7 * s, y - 6 * s)], c); pol([(x + 1 * s, y - 17 * s), (x + 8 * s, y - 17 * s), (x + 10 * s * v, y - 6 * s), (x + 2 * s, y - 6 * s)], '#0a0f18', .25); brilho(x - 10 * s, y - 5 * s, 9 * s, .5)
 barco(430, 860, .95, '#c9402f'); barco(585, 545, .85, '#e9dcc0'); barco(560, 1010, 1.0, '#2f6a8c'); barco(415, 470, .75, '#d9a441')
 img = buf[..., :3].astype(np.float32) / 255
+# uma névoa baixa nos vales e sobre a água das beiras
+nev = np.clip(ruido(2.4, 2, 41) * .5 + .15, 0, 1) * np.clip(1.1 - hs / 16, 0, 1) * np.clip(np.hypot((X - 500) / 500, (Y - 750) / 760) - .35, 0, 1) * .42; img = img * (1 - nev[..., None]) + nev[..., None] * np.array([.30, .36, .42])
 # a noite fecha as beiradas; um grão de papel
 r = np.sqrt(((X - 500) / 640) ** 2 + ((Y - 750) / 900) ** 2); img *= np.clip(1.16 - .55 * r ** 3, .25, 1.1)[..., None]; img *= (1 + .035 * ruido(.3, 20, 30))[..., None]; img = np.clip(img, 0, 1)
 S = os.path.join(R, 'mapa.webp'); Image.fromarray((img * 255).astype(np.uint8)).save(S, quality=80, method=6); print(S, W, H, os.path.getsize(S) // 1024, 'KB')

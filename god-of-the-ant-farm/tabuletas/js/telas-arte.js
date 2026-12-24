@@ -21,7 +21,7 @@
     return s + '<path d="M50 84 41 95 46 86 50 88 54 86 59 95Z"/>';
   };
   const SELOS = {
-    romano: louro() + '<path d="M34 68H66V63H61V41H66V36H34V41H39V63H34ZM44 41H47.6V63H44ZM52.4 41H56V63H52.4ZM32 33 50 22 68 33Z" fill-rule="evenodd"/>',
+    louro: louro(), romano: louro() + '<path d="M34 68H66V63H61V41H66V36H34V41H39V63H34ZM44 41H47.6V63H44ZM52.4 41H56V63H52.4ZM32 33 50 22 68 33Z" fill-rule="evenodd"/>',
     grego: '<path fill-rule="evenodd" d="M36 8H64V14H60C60 22 62 26 68 31 78 39 80 47 78 56 75 70 64 78 58 84V88H66V94H34V88H42V84C36 78 25 70 22 56 20 47 22 39 32 31 38 26 40 22 40 14H36ZM27 44V56.5H73V44ZM30 53.5V47H42V53.5H38.5V50.4H33.5V53.5ZM45 53.5V47H57V53.5H53.5V50.4H48.5V53.5ZM60 53.5V47H70V53.5H66.5V50.4H63.5V53.5Z"/><path d="M37 20C22 16 16 28 26 38M63 20C78 16 84 28 74 38" fill="none" stroke="currentColor" stroke-width="4"/>',
     egipcio: '<path d="M6 42C24 24 70 22 95 40 84 36 78 38 72 42 60 56 34 58 18 46 14 44 10 43 6 42ZM21 42C34 50 56 49 66 40 52 31 34 32 21 42Z" fill-rule="evenodd"/><circle cx="45" cy="40" r="8.6"/><path d="M5 30C28 12 70 10 94 27 70 18 32 20 5 30ZM37 53 34 82 42 82C42 72 43 62 45 54ZM48 54C50 74 62 84 76 82 86 80 87 67 78 66 72 66 71 73 76 74 68 80 57 70 56 53Z"/>',
     nordico: '<g fill="none" stroke="currentColor" stroke-width="6.4" stroke-linejoin="round"><path d="M50 10C30 26 26 48 34 62 42 76 62 82 86 74 82 50 68 36 52 34 34 32 18 48 14 74 38 82 58 76 66 62 74 48 70 26 50 10Z"/><circle cx="50" cy="55" r="24"/></g>',
@@ -40,7 +40,7 @@
     tabuletas: '<path d="M4.2 6.6 11 4.8l3.6 13.4-6.8 1.8zM13 5.2l6.4 1.1-2.3 13.4-2.6-.4"/><path d="M7.7 9.5l3-.8M8.5 12.4l3-.8"/>', baralho: '<rect x="7.4" y="4" width="11" height="15" rx="1.4"/><path d="M5 6.6v13.8h10.6M10.6 8h4.6M10.6 11h4.6"/>',
     mapa: '<path d="M3.5 6.2 9 4l6 2.4 5.5-2.2v13.6L15 20l-6-2.4-5.5 2.2zM9 4v13.6M15 6.4V20"/>', mesa: '<path d="M3 10h18M5 10l1.2 9M19 10l-1.2 9M8 6.8c0-1.4 1.4-1.4 1.4-3M12.4 6.8c0-1.4 1.4-1.4 1.4-3"/>',
     musica: '<path d="M9 17.5V5.5l10-2v12"/><circle cx="6.6" cy="17.6" r="2.5"/><circle cx="16.6" cy="15.6" r="2.5"/>', som: '<path d="M4 9.4v5.2h3.6L13 19V5L7.6 9.4zM16 9c1.6 1.6 1.6 4.4 0 6M18.6 6.6c3 3 3 7.8 0 10.8"/>',
-    lapis: '<path d="M5 19l1-4L16.4 4.6l3 3L9 18zM14 7l3 3"/>', mais: '<path d="M12 5v14M5 12h14"/>', menos: '<path d="M5 12h14"/>', certo: '<path d="M5 12.6l4.6 4.8L19 6.8"/>', lixo: '<path d="M5 7h14M9.5 7V4.6h5V7M7 7l.8 12.6h8.4L17 7M10.4 10.4v6M13.6 10.4v6"/>',
+    lapis: '<path d="M5 19l1-4L16.4 4.6l3 3L9 18zM14 7l3 3"/>', mais: '<path d="M12 5v14M5 12h14"/>', menos: '<path d="M5 12h14"/>', cadeado: '<path d="M6.5 11h11v8.5h-11zM8.8 11V8.2a3.2 3.2 0 0 1 6.4 0V11M12 14.2v2.2"/>', certo: '<path d="M5 12.6l4.6 4.8L19 6.8"/>', lixo: '<path d="M5 7h14M9.5 7V4.6h5V7M7 7l.8 12.6h8.4L17 7M10.4 10.4v6M13.6 10.4v6"/>',
     varinha: '<path d="M4.6 19.4 14 10M16.4 3.4l.9 2.7 2.7.9-2.7.9-.9 2.7-.9-2.7-2.7-.9 2.7-.9zM7.6 4.4l.5 1.6 1.6.5-1.6.5-.5 1.6-.5-1.6-1.6-.5 1.6-.5zM18.6 13.4l.5 1.6 1.6.5-1.6.5-.5 1.6-.5-1.6-1.6-.5 1.6-.5z"/>',
     pano: '<path d="M4 6c5-2.4 11-2.4 16 0-.8 3 .4 5-.4 8.4-.6 2.4-2 4.6-3.4 4-1.4-.5-1.2 1.6-3 1.6s-1.8-2-3.4-1.4C7 19.8 5 17 4.4 14 3.8 11 4.8 8.8 4 6zM8 8c.8 3 .4 5.4 1 8M12.4 7.4c-.4 3 .6 6 0 9M16.4 8c-.8 2.6 0 5-.8 7.6"/>',
     taca: '<path d="M7 4h10v4.6c0 3.4-2 5.4-5 5.4s-5-2-5-5.4zM12 14v4M8.4 20h7.2M9.6 18h4.8M7 5.6H4.2c0 3.2 1 4.8 3.4 5M17 5.6h2.8c0 3.2-1 4.8-3.4 5"/>', pergunta: '<path d="M8.6 9c0-2.2 1.4-3.6 3.5-3.6s3.5 1.3 3.5 3.2c0 2.6-3.4 2.9-3.4 5.6"/><circle cx="12.2" cy="17.8" r=".7" fill="currentColor"/>',
@@ -76,7 +76,7 @@
   };
   // a caixa de um povo: a pilha das vinte amarrada com um cordão e o selo de cera
   A.caixa = povo => `<span class="caixa-povo" style="--cor:${A.cor(povo)}"><i></i><i></i><i></i><b>${A.selo(povo)}</b></span>`;
-  A.louro = povo => `<span class="louro" style="--cor:${A.cor(povo)}">${A.selo('romano')}<b>${A.selo(povo)}</b></span>`;
+  A.louro = povo => `<span class="louro" style="--cor:${A.cor(povo)}">${A.selo('louro')}<b>${A.selo(povo)}</b></span>`;
 
   // ------------------------------ os rostos ------------------------------
   const temGente = c => !!(T.ARTE && T.ARTE.gente && T.ARTE.gente[c]);
