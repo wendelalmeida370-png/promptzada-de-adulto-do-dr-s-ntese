@@ -172,8 +172,12 @@
   // eye from photographs of every place through the day — and there the sun hardly walks while one visits: a cause of the body (G.linger), the
   // exhibition's alone. The night is one for all
   const DIA = 9.5, NOITE = 21.6, SOL = {
-    grego: { fora: 14.5, trono: 7, conselho: 4, templo: 3 }, egipcio: { fora: 4, trono: 5, conselho: 14, templo: 14.5 }, romano: { fora: 14.5, trono: 3.1, conselho: 14, templo: 14.5 },
-    asteca: { fora: 14.5, trono: 5, conselho: 4, templo: 14.5 }, nordico: { fora: 4, trono: 16, conselho: 12, templo: 14.5 }, classico: { fora: 13.5, trono: 2, conselho: 14, templo: 14.5 },
+    // (and in the rooms one lives in — D-1228 —, the hour at which the most of the sun comes in through their windows, measured: the study's desk before
+    // noon, the Roman bedchamber at sunrise, the Greek one late; a room no sun ever reaches has the DIA)
+    grego: { fora: 14.5, trono: 7, conselho: 4, templo: 3, banquete: 15.5, gabinete: 11.5, tesouro: 12, aposento: 13.5, familia: 13.5, hospedes: 4 },
+    egipcio: { fora: 4, trono: 5, conselho: 14, templo: 14.5, gabinete: 11.5, tesouro: 11.5, aposento: 15 }, romano: { fora: 14.5, trono: 3.1, conselho: 14, templo: 14.5, banquete: 4.5, gabinete: 15, tesouro: 4.5, aposento: 3.2, hospedes: 2.5 },
+    asteca: { fora: 14.5, trono: 5, conselho: 4, templo: 14.5, banquete: 15.5, gabinete: 11.5, tesouro: 11.5, aposento: 15 }, nordico: { fora: 4, trono: 16, conselho: 12, templo: 14.5, gabinete: 2.5, tesouro: 2.5 },
+    classico: { fora: 13.5, trono: 2, conselho: 14, templo: 14.5, banquete: 4.5, gabinete: 15, tesouro: 5, aposento: 3.2, familia: 1.7, hospedes: 2.5 },
   };
   Pa.sol = (b, id) => ((b && SOL[povoDe(b)]) || {})[id] || DIA; Pa.PASSO = 0.04;
   function visita() { return !!Pa.on && Pa.vitrine(); }
