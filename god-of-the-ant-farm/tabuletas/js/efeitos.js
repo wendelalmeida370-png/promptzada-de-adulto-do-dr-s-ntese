@@ -242,6 +242,8 @@ varying vec4 vE;
 varying vec4 v1;
 varying vec4 v2;
 varying float vH;
+varying vec3 vMd;
+varying vec2 vPr;
 void main() {
   q = position.xy * 2.;
   vec3 P = cP + cX * q.x + cY * q.y;
@@ -250,6 +252,8 @@ void main() {
   v1 = c1;
   v2 = c2;
   vH = P.y;
+  vMd = P;
+  vPr = vec2(1. - projectionMatrix[2][2], projectionMatrix[3][2]) * .5;
   gl_Position = projectionMatrix * viewMatrix * vec4(P, 1.);
 }
 `;
@@ -260,6 +264,8 @@ varying vec4 vE;
 varying vec4 v1;
 varying vec4 v2;
 varying float vH;
+varying vec3 vMd;
+varying vec2 vPr;
 uniform float uChao;
 ${RUI}
 ${SAI}
@@ -328,14 +334,14 @@ void main() {
     c = c + v1.rgb * v * 3.;
     a = max(a, v);
   } else if (tipo == 8) {
-    vec3 n = rui(q * .28 + se), m = rui(q * .55 + se * 2.3 + uT * .012);
+    vec3 n = rui(q * .28 + se), m = rui(q * .2 + se * 2.3 + uT * .012);
     float h = n.x * .75 + m.x * .35 - ra * ra * .75 + vE.x - .22;
     a = smoothstep(.0, .06, h);
-    vec2 g = vec2(rui(q * .55 + vec2(.012, 0.) + se * 2.3 + uT * .012).x - m.x, rui(q * .55 + vec2(0., .012) + se * 2.3 + uT * .012).x - m.x) * 5.;
+    vec2 g = vec2(rui(q * .2 + vec2(.03, 0.) + se * 2.3 + uT * .012).x - m.x, rui(q * .2 + vec2(0., .03) + se * 2.3 + uT * .012).x - m.x) * 3.;
     g += normalize(q + .001) * smoothstep(.09, .0, h) * .8;
-    float br = pow(clamp(1. - abs(g.x * .8 - g.y * 1.1 - .32) * 2.1, 0., 1.), 7.);
-    c = mix(v2.rgb, v1.rgb, br * .9);
-    a *= .42 + .55 * br;
+    float br = pow(clamp(1. - abs(g.x * .8 - g.y * 1.1 - .32) * 1.8, 0., 1.), 9.);
+    c = mix(v2.rgb, v1.rgb, br * .8);
+    a *= .62 + .35 * br;
   } else if (tipo == 9) {
     vec3 n = rui(q * .3 + se), m = rui(q * 1.9 + se), o = rui(q * 3.1 - se);
     float d = smoothstep(.0, .5, n.x + vE.x - .35 - ra * .8);
@@ -473,6 +479,10 @@ void main() {
   a *= v1.a;
   if (vE.w < -.5) a *= smoothstep(0., .25, vH - uChao);
   if (a < .003) discard;
+  // o que passaria por baixo do tampo fica rente a ele: nada de luz se corta na mesa
+  float wF = 1. / gl_FragCoord.w;
+  if (vMd.y < uChao + .012 && cameraPosition.y > uChao + .1) wF *= clamp((uChao + .012 - cameraPosition.y) / (vMd.y - cameraPosition.y), 0., 1.);
+  gl_FragDepth = clamp(vPr.x + vPr.y / wF, 0., 1.);
   gl_FragColor = sai(c, a, soma);
 }
 `;
@@ -517,6 +527,9 @@ void main() {
   const SF_F = `
 varying vec4 vU;
 varying vec4 vC;
+varying vec3 vMd;
+varying vec2 vPr;
+uniform float uChao;
 ${RUI}
 ${SAI}
 void main() {
@@ -558,6 +571,10 @@ void main() {
   }
   a *= vC.a;
   if (a < .003) discard;
+  // o que passaria por baixo do tampo fica rente a ele: nada de luz se corta na mesa
+  float wF = 1. / gl_FragCoord.w;
+  if (vMd.y < uChao + .012 && cameraPosition.y > uChao + .1) wF *= clamp((uChao + .012 - cameraPosition.y) / (vMd.y - cameraPosition.y), 0., 1.);
+  gl_FragDepth = clamp(vPr.x + vPr.y / wF, 0., 1.);
   gl_FragColor = sai(c, a, soma);
 }
 `;
@@ -565,7 +582,7 @@ void main() {
     malha: null, v: [],
     monta(g) {
       const geo = new THREE.BufferGeometry(); this.at = [[fP, 3, 'position'], [fU, 4, 'aU'], [fC, 4, 'aC']].map(([a, n, k]) => { const b = new THREE.BufferAttribute(a, n); b.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(k, b); return b; }); const ix = new THREE.BufferAttribute(fI, 1); ix.setUsage(THREE.DynamicDrawUsage); geo.setIndex(ix); this.ix = ix;
-      this.mat = this.mat || lote({ uniforms: prende({}, ['uT', 'uR', 'uLin']), vertexShader: 'attribute vec4 aU;\nattribute vec4 aC;\nvarying vec4 vU;\nvarying vec4 vC;\nvoid main() { vU = aU; vC = aC; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }', fragmentShader: SF_F });
+      this.mat = this.mat || lote({ uniforms: prende({}, ['uT', 'uR', 'uLin', 'uChao']), vertexShader: 'attribute vec4 aU;\nattribute vec4 aC;\nvarying vec4 vU;\nvarying vec4 vC;\nvarying vec3 vMd;\nvarying vec2 vPr;\nvoid main() { vMd = position; vPr = vec2(1. - projectionMatrix[2][2], projectionMatrix[3][2]) * .5; vU = aU; vC = aC; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }', fragmentShader: SF_F });
       this.malha = new THREE.Mesh(geo, this.mat); this.malha.frustumCulled = false; this.malha.renderOrder = 1036; this.malha.visible = false; this.malha.name = 'fitas'; g.add(this.malha);
     },
     solta() { if (this.malha) { this.malha.geometry.dispose(); this.malha = null; } this.v.length = 0; },
@@ -704,7 +721,7 @@ void main() {
     // o pó de ouro que voa por uma curva e chega contado: cada chegada chama cai(i)
     voa(de, ate, n, o) { o = Object.assign({ vida: [.5, .8], alto: .6, cor: [c3('#fff2c0', 1.6), c3('#ffc24a', 1.5), c3('#ffb02e', 1.2)], t: [.03, .055], espalha: .28, s: [1, 18, 19] }, o); const q = E.receita({ s: o.s, t: o.t, vida: o.vida, cor: o.cor, soma: o.soma == null ? .85 : o.soma, desce: .1, sobe: .06, estica: .05, onda: .8, gira: 6 }); E.graos(q, n, p => { const a = de.isVector3 ? de : de(p); p.x = a.x + pm(o.espalha); p.y = a.y + r() * o.espalha * .6; p.z = a.z + pm(o.espalha); p.vx = pm(.9); p.vy = rr(.6, 1.6) * o.alto * 2; p.vz = pm(.9); p.alvo = ate; }, this, o.exato); return this; }
     // a cena, se ela quiser ouvir
-    clarao(cor, f, s) { f *= this.calmo ? .12 : .34; if (T.Cena && T.Cena.clarao) T.tenta('clarão', () => T.Cena.clarao(cor && cor.isColor ? cor : new Cor(cor || '#fff'), f, s || .25)); }
+    clarao(cor, f, s) { f *= this.calmo ? .04 : .11; if (T.Cena && T.Cena.clarao) T.tenta('clarão', () => T.Cena.clarao(cor && cor.isColor ? cor : new Cor(cor || '#fff'), f, s || .25)); }
     treme(f, s) { if (!this.calmo && T.Cena && T.Cena.treme) T.tenta('treme', () => T.Cena.treme(f, s || .3)); }
     escurece(k, s) { if (T.Cena && T.Cena.escurece) T.tenta('escurece', () => T.Cena.escurece(k, s || .3)); }
     brasas(k) { if (T.Cena && T.Cena.brasas) T.tenta('brasas', () => T.Cena.brasas(k)); }
