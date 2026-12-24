@@ -296,7 +296,7 @@
         w.done = 1; const h = S.buildings.get(v.home); const coin = G.Eco.coinage(h ? G.Village.facOfSet(h.set) : G.Fac.idOfV(v));
         // (out of the house of the brother who has the most: it was born of nothing — D-1173)
         let bag = null; if (h && coin) for (const o of Sc.membersOf(q)) { const b = o.home !== v.home && S.buildings.get(o.home); if (b && (b.coin || 0) >= 12 && (!bag || b.coin > bag.coin)) bag = b; }
-        const paid = !!bag && G.Depot.move('h:' + bag.id, 'h:' + h.id, 'moedas', 12, { code: 'segredo', by: v.id }).ok;
+        const paid = !!bag && G.Depot.move('h:' + bag.id, 'h:' + h.id, 'moedas', 12, { code: 'segredo', by: v.id }).ok; w.pago = paid ? 1 : 0; // (the witness's story reads it: a bag of coins only where there was one — L-2411)
         if (G.R() < 0.7) { if (paid) log(`Alguém deixou um saco de moedas na porta de ${v.name}. ${v.g === 'f' ? 'Ela' : 'Ele'} entendeu o recado e se calou.`, 'coin', v.x, v.y); else log(`${v.name} recebeu uma visita à noite. No dia seguinte, não falou mais do que viu.`, 'secret', v.x, v.y); continue; }
         w.fate = 'fala';
       }

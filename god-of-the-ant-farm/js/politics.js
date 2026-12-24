@@ -915,8 +915,10 @@
     if (W0) {
       const food = Math.floor(Math.min(L0.stock.food * 0.45, 70)), stone = Math.floor(Math.min(L0.stock.stone * 0.4, 30)), coin = Math.floor(Math.min(L0.stock.moedas || 0, 40) * 0.5);
       // (store to store and treasury to treasury, in the ledger — the food with its parts, as every move of it: T-063)
-      for (const [k, n] of [['food', food], ['stone', stone], ['moedas', coin]]) if (n > 0) G.Depot.move('f:' + L0.id, 'f:' + W0.id, k, n, { code: 'tributo-paz', mine: true, part: true });
-      terms = food + stone + coin > 0 ? `${L0.name} pagou tributo de ${food} comida${stone ? ', ' + stone + ' pedra' : ''}${coin ? ' e ' + G.Moeda.quanto(coin, L0) : ''}` : `${L0.name} reconheceu a derrota`;
+      // What the winner's store has no room for stays with the loser, and the peace is told by what was paid: L-2419)
+      const paga = {}; for (const [k, n] of [['food', food], ['stone', stone], ['moedas', coin]]) { const t = n > 0 ? G.Depot.move('f:' + L0.id, 'f:' + W0.id, k, n, { code: 'tributo-paz', mine: true, part: true }) : null; paga[k] = t && t.ok ? Math.round(t.n) : 0; }
+      const deu = [paga.food ? `${paga.food} de comida` : '', paga.stone ? `${paga.stone} de pedra` : '', paga.moedas ? G.Moeda.quanto(paga.moedas, L0) : ''].filter(Boolean); const cheio = paga.food + paga.stone < food + stone;
+      terms = deu.length ? `${L0.name} pagou tributo de ${deu.length > 1 ? deu.slice(0, -1).join(', ') + ' e ' + deu[deu.length - 1] : deu[0]}${cheio ? ` — o que os armazéns de ${W0.name} comportaram` : ''}` : cheio ? `${L0.name} reconheceu a derrota; os armazéns de ${W0.name} estavam cheios, e nada foi levado` : `${L0.name} reconheceu a derrota`;
       const sw = W0 === to ? st : sf, sl = W0 === to ? sf : st;
       if (sl < sw * 0.5 && L0.st.lost > 0 && !(war && war.goals[L0.id] && war.goals[L0.id].k === 'independencia')) { r.st = 'vassalo'; r.over = W0.id; terms += ` e tornou-se vassal${G.Fac.oa(L0)} de ${W0.name}`; }
     }

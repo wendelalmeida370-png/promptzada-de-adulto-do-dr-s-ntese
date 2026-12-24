@@ -916,9 +916,8 @@
   }
   // (a good of the band's hoard into the winners' store: 'resgate', part by part where it keeps its parts)
   function back(f, k, n, of) {
-    if (!(n > 0)) return; const ref = 'f:' + f.id; let s = 0; const ks = of ? Object.keys(of).filter(t => of[t] > 0).sort() : []; for (const t of ks) s += of[t];
-    if (!(s > 0)) { G.Depot.make(ref, k, n, { code: 'resgate', part: true }); return; }
-    for (const t of ks) G.Depot.make(ref, k, n * of[t] / s, { code: 'resgate', of: t, part: true });
+    if (!(n > 0)) return 0; const ref = 'f:' + f.id; let s = 0, deu = 0; const put = (q, o) => { const r = G.Depot.make(ref, k, q, Object.assign({ code: 'resgate', part: true }, o)); if (r.ok) deu += r.n; }; const ks = of ? Object.keys(of).filter(t => of[t] > 0).sort() : []; for (const t of ks) s += of[t];
+    if (!(s > 0)) put(n); else for (const t of ks) put(n * of[t] / s, { of: t }); return deu; // (→ what the store took: the tale of it says no more)
   }
   function fightBandits(v, t, cv, dt) {
     const b = cv.bandits; if (!b || !b.hunt) { t.done = true; return; }
@@ -930,8 +929,8 @@
     const fallen = []; for (const o of here) if (G.R() < (win ? 0.12 : 0.35)) fallen.push(o);
     const f = G.Fac.get(b.hunt.fac);
     if (win) {
-      const lt = b.loot; if (f) for (const k in lt) back(f, k, lt[k], k === 'food' ? b.lootOf : b.lootDe && b.lootDe[k]); // (into the store in the ledger, each part of it as it was taken: T-063, 20h)
-      const got = Object.entries(lt).filter(([, n]) => n > 0).map(([k, n]) => n + ' de ' + (G.Eco ? G.Eco.name(k) : k)).join(', ');
+      const lt = b.loot, veio = {}; if (f) for (const k in lt) veio[k] = Math.round(back(f, k, lt[k], k === 'food' ? b.lootOf : b.lootDe && b.lootDe[k])); // (into the store in the ledger, each part of it as it was taken: T-063, 20h)
+      const got = Object.entries(veio).filter(([, n]) => n > 0).map(([k, n]) => n + ' de ' + (G.Eco ? G.Eco.name(k) : k)).join(', ');
       breakBand(cv, `Os guerreiros de ${f ? f.name : '?'} entraram ${C.na(cv)} com tochas e acabaram com ${b.name}. ${b.leader} caiu.${got ? ' Recuperaram ' + got + '.' : ''}`);
       for (const o of here) { o.kills = (o.kills || 0) + 1; bio(o, `Entrou ${C.na(cv)} e acabou com os bandidos.`, `Entrei ${C.na(cv)} com uma tocha e acabei com os bandidos`); }
     } else {

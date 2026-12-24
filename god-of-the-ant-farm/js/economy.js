@@ -215,6 +215,8 @@
         if (S.ores.some(o => G.dist(o.x, o.y, x, y) < (o.kind === 'prata' ? 9 : 6))) continue;
         if (S.starts && S.starts.some(p => G.dist(p[0], p[1], x, y) < 5)) continue;
         if (S.occ[i] || S.objAt[i] || S.treeAt[i]) continue;
+        // (a world saved before the silver has its towns standing: no vein in the middle of a street, nor in the heart of a town)
+        if (S.road[i] || [...S.settlements.values()].some(s => G.dist(s.cx, s.cy, x, y) < 5)) continue;
         const max = Math.round(70 + rng() * 80); S.ores.push({ id: S.nextId++, x, y, kind: 'prata', amt: max, max, mine: 0 }); got++;
       }
     }
@@ -236,10 +238,8 @@
     if (pop >= 16 && !n('acougue') && !site('acougue') && E.penCount(set.id) >= 4) want.push('acougue');
     if (pop >= 18 && !n('tecelagem') && !site('tecelagem') && (E.hasSheep(set.id) || E.FIBRAS.some(k => st[k] >= 6) || (G.Estates && G.Estates.fibreField(set.id)))) want.push('tecelagem'); // (where there is a fibre: the sheep, half a batch in the store, a field of it — D-1061)
     if (pop >= 14 && !n('olaria') && !site('olaria') && E.riverNear(set, 16)) want.push('olaria');
-    const ores = E.oresNear(set, 22);
-    // (a mine on what the people needs — the gold always; the copper and the tin with the art of the bronze, the iron with the art
-    // of the iron — and the forge where there is a metal it knows how to work: D-441)
-    for (const o of ores) { if (E.oreTaken(o) || site('mina')) continue; if (!E.oreWanted(fac.id, o.kind) || E.oreEnough(fac, o.kind)) continue; if (pop < 14) continue; want.push('mina'); set._mineFor = o.id; break; }
+    // (a mine on what the people needs, E.veins — and the forge where there is a metal it knows how to work: D-441)
+    if (pop >= 14 && !site('mina') && E.veins(set, fac).length) want.push('mina');
     if (pop >= 18 && !n('forja') && !site('forja') && (E.metalNear(set, fac) || (isCap && G.Dinheiro.pode(fac) && !G.Dinheiro.casa(fac)))) want.push('forja'); // (or a silver to strike and nowhere to strike it)
     if (pop >= 20 && !n('ourives') && !site('ourives') && (st.ouro >= 3 || E.hasMine(set.id, 'ouro'))) want.push('ourives');
     if (t >= 2 && pop >= 24 && !n('feira') && !site('feira')) want.push('feira');
@@ -259,6 +259,16 @@
   E.oreWanted = (fid, kind) => kind === 'ouro' || ((kind === 'cobre' || kind === 'estanho') && has(fid, 'bronze')) || (kind === 'ferro' && has(fid, 'ferro')) || !!(G.Dinheiro && G.Dinheiro.quer(fid, kind));
   E.metalNear = (set, f) => { const st = f.stock; return (has(f.id, 'ferro') && ((st.minerio || 0) >= 4 || E.hasMine(set.id, 'ferro'))) || (has(f.id, 'bronze') && ((st.cobre || 0) >= 4 || E.hasMine(set.id, 'cobre'))); };
   E.hasMine = (setId, kind) => { for (const b of E.byType(setId, 'mina')) if (b.ore) { const o = G.S.ores.find(q => q.id === b.ore); if (o && o.kind === kind && o.amt > 0) return true; } return false; };
+  // the veins a town would open a mine on now, the one it would take first at the head: what the people needs — the gold always; the
+  // copper and the tin with the art of the bronze, the iron with the art of the iron, the metal of its money with the art of the coin —,
+  // of which it has no store, on ground no roof stands on and its feet reach; the nearest first, but before all of them the stuff of the
+  // money it still waits for, while none of its mines is on it: at the end of the line, behind every gold and copper of the hills, a Rome
+  // with sixty of gold in store went forty years without a denarius (L-2415)
+  E.veins = function (set, fac) {
+    const S = G.S; const cash = G.Dinheiro ? G.Dinheiro.espera(fac) : null; const L = E.oresNear(set, 22).filter(o => !E.oreTaken(o) && E.oreWanted(fac.id, o.kind) && !E.oreEnough(fac, o.kind) && !S.occ[o.y * N + o.x] && !S.wall[o.y * N + o.x] && W.townReaches(set, o.x, o.y));
+    if (!cash || !L.some(o => E.ORE_GOOD[o.kind] === cash) || [...S.settlements.values()].some(s => s.fac === fac.id && E.hasMine(s.id, cash))) return L;
+    return L.filter(o => E.ORE_GOOD[o.kind] === cash).concat(L.filter(o => E.ORE_GOOD[o.kind] !== cash));
+  };
   E.riverNear = function (set, R) {
     if (set._rvDay === G.S.day) return set._rv;
     const S = G.S; let ok = false;
@@ -270,11 +280,15 @@
   E.findSite = function (set, type) {
     const S = G.S;
     if (type === 'mina') {
-      const o = (S.ores || []).find(q => q.id === set._mineFor) || E.oresNear(set, 22).find(q => !E.oreTaken(q)); if (!o) return null;
-      const i = o.y * N + o.x; if (S.occ[i] || S.wall[i]) return null;
-      if (G.Village.resOver && G.Village.resOver(set, type, o.x, o.y, 1, 1, true)) return null; // (a lot kept for a great work: D-121)
-      if (!W.findPath(set.cx, set.cy, o.x + 0.5, o.y + 0.5, true, 4000)) return null;
-      return [o.x, o.y];
+      // (the first of them that takes a mine: the nearest one alone was asked, and a vein under a house, behind the wall or on a lot kept
+      // for a great work left the town with no mine for ever — L-2415)
+      const fac = G.Fac.get(set.fac); let L = fac ? E.veins(set, fac) : []; if (!L.length) L = E.oresNear(set, 22).filter(q => !E.oreTaken(q)).slice(0, 1);
+      for (const o of L) {
+        const i = o.y * N + o.x; if (S.occ[i] || S.wall[i]) continue;
+        if (G.Village.resOver && G.Village.resOver(set, type, o.x, o.y, 1, 1, true)) continue; // (a lot kept for a great work: D-121)
+        if (W.findPath(set.cx, set.cy, o.x + 0.5, o.y + 0.5, true, 4000)) return [o.x, o.y];
+      }
+      return null;
     }
     return undefined;
   };
@@ -441,10 +455,12 @@
     // the miners, shared: one for every mine before the second of any — of those without a post, or else of the mine that has more —,
     // up to what each asks; and the ones left over take the free places
     const mines = [...slots.values()].filter(s => s.b.type === 'mina'); if (!mines.length) return;
+    // (the metal of the money the people still waits for before the others: a town with one miner sends him down there)
+    const cash = fac && G.Dinheiro ? G.Dinheiro.espera(fac) : null; if (cash) { const da = s => (E.ORE_GOOD[((S.ores || []).find(q => q.id === s.b.ore) || {}).kind] === cash ? 0 : 1); mines.sort((a, b) => da(a) - da(b)); }
     const got = s => E.jobsOf(s.b).n - s.left; const miners = [...S.villagers.values()].filter(v => v.set === set.id && v.role === 'mineiro' && !v.captive);
     const send = (v, s) => { const s0 = v.job && slots.get(v.job); if (s0) s0.left++; v.job = s.b.id; s.left--; };
     for (let q = 1; q <= 4; q++) for (const s of mines) {
-      if (s.ask < q || got(s) >= q) continue; const v = miners.find(v => !v.job) || miners.find(v => { const s0 = v.job !== s.b.id && slots.get(v.job); return !!s0 && got(s0) > q; }); if (v) send(v, s);
+      if (s.ask < q || got(s) >= q) continue; const v = miners.find(v => !v.job) || miners.find(v => { const s0 = v.job !== s.b.id && slots.get(v.job); return !!s0 && (got(s0) > q || (q === 1 && cash && s === mines[0] && s0 !== s)); }); if (v) send(v, s);
     }
     for (const s of mines) for (const v of miners) { if (s.left <= 0) break; if (!v.job) send(v, s); }
   };
@@ -470,7 +486,7 @@
   // the state pays for what a worker brings in (when it has coins): from the treasury to the worker's house, in the ledger
   E.pay = function (v, k, n) {
     const f = G.Fac.ofV(v); if (!f || v.captive || !E.coinage(f.id)) return 0;
-    const wage = Math.round((E.PRICE[k] || 0.3) * n * 0.35 * 100) / 100;
+    const wage = Math.round(G.Dinheiro.preco(f, k) * n * 0.35 * 100) / 100;
     if (f.stock.moedas < wage) { v.unpaid = (v.unpaid || 0) + 1; return 0; }
     v.unpaid = 0; if (!(wage > 0)) return 0;
     if (!G.Depot.move('f:' + f.id, coinRef(v), 'moedas', wage, { code: 'salario', by: v.id }).ok) return 0;
@@ -519,7 +535,8 @@
   // how much of the ore (the store's and the forge's own shelf, free); → 'ferro' | 'bronze' | null
   E.forgeMetal = function (f, b, need) {
     if (!f) return null; need = need || 6; const D = G.Depot; const sh = b ? 'b:' + b.id : null;
-    const have = k => D.free('f:' + f.id, k) + (sh ? D.free(sh, k) : 0);
+    // (the first money of a people that weighs its copper comes before the smith's share: G.Dinheiro.espera)
+    const keep = k => (G.Dinheiro && G.Dinheiro.espera(f) === k ? G.Dinheiro.do(f).lote : 0); const have = k => Math.max(0, D.free('f:' + f.id, k) - keep(k)) + (sh ? D.free(sh, k) : 0);
     if (has(f.id, 'ferro') && have('minerio') >= need - 1e-6) return 'ferro';
     if (has(f.id, 'bronze') && have('cobre') >= need - 1e-6 && have('estanho') >= 1 - 1e-6) return 'bronze';
     return null;
@@ -960,7 +977,7 @@
       const n = Math.floor(Math.min(t.k === 'food' ? 8 : 6, D.free('f:' + f.id, t.k), D.room('v:' + v.id, t.k, { to: ref })) + 1e-6);
       if (n <= 0) return H.end(v);
       let r;
-      if (E.coinage(f.id) && b.type !== 'feira') { const cost = Math.round(E.PRICE[t.k] * n * 0.6 * 100) / 100; r = D.swap(['f:' + f.id, 'v:' + v.id, t.k, n], [coinRef(v), 'f:' + f.id, 'moedas', cost], { code: 'atacado', by: v.id, to: ref }); if (r.ok) f.eco.sales += cost; }
+      if (E.coinage(f.id) && b.type !== 'feira') { const cost = Math.round(G.Dinheiro.atacado(f, t.k) * n * 100) / 100; r = D.swap(['f:' + f.id, 'v:' + v.id, t.k, n], [coinRef(v), 'f:' + f.id, 'moedas', cost], { code: 'atacado', by: v.id, to: ref }); if (r.ok) f.eco.sales += cost; }
       else r = D.move('f:' + f.id, 'v:' + v.id, t.k, n, { code: 'feira', by: v.id, to: ref });
       if (!r.ok) return H.end(v);
       t.st = 2; return;
@@ -1107,7 +1124,7 @@
       const I = inv(b); const k = t.k;
       if (!h || (I[k] || 0) < 1) { G.Life && G.Life.leaveQueue(v); return H.end(v); } // (no house to take it to, or none left)
       // (as many as the house sent for, as the shelf has, and as the house can pay)
-      const f = G.Fac.ofV(v); const shady = b.type === 'mercado_negro'; const unit = E.PRICE[k] * (shady ? 0.7 : 1);
+      const f = G.Fac.ofV(v); const shady = b.type === 'mercado_negro'; const unit = G.Dinheiro.preco(f, k) * (shady ? 0.7 : 1);
       const afford = f && E.coinage(f.id) ? Math.floor(((h.coin || 0) + 1e-6) / Math.max(0.01, unit)) : Infinity;
       // (and as the two hands carry: what does not fit is not bought — the deal would fail in the depot and buy nothing)
       const arms = Math.floor(G.Depot.room('v:' + v.id, k, { to: 'h:' + h.id }) + 1e-6);

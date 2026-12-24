@@ -13,8 +13,8 @@
 //    G.Moeda.quanto(n, x) → «12,4 dracmas»     G.Moeda.num(n)   → «12,4»
 //    G.Moeda.sinal(n, x)  → «+0,4 dracmas»     G.Moeda.sinal(n) → «−0,1»
 //    G.Moeda.fig(x, px)   → the figure, as HTML of px pixels (an <img> of an SVG: sharp at any size)
-//    G.Moeda.src(x)       → the same, as an address (for CSS, for an <image>)
-//    G.Moeda.imagem(x)    → the same, as a picture for a canvas — null until it is ready
+//    G.Moeda.src(x[, px]) → the same, as an address (for CSS, for an <image>); px: how big it will be seen (up to 32, the die of the small)
+//    G.Moeda.imagem(x[, px]) → the same, as a picture for a canvas — null until it is ready
 //    G.Moeda.grande(x)    → the money of the great value (the Roman's gold, the Aztec's mantle) of a people that has struck it, or null:
 //                           fig, src and imagem take what it answers
 //
@@ -124,17 +124,18 @@
   };
 
   // the money of the great value of a people that has struck it (the Roman's gold, the Aztec's mantles: G.Dinheiro) → { nome, plural, vale:
-  // how many of the common coin, desenha } — or null
+  // how many of the common coin a piece is — a batch of it in the table of the money: a second number here would make coins of nothing —, desenha } — or null
   const GRANDE = {
     // (the áureo: the same die, in gold)
-    romano: { cores: ['#fff6cf', '#f4d06a', '#c08a24', '#855610', '#4d2f06'], vale: 25, desenha: (M, m) => { const v = m.rei && G.S.villagers.get(m.rei), t = v && G.Cunho.traco(v); return t ? G.Cunho.moeda(t, G.Cunho.COM_ROSTO.romano, M.cores, v.id) : T.romano.desenha(Object.assign({}, T.romano, M)); } },
+    romano: { cores: ['#fff6cf', '#f4d06a', '#c08a24', '#855610', '#4d2f06'], desenha: (M, m) => { const v = m.rei && G.S.villagers.get(m.rei), t = v && G.Cunho.traco(v); return t ? G.Cunho.moeda(t, G.Cunho.COM_ROSTO.romano, M.cores, v.id) : T.romano.desenha(Object.assign({}, T.romano, M)); },
+      miudo: (M, m) => { const v = m.rei && G.S.villagers.get(m.rei), t = v && G.Cunho.traco(v); return t ? G.Cunho.miudo(t, G.Cunho.COM_ROSTO.romano, M.cores) : ''; } },
     // (the quachtli: the mantle folded, its painted border, tied)
-    asteca: { cores: ['#fffaf0', '#efe3cd', '#cdb996', '#94805e', '#4d3f2a'], vale: 60, desenha: M => { const c = M.cores; let s = ''; for (let i = 0; i < 4; i++) { const y = 66 - i * 13; s += `<path d="M10 ${y + 6}C10 ${y - 3} 16 ${y - 6} 24 ${y - 6}H86C91 ${y - 6} 92 ${y + 6} 86 ${y + 7}H18C12 ${y + 7} 10 ${y + 9} 10 ${y + 6}Z" fill="${c[i % 2 ? 1 : 0]}" stroke="${c[3]}" stroke-width="1"/><path d="M24 ${y - 6}H86L86.500 ${y - 1.500}H20C21 ${y - 4} 22 ${y - 6} 24 ${y - 6}Z" fill="${i % 2 ? '#a8341f' : '#1f7a6c'}" opacity=".9"/>`; }
+    asteca: { cores: ['#fffaf0', '#efe3cd', '#cdb996', '#94805e', '#4d3f2a'], desenha: M => { const c = M.cores; let s = ''; for (let i = 0; i < 4; i++) { const y = 66 - i * 13; s += `<path d="M10 ${y + 6}C10 ${y - 3} 16 ${y - 6} 24 ${y - 6}H86C91 ${y - 6} 92 ${y + 6} 86 ${y + 7}H18C12 ${y + 7} 10 ${y + 9} 10 ${y + 6}Z" fill="${c[i % 2 ? 1 : 0]}" stroke="${c[3]}" stroke-width="1"/><path d="M24 ${y - 6}H86L86.500 ${y - 1.500}H20C21 ${y - 4} 22 ${y - 6} 24 ${y - 6}Z" fill="${i % 2 ? '#a8341f' : '#1f7a6c'}" opacity=".9"/>`; }
       return `<defs>${chao}${rel('r', 1.2, 4, 0.2)}</defs><path d="M10 74H90V80C70 88 24 88 10 80Z" fill="#000" opacity=".4" filter="url(#ch)"/><g filter="url(#r)">${s}</g><path d="M48 19H56V74H48Z" fill="#7a2a17"/><path d="M52 24C44 12 34 14 37 21C39 26 47 26 52 24C60 12 70 14 67 21C65 26 57 26 52 24Z" fill="#a8341f" stroke="#5a1a0c" stroke-width="1.200"/>`; } },
   };
   Mo.grande = function (x) {
     const f = facOf(x), D = G.Dinheiro; const q = f && D && D.do(f).grande, g = f && GRANDE[f.civ]; if (!q || !g || !f.din || !f.din.n[q.k]) return null; const m = Mo.de(f);
-    return { chave: 'grande:' + m.chave, nome: q.nome[0], plural: q.nome[1], vale: g.vale, feito: f.din.n[q.k], forma: f.civ === 'asteca' ? 'barra' : 'disco', cores: g.cores, desenha: () => g.desenha(g, m) };
+    return { chave: 'grande:' + m.chave, nome: q.nome[0], plural: q.nome[1], vale: q.lote * q.por, feito: f.din.n[q.k], forma: f.civ === 'asteca' ? 'barra' : 'disco', cores: g.cores, desenha: () => g.desenha(g, m), miudo: g.miudo && m.rei ? () => g.miudo(g, m) : undefined };
   };
 
   // ------------------------------ a sum, written ------------------------------
@@ -149,14 +150,16 @@
   // ------------------------------ the figure ------------------------------
   // (made once for each key; an <img> of its own document: the colours and the lights of one never touch another's)
   const SRC = new Map(), IMG = new Map();
-  Mo.svg = function (x) { const M = x && x.desenha && x.chave ? x : Mo.de(x); return `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">${M.desenha(M).replace(/(\.\d*?[1-9])0+(?=\D)/g, '$1').replace(/\.0+(?=\D)/g, '')}</svg>`; }; // (the noughts at the end of a number are only weight)
+  // (px: how big it will be seen — of a coin with a die of its own for the size of a letter, that one up to MIUDO px: L-2418)
+  Mo.MIUDO = 32; const eMiudo = (M, px) => px > 0 && px <= Mo.MIUDO && !!M.miudo;
+  Mo.svg = function (x, px) { const M = x && x.desenha && x.chave ? x : Mo.de(x); return `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">${(eMiudo(M, px) ? M.miudo : M.desenha)(M).replace(/(\.\d*?[1-9])0+(?=\D)/g, '$1').replace(/\.0+(?=\D)/g, '')}</svg>`; }; // (the noughts at the end of a number are only weight)
   // (x may be a money itself: what Mo.de or Mo.grande answered)
-  Mo.src = function (x) { const k = x && x.desenha && x.chave ? x.chave : Mo.de(x).chave; let s = SRC.get(k); if (!s) { s = 'data:image/svg+xml,' + encodeURIComponent(Mo.svg(x)).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'); if (SRC.size > 40) SRC.clear(); SRC.set(k, s); } return s; };
-  Mo.fig = function (x, px, cls) { const M = x && x.desenha && x.chave ? x : Mo.de(x); return `<img class="mo-fig${cls ? ' ' + cls : ''}" data-forma="${M.forma}" src="${Mo.src(x)}" width="${px}" height="${px}" alt="" draggable="false" decoding="sync">`; };
+  Mo.src = function (x, px) { const M = x && x.desenha && x.chave ? x : Mo.de(x), k = (eMiudo(M, px) ? 'miudo:' : '') + M.chave; let s = SRC.get(k); if (!s) { s = 'data:image/svg+xml,' + encodeURIComponent(Mo.svg(M, px)).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'); if (SRC.size > 40) SRC.clear(); SRC.set(k, s); } return s; };
+  Mo.fig = function (x, px, cls) { const M = x && x.desenha && x.chave ? x : Mo.de(x); return `<img class="mo-fig${cls ? ' ' + cls : ''}" data-forma="${M.forma}" src="${Mo.src(M, px)}" width="${px}" height="${px}" alt="" draggable="false" decoding="sync">`; };
   // (the figure drawn once into its own picture: a canvas that drew the SVG itself would trace every curve and every shade again, coin by
   // coin and frame by frame — a pot of forty made the cup skip its count)
-  Mo.imagem = function (x) {
-    const s = Mo.src(x); let e = IMG.get(s); if (!e) { e = { i: new Image(), c: null }; e.i.src = s; if (IMG.size > 40) IMG.clear(); IMG.set(s, e); }
+  Mo.imagem = function (x, px) {
+    const s = Mo.src(x, px); let e = IMG.get(s); if (!e) { e = { i: new Image(), c: null }; e.i.src = s; if (IMG.size > 40) IMG.clear(); IMG.set(s, e); }
     if (!e.c && e.i.complete === true && e.i.naturalWidth > 0) { e.c = document.createElement('canvas'); e.c.width = e.c.height = 160; e.c.getContext('2d').drawImage(e.i, 0, 0, 160, 160); }
     return e.c;
   };

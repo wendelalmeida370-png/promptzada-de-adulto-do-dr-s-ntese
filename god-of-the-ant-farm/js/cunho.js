@@ -15,6 +15,7 @@
 //    G.Cunho.traco(v)        → the numbers of the profile, from a person (null without a genome)
 //    G.Cunho.rosto(t, c, o)  → the inside of an SVG: the head, 100 × 100 (t: a traco; c: the metal's five colours; o: { fita: 'louro' | 'faixa' })
 //    G.Cunho.chave(t)        → all the drawing depends on, in a word
+//    G.Cunho.miudo(t, P, c)  → the coin of 32 px and less: its own die, a bigger head in three flat tones, no signs, no pearls
 //  A people that comes to strike coins: its line in COM_ROSTO.
 // ============================================================
 (function (G) {
@@ -82,6 +83,15 @@
     if (o.fita === 'louro') { for (let i = 0; i < 9; i++) { const [x, y] = px(i / 8.600), [x2, y2] = px(i / 8.600 - 0.05), a = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI; for (const q of [-1, 1]) fita += `<path d="M-1 0C2 -3.300 7 -3 10.500 0C7 3 2 3.300 -1 0Z" transform="translate(${r1(x)} ${r1(y)}) rotate(${Math.round(a + q * 26)})"/>`; } fita += rib; }
     else if (o.fita === 'faixa') { const P = [], Q = []; for (let i = 0; i <= 6; i++) { const [x, y] = px(i / 6); P.push([x, y - 1.900]); Q.unshift([x, y + 1.900]); } fita = `<path d="${linha(P)}L${linha(Q).slice(1)}Z"/>${rib}`; }
     const Rf = o.leve ? 'Rm' : 'Rf', S = c[4], H = c[0], pele = tom(c[1], c[2], 0.5), pelo = tom(c[1], c[2], 0.35), ok = `fill="none" stroke-linecap="round" stroke-linejoin="round"`; const ey = 43.300;
+    // (the small die: at the size of a letter the relief is noise — the outline, the hair, the band, the beard and an eye, flat and thick)
+    if (o.miudo) {
+      const T = `stroke="${S}" stroke-linejoin="round" stroke-linecap="round"`, escuro = tom(c[3], c[4], 0.45);
+      const P = [0, 1, 2, 3, 4, 5].map(i => px(i / 5)), folha = (i, q) => { const [x, y] = px(i / 4.300), [x2, y2] = px(i / 4.300 - 0.05); return `<path d="M-4 0C2 -7.500 10 -7 15 0C10 7 2 7.500 -4 0Z" transform="translate(${r1(x)} ${r1(y)}) rotate(${Math.round(Math.atan2(y2 - y, x2 - x) * 180 / Math.PI + q)})"/>`; };
+      const cinta = o.fita === 'louro' ? `<g fill="${H}" ${T} stroke-width="2">${[3, 2, 1, 0].map(i => folha(i * 1.15, i % 2 ? 26 : -24)).join('')}</g>` : o.fita ? `<path d="${linha(P)}" fill="none" ${T} stroke-width="9.500"/><path d="${linha(P)}" fill="none" stroke="${H}" stroke-width="5.500" stroke-linecap="round"/>` : '';
+      return `<path d="${cabeca}" fill="${H}" ${T} stroke-width="7.500"/><path d="${cabeca}" fill="${H}"/>` + (t.fem ? `<path d="M27 47C37 46 39 57 34 64C28 71 16 70 13.500 61C12 53 18 48 27 47Z" fill="${escuro}" ${T} stroke-width="3"/>` : '')
+        + (barba ? `<path d="${barba}" fill="${escuro}"/>` : bigode ? `<path d="${bigode}" fill="${escuro}"/>` : '') + `<path d="${cabelo}" fill="${escuro}"/>`
+        + (t.barba > 1 ? '' : `<path d="M59 ${r1(L(80))}L46.500 ${r1(jaw + 6)}V56" fill="none" stroke="${c[2]}" stroke-width="5.500" stroke-linejoin="round" stroke-linecap="round"/>`) + `<path d="M55 ${ey - 2}L${brow - 2.500} ${ey - 3}" fill="none" ${T} stroke-width="4.500"/><path d="M59.500 ${ey - 1}V${ey + 2.500}" ${T} stroke-width="5.500"/>${t.barba > 1 ? '' : `<path d="M67 ${r1(L(61.500))}L61.500 ${r1(L(62.300))}" fill="none" ${T} stroke-width="2.600"/>`}` + cinta;
+    }
     const rugas = (velho > 0.3 ? `<path d="M${brow - 7} 30.500q3.500 -.8 6 .4M${brow - 7.500} 33.800q3.500 -.8 6 .3M53.500 42l-3.500 -1.300M53.500 44.500l-3.800 .5M53.700 47l-3.200 2"/>` : '') + (velho > 0 || t.gordo > 0.4 ? `<path d="M64.500 ${r1(L(54.500))}C61.500 ${r1(L(57))} 60 ${r1(L(60))} 60 ${r1(L(63))}"/>` : '') + (t.id >= 35 ? '<path d="M44 80C44.500 85 43 89 40.500 92M52 80C51.500 84 52.500 88 54.500 91"/>' : '');
     return `<defs>${rel('Rg', 3.600, 11, 0.45)}${rel('Rm', 1.5, 6.500, 0.5)}${o.leve ? '' : rel('Rf', 0.7, 4, 0.5)}${chao}<filter id="so" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.700"/></filter></defs>`
       // (the shade the head throws on the field: what makes it stand up at the size of a letter)
@@ -103,16 +113,24 @@
   };
 
   // the invented signs round the edge: a small alphabet of marks, dealt by the ruler's own number — nobody's letters
-  const SINAIS = ['M0 -2.600V2.600M0 -2.600L2.200 0', 'M-2 -2.600H2L0 2.600Z', 'M-1.900 -2.600V2.600M-1.900 0H1.900', 'M0 -2.600A2.600 2.600 0 1 0 .1 -2.600', 'M-2 2.600L0 -2.600L2 2.600', 'M-1.800 -2.600H1.800M0 -2.600V2.600M-1.800 2.600H1.800', 'M-2 -2.600L2 2.600M2 -2.600L-2 2.600', 'M-1.700 2.600V-2.600C2.500 -2.600 2.500 .5 -1.700 .5'];
-  function sinais(id, de, ate, n, R) { let s = ''; for (let i = 0; i < n; i++) { const a = (de + (ate - de) * i / (n - 1)) * Math.PI / 180, k = Math.floor(G.hash(id * 31 + i * 7 + 5) * SINAIS.length); s += `<path d="${SINAIS[k]}" transform="translate(${r1(50 + Math.cos(a) * R)} ${r1(49.500 + Math.sin(a) * R)}) rotate(${Math.round(a * 180 / Math.PI + 90)})"/>`; } return s; }
+  // (each struck to be read by nobody, whichever way it is turned: a hook with its drop, a fork of three on a bar, a half moon with a stroke…)
+  const SINAIS = {
+    romano: ['M-1.500 2.600V-.6C-1.500 -3.200 1.900 -3.200 1.900 -.8M1.900 2.200V2.300', 'M0 2.700V-.2M-2.300 -2.600V-.2H2.300V-2.600M0 -2.600V-2.500', 'M-2.300 .3C-2.300 -3.200 2.300 -3.200 2.300 .3M0 -.6V2.700M-1.500 2.700H1.500', 'M-2.200 -2.600L2.200 -1.100L-2.200 1L2.200 2.600M-2 -.8V-.7', 'M-2.400 -2.400H.4V0H2.400M-2.400 2.400H.4M2.300 2.400V2.500', 'M0 -2.700L1.900 -.6L0 1.500L-1.900 -.6ZM-2.200 2.700H2.200', 'M-2.400 1.200C-1.200 -2.600 0 2.800 1.200 -.8M2.300 -2.600V2.600'],
+    grego: ['M-2.300 -1.900C-2.300 2.900 2.300 2.900 2.300 -1.900M0 -2.500V-2.400M0 2V3', 'M-2.300 2.500V-1.300L0 .6L2.300 -1.300M2.300 2.300V2.400', 'M-2 -2.600C2.600 -2.600 2.600 1 -.6 .6M-.6 -.4V2.700M-2.200 2.700H.8', 'M-2.300 0H2.300M-1.200 -2.600V-1.700M1.200 -2.600V-1.700M0 1.700V2.700', 'M-2.300 -2.500L.4 0L-2.300 2.500M2 -2.500V2.500M.4 0H2', 'M0 -2.700V2.700M-2.200 -1.300C-1.200 .5 1.200 .5 2.200 -1.300M-2.200 1.500V1.600M2.200 1.500V1.600', 'M-2.300 2.600C-2.300 -1 2.300 -1 2.300 2.600M-1.700 -2.600H1.700'],
+  }; Cu.SINAIS = SINAIS;
+  function sinais(L, id, de, ate, n, R) { let s = ''; for (let i = 0; i < n; i++) { const a = (de + (ate - de) * i / (n - 1)) * Math.PI / 180, k = Math.floor(G.hash(id * 31 + i * 7 + 5) * L.length); s += `<path d="${L[k]}" transform="translate(${r1(50 + Math.cos(a) * R)} ${r1(49.500 + Math.sin(a) * R)}) rotate(${Math.round(a * 180 / Math.PI + 90)})"/>`; } return s; }
 
   // the coin: the flan, the edge, the head
   Cu.moeda = (t, P, c, id) => Mo.arte.flan(c, P.forma, { h: 1.1, z: 5, luz: 0.5 })
-    + `<g fill="${c[1]}" filter="url(#r)">${P.borda ? contas(44, 41.200, 1.150, 50, 49.500) : ''}</g><g fill="none" stroke="${c[1]}" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" filter="url(#r)">${sinais(id, P.borda ? 196 : 200, P.borda ? 118 : 128, P.borda ? 5 : 4, P.borda ? 35.500 : 38)}${sinais(id + 7, -38, 42, P.borda ? 7 : 6, P.borda ? 35.500 : 38)}</g>`
+    + `<g fill="${c[1]}" filter="url(#r)">${P.borda ? contas(44, 41.200, 1.150, 50, 49.500) : ''}</g><g fill="none" stroke="${c[1]}" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" filter="url(#r)">${sinais(P.sinais, id, P.borda ? 196 : 200, P.borda ? 118 : 128, P.borda ? 5 : 4, P.borda ? 35.500 : 38)}${sinais(P.sinais, id + 7, -38, 42, P.borda ? 7 : 6, P.borda ? 35.500 : 38)}</g>`
     + `<g transform="translate(47.500 51) scale(${P.borda ? 0.84 : 0.9}) translate(-44.500 -53)">${Cu.rosto(t, c, { fita: P.fita })}</g>`;
+  // (the flan of the small one: the field darker than the face, the rim a ring)
+  Cu.miudo = (t, P, c) => `<path d="${P.forma}" fill="${c[4]}"/><g transform="translate(50 49) scale(.93) translate(-50 -50)"><path d="${P.forma}" fill="${c[1]}"/><g transform="translate(50 50) scale(.87) translate(-50 -50)"><path d="${P.forma}" fill="${c[2]}"/></g></g>`
+    + `<g transform="translate(48.500 49.500) scale(.9) translate(-45 -52)">${Cu.rosto(t, c, { fita: P.fita, miudo: 1 })}</g>`;
+  for (const k in SINAIS) Cu.COM_ROSTO[k].sinais = SINAIS[k];
   const CORES = { romano: ['#fdfcf8', '#e2dfd5', '#a8a395', '#726c60', '#3f3a31'], grego: ['#ffffff', '#dfe3e6', '#a3abb2', '#6b747d', '#373e47'] };
   Mo.regra(function (f) {
     const P = Cu.COM_ROSTO[f.civ]; const v = P && G.Politics && G.Politics.ruler(f); const t = v && Cu.traco(v); if (!t) return null;
-    const c = CORES[f.civ]; return { chave: `${f.civ}:${v.id}:${Cu.chave(t)}`, rei: v.id, cores: c, desenha: () => Cu.moeda(t, P, c, v.id) };
+    const c = CORES[f.civ]; return { chave: `${f.civ}:${v.id}:${Cu.chave(t)}`, rei: v.id, cores: c, desenha: () => Cu.moeda(t, P, c, v.id), miudo: () => Cu.miudo(t, P, c) };
   });
 })(window.G);

@@ -452,7 +452,7 @@
     }
     if (t.st === 1) {
       v.act = 'lift'; if (v.actT < 0.8) return;
-      const cost = E.coinage && E.coinage(f.id) ? Math.round((E.PRICE.wood || 0.3) * n * 0.6 * 100) / 100 : 0; const from = cost ? E.coinRef(v) : null;
+      const cost = E.coinage && E.coinage(f.id) ? Math.round(G.Dinheiro.atacado(f, 'wood') * n * 100) / 100 : 0; const from = cost ? E.coinRef(v) : null;
       if (from && D.get(from, 'moedas') + EPS < cost) return H.end(v);
       // (bound to the house: a cut errand takes it to the shelf, and the next one mends with it)
       const r = from ? D.swap(['f:' + f.id, 'v:' + v.id, 'wood', n], [from, 'f:' + f.id, 'moedas', cost], { code: 'porta-madeira', by: v.id, to: 'b:' + b.id }) : D.move('f:' + f.id, 'v:' + v.id, 'wood', n, { code: 'porta-madeira', by: v.id, to: 'b:' + b.id });

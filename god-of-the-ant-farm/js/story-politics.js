@@ -422,6 +422,7 @@
   ] });
   K('tt-contou', { h: 'A língua', text: [c => `${c.P} não aguentou guardar: contou o que viu. Agora a cidade inteira cochicha sobre ${c.WHERE}.`, c => `${c.P} contou a uma vizinha, que contou a outra. Já não é segredo.`] });
   K('tt-denuncia', { h: 'O palácio', text: [c => `${c.P} foi até ${c.RULER} e contou tudo o que viu naquela noite. ${c.RULER} mandou investigar.`] });
+  K('tt-visita', { h: 'A visita', text: [c => `Bateram à porta de ${c.P} no meio da noite. Não ameaçaram, não ofereceram nada: disseram só o que sabiam. ${c.P} entendeu, e não falou mais daquela noite.`] });
   K('tt-comprad', { h: 'O saco de moedas', text: [c => `Alguém deixou um saco de moedas na porta de ${c.P}. ${c.P} entendeu, e não falou mais daquela noite.`] });
   K('tt-jurou', { h: 'O juramento', text: [c => `Bateram à porta de ${c.P} numa noite sem lua. ${c.P} não fugiu: ouviu o que tinham a dizer. Agora também tem um manto.`, c => `Em vez de calar ${c.P}, ${c.SOC} ${c.o === 'a' ? 'a' : 'o'} chamou para dentro. ${c.P} aceitou.`] });
   K('tt-morto', { h: 'O silêncio', text: [c => `${c.P} foi encontrad${c.o} mort${c.o}. Viu o que não devia, e quem ${c.o === 'a' ? 'a' : 'o'} matou foi ${c.KILLER}. Ninguém sabe disso — só você.`] });
@@ -446,7 +447,7 @@
       const p = P(s.protag); if (!p || p.dead || !G.Secrets) return;
       const w = G.Secrets.witnessOf(s.data.soc, p.id);
       if (w && w.hunter && !s.data.followed) { s.data.followed = 1; St.beat(s, 'tt-seguid', ttCtx(s)); }
-      if (w && w.done && w.fate === 'comprar' && !s.data.bought) { s.data.bought = 1; St.finish(s, 'abandonada', 'agridoce', St.say(s, 'tt-comprad', ttCtx(s))); return; }
+      if (w && w.done && w.fate === 'comprar' && !s.data.bought) { s.data.bought = 1; St.finish(s, 'abandonada', 'agridoce', St.say(s, w.pago === 0 ? 'tt-visita' : 'tt-comprad', ttCtx(s))); return; }
       if (w && w.done && w.fate === 'fala' && !s.data.told) { s.data.told = 1; St.beat(s, 'tt-contou', ttCtx(s)); }
       if (G.S.day - s.born >= 12 && !(w && w.hunter && !w.done)) St.finish(s, 'cumprida', 'sereno', St.say(s, 'tt-paz', ttCtx(s)));
     },

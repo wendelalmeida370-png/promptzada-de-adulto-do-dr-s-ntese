@@ -121,7 +121,7 @@
       const opts = TRADE.filter(q => q !== k && surplus(b, q) >= 1 && (a.stock[q] || 0) < 4).sort((x, y) => worth(a, y) - worth(a, x));
       const q = opts[0];
       if (q) pay(q, Math.max(1, Math.min(surplus(b, q), Math.round(value / worth(a, q)))));
-      else { const g = ['food', 'wood', 'stone'].sort((x, y) => b.stock[y] - b.stock[x])[0]; pay(g, Math.min(Math.floor(b.stock[g] * 0.3), Math.round(value / (E.PRICE[g] || 0.3)))); }
+      else { const g = ['food', 'wood', 'stone'].sort((x, y) => b.stock[y] - b.stock[x])[0]; pay(g, Math.min(Math.floor(b.stock[g] * 0.3), Math.round(value / G.Dinheiro.preco(b, g)))); }
     }
     r.op = Math.min(100, r.op + 4); r.friend = Math.min(100, (r.friend || 0) + 3); r.trade = (r.trade || 0) + 1;
     a.exports = (a.exports || 0) + value; b.imports = (b.imports || 0) + value;

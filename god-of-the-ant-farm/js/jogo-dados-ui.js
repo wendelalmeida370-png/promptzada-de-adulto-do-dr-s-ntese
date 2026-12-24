@@ -344,7 +344,7 @@
     c.fillStyle = rim; rr(c, geo.mx - 5, geo.my - 5, geo.tw + 10, geo.th + 10, geo.m * 0.09); c.fill();
     const tx = tableTex(s.tema || 'classico', Math.round(geo.tw * dpr), Math.round(geo.th * dpr)); c.drawImage(tx, geo.mx, geo.my, geo.tw, geo.th);
     // (the pot in the middle: the people's coins)
-    const povo = P().body() || G.S.buildings.get(s.b) || s.tema, din = G.Moeda.de(povo), img = G.Moeda.imagem(povo);
+    const povo = P().body() || G.S.buildings.get(s.b) || s.tema, din = G.Moeda.de(povo), img = G.Moeda.imagem(povo, geo.m * 0.075);
     const potN = s.moeda ? Math.round((s.pote || 0) / 0.1) : 0; let flyK = 0;
     if (sc.coinsFly) flyK = clamp((performance.now() - sc.coinsFly.t) / 900, 0, 1);
     if (potN > 0 && !(sc.coinsFly && flyK >= 1)) coins(c, geo.cx, geo.cy - geo.m * 0.02, geo.m * 0.075, potN, din, img);

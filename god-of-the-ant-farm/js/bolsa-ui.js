@@ -34,7 +34,7 @@
   // (a number on its way to another keeps the places of the one it goes to: no digit comes and goes as it rolls)
   BU.fmt = function (alvo) { const c = (String(r2(alvo)).split('.')[1] || '').length; return x => { if (r2(x) === r2(alvo)) return Mo().num(alvo); const [a, b] = Math.max(0, x).toFixed(c).split('.'); return Mo().num(+a) + (b ? ',' + b : ''); }; };
   let vestida = '';
-  BU.veste = function (x) { const s = Mo().src(x); if (s === vestida || typeof document === 'undefined') return; vestida = s; const h = document.documentElement; h.style.setProperty('--moeda', `url("${s}")`); h.classList.add('tem-moeda'); };
+  BU.veste = function (x) { const s = Mo().src(x, 30); /* (they fly and lie at 24 and 30 px: css) */ if (s === vestida || typeof document === 'undefined') return; vestida = s; const h = document.documentElement; h.style.setProperty('--moeda', `url("${s}")`); h.classList.add('tem-moeda'); };
 
   // ============================== the coins in sight ==============================
   const ROLA = 0.7, JUNTA = 0.9; // (seconds: the roll of the number; the changes one after the other that make one «+0,4»)

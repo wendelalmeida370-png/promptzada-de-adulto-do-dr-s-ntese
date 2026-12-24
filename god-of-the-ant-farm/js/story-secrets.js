@@ -658,6 +658,22 @@
     c.snap('O recado');
     return 'ok';
   } });
+  // (the order had no coin to leave — a poor brotherhood, or a people that barters —: the same silence, asked at the door in the night)
+  Sn.define('tt-recado', { imp: 1, kick: 'O Que Viu na Noite', lazy: true, doing: () => 'Saindo de casa pela manhã', *gen(c) {
+    const s = c.story(); const p = c.v('p'); if (!s || !p) return 'sem';
+    if (!c.take('p', { vital: true, force: true })) return 'ocupada';
+    const home = G.S.buildings.get(p.home); const door = home && home.built ? G.Village.frontTile(home) : [p.x, p.y];
+    yield c.walk('p', door, { max: 50 });
+    c.ready();
+    c.cam(['p'], { zoom: 4.6 }); c.tag('p', 'quem viu');
+    c.title('O Que Viu na Noite', 'A Visita');
+    yield 1.2;
+    yield c.say('p', pick([`Bateram três vezes. Quando abri, só falaram o meu nome.`, `Eles sabem onde eu moro. Sabem o nome de todos aqui dentro.`]), { style: 'think' });
+    c.face('p', c.beside('p', 5)); yield 1;
+    yield c.say('p', pick([`Entendi o recado.`, `Eu não vi nada. Nunca vi nada.`]), { style: 'think' });
+    c.snap('O recado');
+    return 'ok';
+  } });
 
   const OLDT = St.DEF.testemunha;
   St.define('testemunha', Object.assign({}, OLDT, {
@@ -682,9 +698,9 @@
         if (sc) return;
       }
       if (w && w.done && w.fate === 'comprar' && !s.data.bought) {
-        s.data.bought = 1;
-        if (free(p) && St.scene(s, 'tt-moedas', {}, { at: [p.x, p.y], onEnd: () => St.finish(s, 'abandonada', 'agridoce', St.say(s, 'tt-comprad', ttCtx(s))) })) return;
-        St.finish(s, 'abandonada', 'agridoce', St.say(s, 'tt-comprad', ttCtx(s))); return;
+        s.data.bought = 1; const sem = w.pago === 0; const fim = () => St.finish(s, 'abandonada', 'agridoce', St.say(s, sem ? 'tt-visita' : 'tt-comprad', ttCtx(s))); // (no coin changed hands: they came and spoke)
+        if (free(p) && St.scene(s, sem ? 'tt-recado' : 'tt-moedas', {}, { at: [p.x, p.y], onEnd: fim })) return;
+        fim(); return;
       }
       return OLDT.tick.call(this, s);
     },

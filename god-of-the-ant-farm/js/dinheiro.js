@@ -26,7 +26,10 @@
 //    G.Dinheiro.casa(f)          → where its money is made: the tax office, or the market, the storehouse, the forge
 //    G.Dinheiro.chama(f)         ACTS: the day's weighing of a people without a tax office, or with nobody in it → who was called, or null
 //    G.Dinheiro.faz(f, b, who)   ACTS: makes the batch (in the world's step) → { ok, n, k, gasto }
-//    G.Dinheiro.preco(x, k)      → what a unit of a good is worth to a people: its price by what that people prizes
+//    G.Dinheiro.espera(f)        → the stuff of the first money it still waits for (it knows the coin and has made none of its own), or null
+//    G.Dinheiro.preco(x, k)      → what a unit of a good is worth to a people: its price by what that people prizes. Every price of the
+//                                world asks here — the stall, the fair, the store's wholesale, what is given in exchange (guard 666)
+//    G.Dinheiro.atacado(x, k)    → the store's price of a unit: what a merchant, a keeper or a cook pays the people for it
 //    G.Dinheiro.apreco(x, k)     → the prizing alone (1: as anyone)
 //
 //  HOW A PROFESSION THAT COMES PLUGS IN
@@ -64,16 +67,20 @@
   Di.quer = (fid, k) => { const f = G.Fac.get(fid); return !!f && Di.do(f).k === k && has(fid, 'moeda'); };
   Di.reserva = (f, k) => { const P = Di.do(f); return P.k === k && has(f.id, 'moeda') ? P.guarda + P.lote * 4 : 0; };
   Di.feito = f => Object.assign({}, (f && f.din && f.din.n) || {});
+  // (it has made no coin of its own stuff yet, whatever it keeps — another people's coins, those of a world saved before —: its first
+  // batch goes before the forge's share and whatever the treasury holds; the mine, the miners and the forge read it too, economy.js)
+  const sem = (f, P) => !(f.din && f.din.n[P.k] > 0);
+  Di.espera = f => { const P = f && f.alive !== false && has(f.id, 'moeda') ? Di.do(f) : null; return P && sem(f, P) ? P.k : null; };
 
   // ============================== what can be made now ==============================
   const livre = (f, k, of) => { const ref = 'f:' + f.id; const n = D.free(ref, k); return of && G.Origem ? Math.min(n, G.Origem.amount(ref, k, of)) : n; };
   const lote = (P, modo, grande) => ({ k: P.k, n: P.lote, por: P.por, moedas: P.lote * P.por, modo, of: P.of || null, grande: grande ? 1 : 0 });
   Di.pode = function (f) {
-    if (!f || f.alive === false || !has(f.id, 'moeda') || (f.stock.moedas || 0) >= G.Fac.pop(f.id) * Di.POR_GENTE) return null;
-    const P = Di.do(f), Q = P.grande;
+    if (!f || f.alive === false || !has(f.id, 'moeda')) return null; const P = Di.do(f), Q = P.grande, estreia = sem(f, P);
+    if (!estreia && (f.stock.moedas || 0) >= G.Fac.pop(f.id) * Di.POR_GENTE) return null;
     if (Q && f.din) { const n = f.din.n; if ((n[Q.k] || 0) * 3 < (n[P.k] || 0) && livre(f, Q.k, Q.of) + EPS >= Q.sobra + Q.lote) return lote(Q, P.modo, 1); }
-    // (the forge's share of the copper only where there is a forge's art to use it)
-    const guarda = P.k === 'cobre' && !has(f.id, 'bronze') ? 0 : P.guarda;
+    // (the forge's share of the copper only where the forge can use it: the art of the bronze, and a tin to go with it)
+    const guarda = estreia || (P.k === 'cobre' && !(has(f.id, 'bronze') && D.free('f:' + f.id, 'estanho') >= 1)) ? 0 : P.guarda;
     return livre(f, P.k, P.of) + EPS >= P.lote + guarda ? lote(P, P.modo, 0) : null;
   };
   // where it is made: the tax office; a people that has none yet weighs and counts at its market or its storehouse, and strikes at its forge or its
@@ -89,9 +96,12 @@
   // The day of the last batch goes with the people (f.dinDia), as the rest: one frightened off on the way to it is not the day's weighing
   // lost — the next call finds another
   Di.QUEM = ['escriba', 'feirante', 'mercador', 'ferreiro'];
+  const atende = v => !v.jail && !v.captive && !(G.S.avatar && G.S.avatar.id === v.id) && !(G.Naval && G.Naval.away(v));
   Di.chama = function (f) {
     const S = G.S; if (f.dinDia === S.day || S.time < 0.3 || S.time > 0.62) return null; const M = Di.pode(f); if (!M) return null; const b = Di.casa(f); if (!b) return null;
-    if (b.type === 'coletoria') for (const v of S.villagers.values()) if (v.job === b.id && v.role === 'cobrador') return null; // (its own collector does it — a town short of hands leaves the office empty, and its silver lay there)
+    // (its own collector does it — if he can: a town short of hands leaves the office empty, and one in jail, at sea or whose body the god
+    // lives was a post filled by nobody: the silver lay there and nobody was told — L-2417)
+    if (b.type === 'coletoria') for (const v of S.villagers.values()) if (v.job === b.id && v.role === 'cobrador' && atende(v)) return null;
     for (const v of S.villagers.values()) if (v.task && v.task.type === 'mint' && G.Fac.idOfV(v) === f.id) return null;
     let who = null, bs = 1e9; for (const v of S.villagers.values()) { if (v.set !== b.set || v.age < 16 || v.sleeping || (v.task && v.task.pri >= 2) || !G.Vg.canSend(v)) continue; const i = Di.QUEM.indexOf(v.role); const s = (i < 0 ? 9 : i) * 200 - v.age; if (s < bs) { bs = s; who = v; } }
     if (!who) return null; G.Vg.setTask(who, { type: 'mint', id: b.id, pri: 1.5, modo: M.modo, mais: 4 }); return who;
@@ -105,8 +115,8 @@
     if (!D.use(ref, M.k, M.n, c).ok) return { ok: false, why: 'Não deu.' };
     D.make(ref, 'moedas', M.moedas, { code, by: who || 0 });
     E.used(f, M.k, M.n); E.made(f, 'moedas', M.moedas);
-    nasce(f, code); f.dinDia = G.S.day; f.din.n[M.k] = (f.din.n[M.k] || 0) + M.moedas;
-    if (!f._minted) { f._minted = G.S.day; const s = b && G.S.settlements.get(b.set); G.Village.log(primeira(f, s ? s.name : ''), 'trade', b ? b.x : undefined, b ? b.y : undefined); }
+    const nova = !M.grande && sem(f, Di.do(f)); nasce(f, code); f.dinDia = G.S.day; f.din.n[M.k] = (f.din.n[M.k] || 0) + M.moedas;
+    if (nova) { const s = b && G.S.settlements.get(b.set); G.Village.log(primeira(f, s ? s.name : ''), 'trade', b ? b.x : undefined, b ? b.y : undefined); }
     return { ok: true, n: M.moedas, k: M.k, gasto: M.n, modo: M.modo, grande: M.grande };
   };
 
@@ -140,17 +150,18 @@
     })[f.civ] || `${f.name} fez o seu primeiro dinheiro${em}.`;
   }
   Di.fazendo = function (f, t) {
-    if (!f) return 'Cuidando do dinheiro do povo'; if (!t || !t.st) return 'Indo à coletoria cuidar do dinheiro do povo';
+    if (!f) return 'Cuidando do dinheiro do povo'; const b = t && G.S.buildings.get(t.id); if (!t || !t.st) return `Indo cuidar do dinheiro do povo${b ? ` (${G.Village.buildName(b)})` : ''}`;
     return ({ romano: 'Cunhando denários', grego: 'Cunhando dracmas', nordico: 'Cortando e pesando a prata', classico: 'Pesando a prata e anotando na tabuinha', egipcio: 'Pesando o cobre na balança', asteca: 'Contando os grãos de cacau' })[f.civ] || 'Pesando a prata';
   };
   Di.falta = function (f) {
     if (!f) return 'Ninguém aqui faz dinheiro.'; const P = Di.do(f); const m = NOME[P.k];
     if (!has(f.id, 'moeda')) return 'O povo não conhece a moeda.';
-    if ((f.stock.moedas || 0) >= G.Fac.pop(f.id) * Di.POR_GENTE) return 'O tesouro já tem o que precisa.';
+    if (!sem(f, P) && (f.stock.moedas || 0) >= G.Fac.pop(f.id) * Di.POR_GENTE) return 'O tesouro já tem o que precisa.';
     const n = livre(f, P.k, P.of); return n >= P.lote ? `O pouco ${m === 'prata' ? 'de prata' : 'de ' + m} do armazém tem outro uso.` : `Não há ${m} no armazém.`;
   };
   Di.frase = function (f) {
     if (!f || !has(f.id, 'moeda')) return 'Sem moeda.'; const P = Di.do(f), m = NOME[P.k];
+    if (!E.coinage(f.id) && f.stock.moedas >= 1) return `Tem no tesouro moedas de outros povos, mas ainda não a sua, por falta de ${m}: entre os seus, troca coisa por coisa.`;
     if (!E.coinage(f.id)) return `Sabe o que é uma moeda, mas ainda não teve ${m}: troca coisa por coisa.`;
     const como = { romano: 'de prata, com o rosto de quem governa', grego: 'de prata, com o rosto de quem governa', nordico: 'prata cortada, paga na balança', classico: 'prata pesada pelo escriba e anotada no barro', egipcio: 'cobre pesado na balança', asteca: 'cacau contado grão a grão' }[f.civ] || 'prata pesada';
     const g = P.grande && f.din.n[P.grande.k] ? ` Para o valor grande, ${P.grande.nome[1]}.` : '';
@@ -176,6 +187,8 @@
   });
   Di.apreco = (x, k) => (Di.APRECO[civOf(x)] || Di.APRECO.classico)[k] || 1;
   Di.preco = (x, k) => (E.PRICE[k] || 0.3) * Di.apreco(x, k);
+  Di.ATACADO = 0.6;
+  Di.atacado = (x, k) => Di.preco(x, k) * Di.ATACADO;
 
   // ============================== the save ==============================
   // (f.din goes with the people, whole. A save from before knew the coin by the art alone: a people of it with coins anywhere keeps its
