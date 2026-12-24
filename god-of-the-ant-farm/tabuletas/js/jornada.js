@@ -26,43 +26,67 @@
   const R = J.RIVAIS = {};
   const poe = (povo, l) => l.forEach((r, i) => { r.povo = povo; r.parada = i; r.campeao = i === 3; if (i === 3) r.premio = K.reliquia(povo).split('.')[1]; r.premio = povo + '.' + r.premio; R[r.k] = r; });
   poe('romano', [
-    { k: 'tita', nome: 'Tita', titulo: 'a Quituteira', taverna: 'O Forno de Tita', premio: 'flora', jeito: { ousado: .5, avaro: .2, blefe: .1, paciente: .4 }, linha: 'Joga como cozinha: põe tudo na panela e ri do que sair.' },
-    { k: 'gaio', nome: 'Gaio', titulo: 'o Cocheiro', taverna: 'A Roda Vermelha', premio: 'auriga', jeito: { ousado: .95, avaro: .05, blefe: .5, paciente: .05 }, linha: 'Só conhece uma velocidade. Os cavalos dele também.' },
-    { k: 'severo', nome: 'Severo', titulo: 'o Cobrador', taverna: 'O Denário Contado', premio: 'saturno', jeito: { ousado: .2, avaro: .95, blefe: .2, paciente: .8 }, linha: 'Guarda cada chama como se fosse moeda. Porque é.' },
-    { k: 'domicia', nome: 'Domícia', titulo: 'a Dama dos Dados', taverna: 'O Salão do Capitólio', jeito: { ousado: .6, avaro: .5, blefe: .75, paciente: .7 }, linha: 'Já sabe o que você vai jogar. O ruim é que às vezes sabe mesmo.' },
+    { k: 'tita', nome: 'Tita', titulo: 'a Quituteira', taverna: 'O Forno de Tita', premio: 'flora', jeito: { ousado: .5, avaro: .2, blefe: .1, paciente: .4 },
+      linha: 'Joga como cozinha: põe tudo na panela e ri do que sair.' },
+    { k: 'gaio', nome: 'Gaio', titulo: 'o Cocheiro', taverna: 'A Roda Vermelha', premio: 'auriga', jeito: { ousado: .95, avaro: .05, blefe: .5, paciente: .05 },
+      linha: 'Só conhece uma velocidade. Os cavalos dele também.' },
+    { k: 'severo', nome: 'Severo', titulo: 'o Cobrador', taverna: 'O Denário Contado', premio: 'saturno', jeito: { ousado: .2, avaro: .95, blefe: .2, paciente: .8 },
+      linha: 'Guarda cada chama como se fosse moeda. Porque é.' },
+    { k: 'domicia', nome: 'Domícia', titulo: 'a Dama dos Dados', taverna: 'O Salão do Capitólio', jeito: { ousado: .6, avaro: .5, blefe: .75, paciente: .7 },
+      linha: 'Já sabe o que você vai jogar. O ruim é que às vezes sabe mesmo.' },
   ]);
   poe('grego', [
-    { k: 'nicon', nome: 'Nícon', titulo: 'o Pescador de Esponjas', taverna: 'A Esponja Seca', premio: 'golfinho', jeito: { ousado: .4, avaro: .4, blefe: .2, paciente: .9 }, linha: 'Prende o fôlego até a rodada boa aparecer.' },
-    { k: 'melita', nome: 'Melita', titulo: 'a Oleira', taverna: 'O Pote Rachado', premio: 'ariadne', jeito: { ousado: .45, avaro: .5, blefe: .3, paciente: .6 }, linha: 'Mãos de barro, olho de águia, nenhum pote inteiro.' },
-    { k: 'licas', nome: 'Licas', titulo: 'o Filósofo Descalço', taverna: 'O Barril Virado', premio: 'prometeu', jeito: { ousado: .55, avaro: .3, blefe: .85, paciente: .5 }, linha: 'Diz que ganhar não importa. Diz isso quando perde.' },
-    { k: 'timandra', nome: 'Timandra', titulo: 'a Poetisa', taverna: 'A Casa das Nove Lamparinas', jeito: { ousado: .7, avaro: .4, blefe: .6, paciente: .75 }, linha: 'Faz versos dos adversários. Alguns rimam com «derrota».' },
+    { k: 'nicon', nome: 'Nícon', titulo: 'o Pescador de Esponjas', taverna: 'A Esponja Seca', premio: 'golfinho', jeito: { ousado: .4, avaro: .4, blefe: .2, paciente: .9 },
+      linha: 'Prende o fôlego até a rodada boa aparecer.' },
+    { k: 'melita', nome: 'Melita', titulo: 'a Oleira', taverna: 'O Pote Rachado', premio: 'ariadne', jeito: { ousado: .45, avaro: .5, blefe: .3, paciente: .6 },
+      linha: 'Mãos de barro, olho de águia, nenhum pote inteiro.' },
+    { k: 'licas', nome: 'Licas', titulo: 'o Filósofo Descalço', taverna: 'O Barril Virado', premio: 'prometeu', jeito: { ousado: .55, avaro: .3, blefe: .85, paciente: .5 },
+      linha: 'Diz que ganhar não importa. Diz isso quando perde.' },
+    { k: 'timandra', nome: 'Timandra', titulo: 'a Poetisa', taverna: 'A Casa das Nove Lamparinas', jeito: { ousado: .7, avaro: .4, blefe: .6, paciente: .75 },
+      linha: 'Faz versos dos adversários. Alguns rimam com «derrota».' },
   ]);
   poe('egipcio', [
     { k: 'ipi', nome: 'Ipi', titulo: 'o Cervejeiro', taverna: 'O Pote Sem Fundo', premio: 'bes', jeito: { ousado: .65, avaro: .1, blefe: .4, paciente: .3 }, linha: 'A cerveja é dele. A sorte, ele jura que também.' },
-    { k: 'nefret', nome: 'Nefret', titulo: 'a Perfumista', taverna: 'Lótus e Mirra', premio: 'hathor', jeito: { ousado: .35, avaro: .5, blefe: .7, paciente: .7 }, linha: 'Sente o cheiro de um blefe do outro lado da sala.' },
-    { k: 'hori', nome: 'Hori', titulo: 'o Escriba Distraído', taverna: 'O Papiro Manchado', premio: 'imhotep', jeito: { ousado: .5, avaro: .35, blefe: .15, paciente: .35 }, linha: 'Anota tudo. Depois perde onde anotou.' },
-    { k: 'merit', nome: 'Merit', titulo: 'a Guarda dos Selos', taverna: 'A Porta dos Sete Selos', jeito: { ousado: .4, avaro: .8, blefe: .4, paciente: .95 }, linha: 'Nunca abriu um selo sem ordem. Nunca perdeu a paciência.' },
+    { k: 'nefret', nome: 'Nefret', titulo: 'a Perfumista', taverna: 'Lótus e Mirra', premio: 'hathor', jeito: { ousado: .35, avaro: .5, blefe: .7, paciente: .7 },
+      linha: 'Sente o cheiro de um blefe do outro lado da sala.' },
+    { k: 'hori', nome: 'Hori', titulo: 'o Escriba Distraído', taverna: 'O Papiro Manchado', premio: 'imhotep', jeito: { ousado: .5, avaro: .35, blefe: .15, paciente: .35 },
+      linha: 'Anota tudo. Depois perde onde anotou.' },
+    { k: 'merit', nome: 'Merit', titulo: 'a Guarda dos Selos', taverna: 'A Porta dos Sete Selos', jeito: { ousado: .4, avaro: .8, blefe: .4, paciente: .95 },
+      linha: 'Nunca abriu um selo sem ordem. Nunca perdeu a paciência.' },
   ]);
   poe('nordico', [
     { k: 'orm', nome: 'Orm', titulo: 'o Barqueiro', taverna: 'O Remo Quebrado', premio: 'drakkar', jeito: { ousado: .5, avaro: .6, blefe: .15, paciente: .7 }, linha: 'Fala uma palavra por légua. Já é muito.' },
-    { k: 'gudrun', nome: 'Gudrun', titulo: 'a Ferreira', taverna: 'A Bigorna Quente', premio: 'sigurd', jeito: { ousado: .85, avaro: .2, blefe: .1, paciente: .3 }, linha: 'Resolve tudo no martelo, e quase tudo se resolve.' },
-    { k: 'ulf', nome: 'Ulf', titulo: 'Sem-Sono', taverna: 'A Vela Que Não Apaga', premio: 'nidhogg', jeito: { ousado: .75, avaro: .3, blefe: .8, paciente: .15 }, linha: 'Não dorme desde o outono. Joga para passar o inverno.' },
-    { k: 'ragna', nome: 'Ragna', titulo: 'a Contadora de Histórias', taverna: 'O Salão da Lareira Comprida', jeito: { ousado: .55, avaro: .55, blefe: .6, paciente: .9 }, linha: 'Conhece o fim de todas as histórias. Até o desta.' },
+    { k: 'gudrun', nome: 'Gudrun', titulo: 'a Ferreira', taverna: 'A Bigorna Quente', premio: 'sigurd', jeito: { ousado: .85, avaro: .2, blefe: .1, paciente: .3 },
+      linha: 'Resolve tudo no martelo, e quase tudo se resolve.' },
+    { k: 'ulf', nome: 'Ulf', titulo: 'Sem-Sono', taverna: 'A Vela Que Não Apaga', premio: 'nidhogg', jeito: { ousado: .75, avaro: .3, blefe: .8, paciente: .15 },
+      linha: 'Não dorme desde o outono. Joga para passar o inverno.' },
+    { k: 'ragna', nome: 'Ragna', titulo: 'a Contadora de Histórias', taverna: 'O Salão da Lareira Comprida', jeito: { ousado: .55, avaro: .55, blefe: .6, paciente: .9 },
+      linha: 'Conhece o fim de todas as histórias. Até o desta.' },
   ]);
   poe('asteca', [
-    { k: 'tochtli', nome: 'Tochtli', titulo: 'o Mercador de Cacau', taverna: 'A Espuma do Cacau', premio: 'quetzal', jeito: { ousado: .45, avaro: .75, blefe: .65, paciente: .5 }, linha: 'Paga em cacau, cobra em cacau, bebe o troco.' },
-    { k: 'xoco', nome: 'Xoco', titulo: 'a Tecelã de Plumas', taverna: 'O Tear das Mil Plumas', premio: 'ehecatl', jeito: { ousado: .3, avaro: .5, blefe: .35, paciente: .85 }, linha: 'Uma pluma de cada vez. E quando se vê, é um manto.' },
-    { k: 'itzli', nome: 'Itzli', titulo: 'o Jogador de Bola', taverna: 'O Arco de Pedra', premio: 'jogador', jeito: { ousado: .95, avaro: .1, blefe: .3, paciente: .1 }, linha: 'Joga com o quadril, com o ombro e sem pensar.' },
-    { k: 'citlali', nome: 'Citlali', titulo: 'a Leitora de Estrelas', taverna: 'O Terraço da Via Láctea', jeito: { ousado: .65, avaro: .45, blefe: .55, paciente: .8 }, linha: 'Leu o seu jogo no céu ontem à noite. Achou bonito.' },
+    { k: 'tochtli', nome: 'Tochtli', titulo: 'o Mercador de Cacau', taverna: 'A Espuma do Cacau', premio: 'quetzal', jeito: { ousado: .45, avaro: .75, blefe: .65, paciente: .5 },
+      linha: 'Paga em cacau, cobra em cacau, bebe o troco.' },
+    { k: 'xoco', nome: 'Xoco', titulo: 'a Tecelã de Plumas', taverna: 'O Tear das Mil Plumas', premio: 'ehecatl', jeito: { ousado: .3, avaro: .5, blefe: .35, paciente: .85 },
+      linha: 'Uma pluma de cada vez. E quando se vê, é um manto.' },
+    { k: 'itzli', nome: 'Itzli', titulo: 'o Jogador de Bola', taverna: 'O Arco de Pedra', premio: 'jogador', jeito: { ousado: .95, avaro: .1, blefe: .3, paciente: .1 },
+      linha: 'Joga com o quadril, com o ombro e sem pensar.' },
+    { k: 'citlali', nome: 'Citlali', titulo: 'a Leitora de Estrelas', taverna: 'O Terraço da Via Láctea', jeito: { ousado: .65, avaro: .45, blefe: .55, paciente: .8 },
+      linha: 'Leu o seu jogo no céu ontem à noite. Achou bonito.' },
   ]);
   poe('classico', [
-    { k: 'zizi', nome: 'Zizi', titulo: 'a Pisadora de Barro', taverna: 'O Tijolo Fresco', premio: 'zigurate', jeito: { ousado: .7, avaro: .15, blefe: .2, paciente: .4 }, linha: 'Pisou o barro de metade da cidade. Deixa pegada em tudo.' },
-    { k: 'puzur', nome: 'Puzur', titulo: 'o Medidor de Cevada', taverna: 'A Medida Justa', premio: 'nisaba', jeito: { ousado: .15, avaro: .95, blefe: .1, paciente: .85 }, linha: 'Mede a cevada, a cerveja e as palavras. Nessa ordem.' },
-    { k: 'adad', nome: 'Adad', titulo: 'o Pastor do Telhado', taverna: 'As Cabras de Cima', premio: 'dumuzi', jeito: { ousado: .6, avaro: .3, blefe: .7, paciente: .45 }, linha: 'Cria cabras no telhado. Elas dão palpite.' },
-    { k: 'kubau', nome: 'Kubau', titulo: 'a Taverneira que Virou Rainha', taverna: 'O Trono e o Barril', jeito: { ousado: .7, avaro: .6, blefe: .7, paciente: .85 }, linha: 'Começou servindo cerveja. Terminou servindo ordens.' },
+    { k: 'zizi', nome: 'Zizi', titulo: 'a Pisadora de Barro', taverna: 'O Tijolo Fresco', premio: 'zigurate', jeito: { ousado: .7, avaro: .15, blefe: .2, paciente: .4 },
+      linha: 'Pisou o barro de metade da cidade. Deixa pegada em tudo.' },
+    { k: 'puzur', nome: 'Puzur', titulo: 'o Medidor de Cevada', taverna: 'A Medida Justa', premio: 'nisaba', jeito: { ousado: .15, avaro: .95, blefe: .1, paciente: .85 },
+      linha: 'Mede a cevada, a cerveja e as palavras. Nessa ordem.' },
+    { k: 'adad', nome: 'Adad', titulo: 'o Pastor do Telhado', taverna: 'As Cabras de Cima', premio: 'dumuzi', jeito: { ousado: .6, avaro: .3, blefe: .7, paciente: .45 },
+      linha: 'Cria cabras no telhado. Elas dão palpite.' },
+    { k: 'kubau', nome: 'Kubau', titulo: 'a Taverneira que Virou Rainha', taverna: 'O Trono e o Barril', jeito: { ousado: .7, avaro: .6, blefe: .7, paciente: .85 },
+      linha: 'Começou servindo cerveja. Terminou servindo ordens.' },
   ]);
-  R.deus = { k: 'deus', nome: 'Quem Olha pelo Vidro', titulo: '', povo: 'formigas', parada: 0, campeao: true, taverna: 'O Outro Lado', premio: 'formigas.mao', jeito: { ousado: .8, avaro: .5, blefe: .5, paciente: .9 }, linha: 'Estava olhando desde a primeira partida.' };
-  R.velho = { k: 'velho', nome: 'O Velho Taverneiro', titulo: '', povo: 'romano', parada: -1, mestre: true, taverna: 'A Primeira Mesa', premio: '', jeito: { ousado: .3, avaro: .4, blefe: .1, paciente: .8 }, linha: 'Ensinou meio mundo a jogar. A outra metade finge que sabe.' };
+  R.deus = { k: 'deus', nome: 'Quem Olha pelo Vidro', titulo: '', povo: 'formigas', parada: 0, campeao: true, taverna: 'O Outro Lado', premio: 'formigas.mao', jeito: { ousado: .8, avaro: .5,
+    blefe: .5, paciente: .9 }, linha: 'Estava olhando desde a primeira partida.' };
+  R.velho = { k: 'velho', nome: 'O Velho Taverneiro', titulo: '', povo: 'romano', parada: -1, mestre: true, taverna: 'A Primeira Mesa', premio: '', jeito: { ousado: .3, avaro: .4, blefe: .1,
+    paciente: .8 }, linha: 'Ensinou meio mundo a jogar. A outra metade finge que sabe.' };
   J.rivais = povo => Object.values(R).filter(r => r.povo === povo && !r.mestre && r.k !== 'deus').sort((a, b) => a.parada - b.parada);
   J.campeao = povo => J.rivais(povo)[3];
 
@@ -96,7 +120,8 @@
   // a força cresce com a ordem em que se entra nas terras, não com o nome delas
   const FORCA = [[1, 1, 1, 2], [1, 1, 2, 2], [1, 2, 2, 3], [2, 2, 2, 3], [2, 2, 3, 3], [2, 3, 3, 3]];
   J.grau = (g, povo) => { const i = g.jornada.ordem.indexOf(povo); return Math.min(5, i < 0 ? g.jornada.ordem.length : i); };
-  J.forca = (g, k) => { const r = R[k]; if (k === 'deus' || g.jornada.volta > 2) return 3; if (k === 'velho') return 1; const f = FORCA[J.grau(g, r.povo)][r.parada]; return Math.min(3, f + (g.jornada.volta > 1 ? 1 : 0)); };
+  J.forca = (g, k) => { const r = R[k]; if (k === 'deus' || g.jornada.volta > 2) return 3; if (k === 'velho') return 1; const f = FORCA[J.grau(g, r.povo)][r.parada];
+    return Math.min(3, f + (g.jornada.volta > 1 ? 1 : 0)); };
   // o molde de cada um: os primeiros têm menos raras; o campeão tem o molde cheio e a relíquia
   const MOLDES = [{ unica: 0, lendaria: 1, rara: 2, incomum: 6 }, { unica: 0, lendaria: 2, rara: 3, incomum: 6 }, { unica: 0, lendaria: 3, rara: 4, incomum: 6 }, {}];
   J.baralhoDe = (k, o) => {
@@ -114,7 +139,8 @@
   // ------------------------------ a mesa ------------------------------
   J.regraDaCasa = k => { const c = T.Regra && T.Regra.CASAS && T.Regra.CASAS[k]; return c ? { k, nome: c.nome, texto: c.texto } : k ? { k, nome: CASAS[k][0], texto: CASAS[k][1] } : null; };
   const CASAS = { saturnalia: ['Saturnália', 'as comuns têm +1.'], agon: ['Agón', 'quem perde a rodada compra uma.'], pesagem: ['A Vigília', 'no fim, quem guardou mais chamas ganha 1 de glória.'],
-    inverno: ['O Longo Inverno', 'rodada par não dá chama.'], quintosol: ['O Sol Tem Sede', 'acender custa uma a menos, mas a acesa que perde custa 1 de glória.'], primeira: ['A Primeira Cidade', 'as sete oferendas ficam à vista.'] };
+    inverno: ['O Longo Inverno', 'rodada par não dá chama.'], quintosol: ['O Sol Tem Sede', 'acender custa uma a menos, mas a acesa que perde custa 1 de glória.'], primeira: ['A Primeira Cidade',
+      'as sete oferendas ficam à vista.'] };
   const casaDe = (g, r) => (r.parada === 2 || (g.jornada.volta > 1 && r.parada === 3) ? J.TERRAS[r.povo].casa : null);
   // tudo o que a tela de antes e a mesa precisam. alvo: { rival, tipo: 'jornada' | 'jogos' | 'vidro' | 'livre', baralho (id), forca, casa, povo }
   J.partida = (g, alvo) => {
@@ -164,7 +190,8 @@
     const pov = p.voce && p.voce.povo; if (pov) { const c = g.contas.povo[pov] = g.contas.povo[pov] || [0, 0]; c[0]++; if (venceu) c[1]++; }
     j[venceu ? 'venceu' : 'perdeu'][p.rival] = (j[venceu ? 'venceu' : 'perdeu'][p.rival] || 0) + 1;
     J.anota(g, res.conta); const po = n => { K.po(g, n); premios.push({ t: 'po', n }); }, arca = (tipo, povo, de) => premios.push({ t: 'arca', arca: K.poeArca(g, tipo, povo, de) });
-    const dour = (id, povo) => { id = id || J.proximaDourada(g, povo, T.mistura(g.contas.partidas, T.semente(g.semente))); if (id) premios.push(Object.assign({ t: 'dourada' }, K.ganha(g, id, { ouro: 1 }))); else po(200); };
+    const dour = (id, povo) => { id = id || J.proximaDourada(g, povo, T.mistura(g.contas.partidas, T.semente(g.semente))); if (id) premios.push(Object.assign({ t: 'dourada' }, K.ganha(g, id, {
+      ouro: 1 }))); else po(200); };
     const tab = id => premios.push(Object.assign({ t: r.campeao ? 'reliquia' : 'tabuleta' }, K.ganha(g, id)));
     // --- a primeira vitória em cada mesa ---
     if (p.tipo === 'jornada' && venceu && J.estado(g, p.rival) === 'vez') {
@@ -174,11 +201,13 @@
         if (r.campeao) { if (temCaixa(g, r.povo)) dour(unica(r.povo)); else { g.caixas.push(r.povo); premios.push(Object.assign({ t: 'caixa' }, K.ganhaCaixa(g, r.povo))); } }
       }
       arca(arcaDe(r), r.povo, p.rival);
-      if (r.campeao) { if (v === 1 && r.povo === 'romano') premios.push({ t: 'abre', o: 'mundo', txt: 'O mar está aberto: escolha para onde ir.' }); if (J.jogosAbertos(g)) premios.push({ t: 'abre', o: 'jogos', txt: 'Os seis campeões o chamam: começam os Jogos dos Povos.' }); }
+      if (r.campeao) { if (v === 1 && r.povo === 'romano') premios.push({ t: 'abre', o: 'mundo', txt: 'O mar está aberto: escolha para onde ir.' }); if (J.jogosAbertos(g)) premios.push({ t: 'abre',
+        o: 'jogos', txt: 'Os seis campeões o chamam: começam os Jogos dos Povos.' }); }
     } else if (p.tipo === 'jogos' && !j.jogos[r.povo]) {
       // --- os Jogos: melhor de três; a série espera por você entre uma partida e outra ---
       const s = j.serie && j.serie.povo === r.povo ? j.serie : (j.serie = { povo: r.povo, v: 0, d: 0 }); s[venceu ? 'v' : 'd']++;
-      if (s.v === 2) { j.jogos[r.povo] = 1; j.serie = null; premios.push({ t: 'louro', povo: r.povo }); dour(K.dourada(g, K.reliquia(r.povo)) ? null : K.reliquia(r.povo), r.povo); arca('ouro', r.povo, 'jogos'); if (J.vidroAberto(g)) premios.push({ t: 'abre', o: 'vidro', txt: 'O céu da taverna rachou. Há alguém olhando.' }); }
+      if (s.v === 2) { j.jogos[r.povo] = 1; j.serie = null; premios.push({ t: 'louro', povo: r.povo }); dour(K.dourada(g, K.reliquia(r.povo)) ? null : K.reliquia(r.povo), r.povo);
+        arca('ouro', r.povo, 'jogos'); if (J.vidroAberto(g)) premios.push({ t: 'abre', o: 'vidro', txt: 'O céu da taverna rachou. Há alguém olhando.' }); }
       else if (s.d === 2) { j.serie = null; premios.push({ t: 'serie', povo: r.povo, v: s.v, d: s.d, acabou: 1 }); po(25); } else { premios.push({ t: 'serie', povo: r.povo, v: s.v, d: s.d }); po(venceu ? 30 : 12); }
     } else if (p.tipo === 'vidro' && venceu) {
       const f = K.dePovo('formigas').filter(id => !K.tem(g, id)), ord = ['formigas.mao', 'formigas.operarias', 'formigas.tunel', 'formigas.soldado', 'formigas.rainha'].filter(id => f.includes(id));
@@ -209,6 +238,7 @@
     if (c.exp === 3) return 'Está do outro lado do vidro.';
     if (r) return r.campeao ? 'É a relíquia de ' + r.nome + ', ' + r.titulo + '. Só há uma no mundo.' : r.nome + ', ' + r.titulo + ', põe esta na mesa. E às vezes sai de uma arca.';
     if (c.exp === 0) return 'Vem na caixa ' + T.POVOS[c.povo].de + ', que ' + J.campeao(c.povo).nome + ' guarda. E às vezes sai de uma arca.';
-    return 'Sai das arcas; com mais sorte, das que vêm ' + { romano: 'das Sete Colinas', grego: 'das Ilhas do Vinho Escuro', egipcio: 'do Vale da Cheia', nordico: 'dos Fiordes', asteca: 'do Lago dos Cinco Sóis', classico: 'da Terra Entre os Rios' }[c.povo] + '.';
+    return 'Sai das arcas; com mais sorte, das que vêm ' + { romano: 'das Sete Colinas', grego: 'das Ilhas do Vinho Escuro', egipcio: 'do Vale da Cheia', nordico: 'dos Fiordes',
+      asteca: 'do Lago dos Cinco Sóis', classico: 'da Terra Entre os Rios' }[c.povo] + '.';
   };
 })(typeof window !== 'undefined' ? (window.T = window.T || {}) : (globalThis.T = globalThis.T || {}));

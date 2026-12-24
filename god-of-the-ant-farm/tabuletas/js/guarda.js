@@ -17,8 +17,10 @@
 
   Object.defineProperty(G, 'ajustes', { get: () => G.g && G.g.ajustes });      // a mesa e o som leem os ajustes daqui
   G.AJUSTES = { musica: .7, efeitos: .9, rapido: false, calmo: false, qualidade: 'auto' };
-  G.novo = o => Object.assign({ v: V, vida: 0, criado: agora(), hora: 0, semente: 't' + sorte().toString(36), aparelho: sorte().toString(36).slice(0, 4), col: {}, po: 0, colar: 0, arcas: [], abertas: [], novas: {}, caixas: [], baralhos: [], apagados: {}, ativo: null,
-    jornada: T.Jornada.nova(), destinos: {}, conjuntos: {}, jogadas: {}, venceram: {}, contas: { partidas: 0, vitorias: 0, derrotas: 0, seguidas: 0, melhor: 0, arcas: 0, baralhos: 0, colares: 0, poG: 0, poS: 0, povo: {} },
+  G.novo = o => Object.assign({ v: V, vida: 0, criado: agora(), hora: 0, semente: 't' + sorte().toString(36), aparelho: sorte().toString(36).slice(0, 4), col: {}, po: 0, colar: 0, arcas: [],
+    abertas: [], novas: {}, caixas: [], baralhos: [], apagados: {}, ativo: null,
+    jornada: T.Jornada.nova(), destinos: {}, conjuntos: {}, jogadas: {}, venceram: {}, contas: { partidas: 0, vitorias: 0, derrotas: 0, seguidas: 0, melhor: 0, arcas: 0, baralhos: 0, colares: 0,
+      poG: 0, poS: 0, povo: {} },
     ajustes: Object.assign({}, G.AJUSTES), visto: {}, onde: null }, o || {});
 
   // ------------------------------ conferir: um guardado estranho é consertado; um estragado, recusado ------------------------------
@@ -29,18 +31,23 @@
     if (!o || typeof o !== 'object' || Array.isArray(o) || typeof o.col !== 'object' || !o.col || Array.isArray(o.col) || typeof o.jornada !== 'object' || !o.jornada) return null;
     o = JSON.parse(JSON.stringify(o)); let v = inteiro(o.v); while (v < V) { o = DE[v](o); v = inteiro(o.v) || v + 1; }
     const n = G.novo(), g = Object.assign({}, n, o), C = T.CARTAS, P = T.Colecao.SEIS;
-    g.v = Math.max(V, v); g.vida = inteiro(o.vida); g.hora = inteiro(o.hora, 1e14); g.criado = inteiro(o.criado, 1e14) || n.criado; g.semente = String(o.semente || n.semente).slice(0, 24); g.aparelho = String(o.aparelho || n.aparelho).slice(0, 8);
+    g.v = Math.max(V, v); g.vida = inteiro(o.vida); g.hora = inteiro(o.hora, 1e14); g.criado = inteiro(o.criado, 1e14) || n.criado; g.semente = String(o.semente || n.semente).slice(0, 24);
+      g.aparelho = String(o.aparelho || n.aparelho).slice(0, 8);
     g.col = {}; for (const id in o.col) if (C[id]) { const c = lista(o.col[id]), q = inteiro(c[0], 1e6); if (q) g.col[id] = [q, c[1] ? 1 : 0]; }
     g.contas = Object.assign({}, n.contas); for (const k in obj(o.contas)) if (k !== 'povo') g.contas[k] = inteiro(o.contas[k]); g.contas.povo = {};
     for (const p of P) { const c = lista(obj(obj(o.contas).povo)[p]); if (c.length) g.contas.povo[p] = [inteiro(c[0]), inteiro(c[1])]; }
     if (g.contas.poG < g.contas.poS + inteiro(o.po)) g.contas.poG = g.contas.poS + inteiro(o.po); g.po = g.contas.poG - g.contas.poS; g.colar = inteiro(o.colar, 1000);
     const so = (x, f) => { const r = {}; for (const k in obj(x)) if (f(k)) r[k] = inteiro(x[k]) || 1; return r; }, carta = k => !!C[k], chave = k => /^[a-z]{2,24}$/.test(k);
-    g.novas = so(o.novas, carta); g.jogadas = so(o.jogadas, carta); g.venceram = so(o.venceram, carta); g.destinos = so(o.destinos, chave); g.conjuntos = so(o.conjuntos, chave); g.apagados = so(o.apagados, () => true); g.visto = so(o.visto, () => true);
+    g.novas = so(o.novas, carta); g.jogadas = so(o.jogadas, carta); g.venceram = so(o.venceram, carta); g.destinos = so(o.destinos, chave); g.conjuntos = so(o.conjuntos, chave);
+      g.apagados = so(o.apagados, () => true); g.visto = so(o.visto, () => true);
     g.abertas = lista(o.abertas).map(String).slice(-80); g.caixas = P.filter(p => lista(o.caixas).includes(p));
-    g.arcas = lista(o.arcas).filter(a => a && a.n && T.Colecao.ARCAS[a.tipo] && !g.abertas.includes(String(a.n))).map(a => ({ n: String(a.n), tipo: a.tipo, povo: T.POVOS[a.povo] ? a.povo : null, s: (a.s | 0) || 1, de: String(a.de || '').slice(0, 20) }));
-    g.baralhos = lista(o.baralhos).filter(b => b && b.id && Array.isArray(b.cartas)).slice(0, T.Colecao.MAX_BARALHOS).map(b => { const l = [...new Set(b.cartas)].filter(id => g.col[id]); return { id: String(b.id).slice(0, 24), nome: String(b.nome || 'Meu baralho').slice(0, 24), povo: T.Colecao.povoDe(l) || 'romano', cartas: l.slice(0, 20), hora: inteiro(b.hora, 1e14) }; });
+    g.arcas = lista(o.arcas).filter(a => a && a.n && T.Colecao.ARCAS[a.tipo] && !g.abertas.includes(String(a.n))).map(a => ({ n: String(a.n), tipo: a.tipo, povo: T.POVOS[a.povo] ? a.povo : null,
+      s: (a.s | 0) || 1, de: String(a.de || '').slice(0, 20) }));
+    g.baralhos = lista(o.baralhos).filter(b => b && b.id && Array.isArray(b.cartas)).slice(0, T.Colecao.MAX_BARALHOS).map(b => { const l = [...new Set(b.cartas)].filter(id => g.col[id]);
+      return { id: String(b.id).slice(0, 24), nome: String(b.nome || 'Meu baralho').slice(0, 24), povo: T.Colecao.povoDe(l) || 'romano', cartas: l.slice(0, 20), hora: inteiro(b.hora, 1e14) }; });
     g.ativo = g.baralhos.some(b => b.id === o.ativo) ? o.ativo : g.baralhos[0] ? g.baralhos[0].id : null;
-    const j = o.jornada, J = T.Jornada, k = g.jornada = Object.assign(J.nova(), j); k.licao = j.licao ? 1 : 0; k.povo = P.includes(j.povo) ? j.povo : null; k.volta = inteiro(j.volta, 1000) || 1; k.vidro = j.vidro ? 1 : 0; k.terras = {}; k.jogos = {};
+    const j = o.jornada, J = T.Jornada, k = g.jornada = Object.assign(J.nova(), j); k.licao = j.licao ? 1 : 0; k.povo = P.includes(j.povo) ? j.povo : null; k.volta = inteiro(j.volta, 1000) || 1;
+      k.vidro = j.vidro ? 1 : 0; k.terras = {}; k.jogos = {};
     for (const p of P) { const t = Math.min(4, inteiro(obj(j.terras)[p])); if (t) k.terras[p] = t; if (obj(j.jogos)[p]) k.jogos[p] = 1; }
     k.ordem = [...new Set(lista(j.ordem))].filter(p => P.includes(p)); for (const p of P) if (k.terras[p] && !k.ordem.includes(p)) k.ordem.push(p);
     const s = j.serie; k.serie = s && P.includes(s.povo) && !k.jogos[s.povo] ? { povo: s.povo, v: Math.min(1, inteiro(s.v)), d: Math.min(1, inteiro(s.d)) } : null;
@@ -57,16 +64,20 @@
     g.criado = Math.min(a.criado, b.criado); g.semente = a.criado <= b.criado ? a.semente : b.semente; g.aparelho = a.aparelho; g.hora = n.hora;
     g.col = Object.assign({}, a.col); for (const id in b.col) { const x = g.col[id] || [0, 0], y = b.col[id]; g.col[id] = [Math.max(x[0], y[0]), Math.max(x[1], y[1])]; }
     const pv = {}; for (const p of P) { const x = a.contas.povo[p], y = b.contas.povo[p]; if (x || y) pv[p] = [Math.max(x ? x[0] : 0, y ? y[0] : 0), Math.max(x ? x[1] : 0, y ? y[1] : 0)]; }
-    const sq = n.contas.seguidas; g.contas = maior(Object.assign({}, a.contas, { povo: 0 }), Object.assign({}, b.contas, { povo: 0 })); g.contas.povo = pv; g.contas.seguidas = sq; g.po = Math.max(0, g.contas.poG - g.contas.poS);
+    const sq = n.contas.seguidas; g.contas = maior(Object.assign({}, a.contas, { povo: 0 }), Object.assign({}, b.contas, { povo: 0 })); g.contas.povo = pv; g.contas.seguidas = sq;
+      g.po = Math.max(0, g.contas.poG - g.contas.poS);
     for (const k of ['destinos', 'conjuntos', 'jogadas', 'venceram', 'visto', 'apagados']) g[k] = maior(a[k], b[k]);
     g.novas = {}; for (const id in g.col) if (n.novas[id] || (o.novas[id] && !n.col[id])) g.novas[id] = 1;
     g.abertas = [...new Set(o.abertas.concat(n.abertas))].slice(-80); const ar = {}; for (const x of o.arcas.concat(n.arcas)) if (!g.abertas.includes(x.n)) ar[x.n] = x; g.arcas = Object.values(ar);
     g.caixas = P.filter(p => a.caixas.includes(p) || b.caixas.includes(p));
-    const bar = {}; for (const x of o.baralhos.concat(n.baralhos)) if (!bar[x.id] || x.hora >= bar[x.id].hora) bar[x.id] = x; g.baralhos = Object.values(bar).filter(x => !(g.apagados[x.id] >= x.hora && g.apagados[x.id])).slice(0, T.Colecao.MAX_BARALHOS);
+    const bar = {}; for (const x of o.baralhos.concat(n.baralhos)) if (!bar[x.id] || x.hora >= bar[x.id].hora) bar[x.id] = x;
+      g.baralhos = Object.values(bar).filter(x => !(g.apagados[x.id] >= x.hora && g.apagados[x.id])).slice(0, T.Colecao.MAX_BARALHOS);
     if (!g.baralhos.length) g.baralhos = n.baralhos.slice(); g.ativo = g.baralhos.some(x => x.id === n.ativo) ? n.ativo : g.baralhos[0] ? g.baralhos[0].id : null;
-    const x = a.jornada, y = b.jornada, j = g.jornada = J.nova(), m = n.jornada; j.licao = x.licao || y.licao; j.povo = (a.criado <= b.criado ? x.povo || y.povo : y.povo || x.povo); j.venceu = maior(x.venceu, y.venceu); j.perdeu = maior(x.perdeu, y.perdeu); j.volta = Math.max(x.volta, y.volta);
+    const x = a.jornada, y = b.jornada, j = g.jornada = J.nova(), m = n.jornada; j.licao = x.licao || y.licao; j.povo = (a.criado <= b.criado ? x.povo || y.povo : y.povo || x.povo);
+      j.venceu = maior(x.venceu, y.venceu); j.perdeu = maior(x.perdeu, y.perdeu); j.volta = Math.max(x.volta, y.volta);
     const vale = [x, y].filter(q => q.volta === j.volta);   // só quem está na roda mais adiante conta para as terras dela
-    for (const q of [m].concat(vale)) if (q.volta === j.volta) { for (const p of q.ordem) if (!j.ordem.includes(p)) j.ordem.push(p); for (const p of P) { j.terras[p] = Math.max(j.terras[p] || 0, q.terras[p] || 0); if (!j.terras[p]) delete j.terras[p]; if (q.jogos[p]) j.jogos[p] = 1; } j.vidro = j.vidro || q.vidro; }
+    for (const q of [m].concat(vale)) if (q.volta === j.volta) { for (const p of q.ordem) if (!j.ordem.includes(p)) j.ordem.push(p); for (const p of P) { j.terras[p] = Math.max(j.terras[p] || 0,
+      q.terras[p] || 0); if (!j.terras[p]) delete j.terras[p]; if (q.jogos[p]) j.jogos[p] = 1; } j.vidro = j.vidro || q.vidro; }
     j.serie = m.volta === j.volta && m.serie && !j.jogos[m.serie.povo] ? Object.assign({}, m.serie) : null;
     g.ajustes = Object.assign({}, n.ajustes, { qualidade: a.ajustes.qualidade }); g.onde = a.onde; return G.confere(g);
   };
@@ -90,8 +101,10 @@
   // ------------------------------ o banco da página ------------------------------
   let doc = null, voo = false, relogio = 0, gravada = 0, lida = 0, falhas = 0;
   const agenda = ms => { if (!doc || relogio) return; relogio = setTimeout(() => { relogio = 0; sobe(); }, ms); };
-  const pega = async () => { const s = await doc.get(); lida = agora(); const d = s && s.exists ? s.data() : null; return { d: d && d.dados ? G.confere(d.dados) : null, certo: !(s && s.metadata && s.metadata.fromCache) }; };
-  const casa = d => { if (!d) return false; const antes = JSON.stringify(G.g.col) + JSON.stringify(G.g.jornada) + G.g.arcas.length + G.g.vida; entra(G.junta(G.g, d)); jaAqui(); const mudou = antes !== JSON.stringify(G.g.col) + JSON.stringify(G.g.jornada) + G.g.arcas.length + G.g.vida; if (mudou) T.diz('guarda', { juntou: true }); return mudou; };
+  const pega = async () => { const s = await doc.get(); lida = agora(); const d = s && s.exists ? s.data() : null; return { d: d && d.dados ? G.confere(d.dados) : null, certo: !(s && s.metadata &&
+    s.metadata.fromCache) }; };
+  const casa = d => { if (!d) return false; const antes = JSON.stringify(G.g.col) + JSON.stringify(G.g.jornada) + G.g.arcas.length + G.g.vida; entra(G.junta(G.g, d)); jaAqui();
+    const mudou = antes !== JSON.stringify(G.g.col) + JSON.stringify(G.g.jornada) + G.g.arcas.length + G.g.vida; if (mudou) T.diz('guarda', { juntou: true }); return mudou; };
   async function sobe() {
     if (!doc || voo) return; voo = true; const m = marca;
     try {

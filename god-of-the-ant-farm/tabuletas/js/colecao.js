@@ -140,7 +140,8 @@
     o = o || {}; const M = Object.assign({}, K.MOLDE, o.molde || {}), ac = o.semente != null ? new T.Acaso(o.semente) : null, l = [], nota = {};
     for (const id of poco) nota[id] = K.nota(id, o.g) + (ac ? ac.um() * (o.solto || 1.6) : 0) + (carta(id).povo === povo ? 2.4 : 0);
     const c = { unica: 0, lendaria: 0, rara: 0, incomum: 0, comum: 0, v: 0 };
-    const poe = id => { const k = carta(id); if (l.length >= M.total || l.includes(id) || (k.rar !== 'comum' && c[k.rar] >= M[k.rar]) || (k.povo !== povo && c.v >= M.viajantes)) return; l.push(id); c[k.rar]++; if (k.povo !== povo) c.v++; };
+    const poe = id => { const k = carta(id); if (l.length >= M.total || l.includes(id) || (k.rar !== 'comum' && c[k.rar] >= M[k.rar]) || (k.povo !== povo && c.v >= M.viajantes)) return; l.push(id);
+      c[k.rar]++; if (k.povo !== povo) c.v++; };
     for (const id of o.com || []) poe(id);
     const ord = poco.slice().sort((a, b) => nota[b] - nota[a] || (a < b ? -1 : 1));
     // primeiro os da casa, da mais rara para a mais comum; depois, se faltar, os viajantes
@@ -165,7 +166,8 @@
     const b = { id: 'b' + (++g.contas.baralhos) + '-' + (g.aparelho || 'a'), nome: o.nome || K.NOMES[o.povo] || 'Meu baralho', povo: o.povo || 'romano', cartas: (o.cartas || []).slice(), hora: o.hora || 0 };
     g.baralhos.push(b); if (!g.ativo || o.ativo) g.ativo = b.id; return b;
   };
-  K.guardaBaralho = (g, id, muda, hora) => { const b = g.baralhos.find(x => x.id === id); if (!b) return null; if (muda.nome != null) b.nome = String(muda.nome).trim().slice(0, 24) || b.nome; if (muda.cartas) { b.cartas = muda.cartas.slice(); b.povo = K.povoDe(b.cartas) || b.povo; } b.hora = hora || b.hora; return b; };
+  K.guardaBaralho = (g, id, muda, hora) => { const b = g.baralhos.find(x => x.id === id); if (!b) return null; if (muda.nome != null) b.nome = String(muda.nome).trim().slice(0, 24) || b.nome;
+    if (muda.cartas) { b.cartas = muda.cartas.slice(); b.povo = K.povoDe(b.cartas) || b.povo; } b.hora = hora || b.hora; return b; };
   K.apagaBaralho = (g, id, hora) => { if (g.baralhos.length < 2) return false; g.baralhos = g.baralhos.filter(b => b.id !== id); g.apagados[id] = hora || 1; if (g.ativo === id) g.ativo = g.baralhos[0].id; return true; };
   K.ouroDe = (g, l) => { const o = {}; for (const id of l) if (K.dourada(g, id)) o[id] = 1; return o; };
   // a caixa inteira de um povo: as vinte, e um baralho pronto com elas
