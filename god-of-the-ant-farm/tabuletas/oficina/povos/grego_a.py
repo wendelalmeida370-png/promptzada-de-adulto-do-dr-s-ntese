@@ -125,8 +125,9 @@ def braco(M, S, E, W, z=.016, cor=None, k=1., nu=True, dobra_=None):
     M.f(cv(den + fo, 7), cor or M.e['pele'], z, .010, .028)
     if nu:
         M.r([s(S, E, -.02, -.02 * l * k), s(S, E, .26, .03 * l * k), s(S, E, .42, -.06 * l * k), s(S, E, .30, -.17 * l * k)], [.3, 1, 1, .3])
-        M.r([s(S, E, .46, .02 * l * k), s(S, E, .70, .05 * l * k), s(S, E, .92, .02 * l * k)], [.3, 1, .4])
-        M.r([E - bi * .09 * k - u * .10, E - bi * .05 * k, E - bi * .08 * k + v * .10], .8)
+        if u @ v > -.2:
+            M.r([s(S, E, .46, .02 * l * k), s(S, E, .70, .05 * l * k), s(S, E, .92, .02 * l * k)], [.3, 1, .4])
+            M.r([E - bi * .09 * k - u * .10, E - bi * .05 * k, E - bi * .08 * k + v * .10], .8)
         M.r([s(E, W, .10, .05 * l * k), s(E, W, .42, .07 * l * k), s(E, W, .80, .02 * l * k)], [.4, 1, .3])
     return atan2(v[1], v[0])
 
@@ -383,7 +384,8 @@ def cavalo(M, P, k=1., g=0., z=.02, cor=None, crina=None, boca=.6, largo=(.62, .
     """The head and the neck of a horse. P: the line of its neck, from between the shoulders up to behind the ears; k: how long its head is; g: how the head is
     carried (0 level, minus: the muzzle down); largo: how wide the neck is, above and at its foot. It looks to the right. → the head's Mao."""
     c = cor or M.e['pele']; cr = crina or M.e['pano2']; P = ab(P, 12); n = len(P); d = np.gradient(P, axis=0); d /= np.maximum(np.hypot(*d.T)[:, None], 1e-9)
-    N = np.stack([-d[:, 1], d[:, 0]], 1); W = np.linspace(largo[1], largo[0], n) * k * .5; li = rc or M.e['risco']
+    N = np.stack([-d[:, 1], d[:, 0]], 1); t_ = np.linspace(0, 1, n); W = np.linspace(largo[1], largo[0], n) * k * .5 * np.sqrt(np.clip((1.02 - t_) / .20, .02, 1))
+    li = rc or M.e['risco']
     H = M.em(P[-1][0], P[-1][1], k, g, z=z)
     for i in range(15):                                               # (the mane, lock by lock, thrown back)
         j = int((n - 3) * (.10 + .90 * i / 14)); q = P[j] + N[j] * W[j] * .86; l = k * (.34 + .08 * (i % 3))
@@ -599,8 +601,8 @@ def lira(M, P0=(0, 0), z=.0, corda='#fff3d0', raios=None):
         M.f(mo.fita(mo.espiral(s * .30, .98, .13, .03, -pi / 2, s * 1.2, 24), [.05, .04, .03]), None, .002, .004, .008, .7, g, metal=True)
     for i in range(7): x = -.17 + i * .0567; q = raios(i) if raios else (x * 1.5, 1.38); M.r([(x, .12), q], [1.9, 1.9], corda, .2, reta=True)
     M.f(cv([(-.30, .0), (.30, .0), (.40, .20), (.36, .42), (.16, .50), (-.16, .50), (-.36, .42), (-.40, .20)], 7), None, .004, .010, .03, 1, g, metal=True)
-    M.r([(-.26, .10), (0, .07), (.26, .10)], 1.4, g); M.r(bola(0, .27, .085, n=20), 1.2, g, reta=True)
-    [M.r(mo.espiral(s * .24, .27, .075, .015, 0, s * 1.3, 18), 1., g, reta=True) for s in (-1, 1)]
+    for y, l in ((.09, .31), (.39, .35)): M.r([(-l, y), (l, y)], [1.4, 1.4], g, .2, reta=True)
+    bordado(M, [(-.36, .165), (0, .165), (.36, .165)], 'linguas', .15, g, 1.1, .085)
     M.f(mo.fita([(-.56, 1.40), (.56, 1.40)], .085), None, .006, .006, .012, .9, g, metal=True); [M.f(bola(s * .58, 1.40, .075), BRANCO, .008, .006, .012, .9, g) for s in (-1, 1)]
     return M
 
@@ -727,7 +729,7 @@ def zeus():
     B = (1.60, 6.02); a = .23; raio(M.em(B[0], B[1], 1.12, a, z=.022), 2.55, 2, .52, 1.1); pega(M, (2.22, 4.55), B, a, 1, z=.026)
     nuvem(M, [(1.15, .12, .46, 1.6, -1), (2.8, .04, .46, 1.6, -1), (3.55, -.02, .42, 1.6, 1), (.38, .30, .54, 1.7, 1), (1.95, .20, .52, 1.7, 1), (4.45, .02, .46, 1.6, -1),
         (5.3, .22, .56, 1.7, 1), (6.15, .15, .52, 1.6, -1)], '#f0d3a2', .013, '#a35a2c', '#17110e')
-    return fecha(T)
+    return fecha(T, vario=.045, anos=.22, mao=.0001)
 
 
 FAZ['zeus'] = zeus
@@ -960,7 +962,7 @@ def atena():
     H = rosto(W.em(0, 0, est=dict(F_, cab_risco='#efb263')), 2.52, 4.02, 1.10, 0, z=.042, cabelo='longo', pele=pele, cor_cab='#1a1210', brinco='ouro', pesc=(2.34, 3.72),
         grosso=.22)
     elmo(H, 'atico', '#1a1210', crista=VINHO2, metal=True, alta=1.02)
-    return fecha(T)
+    return fecha(T, vario=.045, anos=.22, mao=.0001)
 
 
 FAZ['atena'] = atena
@@ -1007,7 +1009,7 @@ def apolo():
         L.r([(x0, .74), (x0 + .02, .3), (x0, -.2)], 1.1, rc); [L.r([(x0 + s * .42, .52), (x0 + s * .24, .24), (x0 + s * .08, .18)], [.4, 1.2, .5], rc) for s in (-1, 1)]
         L.f(mo.fita(ab([(x0 - .53, .50), (x0, .30), (x0 + .53, .50)]), .14, (0, 0)), None, z + .006, .005, .012, .9, g, metal=True)
         L.f(bola(x0, .30, .15), None, z + .009, .008, .02, .9, g, metal=True)
-    return fecha(T)
+    return fecha(T, vario=.045, anos=.22, mao=.0001)
 
 
 def _ate(o, k, a, p):
@@ -1059,10 +1061,10 @@ def perseu():
     M = M0.em(2.42, 3.30, .97, -.62, z=.006)
     # the cloak torn back by the speed; the legs
     pano(M, [(-.35, 1.95), (-1.0, 1.6), (-1.35, .8), (-2.0, .2)], [(-.15, .9), (-.65, .4), (-.95, -.35), (-1.5, -.9)], 6, [VINHO2, VINHO], .004, .22, BRANCO, None)
-    F = perna(M, (-.22, .05), (-.42, -1.40), (-1.52, -1.52), -1.45, .008, calca='#e9b757'); asinha(F.em(-.12, .06, .95, -.5, z=.010), 1.25, BRANCO, '#17110e', metal=True)
+    F = perna(M, (-.22, .05), (-.26, -1.38), (-1.26, -1.66), -1.35, .008, calca='#e9b757'); asinha(F.em(-.12, .06, .95, -.5, z=.010), 1.25, BRANCO, '#17110e', metal=True)
     F = perna(M, (.28, .05), (1.45, -.45), (.82, -1.55), -.85, .016, calca='#e9b757'); asinha(F.em(-.12, .06, .95, -.4, z=.010), 1.25, BRANCO, '#17110e', metal=True)
     # the arm with the sickle, behind
-    q = N2([-1.15, 2.50]); an = 2.50; foice(M.em(q[0], q[1], 1., an - pi / 2 + .15, z=.010), .86); pega(M, (-.42, 1.72), q, an + .15, 1, 1.05, 1.0, z=.018)
+    q = N2([-1.15, 2.50]); an = 2.95; foice(M.em(q[0], q[1], 1., an - pi / 2 + .15, z=.010), .76); pega(M, (-.42, 1.72), q, an + .15, 1, 1.05, 1.0, z=.018)
     # the tunic, the bag that will carry it
     pano(M, [(-.42, .55), (-.72, .10), (-.85, -.42)], [(.52, .52), (.95, .18), (1.08, -.28)], 9, ['#1d1512', VINHO], .020, .16, BRANCO, '#e8904c')
     pano(M, [(-.60, 1.80), (-.52, 1.3), (-.40, .9), (-.38, .5)], [(.66, 1.75), (.70, 1.3), (.58, .9), (.50, .48)], 8, ['#1d1512', '#2c1d17'], .022, 0, None, '#e8904c')
@@ -1093,7 +1095,7 @@ FAZ['perseu'] = perseu
 def aquiles():
     T = fundo(31, '#f0a988', '#b85a48', (.44, .55), .60); M = Mao(T.em(.80, 0, .122, 0, True), dict(NEGRA, risco='#f3b08e', cab_risco='#f3b08e')); g = '#4a2a10'
     # the light that finds the heel
-    for i in range(9): w = 1 - i / 9; M.m([(1.35 - .95 * w, 7.7), (1.35 + .95 * w, 7.7), (.62 + .34 * w, 1.0), (.62 - .34 * w, 1.0)], '#ffe9bd', .13)
+    for i in range(20): w = 1 - i / 20; M.m([(1.35 - .95 * w, 7.7), (1.35 + .95 * w, 7.7), (.62 + .34 * w, 1.0), (.62 - .34 * w, 1.0)], '#ffe9bd', .062)
     # the chariot behind
     vn = '#7a2a2e'; W = M.em(1.15, 2.05, 1.30, .2, z=.004)
     W.f(mo.fita(np.vstack([bola(0, 0, .92, n=60), bola(0, 0, .92, n=60)[:1]]), .17, (0, 0)), vn, .0, .007, .015, 1, '#f3b08e')
@@ -1119,7 +1121,6 @@ def aquiles():
     # the shield Hephaestus made: the whole world on it
     S = M.em(5.02, 3.72, 1.30, 0, z=.046); S.f(bola(0, 0, 1, n=80), None, .0, .012, .05, 1.1, g, metal=True)
     for r_, c in ((.90, '#1a2a3a'), (.70, '#e9c98a'), (.48, '#7e2230'), (.27, '#17242f')): S.f(bola(0, 0, r_, n=64), c, .002 + (.9 - r_) * .008, .004, .02, 1.1, g)
-    C = bola(0, 0, .74, n=100); bordado(S, np.vstack([C, C[:1]]), 'onda', .13, BRANCO, 1.1, .235)
     for i in range(10): L = S.em(0, 0, 1, i * 2 * pi / 10); _dancarino(L.em(0, .50, .185, 0, z=.008), i)
     for i in range(12): a = i * pi / 6; S.m(mo.poe(cv([(-.012, 0), (0, .06), (.012, 0), (0, -.06)], 3), cos(a) * .375, sin(a) * .375, a - pi / 2 + .5), '#e9b757')
     S.f(bola(-.06, .03, .125), None, .010, .006, .02, .9, g, metal=True)
@@ -1183,7 +1184,7 @@ def odisseu():
         x = np.linspace(-.4, 7.8, 90); Y = y + .09 * np.sin(x * 2.4 + i * 1.9)
         M.f(np.vstack([np.stack([x, Y], 1), [(7.8, -1), (-.4, -1)]]), (vin, vin2)[i], .054 + .003 * i - .012, .006, .02, .9, BRANCO)
         bordado(M, np.stack([x, Y - .36], 1)[2:-2], 'onda', .26, BRANCO, 1.2, .56)
-    return fecha(T)
+    return fecha(T, vario=.045, anos=.22, mao=.0001)
 
 
 FAZ['odisseu'] = odisseu
