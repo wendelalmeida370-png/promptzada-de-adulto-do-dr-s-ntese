@@ -46,7 +46,10 @@ const god = f => { G.inSim++; try { return f(); } finally { G.inSim--; } };
 const copy = (o, x) => Object.assign(Object.create(Object.getPrototypeOf(o)), o, x);
 let FOCUS = null; const said = [];
 const frame = draw => { G.debug.step(RDT * G.Space.TIME); if (draw) { B3.insideTick(RDT, FOCUS); P3.update(RDT, FOCUS); } };
-const look = () => { if (G.VidaInv) G.VidaInv((k, sev, msg) => { if (said.length < 8) said.push(msg); }, G.S); };
+// (with a type asked, ALVO: only what is said of its building or of who is in it is the type's; the rest of the town's goes to outros, said too)
+let ALVO = 0; const outros = new Set();
+const daCasa = m => { if (!ALVO || new RegExp(`#${ALVO}(?!\\d)`).test(m)) return true; const q = /#(\d+)/.exec(m), v = q && G.S.villagers.get(+q[1]); return !!v && v.inside === ALVO; };
+const look = () => { if (G.VidaInv) G.VidaInv((k, sev, msg) => { if (!daCasa(msg)) { if (outros.size < 40) outros.add(msg); } else if (said.length < 8) said.push(msg); }, G.S); };
 function open(t0, w) { M.pronto(w || WORLD); M.viver(2); let g = 0; while (!(G.S.time > t0 && G.S.time < t0 + 0.02) && g++ < 6000) M.viver(1); P3.clear(); B3.insideClear(); }
 // (the tavern with the most people in it or on their way to it)
 function tavern(tipo) { const S = G.S; const L = [...S.buildings.values()].filter(b => b.type === (tipo || 'taverna') && b.built && b.ip && In.plan(b) && In.plan(b).ok);
@@ -85,10 +88,11 @@ if (TIPO) {
   open(+(process.env.HORA || 0.665)); const marca = {};
   for (const t of TIPO) {
     const b = tavern(t); if (!b) { console.log(`(nenhum prédio «${t}» com planta no ${WORLD})`); continue; } FOCUS = { X: (b.x + b.w / 2) * TL, Z: (b.y + b.h / 2) * TL };
-    for (const k in jumps) jumps[k] = 0; said.length = 0; const dentro = () => [...G.S.villagers.values()].filter(v => v.inside === b.id).length, n0 = dentro(); watch(b, +(process.env.QUADROS || 600));
+    for (const k in jumps) jumps[k] = 0; said.length = 0; ALVO = b.id; const dentro = () => [...G.S.villagers.values()].filter(v => v.inside === b.id).length, n0 = dentro(); watch(b, +(process.env.QUADROS || 600));
     const J = jumps.entJ + jumps.exJ + jumps.movJ, good = !J && !said.length, info = `${t}#${b.id}: ${n0} dentro ao abrir, ${dentro()} no fim; entradas ${jumps.ent}, saídas ${jumps.ex}, trocas de lugar ${jumps.mov} (${J} aos saltos)${said.length ? '; ' + [...new Set(said)].slice(0, 3).join(' · ') : ''}`;
     const nn = jumps.ent + jumps.ex + n0; marca[t] = { ok: good && nn > 0, n: nn, t: info }; ok(`d1 (${t}) quem entra e sai anda pela porta, ninguém dentro de um móvel nem de uma parede`, good && nn > 0, nn ? info : `${info} — ninguém para olhar a esta hora`);
   }
+  if (outros.size) console.log(`(fora dos prédios olhados, o verificador diz: ${[...outros].slice(0, 12).join(' · ')})`);
   if (process.env.SAIDA) require('fs').writeFileSync(process.env.SAIDA, JSON.stringify(marca));
 }
 if (!TIPO && (on('d1') || on('d2'))) {
