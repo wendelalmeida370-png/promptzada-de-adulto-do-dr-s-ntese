@@ -99,7 +99,7 @@
   // o golpe do povo: a arma sobe do lado de quem joga e desce por cima da mesa (a lança vem de ponta). [o ponto que bate, na arma; a volta do cabo]
   const BATE = { romano: [.27, -.1], grego: null, egipcio: [.21, -.12], nordico: [.4, .0], asteca: [.15, -.2], classico: [.18, -.08], formigas: [.18, -.08] };
   def('golpe', { dura: 1.15, contato: .44, faz(c) {
-    const m = c.poe(E.peca('arma-' + c.povo, { aura: c.luz, solido: .8, brilho: 1, k: 0 })), g = 1.12, cor = c.luz, bat = c.B.em(0, 0, .09), n = c.B.z.clone(), h = c.B.rumo(c.A.p),
+    const m = c.poe(E.peca('arma-' + c.povo, { aura: c.luz, solido: 1, brilho: .22, k: 0 })), g = 1.12, cor = c.luz, bat = c.B.em(0, 0, .09), n = c.B.z.clone(), h = c.B.rumo(c.A.p),
       pb = BATE[c.povo]; let rasto = null;
     m.scale.setScalar(g); const ei = new V3().crossVectors(n, h), q = new THREE.Quaternion(), M4 = new THREE.Matrix4();
     if (!pb) {                                                              // a lança: voa de ponta
@@ -121,14 +121,16 @@
         c.vai(.3, .44, k => { const e = entra(k); poe(ALTO * (1 - e)); rasto.a1 = e; rasto.a0 = Math.max(0, e - .75); rasto.alfa = k; });
       c.vai(.44, .64, k => { rasto.alfa = 1 - k; poe(.12 * Math.abs(Math.sin(k * 7)) * (1 - k)); });
     }
+    // a sombra dela corre pela tabuleta e se aperta debaixo do golpe
+    const so = c.cartao('sombra', { p: c.B.em(0, 0, .055), x: c.B.x, y: c.B.y, larg: .7, alto: .7, soma: 0, c1: c3('#080402'), c2: c3('#080402'), alfa: 0 }); c.vai(.05, .44, k => { so.alfa = .62 * k * k; so.larg = so.alto = mix(.95, .30, entra(k)); }); c.vai(.5, .7, k => { so.alfa = .62 * (1 - k); });
     pancada(c, .44, c.B, { f: 1.35, faiscas: 60 });
     c.em(.44, () => { const ra = c.cartao('rachas', { p: c.B.em(0, 0, .05), x: c.B.x, y: c.B.y, larg: .5, alto: 1.35, c1: cor, c2: CLARO, luz: 1.6, e: [1.05] });
       c.vai(.44, 1.1, k => { ra.alfa = 1 - suave(k); }); c.graos(K.lasca(c3('#b9a184')), 16, leque(bat, c.B.z, 1.1, [1.2, 3], .1)); });
-    c.vai(.62, 1.02, k => { m.material.k = 1 - suave(k); m.material.solido = .8 * (1 - k); }); c.jorra(.62, .97, K.po(cor), 110, p => E.daPeca(m, .25, .35)(p));
+    c.vai(.62, 1.02, k => { m.material.k = 1 - suave(k); m.material.solido = 1 - .4 * k; }); c.jorra(.62, .97, K.po(cor), 110, p => E.daPeca(m, .25, .35)(p));
   } });
 
   def('martelo', { dura: 1.35, contato: .5, faz(c) {
-    const m = c.poe(E.peca('raio-ouro', { aura: c3('#a8d4ff'), solido: .85, brilho: 1.3, k: 0 })), a = c.A.em(0, 0, .5), b = c.B.em(0, 0, .2), cor = c3('#9fd0ff'), h = new V3(); m.scale.setScalar(.9);
+    const m = c.poe(E.peca('raio-ouro', { aura: c3('#a8d4ff'), solido: 1, brilho: .45, k: 0 })), a = c.A.em(0, 0, .5), b = c.B.em(0, 0, .2), cor = c3('#9fd0ff'), h = new V3(); m.scale.setScalar(.9);
     const ida = (k, o) => o.copy(a).lerp(b, k).addScaledVector(cam.lado, Math.sin(k * Math.PI) * .75).addScaledVector(cam.frente, Math.sin(k * Math.PI) * .5),
       volta = (k, o) => o.copy(b).lerp(a, k).addScaledVector(cam.lado, -Math.sin(k * Math.PI) * .75).addScaledVector(cam.frente, Math.sin(k * Math.PI) * .6);
     const f = c.fita({ tipo: 'luz', n: 26, cor, luz: 1.6, larg: (u, s) => .13 * s * s, a1: 0, alfaU: (u, s) => s, fn: (u, t, o) => ida(u, o) }),

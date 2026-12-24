@@ -89,9 +89,9 @@
     };
     const monta = (dir) => {
       const c = C(id), tem = K.tem(e, id) || o.so, our = K.dourada(e, id) || o.ouro; palco.style.setProperty('--cor', A.cor(c.povo)); no.classList.toggle('dourada', !!our);
-      const W = Math.round(Math.min(innerWidth * (innerWidth > innerHeight ? .3 : .6), (innerHeight * (innerWidth > innerHeight ? .82 : .46)) / 1.4, 420)); palco.style.setProperty('--w', W + 'px');
+      const W = Math.round(Math.min(innerWidth * (innerWidth > innerHeight ? .3 : .68), (innerHeight * (innerWidth > innerHeight ? .82 : .46)) / 1.4, 420)); palco.style.setProperty('--w', W + 'px');
       d3.innerHTML = `<div class="ct-giro">${[0, 1, 2, 3, 4, 5].map(i => `<i class="fatia" style="--z:${i}"></i>`).join('')}<div class="ct-costas">${A.verso(c.povo)}</div><div class="ct-frente r-${
-        c.rar}">${tem ? A.peq(id, W, { ouro: our, ja: 1 }) : S.vulto(id, W)}<i class="brilho"></i>${our ? '<i class="folha"></i>' : ''}</div></div>`; A.liga(d3); info.innerHTML = texto();
+        c.rar}">${tem ? A.peq(id, W, { ouro: our, ja: 1, nitida: 1 }) : S.vulto(id, W)}<i class="brilho"></i>${our ? '<i class="folha"></i>' : ''}</div></div>`; A.liga(d3); info.innerHTML = texto();
         info.scrollTop = 0; if (dir != null) { ry = dir * 100; vy = 0; }
     };
     S.som('tabuleta.perto');

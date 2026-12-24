@@ -161,9 +161,9 @@
   let emVoo = 0; const espera = [];
   const vez = () => emVoo < 3 ? (emVoo++, Promise.resolve()) : new Promise(r => espera.push(r)), sai = () => { const r = espera.shift(); if (r) r(); else emVoo--; };
   A.face = async (id, w, o) => {
-    o = o || {}; const ch = id + '|' + w + '|' + (o.ouro ? 1 : 0); let cv = guard.get(ch); if (cv) { guard.delete(ch); guard.set(ch, cv); return cv; }
+    o = o || {}; const ch = id + '|' + w + '|' + (o.ouro ? 1 : 0) + (o.nitida ? 'n' : ''); let cv = guard.get(ch); if (cv) { guard.delete(ch); guard.set(ch, cv); return cv; }
     // a pequena já vem fotografada (arte/mini, feitas por oficina/minis.js): o Álbum abre na hora
-    if (!o.ouro && w <= 256 && T.ARTE && T.ARTE.mini && T.CARTAS[id]) { const im = await imagem('arte/mini/' + id.replace('.', '/') + '.webp');
+    if (!o.ouro && !o.nitida && w <= 256 && T.ARTE && T.ARTE.mini && T.CARTAS[id]) { const im = await imagem('arte/mini/' + id.replace('.', '/') + '.webp');
       if (im) { cv = document.createElement('canvas'); cv.width = w; cv.height = Math.round(w * 1.4); const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, cv.width, cv.height);
         guard.set(ch, cv); if (guard.size > 90) guard.delete(guard.keys().next().value); return cv; } }
     await vez();
@@ -178,13 +178,13 @@
   const vista = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { vista.unobserve(e.target); pinta(e.target); } }, { rootMargin: '240px' });
   const pinta = el => { const d = el._face; if (!d) return; A.face(d.id, d.w, d.o).then(cv => { if (el._face !== d) return; const c = document.createElement('canvas'); c.width = cv.width;
     c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); const v = el.querySelector('canvas'); if (v) v.remove(); el.append(c); el.classList.add('pronta'); }).catch(e => T.erro('telas.pinta', e)); };
-  A.poe = (el, id, larg, o) => { const w = Math.round(larg * Math.min(2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1)); el._face = { id, w: Math.max(64, w), o: o || {} };
+  A.poe = (el, id, larg, o) => { const w = Math.round(larg * Math.min(o && o.nitida ? 3 : 2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1)); el._face = { id, w: Math.max(64, w), o: o || {} };
     if (vista && !(o && o.ja)) vista.observe(el); else pinta(el); };
   // <span class="tab-peq" data-face="id" data-ouro data-w="96"> dentro de um html: um passe só liga todas
   A.liga = raiz => { for (const el of raiz.querySelectorAll('[data-poder]')) ligaPoder(el); for (const el of raiz.querySelectorAll('[data-face]')) if (!el._face) A.poe(el, el.dataset.face,
-    +el.dataset.w || 96, { ouro: el.dataset.ouro === '1' }); };
+    +el.dataset.w || 96, { ouro: el.dataset.ouro === '1', nitida: el.dataset.nitida === '1' }); };
   A.peq = (id, w, o) => { o = o || {}; const c = T.carta(id); return `<span class="tab-peq r-${c ? c.rar : 'comum'} ${o.classe || ''}" data-face="${id}" data-w="${w}" data-ouro="${o.ouro ? 1 :
-    0}" style="--w:${w}px;--cor:${c ? A.cor(c.povo) : '#5a3a22'}">${c ? A.selo(c.povo) : ''}</span>`; };   // (o selo guarda o lugar até a figura chegar)
+    0}"${o.nitida ? ' data-nitida="1"' : ''} style="--w:${w}px;--cor:${c ? A.cor(c.povo) : '#5a3a22'}">${c ? A.selo(c.povo) : ''}</span>`; };   // (o selo guarda o lugar até a figura chegar)
   // o sinal de um poder: o do T.Tabuleta (os mesmos da tábua); sem ele, uma centelha
   A.poder = p => `<i class="sinal" data-poder="${p}">${A.icone('raio')}</i>`;
   const ligaPoder = el => { if (el._p || !(T.Tabuleta && T.Tabuleta.icone)) return; el._p = 1; T.tenta('telas.poder', () => { const c = T.Tabuleta.icone(el.dataset.poder, 56,

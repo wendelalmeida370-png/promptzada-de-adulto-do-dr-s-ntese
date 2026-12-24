@@ -276,16 +276,20 @@ void main() {
       tb.rotateZ(.5 * Math.sin(k * 5)); }); c.jorra(.46, 1, K.po(c3('#b48cff')), 60, q => bola(tb.position.clone(), .1, .4)(q)); c.vai(1.05, 1.3, k => { tb.material.k = 1.1 * (1 - k); });
       c.em(1.05, () => c.graos(K.faisca(c3('#c9a6ff'), { g: 1 }), 24, bola(b, .1 * zb, 1.6 * zb)));
   } });
+  const PECA_DE = { romano: 1, grego: 1, egipcio: 1, nordico: 1, asteca: 1, classico: 1, formigas: 1 };
   def('devora', { dura: 1.2, contato: .6, faz(c) {                          // duas fileiras de dentes fecham na beira da mão do outro
-    // (a mesa traz a mordida para o meio da tela, a cinco passos do olho: a boca se abre ali, inteira, e não na beira de cima)
-    const a = c.flutua ? E.naTela(0, .2, 4.6) : maoDela(c, .55), z = E.longe(a) * (c.flutua ? .66 : 1),
-      b = c.cartao('boca', { p: a, larg: .2 * z, alto: c.flutua ? 1.05 : .78, soma: 0, c1: c3('#fff0d6'), c2: c3('#a3121e'), luz: 1.05, e: [0, 5.5], perto: .3 * z });
-      c.vai(0, .3, k => { b.larg = mix(.35, 1.15, mola(k)) * z; b.e[0] = mix(.05, 1, sai(k)); }); c.vai(.3, .5, k => { b.e[0] = 1 + .12 * suave(k); b.rot = .05 * Math.sin(k * 20); });
-      c.vai(.5, .6, k => { b.e[0] = 1.12 * (1 - entra(k)); b.rot = 0; });
-    c.em(.6, () => { c.treme(.55, .3); E.onda(a, { f: -.03, raio: .35 }); c.graos(K.lasca(c.cor.clone().lerp(CLARO, .3)), 26, leque(a, cam.frente, 1.5, [1.4, 3.4], .2));
-      c.graos(K.faisca(c3('#ff6a4a')), 30, leque(a, cam.frente, 1.6, [1, 3], .25)); });
-      c.luzinha(.6, .3, 'brilho', { p: a, perto: .35 * z, larg: [.9 * z, 1.3 * z], alto: .4, c1: c3('#ff5a3a'), c2: CLARO, luz: 1.5, ataque: .05 });
-      c.vai(.72, .86, k => { b.e[0] = .22 * vaiVolta(k); }); c.vai(.86, .96, k => { b.e[0] = .2 * vaiVolta(k); }); c.vai(.96, 1.2, k => { b.alfa = 1 - k; b.larg = 1.15 * z * (1 - .3 * k); });
+    // as mandíbulas saem de trás de quem devora, abrem no caminho e se fecham na beira da mão do outro: osso, bronze ou madeira pintada, com peso e sombra
+    const a = c.flutua ? E.naTela(.30, .70, 4.9) : maoDela(c, .55), z = E.longe(a) * (c.flutua ? .60 : 1.05), de = c.A.em(0, .15, -.25).clone(), mk = () => c.poe(E.peca('maxila-' + (PECA_DE[c.povo] ? c.povo : 'romano'), { aura: c3('#ff9a5a'), solido: 1, brilho: .16, k: 1.1 })),
+      cima = mk(), baixo = mk(), so = c.cartao('sombra', { p: a, larg: .2, alto: .2, soma: 0, c1: c3('#0a0402'), c2: c3('#0a0402'), alfa: 0, perto: -.5 * z }), P = de.clone(), qb = new THREE.Quaternion(), qx = new THREE.Quaternion(), X1 = new V3(1, 0, 0); let ab = .05, es = .3, vira = 0;
+    const poe = () => { qb.copy(daTela()); for (const [m, s] of [[cima, 1], [baixo, -1]]) { m.position.copy(P).addScaledVector(cam.cima, s * (.05 + .12 * ab) * es); m.quaternion.copy(qb).multiply(qx.setFromAxisAngle(X1, .20 - s * .50 * ab)); if (s < 0) m.rotateZ(Math.PI); m.rotateZ(s * vira); m.scale.setScalar(es); }
+      so.p.copy(P).addScaledVector(cam.cima, -.12 * es); so.larg = .78 * es; so.alto = .62 * es; };
+    c.vai(0, .30, k => { P.copy(de).lerp(a, suave(k)).addScaledVector(cam.frente, .5 * vaiVolta(k)); es = mix(.30, 1, suave(k)) * z; ab = mix(.05, 1, sai(k)); vira = -.12 * (1 - k); so.alfa = .5 * k; poe(); });
+    c.vai(.30, .50, k => { ab = 1 + .14 * suave(k); vira = .035 * Math.sin(k * 22); P.copy(a).addScaledVector(cam.cima, .07 * z * suave(k)); poe(); });
+    c.vai(.50, .60, k => { ab = 1.14 * (1 - entra(k)); vira = 0; P.copy(a).addScaledVector(cam.cima, .07 * z * (1 - entra(k))); poe(); });
+    c.em(.60, () => { c.treme(.55, .3); E.onda(a, { f: -.02, raio: .3 }); c.graos(K.lasca(c.cor.clone().lerp(CLARO, .3)), 40, leque(a, cam.frente, 1.5, [1.2, 3.2], .22)); c.graos(K.poeira(c3('#c9b088')), 14, bola(a, .25 * z, .9)); });
+    // mastiga duas vezes, com um puxão, e volta para trás da sua dona
+    c.vai(.70, .82, k => { ab = .22 * vaiVolta(k); vira = .06 * Math.sin(k * 9); poe(); }); c.vai(.82, .93, k => { ab = .16 * vaiVolta(k); vira = -.05 * Math.sin(k * 9); poe(); });
+    c.vai(.93, 1.2, k => { P.copy(a).lerp(de, entra(k)); es = z * (1 - .75 * entra(k)); ab = .04; so.alfa = .5 * (1 - k); poe(); if (k >= 1) cima.visible = baixo.visible = false; });
   } });
 
   // ================================================================ os que ficam para depois
