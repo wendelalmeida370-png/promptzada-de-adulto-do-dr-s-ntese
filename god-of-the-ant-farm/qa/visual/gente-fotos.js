@@ -22,7 +22,7 @@ const QS = (process.env.Q || 'alta').split(','), FPS = +process.env.FPS || 12, V
   const browser = await chromium.launch({ args: ['--js-flags=--max-old-space-size=8192', '--enable-unsafe-swiftshader'] }); const page = await browser.newPage({ viewport: { width: VW, height: VH } });
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { const t = m.text(); if ((m.type() === 'warning' || m.type() === 'error') && !/ERR_FAILED|fonts|GL Driver|GroupMarker|software WebGL|GPU stall/.test(t)) errs.push('console: ' + t.slice(0, 300)); });
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; try { localStorage.clear(); } catch (e) { } }); await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
-  await page.goto('file://' + path.join(ROOT, 'index.html')); await page.waitForTimeout(700); await page.waitForFunction(() => !(G.Ground3D && G.Ground3D.texReady) || G.Ground3D.texReady(), null, { timeout: 240000, polling: 200 }); await page.waitForFunction(() => !(G.Movel3D && G.Movel3D.wantAll) || G.Movel3D.wantAll(), null, { timeout: 240000, polling: 200 });
+  await page.goto('file://' + path.join(ROOT, 'index.html'), { timeout: 240000 }); await page.waitForTimeout(700); await page.waitForFunction(() => !(G.Ground3D && G.Ground3D.texReady) || G.Ground3D.texReady(), null, { timeout: 240000, polling: 200 }); await page.waitForFunction(() => !(G.Movel3D && G.Movel3D.wantAll) || G.Movel3D.wantAll(), null, { timeout: 240000, polling: 200 });
   await page.addScriptTag({ path: PALCO });
   const foto = f => (SECO ? 0 : page.screenshot({ path: f, timeout: 900000 }));
   // (some frames at a time, the page breathing between them: a pack's file comes on the page's own time)
