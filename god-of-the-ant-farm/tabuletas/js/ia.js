@@ -32,6 +32,7 @@
   // ------------------------------ quanto vale a posição ------------------------------
   // a chance de ganhar a partida, de 0 a 1, vista do lado eu: a glória de agora e o que cada mão ainda promete às oferendas que faltam
   const MEDIA = 5.6, K = 0.085, ESC = new Float64Array(24);
+  const MIL = { romano: 1.5, grego: 0.9, egipcio: 0.9, nordico: 1.2, asteca: 1, classico: 0.9 };      // o milagre ainda por gastar
   const promete = (l, r, cam, extra, g) => {                           // g: o gosto de quem pensa (guarda, chama)
     const falta = R.RODADAS - r; if (falta <= 0) return 0; let n = 0;
     for (const id of l.mao) ESC[n++] = peso[id] + (l.mais[id] || 0); for (let k = 0; k < falta; k++) ESC[n++] = MEDIA;
@@ -39,7 +40,7 @@
     let t = 0; for (let k = 0; k < falta; k++) t += (cam[6 - k].v + (k === falta - 1 ? extra : 0)) * ESC[k] * K * g.guarda;        // (as melhores para as maiores)
     const v1 = cam[r].v + extra; t += ((l.prox[0] || 0) - l.mal) * v1 * K + (falta > 1 ? (l.prox[1] || 0) * cam[r + 1].v * K : 0);
     t += Math.min(l.chamas, falta * 2) * 0.3 * g.chama; if (l.graca) t += 0.4; if (l.seco) t -= 0.35 * (l.chamas > 0 ? 1 : 0.2); if (l.ve) t += 0.22 * v1; if (l.veMao) t += 0.12 * v1;
-      if (l.aberta) t -= 0.12 * falta; if (!l.usou) t += 0.9;
+      if (l.aberta) t -= 0.12 * falta; if (!l.usou) t += MIL[l.mil] || 0.9;
     for (const id of l.mao) { const cs = R.conjuntosDe(id); for (let q = 0; q < cs.length; q++) { const c = cs[q]; if (l.conj.includes(c.k)) continue; let j = 0;
       for (const x of c.ids) if (l.jog.includes(x)) j++; if (j === 2) t += 1.2; else if (j === 1 && falta > 1) t += 0.2; } }
     return t;
@@ -173,11 +174,11 @@
   IA.chance = (v, o) => { o = quer(o); if (!v.eu.mao.length) return 0.5; const ac = acasoDe(o, v); return mistura(tabela(v, Object.assign({}, o, { jeito: {} }), ac, 3), 40).valor; };
   IA.dobra = (v, o) => {
     o = quer(o); if (v.sem.dobra || v.r < 3 || v.eu.dobrou || v.pede || v.eu.escolheu || v.fase !== 'escolha') return false; const ac = acasoDe(o, v), c = IA.chance(v, o), j = o.jeito;
-    const de = 0.72 - 0.1 * (j.ousado || 0) + 0.06 * (j.paciente || 0) + (o.forca === 1 ? 0.06 : 0); if (c > de && c < 0.95) return ac.um() < 0.55 + 0.3 * (j.ousado || 0);
+    const de = 0.66 - 0.08 * (j.ousado || 0) + 0.06 * (j.paciente || 0) + (o.forca === 1 ? 0.06 : 0); if (c > de && c < 0.92) return ac.um() < 0.5 + 0.3 * (j.ousado || 0);
     return c < 0.45 && c > 0.15 && ac.um() < 0.16 * (j.blefe || 0);                                // (o blefe: dobra quem devia ter medo)
   };
   IA.aceita = (v, o) => { o = quer(o); const j = o.jeito, c = IA.chance(v, o), ac = acasoDe(o, v);
-    return c + (ac.um() - 0.5) * (o.forca === 1 ? 0.16 : 0.06) > 0.25 - 0.12 * (j.ousado || 0) + 0.1 * (j.avaro || 0) + 0.04 * (j.paciente || 0) - 0.04 * (j.blefe || 0); };
+    return c + (ac.um() - 0.5) * (o.forca === 1 ? 0.16 : 0.06) > 0.21 - 0.11 * (j.ousado || 0) + 0.1 * (j.avaro || 0) + 0.04 * (j.paciente || 0) - 0.04 * (j.blefe || 0); };
 
   // «monta para mim»: o melhor baralho do molde com o que se tem (ids: a coleção; povo: de quem é o milagre)
   IA.monta = (ids, povo) => {
