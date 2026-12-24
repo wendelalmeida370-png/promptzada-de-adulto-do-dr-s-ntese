@@ -2,23 +2,23 @@
 
 Gerado por `node qa/postos.js` (não edite: a lista é o `qa/postos-lista.js`, os postos são os do `In.postos`, `js/int-postos.js`).
 
-**✔** há em toda amostra (tipo × povo × degrau) · **◐** há em parte · **◻** não há. Os mundos: em quantos dos prédios de pé o posto está inteiro. **Em negrito**, o material sem fonte no mundo de hoje (D-440): o posto espera a fonte, nunca a inventa.
+**✔** há em toda amostra (tipo × povo × degrau) · **◐** há em parte · **◻** não há. Os mundos: em quantos dos prédios de pé o posto está inteiro. **Em negrito**, o material sem fonte no mundo de hoje (D-440): o posto espera a fonte, nunca a inventa. Dois lugares a menos de meio metro contam por um (L-2246): o repartidor só dá um deles.
 
 ## O resumo
 
-| Onda | Postos | ✔ | ◐ | ◻ | à espera de um material sem fonte | dos ◻, em prédio que não existe ou sem planta |
-|---|---|---|---|---|---|---|
-| **—** a taverna (feita) | 16 | 10 | 0 | 6 | 0 | 0 |
-| **A** o palácio vivido e a casa rica | 48 | 4 | 15 | 29 | 1 | 0 |
-| **B** as casas do povo | 11 | 5 | 0 | 6 | 1 | 0 |
-| **C** a lei, a guarda e as armas | 40 | 7 | 1 | 32 | 0 | 11 |
-| **D** o porto e o fisco | 32 | 3 | 0 | 29 | 3 | 26 |
-| **E** o comércio | 24 | 2 | 2 | 20 | 2 | 8 |
-| **F** as oficinas | 52 | 15 | 1 | 36 | 9 | 8 |
-| **G** a fé, o saber e os banhos | 45 | 10 | 3 | 32 | 6 | 10 |
-| **H** o espetáculo | 30 | 7 | 5 | 18 | 3 | 5 |
-| **I** o campo, a mina, a administração e a praça | 60 | 3 | 0 | 57 | 2 | 50 |
-| **tudo** | 358 | 66 | 27 | 265 | 27 | 118 |
+| Onda | Postos | ✔ | ◐ | ◻ | à espera de um material sem fonte | só no papiro e no amate, à espera da tinta | dos ◻, em prédio que não existe ou sem planta |
+|---|---|---|---|---|---|---|---|
+| **—** a taverna (feita) | 19 | 10 | 0 | 9 | 0 | 3 | 0 |
+| **A** o palácio vivido e a casa rica | 52 | 4 | 15 | 33 | 1 | 9 | 0 |
+| **B** as casas do povo | 11 | 5 | 0 | 6 | 1 | 0 | 0 |
+| **C** a lei, a guarda e as armas | 40 | 7 | 1 | 32 | 0 | 7 | 11 |
+| **D** o porto e o fisco | 32 | 3 | 0 | 29 | 3 | 6 | 26 |
+| **E** o comércio | 24 | 2 | 2 | 20 | 2 | 2 | 8 |
+| **F** as oficinas | 52 | 15 | 1 | 36 | 9 | 0 | 8 |
+| **G** a fé, o saber e os banhos | 45 | 9 | 4 | 32 | 6 | 5 | 10 |
+| **H** o espetáculo | 30 | 7 | 5 | 18 | 3 | 0 | 5 |
+| **I** o campo, a mina, a administração e a praça | 60 | 2 | 1 | 57 | 2 | 5 | 50 |
+| **tudo** | 365 | 64 | 29 | 272 | 27 | 37 | 118 |
 
 Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em 353 prédios; mega, 7559 postos em 651 prédios.
 
@@ -26,11 +26,11 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 
 | Material | A fonte de hoje | Visto nos três mundos | Quem o pede |
 |---|---|---|---|
-| madeira | o armazém: madeira | sim | 217 postos |
+| madeira | o armazém: madeira | sim | 223 postos |
 | lenha | o armazém: madeira | sim | 28 postos |
 | pedra | o armazém: pedra | sim | 44 postos |
 | água | o armazém: água | **não** | 9 postos |
-| comida | o armazém: comida | sim | 17 postos |
+| comida | o armazém: comida | sim | 18 postos |
 | cereal | o armazém: comida (as partes de cereal da comida (G.Origem)) | sim | 5 postos |
 | carne | o armazém: comida (a parte de carne) | sim | 2 postos |
 | peixe | o armazém: comida (a parte de peixe) | sim | 1 postos |
@@ -60,9 +60,9 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | pano de vela | o armazém: tecido | sim | 1 postos |
 | corda | o catálogo das coisas | — | 11 postos |
 | vime | o catálogo das coisas | — | 8 postos |
-| palha | o catálogo das coisas | — | 27 postos |
-| material de escrever | o catálogo das coisas (papiro, amate, cera, barro ou madeira, pelo povo (as Tabuletas: D-867)) | — | 38 postos |
-| **tinta e pigmento** | **nenhuma**: nenhum bem de cor no mundo (nem o ocre, nem a galha, nem a fuligem) | — | 5 postos: oleiro, sacerdote, copista, naturalista, pintor |
+| palha | o catálogo das coisas | — | 28 postos |
+| material de escrever | o catálogo das coisas (o papiro só do povo com uma cidade à beira da água doce (G.Origem.junco), o amate da madeira, a tabuinha de cera e madeira, o barro cozido, a madeira riscada: D-867, D-868) | — | 39 postos |
+| **tinta e pigmento** | **nenhuma**: nenhum bem de cor no mundo (nem o ocre, nem a galha, nem a fuligem) | — | 42 postos: taverneiro, recrutador, pescador, escriba, governante, comandante, astronomo, mensageiro, mercador, carcereiro, guarda, recompensas, navegador, fiscal, conferente, oleiro, sacerdote, copista, bibliotecario, naturalista, cobrador, mestre, pintor |
 | **tintura (púrpura, índigo, ruiva)** | **nenhuma**: nenhuma planta nem caramujo de tingir | — | 1 postos: tecelao |
 | **vidro** | **nenhuma**: nem a areia de vidro, nem a cinza, nem o forno | — | 2 postos: vidreiro, alquimista |
 | **pedras brutas** | **nenhuma**: a veia da caverna já dá a joia pronta (ORIGEM.md §6 F) | — | 1 postos: ourives |
@@ -97,10 +97,13 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | ✔ | cozinheiro · guardar (12 m ou mais) | cozinheiro | a despensa | vime, comida | 27 | – · – · 6/6 |  |
 | ◻ | taverneiro · cobrar | taverneiro | a tábua do fiado e a caixa da noite | madeira, moedas | 27 | – · 0/5 · 0/21 |  |
 | ◻ | guarda · vigiar | guarda | o posto do leão de chácara, à porta | — | 27 | – · 0/5 · 0/21 |  |
-| ◻ | taverneiro · hospedar (12 m ou mais) | taverneiro | o balcão com o livro dos hóspedes e o cofre dos valores | madeira, material de escrever | 27 | – · – · 0/6 |  |
-| ◻ | recrutador · recrutar | mercenário, mateiro, pirata | a mesa de quem recruta | madeira, material de escrever | 33 | – · 0/5 · 0/21 |  |
+| ◻ | taverneiro · hospedar (12 m ou mais) | taverneiro | o balcão com o livro dos hóspedes e o cofre dos valores | madeira, material de escrever (**tinta**: egipcio, asteca) | 27 | – · – · 0/6 |  |
+| ◻ | recrutador · recrutar | mercenário, mateiro, pirata | a mesa de quem recruta | madeira, material de escrever (**tinta**: egipcio, asteca) | 33 | – · 0/5 · 0/21 |  |
 | ◻ | carrasco · beber | carrasco | a mesa à parte | madeira | 34 | – · 0/5 · 0/21 |  |
-| ◻ | pescador · registrar | pescador | a tábua dos recordes na parede | madeira, material de escrever | 26 | – · 0/5 · 0/21 |  |
+| ◻ | pescador · registrar | pescador | a tábua dos recordes na parede | madeira, material de escrever (**tinta**: egipcio, asteca) | 26 | – · 0/5 · 0/21 |  |
+| ◻ | fregues · conversar | espião, pirata, ladrão | a sala dos fundos, com a mesa dela | madeira | 27 | – · 0/5 · 0/21 |  |
+| ◻ | fregues · riscar | bardo, quem deixa o nome | a parede dos rabiscos | — | 27 | – · 0/5 · 0/21 |  |
+| ◻ | servente · dormir (12 m ou mais) | servente | o quarto de quem serve | madeira, palha | 27 | – · – · 0/6 |  |
 
 ## Onda A — o palácio vivido e a casa rica
 
@@ -115,30 +118,34 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | ◐ | guarda · vigiar ×2/4/6 | guarda | de pé às portas de Estado | armas | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 12 |
 | ◐ | governante · cabeceira | quem governa | a cadeira alta da cabeceira | madeira, couro | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 12 |
 | ◻ | conselheiro · conselho ×9/15/23 | conselheiro, general, tesoureiro | a mesa grande do conselho | madeira | 40 | – · 0/1 · 0/3 |  |
-| ◐ | escriba/secretario · escrever | escriba | a mesa do taquígrafo | madeira, material de escrever | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 12 |
-| ◻ | governante · selar | quem governa | o gabinete, a escrivaninha com o selo e o livro do reino | madeira, cera, material de escrever | 40 | – · 0/1 · 0/3 |  |
-| ◻ | comandante · consultar | comandante | a mesa do mapa | madeira, material de escrever | 33 | – · 0/1 · 0/3 |  |
-| ◻ | conviva · comer/reclinar ×12/24/40 | conselheiro, embaixador | as mesas do banquete (o romano e o grego deitados) | madeira, comida | 40 | – · 0/1 · 0/3 |  |
+| ◐ | escriba/secretario · escrever | escriba | a mesa do taquígrafo | madeira, material de escrever (**tinta**: egipcio, asteca) | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 12 |
+| ◻ | governante · selar | quem governa | o gabinete, a escrivaninha com o selo e o livro do reino | madeira, cera, material de escrever (**tinta**: egipcio, asteca) | 40 | – · 0/1 · 0/3 |  |
+| ◻ | comandante · consultar | comandante | a mesa do mapa | madeira, material de escrever (**tinta**: egipcio, asteca) | 33 | – · 0/1 · 0/3 |  |
+| ◻ | conviva/honra · comer/reclinar ×12/24/40 | conselheiro, embaixador | as mesas do banquete (o romano e o grego deitados) | madeira, comida | 40 | – · 0/1 · 0/3 |  |
+| ◻ | familia · comer/reclinar ×4/6/8 | quem governa, herdeiro, órfão, criança, ancião | a mesa da família de quem governa | madeira, comida | 40 | – · 0/1 · 0/3 |  |
 | ◻ | musico · tocar | músico, bardo | o lugar dos músicos no banquete | madeira, couro | 39 | – · 0/1 · 0/3 |  |
-| ◻ | servente · servir ×1/2/3 | servo, servente | a copa e o provador | cerâmica | 28 | – · 0/1 · 0/3 |  |
+| ◻ | servente/criado/camareiro/provador · servir/provar ×1/2/3 | servo, servente | a copa e o provador | cerâmica | 28 | – · 0/1 · 0/3 |  |
 | ◐ | cozinheiro · cozinhar ×1/2/3 | cozinheiro, assassino | a cozinha do mestre-cuca | lenha, comida | 28 | – · 0/1 · 3/3 | nordico palacio 12 m, romano grande_palacio 16 m, grego grande_palacio 16 m, egipcio grande_palacio 16 m, asteca grande_palacio 16 m, nordico grande_palacio 16 m e mais 16 |
-| ◐ | tesoureiro · guardar ×1/2/2 | tesoureiro | os cofres do tesouro | madeira, metal (bronze ou ferro), moedas | 40 | – · 0/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 19 |
+| ◐ | tesoureiro/mordomo · guardar ×1/2/2 | tesoureiro | os cofres do tesouro | madeira, metal (bronze ou ferro), moedas | 40 | – · 0/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 19 |
 | ◻ | guarda · vigiar | guarda | o posto diante do tesouro | armas | 40 | – · 0/1 · 0/3 |  |
 | ◐ | guarda · armar ×1/2/2 | guarda | o armeiro da guarda | madeira, armas | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 12 |
 | ◐ | guarda · dormir ×2/4/6 | guarda | os catres da guarda | madeira, palha | 40 | – · 0/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 24 |
-| ◻ | servente · dormir ×6/10/16 | servo, escriba | o alojamento do pessoal | madeira, palha | 40 | – · 0/1 · 0/3 |  |
+| ◻ | servente/pessoal · dormir ×6/10/16 | servo, escriba | o alojamento do pessoal | madeira, palha | 40 | – · 0/1 · 0/3 |  |
 | ◻ | hospede · dormir ×1/2/4 | embaixador, cativo e preso | a ala dos hóspedes (o embaixador, o refém) | madeira, tecido | 40 | – · 0/1 · 0/3 |  |
 | ◐ | familia · dormir ×6/8/10 | quem governa, herdeiro, viúvo | os aposentos de quem governa | madeira, tecido | 40 | – · 1/1 · 2/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 9 |
 | ◻ | familia · cuidar | órfão, criança, ancião | o berço e a ama | madeira | 40 | – · 0/1 · 0/3 |  |
-| ◐ | escriba · arquivar ×1/2/2 | escriba, espião | a arca das cartas e o arquivo | madeira, material de escrever | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 13 |
-| ◐ | escriba · escrever ×2/4/4 | escriba | as mesas dos escribas | madeira, material de escrever | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 13 |
+| ◐ | escriba/arquivista · arquivar ×1/2/2 | escriba, espião | a arca das cartas e o arquivo | madeira, material de escrever (**tinta**: egipcio, asteca) | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 13 |
+| ◐ | escriba · escrever ×2/4/4 | escriba | as mesas dos escribas | madeira, material de escrever (**tinta**: egipcio, asteca) | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 13 |
 | ◻ | sacerdote · oficiar | sacerdote | o oratório da casa | o que arde na luz de cada povo, incenso | 38 | – · 0/1 · 0/3 |  |
 | ◻ | medico · curar | médico, curandeiro | a mesa do médico da corte | madeira, **ervas de remédio** | 38 | – · 0/1 · 0/3 |  |
-| ◻ | astronomo · observar | astrônomo | o terraço do astrólogo | material de escrever | 38 | – · 0/1 · 0/3 |  |
+| ◻ | astronomo · observar | astrônomo | o terraço do astrólogo | material de escrever (**tinta**: egipcio, asteca) | 38 | – · 0/1 · 0/3 |  |
 | ◻ | juiz · julgar | juiz | a cadeira do juízo, na audiência | madeira | 34 | – · 0/1 · 0/3 |  |
+| ◻ | acusado · ouvir/esperar | cativo e preso, foragido | o lugar do acusado, diante do juízo | madeira | 34 | – · 0/1 · 0/3 |  |
+| ◻ | testemunha · depor | testemunha | o lugar da testemunha | madeira | 34 | – · 0/1 · 0/3 |  |
+| ◻ | escriba/secretario · escrever | escriba | a mesa do escrivão, ao lado do juízo | madeira, material de escrever (**tinta**: egipcio, asteca) | 34 | – · 0/1 · 0/3 |  |
 | ◻ | preso · esperar | cativo e preso | a cela de espera | metal (bronze ou ferro) | 34 | – · 0/1 · 0/3 |  |
 | ◻ | governante · falar | quem governa, arauto | a varanda sobre a multidão | — | 40 | – · 0/1 · 0/3 |  |
-| ◻ | mensageiro · entregar | correio, mensageiro | a mesa do mestre do correio | madeira, material de escrever | 37 | – · 0/1 · 0/3 |  |
+| ◻ | mensageiro · entregar | correio, mensageiro | a mesa do mestre do correio | madeira, material de escrever (**tinta**: egipcio, asteca) | 37 | – · 0/1 · 0/3 |  |
 | ◐ | embaixador/suplicante · esperar ×2/6/8 | embaixador | os bancos da antecâmara | madeira | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 12 |
 | ◻ | escultor · expor | escultor, arqueólogo | o pedestal e a coleção | pedra | 39 | – · 0/1 · 0/3 |  |
 
@@ -164,7 +171,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | ✔ | visita · esperar (8 m ou mais) | visita | o vestíbulo | madeira | 23 | – · 2/2 · – |  |
 | ◻ | sacerdote/morador · oficiar (8 m ou mais) | órfão, criança, ancião | o altar da casa | o que arde na luz de cada povo, pedra | 23 | – · 0/2 · – |  |
 | ◻ | servente · dormir (8 m ou mais) | servo | a cama do criado | madeira, palha | 23 | – · 0/2 · – |  |
-| ◻ | mercador · escrever (8 m ou mais) | mercador | o escritório da casa mercante, com o cofre | madeira, material de escrever, moedas | 37 | – · 0/2 · – |  |
+| ◻ | mercador · escrever (8 m ou mais) | mercador | o escritório da casa mercante, com o cofre | madeira, material de escrever, moedas (**tinta**: egipcio, asteca) | 37 | – · 0/2 · – |  |
 | ◻ | colecionador · expor (8 m ou mais) | caçador de tesouros, arqueólogo, escultor | o lugar da coleção | pedra | 38 | – · 0/2 · – |  |
 
 ## Onda B — as casas do povo
@@ -205,15 +212,15 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | ◻ | preso · sentar | cativo e preso, pirata | a cela comum: o banco de pedra e as argolas | pedra, metal (bronze ou ferro) | 34 | – · – · 0/5 |  |
 | ◻ | preso · esperar | cativo e preso, foragido | a cela de espera de quem vai a juízo | madeira | 34 | – · – · 0/5 |  |
 | ◻ | condenado · esperar | cativo e preso, carrasco | a cela dos condenados | pedra, metal (bronze ou ferro) | 34 | – · – · 0/5 |  |
-| ✔ | carcereiro · escrever | guarda | a mesa com o livro dos presos | madeira, material de escrever | 34 | – · – · 5/5 |  |
+| ✔ | carcereiro · escrever | guarda | a mesa com o livro dos presos | madeira, material de escrever (**tinta**: egipcio, asteca) | 34 | – · – · 5/5 |  |
 | ✔ | carcereiro · chaves | guarda | o quadro das chaves | madeira, metal (bronze ou ferro) | 34 | – · – · 5/5 |  |
 | ✔ | carcereiro · velar/vigiar | guarda | o posto à vista das celas | madeira | 34 | – · – · 5/5 |  |
 | ◻ | carcereiro · dormir | guarda | o catre do carcereiro | madeira, palha | 34 | – · – · 0/5 |  |
 | ◻ | visita · falar | visita, juiz | a grade da visita, com o banco | madeira, metal (bronze ou ferro) | 34 | – · – · 0/5 |  |
-| ◻ | guarda · escrever | guarda, chefe da guarda | o posto da guarda: o livro das ocorrências, o quadro da ronda | madeira, material de escrever | 34 | – · – · 0/5 |  |
+| ◻ | guarda · escrever | guarda, chefe da guarda | o posto da guarda: o livro das ocorrências, o quadro da ronda | madeira, material de escrever (**tinta**: egipcio, asteca) | 34 | – · – · 0/5 |  |
 | ◻ | guarda · armar | guarda | o armeiro e o suporte das tochas | madeira, armas | 34 | – · – · 0/5 |  |
 | ◻ | guarda · provas | guarda, fiscal | a arca das provas | madeira, metal (bronze ou ferro) | 34 | – · – · 0/5 |  |
-| ◻ | recompensas · entregar | caçador de recompensas | o balcão e a tábua das recompensas | madeira, material de escrever, moedas | nenhum | – · – · 0/5 |  |
+| ◻ | recompensas · entregar | caçador de recompensas | o balcão e a tábua das recompensas | madeira, material de escrever, moedas (**tinta**: egipcio, asteca) | nenhum | – · – · 0/5 |  |
 | ◻ | juiz · ouvir | juiz | a sala de ouvir | madeira | 34 | – · – · 0/5 |  |
 | ◻ | cozinheiro/carcereiro · guardar | guarda | a despensa da ração | vime, comida | 34 | – · – · 0/5 |  |
 | ◻ | carrasco · acoitar | carrasco | o poste do açoite, no pátio | madeira, couro | 34 | – · – · 0/5 |  |
@@ -228,8 +235,8 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | ✔ | soldado · dormir ×6 | soldado, mercenário | o dormitório | madeira, palha | 33 | – · 4/4 · 3/3 |  |
 | ◻ | soldado · comer ×6 | soldado | o refeitório | madeira, comida | 33 | – · 0/4 · 0/3 |  |
 | ◻ | cozinheiro · cozinhar | cozinheiro | a cozinha do quartel | lenha, comida | 28 | – · 0/4 · 0/3 |  |
-| ✔ | comandante · escrever | comandante, general | a mesa do soldo e o quadro do turno | madeira, material de escrever, moedas | 33 | – · 4/4 · 2/3 |  |
-| ◻ | comandante · consultar | comandante | a mesa do mapa | madeira, material de escrever | 33 | – · 0/4 · 0/3 |  |
+| ✔ | comandante · escrever | comandante, general | a mesa do soldo e o quadro do turno | madeira, material de escrever, moedas (**tinta**: egipcio, asteca) | 33 | – · 4/4 · 2/3 |  |
+| ◻ | comandante · consultar | comandante | a mesa do mapa | madeira, material de escrever (**tinta**: egipcio, asteca) | 33 | – · 0/4 · 0/3 |  |
 | ◻ | comandante · dormir | comandante | o quarto do oficial | madeira, palha | 33 | – · 0/4 · 0/3 |  |
 | ◻ | mercenario · contratar | mercenário | onde se contrata por soldo | madeira, moedas | 33 | – · 0/4 · 0/3 |  |
 | ◻ | cavaleiro · selar | cavaleiro | a selaria e o poste dos cavalos | couro, madeira | 33 | – · 0/4 · 0/3 |  |
@@ -257,7 +264,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
-| ◻ | guarda · escrever | guarda, caçador de recompensas | o livro das ocorrências, a tábua das recompensas | madeira, material de escrever | nenhum | — |  |
+| ◻ | guarda · escrever | guarda, caçador de recompensas | o livro das ocorrências, a tábua das recompensas | madeira, material de escrever (**tinta**: egipcio, asteca) | nenhum | — |  |
 | ◻ | guarda · apagar | vigia do fogo | a bomba e os baldes | metal (bronze ou ferro), madeira, couro | nenhum | — |  |
 
 ### a casa do carrasco (não existe; a saída provável: uma casa fora dos muros)
@@ -270,7 +277,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
-| ◻ | comandante · consultar | comandante | a mesa do mapa | madeira, tecido, material de escrever | 33 | — |  |
+| ◻ | comandante · consultar | comandante | a mesa do mapa | madeira, tecido, material de escrever (**tinta**: egipcio, asteca) | 33 | — |  |
 
 ## Onda D — o porto e o fisco
 
@@ -284,19 +291,19 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | ◻ | estivador · chamada ×6 | estivador | o chão da chamada da manhã | — | 35 | – · – · – |  |
 | ◻ | capataz · escolher | capataz, estivador | o caixote do capataz da estiva | madeira | 35 | – · – · – |  |
 | ◻ | estivador · guindaste ×2 | estivador, roda do guindaste | o guindaste de roda | madeira, corda, metal (bronze ou ferro) | 35 | – · – · – |  |
-| ◻ | navegador · consultar | navegador | a tábua dos navios e das marés | madeira, material de escrever | 26 | – · – · – |  |
+| ◻ | navegador · consultar | navegador | a tábua dos navios e das marés | madeira, material de escrever (**tinta**: egipcio, asteca) | 26 | – · – · – |  |
 | ◻ | passageiro · comprar | explorador, pirata | o balcão das passagens | madeira, moedas | 35 | – · – · – |  |
 | ◻ | naval · construir ×2 | construtor naval, carpinteiro | a carreira do estaleiro | madeira, **breu e resina** | nenhum | – · – · – |  |
-| ◻ | fiscal · conferir | fiscal | a mesa da alfândega: a balança, a vara, o manifesto | madeira, metal (bronze ou ferro), material de escrever | 35 | – · – · – |  |
+| ◻ | fiscal · conferir | fiscal | a mesa da alfândega: a balança, a vara, o manifesto | madeira, metal (bronze ou ferro), material de escrever (**tinta**: egipcio, asteca) | 35 | – · – · – |  |
 | ◻ | guarda · vigiar | guarda, galeote | os guardas do cais, de noite | o que arde na luz de cada povo, armas | 35 | – · – · – |  |
-| ◻ | pescador · registrar | pescador | a tábua dos recordes do cais | madeira, material de escrever | 26 | – · – · – |  |
+| ◻ | pescador · registrar | pescador | a tábua dos recordes do cais | madeira, material de escrever (**tinta**: egipcio, asteca) | 26 | – · – · – |  |
 
 ### `armazem`
 
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
 | ✔ | estivador · entregar ×2 | estivador | os estrados e as baias | madeira | 35 | – · 4/4 · 11/11 |  |
-| ✔ | conferente · conferir | escriba, fiscal | a mesa com o livro da carga | madeira, material de escrever | 35 | – · 2/4 · 9/11 |  |
+| ✔ | conferente · conferir | escriba, fiscal | a mesa com o livro da carga | madeira, material de escrever (**tinta**: egipcio, asteca) | 35 | – · 2/4 · 9/11 |  |
 | ✔ | entregador · entregar | mercador, caravaneiro | quem entrega, à mesa | — | 35 | – · 2/4 · 9/11 |  |
 | ◻ | capataz · pagar | capataz | a sala do capataz: a mesa e a arca do pagamento | madeira, moedas | 35 | – · 0/4 · 0/11 |  |
 | ◻ | fiscal · lacrar | fiscal, contrabandista | a porta que se lacra | cera | 35 | – · 0/4 · 0/11 |  |
@@ -325,7 +332,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
-| ◻ | fiscal · conferir | fiscal | o balcão do manifesto, a balança, a vara de sondar | madeira, metal (bronze ou ferro), material de escrever | 35 | — |  |
+| ◻ | fiscal · conferir | fiscal | o balcão do manifesto, a balança, a vara de sondar | madeira, metal (bronze ou ferro), material de escrever (**tinta**: egipcio, asteca) | 35 | — |  |
 | ◻ | fiscal · apreender | fiscal, contrabandista | o depósito da apreensão | madeira, metal (bronze ou ferro) | 35 | — |  |
 
 ### o estaleiro (não existe; a saída provável: um degrau da doca (a carreira já mora nela))
@@ -338,7 +345,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
-| ◻ | navegador · consultar | navegador, marinheiro | a tábua dos navios, o livro, o balcão das passagens | madeira, material de escrever | 35 | — |  |
+| ◻ | navegador · consultar | navegador, marinheiro | a tábua dos navios, o livro, o balcão das passagens | madeira, material de escrever (**tinta**: egipcio, asteca) | 35 | — |  |
 
 ### o farol (não existe; a saída provável: um tipo novo, com o saber)
 
@@ -352,7 +359,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
-| ◐ | mercador/feirante · vender ×4/16 | mercador | as bancas | madeira | 37 | 2/2 · 18/26 · 24/34 | classico feira 12 m |
+| ◐ | mercador/feirante · vender ×4/16 | mercador | as bancas | madeira | 37 | 1/2 · 15/26 · 20/34 | romano feira 12 m, grego feira 12 m, egipcio feira 12 m, asteca feira 12 m, nordico feira 12 m, classico feira 12 m |
 | ◐ | fregues · comprar ×4/16 | órfão, criança, ancião, ladrão | o lado de cá das bancas | — | 37 | 2/2 · 18/26 · 24/34 | classico feira 12 m |
 | ◻ | fiscal · medir | fiscal | a mesa de pedra das medidas e os pesos da cidade | pedra, metal (bronze ou ferro) | 34 | 0/2 · 0/26 · 0/34 |  |
 | ◻ | cambista · trocar | banqueiro | a mesa do cambista | madeira, moedas | nenhum | 0/2 · 0/26 · 0/34 |  |
@@ -380,7 +387,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
-| ✔ | escriba/conferente · escrever/conferir | escriba, fiscal | o lugar de pesar e anotar | madeira, material de escrever | 37 | 2/4 · 16/27 · 22/32 |  |
+| ✔ | escriba/conferente · escrever/conferir | escriba, fiscal | o lugar de pesar e anotar | madeira, material de escrever (**tinta**: egipcio, asteca) | 37 | 2/4 · 16/27 · 22/32 |  |
 | ✔ | entregador · entregar | lenhador, construtor | a porta das carroças | — | 37 | 1/4 · 10/27 · 11/32 |  |
 | ◻ | guarda · vigiar | guarda, ladrão | a guarda do armazém (L-16) | o que arde na luz de cada povo, armas | nenhum | 0/4 · 0/27 · 0/32 |  |
 | ◻ | fiscal · lacrar | fiscal | a porta que se lacra | cera | 34 | 0/4 · 0/27 · 0/32 |  |
@@ -391,7 +398,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 |---|---|---|---|---|---|---|---|
 | ◻ | agricultor · entregar | agricultor | a boca das tulhas | madeira, cereal | 28 | 0/4 · 0/6 · 0/6 |  |
 | ◻ | fiscal · medir | fiscal | as medidas do grão | madeira, metal (bronze ou ferro) | 34 | 0/4 · 0/6 · 0/6 |  |
-| ◻ | escriba · escrever | escriba | a conta da colheita | madeira, material de escrever | 28 | 2/4 · 2/6 · 0/6 |  |
+| ◻ | escriba · escrever | escriba | a conta da colheita | madeira, material de escrever (**tinta**: egipcio, asteca) | 28 | 2/4 · 2/6 · 0/6 |  |
 
 ### a padaria (não existe; a saída provável: um tipo novo)
 
@@ -534,9 +541,9 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | ✔ | sacerdote · guardar | sacerdote, saqueador de túmulos | o tesouro do templo | madeira, metal (bronze ou ferro) | 38 | 4/4 · 6/6 · 7/7 |  |
 | ◻ | sacerdote · vestir | sacerdote | a sacristia: a arca das vestes | madeira, tecido | 38 | 0/4 · 0/6 · 0/7 |  |
 | ◻ | sacerdote · dormir | sacerdote | a cama do sacerdote | madeira, palha | 38 | 0/4 · 0/6 · 0/7 |  |
-| ◻ | escriba · arquivar (16 m ou mais) | escriba, caçador de tesouros | o arquivo: a lista dos mortos | madeira, material de escrever | 38 | – · 0/1 · 0/5 |  |
+| ◻ | escriba · arquivar (16 m ou mais) | escriba, caçador de tesouros | o arquivo: a lista dos mortos | madeira, material de escrever (**tinta**: egipcio, asteca) | 38 | – · 0/1 · 0/5 |  |
 | ◻ | sacerdote · calendario (16 m ou mais) | guardião do calendário | a parede do calendário | **tinta e pigmento** | 38 | – · 0/1 · 0/5 |  |
-| ◻ | astronomo · observar (16 m ou mais) | astrônomo | o terraço das estrelas | pedra, material de escrever | 38 | – · 0/1 · 0/5 |  |
+| ◻ | astronomo · observar (16 m ou mais) | astrônomo | o terraço das estrelas | pedra, material de escrever (**tinta**: egipcio, asteca) | 38 | – · 0/1 · 0/5 |  |
 | ◻ | sacerdote · expor (16 m ou mais) | arqueólogo | o lugar das relíquias | pedra | 38 | – · 0/1 · 0/5 |  |
 | ◻ | sacerdote · governar (24 m ou mais) | sumo-sacerdote | a sala do sumo-sacerdote | madeira | 38 | – · – · 0/1 |  |
 | ◻ | curandeiro · curar (16 m ou mais) | curandeiro, médico | o dormitório dos doentes e a mesa de quem cura | palha, **ervas de remédio** | 38 | – · 0/1 · 0/5 |  |
@@ -547,9 +554,9 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
 | ✔ | copista · escrever ×1/3 | escriba | o scriptorium | madeira, material de escrever, **tinta e pigmento** | 38 | – · 1/1 · 18/18 |  |
-| ✔ | leitor · ler ×4/16 | filósofo, naturalista, bardo | as mesas de leitura | madeira | 38 | – · 1/1 · 18/18 |  |
+| ◐ | leitor · ler ×4/16 | filósofo, naturalista, bardo | as mesas de leitura | madeira | 38 | – · 1/1 · 18/18 | classico biblioteca 8 m |
 | ✔ | copista · arquivar ×2/6 | escriba | as estantes | madeira | 38 | – · 1/1 · 18/18 |  |
-| ◻ | bibliotecario · catalogar | bibliotecário-mor | o catálogo na entrada | madeira, material de escrever | 38 | – · 0/1 · 0/18 |  |
+| ◻ | bibliotecario · catalogar | bibliotecário-mor | o catálogo na entrada | madeira, material de escrever (**tinta**: egipcio, asteca) | 38 | – · 0/1 · 0/18 |  |
 | ◻ | mestre · ensinar (12 m ou mais) | filósofo, escriba, órfão, criança, ancião | a sala da escola: a cadeira do mestre | madeira | 38 | – · – · 0/1 |  |
 | ◻ | leitor/aluno · ouvir ×6 (12 m ou mais) | órfão, criança, ancião | os bancos dos discípulos | madeira | 38 | – · – · 0/1 |  |
 | ◻ | arqueologo · restaurar (12 m ou mais) | arqueólogo | a sala das antiguidades e a bancada de restaurar | madeira, cerâmica, **cal e gesso** | 38 | – · – · 0/1 |  |
@@ -597,13 +604,13 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
-| ◻ | mestre · ensinar | filósofo, escriba | a cadeira do mestre e os bancos | madeira, material de escrever | 38 | — |  |
+| ◻ | mestre · ensinar | filósofo, escriba | a cadeira do mestre e os bancos | madeira, material de escrever (**tinta**: egipcio, asteca) | 38 | — |  |
 
 ### o observatório (não existe; a saída provável: o terraço do templo)
 
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
-| ◻ | astronomo · observar | astrônomo | o gnômon e o caderno do céu | pedra, metal (bronze ou ferro), material de escrever | 38 | — |  |
+| ◻ | astronomo · observar | astrônomo | o gnômon e o caderno do céu | pedra, metal (bronze ou ferro), material de escrever (**tinta**: egipcio, asteca) | 38 | — |  |
 
 ### o templo da cura e o hospital (não existe; a saída provável: um degrau do templo)
 
@@ -755,8 +762,8 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
-| ◻ | escriba · escrever ×2 | escriba, recenseador | as mesas dos escribas | madeira, material de escrever | 38 | – · – · – |  |
-| ◻ | escriba · arquivar | escriba, censor | o arquivo das listas e dos mapas dos campos | madeira, material de escrever | 38 | – · – · – |  |
+| ◻ | escriba · escrever ×2 | escriba, recenseador | as mesas dos escribas | madeira, material de escrever (**tinta**: egipcio, asteca) | 38 | – · – · – |  |
+| ◻ | escriba · arquivar | escriba, censor | o arquivo das listas e dos mapas dos campos | madeira, material de escrever (**tinta**: egipcio, asteca) | 38 | – · – · – |  |
 | ◻ | escriba · atender | escriba, medidor dos campos | o balcão do povo | madeira | 38 | – · – · – |  |
 | ◻ | juiz · julgar | juiz | a sala do tribunal: a cadeira do juízo | madeira, pedra | 34 | – · – · – |  |
 | ◻ | juri · votar ×6 | juiz | os bancos do júri e as urnas | madeira, cerâmica | 34 | – · – · – |  |
@@ -767,7 +774,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
 | ◻ | cobrador · cobrar ×2 | fiscal | o balcão e a balança | madeira, metal (bronze ou ferro) | 34 | – · – · – |  |
-| ◻ | cobrador · escrever | fiscal | o livro do imposto e o mapa dos campos | madeira, material de escrever | 34 | – · – · – |  |
+| ◻ | cobrador · escrever | fiscal | o livro do imposto e o mapa dos campos | madeira, material de escrever (**tinta**: egipcio, asteca) | 34 | – · – · – |  |
 | ◻ | cobrador · guardar | fiscal, ladrão | o cofre | madeira, metal (bronze ou ferro), moedas | 34 | – · – · – |  |
 | ◻ | moedeiro · cunhar | ourives, falsificador | o cunho, a bigorna e o forno | metal (bronze ou ferro), lenha | 34 | – · – · – |  |
 
@@ -776,13 +783,13 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
 | ✔ | orador · falar | quem governa, agitador, filósofo | a pedra de falar | pedra | 40 | 4/4 · 17/17 · 23/23 |  |
-| ✔ | ouvinte · ouvir ×5 | órfão, criança, ancião | o chão em volta da pedra | — | 40 | 4/4 · 17/17 · 23/23 |  |
+| ◐ | ouvinte · ouvir ×5 | órfão, criança, ancião | o chão em volta da pedra | — | 40 | 4/4 · 17/17 · 23/23 | classico |
 | ✔ | passante · conversar ×4 | órfão, criança, ancião, mendigo | o largo | — | 40 | 4/4 · 17/17 · 23/23 |  |
 | ◻ | arauto · arauto | arauto | ao lado da pedra | — | 40 | 0/4 · 0/17 · 0/23 |  |
 | ◻ | fiscal · medir | fiscal | a mesa de pedra das medidas | pedra, metal (bronze ou ferro) | 34 | 0/4 · 0/17 · 0/23 |  |
 | ◻ | juri · votar | juiz | o lugar do júri e das urnas | pedra, cerâmica | 34 | 0/4 · 0/17 · 0/23 |  |
 | ◻ | preso · expor | carrasco, cativo e preso | o pelourinho | madeira, metal (bronze ou ferro) | 34 | 0/4 · 0/17 · 0/23 |  |
-| ◻ | escriba · contar | recenseador, censor | a mesa do censo | madeira, material de escrever | 38 | 0/4 · 0/17 · 0/23 |  |
+| ◻ | escriba · contar | recenseador, censor | a mesa do censo | madeira, material de escrever (**tinta**: egipcio, asteca) | 38 | 0/4 · 0/17 · 0/23 |  |
 | ◻ | escriba · gravar | escultor, escriba | a pedra da lei | pedra, ferramentas | 39 | 0/4 · 0/17 · 0/23 |  |
 | ◻ | passante · horas | relógio de sol, astrônomo | o relógio de sol | pedra, metal (bronze ou ferro) | 38 | 0/4 · 0/17 · 0/23 |  |
 
@@ -816,7 +823,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
 | ◻ | juiz · julgar | juiz | a cadeira do juízo, o acusado, a testemunha | madeira, pedra | 34 | — |  |
-| ◻ | escriba · escrever | escriba | o escrivão e o relógio de água | madeira, material de escrever, cerâmica | 34 | — |  |
+| ◻ | escriba · escrever | escriba | o escrivão e o relógio de água | madeira, material de escrever, cerâmica (**tinta**: egipcio, asteca) | 34 | — |  |
 
 ### o moinho (não existe; a saída provável: um tipo novo, com o saber)
 
