@@ -15,7 +15,7 @@ from forma import Peca, mat, rot_x, rot_y, rot_z, v3, u, nrm
 from scipy import ndimage as nd
 from types import SimpleNamespace as SN
 TAU, PI = 2 * math.pi, math.pi; passo = nt.passo; lin = t.lin; F32 = np.float32; ES = f.ESPELHO; I4 = np.eye(4)
-A = Atelie('nordico', grupo='corte', herois=('cama-corte',), Q={'cama-corte': dict(a=30, n=26, o=36), 'festa-corte': dict(a=38, n=34, o=42), 'miudos-corte': dict(a=40, n=36, o=44)}, relevo={'cama-corte': .6, 'festa-corte': .5, 'miudos-corte': .4}); feito, assado = A.feito, A.assado
+A = Atelie('nordico', grupo='corte', herois=('cama-corte',), Q={'cama-corte': dict(a=23, n=16, o=22), 'festa-corte': dict(a=36, n=30, o=36), 'miudos-corte': dict(a=32, n=23, o=28)}, relevo={'cama-corte': .6, 'festa-corte': .5, 'miudos-corte': .4}); feito, assado = A.feito, A.assado
 def guarda(s, tex, modelos): A.guarda(s, tex, {n: dict(x, set=next(iter(tex))) for n, x in modelos.items()})   # (the picture's name in the pack is not the set's: the first file has its own 'cama')
 TAM = int(os.environ.get('NOBRE_TAM', 0))      # (a draft's side; 0: each set's own)
 PPM = 1000 if TAM in (0, 2048) else 600
@@ -436,7 +436,8 @@ def cama(tam=0):
     fe, = leva(p, 'fera'); b = f.fecha_normais(f.decima(f.Malha(fe.leve.V, fe.leve.tri(), uv=fe.leve.uv), 400, uv='mantem'), 100); p = p + [SN(nome='atras', leve=b, longe=None, vezes=[np.diag([1., 1, -1, 1]) @ M for M in fe.vezes])]   # (the two that look at the wall: the same head, fewer cuts)
     pau_ = ('poste', 'soleira', 'peitoril', 'rodape', 'verga', 'verga-tras', 'canto-porta', 'porta-tras', 'lado', 'fundo', 'tampa', 'fera', 'atras', 'capitel', 'gola', 'esteira'); roupa = ('fronha', 'cortina', 'urso'); lo = lambda *n: niveis(leva(p, *n), {'fera': 340, 'atras': cabeca_longe, 'soleira': 90, 'verga': 90, 'verga-tras': 30, 'gola': 14, 'manta-vermelha': 60, 'manta-azul': 60, 'cortina': 60, 'urso': 80, 'porta-a': 70, 'porta-b': 70, 'fronha': 24, 'esteira': 24, 'poste': 8, 'capitel': 0, 'canto-porta': 0}); anc = dict(deita1=(-.33, .62, -.35), deita2=(.33, .62, -.35), beira=(0, .56, .90))
     q = next(x for x in p if x.nome == 'verga-tras'); q.leve = f.fecha_normais(f.decima(f.Malha(q.leve.V, q.leve.tri(), uv=q.leve.uv), 90, uv='mantem'), 80)   # (its flat back)
-    guarda('cama', {'cama-corte': dict(t=tex)}, {'cama-fechada': dict(lods=lo(*pau_, 'porta-a', 'manta-vermelha', *roupa), anc=anc), 'cama-fechada-nua': dict(lods=lo(*pau_, 'porta-b'), anc=anc), 'roupa-cama': dict(lods=lo('manta-azul', *roupa))})
+    # (the box and its straw; the wool and the fur apart, on the same foot, in two colours: laid only where the people has them, D-1094. 'porta-b', the green serpents, is in the picture too: a second box weighs 256 KB)
+    guarda('cama', {'cama-corte': dict(t=tex)}, {'cama-fechada': dict(lods=lo(*pau_, 'porta-a'), anc=anc), **{'cama-roupa' + k: dict(lods=lo(c, *roupa)) for k, c in (('', 'manta-vermelha'), ('-2', 'manta-azul'))}})
 
 
 @feito
@@ -451,7 +452,7 @@ def festa(tam=0):
 def miudos(tam=0):
     p, m, dens = assado('miudos', lambda: _miudos(tam or (TAM or 2048))); T = t.Tela(m, dens); no.carvalhos(T, (3, 5), ()); cl = T.id(5) * 1.; T.alt = T.alt * .3; T.poe(t.madeira(T, (1, 0, 0), '#b98a55', '#7a4f28', esc=.0030, rug=.50, s=63), cl); T.alt = T.alt * (1 - .8 * cl); T.poe(t.madeira(T, (0, 1, 0), '#c79a5c', '#7d5630', esc=.004, rug=.55, s=61), T['gasto'] * .9)   # (what touches food is maple, scrubbed; the withies, peeled)
     tinge(T, (), (), (), 37, 4); n = t.ruido(T.P * [1, 1, 1], .030, 71, 4)[..., None]; x = t.passo(-.12, .10, T.P[..., 0:1] + .06 * (n - .5)); ch = t.mist(t.lin('#cdb58a') * (.75 + .5 * n), t.lin('#2a1a12') * (.7 + .7 * n), x[..., 0]); T.poe((ch, .24, 0., 0.), T.id(10)); T.poe(t.bronze(T, rug=.28, quanto=.40, s=5), T.id(11)); T.suja('#1c120a', .5, .05, T.id(10, 11), longe=.1); tex = T.fim(ao=.95); tex = no.meia(tex) if tex[0].shape[0] > 1024 else tex
-    L_ = lambda q: [x for x in p if x.modelo == q]; lg = dict(tonel=80, tampo=52, pega=0, torneira=0, chave=0, liga=0, fera=cabeca_longe, concha=16, cabo=8, corno=44, bocal=26, ponta=6, caneco=52, asa=14, prato=40, **{'forca-a': 6, 'forca-b': 6, 'pes-t': 0, 'fera-t': cabeca_longe})
+    L_ = lambda q: [x for x in p if x.modelo == q]; lg = dict(tonel=80, tampo=52, pega=0, torneira=0, chave=0, liga=0, fera=cabeca_longe, concha=0, cabo=0, corno=44, bocal=26, ponta=6, caneco=52, asa=14, prato=40, **{'forca-a': 6, 'forca-b': 6, 'pes-t': 0, 'fera-t': cabeca_longe})
     guarda('miudos', {'miudos-corte': dict(t=tex)}, {n: dict(lods=niveis(L_(q), lg), anc=a) for n, q, a in (('barril', 'b', dict(apoio1=(0, .850, .09, .20, .12), torneira=(0, .32, .345))), ('chifre', 'h', {}), ('caneca', 'c', {}), ('prato', 'p', dict(apoio1=(0, .011, 0, .16, .16))), ('tabua-carne', 't', dict(apoio1=(-.055, .036, 0, .42, .22))))})
 
 
