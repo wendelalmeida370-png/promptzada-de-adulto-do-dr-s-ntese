@@ -346,7 +346,7 @@ As quatro perguntas da lei (D-1226), com o lugar onde o jogo as responde:
 
 | Pergunta | Onde se lê | O que decide |
 |---|---|---|
-| **A cidade tem?** | `V.stoneSpare`, a madeira livre, as artes, `G.Origem.had` | de que é feita cada casa do cais; se há tijolo, bronze, vidro de lanterna |
+| **A cidade tem?** | `V.stoneSpare`, a madeira livre, as artes, `G.Origem.had` | de que é feita cada casa do cais; se há tijolo, bronze, chifre para a lanterna |
 | **De quem é?** | do povo: `f.stock`, as rotas que tocam a doca (`r.trips`), `b.lastCargo` | o degrau: `In.wealthRule('doca')`, com a paciência do motor; os outros três tipos leem o dela |
 | **Em que rua?** | a chave `cais` da vida do bairro (`G.Urban`), a distância do armazém | qual casa do cais se faz primeiro: a da carga |
 | **Em que cidade?** | o degrau da cidade, a gente | quantos módulos, e se há alfândega |
@@ -724,7 +724,7 @@ O zero é a linha do mar, na quina esquerda do estaleiro. O **x** corre ao longo
 estar em y −4, 0 ou +4 em relação ao vizinho; a parede do desnível é da forma. **Faltou terra:** saem, nesta ordem, a alfândega (vira a mesa sob o
 toldo, no próprio cais), o estaleiro (a clareira de 8 × 8), e o armazém, que vai para cima do cais num módulo coberto (`B3.closedPart`, `build3d.js:4104`).
 
-**Alturas**, medidas da água: praia 0,3 a 0,5; traves 0,77; pedra 1,30, com o degrau baixo de 0,55 junto às escadas; o chão da doca, 1,5 a 2. Do cais à
+**Alturas**, medidas da água: praia 0,3 a 0,5; traves 0,77 (a do passadiço desenhado hoje: `build3d.js:2650` e seguintes); pedra 1,30, com o degrau baixo de 0,55 junto às escadas; o chão da doca, 1,5 a 2. Do cais à
 porta há um ou dois degraus de 0,18, da forma, onde é preciso: o corpo do jogador sobe até 0,60 sem saltar (`avatar.js:42`), e os degraus ficam bem abaixo disso.
 
 ### 11.2 As vagas
