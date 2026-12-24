@@ -126,7 +126,7 @@
   };
   const sorteia = (p, ac) => { let t = 0; for (const x of p) t += x; let r = ac.um() * t; for (let k = 0; k < p.length; k++) { r -= p[k]; if (r <= 0) return k; } return p.length - 1; };
   const quer = o => { o = o || {}; const f = [0, 1, 3].includes(o.forca) ? o.forca : 2; return { forca: f, jeito: o.jeito || {}, acaso: o.acaso }; };
-  const MAOS = { 0: 1, 1: 2, 2: 4, 3: 8 };
+  const MAOS = { 0: 1, 1: 2, 2: 4, 3: 6 };
 
   // ------------------------------ as portas ------------------------------
   // a escolha da rodada → { id, acesa, milagre, alvo }
@@ -136,7 +136,7 @@
       const u = J.map((_, a) => { let t = 0; for (const m of M) { let q = 0; for (const x of m.t[a]) q += x; t += q / m.t[a].length; } return t / M.length; }); const mx = Math.max(...u);
       p = u.map((x, k) => (o.forca && x < mx - 0.22 ? 0 : Math.exp((x - mx) / (o.forca ? 0.14 : 0.03)) * (J[k].acesa && o.forca ? 0.6 : 1)));     // (distraído, sim; bobo, não)
     } else {
-      const m = mistura(M, o.forca === 3 ? 180 : 70), mx = Math.max(...m.u), solta = (o.forca === 3 ? 0 : 0.35) + 0.22 * (o.jeito.blefe || 0);
+      const m = mistura(M, o.forca === 3 ? 150 : 70), mx = Math.max(...m.u), solta = (o.forca === 3 ? 0 : 0.35) + 0.22 * (o.jeito.blefe || 0);
       p = Array.from(m.p, (x, k) => (x < 0.03 ? 0 : x) * (1 - solta) + solta * Math.exp((m.u[k] - mx) / (0.05 + 0.05 * (o.jeito.blefe || 0))) / n);
     }
     const e = Object.assign({}, J[sorteia(p, ac)]); const L = v.eu, mil = R.MILAGRES[L.mil];
