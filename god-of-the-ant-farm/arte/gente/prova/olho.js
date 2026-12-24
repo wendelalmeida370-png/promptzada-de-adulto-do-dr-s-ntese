@@ -67,6 +67,8 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 		// (a hall: dark, with its tall windows where the day comes in, and columns; at night its fire low and wide)
 		float j = az * 1.9099, k = abs( fract( j ) - 0.5 ), lj = larg + 0.05, jan = smoothstep( 0.19 + lj, 0.19 - lj, k ) * smoothstep( 0.16 - lj, 0.16 + lj, w.y ) * smoothstep( 0.66 + 2.0 * lj, 0.66 - 2.0 * lj, w.y ) * step( 0.45, fract( sin( floor( j ) * 12.9898 ) * 43758.5453 ) );
 		vec3 s = ceu * ( 0.10 + 0.25 * smoothstep( 0.2, - 0.5, w.y ) + 2.8 * jan ); float q = dot( w, df ); s += fogo * ( 0.22 + 0.30 * smoothstep( 0.1, - 0.6, w.y ) + 5.5 * pow( saturate( q ), 26.0 ) + 1.2 * pow( saturate( q ), 5.0 ) ); f = mix( f, s, dentro );
+		// (and by night the fire's own touch, high on the pupil's edge by its side, as out of doors the sky's)
+		vec3 lf = df * oV, dc2 = normalize( vec3( clamp( lf.x, - 0.42, 0.42 ), 0.50, 0.80 ) ); toque += fogo * dentro * 22.0 * ( 1.0 - 0.8 * oMole ) * smoothstep( 0.13 + larg, 0.13 - larg - 0.05, acos( clamp( dot( r, dc2 ), - 1.0, 1.0 ) ) );
 	}
 	float e; float p = oPalp( oP, r, 0.28 + larg, e ), fio = 0.62 + 0.38 * sin( r.x * 46.0 + 3.0 * sin( r.x * 9.0 ) ); e *= mix( 0.5, fio, smoothstep( 0.10, 0.03, oLarg ) );
 	// (the brow and the nose are before the eye too: dark, the colour of flesh in shade)
@@ -89,7 +91,7 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 		float ro = length( pd.xy ); vec3 nb = pd / length( pd ), nc = normalize( pd - vec3( 0.0, 0.0, oR.w ) ); float kc = 1.0 - smoothstep( oI.x - 0.35, oI.x + 0.75, ro );
 		vec2 bu = pd.xy / max( ro, 1e-4 ) * acos( clamp( nb.z, - 1.0, 1.0 ) ) * 0.358099 + 0.5; if ( oE == 1 ) bu.x = 1.0 - bu.x; vec4 b = texture2D( oTB, bu );
 		// the wet lies on a skin that is not even: outside the cornea its mirror breaks into soft pieces
-		vec3 on = vec3( sin( pd.y * 1.9 + b.b * 9.0 ), sin( pd.x * 2.3 + b.b * 11.0 ), 0.0 ) * 0.055 * ( 1.0 - kc ); vec3 nd = normalize( mix( nb, nc, kc ) + on ); oMole = 1.0 - kc; oVala = 4.0 * kc * ( 1.0 - kc );
+		vec3 on = vec3( sin( pd.y * 1.9 + b.b * 9.0 ), sin( pd.x * 2.3 + b.b * 11.0 ), 0.0 ) * 0.055 * ( 1.0 - kc ); vec3 nd = normalize( mix( nb, nc, kc ) + on ); oMole = 1.0 - kc; oVala = 4.0 * kc * ( 1.0 - kc ); oGota = 1.0 - 0.75 * kc * smoothstep( oI.x - 2.2, oI.x - 0.7, ro );   // (a light mirrored at the very rim of the iris is a button sewn to it: it goes down there)
 		oN = G * nd; oNb = normalize( G * normalize( mix( nb, nc, 0.25 * kc ) ) );
 		if ( vOq.y > 2.5 ) { oNb = normalize( vOn ); oN = normalize( oNb + G * on ); }
 		// the white: warm grey, darker and pinker to the corners, amber where the sun and the years were, its veins, and grey-blue at the foot of the cornea
