@@ -43,7 +43,7 @@
     }
     let letras = Ar.prontas.has('TabNumeros'); function numero(n) { if (!um) return; if (letras) um.uNum.value = Ar.numero(n); um.uCorN.value.copy(CORN[n > t.escrita ? 'mais' : n < t.escrita ? 'menos' : 'normal']); }
     t.olha = i => { const q = T.carta(i); if (!q) return Promise.resolve(); t.id = i; t.escrita = q.f + (t.ouro ? 1 : 0); t.n = o.forca != null ? o.forca : t.escrita; o.forca = null; Pl.poeRaridade(u, q.rar, t.ouro); poeMoeda(); numero(t.n); return (t.pronta = cara(i)); };
-    t.pronta = Promise.all(veste()); if (id) { const v = t.pronta; t.olha(id); t.pronta = Promise.all([v, t.pronta]); }
+    t.pronta = o.soFrente ? Promise.resolve() : Promise.all(veste()); if (id) { const v = t.pronta; t.olha(id); t.pronta = Promise.all([v, t.pronta]); }
     t.forca = (n, q) => {
       if (n === t.n && !(q && q.de != null)) return Promise.resolve(); if (q && q.de != null) numero(t.n = q.de); const de = t.n; t.n = n; if (!moeda || !t.obj.visible) { numero(n); return Promise.resolve(); }
       const vez = ++giro, sobe = n >= de ? 1 : -1; let trocou = false;

@@ -65,12 +65,12 @@
   const cenaDorme = nome => { if (T.Cena && T.Cena.pausa && S.temCena()) T.tenta('telas.cena', () => T.Cena.pausa(!!nome && reg[nome] && reg[nome].o.fundo !== 'cena')); };
   S.abre = (nome, o) => {
     const antes = S.atual; for (const x of S.pilha.slice()) x.fim(null); if (antes) { antes.viva = false; antes.fim(null); }
-    const t = monta(nome, o); if (!t) return Promise.resolve(null); if (t.viva) { S.atual = t; S.nome = nome; const m = reg[nome].o.musica; if (m) S.musica(typeof m === 'function' ? m(o || {}) : m);
+    const t = monta(nome, o); if (!t) return Promise.resolve(null); if (t.viva) { S.atual = t; S.nome = nome; T.diz('tela', nome); const m = reg[nome].o.musica; if (m) S.musica(typeof m === 'function' ? m(o || {}) : m);
       } setTimeout(() => { if (S.atual === t) cenaDorme(nome); }, 450); if (reg[nome].o.fundo === 'cena') cenaDorme(null);
     return t.promessa;
   };
   S.sobre = (nome, o) => { const t = monta(nome, o, true); if (!t) return Promise.resolve(null); if (t.viva) S.pilha.push(t); return t.promessa; };
-  S.fecha = () => { for (const x of S.pilha.slice()) x.fim(null); if (S.atual) S.atual.fim(null); cenaDorme(null); };
+  S.fecha = () => { for (const x of S.pilha.slice()) x.fim(null); if (S.atual) S.atual.fim(null); cenaDorme(null); T.diz('tela', null); };
   if (typeof document !== 'undefined') document.addEventListener('keydown', e => {
     const t = S.pilha[S.pilha.length - 1] || S.atual; if (!t || !t.viva) return; const digita = /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '');
     if (e.key === 'Escape') { const f = t.acoes.voltar; if (f) { e.preventDefault(); S.som('botao'); T.tenta('telas.esc', () => f()); } }

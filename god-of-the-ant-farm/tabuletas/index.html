@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tabuletas</title>
+<meta name="claude:search" content="Tabuletas é um jogo de cartas em português, para uma pessoa, no celular ou no PC. Deuses, criaturas e heróis de seis povos antigos vêm pintados em tábuas que se pegam, se viram e se batem numa mesa de taverna. A primeira partida ensina jogando; depois há a Jornada, com rivais de cada povo, arcas, baralhos para montar e um Álbum de 179 tabuletas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0705">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='2' width='20' height='28' rx='3' fill='%2344291a' stroke='%23dba548' stroke-width='2'/%3E%3Cpath d='M18 7l-7 10h5l-2 8 7-11h-5z' fill='%23fbe3a2'/%3E%3C/svg%3E">
+<link rel="preload" href="fontes/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/telas.css">
+<link rel="stylesheet" href="css/mesa.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0705; overflow: hidden; overscroll-behavior: none; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  /* a abertura: já está de pé antes de qualquer peça do jogo chegar; o nome se acende conforme elas chegam */
+  #abertura { position: fixed; inset: 0; z-index: 40; background: #0d0705; color: #f6ead0; font: 17px/1.35 'Alegreya', 'Palatino Linotype', Palatino, Georgia, serif; transition: opacity .7s ease; }
+  #abertura.foi { opacity: 0; pointer-events: none; }
+  #abertura p { margin: 0; }
+  #abertura .carrega { padding: 0 24px 24%; }
+  #abertura button { font: 700 18px/1.12 'Cinzel', Georgia, serif; color: #2a190e; background: linear-gradient(#fbe3a2, #dba548 55%, #8d6426); border: 0; border-radius: 5px; min-height: 52px; padding: 10px 26px; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="mesa" hidden></div>
+<div id="telas"></div>
+<div id="abertura" role="status">
+  <div class="noite" aria-hidden="true"><i class="viga"></i><i class="luz"></i><i class="tampo"></i><i class="vela v1"><b></b></i><i class="vela v2"><b></b></i><i class="po"></i></div>
+  <div class="carrega"><div class="chama-viva" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="letreiro" role="progressbar" aria-label="Carregando" aria-valuemin="0" aria-valuemax="100"><span class="nome apagado">TABULETAS</span><span class="nome aceso" aria-hidden="true">TABULETAS</span></div>
+    <p class="fala">Acendendo as velas…</p></div>
+</div>
+<script>
+  // quantas peças já chegaram: o nome da abertura se acende com elas (o resto da conta é do principal.js)
+  window.T = {}; window.ABRE = { n: 0, de: 49, k: 0, falta: [],
+    poe: function (k) { this.k = Math.max(this.k, Math.min(1, k)); document.getElementById('abertura').style.setProperty('--k', this.k); } };
+  document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT') ABRE.poe(++ABRE.n / ABRE.de * .55); }, true);
+  document.addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT') ABRE.falta.push(e.target.getAttribute('src')); }, true);
+</script>
+<script defer src="js/base.js"></script>
+<script defer src="arte/indice.js"></script>
+<script defer src="js/cartas-dados.js"></script>
+<script defer src="lib/three.min.js"></script>
+<script defer src="js/cena.js"></script>
+<script defer src="js/cena-luz.js"></script>
+<script defer src="js/cena-lugar.js"></script>
+<script defer src="js/tabuleta-sinais.js"></script>
+<script defer src="js/tabuleta-forma.js"></script>
+<script defer src="js/tabuleta-arte.js"></script>
+<script defer src="js/tabuleta-pele.js"></script>
+<script defer src="js/tabuleta.js"></script>
+<script defer src="js/tabuleta-quebra.js"></script>
+<script defer src="js/regra-tabelas.js"></script>
+<script defer src="js/regra.js"></script>
+<script defer src="js/ia.js"></script>
+<script defer src="js/colecao.js"></script>
+<script defer src="js/jornada.js"></script>
+<script defer src="js/falas.js"></script>
+<script defer src="js/guarda.js"></script>
+<script defer src="js/efeitos.js"></script>
+<script defer src="js/efeitos-forma.js"></script>
+<script defer src="js/efeitos-pecas.js"></script>
+<script defer src="js/efeitos-poderes.js"></script>
+<script defer src="js/efeitos-poderes2.js"></script>
+<script defer src="js/efeitos-grandes.js"></script>
+<script defer src="js/efeitos-arca.js"></script>
+<script defer src="js/oferendas.js"></script>
+<script defer src="js/oferendas-coisas.js"></script>
+<script defer src="js/som-indice.js"></script>
+<script defer src="js/som.js"></script>
+<script defer src="js/mesa-figuras.js"></script>
+<script defer src="js/mesa-lugar.js"></script>
+<script defer src="js/mesa-letras.js"></script>
+<script defer src="js/mesa-mao.js"></script>
+<script defer src="js/mesa-fita.js"></script>
+<script defer src="js/mesa.js"></script>
+<script defer src="js/telas-arte.js"></script>
+<script defer src="js/telas.js"></script>
+<script defer src="js/telas-titulo.js"></script>
+<script defer src="js/telas-mapa.js"></script>
+<script defer src="js/telas-mesa.js"></script>
+<script defer src="js/telas-arca.js"></script>
+<script defer src="js/telas-album.js"></script>
+<script defer src="js/telas-baralho.js"></script>
+<script defer src="js/telas-fio.js"></script>
+<script defer src="js/capa.js"></script>
+<script defer src="js/ensina.js"></script>
+<script defer src="js/principal.js"></script>
+</body>
+</html>

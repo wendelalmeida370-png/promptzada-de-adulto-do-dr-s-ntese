@@ -431,7 +431,7 @@
   };
   const JEITO = { venceu: 'fala', perdeu: 'treme', perdeuPartida: 'treme', cutuca: 'treme' };
   M.reage = (oque, chance) => {
-    const r = M.el.rosto; if (!r) return; const g = JEITO[oque] || 'fala'; if (M.acaso.um() > (chance == null ? .5 : chance)) return;
+    const r = M.el.rosto; if (!r || M.roteiro && M.roteiro.mudo) return; const g = JEITO[oque] || 'fala'; if (M.acaso.um() > (chance == null ? .5 : chance)) return;
     r.classList.remove('fala', 'treme', 'pensa'); void r.offsetWidth; r.classList.add(g);
     let l = M.falas && (M.falas[oque] || (T.Mesa.APELIDOS[oque] || []).map(k => M.falas[k]).find(Boolean));
     if (typeof l === 'function') l = T.tenta('mesa.fala', () => l({ glorias: M.glorias, r: M.rodada })); if (typeof l === 'string') l = [l];
