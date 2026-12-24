@@ -98,8 +98,8 @@ def moldura():
     jan = caixa(x0, y0, x1, y1); T.forma(une(caixa(x0 - .012, y0 - .001, x0, 1.312), caixa(x1, y0 - .001, x1 + .012, 1.312)), TINTA, .003, 0, .003, tom=0)
     for a in (caixa(x0 - .009, y0, x0 + .004, 1.316), caixa(x1 - .004, y0, x1 + .009, 1.316), caixa(x0 - .009, y0 - .001, x1 + .009, y0 + .009), caixa(x0 - .009, 1.303, x1 + .009, 1.314)): T.ouro(a, .016, .005, .006, linha=ln, tom=0)
     # the winged disc before the cornice, hanging a hand's breadth into the picture
-    d = disco_alado(T, .535, 1.330, .288, .039, .076); arde.append(d)
-    J = skia.Op(mo.via(caixa(x0 + .004, y0 + .009, x1 - .004, 1.303), True), _asas(.535, 1.330, .288, .039, .076), skia.PathOp.kDifference_PathOp)
+    d = disco_alado(T, .5, 1.330, .275, .039, .076); arde.append(d)
+    J = skia.Op(mo.via(caixa(x0 + .004, y0 + .009, x1 - .004, 1.303), True), _asas(.5, 1.330, .275, .039, .076), skia.PathOp.kDifference_PathOp)
     print(grava_moldura(acaba(T, .8, sujo=.05), 'egipcio', J, arde))
 
 
@@ -145,7 +145,7 @@ def escaravelho(L, z=.012, corpo=(AZUL2, '#16295a'), peito=(TURQ, '#1c5560'), ln
         for s in (-1, 1): L.linha(ab([(s * .05, .67), (s * .13, .70), (s * .20, .67)], 6), [.004, .012, .004], ouro, .4)
     dentes = [(-.150, .80)] + [p for i in range(7) for p in ((-.150 + i * .05 - (.0 if i else .0), .885 + .042 * sin(pi * i / 6)), (-.125 + i * .05, .868 + .042 * sin(pi * min(i + .5, 6) / 6)))][:-1] + [(.150, .80)]
     L.forma(dentes, (corpo[0], corpo[1], (-.03, .86), .16), z + .014, .014 * min(1, L.k * 2), .05 * L.k, linha=ln, asp=.42)
-    for s in (-1, 1): L.forma(bola(s * .118, .822, .030, .024), ouro, z + .020, .006, .02 * L.k, linha=(.008, TINTA)); L.mancha(bola(s * .118, .822, .012), TINTA)
+    for s in (-1, 1): L.forma(bola(s * .118, .822, .022, .018), ouro, z + .020, .006, .02 * L.k, linha=(.008, TINTA)); L.mancha(bola(s * .118, .822, .009), TINTA)
 
 
 def anel_eterno(L, r=.1):
@@ -199,6 +199,10 @@ def verso():
 
 
 # ------------------------------ the medallion ------------------------------
+CAPELO = [(-.10, -.66), (-.52, -.22), (-.62, .20), (-.40, .58), (-.16, .70), (.16, .70), (.40, .58), (.62, .20), (.52, -.22), (.10, -.66)]   # (the cobra's hood, open)
+FACE = [(-.30, .46), (-.30, .78), (-.12, 1.00), (.18, 1.02), (.46, .93), (.60, .80), (.58, .66), (.40, .57), (.24, .46)]                      # (its blunt head, in profile, looking out of the ring)
+
+
 def medalha():
     T = nova_medalha('#16295a', 4); c = .12; ln = (.0022, TINTA); R, r = .0985, .0745
     T.ouro(bola(c, c, .105, n=96), .002, .003, .004, tom=0); T.forma(bola(c, c, .1035, n=96), '#22407c', .003, 0, .002, linha=(.0015, TINTA), tom=0)
@@ -209,14 +213,13 @@ def medalha():
         with L.dentro(corpo):
             for i in range(3, 39, 2): a = t[i]; L.linha([(cos(a - .03) * .081, sin(a - .03) * .081), (cos(a + .03) * .089, sin(a + .03) * .089), (cos(a - .03) * .097, sin(a - .03) * .097)], .0016, '#6b3c16', .6)
         # the hood and the head, turned to the sun between them
-        q = L.em(.0560, .0720, .0345, .66); q.ouro(cv([(-.10, -.62), (-.44, -.18), (-.46, .28), (-.22, .66), (.22, .66), (.46, .28), (.44, -.18), (.10, -.62)], 6), .012, .008, .009, linha=(.07, TINTA), tom=0)
-        for k, w, y in ((TURQ, .56, -.06), (VERM, .60, .13), (AZUL2, .54, .32)): q.forma(mo.fita([(-w / 2, y), (w / 2, y)], .13, (0, 0)), k, .019, .002, .003, tom=0)
-        q.ouro(cv([(-.24, .52), (-.16, .92), (.16, .96), (.24, .52), (0, .40)], 6), .021, .006, .007, linha=(.07, TINTA), tom=0); [q.mancha(bola(e * .11, .76, .05), TINTA) for e in (-1, 1)]
+        q = L.em(.0560, .0700, .0345, .50); q.ouro(cv(CAPELO, 6), .012, .008, .009, linha=(.07, TINTA), tom=0)
+        for k, w, y in ((TURQ, .70, -.14), (VERM, .82, .08), (AZUL2, .72, .30)): q.forma(mo.fita(ab([(-w / 2, y + .04), (0, y - .03), (w / 2, y + .04)], 5), .15, (0, 0)), k, .019, .002, .003, tom=0)
+        q.ouro(cv(FACE, 6), .021, .007, .008, linha=(.07, TINTA), tom=0); q.mancha(bola(.20, .84, .085), TINTA); q.linha(ab([(.62, .71), (.42, .69), (.22, .74)], 4), .045, TINTA)
     T.ouro(bola(c, c + .094, .0190), .016, .004, .005, linha=ln, tom=0); T.forma(bola(c, c + .094, .0132), ('#d8643a', '#8c2c1b', (c - .003, c + .098), .015), .019, .006, .012, asp=.4, tom=0)
     # the field: calm lapis, one breath of light in its middle
     T.ouro(bola(c, c, r + .0050, n=96), .010, .004, .004, linha=ln, tom=0); T.forma(bola(c, c, r, n=96), ('#1f3a7e', '#0f1e48', (c, c + .01), r * 1.05), .004, 0, .003, asp=.6, linha=(.002, '#0a1126'), tom=0)
-    forma = une(bola(c, c, .1055, n=96), bola(c, c + .094, .0195), *[mo.poe(cv([(-.10, -.62), (-.46, -.18), (-.49, .28), (-.26, .70), (-.18, .96), (.18, 1.), (.26, .70), (.49, .28), (.46, -.18), (.10, -.62)], 6), c + s * .0560, c + .0720,
-        -s * -.66 if s < 0 else .66, .0345, False) for s in (1,)])
+    forma = une(bola(c, c, .1055, n=96), bola(c, c + .094, .0195), *[mo.poe(cv(P, 6), c + .0560, c + .0700, .50, .0352, False) for P in (CAPELO, FACE)])
     esq = skia.Path(); m = skia.Matrix(); m.setAll(-1, 0, 2 * c, 0, 1, 0, 0, 0, 1); forma.transform(m, esq)
     print(grava_medalha(acaba(T, 0, corte=.0008, raios=(.002, .005, .012)), 'egipcio', skia.Op(forma, esq, skia.PathOp.kUnion_PathOp)) and 'medalha')
 

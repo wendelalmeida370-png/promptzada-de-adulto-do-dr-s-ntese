@@ -32,7 +32,7 @@ def acaba(T, *_, viva=1.14, seda=.05, sombra=.62, corte=.0011, raios=(.003, .008
     """Flat clean colour, a firm cut, a breath of dust in the cuts, no wear at all; gold that stays warm in its shade. (What else a hand asks of a finish is not heard.)"""
     niv, red, omb = T.niv, T.red, T.omb; F = T.folha(vario=seda, mao=.00028, corte=corte)
     for i in getattr(T, 'macios', []): _alisa(F, i, red[i], omb[i])
-    _incha(F, getattr(T, 'montes', [])); tempo(F, 0, 0, .03, '#c9b48a', .10, .05); a, n, o = F.assa(forca=.92, raios=raios)
+    _incha(F, getattr(T, 'montes', [])); F.gasta('#6d5f4c', .10, .10); F.c = np.clip(F.c, 0, .80); a, n, o = F.assa(forca=.92, raios=raios)
     o[..., 0] = 1 - (1 - o[..., 0]) * sombra; c = a.mean(-1, keepdims=True); a = np.clip(c + (a - c) * viva, 0, 1); m = o[..., 2:3]
     q = lin(a) * (lin(hexa(FOLHA_QUENTE)) / lin(hexa(FOLHA_OURO))) * 1.04 * np.array([1, .86, .62]) ** ((1 - o[..., :1]) * 2.4)
     a = np.where(m > .5, srgb(np.clip(q, 0, 1)), a).astype(np.float32); o[..., 2] *= METAL
@@ -63,3 +63,15 @@ MARCAS = [[_arco(0, .17, .13, 0, 2 * pi, 14), [(-.32, -.22), (-.16, -.10), (0, -
     [[(-.32, .10), (-.16, .22), (0, .10), (.16, .22), (.32, .10)], [(-.32, -.16), (-.16, -.04), (0, -.16), (.16, -.04), (.32, -.16)]],
     [_arco(0, -.16, .28, 0, pi), _arco(0, -.16, .13, 0, pi)],
     [[(-.30, .02), (-.08, .16), (.14, .10), (.30, .26)], [(-.30, -.20), (-.08, -.06), (.14, -.12), (.30, .04)]]]
+
+
+def limpo(*M, passo=420):
+    """Limbs (P, W) of half the widths W to each side of their ways P, melted into one clean outline: no line of their own shows where they bend hard or cross."""
+    from skimage.measure import find_contours
+    C = []
+    for P, W in M:
+        P = np.asarray(P, float); u = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; v = np.linspace(0, u[-1], 180); C.append(np.stack([np.interp(v, u, q) for q in (*P.T, np.asarray(W, float) / 2)], 1))
+    C = np.concatenate(C); r = C[:, 2].max() * 1.15; x0, y0, x1, y1 = C[:, 0].min() - r, C[:, 1].min() - r, C[:, 0].max() + r, C[:, 1].max() + r; d = max(x1 - x0, y1 - y0) / passo
+    X, Y = np.meshgrid(np.arange(x0, x1, d, np.float32), np.arange(y0, y1, d, np.float32)); F = np.full(X.shape, -9e9, np.float32)
+    for x, y, w in C.astype(np.float32): np.maximum(F, w - np.hypot(X - x, Y - y), out=F)
+    c = max(find_contours(F, 0), key=len)[:-1:2]; return np.stack([x0 + c[:, 1] * d, y0 + c[:, 0] * d], 1)
