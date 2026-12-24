@@ -17,7 +17,7 @@ class Cara:
         self.E, self.L, self.k = E, E.em(x, y, k, g), k; self.g, self.q, self.pele, self.z, self.nz, self.somb = giro, queda, pele, z, nariz, sombra; v = np.array([a for a, _ in LARGURA]); f = np.where(v < -.12, 1 + (queixo - 1) * np.clip((-.12 - v) / .15, 0, 1), 1.)
         self.w = lambda t: np.interp(t, v, np.array([b for _, b in LARGURA]) * largo * f); self.fr = lambda t: np.interp(t, *zip(*FRENTE)); self.at = lambda t: np.interp(t, *zip(*ATRAS)); self.alto = alto; vs = np.linspace(-.5, .5, 41); a = np.linspace(0, 2 * pi, 48); D, E_ = [], []
         for t in vs: c, s = np.cos(a), np.sin(a); zz = np.where(s > 0, self.fr(t), self.at(t)) * np.sign(s) * np.abs(s) ** .85; X, Y = self._gira(c * self.w(t), t, zz); D.append((X.max(), Y[X.argmax()])); E_.append((X.min(), Y[X.argmin()]))
-        self.contorno = np.array(D + E_[::-1])
+        self.contorno = np.array(D + E_[::-1]); self.t = -.150 - .035 * (nariz - 1)
 
     def _gira(self, u, v, z): X = u * cos(self.g) + z * sin(self.g); Z = -u * sin(self.g) + z * cos(self.g); return X, v * cos(self.q) - Z * sin(self.q) + .0 * v
     def P(self, pts):
@@ -137,14 +137,14 @@ class Cara:
 
 
 # ------------------------------ what they wear ------------------------------
-def pelo_(L, pts, larg, comp, cor, cor2=None, z=.014, n=26, filas=3, seed=7, lado=1, dobra=.35):
+def pelo_(L, pts, larg, comp, cor, cor2=None, z=.014, n=26, filas=3, seed=7, lado=1, dobra=.35, gordo=.30):
     """A collar of fur along a line: rows of pointed tufts lying over one another, outward (lado)."""
     r = np.random.default_rng(seed); P = liso(pts, .004); T = np.gradient(P, axis=0); T /= np.maximum(np.hypot(*T.T)[:, None], 1e-9); N = np.stack([-T[:, 1], T[:, 0]], 1) * lado; L.forma(mo.fita(P, larg * 1.5), mix(cor, '#000000', .35), z - .004, .006, larg * .6)
     for f in range(filas):
-        for i in range(n): j = int((i + .5 * (f % 2) + r.uniform(-.2, .2)) / n * (len(P) - 1)); j = min(max(j, 0), len(P) - 1); A = P[j] + N[j] * larg * (.55 - f * .48); d = N[j] + T[j] * (dobra + r.normal(0, .18)); d /= np.hypot(*d); c = comp * r.uniform(.8, 1.2); w = T[j] * c * .10; mecha(L, [A - N[j] * comp * .2, A + d * c * .45 + w, A + d * c], [comp * .30, comp * .34, comp * .20, comp * .03], cor if r.random() < .6 else (cor2 or mix(cor, '#ffffff', .2)), z + f * .003, .006, 1, mix(cor, '#000000', .65), 5, sombra=.35)
+        for i in range(n): j = int((i + .5 * (f % 2) + r.uniform(-.2, .2)) / n * (len(P) - 1)); j = min(max(j, 0), len(P) - 1); A = P[j] + N[j] * larg * (.55 - f * .48); d = N[j] + T[j] * (dobra + r.normal(0, .18)); d /= np.hypot(*d); c = comp * r.uniform(.8, 1.2); w = T[j] * c * .10; mecha(L, [A - N[j] * comp * .2, A + d * c * .45 + w, A + d * c], [comp * gordo, comp * gordo * 1.15, comp * gordo * .7, comp * .03], cor if r.random() < .6 else (cor2 or mix(cor, '#ffffff', .2)), z + f * .003, .006, 1, mix(cor, '#000000', .65), 5, sombra=.35)
 
 
-def ombros(L, y=.0, larg=.62, cor=VERM_, pesc=.16, alto=.42, z=.004, gola=None, cai=.12, alt=.020):
+def ombros(L, y=.0, larg=.62, cor=VERM_, pesc=.16, alto=.60, z=.004, gola=None, cai=.12, alt=.020):
     """Shoulders and chest of a tunic, a bust: y the pit of the neck, larg half its width."""
     p = np.vstack([ab([(-larg, y - alto), (-larg * .98, y - cai * 1.6), (-larg * .72, y - cai * .55), (-pesc * 1.2, y + .02), (0, y - .03), (pesc * 1.2, y + .02), (larg * .72, y - cai * .55), (larg * .98, y - cai * 1.6), (larg, y - alto)], 10)]); L.forma(p, cor, z, alt, .20)
     return p
@@ -154,6 +154,13 @@ def pesco(C_, larg=.40, desce=.32, cor=None):
     """The neck under a head, with its two cords."""
     x = float((C_.contorno[:, 0].min() + C_.contorno[:, 0].max()) / 2) * .6; L = C_.L; L.forma([(x - larg / 2, -.18), (x - larg * .46, -.45), (x - larg * .62, -.5 - desce), (x + larg * .62, -.5 - desce), (x + larg * .46, -.45), (x + larg / 2, -.18)], cor or mix(C_.pele, C_.somb, .30), C_.z - .006, .010, .14); L.mancha([(x - larg / 2, -.30), (x + larg / 2, -.30), (x + larg / 2, -.58), (x - larg / 2, -.58)], '#4a2014', .45, .05)
     for s in (-1, 1): L.risco(ab([(x + s * larg * .34, -.48), (x + s * larg * .20, -.64), (x + s * .04, -.78)]), .012, C_.somb, .0016, .55)
+
+
+def gola(c, cor, larg=.15, w=.40, desce=.10, y=-.70, jeito=None):
+    """The neck of the garment, over the foot of the neck: a band from shoulder to shoulder, hanging in the middle."""
+    x = float((c.contorno[:, 0].min() + c.contorno[:, 0].max()) / 2) * .6; P = ab([(x - w, y + .10), (x - w * .55, y - desce * .6), (x, y - desce), (x + w * .55, y - desce * .6), (x + w, y + .10)], 8)
+    c.L.forma(mo.fita(P, [larg * .8, larg, larg, larg, larg * .8]), cor, c.z + .006, .012, larg * .5, linha=larg * .10); T = np.linspace(4, len(P) - 5, 19).astype(int)
+    c.L.risco([np.stack([P[i] + (0, larg * .24 * (-1) ** j), P[k] - (0, larg * .24 * (-1) ** j)]) for j, (i, k) in enumerate(zip(T[:-1], T[1:]))], larg * .10, mix(cor, '#000000', .6), .0016, .8)
 
 
 def fundo_(cor, seed, luz=None, lx=.40, ly=.55, r=.36, tabuas=(.135, .29, .455, .61, .72), escuro=.55):
@@ -169,7 +176,7 @@ def orm():
     T.forma(mo.fita([(.235, -.44), (.300, .16)], .040), '#a8743f', .006, .012, .018); T.forma(cv([(.268, .15), (.250, .24), (.262, .40), (.330, .42), (.352, .26), (.330, .15)], 8), '#b9824a', .008, .008, .03, linha=.006); T.risco(ab([(.300, .16), (.308, .38)]), .005)
     L = E.em(.395, .30, .56); ombros(L, .02, .60, '#7d5a34', .20); L.risco([ab([(x, -.42), (x * .8, -.18), (x * .55, -.04)]) for x in (-.46, -.33, .33, .46)], .010); pelo_(L, [(-.34, -.10), (-.18, -.03), (.0, -.10), (.18, -.03), (.36, -.10)], .09, .11, '#9c8a70', '#c4b394', .012, 20, 3, 5, -1)
     c = Cara(E, .385, .545, .395, .30, .02, -.03, '#d38f64', 1.10, 1.16, 1.15); c.cabelo('#b98a63', tras=True, comp=.16, n=4, cor2='#c9b79c'); pesco(c, .48); c.cranio(brinco='#c9ced0'); c.rugas(3, 3, 1.1, .5); c.nariz(1.05, 1.25, .02, ponta='#c0472f').olhos('#5f97a8', .95, (.10, .02), palpebra=.42, bolsa=.8, caido=.012, so=(1, .52)); c.boca(.030, .10, torta=.012)
-    c.barba('#b0623a', .40, 4, 12, .066, cor2='#c9b08e', abre=.55); c.sobrancelhas('#c9b08e', .050, .0, .006, arco=.030, lados=(.018, -.016)); c.bigode('#bd6f42', 1.15, .10, .078, .35)
+    c.barba('#b0623a', .40, 4, 12, .066, cor2='#c9b08e', abre=.55, sobe=-.16); c.sobrancelhas('#c9b08e', .050, .0, .006, arco=.030, lados=(.018, -.016)); c.bigode('#bd6f42', 1.15, .10, .078, .35)
     for s in (-1, 1): a = c.P([(s * .10, -.42, .05)])[0]; tranca_(c.L, [a, a + [s * .045, -.16], a + [s * .035, -.32], a + [s * .06, -.45]], .115, '#b86a3e', c.z + .026, .009, ponta='#c9ced0')
     G = c.L; g0, g1 = c.contorno[:, 0].min(), c.contorno[:, 0].max(); G.forma(cv([(g0 - .04, .22), (g0 - .02, .42), (g0 + .16, .60), (.06, .68), (g1 - .10, .60), (g1 + .03, .42), (g1 + .03, .22), (.05, .27)], 10), '#2d4a68', c.z + .010, .016, .16)
     with G.dentro(cv([(g0 - .04, .22), (g0 - .02, .42), (g0 + .16, .60), (.06, .68), (g1 - .10, .60), (g1 + .03, .42), (g1 + .03, .22), (.05, .27)], 10)): G.risco([ab([(g0 + .02 + i * .10, .26), (g0 + .05 + i * .092, .46), (g0 + .12 + i * .075, .70)]) for i in range(8)], .012, '#152636', .0024, .7)
@@ -187,6 +194,7 @@ def gudrun():
     for s in (-1, 1): L.forma(mo.fita(ab([(s * .20, -.12), (s * .235, .0), (s * .19, .10)]), .060), '#754a2a', .022, .008, .03); L.forma(bola(s * .20, -.135, .036), '#c9ced0', .030, .006, .03, metal=1, asp=.32)
     c = Cara(E, .425, .555, .385, -.24, .01, .03, '#dc9c70', 1.03, 1.12, .98); CR = '#b04a24'; c.cabelo(CR, tras=True, comp=.04, n=3, volume=.02); pesco(c, .44); c.cranio(brinco='#e0b45e'); c.rugas(1, 2, .55); c.nariz(.95, 1.10).olhos('#5d8a5a', 1.02, (-.02, .0), palpebra=.40, larg=1.02); c.boca(.034, .108, '#b34a38', 1.15, torta=-.016)
     with c.L.dentro(c.contorno): c.L.mancha(cv([(.15, -.10), (.27, -.05), (.29, -.14), (.20, -.20), (.13, -.17)]), '#2a1a14', .62, .016); c.L.mancha(cv([(-.02, .24), (.10, .27), (.12, .22), (.02, .20)]), '#2a1a14', .45, .014)
+    gola(c, '#c98a3e', .13, .34, .06, -.72)
     c.cabelo(CR, .05, 8, .085, .02, seed=9, volume=.03, testa=.33, cor2='#c9622f', desce=-.02); c.sobrancelhas('#8f3a1c', .040, .0, .010, lados=(.022, .0)); G = c.L; g0, g1 = c.contorno[:, 0].min(), c.contorno[:, 0].max(); arco = [(g0 - .02, .15), (g0 + .01, .33), (g0 + .16, .47), (-.04, .52), (g1 - .16, .47), (g1 - .01, .33), (g1 + .02, .15)]; tranca_(G, arco, .15, '#bd5228', c.z + .024, .010, .50, fim=False)
     return E.fim(.35)
 
@@ -201,25 +209,25 @@ def ulf():
     c = Cara(E, .395, .560, .395, .10, -.03, -.05, '#cfa386', .90, .84, 1.12); G = c.L; r = np.random.default_rng(12); escuro = '#0c0a0e'
     for i in range(17): a = pi * (1.18 - 1.36 * i / 16); q = np.array([cos(a) * .30, .10 + sin(a) * .36]); d = np.array([cos(a + r.normal(0, .18)), sin(a + r.normal(0, .18)) * 1.05]); l = r.uniform(.17, .32); mecha(G, [q * .8, q + d * l * .4, q + d * l * .8 + [d[1] * .03, -d[0] * .03], q + d * l * 1.05 + [d[1] * .08, -d[0] * .06]], .085, PR if i % 3 else '#3a3540', .008 + (i % 2) * .002, .008, 2, escuro)
     for s in (-1, 1): [mecha(G, [(s * .27, .20), (s * (.36 + j * .03), .0), (s * (.34 + j * .035), -.22), (s * (.40 + j * .03), -.42 + j * .05)], .075, PR, .008, .007, 2, escuro) for j in (1, 0)]
-    pesco(c, .36); c.cranio(); c.rugas(2, 0, 1.2, 1.3); c.nariz(1.25, .85, .015).olhos('#b98a2e', 1.42, (.0, .06), r=.047, palpebra=.10, bolsa=1.7, larg=1.05, y=.018); c.L.mancha(c.c([(-.10, -.02), (-.24, .0), (-.24, -.10), (-.12, -.11)]), '#5d3f5a', .30, .02); c.L.mancha(c.c([(.10, -.02), (.24, .0), (.24, -.10), (.12, -.11)]), '#5d3f5a', .30, .02); c.boca(-.004, .085, '#a35a48', .8, torta=.008, y=c.t - .115)
+    pesco(c, .36); gola(c, '#8a3a34', .15, .30, .06, -.74); c.cranio(); c.rugas(2, 0, 1.2, 1.3); c.nariz(1.25, .85, .015).olhos('#b98a2e', 1.42, (.0, .06), r=.047, palpebra=.10, bolsa=1.7, larg=1.05, y=.018); c.L.mancha(c.c([(-.10, -.02), (-.24, .0), (-.24, -.10), (-.12, -.11)]), '#5d3f5a', .30, .02); c.L.mancha(c.c([(.10, -.02), (.24, .0), (.24, -.10), (.12, -.11)]), '#5d3f5a', .30, .02); c.boca(-.004, .085, '#a35a48', .8, torta=.008, y=c.t - .115)
     for i in range(9): u = -.24 + i * .06; A = c.P([(u, .37 - abs(u) * .20, .02)])[0]; mecha(G, [A + [0, .11], A + [.03 * (-1) ** i, .02], A + [.045 * (-1) ** i + u * .15, -.09 - .05 * ((i * 7) % 3)]], .080, PR if i % 2 else '#3a3540', c.z + .017, .007, 2, escuro)
-    c.sobrancelhas('#1f1b22', .036, .040, -.030, arco=.030, lados=(.012, .0)); c.bigode('#2a262e', 1.5, .20, .042, 0, fios=2, escuro=escuro)
-    c.barba('#2a262e', .05, 2, 7, .040, de=.13, abre=.3, escuro=escuro, y0=-.40); return E.fim(.35)
+    c.sobrancelhas('#1f1b22', .036, .040, -.030, arco=.030, lados=(.012, .0)); c.bigode('#2f2b36', 1.35, .15, .062, 0, fios=2, escuro=escuro)
+    c.barba('#2f2b36', .10, 2, 6, .060, de=.12, abre=.3, escuro=escuro, y0=-.40, onda=.008); return E.fim(.14)
 
 
 def ragna():
-    """The teller of tales, the champion: eighty, every line of her face a story; white braids, a blue hood edged with fur, one brow up, the smile of who has heard this one before; her raven."""
+    """The teller of tales, the champion: eighty, every line of her face a story; white braids, a blue hood edged with fur, one brow up, the smile of who has heard this one before."""
     E = fundo_('#8a2c22', 41, '#d8703c', .33, .52, .32, escuro=.60)
     for i in range(3): a = np.linspace(-.5, 3.7, 60); R = .29 + i * .075; E.risco(np.stack([.40 + R * np.cos(a), .52 + R * np.sin(a)], 1), .0045, '#4a120d', .002, .7); E.risco([[(.40 + (R + .02) * cos(t), .52 + (R + .02) * sin(t)), (.40 + (R + .052) * cos(t + .05), .52 + (R + .052) * sin(t + .05))] for t in np.arange(-.4, 3.6, .24)], .0040, '#4a120d', .002, .6)
     AZ, AZ2 = '#2f4f72', '#20384f'; L = E.em(.40, .275, .56); ombros(L, .02, .62, AZ, .24, cai=.10); L.risco([ab([(x, -.46), (x * .82, -.20), (x * .50, -.02)]) for x in (-.50, -.37, -.25, .25, .37, .50)], .011, '#101c2a')
     c = Cara(E, .400, .515, .375, -.16, .06, .05, '#dba888', .97, .92, 1.10, sombra='#96513a'); G = c.L; g0, g1 = c.contorno[:, 0].min(), c.contorno[:, 0].max()
     cap = cv([(g0 - .22, -.62), (g0 - .21, -.20), (g0 - .17, .20), (g0 + .02, .56), (-.02, .74), (g1 - .02, .56), (g1 + .17, .20), (g1 + .21, -.20), (g1 + .22, -.62), (.0, -.80)], 10); G.forma(cap, AZ, .006, .018, .16, linha=.012); G.risco([ab([(s * (.46 + j * .06), -.55), (s * (.45 + j * .055), -.10), (s * (.36 + j * .05), .30), (s * (.12 + j * .04), .60)]) for s in (-1, 1) for j in range(2)], .012, '#101c2a', .0022, .6)
-    G.forma(cv([(g0 - .06, -.60), (g0 - .055, .10), (g0 + .08, .42), (-.02, .56), (g1 - .08, .42), (g1 + .055, .10), (g1 + .06, -.60), (0, -.66)], 8), '#160f14', .010, .002, .05, sombra=0); pesco(c, .36, .30)
+    G.forma(cv([(g0 - .06, -.60), (g0 - .055, .10), (g0 + .08, .42), (-.02, .56), (g1 - .08, .42), (g1 + .055, .10), (g1 + .06, -.60), (0, -.66)], 8), '#160f14', .010, .002, .05, sombra=0); pesco(c, .36, .30); gola(c, '#a8472c', .15, .30, .08, -.74)
     c.cranio(orelhas=False); c.rugas(4, 4, 1.35, 1.0); G.risco([c.a([(s * (.10 + j * .035), -.235 - j * .03, .01), (s * (.13 + j * .035), -.30, .01), (s * (.12 + j * .035), -.36, .01)]) for s in (-1, 1) for j in range(2)], [.003, .008, .003], '#96513a', .0014, .55); G.risco([c.a([(u, c.fr(0) * 0 - .295, .03), (u * 1.06, -.325, .03)]) for u in (-.05, -.018, .018, .05)], .006, '#96513a', .0012, .5)
     c.nariz(1.25, .98, .028, ponta='#c25a40').olhos('#3f86b0', .88, (-.10, .0), palpebra=.40, bolsa=1.1, caido=.016, so=(1.10, .86)); c.boca(.050, .100, '#a8503f', .72, torta=-.014, y=c.t - .105)
     c.cabelo('#e4dfd0', .0, 7, .080, .02, seed=3, volume=-.01, testa=.31, escuro='#8d8676', cor2='#cfc9b8', desce=-.04); c.sobrancelhas('#e8e3d5', .042, .004, .0, arco=.030, lados=(.038, -.006), tufos=11)
     for s in (-1, 1): x = (g0 if s < 0 else g1); tranca_(G, [(x + s * .005, .12), (x + s * .045, -.14), (x + s * .010, -.40), (x - s * .02, -.70), (x - s * .01, -.98)], .125, '#e4dfd0', c.z + .014, .010, ponta='#c9983f', escuro='#7d7666')
-    pelo_(G, [(g0 - .06, -.62), (g0 - .085, -.15), (g0 - .05, .20), (g0 + .08, .47), (-.02, .60), (g1 - .08, .47), (g1 + .05, .20), (g1 + .085, -.15), (g1 + .06, -.62)], .085, .12, '#a89478', '#d6c8ab', .018, 40, 3, 9, 1)
+    pelo_(G, [(g0 - .06, -.62), (g0 - .085, -.15), (g0 - .05, .20), (g0 + .08, .47), (-.02, .60), (g1 - .08, .47), (g1 + .05, .20), (g1 + .085, -.15), (g1 + .06, -.62)], .070, .085, '#a89478', '#e0d4ba', .018, 46, 4, 9, 1, .7, .55)
     L.ouro(bola(.0, -.20, .070), .024, .008, .05, linha=.0) ; L.forma(bola(.0, -.20, .034), '#a5281f', .034, .008, .03, asp=.2, veia=0); L.risco(mo.espiral(0, -.20, .058, .040, 0, 1.), .006, '#5a3a12', .001, .7)
     return E.fim(.35)
 
