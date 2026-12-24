@@ -249,3 +249,19 @@ Ninguém escreve no arquivo de outro; o que faltar numa porta, pede-se no relat�
 - Nenhum resultado sem o porquê à vista; nenhum toque perdido; nenhuma espera sem alguma coisa bonita acontecendo; tudo alcançável com o polegar (alvos de 44 px); contraste de leitura; quem pede menos movimento é atendido.
 - Ganha-se jogando: nada se compra com dinheiro de verdade, nada pressiona.
 - `T.erros` vazio e o console limpo, sempre.
+
+## 13. Para quem junta e quem ensina (o diretor, 24/12)
+O dono vai jogar isto no telefone enquanto espera o jogo grande. **Se ele jogar três partidas seguidas sem pensar, está pronto.** Ele já disse três coisas
+do jogo de dentro, e as três valem aqui: «o texto ficou amassado», «não entendi como joga», «pq 10 x 8 é empate?» — e que ganhar tem de dar gosto.
+1. **Primeiro, jogável de ponta a ponta; depois, polido.** Antes de qualquer requinte: título → lição → partida inteira → vitória → arca → mapa, sem um só erro,
+   no telefone em pé. Guarde essa versão num commit com o nome «A PRIMEIRA INTEIRA»: é a que o diretor abre primeiro.
+2. **Tudo que se toca fica nos dois terços de baixo** do telefone em pé; o placar, o altar e as duas tabuletas da rodada leem-se sem óculos a um braço.
+3. **Quem ganha sente**: a última rodada, o contar da glória e a vitória são um crescendo de três ou quatro segundos (o som sobe junto), nunca um letreiro que
+   aparece; e sempre se diz por quê, em cinco palavras: «8 contra 5: Tlaloc levou a Coroa». **Quem perde quer outra**: curto, bonito, com a revanche à mão.
+4. **O que decide aparece na ordem em que acontece**, um de cada vez, com o número a mudar no lugar dele. Nada muda sem que se veja quem mudou.
+5. **A arca no telefone**: ela desce e some, as três tabuletas crescem até o meio da tela, o botão fica embaixo, no polegar — nunca sobre elas.
+6. **As cidades do mapa** têm 44 px de alvo e dizem o nome ao toque. **As velas da capa** não ficam atrás das letras do título.
+7. **A luz não tem borda**: nenhum clarão cortado em linha reta onde encontra o tampo.
+8. **Menos é mais entre as rodadas**: a mesa respira; o barulho fica para o golpe, o destino, o conjunto, o milagre e o fim.
+9. **A página no celular do dono é pesada só uma vez**: a capa e a lição abrem com o que elas mostram; as pinturas dos outros povos vêm depois, em segundo
+   plano, uma de cada vez, e nada espera por elas (a tabuleta sem pintura mostra o selo do povo).
