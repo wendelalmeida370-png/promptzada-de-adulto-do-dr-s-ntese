@@ -602,7 +602,7 @@
           if (want === 'abrir' && G.Interiors.doorState(b, d.id).state === 'trancada') { const u = G.Interiors.useDoor(b, d.id, 'destrancar', w, within(w, b)); if (!u.ok) return u; }
           return G.Interiors.useDoor(b, d.id, want, w);
         },
-        then: () => { if (G.Audio && G.Audio.porta) G.Audio.porta(b, d.id, want === 'abrir' ? 'abre' : 'fecha'); if (bar && bar.msg && t.dentro) say(bar.msg, 4.2); }, fail: deny });
+        then: () => { if (G.Audio && G.Audio.porta) G.Audio.porta(b, d.id, want === 'abrir' ? 'abre' : 'fecha', true); if (bar && bar.msg && t.dentro) say(bar.msg, 4.2); }, fail: deny });
       return { ok: true };
     },
     // (20e: F — one's own door locked or unlocked with one's key; someone else's shut door knocked at before going in)
@@ -620,7 +620,7 @@
     const b = t.b, d = t.d; const { to, go } = walkUp(ctx, ctx.v, t.X, t.Z, 0.7); const goW = go * G.Space.TIME;
     G.Avatar.act({ world: true, anim: 'interact', dur: 0.6 + goW, contact: 0.35 + goW, face: face(ctx, t.X, t.Z), to, toT: go,
       op: w => { if (!G.S.buildings.has(b.id)) return { ok: false, why: 'Não existe mais.' }; const u = G.Interiors.useDoor(b, d.id, act, w, within(w, b)); if (u.ok) G.Possess.deed('porta'); return u.ok ? { ok: true, act } : { ok: false, why: G.cap(u.why || 'Não dá.') + '.' }; },
-      then: r => { if (G.Audio && G.Audio.porta) G.Audio.porta(b, d.id, 'tranca'); say(r.act === 'trancar' ? 'Você tranca a porta.' : 'Você destranca a porta.'); }, fail: deny });
+      then: r => { if (G.Audio && G.Audio.porta) G.Audio.porta(b, d.id, 'tranca', true); say(r.act === 'trancar' ? 'Você tranca a porta.' : 'Você destranca a porta.'); }, fail: deny });
     return { ok: true };
   }
   // a knock at a door of someone else's (20e, D-399): the hand knocks — a step up to the door first —, and at the knock the world

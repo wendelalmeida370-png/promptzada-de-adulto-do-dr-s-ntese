@@ -301,7 +301,8 @@
     o = o || NONE; let rx = null, ry = null;
     if (Number.isFinite(o.rx) && Number.isFinite(o.ry)) { const n = Math.hypot(o.rx, o.ry) || 1; rx = o.rx / n; ry = o.ry / n; }
     else if (Number.isFinite(o.yaw)) { rx = -Math.sin(o.yaw); ry = Math.cos(o.yaw); }
-    return { x: +o.x || 0, y: +o.y || 0, rx, ry, r: o.r > 0 ? o.r : A.EAR, k: o.k === undefined ? 1 : G.clamp(o.k, 0, 1), dentro: G.S ? shut(o.inside) : 0, lv: Number.isInteger(o.lv) ? o.lv : 0, ug: o.ug ? 1 : 0, modo: o.modo || 'corpo' };
+    return { x: +o.x || 0, y: +o.y || 0, rx, ry, r: o.r > 0 ? o.r : A.EAR, k: o.k === undefined ? 1 : G.clamp(o.k, 0, 1), dentro: G.S ? shut(o.inside) : 0, lv: Number.isInteger(o.lv) ? o.lv : 0, ug: o.ug ? 1 : 0, modo: o.modo || 'corpo',
+      lance: o.lance && Number.isFinite(o.lance.u) ? { s: o.lance.s, u: G.clamp(o.lance.u, 0, 1) } : null, era: o.era || null }; // (on a flight of stairs: which, how far up; the air it was in a moment ago: [building, air] — A.rotas)
   };
   // how a point sounds to an ear: the distance, what is left of it (the distance, the walls between), the side, the muffle
   A.hear = function (ear, x, y, dentro, alc) {
@@ -507,6 +508,13 @@
       z.h = Math.max(2.2, z.aberta ? (sh.eave || L.y + L.h) - L.y : ab ? ab.y0 + ab.h * 0.5 - L.y : cima ? Math.min(L.h, nivel(cima.lv).y - L.y) : flat ? L.h : L.h + rise * 0.5);
       z.col = 0; z.mov = 0;
     }
+    // (an open air answers only from a wall higher than the ear: seen from a few points of it, to its four sides, how much of each side is wall —
+    // the back wall of a colonnade, the building's own face —, and how far. A parapet, a low fence, an edge, a row of columns let a voice go: D-1119)
+    const MURO_ALTO = 2.2; for (const z of salas) { if (!z.aberta) continue; const ws = P.walls.filter(w => w.lv === z.lv && w.a && w.b && w.h >= MURO_ALTO && !/^(colunata|arcada|borda|parapeito)$/.test(w.kind)); const soma = [0, 0, 0, 0], achou = [0, 0, 0, 0]; let n = 0;
+      for (let a = 1; a < 8; a += 2) for (let e = 1; e < 8; e += 2) { const x = z.r[0] + z.W * a / 8, y = z.r[1] + z.D * e / 8; if (!z.cod.some(i => Rs[i].open && In.inRoomPt(Rs[i], x, y, 0))) continue; n++; const d = [1e9, 1e9, 1e9, 1e9];
+        for (const w of ws) { const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1]; if (Math.abs(dy) > 1e-6) { const u = (y - w.a[1]) / dy; if (u >= 0 && u <= 1) { const q = w.a[0] + dx * u - x, k = q < 0 ? 0 : 1; d[k] = Math.min(d[k], Math.abs(q)); } } if (Math.abs(dx) > 1e-6) { const u = (x - w.a[0]) / dx; if (u >= 0 && u <= 1) { const q = w.a[1] + dy * u - y, k = q < 0 ? 2 : 3; d[k] = Math.min(d[k], Math.abs(q)); } } }
+        const fim = [x - z.r[0], z.r[2] - x, y - z.r[1], z.r[3] - y]; for (let k = 0; k < 4; k++) if (d[k] <= fim[k] + 1) { soma[k] += d[k]; achou[k]++; } }
+      z.muros = achou.map((k, q) => [k ? soma[q] / k : (q < 2 ? z.W : z.D) / 2, n ? k / n : 0]); z.cerco = z.muros.reduce((t, m) => t + m[1], 0) / 4; }
     // (what it is furnished with: the soft of a bed and a mat, the wood and the stone of the rest; the columns, which scatter an echo)
     for (const it of P.items) { const z = salas[de[it.room]]; if (!z) continue; if (it.kind === 'coluna') { z.col++; continue; } const w = it.w || 0, d = it.d || 0, h = Math.min(it.h || 0, 2.4); z.mov += /^(cama|leito|esteira|catre|divan|almofada|banco-cama)/.test(it.kind) ? 0.45 * w * d : Math.min(3, 0.1 * (w * d + 2 * (w + d) * h)); }
     const salaDe = i => (Number.isInteger(i) && i >= 0 && i < Rs.length ? de[i] : -1);
@@ -515,7 +523,7 @@
     for (const d of P.doors) { const w = P.walls[d.wall]; if (!w || !w.a || !w.b) continue; const n = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; const x = w.a[0] + (w.b[0] - w.a[0]) * d.at / n, y = w.a[1] + (w.b[1] - w.a[1]) * d.at / n;
       const i0 = salaDe(d.rooms[0]), i1 = salaDe(d.rooms[1]); if (i0 === i1) continue; pas.push({ porta: d.id, folha: A.folhaDe(P, d), l: [i0, i1], p: [[x, y], [x, y]], len: 0, lv: w.lv, w: d.w }); if (d.kind === 'vao' && i0 >= 0 && i1 >= 0) { salas[i0].vaoA += d.w * d.h; salas[i1].vaoA += d.w * d.h; } }
     const em = (lv, x, y) => emSala(salas, Rs, de, lv, x, y);
-    for (const st of P.stairs) { if (st.kind === 'degraus' || !st.a || !st.b) continue; const i0 = em(st.lv0, st.a[0], st.a[1]), i1 = em(st.lv1, st.b[0], st.b[1]); if (i0 === i1) continue; pas.push({ porta: -1, folha: 'vao', escada: 1, l: [i0, i1], p: [st.a, st.b], len: Math.hypot(st.b[0] - st.a[0], st.b[1] - st.a[1], st.rise || 0), lv: st.lv0, w: st.w || 1 }); }
+    for (const st of P.stairs) { if (st.kind === 'degraus' || !st.a || !st.b) continue; const i0 = em(st.lv0, st.a[0], st.a[1]), i1 = em(st.lv1, st.b[0], st.b[1]); if (i0 === i1) continue; pas.push({ porta: -1, folha: 'vao', escada: 1, st: st.id, l: [i0, i1], p: [st.a, st.b], len: Math.hypot(st.b[0] - st.a[0], st.b[1] - st.a[1], st.rise || 0), lv: st.lv0, w: st.w || 1 }); }
     pas.forEach((k, n) => { k.l.forEach((z, e) => { if (z < 0) return; salas[z].pas.push(n); salas[z].ent.push(2 * n + e); }); const out = k.l.indexOf(-1); if (out >= 0 && salas[k.l[1 - out]]) salas[k.l[1 - out]].fora.push(n); });
     // (the windows of each: the street is heard by them)
     for (const h of P.holes) { if (h.kind !== 'janela') continue; const w = P.walls[h.wall]; if (!w || !w.a || !w.b) continue; const n = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, ux = (w.b[0] - w.a[0]) / n, uy = (w.b[1] - w.a[1]) / n, x = w.a[0] + ux * h.at, y = w.a[1] + uy * h.at;
@@ -543,51 +551,88 @@
   // player's irSala) leaves the first 50 ms of that voice 9 dB over the rest, and of one across the hall still 3 (C50): one hears the hall
   // and understands who speaks in it. The court is no room: its walls answer once or twice, and nothing hangs in the air
   A.JOELHO = [0.9, 0.42]; // (past this many seconds, only this much of each more)
+  // how much echo beside the voice: by the room's critical distance — how far one stands from a voice when the room gives back as much as the
+  // voice itself, the longer the greater the room and the drier its faces (0,057·√(V/rt)) —: a treasury full of chests is close round one, a hall
+  // wide. By the duration alone, the treasury was drier than the hall, and the council, the kitchen and the banquet one room (L-2357)
+  A.PERTO_ECO = [0.62, 0.3]; // (the share at a critical distance of one metre, and how fast it falls as that grows)
+  // (the gains the player gives the two ways out: the place's bus and the room's echo — audio.js builds them with these, and the proofs measure by them)
+  A.GANHO = { lugar: 0.55, eco: 0.85 };
+  // (the energy a court's walls give back of a voice two metres off: the images of it in its four walls, each as strong as there is wall there. The
+  // player makes them, irSala, by the same list)
+  const BATE = A.BATE = { madeira: 0.86, barro: 0.88, pedra: 0.94 };
+  A.espelhos = function (E) {
+    const [w, e, n, s] = E.muros, W = Math.max(1, w[0] + e[0]), D = Math.max(1, n[0] + s[0]), beta = BATE[E.parede] || 0.92, out = []; const ex = w[0] * 0.92, ey = Math.min(n[0] * 0.92, D - 0.4), sx = Math.min(W - 0.2, ex + W * 0.09), sy = Math.min(D * 0.92, ey + 2), d0 = 2;
+    const quantas = i => (i > 0 ? [i >> 1, (i + 1) >> 1] : [(1 - i) >> 1, -i >> 1]); // (how many times an image touched the first wall of its pair, and the other)
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const m = Math.abs(i) + Math.abs(j); if (!m || m > 3) continue; const [a0, a1] = quantas(i), [b0, b1] = quantas(j); const f = Math.pow(w[1], a0) * Math.pow(e[1], a1) * Math.pow(n[1], b0) * Math.pow(s[1], b1); if (!(f > 0.02)) continue;
+      const X = i % 2 ? 2 * Math.ceil(i / 2) * W - sx : i * W + sx, Y = j % 2 ? 2 * Math.ceil(j / 2) * D - sy : j * D + sy, dx = X - ex, dy = Y - ey, dd = Math.max(d0, Math.hypot(dx, dy)); out.push([(dd - Math.hypot(sx - ex, sy - ey)) / 343, d0 / dd * Math.pow(beta, m) * f, dx / dd, m]); }
+    return out;
+  };
   const gentesEm = (b, M, i) => { let n = 0; for (const v of G.S.villagers.values()) if (v.inside === b.id) { const [x, y, lv] = A.ondeDe(v); if (A.salaEm(M, lv, (x - b.x) * TILE, (y - b.y) * TILE) === i) n++; } return n; };
   const paredesDe = z => 2 * (z.W + z.D) * z.h;
+  // (under the open sky: what its walls give back, never more than a palace's court does; with no wall higher than the ear, nothing)
+  const ceuDe = (z, parede) => { const muros = z.muros.map(m => [r3(m[0]), r3(m[1])]); const L = A.espelhos({ muros, parede }); let en = 0; for (const e of L) en += e[1] * e[1]; const mix = r3(Math.min(0.4, 1.2 * Math.sqrt(en))); return { muros, pre: r3(L.length ? Math.max(0.002, Math.min(...L.map(e => e[0]))) : 0), mix: mix < 0.05 ? 0 : mix, sig: mix < 0.05 ? 'ceu' : 'patio:' + parede + muros.map(m => ':' + Math.round(m[0] * 2) + '/' + Math.round(m[1] * 8)).join('') }; };
   function ecoDaSala(b, M, i, gente) {
     const z = M.salas[i], P = M.P; const dim = [r3(Math.min(z.W, z.D)), r3(Math.max(z.W, z.D))]; const piso = A.chaoDe(b, z.lv), parede = A.paredeDe(b); const nome = { b: b.id, sala: i, fn: z.fn, m2: r3(z.m2), h: r3(z.h), dim, piso, parede };
-    if (z.aberta) return Object.assign(nome, { vol: 0, telhado: null, gente: gente || 0, aberto: 1, col: 0, rt: 0, pre: r3(G.clamp(dim[0] / 343, 0.004, 0.05)), tom: 5000, mix: 0.8, sig: `patio:${Math.round(dim[0] * 2)}:${Math.round(dim[1] * 2)}` });
+    if (z.aberta) return Object.assign(nome, { vol: 0, telhado: null, gente: gente || 0, aberto: 1, col: 0, rt: 0, tom: 5000 }, ceuDe(z, parede));
     const telhado = z.teto === 'sobrado' || z.teto === 'forro' ? 'tabua' : A.telhadoDe(b) || 'tabua'; const w = G.Atmos && G.Atmos.within ? G.Atmos.within(b) : null; const pano = w && w.pano && NOBRES[z.fn] ? (w.pano.tapecaria ? 2.4 : 0) + (w.pano.tapete ? 1.6 : 0) : 0;
     const V = z.m2 * z.h, S1 = paredesDe(z), Sf = 2 * z.m2 + S1;
     const Aa = A.ABS.chao[piso] * z.m2 + A.ABS.teto[telhado] * z.m2 + A.ABS.parede[parede] * S1 + z.mov + pano + 0.4 * z.janA + 0.5 * z.vaoA + 0.0032 * V + A.ABS.gente * (gente || 0);
     const seco = 0.161 * V / Math.max(0.5, Aa), J = A.JOELHO; const rt = G.clamp(seco > J[0] ? J[0] + (seco - J[0]) * J[1] : seco, 0.25, 2);
     const tom = Math.round(G.clamp(8600 - 26000 * Aa / Sf, 2500, 7500) / 250) * 250; const pre = G.clamp(2 * Math.min(dim[0] / 2, z.h / 2, 3) / 343, 0.004, 0.03);
-    const mix = r3(G.clamp(0.05 + 0.22 * rt, 0.12, 0.42));
+    const mix = r3(G.clamp(A.PERTO_ECO[0] * Math.pow(0.057 * Math.sqrt(V / rt), -A.PERTO_ECO[1]), 0.4, 0.8));
     return Object.assign(nome, { vol: r3(V), telhado, gente: gente || 0, col: z.col, rt: r3(rt), seco: r3(seco), pre: r3(pre), tom, mix, sig: `s${Math.round(rt * 20)}:${tom}:${Math.round(dim[0] * 2)}:${Math.round(dim[1] * 2)}:${Math.round(z.h * 2)}:${z.col ? 1 : 0}` });
   }
   // the ear in a building of rooms: the air it is in (s0), and the best way from it to every other — over the doors, each as it stands now
   // (In.doorState), the leaf of each shut one a loss, and every metre. Outside (fora: the building near whose door it is), from the street in
   // by its outer doors. Null where the building is one air only
+  // On a flight of stairs (ear.lance) the ear is on its way from one storey to the other: it hears as from the foot and as from the top, the one
+  // giving way to the other step by step (A.entre) — it held to the storey below to the last step, and the whole of the one above came at once, 24 dB: L-2356
   A.rotas = function (ear, fora) {
     const b = fora || (ear.dentro ? G.S.buildings.get(ear.dentro) : null); const M = A.mapaDe(b); if (!M || (M.salas.length < 2 && !fora)) return null;
-    const x = (ear.x - b.x) * TILE, y = (ear.y - b.y) * TILE; const s0 = fora ? -1 : A.salaEm(M, ear.lv, x, y); const n = M.pas.length * 2; const In = G.Interiors;
-    const R = { b, M, x, y, lv: ear.lv || 0, s0, unica: s0 >= 0 && M.unica === s0, len: new Float64Array(n).fill(Infinity), perda: new Float64Array(n), ab: new Float64Array(n), nos: new Uint8Array(n), prim: new Int16Array(n).fill(-1), seg: new Array(n).fill(null) };
+    const la = !fora && ear.lance ? M.pas.find(k => k.escada && k.st === ear.lance.s) : null;
+    if (la) { const em = e => { const i = Object.assign({}, ear, { x: b.x + la.p[e][0] / TILE, y: b.y + la.p[e][1] / TILE, lv: M.salas[la.l[e]].lv, lance: null, era: null }); const R = A.rotas(i); R.ear = i; return R; }; const dois = [em(0), em(1)]; return Object.assign({}, dois[ear.lance.u < 0.5 ? 0 : 1], { dois, u: ear.lance.u, ear: null }); }
+    const x = (ear.x - b.x) * TILE, y = (ear.y - b.y) * TILE; let s0 = fora ? -1 : A.salaEm(M, ear.lv, x, y);
+    // (a body going to and fro on a threshold stays in the room it was in till a foot past it: ear.era)
+    if (ear.era && ear.era[0] === b.id && ear.era[1] !== s0 && !fora) { const z = M.salas[ear.era[1]]; if (z && z.cod.some(i => { const m = M.P.rooms[i]; if (m.lv !== (ear.lv || 0)) return false; const c = caixa(m); return Math.hypot(Math.max(c[0] - x, 0, x - c[2]), Math.max(c[1] - y, 0, y - c[3])) < 0.3; })) s0 = z.i; } const n = M.pas.length * 2; const In = G.Interiors;
+    const R = { b, M, x, y, lv: ear.lv || 0, s0, unica: s0 >= 0 && M.unica === s0, len: new Float64Array(n).fill(Infinity), perda: new Float64Array(n), ab: new Float64Array(n), passo: new Float64Array(n), prim: new Int16Array(n).fill(-1), seg: new Array(n).fill(null) };
     const folha = M.pas.map(() => null); const passa = j => folha[j] || (folha[j] = (() => { const k = M.pas[j]; if (k.folha === 'vao') return A.FOLHA.vao; const st = k.porta >= 0 ? In.doorState(b, k.porta) : null; return st && (st.state === 'aberta' || st.state === 'arrombada') ? A.FOLHA.vao : A.FOLHA[k.folha]; })());
     const custo = new Float64Array(n).fill(Infinity), feito = new Uint8Array(n); const PESO = 8; // (a loss of e is worth so many metres of way)
-    const toma = (e, len, perda, ab, nos, prim, seg) => { const j = e >> 1, F = passa(j); const p = perda * F[0]; if (p < 0.002 || len > 80) return; const c = len - PESO * Math.log(p) + nos; if (c >= custo[e]) return; custo[e] = c; R.len[e] = len; R.perda[e] = p; R.ab[e] = 1 - (1 - ab) * (1 - F[1]); R.nos[e] = nos + 1; R.prim[e] = prim < 0 ? e : prim; R.seg[e] = seg; };
-    M.pas.forEach((k, j) => { const i = k.l[0] === s0 ? 0 : k.l[1] === s0 ? 1 : -1; if (i < 0 || k.l[1 - i] < 0) return; toma(2 * j + 1 - i, Math.hypot(k.p[i][0] - x, k.p[i][1] - y) + k.len, 1, 0, 0, -1, null); });
-    for (;;) { let e = -1, c = Infinity; for (let k = 0; k < n; k++) if (!feito[k] && custo[k] < c) { c = custo[k]; e = k; } if (e < 0) break; feito[e] = 1; for (const [t2, m] of M.segue[e]) if (!feito[t2]) toma(t2, R.len[e] + m, R.perda[e], R.ab[e], R.nos[e], R.prim[e], R.seg[e] || M.pas[t2 >> 1].p[1 - (t2 & 1)]); }
+    // (each doorway more, a little lost — as one leaves the one before it behind, m metres back: so that passing one is no step in what is heard)
+    const VAO = m => 1 - 0.3 * Math.min(1, m / 2);
+    const toma = (e, len, perda, ab, passo, prim, seg) => { const j = e >> 1, F = passa(j); const p = perda * F[0]; if (p < 0.002 || len > 80) return; const c = len - PESO * Math.log(p * passo); if (c >= custo[e]) return; custo[e] = c; R.len[e] = len; R.perda[e] = p; R.ab[e] = 1 - (1 - ab) * (1 - F[1]); R.passo[e] = passo; R.prim[e] = prim < 0 ? e : prim; R.seg[e] = seg; };
+    M.pas.forEach((k, j) => { const i = k.l[0] === s0 ? 0 : k.l[1] === s0 ? 1 : -1; if (i < 0 || k.l[1 - i] < 0) return; const m = Math.hypot(k.p[i][0] - x, k.p[i][1] - y); toma(2 * j + 1 - i, m + k.len, 1, 0, VAO(m), -1, null); });
+    for (;;) { let e = -1, c = Infinity; for (let k = 0; k < n; k++) if (!feito[k] && custo[k] < c) { c = custo[k]; e = k; } if (e < 0) break; feito[e] = 1; for (const [t2, m] of M.segue[e]) if (!feito[t2]) toma(t2, R.len[e] + m, R.perda[e], R.ab[e], R.passo[e] * VAO(m), R.prim[e], R.seg[e] || M.pas[t2 >> 1].p[1 - (t2 & 1)]); }
     return R;
   };
   // how a point of the building sounds to that ear: in its own air, near (A.perto); in another, by the door it comes through — as far as the
   // way is long, less for every doorway not in line with it, duller for the leaf and the corner, and from the side of THAT DOOR —, or, where
   // that is louder, through the wall or the floor, faint and dull (pisada: a foot on the boards overhead, struck on the wood itself)
+  // (half way between two hearings of one sound, u of the way: so many dB a step)
+  A.entre = function (h, k, u) {
+    const a = Math.max(0.004, h.gain), e = Math.max(0.004, k.gain), g = a * Math.pow(e / a, u); if (u <= 0) return h; if (u >= 1) return k; const ab = q => (q.abafa !== undefined ? q.abafa : q.muf ? 0.65 : 0), abafa = r3(ab(h) + (ab(k) - ab(h)) * u); const um = q => (q.umido === undefined ? 1 : q.umido);
+    const o = { d: r3(h.d + (k.d - h.d) * u), gain: g < 0.006 ? 0 : r3(g), pan: r3(h.pan + (k.pan - h.pan) * u), muf: abafa > 0.5 ? 1 : 0, abafa, umido: r3(um(h) + (um(k) - um(h)) * u) }; const p = u < 0.5 ? h : k; if (p.sala) o.sala = p.sala; if (p.via !== undefined) o.via = p.via; return o;
+  };
   A.porDentro = function (ear, R, x, y, lv, alc, pisada) {
+    if (R.dois) return A.entre(A.porDentro(R.dois[0].ear, R.dois[0], x, y, lv, alc, pisada), A.porDentro(R.dois[1].ear, R.dois[1], x, y, lv, alc, pisada), R.u);
     const M = R.M, bx = R.b.x, by = R.b.y; const lx = (x - bx) * TILE, ly = (y - by) * TILE; const i = A.salaEm(M, lv, lx, ly);
-    if (i === R.s0) { const h = A.perto(ear, x, y, alc); if (!R.unica) h.umido = r3(G.clamp(h.d * TILE / 4, 0.5, 2)); return h; }
+    // (across a great room the air of it holds the sound up: never less than a wall would let out to the street — A.WALL —, L-2358)
+    if (i === R.s0) { const h = A.perto(ear, x, y, alc); if (!R.unica) { h.umido = r3(G.clamp(h.d * TILE / 4, 0.5, 2)); h.gain = Math.max(h.gain, r3(A.hear(ear, x, y, ear.dentro, alc).gain * (A.WALL + 0.02))); } return h; }
     const reach = ear.r * (alc || 1) * TILE; const alcanca = d => (d >= reach ? 0 : (1 - d / reach) * (1 - d / reach) * ear.k * G.clamp(A.NEAR / Math.max(A.NEAR, d), 0.3, 1));
     const z = M.salas[i], z0 = R.s0 >= 0 ? M.salas[R.s0] : null; const dy = z0 ? Math.abs(z.y - z0.y) : 0; const reta = Math.hypot(lx - R.x, ly - R.y, dy);
-    let g1 = 0, ab1 = 0, ax = lx, ay = ly, via = -1, dv = reta;
-    let melhor = -1, mc = Infinity, ml = 0; for (const e of z.ent) { if (R.len[e] === Infinity) continue; const K = M.pas[e >> 1], p = K.p[e & 1]; const len = R.len[e] + Math.hypot(p[0] - lx, p[1] - ly); const c = len - 8 * Math.log(R.perda[e]); if (c < mc) { mc = c; melhor = e; ml = len; } }
-    if (melhor >= 0) {
-      const e1 = R.prim[melhor], K = M.pas[e1 >> 1], p = K.p[1 - (e1 & 1)]; const d1 = Math.hypot(p[0] - R.x, p[1] - R.y), perto = Math.min(1, d1 / 1.5); const volta = Math.max(0, ml - reta);
-      // (round a corner: a doorway in line with the ear lets all by; one at its back, two fifths. Each doorway more, a little — the first as one leaves it behind)
-      g1 = alcanca(ml) * R.perda[melhor] * (0.4 + 0.6 * Math.exp(-volta / 2.5)) * (1 - 0.3 * Math.min(1, d1 / 2)) * Math.pow(0.7, R.nos[melhor] - 1); ab1 = 1 - (1 - R.ab[melhor]) * (1 - 0.35 * (1 - Math.exp(-volta / 3)));
-      const s2 = R.seg[melhor] || [lx, ly]; ax = s2[0] + (p[0] - s2[0]) * perto; ay = s2[1] + (p[1] - s2[1]) * perto; via = K.porta; dv = ml;
+    // (by the two best of its ways, their strengths together: from between two doors one hears by both, and neither takes over from the other in a step)
+    let g1 = 0, ab1 = 0, ax = lx, ay = ly, via = -1, dv = reta; let m1 = -1, m2 = -1, c1 = Infinity, c2 = Infinity, l1 = 0, l2 = 0;
+    for (const e of z.ent) { if (R.len[e] === Infinity) continue; const K = M.pas[e >> 1], p = K.p[e & 1]; const len = R.len[e] + Math.hypot(p[0] - lx, p[1] - ly); const c = len - 8 * Math.log(R.perda[e]); if (c < c1) { m2 = m1; c2 = c1; l2 = l1; m1 = e; c1 = c; l1 = len; } else if (c < c2) { m2 = e; c2 = c; l2 = len; } }
+    const vem = (e, ml) => {
+      const e1 = R.prim[e], K = M.pas[e1 >> 1], p = K.p[1 - (e1 & 1)]; const d1 = Math.hypot(p[0] - R.x, p[1] - R.y), perto = Math.min(1, d1 / 1.5); const volta = Math.max(0, ml - reta);
+      // (round a corner: a doorway in line with the ear lets all by; one at its back, two fifths)
+      const g = alcanca(ml) * R.perda[e] * (0.4 + 0.6 * Math.exp(-volta / 2.5)) * R.passo[e]; const s2 = R.seg[e] || [lx, ly]; return { g, ab: 1 - (1 - R.ab[e]) * (1 - 0.35 * (1 - Math.exp(-volta / 3))), x: s2[0] + (p[0] - s2[0]) * perto, y: s2[1] + (p[1] - s2[1]) * perto, via: K.porta, ml };
+    };
+    if (m1 >= 0) {
+      let h = vem(m1, l1); const k = m2 >= 0 ? vem(m2, l2) : null; if (k && k.g > 0 && h.g + k.g > 0) { const w = k.g * k.g / (h.g * h.g + k.g * k.g); const q = w > 0.5 ? k : h; h = { g: Math.sqrt(h.g * h.g + k.g * k.g), ab: h.ab + (k.ab - h.ab) * w, x: h.x + (k.x - h.x) * w, y: h.y + (k.y - h.y) * w, via: q.via, ml: h.ml + (k.ml - h.ml) * w }; }
+      g1 = h.g; ab1 = h.ab; ax = h.x; ay = h.y; via = h.via; dv = h.ml;
     }
-    // (through: one wall between two rooms side by side, two past that; a floor for each storey)
-    let g2 = 0; if (z0) { let k = 1; if (z.lv !== z0.lv) { k = Math.pow(A.SOBRADO, Math.max(1, Math.abs(z.lv - z0.lv))); if (pisada && z.lv === z0.lv + 1) k = A.PISADA; } const gap = Math.max(0, z.r[0] - z0.r[2], z0.r[0] - z.r[2], z.r[1] - z0.r[3], z0.r[1] - z.r[3]); const m = A.MURO[A.paredeDe(R.b)] || 0.05; if (gap > 0.05 || k === 1) k *= gap > 0.8 ? m * m : m; g2 = alcanca(reta) * k; }
+    // (through: one wall between two rooms side by side, two past that; a floor for each storey, and beside the room below it a wall too, as far as one is from under it)
+    let g2 = 0; if (z0) { let k = 1; if (z.lv !== z0.lv) { k = Math.pow(A.SOBRADO, Math.max(1, Math.abs(z.lv - z0.lv))); if (pisada && z.lv === z0.lv + 1) k = A.PISADA; } const gap = Math.max(0, z.r[0] - z0.r[2], z0.r[0] - z.r[2], z.r[1] - z0.r[3], z0.r[1] - z.r[3]); const m = A.MURO[A.paredeDe(R.b)] || 0.05; if (k === 1) k = gap > 0.8 ? m * m : m; else if (gap > 0.05) { const e = Math.hypot(Math.max(z.r[0] - R.x, 0, R.x - z.r[2]), Math.max(z.r[1] - R.y, 0, R.y - z.r[3])); k *= Math.pow(m, G.clamp(e, 0, gap > 0.8 ? 2 : 1)); } g2 = alcanca(reta) * k; }
     const e1 = g1 * g1, e2 = g2 * g2, som = e1 + e2; if (!(som > 0)) return { d: r3(dv / TILE), gain: 0, pan: 0, muf: 1, abafa: 1, sala: R.b.id };
     const u = e1 / som; const px = (ax * u + lx * (1 - u) - R.x) / TILE, py = (ay * u + ly * (1 - u) - R.y) / TILE; const dd = Math.hypot(px, py); const lat = ear.rx === null ? 0 : px * ear.rx + py * ear.ry; const abafa = r3(ab1 * u + 0.92 * (1 - u));
     return { d: r3((dv * u + reta * (1 - u)) / TILE), gain: r3(Math.sqrt(som)), pan: r3(dd < 1e-6 ? 0 : G.clamp(lat / Math.max(dd, 0.35), -1, 1)), muf: abafa > 0.5 ? 1 : 0, abafa, sala: R.b.id, umido: 1.2, via: u > 0.5 ? via : -2 };
@@ -716,7 +761,7 @@
     const F = M && M.salas.length > 1 && M.unica < 0 ? A.folhaDe(P, d) : 'porta'; const S2 = A.SOM_PORTA[F] || A.SOM_PORTA.porta; const o = { k: 'p' + b.id + ':' + id, tipo: 'porta', s: como === 'tranca' ? 'fechadura' : como === 'abre' ? S2[0] : S2[1], de: { b: b.id }, x: r3(x), y: r3(y), tom: 1, d: h.d, gain: r3(h.gain * 0.6), pan: h.pan, muf: h.muf }; if (h.sala) o.sala = h.sala; if (h.abafa !== undefined) o.abafa = h.abafa; if (h.umido !== undefined) o.umido = h.umido; return o;
   };
   // (the building of rooms nearest an ear in the street, within a room's reach: by the lots about it)
-  const casaPerto = ear => { const S = G.S, N = G.N, X = Math.floor(ear.x), Y = Math.floor(ear.y); let best = null, bd = Infinity; const n = 3; for (let y = Math.max(0, Y - n); y <= Math.min(N - 1, Y + n); y++) for (let x = Math.max(0, X - n); x <= Math.min(N - 1, X + n); x++) { const id = S.occ[y * N + x]; if (!id || (best && best.id === id)) continue; const b = S.buildings.get(id); if (!b || !(b.w >= 4) || !closed(b) || !A.mapaDe(b)) continue; const dd = Math.hypot(x + 0.5 - ear.x, y + 0.5 - ear.y); if (dd < bd) { bd = dd; best = b; } } return best; };
+  const casaPerto = ear => { const S = G.S, N = G.N, X = Math.floor(ear.x), Y = Math.floor(ear.y); let best = null, bd = Infinity; const n = 3; for (let y = Math.max(0, Y - n); y <= Math.min(N - 1, Y + n); y++) for (let x = Math.max(0, X - n); x <= Math.min(N - 1, X + n); x++) { const id = S.occ[y * N + x]; if (!id || (best && best.id === id)) continue; const b = S.buildings.get(id); if (!b || !(b.w >= 4) || !closed(b)) continue; const M = A.mapaDe(b); if (!M || M.unica >= 0) continue; const dd = Math.hypot(x + 0.5 - ear.x, y + 0.5 - ear.y); if (dd < bd) { bd = dd; best = b; } } return best; };
   // a door shut: who passes makes it swing — but the door that stands open by its own rule (the tavern in its hours, the workshop by
   // day with its worker in) swings for nobody: the feet only cross its threshold
   const ficaAberta = (b, quem) => {
@@ -740,9 +785,16 @@
     const push = (o, h, L) => { o.d = h.d; o.gain = r3(h.gain * L.v); o.pan = h.pan; o.muf = h.muf; if (h.sala) o.sala = h.sala; if (h.abafa !== undefined) o.abafa = h.abafa; if (h.umido !== undefined) o.umido = h.umido; if (h.via !== undefined) o.via = h.via; if (o.gain >= A.MIN) all.push(o); return o.gain >= A.MIN; };
     // (the ear in a building of rooms, A4: the ways from its room to the others — A.rotas —; from the street or another building, the walls as
     // always — but in an open court, no roof between; and in a room with neither a window nor a door to the street, next to nothing)
-    const R = ear.dentro && !ear.ug ? A.rotas(ear) : null; const z0 = R && !R.unica ? R.M.salas[R.s0] : null; const alto = z0 && z0.aberta ? Object.assign({}, ear, { dentro: 0 }) : ear; const cega = !!z0 && !z0.aberta && !z0.jan && !z0.fora.length;
-    const deFora = (x, y, d, alc) => { const h = A.hear(alto, x, y, d, alc); if (cega) { h.gain = r3(h.gain * 0.35); h.abafa = 1; } else if (alto !== ear) h.gain = r3(h.gain * 0.85); return h; };
-    const ouve = (x, y, lv, sin, alc, alcFora, pis) => (ear.dentro && sin === ear.dentro ? (R ? A.porDentro(ear, R, x, y, lv, alc, pis) : A.perto(ear, x, y, alc)) : deFora(x, y, sin, alcFora === undefined ? alc : alcFora));
+    const R = ear.dentro && !ear.ug ? A.rotas(ear) : null; const z0 = R && !R.unica ? R.M.salas[R.s0] : null;
+    // (what of the street an air lets in: under the open sky, all that its walls do not cut; in a room with neither a window nor a door to it, next
+    // to nothing — and in any other, less than a house of one room: there is a whole building about it. On a flight, between the two: A.entre)
+    const ar = (e, q) => { const z = q && !q.unica ? q.M.salas[q.s0] : null; return { e, z, alto: z && z.aberta ? Object.assign({}, e, { dentro: 0 }) : e, cega: !!z && !z.aberta && !z.jan && !z.fora.length }; }; const ares = R && R.dois ? R.dois.map(q => ar(q.ear, q)) : [ar(ear, R)];
+    const chega = (a, x, y, d, alc) => { const h = A.hear(a.alto, x, y, d, alc); if (a.cega) { h.gain = r3(h.gain * 0.2); h.abafa = 1; } else if (a.alto !== a.e) { const c = a.z.cerco; h.gain = r3(h.gain * (1 - 0.5 * c)); if (c > 0.05) h.abafa = r3(h.muf ? 0.75 : 0.45 * c); } else if (a.z) { h.gain = r3(h.gain * 0.5); h.abafa = 0.8; } return h; };
+    const deFora = (x, y, d, alc) => (ares.length > 1 ? A.entre(chega(ares[0], x, y, d, alc), chega(ares[1], x, y, d, alc), R.u) : chega(ares[0], x, y, d, alc));
+    // (from the street, the building of rooms close by: its court over the wall and by its gate — open, it lets the court out by its side: L-2358)
+    const casa = !ear.dentro && !ear.ug && G.Interiors && G.Interiors.ready ? casaPerto(ear) : null, Rc = casa ? A.rotas(ear, casa) : null;
+    const daRua = (x, y, lv, alc, pis) => { const h = A.porDentro(ear, Rc, x, y, lv, alc, pis), m = A.hear(ear, x, y, casa.id, alc); m.gain = r3(m.gain * G.clamp(A.NEAR / Math.max(A.NEAR, m.d * TILE), 0.3, 1)); const g = Math.hypot(h.gain, m.gain); if (!(g > 0)) return m; const w = h.gain * h.gain / (g * g), abafa = r3(h.abafa * w + 0.65 * (1 - w)); return { d: r3(h.d * w + m.d * (1 - w)), gain: r3(g), pan: r3(h.pan * w + m.pan * (1 - w)), muf: abafa > 0.5 ? 1 : 0, abafa }; };
+    const ouve = (x, y, lv, sin, alc, alcFora, pis) => (ear.dentro && sin === ear.dentro ? (R ? A.porDentro(ear, R, x, y, lv, alc, pis) : A.perto(ear, x, y, alc)) : casa && sin === casa.id ? daRua(x, y, lv, alcFora === undefined ? alc : alcFora, pis) : deFora(x, y, sin, alcFora === undefined ? alc : alcFora));
     const eu = ear.modo === 'corpo' && S.avatar ? S.avatar.id : 0; let conversa = 0;
     // (who is awake inside each building, and who is passing a way in: the rooms' own counts, P9)
     const dentro = new Map(), passam = []; const In = G.Interiors; const At = G.Atmos;
@@ -846,7 +898,9 @@
         // (which room of a building of rooms, and how much of the street comes in — [how much, how high it goes, Hz]: under the open sky of a
         // court nearly all; by a door of the room itself standing open; by its windows; and in a blind room, a treasury, next to nothing)
         if (z0) { sala.sala = R.s0; sala.fn = z0.fn; if (z0.aberta) sala.telhado = null; const abre = !z0.aberta && z0.fora.some(j => { const st = In.doorState(eb, R.M.pas[j].porta); return !!st && (st.state === 'aberta' || st.state === 'arrombada'); });
-          sala.porta = abre ? 'aberta' : 'fechada'; sala.fora = abre ? 0.55 : 1; sala.rua = z0.aberta ? [0.85, 9000] : abre ? [0.5, 1500] : z0.jan ? [0.2, 650] : cega ? [0.05, 300] : [0.1, 420]; }
+          sala.porta = abre ? 'aberta' : 'fechada'; sala.fora = abre ? 0.55 : 1; 
+          const rua = z => (z.aberta ? [r3(0.92 - 0.47 * z.cerco), Math.round(9000 * Math.pow(0.35, z.cerco))] : z.fora.some(j => { const st = In.doorState(eb, R.M.pas[j].porta); return !!st && (st.state === 'aberta' || st.state === 'arrombada'); }) ? [0.5, 1500] : z.jan ? [0.2, 650] : !z.fora.length ? [0.05, 300] : [0.1, 420]);
+          sala.rua = rua(z0); if (ares.length > 1) { const [p, k] = ares.map(q => (q.z ? rua(q.z) : [0.35, 650])); sala.rua = [r3(p[0] * Math.pow(k[0] / p[0], R.u)), Math.round(p[1] * Math.pow(k[1] / p[1], R.u))]; } }
         const arde = (it, x, y, fr) => { const k = A.FOGO[it.kind] || 0.6;
           push({ k: 'f' + eb.id + ':' + it.id, tipo: 'fogo', s: 'lareira', g: null, ato: null, de: { b: eb.id }, x: r3(x), y: r3(y), q: 'leito', cada: 0.3, fase: 0, contato: 0, fam: null, forca: k, peca: it.kind, why: fr.why }, ouve(x, y, it.lv, eb.id, 0.6), { v: A.BRASA[it.kind] || G.clamp(0.35 + 0.3 * k, 0.3, 0.8) }); };
         const fire = At && At.fire ? At.fire(eb) : null; const lit = At && At.lit ? At.lit(eb) : false; let lar = null, coz = null;
@@ -870,9 +924,9 @@
       }
       // what the pieces and the people of the building make beyond gestures and fires (A4, D-1115: A.PECA, A.salaDe): of the one the ear is
       // in — and, from the street, of one of rooms close by: its court heard by the gate, past the doorway or over the wall
-      const perto = eb && R ? eb : !ear.dentro ? casaPerto(ear) : null; const Q = perto && (perto === eb ? R : A.rotas(ear, perto));
+      const perto = eb && R ? eb : casa; const Q = perto === eb ? R : Rc;
       if (Q) {
-        const M = Q.M, P = M.P, b = perto; const som = (x, y, lv, alc) => { if (b === eb) return A.porDentro(ear, Q, x, y, lv, alc); const h = A.porDentro(ear, Q, x, y, lv, alc), h2 = A.hear(ear, x, y, b.id, alc); delete h.sala; delete h.umido; return h.gain >= h2.gain ? h : h2; };
+        const M = Q.M, P = M.P, b = perto; const som = (x, y, lv, alc) => (b === eb ? A.porDentro(ear, Q, x, y, lv, alc) : daRua(x, y, lv, alc));
         const diz = (e, x, y, lv) => { const o = { k: 'z' + b.id + ':' + e.k, tipo: 'sala', g: null, ato: null, x: r3(x), y: r3(y), q: 'curso', cada: 1, fase: 0, contato: 0, fam: null }; for (const f in e) if (f !== 'v' && f !== 'alc' && f !== 'x' && f !== 'y' && f !== 'k' && f !== 'lv') o[f] = e[f]; o.de = Object.assign({ b: b.id }, e.de); push(o, som(x, y, lv, e.alc || 0.5), { v: e.v }); };
         for (const it of P.items) { const pc = A.PECA[it.kind]; if (pc) diz(Object.assign({ k: it.id, q: 'leito', cada: 0.3, peca: it.kind }, pc), b.x + it.x / TILE, b.y + it.z / TILE, it.lv); }
         const fns = A.salasDe(usoDe(b)); if (fns.length) {
@@ -928,8 +982,9 @@
     }
     // (the loudest first, the same order for the same world; of the beasts, the ear keeps a few — a yard of hens is no choir)
     const order = (a, b) => b.gain - a.gain || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
-    all.sort(order); let beasts = 0;
-    const heard = all.filter(o => o.tipo !== 'bicho' || ++beasts <= A.BICHOS);
+    // (and under the roof of a building of rooms, one dog at a time: the street barking is the street, not the hall)
+    all.sort(order); let beasts = 0, caes = 0;
+    const heard = all.filter(o => o.tipo !== 'bicho' || (!(z0 && !z0.aberta && o.s === 'bark' && ++caes > 1) && ++beasts <= A.BICHOS));
     // ---- the quarter's bed
     let fundo = null;
     if (q) {
