@@ -398,17 +398,19 @@ float m3scale(float p) {
   // too, so the wall behind the body is not drawn between the eye and the room: M3EYE, the inside's only — the town's own cut holds the
   // doors of the outside, the inside keeps its reveals and its leaves there)
   // (the furniture and the decoration — M3FADE, their own material: never cut by the eye, L-1872 —: in the eye's boxes a weave of
-  // holes, the screen's noise under 0,6, the same pixels from frame to frame; never in the boxes of the pieces the body sits on and
-  // uses — Cam3D.keepBoxes: the stool, the table at it and what stands on it. The box of a noble wall cut whole, the last ones — from uEyeF
-  // on —, weaves only what is near the eye: a bench along the far end of it stands as it is, L-2635)
+  // holes, the screen's noise, the same pixels from frame to frame; never in the boxes of the pieces the body sits on and
+  // uses — Cam3D.keepBoxes: the stool, the table at it and what stands on it. Two fifths of it left at two metres and a half from the
+  // eye, and less the nearer it is, none at one: a bookcase at the eye's own nose filled half the screen of a phone with dots, L-2482.
+  // The box of a noble wall cut whole, the last ones — from uEyeF on —, weaves only what is near the eye: a bench along the far end of
+  // it stands as it is, L-2635)
   const KEEP_N = 4;
   const EYEFRAG = `#ifdef M3EYE
   for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; vec3 ea = uEyeA[i], eb = uEyeB[i]; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) discard; }
   #endif
   #ifdef M3FADE
-  { bool fIn = false; for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN || (i >= uEyeF && distance(vPP.xz, cameraPosition.xz) > 1.5)) break; vec3 ea = uEyeA[i], eb = uEyeB[i]; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) { fIn = true; break; } }
-    if (fIn) { bool fKeep = false; for (int j = 0; j < ${KEEP_N}; j++) { if (j >= uKeepN) break; vec3 ka = uKeepA[j], kb = uKeepB[j]; if (vPP.x > ka.x && vPP.y > ka.y && vPP.z > ka.z && vPP.x < kb.x && vPP.y < kb.y && vPP.z < kb.z) { fKeep = true; break; } }
-      if (!fKeep && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) < 0.6) discard; } }
+  { float fD = distance(vPP, cameraPosition), fK = 1.0; for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; bool fN = i >= uEyeF; if (fN && fD > 2.4) break; vec3 ea = uEyeA[i], eb = uEyeB[i]; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) { fK = smoothstep(1.0, 2.4, fD) * (fN ? 1.0 : 0.4); break; } }
+    if (fK < 1.0) { bool fKeep = false; for (int j = 0; j < ${KEEP_N}; j++) { if (j >= uKeepN) break; vec3 ka = uKeepA[j], kb = uKeepB[j]; if (vPP.x > ka.x && vPP.y > ka.y && vPP.z > ka.z && vPP.x < kb.x && vPP.y < kb.y && vPP.z < kb.z) { fKeep = true; break; } }
+      if (!fKeep && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= fK) discard; } }
   #endif
   `;
   const CUTFRAG = `#ifdef M3CUT

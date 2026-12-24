@@ -646,8 +646,10 @@
       const piso = (q, qx, qy) => { const k = pisada && z.lv === q.lv + 1 ? A.PISADA : Math.pow(A.SOBRADO, Math.max(1, Math.abs(z.lv - q.lv))), gap = longe(q); if (gap <= 0.05) return k; const e = Math.hypot(Math.max(z.r[0] - qx, 0, qx - z.r[2]), Math.max(z.r[1] - qy, 0, qy - z.r[3])); return k * Math.pow(m, G.clamp(e - Math.min(gap, 0.8), 0, gap > 0.8 ? 2 : 1)); };
       if (z.lv === z0.lv) g2 = alcanca(reta) * (longe(z0) > 0.8 ? m * m : m);
       else { g2 = alcanca(reta) * piso(z0, R.x, R.y);
-        // (or down into the room next door, and in by its doorway: at a threshold, the same as from within that room)
-        for (const j of z0.pas) { const K = M.pas[j], o = K.l[0] === R.s0 ? 1 : 0, q = M.salas[K.l[o]]; if (!q || q === z0 || q.lv !== z0.lv || K.escada) continue; const p = K.p[o], d1 = Math.hypot(p[0] - R.x, p[1] - R.y), d2 = Math.hypot(p[0] - lx, p[1] - ly, dy); const g = alcanca(d1 + d2) * piso(q, p[0], p[1]) * R.solta(j) * (1 - 0.3 * Math.min(1, d1 / 2)); if (g > g2) { const perto = Math.min(1, d1 / 1.5); g2 = g; tx = lx + (p[0] - lx) * perto; ty = ly + (p[1] - ly) * perto; td = d1 + d2; } } }
+        // (or down into a room of this storey, and in by the doors that lead there — the room next door, the kitchen past the gallery: from both sides of a threshold the same, however
+        // many doors further the room under it is, L-2480)
+        for (let e = 0; e < R.len.length; e++) { if (R.len[e] === Infinity) continue; const K = M.pas[e >> 1], q = M.salas[K.l[e & 1]]; if (!q || q === z0 || q.lv !== z0.lv || K.escada) continue; const p = K.p[e & 1], ml = R.len[e] + Math.hypot(p[0] - lx, p[1] - ly, dy), g = alcanca(ml) * piso(q, p[0], p[1]) * R.perda[e] * R.passo[e];
+          if (g > g2) { const e1 = R.prim[e], p1 = M.pas[e1 >> 1].p[1 - (e1 & 1)], s2 = R.seg[e] || [lx, ly], perto = Math.min(1, Math.hypot(p1[0] - R.x, p1[1] - R.y) / 1.5); g2 = g; tx = s2[0] + (p1[0] - s2[0]) * perto; ty = s2[1] + (p1[1] - s2[1]) * perto; td = ml; } } }
     }
     const e1 = g1 * g1, e2 = g2 * g2, som = e1 + e2; if (!(som > 0)) return { d: r3(dv / TILE), gain: 0, pan: 0, muf: 1, abafa: 1, sala: R.b.id };
     const u = e1 / som; const px = (ax * u + tx * (1 - u) - R.x) / TILE, py = (ay * u + ty * (1 - u) - R.y) / TILE; const dd = Math.hypot(px, py); const lat = ear.rx === null ? 0 : px * ear.rx + py * ear.ry; const abafa = r3(ab1 * u + 0.92 * (1 - u));
