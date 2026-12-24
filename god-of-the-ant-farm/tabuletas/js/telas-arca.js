@@ -61,13 +61,16 @@
       if (fase !== 'fechada') return; fase = 'abrindo'; saiu = K.abreArca(e, a.n); T.Guarda.grava({ ja: true }); arca.classList.add('abrindo');
         S.som('arca.abre', { raridade: Math.max(...saiu.cartas.map(c => R(c.id))) }); S.vibra([20, 40, 60]); no.style.setProperty('--luz', COR[Math.max(...saiu.cartas.map(c => R(c.id)))]);
       depois(360, () => { const [x, y] = meio(arca); f.solta(x, y - 20, 130, COR[Math.max(...saiu.cartas.map(c => R(c.id)))], 420, { cima: 1, larg: 120, g: 320 }); no.classList.add('aberta'); });
-      dica.textContent = ''; if (d3) d3.v.abre();
+      dica.textContent = '';
       q('.a-tres').innerHTML = saiu.cartas.map((c, i) => { const r = R(c.id); return `<button class="a-carta raro-${r} ${c.ouro ? 'ouro' : ''}" data-ac="vira" data-i="${
         i}" data-som="arca.pega" style="--i:${i};--luz:${COR[r]}" aria-label="Virar a tabuleta ${i + 1}"><span class="vira"><span class="costas">${
         A.verso(T.CARTAS[c.id].povo)}</span><span class="frente">${A.peq(c.id, 220, { ouro: c.ouro, ja: 1 })}</span></span></button><div class="a-leg" style="--i:${i}"></div>`; }).join(''); A.liga(q('.a-tres'));
-      depois(980, () => { palco.classList.add('saem'); S.som('arca.sobem'); if (d3) d3.v.saem(); });
-      depois(d3 ? 2350 : 1900, () => { fase = 'virar'; if (d3) poe3(); arca.classList.add('foi'); dica.textContent = 'Toque para virar';
-        q('.pe-bts').innerHTML = '<button class="botao menor" data-ac="todas">Virar todas</button>'; });
+      const sobem = () => { palco.classList.add('saem'); S.som('arca.sobem'); }, prontas = () => {
+        if (!t.viva || fase !== 'abrindo') return; fase = 'virar'; if (d3) poe3(); arca.classList.add('foi'); dica.textContent = 'Toque para virar';
+        q('.pe-bts').innerHTML = '<button class="botao menor" data-ac="todas">Virar todas</button>';
+      };
+      // com a cena de pé quem manda é ela (num aparelho lento ela demora mais que o relógio); e nunca se espera para sempre
+      if (d3) { d3.v.abre().then(() => { if (t.viva) { sobem(); return d3.v.saem(); } }).then(prontas, prontas); tm.push(setTimeout(prontas, 9000)); } else { depois(980, sobem); depois(1900, prontas); }
     };
     const vira = i => {
       const b = qq('.a-carta')[i]; if (fase !== 'virar' || !b || b.classList.contains('virou')) return; const c = saiu.cartas[i], r = R(c.id); b.classList.add('virou'); viradas++;
