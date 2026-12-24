@@ -123,7 +123,7 @@ const vec3 gpCabEixo = vec3( 0.0, 1.600, -0.012 );
     // the brow: his goes up a little when he feels her look, and stays a hair; hers, when the smile comes
     v.testa = el ? .55 * rampa(t, 7.95, 8.35) - .33 * rampa(t, 8.6, 9.9) - .22 * rampa(t, 14.9, 15.6) : .30 * rampa(t, 9.9, 10.6) - .18 * rampa(t, 11.4, 13) - .12 * rampa(t, 18.4, 19.4);
     // (and the blood comes up a little in the one who is looked at: slowly, and goes slower)
-    v.rubor = el ? .18 * rampa(t, 9, 13) * (1 - .6 * rampa(t, 16, 20)) : .36 * rampa(t, 8.6, 12.5) * (1 - .5 * rampa(t, 16, 20));
+    v.rubor = el ? .18 * rampa(t, 9, 13) * (1 - .6 * rampa(t, 16, 20)) : .22 * rampa(t, 8.6, 12.5) * (1 - .5 * rampa(t, 16, 20));
     v.respira = sopro(t * K.sopro / 60 + (el ? .15 : .55)) * (el ? .85 : .75); return v;
   };
 

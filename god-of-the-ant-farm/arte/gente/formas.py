@@ -32,7 +32,7 @@ class Rosto:
         s.quem = quem; z = np.load(os.path.join(pasta, 'assado-%s.npz' % quem)); s.dono = np.load(os.path.join(pasta, 'gaiola.npz'))['dono']; s.G = ml.Gaiola(); s.X = np.zeros((s.G.n, 3)); s.X[s.dono] = z['v']; s.T = s.dono[z['f']]
         s.H = cb.pessoa(QUEM[quem]); s.C = ml.Campo(s.H); s.L = ml.Linhas(s.C); s.N = ml.normais(s.X, s.T); s.ol = ml.olhos(s.C, s.L); s.eixos = {}
         s.linha = {sg: (s.L.olho(sg), {k: np.array(getattr(s.L, k)) for k in ('ex', 't', 'baixo')}, s.L.vinco(sg)) for sg in (1, -1)}
-        s.quadro = {sg: s._olho(sg) for sg in (1, -1)}; s.sobe = float(np.clip(-s.C.T('palpebra_b', 1.)[0] - 4.75, 1., 1.6))  # (a lower lid that hangs low rises more, or the closed line is a bow)
+        s.quadro = {sg: s._olho(sg) for sg in (1, -1)}; s.sobe = float(np.clip(-s.C.T('palpebra_b', 1.)[0] - 4.25, 1., 2.7))  # (a lower lid that hangs low rises more, or the closed line is a bow)
 
     # the eye's own frame: x out, y up off the line of its corners, z ahead of the globe's middle; millimetres of the world
     def _olho(s, sg):
