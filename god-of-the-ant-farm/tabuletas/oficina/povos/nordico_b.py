@@ -702,7 +702,8 @@ def corvos():
     raios(E, .40, .62, 28, .13, .62, .020, ('#7c4a20',), .40, .0016)
     # two knots, each through its ring, above and below
     t = np.linspace(0, 2 * pi, 180, endpoint=False)
-    no = lambda x, y, k, g: mo.poe(np.stack([(np.sin(t) + 2 * np.sin(2 * t)) * k, (np.cos(t) - 2 * np.cos(2 * t)) * k], 1), x, y, g)
+    # (five loops, never three: a knot of the house, and no sign of anybody's)
+    no = lambda x, y, k, g: mo.poe(np.stack([(np.sin(2 * t) + 2 * np.sin(3 * t)) * k, (np.cos(2 * t) - 2 * np.cos(3 * t)) * k], 1), x, y, g)
     a_ = np.linspace(0, 2 * pi, 160, endpoint=False)
     T = E.trama([('ra', no(.40, .775, .0245, 0), .017, '#a5372a', True), ('rb', np.stack([.40 + .046 * np.cos(a_), .775 + .046 * np.sin(a_)], 1), .012, '#2c3c52', True),
         ('rc', no(.40, .108, .0265, pi), .018, '#a5372a', True), ('rd', np.stack([.40 + .050 * np.cos(a_), .108 + .050 * np.sin(a_)], 1), .013, '#2c3c52',
@@ -787,9 +788,10 @@ def jotunn():
     [E.ouro(bola(x, .345 - .027 * (1 - ((x - .4) / .22) ** 2), .0095, n=18), .052, .004, PRATA, sombra=.4, sr=.003) for x in (.215, .255, .295, .505, .545, .585)]
     E.ouro(bola(.40, .318, .052, .046, n=50), .052, .005, PRATA, omb=.010, sombra=.6, sr=.006)
     E.forma(bola(.40, .318, .041, .035, n=40), '#1c3344', .054, .002, sombra=0)
-    t = np.linspace(0, 2 * pi, 80)
-    E.ouro(mo.fita(np.stack([.40 + .030 * np.sin(t), .318 + .024 * np.sin(2 * t)], 1), .0088), .057, .004, PRATA, sombra=.5, sr=.003)
-    E.ouro(mo.fita(np.stack([.40 + .022 * np.sin(2 * t), .318 + .029 * np.sin(t)], 1), .0066), .059, .004, PRATA, sombra=.5, sr=.003)
+    # (one curl of the north wind, like the ones he blows)
+    t = np.linspace(.6, 2 * pi * 2.15, 110)
+    rc = .0035 + .0275 * t / t[-1]
+    E.ouro(mo.fita(np.stack([.40 + rc * np.cos(t), .318 + .84 * rc * np.sin(t)], 1), np.linspace(.0050, .0082, 110)), .057, .004, PRATA, sombra=.5, sr=.003)
     # the pine he carries, torn up by the root
     tr = ab([(.560, .300), (.625, .440), (.690, .600), (.745, .740), (.79, .86)], 10)
     o = E.forma(mo.fita(tr, [.046, .052, .056, .060, .066]), '#7d5636', .046, .012, sombra=.7, sr=.010)
@@ -1333,8 +1335,11 @@ def navio_dos_mortos(E, x, y, w, z):
         h = .175 + .012 * ((i * 5) % 3)
         E.forma(B.cv([(a - .045, .06), (a - .042, h - .035), (a, h - .015), (a + .042, h - .035), (a + .045, .06)]), '#59646e', z, .004, sombra=.5, sr=.004)
         E.forma(bola(*B.pt(a, h + .012), .026 * w, .031 * w, n=18), '#e4e8d8', z + .003, .004, sombra=.5, sr=.003)
-        E.forma(B.cv([(a - .029, h + .012), (a - .020, h + .042), (a, h + .066), (a + .020, h + .042), (a + .029, h + .012), (a, h + .024)]), '#565e64', z + .006, .003,
-            sombra=.4, sr=.002)
+        # (round helmets with a brow band and a nose guard)
+        E.forma(B.cv([(a - .031, h + .013), (a - .028, h + .031), (a - .016, h + .044), (a, h + .048), (a + .016, h + .044), (a + .028, h + .031), (a + .031, h + .013), (a, h + .018)]),
+            ('#77828a', '#3c444a', B.pt(a, h + .048), B.pt(a, h + .012)), z + .006, .004, sombra=.4, sr=.002)
+        E.forma(B.cv([(a - .032, h + .021), (a, h + .026), (a + .032, h + .021), (a + .032, h + .013), (a, h + .018), (a - .032, h + .013)]), '#a07a3c', z + .0075, .002, sombra=.3, sr=.002)
+        E.forma(B.cv([(a - .0045, h + .021), (a + .0045, h + .021), (a + .0040, h + .001), (a, h - .003), (a - .0040, h + .001)]), '#8a949a', z + .0085, .002, sombra=.3, sr=.002)
         [E.forma(bola(*B.pt(a + d, h + .012), .0050 * w * 1.2, n=8), '#d8fbff', z + .009, .001, sombra=0, tom=0) for d in (-.010, .010)]
     m = E.forma(B.cv([(-.50, .36), (-.49, .22), (-.44, .10), (-.32, .0), (0, -.05), (.32, .0), (.44, .10), (.50, .24), (.52, .38), (.46, .30), (.40, .15), (.28, .085),
         (0, .06), (-.28, .085), (-.39, .15), (-.44, .26)]), ('#2c2220', '#0e0a0a', B.pt(0, .1), B.pt(0, -.05)), z + .008, .008, sombra=.7, sr=.006)
