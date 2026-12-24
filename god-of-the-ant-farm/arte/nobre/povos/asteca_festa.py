@@ -16,7 +16,7 @@ from cores import ASTECA as K
 from scipy import ndimage as nd
 from forma import Peca, TAU, mat, rot_x, rot_y, rot_z, v3
 
-A = Atelie('asteca', grupo='corte', herois=('festa_biombo',), Q=dict(festa_biombo=dict(a=48, n=50, o=52), festa_assento=dict(a=42, n=42, o=46), festa_lenho=dict(a=44, n=42, o=46), festa_barro=dict(a=46, n=42, o=48)), relevo=dict(festa_biombo=.4, festa_assento=.5, festa_lenho=.5, festa_barro=.5))
+A = Atelie('asteca', grupo='corte', herois=('festa_biombo',), Q=dict(festa_biombo=dict(a=62, n=56, o=60), festa_assento=dict(a=44, n=42, o=46), festa_lenho=dict(a=54, n=46, o=50), festa_barro=dict(a=62, n=48, o=54)), relevo=dict(festa_biombo=.4, festa_assento=.5, festa_lenho=.5, festa_barro=.5))
 feito, assado, guarda = A.feito, A.assado, A.guarda
 VERM, REB, TURQ, OURO, OCRE, PLUMA, AZUL, PRETO, CEDRO, ROSA, JUNCO, BARRO = (K[k] for k in ('vermelho', 'reboco', 'turquesa', 'ouro', 'ocre', 'pluma', 'azul', 'preto', 'cedro', 'rosa', 'junco', 'barro'))
 D.TINTA = '#3a1e14'; D.COLIBRI = dict(D.COLIBRI, rem=['#1f6f8a', TURQ], ponta='#2c5f9a')   # (feather and gold take a brown line, not the scribe's soot; the bird's quills in its own light)
