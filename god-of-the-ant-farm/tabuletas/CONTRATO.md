@@ -167,6 +167,13 @@ O nível está dado: a serpente do mundo com o pôr do sol dentro da volta (`jor
 25. **As caras dos rivais são o que mais se vê** (a tela de escolha, o mapa, a mesa): o `velho`, o `severo`, a `domicia`, a `kubau`, a `zizi`, a `ragna` e o `ipi` estão ótimos e são a régua; a `gudrun` e o `orm` pedem o mesmo cuidado nos olhos (a pálpebra que cobre o alto da íris) e na boca.
 26. **O conjunto já é lindo**: as Primeiras Cidades em mosaico e os astecas são os mais inteiros de todos. Quem acaba os outros abre a folha deles ao lado da sua e pergunta: a minha tem o mesmo peso de cor, a mesma figura grande que se lê a três centímetros, a mesma surpresa pequena para quem olha de perto?
 A medida de tudo é a dos salões dos palácios: o dono viu o filme deles e disse «essa é a direção de arte que eu quero; essa é a direção do projeto».
+27. **Roma, mão A, visto às 02:15** (o esmalte sobre o barro ficou lindo: Júpiter com a águia arreada e o raio na mão é a melhor de Roma; é a medida
+    das outras). O que ainda trai: **o fogo de Vesta** é uma trança de pão e **a lenha** são salsichas — a chama é a coisa mais importante daquela
+    tabuleta: língua de fogo com a base clara e a ponta que se desfaz, a brasa por baixo, e a lenha com casca, anéis no corte e o canto queimado —;
+    **os braços** de Plutão, de Vesta e de Marte são balões sem pulso nem cotovelo (o músculo, o osso do cotovelo, o pulso mais fino que a mão);
+    **o escudo de Marte**, com um sol de raios tortos em roda, pode ser lido como o que não é: ponha ali a loba, uma coroa de louros ou a cabeça de
+    um lobo — nada de sol girando —; **o nariz e o queixo** de Marte, Vulcano e do áugure colam no lábio (a boca precisa do seu lugar); as pedras do
+    tesouro de Plutão são caixas (o ouro debaixo da terra é a cena: rocha de verdade, com a gema presa nela); a fila de casas do áugure é brinquedo.
 
 ---
 
