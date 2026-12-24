@@ -1590,6 +1590,7 @@
     const door = pl.q && pl.q.use === 'saida'; if (door) pts.push(D.O);
     return { kind: door ? 'door-out' : 'move', b, p, pts: mend(b, p, pl.fy, clean(pts)) };
   }
+  P3.wayPoints = mend; // (for the proofs: a way's points as they are walked — round the landing of a stair that turns, D-1494)
   // the way out of a building drawn open, by its door: off the place one is at, the plan's walk back to the doorway — or from where
   // one is drawn by the cells —, the point before the door; then the world's way since (w.hist), caught up
   function wayOut(s, v, b, p, fy) {
@@ -1616,6 +1617,8 @@
     if (!p || !p.grid) return pts; const TL = G.Space.TILE, out = [pts[0]];
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], c = pts[i]; const lv = a[3];
+      // (from storey to storey by a stair that turns: round by its landing, D-1494 — the flight whose end one is at)
+      if (lv >= 0 && c[3] >= 0 && c[3] !== lv) { const x = a[0] - b.x * TL, z = a[1] - b.y * TL; const st = p.stairs.find(q => q.volta && ((q.lv0 === lv && q.lv1 === c[3] && Math.hypot(q.a[0] - x, q.a[1] - z) < 0.9) || (q.lv1 === lv && q.lv0 === c[3] && Math.hypot(q.b[0] - x, q.b[1] - z) < 0.9))); for (const q of st ? G.Interiors.viaOf(p, st, lv) : []) out.push([b.x * TL + q[0], b.y * TL + q[1], fy + q[2], st.lv0, '']); }
       if (!(lv >= 0) || c[3] !== lv || c[4] === 'sit' || c[4] === 'rise' || a[4] === 'sit') { out.push(c); continue; }
       const A = [a[0] - b.x * TL, a[1] - b.y * TL], C = [c[0] - b.x * TL, c[1] - b.y * TL];
       if (!openLine(p, lv, A, C)) { const w = cellWay(p, lv, A, C); if (w) for (const q of w.slice(1, -1)) out.push(ptOf(b, p, fy, q[0], q[1], lv)); else P3.ways.straight++; }
