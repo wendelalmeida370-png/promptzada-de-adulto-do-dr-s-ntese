@@ -7,6 +7,7 @@ from asteca_liso import *
 from asteca_figuras import *
 
 FUNDO, FUNDO2, CAL = '#9c2416', '#5e120d', '#f0e4c8'                  # (the red of the walls, its deep, the white lime)
+GREGA = '#cdbfa2'                                                      # (the lime of the fret, a step quieter than the plate's)
 FIO = .0042                                                           # (the line of soot, in the frame's metres)
 PASSO = 7.75                                                          # (cells from one turn of the fret to the next)
 
@@ -35,7 +36,7 @@ def greca_faixa(T, x, y, n, c, lado=0, z=.014):
     saida = []
     for i in range(n):
         m = skia.Matrix(); k = -1 if lado else 1; m.setAll(0, -k, (1 - x) if lado else x, 1, 0, y + i * PASSO * c, 0, 0, 1); f = skia.Path(); greca_unidade(c).transform(m, f)
-        T.forma(f, CAL, z, .0045, .0055, linha=(.0030, TINTA), tom=0); saida.append(f)
+        T.forma(f, GREGA, z, .0045, .0055, linha=(.0030, TINTA), tom=0); saida.append(f)
     return saida
 
 
@@ -46,7 +47,7 @@ def greca_deitada(T, y, n, c, x0=.118, lados=(0, 1), vira=False, z=.014):
         for i in range(n):
             m = skia.Matrix(); x = x0 + i * PASSO * c; m.setAll(-1 if s else 1, 0, 1 - x if s else x, 0, -1 if vira else 1, y + (5 * c if vira else 0), 0, 0, 1)
             f = skia.Path(); greca_unidade(c).transform(m, f)
-            T.forma(f, CAL, z, .0045, .0055, linha=(.0030, TINTA), tom=0); saida.append(f)
+            T.forma(f, GREGA, z, .0045, .0055, linha=(.0030, TINTA), tom=0); saida.append(f)
     return saida
 
 
@@ -64,12 +65,12 @@ def vao(d=0.):
             (x0 + b, y1), (x0 + b, y1 - a), (x0 + a, y1 - a), (x0 + a, y1 - b), (x0, y1 - b), (x0, y0 + b), (x0 + a, y0 + b), (x0 + a, y0 + a), (x0 + b, y0 + a)]
 
 
-def plumas_leque(cx, cy, n=11, rx=.100, ry=.034, K=.058, a0=.12):
+def plumas_leque(cx, cy, n=11, rx=.100, ry=.034, K=.040, a0=.12):
     """The short plumes of the fan: (outline, middle line) of each, root first."""
     s = []
     for i in range(n):
         t = i / (n - 1); a = a0 + (pi - 2 * a0) * t; b = np.array([cx + cos(a) * rx * .82, cy + sin(a) * ry * .8]); k = K * (.92 + .30 * sin(a)); g = a * .80 + pi / 2 * .20; q = np.linspace(0, 1, 14)
-        P = np.stack([b[0] + cos(g) * q * k, b[1] + sin(g) * q * k], 1); s.append((mo.fita(P, lambda u: .0345 * (.60 + .40 * u) * max(.05, 1 - max(0, (u - .76) / .24) ** 2) ** .5, (0, 0)), P))
+        P = np.stack([b[0] + cos(g) * q * k, b[1] + sin(g) * q * k], 1); s.append((mo.fita(P, lambda u: .0310 * (.60 + .40 * u) * max(.05, 1 - max(0, (u - .76) / .24) ** 2) ** .5, (0, 0)), P))
     return s
 
 
@@ -77,7 +78,7 @@ def moldura():
     T = nova_moldura(FUNDO, 21, .70); T.pena = .22; l = (FIO, TINTA)
     # the board: its worn rim of stucco, the red bed of the band
     T.forma(caixa(0, 0, 1, 1.4), CAL, .004, .006, .012, tom=0); T.forma(caixa(.009, .009, .991, 1.391), FUNDO2, .001, .002, .006, linha=l, tom=0)
-    T.forma(caixa(.0125, .0125, .9875, 1.3875), FUNDO, .002, .001, .004, tom=0)
+    T.ouro(caixa(.0065, .0065, .9935, 1.3935), .003, .005, .0050, linha=(.0030, TINTA)); T.forma(caixa(.0135, .0135, .9865, 1.3865), FUNDO, .002, .001, .004, linha=(.0026, TINTA), tom=0)
     c = .0096; w = 5 * c; o = .0125 + (B - .0125 - w) / 2; frets = []
     # the fret climbs both sides to the middle disc and past it, and runs over the top to meet
     for lado in (0, 1):
@@ -86,14 +87,19 @@ def moldura():
     for x in (.0385, .9615): contas_(T, x, .3835, .0085, .010, TURQ)
     # the discs: one in the middle of each side, one over the top
     discos = []
+    aro_ = lambda x, y, r: (T.ouro(bola(x, y, r + .0045, n=50), .014, .008, .0090, linha=(.0032, TINTA)))
     for x, y, r in ((.0385, .828, .034), (.9615, .828, .034), (.5, 1.4 - .0385, .034), (.0435, 1.4 - .0435, .030), (1 - .0435, 1.4 - .0435, .030)):
-        joia(T, x, y, r, .016, (TURQ, CAL, VERM), True, 1.5, .0042); discos.append(bola(x, y, r * .98, n=40)); mosaico_anel(T, x, y, r * .82, 14)
+        aro_(x, y, r); joia(T, x, y, r - .0065, .018, (TURQ, CAL, VERM), True, 1.5, .0038); discos.append(bola(x, y, r * .98, n=40)); mosaico_anel(T, x, y, (r - .0065) * .82, 14)
     # under the window: two columns of beads, the ground of the plates
     T.forma(caixa(.0125, .0125, .9875, .3635), FUNDO, .003, .002, .005, tom=0, linha=(FIO * .8, TINTA))
     for x in (.0365, .9635):
         for i, y in enumerate(np.linspace(.050, .335, 7)): joia(T, x, y, .0185, .010, ((TURQ, CAL, VERM), (CAL, VERM, OCRE2))[i % 2], w=.0030)
     # the metal: the fillet all round the window
-    ext, inte = vao(.0125), vao(0.); T.ouro(ext, .018, .006, .0062, linha=(.0036, TINTA))
+    ext, inte = vao(.0125), vao(-.0055); T.ouro(ext, .018, .006, .0062, linha=(.0036, TINTA)); T.risco(vao(.0030), .0024, '#3a2408'); T.ouro(vao(.0020), .021, .005, .0050, linha=None)
+    for sx in (-1, 1):                                                 # (and its corners filled with stairs of metal)
+        for sy in (-1, 1):
+            cx, cy = (JX0, JX1)[sx > 0] + sx * .0125, (JY0, JY1)[sy > 0] + sy * .0125; q = lambda a, b: caixa(min(cx, cx - sx * a), min(cy, cy - sy * b), max(cx, cx - sx * a), max(cy, cy - sy * b))
+            f = subtrai(une(q(.0585, .0265), q(.0265, .0585)), vao(.0160)); T.ouro(f, .016, .005, .006, linha=(.0030, TINTA))
     T.forma(inte, '#1a1210', -.004, 0, .004, linha=(.0030, TINTA), tom=0)
     # the fan of short plumes over the name, its disc
     leque_ = plumas_leque(.5, .354); n = len(leque_)
@@ -104,6 +110,7 @@ def moldura():
     boss = bola(.5, .352, .100, .036, n=60); T.forma(boss, OCRE, .025, .006, .012, linha=(.0038, TINTA))
     for i in range(8): a = .16 + (pi - .32) * i / 7; contas_(T, .5 + cos(a) * .080, .353 + sin(a) * .0215, .0100, .028, TURQ, .0026)
     # the plates: the name on white lime, the power on the dark
+    borda_ = lambda P, d: T.ouro(_placa(P[0] - d, P[1] - d, P[2] + d, P[3] + d), .012, .006, .0060, linha=(.0034, TINTA)); borda_(NOME, .0085); borda_(PODER, .0085)
     T.forma(_placa(*NOME), CAL, .014, .005, .010, asp=.62, linha=(FIO, TINTA), tom=0); T.risco(_placa(NOME[0] + .009, NOME[1] + .009, NOME[2] - .009, NOME[3] - .009), .0028, VERM, .25)
     T.forma(_placa(*PODER), '#2b1512', .010, .004, .010, asp=.55, linha=(FIO, TINTA), tom=0); T.risco(_placa(PODER[0] + .009, PODER[1] + .009, PODER[2] - .009, PODER[3] - .009), .0028, OCRE, .25)
     joia(T, .5, .3530, .0235, .034, (TURQ, CAL, VERM), True, 1.2, .0036); discos.append(bola(.5, .3530, .023, n=30))
@@ -112,8 +119,8 @@ def moldura():
     for s in (-1, 1):
         for i in range(8):
             cx = .5 + s * (.066 + i * .050)
-            T.forma(une(caixa(cx - .021, .016, cx + .021, .029), caixa(cx - .014, .028, cx + .014, .041), caixa(cx - .007, .040, cx + .007, .052)), (TURQ, OCRE)[i % 2], .010, .003, .006,
-                    linha=(.0030, TINTA))
+            f = une(caixa(cx - .021, .016, cx + .021, .029), caixa(cx - .014, .028, cx + .014, .041), caixa(cx - .007, .040, cx + .007, .052))
+            T.ouro(f, .010, .005, .007, linha=(.0030, TINTA)) if i % 2 else T.forma(f, TURQ, .010, .003, .006, linha=(.0030, TINTA))
     T.ouro(bola(x0, y0, r + .0065, n=44), .018, .007, .0075, linha=(.0036, TINTA)); T.forma(bola(x0, y0, r - .0035, n=40), '#20120f', .002, .000, .004, linha=(.0026, TINTA), tom=0)
     for x in (.0845, .9155): T.ouro(bola(x, .285, .0095, n=24), .020, .006, .008, linha=(.0028, TINTA)); T.ouro(bola(x, .1375, .0095, n=24), .016, .006, .008, linha=(.0028, TINTA))
     janela = subtrai(inte, *[f for f, _ in leque_], boss)
@@ -134,15 +141,37 @@ def mosaico_anel(T, x, y, r, n, w=.0016):
 
 
 # ------------------------------ the medallion ------------------------------
+def dente(k, w):
+    """A stepped tooth, its foot at the origin, pointing along +x: three stairs to each side."""
+    return une(caixa(-.1 * k, -w, .36 * k, w), caixa(.30 * k, -w * .66, .70 * k, w * .66), caixa(.64 * k, -w * .32, k, w * .32))
+
+
 def medalha():
-    T = nova_medalha('#1d1310', 3); T.pena = .15; X = Y = .12
-    T.ouro(bola(X, Y, .1115, n=96), .004, .008, .0095, linha=(.0022, TINTA)); T.forma(bola(X, Y, .1000, n=90), FUNDO2, .001, .001, .003, linha=(.0022, TINTA), tom=0)
-    for i in range(20):
-        a = 2 * pi * (i + .5) / 20; x, y = X + cos(a) * .0895, Y + sin(a) * .0895
-        if i % 5 == 2: joia(T, x, y, .0112, .008, (CAL, VERM, OCRE2), w=.0018)
-        else: contas_(T, x, y, .0104, .006, (TURQ, TURQ2)[i % 3 == 1], .0018)
-    T.ouro(bola(X, Y, .0790, n=80), .008, .005, .0050, linha=(.0018, TINTA)); T.forma(bola(X, Y, .0722, n=80), '#6a120d', .000, .002, .020, asp=.6, linha=(.0020, TINTA), tom=0)
-    return grava_medalha(acaba(T, .06, vario=.05, alma='#d9c69c'), 'asteca')
+    """A small sun: teeth of gold in steps and short plumes break its rim, a ring of turquoise laid stone by stone, the field of polished obsidian."""
+    T = nova_medalha('#1d1310', 3); T.pena = .15; X = Y = .12; l = (.0020, TINTA); g = np.random.default_rng(4); fora = [bola(X, Y, .0955, n=96)]
+    gira = lambda f, a: [mo.poe(np.asarray(p), X, Y, a) for p in (f if isinstance(f, list) else [f])]
+    for i in range(8):
+        a = 2 * pi * (i + .5) / 8
+        for d in (-.19, .19, 0):
+            f = mo.poe(cv([(.086, -.0070), (.1000, -.0078), (.1075, -.0048), (.1100, 0), (.1075, .0048), (.1000, .0078), (.086, .0070)], 5), X, Y, a + d); T.forma(f, (VERM2, PLUMA)[d == 0], .002, .004, .006, linha=l)
+            with T.dentro(f): T.mancha(bola(X + cos(a + d) * .1095, Y + sin(a + d) * .1095, .0070), CAL)
+            T.risco(f, *l); fora.append(f)
+    for i in range(8):
+        a = 2 * pi * i / 8
+        for u, w in ((.0990, .0130), (.1050, .0085), (.1112, .0042)): f = mo.poe(caixa(.086, -w, u, w), X, Y, a); T.ouro(f, .004 + (u - .099) * .1, .005, .006, linha=l); fora.append(f)
+    T.ouro(bola(X, Y, .0950, n=96), .007, .008, .0075, linha=(.0022, TINTA)); T.forma(bola(X, Y, .0872, n=90), '#0f3d42', .004, .001, .003, linha=l, tom=0)
+    n = 30; cortes = [2 * pi * (i + g.uniform(-.18, .18)) / n for i in range(n)]
+    for i in range(n):
+        a0, a1 = cortes[i] + .012, (cortes[(i + 1) % n] + (2 * pi if i == n - 1 else 0)) - .012; m = .0786 + g.uniform(-.0022, .0022)
+        for r0, r1 in ((.0722, m - .0005), (m + .0005, .0862)):
+            t = np.linspace(a0, a1, 6); f = np.vstack([np.stack([X + np.cos(t) * r1, Y + np.sin(t) * r1], 1), np.stack([X + np.cos(t[::-1]) * r0, Y + np.sin(t[::-1]) * r0], 1)])
+            T.forma(f, (TURQ, TURQ2, '#1f8a90', '#58c0b2', '#2a9d98')[int(g.integers(5))], .005 + g.uniform(0, .0010), .0022, .0026, linha=(.0009, '#0f2a2c'), tom=0, asp=.45)
+    for i in range(4): a = pi / 4 + i * pi / 2; joia(T, X + cos(a) * .0790, Y + sin(a) * .0790, .0112, .010, (CAL, VERM, OCRE2), True, 1.2, .0016)
+    T.ouro(bola(X, Y, .0725, n=80), .009, .006, .0055, linha=(.0018, TINTA)); f = bola(X, Y, .0662, n=80); T.forma(f, ('#2e221c', '#120c0a', (.105, .150), .085), .000, .002, .020, asp=.18, linha=l, tom=0)
+    with T.dentro(f): T.mancha(cv([(.066, .118), (.078, .150), (.108, .172), (.134, .171), (.104, .158), (.084, .138)], 7), '#7c6a5c', .20)
+    contorno = skia.Path()
+    for f in fora: contorno = skia.Op(contorno, mo.via(f, True), skia.PathOp.kUnion_PathOp)
+    return grava_medalha(acaba(T, .06, vario=.05, alma='#d9c69c'), 'asteca', contorno)
 
 
 # ------------------------------ the back ------------------------------
