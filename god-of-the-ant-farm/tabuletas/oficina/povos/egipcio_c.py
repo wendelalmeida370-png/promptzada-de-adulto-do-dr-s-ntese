@@ -619,7 +619,7 @@ def hathor():
     umbela(T, float(qx[0]), float(qx[1]), .092, .30, 1., .95, .020)
     f(L, ct([(-.60, 4.0, 1), (-.50, 5.6), (.52, 5.6), (.60, 4.0, 1)], 5), P, .030, .006, .02); colar(L, 0, 4.42, [(1.10, [VERM]), (1.44, [TURQ, AZUL]), (1.78, ['ouro', VERM]), (2.12, [AZUL, TURQ, GESSO]), (2.44, ['ouro'])], z=.031, conta=.0085)
     # the raised arm and the rattle
-    S = T.em(.668, .420, .285, -.13); sistro(S, .036); braco(L, (2.20, 3.35), (4.55, 2.25), (4.62, 5.35), P, 'punho', .034, -1, g=-.06, pulso=OURO, alto=AZUL, esc=.90)
+    S = T.em(.668, .420, .285, -.13); sistro(S, .036); braco(L, (2.20, 3.35), (4.20, 2.75), (4.62, 5.45), P, 'punho', .034, -1, g=-.06, pulso=OURO, alto=AZUL, esc=.90)
     for i in range(3):
         for s in (-1, 1): r = .105 + i * .020; T.linha([(.640 + r * cos(a), .610 + r * 1.05 * sin(a)) for a in (np.linspace(-.42, .42, 9) if s > 0 else np.linspace(pi - .42, pi + .42, 9))], [.0008, .0034, .0008], '#fff6cf', .2, alfa=.9 - i * .22)
     braco(L, (-2.20, 3.35), (-3.05, .9), (-1.35, 2.55), P, 'punho', .038, 1, g=.30, pulso=OURO, alto=AZUL, esc=.90)
@@ -632,7 +632,7 @@ def hathor():
     for s in (-1, 1): c = ab([(hx + s * .016, hy + .018), (hx + s * .070, hy + .040), (hx + s * .108, hy + .100), (hx + s * .104, hy + .165), (hx + s * .076, hy + .212)], 10); T.forma(mo.fita(c, np.linspace(.030, .005, len(c))),
         ('#fff6e2', '#4a3a34', (hx + s * .1, hy + .08), (hx + s * .078, hy + .215)), .062, .008, .014, linha=(LN, TINTA)); T.linha(c + [s * -.004, .003], np.linspace(.004, .001, len(c)), '#ffffff', alfa=.6)
     # the two who play, before her in the reeds
-    musica_(T, .090, .012, .0138, 'harpa', '#f4ead2', False, 1); musica_(T, .735, .012, .0138, 'tambor', '#e9c66e', True, 2)
+    musica_(T, .078, -.040, .0138, 'harpa', '#f4ead2', False, 1); musica_(T, .752, -.040, .0138, 'tambor', '#e9c66e', True, 2)
     for x, h, k in ((.215, .10, 'azul'), (.285, .065, 'rosa'), (.500, .095, 'rosa'), (.575, .070, 'azul'), (.435, .055, 'azul'), (.355, .085, 'azul')):
         T.linha(ab([(x + .01, -.02), (x - .004, h * .5), (x, h)]), .0062, '#24563a', .3); q = T.em(x, h, .068, (x - .4) * -.7); q.z0 = .060; lotus(q, k, 9, .95)
     return acaba(T, .5, sujo=.04)
