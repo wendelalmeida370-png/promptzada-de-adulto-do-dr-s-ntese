@@ -1,6 +1,8 @@
 // plantas: o que cada planta tem hoje — os pisos, os cômodos, os móveis, as portas de dentro, as escadas, os lugares —, nos
 // prédios de verdade dos mundos prontos (metrópole e megalópole) e em plantas de amostra de cada tipo × povo × degrau
-// node plantas.js > plantas.json   (só lê o jogo; nada escreve no repositório)
+//   node qa/sonda/plantas.js PASTA/plantas.json [tipo,…] [mundo,…]   (só lê o jogo; o arquivo é o que o resumo.js e o catalogo.js leem)
+const SAI = process.argv[2]; if (!SAI) { console.error('uso: node qa/sonda/plantas.js PASTA/plantas.json [tipo,…] [mundo,…]'); process.exit(2); }
+const SO = process.argv[3] && process.argv[3] !== 'todos' ? process.argv[3].split(',') : null, MUNDOS = (process.argv[4] || 'metropole,mega').split(',');
 const M = require('../nodemundo.js');
 const G = M.load({ qa: true }); const In = G.Interiors; const Es = G.Escala;
 const r2 = x => Math.round(x * 100) / 100;
@@ -33,10 +35,10 @@ function sum(p) {
   return o;
 }
 const out = { real: [], sample: [] };
-for (const w of ['metropole', 'mega']) {
+for (const w of MUNDOS) {
   M.pronto(w); const S = G.S;
   for (const b of S.buildings.values()) {
-    if (!b.ip || !In.TYPES[b.ip.t] || !b.built) continue;
+    if (!b.ip || !In.TYPES[b.ip.t] || !b.built || (SO && !SO.includes(b.type))) continue;
     const t0 = now(); In.uncache(); let p; try { p = In.plan(b); } catch (e) { p = { ok: false, errs: ['erro: ' + e.message] }; }
     const ms = now() - t0;
     const o = sum(p); o.w = w; o.id = b.id; o.t = b.type; o.c = b.style; o.n = b.w; o.esc = b.esc; o.ms = r2(ms); o.rd = b.ip.d; o.rw = b.ip.w; o.recf = b.ip.f;
@@ -46,7 +48,7 @@ for (const w of ['metropole', 'mega']) {
 // the samples: every type with a plan, every people, every step its plans or forms lay out, two ids
 let ID = 50001;
 for (const t of Object.keys(In.TYPES)) {
-  const T = In.TYPES[t]; if (!G.BDEF[t]) continue;
+  const T = In.TYPES[t]; if (!G.BDEF[t] || (SO && !SO.includes(t))) continue;
   const steps = Es.steps(t);
   for (const c of Object.keys(In.TRAD)) for (const st of steps) {
     const n = st.n; if (!(In.sizeOk(t, c, n) || (G.Forma.has(t, c) && G.Forma.has(t, c, n)))) continue;
@@ -60,5 +62,5 @@ for (const t of Object.keys(In.TYPES)) {
     }
   }
 }
-console.log(JSON.stringify(out));
+require('fs').writeFileSync(SAI, JSON.stringify(out)); console.log(`${out.real.length} plantas dos mundos e ${out.sample.length} de amostra em ${SAI}`);
 if (!M.limpo()) console.error('erros', JSON.stringify(M.erros()).slice(0, 600));

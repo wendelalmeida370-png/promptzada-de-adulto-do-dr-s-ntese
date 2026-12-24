@@ -1,7 +1,8 @@
 // resumo: junta o plantas.json por tipo (os prédios de verdade e as amostras)
-// node resumo.js [real|sample] [tipo,…]
-const o = require('./plantas.json');
-const which = process.argv[2] || 'real'; const only = process.argv[3] ? process.argv[3].split(',') : null;
+//   node qa/sonda/resumo.js PASTA/plantas.json [real|sample] [tipo,…]
+const SAI = process.argv[2]; if (!SAI || !require('fs').existsSync(SAI)) { console.error('uso: node qa/sonda/resumo.js PASTA/plantas.json [real|sample] [tipo,…]   (o arquivo é do qa/sonda/plantas.js)'); process.exit(2); }
+const o = JSON.parse(require('fs').readFileSync(SAI, 'utf8'));
+const which = process.argv[3] || 'real'; const only = process.argv[4] ? process.argv[4].split(',') : null;
 const L = o[which]; const by = new Map();
 for (const p of L) { if (only && !only.includes(p.t)) continue; if (!by.has(p.t)) by.set(p.t, []); by.get(p.t).push(p); }
 const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
