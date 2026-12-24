@@ -29,10 +29,8 @@
     asteca(u, v, m) { const x = (u * 5) % 1, y = v * 6, d = Math.floor(x * 6), e = d < 3 ? d : 5 - d, alto = y > 1.2 && y < 1.2 + e * 1.1 + .9;
       if (v < .12 || v > .88) return [Math.floor(u * 30) % 2 ? C('#2fb89a') : C('#c22d1f'), .45, 0, .01];
       return alto ? [C(d === 2 || d === 3 ? m : '#2fb89a'), d === 2 || d === 3 ? .25 : .4, d === 2 || d === 3 ? 1 : 0, .02] : [C('#8a3a2a'), .7, 0, 0]; },
-    classico(u, v, m) { const l = Math.floor(v * 7.999), a = (u * 9 + (l % 2) * .5) % 1, b = (v * 8) % 1, junta = a < .06 || b < .12, x = (u * 3) % 1 - .5, y = (v - .5) * 1.45,
-      R = Math.hypot(x, y), an = Math.atan2(y, x); if (R < .07 || (R < .3 && R > .1 + .12 * Math.pow(Math.abs(Math.sin(an * 4)), 3))) return R < .07 ? [C(m), .2, 1, .02] : R < .27 ? [C('#f4ead0'),
-      .3, 0, .014] : [C('#1f3f9a'), .22, 0, 0]; return [junta ? C('#122456') : C('#2a52b8').multiplyScalar(.8 + .3 * ((l * 7 + Math.floor(u * 9 + (l % 2) * .5) * 5) % 5) / 5), junta ? .8 : .2, 0,
-      junta ? -.004 : 0]; },
+    // tijolo vidrado: cada tijolo o seu azul, a junta de pé mais escura (as rosetas são postas por cima, em relevo)
+    classico(u, v) { const l = Math.floor(v * 7.999), x = u * 9 + (l % 2) * .5, a = x % 1; return [a < .12 ? C('#10204c') : C('#2648a4').multiplyScalar(.74 + .38 * ((l * 7 + Math.floor(x) * 5) % 5) / 5), a < .12 ? .8 : .22, 0, 0]; },
   };
   const perfil = { redonda: () => { const L = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI; L.push([Math.cos(a) * .5, .05 + Math.sin(a) * .34]);
     } return [[.5, 0], ...L, [-.5, 0]]; }, frontao: () => [[.5, 0], [.54, .05], [.54, .1], [0, .4], [-.54, .1], [-.54, .05], [-.5, 0]],
@@ -53,9 +51,13 @@
     const face = (f, w, h) => { tabuas(f, w, h, 4); const nor = povo === 'nordico', fh = h * (nor ? .72 : povo === 'grego' ? .50 : .40);
       metal(f); for (const s of [-1, 1]) caixa(f, 0, s * (fh / 2 + .012), .012, w - .1, .024, .024, .006);
       if (J.reg) { f.tinta(C(J.cor).multiplyScalar(folheada ? 1 : .92), .5, 0).pintura(G(J.reg, nor ? [.03, .09, .97, .91] : povo === 'romano' ? [0, .02, w > 1 ? 1 : .66, .24] : w > 1 ? null : [0, 0, .66, 1])); f.em(0, 0, .010, () => f.grade(1, 1, (u, v, p) => p.set((u - .5) * (w - .08), (v - .5) * fh, 0))); f.pintura(null);
-      } else { f.tinta('#ffffff', .5, 0); const q = []; const nu = Math.round(w * 38), nv = Math.round(h * 20); f.em(0, 0, .010, () =>
-      f.grade(nu, nv, (u, v, p) => { const x = pinta(u * .999, v * .999, mc); q.push(x); p.set((u - .5) * (w - .08), (v - .5) * fh, x[3]); },
-      { cor: (u, v) => { const x = pinta(u * .999, v * .999, mc); return [x[2] ? x[0] : calma(x[0]), x[1], x[2]]; } })); } };
+      } else {                     // mosaico: cada pedra a sua cor, de beira viva
+        const nu = povo === 'asteca' ? 30 : povo === 'egipcio' ? 44 : 54, nv = povo === 'asteca' ? 24 : povo === 'egipcio' ? 12 : 8; f.em(0, 0, .010, () => { for (let i = 0; i < nu; i++) for (let k = 0; k < nv; k++) { const x = pinta((i + .5) / nu, (k + .5) / nv, mc), t = .88 + .24 * (((i * 7 + k * 11) % 5) / 4);
+          f.tinta((x[2] ? x[0].clone() : calma(x[0])).clone().multiplyScalar(t), x[1], x[2]).grade(1, 1, (u, v, p) => p.set(((i + u) / nu - .5) * (w - .08), ((k + v) / nv - .5) * fh, x[3] * .4)); } });
+        // as rosetas das Primeiras Cidades: oito pétalas de marfim e o botão de metal
+        if (povo === 'classico') for (const x of w > 1 ? [-.368, .368] : [-.24, 0, .24]) f.em(x * w, 0, .014, () => { const ra = fh * .40; for (let i = 0; i < 8; i++) f.em(0, 0, 0, 0, 0, i * TAU / 8, 1, () => f.tinta('#efe2c2', .34, 0).em(0, ra * .60, 0, g => g.bola(ra * .17, ra * .38, .012, 8, 6)));
+          f.tinta(mc, .24, 1).bola(ra * .24, ra * .24, .018, 10, 6); });
+      } };
     F.em(0, .07 + H / 2, 0, () => { for (const s of [0, Math.PI]) F.em(0, 0, s ? -P / 2 : P / 2, 0, s, 0, 1, () => face(F, W, H));
       for (const s of [-1, 1]) F.em(s * W / 2, 0, 0, 0, s * Math.PI / 2, 0, 1, () => face(F, P, H)); });
     for (const y of [.09, .05 + H]) { tabua(F); for (const s of [-1, 1]) { caixa(F, 0, y, s * P / 2, W + .06, .055, .05); caixa(F, s * W / 2, y, 0, .05, .055, P + .06); } } metal(F);
@@ -88,10 +90,10 @@
               A.grade(1, 1, (u, v, p) => { const w = fr ? (z + u) / 3 : u, e = em(v); p.set((w - .5) * LW, mix(a[1], b[1], e), mix(a[0], b[0], e) * LP); }); }
             A.pintura(null); if (!fr && ns % 2 === 0) A.tinta(junta, .9, 0).tubo([[-LW / 2, mix(a[1], b[1], em(0)) + .001, mix(a[0], b[0], em(0)) * LP], [LW / 2, mix(a[1], b[1], em(0)) + .001, mix(a[0], b[0], em(0)) * LP]], .0045, 4, { n: 1 }); }
           continue; }
-        const cor = (n, m) => povo === 'egipcio' ? (n % 4 === 0 ? [C(mc), mr, 1] : [calma(C(n % 4 === 2 ? '#2fa79a' : '#1f4fae')), .28, 0]) : povo === 'asteca'
-        ? (d ? [n % 6 === 0 ? C(mc) : n % 6 === 3 && m ? C('#b8301f') : C(['#2fb89a', '#1c8a80', '#57cfae', '#238f74'][(n * 7 + m * 5) % 4]).multiplyScalar(.86), n % 6 ? .34 : mr, n % 6 ? 0 : 1] : [cedro.clone().multiplyScalar(.9 + .1 * (n % 2)), .6, 0]) : d ? [n % 4 === 1 ? C('#e8dcc0') : calma(C('#2a52b8')), .24, 0] : [cedro.clone().multiplyScalar(.9 + .1 * (n % 2)), .5, 0];
+        const cor = (n, m) => povo === 'egipcio' ? (n % 2 === 0 ? [C(mc), mr, 1] : [calma(C(n % 6 === 3 ? '#1b6f68' : '#1b3f8e')), .28, 0]) : povo === 'asteca'
+        ? (d ? (() => { const x = Math.abs(n % 8 - 3.5), y = a[1] < b[1] ? m : 3 - m, t = .86 + .22 * (((n * 7 + m * 5) % 4) / 3); return n % 8 === 7 ? [C('#e8b04a'), .28, 1] : x < 3.4 - y ? (y === 0 && x < 1 ? [C('#e8b04a'), .28, 1] : [C('#a82c1c').multiplyScalar(t), .4, 0]) : [C('#23917c').multiplyScalar(t), .34, 0]; })() : [cedro.clone().multiplyScalar(.9 + .1 * (n % 2)), .6, 0]) : d ? [n % 4 === 1 ? C('#e8dcc0') : calma(C('#2a52b8')), .24, 0] : [cedro.clone().multiplyScalar(.9 + .1 * (n % 2)), .5, 0];
         // (cada pedra é a sua peça: uma cor só por vértice borrava a outra)
-        const nm = povo === 'asteca' && d ? 2 : 1; for (let n = 0; n < 24; n++) for (let m = 0; m < nm; m++) { const [cc, ru, me] = cor(n, m); A.tinta(cc, ru, me).grade(1, 1, (u, v, p) => { const q = (m + v) / nm; p.set(((n + u) / 24 - .5) * LW, mix(a[1], b[1], q), mix(a[0], b[0], q) * LP); }); }
+        const mo = povo === 'asteca' && d, nm = mo ? 4 : 1, nn = mo ? 63 : povo === 'egipcio' ? 45 : 24; for (let n = 0; n < nn; n++) for (let m = 0; m < nm; m++) { const [cc, ru, me] = cor(n, m); A.tinta(cc, ru, me).grade(1, 1, (u, v, p) => { const q = (m + v) / nm; p.set(((n + u) / nn - .5) * LW, mix(a[1], b[1], q), mix(a[0], b[0], q) * LP); }); }
         }
       for (const s of [-1, 1]) { A.grade(pf.length - 1, 1, (u, v, p) => { const q = pf[Math.round(u * (pf.length - 1))]; p.set(s * LW / 2, mix(q[1], .02, v), mix(q[0], 0, v) * LP); },
         { vira: s < 0 }); } A.pintura(null); A.tinta('#24120a', .95, 0).em(0, .004, 0, Math.PI / 2, 0, 0, 1, () => A.grade(1, 1, (u, v, p) => p.set((u - .5) * W, (v - .5) * P, 0)));
