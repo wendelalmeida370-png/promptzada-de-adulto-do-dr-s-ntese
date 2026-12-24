@@ -53,7 +53,7 @@
       L.monte = [{ x: cx + larga * .5 - 32 * u, y: L.mao.y - L.carta * .7 - 34 * u }, { x: cx + 30 * u, y: -60 * u }];
     } else if (deitado) {
       const u = Math.min(H / 390, W / 760); L.u = u; const cx = W * .47;
-      L.carta = 92 * u; L.mao = { x: cx, y: H - L.carta * .7 + 26 * u, larg: Math.min(W * .5, 420 * u), w: L.carta, arco: 1, sobe: 26 * u };
+      L.carta = 92 * u; L.mao = { x: cx, y: H - L.carta * .7 - 7 * u, larg: Math.min(W * .5, 420 * u), w: L.carta, arco: 1, sobe: 8 * u };
       L.sel = { x: W - 226 * u, y: H * .5 + 16 * u, w: 112 * u }; L.painel = { x: W - 172 * u, y: H * .5 - 70 * u, w: 164 * u, h: 180 * u, pe: H - 14 * u };
       L.duelo = [{ x: cx + 88 * u, y: H * .47, w: 148 * u }, { x: cx - 88 * u, y: H * .43, w: 148 * u }];
       L.leque = { x: cx, y: 12 * u, w: 40 * u, passo: 17 * u }; L.altar = { x: cx, y: H * .38 };
@@ -62,7 +62,7 @@
       L.monte = [{ x: W - 40 * u, y: H - 40 * u }, { x: cx, y: -60 * u }];
     } else {
       const u = Math.min(H / 810, W / 1100); L.u = u; const cx = W / 2;
-      L.carta = 150 * u; L.mao = { x: cx, y: H - L.carta * .7 + 22 * u, larg: Math.min(W * .5, 720 * u), w: L.carta, arco: 1, sobe: 34 * u };
+      L.carta = 150 * u; L.mao = { x: cx, y: H - L.carta * .7 - 12 * u, larg: Math.min(W * .5, 720 * u), w: L.carta, arco: 1, sobe: 10 * u };
       L.sel = { x: cx + L.mao.larg / 2 + 128 * u, y: H - 250 * u, w: 190 * u }; L.painel = { x: cx + L.mao.larg / 2 + 238 * u, y: H - 378 * u, w: 236 * u, h: 256 * u };
       if (L.painel.x + L.painel.w > W - 8) { L.sel = { x: W - 366 * u, y: H - 330 * u, w: 176 * u }; L.painel = { x: W - 262 * u, y: H - 450 * u, w: 250 * u, h: 250 * u }; }
       L.duelo = [{ x: cx + 180 * u, y: H * .42, w: 280 * u }, { x: cx - 180 * u, y: H * .385, w: 280 * u }];
@@ -100,7 +100,7 @@
   // a câmera se põe de modo que o altar caia onde a medida da tela o quer, com tantos pixels por unidade da mesa
   M.olho = (qual, seg) => {
     const L = M.L, W = L.W, H = L.H, pe = L.modo === 'pe', fov = pe ? 36 : 32; const base = (pe ? Math.min(W, 560 * L.u) / 390 * 118 : L.u * (L.modo === 'pc' ? 205 : 104));
-    const J = { mesa: [1, 58, 0], escolha: [1.05, 60, 0], duelo: [.98, 54, 0], batida: [1.16, 50, 0], altar: [1.62, 44, 40], fim: [.92, 46, 0] }[qual] || [1, 58, 0];
+    const J = { mesa: [1, 58, 0], escolha: [1.05, 60, 0], duelo: [.98, 54, 0], batida: [1.16, 50, 0], altar: [1.62, 44, 40], fim: [.92, 46, 0], vitoria: L.modo === 'deitado' ? [1, 44, 150] : L.modo === 'pc' ? [.9, 44, 268] : [1.14, 47, 232] }[qual] || [1, 58, 0];
     const S = base * J[0], inc = J[1], a = inc * Math.PI / 180;
     const tv = Math.tan(fov * Math.PI / 360), F = H / 2 / tv, D = F / S, A = M.altarV(); const f = V(0, -Math.sin(a), -Math.cos(a)), up = V(0, Math.cos(a), -Math.sin(a));
     const dx = (L.altar.x - W / 2) / F * D, dy = (H / 2 - L.altar.y - J[2] * L.u) / F * D; const p = A.clone().addScaledVector(f, -D).addScaledVector(up, -dy); p.x -= dx;

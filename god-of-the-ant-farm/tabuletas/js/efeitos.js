@@ -257,7 +257,7 @@ void main() {
 
   // ================================================================ os cartões de luz (e as marcas na mesa): retângulos com um desenho feito na hora
   const TIPOS = E.TIPOS = { brilho: 0, anel: 1, raios: 2, coluna: 3, chama: 4, nevoa: 5, redemoinho: 6, queimado: 7, molhado: 8, poeiraouro: 9, disco: 10, sombra: 11, corte: 12, rachas: 13,
-    geada: 14, nuvem: 15, ondas: 16, borda: 17, olho: 18, sol: 19, boca: 20, veu: 21, lua: 22 };
+    geada: 14, nuvem: 15, ondas: 16, borda: 17, olho: 18, sol: 19, boca: 20, veu: 21, lua: 22, moeda: 23 };
   const SV_C = `
 attribute vec3 cP;
 attribute vec3 cX;
@@ -316,7 +316,7 @@ void main() {
     vec3 n = rui(vec2(an / 6.2832 * 3. + se, ra * .35 - k * .4));
     float R = vE.x * .92, d = ra - R - (n.x - .5) * vE.z;
     float w = max(vE.y, .004);
-    a = exp(-d * d / (w * w)) + (d < 0. ? .42 * exp(d / (w * 5.)) : 0.);
+    a = exp(-d * d / (w * w)) + .34 * exp(min(d, 0.) / (w * 5.)) * smoothstep(w * 1.6, -w * 1.2, d);   // (o rasto de dentro nasce liso: sem degrau na crista)
     a *= (.3 + .95 * n.y * n.y) * smoothstep(1., .9, ra);
     c = mix(c, v2.rgb, faixa(d, 0., w * .5));
   } else if (tipo == 2) {
@@ -328,9 +328,9 @@ void main() {
     float y = q.y * .5 + .5;
     vec3 n = rui(vec2(q.x * .35 + se, y * .5 - uT * .12 * vE.z));
     float w = mix(1., vE.x, y);
-    float x = q.x / w;
-    a = exp(-x * x * 4.) * (.35 + .9 * n.x * n.x * 1.6) * smoothstep(0., vE.y, y) * smoothstep(1., .55, y);
-    a += .5 * exp(-x * x * 40.) * smoothstep(0., vE.y, y) * smoothstep(1., .3, y);
+    float x = q.x / w, pe = smoothstep(.05 * min(x * x, 1.), max(vE.y, .2), y), ceu = smoothstep(1., .5, y) * smoothstep(1., .4, abs(q.x));   // (some aos poucos nas duas pontas e dos lados: um feixe não tem beira)
+    a = exp(-x * x * 4.) * (.35 + .9 * n.x * n.x * 1.6) * pe * ceu;
+    a += .5 * exp(-x * x * 40.) * pe * pe * ceu * smoothstep(1., .3, y);
     c = mix(c, v2.rgb, clamp(a * a, 0., 1.));
   } else if (tipo == 4) {
     float y = q.y * .5 + .5, t = uT * vE.x;
@@ -510,6 +510,15 @@ void main() {
     a = max(l, exp(-max(d1, 0.) * 7.) * .35 * smoothstep(1., .6, ra));
     c = mix(v1.rgb, v2.rgb, l * (.6 + .4 * rui(q * .6 + se).x));
   }
+  if (tipo == 23) {
+    float f = fwidth(ra) + .001, aro = smoothstep(.74 - f, .74 + f, ra), lado = abs(q.x), h = 0.;
+    vec2 fo = vec2(length(q) - .5, 0.); float t = clamp((an + PI * .5) / PI, -1., 1.), g = fract(abs(t) * 6.5) - .5;   // (os dois ramos do louro, abertos em cima)
+    float ab = abs(atan(q.x, -q.y)); if (ab < 2.55) { float s = fract(ab * 3.4) - .5, r1 = ra - .5; h = smoothstep(.11, .03, length(vec2(s * .30, (abs(r1) - .075 - s * .05) * 1.15))); h = max(h, smoothstep(.03, .008, abs(r1))); }
+    h = max(h, smoothstep(.17, .13, ra));
+    float br = .5 + .5 * dot(q, vec2(-.55, .75)), luzb = exp(-pow((q.x * .8 + q.y * .5 - vE.x) * 2.6, 2.));
+    c = v1.rgb * mix(.22, .62, br) * mix(.7, 1.35, h); c = mix(c, v1.rgb * mix(.40, .95, br), aro); c *= 1. - .55 * smoothstep(.09, 0., abs(ra - .74)) * (1. - h);
+    c += v1.rgb * luzb * .7; a = smoothstep(1., 1. - 2. * f, ra);
+  }
   a *= v1.a;
   if (vE.w < -.5) a *= smoothstep(0., .25, vH - uChao);
   if (a < .003) discard;
@@ -657,12 +666,12 @@ void main() {
         if (td.lengthSq() < 1e-12) td.set(0, 1, 0);
       if (f.plano) sd.crossVectors(f.plano, td); else { vd.subVectors(cam.p, pa); sd.crossVectors(td, vd); } const L = sd.length(); if (L < 1e-9) sd.copy(cam.lado);
         else sd.multiplyScalar(1 / L); if (i && sd.dot(pant) < 0 && !f.plano) sd.negate(); pant.copy(sd);
-      const w = typeof f.larg === 'function' ? f.larg(u, s, t) : f.larg; let al = f.alfa * (f.alfaU ? f.alfaU(u, s) : 1);
+      const pt = f.nitido || ty === 1 || f.dura ? 1 : T.lisa3(Math.min(1, Math.min(s, 1 - s) / .2)), w = (typeof f.larg === 'function' ? f.larg(u, s, t) : f.larg) * (.2 + .8 * pt); let al = f.alfa * pt * (f.alfaU ? f.alfaU(u, s) : 1);
       for (let l = -1; l < 2; l += 2) { const q = fN * 3, e = fN * 4; fP[q] = pa.x + sd.x * w * l; fP[q + 1] = pa.y + sd.y * w * l; fP[q + 2] = pa.z + sd.z * w * l; fU[e] = u * f.comp;
         fU[e + 1] = l; fU[e + 2] = ty; fU[e + 3] = f.sem; fC[e] = c.r * f.luz; fC[e + 1] = c.g * f.luz; fC[e + 2] = c.b * f.luz; fC[e + 3] = al; fN++; }
       if (i) { const a = i0 + (i - 1) * 2; fI[iN++] = a; fI[iN++] = a + 1; fI[iN++] = a + 2; fI[iN++] = a + 1; fI[iN++] = a + 3; fI[iN++] = a + 2; }
     }
-  }; const pant = new V3();
+  }; const pant = new V3(); T.lisa3 = k => k * k * (3 - 2 * k);
 
   // ================================================================ a onda na imagem: o que já está desenhado torce num anel (só onde a cena é pintada direto na tela)
   const loteOnda = {
@@ -734,6 +743,8 @@ void main() {
   };
   // o ponto que se vê em (x, y) da tela (de -1 a 1), a tantos passos do olho
   E.naTela = (x, y, prof) => { const k = lig.camera, P = k.projectionMatrix.elements; k.updateMatrixWorld(); return new V3(x * prof / P[0], y * prof / P[5], -prof).applyMatrix4(k.matrixWorld); };
+  // quanto vale, ali no fundo, um tanto de pontos da tela
+  E.pixels = (p, n) => { const k = lig && lig.camera; if (!k) return n * .008; const d = pa.copy(p).sub(k.position).dot(k.getWorldDirection(pb)); return n * 2 * Math.max(.1, d) / ((typeof innerHeight === 'number' ? innerHeight : 800) * k.projectionMatrix.elements[5]); };
   E.longe = p => { const q = lig && lig.camera && lig.camera.position; return q ? T.prende(q.distanceTo(p) / 6.8, .2, 1.15) : 1; };
   // o ponto da mesa que se vê onde este se vê
   E.noTampo = (p, h) => { const y = E.chao + (h || 0), q = lig && lig.camera && lig.camera.position; if (!q || Math.abs(p.y - q.y) < .01 || Math.abs(p.y - y) < .12) return p.clone().setY(y);
@@ -797,7 +808,11 @@ void main() {
     graos(rec, n, poe) { E.graos(rec, n, poe, this); return this; }
     jorra(a, b, rec, porSeg, poe) { let res = 0; const q = E.receita(rec);
       return this.vai(a, b, (k, t, dt) => { res += porSeg * dt; const n = res | 0; res -= n; if (n) E.graos(q, n, (p, i) => poe(p, i, k, t), this, 0); }); }
-    cartao(tipo, o) { const c = E.novoCartao(tipo, o, 0); this.cart.push(c); return c; }
+    cartao(tipo, o) { const c = E.novoCartao(tipo, o, 0); this.cart.push(c);
+      // um feixe que chega à mesa deixa nela uma poça de luz redonda
+      if (tipo === 'coluna' && o.pe && !o.semPoca && c.p.y < E.chao + .45) { const q = E.novoCartao('brilho', { p: E.noTampo(c.p, .012), x: E.EX, y: E.EMZ, larg: 1, c1: o.c1, c2: o.c2, luz: (o.luz || 1) * .55, alfa: 0 }, 0); this.cart.push(q);
+        this.sempre(() => { q.larg = c.larg * 2.6; q.alfa = c.alfa; if (c.morto) q.morto = 1; }); }
+      return c; }
     // (só o que está na mesa fica nela)
     marca(tipo, o) { o = Object.assign({}, o); if (o.dura && o.p && o.p.y > E.chao + .1) { const a = this.t, b = this.dura * this.ve, al = o.alfa == null ? 1 : o.alfa; o.dura = 0;
       this.vai(Math.max(a, b - .35), b, k => { c.alfa = al * (1 - k); }); }

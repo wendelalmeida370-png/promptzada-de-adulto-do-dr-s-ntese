@@ -57,8 +57,8 @@ uniform float uPoC[ 24 ];
 uniform sampler2D uMol, uMolR, uMolM, uPin, uPinR, uPinZ, uTex, uVer, uVerR, uRac;
 uniform vec3 uMetal, uPedra, uLadoC, uCampo, uBriC;
 uniform vec4 uJeito;
-uniform float uRar, uOuro, uAcesa, uBrilho, uPerto, uRacha, uDiss, uEsc, uSom, uT, uFase, uTemTex;
-uniform vec2 uImp;
+uniform float uMao, uDoura, uRar, uOuro, uAcesa, uBrilho, uPerto, uRacha, uDiss, uEsc, uSom, uT, uFase, uTemTex;
+uniform vec2 uImp; uniform vec4 uMaoM;
 vec3 gAlb, gEmi, gNor; float gMet, gRug, gApaga;
 float h21( vec2 p ) { p = fract( p * vec2( 123.34, 345.45 ) ); p += dot( p, p + 34.345 ); return fract( p.x * p.y ); }
 vec2 h22( vec2 p ) { float n = h21( p ); return vec2( n, h21( p + n + 7.31 ) ); }
@@ -84,7 +84,7 @@ void frente( vec2 uv ) {
   vec2 p = vec2( ( m.x - 60. ) / 880., 1. - ( m.y - 60. ) / 990. ), dx = dFdx( p ), dy = dFdy( p ), mx = dFdx( m ), my = dFdy( m );
   vec3 vd = normalize( vViewPosition ), N = normalize( cross( vTg, vBt ) );
   vec3 V = normalize( vec3( dot( vd, normalize( vTg ) ), dot( vd, normalize( vBt ) ), dot( vd, N ) ) );
-  float j = mm.r, solo = 1., alt = .3;
+  float j = mm.r, solo = 1., alt = .3, sob = uv.y + ( vn( uv * vec2( 7., 5. ) ) - .5 ) * .10, oV = smoothstep( uOuro * 1.36 + .001, uOuro * 1.36 - .16, sob );   // (oV: até onde o ouro já subiu; inteiro, 1 em toda parte)
   // ---- a pintura: de perto, ela tem fundo e as figuras saem da moldura
   if ( uPerto > .01 && j > .01 ) {
     vec2 dir = V.xy / max( V.z, .4 ) * .085 * uPerto / vec2( .88, .99 );
@@ -105,14 +105,15 @@ void frente( vec2 uv ) {
   float folha = 0.;
   if ( uOuro > .01 ) {
     float r = fb( p * vec2( 9., 10. ) ), c = abs( fb( p * vec2( 26., 30. ) + 4. ) - .5 );
-    folha = j * uOuro * smoothstep( .36, .58, alt + ( r - .5 ) * .20 ) * mix( .75, 1., smoothstep( .012, .03, c ) );
+    folha = j * oV * smoothstep( .36, .58, alt + ( r - .5 ) * .20 ) * mix( .75, 1., smoothstep( .012, .03, c ) );
     float l = luz3( pin ); pin = mix( pin, mix( vec3( 1., .64, .20 ) * ( .26 + 1.14 * sqrt( l ) ), pin * 1.5, .22 ), folha * .92 ); pm = max( pm, folha * .94 ); prg = mix( prg, .36 + r * .20, folha );
   }
   // ---- a moldura: onde a máscara diz ouro, o metal da raridade
   float mo = smoothstep( .3, .7, mr.b ), l = luz3( mol ), gasto = fb( uv * vec2( 21., 29. ) + uFase );
   vec3 tinta = mol * mix( 1., .82, mo ) * mix( vec3( 1. ), vec3( .92, .86, .78 ), mo );
-  vec3 metal = uMetal * ( .30 + 1.05 * pow( l, .6 ) );
-  float tem = step( .5, uRar );
+  vec3 metal = mix( uMetal, vec3( 1., .62, .20 ), uOuro > .01 ? oV * .8 : 0. ) * ( .30 + 1.05 * pow( l, .6 ) );
+  float tem = max( step( .5, uRar ), uOuro > .01 ? oV : 0. );
+  if ( uDoura > .5 ) { float d = ( sob - uOuro * 1.36 + .06 ) / .05; gEmi += vec3( 1., .62, .18 ) * exp( - d * d ) * 1.5; }
   gAlb = mix( mix( tinta, metal, mo * tem ), pin, j );
   gMet = mix( mo * tem, pm, j ); gRug = mix( mix( uJeito.x + ( gasto - .5 ) * .22, mix( .44, .27, clamp( uRar / 3., 0., 1. ) ) + ( gasto - .5 ) * .16, mo * tem ), prg, j );
   vec2 nx = mix( mr.xy, pr.xy, j ) * 2. - 1.; nx *= mix( 1.15, 1.25, j ); if ( folha > .01 ) { vec2 e = vec2( .004, 0. ), g = p * vec2( 17., 19. ); nx += vec2( fb( g + e.xy * 17. ) - fb( g - e.xy * 17. ), fb( g + e.yx * 17. ) - fb( g - e.yx * 17. ) ) * .9 * folha * j; }
@@ -121,6 +122,21 @@ void frente( vec2 uv ) {
     vec2 t = vec2( ( m.x - 60. ) / 880., 1. - ( m.y - 1048. ) / 292. * .6640625 ); vec2 et = vec2( 1. / 880., - .6640625 / 292. ); vec4 x = textureGrad( uTex, t, mx * et, my * et ); float a = x.a * uTemTex * ( 1. - uSom );
     if ( uPerto > .01 ) { vec2 e = vec2( 1.3 / 1024., 1.3 / 512. ); nx += vec2( texture2D( uTex, t + vec2( e.x, 0. ) ).a - texture2D( uTex, t - vec2( e.x, 0. ) ).a, texture2D( uTex, t + vec2( 0., e.y ) ).a - texture2D( uTex, t - vec2( 0., e.y ) ).a ) * .55 * uPerto; }
     gAlb = mix( gAlb, x.rgb, a ); gMet *= 1. - a; gRug = mix( gRug, .5, a );
+  }
+  // ---- na mão, a vizinha tapa o lado direito: o que importa vai grande, para a esquerda; o preço em chamas desce da medalha
+  if ( uMao > .01 && m.x > 34. && ( m.y > 960. || m.x < 190. ) ) {
+    vec2 b = vec2( abs( m.x - 500. ) - 438., abs( m.y - 1166. ) - 176. ); float d = max( b.x, b.y ), dc = 1e3, n = uMaoM.w; vec4 x = vec4( 0. );
+    if ( n > .5 ) { vec2 k = vec2( m.x - 112., m.y - clamp( m.y, 372., 372. + ( n - 1. ) * 116. ) ); dc = length( k ) - 66.; }
+    float dentro = smoothstep( 3., - 3., min( d, dc ) ) * uMao, aro = smoothstep( - 13., - 8., min( d, dc ) );
+    vec2 q = vec2( - 1. );
+    if ( d < 0. ) { if ( uMaoM.z > .5 ) { q = m.y < 1164. ? vec2( 160. + ( m.x - 88. ) / 1.12, 356. + ( m.y - 1002. ) / 1.12 ) : vec2( 400. + ( m.x - 90. ) / uMaoM.y, 428. + ( m.y - 1246. ) / uMaoM.y );
+        if ( m.y < 1164. ? q.x < 160. || q.x > 164. + uMaoM.x || q.y < 354. || q.y > 500. : q.x < 400. || q.x > 890. || q.y < 354. || q.y > 510. ) q = vec2( - 1. ); }
+      else { q = vec2( 160. + ( m.x - 90. ) / uMaoM.y, 428. + ( m.y - 1166. ) / uMaoM.y ); if ( q.x < 160. || q.x > 164. + uMaoM.x || q.y < 354. || q.y > 500. ) q = vec2( - 1. ); } }
+    else if ( dc < 0. ) { float i = clamp( floor( ( m.y - 314. ) / 116. ), 0., n - 1. ); q = vec2( 958., 426. ) + ( m - vec2( 112., 372. + i * 116. ) ) * 1.08; if ( q.x < 894. || q.y < 360. || q.y > 494. ) q = vec2( - 1. ); }
+    float s = d < 0. ? ( uMaoM.z > .5 && m.y < 1164. ? 1. / 1.12 : 1. / uMaoM.y ) : 1.08; vec2 gx = mx * s / vec2( 1024., - 512. ), gy = my * s / vec2( 1024., - 512. );
+    if ( q.x > 0. ) x = textureGrad( uTex, vec2( q.x / 1024., 1. - q.y / 512. ), gx, gy ); x.a *= uTemTex;
+    vec3 fundo = uCampo * .16 * ( .8 + .4 * gasto ) + vec3( .012, .008, .005 ), bd = tem > .5 ? uMetal * .9 : vec3( .50, .36, .17 );
+    gAlb = mix( gAlb, mix( mix( fundo, bd, aro ), x.rgb, x.a ), dentro ); gMet = mix( gMet, aro * .8, dentro ); gRug = mix( gRug, mix( .7, .36, aro ), dentro ); nx = mix( nx, vec2( 0. ), dentro ); gEmi += x.rgb * x.a * dentro * .10;
   }
   // ---- o sinal do tipo: um botão redondo no canto
   vec2 bt = ( m - vec2( 885., 115. ) ) / 46.; float bd = length( bt );
@@ -140,7 +156,7 @@ void frente( vec2 uv ) {
     gEmi += uPedra * d * ( .22 + .9 * smoothstep( 2.5, 3.5, uRar ) * ( .7 + .3 * sin( uT * 1.7 + uFase * 9. ) ) ) * smoothstep( 1., .1, gd ) * ( 1. - uSom );
   }
   // a sombra que a moeda da força deita na moldura
-  gAlb *= 1. - .62 * smoothstep( 134., 96., length( m - vec2( 133., 147. ) ) ) * ( 1. - uSom );
+  gAlb *= 1. - .62 * smoothstep( 134., 96., length( m - vec2( 133., 147. ) - uMao * 24. ) / ( 1. + .36 * uMao ) ) * ( 1. - uSom );
   // as quinas gastas
   float bx = min( min( m.x, 1000. - m.x ), min( m.y, 1400. - m.y ) ), g2 = smoothstep( 22., 12., bx + ( gasto - .35 ) * 26. ); gAlb = mix( gAlb, uLadoC * 1.15, g2 * .75 ); gMet *= 1. - g2 * .8; gRug = mix( gRug, .75, g2 );
   // ---- o brilho que corre no ouro: devagar, um por vez
@@ -236,7 +252,7 @@ void compoe() {
         uPinR: { value: Pl.liso('n', 128, 128, 0) }, uPinZ: { value: Pl.liso('z', 26, 26, 26) },
       uTex: { value: Pl.liso('m', 0, 0, 0) }, uVer: { value: Pl.liso('c' + povo, ...sr(c), true) }, uVerR: { value: Pl.liso('n', 128, 128, 0) }, uRac: { value: Pl.liso('m', 0, 0, 0) },
       uMetal: { value: cor('#d9b25c') }, uPedra: { value: cor(PEDRA[0]) }, uLadoC: { value: cor(q.lado) }, uCampo: { value: c }, uBriC: { value: cor('#ffd58a') }, uJeito: { value: new THREE.Vector4(...j) },
-      uRar: { value: 0 }, uOuro: { value: 0 }, uAcesa: { value: 0 }, uBrilho: { value: 0 }, uPerto: { value: 0 }, uRacha: { value: 0 }, uDiss: { value: 0 }, uEsc: { value: 0 }, uSom: { value: 0 }, uT: Pl.tempo,
+      uRar: { value: 0 }, uOuro: { value: 0 }, uAcesa: { value: 0 }, uBrilho: { value: 0 }, uPerto: { value: 0 }, uRacha: { value: 0 }, uDiss: { value: 0 }, uEsc: { value: 0 }, uSom: { value: 0 }, uDoura: { value: 0 }, uMao: { value: 0 }, uMaoM: { value: new THREE.Vector4() }, uT: Pl.tempo,
         uFase: { value: 0 }, uTemTex: { value: 0 }, uImp: { value: new THREE.Vector2(.5, .5) },
     };
     if (cacos) { u.uCq = { value: [] }; u.uCp = { value: [] }; u.uPoC = { value: new Array(24).fill(0) }; for (let i = 0; i < 24; i++) { u.uCq.value.push(new THREE.Vector4(0, 0, 0, 1));

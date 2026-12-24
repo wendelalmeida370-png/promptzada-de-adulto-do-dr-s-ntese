@@ -171,7 +171,10 @@
     Tb.risca(g, P.s, x + 2, base - lado / 2 + 3, lado, t2.b); Tb.risca(g, P.s, x, base - lado / 2, lado, C.p ? (t2.a === '#24130a' ? '#7a2410' : '#ffc860') : t2.a); x += lado + 22;
       x += escreve(P.t, x, base + 33, 100, wt * cabe + 1, 'left', t2); if (nn) escreve(nn, x + 20, base + 39, 112, 200, 'left', { a: t2.a === '#24130a' ? '#7a2410' : '#ffc860', b: t2.b }, 'numeros');
     for (let i = 0; i < ch; i++) { const s = 82, xx = X(928 - (ch - i) * 58) - 8; Tb.risca(g, 'chama', xx + 2, base - s / 2 + 3, s, 'rgba(20,6,0,.8)'); Tb.risca(g, 'chama', xx, base - s / 2, s, '#ff8a24'); }
-    Tb.risca(g, C.tipo, 14, 352, 132, '#fff2d0'); return c;
+    Tb.risca(g, C.tipo, 14, 352, 132, '#fff2d0');
+    // o molde da mão: o sinal com o número [160..], a palavra [400..] e uma chama [900..], grandes e claros sobre a placa escura
+    const m = c.mao = { w1: 136, w2: 0, ch }, mt = { a: '#ffe9bd', b: 'rgba(12,5,2,.9)' }; Tb.risca(g, P.s, 162, 360, 132, C.p ? '#ffc860' : mt.a); if (nn) m.w1 = 142 + escreve(nn, 300, 476, 138, 92, 'left', mt, 'numeros');
+    g.font = letra(povo, 112); m.w2 = Math.min(480, g.measureText(P.t).width + 8); escreve(P.t, 404, 462, 112, 476, 'left', mt); Tb.risca(g, 'chama', 896, 364, 124, '#ff8a24'); return c;
   };
   const guardaImg = async ([k, faz]) => { const g = guarda.get(k); if (g) return g.img; await Ar.adianta([[k, faz]]); return guarda.get(k).img; };
   Ar.guardaImg = guardaImg;

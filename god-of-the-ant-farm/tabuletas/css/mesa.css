@@ -253,6 +253,21 @@
 .mz-grande.baixo > div { transform: translateY(calc(118px * var(--u))); }
 #mesa[data-modo=pc] .mz-grande.baixo > div { transform: translateY(calc(158px * var(--u))); }
 #mesa[data-modo=deitado] .mz-grande.baixo > div { transform: translateY(calc(86px * var(--u))); }
+/* a vitória contada (js/mesa-vitoria.js): o título no alto do retrato, o porquê no pé */
+#mesa .mz-grande.retrato { place-items: stretch; }
+.mz-grande.retrato > div, #mesa[data-modo] .mz-grande.retrato > div { transform: none; background: none; padding: 0; position: absolute; inset: 0; width: auto; }
+.mz-grande.retrato > div::before, .mz-grande.retrato > div::after { display: none; }
+.mz-grande.retrato h2 { position: absolute; left: 0; right: 0; top: calc(var(--ytitulo, 16px) + env(safe-area-inset-top, 0px)); }
+.mz-grande.retrato p { position: absolute; left: 0; right: 0; bottom: calc(46px * var(--u)); margin: 0; padding: 12px 24px; font-size: max(17px, calc(19px * var(--u)));
+  background: linear-gradient(90deg, transparent, rgba(12, 5, 2, .78) 22%, rgba(12, 5, 2, .78) 78%, transparent); }
+.mz-grande.retrato.viva p { animation: mz-titulo .5s .25s cubic-bezier(.2, 1.1, .4, 1) backwards; }
+#mesa .mz-coroa { display: grid; place-items: center; z-index: 8; pointer-events: none; }
+.mz-coroa svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 4px 7px rgba(0, 0, 0, .8)); }
+.mz-coroa b { position: relative; font-family: var(--letra-nome, Georgia, serif); font-weight: 900; font-size: calc(35px * var(--u)); line-height: 1; color: #ffeeb8; text-shadow: 0 2px 3px #000; }
+#mesa[data-modo=deitado] .mz-coroa b { font-size: calc(25px * var(--u)); } #mesa[data-modo=pc] .mz-coroa b { font-size: calc(46px * var(--u)); }
+.mz-coroa.salta { animation: mz-gloria .34s; }
+/* tudo o que é de jogar sai de cena no fim */
+#mesa.fim .mz-gloria, #mesa.fim .mz-ganhos, #mesa.fim .mz-fogos, #mesa.fim .mz-milagre, #mesa.fim .mz-monte, #mesa.fim .mz-sub, #mesa.fim .mz-caminho, #mesa.fim .mz-menu, #mesa.venci .mz-outro { opacity: 0; pointer-events: none; transition: opacity .4s; }
 .mz-grande.vitoria h2 { font-size: clamp(40px, calc(52px * var(--u)), 120px); }
 .mz-grande.derrota h2 { background-image: linear-gradient(180deg, #f1e3c8 10%, #b09a78 50%, #5d4a36 90%); filter: drop-shadow(0 2px 1px #000); }
 

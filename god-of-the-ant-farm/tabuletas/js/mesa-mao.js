@@ -23,6 +23,9 @@
       if (m === M.sel && M.fase === 'escolha') { const s = M.L.sel; a = { x: s.x, y: s.y, w: s.w, rz: 0, rx: 0, ry: 0, prof: M.PROF - .30 }; }
       else { a = lugarNoLeque(i, n, { sobre: M.sobre }); if (i === M.sobre && M.fase !== 'mostra' && M.fase !== 'fora') {
           a.y -= a.w * (M.L.modo === 'pe' ? .30 : .36) + (M.L.mao.sobe || 0); a.w *= 1.16; a.rz *= .3; a.prof -= .16; a.rx = 0; } if (m.marcada) { a.y -= a.w * .28; } }
+      // o molde da mão: grande e à esquerda (a escolhida e a que se levanta mostram a cara inteira); e quem ainda não tem a pintura espera de costas
+      const t = m.p.t, viz = i + 1 < n ? (lugarNoLeque(i + 1, n, {}).x - lugarNoLeque(i, n, {}).x) / M.L.carta : 1;
+      if (t.mao) t.mao(m !== M.sel && i !== M.sobre && (M.L.modo !== 'pc' || viz < .85), viz * 1000, M.L.carta); if (t.temCara === false) { a.ry = Math.PI; t.aoTerCara = () => { if (m.p.vive && M.mao.includes(m)) M.arruma(); }; }
       m.p.mola = m === M.sel ? 11 : 15; m.p.vai({ tela: a }, { seg: o.seg && (!o.so || o.so === m) ? o.seg : 0, arco: o.arco || 0, ja: o.ja });
     });
     M.L.leito = null;
@@ -38,7 +41,7 @@
   };
   M.naMao = id => M.mao.find(m => m.id === id);
   M.poeNaMao = (id, peca, ouro) => { const m = { id, p: peca, ouro }; peca.id = id; M.mao.push(m); M.dizMao(); return m; };
-  M.tiraDaMao = m => { const i = M.mao.indexOf(m); if (i >= 0) M.mao.splice(i, 1); if (M.sel === m) { M.sel = null; M.acesa = false; } M.dizMao(); };
+  M.tiraDaMao = m => { const i = M.mao.indexOf(m); if (i >= 0) M.mao.splice(i, 1); if (m.p.t.mao) m.p.t.mao(0); if (M.sel === m) { M.sel = null; M.acesa = false; } M.dizMao(); };
   // a mão também em palavras, para quem ouve a tela
   M.dizMao = () => { if (!M.el.mao) return; M.el.mao.innerHTML = M.mao.map((m, i) => { const c = T.CARTAS[m.id]; return c ? `<button role="listitem" ` +
     `tabindex="${M.fase === 'escolha' ? 0 : -1}" data-m="${i}">${esc(c.nome)}, força ${M.forcaDe(m)}</button>` : ''; }).join(''); };

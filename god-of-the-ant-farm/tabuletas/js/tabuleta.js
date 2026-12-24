@@ -25,7 +25,7 @@
   Tb.nova = function (id, o) {
     o = o || {}; if (id && !T.carta(id)) { T.erro('tabuleta', 'não existe: ' + id); id = null; }
     const C = id && T.carta(id), povo = C ? C.povo : o.povo || 'romano', u = Pl.nova(povo), t = { id: null, povo, u, ouro: !!o.ouro, obj: new THREE.Group(), n: 0, escrita: 0 }, minhas = [];
-      let solta = false, folha = null;
+      let solta = false, folha = null, maoA = 0, maoV = 1000, maoW = 100;
     t.obj.name = 'tabuleta'; t.obj.userData.tabuleta = t; u.uFase.value = (T.mistura(T.semente(id || povo), vivas.size) >>> 0) / 4294967296;
     const mat = Pl.material(u), corpo = t.corpo = new THREE.Mesh(Fo.tabua(), mat); corpo.castShadow = corpo.receiveShadow = true; t.obj.add(corpo);
     let moeda = null, um = null, halo = null, giro = 0;
@@ -36,7 +36,7 @@
       const q = T.carta(i), c = Ar.daCarta(i), nov = Object.fromEntries(['uMol', 'uMolR', 'uMolM', 'uPin', 'uPinR', 'uPinZ'].map(k => [k, { value: null }]));
       await Promise.all([pede(nov.uMol, m0[0]), pede(nov.uMolR, m0[1]), pede(nov.uMolM, m0[2]), pede(nov.uPin, c[0]), pede(nov.uPinR, c[1]), pede(nov.uPinZ, c[2])]);
         const f = await Ar.folha(i, q.povo).catch(e => { T.erro('folha', e); });
-      if (solta) return; for (const k in nov) if (nov[k].value) u[k].value = nov[k].value; if (f) { if (folha) folha.dispose(); folha = Ar.textura(f, true, { anisotropy: 8 }); u.uTex.value = folha; u.uTemTex.value = 1; }
+      if (solta) return; for (const k in nov) if (nov[k].value) u[k].value = nov[k].value; if (f) { if (folha) folha.dispose(); folha = Ar.textura(f, true, { anisotropy: 8 }); u.uTex.value = folha; u.uTemTex.value = 1; folha.mao = f.mao; poeMao(); } t.temCara = true; if (t.aoTerCara) { const w = t.aoTerCara; t.aoTerCara = null; w(); }
     }
     function poeMoeda() {
       if (moeda || o.semMoeda) return; const d = Ar.daMedalha(povo);
@@ -46,21 +46,28 @@
         pede(um.uMedR, d[1]); Ar.letras('numeros').then(() => { letras = true; if (!solta) numero(t.n); });
     }
     let letras = Ar.prontas.has('TabNumeros'); function numero(n) { if (!um) return; if (letras) um.uNum.value = Ar.numero(n); um.uCorN.value.copy(CORN[n > t.escrita ? 'mais' : n < t.escrita ? 'menos' : 'normal']); }
-    t.olha = i => { const q = T.carta(i); if (!q) return Promise.resolve(); t.id = i; t.escrita = q.f + (t.ouro ? 1 : 0); t.n = o.forca != null ? o.forca : t.escrita; o.forca = null;
+    // no leque: o sinal e o preço à esquerda, a palavra se couber no que a vizinha deixa ver (larg em milésimos; px, a largura dela na tela)
+    function poeMao() { const f = folha && folha.mao; if (!f) return; const em = Math.max(126, 13.4 / Math.max(40, maoW) * 1000), s = em / 112, livre = maoV - 112, palavra = f.w2 * s <= livre;
+      u.uMaoM.value.set(f.w1, palavra ? s : Math.min(1.95, livre / f.w1), palavra ? 1 : 0, f.ch); }
+    t.mao = (k, larg, px) => { maoA = k ? 1 : 0; if (larg) maoV = Math.min(1000, larg); if (px) maoW = px; poeMao(); };
+    const naMao = () => { const v = u.uMao.value; if (v === maoA) return; u.uMao.value = Math.abs(maoA - v) < .02 ? maoA : v + (maoA - v) * .22; if (moeda) { moeda.position.x = -.375 + .024 * u.uMao.value; moeda.position.y = .565 - .024 * u.uMao.value; if (!girando) moeda.scale.setScalar(1 + .36 * u.uMao.value); } };
+    let girando = 0; t.temCara = !id;
+    t.olha = i => { const q = T.carta(i); if (!q) return Promise.resolve(); t.temCara = false; t.id = i; t.escrita = q.f + (t.ouro ? 1 : 0); t.n = o.forca != null ? o.forca : t.escrita; o.forca = null;
       Pl.poeRaridade(u, q.rar, t.ouro); poeMoeda(); numero(t.n); return (t.pronta = cara(i)); };
     t.pronta = o.soFrente ? Promise.resolve() : Promise.all(veste()); if (id) { const v = t.pronta; t.olha(id); t.pronta = Promise.all([v, t.pronta]); }
     t.forca = (n, q) => {
       if (n === t.n && !(q && q.de != null)) return Promise.resolve(); if (q && q.de != null) numero(t.n = q.de); const de = t.n; t.n = n; if (!moeda || !t.obj.visible) { numero(n); return Promise.resolve(); }
-      const vez = ++giro, sobe = n >= de ? 1 : -1; let trocou = false;
+      const vez = ++giro, sobe = n >= de ? 1 : -1; let trocou = false; girando = 1;
       return anima(.52, k => { if (vez !== giro || solta) return; const e = 1 - Math.pow(1 - k, 2.4); moeda.rotation.y = sobe * Math.PI * 2 * e; const s = 1 + Math.sin(Math.min(1, k * 1.15) * Math.PI) * .46;
-        moeda.scale.setScalar(s); moeda.position.z = .0475 + Math.sin(k * Math.PI) * .10; if (!trocou && e > .30) { trocou = true; numero(n); } um.uPulso.value = k < .3 ? k / .3 : Math.pow(1 - (k - .3) / .7, 2);
-          if (k >= 1) moeda.rotation.y = 0; });
+        moeda.scale.setScalar(s * (1 + .36 * u.uMao.value)); moeda.position.z = .0475 + Math.sin(k * Math.PI) * .10; if (!trocou && e > .30) { trocou = true; numero(n); } um.uPulso.value = k < .3 ? k / .3 : Math.pow(1 - (k - .3) / .7, 2);
+          if (k >= 1) { moeda.rotation.y = 0; girando = 0; } });
     };
     const quer = () => { if (halo || solta) return halo; halo = t.halo = new THREE.Mesh(Fo.halo(), Pl.halo(u)); halo.position.z = .012; halo.renderOrder = 3; halo.userData.semToque = true; halo.raycast = () => { };
       t.obj.add(halo); return halo; };
     const vehalo = () => { const v = u.uAcesa.value > .01 || u.uBrilho.value > .01; if (v) quer(); if (halo) halo.visible = v && corpo.visible; };
     t.acende = k => { u.uAcesa.value = Math.max(0, k); vehalo(); }; t.brilho = (k, c) => { u.uBrilho.value = Math.max(0, k); if (c) u.uBriC.value.set(c); vehalo(); };
-    t.escurece = k => { u.uEsc.value = T.prende(k, 0, 1); }; t.sombra = k => { u.uSom.value = T.prende(k, 0, 1); if (moeda) moeda.visible = k < .5; };
+    // o ouro sobe pela tabuleta, da base ao alto (0 a 1)
+    t.doura = k => { u.uOuro.value = T.prende(k, 0, 1); u.uDoura.value = k > 0 && k < 1 ? 1 : 0; }; t.escurece = k => { u.uEsc.value = T.prende(k, 0, 1); }; t.sombra = k => { u.uSom.value = T.prende(k, 0, 1); if (moeda) moeda.visible = k < .5; };
     t.racha = (k, q) => { if (k > 0 && !t.qualRacha) t.qualRacha = 1 + ((u.uFase.value * 97) | 0) % 3; if (k > 0) { u.uRac.value = Fo.racha(t.qualRacha - 1); const a = Fo.cacos(t.qualRacha - 1).alvo;
       u.uImp.value.set((q && q.x != null ? q.x : a[0]) + .5, ((q && q.y != null ? q.y : a[1]) + .7) / 1.4); } u.uRacha.value = T.prende(k, 0, 1); };
     let pertoFixo = null; t.perto = k => { pertoFixo = k == null ? null : T.prende(k, 0, 1); if (pertoFixo != null) u.uPerto.value = pertoFixo; };
@@ -71,6 +78,7 @@
     t.esconde = b => { corpo.visible = !b; if (moeda) moeda.visible = !b; if (halo) halo.visible = false; };
     // cada quadro: de perto, a pintura ganha fundo (só quem está grande na tela paga por isso)
     t.quadro = () => {
+      naMao();
       if (pertoFixo != null || !T.Cena || !T.Cena.camera) return; if (T.Cena.qualidade === 0) { u.uPerto.value = 0; return; } const c = T.Cena.camera; t.obj.getWorldPosition(v1);
         const esc = t.obj.getWorldScale(v2).x, d = v1.distanceTo(c.getWorldPosition(v2)), px = esc / Math.max(.1, d) / (2 * Math.tan(c.fov * Math.PI / 360)) / T.Cena.rel;
       const alvo = T.prende((px * Math.min(1, T.Cena.rel * 1.25) - .30) / .16, 0, 1) * (px * T.Cena.larg > 150 ? 1 : 0); u.uPerto.value += (alvo - u.uPerto.value) * .2; if (u.uPerto.value < .012) u.uPerto.value = 0;
