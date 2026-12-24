@@ -7,13 +7,13 @@
 (function () {
   'use strict';
   const P = window.PALCO = {}; const TL = () => G.Space.TILE, HM = () => G.Space.HM; const S = () => G.S;
-  let atores = new Map(), bichos = [], dragoes = [], C = null, olhar = null, tempo = 0, cena = null, lookVelho = null;
+  let atores = new Map(), postos = new Map(), bichos = [], dragoes = [], C = null, olhar = null, tempo = 0, cena = null, lookVelho = null;
   const byId = (a, b) => a.id - b.id;
   const chaoH = (x, y) => G.W.groundH(x, y) * HM();
   // ------------------------------ the ground ------------------------------
   const cidade = () => [...S().settlements.values()].sort((a, b) => G.Village.pop(b.id) - G.Village.pop(a.id) || a.id - b.id)[0];
   const LUG = {};
-  const ruim = (x, y) => { const s = S(), i = y * G.N + x; return !G.W.inb(x, y) || s.type[i] <= G.T.RIVER || !G.W.walkable(i) || s.occ[i] || (s.treeAt && s.treeAt[i]) || (s.objAt && s.objAt[i]); };
+  const ruim = (x, y) => { const s = S(), i = y * G.N + x; return !G.W.inb(x, y) || s.type[i] <= G.T.RIVER || !G.W.walkable(i) || s.occ[i] || (s.treeAt && s.treeAt[i]) || (s.objAt && s.objAt[i]) || (G.Ground3D && G.Ground3D.snowAt && G.Ground3D.snowAt(i) > 0.05); }; // (nor under the snow: the hoof has to be seen)
   // (open level ground of (2r + 1) tiles a side: near the town — with nothing on it —, or far from every town, where the least trees and the least slope win)
   function aberto(r, rua) {
     const N = G.N, s = cidade(); let best = null, bs = 1e9;
@@ -58,7 +58,7 @@
   const cara = () => P.quem(v => mulher(v) && v.age < 36 && !G.People3D.outfit(v).hatM) || P.quem(mulher);
   const POVOS = ['romano', 'grego', 'egipcio', 'nordico', 'asteca', 'classico'];
   const olhoDe = (d, h, lado, lente) => [Math.sin(lado || 0) * d, h, Math.cos(lado || 0) * d, 0, h, 0, lente || 26]; // (an eye d metres off, at the height h, looking level)
-  const alto = v => { const L = G.People3D.look(v); return (L.s || 1) * 1.6; };
+  const alto = v => (G.People3D.look(v).s || 1) * 1.6 + chaoH(v.x, v.y) - C[2]; // (the eyes of somebody, from the ground they stand on)
   const V = P.V = {
     'gb-01': { t: 'um rosto a 1 m, ao lado do fogo, à noite', chao: 'fogueira', hora: 0.83, arma: () => { const v = P.poe(cara(), 0.2, 1.75, 2.75); return { cam: [1.05, 1.5, 1.12, 0.2, alto(v), 1.75, 30] }; } },
     'gb-02': { t: 'o mesmo rosto ao meio-dia, na rua', hora: 0.45, arma: () => { const v = P.poe(cara(), 0, 0, 0.35); return { cam: olhoDe(1, alto(v)) }; } },
@@ -115,12 +115,14 @@
   P.monta = function (nome) {
     P.desmonta(); const v = V[nome]; if (!v) return { erro: 'não há a cena ' + nome }; P.nome = nome; const c = P.chao(v.chao || 'cidade'); if (!c && !v.sala) return { erro: 'este mundo não tem o chão «' + (v.chao || 'cidade') + '»' };
     tempo = 0; olhar = null; S().weather.rain = v.chuva || 0; S().weather.storm = 0; S().time = v.hora; if (v.sala || v.deus) { cena = null; return { t: v.t, chao: c }; }
-    C = [c[0], c[1], chaoH(c[0], c[1]), c[2]]; const b = C[0], y = C[1]; for (const o of povo()) if (Math.hypot(o.x - b, o.y - y) < (v.chao === 'pista' ? 8 : 7)) { guarda(o); o.x = 2; o.y = 2; o.px = 2; o.py = 2; } for (const o of [...atores.keys()]) atores.get(o).fora = 1; // (who stood there: out of the picture)
+    C = [c[0], c[1], chaoH(c[0], c[1]), c[2]]; const b = C[0], y = C[1]; for (const o of povo()) if (Math.hypot(o.x - b, o.y - y) < (v.chao === 'pista' ? 8 : 7)) { guarda(o); o.x = 2; o.y = 2; o.px = 2; o.py = 2; } for (const o of S().animals.values()) if (Math.hypot(o.x - b, o.y - y) < (v.chao === 'pista' ? 16 : 12)) { postos.set(o, [o.x, o.y]); o.x = 2; o.y = 2; } for (const o of [...atores.keys()]) atores.get(o).fora = 1; // (who stood there: out of the picture)
     const fora = new Map(atores); atores = new Map(); cena = v.arma(P) || {}; for (const [o, d] of fora) { if (atores.has(o)) delete d.fora; atores.set(o, d); }
     // (the player's own body behind the eye: the ground round it is what is kept made)
     const q = typeof cena.cam === 'function' ? cena.cam(0) : cena.cam; const dx = q[0] - q[3], dz = q[2] - q[5], d = Math.hypot(dx, dz) || 1; let bx = C[0] + (q[0] + dx / d * 5) / TL(), by = C[1] + (q[2] + dz / d * 5) / TL(); for (let k = 0; k < 24 && !(G.W.inb(bx, by) && G.W.walkableXY(bx, by)); k++) { const a = k * 0.8; bx = C[0] + (q[0] + Math.cos(a) * (4 + k * 0.5)) / TL(); by = C[1] + (q[2] + Math.sin(a) * (4 + k * 0.5)) / TL(); }
     G.Avatar.place(bx, by); G.Modes.olho = olho; if (G.People3D.clear && !lookVelho) G.People3D.clear(); return { t: v.t, chao: c.slice(0, 2).map(x => +x.toFixed(1)), gente: [...atores.keys()].filter(o => !atores.get(o).fora).map(o => o.id).join(), bichos: bichos.filter(Boolean).length };
   };
+  // (who of the stage the drawing holds for one of the far crowd: more people nearer to the body than this quality draws whole, or the body too far — a photograph of the simple figure is no photograph)
+  P.simples = () => { const Q = G.Realm.Q(), f = G.Avatar.pos ? G.Avatar.pos() : null; if (!f) return ['sem o corpo']; const d = v => Math.hypot(v.x * TL() - f.X, v.y * TL() - f.Z); const D = []; for (const v of S().villagers.values()) if (!v.inside && !v.aboard && v !== G.Possess.body()) { const k = d(v); if (!Number.isFinite(k)) return ['lugar que não é número: ' + v.id + ' ' + v.x + ' ' + v.y]; D.push(k); } D.sort((a, b) => a - b); const L = []; for (const v of atores.keys()) if (!atores.get(v).fora && (d(v) > Q.view * 0.22 || d(v) > (D[Q.npcs - 1] || 1e9))) L.push(`${v.id} a ${d(v).toFixed(0)} m do corpo, ${D.filter(k => k < d(v)).length} mais perto, ${Q.npcs} inteiros`); return L; };
   P.fotos = () => (cena && cena.fotos ? cena.fotos.map(f => f[0]) : ['']);
   P.foto = nome => { const f = cena && cena.fotos && cena.fotos.find(x => x[0] === nome); if (f) f[1](); };
   P.corre = () => (cena && cena.corre) || 1;
@@ -128,6 +130,6 @@
   // the sheet of forty: each one before the same eye, the pictures laid on one canvas over the page
   P.folha = function () { const [nx, ny, poe] = cena.ladrilho, W = innerWidth, H = innerHeight, w = W / nx, h = H / ny; const c = document.createElement('canvas'); c.id = 'palco-folha'; c.width = W; c.height = H; c.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#222'; const g = c.getContext('2d'); g.font = '11px sans-serif'; g.fillStyle = '#fff'; const el = G.Realm.renderer().domElement;
     for (let i = 0; i < nx * ny; i++) { const n = poe(i); P.vive(0.4, 0.1, false); P.vive(0.01, 0.01, true); const s = Math.min(el.width / w, el.height / h), sw = w * s, sh = h * s; g.drawImage(el, (el.width - sw) / 2, (el.height - sh) / 2, sw, sh, (i % nx) * w, Math.floor(i / nx) * h, w - 1, h - 1); g.fillText(n, (i % nx) * w + 4, Math.floor(i / nx) * h + 13); } document.body.appendChild(c); };
-  P.desmonta = function () { const f = document.querySelector('#palco-folha'); if (f) f.remove(); if (lookVelho) { G.Look3D.fill = lookVelho[0]; lookVelho = null; } for (const a of bichos) if (a) { if (G.Animals.remove) { G.inSim++; try { G.Animals.remove(a); } finally { G.inSim--; } } } bichos = []; if (dragoes.length) S().dragons = (S().dragons || []).filter(d => !dragoes.includes(d)); dragoes = [];
+  P.desmonta = function () { const f = document.querySelector('#palco-folha'); if (f) f.remove(); if (lookVelho) { G.Look3D.fill = lookVelho[0]; lookVelho = null; } for (const a of bichos) if (a) { if (G.Animals.remove) { G.inSim++; try { G.Animals.remove(a); } finally { G.inSim--; } } } bichos = []; for (const [o, p] of postos) { o.x = p[0]; o.y = p[1]; } postos = new Map(); if (dragoes.length) S().dragons = (S().dragons || []).filter(d => !dragoes.includes(d)); dragoes = [];
     for (const [v, d] of atores) { delete d.fora; for (const k of Object.keys(v)) if (!(k in d)) delete v[k]; Object.assign(v, d); } atores = new Map(); if (G.Modes.olho === olho) G.Modes.olho = null; cena = null; olhar = null; P.nome = ''; };
 })();

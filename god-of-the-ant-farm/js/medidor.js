@@ -134,7 +134,7 @@
   };
   function linha() {
     const quer = Md.on && Md.canto && typeof document !== 'undefined'; if (!quer) { if (el) { el.remove(); el = null; } return; } const t = agora(); if (el && t - tL < 500) return; tL = t;
-    if (!el) { el = document.createElement('div'); el.id = 'medidor'; el.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:60;max-width:calc(100vw - 16px);padding:8px 12px;border-radius:6px;background:#000d;color:#fff;font:600 17px/1.45 ui-monospace,Consolas,Menlo,monospace;pointer-events:none;white-space:pre-wrap'; document.body.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'medidor'; el.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:60;max-width:calc(100vw - 16px);padding:8px 12px;border-radius:6px;background:#000d;color:#fff;font:600 17px/1.45 ui-monospace,Consolas,Menlo,monospace;pointer-events:none;white-space:pre-wrap'; document.documentElement.appendChild(el); } // (beside the body, not in it: with the player in a body the page hides all of its own but the HUD — L-2802)
     el.textContent = Md.texto().join('\n');
   }
   Md.mostra = k => { Md.canto = !!k; if (k && !Md.on) Md.liga(true); tL = 0; linha(); return Md.canto; };
