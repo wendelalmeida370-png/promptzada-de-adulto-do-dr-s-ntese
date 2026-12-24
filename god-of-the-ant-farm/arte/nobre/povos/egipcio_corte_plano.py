@@ -1,6 +1,6 @@
 # egipcio_corte_plano: the painter's hand of the Egyptian lived palace — the feast under the arbour (the group 'corte', js/nobre-egipcio-corte-2.js):
 # the vine laid over its poles (parreira), the feast in two lengths that are one (festa, festa-2), the pool of the floor (tanque-chao),
-# the shelf of the study (gavetas).
+# the shelf of the study (gavetas), the baboon over the scribe (babuino).
 #   VENV/bin/python arte/nobre/povos/egipcio_corte_plano.py [what …] [--cru] [--pesa | --grava]
 # --cru: only the paint, in a second, to look at the drawing. The rest is the bench's (oficina.py).
 #
@@ -575,9 +575,46 @@ def tanque_chao(P):
     F = T.folha(corte=.0007, mao=.0002, vario=.10); return eg._sai(P, 'tanque-chao', tempo(F, .30, .035, .07, '#cdb98c', .30, .08), w, h)
 
 
+# ------------------------------ the baboon of the scribes ------------------------------
+def babuino(P):
+    """1.16 × 1.16: he sits in the reeds under the full moon and looks over the scribe's shoulder — the mantle of long hair, the hands upon the knees."""
+    w = 1.16; T = Tela(w, w, 512, 512, '#223a5c', 2, False, False, 90, .72); g = np.random.default_rng(90); BR, LNB = '#e9dcc0', '#1b1410'
+    T.forma([(0, 0), (w, 0), (w, .16), (0, .16)], ('#2f6f7f', '#24506a', (0, .16), (0, 0)), .000, 0, .01)
+    for y in (.045, .080, .118): T.linha([(x, y + .009 * (1 if i % 2 else -1)) for i, x in enumerate(np.linspace(-.02, w + .02, 27))], .006, '#8fb7bd', .3, alfa=.8)
+    for x, y in ((.13, 1.03), (.27, .90), (.40, 1.06), (.17, .74), (1.00, 1.07), (1.06, .87), (.09, .90), (1.04, .70)): [T.linha([(x - .020 * cos(a), y - .020 * sin(a)), (x + .020 * cos(a), y + .020 * sin(a))], [.002, .006, .002], '#e3c675', .3) for a in np.arange(5) * pi / 5 + .3]
+    # the moon, whole, with its bright horn of leaf below
+    T.forma(bola(.700, .845, .205), ('#f6efdc', '#dccfa8', (.66, .90), .24), .003, .003, .05, linha=(.005, LNB)); a = np.linspace(-pi * .93, -pi * .07, 30); T.ouro(np.vstack([np.stack([.700 + .205 * np.cos(a), .845 + .205 * np.sin(a)], 1), np.stack([.700 + .205 * np.cos(a[::-1]), .845 + .205 * np.sin(a[::-1]) * .72], 1)]), .006, .003, .02, linha=(.004, LNB))
+    for x, h, r, tb, s in ((.10, .60, .085, -.02, 1), (.21, .42, .070, .02, 2), (1.06, .62, .085, .02, 3), (.96, .40, .066, -.02, 4)): papiro(T, x, .05, h, r, tb, seed=s)
+    # the plinth: a low painted chest of ebony and white
+    T.forma([(.24, .06), (.94, .06), (.94, .20), (.24, .20)], '#2b1c16', .006, .003, .01, linha=(.004, LNB)); T.forma([(.22, .195), (.96, .195), (.96, .235), (.22, .235)], '#3b271c', .010, .003, .01, linha=(.004, LNB)); [T.forma([(x, .083), (x + .070, .083), (x + .070, .175), (x, .175)], (BR, '#a4452c', '#3f7fae')[i % 3], .008, .001, .006, linha=(.003, LNB)) for i, x in enumerate(np.linspace(.258, .852, 7))]
+    L = T.em(.585, .235, .60); ln = (.0085, LNB); PL, PE_, MT, CR = ('#9a8a6c', '#6f6048', (0, .6), (0, 0)), '#7d6b50', ('#c9d0c4', '#6f8f98', (-.15, 1.), (-.1, .15)), '#b5614a'
+    # the tail round his feet, the seat, the far foot and arm
+    L.linha(ab([(-.40, .05), (-.52, .04), (-.58, .14), (-.52, .26), (-.55, .36)], 8), [.050, .044, .040, .036, .044], LNB); L.linha(ab([(-.40, .05), (-.52, .04), (-.58, .14), (-.52, .26), (-.55, .36)], 8), [.036, .030, .026, .022, .030], '#8d7c5e')
+    def perna(d, z, k): Q = L.em(d, 0); Q.z0 = z; Q.forma(cv([(-.05, .12), (.06, .34), (.21, .43), (.30, .385), (.29, .27), (.245, .10), (.27, .055), (.40, .045), (.43, .020), (.40, .0), (.14, .0), (.10, .06), (.13, .17), (.06, .10)], 6), (mix('#9a8a6c', LNB, k), mix('#75654b', LNB, k), (0, .4), (0, 0)), .004, .006, .03, linha=ln); [Q.linha([(x, .003), (x + .012, .034)], .006, LNB) for x in (.33, .365, .395)]
+    perna(.045, .000, .28)
+    # the body under its mantle, falling from the head to the ground in long locks
+    L.forma(cv([(-.36, .02), (-.42, .20), (-.36, .45), (-.20, .62), (.10, .60), (.20, .42), (.14, .16), (.10, .0)], 6), PL, .006, .006, .05, linha=ln)
+    m = cv([(-.02, 1.02), (-.20, .98), (-.32, .84), (-.41, .62), (-.455, .38), (-.43, .20), (-.30, .235), (-.16, .20), (-.02, .245), (.10, .30), (.165, .44), (.20, .60), (.17, .74), (.10, .86), (.08, .98)], 7); L.forma(m, MT, .012, .010, .07, linha=ln)
+    with L.dentro(m):
+        for j, (y0, n) in enumerate(((.90, 7), (.77, 9), (.63, 10), (.49, 11), (.35, 11))):
+            for i in range(n):
+                s = (i + .5 * (j % 2)) / (n - 1); x = -.40 + .60 * s + .05 * (j - 2); q = [(x * .9, y0 + .06), (x + .01 * sin(i * 3), y0 - .05), (x - .02 + .03 * (s - .5), y0 - .15)]; L.linha(ab(q, 5), [.020, .030, .004], ('#e4e6d6', '#a9b9b0', '#5d7f8a')[(i + j) % 3], .35, alfa=.85); L.linha(ab([(a + .020, b) for a, b in q], 5), [.002, .006, .002], '#2c4250', .5, alfa=.8)
+    # the near leg, the arm that lies on it
+    perna(-.035, .016, 0); A = cv([(-.02, .56), (.09, .57), (.15, .49), (.20, .44), (.33, .455), (.375, .425), (.365, .385), (.31, .375), (.17, .345), (.06, .40), (-.03, .48)], 6); L.forma(A, ('#a5957a', '#7d6d53', (0, .56), (.1, .36)), .022, .006, .03, linha=ln); [L.linha([(.315, .398 + d), (.366, .400 + d)], .005, LNB) for d in (.0, .017, .034)]
+    # the collar of the scribes' master, with its writing-board
+    L.linha(ab([(-.10, .705), (.02, .655), (.165, .68)], 8), .046, LNB); L.linha(ab([(-.10, .705), (.02, .655), (.165, .68)], 8), .034, '#3f7fae'); L.linha(ab([(-.10, .705), (.02, .655), (.165, .68)], 8), .010, BR); Q = L.em(.075, .53, 1, .04); Q.z0 = .020; Q.forma([(-.040, 0), (.040, 0), (.040, .125), (-.040, .125)], '#c98f4a', .006, .003, .01, linha=(.007, LNB)); [Q.mancha(bola(-.016 + d, .095, .012), c) for d, c in ((0, LNB), (.032, '#a4452c'))]; Q.linha([(0, .012), (0, .070)], .014, '#5a3420')
+    # the head: a long dog's muzzle, a brow like an eave, the ear in the hair
+    c = cv([(-.09, .97), (-.02, 1.045), (.08, 1.035), (.135, .985), (.20, .945), (.315, .895), (.355, .855), (.35, .805), (.30, .775), (.18, .765), (.07, .775), (-.02, .83), (-.08, .89)], 6); L.forma(c, ('#a89878', '#7a6a50', (0, 1.04), (.05, .78)), .026, .008, .05, linha=ln)
+    f = cv([(.10, .955), (.17, .945), (.31, .885), (.345, .853), (.34, .812), (.295, .787), (.19, .79), (.11, .83), (.08, .89)], 6); L.forma(f, (CR, '#8f4636', (.15, .95), (.2, .79)), .030, .004, .03, linha=(.005, LNB)); [L.linha(ab([(.155, .905 + d), (.24, .878 + d), (.305, .850 + d)], 5), [.003, .008, .003], '#d38a6c', .4) for d in (0, -.024)]
+    L.linha(ab([(.340, .820), (.27, .812), (.19, .820)], 5), [.004, .010, .004], LNB, .5); L.mancha(bola(.336, .862, .012), LNB); L.linha(ab([(.02, .985), (.09, .985), (.155, .945)], 5), [.010, .030, .012], '#5f5038', .5); _olho(L, .118, .925, .030, '#c9922e', BR)
+    L.forma(cv([(-.055, .945), (-.015, .955), (.0, .915), (-.02, .87), (-.055, .885)], 5), '#8f7f62', .032, .003, .015, linha=(.006, LNB)); [L.linha(ab([(.05 + .02 * i, .795 - .004 * i), (.03 + .02 * i, .755), (.0 + .02 * i, .715)], 4), [.016, .018, .003], '#dfe2d2', .4) for i in range(6)]
+    if CRU: return cru(T, 'babuino')
+    T.niv = [v * 1.5 for v in T.niv]; T.red = [v * 1.4 for v in T.red]; F = T.folha(corte=.0012, vario=.09); return eg._sai(P, 'babuino', tempo(F, .15, .025, .05, '#d6caa6', .30, .1), w, w)
+
+
 w_ = lambda q, *f: ('webp', q, *f)
-FAZ = {'parreira': parreira, 'festa': festa, 'gavetas': gavetas, 'tanque-chao': tanque_chao}
-GUARDA = {'parreira': dict(heroi=1, a=w_(66), n=w_(46), o=w_(30)), 'festa': dict(heroi=1, a=w_(70), n=w_(44), o=w_(28)), 'gavetas': dict(a=w_(66), n=w_(44), o=w_(28)), 'tanque-chao': dict(a=w_(52), n=w_(34, 2), o=w_(26, 2))}
+FAZ = {'parreira': parreira, 'festa': festa, 'gavetas': gavetas, 'tanque-chao': tanque_chao, 'babuino': babuino}
+GUARDA = {'parreira': dict(heroi=1, a=w_(66), n=w_(46), o=w_(30)), 'festa': dict(heroi=1, a=w_(70), n=w_(44), o=w_(28)), 'gavetas': dict(a=w_(66), n=w_(44), o=w_(28)), 'tanque-chao': dict(a=w_(52), n=w_(34, 2), o=w_(26, 2)), 'babuino': dict(a=w_(82), n=w_(62), o=w_(32))}
 
 if __name__ == '__main__':
     if CRU: [FAZ[a](Pacote('egipcio', 'corte')) for a in sys.argv[1:] if a in FAZ]

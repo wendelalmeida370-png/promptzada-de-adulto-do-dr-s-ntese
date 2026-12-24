@@ -149,13 +149,7 @@
     if (S.H > 8) altas(S, K, { calmo: ['esq', 'dir', 'frente'], corte: 1, ini: { fundo: -3.4 } }); else baixas(S, K, { pantano: 'fundo' });
     pecas(S, K); chao(S, K, 0.45); if (Math.min(S.W, S.D) > 5.4 && !S.itens.some(i => Math.abs(i.x) < 1.8 && Math.abs(i.z) < 1.8)) K.medalhao('tanque', { x: 0, z: 0, k: 0.86, y: 0.021 }); K.fachos({ k: 1.6 }); // (the pool, where nothing stands on it)
   }
-  function banquete(S, K) {
-    if (S.H > 8) { altas(S, K, { tile: 'estrelas', ini: { fundo: -2.6, frente: -3.4, esq: -3, dir: -2.6 } }); } else baixas(S, K, { pantano: 'todos' });
-    pecas(S, K); chao(S, K, 0.3); K.fachos({ k: 1.6 });
-  }
-  function aposento(S, K) {
-    if (S.H > 8) altas(S, K, { calmo: ['esq', 'dir'], ini: { fundo: -1.8, frente: -2.6 } }); else baixas(S, K, { pantano: inteiro(S, K), ini: -2.6 });
-    pecas(S, K); chao(S, K, 0.2); K.fachos({ k: 1.4 });
-  }
-  Sa.estilo('egipcio', { trono, conselho, audiencia, banquete, vestibulo: audiencia, aposento });
+  // (the workshop's bench, for the people's other rooms: js/sala-egipcio-corte.js)
+  Sa.oficina = Sa.oficina || {}; Sa.oficina.egipcio = Object.assign(Sa.oficina.egipcio || {}, { GOLA, TORO, NOITE, CLARO, DIA, corrido, esteiras, arca, movel });
+  Sa.estilo('egipcio', { trono, conselho, audiencia, vestibulo: audiencia });
 })(window.G);
