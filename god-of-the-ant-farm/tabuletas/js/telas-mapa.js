@@ -132,7 +132,7 @@
   // um prêmio na mesa, em figura
   S.premio = (x, w) => {
     w = w || 62; const id = x.id; if (x.t === 'tabuleta' || x.t === 'reliquia' || (x.t === 'dourada' && id)) return A.peq(id, w, { ouro: x.t === 'dourada', ja: 1 });
-    if (x.t === 'dourada') return `<span class="tab-peq verso ouro" style="--w:${w}px">${A.verso(x.povo)}</span>`; if (x.t === 'arca') return A.arca(x.tipo || (x.arca && x.arca.tipo), 'class="fig-arca"');
+    if (x.t === 'dourada') return `<span class="tab-peq verso ouro" style="--w:${w}px">${A.verso(x.povo)}</span>`; if (x.t === 'arca') { const tp = x.tipo || (x.arca && x.arca.tipo) || 'madeira'; return `<img class="fig-arca" src="arte/telas/arca-${tp}.webp" alt="" draggable="false">`; }   // (a própria arca da mesa, fotografada)
     if (x.t === 'caixa') return A.caixa(x.povo); if (x.t === 'louro') return A.louro(x.povo); if (x.t === 'colar') return `<span class="fig-colar">${S.colar(2, 2)}</span>`;
       return `<span class="fig-po">${A.icone('po')}</span>`;
   };

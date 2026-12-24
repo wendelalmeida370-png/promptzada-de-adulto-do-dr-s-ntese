@@ -154,6 +154,8 @@
     for (let i = 0; i < N; i++) { const t = (i / (N - 1) * 2 - 1) * 1.7, p = em(t), presa = i === 4 || i === 8, h = presa ? .34 : .17 + .03 * (i % 2), y = .05 + .07 * Math.cos(t);
       f.tinta(dente, .28, pv === 'egipcio' || pv === 'classico' ? 1 : 0).tubo([[p[0] * .98, y, p[2] * .98], [p[0] * 1.0, y - h * .55, p[2] * 1.02], [p[0] * .95, y - h, p[2] * .97]], w => (presa ? .054 : .042) * (1 - w * .92), 7, { n: 6 }); }
   });
+  // o nó dos fios do destino
+  P('no-ouro', f => { f.tinta('#e6ad48', .28, 1).tubo([...Array(48)].map((_, i) => { const t = i / 48 * TAU; return [(Math.sin(t) + 2 * Math.sin(2 * t)) / 3, (Math.cos(t) - 2 * Math.cos(2 * t)) / 3, -Math.sin(3 * t) / 2.2]; }), .17, 8, { n: 72, anel: true }); });
   P('prato', f => {
     f.tinta('#f0c04c', .22, 1).torno([[0, -.075], [.1, -.065], [.18, -.02], [.21, .02], [.195, .02], [.1, -.045], [0, -.055]], 20);
     for (let i = 0; i < 3; i++) { const a = i * TAU / 3; f.tubo([[Math.sin(a) * .2, .02, Math.cos(a) * .2], [0, .5, 0]], .006, 4, { n: 2, tampa: false }); }

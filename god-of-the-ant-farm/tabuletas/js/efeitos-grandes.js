@@ -211,10 +211,13 @@
   } });
   def('destinofinal', { dura: 2.4, contato: 1.3, faz(c) {                   // a tabuleta do destino: três fios vêm do alto, giram juntos, e um é cortado
     const p = c.M.clone().addScaledVector(cam.frente, .3), cor = [c3('#fff1cf'), c3('#ffc24a'), c3('#ff5a6a')], al = c.ceu(p, 2.6, .2),
-      f = cor.map((q, i) => c.fita({ tipo: 'risco', n: 50, cor: q, luz: 1.1, larg: .035, a1: 0,
+      f = cor.map((q, i) => c.fita({ tipo: 'risco', nitido: 1, n: 50, cor: q, luz: 1.25, larg: .115, a1: 0,
       fn: (u, t, o) => { const a = u * 12 + i * TAU / 3 - t * 3, w = .16 * Math.sin(Math.min(1, u * 1.2) * Math.PI);
       o.copy(al).lerp(p, u).addScaledVector(cam.lado, Math.cos(a) * w + (i - 1) * .5 * (1 - u)).addScaledVector(cam.frente, Math.sin(a) * w); } })); c.escurece(.65, .5);
       c.vai(0, 1, k => f.forEach(q => { q.a1 = suave(k); }));
+    // o nó onde os três se encontram: aperta, e é ali que a lâmina passa
+    const no = c.poe(E.peca('no-ouro', { aura: OURO, solido: 1, brilho: .5, k: 0 })); no.position.copy(p); no.scale.setScalar(.24); c.vai(.55, 1.05, k => { no.material.k = 1.1 * suave(k); no.rotation.set(k * 2, k * 5, 0); no.scale.setScalar(.34 - .10 * suave(k)); });
+      c.vai(1.3, 1.6, k => { no.material.k = 1.1 * (1 - k); no.position.copy(p).addScaledVector(cam.cima, -.5 * k * k); });
     c.em(1.24, () => { const k1 = c.cartao('corte', { p, larg: .9, c1: CLARO, c2: CLARO, luz: 2, e: [.35], x: cam.lado.clone().addScaledVector(cam.cima, .3).normalize(),
       y: cam.cima.clone().addScaledVector(cam.lado, -.3).normalize() }); c.vai(1.24, 1.5, k => { k1.k = k; }); });
       c.em(1.3, () => { c.graos(K.faisca(CLARO), 50, bola(p, .05, 2.8)); c.treme(.4, .3); E.onda(p, { f: .03, raio: .7 }); c.escurece(0, .7); });
