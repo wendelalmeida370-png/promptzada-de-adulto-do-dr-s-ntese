@@ -34,7 +34,7 @@
         nMonte: [20, 20], f: [0, 0], lutam: [null, null], caminho: [], rodada: 0, vale: 0, aposta: 1, sel: null, acesa: false, dedo: null, sobre: -1, fase: 'fora',
           armado: null, usouMilagre: 0, jogando: 0, jogada0: null, revelada: null, maoDela: null, reserva: 0, destinos: [], conjuntos: [], ditas: [], avisou: 0, avisou2: 0,
             acabou: null, tudoVisto: false, topoSub: null, olhando: null, perguntando: null, fechaPergunta: null, convite: '', tensao: 0, baixa: 0, acesasMinhas: 0,
-              jogadasMinhas: [], venceramMinhas: [], melhor: null, decidiu: null,
+              jogadasMinhas: [], venceramMinhas: [], melhor: null, decidiu: null, maior: [],
               venci: 0, rolo: null, passoN: 0, aoAlvo: null, cancelaAlvo: null, aoJogar: null, braseiro: null, pressa: 1, pressaFica: 0, preso: null }); };
   const monta = o => {
     let r = document.getElementById('mesa'); if (!r) { r = document.createElement('div'); r.id = 'mesa';

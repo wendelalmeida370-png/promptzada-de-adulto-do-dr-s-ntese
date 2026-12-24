@@ -391,7 +391,9 @@
 
 /* ------------------------------ deitado, e o PC ------------------------------ */
 @media (max-height: 520px) and (orientation: landscape) {
-  .tela-titulo { flex-direction: row; align-items: center; } .t-nome { margin: 0; flex: 1; } .t-nome h1 { font-size: 7.4vw; } .t-pe { flex: 0 0 380px; padding: 0 22px 8px 0; gap: 9px; } .t-ajustes { left: 12px; right: auto; } #telas .placa { min-height: 66px; } .t-jogar { min-height: 60px !important; }
+  .tela-titulo { justify-content: space-between; } .t-nome { margin: 6px 0 0; flex: none; } .t-nome h1 { font-size: min(7vw, 62px); } .t-nome .risco { display: none; } .t-nome .fala { font-size: 17px; margin-top: -4px; }
+  .t-pe { flex: none; flex-flow: row wrap; justify-content: center; max-width: 900px; padding: 0 16px 10px; gap: 10px; } #telas .t-jogar { width: auto; flex: 1 1 280px; max-width: 420px; min-height: 60px !important; }
+  .t-placas { flex: 1 1 360px; width: auto; } #telas .placa { min-height: 60px; } #telas .t-arca { position: absolute; bottom: calc(100% + 6px); } .t-ajustes { right: 12px; left: auto; }
   .an-corpo, .r-corpo { max-width: 720px; } .a-tit { padding-top: 8px; } .a-tit p { display: none; } .a-pe { min-height: 74px; padding-bottom: 8px; } .a-tres { --w: 19vh; --w: min(120px, 34vh); } .a-carta, .a-leg { --sobe: 0; } .e-leque { height: 116px; } .mapa-pe { left: auto; width: 316px; bottom: 12px; }
   .noite .v1 { left: 4%; } .noite .v2 { right: 3%; } .noite .vela { top: 62%; }
   /* a escolha: o leque de um lado, as palavras do outro */

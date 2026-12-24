@@ -143,6 +143,8 @@
       'as sete oferendas ficam à vista.'] };
   const casaDe = (g, r) => (r.parada === 2 || (g.jornada.volta > 1 && r.parada === 3) ? J.TERRAS[r.povo].casa : null);
   // tudo o que a tela de antes e a mesa precisam. alvo: { rival, tipo: 'jornada' | 'jogos' | 'vidro' | 'livre', baralho (id), forca, casa, povo }
+  // a gentileza: as primeiras vitórias vêm fáceis, e quem perde duas vezes para o mesmo rival o encontra mais distraído
+  J.brando = (g, k) => T.prende([.42, .36, .26, .16, .08][g.contas.vitorias || 0] || 0, 0, 1) + Math.min(.42, .14 * (g.jornada.perdeu[k] || 0));
   J.partida = (g, alvo) => {
     const k = alvo.rival, r = R[k], b = K.baralho(g, alvo.baralho || g.ativo), livre = alvo.tipo === 'livre', jogos = alvo.tipo === 'jogos', volta = g.jornada.volta;
     const tipo = livre ? 'livre' : k === 'deus' ? 'vidro' : jogos ? 'jogos' : 'jornada', estado = livre ? 'feita' : J.estado(g, k), forca = alvo.forca || (jogos ? 3 : J.forca(g, k));
@@ -154,7 +156,7 @@
     const F = T.Falas && T.Falas.de ? T.Falas.de(k) : null;
     return { tipo, rival: k, povo: r.povo, forca, casa, primeira, baralho: b && b.id, semente: T.mistura(T.semente(g.semente), 104729 + n * 31), aposta: J.aposta(g, { tipo, rival: k, primeira }),
       voce: { povo: b ? K.povoDe(b.cartas) : 'romano', baralho: b ? b.cartas.slice() : K.primeira('romano'), ouro: b ? K.ouroDe(g, b.cartas) : {}, nome: 'Você' },
-      outro: { povo: r.povo, baralho: cartas, ouro, nome: r.nome, titulo: r.titulo, rosto: k, jeito: Object.assign({}, r.jeito), falas: F, revanche: (g.jornada.perdeu[k] || 0) > 0 || (g.jornada.venceu[k] || 0) > 0 } };
+      outro: { povo: r.povo, baralho: cartas, ouro, nome: r.nome, titulo: r.titulo, rosto: k, jeito: Object.assign({}, r.jeito, { brando: tipo === 'jornada' && volta === 1 ? J.brando(g, k) : 0 }), falas: F, revanche: (g.jornada.perdeu[k] || 0) > 0 || (g.jornada.venceu[k] || 0) > 0 } };
   };
   // o que está na mesa, dito antes: [{ t, … , txt }]
   const CAIXA = p => 'A caixa ' + T.POVOS[p].de;

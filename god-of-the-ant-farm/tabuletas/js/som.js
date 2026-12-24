@@ -125,7 +125,8 @@
       return pronto[k] = { b, d: T.prende(j / b.sampleRate - v.a, 0, 0.07) };
     }).catch(() => { delete pronto[k]; return null; });
   }
-  S.prepara = bancos => {
+  S.prepara = bancos => {                                     // (sem lista: o banco da mesa, o que se ouve a toda hora)
+    bancos = bancos || ['mesa'];
     if (morto || !ac) return Promise.resolve();
     const fila = []; const s = D().s; for (const n in s) s[n].v.forEach((v, i) => { if (bancos.includes(v.b)) fila.push([n, i]); });
     const anda = () => { const x = fila.shift(); return x ? Promise.resolve(amostra(x[0], x[1])).then(anda) : null; };

@@ -74,13 +74,13 @@
       if (d3) { d3.v.abre().then(() => { if (t.viva) { sobem(); return d3.v.saem(); } }).then(prontas, prontas); tm.push(setTimeout(prontas, 9000)); } else { depois(980, sobem); depois(1900, prontas); }
     };
     const vira = i => {
-      const b = qq('.a-carta')[i]; if (fase !== 'virar' || !b || b.classList.contains('virou')) return; const c = saiu.cartas[i], r = R(c.id); b.classList.add('virou'); viradas++;
+      const b = qq('.a-carta')[i]; if (fase !== 'virar' || !b || b.classList.contains('virou')) return; const c = saiu.cartas[i], r = R(c.id); b.classList.add('virou'); viradas++; if (d3) T.tenta('telas.arca3', poe3);
         S.som('arca.vira', { raridade: r }); S.vibra(r > 2 ? [15, 30, 50] : 12); delete e.novas[c.id];
       if (d3) d3.v.vira(i); depois(d3 && r > 3 ? 1150 : 300, () => { const [x, y] = meio(b); f.solta(x, y, [16, 26, 46, 90, 140][r] + (c.ouro ? 60 : 0), COR[r], 150 + r * 70, { larg: 70, alto: 100, g: 130 });
         if (r > 2) { no.classList.remove('clarao'); void no.offsetWidth; no.classList.add('clarao'); } });
       const d = T.CARTAS[c.id], leg = qq('.a-leg')[i]; leg.innerHTML = `<b class="nome">${T.esc(d.nome)}</b><small class="r-${d.rar}">${K.NOME_RAR[d.rar]}${c.ouro ? ' · dourada' : ''}</small><em>${
         c.nova ? 'Nova!' : c.dourou ? 'Virou ouro' : '+' + c.po + ' de pó'}</em>`; depois(d3 && r > 3 ? 1500 : 420, () => leg.classList.add('veio'));
-      if (viradas === saiu.cartas.length) depois(d3 && r > 3 ? 1900 : 700, () => { fase = 'fim'; palco.classList.add('pronto'); dica.textContent = 'Toque numa para ver de perto'; const n = e.arcas.length;
+      if (viradas === saiu.cartas.length) depois(d3 && r > 3 ? 1900 : 700, () => { fase = 'fim'; if (d3) T.tenta('telas.arca3', poe3); palco.classList.add('pronto'); dica.textContent = 'Toque numa para ver de perto'; const n = e.arcas.length;
         q('.pe-bts').innerHTML = `${n ? `<button class="botao" data-ac="mais">Outra arca (${n})</button>` : ''}<button class="botao ouro" data-ac="segue">Guardar no Álbum</button>`; S.som('arca.fim');
         T.Guarda.grava(); });
     };

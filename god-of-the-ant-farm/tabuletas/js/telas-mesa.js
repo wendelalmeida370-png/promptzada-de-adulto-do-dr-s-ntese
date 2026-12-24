@@ -7,10 +7,10 @@
 
   // por que acabou assim, numa linha
   const POR = {
-    gloria: ['A sua glória foi maior no fim da mesa.', 'A glória dele foi maior no fim da mesa.'],
-    destino: ['Empatou, e a tabuleta do destino ficou do seu lado.', 'Empatou, e a tabuleta do destino ficou do lado dele.'],
-    recusa: ['Você dobrou, e ele preferiu a porta.', 'Ele dobrou, e você preferiu a porta.'],
-    desiste: ['Ele se levantou antes do fim.', 'Você se levantou antes do fim.'],
+    gloria: ['A sua glória foi maior no fim da mesa.', 'A glória de % foi maior no fim da mesa.'],
+    destino: ['Empatou, e a tabuleta do destino ficou do seu lado.', 'Empatou, e a tabuleta do destino ficou do lado de %.'],
+    recusa: ['Você dobrou, e % preferiu a porta.', '% dobrou, e você preferiu a porta.'],
+    desiste: ['% se levantou antes do fim.', 'Você se levantou antes do fim.'],
   };
   const NOVA = { tabuleta: 'Tabuleta nova', reliquia: 'Uma relíquia', caixa: 'A caixa de um povo', dourada: 'Folha de ouro', arca: 'Uma arca', louro: 'Um louro' };
   const legenda = x => {
@@ -28,7 +28,7 @@
     const feito = mel && (mel.txt || (mel.pontos ? 'levou ' + mel.pontos + ' de glória' : mel.f ? 'chegou a ' + mel.f + ' de força' : 'a melhor da partida'));
     no.innerHTML += `<i class="r-raios" aria-hidden="true"></i><div class="r-corpo rola"><div class="r-topo"><h1 class="nome ouro-batido">${v ? 'Vitória!' : 'Hoje não'}</h1>
       <div class="r-placar">${A.medalhao(p.voce.povo, null, { t: 62, classe: v ? '' : 'bronze' })}<b class="nome">${a}</b><i class="risco"></i><b class="nome">${b}</b>${A.medalhao(p.outro.povo,
-        p.rival, { t: 62, classe: v ? 'bronze' : '' })}</div><p class="r-por">${T.esc(res.porque ? res.porque + '.' : (POR[res.por] || POR.gloria)[v ? 0 : 1])}</p></div>
+        p.rival, { t: 62, classe: v ? 'bronze' : '' })}</div><p class="r-por">${T.esc(res.porque ? res.porque + '.' : (POR[res.por] || POR.gloria)[v ? 0 : 1].replace('%', riv.nome).replace('de O ', 'do '))}</p></div>
       <blockquote class="balao"><p>${T.esc(T.Falas.diz(p.rival, v ? 'perde' : 'vence'))}</p><cite>${T.esc(riv.nome)}</cite></blockquote>
       <div class="tabua r-ganhos">${serie ? `<p class="r-serie nome">${serie.acabou ? 'A disputa foi de ' + riv.nome + ': ' + serie.d + ' a ' + serie.v + '. Pode tentar de novo.' :
         'Melhor de três: ' + serie.v + ' a ' + serie.d}</p>` : ''}
@@ -39,7 +39,7 @@
       ${abre.map(x => `<p class="r-abre"><span class="lacre">${A.icone('estrela')}</span><span>${T.esc(x.txt)}</span></p>`).join('')}
       ${mel ? `<button class="r-melhor painel" data-ac="melhor" data-id="${mel.id}" data-som="tabuleta">${A.peq(mel.id, 58, { ja: 1, ouro: K.dourada(g(),
         mel.id) })}<span><small>A tabuleta da partida</small><b class="nome">${T.esc(T.CARTAS[mel.id].nome)}</b><em>${T.esc(feito)}</em></span></button>` : ''}</div>
-      <div class="pe"><div class="lado-a-lado"><button class="botao" data-ac="outra">${v ? 'Outra' : 'De novo'}</button><button class="botao ouro" data-ac="segue">${arcas ? (arcas > 1 ?
+      <div class="pe"><div class="lado-a-lado"><button class="botao ${v ? '' : 'ouro'}" data-ac="outra">${v ? 'Outra' : 'De novo'}</button><button class="botao ${v || arcas ? 'ouro' : ''}" data-ac="segue">${arcas ? (arcas > 1 ?
         'Abrir as arcas' : 'Abrir a arca') : 'Seguir'}</button></div></div>`;
     // o que se ganhou chega um por um; um toque mostra tudo
     const fig = qq('.r-premios figure'), mostra = i => { if (fig[i] && !fig[i].classList.contains('veio')) { fig[i].classList.add('veio');

@@ -11,8 +11,8 @@
   let l = [], larga = null, vez = 0;
   // onde fica cada uma nesta tela: em pé, juntas e um pouco umas sobre as outras; no largo, com folga
   const lugar = i => {
-    const pe = T.Cena.rel < 1, k = i - 2.5, s = pe ? .98 : .95, x = k * (pe ? .60 : 1.0), f = Math.abs(k) / 2.5;
-    return { s, x, z: (pe ? -1.75 : -1.75) + f * f * (pe ? .5 : .95), ry: -k * (pe ? .115 : .15), y: .7 * s * Math.cos(.13) + .02 };
+    const pe = T.Cena.rel < 1, k = i - 2.5, s = pe ? .93 : .76, x = k * (pe ? .515 : .86), f = Math.abs(k) / 2.5;
+    return { s, x, z: pe ? -1.42 - f * .30 + i * .012 : -1.35 + f * f * .85, ry: -k * (pe ? .115 : .15), y: .7 * s * Math.cos(.13) + .02 };
   };
   const quadro = (dt, t) => {
     for (const o of l) {

@@ -133,7 +133,10 @@
   // ------------------------------ as portas ------------------------------
   // a escolha da rodada → { id, acesa, milagre, alvo }
   IA.escolhe = (v, o) => {
-    o = quer(o); const ac = acasoDe(o, v), M = tabela(v, o, ac, MAOS[o.forca]), J = M.minhas, n = J.length; let p;
+    o = quer(o); const ac = acasoDe(o, v), brando = o.jeito.brando || 0;
+    // (brando: joga uma qualquer, sem pensar, tantas vezes em cem: é a gentileza dos primeiros rivais, e de quem já ganhou de você demais)
+    if (brando && ac.um() < brando) return { id: ac.de(v.eu.mao), acesa: false };
+    const M = tabela(v, o, ac, MAOS[o.forca]), J = M.minhas, n = J.length; let p;
     if (o.forca < 2) {                                                 // (o que perdoa: acha que o outro joga qualquer uma, e às vezes se distrai)
       const u = J.map((_, a) => { let t = 0; for (const m of M) { let q = 0; for (const x of m.t[a]) q += x; t += q / m.t[a].length; } return t / M.length; }); const mx = Math.max(...u);
       p = u.map((x, k) => (o.forca && x < mx - 0.22 ? 0 : Math.exp((x - mx) / (o.forca ? 0.14 : 0.03)) * (J[k].acesa && o.forca ? 0.6 : 1)));     // (distraído, sim; bobo, não)

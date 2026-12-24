@@ -26,7 +26,7 @@
   };
   const adianta = () => {
     const g = T.Guarda.g, K = T.Colecao, Tb = T.Tabuleta; const cartas = l => { for (let i = 0; i < l.length; i += 2) P.depois(() => Tb.prepara(l.slice(i, i + 2))); };
-    P.depois(() => Tb.aquece()); P.depois(() => T.Efeitos.prepara()); P.depois(() => T.Oferendas.prepara()); P.depois(() => T.Som.prepara());
+    P.depois(() => Tb.aquece()); P.depois(() => T.Efeitos.prepara()); P.depois(() => T.Oferendas.prepara()); 
     if (!g.jornada.licao && T.Ensina && T.Ensina.cartas) cartas(T.Ensina.cartas()); else { const b = K.ativo(g); if (b) cartas(b.cartas.slice()); }
     // a escolha do primeiro povo mostra dezoito tabuletas: feitas enquanto se lê a capa e se aprende
     if (!g.jornada.povo) for (const p of K.SEIS) for (const id of K.primeira(p).filter(x => ['unica', 'lendaria'].includes(T.CARTAS[x].rar)).slice(0, 3)) P.depois(() => T.TelasArte.face(id, Math.round(112 * Math.min(2, devicePixelRatio || 1))));
@@ -57,6 +57,9 @@
   P.estado = () => ({ v: 1, tela: T.Telas && T.Telas.nome || null, onde: T.Guarda && T.Guarda.g && T.Guarda.g.onde || null });
   // o toque na capa que não cai num botão acorda uma tabuleta
   addEventListener('pointerdown', e => { if (T.Telas && T.Telas.nome === 'titulo' && T.Capa && !(T.Telas.pilha || []).length && !(e.target.closest && e.target.closest('button'))) T.tenta('capa', () => T.Capa.toca(e.clientX, e.clientY)); }, { passive: true });
+
+  // os sons da mesa abrem-se depois do primeiro toque (antes dele o navegador não deixa)
+  addEventListener('pointerup', () => { setTimeout(() => T.tenta('principal.som', () => T.Som.prepara(['mesa'])), 600); }, { once: true, passive: true });
 
   const vai = d => { P.comeca(d || {}).catch(e => { T.erro('principal', e); parou('A vela apagou antes da hora. Vamos de novo?', 1); }); };
   const hot = window.claude && window.claude.hot; try { if (hot && hot.snapshot) hot.snapshot(() => P.estado()); } catch (e) { /* a página não tem isso */ }
