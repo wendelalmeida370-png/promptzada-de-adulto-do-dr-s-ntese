@@ -155,8 +155,8 @@ def anel_eterno(L, r=.1):
 
 def livres(w, h, desenha, pontos, r):
     """Which of these points have nothing drawn within r of them: the drawing is made once, small, only to know where it is."""
-    D = Tela(w, h, int(w * 300), int(h * 300), '#000000', 1, False, False, 1); desenha(D); A = D.sup[1].makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType); H, W = A.shape[:2]
-    d = nd.distance_transform_edt((A[..., 0] == 0) & (A[..., 1] == 0)) * w / W; return [p for p in pontos if d[min(H - 1, max(0, int((1 - p[1] / h) * H))), min(W - 1, max(0, int(p[0] / w * W)))] > r]
+    D = Tela(w, h, int(w * 300), int(h * 300), '#000000', 1, False, False, 1); desenha(D); A = np.concatenate([D.sup[k].makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[..., :3 - k] for k in (0, 1)], 2); H, W = A.shape[:2]
+    d = nd.distance_transform_edt(A.max(2) == 0) * w / W; return [p for p in pontos if d[min(H - 1, max(0, int((1 - p[1] / h) * H))), min(W - 1, max(0, int(p[0] / w * W)))] > r]
 
 
 def _borda(T):
