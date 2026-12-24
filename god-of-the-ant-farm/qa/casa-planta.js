@@ -11,9 +11,10 @@
 //   c5 quem dorme em qual, num mundo: seis na casa de seis; doze na casa de seis; ninguém; o casal em duas esteiras juntas; quem chega tarde e
 //      quem fica de pé nunca dentro da esteira de quem dorme; o corpo parado numa esteira: não é dada; um save no meio da noite, cada um na sua;
 //      um que morre na esteira; a casa que cai com todos dentro
+//   c7 o caminho desenhado de quem anda na noite dá a volta às esteiras de quem dorme
 //   c6 o verificador vê: a esteira sobre um banco, sobre a escada, junto do fogo; o fogo sob o jirau; alguém parado na esteira de quem dorme
 'use strict';
-const path = require('path'), fs = require('fs'); const M = require(path.join(__dirname, 'nodemundo.js')); const G = M.load({ qa: true, pacotes: false, extra: ['qa/casa-inv.js'] });
+const path = require('path'), fs = require('fs'); const M = require(path.join(__dirname, 'nodemundo.js')); const G = M.load({ qa: true, pacotes: false, extra: ['js/space.js', 'js/people3d.js', 'qa/casa-inv.js'] });
 const fails = [], ok = (n, c, i) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | casa-planta ${n} | ${i}`); if (!c) fails.push(n); };
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), want = k => !ONLY.length || ONLY.includes(k), TUDO = !!process.env.TUDO; const some = l => l.slice(0, +process.env.LINHAS || 5).join(' / ') + (l.length > 5 ? ` … (${l.length})` : '');
 const In = G.Interiors, C = require('./casa-prova.js')(G), r2 = x => Math.round(x * 100) / 100;
@@ -53,7 +54,7 @@ if (want('c3')) {
   ok('c3 o olhar e o espelho', !out.length && n > 30, `${n} casas e os seus espelhos; a peça do povo no terço do meio em ${meio}${out.length ? ' · ' + some(out) : ''}`);
 }
 // ---------------------------------------------------------------- the world
-const vivo = ['c4', 'c5', 'c6'].some(want); let set, gente, b0;
+const vivo = ['c4', 'c5', 'c6', 'c7'].some(want); let set, gente, b0;
 const erra = () => { const L = [], add = (sys, sev, msg) => L.push(msg); for (let k = 0; k < 12; k++) QA.casa(add, G.S); return [...new Set(L)]; };
 if (vivo) { M.novo({ seed: 7, type: 'ilha', size: 64, tribes: 2 }); M.viver(3); set = [...G.S.settlements.values()][0]; gente = [...G.S.villagers.values()].filter(v => v.age >= 18 && !v.aboard).sort((a, c) => a.id - c.id); }
 const poe = (v, b, dorme) => { G.Vg.endTask(v); v.path = null; v.home = b.id; v.inside = b.id; v.x = b.x + 0.5; v.y = b.y + 0.5; v.sleeping = !!dorme; v.partner = null; v.sick = 0; };
@@ -85,6 +86,16 @@ if (want('c5')) {
       C.sim(() => G.Village.destroyBuilding(nb, 'fire')); M.viver(1); const presos = [...G.S.villagers.values()].filter(o => o.inside === bid); if (presos.length && G.S.buildings.get(bid) && G.S.buildings.get(bid).type === 'ruin') out.push(`a casa caiu e ${presos.length} continuam dentro`); if (In.esteiras(G.S.buildings.get(bid) || {}).length) out.push('a ruína tem esteiras'); out.push(...erra()); }
     const m = M.erros(); if (Object.keys(m.mod).length || m.console.length) out.push('erros: ' + JSON.stringify(m).slice(0, 200)); gente = [...G.S.villagers.values()].filter(v => v.age >= 18 && !v.aboard).sort((a, c) => a.id - c.id); set = [...G.S.settlements.values()][0]; }
   ok('c5 quem dorme em qual', !out.length, some([...new Set(out)]) || 'seis, doze, ninguém, o casal, quem chega tarde, o corpo parado, o save na noite, a morte e a casa que cai');
+}
+if (want('c7')) {
+  // (who gets up in the night, or comes late: by the drawing's way — people3d.js mend — round the mats of who sleeps, wherever the plan has a way round)
+  const out = []; let n = 0, volta = 0, sobre = 0; const W = G.People3D && G.People3D.wayPoints; if (!W) out.push('sem a porta P3.wayPoints'); else for (const u of [0.8, 1.3, 1.9]) { const b = nova({ u }), p = b && In.plan(b); if (!p || !p.ok) { out.push('a casa da prova não se armou'); continue; }
+    const L = gente.slice(0, 6); L.forEach(v => poe(v, b, 1)); G.S.clock += 0.01; const M = In.esteiras(b).filter(e => e.deitados.length).map(e => e.it), TL = G.Space.TILE, E = p.entrance; const na = (lv, x, z) => M.some(i => i.lv === lv && x > i.r[0] + 0.1 && x < i.r[2] - 0.1 && z > i.r[1] + 0.1 && z < i.r[3] - 0.1);
+    const t = p.stairs[0], at = [[E.x, E.z], [t.a[0], t.a[1]]]; for (const it of p.items) if (it.lv === 0 && it.spots) for (const s of it.spots) if (s.x !== undefined && !na(0, s.x, s.z) && In.passable(p, 0, Math.floor(s.x / In.CS), Math.floor(s.z / In.CS))) at.push([s.x, s.z]);
+    for (const a of at) for (const c of at) { if (a === c) continue; n++; const P = W(b, p, 0, [[b.x * TL + a[0], b.y * TL + a[1], 0, 0, ''], [b.x * TL + c[0], b.y * TL + c[1], 0, 0, '']]); let reta = false, pisa = false; const anda = (A, C, f) => { const m = Math.ceil(Math.hypot(C[0] - A[0], C[1] - A[1]) / 0.05); for (let k = 0; k <= m; k++) if (na(0, A[0] + (C[0] - A[0]) * k / m - b.x * TL, A[1] + (C[1] - A[1]) * k / m - b.y * TL)) f(); };
+      anda(P[0], P[P.length - 1], () => { reta = true; }); for (let k = 1; k < P.length; k++) anda(P[k - 1], P[k], () => { pisa = true; }); if (reta && !pisa) volta++; if (pisa) sobre++; } }
+  if (!volta && !out.length) out.push('nenhum caminho deu a volta numa esteira: a prova não provou'); if (sobre > n * 0.1) out.push(`${sobre} de ${n} por cima de quem dorme`);
+  ok('c7 o caminho da noite', !out.length, some(out) || `${n} caminhos entre a porta, a escada e os lugares do térreo; ${volta} deram a volta a quem dorme, ${sobre} por cima (sem volta)`);
 }
 if (want('c6')) {
   const ve = [], b = nova({ u: 1.4, casais: 1 }), p = b && In.plan(b); if (!p || !p.ok) ve.push('a casa da prova não se armou: ' + JSON.stringify(p && p.errs)); else {

@@ -34,7 +34,7 @@ sim(() => G.Politics.divinePeace());
 // ---- what each people knows and has (by the book). SEM: no pottery and no loom, and not one pot nor cloth ever
 const PANO = { egipcio: 'linho', asteca: 'algodao' }, SEMK = new Set(SEM ? ['tecido', 'ceramica'] : []); const poe = (l, k, a, o) => { const n = Math.min(a, G.Depot.room(l, k)); return n > 0 ? G.Depot.make(l, k, n, o) : null; }; const DE = (f, k) => ({ code: 'teste', of: k === 'food' ? 'cereal' : k === 'tecido' ? PANO[f.civ] || 'la' : undefined });
 const farta = f => { for (const [k, n] of [['wood', 240], ['stone', 200], ['food', 400], ['ferramentas', 8], ['tecido', 30], ['couro', 20], ['ceramica', 30], ['azeite', 20], ['cobre', 10], ['cera', 6]]) { if (SEMK.has(k)) continue; const a = n - (f.stock[k] || 0); if (a > 0) poe('f:' + f.id, k, a, DE(f, k)); } };
-sim(() => { for (const p of POVOS) { const f = G.Fac.get(sets[p].fac); G.Civ.initTech(f); for (const t in G.TECH) if (!(SEM && /ceram|olaria|tear|tecel/.test(t))) G.Civ.learn(f, t); farta(f); if (!SEM) for (const t of ['tecelagem', 'olaria']) V.handFound(sets[p], t, G.Escala.n0(t), { built: true, R: 26 }); V.handFound(sets[p], 'well', G.Escala.n0('well'), { built: true, R: 26 }); } });
+sim(() => { for (const p of POVOS) { const f = G.Fac.get(sets[p].fac); G.Civ.initTech(f); for (const t in G.TECH) if (!(SEM && /ceram|olaria|tear|tecel/.test(t))) G.Civ.learn(f, t); farta(f); } });
 // ---- the houses and who lives in them
 const casas = [], BOLSA = [[2, 0, 1], [25, 3, 4], [160, 12, 10]], OFICIO = ['oleiro', 'tecelao', 'ferreiro', 'pescador', 'agricultor', 'lenhador']; // (coins, cloth, pots)
 sim(() => { T.forEach(([p, q], np) => { const set = sets[p], f = G.Fac.get(set.fac); prepara(q); const o = { x: q.x + 3.5, y: q.y + 2, set: set.id };
@@ -45,8 +45,14 @@ sim(() => { T.forEach(([p, q], np) => { const set = sets[p], f = G.Fac.get(set.f
       c.role = SEM && !cheia && /oleiro|tecelao/.test(OFICIO[(np + bolsa) % 6]) ? 'lenhador' : cheia ? 'agricultor' : OFICIO[(np + bolsa) % 6]; c.roleDay = S.day; for (const v of F) v.home = b.id; }
     const h = 'h:' + b.id; [['moedas', BOLSA[bolsa][0]], ['tecido', BOLSA[bolsa][1]], ['ceramica', BOLSA[bolsa][2]], ['food', 6 + bolsa * 4]].forEach(([k, n]) => { if (n && !SEMK.has(k)) poe(h, k, n, DE(f, k)); });
     casas.push({ povo: p, bolsa, familia, id: b.id, tipo: b.type, lado }); } }); });
+// (the workshops after the street, wherever the town has room: founded before it they took its lots)
+sim(() => { for (const p of POVOS) { if (!SEM) for (const t of ['tecelagem', 'olaria']) V.handFound(sets[p], t, G.Escala.n0(t), { built: true, R: 26 }); V.handFound(sets[p], 'well', G.Escala.n0('well'), { built: true, R: 26 }); } });
 const de = new Map(casas.map(c => [c.id, [...S.villagers.values()].filter(v => v.home === c.id).map(v => v.id)])); // (who lives where: the stage's hand holds it, day after day)
-const fica = () => sim(() => { for (const [id, L] of de) for (const i of L) { const v = S.villagers.get(i); if (v && S.buildings.has(id)) v.home = id; } G.Politics.divinePeace(); for (const p of POVOS) farta(G.Fac.get(sets[p].fac)); for (const i of [...G.Nature.fireSet]) G.Nature.extinguish(i, 9); });
+// (and what each purse holds, by the book: a year of wages, taxes and purchases evens three purses out — the stage is of the three, not of the year;
+// nobody but the family and who is born to it: the share-out of the beds sends others to a house with room)
+const bolsas = () => { for (const c of casas) { const b = S.buildings.get(c.id); if (!b) continue; const h = 'h:' + c.id, f = G.Fac.get(b.fac); [['moedas', BOLSA[c.bolsa][0]], ['tecido', BOLSA[c.bolsa][1]], ['ceramica', BOLSA[c.bolsa][2]]].forEach(([k, n]) => { if (SEMK.has(k)) return; const d = n - G.Depot.get(h, k); if (d > 0) poe(h, k, d, DE(f, k)); else if (d < 0) G.Depot.use(h, k, -d, { code: 'teste' }); }); } };
+const fica = () => sim(() => { const da = new Set([...de.values()].flat()); for (const v of S.villagers.values()) if (de.has(v.home) && !da.has(v.id) && !da.has(v.mother) && !process.env.VAZIAS) v.home = 0; bolsas();
+  for (const [id, L] of de) for (const i of L) { const v = S.villagers.get(i); if (v && S.buildings.has(id)) v.home = id; } G.Politics.divinePeace(); for (const p of POVOS) farta(G.Fac.get(sets[p].fac)); for (const i of [...G.Nature.fireSet]) G.Nature.extinguish(i, 9); });
 M.viver(10); fica(); for (let k = 0; k < (+process.env.ANOS || 1) * 4; k++) { M.saltar(0.25, fica); fica(); } M.viver(5); fica(); { const w = S.weather; if (w) { w.rain = 0; if ('kind' in w) w.kind = 'sol'; } S.time = 0.42; }
 // ---- what stands, said
 const ids = { casa: {}, bolsa: { 0: 0, 1: 0, 2: 0 }, sem: SEM ? 1 : 0, casas: casas.filter(c => { const b = S.buildings.get(c.id); if (!b || !b.built || b.type === 'ruin') { fails.push(`${c.povo} bolsa ${c.bolsa} ${c.familia}: não está mais de pé`); return false; } c.tipo = b.type; return true; }) };
