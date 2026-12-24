@@ -17,9 +17,10 @@
   Tb.temPintura = Ar.temPintura; const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
   const CORN = { normal: new THREE.Color('#fff1cf'), mais: new THREE.Color('#c9ff5e'), menos: new THREE.Color('#ff5538') }, BEIRA = new THREE.Color('#1b0d06');
 
-  Tb.prepara = async function (ids) {
+  // (versos: os povos das costas que se vão ver; sem isso, as de cada tabuleta)
+  Tb.prepara = async function (ids, versos) {
     const l = [], povos = new Set(); for (const id of ids || []) { const C = T.carta(id); if (!C) continue; l.push(...Ar.daCarta(id)); povos.add(C.povo); }
-    for (const p of povos) l.push(...Ar.daMoldura(p), ...Ar.doVerso(p), ...Ar.daMedalha(p)); await Promise.all([Ar.adianta(l), Ar.letras('numeros'), ...[...povos].map(Ar.letras)]);
+    for (const p of povos) l.push(...Ar.daMoldura(p), ...Ar.daMedalha(p)); for (const p of versos || povos) l.push(...Ar.doVerso(p)); await Promise.all([Ar.adianta(l), Ar.letras('numeros'), ...[...povos].map(Ar.letras)]);
   };
 
   Tb.nova = function (id, o) {
@@ -30,7 +31,7 @@
     const mat = Pl.material(u), corpo = t.corpo = new THREE.Mesh(Fo.tabua(), mat); corpo.castShadow = corpo.receiveShadow = true; t.obj.add(corpo);
     let moeda = null, um = null, halo = null, giro = 0;
     const pede = async (uni, [k, faz, srgb], oo) => { minhas.push(k); try { const x = await Ar.pega(k, faz, srgb, oo); if (solta) return; uni.value = x; } catch (e) { T.erro('arte', e); } };
-    const m0 = Ar.daMoldura(povo), vs = Ar.doVerso(povo);
+    const m0 = Ar.daMoldura(povo), vs = Ar.doVerso(o.verso || povo);
     const veste = () => [pede(u.uVer, vs[0]), pede(u.uVerR, vs[1])];
     async function cara(i) {                                  // a cara inteira aparece de uma vez, quando tudo chegou
       const q = T.carta(i), c = Ar.daCarta(i), nov = Object.fromEntries(['uMol', 'uMolR', 'uMolM', 'uPin', 'uPinR', 'uPinZ'].map(k => [k, { value: null }]));

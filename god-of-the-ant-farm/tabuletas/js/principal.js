@@ -25,12 +25,11 @@
       T.erro('principal.depois', e); } T.fundo = 0; } andando = false;
   };
   const adianta = () => {
-    const g = T.Guarda.g, K = T.Colecao, Tb = T.Tabuleta; const cartas = l => { for (let i = 0; i < l.length; i += 2) P.depois(() => Tb.prepara(l.slice(i, i + 2))); };
+    const g = T.Guarda.g, K = T.Colecao, Tb = T.Tabuleta; const cartas = (l, v) => { for (let i = 0; i < l.length; i += 2) P.depois(() => Tb.prepara(l.slice(i, i + 2), v)); };
     P.depois(() => Tb.aquece()); P.depois(() => T.Efeitos.prepara()); P.depois(() => T.Oferendas.prepara()); 
-    if (!g.jornada.licao && T.Ensina && T.Ensina.cartas) cartas(T.Ensina.cartas()); else { const b = K.ativo(g); if (b) cartas(b.cartas.slice()); }
+    if (!g.jornada.licao && T.Ensina && T.Ensina.cartas) cartas(T.Ensina.cartas().slice(0, 9).filter((_, i) => i < 2 || !(i % 2)), []); else { const b = K.ativo(g); if (b) cartas(b.cartas.slice(), b.povo ? [b.povo] : null); }   // (quem nunca jogou espera só pela primeira mão; o resto vem enquanto joga)
     // a escolha do primeiro povo mostra dezoito tabuletas: feitas enquanto se lê a capa e se aprende
-    if (!g.jornada.povo) for (const p of K.SEIS) for (const id of K.primeira(p).filter(x => ['unica', 'lendaria'].includes(T.CARTAS[x].rar)).slice(0, 3)) P.depois(() => T.TelasArte.face(id,
-      Math.round(112 * Math.min(2, devicePixelRatio || 1))));
+    const mostra = ja => { for (const p of K.SEIS) for (const id of K.primeira(p).filter(x => ['unica', 'lendaria'].includes(T.CARTAS[x].rar)).slice(0, 3)) { const f = () => T.TelasArte.face(id, Math.round(112 * Math.min(2, devicePixelRatio || 1))); if (ja) f(); else P.depois(f); } }; if (!g.jornada.povo) { if (g.jornada.licao) mostra(); else { let n = 0; T.ouve('ensina', () => { if (++n === 12) { T.fundo = 1; mostra(1); T.fundo = 0; } }); } }
   };
 
   // a placa recebe as figuras da mesa uma a uma, e os sombreadores antes do primeiro quadro: a página nunca para de todo
@@ -51,7 +50,7 @@
     if (cena) T.Cena.pausa(true); P.t.cena = Math.round(agora()); A.poe(.58); await respira(); const letras = document.fonts && document.fonts.load ? prazo(Promise.all([document.fonts.load('700 20px Cinzel'), document.fonts.load('17px Alegreya')]), 2500) : null;
     if (cena) { diz('Chamando os deuses…'); await prazo(T.Cena.lugar(g.jornada.povo || 'romano'), 9000); T.Cena.camara('titulo', 0); P.t.lugar = Math.round(agora()); A.poe(.68); await respira(); await aquece(.68, .90); T.Cena.pausa(false); }
     await letras; A.poe(.92); P.t.mesa = Math.round(agora());
-    T.ouve('tela', n => { P.ocupado = n === null; });
+    T.ouve('tela', n => { P.ocupado = n === null; T.fundo = 0; }); addEventListener('pointerdown', () => { T.fundo = 0; }, { passive: true, capture: true });   // (o que se pede depois de um toque é para já)
     if (cena) { const capa = !v || v.tela === 'titulo'; if (capa) { diz('Pondo as tabuletas de pé…'); await prazo(T.Capa.poe(), 1600); } }   // (o título não espera por todas: cada uma se levanta quando a sua pintura chega)
     A.poe(1); P.t.capa = Math.round(agora());
     // a página foi trocada por uma versão nova enquanto se jogava: volta-se ao mesmo lugar

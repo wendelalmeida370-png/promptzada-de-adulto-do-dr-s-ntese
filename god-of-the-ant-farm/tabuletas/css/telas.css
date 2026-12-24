@@ -459,3 +459,4 @@
 .e-fila.dois { justify-content: safe center; }
 #telas .r-mexe { font-size: 16px; line-height: 1.12; padding-left: 14px; padding-right: 14px; }
 @media (max-height: 740px) and (orientation: portrait) { .an-quem .medalhao { --t: 92px !important; } .venceu .r-corpo { gap: 9px; padding-top: 8px; } .venceu .r-topo h1 { font-size: 34px; } .venceu .r-placar { margin: 3px 0 4px; } .venceu .balao { padding-top: 8px; padding-bottom: 9px; } .venceu .r-ganhos { padding: 9px 12px 8px; } .venceu .r-premios { zoom: .84; margin-bottom: 7px; } .venceu .r-premios figcaption small { font-size: 16.5px; } #telas .venceu .r-melhor { padding: 6px 14px; } .venceu .r-melhor .tab-peq { zoom: .72; } }
+@media (max-height: 740px) and (orientation: portrait) { .venceu .r-premios figcaption b { font-size: 17px; } }

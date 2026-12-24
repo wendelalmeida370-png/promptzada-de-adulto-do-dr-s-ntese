@@ -83,7 +83,7 @@
         casa: null, forca: 1, lugar: 'A primeira partida', destinos: Object.keys(g.destinos || {}), roteiro });
       const res = await Promise.race([jogo, pular]); if (!res || pulou || res.por === 'desiste') { pulou = true; return 'pulou'; }
       if (g) { for (const k of res.conta.destinos || []) if (!g.destinos[k]) g.destinos[k] = 1; }
-      N.passo = 'fim'; await Me.conselho('Ganhou de mim, e foi a chama! Agora escolha um baralho que seja seu.', { botao: 'Quero o meu' }); return 'fez';
+      N.passo = 'fim'; await Me.conselho('Ganhou de mim, e foi a chama! Agora escolha um baralho que seja seu.', { botao: 'Quero o meu', baixo: 1 }); return 'fez';
     } finally { for (const f of larga) if (typeof f === 'function') f(); N.viva = false; N.passo = ''; N.pula = null; if (botao) botao.remove(); T.tenta('ensina.sai', () => { Me.calaConselho(); Me.sai(); }); }
   };
 })(window.T = window.T || {});

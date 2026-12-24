@@ -156,6 +156,7 @@
     }
   }
   M.Peca = Peca;
-  M.nova = (id, o) => new Peca(T.Tabuleta.nova(id, o || {}), id);
+  // um baralho tem as costas todas iguais, mesmo com tabuletas de fora: não se adivinha nada, e não se traz da rede um verso que ninguém vê
+  M.nova = (id, o) => new Peca(T.Tabuleta.nova(id, Object.assign({ verso: id && M.voce ? M.voce.povo : null }, o)), id);
   M.limpaPecas = () => { while (pecas.length) pecas[0].tira(0); };
 })(window.T = window.T || {});

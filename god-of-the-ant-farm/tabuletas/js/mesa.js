@@ -94,7 +94,7 @@
     const fim = new Promise(ok => { M.aoFim = ok; }); corre(vez).catch(e => T.erro('mesa.partida', e)); return fim;
   };
   // as pinturas das próximas de cada monte vêm antes de serem precisas: ninguém compra uma tábua nua
-  const adianta = n => T.tenta('mesa.adianta', () => T.Tabuleta.prepara([].concat(...M.s.lados.map(l => l.monte.slice(0, n)))).catch(() => { }));
+  const adianta = n => T.tenta('mesa.adianta', () => T.Tabuleta.prepara([].concat(...M.s.lados.map(l => l.monte.slice(0, n))), []).catch(() => { }));
   const conta = f => M.conta(R().fitaDe ? R().fitaDe(f, 0) : f);
   Me.toca = f => M.conta(f);
 
@@ -273,7 +273,7 @@
   // a fita «Vai ao fogo» em cima da que se deu; tocar nela (ou na tabuleta) desfaz
   M.dizFogoAlvo = () => { let e = M.el.fogoAlvo; const m = M.armado && M.armado.alvo ? M.naMao(M.armado.alvo) : null; if (!m) { if (e) e.remove(); M.el.fogoAlvo = null; return; }
     if (!e) { e = M.el.fogoAlvo = document.createElement('button'); e.className = 'mz mz-aofogo'; e.innerHTML = `<span class="fita">${M.fig.chama}Vai ao fogo</span><small>tirar</small>`; M.raiz.appendChild(e); }
-    const p = m.p.px(); e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; };
+    const p = m.p.px(); e.style.left = Math.min(M.L.W - 66, Math.max(66, p.x)) + 'px'; e.style.top = p.y + 'px'; };
   const faces = async (e, ids, w) => { for (const id of ids) {
       const b = e.querySelector(`[data-id="${CSS.escape(id)}"]`) || e.querySelector(`[data-ver="${CSS.escape(id)}"]`); if (!b || b.querySelector('canvas')) continue;
       const c = await T.tenta('mesa.face', () => (T.TelasArte && T.TelasArte.face ? T.TelasArte : T.Tabuleta).face(id, w || 220, {})); if (c) { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height;
@@ -375,7 +375,7 @@
     o = o || {}; const e = M.el.mestre; if (!e) return ok(); if (e.classList.contains('viva')) Me.calaConselho(); const vez = M.vez;
     const um = n => n === 'sel' ? (M.sel ? daCarta(M.sel) : null) : Me.onde(n), lugar = n => { if (!Array.isArray(n)) return um(n); const l = n.map(um).filter(Boolean); if (!l.length) return null;
       const x = Math.min(...l.map(q => q.x)), y = Math.min(...l.map(q => q.y));
-      return { x, y, w: Math.max(...l.map(q => q.x + q.w)) - x, h: Math.max(...l.map(q => q.y + q.h)) - y }; }, a = o.alvo ? lugar(o.alvo) : null; const cima = a ? a.y + a.h / 2 > M.L.y0 + M.L.H * .44 : true;
+      return { x, y, w: Math.max(...l.map(q => q.x + q.w)) - x, h: Math.max(...l.map(q => q.y + q.h)) - y }; }, a = o.alvo ? lugar(o.alvo) : null; const cima = a ? a.y + a.h / 2 > M.L.y0 + M.L.H * .44 : !o.baixo;
     e.innerHTML = (a ? `<div class="mz-aro ${o.furo ? 'furo' : ''}"></div>` : o.furo && !o.toque ? '<div class="mz-meialuz"></div>' : '') + (o.gesto ? '<div class="mz-dedo"></div>' : '') +
       `<div class="mz-conselho ${cima ? 'cima' : 'baixo'}"><span class="medalhao">${M.rosto('romano', 'velho')}</span><div ` +
         `class="painel"><p>${esc(texto)}</p>${o.botao === null ? '' : `<button class="botao menor ouro">${esc(o.botao || 'Certo')}</button>`}</div></div>`;
@@ -395,9 +395,11 @@
 
   // ------------------------------ onde está cada coisa (as provas e quem ensina) ------------------------------
   const daCarta = m => { const c = m.p.cur || { x: 0, y: 0, w: 0 }; return { x: c.x - c.w / 2 + M.L.x0, y: c.y - c.w * .7 + M.L.y0, w: c.w, h: c.w * 1.4 }; };
+  // numa mão cheia, só o que a vizinha da direita deixa ver: a luz de quem ensina não pega duas
+  const aVista = m => { const c = daCarta(m), i = M.mao.indexOf(m), v = m !== M.sel && i >= 0 && M.mao[i + 1]; if (v && v !== M.sel) c.w = Math.max(44, Math.min(c.w, daCarta(v).x - c.x + 4)); return c; };
   Me.onde = nome => {
     if (!M.vivo) return null; if (/^mao(\d+)$/.test(nome)) { const m = M.mao[+RegExp.$1]; return m ? daCarta(m) : null; } if (T.CARTAS[nome]) {
-      const m = M.naMao(nome); return m ? daCarta(m) : null; } if (nome === 'mao') {
+      const m = M.naMao(nome); return m ? aVista(m) : null; } if (nome === 'mao') {
         const L = M.L.mao; return { x: L.x - L.larg / 2 + M.L.x0, y: L.y - L.w * .8 + M.L.y0, w: L.larg, h: L.w * 1.5 }; } if (nome === 'braseiro') {
           const b = M.L.braseiro; return { x: b.x - b.w / 2 + M.L.x0, y: b.y - b.w * .6 + M.L.y0, w: b.w, h: b.w * 1.1 }; } if (nome === 'oferenda') {
             const a = M.L.altar; return { x: a.x - 60 * M.L.u + M.L.x0, y: a.y - 80 * M.L.u + M.L.y0, w: 120 * M.L.u, h: 120 * M.L.u }; }

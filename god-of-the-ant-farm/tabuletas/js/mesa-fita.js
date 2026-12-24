@@ -137,7 +137,7 @@
       q.vai(lugarDela(M.dela.length - 1, M.dela.length), { seg: .45 }); M.som('compra', { vol: .4, de: -.2 });
       if (p.por !== 'rodada') { if (!doPoder()) M.frase(`${esc(M.nomeOutro)} compra uma${porque(p.por)}`); await M.dorme(doPoder() ? .4 : .8); } else await M.dorme(.12); return; }
     if (p.por !== 'rodada') { M.efeito('compra', { de: M.pontoTela(M.L.monte[0].x, M.L.monte[0].y, 3), para: M.pontoTela(M.L.mao.x, M.L.mao.y, 3), povo: M.voce.povo });
-      if (!doPoder()) M.frase(`Você compra uma${porque(p.por)}`, 'bom'); } M.compraUma(p.id, 0); T.tenta('mesa.prepara', () => T.Tabuleta.prepara([p.id])); await M.dorme(p.por === 'rodada' ? .4 : doPoder() ? .5 : .95);
+      if (!doPoder()) M.frase(`Você compra uma${porque(p.por)}`, 'bom'); } M.compraUma(p.id, 0); T.tenta('mesa.prepara', () => T.Tabuleta.prepara([p.id], [])); await M.dorme(p.por === 'rodada' ? .4 : doPoder() ? .5 : .95);
   };
   // o que um poder acabou de dizer não se diz outra vez: uma chama, uma compra, vão juntas com a frase dele
   const doPoder = () => { const a = M.rolo && M.rolo[M.passoN - 1], b = M.rolo && M.rolo[M.passoN - 2]; return !!(a && (a.e === 'poder' || (['chama', 'compra'].includes(a.e) && b && b.e === 'poder'))); };
@@ -164,7 +164,7 @@
   P.mostra = async p => {
     if (p.por === 'roda') return M.rodaMonte(p); const q = M.duelo[p.lado]; if (!p.id) { M.frase(`${esc(M.nomeOutro)} olha a sua tabuleta por baixo da mesa`, 'mau');
       M.efeito('visao', { para: q && q.pose.p, povo: M.povoOutro }); M.reage('espia', .8); await M.dorme(1.5); return; }
-    if (p.lado === 1 && q) { await T.tenta('mesa.prepara', () => T.Tabuleta.prepara([p.id])); q.t.olha(p.id); q.id = p.id;
+    if (p.lado === 1 && q) { await T.tenta('mesa.prepara', () => T.Tabuleta.prepara([p.id], [])); q.t.olha(p.id); q.id = p.id;
       const e = M.efeito('visao', { para: q.pose.p.clone(), povo: M.voce.povo, tabuletas: [q.t] }); await ate(e.contato, .9); const a = M.noAltar(1), m = a.mundo;
       m.q.setFromEuler(new THREE.Euler(-Math.PI / 2 + .35, 0, 0)); m.p.y += .28; q.vai(a, { seg: .5, arco: .5 }); q.mostrada = 1; M.som('vira');
       M.frase(`Ela escolheu <b>${esc(nome(p.id))}</b>. O que você faz com isso?`.replace('Ela', esc(M.nomeOutro)), 'bom'); await M.dorme(1.5); M.revelada = p.id; M.dizPainel(); }
@@ -195,7 +195,7 @@
   // a Roda: a de cima do monte sobe, se mostra entre as duas e volta para o monte
   M.rodaMonte = async p => {
     const l = p.lado, d = M.L.duelo[l], c = meio(), dizer = `Em cima ${l ? 'do monte de ' + esc(M.nomeOutro) : 'do seu monte'}: <b>${esc(nome(p.id))}</b>, força ${M.forcaReal(l, p.id)}`;
-    await T.tenta('mesa.prepara', () => T.Tabuleta.prepara([p.id])); const q = M.nova(p.id, { ouro: !l && !!(M.voce.ouro || {})[p.id] }); q.vai(doMonte(l), { ja: 1 });
+    await T.tenta('mesa.prepara', () => T.Tabuleta.prepara([p.id], [])); const q = M.nova(p.id, { ouro: !l && !!(M.voce.ouro || {})[p.id], verso: l ? M.povoOutro : M.voce.povo }); q.vai(doMonte(l), { ja: 1 });
     M.som('desliza', { de: l ? -.3 : .3 }); q.vai({ tela: { x: c.x, y: c.y + 8 * M.L.u, w: d.w * .72, ry: 0, rz: 0, prof: M.PROF + .1 } }, { seg: .6, arco: .1 }); await M.dorme(.42);
     M.som('vira'); M.frase(dizer, l ? 'mau' : 'bom'); await M.dorme(1.5); q.vai(doMonte(l), { seg: .4 }).then(() => q.tira(0)); await M.dorme(.3);
   };
@@ -420,7 +420,7 @@
     if (M.girou) await M.grande('Outra vez!', '', 'destino alto', .8); else await M.grande('A tabuleta do destino', (altar ? 'Ninguém levou a última.' : 'Glória igual.') + ' Sai a de cima de cada monte: a mais forte leva ' +
       (altar ? 'o que ficou no altar.' : 'a partida.'), 'destino alto', 2.6); M.girou = 1;
     await T.tenta('mesa.prepara', () => T.Tabuleta.prepara(p.ids)); M.f = p.f.slice(); M.lutam = p.ids.slice();
-    for (const l of [1, 0]) { const q = M.nova(p.ids[l], {}); q.vai(doMonte(l), { ja: 1 }); M.duelo[l] = q; q.vai(noDuelo(l, { ry: Math.PI }), { seg: .8, arco: .2 });
+    for (const l of [1, 0]) { const q = M.nova(p.ids[l], { verso: l ? M.povoOutro : M.voce.povo }); q.vai(doMonte(l), { ja: 1 }); M.duelo[l] = q; q.vai(noDuelo(l, { ry: Math.PI }), { seg: .8, arco: .2 });
       M.som('desliza'); await M.dorme(.5); } M.som('rufar', { ate: 1.3 }); M.anda(1.3, k => M.duelo.forEach(q => q.t.brilho(k)), M.curva.reta); await M.dorme(1.35);
     for (const l of [0, 1]) { const q = M.duelo[l]; M.anda(.35, k => { q.cur.ry = q.alvo.tela.ry = Math.PI * (1 - k); q.t.brilho(1 - k); }); } M.som('vira');
     await M.dorme(.3); M.som('vira-bate'); T.Cena.treme(.6, .4); T.Cena.clarao('#e3c8ff', .12, .4); for (const l of [0, 1]) M.placa(l, p.f[l], nome(p.ids[l]));
