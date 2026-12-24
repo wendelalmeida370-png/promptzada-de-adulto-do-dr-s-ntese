@@ -21,7 +21,7 @@
     const n0 = v().set(0, 0, 1).applyQuaternion(Q0), alvo = v().set(K.alvo[0], K.alvo[1], 0).multiplyScalar(esc).applyQuaternion(Q0).add(P0), dir = o.de ? v().set(P0.x - o.de.x, 0, P0.z - o.de.z) : v().copy(n0).multiplyScalar(-.4); if (dir.lengthSq() > 1e-6) dir.normalize(); dir.y = 0;
     const L = K.lista.map((c, i) => {
       const p = v().set(c.x, c.y, 0).multiplyScalar(esc).applyQuaternion(Q0).add(P0), fora = v().subVectors(p, alvo), d = fora.length() / esc, forte = f * (1.9 * Math.exp(-d * 1.7) + .55), leve = 1 + .5 * (.03 / Math.max(.01, c.area)); fora.normalize();
-      const vel = fora.multiplyScalar(forte * rr(.6, 1.25) * Math.min(1.7, leve)).addScaledVector(dir, f * rr(.5, 1.5) * (1 - Math.min(.7, d))).addScaledVector(n0, f * rr(-.1, .5)); vel.y = Math.abs(vel.y) * .4 + f * rr(1.0, 2.7) * Math.min(1.5, leve) * (.4 + Math.exp(-d * 1.4));
+      const vel = fora.multiplyScalar(forte * rr(.5, 1.05) * Math.min(1.7, leve)).addScaledVector(dir, f * rr(.4, 1.2) * (1 - Math.min(.7, d))).addScaledVector(n0, f * rr(-.1, .5)); vel.y = Math.abs(vel.y) * .4 + f * rr(1.0, 2.7) * Math.min(1.5, leve) * (.4 + Math.exp(-d * 1.4));
       return { c, i, p, q: Q0.clone(), v: vel, w: v().set(rr(-1, 1), rr(-.6, .6), rr(-1, 1)).multiplyScalar(f / esc * (4.5 + 8 * Math.exp(-d)) * Math.min(1.8, leve)), quieto: 0, raio: c.raio * esc, morre: rr(0, .5), dt0: rr(0, .02) * d * 8 };
     });
     const N = 150, pp = po(N), pa = pp.geometry.attributes, gr = []; pp.material.uniforms.cor.value.copy(u0.uLadoC.value).multiplyScalar(.8); for (let i = 0; i < N; i++) { gr.push({ v: v(), t: 9, d: 1 }); pa.vida.array[i] = 0; } let prox = 0;
