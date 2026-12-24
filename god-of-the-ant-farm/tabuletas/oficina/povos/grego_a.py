@@ -1,11 +1,12 @@
 # grego_a: the potter's kit of the Greek tablets — bodies in any pose, heads with character, hands that hold, pleated cloth, borders —
-# and the first ten pictures: zeus poseidon hades hermes atena apolo ares perseu aquiles odisseu.
+# and nine pictures: zeus hades hermes atena apolo ares perseu aquiles odisseu.
 #   A figure is drawn looking to the RIGHT, in heads (1 = chin to crown), by a Mao: M = Mao(T.em(x, y, k), NEGRA). NEGRA: black glaze on clay, the lines
 #   incised down to the clay. RUBRA: figures of clay on the black glaze, the lines painted. The same drawing serves both: only the colours turn round.
 #   M.f(shape, colour, z) a part, its edge drawn in the manner's line · M.r(points, w) a line · perna, braco, mao, rosto, pano, elmo … draw the rest.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from carta import *
+import carta
 
 BARRO, BARRO2, VERNIZ, BRANCO, VINHO, VINHO2 = '#dd7f3c', '#a94f22', '#15110f', '#f1e4c8', '#7e2230', '#a63a3a'
 NEGRA = dict(pele='#17120f', risco='#e8904c', cabelo='#17120f', cab_risco='#e8904c', pano='#1d1512', pano2=VINHO, musc='#c9743a', branco=BRANCO, vinho=VINHO)
@@ -718,6 +719,17 @@ def nuvem(M, voltas, cor=None, z=.004, corpo=None, rc=None, ouro=False):
 FAZ = {}
 
 
+def _grava(q, base, q_cor=84, q_rel=86, teto=228 * 1024):
+    """The files of a picture, a breath coarser when its scales and rays would weigh more than a tablet may."""
+    while True:
+        b = _grava0(q, base, q_cor, q_rel)
+        if b <= teto or q_cor < 60: return b
+        q_cor -= 4; q_rel -= 5
+
+
+_grava0 = carta.grava; carta.grava = _grava
+
+
 # ------------------------------ ZEUS: the whole weight of the king of Olympus behind the bolt ------------------------------
 def zeus():
     T = fundo(5, negro=True, foco=(.30, .66), raio=.62); M = Mao(T.em(0, 0, .125), RUBRA); brilho(T, .31, .775, .40, '#a8581a', 30, .05)
@@ -804,6 +816,7 @@ def asfodelo(M, h=1., n=7, cor='#e6e0da'):
 def hades():
     T = fundo(11, '#3a1838', '#100a12', (.45, .52), .56, True); vi, vi2, o = '#5e2550', '#3f1838', '#e9b757'
     M = Mao(T.em(0, 0, .148), dict(RUBRA, pele='#cf7d45', pano=vi, pano2=vi2)); eb, li = '#211917', '#b98a4a'
+    brilho(T, .660, .60, .20, '#8a5a96', 30, .028)
     for i in range(5): M.r([(.4 + i * 1.15, -.1), (.35 + i * 1.15, 3), (.4 + i * 1.15, 6.2)], [1, 1.4, 1], '#57305a', 0, alfa=.35)
     # the throne: ebony let in with ivory
     M.f(cv([(.62, 4.35), (.44, 4.62), (.55, 4.86), (.84, 4.80), (.98, 4.45)], 7), eb, .003, .008, .02, lc=li)
@@ -874,8 +887,8 @@ def hermes():
     vaca(M.em(6.35, .84, 2.72, .02, True, z=.004), BRANCO, '#b05a2c', .006, li, cabeca_=(.62, 1.02, -.66), olha=.02)
     # the god, on the air: the cloak, the leg that pushes, the one that runs
     pano(M, [(2.15, 4.75), (1.45, 4.62), (.85, 4.95), (.15, 4.75)], [(1.85, 3.95), (1.35, 3.62), (.85, 3.80), (.20, 3.48)], 6, [acaf, acaf2], .010, .22, vi, vi)
-    F = perna(M, (1.62, 2.85), (1.14, 1.90), (.30, 1.62), -1.10, .010, calca=vi); asinha(F.em(-.10, .06, .95, -.35, z=.016), 1.15, BRANCO, li, metal=True)
-    W = N2([3.92, 4.56]); braco(M, (2.55, 4.45), (3.18, 4.22), W, .016); mao(M, W, -.05, 'aberta', .020)
+    F = perna(M, (1.62, 2.85), (1.22, 1.92), (.46, 1.72), -1.10, .010, calca=vi); asinha(F.em(-.10, .06, .95, -.35, z=.016), 1.15, BRANCO, li, metal=True)
+    W = N2([3.90, 4.72]); braco(M, (2.55, 4.45), (3.18, 4.28), W, .016); mao(M, W, -.22, 'aberta', .020)
     haste(M, (2.0, 2.72), (.62, 3.42), .085, None, .018, True, .8); K = M.em(.66, 3.40, 1., 2.673 - pi / 2, z=.020)
     for s in (-1, 1):
         K.f(mo.fita(ab([(0, -.38), (s * .20, -.18), (0, .02), (-s * .22, .22), (-.02 * s, .42), (s * .16, .50)], 8), [.03, .08, .085, .085, .08, .05]), None, .002 + s * .001,
@@ -894,7 +907,7 @@ def hermes():
     H.f(cv([(.66, .74), (.40, .885), (.05, .93), (-.30, .86), (-.66, .70), (-.62, .63), (-.28, .74), (.05, .80), (.36, .785), (.62, .675)], 6), vi, .014, .008, .02)
     H.f(cv([(.33, .87), (.27, 1.10), (.05, 1.22), (-.20, 1.14), (-.34, .82), (-.05, .90)], 6), vi, .012, .012, .04)
     H.r([(.30, .94), (.02, .99), (-.30, .90)], [2, 2.4, 2], '#e9b757', .2); asinha(H.em(-.06, .96, .95, -.20, z=.018), 1.15, BRANCO, li, metal=True)
-    W = N2([3.86, 3.80]); E, W = dobra((2.70, 4.28), W, .84, .82, -1); braco(M, (2.70, 4.28), E, W, .034); mao(M, W, .10, 'aberta', .038)
+    W = N2([3.72, 3.50]); E, W = dobra((2.70, 4.28), W, .84, .82, -1); braco(M, (2.70, 4.28), E, W, .034); mao(M, W, .02, 'aberta', .038)
     return fecha(T)
 
 

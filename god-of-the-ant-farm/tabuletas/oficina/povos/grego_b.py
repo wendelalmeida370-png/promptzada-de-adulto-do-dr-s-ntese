@@ -1,5 +1,5 @@
-# grego_b: ten tablets of the Greeks, in the manner of the vase — the beasts, the heroes and the omens (medusa minotauro cerbero ciclope hidra pegaso heracles
-# hoplita delfos pandora). First the potter's means (the glaze, the incised line, limbs, hands, heads, cloth, snakes), then the ten scenes.
+# grego_b: the potter's second kit, in metres of the sheet (the glaze, the incised line, limbs, heads, cloth, snakes, horses, beasts),
+# and five pictures of the Greeks: medusa pegaso hoplita delfos pandora.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from carta import *
 from gente import cabeca
@@ -50,7 +50,9 @@ def incs(L, linhas, w=.0028, cor=RISCO, cava=.8):
 
 
 def normais_(P): d = np.gradient(np.asarray(P, float), axis=0); d /= np.maximum(np.hypot(*d.T)[:, None], 1e-9); return np.stack([-d[:, 1], d[:, 0]], 1)
-def ao_lado(P, d): P = np.asarray(P, float); d = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(d)), d) if np.ndim(d) else d; return P + normais_(P) * np.reshape(d, (-1, 1) if np.ndim(d) else ())
+def ao_lado(P, d):
+    P = np.asarray(P, float); d = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(d)), d) if np.ndim(d) else d
+    return P + normais_(P) * np.reshape(d, (-1, 1) if np.ndim(d) else ())
 
 
 def carne(a, b, esq, dir_, n=22):
@@ -64,22 +66,27 @@ def carne(a, b, esq, dir_, n=22):
 def perna(L, quadril, joelho, tornozelo, pe, k=1., s=1, z=.010, tom=(NEGRO, NEGRO2), w=.0024, risco=RISCO, musculo=True, coxa=1., **q):
     """A leg, thick in the thigh and tight at the knee. s=+1: its front lies to the left of the line from hip to foot (it looks left); −1: to the right. pe: the angle of the foot."""
     H, J, A = V(*quadril), V(*joelho), V(*tornozelo); e = lambda l: [v * k for v in l]
-    fr, tr = e([.070 * coxa, .078 * coxa, .072 * coxa, .056, .041, .037]), e([.078 * coxa, .074 * coxa, .062 * coxa, .048, .037, .034]); cf, ct = e([.036, .037, .032, .025, .020, .019]), e([.034, .052, .058, .040, .022, .021])
+    fr, tr = e([.070 * coxa, .078 * coxa, .072 * coxa, .056, .041, .037]), e([.078 * coxa, .074 * coxa, .062 * coxa, .048, .037, .034])
+    cf, ct = e([.036, .037, .032, .025, .020, .019]), e([.034, .052, .058, .040, .022, .021])
     a = carne(H, J, *((fr, tr) if s > 0 else (tr, fr))); b = carne(J, A, *((cf, ct) if s > 0 else (ct, cf))); g = pe
-    f = [(-.034, .016), (-.040, -.010), (-.030, -.030), (.020, -.026), (.060, -.032), (.105, -.030), (.122, -.020), (.112, -.006), (.075, .006), (.040, .020), (.022, .040), (-.018, .040)]; f = [(x, y if s < 0 else -y) for x, y in f]
+    f = [(-.034, .016), (-.040, -.010), (-.030, -.030), (.020, -.026), (.060, -.032), (.105, -.030), (.122, -.020), (.112, -.006), (.075, .006), (.040, .020), (.022, .040),
+        (-.018, .040)]
+    f = [(x, y if s < 0 else -y) for x, y in f]
     P = limpa(une(a, b, bola(J[0], J[1], .037 * k), mo.poe(cv(f, 6), A[0], A[1], g, k))); verniz(L, P, z, .011, .036 * k + .004, tom, w, risco, **q)
     if musculo:
         ex = lambda A_, B_, t, o: tuple(A_ + (B_ - A_) * t + V(-(B_ - A_)[1], (B_ - A_)[0]) / np.hypot(*(B_ - A_)) * o * k * s)
         incs(L, [[ex(H, J, .30, .030), ex(H, J, .55, .034), ex(H, J, .80, .018)], [ex(H, J, .35, -.018), ex(H, J, .60, -.010), ex(H, J, .86, -.016)], [ex(H, J, .92, .026), ex(H, J, .97, .004), ex(J, A, .05, .020)],
                  [ex(J, A, .10, -.004), ex(J, A, .32, -.012), ex(J, A, .62, .002)], [ex(J, A, .92, -.010), ex(J, A, .965, -.002), ex(J, A, .93, .008)]], .0024 * min(1.2, max(.7, k)), risco)
-        sg = 1 if s < 0 else -1; T_ = lambda x, y: tuple(mo.poe([(x, y * sg)], A[0], A[1], g, k)[0]); incs(L, [[T_(.090, -.020), T_(.106, -.015), T_(.113, -.018)], [T_(.082, -.008), T_(.096, -.004)]], .0018 * k, risco)
+        sg = 1 if s < 0 else -1; T_ = lambda x, y: tuple(mo.poe([(x, y * sg)], A[0], A[1], g, k)[0])
+        incs(L, [[T_(.090, -.020), T_(.106, -.015), T_(.113, -.018)], [T_(.082, -.008), T_(.096, -.004)]], .0018 * k, risco)
     return P
 
 
 def braco(L, ombro, cotovelo, punho_, k=1., s=1, z=.016, tom=(NEGRO, NEGRO2), w=.0024, risco=RISCO, musculo=True, une_=(), **q):
     """An arm from the shoulder to the wrist, swelling at the shoulder and under the elbow. s: the side on which the upper arm bulges."""
     O, C, P_ = V(*ombro), V(*cotovelo), V(*punho_); e = lambda l: [v * k for v in l]
-    a = carne(O, C, *((e([.044, .046, .042, .038, .030, .027]), e([.044, .036, .030, .030, .028, .026])) if s > 0 else (e([.044, .036, .030, .030, .028, .026]), e([.044, .046, .042, .038, .030, .027]))))
+    a = carne(O, C, *((e([.044, .046, .042, .038, .030, .027]), e([.044, .036, .030, .030, .028, .026])) if s > 0 else (e([.044, .036, .030, .030, .028, .026]),
+        e([.044, .046, .042, .038, .030, .027]))))
     b = carne(C, P_, e([.027, .036, .033, .025, .018, .016]), e([.026, .034, .031, .024, .018, .016]))
     P = limpa(une(a, b, bola(O[0], O[1], .046 * k), bola(C[0], C[1], .027 * k), *une_)); verniz(L, P, z, .010, .028 * k + .003, tom, w, risco, **q)
     if musculo:
@@ -104,7 +111,8 @@ def mao(L, x, y, g, k=1., tipo='punho', s=1, z=.022, tom=(NEGRO, NEGRO2), w=.002
         u = np.linspace(0, 1, 9); an = a + dobra * u
         P = np.stack([.040 + np.concatenate([[0], np.cumsum(np.cos(an[1:]))]) * c / 8, o + np.concatenate([[0], np.cumsum(np.sin(an[1:]))]) * c / 8], 1)
         ded.append(mo.fita(f(P), [.0155, .0150, .0135, .0105]))
-    pol = mo.fita(f(ab([(.008, .012), (.024, .030), (.046, .040 if tipo != 'pega' else .030)], 5)), [.018, .016, .012]); palma = cv(f([(-.010, -.016), (-.008, .016), (.018, .025), (.044, .022), (.050, .0), (.042, -.024), (.016, -.024)]), 6)
+    pol = mo.fita(f(ab([(.008, .012), (.024, .030), (.046, .040 if tipo != 'pega' else .030)], 5)), [.018, .016, .012])
+    palma = cv(f([(-.010, -.016), (-.008, .016), (.018, .025), (.044, .022), (.050, .0), (.042, -.024), (.016, -.024)]), 6)
     verniz(M, pol, z - .002, .006, .008, tom, W, risco)
     for q in ded: verniz(M, q, z, .006, .008, tom, W, risco)
     verniz(M, palma, z + .001, .007, .016, tom, 0, risco); inc(M, f([(.004, .010), (.020, .004), (.034, .012)]), .0020, risco)
@@ -113,8 +121,10 @@ def mao(L, x, y, g, k=1., tipo='punho', s=1, z=.022, tom=(NEGRO, NEGRO2), w=.002
 def rosto(L, x, y, k=1., g=0., vira=False, z=.020, tom='negro', cabelo='curto', cor_cabelo=None, cor_barba=None, cor_fita=VINHO, w=.0024, **o):
     """A head in profile on its neck, by the workshop's own drawing, turned to glaze (negro), to a woman's white (branco) or to bare clay (barro)."""
     M = L.em(x, y, k, g, vira); W = w / k
-    pele, linha_, olho, iris = {'negro': ((NEGRO, NEGRO2), RISCO, RISCO, NEGRO2), 'branco': ((BRANCO, '#dcc49a'), '#5a1f18', '#fffaf0', '#1a1110'), 'barro': (('#f0a463', '#cc6d33'), '#1c1210', '#f8e6c4', '#1a1110')}[tom]
-    cab = cor_cabelo or (NEGRO, NEGRO2); bar = cor_barba or cab; claro = lambda c: RISCO if tom != 'barro' else '#1c1210'; dentro = []; borda = RISCO if tom != 'barro' else '#1c1210'
+    pele, linha_, olho, iris = {'negro': ((NEGRO, NEGRO2), RISCO, RISCO, NEGRO2), 'branco': ((BRANCO, '#dcc49a'), '#5a1f18', '#fffaf0', '#1a1110'),
+        'barro': (('#f0a463', '#cc6d33'), '#1c1210', '#f8e6c4', '#1a1110')}[tom]
+    cab = cor_cabelo or (NEGRO, NEGRO2); bar = cor_barba or cab; claro = lambda c: RISCO if tom != 'barro' else '#1c1210'; dentro = []
+    borda = RISCO if tom != 'barro' else '#1c1210'
     for nome, P, larg in cabeca(cabelo=cabelo, **o):
         if nome in ('base', 'sombra', 'corado', 'claro'): continue
         if nome == 'pele': verniz(M, P, z, .012, .05, pele, W, linha_ if tom != 'negro' else RISCO)
@@ -157,7 +167,8 @@ def semeia(L, dentro_, passo, cor, r=.0035, jeito='cruz', g=0., w=.0022):
 
 def barra(L, pts, larg, cor, risco=RISCO, jeito='dente', passo=.016, z=.018, w=.0020):
     """A woven border along a line, with its teeth, its key or its beads."""
-    P = np.asarray(pts, float); f = mo.fita(P, larg, (0, 0)); L.forma(f, cor, z, .003, .006, linha=(w, risco)); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); N = normais_(P); m = max(2, int(s[-1] / passo))
+    P = np.asarray(pts, float); f = mo.fita(P, larg, (0, 0)); L.forma(f, cor, z, .003, .006, linha=(w, risco))
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); N = normais_(P); m = max(2, int(s[-1] / passo))
     at = lambda u, o: V(*(np.interp(u * s[-1], s, P[:, j]) + o * np.interp(u * s[-1], s, N[:, j]) for j in (0, 1)))
     for i in range(m):
         a, b, c = i / m, (i + .5) / m, (i + 1) / m; h = larg * .30
@@ -185,35 +196,29 @@ def pronto(T, macio=.0065, **k):
     return ga.fecha(T, vario=.08, corte=.0013, mao=.0004, **k)
 
 
-def _grava(q, base, q_cor=84, q_rel=86, teto=228 * 1024):
-    """The files of a picture, a breath coarser when its scales and rays would weigh more than a tablet may."""
-    while True:
-        b = _grava0(q, base, q_cor, q_rel)
-        if b <= teto or q_cor < 60: return b
-        q_cor -= 4; q_rel -= 5
-
-
-_grava0 = carta.grava; carta.grava = _grava
-
-
 # ------------------------------ snakes ------------------------------
 def cabeca_cobra(L, x, y, g, k, vira=False, abre=.55, tom=(NEGRO, NEGRO2), ventre=BRANCO, olho='#ffd86a', z=.020, lingua=True, crista=None, w=.030, risco=RISCO):
     """A snake's head in profile from the nape, one unit long: the jaw let down, the fangs, the forked tongue."""
     M = L.em(x, y, k, g, vira); a = -abre; H = V(.26, -.05); jaw = lambda pts: [tuple(q) for q in mo.poe(pts, H[0], H[1], a)]
     M.forma(cv([(.20, .02), (.60, .10), (.90, .02), *jaw([(.60, -.02), (.30, -.05)])], 6), VINHO2, z - .003, .002, .02)
     if lingua:
-        t = ab([(.36, -.06), tuple(V(.70, -.10 - .45 * abre)), tuple(V(1.05, -.02 - .7 * abre)), (1.30, .02 - .8 * abre)], 6); M.forma(mo.fita(t, [.07, .055, .045]), '#e04a34', z + .002, .010, .02)
+        t = ab([(.36, -.06), tuple(V(.70, -.10 - .45 * abre)), tuple(V(1.05, -.02 - .7 * abre)), (1.30, .02 - .8 * abre)], 6)
+        M.forma(mo.fita(t, [.07, .055, .045]), '#e04a34', z + .002, .010, .02)
         for s in (1, -1): M.linha([tuple(t[-1]), tuple(t[-1] + V(.10, .05 * s)), tuple(t[-1] + V(.20, .12 * s))], [.045, .03, .008], '#e04a34')
     verniz(M, cv(jaw([(-.30, .02), (-.02, .06), (.30, .05), (.62, .055), (.70, .01), (.60, -.05), (.30, -.11), (-.05, -.15), (-.34, -.12)]), 6), z, .05, .07, tom, w, risco)
     if ventre: M.linha(jaw([(-.10, -.10), (.25, -.065), (.56, -.015)]), [.03, .05, .02], ventre)
     for u in (.60, .42): M.forma(jaw([(u - .03, .045), (u + .01, .17 if u > .5 else .13), (u + .045, .045)]), BRANCO, z + .004, .006, .01)
     if crista:
-        for i, c in enumerate(np.linspace(0, 1, 5)): p = V(.36 - .52 * c, .28 - .05 * c); pena(M, p, 1.75 + .95 * c, .30 - .05 * i % .1, .13, crista[i % len(crista)], z - .002 + .001 * i, .35, (w * .8, risco))
-    S = cv([(-.16, -.16), (-.18, .10), (-.02, .24), (.20, .30), (.40, .30), (.52, .22), (.74, .17), (.93, .11), (1.0, .03), (.95, -.04), (.70, -.02), (.48, -.05), (.26, -.09), (.05, -.18)], 6)
+        for i, c in enumerate(np.linspace(0, 1, 5)):
+            p = V(.36 - .52 * c, .28 - .05 * c); pena(M, p, 1.75 + .95 * c, .30 - .05 * i % .1, .13, crista[i % len(crista)], z - .002 + .001 * i, .35, (w * .8, risco))
+    S = cv([(-.16, -.16), (-.18, .10), (-.02, .24), (.20, .30), (.40, .30), (.52, .22), (.74, .17), (.93, .11), (1.0, .03), (.95, -.04), (.70, -.02), (.48, -.05), (.26, -.09),
+        (.05, -.18)], 6)
     verniz(M, S, z + .003, .055, .10, tom, w, risco)
     for u, h in ((.90, .20), (.74, .11)): M.forma([(u - .035, -.02), (u - .02, -.02 - h * .6), (u + .01, -.02 - h), (u + .035, -.015)], BRANCO, z + .006, .006, .01)
-    inc(M, [(.94, .005), (.70, .03), (.46, .0), (.26, -.03), (.14, -.10)], w * 1.1, risco); inc(M, [(.28, .20), (.42, .235), (.56, .17), (.66, .13)], w * 1.3, risco); M.mancha(bola(.90, .055, .022, n=10), risco)
-    M.forma(cv([(.33, .125), (.42, .185), (.53, .14), (.44, .085)], 6), olho, z + .012, .012, .03, linha=(w * .7, NEGRO2)); M.mancha(cv([(.435, .175), (.455, .135), (.44, .095), (.42, .135)], 4), NEGRO2)
+    inc(M, [(.94, .005), (.70, .03), (.46, .0), (.26, -.03), (.14, -.10)], w * 1.1, risco); inc(M, [(.28, .20), (.42, .235), (.56, .17), (.66, .13)], w * 1.3, risco)
+    M.mancha(bola(.90, .055, .022, n=10), risco)
+    M.forma(cv([(.33, .125), (.42, .185), (.53, .14), (.44, .085)], 6), olho, z + .012, .012, .03, linha=(w * .7, NEGRO2))
+    M.mancha(cv([(.435, .175), (.455, .135), (.44, .095), (.42, .135)], 4), NEGRO2)
     for i in range(3): inc(M, [(.02 - .10 * i, .20 - .02 * i), (.08 - .10 * i, .06), (.0 - .09 * i, -.10)], w * .8, risco)
     return M
 
@@ -223,7 +228,8 @@ def cobra(L, pts, larg, k=None, vira=None, abre=.55, tom=(NEGRO, NEGRO2), ventre
     P = ab(pts, n); f = limpa(mo.fita(P, larg, (1, 1)))
     L.forma(f, (tom[0], tom[1], tuple(P[len(P) // 2] + V(-.05, .06)), .30), z, .014, max(larg) * .55, linha=(w, risco))
     lg = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(larg)), larg); m = np.mean(larg); passo = passo or m * .26
-    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); Nn = normais_(P); at = lambda u, o: V(*(np.interp(u, s, P[:, j]) + o * np.interp(u, s, Nn[:, j]) for j in (0, 1))); L_ = lambda u: np.interp(u, s, lg)
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); Nn = normais_(P)
+    at = lambda u, o: V(*(np.interp(u, s, P[:, j]) + o * np.interp(u, s, Nn[:, j]) for j in (0, 1))); L_ = lambda u: np.interp(u, s, lg)
     with L.dentro(f):
         escama_linha(L, P[::3], max(larg), passo, risco, w * .62)
         if ventre:
@@ -242,16 +248,26 @@ def cobra(L, pts, larg, k=None, vira=None, abre=.55, tom=(NEGRO, NEGRO2), ventre
 PEDRA = ('#c9c0b0', '#837a6d')
 
 
-def _petrificado(T, x, y, k, vira, seed):
-    """A warrior caught in the look: already stone up to the breast, the head and the raised arm still his own."""
+def _petrificado(T, x, y, k, vira, seed, nu=False):
+    """A warrior caught in the look: already stone up to the breast, the head and the raised arm still his own.
+    nu: the other one, who threw his shield away and put his arm before his eyes, too late."""
     L = T.em(x, y, k, 0, vira); q = dict(tom=PEDRA, risco='#4a4238'); z = .004
-    L.linha([(.30, -.05), (.30, .98)], .016, '#5d5348'); L.forma(cv([(.30, 1.10), (.275, 1.0), (.30, .965), (.325, 1.0)], 5), PEDRA[0], z + .004, .004, .01, linha=(.004, '#4a4238'))
+    L.linha([(.30, -.05), (.30, .98)], .016, '#5d5348')
+    L.forma(cv([(.30, 1.10), (.275, 1.0), (.30, .965), (.325, 1.0)], 5), PEDRA[0], z + .004, .004, .01, linha=(.004, '#4a4238'))
     perna(L, (-.02, .46), (-.10, .24), (-.16, .02), 0, 1.05, -1, z, **q); perna(L, (.05, .46), (.12, .25), (.09, .02), 0, 1.05, -1, z + .004, **q)
-    pano(L, cv([(-.09, .60), (.10, .60), (.15, .42), (.14, .36), (.02, .38), (-.12, .35), (-.13, .42)], 6), PEDRA, [[(-.06 + .05 * i, .58), (-.08 + .065 * i, .37)] for i in range(4)], z + .008, .022, risco='#4a4238')
+    pano(L, cv([(-.09, .60), (.10, .60), (.15, .42), (.14, .36), (.02, .38), (-.12, .35), (-.13, .42)], 6), PEDRA,
+        [[(-.06 + .05 * i, .58), (-.08 + .065 * i, .37)] for i in range(4)], z + .008, .022, risco='#4a4238')
     verniz(L, cv([(-.10, .86), (.08, .87), (.12, .76), (.09, .60), (-.09, .59), (-.12, .74)], 6), z + .010, .012, .05, PEDRA, risco='#4a4238')
+    if nu:
+        rosto(L, .0, .985, .66, .16, z=z + .012, elmo=False, barba=False, cor_fita=(BRANCO, '#c9b487'))
+        braco(L, (.06, .83), (.30, .86), (.24, 1.10), 1.05, -1, z + .026, **q); mao(L, .235, 1.10, 1.9, 1.15, z=z + .030)
+        braco(L, (-.07, .83), (-.20, .66), (-.10, .50), 1.05, 1, z + .024, **q)
+        for P in ([(-.02, .84), (.03, .74), (-.01, .66)], [(.03, .74), (.08, .69)], [(-.06, .56), (-.02, .48), (-.05, .40)]): L.linha(ab(P, 5), [.007, .005, .003], '#3a332b', .9)
+        return
     rosto(L, .005, .985, .62, -.04, z=z + .012, elmo=True, barba=True, cor_barba=(VINHO, VINHO2), cor_fita=(NEGRO, NEGRO2))
     braco(L, (.04, .82), (.17, .72), (.30, .78), 1.05, -1, z + .026); mao(L, .295, .775, .25, 1.1, z=z + .03)
-    E = bola(-.02, .62, .19, .20, n=48); verniz(L, E, z + .030, .016, .05, PEDRA, risco='#4a4238'); L.risco(bola(-.02, .62, .155, .165, n=40), .005, '#4a4238'); r = np.random.default_rng(seed)
+    E = bola(-.02, .62, .19, .20, n=48); verniz(L, E, z + .030, .016, .05, PEDRA, risco='#4a4238'); L.risco(bola(-.02, .62, .155, .165, n=40), .005, '#4a4238')
+    r = np.random.default_rng(seed)
     for i in range(6):
         a = 2 * pi * i / 6 + r.uniform(-.3, .3); P = [V(-.02, .62)]
         for j in range(4): P.append(P[-1] + V(cos(a), sin(a)) * .05); a += r.uniform(-.7, .7)
@@ -263,19 +279,22 @@ def medusa():
     T = nova('#a83a22', 11); chao(T, '#d4552f', '#5a1610', (.40, .47), .56); C = V(.40, .485)
     for i in range(36):                                               # (what goes out from her: rays that are hot near and burnt far)
         a = 2 * pi * i / 36 + .04; T.mancha(mo.poe([(.10, -.004), (.80, -.036), (.80, .036), (.10, .004)], C[0], C[1], a), '#f0803c' if i % 2 else '#7c2114', .30)
-    _petrificado(T, .112, .055, .505, False, 3); _petrificado(T, .690, .040, .520, True, 8)
+    _petrificado(T, .112, .055, .505, False, 3); _petrificado(T, .690, .040, .520, True, 8, True)
     suave(T, bola(.40, .40, .22, .28), '#2a0806', .75, .05); N = T.em(0, 0); F = T.em(.40, .43)
-    tras = [[(.35, .54), (.25, .64), (.215, .75), (.275, .795)], [(.39, .58), (.36, .72), (.41, .82), (.485, .80)], [(.46, .55), (.56, .64), (.625, .74), (.570, .815)]]
-    for i, p in enumerate(tras): cobra(N, p, [.054, .048, .038, .028], .098, None, .50, tom=('#5a4a40', '#1a1210'), ventre='#d9b06a', lado=1 if i % 2 else -1, z=.008, pinta='#7c2a20')
+    tras = [[(.37, .58), (.335, .69), (.375, .775), (.325, .835)], [(.44, .58), (.475, .68), (.440, .765), (.500, .820)]]
+    for i, p in enumerate(tras):
+        cobra(N, p, [.054, .048, .038, .028], .098, None, .50, tom=('#5a4a40', '#1a1210'), ventre='#d9b06a', lado=1 if i % 2 else -1, z=.008, pinta='#7c2a20')
     e = lambda pts: list(pts) + [(-x, y) for x, y in list(pts)[::-1]]
-    cab = cv(e([(.0, .215), (.10, .205), (.17, .15), (.190, .05), (.175, -.06), (.13, -.15), (.06, -.10)]), 7); verniz(F, cab, .012, .016, .05)
+    cab = cv(e([(.0, .160), (.07, .148), (.118, .110), (.138, .05), (.125, -.03), (.10, -.10), (.06, -.10)]), 7); verniz(F, cab, .012, .016, .05)
     frente = [[(.31, .52), (.215, .57), (.150, .635), (.125, .690)], [(.49, .52), (.585, .57), (.650, .625), (.690, .690)], [(.33, .37), (.225, .35), (.245, .24), (.205, .165)], [(.47, .37), (.575, .35), (.555, .24), (.595, .165)],
-              [(.36, .56), (.300, .665), (.350, .745), (.385, .690)], [(.44, .56), (.515, .650), (.500, .735), (.455, .745)]]
+              [(.35, .56), (.265, .640), (.260, .730), (.205, .775)], [(.45, .56), (.535, .640), (.545, .725), (.605, .765)]]
     # her neck, the scaled aegis on her shoulders
-    verniz(F, cv([(-.085, -.12), (-.076, -.24), (-.11, -.33), (.11, -.33), (.076, -.24), (.085, -.12)], 6), .010, .012, .05, (BRANCO, '#a98a5e'), risco='#5a1f18'); suave(F, bola(0, -.20, .085, .035), '#7c2a1c', .6, .015)
+    verniz(F, cv([(-.085, -.12), (-.076, -.24), (-.11, -.33), (.11, -.33), (.076, -.24), (.085, -.12)], 6), .010, .012, .05, (BRANCO, '#a98a5e'), risco='#5a1f18')
+    suave(F, bola(0, -.20, .085, .035), '#7c2a1c', .6, .015)
     eg = cv([(-.075, -.265), (-.17, -.290), (-.26, -.34), (-.31, -.47), (.31, -.47), (.26, -.34), (.17, -.290), (.075, -.265), (.0, -.315)], 8)
     verniz(F, eg, .016, .014, .05); escamas_em(F, eg, (-.34, -.48, .34, -.25), .026, RISCO, .0022, 1)
-    with F.dentro(eg): [F.forma(bola(.052 * i, -.352 - .040 * abs(i) ** .5 * .8, .0085, n=14), (VINHO, BRANCO)[i % 2], .020, .008, .008, linha=(.0018, RISCO)) for i in range(-5, 6)]
+    with F.dentro(eg):
+        [F.forma(bola(.052 * i, -.352 - .040 * abs(i) ** .5 * .8, .0085, n=14), (VINHO, BRANCO)[i % 2], .020, .008, .008, linha=(.0018, RISCO)) for i in range(-5, 6)]
     F.ouro(mo.fita(ab([(-.085, -.262), (-.045, -.300), (.0, -.318), (.045, -.300), (.085, -.262)], 8), .014), .026, .004, .006, (.002, NEGRO2))
     for i in range(6): cobra(N, frente[i], [.058, .052, .040, .028], .100, None, .62, ventre=BRANCO, lado=-1 if i % 2 else 1, z=.018, pinta=VINHO)
     _gorgona(F)
@@ -296,18 +315,24 @@ def _gorgona(F):
         suave(F, bola(0, -.118, .085, .045), '#8a3020', .45, .012); suave(F, caixa(-.012, -.05, .010, .09), '#fff6dc', .55, .006)
     # the hair about the brow: a row of curls, each its own whorl
     for i in range(11):
-        a = pi * (i + .5) / 11; x, y = .142 * cos(a) * 1.02, .030 + .118 * sin(a); verniz(F, bola(x, y, .0215, n=22), .040, .010, .018, w=.0022); F.linha(mo.espiral(x, y, .016, .003, a, 1.4 if x > 0 else -1.4, 24), .0024, RISCO, .7)
+        a = pi * (i + .5) / 11; x, y = .142 * cos(a) * 1.02, .030 + .118 * sin(a); verniz(F, bola(x, y, .0215, n=22), .040, .010, .018, w=.0022)
+        F.linha(mo.espiral(x, y, .016, .003, a, 1.4 if x > 0 else -1.4, 24), .0024, RISCO, .7)
     # the mouth
-    B = cv([(-.090, -.108), (-.060, -.086), (0, -.080), (.060, -.086), (.090, -.108), (.088, -.136), (.050, -.150), (0, -.153), (-.050, -.150), (-.088, -.136)], 6); F.forma(B, '#3a0a0a', .030, .001, .01, linha=(.007, '#9c2a22'))
+    B = cv([(-.090, -.108), (-.060, -.086), (0, -.080), (.060, -.086), (.090, -.108), (.088, -.136), (.050, -.150), (0, -.153), (-.050, -.150), (-.088, -.136)], 6)
+    F.forma(B, '#3a0a0a', .030, .001, .01, linha=(.007, '#9c2a22'))
     with F.dentro(B):
         F.forma(cv([(-.034, -.120), (0, -.108), (.034, -.120), (.030, -.150), (0, -.170), (-.030, -.150)], 6), '#c8402e', .034, .008, .02, linha=(.002, '#5a1010'))
-        for i in range(-4, 5): x = i * .0165; F.forma(cv([(x - .0078, -.076), (x + .0078, -.076), (x + .0066, -.1035), (x, -.107), (x - .0066, -.1035)], 3), BRANCO, .036, .004, .006, linha=(.0018, S))
+        for i in range(-4, 5):
+            x = i * .0165
+            F.forma(cv([(x - .0078, -.076), (x + .0078, -.076), (x + .0066, -.1035), (x, -.107), (x - .0066, -.1035)], 3), BRANCO, .036, .004, .006, linha=(.0018, S))
     for s in (1, -1):
         F.forma([(s * .052, -.090), (s * .078, -.087), (s * .072, -.128)], BRANCO, .042, .006, .010, linha=(.0022, S))
         F.forma(cv([(s * .046, -.150), (s * .068, -.140), (s * .072, -.105), (s * .066, -.092), (s * .054, -.110)], 5), BRANCO, .044, .006, .010, linha=(.0022, S))
-        F.linha(ab([(s * .040, -.050), (s * .080, -.066), (s * .112, -.118)], 6), [.002, .006, .002], S, .9); F.linha(ab([(s * .100, -.030), (s * .122, -.055), (s * .128, -.090)], 6), [.001, .004, .001], S, .6)
+        F.linha(ab([(s * .040, -.050), (s * .080, -.066), (s * .112, -.118)], 6), [.002, .006, .002], S, .9)
+        F.linha(ab([(s * .100, -.030), (s * .122, -.055), (s * .128, -.090)], 6), [.001, .004, .001], S, .6)
     # the nose
-    nz = cv([(-.014, .050), (-.013, .0), (-.022, -.034), (-.040, -.052), (-.030, -.066), (-.010, -.064), (0, -.072), (.010, -.064), (.030, -.066), (.040, -.052), (.022, -.034), (.013, .0), (.014, .050)], 6)
+    nz = cv([(-.014, .050), (-.013, .0), (-.022, -.034), (-.040, -.052), (-.030, -.066), (-.010, -.064), (0, -.072), (.010, -.064), (.030, -.066), (.040, -.052), (.022, -.034),
+        (.013, .0), (.014, .050)], 6)
     F.forma(nz, ('#fbe9c4', '#d9a56c', (0, -.02), .06), .030, .013, .018); F.linha(nz[6:-6], .0026, S, .6)
     for s in (1, -1): F.mancha(bola(s * .019, -.0585, .0075, .0045, s * .4, n=12), '#3a0f0c')
     # the eyes: lit
@@ -316,7 +341,8 @@ def _gorgona(F):
         suave(F, O, '#fff0a0', .8, .012); F.forma(O, ('#fffbe0', '#ffc23c', (s * .070, .022), .050), .034, .010, .016, linha=(.006, '#2a0c0a'))
         F.mancha(bola(s * .066, .022, .0195, n=24), '#d9481c'); F.mancha(bola(s * .066, .022, .0150, n=24), '#ffdc50')
         F.mancha(cv([(s * .066, .040), (s * .0725, .022), (s * .066, .004), (s * .0595, .022)], 5), '#160706'); F.mancha(bola(s * .060, .030, .0036, n=8), '#ffffff')
-        F.forma(mo.fita(ab([(s * .012, .026), (s * .040, .050), (s * .080, .066), (s * .126, .062)], 7), [.012, .020, .017, .006]), ('#e8bd85', '#a8683c', (s * .05, .07), .08), .038, .010, .010)
+        F.forma(mo.fita(ab([(s * .012, .026), (s * .040, .050), (s * .080, .066), (s * .126, .062)], 7), [.012, .020, .017, .006]), ('#e8bd85', '#a8683c', (s * .05, .07), .08),
+            .038, .010, .010)
         F.linha(ab([(s * .010, .040), (s * .040, .064), (s * .082, .082), (s * .132, .076)], 7), [.006, .015, .012, .003], '#1c0f0d', .6)
         F.linha(ab([(s * .006, .072), (s * .011, .058), (s * .008, .046)], 5), [.001, .004, .002], S, .9)
 
@@ -324,7 +350,8 @@ def _gorgona(F):
 def junco(T, x, y, alto, cai, cor, seed=1, z=.004, espiga='#5a2a16'):
     """A reed of the marsh, its leaves and its brown head."""
     r = np.random.default_rng(seed); P = ab([(x, y), (x + cai * .25, y + alto * .5), (x + cai, y + alto)], 10); T.forma(mo.fita(P, [.007, .006, .004]), cor, z, .003, .006)
-    for s_, h in ((1, .25), (-1, .45), (1, .62)): p = P[int(h * len(P))]; T.forma(mo.fita(ab([p, p + V(.030 * s_, .055), p + V(.075 * s_, .050 + r.uniform(-.02, .02))], 8), [.012, .011, .002]), cor, z + .001, .003, .006)
+    for s_, h in ((1, .25), (-1, .45), (1, .62)):
+        p = P[int(h * len(P))]; T.forma(mo.fita(ab([p, p + V(.030 * s_, .055), p + V(.075 * s_, .050 + r.uniform(-.02, .02))], 8), [.012, .011, .002]), cor, z + .001, .003, .006)
     if espiga: T.forma(mo.fita(P[-5:-1] - (P[-1] - P[-3]) * 1.2, [.013, .017, .015]), espiga, z + .003, .006, .008, linha=(.0016, RISCO))
 
 
@@ -343,7 +370,8 @@ def pata(L, pts, k=1., z=.010, tom=(BRANCO, BRANCO2), w=.0024, risco='#5a2a1c', 
     f = une(mo.fita([a, a + (b - a) * .5, b], [larg[0] * k, larg[1] * k, larg[2] * k]), bola(*b, larg[3] * .52 * k),
         mo.fita([b, b + (c - b) * .5, c], [larg[4] * k * 1.1, larg[5] * k, larg[5] * 1.05 * k]), bola(*c, larg[6] * .52 * k), mo.fita([c, d], [larg[7] * .85 * k, larg[7] * k]))
     e = (d - c) / np.hypot(*(d - c)); g = atan2(e[1], e[0])
-    verniz(L, mo.poe(cv([(-.004, -.015), (-.004, .015), (.030, .024), (.034, -.022)], 4), d[0], d[1], g, k), z + .001, .006, .012, (casco, casco) if isinstance(casco, str) else casco, w, risco)
+    verniz(L, mo.poe(cv([(-.004, -.015), (-.004, .015), (.030, .024), (.034, -.022)], 4), d[0], d[1], g, k), z + .001, .006, .012,
+        (casco, casco) if isinstance(casco, str) else casco, w, risco)
     if corpo_ is None: verniz(L, limpa(f), z, .010, .016 * k + .004, tom, w, risco)
     u = (b - a) / np.hypot(*(b - a)); v = V(-u[1], u[0]); inc(L, [a + u * .02 + v * .012 * k, a + (b - a) * .5 + v * .008 * k, b - u * .012 + v * .004 * k], .0022, risco)
     inc(L, [b + v * .010 * k, b + u * .010, b - v * .010 * k], .0020, risco); return f
@@ -356,13 +384,16 @@ def crina(L, raiz, comp, ang, n, tom, z, w=.0022, risco=RISCO, larg=.022, volta=
         u = i / max(1, n - 1); p = R[int(u * (len(R) - 1))]; c = at(comp, u) * r.uniform(.88, 1.10); a = at(ang, u) + r.uniform(-.10, .10); t = np.linspace(0, 1, 10)
         an = a + volta * np.sin(t * 2.6 + i * .3) * .8 * t
         P = p + np.stack([np.concatenate([[0], np.cumsum(np.cos(an[1:]))]), np.concatenate([[0], np.cumsum(np.sin(an[1:]))])], 1) * c / 9
-        c_ = tom[i % len(tom)] if isinstance(tom[0], tuple) else tom; verniz(L, mo.fita(P, [larg * .8, larg, larg * .8, larg * .12]), z + .0003 * (i % 3), .007, larg * .5, c_, w, risco); L.linha(P[1:-2], [w * .3, w, w * .3], risco, .6)
+        c_ = tom[i % len(tom)] if isinstance(tom[0], tuple) else tom
+        verniz(L, mo.fita(P, [larg * .8, larg, larg * .8, larg * .12]), z + .0003 * (i % 3), .007, larg * .5, c_, w, risco); L.linha(P[1:-2], [w * .3, w, w * .3], risco, .6)
 
 
 def pluma(L, b, a, comp, larg, cor, ponta, z, w, risco, volta=0., farpas=True):
     """One quill, round at its end: the shaft, the barbs, the tip of another colour."""
-    t = np.linspace(0, 1, 26); an = a + volta * t; P = V(*b) + np.stack([np.concatenate([[0], np.cumsum(np.cos(an[1:]))]), np.concatenate([[0], np.cumsum(np.sin(an[1:]))])], 1) * comp / 25
-    lg = [larg * (.62 + .38 * min(1, u * 2.4)) * (max(1 - (max(0, u - .80) / .20) ** 2.2, 0) ** .5) + larg * .03 for u in t]; f = mo.fita(P, lg, (0, 0)); x0, y0, x1, y1 = limites(f)
+    t = np.linspace(0, 1, 26); an = a + volta * t
+    P = V(*b) + np.stack([np.concatenate([[0], np.cumsum(np.cos(an[1:]))]), np.concatenate([[0], np.cumsum(np.sin(an[1:]))])], 1) * comp / 25
+    lg = [larg * (.62 + .38 * min(1, u * 2.4)) * (max(1 - (max(0, u - .80) / .20) ** 2.2, 0) ** .5) + larg * .03 for u in t]; f = mo.fita(P, lg, (0, 0))
+    x0, y0, x1, y1 = limites(f)
     L.forma(f, (cor, mix(cor, '#7a4a2c', .38), tuple(P[13]), comp * .75), z, .006, larg * .5)
     if ponta: L.mancha(mo.fita(P[17:], lg[17:], (0, 0)), ponta)
     L.risco(f, w, risco); L.linha(P[:23], [w * .9, w * .8, w * .3], risco, .7)
@@ -378,22 +409,31 @@ def asa_b(L, S, W, T_, a, comp, n, cores, z, w=.0020, risco='#3a2430', larg=1., 
     S, W, T_ = V(*S), V(*W), V(*T_); A_ = ab([S, S * .5 + W * .5 + V(-(W - S)[1], (W - S)[0]) * .06, W, W * .45 + T_ * .55, T_], 10); m = len(A_)
     at = lambda f: A_[min(m - 1, int(f * (m - 1)))]; an = lambda f: a[0] + (a[1] - a[0]) * f ** 1.1
     cp = lambda f: np.interp(f, [0, .5, .85, 1], [comp[0], comp[1], comp[2], comp[2] * .88]); esp = np.hypot(*np.diff(A_, axis=0).T).sum() / n
-    for i in range(n - 1, -1, -1): f = i / (n - 1); pluma(L, at(f), an(f), cp(f), esp * larg * (1.25 + .35 * f), cores['rem'][i % len(cores['rem'])], cores['ponta'], z + (n - i) * .0003, w, risco, -.10 * f)
+    for i in range(n - 1, -1, -1):
+        f = i / (n - 1); pluma(L, at(f), an(f), cp(f), esp * larg * (1.25 + .35 * f), cores['rem'][i % len(cores['rem'])], cores['ponta'], z + (n - i) * .0003, w, risco, -.10 * f)
     for j, (nome, e, k) in enumerate((('cob', .56, 1.10), ('cob2', .34, 1.35))):
         q = int(n * k)
-        for i in range(q - 1, -1, -1): f = (i + .3) / q; pluma(L, at(f), an(f), cp(f) * e, esp * larg * 1.30 / k, cores[nome][i % len(cores[nome])], cores.get(nome + 'p'), z + .006 + .005 * j + (q - i) * .0002, w * .9, risco, 0., False)
-    f = mo.fita(A_, [braco, braco * .95, braco * .80, braco * .62, braco * .42], (1, 1)); L.forma(f, (cores['braco'], mix(cores['braco'], '#7a4a2c', .35), tuple(W), .25), z + .017, .010, braco * .45, linha=(w, risco))
+        for i in range(q - 1, -1, -1):
+            f = (i + .3) / q
+            pluma(L, at(f), an(f), cp(f) * e, esp * larg * 1.30 / k, cores[nome][i % len(cores[nome])], cores.get(nome + 'p'), z + .006 + .005 * j + (q - i) * .0002, w * .9,
+                risco, 0., False)
+    f = mo.fita(A_, [braco, braco * .95, braco * .80, braco * .62, braco * .42], (1, 1))
+    L.forma(f, (cores['braco'], mix(cores['braco'], '#7a4a2c', .35), tuple(W), .25), z + .017, .010, braco * .45, linha=(w, risco))
     with L.dentro(f): escama_linha(L, A_[::3], braco * 1.1, braco * .30, risco, w * .8)
 
 
 def ondao(T, x, y, r, tom, z, espuma=BRANCO, vira=False, w=.003):
     """A great curling wave, its lip of foam: the crest a true spiral thrown forward."""
     M = T.em(x, y, r, 0, vira); s = mo.espiral(0, 0, 1., .16, 2.5, -1.35, 60)
-    corpo_ = np.vstack([ab([(-2.6, -1.9), (-1.75, -1.2), (-1.15, .0), tuple(s[0])], 10), s[1:28], ab([tuple(s[28]), (.55, -.62), (.0, -.50), (-.32, -.95), (.4, -1.5), (1.6, -1.9)], 10)])
+    corpo_ = np.vstack([ab([(-2.6, -1.9), (-1.75, -1.2), (-1.15, .0), tuple(s[0])], 10), s[1:28],
+        ab([tuple(s[28]), (.55, -.62), (.0, -.50), (-.32, -.95), (.4, -1.5), (1.6, -1.9)], 10)])
     f = limpa(corpo_)
     verniz(M, f, z, .012 / r * r, .30 * r, tom, None)
-    for j, (o, l) in enumerate(((-.07, .10), (-.24, .050), (-.40, .035))): P = np.vstack([ab([(-2.3, -1.75), (-1.62, -1.1), (-1.08, .05), tuple(s[0])], 10), s[1:46 - 8 * j]]); M.linha(ao_lado(P, o * .9), [.01, l, l, .01], espuma, .5)
-    for i in range(11): p = s[2 + i * 4]; q = p / max(np.hypot(*p), .1); T_ = p + q * .13; M.forma(bola(T_[0], T_[1], .105 - .004 * i, n=14), espuma, z + .008, .04 * r, .06, linha=(w / r * .6, '#3a4a66'))
+    for j, (o, l) in enumerate(((-.07, .10), (-.24, .050), (-.40, .035))):
+        P = np.vstack([ab([(-2.3, -1.75), (-1.62, -1.1), (-1.08, .05), tuple(s[0])], 10), s[1:46 - 8 * j]]); M.linha(ao_lado(P, o * .9), [.01, l, l, .01], espuma, .5)
+    for i in range(11):
+        p = s[2 + i * 4]; q = p / max(np.hypot(*p), .1); T_ = p + q * .13
+        M.forma(bola(T_[0], T_[1], .105 - .004 * i, n=14), espuma, z + .008, .04 * r, .06, linha=(w / r * .6, '#3a4a66'))
 
 
 def pegaso():
@@ -402,7 +442,8 @@ def pegaso():
     r = np.random.default_rng(9)
     for i in range(46):
         x, y, q = r.uniform(.03, .77), r.uniform(.30, .88), r.uniform(.0018, .0042)
-        T.mancha(mo.poe([(q * 2.6, 0), (q * .5, q * .5), (0, q * 2.6), (-q * .5, q * .5), (-q * 2.6, 0), (-q * .5, -q * .5), (0, -q * 2.6), (q * .5, -q * .5)], x, y), '#f3dba0', .85)
+        T.mancha(mo.poe([(q * 2.6, 0), (q * .5, q * .5), (0, q * 2.6), (-q * .5, q * .5), (-q * 2.6, 0), (-q * .5, -q * .5), (0, -q * 2.6), (q * .5, -q * .5)], x, y), '#f3dba0',
+            .85)
     suave(T, bola(.40, .52, .36), '#f0a050', .45, .05); T.forma(bola(.40, .52, .325, n=110), ('#ffcf86', '#d97a36', (.34, .62), .46), .003, .010, .05, linha=(.004, '#5a2412'))
     for x, y, q in ((.23, .60, .040), (.30, .41, .026), (.56, .37, .034), (.62, .50, .020), (.20, .47, .018), (.30, .75, .030), (.49, .80, .018)):
         T.forma(bola(x, y, q, n=30), ('#e8954a', '#d0702f', (x - q * .3, y + q * .3), q * 1.4), .0035, .002, q * .5)
@@ -426,10 +467,13 @@ def pegaso():
         [(.614, .742), (.630, .738), (.642, .724)]], .0026, S)
     N.forma(cv([(.613, .727), (.624, .737), (.637, .730), (.626, .720)], 5), '#fffbea', .030, .004, .006, linha=(.0024, NEGRO2))
     N.mancha(bola(.626, .7285, .0052, n=12), NEGRO2); N.mancha(cv([(.694, .636), (.702, .642), (.706, .630), (.697, .626)], 4), '#7a2a22')
-    verniz(N, cv([(.566, .764), (.563, .800), (.577, .826), (.592, .800), (.594, .770)], 5), .028, .006, .012, ('#fff6de', '#d0b080'), .0024, S); inc(N, [(.577, .776), (.578, .806)], .003, S)
-    crina(N, [(.578, .780), (.530, .742), (.480, .672), (.444, .590), (.415, .512)], [.075, .100, .115, .110, .085], [2.6, 2.7, 2.75, 2.85, 3.05], 15, [('#c8503a', '#6a1c1a'), ('#e8b25c', '#9a5a26')], .022, .0020, S, .024, 1.1, 5)
+    verniz(N, cv([(.566, .764), (.563, .800), (.577, .826), (.592, .800), (.594, .770)], 5), .028, .006, .012, ('#fff6de', '#d0b080'), .0024, S)
+    inc(N, [(.577, .776), (.578, .806)], .003, S)
+    crina(N, [(.578, .780), (.530, .742), (.480, .672), (.444, .590), (.415, .512)], [.075, .100, .115, .110, .085], [2.6, 2.7, 2.75, 2.85, 3.05], 15,
+        [('#c8503a', '#6a1c1a'), ('#e8b25c', '#9a5a26')], .022, .0020, S, .024, 1.1, 5)
     asa_b(N, (.462, .418), (.385, .640), (.372, .770), (3.35, 1.95), (.20, .33, .30), 15, ASA, .026, larg=1.0, braco=.060)
-    for i, (x, y, a) in enumerate(((.482, .400, 4.1), (.448, .398, 3.75), (.470, .432, 3.9), (.436, .436, 3.6), (.460, .462, 3.7))): pluma(N, (x, y), a, .062, .036, '#fff1d2', '#c8503a', .046 + .0004 * i, .0018, S, 0, False)
+    for i, (x, y, a) in enumerate(((.482, .400, 4.1), (.448, .398, 3.75), (.470, .432, 3.9), (.436, .436, 3.6), (.460, .462, 3.7))):
+        pluma(N, (x, y), a, .062, .036, '#fff1d2', '#c8503a', .046 + .0004 * i, .0018, S, 0, False)
     # the sea: great curls of glaze, and the foam it was born from
     MAR = ('#4a6086', '#0f1526'); ondao(T, .135, .205, .105, MAR, .030); ondao(T, .655, .175, .098, MAR, .030, vira=True); x = np.linspace(-.02, .82, 160)
     esp = lambda x0, y0, lx, ly, n, z, r0, r1: [T.forma(bola(x0 + lx * cos(t) * v, y0 + ly * sin(t) * v, q, n=18),
@@ -442,48 +486,18 @@ def pegaso():
         T.linha(np.stack([x, y - .003], 1), .0062, BRANCO, .5); T.linha(np.stack([x, y - .016], 1), .0024, '#a9bbd6', .5)
         T.linha(np.stack([x, y - .025], 1), .0014, '#6f86ab', .5)
     esp(.27, .128, .10, .018, 16, .041, .005, .011)
-    for i in range(22): t = r.uniform(.3, 2.8); d = r.uniform(.06, .16); q = r.uniform(.0025, .006); T.forma(bola(.27 + cos(t) * d * 1.2, .165 + sin(t) * d, q, n=12), BRANCO, .040, .002, q)
+    for i in range(22):
+        t = r.uniform(.3, 2.8); d = r.uniform(.06, .16); q = r.uniform(.0025, .006); T.forma(bola(.27 + cos(t) * d * 1.2, .165 + sin(t) * d, q, n=12), BRANCO, .040, .002, q)
     return pronto(T, sujo=.012, anos=.55)
-
-
-def garras(L, x, y, g, k, z, tom, risco, w=.0022, unha=BRANCO, s=1):
-    """A beast's paw: the pad, four toes, the claws out. s: the side the claws bend to."""
-    M = L.em(x, y, k, g)
-    for i, (o, c) in enumerate(((-.030, .040), (-.010, .052), (.012, .052), (.032, .042))):
-        u = V(.030 + c * .8, o * 1.25)
-        M.forma(cv([(u[0] + .004, u[1] - .008), (u[0] + .026, u[1] - .004 - .006 * s), (u[0] + .040, u[1] - .020 * s), (u[0] + .018, u[1] + .006), (u[0] + .002, u[1] + .008)], 4), unha, z + .004, .004, .006, linha=(w * .7 / k, NEGRO2))
-        verniz(M, mo.fita([(.010, o * .8), (.030 + c * .5, o * 1.15), tuple(u)], [.022, .024, .020]), z + .003 + .001 * (i % 2), .007, .010, tom, w / k, risco)
-    verniz(M, cv([(-.022, -.028), (-.022, .028), (.016, .038), (.036, .022), (.036, -.022), (.016, -.038)], 5), z + .005, .008, .018, tom, 0)
-
-
-def cabeca_leao_(L, x, y, k, g, z, tom, abre=.6, w=.0024, risco='#4a1c0e'):
-    """The lion's head in profile, near a unit long from the nape to the blunt muzzle, roaring."""
-    M = L.em(x, y, k, g); W = w / k; H = (.24, -.12); jaw = lambda pts: [tuple(q) for q in mo.poe(pts, H[0], H[1], -abre)]
-    M.forma(cv([(.24, .02), (.50, .02), (.80, -.02), *jaw([(.52, .02), (.25, .0), (.02, .0)])], 6), ('#a3231c', '#2c0808', (.55, -.10), .32), z - .002, .002, .02)
-    M.forma(cv(jaw([(.10, .02), (.26, .085), (.42, .095), (.52, .06), (.42, .015), (.20, -.01)]), 6), '#d9583f', z + .002, .012, .03, linha=(W, '#5a1010'))
-    verniz(M, cv(jaw([(-.10, .06), (.10, .01), (.30, .02), (.47, .055), (.56, .035), (.585, -.06), (.54, -.15), (.44, -.19), (.24, -.17), (-.06, -.22)]), 6), z + .003, .040, .08, tom, W, risco)
-    for i in range(4): p = jaw([(.36 + .055 * i, -.155)])[0]; verniz(M, mo.fita(ab([p, tuple(V(*p) + V(.01, -.09)), tuple(V(*p) + V(-.05, -.17))], 6), [.05, .045, .006]), z + .004, .012, .02, ('#8a3a1c', '#3c140c'), W * .8, '#f0a050')
-    for u, h in ((.48, .17), (.38, .06), (.31, .05), (.24, .05)): M.forma(jaw([(u - .030, .03), (u - .005, .03 + h), (u + .030, .035)]), BRANCO, z + .005, .006, .01, linha=(W * .6, risco))
-    S = cv([(-.14, -.28), (-.18, .20), (.02, .37), (.22, .405), (.38, .365), (.47, .285), (.60, .275), (.75, .285), (.865, .245), (.900, .150), (.875, .040), (.845, -.060), (.770, -.125),
-        (.660, -.115), (.555, -.045), (.44, -.030), (.36, -.08), (.27, -.17), (.10, -.29)], 7)
-    verniz(M, S, z + .006, .055, .12, tom, W, risco)
-    suave(M, cv([(.60, .02), (.74, .06), (.85, .02), (.82, -.08), (.70, -.10), (.60, -.05)], 6), '#fff2d0', .75, .03)
-    for u, h, b_ in ((.755, .21, -.09), (.655, .06, -.09), (.58, .06, -.04), (.51, .06, -.02), (.44, .05, -.02)): M.forma([(u - .034, b_), (u + .002, b_ - h), (u + .034, b_)], BRANCO, z + .009, .006, .01, linha=(W * .6, risco))
-    M.forma(cv([(.78, .285), (.87, .255), (.905, .19), (.875, .135), (.815, .17), (.775, .23)], 5), ('#7c2a22', NEGRO2, (.82, .24), .12), z + .012, .02, .03, linha=(W, risco))
-    incs(M, [[(.870, .13), (.845, .06), (.78, .01), (.70, .0), (.62, .02)], [(.74, .27), (.67, .20), (.655, .12), (.60, .06)], [(.58, .275), (.57, .20), (.50, .14)], [(.60, .235), (.68, .235)],
-        [(.40, .06), (.32, -.02), (.29, -.13)], [(.20, .02), (.17, -.10), (.08, -.20)]], W * 1.2, risco)
-    for i in range(6): M.mancha(bola(.665 + .05 * (i % 3), .045 - .042 * (i // 3) + .012 * (i % 3), .010, n=8), risco)
-    M.forma(cv([(.335, .185), (.410, .250), (.505, .225), (.45, .165)], 5), '#fff0b0', z + .014, .010, .02, linha=(W * 1.6, NEGRO2))
-    M.mancha(bola(.445, .208, .028, n=14), '#a8541c'); M.mancha(bola(.450, .208, .014, n=10), NEGRO2)
-    M.linha(ab([(.24, .245), (.36, .320), (.48, .290), (.545, .225)], 6), [.02, .060, .055, .015], NEGRO2, .5)
-    verniz(M, cv([(-.02, .32), (-.10, .46), (.0, .55), (.12, .46), (.12, .34)], 6), z + .010, .03, .05, tom, W, risco); M.forma(cv([(.01, .36), (-.03, .45), (.01, .49), (.07, .42)], 5), '#7c3418', z + .014, .002, .02); return M
 
 
 def cabeca_touro(L, x, y, k, g, z, tom=(NEGRO, NEGRO2), w=.0026, risco=RISCO):
     """The bull's head in profile, a unit long from the poll to the muzzle: the curls, the great horns, the breath."""
     M = L.em(x, y, k, g); W = w / k
-    CH = ('#fff0d2', '#b98a52'); far = mo.fita(ab([(.10, .22), (.16, .42), (.32, .56), (.54, .60), (.74, .56)], 9), [.15, .14, .11, .07, .012]); M.forma(far, ('#d9b684', '#7c5230', (.2, .4), .5), z - .004, .03, .05, linha=(W, NEGRO2))
-    verniz(M, cv([(-.04, .20), (-.20, .32), (-.40, .32), (-.46, .24), (-.30, .16), (-.12, .08)], 6), z + .004, .03, .05, tom, W, risco); inc(M, [(-.12, .20), (-.26, .26), (-.38, .26)], W, risco)
+    CH = ('#fff0d2', '#b98a52'); far = mo.fita(ab([(.10, .22), (.16, .42), (.32, .56), (.54, .60), (.74, .56)], 9), [.15, .14, .11, .07, .012])
+    M.forma(far, ('#d9b684', '#7c5230', (.2, .4), .5), z - .004, .03, .05, linha=(W, NEGRO2))
+    verniz(M, cv([(-.04, .20), (-.20, .32), (-.40, .32), (-.46, .24), (-.30, .16), (-.12, .08)], 6), z + .004, .03, .05, tom, W, risco)
+    inc(M, [(-.12, .20), (-.26, .26), (-.38, .26)], W, risco)
     S = cv([(-.26, -.34), (-.26, .12), (-.06, .30), (.12, .34), (.30, .30), (.50, .235), (.68, .215), (.83, .205), (.925, .120), (.945, -.02), (.915, -.150), (.82, -.225), (.68, -.225), (.56, -.200),
         (.42, -.27), (.24, -.41), (.0, -.46)], 7)
     verniz(M, S, z, .055, .12, tom, W, risco)
@@ -496,8 +510,11 @@ def cabeca_touro(L, x, y, k, g, z, tom=(NEGRO, NEGRO2), w=.0026, risco=RISCO):
     for i in range(9):
         c = V(.02 + .055 * (i % 5) - .03 * (i // 5), .25 - .085 * (i // 5) - .004 * (i % 5) ** 2)
         verniz(M, bola(c[0], c[1], .046, n=16), z + .014, .024, .04, tom, W * .7, risco); M.linha(mo.espiral(c[0], c[1], .034, .006, i, 1.3, 18), W * .9, risco, .6)
-    near = mo.fita(ab([(.10, .27), (.05, .48), (.16, .70), (.36, .82), (.58, .84)], 9), [.18, .165, .135, .085, .012]); M.forma(near, (CH[0], CH[1], (.12, .5), .5), z + .018, .045, .07, linha=(W, NEGRO2))
-    with M.dentro(near): [M.linha([(.0, .30 + .045 * i), (.10, .325 + .045 * i), (.21, .29 + .045 * i)], W * .8, '#7c5230', .7) for i in range(4)]; M.mancha(cv([(.42, .92), (.66, .94), (.66, .76), (.46, .78)], 5), NEGRO2, .80)
+    near = mo.fita(ab([(.10, .27), (.05, .48), (.16, .70), (.36, .82), (.58, .84)], 9), [.18, .165, .135, .085, .012])
+    M.forma(near, (CH[0], CH[1], (.12, .5), .5), z + .018, .045, .07, linha=(W, NEGRO2))
+    with M.dentro(near):
+        [M.linha([(.0, .30 + .045 * i), (.10, .325 + .045 * i), (.21, .29 + .045 * i)], W * .8, '#7c5230', .7) for i in range(4)]
+        M.mancha(cv([(.42, .92), (.66, .94), (.66, .76), (.46, .78)], 5), NEGRO2, .80)
     return M
 
 
@@ -506,29 +523,26 @@ def cabeca_cao_(L, x, y, k, g, vira, z, tom=(NEGRO, NEGRO2), abre=.5, w=.0024, r
     M = L.em(x, y, k, g, vira); W = w / k; H = (.24, -.12); jaw = lambda pts: [tuple(q) for q in mo.poe(pts, H[0], H[1], -abre)]
     verniz(M, cv([(.13, .22), (.10, .44), (.02, .60), (-.05, .46), (-.06, .22)], 6), z - .004, .03, .05, tom, W, risco)
     M.forma(cv([(.22, .02), (.50, -.04), (.70, -.06), *jaw([(.44, .02), (.22, .0)])], 6), ('#a3231c', '#2c0808', (.50, -.10), .30), z - .002, .002, .02)
-    M.forma(mo.fita(ab(jaw([(.08, .03), (.26, .085), (.42, .080), (.55, .030), (.60, -.06), (.585, -.13)]), 6), [.08, .10, .10, .085, .05]), '#d9583f', z + .012, .015, .03, linha=(W, '#5a1010'))
+    M.forma(mo.fita(ab(jaw([(.08, .03), (.26, .085), (.42, .080), (.55, .030), (.60, -.06), (.585, -.13)]), 6), [.08, .10, .10, .085, .05]), '#d9583f', z + .012, .015, .03,
+        linha=(W, '#5a1010'))
     verniz(M, cv(jaw([(-.12, .04), (.10, .0), (.28, .02), (.44, .045), (.515, .015), (.51, -.06), (.40, -.115), (.16, -.16), (-.08, -.22)]), 6), z + .003, .040, .08, tom, W, risco)
-    for u, h in ((.44, .15), (.355, .055), (.29, .05), (.225, .045)): M.forma(jaw([(u - .028, .02), (u + .002, .02 + h), (u + .028, .025)]), BRANCO, z + .006, .006, .01, linha=(W * .6, risco))
-    for u, b_, h in ((.665, -.085, .17), (.585, -.115, .055), (.515, -.115, .055), (.445, -.10, .05)): M.forma([(u - .030, b_), (u + .002, b_ - h), (u + .030, b_)], BRANCO, z + .004, .006, .01, linha=(W * .6, risco))
+    for u, h in ((.44, .15), (.355, .055), (.29, .05), (.225, .045)):
+        M.forma(jaw([(u - .028, .02), (u + .002, .02 + h), (u + .028, .025)]), BRANCO, z + .006, .006, .01, linha=(W * .6, risco))
+    for u, b_, h in ((.665, -.085, .17), (.585, -.115, .055), (.515, -.115, .055), (.445, -.10, .05)):
+        M.forma([(u - .030, b_), (u + .002, b_ - h), (u + .030, b_)], BRANCO, z + .004, .006, .01, linha=(W * .6, risco))
     S = cv([(-.26, -.32), (-.24, .10), (-.08, .28), (.12, .325), (.28, .285), (.385, .185), (.52, .155), (.66, .140), (.745, .105), (.770, .035), (.745, -.040), (.68, -.095), (.58, -.135),
         (.47, -.130), (.37, -.075), (.28, -.14), (.12, -.30)], 7)
     verniz(M, S, z + .006, .055, .11, tom, W, risco)
-    M.forma(cv([(.665, .150), (.735, .140), (.785, .095), (.788, .040), (.745, .030), (.705, .075)], 5), '#3a2a28', z + .012, .02, .03, linha=(W, risco)); M.mancha(bola(.752, .062, .014, .010, n=10), '#0a0606')
+    M.forma(cv([(.665, .150), (.735, .140), (.785, .095), (.788, .040), (.745, .030), (.705, .075)], 5), '#3a2a28', z + .012, .02, .03, linha=(W, risco))
+    M.mancha(bola(.752, .062, .014, .010, n=10), '#0a0606')
     incs(M, [[(.735, .02), (.70, -.03), (.62, -.05)], [(.62, .145), (.565, .055), (.60, -.015)], [(.51, .155), (.465, .065), (.49, -.01)], [(.24, .04), (.23, -.08), (.12, -.20)],
         [(.05, .12), (.08, -.02), (.0, -.14)], [(-.10, .10), (-.05, -.04), (-.12, -.16)]], W * 1.15, risco)
     for i in range(5): M.mancha(bola(.56 + .035 * (i % 3), -.055 - .028 * (i // 3), .008, n=8), risco)
-    M.forma(cv([(.245, .115), (.335, .185), (.435, .150), (.355, .095)], 5), olho, z + .014, .012, .02, linha=(W * 1.4, NEGRO2)); M.mancha(bola(.360, .138, .026, n=14), '#a3231c'); M.mancha(bola(.365, .138, .013, n=10), NEGRO2)
+    M.forma(cv([(.245, .115), (.335, .185), (.435, .150), (.355, .095)], 5), olho, z + .014, .012, .02, linha=(W * 1.4, NEGRO2)); M.mancha(bola(.360, .138, .026, n=14), '#a3231c')
+    M.mancha(bola(.365, .138, .013, n=10), NEGRO2)
     M.linha(ab([(.16, .19), (.30, .245), (.45, .185)], 6), [W, W * 4, W * 2], risco, .7)
     verniz(M, cv([(.02, .26), (-.04, .50), (-.16, .66), (-.25, .48), (-.22, .16)], 6), z + .012, .03, .05, tom, W, risco)
     M.forma(cv([(-.03, .28), (-.08, .46), (-.155, .57), (-.195, .44), (-.165, .24)], 5), VINHO2, z + .016, .002, .02); return M
-
-
-def pata_cao(L, x, y, k, z, tom, w=.0022, risco=RISCO):
-    """A hound's foot flat on the ground, going right: one round mass, the toes parted by two lines, the short claws."""
-    M = L.em(x, y, k); W = w / k
-    for u, v in ((.082, .000), (.062, -.012), (.036, -.016)): M.forma(cv([(u - .010, v + .008), (u + .010, v + .006), (u + .022, v - .012), (u + .004, v - .008)], 4), BRANCO, z + .001, .003, .004, linha=(W * .7, NEGRO2))
-    verniz(M, cv([(-.036, .055), (-.046, .010), (-.034, -.014), (.010, -.018), (.056, -.016), (.084, .002), (.078, .026), (.052, .042), (.030, .060)], 7), z + .003, .012, .026, tom, W, risco)
-    incs(M, [[(.036, -.015), (.034, .004), (.044, .020)], [(.062, -.012), (.058, .006), (.066, .022)]], W * 1.1, risco)
 
 
 def barco(T, x, y, k, z=.003, cor=NEGRO2, risco=RISCO):
@@ -537,7 +551,8 @@ def barco(T, x, y, k, z=.003, cor=NEGRO2, risco=RISCO):
     B.forma(cv([(-.50, .10), (-.42, -.02), (-.10, -.08), (.26, -.05), (.44, .06), (.54, .26), (.50, .28), (.38, .10), (.10, .035), (-.30, .04)], 6), cor, z, .004, .02)
     inc(B, [(-.42, .03), (.0, -.015), (.36, .06)], .012, risco)
     for a, h in ((-.20, .30), (-.06, .34)):
-        B.forma(cv([(a - .055, .02), (a - .045, h * .72), (a, h), (a + .045, h * .72), (a + .060, .02)], 5), '#f3e6cc', z + .001, .004, .02, linha=(.010, '#8d8474')); B.mancha(bola(a + .012, h * .80, .012, n=8), '#4a4238')
+        B.forma(cv([(a - .055, .02), (a - .045, h * .72), (a, h), (a + .045, h * .72), (a + .060, .02)], 5), '#f3e6cc', z + .001, .004, .02, linha=(.010, '#8d8474'))
+        B.mancha(bola(a + .012, h * .80, .012, n=8), '#4a4238')
     B.linha([(.10, .62), (.40, -.26)], .016, cor)
     B.forma(cv([(.12, .03), (.14, .36), (.20, .47), (.27, .50), (.31, .42), (.31, .30), (.36, .05)], 6), cor, z + .002, .004, .02, linha=(.010, risco))
     B.mancha(bola(.285, .42, .012, n=8), '#ffcf4a')
@@ -557,7 +572,8 @@ def elmo_corintio(L, x, y, k, g, vira, z, tom, crista, w=.0022, risco=RISCO, enf
     E = cv([(.092, .078), (.112, .015), (.114, -.052), (.106, -.128), (.078, -.146), (.040, -.112), (.008, -.082), (-.030, -.094), (-.068, -.138), (-.122, -.158), (-.108, -.090), (-.120, -.015),
         (-.116, .058), (-.080, .122), (-.012, .150), (.052, .132)], 7)
     verniz(M, E, z + .006, .016, .050, tom, W, risco)
-    olho = une(cv([(.018, .004), (.050, .026), (.088, .018), (.094, -.004), (.062, -.018), (.034, -.012)], 6), cv([(.074, .0), (.094, -.004), (.093, -.060), (.086, -.136), (.076, -.140), (.074, -.060)], 5))
+    olho = une(cv([(.018, .004), (.050, .026), (.088, .018), (.094, -.004), (.062, -.018), (.034, -.012)], 6),
+        cv([(.074, .0), (.094, -.004), (.093, -.060), (.086, -.136), (.076, -.140), (.074, -.060)], 5))
     M.forma(limpa(olho), '#0b0706', z + .002, .001, .01, linha=(W * 1.2, risco))
     M.forma(cv([(.036, .002), (.058, .014), (.082, .006), (.060, -.008)], 5), '#fff3d6', z + .006, .003, .006); M.mancha(bola(.066, .003, .0085, n=14), '#1a100c')
     if enfeite:
@@ -575,13 +591,11 @@ def polvo(L, cor, w=.010, risco=NEGRO2, z=.05):
     [(L.mancha(bola(s_ * .080, .13, .050, n=18), risco), L.mancha(bola(s_ * .080, .13, .022, n=12), cor)) for s_ in (1, -1)]
 
 
-def tres_pernas(L, cor, w=.010, risco=NEGRO2, z=.05):
-    for i in range(3):
-        M = L.em(0, 0, 1, 2 * pi * i / 3 + .3)
-        M.forma(limpa(une(carne((0, 0), (.42, .10), [.13, .15, .11, .08], [.13, .13, .10, .08]), carne((.42, .10), (.50, .52), [.06, .11, .09, .05], [.075, .05, .04, .045]), bola(.42, .10, .075),
-            cv([(.45, .50), (.47, .62), (.55, .60), (.72, .52), (.70, .47), (.56, .49)], 5))), cor, z, .010, .05, linha=(w, risco))
-        M.linha(ab([(.10, .03), (.24, .08), (.36, .09)], 5), w, risco, .6)
-    L.forma(bola(0, 0, .13, n=24), cor, z + .003, .010, .04, linha=(w, risco)); L.risco(bola(0, 0, .06, n=16), w, risco)
+def golfinho_(L, cor, w=.010, risco=NEGRO2, z=.05):
+    """The dolphin on the red shield, leaping, and one wave under it."""
+    import grego_c as gc
+    gc.delfim(L, [(-.80, -.30), (-.42, .22), (.12, .34), (.58, -.02)], .50, z, tom=(cor, '#d9c49c'), ventre='#fffaf0', risco=risco, olho_='#e8b45a', w=w)
+    L.linha(ab([(-.62, -.55), (-.35, -.46), (-.08, -.58), (.20, -.48), (.46, -.60), (.66, -.52)], 8), [.02, .06, .06, .02], cor)
 
 
 def touro_frente(L, cor, w=.010, risco=RISCO, z=.05):
@@ -590,7 +604,8 @@ def touro_frente(L, cor, w=.010, risco=RISCO, z=.05):
         L.forma(mo.fita(ab([(s_ * .14, .26), (s_ * .42, .24), (s_ * .58, .46), (s_ * .50, .72)], 8), [.15, .14, .10, .02]), '#fff0d2', z, .010, .04, linha=(w, NEGRO2))
         L.forma(cv([(s_ * .18, .12), (s_ * .42, .10), (s_ * .50, .0), (s_ * .32, -.02), (s_ * .18, .02)], 5), cor, z, .008, .03, linha=(w, risco))
     L.forma(cv(e([(0, .36), (.16, .33), (.21, .16), (.16, -.12), (.13, -.36), (.15, -.50), (.08, -.60), (0, -.62)]), 6), cor, z + .003, .014, .08, linha=(w, risco))
-    [(L.forma(bola(s_ * .115, .10, .048, .036, n=16), '#fff0d2', z + .006, .004, .02, linha=(w * .8, risco)), L.mancha(bola(s_ * .110, .10, .020, n=10), '#a3231c'), L.mancha(bola(s_ * .06, -.50, .022, n=10), '#e08a45')) for s_ in (1, -1)]
+    [(L.forma(bola(s_ * .115, .10, .048, .036, n=16), '#fff0d2', z + .006, .004, .02, linha=(w * .8, risco)), L.mancha(bola(s_ * .110, .10, .020, n=10), '#a3231c'),
+        L.mancha(bola(s_ * .06, -.50, .022, n=10), '#e08a45')) for s_ in (1, -1)]
     [L.linha(mo.espiral((i - 1) * .10, .26, .045, .01, i, 1.3, 16), w, risco, .6) for i in range(3)]
 
 
@@ -603,11 +618,13 @@ def escudo(L, x, y, r, z, campo, aro, emblema, w=.0024, risco=RISCO):
 
 def hopliton(L, k, z, saia_, lanca_=None, cnem=('#e6a64c', '#80461a')):
     """One man of the wall, looking left: the stride, the greaves, the kilt, the breast behind the shield."""
-    t = -1; perna(L, (-.01, .47), (.075, .250), (.190, .060), pi + .50, 1.0, 1, z, musculo=False); perna(L, (.02, .47), (-.115, .285), (-.085, .045), pi, 1.0, 1, z + .004, musculo=False)
+    t = -1; perna(L, (-.01, .47), (.075, .250), (.190, .060), pi + .50, 1.0, 1, z, musculo=False)
+    perna(L, (.02, .47), (-.115, .285), (-.085, .045), pi, 1.0, 1, z + .004, musculo=False)
     for J, A in (((.075, .250), (.190, .060)), ((-.115, .285), (-.085, .045))):
         d = V(*A) - V(*J); J2, A2 = V(*J) - d * .16, V(*A) - d * .06; g = carne(J2, A2, [.030, .040, .036, .028, .024], [.034, .050, .054, .036, .025])
         verniz(L, g, z + .006, .008, .03, cnem, .0026, NEGRO2)
-        incs(L, [[J2 + d * .18 + V(.012, 0), J2 + d * .45 + V(.022, 0), J2 + d * .75 + V(.008, 0)], [J2 + d * .12 + V(-.012, 0), J2 + d * .22 + V(0, 0), J2 + d * .12 + V(.014, 0)]], .0030, '#5a2c12')
+        incs(L, [[J2 + d * .18 + V(.012, 0), J2 + d * .45 + V(.022, 0), J2 + d * .75 + V(.008, 0)],
+            [J2 + d * .12 + V(-.012, 0), J2 + d * .22 + V(0, 0), J2 + d * .12 + V(.014, 0)]], .0030, '#5a2c12')
     S_ = cv([(-.105, .565), (.100, .565), (.140, .440), (.125, .355), (.060, .372), (.0, .352), (-.060, .372), (-.130, .350), (-.150, .430)], 6)
     pano(L, S_, saia_, [[(-.085 + .034 * i, .56), (-.118 + .046 * i, .365)] for i in range(6)], z + .010, .026, red=.010, omb=.04)
     barra(L, ab([(-.138, .372), (-.060, .388), (.0, .368), (.060, .388), (.130, .372)], 6), .018, NEGRO2, passo=.016, z=z + .016)
@@ -622,25 +639,25 @@ def hoplita():
     G = 1.30; d = V(cos(G), sin(G))
     def lanca_(x, y0, c, z, cor, ponta, w=.0085):
         a = V(x, y0); b = a + d * c; T.linha([a, b], w + .003, '#4a1f10'); T.forma(mo.fita([a, b], w), cor, z, .004, .005)
-        T.forma(mo.poe(cv([(-.012, 0), (.012, .013), (.050, .010), (.088, 0), (.050, -.010), (.012, -.013)], 5), b[0], b[1], G), ponta, z + .002, .005, .008, linha=(.0020, '#4a1f10'))
+        T.forma(mo.poe(cv([(-.012, 0), (.012, .013), (.050, .010), (.088, 0), (.050, -.010), (.012, -.013)], 5), b[0], b[1], G), ponta, z + .002, .005, .008,
+            linha=(.0020, '#4a1f10'))
         T.linha([b + d * .006, b + d * .070], .0014, '#4a1f10', .6)
     for i, (x, c) in enumerate(((.055, .56), (.150, .69), (.245, .66), (.340, .70), (.435, .67), (.530, .70), (.615, .64))): lanca_(x, .18, c, .003, '#b0703a', '#8a5a34', .0060)
     for x in (.205, .385, .575, .755):                               # (the second rank: only heads and crests, in thinner glaze)
         elmo_corintio(N, x, .690 + .010 * sin(x * 30), .56, .05, True, .007, ('#a0603a', '#5a2c18'), (('#c98a52', '#8a5230'), '#e8c088'), .0016, '#f0c890', False)
     men = [(.690, .046, .715, (VINHO, VINHO2), (('#e6a64c', '#80461a')), (('#f3dfb4', '#b08a56'), VINHO), ('#e0a04a', '#8a4e1c'), touro_frente, (NEGRO, NEGRO2)),
-        (.490, .038, .730, ('#f3dfb4', '#b08a56'), (NEGRO, NEGRO2), ((NEGRO, NEGRO2), '#e6a64c'), ('#b03c30', '#5a1414'), tres_pernas, BRANCO),
+        (.490, .038, .730, ('#f3dfb4', '#b08a56'), (NEGRO, NEGRO2), ((NEGRO, NEGRO2), '#e6a64c'), ('#b03c30', '#5a1414'), golfinho_, BRANCO),
         (.290, .030, .745, (VINHO, VINHO2), (('#eab45c', '#8a4e1c')), (('#b8402f', '#5a1717'), BRANCO), (NEGRO, NEGRO2), polvo, BRANCO)]
     for i, (x, y, k, saia_, elmo_, cr, campo, em, cor) in enumerate(men):
-        z = .012 + .013 * i; lanca_(x - .035, y + .24, .60, z - .003, '#6a3218', '#fff0cc'); L = N.em(x, y, k); hopliton(L, k, z, saia_)
+        z = .012 + .013 * i; L = N.em(x, y, k); hopliton(L, k, z, saia_)
         elmo_corintio(L, -.030, .905, 1.0, .06, True, z + .014, elmo_, cr, .0024, RISCO if elmo_[0] == NEGRO else '#4a1f10')
-        if em is touro_frente: escudo(N, x - .050, y + .585 * k, .146, z + .020, campo, ('#e6a64c', '#80461a'), lambda M: touro_frente(M, (NEGRO, NEGRO2, (-.05, .2), .5), .018, z=z + .030 - M.z0), risco='#4a1f10')
+        lanca_(x + .045, y + .44, .42, z + .019, '#8a4a22', '#fff0cc', .0110)
+        if em is touro_frente:
+            escudo(N, x - .050, y + .585 * k, .146, z + .020, campo, ('#e6a64c', '#80461a'), lambda M: touro_frente(M, (NEGRO, NEGRO2, (-.05, .2), .5), .018, z=z + .030 - M.z0),
+                risco='#4a1f10')
         else: escudo(N, x - .050, y + .585 * k, .146, z + .020, campo, ('#e6a64c', '#80461a'), lambda M, em=em, cor=cor: em(M, cor, .018, z=z + .030))
-    # the ground, the dust their feet raise
+    # the ground
     verniz(N, caixa(-.02, -.05, .82, .030), .050, .004, .01); ornato(T, lambda c, p: mo.meandro(c, p, .80, .003, .025, 24), RISCO)
-    for i in range(20):
-        x = r.uniform(.05, .78); q = r.uniform(.010, .022)
-        T.forma(bola(x, .036 + r.uniform(0, .018), q, n=20), ('#f6d9a4', '#c08a4c', (x - q * .3, .05), q * 1.6), .052, .005, q * .9, linha=(.0014, '#8a4a22'))
-        T.linha(mo.espiral(x, .042, q * .6, .002, i, 1.2, 14), .0013, '#8a4a22', .5)
     return pronto(T)
 
 
@@ -651,7 +668,9 @@ def sobe(x0, y0, y1, a, voltas, f=0., m=9): u = np.linspace(0, 1, m); return [(x
 def fumo(T, pts, larg, cor, alfa=.5, bor=.006, fio=True):
     """A ribbon of vapour: soft, turned on itself, its edge caught by the light."""
     P = ab(pts, 14); f = mo.fita(P, larg, (1, 1)); suave(T, f, cor, alfa, bor)
-    if fio: T.linha(ao_lado(P, np.array(larg) * .40), [.0004, .0030, .0024, .0004], '#fff2dc', .25, alfa=min(1, alfa + .2)); T.linha(ao_lado(P, -np.array(larg) * .25), [.0004, .0018, .0016, .0004], '#fff2dc', .2, alfa=alfa)
+    if fio:
+        T.linha(ao_lado(P, np.array(larg) * .40), [.0004, .0030, .0024, .0004], '#fff2dc', .25, alfa=min(1, alfa + .2))
+        T.linha(ao_lado(P, -np.array(larg) * .25), [.0004, .0018, .0016, .0004], '#fff2dc', .2, alfa=alfa)
 
 
 def ramo_louro(T, pts, z, n=11, comp=.062, cor=('#8fa35a', '#465a2a'), risco='#1a140c', bagas=True):
@@ -670,36 +689,44 @@ def delfos():
     """The Pythia on the tripod over the cleft: the breath of the earth goes up, and in it the old serpent says a word at her ear."""
     T = nova('#2a1a20', 91); chao(T, '#6a3440', '#140c12', (.40, .42), .60, .45); N = T.em(0, 0); r = np.random.default_rng(8); PR = '#1c1210'
     for i in range(14):                                               # (the rock of the cave, in dim courses)
-        x, y = r.uniform(.0, .8), r.uniform(.25, .88); h = r.uniform(.03, .08); T.linha(ab([(x - h, y - .01), (x, y + h * .3), (x + h, y)], 5), [.0006, .003, .0006], '#8a5054', .6, alfa=.6)
+        x, y = r.uniform(.0, .8), r.uniform(.25, .88); h = r.uniform(.03, .08)
+        T.linha(ab([(x - h, y - .01), (x, y + h * .3), (x + h, y)], 5), [.0006, .003, .0006], '#8a5054', .6, alfa=.6)
     suave(T, bola(.37, .10, .30, .10), '#ff8a30', .85, .05); suave(T, bola(.37, .30, .22, .26), '#e86a2c', .40, .07)
     # the breath, behind her; and what it makes
-    for p, l, a in ((sobe(.25, .05, .94, .075, 1.6), [.03, .08, .10, .11, .10, .07], .36), (sobe(.565, .05, .94, .075, 1.5, 2.6), [.03, .08, .11, .12, .11, .08], .38), (sobe(.690, .10, .80, .050, 1.4, .8), [.02, .05, .07, .06, .02], .30)):
-        fumo(T, p, l, '#f3c9a8', a, .012)
-    cobra(N, [(.30, .03), (.12, .08), (.065, .22), (.150, .34), (.085, .47), (.070, .590), (.135, .655), (.185, .668)], [.030, .062, .074, .078, .072, .064, .054, .042], .125, False, .28,
+    for p, l, a in ((sobe(.25, .05, .94, .075, 1.6), [.03, .08, .10, .11, .10, .07] , .62), (sobe(.565, .05, .94, .075, 1.5, 2.6), [.03, .08, .11, .12, .11, .08], .62),
+        (sobe(.690, .10, .80, .050, 1.4, .8), [.02, .05, .07, .06, .02], .50)):
+        fumo(T, p, l, '#ffe6cc', a, .010)
+    cobra(N, [(.30, .03), (.12, .08), (.065, .22), (.150, .34), (.085, .47), (.056, .590), (.064, .690), (.094, .758), (.138, .790)], [.030, .062, .074, .078, .072, .064, .058, .050, .040], .125, False, .28,
         tom=('#a8707a', '#3c2230'), ventre='#f3d9c4', lado=-1, z=.006, pinta='#e89a5c', risco='#f3c4a0', olho='#ffe08a')
     # the cleft
-    CH = [(-.02, .115), (.10, .125), (.19, .105), (.235, .070), (.30, .062), (.345, .036), (.40, .052), (.46, .040), (.52, .072), (.585, .105), (.70, .120), (.82, .108), (.82, -.05), (-.02, -.05)]
+    CH = [(-.02, .115), (.10, .125), (.19, .105), (.235, .070), (.30, .062), (.345, .036), (.40, .052), (.46, .040), (.52, .072), (.585, .105), (.70, .120), (.82, .108),
+        (.82, -.05), (-.02, -.05)]
     verniz(N, CH, .010, .010, .03, ('#5a3632', '#1c1012'), .0026, '#e88a4a')
     FE = [(.225, .052), (.29, .046), (.335, .018), (.40, .034), (.47, .020), (.535, .056), (.49, -.02), (.26, -.02)]; suave(T, FE, '#ffb040', .9, .016)
     T.forma(FE, ('#fff6c0', '#ff9a34', (.38, .02), .14), .002, .001, .01, linha=(.0040, '#ffd98a'))
-    for p in ([(.225, .055), (.170, .080), (.120, .072), (.060, .088)], [(.535, .058), (.580, .042), (.640, .052), (.700, .034)], [(.170, .080), (.150, .105)], [(.300, .045), (.292, .072)], [(.455, .024), (.470, .058)]):
+    for p in ([(.225, .055), (.170, .080), (.120, .072), (.060, .088)], [(.535, .058), (.580, .042), (.640, .052), (.700, .034)], [(.170, .080), (.150, .105)],
+        [(.300, .045), (.292, .072)], [(.455, .024), (.470, .058)]):
         suave(T, mo.fita(ab(p, 3), .012), '#ff9a34', .8, .008); T.linha(ab(p, 3), [.0075, .0045, .0010], '#ffe08a', .3)
-    for x, y, h in ((.10, .06, .07), (.66, .05, .08), (.74, .08, .04), (.05, .02, .04)): T.linha(ab([(x - h, y), (x, y + h * .22), (x + h, y - .005)], 5), [.0006, .003, .0006], '#e88a4a', .7, alfa=.6)
+    for x, y, h in ((.10, .06, .07), (.66, .05, .08), (.74, .08, .04), (.05, .02, .04)):
+        T.linha(ab([(x - h, y), (x, y + h * .22), (x + h, y - .005)], 5), [.0006, .003, .0006], '#e88a4a', .7, alfa=.6)
     # the tripod: gilt bronze, lion's feet, two great rings
     oj = (.0024, '#4a2a10')
     for x in (.225, .505): T.ouro(limpa(une_dif(bola(x, .425, .048, n=40), bola(x, .425, .032, n=34))), .012, .005, .008, oj)
     for a, b in (((.245, .33), (.165, .085)), ((.480, .33), (.560, .085)), ((.3625, .29), (.3625, .075))):
         a, b = V(*a), V(*b); T.ouro(mo.fita([a, b], [.024, .020, .024]), .014, .008, .010, oj); T.linha([a, b], .0024, '#6a4214', .8)
-        T.ouro(cv([tuple(b + V(-.022, -.004)), tuple(b + V(-.014, .024)), tuple(b + V(.014, .024)), tuple(b + V(.026, .002)), tuple(b + V(.026, -.012)), tuple(b + V(-.024, -.014))], 4), .018, .007, .010, oj)
+        T.ouro(cv([tuple(b + V(-.022, -.004)), tuple(b + V(-.014, .024)), tuple(b + V(.014, .024)), tuple(b + V(.026, .002)), tuple(b + V(.026, -.012)),
+            tuple(b + V(-.024, -.014))], 4), .018, .007, .010, oj)
         [T.linha([tuple(b + V(o, -.012)), tuple(b + V(o, .004))], .0020, '#6a4214', .8) for o in (-.006, .010)]
-    T.ouro(mo.fita(ab([(.205, .195), (.3625, .175), (.520, .195)], 8), .014), .016, .006, .007, oj); T.ouro(mo.fita(ab([(.225, .245), (.29, .185), (.3625, .240), (.435, .185), (.500, .245)], 8), .008), .013, .004, .004, oj)
+    T.ouro(mo.fita(ab([(.205, .195), (.3625, .175), (.520, .195)], 8), .014), .016, .006, .007, oj)
+    T.ouro(mo.fita(ab([(.225, .245), (.29, .185), (.3625, .240), (.435, .185), (.500, .245)], 8), .008), .013, .004, .004, oj)
     BC = cv([(.195, .372), (.215, .312), (.285, .268), (.3625, .258), (.440, .268), (.510, .312), (.530, .372)], 7); T.ouro(BC, .020, .016, .045, oj)
     ornato(T, lambda c, p: [c.drawPath(mo.via(mo.poe(cv([(0, 0), (.30, .16), (.8, .10), (1, 0), (.8, -.10), (.30, -.16)], 5), .3625 + .150 * cos(a) * .55, .352 + .092 * sin(a) * .55, a, .040), True),
         p) for a in np.linspace(pi + .30, 2 * pi - .30, 11)], '#8a5a1c')
     # she: the himation down her back, the long dress over her knees, the arms, the veil
     BR = ('#fff4de', '#d3b890'); VE = ('#f0964c', '#a84c1e'); LN = '#2a1410'
     MA = cv([(.300, .800), (.245, .740), (.225, .620), (.205, .500), (.190, .395), (.165, .300), (.215, .315), (.255, .290), (.290, .390), (.350, .560), (.360, .700)], 7)
-    pano(N, MA, (VINHO, VINHO2), [[(.285, .770), (.250, .620), (.215, .330)], [(.305, .740), (.275, .600), (.250, .320)], [(.330, .700), (.300, .560), (.275, .400)]], .020, .022, risco='#f0b080')
+    pano(N, MA, (VINHO, VINHO2), [[(.285, .770), (.250, .620), (.215, .330)], [(.305, .740), (.275, .600), (.250, .320)], [(.330, .700), (.300, .560), (.275, .400)]], .020, .022,
+        risco='#f0b080')
     semeia(N, MA, .036, '#ffd9a0', .0055, 'estrela', w=.0018)
     ve2 = cv([(.300, .665), (.275, .580), (.285, .480), (.270, .385), (.300, .350), (.400, .372), (.480, .352), (.490, .260), (.478, .170), (.505, .160), (.540, .172), (.575, .158), (.612, .172),
         (.640, .162), (.632, .300), (.628, .410), (.600, .455), (.520, .470), (.440, .480), (.448, .580), (.420, .660), (.370, .690)], 7)
@@ -709,7 +736,8 @@ def delfos():
     semeia(N, ve2, .030, LN, .0045, 'cruz', w=.0016)
     barra(N, ab([(.480, .182), (.505, .172), (.540, .184), (.575, .170), (.612, .184), (.638, .174)], 6), .022, NEGRO2, '#f0b060', 'chave', .020, .046)
     N.ouro(mo.fita(ab([(.282, .492), (.335, .476), (.400, .478), (.444, .492)], 6), .016), .046, .004, .006, (.0018, LN))
-    verniz(N, cv([(.560, .160), (.600, .165), (.665, .140), (.690, .128), (.680, .118), (.570, .118)], 5), .028, .008, .015, BR, .0022, LN); verniz(N, caixa(.480, .085, .720, .118), .026, .006, .01, ('#8a5a48', '#3a1f1c'), .0024, '#e88a4a')
+    verniz(N, cv([(.560, .160), (.600, .165), (.665, .140), (.690, .128), (.680, .118), (.570, .118)], 5), .028, .008, .015, BR, .0022, LN)
+    verniz(N, caixa(.480, .085, .720, .118), .026, .006, .01, ('#8a5a48', '#3a1f1c'), .0024, '#e88a4a')
     # the far arm with the bowl
     braco(N, (.425, .592), (.505, .528), (.590, .520), .95, -1, .028, BR, risco=LN, musculo=False); mao(N, .588, .520, .05, 1.05, 'aberta', 1, .030, BR, risco=LN)
     T.ouro(cv([(.600, .548), (.625, .522), (.660, .516), (.695, .522), (.722, .548), (.660, .554)], 6), .036, .008, .012, oj)
@@ -718,11 +746,14 @@ def delfos():
     ramo_louro(T, [(.500, .420), (.540, .540), (.580, .660), (.650, .775)], .050, 10, .070)
     braco(N, (.330, .620), (.392, .480), (.520, .528), 1.10, -1, .052, BR, risco=LN, musculo=False); mao(N, .518, .527, .32, 1.15, 'punho', 1, .056, BR, risco=LN)
     [N.ouro(mo.fita(p, .010), .066, .003, .004, (.0016, LN)) for p in ([(.494, .505), (.486, .533)], [(.352, .535), (.390, .560)])]
-    pano(N, cv([(.395, .640), (.440, .632), (.470, .590), (.468, .548), (.425, .535), (.390, .560)], 6), VE, [[(.425, .632), (.430, .590), (.420, .545)], [(.446, .625), (.452, .590), (.448, .548)]], .031, .016, risco=LN)
-    pano(N, cv([(.300, .672), (.345, .690), (.378, .640), (.386, .570), (.350, .540), (.300, .555), (.284, .610)], 6), VE, [[(.325, .675), (.325, .610), (.320, .550)], [(.352, .670), (.358, .610), (.355, .550)]], .064, .018, risco=LN)
+    pano(N, cv([(.395, .640), (.440, .632), (.470, .590), (.468, .548), (.425, .535), (.390, .560)], 6), VE,
+        [[(.425, .632), (.430, .590), (.420, .545)], [(.446, .625), (.452, .590), (.448, .548)]], .031, .016, risco=LN)
+    pano(N, cv([(.300, .672), (.345, .690), (.378, .640), (.386, .570), (.350, .540), (.300, .555), (.284, .610)], 6), VE,
+        [[(.325, .675), (.325, .610), (.320, .550)], [(.352, .670), (.358, .610), (.355, .550)]], .064, .018, risco=LN)
     # the head thrown back a little, the veil, the band of laurel
-    rosto(N, .372, .748, .70, .14, z=.050, tom='branco', cabelo='longo', veu=True, cor_fita=('#fff6e4', '#cdb79a'), nariz=-.3, queixo=-.2, boca=.9, w=.0022)
-    for p, l, a in ((sobe(.265, .02, .33, .035, 1.0), [.014, .036, .030, .004], .50), (sobe(.465, .02, .30, .030, 1.0, 2.6), [.014, .034, .028, .004], .45), (sobe(.355, .02, .25, .024, .9, 1.2), [.012, .030, .024, .004], .45)):
+    rosto(N, .372, .748, .72, .24, z=.050, tom='branco', cabelo='longo', veu=True, cor_fita=('#fff6e4', '#cdb79a'), nariz=-.3, queixo=-.2, boca=.9, w=.0022)
+    for p, l, a in ((sobe(.265, .02, .33, .035, 1.0), [.014, .036, .030, .004], .50), (sobe(.465, .02, .30, .030, 1.0, 2.6), [.014, .034, .028, .004], .45),
+        (sobe(.355, .02, .25, .024, .9, 1.2), [.012, .030, .024, .004], .45)):
         fumo(T, p, l, '#ffe0b8', a, .007)
     return pronto(T, sujo=.02)
 
@@ -732,7 +763,8 @@ def _alado(T, x, y, k, g, z, jeito, vira=False, tom=('#4a3a3e', '#140d10'), risc
     L = T.em(x, y, k, g, vira); W = .0018 / k; o = '#ffcf5a'
     if jeito == 'morcego':
         for s_ in (1, -1):
-            verniz(L, cv([(s_ * .06, .12), (s_ * .30, .42), (s_ * .62, .52), (s_ * 1.0, .30), (s_ * .86, .10), (s_ * .84, -.14), (s_ * .62, -.04), (s_ * .50, -.26), (s_ * .32, -.08), (s_ * .10, -.20)], 5), z, .03, .08, tom, W, risco)
+            verniz(L, cv([(s_ * .06, .12), (s_ * .30, .42), (s_ * .62, .52), (s_ * 1.0, .30), (s_ * .86, .10), (s_ * .84, -.14), (s_ * .62, -.04), (s_ * .50, -.26),
+                (s_ * .32, -.08), (s_ * .10, -.20)], 5), z, .03, .08, tom, W, risco)
             [inc(L, [(s_ * .30, .40), (s_ * a, b)], W, risco) for a, b in ((.82, -.10), (.50, -.22), (.62, .10))]
         verniz(L, cv([(-.12, .10), (-.15, .34), (-.06, .24), (.06, .24), (.15, .34), (.12, .10), (.10, -.26), (0, -.40), (-.10, -.26)], 5), z + .003, .04, .08, tom, W, risco)
         [L.mancha(bola(s_ * .05, .13, .028, n=10), o) for s_ in (1, -1)]; L.linha([(-.05, .03), (-.02, .0), (.02, .0), (.05, .03)], W * 1.4, o)
@@ -745,14 +777,18 @@ def _alado(T, x, y, k, g, z, jeito, vira=False, tom=('#4a3a3e', '#140d10'), risc
         verniz(L, bola(0, -.05, .075, .30, n=22), z + .004, .03, .05, tom, W, risco)
     elif jeito == 'corvo':
         verniz(L, cv([(.0, .06), (-.10, .40), (-.40, .74), (-.62, .80), (-.52, .56), (-.64, .50), (-.50, .36), (-.56, .24), (-.30, .02)], 5), z - .002, .03, .08, tom, W, risco)
-        C = cv([(.98, .10), (.72, .22), (.54, .26), (.40, .18), (.16, .14), (-.20, .06), (-.56, -.06), (-.98, -.08), (-.96, -.22), (-.60, -.24), (-.16, -.22), (.22, -.10), (.46, .02), (.62, .08)], 6)
+        C = cv([(.98, .10), (.72, .22), (.54, .26), (.40, .18), (.16, .14), (-.20, .06), (-.56, -.06), (-.98, -.08), (-.96, -.22), (-.60, -.24), (-.16, -.22), (.22, -.10),
+            (.46, .02), (.62, .08)], 6)
         verniz(L, C, z, .04, .10, tom, W, risco)
-        verniz(L, cv([(.26, .10), (.22, .46), (.0, .84), (-.20, .96), (-.16, .70), (-.32, .66), (-.22, .46), (-.36, .36), (-.20, .16), (.0, -.06)], 5), z + .003, .03, .08, tom, W, risco)
+        verniz(L, cv([(.26, .10), (.22, .46), (.0, .84), (-.20, .96), (-.16, .70), (-.32, .66), (-.22, .46), (-.36, .36), (-.20, .16), (.0, -.06)], 5), z + .003, .03, .08, tom, W,
+            risco)
         [inc(L, [(.10, .14), (-.04 - .10 * i, .40 + .10 * i)], W, risco) for i in range(3)]; L.forma(bola(.58, .17, .035, n=12), o, z + .004, .01, .02, linha=(W, NEGRO2))
         inc(L, [(.92, .10), (.76, .12), (.66, .08)], W, risco)
     else:
-        P = ab([(.05, -.30), (-.10, -.70), (.14, -1.05), (-.02, -1.40), (.16, -1.70)], 8); verniz(L, mo.fita(P, [.52, .40, .26, .14, .02]), z - .002, .04, .10, tom, W, risco); [inc(L, ao_lado(P, o_)[6:-6:4], W, risco) for o_ in (.06, -.07)]
-        verniz(L, cv([(0, .42), (.26, .34), (.34, .08), (.26, -.22), (.10, -.44), (-.10, -.44), (-.26, -.22), (-.34, .08), (-.26, .34)], 6), z, .05, .14, ('#6a5458', '#1c1216'), W, risco)
+        P = ab([(.05, -.30), (-.10, -.70), (.14, -1.05), (-.02, -1.40), (.16, -1.70)], 8); verniz(L, mo.fita(P, [.52, .40, .26, .14, .02]), z - .002, .04, .10, tom, W, risco)
+        [inc(L, ao_lado(P, o_)[6:-6:4], W, risco) for o_ in (.06, -.07)]
+        verniz(L, cv([(0, .42), (.26, .34), (.34, .08), (.26, -.22), (.10, -.44), (-.10, -.44), (-.26, -.22), (-.34, .08), (-.26, .34)], 6), z, .05, .14, ('#6a5458', '#1c1216'),
+            W, risco)
         for s_ in (1, -1):
             L.forma(cv([(s_ * .05, .02), (s_ * .13, .13), (s_ * .25, .12), (s_ * .19, .0)], 5), o, z + .004, .01, .03, linha=(W, NEGRO2))
             L.mancha(bola(s_ * .14, .06, .028, n=10), NEGRO2); inc(L, [(s_ * .03, .12), (s_ * .15, .22), (s_ * .28, .24)], W * 2.2, risco)
@@ -765,14 +801,15 @@ def pandora():
     T = nova('#f0dfb8', 101); chao(T, '#fffae6', '#e2bd84', (.45, .60), .72, .25); N = T.em(0, 0); LN = '#4a1c14'
     # the whirl: long strokes of smoke round one eye, darkening toward the mouth of the jar
     C = V(.345, .610)
-    def vento(f0, r0, voltas, m=170): t = np.linspace(0, 1, m); a = f0 + voltas * 2 * pi * t; q = r0 + (.42 - r0) * t ** 1.15; return np.stack([C[0] + np.cos(a) * q * 1.02, C[1] + np.sin(a) * q * .82 - .10 * (1 - t) ** 2], 1)
-    for i in range(9):
-        P = vento(-1.5 + i * .70, .03 + .012 * (i % 3), .80); T.linha(P, [.006, .030 + .010 * (i % 3), .034, .018, .002], '#4a3036', alfa=.30)
-        T.linha(ao_lado(P, .010), [.001, .004, .003, .0006], '#2a1a1e', alfa=.7); T.linha(ao_lado(P, -.012), [.001, .0024, .002, .0004], '#7c2a24', alfa=.8)
+    def vento(f0, r0, voltas, m=170):
+        t = np.linspace(0, 1, m); a = f0 + voltas * 2 * pi * t; q = r0 + (.42 - r0) * t ** 1.15
+        return np.stack([C[0] + np.cos(a) * q * 1.02, C[1] + np.sin(a) * q * .82 - .10 * (1 - t) ** 2], 1)
+    for i in range(3):                                                 # (three broad rings, each with its edges)
+        P = vento(-1.5 + i * 2.09, .035, .95); T.linha(P, [.010, .052, .060, .034, .004], '#3a2228', alfa=.42)
+        T.linha(ao_lado(P, .026), [.001, .005, .005, .0008], '#1c1012', alfa=.85); T.linha(ao_lado(P, -.026), [.001, .0036, .003, .0006], '#8c2a24', alfa=.9)
     suave(T, cv([(.24, .36), (.30, .46), (.26, .60), (.40, .66), (.44, .52), (.37, .44), (.40, .36)], 6), '#1c1012', .75, .03)
-    FO = [('mascara', .345, .655, .105, .12, False), ('morcego', .520, .800, .115, -.25, False), ('corvo', .215, .560, .115, 2.45, True), ('mariposa', .245, .765, .100, .40, False),
-        ('mascara', .095, .600, .075, .60, False), ('corvo', .385, .850, .085, .15, False), ('morcego', .110, .410, .080, .55, False), ('mariposa', .690, .770, .070, -.5, False),
-        ('corvo', .640, .685, .070, .50, False), ('morcego', .285, .480, .066, -.35, False)]
+    FO = [('mascara', .345, .655, .105, .12, False), ('morcego', .520, .800, .115, -.25, False), ('mariposa', .235, .770, .120, .40, False),
+        ('mascara', .120, .590, .105, .45, False), ('morcego', .100, .420, .095, .55, False)]
     for i, (j, x, y, k, g, v) in enumerate(FO): _alado(T, x, y, k, g, .008 + .0015 * (len(FO) - i), j, v)
     cobra(N, [(.300, .400), (.215, .440), (.235, .500), (.165, .505)], [.012, .022, .022, .018], .048, None, .5, z=.020, tom=('#4a3a3e', '#140d10'), risco='#c9a070', pinta=None);
     # the girl, leaning away; the lid lifted in one hand, the other held up against it
@@ -780,27 +817,34 @@ def pandora():
     CB = cv([(.640, .600), (.690, .600), (.735, .520), (.740, .430), (.715, .365), (.690, .380), (.668, .470), (.640, .540)], 7); verniz(N, CB, .022, .010, .03)
     incs(N, [[(.665, .590), (.700, .510), (.705, .400)], [(.690, .590), (.722, .510), (.722, .400)]], .0024)
     braco(N, (.600, .500), (.560, .420), (.515, .470), .92, 1, .022, PV, risco=LN, musculo=False)
-    VT = cv([(.590, .545), (.655, .550), (.690, .500), (.672, .410), (.676, .330), (.725, .180), (.765, .050), (.690, .035), (.620, .048), (.550, .032), (.490, .050), (.545, .200), (.572, .330), (.565, .420), (.560, .500)], 8)
+    VT = cv([(.590, .545), (.655, .550), (.690, .500), (.672, .410), (.676, .330), (.725, .180), (.765, .050), (.690, .035), (.620, .048), (.550, .032), (.490, .050),
+        (.545, .200), (.572, .330), (.565, .420), (.560, .500)], 8)
     pano(N, VT, VS, [[(.606, .330), (.565, .190), (.520, .050)], [(.622, .335), (.600, .190), (.575, .045)], [(.638, .335), (.640, .190), (.635, .045)], [(.652, .335), (.680, .190), (.695, .045)],
         [(.664, .330), (.712, .190), (.740, .055)], [(.590, .520), (.596, .440), (.600, .370)], [(.640, .520), (.640, .440), (.636, .370)]], .026, .022, red=.014, omb=.05, risco='#ffc08a')
     semeia(N, cv([(.580, .325), (.668, .325), (.705, .180), (.735, .060), (.520, .060), (.560, .200)], 5), .034, '#ffd9a0', .0058, 'estrela', w=.0020)
     barra(N, ab([(.498, .078), (.550, .062), (.620, .076), (.690, .064), (.755, .078)], 7), .034, NEGRO2, jeito='chave', passo=.026, z=.042)
     barra(N, ab([(.566, .338), (.622, .326), (.680, .338)], 6), .024, '#efc060', NEGRO2, 'conta', .018, .042)
     AP = cv([(.570, .545), (.620, .515), (.672, .545), (.700, .500), (.690, .420), (.655, .400), (.625, .425), (.590, .398), (.556, .425), (.552, .500)], 7)
-    pano(N, AP, ('#fff2d6', '#cba878'), [[(.590, .520), (.582, .465), (.580, .410)], [(.622, .505), (.622, .465), (.624, .425)], [(.655, .520), (.662, .465), (.662, .410)]], .036, .018, risco=LN)
+    pano(N, AP, ('#fff2d6', '#cba878'), [[(.590, .520), (.582, .465), (.580, .410)], [(.622, .505), (.622, .465), (.624, .425)], [(.655, .520), (.662, .465), (.662, .410)]], .036,
+        .018, risco=LN)
     barra(N, ab([(.560, .438), (.590, .412), (.625, .438), (.655, .413), (.690, .434)], 6), .014, VINHO, '#ffd9a0', 'dente', .014, .050)
-    rosto(N, .624, .640, .74, .16, True, .040, 'branco', 'coque', boca=1.0, olha=1, nariz=-.4, queixo=-.3, fita=True, cor_fita='#d9973c', w=.0022); N.ouro(bola(.636, .612, .0085, .012, n=16), .064, .004, .006, (.0016, LN))
+    rosto(N, .624, .640, .74, .16, True, .040, 'branco', 'coque', boca=1.0, olha=1, nariz=-.4, queixo=-.3, fita=True, cor_fita='#d9973c', w=.0022)
+    N.ouro(bola(.636, .612, .0085, .012, n=16), .064, .004, .006, (.0016, LN))
+    suave(N, bola(.575, .585, .030, .022), '#ffb84a', .55, .014)                 # (the small light, on her chin)
     braco(N, (.660, .505), (.590, .420), (.500, .535), 1.05, 1, .050, PV, risco=LN, musculo=False); mao(N, .502, .532, 2.15, 1.20, 'leque', -1, .054, PV, risco=LN)
     N.ouro(mo.fita([(.500, .508), (.524, .528)], .011), .064, .003, .004, (.0016, LN))
-    pano(N, cv([(.640, .545), (.690, .530), (.700, .470), (.668, .440), (.625, .455), (.622, .510)], 6), ('#fff2d6', '#cba878'), [[(.655, .535), (.655, .490), (.645, .455)], [(.678, .525), (.680, .490), (.672, .455)]], .056, .016, risco=LN)
+    pano(N, cv([(.640, .545), (.690, .530), (.700, .470), (.668, .440), (.625, .455), (.622, .510)], 6), ('#fff2d6', '#cba878'),
+        [[(.655, .535), (.655, .490), (.645, .455)], [(.678, .525), (.680, .490), (.672, .455)]], .056, .016, risco=LN)
     # the jar: great, black, with its bands; its mouth full of dark, and the light in it
-    J = cv([(.200, .375), (.165, .345), (.095, .290), (.062, .205), (.085, .110), (.150, .035), (.200, .005), (.400, .005), (.450, .035), (.515, .110), (.538, .205), (.505, .290), (.435, .345), (.400, .375)], 8)
+    J = cv([(.200, .375), (.165, .345), (.095, .290), (.062, .205), (.085, .110), (.150, .035), (.200, .005), (.400, .005), (.450, .035), (.515, .110), (.538, .205), (.505, .290),
+        (.435, .345), (.400, .375)], 8)
     verniz(N, J, .040, .030, .15, w=.0030)
     with N.dentro(J):
         for y0, y1 in ((.232, .238), (.296, .301), (.128, .134), (.112, .116)): N.linha(ab([(.05, y0 + .008), (.30, y0 - .012), (.55, y0 + .008)], 12), y1 - y0, RISCO, .7)
         for i in range(23):
             u = -1.15 + 2.3 * i / 22; x = .30 + .205 * sin(u)
-            N.forma(mo.fita([(x, .345 - .006 * cos(u)), (.30 + .232 * sin(u), .305 - .010 * cos(u))], [.013 * cos(u) + .002, .016 * cos(u) + .002]), (VINHO, '#e8b25c')[i % 2], .072, .003, .005)
+            N.forma(mo.fita([(x, .345 - .006 * cos(u)), (.30 + .232 * sin(u), .305 - .010 * cos(u))], [.013 * cos(u) + .002, .016 * cos(u) + .002]), (VINHO, '#e8b25c')[i % 2],
+                .072, .003, .005)
         u = np.linspace(-1.35, 1.35, 13)
         for i in range(12):
             a, b = u[i], u[i + 1]; X = lambda t, q: (.30 + .238 * sin(a + (b - a) * t), .150 + .070 * q - .012 * cos(a + (b - a) * t))
@@ -813,10 +857,12 @@ def pandora():
         suave(N, bola(.300, .378, .060, .022), '#ff9a34', .95, .014); suave(N, bola(.300, .378, .024, .014), '#fff0a8', 1., .007)
         T.ouro(mo.poe([(0, .017), (.0035, .0035), (.012, 0), (.0035, -.0035), (0, -.013), (-.0035, -.0035), (-.012, 0), (-.0035, .0035)], .300, .381), .074, .002, .003)
     # the lid, tipped up in her other hand
-    M = N.em(.452, .452, 1.10, -1.12)
-    verniz(M, cv([(-.100, .0), (-.085, .022), (-.030, .040), (.0, .042), (.030, .040), (.085, .022), (.100, .0), (.0, -.014)], 6), .078, .010, .02, ('#f0a463', '#a8562a'), .0026, NEGRO2)
-    verniz(M, cv([(-.014, .040), (-.022, .060), (.0, .074), (.022, .060), (.014, .040)], 5), .082, .010, .014, (NEGRO, NEGRO2), .0024)
-    [M.linha([(x, .030 - abs(x) * .16), (x * 1.12, .006)], .0040, NEGRO2, .6) for x in np.linspace(-.075, .075, 11)]
+    M = N.em(.452, .456, 1.16, -1.12)                                  # (round: we see its top, its rim and its knob)
+    verniz(M, bola(.0, -.006, .104, .050, n=60), .076, .008, .014, ('#c87438', '#7a3a1a'), .0026, NEGRO2)
+    verniz(M, bola(.0, .004, .100, .046, n=60), .080, .012, .05, ('#f7b071', '#b8622e'), .0024, NEGRO2)
+    M.linha(bola(.0, .008, .078, .034, n=60), .0050, NEGRO2, 1.); M.linha(bola(.0, .011, .044, .019, n=40), .0036, NEGRO2, 1.)
+    [M.linha([(.050 * cos(a), .010 + .022 * sin(a)), (.072 * cos(a), .008 + .031 * sin(a))], .0050, NEGRO2, .7) for a in np.linspace(0, 2 * pi, 17)[:-1]]
+    verniz(M, cv([(-.012, .010), (-.024, .044), (.0, .060), (.024, .044), (.012, .010)], 5), .090, .012, .016, (NEGRO, NEGRO2), .0024)
     mao(N, .520, .468, 2.85, .95, 'pega', 1, .090, PV, risco=LN)
     verniz(N, caixa(-.02, -.05, .82, .010), .090, .003, .006)
     return pronto(T, sujo=.02)

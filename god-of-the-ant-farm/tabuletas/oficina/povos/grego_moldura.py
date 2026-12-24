@@ -38,6 +38,11 @@ def oval_reto(x0, y0, x1, y1, r):
     q = skia.Path(); q.addRoundRect(skia.Rect.MakeLTRB(x0, y0, x1, y1), r, r); return q
 
 
+def oval_pts(x0, y0, x1, y1, r):
+    """The same opening with round corners, as points."""
+    return np.concatenate([bola(x, y, r, n=25)[i * 6:i * 6 + 7] for i, (x, y) in enumerate(((x1 - r, y1 - r), (x0 + r, y1 - r), (x0 + r, y0 + r), (x1 - r, y0 + r)))])
+
+
 def chave(x0, y0, x1, y1, n, w, em_pe=False):
     """The running key between two lines, n hooks: one unbroken line. em_pe: running up instead of along."""
     L, h = (y1 - y0, x1 - x0) if em_pe else (x1 - x0, y1 - y0); u = L / n; a = w / 2
@@ -70,7 +75,9 @@ def moldura():
     T.forma(caixa(.0635, .3345, .9365, .3850), BARRO, .0030, .0008, .004, FOSCO, tom=0)
     corrente(T, .0635, .9365, .3375, .3830, 10)
     T.forma(oval_reto(.0600, .2230, .9400, .3300, .012), NEGRO, .0036, .0010, .004, LISO, tom=0)
-    T.forma(oval_reto(.0655, .2285, .9345, .3245, .009), '#e6aa6c', .0075, .0032, .010, .78, tom=0)
+    T.forma(oval_reto(.0655, .2285, .9345, .3245, .009), '#d99a5c', .0075, .0032, .010, .78, tom=0)
+    for g in (.0060, .0095):                                          # (a thin double line round the name)
+        T.forma(traco(oval_pts(.0655 + g, .2285 + g, .9345 - g, .3245 - g, .006), .0011, True), NEGRO, .0110, .0004, .001, LISO, tom=0)
     T.forma(oval_reto(.0600, .0640, .9400, .2125, .012), BARRO2, .0052, .0020, .006, FOSCO, tom=0)
     T.forma(oval_reto(.0680, .0720, .9320, .2045, .008), '#191310', .0025, .0012, .006, .30, tom=0)
     for x in (.0315, .9685): roseta_(T, x, .2055, .0195); folhagem_pe(T, x)
@@ -89,13 +96,13 @@ def moldura():
     T.ouro(janela_de(x0 - .0092, y0 - .0056, x1 + .0092, y1 + .0092, .0250), .0085, .0040, .0050)
     T.forma(JAN, '#0d0a08', .0010, 0, .004, .5, tom=0); arde.append(traco(janela_de(x0 - .0112, y0 - .0066, x1 + .0112, y1 + .0112, .0235), .0022, True))
     for x, y in ((.0315, 1.3185), (.9685, 1.3185)): roseta_(T, x, y, .0200)
-    q = acaba(T, .8, .10, alma=BARRO2); print(grava_moldura(q, 'grego', JAN, arde))
+    q = acaba(T, .25, .06, alma=BARRO2); print(grava_moldura(q, 'grego', JAN, arde))
 
 
 def folhagem_pe(T, x):
     """A palmette standing at the foot of each side, under the key."""
     for parte in (0, 1, 2):
-        for q in motivo(mo.palmeta, 0, 0, .112, 5, 0., .62, .10, .15, parte):
+        for q in motivo(mo.palmeta, 0, 0, .112, 5, 0., .50, .10, .15, parte):
             m = skia.Matrix(); m.setTranslate(x, .0640); q.transform(m); T.forma(q, BARRO2 if parte < 2 else VINHO, .0050 + .0006 * parte, .0018, .006, FOSCO, tom=0)
     for s in (-1, 1): T.linha(mo.espiral(x + s * .0110, .0470, .0095, .0020, pi / 2, s * 1.3), [.0036, .0044, .0050], BARRO2, 0)
 
@@ -176,7 +183,7 @@ def verso():
         ramo_meio(T, X, cy, s)
     R = .400; T.forma(bola(X, Y, R + .018, n=160), BARRO2, .0050, .0014, .006, FOSCO, tom=0); T.forma(bola(X, Y, R + .008, n=160), NEGRO, .0070, .0040, .014, LISO, tom=0)
     ondas(T, X, Y, R - .048, R - .006, 24); T.ouro(bola(X, Y, R - .052, n=160), .0085, .0032, .005); T.forma(bola(X, Y, R - .058, n=160), NEGRO, .0040, 0, .02, LISO, tom=0)
-    coruja(T, X, Y - .275, .590); q = acaba(T, .8, .10, alma=BARRO2); grava_verso(q, 'grego')
+    coruja(T, X, Y - .275, .590); q = acaba(T, 0, .06); grava_verso(q, 'grego')
 
 
 def canto(T, x, y, v, s):
