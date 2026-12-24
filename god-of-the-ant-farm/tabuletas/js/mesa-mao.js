@@ -142,12 +142,18 @@
           rz: T.prende(-d.vx * .012, -.22, .22), prof: M.PROF - .5 } }); linhaDoDedo(d); };
   const linhaDoDedo = d => { const e = M.el.acao, t = d.altar ? 'Solte para jogar' : d.m.acesa ? 'Acesa. Leve ao altar' : M.podeAcender(d.m) === true ?
     'Ao altar para jogar, pelo braseiro para acender' : 'Leve ao altar para jogar'; const h = `<p>${M.aqui(d.m)}</p><small>${t}</small>`;
-    if (d.dito !== h) { d.dito = h; e.innerHTML = h; } e.classList.add('viva'); };
+    if (d.dito !== h) { d.dito = h; e.innerHTML = h; } e.classList.add('viva'); desvia(d, e); };
+  // a linha nunca fica por cima da que vai no dedo: em pé, foge para a direita quando ela vai ao braseiro; e se ainda assim se cruzam, a linha some
+  const desvia = (d, e) => { const L = M.L, t = d.m.p.alvo && d.m.p.alvo.tela; if (!t) return; const u = L.u, meia = t.w * .5 + 8 * u, s = e.style; if (!d.linha || d.linha[2] !== L) d.linha = [parseFloat(s.left), parseFloat(s.width), L];
+    let [a, w] = d.linha, b = a + w; const alto = t.w * .74, cruza = () => { const topo = e.offsetTop; return t.y + alto > topo && t.y - alto < topo + e.offsetHeight; };
+    if (L.modo === 'pe') { a = Math.max(a, 56 * u); if (t.x < L.braseiro.x + 40 * u && cruza()) { a = Math.max(a, t.x + meia); b = L.W - 8 * u; } } s.left = a.toFixed(0) + 'px'; s.width = (b - a).toFixed(0) + 'px';
+    e.classList.toggle('tapa', t.x + meia > a + 2 && t.x - meia < b && cruza()); };
+  const semDesvio = d => { const e = M.el.acao; e.classList.remove('tapa'); if (d.linha && d.linha[2] === M.L) { e.style.left = d.linha[0] + 'px'; e.style.width = d.linha[1] + 'px'; } };
   // (na troca, a linha é a pergunta: fica)
   M.calaLinha = () => { if (M.fase !== 'troca') M.el.acao.classList.remove('viva'); };
   M.soltou = (ev, cancela) => {
     const d = M.dedo; if (!d || d.id !== ev.pointerId) return; M.dedo = null; const p = pos(ev);
-    try { M.raiz.releasePointerCapture(ev.pointerId); } catch (_) { } M.raiz.classList.remove('arrasta', 'no-altar'); M.calaLinha();
+    try { M.raiz.releasePointerCapture(ev.pointerId); } catch (_) { } M.raiz.classList.remove('arrasta', 'no-altar'); M.calaLinha(); semDesvio(d);
     T.tenta('mesa.brasas', () => T.Cena.brasas(M.brasas || .4));
     if (d.olha) { if (!cancela && Math.hypot(p.x - d.x0, p.y - d.y0) < 9) {
         const o = M.L.olha; if (Math.abs(p.x - o.x) > o.w * .55 || Math.abs(p.y - o.y) > o.w * .75) M.fechaOlha(); } return; }

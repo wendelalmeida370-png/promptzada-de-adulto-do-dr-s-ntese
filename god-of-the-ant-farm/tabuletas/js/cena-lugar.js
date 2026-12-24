@@ -140,7 +140,7 @@ uniform float uForca;
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;\nvarying float vTo;\nuniform sampler2D uA;\nuniform vec3 uMe;\nuniform float uK, uT;\n' + G3)
         .replace('#include <map_fragment>', `vec2 au = vO.xz / 1.24 + .5; au.y = 1. - au.y; float ah = texture2D( uA, au ).r, ax = texture2D( uA, au + vec2( .003, 0. ) ).r - texture2D( uA, au - vec2( .003, 0. ) ).r, ay = texture2D( uA, au + vec2( 0., .003 ) ).r - texture2D( uA, au - vec2( 0., .003 ) ).r;
 float r = length( vO.xz ), an = atan( vO.z, vO.x ), g1 = cb( vO.xz * 9. + vO.y * 20. ), g2 = cb( vO.xz * 44. ), me = max( smoothstep( .60, .70, ah ), smoothstep( .608, .614, r ) * vTo ), canal = smoothstep( .012, 0., abs( r - .505 ) - .048 ) * vTo;
-diffuseColor.rgb = mix( diffuseColor.rgb * ( .30 + .55 * g1 ) * ( .8 + .35 * g2 ), uMe * ( .45 + .5 * g1 ), me ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .035, .028, .024 ) * ( .5 + g2 ), canal );
+diffuseColor.rgb = mix( diffuseColor.rgb * ( .30 + .55 * g1 ) * ( .8 + .35 * g2 ) * mix( 1., mix( .50, 1., smoothstep( .30, .455, r ) ), vTo ), uMe * ( .45 + .5 * g1 ), me ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .035, .028, .024 ) * ( .5 + g2 ), canal );
 `).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( mix( .55 + g2 * .3, .30 + g1 * .2, me ), .95, canal );\n').replace('#include <metalnessmap_fragment>',
   'float metalnessFactor = me * ( 1. - canal );\n')
         .replace('#include <normal_fragment_maps>', 'if ( vTo > .5 ) normal = normalize( normal - ( mat3( viewMatrix ) * vec3( 1., 0., 0. ) * ax + mat3( viewMatrix ) * vec3( 0., 0., - 1. ) * ay ) * 1.5 * ( 1. - canal ) );\n')

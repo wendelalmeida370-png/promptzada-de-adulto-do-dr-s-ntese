@@ -316,6 +316,7 @@
 .tela-antes { align-items: center; } .do-vidro { --cor: #1e4a72 !important; } .aura { position: absolute; inset: 0; background: radial-gradient(76% 40% at 50% 19%, color-mix(in srgb, var(--cor) 74%, transparent), transparent), radial-gradient(50% 28% at 50% 18%, rgba(255, 190, 100, .35), transparent); pointer-events: none; }
 #telas .an-volta { position: absolute; left: 12px; top: calc(var(--sa-c) + 12px); z-index: 4; }
 .an-corpo { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 480px; padding: 22px 18px 10px; display: flex; flex-direction: column; gap: 14px; }
+.an-corpo { -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent); mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }   /* (se rolar, some aos poucos: nunca uma moldura cortada) */
 .an-corpo > :first-child { margin-top: auto; } .an-corpo > :last-child { margin-bottom: auto; }
 .an-quem { display: flex; flex-direction: column; align-items: center; text-align: center; } .an-quem h1 { font-size: 34px; margin-top: 8px !important; } .an-tit { font-size: 19px; font-style: italic; } .an-quem .miudo { margin-top: 2px !important; }
 .an-quem .medalhao { box-shadow: 0 0 0 1px #1a0d06, 0 14px 34px rgba(0, 0, 0, .7), 0 0 60px color-mix(in srgb, var(--cor) 60%, #ffb45a 30%); }
@@ -461,7 +462,10 @@
 .lv-paga { text-align: center; font-size: 16px; color: var(--ouro-claro); } .lv-casa .fichas { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); padding-right: 34px; }
 .e-fila.dois { justify-content: safe center; }
 #telas .tela-resultado .pe .botao { font-size: min(17px, 4.1vw); letter-spacing: .01em; } #telas .tela-resultado .pe .r-mexe { white-space: normal; font-size: 15.5px; padding: 6px 16px 7px; }
-@media (max-height: 740px) and (orientation: portrait) { .an-quem .medalhao { --t: 92px !important; } .venceu .r-corpo { gap: 9px; padding-top: 8px; } .venceu .r-topo h1 { font-size: 34px; } .venceu .r-placar { margin: 3px 0 4px; } .venceu .balao { padding-top: 8px; padding-bottom: 9px; } .venceu .r-ganhos { padding: 9px 12px 8px; } .venceu .r-premios { zoom: .84; margin-bottom: 7px; } .venceu .r-premios figcaption small { font-size: 16.5px; } #telas .venceu .r-melhor { padding: 13px 16px; } .venceu .r-melhor .tab-peq { zoom: .9; } }
+@media (max-height: 740px) and (orientation: portrait) { 
+  .an-corpo { padding: 10px 18px 12px; gap: 8px; } .an-quem .medalhao { --t: 78px !important; } .an-quem h1 { font-size: 27px; margin-top: 4px !important; } .an-tit { font-size: 17px; } .an-corpo .balao { padding-top: 9px; padding-bottom: 10px; }
+  .an-aposta { padding: 8px 12px 9px; } .an-aposta > div { zoom: .84; margin-top: 5px; } .an-aposta figcaption { font-size: 17px; min-height: 0; } .an-dizem { padding-top: 9px !important; }
+  .venceu .r-corpo { gap: 9px; padding-top: 8px; } .venceu .r-topo h1 { font-size: 34px; } .venceu .r-placar { margin: 3px 0 4px; } .venceu .balao { padding-top: 8px; padding-bottom: 9px; } .venceu .r-ganhos { padding: 9px 12px 8px; } .venceu .r-premios { zoom: .84; margin-bottom: 7px; } .venceu .r-premios figcaption small { font-size: 16.5px; } #telas .venceu .r-melhor { padding: 13px 16px; } .venceu .r-melhor .tab-peq { zoom: .9; } }
 @media (max-height: 740px) and (orientation: portrait) { .venceu .r-premios figcaption b { font-size: 17px; } }
 @media (max-height: 520px) and (orientation: landscape) {
   #telas .tela-resultado .pe { max-width: 640px; } .perdeu.tela-resultado .pe { display: flex; flex-direction: row; align-items: center; gap: 12px; } .perdeu.tela-resultado .pe .lado-a-lado { flex: 1; } #telas .perdeu .r-sai { flex: none; margin: 0; }

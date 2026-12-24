@@ -1,5 +1,5 @@
 // O jogo inteiro pelo dedo, na página de verdade: capa → lição → escolha do povo → arca → mapa → partida → resultado → arca → mapa.
-//   node qa/foto.js SAIDA celular|deitado|pc qa/partida.js     TELA=390x700 · POVO=asteca · SEMLICAO=1 (já sabe jogar) · FOTOS=n (n fotos de cada tipo de passo da partida) · TELAS=1 (no fim, álbum, baralho e mesa livre)
+//   node qa/foto.js SAIDA celular|deitado|pc qa/partida.js     TELA=390x700 · POVO=asteca · SEMLICAO=1 (já sabe jogar) · FOTOS=n (n fotos de cada tipo de passo da partida) · PARTIDAS=3 (segue na Jornada até a n-ésima) · TELAS=1 (no fim, álbum, baralho e mesa livre)
 // Só o relógio do jogo vai à mão (T.Cena.manual): os quadros da página são dela. No fim, a mesa diz quantos segundos durou cada parte de uma rodada.
 const path = require('path');
 module.exports = async c => {
@@ -38,17 +38,18 @@ module.exports = async c => {
   await espera('escolha'); await ve('03-escolha', 2500); if (qual === 'celular' || qual === 'deitado') await bota('[data-ac="vai"][data-p="' + (process.env.POVO || 'asteca') + '"]');
     else await bota('.e-povo[data-povo="' + (process.env.POVO || 'asteca') + '"]');
   await ve('04-escolha-povo', 1800); await bota('[data-ac="quero"]'); await espera('arca'); await arca('05'); await page.waitForTimeout(800); while ((await nome()) === 'arca') await arca('05b');
-  await espera('jornada'); await ve('06-mapa', 2000); const j = await acha('button', '^Jogar com'); if (j) await bota('button', '^Jogar com'); else { await bota('button', 'Sete Colinas');
+  const quantas = +(process.env.PARTIDAS || 1); for (let vez = 1; vez <= quantas; vez++) { const pre = vez > 1 ? vez + '-' : '';
+  await espera('jornada'); await ve(pre + '06-mapa', 2000); const j = await acha('button', '^(Jogar com|Contra)'); if (j) await bota('button', '^(Jogar com|Contra)'); else { await bota('button', 'Sete Colinas');
     await bota('button', '^Jogar com'); }
-  await page.waitForTimeout(500); await passa(.8); await ve('07-antes', 2000); await bota('[data-ac="joga"]');
+  await page.waitForTimeout(500); await passa(.8); await ve(pre + '07-antes', 2000); await bota('[data-ac="joga"]');
   for (let i = 0; i < 200; i++) { if (await page.evaluate(() => { T.Cena.manual = true; T.Cena.quadro(1 / 30); const m = T.Mesa.prova._; return !!(m && m.vivo && m.el && m.el.painel); })) break;
     await page.waitForTimeout(250); }
-  await page.evaluate(() => { TEMPO = {}; }); await require(path.join(__dirname, 'mesa-partida.js'))(Object.assign({}, c, { foto: n => foto('08-mesa-' + n) })); const f = await T('window.fim');
+  await page.evaluate(() => { TEMPO = {}; }); await require(path.join(__dirname, 'mesa-partida.js'))(Object.assign({}, c, { foto: n => foto(pre + '08-mesa-' + n) })); const f = await T('window.fim');
     diz('fim ' + JSON.stringify(f));
   diz('a partida durou ' + (await T('durou')).toFixed(0) + ' s de mesa (sem o tempo de pensar). Por parte: ' +
     await page.evaluate(() => Object.entries(TEMPO).sort((a, b) => b[1].s - a[1].s).map(([k, o]) => `${k} ${o.n}×${(o.s / o.n).toFixed(1)}`).join(' · ')));
-  await espera('resultado'); await ve('09-resultado', 2500, 2.5); await bota('[data-ac="segue"]'); await page.waitForTimeout(800); await passa(1); for (let i = 0; i < 4 && (await nome()) === 'arca';
-    i++) await arca('10-' + i);
+  await espera('resultado'); await ve(pre + '09-resultado', 2500, 2.5); await bota('[data-ac="segue"]'); await page.waitForTimeout(800); await passa(1); for (let i = 0; i < 4 && (await nome()) === 'arca';
+    i++) await arca(pre + '10-' + i); }
   await espera('jornada'); await ve('11-mapa', 2000);
   if (process.env.TELAS) for (const [n, ac] of [['album', 'album'], ['baralho', 'baralho'], ['livre', 'livre']]) { await page.evaluate(n => { const a = T.Telas.atual; a.fim({ ir: n }); }, n);
     await espera(n); await ve('12-' + n, 3500, 2); }

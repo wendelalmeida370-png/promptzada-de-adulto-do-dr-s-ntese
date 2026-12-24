@@ -13,6 +13,9 @@ module.exports = async c => {
     if (e.acabou || e.pergunta || e.fase !== 'mostra' && e.fase !== 'fora') return e;
     if (fotos && e.passo && !(ja[e.passo] >= fotos)) { await D.passa(/vira|destino|milagre|conjunto|fim/.test(e.passo) ? 1.45 : .38); await ve(e.passo);
       } } throw new Error('a mesa parou: ' + JSON.stringify(await D.est())); };
+  // a linha que explica nunca fica por cima da que vai no dedo
+  const livre = () => T(`(() => { const d = T._M.dedo, e = document.querySelector('#mesa .mz-acao'); if (!d || !d.m || !e.matches('.viva:not(.tapa)')) return ''; const c = d.m.p.cur, L = T._M.L, p = e.querySelector('p').getBoundingClientRect(), x = c.x + L.x0, y = c.y + L.y0;
+    const w = Math.min(x + c.w * .5, p.right) - Math.max(x - c.w * .5, p.left), h = Math.min(y + c.w * .7, p.bottom) - Math.max(y - c.w * .7, p.top); return w > 4 && h > 4 ? 'a linha cobre a tabuleta do dedo: ' + w.toFixed(0) + ' x ' + h.toFixed(0) : ''; })()`);
   const falha = []; const certo = (q, o) => { if (!q) falha.push(o); }; let k = 0, jogou = 0; await D.passa(.2);
   for (let volta = 0; volta < 80; volta++) {
     let e = await anda(); if (e.acabou) break; if (e.r > para) break;
@@ -31,8 +34,8 @@ module.exports = async c => {
     if (jeito === 0) { await D.toca(m.x, m.y); await D.passa(.7); e = await D.est(); certo(e.sel === m.id, `rodada ${r}: o toque escolheu ${e.sel}, não ${m.id}`);
       if (e.acender) { await D.toca(e.acender.x, e.acender.y); await D.passa(.5); await ve('acesa-escolhida'); } else await ve('escolhida'); e = await D.est();
       await D.toca(e.jogar.x, e.jogar.y); }
-    else if (jeito === 1) { await D.arrasta(m, e.altar, { meio: async () => { await D.passa(.4); await ve('no-altar'); } }); }
-    else { await D.arrasta(m, e.braseiro, { fica: 1 }); await D.passa(.3); await ve('no-braseiro');
+    else if (jeito === 1) { await D.arrasta(m, e.altar, { meio: async () => { await D.passa(.4); const x = await livre(); certo(!x, x + ' (no altar)'); await ve('no-altar'); } }); }
+    else { await D.arrasta(m, e.braseiro, { fica: 1 }); await D.passa(.3); const x = await livre(); certo(!x, x + ' (no braseiro)'); await ve('no-braseiro');
       for (let j = 1; j <= 6; j++) { await D.move(e.braseiro.x + (e.altar.x - e.braseiro.x) * j / 6, e.braseiro.y + (e.altar.y - e.braseiro.y) * j / 6); await D.passa(.05);
         } await D.solta(); }
     await D.passa(.1); e = await D.est(); if (e.fase === 'escolha') { certo(false, `rodada ${r}: a jogada (jeito ${jeito}) não saiu: ${m.id}`);
