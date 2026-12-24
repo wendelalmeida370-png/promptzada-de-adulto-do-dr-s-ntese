@@ -60,7 +60,7 @@
       em(E.no, x1 - 52 * u, L.altar.y - 38 * u, 48 * u, 70 * u); em(E.prazo, W / 2 - 30 * u, 62 * u, 60 * u, 16 * u);
       em(E.gloria0, x0 + 84 * u, base - 72 * u, 62 * u, 62 * u); em(E.ganhos0, x0 + 82 * u, base - 96 * u, 110 * u, 22 * u); em(E.fogos0, x0 + 8 * u, base - 38 * u, 68 * u, 26 * u);
       em(E.milagre, x1 - 126 * u, base - 76 * u, 62 * u, 66 * u); em(E.monte0, x1 - 56 * u, base - 66 * u, 48 * u, 58 * u); em(E.sub0, x1 - 56 * u, base - 128 * u, 48 * u, 52 * u);
-      em(E.convite, x0 + 150 * u, base - 64 * u, x1 - x0 - 280 * u); em(E.acao, W / 2 - 150 * u, base - 158 * u, 300 * u);
+      em(E.convite, x0 + 150 * u, base - 64 * u, x1 - x0 - 280 * u); em(E.acao, W / 2 - 150 * u, base - 172 * u, 300 * u);
       em(E.olha, x0 + 10 * u, L.olha.y + L.olha.w * .7 + 16 * u, x1 - x0 - 20 * u); E.olha.style.maxHeight = px(H - (L.olha.y + L.olha.w * .7 + 26 * u));
     } else if (de) {
       const cx = L.altar.x; em(E.outro, 56 * u, 6 * u, 172 * u, 64 * u); em(E.gloria1, 60 * u, 74 * u, 54 * u, 54 * u); em(E.ganhos1, 118 * u, 90 * u, 96 * u, 22 * u);
