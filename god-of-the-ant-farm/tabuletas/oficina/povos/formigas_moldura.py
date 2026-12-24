@@ -107,7 +107,8 @@ def vidro(V, caixa_, j, w=.0125):
     """The edge of the pane, cut aslant all round the window: green-blue as thick glass is, a bright line at its lip, a chip in it, the lamp in one corner."""
     x0, y0, x1, y1 = caixa_; b = np.clip(V.masc(redondo(x0 - w, y0 - w, x1 + w, y1 + w, .030)) - V.masc(j), 0, 1); d = np.maximum.reduce([x0 - V.X, V.X - x1, y0 - V.Y, V.Y - y1]); t = np.clip(d / w, 0, 1)
     dx = np.where(V.X < x0, -1, np.where(V.X > x1, 1, 0)); dy = np.where(V.Y < y0, -1, np.where(V.Y > y1, 1, 0)); L = np.clip(.62 - dy * .34 + dx * .20 + V.ruido(.12, 64, 3) * .25, .12, 1.3)
-    V.poe(b, cl('#3f6f74')[None, None] * L[..., None] + cl('#0c1c22') * .8, .90); V.g *= (1 - b * .9)[..., None]; V.n += (np.stack([-dx, -dy], -1) * (.42 / np.maximum(np.hypot(dx, dy), 1))[..., None] * np.where(dx * dy, .4, 1)[..., None] - V.n) * b[..., None]; V.r += (.10 - V.r) * b; V.m *= 1 - b; V.z += (.012 - V.z) * b
+    V.poe(b, cl('#3f6f74')[None, None] * L[..., None] + cl('#0c1c22') * .8, .90); V.g *= (1 - b * .9)[..., None]
+    V.n += (np.stack([-dx, -dy], -1) * (.42 / np.maximum(np.hypot(dx, dy), 1))[..., None] * np.where(dx * dy, .4, 1)[..., None] - V.n) * b[..., None]; V.r += (.10 - V.r) * b; V.m *= 1 - b; V.z += (.012 - V.z) * b
     V.brilha(b * np.exp(-((t - .12) / .10) ** 2) * (.25 + .75 * np.clip(L, 0, 1)), '#a8dfe0', .55); V.vezes(1 - b * np.exp(-((t - 1) / .16) ** 2) * .6)
     q = np.hypot(V.X - x0 - .02, V.Y - y1 + .02); V.brilha(b * np.exp(-(q / .085) ** 2) * (.4 + .6 * np.sin(t * 9) ** 2), '#e8f6ff', .85); V.brilha(b * np.exp(-((V.Y - .62) / .05) ** 2) * (V.X > .5), '#ffb860', .50)
     for x, y, r_ in ((x1 + w, .945, .0110), (x0 - w, .505, .0080)):   # (two chips: a shell of broken light)
