@@ -118,8 +118,8 @@ def _():
 def _():
     F = Fita(2.4)
     for i, (n, t, d) in enumerate((('D4', 0, 0.16), ('F#4', 0.18, 0.0), ('A4', 0.18, 0.16), ('D5', 0.36, 1.3))):
-        if d: F.poe(t, trilha.trompa(hz(n), d, 0.9), 0.6)
-    F.poe(0.36, trilha.trompa(hz('A4'), 1.3, 0.6), 0.35); F.poe(0.36, pesa(tampo(1.1, 0.6), 2), 0.7); brilhos(F, 0.4, 1.3, 14, g=0.12)
+        if d: F.poe(t, trompa(hz(n), d, 0.9), 0.6)
+    F.poe(0.36, trompa(hz('A4'), 1.3, 0.6), 0.35); F.poe(0.36, pesa(tampo(1.1, 0.6), 2), 0.7); brilhos(F, 0.4, 1.3, 14, g=0.12)
     for i, n in enumerate(('D5', 'A5', 'D6')): F.poe(0.36 + 0.03 * i, sininho(hz(n), 1.5, 1.2, 0.5, BR), 0.25)
     return F.y
 
@@ -182,7 +182,7 @@ def _():
 def _():
     # (a luz prende a respiração; o ouro rompe: trompas, vozes, um gongo, moedas)
     F = Fita(4.0); F.poe(0, sopro(0.5, [(0, 300), (0.5, 4200)], 0.6, [(0, 0), (0.46, 1), (0.5, 0)]), 0.6); c = 0.5; F.poe(c, pesa(soma(tampo(1.5, 0.9, 1.3), baque(58, 90)), 2.4), 1.0); F.poe(c, tabua('madeira', 1.0), 0.5); F.poe(c, gongo(hz('D3'), 2.8, 0.12), 0.7)
-    for n, g in (('D3', 0.4), ('A3', 0.42), ('D4', 0.46), ('F#4', 0.36), ('A4', 0.40), ('D5', 0.32)): F.poe(c + 0.01, trilha.trompa(hz(n), 1.9, 0.85), g); F.poe(c + 0.05, trilha.coro(hz(n), 2.6, 'a', 5), g * 0.8)
+    for n, g in (('D3', 0.4), ('A3', 0.42), ('D4', 0.46), ('F#4', 0.36), ('A4', 0.40), ('D5', 0.32)): F.poe(c + 0.01, trompa(hz(n), 1.9, 0.85), g); F.poe(c + 0.05, trilha.coro(hz(n), 2.6, 'a', 5), g * 0.8)
     for i, n in enumerate(('D5', 'F#5', 'A5', 'D6', 'F#6', 'A6')): F.poe(c + 0.10 + 0.07 * i, sininho(hz(n), 1.9, 1.5, 0.6, BR), 0.30)
     for k in range(22): F.poe(c + 0.2 + 1.8 * Sorte.r.beta(1.3, 2.4), moeda(u(2000, 3600), 0.3), 0.12 * u(0.3, 1))
     brilhos(F, c + 0.5, 2.2, 22, ('D6', 'F#6', 'A6', 'D7'), 0.09); return F.y
@@ -196,7 +196,7 @@ def _():
     F.poe(0.1, sopro(1.2, [(0, 200), (1.2, 5200)], 0.6, [(0, 0), (1.12, 1), (1.18, 0), (1.2, 0)]), 0.6); c = 1.30; F.poe(c, pesa(soma(tampo(1.6, 1.0, 1.4), baque(50, 100, 0.8)), 2.6), 1.2); F.poe(c, gongo(hz('D2'), 4.2, 0.2), 1.0); F.poe(c, estalo(0.01, 1500, 11000), 0.4)
     A = (('G2', 0.4), ('D3', 0.42), ('G3', 0.4), ('B3', 0.36), ('D4', 0.42), ('G4', 0.34)); B = (('D3', 0.42), ('A3', 0.42), ('D4', 0.46), ('F#4', 0.42), ('A4', 0.44), ('D5', 0.40))
     for i, (ac, t, d) in enumerate(((A, c, 1.05), (B, c + 1.0, 2.7))):
-        for n, g in ac: F.poe(t, trilha.trompa(hz(n), d * 0.95, 0.7 + 0.3 * i), g * 0.85); F.poe(t, trilha.coro(hz(n), d + 0.3, 'oa'[i], 6), g * 0.95)
+        for n, g in ac: F.poe(t, trompa(hz(n), d * 0.95, 0.7 + 0.3 * i), g * 0.85); F.poe(t, trilha.coro(hz(n), d + 0.3, 'oa'[i], 6), g * 0.95)
     F.poe(c + 1.0, pesa(tampo(1.4, 0.9, 1.3), 2.2), 0.9); F.poe(c + 1.0, gongo(hz('D3'), 3.2, 0.1), 0.6)
     for i, n in enumerate(('D5', 'F#5', 'A5', 'D6', 'F#6', 'A6', 'D7')): F.poe(c + 1.0 + 0.075 * i, sininho(hz(n), 2.6, 2.1, 0.6, BR), 0.32); F.poe(c + 1.0 + 0.05 * i, corda(hz(n) / 2, 2.4, 0.65, 1.2), 0.22)
     for k in range(30): F.poe(c + 0.1 + 2.8 * Sorte.r.beta(1.3, 2.2), moeda(u(2000, 3800), 0.3), 0.10 * u(0.3, 1))

@@ -212,6 +212,11 @@ def arco_metal(f, d, sobe=0.6, razoes=(1, 2.71, 5.12), ar=0.02):
 def corda(n, d=1.6, brilho=0.55, vida=1.0, ponto=0.18): return trilha.corda(hz(n) if isinstance(n, str) else n, d, brilho, vida, ponto)
 
 
+def trompa(f, d, forca=1.0):
+    """a trompa com fôlego de gente: ataca, cai um pouco, e o fim se apaga em vez de parar."""
+    y = trilha.trompa(f, d, forca); t = np.arange(len(y)) / SR; q = t / max(d, 0.05); return y * (0.52 + 0.55 * np.exp(-t / 0.22) + 0.10 * np.sin(np.pi * np.minimum(1, q))) * np.clip((1.04 - q) / 0.45, 0, 1) ** 0.7
+
+
 def pele(f, d=0.5, t60=0.35, duro=0.4, queda=0.25, estala=0.4):
     """um tambor de mão: a pele cai de nota, o aro estala."""
     t = T(d); y = np.zeros(len(t)); fr = 1 + queda * np.exp(-t * 32)
@@ -231,7 +236,7 @@ def voz(d, f, vogal='a', ar=0.12, mulher=False, amp=None, treme=0.012, forca=0.5
     g = banda(g, None, 1600 + 5200 * forca, 1) + banda(ruido(n), 700, 7000, 1) * ar * (0.4 + 0.6 * (p < ab)); k = 1.16 if mulher else 1.0; y = np.zeros(n); q = len(vogal)
     for i, v in enumerate(vogal):
         w = np.ones(n) if q == 1 else np.clip(1 - np.abs(t / d * (q - 1) - i), 0, 1); c = np.zeros(n)
-        for F, a, l in zip(VOGAL[v], (1.0, 0.62, 0.26, 0.13), (90, 110, 160, 220)): c += banda(g, F * k - l, F * k + l, 1) * a
+        for F, a, l in zip(VOGAL[v], (1.0, 1.15, 0.8, 0.5), (90, 110, 160, 220)): c += banda(g, F * k - l, F * k + l, 1) * a * (F / VOGAL[v][0]) ** 0.45
         y += c * w
     a = linha(t, amp) if amp else env(n, 0.03, 0.08); return y * a
 
