@@ -84,10 +84,11 @@ class Pacote:
         assert not grupo or grupo in GRUPOS, 'não sei do grupo «%s» (%s)' % (grupo, ', '.join(GRUPOS)); self.povo, self.grupo = povo, grupo; self.d = dict(tex={}, modelos={}, trims={}, tiles={}, murais={})
 
     def tex(self, nome, a, n, o, heroi=False, q=None, leve=False):
-        """leve: the AO and the polish in WebP and the metal, whole, in its alpha (D-1214) — a third of the JPEG's weight, and the gold's edges exact."""
+        """q: the qualities; n alone may say its format too, ('webp', 62): half the weight, a tenth of the steepness lost — for a relief that is broad.
+        leve: the AO and the polish in WebP and the metal, whole, in its alpha (D-1214) — a third of the JPEG's weight, and the gold's edges exact."""
         q = dict(Q, **(q or {})); a, n, o = _u8(a), _nor8(n), _u8(o); h, w = a.shape[:2]
         for s in (w, h): assert s in (128, 256, 512, 1024, 2048), 'lado %d: potência de 2 até 2048' % s
-        t = dict(w=w, h=h, a=_uri(Image.fromarray(a), 'webp', q['a']), n=_uri(Image.fromarray(n), 'jpeg', q['n']), o=_leve(o, q['o']) if leve else _uri(Image.fromarray(o), 'jpeg', q['o']))
+        t = dict(w=w, h=h, a=_uri(Image.fromarray(a), 'webp', q['a']), n=_uri(Image.fromarray(n), *(q['n'] if isinstance(q['n'], tuple) else ('jpeg', q['n']))), o=_leve(o, q['o']) if leve else _uri(Image.fromarray(o), 'jpeg', q['o']))
         if heroi: t['heroi'] = 1
         self.d['tex'][nome] = t; return t
 
