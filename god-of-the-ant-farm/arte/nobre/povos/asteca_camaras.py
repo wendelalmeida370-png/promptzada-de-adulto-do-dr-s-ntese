@@ -80,20 +80,25 @@ def ondas(ppm):
 
 
 def estrelas(P=None):
-    """The night over the rain's house, 1.8 m square: stars that are eyes, few and large, small ones between."""
-    m = 1.8; T = Tela(m, m, 512, 512, '#274a66', 2, True, True, 64); g = np.random.default_rng(3); T.pena = .15; so = []
-    for r, n in ((.085, 7), (.034, 34)):
-        for _ in range(4000):
+    """The night over the rain's house, 1.8 m square: flowers of four petals, few and as wide as a hand, stars of five sawn shells, and the small ones that
+    are only light; cream and ochre on the blue, no line round them (a pale thing ringed in dark, with a dark heart, looks back at one: they were eyes)."""
+    m = 1.8; T = Tela(m, m, 512, 512, '#274a66', 2, True, True, 64); g = np.random.default_rng(5); T.pena = .15; so = []
+    for r, n in ((.062, 4), (.037, 11), (.018, 34)):
+        for _ in range(6000):
             p = g.uniform(0, m, 2); d = [hypot(*(np.abs((p - s[:2] + m / 2) % m - m / 2))) - s[2] - r for s in so]
-            if not d or min(d) > .07: so.append((*p, r)); n -= 1
+            if not d or min(d) > (.16 if r > .05 else .075): so.append((*p, r)); n -= 1
             if not n: break
+    petala = lambda c, l: np.array([(c * t, l * sin(pi * t ** .8) * (1 + .25 * t)) for t in np.linspace(0, 1, 14)] + [(c * t, -l * sin(pi * t ** .8) * (1 + .25 * t)) for t in np.linspace(1, 0, 14)[1:-1]])
     for x, y, r in so:
+        a0 = g.uniform(0, 1.2); cr, oc = mix('#f0e4c4', '#e2cf9c', g.uniform(0, 1)), '#d9a548'
         for dx in (-m, 0, m):
             for dy in (-m, 0, m):
                 X, Y = x + dx, y + dy
                 if not (-.2 < X < m + .2 and -.2 < Y < m + .2): continue
-                if r > .05: [T.forma(mo.poe([(r * .9, -.018), (r * 1.55, 0), (r * .9, .018)], X, Y, a * pi / 4), '#e8d6a6', .004, .003, .01, linha=(.005, TINTA)) for a in range(8)]; T.forma(bola(X, Y, r), '#f0e6cc', .008, .008, .03, linha=(.007, TINTA)); T.forma(bola(X, Y, r * .52), '#8a3426', .014, .006, .02, linha=(.006, TINTA)); T.mancha(bola(X, Y, r * .2), TINTA)
-                else: T.forma(bola(X, Y, r * .62, n=14), '#efe2bd', .004, .005, .01)
+                poe = lambda P_, a: np.array([(X + u * cos(a) - v * sin(a), Y + u * sin(a) + v * cos(a)) for u, v in P_])
+                if r > .05: [T.forma(poe(petala(r * .82, r * .17), a0 + pi / 4 + i * pi / 2), oc, .004, .003, .006) for i in range(4)]; [T.forma(poe(petala(r * 1.12, r * .30), a0 + i * pi / 2), cr, .007, .005, .012) for i in range(4)]; T.forma(bola(X, Y, r * .17, n=16), oc, .011, .004, .008)
+                elif r > .03: [T.forma(poe(petala(r * 1.05, r * .24), a0 + i * 2 * pi / 5), cr, .005, .004, .008) for i in range(5)]
+                else: T.forma(bola(X, Y, r * .46, n=14), cr if int(x * 97) % 3 else oc, .004, .003, .006)
     F = T.folha(vario=.14, mao=.0006, corte=.0010); tempo(F, .1, .02, .04, '#8fa5a5', .4, .16)
     if P: P.tile('estrelas', 'estrelas', (m, m))
     return F.assa(raios=(.004, .012))

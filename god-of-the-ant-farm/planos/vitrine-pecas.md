@@ -228,3 +228,42 @@ pedra lisa, 1,6). **Murais:** `mosaico-festa` (2,60 × 2,60, o navio de seixos),
 
 **A roupa e a lã.** Um modelo de roupa (`leito-roupa`, `cama-roupa`, `berco-roupa`) desenha-se junto do seu móvel pela porta `deita` da receita: na cor pintada
 onde o povo tem lã, na cor do couro curtido onde só tem couro, na do junco onde não tem nem um nem outro; tapete e cortina só com lã (a prova é a v17 da `sala.js`).
+
+### 6.3 O palácio vivido do asteca — «o jaguar e as plumas», dentro de casa (o grupo «corte»)
+
+Onde vai cada coisa é da planta (`S.itens`); a receita é o `js/sala-asteca-corte.js`. As peças são **vazias**: o que há nelas é do mundo, pelas âncoras.
+Largura × fundo × altura, em metros. Só se corta à medida onde diz «cortada».
+
+| peça | arquivo | medida | âncoras | onde |
+|---|---|---|---|---|
+| `biombo-festa` | corte | 1,55 × 0,10 × 1,57 | — | o ouro atrás de quem dá a festa (a árvore e os pássaros sobre a folha batida) |
+| `biombo-baixo` | corte-4 | 1,55 × 0,10 × 0,92 | — | o biombo que fica **entre** o senhor e a sala (as garças no caniçal) |
+| `assento-junco` + `assento-pele` | corte | 0,67 × 0,58 × 0,98 | `assento` | a pele só com `S.tem('couro')` |
+| `mesinha-banquete` + `mesinha-toalha` | corte | 0,80 × 0,45 × 0,45 | `apoio1` | **cortada**: o aparador das taças, mesa sobre mesa; a toalha só com pano |
+| `esteira-banquete`, `esteira-comer` | corte | 0,80 × 0,80 × 0,044 · 0,014 | `assento` | sobre o `petate` da receita (16,5 mm: mais baixo que elas) |
+| `jarros-pe` | corte | 1,15 × 0,43 × 0,99 | `boca1` a `boca3` | **cortada** ao `jarros` do grande palácio |
+| `cadeira`, `banco`, `tear` | corte | 0,49 × 0,52 × 0,95 · 1,10 × 0,34 × 0,45 · 1,29 × 0,74 × 1,61 | `assento` · `assento1`, `assento2` · `gancho1`, `gancho2` | |
+| `braseirinho` | corte | 0,24 × 0,26 × 0,20 | `fogo` (0,145); `apoio1` é a **borda** da tigela (0,195), não um tampo | a brasa da mesa |
+| `jarra`, `prato`, `taca`, `cabaca`, `flores` | corte | 0,24 de alto · 0,23 · 0,30 de alto · 0,16 · 0,33 | `boca`, `apoio1`, `mao` | para a decoração com causa |
+| `festao` | corte-4 | 1,20 (de prego a prego) × 0,08 × 0,44 | `gancho1`, `gancho2` | a grinalda sob a faixa dos colibris; estica-se até 20 % em largura |
+| `festao-queda` | corte-4 | 0,22 × 0,09 × 0,78 | — (a origem é o prego) | a ponta com as plumas, em cada prego |
+| `arco-flores` | corte-4 | 1,67 × 0,11 × 1,59 (a origem no meio do arco) | — | sobre o assento do senhor, com o `disco` dentro |
+| `fogareiro` | corte-4 | 0,47 × 0,48 × 0,69 | `bico1` (a chama do lampadário da planta desce para aqui) | todas as salas de viver (o guerreiro da tocha fica no trono e no tesouro) |
+| `cofre` | corte-3 | 0,70 × 0,60 × 0,77 | — | o herói do tesouro |
+| `estante-tesouro` | corte-3 | 1,60 × 0,50 × 1,80 | `nicho1` a `nicho4` | |
+| `folha-tesouro` | corte-3 | 0,90 × 0,07 × 2,60 | `argola` | a porta forte |
+| `mesa-gabinete`, `mesa-mapa`, `mesa-escriba` | corte-3 | 1,60 × 0,80 × 0,76 · 1,80 × 1,20 × 0,85 · 1,00 × 0,60 × 0,75 | `apoio1` a `apoio3` · `apoio1`, `mapa` · `apoio1`, `apoio2` | |
+| `estante-arquivo` | corte-3 | 1,60 × 0,45 × 2,03 | `nicho1` a `nicho8` (0,69 × 0,37 × 0,34) | |
+| `cama-casal` + `cama-casal-roupa` | corte-3 | 1,40 × 1,95 × 0,31 (0,53 com a roupa) | `apoio1` | a roupa só com `S.tem('pano')`; sem ela, a esteira |
+| `cama` + `cama-roupa` / `cama-roupa-2` | corte-3 | 0,92 × 1,95 × 0,50 | `apoio1` | duas mantas, à vez |
+| `berco` + `berco-roupa` | corte-3 | 0,53 × 0,90 × 0,49 | — | |
+| `banco-cama` + `banco-cama-roupa` | corte-3 | 0,70 × 0,85 × 0,49 (um pano do leito corrido) | — | repetido ao longo do banco, cada manta da sua cor |
+| `oratorio` | corte-3 | 0,90 × 0,45 × 1,48 | `copal`, `nicho1`, `nicho2` (os dois lados da tigela do copal), `apoio1`, `apoio2` | |
+| `armario`, `arca`, `mesa-casa` | corte-3 | 1,10 × 0,52 × 1,76 · 0,90 × 0,53 × 0,53 · 1,24 × 1,10 × 0,75 | `apoio1` | |
+| `livro`, `cacau`, `machadinhas`, `plumas` | corte-3 | 0,61 · 0,27 · 0,12 · 0,61 | — | para a decoração com causa |
+
+**Faixas:** `colibris` (0,62 de alto, 3,60 m: quatro voltas do ramo de 0,90 — só se corta entre duas voltas, `colibris(S, K, k, y, h)`), e as do salão: `discos`
+(0,50; nove discos em 5,40 m, sempre inteiros), `greca`, `ondas`, `degrau`, `borda-piso`, `jardim` (1,35; canteiros inteiros: −0,30 · 1,70 · 2,46 · 3,98 · 5,10 m).
+**Murais:** `lago` (5,60 × 2,60; o coração nos quatro metros do meio), `roda` (1,80). **Ladrilhos:** `petate` (1,20 m), `estrelas` (1,80 m, do primeiro grupo).
+**Figuras inteiras tiradas das folhas do salão** (`FIG`, na receita): o jaguar da concha, os mantos, os cestos do tributo, o veado, a garça. Nada se estica mais de
+15 %, e uma figura nunca é cortada.
