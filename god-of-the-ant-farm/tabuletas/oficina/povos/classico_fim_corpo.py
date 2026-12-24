@@ -18,6 +18,8 @@ class Mesa(Embutido):
         if vol: s.volume(p, vol, larg)
         return p
 
+    def forma(s, *a, mat='', **k): return Embutido.forma(s, *a, mat=mat if mat in MATS else GRAO.get(mat, 'pedra'), **k)
+
     def volume(s, a, k=.4, w=.012, cor='#3a1c10', luz='#fff6e0'):
         """The round of a thing: its shade gathers inside the edge away from the flame, a breath of light on the other."""
         p = s._p(a); e = skia.Path(p); e.offset(-w * .45, w * .55); f = skia.Path(p); f.offset(w * .50, -w * .60)

@@ -557,63 +557,6 @@ def ameias(x0, x1, y, n, w=.5, h=.05):
     return q
 
 
-def gilgamesh():
-    T = nova_emb(seed=11); O = T.em(0, 0, 1); sx, sy = .40, .62; PELE = '#b87a4c'; PEDRAS[PELE] = 'pele'
-    campo(T, lambda x, y, r: tons(LAPIS, LAPIS2, LAPIS4)(x, y, r) if hypot(x - sx, y - sy) > .30 else None, .026, ('aro', sx, sy))
-    # the sun behind his head: rays in turn of gold and carnelian, a rim of beads
-    for i in range(32):
-        a = 2 * pi * (i + .5) / 32; q = lambda t, r: (sx + cos(t) * r, sy + sin(t) * r); R = .385 if i % 2 else .345
-        O.pc([q(a - .092, .20), q(a - .060, .30), q(a, R), q(a + .060, .30), q(a + .092, .20)], OURO_ if i % 2 else CORN2, .004 if i % 2 else .003, red=.004, omb=.014)
-    O.pc(bola(sx, sy, .245, n=80), OURO_, .005, red=.003); contas(O, bola(sx, sy, .232, n=60), .0085, 44, (CORN, CONCHA), .007); O.pc(bola(sx, sy, .215, n=80), OURO_, .006, red=.006, omb=.05, tom=.05)
-    for i in range(48): a = 2 * pi * i / 48; O.gr([(sx + cos(a) * .125, sy + sin(a) * .125), (sx + cos(a) * .200, sy + sin(a) * .200)], [.0006, .0022], '#7a5420', .8)
-    # the wall of Uruk
-    for a, b, y, n, s in ((-.04, .30, .30, 4, 1), (.52, .84, .30, 4, 2)):
-        tijolos(T, [(a, -.02)] + ameias(a, b, y, n, h=.045) + [(b, -.02)], (TERRA, '#b4703f', '#8a4a2c'), .027, .004, s); barra(O, [(a, y - .045), (b, y - .045)], .034, 14, (LAPIS3, CONCHA), .008, 'losango')
-    for a, b, s in ((.0, .125, 3), (.695, .83, 4)):
-        tijolos(T, [(a, -.02)] + ameias(a, b, .40, 2, h=.05) + [(b, -.02)], ('#c07a45', TERRA, '#a55a35'), .027, .007, s); barra(O, [(a, .352), (b, .352)], .034, 6, (LAPIS3, CONCHA), .011, 'losango')
-    # the kilt of tufts, the tunic, the belt
-    fiadas(O, [(.235, .235), (.215, .10), (.19, -.06)], [(.590, .235), (.620, .10), (.64, -.06)], 5, 8, 'tufo', lambda i, j: CONCHA if (i + j) % 3 else CONCHA2, .009, .10)
-    tun = cv([(.33, .575), (.26, .565), (.185, .520), (.190, .42), (.232, .32), (.240, .21), (.42, .195), (.585, .21), (.592, .32), (.625, .42), (.625, .52), (.55, .565), (.47, .575), (.40, .555)], 8)
-    O.pc(tun, LAPIS, .010, red=.010, omb=.05, vol=.55, larg=.035, til=.2)
-    with T.dentro(tun):
-        for i in range(8):
-            for j in range(9):
-                x, y = .20 + j * .055 + .0275 * (i % 2), .53 - i * .044; O.pc(bola(x, y, .0075, n=10), OURO_, .0135, fio=.0014, red=.003)
-                [O.pc(bola(x + cos(a) * .0145, y + sin(a) * .0145, .0042, n=7), CONCHA, .013, fio=0, red=.002) for a in np.linspace(0, 6.28, 7)[:-1]]
-    barra(O, ab([(.300, .570), (.335, .545), (.40, .532), (.47, .545), (.505, .570)], 6), .034, 13, (CORN, OURO_, LAPIS3), .015); barra(O, ab([(.236, .225), (.41, .208), (.590, .225)], 8), .048, 15, (CORN, CONCHA, LAPIS3), .015)
-    # the arm at the left, the curved sword of the kings
-    lam = ab([(.176, .235), (.150, .150), (.092, .100), (.060, .045), (.085, -.010)], 10); O.pc(mo.fita(ab([(.225, .345), (.176, .235)], 4), .020), EBANO, .012)
-    O.pc(mo.fita(lam, lambda u: .022 + .036 * sin(pi * min(1, u * 1.05)) ** .8, (0, 1)), OURO_, .013, red=.006, omb=.010); O.gr(lam[4:-6], .0014, alfa=.6)
-    braco(O, (.215, .490), (.112, .372), (.166, .250), (.060, .044, .043, .030), PELE, .016)
-    man = cv([(.265, .565), (.190, .535), (.140, .470), (.128, .420), (.170, .398), (.215, .395), (.250, .43), (.275, .50)], 6)
-    O.pc(man, LAPIS, .019, red=.008, omb=.03, vol=.5, larg=.02); barra(O, ab([(.126, .430), (.165, .400), (.222, .396)], 5), .026, 7, (CORN, OURO_), .022)
-    bracelete(O, (.152, .283), -1.18, .036, .016); punho_(O, .166, .252, -1.12, .092, PELE, .021)
-    braco(O, (.612, .500), (.708, .390), (.690, .262), (.060, .046, .044, .040), PELE, .0115)
-    O.pc(cv([(.555, .568), (.635, .540), (.690, .480), (.722, .425), (.690, .395), (.640, .385), (.600, .43), (.565, .50)], 6), LAPIS, .0125, red=.008, omb=.03, vol=.5, larg=.02)
-    barra(O, ab([(.728, .428), (.690, .398), (.632, .388)], 5), .026, 7, (CORN, OURO_), .015)
-    # the lion, alive, held to his breast: the back to him, the paws in the air
-    P_, P2 = '#d8ab63', '#b98645'
-    O.pc(mo.fita(ab([(.445, .075), (.39, .010), (.325, .000), (.280, .035), (.272, .097)], 10), [.030, .026, .024, .022, .020]), P_, .013, mat='pele', red=.006, vol=.4)
-    tufo_cauda(O, .272, .092, 1.62, .092, CORN, .0155)
-    braco(O, (.52, .11), (.665, .125), (.640, .010), (.075, .048, .042, .030), P2, .013, mat='pele'); pata_leao(O, .640, .012, -.75, .072, P2, .014)
-    corpo = cv([(.43, .40), (.405, .30), (.385, .19), (.375, .09), (.42, .025), (.52, .010), (.59, .055), (.612, .14), (.625, .24), (.645, .33), (.60, .42), (.50, .45)], 8)
-    O.pc(corpo, P_, .015, mat='pele', red=.012, omb=.05, vol=.55, larg=.03, til=.2)
-    O.sombra(cv([(.57, .30), (.62, .25), (.61, .10), (.56, .05), (.545, .15)]), CONCHA, .55, .02, corpo)
-    [O.gr(ab([(.47 + .008 * i, .235 - .030 * i), (.50 + .008 * i, .215 - .030 * i), (.535 + .004 * i, .220 - .030 * i)], 5), [.0004, .0018, .0004], alfa=.6) for i in range(4)]
-    coxa = cv([(.425, .175), (.50, .185), (.575, .150), (.610, .085), (.60, .020), (.53, -.02), (.42, .0), (.385, .07)], 7)
-    O.pc(coxa, P_, .018, mat='pele', red=.009, omb=.04, vol=.5, larg=.022, til=.2)
-    braco(O, (.545, .055), (.690, .075), (.700, -.03), (.062, .043, .038, .030), P_, .019, mat='pele')
-    braco(O, (.56, .335), (.665, .255), (.745, .300), (.055, .040, .038, .030), P2, .016, mat='pele'); pata_leao(O, .742, .298, 1.0, .068, P2, .018)
-    C = O.em(.462, .385, .222, .13); juba(C, .06, .06, (.20, .50, .72, .92), .62, 5.35, 19, (CORN, TERRA, '#7c3a20', '#b8672f'), .018); leao_cara(C, P_, .025)
-    # the arm that holds it, over its ribs
-    braco(O, (.690, .285), (.672, .232), (.455, .196), (.036, .042, .043, .030), PELE, .026, bend=.05); bracelete(O, (.488, .202), 3.3, .037, .017, z=.030); mao(O, .462, .198, 3.22, .125, 'segura', PELE, .030, vira=True)
-    # the head: the curled beard, the cap
-    L = T.em(.395, .682, .205); R = Rosto(L, .30, .02, 1.04, 1.12); R.z = .020; R.cabelo(EBANO, .62, 5, 3, .16, .015); R.pele(PELE, .020, (.23, -.75))
-    R.feicoes(LAPIS3, EBANO, nariz=1.12, zanga=.45, idade=.30, corado=CORN, olha=.3); R.barba(EBANO, .42, 5, 9, .026)
-    R.gorro(CONCHA2, OURO_, CORN, .16, .17, .028, risco_cor=BETUME, joia=LAPIS3)
-    return pronta(T)
-
-
 # ------------------------------ what swims, flies and grows ------------------------------
 def asa_pc(L, S, W, T, a, comp, n=(6, 8), cores=(LAPIS, CONCHA), ponta=CORN, cob=(CORN, OURO_), z=.008, braco_=OURO_, larg=1., curva_=-.10, fila2=.50, fila3=.28, vol=.25):
     """A wing in plates: shoulder S, wrist W, tip T; its quills swing from the angle a[0] at the body to a[1] at the tip, comp their lengths (body, wrist, tip); two rows of coverts and a band along the arm."""
@@ -845,64 +788,6 @@ def shamash():
     return pronta(T)
 
 
-def ereshkigal():
-    T = nova_emb(seed=61); O = T.em(0, 0, 1); PE = '#d3cdbd'; PEDRAS[PE] = 'nacar'; cx = .40; LEAO = '#33487a'; PEDRAS[LEAO] = 'lapis'
-    campo(T, lambda x, y, r: None if y < .5 or hypot(x - cx, y - .5) < .42 else tons(LAPIS4, ARDOSIA2)(x, y, r), .027, ('aro', cx, .5))
-    # seven gates, one inside the other, each darker than the last
-    r = np.random.default_rng(4); TOM = [LAPIS3, LAPIS, '#1c3a80', LAPIS2, '#112453', LAPIS4, '#0a1330']
-    for c in TOM: PEDRAS[c] = 'lapis'
-    for k in range(7):
-        w, h = .455 - .046 * k, .955 - .052 * k; w2, h2 = w - .040, h - .040; P = lambda s, a, b: (cx + s * a, b)
-        def anel_(a, h_, t):                                          # (a point of the arch: up one side, round, down the other)
-            reto = h_ - a; L_ = 2 * reto + pi * a; q = t * L_; return (cx - a, q) if q < reto else (cx + a, L_ - q) if q > L_ - reto else (cx - a * cos((q - reto) / a), reto + a * sin((q - reto) / a))
-        m = int(60 - 5 * k)
-        for i in range(m):
-            t0, t1 = i / m, (i + 1) / m; q = np.array([anel_(w, h, t0), anel_(w, h, t1), anel_(w2, h2, t1), anel_(w2, h2, t0)]); c = q.mean(0)
-            T.forma(c + (q - c) * .90, TOM[k] if r.random() > .25 else TOM[min(6, k + 1)], .012 - .0016 * k, .0024, .007, tom=r.normal(0, .10))
-        O.pc(mo.fita(np.array([anel_(w2 - .003, h2 - .003, t) for t in np.linspace(0, 1, 80)]), .0075), OURO_, .0125 - .0016 * k, red=.003, fio=.0018)
-        [O.pc(bola(*anel_(w - .02, h - .02, t), .0095, n=12), CORN if k % 2 else TURQ_, .0145 - .0016 * k, red=.004, fio=.002) for t in ((.5,) if k > 3 else (.36, .5, .64))]
-    # the throne
-    enc = np.vstack([[(.235, .10), (.235, .50)], mo.curva([(.235, .50), (.265, .585), (.33, .600), (.40, .605), (.47, .600), (.535, .585), (.565, .50)], 6), [(.565, .50), (.565, .10)]])
-    O.pc(enc, OURO_, .004, red=.004); O.pc((enc - [cx, .3]) * [.90, .95] + [cx, .3], CORN3, .005, red=.003)
-    for s in (1, -1):
-        O.pc(caixa(cx + s * .185 - .02, .10, cx + s * .185 + .02, .585), LAPIS2, .007, red=.006, omb=.016, vol=.4)
-        [O.pc(caixa(cx + s * .185 - .025, y, cx + s * .185 + .025, y + .016), OURO_, .009, red=.004) for y in (.17, .30, .43, .565)]
-        coruja(O.em(cx + s * .200, .580, .170, 0, s < 0), ARDOSIA, .013)
-    O.pc([(.04, .055), (.76, .055), (.80, -.03), (.0, -.03)], ARDOSIA2, .010, red=.004); barra(O, [(.045, .040), (.755, .040)], .034, 30, (OURO_, LAPIS3, CORN), .013, 'losango')
-    # the robe of feathers of those who live below
-    PN = (LAPIS2, ARDOSIA, '#24386e', MADREP); PEDRAS['#24386e'] = 'lapis'; O.pc(cv([(.30, .36), (.235, .30), (.215, .18), (.165, .035), (.40, .02), (.635, .035), (.585, .18), (.565, .30), (.50, .36)], 6), LAPIS4, .013, fio=0)
-    fiadas(O, [(.290, .345), (.238, .285), (.215, .18), (.170, .060)], [(.510, .345), (.562, .285), (.585, .18), (.630, .060)], 7, lambda i: 9, 'pena', lambda i, j: PN[3] if i % 3 == 2 else PN[(i + j) % 3], .014, .06, red=.0035, vol=.3, larg=.007)
-    [O.pc(cv([(x - .038, .030), (x - .030, .062), (x + .004, .076), (x + .036, .060), (x + .040, .030)], 5), PE, .0145, vol=.4) for x in (.345, .455)]
-    for x in (.345, .455): O.pc(mo.fita(ab([(x - .034, .052), (x + .002, .060), (x + .038, .050)], 5), .011), OURO_, .0165, red=.003, fio=.0016); [O.gr([(x - .022 + .013 * i, .031), (x - .021 + .0125 * i, .044)], [.0016, .0005]) for i in range(4)]
-    [O.modela(bola(cx + s * .085, .300, .060, .050), .0080, .045) for s in (1, -1)]
-    # the breast, the belt, a mantle of small scales
-    tor = cv([(.355, .560), (.290, .545), (.252, .500), (.278, .42), (.300, .335), (.40, .318), (.50, .335), (.522, .42), (.548, .500), (.510, .545), (.445, .560)], 7); pano(O, tor, LAPIS2, .018, larg=.022)
-    with T.dentro(tor): fiadas(O, [(.25, .56), (.25, .33)], [(.55, .56), (.55, .33)], 9, 12, 'escama', lambda i, j: (LAPIS, LAPIS3, '#24386e')[(i + 2 * j) % 3], .021, fio=.0016, dz=.0002)
-    [O.modela(bola(cx + s * .055, .448, .038), .0055, .022) for s in (1, -1)]; barra(O, ab([(.292, .345), (.40, .326), (.508, .345)], 8), .038, 13, (CORN, MADREP, TURQ_), .0245)
-    # the lions of the arms of the throne
-    for s in (1, -1):
-        q = O.em(cx + s * .275, .02, 1, 0, s < 0)
-        q.pc(cv([(-.075, .20), (-.02, .26), (.045, .20), (.060, .10), (.055, .02), (-.07, .02), (-.095, .10)], 6), LEAO, .016, red=.009, omb=.03, vol=.4)
-        [q.gr(ab([(.02 - .02 * i, .13), (.022 - .02 * i, .05)], 3), [.0004, .0018], OURO_) for i in range(2)]; pata_leao(q, .045, .022, 0, .070, LEAO, .018)
-        pata_leao(q, -.015, .020, 0, .070, LEAO, .020)
-        C = q.em(-.050, .225, .155, .05); juba(C, .05, .05, (.22, .54, .80, .98), .7, 5.4, 15, (OURO_, '#24386e', LAPIS3), .019); leao_cara(C, LEAO, .026, boca=.7)
-    # one hand on the beast, the other raised: silence
-    braco(O, (.510, .500), (.592, .400), (.606, .300), (.044, .034, .031, .021), PE, .028)
-    O.pc(cv([(.470, .556), (.525, .545), (.572, .490), (.606, .425), (.585, .392), (.540, .400), (.495, .46)], 6), LAPIS2, .030, red=.007, omb=.025, vol=.4, larg=.016)
-    barra(O, ab([(.618, .428), (.586, .386), (.534, .395)], 5), .026, 6, (OURO_, CORN), .033); bracelete(O, (.604, .322), -1.5, .025, .011, z=.033)
-    mao(O, .606, .302, -1.55, .095, 'segura', PE, .035, vira=True)
-    braco(O, (.290, .500), (.175, .385), (.180, .505), (.044, .034, .031, .021), PE, .028)
-    O.pc(cv([(.330, .556), (.275, .545), (.225, .485), (.178, .430), (.190, .385), (.240, .390), (.300, .45)], 6), LAPIS2, .030, red=.007, omb=.025, vol=.4, larg=.016)
-    barra(O, ab([(.170, .436), (.188, .380), (.243, .384)], 5), .026, 6, (OURO_, CORN), .033); bracelete(O, (.180, .480), pi / 2, .025, .011, z=.033)
-    mao(O, .181, .502, pi / 2, .120, 'aberta', PE, .035, vira=True)
-    # her face, the crown of bone and gold
-    L = T.em(cx, .668, .178); R = Rosto(L, .10, .06, .97, .90); R.cabelo(EBANO, .80, 6, 3, .20, .020, MADREP); R.pele(PE, .025, (.17, -.72)); R.feicoes(OURO_, EBANO, CORN3, 1.05, fem=True, nariz=.95, zanga=.25, corado='#7b7a92', baixa=.30)
-    [contas(O, ab([(cx - .055 - .008 * i, .566 - .008 * i), (cx + .005, .534 - .018 * i), (cx + .065 + .008 * i, .566 - .008 * i)], 7), .0066, 17, c, .028) for i,
-        c in enumerate(((MADREP, CORN), (OURO_, LAPIS3), (MADREP, TURQ_)))]
-    R.tiara(4, .230, .032, MADREP, LAPIS4, .098)
-    return pronta(T)
-
-
 def casinhas(T, x0, x1, y, n, seed, cores, z=.012, luz=OURO_, alto=(.05, .12)):
     """The roofs of a city by night: boxes of brick, their little windows lit."""
     r = np.random.default_rng(seed); O = T.em(0, 0, 1); x = x0
@@ -916,70 +801,6 @@ def casinhas(T, x0, x1, y, n, seed, cores, z=.012, luz=OURO_, alto=(.05, .12)):
                 X + .014 < x + w and r.random() < .72 and O.pc(np.vstack([[(X, Y), (X + .012, Y)], [(X + .012, Y + .012), (X + .006, Y + .019), (X, Y + .012)]]), luz if r.random() < .8 else CORN2,
                     z + .002, red=.002, fio=.0018)
         x += w * r.uniform(.80, 1.0)
-
-
-def nanna():
-    T = nova_emb(seed=71); O = T.em(0, 0, 1); PE = '#c08c5e'; PEDRAS[PE] = 'pele'; cx, cy, R0 = .405, .575, .350; N1, N2 = '#1a3270', '#0f2152'; PEDRAS[N1] = PEDRAS[N2] = 'lapis'
-    disco = lambda x, y: hypot(x - cx, y - cy) < R0
-    campo(T, lambda x, y, r: None if hypot(x - cx, y - cy) < R0 - .02 else tons(N1, N2, LAPIS4)(x, y, r), .026, ('aro', cx, cy))
-    campo(T, lambda x, y, r: tons('#5f86bd', LAPIS3, '#7ea2cc')(x, y, r) if disco(x, y) else None, .024, ('aro', cx, cy), z=.002, mat='lapis', seed=9)
-    r = np.random.default_rng(8)
-    for x, y, q in ((.040, .660, .030), (.735, .715, .034), (.772, .590, .018), (.030, .530, .018), (.050, .330, .028), (.125, .280, .020), (.770, .420, .022), (.735, .320, .030), (.185, .235, .016), (.100, .640, .015),
-        (.150, .725, .020), (.205, .815, .016), (.545, .835, .022), (.640, .745, .018), (.700, .640, .020), (.560, .640, .014), (.115, .560, .018)):
-        estrela(O, x, y, q, 8 if q > .019 else 4, OURO_ if int(x * 1000) % 3 else NACAR, CORN if q > .025 else None, .006, .38, x * 9)
-    # the city that sleeps: the ziggurat, the roofs
-    ZC = ('#7484b8', '#8794c2', '#6273a8')
-    for i in range(4):
-        w, y = .200 - .042 * i, .050 + .058 * i
-        tijolos(T, [(.60 - w, y - .06), (.60 + w, y - .06), (.60 + w - .012, y + .055), (.60 - w + .012, y + .055)], ZC, .018, .006 + .0012 * i, i, 2.0)
-        O.pc(caixa(.60 - w + .004, y + .050, .60 + w - .004, y + .060), '#8d9cc4', .009 + .0012 * i, fio=.0018, mat='pedra')
-    O.pc(caixa(.565, .272, .635, .325), LAPIS3, .0115, red=.004); O.pc(np.vstack([[(.588, .272), (.612, .272), (.612, .295)], [(.600, .308), (.588, .295)]]), OURO_, .013, red=.003)
-    O.pc([(.575, -.02), (.625, -.02), (.610, .272), (.590, .272)], '#8d9cc4', .0112, mat='pedra')
-    [O.gr([(.578 + .0011 * i, .01 + .020 * i), (.622 - .0011 * i, .01 + .020 * i)], .0015) for i in range(13)]
-    casinhas(T, -.04, .50, .055, 7, 3, ('#46548a', '#5a4f7c', '#34427a'), .012, alto=(.05, .13)); casinhas(T, -.03, .84, -.02, 9, 5, ('#6b5f8c', '#4c5d95', '#7d6a8e'), .015, alto=(.045, .085))
-    # his load: stars heaped at the bow and the stern, behind the hull
-    def pilha(pts): [estrela(O, x, y, q, 8, c, m, .010 + .0008 * i, .42, .3 * i) for i, (x, y, q, c, m) in enumerate(pts)]
-    pilha([(.120, .505, .052, OURO_, CORN), (.215, .430, .058, NACAR, LAPIS), (.105, .460, .044, OURO_, TURQ_), (.160, .440, .062, OURO_, LAPIS), (.190, .515, .046, NACAR, CORN), (.235, .500, .038, OURO_, TURQ_)])
-    pilha([(.690, .505, .050, OURO_, CORN), (.625, .430, .056, NACAR, LAPIS), (.665, .450, .050, OURO_, TURQ_), (.590, .405, .050, OURO_, CORN)])
-    # the god of the blue beard: a robe of tufts under a smooth mantle
-    O.pc([(.28, .43), (.26, .30), (.55, .30), (.53, .43)], LAPIS4, .013, fio=0); fiadas(O, [(.285, .43), (.268, .38), (.255, .32)], [(.530, .43), (.545, .38), (.555, .32)], 3, 8, 'tufo', lambda i, j: CONCHA if i % 2 else CONCHA2, .014, .05)
-    tor = cv([(.355, .575), (.290, .562), (.245, .520), (.258, .43), (.278, .365), (.40, .345), (.535, .365), (.552, .43), (.562, .520), (.520, .562), (.455, .575)], 7); pano(O, tor, CONCHA, .018, larg=.022)
-    man = cv([(.300, .568), (.240, .525), (.238, .43), (.225, .34), (.35, .315), (.415, .40), (.485, .47), (.555, .495), (.560, .535), (.490, .540), (.39, .520)], 8)
-    pano(O, man, TURQ_, .022, [[(.29, .53), (.285, .43), (.275, .34)], [(.36, .50), (.345, .42), (.325, .33)], [(.44, .515), (.415, .46), (.38, .37)]], larg=.016)
-    franja(O, ab([(.350, .312), (.415, .396), (.487, .466), (.560, .492)], 8), .028, 17, OURO_, .0215, .85, -.95)
-    # the boat that is the moon: plates of nacre, ribs, a rail of gold
-    q0 = lambda a: (cx + cos(a) * R0, cy + sin(a) * R0); a0, a1 = pi + .16, 2 * pi - .16; cc = np.array([cx, cy + .130]); r1 = hypot(q0(a0)[0] - cc[0], q0(a0)[1] - cc[1])
-    b0, b1 = atan2(q0(a0)[1] - cc[1], q0(a0)[0] - cc[0]) + 2 * pi, atan2(q0(a1)[1] - cc[1], q0(a1)[0] - cc[0]) + 2 * pi; q1 = lambda b: (cc[0] + cos(b) * r1, cc[1] + sin(b) * r1)
-    m = 13
-    fora = np.array([q0(a) for a in np.linspace(a0, a1, 60)]); dentro_ = np.array([q1(b) for b in np.linspace(b0, b1, 60)]); O.pc(np.vstack([fora, dentro_[::-1]]), NACAR, .024, red=.004)
-    F0, F1 = ao_longo(fora), ao_longo(dentro_)
-    for i in range(m):
-        u, v = i / m, (i + 1) / m
-        for k in range(3):
-            g = lambda t, s: F1(t) + (F0(t) - F1(t)) * s; s0, s1 = k / 3, (k + 1) / 3
-            O.pc(np.vstack([[g(t, s0) for t in np.linspace(u, v, 5)], [g(t, s1) for t in np.linspace(v, u, 5)]]), (NACAR, CONCHA, MADREP)[(i + k) % 3], .0255 + .0008 * (1 - abs(k - 1)), red=.0045,
-                omb=.014, fio=.0022, vol=.15)
-    O.pc(mo.fita(dentro_, .0135), OURO_, .031, red=.004); O.pc(mo.fita(fora, .0095), OURO_, .0295, red=.004)
-    [O.pc(bola(*(F1((i + .5) / 14) * .5 + F0((i + .5) / 14) * .5), .0105, n=14), LAPIS if i % 2 else CORN, .030, red=.004) for i in range(2, 12)]
-    [estrela(O, *q0(a), .030, 8, OURO_, CORN, .031, .42) for a in (a0, a1)]
-    # the pole he leans on, both hands
-    O.pc(mo.fita(ab([(.655, .850), (.590, .56), (.520, .235)], 6), .0155), EBANO, .0325, red=.005)
-    [O.pc(mo.fita(ab([(.655 - .0022 * k * 10, .850 - .0098 * k * 10), (.6527 - .0022 * k * 10, .840 - .0098 * k * 10)], 2), .019), OURO_, .0335, fio=.0014) for k in range(5)]
-    braco(O, (.525, .515), (.640, .420), (.612, .555), (.048, .038, .035, .025), PE, .029)
-    O.pc(cv([(.480, .570), (.535, .560), (.590, .515), (.645, .465), (.640, .418), (.590, .418), (.525, .47)], 6), CONCHA, .031, red=.007, omb=.025, vol=.45, larg=.016)
-    barra(O, ab([(.656, .470), (.642, .412), (.588, .412)], 5), .026, 7, (LAPIS3, OURO_), .034); bracelete(O, (.614, .530), 1.8, .029, .012, z=.034)
-    punho_(O, .607, .560, 1.75, .086, PE, .036, vira=True)
-    braco(O, (.285, .515), (.345, .400), (.530, .425), (.048, .038, .035, .025), PE, .030)
-    O.pc(cv([(.325, .570), (.275, .560), (.248, .510), (.262, .43), (.300, .378), (.350, .372), (.372, .42), (.350, .50)], 6), TURQ_, .032, red=.007, omb=.025, vol=.45, larg=.016)
-    barra(O, ab([(.296, .368), (.352, .362), (.385, .418)], 5), .026, 7, (OURO_, CORN), .035); bracelete(O, (.500, .420), .13, .029, .012, z=.035)
-    punho_(O, .528, .424, .15, .086, PE, .037)
-    L = T.em(.400, .678, .195); L.z0 = .004; R = Rosto(L, .46, .02, 1.0, 1.0); R.cabelo(LAPIS2, .62, 5, 3, .17, .020, OURO_); R.pele(PE, .025, (.18, -.70))
-    R.feicoes(LAPIS3, LAPIS2, nariz=1.05, sorri=.35, idade=.35, olha=.25, baixa=.2); R.barba(LAPIS3, .48, 6, 8, .029, 'cacho', OURO_, .9, LAPIS)
-    R.tiara(2, .235, .032, OURO_, NACAR, .105, topo=False)
-    c = R.anel(.60, 0)[:, 0].mean()
-    L.pc(np.vstack([mo.curva([(c - .17, .82), (c - .13, .68), (c, .61), (c + .13, .68), (c + .17, .82)], 7), mo.curva([(c + .17, .82), (c + .09, .73), (c, .695), (c - .09, .73), (c - .17, .82)], 7)]),
-        NACAR, .040, red=.005)
-    return pronta(T)
 
 
 def gazela(L, cor='#c98a4e', z=.016, clara=CONCHA, olho=EBANO, baixa=0.):
@@ -1056,68 +877,6 @@ def enkidu():
     return pronta(T)
 
 
-def utnapishtim():
-    T = nova_emb(seed=97); O = T.em(0, 0, 1); PE = '#b98d6b'; PEDRAS[PE] = 'pele'; MD = ('#6b4024', '#7d4d2c', '#5a341d', '#8a5a36'); [PEDRAS.setdefault(c, 'pele') for c in MD]
-    # the first clear sky over water with no shore
-    campo(T, lambda x, y, r: tons('#f0dcae', '#e6c68e')(x, y, r) if hypot(x - .70, (y - .37)) < .17 * r.uniform(.8, 1.2) else tons('#a9bdb4', '#c4cfbe', '#8fa9a6')(x, y, r)
-        if y < .66 + r.uniform(-.05, .05) else tons('#6f8f93', '#5a7a83')(x, y, r), .027, ('aro', .70, .37), mat='concha')
-    [O.pc(mo.poe(cv([(.055, -.0055), (.17, -.014), (.30, -.003), (.30, .003), (.17, .014), (.055, .0055)], 3), .70, .365, a), OURO_, .005, red=.003, fio=.0018) for a in np.linspace(.12, 2.4, 8)]
-    O.pc(bola(.70, .365, .062, n=40), OURO_, .006, red=.008)
-    for i, (y, c) in enumerate(((.350, '#3f6f74'), (.315, '#356167'), (.275, '#2b5560'), (.225, '#2f6068'), (.170, '#2b5560'))): PEDRAS[c] = 'faianca'; mar(T, y, .026 + .006 * i, 9 - i, c, .006 + .0012 * i, fase=.3 * i, x0=.40, x1=.88)
-    # the ark: a cube of planks and pitch; the near wall, the far wall that goes away
-    qx = .575
-    for i in range(12): y0, y1 = .02 + i * .078, .02 + (i + 1) * .078; O.pc([(qx, y0), (qx + .085, .19 + (y0 - .19) * .86), (qx + .085, .19 + (y1 - .19) * .86), (qx, y1)], mix(MD[i % 4], '#160c08', .42), .011, red=.004, fio=.0030, mat='pele')
-    r = np.random.default_rng(5)
-    for i in range(12):
-        y0, y1, x = .02 + i * .078, .02 + (i + 1) * .078, -.04 - r.uniform(0, .15)
-        while x < qx:
-            x2 = min(qx, x + r.uniform(.19, .30)); x2 = qx if qx - x2 < .06 else x2; c = MD[int(r.integers(4))]
-            O.pc(caixa(x, y0, x2, y1), c, .012, red=.005, omb=.016, fio=.0034, vol=.15, mat='pele')
-            [O.gr(ab([(x + .008, y0 + (y1 - y0) * v), ((x + x2) / 2, y0 + (y1 - y0) * v + r.uniform(-.007, .007)), (x2 - .008, y0 + (y1 - y0) * v)], 4), [.0004, .0013, .0004], alfa=.55)
-                for v in (.25, .5, .76)]
-            [O.pc(bola(X, y0 + (y1 - y0) * v, .0058, n=9), '#b87333', .0145, fio=.0014, red=.003, mat='ouro') for X in (max(x, 0) + .012, x2 - .012) for v in (.25, .75)]; x = x2
-    O.pc(caixa(qx - .022, -.02, qx + .010, .93), '#4a2a18', .0155, red=.006, vol=.4, mat='pele'); [O.pc(caixa(qx - .026, y, qx + .014, y + .020), '#b87333', .018, red=.004, mat='ouro') for y in (.24, .46, .70)]
-    # the window: the lamp's light inside, a frame of shell and lapis
-    jx0, jx1, jy0, jy1 = .070, .510, .215, .800
-    jan = np.vstack([[(jx0, jy0), (jx1, jy0)], mo.curva([(jx1, jy1 - .13), (jx1 - .05, jy1 - .03), ((jx0 + jx1) / 2, jy1), (jx0 + .05, jy1 - .03), (jx0, jy1 - .13)], 9)])
-    O.pc((jan - [.29, .5]) * [1.13, 1.10] + [.29, .5], '#4a2a18', .0165, red=.005, mat='pele'); O.pc(jan, CORN3, .0135, red=0)
-    with T.dentro(jan): campo(T, lambda x, y, r: (OURO_, '#e8a13f', '#d9812f', '#b85a24', '#8c3a1a')[int(np.clip(hypot(x - .22, y - .66) / .10 + r.uniform(-.4, .4), 0, 4))], .026, ('aro', .22, .66), (jx0, jy0, jx1, jy1), .0140, seed=3, mat='corn')
-    cj = np.vstack([jan, jan[:1]]); barra(O, ((cj - [.29, .5]) * [1.065, 1.05] + [.29, .5])[1:-1], .026, 44, (CONCHA, LAPIS3, CONCHA, CORN), .0190, 'losango', borda='#b87333')
-    # the old man: a cloak of plain wool, the beard that saw the world before
-    rob = cv([(.235, .500), (.170, .480), (.115, .420), (.090, .310), (.085, .19), (.480, .19), (.470, .310), (.440, .420), (.385, .480), (.33, .505)], 7)
-    pano(O, rob, '#4d7378', .0175, [[(.20, .42), (.175, .30), (.17, .20)], [(.38, .42), (.40, .30), (.40, .20)]], larg=.024, mat='faianca')
-    man = cv([(.255, .515), (.180, .490), (.110, .425), (.080, .310), (.078, .19), (.200, .19), (.225, .30), (.262, .42)], 7)
-    pano(O, man, CONCHA2, .0205, [[(.19, .46), (.135, .34), (.12, .20)], [(.225, .44), (.185, .32), (.17, .20)]], larg=.018)
-    franja(O, ab([(.270, .480), (.252, .40), (.216, .30), (.192, .20)], 7), .030, 17, OURO_, .020, .85, -.35)
-    L = T.em(.290, .625, .215); L.z0 = .010; R = Rosto(L, .42, .06, .97, 1.0); R.cabelo(CONCHA, .55, 5, 3, .15, .016, '#8d8371'); R.pele(PE, .021, (.18, -.70))
-    R.feicoes(TURQ_, CONCHA, nariz=1.15, idade=1., sorri=.45, olha=.45, baixa=-.1); R.barba(CONCHA, .88, 10, 8, .025, 'onda', '#8d8371', .92, NACAR)
-    cap = R.anel(.24, .06)
-    L.pc(np.vstack([cap, mo.curva([cap[-1], (cap[-1][0] + .02, .42), (R.anel(.4)[:, 0].mean(), .60), (cap[0][0] - .02, .42), cap[0]], 8)]), '#4d7378', .034, red=.007, omb=.025, vol=.45, larg=.012,
-        mat='faianca')
-    barra(L, R.anel(.265, .07), .13, 11, (OURO_, CORN, CONCHA), .036)
-    # the sill, the raven that will not come back, brooding on it
-    O.pc(caixa(.030, .175, .550, .222), '#8a5a36', .024, red=.007, omb=.02, vol=.4, mat='pele'); barra(O, [(.036, .186), (.544, .186)], .020, 30, ('#b87333', LAPIS3, CONCHA), .0265)
-    V = O.em(.118, .222, .185, 0, True); COR = '#1b2138'; PEDRAS[COR] = 'ebano'; [V.pc(mo.fita(ab([(x, .16), (x + .01, .0)], 3), .045), EBANO, .027, fio=.0016) for x in (.0, .12)]
-    V.pc(cv([(-.30, .30), (-.66, .02), (-.74, -.10), (-.60, -.08), (-.30, .10)], 5), COR, .026, red=.005)
-    V.pc(cv([(.30, .84), (.20, .95), (.04, .94), (-.06, .80), (-.16, .62), (-.34, .34), (-.28, .16), (-.06, .08), (.18, .14), (.33, .36), (.32, .58), (.27, .68)], 6), COR, .028, red=.009, omb=.03,
-        vol=.45, larg=.014)
-    V.pc(cv([(.26, .885), (.42, .87), (.58, .765), (.40, .755), (.28, .78)], 5), EBANO, .030, red=.005); V.gr(ab([(.29, .82), (.42, .815), (.55, .77)], 5), .0016, OURO_)
-    [V.pc(cv([(.10 - .07 * i, .66 - .05 * i), (.02 - .10 * i, .42 - .08 * i), (-.22 - .13 * i, .10 - .06 * i), (-.10 - .10 * i, .36 - .03 * i)], 5), (LAPIS2, COR, LAPIS)[i % 3], .031 + .0006 * i,
-        red=.004, fio=.0018) for i in range(4)]
-    V.pc(bola(.175, .855, .042, n=14), OURO_, .031, fio=.0014, red=.002); V.pc(bola(.185, .855, .024, n=10), BETUME, .032, fio=0)
-    # his hands: they have just opened
-    MG = CONCHA2; braco(O, (.395, .440), (.480, .300), (.560, .425), (.046, .036, .033, .023), PE, .028)
-    O.pc(cv([(.350, .490), (.400, .482), (.452, .420), (.496, .350), (.500, .295), (.460, .268), (.410, .30), (.372, .39)], 7), '#4d7378', .030, red=.008, omb=.03, vol=.45, larg=.018, mat='faianca')
-    barra(O, ab([(.478, .262), (.512, .300), (.506, .350)], 5), .022, 6, (OURO_, CORN), .033); mao(O, .560, .425, 1.02, .125, 'aberta', PE, .032, vira=True)
-    braco(O, (.170, .420), (.235, .290), (.385, .330), (.046, .036, .033, .023), PE, .029)
-    O.pc(cv([(.130, .455), (.180, .450), (.225, .385), (.290, .345), (.292, .285), (.230, .245), (.160, .275), (.125, .36)], 7), MG, .031, red=.008, omb=.03, vol=.45, larg=.018)
-    barra(O, ab([(.302, .350), (.306, .282)], 4), .022, 5, (OURO_, CORN), .034); mao(O, .386, .331, .35, .118, 'aberta', PE, .035, vira=True)
-    # the dove goes; the swallow is already far
-    ave(O.em(.655, .610, .215, .30), CONCHA, (CONCHA, NACAR), None, CORN2, z=.034, baixo=NACAR); ave(O.em(.742, .510, .090, -.10), LAPIS2, (LAPIS, LAPIS2), LAPIS2, CORN, z=.012, levanta=1.0, baixo=CORN2, garfo=True)
-    for i, (y, c) in enumerate(((.115, '#2f6068'), (.065, '#26525c'), (.012, '#1d434e'))): PEDRAS[c] = 'faianca'; mar(T, y, .040 + .006 * i, 7 - i, c, .026 + .002 * i, fase=.4 * i)
-    return pronta(T)
-
-
 def folha_v(L, cor=MALAQ, z=.014):
     """A leaf of the vine, 1 wide, hanging from its stalk at (0, 0)."""
     P = [(0, 0), (.16, .10), (.36, .08), (.34, -.08), (.50, -.20), (.36, -.34), (.30, -.36), (.26, -.58), (.10, -.60), (0, -.84), (-.10, -.60), (-.26, -.58), (-.30, -.36), (-.36, -.34), (-.50, -.20), (-.34, -.08), (-.36, .08), (-.16, .10)]
@@ -1138,5 +897,5 @@ def uvas(L, cor=(CORN, CORN2), z=.016, n=5):
 CA_S = '#4a2618'; PEDRAS[CA_S] = 'pele'
 
 
-FAZ = dict(gilgamesh=gilgamesh, marduk=marduk, shamash=shamash, ereshkigal=ereshkigal, nanna=nanna, enkidu=enkidu, utnapishtim=utnapishtim)
+FAZ = dict(marduk=marduk, shamash=shamash, enkidu=enkidu)
 if __name__ == '__main__': banca('classico', FAZ)

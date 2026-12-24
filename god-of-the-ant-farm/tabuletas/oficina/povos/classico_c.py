@@ -140,96 +140,6 @@ def garra(L, x, y, k, g, cor, unha='#e9c26a', vira=False, z=.026, dedos=4, abre=
     G.peca(cv([(-.34, .26), (.10, .40), (.40, .20), (.40, -.22), (.10, -.38), (-.34, -.26)], 6), cor, .003, 'pedra', .0026, tomba=0, red=.005, omb=.010)
 
 
-def pazuzu():
-    """Pazuzu inside his amulet: he blows, and the fever flees in red spirals. The ugliest of the winds, on the good side."""
-    T = Embutido('#2a1c12', 32); r = T.rng; L = T.em(0, 0, 1); esc, claro, fio = '#33504d', '#5d8078', '#101a19'
-    # the plaque: an arch rimmed with gold, hung by its ring; its ground a sick yellow
-    for i in range(40): x, y = r.uniform(0, .8), r.uniform(.70, .9); T.mancha(bola(x, y, r.uniform(.01, .03)), '#3a281a', .4)
-    arco = lambda e: np.vstack([[(.045 + e, -.1)], [(.40 - cos(a) * (.355 - e), .575 + sin(a) * (.285 - e)) for a in np.linspace(0, pi, 40)], [(.755 - e, -.1)]])
-    T.peca(arco(0), FOLHA_OURO, .003, 'ouro', .004, 0, .005, .008); T.forma(arco(.012), BETUME, .001, 0, .004)
-    with T.dentro(arco(.014)):
-        tesselas(T, 0, -.02, .8, .9, .0235, '#b3a94f', .001, (.36, .55), mat='pedra', troca=lambda x,
-                y: (mix('#d6c866', '#5a672e', float(np.clip((hypot(x - .42, y - .46) - .18) / .36 + r.normal(0, .10), 0, 1))), 'pedra'))
-    losangos(T, arco(.030)[1:-1], .030, .017, (CONCHA, LAPIS), .004)
-    T.ouro(_anel(bola(.40, .888, .030), .014), .006, linha=(.003, BETUME))
-    # four wings: the far pair, the near pair
-    pt = '#e8dcbc'; c1 = ['#2f7f86', '#24506f']; c2 = ['#a5432a', '#c77a3a']
-    asa_(L, (.395, .520), (.475, .640), (.560, .735), -.15, .95, (.13, .17, .19), c1, 9, .034, .005, pt, c2)
-    asa_(L, (.385, .400), (.480, .375), (.560, .300), -1.75, -.55, (.15, .18, .19), c1, 9, .034, .005, pt, c2)
-    asa_(L, (.285, .520), (.190, .655), (.130, .690), pi + .55, pi - .55, (.12, .15, .14), c1, 10, .036, .008, pt, c2)
-    asa_(L, (.290, .400), (.185, .385), (.110, .300), pi + 1.60, pi + .65, (.16, .19, .17), c1, 10, .036, .008, pt, c2)
-    # the legs of a bird of prey, the feet on the rim's foot
-    for x, dx, z in ((.385, .075, .010), (.290, -.050, .013)):
-        J = (x + dx * .4, .150); L.peca(mo.fita(ab([J, (x + dx * .62, .085), (x + dx * .70, .055)], 6), [.034, .028, .030]), '#d09a3c', z, 'pedra', .003, tomba=0, red=.005, omb=.008)
-        [L.risca([(x + dx * .55 - .013, .066 + .018 * i), (x + dx * .55 + .017, .070 + .018 * i)], .0024, '#6b4214') for i in range(4)]
-        garra(L, x + dx * .74, .052, .050, -.25 if dx > 0 else pi + .25, '#d09a3c', BREU, dx < 0, z, 3, .7)
-        for q in range(9, -1, -1):
-            t = q / 9; o = np.array([x + dx * .4 * t, .285 - .125 * t])
-            [pluma(L, o + [e * (.030 - .012 * t), .0], o + [e * (.036 - .014 * t), -.052], .022, esc if (q + e) % 2 else claro, z + .003 + (9 - q) * .0003, None, 0) for e in (-1, 0, 1)]
-    # the far arm hangs crooked, the trunk of a lean dog, the fringed kilt
-    membro(L, [(.262, .500), (.176, .452), (.205, .345)], [.050, .042, .030], esc, .018, 'pedra', .0034, fio, .004); garra(L, .211, .325, .050, -1.35, esc, FOLHA_OURO, True, .018, 4, .8)
-    B = cv([(.265, .560), (.345, .575), (.425, .545), (.440, .485), (.412, .420), (.392, .355), (.400, .300), (.268, .300), (.272, .360), (.258, .430), (.240, .500)], 8)
-    L.peca(B, esc, .017, 'pedra', .0044, tomba=0, red=.010, omb=.035)
-    with L.dentro(B): L.sombra(cv([(.23, .56), (.27, .50), (.285, .40), (.28, .30), (.2, .3), (.2, .55)], 6), fio, .6, .018); L.sombra(bola(.36, .50, .04, .035), claro, .55, .02)
-    for i in range(6):
-        y = .468 - i * .021; q = ab([(.292 + .003 * i, y + .012), (.345, y - .010), (.408 - .004 * i, y + .014)], 7); L.risca(q, [.001, .0044, .001], fio, .9)
-        L.incha(mo.fita(q + [0, .009], .008), .0045, .004)
-    L.incha(bola(.310, .515, .030, .024), .007, .012); L.incha(bola(.382, .512, .030, .024), .007, .012); L.risca(ab([(.346, .545), (.344, .48), (.342, .33)], 6), [.001, .003, .001], fio, .8)
-    K = cv([(.255, .325), (.335, .310), (.412, .325), (.440, .205), (.345, .185), (.235, .210)], 6); L.peca(K, '#d9c08a', .020, 'pedra', .0034, tomba=0, red=.005, omb=.012)
-    [L.peca(mo.fita(ab([(x, .238), (x + (x - .34) * .12, .200), (x + (x - .34) * .20, .168 - .006 * (i % 2))], 5), [.013, .014, .006]), CONCHA if i % 2 else '#b98a4a', .023, 'concha', .0022,
-            tomba=.05, red=.003, omb=.005) for i, x in enumerate(np.linspace(.250, .428, 14))]
-    contas_(L, [(.254, .322), (.335, .306), (.414, .322)], .0085, (CORNAL, FOLHA_OURO, LAPIS), .024)
-    L.peca(mo.fita(ab([(.246, .250), (.34, .230), (.430, .250)], 8), .016), CORNAL, .0225, 'pedra', .0024, tomba=0)
-    # the near arm: the open claw that says no further
-    membro(L, [(.405, .520), (.470, .425), (.555, .455)], [.056, .046, .030], esc, .021, 'pedra', .0036, fio, .004); garra(L, .578, .466, .062, .42, esc, FOLHA_OURO, False, .022, 4, .85)
-    [L.ouro(mo.poe([(-.006, -.021), (.006, -.021), (.006, .021), (-.006, .021)], .528 + .014 * i, .444 + .006 * i, .3), .025, .002, tomba=0) for i in (0, 1)]
-    # the head
-    H = L.em(.345, .650, .235, .04); H.f = .9; H.z0 = .016
-    for x, g, l in ((-.18, .52, .40), (.10, .12, .42)):
-        q = mo.poe(ab([(0, 0), (.05, l * .5), (-.10, l)], 8), x, .34, g); H.peca(mo.fita(q, [.15, .11, .03]), '#d9c08a', .003, 'concha', .0032, tomba=0, red=.007, omb=.012)
-        [H.risca([q[i] + [-.07, -.01], q[i] + [.07, .015]], .014, '#5b4220') for i in range(2, 14, 2)]
-    H.peca(cv([(.08, -.12), (.24, -.21), (.42, -.23), (.55, -.17), (.62, -.24), (.52, -.37), (.26, -.44), (.02, -.44), (-.10, -.30)], 7), esc, .000, 'pedra', .0034, tomba=0, red=.007, omb=.016)
-    H.forma(cv([(.10, -.08), (.30, -.04), (.62, -.02), (.56, -.19), (.42, -.22), (.22, -.20)], 5), '#7c1d12', .0035, .001, .004)
-    H.peca(cv([(.20, -.16), (.42, -.13), (.60, -.10), (.70, -.13), (.56, -.18), (.36, -.21)], 5), '#c8553c', .004, 'pedra', .0018, tomba=0)
-    for x, l in ((.52, .13), (.44, .07), (.36, .06), (.28, .05)): H.peca([(x - .030, -.225), (x + .004, -.225 + l), (x + .030, -.220)], CONCHA, .0055, 'concha', .0016, tomba=0, red=.002, omb=.004)
-    for i in range(6):
-        x = .30 - i * .072
-        H.peca(mo.fita(ab([(x + .03, -.40), (x, -.52), (x + .05, -.64 + .02 * (i % 2)), (x + .01, -.72 + .03 * i)], 7), [.09, .08, .05, .012]), claro if i % 2 else esc, .0015 + .0004 * i, 'pedra',
-                .0024, tomba=0, red=.004, omb=.007)
-    for i in range(8):
-        t = i / 7; a = 1.95 + 2.05 * t; o = np.array([-.16, .02]) + np.array([cos(a), sin(a)]) * [.30, .36]
-        pluma(H, o, o + np.array([cos(a + .25), sin(a + .25) - .25]) * (.34 - .10 * abs(t - .4)), .15, ('#a5432a', '#c77a3a')[i % 2], .0045 + .0003 * i, None, .12)
-    C = cv([(-.40, -.42), (-.42, .0), (-.34, .28), (-.12, .44), (.08, .40), (.20, .33), (.28, .24), (.40, .20), (.58, .22), (.70, .17), (.745, .06), (.66, -.02), (.50, -.05), (.34, -.075),
-            (.20, -.10), (.10, -.18), (.04, -.36), (-.16, -.50)], 8)
-    H.peca(C, esc, .008, 'pedra', .0044, tomba=0, red=.010, omb=.030)
-    with H.dentro(C):
-        H.sombra(cv([(-.5, .1), (-.3, .0), (-.1, -.25), (.1, -.3), (.0, -.6), (-.6, -.6)], 6), fio, .6, .07); H.sombra(bola(.50, .13, .12, .05), claro, .6, .04)
-        H.sombra(bola(.0, .30, .14, .07), claro, .45, .05)
-    H.incha(mo.fita(ab([(-.08, .22), (.10, .29), (.26, .17)], 6), [.05, .11, .07]), .009, .018); H.incha(bola(.02, -.06, .14, .10), .007, .035); H.incha(bola(.64, .13, .05, .05), .006, .014)
-    [H.risca(ab([(.32 + .07 * i, .19), (.345 + .07 * i, .11), (.325 + .07 * i, .02)], 5), [.004, .018, .004], fio, .9) for i in range(4)]
-    for x, l in ((.62, .15), (.54, .07), (.46, .065), (.38, .06), (.30, .05)):
-        H.peca([(x - .034, -.030), (x + .030, -.030), (x + .006, -.03 - l)], CONCHA, .012, 'concha', .0018, tomba=0, red=.002, omb=.004)
-    H.risca(ab([(.70, -.03), (.50, -.055), (.32, -.080), (.18, -.11), (.10, -.20)], 7), [.008, .018, .018, .010], fio, .8); H.forma(bola(.69, .09, .030, .020, .5), fio, .010, 0, .003)
-    H.peca(bola(.115, .135, .120, .098, -.15), OLHO, .013, 'concha', .0028, tomba=0, red=.006, omb=.014); H.forma(bola(.140, .130, .068), ('#ffd36a', '#c4531a', (.14, .14), .07), .0165, .003, .010)
-    H.forma(bola(.152, .128, .030), BREU, .017, .001, .003); H.mancha(bola(.128, .155, .016), '#fffdf0')
-    H.peca(cv([(-.10, .20), (.04, .275), (.20, .24), (.295, .155), (.28, .215), (.16, .325), (.0, .345), (-.10, .29)], 6), claro, .017, 'pedra', .0028, tomba=0, red=.007, omb=.010)
-    H.peca(cv([(-.20, .10), (-.34, .20), (-.46, .12), (-.40, -.06), (-.24, -.08)], 6), claro, .014, 'pedra', .0030, tomba=0, red=.005, omb=.010)
-    H.sombra(cv([(-.24, .06), (-.34, .12), (-.38, .06), (-.30, -.02)], 6), fio, .8, .02)
-    # his breath in ropes of shell, and the fever: red spirals with frightened eyes
-    for P, w in (([(.515, .625), (.585, .642), (.640, .602), (.690, .612)], .024), ([(.515, .610), (.580, .606), (.625, .560), (.690, .556)], .028),
-            ([(.510, .596), (.560, .575), (.590, .520), (.645, .500)], .022)):
-        q = ab(P, 12); e = q[-1]
-        L.peca(mo.fita(np.vstack([q[:-1], mo.espiral(e[0] + .002, e[1] - .024, .024, .006, pi / 2, -1.2, 36)]), [w * .3, w * .8, w, w * .8, w * .6, w * .4]), NACAR, .026, 'concha', .0026, tomba=0,
-                red=.005, omb=.009)
-    for x, y, R, g in ((.655, .385, .056, .3), (.690, .262, .046, 2.), (.600, .185, .042, 1.), (.690, .135, .038, 0.), (.615, .075, .030, 2.6)):
-        P = mo.espiral(x, y, R, R * .16, g, 1.7, 60)
-        q = np.vstack([ab([P[0] + np.array([cos(g + 1.2), sin(g + 1.2)]) * -R * .9, P[0] + np.array([cos(g + 1.5), sin(g + 1.5)]) * -R * .4, P[0]], 6)[:-1], P])
-        L.peca(mo.fita(q, [R * .06, R * .38, R * .34, R * .30, R * .22]), '#c2341a', .022, 'pedra', .0028, tomba=0, red=.005, omb=.008)
-        [(L.forma(bola(x + d * R * .26, y + R * .08, R * .20, n=14), OLHO, .028, .001, .003, linha=(.0016, BETUME)),
-                L.mancha(bola(x + d * R * .26 + R * .07, y + R * .06, R * .09, n=10), BREU)) for d in (-1, 1)]
-    return pronta(T)
-
-
 def pedra_(L, a, cor, z, seed=0, fio=.0034):
     """A block of cliff: its upper edge lit, its bands."""
     r = np.random.default_rng(seed); p = L.peca(a, cor, z, 'pedra', fio, tomba=.05, red=.008, omb=.020); b = mo.via(L.p(a), True).getBounds()
@@ -790,5 +700,5 @@ def primeira():
     return pronta(T)
 
 
-FAZ = dict(pazuzu=pazuzu, apkallu=apkallu, nisaba=nisaba, urshanabi=urshanabi, zigurate=zigurate, primeira=primeira)
+FAZ = dict(apkallu=apkallu, nisaba=nisaba, urshanabi=urshanabi, zigurate=zigurate, primeira=primeira)
 if __name__ == '__main__': banca('classico', FAZ)
