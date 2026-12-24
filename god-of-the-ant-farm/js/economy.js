@@ -282,11 +282,13 @@
     if (type === 'mina') {
       // (the first of them that takes a mine: the nearest one alone was asked, and a vein under a house, behind the wall or on a lot kept
       // for a great work left the town with no mine for ever — L-2415)
-      const fac = G.Fac.get(set.fac); let L = fac ? E.veins(set, fac) : []; if (!L.length) L = E.oresNear(set, 22).filter(q => !E.oreTaken(q)).slice(0, 1);
+      const fac = G.Fac.get(set.fac); let L = fac ? E.veins(set, fac) : []; if (!L.length) L = E.oresNear(set, 22).filter(q => !E.oreTaken(q) && W.townReaches(set, q.x, q.y)).slice(0, 1);
       for (const o of L) {
         const i = o.y * N + o.x; if (S.occ[i] || S.wall[i]) continue;
         if (G.Village.resOver && G.Village.resOver(set, type, o.x, o.y, 1, 1, true)) continue; // (a lot kept for a great work: D-121)
-        if (W.findPath(set.cx, set.cy, o.x + 0.5, o.y + 0.5, true, 4000)) return [o.x, o.y];
+        // (its feet reach it: townReaches, above. The path refuses only the long way round — and is asked only where the very middle of the
+        // town can be walked out of: with a roof on it, no path left it and the town never had a mine)
+        if (!W.canWalk(set.cx, set.cy, o.x + 0.5, o.y + 0.5, true) || W.findPath(set.cx, set.cy, o.x + 0.5, o.y + 0.5, true, 4000)) return [o.x, o.y];
       }
       return null;
     }

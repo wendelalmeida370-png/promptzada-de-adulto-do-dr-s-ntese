@@ -153,7 +153,8 @@ dinheiro: troca coisa por coisa** (`E.coinage` = a arte **e** o material tido, `
   `resgate`, `achado`, `tumulo`, `dragao`.
 - **O que cada povo preza** (`G.Dinheiro.APRECO`, puro): o ouro e a prata primeiro; o asteca põe as penas (e o jade, quando houver) acima
   do ouro; para o egípcio a prata é mais rara que o ouro; o nórdico mede tudo em prata e ama o âmbar (quando houver). O preço da banca
-  (`G.Biz.price`), o do comprador e o do mercador (`trade.js` `worth`) o leem por uma porta, `G.Dinheiro.preco(povo, bem)`.
+  (`G.Biz.price`), o do armazém (o atacado, `G.Dinheiro.atacado`), o piso, a troca, a feira, a estiva e o do mercador (`trade.js` `worth`) o
+  leem por uma porta, `G.Dinheiro.preco(povo, bem)` (D-1179).
 
 ## 5. As coisas do catálogo (`G.Itens`) — o que cada uma é feita
 
