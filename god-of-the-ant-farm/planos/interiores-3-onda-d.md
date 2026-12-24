@@ -877,7 +877,7 @@ idades. 1710 três sinais e uma corda; 1711 as unidades à vista; 1712 o escuro 
 **O verificador** (`qa/porto-inv.js`, no `junta-inv`): `S.cais` igual às casas dos módulos; ninguém parado em casa queimada; uma vaga, um navio; nenhuma vaga dada a outro enquanto um ausente se espera; nenhuma caixa
 fora dos dez lugares; `d:` sem casco é erro; nenhuma roda a girar vazia; quem espera tem alguém a bordo ou ausente; o `moor` de toda doca é água com caminho para o largo.
 
-**A nota.** A `node qa/padrao.js porto` acima da de hoje da taverna no que é de lugar, e fotos no palco: cada povo, do ponto da imagem do §2, às 0,08, às 0,61 e às 0,85, **na praia,
+**A nota.** A `node qa/padrao.js porto` (a prova padrão, que chega com a frente O) acima da de hoje da taverna no que é de lugar, e fotos no palco: cada povo, do ponto da imagem do §2, às 0,08, às 0,61 e às 0,85, **na praia,
 nas traves e na pedra**.
 
 ---
