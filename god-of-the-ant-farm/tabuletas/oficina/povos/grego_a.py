@@ -969,24 +969,29 @@ FAZ['atena'] = atena
 
 
 # ------------------------------ APOLLO: the strings of the lyre go on, and are the sun's rays ------------------------------
+def _ate(o, k, a, p):
+    """A point of the sheet as a place at o, k large and turned by a, has it."""
+    d = (N2(p) - o) / k; return N2([d[0] * cos(-a) - d[1] * sin(-a), d[0] * sin(-a) + d[1] * cos(-a)])
+
+
 def apolo():
     T = fundo(19, '#e67f38', '#b3521f', (.40, .56), .56); M = Mao(T.em(0, 0, .130), dict(NEGRA)); c = N2([3.08, 4.25]); g = '#6a3a12'; X, Y = c * .130
-    for i in range(32):
-        a = i * 2 * pi / 32
+    for i in range(28):
+        a = i * 2 * pi / 28
         M.f(mo.poe(cv([(2.32, -.12), (2.62, -.05 + .10 * (i % 2)), (2.98 if i % 2 else 2.74, .02), (2.62, .09), (2.32, .12)],
             5) if i % 2 == 0 else N2([(2.30, -.13), (3.16, 0), (2.30, .13)]), c[0], c[1], a), None, .003, .005, .012, .8, g, metal=True)
     T.forma(bola(X, Y, .312, n=90), '#f2c25e', .005, .006, .02, linha=(LN, g)); T.forma(bola(X, Y, .290, n=90), ('#fff3d2', '#f7d998', (X, Y), .29), .007, .004, .02, linha=(LN, g))
-    C = mo.poe(bola(0, 0, 2.27, n=120), c[0], c[1]); C = np.vstack([C, C[:1]]); bordado(M, C, 'pontos', .0, g, 1.3, .24)
+    C = mo.poe(bola(0, 0, 2.27, n=120), c[0], c[1]); C = np.vstack([C, C[:1]]); bordado(M, C, 'pontos', .0, g, 1.3, .36)
     # the strings that go up to the edge of the sun
     Lx = N2([4.02, 2.66]); ang = np.linspace(1.72, .50, 7)
     # the god
-    B = M.em(0, 0, est=dict(NEGRA, risco='#f0c987'))
-    pano(B, [(1.95, 4.10), (2.02, 3.4), (1.95, 2.6), (1.75, 1.6)], [(3.42, 4.10), (3.40, 3.4), (3.55, 2.6), (3.80, 1.6)], 9, ['#1d1512', VINHO], .014, 0, None, '#f0c987')
-    M.f(mo.fita(ab([(1.98, 3.02), (2.7, 2.92), (3.46, 3.02)]), .17, (0, 0)), BRANCO, .020, .005, .012)
-    bordado(M, [(2.02, 2.97), (2.7, 2.88), (3.42, 2.97)], 'zig', .09, VINHO, 1.1)
+    k = 1.17; o = N2([2.62, 2.2]) * (1 - k); U = M.em(o[0], o[1], k); B = M.em(o[0], o[1], k, est=dict(NEGRA, risco='#f0c987'))
+    pano(B, [(1.95, 4.10), (2.02, 3.4), (1.95, 2.6), (1.75, 1.6)], [(3.42, 4.10), (3.40, 3.4), (3.55, 2.6), (3.80, 1.6)], 9, ['#1d1512', VINHO], .014)
+    U.f(mo.fita(ab([(1.98, 3.02), (2.7, 2.92), (3.46, 3.02)]), .17, (0, 0)), BRANCO, .020, .005, .012)
+    bordado(U, [(2.02, 2.97), (2.7, 2.88), (3.42, 2.97)], 'zig', .09, VINHO, 1.1)
     pano(B, [(1.86, 4.12), (1.55, 3.5), (1.42, 2.8), (1.10, 2.2)], [(2.25, 4.22), (2.05, 3.6), (1.95, 2.9), (1.70, 2.1)], 3, [BRANCO, '#d9c49c'], .018, .12, VINHO2)
     braco(B, (3.34, 3.82), (3.62, 2.98), (4.02, 3.50), .022); mao(B, (4.02, 3.50), 1.15, 'dedos', .024)
-    lira(M.em(Lx[0], Lx[1], 1.45, -.10), z=.030, corda='#a35a1c', raios=lambda i: tuple(_ate(Lx, 1.45, -.10, c + N2([cos(ang[i]), sin(ang[i])]) * 2.95)))
+    lira(U.em(Lx[0], Lx[1], 1.45, -.10), z=.030, corda='#a35a1c', raios=lambda i: tuple(_ate(Lx, 1.45, -.10, (c + N2([cos(ang[i]), sin(ang[i])]) * 2.95 - o) / k)))
     for i in range(7):
         p = c + N2([cos(ang[i]), sin(ang[i])]) * 2.95; M.f(mo.poe(cv([(-.24, 0), (0, .09), (.34, 0), (0, -.09)], 5), p[0], p[1], ang[i]), None, .012, .005, .01, .8, g, metal=True)
     H = rosto(B, 2.42, 4.42, 1.16, .06, True, z=.032, cabelo='longo', pesc=(2.62, 4.08), grosso=.24)
@@ -1009,15 +1014,11 @@ def apolo():
         L.r([(x0, .74), (x0 + .02, .3), (x0, -.2)], 1.1, rc); [L.r([(x0 + s * .42, .52), (x0 + s * .24, .24), (x0 + s * .08, .18)], [.4, 1.2, .5], rc) for s in (-1, 1)]
         L.f(mo.fita(ab([(x0 - .53, .50), (x0, .30), (x0 + .53, .50)]), .14, (0, 0)), None, z + .006, .005, .012, .9, g, metal=True)
         L.f(bola(x0, .30, .15), None, z + .009, .008, .02, .9, g, metal=True)
-    return fecha(T, vario=.045, anos=.22, mao=.0001)
-
-
-def _ate(o, k, a, p):
-    """A point of the sheet as a place at o, k large and turned by a, has it."""
-    d = (N2(p) - o) / k; return N2([d[0] * cos(-a) - d[1] * sin(-a), d[0] * sin(-a) + d[1] * cos(-a)])
+    return fecha(T, vario=.03, anos=.12, mao=0.)
 
 
 FAZ['apolo'] = apolo
+
 
 # ------------------------------ ARES: bronze, red crest, the two horses Terror and Fear ------------------------------
 def ares():
