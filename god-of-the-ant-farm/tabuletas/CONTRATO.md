@@ -157,6 +157,11 @@ O nível está dado: a serpente do mundo com o pôr do sol dentro da volta (`jor
 15. **O meio de baixo do `thor`** (os bodes, a mão, o cinto e o carro embolados) e **os cascos do `sleipnir`** (quadrados pretos e pingos): contar as formas de novo, cada uma com a sua borda e o seu escuro atrás; oito pernas que se contam.
 16. **O fogo do `uraeus`** hoje lê-se como penas: línguas de fogo no jeito da pintura egípcia, da boca da naja para fora, com o miolo claro.
 17. **O gatinho da `bastet`** tem braços e cara de gente: é um gato.
+18. **Letra de verdade não entra.** (Terceira vista, à 00:15.) A barra do manto da `volva` tem runas reais (uma delas, a do «Z», virou sinal de grupo de ódio; a do «O» também): trocar pelos sinais inventados da `runas`, que estão certos. O mesmo no papel do `ratatoskr`, no pingente da `yggdrasil` e em qualquer barra, escudo ou vela: nenhuma runa real, nenhum sol negro, nenhuma suástica nem em grega de canto — sinais nossos, de três traços.
+19. **A boca aberta mora na cara.** Na `tita` a boca com os dentes está deslocada para o queixo e a mandíbula some: os lábios em volta dos dentes, o canto da boca debaixo do meio do olho, a bochecha que se dobra. Se não couber em barro, ela sorri de boca fechada com o bolo na mão.
+20. **O leão do `gilgamesh`** tem barriga, braço e perna de gente sentada: é um filhote de leão pendurado pelo braço do rei, como nos relevos de lá — o tronco comprido, as patas de trás soltas, o rabo.
+21. **O peito do `ptah`** faz um bico no perfil: o corpo dele é liso, envolto, só o colar e a barba saem da linha.
+22. O que já está pronto e serve de régua para os outros: as cinco das formigas (o olho do deus com a janela e o formigueiro dentro), `fenrir`, `yggdrasil`, `jormungandr`, `fimbulvetr`, `sekhmet`, `carro`, `espelho`, `axolote`, `quetzal`, `zigurate`, `urshanabi`, `inanna`, `perseu`, `pandora`, `delfos`. Não mexer nelas a não ser por erro que se aponte com o dedo.
 A medida de tudo é a dos salões dos palácios: o dono viu o filme deles e disse «essa é a direção de arte que eu quero; essa é a direção do projeto».
 
 ---
