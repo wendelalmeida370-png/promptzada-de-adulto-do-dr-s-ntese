@@ -12,21 +12,33 @@
 //   P.passa(b, id)      who is going through that door this moment (a list of people): the porter who bows, the guard who looks up
 //   P.caminho(v)        the walk v is on inside a building, or null: { b, out, until, portas: [{ id, d, t }] } — the doors of the way
 //                       in the order they are passed, the metres from its start, the world's clock at which v is in each doorway
-//   P.sala(v)           the room v is in (the plan's room), by the place the share-out gives or, the god's body, its own feet; or null
+//   P.sala(v)           the room v is in now (the plan's room): on a walk, the room of the point of the way they are at; at their
+//                       place, the place's; the god's body, its own feet's; or null
+//   P.destino(v)        the room v is walking to ('rua' for one going out by the door), or the one they are in when they are on no walk
+//   P.em(v)             the point of the way v is at on a walk inside: { b, lv, x, z } — metres of the lot —, or null: on none
 //   P.sozinha(b, sala)  nobody awake in that room (with no room: in the whole building) — what the thief asks
 //   P.chave(v, b)       has v the key of b: who lives or works there, the landlord's household
+//   P.pode(v, b, id)    may v go in by that door (with no id: the way in of the building) as the trades hold the doors now: yes, but
+//                       where a trade's rule has it locked — and v has no key, no hand opened it today, and v is not the prisoner
+//                       it is locked on. With no rule of a trade, always yes: the locks of the hour are the family's own, and the
+//                       world's people keep the hours by their own day. G.Vg.gotoDoor and G.Vg.goIn ask it: refused, the errand
+//                       ends at the door. Out, everyone may always go
+//   P.recusado(v)       the last door v was refused at, within a quarter of a minute: { b, id, nome, t, afazer } — whose rule (nome), and
+//                       what they came for —, or null: the porter who answers, the guard who comes to see, the one who waits and tries again
 //   P.soleira(b)        who stands at the way in outside, near enough to go in: the porter's and the guard's; the nearest first
 //   P.cela(v)           the prisoner's cell: { sala, porta, leito } — or null: held in no cell, or not a prisoner
 //   P.presos(b)         the prisoners behind its bars now, each with their cell: [{ v, sala, porta, leito }] — the gaoler's round
 //
 // To say what a door is, as a trade's rule — the porter holds the door open in the hours of the audience, the gaoler locks a
 // grating, the thief's work leaves a door forced till it is mended:
-//   P.regra('nome-da-regra', fn)   fn(b, d) → 'aberta' | 'fechada' | 'trancada' | 'arrombada' | null (nothing to say) — d is one of
-//                       P.lista's plan doors { id, outer, kind, rooms }. Pure: read what your own operation wrote in the world's
-//                       step (your field, in your save hook), never a chance. One name, one rule; the first with something to say
-//                       is heard, in the order they were registered. 'arrombada' comes before everything but the fire; the
-//                       others, after who is passing, the bar of the war, and what a hand did to that door today (In.useDoor).
-//                       Whoever is on the inner side is never locked in: 'trancada' is heard as 'fechada' while one with no key,
+//   P.regra('nome-da-regra', fn)   fn(b, d, v) → 'aberta' | 'fechada' | 'trancada' | 'arrombada' | null (nothing to say) — d is one of
+//                       P.lista's plan doors { id, outer, kind, rooms }; v, when it is asked for someone who would go through
+//                       (P.pode), that one: the porter's 'aberta' to who was called, 'trancada' to the others —, and nobody when
+//                       the door itself is asked. Pure: read what your own operation wrote in the world's step (your field, in
+//                       your save hook), never a chance. One name, one rule; the first with something to say is heard, in the
+//                       order they were registered — one that throws says nothing, counts in G.modErr, and the others are heard.
+//                       'arrombada' comes before everything but the fire; the others, after who is passing, the bar of the war,
+//                       and what a hand did to that door today (In.useDoor). Whoever is on the inner side is never locked in: 'trancada' is heard as 'fechada' while one with no key,
 //                       not a prisoner, is behind that door (rule 440's own)
 //
 // To walk through them: G.Vg.goIn, G.Vg.endTask (villagers.js, «the world through the door»): the doors of the way open for who
@@ -67,6 +79,21 @@
   }
   // (where along its way one is now: what is left of it is what is left of its time — one who turned back half way began in the middle)
   const onde = (w, r) => r.len - (w.until - G.S.clock) * w.pace;
+  // (the point of the way one is at now: the plan's way of the walk, kept with it — of any building, a door inside or none —, cut at the
+  // metres walked)
+  const linhas = new WeakMap();
+  P.em = function (v) {
+    const w = Vg.wayIn(v); const b = w && G.S.buildings.get(w.b); if (!b || !(w.out ? w.from : w.to)) return null;
+    let q = linhas.get(w); if (!q) { const way = w.out ? In.pathIn(b, w.from) : In.pathIn(b, w.to, w.from || null); linhas.set(w, q = { way }); } if (!q.way) return null;
+    const P0 = q.way.pts, left = (w.until - G.S.clock) * w.pace; let m = G.clamp(w.out ? left : q.way.len - left, 0, q.way.len); // (out: the same way, from its other end)
+    for (let i = 1; i < P0.length; i++) {
+      const a = P0[i - 1], c = P0[i], up = a[2] !== c[2], d = Math.hypot(c[0] - a[0], c[1] - a[1], up ? In.plan(b).levels.reduce((h, l) => h + (l.lv === c[2] ? l.y : l.lv === a[2] ? -l.y : 0), 0) : 0);
+      if (m > d) { m -= d; continue; } const k = d > 0 ? m / d : 0; if (up) return { b, lv: k < 0.5 ? a[2] : c[2], x: k < 0.5 ? a[0] : c[0], z: k < 0.5 ? a[1] : c[1] }; // (on a flight: the nearer end of it)
+      return { b, lv: a[2] || 0, x: r2(a[0] + (c[0] - a[0]) * k), z: r2(a[1] + (c[1] - a[1]) * k) };
+    }
+    const e = P0[P0.length - 1]; return { b, lv: e[2] || 0, x: e[0], z: e[1] };
+  };
+  const r2 = x => Math.round(x * 100) / 100;
   P.caminho = function (v) {
     const w = Vg.wayIn(v); const b = w && G.S.buildings.get(w.b); if (!b) return null; const r = portasDe(w, b); const x0 = r.len - w.s * w.pace;
     return { b: w.b, out: w.out, until: w.until, portas: r.L.filter(q => q.d >= x0 - 0.01).map(q => ({ id: q.id, d: q.d - x0, t: w.until - (r.len - q.d) / w.pace })) };
@@ -92,12 +119,26 @@
   };
   P.semRegra = nome => { const i = REGRAS.findIndex(r => r.nome === nome); if (i >= 0) REGRAS.splice(i, 1); }; // (the proofs': the rule goes)
   P.regras = () => REGRAS.map(r => r.nome);
-  // (what the trades say of this door now, for In.doorState: { state, nome } or null)
-  P.diz = function (b, d) {
-    for (const r of REGRAS) { const s = r.fn(b, d); if (!s) continue; if (!PODE[s]) { if (!P.regraErr.includes(r.nome)) P.regraErr.push(r.nome); continue; }
-      return { state: s === 'trancada' && atras(b, d) ? 'fechada' : s, nome: r.nome }; }
+  // (what the trades say of this door now, for In.doorState — or of it for someone, v: { state, nome } or null. A rule that throws is one
+  // trade's error, not every door's: it counts in G.modErr, and the others are heard — as G.linger's, D-1035)
+  P.diz = function (b, d, v) {
+    for (const r of REGRAS) { let s = null; G.tryRun('Porta: ' + r.nome, () => { s = r.fn(b, d, v || null); }); if (!s) continue; if (!PODE[s]) { if (!P.regraErr.includes(r.nome)) P.regraErr.push(r.nome); continue; }
+      return { state: s === 'trancada' && !v && atras(b, d) ? 'fechada' : s, nome: r.nome }; } // (of the door; to one who would come in, the rule's own word)
     return null;
   };
+  // may one go in by a door (D-1045)
+  P.pode = function (v, b, id) {
+    if (!REGRAS.length || !v || !b || !b.ip) return true; const p = In.plan(b); if (!p || !p.ok) return true;
+    if (id === undefined || id === null) { if (!p.entrance) return true; id = p.entrance.door; } const d = p.doors[id]; if (!d || d.kind === 'vao') return true;
+    if (v.jail === b.id || In.keyed(v, b) || In.handAt(b, id)) return true; const s = P.diz(b, d, v); return !s || s.state !== 'trancada';
+  };
+  P.dona = (v, b, id) => { const p = In.plan(b); const d = p && p.doors[id === undefined || id === null ? (p.entrance || {}).door : id]; const s = d && P.diz(b, d, v); return s ? s.nome : ''; };
+  // (the first door locked against one on the way inside to a place, from another or from the way in: { id, nome } or null)
+  P.barra = function (v, b, to, from) {
+    if (!REGRAS.length) return null; const p = In.plan(b); if (!p || !p.ok || !p.doors.some(d => !d.outer && d.kind !== 'vao')) return null; const w = In.pathIn(b, to, from || null); if (!w) return null;
+    for (const q of P.cruza(p, w.pts)) if (!p.doors[q.id].outer && !P.pode(v, b, q.id)) return { id: q.id, nome: P.dona(v, b, q.id) }; return null;
+  };
+  P.recusado = v => { const r = v ? Vg.negados.get(v.id) : null; return r && G.S.clock - r.t < 15 && G.S.clock >= r.t ? r : null; };
   // (one who would be locked in: free, with no key, on the inner side — of an outer door, the building; of an inner one, a room it is the only door of)
   function atras(b, d) {
     if (d.outer) return In.guestIn(b); const p = In.plan(b); if (!p) return false;
@@ -116,7 +157,10 @@
   P.sala = function (v) {
     if (!v || !(v.inside > 0)) return null; const S = G.S; const b = S.buildings.get(v.inside); const p = b && b.ip ? In.plan(b) : null; if (!p || !p.ok) return null;
     if (S.avatar && S.avatar.id === v.id && !S.avatar.use) return salaEm(p, S.avatar.lv || 0, (v.x - b.x) * TILE, (v.y - b.y) * TILE);
-    const q = In.placeOf(v); return q ? salaEm(p, q.lv || 0, q.x, q.z) : null;
+    const m = P.em(v); if (m) return salaEm(p, m.lv, m.x, m.z); const q = In.placeOf(v); return q ? salaEm(p, q.lv || 0, q.x, q.z) : null;
+  };
+  P.destino = function (v) {
+    const w = Vg.wayIn(v); if (!w) return P.sala(v); if (w.out) return 'rua'; const p = In.plan(G.S.buildings.get(w.b)); return p && p.ok && w.to ? salaEm(p, w.to.lv || 0, w.to.x, w.to.z) : null;
   };
   P.sozinha = function (b, sala) {
     const id = sala && typeof sala === 'object' ? sala.id : sala;
@@ -131,7 +175,8 @@
   };
   P.cela = function (v) {
     if (!v || !v.jail || v.inside !== v.jail) return null; const b = G.S.buildings.get(v.jail); const q = b && In.placeOf(v); if (!q || !q.item) return null;
-    const c = In.cells(b).find(o => o.bed === q.item); return c ? { sala: c.room, porta: c.door, leito: c.bed } : null;
+    const c = In.cells(b).find(o => o.bed === q.item); if (c && Vg.wayIn(v)) { const s = P.sala(v); if (!s || s.id !== c.room) return null; } // (still on the way to it: past its grating, or not yet)
+    return c ? { sala: c.room, porta: c.door, leito: c.bed } : null;
   };
-  P.presos = b => In.insideOf(b.id).filter(v => v.jail === b.id).map(v => Object.assign({ v }, P.cela(v) || { sala: null, porta: null, leito: null }));
+  P.presos = b => In.insideOf(b.id).filter(v => v.jail === b.id && (!Vg.wayIn(v) || P.cela(v))).map(v => Object.assign({ v }, P.cela(v) || { sala: null, porta: null, leito: null }));
 })(window.G);

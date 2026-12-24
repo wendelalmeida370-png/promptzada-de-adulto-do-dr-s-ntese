@@ -324,7 +324,7 @@
     const g = b.tranca ? b.tranca.g || 0 : 0; const def = b.tranca ? b.tranca.def || 0 : 0;
     b.porta = { k: 'arrombada', d: S.day, t: r1(S.clock), por: G.Fac.idOfV(v), quem: v.id, door, golpes: g, def };
     delete b.tranca; b.portaHp = 0; if (b.abrigo) b.abrigo.arrombada = r1(S.clock);
-    let n = 0; for (const o of TC.hiders(b)) { G.Vg.endTask(o); G.Vg.emote(o, 'fear', 2.5); n++; }
+    let n = 0; for (const o of TC.hiders(b)) { G.Vg.endTask(o, { run: 1 }); G.Vg.emote(o, 'fear', 2.5); n++; }
     const set = S.settlements.get(b.set); const f = G.Fac.ofV(v);
     log(`Os soldados de ${f ? f.name : 'o inimigo'} arrombaram a porta da taverna de ${set ? set.name : ''}${n ? `, atrás ${n > 1 ? `dos ${n}` : 'de quem'} que se escondia${n > 1 ? 'm' : ''} lá dentro` : ''}.`, 'war', b.x, b.y);
   }

@@ -155,7 +155,7 @@
       for (const v of pool) { if (crew.length >= want) break; if (taken.has(v.id)) continue; const d = G.dist(v.x, v.y, s.x, s.y); if (d > 70) continue; const a = levy(v); if (a) { if (a.members.length <= 8) continue; a.members = a.members.filter(id => id !== v.id); } crew.push(v); taken.add(v.id); }
       s.crew = crew.map(v => v.id); s.captain = crew[0] ? crew[0].id : 0;
       const di = Nv._home(s);
-      for (const v of crew) { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'embark', ship: s.id, pri: 3.3, kind: 'embark', x: di && di.quay ? di.quay[0] : s.x, y: di && di.quay ? di.quay[1] : s.y, k: k++ }); }
+      for (const v of crew) { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'embark', ship: s.id, pri: 3.3, kind: 'embark', x: di && di.quay ? di.quay[0] : s.x, y: di && di.quay ? di.quay[1] : s.y, k: k++ }); }
       s.st = 'embark'; s.t = 0;
     }
   }
@@ -609,7 +609,7 @@
     for (const v of ms) {
       const s = trs[k % trs.length]; k++;
       if (!s.crew.includes(v.id)) s.crew.push(v.id);
-      const di = Nv._home(s); G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'embark', ship: s.id, pri: 3.3, kind: 'embark', x: di && di.quay ? di.quay[0] : s.x, y: di && di.quay ? di.quay[1] : s.y, army: a.id });
+      const di = Nv._home(s); G.Vg.endTask(v); G.Vg.setTask(v, { type: 'embark', ship: s.id, pri: 3.3, kind: 'embark', x: di && di.quay ? di.quay[0] : s.x, y: di && di.quay ? di.quay[1] : s.y, army: a.id });
     }
     a.phase = 'embarque'; a.embT = S.clock; fl.st = 'embarque'; fl.t = 0;
     const w = Wz.get(a.war); if (w) Wz.event(w, `${cap1(a.name)} sobe nos transportes: ${ms.length} soldados, de escudo nas costas, pela prancha um a um.`, a.muster[0], a.muster[1], 'naval', { quiet: ms.length < 20 });
@@ -681,7 +681,7 @@
           const mem2 = new Set(a.members);
           const ashore = [...S.villagers.values()].filter(v => !v.aboard && !v.captive && ((v.task && v.task.type === 'praia' && v.task.fleet === fl.id) || (mem2.has(v.id) && G.dist(v.x, v.y, fl.land.land[0], fl.land.land[1]) < 14)));
           a.members = ashore.map(v => v.id); a.muster = fl.land.land.slice(); a.beach = fl.land.land.slice(); a.phase = 'mobilizar'; a.called = S.clock - DAY();
-          ashore.forEach((v, k) => { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'muster', army: a.id, k, pri: 3.15, kind: 'muster', st: 2 }); });
+          ashore.forEach((v, k) => { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'muster', army: a.id, k, pri: 3.15, kind: 'muster', st: 2 }); });
           Wz.formNow(a); const b = a.band && G.War.bands.get(a.band); if (b) b.fleet = fl.id;
         }
         fl.st = 'espera'; fl.t = 0; fl.form = 'linha';
@@ -694,7 +694,7 @@
         if (!a || a.done || !b || b.st === 'retorno') {
           fl.st = 'reembarque'; fl.t = 0; fl.dq = 0;
           // an army that never formed on the sand (the war over while they waded ashore): every one of them is called back down to the boats
-          if (!b && a) for (const id of a.members) { const v = P(id); if (v && !v.aboard && !v.captive && G.dist(v.x, v.y, fl.land.land[0], fl.land.land[1]) < 60) { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'reembarque', fleet: fl.id, pri: 3.35, st: 0 }); } }
+          if (!b && a) for (const id of a.members) { const v = P(id); if (v && !v.aboard && !v.captive && G.dist(v.x, v.y, fl.land.land[0], fl.land.land[1]) < 60) { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'reembarque', fleet: fl.id, pri: 3.35, st: 0 }); } }
           break;
         }
         if (fl.t > DAY() * 6) { fl.st = 'reembarque'; fl.t = 0; }
@@ -749,7 +749,7 @@
   Fl.onDisband = function (b, v) {
     const fl = Fl.get(b.fleet); if (!fl || !fl.land || !Fl.live(fl) || fl.st === 'casa') return false;
     if (fl.st === 'espera') { fl.st = 'reembarque'; fl.t = 0; fl.dq = 0; }
-    G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'reembarque', fleet: fl.id, pri: 3.1, st: 0 }); return true;
+    G.Vg.endTask(v); G.Vg.setTask(v, { type: 'reembarque', fleet: fl.id, pri: 3.1, st: 0 }); return true;
   };
   function runReembarque(v, t, dt, H) {
     const fl = Fl.get(t.fleet); if (!fl || !fl.land || fl.st === 'casa' || fl.st === 'fim') return H.end(v);

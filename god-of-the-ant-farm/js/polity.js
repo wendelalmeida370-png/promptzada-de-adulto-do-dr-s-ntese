@@ -429,7 +429,7 @@
     const at = Po.seat(f) || [cap.cx, cap.cy];
     const id = (f.petN = (f.petN || 0) + 1);
     f.pet = { id, k, lead: lead.id, dem: q.dem, x: at[0], y: at[1], t: 0, day: S.day };
-    G.Vg.endTask(lead, { walk: 1 }); G.Vg.setTask(lead, { type: 'petition', pet: id, lead: true, x: at[0], y: at[1], pri: 2.3, st: 0, kind: 'petition' });
+    G.Vg.endTask(lead); G.Vg.setTask(lead, { type: 'petition', pet: id, lead: true, x: at[0], y: at[1], pri: 2.3, st: 0, kind: 'petition' });
     let n = 0;
     for (const v of S.villagers.values()) {
       if (n >= 4) break;

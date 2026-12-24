@@ -212,17 +212,17 @@
     if (go.length < 2) { l.next = S.day + 2; return; }
     const m = { id: S.nextId++, soc: q.id, lodge: l.id, x: l.x, y: l.y, kind: l.kind, b: l.b || 0, t: 0, ids: go.map(v => v.id), seen: [], blood: 0, phase: 'gather' };
     st().meets.push(m);
-    go.forEach((v, i) => { G.Vg.endTask(v, { walk: 1 }); v.sleeping = false; const a = i / go.length * TAU; G.Vg.setTask(v, { type: 'conclave', m: m.id, pri: 2.3, st: 0, x: l.x + Math.cos(a) * 1.25, y: l.y + Math.sin(a) * 0.9, kind: 'conclave', master: v.id === q.master ? 1 : 0 }); });
+    go.forEach((v, i) => { G.Vg.endTask(v); v.sleeping = false; const a = i / go.length * TAU; G.Vg.setTask(v, { type: 'conclave', m: m.id, pri: 2.3, st: 0, x: l.x + Math.cos(a) * 1.25, y: l.y + Math.sin(a) * 0.9, kind: 'conclave', master: v.id === q.master ? 1 : 0 }); });
     // a dark order sometimes wants blood: a captive, or someone alone, lured out at night
     if (q.creed === 'deus' && G.R() < 0.3) {
       const vic = [...S.villagers.values()].find(v => (v.captive || (v.age >= 14 && v.age < 70 && !v.partner && standing(v) < 1.5)) && !v.secret && G.dist(v.x, v.y, l.x, l.y) < 28 && !(v.task && v.task.pri >= 3) && !v.held && !v.aboard && !v.ug && !meal(v) && G.R() < 0.4);
-      if (vic) { m.victim = vic.id; G.Vg.endTask(vic, { walk: 1 }); vic.sleeping = false; G.Vg.setTask(vic, { type: 'lured', m: m.id, pri: 2.4, st: 0, x: l.x, y: l.y + 0.2, kind: 'lured' }); }
+      if (vic) { m.victim = vic.id; G.Vg.endTask(vic); vic.sleeping = false; G.Vg.setTask(vic, { type: 'lured', m: m.id, pri: 2.4, st: 0, x: l.x, y: l.y + 0.2, kind: 'lured' }); }
     }
     // someone who could not sleep walks out into the night — and sees
     if (G.R() < 0.22) {
       const set = S.settlements.get(l.set);
       const w = set && [...S.villagers.values()].find(v => v.set === set.id && !v.secret && v.age >= 9 && !v.captive && !v.held && !v.aboard && !(v.task && v.task.pri >= 2) && !meal(v) && G.R() < 0.15);
-      if (w) { G.Vg.endTask(w, { walk: 1 }); w.sleeping = false; const a = G.R() * TAU; G.Vg.setTask(w, { type: 'insone', m: m.id, pri: 1.9, st: 0, x: l.x + Math.cos(a) * 4.5, y: l.y + Math.sin(a) * 3.5, kind: 'insone' }); }
+      if (w) { G.Vg.endTask(w); w.sleeping = false; const a = G.R() * TAU; G.Vg.setTask(w, { type: 'insone', m: m.id, pri: 1.9, st: 0, x: l.x + Math.cos(a) * 4.5, y: l.y + Math.sin(a) * 3.5, kind: 'insone' }); }
     }
     l.next = S.day + 2 + Math.floor(G.R() * 3);
   }
@@ -261,7 +261,7 @@
   }
   function endMeet(m) {
     const k = st().meets.indexOf(m); if (k >= 0) st().meets.splice(k, 1);
-    for (const id of m.ids) { const v = person(id); if (v) { v.robe = null; v.unmask = false; if (v.task && v.task.type === 'conclave' && v.task.m === m.id) G.Vg.endTask(v, { walk: 1 }); } }
+    for (const id of m.ids) { const v = person(id); if (v) { v.robe = null; v.unmask = false; if (v.task && v.task.type === 'conclave' && v.task.m === m.id) G.Vg.endTask(v); } }
     const vic = person(m.victim); if (vic && vic.task && vic.task.type === 'lured') G.Vg.endTask(vic);
     const q = soc(m.soc); if (q) G.Stories && G.Stories.signal('ritual', { soc: q.id, lodge: m.lodge, x: m.x, y: m.y, ids: m.ids.slice(), blood: m.blood, seen: m.seen.slice() });
   }
@@ -314,7 +314,7 @@
         // waiting their turn took the same man from one to the next with no meal between, and he starved following them, L-476)
         const t = { type: 'stalk', target: v.id, soc: q.id, pri: 2.6, st: 0, kind: 'stalk', w: w.id };
         if (G.Vg.busy(hunter, t) || meal(hunter) || worn(hunter) || hunter.sleeping) continue;
-        w.hunter = hunter.id; G.Vg.endTask(hunter, { walk: 1 }); G.Vg.setTask(hunter, t);
+        w.hunter = hunter.id; G.Vg.endTask(hunter); G.Vg.setTask(hunter, t);
         continue;
       }
       if (w.fate === 'fala') {
@@ -404,7 +404,7 @@
     const what = q ? art(q.name) : fake ? art(fake) : 'uma seita secreta';
     log(`${styV(f, r)} ouviu falar ${q ? art(q.name, 'de') : fake ? art(fake, 'de') : 'de uma seita'} e mandou ${inv.name} descobrir a verdade. ${inv.name} começou a fazer perguntas.`, 'secret', inv.x, inv.y);
     G.Stories && G.Stories.signal('inquiry', { id: i.id, fac: f.id, soc: sid || 0, fake: fake || '', by: inv.id, accuser: by || 0, what });
-    G.Vg.endTask(inv, { walk: 1 }); G.Vg.setTask(inv, { type: 'inquire', inq: i.id, pri: 2.15, st: 0, kind: 'inquire' });
+    G.Vg.endTask(inv); G.Vg.setTask(inv, { type: 'inquire', inq: i.id, pri: 2.15, st: 0, kind: 'inquire' });
     void pe;
   }
   Sc.startInquiry = startInquiry;
@@ -468,7 +468,7 @@
     if (i.hunter) {
       const h = person(i.hunter); const t = q && { type: 'stalk', target: inv.id, soc: q.id, pri: 2.6, st: 0, kind: 'stalk', inq: i.id };
       if (!h || h.captive || !t) i.hunter = 0;
-      else if (!G.Vg.busy(h, t) && !meal(h) && !worn(h) && !h.sleeping) { i.hunter = 0; G.Vg.endTask(h, { walk: 1 }); G.Vg.setTask(h, t); }
+      else if (!G.Vg.busy(h, t) && !meal(h) && !worn(h) && !h.sleeping) { i.hunter = 0; G.Vg.endTask(h); G.Vg.setTask(h, t); }
     }
     // found: a meeting in the act, with the investigator watching
     if (q && !i.found && !(i.hold && G.S.clock < i.hold)) for (const m of s.meets) {

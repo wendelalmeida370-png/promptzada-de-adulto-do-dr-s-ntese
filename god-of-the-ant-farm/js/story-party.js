@@ -155,7 +155,7 @@
       // Mênfis, went with a story's company eleven looks of the morning, and the baths opened cold, L-791)
       const T = { type: 'party', story: story.id, lead: v.id, pri: pri || 2.04, st: 0, kind: 'party', k: (story.party || []).indexOf(c.id) };
       if (G.Vg.busy(c, T)) continue;
-      G.Vg.endTask(c, { walk: 1 }); c.sleeping = false;
+      G.Vg.endTask(c); c.sleeping = false;
       G.Vg.setTask(c, T);
     }
   }

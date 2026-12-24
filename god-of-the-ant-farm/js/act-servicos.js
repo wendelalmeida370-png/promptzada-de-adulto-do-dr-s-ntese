@@ -128,11 +128,11 @@
   function close(op, st, why) {
     const S = S_(); const d = op.data;
     // everyone out: who was in the water takes what the time in it gave, and goes out by the door
-    for (const id of Object.keys(d.banho)) { const v = S.villagers.get(+id); if (!v) continue; out(v, op, 'saiu'); if (v.task && v.task.type === 'termas' && v.task.op === op.id) G.Vg.endTask(v, { walk: 1 }); }
+    for (const id of Object.keys(d.banho)) { const v = S.villagers.get(+id); if (!v) continue; out(v, op, 'saiu'); if (v.task && v.task.type === 'termas' && v.task.op === op.id) G.Vg.endTask(v); }
     // (and who is on the way to them: the errand ends with the day, there — as the theatre's with its show, L-595. With the
     // wish there is nearly always someone on the way, and baths enlarged in the middle of their day left one walking to a
     // building site until the next step — L-910)
-    for (const v of S.villagers.values()) if (v.task && v.task.type === 'termas' && v.task.op === op.id) G.Vg.endTask(v, { walk: 1 });
+    for (const v of S.villagers.values()) if (v.task && v.task.type === 'termas' && v.task.op === op.id) G.Vg.endTask(v);
     d.banho = {}; d.calor = 0;
     A.end(op, st, why);
   }

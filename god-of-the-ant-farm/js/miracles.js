@@ -552,7 +552,7 @@
         const onWater = water(W.idx(v.x, v.y));
         G.Vg.damage(v, (onWater ? 55 : 22 + 40 * f) * G.rr(0.7, 1.2), 'wave', true);
         if (!S.villagers.has(v.id)) { wv.killed++; continue; }
-        G.Vg.endTask(v); v.air = true; v.z = 1; v.vz = 120 + 80 * f; v.vx = wv.dx * (1.5 + 2 * f); v.vy = wv.dy * (1.5 + 2 * f); v.fear = Math.min(100, v.fear + 35);
+        G.Vg.endTask(v, { now: 'força' }); v.air = true; v.z = 1; v.vz = 120 + 80 * f; v.vx = wv.dx * (1.5 + 2 * f); v.vy = wv.dy * (1.5 + 2 * f); v.fear = Math.min(100, v.fear + 35);
       }
       if (wv.d >= wv.max) {
         m.waves.splice(k, 1);

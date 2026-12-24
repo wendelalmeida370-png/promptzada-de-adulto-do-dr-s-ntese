@@ -457,7 +457,7 @@
   P.startCoup = function (f, u) {
     const ruler = P.ruler(f); if (!ruler || u === ruler) return;
     u.coup = f.id; f.coup = { by: u.id, t: 0 };
-    G.Vg.endTask(u, { walk: 1 }); G.Vg.setTask(u, { type: 'combat', id: ruler.id, pri: 4.7, coup: true, any: true, cause: 'coup', kind: 'combat' });
+    G.Vg.endTask(u); G.Vg.setTask(u, { type: 'combat', id: ruler.id, pri: 4.7, coup: true, any: true, cause: 'coup', kind: 'combat' });
     let k = 0;
     for (const v of adultsOf(f.id)) {
       if (k >= 2) break;
@@ -589,7 +589,7 @@
     if (set) set.loyalty = Math.max(0, set.loyalty - 6);
     log(`Em ${set ? set.name : f.name}, ${nm} foi executad${g === 'f' ? 'a' : 'o'} por ordem de ${P.styled(f, ruler)} ${e.reason}.`, 'massacre', e.x, e.y);
     if (ruler) { P.bump(ruler, 'cru', 0.03); if (f.st.executions >= 3) P.earn(f, ruler, 'cruel'); }
-    for (const o of S.villagers.values()) if (o.task && o.task.type === 'assembly') G.Vg.endTask(o, { walk: 1 });
+    for (const o of S.villagers.values()) if (o.task && o.task.type === 'assembly') G.Vg.endTask(o);
   }
 
   // ------------------------------ secession ------------------------------
@@ -957,7 +957,7 @@
       // in the cell, a soldier, an envoy: G.Vg.canSend, L-440)
       if (!G.Vg.canSend(move)) continue;
       const dest = S.settlements.get(stay.set);
-      move.set = stay.set; move.home = 0; G.Vg.endTask(move, { walk: 1 }); G.Vg.setTask(move, { type: 'migrate', pri: 1.6 });
+      move.set = stay.set; move.home = 0; G.Vg.endTask(move); G.Vg.setTask(move, { type: 'migrate', pri: 1.6 });
       G.Vg.pair(move, stay, 'real');
       r.marr = (r.marr || 0) + 2; r.friend = Math.min(100, r.friend + 20);
       log(`Casamento real: ${x.name}, de ${a.name}, uniu-se a ${y.name}, de ${b.name}. ${move.name} foi viver em ${dest ? dest.name : mf.name}.`, 'heart', dest ? dest.cx : undefined, dest ? dest.cy : undefined);
@@ -978,7 +978,7 @@
     }
     if (!best) { P.deliver(from, to, msg, null); return; }
     r.envoy = best.id; r.envoyDay = S.day;
-    G.Vg.endTask(best, { walk: 1 });
+    G.Vg.endTask(best);
     G.Vg.setTask(best, { type: 'envoy', to: to.id, from: from.id, msg, pri: 3.1, kind: 'envoy' });
     const txt = { paz: 'levando uma proposta de paz', alianca: 'propondo uma aliança', contato: 'levando presentes' }[msg] || '';
     if (msg !== 'contato') G.UI && G.UI.notice(`Um emissário de ${from.name} partiu para ${to.name}, ${txt}.`, 'envoy');
@@ -1026,7 +1026,7 @@
     const n = Math.min(14, Math.floor(a.stock[give] * 0.2));
     if (n < 4) return;
     a.stock[give] -= n;
-    G.Vg.endTask(tr, { walk: 1 });
+    G.Vg.endTask(tr);
     tr.carry = { k: give, n }; if (G.Origem) G.Origem.carried('f:' + a.id, 'v:' + tr.id, give, n); // (the trader's load keeps where it came from: 20h)
     G.Vg.setTask(tr, { type: 'trade', to: b.id, from: a.id, give, n, want, pri: 1.8, kind: 'trade' });
   }

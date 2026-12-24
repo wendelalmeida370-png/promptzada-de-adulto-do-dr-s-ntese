@@ -153,7 +153,7 @@
       rx: rally[0], ry: rally[1], tx: stage[0], ty: stage[1], fury: !!opts.fury, raid: !!opts.raid,
     };
     Wr.bands.set(b.id, b);
-    members.forEach((v, k) => { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'band', band: b.id, pri: 3.2, kind: 'band', flag: k === 0 }); G.Life && G.Life.bio(v, 'war', enemy.name, best.name); });
+    members.forEach((v, k) => { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'band', band: b.id, pri: 3.2, kind: 'band', flag: k === 0 }); G.Life && G.Life.bio(v, 'war', enemy.name, best.name); });
     f.attackCD = G.rr(120, 200) * (1.2 - pe.agg * 0.5);
     // a real host: companies, officers, formations and a plan
     if (G.Army && members.length >= 8) G.Army.organize(b, members, f, enemy, best, from, opts);
@@ -172,7 +172,7 @@
       rx: set.cx, ry: set.cy, tx: set.cx, ty: set.cy, fury: !!o.fury, ship: o.ship || 0, reached: !!o.landed,
     };
     Wr.bands.set(b.id, b);
-    members.forEach((v, k) => { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'band', band: b.id, pri: 3.2, kind: 'band', flag: k === 0 }); if (G.Life && !o.home) { if (goal === 'defesa') G.Life.bio(v, 'defend', set.name, enemy.name); else G.Life.bio(v, 'war', enemy.name, set.name); } });
+    members.forEach((v, k) => { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'band', band: b.id, pri: 3.2, kind: 'band', flag: k === 0 }); if (G.Life && !o.home) { if (goal === 'defesa') G.Life.bio(v, 'defend', set.name, enemy.name); else G.Life.bio(v, 'war', enemy.name, set.name); } });
     return b;
   };
   Wr.disband = function (b, silent) {
@@ -187,7 +187,7 @@
         // an army that came by sea walks back to the beach where its fleet waits
         if (b.fleet && G.Fleets && G.Fleets.onDisband(b, v)) continue;
         // raiders who came by sea walk back to their ship
-        if (ship && ship.st === 'wait') { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'boardBack', ship: ship.id, pri: 3.1, kind: 'boardBack' }); continue; }
+        if (ship && ship.st === 'wait') { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'boardBack', ship: ship.id, pri: 3.1, kind: 'boardBack' }); continue; }
         if (v.carry) G.Vg.spoils(v, fid(v)); G.Vg.endTask(v);
       }
     }
@@ -390,7 +390,7 @@
       if (near) dest = near;
       else if (here && W.reachesTown(v, here)) { G.Vg.endTask(v); v.guestOf = { fac: here.fac, from: dest.fac, d: S.day }; dest = null; }
     }
-    if (dest) { v.set = dest.id; G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'migrate', pri: 1.6, kind: 'migrate' }); }
+    if (dest) { v.set = dest.id; G.Vg.endTask(v); G.Vg.setTask(v, { type: 'migrate', pri: 1.6, kind: 'migrate' }); }
     if (how === 'fuga') {
       S.stats.escapes = (S.stats.escapes || 0) + 1;
       log(`${v.name} escapou do cativeiro${captor ? ' de ' + captor.name : ''} e voltou para ${dest ? dest.name : 'casa'}.`, 'free', v.x, v.y);
@@ -463,7 +463,7 @@
     nf.name = G.Politics.nameFor(null, 'livre');
     const set = G.Village.addSettlement(G.Village.newSettlementName(nf.id), site[0], site[1], nf.id);
     nf.capital = set.id; nf.gov = 'livre';
-    for (const v of vs) { v.captive = null; v.role = null; v.home = 0; v.set = set.id; G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'migrate', pri: 1.6, kind: 'migrate' }); v.devotion = Math.min(100, v.devotion + (how === 'divina' || how === 'ungido' ? 35 : 10)); }
+    for (const v of vs) { v.captive = null; v.role = null; v.home = 0; v.set = set.id; G.Vg.endTask(v); G.Vg.setTask(v, { type: 'migrate', pri: 1.6, kind: 'migrate' }); v.devotion = Math.min(100, v.devotion + (how === 'divina' || how === 'ungido' ? 35 : 10)); }
     const lead = leader && vs.includes(leader) ? leader : vs.slice().sort((a, b) => b.courage - a.courage)[0];
     G.Politics.crown(nf, lead, 'secessao', true);
     G.Politics.earn(nf, lead, 'libertador', true);
@@ -664,7 +664,7 @@
       }
       // (a shelter's barred door holds the one at it till it gives — D-814)
       for (const sh of Wr.shelters) if (sh.door && sh.door(v, t, bd, dt, H)) return;
-      G.Vg.endTask(o); G.Vg.emote(o, 'fear', 2.5);
+      { const sai = G.Vg.leaving(o); G.Vg.endTask(o, { run: 1 }); if (!sai) G.Vg.emote(o, 'fear', 2.5); } // (driven out of the house: at a run, to the door the enemy is at)
       return;
     }
     const d = G.dist(v.x, v.y, o.x, o.y);
@@ -762,7 +762,8 @@
     // (a shelter open nearer than home — or the one one is in —: there, D-813)
     for (const sh of Wr.shelters) { const id = sh.take(v, e); if (id) { H.setTask(v, { type: 'hide', pri: 4.4, kind: 'hide', b: id, sh: sh.id, st: v.inside === id ? 2 : 0, stay: v.inside === id ? id : undefined }); G.Vg.emote(v, 'fear', 2.5); return true; } }
     const h = S.buildings.get(v.home);
-    if (h && h.built && h.type !== 'ruin' && G.dist(v.x, v.y, h.x, h.y) < 14 && bd > 9) { H.setTask(v, { type: 'hide', pri: 4.4, kind: 'hide' }); G.Vg.emote(v, 'fear', 2.5); return true; }
+    if (h && h.built && h.type !== 'ruin' && G.dist(v.x, v.y, h.x, h.y) < 14 && bd > 9) { const la = v.inside === h.id; H.setTask(v, { type: 'hide', pri: 4.4, kind: 'hide', st: la ? 2 : 0, stay: la ? h.id : undefined }); // (at home already: there one hides — nobody goes out to come in, L-2289)
+      G.Vg.emote(v, 'fear', 2.5); return true; }
     H.flee(v, e.x, e.y, 8, 'war'); G.Vg.emote(v, 'fear', 2.5); return true;
   };
 
@@ -907,7 +908,7 @@
     if (t.sh) { const sh = shelterOf(t); if (sh) return sh.run(v, t, dt, H); return H.end(v); } // (a shelter's hiding: its own, D-813)
     const S = G.S; const h = S.buildings.get(v.home);
     if (!h || !h.built || h.type === 'ruin') return H.end(v);
-    if (t.st === 0) { if (!G.Vg.gotoDoor(v, h)) return H.end(v); t.st = 1; }
+    if (t.st === 0) { if (v.inside === h.id) { t.st = 2; return; } if (!G.Vg.gotoDoor(v, h)) return H.end(v); t.st = 1; }
     else if (t.st === 1) { v.act = 'run'; if (H.move(v, dt, 1.4)) { t.st = 2; G.Vg.goIn(v, h, t); v.act = ''; } }
     else {
       t.chk = (t.chk || 0) - dt;

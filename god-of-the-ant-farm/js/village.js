@@ -2194,7 +2194,7 @@
       const ns = V.addSettlement(name, best[0], best[1], set.fac);
       const chosen = V.pickFounders(set, pop);
       if (chosen.size < 4) { S.settlements.delete(ns.id); continue; }
-      for (const v of chosen) { G.Vg.endTask(v, { walk: 1 }); v.set = ns.id; v.home = 0; v.sleeping = false; v.task = { type: 'migrate', pri: 1.5 }; }
+      for (const v of chosen) { G.Vg.endTask(v); v.set = ns.id; v.home = 0; v.sleeping = false; v.task = { type: 'migrate', pri: 1.5 }; }
       set.fails = 0;
       V.log(`${chosen.size} pessoas partiram de ${set.name} para fundar ${name}.`, 'settle', best[0], best[1]);
       V.milestone('settle2', 'Novo assentamento', `${name} foi fundado.`, 'settle');
@@ -2270,7 +2270,7 @@
     // a violent death leaves a body on the ground, to be carried away later (or not)
     const body = !!(G.Carnage && G.Carnage.onKill(v, cause));
     if (G.Urban && G.Urban.mourn) G.Urban.mourn(v, cause); // (the quarter of the dead remembers what took them)
-    G.Vg.endTask(v);
+    G.Vg.endTask(v, { now: 'morte' });
     S.villagers.delete(v.id);
     S.stats.deaths++;
     if (byGod) S.stats.godKills++;

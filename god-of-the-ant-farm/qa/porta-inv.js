@@ -6,6 +6,7 @@
 //   · quem está num vão de dentro o acha aberto — a porta de dentro abre para quem passa, D-1041 (S2);
 //   · o preso na cadeia está sobre a palha de uma cela, sozinho nela enquanto há celas (S3), e a caminho da cadeia vai pela rua, nunca
 //     dentro dela sem ter chegado à porta (S2);
+//   · ninguém entrou nem saiu sem a caminhada e sem um porquê dito e conhecido (S2, G.Vg.saltos / G.Vg.PORQUE — D-1044);
 //   · nenhuma regra de porta foi recusada: um nome, uma regra, e só os quatro estados (S2, G.Portas.regraErr).
 (function () {
   if (!window.QA || !QA.more) return;
@@ -32,6 +33,7 @@
       }
       if (v.jail === v.inside && v.task && v.task.type === 'levado') add('porta', 2, `${nm}: ainda na corda do guarda e já dentro da cadeia (D-1042)`);
     }
+    for (const o of Vg.saltos().L) if (!Vg.PORQUE[o.why]) { const q = s.villagers.get(o.id), b = s.buildings.get(o.b); add('porta', 2, `${q ? q.name + ' #' + q.id : '#' + o.id}: ${o.out ? 'sumiu de dentro de' : 'apareceu dentro de'} ${b ? b.type + '#' + b.id : 'um prédio que já não existe'} sem a caminhada, «${o.why}» (D-1044)`); }
     for (const n of P.regraErr) add('porta', 2, `a regra de porta «${n}» foi recusada (um nome, uma regra, um dos quatro estados)`);
   };
   QA.more.push(rule);

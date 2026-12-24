@@ -136,7 +136,7 @@
   }
   function enlist(fe, v, role, extra) {
     if (!v || v.set !== fe.set || !free(v) || fe.parts.includes(v.id)) return false;
-    G.Vg.endTask(v, { walk: 1 });
+    G.Vg.endTask(v);
     G.Vg.setTask(v, Object.assign({ type: 'fest', fid: fe.id, role, pri: role === 'victim' ? 6 : 3.2, kind: 'fest', st: 0, delay: G.R() * 1.5 }, extra || {}));
     fe.parts.push(v.id);
     if (role !== 'crowd') fe.roles[role] = (fe.roles[role] || []).concat(v.id);
@@ -162,7 +162,7 @@
     const S0 = (k) => place(set, k);
     const setup = SETUP[key]; if (!setup) return null;
     const ok = setup(fe, { set, f, d, pop, crowd, adults, priest, ruler, take, S0, cap });
-    if (!ok) { for (const id of fe.parts) { const v = S.villagers.get(id); if (v && v.task && v.task.type === 'fest') G.Vg.endTask(v, { walk: 1 }); } return null; }
+    if (!ok) { for (const id of fe.parts) { const v = S.villagers.get(id); if (v && v.task && v.task.type === 'fest') G.Vg.endTask(v); } return null; }
     // (the feast begins: the town's shows under way end there — the theatre closes its show, nobody left in it, act-lazer.js —,
     // and their people are free for the feast with the rest of the town: it takes all, the actors and the rows too, as it takes
     // the patrol, D-126. A feast begun by the god's word in the play kept the rows it took and left the stage to the actors,
@@ -403,7 +403,7 @@
   function finish(fe) {
     eatUp(fe);
     const S = G.S; const set = S.settlements.get(fe.set); const f = G.Fac.get(fe.fac); const d = FE.DEF[fe.key];
-    for (const id of fe.parts) { const v = S.villagers.get(id); if (v && v.task && v.task.type === 'fest' && v.task.fid === fe.id) { v.torch = false; v.z = 0; G.Vg.endTask(v, { walk: 1 }); } }
+    for (const id of fe.parts) { const v = S.villagers.get(id); if (v && v.task && v.task.type === 'fest' && v.task.fid === fe.id) { v.torch = false; v.z = 0; G.Vg.endTask(v); } }
     if (fe.victim) { const a = S.animals.get(fe.victim); if (a && !a.dead) { a.state = 'pen'; a.ledBy = 0; } }
     live.delete(fe.id);
     if (!set || !f) return;
@@ -429,7 +429,7 @@
   function abort(fe, why) {
     eatUp(fe);
     const S = G.S;
-    for (const id of fe.parts) { const v = S.villagers.get(id); if (v && v.task && v.task.type === 'fest' && v.task.fid === fe.id) { v.torch = false; v.z = 0; G.Vg.endTask(v, { walk: 1 }); } }
+    for (const id of fe.parts) { const v = S.villagers.get(id); if (v && v.task && v.task.type === 'fest' && v.task.fid === fe.id) { v.torch = false; v.z = 0; G.Vg.endTask(v); } }
     if (fe.victim) { const a = S.animals.get(fe.victim); if (a && !a.dead) { a.state = 'pen'; a.ledBy = 0; } }
     live.delete(fe.id);
     const set = S.settlements.get(fe.set);

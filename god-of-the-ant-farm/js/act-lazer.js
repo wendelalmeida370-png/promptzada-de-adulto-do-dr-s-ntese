@@ -201,11 +201,11 @@
   }
   function close(op, st, why) {
     const S = S_(); const d = op.data;
-    for (const id of Object.keys(d.plateia)) { const v = S.villagers.get(+id); if (v && v.task && v.task.type === 'teatro' && v.task.op === op.id) G.Vg.endTask(v, { walk: 1 }); }
-    for (const id of Object.keys(d.atores)) { const v = S.villagers.get(+id); if (v && v.task && v.task.type === 'atuar' && v.task.op === op.id) G.Vg.endTask(v, { walk: 1 }); }
+    for (const id of Object.keys(d.plateia)) { const v = S.villagers.get(+id); if (v && v.task && v.task.type === 'teatro' && v.task.op === op.id) G.Vg.endTask(v); }
+    for (const id of Object.keys(d.atores)) { const v = S.villagers.get(+id); if (v && v.task && v.task.type === 'atuar' && v.task.op === op.id) G.Vg.endTask(v); }
     // (and who has its errand out of its rows and its stage — on the way to them —: the errand ends with the show; a feast begun
     // by the god's word with the play on left three with the errand of a show that was no more, D-130, L-595)
-    for (const v of S.villagers.values()) if (v.task && (v.task.type === 'teatro' || v.task.type === 'atuar') && v.task.op === op.id) G.Vg.endTask(v, { walk: 1 });
+    for (const v of S.villagers.values()) if (v.task && (v.task.type === 'teatro' || v.task.type === 'atuar') && v.task.op === op.id) G.Vg.endTask(v);
     d.plateia = {}; d.atores = {};
     A.end(op, st, why);
   }

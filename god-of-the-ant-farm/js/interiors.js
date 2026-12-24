@@ -2953,23 +2953,25 @@
   // never locks them in, the bar is on the inside (D-910). The world's record of who is inside, v.inside: the body's by its controller, by
   // the side of the wall it is on. A prisoner is the jail's)
   function guestIn(b) { for (const v of insideOf(b.id)) if (!keyed(v, b) && !v.jail && !v.captive) return true; return false; }
+  // (what a hand made of a door today that lets one through it: opened, or left as it is, shut and not locked)
+  In.handAt = (b, id) => { const r = b.ip && b.ip.dr; return !!r && r[id] !== undefined && r[id] !== null && DS[r[id]] !== 'trancada' && DS[r[id]] !== 'bloqueada'; };
   In.guestIn = guestIn; In.keyed = keyed; In.insideOf = insideOf; // (for the doors to read: portas.js)
   const UMBRAL = { pronaos: 1, portico: 1, plataforma: 1, galeria: 1, patio: 1 }; // (what a temple's great door opens onto: its porch, its court)
   In.doorState = function (b, id) {
     const p = In.plan(b); if (!p) return null; const d = p.doors[id]; if (!d) return null;
     const S = G.S; const rec = b.ip;
-    if (S.fire && S.fire[b.y * N + b.x] > 0.2) return { state: 'bloqueada', by: 'fogo' };
+    const PT = G.Portas;
+    // (someone in the doorway — passing the way in, in from it or out to it, D-766; in an inner door's, D-1041: L-1923, L-2280)
+    let quem; const passa = () => { if (quem === undefined) { quem = false; if (d.outer) { if (p.entrance && p.entrance.door === id) for (const v of insideOf(b.id)) if (In.passage(v)) { quem = true; break; } } else if (d.kind !== 'vao' && PT) quem = PT.passa(b, id).length > 0; } return quem; };
+    // (a fire in the house: no way through — but for who is in the doorway: it is by it that one runs out of the fire, L-2289)
+    if (S.fire && S.fire[b.y * N + b.x] > 0.2 && !passa()) return { state: 'bloqueada', by: 'fogo' };
     const HD = d.outer ? DOOR_HOLD[(TYPES[rec.t] || {}).use] : null; const held = HD ? HD(b, id) : null;
     // (and what a trade says of it — the porter, the gaoler, the thief: G.Portas.regra, portas.js —: a forced door before all, the rest below)
-    const PT = G.Portas, of = PT ? PT.diz(b, d) : null;
+    const of = PT ? PT.diz(b, d) : null;
     if (held === 'arrombada') return { state: 'arrombada', by: 'regra' };
     if (of && of.state === 'arrombada') return { state: 'arrombada', by: 'oficio' };
-    // (someone passing the way in — in from it or out to it —: the door open for them as they go through, D-766. It stayed shut,
-    // and the drawing walked them through the leaf, L-1923)
-    if (d.outer && p.entrance && p.entrance.door === id) for (const v of insideOf(b.id)) if (In.passage(v)) return { state: 'aberta', by: 'passagem' };
-    // (an inner door: open while one of the world is in its doorway, and shut behind them — D-1041. It stayed shut, and whoever crossed it
-    // was walked through the leaf, L-2280)
-    if (!d.outer && d.kind !== 'vao' && PT && PT.passa(b, id).length) return { state: 'aberta', by: 'passagem' };
+    // (the door open for who passes, and shut behind them: it stayed shut, and the drawing walked them through the leaf)
+    if (passa()) return { state: 'aberta', by: 'passagem' };
     if (held === 'trancada') return { state: 'trancada', by: 'regra' };
     if (rec.dr && rec.dr[id] !== undefined && rec.dr[id] !== null) return { state: DS[rec.dr[id]] || 'fechada', by: 'pessoa' };
     if (of) return { state: of.state, by: 'oficio' };

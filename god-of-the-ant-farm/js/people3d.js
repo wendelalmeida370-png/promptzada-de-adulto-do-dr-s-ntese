@@ -1643,6 +1643,7 @@
     // the table: In.passage, the errand's t.ww and t.mw, D-765 —: nobody at the place before the world has them there, nobody in the
     // middle of the room after; with no clock of the world, at the person's own pace (G.Vg.walkMS) in the body's time. The world's way
     // out kept as it goes, for the catch-up)
+    if (w.until) { const u = untilOf(v); if (u && u < w.until) w.until = u; } // (called to run on the way out: the world's clock of it is shorter now)
     const own = Math.max(0.6, (G.Vg && G.Vg.walkMS ? G.Vg.walkMS(v) : (v.speed || 1.35) * G.Space.TILE) * G.Space.TIME); let sp = own;
     if (w.until && w.len) { const left = w.len - w.d, rs = (w.until - S.clock) / G.Space.TIME; sp = rs > 0.05 ? G.clamp(left / rs, 0.35, 3.2) : Math.max(own, 2.2); }
     if (w.hist) { const h = w.hist[w.hist.length - 1], X = v.x * G.Space.TILE, Z = v.y * G.Space.TILE; if (Math.hypot(X - h[0], Z - h[1]) > 0.12) { w.hist.push([X, Z]); if (w.hist.length > 60) w.hist = w.hist.filter((q, i) => i % 2 === 0 || i === w.hist.length - 1); } }

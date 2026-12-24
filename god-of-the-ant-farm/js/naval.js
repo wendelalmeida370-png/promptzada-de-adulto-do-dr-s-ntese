@@ -55,7 +55,7 @@
   Nv.board = function (v, s) {
     // (off every other roster: the ship one was on, and the fishing boat one was waiting for ashore — L-087)
     for (const o of G.S.ships) if (o !== s && o.crew && o.crew.includes(v.id)) o.crew = o.crew.filter(id => id !== v.id);
-    G.Vg.endTask(v);
+    G.Vg.endTask(v, { now: 'navio' });
     v.aboard = s.id; v.task = { type: 'aboard', ship: s.id, pri: 9, st: 0, age: 0 }; v.path = null;
     if (!s.crew) s.crew = []; if (!s.crew.includes(v.id)) s.crew.push(v.id);
     Nv.abVer++;
@@ -806,7 +806,7 @@
   function board(ship, crew) {
     ship.crew = crew.map(v => v.id); ship.t = 0;
     const h = home(ship);
-    for (const v of crew) { G.Vg.endTask(v, { walk: 1 }); G.Vg.setTask(v, { type: 'embark', ship: ship.id, pri: 3.3, kind: 'embark', x: h.quay[0], y: h.quay[1] }); }
+    for (const v of crew) { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'embark', ship: ship.id, pri: 3.3, kind: 'embark', x: h.quay[0], y: h.quay[1] }); }
   }
   // the villager side: walk to the quay and step aboard
   function runEmbark(v, t, dt, H) {

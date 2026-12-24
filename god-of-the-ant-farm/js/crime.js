@@ -302,7 +302,7 @@
     if (!law.days || !jail) {
       c.st = 'devolvido'; c.how = jail ? law.how : law.days ? 'não havia cela livre: só a devolução' : law.how;
       bio(th, deed(c) ? `Foi peg${oa(th)} por ${deed(c)} em ${set ? set.name : 'sua cidade'}.` : `Foi peg${oa(th)} por roubar moedas em ${set ? set.name : 'sua cidade'} e teve de devolvê-las.`, null);
-      G.Vg.endTask(th, { walk: 1 }); G.Vg.emote(th, 'sad', 2);
+      G.Vg.endTask(th); G.Vg.emote(th, 'sad', 2);
       if (set && (set.tier || 0) >= 2 && newsOK(set)) log(deed(c) ? `${g.name} pegou ${th.name}, que ${c.kind === 'homicidio' ? 'matou' : 'agrediu'} ${c.vname || 'alguém'}${ofPlace(c, set)}: ${c.how}.` : `${g.name} pegou ${th.name}, que tinha roubado ${fmt(c.n)} moedas de uma casa${ofPlace(c, set)}: ${c.how}.`, 'theft', th.x, th.y);
       return H.end(g);
     }
@@ -331,12 +331,21 @@
     const S = G.S; const g = S.villagers.get(t.by);
     if (!v.jail) return H.end(v);
     // (the guard was called away, or fell: on to the cell, on foot — and the cell just given is not ended with the walk, L-723)
-    if (!g || !g.task || g.task.type !== 'levar') { const b = S.buildings.get(v.jail); if (b) return jailIn(v, b); return H.end(v); }
+    // (another of the watch near takes the rope; with nobody of the law about, a bold one is not still there — on the street, by no
+    // chance but their own mettle —, and the others go on to the cell they were given, L-2289)
+    if (!g || !g.task || g.task.type !== 'levar') {
+      const b = S.buildings.get(v.jail); if (!b) return H.end(v); if (v.inside || G.Vg.leaving(v)) return jailIn(v, b);
+      let o = null, od = LAW_SIGHT * LAW_SIGHT; for (const q of S.villagers.values()) { if (q === g || q.set !== b.set || !WATCH[q.role] || q.captive || q.sleeping || q.inside || q.aboard || q.ug || q.hunt || (q.task && q.task.pri >= 3)) continue; const d = G.dist2(q.x, q.y, v.x, v.y); if (d < od) { od = d; o = q; } }
+      if (o) { G.Vg.setTask(o, { type: 'levar', id: v.id, jail: b.id, pri: 3.2, kind: 'levar', st: 0 }); if (o.task && o.task.type === 'levar') { t.by = o.id; return; } }
+      if ((v.traits || []).includes('Corajoso') && !G.Vg.atDoor(v, b, 3)) { release(v, b, 'rua', H); if (g) G.Vg.fleeFrom(v, g.x, g.y, 9, 'preso'); return; }
+      return jailIn(v, b);
+    }
     v.act = 'bound';
     const d = G.dist(v.x, v.y, g.x, g.y);
     if (d > 1.1) { t.rt = (t.rt || 0) - dt; if (t.rt <= 0 || H.arrived(v)) { t.rt = 0.6; H.goto(v, g.x + G.rr(-0.4, 0.4), g.y + G.rr(-0.4, 0.4), false, 2000); } H.move(v, dt, 1.05); }
     if (d > 20) { v.x = g.x + G.rr(-0.4, 0.4); v.y = g.y + G.rr(-0.4, 0.4); }
   }
+  const LAW_SIGHT = 14; // (how far off the watch sees one bound with nobody at the rope)
   // to the cell (D-1042): the errand 'cela' — st 0 on the way, bound, to the jail's door; st 1 in, by it and by the grating, to the straw
   // of a cell of one's own (held: another let go moves nobody from one cell to the next) —. In the jail already: there one stays
   function jailIn(v, b) {
@@ -370,13 +379,14 @@
   // (the prisoner's bread, from the town's store — in the ledger: 'preso')
   Cr.feed = function (v, setId) { if (v.hunger > 60) { const f = G.Fac.ofSet(setId); if (f && G.Depot.get('f:' + f.id, 'food') >= 1 && G.Depot.use('f:' + f.id, 'food', 1, { code: 'preso', by: v.id }).ok) v.hunger = Math.max(0, v.hunger - 45); } };
   function release(v, b, how, H) {
-    // (out of the cell and of the jail on foot, by their doors: the end of the errand walks one out, G.Vg.WALK_OUT)
+    // (out of the cell and of the jail on foot, by their doors: the end of the errand walks one out)
     const S = G.S; const [dx, dy] = G.Vg.door(b);
     v.jail = 0; v.jailUntil = 0; v.sleeping = false;
-    const c = crimes().slice().reverse().find(q => q.thief === v.id && q.st === 'preso'); if (c) c.st = how === 'fugiu' ? 'fugiu' : 'cumprido';
+    const c = crimes().slice().reverse().find(q => q.thief === v.id && q.st === 'preso'); if (c) c.st = how === 'fugiu' || how === 'rua' ? 'fugiu' : 'cumprido';
+    if (how === 'rua') { bio(v, `Fugiu na rua, a caminho da cadeia: o guarda tinha sido chamado para outra coisa.`, `Fugi antes da cela, quando me deixaram só no caminho`); const set = S.settlements.get(v.set); if (set && newsOK(set)) log(`${v.name}, pres${oa(v)} em ${set.name}, fugiu antes de chegar à cadeia: o guarda foi chamado no caminho.`, 'theft', v.x, v.y); }
     if (how === 'fugiu') bio(v, `Fugiu da cadeia numa noite sem carcereiro.`, `Fugi da cadeia numa noite em que ninguém guardava a porta`);
     if (how === 'fugiu') { const set = S.settlements.get(v.set); if (set && newsOK(set)) log(`${v.name} fugiu da cadeia de ${set.name} durante a noite: não havia carcereiro de guarda.`, 'theft', dx, dy); }
-    G.Vg.emote(v, how === 'fugiu' ? 'happy' : 'sad', 2);
+    G.Vg.emote(v, how === 'fugiu' || how === 'rua' ? 'happy' : 'sad', 2);
     return H.end(v);
   }
 
@@ -519,7 +529,7 @@
     // prisoners: a jail with no jailer at its door at night may lose a bold one
     if (night) for (const v of S.villagers.values()) {
       if (!v.jail || !(v.task && v.task.type === 'cela')) continue;
-      const b = S.buildings.get(v.jail); if (!b) continue;
+      const b = S.buildings.get(v.jail); if (!b || v.inside !== b.id || G.Vg.onWay(v)) continue; // (behind the bars: one still on the way there has no cell to break from, L-2289)
       let watch = false; for (const g of S.villagers.values()) if (g.job === b.id && g.task && g.task.type === 'guard' && g.task.id === b.id && !g.sleeping) { watch = true; break; }
       if (!watch && (v.traits || []).includes('Corajoso') && G.R() < 0.008) release(v, b, 'fugiu', G.Vg.H);
     }
