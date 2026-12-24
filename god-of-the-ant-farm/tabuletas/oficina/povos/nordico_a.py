@@ -286,7 +286,9 @@ def rosto(L, yaw=0., pele=PELE['media'], pelo=PELO['ruivo'], olho='#5f8fae', mul
         return np.stack([R * np.sin(np.arcsin(x) + fi) * .97 + prof * sin(fi) - .05 * fi, P[:, 1]], 1)
     cara = [(0, 1.0), (.17, .975), (.29, .88), (.345, .74), (.352, .58), (.335, .42), (.30, .27), (.215, .115), (.12, .03), (0, 0)] if not mulher else [(0, 1.0),
             (.17, .975), (.285, .88), (.330, .74), (.330, .58), (.308, .42), (.255, .26), (.165, .105), (.085, .025), (0, 0)]
-    C = cv(esp(cara) * [largo, 1] + [fi * .05, 0], 6); f = L.peca(C, pele, z=z, alto=.17, larg=.10, luz=.20, escuro=.40)
+    C = cv(esp(cara) * [largo, 1] + [fi * .05, 0], 6); C[:, 0] += fi * .30 * np.clip(1 - C[:, 1] / .55, 0, 1)   # (the chin goes with the nose)
+    C[:, 0] -= fi * .10 * np.clip(1 - np.abs(C[:, 1] - .42) / .3, 0, 1) * (C[:, 0] * fi > 0)
+    f = L.peca(C, pele, z=z, alto=.17, larg=.10, luz=.20, escuro=.40)
     with L.dentro(f):
         # (the side turned away)
         s = 1 if yaw >= 0 else -1; L.tinta(cv([(-s * .20, 1), (-s * .24, .6), (-s * .18, .2), (-s * .08, -.05), (-s * .6, -.05), (-s * .6, 1)]), '#7c3f2a', .26, .07)
@@ -940,6 +942,42 @@ def bode(L, cor='#cfc6b2', chifre='#6b4d33', olho='#e0a92f', boca=.3, seed=2):
     L.risco(ab([(-.02, .07), (-.18, .05), (-.36, -.05)], 5), [.01, .035, .01], .0012, .6)
 
 
+def bode_frente(L, cor='#cfc6b2', chifre='#6b4d33', olho='#e0a92f', seed=2):
+    """The head of a he-goat from the front: its chin at the origin, its brow at (0, 1); the ridged horns sweep out in a lyre."""
+    r = np.random.default_rng(seed); esc, cl = mix(cor, TREVA, .38), mix(cor, '#ffffff', .28)
+    for i in range(14):
+        x = (i / 13 - .5) * 1.15
+        L.mecha([(x * .5, .62), (x * .85, .30), (x * 1.0, -.02), (x * .9, -.34 - .1 * (i % 2))], [.12, .17, .13, .02], mix(cor, TREVA, r.uniform(.15, .45)), 2, alto=.045)
+    for x in (-1, 1):
+        S = ab([(x * .09, .90), (x * .17, 1.17), (x * .33, 1.40), (x * .54, 1.44), (x * .66, 1.26), (x * .60, 1.08)], 8)
+        p = L.fio(S, [.20, .195, .165, .125, .075, .012], chifre, alto=.09, sobre=.02, pontas=(0, 1), cai=.35)
+        T = np.gradient(S, axis=0); T /= np.hypot(*T.T)[:, None]; N = np.stack([-T[:, 1], T[:, 0]], 1)
+        with L.dentro(p): L.risco([ab([S[i] + N[i] * .11, S[i] + T[i] * .03, S[i] - N[i] * .11], 4) for i in range(3, len(S) - 5, 3)], [.012, .028, .012], .0022, .75)
+        L.peca(cv([(x * .17, .84), (x * .32, .88), (x * .50, .80), (x * .60, .66), (x * .44, .66), (x * .24, .70)], 6), esc, alto=.07, cai=.3)
+        L.tinta(cv([(x * .26, .79), (x * .40, .79), (x * .52, .70), (x * .40, .70)], 5), '#b98a78', .7, .015)
+    for x, c in ((-.05, .40), (.05, .42), (0, .54)): L.mecha([(x, .10), (x * 1.6, -.08), (x * .8, -.22), (x * 1.2, -c)], [.12, .15, .10, .02], cl, 3, alto=.06)
+    f = L.peca(cv(esp([(0, 1.02), (.15, .99), (.235, .84), (.225, .66), (.165, .44), (.135, .26), (.125, .13), (.075, .025), (0, .0)]), 6), cor, alto=.19, larg=.09,
+            luz=.30)
+    with L.dentro(f):
+        L.tinta(cv(esp([(0, .80), (.055, .74), (.06, .40), (.115, .24), (.13, .05), (0, -.05)]), 5), cl, .75, .025)
+        L.tinta(bola(0, .155, .10, .075), '#8a5f55', .6, .03)
+        L.barro(fitap([(0, .82), (0, .55), (0, .28)], .10), .05, .03)
+        [L.barro(bola(x * .165, .665, .085, .07), -.045, .025, .2) for x in (-1, 1)]
+        L.risco([ab([(x * .028, .150), (x * .062, .188), (x * .092, .178)], 5) for x in (-1, 1)], [.012, .030, .010], .0020, .9)
+        L.risco([ab([(0, .150), (0, .098), (x * .055, .072), (x * .10, .098)], 5) for x in (-1, 1)], [.008, .018, .006], .0015, .85)
+        L.risco([ab([(x * .19, .54), (x * .155, .42), (x * .13, .32)], 4) for x in (-1, 1)], [.006, .022, .006], .0011, .4)
+    for x in (-1, 1):
+        O = cv([(x * .095, .640), (x * .135, .705), (x * .200, .715), (x * .235, .670), (x * .195, .628), (x * .140, .618)], 6)
+        L.risco(np.vstack([O, O[:1]]), .036, .0014, .9)
+        o = L.peca(O, olho, alto=.045, asp=.22, sobre=.004, luz=.3)
+        with L.dentro(o):
+            L.tinta(cv([(x * .125, .682), (x * .205, .690), (x * .205, .660), (x * .125, .652)], 4), '#0f0c0b', 1)
+            L.tinta(bola(x * .150, .692, .011, n=8), '#ffffff', 1)
+        L.fio(ab([(x * .080, .650), (x * .130, .728), (x * .200, .738), (x * .250, .680)], 6), [.012, .040, .040, .012], esc, alto=.03, sobre=.006)
+    [L.mecha([(x * .5, 1.08), (x * .8, .95), (x, .78 - .05 * (i % 2))], [.07, .10, .012], cl if i % 2 else cor, 2, alto=.05, sobre=.02) for i,
+            x in enumerate((-.12, .12, -.05, .06, 0))]
+
+
 def trancado(E, fios, alto=.008, sobe=.008, z=.004, secao=.6, contorno=.62, roda=.6, primeiro=1, asp=.52):
     """Ribbons woven over and under by themselves (entrelaco.Trama), laid on the board. fios: [(points, width, colour)] in the board's metres; a point list marked
     cru=True keeps its corners."""
@@ -1277,16 +1315,15 @@ def thor():
         [E.fio(np.stack([.24 + .28 * t, .055 + .030 * np.sin(t * 4 * pi + k)], 1), .013, c, metal=m_, asp=.34, alto=.005, sobre=.002) for k, c,
                 m_ in ((0, '#d9a23c', 0), (pi, OURO_, 1))]
     E.fio(ab([(.215, .168), (.38, .126), (.545, .168)], 10), .030, OURO_, metal=1, asp=.3, alto=.008, sobre=.004, cai=.3)
-    for x, s in ((.30, -1), (.46, 1)): E.fio(ab([(x, .135), (x + s * .05, .19), (x + s * .13, .155)], 7), .011, '#3a2418', alto=.004, sobre=.004)
-    # the goats, before the car
-    bode(E.em(.325, .098, .262, .12, True), '#e4dcc6', chifre='#6b4a36', boca=.8, seed=3)
-    bode(E.em(.480, .092, .262, .16), '#5a5560', chifre='#e0c08a', boca=.0, seed=6)
-    for x, v in ((.262, 1), (.545, -1)):
-        faixa_(E, ab([(x + v * .035, .185), (x - v * .004, .10), (x + v * .012, .0)], 6), .034, OURO_, 'losango', VE, metal=1, asp=.33, sobre=.008)
+    for P in ([(.325, .195), (.260, .160), (.200, .150)], [(.330, .185), (.430, .170), (.545, .150)]): E.fio(ab(P, 7), .013, '#3a2418', alto=.004, sobre=.004)
+    # the two goats, their heads down to the pull
+    bode_frente(E.em(.135, .050, .235, .10), '#e4dcc6', '#6b4a36', olho='#e8a52c', seed=3)
+    bode_frente(E.em(.610, .045, .235, -.10), '#57515c', '#dcbc84', olho='#f0b43a', seed=6)
+    
     # his left arm down to the reins, his right arm up with the hammer
-    braco(E, (.235, .400), (.115, .275), (.250, .195), (.125, .105, .072), VE, z=.020, alto=.026, barra=OCRE, manga=.62)
-    anel(E, (.200, .222), -.5, .075, .030)
-    punho(E.em(.268, .185, .080, -1.1), PELE['corada'], braco=pi * .82)
+    braco(E, (.235, .400), (.125, .290), (.290, .215), (.125, .105, .072), VE, z=.020, alto=.026, barra=OCRE, manga=.62)
+    anel(E, (.232, .238), -.42, .075, .030)
+    punho(E.em(.312, .203, .080, -1.1), PELE['corada'], braco=pi * .84 + 1.1 - .55)
     martelo(E.em(.640, .560, .215, .10), z=.022)
     braco(E, (.530, .395), (.725, .375), (.655, .520), (.135, .122, .080), VE, z=.024, alto=.028, barra=OCRE, manga=.60)
     anel(E, (.676, .478), 2.02, .080, .034); punho(E.em(.640, .560, .092, .10), PELE['corada'], braco=-pi * .5 + .32)
@@ -1747,6 +1784,10 @@ def berserker():
     punho(E.em(.640, .400, .078, -.16), PELE['corada'], braco=-pi / 2 + .45)
     machado(E.em(.150, .375, .215, .30, True), z=.022); braco(E, (.265, .360), (.105, .262), (.140, .335), (.110, .098, .070), VM, z=.026, alto=.024, barra=OCRE)
     punho(E.em(.150, .380, .078, .30, True), PELE['corada'], braco=-pi / 2 + .45)
+    for (ex, ey), (px, py) in (((.685, .275), (.655, .355)), ((.105, .262), (.140, .335))):
+        a, b = np.array([ex, ey]), np.array([px, py]); u = (b - a) / np.hypot(*(b - a)); v_ = np.array([-u[1], u[0]]) * .043; m_ = b - u * .022
+        E.fio([a * .75 + b * .25, m_], [.104, .098, .084], VM, alto=.024, larg=.04, pontas=(0, 0), roda=.1, escuro=.1)
+        faixa_(E, [m_ - v_ * 1.06, m_ + v_ * 1.06], .030, OCRE, 'zigue', '#2b4f86', sobre=.008)
     # the snow he throws up
     for x, y, r_, v in ((.05, .02, .055, 0), (.16, -.015, .050, 1), (.42, -.02, .045, 0), (.53, -.012, .045, 1), (.76, .03, .060, 1)):
         nuvem(E, x, y, r_, '#f1ece0', bool(v), z=.026, cor2='#a9bcc6')
