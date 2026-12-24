@@ -5,7 +5,7 @@
 //   node qa/padrao.js cadeia            um tipo (ou vários: palacio,paco); sai com 1 se algum critério não passa
 //   node qa/padrao.js todos             todos os tipos com planta, e escreve o qa/padrao-marcas.md (uns 20 min de CPU com o olho e a gente)
 //   MARCAS=a.json … e depois JUNTA=a.json,b.json MEDE=nada node qa/padrao.js todos     em pedaços, numa máquina ocupada
-//   MEDE=planta | mundo | corpo         só essa parte (vírgulas); N=6 os prédios de amostra por povo e degrau (os mesmos num tipo e no «todos»); MUNDOS=metropole,mega,vitrine
+//   MEDE=planta | mundo | corpo         só essa parte (vírgulas; olho ou gente, só metade da do corpo); N=6 os prédios de amostra por povo e degrau (os mesmos num tipo e no «todos»); MUNDOS=metropole,mega,vitrine
 // Da PLANTA (amostras de cada povo × degrau, sem mundo):
 //   valida     toda planta se arma
 //   corredor   da porta do cômodo principal, um caminho de 1 m inteiro (um quadriculado de 10 cm) até toda peça que se usa ali e ao pé da
@@ -171,11 +171,14 @@ function mundo(tipos) {
 }
 
 // ---------------------------------------------------------------- the body: the proofs there were, their lists opened (one after the other)
-function corpo(tipos) {
-  const tmp = path.join(require('os').tmpdir(), `padrao-${process.pid}.json`); const roda = (args, env) => { try { fs.unlinkSync(tmp); } catch (e) { void e; } cp.spawnSync(process.execPath, args, { cwd: path.join(__dirname, '..'), env: Object.assign({}, process.env, env, { SAIDA: tmp }), stdio: 'ignore' }); try { return JSON.parse(fs.readFileSync(tmp, 'utf8')); } catch (e) { return null; } };
-  const sem = {}; let falta = tipos.slice(); for (const W of MUNDOS) { if (!falta.length) break; const R = roda(['qa/olho-dentro.js', W], { ONLY: 'o3', TIPOS: falta.join(','), POR: TODOS ? '1' : '2', VOLTAS: TODOS ? '4' : '8' }) || {}; for (const t of falta.slice()) { const q = R[t]; if (!q) continue; if (q.ok === null) { sem[t] = q.t; continue; } falta = falta.filter(x => x !== t); diz(t, 'olho', q.ok, q.t + ` [${W}]`); } guardaM(); } for (const t of falta) diz(t, 'olho', null, sem[t] || `nenhum em ${MUNDOS.join(', ')}`);
+function corpo(tipos, qual) {
+  // (a child that died, or was stopped, before writing its marks: what it was asked is not measured — never «nothing to measure»)
+  const caiu = new Set();
+  const tmp = path.join(require('os').tmpdir(), `padrao-${process.pid}.json`); const roda = (args, env) => { try { fs.unlinkSync(tmp); } catch (e) { void e; } cp.spawnSync(process.execPath, args, { cwd: path.join(__dirname, '..'), env: Object.assign({}, process.env, env, { SAIDA: tmp }), stdio: 'ignore' }); try { return JSON.parse(fs.readFileSync(tmp, 'utf8')); } catch (e) { caiu.add(args[1]); return null; } };
+  const nada = () => (caiu.size ? [-1, `a prova não acabou em ${[...caiu].join(', ')}`] : [null, `nenhum em ${MUNDOS.join(', ')}`]);
+  const sem = {}; let falta = qual.includes('olho') ? tipos.slice() : []; for (const W of MUNDOS) { if (!falta.length) break; const R = roda(['qa/olho-dentro.js', W], { ONLY: 'o3', TIPOS: falta.join(','), POR: TODOS ? '1' : '2', VOLTAS: TODOS ? '4' : '8' }) || {}; for (const t of falta.slice()) { const q = R[t]; if (!q) continue; if (q.ok === null) { sem[t] = q.t; continue; } falta = falta.filter(x => x !== t); diz(t, 'olho', q.ok, q.t + ` [${W}]`); } guardaM(); } for (const t of falta) diz(t, 'olho', ...(sem[t] ? [null, sem[t]] : nada()));
   // (a day of each world for the types still wanting an answer: a world where they went and the drawing caught none, or where nobody went at all, asks the next)
-  falta = tipos.slice(); const fica = {}; for (const W of MUNDOS) { if (!falta.length) break; const R = roda(['qa/dentro-gente.js', W], { ONLY: 'd1', TIPO: falta.join(',') }) || {}; for (const t of falta.slice()) { const q = R[t]; if (!q) continue; if (q.v < 0 || !q.n) { if (!fica[t] || q.n > fica[t].n) fica[t] = { v: q.n ? -1 : 0, n: q.n, t: (q.n ? '' : 'ninguém — ') + q.t + ` [${W}]` }; continue; } falta = falta.filter(x => x !== t); diz(t, 'gente', q.v, q.t + ` [${W}]`); } guardaM(); } for (const t of falta) diz(t, 'gente', fica[t] ? fica[t].v : null, fica[t] ? fica[t].t : `nenhum em ${MUNDOS.join(', ')}`);
+  caiu.clear(); falta = qual.includes('gente') ? tipos.slice() : []; const fica = {}; for (const W of MUNDOS) { if (!falta.length) break; const R = roda(['qa/dentro-gente.js', W], { ONLY: 'd1', TIPO: falta.join(',') }) || {}; for (const t of falta.slice()) { const q = R[t]; if (!q) continue; if (q.v < 0 || !q.n) { if (!fica[t] || q.n > fica[t].n) fica[t] = { v: q.n ? -1 : 0, n: q.n, t: (q.n ? '' : 'ninguém — ') + q.t + ` [${W}]` }; continue; } falta = falta.filter(x => x !== t); diz(t, 'gente', q.v, q.t + ` [${W}]`); } guardaM(); } for (const t of falta) diz(t, 'gente', ...(fica[t] ? [fica[t].v, fica[t].t] : nada()));
 }
 
 // (JUNTA=a.json,b.json: the marks other runs saved with MARCAS=file — a part or some types each, a busy machine's pieces —, taken as measured
@@ -183,8 +186,8 @@ function corpo(tipos) {
 const JUNTA = (process.env.JUNTA || '').split(',').filter(Boolean); for (const f of JUNTA) { const q = JSON.parse(fs.readFileSync(f, 'utf8')); for (const t in q) MARCA[t] = Object.assign(MARCA[t] || {}, q[t]); }
 const guardaM = () => { if (process.env.MARCAS) fs.writeFileSync(process.env.MARCAS, JSON.stringify(MARCA)); };
 const t0 = Date.now(); if (mede('planta')) for (const t of TIPOS) { planta(t); guardaM(); if (TODOS || TIPOS.length > 5) console.error(`(${t}: ${Math.round((Date.now() - t0) / 1000)} s)`); }
-if (mede('mundo')) { mundo(TIPOS); guardaM(); } if (mede('corpo')) { corpo(TIPOS); guardaM(); }
-const ks = Object.keys(CRIT).filter(m => JUNTA.length || mede(m)).flatMap(m => CRIT[m]); let caem = 0;
+if (mede('mundo')) { mundo(TIPOS); guardaM(); } { const qual = CRIT.corpo.filter(k => mede('corpo') || mede(k)); if (qual.length) { corpo(TIPOS, qual); guardaM(); } }
+const ks = Object.keys(CRIT).filter(m => JUNTA.length || mede(m)).flatMap(m => CRIT[m]).concat(JUNTA.length || mede('corpo') ? [] : CRIT.corpo.filter(mede)); let caem = 0;
 for (const t of TIPOS) { const R = MARCA[t] || {}; const ok = ks.filter(k => R[k] && R[k].v === 1).length, no = ks.filter(k => !R[k] || R[k].v === 0 || R[k].v === -1).length; caem += no; console.log(`\n${t}: passa em ${ok}, não passa em ${no}${ks.length - ok - no ? `, ${ks.length - ok - no} sem nada a medir` : ''}`); for (const k of ks) { const q = R[k] || { v: 0, t: 'não foi medido' }; console.log(`  ${q.v === null ? '  —   ' : q.v === 1 ? 'PASSA ' : q.v === -1 ? '  ?   ' : 'NÃO   '} ${NOME[k].padEnd(24)} ${q.t}`); } }
 const er = M.erros(); if (Object.keys(er.mod).length) { console.log(`ERRO DE MÓDULO: ${JSON.stringify(er.mod).slice(0, 300)}`); caem++; }
 if (TODOS && TIPOS.every(t => Object.values(CRIT).flat().every(k => MARCA[t] && MARCA[t][k]))) {

@@ -91,15 +91,18 @@ if (TIPO) {
   // world again — the same save lives the same future — and goes to a moment before an entry, before an exit, of each type: that
   // building is watched frame by frame until it is seen. The people are the world's, no hand of the proof's)
   const FIM = +(process.env.SEG || G.DAY_LEN), ANTES = 0.8, TENTA = +(process.env.TENTA || 3); M.pronto(WORLD); let S = G.S;
-  const TP = new Map(TIPO.filter(t => [...S.buildings.values()].some(b => b.type === t && b.built && b.ip && In.plan(b) && In.plan(b).ok)).map(t => [t, { ent: new Map(), ex: new Map(), qE: [], qX: [], dEnt: 0, dEx: 0, salto: 0, casas: new Set(), said: new Set() }])); for (const t of TIPO) if (!TP.has(t)) console.log(`(nenhum prédio «${t}» com planta no ${WORLD})`);
+  const TP = new Map(TIPO.filter(t => [...S.buildings.values()].some(b => b.type === t && b.built && b.ip && In.plan(b) && In.plan(b).ok)).map(t => [t, { ent: new Map(), ex: new Map(), qE: [], qX: [], cham: new Map(), dEnt: 0, dEx: 0, salto: 0, casas: new Set(), said: new Set() }])); for (const t of TIPO) if (!TP.has(t)) console.log(`(nenhum prédio «${t}» com planta no ${WORLD})`);
   const era = new Map(); const afazer = q => (q ? q.type : 'sem afazer'); const conta = (mp, k, bem) => { const e = mp.get(k) || [0, 0]; e[0]++; if (bem) e[1]++; mp.set(k, e); };
   const olha = n => { for (const v of S.villagers.values()) { const i = v.inside > 0 ? v.inside : 0, w = era.get(v.id);
     if (w && w[0] !== i && n > 2 && v.age >= 2) {
       const b0 = w[0] && S.buildings.get(w[0]), b1 = i && S.buildings.get(i), T0 = b0 && TP.get(b0.type), T1 = b1 && TP.get(b1.type);
-      // (out: by the walk to the door, or called away by what does not wait — priority 3 or more —, or from the way in itself)
-      if (T0 && !(v.task && v.task.pri >= 3) && v.hp > 0) { T0.casas.add(b0.id); conta(T0.ex, w[2], w[1] || w[3] < 0.5); const n0 = w[6] || n; if (n0 - w[5] > 12) T0.qX.push([n0, b0.id, n]); }
+      // (called — a festival, a ship, the secret meeting: priority 2 or more —, they go in and out as the one that calls has it, in any
+      // building: told apart, never the type's fault; L-2242)
+      const chamado = !!(v.task && v.task.pri >= 2); if (chamado && (T0 || T1)) { const T = T0 || T1, k = v.task.type; T.cham.set(k, (T.cham.get(k) || 0) + 1); }
+      // (out: by the walk to the door, or from the way in itself)
+      if (T0 && !chamado && v.hp > 0) { T0.casas.add(b0.id); conta(T0.ex, w[2], w[1] || w[3] < 0.5); const n0 = w[6] || n; if (n0 - w[5] > 12) T0.qX.push([n0, b0.id, n]); }
       // (in: by the walk from the door, or to a place that is at it)
-      if (T1 && v.task) { T1.casas.add(b1.id); const pl = In.placeOf(v), m = pl ? In.walkIn(b1, pl) : 0; conta(T1.ent, afazer(v.task), v.task.inW > 0 || !(m > 0.5 && m < Infinity)); T1.qE.push([n, b1.id, n]); } }
+      if (T1 && v.task && !chamado) { T1.casas.add(b1.id); const pl = In.placeOf(v), m = pl ? In.walkIn(b1, pl) : 0; conta(T1.ent, afazer(v.task), v.task.inW > 0 || !(m > 0.5 && m < Infinity)); T1.qE.push([n, b1.id, n]); } }
     let m = w && w[0] === i ? w[3] : 9; if (i && (!w || w[0] !== i || w[4] !== v.task)) { const b = S.buildings.get(i); if (b && TP.has(b.type)) { const pl = In.placeOf(v), q = pl ? In.walkIn(b, pl) : 0; m = Number.isFinite(q) ? q : 0; } }
     era.set(v.id, [i, v.saiT > 0, afazer(v.task), m, v.task, w && w[0] === i ? w[5] : n, v.saiT > 0 && w && w[0] === i ? w[6] || n : 0]); } };
   for (let n = 0; n < FIM * 10; n++) { olha(n); G.debug.step(0.1); } olha(FIM * 10);
@@ -117,7 +120,7 @@ if (TIPO) {
   const marca = {}; const soma = mp => [...mp.values()].reduce((s, e) => s + e[0], 0);
   for (const [t, T] of TP) {
     const nE = soma(T.ent), nX = soma(T.ex), ruim = T.fora.slice(); if (T.salto) ruim.push(`${T.salto} salto(s) no desenho`); ruim.push(...[...T.said].slice(0, 3)); const visto = T.dEnt > 0 && T.dEx > 0;
-    const info = `num dia: ${nE} entradas e ${nX} saídas em ${T.casas.size} prédio(s); ${T.fora.length ? 'no desenho não se olhou (já não passa)' : `no desenho ${T.dEnt} entradas e ${T.dEx} saídas, ${T.salto} aos saltos`}${ruim.length ? '; ' + ruim.join(' · ') : ''}`;
+    const info = `num dia: ${nE} entradas e ${nX} saídas em ${T.casas.size} prédio(s); ${T.cham.size ? `chamados por outro sistema, à parte: ${[...T.cham].sort((a, z) => z[1] - a[1]).slice(0, 3).map(([k, n]) => `«${k}» ${n}×`).join(', ')}; ` : ''}${T.fora.length ? 'no desenho não se olhou (já não passa)' : `no desenho ${T.dEnt} entradas e ${T.dEx} saídas, ${T.salto} aos saltos`}${ruim.length ? '; ' + ruim.join(' · ') : ''}`;
     // (v: 1 passes; 0 does not — a fault seen, or a whole day with nobody in or out —; -1 not measured: they went, and the drawing did not catch one)
     const v = ruim.length || !nE || !nX ? 0 : visto ? 1 : -1; marca[t] = { v, n: nE + nX, t: info + (v < 0 ? ' — não medido no desenho' : '') };
     console.log(`${v > 0 ? 'PASSOU' : v < 0 ? 'NÃO MEDIDO' : 'FALHOU'} | dentro-gente d1 (${t}) quem entra e sai anda pela porta, ninguém dentro de um móvel nem de uma parede | ${marca[t].t}`); if (v <= 0) fails.push(`d1(${t})`);
