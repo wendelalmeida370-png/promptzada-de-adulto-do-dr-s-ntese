@@ -21,8 +21,11 @@ const ROOT = path.join(__dirname, '..', '..');
   const cases = await page.evaluate(env => {
     G.Realm.setQuality(env.Q); G.Save.apply(JSON.parse(G.Ready.data[env.W])); G.Main.mode = 'game'; document.querySelector('#menu').classList.add('hidden'); G.UI.showHUD(true); G.UI.setSpeed(1); if (G.Audio) G.Audio.mute = true;
     const S = G.S, In = G.Interiors, P = G.Portas, C = In.CELL; const out = [];
+    // (the body first: the leaves are asked of the 3D once it is on)
+    const livres = [...S.villagers.values()].filter(o => o.age >= 18 && o.age < 55 && !o.aboard && !o.jail && !o.captive && !o.inside && G.Possess.can(o).ok).sort((a, c) => a.id - c.id); window.__v = [livres[0].id, livres[1].id];
+    G.Modes.enter(livres[0]); for (let k = 0; k < 300 && G.Modes.state !== 'INC'; k++) G.Main.frameFor(33); G.Cam3D.OPT.follow = false;
     // (a building with a leaf inside on the way to a place, and a spot of the floor with the door before it, two metres and more off, clear of the way)
-    for (const tipo of env.TIPO) for (const b of [...S.buildings.values()].filter(q => q.type === tipo && q.built && q.ip && In.has(q)).sort((a, c) => a.id - c.id)) {
+    for (const tipo of env.TIPO) for (const b of [...S.buildings.values()].filter(q => q.type === tipo && q.built && q.ip && In.has(q) && G.Village.livable(q) /* (the scene sends someone home from the storm) */).sort((a, c) => a.id - c.id)) {
       const p = G.Space.planNow(b); if (!p || !p.ok || In.insideOf(b.id).length) continue; let bom = null, folhas = null;
       for (const [use, L] of In.table(b).byUse) { for (const pl of L) { const w = In.pathIn(b, pl); if (!w) continue; const z = P.cruza(p, w.pts).filter(q => !p.doors[q.id].outer); if (z.length !== 1 || w.len - z[0].d < 1.2) continue;
         const d = p.doors[z[0].id], q = P.ponto(p, d); const r = p.rooms.filter(m => d.rooms.includes(m.id)); const chega = r.find(m => pl.x >= m.r[0] - 0.1 && pl.x <= m.r[2] + 0.1 && pl.z >= m.r[1] - 0.1 && pl.z <= m.r[3] + 0.1); if (!chega) continue;
@@ -36,8 +39,6 @@ const ROOT = path.join(__dirname, '..', '..');
         if (best && (!bom || best.n > bom.n)) { bom = { n: best.n, id: b.id, tipo, use, item: pl.item, q: pl.q, porta: z[0].id, px: q.x, pz: q.z, lv: q.lv || 0, eye: [best.x, best.z] }; } } } }
       if (bom) out.push(bom); }
     out.sort((a, c) => c.n - a.n || a.id - c.id); out.length = Math.min(out.length, env.CASOS); // (the best seen first)
-    const livres = [...S.villagers.values()].filter(o => o.age >= 18 && o.age < 55 && !o.aboard && !o.jail && !o.captive && !o.inside && G.Possess.can(o).ok).sort((a, c) => a.id - c.id); window.__v = [livres[0].id, livres[1].id];
-    G.Modes.enter(livres[0]); for (let k = 0; k < 300 && G.Modes.state !== 'INC'; k++) G.Main.frameFor(33); G.Cam3D.OPT.follow = false;
     document.querySelectorAll('#inc-hud, #hud, #inc-root, #inc-label, #inc-compass, #inc-news, .toast').forEach(e => e.style.visibility = 'hidden');
     return out;
   }, { Q: process.env.Q || 'media', W, TIPO: (process.env.TIPO || 'sobrado,house').split(','), CASOS: +(process.env.CASOS || 1) });
