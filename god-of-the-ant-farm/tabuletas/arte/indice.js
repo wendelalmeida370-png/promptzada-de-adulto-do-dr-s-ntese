@@ -4,4 +4,5 @@
   "gente":{"asteca.citlali":2,"asteca.itzli":2,"asteca.tochtli":2,"asteca.xoco":2,"classico.adad":2,"classico.kubau":2,"classico.puzur":2,"classico.zizi":2,"egipcio.hori":2,"egipcio.ipi":2,"egipcio.merit":2,"egipcio.nefret":2,"formigas.deus":2,"grego.licas":2,"grego.melita":2,"grego.nicon":2,"grego.timandra":2,"nordico.gudrun":2,"nordico.orm":2,"nordico.ragna":2,"nordico.ulf":2,"romano.domicia":2,"romano.gaio":2,"romano.severo":2,"romano.tita":2,"romano.velho":2},
   "molduras":{"asteca":1,"classico":1,"egipcio":1,"formigas":1,"grego":1,"nordico":1,"romano":1},
   "versos":{"asteca":1,"classico":1,"egipcio":1,"formigas":1,"grego":1,"nordico":1,"romano":1},
-  "medalhas":{"asteca":1,"classico":1,"egipcio":1,"formigas":1,"grego":1,"nordico":1,"romano":1}};
+  "medalhas":{"asteca":1,"classico":1,"egipcio":1,"formigas":1,"grego":1,"nordico":1,"romano":1},
+  "mini":1};
