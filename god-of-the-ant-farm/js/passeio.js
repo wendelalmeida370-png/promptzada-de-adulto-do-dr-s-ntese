@@ -74,9 +74,10 @@
   };
   // what a room is looked at for: its throne, its table, its bed — else its middle
   const FOCO = { trono: /^trono/, conselho: /^mesa/, audiencia: /^(trono|cadeira|mesa)/, banquete: /^(leito|mesa|triclinio)/, aposento: /^(cama|leito)/ };
+  // (the place of honour first: a feast is looked at for who gives it, not for the couch at its side — L-2329d)
   function foco(p, m) {
     const re = FOCO[m.fn]; let best = null, ba = 0;
-    if (re) for (const it of p.items) if (it.room === m.id && it.r && re.test(it.kind)) { const a = (it.r[2] - it.r[0]) * (it.r[3] - it.r[1]); if (a > ba) { ba = a; best = it; } }
+    if (re) for (const it of p.items) if (it.room === m.id && it.r && re.test(it.kind)) { const a = (it.r[2] - it.r[0]) * (it.r[3] - it.r[1]) * (it.papel === 'honra' ? 9 : 1); if (a > ba) { ba = a; best = it; } }
     return best ? { x: (best.r[0] + best.r[2]) / 2, z: (best.r[1] + best.r[3]) / 2, it: best } : { x: (m.r[0] + m.r[2]) / 2, z: (m.r[1] + m.r[3]) / 2, it: null };
   }
   // where one stands to see a place, and the way one looks (yaw: the body's, the world's plane). The façade: out before the entrance, as
