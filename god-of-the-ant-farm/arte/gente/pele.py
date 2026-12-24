@@ -18,7 +18,7 @@ sst = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a),
 # idade: the unevenness, the vessels, the dryness; barba: days of beard under the skin (0 none, 1 dark and close); sarda: freckles; lado: which side is redder
 GENTE = dict(
     pai=dict(melanina=.66, sangue=.38, oleo=.7, sol=.85, idade=62, barba=.62, sarda=0., pelo=(.55, .5, .42), ralo=.55, labio=.2, rubor=.48, lado=1, semente=62),
-    filha=dict(melanina=.38, sangue=.34, oleo=.7, sol=.22, idade=30, barba=0., sarda=.35, pelo=(1.5, 1.7, 1.9), ralo=0., labio=.72, rubor=1., lado=-1, semente=30))
+    filha=dict(melanina=.38, sangue=.34, oleo=.7, sol=.22, idade=30, barba=0., sarda=.35, pelo=(1.5, 1.7, 1.9), ralo=0., labio=.52, rubor=.78, lado=-1, semente=30))
 
 # ------------------------------------------------------------------ the light the pigments take ------------------------------------------------------------------
 DERME = np.array([.85, .750, .655], F)          # (collagen, bloodless and pale: a warm white)
@@ -170,7 +170,7 @@ def pinta(R, H):
     oleo += lab * (.30 * (R.y < R.boca[1]) + .06 - .22 * velho) + .5 * nd.gaussian_filter((q3 := (zona == 3)).astype(F), 1.5) + .3 * nd.gaussian_filter((zona == 2).astype(F), 1.2); oleo = np.clip(oleo * (.55 + .45 * H['oleo']), 0, 1)
     poro = np.clip(.42 + .55 * R.perto(R.nariz, (13, 15, 16)) + .32 * sum(R.perto(q + np.array([-q[0] * .35, 0, 6]), (12, 12, 14)) for q in ma) + .12 * testa + .22 * velho + .10 * R.perto(R.queixo, 13) - .30 * pescoco - .15 * orelha, 0, 1) * (1 - lab) * (1 - nd.gaussian_filter(((zona == 2) | q3).astype(F), 2)) * (1 - .5 * sum(R.perto(a + np.array([0, 0, 2]), (15, 11, 12)) for a in meio).clip(0, 1))
     velo = np.clip(.45 + .55 * sum(R.perto(q + np.array([(14, -14)[i], -14, -14]), (22, 24, 26)) for i, q in enumerate(ma)), 0, 1) * (1 - lab) * (1 - .75 * barba) * (1 - couro) * (1 - .5 * velho) * (1 - .6 * orelha)
-    chao = np.maximum(nd.gaussian_filter(R.ceu, 4) * .8, .3) * (zona == 0); ceu = np.clip(np.maximum(R.ceu * (1 - .45 * R.cavo), chao) * (1 - .7 * dentro_nariz) * (1 - .8 * fenda), 0, 1); esp = np.clip(R.esp + 9 * lab + 9 * R.ate(zona == 4, 6.) + 9 * nd.gaussian_filter(((zona == 2) | (zona == 3)).astype(F), 2), 0, 20) / 20; K = np.sqrt(np.clip(curvatura(R, 4.5), 0, .5) / .5); rub = np.clip((b / H['sangue'] - .8) * .7, 0, 1)
+    chao = np.maximum(nd.gaussian_filter(R.ceu, 4) * .8, .3) * ((zona == 0) | (zona == 6)); ceu = np.clip(np.maximum(R.ceu * (1 - .45 * R.cavo), chao) * (1 - .7 * dentro_nariz) * (1 - .8 * fenda), 0, 1); e6 = np.where(zona == 6, np.minimum(R.esp, 5.5), R.esp); esp = np.clip(e6 + 9 * lab + 14 * R.ate(zona == 4, 20.) + 9 * nd.gaussian_filter(((zona == 2) | (zona == 3)).astype(F), 2), 0, 20) / 20; K = np.sqrt(np.clip(curvatura(R, 4.5), 0, .5) / .5); rub = np.clip((b / H['sangue'] - .8) * .7, 0, 1)
     u8 = lambda a: np.clip(np.round(a * 255), 0, 255).astype(np.uint8); T = [np.dstack([np.sqrt(np.clip(C, 0, 1)), rub]), np.dstack([rel[..., 0] * .5 + .5, rel[..., 1] * .5 + .5, K, ceu]), np.dstack([esp, oleo, poro, velo])]; return [u8(t) for t in T], C
 
 
