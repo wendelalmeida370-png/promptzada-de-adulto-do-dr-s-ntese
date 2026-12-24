@@ -362,3 +362,9 @@ def pata_cabra(L, P, w, cor, z, g):
     """A goat's leg by its three points, and its cloven hoof turned g."""
     q = ab(P, 10); f = mo.fita(q, [w[0] * 1.9, w[0] * 1.5, w[1] * 1.9, w[2] * 1.7, w[2] * 1.9]); L.peca(f, cor, z, 'pedra', .0034, tomba=0, red=.009, omb=.025); H = L.em(*P[-1], w[2] * 2.3, g)
     for v in (-1, 1): H.peca(cv([(-.05, .02 * v), (-.05, .46 * v), (.55, .50 * v), (1.0, .28 * v), (.95, .05 * v)], 5), '#3a2618', z + .002, 'pedra', .0026, tomba=0, red=.006, omb=.012)
+
+
+def braco_dobrado(L, S, E, W, w, pele, z, cor, escuro, barra_=None, lado=1, ate=.86, mat='pedra', boca=1.10):
+    """A sleeved arm bent across the body: the sleeve to near the elbow, the bare forearm over it to the wrist W."""
+    c, s, _ = PELE[pele]; S, E, W = (np.array(q, float) for q in (S, E, W)); L.peca(mo.fita([S * .3 + E * .7, E], [w[1] * 2.0, w[1] * 1.9], (0, 1)), c, z, 'concha', .0034, tomba=0, red=.0075, omb=float(w[1]) * .9)
+    manga(L, S, S + (E - S) * ate, w[0], cor, z + .002, 3, escuro, barra_, boca, mat); return segmento(L, E, W, w[1], w[2], c, z + .010, bojo=(.11, .03), sombra=s, lado=lado, ponta=(.9, .4), fio=.0034)

@@ -135,17 +135,26 @@ def _galho(T, x, y, L, g, z, vira=False, k=1.):
         T.peca(mo.fita(P, [.012 * k, .004 * k]), '#6a3d26', z + .010, .002, .004)
 
 
+def _passaro(T, x, y, k):
+    """A small bird on a bough, looking at him: it gives his size."""
+    with T.em(x, y, k, .1, True):
+        T.peca(cv([(-.20, .10), (-.85, -.12), (-.80, .06), (-.20, .32)], 4), 'lapis2', .012, .003, .01, .0009); T.peca(cv([(-.34, .05), (-.10, -.12), (.26, -.02), (.42, .26), (.44, .52), (.24, .60), (.06, .46), (-.24, .32)], 5), 'lapis4', .013, .005, .02, .0009)
+        T.peca(cv([(-.42, .16), (-.10, .02), (.14, .16), (.04, .32), (-.20, .32)], 4), 'lapis', .015, .004, .01, .0009); T.peca([(.42, .50), (.64, .40), (.40, .37)], 'ambar', .013, .002, .01, .0008); T.tinta(bola(.28, .47, .045), BETUME); T.risco([(.05, -.08), (.05, -.24)], .03, BETUME)
+
+
 def humbaba():
     T = Peca(23); cx, cy = .425, .50
-    veus = ['osso', 'ambar', 'ouro2', 'verde4', 'verde', 'verde2', 'verde3']                 # (seven veils of light, from the head outward)
+    veus = ['osso', 'ambar', 'cornalina', 'ouro2', 'turquesa', 'lapis4', 'ametista']                 # (seven veils of light, from the head outward)
     T.peca(TUDO, 'betume', 0, 0, .01, 0)
     for i, v in enumerate(veus):
         a = .236 + i * .050
         fiadas(T, lambda u, w: (cx + w * np.cos(u) * (1 + .035 * np.cos(9 * u)), cy + w * np.sin(u) * 1.06 * (1 + .035 * np.cos(9 * u))), (0, tau_), (a, a + .036), .034, .036, v, .0100 - i * .0012,
                raio=True, junta=.0010, solta=.03, red=.0018, omb=.010)
-        n = int(tau_ * a / .030)
-        [T.peca(bola(cx + (a + .043) * (1 + .035 * cos(9 * q)) * cos(q), cy + (a + .043) * 1.06 * (1 + .035 * cos(9 * q)) * sin(q), .0060), 'ouro'
-               if i % 2 == 0 else 'nacar', .010 - i * .0012, .002, .005, .0007) for q in np.arange(n) * tau_ / n]
+        n = int(tau_ * a / (.034 + .004 * (i % 3)))                                      # (each veil sewn with its own sign)
+        for q in np.arange(n) * tau_ / n:
+            R = (a + .018) * (1 + .035 * cos(9 * q)); S = (bola(0, 0, .0075), [(-.010, 0), (0, .010), (.010, 0), (0, -.010)], [(-.009, -.009), (.009, -.009), (0, .012)], [(-.012, -.0036), (.012, -.0036), (.012, .0036), (-.012, .0036)], cv(lingua(.020, .011, .6), 4),
+                bola(0, 0, .010, .005), [(-.008, -.008), (.008, -.008), (.008, .008), (-.008, .008)])[i]
+            T.peca(mo.poe(S, cx + R * cos(q), cy + R * 1.06 * sin(q), q - pi / 2), ('cornalina', 'osso', 'osso', 'cornalina3', 'osso', 'ouro', 'osso')[i], .0125 - i * .0012, .003, .006, .0009)
     # the mane and the great coat, tuft over tuft
     T.z0 = .010
     for R, n, L, c in ((.205, 30, .100, 'verde3'), (.185, 27, .088, 'ebano'), (.165, 24, .078, 'verde2')):
@@ -180,10 +189,10 @@ def humbaba():
             [T.risco(ab([(-.016, .17 - i * .034), (0, .163 - i * .034), (.016, .17 - i * .034)], 4), [.001, .003, .001], '#4a3a20', .7, .8) for i in range(5)]
     # the hands that part the cedars
     T.z0 = .016
-    for x, v, h in ((.040, False, .37), (.775, True, .45)):
+    for x, v, h in ((.045, False, .165), (.770, True, .205)):
         _cedro(T, x, -.02, .92, .105, .002, 5 + v)
         T.z0 = .032; s_ = -1 if v else 1
-        with T.em(x + s_ * .088, h, 1, 0, v):
+        with T.em(x + s_ * .090, h, 1.32, -.10, v):
             for i, L in enumerate((.92, 1.08, 1.02, .82)):              # (four fingers round the trunk, their claws)
                 y = .062 - i * .043; g_ = .10 - i * .07; P = [(.040, y - .006), (.0, y + .004), (-.052 * L, y + g_ * .05), (-.088 * L, y - .010 + g_ * .08)]
                 unha = fita([(-.070 * L, y - .004), (-.096 * L, y - .014), (-.108 * L, y - .042)], [.030, .023, .004])
@@ -197,7 +206,8 @@ def humbaba():
             tufos(T, None, linhas, .034, .060, lambda i, j, u: ('verde2', 'verde3', 'ebano', 'verde')[(i * 2 + j) % 4], .0045, -pi / 2 + .20)
         T.z0 = .016
     T.z0 = .034
-    for x, y, L, g, v in ((-.02, .115, .26, .10, False), (.82, .125, .27, -.08, True), (.10, .035, .24, .05, False), (.72, .030, .25, -.02, True), (.84, .80, .22, -.30, True), (.84, .885, .30, -.10, True)): _galho(T, x, y, L, g, 0, v)
+    for x, y, L, g, v in ((-.03, .055, .26, -.06, False), (.83, .070, .27, .04, True), (.84, .80, .22, -.30, True), (.84, .885, .30, -.10, True), (-.03, .745, .17, -.28, False)): _galho(T, x, y, L, g, 0, v)
+    _passaro(T, .690, .845, .060)
     return T.pronta()
 
 
@@ -549,61 +559,6 @@ def lamassu():
     return T.pronta()
 
 
-# ------------------------------ The Spearmen of Uruk ------------------------------
-def _lanceiro(T, x, z, pele, couro, barba, comp, idade, metal, y=0., k=1., feitio=0, giro=0., perfil=None):
-    """One of the file, marching to +x: the copper helmet, the studded cloak, the spear on his shoulder, the fringed kilt."""
-    with T.em(x, y, k), T.nivel(z):
-        def perna(P, c, zz):
-            q = fita(P, [.070, .056, .062, .036])
-            with T.corpo((q, .010, .028)): T.peca(q, c, zz, .003, .012)
-            a, b = P[-1]; T.peca(cv([(a - .026, b - .026), (a - .024, b + .008), (a + .006, b + .014), (a + .046, b - .006), (a + .058, b - .026)], 5), c, zz + .0008, .005, .012)
-            T.peca(mo.fita([(a - .026, b - .024), (a + .056, b - .024)], .010), '#5f3520', zz + .001, .002, .004)
-        perna([(-.010, .33), (-.050, .235), (-.078, .175), (-.112, .135)], pele, .0); perna([(.020, .33), (.060, .240), (.066, .180), (.070, .132)], pele, .003)
-        saia = cv([(-.085, .43), (-.105, .30), (-.100, .235), (.0, .228), (.100, .235), (.098, .32), (.078, .43)], 6)
-        with T.corpo((saia, .012, .05)): T.peca(saia, 'osso', .006, .002, .01); tufos(T, saia, [[(-.14, .43 - i * .044), (.14, .43 - i * .044)] for i in range(5)], .030, .062, lambda i, j, u: ('osso', 'concha')[(i + j) % 2], .0066, ponta=.75, treme=.04)
-        lanca = [(-.035, .10), (.128, .835)]; g = atan2(lanca[1][1] - lanca[0][1], lanca[1][0] - lanca[0][0])
-        manto = cv([(-.070, .575), (-.118, .50), (-.135, .36), (-.142, .225), (-.05, .205), (.045, .218), (.078, .34), (.090, .47), (.092, .555), (.03, .588)], 8)
-        dobras = [([(-.030, .57), (-.050, .42), (-.070, .20)], .034), ([(-.085, .53), (-.108, .38), (-.120, .21)], .030), ([(.030, .57), (.030, .42), (-.010, .20)], .036)]
-        with T.corpo((manto, .018, .07), *[(fita(p_, [w_ * .4, w_, w_ * 1.3]), .006, w_ * .5) for p_, w_ in dobras]):
-            T.peca(manto, couro, .012, .003, .02)
-            with T.dentro(manto):
-                if feitio == 1:                                         # (an ox hide, its own patches on it)
-                    for a, b, u, v, h in ((-.09, .49, .045, .030, .5), (-.02, .33, .040, .028, -.4), (-.115, .30, .030, .045, .1), (.055, .46, .028, .040, .2), (-.045, .235, .040, .022, .2), (.02, .55, .035, .020, 0)):
-                        T.peca(mo.poe(cv([(-u, 0), (-u * .4, v), (u * .5, v * .7), (u, v * .1), (u * .3, -v), (-u * .6, -v * .7)], 6), a, b, h), 'concha', .0125, .0016, .008)
-                if feitio == 2: tufos(T, None, [ab([(-.17, .30 - i * .030), (-.05, .275 - i * .030), (.10, .29 - i * .03)], 6) for i in range(3)], .026, .040, lambda i, j, u: ('ambar', 'cornalina3')[(i + j) % 2], .0125, ponta=.7, treme=.04)
-            T.peca(fita([(-.138, .245), (-.05, .222), (.044, .234)], .012), 'cobre', .0135, .003, .006); T.peca(fita([(.082, .575), (.086, .45), (.074, .32), (.043, .222)], .015), 'cobre', .0135, .003, .008)
-            T.peca(cv([(-.055, .600), (.030, .602), (.060, .560), (.0, .545), (-.070, .560)], 6), pele, .0128, .004, .02)
-            for q in ([(-.052, .56), (-.075, .42), (-.094, .24)], [(.002, .57), (-.008, .42), (-.040, .24)]): T.risco(ab(q, 6), [.002, .005, .003], RISCO, .7, .7)
-            for a, b in ((.030, .50), (.026, .405), (.014, .310), (-.055, .475), (-.066, .375), (-.080, .280)) if feitio == 0 else (): T.peca(bola(a, b, .021), 'cobre', .0140, .006, .016); T.peca(bola(a, b, .0075), 'ouro', .018, .003, .006, .0007)
-        T.peca(mo.fita(lanca, .0135), '#a5713f', .017, .004, .006)
-        with T.em(lanca[1][0], lanca[1][1], 1, g):
-            T.peca([(-.012, -.010), (.010, -.024), (.090, 0), (.010, .024), (-.012, .010)], 'cobre', .018, .006, .02); T.peca(mo.fita([(-.030, 0), (.0, 0)], .020), 'ouro', .0195, .003, .006)
-            T.risco([(.004, 0), (.075, 0)], .003, RISCO, .7, .7)
-        cabeca(T, -.005, .652, .150, giro, False, pele, None, barba, comp, 'ebano', .020, lambda t, zz: elmo(t, zz, metal), idade, perfil, 'ebano')
-        t = .575; t = .50; p = A(lanca[0]) + (A(lanca[1]) - lanca[0]) * t
-        braco(T, [(-.045, .545), (-.052, .432), (p[0] - .024, p[1] - .006)], [.064, .050, .034], pele, .025, couro, .42, 'cobre'); mao(T, p[0] - .030, p[1] - .012, .058, g - pi / 2 + .1, False, 'agarra', pele, .028)
-
-
-def lanceiro():
-    T = Peca(71)
-    def fundo(x, y, r): k = y + r.normal(0, .05); return ('osso' if k > .66 else 'concha' if k > .42 else 'concha2' if k > .24 else 'ambar', r.normal(-.05, .06))
-    fiadas(T, ondas(.006, .42), (-.05, .85), (.10, .95), .044, .028, fundo, 0., red=.0014)
-    T.peca(caixa(-.02, -.02, .82, .112), 'betume', .001, 0, .01, 0); fiadas(T, reta(0, -.02, -.02), (0, .84), (0, .118), .040, .026, lambda x, y, r: 'lapis2' if r.random() < .4 else 'lapis', .002)
-    losangos(T, [(-.03, .108), (.83, .108)], .026, .036, ('cornalina', 'lapis'), .005, 'osso')
-    aquil = [(a + (.03 if .0 <= b <= .14 and a > .3 else 0), b - (.012 if .03 > b > -.06 and a > .4 else 0)) for a, b in PERFIL]
-    # (the rest of the file, far)
-    for i in range(9):
-        x = -.02 + i * .040; T.peca(mo.fita([(x, .3), (x + .075, .70)], .006), 'concha3', .0012, .002, .004); T.peca(mo.poe([(-.005, -.008), (.030, 0), (-.005, .008)], x + .075, .70, 1.385), 'cobre', .0014, .002, .005)
-    _lanceiro(T, .050, .000, PELE3, '#a8683c', 'ebano', .25, 0, 'cobre', .085, .72, 2)
-    _lanceiro(T, .190, .003, PELE4, '#6a3520', None, 0, 0, 'cobre', .058, .85, 1)
-    _lanceiro(T, .375, .007, PELE2, '#9a5f34', '#a9a39a', .42, 1., 'cobre', .028, .98, 2, perfil=aquil)
-    _lanceiro(T, .600, .011, PELE, '#9c3322', 'ebano', .36, .3, 'cobre', -.004, 1.10, 0)
-    T.z0 = .018                                                         # (the old one's hand on his friend's shoulder)
-    braco(T, [(.405, .540), (.470, .522), (.540, .588)], [.054, .044, .031], PELE2, .022, '#9a5f34', .30, 'ouro'); mao(T, .537, .585, .070, .10, False, 'aberta', PELE2, .026)
-    T.z0 = 0
-    return T.pronta()
-
-
 # ------------------------------ The Snake of the Plant ------------------------------
 def cobra():
     T = Peca(83); T.M.append((.012, .022, .965, 0, False)); T.k = .965; cx, cy = .405, .425; pol = lambda a, r: (cx + r * cos(radians_(a)), cy + r * sin(radians_(a)))
@@ -709,73 +664,5 @@ def _corda(T, x, y, L, g, w, pedra, z):
                if isinstance(pedra, str) else pedra[i % len(pedra)], z, w * .22, w * .5, .0008)
 
 
-def diluvio():
-    T = Peca(103); r = np.random.default_rng(8); lx, ly = .440, .520
-    def ceu(x, y, q): k = hypot(x - lx, y - ly) + q.normal(0, .04); return 'ametista' if k < .24 else 'lapis3' if k < .40 or q.random() < .5 else 'ametista3'
-    fiadas(T, reta(-.35, -.4, .2), (-.3, 1.8), (-.5, 1.4), .060, .028, ceu, 0.)
-    for x, y, R, s_ in ((.66, .80, .075, -1), (.50, .86, .060, 1), (.35, .83, .070, -1), (.20, .80, .065, 1), (.79, .74, .060, 1), (.09, .73, .060, -1)):   # (the clouds, wound up)
-        e = mo.espiral(x, y, R, R * .14, .4 if s_ > 0 else 2.7, s_ * 1.6, 60); T.peca(bola(x, y, R * 1.10), '#3c4a66', .004, .004, .03); T.peca(mo.fita(e, np.linspace(.32, .16, len(e)) * R), 'nacar3', .007, .005, R * .15)
-    for i, (x, y) in enumerate(((.30, .895), (.42, .905), (.58, .895), (.70, .885))): estrela(T, x, y, .016, 6, 'ouro', .012, miolo=None)
-    G = -1.88
-    for i in range(16): x = r.uniform(.0, .95); _corda(T, x, .80, r.uniform(.45, .62), G + r.normal(0, .02), .0095, ('nacar3', '#5d6f8c'), .003)
-    # the city: what still stands
-    T.z0 = .008
-    def casa(x, y, w, h, c, jan=()):
-        q = caixa(x - w / 2, y, x + w / 2, y + h)
-        with T.corpo((q, .008, .03)):
-            with T.dentro(q): fiadas(T, reta(0, x - w / 2, y), (0, w), (0, h + .02), .042, .024, lambda a, b, q_: (c, q_.normal(0, .08) + .55 * np.exp(-hypot(a - lx, b - ly) / .10) - .35), .002, red=.002, omb=.006)
-        n = max(3, int(w / .046))
-        [T.peca([(x - w / 2 + (i + a) * w / n, y + h + b) for a, b in ((.06, 0), (.06, .011), (.24, .011), (.24, .022), (.40, .022), (.40, .032), (.60, .032), (.60, .022), (.76, .022), (.76, .011),
-               (.94, .011), (.94, 0))], c, .004, .003, .008, tom=-.15) for i in range(n)]
-        T.peca(caixa(x - w / 2 - .006, y + h - .012, x + w / 2 + .006, y + h + .003), 'turquesa2', .005, .003, .005)
-        for a, b in jan: T.peca(cv([(a - .014, b), (a - .014, b + .034), (a, b + .046), (a + .014, b + .034), (a + .014, b)], 3), 'betume', .006, .001, .004)
-    casa(.095, .15, .19, .275, '#7a6a5c', ((.06, .36), (.125, .36))); casa(.730, .15, .20, .315, '#6f6258', ((.70, .40), (.765, .40)))
-    T.z0 = .013
-    casa(.430, .15, .42, .250, '#a08a70', ((.27, .335), (.60, .335)))
-    T.z0 = .018; casa(.440, .39, .350, .292, '#b39a7a')
-    for x in (.284, .596): T.peca(caixa(x - .012, .40, x + .012, .668), '#c9ae88', .0045, .004, .008)
-    T.z0 = .022; casa(.440, .690, .180, .078, '#9c876c', ((.405, .706), (.475, .706)))
-    # the one lamp
-    T.z0 = .020
-    J = lambda k: cv([(lx - .078 * k, ly - .098 * k), (lx - .078 * k, ly + .030 * k), (lx - .056 * k, ly + .088 * k), (lx, ly + .112 * k), (lx + .056 * k, ly + .088 * k), (lx + .078 * k, ly + .030 * k), (lx + .078 * k, ly - .098 * k)], 5)
-    with T.em(-.2 * lx, -.2 * ly, 1.2):
-        for i in range(16): a = tau_ * i / 16; T.peca(mo.poe([(.118, -.006), (.118 + (.058 if i % 2 else .036), 0), (.118, .006)], lx, ly + .004, a), 'ambar', .0052, .003, .004, .0008)
-        T.peca(J(1.18), 'ouro2', .006, .005, .012); T.peca(J(1.), 'ambar', .007, .001, .01, tom=.10); T.sombra(bola(lx + .030, ly - .004, .040, .052), '#fff0b0', .9, .018, J(1.))
-        with T.dentro(J(1.)):                                               # (she keeps the flame with her hand)
-            T.peca(cv([(lx - .100, ly - .11), (lx - .092, ly - .040), (lx - .060, ly - .012), (lx - .022, ly - .030), (lx - .006, ly - .11)], 6), 'lapis2', .0095, .005, .02)
-            T.peca(cv([(lx - .100, ly + .05), (lx - .060, ly + .092), (lx - .020, ly + .070), (lx - .022, ly + .040), (lx - .044, ly + .020), (lx - .030, ly - .020), (lx - .066, ly - .034), (lx - .100, ly - .06)], 7), 'cornalina2', .0098, .005, .02)
-            cabeca(T, lx - .044, ly + .026, .098, -.10, False, PELE, 'ebano', None, 0, 'ebano', .0105, None, 0, [(a - (.045 if -.02 <= b <= .16 and a > .3 else 0), b) for a, b in PERFIL])
-            T.peca(cv([(lx - .100, ly + .03), (lx - .092, ly + .080), (lx - .050, ly + .096), (lx - .010, ly + .076), (lx - .030, ly + .066), (lx - .058, ly + .050), (lx - .064, ly - .010), (lx - .100, ly - .03)], 7), 'cornalina2', .0135, .005, .016)
-            braco(T, [(lx - .062, ly - .060), (lx - .030, ly - .096), (lx + .012, ly - .090)], [.030, .024, .016], PELE, .0125, 'lapis2', .55, 'ouro')
-            mao(T, lx + .012, ly - .089, .042, .05, False, 'aberta', PELE, .0126)
-        T.peca(cv([(lx + .000, ly - .062), (lx + .010, ly - .086), (lx + .044, ly - .086), (lx + .070, ly - .058), (lx + .042, ly - .064)], 5), '#8f451f', .013, .005, .012)
-        T.peca(cv([(lx + .044, ly - .062), (lx + .020, ly - .024), (lx + .036, ly + .010), (lx + .050, ly + .056), (lx + .058, ly + .010), (lx + .070, ly - .024), (lx + .060, ly - .058)], 6), 'cornalina3', .014, .005, .014)
-        T.peca(cv([(lx + .046, ly - .058), (lx + .030, ly - .028), (lx + .048, ly + .026), (lx + .062, ly - .026), (lx + .056, ly - .056)], 6), 'osso', .017, .002, .008, .0004)
-        T.peca(caixa(lx - .112, ly - .120, lx + .112, ly - .100), '#c9ae88', .012, .005, .01)
-    # palms and what floats
-    for x, y, g in ((.235, .295, .25), (.640, .300, -.2)):
-        T.peca(fita([(x, y - .10), (x - g * .04, y), (x - g * .12, y + .06)], [.024, .020, .016]), '#6a4a30', .004, .005, .01)
-        for i in range(7):
-            a = .15 + i * .46 - .2; q = ab([(0, 0), (.055 * cos(a), .055 * sin(a) + .010), (.105 * cos(a) - .025, .100 * sin(a) - .030)], 6) + (x - g * .12, y + .06)
-            T.peca(mo.fita(q, [.012, .026, .004]), ('verde2', 'verde3', 'turquesa2')[i % 3], .008, .004, .01)
-    # the water without end
-    T.z0 = .020
-    def mar(P, larg, ped, z, cr): _onda(T, P, larg, ped, z, cr)
-    mar([(-.05, .285), (.08, .265), (.20, .285), (.33, .255), (.46, .272), (.60, .250), (.72, .282), (.86, .262)], [.020, .024, .03, .04], ['turquesa2', '#2f6076', 'lapis2', 'turquesa3'], .000, 'nacar')
-    for i in range(7):
-        b = .240 - i * .020; w = .055 - i * .005
-        T.peca(cv([(lx - w, b), (lx - w * .3, b + .007), (lx + w * .4, b + .004), (lx + w, b - .002), (lx + w * .3, b - .008), (lx - w * .4, b - .005)], 5), 'ouro' if i % 2 == 0 else 'ambar', .006, .003, .005)
-    onda_garra(T, .155, .245, .080, 1, '#2f6076', .008, 'nacar', 'turquesa'); onda_garra(T, .700, .235, .065, -1, '#2f6076', .008, 'nacar', 'turquesa')
-    mar([(-.05, .15), (.10, .165), (.24, .12), (.40, .135), (.55, .105), (.70, .15), (.86, .135)], [.024, .026, .03, .05], ['turquesa', 'turquesa2', '#2f6076', 'lapis3'], .014, 'nacar')
-    with T.em(.545, .130, 1, .30), T.nivel(.017):
-        T.peca(cv([(-.050, .0), (-.038, .042), (.0, .058), (.036, .044), (.050, .0), (.03, -.03), (-.03, -.03)], 6), '#b5713f', .0, .010, .03)
-        T.peca(cv([(-.018, .054), (-.024, .078), (.024, .078), (.018, .054)], 4), '#b5713f', .002, .005, .01)
-        [T.risco(ab([(-.046, .012 + i * .014), (0, .004 + i * .016), (.046, .014 + i * .014)], 5), .003, RISCO, .7, .8) for i in range(2)]
-    onda_garra(T, .330, .075, .050, 1, 'turquesa2', .019, 'nacar', 'turquesa'); onda_garra(T, .620, .070, .046, -1, 'turquesa2', .019, 'nacar', 'turquesa')
-    T.z0 = 0
-    for x, L in ((.13, .52), (.232, .60), (.365, .10), (.475, .08), (.70, .56), (.79, .50), (.89, .60), (.05, .40), (.98, .55)): _corda(T, x, .84 if L > .4 else .92, L, G, .0135, ('nacar', 'nacar2'), .042)
-    return T.pronta()
-
-
-FAZ = dict(tiamat=tiamat, humbaba=humbaba, anzu=anzu, touroceu=touroceu, escorpiao=escorpiao, lamassu=lamassu, lanceiro=lanceiro, cobra=cobra, destino=destino, diluvio=diluvio)
+FAZ = dict(tiamat=tiamat, humbaba=humbaba, anzu=anzu, touroceu=touroceu, escorpiao=escorpiao, lamassu=lamassu, cobra=cobra, destino=destino)
 if __name__ == '__main__': banca('classico', FAZ)
