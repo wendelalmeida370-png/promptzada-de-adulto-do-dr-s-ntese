@@ -27,7 +27,7 @@ ao de antes. Os desenhos foram feitos por programa, com o sol do jogo (`G.Ceu.su
 
 A ideia que o dono da obra nos deu para afinar era «a coisa está a meio». Fica, com uma correção que a conta mandou fazer: **uma peça a meio não se lê da porta**.
 Um pote na roda, a três metros, tem 56 pontos de altura num ecrã de 720; uma fila de oito em que cinco são potes, um está nas mãos e dois ainda são bolas de barro
-lê-se até num selo, porque o que se vê é a forma a mudar ao longo da tábua [P §4b]. O herói não é a peça: é a fila.
+lê-se até num selo, porque o que se vê é a forma a mudar ao longo da tábua [D §4b]. O herói não é a peça: é a fila.
 
 E uma segunda correção, a mais importante. **Metade das oficinas do mundo não tem ninguém**: 104 em 203, nos quatro mundos contados [V §0]. Por isso a primeira
 imagem que esta onda desenha não é o ferreiro a malhar. É a oficina que parou, e a prancha também a conta: os oito lugares vazios, com a marca redonda de cada pote na
@@ -122,7 +122,7 @@ uma fornada perde peças, é pelo nome de um deles que o oleiro diz porquê. Tem
 
 ![As oito plantas astecas](onda-f/planta-asteca.png)
 
-- **Olaria sem roda**: o pote cresce num prato que se gira à mão, sobre a esteira, e coze-se numa cova aberta. **Forja**: o bronze em moldes de barro, que se partem para o tirar; o monte ali é de moldes, e são do ofício, não do erro. **O desenho segue o metal que o povo teve** (`O.had`): na metrópole há astecas com ferro, e então há uma pedra dura e uma barra de ferro [P §5c].
+- **Olaria sem roda**: o pote cresce num prato que se gira à mão, sobre a esteira, e coze-se numa cova aberta. **Forja**: o bronze em moldes de barro, que se partem para o tirar; o monte ali é de moldes, e são do ofício, não do erro. **O desenho segue o metal que o povo teve** (`O.had`): na metrópole há astecas com ferro, e então há uma pedra dura e uma barra de ferro [D §5c].
 - **Seda, salga**: bandejas de cana no chão; as panelas da salmoura e os cones de sal. **Ourives**: a cera e o sopro, num banco de dois palmos. **Açougue**: a carne em tiras numa corda e as porções em folhas largas. Nenhum utensílio de sacrifício, nenhum crânio, em lado nenhum.
 
 ### 2.5 Nórdico — a cova quente
@@ -164,7 +164,7 @@ Quantas horas de sol direto bate na peça principal, com a porta para o sul (nov
 | asteca | desde as 6h30 | 7h–11h30 e 12h30–14h | o dia todo | 7h–12h30 |
 | primeiras cidades | nenhuma | nenhuma (o céu, sim) | nenhuma | nenhuma |
 
-(O nórdico fica de fora: a conta não via o telhado de palha.) Com a porta a leste ou a oeste as horas mudam muito (a fila grega fica com meia hora de sol, ou nenhuma): a composição tem de valer sem sol; ao norte não há nenhuma [M §3]. **Nenhuma cena desta onda promete um raio de luz sobre um objeto**: o que se promete são zonas, e as horas são estas.
+(O nórdico fica de fora: a conta não via o telhado de palha.) Com a porta a leste ou a oeste as horas mudam muito (a fila grega fica com meia hora de sol, ou nenhuma): a composição tem de valer sem sol; ao norte não há nenhuma [P §3]. **Nenhuma cena desta onda promete um raio de luz sobre um objeto**: o que se promete são zonas, e as horas são estas.
 **A forja escura é romana, nórdica e das primeiras cidades**; a grega, a egípcia e a asteca malham ao ar livre, e ali a noite não é uma parede: é a hora. Só depois das 17h30 a boca do forno manda na cena.
 
 ---
@@ -198,13 +198,13 @@ A regra: **um sinal tem um sentido só, e cada sentido tem um lugar só**. Os si
 
 ![A mesma olaria romana, a trabalhar e parada](onda-f/parada.png)
 
-O que há de verdade nos mundos, de pé e com gente no posto, na soma de `metropole`, `vitrine`, `mega` e `mundial` [M §1]:
+O que há de verdade nos mundos, de pé e com gente no posto, na soma de `metropole`, `vitrine`, `mega` e `mundial` [P §1]:
 
 | olaria | açougue | ourives | tecelagem | forja | oficina | salga | seda |
 |---|---|---|---|---|---|---|---|
 | 47 / 34 | 45 / 17 | 35 / 9 | 28 / 17 | 27 / 20 | 23 / **0** | 11 / 5 | 4 / 4 |
 
-E com fornada viva quando o mundo abre: olaria 24 em 31; forja 7 em 19; tecelagem 2 em 18; ourives 1 em 26 [P §0]. Por isso a ordem dos desenhos, dentro de cada tipo, é: **1, a parada com uma razão; 2, um só a trabalhar; 3, dois.** A tecelagem com
+E com fornada viva quando o mundo abre: olaria 24 em 31; forja 7 em 19; tecelagem 2 em 18; ourives 1 em 26 [P §1]. Por isso a ordem dos desenhos, dentro de cada tipo, é: **1, a parada com uma razão; 2, um só a trabalhar; 3, dois.** A tecelagem com
 três teares cheios não existe em mundo nenhum, e ninguém a vai desenhar.
 
 A oficina parada não é uma oficina suja. Tem quatro sinais, e só quatro:
@@ -232,7 +232,7 @@ E uma cena rara, que hoje existe e ninguém desenhou: **a fornada que alguém la
 ### 3.2 O pedido tem nome
 
 Hoje nenhuma peça é de ninguém: a cidade faz, o armazém guarda, a banca vende. A primeira encomenda verdadeira é pequena: ao começar uma fornada de **cerâmica, pano, tijolo ou adobe**, `op.data.para` recebe uma casa ou uma obra que **já o pede**: a casa cuja lista tem o bem (`C.list(h)`, `act-compras.js` 29; no mundial falta pano em 130 das 134 casas e cerâmica em
-123 [M §5]), ou a obra que espera (`V.brickWant`, `village.js` 252). Escolhe-se a que espera há mais tempo; em empate, o menor id. Quando a fornada acaba, **uma** peça vai para essa casa, pela banca e pelo preço de sempre, com o código `encomenda`. Se a família morreu, mudou ou já comprou, a peça segue para o armazém como as outras. **O pano da vela** fica atrás de uma chave: o jogo diz que os teares fazem velas (`economy.js` 86) e nenhum casco as pede (`naval.js` 25–31 e 204: só madeira). Com a chave `vela` ligada, um casco novo gasta pano, pelo livro, e então o pedido é o navio, e o nórdico diz o nome dele. Sem ela, é um pano, e não se diz mais nada.
+123 [P §5]), ou a obra que espera (`V.brickWant`, `village.js` 252). Escolhe-se a que espera há mais tempo; em empate, o menor id. Quando a fornada acaba, **uma** peça vai para essa casa, pela banca e pelo preço de sempre, com o código `encomenda`. Se a família morreu, mudou ou já comprou, a peça segue para o armazém como as outras. **O pano da vela** fica atrás de uma chave: o jogo diz que os teares fazem velas (`economy.js` 86) e nenhum casco as pede (`naval.js` 25–31 e 204: só madeira). Com a chave `vela` ligada, um casco novo gasta pano, pelo livro, e então o pedido é o navio, e o nórdico diz o nome dele. Sem ela, é um pano, e não se diz mais nada.
 
 O pedido feito por uma pessoa a um mestre («faz-me uma espada») é do Patch 25; esta onda deixa o lugar (o posto `encomendador`, à frente do balcão) e **não mostra um verbo que nunca dá**.
 
@@ -297,7 +297,7 @@ Toda planta se espelha. Se só uma das duas casas da frente dá para rua andada,
 
 A lei (D-1226): a mesma qualidade de trabalho em toda a parte, não o mesmo luxo. **Pobre é menos coisas, e as mesmas mãos.** A prancha existe nas três; o acabamento dos modelos é o mesmo; a sala pobre é varrida.
 
-**O que se sabe hoje**: nenhuma oficina é rica em mundo nenhum. O chão delas vale 30 na mediana (de 7 a 68) e a régua dos móveis pede 80; os mestres têm 2 a 6 moedas na `mega` [P §0; M §0]. Uma régua absoluta daria zero para sempre. A régua é **relativa à cidade**.
+**O que se sabe hoje**: nenhuma oficina é rica em mundo nenhum. O chão delas vale 30 na mediana (de 7 a 68) e a régua dos móveis pede 80; os mestres têm 2 a 6 moedas na `mega` [D §0; P §7]. Uma régua absoluta daria zero para sempre. A régua é **relativa à cidade**.
 
 ### 5.1 Onde o motor lê
 
@@ -331,7 +331,7 @@ Por fora: a pobre com o reboco remendado de cor diferente e a porta de tábuas c
 
 ### 5.3 A prova das duas cidades
 
-O palco `qa/visual/palco-oficinas.js` ergue, para cada povo, os oito tipos nas três bolsas e em três estados (parada sem matéria, um a trabalhar, dois). E a prova anda por dois lugares reais: uma vila de 20 a 60 pessoas do `mundial` e a cidade grande da `mega`. **A nota é dada na vila**: uma oficina de vila de 20 a 60 pessoas é tão comum como a da cidade [M §1].
+O palco `qa/visual/palco-oficinas.js` ergue, para cada povo, os oito tipos nas três bolsas e em três estados (parada sem matéria, um a trabalhar, dois). E a prova anda por dois lugares reais: uma vila de 20 a 60 pessoas do `mundial` e a cidade grande da `mega`. **A nota é dada na vila**: uma oficina de vila de 20 a 60 pessoas é tão comum como a da cidade [P §1].
 
 ---
 
@@ -375,7 +375,7 @@ A medida é a do romano ou a do povo que a tem; as dos outros estão no §11, po
 | `borda-terra` | 0,45 × 6,90 × 0,46 | nórdico | assento livre | — | 60 | `oficina` |
 | `monte` | 0,85 × 0,85 × 0,33 | cinco degraus: 0, 1, 4, 10, 20 peças | — | — | 200–500 | `oficina` |
 
-**A altura muda antes do gesto.** As mãos de quem está sentado ficam hoje a 0,59–0,69 m: com o prato da roda a 0,48 e a bancada do ourives a 0,60, **o oleiro e o ourives tocam a peça sem um clipe novo**. Hoje nenhum toca [P §3]. O assento faz parte da peça (o lugar `on`, como nos grupos de mesa), com o posto a 0,15 da beira; a F3 confirma-o com o `In.BODY` antes de fechar a medida.
+**A altura muda antes do gesto.** As mãos de quem está sentado ficam hoje a 0,59–0,69 m: com o prato da roda a 0,48 e a bancada do ourives a 0,60, **o oleiro e o ourives tocam a peça sem um clipe novo**. Hoje nenhum toca [D §3]. O assento faz parte da peça (o lugar `on`, como nos grupos de mesa), com o posto a 0,15 da beira; a F3 confirma-o com o `In.BODY` antes de fechar a medida.
 
 ### 6.2 As coisas (o `within`), todas com causa
 
@@ -422,9 +422,9 @@ Nenhum material novo: os do `mat_dentro.py`. O chão: laje na loja romana, terra
 | seda | 4.500 | 3.000 | 2.700 | 10.200 | 22 |
 | salga (com a torre) | 4.500 | 2.700 | 4.000 | 11.200 | 21 |
 | ourives | 3.500 | 2.100 | 2.400 | 8.000 | 24 |
-| açougue | 3.500 | 1.700 | 3.700 | 8.900 | 22 |
+| açougue | 3.500 | 1.660 | 3.660 | 8.800 | 22 |
 
-A conta foi somada peça por peça [P §8]. Só fecha com duas condições: **a parede de ferramentas numa malha, e nenhum modelo com mais de três partes**. Vizinha aberta: 10.000 e 22; a tecelagem larga ali os pesos e os fusos. Faíscas: 8 a 14 por golpe, 0,4 s, 20 vivas no máximo; vapor, 10; as duas só no prédio em que se está. Pacotes: `fogo`, `barro`, `fio`, `corte` e `oficina` (a fila, o monte, a balança, a parede de caixas), cada um pedido só pelo mundo que tem o tipo; ≈ 60 pares de peças a 20–40 KB e ≈ 60 pares de coisas a 14 KB: **≈ 2,5 MiB** nos cinco, com 3,5 de teto em cada.
+A conta foi somada peça por peça [D §8]; à oficina, à seda e à salga juntaram-se depois a obra a meio maior, o tacho com a dobadoura e a torre do nórdico. Só fecha com duas condições: **a parede de ferramentas numa malha, e nenhum modelo com mais de três partes**. Vizinha aberta: 10.000 e 22; a tecelagem larga ali os pesos e os fusos. Faíscas: 8 a 14 por golpe, 0,4 s, 20 vivas no máximo; vapor, 10; as duas só no prédio em que se está. Pacotes: `fogo`, `barro`, `fio`, `corte` e `oficina` (a fila, o monte, a balança, a parede de caixas), cada um pedido só pelo mundo que tem o tipo; ≈ 60 pares de peças a 20–40 KB e ≈ 60 pares de coisas a 14 KB: **≈ 2,5 MiB** nos cinco, com 3,5 de teto em cada.
 
 ### 6.6 Como se desenha uma coisa a meio
 
@@ -663,7 +663,7 @@ Para o lote do motor, somar 0,50 a cada medida nas oficinas de 8 m e 0,45 nas de
 
 ### Egípcio
 
-- **Forja, «os foles de pé».** *Salas*: pátio 0–7 × 0–3,7 (céu aberto, 1,9); alpendre 0–5,1 × 3,7–7 (alpendre, 2,5); armazém 5,35–7 × 3,95–7 (coberta, 2,4). *Portas* (centro): **rua** 3,3, 0 de 1,2 × 2; 5,22, 6 de 0,8 × 1,8. *Peças*: foles de pé 0,55, 4,3 · 1,05 × 0,8 (N, soprar); cova do fogo 1,8, 4,3 · 0,85 × 0,85 (N, fundir); foles de pé 2,85, 4,3 · 1,05 × 0,8 (N, soprar); pedra de bater 4,25, 4,35 · 0,5 × 0,5 (N, malhar); esteira dos moldes: a fila 1,1, 6,1 · 2,4 × 0,45 (S, mestre); balança de pé e escriba 1,35, 0,75 · 0,55 × 0,55 (O, pesar); esteira do escriba 0,1, 1,6 · 0,9 × 0,8 (contas); arca 5,6, 6,35 · 1,2 × 0,5 (S); lenha 5,5, 4,05 · 1,3 × 0,5; tina 0,1, 6,2 · 0,6 × 0,6. *Postes*: 0,1, 3,7; 1,75, 3,7; 3,45, 3,7; 5, 3,7.
+- **Forja, «os foles de pé».** *Salas*: pátio 0–7 × 0–3,7 (céu aberto, 1,9); alpendre 0–5,1 × 3,7–7 (alpendre, 2,5); armazém 5,35–7 × 3,95–7 (coberta, 2,4). *Portas* (centro): **rua** 3,3, 0 de 1,2 × 2; 5,22, 6 de 0,8 × 1,8. *Peças*: foles de pé 0,55, 4,3 · 1,05 × 0,8 (N, soprar); cova do fogo 1,8, 4,3 · 0,85 × 0,85 (N, fundir); foles de pé 2,85, 4,3 · 1,05 × 0,8 (N, soprar); pedra de bater 4,25, 4,35 · 0,5 × 0,5 (N, malhar); esteira dos moldes: a fila 1,1, 6,1 · 2,4 × 0,45 (S, mestre); balança de pé e escriba 1,35, 0,75 · 0,55 × 0,55 (O, pesar); esteira do escriba 0,1, 1,6 · 0,9 × 0,8 (contas); arca 5,6, 6,35 · 1,2 × 0,5 (S); lenha 5,5, 4,05 · 1,3 × 0,5; tina 0,1, 6,2 · 0,6 × 0,6. *Postes*: 0,1, 3,7; 1,98, 3,7; 3,9, 3,7; 5, 3,7.
 - **Olaria, «a mesma jarra, oito vezes».** *Salas*: pátio 0–7 × 0–3,7 (céu aberto, 1,9); alpendre 0–5,1 × 3,7–7 (alpendre, 2,5); armazém 5,35–7 × 3,95–7 (coberta, 2,4). *Portas* (centro): **rua** 3,3, 0 de 1,2 × 2; 5,22, 6 de 0,8 × 1,8. *Peças*: a fila de oito 0,6, 4,05 · 3,6 × 0,42 (N, secar); roda rasteira 1, 5,2 · 0,8 × 1,05 (E, tornear); roda rasteira 3, 5,2 · 0,8 × 1,05 (E, tornear); forno alto 5,45, 1,75 · 1,35 × 1,35 (O, cozer); barro para pisar 0,25, 0,9 · 1,3 × 0,95 (E, amassar); lenha 5,6, 0,3 · 1,2 × 0,55; eira 0,2, 2,2 · 2 × 1,1; monte: cacos 4,75, 0,2 · 0,7 × 0,7; potes da água 5,6, 6,3 · 1,2 × 0,5. *Postes*: 0,1, 3,7; 1,75, 3,7; 3,45, 3,7; 5, 3,7.
 - **Tecelagem, «o tear no chão».** *Salas*: pátio 0–7 × 0–2,2 (céu aberto, 1,9); alpendre 0–5,1 × 2,2–7 (alpendre, 2,5); armazém 5,35–7 × 2,45–7 (coberta, 2,4). *Portas* (centro): **rua** 3,3, 0 de 1,2 × 2; 5,22, 6 de 0,8 × 1,8. *Peças*: tear deitado 0,75, 3,05 · 2,8 × 1,25 (NS, tecer); fiandeiras 0,5, 5,6 · 2,4 × 0,8 (fiar); potes de fiar molhado 3,1, 5,75 · 0,9 × 0,5; cestos de linho 4,2, 3,1 · 0,7 × 0,7; dobras 5,5, 6,55 · 1,4 × 0,35 (S); balança 1,35, 0,75 · 0,55 × 0,55 (O, pesar). *Postes*: 0,1, 2,2; 1,75, 2,2; 3,45, 2,2; 5, 2,2.
 - **Oficina, «a serra no poste».** *Salas*: pátio 0–7 × 0–3,7 (céu aberto, 1,9); alpendre 0–5,1 × 3,7–7 (alpendre, 2,5); armazém 5,35–7 × 3,95–7 (coberta, 2,4). *Portas* (centro): **rua** 3,3, 0 de 1,3 × 2; 5,22, 6 de 0,8 × 1,8. *Peças*: poste de serrar 2,05, 2,15 · 0,45 × 0,6 (O, carpinteiro); arca das ferramentas 3,6, 2,5 · 1 × 0,5 (S); a peça a meio 0,7, 4,5 · 1,9 × 0,55 (N, carpinteiro); o bloco riscado 3,3, 4,5 · 1,1 × 0,7 (N, canteiro); fogo de afiar 0,2, 6,2 · 0,6 × 0,6 (E, afiar); tábuas com calços 1,6, 6,35 · 2,8 × 0,5; aparas 5,9, 0,3 · 0,8 × 0,8. *Postes*: 0,1, 3,7; 1,75, 3,7; 3,45, 3,7; 5, 3,7.
@@ -711,8 +711,7 @@ Para o lote do motor, somar 0,50 a cada medida nas oficinas de 8 m e 0,45 nas de
 
 As quatro leituras desta onda, com os ficheiros e as linhas lidas em 24/12 na árvore `sup` (a do jogo daquele dia), estão no caderno de quem desenhou e foram usadas assim:
 
-- **[P] o mundo e a planta**: a contagem nos seis mundos prontos, as fornadas etapa por etapa, as portas, a rua, os defeitos (`act-oficio.js`, `economy.js`, `interiors.js` ≈ 2977, `int-trabalho.js` 33–494, `village.js`, `movel3d.js` 188–199, `trade.js` 48 e 268).
-- **[M]**: as medianas e as somas dessa mesma contagem, que se pode repetir com um mundo pronto aberto em Node (`qa/visual/tres-node.js`).
+- **[P] o mundo e a planta**: a contagem nos seis mundos prontos, as fornadas etapa por etapa, as portas, a rua, os defeitos; repete-se com um mundo pronto aberto em Node por `qa/visual/tres-node.js` (`act-oficio.js`, `economy.js`, `interiors.js` ≈ 2977, `int-trabalho.js` 33–494, `village.js`, `movel3d.js` 188–199, `trade.js` 48 e 268).
 - **[D] as peças e o desenho**: o que cada prédio desenha hoje, as mãos medidas no corpo do jogo, as técnicas para uma coisa a meio, as contas de triângulos (`build3d.js`, `props3d.js`, `dentro3d.js`, `atmos.js` ≈ 745–778, `luz3d.js` 104, `fx3d.js`, `decomesh.js`, `movelmesh.js` pelos índices).
 - **[V] a vida e os ofícios que vêm**: os campos, os postos por patch, a aula, o corpo do jogador, as causas em volta (`life.js` 527–576, `villagers.js` 136 e 2434, `act-oficio.js` ≈ 474–487 e 610, `acoes-ui.js`, `world.js`; `naval.js` 25–31; `planos/oficios.md`, `planos/oficios-fundacao.md`, `planos/interiores-3.md` §4.4 e §5).
 - **[H] a história**: as oficinas de Pompeia e Óstia (o relevo do açougueiro com a mulher das contas), as placas de Penteskouphia e a Vida de Homero (os cinco espíritos do forno), os túmulos de Rekhmire e Meketre (os foles de pé, a balança, a linha), o Códice Florentino e o Mendoza (as canas de soprar, o tear de cintura, a criança que aprende), a pedra de Snaptun e os teares de Birka, Çatal Höyük, Hacinebi e as tábuas de Ur e Lagaš.
