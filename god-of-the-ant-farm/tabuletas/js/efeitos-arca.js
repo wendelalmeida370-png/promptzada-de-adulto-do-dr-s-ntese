@@ -70,7 +70,9 @@
     // a tampa, com a dobradiça na origem (atrás, em cima)
     const A = new E.Forma(), pf = perfil[J.tampa](), LP = P + .05, LW = W + .06; A.em(0, 0, P / 2, () => {
       const sup = J.reg ? 'madeira' : null; A.tinta(J.reg ? J.orla : J.cor, .5, 0);
-        if (sup) A.tinta(povo === 'grego' ? '#c2622e' : povo === 'romano' ? '#a03a4c' : povo === 'nordico' ? '#9a6a44' : '#b07a40', .5, 0).pintura(G(sup)); const L = [];
+        if (sup && tipo === 'ouro') A.tinta('#e2a544', .3, 1);                    // (a de ouro tem a tampa folheada; as outras, a laca do povo sobre a madeira)
+        else if (sup) A.tinta({ grego: '#4e1e0e', romano: '#7a1c2a', nordico: '#8a5a38' }[povo] || '#a06c38', .42, 0).pintura(G(sup));
+        const L = [];
         for (let i = 0; i < pf.length - 1; i++) { L.push([pf[i], pf[i + 1]]); }
       for (const [a, b] of L) { const d = Math.abs(a[1] - b[1]) > Math.abs(a[0] - b[0]);
         A.grade(povo === 'asteca' || povo === 'egipcio' || povo === 'classico' ? 24 : 1, 1, (u, v, p) => p.set((u - .5) * LW, mix(a[1], b[1], v), mix(a[0], b[0], v) * LP),
@@ -113,14 +115,14 @@
       tm.copy(p).addScaledVector(cam.lado, Math.cos(a) * R).addScaledVector(cam.cima, Math.sin(a) * R); g.x = tm.x; g.y = tm.y; g.z = tm.z; g.alvo = p; });
       const b = c.cartao('brilho', { p, larg: .2, perto: -.1, c1: cor, c2: CLARO, luz: 1.2 }); c.vai(0, 1.1, k => { b.larg = mix(.9, .12, entra(k)); b.alfa = k; });
       c.em(1.12, () => { b.morto = 1; }); c.em(.5, () => c.treme(.15, .6)); }
-    c.em(t, () => { c.graos(K.faisca(cor), [14, 26, 48, 80, 130][n], bola(p, .3 * z, [1.4, 1.9, 2.5, 3.2, 4.2][n]));
+    c.em(t, () => { c.graos(K.faisca(cor), [14, 26, 44, 64, 110][n], bola(p, .5 * z, [1.4, 1.9, 2.5, 3.2, 4.2][n]));
       c.graos(K.po(cor), [20, 34, 50, 90, 150][n], q ? daBorda(q, 1 + n * .4, .4) : bola(p, .4 * z, 1.4));
       if (n >= 1) { c.treme(.08 + n * .13, .3); } if (n >= 2) { E.onda(p, { f: .015 * n, raio: .5 + n * .15 }); c.clarao(cor, .12 * n, .3);
       } if (n >= 3) E.petalas(c, 40 * (n - 2) + 20, bola(p, .4 * z, 2.8)); });
     for (let i = 0; i <= Math.min(2, n >> 1); i++) c.anel(t + i * .1, p, { olho: 1, larg: (1 + n * .42) * (1 - i * .2) * z, cor: i ? CLARO : cor, luz: 1.1 });
-      if (n >= 1) c.luzinha(t, .5 + n * .25, 'raios', { p, perto: -.12, larg: [.7 * z, (1.1 + n * .3) * z], c1: cor, c2: CLARO, luz: .7 + n * .12, e: [6 + n, 2.4 - n * .15, .15], ataque: .1 });
+      if (n >= 1) c.luzinha(t, .5 + n * .25, 'raios', { p, perto: -.12, larg: [.7 * z, (1.1 + n * .3) * z], c1: cor, c2: CLARO, luz: .6 + n * .07, e: [6 + n, 2.4 - n * .15, .15], ataque: .1 });
       if (q) halo(c, t, .6 + n * .25, q, { cor, luz: .9 + n * .15, grosso: .08 + n * .015 });
-    if (n >= 3) { const s = c.cartao('sol', { p, perto: -.2, larg: .4, soma: .7, c1: cor, c2: CLARO, luz: .55, e: [.34, 1], alfa: 0 });
+    if (n >= 3) { const s = c.cartao('sol', { p, perto: -.2, larg: .4, soma: .7, c1: cor, c2: cor.clone().lerp(CLARO, .5), luz: .4, e: [.34, 1], alfa: 0 });
       c.vai(t, t + .3, k => { s.alfa = k; s.larg = mix(.5, 1.25 + (n - 3) * .35, sai(k)) * z; }); c.vai(c.dura * c.ve - .6, c.dura * c.ve, k => { s.alfa = 1 - k; });
       c.em(c.dura * c.ve - .7, () => c.escurece(0, .6)); c.jorra(t, c.dura * c.ve - .5, K.po(c3('#ffc24a'), { s: [18, 19, 31], t: [.03, .055], g: .9, ar: 1.8, onda: 1, vira: 6, soma: .4 }),
       40 + 40 * (n - 3), g => { tm.copy(p).addScaledVector(cam.lado, pm(1.6)).addScaledVector(cam.cima, rr(1, 1.9)).addScaledVector(cam.frente, rr(-.3, .6)); g.x = tm.x; g.y = tm.y; g.z = tm.z;
