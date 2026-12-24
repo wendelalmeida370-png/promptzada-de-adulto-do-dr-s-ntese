@@ -360,7 +360,8 @@
 /* a arca de verdade está na cena: daqui, só as letras e os toques */
 .em3d .escuro { background: linear-gradient(rgba(5, 2, 1, .7), transparent 26%, transparent 70%, rgba(5, 2, 1, .82)); } .em3d .a-luz, .em3d .fagulhas, .em3d .a-arca > *, .em3d .a-carta > * { display: none !important; }
 #telas .em3d .a-arca { animation: none !important; transform: none !important; position: absolute; inset: 18% 0 0; width: auto; aspect-ratio: auto; } #telas .em3d .a-arca.foi { display: none; }
-.em3d .a-palco, .em3d .a-tres { position: absolute; inset: 0; transform: none; display: block; width: auto; height: auto; margin: 0; padding: 0; } #telas .em3d .a-carta { position: absolute; transform: none !important; opacity: 1 !important; box-shadow: none; background: none; animation: none; } .em3d .a-leg { position: absolute !important; margin: 0; }
+.em3d .a-palco, .em3d .a-tres { position: absolute; inset: 0; transform: none; display: block; width: auto; height: auto; margin: 0; padding: 0; } #telas .em3d .a-carta { position: absolute; transform: none !important; opacity: 1 !important; box-shadow: none; background: none; animation: none; } #telas .em3d .a-carta { margin: 0; } .em3d .a-carta::before { display: none; } .em3d .a-pe { margin-top: auto; }
+.em3d .a-leg { position: absolute !important; margin: 0 !important; padding: 5px 4px 7px; border-radius: 4px; background: rgba(13, 7, 4, .84); box-shadow: 0 0 0 1px rgba(219, 165, 72, .45), 0 4px 12px rgba(0, 0, 0, .6); }
 
 /* a tabuleta de perto */
 .tela-carta { justify-content: flex-start !important; background: radial-gradient(90% 46% at 50% 27%, rgba(84, 44, 16, .9), rgba(7, 3, 1, .97)) !important; padding-left: 0; padding-right: 0; } .ct-palco { position: relative; width: 100%; flex: 1 0 54%; min-height: 0; display: grid; place-items: center; perspective: 1000px; touch-action: none; cursor: grab; background: radial-gradient(38% 40% at 50% 50%, color-mix(in srgb, var(--cor) 60%, transparent), transparent); }
