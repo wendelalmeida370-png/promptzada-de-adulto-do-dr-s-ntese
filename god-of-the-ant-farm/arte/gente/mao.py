@@ -189,7 +189,7 @@ class Braco:
 
     def teia(s):
         """The free edge of the skin from the thumb to the index: it hangs between the two, the slacker the nearer they are."""
-        k = s.H['P'].get('teia_t', 1.); m = s.H['m']; a = s.no(1, 0, .10, -2.); b = s.no(5, 3, .02, -4); c = s.no(MAO, 14 - 2 * m, 0, 0) + s.osso(MAO)[1][1] * (30 - 3 * m) + s.osso(MAO)[1][2] * -4; t = np.linspace(0, 1, 8)[:, None]
+        k = s.H['P'].get('teia_t', 1.); m = s.H['m']; a = s.no(1, 0, .10, -2.); b = s.no(5, 3, .02, -4); c = s.no(MAO, 14 - 2 * m, 0, 0) + s.osso(MAO)[1][1] * (30 - 3 * m) + s.osso(MAO)[1][2] * -4; t = np.linspace(0, 1, 21)[:, None]
         fundo = c + .62 * ((a + b) / 2 - c); g = s.osso(MAO)[1]; w = nrm((a + b) / 2 - c) * s.H['P']['teia_fora'] - g[2] * s.H['P']['teia_baixa']; fundo = fundo + 2 * w; q = (1 - t) ** 2 * a + 2 * t * (1 - t) * fundo + t ** 2 * b; r = np.interp(t[:, 0], [0, .25, .5, .8, 1], [6.5, 4.6, 3.8, 4.6, 6.5]) * k * (1 - .14 * m); T = np.ascontiguousarray(np.r_[np.c_[q, r], [np.r_[c, 9.5 * k * (1 - .14 * m)]]], F32); lib().poe_teia(_p(T))
 
     def volta(s, ang, y):

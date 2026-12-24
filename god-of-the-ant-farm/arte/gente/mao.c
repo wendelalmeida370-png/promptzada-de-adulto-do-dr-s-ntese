@@ -155,7 +155,7 @@ static void dedo(int f, F x, F y, F z, Dedo *D) {
   for (int j = 0; j <= n; j++) { const F *q = D->q[j]; if ((j && q[1] < ARC[i0 + j].t) || (j < n && q[1] > OS[i0 + j].L - ARC[i0 + j + 1].t)) continue; reg[j] = perna(f, j, q, q[0], q[1], q[2]); }
   for (int j = 1; j <= n; j++) { int i = i0 + j; const F *q = D->q[j - 1], *r = D->q[j]; F e1 = q[1] - OS[i - 1].L + ARC[i].t, e2 = ARC[i].t - r[1], th = fabsf(ARC[i].th), l = ARC[i].l, meio = .5f * (l + .8f * b * ARC[i].th), zz = 0, w, fundo = -.5f * (q[2] + r[2]), g = ARC[i].sg > 0 && th > .04f ? mx(sst(.42f, .80f, th), sst(.45f * ARC[i].R, .80f * ARC[i].R, fundo)) : 0;      /* (g: where the belly is as deep as the arc's own middle the arc has nothing to say, however small the bend: there the two lengths meet) */
     F cb = .5f * (e1 - e2), kb = ARC[i].sg > 0 ? sst(.65f * ARC[i].R, .95f * ARC[i].R, fundo) : 0;      /* (deeper than the arc's middle the way along the skin has no arc to pass by: it jumped from one end of it to the other, and tore the palm's skin) */
-    if (e1 > 0 && e2 > 0) { F sg = ARC[i].sg, R = ARC[i].R, a1 = mx(sg * (q[2] + R), 1e-3f), a2 = mx(sg * (r[2] + R), 1e-3f), p1 = atan2f(e1, a1), p2 = atan2f(e2, a2), u = p1 / mx(p1 + p2, 1e-6f), xx = q[0] + (r[0] - q[0]) * u, h1 = len3(e1, a1, 0), h2 = len3(e2, a2, 0); zz = sg * (h1 + (h2 - h1) * u) - R;
+    if (e1 > 0 && e2 > 0) { F sg = ARC[i].sg, R = ARC[i].R, a1 = mx(sg * (q[2] + R), 1e-3f), a2 = mx(sg * (r[2] + R), 1e-3f), p1 = atan2f(e1, a1), p2 = atan2f(e2, a2), u = p1 / mx(p1 + p2, 1e-6f), xx = q[0] + (r[0] - q[0]) * u * u * (3 - 2 * u), h1 = len3(e1, a1, 0), h2 = len3(e2, a2, 0); zz = sg * (h1 + (h2 - h1) * u) - R;
       F La = OS[i - 1].L, Lb = OS[i].L; F v = u < .5f ? perna(f, j - 1, q, xx, La - ARC[i].t * (1 - 2 * u), zz) : perna(f, j, r, xx, ARC[i].t * (2 * u - 1), zz); (void)Lb; D->c[j] = (2 * u - 1) * meio; D->c[j] += (cb - D->c[j]) * kb;
       if (g > 0 && fundo > 0) { w = g * sst(.02f * b, .45f * b, fundo); F e = -(q[1] - La), k = P(junta_k) * b + (f && j == 1 ? 5.f : 0); v += (smin(perna(f, j - 1, q, q[0], q[1], q[2]) + alem(e, q[2], b), perna(f, j, r, r[0], r[1], r[2]) + alem(r[1], r[2], b), k) - v) * w; } d = mn(d, v); }
     else { D->c[j] = e2 <= 0 ? meio - e2 : -meio + e1; D->c[j] += (cb - D->c[j]) * kb; if (g > 0 && q[1] > OS[i - 1].L - 26 && r[1] < 26 && r[1] > -26) { F e = OS[i - 1].L - q[1], k = P(junta_k) * b + (f && j == 1 ? 5.f : 0); U[j] = smin(perna(f, j - 1, q, q[0], q[1], q[2]) + alem(e, q[2], b), perna(f, j, r, r[0], r[1], r[2]) + alem(r[1], r[2], b), k); wU[j] = g * sst(.02f * b, .45f * b, fundo) * sst(26, 15, -e1 + ARC[i].t) * sst(26, 15, r[1]) * sst(-26, -15, r[1]); } } }      /* (it dies out with the way: cut off, it left a step in the palm) */
@@ -179,14 +179,18 @@ static F tri3(const F *p, const F *a, const F *b, const F *c, F ra, F rb, F rc) 
   F ab[3], ac[3], ap[3], n[3]; for (int k = 0; k < 3; k++) { ab[k] = b[k] - a[k]; ac[k] = c[k] - a[k]; ap[k] = p[k] - a[k]; }
   F d00 = ab[0]*ab[0]+ab[1]*ab[1]+ab[2]*ab[2], d01 = ab[0]*ac[0]+ab[1]*ac[1]+ab[2]*ac[2], d11 = ac[0]*ac[0]+ac[1]*ac[1]+ac[2]*ac[2], d20 = ap[0]*ab[0]+ap[1]*ab[1]+ap[2]*ab[2], d21 = ap[0]*ac[0]+ap[1]*ac[1]+ap[2]*ac[2], den = d00 * d11 - d01 * d01;
   F v = (d11 * d20 - d01 * d21) / den, w = (d00 * d21 - d01 * d20) / den, u = 1 - v - w; (void)n;
-  if (u < 0) { F t = cl(((p[0]-b[0])*(c[0]-b[0])+(p[1]-b[1])*(c[1]-b[1])+(p[2]-b[2])*(c[2]-b[2])) / mx((c[0]-b[0])*(c[0]-b[0])+(c[1]-b[1])*(c[1]-b[1])+(c[2]-b[2])*(c[2]-b[2]), 1e-6f), 0, 1); u = 0; v = 1 - t; w = t; if (v < 0 || w < 0) {} }
-  else if (v < 0) { F t = cl(d21 / d11, 0, 1); v = 0; w = t; u = 1 - t; } else if (w < 0) { F t = cl(d20 / d00, 0, 1); w = 0; v = t; u = 1 - t; }
+  if (u < 0 || v < 0 || w < 0) {      /* (off the triangle: the nearest of its three sides. The first side it lay beyond was not always the nearest, and by the thumb the web's skin had a step) */
+    const F *A[3] = {a, b, c}, r[3] = {ra, rb, rc}; F m = 1e3f; for (int i = 0; i < 3; i++) { const F *o = A[i], *e = A[(i + 1) % 3]; F g[3] = {e[0] - o[0], e[1] - o[1], e[2] - o[2]}, h[3] = {p[0] - o[0], p[1] - o[1], p[2] - o[2]}, t = cl((h[0]*g[0]+h[1]*g[1]+h[2]*g[2]) / mx(g[0]*g[0]+g[1]*g[1]+g[2]*g[2], 1e-6f), 0, 1); m = mn(m, len3(h[0] - t * g[0], h[1] - t * g[1], h[2] - t * g[2]) - r[i] - t * (r[(i + 1) % 3] - r[i])); }
+    return m; }
   F s = 0; for (int k = 0; k < 3; k++) { F e = p[k] - u * a[k] - v * b[k] - w * c[k]; s += e * e; } return sqrtf(s) - (u * ra + v * rb + w * rc);
 }
-#define NT_ 7
+#define NT_ 20
 static F TEIA[NT_ + 2][4];                              /* the free edge of the skin between thumb and index, from the thumb to the index; then the place in the hand it all comes from */
 void poe_teia(const F *t) { memcpy(TEIA, t, sizeof TEIA); }
-static F teia(F x, F y, F z) { F p[3] = {x, y, z}, d = 1e3f; const F *c = TEIA[NT_ + 1]; for (int i = 0; i < NT_; i++) d = mn(d, tri3(p, c, TEIA[i], TEIA[i + 1], c[3], TEIA[i][3], TEIA[i + 1][3])); return d; }
+static F teia(F x, F y, F z) {      /* (twenty narrow leaves: with seven the middle fold showed as a seam down the web) */
+  F p[3] = {x, y, z}, d = 1e3f; const F *c = TEIA[NT_ + 1], *m = TEIA[NT_ / 2]; F o = len3(x - .5f * (c[0] + m[0]), y - .5f * (c[1] + m[1]), z - .5f * (c[2] + m[2])) - .5f * len3(c[0] - m[0], c[1] - m[1], c[2] - m[2]) - 45; if (o > 30) return o;
+  F t[NT_], so = 0, w = 0; for (int i = 0; i < NT_; i++) { t[i] = tri3(p, c, TEIA[i], TEIA[i + 1], c[3], TEIA[i][3], TEIA[i + 1][3]); d = mn(d, t[i]); }
+  for (int i = 0; i < NT_; i++) if (t[i] < d + 24) { F e = expf((d - t[i]) / 4.f); so += e * t[i]; w += e; } return so / w - 1.4f; }      /* (their mean, the nearest weighing most: a mean has no ridge where two meet, a join has) */
 
 /* the folds of a joint: on the back a few short wrinkles, no two alike, that the bending pulls out flat, on a loose cushion; on the belly the crease the finger closes on, dying before the sides.
    q, r: the point in the bone before and after */

@@ -245,3 +245,7 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
    - contas da caneca: a polpa que mais entra, 0,25 mm; as cinco encostadas (0,16 a 0,23 mm). Do repouso: 0,21 mm no pior ponto, as cinco polpas a menos de 0,12 mm; o braço dele cede até 2,4 mm (0,8 em média), a mão dela até 2,9 mm
    - as medidas dos dois, todas a menos de 3,1 % do pedido
    - nas fotos: as sombras entre os tendões agora correm lisas, os dedos da mão tocada estão soltos, a caneca é redonda na luz (a silhueta em faces é a da peça do jogo)
+64. **A pele entre o polegar e o indicador, de lado e de perto**
+   - um risquinho atravessado no polegar dela → a pele da teia dava um degrau de 0,3 mm: fora do triângulo, a conta tomava o primeiro lado e não o mais perto
+   - uma costura ao longo da teia → sete folhas viraram vinte, e juntam-se pela média, que não deixa crista
+   - um vinco fino onde o indicador se afasta dos outros → o desvio para o lado entra e sai devagar pelo arco do nó, não em linha reta
