@@ -43,9 +43,9 @@
   // the foot of a wall up to yd, of the tile given: under a low window it goes on up to its frame
   function dado(S, K, k, yd, tile, cor, sem) { const q = { de: PE, tile, sai: 0.024, cor }; for (const [a, b] of livres(S, K, k, 0.3, yd, (sem[k] || []).map(q => [q.u0, q.u1]))) K.parede(k, Object.assign({ u0: a, u1: b, ate: yd }, q)); for (const v of K.vaos(k, 'janela')) { const y = v.y0 - MJ; if (y > PE + 0.12 && y <= yd) K.parede(k, Object.assign({ u0: v.u0 - MJ, u1: v.u1 + MJ, ate: y }, q)); } }
   // the painters' figures, whole: which stretch of which picture of the halls holds each (metres of it), nothing cut at its edge
-  const FIG = { onca: ['mural', 'codice', 4.66, 6.98, 0.6, 3.2], mantos: ['trim', 'tributos', 1.87, 3.54, 0.1, 1.86], cestos: ['trim', 'tributos', 3.67, 5.33, 0.1, 1.86], veado: ['trim', 'jardim', 1.7, 2.43, 0.02, 1.33], garca: ['trim', 'jardim', 4, 4.74, 0.02, 1.33] };
-  // the garden of the family, by its beds: the maguey under the tree in flower, the deer, the maize, the cacao with the heron
-  const CANTEIROS = [0, 1.69, 2.43, 3.32, 5.3];
+  const FIG = { onca: ['mural', 'codice', 4.66, 6.98, 0.6, 3.2], mantos: ['trim', 'tributos', 1.87, 3.54, 0.1, 1.86], cestos: ['trim', 'tributos', 3.67, 5.33, 0.1, 1.86], veado: ['trim', 'jardim', 1.68, 2.52, 0.02, 1.33], garca: ['trim', 'jardim', 3.98, 4.8, 0.02, 1.33] };
+  // the garden of the family, by its beds: the maguey under the tree in flower, the deer, the maize with the cacao, the cactus with the heron
+  const CANTEIROS = [-0.3, 1.7, 2.46, 3.98, 5.1];
   // a stretch of a picture on the side k, its middle at (u, y), w wide, in a stepped frame. → [[u0, u1]], what it takes of the wall
   function pintura(S, K, k, f, u, y, w, trim, cor) {
     const [tipo, nome, x0, x1, y0, y1] = f, N = G.Nobre3D, M = tipo === 'mural' ? N.mural(S.povo, nome) : N.trim(S.povo, nome); if (!M) return []; const F = S.lados[k], h = w * (y1 - y0) / (x1 - x0), uv = tipo === 'mural' ? (a, b) => [M.uv[0] + (M.uv[2] - M.uv[0]) * a / M.m[0], M.uv[1] + (M.uv[3] - M.uv[1]) * b / M.m[1]] : (a, b) => [a / M.len, M.v[0] + (M.v[1] - M.v[0]) * b / M.h];
@@ -73,7 +73,7 @@
   // the garden on a side: between two openings as many whole beds as the run holds, in a frame of their own (let out or drawn in by a tenth)
   function jardins(S, K, k, y, h, fora, ini) {
     const T = G.Nobre3D.trim(S.povo, 'jardim'), C = CANTEIROS, n = C.length - 1; if (!T || !parede(S, k)) return; const p = i => C[((i % n) + n) % n] + T.len * Math.floor(i / n), F = S.lados[k];
-    for (const [a, b] of livres(S, K, k, y, y + h, fora)) { const L = b - a - 0.24; if (L < 0.62) continue; let m = null; for (let i = 0; i < n; i++) for (let j = 1; j <= n * 2; j++) { const w = p(i + ini + j) - p(i + ini) - (j % n && (i + ini + j) % n === 0 ? 0.1 : 0), e = Math.abs(Math.log(L / w * h / T.h)); if (!m || e < m.e - 0.02) m = { e, x: p(i + ini), w }; } ini += 1;
+    for (const [a, b] of livres(S, K, k, y, y + h, fora)) { const L = b - a - 0.24; if (L < 0.62) continue; let m = null; for (let i = 0; i < n; i++) for (let j = 1; j <= n * 2; j++) { const w = p(i + ini + j) - p(i + ini), e = Math.abs(Math.log(L / w * h / T.h)); if (!m || e < m.e - 0.02) m = { e, x: p(i + ini), w }; } ini += 1;
       K.superficie({ trim: 'jardim', nu: Math.max(2, Math.ceil(L)), nv: 2, f: (u, v) => em(F, a + 0.12 + u * L, y + v * h, 0.03), uv: (u, v) => [(m.x + u * m.w) / T.len, T.v[0] + (T.v[1] - T.v[0]) * v], cor: [1.22, 1.19, 1.13] }); quadro(K, k, a + 0.12, b - 0.12, y, y + h, 'viga', 0.1, 0.065); }
   }
 
@@ -184,7 +184,7 @@
     const c = S.itens.filter(q => /^(cofre|arca)/.test(q.kind)); let nk = null, nu = []; const M = G.Nobre3D.modelo(S.povo, 'penacho-relevo'); if (c.length && M) { const m = { x: c.reduce((a, q) => a + q.x, 0) / c.length, z: c.reduce((a, q) => a + q.z, 0) / c.length }; for (const k of LADOS.filter(k => parede(S, k)).sort((a, b) => longeDe(S.lados[a], m) - longeDe(S.lados[b], m))) { const F = S.lados[k], r = livres(S, K, k, 0.9, 3.3, tapados(S, k)).sort((a, b) => b[1] - b[0] - a[1] + a[0])[0]; if (!r || r[1] - r[0] < 1.7) continue; const w = Math.min(2.5, r[1] - r[0] - 0.3), u = Math.max(r[0] + w / 2 + 0.14, Math.min(r[1] - w / 2 - 0.14, uDe(F, m))), e = Math.min((w - 0.2) / 4.1, 0.56), y0 = 0.98, y1 = Math.min(ys[2] - 0.12, y0 + 3.12 * e + 0.42);
       nk = k; nu = [[u - w / 2 - 0.1, u + w / 2 + 0.1]]; K.parede(k, { u0: u - w / 2, u1: u + w / 2, de: y0, ate: y1, tile: 'reboco-branco', sai: 0.03, cor: [1.25, 1.2, 1.1] }); quadro(K, k, u - w / 2, u + w / 2, y0, y1, 'batente', 0.14, 0.07); K.modelo('penacho-relevo', { p: em(F, u, y0 + (y1 - y0 - 3.12 * e) / 2, 0.026), ry: giro(F), k: [e, e, Math.min(e, 0.27)] }); break; } }
     for (const k of LADOS) if (parede(S, k)) for (let i = 0; i < 3; i++) for (const [a, b] of livres(S, K, k, ys[i], ys[i] + h, [...(k === nk && i < 2 ? nu : []), ...(i < 2 ? tapados(S, k).filter(() => ys[i] < 1.8) : [])])) discos(S, K, k, a, b, ys[i], h);
-    vaos(S, K); chao(S, K, { tile: 'reboco-claro', cor: [1.15, 1.12, 1.06] }, true); pecas(S, K); portaForte(S, K); K.fachos({ k: 1 });
+    vaos(S, K); chao(S, K, { tile: 'reboco-claro', cor: [1.15, 1.12, 1.06] }, true); pecas(S, K, true); portaForte(S, K); K.fachos({ k: 1 });
   }
   tesouro.grupo = 'corte';
 

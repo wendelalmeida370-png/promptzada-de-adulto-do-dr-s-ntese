@@ -248,7 +248,7 @@ Largura × fundo × altura, em metros. Só se corta à medida onde diz «cortada
 | `festao` | corte-4 | 1,20 (de prego a prego) × 0,08 × 0,44 | `gancho1`, `gancho2` | a grinalda sob a faixa dos colibris; estica-se até 20 % em largura |
 | `festao-queda` | corte-4 | 0,22 × 0,09 × 0,78 | — (a origem é o prego) | a ponta com as plumas, em cada prego |
 | `arco-flores` | corte-4 | 1,67 × 0,11 × 1,59 (a origem no meio do arco) | — | sobre o assento do senhor, com o `disco` dentro |
-| `fogareiro` | corte-4 | 0,47 × 0,48 × 0,69 | `bico1` (a chama do lampadário da planta desce para aqui) | todas as salas de viver |
+| `fogareiro` | corte-4 | 0,47 × 0,48 × 0,69 | `bico1` (a chama do lampadário da planta desce para aqui) | todas as salas de viver (o guerreiro da tocha fica no trono e no tesouro) |
 | `cofre` | corte-3 | 0,70 × 0,60 × 0,77 | — | o herói do tesouro |
 | `estante-tesouro` | corte-3 | 1,60 × 0,50 × 1,80 | `nicho1` a `nicho4` | |
 | `folha-tesouro` | corte-3 | 0,90 × 0,07 × 2,60 | `argola` | a porta forte |
@@ -263,7 +263,7 @@ Largura × fundo × altura, em metros. Só se corta à medida onde diz «cortada
 | `livro`, `cacau`, `machadinhas`, `plumas` | corte-3 | 0,61 · 0,27 · 0,12 · 0,61 | — | para a decoração com causa |
 
 **Faixas:** `colibris` (0,62 de alto, 3,60 m: quatro voltas do ramo de 0,90 — só se corta entre duas voltas, `colibris(S, K, k, y, h)`), e as do salão: `discos`
-(0,50; nove discos em 5,40 m, sempre inteiros), `greca`, `ondas`, `degrau`, `borda-piso`, `jardim` (1,35; canteiros inteiros: 0 · 1,69 · 2,43 · 3,32 · 5,30 m).
+(0,50; nove discos em 5,40 m, sempre inteiros), `greca`, `ondas`, `degrau`, `borda-piso`, `jardim` (1,35; canteiros inteiros: −0,30 · 1,70 · 2,46 · 3,98 · 5,10 m).
 **Murais:** `lago` (5,60 × 2,60; o coração nos quatro metros do meio), `roda` (1,80). **Ladrilhos:** `petate` (1,20 m), `estrelas` (1,80 m, do primeiro grupo).
 **Figuras inteiras tiradas das folhas do salão** (`FIG`, na receita): o jaguar da concha, os mantos, os cestos do tributo, o veado, a garça. Nada se estica mais de
 15 %, e uma figura nunca é cortada.
