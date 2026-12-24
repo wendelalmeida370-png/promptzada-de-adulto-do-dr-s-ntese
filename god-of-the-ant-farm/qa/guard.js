@@ -3502,10 +3502,11 @@ for (const f of files) { if (f === 'possess.js') continue; (src[f] || []).forEac
 for (const f of files) if (!TEXA.test(f)) (src[f] || []).forEach((l, k) => { if (l.length > 4000) return; const m = /(^|[\s;,{}()])\/\/ ?(.*)$/.exec(l); if (!m || !l.slice(0, m.index).trim()) return; const c = m[2];
   const t = c.replace(/^\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)[.;,]?/, ''); if (t === c || !t.trim()) return; if (/[;{,}]\s*$/.test(t) || /\b(const|let|return|if|for) ?[\w(]/.test(t) || /\w+: \w+\.\w+/.test(t) || /=>/.test(t)) fails.push(`o comentário não engole código: ${f}:${k + 1} (regra 747): …${t.trim().slice(0, 90)}`); });
 // 744. "a marca das mãos é do olho do corpo" (L-2680): o realce de quem se encara (People3D.highlight) e a marca em volta do alvo (Mira3D.set) só o
-// js/incui.js põe, a cada quadro, e nenhum dos dois com outro olho no lugar do do corpo (Modes.olho: o filme, a primeira vista, o mapa)
+// js/incui.js põe, a cada quadro, e nenhum dos dois com outro olho no lugar do do corpo (Modes.olho: o filme, a primeira vista, o mapa) nem antes do
+// primeiro passo num lugar do passeio (quieto: L-2485)
 { for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\b(?:G\.People3D|P3)\.highlight\s*=(?!=)/.test(c) && !(f === 'people3d.js' && /P3\.highlight = 0;/.test(c)) && !(f === 'incui.js' && /highlight = (?:0;|marca && best && best\.id === 'pessoa' \? best\.t\.o\.id : 0;)/.test(c))) fails.push(`a marca das mãos é do olho do corpo: ${f}:${k + 1} (L-2680): ${l.trim().slice(0, 110)}`);
     if (/\bG\.Mira3D\.set\(/.test(c) && !(f === 'incui.js' && /G\.Mira3D\.set\(best && marca && /.test(c))) fails.push(`a marca das mãos é do olho do corpo: ${f}:${k + 1} (L-2680): ${l.trim().slice(0, 110)}`); });
-  if (src['incui.js'] && !/const marca = !hudOff && !G\.Modes\.olho;/.test(src['incui.js'].join('\n'))) fails.push('a marca das mãos é do olho do corpo: o incui.js não pergunta de quem é o olho (L-2680)'); }
+  if (src['incui.js'] && !/const marca = !hudOff && !G\.Modes\.olho && !quieto\(\);/.test(src['incui.js'].join('\n'))) fails.push('a marca das mãos é do olho do corpo: o incui.js não pergunta de quem é o olho (L-2680)'); }
 
 
 // ------------------------------ a vitrine: as salas nobres (js/sala3d.js, D-1200 a D-1204) ------------------------------
