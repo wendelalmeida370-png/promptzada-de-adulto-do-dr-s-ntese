@@ -310,8 +310,8 @@ void main() {
     h *= .62 + .75 * n2;
     a = smoothstep(.02, .3, h);
     c = mix(v2.rgb * .55, v1.rgb, smoothstep(.05, .42, h));
-    c = mix(c, vec3(1.9, 1.5, .92) * max(v1.r, max(v1.g, v1.b)) * .5, smoothstep(.5, 1., h));
-    a *= smoothstep(0., .1, y);
+    c = mix(c, vec3(1.7, 1.15, .55) * max(v1.r, max(v1.g, v1.b)) * .5, smoothstep(.55, 1.15, h));
+    a *= smoothstep(0., .1, y) * smoothstep(1., .8, y) * smoothstep(1., .8, abs(q.x));
   } else if (tipo == 5) {
     vec2 p = q * vE.x;
     vec3 w = rui(p * .22 + vec2(se, -uT * .02)), n = rui(p * .4 + w.xy * .25 + vec2(uT * .03 * vE.y, se - uT * .04 * vE.y));
@@ -385,7 +385,7 @@ void main() {
   } else if (tipo == 13) {
     vec3 n = rui(q * .24 + se), m = rui(q * .5 + n.xy * .15 + se);
     float l = pow(n.y, 5.) * 1.3 + pow(m.y, 9.) * .8;
-    a = clamp(l * 1.5, 0., 1.) * smoothstep(vE.x, vE.x - .35, ra + (n.x - .5) * .3);
+    a = clamp(l * 1.5, 0., 1.) * smoothstep(vE.x, vE.x - .35, ra + (n.x - .5) * .3) * smoothstep(1., .72, ra);
     a += .3 * smoothstep(vE.x, 0., ra) * n.y * n.y;
     c = mix(c, v2.rgb, smoothstep(.5, 1., a));
   } else if (tipo == 14) {
@@ -393,7 +393,7 @@ void main() {
     float d = ra + (n.x - .5) * .35 + (m.y - .5) * .35;
     float b = smoothstep(vE.x, vE.x - .3, d);
     float f = pow(m.y, 3.) * .8 + pow(o.y, 4.) * .9 + .12;
-    a = b * clamp(f * 1.2 + exp(-pow((d - vE.x + .06) / .05, 2.)) * .5, 0., .95);
+    a = smoothstep(1., .8, ra) * b * clamp(f * 1.2 + exp(-pow((d - vE.x + .06) / .05, 2.)) * .5, 0., .95);
     c = mix(c, v2.rgb, clamp(f, 0., 1.));
   } else if (tipo == 15) {
     vec2 p = q * vec2(1.1, 1.6);
@@ -518,7 +518,7 @@ void main() {
   const CIMA = new V3(0, 1, 0), ex = new V3(), ey = new V3();
   const lMarcas = criaCartoes(1005, true), lCartoes = criaCartoes(1034, false);
   E.novoCartao = (tipo, o, marca) => {
-    const c = Object.assign({ t: TIPOS[tipo], p: new V3(), x: null, y: null, larg: 1, alto: 1, rot: 0, k: 0, sem: r() * 7, soma: 1, e: [0, 0, 0, 0], c1: BR[0], c2: BR[0], luz: 1, alfa: 1, pe: 0, perto: 0, de_pe: 0, eixo: null, morto: 0 }, o);
+    const c = Object.assign({ t: TIPOS[tipo], p: new V3(), x: null, y: null, larg: 1, alto: 1, rot: 0, k: tipo === 'disco' ? 1 : 0, sem: r() * 7, soma: 1, e: [0, 0, 0, 0], c1: BR[0], c2: BR[0], luz: 1, alfa: 1, pe: 0, perto: 0, de_pe: 0, eixo: null, morto: 0 }, o);
     if (o.p) c.p = o.p.isVector3 ? o.p.clone() : new V3(o.p.x, o.p.y, o.p.z); (marca ? lMarcas : lCartoes).v.push(c); return c;
   };
 
@@ -556,7 +556,7 @@ void main() {
     soma = 0.;
   } else if (tipo == 4) {
     float fio = 1. - smoothstep(.2, .29, av), som = 1. - smoothstep(.27, .62, av), g = exp(-av * 3.6) * .42 * (1. - av);
-    vec3 dentro = mix(c * .92, vec3(m), .12 + .42 * smoothstep(.2, -.24, v));
+    vec3 dentro = mix(c * .92, vec3(m), .05 + .3 * smoothstep(.2, -.24, v));
     vec3 P = dentro * fio + c * g * (1. - fio);
     float A = max(fio * .96, som * .6);
     a = max(A, .02 + g);
@@ -655,6 +655,13 @@ void main() {
   E.nomes = () => Object.keys(FIOS); E.tem = n => !!(FIOS[n] || IGUAL[n]);
   // um lugar com os seus eixos: x para a direita da tabuleta, y para o alto dela, z a cara. Um ponto solto: deitado na mesa, de cabeça para o fundo
   // quanto uma coisa encolhe para se ver do mesmo tamanho estando perto do olho (a mão fica a dois passos dele; a mesa, a sete)
+  // o que é alto cabe na tela: desce o pé (no sentido de cima do olho) até o topo ficar abaixo da margem
+  E.cabe = (p, alto, topo) => {
+    if (!lig || !lig.camera) return p;
+    const lim = topo || .86, q = p.clone();
+    for (let i = 0; i < 24 && q.clone().addScaledVector(cam.cima, alto).project(lig.camera).y > lim; i++) q.addScaledVector(cam.cima, -.08);
+    return q;
+  };
   E.longe = p => { const q = lig && lig.camera && lig.camera.position; return q ? T.prende(q.distanceTo(p) / 6.8, .2, 1.15) : 1; };
   // o ponto da mesa que se vê onde este se vê
   E.noTampo = (p, h) => { const y = E.chao + (h || 0), q = lig && lig.camera && lig.camera.position; if (!q || Math.abs(p.y - q.y) < .01 || Math.abs(p.y - y) < .12) return p.clone().setY(y); const k = T.prende((y - q.y) / (p.y - q.y), 0, 6); return q.clone().lerp(p, 1).sub(q).multiplyScalar(k).add(q).setY(y); };
@@ -702,11 +709,11 @@ void main() {
     cartao(tipo, o) { const c = E.novoCartao(tipo, o, 0); this.cart.push(c); return c; }
     marca(tipo, o) { o = Object.assign({}, o); if (o.dura && o.p && o.p.y > E.chao + .1) { const a = this.t, b = this.dura * this.ve, al = o.alfa == null ? 1 : o.alfa; o.dura = 0; this.vai(Math.max(a, b - .35), b, k => { c.alfa = al * (1 - k); }); }   // (só o que está na mesa fica nela)
       const c = E.novoCartao(tipo, Object.assign({ x: this.px, y: this.py, soma: 0 }, o), 1); if (o.dura) { E.ficaMarca(c, o.dura); } else this.cart.push(c); return c; }
-    fita(o) { const f = E.novaFita(o); this.fit.push(f); return f; }
+    fita(o) { if (o.tipo === 'fumaca' && !o.alfaU) o.alfaU = u => Math.min(1, u * 7) * Math.min(1, (1 - u) * 2.2); const f = E.novaFita(o); this.fit.push(f); return f; }
     poe(m) { this.objs.push(m); grupo.add(m); return m; }
     // um cartão que nasce, cresce e some sozinho: larg [de, a], alfa o alto dela
     luzinha(t, dura, tipo, o) { this.em(t, () => { const q = Object.assign({}, o), l = q.larg || 1, a = q.alfa == null ? 1 : q.alfa; if (Array.isArray(l)) q.larg = l[0]; const c = this.cartao(tipo, q); const at = q.ataque == null ? .15 : q.ataque; this.vai(t, t + dura, k => { if (Array.isArray(l)) c.larg = mix(l[0], l[1], 1 - Math.pow(1 - k, 3)); c.alfa = a * (k < at ? k / at : lisa(0, 1, (1 - k) / (1 - at))); c.k = k; if (q.move) q.move(c, k); if (k >= 1) c.morto = 1; }); }); return this; }
-    anel(t, p, o) { o = Object.assign({ dura: .5, larg: 1.2, cor: this.luz, luz: 1.4, grosso: .036, x: this.px, y: this.py, irreg: .06, alfa: 1, tipo: 'anel' }, o); this.em(t, () => { const c = this.cartao('anel', { p, x: o.olho ? null : o.x, y: o.olho ? null : o.y, larg: o.larg, c1: o.cor, c2: o.c2 || BR[0], luz: o.luz, soma: o.soma == null ? 1 : o.soma, e: [0, o.grosso, o.irreg, 0] }); this.vai(t, t + o.dura, k => { const q = 1 - Math.pow(1 - k, 3); c.e[0] = q; c.e[1] = o.grosso * (1 + q); c.alfa = o.alfa * (1 - k) * (1 - k * .3); if (k >= 1) c.morto = 1; }); }); return this; }
+    anel(t, p, o) { o = Object.assign({ dura: .5, larg: 1.2, cor: this.luz, luz: 1.15, grosso: .03, x: this.px, y: this.py, irreg: .035, alfa: 1, tipo: 'anel' }, o); o.irreg /= Math.max(1, o.larg * .6); this.em(t, () => { const c = this.cartao('anel', { p, x: o.olho ? null : o.x, y: o.olho ? null : o.y, larg: o.larg, c1: o.cor, c2: o.c2 || (o.cor.clone ? o.cor.clone().lerp(BR[0], .45) : BR[0]), luz: o.luz, soma: o.soma == null ? 1 : o.soma, e: [0, o.grosso, o.irreg, 0] }); this.vai(t, t + o.dura, k => { const q = 1 - Math.pow(1 - k, 3); c.e[0] = q; c.e[1] = o.grosso * (1 + q); c.alfa = o.alfa * (1 - k) * (1 - k * .3); if (k >= 1) c.morto = 1; }); }); return this; }
     // o raio: anda aos saltos, com galhos, e bate de novo umas vezes
     raio(t, de, ate, o) {
       o = Object.assign({ dura: .34, vezes: this.calmo ? 1 : 4, larg: .16, cor: this.luz, luz: 2.2, galhos: 5, torto: .16, segue: 0 }, o); this.em(t, () => {
@@ -717,7 +724,7 @@ void main() {
     }
     risca(a, b, torto, prof) { let P = [a.clone(), b.clone()], d = a.distanceTo(b) * torto; for (let i = 0; i < prof; i++) { const Q = [P[0]]; for (let j = 1; j < P.length; j++) { const m = P[j - 1].clone().lerp(P[j], rr(.42, .58)); m.addScaledVector(cam.lado, pm(d)).addScaledVector(cam.cima, pm(d * .7)).addScaledVector(cam.frente, pm(d * .3)); Q.push(m, P[j]); } P = Q; d *= .52; } return P; }
     // um sinal riscado que se desenha sozinho: linhas em −1…1, no plano x, y
-    sinal(linhas, o) { o = Object.assign({ p: this.B.p, x: cam.lado, y: cam.cima, esc: .4, cor: this.luz, luz: 1.5, larg: .055, tipo: 'risco' }, o); if (o.tipo === 'risco') { o.larg *= 1.35; o.luz *= .74; } const s = { k: 0, alfa: 1, esc: o.esc, p: o.p.clone(), x: o.x.clone(), y: o.y.clone(), rot: 0, fitas: [] }, z = new V3().crossVectors(s.x, s.y).normalize(); const tot = linhas.reduce((a, l) => a + comprimento(l), 0); let ac = 0; for (const l of linhas) { const c = comprimento(l) / tot; s.fitas.push({ ini: ac, c, f: this.fita({ tipo: o.tipo, nitido: 1, pts: l.map(() => new V3()), larg: o.larg * o.esc / .4, cor: o.cor, luz: o.luz, plano: z, a1: 0 }), l }); ac += c * (o.junto || 1); } s.tot = o.junto ? ac + (linhas.length ? comprimento(linhas[linhas.length - 1]) / tot * (1 - o.junto) : 0) : 1; this.sempre(() => { const c = Math.cos(s.rot) * s.esc, d = Math.sin(s.rot) * s.esc; z.crossVectors(s.x, s.y).normalize(); for (const w of s.fitas) { const P = w.f.pts; w.l.forEach(([a, b], i) => { P[i].copy(s.p).addScaledVector(s.x, a * c - b * d).addScaledVector(s.y, a * d + b * c); }); w.f.a1 = T.prende((s.k * s.tot - w.ini) / w.c, 0, 1); w.f.alfa = s.alfa; } }); return s; }
+    sinal(linhas, o) { o = Object.assign({ p: this.B.p, x: cam.lado, y: cam.cima, esc: .4, cor: this.luz, luz: 1.5, larg: .055, tipo: 'risco' }, o); if (o.tipo === 'risco') { o.larg *= 1.35; o.luz *= .74; } const s = { k: 0, alfa: 1, esc: o.esc, p: o.p.clone(), x: o.x.clone(), y: o.y.clone(), rot: 0, fitas: [] }, z = new V3().crossVectors(s.x, s.y).normalize(); const tot = linhas.reduce((a, l) => a + comprimento(l), 0); let ac = 0; for (const l of linhas) { const c = comprimento(l) / tot; s.fitas.push({ ini: ac, c, f: this.fita({ tipo: o.tipo, nitido: 1, pts: l.map(() => new V3()), larg: o.larg * o.esc / .4, cor: o.cor, luz: o.luz, plano: z, a1: 0 }), l }); ac += c * (o.junto == null ? 1 : o.junto); } s.tot = Math.max(...s.fitas.map(w => w.ini + w.c)); this.sempre(() => { const c = Math.cos(s.rot) * s.esc, d = Math.sin(s.rot) * s.esc; z.crossVectors(s.x, s.y).normalize(); for (const w of s.fitas) { const P = w.f.pts; w.l.forEach(([a, b], i) => { P[i].copy(s.p).addScaledVector(s.x, a * c - b * d).addScaledVector(s.y, a * d + b * c); }); w.f.a1 = T.prende((s.k * s.tot - w.ini) / w.c, 0, 1); w.f.alfa = s.alfa; } }); return s; }
     // o pó de ouro que voa por uma curva e chega contado: cada chegada chama cai(i)
     voa(de, ate, n, o) { o = Object.assign({ vida: [.5, .8], alto: .6, cor: [c3('#fff2c0', 1.6), c3('#ffc24a', 1.5), c3('#ffb02e', 1.2)], t: [.03, .055], espalha: .28, s: [1, 18, 19] }, o); const q = E.receita({ s: o.s, t: o.t, vida: o.vida, cor: o.cor, soma: o.soma == null ? .85 : o.soma, desce: .1, sobe: .06, estica: .05, onda: .8, gira: 6 }); E.graos(q, n, p => { const a = de.isVector3 ? de : de(p); p.x = a.x + pm(o.espalha); p.y = a.y + r() * o.espalha * .6; p.z = a.z + pm(o.espalha); p.vx = pm(.9); p.vy = rr(.6, 1.6) * o.alto * 2; p.vz = pm(.9); p.alvo = ate; }, this, o.exato); return this; }
     // a cena, se ela quiser ouvir

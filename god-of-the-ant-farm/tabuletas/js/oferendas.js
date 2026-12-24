@@ -135,7 +135,7 @@ void main() {
 
   // ------------------------------ as portas ------------------------------
   // o tanto de detalhe de cada um, para nenhum passar de 2 500 triângulos
-  const FINO = { pao: 0.86, flauta: 0.86, cesta: 0.76, espelho: 0.9, touro: 0.78, elmo: 0.74, mascara: 0.46, lira: 0.88, colar: 0.62, taca: 0.7, manto: 0.86, barco: 0.74, arca: 0.9, coroa: 0.68, fogo: 0.7, trono: 0.62 };
+  const FINO = { pao: 0.86, flauta: 0.86, cesta: 0.76, espelho: 0.9, touro: 0.78, elmo: 0.74, mascara: 0.46, lira: 0.88, colar: 0.46, taca: 0.7, manto: 0.86, barco: 0.74, arca: 0.9, coroa: 0.68, fogo: 0.7, trono: 0.62 };
   const geos = new Map();
   // cabe no altar: o pé em zero, até .55 de alto e .6 de largo
   const acerta = (F, ch) => {
@@ -143,8 +143,15 @@ void main() {
     const k = Math.min(1, .55 / (y1 - y0), .3 / x); for (let i = 0; i < P.length; i += 3) { P[i] *= k; P[i + 1] = (P[i + 1] - y0) * k; P[i + 2] *= k; } for (const c of ch) { c[1] -= y0; for (let i = 0; i < 6; i++) c[i] *= k; }
   };
   O.geo = k => { let g = geos.get(k); if (!g) { const F = new T.Efeitos.Forma(); F.fino = FINO[k] || 1; const r = O.MODELOS[k](F) || {}; F.assenta(.55); acerta(F, r.chamas || []); g = { g: F.geo(), chamas: r.chamas || [], n: F.triangulos }; geos.set(k, g); } return g; };
+  // o que o ouro reflete: uma sala só nossa, escura, com panos de luz (a da cena é escura demais para o metal)
+  let refl = null; const luzes = R => {
+    if (refl && refl.R === R) return refl.t; const q = new THREE.Scene(), g = new THREE.PlaneGeometry(1, 1), M = []; const b = (c, i, w, h, x, y, z) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.scale.set(w, h, 1); m.position.set(x, y, z); m.lookAt(0, 0, 0); M.push(m); q.add(m); };
+    q.background = new THREE.Color('#4a2f1c'); b('#ffe2b0', 11, 3.4, 3.4, -4, 4, 3.4); b('#ffc98a', 5, 1.6, 6, 4.6, 1.5, 2.6); b('#ffd9a8', 2.6, 6, 1.6, 0, 1.4, 5.5); b('#a8c4ff', 2.6, 5, 2.4, 1.5, 3, -5); b('#ff9a50', 3.5, 1.4, 4, -5, 1, -1.5); b('#5a3218', 1, 12, 12, 0, -3, 0); b('#1a0e08', 1, 2.2, 5, 1.6, 0, 5.2);
+    const p = new THREE.PMREMGenerator(R), rt = p.fromScene(q, .015); p.dispose(); g.dispose(); M.forEach(m => m.material.dispose()); refl = { R, t: rt.texture }; const m = materia(); m.envMap = rt.texture; m.needsUpdate = true; return rt.texture;
+  };
+  O.luzes = luzes;
   O.nova = chave => {
-    const G = new THREE.Group(); G.name = 'oferenda:' + chave; const k = O.MODELOS[chave] ? chave : 'taca', d = O.geo(k), m = new THREE.Mesh(d.g, materia()); m.castShadow = m.receiveShadow = true; G.add(m);
+    if (T.Cena && T.Cena.renderer) T.tenta('oferenda.luzes', () => luzes(T.Cena.renderer)); const G = new THREE.Group(); G.name = 'oferenda:' + chave; const k = O.MODELOS[chave] ? chave : 'taca', d = O.geo(k), m = new THREE.Mesh(d.g, materia()); m.castShadow = m.receiveShadow = true; G.add(m);
     for (const [x, y, z, l, h, f] of d.chamas) { const c = O.chama(l, h, f); c.position.set(x, y, z); G.add(c); }
     G.userData.oferenda = chave; G.userData.solta = () => { G.traverse(q => { if (q.userData.chama) q.material.dispose(); }); }; return G;
   };
@@ -153,21 +160,20 @@ void main() {
   // o retrato: o modelo de três quartos, com a sua luz, numa folha à parte; e copiado para um canvas
   const feitos = new Map(); let est = null;
   function estudio(R) {
-    if (est && est.R === R) return est; const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1, .1, 20); let env = null; T.tenta('oferenda.luz', () => { env = T.Cena && T.Cena.Luz && T.Cena.Luz.env && T.Cena.Luz.env(); });
-    if (!env) { const q = new THREE.Scene(), b = (c, i, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); q.add(m); }; q.background = new THREE.Color('#1a0f09'); b('#ffd9a0', 9, 3, 3, -4, 4, 3); b('#ff9a50', 3, 2, 5, 5, 1, 1); b('#8fb0ff', 1.4, 5, 2, 1, 3, -5); b('#6a3a1a', 1, 9, 9, 0, -3, 0); const p = new THREE.PMREMGenerator(R); env = p.fromScene(q, .02).texture; p.dispose(); }
+    if (est && est.R === R) return est; const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1, .1, 20), env = luzes(R);
     s.environment = env; s.environmentIntensity = 1; const k = new THREE.DirectionalLight('#ffdfb0', 3.4), f = new THREE.DirectionalLight('#9db8ff', .9), c = new THREE.DirectionalLight('#ff9a4a', 2.2); k.position.set(-2, 3.4, 3); f.position.set(3, 1, 2); c.position.set(2.4, 2, -3); s.add(k, f, c, new THREE.AmbientLight('#7a5a44', .5)); return (est = { R, s, cam });
   }
   O.icone = (chave, lado) => {
     lado = Math.round(lado || 96); const id = chave + '|' + lado; let c = feitos.get(id);
     if (!c) {
       c = document.createElement('canvas'); c.width = c.height = lado; let R = T.Cena && T.Cena.renderer, minha = null; if (!R) { minha = R = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false }); }
-      const E = estudio(R), g = O.nova(chave), b = O.geo(O.MODELOS[chave] ? chave : 'taca').g.boundingBox, alto = Math.max(b.max.y, .3, ...O.geo(O.MODELOS[chave] ? chave : 'taca').chamas.map(q => q[1] + q[4] * .9)), meio = new V3((b.min.x + b.max.x) / 2, alto / 2, 0), raio = Math.max(alto / 2, (b.max.x - b.min.x) / 2 * .98) * 1.12; g.rotation.y = -.42; E.s.add(g); E.cam.position.copy(meio).add(new V3(0, .34, 1).normalize().multiplyScalar(raio / Math.tan(11 * Math.PI / 180))); E.cam.lookAt(meio); E.cam.updateMatrixWorld(true);
+      const E = estudio(R), g = O.nova(chave), b = O.geo(O.MODELOS[chave] ? chave : 'taca').g.boundingBox, alto = Math.max(b.max.y, .3, ...O.geo(O.MODELOS[chave] ? chave : 'taca').chamas.map(q => q[1] + q[4] * .9)), meio = new V3((b.min.x + b.max.x) / 2, alto / 2, 0), raio = Math.max(alto / 2, (b.max.x - b.min.x) / 2 * .91 + (b.max.z - b.min.z) / 2 * .36) * 1.08; g.rotation.y = -.42; E.s.add(g); E.cam.position.copy(meio).add(new V3(0, .34, 1).normalize().multiplyScalar(raio / Math.tan(11 * Math.PI / 180))); E.cam.lookAt(meio); E.cam.updateMatrixWorld(true);
       const W = lado * 2, A = new THREE.WebGLRenderTarget(W, W, { type: THREE.HalfFloatType, samples: 4 }), rt = R.getRenderTarget(), cc = new THREE.Color(), al = R.getClearAlpha(), sm = R.shadowMap.autoUpdate; R.getClearColor(cc); R.shadowMap.autoUpdate = false; R.setClearColor(0, 0); g.traverse(q => { if (q.isMesh) q.castShadow = false; });
       try {
         R.setRenderTarget(A); R.clear(); R.render(E.s, E.cam); const d = new Uint16Array(W * W * 4); R.readRenderTargetPixels(A, 0, 0, W, W, d); const x = c.getContext('2d'), im = x.createImageData(lado, lado), H = THREE.DataUtils.fromHalfFloat, tom = v => { v = Math.max(v, 0) * .92; v = (v * (2.51 * v + .03)) / (v * (2.43 * v + .59) + .14); v = Math.min(1, v); return 255 * (v < .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055); };
         for (let j = 0; j < lado; j++) for (let i = 0; i < lado; i++) { let r = 0, q = 0, z = 0, a = 0; for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const p = ((W - 1 - j * 2 - v) * W + i * 2 + u) * 4; r += H(d[p]); q += H(d[p + 1]); z += H(d[p + 2]); a += H(d[p + 3]); } r /= 4; q /= 4; z /= 4; a /= 4; const luz = Math.min(1, Math.max(r, q, z)), f = Math.min(1, Math.max(a, luz)), o = (j * lado + i) * 4; if (f < .004) continue; im.data[o] = tom(r / f); im.data[o + 1] = tom(q / f); im.data[o + 2] = tom(z / f); im.data[o + 3] = 255 * f; }
         x.putImageData(im, 0, 0);
-      } finally { R.setRenderTarget(rt); R.setClearColor(cc, al); R.shadowMap.autoUpdate = sm; A.dispose(); E.s.remove(g); g.userData.solta(); if (minha) { minha.dispose(); est = null; } }
+      } finally { R.setRenderTarget(rt); R.setClearColor(cc, al); R.shadowMap.autoUpdate = sm; A.dispose(); E.s.remove(g); g.userData.solta(); if (minha) { minha.dispose(); est = refl = null; } }
       feitos.set(id, c);
     }
     const o = document.createElement('canvas'); o.width = o.height = lado; o.getContext('2d').drawImage(c, 0, 0); return o;

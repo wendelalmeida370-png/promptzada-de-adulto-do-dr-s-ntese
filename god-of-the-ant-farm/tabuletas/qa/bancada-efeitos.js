@@ -10,6 +10,7 @@
     o = o || {}; B.povo = povo || B.povo; for (const t of B.tab) t.solta(); B.tab = []; const m = C.marcas(), outro = o.outro || (B.povo === 'grego' ? 'romano.marte' : 'grego.medusa');
     if (C.lugar) await C.lugar(o.lugar || B.povo).catch(() => { }); if (T.Tabuleta.prepara) await T.Tabuleta.prepara([CARTAS[B.povo], outro]);
     [[CARTAS[B.povo], m.minha], [outro, m.dela]].forEach(([id, p], i) => { const t = T.Tabuleta.nova(id, {}); t.obj.rotation.x = -Math.PI / 2; t.obj.position.set(p.x, m.chao + .0375, p.z); C.cena.add(t.obj); B.tab[i] = t; });
+    await Promise.race([Promise.all(B.tab.map(t => t.pronta)), T.espera(20000)]);
     if (!q.has('deitada')) return B.duelo();
     if (o.perto) { const a = m.altar; B.tab[0].obj.position.set(a.x - (m.pe ? 0 : .7), .06, a.z + (m.pe ? .95 : 0)); B.tab[1].obj.position.set(a.x + (m.pe ? 0 : .7), .06, a.z - (m.pe ? .75 : 0)); }
   };
@@ -21,6 +22,8 @@
     B.tab.forEach((t, i) => { cam.add(t.obj); t.obj.rotation.set(0, 0, i ? .035 : -.035); t.obj.position.set((2 * L[i][0] / W - 1) * d / P[0], (1 - 2 * L[i][1] / H) * d / P[5], -d); }); cam.updateMatrixWorld(true);
   };
   B.arma = (nome, o) => Object.assign({ povo: B.povo, de: B.tab[0], para: B.tab[1], tabuletas: B.tab, forca: 3, altar: new V3().copy(C.marcas().altar) }, B.caso && B.caso(nome) || {}, o || {});
+  // a arca: sem as duas do duelo, com o olho que as telas usam para ela
+  B.caso = nome => { const so = /^(arca|vitoria|derrota|milagre-|oferenda-desce|conjunto|dobra)/.test(nome); for (const t of B.tab) t.obj.visible = !so; if (nome === 'arca') { C.camara('arca', .01); for (let i = 0; i < 3; i++) C.quadro(.02); return { para: null, de: null, tabuletas: null, tipo: q.get('tipo') || 'bronze', raridades: (q.get('rar') || 'incomum,rara,unica').split(',') }; } return {}; };
   B.toca = (nome, o) => E.toca(nome, B.arma(nome, o));
   B.anda = (s, passo) => { passo = passo || 1 / 40; const d = C.Luz && C.Luz.desenha; if (d) C.Luz.desenha = () => { }; for (let t = 0; t < s - 1e-6; t += passo) { if (d) C.quadro(Math.min(passo, s - t)); else E.passo(Math.min(passo, s - t)); } if (d) C.Luz.desenha = d; };
   B.pose = async (p, s) => { C.camara(p, s || .01); if (C.manual) for (let i = 0; i < 3; i++) C.quadro(.02); else await T.espera(60); };

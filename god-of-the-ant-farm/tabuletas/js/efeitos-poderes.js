@@ -33,8 +33,8 @@
       c.clarao(o.cor, .28 * o.f, .18); c.treme(.35 * o.f, .28); E.onda(p, { f: .022 * o.f, raio: .42, dura: .5 });
       c.graos(K.faisca(o.cor), o.faiscas * o.f, leque(p, L.z, 1.5, [1.2, 4.2], .08)); c.graos(K.poeira(c3(o.poeira)), 16 * o.f, q => { const a = r() * TAU, w = rr(.8, 2.4); c.noPlano(p, a, .3, nA); q.x = nA.x; q.y = nA.y; q.z = nA.z; q.vx = (nA.x - p.x) * w * 3.3; q.vy = (nA.y - p.y) * w * 3.3 + rr(.1, .5); q.vz = (nA.z - p.z) * w * 3.3; });
     });
-    c.luzinha(t, .3, 'brilho', { p, perto: .15, larg: [.9, 1.5].map(x => x * Math.sqrt(o.f)), c1: o.cor, c2: CLARO, luz: 2, alfa: .95, ataque: .05 });
-    c.anel(t, p.clone().addScaledVector(L.z, .02), { x: L.x, y: L.y, larg: 1.5 * Math.sqrt(o.f), cor: o.cor, dura: .42, luz: 1.6 });
+    c.luzinha(t, .3, 'brilho', { p, perto: .15, larg: [.55, 1].map(x => x * Math.sqrt(o.f)), c1: o.cor, c2: CLARO, luz: 1.25, alfa: .85, ataque: .05 });
+    c.anel(t, p.clone().addScaledVector(L.z, .02), { x: L.x, y: L.y, larg: 1.4 * Math.sqrt(o.f), cor: o.cor, dura: .42, luz: 1.2 });
     return c;
   };
   // um fio de luz que corre de um lugar a outro, com pó atrás (os números que voam)
