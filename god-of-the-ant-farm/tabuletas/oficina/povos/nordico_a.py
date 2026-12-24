@@ -77,7 +77,9 @@ class Goiva:
         return m, g
 
     def _dist(s, m):
-        q = np.pad(m >= .5, 1); d = nd.distance_transform_edt(q, sampling=(1 / s.F.py, 1 / s.F.px))[1:-1, 1:-1]; return np.maximum(d - .5 / s.F.px, 0).astype(np.float32)
+        q = np.pad(m >= .5, 1, mode='edge')                                     # (a piece that leaves the window is not rounded at the window's edge)
+        if q.all(): return np.full(m.shape, 1., np.float32)
+        d = nd.distance_transform_edt(q, sampling=(1 / s.F.py, 1 / s.F.px))[1:-1, 1:-1]; return np.maximum(d - .5 / s.F.px, 0).astype(np.float32)
 
     def _infla(s, m, n=84):
         """The shape blown like a skin over a frame: 0 at the edge, 1 where it is thickest, no crease in the middle."""
@@ -1316,10 +1318,6 @@ def thor():
                 m_ in ((0, '#d9a23c', 0), (pi, OURO_, 1))]
     E.fio(ab([(.215, .168), (.38, .126), (.545, .168)], 10), .030, OURO_, metal=1, asp=.3, alto=.008, sobre=.004, cai=.3)
     for P in ([(.325, .195), (.260, .160), (.200, .150)], [(.330, .185), (.430, .170), (.545, .150)]): E.fio(ab(P, 7), .013, '#3a2418', alto=.004, sobre=.004)
-    # the two goats, their heads down to the pull
-    bode_frente(E.em(.135, .050, .235, .10), '#e4dcc6', '#6b4a36', olho='#e8a52c', seed=3)
-    bode_frente(E.em(.610, .045, .235, -.10), '#57515c', '#dcbc84', olho='#f0b43a', seed=6)
-    
     # his left arm down to the reins, his right arm up with the hammer
     braco(E, (.235, .400), (.125, .290), (.290, .215), (.125, .105, .072), VE, z=.020, alto=.026, barra=OCRE, manga=.62)
     anel(E, (.232, .238), -.42, .075, .030)
@@ -1327,6 +1325,9 @@ def thor():
     martelo(E.em(.640, .560, .215, .10), z=.022)
     braco(E, (.530, .395), (.725, .375), (.655, .520), (.135, .122, .080), VE, z=.024, alto=.028, barra=OCRE, manga=.60)
     anel(E, (.676, .478), 2.02, .080, .034); punho(E.em(.640, .560, .092, .10), PELE['corada'], braco=-pi * .5 + .32)
+    # the two goats, their heads up before the car, the horns over his sleeves
+    bode_frente(E.em(.112, .038, .232, .10), '#e4dcc6', '#6b4a36', olho='#e8a52c', seed=3)
+    bode_frente(E.em(.612, .034, .232, -.08), '#57515c', '#e6cc98', olho='#f0b43a', seed=6)
     # the head
     H = E.em(.372, .452, .272, .04); R_ = PELO['ruivo']
     cabeleira(H, [[(.05 + .1 * i, 1.03 - .02 * i), (-.28, 1.02 - .05 * i), (-.55 - .05 * i, .86 - .13 * i), (-.80 + .03 * i, .84 - .20 * i),
