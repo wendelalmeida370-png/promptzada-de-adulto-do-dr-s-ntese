@@ -1152,8 +1152,9 @@
     birdT -= dt;
     if (!night && (!ear.dentro || (sl && sl.eco && sl.eco.aberto)) && birdT <= 0 && S.weather.rain < 0.2 && scape.forest + scape.town * 0.3 > 0.04 && scape.snow < 0.6) {
       birdT = G.vrr(1.5, 6) / Math.min(2, 0.5 + scape.forest * 3);
-      if (G.VR() < 0.25) A.play(G.VR() < 0.6 ? 'trill' : 'cuckoo', zf);
-      else { const f = G.vrr(2400, 4200); const n = G.vri(2, 4); for (let k = 0; k < n; k++) osc('sine', f * G.vrr(0.9, 1.1), t + k * 0.11, 0.07, 0.018, amb, f * G.vrr(1.1, 1.4)); }
+      const bf = sl && sl.rua ? uf : 1; // (in the court of a great house, over its walls: L-2358)
+      if (G.VR() < 0.25) A.play(G.VR() < 0.6 ? 'trill' : 'cuckoo', zf * bf);
+      else { const f = G.vrr(2400, 4200); const n = G.vri(2, 4); for (let k = 0; k < n; k++) osc('sine', f * G.vrr(0.9, 1.1), t + k * 0.11, 0.07, 0.018 * bf, amb, f * G.vrr(1.1, 1.4)); }
     }
     if (A.ambOn) {
       waveT -= dt; if (coast > 0.12 && waveT <= 0) { waveT = G.vrr(3, 7); A.play('wave', coast * uf); }
