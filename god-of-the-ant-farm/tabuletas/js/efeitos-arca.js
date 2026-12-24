@@ -45,10 +45,10 @@
       pinta = lados[povo];
     const caixa = (f, x, y, z, a, b, c, ch2) => f.em(x, y, z, () => f.caixa(a, b, c, ch2 == null ? .008 : ch2)), metal = f => f.tinta(mc, mr, 1), tabua = f => f.tinta(orla, .55, 0);
     // o corpo: as quatro faces, a moldura, as cantoneiras, os pés, o fundo escuro
-    const folheada = tipo === 'ouro', cedro = C(folheada ? '#e0a448' : tipo === 'bronze' ? '#6a4030' : '#92603c'), junta = C(folheada ? '#8a5a1c' : '#1c0d06');
+    const folheada = tipo !== 'madeira', cedro = C(tipo === 'ouro' ? '#eab04e' : folheada ? '#b06a38' : '#92603c'), junta = C(tipo === 'ouro' ? '#8a5a1c' : folheada ? '#3a1a0a' : '#1c0d06'), meio = tipo === 'ouro' ? .62 : .70;   // (a de madeira é tábua; a de bronze e a de ouro, folheadas; de frente a chapa guarda um pouco da cor dela, ou só refletia o escuro)
     // uma tábua: o veio corrido, uma tira da folha só dela, a beira escura da junta
     const tabuas = (f, w, h, n) => { for (let i = 0; i < n; i++) { const y = (i + .5) / n - .5, a = (i * .37 + .06) % .7; f.tinta(junta, .9, 0); f.em(0, y * h, -.004, () => f.grade(1, 1, (u, v, p) => p.set((u - .5) * w, (v - .5) * h / n, 0)));
-        f.tinta(cedro.clone().multiplyScalar(.86 + .28 * ((i * 5 + n) % 4) / 3), folheada ? .3 : .52, folheada ? 1 : 0).pintura(G('madeira', [0, a, 1, a + .28])); f.em(0, y * h, 0, () => f.grade(1, 1, (u, v, p) => p.set((u - .5) * w, (v - .5) * (h / n - .012), 0))); f.pintura(null); } };
+        f.tinta(cedro.clone().multiplyScalar(.86 + .28 * ((i * 5 + n) % 4) / 3), folheada ? .34 : .52, folheada ? meio : 0).pintura(G('madeira', [0, a, 1, a + .28])); f.em(0, y * h, 0, () => f.grade(1, 1, (u, v, p) => p.set((u - .5) * w, (v - .5) * (h / n - .012), 0))); f.pintura(null); } };
     const calma = c => (folheada ? c : c.clone().lerp(C('#6a4a34'), .30));
     const face = (f, w, h) => { tabuas(f, w, h, 4); const nor = povo === 'nordico', fh = h * (nor ? .72 : povo === 'grego' ? .50 : .40);
       metal(f); for (const s of [-1, 1]) caixa(f, 0, s * (fh / 2 + .012), .012, w - .1, .024, .024, .006);
@@ -77,20 +77,21 @@
     // a tampa, com a dobradiça na origem (atrás, em cima)
     const A = new E.Forma(), pf = perfil[J.tampa](), LP = P + .05, LW = W + .06; A.em(0, 0, P / 2, () => {
       const sup = J.reg ? 'madeira' : null; A.tinta(J.reg ? J.orla : J.cor, .5, 0);
-        if (sup && tipo === 'ouro') A.tinta('#e2a544', .3, 1);                    // (a de ouro tem a tampa folheada; as outras, a laca do povo sobre a madeira)
+        if (sup && folheada) A.tinta(cedro, .3, .9);
         else if (sup) A.tinta(cedro, .46, 0);
         const L = [];
         for (let i = 0; i < pf.length - 1; i++) { L.push([pf[i], pf[i + 1]]); }
       let ns = 0; for (const [a, b] of L) { const d = Math.abs(a[1] - b[1]) > Math.abs(a[0] - b[0]);
         if (sup) { const larga = Math.hypot(a[0] - b[0], a[1] - b[1]) > .3, k = larga ? 4 : 1;   // (uma água de telhado é larga: quatro tábuas)
-          for (let i = 0; i < k; i++, ns++) { const fr = J.tampa === 'redonda' && (ns === 3 || ns === 4), q = (ns * .31) % .72, tr = folheada ? C('#e2a544') : cedro.clone().multiplyScalar(fr ? 1.25 : .86 + .1 * (ns % 3)), em = v => (i + v) / k;
-            const ex = fr ? [0, 1, 2] : [0]; for (const z of ex) { A.tinta(tr, folheada ? .3 : .48, folheada ? 1 : 0).pintura(fr ? G('lavra', [0, ns === 3 ? .5 : 0, 1, ns === 3 ? 1 : .5]) : G('madeira', [0, q, 1, q + .24]));
+          for (let i = 0; i < k; i++, ns++) { const fr = J.tampa === 'redonda' && (ns === 3 || ns === 4), q = (ns * .31) % .72, tr = folheada ? cedro.clone().multiplyScalar(fr ? 1.12 : .92 + .05 * (ns % 3)) : cedro.clone().multiplyScalar(fr ? 1.25 : .86 + .1 * (ns % 3)), em = v => (i + v) / k;
+            const ex = fr ? [0, 1, 2] : [0]; for (const z of ex) { A.tinta(tr, folheada ? .3 : .48, folheada ? .9 : 0).pintura(fr ? G('lavra', [0, ns === 3 ? .5 : 0, 1, ns === 3 ? 1 : .5]) : G('madeira', [0, q, 1, q + .24]));
               A.grade(1, 1, (u, v, p) => { const w = fr ? (z + u) / 3 : u, e = em(v); p.set((w - .5) * LW, mix(a[1], b[1], e), mix(a[0], b[0], e) * LP); }); }
             A.pintura(null); if (!fr && ns % 2 === 0) A.tinta(junta, .9, 0).tubo([[-LW / 2, mix(a[1], b[1], em(0)) + .001, mix(a[0], b[0], em(0)) * LP], [LW / 2, mix(a[1], b[1], em(0)) + .001, mix(a[0], b[0], em(0)) * LP]], .0045, 4, { n: 1 }); }
           continue; }
-        A.grade(povo === 'asteca' || povo === 'egipcio' || povo === 'classico' ? 24 : 1, 1, (u, v, p) => p.set((u - .5) * LW, mix(a[1], b[1], v), mix(a[0], b[0], v) * LP),
-        sup ? {} : { cor: u => { const n = Math.floor(u * 23.99); return povo === 'egipcio' ? (n % 4 === 0 ? [C(mc), mr, 1] : [calma(C(n % 4 === 2 ? '#2fa79a' : '#1f4fae')), .28, 0]) : povo === 'asteca'
-        ? (d ? [n % 3 === 0 ? C(mc) : calma(C('#2fb89a')), n % 3 ? .45 : mr, n % 3 ? 0 : 1] : [cedro.clone().multiplyScalar(.9 + .1 * (n % 2)), .6, 0]) : d ? [n % 4 === 1 ? C('#e8dcc0') : calma(C('#2a52b8')), .24, 0] : [cedro.clone().multiplyScalar(.9 + .1 * (n % 2)), .5, 0]; } });
+        const cor = (n, m) => povo === 'egipcio' ? (n % 4 === 0 ? [C(mc), mr, 1] : [calma(C(n % 4 === 2 ? '#2fa79a' : '#1f4fae')), .28, 0]) : povo === 'asteca'
+        ? (d ? [n % 6 === 0 ? C(mc) : n % 6 === 3 && m ? C('#b8301f') : C(['#2fb89a', '#1c8a80', '#57cfae', '#238f74'][(n * 7 + m * 5) % 4]).multiplyScalar(.86), n % 6 ? .34 : mr, n % 6 ? 0 : 1] : [cedro.clone().multiplyScalar(.9 + .1 * (n % 2)), .6, 0]) : d ? [n % 4 === 1 ? C('#e8dcc0') : calma(C('#2a52b8')), .24, 0] : [cedro.clone().multiplyScalar(.9 + .1 * (n % 2)), .5, 0];
+        // (cada pedra é a sua peça: uma cor só por vértice borrava a outra)
+        const nm = povo === 'asteca' && d ? 2 : 1; for (let n = 0; n < 24; n++) for (let m = 0; m < nm; m++) { const [cc, ru, me] = cor(n, m); A.tinta(cc, ru, me).grade(1, 1, (u, v, p) => { const q = (m + v) / nm; p.set(((n + u) / 24 - .5) * LW, mix(a[1], b[1], q), mix(a[0], b[0], q) * LP); }); }
         }
       for (const s of [-1, 1]) { A.grade(pf.length - 1, 1, (u, v, p) => { const q = pf[Math.round(u * (pf.length - 1))]; p.set(s * LW / 2, mix(q[1], .02, v), mix(q[0], 0, v) * LP); },
         { vira: s < 0 }); } A.pintura(null); A.tinta('#24120a', .95, 0).em(0, .004, 0, Math.PI / 2, 0, 0, 1, () => A.grade(1, 1, (u, v, p) => p.set((u - .5) * W, (v - .5) * P, 0)));

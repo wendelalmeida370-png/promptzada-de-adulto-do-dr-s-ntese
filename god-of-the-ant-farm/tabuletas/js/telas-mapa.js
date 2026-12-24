@@ -24,8 +24,7 @@
       const s = J.estado(e, r.k), [x, y] = PAR[k][i];
       return `<button class="ponto parada ${s} ${r.campeao ? 'campeao' : ''}" data-terra="${k}" data-ac="rival" data-som="tabuleta" data-r="${r.k}" style="left:${x}px;top:${y}px;--cor:${
         A.cor(k)}" aria-label="${r.nome}, ${r.titulo}"><i class="monu" style="--c:${J.ORDEM.indexOf(k)};--l:${i}"></i><span class="fixa">${A.medalhao(k, r.k, { t: r.campeao ? 66 : 56, classe: s === 'feita' ? '' : s === 'vez' ? 'bronze' : 'ferro',
-        mais: s === 'feita' ? `<i class="lacre feito">${A.icone('certo')}</i>` : s === 'fechada' ? `<i class="tranca">${A.icone('cadeado')}</i>` : '' })}${s === 'vez' ?
-        '<i class="chaminha voce"></i>' : ''}<b class="nome">${r.nome}</b><small>${r.campeao ? 'guarda a relíquia' : r.titulo}</small></span></button>`;
+        mais: s === 'feita' ? `<i class="lacre feito">${A.icone('certo')}</i>` : s === 'fechada' ? `<i class="tranca">${A.icone('cadeado')}</i>` : '' })}<b class="nome">${r.nome}</b><small>${r.campeao ? 'guarda a relíquia' : r.titulo}</small></span></button>`;
     }).join('');
     const placa = k => { const ab = J.terraAberta(e, k), f = j.terras[k] || 0, c = f >= 4; return `<button class="ponto placa-terra ${c ? 'feita' : ab ? 'aberta' :
       'fechada'}" data-ac="terra" data-p="${k}" style="left:${NOME[k][0]}px;top:${NOME[k][1]}px;--cor:${A.cor(k)}"><span class="fixa"><span class="medalhao ${c ? '' : ab ? 'bronze' :
@@ -82,7 +81,7 @@
           `<button class="botao menor" disabled>Primeiro, as Sete Colinas</button>` : f < 4 ? `<button class="botao ouro menor" data-ac="rival" data-r="${r.k}">Jogar com ${r.nome}</button>` :
           `<button class="botao menor" disabled>Terra vencida</button>`}</div>`;
       }
-      pe.innerHTML = h;
+      pe.innerHTML = h; A.liga(pe);
     };
     const entra = (k, s) => { terra = k; no.dataset.terra = k; mapa.classList.add('perto'); qq('.parada').forEach(b => b.classList.toggle('aqui', b.dataset.terra === k)); poePe(); return voa(visao(k), s); };
     const longe = s => { terra = null; delete no.dataset.terra; mapa.classList.remove('perto'); poePe(); 

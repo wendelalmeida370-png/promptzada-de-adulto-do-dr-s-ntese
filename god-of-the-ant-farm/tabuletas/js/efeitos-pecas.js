@@ -153,7 +153,7 @@
     }
     f.tinta(me ? '#f0c878' : '#d9a441', .24, 1); for (let i = 0; i < 9; i++) { const t = (i / 8 * 2 - 1) * 1.75, p = em(t); f.em(p[0] * 1.10, .125 + .07 * Math.cos(t), p[2] * 1.10, q => q.bola(.020, .020, .020, 7, 5)); }
     for (let i = 0; i < N; i++) { const t = (i / (N - 1) * 2 - 1) * 1.7, p = em(t), presa = i === 4 || i === 8, h = presa ? .34 : .17 + .03 * (i % 2), y = .05 + .07 * Math.cos(t);
-      q0 = presa ? .056 : .044; f.tinta(dente, .28, pv === 'egipcio' || pv === 'classico' ? 1 : 0).em(p[0] * .98, y, p[2] * .98, Math.PI + p[2] * .22, 0, p[0] * .22, 1, q => q.torno([[q0, 0], [q0 * .96, h * .22], [q0 * .70, h * .58], [q0 * .34, h * .85], [0, h]], 9)); }
+      const q0 = presa ? .056 : .044; f.tinta(dente, .28, pv === 'egipcio' || pv === 'classico' ? 1 : 0).em(p[0] * .98, y, p[2] * .98, Math.PI + p[2] * .22, 0, p[0] * .22, 1, q => q.torno([[q0, 0], [q0 * .96, h * .22], [q0 * .70, h * .58], [q0 * .34, h * .85], [0, h]], 9)); }
   });
   // o nó dos fios do destino
   P('no-ouro', f => { f.tinta('#e6ad48', .28, 1).tubo([...Array(48)].map((_, i) => { const t = i / 48 * TAU; return [(Math.sin(t) + 2 * Math.sin(2 * t)) / 3, (Math.cos(t) - 2 * Math.cos(2 * t)) / 3, -Math.sin(3 * t) / 2.2]; }), .17, 8, { n: 72, anel: true }); });
