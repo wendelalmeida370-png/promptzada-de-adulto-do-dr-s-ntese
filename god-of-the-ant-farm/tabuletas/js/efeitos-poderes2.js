@@ -277,7 +277,9 @@ void main() {
       c.em(1.05, () => c.graos(K.faisca(c3('#c9a6ff'), { g: 1 }), 24, bola(b, .1 * zb, 1.6 * zb)));
   } });
   def('devora', { dura: 1.2, contato: .6, faz(c) {                          // duas fileiras de dentes fecham na beira da mão do outro
-    const a = maoDela(c, .55), z = E.longe(a), b = c.cartao('boca', { p: a, larg: .2 * z, alto: .78, soma: 0, c1: c3('#fff0d6'), c2: c3('#a3121e'), luz: 1.05, e: [0, 5.5], perto: .3 * z });
+    // (a mesa traz a mordida para o meio da tela, a cinco passos do olho: a boca se abre ali, inteira, e não na beira de cima)
+    const a = c.flutua ? E.naTela(0, .2, 4.6) : maoDela(c, .55), z = E.longe(a),
+      b = c.cartao('boca', { p: a, larg: .2 * z, alto: .78, soma: 0, c1: c3('#fff0d6'), c2: c3('#a3121e'), luz: 1.05, e: [0, 5.5], perto: .3 * z });
       c.vai(0, .3, k => { b.larg = mix(.35, 1.15, mola(k)) * z; b.e[0] = mix(.05, 1, sai(k)); }); c.vai(.3, .5, k => { b.e[0] = 1 + .12 * suave(k); b.rot = .05 * Math.sin(k * 20); });
       c.vai(.5, .6, k => { b.e[0] = 1.12 * (1 - entra(k)); b.rot = 0; });
     c.em(.6, () => { c.treme(.55, .3); E.onda(a, { f: -.03, raio: .35 }); c.graos(K.lasca(c.cor.clone().lerp(CLARO, .3)), 26, leque(a, cam.frente, 1.5, [1.4, 3.4], .2));

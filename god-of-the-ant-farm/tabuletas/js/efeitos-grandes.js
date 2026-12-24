@@ -450,7 +450,7 @@ void main() {
   // a chama na borda: línguas em volta da tabuleta, maiores no alto; na mão, do tamanho dela
   defFica('chama', (s, o) => {
     const B = [], cor = c3(o.fria ? '#7ac0ff' : '#ff9a34'), funda = c3(o.fria ? '#1a4ad2' : '#d2340a'), n = [9, 12, 15][Math.round(E.nivelDe())],
-      g = s.cartao('borda', { p: s.L.p, larg: 1, alto: 1.25, e: [.5, .09, .5, 1.25], c1: cor, c2: c3('#ffc27a'), luz: .46, alfa: 0 });
+      g = s.cartao('borda', { p: s.L.p, larg: 1, alto: 1.25, e: [.5, .09, .5, 1.25], c1: cor, c2: c3('#ffc27a'), luz: .36, alfa: 0 });
       for (let i = 0; i < n; i++) { const u = (i + .5) / n; B.push([u, s.cartao('chama', { p: new V3(), pe: .8, larg: .1, alto: 1.7, c1: cor, c2: funda, luz: 1.1, e: [1.2 + r() * .6], alfa: 0 }),
       rr(.8, 1.2), r() * 6]); } let ac = 0;
     return (k, dt, t) => { const L = s.L, z = L.esc, f = s.forca == null ? 1 : s.forca, y = L.y.clone().multiplyScalar(.75).addScaledVector(L.deitada ? L.z : U, .45); g.p.copy(L.em(0, 0, .02));
