@@ -154,11 +154,11 @@ def perna_frente():
     m = []; a = m.append
     f = lambda y, x, z, F, B, L, M, e=2.: (x, y, z, F, B, L, M, e)
     a(musculo('antebraco', mergulho=0, pts=[f(.905, .142, .490, .066, .070, .040, .045), f(.84, .142, .492, .068, .066, .046, .045), f(.76, .136, .494, .060, .054, .042, .040), f(.67, .128, .494, .047, .042, .034, .032), f(.58, .121, .493, .036, .034, .028, .027), f(.52, .117, .492, .032, .031, .027, .026, 2.2), f(.490, .116, .492, .026, .024, .024, .024, 2.2)], osso='antebracoE', fora=(0, 0, 1), k=0.05, passo=.006))
-    a(musculo('extensor-radial', [(.158, .915, .560, .018, .024), (.156, .83, .550, .026, .034), (.144, .73, .536, .024, .030), (.130, .63, .523, .015, .020), (.120, .53, .516, .008, .012), (.116, .47, .522, .005, .010)], ['umeroE'] + ['antebracoE'] * 5, fora=(.35, 0, 1), k=0.022, passo=.004))
+    a(musculo('extensor-radial', [(.158, .915, .560, .018, .024), (.156, .83, .550, .026, .034), (.144, .73, .536, .024, .030), (.130, .63, .523, .015, .020), (.120, .53, .514, .007, .012), (.116, .455, .508, .002, .012)], ['umeroE'] + ['antebracoE'] * 5, fora=(.35, 0, 1), k=0.022, passo=.004))
     a(musculo('extensor-dos-dedos', [(.180, .875, .520, .012, .018), (.176, .79, .512, .018, .024), (.160, .69, .505, .013, .019), (.146, .58, .502, .007, .011), (.146, .50, .502, .005, .008)], 'antebracoE', k=0.016, passo=.004))
     a(musculo('ulnar', [(.166, .855, .440, .016, .022), (.164, .77, .452, .020, .026), (.148, .66, .456, .013, .020), (.132, .56, .452, .008, .013), (.124, .50, .448, .006, .010)], 'antebracoE', fora=(1, 0, -.5), k=0.018, passo=.004))
     a(musculo('flexores', [(.130, .86, .425, .024, .032), (.128, .77, .444, .024, .032), (.122, .66, .452, .015, .024), (.117, .56, .454, .010, .017), (.116, .50, .450, .008, .013)], 'antebracoE', fora=(-.2, 0, -1), k=0.022, passo=.004))
-    a(ovo('olecrano', (.157, .872, .396), (.019, .032, .027), 'antebracoE', k=.045))
+    a(ovo('olecrano', (.154, .876, .402), (.021, .036, .031), 'antebracoE', k=.060))
     # the knee: one flat shield from the end of the forearm to the head of the cannon, wide above, drawn in below; the pisiform behind, the canal of the tendons
     a(musculo('joelho', mergulho=0, tampa=0, pts=[f(.560, .119, .492, .020, .018, .018, .018, 2.), f(.525, .118, .492, .030, .026, .029, .028, 2.3), f(.495, .117, .492, .0310, .028, .0355, .0350, 2.6), f(.465, .116, .492, .0318, .028, .0395, .0385, 2.8), f(.440, .1155, .493, .0318, .028, .0395, .0380, 2.9), f(.415, .115, .494, .0312, .027, .0365, .0355, 2.8), f(.392, .1145, .495, .0285, .024, .0315, .0310, 2.6), f(.370, .114, .497, .0262, .020, .0262, .0262, 2.3), f(.348, .1135, .498, .0180, .014, .0175, .0180, 2.1), f(.326, .113, .498, .010, .008, .009, .009, 2.)],
         osso=['antebracoE'] * 4 + ['antebracoE:.5 canelaE:.5'] + ['canelaE'] * 5, fora=(0, 0, 1), k=.012, passo=.005))
@@ -344,7 +344,10 @@ def esculpe(h=.004, pose='repouso', regiao=None, relevos=True, tensao=.010):
     for o in ('cascoE', 'cascoD', 'cascoTE', 'cascoTD'): R, t = M[o]; q = (v - t) @ R - ESQ.cab[o]; b = (np.linalg.norm(q * (1, 0, 1), axis=1) < .13) & (np.abs(q[:, 1]) < .1); casco = np.maximum(casco, b * np.clip((-.008 + .42 * (q[:, 2] - .040) - q[:, 1]) / .004 + .5, 0, 1))
     # (and the bare skin of the lids' rims, darker as in every horse: without it the eye reads round and startled from ten paces)
     R, t = M['cabeca']; casco = np.maximum(casco, 1.8 * borda_do_olho((v - t) @ R))
-    cor = cor * (1 - .34 * casco[:, None]); return dict(v=v, f=f, n=n, c=cor), M, c
+    cor = cor * (1 - .34 * casco[:, None])
+    # (the short dark hair the mane is born in, a hand down the side it falls on: when the mane lifts in the gallop no bare neck shows between the locks)
+    from scipy.spatial import cKDTree; Q = _posa(np.array([e[0] for e in CRISTA], float), pesos([e[1] for e in CRISTA], len(CRISTA)), M); u = np.linspace(0, 1, 160); x = np.linspace(0, 1, len(Q)); Q = np.stack([np.interp(u, x, Q[:, a]) for a in range(3)], 1); perto = np.flatnonzero((v[:, 1] > 1.40) & (v[:, 2] > .28)); d, i = cKDTree(Q).query(v[perto]); lado = v[perto, 0] - Q[i, 0]; vai = np.clip((np.where(lado < 0, .085, .022) - d) / np.where(lado < 0, .045, .014), 0, 1) * np.clip((u[i] - .02) / .05, 0, 1) * np.clip((.99 - u[i]) / .03, 0, 1)
+    cor[perto] += (np.array([.190, .174, .160]) - cor[perto]) * (vai * vai * (3 - 2 * vai) * .92)[:, None]; return dict(v=v, f=f, n=n, c=cor), M, c
 
 
 def globos(M):
