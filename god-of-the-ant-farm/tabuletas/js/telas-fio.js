@@ -21,6 +21,7 @@
       if (T.Mesa.ajusta) T.Mesa.ajusta({ ligeiro: !!g().ajustes.rapido });
       const res = await T.Mesa.partida(Object.assign({}, p, { lugar: r && r.taverna, aposta: 1, destinos: Object.keys(g().destinos) })); if (!res) return null;
       for (const id of conta.jogadas) if (pts[id] && (!conta.melhor || pts[id] > conta.melhor.pontos)) conta.melhor = { id, pontos: pts[id], f: fs[id] };
+      if (res.conta && res.conta.melhor && T.CARTAS[res.conta.melhor.id]) conta.melhor = res.conta.melhor;   // (a mesa sabe também o que a tabuleta do destino levou)
       return Object.assign({}, res, { conta: Object.assign({}, res.conta, conta) });
     } finally {
       if (typeof larga === 'function') larga();              // o que se mudou na pausa da mesa vale para o jogo todo

@@ -163,8 +163,8 @@ void frente( vec2 uv ) {
   // ---- acesa: as brasas respiram nos sulcos e a luz delas entra na pintura
   if ( uAcesa > .01 ) {
     float n = fb( uv * vec2( 7., 9.8 ) + vec2( 0., - uT * .55 ) ), sopro = .8 + .2 * sin( uT * 2.3 + uFase * 5. ), fio = clamp( j * ( 1. - j ) * 4., 0., 1. );
-    gEmi += rampaFogo( ( .22 + n * n * 2.6 ) * max( mm.g, fio * .55 ) * sopro ) * uAcesa * .95;
-    float e = max( abs( uv.x - .5 ), abs( uv.y - .5 ) * 1.4 - .2 ); gEmi += gAlb * vec3( 1., .36, .08 ) * smoothstep( .16, .5, e ) * ( .8 + n ) * uAcesa * 1.1 * sopro;
+    gEmi += rampaFogo( ( .22 + n * n * 2.6 ) * max( mm.g, fio * .55 ) * sopro ) * uAcesa * .55;
+    float e = max( abs( uv.x - .5 ), abs( uv.y - .5 ) * 1.4 - .2 ); gEmi += gAlb * vec3( 1., .36, .08 ) * smoothstep( .16, .5, e ) * ( .8 + n ) * uAcesa * .55 * sopro;
   }
   // ---- quem falta no Álbum: só o vulto
   if ( uSom > .01 ) {
@@ -213,7 +213,7 @@ void compoe() {
   if ( vLado < 1.5 ) normal = normalize( normalize( vTg ) * q.x + normalize( vBt ) * q.y + Nf * qz ); else normal = normalize( normal + ( normalize( vTg ) * q.x + normalize( vBt ) * q.y ) * .5 ); }
 `;
   // o que reflete a chama em cheio chega ao branco sem perder o ouro: aperta o excesso guardando a cor
-  const MACIO = 'vec3 semLuz = outgoingLight - totalEmissiveRadiance; float mx = max( semLuz.r, max( semLuz.g, semLuz.b ) ); outgoingLight = semLuz * ( mx > .55 ? ( .55 + ( 1. - exp( - ( mx - .55 ) * .55 ) ) * 1.0 ) / mx : 1. ) + totalEmissiveRadiance;\n';
+  const MACIO = 'outgoingLight -= totalSpecular * ( 1. - metalnessFactor ) * .62;\nvec3 semLuz = outgoingLight - totalEmissiveRadiance; float mx = max( semLuz.r, max( semLuz.g, semLuz.b ) ); outgoingLight = semLuz * ( mx > .55 ? ( .55 + ( 1. - exp( - ( mx - .55 ) * .55 ) ) * 1.0 ) / mx : 1. ) + totalEmissiveRadiance;\n';
   const LER = k => `#include <lights_fragment_begin>
 { IncidentLight li; li.direction = normalize( vec3( - .42, .62, .66 ) ); vec3 nf = normalize( cross( vTg, vBt ) ), lc = li.direction;
 #if NUM_SPOT_LIGHTS > 0
@@ -246,7 +246,7 @@ void compoe() {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_PARS).replace('#include <beginnormal_vertex>', NORMAL_V).replace('#include <begin_vertex>', BEGIN_V);
       s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + FRAG_PARS)
-        .replace('#include <map_fragment>', 'compoe();\ndiffuseColor.rgb = gAlb;\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( gRug, .05, 1. );\n').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = clamp( gMet, 0., 1. );\n')
+        .replace('#include <map_fragment>', 'compoe();\ndiffuseColor.rgb = gAlb * mix( vec3( 1. ), clamp( gAlb * 1.35 + .42, 0., 1.12 ), .8 );\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( gRug, .05, 1. );\n').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = clamp( gMet, 0., 1. );\n')
         .replace('#include <normal_fragment_maps>', NORMAL_F).replace('#include <lights_fragment_begin>', LER('3.7')).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gEmi;\n')
         .replace('#include <opaque_fragment>', MACIO + 'outgoingLight = mix( outgoingLight, vec3( luz3( outgoingLight ) ) * vec3( .34, .30, .27 ), uEsc * .82 );\n#include <opaque_fragment>');
     };
@@ -298,7 +298,7 @@ void main() {
   float y = max( vH.y, 0. ), d = 1. - y, macio = smoothstep( - .25, 0., vH.y );
   vec3 c = uBriC * uBrilho * ( d * d * d * .42 + exp( - y * 24. ) * .6 );
   vec2 q = vP * 11. + vec2( sin( uT * 1.3 + vP.y * 5. ) * .5, - uT * 3.2 ); float n = vn( q ) * .62 + vn( q * 2.1 + vec2( 3., - uT * 2. ) ) * .38, f = smoothstep( y * 1.15, y * 1.15 + .42, n * ( 1. - y * .35 ) ) * d;
-  c += ( vec3( 1., .22, .02 ) * f * 1.15 + vec3( 1., .50, .10 ) * f * f * f * 1.5 + vec3( 1., .26, .04 ) * d * d * .16 ) * uAcesa * .85;
+  c += ( vec3( 1., .22, .02 ) * f * 1.15 + vec3( 1., .50, .10 ) * f * f * f * 1.5 + vec3( 1., .26, .04 ) * d * d * .16 ) * uAcesa * .48;
   c *= macio * ( 1. - uEsc );
 #ifdef TONE_MAPPING
   c = 1. - exp( - c * .9 );

@@ -153,7 +153,7 @@ void main() {
   };
   Lz.peso = () => (A ? W * H * (8 + 8 * A.samples + 4 * A.samples) + B.reduce((a, b) => a + b.width * b.height * 8, 0) : 0) / 1048576;
   const flashes = new Set(); Lz.clarao = c => { const o = { c, k: 0, fim: () => flashes.delete(o) }; flashes.add(o); return o; };
-  Lz.exposicao = 1; Lz.vinheta = .62; Lz.halo = .42;
+  Lz.exposicao = 1; Lz.vinheta = .62; Lz.halo = .34;
   const ondas = [], po = new THREE.Vector3(); Lz.onda = (p, o) => { if (A && ondas.length < 3) ondas.push(Object.assign({ p: p.clone(), i: 0, dura: .55, raio: .5, larg: .07, f: .03 }, o)); };
   Lz.desenha = function (dt) {
     for (let i = ondas.length - 1; i >= 0; i--) if ((ondas[i].i += dt || 0) >= ondas[i].dura || ondas[i].morto) ondas.splice(i, 1);

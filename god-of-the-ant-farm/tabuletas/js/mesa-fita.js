@@ -314,6 +314,7 @@
   P.leva = async p => {
     const alvo = M.el['gloria' + p.lado].getBoundingClientRect(), x1 = alvo.left - M.L.x0 + alvo.width / 2, y1 = alvo.top - M.L.y0 + alvo.height / 2;
     M.raiz.classList.add('contando'); M.som('voa', { de: p.lado ? -.2 : .2 }); const todas = M.of.splice(0); const fim = M.pontoTela(x1, y1, 3.2);
+    M.decidiu = { lado: p.lado, id: M.lutam[p.lado], of: p.oferendas[p.oferendas.length - 1], pontos: p.pontos };
     if (p.lado === 0) { const id = M.lutam[0]; M.venceramMinhas.push(id); if (!M.melhor || p.pontos > M.melhor.pontos) M.melhor = { id, pontos: p.pontos, f: M.f[0] }; }
     const e = M.efeito('gloria', { de: M.altarV().add(V(0, .4, 0)), para: fim, forca: p.pontos, povo: p.lado ? M.povoOutro : M.voce.povo, lado: p.lado });
     await Promise.all(todas.map((o, i) => { const de = o.g.position.clone(), s0 = o.g.scale.x;
@@ -407,8 +408,11 @@
       q.quebrou = 1; } await M.dorme(1.3);
     for (const l of [0, 1]) { const q = M.duelo[l]; M.duelo[l] = null; M.placa(l, null); if (q) q.tira(.3); } await M.dorme(.3);
   };
-  const PORQUE = { gloria: (v, g) => `${Math.max(...g)} a ${Math.min(...g)} de glória`, recusa: v => v === 0 ? 'O outro não quis pagar para ver.' : 'Você entregou no ' +
-    'dobro.', desiste: v => v === 0 ? 'O outro entregou a partida.' : 'Você entregou a partida.', destino: () => 'Decidido pela tabuleta do destino' };
+  // por que acabou: os números, quem decidiu e o que levou («13 a 6: Medusa levou a coroa»)
+  M.porque = () => { const d = M.decidiu, p = M.acabou; if (!p || p.por !== 'gloria' && p.por !== 'destino') return ''; const g = p.gloria || M.glorias, n = `${Math.max(...g)} a ${Math.min(...g)}`;
+    return d && d.id && d.of && d.lado === p.vence ? `${n}: ${nome(d.id)} levou ${artigo(T.Regra.oferenda(d.of).nome)}` : ''; };
+  const PORQUE = { gloria: (v, g) => M.porque() || `${Math.max(...g)} a ${Math.min(...g)} de glória`, recusa: v => v === 0 ? 'O outro não quis pagar para ver.' : 'Você entregou no ' +
+    'dobro.', desiste: v => v === 0 ? 'O outro entregou a partida.' : 'Você entregou a partida.', destino: () => 'Empate: a tabuleta do destino decidiu' };
   P.fim = async p => {
     M.acabou = p; M.fase = 'fora'; M.convida(''); M.frase(''); M.dizAltar(null); M.raiz.classList.remove('trocando'); M.raiz.classList.add('fim', 'lutando');
     T.tenta('mesa.tensao', () => T.Som.tensao(0));

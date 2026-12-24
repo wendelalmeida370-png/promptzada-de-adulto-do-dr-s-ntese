@@ -28,7 +28,7 @@
     const feito = mel && (mel.txt || (mel.pontos ? 'levou ' + mel.pontos + ' de glória' : mel.f ? 'chegou a ' + mel.f + ' de força' : 'a melhor da partida'));
     no.innerHTML += `<i class="r-raios" aria-hidden="true"></i><div class="r-corpo rola"><div class="r-topo"><h1 class="nome ouro-batido">${v ? 'Vitória!' : 'Hoje não'}</h1>
       <div class="r-placar">${A.medalhao(p.voce.povo, null, { t: 62, classe: v ? '' : 'bronze' })}<b class="nome">${a}</b><i class="risco"></i><b class="nome">${b}</b>${A.medalhao(p.outro.povo,
-        p.rival, { t: 62, classe: v ? 'bronze' : '' })}</div><p class="r-por">${T.esc((POR[res.por] || POR.gloria)[v ? 0 : 1])}</p></div>
+        p.rival, { t: 62, classe: v ? 'bronze' : '' })}</div><p class="r-por">${T.esc(res.porque ? res.porque + '.' : (POR[res.por] || POR.gloria)[v ? 0 : 1])}</p></div>
       <blockquote class="balao"><p>${T.esc(T.Falas.diz(p.rival, v ? 'perde' : 'vence'))}</p><cite>${T.esc(riv.nome)}</cite></blockquote>
       <div class="tabua r-ganhos">${serie ? `<p class="r-serie nome">${serie.acabou ? 'A disputa foi de ' + riv.nome + ': ' + serie.d + ' a ' + serie.v + '. Pode tentar de novo.' :
         'Melhor de três: ' + serie.v + ' a ' + serie.d}</p>` : ''}
@@ -43,7 +43,7 @@
         'Abrir as arcas' : 'Abrir a arca') : 'Seguir'}</button></div></div>`;
     // o que se ganhou chega um por um; um toque mostra tudo
     const fig = qq('.r-premios figure'), mostra = i => { if (fig[i] && !fig[i].classList.contains('veio')) { fig[i].classList.add('veio');
-      S.som(grandes[i].t === 'arca' ? 'arca.cai' : grandes[i].t === 'dourada' ? 'dourar' : 'premio'); S.vibra(12); } }; const rel = [], ms = S.calmo() ? 0 : 1;
+      S.som(grandes[i].t === 'arca' ? 'arca.cai' : grandes[i].t === 'dourada' ? 'dourar' : 'arca.pega'); S.vibra(12); } }; const rel = [], ms = S.calmo() ? 0 : 1;
     fig.forEach((f, i) => rel.push(setTimeout(() => mostra(i), ms * (900 + i * 520)))); rel.push(setTimeout(() => { const l = q('.r-colar .colar'); if (l && colar) { [...l.children].forEach((x,
       i) => x.classList.toggle('cheia', i < colar.total)); l.classList.add('novas'); } }, ms * (1000 + fig.length * 520)));
     limpa(() => rel.forEach(clearTimeout)); no.addEventListener('pointerdown', () => fig.forEach((_, i) => mostra(i)), { once: true });
