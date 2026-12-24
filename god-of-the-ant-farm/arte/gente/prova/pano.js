@@ -6,7 +6,7 @@
   const GP = window.__GP;
   // cor: the wool (linear); palida: where the sun and the wash took it; fundo: what the light becomes in a fold; pelo: the loose hair against the light
   const COR = {
-    pai: { cor: [0.192, 0.138, 0.105], palida: [0.325, 0.255, 0.208], fundo: [1.0, 0.765, 0.60], pelo: [0.62, 0.50, 0.37], fio: 0.85, linha: [0.36, 0.29, 0.21], corda: [0.30, 0.215, 0.125], gasto: 1.0, cerzido: [-0.140, 0.070, 0.021, 0.017] },
+    pai: { cor: [0.192, 0.138, 0.105], palida: [0.325, 0.255, 0.208], fundo: [1.0, 0.765, 0.60], pelo: [0.62, 0.50, 0.37], fio: 0.85, linha: [0.36, 0.29, 0.21], corda: [0.30, 0.215, 0.125], gasto: 1.0, cerzido: [-0.140, 0.070, 0.014, 0.011] },
     filha: { cor: [0.160, 0.044, 0.037], palida: [0.335, 0.168, 0.140], fundo: [1.0, 0.58, 0.52], pelo: [0.58, 0.37, 0.32], fio: 0.7, linha: [0.42, 0.13, 0.08], corda: [0.42, 0.33, 0.22], gasto: 0.35, cerzido: [9, 9, 1, 1] },
   };
   const PARS = `
@@ -32,8 +32,8 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
 		float dg = pnAx < pnB.x ? cm.y : length( vec2( pnAx - pnB.x, cm.y ) ), dm = cm.y < pnB.y ? pnA.y * 0.5 - pnAx : 9.0, db = pnA.z - cm.y, d = min( dg, min( dm, db ) ), s = dg < min( dm, db ) ? cm.x : dm < db ? cm.y : cm.x;
 		vec2 inc = ( fi.xy * 2.0 - 1.0 ) * pnB.w * ( 0.12 + 0.88 * vf );
 		// (the darn: another wool, over and under, by a hand in a hurry; its rim goes in and out)
-		vec2 q = ( cm - pnD.xy ) / pnD.zw; q += ( vec2( pnR( cm.y * 900.0 ), pnR( cm.x * 900.0 + 31.0 ) ) - 0.5 ) * 0.22; float ce = step( max( abs( q.x ), abs( q.y ) ), 1.0 ) * step( vCu.y, 0.5 );
-		if ( ce > 0.5 ) { vec2 g = cm / 0.0021, e = fract( g ) - 0.5; float k = step( 0.5, fract( ( floor( g.x ) + floor( g.y ) ) * 0.5 ) ), a = k > 0.5 ? e.x : e.y, b = k > 0.5 ? e.y : e.x, px = 0.0021 / max( length( fwidth( cm ) ), 1e-6 ), viz = smoothstep( 1.2, 3.0, px ); vec2 n = k > 0.5 ? vec2( a * 1.3, b * 0.7 ) : vec2( b * 0.7, a * 1.3 ); inc = mix( vec2( 0.0 ), n, viz ); c = pnLin * ( 0.72 + 0.4 * pnH( k > 0.5 ? vec2( floor( g.x ), 1.0 ) : vec2( floor( g.y ), 2.0 ) ) ); f2 = mix( 0.88, 1.12 - 1.4 * a * a - 0.5 * b * b, viz ); }
+		vec2 q = ( cm - pnD.xy ) / pnD.zw; q += ( vec2( pnR( cm.y * 900.0 ), pnR( cm.x * 900.0 + 31.0 ) ) - 0.5 ) * 0.62; float ce = step( max( abs( q.x ), abs( q.y ) ), 1.0 ) * step( vCu.y, 0.5 );
+		if ( ce > 0.5 ) { vec2 g = cm / 0.0021, e = fract( g ) - 0.5; float k = step( 0.5, fract( ( floor( g.x ) + floor( g.y ) ) * 0.5 ) ), a = k > 0.5 ? e.x : e.y, b = k > 0.5 ? e.y : e.x, px = 0.0021 / max( length( fwidth( cm ) ), 1e-6 ), viz = smoothstep( 1.2, 3.0, px ); vec2 n = k > 0.5 ? vec2( a * 1.3, b * 0.7 ) : vec2( b * 0.7, a * 1.3 ); inc = mix( vec2( 0.0 ), n, viz ); c = mix( pnCor * 1.45, pnLin, 0.22 ) * ( 0.76 + 0.34 * pnH( k > 0.5 ? vec2( floor( g.x ), 1.0 ) : vec2( floor( g.y ), 2.0 ) ) ); f2 = mix( 0.88, 1.12 - 1.4 * a * a - 0.5 * b * b, viz ); }
 		// (the border: tablet woven, sewn on)
 		if ( pnC.x > 0.0 && cm.y < pnC.x && pnAx < pnB.x + 0.024 ) { vec3 bc = texture2D( pnBar, vec2( cm.x / pnC.y, cm.y / pnC.x ) ).rgb; c = mix( bc, pnCor * 1.25, 0.16 ) * mix( 1.0, tom, 0.8 ); c = mix( c, c * 1.25 + 0.012, pal * 0.5 ); f2 = mix( 1.0, f2, 0.25 ); inc *= 0.35; float r = min( pnC.x - cm.y, pnB.x + 0.024 - pnAx ); inc.y += - 0.55 * smoothstep( 0.0016, 0.0, r ); pnAO *= mix( 0.8, 1.0, smoothstep( 0.0, 0.0018, r ) ); }
 		else if ( pnC.x > 0.0 && cm.y < pnC.x + 0.0025 && pnAx < pnB.x + 0.026 ) pnAO *= 0.62;

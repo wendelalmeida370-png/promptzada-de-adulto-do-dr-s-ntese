@@ -29,7 +29,7 @@ uniform vec4 oR; uniform vec4 oI; uniform vec4 oQ; uniform vec3 oBranco; uniform
 // oPuxa: how far towards its light the game's own shadows are read (in the depth of the sun's picture, in metres): past the heads, whose shades the stage's fine picture throws — as the skin does
 // oQ: how much of the veins, of the amber, of the old man's ring, how far the light that rules is spread (its half angle)
 varying vec3 vOd; varying vec3 vOs; varying vec3 vOq; varying vec3 vOn;
-int oE; float oS1; vec3 oP; vec3 oN; vec3 oNb; vec3 oVi; vec3 oAlb; vec3 oIri; vec3 oNi; vec2 oU; float oMi; float oMc; float oUp; float oLo; float oCeu; vec3 oNvd; float oLarg; float oPup; float oMole; vec3 oFr; float oVala; float oGota;
+int oE; float oS1; vec3 oP; vec3 oN; vec3 oNb; vec3 oVi; vec3 oAlb; vec3 oIri; vec3 oNi; vec2 oU; float oMi; float oMc; float oUp; float oLo; float oCeu; vec3 oNvd; float oLarg; float oPup; float oMole; vec3 oFr; float oVala; float oGota; float oDentro = 0.0;
 float oCurva( int k, float x ) { float t = clamp( x, - 15.5, 15.5 ) / 14.0; int b = ( oE * 2 + k ) * 6; return oLid[ b ] + t * ( oLid[ b + 1 ] + t * ( oLid[ b + 2 ] + t * ( oLid[ b + 3 ] + t * ( oLid[ b + 4 ] + t * oLid[ b + 5 ] ) ) ) ); }
 // (a ray from a point of the globe, of the socket's frame: how much of it goes out between the lids. m: how soft their edge is, in millimetres. The lashes let a part of it by)
 float oPalp( vec3 p, vec3 d, float m, out float pestana ) {
@@ -53,7 +53,8 @@ vec3 oDifusa( vec3 Lv, vec3 cor ) {
 vec3 oBrilho( vec3 Lv, vec3 cor ) {
 	vec3 L = Lv * oV; vec3 r = reflect( - oVi, oN ); float a = oQ.w * ( 1.0 + 1.6 * oMole ), f2 = oLarg * oLarg, a2 = a * a + f2 + 0.040 * oMole, x = 2.0 * ( 1.0 - dot( r, L ) ) / a2;
 	float d = mix( 1.0 - smoothstep( 0.35, 1.55, x ), exp( - x * 1.2 ) * 0.8, oMole ) * 1.05 / a2 / PI; if ( d <= 0.0 ) return vec3( 0.0 ); float e; float p = oPalp( oP, L, 0.22, e );
-	return min( cor * d * oFr * p * ( 1.0 - 0.75 * e ), vec3( 9.0 ) ) * ( 1.0 - 0.9 * oVala ) * oGota;
+	// (in a hall the one touch of light is the painter's, below: the flame's own picture beside it was a second button)
+	return min( cor * d * oFr * p * ( 1.0 - 0.75 * e ), vec3( 9.0 ) ) * ( 1.0 - 0.9 * oVala ) * oGota * ( 1.0 - 0.88 * oDentro * ( 1.0 - oMole ) );
 }
 // what stands before the face, as the wet mirrors it. ceu, chao: the light of the sky and of the ground there; fogo: the light of the room's fire and the way it comes from
 vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
@@ -66,9 +67,9 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 	if ( dentro > 0.01 ) {
 		// (a hall: dark, with its tall windows where the day comes in, and columns; at night its fire low and wide)
 		float j = az * 1.9099, k = abs( fract( j ) - 0.5 ), lj = larg + 0.05, jan = smoothstep( 0.19 + lj, 0.19 - lj, k ) * smoothstep( 0.16 - lj, 0.16 + lj, w.y ) * smoothstep( 0.66 + 2.0 * lj, 0.66 - 2.0 * lj, w.y ) * step( 0.45, fract( sin( floor( j ) * 12.9898 ) * 43758.5453 ) );
-		vec3 s = ceu * ( 0.10 + 0.25 * smoothstep( 0.2, - 0.5, w.y ) + 2.8 * jan ); float q = dot( w, df ); s += fogo * ( 0.22 + 0.30 * smoothstep( 0.1, - 0.6, w.y ) + 5.5 * pow( saturate( q ), 26.0 ) + 1.2 * pow( saturate( q ), 5.0 ) ); f = mix( f, s, dentro );
+		vec3 s = ceu * ( 0.10 + 0.25 * smoothstep( 0.2, - 0.5, w.y ) + 2.8 * jan ); float q = dot( w, df ); s += fogo * ( 0.22 + 0.30 * smoothstep( 0.1, - 0.6, w.y ) + 0.8 * pow( saturate( q ), 26.0 ) + 0.8 * pow( saturate( q ), 5.0 ) ); f = mix( f, s, dentro );
 		// (and by night the fire's own touch, high on the pupil's edge by its side, as out of doors the sky's)
-		vec3 lf = df * oV, dc2 = normalize( vec3( clamp( lf.x, - 0.42, 0.42 ), 0.50, 0.80 ) ); toque += fogo * dentro * 22.0 * ( 1.0 - 0.8 * oMole ) * smoothstep( 0.13 + larg, 0.13 - larg - 0.05, acos( clamp( dot( r, dc2 ), - 1.0, 1.0 ) ) );
+		vec3 lf = df * oV, dc2 = normalize( vec3( 0.34 * smoothstep( - 0.25, 0.25, lf.x ) - 0.17, 0.44, 0.84 ) ); toque += fogo * dentro * 260.0 * ( 1.0 - oMole ) * smoothstep( 0.115 + larg, 0.115 - larg - 0.05, acos( clamp( dot( r, dc2 ), - 1.0, 1.0 ) ) );
 	}
 	float e; float p = oPalp( oP, r, 0.28 + larg, e ), fio = 0.62 + 0.38 * sin( r.x * 46.0 + 3.0 * sin( r.x * 9.0 ) ); e *= mix( 0.5, fio, smoothstep( 0.10, 0.03, oLarg ) );
 	// (the brow and the nose are before the eye too: dark, the colour of flesh in shade)
@@ -117,10 +118,10 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 		// the tear: a thread of water in the corner between the lid and the globe
 		oN = normalize( vOn ); oNb = oN; oAlb = mix( oBranco * 0.8, oCanto, 0.62 ); oCeu = max( oCeu, 0.40 ); oMole = 0.30;
 		// (it is not a wire: the water stands higher here and lower there, and its light breaks)
-		oGota = 0.05 + 0.20 * smoothstep( - 0.5, 0.9, sin( oP.x * 1.3 + 1.0 + oS1 ) + 0.5 * sin( oP.x * 3.7 ) );
+		oGota = ( 0.04 + 0.20 * smoothstep( 6.5, 11.0, abs( oP.x ) ) ) * smoothstep( - 0.5, 0.9, sin( oP.x * 1.3 + 1.0 + oS1 ) + 0.5 * sin( oP.x * 3.7 ) );
 	}
 	// (where the lid lies on the globe no light reaches, whatever its side: the soft dark band under the upper one, a finer one over the lower)
-	if ( vOq.y < 0.5 || vOq.y > 2.5 ) { float so = ( 1.0 - 0.66 * exp( - du * 0.78 ) ) * ( 1.0 - 0.30 * exp( - dl * 2.2 ) ); vec3 sc = pow( vec3( so ), vec3( 0.88, 1.05, 1.12 ) ); oAlb *= sc; oIri *= sc; }
+	if ( vOq.y < 0.5 || vOq.y > 2.5 ) { float so = ( 1.0 - 0.74 * exp( - du * 0.66 ) ) * ( 1.0 - 0.30 * exp( - dl * 2.2 ) ); vec3 sc = pow( vec3( so ), vec3( 0.88, 1.05, 1.12 ) ); oAlb *= sc; oIri *= sc; }
 	oNvd = oV * oN; float nv = saturate( dot( oN, oVi ) ); oLarg = length( fwidth( oN ) ); oFr = vec3( 0.024 + 0.976 * pow( 1.0 - nv, 5.0 ) * 0.7 ) * ( 1.0 - 0.88 * oVala );   // (the furrow round the cornea turns the mirror so fast that a light there would be a chip on the edge of the iris: the tear fills it)
 	if ( vOq.y > 0.5 && vOq.y < 1.5 ) oFr = max( oFr, vec3( mix( 0.10, 0.03, smoothstep( 0.12, 0.45, fwidth( oP.x ) + fwidth( oP.y ) ) ) ) );   // (water in a hollow gathers what is before it: some of the line is always lit. From afar it goes, or it draws the eye with a chalk)
 	normal = normalize( oV * oNb ); diffuseColor.rgb = mix( oAlb, oIri, oMi );
@@ -155,7 +156,7 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
       ['v', '#include <project_vertex>', '#include <project_vertex>\n\t{ vec4 oz = projectionMatrix * vec4( mvPosition.xyz * ( 1.0 + ( oQual < 1.5 ? oAtras : oQual > 5.5 ? - 0.0007 : - 0.0009 ) / length( mvPosition.xyz ) ), 1.0 ); gl_Position.z = oz.z / oz.w * gl_Position.w; }'],
       ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra + FRAG_PARS], ...RECEBE,
       ['l', 'directionalLightShadow.shadowBias', 'directionalLightShadow.shadowBias - oPuxa.x'], ['l', 'pointLightShadow.shadowBias', 'pointLightShadow.shadowBias - oPuxa.y / ( pointLightShadow.shadowCameraFar - pointLightShadow.shadowCameraNear )'],
-      ['f', '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG], ['f', '#include <lights_fragment_maps>', LUZ],
+      ['l', 'gxIn = gxVolAt( gxWP, gxNW, gxV, gxVD, gxVS );', 'gxIn = gxVolAt( gxWP, gxNW, gxV, gxVD, gxVS ); oDentro = gxIn;'], ['f', '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG], ['f', '#include <lights_fragment_maps>', LUZ],
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'reflectedLight.directDiffuse += oDifusa( directLight.direction, directLight.color ) * RECIPROCAL_PI;'],
       ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'reflectedLight.directSpecular += oBrilho( directLight.direction, directLight.color );'],
       ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', INDIRETA],

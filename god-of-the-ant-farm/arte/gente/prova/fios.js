@@ -35,14 +35,14 @@ float fiHash( float a, float b ) { return fract( sin( a * 127.1 + b * 311.7 ) * 
   const FRAG_P = FURO + `
 varying vec3 vFT;
 uniform vec3 fiRaiz; uniform vec3 fiPonta; uniform vec3 fiAlvo; uniform float fiFino;
-vec3 fiTg; vec4 fiA; float fiN; float fiLuz; float fiPara; vec3 fiCor; float fiAlvura;
+vec3 fiTg; vec4 fiA; float fiN; float fiLuz; float fiPara; vec3 fiCor; float fiAlvura; float fiBrilho;
 // (light in the hair: what stands before the point, as a thickness — it dies little by little, the blue first)
 vec3 fiPassa( vec3 p, vec3 n ) {
 	if ( gpK.x < 0.5 ) return vec3( 1.0 );
 	vec3 u = gpUV( p + n * gpK.y * 0.8 ); if ( u.x <= 0.0 || u.y <= 0.0 || u.x >= 1.0 || u.y >= 1.0 || u.z >= 1.0 ) return vec3( 1.0 );
-	float a = gpGrao( gl_FragCoord.xy ) * 6.2831853; mat2 R = mat2( cos( a ), sin( a ), - sin( a ), cos( a ) ); vec3 s = vec3( 0.0 );
+	float a = gpGrao( gl_FragCoord.xy ) * 6.2831853; mat2 R = mat2( cos( a ), sin( a ), - sin( a ), cos( a ) ); vec3 s = vec3( 0.0 ); float z = gpZ( u.z );
 	vec3 k = mix( vec3( 230.0, 330.0, 430.0 ), vec3( 120.0, 128.0, 140.0 ), fiAlvura );
-	for ( int i = 0; i < 12; i ++ ) { float f = float( i ) + 0.5, r = sqrt( f / 12.0 ), t = f * 2.3999632; vec2 o = R * vec2( cos( t ), sin( t ) ) * r * 2.6 / 1024.0; float d = max( u.z - texture2D( gpMapa, u.xy + o ).r - 0.0004, 0.0 ) * gpK.z; s += exp( - k * d ) * step( d, 0.09 ); }
+	for ( int i = 0; i < 12; i ++ ) { float f = float( i ) + 0.5, r = sqrt( f / 12.0 ), t = f * 2.3999632; vec2 o = R * vec2( cos( t ), sin( t ) ) * r * 2.6 / 1024.0; float d = max( z - gpZ( texture2D( gpMapa, u.xy + o ).r ) - 0.0004 * gpK.z, 0.0 ); s += exp( - k * d ) * step( d, 0.09 ); }
 	return s / 12.0;
 }
 vec3 fiManda( vec3 p, vec3 n, vec3 L ) { vec3 w = ( vec4( L, 0.0 ) * viewMatrix ).xyz, m = gpLuz.w > 0.5 ? normalize( gpLuz.xyz - p ) : gpLuz.xyz; return dot( w, m ) > 0.996 ? fiPassa( p, n ) : vec3( 1.0 ); }
@@ -62,7 +62,7 @@ void fiLuzes( vec3 l, vec3 v, vec3 n, vec3 col, inout vec3 dif, inout vec3 esp )
 	float TT = fiG( 0.17, sl + sv - 0.04 + j ) * exp( - 3.65 * cf - 3.98 ) * 1.6;
 	vec3 ct = pow( fiCor, vec3( 0.55 ) );
 	float frente = smoothstep( - 0.35, 0.25, nl );
-	esp += col * ( ( vec3( R ) + c2 * TRT * 1.5 ) * frente + ct * TT * ( 1.0 - smoothstep( 0.0, 0.7, nl ) * 0.7 ) * smoothstep( - 0.8, - 0.25, nl ) ) * fiLuz * fiLuz;
+	esp += col * ( ( vec3( R ) + c2 * TRT * 1.5 ) * frente + ct * TT * ( 1.0 - smoothstep( 0.0, 0.7, nl ) * 0.7 ) * smoothstep( - 0.8, - 0.25, nl ) ) * fiLuz * fiLuz * fiBrilho;
 	// what goes from strand to strand: the mass seen as a mass, softer than a skin
 	float w = saturate( ( nl + 0.45 ) / 1.45 ); w *= w * 1.1; float kj = sqrt( max( 1.0 - sl * sl, 0.0 ) );
 	dif += col * fiCor * RECIPROCAL_PI * mix( w, w * kj, 0.45 ) * fiLuz;
@@ -79,7 +79,7 @@ if ( fiCobre < 0.02 ) discard;
 float fiS = fiHash( floor( vFF.y * 255.0 ), 9.0 ); vec3 fiEsc = mix( fiRaiz, fiPonta, smoothstep( 0.05, 1.0, fiPara ) ) * ( 0.72 + 0.56 * mix( fiN, 0.5, saturate( fiLod * 0.25 ) ) ) * ( 0.90 + 0.20 * fiS );
 float fiQ = 0.10 + 0.13 * min( fiLod, 4.0 ); fiAlvura = 1.0 - smoothstep( vFF.z - fiQ, vFF.z + fiQ, fract( fiN * 7.0 + vFF.y ) * 0.999 ); fiAlvura = mix( fiAlvura, vFF.z, saturate( fiLod * 0.3 - 0.3 ) ); fiAlvura *= step( 0.004, vFF.z );
 fiCor = mix( fiEsc, fiAlvo * ( 0.85 + 0.25 * fiN ), fiAlvura );
-if ( fiTipo > 1.5 && fiTipo < 2.5 ) fiCor *= 0.22; // (a lash is darker than the hair of the head)
+fiBrilho = 1.0; if ( fiTipo > 1.5 && fiTipo < 2.5 ) { fiCor *= 0.22; fiBrilho = 0.15; } // (a lash is darker than the hair of the head)
 // how much light comes to it: its place in the hair, and its place in its lock
 fiLuz = ( fiTipo > 2.5 ? 0.8 : fiTipo > 1.5 ? 0.45 : 1.0 ) * vFF.x * mix( 0.34, 1.0, smoothstep( 0.05, 0.85, fiCasco ? fiA.r * 0.6 : fiA.r ) );
 diffuseColor = vec4( fiCor, fiCobre );
@@ -101,7 +101,7 @@ normal = normalize( vNormal ); vec3 nonPerturbedNormal2 = normal; fiTg = normali
       ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'fiLuzes( directLight.direction, geometryViewDir, geometryNormal, directLight.color, reflectedLight.directDiffuse, reflectedLight.directSpecular );'],
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', ''],
       // (the sky on it: the mass takes it as a mass, and a wide band of it runs across the strands)
-      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz; reflectedLight.indirectDiffuse += irradiance * fiCor * RECIPROCAL_PI * fiLuz * mix( 0.8, 1.15, fiAlvura ); reflectedLight.indirectSpecular += irradiance * RECIPROCAL_PI * o * ( 0.020 * fiG( 0.30, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.7 ) ) * 0.10 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
+      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; reflectedLight.indirectDiffuse += irradiance * fiCor * RECIPROCAL_PI * fiLuz * mix( 0.8, 1.15, fiAlvura ); reflectedLight.indirectSpecular += irradiance * RECIPROCAL_PI * o * ( 0.020 * fiG( 0.30, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.7 ) ) * 0.10 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
     ];
   }
   function material(c, U, fino) {

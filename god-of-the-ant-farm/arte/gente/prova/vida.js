@@ -129,7 +129,7 @@ const vec3 gpCabEixo = vec3( 0.0, 1.600, -0.012 );
 
   // a pose asked for with the photograph («vida=» of the foto.js): the same life, with some of its numbers held. olha: the eyes, and a third of the way the head, go to the camera, to the other, or straight ahead
   function posa(c, txt) {
-    const v = { pisca: 0, olhar: [0, 0], converge: 1.2, olha_a: 1.5, sorriso: 0, testa: 0, respira: 0, rubor: 0, cabeca: [0, 0, 0] }, k = {}; for (const a of txt.split(';')) { const i = a.indexOf(':'); let n = a.slice(0, i); if (n.includes('.')) { const [q, m] = n.split('.'); if (q !== c.quem) continue; n = m; } const x = a.slice(i + 1).split(',').map(y => (isNaN(+y) ? y : +y)); k[n] = x.length > 1 ? x : x[0]; }
+    const v = { pisca: 0, olhar: [0, 0], converge: 1.2, olha_a: 1.5, sorriso: 0, testa: 0, respira: 0, rubor: 0, cabeca: [0, 0, 0] }, k = {}; for (const a of txt.split(/[;+]/)) { const i = a.indexOf(':'); let n = a.slice(0, i); if (n.includes('.')) { const [q, m] = n.split('.'); if (q !== c.quem) continue; n = m; } const x = a.slice(i + 1).split(',').map(y => (isNaN(+y) ? y : +y)); k[n] = x.length > 1 ? x : x[0]; }
     if (k.olha && k.olha !== 'frente') { let y = 0, p = 0, d = 1.5; if (k.olha === 'outro') [y, p, d] = rumo(c, 'outro'); else if (c.olho) { const q = c.olho.clone().applyMatrix4(c.grupo.matrixWorld.clone().invert()).sub(new c.THREE.Vector3(...OLHO)); d = q.length(); y = Math.atan2(q.x, q.z) / rad; p = Math.asin(q.y / d) / rad; }
       const m = k.vira === undefined ? 0.35 : k.vira, cy = Math.max(-39, Math.min(39, Math.abs(y) - Math.abs(y) * m > 27 ? Math.sign(y) * (Math.abs(y) - 27) : y * m)); v.cabeca = [cy, p * m, 0]; v.olhar = [y - cy, p - p * m]; v.olha_a = d; v.converge = Math.atan(0.031 / d) / rad; }
     for (const n in k) if (n !== 'olha' && n !== 'vira') v[n] = n === 'cabeca' ? v.cabeca.map((x, i) => x + (k[n][i] || 0)) : k[n]; return v;
@@ -139,7 +139,7 @@ const vec3 gpCabEixo = vec3( 0.0, 1.600, -0.012 );
   const VIDA = {
     ordem: 90,
     faz(c) { c.memoria = null; return GP.semPescoco ? null : pescoco(c); },
-    cada(c) { const e = GP.partes.ensaio; c.vida = e && e.pose ? { pisca: 0, olhar: [0, 0], converge: 0, sorriso: 0, testa: 0, respira: 0, cabeca: [0, 0, 0], ...e.pose(c) } : GP.pedido.vida ? posa(c, GP.pedido.vida) : GP.vive(c, c.t || 0); const d = c.pac('pele:' + c.quem); c.vida.palpebra = d && d.palpebra; if (c.giraCabeca) c.giraCabeca(c.vida.cabeca);
+    cada(c) { const e = GP.partes.ensaio; c.vida = e && e.pose ? { pisca: 0, olhar: [0, 0], converge: 0, sorriso: 0, testa: 0, respira: 0, cabeca: [0, 0, 0], ...e.pose(c) } : GP.pose ? posa(c, GP.pose) : GP.vive(c, c.t || 0); const d = c.pac('pele:' + c.quem); c.vida.palpebra = d && d.palpebra; if (c.giraCabeca) c.giraCabeca(c.vida.cabeca);
       // (and every mesh that has the forms wears them now: whoever reads the lids in this same picture — the tear, the shade of the lashes — finds them where they are)
       c.grupo.traverse(o => { if (o.isMesh && o.geometry.morphAttributes.position) GP.vidaDaPele(o, c.vida); }); },
   }; const P0 = GP.partes; delete P0.vida; GP.partes = { vida: VIDA, ...P0 };

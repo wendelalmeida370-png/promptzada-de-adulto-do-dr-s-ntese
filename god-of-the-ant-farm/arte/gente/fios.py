@@ -225,6 +225,10 @@ def dela(Cp, H, nv, seed=8):
         # and that of the nape: short, going up into the knot
         for j in range(n(26)):
             t0 = r.uniform(.56, .86); u = np.linspace(0, 1, 4); S = -r.uniform(.0, .045) + r.uniform(.04, .07) * u; T = np.clip(t0 + r.uniform(16, 36) / 230 * u, 0, 1); P, N = M.ponto(S, T, np.maximum(M.altura(np.maximum(S, 0), T) * sst(.1, .9, u), 0) + .2 ); P = Cp.g.fora(P, np.where(u < .01, .12, flecha(P, .25))); A.leve.fita(P, N, r.uniform(5, 9) * L, 'penugem', r.integers(4), arco=.1, fundo=.85, num=r.random(), col=1, ao_longo=(.2, .6), o=2, **cor)
+        # over the top of the ear the mass does not end in one cut: some locks leave its edge before the ear, lie across the rim and go in again behind it
+        for j in range(n(17)):
+            t0 = r.uniform(.20, .37); u = np.linspace(0, 1, seg(9)); desce = r.uniform(.03, .10) if j % 3 else r.uniform(.08, .125); s0 = r.uniform(.012, .05); S = np.maximum(s0 - desce * np.sin(np.pi * np.clip(u * r.uniform(.72, 1.), 0, 1)) ** 1.2, -.075); T = np.clip(t0 + r.uniform(48, 92) / 230 * u, 0, 1); P, N = M.ponto(S, T, M.altura(np.maximum(S, 0), T) * (.55 + .5 * sst(-.02, .03, S)) + .9); P = Cp.g.fora(P, .5 + r.uniform(.3, 1.4) * np.sin(np.pi * u))
+            A.leve.fita(P, N, r.uniform(4.5, 8.5) * L * np.interp(u, [0, .2, .8, 1], [.7, 1, 1, .7]), ('curta_rala', 'curta_solta', 'curta_rala', 'solta')[j % 4], j, arco=.12, col=1, fundo=.92, num=r.random(), ao_longo=(.2, .7), espelha=r.random() < .5, v=(0, r.uniform(.85, 1)), o=2, **cor)
         # and what stands out of the outline
         for j in range(n(H['soltos'])):
             s0 = r.uniform(.02, 1); a0 = r.uniform(0, .55); a1 = min(1, a0 + r.uniform(.25, .6)); t = np.linspace(a0, a1, seg(11)); u = np.linspace(0, 1, len(t)); S = np.clip(M.caminho(s0, t, r.uniform(.5, 1.6)) + r.normal(0, .06) * u ** 1.5, 0, 1.02); P, N = M.ponto(S, t, M.altura(S, t) + .3 + r.uniform(1., 6.) * np.sin(np.pi * np.minimum(u * r.uniform(.55, 1), 1)) ** 1.3 + r.normal(0, .6) * np.sin(u * 9)); P = Cp.g.fora(P, .5); A.leve.fita(P, N, r.uniform(4, 8), 'solta', r.integers(2), col=1, arco=0, fundo=1., num=r.random(), gira=r.uniform(-1.2, 1.2), v=(0, r.uniform(.8, 1)), **cor)
@@ -391,7 +395,7 @@ def raizes(Cp, H, q, malhas, lin, S, seed=11):
     risca(den, H['fios_cm2'], H['raiz_mm'], .10, M1, .85)
     risca(barba, 60, 1.0, .12, lambda p, n: rumo_barba(p, e) + r.normal(0, .3, p.shape), .9)
     risca(np.where(cenho > .08, cenho, 0), 420, 4.5, .11, lambda p, n: np.stack([np.sign(p[:, 0]) * 1., .55 - .02 * (np.abs(p[:, 0]) - 10) * 1.3, 0 * p[:, 0]], 1) + r.normal(0, .15, p.shape), .75)
-    red = lambda a: a.reshape(px, K, px, K).mean((1, 3)); som = gaussian_filter(np.clip(den * H['sombra_couro'] + barba * .30 + cenho * .24, 0, 1), 1.2); img = np.stack([red(R), red(G_), som], -1)
+    red = lambda a: a.reshape(px, K, px, K).mean((1, 3)); som = gaussian_filter(np.clip(den * H['sombra_couro'] + barba * .30 + cenho * .11, 0, 1), 1.2); img = np.stack([red(R), red(G_), som], -1)
     def quadros(rg, n):
         w = (np.maximum(barba - .06, 0) ** .7 * area).ravel(); k = rg.choice(len(w), n * 5, p=w / w.sum()); i, j = np.divmod(k, px); p = P[i, j]; fica = []; lado = 5.6
         for a in range(len(p)):

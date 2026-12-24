@@ -1,0 +1,29 @@
+#!/bin/bash
+# serie.sh ESTUDIO MESA SAIDA [PARTE…] — as fotografias da junção, todas, por um comando só: os pacotes da MESA, as partes desta pasta, num estúdio aberto.
+#   PARTE: rosto contra par longe olhos cabelo pisca sorriso fogo retrato filme custo (sem nenhuma, todas, nesta ordem). O registro de cada pedido fica em SAIDA/<tag>.txt.
+E=$1; M=$2; S=$3; shift 3; A=$(cd "$(dirname "$0")" && pwd); PY=${PY:-python3}; mkdir -p "$S"; mau=0
+foto() { bash "$A/junta.sh" "$E" "$M" "$S" "$2 tag=$1" > "$S/$1.txt" 2>&1 || { mau=1; echo "FALHOU $1"; tail -n 3 "$S/$1.txt"; }; }
+R="w=700 h=900 vida=olha:camera"; tem() { [ -z "$P" ] && return 0; case " $P " in *" $1 "*) return 0;; esac; return 1; }; P="$*"
+# (a studio just opened gives the first grey picture black: one small photograph of the street first wakes it)
+foto acorda "fundo=rua hora=15.5 cams=par@0,3 w=200 h=160 folha=0"
+if tem rosto; then for h in 3 9.5 15.5; do foto rosto-cinza-$h "fundo=cinza hora=$h cams=pai@32,0.95;filha@-32,0.95 $R"; done; foto rosto-salao "fundo=salao hora=21.5 cams=pai@32,0.95;filha@-32,0.95 $R"; foto rosto-rua "fundo=rua hora=15.5 cams=pai@32,0.95;filha@-32,0.95 $R"; fi
+if tem contra; then foto contra "fundo=rua hora=17 cams=pai@90,0.95;pai@-90,0.95;filha@90,0.95;filha@-90,0.95 w=560 h=720 vida=olha:frente"; fi
+if tem par; then foto par-salao "fundo=salao hora=21.5 cams=par@0,2.4,30,-0.12 w=1000 h=900 vida=olha:outro+vira:0.5"; foto par-rua "fundo=rua hora=14 cams=par@0,2.4,30,-0.12 w=1000 h=900 vida=olha:outro+vira:0.5"; fi
+if tem longe; then foto longe "fundo=rua hora=14 hoje=1 cams=par@0,3.4,34,-0.45;par@0,12,18,-0.6 w=1100 h=800 vida=olha:outro+vira:0.5"; for n in 1 2; do foto nivel$n "fundo=rua hora=14 nivel=$n hoje=1 cams=par@0,$((n * 8 - 4)),18,-0.4 w=900 h=640 vida=olha:outro+vira:0.5"; done; fi
+if tem olhos; then foto olhos "fundo=cinza hora=9.5 cams=pai@12,0.35;filha@-12,0.35 w=900 h=560 vida=olha:camera"; foto olhos-salao "fundo=salao hora=21.5 cams=pai@12,0.35;filha@-12,0.35 w=900 h=560 vida=olha:camera"; fi
+if tem cabelo; then foto cabelo "fundo=rua hora=14 cams=filha@180,0.8;filha@150,0.6,30,-0.05;filha@-90,0.5;pai@20,0.7,30,0.08,0.95;pai@180,0.8 w=640 h=720 vida=olha:frente"; fi
+if tem pisca; then foto pisca "fundo=cinza hora=9.5 cams=filha@-15,0.35|pisca:0.5;filha@-15,0.35|pisca:1;pai@15,0.35|pisca:0.5;pai@15,0.35|pisca:1 w=700 h=480"; fi
+if tem sorriso; then foto sorriso "fundo=cinza hora=9.5 cams=pai@25,0.7|olha:camera+sorriso:0.4;filha@-25,0.7|olha:camera+sorriso:0.4 w=640 h=760"; fi
+if tem fogo; then foto fogo "fundo=salao hora=21.5 cams=par@0,1.6,34,-0.04 w=1100 h=800 ss=2 vida=olha:outro+vira:0.55+pai.sorriso:0.2+filha.sorriso:0.3"; fi
+if tem retrato; then foto retrato-pai "fundo=salao hora=21.5 cams=pai@34,0.95,30,-0.02 ss=2 w=1000 h=1280 vida=olha:camera"; foto retrato-filha "fundo=salao hora=21.5 cams=filha@-30,0.95,30,-0.02 ss=2 w=1000 h=1280 vida=olha:camera"; foto retrato-par "fundo=salao hora=21.5 cams=par@0,1.75,34,-0.08 ss=2 w=1280 h=1000 vida=pai.olha:outro+pai.vira:0.55+filha.olha:camera+filha.sorriso:0.2"; fi
+# (the film: seconds 4 to 14 of the scene, twelve pictures a second, forty to a request, and the pictures put in order)
+if tem filme; then for k in 0 1 2; do c=$($PY -c "print(';'.join('par@0,1.7,30,-0.04,0.03,%.4f' % (4 + ($k * 40 + i) / 12) for i in range(40)))"); foto filme$k "fundo=salao hora=21.5 cams=$c w=420 h=360 folha=0"; done
+  $PY - "$S" <<'PYF' || mau=1
+import sys, os, glob, re, subprocess, shutil
+S = sys.argv[1]; L = sorted((f for f in glob.glob(S + '/filme[012]-*.png')), key=lambda f: float(re.search(r'_([\d.]+)\.png$', f)[1])); D = S + '/quadros'; os.makedirs(D, exist_ok=True)
+for i, f in enumerate(L): shutil.move(f, '%s/%04d.png' % (D, i))
+subprocess.run([shutil.which('ffmpeg') or __import__('imageio_ffmpeg').get_ffmpeg_exe(), '-y', '-loglevel', 'error', '-framerate', '12', '-i', D + '/%04d.png', '-pix_fmt', 'yuv420p', '-crf', '18', S + '/vida.mp4'], check=True); print(len(L), 'quadros')
+PYF
+fi
+if tem custo; then foto custo "fundo=rua hora=14 cams=par@0,2.4 w=1000 h=800 mede=1 vida=olha:outro"; cat "$S/custo.txt"; fi
+exit $mau
