@@ -193,3 +193,34 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
    - as manchas em degraus na mão dela foram embora: eram da luz
    - as marcas dos dedos no braço dele visto só estão mais moles, mas ainda se leem como marcas; com a mão dela posta, ficam tapadas → fica assim, dito
    - o polegar, no mais perto, ainda tem riscos leves de sombra ao lado da unha → fica dito
+
+## Acabamento 3 (as doze faltas de quem criticou, da mais grave para a menos)
+
+51. **O punho dela, com um friso de luva**
+   - a crista à volta do punho → a causa era a junta: a mão e o antebraço eram dois corpos somados; agora, no dorso, é uma pele só, o antebraço que se faz mão ao longo de 34 mm
+   - os nós do anelar e do mínimo num rolo só → num nó dobrado, a conta tomava o dorso do dedo por palma e punha-lhe a carne de dentro; agora pergunta a cada dedo qual é o seu lado de fora
+   - o degrau debaixo desse rolo → foi embora com ele
+52. **Os quatro nós**
+   - dois nós, mas uma massa só vistos do lado do mínimo → um vale cavado entre cada dois ossos (2,2 mm entre o anelar e o mínimo, metade nos outros), que acompanha a dobra do dedo
+   - as juntas dobradas dela em cotovelo de cano → o arco da dobra mais comprido, o osso mais fino a meio, as juntas em 25, 32, 38 e 42 graus
+   - o cotovelo do braço que pende, uma bola entre dois canos → feito de novo: num braço estendido, um membro só que passa de cima para baixo, com a ponta do cúbito, os dois lados do osso, o rego e duas rugas
+53. **As unhas, moedas metidas num sulco**
+   - a chapa plana num buraco → deitada fora e feita de outra maneira: a unha é o próprio dorso do dedo, um nada mais baixa do que as suas dobras; a curva é a do dedo
+   - a beira livre em segmentos → uma curva, sem dobra na ponta
+   - as facetas → não há onde
+54. **As veias da mão da caneca**
+   - riscos cavados entre os tendões → vales largos e rasos
+   - veias de mais → duas, que cruzam os tendões e se juntam num Y antes do punho
+   - os flancos dos dedos encostados, roídos → o encosto mais largo e mais mole
+55. **As mãos abertas, com o dorso afundado antes do punho**
+   - uma prateleira de 15 mm do punho para a mão → um punho direito era lido como dobrado 45 graus e o antebraço enrolava-se por baixo da pele da mão; escondia-se há rondas debaixo da soma antiga
+   - as pontas dos dedos cortadas direitas → redondas
+   - o chão entre os dedos em esquadria → mais mole
+56. **De perto: a ponta do dedo e o polegar**
+   - a unha saía do dedo como uma prateleira → cai com a carne no último terço
+   - a do polegar era uma ilha no meio da polpa → chega à ponta
+   - a polpa começava num degrau depois da ruga → mais baixa atrás, cheia a um terço da ponta
+57. **A mão tocada, de perto, e a raiz dos dedos**
+   - a bola do anelar e do mínimo → dois nós, o do mínimo mais baixo e mais atrás, com uma rampa para fora
+   - os dedos nasciam da palma em ângulo reto → a primeira falange mais cheia na raiz
+   - a cicatriz lia-se como um pau → só a costura baixa

@@ -116,7 +116,7 @@ static F cotovelo_reto(F da, F db, const F *q, const F *p, F BL) {
   F k = P(reto_k), a = .5f * (p[1] - BL + q[1]), d = db + (da - db) * sst(-40, 34, a), x = p[0] / k, y = (p[1] - BL) / k, z = p[2] / k; if (fabsf(a) > 90) return d;
 #define G3(cx, cy, cz, rx, ry, rz) expf(-((x - (cx)) * (x - (cx)) / ((rx) * (rx)) + (y - (cy)) * (y - (cy)) / ((ry) * (ry)) + (z - (cz)) * (z - (cz)) / ((rz) * (rz))))
   F ole = G3(-3, 1, -29, 10, 13, 14), epi = G3(-33, -5, -4, 14, 9, 9);
-  d -= 2.2f * ole + 2.8f * epi - 1.6f * G3(-20, 0, -22, 6, 15, 9) - 1.1f * G3(30, -1, -12, 12, 12, 9) + .7f * G3(33, -4, 2, 12, 9, 8) + 2.3f * G3(26, 4, 18, 13, 34, 13) - .9f * G3(0, 4, 30, 8, 11, 14);
+  d -= 2.2f * ole + 2.8f * epi - 1.6f * G3(-20, 0, -22, 6, 15, 9) - 1.1f * G3(30, -1, -12, 12, 12, 9) + .7f * G3(33, -4, 2, 12, 9, 8) + 2.3f * G3(26, 4, 18, 13, 34, 13) - .5f * G3(0, 4, 30, 8, 11, 14) + 3.0f * G3(2, -30, 26, 26, 32, 18);
   for (int i = 0; i < 2; i++) { F e = (y - (i ? 5.5f : -2.5f) - .012f * (x + 3) * (x + 3) - .8f * grao(.12f * x, i * 3.f, 1)) / 2.0f; d += P(reto_ruga) * (i ? .7f : 1) * expf(-e * e) * sst(13, 4, fabsf(x + 3)) * sst(-8, -20, z); }
   return d;
 }
@@ -200,7 +200,7 @@ static F pregas(int f, int j, const F *q, const F *r, F L, F m) {
       F cur = c * (1 - .30f * nx * nx) + .5f * acaso(id + 200, i) * nx, e = (w - cur) / lg, a = (nx - lado) / meia; if (fabsf(e) > 3) continue; g -= P(nos_prega) * (fim ? .60f : 1) * quieto * no * forca * expf(-e * e) * sst(1.f, .10f, fabsf(a)); }
     F u = m / (b * .78f), t = nx / .85f; g += P(nos_fofo) * (fim ? .5f : 1) * (1 - .8f * cl(th / .8f, 0, 1)) * no * expf(-u * u - t * t);
   } else {
-    s = .5f * (y0 + y1); F pw = sst(-.38f, -.80f, zz / b) * sst(.92f, .30f, fabsf(nx)), raso = 1 - .35f * cl(th / 1.0f, 0, 1), v = s + (.05f + .05f * acaso(id, 9)) * xx + (fim ? 1.7f : -1.5f) * nx * nx + .5f * grao(.22f * xx + 3 * f, j, 2.5f), l = P(prega_larga);
+    s = .5f * (y0 + y1); F pw = sst(-.38f, -.80f, zz / b) * sst(.92f, .30f, fabsf(nx)), raso = 1 - .35f * cl(th / 1.0f, 0, 1), v = s + (.05f + .05f * acaso(id, 9)) * xx + (fim ? 2.6f : -2.4f) * nx * nx + .5f * grao(.22f * xx + 3 * f, j, 2.5f), l = P(prega_larga);
     F o = v + (fim ? -2.4f : 3.0f + .4f * acaso(id, 7)) + .7f * nx * acaso(id, 5), i = (fabsf(s) - .48f * b) / (.32f * b); g -= P(prega_dedo) * raso * pw * (expf(-v * v / (l * l)) + (fim ? 0 : .50f) * expf(-o * o / (l * l * .7f)));
     g += P(prega_incha) * sst(.2f, .9f, th) * pw * expf(-i * i);      /* (bent, the flesh of the two lengths swells on each side of the fold) */
   }
@@ -209,13 +209,13 @@ static F pregas(int f, int j, const F *q, const F *r, F L, F m) {
 /* the nail: the back of the finger's end itself, a little lower than its folds — its vault is the finger's own, so it is round across and never a disc let into it. At the root and at the sides the skin
    swells softly and turns down onto the plate; at the end no fold: the plate goes straight on where the flesh rounds away, and is cut in one curve. q: the point in the last bone */
 static F unha(int f, const F *q, F L, F d, int *mat) {
-  F b = BF[f], pol = f ? 1 : P(unha_pol), w = b * P(unha_l) * pol, y1 = L - P(unha_sai) * b, len = b * P(unha_c) * pol, y0 = y1 - len, x = q[0], y = q[1], z = q[2]; if (z < -.35f * b || y < y0 - 7 || d > 4 || y > y1 + 4) return d;
+  F b = BF[f], pol = f ? 1 : P(unha_pol), w = b * P(unha_l) * pol, y1 = L - (f ? P(unha_sai) : .05f) * b, len = b * P(unha_c) * pol, y0 = y1 - len, x = q[0], y = q[1], z = q[2]; if (z < -.35f * b || y < y0 - 7 || d > 4 || y > y1 + 4) return d;
   int j = f ? 3 : 2, tw = f ? T_ded_w : T_pol_w, td = f ? T_ded_d : T_pol_d, tp = f ? T_ded_p : T_pol_p; F yb = y - y0, u = yb / len, s = (f ? 2 : 2) + mn(y, y1 + 1) / L; (void)j;
   F vt = fatia(x, z, b * tb(tw, s), b * tb(td, s), b * tb(tp, s), costas_de(s), P(barriga_n), 0), cima = sst(-.30f * b, .05f * b, z);
-  F wl = w * (.93f + .07f * sst(0, .5f, u) - .05f * sst(.75f, 1.f, u)), ov = P(unha_oval), ra = .42f, fora = yb < len * ra ? elip(x, yb - len * ra, 0, wl, len * ra, 1e3f) : elip(x, mx(yb - len * (1 - ov), 0), 0, wl, len * ov + 1e-3f, 1e3f);
-  F livre = sst(.62f, .92f, u), lado = sst(.35f * w, .95f * w, fabsf(x)), t = fora - .95f, g = t < 0 ? t / 1.15f : t / 2.3f, dobra = P(unha_dobra) * (lado * (1 - livre) + (1 - lado) * sst(.45f, .10f, u)) * expf(-g * g) * cima;
+  F cai = b * (f ? .15f : .08f) * mx(u - .45f, 0) * mx(u - .45f, 0) / .3f, wl = w * (.93f + .07f * sst(0, .5f, u) - .12f * sst(.60f, 1.f, u)), ov = P(unha_oval) * (f ? 1 : .8f), ra = .42f, fora = yb < len * ra ? elip(x, yb - len * ra, 0, wl, len * ra, 1e3f) : elip(x, mx(yb - len * (1 - ov), 0), 0, wl, len * ov + 1e-3f, 1e3f);
+  F livre = sst(.48f, .86f, u), lado = sst(.35f * w, .95f * w, fabsf(x)), t = fora - .95f, g = t < 0 ? t / 1.15f : t / 2.3f, dobra = P(unha_dobra) * (lado * (1 - livre) + (1 - lado) * sst(.45f, .10f, u)) * expf(-g * g) * cima;
   F alto = P(unha_e) * (1 - .55f * lado) * livre + (1 - livre) * (P(unha_meio) * (1 - lado) * sst(0, .4f, u) - P(unha_baixa) * mx(lado, 1 - sst(.02f, .30f, u))), risc = P(unha_risca) * grao(1.1f * x + 9 * f, .03f * y, 3 * f) + P(unha_onda) * grao(.35f * x + 5 * f, .10f * y, 7);
-  F Pn = vt - alto - risc, M = sst(.10f, -.42f - .10f * (1 - livre), fora) * cima; d -= dobra;
+  F Pn = vt - alto - risc + cai, M = sst(.10f + .15f * (1 - livre), -.42f - .45f * (1 - livre), fora) * cima; d -= dobra;
   { F e = (fora - .55f) / .5f; d += .16f * expf(-e * e) * livre * cima; }      /* (under the free edge, the little groove) */
   if (M > .6f && fabsf(Pn) < 1.2f) { F lua = elip(x, yb + len * .03f, 0, w * .60f, len * .24f, 1e3f); *mat = lua < 0 ? 2 : 1; }
   return d + (Pn - d) * M;
