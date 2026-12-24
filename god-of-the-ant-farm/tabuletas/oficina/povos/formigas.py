@@ -198,7 +198,7 @@ PATAS = dict(f=[(.17, .030, .045), (.19, .005, .085), (.27, .12, .185), (.36, -.
 def pele(C, casco='#2a120a', ventre='#3a1a0c', perna='#4a200e', luz=AMBAR, fio='#b06a28', brilho=1.):
     """The matters of an ant: head, chest, belly, legs, eyes, jaws, horns."""
     return dict(cabeca=C.materia(casco, .95 * brilho, .22, .10, luz), peito=C.materia(casco, .85 * brilho, .30, .12, luz), ventre=C.materia(ventre, 1. * brilho, .18, .22, luz, fio), perna=C.materia(perna, .8 * brilho, .28, .55, luz),
-                olho=C.materia('#050304', 2.6, .07, 0., luz), queixo=C.materia('#5a1f0c', 1. * brilho, .20, .35, luz), chifre=C.materia('#5a2a12', .7 * brilho, .30, .60, luz))
+                olho=C.materia('#050304', 3.4, .06, 0., luz), queixo=C.materia('#5a1f0c', 1. * brilho, .20, .35, luz), chifre=C.materia('#5a2a12', .7 * brilho, .30, .60, luz))
 
 
 def cabeca_f(C, P, M, k=1., boca=.35, antena=None, olho=1., dentes=5, larga=1., mand=1., lados=(1, -1)):
@@ -208,7 +208,7 @@ def cabeca_f(C, P, M, k=1., boca=.35, antena=None, olho=1., dentes=5, larga=1., 
     e((.088, -.030, 0), (.048, .046, .058 * L), 'cabeca'); [e((.030, .026, s * .106 * L), (.036 * olho, .043 * olho, .020 * olho), 'olho') for s in lados]
     for s in lados:
         a = boca * s; J = lambda p: (np.array([.100, -.070, s * .050 * L]) + gira(-a, 0, 0) @ np.array([p[0] * mand, p[1] * mand, p[2] * mand * s])) * k
-        C.tubo(P, [J(p) for p in ((-.01, .01, .0), (.040, .000, .030), (.085, -.008, .030), (.122, -.014, .006), (.142, -.018, -.030))], np.array([.030, .027, .021, .013, .0025]) * k * mand ** .5, M['queixo'], 5)
+        C.tubo(P, [J(p) for p in ((-.01, .01, .0), (.040, .000, .030), (.085, -.008, .030), (.122, -.014, .008), (.143, -.018, -.016))], np.array([.030, .027, .021, .013, .0025]) * k * mand ** .5, M['queixo'], 5)
         for i in range(dentes): t = (i + .6) / dentes; b = np.array([.030 + .095 * t, -.008 * t, .022 + .010 * sin(pi * t) - .014 * t * t - .006]); C.tubo(P, [J(b), J(b + [.008, -.002, -.030 + .010 * t])], np.array([.0090, .0010]) * k * mand ** .5, M['queixo'])
         if antena is None: A = [(.060, .20, .095), (.23, .235, .135), (.36, .13, .15)]
         else: A = antena[0 if s > 0 else 1]
@@ -476,7 +476,7 @@ def moeda(V, x, y, r, achata=1., g=0., z=.05, luz=(-.5, .6)):
     cg, sg = cos(g), sin(g); R_ = r * 1.02; esp = r * .16 * sqrt_(1 - achata ** 2); q = V._jan(x, y, r * 1.25); X, Y = V.X[q] - x, V.Y[q] - y; u, v = (X * cg + Y * sg), (-X * sg + Y * cg)
     corpo = passo(1.006, .990, np.hypot((np.abs(u + esp / 2) - esp / 2 * 0) / (r * achata + 1e-6), v / r)); corpo2 = np.maximum.reduce([passo(1.006, .990, np.hypot((u + esp * i / 6) / (r * achata), v / r)) for i in range(7)])
     a, b = u / (r * achata), v / r; d = np.hypot(a, b); h = nd.map_coordinates(E, [(1.1 - b) / 2.2 * n, (a + 1.1) / 2.2 * n], order=1); h = h * .055 + passo(.86, .90, d) * .06 * passo(1.0, .965, d); h = h * r; f = passo(1.004, .992, d); gy, gx = np.gradient(nd.gaussian_filter(h, .7), 1 / V.px); N = np.stack([-gx + a * .20 - .03, gy + b * .20 + .10], -1)
-    L = np.clip(.95 + (N[..., 0] * luz[0] + N[..., 1] * luz[1]) * 1.0 + .22 * (b * .8 - a * .5), .14, 1.45); L *= 1 - .50 * passo(.004 * r, 0, h) * passo(.84, .5, d); cor = cl(FOLHA_OURO) * L[..., None]
+    L = np.clip(.95 + (N[..., 0] * luz[0] + N[..., 1] * luz[1]) * 1.0 + .22 * (b * .8 - a * .5), .14, 1.45); L *= 1 - .50 * passo(.004 * r, 0, h) * passo(.84, .5, d); cor = cl('#f6b03a') * L[..., None]
     ris = (.45 + .35 * np.cos(np.arctan2(b, a) * 90)) * (.6 + .5 * b); cb = cl('#c98a34') * ris[..., None]; m = np.maximum(corpo2, f)[..., None]; fim = np.where(f[..., None] > .5, cor, cb)
     V.c[q] += (fim - V.c[q]) * m; V.g[q] = V.g[q] * (1 - m) + m * f[..., None] * ((1.5 - L) * (.10 + .10 * np.clip(a * .7 - b * .7 + .3, 0, 1)))[..., None] * cl('#ff8418'); V.n[q] += (N * 1.4 - V.n[q]) * m; V.z[q] += (z + h - V.z[q]) * m[..., 0]; V.m[q] = np.maximum(V.m[q], m[..., 0] > .5); V.r[q] += (.30 - V.r[q]) * m[..., 0]; return corpo
 
@@ -541,25 +541,25 @@ def folha_viva_mini(V, x, y, r): g = r.uniform(.9, 1.6); d = np.array([cos(g), s
 def soldado():
     V = Vidro(21, cor='#1a0a07'); L = .35 + .9 * V.sopro(.40, .42, .50); terra(V, [(1, '#5a2415'), (.72, '#8a3a1e'), (.50, '#6e2c18'), (.26, '#4a1c10'), (.12, '#2a100a')], 8, pedras=60, luz=L)
     t = [veia([(.40, .46), (.22, .60), (.05, .66), (-.1, .64)], [.30, .15, .12, .13]), veia([(.40, .46), (.42, .68), (.34, .80), (.36, 1.)], [.30, .15, .11, .12]), veia([(.40, .46), (.60, .62), (.70, .71), (.95, .74)], [.30, .15, .11, .12]), veia([(.40, .42), (.62, .36), (.75, .40), (.95, .36)], [.30, .13, .10, .11]), veia([(.40, .42), (.16, .34), (.05, .38), (-.1, .33)], [.30, .13, .10, .11])]
-    m = V.masc(*t, bola(.40, .44, .265, .275, n=60)); cava(V, m, '#f0701c', '#ffc65a', .95, .09, .017, .07, .30 + .80 * V.sopro(.40, .47, .36))
+    m = V.masc(*t, bola(.40, .44, .265, .275, n=60)); cava(V, m, '#f0701c', '#ffc65a', 1.0, .09, .017, .07, .34 + .85 * V.sopro(.40, .44, .32), funda=.055)
     C = Corpo(V); M = pele(C, luz='#ff7a2a', brilho=.5); fila_longe(V, C, (.04, .625), (.19, .575), 2, .060, M, seed=2); fila_longe(V, C, (.60, .600), (.72, .690), 2, .055, M, seed=5, vira=True); C.pinta(LUZ_DE_FORA, ambiente('#ff8a30'))
     # she: seen from the front and from a little under, the great head first
     lz = [((-.45, .70, .60), '#ffe0b8', 2.3), ((.70, -.10, .35), '#ff7a2a', 1.5), ((0, -.8, .3), '#ff9a3a', .9)]; C = Corpo(V); M = pele(C, '#2b0f09', '#3a130a', '#4e1c0d', '#ff7a2a', '#c05a20'); P = Posto(.392, .330, .74, gira(1.36, .06, 0), .10, .55); kc = 1.34
-    pt = {('f', -1): [(.17, .03, -.045), (.19, .0, -.10), (.26, .18, -.33), (.33, .07, -.52), (.34, .12, -.55)], ('f', 1): [(.17, .03, .045), (.19, 0, .10), (.25, .19, .29), (.34, -.12, .40), (.40, -.29, .43)], ('m', 1): [(.07, .02, .045), (.07, 0, .10), (.12, .24, .36), (.14, -.02, .56), (.15, -.20, .64)], ('m', -1): [(.07, .02, -.045), (.07, 0, -.10), (.10, .24, -.34), (.12, -.10, -.54), (.15, -.30, -.58)]}
+    pt = {('f', -1): [(.17, .03, -.045), (.19, .0, -.10), (.26, .16, -.25), (.35, .02, -.35), (.35, .10, -.345)], ('f', 1): [(.17, .03, .045), (.19, 0, .10), (.25, .19, .29), (.34, -.12, .40), (.40, -.29, .43)], ('m', 1): [(.07, .02, .045), (.07, 0, .10), (.12, .24, .36), (.14, -.02, .56), (.15, -.20, .64)], ('m', -1): [(.07, .02, -.045), (.07, 0, -.10), (.10, .24, -.34), (.12, -.10, -.54), (.15, -.30, -.58)]}
     H, G = formiga(C, P, M, (0, 0, -1.02), kc, (.40, .185, 0), pt, (-.1, 0), .9, None, boca=.36, mand=1.42, dentes=6, larga=1.14, olho=1.10, antena=[[(.02, .17, .215), (-.10, .20, .30), (-.25, .16, .33)], [(.02, .17, .205), (.10, .20, .31), (.22, .15, .37)]])
-    pique(C, P, (.335, .105, -.548)); elmo(C, H, kc); V.vezes(1 - V.sombra_chao(C, (.014, -.026), .018) * .5); C.pinta(lz, ambiente('#ff8428', (.35, -.45), 2.4), sombra=.10); pelos(V, C, 240, .010, '#ffb868')
+    pique(C, P, (.350, .090, -.345)); elmo(C, H, kc); V.vezes(1 - V.sombra_chao(C, (.014, -.026), .018) * .5); C.pinta(lz, ambiente('#ff8428', (.35, -.45), 2.4), sombra=.10); pelos(V, C, 240, .010, '#ffb868')
     pano(V, ((.02, .13, 1.), (.42, .03, .6)), k=.075, riscos=9, dedo=(.68, .155, .050, -.4), k_dedo=.15, seed=22); return V.pronto(1.0)
 
 
 def pique(C, P, m, alto=.46, baixo=.50):
     """Her pike: a pin that someone lost, with its head of red glass."""
-    a = C.materia('#cfd8e0', 2.2, .12, .10, FRIO); v = C.materia('#b8141c', 2.4, .08, .7, '#ff5a3a'); m = np.array(m); d = norm((0, 1, .06)); C.tubo(P, [m - d * baixo, m + d * alto], [.0045, .0105], a); C.elip(P, m + d * (alto + .030), (.040, .040, .040), v)
+    a = C.materia('#b8c4d0', 1.0, .16, .10, FRIO); v = C.materia('#b8141c', 2.4, .08, .7, '#ff5a3a'); m = np.array(m); d = norm((0, 1, .06)); C.tubo(P, [m - d * baixo, m + d * alto], [.0045, .0105], a); C.elip(P, m + d * (alto + .030), (.040, .040, .040), v)
 
 
 def elmo(C, H, k):
     """The helmet: the cup of an acorn, its scales, its rim, and across it a crest of red threads (someone's brush lost a tuft)."""
     cu = C.materia('#a8713a', .35, .45, .10, '#ff9a4a'); be = C.materia('#d9a45a', .4, .40, .10, '#ff9a4a'); ve = C.materia('#c4261a', .35, .40, .55, '#ff5a2a'); ce = C.materia('#7a4a22', .4, .4, .2)
-    def escama(a, b, c): t = np.arctan2(c, a) * 34 / (2 * pi); f = np.arcsin(np.clip(b, -1, 1)) / (pi / 2) * 11.; i = np.floor(f); u = (t + .5 * (i % 2)) % 1 - .5; v = f - i; return (np.clip(1 - v, 0, 1) * (1 - (2 * u) ** 2 * .85)) * .0068
+    def escama(a, b, c): t = np.arctan2(c, a) * 34 / (2 * pi); f = np.arcsin(np.clip(b, -1, 1)) / (pi / 2) * 11.; i = np.floor(f); u = (t + .5 * (i % 2)) % 1 - .5; v = f - i; return (np.clip(1 - v, 0, 1) * (1 - (2 * u) ** 2 * .85)) * .0068 - .055 * passo(-.02, -.16, b)
     o = np.array([-.082, .012, 0]) * k; E = H.em(o, gira(0, 0, 1.16)); C.elip(E, (0, 0, 0), np.array([.150, .125, .158]) * k, cu, bossa=escama)
     a = np.linspace(0, 2 * pi, 30); C.tubo(E, np.stack([np.cos(a) * .152, 0 * a - .004, np.sin(a) * .160], 1) * k, .0135 * k, be); C.tubo(E, [np.array([0, .118, 0]) * k, np.array([0, .150, 0]) * k], [.020 * k, .016 * k], ce)
     r = np.random.default_rng(4)
@@ -573,19 +573,19 @@ def rainha():
     for x, y, r, n in ((.215, .765, .058, 5), (.325, .838, .054, 5), (.448, .862, .056, 5), (.570, .838, .056, 5), (.678, .770, .062, 6), (.752, .655, .058, 5), (.040, .600, .050, 4)): camara_de_ovos(V, x, y, r, n)
     lz = [((-.50, .72, .55), '#ffe8cc', 2.2), ((.5, .75, .15), '#ffb870', 1.1), ((.6, -.35, .4), '#e8703a', .9)]; am = ambiente('#f0a050', (.25, .55), 1.5, .40)
     # the mound she lies on, and those who serve her, bowed
-    C = Corpo(V); d = C.materia('#4a2a1c', .05, .9, .06); C.elip(Posto(0, 0, 1, persp=0), (.47, -.02, -.10), (.60, .165, .24), d, bossa=lambda a, b, c: .0016 * np.sin(a * 70 + 9 * np.sin(c * 6)) * np.cos(c * 30)); C.pinta(lz, am); V.z = np.minimum(V.z, .02)
+    C = Corpo(V); d = C.materia('#4a2a1c', .05, .9, .06); C.elip(Posto(0, 0, 1, persp=0), (.47, .020, -.10), (.62, .172, .24), d, bossa=lambda a, b, c: .0016 * np.sin(a * 70 + 9 * np.sin(c * 6)) * np.cos(c * 30)); C.pinta(lz, am); V.z = np.minimum(V.z, .02)
     # herself: she lies turned away and looks back at us, the head high, the great belly before her like the train of a dress, lit by what she carries in it
-    C = Corpo(V); M = pele(C, '#2a100d', '#6e2415', '#461a10', '#ffb060', '#ffb768'); P = Posto(.385, .335, .60, gira(pi + .62, .08, -.20), .06, .55); kc = 1.72
+    C = Corpo(V); M = pele(C, '#2a100d', '#54190f', '#461a10', '#ffb060', '#f09a50'); P = Posto(.385, .305, .60, gira(pi + .62, .08, -.20), .06, .55); kc = 1.72
     pt = {('f', -1): [(.17, .03, -.045), (.19, 0, -.09), (.31, .09, -.20), (.36, -.09, -.22), (.42, -.20, -.23)], ('f', 1): [(.17, .03, .045), (.19, 0, .09), (.29, .11, .22), (.38, -.08, .24), (.45, -.19, .24)], ('m', -1): [(.07, .02, -.045), (.07, 0, -.10), (.10, .13, -.26), (.13, -.05, -.34), (.17, -.17, -.36)], ('t', -1): [(-.02, .02, -.045), (-.04, 0, -.10), (-.10, .10, -.27), (-.14, -.06, -.34), (-.15, -.17, -.37)]}
-    H, G = formiga(C, P, M, (-1.05, .02, .22), kc, (.385, .290, 0), pt, (.16, -.20), 1.42, None, boca=.30, mand=.82, antena=[[(-.02, .20, .16), (.10, .27, .20), (.21, .20, .22)], [(-.02, .20, .16), (.09, .28, .19), (.20, .25, .20)]], olho=1.22)
+    H, G = formiga(C, P, M, (-1.05, .02, .03), kc, (.385, .290, 0), pt, (.26, -.20), 1.38, None, boca=.42, mand=.62, antena=[[(.155, .185, .100), (.27, .235, .13), (.36, .15, .15)], [(.150, .190, .100), (.26, .265, .12), (.37, .225, .13)]], olho=1.22)
     coroa(C, H, kc, C.materia(FOLHA_OURO, .9, .26, .10, LAMBAR, None, 1), C.materia('#b01c2c', 1.6, .10, .8, '#ff5a4a')); V.vezes(1 - V.sombra_chao(C, (.012, -.020), .020) * .5); mv = C.pinta(lz, am, sombra=.10); v = (C.mat == M['ventre']) & mv; V.g[v] += (np.clip(C.n[..., 2], 0, 1)[v] ** 2.5 * (.35 + .65 * np.clip(-C.n[..., 1][v] + .4, 0, 1)))[:, None] * cl('#ff8a3a') * .13; pelos(V, C, 260, .008)
-    C = Corpo(V); M = pele(C, '#1a0a07', '#2a100a', '#34140a'); [formiga(C, Posto(x, y, k, gira(a, 0, r), .16, .3), M, cab=(0, 0, -.35), passo_=x * 50, dentes=0) for x, y, k, a, r in ((.095, .105, .185, .55, .10), (.300, .060, .200, .75, .05), (.665, .075, .195, pi - .65, -.04))]; V.vezes(1 - V.sombra_chao(C, (.004, -.010), .008) * .5); C.pinta(lz, am, sombra=.05); pelos(V, C, 120, .006)
+    C = Corpo(V); M = pele(C, '#1a0a07', '#2a100a', '#34140a'); [formiga(C, Posto(x, y, k, gira(a, 0, r), .16, .3), M, cab=(0, 0, -.35), passo_=x * 50, dentes=0) for x, y, k, a, r in ((.095, .115, .190, .55, .10), (.300, .062, .215, .75, .05), (.670, .080, .205, pi - .65, -.04))]; V.vezes(1 - V.sombra_chao(C, (.004, -.010), .008) * .5); C.pinta(lz, am, sombra=.05); pelos(V, C, 120, .006)
     pano(V, k=.07, seed=33); return V.pronto(1.05)
 
 
-def coroa(C, H, k, ouro_, gema=None, r=.085, pontas=7):
+def coroa(C, H, k, ouro_, gema=None, r=.079, pontas=7):
     """The crown on a head: a band, its points each with a ball, a stone in front."""
-    E = H.em(np.array([-.030, .100, 0]) * k, gira(0, 0, .14)); a = np.linspace(0, 2 * pi, 30); roda = lambda y, q: np.stack([np.cos(a) * r * q, 0 * a + y, np.sin(a) * r * q], 1) * k
+    E = H.em(np.array([-.030, .113, 0]) * k, gira(0, 0, .10)); a = np.linspace(0, 2 * pi, 30); roda = lambda y, q: np.stack([np.cos(a) * r * q, 0 * a + y, np.sin(a) * r * q], 1) * k
     for y, q, w in ((.000, 1., .0085), (.030, 1.03, .0070)): C.tubo(E, roda(y, q), w * k, ouro_)
     for t in np.linspace(0, 2 * pi, 26)[:-1]: d = np.array([cos(t), 0, sin(t)]) * r; C.tubo(E, [d * k, (d * 1.03 + [0, .030, 0]) * k], .0115 * k, ouro_)
     for i in range(pontas): t = 2 * pi * i / pontas; d = np.array([cos(t), 0, sin(t)]) * r; h = .118 if i == 0 else .092; C.tubo(E, [(d * 1.03 + [0, .026, 0]) * k, (d * 1.16 + [0, h * .6, 0]) * k, (d * 1.24 + [0, h, 0]) * k], np.array([.0240, .0125, .0050]) * k, ouro_, 3); C.elip(E, (d * 1.25 + [0, h + .010, 0]) * k, np.array([.0125] * 3) * k, ouro_)
@@ -599,17 +599,6 @@ def camara_de_ovos(V, x, y, r, n, luz='#ffb45a', claro='#fff0d0', k=1.):
     q = C.pinta([((-.4, .6, .6), '#fff2dc', .9)], ambiente(forca=.4, fria=.8)); q = q.astype(np.float32); V.c[q > 0] = V.c[q > 0] * .55 + cl(claro) * .42 * k; V.brilha(V.borra(q, .010) * (1 - q * .5), luz, .50 * k); V.brilha(V.sopro(x, y, r * 2.0), luz, .10 * k)
 
 
-def camaras_de(nome):
-    """What a great house is under the ground: its rooms and shafts, upside down (0…1 wide, y the depth)."""
-    g = np.linspace
-    if nome == 'egipcio': return [[(x + .02, .04), (x + .38, .04), (x + .33, .66), (x + .07, .66)] for x in (0, .60)] + [RET(.44, .0, .56, .34)] + [[(x - .012, .60), (x + .052, .60), (x + .040, .98), (x, .98)] for x in (.18, .78)]
-    if nome == 'grego': return [RET(.02, .03, .98, .12)] + [RET(x - .036, .08, x + .036, .60) for x in g(.09, .91, 6)] + [RET(.02, .57, .98, .67), tri(.06, .94, .71, .24)]
-    if nome == 'nordico': return [[(a, y), (1 - a, y), (.80 - a * .8, y + h), (.20 + a * .8, y + h)] for a, y, h in ((.0, .05, .34), (.15, .45, .28), (.29, .79, .24))] + [tri(.41, .59, 1.09, .28), RET(.47, .0, .53, 1.2)]
-    if nome == 'romano': return [arco_(x, x + .11, .05, .36) for x in g(.02, .87, 6)] + [RET(.0, .02, 1, .09), RET(.10, .42, .90, .52), cupula(.10, .90, .56, .50), RET(.47, .30, .53, 1.16), bola(.50, 1.18, .075, n=20)]
-    if nome == 'classico': return [[(a, y), (1 - a, y), (.96 - a, y + h), (a + .04, y + h)] for a, y, h in ((0, .04, .24), (.14, .33, .20), (.27, .58, .17))] + [RET(.38, .80, .62, .98), RET(.46, .0, .54, .85)]
-    return [[(i * .080, .03 + i * .150), (1 - i * .080, .03 + i * .150), (.965 - i * .080, .145 + i * .150), (i * .080 + .035, .145 + i * .150)] for i in range(5)] + [RET(.455, .0, .545, .78), RET(.36, .76, .48, .96), RET(.52, .76, .64, .96)]
-
-
 PALACIO = (('nordico', .245, .185, 1.05), ('romano', .385, .205, 1.12), ('egipcio', .085, .175, 1.05), ('grego', .215, .150, .90), ('classico', .560, .165, 1.02), ('asteca', .650 - .005, .150, 1.05))   # (the palace of the six architectures: name, x, width, how tall)
 
 
@@ -621,19 +610,21 @@ def tunel():
     V = Vidro(41); h0 = .560; ceu = passo(h0 - .02, .90, V.Y); V.c = cl('#f2b765') + (cl('#54708f') - cl('#f2b765')) * (ceu ** .8)[..., None]; V.c *= np.clip(1 + V.ruido(.30, 3, 4, .55, 3.) * .22, .5, 1.5)[..., None]
     # behind, out of focus and immense, someone looks at it: the shoulders, the head bent, the two soft lights of the eyes
     q = V.masc(bola(.455, .800, .215, .270, n=60), cv([(-.2, .50), (-.1, .60), (.12, .655), (.30, .68), (.62, .68), (.78, .655), (1., .59), (1., .50)], 8), borrao=.030); V.poe(q, mix('#7a4e3a', '#d08a4e', .35), .62); V.poe(V.borra(q, .012) * V.sopro(.30, .74, .16, .24), '#f0b06a', .45)
-    V.vezes(1 - .40 * (V.sopro(.375, .800, .050, .026) + V.sopro(.535, .800, .050, .026)) - .16 * V.sopro(.455, .735, .030, .05)); V.brilha(V.sopro(.365, .806, .0085) + V.sopro(.525, .806, .0085), '#fff0d0', .55); V.brilha(V.sopro(.455, .63, .42, .10), '#ffc873', .20)
+    V.vezes(1 - .40 * (V.sopro(.375, .800, .050, .026) + V.sopro(.535, .800, .050, .026)) - .16 * V.sopro(.455, .735, .030, .05)); V.brilha(V.sopro(.455, .63, .42, .10), '#ffc873', .20)
     # the earth, and the same palace again in it, upside down and made of light
     G = Vidro(42); terra(G, [(1, '#6a4a26'), (.545, '#7a4e28'), (.47, '#8f6032'), (.36, '#5e371d'), (.20, '#44260f'), (.09, '#28160c')], 15, .014, pedras=70); chao = h0 + .006 * np.sin(V.X * 19) + V.ruido(.05, 9, 3) * .006; m = passo(chao + .0016, chao - .0016, V.Y)
     for a in ('c', 'n'): A, B = getattr(V, a), getattr(G, a); A += (B - A) * m[..., None]
     V.g *= (1 - m)[..., None]; V.z = G.z * m - .02 * (1 - m); V.r[:] = .85; V.vezes(1 - m * np.exp(-np.clip(chao - V.Y, 0, 1) / .006) * .4); grama(V, h0, 260)
-    f = []
-    for n, x, w, h in PALACIO: f += [np.stack([x + np.asarray(p)[:, 0] * w, h0 - .030 - np.asarray(p)[:, 1] * w * h * 1.10], 1) for p in camaras_de(n)]
-    f += [veia([(.06, h0 - .034), (.80 * .5, h0 - .030), (.80, h0 - .034)], [.012, .016, .012])]; s = V.masc(*f); w1, w2 = V.ruido(.035, 71, 2) * 7, V.ruido(.035, 72, 2) * 7; J, I = np.meshgrid(np.arange(V.ny), np.arange(V.nx), indexing='ij'); s = nd.map_coordinates(s, [J + w1, I + w2], order=1, mode='nearest'); s = passo(.42, .58, V.borra(s, .0022))
-    foco = .52 + .75 * V.sopro(.47, .34, .30, .20); cava(V, s, '#f09a30', '#ffeab0', 1.05, .035, .0045, .024, foco, funda=.007)
+    T = Vidro(43, cor='#000000'); T.c[:] = 0; palacio(T, 0., h0 - .004, 1., .30, '#6a4654', kk=.92); eixo = h0 - .024   # (the palace above, painted apart and turned over)
+    lin = np.clip(np.round((2 * eixo - V.Y[:, 0]) * -V.px + V.ny).astype(int), 0, V.ny - 1); vira = lambda a: a[lin] * (V.Y < eixo)[(...,) + (None,) * (a.ndim - 2)]
+    lum = (T.c + T.g).mean(-1); s = vira((lum > .004).astype(np.float32)); lum = vira(lum)
+    w1, w2 = V.ruido(.035, 71, 2) * 2.4, V.ruido(.035, 72, 2) * 2.4; J, I = np.meshgrid(np.arange(V.ny), np.arange(V.nx), indexing='ij'); ond = lambda a: nd.map_coordinates(a, [J + w1, I + w2], order=1, mode='nearest')
+    s, lum = passo(.40, .60, V.borra(ond(s), .0012)), ond(lum); s = np.maximum(s, V.masc(veia([(.05, h0 - .032), (.40, h0 - .028), (.76, h0 - .032)], [.014, .018, .014])))
+    foco = .60 + .85 * V.sopro(.45, .38, .30, .20); cava(V, s, '#e8851c', '#ffd98a', 1.05, .035, .0045, .024, foco, funda=.007)
+    tom = np.clip((lum + .02) / (V.borra(lum, .016) + .03), .10, 1.7); tom = tom * .75 + .30 * np.clip(lum / .35, 0, 1.4); tom = np.where(V.Y > h0 - .042, 1, tom) * s + 1 - s; V.vezes(np.clip(tom, .16, 1.5))
     # the one great way under it all: from the tips of the lamps it goes round and out to us
     g_ = V.masc(veia([(.4875, .275), (.50, .235), (.60, .205), (.68, .165), (.60, .115), (.42, .125), (.26, .150), (.15, .115)], [.020, .030, .040, .050, .062, .076, .100, .150], 20), bola(.155, .105, .092, .080, n=50)); cava(V, g_, '#f7a63a', '#fff0c0', 1.15, .06, .010, .035, .60 + .6 * V.sopro(.16, .11, .15), funda=.020)
     e = V.masc(veia([(.155, .372), (.13, .30), (.06, .25), (-.05, .24)], [.012, .016, .020, .024]), veia([(.715, .365), (.73, .30), (.76, .26), (.85, .25)], [.012, .015, .018, .022]), veia([(.62, .195), (.70, .10), (.85, .06)], [.020, .024, .028])); cava(V, e, '#e08a28', LAMBAR, .85, .03, .004, .016, funda=.007)
-    for n, x, w, h in PALACIO: pass
     palacio(V, 0., h0 - .004, 1., .18, '#6a4654', kk=.92)
     # the small people of it, each with an errand; one comes out to look at us
     C = Corpo(V); M = pele(C, brilho=.7); [formiga(C, Posto(x, y, k, gira(a, 0, r), .02, .2), M, passo_=i * 1.7, dentes=0) for i, (x, y, k, a, r) in enumerate(((.60, .115, .062, .3, -.12), (.44, .118, .072, .3, -.05), (.655, .178, .050, .3, -.8), (.235, h0 - .031, .030, .2, 0), (.52, h0 - .031, .030, pi - .2, 0), (.655, h0 - .032, .030, .2, 0)))]
@@ -689,12 +680,12 @@ def gente_miuda(V, lista, cor=('#3a2430', '#4e2c24', '#2c3450', '#5a4028', '#2f4
 
 
 def mao():
-    V = Vidro(51); sol = (.600, .800); X, Y = V.X, V.Y; d = np.hypot(X - sol[0], (Y - sol[1]) * .9); V.c = cl('#070f2c') + (cl('#1d4a86') - cl('#070f2c')) * np.exp(-(d / .55) ** 2)[..., None] + cl('#5fa0c8') * (np.exp(-(d / .30) ** 2) * .55)[..., None]; V.c *= np.clip(1 + V.ruido(.25, 2, 4, .55, 2.) * .30, .4, 1.6)[..., None]
+    V = Vidro(51); sol = (.600, .800); X, Y = V.X, V.Y; d = np.hypot(X - sol[0], (Y - sol[1]) * .9); V.c = cl('#070f2c') + (cl('#123f9c') - cl('#070f2c')) * np.exp(-(d / .50) ** 2)[..., None] + cl('#5fa0c8') * (np.exp(-(d / .30) ** 2) * .55)[..., None]; V.c *= np.clip(1 + V.ruido(.25, 2, 4, .55, 2.) * .30, .4, 1.6)[..., None]
     r = np.random.default_rng(8); [V.sopro_em(r.uniform(0, .8), r.uniform(.30, .9), r.lognormal(-7.0, .35), '#dcecff', r.uniform(.3, 1.6)) for _ in range(150)]
-    nu = V.ruido(.20, 5, 6, .55, 1.7); nuv = passo(.0, .55, nu + 1.1 * np.exp(-(d / .30) ** 2) - .62 - .35 * passo(.62, .40, Y)); lu = np.clip(.55 + (desloca(nu, 6, -8) - nu) * 2.2, .1, 1.6); V.poe(nuv, (cl('#e8b27a') * np.exp(-(d / .33) ** 2)[..., None] * 1.1 + cl('#3a5a8c') * .8) * lu[..., None], .75); V.brilha(np.exp(-(d / .13) ** 2), '#fff0c8', .9); V.brilha(np.exp(-(d / .30) ** 2), '#ffc070', .22)
-    k = .0300; M = Mao(**PINCA); q = M.ve(V, .455, .615, k, VISTA_MAO, persp=.022, luz=(.35, .75, -.45)); rai = raios(V, sol, q['m'], np.exp(-(d / .26) ** 2) + .15 * nuv, .80)
+    nu = V.ruido(.20, 5, 6, .55, 1.7); nuv = passo(.0, .55, nu + 1.1 * np.exp(-(d / .30) ** 2) - .66 - .35 * passo(.62, .40, Y)); lu = np.clip(.55 + (desloca(nu, 6, -8) - nu) * 2.2, .1, 1.6); V.poe(nuv, (cl('#e8b27a') * np.exp(-(d / .33) ** 2)[..., None] * 1.1 + cl('#3a5a8c') * .8) * lu[..., None], .75); V.brilha(np.exp(-(d / .13) ** 2), '#fff0c8', .9); V.brilha(np.exp(-(d / .24) ** 2), '#ffb560', .20)
+    k = .0345; M = Mao(**PINCA); q = M.ve(V, .490, .625, k, VISTA_MAO, persp=.022, luz=(.35, .75, -.45)); rai = raios(V, sol, q['m'], np.exp(-(d / .16) ** 2) + .06 * nuv, .84)
     # the small world: hills after hills, a river that carries the light, six cities, and behind the glass the earth it stands on
-    pe = (.330, .262); L = .30 + 1.15 * V.sopro(pe[0], pe[1], .26, .15); serra = lambda y, a, b, s: y + a * np.sin(X * b + s) + V.ruido(.07, int(s * 10), 3) * a * .5 - .16 * (X - .40) ** 2
+    pe = (.330, .232); L = .30 + 1.15 * V.sopro(pe[0], pe[1], .26, .15); serra = lambda y, a, b, s: y + a * np.sin(X * b + s) + V.ruido(.07, int(s * 10), 3) * a * .5 - .16 * (X - .40) ** 2
     for y, a, b, s, c, e in ((.262, .012, 11, .4, '#2c4a78', .45), (.238, .014, 8, 2.1, '#3a5a4a', .75), (.205, .012, 9, 4.0, '#5f7a35', 1.), (.150, .012, 7, 5.2, '#4a5e28', .9)):
         t = serra(y, a, b, s); m = passo(t + .0012, t - .0012, Y); g = np.clip(1 + V.ruido(.018, int(s * 100), 4, .6, 2.) * .35, .3, 1.8); V.poe(m, (cl(c) * (g * (.30 + L * e) * (1 - .35 * passo(t, t - .10, Y)))[..., None])); V.g *= (1 - m)[..., None]; V.n *= (1 - m)[..., None]; V.poe(np.exp(-((Y - t + .0016) / .0018) ** 2) * m, '#ffd98a', .45 * e); V.z = np.where(m > .5, .01 + .004 * s, V.z)
         if y == .238: CID = [('nordico', .055, .232, .060), ('romano', .205, .238, .070), ('classico', .640, .222, .070)]
@@ -703,22 +694,22 @@ def mao():
         for n, x, y_, w in CID: cidade(V, n, x, y_, w, r)
     rio = mo.fita(mo.curva([(.455, .238), (.415, .222), (.455, .200), (.500, .180), (.44, .155), (.36, .130), (.40, .095), (.47, .070)], 16), [.003, .006, .010, .015, .024, .034, .050, .060]); m = V.masc(rio); V.poe(m, cl('#2a5a8a') * .6 + cl('#ffd58a') * (np.clip(V.ruido(.010, 61, 3, .6, 6.) * 1.2 + .55, 0, 1.4) * (.35 + .5 * V.sopro(.44, .20, .2, .08)))[..., None]); V.poe(np.clip(V.borra(m, .002) - m, 0, 1), '#20301a', .6)
     # where it will rest: a ring of stones on a hill, and the light on it; the first who kneel
-    V.brilha(V.sopro(pe[0], pe[1] - .012, .085, .016), '#ffdf9a', .75); [pedra(V, pe[0] + cos(a) * .046, pe[1] - .014 + sin(a) * .0115, .0062, r, None, '#c9b08a') for a in np.linspace(0, 2 * pi, 12)[:-1]]
-    gente_miuda(V, [(pe[0] + s * (.066 + .017 * i), pe[1] - .022 - .002 * i, .026, -.7) for i in range(4) for s in (-1, 1)] + [(pe[0] + s * (.075 + .016 * i), pe[1] - .036 - .002 * (i % 2), .028, .5 + .5 * ((i * 7) % 3) / 2) for i in range(5) for s in (-1, 1)])
-    V.brilha(rai * passo(.02, .20, Y), '#ffe2a8', .95); V.brilha(V.sopro(pe[0] + .01, pe[1] + .05, .05, .10), '#ffe9b8', .20)
+    V.brilha(V.sopro(pe[0], pe[1] - .012, .085, .016), '#ffdf9a', .75); [pedra(V, pe[0] + cos(a) * .060, pe[1] - .016 + sin(a) * .0145, .0080, r, None, '#c9b08a') for a in np.linspace(0, 2 * pi, 12)[:-1]]
+    gente_miuda(V, [(pe[0] + s * (.084 + .022 * i), pe[1] - .026 - .003 * i, .036, -.7) for i in range(4) for s in (-1, 1)] + [(pe[0] + s * (.096 + .020 * i), pe[1] - .046 - .003 * (i % 2), .038, .5 + .5 * ((i * 7) % 3) / 2) for i in range(5) for s in (-1, 1)])
+    V.brilha(np.clip(rai - .03, 0, 1) * passo(.02, .20, Y), '#ffd58a', .95); V.brilha(V.sopro(pe[0] + .01, pe[1] + .06, .045, .11), '#ffe9b8', .26)
     acende_mao(V, M, q, k); V.brilha(V.borra(q['m'], .020) * (1 - q['m']), '#ffb860', .26); V.brilha(V.borra(q['m'], .060) * (1 - q['m']), '#ff9a50', .16)
-    A = M.ossos['i'][3] * .5 + M.ossos['p'][3] * .5; a = (VISTA_MAO @ (A - np.array([0, 6, -3]))) * k; px_, py_ = .455 + a[0], .615 + a[1]
-    seixo(V, px_, py_ - .006, .015)
+    A = M.ossos['i'][3] * .5 + M.ossos['p'][3] * .5; a = (VISTA_MAO @ (A - np.array([0, 6, -3]))) * k; px_, py_ = .490 + a[0], .625 + a[1]
+    seixo(V, px_ - .006, py_ - .012, .021)
     # those who look up, nearest to us, dark against it; then the edge of the glass
     t = .062 + .020 * np.sin(X * 6 + 1) + V.ruido(.05, 7, 3) * .006; m = passo(t + .001, t - .001, Y); terra_ = cl('#2c1a10') * np.clip(1 + V.ruido(.012, 8, 4, .6, 3) * .5, .3, 1.8)[..., None]; V.poe(m, terra_); V.g *= (1 - m)[..., None]; V.poe(np.exp(-((Y - t + .0015) / .0016) ** 2) * m, '#ffc873', .5)
-    gente_miuda(V, sorted([(x, .062 + .020 * sin(x * 6 + 1) - .010 + r.uniform(-.006, .002), r.uniform(.046, .062) * (.66 if r.random() < .16 else 1), r.uniform(.2, 1.)) for x in np.linspace(.03, .77, 25) + r.normal(0, .008, 25)], key=lambda q: -q[1]), borda=.95)
-    pano(V, ((.06, .10, .9), (.46, .04, .7)), k=.065, riscos=6, dedo=None, seed=55); y0 = .022; V.brilha(np.exp(-((Y - y0) / .0016) ** 2) + .5 * np.exp(-((Y - y0 - .006) / .001) ** 2), FRIO, .30); return V.pronto(1.0, .6)
+    gente_miuda(V, sorted([(x, .062 + .020 * sin(x * 6 + 1) - .010 + r.uniform(-.006, .002), r.uniform(.058, .076) * (.66 if r.random() < .16 else 1), r.uniform(.2, 1.)) for x in np.linspace(.03, .77, 21) + r.normal(0, .008, 21)], key=lambda q: -q[1]), borda=.95)
+    pano(V, ((.06, .10, .9), (.46, .04, .7)), k=.042, riscos=6, dedo=None, seed=55); y0 = .022; V.brilha(np.exp(-((Y - y0) / .0016) ** 2) + .5 * np.exp(-((Y - y0 - .006) / .001) ** 2), FRIO, .30); return V.pronto(1.0, .6)
 
 
 def seixo(V, x, y, r):
     """The pebble that will be a religion: small, plain, and already shining between the tips of two fingers."""
     m = V.masc(cv([(x + r * a, y + r * b) for a, b in ((-1.05, -.1), (-.6, .70), (.25, .85), (1., .30), (.85, -.5), (.1, -.85), (-.7, -.70))], 8)); X, Y = (V.X - x) / r, (V.Y - y) / r
-    V.poe(m, cl('#d9c6a4') * np.clip(.75 + .45 * (Y * .6 + X * .6) + V.ruido(.006, 77, 3) * .12, .3, 1.4)[..., None]); V.g *= (1 - m)[..., None]
+    V.poe(m, cl('#ffe9c0') * np.clip(1.05 + .50 * (Y * .6 + X * .6) + V.ruido(.006, 77, 3) * .12, .45, 1.6)[..., None]); V.g *= (1 - m)[..., None]; V.brilha(m, '#ffe2a4', .55); V.n *= (1 - m * .9)[..., None]
     V.brilha(np.clip(V.borra(m, .004) - m * .6, 0, 1), '#fff2cc', .9); V.brilha(V.sopro(x, y, r * 2.6), '#ffe0a0', .55)
     a = np.arctan2(Y, X); V.brilha(np.exp(-(np.hypot(X, Y) / 7.) ** 2) * np.clip(np.cos(a * 4 + .3), 0, 1) ** 24, '#ffe9b8', .55)
 
