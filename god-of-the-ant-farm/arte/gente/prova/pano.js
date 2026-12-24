@@ -67,10 +67,12 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
   // the light of the room: into the folds with the colour of what it was thrown back by, and on the nap at the edge
   const SALA = `
 	{
-		vec3 al = min( material.diffuseColor * 1.15, vec3( 0.9 ) ), mb = max( vec3( pnAO ), ( ( pnAO * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * pnAO + ( 2.7552 * al + 0.6903 ) ) * pnAO ); float nv = saturate( dot( geometryNormal, geometryViewDir ) );
-		vec3 irr = reflectedLight.indirectDiffuse / max( material.diffuseColor, vec3( 0.02 ) ); reflectedLight.indirectDiffuse *= mb * mix( pnFun, vec3( 1.0 ), smoothstep( 0.1, 0.75, pnAO ) ); reflectedLight.indirectSpecular = irr * pnPel * pow( 1.0 - nv, 3.0 ) * 0.30 * pnAO;
+		vec3 al = min( material.diffuseColor * 1.15, vec3( 0.9 ) ), mb = max( vec3( 0.09 + 0.91 * pnAO ), ( ( pnAO * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * pnAO + ( 2.7552 * al + 0.6903 ) ) * pnAO ); float nv = saturate( dot( geometryNormal, geometryViewDir ) );
+		vec3 irr = reflectedLight.indirectDiffuse / max( material.diffuseColor, vec3( 0.02 ) ); reflectedLight.indirectDiffuse *= mb * mix( pnFun, vec3( 1.0 ), smoothstep( 0.1, 1.15, pnAO ) ); reflectedLight.indirectSpecular = irr * pnPel * pow( 1.0 - nv, 3.0 ) * 0.30 * pnAO;
 	}
 `;
+  // (it looks at the second shadow from a little off itself, the more the light skims it: its own triangles leave no scratch, and the folds' shade is the sky's, baked)
+  const RECEBE = () => GP.recebe.map(([q, a, b]) => [q, a, b.replace('gpManda( gxWP, gxNW, directLight.direction )', 'mix( 1.0, gpManda( gxWP + gxNW * mix( 0.014, 0.003, smoothstep( 0.1, 0.8, dot( normal, directLight.direction ) ) ), gxNW, directLight.direction ), 1.0 - 0.45 * smoothstep( 0.3, 0.8, pnAO ) )')]);
   function material(c, d) {
     const X = c.THREE, k = COR[c.quem], v3 = a => ({ value: new X.Vector3(...a) }), v4 = (...a) => ({ value: new X.Vector4(...a) }); const barra = d.barra ? GP.imagem(d.barra, { cor: 1, repete: 1 }) : new X.DataTexture(new Uint8Array([90, 40, 30, 255]), 1, 1); if (!d.barra) barra.needsUpdate = true;
     const m = new X.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, side: X.DoubleSide, normalMap: GP.imagem(d.relevo, { aniso: 8 }) });
@@ -82,7 +84,7 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
       ['f', '#include <common>', '#include <common>\n' + PARS],
       ['f', '#include <map_fragment>', MAPA],
       ['f', '#include <normal_fragment_maps>', RELEVO],
-      ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra], ...GP.recebe,
+      ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra], ...RECEBE(),
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', DIRETA],
       ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', ''],
       ['f', '#include <aomap_fragment>', SALA],
@@ -95,8 +97,10 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
       for (let j = 0; j < 3; j++) { const a = k.caixa[j], s = (k.caixa[j + 3] - a) / 65535; for (let i = 0; i < n; i++) p[i * 3 + j] = a + q[i * 3 + j] * s; }
       const at = (nome, a, z) => g.setAttribute(nome, new X.BufferAttribute(a, z)); at('position', p, 3); at('normal', i16(k.n, 3), 3); at('tangent', i16(k.t, 4), 4); at('uv', GP.abre(k.uv, Float32Array), 2); at('gpBorda', new Float32Array(GP.abre(k.b)), 1); g.setIndex(new X.BufferAttribute(GP.abre(k.i, Uint32Array), 1));
       const o = new X.Mesh(g, material(c, d)); o.name = 'pano';
-      // (the shade it throws is thrown from three millimetres inside: the light mesh is a little proud of the fine cloth here and there, and scratched itself with small dark triangles)
-      const s = new X.MeshBasicMaterial({ color: 0, side: X.DoubleSide }); s.colorWrite = false; s.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed -= normal * 0.0032;\n'); }; s.customProgramCacheKey = () => 'gp:pano-sombra'; o.userData.sombra = s;
+      // (the shade it throws is thrown from seven millimetres inside: the light mesh is a little proud of the fine cloth here and there, and scratched itself with small dark triangles)
+      const s = new X.MeshBasicMaterial({ color: 0, side: X.DoubleSide }); s.colorWrite = false; s.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed -= normal * 0.0070;\n'); }; s.customProgramCacheKey = () => 'gp:pano-sombra'; o.userData.sombra = s;
+      // (and in the sun's own picture of the city, a palm to a point, it stands a hand and a half further from the sun than it is: the ground still has its shade, its folds are not cut by it)
+      const z = new X.MeshDepthMaterial({ depthPacking: X.RGBADepthPacking, side: X.DoubleSide }); z.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nif ( projectionMatrix[ 3 ][ 3 ] > 0.5 ) gl_Position.z += 0.15 * abs( projectionMatrix[ 2 ][ 2 ] );\n'); }; z.customProgramCacheKey = () => 'gp:pano-sol'; o.customDepthMaterial = z;
       return o;
     },
     cada(c) { c.grupo.traverse(o => { if (o.name === 'pano') o.material.userData.U.pnSop.value = 0.0035 * ((c.vida && c.vida.respira) || 0); }); },

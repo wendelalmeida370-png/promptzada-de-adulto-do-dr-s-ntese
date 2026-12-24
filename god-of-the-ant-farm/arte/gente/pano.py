@@ -30,10 +30,10 @@ def lib():
 GENTE = dict(
     pai=dict(semente=11, braco=[[(-.195, 1.43, -.02), (-.235, 1.13, .03), (-.245, .89, .10)], [(.195, 1.43, -.02), (.24, 1.13, .02), (.255, .89, .08)]], r=(.053, .042, .030, .035),
              tronco=[(0, 1.30, -.022, .160, .185, .112), (0, 1.07, .000, .152, .20, .118), (0, .90, -.012, .172, .15, .125)], peito=(.070, 1.335, .040, .075, .062, .040),
-             tubos=((2, .033, .0066), (2, .030, .0062)), arcos=(((.046, .0445), (.098, .061)), ((.042, .0405), (.088, .056))), larg=1.215, desce=.90, bainha=3.0, atras=.062, fenda=.200, manga=.215, gola=(.126, -.033), peso=.36, dobra=3.4e-5, cinto=1.075, bojo=.095, passo=.010),
+             tubos=((2, .033, .0066), (2, .030, .0062)), arcos=(((.046, .0445), (.098, .061)), ((.042, .0405), (.088, .056))), larg=1.215, desce=.90, bainha=3.0, atras=.062, fenda=.200, manga=.215, gola=(.126, -.033), peso=.36, dobra=3.4e-5, cinto=1.075, bojo=.095, passo=.011),
     filha=dict(semente=23, braco=[[(-.165, 1.44, -.02), (-.24, 1.155, .01), (-.262, .93, .07)], [(.165, 1.44, -.02), (.195, 1.14, .0), (.205, .915, .05)]], r=(.045, .035, .026, .032),
              tronco=[(0, 1.32, -.022, .138, .17, .096), (0, 1.12, -.004, .118, .17, .092), (0, .93, -.012, .168, .16, .118)], peito=(.066, 1.300, .048, .058, .058, .046),
-             tubos=((2, .028, .0058), (2, .031, .0062)), arcos=(((.044, .0425), (.086, .056)), ((.042, .0405), (.090, .056))), larg=1.17, desce=.88, bainha=2.6, atras=.060, fenda=.194, manga=.205, gola=(.119, -.032), peso=.27, dobra=2e-5, cinto=1.115, bojo=.090, passo=.010),
+             tubos=((2, .028, .0058), (2, .031, .0062)), arcos=(((.040, .039), (.080, .054)), ((.040, .039), (.076, .053))), larg=1.17, desce=.88, bainha=2.6, atras=.060, fenda=.186, manga=.205, gola=(.119, -.032), peso=.27, dobra=2e-5, cinto=1.115, bojo=.090, passo=.011),
 )
 
 def smin(a, b, k): h = np.maximum(k - np.abs(a - b), 0) / k; return np.minimum(a, b) - h * h * k * .25
@@ -228,8 +228,18 @@ def liso(r, L, lado, per=0):
     """A quiet field of chance, L points wide its hills, 0 in the middle and about 1 its swing."""
     a = ndi.gaussian_filter(r.normal(size=(lado, lado)), L, mode='wrap'); return a / a.std()
 
+def alisa(pano, x, sp):
+    """The small dents where the cloth was held off the skin, under the yoke, are smoothed (a fold, which is more, stays); then it is put off the skin again, softly."""
+    y = x.astype(np.float64).copy(); H = y.shape[1]; J = np.arange(H) * sp; mg = pano.P['manga']; pano.braco(1); so = lambda a, k: np.stack([ndi.gaussian_filter(a[..., c], k, mode='nearest') for c in range(3)], -1)
+    for l, k, lim, a in ((0, .55, .0028, .03), (1, 1.0, .0085, .012)):
+        w = (np.clip((mg * 1.5 - J) / (mg * .5), 0, 1) * np.clip((J - a) / .025, 0, 1))[:, None, None] * k
+        for _ in range(4): d = so(y[l], .009 / sp) - y[l]; d[:, 0] = 0; d[:, -1] = 0; y[l] += d * w * np.exp(-((d ** 2).sum(-1, keepdims=True)) / lim ** 2)
+    for _ in range(8):
+        d, g = pano.dist(y.reshape(-1, 3)); p = (np.maximum(.0042 - d, 0)[:, None] * g).reshape(y.shape); p = np.stack([so(p[l], 1.3) for l in (0, 1)]); m = (p[0, 0] + p[1, 0]) / 2; p[:, 0] = m; y += p * 1.3
+    return y
+
 def veste(pano, x, sp, pac, pasta, niveis=(5450, 2300, 760)):
-    P = pano.P; q = pano.quem; F = Folha(pano, x, sp); L = lib(); r = np.random.default_rng(P['semente'] + 5); LM = LADO // 2; t0 = time.time()
+    x = alisa(pano, x, sp); P = pano.P; q = pano.quem; F = Folha(pano, x, sp); L = lib(); r = np.random.default_rng(P['semente'] + 5); LM = LADO // 2; t0 = time.time()
     # ---- the true cloth, point by point of the picture: its place, its way out, its crests and hollows
     X, J = F.quadro(0); Q = np.stack([F.lugar(l, X, J) for l in range(2)]); px = 1 / F.S
     for l in range(2):
