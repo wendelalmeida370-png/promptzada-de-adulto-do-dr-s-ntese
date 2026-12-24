@@ -12,7 +12,7 @@ from cores import ROMANO as K
 from scipy import ndimage as nd
 from forma import Peca, TAU, le_img, mat, nrm, rot_x, rot_y, rot_z, v3, u, tira
 
-A = Atelie('romano', grupo='corte', herois=('festa_aparador',), Q=dict(festa_leito=dict(a=50, n=50, o=58), festa_mesa=dict(a=50, n=50, o=58), festa_aparador=dict(a=40, n=44, o=52), festa_loica=dict(a=52, n=50, o=58)), relevo=dict(festa_leito=.45, festa_mesa=.45, festa_aparador=.45, festa_loica=.4))
+A = Atelie('romano', grupo='corte', herois=('festa_aparador',), Q=dict(festa_leito=dict(a=50, n=50, o=58), festa_mesa=dict(a=50, n=50, o=58), festa_aparador=dict(a=46, n=50, o=56), festa_loica=dict(a=56, n=52, o=60)), relevo=dict(festa_leito=.45, festa_mesa=.45, festa_aparador=.45, festa_loica=.4))
 feito, assado, guarda = A.feito, A.assado, A.guarda
 Q90 = math.pi / 2; P = f.passo; S2 = (1, -1)
 E = lambda c, r, k=0.0, R=None: u(f.Ellipsoid(v3(*c), r, R), k)
@@ -83,6 +83,13 @@ def magro(P_, n):
     while len(k) < n:
         d = [_longe(P_[a + 1:b], P_[a], P_[b]) if b - a > 1 else np.zeros(1) for a, b in zip(k, k[1:])]; j = int(np.argmax([q.max() for q in d])); k = sorted(k + [k[j] + 1 + int(np.argmax(d[j]))])
     return P_[k]
+
+
+def lods(p, frac=.21, mais=dict(grifo=.29, remate=.5)):
+    """The two levels. Every piece makes its own far one: joined first, as f.lods does, the four quarters of a slab share their uv at the mirror's line,
+    and the thinning runs across it — far away the border of the table, the discs of the dais and the vine were gone."""
+    for q in p: n = len(q.leve.tri()); q.longe = q.leve if n <= 12 else f.fecha_normais(f.decima(f.Malha(q.leve.V, q.leve.tri(), uv=q.leve.uv), max(10, int(n * mais.get(q.nome, frac))), uv='mantem'), 70)
+    return f.lods(p)
 
 
 def conta(p):
@@ -301,7 +308,7 @@ def mesa(tam=1024):
     T.poe((pv * .98, rv, mv, hv), topo * (np.minimum(.74 - T.P[..., 0], .54 - T.P[..., 2]) > .106) * (1 - (fa > .1))); T.poe(se, topo * (ge > .40)); T.poe(am, topo * (ge > .62) * (np.hypot(T.P[..., 0], T.P[..., 2]) > .150)); T.poe(po, topo * (np.hypot(T.P[..., 0], T.P[..., 2]) <= .150))
     bronze_velho(T, br); esc = T['mancha'] * br; T.poe((t.lin('#1c110b') * 1.6, .46, 1.0, 0), esc * (1 - T['olho'])); T.poe((t.lin('#e9dcc0'), .28, 0, 0), T['olho'] * br)
     pn = T.id(7, 9); la(T, K['purpura'], T.id(7)); la(T, '#b98a3c', T.id(9), .0016); T.poe(t.pano(T, '#5a3520', rug=.6, fio=.004), T.id(8)); T.suja('#20140c', .55, .10, 1 - .5 * pn); T.gasta(.42, 1.35, mask=1 - .7 * pn); T.poe(t.ouro(T, rug=.27, falha=.03), ou * (1 - pn)); tex = T.fim(ao=.92)
-    guarda('mesa', dict(festa_mesa=dict(t=tex)), {'mesa-banquete': dict(lods=f.lods(por['mesa-banquete']), anc=dict(apoio1=(0, .500, 0, .92, .62)), set='festa_mesa'), 'estrado-musico': dict(lods=f.lods(por['estrado-musico']), anc=dict(apoio1=(0, .250, .22, 1.44, .66), assento=(0, .690, -.335, .33, .30)), set='festa_mesa')})
+    guarda('mesa', dict(festa_mesa=dict(t=tex)), {'mesa-banquete': dict(lods=lods(por['mesa-banquete']), anc=dict(apoio1=(0, .500, 0, .92, .62)), set='festa_mesa'), 'estrado-musico': dict(lods=lods(por['estrado-musico']), anc=dict(apoio1=(0, .250, .22, 1.44, .66), assento=(0, .690, -.335, .33, .30)), set='festa_mesa')})
 
 # ------------------------------ the hero: the sideboard two griffins carry ------------------------------
 SOB = .700; D1, D2 = (.580, .140, .135), (.455, .0725, .110)      # (the slab's top; the two steps: half as long, half as deep, how high)
@@ -342,8 +349,7 @@ def _aparador(tam):
             else: H = le_img(ONg, x, np.clip((y - hh * .14) / (hh * .72), 0, 1), hh * 1.45, 1.0) * fr * .0060 * (y > hh * .14) * (y < hh * .86); ou = P(.0012, .0028, H)
             fi = P(.0016, .0009, np.abs(np.minimum(y, hh - y) - .0035)) * k; fi = np.maximum(fi, P(.0016, .0009, np.abs(x - (a_ - .032))) * k); return H * k * (.55 if not vaz else .5) + .0011 * fi - .0008 * k, dict(z0, ouro=np.maximum(ou * k, fi), porf=k)
         nz = 60
-        ha = laje(a_, b_, .006, (760 if vaz == 0 else 620, nz, 6), Pd, lambda X, Z: (0 * X, dict(z0)), lg, off=(0, 0, 0)); lo = liso(laje(a_, b_, .006, (1, 1, 1), Pc, baixo=False), 40); add(n_, ha, lo, [M4(0, 0, zc) @ e for e in (D4(1, 1, 1), D4(-1, 1, 1))], id=1, gaiola=.007, peso=1.1)
-        tr = lo.V[lo.tri()][:, :, 2]; ab = lo.V[lo.tri()]; no = np.cross(ab[:, 1] - ab[:, 0], ab[:, 2] - ab[:, 0]); k = nrm(no)[:, 2] < .7; lt = f.enxuga(f.Malha(lo.V, lo.tri()[k], uv=lo.uv, N=lo.N)); add(n_ + '-tras', ha, lt, [M4(0, 0, zc) @ e for e in (D4(1, 1, -1), D4(-1, 1, -1))], id=1, gaiola=.007, peso=.45)
+        ha = laje(a_, b_, .006, (760 if vaz == 0 else 620, nz, 6), Pd, lambda X, Z: (0 * X, dict(z0)), lg, off=(0, 0, 0)); lo = liso(laje(a_, b_, .006, (1, 1, 1), Pc, baixo=False), 40); add(n_, ha, lo, [M4(0, 0, zc) @ e for e in TODOS4], id=1, gaiola=.007, peso=1.1)
     # the crest at its back: a shell between two scrolls that run down to the ends, their eyes gilded
     y2 = SOB + D1[2] + D2[2]; px = .0005; w, h = .26, .155; X, Y = np.meshgrid((np.arange(int(w / px)) + .5) * px - w / 2, h - (np.arange(int(h / px)) + .5) * px); x = np.abs(X); H = np.zeros_like(X)
     ang = np.arctan2(x, Y - .012); rr = np.hypot(x, Y - .012); ns = 9; rib = np.abs(np.cos(ang * ns)); R_ = .108 + .010 * rib; H = np.where((rr < R_) & (ang < 1.72), .0045 + .0105 * rib ** .8 * np.clip(rr / .10, 0, 1) ** .7 + .003 * P(.02, 0, R_ - rr), 0); H = np.maximum(H, f.domo(.020 - np.hypot(x, Y - .016), .020) * .017)
@@ -360,7 +366,7 @@ def _aparador(tam):
 def aparador(tam=1024):
     """White marble, porphyry and thin gold; the griffins of the same stone, their beaks and claws gilded, their eyes inlaid."""
     p, m, dens = assado('aparador', lambda: _aparador(tam)); T = t.Tela(m, dens); ou, po = T['ouro'], T['porf']; T.poe(t.marmore(T, K['marmore'], '#8b7f76', .30, .50, .40, .55, fino=.06)); T.poe(ro.porfiro(T), T.sob(po, ou)); T.suja('#4a3520', .50, .10, longe=.30); T.gasta(.30, 1.12); ol = T['olho']; T.poe((t.lin('#3a1d10'), .16, 0, 0), ol); T.poe(t.ouro(T, rug=.27, falha=.04), ou * (1 - ol)); tex = T.fim(ao=.94)
-    y1, y2 = SOB + D1[2], SOB + D1[2] + D2[2]; guarda('aparador', dict(festa_aparador=dict(t=tex)), {'aparador-tacas': dict(lods=f.lods(p), anc=dict(apoio1=(0, SOB, .135, 1.30, .150), apoio2=(0, y1, -.014, 1.10, .115), apoio3=(0, y2, -.130, .86, .085)), set='festa_aparador')})
+    y1, y2 = SOB + D1[2], SOB + D1[2] + D2[2]; guarda('aparador', dict(festa_aparador=dict(t=tex)), {'aparador-tacas': dict(lods=lods(p), anc=dict(apoio1=(0, SOB, .135, 1.30, .150), apoio2=(0, y1, -.014, 1.10, .115), apoio3=(0, y2, -.130, .86, .085)), set='festa_aparador')})
 
 
 # ------------------------------ the couch ------------------------------
@@ -449,7 +455,7 @@ def leito(tam=1024):
     # the purple: two bands of gold thread, and between them small rounds
     k = T.id(10); la(T, K['purpura'], k, .0022, 36); az = np.abs(z); ln = lambda a, w_: P(w_ / 2 + .0010, w_ / 2 - .0005, np.abs(az - a)); face = k * (np.abs(x) < .152); fio = np.clip(ln(.205, .0036) + ln(.252, .0036), 0, 1); u_ = (x / .040 + .5) % 1 - .5; ro_ = np.hypot(u_ * .040, az - .2285); fio = np.maximum(fio, P(.0022, .0010, np.abs(ro_ - .0125))); fio = np.maximum(fio, P(.0056, .0044, ro_)); T.poe((t.lin('#c2923f') * (1 + .25 * np.sin(x * 2600)[..., None] * np.sin(z * 2600)[..., None]).astype(np.float32), .50, 0, .0005), face * fio); la(T, '#b98a3c', T.id(11), .0016, 39)
     pn = T.id(7, 10, 11); T.suja('#20120a', .55, .10, 1 - .55 * pn); T.gasta(.40, 1.35, mask=1 - .7 * pn); T.poe(t.ouro(T, rug=.28, falha=.04), ou * (1 - pn)); tex = T.fim(ao=.92)
-    guarda('leito', dict(festa_leito=dict(t=tex)), {'leito-banquete': dict(lods=f.lods(p), anc=dict(colchao=(XC, .500, 0, 1.84, .74), cotovelo1=(.76, .625, .06), cotovelo2=(.09, .615, .06)), set='festa_leito')})
+    guarda('leito', dict(festa_leito=dict(t=tex)), {'leito-banquete': dict(lods=lods(p), anc=dict(colchao=(XC, .500, 0, 1.84, .74), cotovelo1=(.76, .625, .06), cotovelo2=(.09, .615, .06)), set='festa_leito')})
 
 
 # ------------------------------ what the feast handles ------------------------------
@@ -487,7 +493,9 @@ def _loica(tam):
     def rj(U, V, an, y): fo_ = V < sb; k = P(.098, .1005, y) * P(.1345, .132, y) * fo_; H = le_img(Hj, an / TAU, np.clip((y - .0995) / .034, 0, 1), 1.0, 1.0) * k; q = P(.018, .024, y) * P(.074, .062, y) * fo_; g = (((y > .1805) & (y < .1875)) | ((np.abs(y - .0975) < .0014) | (np.abs(y - .1360) < .0014))) & fo_; return H * .0024 + .0016 * (np.abs(np.sin(an * 9)) - .5) * q + .0008 * g, dict(z0, ouro=g, dentro=~fo_ & (y < .200))
     def bico(m):
         V = m.V.copy(); k = P(.190, .236, V[:, 1]); V[:, 0] *= 1 - .42 * k * P(-.01, .03, V[:, 2]); V[:, 2] += k * P(.0, .035, V[:, 2]) * .020; V[:, 1] += k * P(.0, .040, V[:, 2]) * .010 - .0; return f.Malha(V, m.tri(), m.A, m.uv)
-    add('jarra', bico(f.torno(Pp, 480, rj)), f.fecha_normais(bico(f.torno_leve(C, 18, quina=62)), 66), mo=mo, id=2, gaiola=.0024, peso=.92)  # (a cage thinner than its wall: a wider one finds the inside of the neck)
+    # (outside and inside each on its own: baked together, the thin wall gave the spout the dark of the inside)
+    lv = lambda Q, n: f.fecha_normais(bico(f.torno_leve(magro(Q, n), 18, quina=62)), 66); add('jarra', bico(f.torno(Pp[:it + 1], 480, rj)), lv(Pp[:it + 1], 15), mo=mo, id=2, gaiola=.005, peso=.92)
+    add('jarra-dentro', bico(f.torno(Pp[it:], 200, lambda U, V, an, y: (0 * U, dict(z0, ouro=0 * y, dentro=y < .200)))), lv(Pp[it:], 4), mo=mo, id=2, gaiola=.005, peso=.45)
     a, l = varinha([(0, .118, -.0560), (0, .150, -.0700), (0, .200, -.0760), (0, .244, -.0620), (0, .250, -.0440), (0, .236, -.0325)], ((0, .0062), (.4, .0046), (.8, .0044), (1, .0062)), ns=20, nc=160, lados=6, passos=9, up=(1, 0, 0), rel=lambda U, V: .0005 * np.cos(V * 6)); fo = f.barro([E((0, .1240, -.0580), (.0085, .0170, .0052), 0), E((0, .1040, -.0610), (.0056, .0150, .0038), .005)] + [E((sx * .0105, .1230, -.0565), (.0068, .0120, .0040), .002, rot_z(sx * .5)) for sx in S2] + [SU([(0, .140, -.0640), (0, .118, -.0655), (0, .094, -.0660)], .0010, .001)], .0007, it=1); fl = f.leve_de(fo, 90, .0014); bo_ = f.barro([E((0, .2525, -.0530), (.0070, .0060, .0075), 0), E((0, .2590, -.0560), (.0045, .0060, .0045), .003)], .0008, it=1)
     add('asa-j', f.junta(a.marca(**z0), fo.marca(**z0), bo_.marca(**{**z0, 'ouro': 1})), f.junta(l, fl, f.leve_de(bo_, 36, .0016)), mo=mo, id=2, gaiola=.004, peso=1.0)
     # the wreath: two withies twined, laurel laid along them both ways, seven roses
@@ -516,7 +524,7 @@ def loica(tam=512):
     b = t.lin('#7c2c19') * (1 + (n[..., None] - .5) * .34); b = t.mist(b, t.lin('#4a170c'), T.fundo * .8); T.poe((b, .27 + .16 * n + .06 * n2, 0, (n2 - .5) * np.float32(.00006)), T.id(1)); T.gasta(.35, 1.30, rug=.10, mask=T.id(1)); bronze_velho(T, T.id(2)); T.poe((t.lin('#1a100a'), .55, 1.0, 0), T['dentro'] * T.id(2)); T.poe(t.madeira(T, (1, 0, 0), '#6b5230', '#33260f', rug=.7), T.id(3))
     k = T.id(4); ve = t.mist(np.broadcast_to(t.lin('#34502a'), b.shape), t.lin('#8c9c4c'), np.clip(T.aresta * .7 + .9 * (t.ruido(P_, .03, 9, 2) - .45), 0, 1)) * (1 + (n2[..., None] - .5) * .3); T.poe((ve, .42, 0, 0), k); T.poe((t.lin('#8a9468'), .62, 0, 0), k * (T.NO[..., 1] < -.2))
     k = T.id(5); r_ = np.hypot(P_[..., 0], P_[..., 2]); rs = t.mist(np.broadcast_to(t.lin('#a3243c'), b.shape), t.lin('#dd8a8e'), np.clip(T['flor'], 0, 1) * (.45 + .55 * P(.004, .018, r_))) * (1 + (n[..., None] - .5) * .3); rs = rs * (1 - .72 * T.fundo[..., None]) * (.55 + .45 * T.AOP[..., None]); T.poe((rs, .62, 0, 0), k); T.suja('#1b110a', .40, .08, 1 - .6 * T.id(4, 5)); T.gasta(.30, 1.25, mask=T.id(2)); T.poe(t.ouro(T, rug=.28, falha=.03), ou * T.id(2)); tex = T.fim(ao=.9)
-    s = 'festa_loica'; guarda('loica', {s: dict(t=tex)}, {'taca': dict(lods=f.lods(por['taca']), anc=dict(boca=(0, .0735, 0, .095, .095)), set=s), 'jarra': dict(lods=f.lods(por['jarra']), anc=dict(boca=(0, .240, .012, .06, .06), pega=(0, .200, -.076)), set=s), 'prato': dict(lods=f.lods(por['prato']), anc=dict(apoio1=(0, .0125, 0, .13, .13)), set=s), 'grinalda': dict(lods=f.lods(por['grinalda']), set=s)})
+    s = 'festa_loica'; guarda('loica', {s: dict(t=tex)}, {'taca': dict(lods=lods(por['taca']), anc=dict(boca=(0, .0735, 0, .095, .095)), set=s), 'jarra': dict(lods=lods(por['jarra']), anc=dict(boca=(0, .240, .012, .06, .06), pega=(0, .200, -.076)), set=s), 'prato': dict(lods=lods(por['prato']), anc=dict(apoio1=(0, .0125, 0, .13, .13)), set=s), 'grinalda': dict(lods=lods(por['grinalda']), set=s)})
 
 
 if __name__ == '__main__': A.main()
