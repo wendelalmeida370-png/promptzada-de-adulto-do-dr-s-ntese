@@ -1194,7 +1194,7 @@ def plutao():
     racha = lambda x: .165 + .030 * np.sin(x * 21) + .016 * np.sin(x * 47 + 1); lar = lambda x: .075 * np.exp(-((x - .40) / .30) ** 2) + .012
     B = Barro(); s = .62
     with B.em((.42, -.24, -.05), None, s):
-        J = pose((0, .95, 0), olha=112, olha_q=100, inclina=2, curva=6, mao_d=(-.085, 1.02, .38), cot_d=(-1, -.8, .1), mao_e=(-.070, 1.135, .38), cot_e=(1, -.6, .2), olha_c=128, sobe=-12, tomba=4,
+        J = pose((0, .95, 0), olha=112, olha_q=100, inclina=2, curva=6, mao_d=(-.165, 1.02, .38), cot_d=(-1, -.8, .1), mao_e=(.005, 1.135, .38), cot_e=(1, -.6, .2), olha_c=128, sobe=-12, tomba=4,
             ombro=1.12); pe, c, q = J['pe'], J['c'], J['q']
         capa(B, [[pe + V(-.24, .06, .02), pe + V(-.12, .10, -.10), pe + V(.12, .10, -.10), pe + V(.26, .05, .0)],
             [c + V(-.40, -.12, .02), c + V(-.24, -.1, -.12), c + V(.26, -.1, -.12), c + V(.42, -.14, .02)],
@@ -1208,7 +1208,8 @@ def plutao():
     assenta(F, B, z0=.006, alto=.024, sombra=.6)
     # the earth, in broken plates, and the fire of the deep in the crack
     T_ = F.X * 0 + racha(F.X); m = np.abs(Y - T_) < lar(X) * 1.4; luz = np.exp(-((Y - T_) / (lar(X) * 1.2)) ** 2); borda = Y < T_ + lar(X) + .030
-    F.c = np.where((borda & (Y < T_ + lar(X) + .03))[..., None], lin(hexa('#2a130c')) + (lin(hexa('#ffc24a')) - lin(hexa('#2a130c'))) * np.clip(luz * 1.25, 0, 1)[..., None], F.c).astype(np.float32); F.c = (F.c + (lin(hexa('#fff3c0')) - F.c) * (borda * np.clip(luz - .55, 0, .45) * 2)[..., None]).astype(np.float32)
+    F.c = np.where((borda & (Y < T_ + lar(X) + .03))[..., None], lin(hexa('#2a130c')) + (lin(hexa('#ffc24a')) - lin(hexa('#2a130c'))) * np.clip(luz * 1.25, 0, 1)[..., None], F.c).astype(np.float32)
+    F.c = (F.c + (lin(hexa('#fff3c0')) - F.c) * (borda * np.clip(luz - .55, 0, .45) * 2)[..., None]).astype(np.float32)
     F.z = np.where(borda, .003, F.z); F.m = np.where(borda, 0, F.m)
     B = Barro(); B.novo('pedra')
     for s in (1, -1):
@@ -1232,7 +1233,7 @@ def plutao():
     [B.anel(o + v, r_, .0105, (0, 0, 1), .003) for v, r_ in ((u * L_ * .50, L_ * .50), (-u * L_ * .50, L_ * .50), (d * L_ * .75, L_ * .46))]; B.elip(o, (.020, .020, .017))
     [B.caixa(K0 + d * h - u * .038, (.036, .010, .010), rz(-6)) for h in (.030, .062, .094)]; B.caixa(K0 + d * .062 - u * .070, (.009, .042, .010), rz(-6))
     assenta(F, B, z0=.022, alto=.010, sombra=.6); B = Barro()   # (and his two fists shut on it)
-    with B.em((.42, -.24, -.05), None, s):
+    with B.em((.42, -.24, -.05), None, .62):
         B.novo('pele'); [mao(B, J['m' + l], J['m' + l] - J['c' + l], (.3 if l == 'd' else -.3, 0, -1), 'punho', ax, .017, 1.2) for l in 'de']
     assenta(F, B, z0=.026, alto=.012, sombra=.5); clareia(F, .40, .20, .30, '#ffb648', .40, .16); return fecha(F)
 
@@ -1257,7 +1258,7 @@ def vulcano():
     F = campo('#8a2414', '#0c0404', (.44, .44), .56, 61); clareia(F, .44, .36, .28, '#ffb050', .55); B = Barro(); g = np.random.default_rng(8); B.novo('mel')
     # the mouth of the forge, and the two giants at the bellows, low in the stone
     for i in range(15): a = pi * i / 14; B.caixa((.60 + cos(a) * .185, .34 + sin(a) * .22, 0), (.022, .028, .018), rz(np.degrees(a)), .003, .004)
-    ciclope(B, .012, -.47, .54); o = V(.185, .085, .10); B.novo('escuro2')   # (and his bellows: two boards, the pleats between, the nose to the fire)
+    ciclope(B, .002, -.47, .54); o = V(.185, .085, .10); B.novo('escuro2')   # (and his bellows: two boards, the pleats between, the nose to the fire)
     for i in range(8): f = i / 7; p = V(.150 - .150 * f, .092 + .02 * f, .10); h = .018 + .062 * f; B.fio(_curva3([p - V(0, h, 0), p + V(.006, 0, .035 + .03 * f), p + V(0, h, 0)], 9), .0125, .002)
     B.novo('palha2'); [B.fio([o, o + V(-.10, s_ * .035 + .012, .02), o + V(-.21, s_ * .088 + .026, .02)], [.012, .020, .024], .004) for s_ in (1, -1)]; B.novo('ferro'); B.fio([o + V(-.01, 0, .01), o + V(.10, .03, 0)], [.018, .010], .003)
     assenta(F, B, z0=.001, alto=.013, veu=.26, cor_veu='#5a1a10', sombra=.25); labareda(F, .60, .27, .165, .33, 9, 3, .003, .010); B = Barro(); s = .62
@@ -1267,10 +1268,12 @@ def vulcano():
         B.novo('pele'); torso(B, J, 1.14, 1.35); [braco(B, J, l, 1.34) for l in 'de']; h_ = un(V(.55, .84, .12)); e1 = mao(B, J['md'], J['md'] - J['cd'], (.4, -.2, 1), 'punho', h_, .017, 1.25)
         d_ = un(V(1, -.10, .05)); e2 = mao(B, J['me'], J['me'] - J['ce'], (0, -1, .2), 'punho', d_, .018, 1.2)
         # the workman's tunic, and the leather over it: a bib, its straps, its skirt
-        tunica(B, J, 'mel', .5, (.24, .29), 13, 5, 1.14, manga=.26, cinto=None); u0 = J['u']; b0, b1 = roda(c + u0 * .02, J['Rp'], .185, .165, 50, 13), roda(q + V(0, .11, 0), J['Rq'], .165, .190, 62, 13); B.novo('escuro2')
-        pano(B, [b0, b0 * .5 + b1 * .5 + V(0, 0, .02), b1], 3, seed=5, fundo=.10, quina=.04, bainha=0); B.fio(b0, .012, .003); [B.fio(_curva3([p_, (p_ + J[o_] + V(k_, .06, .02)) / 2 + V(0, .02, .05), J[o_] + V(k_, .085, .01)], 9), .020, .003, .5, (0, 0, 1)) for p_, o_, k_ in ((b0[1], 'od', .05), (b0[-2], 'oe', -.03))]
-        r_ = roda(q + V(0, .13, 0), J['Rq'], .17, .195, 60); r2 = roda(q - V(0, .42, 0), J['Rq'], .245, .28, 58); B.novo('escuro2')
-        pano(B, [r_, r_ * .5 + r2 * .5 + V(0, 0, .02), r2], 5, seed=12, fundo=.14, quina=.08); B.novo('sarda'); B.fio(roda(q + V(0, .125, 0), J['Rq'], .200, .225, 110), .030, .003, .5, (0, 0, 1)); B.novo('ouro'); B.anel(q + V(0, .125, 0) + J['Rq'][:, 0] * .235, .030, .007, J['Rq'][:, 0])
+        tunica(B, J, 'mel', .5, (.24, .29), 13, 5, 1.14, manga=.26, cinto=None); u0 = J['u']; b0, b1 = roda(c + u0 * .02, J['Rp'], .203, .192, 44, 13), roda(q + V(0, .11, 0), J['Rq'], .175, .200, 58, 13); B.novo('escuro2')
+        pano(B, [b0, b0 * .5 + b1 * .5 + V(0, 0, .02), b1], 3, seed=5, fundo=.10, quina=.04, bainha=0); B.fio(b0, .012, .003)
+        [B.fio(_curva3([p_, (p_ + J[o_] + V(k_, .06, .02)) / 2 + V(0, .02, .05), J[o_] + V(k_, .085, .01)], 9), .020, .003, .5, (0, 0, 1)) for p_, o_, k_ in ((b0[1], 'od', .05), (b0[-2], 'oe', -.03))]
+        r_ = roda(q + V(0, .13, 0), J['Rq'], .195, .222, 64); r2 = roda(q - V(0, .42, 0), J['Rq'], .300, .335, 60); B.novo('escuro2')
+        pano(B, [r_, r_ * .5 + r2 * .5 + V(0, 0, .02), r2], 5, seed=12, fundo=.14, quina=.08); B.novo('sarda'); B.fio(roda(q + V(0, .125, 0), J['Rq'], .226, .254, 110), .030, .003, .5, (0, 0, 1))
+        B.novo('ouro'); B.anel(q + V(0, .125, 0) + J['Rq'][:, 0] * .235, .030, .007, J['Rq'][:, 0])
         rosto(B, J, .29, lambda b: (b.novo('cabelo'), cachos(b, .058, .024, 190, 4), b.novo('cabelo'), barba(b, .95, 5, 170, .032, .030), b.novo('mel'),
             b.elip(SK + V(-.09, .20, 0), SR * V(1.0, .98, 1.10), rz(14), .01), b.elip(SK + V(-.17, .42, 0), (.18, .16, .19), None, .08), b.caixa((.20, -.33, 0), (.62, .42, .6), rz(14), .01, .02, 1),
             b.fio(_curva3([(-.44, .10, .10), (-.30, .10, .33), (-.05, .19, .385), (.20, .29, .28), (.33, .345, .0)], 13), .030, .01)), dict(nariz=.2, corcova=.7, testa=1., cenho=1., cheio=.3),
@@ -1346,7 +1349,8 @@ def vesta():
     for i in range(9):
         a = rad(-64 + 16 * i); a2 = rad(-64 + 16 * (i + 1)); p = V(X + .172 * sin(a), .195, .02 + .172 * cos(a)); q = V(X + .172 * sin(a2), .195, .02 + .172 * cos(a2)); B.novo('mel')
         B.elip(p, (.012, .012, .010)); i < 8 and B.fio(_curva3([p, (p + q) / 2 + V(0, -.050, .012), q], 11), [.007, .017, .007], .003, .8, sulco=.3)
-    B.novo('escuro2'); [B.elip((X + .017 * i - .162, .322 + .004 * (i % 2), .06), (.013, .013, .02), None, .003) for i in range(20)]; B.novo('sarda'); [B.fio([V(X, .315, .06) + V(cos(a), sin(a) * .25, sin(a)) * .12, V(X, .345, .03) + V(cos(a), sin(a) * .25, sin(a)) * -.07], .017, .002) for a in np.linspace(.2, 2.9, 6)]
+    B.novo('escuro2'); [B.elip((X + .017 * i - .162, .309 + .004 * (i % 2), .07), (.014, .014, .02), None, .003) for i in range(20)]; B.novo('sarda')
+    [B.fio([V(X, .315, .06) + V(cos(a), sin(a) * .25, sin(a)) * .12, V(X, .345, .03) + V(cos(a), sin(a) * .25, sin(a)) * -.07], .017, .002) for a in np.linspace(.2, 2.9, 6)]
     assenta(F, B, z0=.008, alto=.022, sombra=.5); B = Barro(); s = .62
     with B.em((.215, -.035, .10), None, s):
         J = pose((0, .42, 0), olha=28, olha_q=22, inclina=-12, curva=6, mao_d=(.33, .74, .26), cot_d=(-.2, -1, .3), mao_e=(.36, .78, -.02), cot_e=(0, -1, -.2), olha_c=16, sobe=-6, tomba=-8,
@@ -1365,7 +1369,9 @@ def vesta():
             [q + V(-.20, -.10, .24), q + V(-.34, -.16, .20), q + V(-.48, -.22, .06), q + V(-.58, -.28, -.05)],
             [q + V(-.34, -.44, .24), q + V(-.50, -.46, .18), q + V(-.66, -.48, .06), q + V(-.78, -.48, -.05)]], 'leite', 13, 3)
         rosto(B, J, k, lambda b: (b.novo('cabelo'), coque(b, 4, solto=0), bandos(b), veu(b, 'leite', 'vinho', 60)), dict(fem=True), dict(baixa=.25))
-        o = (e1 + e2) / 2 + V(.02, .035, .0); B.novo('sarda'); B.fio([o - tora * .08, o + tora * .42], .030, .002); [B.fio([o + tora * (-.06 + .09 * i) + V(0, .020 - .013 * (i % 3), .024), o + tora * (.03 + .09 * i) + V(0, .018 - .013 * (i % 3), .026)], .0030, .003, neg=1) for i in range(5)]; B.novo('palha2'); B.elip(o - tora * .085, (.008, .030, .030), rz(6)); [B.anel(o - tora * .092, r_, .0025, tora, .001) for r_ in (.010, .018, .026)]; B.novo('sarda')
+        o = (e1 + e2) / 2 + V(.02, .035, .0); B.novo('sarda'); B.fio([o - tora * .08, o + tora * .42], .030, .002)
+        [B.fio([o + tora * (-.06 + .09 * i) + V(0, .020 - .013 * (i % 3), .024), o + tora * (.03 + .09 * i) + V(0, .018 - .013 * (i % 3), .026)], .0030, .003, neg=1) for i in range(5)]
+        B.novo('palha2'); B.elip(o - tora * .085, (.008, .030, .030), rz(6)); [B.anel(o - tora * .092, r_, .0025, tora, .001) for r_ in (.010, .018, .026)]; B.novo('sarda')
         B.fio([o - tora * .02 + V(0, .045, .02), o + tora * .44 + V(0, .055, .02)], .024, .002); B.fio([o + tora * .12 + V(0, .05, .04), o + tora * .20 + V(0, .11, .06)], [.012, .006], .003)
     B.novo('sarda'); [B.fio([(.02 + .012 * i, .030 + .030 * (i % 2), .22 + .02 * i), (.16 + .012 * i, .036 + .030 * (i % 2), .24)], .0155, .001) for i in range(4)]
     assenta(F, B, z0=.010, alto=.025, sombra=.55); B = Barro(); faiscas(B, (X, .42, 0), rad(50), rad(130), .08, .40, 50, 'fogo', 5, .0026, -.1); assenta(F, B, z0=.020, alto=.008, sombra=0)
@@ -1384,22 +1390,26 @@ def augure():
     nuvem(B, [(.60, .330, 0), (.68, .345, 0), (.80, .350, 0)], .030, 'leite', 3, 4, .4); nuvem(B, [(.38, .365, 0), (.46, .360, 0)], .020, 'leite', 8, 4, .4)
     [B.fio(_curva3([(x0, y_, 0), (x0 * .5 + x1 * .5, y_ + .006, 0), (x1, y_ - .002, 0)], 15), [.001, .007, .001], .002, .4, (0, 0, 1)) for x0, x1,
         y_ in ((.36, .72, .322), (.50, .84, .305), (.55, .74, .385))]; B.novo('leite'); g = np.random.default_rng(5)
-    x, w, h, y = .625, .150, .085, .205; B.caixa((x, y - .006, 0), (w * .62, .006, .014)); B.caixa((x, y + h + .004, .004), (w * .56, .006, .012)); B.fio([(x - w * .60, y + h + .012, .008), (x, y + h + .050, .008), (x + w * .60, y + h + .012, .008)], .0055)
+    x, w, h, y = .625, .150, .085, .205; B.caixa((x, y - .006, 0), (w * .62, .006, .014)); B.caixa((x, y + h + .004, .004), (w * .56, .006, .012))
+    B.fio([(x - w * .60, y + h + .012, .008), (x, y + h + .050, .008), (x + w * .60, y + h + .012, .008)], .0055)
     [B.fio([(x + w * (-.45 + .18 * i), y, .010), (x + w * (-.45 + .18 * i), y + h, .010)], .0062, .001) for i in range(6)]   # (one temple, far off, on its hill, and the wall about it)
     [B.caixa((.42 + .024 * i, .170, .014), (.0085, .010, .008)) for i in range(18)]; B.caixa((.62, .150, .010), (.24, .014, .008))
     B.fio(_curva3([(.30, .15, 0), (.45, .195, .0), (.62, .20, 0), (.85, .19, 0)], 20), [.05, .03, .05], .02, .3, (0, 0, 1)); assenta(F, B, z0=.001, alto=.006, veu=.35, cor_veu='#7a4a66', sombra=.2)
     # what he has cut out of the sky with his staff: the quarters of a wheel, and in it the birds, that make an eagle of birds
     B = Barro(); O_ = V(.580, .605, 0); B.novo('ouro'); [B.fio([O_ + V(cos(a), sin(a), 0) * r for a in np.linspace(0, 2 * pi, 73)], w, .001) for r, w in ((.200, .0028), (.188, .0012))]
     [B.fio([O_ - V(cos(a), sin(a), 0) * .200, O_ + V(cos(a), sin(a), 0) * .200], .0014, .001) for a in (rad(12), rad(102))]; assenta(F, B, z0=.002, alto=.003, sombra=.2); B = Barro()
-    A_ = [(0, .100, .9), (.030, .062, .8), (-.030, .062, .8), (0, .020, 1.), (.062, .040, .9), (-.062, .040, .9), (.108, .066, .95), (-.108, .066, .95), (.150, .100, 1.), (-.150, .100, 1.), (.142, .036, .9), (-.142, .036, .9), (.092, .006, .8), (-.092, .006, .8),
+    A_ = [(0, .100, .9), (.030, .062, .8), (-.030, .062, .8), (0, .020, 1.), (.062, .040, .9), (-.062, .040, .9), (.108, .066, .95), (-.108, .066, .95), (.150, .100, 1.), (-.150, .100, 1.),
+        (.142, .036, .9), (-.142, .036, .9), (.092, .006, .8), (-.092, .006, .8),
         (0, -.045, .9), (.036, -.092, .85), (-.036, -.092, .85), (0, -.112, .8)]   # (each a bird; all of them one eagle)
     for i, (x, y, k_) in enumerate(A_):
         v = 1 if x > 0 else -1 if x < 0 else 0; e = .150 * k_ * .74; b = .55 + .3 * (i % 2)
         with B.em(O_ + V(x, y, .01 + .004 * (i % 3)), rz(-20 * v + 6 * (-1) ** i), 1.):
             B.novo('pele')
             for s_ in (1, -1):
-                q_ = _curva3([(.02 * s_ * e, .02 * e, 0), (.20 * s_ * e, .20 * b * e, .02 * e), (.46 * s_ * e, .08 * b * e, 0)], 9); B.fio(q_, np.array([.075, .085, .010]) * e, .02 * e, .4, (0, 0, 1)); [B.fio([q_[k], q_[k] + V(.03 * s_, -.16, 0) * e, q_[k] + V(.05 * s_, -.24, 0) * e], [.030 * e, .034 * e, .004 * e], .008 * e, .4, (0, 0, 1)) for k in (2, 4, 6)]
-            B.elip((0, -.02 * e, .02 * e), (.060 * e, .150 * e, .055 * e), None, .02 * e); B.fio([(0, .10 * e, .02 * e), (.02 * e, .20 * e, .02 * e)], [.040 * e, .010 * e], .02 * e); [B.fio([(0, -.12 * e, 0), (.07 * s_ * e, -.28 * e, 0)], [.03 * e, .034 * e], .01 * e, .4, (0, 0, 1)) for s_ in (-1, 0, 1)]
+                q_ = _curva3([(.02 * s_ * e, .02 * e, 0), (.20 * s_ * e, .20 * b * e, .02 * e), (.46 * s_ * e, .08 * b * e, 0)], 9); B.fio(q_, np.array([.075, .085, .010]) * e, .02 * e, .4, (0, 0, 1))
+                [B.fio([q_[k], q_[k] + V(.03 * s_, -.16, 0) * e, q_[k] + V(.05 * s_, -.24, 0) * e], [.030 * e, .034 * e, .004 * e], .008 * e, .4, (0, 0, 1)) for k in (2, 4, 6)]
+            B.elip((0, -.02 * e, .02 * e), (.060 * e, .150 * e, .055 * e), None, .02 * e); B.fio([(0, .10 * e, .02 * e), (.02 * e, .20 * e, .02 * e)], [.040 * e, .010 * e], .02 * e)
+            [B.fio([(0, -.12 * e, 0), (.07 * s_ * e, -.28 * e, 0)], [.03 * e, .034 * e], .01 * e, .4, (0, 0, 1)) for s_ in (-1, 0, 1)]
     assenta(F, B, z0=.004, alto=.008, sombra=.35); B = Barro(); s = .62
     with B.em((.235, -.305, 0), None, s):
         J = pose((0, .95, 0), olha=36, olha_q=44, inclina=5, mao_d=(.24, 1.40, .30), cot_d=(-.3, -1, .3), mao_e=(.20, 1.10, .22), cot_e=(0, -1, .2), olha_c=10, sobe=12, tomba=2, ombro=.98)
