@@ -104,7 +104,7 @@
 #mesa[data-modo=pc] .mz-altar p { font-size: calc(19px * var(--u)); }
 #mesa.com-sel[data-modo=pe] .mz-altar { transform: translateY(var(--sobe, -14px)) scale(.94); }
 /* com uma tabuleta escolhida, a conta do painel já diz a regra: a etiqueta encolhe a uma linha e a oferenda fica à vista */
-#mesa.com-sel[data-modo=pe] .mz-altar p { display: none; } #mesa.com-sel[data-modo=pe] .mz-altar { padding-top: 5px; padding-bottom: 6px; min-height: 38px; display: grid; place-items: center; }
+#mesa.com-sel[data-modo=pe] .mz-altar p { display: none; } #mesa.com-sel[data-modo=pe] .mz-altar { padding-top: 5px; padding-bottom: 6px; min-height: 48px; display: grid; place-items: center; }
 #mesa.com-sel[data-modo=pe] .mz-frase { opacity: 0; }
 #mesa.lutando .mz-altar { opacity: 0; transform: translateY(16px); pointer-events: none; }
 

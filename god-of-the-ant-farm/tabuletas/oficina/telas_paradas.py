@@ -200,11 +200,14 @@ def kubau(c):
 ORDEM = ['tita', 'gaio', 'severo', 'domicia', 'nicon', 'melita', 'licas', 'timandra', 'ipi', 'nefret', 'hori', 'merit', 'orm', 'gudrun', 'ulf', 'ragna', 'tochtli', 'xoco', 'itzli', 'citlali', 'zizi', 'puzur', 'adad', 'kubau']
 def faz(n, px=296, k=2):
     c = Cena(); M[n](c); im, _ = c.pinta(px * k); a = im[..., 3:]; pre = im[..., :3] * a; r = lambda q: q.reshape(px, k, px, k, -1).mean((1, 3)); A2 = r(a); cor2 = r(pre) / np.maximum(A2, 1e-4); return Image.fromarray((np.clip(np.dstack([cor2, A2]), 0, 1) * 255).astype(np.uint8), 'RGBA')
+def esfuma(im):   # a sombra que chega à beira da casa da folha acaba-se antes dela (senão vê-se o corte no mapa)
+    a = np.asarray(im).astype(np.float32).copy(); u = (np.arange(a.shape[1]) + .5) / a.shape[1]; r = np.clip((1 - u) / .13, 0, 1); m = r * r * (3 - 2 * r) * np.clip(u / .05, 0, 1); k = np.clip((a[..., 3] - 190) / 50, 0, 1)
+    a[..., 3] *= k + (1 - k) * m[None, :]; return Image.fromarray(a.astype(np.uint8), 'RGBA')
 if __name__ == '__main__':
     a = sys.argv[1:]; prev = a[a.index('--prev') + 1] if '--prev' in a else None; nomes = [x for x in a if x in M] or ([] if '--junta' in a else ORDEM); T = prev or os.path.join(os.environ.get('TMPDIR', '/tmp'), 'paradas')
     os.makedirs(T, exist_ok=True)
     for n in nomes: faz(n).save(os.path.join(T, n + '.png')); print(n, flush=True)
     if not prev or '--junta' in a:
         px = 256; F = Image.new('RGBA', (px * 6, px * 4))   # cada terra é uma coluna; as quatro paradas dela, de cima para baixo
-        for i, n in enumerate(ORDEM): F.paste(Image.open(os.path.join(T, n + '.png')).crop((18, 8, 274, 264)), ((i // 4) * px, (i % 4) * px))
+        for i, n in enumerate(ORDEM): F.paste(esfuma(Image.open(os.path.join(T, n + '.png')).crop((18, 8, 274, 264))), ((i // 4) * px, (i % 4) * px))
         S = os.path.join(A, 'paradas.webp'); F.save(S, quality=86, method=6, exact=False); print(S, F.size, os.path.getsize(S) // 1024, 'KB')
