@@ -202,7 +202,7 @@ void compoe() {
 #ifdef CACOS
     gAlb = mix( gAlb, uLadoC * .8, smoothstep( k + .22, k, n ) ); gMet *= smoothstep( k, k + .2, n );
 #else
-    gAlb *= .15 + .85 * smoothstep( k, k + .16, n ); gEmi *= smoothstep( k, k + .16, n ); gEmi += rampaFogo( 1.35 * smoothstep( k + .055, k, n ) );
+    gAlb *= .15 + .85 * smoothstep( k, k + .16, n ); gEmi *= smoothstep( k, k + .16, n ); gEmi += rampaFogo( 1.05 * smoothstep( k + .09, k, n ) );
 #endif
   }
 }
@@ -219,7 +219,7 @@ void compoe() {
 #if NUM_SPOT_LIGHTS > 0
   lc = normalize( spotLights[ 0 ].position + vViewPosition );
 #endif
-  li.color = vec3( 1., .80, .56 ) * ( 1. - .55 * metalnessFactor ) * ${ k } * ( 1. - .86 * smoothstep( .1, .85, dot( nf, lc ) ) ) * ( 1. - uSom * .5 ); li.visible = true; RE_Direct( li, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }
+  li.color = vec3( 1., .85, .66 ) * ( 1. - .55 * metalnessFactor ) * ${ k } * ( 1. - .86 * smoothstep( .1, .85, dot( nf, lc ) ) ) * ( 1. - uSom * .5 ); li.visible = true; RE_Direct( li, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }
 `;
   Pl.fragPars = FRAG_PARS;
   const JEITO = { romano: [.40, .46, 0, 0], grego: [.44, .40, 0, 0], egipcio: [.55, .58, .8, 0], nordico: [.64, .62, 1, 0], asteca: [.74, .66, 0, 0], classico: [.62, .50, 0, 0], formigas: [.16, .22, 0, 1] };   // a aspereza da moldura, a da pintura, o veio, o vidro
@@ -247,7 +247,7 @@ void compoe() {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_PARS).replace('#include <beginnormal_vertex>', NORMAL_V).replace('#include <begin_vertex>', BEGIN_V);
       s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + FRAG_PARS)
         .replace('#include <map_fragment>', 'compoe();\ndiffuseColor.rgb = gAlb;\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( gRug, .05, 1. );\n').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = clamp( gMet, 0., 1. );\n')
-        .replace('#include <normal_fragment_maps>', NORMAL_F).replace('#include <lights_fragment_begin>', LER('2.9')).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gEmi;\n')
+        .replace('#include <normal_fragment_maps>', NORMAL_F).replace('#include <lights_fragment_begin>', LER('3.7')).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gEmi;\n')
         .replace('#include <opaque_fragment>', MACIO + 'outgoingLight = mix( outgoingLight, vec3( luz3( outgoingLight ) ) * vec3( .34, .30, .27 ), uEsc * .82 );\n#include <opaque_fragment>');
     };
     m.customProgramCacheKey = () => 'tabuleta' + (cacos ? 1 : 0) + (m.defines.POBRE || 0); return m;
@@ -277,7 +277,7 @@ diffuseColor.rgb = mc;
 `)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( mix( .55, .3, ou ), .42, max( tr, be ) );\n').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vLado > 1. ? .85 : ou * ( 1. - max( tr, be ) ) * mix( .5, 1., step( .5, uRar ) );\n')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif ( vLado < 1. ) { vec2 q = clamp( ( mr.xy * 2. - 1. ) * 1.2 * ( 1. - max( tr, be ) ), - .9, .9 ); normal = normalize( normalize( vTg ) * q.x + normalize( vBt ) * q.y + normal * sqrt( 1. - dot( q, q ) * .9 ) ); }\n')
-        .replace('#include <lights_fragment_begin>', LER('2.6'))
+        .replace('#include <lights_fragment_begin>', LER('3.2'))
         .replace('#include <emissivemap_fragment>', 'if ( vLado < 1. ) totalEmissiveRadiance += uCorN * tr * ( .32 + uPulso * 2.6 ) + vec3( 1., .4, .08 ) * uAcesa * ou * .25 + uCorN * uPulso * .35 * ( 1. - be );\n')
         .replace('#include <opaque_fragment>', MACIO + 'outgoingLight = mix( outgoingLight, vec3( dot( outgoingLight, vec3( .3, .59, .11 ) ) ) * .3, uEsc * .82 );\n#include <opaque_fragment>');
     };
@@ -298,7 +298,7 @@ void main() {
   float y = max( vH.y, 0. ), d = 1. - y, macio = smoothstep( - .25, 0., vH.y );
   vec3 c = uBriC * uBrilho * ( d * d * d * .42 + exp( - y * 24. ) * .6 );
   vec2 q = vP * 11. + vec2( sin( uT * 1.3 + vP.y * 5. ) * .5, - uT * 3.2 ); float n = vn( q ) * .62 + vn( q * 2.1 + vec2( 3., - uT * 2. ) ) * .38, f = smoothstep( y * 1.15, y * 1.15 + .42, n * ( 1. - y * .35 ) ) * d;
-  c += ( vec3( 1., .22, .02 ) * f * 1.15 + vec3( 1., .50, .10 ) * f * f * f * 1.5 + vec3( 1., .26, .04 ) * d * d * .16 ) * uAcesa;
+  c += ( vec3( 1., .22, .02 ) * f * 1.15 + vec3( 1., .50, .10 ) * f * f * f * 1.5 + vec3( 1., .26, .04 ) * d * d * .16 ) * uAcesa * .85;
   c *= macio * ( 1. - uEsc );
 #ifdef TONE_MAPPING
   c = 1. - exp( - c * .9 );
