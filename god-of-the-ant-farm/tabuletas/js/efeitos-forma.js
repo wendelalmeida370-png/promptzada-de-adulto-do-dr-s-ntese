@@ -19,8 +19,9 @@
     constructor() {
       this.P = []; this.N = []; this.C = []; this.M = []; this.UV = []; this.I = [];
       this.m = new THREE.Matrix4(); this.nm = new THREE.Matrix3();
-      this.c = cor('#ffffff'); this.rug = .6; this.met = 0; this.regiao = null;
+      this.c = cor('#ffffff'); this.rug = .6; this.met = 0; this.regiao = null; this.fino = 1;   // (fino: quanto do detalhe pedido se faz nas bolas, nos tubos e no torno)
     }
+    menos(n, m) { return Math.max(Math.min(n, m), Math.round(n * this.fino)); }
 
     // a cor, a aspereza (0 espelho, 1 baço) e o metal (0 ou 1) do que vier a seguir
     tinta(c, rug, met) {
@@ -89,7 +90,7 @@
       let P = pts;
       if (o.liso) P = curva(pts.map(([x, y]) => new V3(x, y, 0)), (pts.length - 1) * o.liso).map(p => [Math.max(p.x, 0), p.y]);
       const a0 = o.de || 0, a1 = o.ate == null ? TAU : o.ate, n = P.length - 1;
-      return this.grade(lados || 24, n, (u, v, p) => {
+      return this.grade(this.menos(lados || 24, 8), n, (u, v, p) => {
         const q = P[Math.round(v * n)], a = a0 + (a1 - a0) * u, r = q[0] * (o.raio ? o.raio(u, v) : 1);
         p.set(Math.sin(a) * r, q[1], Math.cos(a) * r);
       }, Object.assign({ fecha: o.ate == null }, o));
@@ -98,11 +99,11 @@
     // um tubo por uma lista de pontos: raio número ou fn(u) → r ou [r, r2] (achatado)
     tubo(pts, raio, lados, o) {
       o = o || {};
-      const P = o.reto ? pts.map(p => p.isVector3 ? p : new V3(...p)) : curva(pts.map(p => p.isVector3 ? p : new V3(...p)), o.n || pts.length * 4, o.anel);
+      const P = o.reto ? pts.map(p => p.isVector3 ? p : new V3(...p)) : curva(pts.map(p => p.isVector3 ? p : new V3(...p)), this.menos(o.n || pts.length * 4, 3), o.anel);
       const n = P.length - 1, Q = quadros(P, o.anel, o.cima);
       const ta = o.tampa !== false && !o.anel;
       const L = ta ? n + 2 : n;
-      return this.grade(lados || 8, L, (u, v, p) => {
+      return this.grade(this.menos(lados || 8, 4), L, (u, v, p) => {
         let j = Math.round(v * L);
         let k = 1;
         if (ta) { if (j === 0) k = .001; if (j === L) k = .001; j = T.prende(j - 1, 0, n); }
@@ -115,7 +116,7 @@
     // uma bola (ou um ovo, pelos três raios)
     bola(r, ry, rz, nu, nv, o) {
       const y = ry || r, z = rz || r;
-      return this.grade(nu || 12, nv || 8, (u, v, p) => {
+      return this.grade(this.menos(nu || 12, 5), this.menos(nv || 8, 3), (u, v, p) => {
         const a = u * TAU, b = (v - .5) * Math.PI;
         p.set(Math.sin(a) * Math.cos(b) * r, Math.sin(b) * y, Math.cos(a) * Math.cos(b) * z);
       }, Object.assign({ fecha: 1 }, o));
