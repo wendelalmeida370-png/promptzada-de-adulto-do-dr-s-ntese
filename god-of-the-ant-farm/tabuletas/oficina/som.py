@@ -340,14 +340,14 @@ def _():
     for k, (t, d) in enumerate(((0.0, 0.24), (0.27, 0.30))): F.poe(t, range_madeira(d, (60 + 30 * k, 120 + 50 * k, 150 + 60 * k), (420, 900, 1900)), 0.42); F.poe(t, nuvem(d, lambda tt, f: sino_f(f, 1500 + 700 * k, 0.8) * (0.3 + tt / d)), 0.32)
     c = 0.62; F.poe(c, pesa(soma(tampo(1.6, 1.0, 1.4), baque(66, 80, 0.6) * 0.9), 2.6), 1.4); F.poe(c, estalo(0.004, 400, 5000), 0.4)
     for k in range(9): F.poe(c + 0.02 + 0.22 * Sorte.r.random(), modos(u(1200, 3000), VASO, 0.2, 0.35, 0.8), 0.10 * u(0.3, 1))
-    for n, g in (('D3', 0.5), ('A3', 0.4), ('D4', 0.3)): F.poe(c + 0.01, trilha.trompa(hz(n), 1.1, 0.55), g * 0.55)
+    for n, g in (('D3', 0.5), ('A3', 0.4), ('D4', 0.3)): F.poe(c + 0.01, trompa(hz(n), 1.1, 0.55), g * 0.55)
     return F.y
 
 
 @som('dobra-aceita', 'mesa', 1, FORTE, 0.02, 0.28, 0.4, 0.8)
 def _():
     F = Fita(1.6); F.poe(0.01, pesa(tampo(1.4, 0.8, 1.2), 2.2), 1.1); F.poe(0.01, estalo(0.004, 400, 5000), 0.3)
-    for i, n in enumerate(('D4', 'A4', 'D5')): F.poe(0.10 + 0.05 * i, trilha.trompa(hz(n), 0.9, 0.7), 0.30)
+    for i, n in enumerate(('D4', 'A4', 'D5')): F.poe(0.10 + 0.05 * i, trompa(hz(n), 0.9, 0.7), 0.30)
     for k in range(6): F.poe(0.04 + 0.2 * Sorte.r.random(), modos(u(1300, 3000), VASO, 0.2, 0.35, 0.8), 0.08)
     return F.y
 
@@ -369,7 +369,7 @@ def _():
 def _destino(p):
     F = Fita(2.0)
     if p == 'romano':
-        for n, g in (('D4', 0.5), ('A4', 0.45), ('D5', 0.3)): F.poe(0, trilha.trompa(hz(n), 1.7, 0.8), g)
+        for n, g in (('D4', 0.5), ('A4', 0.45), ('D5', 0.3)): F.poe(0, trompa(hz(n), 1.7, 0.8), g)
     if p == 'grego':
         for i, n in enumerate(('D4', 'A4', 'E5')): F.poe(0.03 * i, corda(n, 1.7, 0.7, 1.2), 0.45)
         F.poe(0.05, trilha.palheta(hz('A4'), 1.4), 0.45)

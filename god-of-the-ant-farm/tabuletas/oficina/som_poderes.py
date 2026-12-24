@@ -122,7 +122,7 @@ def escudos(F, tempos, g=1.0):
 @p('legiao', 0.56, p=0.35)
 def _():
     F = Fita(1.7); escudos(F, (0.02, 0.20, 0.38, 0.56)); F.poe(0.56, pesa(tampo(1.3, 0.6, 1.2), 2.2), 0.7)
-    for n, g in (('D4', 0.5), ('A4', 0.42), ('D5', 0.28)): F.poe(0.56, trilha.trompa(hz(n), 0.95, 0.9), g * 0.75)
+    for n, g in (('D4', 0.5), ('A4', 0.42), ('D5', 0.28)): F.poe(0.56, trompa(hz(n), 0.95, 0.9), g * 0.75)
     return F.y
 
 
@@ -140,7 +140,7 @@ def _():
 def _():
     F = Fita(2.2); F.poe(0, sopro(0.5, [(0, 1600), (0.5, 500)], 0.6, [(0, 0), (0.2, 0.7), (0.5, 0)]), 0.4); F.poe(0.42, tabua('madeira', 0.6, 1.0), 0.4); F.poe(0.5, sopro(0.8, [(0, 260), (0.1, 1500), (0.8, 480)], 0.95, [(0, 0), (0.06, 1), (0.3, 0.6), (0.8, 0)]), 1.0); F.poe(0.52, chama_de_fogo(1.6, 1.2, 40, [(0, 1), (0.5, 0.7), (1.6, 0)]), 0.8)
     F.poe(0.55, pesa(tampo(1.0, 0.6, 1.3), 2), 0.7)
-    for i, n in enumerate(('D4', 'G4', 'A4', 'D5')): F.poe(0.62 + 0.11 * i, trilha.trompa(hz(n), 0.5 + 0.2 * (i == 3), 0.6), 0.26)
+    for i, n in enumerate(('D4', 'G4', 'A4', 'D5')): F.poe(0.62 + 0.11 * i, trompa(hz(n), 0.5 + 0.2 * (i == 3), 0.6), 0.26)
     return F.y
 
 
@@ -257,7 +257,7 @@ def _():
     # (o pano estala no vento, o mastro bate no chão, a trompa chama)
     F = Fita(1.8)
     for t, g in ((0.0, 0.5), (0.14, 0.7), (0.27, 1.0)): F.poe(t, nuvem(0.16, lambda tt, f: sino_f(f, 1100, 1.0) * np.exp(-tt * 28)), g * 0.8); F.poe(t, tampo(0.3, 0.15, 0.4), g * 0.3)
-    F.poe(0.45, pesa(tampo(1.2, 0.6), 2.2), 0.9); F.poe(0.45, tabua('madeira', 1, 1.6), 0.4); F.poe(0.47, trilha.trompa(hz('A4'), 0.24, 0.9), 0.5); F.poe(0.70, trilha.trompa(hz('D5'), 0.85, 1.0), 0.55); return F.y
+    F.poe(0.45, pesa(tampo(1.2, 0.6), 2.2), 0.9); F.poe(0.45, tabua('madeira', 1, 1.6), 0.4); F.poe(0.47, trompa(hz('A4'), 0.24, 0.9), 0.5); F.poe(0.70, trompa(hz('D5'), 0.85, 1.0), 0.55); return F.y
 
 
 @p('matador', 0.34, FORTE, p=0.4)
@@ -314,7 +314,7 @@ def _():
     # (três toques do bastão no chão de pedra: ouçam todos)
     F = Fita(1.8)
     for t, g in ((0.0, 0.7), (0.26, 0.8), (0.52, 1.1)): F.poe(t, modos(300, [1, 1.9, 2.8, 4.1], 0.16, 0.4, 0.6), g); F.poe(t, tabua('pedra', 0.9, 2.4, 0.7), 0.5 * g); F.poe(t, pesa(tampo(g, 0.6, 1.2), 2), 0.7 * g)
-    F.poe(0.54, trilha.trompa(hz('D4'), 0.9, 0.4), 0.35); return F.y
+    F.poe(0.54, trompa(hz('D4'), 0.9, 0.4), 0.35); return F.y
 
 
 @p('colhe', 0.36, MEDIO + 0.5)
@@ -377,8 +377,8 @@ def _():
     # O Triunfo: a multidão se levanta, os tambores marcham, as trompas anunciam
     F = Fita(3.1)
     for t, g in ((0, 0.7), (0.24, 0.5), (0.36, 0.5), (0.48, 0.75)): F.poe(t, pesa(pele(92, 0.5, 0.3, 0.5), 2), g)
-    for i, (n, t, d) in enumerate((('A3', 0.0, 0.22), ('D4', 0.24, 0.22), ('A4', 0.48, 0.22), ('D5', 0.72, 1.6))): F.poe(t, trilha.trompa(hz(n), d, 1.0), 0.55)
-    for n, g in (('D4', 0.42), ('F#4', 0.0), ('A4', 0.40), ('D3', 0.4)): F.poe(0.72, trilha.trompa(hz(n), 1.6, 0.8), g)
+    for i, (n, t, d) in enumerate((('A3', 0.0, 0.22), ('D4', 0.24, 0.22), ('A4', 0.48, 0.22), ('D5', 0.72, 1.6))): F.poe(t, trompa(hz(n), d, 1.0), 0.55)
+    for n, g in (('D4', 0.42), ('F#4', 0.0), ('A4', 0.40), ('D3', 0.4)): F.poe(0.72, trompa(hz(n), 1.6, 0.8), g)
     F.poe(0.72, pesa(tampo(1.5, 0.9, 1.3), 2.4), 0.9); F.poe(0.72, multidao(2.1, 14, 'a'), 0.5); return F.y
 
 
@@ -412,7 +412,7 @@ def _():
 @milagre('nordico', 0.90)
 def _():
     # O Crepúsculo: a trompa do guarda ao longe, o lobo, o martelo no gelo
-    F = Fita(3.3); F.poe(0, trilha.concha(hz('D3'), 1.6), 0.75); F.poe(0.05, trilha.trompa(hz('D3'), 1.5, 0.5), 0.45); F.poe(0, trilha.vento(3.2, 1.0), 0.5)
+    F = Fita(3.3); F.poe(0, trilha.concha(hz('D3'), 1.6), 0.75); F.poe(0.05, trompa(hz('D3'), 1.5, 0.5), 0.45); F.poe(0, trilha.vento(3.2, 1.0), 0.5)
     t = 1.6; F.poe(0.35, voz(t, [(0, 260), (0.35, 520), (1.0, 545), (1.6, 380)], 'uo', 0.1, True, [(0, 0), (0.3, 1), (1.0, 0.8), (1.6, 0)], 0.004, 0.2), 0.32)
     c = 0.90; F.poe(c, pesa(soma(tampo(1.6, 1.0, 1.4), baque(48, 90, 0.8)), 2.7), 1.25); F.poe(c, modos(1550, PLACA, 0.7, 1.2, 0.95, 0.03, 0.5), 0.30); F.poe(c + 0.02, cacos('vidro', 12, 1.2, 0.2, 0.05), 0.3)
     for n, g in (('D3', 0.5), ('A3', 0.45), ('D4', 0.35)): F.poe(c, trilha.arco(hz(n), 1.8, 1, 0.05), g * 0.7)
