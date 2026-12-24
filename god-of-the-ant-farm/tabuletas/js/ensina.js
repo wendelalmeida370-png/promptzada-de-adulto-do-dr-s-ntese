@@ -81,7 +81,7 @@
     try {
       const pular = new Promise(ok => { N.pula = () => { if (!vivo()) return; pulou = true; T.tenta('ensina.som', () => T.Som.toca('botao')); ok(null); }; });
       const g = T.Guarda.g; if (Me.ajusta) Me.ajusta({ ligeiro: false });
-      const jogo = Me.partida({ voce: { povo: 'romano', baralho: EU.slice(), nome: 'Você' }, outro: { povo: 'romano', baralho: ELE.slice(), nome: 'o Velho', rosto: 'velho', jeito: T.Jornada.RIVAIS.velho.jeito },
+      const jogo = Me.partida({ voce: { povo: 'romano', baralho: EU.slice(), nome: 'Você' }, outro: { povo: 'romano', baralho: ELE.slice(), nome: 'O Velho', rosto: 'velho', jeito: T.Jornada.RIVAIS.velho.jeito },
         semente: 'a primeira mesa',
         casa: null, forca: 1, lugar: 'A primeira partida', destinos: Object.keys(g.destinos || {}), roteiro });
       const res = await Promise.race([jogo, pular]); if (!res || pulou || res.por === 'desiste') { pulou = true; return 'pulou'; }
