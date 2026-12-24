@@ -65,8 +65,8 @@ def braco_nu(L, S, E, W, w, pele, z=.018, lado=1, cor=None, fio=.0034):
     n1, n2 = (np.array([-(b - a)[1], (b - a)[0]]) / hypot(*(b - a)) for a, b in ((S, E), (E, W))); lz = -1 if n1[1] > 0 else 1; l2 = -1 if n2[1] > 0 else 1
     with L.dentro(up):
         L.sombra(mo.fita(ab([S + n1 * lz * w[0] * .75, E + (n1 * lz + n2 * l2) * w[1] * .45, W + n2 * l2 * w[2] * .85], 8), [w[0] * .7, w[1] * .7, w[2] * .7]), s, .60, w[1] * .32)
-        t = 1 if np.cross(E - S, W - E) > 0 else -1; m = (n1 + n2) / 2 * t
-        L.risca(ab([E + m * w[1] * 1.0, E + m * w[1] * .55 - (W - E) * .02, E + m * w[1] * .15 + (E - S) * .03], 6), [w[1] * .02, w[1] * .10, w[1] * .02], mix(s, BREU, .3), .6)
+        v, u = E - S, W - E; t = 1 if v[0] * u[1] > v[1] * u[0] else -1; m = (n1 + n2) / 2 * t
+        L.risca(ab([E + m * w[1] * 1.0, E + m * w[1] * .55 - (W - E) * .02, E + m * w[1] * .15 + (E - S) * .03], 6), [w[1] * .02, w[1] * .10, w[1] * .02], mix(s, BREU, .2), .35)
     L.incha(mo.fita([S * .75 + E * .25, S * .4 + E * .6], [w[0] * .7, w[0] * .9, w[0] * .5]), .0028, w[0] * .4); L.incha(mo.fita([E * .85 + W * .15, E * .5 + W * .5], [w[1] * .8, w[1] * .5]), .0024, w[1] * .4)
     return up
 
@@ -158,3 +158,45 @@ def espumas(T, cx, cy, w, n=5, cor='#f7efdc', z=.02, seed=1):
         u = (i + .5) / n * 2 - 1; x = cx + u * w; y = cy - .010 * (1 - u * u); s = 1 if u > 0 else -1; r_ = .017 + .008 * (1 - abs(u))
         P = np.vstack([ab([(x - s * r_ * 2.2, y - r_ * .9), (x - s * r_ * .4, y - r_ * .5)], 5), mo.espiral(x, y + r_ * .4, r_, r_ * .2, -pi / 2, 1.3 * s, 30)])
         T.peca(mo.fita(P, [r_ * .3, r_ * .8, r_ * .7, r_ * .5, r_ * .3]), cor, z + .0004 * i, 'concha', .0026, tomba=0, red=.004, omb=.007)
+
+
+# ------------------------------ hands that hold ------------------------------
+def dedos_em(L, x, y, k, g, pele, vira=False, z=.034, abraco=.62, polegar=True, unhas=True):
+    """Four fingers that come round a thing from its far side (+x) toward us and to −x, the back of the hand behind it: a cup, a trunk, a post. The place is the
+    middle of the thing; k: the hand's breadth across the knuckles."""
+    c, s, _ = PELE[pele]; H = L.em(x, y, k, g, vira)
+    for i in range(4):
+        yy = .40 - .265 * i; c_ = abraco * (1, 1.06, 1.0, .84)[i]; P = ab([(.66, yy - .03), (.40, yy + .02), (.66 - c_, yy + .03), (.60 - c_ * 1.32, yy - .02)], 8)
+        H.peca(mo.fita(P, [.25, .27, .25, .19]), mix(c, s, .05 * i), z - .0005 * i, 'concha', .0024, tomba=0, red=.0055, omb=.009)
+        for u in (.36, .66): q = P[int(len(P) * u)]; H.risca(ab([q + [.01, .10], q + [-.012, .0], q + [.01, -.10]], 5), [.004, .018, .004], mix(s, BREU, .2), .5)
+        if unhas: q = P[-1]; H.peca(mo.poe(bola(0, 0, .070, .060, n=14), q[0] + .035, q[1], 0), '#f1d3b0', z + .0050 - .0005 * i, 'concha', .0012, tomba=0, red=.0014, omb=.003)
+    if polegar: H.peca(mo.fita(ab([(.62, .42), (.42, .66), (.10, .70), (-.06, .62)], 8), [.30, .29, .24, .17]), c, z + .002, 'concha', .0024, tomba=0, red=.006, omb=.009)
+    return H
+
+
+def costa_mao(L, W, K, k, pele, z=.028):
+    """The back of a hand between the wrist W and the knuckles K, k across."""
+    c, s, _ = PELE[pele]; W, K = np.array(W, float), np.array(K, float); d = K - W; d /= hypot(*d); n = np.array([-d[1], d[0]])
+    f = cv([W + n * k * .30, W + (K - W) * .5 + n * k * .46, K + n * k * .50, K + d * k * .14, K - n * k * .50, W + (K - W) * .5 - n * k * .44, W - n * k * .30, W - d * k * .10], 7); L.peca(f, c, z, 'concha', .0028, tomba=0, red=.007, omb=.014)
+    with L.dentro(f): L.sombra(mo.fita([W - n * k * .4, K - n * k * .55], k * .3), s, .5, k * .10)
+    return f
+
+
+def trama(L, pts, w, cor, luz, z, n=None):
+    """A braid down a line: lobes left and right in turn."""
+    P = ab(pts, 14); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); w = np.atleast_1d(w); n = n or int(s[-1] / (float(np.mean(w)) * .62))
+    for i in range(n):
+        u = (i + .5) / n * s[-1]; c = np.array([np.interp(u, s, P[:, k]) for k in (0, 1)]); a = rumo(*(np.array([np.interp(v, s, P[:, k]) for k in (0, 1)]) for v in (u - .004, u + .004))); ww = float(np.interp(i / n, np.linspace(0, 1, len(w)), w)); e = 1 if i % 2 else -1
+        q = mo.poe(cv([(-.62, .05 * e), (-.30, .52 * e), (.24, .54 * e), (.72, .18 * e), (.55, -.16 * e), (-.05, -.18 * e)], 5), c[0], c[1], a, ww); L.peca(q, cor, z + .0006 * (i % 2), 'pedra', .0028, tomba=0, red=.006, omb=.010)
+        L.risca(mo.poe(ab([(-.42, .16 * e), (.05, .32 * e), (.50, .14 * e)], 5), c[0], c[1], a, ww), [ww * .02, ww * .07, ww * .02], luz, .7)
+
+
+def desloca(P, d):
+    """A line moved d to its left."""
+    P = np.asarray(P, float); t = np.gradient(P, axis=0); t /= np.maximum(np.hypot(*t.T)[:, None], 1e-9); return P + np.stack([-t[:, 1], t[:, 0]], 1) * d
+
+
+def lampada(L, x, y, k, z=.012):
+    """A clay lamp and its flame, k high."""
+    K = L.em(x, y, k); K.sombra(bola(0, .45, .9, .9), '#fff0b0', .75, .5); K.peca(cv([(-.62, .10), (-.42, -.22), (.0, -.34), (.42, -.22), (.74, .16), (.60, .12), (.0, .04)], 6), '#b5703a', z, 'barro', .0028, tomba=0, red=.005, omb=.010)
+    K.forma(cv([(.46, .12), (.36, .40), (.52, .66), (.56, .98), (.76, .60), (.74, .30), (.60, .12)], 7), '#f07a1c', z + .003, .004, .010); K.forma(cv([(.52, .16), (.46, .38), (.57, .70), (.67, .42), (.62, .18)], 6), '#fff2b8', z + .005, .002, .006)
