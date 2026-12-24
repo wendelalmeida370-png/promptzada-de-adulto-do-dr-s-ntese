@@ -293,6 +293,7 @@ def dele(Cp, H, nv, seed=3):
     for i in ordem:
         d = dens[i]; b = r.random(); cheio = d + r.normal(0, .10) > .74 and c0[i] < .5 and h[i] > 11; nuca = Q[0, i, 2] < -25 and h[i] < 10; fino = not cheio and (d + r.normal(0, .06) < .80 or nuca) and c0[i] > .10
         if b > .42 + .58 * d: continue
+        if d < .72 and not fino: continue  # (no tuft stays alone on the thin top)
         w = ub if fino else u; baixo = float(sst(0, 16, h[i])); vol = H['volume'] * (.35 + .65 * baixo) * (.45 + .55 * d); c = c0[i]; al = vol * (np.interp(w, [0, .3, .65, 1], [-.2, .42, .75, .72]) * (.55 + .75 * c)) ; P = at(Q[:, i], w) * e; n = at(N[:, i], w); P = Cp.g.fora(P + n * al[:, None], np.where(w < .01, .1, flecha(P, .25))); p0 = Q[0, i]
         branco = np.clip(H['branco'] + .34 * sst(62, 25, p0[1]) * sst(-45, 25, p0[2]) - .14 * sst(-20, -80, p0[2]) + .12 * fino + r.normal(0, .04), 0, 1); cela = 'curta' if cheio else 'esparsa' if fino else 'curta_rala'
         (A if cheio else A.leve).fita(P, n, r.uniform(4.2, 9.) * L * (1.35 if cheio else 1.9 if fino else 1) * (.8 + .2 * baixo), cela, r.integers(4 if fino else 3), col=1, arco=.0, v=(0, 1.) if fino else (0, r.uniform(.88, 1)), o=c, fundo=np.clip((.74 + .28 * c) * np.interp(w, [0, .35, 1], [.72, .94, 1.04]), 0, 1), num=r.random(), branco=branco, gira=r.normal(0, .22), espelha=r.random() < .5)
