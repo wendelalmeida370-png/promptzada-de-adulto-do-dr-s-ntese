@@ -36,7 +36,7 @@ def bordao(o, pista, notas_, cada, dur, voz, g, de=0, ate=None):
         t += cada
 
 
-def taverna(o, g=0.055, gente=6):
+def taverna(o, g=0.012, gente=6):
     """a taverna em volta: o fogo e a conversa baixinha, que enchem o vazio entre uma frase e outra."""
     from som_telas import conversa
     o.pista('taverna', g, 0.4); q = max(1, round(o.L / K.SR / 15)); d = o.L / K.SR / q; f = [(0, 0), (0.8, 1), (d, 1), (d + 0.8, 0)]
@@ -52,7 +52,7 @@ def romano():
     M1 = "A4:1 F4:.5 G4:.5 A4:1 D5:1 | C5:.5 A4:.5 G4:.5 F4:.5 D4:1.5 r:.5 | E4:1 C4:.5 E4:.5 G4:1 C5:.5* B4:.5 | A4:3 r:1 | C5:1 A4:.5 C5:.5 F5:1 E5:.5 D5:.5 | E5:.5 C5:.5 G4:1 r:.5 G4:.5 A4:.5 B4:.5 | D5:1 B4:.5 G4:.5 A4:.5 B4:.5 G4:1 | E4:.5 G4:.5 A4:2~ r:1"
     M2 = "r:.5 D4:.5 F4:.5 A4:.5 D5:1.5 C5:.5 | A4:1 r:1 A4:.5 G4:.5 F4:.5 E4:.5 | G4:.5 E4:.5 C4:1 r:1 E4:.5 G4:.5 | F4:.5 E4:.5 D4:2 r:1 | A4:.5 C5:.5 F5:1 r:.5 E5:.5 C5:.5 A4:.5 | G4:1 E4:.5 G4:.5 C5:1.5 r:.5 | B4:.5 D5:.5 G4:.5 B4:.5 D5:.5 C5:.5 B4:.5 G4:.5 | A4:2 E4:1 r:1"
     M3 = "A4:1 F4:.5 G4:.5 A4:.5* D5:.5 A4:1 | C5:.5 A4:.5 G4:.25 A4:.25 F4:.5 D4:1.5 r:.5 | E4:1 C4:.5 E4:.5 G4:.5 A4:.5 C5:.5* B4:.5 | A4:3^ r:1 | C5:1 A4:.5 C5:.5 F5:.5 G5:.5 E5:.5 D5:.5 | E5:.5 C5:.5 G4:1 r:.5 G4:.5 A4:.5 B4:.5 | D5:1.5* C5:.5 B4:.5 A4:.5 G4:.5 F4:.5 | E4:.5 F4:.5 E4:1.5 r:1.5"
-    o = Obra(96, b, 32, 0.05, 101); o.pista('citara', 0.62, 0.35, ((240, 3, .7), (900, 2, .6)), -0.35); o.pista('baixo', 0.8, 0.2, ((180, 3, .8), (420, 3, .8)), 0.05); o.pista('tibia', 0.60, 0.6, ((1900, 1.5, .7), (4200, -5, .8)), 0.28); o.pista('orgao', 0.42, 0.5, (), -0.1); o.pista('bate', 0.5, 0.3, (), 0.15); o.pista('bronze', 0.35, 0.6, (), 0.5)
+    o = Obra(96, b, 32, 0.05, 101); o.pista('citara', 0.62, 0.35, ((240, 3, .7), (900, 2, .6)), -0.35); o.pista('baixo', 0.56, 0.2, ((180, 3, .8), (420, 3, .8)), 0.05); o.pista('tibia', 1.05, 0.6, ((1900, 1.5, .7), (4200, -5, .8)), 0.28); o.pista('orgao', 0.97, 0.5, (), -0.1); o.pista('bate', 0.5, 0.3, (), 0.15); o.pista('bronze', 0.70, 0.6, (), 0.5)
     arpejo(o, 'citara', Pl, 4, '0 2 1 3 2 3 1 2', .5, 0.36, 3, soa=1.6, brilho=.48); arpejo(o, 'baixo', [p.split()[0] + ' ' + p.split()[1] for p in Pl], 4, '0 . . 1 0 . . .', .5, 0.55, 3, soa=1.4, brilho=.3, ponto=.3)
     o.frase('tibia', 0, M1, 'aulos', 0.5); o.frase('orgao', 32, M2, 'orgao', 0.50, 0, 0.88); o.frase('orgao', 32, M2, 'orgao', 0.16, 1, 0.88); o.frase('tibia', 64, M3, 'aulos', 0.5)
     # (a segunda tíbia segura o bordão e abre em terças no fim)
@@ -85,7 +85,7 @@ def grego():
     M1 = "A4:3 B4:2 A4:2 | F#4:3 G4:2 A4:2 | B4:3 D5:2 B4:2 | A4:5 r:2 | G4:2 F#4:1 E4:2 C4:2 | D4:3 F#4:2 A4:2 | C5:3* B4:2 A4:2 | F#4:5 r:2 | B4:2 A4:1 B4:2 D5:2 | A4:3 F#4:2 D4:2 | E4:2 F#4:1 G4:2 E4:2 | D4:5 r:2"
     M2 = "D5:3 C5:2 B4:2 | A4:5 F#4:2 | G4:3 B4:2 D5:2 | A4:5 r:2 | E5:3 D5:2 C5:2 | D5:3 A4:2 F#4:2 | E4:3 A4:2 C5:2 | A4:5 r:2 | B4:3 G4:2 B4:2 | A4:2 B4:1 A4:2 F#4:2 | G4:3 E4:2 C4:2 | D4:5 r:2"
     M1b = "F#4:3 G4:2 F#4:2 | D4:3 E4:2 F#4:2 | G4:3 B4:2 G4:2 | F#4:5 r:2 | E4:2 D4:1 C4:2 G3:2 | A3:3 D4:2 F#4:2 | A4:3 G4:2 E4:2 | D4:5 r:2 | G4:2 F#4:1 G4:2 B4:2 | F#4:3 D4:2 A3:2 | C4:2 D4:1 E4:2 C4:2 | A3:5 r:2"
-    o = Obra(252, b, 84, 0.15, 111); o.pista('lira', 0.70, 0.35, ((260, 3, .7), (1000, 2, .6)), -0.35); o.pista('dedo', 0.45, 0.4, ((1100, 2, .7),), 0.35); o.pista('aulos', 0.5, 0.6, ((4200, -5, .8),), 0.2); o.pista('flauta', 0.55, 0.65, (), 0.1); o.pista('bate', 0.5, 0.3, (), 0.1); o.pista('estala', 0.28, 0.5, (), -0.5)
+    o = Obra(252, b, 84, 0.15, 111); o.pista('lira', 0.70, 0.35, ((260, 3, .7), (1000, 2, .6)), -0.35); o.pista('dedo', 0.45, 0.4, ((1100, 2, .7),), 0.35); o.pista('aulos', 1.00, 0.6, ((4200, -5, .8),), 0.2); o.pista('flauta', 1.10, 0.65, (), 0.1); o.pista('bate', 0.5, 0.3, (), 0.1); o.pista('estala', 0.70, 0.5, (), -0.5)
     arpejo(o, 'lira', Pl, 7, '0 2 3 1 3 2 3', 1, 0.42, 3, soa=1.5, brilho=.52)
     o.frase('aulos', 0, M1, 'aulos', 0.52, 0, .92, None, 0, 28); o.dedos('dedo', 0, M1, 0.35, 1, 1.0, .6); o.frase('flauta', 84, M2, 'syrinx', 0.62, 0, .85, None, 0, 28); o.dedos('dedo', 84, "r:7 D5:1 A4:1 F#4:1 A4:2 D5:2 | r:14 D5:1 E5:1 F#5:1 E5:2 D5:2 | r:21 C5:1 E5:1 A5:1 E5:2 C5:2 | r:21 A4:1 B4:1 C5:1 D5:2 D5:2", 0.40, 0, 1.2, .55)
     o.frase('aulos', 168, M1, 'aulos', 0.50, 0, .92, 0.3, 0, 28); o.frase('aulos', 168, M1b, 'aulos', 0.34, 0, .92, -0.2, 0.01, 28); o.dedos('dedo', 168, M1, 0.26, 1, 1.0, .6)
@@ -111,7 +111,7 @@ def egipcio():
     M1 = "A4:2.5 Bb4:.25 A4:.25 G4:.5 F#4:.5 | G4:1 A4:2 r:1 | Bb4:1.5 A4:.5 G4:.5 F#4:.5 Eb4:1 | F#4:.5 Eb4:.5 D4:2 r:1 | D5:1.5~ C5:.5 Bb4:1 A4:.5 G4:.5 | A4:1 Bb4:.5 A4:.5 F#4:1 r:1 | G4:.5 Eb4:.5 C4:1 Eb4:.5 F#4:.5 G4:1 | F#4:.5* Eb4:.5 D4:2 r:1"
     M2 = "D4:2 Eb4:.5 F#4:.5 G4:1 | F#4:3 r:1 | G4:1 Bb4:1 A4:.5 G4:.5 F#4:1 | D4:3 r:1 | Bb4:2 A4:.5 G4:.5 F#4:1 | A4:3 r:1 | G4:1.5 F#4:.5 Eb4:1 C4:1 | D4:3 r:1"
     M3 = "A4:1.5 Bb4:.25 C5:.25 D5:2^ | C5:.5 Bb4:.5 A4:2 r:1 | Bb4:.5 C5:.5 Bb4:.5 A4:.5 G4:.5 A4:.25 G4:.25 F#4:.5 Eb4:.5 | F#4:.5* Eb4:.5 D4:2 r:1 | D5:1~ Eb5:.5 D5:.5 C5:.5 Bb4:.5 A4:.5 G4:.5 | A4:1.5 F#4:.5 A4:1 r:1 | G4:.5 F#4:.5 Eb4:.5 C4:.5 Eb4:.5 G4:.5 F#4:.5 Eb4:.5 | D4:3 r:1"
-    o = Obra(96, b, 32, 0.06, 121); o.pista('harpa', 0.75, 0.45, ((190, 3, .8), (520, 2, .7), (3000, -3, 1)), -0.25); o.pista('eco', 0.42, 0.6, (), 0.45); o.pista('ney', 0.62, 0.75, ((3500, -2, 1),), 0.18); o.pista('voz', 0.55, 0.7, (), -0.05); o.pista('bate', 0.5, 0.35, (), 0.1); o.pista('sistro', 0.26, 0.6, (), 0.5)
+    o = Obra(96, b, 32, 0.06, 121); o.pista('harpa', 0.75, 0.45, ((190, 3, .8), (520, 2, .7), (3000, -3, 1)), -0.25); o.pista('eco', 0.42, 0.6, (), 0.45); o.pista('ney', 0.87, 0.75, ((3500, -2, 1),), 0.18); o.pista('voz', 0.66, 0.7, (), -0.05); o.pista('bate', 0.5, 0.35, (), 0.1); o.pista('sistro', 0.42, 0.6, (), 0.5)
     arpejo(o, 'harpa', Pl, 4, '0 1 2 3 4 3 2 1', .5, 0.44, 3, soa=2.6, brilho=.36, vida=1.25, ponto=.3)
     o.frase('ney', 0, M1, 'ney', 0.62, 0, .95); o.frase('voz', 32, M2, 'cantar', 0.62, 0, .96); o.frase('voz', 32, M2, 'murmurio', 0.40, -1, .96); o.dedos('eco', 36, "r:1 A4:.5 Bb4:.5 A4:.5 F#4:.5 D4:1 | r:4 | r:1 D5:.5 C5:.5 Bb4:.5 A4:.5 F#4:1 | r:4 | r:1 D5:.5 Eb5:.5 D5:.5 A4:.5 F#4:1 | r:4 | r:1 D4:.5 F#4:.5 A4:.5 Bb4:.5 A4:1", 0.45, 0, 1.6, .5, 1.0, .25)
     o.frase('ney', 64, M3, 'ney', 0.62, 0, .95); o.dedos('eco', 64, M1, 0.26, 0, 1.6, .5, 1.0, .25)
@@ -178,7 +178,7 @@ def classico():
     M1 = "F#4:3 G#4:2 A4:2 B4:3 | A4:7 r:3 | B4:3 C#5:2 B4:2 G#4:3 | A4:3* F#4:4 r:3 | D5:3 C#5:2 B4:2 F#4:3 | E4:3 A4:2 C#5:5 | B4:3 G#4:2 E4:2 G#4:3 | F#4:3 E4:2 D4:4 r:1"
     M2 = "D4:5 E4:2 F#4:3 | A4:7 r:3 | G#4:3 F#4:2 E4:2 G#4:3 | F#4:7 r:3 | B4:5 A4:2 F#4:3 | A4:3 E4:4 r:3 | G#4:3 B4:2 A4:2 G#4:3 | F#4:7 r:3"
     M1b = "D4:3 E4:2 F#4:2 G#4:3 | F#4:7 r:3 | G#4:3 A4:2 G#4:2 E4:3 | F#4:3 D4:4 r:3 | B4:3 A4:2 F#4:2 D4:3 | C#4:3 E4:2 A4:5 | G#4:3 E4:2 B3:2 E4:3 | D4:3 C#4:2 A3:4 r:1"
-    o = Obra(240, b, 80, 0.14, 151); o.pista('lira', 0.72, 0.4, ((200, 9, .9), (1300, 1.5, .7)), -0.3); o.pista('alaude', 0.5, 0.4, ((500, 2, .8),), 0.4); o.pista('prata', 0.55, 0.65, ((4200, -4, .9),), 0.15); o.pista('voz', 0.55, 0.75); o.pista('bate', 0.55, 0.35, (), 0.1); o.pista('bronze', 0.25, 0.7, (), 0.5)
+    o = Obra(240, b, 80, 0.14, 151); o.pista('lira', 0.72, 0.4, ((200, 9, .9), (1300, 1.5, .7)), -0.3); o.pista('alaude', 0.75, 0.4, ((500, 2, .8),), 0.4); o.pista('prata', 0.85, 0.65, ((4200, -4, .9),), 0.15); o.pista('voz', 0.55, 0.75); o.pista('bate', 0.55, 0.35, (), 0.1); o.pista('bronze', 0.50, 0.7, (), 0.5)
     arpejo(o, 'lira', Pl, 10, '0 2 3 1 3 2 3 0+2 3 4', 1, 0.42, 3, soa=1.9, brilho=.46, vida=1.1, ponto=.12, zumbe=.30)
     o.frase('prata', 0, M1, 'prata', 0.62, 0, .93, None, 0, 20); o.frase('voz', 80, M2, 'cantar', 0.58, 0, .96, None, 0, 20); o.dedos('alaude', 80, "r:10 | r:3 A4:1 F#4:1 A4:1 B4:1 A4:1 G#4:1 F#4:1 | r:10 | r:3 F#4:1 G#4:1 A4:1 F#4:1 E4:1 D4:2 | r:10 | r:3 E5:1 C#5:1 A4:1 C#5:1 B4:1 A4:2 | r:10 | r:3 A4:1 G#4:1 F#4:1 E4:1 D4:1 A3:2", 0.55, 0, 1.0, .55, .9, .22)
     o.frase('prata', 160, M1, 'prata', 0.58, 0, .93, 0.35, 0, 20); o.frase('prata', 160, M1b, 'prata', 0.40, 0, .93, -0.2, 0.012, 20); o.dedos('alaude', 160, M1, 0.24, 0, 1.0, .55, .9, .22)
@@ -203,7 +203,7 @@ def titulo():
     A = [Q[c] for c in 'DCDGGFCD']; P = [Q[c] for c in 'FDgA']; Pl = A + P + A + [Q[c] for c in 'BCDD']
     PONTE = "F4:1.5 G4:.5 A4:1 C5:1 | D5:2 C5:1 A4:1 | Bb4:1.5 A4:.5 G4:1 F4:1 | E4:2 A4:2"
     o = Obra(96, b, 96, 0.10, 161)
-    o.pista('lira', 0.66, 0.45, ((260, 3, .7),), -0.35); o.pista('harpa', 0.5, 0.5, ((190, 3, .8),), 0.35); o.pista('ney', 0.58, 0.75, (), 0.1); o.pista('arco', 0.5, 0.6, ((3800, -4, 1),), -0.2); o.pista('aulos', 0.42, 0.65, ((4200, -5, .8),), 0.3); o.pista('trompa', 0.55, 0.75, (), -0.1); o.pista('voz', 0.6, 0.85); o.pista('sino', 0.35, 0.7, (), 0.3); o.pista('bate', 0.62, 0.4); o.pista('tepo', 0.4, 0.4, (), -0.45)
+    o.pista('lira', 0.66, 0.45, ((260, 3, .7),), -0.35); o.pista('harpa', 0.75, 0.5, ((190, 3, .8),), 0.35); o.pista('ney', 0.58, 0.75, (), 0.1); o.pista('arco', 0.68, 0.6, ((3800, -4, 1),), -0.2); o.pista('aulos', 0.63, 0.65, ((4200, -5, .8),), 0.3); o.pista('trompa', 1.04, 0.75, (), -0.1); o.pista('voz', 0.37, 0.85); o.pista('sino', 0.52, 0.7, (), 0.3); o.pista('bate', 0.62, 0.4); o.pista('tepo', 0.4, 0.4, (), -0.45)
     arpejo(o, 'lira', Pl, 4, '0 2 1 3 2 4 3 2', .5, 0.40, 1, soa=2.0, brilho=.5)
     # primeira vez: a lira do grego diz a frase, a flauta do Egito responde
     o.dedos('harpa', 0, TEMA, 0.62, 0, 2.2, .6, 1.1, .2); o.frase('ney', 16, TEMA.split(' | ', 4)[4], 'ney', 0.66, 0, .95)
@@ -238,7 +238,7 @@ def campeao():
     b = 0.48; Q = {'D': 'D3 A3 D4 F4 A4', 'B': 'Bb2 F3 Bb3 D4 F4', 'C': 'C3 G3 C4 E4 G4', 'F': 'F3 C4 F4 A4 C5', 'A': 'A2 E3 A3 C#4 E4', 'G': 'G2 D3 G3 Bb3 D4'}; Pl = [Q[c] for c in 'DDBCDFGA']
     M1 = "D4:.75 F4:.25 A4:2.5 r:.5 | D4:.75 F4:.25 D5:2 C5:.5 A4:.5 | Bb4:1.5 A4:.5 G4:.5 F4:.5 D4:1 | E4:.75 G4:.25 C5:2 r:1 | D4:.75 F4:.25 A4:1 A4:.75 D5:.25 F5:1 | E5:.5 F5:.5 C5:2 A4:1 | Bb4:.75 G4:.25 D5:1.5 C5:.5 Bb4:1 | A4:2 E4:.5 C#4:.5 r:1"
     M2 = "F4:3 E4:.5 D4:.5 | A4:3 r:1 | D4:1.5 F4:.5 Bb4:2 | G4:3 r:1 | A4:3 G4:.5 F4:.5 | C5:3 r:1 | Bb4:1.5 A4:.5 G4:1 D4:1 | E4:2 C#4:2"
-    o = Obra(96, b, 32, 0.04, 181); o.pista('arco', 0.55, 0.35, ((260, 3, .7), (3600, -4, 1)), -0.3); o.pista('trompa', 0.7, 0.7, (), 0.1); o.pista('voz', 0.6, 0.8); o.pista('citara', 0.5, 0.35, ((900, 2, .6),), 0.4); o.pista('bate', 0.85, 0.4); o.pista('bronze', 0.35, 0.6, (), 0.5)
+    o = Obra(96, b, 32, 0.04, 181); o.pista('arco', 0.55, 0.35, ((260, 3, .7), (3600, -4, 1)), -0.3); o.pista('trompa', 0.94, 0.7, (), 0.1); o.pista('voz', 0.51, 0.8); o.pista('citara', 0.5, 0.35, ((900, 2, .6),), 0.4); o.pista('bate', 0.85, 0.4); o.pista('bronze', 0.70, 0.6, (), 0.5)
     for c in range(24):
         ns = Pl[c % 8].split(); [o.poe('arco', c * 4 + i * .5, _seg(ns[k], .46 * b, 'arco'), 0.40 * g, -0.3, 0.005) for i, (k, g) in enumerate(((0, 1.15), (0, .6), (1, .8), (0, .65), (0, 1), (0, .6), (1, .85), (2, .75)))]
         o.toques('bate', c * 4, 'D...t.t.D..d..t.' if c % 4 != 3 else 'D...t.t.D.d.dttt', {'d': lambda: dum(66), 't': lambda: tek(170)}, .25, 0.55); (o.poe('bronze', c * 4, crotalo(1900, 1.4), 0.3) if c % 4 == 0 else None)
@@ -256,7 +256,7 @@ def campeao():
 # ------------------------------------------------------------ o último: vidro, terra, e alguma coisa imensa que respira do outro lado
 def ultimo():
     b = 0.72; o = Obra(80, b, 40, 0.08, 191)
-    o.pista('vidro', 0.62, 0.8, (), 0.15); o.pista('fundo', 0.55, 0.6, ((3000, -4, 1),)); o.pista('voz', 0.5, 0.8); o.pista('gota', 0.5, 0.9, (), -0.3); o.pista('formiga', 0.30, 0.35); o.pista('bafo', 0.30, 0.4); o.pista('corda', 0.45, 0.6, ((300, 2, .8),), -0.2)
+    o.pista('vidro', 0.85, 0.8, (), 0.15); o.pista('fundo', 0.55, 0.6, ((3000, -4, 1),)); o.pista('voz', 0.5, 0.8); o.pista('gota', 0.95, 0.9, (), -0.3); o.pista('formiga', 1.05, 0.35); o.pista('bafo', 0.09, 0.4); o.pista('corda', 0.45, 0.6, ((300, 2, .8),), -0.2)
     # a frase do tema, de cabeça para baixo, em vidro
     M = "D5:.75 B4:.25 G#4:3 r:1 | A4:.75 F4:.25 D4:3 r:1 | D5:.75 B4:.25 G#4:1 E4:1 F4:1 r:1 | G#4:4 r:1 | E5:.75 C#5:.25 A4:2 G#4:1 F4:1 | A4:.75 F4:.25 E4:3 r:1 | F4:1 G#4:1 B4:1 D5:1 C#5:1 | D5:4 r:1"
     o.frase('vidro', 0, M, 'vidro', 0.62, 0, .99, None, 0, 10); o.frase('vidro', 0, M, 'vidro', 0.22, 1, .99, 0.5, 0.05, 10); o.frase('vidro', 40, M, 'vidro', 0.40, 0, .99, -0.3, 0, 10); o.frase('voz', 40, M, 'murmurio', 0.50, 0, .97, 0.2, 0.03, 10)
@@ -269,7 +269,7 @@ def ultimo():
         for _ in range(4): o.poe('gota', c * 5 + u(0, 5), modos(u(1400, 3200), [1, 2.0], .25, .5, .6), 0.06 * u(.3, 1), u(-.9, .9), 0)
     for c in range(8): d = 9.8 * b; o.poe('bafo', c * 10, K.nuvem(d, lambda tt, f, d=d: K.sino_f(f, 420 + 520 * np.sin(np.pi * tt / d) ** 2, 0.7) * np.sin(np.pi * np.clip(tt / d, 0, 1)) ** 2), 1.0, 0, 0)
     calma = o.mistura(2.4, 0.6, 0.7, 0.10)
-    o = Obra(40, b, 40, 0.08, 192); o.pista('coracao', 0.95, 0.4); o.pista('formiga', 0.5, 0.35); o.pista('vidro', 0.5, 0.7); o.pista('fundo', 0.6, 0.6); o.pista('corda', 0.5, 0.4, ((900, 2, .8),), 0.3)
+    o = Obra(40, b, 40, 0.08, 192); o.pista('coracao', 0.95, 0.4); o.pista('formiga', 1.1, 0.35); o.pista('vidro', 0.7, 0.7); o.pista('fundo', 0.6, 0.6); o.pista('corda', 0.5, 0.4, ((900, 2, .8),), 0.3)
     for c in range(8):
         [o.poe('coracao', c * 5 + t, dum(62), 0.62 * g) for t, g in ((0, 1), (.33, .7), (2, .9), (2.33, .65), (4, .8), (4.5, .6))]
         for i in range(40): o.poe('formiga', c * 5 + i * .125, estalo(0.001, 1800, 7500), (0.5 if i % 4 == 0 else 0.24) * u(.5, 1), 0.7 * np.sin(i * 0.4), 0.005)

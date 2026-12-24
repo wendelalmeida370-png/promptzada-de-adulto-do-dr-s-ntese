@@ -37,10 +37,10 @@ def dura(s): return sum(float(re.sub(r"['~*!^]", '', q.split(':')[1])) for q in 
 # ------------------------------ as vozes que cantam ------------------------------
 # cai: quanto as notas de cima somem; fala: a boca ou o corpo (Hz, força, largura em oitavas); impar: tubo fechado; sopra: o ar; abre: mais força, mais brilho
 VOZES = {
-    'ney': dict(n=9, cai=1.55, fala=((700, 0.6, 1.0), (1700, 0.35, 0.8)), sopra=0.30, abre=0.5, vib=0.0075, vf=4.7, desce=0.8, ataque=0.055, solta=0.10),
+    'ney': dict(n=9, cai=1.55, fala=((700, 0.6, 1.0), (1700, 0.35, 0.8)), sopra=0.22, abre=0.5, vib=0.0075, vf=4.7, desce=0.8, ataque=0.055, solta=0.10),
     'osso': dict(n=7, cai=2.0, fala=((1200, 0.5, 1.0),), sopra=0.20, abre=0.4, vib=0.004, vf=5.2, desce=0.5, ataque=0.035, solta=0.07),
-    'ocarina': dict(n=5, cai=2.5, fala=((900, 0.3, 1.2),), sopra=0.22, abre=0.3, vib=0.0035, vf=4.4, desce=1.0, ataque=0.045, solta=0.08),
-    'syrinx': dict(n=8, cai=1.9, fala=((1000, 0.3, 1.0),), sopra=0.42, abre=0.4, vib=0.002, vf=4.5, desce=0.35, ataque=0.03, solta=0.12, impar=0.35),
+    'ocarina': dict(n=5, cai=2.5, fala=((900, 0.3, 1.2),), sopra=0.13, abre=0.3, vib=0.0035, vf=4.4, desce=1.0, ataque=0.045, solta=0.08),
+    'syrinx': dict(n=8, cai=1.9, fala=((1000, 0.3, 1.0),), sopra=0.10, abre=0.4, vib=0.002, vf=4.5, desce=0.35, ataque=0.03, solta=0.12, impar=0.35),
     'aulos': dict(n=26, cai=0.55, fala=((820, 1.0, 0.55), (1550, 0.75, 0.45), (2900, 0.35, 0.4)), sopra=0.05, abre=0.9, vib=0.005, vf=5.6, desce=0.4, ataque=0.03, solta=0.05, par=1.0035),
     'prata': dict(n=22, cai=0.75, fala=((620, 0.9, 0.7), (1300, 0.55, 0.5), (2600, 0.25, 0.4)), sopra=0.07, abre=0.8, vib=0.004, vf=5.0, desce=0.3, ataque=0.04, solta=0.06, par=1.0024),
     'arco': dict(n=30, cai=0.85, fala=((300, 0.8, 0.6), (720, 0.7, 0.5), (1450, 0.55, 0.5), (2700, 0.3, 0.45)), sopra=0.16, abre=0.7, vib=0.0045, vf=4.6, desce=0.25, ataque=0.05, solta=0.06, par=1.0028, rasga=1),

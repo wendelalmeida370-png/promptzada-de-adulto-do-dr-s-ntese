@@ -67,7 +67,11 @@ if (!RAPIDO) for (const n in D.m) for (const c of ['calma', 'tensao']) {
     q += dentro[i] * dentro[i]; } t = 10 * Math.log10(g / q);
   // (o volume não pode cair nem saltar na emenda: meio segundo de cada lado)
   const rm = i => { let z = 0; for (let j = 0; j < sr / 2; j++) { const v = dentro[(i + j + L) % L]; z += v * v; } return 10 * Math.log10(z / (sr / 2) + 1e-9); }; const salto = Math.abs(rm(0) - rm(-sr / 2));
-  conta(r < -14 && p < 1.02, 's4 a emenda de ' + n + '/' + c, 'diferença ' + r.toFixed(0) + ' dB, pico ' + p.toFixed(2) + ', ' + m.dura.toFixed(1) + ' s, salto ' + salto.toFixed(1) + ' dB');
+  // (o estalo: a curva do som no ponto da emenda não pode ser mais brusca do que já é em volta dele; o mp3 nunca devolve a mesma onda duas vezes, só a mesma música)
+  const J = new Float32Array(8000); J.set(x.subarray(a + L - 4000, a + L)); J.set(x.subarray(a, a + 4000), 4000); let ali = 0, volta = 0; for (let i = 1; i < 7999; i++) {
+    const c2 = Math.abs(J[i - 1] - 2 * J[i] + J[i + 1]); if (i > 3997 && i < 4002) ali = Math.max(ali, c2); else volta = Math.max(volta, c2); }
+  conta(r < -7 && ali <= volta * 1.05 && p < 1.02, 's4 a emenda de ' + n + '/' + c, 'diferença ' + r.toFixed(0) + ' dB, estalo ' + (ali / volta).toFixed(2) + ' do que há em volta, pico '
+      + p.toFixed(2) + ', ' + m.dura.toFixed(1) + ' s, salto ' + salto.toFixed(1) + ' dB');
     conta(t > -9, 's5 num telefone se ouve ' + n + '/' + c, 'de 300 a 4000 Hz: ' + t.toFixed(1) + ' dB do todo');
   if (c === 'tensao') { const v = D.m[n].calma.dura / m.dura; conta(Math.abs(v - Math.round(v)) < 1e-9, 's4 a tensão de ' + n + ' cabe inteira na calma', v + '×'); }
 }
