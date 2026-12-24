@@ -120,7 +120,7 @@
   // quantas chamas custa acender esta agora
   R.custo = (s, lado, id) => {
     const a = C[id] && C[id].ac; if (!a) return 0; if (s.lados[lado].graca) return 0;
-    return Math.max(0, a.c - (daVez(s) === 'fogo' ? 1 : 0) - (s.casa === 'quintosol' ? 1 : 0));
+    return Math.max(0, a.c - (daVez(s) === 'fogo' ? 1 : 0));
   };
 
   // ------------------------------ o virar ------------------------------
@@ -302,7 +302,7 @@
       if (ativo(w, 'devora') && m.mao.length) { const x = melhor(m.mao, 99); daMao(m, x); m.sub.push(x); diP(w, 'devora', 0, false); if (F) F.push({ e: 'perde', lado: 1 - vence, id: x, por: 'devora' }); }
       if (of === 'lira' && !q.volta) q.volta = 'lira';
       if (s.casa === 'agon') compra(s, 1 - vence, 1, 'agon', F);
-      if (s.casa === 'quintosol' && q.ac) gloria(s, 1 - vence, -1, 'quintosol', F);
+      if (s.casa === 'quintosol' && w.ac) gloria(s, vence, 1, 'quintosol', F);
     } else {
       L[0].perdeu = L[1].perdeu = false; const k = s.altar.length - 1;
       if (of === 'barco' || proxima) {

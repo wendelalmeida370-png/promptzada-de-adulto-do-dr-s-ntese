@@ -237,8 +237,9 @@ faz('h', 'as casas', () => {
     eh('agón', duelo(liso(5), liso(3), { casa: 'agon' }).F.de('compra').filter(x => x.por === 'agon').map(x => x.lado), [1]);
   s = mesa({ casa: 'pesagem', r: 7, a: { gloria: 9, chamas: 2 }, b: { gloria: 5, chamas: 3 } }); joga(s, liso(4), liso(5)); eh('a vigília', [s.fim.vence, s.fim.gloria, s.fim.por], [1, [9, 10], 'gloria']);
     s = mesa({ casa: 'inverno', a: { chamas: 1 } }); joga(s, liso(5), liso(3)); const r2 = s.lados[0].chamas; joga(s, liso(5), liso(3)); eh('o longo inverno', [r2, s.lados[0].chamas], [1, 2]);
-  const x = carta('ac2', 3, '', 0, { ac: { c: 2, p: 'forca', n: 1 } }); const d = duelo({ id: x, acesa: true }, liso(8), { casa: 'quintosol', a: { gloria: 3 } });
-    eh('o sol tem sede', [d.F.de('chama')[0].para, d.s.lados[0].gloria], [4, 2]);
+  const x = carta('ac2', 3, '', 0, { ac: { c: 2, p: 'forca', n: 1 } }); const d = duelo({ id: x, acesa: true }, liso(3), { casa: 'quintosol', a: { gloria: 3 } });
+    eh('o sol tem sede', [d.F.de('chama')[0].para, d.F.de('gloria').map(g => [g.lado, g.para - g.de, g.por]), duelo({ id: x, acesa: true }, liso(8), { casa: 'quintosol' }).F.de('gloria').length],
+      [3, [[0, 1, 'quintosol']], 0]);
   s = mesa({ casa: 'primeira' }); eh('a primeira cidade', R.vista(s, 0).caminho.filter(c => c.k).length, 7);
     eh('sem ela, a da vez e as duas seguintes', R.vista(mesa(), 0).caminho.filter(c => c.k).length, 3);
     eh('a casa pelo povo', R.nova({ semente: 1, casa: 'grego', lados: [{ baralho: [] }, { baralho: [] }] }).casa, 'agon');
