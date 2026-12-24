@@ -36,9 +36,9 @@ module.exports = async c => {
   // a tela vira no meio do espetáculo, e dedos impacientes
   await D.ate(x => x.passo === 'vira', 40); await page.setViewportSize(tam); await page.waitForTimeout(300);
   for (let i = 0; i < 12; i++) { await D.toca(tam.width / 2, tam.height * .45); await D.passa(.15); } await D.ve('impaciente'); e = await escolha();
-  certo(e.r === 2 && e.mao.length === 5, 'os toques apressam e não pulam: a rodada 2 começa com cinco na mão (' + e.r + ', ' + e.mao.length + ')');
+  certo(e.r === 2 && e.mao.length === await T('T._M.s.lados[0].mao.length'), 'os toques apressam e não pulam: a rodada 2 começa com a mão da regra (' + e.r + ', ' + e.mao.length + ')');
   // um painel aberto quando o outro joga; e a oferenda que se toca
-  const o = await T('T.Mesa.prova.onde("caminho")'); await D.toca(o.x, o.y); await page.waitForTimeout(350); await D.ve('oferenda');
+  const o = await T('T.Mesa.prova.onde(".mz-of[data-i=\\"3\\"]")'); await D.toca(o.x, o.y); await page.waitForTimeout(350); await D.ve('oferenda');
   certo((await D.est()).pergunta, 'a oferenda do caminho se explica'); await D.passa(5); e = await D.est(); certo(e.pergunta, 'o painel não some quando o outro joga');
   await D.toca(e.pergunta[0].x, e.pergunta[0].y); await D.passa(.4);
   // de perto, e a que gira
