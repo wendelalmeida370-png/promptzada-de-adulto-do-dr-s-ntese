@@ -46,7 +46,7 @@ def _():   # (as duas tomam distância: o arrasto da pedra e o fôlego preso)
     F = Fita(0.40); F.poe(0, atrito(0.34, 'pedra', [(0, 0), (0.10, 0.7), (0.30, 1), (0.34, 0)], 60), 0.55); F.poe(0, sopro(0.36, [(0, 380), (0.36, 1500)], 0.6, [(0, 0), (0.33, 1), (0.36, 0)]), 0.7); F.poe(0, range_madeira(0.34, (34, 58, 51), (520, 1050, 2100)), 0.22); return F.y
 
 
-@som('vira-bate', 'mesa', 1, GRANDE - 1, 0.012, 0.28, 0.45, 0.8)
+@som('vira-bate', 'mesa', 1, GRANDE - 2.5, 0.012, 0.28, 0.45, 0.8)
 def _():   # (as duas de cara para cima, no mesmo instante: a mesa inteira ouve)
     F = Fita(1.5); F.poe(0.008, pesa(soma(tampo(1.4, 0.7, 1.2), baque(66, 90, 0.5) * 0.8), 2.4), 1.0); F.poe(0.008, tabua('madeira', 1.1, 1.3, 1.2), 1.0); F.poe(0.016, tabua('pedra', 1.0, 1.2, 1.1), 0.8); F.poe(0.008, estalo(0.004, 600, 7000), 0.6)
     for i, n in enumerate(('D4', 'A4', 'D5')): F.poe(0.02 + 0.012 * i, corda(n, 1.3, 0.62, 0.9), 0.24)
