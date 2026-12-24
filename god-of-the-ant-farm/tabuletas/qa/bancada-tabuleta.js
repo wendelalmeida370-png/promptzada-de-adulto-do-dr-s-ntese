@@ -7,7 +7,7 @@
   if (p.get('prova') != null) T.Cena.manual = true;
   B.anda = (s, h) => { h = h || .05; for (let t = 0; t < s; t += h) { const L = T.Cena.Luz, d = L.desenha; L.desenha = () => { }; T.Cena.quadro(h); L.desenha = d; } T.Cena.quadro(.001); };
   B.pronta = (async () => {
-    await T.Cena.abre(document.getElementById('c')); await (B[p.get('ver') || 'mesa'] || B.mesa)(p.get('povo') || 'romano'); if (!T.Cena.manual) { vive(p.get('ver') || 'mesa'); T.Cena.liga(); } return 1;
+    await T.Cena.abre(document.getElementById('c')); await (B[p.get('ver') || 'mesa'] || B.mesa)(p.get('povo') || 'romano'); await T.Tabuleta.aquece(); if (!T.Cena.manual) { vive(p.get('ver') || 'mesa'); T.Cena.liga(); } return 1;
   })().catch(e => { T.erro('bancada', e); return 0; });
   // sem «prova», a bancada se mexe sozinha: a mão gira as raridades, e a tábua racha, quebra e volta
   function vive(ver) {

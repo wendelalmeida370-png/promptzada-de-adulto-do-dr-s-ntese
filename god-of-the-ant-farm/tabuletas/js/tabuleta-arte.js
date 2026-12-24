@@ -32,7 +32,7 @@
     g.usos++; g.h = ++hora; const img = await g.img; if (!g.tex) { g.tex = Ar.textura(img, srgb, o, k); g.tex.name = k; } return g.tex;
   };
   Ar.larga = function (k) { const g = guarda.get(k); if (!g || g.usos <= 0) return; g.usos--; g.h = ++hora; varre(); };
-  function varre(tudo) { const l = [...guarda.values()].filter(g => g.usos <= 0 && g.tex); l.sort((a, b) => a.h - b.h); while (l.length > (tudo ? 0 : 12)) { const g = l.shift(); g.tex.dispose(); g.tex = null; } const s = [...guarda.entries()].filter(e => e[1].usos <= 0 && !e[1].tex); s.sort((a, b) => a[1].h - b[1].h); while (s.length > 90) guarda.delete(s.shift()[0]); }
+  function varre(tudo) { const l = [...guarda.values()].filter(g => g.usos <= 0 && g.tex); l.sort((a, b) => a.h - b.h); const cheio = () => Ar.peso() + (T.Cena && T.Cena.Lugar && T.Cena.Lugar.peso ? T.Cena.Lugar.peso() : 0) > 112; while (l.length && (tudo || l.length > 12 || cheio())) { const g = l.shift(); g.tex.dispose(); g.tex = null; } const s = [...guarda.entries()].filter(e => e[1].usos <= 0 && !e[1].tex); s.sort((a, b) => a[1].h - b[1].h); while (s.length > 90) guarda.delete(s.shift()[0]); }
   Ar.varre = varre; Ar.conta = () => [...guarda.values()].filter(g => g.tex).length;
   const pesa = t => t && t.image ? t.image.width * t.image.height * (t.format === THREE.RedFormat ? 1 : 4) * 1.33 / 1048576 : 0; Ar.pesa = pesa; Ar.peso = () => [...guarda.values()].reduce((a, g) => a + pesa(g.tex), 0) + [...(Tb.vivas || [])].reduce((a, t) => a + (t.u.uTemTex.value ? pesa(t.u.uTex.value) : 0), 0);
 
