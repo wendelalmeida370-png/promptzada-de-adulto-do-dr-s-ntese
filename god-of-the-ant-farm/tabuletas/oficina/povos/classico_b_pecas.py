@@ -299,7 +299,9 @@ def olho(T, x, y, r, g=0., iris='lapis', z=.02, branco='osso', pupila='betume', 
     with T.em(x, y, 1, g):
         if cilio: T.peca(am(1.30, 1.42), cilio, z, .0014, .004, .0006)
         T.peca(am(1., 1.), branco, z + .0008, .0022, r * .6, .0007)
-        with T.dentro(am(1., 1.)): T.peca(bola(olhar[0] * r, olhar[1] * r + r * .03, r * ir), iris, z + .0014, .0016, r * .3, .0008); T.peca(bola(olhar[0] * r, olhar[1] * r + r * .03, r * (.24 if not fenda else fenda), r * (.24 if not fenda else ir * .92)), pupila, z + .002, .001, r * .2, 0)
+        with T.dentro(am(1., 1.)):
+            T.peca(bola(olhar[0] * r, olhar[1] * r + r * .03, r * ir), iris, z + .0014, .0016, r * .3, .0008)
+            T.peca(bola(olhar[0] * r, olhar[1] * r + r * .03, r * (.24 if not fenda else fenda), r * (.24 if not fenda else ir * .92)), pupila, z + .002, .001, r * .2, 0)
         T.tinta(bola((olhar[0] - .16) * r, (olhar[1] + .22) * r, r * .10), '#fffaf0')
 
 
@@ -374,7 +376,9 @@ def cabeca(T, x, y, k, g=0., vira=False, pele=PELE, cabelo='ebano', barba=None, 
             T.sombra(bola(.20, .19, .16, .10), '#5a2f1c', .25, .05, cv(f, 6)); T.sombra(bola(.20, -.03, .09, .07), '#e0703a', .22, .05, cv(f, 6))
             T.risco(ab([(.375, -.123), (.31, -.120), (.265, -.135)], 5), [.010, .016, .004], '#4a1d14', .9)       # (the mouth)
             T.risco(ab([(.42, -.028), (.375, -.012), (.365, .03), (.39, .062)], 5), [.008, .012, .004], RISCO, .7, .8)     # (the wing of the nose)
-            for i in range(int(idade * 4 + .5)): T.risco(ab([(.06 - i * .01, .17 - i * .045), (-.01, .185 - i * .055), (-.05, .21 - i * .07)], 4), [.006, .008, .002], RISCO, .5, .6) if i < 2 else T.risco(ab([(.18 + (i - 2) * .05, .40 + (i - 2) * .03), (.26 + (i - 2) * .02, .36 + (i - 2) * .05)], 4), [.004, .008, .004], RISCO, .5, .6)
+            for i in range(int(idade * 4 + .5)):
+                T.risco(ab([(.06 - i * .01, .17 - i * .045), (-.01, .185 - i * .055), (-.05, .21 - i * .07)], 4), [.006, .008, .002], RISCO, .5,
+                       .6) if i < 2 else T.risco(ab([(.18 + (i - 2) * .05, .40 + (i - 2) * .03), (.26 + (i - 2) * .02, .36 + (i - 2) * .05)], 4), [.004, .008, .004], RISCO, .5, .6)
             if idade > .3: T.risco(ab([(.35, .01), (.29, -.04), (.265, -.10)], 5), [.004, .010, .004], RISCO, .5, .6)
         olho(T, .205, .150, .098, .04, iris, z + .004, 'osso', abre=.46, olhar=(.22, .02), ir=.46)
         T.peca(fita([(.07, .235), (.16, .285), (.27, .275), (.335, .235)], [.022, .050, .055, .036]), sobr, z + .005, .003, .02, .0008)
@@ -406,7 +410,10 @@ def coroa_chifres(T, z, pares=3, base='ouro', alto=.62, topo='cornalina'):
         T.peca(c, 'osso', z, .003, .03)
         with T.dentro(c):
             for i in range(4): T.peca(fita([(.36, .345 + i * .16 + .0), (.10, .40 + i * .16), (-.14, .33 + i * .16), (-.42, .19 + i * .16)], .040), ('lapis', 'cornalina')[i % 2], z + .0015, .002, .02, .0009)
-    for i in range(pares): b = .40 + i * alto * .24; T.peca(fita([(-.36 + i * .05, b - .10), (-.16, b - .025 + .02), (.10, b + .03), (.30 - i * .03, b + .05), (.43 - i * .05, b + .16), (.38 - i * .05, b + .28)], [.055, .075, .085, .080, .055, .010]), base, z + .005 + i * .0006, .005, .035)
+    for i in range(pares):
+        b = .40 + i * alto * .24
+        T.peca(fita([(-.36 + i * .05, b - .10), (-.16, b - .025 + .02), (.10, b + .03), (.30 - i * .03, b + .05), (.43 - i * .05, b + .16), (.38 - i * .05, b + .28)],
+               [.055, .075, .085, .080, .055, .010]), base, z + .005 + i * .0006, .005, .035)
     T.peca(fita([(.345, .315), (.15, .365), (-.06, .29), (-.37, .135)], .065), base, z + .004, .003, .02)
     for j in range(7): q = ab([(.335, .32), (.15, .365), (-.06, .29), (-.36, .14)], 8)[j * 4]; T.peca(bola(q[0], q[1], .021), 'lapis' if j % 2 else topo or 'cornalina', z + .008, .002, .01, .0007)
     if topo: T.peca(cv([(-.08, .39 + alto), (-.02, .52 + alto), (.06, .39 + alto)], 5), topo, z + .001, .003, .02)
@@ -427,7 +434,9 @@ def braco(T, P, larg, pele=PELE, z=.016, manga=None, corte_=.5, bra=None, alto=.
     c = fita(P, larg)
     with T.corpo((c, alto, max(larg) * .5)): T.peca(c, pele, z, .003, .02)
     q = ab(P, 10); n = len(q)
-    if manga: k_ = int(n * corte_); w = np.interp(np.linspace(0, corte_, 4), np.linspace(0, 1, len(larg)), larg) * 1.18; T.peca(mo.fita(q[:k_], w, (1, 0)), manga, z + .003, .004, .02); d, N = normal(q); T.peca(mo.fita(q[k_ - 2:k_ + 1], w[-1] * 1.06, (0, 0)), 'ouro', z + .0045, .003, .01)
+    if manga:
+        k_ = int(n * corte_); w = np.interp(np.linspace(0, corte_, 4), np.linspace(0, 1, len(larg)), larg) * 1.18; T.peca(mo.fita(q[:k_], w, (1, 0)), manga, z + .003, .004, .02); d, N = normal(q)
+        T.peca(mo.fita(q[k_ - 2:k_ + 1], w[-1] * 1.06, (0, 0)), 'ouro', z + .0045, .003, .01)
     if bra: i = int(n * .86); T.peca(mo.fita(q[i - 1:i + 2], larg[-1] * 1.26, (0, 0)), bra, z + .004, .003, .01)
 
 
