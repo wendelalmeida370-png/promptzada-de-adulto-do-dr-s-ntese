@@ -13,7 +13,7 @@ BR = [1, 2.0, 2.76, 5.4]
 
 
 # ------------------------------------------------------------ o dedo
-@som('botao', 'telas', 3, TOQUE + 2, 0.004, 0.08)
+@som('botao', 'telas', 3, TOQUE - 1, 0.004, 0.08)
 def _():
     F = Fita(0.22); F.poe(0, modos(u(610, 640), [1, 2.1, 3.4, 5.2], 0.06, 0.16, 0.6), 0.9); F.poe(0, estalo(0.0012, 1500, 7000), 0.25); F.poe(0.001, sininho(hz('D5'), 0.2, 0.12, 0.3), 0.25); return F.y
 
@@ -218,29 +218,29 @@ def _():
 def _():
     # (o riso: cada um com o seu compasso, a voz desce de «ha» em «ha»; duas pessoas começam, a mesa pega)
     F = Fita(2.3)
-    for k in range(9):
-        m, f = pessoa(); f *= u(1.25, 1.6); q = u(0.145, 0.20); t = u(0, 0.12) if k < 2 else 0.18 + Sorte.r.exponential(0.22); n = int(u(4, 9)); g = u(0.14, 0.28); v = 'a' if Sorte.r.random() < 0.65 else 'e'
+    for k in range(13):
+        m, f = pessoa(); f *= u(1.25, 1.6); q = u(0.115, 0.225); t = u(0, 0.12) if k < 2 else 0.15 + Sorte.r.exponential(0.34); n = int(u(4, 9)); g = u(0.14, 0.28); v = 'a' if Sorte.r.random() < 0.65 else 'e'
         for i in range(n):
-            a = g * (1 - i / (n + 1)) ** 0.7; F.poe(t, voz(0.07, f, v, 2.2, m, [(0, 0), (0.035, 1), (0.07, 0)], 0.02, 0.0), a * 0.35); F.poe(t + 0.03, voz(q * 0.62, [(0, f * 1.10), (q * 0.62, f * 0.90)], v, 0.3, m, [(0, 0), (0.02, 1), (q * 0.62, 0)], 0.02, 0.8), a); f *= 0.965; t += q * u(0.92, 1.08)
+            a = g * (1 - i / (n + 1)) ** 0.7; F.poe(t, voz(0.07, f, v, 2.2, m, [(0, 0), (0.035, 1), (0.07, 0)], 0.02, 0.0), a * 0.35); F.poe(t + 0.03, voz(q * 0.62, [(0, f * 1.10), (q * 0.62, f * 0.90)], v, 0.3, m, [(0, 0), (0.02, 1), (q * 0.62, 0)], 0.02, 0.8), a); f *= 0.965; t += q * u(0.86, 1.14)
     return F.y
 
 
 def palmas(d, n, amp):
     F = Fita(d)
     for k in range(n):
-        f = u(850, 2200); q = 1 / u(3.6, 5.0); t = Sorte.r.exponential(0.12); g = u(0.3, 1)
+        f = u(750, 2000); q = 1 / u(3.4, 5.6); t = Sorte.r.exponential(0.16); g = u(0.35, 1) ** 1.4
         while t < d - 0.1: F.poe(t, palma(f * u(0.95, 1.05)), g * linha(t, amp) * u(0.7, 1)); t += q * u(0.9, 1.1)
     return F.y
 
 
 @som('plateia-palmas', 'gente', 2, MEDIO, 0.05, 0.34)
-def _(): return palmas(2.6, 13, [(0, 0.6), (0.35, 1), (1.3, 0.8), (2.5, 0.04)])
+def _(): return palmas(2.6, 30, [(0, 0.6), (0.35, 1), (1.3, 0.8), (2.5, 0.04)])
 
 
 @som('plateia-viva', 'gente', 2, FORTE - 1.5, 0.08, 0.34)
 def _():
-    F = Fita(3.0); F.poe(0, multidao(2.3, 15, 'e', 1.35), 0.8); F.poe(0.10, multidao(2.0, 8, 'a', 1.2), 0.5); F.poe(0.25, palmas(2.7, 14, [(0, 0.4), (0.5, 1), (1.5, 0.7), (2.6, 0.04)]), 0.42)
-    d = 0.5; t = T(d); F.poe(0.7, np.sin(2 * np.pi * np.cumsum(linha(t, [(0, 1650), (0.18, 2350), (0.5, 1900)])) / SR) * env(len(t), 0.04, 0.12), 0.10)
+    F = Fita(3.0); F.poe(0, multidao(2.3, 15, 'e', 1.35), 0.8); F.poe(0.10, multidao(2.0, 8, 'a', 1.2), 0.5); F.poe(0.25, palmas(2.7, 26, [(0, 0.4), (0.5, 1), (1.5, 0.7), (2.6, 0.04)]), 0.42)
+    d = 0.5; t = T(d); F.poe(0.7, np.sin(2 * np.pi * np.cumsum(linha(t, [(0, u(1450, 1700)), (0.18, u(2100, 2450)), (0.5, u(1600, 1950))])) / SR) * env(len(t), 0.04, 0.12), 0.10)
     for k in range(4): F.poe(0.4 + 0.35 * k + u(0, 0.1), modos(u(900, 1500), VASO, 0.18, 0.3, 0.7), 0.14)   # (canecas que se batem)
     return F.y
 
