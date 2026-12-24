@@ -54,7 +54,7 @@ vec3 oBrilho( vec3 Lv, vec3 cor ) {
 	vec3 L = Lv * oV; vec3 r = reflect( - oVi, oN ); float a = oQ.w * ( 1.0 + 1.6 * oMole ), f2 = oLarg * oLarg, a2 = a * a + f2 + 0.040 * oMole, x = 2.0 * ( 1.0 - dot( r, L ) ) / a2;
 	float d = mix( 1.0 - smoothstep( 0.35, 1.55, x ), exp( - x * 1.2 ) * 0.8, oMole ) * 1.05 / a2 / PI; if ( d <= 0.0 ) return vec3( 0.0 ); float e; float p = oPalp( oP, L, 0.22, e );
 	// (in a hall the one touch of light is the painter's, below: the flame's own picture beside it was a second button)
-	return min( cor * d * oFr * p * ( 1.0 - 0.75 * e ), vec3( 9.0 ) ) * ( 1.0 - 0.9 * oVala ) * oGota * ( 1.0 - 0.88 * oDentro * ( 1.0 - oMole ) );
+	return min( cor * d * oFr * p * ( 1.0 - 0.75 * e ), vec3( 9.0 ) ) * ( 1.0 - 0.9 * oVala ) * oGota * ( 1.0 - 0.97 * oDentro * ( 1.0 - oMole ) );
 }
 // what stands before the face, as the wet mirrors it. ceu, chao: the light of the sky and of the ground there; fogo: the light of the room's fire and the way it comes from
 vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
