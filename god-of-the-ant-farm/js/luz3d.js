@@ -111,11 +111,11 @@
     for (const it of p.items) {
       // (the fire of a seat's hall — the long one, the round hearth — burns its wood while someone is up in it, whoever cooks: G.Atmos.luzPeca, L-2587, L-2671)
       if (it.fire) { const fr = fire || (lit && At.luzPeca && LEITO[it.kind] && At.luzPeca(b, it.kind)) || null; if (!fr) continue; const k = (FIRE_K[it.kind] || 0.5) * (fr.k || (fire ? 1 : 0.75));
-        out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + Math.min(it.h, 0.6), z: it.z, lv: it.lv, forca: k, raio: 7 + 3 * k, cor: HEARTH, tremor: 0.12, why: fr.why, kind: it.kind, id: it.id, fire: 1, leito: leito(it, Math.min(it.h, 0.6)) }); continue; }
+        out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + Math.min(it.h, 0.6), z: it.z, lv: it.lv, forca: k, raio: 7 + 3 * k, cor: HEARTH, tremor: 0.12, why: fr.why, kind: it.kind, id: it.id, sala: it.room, fire: 1, leito: leito(it, Math.min(it.h, 0.6)) }); continue; }
       const lp = LAMPS[it.kind]; if (!lp || !lp.peca || !lit) continue;
       // (the stand burns what its people burns in it — its oil, its candle, its embers —, or it is dark: L-2252; the altar's flame as before)
       const q = At && At.luzPeca ? At.luzPeca(b, it.kind) : undefined; if (q === null) continue; const lm = (q && LAMPS[q.luz]) || lp; const sobe = Number.isFinite(lm.y) ? lm.y : lp.y;
-      out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + it.h + sobe, z: it.z, lv: it.lv, forca: lm.forca, raio: lm.raio, cor: lm.cor, tremor: lm.tremor, why: q ? q.why : 'acordado', kind: lm.kind || it.kind, id: it.id, fire: 0, chama: lm.chama || 0, luz: q ? q.luz : it.kind, leito: leito(it, it.h + sobe) });
+      out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + it.h + sobe, z: it.z, lv: it.lv, forca: lm.forca, raio: lm.raio, cor: lm.cor, tremor: lm.tremor, why: q ? q.why : 'acordado', kind: lm.kind || it.kind, id: it.id, sala: it.room, fire: 0, chama: lm.chama || 0, luz: q ? q.luz : it.kind, leito: leito(it, it.h + sobe) });
     }
     // (the decoration's lamps and candles, P5: in the lot's frame, each with its cause; on the storey whose floor is under it — the flame
     // it is (kind, chama) and its light (luz) the G.Luz3D.LAMPS's, D-1012)
@@ -484,7 +484,9 @@
       // (the fire's colour and strength now — its flicker by the view's clock, each slot its own —, and how much of it the baked fill
       // carries: less where a real light carries its strongest flame)
       const fl = 1 + v.tremor * (Math.sin(t * 7.3 + s * 1.7) * 0.55 + Math.sin(t * 12.9 + s) * 0.3 + Math.sin(t * 23.1 + s * 3) * 0.15);
-      const I = L.FIRE_I * fl; const fill = opt.lit && opt.lit.has(id) ? L.FILL_LIT : 1;
+      // (as much less as a real light is in sight, FX3D's litIn; from one to the other in a third of a second: a door crossed is no switch)
+      const luz = opt.lit && opt.lit.has(id) ? opt.lit.get(id) : 0; e.lit = e.lit === undefined ? luz : luz + (e.lit - luz) * Math.exp(-9 * G.clamp(t - e.litT, 0, 1)); e.litT = t;
+      const I = L.FIRE_I * fl; const fill = 1 - (1 - L.FILL_LIT) * e.lit;
       F[s * 4] = v.fireCol[0] * I; F[s * 4 + 1] = v.fireCol[1] * I; F[s * 4 + 2] = v.fireCol[2] * I; F[s * 4 + 3] = fill;
       L.drawn.push({ id, slot: s, sig: e.sig, ms: +v.ms.toFixed(2), n: [v.nx, v.ny, v.nz], vs: v.vs, src: e.src.length });
     }
