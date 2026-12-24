@@ -88,7 +88,7 @@ def magro(P_, n):
 def lods(p, frac=.21, mais=dict(grifo=.29, remate=.5)):
     """The two levels. Every piece makes its own far one: joined first, as f.lods does, the four quarters of a slab share their uv at the mirror's line,
     and the thinning runs across it — far away the border of the table, the discs of the dais and the vine were gone."""
-    for q in p: n = len(q.leve.tri()); q.longe = q.leve if n <= 12 else f.fecha_normais(f.decima(f.Malha(q.leve.V, q.leve.tri(), uv=q.leve.uv), max(10, int(n * mais.get(q.nome, frac))), uv='mantem'), 70)
+    for q in p: n = len(q.leve.tri()); q.longe = q.leve if n <= 12 else f.fecha_normais(f.decima(f.Malha(q.leve.V, q.leve.tri(), uv=q.leve.uv), max(6, int(n * mais.get(q.nome, frac))), uv='mantem'), 70)
     return f.lods(p)
 
 
