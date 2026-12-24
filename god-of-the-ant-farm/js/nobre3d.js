@@ -233,8 +233,8 @@
   // bronze: what is painted as bronze is gilded (D-1194) —; 'bronze'; 'tinta', ochre paint. sig: all of it, for who holds a room made of it)
   N.materia = function (b) {
     const f = b && b.set ? G.Fac && G.Fac.ofSet && G.Fac.ofSet(b.set) : null; const fid = f ? f.id : null; const O = G.Origem, sim = !!O && fid !== null; const has = m => sim && !!O.matOK(fid, m), arte = m => sim && !!O.forged(fid, m);
-    const ouro = has('ouro'), bronze = arte('bronze'), ferro = arte('ferro'), la = has('la'), couro = has('couro');
-    return { ouro, bronze, ferro, la, couro, precioso: ouro ? (bronze ? 'ouro' : 'dourado') : bronze ? 'bronze' : 'tinta', sig: (ouro ? 1 : 0) + (bronze ? 2 : 0) + (ferro ? 4 : 0) + (la ? 8 : 0) + (couro ? 16 : 0) };
+    const ouro = has('ouro'), bronze = arte('bronze'), ferro = arte('ferro'), la = has('la'), couro = has('couro'), pano = sim && !!(O.pano && O.pano(fid)); // (pano: some cloth, of whatever fibre its looms weave)
+    return { ouro, bronze, ferro, la, couro, pano, precioso: ouro ? (bronze ? 'ouro' : 'dourado') : bronze ? 'bronze' : 'tinta', sig: (ouro ? 1 : 0) + (bronze ? 2 : 0) + (ferro ? 4 : 0) + (la ? 8 : 0) + (couro ? 16 : 0) + (pano ? 32 : 0) };
   };
 
   // ------------------------------ the still reflection ------------------------------
