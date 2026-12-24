@@ -3,6 +3,7 @@
 //  T.Tabuleta: a tabuleta que se pega. As portas (CONTRATO §7) e o que há a mais:
 //   prepara([ids]) → Promise (as figuras e as letras já no aparelho) · nova(id | null, { povo, ouro, costas, forca, semMoeda }) → t
 //   face(id, largura, { ouro, sombra, acesa, gira }) → Promise de um canvas · icone(poder, lado, cor) → canvas · selo(povo, lado, cor) → canvas
+//   aquece() → Promise: compila tudo e corta os cacos, para a primeira jogada não travar (chame depois de T.Cena.lugar)
 //   cor(povo) → { campo, claro, metal, tabua, lado } · RARO[raridade] → cor · temPintura(id)
 //   t.obj (THREE.Group, a origem no meio, a cara para +Z, 1 × 1,4) · t.id · t.povo · t.pronta (Promise: as figuras chegaram)
 //   t.forca(n, { de }) → Promise: a moeda gira e mostra o número novo (verde-ouro acima do escrito, vermelho abaixo)
@@ -66,6 +67,14 @@
     t.solta = () => { if (solta) return; solta = true; vivas.delete(t); if (t.obj.parent) t.obj.parent.remove(t.obj); if (t.cacos) t.cacos.solta(); for (const k of minhas) Ar.larga(k); if (folha) folha.dispose(); mat.dispose(); if (moeda) moeda.material.dispose(); if (halo) halo.material.dispose(); };
     vivas.add(t); if (o.costas) t.obj.rotation.y = Math.PI; return t;
   };
+  // aquece(): os programas da tábua, da moeda, do halo e dos cacos ficam prontos antes da primeira jogada (no telefone, compilar no meio de um golpe trava)
+  let quente = null;
+  Tb.aquece = () => quente || (quente = (async () => {
+    const C = T.Cena, R = C.renderer; if (!R) { quente = null; return; } const t = Tb.nova(null, { povo: 'romano' }), g = new THREE.Group(), u = Pl.nova('romano', true), um = { uMed: { value: Pl.liso('n', 128, 128, 0) }, uMedR: { value: Pl.liso('n', 128, 128, 0) }, uNum: { value: Pl.liso('m', 0, 0, 0) }, uCorN: { value: CORN.normal.clone() }, uBeiraN: { value: BEIRA.clone() }, uMetal: t.u.uMetal, uRar: t.u.uRar, uAcesa: t.u.uAcesa, uEsc: t.u.uEsc, uSom: t.u.uSom, uPulso: { value: 0 } };
+    g.position.y = -60; const c = new THREE.Mesh(Fo.cacos(0).geo, Pl.material(u, true)); c.receiveShadow = c.castShadow = true; const m = new THREE.Mesh(Fo.moeda(), Pl.moeda(um)); m.receiveShadow = true; g.add(t.obj, c, m, new THREE.Mesh(Fo.halo(), Pl.halo(t.u))); C.cena.add(g); vivas.delete(t);
+    const a = R.getRenderTarget(); try { R.setRenderTarget(C.Luz.alvo()); const p = R.compileAsync(C.cena, C.camera); R.setRenderTarget(a); await p; } catch (e) { T.erro('aquece', e); } g.visible = false; for (const q of [0, 1, 2]) { Fo.cacos(q); Fo.racha(q); }
+  })());
+  T.ouve('cena:qualidade', () => { quente = null; });
   const anima = (s, f, c) => T.Cena.anima(s, f, c || 'suave');
   T.Cena.cadaQuadro((dt, tt) => { Pl.tempo.value = tt % 3600; for (const t of vivas) t.quadro(); });
 
