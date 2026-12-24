@@ -221,7 +221,8 @@ def pinta(T, s=0):
 
 
 def fecha(T): return T.fim(ao=.92)
-def entrega(set_, ms, T): guarda(set_, {set_: dict(t=fecha(T))}, {m.nome: dict(lods=m.lods(), anc=m.anc or None) for m in ms})
+def entrega(set_, ms, T): guarda(set_, {set_: dict(t=fecha(T))}, {m.nome: dict(lods=m.lods(), anc=m.anc or None) for m in ms if m.nome not in FORA})
+FORA = ('banco-pele', 'banco-pele-2', 'banco-la')   # (in the picture, not in the pack: the recipe lays whole hides and bolsters on the long seats, D-1094)
 ry = lambda a, x=0, y=0, z=0: mat(rot_y(a), (x, y, z))
 ret = lambda x0, y0, x1, y1: (lambda c, p: mo.ret(c, p, x0, y0, x1, y1))
 

@@ -184,7 +184,7 @@
   // middle (frame: b from its door's wall)
   function tesouro(Q, X) {
     const { W, N } = Q, RO = Q.povo === 'romano', ck = RO ? 'arca-ferro' : 'cofre', cw = RO ? 1.0 : 0.7; const n = X.n || 2, da = X.porta; const M = { papel: 'mordomo', faz: 'guardar' };
-    if (X.raso) { Q.en(ck, 'bN', r2(Math.min(W - cw / 2 - 0.05, da)), M, cw, 0.6); let a = r2(da - Math.max(0.6, cw / 2 + 0.1)); const s = 1.6; const lado = da > W / 2 ? 1 : -1; a = lado > 0 ? a - s / 2 : r2(da + Math.max(0.6, cw / 2 + 0.1) + s / 2); for (let q = 0; q < 3 && a - s / 2 > 0 && a + s / 2 < W; q++, a = r2(a - lado * (s + 0.05))) Q.en('estante-tesouro', 'bN', r2(a)); return; }
+    if (X.raso) { Q.en(ck, 'bN', r2(Math.min(W - cw / 2 - 0.05, da)), M, cw, 0.6); let a = r2(da - Math.max(0.6, cw / 2 + 0.1)); const s = 1.6; const lado = da > W / 2 ? 1 : -1; a = lado > 0 ? a - s / 2 : r2(da + Math.max(0.6, cw / 2 + 0.1) + s / 2); for (let q = 0; q < 3 && a - s / 2 > 0 && a + s / 2 < W; q++, a = r2(a - lado * (s + 0.05))) Q.en('estante-tesouro', 'bN', r2(a)); const la = r2(da + lado * (cw / 2 + 0.55)); Q.luz(Math.max(0.3, Math.min(W - 0.3, la)), r2(Q.N - 0.32)); return; } // (no window: a lamp stand by the chest, on its free side — D-1094)
     if (X.sala) { // (the great palace's: a room one goes into — the chests across from its door, the shelves at both ends, the window's light on them)
       for (let q = 0; q < 2; q++) Q.en(ck, 'fora', r2(X.sala - 0.4 + q * (cw + 0.1)), q ? null : M, cw, 0.6); Q.en('estante-tesouro', 'b0', r2(W - 1.65)); for (const a of [0.85, 2.5]) Q.en('estante-tesouro', 'bN', a); Q.luz(0.3, 0.3); return; }
     const t = (n * cw + (n - 1) * 0.12); for (let q = 0; q < n; q++) Q.en(ck, 'bN', r2(Math.max(0.55 + t / 2, Math.min(W - 0.55 - t / 2, da)) - t / 2 + cw / 2 + q * (cw + 0.12)), q ? null : M, cw, 0.6);
@@ -273,7 +273,7 @@
     // ---- the study and the treasury ----
     yield; sala('gabinete', Q => { const { W, N } = Q, ta = Q.pt.b0[0], d = Q.pt.patio;
       if (NO && R.mid) return gabinete(Q, { tesouro: ta, eixo: 2.3 });
-      if (NO && !R.big) return gabinete(Q, { tesouro: ta, mesa: d[0], outros: [['banco', 'b0', 0.65], ['arca', 'patio', r2(N - 0.6)]], luz: [[W - 0.28, 0.25]], guarda: [r2(ta - 0.75), 0.42, 'b+'] });
+      if (NO && !R.big) return gabinete(Q, { tesouro: ta, mesa: d[0], outros: [['banco', 'b0', 0.65], ['arca', 'patio', r2(N - 0.6)]], luz: [[W - 0.28, r2(Math.min(N - 0.85, d[0] + 1.05))]], guarda: [r2(ta - 0.75), 0.42, 'b+'] }); // (its light by the wall of the great tree, past the desk's end: D-1094)
       if (R.big) return gabinete(Q, { tesouro: ta, mesa: d[0], mapa: [3.0, d[1]], estantes: [['b0', 1.39], ['b0', 3.02], ['bN', 1.0], ['bN', 2.65]], escribas: NO ? [] : [['patio', 4.0], ['fora', 4.2]], outros: NO ? [['arca', 'b0', 1.39], ['arca', 'bN', 1.0]] : [], luz: [[W - 0.3, 3.2], [0.3, 0.75], [W - 0.3, 5.3], [0.3, N - 0.75]], guarda: [r2(ta - 0.8), 0.42, 'b+'] });
       if (R.mid) return gabinete(Q, { tesouro: ta, mesa: d[0], mapa: [1.05, 2.6], estantes: [['b0', 2.55], ['b0', 4.17], ['bN', 0.85], ['bN', 4.17]], escribas: [['fora', 2.35], ['patio', r2(d[0] + 1.75)]], luz: [[3.0, d[0] - 1.1], [W - 0.3, d[0] + 1.35], [0.3, d[0] - 0.85]] });
       return gabinete(Q, { tesouro: ta, mesa: d[0], mapa: [0.65, 1.05], estantes: [['bN', 2.6]], outros: [['arca', 'fora', 1.65]], luz: [[W - 0.3, 2.35], [0.28, 2.3]], guarda: [r2(ta - 0.85), 0.42, 'b+'] }); }, { tras: R.big || (NO && !R.mid) });

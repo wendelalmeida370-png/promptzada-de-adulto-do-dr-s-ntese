@@ -528,15 +528,15 @@ def pinho(P):
 
 
 def trama(P):
-    """The checked cloth: a two-and-two twill of thick wool, the same bands along and across; where two colours cross, the thread that lies above is the one seen."""
-    l, n, f = .64, 512, 128; F = Folha(l, l, n / l, 2, True, True, '#8e3022', .94, 651, W=n, H=n); r = np.random.default_rng(652); N = F.nx; e = N // f
-    cor = {'v': '#94321f', 'a': '#2f4e78', 'o': '#e2d3ab', 'm': '#c8963a', 'n': '#2a2320'}; meio = 'v' * 11 + 'n' * 1 + 'm' * 2 + 'n' * 1 + 'v' * 4 + 'a' * 9 + 'o' * 2 + 'a' * 2; banda = (meio + meio[::-1]) * 2; K = np.stack([lin(hexa(cor[c])) for c in banda]); assert len(banda) == f
-    j, i = np.mgrid[0:N, 0:N]; ti, tj = i // e, j // e; u, v = (i % e + .5) / e - .5, (j % e + .5) / e - .5; cima = ((ti + tj) % 4) < 2; ta, tb = r.normal(0, .085, f), r.normal(0, .085, f); quem = np.where(cima[..., None], K[ti] * (1 + ta[ti])[..., None], K[tj] * (1 + tb[tj])[..., None])
-    fase = ((ti + tj) % 4 + np.where(cima, v, u) + .5 - np.where(cima, 0, 2)) / 2 - .5; t_ = np.where(cima, u, v); alto = np.sqrt(np.clip(1 - (t_ * 1.9) ** 2, 0, 1)) * np.sqrt(np.clip(1 - (fase * 1.75) ** 2, 0, 1)); fibra = ruido(N, N, 3.0, 653, 2) * .5; torce = np.sin((np.where(cima, v + tj, u + ti) * 2 + t_ * 1.4) * 2 * pi) * .5
-    g = ruido(N, N, .16 * F.px, 654, 3); F.c = np.clip(quem * (.42 + .66 * alto)[..., None] * (1 + fibra * .30 + torce * .10 + g * .16)[..., None], 0, 1).astype(np.float32); F.z = (alto * .0013 + torce * .00006 + fibra * .00008 + g * .0012).astype(np.float32); F.r[:] = .94; P.tile('trama', 'trama', (l, l)); return F.assa(ao=.6, raios=(.0025, .008))
+    """The household's cloth: a diamond twill of raw wool, two threads over two, the pale warp and the brown weft drawing the lozenges; one madder band between two thin ones, along the warp alone. The thread 2.5 mm."""
+    l, h, n, m = .64, .32, 1024, 512; F = Folha(l, h, n / l, 2, True, True, '#b9a884', .95, 651, W=n, H=m); r = np.random.default_rng(652); N, M = F.nx, F.ny; e = N // 256; fio = lambda c: lin(hexa(c)); dobra = lambda t, p: np.minimum(t % (2 * p), 2 * p - 1 - t % (2 * p))
+    urde = np.stack([fio('#d3c4a2')] * 256); urde[116:140] = fio('#94321f'); urde[108:112] = urde[144:148] = fio('#94321f'); trama_ = np.stack([fio('#8f7654')] * 128)
+    j, i = np.mgrid[0:M, 0:N]; ti, tj = i // e, j // e; u, v = (i % e + .5) / e - .5, (j % e + .5) / e - .5; k = dobra(ti, 16) + dobra(tj, 16); cima = k % 4 < 2; ta, tb = r.normal(0, .055, 256), r.normal(0, .055, 128); vermelha = np.abs(ti - 127.5) < 21
+    quem = np.where(cima[..., None], urde[ti] * (1 + ta[ti])[..., None], trama_[tj] * (1 + tb[tj])[..., None] * np.where(vermelha[..., None], np.float32((.95, .62, .52)), 1)); t_ = np.where(cima, u, v); alto = np.sqrt(np.clip(1 - (t_ * 1.7) ** 2, 0, 1)); fibra = ruido(M, N, 3.0, 653, 2) * .5; torce = np.sin((np.where(cima, v + tj, u + ti) * 2 + t_ * 1.4) * 2 * pi) * .5
+    g = ruido(M, N, .14 * F.px, 654, 3); F.c = np.clip(quem * (.62 + .44 * alto)[..., None] * (1 + fibra * .26 + torce * .07 + g * .14)[..., None], 0, 1).astype(np.float32); F.z = (alto * .0008 + cima * .0004 + torce * .00005 + fibra * .00008 + g * .0010).astype(np.float32); F.r[:] = .94; P.tile('trama', 'trama', (l, h)); return F.assa(ao=.6, raios=(.0025, .008))
 
 
 FAZ = {'tapete-festa': tapete_festa, 'arvore': arvore, 'pinho': pinho, 'trama': trama}
 w, j = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q))
-GUARDA = {'tapete-festa': dict(heroi=1, a=w(80), n=j(76), o=w(26, 2)), 'arvore': dict(heroi=1, a=w(74), n=w(52), o=w(16, 2)), 'pinho': dict(heroi=1, a=w(80), n=j(66), o=w(28, 2)), 'trama': dict(a=w(80), n=j(72), o=w(34, 2))}
+GUARDA = {'tapete-festa': dict(heroi=1, a=w(80), n=j(76), o=w(26, 2)), 'arvore': dict(heroi=1, a=w(74), n=w(52), o=w(16, 2)), 'pinho': dict(heroi=1, a=w(80), n=j(66), o=w(28, 2)), 'trama': dict(a=w(58), n=w(54), o=w(24, 4))}
 if __name__ == '__main__': of.banca(FAZ, GUARDA, '-2')

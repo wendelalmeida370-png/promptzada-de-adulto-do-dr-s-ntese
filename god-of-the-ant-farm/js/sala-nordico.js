@@ -65,7 +65,7 @@
   // the sail of the lord's ship, hung from its yard behind the high seat
   // (flat to the boards behind the seat, its folds only at its two sides: nothing of it over the carved back)
   function vela(S, K, x, L, y0, y1) { const z = -S.D / 2, solto = a => { const t = Math.min(1, Math.max(0, (Math.abs(a - 0.5) * L - 0.78) / 0.3)); return t * t * (3 - 2 * t); }, on = (a, b) => 0.046 + solto(a) * (0.03 + 0.028 * Math.sin(Math.PI * Math.min(1, b * 1.1)) + 0.022 * Math.sin(a * L * 11) * (0.4 + 0.6 * Math.abs(2 * b - 1)));
-    K.superficie({ tile: 'vela', dupla: 1, nu: Math.ceil(L * 12), nv: 6, f: (a, b) => [x + (a - 0.5) * L, y0 + b * (y1 - y0) - 0.04 * Math.sin(Math.PI * a) * (1 - b), z + on(a, b)], uv: (a, b) => [(a - 0.5) * L / 2.4 + 0.0625, b * (y1 - y0) / 2.4], sh: (a, b) => (0.7 + 0.1 * Math.sin(a * L * 11) * solto(a)) * (0.8 + 0.2 * b) });
+    K.superficie({ tile: 'vela', dupla: 1, cor: [1.75, 1.68, 1.56], nu: Math.ceil(L * 12), nv: 6, f: (a, b) => [x + (a - 0.5) * L, y0 + b * (y1 - y0) - 0.04 * Math.sin(Math.PI * a) * (1 - b), z + on(a, b)], uv: (a, b) => [(a - 0.5) * L / 2.4 + 0.0625, b * (y1 - y0) / 2.4], sh: (a, b) => (0.9 + 0.1 * Math.sin(a * L * 11) * solto(a)) * (0.9 + 0.1 * b) });
     K.trave([x - L / 2 - 0.16, y1 + 0.01, z + 0.1], [x + L / 2 + 0.16, y1 + 0.01, z + 0.1], [0.085, 0.085], { trim: 'cordao', pontas: 1 }); }
   // a hide on the floor: a beast's own outline, its hairs from the spine, thick at the back and thin at its hem; k its size, ry where its head points (0: to the door)
   function pelego(S, K, x, z, ry, k, cor, y) { if (!S.tem('couro')) return; const c = Math.cos(ry), s = Math.sin(ry), y0 = y === undefined ? 0.0175 : y, f0 = S.dado(Math.round(x * 10 + z * 100)) * 6; const perna = (t, a, l, w) => l * Math.exp(-((((t - a + Math.PI * 3) % (Math.PI * 2) - Math.PI) / w) ** 2)); const r = t => (0.54 + 0.24 * Math.abs(Math.sin(t)) ** 1.4 + perna(t, 0.74, 0.24, 0.21) + perna(t, Math.PI - 0.70, 0.22, 0.23) + perna(t, -0.82, 0.27, 0.22) + perna(t, Math.PI + 0.86, 0.25, 0.20) + perna(t, Math.PI / 2, 0.15, 0.30) + 0.020 * Math.sin(t * 5 + f0) + 0.013 * Math.sin(t * 19 + f0) + 0.010 * Math.sin(t * 47)) * k; const m = S.W / 2 - 0.10, lim = v => Math.max(-m, Math.min(m, v));
@@ -152,7 +152,7 @@
     // (the great door's own jambs: the row of windows over it leaves its frame no width)
     if (paredeDe(S, 'frente')) for (const v of K.vaos('frente')) if (v.tipo !== 'janela' && v.u1 - v.u0 > 1.5 && Math.min(...K.vaos('frente').filter(q => q !== v && q.y0 > 1).map(q => q.y0), 9) < v.y1 + 0.3) for (const s of [-1, 1]) estaca(S, K, 'frente', s < 0 ? v.u0 - R0 - 0.02 : v.u1 + R0 + 0.02, 0.02, v.y1 - 0.12);
     if (xs.length) for (const s of [-1, 1]) { const a = Math.max(...xs) + 0.42, b = W - 0.1, r = s < 0 ? [-b, -D + 0.1, -a, D - 0.1] : [a, -D + 0.1, b, D - 0.1]; K.piso({ tile: 'junco', r, y: 0.018, cor: '#b39474' }); K.cercadura('degrau', { r, w: 0.12, y: 0.02 }); }
-    pecas(S, K); festa(S, K); K.fachos(); void X;
+    pecas(S, K); festa(S, K); serve(S, K, e); K.fachos(); void X;
   }
   // (a flat ceiling: the boards on carved beams)
   function plano(S, K, o) { o = o || {}; K.teto({ tile: 'tabua-teto', cor: o.cor || CLARO }); K.vigas({ eixo: S.W < S.D ? 'x' : 'z', passo: o.passo || 1.2, sec: [0.2, 0.24], trim: 'frechal' }); for (const [i, c] of S.colunas.entries()) poste(S, K, c, S.H - 0.27, i); }
@@ -209,6 +209,15 @@
 
   // the night of feast (§9, D-1084): the boards on their trestles and the long benches the world has set up in the hall, a checked cloth over each bench. Without them, nothing
   const emFesta = S => S.itens.some(q => q.kind === 'mesa-cavalete' && q.d > 0.3);
+  // what serves the feast, empty (D-1094): the cauldron drawn up on its chain over the third of the fire nearest the door — from a pole laid across the ties —; behind the lords, on the dais's back strip, the horns' rack and two pails
+  function serve(S, K, e) {
+    if (!emFesta(S) || !K.tem('modelo', 'caldeirao')) return; const f = S.itens.find(q => q.kind === 'fogo-comprido'), t = S.itens.find(q => q.as === 'trono');
+    if (f && S.tem('ferro')) { const c = Math.abs(Math.sin(f.ry)) > 0.5, lz = (c ? f.w : f.d) / 2, z = f.z + lz * 0.55, y = 2.72, tr = S.telhado ? S.colunas.map(q => q.z) : [], a = Math.max(-S.D / 2, ...tr.filter(q => q < z)), b = Math.min(S.D / 2, ...tr.filter(q => q > z)), y1 = S.telhado ? 4.96 : S.H - 0.12; K.trave([f.x, y1, a], [f.x, y1, b], [0.13, 0.13], { tile: 'tabua-teto', cor: [1.1, 1.0, 0.9] });
+      K.modelo('caldeirao', { p: [f.x, y, z], ry: 0.4 }); const topo = y + 0.915, n = Math.ceil((y1 - topo) / 1.0); for (let i = 0; i < n; i++) K.modelo('corrente', { p: [f.x, topo + (y1 - topo) * i / n, z], ry: 0.4, k: [1, (y1 - topo) / n, 1] }); }
+    if (e && t) { let feito = 0; const F = S.lados.fundo, luz = S.itens.filter(q => q !== t && !/^estrado|^mesa|^banco/.test(q.kind) && q.z < -S.D / 2 + 0.8).map(q => [q.x - q.w / 2 - 0.05, q.x + q.w / 2 + 0.05]); for (const s of [1, -1]) {
+      let q = null; const [x0, x1] = s > 0 ? [t.x + 1.4, e.x1 - 0.05] : [e.x0 + 0.05, t.x - 1.4]; for (const r of livres(S, K, 'fundo', 0.1, 1.5)) for (const v of luz.reduce((rs, l) => rs.flatMap(w => [[w[0], Math.min(w[1], l[0])], [Math.max(w[0], l[1]), w[1]]]), [[Math.max(r[0], x0), Math.min(r[1], x1)]])) if (!q || v[1] - v[0] > q[1] - q[0]) q = v; // (the longest stretch of the strip with no door and no lamp)
+      if (!q || q[1] - q[0] < 0.4) continue; const u = (q[0] + q[1]) / 2, p = x => em(F, x, e.h + 0.012, 0.25); if (q[1] - q[0] < 1.0) K.modelo('balde', { p: p(u), ry: 0.6 * s }); else if (feito++) { for (const o of [-0.22, 0.24]) K.modelo('balde', { p: p(u + o), ry: 0.5 + o * 3 }); } else K.modelo('porta-cornos', { p: p(u) }); } }
+  }
   function festa(S, K) {
     for (const it of S.itens) if (it.kind === 'mesa-cavalete') { if (it.d < 0.3) K.item(it, 'mesa-cavalete-guardada'); else K.item(it, 'mesa-cavalete', { k: [Math.min(1, it.w / 3), 1, Math.min(1, it.d / 0.79)] }); }
     if (emFesta(S) && S.tem('la')) for (const it of S.itens) if ((it.kind === 'banco' || it.kind === 'banco-corte') && it.w > 2) forra(S, K, it); else if (it.kind === 'mesa-cavalete' && it.d > 0.3) caminho(S, K, it);
@@ -222,7 +231,7 @@
   }
   trono.quer = (p, m) => { const n = p.items.filter(q => q.room === m.id && q.kind === 'mesa-cavalete' && q.d > 0.3).length; return n ? { grupo: 'corte', sinal: 'festa' + n } : null; };
   // (a cloth over a bench: laid on its seat, its two falls a hand long, a little uneven)
-  function forra(S, K, it, tile) { const w = it.w / 2 - 0.09, d = it.d / 2 + 0.008, h = it.h + 0.021, q = 0.14, f0 = sorte(S, Math.round(it.x * 10 + it.z * 100)) * 6, T = d * 2 + q * 2; K.superficie({ tile: tile || (K.tem('tile', 'trama') ? 'trama' : 'la'), dupla: 1, corte: 'trama', nu: Math.max(8, Math.round(w * 10)), nv: 9, f: (a, b) => { const s = vinco(b, 9, 3, d, q) - q, e = 0.006 * Math.sin(a * w * 24 + f0), cai = s < 0 ? -s : s > d * 2 ? s - d * 2 : 0, z = s < 0 ? d + e * (cai / q) : s > d * 2 ? -d - e * (cai / q) : d - s; return noMovel(it, (a * 2 - 1) * w, h - cai * (1 + 0.1 * Math.sin(a * w * 9 + f0)), z); }, sh: (a, b) => { const s = b * T; return s < q || s > T - q ? 0.82 + 0.1 * Math.sin(a * w * 24 + f0) : 1; } }); }
+  function forra(S, K, it, tile) { const w = it.w / 2 - 0.09, d = it.d / 2 + 0.008, h = it.h + 0.021, q = 0.14, f0 = sorte(S, Math.round(it.x * 10 + it.z * 100)) * 6, T = d * 2 + q * 2; K.superficie({ tile: tile || (K.tem('tile', 'trama') ? 'trama' : 'la'), dupla: 1, corte: 'trama', nu: Math.max(8, Math.round(w * 10)), nv: 9, f: (a, b) => { const s = vinco(b, 9, 3, d, q) - q, e = 0.006 * Math.sin(a * w * 24 + f0), cai = s < 0 ? -s : s > d * 2 ? s - d * 2 : 0, z = s < 0 ? d + e * (cai / q) : s > d * 2 ? -d - e * (cai / q) : d - s; return noMovel(it, (a * 2 - 1) * w, h - cai * (1 + 0.1 * Math.sin(a * w * 9 + f0)), z); }, uv: tile ? undefined : (a, b) => [(a * 2 - 1) * w / 0.64 + 0.5, b * T / 0.32], sh: (a, b) => { const s = b * T; return s < q || s > T - q ? 0.82 + 0.1 * Math.sin(a * w * 24 + f0) : 1; } }); }
 
   // (the workshop's bench, for the people's lived rooms: js/sala-nordico-corte.js)
   Sa.oficina = Sa.oficina || {}; Sa.oficina.nordico = Object.assign(Sa.oficina.nordico || {}, { sala: { LADOS, paredeDe, em, giro, MP, MJ, R0, CLARO, FESTA, livres, rit, baias, paredes, estaca, pano, escudo, fila, historia, bicho, pelego, poste, PECAS, caixa, noMovel, leito, arcaz, tabuleiro, jarros, pecas, telhado, plano, inteiro, festa, forra, caminho, arco, sorte } });

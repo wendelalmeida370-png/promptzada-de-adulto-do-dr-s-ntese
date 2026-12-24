@@ -15,7 +15,7 @@ from forma import Peca, mat, rot_x, rot_y, rot_z, v3, u, nrm
 from scipy import ndimage as nd
 from types import SimpleNamespace as SN
 TAU, PI = 2 * math.pi, math.pi; passo = nt.passo; lin = t.lin; F32 = np.float32; ES = f.ESPELHO; I4 = np.eye(4)
-A = Atelie('nordico', grupo='corte', herois=('cama-corte',), Q={'cama-corte': dict(a=23, n=16, o=22), 'festa-corte': dict(a=36, n=30, o=36), 'miudos-corte': dict(a=32, n=23, o=28)}, relevo={'cama-corte': .6, 'festa-corte': .5, 'miudos-corte': .4}); feito, assado = A.feito, A.assado
+A = Atelie('nordico', grupo='corte', herois=('cama-corte',), Q={'fogo-corte': dict(a=34, n=26, o=26), 'cama-corte': dict(a=23, n=16, o=22), 'festa-corte': dict(a=36, n=30, o=36), 'miudos-corte': dict(a=32, n=23, o=28)}, relevo={'fogo-corte': .5, 'cama-corte': .6, 'festa-corte': .5, 'miudos-corte': .4}); feito, assado = A.feito, A.assado
 def guarda(s, tex, modelos): A.guarda(s, tex, {n: dict(x, set=next(iter(tex))) for n, x in modelos.items()})   # (the picture's name in the pack is not the set's: the first file has its own 'cama')
 TAM = int(os.environ.get('NOBRE_TAM', 0))      # (a draft's side; 0: each set's own)
 PPM = 1000 if TAM in (0, 2048) else 600
@@ -188,11 +188,11 @@ def _cama(tam):
     # the arched board over it
     n, m = int(LH * PPM), int(LW * PPM); X, Y = np.meshgrid((np.arange(m) + .5) / PPM - LW / 2, LH - (np.arange(n) + .5) / PPM); inside = (Y < _y_alto(X)) & (Y > _y_baixo(X)); D = f.distancia(inside, LW); c = des('verga'); on = passo(.030, .034, D); fi = np.sqrt(np.clip(1 - ((D - .0225) / .0062) ** 2, 0, 1)); H = np.where(D > 0, (c['h'] - .004) * on + (1 - on) * .0105 + fi * (.0005 + .0042 * np.abs(np.sin((X + Y) * 210)) ** .6), 0); Mv = {q: c[q] * (on > .5) for q in nt.MASC}; Mv['ouro'] = np.maximum(Mv['ouro'], (fi > .25) * 1.); Mv = cor_(Mv, PRETO, passo(.0032, .0020, np.abs(D - .0095)) * 1.)
     al, le = f.recorte(H.astype(F32), D, LW, LH, .040, 78, 26, .0013 if k == 1 else .003, False, _z(Mv, H.shape)); L.append(Peca('verga', zz(al), le, [T4(0, 1.380, ZF + .006)], id=2, gaiola=.028, peso=1.12)); L.append(Peca('verga-tras', zz(f.Malha(le.V * [1, 1, .0] + [0, 0, .0], le.tri()[:, ::-1])), f.Malha(le.V * [1, 1, 0], le.tri()[:, ::-1], uv=le.uv), [T4(0, 1.380, ZF + .006)], id=2, gaiola=.010, peso=.25))
-    # the two doors, half drawn on their rails: the same pair for each bed, mirrored; an edge to take hold of
-    wd, hd = .386, .970
+    # the two doors, folded back along the bed's sides, each on its hinge behind its post (half shut they stood where a sleeper's feet lie: D-1094): the same pair for each bed, mirrored; an edge to take hold of
+    wd, hd = .386, .970; DOBRA = T4(-.628, 0, .872, math.radians(82)) @ T4(.655, 0, -.900)
     for nome, q in (('a', 'porta_a'), ('b', 'porta_b')):
-        c = des(q); fd = quadro(c, wd, hd, .036, moldura=VERM if nome == 'a' else AMAR); V_ = [E @ T4(-.462, .468, ZF - .040) for E in dois]; L.append(talha_('porta-' + nome, fd, wd, hd, c, 400, V_, 1, peso=1.20, modelo='' if nome == 'a' else 'b', sombra=nome == 'a')); 
-    L.append(pau('canto-porta', .030, hd, .036, [E @ T4(-.275, .468 + hd / 2, ZF - .036) for E in dois], 1, .008, lambda q, a, b: -.005 * np.exp(-((b if q in 'zZ' else a) / .055) ** 2), peso=.8)); L.append(pau('porta-tras', wd, hd, .006, [E @ T4(-.462, .468 + hd / 2, ZF - .042) for E in dois], 1, .0008, peso=.30, faces='z', g=.006))
+        c = des(q); fd = quadro(c, wd, hd, .036, moldura=VERM if nome == 'a' else AMAR); V_ = [E @ DOBRA @ T4(-.462, .468, ZF - .040) for E in dois]; L.append(talha_('porta-' + nome, fd, wd, hd, c, 400, V_, 1, peso=1.20, modelo='' if nome == 'a' else 'b', sombra=nome == 'a')); 
+    L.append(pau('canto-porta', .030, hd, .036, [E @ DOBRA @ T4(-.275, .468 + hd / 2, ZF - .036) for E in dois], 1, .008, lambda q, a, b: -.005 * np.exp(-((b if q in 'zZ' else a) / .055) ** 2), peso=.8)); L.append(pau('porta-tras', wd, hd, .006, [E @ DOBRA @ T4(-.462, .468 + hd / 2, ZF - .042) for E in dois], 1, .0008, peso=.30, faces='z', g=.006))
     # the sides: broad boards tongued into one another between two rails, a painted running band under the eaves
     cf = des('faixa'); ws, hs = 1.830, 1.530
     def lado(a, v, c=cf):
@@ -454,6 +454,44 @@ def miudos(tam=0):
     tinge(T, (), (), (), 37, 4); n = t.ruido(T.P * [1, 1, 1], .030, 71, 4)[..., None]; x = t.passo(-.12, .10, T.P[..., 0:1] + .06 * (n - .5)); ch = t.mist(t.lin('#cdb58a') * (.75 + .5 * n), t.lin('#2a1a12') * (.7 + .7 * n), x[..., 0]); T.poe((ch, .24, 0., 0.), T.id(10)); T.poe(t.bronze(T, rug=.28, quanto=.40, s=5), T.id(11)); T.suja('#1c120a', .5, .05, T.id(10, 11), longe=.1); tex = T.fim(ao=.95); tex = no.meia(tex) if tex[0].shape[0] > 1024 else tex
     L_ = lambda q: [x for x in p if x.modelo == q]; lg = dict(tonel=80, tampo=52, pega=0, torneira=0, chave=0, liga=0, fera=cabeca_longe, concha=0, cabo=0, corno=44, bocal=26, ponta=6, caneco=52, asa=14, prato=40, **{'forca-a': 6, 'forca-b': 6, 'pes-t': 0, 'fera-t': cabeca_longe})
     guarda('miudos', {'miudos-corte': dict(t=tex)}, {n: dict(lods=niveis(L_(q), lg), anc=a) for n, q, a in (('barril', 'b', dict(apoio1=(0, .850, .09, .20, .12), torneira=(0, .32, .345))), ('chifre', 'h', {}), ('caneca', 'c', {}), ('prato', 'p', dict(apoio1=(0, .011, 0, .16, .16))), ('tabua-carne', 't', dict(apoio1=(-.055, .036, 0, .42, .22))))})
+
+
+
+# ------------------------------ by the feast's fire ------------------------------
+def _fogo(tam):
+    """What serves the hall: the cauldron on its chain over the long fire, the stave pail, the rack the horns stand in — all of them empty."""
+    L = []; k = .6; F_ = .0036; fino_ = lambda P, n: np.array([q for a_, b2 in zip(P[:-1], P[1:]) for q in np.stack([np.linspace(a_[0], b2[0], n), np.linspace(a_[1], b2[1], n)], 1)[:-1]] + [P[-1]])
+    # ---- the cauldron: beaten sheets, a row of rivets at each seam, a thick rim turned out, two eared plates, the bail and its hook
+    B = f.suave(np.array([(.004, .000, 0), (.120, .012, 0), (.235, .062, 0), (.318, .160, 0), (.340, .265, 0), (.318, .345, 0), (.302, .385, 0)]), 60)[:, :2]; fora = [tuple(q) for q in B]; aba = [(.318, .400), (.340, .412), (.345, .424), (.332, .430), (.300, .420), (.288, .400)]; dentro = [(.292, .385), (.322, .330), (.328, .262), (.300, .165), (.225, .078), (.115, .028), (.004, .016)]
+    def panela(U, V, A_, Y):
+        lado = V < 1.02; reb = 0 * Y + 0 * A_
+        for y in (.150, .325): reb = np.maximum(reb, np.sqrt(np.clip(1 - ((Y - y) / .0075) ** 2 - ((np.mod(A_ / TAU * 40, 1) - .5) * TAU / 40 * .33 / .0075) ** 2, 0, 1)))
+        g = t.ruido(np.stack([np.sin(A_) * .33, Y + 0 * A_, np.cos(A_) * .33], -1).astype(F32), .045, 81, 3) - .5; return (reb * .0045 + .0010 * passo(.140, .143, Y) + .0010 * passo(.337, .334, Y)) * lado + g * .0060, _z({'gasto': reb * lado}, U.shape)
+    pf = np.array(fora + aba + dentro); L.append(Peca('panela', f.torno(np.concatenate([fino_([tuple(q) for q in B], 6), fino_(aba, 8)[:], fino_(dentro, 14)]), 520, panela), torneado(np.array([fora[i] for i in (0, 12, 24, 34, 44, 52, 59)] + [aba[1], aba[3], aba[5]] + dentro[1:]), 30, 50), id=1, gaiola=.012, peso=1.0, modelo='c'))
+    ar = lambda n: np.stack([np.cos(np.linspace(0, PI, n)) * .322, .440 + np.sin(np.linspace(0, PI, n)) * .345, 0 * np.linspace(0, 1, n)], 1); q_ = lambda n, r: f.redonda(n, r)
+    def barra(nm, C, r, n0, n1, m0, peso=.7, mod='c', vezes=None, fecha=False): hi, lo_ = f.varre(q_(18, r), f.reparte(C, n0), up=(0, 0, 1), fecha=fecha), f.varre(q_(m0, r), f.reparte(C, n1), up=(0, 0, 1), fecha=fecha); L.append(Peca(nm, zz(hi), f.fecha_normais(lo_, 80), vezes or [I4], id=2, gaiola=.004, peso=peso, modelo=mod))
+    barra('arco', ar(120), .0095, 200, 17, 6); L.append(pau('orelha', .020, .115, .062, [T4(sx * .322, .405, 0) for sx in (1, -1)], 2, .006, None, F_, peso=.7, modelo='c'))
+    a = np.linspace(-.35 * PI, 1.25 * PI, 60); barra('gancho', np.concatenate([np.stack([np.cos(a) * -.030, .797 + np.sin(a) * -.030, 0 * a], 1), [(.0, .860, 0), (0, .930, 0)]]), .0085, 120, 12, 5)
+    # ---- a metre of its chain: long links, each turned a quarter from the one before
+    a = np.linspace(0, TAU, 80, endpoint=False); elo = np.stack([np.cos(a) * .020, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .75 * .062, 0 * a], 1); barra('elo', elo, .0062, 90, 8, 4, 1.0, 'e', [T4(0, .05 + i * .10, 0, PI / 2 * (i % 2)) for i in range(10)], True)
+    # ---- the pail: staves of pine, three withies, two of them longer for the bail
+    y1 = .300; R = lambda y: .142 + .030 * y / y1; yy = np.linspace(0, y1, 160); pr = np.concatenate([fino_([(.002, 0), (R(0), 0)], 14), np.stack([R(yy), yy], 1)[1:], [(R(y1) - .003, y1 + .003), (R(y1) - .012, y1 + .003)], fino_([(R(y1) - .015, y1), (R(.03) - .014, .030), (.002, .030)], 30)])
+    def balde(U, V, A_, Y): fo = V < .455; h = vime(Y, A_, (.040, .150, .262), .0125, .0085, 22) * fo; return aduelas(A_, .16, 13, .0022) + h, _z({'gasto': passo(.001, .004, h)}, U.shape)
+    L.append(Peca('balde', f.torno(pr, 520, balde), torneado(np.array([(.002, 0), (R(0) + .002, 0), (R(.150) + .004, .150), (R(y1) + .002, y1 + .003), (R(y1) - .014, y1 + .003), (R(.03) - .014, .030), (.002, .030)]), 24, 42), id=5, gaiola=.010, peso=1.1, modelo='b'))
+    L.append(pau('aba', .016, .105, .060, [T4(sx * (R(y1) - .006), y1 + .030, 0) for sx in (1, -1)], 5, .006, lambda q, a, b: -.006 * (np.hypot(a, b - .022) < .010) * (q in 'xX'), F_, peso=.8, modelo='b')); b_ = np.linspace(0, PI, 60); barra('alca', np.stack([np.cos(b_) * (R(y1) + .012), y1 + .052 + np.sin(b_) * .155, 0 * b_], 1), .0085, 120, 13, 6, .9, 'b'); L[-1].id = 3
+    # ---- the rack: two boards on a foot, a rail with six hollows where a horn's belly rests, a lower one for its point
+    def calha(p_): return lambda q, a, b: -.030 * passo(.046, .030, np.abs(np.mod(a / .130, 1) - .5) * .130) * (q == 'Y') * (np.abs(a) < .39) + velha(41, .8, .06, .6)(q, a, b)
+    L.append(pau('pe-r', .040, .860, .150, [T4(sx * .415, .445, 0) for sx in (1, -1)], 3, .010, lambda q, a, b: velha(43, .86, .15, .8)(q, a, b) - .0050 * (np.abs(np.abs(a if q in 'zZ' else b) - .052) < .004) * (q in 'xX'), F_, peso=.7, modelo='r')); L.append(pau('base-r', .062, .050, .340, [T4(sx * .415, .025, 0) for sx in (1, -1)], 3, .012, None, F_, peso=.6, modelo='r'))
+    L.append(pau('calha', .800, .055, .110, [T4(0, .800, 0), T4(0, .330, 0)], 3, .010, calha(0), F_, peso=.9, modelo='r')); a, l = cabeca(1., 420, .0085, .12); L.append(Peca('fera-r', a, l, [T4(sx * .415, .860, 0, sx * PI / 2, .12, s=.150) for sx in (1, -1)], id=4, gaiola=.022, peso=.45, modelo='r'))
+    L = [q if q.alta.A.keys() >= set(MASC) else (zz(q.alta), q)[1] for q in L]; dens = f.empacota(L, tam, 3); print('  fogo: %.0f pontos/m, %s' % (dens, {p.nome: (len(p.leve.tri()), len(p.vezes)) for p in L}), flush=True); return L, f.grava(L, tam, MASC, ao_longe=.12, ao_perto=.02), dens
+
+
+@feito
+def fogo(tam=0):
+    p, m, dens = assado('fogo', lambda: _fogo(tam or (TAM or 1024))); T = t.Tela(m, dens); no.carvalhos(T, (3,), ()); T.poe(t.madeira(T, (0, 1, 0), '#b98d58', '#7a5530', esc=.0045, rug=.62, s=83), T.id(5) * 1.); T.poe(t.madeira(T, (0, 1, 0), '#c79a5c', '#7d5630', esc=.004, rug=.55, s=61), T.id(5) * T['gasto'] * .9); tinge(T, (), (), (), 47, 4)
+    fe = T.id(1, 2); T.poe(t.ferro(T, (.155, .145, .135), .50, 7), fe); n = t.ruido(T.P, .09, 85, 3); T.cor = t.mist(T.cor, T.cor * np.float32((.42, .40, .38)), T.id(1) * passo(.34, .08, T.P[..., 1]) * (.6 + .5 * n)); a = passo(.25, 1.25, T.aresta) * fe; T.cor = t.mist(T.cor, np.float32((.44, .41, .38)), a * .7); T.rug = t.mist(T.rug, .30 + 0 * T.rug, a)   # (soot under it, the rim and the rivets rubbed bright)
+    L_ = lambda q: [x for x in p if x.modelo == q]; lg = {'panela': 150, 'arco': 34, 'orelha': 0, 'gancho': 0, 'elo': 8, 'balde': 60, 'aba': 0, 'alca': 16, 'pe-r': 12, 'base-r': 12, 'calha': 12, 'fera-r': cabeca_longe}
+    guarda('fogo', {'fogo-corte': dict(t=no.meia(T.fim(ao=.95)))}, {n: dict(lods=niveis(L_(q), lg), anc=a) for n, q, a in (('caldeirao', 'c', dict(gancho1=(0, .930, 0), nicho1=(0, .030, 0, .52, .34, .52))), ('corrente', 'e', {}), ('balde', 'b', dict(nicho1=(0, .032, 0, .24, .24, .24))), ('porta-cornos', 'r', {'gancho%d' % (i + 1): ((i - 2.5) * .130, .800, 0) for i in range(6)}))})
 
 
 if __name__ == '__main__': A.main()
