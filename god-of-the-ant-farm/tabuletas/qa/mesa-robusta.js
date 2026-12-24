@@ -4,7 +4,7 @@ module.exports = async c => {
   const D = await require(__dirname + '/mesa-dedo.js')(c), { T, page, qual } = c; const falha = [], certo = (q, o) => { console.log((q ? 'ok   ' : 'NÃO  ') + o); if (!q) falha.push(o); };
   const escolha = async () => { const e = await D.ate(x => x.fase === 'escolha', 90); await D.passa(.9); return D.est(); }; const tam = page.viewportSize();
   await page.evaluate(() => { window.PASSOS = []; T.ouve('mesa.passo', p => PASSOS.push(p.e + (p.lado == null ? '' : p.lado))); });
-  const jogadas = () => T('PASSOS.filter(x => x === "escolheu0").length');
+  const jogadas = () => T('T._M.jogadasMinhas.length');
   let e = await D.ate(x => x.fase === 'troca'); await D.passa(1); e = await D.est();
   for (const i of [0, 1, 2]) await D.toca(e.mao[i].x, e.mao[i].y); await D.passa(.3);
   certo(await T('T._M.mao.filter(m => m.marcada).length') === 2, 'na troca, a terceira marcada é recusada');
