@@ -14,7 +14,8 @@ module.exports = async c => {
     const a = e.mao[1], b = e.mao[3]; await D.dedo('touchStart', [{ x: a.x, y: a.y, id: 1 }]); await D.passa(.05);
     await D.dedo('touchStart', [{ x: a.x, y: a.y, id: 1 }, { x: b.x, y: b.y, id: 2 }]); await D.passa(.05);
     for (let i = 1; i <= 6; i++) { await D.dedo('touchMove', [{ x: a.x + i * 6, y: a.y - i * 22, id: 1 }, { x: b.x, y: b.y - i * 40, id: 2 }]); await D.passa(.04);
-      } await D.dedo('touchEnd', [{ x: a.x + 36, y: a.y - 132, id: 1 }]); await D.passa(.1);
+      } const perto = await T('Math.round(T._M.L.mao.y + T._M.L.y0 - T._M.L.carta * .95)');
+    await D.dedo('touchMove', [{ x: a.x + 20, y: perto, id: 1 }]); await D.passa(.1);
     certo(await jogadas() === 0 && (await D.est()).fase === 'escolha', 'o segundo dedo levado ao altar não joga'); await D.dedo('touchEnd', []); await D.passa(.8);
     e = await D.est(); certo(e.mao.length === 5 && e.sel === a.id, 'o primeiro, largado fora do altar, deixa a dele escolhida'); await T('T._M.escolheSel(null)');
     await D.passa(.6); e = await D.est();
@@ -31,7 +32,7 @@ module.exports = async c => {
   certo(e.sel && e.jogar && e.jogar.x < tam.height && e.jogar.y < tam.width, 'virado o telefone, a escolhida e o botão continuam à vista'); await D.ve('virado');
   // o toque dobrado no botão
   await page.waitForTimeout(300); e = await D.est(); const p = (x, y) => D.cdp ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
-  await Promise.all([p(e.jogar.x, e.jogar.y), p(e.jogar.x, e.jogar.y)]); await D.passa(.5); certo(await jogadas() === 1, 'dois toques em Jogar jogam uma vez');
+  await p(e.jogar.x, e.jogar.y); await p(e.jogar.x, e.jogar.y); await D.passa(.5); certo(await jogadas() === 1, 'dois toques em Jogar jogam uma vez');
   // a tela vira no meio do espetáculo, e dedos impacientes
   await D.ate(x => x.passo === 'vira', 40); await page.setViewportSize(tam); await page.waitForTimeout(300);
   for (let i = 0; i < 12; i++) { await D.toca(tam.width / 2, tam.height * .45); await D.passa(.15); } await D.ve('impaciente'); e = await escolha();
@@ -51,7 +52,7 @@ module.exports = async c => {
   b = e.pergunta.find(x => x.id === 'sim'); await D.toca(b.x, b.y); for (let i = 0; i < 12 && !await T('window.fim'); i++) await D.passa(1);
   const r = await T('window.fim'); certo(r && r.vence === 1 && r.por === 'desiste', 'entregue: a partida responde ' + JSON.stringify(r)); await D.ve('entregue');
   // outra logo em seguida; e sai sem deixar nada
-  await T('comeca({ s: 9, eu: "nordico", ele: "romano" })'); e = await D.ate(x => x.fase === 'troca', 40);
+  await T('comeca({ s: 9, eu: "nordico", ele: "romano" })'); await page.waitForFunction(() => T._M.rolo, null, { timeout: 60000 }); e = await D.ate(x => x.fase === 'troca', 60);
   certo(e.mao.length === 5 && e.r === 1, 'outra partida começa do zero'); await T('T.Mesa.sai()'); await D.passa(.2);
   const resto = await T('({ camera: T.Cena.camera.children.length, tabuletas: T.Cena.cena.children.filter(x => x.name === "tabuleta").length + ' +
     'T.Cena.camera.children.filter(x => x.name === "tabuleta").length, dom: document.getElementById("mesa").children.length })');

@@ -3,8 +3,9 @@
 //  A arca. Ela cai na mesa, treme no dedo, abre; as três tabuletas
 //  sobem de costas e a borda de cada uma já conta a raridade. Um toque
 //  vira uma. A última é sempre a melhor. No fim, o que foi para o Álbum.
-//  (a arca em 3D da mão dos efeitos entra por T.Efeitos.arca, se existir:
-//   arca(tipo) → { treme(k), abre() → Promise, sai() }; sem ela, a daqui)
+//  Com a cena em 3D de pé, a arca e as três são as de verdade (T.Efeitos.arca,
+//  T.Tabuleta): daqui saem só a vez de cada coisa, as letras e os toques. Sem
+//  ela, a arca e as tabuletas são as desenhadas aqui.
 // ============================================================
 (function (T) {
   const S = T.Telas, A = T.TelasArte, K = T.Colecao, g = () => T.Guarda.g, R = id => K.RARIDADES.indexOf(T.CARTAS[id].rar);
@@ -25,6 +26,17 @@
       c: Math.random() < .3 ? '#fff3cf' : cor }); } if (!roda && l.length) { roda = true; ant = performance.now(); requestAnimationFrame(quadro); } }, fim() { vivo = false; } };
   };
 
+  // a arca em 3D: o que vai sair já se sabe (a sorte é da arca, não da hora), e a luz da fresta pode denunciar
+  const emCena = (e, a) => {
+    if (!S.temCena() || !T.Efeitos || !T.Efeitos.arca || !T.Tabuleta || !T.Tabuleta.nova) return null;
+    return T.tenta('telas.arca3', () => {
+      const vem = K.abreArca(JSON.parse(JSON.stringify(e)), a.n).cartas, tabs = vem.map(c => T.Tabuleta.nova(c.id, { ouro: !!c.ouro }));
+      const v = T.Efeitos.arca({ povo: a.povo || T.CARTAS[vem[vem.length - 1].id].povo, tipo: a.tipo, raridades: vem.map(c => T.CARTAS[c.id].rar), tabuletas: tabs });
+      const solta = () => { for (const x of tabs) { if (x.obj.parent) x.obj.parent.remove(x.obj); T.tenta('telas.arca3', () => x.solta()); } };
+      if (!v || !v.obj) { solta(); return null; } v.obj.visible = false; return { v, vem, solta };
+    }) || null;
+  };
+
   // o: { arca (n; sem ele, a primeira da fila) }
   S.registra('arca', { fundo: 'cena', titulo: 'A arca', musica: 'arca' }, ({ no, o, ac, fim, limpa, q, qq, t }) => {
     const e = g(), a = e.arcas.find(x => x.n === (o && o.arca)) || e.arcas[0]; if (!a) { fim({ ir: 'segue' }); return; }
@@ -33,31 +45,46 @@
       <div class="a-palco"><button class="a-arca arca-${a.tipo}" data-ac="toca" data-som="arca.toque" aria-label="Abrir a arca">${
         A.arca(a.tipo)}<i class="fresta"></i></button><div class="a-tres"></div></div><canvas class="fagulhas" aria-hidden="true"></canvas>
       <div class="a-pe"><p class="a-dica nome">Toque na arca</p><div class="pe-bts"></div></div>`;
-    const f = faiscas(no); limpa(() => { f.fim(); tm.forEach(clearTimeout); }); const arca = q('.a-arca'), dica = q('.a-dica'), palco = q('.a-palco'), meio = el => {
+    const d3 = emCena(e, a), f = d3 ? { solta() {}, fim() {} } : faiscas(no);
+    if (d3) { no.classList.add('em3d'); T.tenta('telas.arca3', () => T.Cena.camara(innerWidth > innerHeight ?
+      { c: [0, 1.12, .1], w: 5.4, h: 3.9, inc: 20, fov: 32 } : 'arca', 1)); }   // (na tela larga, mais longe: as três sobem por cima da arca)
+    limpa(() => { f.fim(); tm.forEach(clearTimeout); if (d3) d3.v.sai().then(d3.solta, d3.solta); }); const arca = q('.a-arca'), dica = q('.a-dica'), palco = q('.a-palco'), meio = el => {
       const r = el.getBoundingClientRect(), n = no.getBoundingClientRect(); return [r.left + r.width / 2 - n.left, r.top + r.height / 2 - n.top]; };
-    depois(420, () => { S.som('arca.cai'); S.vibra(30); const [x, y] = meio(arca); f.solta(x, y + 60, 40, '#b98d5a', 190, { larg: 180, g: 60 }); });
+    // onde cada uma das três está na tela (as letras e o toque vão com ela)
+    const poe3 = () => {
+      const n = no.getBoundingClientRect(), l = saiu.cartas.map((_, i) => T.Cena.naTela(d3.v.lugar(i))), w = l.length > 1 ? Math.abs(l[1].x - l[0].x) / 1.13 : 110;
+      qq('.a-carta').forEach((b, i) => { b.style.cssText += `;left:${l[i].x - n.left - w / 2}px;top:${l[i].y - n.top - w * .7}px;width:${w}px;height:${w * 1.4}px`; });
+      qq('.a-leg').forEach((b, i) => { b.style.cssText += `;left:${l[i].x - n.left - w * .56}px;top:${l[i].y - n.top + w * .78}px;width:${w * 1.12}px`; });
+    };
+    if (d3) { const m = () => { if (saiu && fase !== 'abrindo') T.tenta('telas.arca3', poe3); }; addEventListener('resize', m); limpa(() => removeEventListener('resize', m)); }
+    depois(420, () => { if (d3) { d3.v.obj.visible = true; d3.v.treme(1); } S.som('arca.cai'); S.vibra(30); const [x, y] = meio(arca); f.solta(x, y + 60, 40, '#b98d5a', 190, { larg: 180, g: 60 }); });
     const abre = () => {
       if (fase !== 'fechada') return; fase = 'abrindo'; saiu = K.abreArca(e, a.n); T.Guarda.grava({ ja: true }); arca.classList.add('abrindo');
         S.som('arca.abre', { raridade: Math.max(...saiu.cartas.map(c => R(c.id))) }); S.vibra([20, 40, 60]); no.style.setProperty('--luz', COR[Math.max(...saiu.cartas.map(c => R(c.id)))]);
-      depois(360, () => { const [x, y] = meio(arca); f.solta(x, y - 20, 130, COR[Math.max(...saiu.cartas.map(c => R(c.id)))], 420, { cima: 1, larg: 120, g: 320 }); no.classList.add('aberta'); }); dica.textContent = '';
+      depois(360, () => { const [x, y] = meio(arca); f.solta(x, y - 20, 130, COR[Math.max(...saiu.cartas.map(c => R(c.id)))], 420, { cima: 1, larg: 120, g: 320 }); no.classList.add('aberta'); });
+      dica.textContent = '';
       q('.a-tres').innerHTML = saiu.cartas.map((c, i) => { const r = R(c.id); return `<button class="a-carta raro-${r} ${c.ouro ? 'ouro' : ''}" data-ac="vira" data-i="${
         i}" data-som="arca.pega" style="--i:${i};--luz:${COR[r]}" aria-label="Virar a tabuleta ${i + 1}"><span class="vira"><span class="costas">${
         A.verso(T.CARTAS[c.id].povo)}</span><span class="frente">${A.peq(c.id, 220, { ouro: c.ouro, ja: 1 })}</span></span></button><div class="a-leg" style="--i:${i}"></div>`; }).join(''); A.liga(q('.a-tres'));
-      depois(980, () => { palco.classList.add('saem'); S.som('arca.sobem'); }); depois(1900, () => { fase = 'virar'; arca.classList.add('foi'); dica.textContent = 'Toque para virar';
-        q('.pe-bts').innerHTML = '<button class="botao menor" data-ac="todas">Virar todas</button>'; });
+      const sobem = () => { palco.classList.add('saem'); S.som('arca.sobem'); }, prontas = () => {
+        if (!t.viva || fase !== 'abrindo') return; fase = 'virar'; if (d3) poe3(); arca.classList.add('foi'); dica.textContent = 'Toque para virar';
+        q('.pe-bts').innerHTML = '<button class="botao menor" data-ac="todas">Virar todas</button>';
+      };
+      // com a cena de pé quem manda é ela (num aparelho lento ela demora mais que o relógio); e nunca se espera para sempre
+      if (d3) { d3.v.abre().then(() => { if (t.viva) { sobem(); return d3.v.saem(); } }).then(prontas, prontas); tm.push(setTimeout(prontas, 9000)); } else { depois(980, sobem); depois(1900, prontas); }
     };
     const vira = i => {
       const b = qq('.a-carta')[i]; if (fase !== 'virar' || !b || b.classList.contains('virou')) return; const c = saiu.cartas[i], r = R(c.id); b.classList.add('virou'); viradas++;
         S.som('arca.vira', { raridade: r }); S.vibra(r > 2 ? [15, 30, 50] : 12); delete e.novas[c.id];
-      depois(300, () => { const [x, y] = meio(b); f.solta(x, y, [16, 26, 46, 90, 140][r] + (c.ouro ? 60 : 0), COR[r], 150 + r * 70, { larg: 70, alto: 100, g: 130 });
+      if (d3) d3.v.vira(i); depois(d3 && r > 3 ? 1150 : 300, () => { const [x, y] = meio(b); f.solta(x, y, [16, 26, 46, 90, 140][r] + (c.ouro ? 60 : 0), COR[r], 150 + r * 70, { larg: 70, alto: 100, g: 130 });
         if (r > 2) { no.classList.remove('clarao'); void no.offsetWidth; no.classList.add('clarao'); } });
       const d = T.CARTAS[c.id], leg = qq('.a-leg')[i]; leg.innerHTML = `<b class="nome">${T.esc(d.nome)}</b><small class="r-${d.rar}">${K.NOME_RAR[d.rar]}${c.ouro ? ' · dourada' : ''}</small><em>${
-        c.nova ? 'Nova!' : c.dourou ? 'Virou ouro' : '+' + c.po + ' de pó'}</em>`; depois(420, () => leg.classList.add('veio'));
-      if (viradas === saiu.cartas.length) depois(700, () => { fase = 'fim'; palco.classList.add('pronto'); dica.textContent = 'Toque numa para ver de perto'; const n = e.arcas.length;
+        c.nova ? 'Nova!' : c.dourou ? 'Virou ouro' : '+' + c.po + ' de pó'}</em>`; depois(d3 && r > 3 ? 1500 : 420, () => leg.classList.add('veio'));
+      if (viradas === saiu.cartas.length) depois(d3 && r > 3 ? 1900 : 700, () => { fase = 'fim'; palco.classList.add('pronto'); dica.textContent = 'Toque numa para ver de perto'; const n = e.arcas.length;
         q('.pe-bts').innerHTML = `${n ? `<button class="botao" data-ac="mais">Outra arca (${n})</button>` : ''}<button class="botao ouro" data-ac="segue">Guardar no Álbum</button>`; S.som('arca.fim');
         T.Guarda.grava(); });
     };
-    ac({ toca: () => { if (fase !== 'fechada') return; toques++; arca.classList.remove('treme'); void arca.offsetWidth; arca.style.setProperty('--f', toques); arca.classList.add('treme');
+    ac({ toca: () => { if (fase !== 'fechada') return; toques++; arca.classList.remove('treme'); void arca.offsetWidth; arca.style.setProperty('--f', toques); arca.classList.add('treme'); if (d3) d3.v.treme(toques + 1);
       const [x, y] = meio(arca); f.solta(x, y - 8, 10 + toques * 12, COR[toques], 130, { cima: 1, larg: 110, g: 200 }); if (toques >= 2) abre(); else dica.textContent = 'Mais uma vez!'; },
       vira: b => { const i = +b.dataset.i; if (fase === 'fim' || b.classList.contains('virou')) { if (fase === 'fim') S.carta(saiu.cartas[i].id, { ids: saiu.cartas.map(c => c.id) }); } else vira(i);
         }, todas: () => { q('.pe-bts').innerHTML = ''; saiu.cartas.forEach((_, i) => tm.push(setTimeout(() => vira(i), i * (calmo ? 40 : 460)))); },

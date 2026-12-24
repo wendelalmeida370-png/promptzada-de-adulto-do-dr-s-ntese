@@ -46,7 +46,7 @@
     'd="M14 31c-1-9 0-15 4-21M25 31c1-8 0-15-2-20M31 30c0-6-1-10-3-14" stroke="#a5475a" stroke-width="1.300" fill="none" stroke-linecap="round"/>', 'mz-f-pano');
   F.ampulheta = svg('0 0 24 24', '<path d="M6 3h12M6 21h12M7 3c0 5 4 6 4 9s-4 4-4 9M17 3c0 5-4 6-4 9s4 4 4 9" stroke="currentColor" stroke-width="1.800" fill="none" stroke-linecap="round"/>');
   F.ligeiro = svg('0 0 24 24', '<path d="M4 5l8 7-8 7zM12 5l8 7-8 7z" fill="currentColor"/>');
-  F.raposa = '';
+  
 
   // ------------------------------ os milagres: a coisa sagrada de cada povo ------------------------------
   const raios = (n, r0, r1, cx, cy, w, cor) => {

@@ -44,9 +44,9 @@
     if (pe) {
       const u = Math.min(W / 390, H / 700), larga = Math.min(W, 560 * u); L.u = u; const cx = W / 2;
       L.carta = Math.min(102 * u, larga * .262); L.mao = { x: cx, y: H - L.carta * .7 - 17 * u, larg: larga - 12 * u, w: L.carta, arco: 1 };
-      L.sel = { x: cx - larga / 2 + 136 * u, y: L.mao.y - L.carta * .7 - 90 * u, w: 118 * u };
-      L.painel = { x: cx - larga / 2 + 202 * u, y: L.sel.y - 84 * u, w: larga - 208 * u, h: 168 * u };
-      L.duelo = [{ x: cx + larga * .245, y: H * .435, w: larga * .42 }, { x: cx - larga * .245, y: H * .385, w: larga * .42 }];
+      L.sel = { x: cx - larga / 2 + 122 * u, y: L.mao.y - L.carta * .7 - 92 * u, w: 118 * u };
+      L.painel = { x: cx - larga / 2 + 188 * u, y: L.sel.y - 84 * u, w: larga - 194 * u, h: 168 * u, pe: L.mao.y - L.carta * .7 - 7 * u };
+      L.duelo = [{ x: cx + larga * .245, y: H * .425, w: larga * .42 }, { x: cx - larga * .245, y: H * .38, w: larga * .42 }];
       L.leque = { x: cx + 28 * u, y: 25 * u, w: 40 * u, passo: 15 * u }; L.altar = { x: cx, y: H * .345 };
       L.braseiro = { x: cx - larga / 2 + 42 * u, y: L.mao.y - L.carta * .7 - 60 * u, w: 78 * u };
       L.olha = { x: cx, y: H * .275, w: Math.min(W * .62, H * .36) };
@@ -54,7 +54,7 @@
     } else if (deitado) {
       const u = Math.min(H / 390, W / 760); L.u = u; const cx = W * .47;
       L.carta = 92 * u; L.mao = { x: cx, y: H - L.carta * .7 + 26 * u, larg: Math.min(W * .5, 420 * u), w: L.carta, arco: 1, sobe: 26 * u };
-      L.sel = { x: W - 226 * u, y: H * .5 + 16 * u, w: 112 * u }; L.painel = { x: W - 164 * u, y: H * .5 - 70 * u, w: 156 * u, h: 180 * u };
+      L.sel = { x: W - 226 * u, y: H * .5 + 16 * u, w: 112 * u }; L.painel = { x: W - 172 * u, y: H * .5 - 70 * u, w: 164 * u, h: 180 * u, pe: H - 14 * u };
       L.duelo = [{ x: cx + 88 * u, y: H * .47, w: 148 * u }, { x: cx - 88 * u, y: H * .43, w: 148 * u }];
       L.leque = { x: cx, y: 12 * u, w: 40 * u, passo: 17 * u }; L.altar = { x: cx, y: H * .38 };
       L.braseiro = { x: cx - L.mao.larg / 2 - 52 * u, y: H - 62 * u, w: 80 * u };
