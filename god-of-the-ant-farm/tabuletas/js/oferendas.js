@@ -250,7 +250,7 @@ void main() {
         if (!R) { minha = R = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false }); }
       const E = estudio(R), g = O.nova(chave), b = O.geo(O.MODELOS[chave] ? chave : 'taca').g.boundingBox,
         alto = Math.max(b.max.y, .3, ...O.geo(O.MODELOS[chave] ? chave : 'taca').chamas.map(q => q[1] + q[4] * .9)), meio = new V3((b.min.x + b.max.x) / 2, alto / 2, 0),
-        raio = 1.05 * Math.max(alto / 2, (b.max.x - b.min.x) / 2 * .91 + (b.max.z - b.min.z) / 2 * .36) * 1.08; g.rotation.y = -.42; E.s.add(g);
+        raio = 1.02 * Math.max(alto / 2 + (b.max.z - b.min.z) * .17, (b.max.x - b.min.x) / 2 * .91 + (b.max.z - b.min.z) / 2 * .36) * 1.08; g.rotation.y = -.42; E.s.add(g);
         E.cam.position.copy(meio).add(new V3(0, .34, 1).normalize().multiplyScalar(raio / Math.tan(11 * Math.PI / 180))); E.cam.lookAt(meio); E.cam.updateMatrixWorld(true);
       const W = lado * 2, A = new THREE.WebGLRenderTarget(W, W, { type: THREE.HalfFloatType, samples: 4 }), rt = R.getRenderTarget(), cc = new THREE.Color(), al = R.getClearAlpha(),
         sm = R.shadowMap.autoUpdate; R.getClearColor(cc); R.shadowMap.autoUpdate = false; R.setClearColor(0, 0); g.traverse(q => { if (q.isMesh) q.castShadow = false; });

@@ -307,6 +307,7 @@ void main() {
   vec3 lit = base * (1. - me) * (amb + d * vec3(1.3, 1.08, .84)) + base * me * (en * vec3(1.35, 1.12, .82) + amb * .4) + mix(vec3(1.), base, me) * sp * vec3(1.2, 1., .8);
   vec3 lz = uAura * (fr * 1.9 + .13 + .5 * pow(n1.y, 5.) + sp * .5 + pad * .8);
   vec3 c = mix(lz, lit + uAura * (fr * br + pad * br), so) + uAura * bo * 3.;
+  c /= 1. + max(max(c.r, max(c.g, c.b)) - .7, 0.) * .45;
   float a = mix(clamp(fr * 1.1 + .15 + pad * .4 + bo, 0., 1.), 1., so) * uQ.w;
   gl_FragColor = sai(c, a, (1. - so) * .9);
 }

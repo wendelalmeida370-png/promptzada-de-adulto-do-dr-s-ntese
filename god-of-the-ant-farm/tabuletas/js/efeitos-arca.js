@@ -144,7 +144,7 @@
       tabs = minhas ? R.map((_, i) => T.tenta('arca.tabuleta', () => Tb.nova(o.ids ? o.ids[i] : null, { povo: pv }))).filter(Boolean) : o.tabuletas.slice(0, nt), pai = g.parent;
       for (const t of tabs) { t.obj.visible = false; if (t.obj.parent !== pai) pai.add(t.obj); }
     const cama = T.Cena && T.Cena.camera, dist = () => (cama ? cama.position.distanceTo(p0) : 7), meia = () => (cama ? Math.tan(cama.fov * Math.PI / 360) * dist() * .8 * cama.aspect : 1.5),
-      esc = () => Math.min(.86, meia() * 2 / (nt * 1.13)), lugar = i => p0.clone().addScaledVector(cam.cima, (.07 + H) * S + esc() * .92).addScaledVector(cam.frente,
+      esc = () => Math.min(.86, meia() * 2 / (nt * 1.24)), lugar = i => p0.clone().addScaledVector(cam.cima, (.07 + H) * S + esc() * .92).addScaledVector(cam.frente,
       dist() * .2).addScaledVector(cam.lado, (i - (nt - 1) / 2) * esc() * 1.13).addScaledVector(cam.cima, -.05 * Math.pow(i - (nt - 1) / 2, 2));
     const boca = (a, b) => g.localToWorld(new V3(a * W * .5, .07 + H, b * P * .5)), dentro = p0.clone().addScaledVector(U, (.05 + H) * S), viva = { obj: g, tabuletas: tabs, lugar, melhor };
       let forca = 0, treme = 0, aberta = 0, saiu = 0, saindo = null;

@@ -32,7 +32,8 @@
   // a arca: sem as duas do duelo, com o olho que as telas usam para ela
   B.caso = nome => { const so = /^(arca|vitoria|derrota|milagre-|oferenda-desce|conjunto|dobra)/.test(nome); for (const t of B.tab) t.obj.visible = !so;
     if (nome === 'arca') { C.camara('arca', .01); for (let i = 0; i < 3; i++) C.quadro(.02);
-    return { para: null, de: null, tabuletas: null, tipo: q.get('tipo') || 'bronze', raridades: (q.get('rar') || 'incomum,rara,unica').split(',') }; } return {}; };
+    const R = (q.get('rar') || 'incomum,rara,unica').split(','), meus = r => Object.values(T.CARTAS).filter(x => x.povo === B.povo && x.rar === r);
+      return { para: null, de: null, tabuletas: null, tipo: q.get('tipo') || 'bronze', raridades: R, ids: R.map((r, i) => (meus(r)[i % Math.max(meus(r).length, 1)] || {}).id || null) }; } return {}; };
   // '+nome' é um dos que ficam (T.Efeitos.poe) na minha tabuleta
   B.toca = (nome, o) => { if (nome[0] !== '+') return E.toca(nome, B.arma(nome, o)); B.caso(nome);
     const tira = E.poe(nome.slice(1), B.tab[0].obj, Object.assign({ povo: B.povo, tabuleta: B.tab[0] }, o || {})); return { ato: { dura: 2.4, ve: 1 }, tira }; };

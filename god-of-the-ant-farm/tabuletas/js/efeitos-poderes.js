@@ -267,12 +267,12 @@
     c.jorra(.2, .9, K.brasa({ cor: [c3('#ffb08a', 2), c3('#ff3a18', 2), c3('#7a0a08', .8)], g: -1.6 }), 60, daBorda(L, .3, .5)); c.em(.42, () => c.treme(.25, .4));
   } });
   def('virada', { dura: 1.15, contato: .55, faz(c) {                        // a Arrancada: a roda que se soltou dispara em volta da tabuleta
-    const L = c.A, m = c.poe(E.peca('roda', { aura: c.luz, solido: .8, brilho: .8, k: 0 })); m.scale.setScalar(.42); const cam0 = k => L.naBorda(.12 + k, .22, tm);
+    const L = c.A, m = c.poe(E.peca('roda', { aura: c.luz, solido: 1, brilho: .5, k: 0 })); m.scale.setScalar(.62 * L.esc); const cam0 = k => L.naBorda(.12 + k, .1, tm);
     c.vai(0, .2, k => { m.material.k = k * 1.1; }); c.vai(0, .95, k => { const e = k < .15 ? 0 : Math.pow((k - .15) / .85, 1.5) * 1.75; cam0(e); m.position.copy(tm);
-      const q = L.naBorda(.12 + e + .01, .22, new V3()).sub(tm).normalize(); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(q, L.z, new V3().crossVectors(q, L.z)));
+      const q = L.naBorda(.12 + e + .01, .1, new V3()).sub(tm).normalize(); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(q, L.z, new V3().crossVectors(q, L.z)));
       m.rotateZ(-e * 38); if (k > .15 && r() < .8) c.graos(K.faisca(c.luz, { g: 3 }), 3, leque(m.position.clone().addScaledVector(L.z, -.18), q.clone().negate().addScaledVector(L.z, .5), .5,
       [1.5, 3.5])); });
-    c.em(.14, () => { const f = c.fita({ tipo: 'seda', n: 40, cor: c.luz, luz: 1.8, larg: (u, s) => .16 * s, a1: 0, fn: (u, t, o) => L.naBorda(.12 + u * 1.75, .22, o), plano: null,
+    c.em(.14, () => { const f = c.fita({ tipo: 'seda', n: 40, cor: c.luz, luz: 1.8, larg: (u, s) => .3 * s * L.esc, a1: 0, fn: (u, t, o) => L.naBorda(.12 + u * 1.75, .1, o), plano: null,
       alfaU: (u, s) => s }); c.vai(.14, .95, k => { const e = Math.pow(k, 1.5); f.a1 = e; f.a0 = Math.max(0, e - .42); }); c.vai(.95, 1.1, k => { f.alfa = 1 - k; }); }); cresce(c, .55, L);
       c.vai(.92, 1.12, k => { m.material.k = 1 - k; });
   } });
@@ -337,6 +337,11 @@
       c.jorra(.5, 1.1, K.cinza(), 30, bola(f.clone().addScaledVector(U, .3 * z), .2 * z, .4));
   } });
   E.defPeca('sacrificada', f => f.tinta('#ffffff', .7, 0).caixa(1, 1.4, .075, .03));
+  // uma tabuleta de costas, em ponto pequeno: a moldura de ouro e o olho no meio
+  E.defPeca('cartinha', f => { f.tinta('#ffffff', .75, 0).caixa(1, 1.4, .07, .03); f.tinta('#d9a441', .35, 1);
+    for (const s of [-1, 1]) { f.em(.45 * s, 0, 0, g => g.caixa(.07, 1.36, .1, .02)); f.em(0, .65 * s, 0, g => g.caixa(.94, .07, .1, .02));
+      f.em(0, 0, .036 * s, g => g.bola(.17, .17, .035, 14, 6)); f.em(0, 0, .04 * s, s > 0 ? 0 : Math.PI, 0, 0, 1, g => g.tubo([...Array(12)].map((_, i) => [Math.sin(i / 12 * TAU) * .27,
+        Math.cos(i / 12 * TAU) * .27, 0]), .018, 5, { anel: 1, n: 24 })); } });
   def('roda', { dura: 1.4, contato: .85, faz(c) {                           // a roda da Fortuna gira, desacelera, e o ponteiro para
     const L = c.A, m = c.poe(E.peca('roda', { aura: OURO, solido: .88, brilho: .7, k: 0 })), p = L.em(0, .05, .28); m.position.copy(p); m.scale.setScalar(.88);
       m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(L.x, L.y, L.z)); const q0 = m.quaternion.clone(); c.vai(0, .22, k => { m.material.k = k * 1.1; });
