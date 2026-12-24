@@ -461,3 +461,8 @@
 #telas .tela-resultado .pe .botao { font-size: min(17px, 4.1vw); letter-spacing: .01em; } #telas .tela-resultado .pe .r-mexe { white-space: normal; font-size: 15.5px; padding: 6px 16px 7px; }
 @media (max-height: 740px) and (orientation: portrait) { .an-quem .medalhao { --t: 92px !important; } .venceu .r-corpo { gap: 9px; padding-top: 8px; } .venceu .r-topo h1 { font-size: 34px; } .venceu .r-placar { margin: 3px 0 4px; } .venceu .balao { padding-top: 8px; padding-bottom: 9px; } .venceu .r-ganhos { padding: 9px 12px 8px; } .venceu .r-premios { zoom: .84; margin-bottom: 7px; } .venceu .r-premios figcaption small { font-size: 16.5px; } #telas .venceu .r-melhor { padding: 13px 16px; } .venceu .r-melhor .tab-peq { zoom: .9; } }
 @media (max-height: 740px) and (orientation: portrait) { .venceu .r-premios figcaption b { font-size: 17px; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  #telas .tela-resultado .pe { max-width: 640px; } .perdeu.tela-resultado .pe { display: flex; flex-direction: row; align-items: center; gap: 12px; } .perdeu.tela-resultado .pe .lado-a-lado { flex: 1; } #telas .perdeu .r-sai { flex: none; margin: 0; }
+  .perdeu.tela-resultado .r-medida { margin-top: 4px; padding: 6px 12px; font-size: 16px; } .perdeu.tela-resultado .balao { padding: 6px 14px 7px; } .tela-resultado .r-premios figcaption b { font-size: 17.5px; } .r-miudos small { white-space: nowrap; }
+  .mapa-topo .mt-meio { opacity: 0; }
+}

@@ -34,10 +34,20 @@
 
   // a placa recebe as figuras da mesa uma a uma, e os sombreadores antes do primeiro quadro: a página nunca para de todo
   const respira = () => new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = () => r(); requestAnimationFrame(() => m.port2.postMessage(0)); setTimeout(r, 90); });
+  // e o primeiro desenho de cada material, um de cada vez numa janela de oito pontos: é aí que muitas placas acabam de fazer o sombreador, e juntos eram um bocado só
+  const umPorUm = async (de, ate) => {
+    const Ce = T.Cena, R = Ce.renderer, alvo = Ce.Luz.alvo(), l = [], ja = new Set(); Ce.cena.traverse(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) l.push([o, o.layers.mask]); });
+    const w = alvo ? new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, samples: alvo.samples }) : null, sombra = R.shadowMap.autoUpdate; if (!w) { R.setScissor(0, 0, 8, 8); R.setScissorTest(true); }
+    try { R.shadowMap.autoUpdate = false; for (const [o] of l) o.layers.mask = 0; let i = 0;
+      for (const [o, m] of l) { i++; const k = [].concat(o.material).map(x => x.uuid).join() + (o.isInstancedMesh ? 'i' : '') + (o.receiveShadow ? 's' : ''); if (ja.has(k)) continue; ja.add(k); o.layers.mask = m;
+        const a = R.getRenderTarget(); R.setRenderTarget(w); R.render(Ce.cena, Ce.camera); R.setRenderTarget(a); o.layers.mask = 0; A.poe(de + (ate - de) * i / l.length); await respira(); }
+    } finally { for (const [o, m] of l) o.layers.mask = m; R.shadowMap.autoUpdate = sombra; if (w) w.dispose(); else R.setScissorTest(false); }
+  };
   const aquece = async (de, ate) => {
     const Ce = T.Cena, R = Ce.renderer, l = new Set(); Ce.cena.traverse(o => { for (const m of [].concat(o.material || [])) { for (const k in m) if (m[k] && m[k].isTexture) l.add(m[k]); for (const k in m.uniforms || {}) { const v = m.uniforms[k].value; if (v && v.isTexture) l.add(v); } } });
-    const n = l.size + 3; let i = 0; for (const t of l) { if (t.image && !t.isRenderTargetTexture) T.tenta('aquece', () => R.initTexture(t)); A.poe(de + (ate - de) * ++i / n); await respira(); }
-    const a = R.getRenderTarget(); try { R.setRenderTarget(Ce.Luz.alvo()); const p = R.compileAsync(Ce.cena, Ce.camera); R.setRenderTarget(a); await prazo(p, 6000); } catch (e) { R.setRenderTarget(a); T.erro('aquece', e); } A.poe(ate); await respira();
+    const n = l.size + 3; let i = 0; for (const t of l) { if (t.image && !t.isRenderTargetTexture) T.tenta('aquece', () => R.initTexture(t)); A.poe(de + (ate - de) * .55 * ++i / n); await respira(); }
+    const a = R.getRenderTarget(); try { R.setRenderTarget(Ce.Luz.alvo()); const p = R.compileAsync(Ce.cena, Ce.camera); R.setRenderTarget(a); await prazo(p, 6000); } catch (e) { R.setRenderTarget(a); T.erro('aquece', e); }
+    await umPorUm(de + (ate - de) * .6, ate).catch(e => T.erro('aquece.um', e)); A.poe(ate); await respira();
   };
 
   // ------------------------------ começar ------------------------------
