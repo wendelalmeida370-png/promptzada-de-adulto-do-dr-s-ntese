@@ -394,12 +394,12 @@ def saturno():
 # ------------------------------ fortuna ------------------------------
 def fortuna():
     """Blindfolded, she sets the great wheel turning; the horn of plenty on one arm, the rudder of the world leaning behind her."""
-    F = folha_nova('#0f4e58', '#08222e', 54, centro=(.36, .60, .36, '#2f8a8c')); cam = Camera((-.15, 1.45, 5.0), (.04, 1.40, 0), 16.8)
+    F = folha_nova('#0f4e58', '#08222e', 54, centro=(.36, .60, .36, '#2f8a8c')); cam = Camera((-.15, 1.45, 5.0), (.03, 1.45, 0), 14.7)
     # (rings of the sphere, cut in the field)
     X, Y = grade(F); d = np.hypot(X - .40, Y - .50); k = np.exp(-((d - .40) / .004) ** 2) * .5 + np.exp(-((d - .425) / .002) ** 2) * .4; F.z += .0012 * k
     F.c += (lin(hexa('#6ab0a8')) - F.c) * (k * .35)[..., None]
     M = Massa(); Q = M.raiz                                              # (the rudder)
-    R_ = Q.em((-.63, 1.30, -.30), _rz(.17)); R_.grupo(); R_.cap((0, -.9, 0), (0, .80, 0), .026, .022, tag='madeira'); R_.cap((-.10, .72, 0), (.10, .76, 0), .018, .016, tag='madeira')
+    R_ = Q.em((-.545, 1.42, -.30), _rz(.13)); R_.grupo(); R_.cap((0, -.9, 0), (0, .80, 0), .026, .022, tag='madeira'); R_.cap((-.10, .72, 0), (.10, .76, 0), .018, .016, tag='madeira')
     [R_.caixa((-.115 + .0 * i, -.50 - .10 * i + .0, 0), (.12 - .012 * i, .046, .016), _rz(.05), .010, tag='madeira') for i in range(6)]
     [R_.anel((0, y, 0), .028, .008, _rx(pi / 2), tag='ouro') for y in (.60, .40, -.40)]
     poe(F, Vista(M, cam), pd(madeira=P_('#7aa09a', '#1c4a50', .5), ouro=P_('#9ab49a', '#2c5a58', .4)), campo='#0c343e', z=.001, alto=.008, lava=.20, vulto=.7)
@@ -459,7 +459,7 @@ def rolo(Q, a, b, r=.022, tag='papiro', fecho='madeira'):
 
 def sibila():
     """At the mouth of the cave: the books already burn on her left; three are pressed to her breast, and the oak leaves with their words fly."""
-    F = folha_nova('#3c4a34', '#10160f', 55, centro=(.10, .22, .30, '#e07a24')); cam = Camera((-.05, 1.52, 4.6), (-.02, 1.40, 0), 16.4); g = np.random.default_rng(7)
+    F = folha_nova('#3c4a34', '#10160f', 55, centro=(.10, .22, .30, '#e07a24')); cam = Camera((-.05, 1.52, 4.6), (-.01, 1.455, 0), 14.6); g = np.random.default_rng(7)
     X, Y = grade(F); q = np.exp(-(((X - .47) / .21) ** 2 + ((Y - .60) / .27) ** 2) ** 1.4)[..., None]; F.c += (lin(hexa('#7f9a78')) - F.c) * q * .75
     M = Massa(); Q = M.raiz; Q.grupo(.030, (5, 7, 5), 4)                  # (the cave's lips: great rocks round the opening)
     for a in np.linspace(-.35, pi + .35, 15):
@@ -470,8 +470,8 @@ def sibila():
     pe = lambda alto, w: lambda x: (.150 + .05 * np.abs(x - .13), alto * np.exp(-(np.abs(x - .115) / w) ** 3))
     labaredas(F, [(pe(.58, .16), .085, ('#8a2410', '#e05a1a', '#f49a3c'), .92), (pe(.42, .14), .060, ('#d8521a', '#ffb244', '#fff0b4'), .97)], .006, 5)
     M = Massa(); Q = M.raiz                                              # (the books that burn)
-    for i, (a, b) in enumerate((((-.66, .98, .30), (-.32, 1.04, .34)), ((-.60, 1.08, .22), (-.24, .98, .22)), ((-.54, 1.12, .36), (-.40, .94, .44)))): rolo(Q, a, b, .040, 'queimado', 'breu')
-    Q.grupo(.02, (9, 9, 9), 3); [Q.elip(p, q, k=.04, tag='rocha') for p, q in (((-.50, .78, .15), (.26, .15, .2)), ((-.30, .72, .1), (.2, .14, .2)), ((-.68, .70, .2), (.2, .2, .2)))]
+    for i, (a, b) in enumerate((((-.62, 1.09, .30), (-.28, 1.15, .34)), ((-.54, 1.19, .22), (-.20, 1.09, .22)), ((-.47, 1.23, .36), (-.33, 1.05, .44)))): rolo(Q, a, b, .040, 'queimado', 'breu')
+    Q.grupo(.02, (9, 9, 9), 3); [Q.elip(p, q, k=.04, tag='rocha') for p, q in (((-.47, .89, .15), (.26, .15, .2)), ((-.27, .83, .1), (.2, .14, .2)), ((-.65, .81, .2), (.2, .2, .2)))]
     G = Gente(Q, (.13, .97, 0), (.03, 1, .03), (-.22, 0, 1), maoD=(.01, 1.26, .25), maoE=(.15, 1.16, .27), cotD=(-1, -1, 0), cotE=(1, -1, 0), cabeca=gira(-.42, -.10, -.10), forte=.90)
     G.tronco(nu=False); veste(G, 'tunica', 3, manga=.8, n=13, r=.011, saia=False); G.bracos(); G.pernas(); saia3(G, .95, 28, 'tunica', 9, (.14, 0, 0), .017, 1.2)
     B = cara(M, G, 'velha', (-.10, .10), boca=4.5); dentes(B, B.C['H'], 4.5); colar(B); C = B.Q; C.grupo()
@@ -506,20 +506,21 @@ def sibila():
 def flora():
     """She walks out of winter: from her lap the flowers fall, the field behind her is already in bloom, before her the snow has not heard."""
     F = folha_nova('#2f7a78', '#123c44', 56, centro=(.26, .62, .34, '#6fb49a')); X, Y = grade(F); k = suave(.42, .80, X + .10 * (Y - .5)); F.c += (lin(hexa('#5f86a8')) - F.c) * (k * .75)[..., None]
-    cam = Camera((.05, 1.42, 5.6), (.02, 1.335, 0), 14.8); g = np.random.default_rng(11); inv = lambda x: float(suave(.12, .40, x))
+    d = np.hypot(X - .245, Y - .600); q = np.clip((.165 - d) * F.px * .6 + .5, 0, 1); F.c += (lin(hexa('#f7dc9a')) - F.c) * (q * .80 + (1 - q) * np.exp(-((d - .165) / .10)) * .34)[..., None]; F.z += .0012 * q
+    cam = Camera((.05, 1.42, 5.6), (-.05, 1.385, 0), 13.0); g = np.random.default_rng(11); inv = lambda x: float(suave(.12, .40, x))
     M = Massa(); Q = M.raiz; Q.grupo(.02, (6, 6, 6), 3)                   # (hills: green behind her, white ahead)
     for x, y, r in ((-1.3, .25, .85), (-.6, .10, .75), (-.95, .55, .5)): Q.elip((x, y, -3), (r * 1.3, r * .7, .5), k=.1, tag='colina')
-    for x, y, r in ((.75, .22, .75), (1.4, .35, .85)): Q.elip((x, y, -3), (r * 1.3, r * .7, .5), k=.1, tag='neve')
+    for x, y, r in ((.62, .42, .70), (1.2, .62, .75)): Q.elip((x, y, -3), (r * 1.3, r * .7, .5), k=.1, tag='neve')
     for i in range(90): x, y = g.uniform(-1.4, -.05), g.uniform(.45, 1.12); y < 1.05 - .5 * abs(x + 1.) and flor3(Q, (x, y, -2.45 + .25 * (1.1 - y)), (0, .3, 1), g.uniform(.026, .040), ('flor2', 'flor', 'flor3')[i % 3], g=i)
-    for x, h in ((.66, .75), (.98, 1.0), (1.32, .8)):
+    for x, h in ((.52, 1.02), (.86, 1.30)):
         Q.grupo()
-        Q.cap((x, .5, -2.7), (x + .02, .5 + h, -2.7), .032, .010, tag='seco')
-        [Q.curva([(x, .5 + h * t, -2.7), (x + s * .12, .5 + h * t + .10, -2.7), (x + s * .2, .5 + h * t + .24, -2.7)], [.016, .010, .003], k=.01, tag='seco', m=4) for t, s in ((.45, 1), (.55, -1), (.68, 1), (.78, -1))]
-    for x, h in ((-.72, .85), (-1.12, 1.0)):
+        Q.cap((x, .5, -2.7), (x + .02, .5 + h, -2.7), .046, .014, tag='seco')
+        [Q.curva([(x, .5 + h * t, -2.7), (x + s * .12, .5 + h * t + .10, -2.7), (x + s * .2, .5 + h * t + .24, -2.7)], [.024, .015, .004], k=.01, tag='seco', m=4) for t, s in ((.45, 1), (.55, -1), (.68, 1), (.78, -1))]
+    for x, h in ((-.62, 1.16), (-1.02, .92)):
         Q.grupo(); Q.cap((x, .5, -2.7), (x + .02, .6 + h, -2.7), .04, .02, tag='seco')
-        [Q.elip((x + cos(a) * .22 * q, .72 + h + sin(a) * .20 * q, -2.6 + .1 * q), .085, k=.02, tag='copa') for a, q in zip(np.arange(13) * 2.4, np.sqrt((np.arange(13) + .5) / 13))]
-        [flor3(Q, (x + cos(a) * .24 * q, .72 + h + sin(a) * .22 * q, -2.45), (0, .1, 1), .042, 'flor2') for a, q in zip(np.arange(15) * 2.4 + .5, np.sqrt((np.arange(15) + .5) / 15))]
-    poe(F, Vista(M, cam), {'colina': P_('#6fa468', '#1f5648', .5), 'neve': P_('#c2d6e0', '#4a6c88', .5), 'seco': P_('#6a6f7c', '#2c4252', .5), 'copa': P_('#8abf78', '#2c6a50', .5),
+        [Q.elip((x + cos(a) * .30 * q, .72 + h + sin(a) * .22 * q, -2.6 + .1 * q), .105, k=.02, tag='copa') for a, q in zip(np.arange(13) * 2.4, np.sqrt((np.arange(13) + .5) / 13))]
+        [flor3(Q, (x + cos(a) * .36 * q, .72 + h + sin(a) * .29 * q, -2.42), (0, .1, 1), .050, ('flor2', 'flor', 'flor2')[i % 3], g=i) for i, (a, q) in enumerate(zip(np.arange(30) * 2.4 + .5, np.sqrt((np.arange(30) + .5) / 30)))]
+    poe(F, Vista(M, cam), {'colina': P_('#6fa468', '#1f5648', .5), 'neve': P_('#d6e6ee', '#4a6c88', .5), 'seco': P_('#4c5464', '#1c2c3c', .5), 'copa': P_('#8abf78', '#2c6a50', .5),
         'flor2': P_('#f0b8c0', '#8a5a70', .5), 'flor': P_('#d86a80', '#7a3450', .5), 'flor3': P_('#e8c060', '#7a6a38', .5), 'ouro': P_('#f0d890', '#8a7a4a'), '*': P_('#6fa468')}, luz=(-.5, .7, .6),
         campo='#1c5454', z=.001, alto=.007, sombras=False, lava=.24, vulto=.6)
     M = Massa(); Q = M.raiz
@@ -530,7 +531,7 @@ def flora():
         if i % 2: Q.fio([(x, y - .03, z), (x + g.normal(0, .015), y + h * .7, z), (x + g.normal(0, .04), y + h * 1.25, z)], [.0085, .0070, .0012], .002, 'relva2')
         else: Q.fio([(x, y - .02, z), (x, y + h, z)], .0045, .002, 'relva2'); flor3(Q, (x, y + h, z), (g.normal(0, .3), .5, 1), g.uniform(.022, .036), ('flor', 'flor2', 'flor3')[i % 3], g=g.uniform(0, 6))
     for i in range(9): x = .50 + .085 * i; Q.fio([(x, .14, .35 + .05 * (i % 3)), (x + .02, .24 + .03 * (i % 2), .36), (x + .05, .29, .36)], [.004, .003, .001], .002, 'seco')
-    G = Gente(Q, (-.03, .96, 0), (.06, 1, .05), (.55, 0, 1), maoE=(.24, 1.08, .27), maoD=(-.44, 1.30, .18), cotE=(1, -1, .1), cotD=(-1, -.7, -.2), peE=(.21, .18, .20), peD=(-.23, .19, -.12),
+    G = Gente(Q, (-.03, .96, 0), (.06, 1, .05), (.55, 0, 1), maoE=(.24, 1.08, .27), maoD=(-.40, 1.31, .20), cotE=(1, -1, .1), cotD=(-1, -.7, -.2), peE=(.21, .18, .20), peD=(-.23, .19, -.12),
         joE=(.2, 0, 1), cabeca=gira(.42, .02, .12), forte=.84, bacia=(.8, 0, .9))
     G.tronco(nu=False); veste(G, 'tunica', 3, manga=.40, n=13, r=.010, saia=False); G.bracos(); G.pernas(); saia3(G, .90, 34, 'tunica', 9, (-.24, .02, 0), .015, 1.5); G.pes(sola='sola', cano=0)
     B = cara(M, G, 'dama', (.05, -.06), boca=0, canto=5.6, puxoes=[((40, -30, 74), (18, 15, 26), (1.4, 3.2, 2.2)), ((33, 22, 80), (22, 9, 24), (0, 2.6, 0))]); colar(B, conta='flor2'); C = B.Q; C.grupo()
@@ -560,7 +561,7 @@ def flora():
     poe(F, V, pd(tunica=P_('#fbf0dc', '#a8907c', .5), manto=P_('#e8a0a4', '#7c3c50', .5), flor=P_('#e2506a', '#6c1430', .42), flor2=P_('#fbeef0', '#b48c9c', .42), flor3=P_('#f4b43c', '#8a4c14', .42),
         relva=P_('#5c9a52', '#1c4a34', .5), relva2=P_('#8ac060', '#2a5a34', .5), neve=P_('#f0f6fa', '#6c90b0', .44), seco=P_('#6c5c54', '#28282e', .5), cabelo=P_('#c87c34', '#4c200c', .42)),
         luz=(-.45, .6, .7), campo='#144248', z=.004, alto=.024)
-    B.pinta(F, V, 'pele', mancha((40, -28, 74), (18, 14, 28)), '#ff7c78', .42); petal_ = [(g.uniform(.46, .77), g.uniform(.10, .86), g.uniform(.0011, .0026)) for _ in range(70)]
+    B.pinta(F, V, 'pele', mancha((40, -28, 74), (18, 14, 28)), '#ff7c78', .42); petal_ = [(g.uniform(.46, .77), g.uniform(.10, .86), g.uniform(.0014, .0042)) for _ in range(90)]
     m = F.mascara(lambda c, p: [c.drawCircle(x, y, q, p) for x, y, q in petal_]); F.pinta(m, '#eef4fa', .85, .5); F.poe(m, .0008, 'redondo', .001, 'soma'); return acaba_pintura(F)
 
 
