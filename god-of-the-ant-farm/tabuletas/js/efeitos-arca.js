@@ -137,7 +137,7 @@
     const pv = JEITO[c.povo] ? c.povo : 'romano', M = malhas(pv, METAL[o.tipo] ? o.tipo : 'madeira'), g = new THREE.Group(), mt = T.Oferendas.materia(), co = new THREE.Mesh(M.corpo, mt),
       ta = new THREE.Mesh(M.tampa, mt), R = (o.raridades || ['comum', 'comum', 'incomum']).slice(0, 5), nt = R.length, melhor = Math.max(...R.map(x => raro(x)[1])), cor = c3(raro(melhor)[0]);
     for (const m of [co, ta]) { m.castShadow = m.receiveShadow = true; g.add(m); } ta.position.set(0, .07 + H, -P / 2);
-      const p0 = (o.para ? new E.Lugar(o.para).p : c.altar ? c.altar.p : new V3(0, 0, .1)).clone(); g.position.copy(p0); g.rotation.y = -.0; c.poe(g); g.scale.setScalar(o.esc || .82);
+      const p0 = (o.para && !o.para.obj ? new E.Lugar(o.para).p : c.altar ? c.altar.p : new V3(0, 0, .1)).clone(); g.position.copy(p0); g.rotation.y = -.0; c.poe(g); g.scale.setScalar(o.esc || .82);
       const S = o.esc || .82;
     // as três: as que vieram, ou as costas do povo; e onde cada uma para no ar, à frente do olho
     const Tb = T.Tabuleta, minhas = !(o.tabuletas && o.tabuletas.length),
