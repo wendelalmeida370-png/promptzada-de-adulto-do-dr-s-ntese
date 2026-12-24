@@ -261,7 +261,7 @@
     };
     return Ly;
   }
-  function palaceByForm(P, F) {
+  function* palaceByForm(P, F) {
     const R = riskOf(F); if (!R) { P.errs.push('o palácio sem o risco da forma'); return; }
     P.shell = { kind: 'rect', r: R.B.slice(), t: R.t, mat: R.mat, base: R.Hp >= In.BODY.step ? 'macica' : 'pedra', baseH: R.Hp, floors: R.two ? 2 : 1, eave: R.eave, court: R.C.slice() };
     // (the roof the form has: one over each wing, along it, from the eaves — over the cornice of the Greek's and the Roman's —,
@@ -301,10 +301,10 @@
     const fo = R.fonte; const c = fo.c;
     if (!P.at('fonte', 0, ids[R.courtRoom], [c[0] - fo.r, c[1] - fo.r, c[0] + fo.r, c[1] + fo.r].map(r2), 0, 1, FM)) { P.errs.push('a fonte do pátio onde a planta não a põe'); return; }
     for (const p of R.pieces) if (!P.at('solido', 0, ids[p.room], p.r.slice(), 0, 1, { h: p.h, form: 1 })) { P.errs.push(`${p.k} da forma onde a planta não o põe (${p.r.join(', ')})`); return; }
-    palaceFormFurnish(P, R, ids);
+    yield; yield* palaceFormFurnish(P, R, ids);
   }
   // the furniture of the palace by its form: by what each room is for (the risk's), the places of the guard where they stand
-  function palaceFormFurnish(P, R, ids) {
+  function* palaceFormFurnish(P, R, ids) {
     const lvOf = k => R.rooms[k].lv; const rect = k => R.rooms[k].r; const L = R.L;
     // (a place to stand with no piece — the guard's —, its room kept clear of furniture first)
     const guard = (k, pts) => { for (const q of pts) P.zones.push({ lv: lvOf(k), r: [q[0] - 0.4, q[1] - 0.4, q[0] + 0.4, q[1] + 0.4].map(r2) }); return () => P.marks(lvOf(k), ids[k], 'vigiar', pts.map(q => [r2(q[0]), r2(q[1]), q[2]]), Object.assign({ st: 'idle' }, In.sala.GUARDA)); };
@@ -397,8 +397,8 @@
     }
     // (the rooms where the court lives — the study, the treasury, the kitchen, the banquet, the guard's, the servants', the guests', the
     // family's —: int-poder.js, D-1080)
-    if (!In.corte(P, R, ids)) return;
-    for (const f of later) f(); for (const f of R.depois) f();
+    yield; if (!(yield* In.corte(P, R, ids))) return;
+    for (const f of later) { yield; f(); } for (const f of R.depois) { yield; f(); }
     // the audience (D-124): where those the ruler receives stand — in rows before the throne, facing it, a metre apart, the
     // aisle from the portal to the throne free; in the great palace and the colossal, in the hall of audience too, facing the
     // throne hall's door, its front and that door's side kept for the way through. Each clear of what stands there
