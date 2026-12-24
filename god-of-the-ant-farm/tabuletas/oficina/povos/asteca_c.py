@@ -591,11 +591,11 @@ def mixcoatl():
     for _ in range(120): p = g.uniform((0, .02), (.8, .9)); T.mancha(bola(*p, g.uniform(.0014, .0034), n=8), (CREME, '#ffd98a', '#c9d8ff')[g.integers(3)], .9)
     # the deer of stars: a line drawn from one star to the next
     def cervo(x, y, k, g_=0.):
-        G = T.em(x, y, k, g_); a, b = '#4f5cb8', '#93a0f2'
+        G = T.em(x, y, k, g_); a, b = '#6a7ae0', '#c3ccff'
         B = cv([(.63, .80), (.50, .93), (.40, .88), (.30, .72), (.14, .62), (-.30, .64), (-.44, .74), (-.47, .60), (-.42, .46), (-.60, .30), (-.84, .10), (-.80, .04), (-.54, .20),
                 (-.32, .38), (-.02, .38), (.20, .36), (.46, .46),
                 (.60, .26), (.66, .28), (.58, .55), (.40, .56), (.44, .72), (.60, .73)], 5)
-        G.mancha(B, a, .62); G.risco(B, .012, b, 0); G.mancha(mo.fita(ab([(-.40, .44), (-.52, .22), (-.74, -.06)]), [.10, .06, .03]), a, .5)
+        G.mancha(B, a, .85); G.risco(B, .022, b, 0); G.mancha(mo.fita(ab([(-.40, .44), (-.52, .22), (-.74, -.06)]), [.10, .06, .03]), a, .5)
         G.mancha(mo.fita(ab([(.26, .40), (.42, .28), (.40, .10)]), [.09, .06, .03]), a, .5)
         for P in ([(.44, .90), (.34, 1.10), (.42, 1.32)], [(.37, 1.04), (.20, 1.12), (.14, 1.26)], [(.50, .92), (.54, 1.08), (.68, 1.20)], [(.36, 1.16), (.50, 1.20), (.56, 1.32)]):
             G.linha(ab(P), [.05, .035, .012], b, .3)
@@ -605,7 +605,7 @@ def mixcoatl():
             r = (.042, .030, .036)[i % 3]
             G.forma([(p[0] + cos(q) * r * (1.7 if j % 2 == 0 else .6), p[1] + sin(q) * r * (1.7 if j % 2 == 0 else .6)) for j, q in enumerate(np.arange(8) * pi / 4)], '#fff3c8', .004, .004,
                     .01, linha=None)
-    cervo(.600, .300, .250, .12); cervo(.545, .670, .170, .10)
+    cervo(.692, .368, .112, .10)
     # the serpent of cloud under his feet: white, ringed with stars, scrolls of cloud along its back, its head thrust out before him
     P = ab([(-.060, .365), (.045, .235), (.190, .165), (.340, .200), (.470, .212), (.590, .180)], 16)
     for i, (p, a) in enumerate(ao_longo(P, 12, .4)):
