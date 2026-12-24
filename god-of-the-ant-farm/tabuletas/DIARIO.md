@@ -30,6 +30,9 @@ O que se decidiu, o que quebrou e por quê. O mais novo embaixo.
 - **A Maré tinha facetas**: a cara da água saía da inclinação de cada triângulo. Sai agora da própria conta da altura (`alt()`).
 - **O Álbum mostrava só um «?»**: o vulto é o mito talhado raso, lido do mapa de altura da pintura; as alturas pequenas de cada povo vão numa folha só, para o Álbum não baixar as pinturas inteiras.
 - **No mapa, as paradas eram botões sobre lugar nenhum**: cada uma tem a sua miniatura, o dia vai até onde se chegou, e a noite cobre o que falta.
+- A tabuleta do prêmio, na placa do mapa, nunca se pintava (o `innerHTML` da placa não chamava o `A.liga`): ficava um quadrado escuro. Todo HTML com `A.peq` precisa do `A.liga` logo a seguir.
+- O «bloco de gelo» do golpe nórdico era o machado visto de topo: a lâmina entra agora enviesada (`DEITA`, em `js/efeitos-poderes.js`), com o fio polido e o laço de ouro.
+- As três arcas eram a mesma madeira com outra tinta: a de bronze e a de ouro são folheadas; a tampa asteca é um mosaico, pedra a pedra (uma cor por vértice borrava uma na outra).
 
 ## O que se mediu
 

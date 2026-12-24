@@ -1,5 +1,5 @@
 // O Quinto Sol pelo dedo: a que vai ao fogo, na ponta da mão, não rouba o toque da vizinha; tocar nela tira-a de lá, e a frase não fica a mentir.
-//   node qa/foto.js SAIDA celular qa/mesa-fogo.js "qa/bancada-mesa.html?prova=1&parada=1&para=1&eu=asteca&s=5"
+//   node qa/foto.js SAIDA celular qa/mesa-fogo.js "qa/bancada-mesa.html?prova=1&parada=1&eu=asteca&s=5"
 module.exports = async c => {
   const D = await require(__dirname + '/mesa-dedo.js')(c), { T, page } = c; const falha = [], certo = (q, o) => { console.log((q ? 'ok   ' : 'NÃO  ') + o); if (!q) falha.push(o); };
   let e = await D.ate(x => x.fase === 'troca'); await D.passa(1); e = await D.est(); await D.toca(e.trocar.x, e.trocar.y);
