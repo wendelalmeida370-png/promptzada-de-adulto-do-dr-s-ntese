@@ -1455,9 +1455,9 @@
     // underside of the cap over it — over the plinth, as the levels' y —, and how far the cap reaches out of the opening)
     if (P.lanternas) plan.lanternas = P.lanternas.map(q => ({ room: q.room, r: R(q.r), y: r2(q.y), y1: r2(q.y1), yc: r2(q.yc), aba: q.aba }));
     // (what a hall is on a night of feast, D-1084: the tables and the benches set up then, where each sits, the ways left free among them and
-    // where the boards are kept on every other day — data only: the pieces are not of the plan, which stands as if there were no feast)
+    // where the boards are kept on every other day; the hall's pieces that stand elsewhere that night, from where to where — data only: the pieces are not of the plan, which stands as if there were no feast)
     if (P.festa) { const F = P.festa, peca = q => { const r = R(q.r), f = dirLoc(s, q.f[0], q.f[1]); return { kind: q.kind, lv: F.lv, room: F.room, x: r2((r[0] + r[2]) / 2), z: r2((r[1] + r[3]) / 2), ry: r2(Math.atan2(f[0], f[1])), w: q.w, d: q.d, h: q.h, r }; };
-      plan.festa = { room: F.room, lv: F.lv, caminhos: F.caminhos.map(R), pecas: F.pecas.map(peca), guardadas: F.guardadas.map(peca), lugares: F.lugares.map(q => { const c = loc(q.u, q.v), f = dirLoc(s, q.f[0], q.f[1]); return postOf(q, { x: c[0], z: c[1], ry: r2(Math.atan2(f[0], f[1])), use: q.use, peca: q.peca }); }), postos: F.postos.map(q => { const c = loc(q.u, q.v), f = dirLoc(s, q.f[0], q.f[1]); return postOf(q, { x: c[0], z: c[1], ry: r2(Math.atan2(f[0], f[1])), use: q.use }); }) }; }
+      plan.festa = { room: F.room, lv: F.lv, caminhos: F.caminhos.map(R), pecas: F.pecas.map(peca), guardadas: F.guardadas.map(peca), mudadas: F.mudadas.map(q => Object.assign(peca(q), { de: R(q.de) })), lugares: F.lugares.map(q => { const c = loc(q.u, q.v), f = dirLoc(s, q.f[0], q.f[1]); return postOf(q, { x: c[0], z: c[1], ry: r2(Math.atan2(f[0], f[1])), use: q.use, peca: q.peca }); }), postos: F.postos.map(q => { const c = loc(q.u, q.v), f = dirLoc(s, q.f[0], q.f[1]); return postOf(q, { x: c[0], z: c[1], ry: r2(Math.atan2(f[0], f[1])), use: q.use }); }) }; }
     plan.roofGeo = P.roofGeo || null; // (canonical: what the loft's headroom is measured under)
     if (P.tierList.length) { plan.tiers = tiersOut(P, true); plan.cap.watch = 0; } // (the rows of seats: B4 — the places to watch, counted below)
     // (the places with no piece: their points and the way one faces turned to the lot — fitted to the body by the validator)
@@ -2546,6 +2546,11 @@
   // the beds of a house go to its people by a rule (derived from who lives there, never stored): the household's rule when one
   // is registered, else the couples first, in the widest beds, then the grown, then the children by age; who is left over
   // sleeps on the floor (said, not hidden). The cradle only to a child that wants it
+  const BED_OF = { governante: 0, hospede: 3, pessoal: 4, guarda: 5 };
+  function bedRanks(b, places) {
+    const p = In.plan(b); const of = new Map(((p && p.items) || []).map(i => [i.id, i.papel])); if (!places.some(q => of.get(q.it.id) in BED_OF)) return null;
+    return new Map(places.map(q => { const k = of.get(q.it.id); return [q, k in BED_OF ? BED_OF[k] : q.it.kind === 'banco-cama' ? 2 : 1]; }));
+  }
   In.beds = function (b) {
     const t = tableOf(b); if (!t) return { by: new Map(), floor: [], with: new Map(), places: [] };
     const S = G.S; const res = []; for (const v of S.villagers.values()) if (v.home === b.id) res.push(v);
@@ -2555,6 +2560,10 @@
       for (let k = 0; k < n; k++) { const q = lie[Math.min(k, lie.length - 1)]; places.push({ it, spot: it.spots[q], q, k, n, double: n === 2, crib: ITEMS[it.kind] && ITEMS[it.kind].crib ? 1 : 0 }); }
     }
     places.sort((a, c) => c.n - a.n || a.it.lv - c.it.lv || a.it.k - c.it.k || a.k - c.k);
+    // (a seat of power, whose beds say whose they are — the plan's papel —: the one of who governs first, the family's beds, its sleeping
+    // bench, then the guests', the household's, the guard's; who governs has it alone or with their partner, and the grown of the family
+    // leave the children's beds to the children: L-2322. A house with no such word: as always)
+    const fila = bedRanks(b, places);
     let want = null;
     if (BEDRULE) { const ppl = res.slice(); for (const v of insideOf(b.id)) if (v.sleeping && v.home !== b.id) ppl.push(v); want = BEDRULE(b, ppl, t) || null; }
     const pick = id => S.villagers.get(id);
@@ -2563,14 +2572,19 @@
     const crib = want && want.crib instanceof Set ? want.crib : null, flo = want && want.floor instanceof Set ? want.floor : null;
     const by = new Map(); const used = new Set(); const floor = []; const withM = new Map();
     const take = (v, pl) => { by.set(v.id, pl); used.add(pl); };
+    const lord = want && want.lord ? want.lord : 0;
+    const free = v => { const l = places.filter(q => !used.has(q) && !q.crib); if (!fila || !l.length) return l[0]; const cama = v.id === lord ? 0 : v.age >= 16 ? 2 : 1; return l.sort((x, y) => (fila.get(x) !== cama) - (fila.get(y) !== cama) || fila.get(x) - fila.get(y))[0]; };
+    const two = l => { const a = l.find(q => l.some(o => o !== q && o.it === q.it)); return a ? [a, l.find(o => o !== a && o.it === a.it)] : null; };
     for (const v of order) {
       if (by.has(v.id) || floor.includes(v.id) || withM.has(v.id)) continue;
       if (flo && flo.has(v.id)) { floor.push(v.id); continue; }
       if (crib && crib.has(v.id)) { const c = places.find(q => !used.has(q) && q.crib); if (c) { take(v, c); continue; } }
       if (withW && withW.has(v.id)) { withM.set(v.id, withW.get(v.id)); continue; }
       const mid = pairOf ? pairOf.get(v.id) : v.partner; const mate = mid && order.find(o => o.id === mid);
-      if (mate && !by.has(mate.id) && !(flo && flo.has(mate.id))) { const pair = places.filter(q => !used.has(q) && q.double); const a = pair.find(q => pair.some(o => o !== q && o.it === q.it)); if (a) { const b2 = pair.find(o => o !== a && o.it === a.it); take(v, a); take(mate, b2); continue; } }
-      const pl = places.find(q => !used.has(q) && !q.crib); if (pl) take(v, pl); else floor.push(v.id);
+      if (mate && !by.has(mate.id) && !(flo && flo.has(mate.id))) { const l = places.filter(q => !used.has(q) && !q.crib), pair = l.filter(q => q.double);
+        const ab = fila ? two(pair.filter(q => fila.get(q) < 2).sort((x, y) => fila.get(x) - fila.get(y))) || two(l.filter(q => fila.get(q) === 2)) || two(pair.sort((x, y) => fila.get(x) - fila.get(y))) : two(pair); if (ab) { take(v, ab[0]); take(mate, ab[1]); continue; } }
+      const pl = free(v); if (!pl) { floor.push(v.id); continue; } take(v, pl);
+      if (fila && v.id === lord && !fila.get(pl)) for (const q of places) if (q.it === pl.it) used.add(q); // (the bed of who governs, alone in it: nobody's other half)
     }
     return { by, floor, with: withM, places };
   };

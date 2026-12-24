@@ -53,80 +53,124 @@
   const BAL = 1.0;
   // ------------------------------ the rooms where a court lives (planos/interiores-3-onda-a.md §9; D-1080 to D-1084) ------------------------------
   // What stands behind the faces the risk has drawn: who governs works in a study, the treasury's only door in it; the kitchen, and the
-  // banquet hall its servants reach without crossing the throne hall; the guard at the foot of the family's stair; above, the
-  // family's side — its hall, the children's, the chamber of who governs, reached by a gallery and never through another's bedroom —
-  // and, up a stair of their own from the kitchen's side, the servants' dormitory and the guests'. The Norse's, one storey, side by side on the
-  // ground; its banquet is held in the hall itself (plan.festa). No partition ends on a window or on a door to the court
+  // banquet hall its servants reach without crossing the throne hall; the guard at the foot of the family's stair, and from that foot a door
+  // into the study — the ruler's own way from bed to power, never through the court's queue —; above, the family's side: its hall, the
+  // children's, the chamber of who governs behind its dressing room. The servants' stair is shut in a box of its own, with its door, never in
+  // sight of a room of state; at its head a passage: a door to the servants' dormitory, another to the guests — no guest walks among
+  // the servants' cots. The Norse's, one storey, side by side on the ground; its banquet is held in the hall itself (plan.festa). No partition
+  // ends on a window or on a door to the court
   function palaceRooms(R, K) {
-    const { room, inner, door, hOf, BW, AUD, LW, RW, FW, V, bays, backW, frontW, cut } = K; const { NO, big, mid, ti, tc, I, C, H0, H1, L } = R; const S = R.salas = {};
+    const { room, inner, door, win, hOf, BW, AUD, LW, RW, FW, V, bays, backW, frontW, hallW, cut, winW } = K; const { NO, EG, AZ, big, mid, ti, tc, I, C, H0, H1, L } = R; const S = R.salas = {};
     const put = (nome, lv, fn, r, o) => { S[nome] = room(lv, fn, r, Object.assign({ nome }, o || {})); return S[nome]; };
-    // (a wall between two rooms at a line of the wing: across it, at v; along it, at u; at the front wing, across at u. du: a door, its middle)
-    const atraves = (lv, W, v, u, w, o) => { const p = inner(lv, [W[0], v], [W[2], v], ti, hOf(lv), 'divisoria'); if (u !== undefined) door(p, [r2(u), v], w || 0.9, DOOR_H, 'porta', o); return p; };
-    const aolongo = (lv, u, v0, v1, v, w, o) => { const p = inner(lv, [u, v0], [u, v1], ti, hOf(lv), 'divisoria'); if (v !== undefined) door(p, [u, r2(v)], w || 0.9, DOOR_H, 'porta', o); return p; };
-    const TR = { chave: 'tesouro' }; // (the treasury's door: the one that is locked)
-    const lance = (r, du, dv, quem) => R.stairs.push({ lv0: 0, lv1: 1, r: r.map(r2), hole: r.map(r2), du, dv, quem });
+    // (a door in a wall: chave, the one that is locked; vao, an opening with no leaf; gonzo, the end of it its hinge is at — '-' the back or the left, '+'
+    // the front or the right —, where the leaf must lie against a wall and not swing over what stands there)
+    const porta = (p, at, w, o) => { o = o || {}; const mais = p.b[0] - p.a[0] + p.b[1] - p.a[1] > 0; const d = door(p, at.map(r2), w || 0.9, o.h || DOOR_H, o.vao ? 'vao' : 'porta', o.chave ? { chave: o.chave } : null); if (o.gonzo) d.dobra = (o.gonzo === '-') === mais ? 'a' : 'b'; return p; };
+    // (a wall between two rooms at a line of the wing: across it, at v, its door's middle at u; along it, at u, the door's at v. The leaf opens toward the
+    // front from a wall across, toward the left from one along; vira: the other way. t: how thick, a light one)
+    const atraves = (lv, W, v, u, w, o) => { o = o || {}; const e = [[W[0], v], [W[2], v]]; if (o.vira) e.reverse(); const p = inner(lv, e[0], e[1], o.t || ti, hOf(lv), 'divisoria'); if (u !== undefined && u !== null) porta(p, [u, v], w, o); return p; };
+    const aolongo = (lv, u, v0, v1, v, w, o) => { o = o || {}; const e = [[u, v0], [u, v1]]; if (o.vira) e.reverse(); const p = inner(lv, e[0], e[1], o.t || ti, hOf(lv), 'divisoria'); if (v !== undefined && v !== null) porta(p, [u, v], w, o); return p; };
+    const TR = { chave: 'tesouro' };
+    const lance = (r, du, dv, quem, hole) => R.stairs.push({ lv0: 0, lv1: 1, r: r.map(r2), hole: (hole || r).map(r2), du, dv, quem, caixa: hole ? 1 : 0 }); // (caixa: in its box, walls all round its well)
     const run = STAIR.run, w0 = STAIR.w, w1 = STAIR.serve, foot = STAIR.foot, land = STAIR.land;
     const E = LW, D = RW, dir = (nome, lv, fn, a, b, o) => put(nome, lv, fn, [D[0], a, D[2], b], Object.assign({ wing: 'direita' }, o || {})), esq = (nome, lv, fn, a, b, o) => put(nome, lv, fn, [E[0], a, E[2], b], Object.assign({ wing: 'esquerda' }, o || {}));
     const x = v => r2(v + ti / 2); // (the middle of a wall that starts at v)
+    // (the windows of a wing's outer face on a storey: what a partition must not end on)
+    const jan = (lado, lv) => { const out = []; for (const w of R.walls) if (w.lv === lv && w.side === lado) for (const o of w.ops) if (o.k === 'janela') out.push([o.p[1] - o.w / 2, o.p[1] + o.w / 2]); return out.sort((p, q) => p[0] - q[0]); };
     if (!big && !mid) { // ======== the palace of six ========
-      const uE = r2(E[0] + 0.55), uD = r2(D[2] - 0.65);
       if (NO) {
         put('camara', 0, 'aposento', AUD, { wing: 'fundo' });
         const e1 = V[bays.esquerda[0][0]].r[3]; esq('cozinha', 0, 'cozinha', E[1], e1); atraves(0, E, x(e1)); esq('guarda', 0, 'guarda', r2(e1 + ti), E[3]);
-        const g = r2(D[1] + 3.3), t0 = r2(g + ti), t1 = r2(t0 + 2.0); dir('gabinete', 0, 'gabinete', D[1], g); atraves(0, D, x(g), uD, 0.9, TR); dir('tesouro', 0, 'tesouro', t0, t1); atraves(0, D, x(t1)); dir('servico', 0, 'servico', r2(t1 + ti), D[3]);
+        // (the study by the council, a door between them: from the hall who governs goes to its desk without a step in the court)
+        const g = r2(D[1] + 3.3), t0 = r2(g + ti), t1 = r2(t0 + 2.0); dir('gabinete', 0, 'gabinete', D[1], g); porta(backW, [D[0] + 1.42, cut], 0.9, { gonzo: '-' });
+        atraves(0, D, x(g), r2(D[0] + 1.75), 0.9, TR); dir('tesouro', 0, 'tesouro', t0, t1); atraves(0, D, x(t1)); dir('servico', 0, 'servico', r2(t1 + ti), D[3]);
         return;
       }
       // (the study by the hall's door, the treasury behind it, the wall between the two off the middle window of the side; the chamber
       // over both, its floor their ceiling — the hall beside them keeps its height)
       const vt = 5.0; put('tesouro', 0, 'tesouro', [AUD[0], AUD[1], AUD[2], r2(vt - ti / 2)], { wing: 'fundo' }); put('gabinete', 0, 'gabinete', [AUD[0], r2(vt + ti / 2), AUD[2], AUD[3]], { wing: 'fundo' });
-      atraves(0, AUD, vt, r2(AUD[0] + 0.55), 0.9, TR); put('camara', 1, 'aposento', AUD, { wing: 'fundo' });
+      atraves(0, AUD, vt, r2(AUD[0] + 0.55), 0.9, TR);
+      // (the Egyptian's and the Aztec's windows of the wing of state are high ones, over these two rooms' ceiling: a slit in the wall of the hall, over
+      // the court's heads, gives each the hall's day)
+      if (EG || AZ) for (const v of [3.0, 6.3]) win(hallW[0], [hallW[0].a[0], v], 1.2, 0.6, 3.6);
       R.levels[1].areas = [R.levels[1].area.slice(), AUD.slice()];
-      // (the wing of state's front, over the study and the kitchen's end of the wing: a storey each there, the upper one the way into the chamber)
-      const um = r2(AUD[2] + ti / 2); backW.a = [um, cut]; inner(0, [I[0], cut], [um, cut], tc, H0); const w = inner(1, [I[0], cut], [um, cut], tc, H1, 'divisoria'); door(w, [uE, cut], 0.9, DOOR_H, 'porta');
-      // (the ground of the wings: the kitchen and the guard with the family's stair; the banquet, the whole wing, the servants' stair in its end)
-      const vg = r2(Math.min(E[1] + 3.9, E[3] - foot - run - 0.15 - ti)); esq('cozinha', 0, 'cozinha', E[1], vg); atraves(0, E, x(vg)); esq('guarda', 0, 'guarda', r2(vg + ti), E[3]); dir('banquete', 0, 'banquete', D[1], D[3]);
-      const v1 = r2(E[3] - foot); lance([E[0] + 0.05, v1 - run, E[0] + 0.05 + w0, v1], 0, -1, 'familia'); lance([D[2] - 0.05 - w1, v1 - run, D[2] - 0.05, v1], 0, -1, 'servico');
-      // (above: the family's hall at the stair, the gallery by the outer wall to the chamber, the children's beside it; the servants' at theirs, the guests' behind)
-      const up = V[bays.esquerda[1][1]].r[1], b = r2(up - ti), ug = r2(E[0] + 1.1); esq('familia', 1, 'familia', up, E[3]); atraves(1, E, x(b), uE);
-      put('galeria', 1, 'galeria', [E[0], E[1], ug, b], { wing: 'esquerda' }); put('filhos', 1, 'filhos', [r2(ug + ti), E[1], E[2], b], { wing: 'esquerda' }); aolongo(1, x(ug), E[1], b, b - 0.6);
-      dir('servico', 1, 'servico', up, D[3]); atraves(1, D, x(b), uD); dir('hospedes', 1, 'hospedes', D[1], b); return;
+      // (the wing of state's front, over the study and the back of the wing: a storey each there. Below, the door from the foot of the family's stair to
+      // the study; above, from its head to the chamber, on the bed's axis: the dressing room first, an opening, the bed)
+      const um = r2(AUD[2] + ti / 2), mu = r2((AUD[0] + AUD[2]) / 2); backW.a = [um, cut];
+      porta(inner(0, [I[0], cut], [um, cut], tc, H0), [r2(E[2] - 1.2), cut], 1.0, { gonzo: '+' });
+      porta(inner(1, [um, cut], [I[0], cut], tc, H1, 'divisoria'), [mu, cut], 0.9, { gonzo: '-' });
+      const vq = EG || AZ ? 6.2 : 7.0; put('camara', 1, 'aposento', [AUD[0], AUD[1], AUD[2], r2(vq - ti / 2)], { wing: 'fundo' }); put('vestir', 1, 'aposento', [AUD[0], r2(vq + ti / 2), AUD[2], AUD[3]], { wing: 'fundo' }); atraves(1, AUD, vq, mu, 1.6, { vao: 1, h: 3.0 });
+      // (the left wing: the guard at the back, the family's stair up along the outer wall, its foot by the kitchen's wall and its head by the
+      // chamber's door; the kitchen at the end of the wing. The wall between them off the court's door and the windows)
+      const d2 = (V[bays.esquerda[0][1]].r[1] + V[bays.esquerda[0][1]].r[3]) / 2; let vg = r2(Math.min(E[1] + 6.0, d2 - 0.6 - 0.08 - ti)); for (const [p, q] of jan('esquerda', 0)) if (vg + ti > p - 0.05 && vg < q + 0.05) vg = r2(q + 0.09);
+      R.cruza = r2(d2); esq('guarda', 0, 'guarda', E[1], vg); atraves(0, E, x(vg)); esq('cozinha', 0, 'cozinha', r2(vg + ti), E[3]);
+      const v0 = r2(Math.min(E[1] + 0.9, vg - 0.95 - run)); lance([E[0] + 0.05, v0, E[0] + 0.05 + w0, v0 + run], 0, -1, 'familia');
+      // (above: the family's hall round the stair's well, the children's at the end of the wing)
+      const q = AZ ? 16.35 : EG ? 19.05 : 18.3; esq('familia', 1, 'familia', E[1], q); atraves(1, E, x(q), r2(E[2] - 0.6), 0.9, { vira: 1, gonzo: '+' }); esq('filhos', 1, 'filhos', r2(q + ti), E[3]);
+      // (the right wing: the banquet hall, and beyond a wide opening its lower end — the sideboard, the musicians, the servants' door —; beside it the
+      // servants' stair, boxed against the outer wall, its door at the end of the box, its leaf against the front wall. Above, at its head, a passage across
+      // the wing: the guests' door toward the back, the servants' toward the front)
+      const jp = jan('direita', 1).filter(j => j[1] > E[1] + 4)[0], tb = 0.12, top = r2(Math.min(D[3] - 0.95 - run, jp[0] - 0.22)), ub = r2(D[2] - w1 - tb / 2 - 0.01), va = r2(top - 0.1);
+      dir('banquete', 0, 'banquete', D[1], r2(va - tb / 2)); put('banquete2', 0, 'banquete', [D[0], r2(va + tb / 2), r2(ub - tb / 2), D[3]], { wing: 'direita' });
+      atraves(0, D, va, r2((D[0] + ub - tb / 2) / 2), 2.0, { vao: 1, h: 3.4, t: tb }); aolongo(0, ub, va, D[3], r2(D[3] - 0.62), 0.85, { t: tb, vira: 1, gonzo: '+' });
+      put('escada-servico', 0, 'galeria', [r2(ub + tb / 2), r2(va + tb / 2), D[2], D[3]], { wing: 'direita' });
+      lance([D[2] - w1, top, D[2], top + run], 0, -1, 'servico', [D[2] - w1, top, D[2], D[3]]);
+      const pa = r2(top - 1.0); dir('hospedes', 1, 'hospedes', D[1], r2(pa - ti)); atraves(1, D, r2(pa - ti / 2), r2(D[0] + 0.55), 0.9, { vira: 1, gonzo: '-' }); dir('galeria-hospedes', 1, 'galeria', pa, top);
+      const Ds = [D[0], 0, r2(ub - tb / 2), 0]; put('servico', 1, 'servico', [D[0], r2(top + ti), Ds[2], D[3]], { wing: 'direita' }); atraves(1, [D[0], 0, D[2] - w1, 0], x(top), r2(Ds[2] - 0.5), 0.9, { gonzo: '+' }); aolongo(1, ub, r2(top + ti), D[3], undefined, 0, { t: tb }); return;
     }
     if (mid) { // ======== the great palace ========
       const uE = r2(E[2] - 0.9), uD = r2(D[2] - 0.65), bay = (s, lv, k) => V[bays[s][lv][k]].r;
       if (NO) {
         const e1 = bay('esquerda', 0, 0)[3], e2 = bay('esquerda', 0, 1)[3], t = r2(e1 + ti + 1.9); esq('cozinha', 0, 'cozinha', E[1], e1); atraves(0, E, x(e1)); esq('tesouro', 0, 'tesouro', r2(e1 + ti), t); atraves(0, E, x(t), r2(E[0] + 0.65), 0.9, TR);
         esq('gabinete', 0, 'gabinete', r2(t + ti), e2); atraves(0, E, x(e2)); esq('guarda', 0, 'guarda', r2(e2 + ti), E[3]);
-        const d2 = bay('direita', 0, 1)[3]; dir('familia', 0, 'aposento', D[1], d2); atraves(0, D, x(d2)); dir('servico', 0, 'servico', r2(d2 + ti), D[3]); return;
+        // (the ruler's own way: from the bed into the council, and through it to the throne)
+        const d2 = bay('direita', 0, 1)[3]; dir('familia', 0, 'aposento', D[1], d2); porta(backW, [D[0] + 0.8, cut], 0.9, { gonzo: '-' }); atraves(0, D, x(d2)); dir('servico', 0, 'servico', r2(d2 + ti), D[3]); return;
       }
-      const e1 = bay('esquerda', 0, 0)[3]; esq('cozinha', 0, 'cozinha', E[1], e1); atraves(0, E, x(e1), uE, 1.0); esq('banquete', 0, 'banquete', r2(e1 + ti), E[3]);
-      const t = r2(D[1] + 1.8), d2 = bay('direita', 0, 1)[3]; dir('tesouro', 0, 'tesouro', D[1], t); atraves(0, D, x(t), uD, 0.9, TR); dir('gabinete', 0, 'gabinete', r2(t + ti), d2); atraves(0, D, x(d2)); dir('guarda', 0, 'guarda', r2(d2 + ti), D[3]);
-      const s0 = r2(E[1] + foot); lance([E[0] + 0.05, s0, E[0] + 0.05 + w1, s0 + run], 0, 1, 'servico'); const v1 = r2(D[3] - foot); lance([D[2] - 0.05 - w0, v1 - run, D[2] - 0.05, v1], 0, -1, 'familia');
-      // (above the kitchen the servants', their stair's landing in it; along the court the gallery of the guests' two rooms)
-      const s1 = r2(s0 + run + land), gw = 1.2, ue = r2(E[2] - gw); esq('servico', 1, 'servico', E[1], s1); atraves(1, E, x(s1), r2(E[2] - gw / 2)); put('galeria-hospedes', 1, 'galeria', [ue, r2(s1 + ti), E[2], E[3]], { wing: 'esquerda' });
-      const q1 = bay('esquerda', 1, 2)[1], qa = r2(q1 - ti); aolongo(1, r2(ue - ti / 2), r2(s1 + ti), E[3], qa - 0.9, 0.9); door(R.walls[R.walls.length - 1], [r2(ue - ti / 2), r2(q1 + 0.9)], 0.9, DOOR_H, 'porta');
+      // (the servants' stair boxed along the outer wall, a vestibule at its foot: the guests come into it from the hall of audience, the servants from the kitchen;
+      // the kitchen has its day over the flight, through a high window of the box)
+      const e1 = bay('esquerda', 0, 0)[3], ub = r2(E[0] + w1 + 0.2), uk = r2(ub + ti), s0 = r2(E[1] + foot), jw = (E[1] + e1) / 2;
+      put('escada-servico', 0, 'galeria', [E[0], E[1], ub, e1], { wing: 'esquerda' }); put('cozinha', 0, 'cozinha', [uk, E[1], E[2], e1], { wing: 'esquerda' });
+      win(aolongo(0, x(ub), E[1], e1, r2(E[1] + 0.52), 0.85, { vira: 1, gonzo: '-' }), [x(ub), r2(jw + 0.3)], 1.5, 1.2, 3.2); porta(backW, [r2(E[0] + 0.7), cut], 0.9, { gonzo: '-' });
+      atraves(0, E, x(e1), uE, 1.0); esq('banquete', 0, 'banquete', r2(e1 + ti), E[3]);
+      lance([E[0] + 0.05, s0, E[0] + 0.05 + w1, s0 + run], 0, 1, 'servico', [E[0], E[1], ub, s0 + run]);
+      // (the treasury, a room one goes into, by the outer wall with its window; before it, at the court's door, the treasurer's room, and from it the study's
+      // second door; the study across the wing, its door from the guard: at the foot of the family's stair)
+      const d1 = bay('direita', 0, 0), t = r2((d1[1] + d1[3]) / 2 + 0.72), d2 = bay('direita', 0, 1)[3], ut = r2(D[0] + 1.4); put('tesouro', 0, 'tesouro', [r2(ut + ti), D[1], D[2], t], { wing: 'direita' }); dir('gabinete', 0, 'gabinete', r2(t + ti), d2);
+      put('tesoureiro', 0, 'gabinete', [D[0], D[1], ut, t], { wing: 'direita' }); aolongo(0, x(ut), D[1], t, r2(D[1] + 1.35), 0.9, { chave: 'tesouro', vira: 1, gonzo: '-' }); atraves(0, D, x(t), r2(D[0] + 0.7), 0.9, { gonzo: '-' });
+      atraves(0, D, x(d2), r2(D[2] - 2.2), 1.0, { gonzo: '-' }); dir('guarda', 0, 'guarda', r2(d2 + ti), D[3]); const v1 = r2(D[3] - foot); lance([D[2] - 0.05 - w0, v1 - run, D[2] - 0.05, v1], 0, -1, 'familia');
+      // (above the kitchen the servants', the stair's head outside it, in the passage that is the guests' way to their gallery along the court)
+      const s1 = r2(s0 + run + land), sp = r2(s0 + run), gw = 1.2, ue = r2(E[2] - gw); put('servico', 1, 'servico', [uk, E[1], E[2], r2(sp - ti)], { wing: 'esquerda' }); win(aolongo(1, x(ub), E[1], r2(sp - ti)), [x(ub), r2(jw)], 1.3, 1.6, 1.8); atraves(1, [ub, 0, E[2], 0], r2(sp - ti / 2), r2(E[2] - 0.7), 0.9, { vira: 1, gonzo: '+' });
+      esq('passagem', 1, 'galeria', sp, s1); atraves(1, E, x(s1), r2(E[2] - gw / 2), 1.0, { vao: 1 }); put('galeria-hospedes', 1, 'galeria', [ue, r2(s1 + ti), E[2], E[3]], { wing: 'esquerda' });
+      const q1 = bay('esquerda', 1, 2)[1], qa = r2(q1 - ti), gh = aolongo(1, r2(ue - ti / 2), r2(s1 + ti), E[3], qa - 0.9, 0.9); porta(gh, [r2(ue - ti / 2), r2(q1 + 0.9)], 0.9);
       put('hospedes', 1, 'hospedes', [E[0], r2(s1 + ti), r2(ue - ti), qa], { wing: 'esquerda' }); put('hospedes2', 1, 'hospedes', [E[0], q1, r2(ue - ti), E[3]], { wing: 'esquerda' }); inner(1, [E[0], x(qa)], [r2(ue - ti), x(qa)], ti, H1, 'divisoria');
-      const f0 = bay('direita', 1, 2)[1], fa = r2(f0 - ti), ca = bay('direita', 1, 0)[3], cb = r2(ca + ti), ud = r2(D[0] + gw); dir('familia', 1, 'familia', f0, D[3]); atraves(1, D, x(fa), r2(D[0] + gw / 2)); dir('camara', 1, 'aposento', D[1], ca); atraves(1, D, x(ca), r2(D[0] + gw / 2));
+      // (the family's: its hall at the stair, the gallery, the children's on it; the chamber at its end, the dressing room between the door and the bed)
+      const f0 = bay('direita', 1, 2)[1], fa = r2(f0 - ti), c0 = bay('direita', 1, 0), ca = c0[3], cb = r2(ca + ti), ud = r2(D[0] + gw), cp = r2((c0[1] + c0[3]) / 2 + winW / 2 + 0.1); dir('familia', 1, 'familia', f0, D[3]); atraves(1, D, x(fa), r2(D[0] + gw / 2)); dir('camara', 1, 'aposento', D[1], cp); dir('vestir', 1, 'aposento', r2(cp + ti), ca);
+      atraves(1, D, x(cp), r2((D[0] + D[2]) / 2), 1.6, { vao: 1, h: 3.0 }); atraves(1, D, x(ca), r2(D[0] + gw / 2), 0.9, { vira: 1, gonzo: '-' });
       put('galeria', 1, 'galeria', [D[0], cb, ud, fa], { wing: 'direita' }); put('filhos', 1, 'filhos', [r2(ud + ti), cb, D[2], fa], { wing: 'direita' }); aolongo(1, x(ud), cb, fa, r2((cb + fa) / 2)); return;
     }
     // ======== the colossal ========
     const F = k => V[bays.frente[0][k]].r, f0 = FW[1], f1 = FW[3], fm = r2((f0 + f1) / 2), fr = (nome, lv, fn, a, b, o) => put(nome, lv, fn, [a, f0, b, f1], Object.assign({ wing: 'frente' }, o || {}));
-    const canto = (lv, u, w, o) => door(frontW[lv], [r2(u), frontW[lv].a[1]], w || 0.9, DOOR_H, 'porta', o); // (a door from a side wing's end into the front wing's corner)
+    const canto = (lv, u, w, o) => porta(frontW[lv], [r2(u), frontW[lv].a[1]], w || 0.9, o); // (a door from a side wing's end into the front wing's corner)
     aolongo(0, x(F(1)[2]), f0, f1, fm, NO ? 0.9 : 1.6); aolongo(0, x(F(2)[2]), f0, f1, fm); aolongo(0, x(F(3)[2]), f0, f1); fr('guarda', 0, 'guarda', F(3)[0], F(3)[2]); fr('tesouro', 0, 'tesouro', F(4)[0], F(4)[2]); dir('gabinete', 0, 'gabinete', D[1], D[3]); canto(0, D[2] - 0.75, 0.9, TR);
+    porta(backW, [D[2] - 0.9, cut], 1.0, { gonzo: '+' }); // (the ruler's own way from the study to the council, and through it to the throne)
     if (NO) {
       const e1 = V[bays.esquerda[0][0]].r[3]; esq('cozinha', 0, 'cozinha', E[1], e1); atraves(0, E, x(e1)); esq('servico', 0, 'servico', r2(e1 + ti), E[3]);
       fr('familia', 0, 'familia', F(1)[0], F(1)[2]); aolongo(0, x(F(0)[2]), f0, f1, fm); fr('camara', 0, 'aposento', F(0)[0], F(0)[2]); return;
     }
-    // (the ground: one great kitchen, the servants' stair in it; the banquet from the vestibule to the corner, the kitchen's door in its end)
-    esq('cozinha', 0, 'cozinha', E[1], E[3]); canto(0, (E[0] + E[2]) / 2, 1.0); fr('banquete', 0, 'banquete', F(0)[0], F(1)[2]);
-    const s0 = r2(E[1] + foot); lance([E[0] + 0.05, s0, E[0] + 0.05 + w1, s0 + run], 0, 1, 'servico'); const u0 = r2(F(3)[0] + foot); lance([u0, f1 - 0.05 - w0, u0 + run, f1 - 0.05], 1, 0, 'familia');
-    // (above, the servants' over the kitchen; the gallery along the court with the three guests' rooms on it; the family's table over the
-    // vestibule, its hall at the stair, the gallery of the corner with the children's on it, and the chamber at the end of all)
-    esq('servico', 1, 'servico', E[1], E[3]); canto(1, (E[0] + E[2]) / 2); const gh = r2(f0 + 1.3), qh = r2(gh + ti), q = [[F(0)[0], F(0)[2]], [F(1)[0], r2(F(1)[0] + 3.4)], [r2(F(1)[0] + 3.4 + ti), F(1)[2]]];
+    // (the ground: one great kitchen, the servants' stair in its box beside it as in the great palace; the banquet from the vestibule to the corner, the kitchen's
+    // door in its end)
+    const ub = r2(E[0] + w1 + 0.2), uk = r2(ub + ti), sp = r2(E[3] - 1.1), s0 = r2(sp - run), bx = [E[1], E[3]], j0 = jan('esquerda', 0).filter(j => j[0] > E[1]); put('escada-servico', 0, 'galeria', [E[0], bx[0], ub, bx[1]], { wing: 'esquerda' }); put('cozinha', 0, 'cozinha', [uk, E[1], E[2], E[3]], { wing: 'esquerda' });
+    { const p = aolongo(0, x(ub), bx[0], bx[1], r2(E[1] + 0.52), 0.85, { vira: 1, gonzo: '-' }); const c = r2((j0[0][0] + j0[0][1]) / 2 + 0.35); win(p, [x(ub), c], 1.5, 2.2, 1.6); win(p, [x(ub), r2(c + 3.0)], 1.5, 1.2, 3.2); } porta(backW, [r2(E[0] + 0.7), cut], 0.9, { gonzo: '-' });
+    canto(0, (E[0] + E[2]) / 2, 1.0); fr('banquete', 0, 'banquete', F(0)[0], F(1)[2]); lance([E[0] + 0.05, s0, E[0] + 0.05 + w1, sp], 0, 1, 'servico', [E[0], E[1], ub, sp]); const u0 = r2(F(3)[0] + foot); lance([u0, f1 - 0.05 - w0, u0 + run, f1 - 0.05], 1, 0, 'familia');
+    // (above, the servants' over the kitchen, and past it the passage from the stair's head to the gallery along the court with the three guests' rooms on it; the
+    // family's table over the vestibule, its hall at the stair, the gallery of the corner with the children's on it, and the chamber at the end of all, behind
+    // its dressing room)
+    put('servico', 1, 'servico', [uk, E[1], E[2], r2(sp - ti)], { wing: 'esquerda' }); win(aolongo(1, x(ub), E[1], r2(sp - ti)), [x(ub), r2((j0[0][0] + j0[0][1]) / 2)], 1.3, 1.6, 1.8); atraves(1, [ub, 0, E[2], 0], r2(sp - ti / 2), r2(E[2] - 0.75), 0.9, { vira: 1, gonzo: '+' }); esq('passagem', 1, 'galeria', sp, E[3]);
+    canto(1, (E[0] + E[2]) / 2, 1.0, { vao: 1 }); const gh = r2(f0 + 1.3), qh = r2(gh + ti), q = [[F(0)[0], F(0)[2]], [F(1)[0], r2(F(1)[0] + 3.4)], [r2(F(1)[0] + 3.4 + ti), F(1)[2]]];
     put('galeria-hospedes', 1, 'galeria', [F(0)[0], f0, F(1)[2], gh], { wing: 'frente' }); const gp = inner(1, [F(0)[0], x(gh)], [F(1)[2], x(gh)], ti, H1, 'divisoria');
-    q.forEach(([a, b], k) => { put(k ? 'hospedes' + (k + 1) : 'hospedes', 1, 'hospedes', [a, qh, b, f1], { wing: 'frente' }); door(gp, [r2(b - 0.9), x(gh)], 0.9, DOOR_H, 'porta'); if (k) inner(1, [r2(a - ti / 2), qh], [r2(a - ti / 2), f1], ti, H1, 'divisoria'); });
+    q.forEach(([a, b], k) => { put(k ? 'hospedes' + (k + 1) : 'hospedes', 1, 'hospedes', [a, qh, b, f1], { wing: 'frente' }); porta(gp, [r2(b - 0.9), x(gh)]); if (k) inner(1, [r2(a - ti / 2), qh], [r2(a - ti / 2), f1], ti, H1, 'divisoria'); });
     aolongo(1, x(F(1)[2]), f0, f1, f0 + 0.65); fr('jantar', 1, 'jantar', F(2)[0], F(2)[2]); aolongo(1, x(F(2)[2]), f0, f1, f0 + 1.2, 1.2); fr('familia', 1, 'familia', F(3)[0], F(3)[2]); aolongo(1, x(F(3)[2]), f0, f1, f0 + 0.7);
-    const ga = r2(f0 + 1.4); put('galeria', 1, 'galeria', [F(4)[0], f0, F(4)[2], ga], { wing: 'frente' }); put('filhos', 1, 'filhos', [F(4)[0], r2(ga + ti), F(4)[2], f1], { wing: 'frente' }); const fp = inner(1, [F(4)[0], x(ga)], [F(4)[2], x(ga)], ti, H1, 'divisoria'); door(fp, [r2((F(4)[0] + F(4)[2]) / 2), x(ga)], 0.9, DOOR_H, 'porta');
-    dir('camara', 1, 'aposento', D[1], D[3]); canto(1, (D[0] + D[2]) / 2); void L; void C;
+    const ga = r2(f0 + 1.4); put('galeria', 1, 'galeria', [F(4)[0], f0, F(4)[2], ga], { wing: 'frente' }); put('filhos', 1, 'filhos', [F(4)[0], r2(ga + ti), F(4)[2], f1], { wing: 'frente' }); const fp = inner(1, [F(4)[0], x(ga)], [F(4)[2], x(ga)], ti, H1, 'divisoria'); porta(fp, [r2((F(4)[0] + F(4)[2]) / 2), x(ga)]);
+    const cq = r2(D[3] - 2.9), mu = r2((D[0] + D[2]) / 2); dir('camara', 1, 'aposento', D[1], cq); atraves(1, D, x(cq), mu, 1.6, { vao: 1, h: 3.0 }); dir('vestir', 1, 'aposento', r2(cq + ti), D[3]); canto(1, mu); void L; void C; void H0;
   }
   function risco(st, n) {
     const L = n * TILE, big = n >= 10, mid = !big && n >= 8; const NO = st === 'nordico', EG = st === 'egipcio', RO = st === 'romano', AZ = st === 'asteca';
@@ -297,15 +341,15 @@
     }
     // (the partitions either side of the throne hall — its doors to the side halls near its front)
     const tvd = r2(BW[3] - 2.2);
-    for (const x of [r2(hall[0] - ti / 2), r2(hall[1] + ti / 2)]) { const w = inner(0, [x, BW[1]], [x, BW[3]], ti, Hw, 'divisoria'); door(w, [x, tvd], 1.2, NO ? DOOR_H : 3.2, 'porta'); }
-    palaceRooms(R, { room, inner, door, hOf, BW, AUD, LW, RW, FW, V, bays, backW, frontW, cut });
+    const hallW = []; for (const x of [r2(hall[0] - ti / 2), r2(hall[1] + ti / 2)]) { const w = inner(0, [x, BW[1]], [x, BW[3]], ti, Hw, 'divisoria'); hallW.push(w); door(w, [x, tvd], 1.2, NO ? DOOR_H : 3.2, 'porta'); }
+    palaceRooms(R, { room, inner, door, win, hOf, BW, AUD, LW, RW, FW, V, bays, backW, frontW, hallW, cut, winW: WIN.w });
     // ---- the pieces on the floors of the courts: the court's fountain (where one drinks) and what stands in the courts — the
     // cypresses, the palms, the statues on their pedestals, the pylon's towers, the braziers —: solid, as the god paints them ----
     const cu = r2((courtR[0] + courtR[2]) / 2), cv = r2((courtR[1] + courtR[3]) / 2);
     R.fonte = { c: [cu, cv], r: big ? 1.4 : 1.1, y1: r2(Hp + 0.6) };
     const solid = (room2, r, h, k, o) => R.pieces.push(Object.assign({ room: room2, r: r.map(r2), h: r2(h), k }, o || {}));
     // (in the corners, off the doors in the middle of the rooms; the palm with its crown under the sky: PALM)
-    const inset = EG ? r2(PALM.s + PALM.off) : 0.9; const cor = (dx, dy) => [r2(dx < 0 ? courtR[0] + inset : courtR[2] - inset), r2(dy < 0 ? courtR[1] + inset : courtR[3] - inset)];
+    const inset = EG ? r2(PALM.s + PALM.off) : 0.9; const cor = (dx, dy) => [r2(mid && dy < 0 ? L / 2 + dx * 6.5 : dx < 0 ? courtR[0] + inset : courtR[2] - inset), r2(dy < 0 ? courtR[1] + inset : courtR[3] - inset)]; // (the great palace's: between the doors of the side halls — they stood on their threshold: L-2323 — and the hall's windows)
     for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { if (!big && dy > 0 && !NO) continue; const [x, y] = cor(dx, dy); solid(cRoom, [x - 0.4, y - 0.4, x + 0.4, y + 0.4], EG ? PALM.h : NO ? 1.1 : AZ ? 1.0 : 4.8, EG ? 'palmeira' : NO ? 'pedra' : AZ ? 'braseiro' : 'cipreste'); }
     if (EG) { // (the pylon's towers either side of the gate, in the front corners of the court — the colossal's of honour)
       const Y = big ? yard : courtR; const fy = big ? r2(yard[3] - 0.3) : r2(Vp - 0.3); const d = big ? 3.0 : 2.4; const g0 = r2(L / 2 - gw / 2 - 0.05), g1 = r2(L / 2 + gw / 2 + 0.05);
