@@ -322,9 +322,9 @@ def severo():
     q = rc.pessoa('um'); H['pregas'] = q['pregas']; H['T']['prega_costas'] = q['T']['prega_costas']; P.update(toga_h=4.5, toga_barriga=30, toga_x=100, toga_y=-160)
     C = cabeca_viva(H, 1.0, 0, -3.6, [((14, 17, 88), (12, 11, 22), (-1.6, -5.2, 1.6)), ((40, 21, 78), (16, 10, 22), (1.0, .6, 1.8)), ((0, -98, 80), (24, 16, 26), (0, 1.5, 3.0))], ([(8, 10.5), (17, 13.6), (27, 17), (37, 18.2), (47, 15), (55, 8)], dict(grosso=1.85, alto=2.3, n=150, treme=2.2)), (.12, .13, .02), 'curto', 'severo')
     M = rb.Massa(); B = Busto(M, C, (0, 1.7, 0)); Q = B.Q
-    q = v3(-.055, 1.445, .200); vem = un((.30, .80, .20)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .22 + v3(-.04, 0, -.02), q, .040, .027, .02); c = mao(W_, q, vem, eixo=(.15, .25, 1.), lado=-1, tag='mao'); bolsa(M, c + v3(.018, -.022, .022), .95)
-    V = rb.Vista(M, CAM(-.24, .0, alvo=(-.004, 1.650, 0), abre=11.4)); F = fundo('#7a5a1c', '#3a2408', '#c09a40', 43)
-    poe(F, V, pedras(pele=rb.Pedra('#eddcc4', '#8f6247', .42), mao=rb.Pedra('#eddcc4', '#8f6247', .42), labio=rb.Pedra('#c39078', '#7a4434', .4), cabelo=rb.Pedra('#cfc8bc', '#5e5148', .46), sobr=rb.Pedra('#4a3428', '#1a0f0a', .5), bolsa=rb.Pedra('#a03a20', '#3e100a', .40), pano=rb.Pedra('#e9e2d6', '#7c6450', .5), iris=rb.Pedra('#5c6a70', '#20282c', .2)), campo='#3c2609', z=.003, alto=.026)
+    q = v3(-.105, 1.512, .195); vem = un((.30, .80, .20)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .22 + v3(-.04, 0, -.02), q, .040, .027, .02); c = mao(W_, q, vem, eixo=(.15, .25, 1.), lado=-1, tag='mao'); bolsa(M, c + v3(.018, -.022, .022), .86)
+    V = rb.Vista(M, CAM(-.24, .0, alvo=(-.004, 1.640, 0), abre=11.6)); F = fundo('#7a5a1c', '#3a2408', '#c09a40', 43)
+    poe(F, V, pedras(pele=rb.Pedra('#eddcc4', '#8f6247', .42), mao=rb.Pedra('#eddcc4', '#8f6247', .42), labio=rb.Pedra('#c39078', '#7a4434', .4), cabelo=rb.Pedra('#cfc8bc', '#5e5148', .46), sobr=rb.Pedra('#4a3428', '#1a0f0a', .5), bolsa=rb.Pedra('#a03a20', '#3e100a', .40), pano=rb.Pedra('#8b95a0', '#2c3038', .5), iris=rb.Pedra('#5c6a70', '#20282c', .2)), campo='#3c2609', z=.003, alto=.026)
     B.pinta(F, V, 'pele', mancha((0, -38, 112), (10, 9, 16)), '#ff9a80', .30); return acaba_pintura(F)
 
 
