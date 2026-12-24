@@ -79,9 +79,9 @@ if ( fiCobre < 0.02 ) discard;
 float fiS = fiHash( floor( vFF.y * 255.0 ), 9.0 ); vec3 fiEsc = mix( fiRaiz, fiPonta, smoothstep( 0.05, 1.0, fiPara ) ) * ( 0.62 + 0.76 * mix( fiN, 0.5, saturate( fiLod * 0.25 ) ) ) * ( 0.90 + 0.20 * fiS );
 float fiQ = 0.10 + 0.13 * min( fiLod, 4.0 ); fiAlvura = 1.0 - smoothstep( vFF.z - fiQ, vFF.z + fiQ, fract( fiN * 7.0 + vFF.y ) * 0.999 ); fiAlvura = mix( fiAlvura, vFF.z, saturate( fiLod * 0.3 - 0.3 ) ); fiAlvura *= step( 0.004, vFF.z );
 fiCor = mix( fiEsc, fiAlvo * ( 0.85 + 0.25 * fiN ), fiAlvura );
-if ( fiTipo > 1.5 && fiTipo < 2.5 ) fiCor *= 0.45; // (a lash is darker than the hair of the head)
+if ( fiTipo > 1.5 && fiTipo < 2.5 ) fiCor *= 0.22; // (a lash is darker than the hair of the head)
 // how much light comes to it: its place in the hair, and its place in its lock
-fiLuz = vFF.x * mix( 0.34, 1.0, smoothstep( 0.05, 0.85, fiCasco ? fiA.r * 0.6 : fiA.r ) );
+fiLuz = ( fiTipo > 2.5 ? 0.8 : fiTipo > 1.5 ? 0.45 : 1.0 ) * vFF.x * mix( 0.34, 1.0, smoothstep( 0.05, 0.85, fiCasco ? fiA.r * 0.6 : fiA.r ) );
 diffuseColor = vec4( fiCor, fiCobre );
 `;
   const NORMAL = `
