@@ -18,7 +18,7 @@
 //  Only seen: nothing of the world read or written, nothing taken from its chance.
 // ============================================================
 (function (G) {
-  const Bl = G.Blocos3D = {}; Bl.SEM = 512; Bl.TETO = 64 * 1048576; const agora = () => performance.now();
+  const Bl = G.Blocos3D = {}; Bl.SEM = 512; const agora = () => performance.now();
   const BYTES = Bl.BYTES = { cor: 8, corte: 16, relevo: 16, mascara: 8 }; // (a block of four by four points)
   // ------------------------------ one block of colour (BC1) ------------------------------
   // the sixteen points lie near a line: its direction, its two ends in 5, 6 and 5 bits, each point the nearest of four steps between them;
@@ -37,8 +37,15 @@
     let vira = 0; if (a < b) { const t = a; a = b; b = t; vira = 1; } out[o] = a & 255; out[o + 1] = a >> 8; out[o + 2] = b & 255; out[o + 3] = b >> 8;
     for (let j = 0; j < 4; j++) { let v = 0; if (a !== b) for (let i = 0; i < 4; i++) v |= VEZ[vira ? 3 - I[j * 4 + i] : I[j * 4 + i]] << (i * 2); out[o + 4 + j] = v; }
   }
-  function cor(px, w, h, x0, y0, out, o) {
-    let mr = 0, mg = 0, mb = 0, lo = 1e9, hi = -1e9; for (let j = 0, k = 0; j < 4; j++) { const y = Math.min(h - 1, y0 + j) * w; for (let i = 0; i < 4; i++, k++) { const p = (y + Math.min(w - 1, x0 + i)) * 4; mr += R[k] = px[p]; mg += Gg[k] = px[p + 1]; mb += B[k] = px[p + 2]; } } mr /= 16; mg /= 16; mb /= 16;
+  // (a point wholly cut out comes black from a canvas, and the card mixes it with its neighbour at the edge: a dark rim round every lock. It
+  // takes the colour of what is seen in the block and two points round it, each by how much it is seen; false: nothing is — L-2809)
+  const VI = [0, 0, 0]; function vista(px, w, h, x0, y0) {
+    let a = 0, x = 0, y = 0, z = 0; const i1 = Math.min(w, x0 + 6), j1 = Math.min(h, y0 + 6); for (let j = Math.max(0, y0 - 2); j < j1; j++) for (let i = Math.max(0, x0 - 2); i < i1; i++) { const p = (j * w + i) * 4, k = px[p + 3]; if (k) { a += k; x += px[p] * k; y += px[p + 1] * k; z += px[p + 2] * k; } }
+    if (!a) return false; VI[0] = x / a; VI[1] = y / a; VI[2] = z / a; return true;
+  }
+  function vazia(px, w, h, x0, y0) { const i1 = Math.min(w, x0 + 4), j1 = Math.min(h, y0 + 4); for (let j = y0; j < j1; j++) for (let i = x0; i < i1; i++) if (!px[(j * w + i) * 4 + 3]) return true; return false; }
+  function cor(px, w, h, x0, y0, out, o, corte) {
+    const V = corte && vazia(px, w, h, x0, y0) && vista(px, w, h, x0, y0); let mr = 0, mg = 0, mb = 0, lo = 1e9, hi = -1e9; for (let j = 0, k = 0; j < 4; j++) { const y = Math.min(h - 1, y0 + j) * w; for (let i = 0; i < 4; i++, k++) { const p = (y + Math.min(w - 1, x0 + i)) * 4; if (V && !px[p + 3]) { mr += R[k] = VI[0]; mg += Gg[k] = VI[1]; mb += B[k] = VI[2]; continue; } mr += R[k] = px[p]; mg += Gg[k] = px[p + 1]; mb += B[k] = px[p + 2]; } } mr /= 16; mg /= 16; mb /= 16;
     let rr = 0, rg = 0, rb = 0, gg = 0, gb = 0, bb = 0; for (let k = 0; k < 16; k++) { const r = R[k] - mr, g = Gg[k] - mg, b = B[k] - mb; rr += r * r; rg += r * g; rb += r * b; gg += g * g; gb += g * b; bb += b * b; }
     if (rr + gg + bb < 6) { if (!LISO) liso(); const r = Math.round(mr) * 2, g = Math.round(mg) * 2, b = Math.round(mb) * 2, a = LISO[31], c = LISO[63]; I0.fill(1); const e0 = (a[r] << 11) | (c[g] << 5) | a[b], e1 = (a[r + 1] << 11) | (c[g + 1] << 5) | a[b + 1]; return escreve1(e0, e1, I0, out, o); }
     let x = rr, y = gg, z = bb; if (rr >= gg && rr >= bb) { y = rg; z = rb; } else if (gg >= bb) { x = rg; z = gb; } else { x = rb; y = gb; }
@@ -61,7 +68,9 @@
     if (hi - lo > 8) for (let n = 0; n < 2 && e > 0; n++) { let aa = 0, ab = 0, bb = 0, x = 0, y = 0; for (let k = 0; k < 16; k++) { const v = P[k] / 7, u = 1 - v; aa += u * u; ab += u * v; bb += v * v; x += u * N[k]; y += v * N[k]; } const D = aa * bb - ab * ab; if (!(D > 1e-6)) break; const c = Math.max(0, Math.min(255, Math.round((x * bb - y * ab) / D))), d = Math.max(0, Math.min(255, Math.round((y * aa - x * ab) / D))); if (c <= d || (c === a && d === b)) break; const f = oito(c, d, Q); if (f >= e) break; e = f; a = c; b = d; const t = P; P = Q; Q = t; }
     out[o] = a; out[o + 1] = b; for (let m = 0; m < 2; m++) { let v = 0; for (let i = 0; i < 8; i++) { const s = P[m * 8 + i]; v |= (s === 0 ? 0 : s === 7 ? 1 : s + 1) << (i * 3); } out[o + 2 + m * 3] = v & 255; out[o + 3 + m * 3] = (v >> 8) & 255; out[o + 4 + m * 3] = (v >> 16) & 255; }
   }
-  function bloco(tipo, px, w, h, x, y, out, o) { if (tipo === 'cor') cor(px, w, h, x, y, out, o); else if (tipo === 'corte') { numero(px, w, h, x, y, 3, out, o); cor(px, w, h, x, y, out, o + 8); } else if (tipo === 'relevo') { numero(px, w, h, x, y, 0, out, o); numero(px, w, h, x, y, 1, out, o + 8); } else numero(px, w, h, x, y, 0, out, o); }
+  // (a block of a picture that stays as it is, its cut out points tinted)
+  function tinge(px, w, h, x0, y0, m) { const V = vazia(px, w, h, x0, y0) && vista(px, w, h, x0, y0), i1 = Math.min(w, x0 + 4), j1 = Math.min(h, y0 + 4); for (let j = y0; j < j1; j++) for (let i = x0; i < i1; i++) { const p = (j * w + i) * 4, c = V && !px[p + 3]; for (let k = 0; k < 3; k++) m[p + k] = c ? VI[k] + 0.5 | 0 : px[p + k]; m[p + 3] = px[p + 3]; } }
+  function bloco(tipo, px, w, h, x, y, out, o) { if (tipo === 'cor') cor(px, w, h, x, y, out, o); else if (tipo === 'corte') { numero(px, w, h, x, y, 3, out, o); cor(px, w, h, x, y, out, o + 8, true); } else if (tipo === 'relevo') { numero(px, w, h, x, y, 0, out, o); numero(px, w, h, x, y, 1, out, o + 8); } else numero(px, w, h, x, y, 0, out, o); }
   // ------------------------------ the smaller pictures ------------------------------
   let LIN = null, VOLTA = null; function escalas() { LIN = new Float32Array(256); for (let i = 0; i < 256; i++) { const c = i / 255; LIN[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); } VOLTA = new Uint8Array(4097); for (let i = 0; i <= 4096; i++) { const c = i / 4096; VOLTA[i] = Math.round((c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055) * 255); } }
   // (a row of the half-size picture; the colour of what is cut out weighs what it is seen: no dark rim round a lock of hair)
@@ -73,12 +82,13 @@
   }
   // ------------------------------ a picture, in slices ------------------------------
   // px: RGBA of w × h (each a power of two, four at the least) → { passo(ms) → true when done, mips: [{ data, width, height }] }
-  Bl.obra = function (px, w, h, tipo) {
-    if (!BYTES[tipo] || !Bl.vale(w) || !Bl.vale(h)) throw new Error(`uma imagem ${tipo} de ${w}×${h} não se faz em blocos`); const by = BYTES[tipo], O = { mips: [], feito: false, w, h, tipo }; let a = px, b = null, y = 0, x = 0, meia = 0; const novo = () => O.mips.push({ data: new Uint8Array(Math.ceil(w / 4) * Math.ceil(h / 4) * by), width: w, height: h }); novo();
+  // cru: the same smaller pictures as they are, four bytes a point — for the card without blocks, whose own halving knows no light and no lock
+  Bl.obra = function (px, w, h, tipo, cru) {
+    if (!BYTES[tipo] || !Bl.vale(w) || !Bl.vale(h)) throw new Error(`uma imagem ${tipo} de ${w}×${h} não se faz em blocos`); const by = BYTES[tipo], O = { mips: [], feito: false, w, h, tipo }; let a = px, b = null, y = 0, x = 0, meia = 0; const novo = () => O.mips.push({ data: !cru ? new Uint8Array(Math.ceil(w / 4) * Math.ceil(h / 4) * by) : tipo === 'corte' ? new Uint8Array(w * h * 4) : a, width: w, height: h }); novo();
     O.passo = function (ms) {
       if (O.feito) return true; const t0 = agora(); let n = 0; for (;;) {
         if (meia) { const H = Math.max(1, h >> 1); linhaMenor(tipo, a, w, h, b, y); n += w >> 3; if (++y >= H) { a = b; b = null; w = Math.max(1, w >> 1); h = H; y = 0; meia = 0; novo(); } } else {
-          const m = O.mips[O.mips.length - 1].data, W = Math.ceil(w / 4); bloco(tipo, a, w, h, x * 4, y * 4, m, (y * W + x) * by); n++; if (++x >= W) { x = 0; if (++y * 4 >= h) { y = 0; if (w === 1 && h === 1) { a = null; O.feito = true; return true; } b = new Uint8Array(Math.max(1, w >> 1) * Math.max(1, h >> 1) * 4); meia = 1; } } }
+          const m = O.mips[O.mips.length - 1].data, W = Math.ceil(w / 4); if (!cru) bloco(tipo, a, w, h, x * 4, y * 4, m, (y * W + x) * by); else if (tipo === 'corte') tinge(a, w, h, x * 4, y * 4, m); else { x = W; y = h; } n++; if (++x >= W) { x = 0; if (++y * 4 >= h) { y = 0; if (w === 1 && h === 1) { a = null; O.feito = true; return true; } b = new Uint8Array(Math.max(1, w >> 1) * Math.max(1, h >> 1) * 4); meia = 1; } } }
         if (n >= 48) { n = 0; if (agora() - t0 >= ms) return false; } }
     }; return O;
   };
@@ -94,24 +104,37 @@
   const FORM = tipo => ({ cor: THREE.RGB_S3TC_DXT1_Format, corte: THREE.RGBA_S3TC_DXT5_Format, relevo: THREE.RED_GREEN_RGTC2_Format, mascara: THREE.RED_RGTC1_Format })[tipo]; const olho = tipo => (tipo === 'cor' || tipo === 'corte' ? THREE.SRGBColorSpace : THREE.NoColorSpace);
   const VIVAS = new Map(); Bl.pesa = () => { let s = 0; for (const v of VIVAS.values()) s += v; return s; }; const conta = (t, by) => { VIVAS.set(t, by); t.addEventListener('dispose', () => VIVAS.delete(t)); return t; };
   function veste(t, tipo, o) { t.colorSpace = olho(tipo); t.wrapS = t.wrapT = o.repete === false ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = o.aniso || 4; t.userData = Object.assign(t.userData || {}, { tipo }); t.needsUpdate = true; return t; }
-  // the picture's points: from an address, an image or numbers, at the side asked; its foot first, as the card reads it — a strip of rows at a time
-  function pontos(fonte, lado, cai) {
-    const E = { px: null, w: 0, h: 0, erro: null }; const mede = (w, h) => { const k = Math.min(1, lado / Math.max(w, h)); const p = n => Math.max(4, 1 << Math.round(Math.log2(n * k))); E.w = p(w); E.h = p(h); }; let im = null, cx = null, y = 0;
-    if (fonte && fonte.px) { E.w = fonte.w; E.h = fonte.h; let a = fonte.px; while (Math.max(E.w, E.h) > lado) { const W = Math.max(1, E.w >> 1), H = Math.max(1, E.h >> 1), b = new Uint8Array(W * H * 4); for (let j = 0; j < H; j++) linhaMenor(cai, a, E.w, E.h, b, j); a = b; E.w = W; E.h = H; } E.px = a; E.passo = () => true; return E; }
-    const toma = i => { im = i; mede(i.naturalWidth || i.width, i.naturalHeight || i.height); };
-    if (typeof fonte === 'string') { const i = new Image(); i.onload = () => { if (i.decode) i.decode().then(() => toma(i), () => toma(i)); else toma(i); }; i.onerror = () => { E.erro = 'a imagem não abriu'; }; i.src = fonte; } else toma(fonte);
+  // the picture's points: from an address, an image or numbers, at the side asked; its foot first, as the card reads it. All in slices — read by
+  // strips of rows at its own size, then halved row by row (in the light's scale, or as directions: linhaMenor) —: halved whole in one step it
+  // was a frame of thirty to a hundred milliseconds (L-2807)
+  const pot = n => Math.max(4, 1 << Math.round(Math.log2(n))), FAIXA = 32;
+  function pontos(fonte, lado, tipo) {
+    const E = { px: null, w: 0, h: 0, erro: null }; let b = null, j = 0;
+    const metade = (t0, ms) => { while (Math.max(E.w, E.h) > lado) { const W = Math.max(1, E.w >> 1), H = Math.max(1, E.h >> 1); if (!b) { b = new Uint8Array(W * H * 4); j = 0; } while (j < H) { linhaMenor(tipo, E.px, E.w, E.h, b, j++); if (agora() - t0 >= ms) return false; } E.px = b; b = null; E.w = W; E.h = H; } return true; };
+    if (fonte && fonte.px) { E.w = fonte.w; E.h = fonte.h; E.px = fonte.px; E.passo = ms => metade(agora(), ms); return E; }
+    let im = null, lida = false, w = 0, h = 0, cx = null, y = 0; const abre = abreImagem(fonte, i => { im = i; }, m => { E.erro = m; });
     E.passo = function (ms) {
-      if (E.erro) throw new Error(E.erro); if (!im) return false; const t0 = agora(); if (!cx) { const c = document.createElement('canvas'); c.width = E.w; c.height = E.h; cx = c.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' }); cx.imageSmoothingQuality = 'high'; cx.translate(0, E.h); cx.scale(1, -1); cx.drawImage(im, 0, 0, E.w, E.h); E.px = new Uint8Array(E.w * E.h * 4); return false; }
-      while (y < E.h && agora() - t0 < ms) { const n = Math.min(32, E.h - y); E.px.set(cx.getImageData(0, y, E.w, n).data, y * E.w * 4); y += n; } if (y < E.h) return false; cx = im = null; return true;
+      if (E.erro) throw new Error(E.erro); const t0 = agora(); if (lida) return metade(t0, ms); if (!im) { if (abre) while (abre() && agora() - t0 < ms); return false; }
+      if (!cx) { w = im.naturalWidth || im.width; h = im.naturalHeight || im.height; if (!(w > 0 && h > 0)) throw new Error('a imagem veio vazia'); E.w = pot(w); E.h = pot(h); const c = document.createElement('canvas'); c.width = E.w; c.height = FAIXA; cx = c.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' }); cx.imageSmoothingQuality = 'high'; cx.globalCompositeOperation = 'copy'; E.px = new Uint8Array(E.w * E.h * 4); return false; }
+      // (a strip: turned over, its foot first; an image whose sides are no powers of two is stretched to the nearest as it is read)
+      for (const k = h / E.h; y < E.h;) { const n = Math.min(FAIXA, E.h - y); cx.setTransform(1, 0, 0, -1, 0, n); cx.drawImage(im, 0, (E.h - y - n) * k, w, n * k, 0, 0, E.w, n); E.px.set(cx.getImageData(0, 0, E.w, n).data, y * E.w * 4); y += n; if (agora() - t0 >= ms) return false; }
+      if (im.close) im.close(); im = cx = null; lida = true; return false;
     }; return E;
+  }
+  // an image opened out of the page's own thread: a pack's own (data:…;base64,…) as a file in memory, its letters read a piece at a time; anything
+  // else, and where a browser has no such door, by an Image. Answers what is left to do in slices, or null
+  function abreImagem(fonte, veio, erro) {
+    if (typeof fonte !== 'string') { veio(fonte); return null; } const M = typeof createImageBitmap === 'function' && /^data:(image\/[\w.+-]+);base64,/.exec(fonte.slice(0, 64));
+    const porImagem = () => { const i = new Image(); i.onload = () => { if (i.decode) i.decode().then(() => veio(i), () => veio(i)); else veio(i); }; i.onerror = () => erro('a imagem não abriu'); i.src = fonte; }; if (!M) { porImagem(); return null; }
+    const P = []; let k = M[0].length; return () => { if (k < 0) return false; if (k < fonte.length) { const t = atob(fonte.slice(k, k += 65536)), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); P.push(u); return true; } k = -1; createImageBitmap(new Blob(P, { type: M[1] }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(veio, porImagem); return false; };
   }
   // a picture asked for: pronto(tex) when it is on the card (null: it did not come). The queue's 'molde', unless said otherwise
   Bl.pede = function (nome, o) {
     const tipo = o.tipo || 'cor', bom = Bl.tem(tipo), lado = Math.min(o.lado || 1024, bom ? 1 << 13 : Bl.SEM); let P = null, O = null;
     return G.Fila.pede('blocos:' + nome, { prio: o.prio === undefined ? 'molde' : o.prio, perto: o.perto, pagina: o.pagina !== false, passo(ms) {
       try {
-        if (!P) P = pontos(o.fonte, lado, tipo); if (!O) { if (!P.passo(ms)) return false; if (!bom) { const t = conta(veste(new THREE.DataTexture(P.px, P.w, P.h, THREE.RGBAFormat), tipo, o), P.w * P.h * 16 / 3 | 0); t.generateMipmaps = true; o.pronto(t); return true; } O = Bl.obra(P.px, P.w, P.h, tipo); P = { passo: () => true }; return false; }
-        if (!O.passo(ms)) return false; const t = conta(veste(new THREE.CompressedTexture(O.mips, O.w, O.h, FORM(tipo)), tipo, o), Bl.peso(O.w, O.h, tipo)); t.generateMipmaps = false; o.pronto(t);
+        if (!P) P = pontos(o.fonte, lado, tipo); if (!O) { if (!P.passo(ms)) return false; O = Bl.obra(P.px, P.w, P.h, tipo, !bom); P = { passo: () => true }; return false; }
+        if (!O.passo(ms)) return false; if (!bom) { const q = new THREE.DataTexture(O.mips[0].data, O.w, O.h, THREE.RGBAFormat); q.mipmaps = O.mips; conta(veste(q, tipo, o), O.w * O.h * 16 / 3 | 0); q.generateMipmaps = false; o.pronto(q); return true; } const t = conta(veste(new THREE.CompressedTexture(O.mips, O.w, O.h, FORM(tipo)), tipo, o), Bl.peso(O.w, O.h, tipo)); t.generateMipmaps = false; o.pronto(t);
       } catch (e) { o.pronto(null); throw e; } return true; } }); // (the queue counts it as a module's error)
   };
   // one picture of many layers, all of a side: { tex, poe(k, fonte, perto, feito) } — a layer is empty until its picture is made
@@ -120,9 +143,11 @@
     if (bom) { const M = []; let w = L; for (;;) { M.push({ data: new Uint8Array(Math.ceil(w / 4) ** 2 * BYTES[tipo] * n), width: w, height: w }); if (w === 1) break; w >>= 1; } t = new THREE.CompressedArrayTexture(M, L, L, n, FORM(tipo)); t.generateMipmaps = false; by = Bl.peso(L, L, tipo) * n; } else { t = new THREE.DataArrayTexture(new Uint8Array(L * L * 4 * n), L, L, n); t.format = THREE.RGBAFormat; t.generateMipmaps = true; by = L * L * n * 16 / 3 | 0; }
     conta(veste(t, tipo, o), by); const S = { tex: t, lado: L, camadas: n, tipo, tem: new Set() };
     S.poe = function (k, fonte, perto, feito) { if (!(k >= 0 && k < n)) return false; let P = null, O = null; return G.Fila.pede('blocos:' + nome + ':' + k, { prio: 'molde', perto, pagina: true, passo(ms) {
-      try { if (!P) P = pontos(fonte, L, tipo); if (!O) { if (!P.passo(ms)) return false; if (P.w !== L || P.h !== L) throw new Error(`a camada ${k} de ${nome} é ${P.w}×${P.h}, a pilha ${L}`); if (bom) { O = Bl.obra(P.px, L, L, tipo); return false; } t.image.data.set(P.px, L * L * 4 * k); } else { if (!O.passo(ms)) return false; O.mips.forEach((m, i) => t.mipmaps[i].data.set(m.data, m.data.length * k)); }
+      try { if (!P) P = pontos(fonte, L, tipo); if (!O) { if (!P.passo(ms)) return false; if (P.w !== L || P.h !== L) throw new Error(`a camada ${k} de ${nome} é ${P.w}×${P.h}, a pilha ${L}`); O = Bl.obra(P.px, L, L, tipo, !bom); return false; } if (!O.passo(ms)) return false; if (bom) O.mips.forEach((m, i) => t.mipmaps[i].data.set(m.data, m.data.length * k)); else t.image.data.set(O.mips[0].data, L * L * 4 * k);
         t.addLayerUpdate(k); t.needsUpdate = true; S.tem.add(k); if (feito) feito(true); } catch (e) { if (feito) feito(false); throw e; } return true; } }); };
     S.larga = () => { for (let k = 0; k < n; k++) G.Fila.tira('blocos:' + nome + ':' + k); t.dispose(); }; return S;
   };
-  Bl.check = () => (Bl.pesa() > Bl.TETO ? [`as imagens de gente e de bicho pesam ${(Bl.pesa() / 1048576).toFixed(1)} MB na placa, o teto é ${Bl.TETO / 1048576}`] : []);
+  // (what they may weigh on the card: the ladder's, by the quality of now — 200 MB on the Alta, 450 on the Ultra (§5.3). The 64 MB are the FILES': guard 857 — L-2808)
+  Bl.teto = () => (G.Niveis ? G.Niveis.teto().memoria[1] : 200) * 1048576;
+  Bl.check = () => { const t = Bl.teto(), p = Bl.pesa(); return p > t ? [`as imagens de gente e de bicho pesam ${(p / 1048576).toFixed(1)} MB na placa, o teto é ${t / 1048576}`] : []; };
 })(window.G);

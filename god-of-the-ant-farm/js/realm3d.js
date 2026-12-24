@@ -829,7 +829,7 @@
     G.Ground3D.tick(focus);
     // (the clouds' shadows move as the sky's clouds do; darker under a bright sun, none at night)
     G.Ground3D.clouds(0, 0, skyU.cover.value, 0); // (the clouds' shadows are the sky's now, on every material along the key light — ceu3d.js: gxLightAt —, not the land's own)
-    if (focus) { G.Medidor.abre('chao'); stream(focus.X, focus.Z, (budget === undefined ? 6 : budget) * R3.folga); G.Medidor.fecha('chao'); }
+    if (focus) { G.Medidor.abre('chao'); try { stream(focus.X, focus.Z, (budget === undefined ? 6 : budget) * R3.folga); } finally { G.Medidor.fecha('chao'); } }
     const livre = R3.folga <= 1;
     G.Build3D && G.Build3D.insideTick && G.Build3D.insideTick(rdt, focus); // (the insides round the body: before the people who stand in them)
     olhaSala(); // (what of the outside the eye's room lets it see: before who draws it)

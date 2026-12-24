@@ -50,24 +50,26 @@
   // ------------------------------ the card's clock ------------------------------
   // (one question at a time: to ask of another piece, the one open is closed)
   function troca(n) {
-    if (modo !== 'pecas' || atual === n) return; if (atual !== null) { gl.endQuery(EXT.TIME_ELAPSED_EXT); atual = null; } if (n === null) return;
-    if (usadas >= MAXQ) n = 'resto'; const q = VAGOS.pop() || gl.createQuery(); usadas++; gl.beginQuery(EXT.TIME_ELAPSED_EXT, q); aqui.L.push([n, q]); atual = n;
+    if (modo !== 'pecas') return; if (n !== null && usadas >= MAXQ - 1 && n !== 'resto') { n = 'resto'; aqui.cheio = 1; } if (atual === n) return; if (atual !== null) { gl.endQuery(EXT.TIME_ELAPSED_EXT); atual = null; } if (n === null) return;
+    const q = VAGOS.pop() || gl.createQuery(); usadas++; gl.beginQuery(EXT.TIME_ELAPSED_EXT, q); aqui.L.push([n, q]); atual = n;
   }
   function solta(F) { for (const e of F.L) VAGOS.push(e[1]); }
   function le() {
     if (!PEND.length) return; if (gl.getParameter(EXT.GPU_DISJOINT_EXT)) { for (const F of PEND) solta(F); PEND.length = 0; return; } // (the card changed its pace in the middle: nothing it says of those frames is true)
     while (PEND.length) { const F = PEND[0]; if (F.L.some(e => !gl.getQueryParameter(e[1], gl.QUERY_RESULT_AVAILABLE))) { if (frame - F.f < 240) return; PEND.shift(); for (const e of F.L) gl.deleteQuery(e[1]); continue; }
-      PEND.shift(); let s = 0; const T = new Map(); for (const [n, q] of F.L) { const ms = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; s += ms; T.set(n, (T.get(n) || 0) + ms); } solta(F); Md.lidos++;
+      PEND.shift(); let s = 0; const T = new Map(); for (const [n, q] of F.L) { const ms = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; s += ms; T.set(n, (T.get(n) || 0) + ms); } solta(F); Md.lidos++; if (F.cheio) Md.cheios++;
       if (F.modo === 'inteiro') { inteiro = inteiro ? inteiro * ALISA + s * (1 - ALISA) : s; continue; } soma = soma ? soma * ALISA + s * (1 - ALISA) : s; for (const k of new Set([...PLACA.keys(), ...T.keys()])) alisa(PLACA, k, T.get(k) || 0); }
   }
-  Md.lidos = 0;
+  Md.lidos = Md.cheios = 0; // (cheios: the frames with more changes of piece than questions: what came after them went to «resto»)
   // ------------------------------ a frame ------------------------------
   // (Realm.frame opens and closes it; a picture drawn outside of one — a portrait, a photograph — is not counted)
   Md.comeca = function () {
+    PILHA.length = 0; if (Md.dentro) quebrou(); // (a frame that broke in the middle left its pieces open: none of them is the owner of the next — L-2806)
     if (!Md.on || !ren) return; frame++; const t = agora(); if (tQuadro && t - tQuadro < 1000) entre = entre ? entre * 0.92 + (t - tQuadro) * 0.08 : t - tQuadro; tQuadro = t; freia();
     Md.dentro = true; DES.clear(); cpuT = 0; tCpu = t; modo = ''; if (!EXT) return; le(); if (frame % Md.CADA || PEND.length >= ESPERA) return;
     modo = (frame / Md.CADA) & 1 ? 'pecas' : 'inteiro'; usadas = 0; aqui = { f: frame, modo, L: [] }; if (modo === 'pecas') troca('resto'); else { const q = VAGOS.pop() || gl.createQuery(); gl.beginQuery(EXT.TIME_ELAPSED_EXT, q); aqui.L.push(['inteiro', q]); }
   };
+  function quebrou() { Md.dentro = false; GASTA.clear(); if (aqui) { if (EXT && (atual !== null || modo === 'inteiro')) gl.endQuery(EXT.TIME_ELAPSED_EXT); solta(aqui); } aqui = atual = null; modo = ''; }
   Md.termina = function () {
     if (!Md.dentro) return; Md.dentro = false; conta(agora()); alisa(CPU, 'inteiro', cpuT); if (modo) { if (modo === 'pecas') troca(null); else gl.endQuery(EXT.TIME_ELAPSED_EXT); PEND.push(aqui); aqui = null; } modo = ''; linha();
   };
@@ -82,17 +84,22 @@
     if (!Md.dentro) return original.call(ren, camera, scene, geometry, material, object, group); const ant = atual; if (modo) troca(n); const I = ren.info.render, t0 = I.triangles, c0 = I.calls; original.call(ren, camera, scene, geometry, material, object, group);
     let d = DES.get(n); if (!d) DES.set(n, d = [0, 0]); d[0] += I.triangles - t0; d[1] += I.calls - c0; if (tela && modo) troca(ant); }
   function porta() { const quer = Md.on || NADA.size > 0; if (!ren) return; if (quer && !original) { original = ren.renderBufferDirect; ren.renderBufferDirect = desenha; } else if (!quer && original) { ren.renderBufferDirect = original; original = null; } }
-  Md.init = function (renderer) { ren = renderer; gl = ren.getContext(); EXT = (gl.getExtension && gl.getExtension('EXT_disjoint_timer_query_webgl2')) || null; Md.placa = !!EXT; original = null; porta(); };
+  // (the card taken and given back — another tab's game, a driver — makes everything of its context dead: the questions and the extension
+  // are the old one's, and asked again they answered nothing but errors, with the last numbers shown as today's — L-2805)
+  function toma() { EXT = (gl.getExtension && gl.getExtension('EXT_disjoint_timer_query_webgl2')) || null; Md.placa = !!EXT; }
+  function perde() { EXT = null; Md.placa = false; VAGOS.length = PEND.length = 0; aqui = atual = null; modo = ''; PLACA.clear(); inteiro = soma = tQuadro = 0; Md.lidos = Md.cheios = 0; }
+  Md.init = function (renderer) { ren = renderer; gl = ren.getContext(); toma(); original = null; porta(); const c = ren.domElement; if (c && c.addEventListener) { c.addEventListener('webglcontextlost', () => { if (ren === renderer) perde(); }); c.addEventListener('webglcontextrestored', () => { if (ren === renderer) { perde(); toma(); } }); } };
 
   // ------------------------------ the switches ------------------------------
   // a piece with a way of before: Md.peca(nome, { titulo, vale: () => is it on, poe: k => … }) — a new wood that can give back the old one;
   // without a poe, a piece is only left undrawn
   Md.peca = function (nome, o) { PECAS.set(nome, o || {}); if (o && o.titulo) NOMES[nome] = o.titulo; };
-  Md.pecas = () => [...new Set([...Object.keys(NOMES).filter(k => k !== 'resto' && k !== 'fila'), ...PECAS.keys()])];
+  const SEM_CHAVE = new Set(['resto', 'fila', 'acabamento']); // (nothing to switch off: whose nobody's is, the works in slices, and the pass that puts the picture on the screen)
+  Md.pecas = () => [...new Set([...Object.keys(NOMES).filter(k => !SEM_CHAVE.has(k)), ...PECAS.keys()])];
   Md.vale = nome => { const p = PECAS.get(nome); return p && p.vale ? !!p.vale() : !NADA.has(nome); };
   Md.liga = function (k, v) {
-    if (typeof k === 'string') { if (v === undefined) return Md.vale(k); const p = PECAS.get(k); if (p && p.poe) p.poe(v); else { if (v) NADA.delete(k); else NADA.add(k); porta(); } sombras(); return Md.vale(k); }
-    const q = !!k; if (q === Md.on) return Md.on; if (ren && EXT && modo) Md.termina(); Md.on = q; for (const F of PEND) if (gl) for (const e of F.L) gl.deleteQuery(e[1]); PEND.length = 0; PLACA.clear(); CPU.clear(); DES.clear(); GASTA.clear(); inteiro = soma = entre = tQuadro = 0; Md.lidos = 0; porta(); linha(); return Md.on;
+    if (typeof k === 'string') { if (v === undefined) return Md.vale(k); const p = PECAS.get(k); if (!p && SEM_CHAVE.has(k)) return true; if (p && p.poe) p.poe(v); else { if (v) NADA.delete(k); else NADA.add(k); porta(); } sombras(); return Md.vale(k); }
+    const q = !!k; if (q === Md.on) return Md.on; if (ren && EXT && modo) Md.termina(); Md.on = q; for (const F of PEND) if (gl) for (const e of F.L) gl.deleteQuery(e[1]); PEND.length = 0; PLACA.clear(); CPU.clear(); DES.clear(); GASTA.clear(); inteiro = soma = entre = tQuadro = 0; Md.lidos = Md.cheios = 0; if (!q) Md.freio.poe(0); porta(); linha(); return Md.on;
   };
   // (a picture of the shadows is kept until it is due: a piece gone or back asks for them again)
   function sombras() { if (!ren) return; ren.shadowMap.needsUpdate = true; const s = G.Realm && G.Realm.scene ? G.Realm.scene() : null; if (s) s.traverse(o => { if (o.isLight && o.castShadow && o.userData.shKey !== undefined) o.userData.shDue = true; }); }
@@ -103,7 +110,7 @@
   Md.cpu = () => { const o = {}; for (const [k, v] of CPU) o[k] = +v.toFixed(3); return o; };
   Md.desenhos = () => { const o = {}; for (const [k, v] of DES) o[k] = { tris: v[0], chamadas: v[1] }; return o; };
   // (acerto: the pieces' sum over the whole: from 0,85 to 1,15 it is believed)
-  Md.info = () => ({ on: Md.on, placa: !!EXT, lidos: Md.lidos, inteiro: +inteiro.toFixed(2), soma: +soma.toFixed(2), acerto: inteiro ? +(soma / inteiro).toFixed(3) : 0, entre: +entre.toFixed(2), espera: PEND.length, escala: Md.escala() });
+  Md.info = () => ({ on: Md.on, placa: !!EXT, lidos: Md.lidos, cheios: Md.cheios, inteiro: +inteiro.toFixed(2), soma: +soma.toFixed(2), acerto: inteiro ? +(soma / inteiro).toFixed(3) : 0, entre: +entre.toFixed(2), espera: PEND.length, escala: Md.escala() });
   // what a scene holds, by piece, without a card: the triangles and the calls of what is visible (the proofs' count of the ceilings of §5.3)
   Md.conta = function (scene) {
     const o = {}; (function anda(x, some) { const v = !some && x.visible !== false; if (v && (x.isMesh || x.isPoints || x.isSprite) && x.geometry) { const g = x.geometry, n = g.isInstancedBufferGeometry ? (isFinite(g.instanceCount) ? g.instanceCount : 0) : x.isInstancedMesh ? x.count : 1; const f = x.isMesh && g.attributes.position ? Math.min(g.drawRange.count, g.index ? g.index.count : g.attributes.position.count) / 3 : 2; const k = Md.de(x); const e = o[k] || (o[k] = { tris: 0, chamadas: 0, sombra: 0 }); if (n > 0) { const m = Array.isArray(x.material) ? x.material.length : 1; e.tris += f * n; e.chamadas += m; if (x.castShadow) e.sombra += f * n; } } if (v) for (const c of x.children) anda(c, false); })(scene, false);
@@ -113,14 +120,19 @@
   // ------------------------------ the brake ------------------------------
   // the picture's scale comes down a tenth before the frames stick, and goes back up when there is room: asked by whoever wants it (the
   // workbench today; the storms of the nature later) — off, the game is drawn as always
-  const FREIO = Md.freio = { ligado: false, k: 1, menor: 0.6, alvo: 16.6, lento: 0, folga: 0 };
+  const FREIO = Md.freio = { ligado: false, k: 1, menor: 0.6, alvo: 16.6, lento: 0, folga: 0, espera: 8, prova: 0 };
   Md.escala = () => FREIO.k;
-  Md.freia = function (ms, dt) { // (ms: what a frame costs; dt: seconds of it) → the scale changed
-    if (!FREIO.ligado || !(ms > 0)) return false; const k0 = FREIO.k; if (ms > FREIO.alvo * 1.12) { FREIO.lento += dt; FREIO.folga = 0; } else if (ms < FREIO.alvo * 0.7) { FREIO.folga += dt; FREIO.lento = 0; } else FREIO.lento = FREIO.folga = 0;
-    if (FREIO.lento > 1.2) { FREIO.lento = 0; FREIO.k = Math.max(FREIO.menor, +(FREIO.k - 0.1).toFixed(2)); } else if (FREIO.folga > 6) { FREIO.folga = 0; FREIO.k = Math.min(1, +(FREIO.k + 0.05).toFixed(2)); } return FREIO.k !== k0;
+  // ms: what a frame costs; dt: seconds of it; cego: the card does not say, and ms is only the time between two frames — which on a screen
+  // of sixty pictures a second is never under 16,6, with room or without: there the brake goes up by trying, a step after some seconds in
+  // time; the step that does not hold is taken back, and the next is tried twice as late (L-2804) → the scale changed
+  Md.freia = function (ms, dt, cego) {
+    if (!FREIO.ligado || !(ms > 0)) return false; const k0 = FREIO.k, lento = ms > FREIO.alvo * 1.12, sobra = cego ? !lento : ms < FREIO.alvo * 0.7;
+    if (lento) { FREIO.lento += dt; FREIO.folga = 0; } else if (sobra) { FREIO.folga += dt; FREIO.lento = 0; } else FREIO.lento = FREIO.folga = 0; if (FREIO.prova > 0) FREIO.prova -= dt;
+    if (FREIO.lento > 1.2) { FREIO.lento = 0; if (cego && FREIO.prova > 0) { FREIO.k = Math.max(FREIO.menor, +(FREIO.k - 0.05).toFixed(2)); FREIO.espera = Math.min(120, FREIO.espera * 2); FREIO.prova = 0; } else FREIO.k = Math.max(FREIO.menor, +(FREIO.k - 0.1).toFixed(2)); }
+    else if (FREIO.folga > (cego ? FREIO.espera : 6)) { if (cego && FREIO.k < 1) FREIO.prova = 4; else if (cego) FREIO.espera = 8; FREIO.folga = 0; FREIO.k = Math.min(1, +(FREIO.k + 0.05).toFixed(2)); } return FREIO.k !== k0;
   };
-  function freia() { const ms = EXT && inteiro ? inteiro : entre; if (Md.freia(ms, Math.min(0.1, entre / 1000 || 0)) && G.Realm.escala) G.Realm.escala(); }
-  Md.freio.poe = k => { FREIO.ligado = !!k; FREIO.lento = FREIO.folga = 0; if (!k && FREIO.k !== 1) { FREIO.k = 1; if (G.Realm && G.Realm.escala) G.Realm.escala(); } if (k && !Md.on) Md.liga(true); };
+  function freia() { const cego = !(EXT && inteiro), ms = cego ? entre : inteiro; if (Md.freia(ms, Math.min(0.1, entre / 1000 || 0), cego) && G.Realm.escala) G.Realm.escala(); }
+  Md.freio.poe = k => { FREIO.ligado = !!k; FREIO.lento = FREIO.folga = FREIO.prova = 0; FREIO.espera = 8; if (!k && FREIO.k !== 1) { FREIO.k = 1; if (G.Realm && G.Realm.escala) G.Realm.escala(); } if (k && !Md.on) Md.liga(true); };
 
   // ------------------------------ the line in the corner ------------------------------
   // (big, plain and still enough to be photographed with a telephone: twice a second)
