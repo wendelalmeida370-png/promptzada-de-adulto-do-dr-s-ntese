@@ -1,5 +1,5 @@
-# classico_fim: the tablets of the First Cities thought anew by the finisher — Talos, Siduri, Inanna, Enki, the Lady of the serpents, the spearmen,
-# Dumuzi —, on the bench of classico_fim_corpo.
+# classico_fim: the tablets of the First Cities thought anew by the finisher — Talos, Siduri, Inanna, Enki —,
+# on the bench of classico_fim_corpo.
 #   bash …/tab/py.sh oficina/povos/classico_fim.py talo [--meio]
 from classico_fim_corpo import *
 from classico_moldura import _anel, _canto

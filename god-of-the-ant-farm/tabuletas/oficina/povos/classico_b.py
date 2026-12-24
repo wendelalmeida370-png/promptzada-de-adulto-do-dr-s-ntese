@@ -1,5 +1,5 @@
-# classico_b: the beasts, the heroes and the omens of the First Cities, inlaid in shell, lapis, carnelian and gold — tiamat humbaba anzu touroceu
-# escorpiao lamassu lanceiro cobra destino diluvio. One function each; the stones, the seams and the hand they share are in classico_b_pecas.py.
+# classico_b: the beasts and the omens of the First Cities, inlaid in shell, lapis, carnelian and gold — tiamat humbaba anzu cobra destino.
+# One function each; the stones, the seams and the hand they share are in classico_b_pecas.py.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from classico_b_pecas import *
@@ -330,47 +330,6 @@ def anzu():
     return T.pronta()
 
 
-# ------------------------------ The Bull of Heaven ------------------------------
-def _cabeca_touro(T, x, y, k, g, vira, z=.02):
-    """A bull's head in profile from the poll to the muzzle (toward +x, one unit long), its beard of lapis hanging toward −y."""
-    with T.em(x, y, k, g, vira):
-        T.peca(fita([(.12, .20), (.12, .40), (.24, .58), (.42, .66), (.58, .62)], [.17, .165, .130, .075, .008]), 'osso', z - .006, .008, .05)       # (the far horn)
-        b = cv([(.12, -.10), (.02, -.40), (.06, -.70), (.18, -.86), (.42, -.90), (.58, -.80), (.66, -.60), (.80, -.30), (.70, -.14), (.40, -.10)], 7)
-        with T.corpo((b, .016, .12)):
-            T.peca(b, 'lapis2', z - .003, .002, .03)
-            for i in range(7):
-                u = i / 6; P = ab([(.16 + u * .54, -.14 - .05 * u), (.10 + u * .54, -.36 - .03 * sin(u * 3)), (.17 + u * .44, -.60 + u * .02), (.14 + u * .40, -.80 + .18 * u ** 2 + .0)], 8)
-                T.peca(mo.fita(P, [.085, .092, .080, .070]), ('lapis', 'lapis4')[i % 2], z - .001 + (i % 2) * .0008, .005, .035, .0011); d, N = normal(P)
-                for q in (-.02, .02): T.risco(P[2:-2] + N[2:-2] * q, [.004, .009, .004], RISCO, .6, .7)
-                cacho(T, P[-1][0], P[-1][1] - .035, .058, ('lapis', 'lapis4')[i % 2], z + .001, 1 if i < 4 else -1, w=.17)
-        T.peca(cv([(-.04, .06), (-.20, .12), (-.36, .06), (-.42, -.06), (-.26, -.09), (-.08, -.04)], 6), 'ouro2', z - .002, .008, .04); T.peca(cv([(-.10, .035), (-.22, .065), (-.34, -.0), (-.22, -.035)], 5), 'cornalina2', z + .002, .002, .02)
-        f = cv([(-.06, .10), (.02, .22), (.16, .245), (.34, .205), (.54, .150), (.70, .145), (.84, .175), (.965, .145), (1.035, .04), (1.035, -.09), (.97, -.185), (.84, -.235), (.68, -.235), (.50, -.255), (.28, -.300), (.07, -.24), (-.07, -.07)], 7)
-        with T.corpo((f, .024, .15), (cv([(.76, .13), (.94, .13), (1.02, -.03), (.94, -.17), (.76, -.13)], 5), .012, .08)):
-            T.peca(f, 'ouro', z, .003, .03)
-            T.risco(ab([(1.02, -.110), (.90, -.118), (.77, -.145), (.70, -.185)], 5), [.012, .018, .006], RISCO, 1.)
-            T.peca(cv([(.86, .065), (.925, .110), (.990, .060), (.965, -.010), (.890, .000)], 5), 'betume', z + .003, .001, .02); T.risco(ab([(.83, .03), (.865, .125), (.97, .125)], 5), [.005, .012, .005], RISCO, .8, .8)
-            for i in range(4): T.risco(ab([(.60 + i * .05, .125 - i * .004), (.615 + i * .05, .06), (.60 + i * .05, .0)], 4), [.003, .008, .002], RISCO, .6, .6)
-            T.risco(ab([(.10, -.17), (.30, -.10), (.50, -.12), (.62, -.16)], 6), [.004, .010, .003], RISCO, .6, .6)
-            for i in range(3): T.risco(ab([(.40 + i * .035, .005 - i * .03), (.33 + i * .03, -.035 - i * .035), (.24 + i * .02, -.03 - i * .035)], 5), [.004, .009, .003], RISCO, .6, .7)
-        olho(T, .315, .070, .090, -.16, 'cornalina', z + .006, 'osso', abre=.62, olhar=(.14, .0), ir=.52)
-        T.peca(cv([(.18, .11), (.26, .185), (.38, .165), (.46, .08), (.37, .125), (.27, .130)], 6), 'ouro', z + .010, .006, .025)
-        for i in range(4):
-            for j in range(4 - i // 2): cacho(T, -.02 + j * .078 + i * .012, .255 - i * .070 + .010 * j, .043, 'lapis' if (i + j) % 2 else 'lapis4', z + .007 - i * .0006, 1, w=.18)
-        P = ab([(.02, .20), (-.08, .40), (-.03, .62), (.16, .77), (.38, .78)], 10)
-        with T.corpo((mo.fita(P, [.20, .195, .160, .09, .012]), .012, .07)): T.peca(mo.fita(P, [.20, .195, .160, .09, .010]), 'osso', z + .006, .004, .04)
-        T.peca(mo.fita(P[:8], .22, (0, 0)), 'ouro2', z + .010, .003, .02); T.peca(mo.fita(P[-12:], [.092, .065, .010]), 'ouro2', z + .009, .003, .02)
-        d, N = normal(P); [T.risco(ab([P[i] - N[i] * .07 * (1 - i / 45), P[i] + d[i] * .02, P[i] + N[i] * .07 * (1 - i / 45)], 4), [.004, .010, .004], RISCO, .6, .6) for i in range(11, 27, 3)]
-
-
-def _torre(T, x, y, w, h, g=0., pedra='concha2', z=.0, porta=True):
-    """A little tower of brick: courses, its toothed top, its dark door."""
-    with T.em(x, y, 1, g):
-        c = une(caixa(-w / 2, 0, w / 2, h), *[caixa(-w / 2 + (2 * i) * w / 5, h, -w / 2 + (2 * i + 1) * w / 5, h + w * .16) for i in range(3)])
-        with T.dentro(c): fiadas(T, reta(0, -w / 2, 0), (0, w), (0, h + w * .2), .022, .0125, lambda x_, y_, r: (pedra, r.normal(0, .10)), z, junta=.0008, red=.0014, omb=.004)
-        T.peca(caixa(-w / 2 - .003, h - .012, w / 2 + .003, h - .002), 'lapis', z + .003, .002, .004, .0008)
-        if porta: T.peca(cv([(-w * .13, 0), (-w * .13, h * .30), (0, h * .40), (w * .13, h * .30), (w * .13, 0)], 3), 'betume', z + .002, .0005, .003, .0008)
-
-
 # ------------------------------ The Scorpion Man ------------------------------
 def _monte(T, x, y, w, h, pedra, z, passo=.050):
     """A mountain as the first cities drew it: scale over scale of stone."""
@@ -383,13 +342,6 @@ def _monte(T, x, y, w, h, pedra, z, passo=.050):
                     q = (x - w + (j + .5 * (i % 2)) * passo, y + h + passo * .3 - i * passo * .62)
                     T.peca(mo.poe(cv([(-.02, -passo * .52), (passo * .45, -passo * .46), (passo * .72, 0), (passo * .45, passo * .46), (-.02, passo * .52)], 5), *q, pi / 2),
                            pedra[(i * 2 + j) % len(pedra)], z + .001 + i * .0004, .003, .014)
-
-
-# ------------------------------ Lamassu ------------------------------
-def _roseta(T, x, y, R, z, petalas=8, c='osso', miolo='ouro', fundo=None):
-    if fundo: T.peca(bola(x, y, R * 1.12), fundo, z - .001, .001, .004)
-    for i in range(petalas): T.peca(mo.poe(cv([(R * .25, -R * .08), (R * .70, -R * .30), (R * .98, 0), (R * .70, R * .30), (R * .25, R * .08)], 4), x, y, tau_ * i / petalas), c, z, .003, R * .3, .0009)
-    T.peca(bola(x, y, R * .28), miolo, z + .002, .003, R * .2, .0009)
 
 
 # ------------------------------ The Snake of the Plant ------------------------------
@@ -492,16 +444,6 @@ def destino():
             T.peca(fita([b, m, f], [.040, .038, .028]), 'ouro2', .008, .007, .018); h = (f[0] + .040 * cos(a + .75), f[1] + .040 * sin(a + .75))
             T.peca(fita([f, ((f[0] + h[0]) / 2 - .003, (f[1] + h[1]) / 2 + .003), h], [.024, .017, .002]), 'obsidiana', .010, .005, .01)
     return T.pronta()
-
-
-# ------------------------------ The Flood ------------------------------
-def _corda(T, x, y, L, g, w, pedra, z):
-    """A rope of rain: two strands wound."""
-    d = A([cos(g), sin(g)]); N = A([-d[1], d[0]]); n = max(3, int(L / (w * 1.5)))
-    for i in range(n):
-        c = A([x, y]) + d * L * (i + .5) / n; e = L / n
-        T.peca(cv([c - d * e * .72 - N * w * .42, c - d * e * .10 - N * w * .50, c + d * e * .72 + N * w * .42, c + d * e * .10 + N * w * .50], 5), pedra
-               if isinstance(pedra, str) else pedra[i % len(pedra)], z, w * .22, w * .5, .0008)
 
 
 FAZ = dict(tiamat=tiamat, humbaba=humbaba, anzu=anzu, cobra=cobra, destino=destino)

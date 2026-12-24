@@ -1,4 +1,4 @@
-# classico_fim2: more tablets of the First Cities thought anew by the finisher — the Lady of the serpents, Dumuzi, the spearmen, Humbaba, the Flood —,
+# classico_fim2: more tablets of the First Cities thought anew by the finisher — the Lady of the serpents, Dumuzi, the spearmen, the Flood —,
 # on the bench of classico_fim_corpo.
 from classico_fim_corpo import *
 from classico_moldura import _anel, _canto

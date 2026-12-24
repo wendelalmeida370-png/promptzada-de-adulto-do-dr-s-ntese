@@ -45,21 +45,6 @@ def onda_(T, x0, x1, y0, h, n, cor, cor2, z=.003):
                 .0030, tomba=0, red=.004, omb=.008)
 
 
-def babados(L, y0, y1, w0, w1, n, paineis, cores, sag=.022, z=.010, curva_=.78, cordao=True, cx=0.):
-    """A flounced skirt from the waist (y0, w0 wide) to the foot (y1, w1): n flounces, each cut in panels, the upper over the lower."""
-    W = lambda y: (w0 + (w1 - w0) * np.clip((y0 - y) / (y0 - y1), 0, 1.2) ** curva_) / 2; e = (y0 - y1) / n
-    for j in range(n - 1, -1, -1):
-        a, b = y0 - j * e + e * .16, y0 - (j + 1) * e; wa, wb = W(min(a, y0)), W(b) * 1.03; S = lambda u, y, w, k=1.: (cx + u * w, y - sag * (1 - u * u) * k * (.4 + .6 * w / (w1 / 2)))
-        m = paineis + j // 2
-        for i in range(m):
-            u0, u1 = -1 + 2 * i / m, -1 + 2 * (i + 1) / m
-            q = [S(u0, a, wa)] + [S(u, a, wa) for u in np.linspace(u0, u1, 4)[1:]] + [S(u, b - .003 * sin((u - u0) / (u1 - u0) * pi), wb) for u in np.linspace(u1, u0, 5)]
-            c = cores[(i + j * 2) % len(cores)]
-            L.peca(q, c, z + (n - j) * .0022, 'lapis' if c in (LAPIS, LAPIS2) else 'concha' if c in (CONCHA, NACAR, CONCHA2) else 'pedra', .0026, tomba=.06, red=.0034, omb=.010)
-            for k in (.33, .67): u = u0 + (u1 - u0) * k; L.risca([S(u, a - e * .30, wa + (wb - wa) * .3), S(u, b + e * .10, wb)], [.0006, .0022, .0010], mix(c, FIO, .6), .6)
-        if cordao: L.ouro(mo.fita([S(u, b + .002, wb) for u in np.linspace(-1, 1, 40)], .0075), z + (n - j) * .0022 + .003, .0018, tomba=0, red=.003, omb=.004)
-
-
 def serpe(L, pts, w, cor, cor2, z=.028, barriga=CONCHA2, cab=1., lingua=1, passo=None, olho=FOLHA_OURO):
     """A living serpent along its line, tail first: rings, a back of diamonds, a head with its eye and its tongue."""
     P = ab(pts, 14); n = len(P); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); W = np.interp(s / s[-1], [0, .25, .6, .92, 1], [w * .16, w * .62, w, w * .86, w * .66])
@@ -84,19 +69,6 @@ def serpe(L, pts, w, cor, cor2, z=.028, barriga=CONCHA2, cab=1., lingua=1, passo
 def busto(L, x, y, k, pele, g=0., vira=False, z0=.008):
     """Where a figure's head goes: a place one head high, thin seams."""
     H = L.em(x, y, k, g, vira); H.z0 = L.z0 + z0; H.f = .62; return H
-
-
-def gato(G):
-    """The small cat on the crown, awake: gold, its eyes of lapis."""
-    G.z0 = .030; G.ouro(mo.fita(ab([(.20, .10), (.46, .06), (.50, .28), (.38, .40)], 8), [.09, .10, .09, .06]), .000, .0026, tomba=0, red=.004, omb=.006)
-    G.ouro(cv([(-.24, .0), (-.27, .22), (-.18, .46), (-.06, .60), (.12, .58), (.24, .38), (.30, .14), (.26, .0)], 7), .002, .0028, tomba=0, red=.006, omb=.014)
-    [G.ouro(mo.fita(ab([(x, .40), (x - .01, .18), (x - .03, .02)], 6), [.11, .10, .12]), .005, .0022, tomba=0, red=.004, omb=.006) for x in (-.13, .02)]
-    G.ouro(np.vstack([ab([(-.27, .70), (-.30, .82), (-.27, 1.02)], 5), ab([(-.13, .92), (.03, .92)], 3), ab([(.17, 1.02), (.20, .82), (.17, .68), (.06, .56), (-.05, .53), (-.17, .57)], 6)]), .008,
-            .0028, tomba=0, red=.006, omb=.012)
-    for x in (-.155, .055):
-        G.peca(cv([(x - .062, .765), (x, .800), (x + .062, .765), (x, .735)], 4), LAPIS, .013, 'pedra', .0014, tomba=0, red=.001, omb=.002); G.mancha(bola(x - .01, .775, .014), '#fffdf0')
-    G.linha([(-.08, .69), (-.05, .665), (-.02, .69)], .024, BREU); [G.linha([(-.05 + a * .05, .645), (-.05 + a * .20, .66 + d)], .010, '#6b4a1c') for a in (-1, 1) for d in (-.03, .02)]
-    G.linha(ab([(-.17, .48), (-.04, .43), (.13, .47)], 5), .045, CORNAL, .3)
 
 
 def pluma(L, a, b, w, cor, z, ponta=None, curva_=.10, mat='pedra'):
@@ -127,23 +99,6 @@ def escamas_c(L, B, larg, passo, cor):
         for j in range(-m, m + 1):
             o = c + np.array([-sin(t), cos(t)]) * (j + .5 * (i % 2)) * passo; q = np.linspace(-1.3, 1.3, 7) + t
             L.risca(np.stack([o[0] + np.cos(q) * passo * .5, o[1] + np.sin(q) * passo * .5], 1), passo * .13, cor, .6)
-
-
-def garra(L, x, y, k, g, cor, unha='#e9c26a', vira=False, z=.026, dedos=4, abre=.95):
-    """A clawed hand or foot, its fingers spread: one long, seen from its back."""
-    G = L.em(x, y, k, g, vira); G.z0 += z
-    for i in range(dedos):
-        a = (i - (dedos - 1) / 2) / max(1, dedos - 1) * 2 * abre; b = np.array([cos(a), sin(a) * .9]); P = ab([b * .20, b * .62 + [0, .08], b * .98 + [.04, .02]], 7)
-        G.peca(mo.fita(P, [.30, .25, .22]), cor, .001, 'pedra', .0024, tomba=0, red=.004, omb=.007); u = P[-1] - P[-3]; u /= hypot(*u); v = np.array([-u[1], u[0]])
-        G.peca(cv([P[-1] + v * .10, P[-1] + u * .22 + v * .10, P[-1] + u * .46 - v * .10, P[-1] + u * .15 - v * .10], 5), unha, .003, 'ouro' if unha == FOLHA_OURO else 'concha', .0022, tomba=0,
-                red=.003, omb=.004)
-    G.peca(cv([(-.34, .26), (.10, .40), (.40, .20), (.40, -.22), (.10, -.38), (-.34, -.26)], 6), cor, .003, 'pedra', .0026, tomba=0, red=.005, omb=.010)
-
-
-def pedra_(L, a, cor, z, seed=0, fio=.0034):
-    """A block of cliff: its upper edge lit, its bands."""
-    r = np.random.default_rng(seed); p = L.peca(a, cor, z, 'pedra', fio, tomba=.05, red=.008, omb=.020); b = mo.via(L.p(a), True).getBounds()
-    return p
 
 
 def espiga(L, x, y, H, g=0., cor='#e9b944', z=.020, cai=.35, n=8, k=1.):

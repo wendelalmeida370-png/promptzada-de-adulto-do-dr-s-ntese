@@ -1,6 +1,6 @@
-# classico_a: the inlay of the First Cities — the kit (stones set in bitumen, heads, hands, beards, cloth, wings, grounds) and ten pictures:
-# gilgamesh inanna enki marduk shamash ereshkigal nanna enkidu utnapishtim siduri.
-#   bash …/tab/py.sh oficina/povos/classico_a.py gilgamesh [--meio]          another file takes the kit with: from classico_a import *
+# classico_a: the inlay of the First Cities — the kit (stones set in bitumen, heads, hands, beards, cloth, wings, grounds) and three pictures:
+# marduk shamash enkidu.
+#   bash …/tab/py.sh oficina/povos/classico_a.py marduk [--meio]          another file takes the kit with: from classico_a import *
 #
 # THE KIT. The sheet is bitumen; what is set in it is a piece (`pc`): it has its stone (shell, nacre, lapis, carnelian, gold …), its dark seam, its dome and its
 # own tilt, and `pronta` gives each its grain. Widths of seams and cuts are in metres of the sheet, whatever the size of the Posto they are drawn in.
@@ -522,12 +522,6 @@ def leao_cara(L, cor=AREIA, z=.022, boca=1., iris=OURO_, cores=(CORN, TERRA, '#7
     f = ao_longo(ab([(.335, .385), (.20, .385), (.02, .335), (-.055, .20), (-.070, .02), (-.02, -.13), (.09, -.235)], 8))
     [mecha(L, *f(u), 2.05 + 2.35 * u ** .9, .27 + .05 * (i % 2), .150, i, z + .0050 + .0002 * (i % 2)) for i, u in enumerate(np.linspace(0, 1, 12))]
     [mecha(q, x, -.205, a, .19, .11, i, z - .0015 - .0003 * i) for i, (x, a) in enumerate(((.43, -1.75), (.34, -1.95), (.25, -2.1)))]
-
-
-def tufo_cauda(L, x, y, a, k, cor=CORN, z=.010):
-    """The tuft at the end of a lion's tail: one drop of hair, k long, its strands cut in it."""
-    L.pc(mo.poe(cv([(-.06, -.085), (.22, -.24), (.58, -.22), (.88, -.02), (1.06, .20), (.70, .20), (.30, .23), (-.06, .085)], 6) * k, x, y, a), cor, z, red=.006, omb=.016, vol=.4, larg=.010)
-    [L.gr(mo.poe(ab([(.0, v * .3), (.32, v), (.66, v * .85 + .02), (.92, .08 + v * .3)], 6) * k, x, y, a), [.0006, .0018, .0004], alfa=.8) for v in (-.15, -.05, .06, .15)]
 
 
 def pata_leao(L, x, y, g, k, cor=AREIA, z=.02, garras=True, vira=False):
