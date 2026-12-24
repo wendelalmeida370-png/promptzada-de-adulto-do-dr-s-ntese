@@ -121,6 +121,11 @@ A festa (`povos/egipcio_festa.py`, o grupo «corte»), peças vazias, com as ân
 | `jarros-pe` `aparador-tacas` | os três jarros pintados de azul com a sua grinalda; o aparador da parreira, com duas prateleiras | 5,8 e 4,2 mil |
 | `taca` `jarra` `prato` `grinalda` | a taça que é um lótus aberto, a jarra de bico, o prato, o colar de pétalas | ≤ 900 |
 
+A âncora de um lugar diz sempre o CHÃO dele: `apoio` [x, y do tampo, z, largura, fundo], `nicho` [x, y do chão do vão, z, largura, altura, fundo] — o que se
+põe num ou noutro pousa em y (L-2335). O acabamento (`povos/egipcio_vivido.py`): a parreira em volume (`ramo`, `ramo-2`, `cacho`, `cacho-2`, no atlas
+`videira`), os murais `pomar`, `jogo` e `chacais`, o junco e a lã; o `longe(m)` dele refaz o segundo nível de um móvel por tábuas inteiras, e o
+`--acerta` leva isso, os nichos e o relevo recomprimido aos arquivos do grupo — rode-o depois de assar de novo as peças do `egipcio_estado.py`.
+
 ## O romano — «a púrpura e o acanto» (os heróis: `povos/romano.py`)
 
 | modelo | o que é | triângulos |

@@ -91,7 +91,7 @@ def cacho3(seed, comp=.31, gordo=.078, ala=.05, r=.0190, m=64):
     for t, q in S:
         for j in range(8): a = j * pi / 4; V.append((gordo * 1.16 * q * cos(a) + ala * max(0, 1 - t / .3) * (.6 + .4 * cos(a)), -.070 - (comp + .03) * t, gordo * 1.16 * q * sin(a))); N.append((cos(a), .35 - .5 * t, sin(a))); T_.append((x + (abs(j / 4 - 1) - .5) * k, y + (.5 - t) * k * 1.4))
     N = np.array(N); N /= np.linalg.norm(N, axis=1)[:, None]; gota = (np.array(V), N, np.array(T_), [f for i in range(5) for j in range(8) for f in ((i * 8 + j, i * 8 + (j + 1) % 8, (i + 1) * 8 + j), (i * 8 + (j + 1) % 8, (i + 1) * 8 + (j + 1) % 8, (i + 1) * 8 + j))])
-    talo = _vara([(0, .015, 0), (.004, -.04, 0), (0, -.10, .002)], .0050, .0034, TALO, 4); fo = lambda longe: [_folha(np.array([.030 * sin(a), -.010 - .014 * k, .030 * cos(a)]), (a, -b), s, k % 2, longe, np.random.default_rng(seed * 9 + k)) for k, (a, b, s) in enumerate(((.5, .85, .125), (2.7, 1.05, .108), (4.6, .70, .098))[:2 if longe else 3])]
+    talo = _vara([(0, .015, 0), (.004, -.04, 0), (0, -.10, .002)], .0050, .0034, TALO, 4); fo = lambda longe: [_folha(np.array([.030 * sin(a), -.010 - .014 * k, .030 * cos(a)]), (a, -b), s, k % 2, longe, np.random.default_rng(seed * 9 + k)) for k, (a, b, s) in enumerate(((.5, .85, .125), (2.7, 1.05, .108), (4.6, .70, .098)))]
     print('  %d bagos' % len(B)); return _une(out + [talo] + fo(False)), _une([gota] + fo(True))
 
 
@@ -102,7 +102,7 @@ def ramo(seed, comp, n, vao):
     for k in range(n):
         s = (k + .4) / n; p = at(s); a = k * 2.55 + g.normal(0, .3); r = (.118 - .052 * s) * g.uniform(.90, 1.12); q = p + np.array([sin(a), -.25, cos(a)]) * r * .62; b = -g.uniform(.25, .95)
         P.append(_vara([p, (p + q) / 2 + [0, .008, 0], q], .0026, .0018, TALO, 3)); P.append(_folha(q, (a, b), r, int(g.random() < .28), False, g))
-        if k % 2 == 0: L.append(_folha(q, (a, b), r * 1.12, int(k % 6 == 4), True, np.random.default_rng(k)))
+        L.append(_folha(q, (a, b), r * 1.04, int(k % 5 == 4), True, np.random.default_rng(k)))
     for s, l in ((.55, .11), (.93, .09)):   # (the tendrils: out, and round upon themselves)
         p = at(s); q = np.linspace(0, 1, 13); an = q ** 1.8 * 9.5; P.append(_vara(np.stack([p[0] + np.cumsum(np.cos(an) * (1 - .75 * q)) * l / 6, p[1] - np.cumsum(np.sin(an) * (1 - .75 * q)) * l / 6 - q * .02, p[2] + q * .03], 1), .0020, .0010, TALO, 3))
     return _une(P), _une(L)
