@@ -4521,7 +4521,7 @@ figuras delas, do `qa/som-figuras.py`.
 - **T-2255.** A s16 já falhava antes desta frente, com as mesmas palavras no commit de partida (`afdf721c`): a s16d (a cuba calada) sempre, e a s16a (o salão com festa «não mais alto») quando a s15 roda antes — sozinha, `ONLY=s16`, ela passa. Aberto: não é do som das salas.
 - **T-2256.** A s4a punha o ouvido a doze metros da bigorna, fora do lote, dizendo que ele estava dentro da forja: ninguém está ali. O ouvido fica agora no cômodo de quem martela.
 - **T-2257.** Os números de «um passo sobre o fundo» valem para uma sala sem gente falando; com a corte à espera, o burburinho é dela e a cobre em parte. O `som-figuras.py` acusa uma sala de palácio com o passo a menos de 6 dB ou a voz a menos de 12 do fundo.
-- **T-2252.** As contas do custo numa máquina cheia variam de uma corrida para a outra: vale o mínimo de cinco rodadas, e a mediana só como sinal.
+- **T-2252.** As contas do custo numa máquina cheia variam de uma corrida para a outra: vale o mínimo de cinco rodadas, e a mediana só como sinal. A conta boa é a das duas versões no mesmo processo, uma vez cada uma: no mundo mega a cena custa 9 % mais que antes da frente (18 % num palácio).
 - **T-2253.** O s17d compara os ecos com a sala vazia: quem está dentro entre dois afazeres, o load deixa à porta (a regra do save), e o eco conta quem está dentro.
 
 ## 25. A gente e os bichos sublimes (o patch G: `planos/gente-e-bichos.md`)
