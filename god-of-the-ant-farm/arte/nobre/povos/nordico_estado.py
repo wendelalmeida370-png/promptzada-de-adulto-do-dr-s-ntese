@@ -15,7 +15,7 @@ from atelie import Atelie
 from cores import NORDICO as COR
 from forma import Peca, TAU, mat, rot_x, rot_y, rot_z, v3, passo, le_img
 RASO = nb.RASO; PI = math.pi; F32 = np.float32
-A = Atelie('nordico', grupo='corte', sufixo='-3', herois=('cofre_e',), Q0=dict(a=42, n=40, o=36)); feito, assado, guarda = A.feito, A.assado, A.guarda
+A = Atelie('nordico', grupo='corte', sufixo='-3', herois=('cofre_e',), Q=dict(cofre_e=dict(a=42, n=36, o=32), pano_e=dict(a=32, n=24, o=22)), Q0=dict(a=34, n=26, o=22), relevo=dict(pano_e=.6)); feito, assado, guarda = A.feito, A.assado, A.guarda
 # (the paints of the private rooms: the palette's own, a shade under the hall's fire)
 VERM, OCRE, VERD, AZUL, CAL, PRET, MEL = '#8e2f20', '#c08c34', '#47623f', '#35506d', '#cbbd9c', COR['preto'], '#a06a35'
 MASC = ('r', 'g', 'b', 'pt', 'ou', 'fe', 'et')      # (the paint and where it is; gold; iron; tin)
@@ -194,7 +194,8 @@ class Movel:
             return (relevo(U, V, a, y) if relevo else 0 * a), M
         s.p.append(Peca(s.nome + '-' + n, f.torno(P, 160, re), L, [o if np.shape(o) == (4, 4) else mat(None, o) for o in onde], id=id, gaiola=g, peso=peso, modelo=s.nome)); return s
     def solto(s, n, ab, onde, id=4, g=.008, peso=1.0): a, b = ab; [a.marca(**{k: 0.}) for k in MASC if k not in a.A]; s.p.append(Peca(s.nome + '-' + n, a, b, [o if np.shape(o) == (4, 4) else mat(None, o) for o in onde], id=id, gaiola=g, peso=peso, modelo=s.nome)); return s
-    def lods(s, frac=.22): return f.lods(s.p, frac=frac)
+    frac = .22
+    def lods(s): return f.lods(s.p, frac=s.frac)
     def tri(s): return sum(len(q.leve.tri()) * len(q.vezes) for q in s.p)
 
 
@@ -214,7 +215,7 @@ def pinta(T, s=0):
     pt = np.clip(T['pt'], 0, 1); m = np.stack([T['r'], T['g'], T['b']], -1); m = np.clip(m / np.maximum(pt, .25)[..., None], 0, 1); k = passo(.35, .62, T.sob(pt, np.maximum(ou, fe).astype(F32))) * mad; n = t.ruido(P, .05, s, 4); b = t.ruido(P, .005, s + 1, 2); g = np.clip(T.aresta * 1.15 + passo(.70, .80, t.ruido(P, .03, s + 2, 4)) * .8, 0, 1) * passo(.32, .68, t.ruido(P, .2, s + 3, 2)); c = m * (1 + (n[..., None] - .5) * .42) * (1 + (b[..., None] - .5) * .18); T.poe((c, .60 + .12 * n, 0., .0002 + (b - .5) * .0001), k * (1 - .72 * passo(.35, .65, g)))
     T.suja('#160d07', .62, .12, mask=mad); T.gasta(.62, 1.55, -.10, mad)
     # wool, fur, straw, rope
-    la = T.id(5); q = t.ruido(P, .004, s + 4, 1); T.poe((m * (1 + (n[..., None] - .5) * .24) * (1 + (q[..., None] - .5) * .30) * (1 - .45 * T.fundo[..., None]), .93, 0., (q - .5) * .0004), la * passo(.2, .5, pt)); pe = T.id(6); a = np.clip((T['pt'] - .25) / .75, 0, 1); e = np.clip(passo(.10, .92, a) * (1 - .35 * T.fundo), 0, 1); T.poe((m * (.26 + 1.12 * e[..., None]) * (.90 + .20 * n[..., None]), .84, 0., .0002), pe)
+    la = T.id(5); q = t.ruido(P, .004, s + 4, 1); T.poe((m * (1 + (n[..., None] - .5) * .24) * (1 + (q[..., None] - .5) * .30) * (1 - .45 * T.fundo[..., None]), .93, 0., (q - .5) * .0004), la * passo(.2, .5, pt)); pe = T.id(6); a = np.clip((T['pt'] - .25) / .75, 0, 1); e = np.clip(passo(.10, .92, a) * (1 - .35 * T.fundo), 0, 1); T.poe((m * (.44 + .84 * e[..., None]) * (.90 + .20 * n[..., None]), .84, 0., .0002), pe)
     pa = T.id(7); a = T['r']; q = t.ruido(P, .02, s + 7, 3); T.poe((t.mist(t.lin('#7d5a26'), t.lin('#d9b766'), np.clip(passo(.1, .9, a) * (.6 + .8 * q), 0, 1)), .74, 0., 0.), pa); co = T.id(8); T.poe((t.mist(t.lin('#6a4a28'), t.lin('#b08a55'), q) * (1 - .6 * T.fundo[..., None]), .85, 0., 0.), co)
     nb.forjado(T, fe, s); ar = passo(.2, 1.2, T.aresta) * fe; T.cor = t.mist(T.cor, F32((.42, .40, .37)), ar * .7); T.rug = t.mist(T.rug, .30 + 0 * T.rug, ar); T.suja('#120c08', .5, .1, mask=fe); T.poe((F32((.60, .585, .55)) * (.8 + .4 * n[..., None]), .30, 1., 0.), passo(.35, .65, T['et'])); T.poe(t.ouro(T, rug=.32, falha=.03), ou); return T
 
@@ -286,12 +287,12 @@ def arcas():
     m = out[0]; z = 11; C = []
     tr = Movel('arca'); q = Quadro(.434, .400, 420, 14); q.campo(0, .008, VERM, forma=lambda c, p: c.drawPath(mo.via([(.045, .120), (.389, .120), (.389, .372), (.045, .372)], True), p)); g = nb.grande_bicho(.066, .148, .310, False, 1.1); q.tece([{**a, 'p': (a['p'] - [0, .148]) * [1, 1.35] + [0, .148]} for a in g[0]], [CAL] * 4 + [OCRE]); [q.fera(x, (y - .148) * 1.35 + .148, gg, k, v, CAL) for x, y, gg, k, v in g[1]]
     fo = lambda c, p: c.drawPath(mo.via([(0, 0), (.110, 0), (.128, .042), (.217, .070), (.306, .042), (.324, 0), (.434, 0), (.434, .400), (0, .400)], True), p)
-    tr.vazado('ponta', q, fo, .040, [ry(PI / 2, .418, .040), ry(-PI / 2, -.418, .040)], quinas=22, miolo=2, peso=.85); tr.tabua('tras', .800, .330, .026, [(0, .273, -.217)], None, 1, .35, 'z', 0); tr.tabua('sapata', .056, .042, .500, [(s * .418, .021, 0) for s in (1, -1)], None, 13, .8, r=.006)
+    tr.vazado('ponta', q, fo, .040, [ry(PI / 2, .418, .040), ry(-PI / 2, -.418, .040)], quinas=16, miolo=1, peso=.85); tr.tabua('tras', .800, .330, .026, [(0, .273, -.217)], None, 1, .35, 'z', 0); tr.tabua('sapata', .056, .042, .500, [(s * .418, .021, 0) for s in (1, -1)], None, 13, .8, r=.006)
     q = Quadro(.900, .540, 420, 15); q.frinchas(3); q.campo(0, .004, VERM, de=(.105, .110, .795, .430), filete=OCRE); q.cinta((.150, 0, .184, .540)); q.cinta((.716, 0, .750, .540)); q.pregos([(x, y) for x in (.167, .733) for y in np.linspace(.02, .52, 13)], .0055); q.fdo = .007; q.base = -.004; g = nb.grande_bicho(.205, .150, .470, False, 1.08); q.tece([{**a, 'p': (a['p'] - [0, .150]) * [1, 1.18] + [0, .150]} for a in g[0]], [CAL] * 4 + [OCRE]); [q.fera(x, (y - .150) * 1.18 + .150, an, k, v, CAL) for x, y, an, k, v in g[1]]
     zz = lambda V: np.interp(V, [0, .035, .965, 1], [.250, .250, -.250, -.250]); yy = lambda V: np.where((V < .035) | (V > .965), np.interp(V, [0, .035, .965, 1], [.440, .470, .470, .440]), .470 + .074 * np.sqrt(np.clip(1 - ((V - .5) / .465) ** 2, 0, 1)) ** 1.0); lid = lambda U, V: np.stack([(U - .5) * .900, yy(V), zz(V)], -1)
     tr.pele('tampa', lid, .900, .540, 2, [0, .035, .055, .10, .18, .30, .42, .5, .58, .70, .82, .90, .945, .965, 1], q, id=1, fora=(0, .2, 0), longe=(1, 2), ang=40, peso=.95)
-    q = Quadro(.500, .110, 420, 16); arc = lambda c, p: c.drawPath(mo.via([(0, 0), (.5, 0), (.5, .030), *[(.25 + .25 * math.cos(a), .030 + .070 * math.sin(a)) for a in np.linspace(.05, PI - .05, 24)], (0, .030)], True), p); q.risca(lambda c, p: c.drawPath(mo.fita(mo.curva(np.array([(.03, .022), (.12, .062), (.25, .078), (.38, .062), (.47, .022)]), 10, False), [.004] * 2), p)); tr.vazado('testa', q, arc, .022, [ry(PI / 2, .436, .440), ry(-PI / 2, -.436, .440)], 1, 14, 1, .7)
-    q = Quadro(.090, .130, 1100, 17); q.fe[:] = 1; q.F.z += .003 * passo(.040, .030, np.hypot(q.X - .045, q.Y - .050)); q.risca(lambda c, p: (mo.disco(c, p, .045, .050, .0055), mo.ret(c, p, .0425, .030, .0475, .05)), .004); q.pregos([(.045 + .031 * math.cos(a), .050 + .031 * math.sin(a)) for a in np.arange(6) * TAU / 6], .0042); tr.vazado('fecho', q, lambda c, p: (mo.disco(c, p, .045, .050, .043), c.drawPath(mo.via([(.030, .08), (.060, .08), (.052, .130), (.038, .130)], True), p)), .008, [(0, .345, .234)], 4, 24, 4, 1.2, False)
+    q = Quadro(.500, .110, 420, 16); arc = lambda c, p: c.drawPath(mo.via([(0, 0), (.5, 0), (.5, .030), *[(.25 + .25 * math.cos(a), .030 + .070 * math.sin(a)) for a in np.linspace(.05, PI - .05, 24)], (0, .030)], True), p); q.risca(lambda c, p: c.drawPath(mo.fita(mo.curva(np.array([(.03, .022), (.12, .062), (.25, .078), (.38, .062), (.47, .022)]), 10, False), [.004] * 2), p)); tr.vazado('testa', q, arc, .022, [ry(PI / 2, .436, .440), ry(-PI / 2, -.436, .440)], 1, 10, 1, .7)
+    q = Quadro(.090, .130, 1100, 17); q.fe[:] = 1; q.F.z += .003 * passo(.040, .030, np.hypot(q.X - .045, q.Y - .050)); q.risca(lambda c, p: (mo.disco(c, p, .045, .050, .0055), mo.ret(c, p, .0425, .030, .0475, .05)), .004); q.pregos([(.045 + .031 * math.cos(a), .050 + .031 * math.sin(a)) for a in np.arange(6) * TAU / 6], .0042); tr.vazado('fecho', q, lambda c, p: (mo.disco(c, p, .045, .050, .043), c.drawPath(mo.via([(.030, .08), (.060, .08), (.052, .130), (.038, .130)], True), p)), .008, [(0, .345, .234)], 4, 16, 1, 1.2, False)
     for m in out: m.p += tr.p; m.anc = dict(apoio1=[0, .543, 0, .62, .26])
     return out
 
