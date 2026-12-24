@@ -37,9 +37,9 @@
   const NOITE = [0.03, 0.115, 0.92], FUNDO = [0.014, 0.05, 0.46], CLARO = [1.9, 2.0, 2.2], DIA = [2.1, 2.0, 2.0]; // (DIA: the paint of the lesser rooms, a paler coat — they have a window or two and no great fire)
   // the great mats of coloured reed that hang on the walls of the living rooms, from a rod: as many as there is room for between the openings
   // and what is told in fora [[u0, u1]], each 1.2 m wide (two of the four the picture has side by side), a whole number of its lozenges tall
-  function esteiras(S, K, k, y0, y1, fora) {
+  function esteiras(S, K, k, y0, y1, fora, cor, ar) { // (ar: the white left between one and the next, where the wall is to be quiet)
     const F = S.lados[k], w = 1.2, vao = 0.34, h = Math.floor((y1 - y0) / 0.3) * 0.3; if (!F || F.aberto || h < 0.9) return; const cheio = [[-1e3, -F.len / 2 + 0.02], [F.len / 2 - 0.02, 1e3], ...(fora || []), ...F.vaos.filter(v => v.y1 + 0.8 > y0 && v.y0 - 0.25 < y1).map(v => [v.u0 - 0.36, v.u1 + 0.36])].sort((a, b) => a[0] - b[0]);
-    let de = cheio[0][1]; for (const [a, b] of cheio.slice(1)) { const L = a - de, n = Math.floor((L - 0.1) / (w + 0.14)); if (n > 0) { const g = Math.min(vao, (L - n * w) / (n + 1)), x0 = (de + a) / 2 - (n * w + (n - 1) * g) / 2; for (let i = 0; i < n; i++) { const u = x0 + i * (w + g); K.parede(k, { u0: u, u1: u + w, de: y1 - h, ate: y1, tile: 'esteira', sai: 0.034, cor: '#d8d2c8' }); K.linha('toro', { lados: [k], de: u - 0.05, ate: u + w + 0.05, y: y1 - 0.01, perfil: TORO(0.07, 0.075) }); } } de = Math.max(de, b); }
+    let de = cheio[0][1]; for (const [a, b] of cheio.slice(1)) { const L = a - de, n = ar ? Math.max(L > w + 0.2 ? 1 : 0, Math.floor((L + ar - 0.4) / (w + ar))) : Math.floor((L - 0.1) / (w + 0.14)); if (n > 0) { const g = ar || Math.min(vao, (L - n * w) / (n + 1)), x0 = (de + a) / 2 - (n * w + (n - 1) * g) / 2; for (let i = 0; i < n; i++) { const u = x0 + i * (w + g); K.parede(k, { u0: u, u1: u + w, de: y1 - h, ate: y1, tile: 'esteira', sai: 0.034, cor: cor || '#d8d2c8' }); K.linha('toro', { lados: [k], de: u - 0.05, ate: u + w + 0.05, y: y1 - 0.01, perfil: TORO(0.07, 0.075) }); } } de = Math.max(de, b); }
   }
   // a quiet side of a lesser room: pale plaster; corte: the court bringing its gifts at the height of the eyes, the signs over it; where the wall is whole, the falcon
   function calma(S, K, k, o) {
