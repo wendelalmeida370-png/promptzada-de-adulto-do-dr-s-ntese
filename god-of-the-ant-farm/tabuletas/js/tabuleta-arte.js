@@ -21,8 +21,8 @@
 
   // ------------------------------ carregar, repartir, devolver ------------------------------
   const guarda = new Map(); let hora = 0;                     // chave → { img: Promise, tex, usos, h }
-  const pedeImg = url => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => { (i.decode ? i.decode().catch(() => { }) : Promise.resolve()).then(() => ok(i)); };
-    i.onerror = () => no(new Error('não veio: ' + url)); i.src = raiz() + url; });
+  const pedeImg = url => T.figura(url).then(src => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => { (i.decode ? i.decode().catch(() => { }) : Promise.resolve()).then(() => ok(i)); };
+    i.onerror = () => no(new Error('não veio: ' + url)); i.src = src; }));
   Ar.pedeImg = pedeImg;
   function menor(img, f) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * f)); c.height = Math.max(1, Math.round(img.height * f)); const g = c.getContext('2d');
     g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); return c; }

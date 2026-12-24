@@ -24,6 +24,15 @@
   T.erro = (onde, e) => { T.erros.push(onde + ': ' + (e && e.message || e)); if (typeof console !== 'undefined') console.error('[' + onde + ']', e); };
   T.tenta = (onde, fn) => { try { return fn(); } catch (e) { T.erro(onde, e); } };
 
+  // uma figura pelo nome do arquivo dela: na pasta do jogo, o próprio arquivo; na página, dentro de um pacote (oficina/pagina.js diz qual e por quê)
+  const abertos = new Map(); let onde = null;
+  T.figura = function (nome) {
+    if (!onde) { onde = new Map(); const P = T.ARTE && T.ARTE.pacotes || {}; for (const p in P) for (const f of P[p]) onde.set(f, p); }
+    const p = onde.get(nome); if (!p) return Promise.resolve(/^(data|blob):/.test(nome) ? nome : (T.RAIZ || '') + nome);
+    let q = abertos.get(p); if (!q) { const url = (T.RAIZ || '') + 'arte/pacotes/' + p + '.json'; q = fetch(url).then(r => { if (!r.ok) throw new Error('não veio: ' + url); return r.json(); }); abertos.set(p, q);
+      q.then(() => setTimeout(() => abertos.delete(p), 40000), () => abertos.delete(p)); }
+    return q.then(o => o[nome]);
+  };
   T.espera = ms => new Promise(r => setTimeout(r, ms));
   T.entre = (a, b, k) => a + (b - a) * k;
   T.prende = (x, a, b) => x < a ? a : x > b ? b : x;

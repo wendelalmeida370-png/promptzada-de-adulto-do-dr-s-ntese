@@ -131,7 +131,7 @@
   // ------------------------------ a tabuleta pequena (Álbum, baralho, prêmios) ------------------------------
   // a de verdade vem do T.Tabuleta.face; sem ele (ou se ele quebrar), a daqui, no mesmo desenho do contrato §4
   const imgs = {};
-  const imagem = src => imgs[src] || (imgs[src] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }));
+  const imagem = src => imgs[src] || (imgs[src] = T.figura(src).then(s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s; }), () => null));
   const FILETE = { comum: '#8a6a48', incomum: '#c98650', rara: '#cfd6dc', lendaria: '#eebc4f', unica: '#ffcf6a' };
   A.FILETE = FILETE;
   const seloImg = (povo, cor) => imagem('data:image/svg+xml,' + encodeURIComponent(A.selo(povo, 'width="200" height="200"').replace(/currentColor/g, cor)));
