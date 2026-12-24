@@ -1,15 +1,13 @@
-# asteca_a: the kit of the Aztec tablets' people — limbs with muscle in any pose, hands that hold, faces with a character, cloth, plumes, turquoise
-# mosaic — and ten pictures: eight gods, the eagle warrior and the warrior of the obsidian blade.
-#   from asteca_a import *          → membro_, braco_, perna_, mao, pe, cara, cabelo, brinco, torso, pano, saia, colar, plumas, mosaico, cobra …
-#   bash py.sh oficina/povos/asteca_a.py [key …] [--meio | --folha]
-#
-# A figure is drawn at the place L in the sheet's own metres (joints are points of the sheet); a head, a hand, a foot has its own place, a unit long.
-# Heights (z, red) and shades (omb) are always metres of the sheet. Order: the far limbs, the trunk, the head, the near limbs.
+# asteca_a: the kit of the Aztec tablets' people (membro_, braco_, perna_, mao, pe, cara, cabelo, brinco, pano, barra, avental, colar, pulseira, plumas,
+# mosaico, cobra …; joints in metres of the sheet, a head, a hand, a foot a unit long, heights always in metres) and ten pictures, eight gods and two warriors.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import carta
 from carta import *
 from asteca_figuras import *
 import asteca_gente as ag
+import asteca_figuras as af
+from contextlib import contextmanager
 
 LN = .0044                                                            # (the line of a figure, metres of the sheet)
 PELES = dict(cobre='#a8643e', barro='#8a4c2f', mel='#c08050', sol='#b96f3f', noite='#5b382a', azul='#2f7fa6', cal='#e9dfc8', ouro='#d9a441')
@@ -592,6 +590,8 @@ def tlaloc():
     jarro(G, '#c8643a', .030, cara_=False, cor2=TURQ); greca_(G, [(-.40, .03), (.40, .03)], 4, .19, OCRE2, .044, LN / .27); greca_(G, [(-.38, -.17), (.38, -.17)], 4, .19, CREME, .044, LN / .27)
     mao(T.em(.272, .234, .098, .10), 'concha', pele, z=.042)
     a = braco_(T, (.570, .430), (.668, .315), (.572, .338), .088, pele, .022, -1); pulseira(T, (.625, .325), (.598, .332), .062, z=.034)
+    for a, b, q in ((vet(.222, .378), vet(.206, .350), -1), (vet(.603, .392), vet(.624, .368), 1)):
+        [pena(T, b + vet(q * (.022 - i * .016), -.004), -pi / 2 + q * .18, .066, .024, c, .030, 0, (LN * .7, TINTA), CREME) for i, c in enumerate((TURQ, CREME, OCRE))]; pulseira(T, a, b, .100, z=.036)
     mao(T.em(.568, .340, .100, 2.98).em(0, 0, 1, pi, True), 'plana', pele, z=.046)
     # the head
     H = T.em(.405, .480, .215)
@@ -607,8 +607,6 @@ def tlaloc():
 
 
 # ------------------------------ Tezcatlipoca ------------------------------
-import asteca_figuras as af
-from contextlib import contextmanager
 
 
 @contextmanager
@@ -667,13 +665,14 @@ def tezcatlipoca():
     # the trunk in a coat of dark cotton, the belt
     f = cv([(.290, .425), (.350, .440), (.405, .405), (.405, .310), (.380, .200), (.365, .110), (.215, .105), (.225, .200), (.255, .300), (.262, .380)], 8)
     pano(T, f, '#a12d22', ([(.33, .41), (.335, .30), (.320, .20)], [(.37, .39), (.370, .30), (.350, .20)], [(.29, .38), (.290, .29), (.275, .20)]), .022, LN, .014, .05)
-    S = ab([(.246, .200), (.310, .178), (.382, .190)]); T.forma(mo.fita(S, .042), OCRE, .030, .007, .012, linha=(LN, TINTA))
+    S = ab([(.268, .190), (.320, .176), (.382, .190)]); T.forma(mo.fita(S, .042), OCRE, .030, .007, .012, linha=(LN, TINTA))
     [joia(T, p[0], p[1], .015, .036, (TURQ, CREME, VERM), False, .7, LN * .6) for p, a in ao_longo(S, 5)]
     # the nearer leg stretched, and at its end the mirror
     P = ((.270, .140), (.455, .165), (.610, .145))
     f, C_, U, w_, N = membro_(T, P, [(0, .125), (.35, .115), (.80, .080), (1., .078), (1.4, .080), (1.75, .050), (2, .042)], pele, .028, [(0, 0), (1.05, 0), (1.4, -.010), (2, 0)])
     listra(f, C_[20:-6], 6, .016); joelheira(T, (.500, .160), -.12, .080, z=.036)
-    f = cv([(.225, .195), (.310, .205), (.390, .195), (.402, .130), (.375, .082), (.300, .078), (.215, .080), (.205, .135)], 7); pano(T, f, '#a12d22', ([(.29, .19), (.300, .14), (.285, .085)], [(.34, .19), (.352, .14), (.335, .085)]), .034, LN, .010, .03)
+    f = cv([(.225, .195), (.310, .205), (.390, .195), (.402, .130), (.375, .082), (.300, .078), (.215, .080), (.205, .135)], 7)
+    pano(T, f, '#a12d22', ([(.29, .19), (.300, .14), (.285, .085)], [(.34, .19), (.352, .14), (.335, .085)]), .034, LN, .010, .03)
     e = ab([(.396, .190), (.402, .130), (.375, .084), (.300, .080), (.215, .082)], 10); barra(T, e, .026, ((0, 1, OCRE2), (.35, .65, TURQ)), .040)
     def visto(L): G = L.em(-.018, -.004, .118); G.z0 = .010; cabeca_onca(G, LN * .8 / .118, .0)
     with tingida(CREME='#efe0b8'): espelho_(T.em(.665, .185), .125, .036, LN, visto)
@@ -930,8 +929,8 @@ def mictlantecuhtli():
     # the coat, dark as the ninth floor, sewn with bones and stars
     f = cv([(.225, .455), (.300, .500), (.420, .500), (.470, .440), (.450, .350), (.440, .260), (.175, .250), (.190, .350)], 8)
     pano(F, f, pano_, ([(.27, .44), (.265, .35), (.245, .27)], [(.35, .44), (.345, .35), (.340, .27)], [(.41, .43), (.405, .35), (.405, .28)]), .020, LN, .016, .06, .018)
-    def osso_(L):
-        w = LN / L.k; [L.forma(bola(x, y, .17), OSSO, .032, .003, .004, linha=(w, TINTA)) for x in (-.5, .5) for y in (-.12, .12)]; L.forma(caixa(-.5, -.12, .5, .12), OSSO, .032, .003, .004)
+    def osso_(L, z=.032):
+        w = LN / L.k; [L.forma(bola(x, y, .17), OSSO, z, .003, .004, linha=(w, TINTA)) for x in (-.5, .5) for y in (-.12, .12)]; L.forma(caixa(-.5, -.12, .5, .12), OSSO, z, .003, .004)
         [L.linha([(-.42, s * .12), (.42, s * .12)], w, TINTA) for s in (-1, 1)]
     [osso_(F.em(x, y, .034, g_)) for x, y, g_ in ((.300, .300, .6), (.395, .315, -.6))]; [olho_solto(F, x, y, .012, .030, LN * .7) for x, y in ((.235, .325), (.345, .345), (.425, .375))]
     barra(F, ab([(.180, .262), (.310, .252), (.440, .268)]), .030, ((0, 1, CREME), (.3, .7, VERM)), .030)
@@ -947,9 +946,11 @@ def mictlantecuhtli():
     joia(G, 0, 0, .024, .036, (TURQ, CREME, VERM), True, 1, LN)
     # the nearer arm on the lap, holding the stair of the night
     a = braco_(F, (.285, .430), (.225, .275), (.385, .275), .092, pano_, .036); barra(F, [(.352, .310), (.352, .236)], .022, ((0, 1, CREME), (.3, .7, VERM)), .046)
+    osso_(F.em(.243, .330, .040, 1.25), .046); [olho_solto(F, x, y, .013, .046, LN * .7) for x, y in ((.272, .398), (.228, .268), (.302, .270))]
+    [olho_solto(F, x, y, .012, .030, LN * .7) for x, y in ((.250, .205), (.400, .205), (.530, .215))]
     mao(F.em(.372, .274, .105, a - .10), 'plana', pele, z=.040)
     # the stars that go in
-    [F.mancha(bola(.700, .565, q, n=60), '#f7dfa0', .10) for q in (.13, .10, .07)]
+    [F.mancha(bola(.700, .565, q, n=60), '#f7dfa0', .13) for q in (.15, .12, .09, .06)]
     for x, y, r in ((.735, .560, .030), (.660, .610, .024), (.690, .500, .020), (.610, .565, .018), (.570, .592, .013), (.745, .655, .018)):
         for a in np.arange(8) * pi / 4 + .2:
             F.forma(mo.poe([(r * .7, -r * .30), (r * 1.65, 0), (r * .7, r * .30)], x, y, a), ('#fff3c4', OCRE2)[int(a / pi * 4) % 2], .008, .002, .004, linha=(LN * .6, TINTA))
@@ -1264,6 +1265,7 @@ def aguia():
 FAZ = dict(huitzilopochtli=huitzilopochtli, tlaloc=tlaloc, tezcatlipoca=tezcatlipoca, coatlicue=coatlicue, mictlantecuhtli=mictlantecuhtli, xipe=xipe, xochiquetzal=xochiquetzal,
     chalchiuhtlicue=chalchiuhtlicue, aguia=aguia, macuahuitl=macuahuitl)
 
+_grava = carta.grava
 def leve(q, base, *_):
     """The same files, as fine as 230 KB allow."""
     for c, r in ((84, 86), (82, 80), (80, 74), (78, 68), (76, 62), (72, 55)):
@@ -1271,8 +1273,5 @@ def leve(q, base, *_):
         if b <= 230 * 1024: break
     return b
 
-
-import carta
-_grava = carta.grava
 
 if __name__ == '__main__': carta.grava = leve; banca('asteca', FAZ)
