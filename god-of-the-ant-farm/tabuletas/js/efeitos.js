@@ -710,7 +710,11 @@ void main() {
   };
   const LOTES = [lMarcas, loteFitas, lCartoes, loteGraos, loteOnda];
   // a cena que pinta numa imagem de luz (para o brilho e o acabamento) recebe luz linear; a que pinta direto na tela, a cor já pronta
-  E.vePano = R => { U.uLin.value = R.getRenderTarget() ? 1 : 0; };
+  // o milagre acontece por cima das duas erguidas: enquanto dura, o que é meu cai na metade da frente da profundidade (e entre si guarda a ordem)
+  E.frente = null;
+  const devolve = R => { R.getContext().depthRange(0, 1); };
+  E.vePano = function (R) { U.uLin.value = R.getRenderTarget() ? 1 : 0; const f = E.frente; if (!f) return; if (f.morto) { E.frente = null; return; }
+    R.getContext().depthRange(0, .4); this.onAfterRender = devolve; };
 
   // ================================================================ os atos: cada efeito que toca é um, com o seu relógio; ao acabar solta tudo o que pôs
   const FIOS = E.FEITOS = {}, FICAM = E.FICAM = {}, IGUAL = E.IGUAIS = {}; const atos = [];

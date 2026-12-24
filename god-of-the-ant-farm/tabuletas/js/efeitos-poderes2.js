@@ -468,10 +468,10 @@ void main() {
   vec3 V = normalize(cameraPosition - vP), H = normalize(V + uSol), R = reflect(-V, N);
   float fr = .04 + .96 * pow(1. - max(dot(N, V), 0.), 4.), sp = pow(max(dot(N, H), 0.), 90.);
   float ca = pow(o.y, 3.5) * 1.2 + pow(n.y, 6.);
-  float es = smoothstep(.1, 0., bo) * (.45 + .8 * o.x) + smoothstep(.5, .8, o.y) * smoothstep(.36, .04, bo) * .8 + smoothstep(.17, .3, vH) * o.x;
-  vec3 c = uCo * (.5 + .7 * max(dot(N, uSol), 0.)) + uCo * vec3(.5, 1.5, 1.7) * ca * .9 + vec3(1., .82, .55) * (sp * 2.5 + fr * exp(-pow((R.y - .6) * 3., 2.)) * .9);
+  float es = smoothstep(.1, 0., bo) * (.45 + .8 * o.x) + smoothstep(.5, .8, o.y) * smoothstep(.36, .04, bo) * .55 + smoothstep(.17, .3, vH) * o.x;
+  vec3 c = uCo * (.5 + .7 * max(dot(N, uSol), 0.)) + uCo * vec3(.5, 1.5, 1.7) * ca * .9 + vec3(1., .9, .72) * (sp * .8 + fr * exp(-pow((R.y - .6) * 3., 2.)) * .3);
   c = mix(c, vec3(.82, .93, .95), clamp(es, 0., 1.) * .85);
-  float lat = smoothstep(uM.x * .5, uM.x * .38, abs(vP.x - modelX())), a = mix(.62, .97, clamp(es + fr + sp, 0., 1.)) * smoothstep(0., .02, bo) * uAl * lat;
+  float lat = smoothstep(uM.x * .5, uM.x * .38, abs(vP.x - modelX())), a = mix(.62, .97, clamp(es + fr * .4 + sp, 0., 1.)) * smoothstep(0., .02, bo) * uAl * lat;
   gl_FragColor = sai(c, a, 0.);
 }
 `.replace('modelX()', 'uX').replace('uniform vec2 uM;', 'uniform vec2 uM;\nuniform float uX;') })); m.material.uniforms.uX = { value: 0 };

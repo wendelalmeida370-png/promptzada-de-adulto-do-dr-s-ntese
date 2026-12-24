@@ -195,7 +195,7 @@
   // ================================================================ o dobro: um selo cai do alto e a mesa bate
   def('dobra', { dura: 1.5, contato: .42, faz(c) {
     const p = (c.altar ? c.altar.p : c.B.p).clone().setY(E.chao + .15), n = T.prende(Math.round(Math.log2(Math.max(2, c.f))), 1, 5),
-      v = [1, 0].map(i => c.cartao('disco', { p: p.clone(), x: X, y: Z, larg: .9, c1: i ? c3('#ff7a2a') : OURO, c2: CLARO, luz: 1.1, e: [i ? 32 : 20, .35, 4], alfa: 0 }));
+      v = [1, 0].map(i => c.cartao('disco', { p: p.clone(), x: X, y: Z, larg: .9, c1: i ? c3('#ff7a2a') : OURO, c2: i ? c3('#ffc27a') : c3('#ffe2a0'), luz: .72, e: [i ? 32 : 20, .35, 4], alfa: 0 }));
       c.vai(0, .42, k => { v.forEach((d, i) => { d.p.y = p.y + 3 * (1 - entra(k)) + i * .1; d.alfa = Math.min(1, k * 3); d.rot = (1 - k) * (i ? -3 : 3); d.larg = 1.05; }); });
     c.em(.42, () => { c.treme(.8, .45); c.clarao(c3('#ffb04a'), .35, .25); E.onda(p, { f: .05, raio: 1, dura: .7 }); c.graos(K.faisca(OURO), 80, leque(p, U, 1.5, [1.5, 4.6], .5));
       c.marca('rachas', { p: p.clone().setY(E.chao + .008), x: X, y: Z, larg: 1.9, alfa: .9, c1: c3('#ff8a2a'), c2: CLARO, luz: 1.2, soma: .6, e: [1.2], dura: 1.3 });
@@ -236,7 +236,9 @@
   } });
 
   // ================================================================ os seis milagres
-  const inicio = (c, cor) => { c.escurece(.7, .4); c.em(1.9, () => c.escurece(0, .6)); return { p: (c.altar ? c.altar.p : c.B.p).clone().setY(E.chao + .05), cor }; };
+  const erguida = t => { if (!t || !t.obj || !t.obj.parent) return false; return !new E.Lugar(t).deitada; };
+  const inicio = (c, cor) => { if ((c.o.tabuletas || []).some(erguida)) E.frente = c;
+    c.escurece(.7, .4); c.em(1.9, () => c.escurece(0, .6)); return { p: (c.altar ? c.altar.p : c.B.p).clone().setY(E.chao + .05), cor }; };
   const grandeSinal = (c, nome, p, esc, t, d, o) => { const s = c.sinal(E.sinal(nome), Object.assign({ p, esc, luz: 1.5, larg: .05, junto: .4 }, o)); c.vai(t, t + d, k => { s.k = suave(k); });
     c.vai(1.95, 2.5, k => { s.alfa = 1 - k; }); return s; };
   def('milagre-romano', { dura: 2.5, contato: 1.3, faz(c) {                 // o Triunfo: um arco de mármore de luz, os estandartes, a coroa que desce, as rosas
@@ -448,8 +450,8 @@ void main() {
   // a chama na borda: línguas em volta da tabuleta, maiores no alto; na mão, do tamanho dela
   defFica('chama', (s, o) => {
     const B = [], cor = c3(o.fria ? '#7ac0ff' : '#ff9a34'), funda = c3(o.fria ? '#1a4ad2' : '#d2340a'), n = [9, 12, 15][Math.round(E.nivelDe())],
-      g = s.cartao('borda', { p: s.L.p, larg: 1, alto: 1.25, e: [.5, .09, .5, 1.25], c1: cor, c2: c3('#ffd9a0'), luz: .8, alfa: 0 });
-      for (let i = 0; i < n; i++) { const u = (i + .5) / n; B.push([u, s.cartao('chama', { p: new V3(), pe: .8, larg: .1, alto: 1.7, c1: cor, c2: funda, luz: 1.35, e: [1.2 + r() * .6], alfa: 0 }),
+      g = s.cartao('borda', { p: s.L.p, larg: 1, alto: 1.25, e: [.5, .09, .5, 1.25], c1: cor, c2: c3('#ffc27a'), luz: .46, alfa: 0 });
+      for (let i = 0; i < n; i++) { const u = (i + .5) / n; B.push([u, s.cartao('chama', { p: new V3(), pe: .8, larg: .1, alto: 1.7, c1: cor, c2: funda, luz: 1.1, e: [1.2 + r() * .6], alfa: 0 }),
       rr(.8, 1.2), r() * 6]); } let ac = 0;
     return (k, dt, t) => { const L = s.L, z = L.esc, f = s.forca == null ? 1 : s.forca, y = L.y.clone().multiplyScalar(.75).addScaledVector(L.deitada ? L.z : U, .45); g.p.copy(L.em(0, 0, .02));
       g.x = L.x; g.y = L.y; g.larg = z; g.alfa = k * f * (.65 + .2 * Math.sin(t * 7) + .15 * Math.sin(t * 17));
