@@ -38,7 +38,7 @@ function decode(m) {
   const ib = b(m.idx); const idx = m.i32 ? new Uint32Array(ib.buffer.slice(0)) : new Uint16Array(ib.buffer.slice(0));
   return { n: m.n, pos, bi: b(m.bi), bw: b(m.bw), zone: b(m.zone), idx };
 }
-const MESH = {}; for (const k in G.BODYMESH.meshes) MESH[k] = decode(G.BODYMESH.meshes[k]);
+const MESH = {}; for (const k in G.BODYMESH.meshes) { MESH[k] = decode(G.BODYMESH.meshes[k]); if (B3.pontos && B3.pontos(k)) MESH[k].pos = Float32Array.from(B3.pontos(k)); } // (the points as the game lays them: a braid is moved on to the chest, L-2820)
 function bend(mesh, row, clock) {
   const buf = B3._buf(); const TW = B3._tw(); const o = row * TW * 4; const out = new Float32Array(mesh.n * 3);
   // (the shader's cuirass: from its lower edge up the hips' and the spine's share of a point taken by the chest — texel 40.w)

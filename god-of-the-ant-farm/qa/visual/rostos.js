@@ -16,6 +16,9 @@
 //                     smooth in the years and 1 in a grown one; the look carries them for the rig (L.headK, legK, armK, trunkK);
 //                     and the grey of the years (D-635) from the gene's age, never before it
 //   r9 a luz segue a forma  the normal of a shaped face and body is the shaped surface's, not the modelled head's (D-1426, L-2812)
+//   r10 o tronco da criança  from three to seventeen, boy and girl: a belly no deeper than the chest (two centimetres), no waist, the hips
+//                     no wider than the chest by a hand — nobody under eighteen reads as a pregnant woman nor as a grown man (L-2819)
+//   r11 a trança      a braid lies on the chest of everyone who wears one, never inside it (L-2820)
 //   node qa/visual/rostos.js
 const path = require('path'), fs = require('fs'), vm = require('vm');
 const L0 = require('./corpo-rig.js'); const { G, THREE, P3, B3, A, bend, MESH } = L0;
@@ -243,6 +246,25 @@ if (want('r9')) {
   const corpo = {}; for (const [nome, t, name] of [['gordo', 'gordo', 'corpoM'], ['grávida', 'gravida', 'corpoF'], ['magro', 'magro', 'corpoM'], ['criança', 'infancia', 'corpoM']]) { if (X[t] === undefined) continue; const r = mede(name, Object.assign(w0(), { [X[t]]: 1 }), i => m => m.zone[i] === 0); corpo[nome] = [med(r.velho, 0.95), med(r.novo, 0.95)]; }
   const m0 = med(vv, 0.5), m1 = med(nv, 0.5), p0 = med(vv, 0.95), p1 = med(nv, 0.95); let ruim = 0; const Mo = B3._morph; let usado = 0; for (let h = 0; h < Mo.hdr.length; h += 4) if (Mo.hdr[h] >= 0) usado = Math.max(usado, Mo.hdr[h] + Mo.hdr[h + 2]); for (let i = 3; i < usado * 4; i += 4) { const u = Mo.half[i] & 0x7fff; if (u < 0x400 || u > 0x7bff) ruim++; }
   ok('r9 a luz segue a forma', p1 < 0.4 * p0 && m1 < 2 && p1 < 6 && ruim === 0 && Object.values(corpo).every(([a, b]) => b < 0.5 * a || b < 3), `120 rostos: a normal erra ${m1.toFixed(1)}° no meio e ${p1.toFixed(1)}° nos piores 5 % (a de antes, da cabeça modelada: ${m0.toFixed(1)}° e ${p0.toFixed(1)}°) · o pior rosto ${pior.toFixed(1)}° (${piorQ}) · o corpo, os piores 5 %: ${Object.entries(corpo).map(([k, [a, b]]) => `${k} ${a.toFixed(1)}° → ${b.toFixed(1)}°`).join(', ')} · números fora dos meios finitos: ${ruim}`);
+}
+// ------------------------------ r10 the child's trunk ------------------------------
+if (want('r10')) {
+  const m = MESH.corpoM, B = B3.bones(), braco = new Uint8Array(m.n); for (let i = 0; i < m.n; i++) { let a = 0; for (let k = 0; k < 4; k++) if (/^(sh|el|hd|fg|tb)/.test(B[m.bi[i * 4 + k]])) a += m.bw[i * 4 + k]; braco[i] = a > 100 ? 1 : 0; }
+  const corte = (w, y) => { const P = m._q; let x1 = 0, f = -9, b = 9; for (let i = 0; i < m.n; i++) { if (m.zone[i] || braco[i] || Math.abs(m.pos[i * 3 + 1] - y) > 0.02) continue; if (Math.abs(P[i * 3]) > 0.27) continue; x1 = Math.max(x1, Math.abs(P[i * 3])); f = Math.max(f, P[i * 3 + 2]); b = Math.min(b, P[i * 3 + 2]); } return [x1 * 200, (f - b) * 100, f * 100]; };
+  const out = []; let bom = true;
+  for (const age of [3, 6, 8, 10, 12, 14, 15, 16]) for (const g of ['m', 'f']) { let pior = -9, cint = 9, quad = 0; for (let k = 0; k < 12; k++) { const w = Fe.of({ id: 9900 + age * 40 + k, age, g, role: 'crianca', hunger: 20, hp: 100, genoma: G.Genoma.founder(9900 + k, ['nordico', 'grego', 'egipcio', 'asteca'][k % 4], 0, 5) }).w; const d = B3.morphOf('corpoM', w); m._q = m.pos.map((q, i) => q + d[i]);
+      const peito = corte(w, 1.3), meio = [1.18, 1.12, 1.06].map(y => corte(w, y)), quadril = corte(w, 0.9); pior = Math.max(pior, ...meio.map(c => c[1] - peito[1])); cint = Math.min(cint, ...meio.map(c => c[0] / peito[0])); quad = Math.max(quad, quadril[0] / peito[0]); }
+    const c = pior <= (age < 8 ? 3.5 : 2) && cint > (age <= 14 ? 0.89 : 0.8) && quad < 1.2; if (!c) bom = false; out.push(`${age}${g} ${pior.toFixed(1)}/${cint.toFixed(2)}/${quad.toFixed(2)}${c ? '' : ' RUIM'}`); }
+  ok('r10 o tronco da criança', bom, `o ventre mais fundo que o peito (cm: até 2 dos 8 anos em diante, 3,5 antes) / a cintura pelo peito (de 0,89 para cima até os 14 anos, de 0,8 aos 16; a do homem feito, 0,74) / os quadris pelo peito (até 1,2), o pior de doze genomas: ${out.join(' · ')}`);
+}
+// ------------------------------ r11 the braids ------------------------------
+if (want('r11')) {
+  const front = (m, P, x, y) => { let best = -9; const I = m.idx; for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3; if ((P[a] < x && P[b] < x && P[c] < x) || (P[a] > x && P[b] > x && P[c] > x) || (P[a + 1] < y && P[b + 1] < y && P[c + 1] < y) || (P[a + 1] > y && P[b + 1] > y && P[c + 1] > y)) continue; const d = (P[b + 1] - P[c + 1]) * (P[a] - P[c]) + (P[c] - P[b]) * (P[a + 1] - P[c + 1]); if (Math.abs(d) < 1e-12) continue; const u = ((P[b + 1] - P[c + 1]) * (x - P[c]) + (P[c] - P[b]) * (y - P[c + 1])) / d, v = ((P[c + 1] - P[a + 1]) * (x - P[c]) + (P[a] - P[c]) * (y - P[c + 1])) / d; if (u < 0 || v < 0 || u + v > 1) continue; best = Math.max(best, u * P[a + 2] + v * P[b + 2] + (1 - u - v) * P[c + 2]); } return best; };
+  const out = []; let bom = true; for (const [age, g, body] of [[3, 'f', 'corpoM'], [9, 'f', 'corpoM'], [15, 'f', 'corpoM'], [17, 'f', 'corpoM'], [30, 'f', 'corpoF'], [30, 'm', 'corpoM']]) { const w = Fe.of({ id: 9150 + age, age, g, hunger: 20, hp: 100, role: 'crianca', genoma: G.Genoma.founder(70005, 'asteca', 0.4, 4242) }).w; const mv = n => { const d = B3.morphOf(n, w); return MESH[n].pos.map((q, i) => q + d[i]); }; const P = mv(body), H = mv('trancas'), T = MESH.trancas;
+    // (the front half of the rope, height by height: what of it is under the chest)
+    let n = 0, dentro = 0, fundo = 0; for (let i = 0; i < T.n; i++) { if (T.pos[i * 3 + 1] > 1.42 || Math.abs(T.pos[i * 3]) < 0.04 || T.pos[i * 3 + 2] < 0) continue; n++; const z = front(MESH[body], P, H[i * 3], H[i * 3 + 1]) - H[i * 3 + 2]; if (z > 0.004) dentro++; if (z > fundo) fundo = z; }
+    const c = dentro / n < 0.15 && fundo < 0.012; if (!c) bom = false; out.push(`${age}${g} ${dentro}/${n}, até ${(fundo * 1000).toFixed(0)} mm${c ? '' : ' RUIM'}`); }
+  ok('r11 a trança sobre o peito', bom, `pontos da trança mais de 4 mm dentro do peito (até 15 %, e nenhum a mais de 12 mm): ${out.join(' · ')}`);
 }
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU');
 process.exit(fails.length ? 1 : 0);
