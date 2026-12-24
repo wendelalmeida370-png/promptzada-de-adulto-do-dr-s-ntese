@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   const P = window.PALCO = {}; const TL = () => G.Space.TILE, HM = () => G.Space.HM; const S = () => G.S;
-  let atores = new Map(), postos = new Map(), bichos = [], dragoes = [], C = null, olhar = null, tempo = 0, cena = null, lookVelho = null;
+  let atores = new Map(), postos = new Map(), nuvens = null, bichos = [], dragoes = [], C = null, olhar = null, tempo = 0, cena = null, lookVelho = null;
   const byId = (a, b) => a.id - b.id;
   const chaoH = (x, y) => G.W.groundH(x, y) * HM();
   // ------------------------------ the ground ------------------------------
@@ -109,12 +109,13 @@
   P.vive = function (seg, dt, mostra) {
     const P3 = G.Post3D, r = P3 && P3.render; if (!mostra && P3) P3.render = () => true; // (never the renderer's own — T-2502)
     const n = Math.max(1, Math.round(seg / dt)); for (let k = 0; k < n; k++) { if (cena && cena.anda) cena.anda(tempo, dt); tempo += dt; S().clock += dt; for (const v of atores.keys()) if (v.act && !(cena && cena.anda && v.act === 'fight')) v.actT = (v.actT || 0) + dt; for (const a of bichos) if (a && a.gest) { a.gestT += dt; if (a.gestD > 0 && a.gestT > a.gestD) G.Animals.gestEnd(a); }
-      const cu = V[P.nome]; if (cu && cu.chuva) { S().weather.rain = cu.chuva; } S().time = cu ? cu.hora : S().time; if (!mostra) G.Realm.folga = 5; G.Main.frameFor(dt * 1000); }
+      const cu = V[P.nome]; if (cu) S().weather.rain = cu.chuva || 0; S().time = cu ? cu.hora : S().time; if (!mostra) G.Realm.folga = 5; G.Main.frameFor(dt * 1000); }
     if (P3) P3.render = r; };
   P.mundo = () => { for (const k in LUG) delete LUG[k]; }; // (another world, other places)
   P.monta = function (nome) {
     P.desmonta(); const v = V[nome]; if (!v) return { erro: 'não há a cena ' + nome }; P.nome = nome; const c = P.chao(v.chao || 'cidade'); if (!c && !v.sala) return { erro: 'este mundo não tem o chão «' + (v.chao || 'cidade') + '»' };
-    tempo = 0; olhar = null; S().weather.rain = v.chuva || 0; S().weather.storm = 0; S().time = v.hora; if (v.sala || v.deus) { cena = null; return { t: v.t, chao: c }; }
+    tempo = 0; olhar = null; nuvens = S().clouds; S().clouds = []; // (the world's own rain clouds put away, and given back: a scene has the weather it asks for)
+    S().weather.rain = v.chuva || 0; S().weather.storm = 0; S().time = v.hora; if (v.sala || v.deus) { cena = null; return { t: v.t, chao: c }; }
     C = [c[0], c[1], chaoH(c[0], c[1]), c[2]]; const b = C[0], y = C[1]; for (const o of povo()) if (Math.hypot(o.x - b, o.y - y) < (v.chao === 'pista' ? 8 : 7)) { guarda(o); o.x = 2; o.y = 2; o.px = 2; o.py = 2; } for (const o of S().animals.values()) if (Math.hypot(o.x - b, o.y - y) < (v.chao === 'pista' ? 16 : 12)) { postos.set(o, [o.x, o.y]); o.x = 2; o.y = 2; } for (const o of [...atores.keys()]) atores.get(o).fora = 1; // (who stood there: out of the picture)
     const fora = new Map(atores); atores = new Map(); cena = v.arma(P) || {}; for (const [o, d] of fora) { if (atores.has(o)) delete d.fora; atores.set(o, d); }
     // (the player's own body behind the eye: the ground round it is what is kept made)
@@ -132,6 +133,6 @@
   // the sheet of forty: each one before the same eye, the pictures laid on one canvas over the page
   P.folha = function () { const [nx, ny, poe] = cena.ladrilho, W = innerWidth, H = innerHeight, w = W / nx, h = H / ny; const c = document.createElement('canvas'); c.id = 'palco-folha'; c.width = W; c.height = H; c.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#222'; const g = c.getContext('2d'); g.font = '11px sans-serif'; g.fillStyle = '#fff'; const el = G.Realm.renderer().domElement;
     for (let i = 0; i < nx * ny; i++) { const n = poe(i); P.vive(0.4, 0.1, false); P.vive(0.01, 0.01, true); const s = Math.min(el.width / w, el.height / h), sw = w * s, sh = h * s; g.drawImage(el, (el.width - sw) / 2, (el.height - sh) / 2, sw, sh, (i % nx) * w, Math.floor(i / nx) * h, w - 1, h - 1); g.fillText(n, (i % nx) * w + 4, Math.floor(i / nx) * h + 13); } document.body.appendChild(c); };
-  P.desmonta = function () { const f = document.querySelector('#palco-folha'); if (f) f.remove(); if (lookVelho) { G.Look3D.fill = lookVelho[0]; lookVelho = null; } for (const a of bichos) if (a) { if (G.Animals.remove) { G.inSim++; try { G.Animals.remove(a); } finally { G.inSim--; } } } bichos = []; for (const [o, p] of postos) { o.x = p[0]; o.y = p[1]; } postos = new Map(); if (dragoes.length) S().dragons = (S().dragons || []).filter(d => !dragoes.includes(d)); dragoes = [];
+  P.desmonta = function () { if (nuvens) { S().clouds = nuvens; nuvens = null; } const f = document.querySelector('#palco-folha'); if (f) f.remove(); if (lookVelho) { G.Look3D.fill = lookVelho[0]; lookVelho = null; } for (const a of bichos) if (a) { if (G.Animals.remove) { G.inSim++; try { G.Animals.remove(a); } finally { G.inSim--; } } } bichos = []; for (const [o, p] of postos) { o.x = p[0]; o.y = p[1]; } postos = new Map(); if (dragoes.length) S().dragons = (S().dragons || []).filter(d => !dragoes.includes(d)); dragoes = [];
     for (const [v, d] of atores) { delete d.fora; for (const k of Object.keys(v)) if (!(k in d)) delete v[k]; Object.assign(v, d); } atores = new Map(); if (G.Modes.olho === olho) G.Modes.olho = null; cena = null; olhar = null; P.nome = ''; };
 })();
