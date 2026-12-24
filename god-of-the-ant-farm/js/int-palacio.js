@@ -337,7 +337,7 @@
       Z(-7, 6.7, 7, 7.7); for (const s of [-1, 1]) Z(Math.min(s * 4.05, s * 5.05), 0, Math.max(s * 4.05, s * 5.05), 9.4); }
     // (the guards at the street's gate, inside it: either side of its way — the Egyptian's in the passage between the towers)
     { const open = R.big ? R.yardRoom : R.courtRoom; const r = rect(open); const gw = R.gate.w; const du = R.EG ? Math.max(0.6, gw / 2 - 0.7) : gw / 2 + 0.9;
-      const dv = R.EG ? gw / 2 + 0.6 : 1.0; later.push(guard(open, [[L / 2 - du, r[3] - dv, 0], [L / 2 + du, r[3] - dv, 0]])); } // (the Egyptian's past the sweep of the gate's two leaves, 2 m each: L-2324)
+      const dv = R.EG ? gw / 2 + 0.6 : 1.0; later.push(guard(open, [[L / 2 - du, r[3] - dv, 0], [L / 2 + du, r[3] - dv, 0]])); } // (the Egyptian's past the sweep of the gate's two leaves, 2 m each: L-2325)
     if (R.vest >= 0) { const r = rect(R.vest); later.push(guard(R.vest, [[L / 2 - 1.9, r[3] - 0.9, Math.PI], [L / 2 + 1.9, r[3] - 0.9, Math.PI]])); }
     // the posts of the hall of state's trades (D-1083), places with no piece: the guard at the council's door; the herald on the ruler's right
     // hand, before the dais, and across from him who bears witness — who is judged stands at the dais's foot, its own place —; and, in the
@@ -392,7 +392,7 @@
           : R.NO ? [['mesa-escriba', 0, 0, 1.0, 0.6, 0], ['mesa-escriba', 10.45, 0, 1.0, 0.6, 0], ['cofre', 9.72, 0, 0.7, 0.6, 0]] : [['mesa-escriba', 0, 0, 1.0, 0.6, 0], ['mesa-escriba', 1.03, 0, 1.0, 0.6, 0], ['cofre', 2.06, 0, 0.7, 0.6, 0]]) : R.NO ? [['mesa-escriba', 0, 0, 0.6, 1.0, 1], ['mesa-escriba', 0, 8.4, 0.6, 1.0, 1], ['cofre', 0, 1.03, 0.6, 0.7, 1]] : [['mesa-escriba', W - 0.6, 7.37, 0.6, 1.0, -1], ['mesa-escriba', W - 0.6, 8.4, 0.6, 1.0, -1], ['cofre', W - 1.7, 0, 0.7, 0.6, 0]];
           for (const [k, u, v, w, d, fu] of D) if (!P.at(k, lv, id, [r[0] + u, r[1] + v, r[0] + u + w, r[1] + v + d].map(r2), fu, fu ? 0 : 1, Object.assign({ fixo: 1 }, k === 'mesa-escriba' ? { papel: 'escriba', oficio: 'escriba', faz: 'escrever' } : { papel: 'mordomo', faz: 'guardar' }))) { P.errs.push(`sem lugar para: ${In.ITEMS[k].name} (conselho)`); return; } }
       }
-      // (the court's two benches, one either side of the fountain, facing it, past the line of those who wait: the dice put one now and then where no way led: L-2324)
+      // (the court's two benches, one either side of the fountain, facing it, past the line of those who wait: the dice put one now and then where no way led: L-2325)
       else if (m.fn === 'patio') { const f = R.fonte; for (const s of [-1, 1]) { const u = f.c[0] + s * (f.r + 1.9); if (!P.at('banco', lv, id, [u - 0.175, f.c[1] - 0.55, u + 0.175, f.c[1] + 0.55].map(r2), -s, 0, { fixo: 1 })) { P.errs.push('sem lugar para: Banco (pátio)'); return; } } }
     }
     // (the rooms where the court lives — the study, the treasury, the kitchen, the banquet, the guard's, the servants', the guests', the
@@ -416,7 +416,7 @@
       if (pts.length) P.marks(0, ids[k], 'audiencia', pts); }
     folhas(P, R.rooms, ids);
   }
-  // each leaf hung on the side where its sweep meets nothing (L-2324): no piece, no place where someone stands or works; the side the plan's
+  // each leaf hung on the side where its sweep meets nothing (L-2325): no piece, no place where someone stands or works; the side the plan's
   // chance gave it, or the risk's, where both are as good. (a leaf opens into its door's first room; the wide doors have two, one a side)
   function folhas(P, rooms, ids) {
     for (const d of P.doors) {

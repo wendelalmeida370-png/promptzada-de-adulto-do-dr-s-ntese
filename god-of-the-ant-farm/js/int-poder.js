@@ -96,7 +96,7 @@
   };
   // the Greek's: the couches along the walls, all round, a small table before each; the door off the middle; in the free middle the great bowl of the wine
   BQ.grego = (Q, X) => {
-    const { W, N } = Q; LUZ(Q, X, [[2.78, 3.58], [3.38, 0.68], [0.5, 0.5]], [[0.36, 1.4]], [[3.28, 4.58], [3.28, 9.88], [4.08, 1.38]], [[3.88, 6.18], [1.18, 3.58], [3.88, 8.88], [3.88, 11.58], [1.68, 9.58], [3.38, 13.28]]); const kl = (wall, p, e) => { Q.en('leito-banquete', wall, p, e); const t = 0.9 + 0.08 + 0.225; const T = (a, b, f) => Q.pc('mesinha-banquete', r2(a), r2(b), f); if (wall === 'fora') T(W - t, p, 'a-'); else if (wall === 'patio') T(t, p, 'a+'); else if (wall === 'b0') T(p, t, 'b+'); else T(p, N - t, 'b-'); };
+    const { W, N } = Q; LUZ(Q, X, [[0.5, 3.3], [3.38, 0.68], [0.5, 0.5]], [[0.36, 1.4]], [[3.28, 4.58], [3.28, 9.88], [4.08, 1.38]], [[3.88, 6.18], [1.18, 3.58], [3.88, 8.88], [3.88, 11.58], [1.68, 9.58], [3.38, 13.28]]); const kl = (wall, p, e) => { Q.en('leito-banquete', wall, p, e); const t = 0.9 + 0.08 + 0.225; const T = (a, b, f) => Q.pc('mesinha-banquete', r2(a), r2(b), f); if (wall === 'fora') T(W - t, p, 'a-'); else if (wall === 'patio') T(t, p, 'a+'); else if (wall === 'b0') T(p, t, 'b+'); else T(p, N - t, 'b-'); };
     if (X.B) { const B = X.B; kl('fora', 2.05, HONRA); kl('b0', 1.95); Q.en('aparador-tacas', 'bN', 3.2, SERVE); Q.pc('cratera-suporte', 1.75, 3.2, 'a+', SERVE);
       for (const b of [1.1, 3.35]) { B.en('leito-banquete', 'fora', b); B.pc('mesinha-banquete', r2(B.W - 1.2), b, 'a-'); } B.posto('tocar', [[0.95, r2(B.N - 0.9), 'b-']], MUSICO); return; }
     if (!X.ponta) { const c = [0, 1, 2, 3].map(q => r2(X.d1 + q * 2.25)); c.forEach((b, q) => kl('fora', b, q ? null : HONRA)); kl('b0', r2(W - 0.95 - 1.1)); kl('bN', r2(W - 0.95 - 1.1)); const m = r2((X.d1 + X.d2) / 2); kl('patio', r2(m - 1.12)); kl('patio', r2(m + 1.12)); Q.pc('cratera-suporte', 2.5, m, 'a+', SERVE); Q.posto('tocar', [[2.5, r2(m + 1.9), 'b-']], MUSICO); return; }
@@ -115,7 +115,7 @@
   // the Aztec's: the mats along the walls, each guest's dish on its own small brazier; the reed seat of who governs across from the door, its low table
   // before it, one painted screen at his side and another before him — no one sees him eat —, the window behind him free; the mats look to him; the drums
   BQ.asteca = (Q, X) => {
-    const { W, N } = Q; LUZ(Q, X, [[2.68, 2.68], [3.5, 0.5]], [[1.58, 2.78]], [[2.48, 1.08], [3.98, 5.18], [3.88, 8.28]], [[3.58, 11.78], [0.78, 12.98], [4.08, 8.28], [4.08, 5.28], [4.08, 2.28]]); const es = (wall, p) => { Q.en('esteira-banquete', wall, p); const t = 1.12; if (wall === 'fora') Q.at('braseirinho', r2(W - t), p, 0.3, 0.3, 'a-'); else if (wall === 'patio') Q.at('braseirinho', t, p, 0.3, 0.3, 'a+'); else if (wall === 'b0') Q.at('braseirinho', p, t, 0.3, 0.3, 'b+'); else Q.at('braseirinho', p, r2(N - t), 0.3, 0.3, 'b-'); };
+    const { W, N } = Q; LUZ(Q, X, [[2.68, 2.68], [3.5, 0.5]], [[1.58, 2.78]], [[2.48, 1.08], [3.98, 5.18], [0.88, 6.28]], [[3.58, 11.78], [4.3, 13.4], [4.08, 8.28], [4.08, 5.28], [4.08, 2.28]]); const es = (wall, p) => { Q.en('esteira-banquete', wall, p); const t = 1.12; if (wall === 'fora') Q.at('braseirinho', r2(W - t), p, 0.3, 0.3, 'a-'); else if (wall === 'patio') Q.at('braseirinho', t, p, 0.3, 0.3, 'a+'); else if (wall === 'b0') Q.at('braseirinho', p, t, 0.3, 0.3, 'b+'); else Q.at('braseirinho', p, r2(N - t), 0.3, 0.3, 'b-'); };
     const rei = (wall, p, lado) => { const D = (d, e) => (wall === 'fora' ? [r2(W - d), r2(p + (e || 0)), 'a-'] : [r2(p + (e || 0)), r2(N - d), 'b-']); const s = D(0.42), t = D(1.12), v = D(0.85, (lado || -1) * 1.0), f = D(2.05); Q.pc('assento-junco', s[0], s[1], s[2], HONRA); Q.pc('mesinha-banquete', t[0], t[1], t[2]);
       Q.pc('biombo', v[0], v[1], wall === 'fora' ? (lado > 0 ? 'b-' : 'b+') : lado > 0 ? 'a-' : 'a+'); Q.pc('biombo', f[0], f[1], f[2]); };
     const fila = (wall, b0, b1) => { const n = Math.floor((b1 - b0 - 0.8) / 1.5 + 1e-6) + 1, p = n > 1 ? (b1 - b0 - 0.8) / (n - 1) : 0; for (let q = 0; q < n; q++) es(wall, r2(b0 + 0.4 + q * p)); };
@@ -127,10 +127,11 @@
   // the first cities': two rows of low tables along the long walls, their stools on the wall's side only — nobody's back to the way —, the axis free with
   // the brazier in it, the wall of cups; the high seat of who governs across from the door, or at the end of the hall it looks down
   BQ.classico = (Q, X) => {
-    const { W, N } = Q; LUZ(Q, X, [[3.38, 0.78]], [[0.5, 0.5]], [[3.48, 9.88], [3.28, 2.58], [1.78, 5.08]], [[0.68, 11.18], [3.58, 13.38], [3.58, 6.18], [3.58, 11.68], [0.68, 5.28], [0.68, 1.68]]); const par = (q, wall, b) => { for (const s of [-1, 1]) q.en('banquinho', wall, r2(b + s * 0.3)); q.at('mesa-banquete', wall === 'fora' ? r2(q.W - 0.9) : 0.9, b, 0.7, 1.0, wall === 'fora' ? 'a-' : 'a+'); };
+    const { W, N } = Q; LUZ(Q, X, [[3.38, 0.78]], [[0.5, 0.5]], [[3.48, 9.88], [3.28, 2.58], [1.78, 4.2]], [[1.6, 12.5], [3.58, 13.38], [3.58, 5.4], [3.58, 10.88], [0.68, 0.8]]); // (never before the way in between two tables)
+    const par = (q, wall, b) => { for (const s of [-1, 1]) q.en('banquinho', wall, r2(b + s * 0.3)); q.at('mesa-banquete', wall === 'fora' ? r2(q.W - 0.9) : 0.9, b, 0.7, 1.0, wall === 'fora' ? 'a-' : 'a+'); };
     const fila = (q, wall, b0, b1) => { const n = Math.floor((b1 - b0) / 1.6 + 1e-6) + 1, p = n > 1 ? (b1 - b0) / (n - 1) : 0; for (let k = 0; k < n; k++) par(q, wall, r2(b0 + k * p)); }; // (the first's middle, the last's: 1.6 m apart at the least, a way in between two pairs)
     const alto = (wall, p) => { if (wall === 'fora') { Q.pc('cadeira-alta', r2(W - 0.35), p, 'a-', Object.assign({ hand: 3 }, HONRA)); Q.at('mesa-banquete', r2(W - 1.1), p, 0.7, 1.0, 'a-'); for (const s of [-1, 1]) Q.at('banquinho', r2(W - 1.1), r2(p + s * 0.75), 0.4, 0.4, s < 0 ? 'b+' : 'b-'); } else { Q.pc('cadeira-alta', p, r2(N - 0.35), 'b-', Object.assign({ hand: 3 }, HONRA)); Q.at('mesa-banquete', p, r2(N - 1.1), 1.0, 0.7, 'b-'); } };
-    if (X.B) { const B = X.B; alto('fora', X.d1); Q.en('parede-tacas', 'b0', 1.35, SERVE); par(Q, 'patio', r2(N - 1.12)); fila(B, 'fora', 1.5, 3.1); B.en('estrado-musico', 'bN', 0.95, MUSICO); return; }
+    if (X.B) { const B = X.B; alto('fora', X.d1); Q.en('parede-tacas', 'b0', 1.35, SERVE); par(Q, 'patio', r2(N - 1.22)); fila(B, 'fora', 1.5, 3.1); B.en('estrado-musico', 'bN', 0.95, MUSICO); return; }
     if (!X.ponta) { const m = r2((X.d1 + X.d2) / 2); alto('fora', X.d1); fila(Q, 'fora', r2(X.d1 + 2.1), r2(N - 1.6)); fila(Q, 'patio', r2(X.d1 + 1.3), r2(X.d2 - 1.2)); Q.en('parede-tacas', 'bN', 2.95, SERVE); Q.en('estrado-musico', 'b0', 1.6, MUSICO); Q.at('braseiro-estado', 2.5, m, 0.7, 0.7, 'a+'); return; }
     alto('bN', 2.55); fila(Q, 'fora', 1.75, r2(N - 2.5)); par(Q, 'patio', 2.45); par(Q, 'patio', 6.1); par(Q, 'patio', 10.4); Q.en('parede-tacas', 'patio', r2(N - 1.35), SERVE); Q.en('estrado-musico', 'patio', 8.3, MUSICO);
   };
@@ -143,7 +144,7 @@
     const { W, N } = Q, [fk, fw, fd] = fogoDe(Q.povo), m = X.porta, k2 = Q.povo === 'egipcio' ? 'fogao' : Q.povo === 'asteca' ? 'fogao-comal' : 'forno', w2 = In.ITEMS[k2].w; const PROVA = { papel: 'provador', faz: 'provar' };
     if (Q.povo !== 'nordico') { // (beside it the servants' stair in its box — X.caixa — or the wall outside: the fires on the back wall, off the leaf of every door)
       if (!X.caixa) { // (the palace of six: at the end of the wing, the court's door by the back wall: the fires past its leaf)
-        Q.en(fk, 'b0', r2(1.4 + fw / 2), COZ, fw, fd); Q.en(k2, 'b0', r2(W - w2 / 2 - 0.02), COZ); const b = r2(Math.min(N - 1.3, 2.35)); Q.pc('mesa', 2.15, b, 'a+', PROVA); Q.en('jarros', 'bN', r2(W - 0.5)); Q.en('despensa', 'bN', 0.75); if (N > 3.6) { Q.en('lenha', 'fora', 2.1); Q.en('anforeira', 'patio', r2(N - 1.1)); }
+        Q.en(fk, 'b0', r2(1.4 + fw / 2), COZ, fw, fd); Q.en(k2, 'b0', r2(W - w2 / 2 - 0.02), COZ); const b = r2(Math.min(N < 3.6 ? 2.32 : N - 1.3, 2.35)); Q.pc('mesa', 2.15, b, 'a+', PROVA); Q.en('jarros', 'bN', r2(W - 0.5)); Q.en('despensa', 'bN', 0.75); if (N > 3.6) { Q.en('lenha', 'fora', 2.1); Q.en('anforeira', 'patio', r2(N - 1.1)); }
         Q.posto('servir', [[0.5, r2(m + 0.95), 'a+']], SERVE); return; }
       const g = N > 7, u = r2(W / 2 + (g ? 0.3 : 0.12)), a0 = g ? 0.9 : 0.02; Q.en(fk, 'b0', r2(a0 + fw / 2), COZ, fw, fd); Q.en(k2, 'b0', r2(a0 + fw + (g ? 0.1 : 0.02) + w2 / 2), COZ); Q.pc('mesa', u, r2(g ? 2.9 : m + 1.75), 'a+', PROVA, 1.6, 0.8); if (g) Q.pc('mesa', u, 5.0, 'a+', null, 1.6, 0.8);
       Q.en('despensa', 'fora', 2.1); Q.en('anforeira', 'fora', 3.4); Q.en('jarros', 'fora', 4.7); Q.en('lenha', 'patio', r2(m + 1.35)); if (g) { Q.en('despensa', 'fora', 5.7); Q.en('despensa', 'fora', 6.8); }
@@ -151,7 +152,7 @@
     const U = X.livre || Q.W, big = Q.W > 5.5; // (the Norse's, no stair)
     Q.en(fk, 'b0', r2(0.25 + fw / 2), COZ, fw, fd); Q.en(Q.povo === 'egipcio' ? 'fogao' : Q.povo === 'asteca' ? 'fogao-comal' : 'forno', 'b0', X.livre ? r2(0.55 + fw + 0.6) : r2(0.6 + fw + 0.6), COZ);
     if (big) { const b = r2(Math.min(N - 1.6, 2.9)); Q.pc('mesa', 2.3, b, 'a+', { papel: 'provador', faz: 'provar' }, 1.6, 0.8); if (N > 6) Q.pc('mesa', 2.3, r2(b + 2.4), 'a+', null, 1.6, 0.8); Q.en('despensa', 'patio', r2(N > 6 ? N / 2 : N - 0.75)); if (N > 6) { Q.en('anforeira', 'patio', r2(N - 0.75)); Q.en('jarros', 'bN', r2(U - 0.6)); } else { Q.en('jarros', 'bN', 5.4); Q.en('anforeira', 'bN', 4.2); Q.en('lenha', 'fora', 0.75); } }
-    else { Q.pc('mesa', r2(X.livre ? U - 1.35 : 2.35), r2(Math.min(m + 0.35, N - 1.35)), 'a+', { papel: 'provador', faz: 'provar' }); Q.en('despensa', 'bN', X.livre ? 2.4 : N > 3.8 ? 2.7 : 3.4); if (!X.livre) { Q.en('jarros', 'bN', 1.5); if (N > 3.8) Q.en('lenha', 'fora', r2(N - 0.6)); } else Q.en('jarros', 'patio', r2(N - 1.2)); }
+    else { const tr = !X.livre && N > 3.8; Q.pc('mesa', tr ? 2.2 : r2(X.livre ? U - 1.35 : 2.35), tr ? 2.25 : r2(Math.min(m + 0.35, N - 1.35)), tr ? 'b+' : 'a+', { papel: 'provador', faz: 'provar' }); Q.en('despensa', 'bN', X.livre ? 2.4 : N > 3.8 ? 2.7 : 3.4); if (!X.livre) { Q.en('jarros', 'bN', 1.5); if (N > 3.8) Q.en('lenha', 'fora', r2(N - 0.6)); } else Q.en('jarros', 'patio', r2(N - 1.2)); }
     Q.posto('servir', [[0.5, r2(m + 1.0), 'a+']], SERVE);
   }
   // the guard at the foot of the family's stair: the arms on their rack across from the door, a cot on each side of it, the bench; the post at the stair
@@ -271,9 +272,9 @@
     // ---- the study and the treasury ----
     sala('gabinete', Q => { const { W, N } = Q, ta = Q.pt.b0[0], d = Q.pt.patio;
       if (NO && R.mid) return gabinete(Q, { tesouro: ta, eixo: 2.3 });
-      if (NO && !R.big) return gabinete(Q, { tesouro: ta, mesa: d[0], outros: [['banco', 'patio', r2(N - 0.6)], ['arca', 'bN', r2(W - 0.5)]], luz: [[2.27, N - 0.23]], guarda: [r2(ta - 0.75), 0.42, 'b+'] });
+      if (NO && !R.big) return gabinete(Q, { tesouro: ta, mesa: d[0], outros: [['banco', 'b0', 0.65], ['arca', 'patio', r2(N - 0.6)]], luz: [[W - 0.28, 0.25]], guarda: [r2(ta - 0.75), 0.42, 'b+'] });
       if (R.big) return gabinete(Q, { tesouro: ta, mesa: d[0], mapa: [3.0, d[1]], estantes: [['b0', 1.39], ['b0', 3.02], ['bN', 1.0], ['bN', 2.65]], escribas: NO ? [] : [['patio', 4.0], ['fora', 4.2]], outros: NO ? [['arca', 'b0', 1.39], ['arca', 'bN', 1.0]] : [], luz: [[W - 0.3, 3.2], [0.3, 0.75], [W - 0.3, 5.3], [0.3, N - 0.75]], guarda: [r2(ta - 0.8), 0.42, 'b+'] });
-      if (R.mid) return gabinete(Q, { tesouro: ta, mesa: d[0], mapa: [1.05, 2.6], estantes: [['b0', 2.55], ['b0', 4.17], ['bN', 0.85], ['bN', 4.17]], escribas: [['fora', 2.35], ['patio', r2(d[0] + 1.75)]], luz: [[W - 0.3, 3.35], [W - 0.3, d[0] + 1.35], [0.3, d[0] - 0.85]] });
+      if (R.mid) return gabinete(Q, { tesouro: ta, mesa: d[0], mapa: [1.05, 2.6], estantes: [['b0', 2.55], ['b0', 4.17], ['bN', 0.85], ['bN', 4.17]], escribas: [['fora', 2.35], ['patio', r2(d[0] + 1.75)]], luz: [[3.0, d[0] - 1.1], [W - 0.3, d[0] + 1.35], [0.3, d[0] - 0.85]] });
       return gabinete(Q, { tesouro: ta, mesa: d[0], mapa: [0.65, 1.05], estantes: [['bN', 2.6]], outros: [['arca', 'fora', 1.65]], luz: [[W - 0.3, 2.35], [0.28, 2.3]], guarda: [r2(ta - 0.85), 0.42, 'b+'] }); }, { tras: R.big || (NO && !R.mid) });
     sala('tesoureiro', tesoureiro);
     sala('tesouro', Q => { const d = Q.pt.b0[0];
