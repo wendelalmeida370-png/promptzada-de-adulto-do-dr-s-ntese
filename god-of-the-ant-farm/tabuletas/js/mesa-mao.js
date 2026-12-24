@@ -30,12 +30,11 @@
   // a que está debaixo do ponto (a de cima primeiro); folga: quantos pixels em volta ainda valem
   M.debaixo = (x, y) => {
     const n = M.mao.length; if (M.sel && M.fase === 'escolha') { const s = M.L.sel; if (Math.abs(x - s.x) < s.w * .54 && Math.abs(y - s.y) < s.w * .76) return M.mao.indexOf(M.sel); }
-    let melhor = -1, dist = 1e9; for (let i = n - 1; i >= 0; i--) {
-      if (M.mao[i] === M.sel && M.fase === 'escolha') continue; const a = lugarNoLeque(i, n, {}); const c = Math.cos(a.rz), s = Math.sin(a.rz), dx = x - a.x, dy = y - a.y;
-      const u = dx * c - dy * s, v = dx * s + dy * c; const cima = i === M.sobre ? a.w * .6 + (M.L.mao.sobe || 0) : 10;
-      if (Math.abs(u) <= a.w * .52 && v > -a.w * .7 - cima && v < a.w * .9) { if (i === M.sobre) return i; const q = Math.abs(u) + i * -.01;
-        if (q < dist - (i < melhor ? 0 : 1e9) || melhor < 0) { melhor = i; dist = q; } if (melhor >= 0) break; }
-    } return melhor;
+    for (let i = n - 1; i >= 0; i--) {
+      if (M.mao[i] === M.sel && M.fase === 'escolha') continue; const a = lugarNoLeque(i, n, {}), c = Math.cos(a.rz), s = Math.sin(a.rz), dx = x - a.x, dy = y - a.y;
+      const u = dx * c - dy * s, v = dx * s + dy * c, cima = i === M.sobre ? a.w * .6 + (M.L.mao.sobe || 0) : M.mao[i].marcada ? a.w * .28 : 10;
+      if (Math.abs(u) <= a.w * .52 && v > -a.w * .7 - cima && v < a.w * .9) return i;
+    } return -1;
   };
   M.naMao = id => M.mao.find(m => m.id === id);
   M.poeNaMao = (id, peca, ouro) => { const m = { id, p: peca, ouro }; peca.id = id; M.mao.push(m); M.dizMao(); return m; };
@@ -133,9 +132,11 @@
   const linhaDoDedo = d => { const e = M.el.acao, t = d.altar ? 'Solte para jogar' : d.m.acesa ? 'Acesa. Leve ao altar' : M.podeAcender(d.m) === true ?
     'Ao altar para jogar, pelo braseiro para acender' : 'Leve ao altar para jogar'; const h = `<p>${M.aqui(d.m)}</p><small>${t}</small>`;
     if (d.dito !== h) { d.dito = h; e.innerHTML = h; } e.classList.add('viva'); };
+  // (na troca, a linha é a pergunta: fica)
+  M.calaLinha = () => { if (M.fase !== 'troca') M.el.acao.classList.remove('viva'); };
   M.soltou = (ev, cancela) => {
     const d = M.dedo; if (!d || d.id !== ev.pointerId) return; M.dedo = null; const p = pos(ev);
-    try { M.raiz.releasePointerCapture(ev.pointerId); } catch (_) { } M.raiz.classList.remove('arrasta', 'no-altar'); M.el.acao.classList.remove('viva');
+    try { M.raiz.releasePointerCapture(ev.pointerId); } catch (_) { } M.raiz.classList.remove('arrasta', 'no-altar'); M.calaLinha();
     T.tenta('mesa.brasas', () => T.Cena.brasas(M.brasas || .4));
     if (d.olha) { if (!cancela && Math.hypot(p.x - d.x0, p.y - d.y0) < 9) {
         const o = M.L.olha; if (Math.abs(p.x - o.x) > o.w * .55 || Math.abs(p.y - o.y) > o.w * .75) M.fechaOlha(); } return; }
@@ -152,7 +153,7 @@
   M.passa = (p, ev) => { if (M.fase === 'mostra' || M.fase === 'fora' || M.perguntando || M.olhando) { if (M.sobre >= 0) { M.sobre = -1; M.arruma(); } return;
       } const fora = ev.target.closest && ev.target.closest('button, .mz-painel'); const i = fora ? -1 : M.debaixo(p.x, p.y);
       const j = i >= 0 && M.mao[i] === M.sel ? -1 : i;
-      if (j !== M.sobre) { M.sobre = j; M.arruma(); if (j >= 0) { M.som('passa', { de: p.x / M.L.W * 2 - 1, vol: .4 }); dica(j); } else M.el.acao.classList.remove('viva');
+      if (j !== M.sobre) { M.sobre = j; M.arruma(); if (j >= 0) { M.som('passa', { de: p.x / M.L.W * 2 - 1, vol: .4 }); dica(j); } else M.calaLinha();
         } M.raiz.style.cursor = i >= 0 ? 'grab' : ''; };
   const dica = i => { const m = M.mao[i]; if (M.L.modo !== 'pc' || M.fase !== 'escolha') return;
     M.el.acao.innerHTML = `<p><b>${esc(T.CARTAS[m.id].nome)}</b> · ${M.aqui(m)}</p>`; M.el.acao.classList.add('viva'); };

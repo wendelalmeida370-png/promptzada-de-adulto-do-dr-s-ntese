@@ -43,7 +43,7 @@
     const deitado = W > H * 1.15 && H < 560, pe = !deitado && W < H * 1.05; const L = { W, H, x0: r.left, y0: r.top, modo: deitado ? 'deitado' : pe ? 'pe' : 'pc' };
     if (pe) {
       const u = Math.min(W / 390, H / 700), larga = Math.min(W, 560 * u); L.u = u; const cx = W / 2;
-      L.carta = Math.min(100 * u, larga * .258); L.mao = { x: cx, y: H - L.carta * .7 - 4 * u, larg: larga - 14 * u, w: L.carta, arco: 1 };
+      L.carta = Math.min(102 * u, larga * .262); L.mao = { x: cx, y: H - L.carta * .7 - 17 * u, larg: larga - 12 * u, w: L.carta, arco: 1 };
       L.sel = { x: cx - larga / 2 + 136 * u, y: L.mao.y - L.carta * .7 - 90 * u, w: 118 * u };
       L.painel = { x: cx - larga / 2 + 202 * u, y: L.sel.y - 84 * u, w: larga - 208 * u, h: 168 * u };
       L.duelo = [{ x: cx + larga * .245, y: H * .435, w: larga * .42 }, { x: cx - larga * .245, y: H * .385, w: larga * .42 }];

@@ -8,7 +8,7 @@
 //      voce / outro: { povo, baralho, ouro, nome, rosto, jeito, falas } · forca: 1 a 3 · lugar: o nome da taverna (uma linha)
 //      opcoes: o que vai direto à regra (caminho, montes, semMilagre, semDobra, semChama) · destinos: as chaves dos já vistos
 //      falas: { comeco, pensa, venceu, perdeu, empate, poder, milagre, dobra, aceita, recusa, ultima, demora, cutuca, venceuPartida, perdeuPartida… } → listas
-//      conta: { destinos, conjuntos, rodadas, acesas, venceu (rodadas), milagre }
+//      conta: { destinos, conjuntos, rodadas, acesas, venceu (rodadas), milagre, jogadas, venceram (ids), melhor: { id, pontos, f } }
 //      A mesa fica de pé, com o fim à vista, até sai() ou a partida seguinte.
 //   toca(fita) → Promise: conta uma fita (a do outro já vem sem o que você não pode saber)
 //   sai() · pausa() · ajusta({ ligeiro }) · prova (onde está cada coisa, em que pé estamos) · onde(nome) → { x, y, w, h } na tela
@@ -34,14 +34,17 @@
         nMonte: [20, 20], f: [0, 0], lutam: [null, null], caminho: [], rodada: 0, vale: 0, aposta: 1, sel: null, acesa: false, dedo: null, sobre: -1, fase: 'fora',
           armado: null, usouMilagre: 0, jogando: 0, jogada0: null, revelada: null, maoDela: null, reserva: 0, destinos: [], conjuntos: [], ditas: [], avisou: 0, avisou2: 0,
             acabou: null, tudoVisto: false, topoSub: null, olhando: null, perguntando: null, fechaPergunta: null, convite: '', tensao: 0, baixa: 0, acesasMinhas: 0,
+              jogadasMinhas: [], venceramMinhas: [], melhor: null,
               venci: 0, rolo: null, passoN: 0, aoAlvo: null, cancelaAlvo: null, aoJogar: null, braseiro: null, pressa: 1, pressaFica: 0, preso: null }); };
   const monta = o => {
     let r = document.getElementById('mesa'); if (!r) { r = document.createElement('div'); r.id = 'mesa';
       const c = T.Cena.canvas || (T.Cena.renderer && T.Cena.renderer.domElement); ((c && c.parentNode) || document.body).appendChild(r); }
     r.className = ''; r.hidden = false; M.raiz = r; M.raizArte = T.RAIZ || ''; M.desfaz = []; M.vivo = true; M.voce = o.voce; M.outro = o.outro;
-    M.nomeOutro = o.outro.nome || 'O outro'; M.povoOutro = o.outro.povo; M.falas = o.outro.falas || null; M.lugarNome = o.lugar || ''; M.roteiro = o.roteiro || null;
+    M.nomeOutro = o.outro.nome || 'O outro'; M.povoOutro = o.outro.povo; M.falas = o.outro.falas || null; M.revanche = !!o.outro.revanche; M.lugarNome = o.lugar || '';
+    M.roteiro = o.roteiro || null;
     M.vistos = new Set(o.destinos || []);
     M.acaso = new T.Acaso(T.mistura(T.semente(o.semente || 1), 977)); const a = lembra(); M.ritmo = a.ligeiro ? 1.75 : 1; M.poeTempo();
+    if (T.Cena.Luz && T.Cena.Luz.vinheta != null) { M.vinheta = T.Cena.Luz.vinheta; T.Cena.Luz.vinheta = .34; }   // (a mão fica na beira da tela, e tem de se ler)
     M.mede(); M.montaLetras(o); M.montaBraseiro(); M.ouveDedo();
     M.desfaz.push(T.Cena.cadaQuadro((dt, t) => { const v = M.velPosta || 1; M.quadro(Math.min(dt, .1 * v), t, v); })); M.sempre(M.sempreMao); M.sempre(M.placasSeguem); M.sempre(vigia);
     const muda = () => { clearTimeout(M.mudaT); M.mudaT = setTimeout(() => { if (M.vivo) T.tenta('mesa.muda', remede); }, 60); }; addEventListener('resize', muda);
@@ -53,7 +56,8 @@
   const remede = () => {
     if (M.dedo) M.soltou({ pointerId: M.dedo.id, clientX: 0, clientY: 0 }, true); const antes = M.L; M.mede(); if (antes && antes.W === M.L.W && antes.H === M.L.H) return;
     M.dizLugar(); M.dizCaminho(); M.olho(M.olhoAgora || 'mesa', .01); M.arruma({ ja: 1 }); M.arrumaDela(); M.poeSub(0);
-    [0, 1].forEach(l => { const q = M.duelo[l]; if (q && q.alvo && q.alvo.tela) { const d = M.L.duelo[l], t = q.alvo.tela; t.x = d.x; t.y = d.y; t.w = d.w; } });
+    [0, 1].forEach(l => { const q = M.duelo[l]; if (q && q.alvo && q.alvo.tela) { const d = M.L.duelo[l], t = q.alvo.tela; t.x = d.x; t.y = d.y; t.w = d.w;
+          } else if (q && q.alvo && q.alvo.mundo) q.vai(M.noAltar(l), { ja: 1 }); });
     if (M.olhando) { const o = M.L.olha, t = M.olhando.p.alvo.tela; t.x = o.x; t.y = o.y; t.w = o.w; } if (M.topoSub) { const id = M.topoSub.id; M.topoSub.tira(0);
       M.topoSub = null; if (id) M.poeSub(0); } if (M.monte3) poeMonte(); M.dizPainel();
   };
@@ -67,7 +71,8 @@
     if (M.braseiro) { T.Cena.camera.remove(M.braseiro.g, M.braseiro.g.userData.luz);
       M.braseiro.g.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose(); } }); M.braseiro = null; } if (M.sombraOlha) {
         T.Cena.camera.remove(M.sombraOlha); M.sombraOlha = null; }
-    T.Cena.tempo(1); T.Cena.escurece(0, .2); T.tenta('mesa.tensao', () => T.Som.tensao(0)); M.raiz.innerHTML = ''; M.raiz.hidden = true; M.raiz.className = '';
+    if (M.vinheta != null && T.Cena.Luz) { T.Cena.Luz.vinheta = M.vinheta; M.vinheta = null; } T.Cena.tempo(1); T.Cena.escurece(0, .2);
+    T.tenta('mesa.tensao', () => T.Som.tensao(0)); M.raiz.innerHTML = ''; M.raiz.hidden = true; M.raiz.className = '';
   };
 
   // ------------------------------ a partida ------------------------------
@@ -95,7 +100,8 @@
   };
   const acaba = () => { const f = M.s.fim; const r = {
       vence: f.vence, gloria: f.gloria, por: f.por, vale: f.vale, conta: {
-        destinos: [...new Set(M.destinos)], conjuntos: M.conjuntos.slice(), rodadas: M.s.r, acesas: M.acesasMinhas, venceu: M.s.lados[0].ven, milagre: !!M.usouMilagre } };
+        destinos: [...new Set(M.destinos)], conjuntos: M.conjuntos.slice(), rodadas: M.s.r, acesas: M.acesasMinhas, venceu: M.s.lados[0].ven, milagre: !!M.usouMilagre,
+        jogadas: M.jogadasMinhas.slice(), venceram: M.venceramMinhas.slice(), melhor: M.melhor } };
         T.diz('mesa.fim', r); const g = M.aoFim; M.aoFim = null; if (g) g(r); };
   const ctx = () => ({ r: M.rodada, s: M.s, vista: R().vista(M.s, 0), mao: M.mao.map(m => m.id) });
 
@@ -104,12 +110,12 @@
     const s = M.s; T.tenta('mesa.trocaIA', () => {
         const v = R().vista(s, 1); const ids = T.IA && T.IA.troca ? T.IA.troca(v, ia()) : s.lados[1].mao.filter(id => { const c = T.CARTAS[id]; return c.f <= 1 && !c.p;
             }).slice(0, 2); if (ids && ids.length) M.trocaDela = R().troca(s, 1, ids); });
-    M.olho('escolha', .6); M.fase = 'troca'; M.dizMao(); const marcadas = () => M.mao.filter(m => m.marcada); const e = M.el.acao;
+    M.olho('escolha', .6); M.fase = 'troca'; M.raiz.classList.add('trocando'); M.dizMao(); const marcadas = () => M.mao.filter(m => m.marcada); const e = M.el.acao;
     const diz = () => { const n = marcadas().length; e.innerHTML = `<p><b>A sua mão.</b> Toque em até duas para trocar.</p><div class="mz-botoes"><button class="botao ouro ` +
       `mz-pronto">${n ? `Trocar ${n === 1 ? 'uma' : 'as duas'}` : 'Ficar com estas'}</button></div>`; }; diz(); e.classList.add('viva');
     M.marca = m => { if (!m) return; if (!m.marcada && marcadas().length >= 2) { M.nega('Só duas podem voltar ao monte', m); return; } m.marcada = !m.marcada;
       M.som(m.marcada ? 'pega' : 'larga'); if (m.p.t.escurece) m.p.t.escurece(m.marcada ? .45 : 0); diz(); }; T.diz('mesa.vez', { fase: 'troca' });
-    await new Promise(ok => { M.prontoTroca = () => { M.prontoTroca = null; ok(); }; }); e.classList.remove('viva'); M.fase = 'mostra';
+    await new Promise(ok => { M.prontoTroca = () => { M.prontoTroca = null; ok(); }; }); e.classList.remove('viva'); M.raiz.classList.remove('trocando'); M.fase = 'mostra';
     const ids = marcadas().map(m => m.id); M.mao.forEach(m => { m.marcada = false; if (m.p.t.escurece) m.p.t.escurece(0); }); M.arruma(); M.som('botao');
     if (ids.length) await conta(R().troca(s, 0, ids)); if (M.trocaDela) { await conta(M.trocaDela); M.trocaDela = null; }
   };
@@ -149,7 +155,7 @@
   const minhaVez = async () => {
     M.fase = 'escolha'; M.jogando = 0; M.olho('escolha', .6); M.convida(M.rodada === 1 ? 'Escolha uma tabuleta' : 'A sua vez'); M.arruma(); M.dizMao(); M.dizMilagre();
     M.dizNo(); M.dizPainel(); M.som('sua-vez', { vol: .6 }); M.tVez = M.t; M.cobrou = 0;
-    M.aoJogar = async ({ j, m }) => { const s = M.s; m.acesa = !!j.acesa; M.jogada0 = m; if (j.acesa) M.acesasMinhas++; M.reserva = j.acesa ? M.custo(m) : 0;
+    M.aoJogar = async ({ j, m }) => { const s = M.s; m.acesa = !!j.acesa; M.jogada0 = m; M.jogadasMinhas.push(m.id); if (j.acesa) M.acesasMinhas++; M.reserva = j.acesa ? M.custo(m) : 0;
       const vez = M.vez; const f = R().fitaDe(R().escolhe(s, 0, j), 0); M.convida(''); M.dizNo(); M.dizMilagre();
       for (const p of f) if (M.passos[p.e]) await M.passos[p.e](p); if (vez === M.vez) M.escolhi(); };
     T.diz('mesa.vez', { fase: 'escolha', r: M.rodada }); if (M.roteiro && M.roteiro.vez) T.tenta('mesa.roteiro', () => M.roteiro.vez(ctx()));
@@ -172,8 +178,9 @@
     const s = M.s, c = T.CARTAS[id], P = R().PODERES, seco = r => r.replace(/\.$/, ''); const of = M.of.length ? M.of[M.of.length - 1].chave : null;
     const x = c.p ? P[c.p] : null; let t = '';
     if (of === 'mascara') return `Com a <b>Máscara</b> no altar, só a força vale: <b>${R().forcaDe(s, 0, id)}</b>.`;
-    t = x ? `<b class="sinal">${esc(M.nomePoder(c.p, c.n))}:</b> ${esc(seco(R().texto(id)).replace(/^./, q => q.toLowerCase()))}.` : 'Sem poder: só a força.';
-    if (acesa) { const a = R().acesa ? R().acesa(id) : null; t += ` <b class="fogo">Acesa:</b> ${esc(((a && a.texto) || R().texto(id, { acesa: 1 })).replace(/^./, q => q.toLowerCase()))}`; }
+    t = x ? `<b class="mz-poder">${esc(M.nomePoder(c.p, c.n))}:</b> ${esc(seco(R().texto(id)).replace(/^./, q => q.toLowerCase()))}.` : 'Sem poder: só a força.';
+    if (acesa) { const a = R().acesa ? R().acesa(id) : null;
+      t += ` <b class="mz-acesa">Acesa:</b> ${esc(((a && a.texto) || R().texto(id, { acesa: 1 })).replace(/^./, q => q.toLowerCase()))}`; }
     // a conta de verdade: contra a que já se viu, ou contra uma qualquer sem poder
     const j = { id, acesa: !!acesa }; if (M.armado) { j.milagre = true; if (M.armado.alvo) j.alvo = M.armado.alvo; } const contra = M.revelada;
     const pv = T.tenta('mesa.previsao', () => R().previsao(s, 0, j, contra || NEUTRA));
