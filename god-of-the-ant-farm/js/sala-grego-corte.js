@@ -156,7 +156,7 @@
   tesouro.grupo = 'corte';
   // (iron across its windows; bronze where there is no iron, dark oak where there is neither)
   const ferro = S => (S.tem('ferro') ? '#4a4b50' : metal(S) ? '#8a5a30' : '#5a3b26');
-  function grades(S, K) { const cor = ferro(S); for (const k of LADOS) if (parede(S, k)) for (const v of K.vaos(k, 'janela')) K.grade(k, v, { cor }); }
+  function grades(S, K) { const cor = ferro(S); for (const k of LADOS) if (parede(S, k)) for (const v of K.vaos(k, 'janela')) K.grade(k, v, { cor, passo: (v.u1 - v.u0) / 6, faixa: (v.y1 - v.y0) / Math.max(3, Math.round((v.y1 - v.y0) / 0.5)) }); } // (bar behind bar of the front's own lattice, js/sala-grego-fora.js: at another pace the two crossed each other)
 
   // the rooms one sleeps in: a dado, a field, the band over the doors, ivory over it under the painted boards
   function quarto(S, K, q) {
