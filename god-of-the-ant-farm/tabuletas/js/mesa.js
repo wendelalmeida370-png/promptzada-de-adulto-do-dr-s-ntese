@@ -89,9 +89,11 @@
     M.dizGloria(0, 0); M.dizGloria(1, 0); M.dizFogos(0, 1); M.dizFogos(1, 1); M.dizMontes(); M.dizMilagre(); M.dizNo(); M.olho('mesa', 0);
     const pronto = Promise.resolve(T.tenta('mesa.lugar', () => T.Cena.lugar(o.outro.povo))).catch(e => T.erro('mesa.lugar', e));
     T.tenta('mesa.efeitos', () => T.Efeitos.prepara && T.Efeitos.prepara()); await Promise.race([pronto, T.espera(6000)]); if (vez !== M.vez) return new Promise(() => { });
-    poeMonte(); T.tenta('mesa.musica', () => T.Som.musica('partida-' + o.outro.povo, 1.5));
+    poeMonte(); adianta(6); T.tenta('mesa.musica', () => T.Som.musica('partida-' + o.outro.povo, 1.5));
     const fim = new Promise(ok => { M.aoFim = ok; }); corre(vez).catch(e => T.erro('mesa.partida', e)); return fim;
   };
+  // as pinturas das próximas de cada monte vêm antes de serem precisas: ninguém compra uma tábua nua
+  const adianta = n => T.tenta('mesa.adianta', () => T.Tabuleta.prepara([].concat(...M.s.lados.map(l => l.monte.slice(0, n)))).catch(() => { }));
   const conta = f => M.conta(R().fitaDe ? R().fitaDe(f, 0) : f);
   Me.toca = f => M.conta(f);
 
@@ -132,7 +134,7 @@
 
   // uma rodada: o que ele faz antes, as duas escolhas (cada um no seu tempo), o virar
   const rodada = async vez => {
-    const s = M.s; M.jogando = 0; M.revelada = null; if (s.r === 7) M.reage('ultima', .8);
+    const s = M.s; M.jogando = 0; M.revelada = null; adianta(3); if (s.r === 7) M.reage('ultima', .8);
     // o dobro dele
     if (R().podeDobrar(s, 1) === true && T.IA && T.IA.dobra && !(M.roteiro && M.roteiro.semDobrar) && T.tenta('mesa.ia', () => T.IA.dobra(R().vista(s, 1), ia()))) {
       await pensa(1.1); await conta(R().dobra(s, 1)); const ok = await respondo(); if (vez !== M.vez) return; await conta(R().responde(s, 0, ok)); if (s.fim) return; }

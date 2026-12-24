@@ -189,7 +189,7 @@
 #mesa.com-sel .mz-convite:not(.nao) { opacity: 0; }
 #mesa.com-sel[data-modo=pe] .mz-convite.nao { transform: translateY(calc(-150px * var(--u))); }
 
-#mesa[data-modo=pe] .mz-frase.viva ~ .mz-sub b { opacity: 0; }
+#mesa[data-modo=pe] .mz-frase.viva ~ .mz-sub b, #mesa[data-modo=deitado] .mz-frase.viva ~ .mz-convite:not(.nao) { opacity: 0; }
 
 /* a que está escolhida: o que ela faz aqui, e os dois botões */
 #mesa .mz-painel { padding: 11px 13px 13px; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transform: translateX(14px);
@@ -240,6 +240,7 @@
 .mz-grande h2 { font-family: var(--letra-nome, Georgia, serif); font-weight: 900; font-size: clamp(26px, calc(34px * var(--u)), 76px); line-height: 1.06; letter-spacing: .03em;
   color: #ffe6a2; background: linear-gradient(180deg, #fff3c9 10%, #efc05c 48%, #a96a1f 88%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 2px 1px #000) drop-shadow(0 0 16px rgba(255, 160, 50, .45)); text-wrap: balance; }
+.mz-grande h2 span { background-image: inherit; -webkit-background-clip: text; background-clip: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* (o ouro inteiro em cada linha) */
 .mz-grande.viva h2 { animation: mz-titulo .55s cubic-bezier(.2, 1.2, .4, 1); }
 .mz-grande p { margin-top: 6px; padding: 0 22px; font-size: max(16px, calc(17px * var(--u))); color: #ffeed0; text-shadow: 0 1px 3px #000; text-wrap: balance; }
 #mesa[data-modo=pc] .mz-grande p { font-size: calc(24px * var(--u)); }
@@ -248,7 +249,7 @@
 .mz-grande.alto > div { transform: translateY(-92%); }
 #mesa[data-modo=deitado] .mz-grande.alto > div { transform: translateY(-30%); }
 /* embaixo: o que acontece no altar continua à vista */
-.mz-grande.baixo > div { transform: translateY(calc(96px * var(--u))); }
+.mz-grande.baixo > div { transform: translateY(calc(118px * var(--u))); }
 #mesa[data-modo=pc] .mz-grande.baixo > div { transform: translateY(calc(158px * var(--u))); }
 #mesa[data-modo=deitado] .mz-grande.baixo > div { transform: translateY(calc(86px * var(--u))); }
 .mz-grande.vitoria h2 { font-size: clamp(40px, calc(52px * var(--u)), 120px); }

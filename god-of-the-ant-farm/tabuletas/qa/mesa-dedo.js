@@ -7,9 +7,9 @@ module.exports = async ({ page, foto, qual }) => {
   const passa = seg => page.evaluate(s => window.passa(s).then(() => { }), seg);
   // vive até a condição (uma função do estado, em texto) ou estoura
   const ate = async (cond, max) => { const f = cond.toString();
-    for (let i = 0; i < (max || 60); i += 4) {
+    for (let i = 0; i < (max || 60) + 80; i += 4) {   // (o tempo da mesa corre depressa; as pinturas chegam no relógio de verdade)
       const e = await page.evaluate(async ([f, s]) => { const g = eval('(' + f + ')'); await window.passa(s, g); const e = T.Mesa.prova.estado(); return g(e) ? e : null; },
-        [f, 4]); if (e) return e; } throw new Error('não chegou a ' + f + ': ' + JSON.stringify(await est())); };
+        [f, 4]); if (e) return e; await page.waitForTimeout(250); } throw new Error('não chegou a ' + f + ': ' + JSON.stringify(await est())); };
   const ve = async nome => { await page.waitForTimeout(450); await page.evaluate(() => window.desenha()); return foto(nome); };
   const cdp = qual === 'pc' ? null : await page.context().newCDPSession(page);
   const dedo = (tipo, pts) => cdp.send('Input.dispatchTouchEvent', { type: tipo, touchPoints: pts });

@@ -146,7 +146,7 @@
     M.anda(seg || Math.max(2.4, txt.length * .062), null, null, true).then(() => { if (vivo && vez === M.vez) e.classList.remove('viva'); }); };
   // as letras grandes: «Última rodada», a vitória
   M.grande = async (titulo, linha, cls, seg) => { const e = E.grande; e.className = 'mz mz-grande ' + (cls || '');
-    e.innerHTML = `<div><h2>${esc(titulo)}</h2>${linha ? `<p>${esc(linha)}</p>` : ''}</div>`; void e.offsetWidth; e.classList.add('viva');
+    e.innerHTML = `<div><h2><span>${esc(titulo)}</span></h2>${linha ? `<p>${esc(linha)}</p>` : ''}</div>`; void e.offsetWidth; e.classList.add('viva');
     if (seg) { await M.dorme(seg); e.classList.remove('viva'); await M.dorme(.25); } };
   M.semGrande = () => E.grande.classList.remove('viva');
 
