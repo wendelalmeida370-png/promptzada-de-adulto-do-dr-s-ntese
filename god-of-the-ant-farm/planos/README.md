@@ -58,6 +58,9 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
   ali»: o fundo diz o povo, o alto diz o ofício, o chão diz a hora, a família assina a casa), com os desenhos em `onda-b/`, as oito
   frentes e os números delas. Abre depois de a planta dos palácios (a onda A) entrar; o livro para o dono, com as quatro escolhas que ele
   pode vetar (D-1227), é o [`pdf/interiores-3-onda-b.pdf`](pdf/interiores-3-onda-b.pdf).
+- [`interiores-3-onda-c.md`](interiores-3-onda-c.md) — a onda C dos interiores: a lei (a cadeia, o quartel, a torre de vigia, o cercado dos cativos e a
+  palavra na praça: «a lei é uma espera, e a espera se vê»), com os desenhos em `onda-c/`, as nove frentes (a C0a, os nomes e as leituras, antes de
+  todas), as plantas em metros dos seis povos, a mancha de sol calculada pelo sol do jogo, e as cinco perguntas ao dono (§10).
 - [`interiores-3-onda-d.md`](interiores-3-onda-d.md) — a onda D dos interiores: o porto («o cais é a memória do mar»: cada coisa nele é um navio que
   chegou, que vai ou que falta), com os desenhos em `onda-d/`, as oito frentes (a D0, o chão sobre o mar, sozinha e primeiro), as medidas dos
   portos que existem e as quatro perguntas ao dono com a recomendação.
