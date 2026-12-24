@@ -37,7 +37,7 @@
   // The upper lid has one number, how shut it is, and both the gaze and the blink write it: from where the gaze put it, the blink takes it the rest of the way.
   const naTabela = (T, x) => { const g = T.graus, f = T.fecho; if (x <= g[0]) return f[0]; for (let i = 1; i < g.length; i++) if (x <= g[i]) return mix(f[i - 1], f[i], (x - g[i - 1]) / (g[i] - g[i - 1])); return f[f.length - 1]; };
   GP.pesosDaPele = function (d, v) {
-    v = v || {}; const T = d.palpebra || d, alto = (v.olhar && v.olhar[1]) || 0, p = prende01(v.pisca || 0), s = v.sorriso || 0, l = v.lados || [1, 0.8], ol = v.olhos === undefined ? s * 0.8 : v.olhos;
+    v = v || {}; const T = d.palpebra || d, alto = (v.olhar && v.olhar[1]) || 0, p = prende01(v.pisca || 0), s = v.sorriso || 0, l = v.lados || [1, 0.8], ol = v.olhos === undefined ? s * 0.55 : v.olhos;
     let u0 = naTabela(T, alto); if (u0 < 0) u0 *= sst(-2, 6, alto) * 0.6 + 0.4; u0 += 0.05 * ol * (1 - u0); const u = u0 + (1 - u0) * p, k = Math.max(0, u) * 3, q = i => Math.max(0, 1 - Math.abs(k - i)), baixo = Math.max(-0.22, Math.min(1.25, -alto / 25));
     return { aberta: u < 0 ? 1 + u / SOBE : q(0), pisca1: q(1), pisca2: q(2), pisca3: k >= 3 ? 1 : q(3), olha_cima: u < 0 ? -u / SOBE : 0, desce: (baixo + Math.max(0, u0) / 2.3) * (1 - p), sorriso_e: s * l[0], sorriso_d: s * l[1], olhos: ol * (1 - 0.6 * p), testa: v.testa || 0, respira: v.respira || 0, labios: 1 - prende01(v.fala || 0),
       // (the names of whoever knows only the first six)
