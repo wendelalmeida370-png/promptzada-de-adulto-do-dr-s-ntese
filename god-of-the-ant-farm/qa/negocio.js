@@ -418,7 +418,8 @@ function priceAt(k, v, f) { const h = E.homeOf(v); const w = B.wtp(v, h, z1, k);
     k = goodOf(); z1.margin[k] = 0.1; const b = buyerFor(k, 0, not); if (!b) return null; hv = 'h:' + E.homeOf(b).id;
     L0 = S.ledgerN; t0 = S.clock;
     t = G.Vg.setTask(b, { type: 'compra', biz: z1.id, k, pri: 1.3, st: 0 });
-    fine(120, () => !b.task || b.task.type !== 'compra' || watch());
+    // (the house kept without coins the whole way: a wage paid to it meanwhile bought the good — or haggled — instead)
+    fine(120, () => { const c = D.get(hv, 'moedas'); if (c > 0) D.use(hv, 'moedas', c, { code: 'teste', mine: true }); return !b.task || b.task.type !== 'compra' || watch(); });
     return b;
   }, b => saidBy(b.id, t0).some(e => e[1] === 'sem_dinheiro'));
   const talk = saidBy(v.id, t0).map(e => e[1]);
@@ -573,9 +574,9 @@ function stallNow() {
   if (r1.ok && r1.counter) { const oc = A.offers(v, v.x, v.y, 2).find(o => o.act === 'aceitarContra' && o.biz === z.id); r2_ = oc ? A.perform(v, oc) : { ok: false, why: 'sem oferta de aceitar a contraproposta' }; }
   const holding = !!(v.carry && v.carry.k === k && v.carry.to === 'h:' + h.id);
   G.Possess.release('deus'); M.viver(0.2);
-  const home = live(120, () => !v.carry || watch());
-  ok('n13 o corpo compra e pechincha', tk.ok && r1.ok && (r1.counter ? r2_.ok : true) && holding && home && !bad().length,
-    `${v.name} pelo deus ofereceu menos: ${r1.ok ? r1.msg : r1.why}${r1.counter ? ` · aceitou a contraproposta: ${r2_.ok ? r2_.msg : r2_.why}` : ''}; a compra ${holding ? 'nas mãos, marcada para a casa' : 'NÃO estava nas mãos'}; devolvido, ${home ? 'levou para casa' : 'NÃO levou para casa'}`);
+  const home = live(120, () => !v.carry || watch()); const mal = bad();
+  ok('n13 o corpo compra e pechincha', tk.ok && r1.ok && (r1.counter ? r2_.ok : true) && holding && home && !mal.length,
+    `${v.name} pelo deus ofereceu menos: ${r1.ok ? r1.msg : r1.why}${r1.counter ? ` · aceitou a contraproposta: ${r2_.ok ? r2_.msg : r2_.why}` : ''}; a compra ${holding ? 'nas mãos, marcada para a casa' : 'NÃO estava nas mãos'}; devolvido, ${home ? 'levou para casa' : 'NÃO levou para casa'}${mal.length ? ' — ' + mal[0].msg : ''}`);
 }
 // ---------------- n18: the line full — eight at the stall, the one at the counter and seven behind it, on the line's own
 // places (life.js: on the counter's ground, dry, before no other door); the ninth who comes finds it full and goes, sad,
@@ -692,11 +693,14 @@ function stallNow() {
   // to the store, and a count of the stall alone read them as goods come from nowhere — «NÃO FECHA», T-801)
   const c10 = m.carry && m.carry.n > 0.001 && m.carry.to === 'z:' + z.id ? { k: m.carry.k, n: m.carry.n } : null; if (c10 && inv0[c10.k] === undefined) inv0[c10.k] = 0;
   const h0 = {}; for (const k in inv0) h0[k] = home ? D.get(home, k) : 0; const f0 = {}; for (const k in inv0) f0[k] = D.get('f:' + fac.id, k);
-  G.Village.kill(m, 'teste');
+  // (and a load of his other errands — the food a caravan paid him in — goes to the people's store: not the stall's)
+  const LL = []; const ear = e => { if (e[8] === 'herdado' && e[3] === 'v:' + m.id && e[4] === 'f:' + fac.id) LL.push(e); }; D.onMove.push(ear);
+  G.Village.kill(m, 'teste'); D.onMove.splice(D.onMove.indexOf(ear), 1);
+  const outra = k => (c10 ? 0 : LL.filter(e => e[5] === k).reduce((s, e) => s + e[6], 0));
   const zid = z.id; const zz = () => (S.biz || []).find(q => q.id === zid);
   const closed = zz() && (zz().st === 'fim' || zz().st === 'saindo') && !zz().open;
   const had = k => inv0[k] + (c10 && c10.k === k ? c10.n : 0);
-  const ok10 = Object.keys(inv0).every(k => Math.abs(((home ? D.get(home, k) : 0) - h0[k]) + (D.get('f:' + fac.id, k) - f0[k]) + ((zz().inv || {})[k] || 0) - had(k)) < 0.01);
+  const ok10 = Object.keys(inv0).every(k => Math.abs(((home ? D.get(home, k) : 0) - h0[k]) + (D.get('f:' + fac.id, k) - f0[k]) - outra(k) + ((zz().inv || {})[k] || 0) - had(k)) < 0.01);
   const toStore = c10 ? r2(D.get('f:' + fac.id, c10.k) - f0[c10.k]) : 0;
   live(3);
   ok('n10 o dono morre', closed && ok10 && !bad().length, `${m.name} morreu: a banca ${closed ? 'fechou na hora' : 'NÃO fechou'}; o estoque (${Object.keys(inv0).length} bens) foi para ${home ? 'a casa da família' : 'o armazém'}${c10 ? `; o que tinha nos braços para a banca (${c10.n} de ${c10.k}): ${toStore > 0.001 ? `${toStore} ao armazém do povo (a banca cheia)` : 'à banca, e dela para casa'}` : ''}${ok10 ? ', nada sumiu' : ' — MAS NÃO FECHA'}`);
@@ -850,7 +854,9 @@ function stallNow() {
       // clock held, as for the counter's cases (prep): the planner's merchant may come to it worn, and in the «cidade» of the
       // generation 16 Otávio, named in Roma for the case, went to bed at the first step and woke to the stall's own
       // wholesale — cerâmica, couro, comida —, never the case's good: «levou azeite fiado (NÃO)»)
-      S.time = 0.1; rest = [calmTown(tw), waitFree(mer), body(mer)].filter(Boolean).join(', ');
+      // (and with nothing of another errand in the hands: a caravan paid him in honey, he took it to the store first, and the wholesale of the
+      // case was lost)
+      S.time = 0.1; rest = [calmTown(tw), waitFree(mer), body(mer)].filter(Boolean).join(', '); if (mer.carry) D.use('v:' + mer.id, mer.carry.k, mer.carry.n, { code: 'teste', mine: true });
       zz = B.of(mer) || B.open(mer, mkt); if (!zz) break;
       if (!K) K = E.MARKET_GOODS.filter(q => q !== 'food' && !(zz.inv[q] >= 1)).sort()[0] || 'tecido';
       if ((f.stock[K] || 0) < 6) D.make('f:' + f.id, K, 6, { code: 'teste' });

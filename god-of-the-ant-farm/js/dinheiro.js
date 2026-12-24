@@ -24,7 +24,7 @@
 //    G.Dinheiro.feito(f)         → { material: coins born of it } since the people has money
 //    G.Dinheiro.frase(f)         → its money, or why it has none, said in one line
 //    G.Dinheiro.casa(f)          → where its money is made: the tax office, or the market, the storehouse, the forge
-//    G.Dinheiro.chama(f)         ACTS: the day's weighing of a people without a tax office → who was called, or null
+//    G.Dinheiro.chama(f)         ACTS: the day's weighing of a people without a tax office, or with nobody in it → who was called, or null
 //    G.Dinheiro.faz(f, b, who)   ACTS: makes the batch (in the world's step) → { ok, n, k, gasto }
 //    G.Dinheiro.preco(x, k)      → what a unit of a good is worth to a people: its price by what that people prizes
 //    G.Dinheiro.apreco(x, k)     → the prizing alone (1: as anyone)
@@ -76,22 +76,25 @@
     const guarda = P.k === 'cobre' && !has(f.id, 'bronze') ? 0 : P.guarda;
     return livre(f, P.k, P.of) + EPS >= P.lote + guarda ? lote(P, P.modo, 0) : null;
   };
-  // where it is made: the tax office; a people that has none yet weighs and counts at its market or its storehouse, and strikes at its forge
-  // — nobody needs a roof of its own to put silver on a scale. Pure
-  Di.ONDE = fz({ cunha: ['coletoria', 'forja'], pesa: ['coletoria', 'mercado', 'storehouse'], conta: ['coletoria', 'mercado', 'storehouse'] });
+  // where it is made: the tax office; a people that has none yet weighs and counts at its market or its storehouse, and strikes at its forge or its
+  // workshop — nobody needs a roof of its own to put silver on a scale. Pure
+  Di.ONDE = fz({ cunha: ['coletoria', 'forja', 'workshop'], pesa: ['coletoria', 'mercado', 'storehouse'], conta: ['coletoria', 'mercado', 'storehouse'] });
   Di.casa = function (f) {
     const L = Di.ONDE[Di.do(f).modo]; let best = null, bs = 1e9; const cap = f.capital;
     for (const b of G.S.buildings.values()) { const i = b.built ? L.indexOf(b.type) : -1; if (i < 0 || G.Village.facOfSet(b.set) !== f.id) continue; const s = i * 4 + (b.set === cap ? 0 : 1); if (s < bs || (s === bs && b.id < best.id)) { bs = s; best = b; } }
     return best;
   };
-  // the day's weighing of a people without a tax office (economy.js asks every half minute): once a day, in the morning's light, whoever
+  // the day's weighing of a people without a tax office (economy.js asks every ten seconds): once a day, in the morning's light, whoever
   // of the town has the head for sums — the scribe, the one of the stall, the smith at a mint, else the eldest free — makes a few batches.
-  // The day it was asked goes with the people (f.dinDia), as the rest
+  // The day of the last batch goes with the people (f.dinDia), as the rest: one frightened off on the way to it is not the day's weighing
+  // lost — the next call finds another
   Di.QUEM = ['escriba', 'feirante', 'mercador', 'ferreiro'];
   Di.chama = function (f) {
-    const S = G.S; if (f.dinDia === S.day || S.time < 0.3 || S.time > 0.62) return null; const M = Di.pode(f); if (!M) return null; const b = Di.casa(f); if (!b || b.type === 'coletoria') return null;
-    let who = null, bs = 1e9; for (const v of S.villagers.values()) { if (v.set !== b.set || v.age < 16 || v.sleeping || !G.Vg.canSend(v)) continue; const i = Di.QUEM.indexOf(v.role); const s = (i < 0 ? 9 : i) * 200 - v.age; if (s < bs) { bs = s; who = v; } }
-    if (!who) return null; f.dinDia = S.day; G.Vg.setTask(who, { type: 'mint', id: b.id, pri: 1.5, modo: M.modo, mais: 4 }); return who;
+    const S = G.S; if (f.dinDia === S.day || S.time < 0.3 || S.time > 0.62) return null; const M = Di.pode(f); if (!M) return null; const b = Di.casa(f); if (!b) return null;
+    if (b.type === 'coletoria') for (const v of S.villagers.values()) if (v.job === b.id && v.role === 'cobrador') return null; // (its own collector does it — a town short of hands leaves the office empty, and its silver lay there)
+    for (const v of S.villagers.values()) if (v.task && v.task.type === 'mint' && G.Fac.idOfV(v) === f.id) return null;
+    let who = null, bs = 1e9; for (const v of S.villagers.values()) { if (v.set !== b.set || v.age < 16 || v.sleeping || (v.task && v.task.pri >= 2) || !G.Vg.canSend(v)) continue; const i = Di.QUEM.indexOf(v.role); const s = (i < 0 ? 9 : i) * 200 - v.age; if (s < bs) { bs = s; who = v; } }
+    if (!who) return null; G.Vg.setTask(who, { type: 'mint', id: b.id, pri: 1.5, modo: M.modo, mais: 4 }); return who;
   };
   // (the proofs only: a people that has its money already, as after its first batch — the guard cobra, rule 663)
   Di.prova = f => { f.din = f.din || { d: G.S.day, de: 'prova', n: {} }; return f.din; };
@@ -102,7 +105,7 @@
     if (!D.use(ref, M.k, M.n, c).ok) return { ok: false, why: 'Não deu.' };
     D.make(ref, 'moedas', M.moedas, { code, by: who || 0 });
     E.used(f, M.k, M.n); E.made(f, 'moedas', M.moedas);
-    nasce(f, code); f.din.n[M.k] = (f.din.n[M.k] || 0) + M.moedas;
+    nasce(f, code); f.dinDia = G.S.day; f.din.n[M.k] = (f.din.n[M.k] || 0) + M.moedas;
     if (!f._minted) { f._minted = G.S.day; const s = b && G.S.settlements.get(b.set); G.Village.log(primeira(f, s ? s.name : ''), 'trade', b ? b.x : undefined, b ? b.y : undefined); }
     return { ok: true, n: M.moedas, k: M.k, gasto: M.n, modo: M.modo, grande: M.grande };
   };

@@ -240,7 +240,7 @@
     // (a mine on what the people needs — the gold always; the copper and the tin with the art of the bronze, the iron with the art
     // of the iron — and the forge where there is a metal it knows how to work: D-441)
     for (const o of ores) { if (E.oreTaken(o) || site('mina')) continue; if (!E.oreWanted(fac.id, o.kind) || E.oreEnough(fac, o.kind)) continue; if (pop < 14) continue; want.push('mina'); set._mineFor = o.id; break; }
-    if (pop >= 18 && !n('forja') && !site('forja') && E.metalNear(set, fac)) want.push('forja');
+    if (pop >= 18 && !n('forja') && !site('forja') && (E.metalNear(set, fac) || (isCap && G.Dinheiro.pode(fac) && !G.Dinheiro.casa(fac)))) want.push('forja'); // (or a silver to strike and nowhere to strike it)
     if (pop >= 20 && !n('ourives') && !site('ourives') && (st.ouro >= 3 || E.hasMine(set.id, 'ouro'))) want.push('ourives');
     if (t >= 2 && pop >= 24 && !n('feira') && !site('feira')) want.push('feira');
     if (t >= 2 && pop >= 28 && n('taverna') < 1 + Math.floor(pop / 90) && !site('taverna')) want.push('taverna');
@@ -1313,15 +1313,16 @@
   };
 
   // ------------------------------ update ------------------------------
-  let tPen = 0, tHouse = 0, tBM = 0;
-  G.worldHooks.push(() => { tPen = 0; tHouse = 0; tBM = 0; });
+  let tPen = 0, tHouse = 0, tBM = 0, tDin = 0;
+  G.worldHooks.push(() => { tPen = 0; tHouse = 0; tBM = 0; tDin = 0; });
   E.update = function (dt) {
     const S = G.S; if (!S) return;
     if (!S.ores) E.genDeposits(S);
-    tPen += dt; tHouse += dt; tBM += dt;
+    tPen += dt; tHouse += dt; tBM += dt; tDin += dt;
     if (tPen >= 2) { penTick(tPen); tPen = 0; }
     if (tHouse >= 3) { houseTick(tHouse); tHouse = 0; }
-    if (tBM >= 30) { tBM = 0; for (const s of S.settlements.values()) { const f = G.Fac.get(s.fac); if (f) { E.ensure(f); considerBlackMarket(s, f); } } for (const f of G.Fac.all()) G.Dinheiro.chama(f); }
+    if (tBM >= 30) { tBM = 0; for (const s of S.settlements.values()) { const f = G.Fac.get(s.fac); if (f) { E.ensure(f); considerBlackMarket(s, f); } } }
+    if (tDin >= 10) { tDin = 0; for (const f of G.Fac.all()) G.Dinheiro.chama(f); } // (who weighs the day's silver where no collector does)
     // (the day's books close once a day — the day is the world's, in the save: a load closed them again at any hour, L-694;
     // and what the people could weave and dress in is kept with them — the clothes all wear the day long, L-1714)
     if (G.mod('eco.day') !== S.day) { G.mod('eco.day', S.day); for (const f of G.Fac.all()) { E.ensure(f); f.eco.last = { made: f.eco.made, used: f.eco.used, tax: f.eco.tax, wages: f.eco.wages, sales: f.eco.sales, stolen: f.eco.stolen || 0, veste: E.veste(f) }; f.eco.made = {}; f.eco.used = {}; f.eco.tax = 0; f.eco.wages = 0; f.eco.sales = 0; f.eco.stolen = 0; } }

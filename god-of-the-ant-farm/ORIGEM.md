@@ -120,7 +120,7 @@ Três bens são guardados **por partes**, e as partes de um lugar sempre somam o
 | `argila` | a beira do rio (o barreiro) | a olaria cava (`barreiro`) | a olaria |
 | `tijolo`, `adobe`, `ceramica` | — | a **olaria**: argila + lenha no forno | as obras (tijolo, adobe), as casas e o mercado (cerâmica) |
 | `joias` | — | o **ourives**: 1 de ouro → 1 | as casas ricas, o mercado, o comércio |
-| `moedas` | — | a **coletoria** — ou, sem ela, o mercado, o armazém ou a forja —: **o material do dinheiro de cada povo** (§3b), por `cunhagem`, `pesagem` ou `contagem` | tudo o que se paga |
+| `moedas` | — | a **coletoria** — ou, sem ela, o mercado, o armazém, a forja ou a oficina —: **o material do dinheiro de cada povo** (§3b), por `cunhagem`, `pesagem` ou `contagem` | tudo o que se paga |
 | `mel`, `cera` | o apiário, a colmeia do mato | o apicultor | a taverna do nórdico (o hidromel: servido do armazém, ou fermentado na cuba do cervejeiro, §3), a comida da fome |
 | `seda` | o bicho-da-seda na folha de amoreira | a casa da seda | o comércio, a roupa |
 | `vinho`, `azeite`, `tamaras`, `cacau`, `cafe`, `especiarias`, `incenso` | o vinhedo, o olival, o pomar, a plantação — só onde crescem e de quem os conhece | os ofícios do campo (`estates.js`) | a taverna (vinho), as casas ricas, o comércio |
@@ -139,7 +139,7 @@ dinheiro: troca coisa por coisa** (`E.coinage` = a arte **e** o material tido, `
 
 | Povo | O material | De onde vem | Quem faz, e como | Quanto dá | O valor grande (só da sobra, ≤ 1 em 4) |
 |---|---|---|---|---|---|
-| Romano | prata | a mina de prata, o comércio, o saque | o coletor **cunha** na coletoria (ou na forja), com o rosto de quem governa | 2 de prata → 6 denários | o **áureo**: 1 de ouro → 6, com mais de 9 de ouro guardados |
+| Romano | prata | a mina de prata, o comércio, o saque | o coletor **cunha** na coletoria (ou na forja, ou na oficina), com o rosto de quem governa | 2 de prata → 6 denários | o **áureo**: 1 de ouro → 6, com mais de 9 de ouro guardados |
 | Grego | prata | igual | o coletor **cunha**, com o rosto de quem governa | 2 → 6 dracmas | — |
 | Nórdico | prata | igual (e a prata cunhada dos outros, no tributo) | **corta e pesa** na balança | 2 → 6 pedaços | — |
 | Clássico | prata | igual | o escriba **pesa** e anota no barro | 2 → 6 siclos | — |

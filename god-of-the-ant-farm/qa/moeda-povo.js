@@ -22,12 +22,13 @@ const CIVS = ['romano', 'grego', 'egipcio', 'nordico', 'asteca', 'classico']; co
 const bad = () => QA.check().filter(q => q.sys === 'dinheiro' || (q.sev <= 2 && ['act', 'nan', 'origem', 'economia'].includes(q.sys)));
 const linhas = []; D.onMove.push(e => { linhas.push(e.slice()); });
 // a small world of one people of that civilization, its people knowing the coin, a tax office by the god's hand, a collector
+const paz = S => { for (const q of [...S.animals.values()]) if (G.Vg.dread(q) > 0) G.Animals.remove(q); };
 function povo(civ, seed) {
   M.novo({ seed: seed || 11, type: 'continente', size: 64, tribes: 1, civs: [civ] }); const S = G.S; const f = [...S.factions.values()].find(q => q.civ === civ) || [...S.factions.values()][0]; f.civ = civ; const set = G.Fac.capitalOf(f.id);
   M.viver(3); for (const k of ['roda', 'escrita', 'moeda']) G.Civ.learn(f, k, 'prova'); f.stock.food = 400; f.stock.wood = 200; f.stock.stone = 200;
   const p = V.findSite(set, 'coletoria'); V.addBuilding('coletoria', p[0], p[1], set.id, true); const b = [...S.buildings.values()].find(q => q.type === 'coletoria'); const v = [...S.villagers.values()].find(q => q.set === set.id && q.age >= 18 && q.age < 50);
   // (the god's peace: a beast at the body of the dead sent its buriers running from the coin, time after time)
-  for (const q of [...S.animals.values()]) if (G.Vg.dread(q) > 0) G.Animals.remove(q);
+  paz(S);
   S.time = 0.35; M.viver(1); return { S, f, set, b, v, F: 'f:' + f.id };
 }
 // (whoever is burying the dead ends it first)
@@ -62,10 +63,15 @@ parte('d2', () => {
 // (a people with no tax office yet: one of its own weighs at the market or the storehouse, once a day; a mint wants its forge)
 parte('d11', () => {
   for (const civ of ['nordico', 'asteca', 'romano']) {
-    const c = povo(civ, 71), P = Di.do(c.f); G.inSim++; V.removeBuilding(c.b); const pa = V.findSite(c.set, 'storehouse'); V.addBuilding('storehouse', pa[0], pa[1], c.set.id, true); G.inSim--; const onde = Di.casa(c.f); poe(c, 'moedas', 0); poe(c, P.k, 30); const L0 = linhas.length; const d0 = c.S.day; let dias = 0; for (let i = 0; i < 400 && dias < 2; i++) { for (const v of c.S.villagers.values()) { v.hunger = Math.min(v.hunger, 20); } M.viver(1); dias = c.S.day - d0; }
-    const L = linhas.slice(L0).filter(e => e[8] === Di.CODIGO[P.modo] && e[5] === 'moedas'); const n = L.reduce((s, e) => s + e[6], 0); const q = bad(); const forja = [...c.S.buildings.values()].some(b => b.type === 'forja' && b.built);
-    ok(`d11 ${civ} sem coletoria`, (civ === 'romano' && !forja ? !onde && !n && !c.f.din : !!onde && n > 0 && n <= P.lote * P.por * 5 * (dias + 1) && !!c.f.din) && !q.length && M.limpo(), `em ${onde ? 'seu ' + onde.type : 'lugar nenhum (sem forja, não se cunha)'}: ${n} moedas em ${dias} dias${q.length ? ' — ' + q[0].msg : ''}`);
+    const c = povo(civ, 71), P = Di.do(c.f); G.inSim++; V.removeBuilding(c.b); const pa = V.findSite(c.set, 'storehouse'); V.addBuilding('storehouse', pa[0], pa[1], c.set.id, true); G.inSim--; const onde = Di.casa(c.f); poe(c, 'moedas', 0); poe(c, P.k, 30); const L0 = linhas.length; const d0 = c.S.day; let dias = 0; for (let i = 0; i < 400 && dias < 2; i++) { for (const v of c.S.villagers.values()) { v.hunger = Math.min(v.hunger, 20); } paz(c.S); M.viver(1); dias = c.S.day - d0; }
+    const L = linhas.slice(L0).filter(e => e[8] === Di.CODIGO[P.modo] && e[5] === 'moedas'); const n = L.reduce((s, e) => s + e[6], 0); const q = bad(); const forja = [...c.S.buildings.values()].some(b => ['forja', 'workshop'].includes(b.type) && b.built);
+    ok(`d11 ${civ} sem coletoria`, (civ === 'romano' && !forja ? !onde && !n && !c.f.din : !!onde && n > 0 && n <= P.lote * P.por * 5 * (dias + 1) && !!c.f.din) && !q.length && M.limpo(), `em ${onde ? 'seu ' + onde.type : 'lugar nenhum (sem forja nem oficina, não se cunha)'}: ${n} moedas em ${dias} dias${q.length ? ' — ' + q[0].msg : ''}`);
   }
+  // (the tax office with nobody in it — a town short of hands —: whoever has the head for sums does it; with its collector, it is his. And
+  // a people that strikes, with the silver and neither office nor forge, asks its planner for a forge)
+  const c = povo('grego', 83); poe(c, 'prata', 10); poe(c, 'moedas', 0); c.S.time = 0.4; for (const v of c.S.villagers.values()) { if (v.role === 'cobrador') v.role = 'coletor'; v.job = 0; v.sleeping = false; } delete c.f.dinDia;
+  G.inSim++; const v1 = Di.chama(c.f); delete c.f.dinDia; if (v1) G.Vg.endTask(v1); c.v.role = 'cobrador'; c.v.job = c.b.id; const v2 = Di.chama(c.f); const pede = () => { const w = []; E.plan(c.set, c.f, { siteTypes: {} }, w, 30); return w.includes('forja'); }; const com = pede(); for (const b of [...c.S.buildings.values()]) if (['coletoria', 'forja', 'workshop'].includes(b.type)) V.removeBuilding(b); const sem = pede(), onde = Di.casa(c.f); poe(c, 'prata', 0); const nada = pede(); G.inSim--;
+  ok('d11 a coletoria vazia e a forja que falta', !!v1 && !v2 && sem && !onde && !com && !nada, `sem cobrador: ${v1 ? v1.name + ' faz o lote' : 'ninguém'}; com ele: ${v2 ? 'chamou outro' : 'é dele'}; o planejador pede a forja com a prata e sem coletoria: ${sem}; com coletoria: ${com}; sem prata: ${nada}`);
 });
 
 parte('d3', () => {
