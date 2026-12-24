@@ -48,8 +48,8 @@ def corpo(quem, pac, passo=.006):
     for e in P['tronco']: T = smin(T, elip(g, e[:3], e[3:]), .10)
     p = np.array(P['peito']); q = g.copy(); q[..., 0] = np.abs(q[..., 0]); T = smin(T, elip(q, p[:3], p[3:]), .045)
     # (the bust: the near points of its skin, its sign by their normal; and it ends where the sculpture was cut)
-    fn = np.nan_to_num(fn); B = np.full(T.shape, .5, F32); perto = g[..., 1] > 1.40; d, i = cKDTree(pts).query(g[perto], k=6, distance_upper_bound=.12, workers=2); ok = np.isfinite(d[:, 0]); i = np.where(np.isfinite(d), i, 0); w = np.where(np.isfinite(d), 1 / (np.minimum(d, 1) + 5e-4) ** 2, 0); d = np.minimum(d, 1)
-    s = ((g[perto][:, None] - pts[i]) * fn[i]).sum(-1); s = (s * w).sum(1) / np.maximum(w.sum(1), 1e-9); r = np.where(ok, np.where(d[:, 0] < .004, s, np.sign(s) * d[:, 0]), .12); corte = 1.458 + .045 * (g[perto][:, 0] / .155) ** 2; r = np.maximum(r, corte - g[perto][:, 1]); B[perto] = r
+    fn = np.nan_to_num(fn); B = np.full(T.shape, .5, F32); perto = g[..., 1] > 1.38; d, i = cKDTree(pts).query(g[perto], k=6, distance_upper_bound=.12, workers=2); ok = np.isfinite(d[:, 0]); i = np.where(np.isfinite(d), i, 0); w = np.where(np.isfinite(d), 1 / (np.minimum(d, 1) + 5e-4) ** 2, 0); d = np.minimum(d, 1)
+    s = ((g[perto][:, None] - pts[i]) * fn[i]).sum(-1); s = (s * w).sum(1) / np.maximum(w.sum(1), 1e-9); r = np.where(ok, np.where(d[:, 0] < .004, s, np.sign(s) * d[:, 0]), .12); corte = 1.415 + .050 * (g[perto][:, 0] / .155) ** 2; r = np.maximum(r, corte - g[perto][:, 1]); B[perto] = r
     D = smin(T, B, .030); D = np.where(g[..., 1] > 1.56, np.minimum(D, B), D)
     return np.ascontiguousarray(D, F32), n, lo, passo
 

@@ -31,6 +31,7 @@
   GP.remenda = function (sh, R) {
     const X = T(); let P = X.ShaderChunk.lights_physical_pars_fragment, L = X.ShaderChunk.lights_fragment_begin, bad = 0;
     for (const [q, a, b] of R) { const s = q === 'v' ? sh.vertexShader : q === 'f' ? sh.fragmentShader : q === 'l' ? L : P; if (s.indexOf(a) < 0) { bad++; GP.erros.push('remendo sem lugar (' + q + '): ' + a.slice(0, 80)); continue; } const r = s.replace(a, () => b); if (q === 'v') sh.vertexShader = r; else if (q === 'f') sh.fragmentShader = r; else if (q === 'l') L = r; else P = r; }
+    if (sh.fragmentShader.includes('float gpLonge(')) L = L.replace('getShadow( directionalShadowMap[ i ]', () => 'gpLonge( directionalShadowMap[ i ]');
     sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', () => P).replace('#include <lights_fragment_begin>', () => L); return bad;
   };
 
@@ -44,13 +45,17 @@ vec3 gpUV( vec3 p ) { vec4 q = gpMat * vec4( p, 1.0 ); return q.xyz / q.w * 0.5 
 float gpGrao( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
 float gpSombra( vec3 p, vec3 n ) {
 	if ( gpK.x < 0.5 ) return 1.0;
-	vec3 u = gpUV( p + n * gpK.y * 1.6 ); if ( u.x <= 0.0 || u.y <= 0.0 || u.x >= 1.0 || u.y >= 1.0 || u.z >= 1.0 ) return 1.0;
+	// (where the light skims a surface it asks from a finger's breadth nearer to the lamp: the nose, the hair and the other one still stand before it, its own swellings do not — a cheek in the evening was sand)
+	vec3 l = gpLuz.w > 0.5 ? normalize( gpLuz.xyz - p ) : gpLuz.xyz; float cs = dot( n, l );
+	vec3 u = gpUV( p + n * gpK.y * 1.6 + l * 0.016 * ( 1.0 - smoothstep( 0.08, 0.42, cs ) ) ); if ( u.x <= 0.0 || u.y <= 0.0 || u.x >= 1.0 || u.y >= 1.0 || u.z >= 1.0 ) return 1.0;
 	float a = gpGrao( gl_FragCoord.xy ) * 6.2831853, px = 1.0 / ${LADO}.0, b = 0.0, nb = 0.0; mat2 R = mat2( cos( a ), sin( a ), - sin( a ), cos( a ) );
 	float viz = clamp( gpK.w * 0.12 / gpK.y, 2.0, 24.0 );
-	for ( int i = 0; i < 12; i ++ ) { float f = float( i ) + 0.5, r = sqrt( f / 12.0 ), t = f * 2.3999632; vec2 o = R * vec2( cos( t ), sin( t ) ) * r * viz * px; float d = texture2D( gpMapa, u.xy + o ).r; if ( d < u.z - 0.0006 ) { b += d; nb += 1.0; } }
+	// (a neighbour of the picture is nearer to the lamp by the slope alone, and is no shade: each step aside is forgiven what the slope gives it)
+	cs = clamp( cs, 0.10, 1.0 ); float rampa = min( sqrt( 1.0 - cs * cs ) / cs, 7.0 ) * gpK.y / gpK.z;
+	for ( int i = 0; i < 12; i ++ ) { float f = float( i ) + 0.5, r = sqrt( f / 12.0 ), t = f * 2.3999632; vec2 o = R * vec2( cos( t ), sin( t ) ) * r * viz * px; float d = texture2D( gpMapa, u.xy + o ).r; if ( d < u.z - 0.0006 - r * viz * rampa ) { b += d; nb += 1.0; } }
 	if ( nb < 0.5 ) return 1.0;
 	float larg = clamp( ( u.z - b / nb ) * gpK.z * gpK.w / gpK.y, 1.0, 26.0 ), s = 0.0;
-	for ( int i = 0; i < 24; i ++ ) { float f = float( i ) + 0.5, r = sqrt( f / 24.0 ), t = f * 2.3999632; vec2 o = R * vec2( cos( t ), sin( t ) ) * r * larg * px; s += step( u.z - 0.0006 - r * larg * px * 0.35, texture2D( gpMapa, u.xy + o ).r ); }
+	for ( int i = 0; i < 24; i ++ ) { float f = float( i ) + 0.5, r = sqrt( f / 24.0 ), t = f * 2.3999632; vec2 o = R * vec2( cos( t ), sin( t ) ) * r * larg * px; s += step( u.z - 0.0006 - r * larg * max( rampa, px * 0.35 ), texture2D( gpMapa, u.xy + o ).r ); }
 	return s / 24.0;
 }
 float gpEspessura( vec3 p, vec3 n ) {
@@ -58,6 +63,15 @@ float gpEspessura( vec3 p, vec3 n ) {
 	vec3 u = gpUV( p - n * gpK.y * 1.5 ); float a = gpGrao( gl_FragCoord.xy + 17.0 ) * 6.2831853, s = 0.0;
 	for ( int i = 0; i < 6; i ++ ) { float t = a + float( i ) * 1.0471976; s += max( u.z - texture2D( gpMapa, u.xy + vec2( cos( t ), sin( t ) ) * 2.5 / ${LADO}.0 ).r, 0.0 ); }
 	return s / 6.0 * gpK.z;
+}
+uniform float gpLongo;
+// (the game's own sun, over a person: only the shade of what stands more than two feet off — a house, a tree —, gathered from one still ring of soft looks. Its wide disc, turned at each cell of the land,
+// found the person herself in the way and laid that turning over the face: a grain combed along the cheek, the sand of the evening)
+float gpLonge( sampler2D m, vec2 size, float k, float bias, float radius, vec4 c ) {
+	vec3 q = c.xyz / c.w; if ( q.x <= 0.0 || q.y <= 0.0 || q.x >= 1.0 || q.y >= 1.0 || q.z >= 1.0 ) return 1.0; float s = 0.0, z = q.z - gpLongo;
+	for ( int i = 0; i < 9; i ++ ) { float r = sqrt( float( i ) / 8.0 ) * 2.6, t = float( i ) * 2.3999632; vec2 g = q.xy * size + vec2( cos( t ), sin( t ) ) * r - 0.5, f = fract( g ), a = ( floor( g ) + 0.5 ) / size, e = 1.0 / size;
+		s += mix( mix( step( z, unpackRGBAToDepth( texture2D( m, a ) ) ), step( z, unpackRGBAToDepth( texture2D( m, a + vec2( e.x, 0.0 ) ) ) ), f.x ), mix( step( z, unpackRGBAToDepth( texture2D( m, a + vec2( 0.0, e.y ) ) ) ), step( z, unpackRGBAToDepth( texture2D( m, a + e ) ) ), f.x ), f.y ); }
+	return mix( 1.0, s / 9.0, k );
 }
 // (how much of a light of three.js's own loop reaches the point past the two people themselves: only of the one the picture was drawn from. L: its way, of the view, as directLight.direction gives it)
 float gpManda( vec3 p, vec3 n, vec3 L ) { vec3 w = ( vec4( L, 0.0 ) * viewMatrix ).xyz, m = gpLuz.w > 0.5 ? normalize( gpLuz.xyz - p ) : gpLuz.xyz; return dot( w, m ) > 0.996 ? gpSombra( p, n ) : 1.0; }
@@ -68,16 +82,16 @@ float gpManda( vec3 p, vec3 n, vec3 L ) { vec3 w = ( vec4( L, 0.0 ) * viewMatrix
     ['l', 'UNROLLED_LOOP_INDEX, gxWP, gxNW );', 'UNROLLED_LOOP_INDEX, gxWP, gxNW ) * gpManda( gxWP, gxNW, directLight.direction );'],
   ];
   function prepara() {
-    const X = T(); if (GP.U) return; GP.U = { gpMapa: { value: null }, gpMat: { value: new X.Matrix4() }, gpK: { value: new X.Vector4() }, gpLuz: { value: new X.Vector4() }, gpT: { value: 0 } };
+    const X = T(); if (GP.U) { GP.U.gpLongo = GP.U.gpLongo || { value: 0 }; return; } GP.U = { gpMapa: { value: null }, gpMat: { value: new X.Matrix4() }, gpK: { value: new X.Vector4() }, gpLuz: { value: new X.Vector4() }, gpT: { value: 0 }, gpLongo: { value: 0 } };
     const d = new X.DepthTexture(LADO, LADO, X.UnsignedIntType); d.minFilter = d.magFilter = X.NearestFilter; GP.rt = new X.WebGLRenderTarget(LADO, LADO, { depthTexture: d, minFilter: X.NearestFilter, magFilter: X.NearestFilter }); GP.U.gpMapa.value = d;
     GP.cSol = new X.OrthographicCamera(-1, 1, 1, -1, 0.1, 4); GP.cFogo = new X.PerspectiveCamera(60, 1, 0.1, 8); GP.preto = new X.MeshBasicMaterial({ color: 0, side: X.DoubleSide }); GP.preto.colorWrite = false;
     GP.cena = new X.Scene();
   }
   // (drawn from the light that rules: the sun by day; in a hall the flame that gives most at the two faces, or the one named)
   function fazSombra(raiz, manda) {
-    const X = T(), c = new X.Vector3(), r = 0.95; raiz.getWorldPosition(c); c.y += 1.5; const sun = R3().sun, U = GP.U; let cam;
+    const X = T(), c = new X.Vector3(), r = 0.95; raiz.getWorldPosition(c); c.y += 1.5; const sun = R3().sun, U = GP.U; let cam; U.gpLongo.value = 0.6 / Math.max(1, sun.shadow.camera.far - sun.shadow.camera.near);
     let melhor = null, m = 0; if (manda !== 'sol') R3().scene().traverse(o => { if (!o.isPointLight || o.intensity <= 0.001) return; const p = o.getWorldPosition(new X.Vector3()), d2 = p.distanceToSquared(c); const w = o.intensity * o.color.getHSL({}).l / Math.max(0.2, d2); if (w > m) { m = w; melhor = p; } });
-    if (melhor && (manda === 'fogo' || R3().sun.intensity < 0.35 || GP.dentro)) { cam = GP.cFogo; const d = Math.max(0.35, melhor.distanceTo(c)); cam.position.copy(melhor); cam.up.set(0, 1, 0); cam.lookAt(c); cam.near = Math.max(0.05, d - r); cam.far = d + r; cam.fov = Math.min(100, 2 * Math.atan(r / d) * 180 / Math.PI); cam.updateProjectionMatrix(); U.gpLuz.value.set(melhor.x, melhor.y, melhor.z, 1); U.gpK.value.set(1, 2 * r / LADO, cam.far - cam.near, 0.16 / d); GP.chave = 'fogo'; }
+    if (melhor && (manda === 'fogo' || R3().sun.intensity < 0.35 || GP.dentro)) { cam = GP.cFogo; const d = Math.max(0.35, melhor.distanceTo(c)); cam.position.copy(melhor); cam.up.set(0, 1, 0); cam.lookAt(c); cam.near = Math.max(0.05, d - r); cam.far = d + r; cam.fov = Math.min(100, 2 * Math.atan(r / d) * 180 / Math.PI); cam.updateProjectionMatrix(); U.gpLuz.value.set(melhor.x, melhor.y, melhor.z, 1); U.gpK.value.set(1, 2 * r / LADO, cam.far - cam.near, 0.40 / d); GP.chave = 'fogo'; }
     else { cam = GP.cSol; const d = new X.Vector3().subVectors(sun.position, sun.target.position).normalize(); cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r; cam.near = 0.1; cam.far = 4; cam.position.copy(c).addScaledVector(d, 2); cam.up.set(0, Math.abs(d.y) > 0.97 ? 0 : 1, Math.abs(d.y) > 0.97 ? 1 : 0); cam.lookAt(c); cam.updateProjectionMatrix(); U.gpLuz.value.set(d.x, d.y, d.z, 0); U.gpK.value.set(1, 2 * r / LADO, 3.9, 0.03); GP.chave = 'sol'; }
     cam.updateMatrixWorld(true); U.gpMat.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); cam.layers.set(CAMADA);
     // (a flame's picture is not even in depth: gpK.z is the span at the middle — good to a few per cent over a head)
@@ -121,7 +135,7 @@ float gpManda( vec3 p, vec3 n, vec3 L ) { vec3 w = ( vec4( L, 0.0 ) * viewMatrix
     S.time = o.hora / 24; if (g.Atmos.flush) g.Atmos.flush();
     // the pair: side by side, a little turned to each other, or one alone in the middle
     const sc = r3.scene(); if (GP.raiz) { sc.remove(GP.raiz); GP.raiz.traverse(m => { if (m.geometry) m.geometry.dispose(); }); } GP.raiz = new X.Group(); GP.raiz.name = 'gp:palco'; GP.grupos = {}; sc.add(GP.raiz); GP.raiz.position.set(...lugar); GP.raiz.rotation.y = vira + (o.gira || 0) * Math.PI / 180;
-    const quem = o.quem && o.quem.length ? o.quem : ['pai', 'filha']; quem.forEach((q, i) => { const m = monta(q); if (quem.length > 1) { m.position.x = (i - (quem.length - 1) / 2) * 0.52; m.rotation.y = (i ? -1 : 1) * 0.16; } GP.raiz.add(m); });
+    const quem = o.quem && o.quem.length ? o.quem : ['pai', 'filha']; quem.forEach((q, i) => { const m = monta(q); if (quem.length > 1) { m.position.x = (i - (quem.length - 1) / 2) * 0.50; m.rotation.y = (i ? -1 : 1) * 0.30; m.position.y = q === 'filha' ? -0.085 : 0; } GP.raiz.add(m); });
     if (GP.espera.length) { await Promise.all(GP.espera); GP.espera = []; }
     if (o.fundo === 'cinza') { const cic = ciclorama(); GP.raiz.add(cic); cic.rotation.y = -GP.raiz.rotation.y + GP.raiz.rotation.y; }
     sc.updateMatrixWorld(true); const cam = r3.camera(), camadas = cam.layers.mask, ren = g.Post3D && g.Post3D.render, cover = g.Ceu.cover, out = []; const calc = { X: lugar[0], Y: lugar[1], Z: lugar[2] };

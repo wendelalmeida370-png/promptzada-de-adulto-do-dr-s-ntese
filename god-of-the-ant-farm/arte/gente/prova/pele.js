@@ -23,7 +23,7 @@
   const PARS = `
 uniform sampler2DArray gpPele; uniform vec4 gpPv; uniform vec4 gpPuxa;
 // gpPv: the blood that rises (-1 … 1), the oil, the pore, the down — each 1 as painted
-// gpPuxa: how far towards its light the game's own shadows are read, in the depth of the sun's picture and in metres: past the two heads, whose shades the stage's fine picture throws
+// gpPuxa.y: how far towards its light the shades of the game's own flames are read, in metres: past the two heads, whose shades the stage's fine picture throws
 vec3 gpNr; vec3 gpNg; vec3 gpNb; vec3 gpNw; vec3 gpBr; vec3 gpSv; float gpFina; float gpMm; float gpCeuK; float gpOleo; float gpVelo; float gpPx; float gpSeco; float gpRlx; float gpEsp; float gpFuro; float gpSs; vec3 gpNm;
 // (a light that has walked under the skin: the cosine of the face with its edge at zero melted over b on each side — b the way the colour walks over the radius of the flesh there)
 vec3 gpBeira( vec3 c, vec3 b ) { vec3 q = clamp( c + b, vec3( 0.0 ), 2.0 * b ); return max( q * q / ( 4.0 * b ), c * step( b, c ) ); }
@@ -49,13 +49,14 @@ void gpDaLuz( vec3 p, vec3 L ) {
 	vec4 gpD = texture2D( normalMap, vNormalMapUv * 8.0 ), gpE = texture2D( normalMap, mat2( 0.83, 0.56, -0.56, 0.83 ) * vNormalMapUv * 3.1 );
 	diffuseColor.rgb = gpA.rgb * gpA.rgb;
 	diffuseColor.rgb *= exp( - gpPv.x * gpA.a * vec3( 0.10, 0.66, 0.52 ) * 0.9 );
-	float gpPor = gpC.b * gpPv.z * clamp( 2.2 * gpE.a - 0.2, 0.25, 1.5 ), gpFade = 1.0 - smoothstep( 0.18, 0.78, gpPx );
+	float gpPor = gpC.b * gpPv.z * clamp( 2.2 * gpE.a - 0.2, 0.25, 1.5 ), gpFade = 1.0 - smoothstep( 0.12, 0.44, gpPx );
 	diffuseColor.rgb *= 1.0 - vec3( 0.18, 0.28, 0.30 ) * gpD.b * gpD.b * gpPor * gpFade;   // (the pore is felt in the shine: painted, it was a rash)
-	diffuseColor.rgb *= 1.0 + ( gpE.a - 0.5 ) * vec3( 0.08, 0.22, 0.20 ) * ( 1.0 - smoothstep( 1.2, 4.0, gpPx ) );
+	// (the mottle of a flesh is as wide as a lentil: read three sizes coarser than the picture has it — grain by grain it was sand, and combed wherever the skin's plan is stretched)
+	diffuseColor.rgb *= 1.0 + ( texture2D( normalMap, mat2( 0.83, 0.56, -0.56, 0.83 ) * vNormalMapUv * 3.1, 3.0 ).a - 0.5 ) * vec3( 0.06, 0.16, 0.15 );
 	gpCeuK = gpB.a; gpFuro = 1.0 - 0.7 * gpD.b * gpPor * gpFade; gpOleo = clamp( gpC.g * gpPv.y + ( gpD.a - 0.5 ) * 0.22 * gpFade, 0.0, 1.0 ); gpVelo = gpC.a * gpPv.w; gpFina = 1.0 - smoothstep( 0.22, 0.60, gpC.r ); gpRlx = gpB.b * gpB.b * 0.5; gpEsp = gpC.r * 20.0;`;
   const RELEVO = `
 	vec3 gpM = vec3( gpB.xy * 2.0 - 1.0, 0.0 ); gpM.z = sqrt( max( 1.0 - dot( gpM.xy, gpM.xy ), 0.02 ) );
-	vec3 gpF = normalize( tbn * gpM ); vec2 gpP = ( gpD.xy * 2.0 - 1.0 ) * gpFade * gpPor * 2.3;
+	vec3 gpF = normalize( tbn * gpM ); vec2 gpP = ( gpD.xy * 2.0 - 1.0 ) * gpFade * gpPor * 1.15;
 	vec3 gpS = normalize( tbn * vec3( gpM.xy + gpP, gpM.z ) );
 	// (each colour its own relief: what is fine is felt whole by the shine, almost whole by the blue, half by the red)
 	gpNr = normalize( mix( nonPerturbedNormal, gpF, 0.45 ) ); gpNg = normalize( mix( gpF, gpS, 0.25 ) * 0.8 + nonPerturbedNormal * 0.2 ); gpNb = normalize( mix( gpF, gpS, 0.6 ) );
@@ -103,7 +104,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
 	}`;
   // (in a hollow the light has bounced from skin to skin: each bounce takes the blue and leaves the red; so in the shadow a nose throws, beside the lit cheek)
   const COVA = `{
-		vec3 al = min( material.diffuseColor * vec3( 1.15, 1.0, 0.95 ), vec3( 0.9 ) ); float a = gpCeuK; vec3 gpM3 = max( vec3( a ), ( ( a * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * a + ( 2.7552 * al + 0.6903 ) ) * a );
+		vec3 al = min( material.diffuseColor * vec3( 1.15, 1.0, 0.95 ), vec3( 0.9 ) ); float a = pow( gpCeuK, 0.8 ); vec3 gpM3 = max( vec3( a ), ( ( a * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * a + ( 2.7552 * al + 0.6903 ) ) * a );
 		gpM3 = mix( gpM3, pow( gpM3, vec3( 0.92, 1.0, 1.02 ) ), 0.8 ); reflectedLight.indirectDiffuse *= gpM3 * ( gpLuz.w > 0.5 ? vec3( 1.0 ) : mix( vec3( 1.09, 1.0, 0.90 ), vec3( 1.0 ), gpSs ) ); reflectedLight.directDiffuse *= mix( vec3( 1.0 ), gpM3, 0.45 );
 		reflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 4.0 ) );
 		// (a flame gilds a skin, it does not bake it: an eye that lives in the hall has taken half of the orange out of its light already, and more of it in the shade, where the night's blue comes back)
@@ -123,12 +124,11 @@ void gpDaLuz( vec3 p, vec3 L ) {
     // (the shade of the two on themselves is the fine picture's; the game's sun and flames bring only the shade of what stands farther)
     ['l', 'directLight.color *= gxKS;', 'directLight.color *= gxKS; gpDaLuz( gxWP, directLight.direction );'],
     ['l', 'UNROLLED_LOOP_INDEX, gxWP, gxNW );', 'UNROLLED_LOOP_INDEX, gxWP, gpNw ); gpDaLuz( gxWP, directLight.direction );'],
-    ['l', 'directionalLightShadow.shadowBias', 'directionalLightShadow.shadowBias - gpPuxa.x'],
     ['l', 'pointLightShadow.shadowBias', 'pointLightShadow.shadowBias - gpPuxa.y / ( pointLightShadow.shadowCameraFar - pointLightShadow.shadowCameraNear )'],
     ['l', 'getHemisphereLightIrradiance( gxH, geometryNormal )', 'getHemisphereLightIrradiance( gxH, gpNr )'],
   ];
   GP.materialDaPele = function (c) {
-    const X = c.THREE, d = c.pac('pelefig:' + c.quem), po = c.pac('peleporo'); if (!d || !po) return null; const u = c.uPele = { gpPele: { value: figura(X, d, 3) }, gpPv: { value: new X.Vector4(0, 1, 1, 1) }, gpPuxa: { value: new X.Vector4(0, 0.45, 0, 0) } };
+    const X = c.THREE, d = c.pac('pelefig:' + c.quem), po = c.pac('peleporo'); if (!d || !po) return null; const u = c.uPele = { gpPele: { value: figura(X, d, 3) }, gpPv: { value: new X.Vector4(0, 1, c.quem === 'filha' ? 0.6 : 1, 1) }, gpPuxa: { value: new X.Vector4(0, 0.45, 0, 0) } };
     const m = new X.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, normalMap: GP.poroDaPele || (GP.poroDaPele = figura(X, po, 0)) });
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U, u); GP.remenda(sh, REMENDOS); }; m.customProgramCacheKey = () => 'gp:pele'; return m;
   };
@@ -147,7 +147,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
     },
     cada(c) {
       const v = c.vida || {}, u = c.uPele; c.grupo.traverse(o => { if (o.name === 'pele') GP.vidaDaPele(o, c.vida); }); if (!u) return;
-      const s = c.G.Realm.sun; u.gpPuxa.value.x = s && s.shadow ? 0.45 / Math.max(1, s.shadow.camera.far - s.shadow.camera.near) : 0; u.gpPv.value.x = v.rubor || 0;
+      u.gpPv.value.x = v.rubor || 0;
     },
   });
 })();
