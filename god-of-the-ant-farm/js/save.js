@@ -84,6 +84,7 @@
       const o = Object.assign({}, v);
       delete o.path; delete o.task; delete o.emo; delete o.babyOn; delete o.torch; delete o._fc; delete o._civ; delete o._ruler; // (the god's frame's own marks on each one: its colours, its people, its crown — never the world's)
       o.coup = 0; o.rebel = 0; o.revolt = 0;
+      delete o.saiT; // (the clock of a walk out of a building: one saved on it is at the door, below — the walk over, L-2288)
       o.pi = 0; o.moving = false; o.held = false;
       if (o.air) { o.air = false; o.z = 0; o.vz = 0; o.vx = 0; o.vy = 0; }
       if (o.inside) { const b = S.buildings.get(o.inside); if (b) { const d = G.Vg.door(b); o.x = d[0]; o.y = d[1]; } o.inside = 0; o.sleeping = false; }
