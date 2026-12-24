@@ -14,7 +14,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from carta import *
 
-import carta; carta.grava.__defaults__ = (66, 66)                     # (a sheet of small stones is all edges: the three files under 230 KB)
+import carta; carta.grava.__defaults__ = (66, 59)                     # (a sheet of small stones is all edges: the three files under 230 KB)
 BETUME, OURO_, CONCHA, CONCHA2, NACAR, MADREP = '#17110e', FOLHA_OURO, '#efe3c8', '#dccaa4', '#dfe4de', '#c9d6d6'
 LAPIS, LAPIS2, LAPIS3, LAPIS4 = '#21479a', '#152c68', '#3f72bd', '#0e1c44'
 CORN, CORN2, CORN3 = '#9c2d1b', '#c24c28', '#661a0d'
@@ -76,7 +76,7 @@ class Posto(Lugar):
 def nova_emb(fundo=BETUME, seed=1): return Embutido(fundo, seed)
 
 
-def pronta(T, anos=.30, raios=(.003, .008, .022, .05)):
+def pronta(T, anos=.18, raios=(.003, .008, .022, .05)):
     """The stones get what each is: its own tilt, the growth lines and the blush of shell, the clouds and the gold of lapis, the fire of carnelian, the hammer on gold."""
     F = T.folha(corte=.0020, mao=.0002, vario=.05, grao=.02, luva=.0032); ids = F.ids; n = len(T.niv); r = np.random.default_rng(F.seed + 5)
     Y, X = np.mgrid[0:F.ny, 0:F.nx].astype(np.float32); X /= F.px; Y = (F.ny - Y) / F.py; i = ids.ravel(); ct = np.maximum(np.bincount(i, minlength=n), 1)
@@ -92,7 +92,7 @@ def pronta(T, anos=.30, raios=(.003, .008, .022, .05)):
     fm = up(ruido(F.H, F.W, .0052 * F.W / F.w, F.seed + 13, 2, False, False, .7)); pir = k & (fm + nu * .12 > .92); F.c = np.where(pir[..., None], lin(hexa(FOLHA_OURO)), F.c); F.m = np.where(pir, 1, F.m); F.r = np.where(pir, .36, F.r)
     k = e('corn'); F.c *= (1 + k * (nu * .42 + np.sin(anda * 130 + nu * 9 + fase) * .07))[..., None]; k = e('malaq'); F.c *= (1 + k * np.sin(anda * 260 + nu * 16 + fase) * .13)[..., None]
     k = e('faianca'); F.c *= (1 + k * (nu * .30 + fi * .12))[..., None]; k = e('pedra', 'pele'); F.c *= (1 + k * (nu * .10 + fi * .05))[..., None]; k = e('ouro'); F.z += k * (fi * .00016 + nu * .0004); F.r += k * fi * .05
-    F.c = np.clip(F.c, 0, .82); return acaba(F, anos=anos, raios=raios, alma='#4a3a2c', sujo=.012)
+    F.c = np.clip(F.c, 0, .82); return acaba(F, anos=anos, raios=raios, alma=BETUME, sujo=.012)
 
 
 def _mancha(F, path, bl):
@@ -887,8 +887,10 @@ def marduk():
     punho_(O, hx - .012, hy - .010, .85, .092, PE, .034)
     # the head, set against the wind
     L = T.em(.375, .700, .185, -.10); L.z0 = .010
-    fiadas(L, ab([(-.02, .20), (-.02, -.10), (.0, -.35), (.02, -.64)], 5), ab([(-.40, .24), (-.52, -.05), (-.54, -.34), (-.46, -.66)], 5), 7, 5, 'cacho', EBANO, .0225, risco_cor=OURO_)
-    perfil(L, PE, nz=1.2, ts=.4, zanga=1., idade=.25, iris=TURQ_, bo=.6, z=.018); barba_perfil(L, EBANO, .46, 6, 6, .023); chifres(L, 3, .026)
+
+    perfil(L, PE, nz=1.2, ts=.4, zanga=1., idade=.25, iris=TURQ_, bo=.6, z=.018); barba_perfil(L, EBANO, .46, 6, 6, .023)
+    fiadas(L, ab([(.02, .22), (-.03, .02), (-.03, -.28), (.0, -.66)], 5), ab([(-.40, .24), (-.52, -.05), (-.54, -.34), (-.46, -.66)], 5), 7, 5, 'cacho', EBANO, .0225, risco_cor=OURO_)
+    chifres(L, 3, .026)
     return pronta(T)
 
 
@@ -950,8 +952,10 @@ def shamash():
     O.pc(mo.fita(ab([(.512, .30), (.500, .56)], 4), .013), EBANO, .034, red=.004); O.pc(une(mo.fita(bola(.480, .470, .042, n=40), .015)), OURO_, .035, red=.004)
     bracelete(O, (.575, .406), 3.3, .031, .013, z=.034); punho_(O, .548, .400, 3.22, .088, PE, .036)
     # the face that sees everything
-    L = T.em(.438, .690, .185, .05, True); L.z0 = .014; c = '#7d3d1f'; PEDRAS[c] = 'pele'; fiadas(L, ab([(-.02, .20), (-.02, -.10), (.0, -.35), (.02, -.64)], 5), ab([(-.40, .24), (-.52, -.05), (-.54, -.34), (-.46, -.66)], 5), 7, 5, 'cacho', c, .0225, risco_cor=OURO_)
-    perfil(L, PE, nz=.9, ts=.2, zanga=.3, idade=.30, iris=OURO_, sobr=c, z=.018); barba_perfil(L, c, .52, 7, 6, .023, risco_cor=OURO_); chifres(L, 3, .026, casco=CORN)
+    L = T.em(.438, .690, .185, .05, True); L.z0 = .014; c = '#7d3d1f'; PEDRAS[c] = 'pele'
+    perfil(L, PE, nz=.9, ts=.2, zanga=.3, idade=.30, iris=OURO_, sobr=c, z=.018); barba_perfil(L, c, .52, 7, 6, .023, risco_cor=OURO_)
+    fiadas(L, ab([(.02, .22), (-.03, .02), (-.03, -.28), (.0, -.66)], 5), ab([(-.40, .24), (-.52, -.05), (-.54, -.34), (-.46, -.66)], 5), 7, 5, 'cacho', c, .0225, risco_cor=OURO_)
+    chifres(L, 3, .026, casco=CORN)
     return pronta(T)
 
 
@@ -983,6 +987,7 @@ def ereshkigal():
     PN = (LAPIS2, ARDOSIA, '#24386e', MADREP); PEDRAS['#24386e'] = 'lapis'; O.pc(cv([(.30, .36), (.235, .30), (.215, .18), (.165, .035), (.40, .02), (.635, .035), (.585, .18), (.565, .30), (.50, .36)], 6), LAPIS4, .013, fio=0)
     fiadas(O, [(.290, .345), (.238, .285), (.215, .18), (.170, .060)], [(.510, .345), (.562, .285), (.585, .18), (.630, .060)], 7, lambda i: 9, 'pena', lambda i, j: PN[3] if i % 3 == 2 else PN[(i + j) % 3], .014, .06, red=.0035, vol=.3, larg=.007)
     [O.pc(cv([(x - .038, .030), (x - .030, .062), (x + .004, .076), (x + .036, .060), (x + .040, .030)], 5), PE, .0145, vol=.4) for x in (.345, .455)]
+    for x in (.345, .455): O.pc(mo.fita(ab([(x - .034, .052), (x + .002, .060), (x + .038, .050)], 5), .011), OURO_, .0165, red=.003, fio=.0016); [O.gr([(x - .022 + .013 * i, .031), (x - .021 + .0125 * i, .044)], [.0016, .0005]) for i in range(4)]
     [O.modela(bola(cx + s * .085, .300, .060, .050), .0080, .045) for s in (1, -1)]
     # the breast, the belt, a mantle of small scales
     tor = cv([(.355, .560), (.290, .545), (.252, .500), (.278, .42), (.300, .335), (.40, .318), (.50, .335), (.522, .42), (.548, .500), (.510, .545), (.445, .560)], 7); pano(O, tor, LAPIS2, .018, larg=.022)
