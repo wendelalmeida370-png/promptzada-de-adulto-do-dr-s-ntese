@@ -140,7 +140,7 @@ def ao_longe(ps, tri=None, LONGE={}):
         else: rica.append(p)
     if not rica: return
     resto = (tri or .246 * sum(n(p.leve) * len(p.vezes) for p in ps)) - sum(n(p.longe) * len(p.vezes) for p in ps if p not in rica); k = resto / sum(n(p.leve) * len(p.vezes) for p in rica); assert k > .05, 'nada sobra para as partes ricas'
-    for p in rica: m = p.leve; p.longe = f.fecha_normais(f.decima(f.Malha(m.V, m.tri(), uv=m.uv), max(8, int(n(m) * k)), uv='mantem'), 70)
+    for p in rica: m = p.leve; p.longe = f.fecha_normais(f.decima(f.Malha(m.V, m.tri(), uv=m.uv), max(8, int(n(m) * k)), uv='mantem'), 100)
 
 
 def guarda(A, set_, r, tex, LONGE={}):
