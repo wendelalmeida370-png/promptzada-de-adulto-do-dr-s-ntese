@@ -295,10 +295,14 @@ def seco(L, M, v):
     S = [m for m in L if m.nome.rstrip("'").replace('-dentro', '') in SECO and m.sinal > 0 and m.tipo not in (ABRE, FECHA)]; d = Campo(S, M).mede(v); t = np.clip((d - .002) / .030, 0, 1); return t * t * (3 - 2 * t)
 
 
-def _orelhas(v, f, M, h):
-    """The ears' rims, thin as the net's own step, evened (Taubin's two strokes, which do not shrink) over some five millimetres."""
+def _nas_orelhas(v, M):
+    """1 on the ears, 0 off them."""
     w = np.zeros(len(v))
     for o in ('orelhaE1', 'orelhaD1'): R, t = M[o]; q = (v - t) @ R - ESQ.cab[o]; w = np.maximum(w, np.clip((.17 - np.linalg.norm(q, axis=1)) / .02, 0, 1) * np.clip((q[:, 1] - .004) / .02, 0, 1))
+    return w
+def _orelhas(v, f, M, h):
+    """The ears' rims, thin as the net's own step, evened (Taubin's two strokes, which do not shrink) over some five millimetres."""
+    w = _nas_orelhas(v, M)
     F = np.asarray(f); F = F[w[F].max(1) > 0]  # (only the ears are worked: it takes hundreds of strokes to quiet a rim that runs aslant of the net)
     if not len(F): return v
     u, i = np.unique(F, return_inverse=True); i = i.reshape(F.shape); a = i.ravel(); b = np.roll(i, -1, 1).ravel(); a, b = np.r_[a, b], np.r_[b, a]; g = np.maximum(np.bincount(a, minlength=len(u)), 1)[:, None]; x = np.array(v[u], float); w = w[u][:, None]
@@ -402,7 +406,12 @@ def poupa(m, M, piso=.03, passo=.080):
     """Where the skin turns fast (0..1): the collapse takes the shortest edges first, each weighed by this, so the edges come out long on the flanks and short on the lids, the ears, the tendons."""
     f = np.asarray(m['f']); a = f.ravel(); b = np.roll(f, -1, 1).ravel(); d = np.linalg.norm(m['v'][a] - m['v'][b], axis=1) + 1e-6; q = np.linalg.norm(m['n'][a] - m['n'][b], axis=1) / d; k = np.zeros(len(m['v'])); g = np.zeros(len(k)); np.add.at(k, a, q); np.add.at(g, a, 1); k /= np.maximum(g, 1)
     for _ in range(4): t = np.zeros(len(k)); np.add.at(t, a, k[b]); k = .5 * k + .5 * t / np.maximum(g, 1)
-    R, t = M['cabeca']; c = np.linalg.norm(m['v'] - R @ np.array(H(.28, -.08, 0)) - t, axis=1); return np.clip(piso + passo * np.sqrt(k) + .16 * np.clip((.46 - c) / .10, 0, 1), 0, 1)  # (and the head, which is looked at from near)
+    R, t = M['cabeca']; c = np.linalg.norm(m['v'] - R @ np.array(H(.28, -.08, 0)) - t, axis=1); return np.clip(piso + passo * np.sqrt(k) + .16 * np.clip((.46 - c) / .10, 0, 1) + .5 * _nas_orelhas(np.asarray(m['v'], float), M), 0, 1)  # (and the head, which is looked at from near; and the ears, whose rim is a cord of four millimetres)
+
+
+def _concorda(n, a, b):
+    """A lone point whose way out leaves its neighbours', while they agree among themselves (a sliver of the collapse): it takes theirs, or it is seen as a black grain."""
+    g = np.maximum(np.bincount(a, minlength=len(n)), 1)[:, None]; q = np.stack([np.bincount(a, n[b, k], len(n)) for k in range(3)], 1) / g; c = np.linalg.norm(q, axis=1); q /= np.maximum(c, 1e-9)[:, None]; so = ((q * n).sum(1) < .955) & (c > .975); return np.where(so[:, None], q, n)
 
 
 def alisa(m, M, n=10):
@@ -410,11 +419,12 @@ def alisa(m, M, n=10):
     import barro; f = np.asarray(m['f']); a = f.ravel(); b = np.roll(f, -1, 1).ravel(); a, b = np.concatenate([a, b]), np.concatenate([b, a]); v = np.array(m['v'], float); g = np.maximum(np.bincount(a, minlength=len(v)), 1)[:, None]
     R, t = M['cabeca']; c = np.linalg.norm(v - R @ np.array(H(.28, -.08, 0)) - t, axis=1); w = np.maximum(np.clip((.46 - c) / .10, 0, 1), .5 * np.clip((v[:, 1] - .10) / .05, 0, 1))[:, None]
     for i in range(2 * n): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * w * (.5 if i % 2 == 0 else -.52)
+    v = _orelhas(v, f, M, .0055)  # (the ears again: the collapse scallops their rims)
     # (where the collapse folded the net over itself, a point or two that look away from what the fine skin says: they go back among their neighbours and keep the fine skin's way out)
     g2 = barro.normais(v, f); no = ((g2 * m['n']).sum(1) < .7).astype(float)[:, None]; quieto = np.stack([np.bincount(a, m['n'][b, k], len(v)) for k in range(3)], 1) / g; no *= np.linalg.norm(quieto, axis=1)[:, None] > .93; torto = no[:, 0] > 0
     for _ in range(2): np.maximum.at(no, a, no[b] * .8)
     for _ in range(12): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * no * .8
-    g2 = barro.normais(v, f); torto |= (no[:, 0] > 0) & ((g2 * m['n']).sum(1) < .93); return dict(m, v=v, n=np.where((w > 0) & ~torto[:, None], g2, m['n']))
+    g2 = barro.normais(v, f); torto |= (no[:, 0] > 0) & ((g2 * m['n']).sum(1) < .93); return dict(m, v=v, n=_concorda(np.where((w > 0) & ~torto[:, None], g2, m['n']), a, b))
 
 
 def junta_corpos(L):
