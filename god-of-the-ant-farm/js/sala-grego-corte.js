@@ -49,8 +49,8 @@
   }
 
   // (a small painted panel of wood hung in the middle of a field: what breaks a wall of one colour, and the room's wit)
-  function pinax(K, k, u, y, nome) { const m = 'pinax-' + nome, a = 0.28; // (its true size)
-    if (!K.tem('mural', m)) return false; K.parede(k, { u0: u - a, u1: u + a, de: y - a, ate: y + a, mural: m, sai: 0.042 }); K.moldura(k, { tipo: 'janela', u0: u - a, u1: u + a, y0: y - a, y1: y + a }, { trim: 'ovos', w: 0.035, perfil: [[0.026, -0.001, 0.02], [0.056, 0.002, 0.08], [0.058, 0.02, 0.5], [0.05, 0.033, 0.92], [0.02, 0.035, 0.98]], cor: '#c79a5c' }); return true; }
+  function pinax(K, k, u, y, nome, s) { const m = 'pinax-' + nome, a = 0.28; s = s || 0; // (its true size; s: hung over a field that already stands out)
+    if (!K.tem('mural', m)) return false; K.parede(k, { u0: u - a, u1: u + a, de: y - a, ate: y + a, mural: m, sai: 0.042 + s }); K.moldura(k, { tipo: 'janela', u0: u - a, u1: u + a, y0: y - a, y1: y + a }, { trim: 'ovos', w: 0.035, perfil: [[0.026, -0.001, 0.02], [0.056, 0.002, 0.08], [0.058, 0.02, 0.5], [0.05, 0.033, 0.92], [0.02, 0.035, 0.98]].map(q => [q[0] + s, q[1], q[2]]), cor: '#c79a5c' }); return true; }
 
   // ------------------------------ the bands of figures ------------------------------
   // (a band is only cut where nobody stands: the places its painter left empty, in metres from its beginning; each free run of a wall takes the stretch
@@ -163,7 +163,7 @@
       let a = u + e * (b.w / 2 + 0.24) - w / 2, c = a + w; for (const v of F.vaos) if (c > v.u0 - MJ && a < v.u1 + MJ) { if (e < 0) { c = v.u0 - 0.03; a = c - w; } else { a = v.u1 + 0.03; c = a + w; } }
       a = Math.max(a, 0.04 - F.len / 2); c = Math.min(c, F.len / 2 - 0.04); if (c - a < 0.18) continue; cs.push([a, c]); const p = em(F, (a + c) / 2, y, 0.095); K.pano({ tile: 'listas', x: p[0], y, z: p[2], ry: giro(F), w: c - a, h: y - 0.12, ondas: 0.006, dobras: 0.022 }); }
     // (no window behind it: between the two hangings the wall is the evening's blue, the owl over who sleeps)
-    const m = Math.min(b.w / 2 + 0.14, F.len / 2 - Math.abs(u) - 0.05), kF = LADOS.find(k => S.lados[k] === F); if (!F.vaos.some(v => v.u0 - MJ < u + m && v.u1 + MJ > u - m)) { K.parede(kF, { u0: u - m, u1: u + m, de: 0.93, ate: A.yF + 0.02, tile: 'liso', sai: 0.036, cor: AZUL }); pinax(K, kF, u, (A.yF + 1.9) / 2, 'coruja'); }
+    const m = Math.min(b.w / 2 + 0.14, F.len / 2 - Math.abs(u) - 0.05), kF = LADOS.find(k => S.lados[k] === F); if (!F.vaos.some(v => v.u0 - MJ < u + m && v.u1 + MJ > u - m)) { K.parede(kF, { u0: u - m, u1: u + m, de: 0.93, ate: A.yF + 0.02, tile: 'liso', sai: 0.058, cor: AZUL }); pinax(K, kF, u, (A.yF + 1.9) / 2, 'coruja', 0.024); }
     const L = F.len / 2 - 0.05, lim = p => [F.o[0] + F.u[0] * Math.max(-L, Math.min(L, p)) + F.n[0] * 0.095, y + 0.012, F.o[1] + F.u[1] * Math.max(-L, Math.min(L, p)) + F.n[1] * 0.095];
     const vara = (a, c) => K.varre([[-0.013, -0.013], [0.013, -0.013], [0.013, 0.013], [-0.013, 0.013], [-0.013, -0.013]], [lim(a), lim(c)], { tile: 'liso', cor: metal(S) ? '#8a5a30' : '#5a3b26' });
     // (one rod for the two; over a window between them, a short one each)
