@@ -35,7 +35,7 @@
   const SEDE = /^(palacio|grande_palacio|palacio_colossal)$/;
   const ORDEM = ['egipcio', 'grego', 'romano', 'asteca', 'nordico', 'classico'];
   // (the places worth the walk, in the order one would show a house in; the rest of the plan — the kitchen, the guards — one finds on foot)
-  const NOMES = { patio: 'Pátio', trono: 'Salão do trono', conselho: 'Conselho', audiencia: 'Audiência', banquete: 'Banquete', vestibulo: 'Vestíbulo', aposento: 'Aposentos' };
+  const NOMES = { patio: 'Pátio', trono: 'Salão do trono', conselho: 'Conselho', audiencia: 'Audiência', banquete: 'Banquete', vestibulo: 'Vestíbulo', gabinete: 'Gabinete', tesouro: 'Tesouro', aposento: 'Aposentos', familia: 'Família', filhos: 'Quarto dos filhos', hospedes: 'Hóspedes' };
   const FRENTE = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
   const TL = () => G.Space.TILE;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -73,7 +73,7 @@
     return { o, ex, ez, W: Math.abs(w * ex[0] + d * ex[1]), D: Math.abs(w * ez[0] + d * ez[1]), H: l.h, pt, loc };
   };
   // what a room is looked at for: its throne, its table, its bed — else its middle
-  const FOCO = { trono: /^trono/, conselho: /^mesa/, audiencia: /^(trono|cadeira|mesa)/, banquete: /^(leito|mesa|triclinio)/, aposento: /^(cama|leito)/ };
+  const FOCO = { trono: /^trono/, conselho: /^mesa/, audiencia: /^(trono|cadeira|mesa)/, banquete: /^(leito|mesa|triclinio)/, aposento: /^(cama|leito)/, gabinete: /^mesa/, tesouro: /^(arca|cofre|estante)/, familia: /^mesa/, filhos: /^(cama|berco)/, hospedes: /^cama/ };
   function foco(p, m) {
     const re = FOCO[m.fn]; let best = null, ba = 0;
     if (re) for (const it of p.items) if (it.room === m.id && it.r && re.test(it.kind)) { const a = (it.r[2] - it.r[0]) * (it.r[3] - it.r[1]); if (a > ba) { ba = a; best = it; } }
@@ -296,6 +296,8 @@
   // where it goes at people's height, and whoever comes that near to the eye itself later on. Out once is out till the shot's end: nobody blinks.
   // In the film, too, who stands before what the shot looks at — the eye came up to the throne of Rome and stopped at the back of a man asking there
   // (L-2679) —: nobody between the eye and its aim, where the look passes at a body's height; who is at the aim itself (on the throne) is what it shows.
+  // And the dead who still lie where they fell are in no shot of the film: it shows a place, and a palace of the exhibition was filmed with a body at
+  // the foot of its stairs (L-2693); in the first sight of a place, whose last frame is the game's own, they stay.
   // (The drawing asks it: People3D.fora, given anew each frame)
   const PERTO = 1.1, ALTO = 2.6, TAPA = 0.6, NO_ALVO = 1.2, CORPO = 2;
   Pa.fora = function (q, semCorpo) {
@@ -303,8 +305,8 @@
     const O = []; if (semCorpo && !q.fora) for (let i = 0; i <= 16; i++) { const k = i / 16; O.push([q.E ? curva(q.E, k) : mix(q.e0, q.e1, k), q.A ? curva(q.A, k) : mix(q.a0, q.a1, k)]); }
     const tapa = (X, Z) => O.some(([e, a]) => { const dx = a[0] - e[0], dz = a[2] - e[2], d = dx * dx + dz * dz; if (d < 0.01) return false; const u = ((X - e[0]) * dx + (Z - e[2]) * dz) / d; return u > 0 && u < 1 && Math.hypot(e[0] + dx * u - X, e[2] + dz * u - Z) < TAPA && Math.hypot(a[0] - X, a[2] - Z) > NO_ALVO && G.lerp(e[1], a[1], u) - q.chao < CORPO; });
     const saiu = new Set(), visto = new Set(), eu = G.Possess.body() ? G.Possess.body().id : 0;
-    return (id, X, Z) => {
-      if (id === eu) return !!semCorpo; if (saiu.has(id)) return true; const perto = (x, z) => Math.hypot(x - X, z - Z) < PERTO; let sai = false;
+    return (id, X, Z, morto) => {
+      if (id === eu || morto) return !!semCorpo; if (saiu.has(id)) return true; const perto = (x, z) => Math.hypot(x - X, z - Z) < PERTO; let sai = false;
       if (!visto.has(id)) { visto.add(id); sai = W.some(e => perto(e[0], e[2])) || tapa(X, Z); }
       const c = G.Realm.camera && G.Realm.camera(); if (!sai && c && c.position.y - q.chao < ALTO) sai = perto(c.position.x, c.position.z);
       if (sai) saiu.add(id); return sai; };

@@ -107,10 +107,27 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 | `edicula` | a frente de templo atrás do trono, com o campo da pintura (`anc.campo`) e o sol de dezesseis raios | ≤ 6 mil |
 | `braseiro` `lampadario` | a trípode dos grifos; o candelabro da hera, com três bicos | ≤ 6 mil |
 | `mesa-conselho` `cadeira-alta` `banco-corte` `escabelo` | a mesa dos seis leões e os assentos da corte | 2 a 5,5 mil |
+| `cratera-suporte` | o herói do banquete (grupo `corte`, `povos/grego_festa.py`): o vaso de bronze dos cavaleiros, as leoas nas alças, as três patas | 9 mil |
+| `leito-banquete` `mesinha-banquete` `aparador-tacas` `estrado-musico` | a sala da festa: o leito listrado (a cabeceira em +X), a mesinha que entra debaixo dele, o aparador vazio, o estrado com o banco (grupo `corte`) | 1,8 a 6 mil |
+| `taca` `jarra` `prato` `grinalda` | a louça preta e vermelha e a coroa de hera (grupo `corte`) | ≤ 900 |
 
 ## O egípcio — «a noite de estrelas sobre o papiro»
 
 `povos/egipcio.py` (a coluna, o trono, o escabelo, o dossel, o estrado) e `povos/egipcio_canon.py`, a mão que risca: `E = Estela(largura, altura, pontos por metro)`, `E.forma(contorno, cor, alto, …)`, `E.risca(linha, …)`, `Gente(E, x, y, altura, veste=, cabeca=, bracos=, maos=)`, `asa`, `cobra`, `papiro`, `lotus`, `sinal`… e `E.campos()` devolve a altura, a cor, a aspereza, o metal e a máscara do que foi riscado. Uma folha riscada vai a um volume pelo `le(campos, x, y, w, h)` dentro do relevo de um `torno`, de uma `caixa_alta` ou de uma `placa`; num contorno recortado, pelo `vazado`. Uma peça de barro cortada aberta não vai ao `leve_de`: simplifique-a inteira e corte depois (L-2558).
+
+A festa (`povos/egipcio_festa.py`, o grupo «corte»), peças vazias, com as âncoras do que se põe nelas:
+
+| modelo | o que é | triângulos |
+|---|---|---|
+| `harpa` | um falcão pousado: a cabeça dourada, o colar de seis fiadas, o olho no flanco, onze cordas nas suas cravelhas | 7,8 mil |
+| `cadeira-leao` `mesinha-banquete` | o assento do convidado sobre quatro patas de leão; a mesinha de cana atada | 5,7 e 3,1 mil |
+| `jarros-pe` `aparador-tacas` | os três jarros pintados de azul com a sua grinalda; o aparador da parreira, com duas prateleiras | 5,8 e 4,2 mil |
+| `taca` `jarra` `prato` `grinalda` | a taça que é um lótus aberto, a jarra de bico, o prato, o colar de pétalas | ≤ 900 |
+
+A âncora de um lugar diz sempre o CHÃO dele: `apoio` [x, y do tampo, z, largura, fundo], `nicho` [x, y do chão do vão, z, largura, altura, fundo] — o que se
+põe num ou noutro pousa em y (L-2335). O acabamento (`povos/egipcio_vivido.py`): a parreira em volume (`ramo`, `ramo-2`, `cacho`, `cacho-2`, no atlas
+`videira`), os murais `pomar`, `jogo` e `chacais`, o junco e a lã; o `longe(m)` dele refaz o segundo nível de um móvel por tábuas inteiras, e o
+`--acerta` leva isso, os nichos e o relevo recomprimido aos arquivos do grupo — rode-o depois de assar de novo as peças do `egipcio_estado.py`.
 
 ## O romano — «a púrpura e o acanto» (os heróis: `povos/romano.py`)
 

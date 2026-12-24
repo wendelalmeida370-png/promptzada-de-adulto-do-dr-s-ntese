@@ -4,6 +4,7 @@
 #   VENV/bin/python arte/nobre/povos/grego_mar.py [--grava]      → js/nobre-grego-5.js
 import json, os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys.path.insert(0, os.path.dirname(AQUI))
+from PIL import Image
 from grego_plano import *
 from afresco import Quadro
 from pacote import _uri
@@ -51,7 +52,9 @@ def mar(lado=2048):
     c0 = (w / 2, .80)
     for par, cor in ((0, OURO), (1, '#b5583f')):
         m = mk(lambda c, p: [c.drawPath(mo.fita([(c0[0] + np.cos(a) * .37, c0[1] + np.sin(a) * .37), (c0[0] + np.cos(a) * .52, c0[1] + np.sin(a) * .52), (c0[0] + np.cos(a) * (.86 if par == 0 else .66), c0[1] + np.sin(a) * (.86 if par == 0 else .66))], [.060, .046, .002]), p) for i in range(17) if i % 2 == par for a in (np.pi * i / 16,)]); (ou if par == 0 else lambda q: F.chapa(q, cor, .8))(m)
-    d = mk(lambda c, p: mo.disco(c, p, *c0, .33)); ou(d); a_ = mk(lambda c, p: mo.disco(c, p, *c0, .33)) - mk(lambda c, p: mo.disco(c, p, *c0, .305)); F.c *= (1 - a_ * .55)[..., None]; F.sombra(d, '#8a5a24', .45, .06)
+    d = mk(lambda c, p: mo.disco(c, p, *c0, .33)); F.chapa(d, '#c9812e', .8, vario=.2)   # (its disc is paint, only its long rays are gold: a plate of metal so wide is a mirror, and a room's dark wall in it was a dark sun)
+    for r_, cr in ((.262, '#dc9d3e'), (.180, '#ecbb5c')): F.chapa(mk(lambda c, p: mo.disco(c, p, *c0, r_)), cr, .0, vario=.12)
+    a_ = mk(lambda c, p: mo.disco(c, p, *c0, .33)) - mk(lambda c, p: mo.disco(c, p, *c0, .305)); F.c *= (1 - a_ * .55)[..., None]; F.sombra(d, '#8a5a24', .45, .06)
     # the sea: far water in lines, then rows of running waves, darker and larger as they come
     F.chapa(cheio * (y < .80), '#5f8bb0', 0, vario=.25, passo=.09); F.chapa(mk(lambda c, p: mo.agua(c, p, w, .66, .80, 26, 3, .007)), ESPUMA, 0, cobre=.8)
     # the ships ride between the rows

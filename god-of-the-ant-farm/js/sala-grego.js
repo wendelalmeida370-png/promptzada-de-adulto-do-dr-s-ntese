@@ -10,13 +10,14 @@
 //  carpet of pebbles down the nave to the throne, and behind it, up
 //  from the dais, the aedicule with the two griffins. The council:
 //  yellow earth, the painted sea, a coffered vault. The audience:
-//  the frieze of the eight emblems under a loggia. The banquet: the
-//  liveliest wall. The temple: the goddess of ivory and gold. The contract and the art direction: planos/vitrine.md.
+//  the frieze of the eight emblems under a loggia. The temple: the
+//  goddess of ivory and gold. The lived rooms are in
+//  sala-grego-corte.js. The contract and the art direction: planos/vitrine.md.
 //  Only seen.
 // ============================================================
 (function (G) {
   const Sa = G.Sala3D; if (!Sa) return;
-  const LADOS = ['fundo', 'dir', 'frente', 'esq'], AZUL = '#2a4f8c', MARFIM = '#fbf1dd', MARMORE = '#f6f1e8', CEU = '#a9c3d2', OCRE = '#f1dfbd', CORAL = '#e6ab92';
+  const LADOS = ['fundo', 'dir', 'frente', 'esq'], AZUL = '#2a4f8c', MARFIM = '#fbf1dd', MARMORE = '#f6f1e8', CEU = '#a9c3d2', OCRE = '#f1dfbd';
   const paredeDe = (S, k) => !S.lados[k].aberto, giro = F => Math.atan2(F.n[0], F.n[1]), em = (F, u, y, d) => [F.o[0] + F.u[0] * u + F.n[0] * d, y, F.o[1] + F.u[1] * u + F.n[1] * d];
   // (the frames of every opening, before the walls: the bands know them; and the free runs of a side between two heights, their frames out)
   const MJ = 0.24, MP = 0.32;
@@ -167,16 +168,9 @@
     dorico(S, K, yT + 0.02, 0.78); K.linha('moldura', { y: yT + 0.80, sai: 0.12 });
     K.linha('denticulo', { y: y1 - 0.61, h: 0.25, sai: 0.15 }); K.linha('arquitrave', { y: y1 - 1.05, h: 0.44, sai: 0.10 }); galeria(S, K, yT + 0.96, y1 - 1.04, 1.5); pecas(S, K); chao(S, K, [-W + 0.6, -D + 0.6, W - 0.6, D - 0.6], [0, 0]); K.fachos({ k: 0.8 });
   }
-  // the banquet: walls of coral, the sea on one, the griffins between two shields on another, the procession close over the tables
-  function banquete(S, K) {
-    const W = S.W / 2, D = S.D / 2, y1 = teto(S, K), baixa = y1 < 6, hC = baixa ? 0.24 : 0.36, yJ = topo(S, K, y1 - 0.9) + 0.02, hF = Math.min(0.95, Math.max(0.58, y1 - hC - Math.max(yJ, 3.05) - 0.16)), yF = y1 - hC - hF, yM = yF - 0.14;
-    sereno(S, K, y1, { yM, meio: 'muro', cor: CORAL, hC }); K.linha('moldura', { y: yM, h: 0.15, sai: 0.07 }); K.linha('friso', { y: yF, h: hF, sai: 0.05, mais: K.tem('trim', 'friso-2') ? ['friso-2'] : null });
-    const h = Math.min(2.4, yM - 1.6), m = mar(S, K, pano(S, K, 1.3, yM - 0.1), 1.35, h), g = m && pano(S, K, 1.3, yM - 0.1, m.k); if (g) { const w = h * 3 / 3.4 / 2, c = (g.a + g.b) / 2; if (g.b - g.a > w * 2 + 0.5) quadro(S, K, g.k, c - w, c + w, 1.35, 1.35 + h, 'painel-trono'); if (g.b - g.a > w * 2 + 3) for (const e of [-1, 1]) escudo(S, K, g.k, c + e * (w + 0.95), 1.35 + h / 2, 0.95); }
-    pecas(S, K); chao(S, K, [-W + 0.4, -D + 0.4, W - 0.4, D - 0.4], [0, 0]); K.fachos({ k: 0.8 });
-  }
   // the entrance: the hall's walls without its procession, the emblems over the doors
   function vestibulo(S, K) { if (S.H < 6.5) return aposento(S, K); audiencia(S, K); }
-  // the chambers: the sea's pale blue below, ivory above, one painting over the bed or the longest wall, low coffers
+  // a hall of state in a house too low for one (the chambers proper are in js/sala-grego-corte.js): the sea's pale blue below, ivory above, one painting over the bed or the longest wall, low coffers
   function aposento(S, K) {
     const W = S.W / 2, D = S.D / 2, y1 = teto(S, K), alto = y1 > 6.2, yM = alto ? 4.5 : Math.min(y1 - 0.72, Math.max(2.95, topo(S, K, y1 - 0.7) + 0.01)); sereno(S, K, y1, { yM, meio: 'muro', cor: CEU, corAlta: MARFIM, hC: alto ? 0.36 : 0.26 }); K.linha('meandro', { y: yM, h: alto ? 0.32 : 0.24, sai: 0.04 });
     const m = pano(S, K, 1.3, Math.min(yM, 3.2)); mar(S, K, m, 1.35, Math.min(yM - 1.55, 2.4)); pecas(S, K); chao(S, K, [-W + 0.3, -D + 0.3, W - 0.3, D - 0.3], null, true); K.fachos({ k: 0.7 });
@@ -202,5 +196,5 @@
     for (const k of ['esq', 'dir']) if (paredeDe(S, k)) for (let i = 0; i <= n; i++) { const u = -D + 0.8 + (S.D - 1.6) * i / n, m = u + (S.D - 1.6) / n / 2; if (pode(k, u)) meiaColuna(S, K, k, u, A.yA + 0.01); if (i < n && d > 0.6 && pode(k, m)) escudo(S, K, k, m, (A.yM + 0.32 + A.yA) / 2, d); }
     pecas(S, K); chao(S, K, [-W + 0.4, -D + 0.6, W - 0.4, D - 0.4], null, true); K.fachos();
   }
-  Sa.estilo('grego', { nave, trono, conselho, audiencia, banquete, vestibulo, aposento });
+  Sa.estilo('grego', { nave, trono, conselho, audiencia, vestibulo });
 })(window.G);

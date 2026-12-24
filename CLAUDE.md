@@ -97,6 +97,10 @@ O dono do projeto fala português e não é programador: responda em português,
 
 Tudo o que o mundo faz tem a sua causa material. Uma coisa feita gasta o que a receita dela pede, e esse material veio de uma fonte de verdade do povo — produzido, minerado, colhido, pescado, caçado, comprado, saqueado —, sempre pelo livro (`G.Depot`). **Saber fazer** (a arte, `f.tech`) só permite a receita; **ter o material** é o que a torna possível. O material de uma coisa é o material de que ela foi feita: elmo de ferro só onde há ferro (minério de ferro e a arte do ferro), couraça de couro só onde há couro, bronze só de cobre e estanho, ouro só do ouro achado, aço só do ferro, cerveja só de cereal, prato de peixe só onde se pesca. Nem o kit que o 3D desenha (`G.Inv.kit`) mostra um material que o povo não tem. Sistema novo que faz uma coisa diz de onde vem cada coisa que ele faz e o que ele gasta (o mapa das causas é da parte 20h); um material sem fonte no mundo é um erro, não um detalhe.
 
+## Tudo condiz com o lugar (a regra do dono, D-1226)
+
+**A direção de arte do jogo é a dos seis palácios** (D-1217; `arte/BIBLIA.md` §1, os pontos 8 e 9): essa qualidade — a arte de cada povo entalhada e pintada de verdade, uma ideia por lugar, a luz que conta a hora — vale para tudo o que se faz. **O luxo, não**: a mesma mão, outra bolsa. O casebre de um bairro pobre é de barro, palha, remendo e fuligem; o porto de uma cidade pobre tem estacas tortas e rede remendada; o ouro, o mosaico e o afresco de oficina são do palácio, do templo e, em pouca conta, da casa rica. Antes de pôr uma peça ou um material, quatro perguntas, respondidas pelo mundo: a cidade tem esse material (`G.Origem`, o livro)? de quem é, e quanto pode (`In.wealthRule`)? em que rua (`G.Urban.is`)? em que cidade? A régua inteira e a prova das duas cidades (o mesmo prédio na rua rica e na pobre) estão no `planos/interiores-3.md` §4.4. Pobre não é feio, nem sujo de propósito, nem vazio: é pouco, usado e cuidado — e o descuido tem causa.
+
 ## As fundações (não contornar)
 
 Três famílias inteiras de bugs foram eliminadas reconstruindo a base. Código novo precisa usar estas portas:

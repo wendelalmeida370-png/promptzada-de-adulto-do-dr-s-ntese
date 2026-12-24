@@ -1418,7 +1418,7 @@
   P3.reachOf = reachOf; // (for the tests)
   // ------------------------------ the frame ------------------------------
   P3.avatar = null; // (set by the body's controller: { X, Y, Z, yaw, pose, look })
-  P3.fora = null; // (who is not in this frame's picture — (id, X, Z) → true —: the tour film's, asked anew each frame, js/passeio.js; L-2677)
+  P3.fora = null; // (who is not in this frame's picture — (id, X, Z, dead) → true —: the tour film's, asked anew each frame, js/passeio.js; L-2677)
   P3.flames = []; // (the flames of the torches and lanterns in the hands drawn this frame: [X, Y, Z, size] — for FX3D)
   P3.walkers = []; // (the people drawn whole this frame: [X, Y, Z, speed, state, act, yaw, id] — only seen)
   // (the crates of two drawn this frame: { lead, help, X, Y, Z, yaw, gap, H, palms: { lead, help } } — for the tests; only seen.
@@ -1897,7 +1897,7 @@
       if (idx >= MAX) break; if (av && av.id === c.vid) continue; // (the body falling is drawn by its own pose, not twice: D-334)
       const fell = fallen.get(c.vid); // (and the body's corpse lies as its fall ended: the view's memory of it — dragged off, where it is held)
       if (fell && (c.x !== fell.cx || c.y !== fell.cy)) { fell.ox *= 0.9; fell.oz *= 0.9; }
-      const X = c.x * TL + (fell ? fell.ox : 0), Z = c.y * TL + (fell ? fell.oz : 0); if ((X - focus.X) ** 2 + (Z - focus.Z) ** 2 > R2) continue;
+      const X = c.x * TL + (fell ? fell.ox : 0), Z = c.y * TL + (fell ? fell.oz : 0); if ((X - focus.X) ** 2 + (Z - focus.Z) ** 2 > R2) continue; if (fora && fora(c.vid, X, Z, true)) continue;
       const stg = G.Carnage.stage(c); if (stg === 'bones') continue;
       P3.dead++; const Y = W.groundH(c.x, c.y) * HM; if (!inField(X, Y, Z, 1)) { culled++; continue; } // (in reach: counted, drawn where seen)
       const L = P3.look(c.look); if (stg !== 'fresh') L.skin = stg === 'rot' ? '#8a8a6a' : '#7a6a5a'; else if (c.pose === 'burnt') L.skin = c.look.skin; L.lod = lodAt(cLod.get(c.id) || 0, (X - seenAt[0]) ** 2 + (Z - seenAt[1]) ** 2); cLod.set(c.id, L.lod); // (burnt: what the fire left, the world's mark over the feição's skin — L-1678)
