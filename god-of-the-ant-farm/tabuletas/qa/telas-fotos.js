@@ -27,5 +27,6 @@ module.exports = async ({ page, foto, T }) => {
   await ve('perto', `void T.Telas.carta(T.Guarda.g.baralhos[0].cartas.slice().sort((a, b) => T.CARTAS[b].mito.length - T.CARTAS[a].mito.length)[0], { ids: T.Guarda.g.baralhos[0].cartas })`, 2500);
   await page.evaluate(() => { for (const x of T.Telas.pilha.slice()) x.fim(null); }); await ve('ajuda', `void T.Telas.sobre('ajuda')`); await page.evaluate(() => { for (const x of T.Telas.pilha.slice()) x.fim(null); vence(2); });
   await ve('segundo', `void T.Telas.abre('escolha', { dois: T.Jornada.segundo(T.Guarda.g) || ['grego', 'nordico'] })`, 3000); await ve('titulo', abre('titulo'));
+  await ve('titulo-espera', `(T.Mesa = T.Mesa || {}).retomavel = () => true; T.Guarda.g.onde = { r: 3, gloria: [2, 4], partida: { rival: T.Jornada.proximo(T.Guarda.g).k } }; void T.Telas.abre('titulo')`, 3000);
   if (falha.length) throw new Error(falha.length + ' promessas falhadas');
 };

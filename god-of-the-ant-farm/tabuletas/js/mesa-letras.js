@@ -13,7 +13,7 @@
   // o rosto do adversário no aro; sem pintura, o selo do povo
   M.rosto = (povo, rosto) => {
     const k = ROSTOS[rosto] || povo + '/' + rosto; const tem = rosto && T.ARTE && T.ARTE.gente && T.ARTE.gente[k.replace('/', '.')];
-    return `<span class="cara">${tem ? `<img src="${M.raizArte || ''}arte/gente/${esc(k)}.webp" alt="" draggable="false">` : (M.fig.milagre[povo] || M.fig.selo)}</span>`;
+    return `<span class="cara">${tem ? `<img src="${M.raizArte || ''}arte/gente/${esc(k)}.webp" alt="" decoding="sync" draggable="false">` : (M.fig.milagre[povo] || M.fig.selo)}</span>`;
   };
 
   M.montaLetras = (o) => {
@@ -100,19 +100,20 @@
     else { let s = ''; for (let i = 0; i < max; i++) s += i < n ? M.fig.chama : M.fig.chamaVazia; e.innerHTML = s; } if (vivo) {
       e.classList.remove('salta'); void e.offsetWidth; e.classList.add('salta'); }
   };
-  const icones = {};
+  // (as figuras ficam vivas e já abertas: o caminho refaz-se a cada rodada, e num telefone lento os redondos piscavam vazios)
+  const icones = {}, vivas = [];
   M.iconeOf = (chave) => { if (!icones[chave]) { const c = T.tenta('mesa.icone', () => T.Oferendas.icone(chave, 128));
-      try { icones[chave] = c && c.toDataURL ? c.toDataURL() : ''; } catch (e) { icones[chave] = ''; } } return icones[chave]; };
+      try { icones[chave] = c && c.toDataURL ? c.toDataURL() : ''; if (icones[chave]) { const v = new Image(); v.src = icones[chave]; vivas.push(v); } } catch (e) { icones[chave] = ''; } } return icones[chave]; };
   // o caminho: a da vez acesa, as duas seguintes à vista, o resto debaixo do pano (o valor se vê sempre)
   M.dizCaminho = () => {
     const c = M.caminho || [], r = M.rodada; E.caminho.innerHTML = c.map((o, i) => {
       const passou = i + 1 < r, agora = i + 1 === r, visto = o.chave && (i + 1 <= r + 2 || M.tudoVisto); const n = o.chave && T.Regra.oferenda ? T.Regra.oferenda(o.chave) : null;
       return `<button class="mz-of ${passou ? 'passou' : agora ? 'agora' : visto ? 'vista' : 'coberta'} ${o.dono != null ? 'de' + o.dono : ''}" ` +
         `style="height:${px(M.L.chip.h)}" data-i="${i}" role="listitem" aria-label="${esc(visto || passou ? (n && n.nome || o.chave) + ', vale ' + o.vale : 'Coberta, vale ' + o.vale)}">` +
-        `<span class="of">${visto || passou || agora ? `<img src="${M.iconeOf(o.chave)}" alt="" draggable="false">` : M.fig.pano}</span><b>${o.vale}</b></button>`;
+        `<span class="of">${visto || passou || agora ? `<img src="${M.iconeOf(o.chave)}" alt="" decoding="sync" draggable="false">` : M.fig.pano}</span><b>${o.vale}</b></button>`;
     }).join('');
   };
-  M.dizGanhos = lado => { const g = (M.ganhas && M.ganhas[lado]) || []; E['ganhos' + lado].innerHTML = g.map(k => `<img src="${M.iconeOf(k)}" alt="" draggable="false">`).join(''); };
+  M.dizGanhos = lado => { const g = (M.ganhas && M.ganhas[lado]) || []; E['ganhos' + lado].innerHTML = g.map(k => `<img src="${M.iconeOf(k)}" alt="" decoding="sync" draggable="false">`).join(''); };
   // o altar: o que está em jogo e o jeito dela, sempre à vista enquanto se escolhe
   M.dizAltar = (o) => { if (!o) { E.altar.classList.remove('viva'); return; } E.altar.innerHTML = `<h3>${esc(o.nome)}</h3><p>${esc(o.jeito)}</p><b class="vale" ` +
     `aria-label="vale ${o.vale}">${o.vale}</b>`; E.altar.classList.add('viva'); };

@@ -16,8 +16,8 @@
       l}</i>`).join('')}</h1><div class="risco"></div><p class="fala">Deuses na mão, glória na mesa.</p></div>
       <button class="rodela t-ajustes" data-ac="ajustes" aria-label="Ajustes">${A.icone('ajustes')}</button>
       <div class="t-pe">
-        ${espera ? `<button class="botao ouro t-jogar t-volta" data-ac="volta"><span>Voltar à mesa de ${T.esc(espera.nome)}<small>Rodada ${espera.r}, ${espera.gloria[0]} a ${espera.gloria[1]}. O Velho não deixou ninguém mexer.</small></span></button>` : ''}
-        <button class="botao ${espera ? 'menor' : 'ouro'} t-jogar" data-ac="jogar"><span>${novo ? 'Jogar' : espera ? 'Jornada' : 'Continuar'}<small>${T.esc(novo ? 'O Velho Taverneiro já puxou o banco' : onde.texto)}</small></span></button>
+        ${espera ? `<button class="botao ouro t-jogar t-volta" data-ac="volta"><span>Voltar à mesa<small>${T.esc(espera.nome)} · rodada ${espera.r} · ${espera.gloria[0]} a ${espera.gloria[1]}</small></span></button>`   // (com uma mesa à espera, a Jornada é só a placa dela, em baixo)
+          : `<button class="botao ouro t-jogar" data-ac="jogar"><span>${novo ? 'Jogar' : 'Continuar'}<small>${T.esc(novo ? 'O Velho Taverneiro já puxou o banco' : onde.texto)}</small></span></button>`}
         ${e.arcas.length ? `<button class="t-arca" data-ac="arca">${A.icone('arca')}<span>${e.arcas.length === 1 ? 'Há uma arca por abrir' : 'Há ' + e.arcas.length + ' arcas por abrir'}</span></button>` : ''}
         ${novo ? `<button class="t-pula" data-ac="pula">Já sei jogar</button>` : `<nav class="t-placas">${placa('mapa', 'jornada', 'Jornada')}${placa('mesa', 'livre', 'Partida livre')}${
           placa('tabuletas', 'album', 'Álbum', novas > 99 ? '99+' : novas)}${placa('baralho', 'baralho', 'Baralho')}</nav>`}
