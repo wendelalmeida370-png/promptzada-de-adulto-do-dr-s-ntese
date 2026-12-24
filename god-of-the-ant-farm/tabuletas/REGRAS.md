@@ -14,7 +14,7 @@ Senta aí. É simples: em cima da mesa há um **altar**, e em cada rodada desce 
 
 **Os destinos.** Certas tabuletas têm história uma com a outra. Quando Perseu encontra a Medusa, não adianta ela ser mais forte. E quem jogar, na mesma partida, as três de um **conjunto** ganha 2 de glória na hora da terceira.
 
-**Deu a mesma glória no fim?** Cada um vira a tabuleta de cima do monte, sem poder nenhum: a mais forte ganha a partida. Nenhuma acaba empatada.
+**Empatou logo na última?** Aí não há próxima rodada para somar: cada um vira a tabuleta de cima do monte, sem poder nenhum, e a mais forte leva tudo o que está ali. **Deu a mesma glória no fim?** Do mesmo jeito: viram-se as duas de cima, e a mais forte ganha a partida. Nenhuma acaba empatada.
 
 ## Se der briga na mesa: a ordem do virar
 
@@ -52,7 +52,7 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 | Caçada *n* | +1 por tabuleta no seu submundo (até +4). (*n* = 1) | 1 |
 | Matador *n* | +4 contra criaturas. (*n* = 4) | 1 |
 | Desafio *n* | +3 contra deuses. (*n* = 3) | 2 |
-| Sacrifício | A mais fraca da sua mão vai ao fogo, e esta soma a força dela. | 2 |
+| Sacrifício | A mais fraca da sua mão vai ao fogo: esta soma a força dela. | 2 |
 | Roda | Soma a força da tabuleta de cima do seu monte. Você a vê. | 1 |
 | Égide | O poder da outra não vale. | 5 |
 | Vento | Apaga a outra; se já está apagada, o outro perde uma chama. | 2 |
@@ -351,8 +351,8 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 | Huitzilopochtli | lendária | 6 | Tesouro 1 | 3 | **Nasceu Armado.** A outra perde 3; você ganha uma chama. |
 | Tláloc | lendária | 6 | Maré | 3 | **Os Quatro Jarros.** A outra perde 2; apaga a outra; se já está apagada, o outro perde uma chama. |
 | Tezcatlipoca | lendária | 1 | Trapaça | 2 | **O Avesso de Cada Um.** Na próxima rodada, o outro mostra primeiro; a próxima do outro perde 2. |
-| Coatlicue | rara | 4 | Égide | 2 | **A Saia de Serpentes.** A mais fraca da sua mão vai ao fogo, e esta soma a força dela; se não vencer, volta para a mão. |
-| Tonatiuh | rara | 5 | Visão | 2 | **O Sol Pede.** A mais fraca da sua mão vai ao fogo, e esta soma a força dela; você ganha uma chama. |
+| Coatlicue | rara | 4 | Égide | 2 | **A Saia de Serpentes.** A mais fraca da sua mão vai ao fogo: esta soma a força dela; se não vencer, volta para a mão. |
+| Tonatiuh | rara | 5 | Visão | 2 | **O Sol Pede.** A mais fraca da sua mão vai ao fogo: esta soma a força dela; você ganha uma chama. |
 | Mictlantecuhtli | rara | 4 | Devora | 2 | **A Casa dos Ossos.** +1 por tabuleta no seu submundo (até +4). |
 | Xipe Tótec | rara | 4 | Sacrifício | 1 | **A Pele Nova.** Se não vencer, volta para a mão. |
 | Guerreiro-Águia | incomum | 4 | Bando 2 | 2 | A outra perde 3. |
@@ -362,7 +362,7 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 | Cipactli | incomum | 5 | só a força | 2 | +1 por tabuleta no seu submundo (até +4). |
 | Chalchiuhtlicue | incomum | 3 | Pesagem 2 | 1 | +2 de força; compre uma tabuleta. |
 | Xiuhcóatl | comum | 5 | Golpe 1 | 1 | A outra perde mais 2. |
-| Guerreiro | comum | 3 | Bando 1 | 1 | A mais fraca da sua mão vai ao fogo, e esta soma a força dela. |
+| Guerreiro | comum | 3 | Bando 1 | 1 | A mais fraca da sua mão vai ao fogo: esta soma a força dela. |
 | Xólotl | comum | 4 | Renasce | 1 | +4 de força. |
 | O Sacerdote | comum | 3 | Sacrifício | 1 | Você ganha 2 chamas. |
 | O Fogo Novo | comum | 3 | Sinal 3 | 1 | +4 de força; a sua próxima acende de graça. |

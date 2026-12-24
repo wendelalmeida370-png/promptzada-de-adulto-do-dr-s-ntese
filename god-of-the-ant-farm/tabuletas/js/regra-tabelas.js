@@ -28,7 +28,7 @@
     cacada: { palavra: 'Caçada', icone: 'arco', fam: 'forca', num: 1, texto: n => `+${n} por tabuleta no seu submundo (até +${4 * n}).` },
     matador: { palavra: 'Matador', icone: 'espada', fam: 'forca', num: 1, texto: n => `+${n} contra criaturas.` },
     desafia: { palavra: 'Desafio', icone: 'punho-ao-ceu', fam: 'forca', num: 1, texto: n => `+${n} contra deuses.` },
-    sacrificio: { palavra: 'Sacrifício', icone: 'fogueira', fam: 'forca', texto: () => 'a mais fraca da sua mão vai ao fogo, e esta soma a força dela.' },
+    sacrificio: { palavra: 'Sacrifício', icone: 'fogueira', fam: 'forca', texto: () => 'a mais fraca da sua mão vai ao fogo: esta soma a força dela.' },
     roda: { palavra: 'Roda', icone: 'roda', fam: 'forca', texto: () => 'soma a força da tabuleta de cima do seu monte. Você a vê.' },
     // o que apaga e o que protege
     egide: { palavra: 'Égide', icone: 'egide', fam: 'apaga', texto: () => 'o poder da outra não vale.' },

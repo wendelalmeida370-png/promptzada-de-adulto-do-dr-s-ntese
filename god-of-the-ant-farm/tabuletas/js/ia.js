@@ -45,9 +45,11 @@
       for (const x of c.ids) if (l.jog.includes(x)) j++; if (j === 2) t += 1.2; else if (j === 1 && falta > 1) t += 0.2; } }
     return t;
   };
+  const ganhou = d => (d > 0 ? 1 : d < 0 ? 0 : 0.5);
   const chance = (s, eu, r, g) => {
     const a = s.lados[eu], b = s.lados[1 - eu]; let extra = 0; for (const o of s.altar) extra += o.v; let d = a.gloria - b.gloria;
-    if (r >= R.RODADAS) { if (s.casa === 'pesagem') d += a.chamas > b.chamas ? 1 : a.chamas < b.chamas ? -1 : 0; return d > 0 ? 1 : d < 0 ? 0 : 0.5; }
+    if (r >= R.RODADAS) { if (s.casa === 'pesagem') d += a.chamas > b.chamas ? 1 : a.chamas < b.chamas ? -1 : 0;
+      return (ganhou(d + extra) + ganhou(d - extra)) / 2; }                     // (empatou na última: o altar sai na sorte do monte)
     d += promete(a, r, s.caminho, extra, g) - promete(b, r, s.caminho, extra, NEUTRO); let v = 0; for (let k = r; k < R.RODADAS; k++) { const x = s.caminho[k].v + (k === r ? extra : 0); v += x * x; }
     return 1 / (1 + Math.exp(-1.9 * d / Math.sqrt(v)));
   };
