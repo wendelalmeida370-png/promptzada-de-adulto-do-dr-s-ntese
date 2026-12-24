@@ -243,8 +243,11 @@ def baldur():
     cabeleira(H, [[(x * .05, 1.02), (x * .36, .92), (x * (.46 + .03 * i), .56), (x * (.50 + .05 * i), .16), (x * (.44 + .09 * i), -.12),
             (x * (.54 + .09 * i), -.24 - .03 * i)] for x in (-1, 1) for i in (3, 2, 1, 0)], [.10, .17, .19, .17, .13, .015], LO, 3, alto=.075, seed=5, cor2='#fff0b4')
     H.peca(cv([(-.21, .20), (.21, .20), (.22, -.08), (.30, -.16), (-.30, -.16), (-.22, -.08)], 5), PELE['clara'], z=.022, alto=.09)
-    q = rosto(H, .10, pele=PELE['clara'], pelo='#d9a03c', olho='#3f9ad0', boca='ri', bigode=.34, sobr=.6, z=.026, arregala=.95, zanga=-.7)
-    barba_longa(H, q, '#e0a945', .16, .40, 11, .03, cor2='#fbe0a0')
+    q = rosto(H, .10, pele=PELE['clara'], pelo='#d9a03c', olho='#3f9ad0', boca='ri', bigode=0, sobr=.6, z=.026, arregala=.95, zanga=-.7)
+    for i in (0, 10, 1, 9, 2, 8, 3, 7, 4, 6, 5):                          # (a beard along the jaw only: the laugh stays open)
+        f = i / 5 - 1
+        x, y = f * .315, .035 + .33 * f * f
+        H.mecha(q([(x, y + .05), (x * 1.06, y - .06), (x * .86, y - .17), (x * .70 + .02 * f, y - .25 - .05 * (1 - f * f))]), [.07, .105, .085, .012], ('#e0a945', '#efc05c')[i % 2], 3, alto=.05, sobre=.004)
     cabeleira(H, [[(.03, .985), (-.17, .945), (-.31, .78), (-.38, .56), (-.45, .30)], [(.05, .985), (.23, .945), (.36, .78), (.42, .56), (.47, .32)],
             [(.02, 1.02), (-.20, 1.01), (-.39, .86), (-.47, .62), (-.54, .32)], [(.06, 1.02), (.27, 1.0), (.43, .84), (.49, .60), (.54, .34)]],
             [.06, .13, .13, .11, .03], LO, 3, alto=.07, vario=.05, cor2='#fff0b4')
@@ -332,6 +335,8 @@ def skadi():
         a_ = np.array(c)
         E.peca(cv([a_ + (-.040, .035), a_ + (.030, .035), a_ + (.045, .0), a_ + (.090, -.035), a_ + (.060, -.052), a_ + (-.030, -.012), a_ + (-.045, .0)], 5), COURO, z=z + .004, alto=.014, cai=.3)
         E.risco([[tuple(a_ + (-.036, .020 - .016 * i)), tuple(a_ + (.036, .016 - .016 * i))] for i in range(3)], .005, .0012, .75, '#f1d9a0')
+    for x, y, l in ((.02, .235, .13), (.05, .165, .10), (.015, .100, .15), (.09, .045, .09), (.12, .195, .07)):   # (the wind's ribbons on the snow)
+        P = ab([(x, y), (x + l * .4, y - l * .30), (x + l * .8, y - l * .40), (x + l, y - l * .62)], 6); E.risco(P, [.001, .005, .001], .0016, .55, '#8aa2c0'); E.risco(P + (0, -.012), [.001, .003, .001], .0010, .4, '#8aa2c0')
     # the coat of furs flies behind her
     E.peca(cv([(.315, .575), (.215, .545), (.120, .475), (.055, .455), (.105, .420), (.06, .375), (.155, .385), (.195, .330), (.265, .385), (.345, .42)], 7), RO, z=.018, alto=.018, cai=.35)
     E.dobra([ab([(.30, .55), (.20, .49), (.10, .445)], 5), ab([(.31, .52), (.22, .43), (.15, .395)], 5), ab([(.32, .48), (.26, .41), (.21, .35)], 5)], .024, .014)
@@ -461,7 +466,7 @@ def nidhogg():
     luz(E, .60, .36, .17, '#c8ff6a', .75, .08); luz(E, .61, .15, .10, '#c8ff6a', .5, .04)
     for x, y, k, i in ((.10, .055, .040, 1), (.44, .055, .036, 4)):
         E.peca(cv(np.array([(-1, -.5), (-.7, .6), (.2, .9), (1, .4), (.9, -.6), (0, -.9)]) * k + (x, y), 5), '#4a4152', z=.022, alto=.014, cai=.4)
-    return acaba_entalhe(E, viva=1.20, vinheta=.14)
+    return acaba_entalhe(E, .6, viva=1.20, vinheta=.14)
 
 
 def volva():
@@ -740,7 +745,7 @@ def mjolnir():
         E.fio([C + np.array([cos(a), sin(a)]) * R0, C + np.array([cos(a), sin(a)]) * R1], [.002, .008, .001], '#d8ecff', z=.012, alto=.004, roda=.3)
     # the hammer: it hangs in the air, a little turned; the strap still swings
     L = E.em(.446, .252, .415, .20)
-    S = ab([(.0, -.22), (.13, -.36), (.30, -.34), (.38, -.18), (.30, -.05), (.17, -.08)], 9)
+    S = ab([(.0, -.22), (.13, -.36), (.30, -.34), (.38, -.18), (.30, -.05), (.17, -.06), (.08, -.13)], 9)
     L.fio(S, [.030, .045, .045, .035, .02], '#8a4a26', z=.028, alto=.03, cai=.4)
     L.risco(S, .010, .0012, .7, '#f0c890')
     L.fio([(0, -.20), (0, .50)], [.115, .125, .135], '#5a3018', z=.034, alto=.075, pontas=(0, 0), cai=.45)
@@ -751,15 +756,20 @@ def mjolnir():
     L.peca(bola(0, -.305, .038, n=16), '#d8301c', alto=.04, asp=.14, luz=.35, sobre=.03)
     cab = np.vstack([ab([(-.62, .50), (-.665, .72), (-.62, .97)], 7), ab([(-.50, .925), (-.28, .905)], 4), [(-.10, .985), (0, 1.09), (.10, .985)],
             ab([(.28, .905), (.50, .925)], 4), ab([(.62, .97), (.665, .72), (.62, .50)], 7), ab([(.48, .540), (.26, .530), (0, .490), (-.26, .530), (-.48, .540)], 7)])
-    p = L.peca(cab, ('#aab4bf', '#4d5663', (0, 1.0), (0, .50)), z=.036, alto=.17, larg=.075, asp=.34, luz=.35, grao=.3, cai=.5, contorno=(.040, .014))
+    p = L.peca(cab, ('#a9bbd0', '#48566a', (0, 1.0), (0, .50)), z=.036, alto=.19, larg=.095, asp=.26, luz=.4, metal=.45, grao=.15, cai=.5, contorno=(.040, .014))
     with L.dentro(p):
         for s_ in (-1, 1):
             faixa_(L, ab([(s_ * .515, .50), (s_ * .540, .72), (s_ * .515, .96)], 6), .092, OURO_, 'pontos', '#d8301c', metal=1, asp=.3, sobre=.010)
             L.fio(ab([(s_ * .445, .52), (s_ * .465, .72), (s_ * .445, .94)], 6), .020, PRATA, metal=1, asp=.28, alto=.012, sobre=.008)
+    for sx in (-1, 1):                                                    # (gold wire let into the iron: a spiral in each field, a leaf in the crown)
+        for y, v in ((.850, 1), (.590, -1)):
+            e = mo.espiral(sx * .375, y, .044, .010, pi / 2 * v, 1.4 * sx * v, 26)
+            L.fio(np.vstack([[(sx * .20, y + .022 * v)], [(sx * .30, y + .036 * v)], e]), .013, OURO_, metal=1, asp=.3, alto=.010, sobre=.006, pontas=(.2, .3))
+        L.fio(ab([(0, 1.03), (sx * .075, .975), (sx * .060, .90), (0, .875)], 7), .013, OURO_, metal=1, asp=.3, alto=.010, sobre=.006)
     # (the silver knot: two loops and a ring that pass through one another)
     t = np.linspace(0, 2 * pi, 120)
-    trancado(L, [(np.stack([.355 * np.sin(t), .715 + .115 * np.sin(2 * t)], 1), .034 * .415, PRATA),
-            (np.stack([.355 * np.sin(t), .715 - .115 * np.sin(2 * t + .0) * .0 + .115 * np.cos(t)], 1), .030 * .415, OURO_)], .005, .005, float(np.quantile(E.F.z[E.F.z > .03], .80)), roda=.7)
+    trancado(L, [(np.stack([.270 * np.sin(t), .715 + .115 * np.sin(2 * t)], 1), .034 * .415, PRATA),
+            (np.stack([.270 * np.sin(t), .715 - .115 * np.sin(2 * t + .0) * .0 + .115 * np.cos(t)], 1), .030 * .415, OURO_)], .005, .005, float(np.quantile(E.F.z[E.F.z > .03], .80)), roda=.7)
     L.peca(bola(0, .715, .078, n=26), OURO_, metal=1, asp=.28, alto=.03, sobre=.030); L.peca(bola(0, .715, .054, n=24), ('#fffbe0', '#ffb52e', (-.012, .73), .07), alto=.04, asp=.12, luz=.3, sobre=.01)
     luz(E, *(C + (-.015, .03)), .08, '#fff6d0', .30, .04)
     # the fly, on the very edge
@@ -774,7 +784,7 @@ def mjolnir():
             asp=.2, luz=.1, cai=.3) for s_ in (-1, 1)]
     M.peca(bola(.30, 0, .13, .15, n=20), '#1c1a22', z=.042, alto=.10, asp=.3)
     [M.peca(bola(.34, s_ * .10, .085, n=16), ('#ff8a5a', '#a8201a', (.33, s_ * .13), .10), z=.045, alto=.06, asp=.15, luz=.3) for s_ in (-1, 1)]
-    return acaba_entalhe(E, viva=1.18, vinheta=.12)
+    return acaba_entalhe(E, .35, viva=1.20, vinheta=.14)
 
 
 FAZ = dict(hel=hel, baldur=baldur, skadi=skadi, sigurd=sigurd, nidhogg=nidhogg, volva=volva, ratatoskr=ratatoskr, drakkar=drakkar, mjolnir=mjolnir)

@@ -299,6 +299,7 @@ def orm():
     c = Cara(E, .385, .545, .395, .30, .02, -.03, '#d38f64', 1.10, 1.16, 1.15)
     c.cabelo('#b98a63', tras=True, comp=.16, n=4, cor2='#c9b79c')
     pesco(c, .48)
+    gola(c, '#8f3324', .15, .40, .07, -.62)
     c.cranio(brinco='#c9ced0')
     c.rugas(3, 3, 1.1, .5)
     c.nariz(1.05, 1.25, .02, ponta='#c0472f').olhos('#5f97a8', .95, (.10, .02), palpebra=.42, bolsa=.8, caido=.012, so=(1, .52))
