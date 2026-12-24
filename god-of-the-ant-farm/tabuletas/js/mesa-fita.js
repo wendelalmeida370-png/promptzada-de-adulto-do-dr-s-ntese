@@ -147,7 +147,7 @@
     await q.vai(M.noAltar(p.lado), { seg: .52, arco: .5, curva: M.curva.vem }); if (vez !== M.vez) return; M.som('bate', { de: p.lado ? -.2 : .2, povo: q.t.povo }); T.Cena.treme(.14, .18);
   };
   P.mostra = async p => {
-    const q = M.duelo[p.lado]; if (!p.id) { M.frase(`${esc(M.nomeOutro)} olha a sua tabuleta por baixo da mesa`, 'mau');
+    if (p.por === 'roda') return M.rodaMonte(p); const q = M.duelo[p.lado]; if (!p.id) { M.frase(`${esc(M.nomeOutro)} olha a sua tabuleta por baixo da mesa`, 'mau');
       M.efeito('visao', { para: q && q.pose.p, povo: M.povoOutro }); M.reage('espia', .8); await M.dorme(1.5); return; }
     if (p.lado === 1 && q) { await T.tenta('mesa.prepara', () => T.Tabuleta.prepara([p.id])); q.t.olha(p.id); q.id = p.id;
       const e = M.efeito('visao', { para: q.pose.p.clone(), povo: M.voce.povo, tabuletas: [q.t] }); await ate(e.contato, .9); const a = M.noAltar(1), m = a.mundo;
@@ -177,6 +177,13 @@
   };
 
   // ------------------------------ o virar ------------------------------
+  // a Roda: a de cima do monte sobe, se mostra entre as duas e volta para o monte
+  M.rodaMonte = async p => {
+    const l = p.lado, d = M.L.duelo[l], c = meio(), dizer = `Em cima ${l ? 'do monte de ' + esc(M.nomeOutro) : 'do seu monte'}: <b>${esc(nome(p.id))}</b>, força ${M.forcaReal(l, p.id)}`;
+    await T.tenta('mesa.prepara', () => T.Tabuleta.prepara([p.id])); const q = M.nova(p.id, { ouro: !l && !!(M.voce.ouro || {})[p.id] }); q.vai(doMonte(l), { ja: 1 });
+    M.som('desliza', { de: l ? -.3 : .3 }); q.vai({ tela: { x: c.x, y: c.y + 8 * M.L.u, w: d.w * .72, ry: 0, rz: 0, prof: M.PROF + .1 } }, { seg: .6, arco: .1 }); await M.dorme(.42);
+    M.som('vira'); M.frase(dizer, l ? 'mau' : 'bom'); await M.dorme(1.5); q.vai(doMonte(l), { seg: .4 }).then(() => q.tira(0)); await M.dorme(.3);
+  };
   P.vira = async p => {
     M.som('rufar', { ate: 1.5 }); M.f = p.f.slice(); M.lutam = p.ids.slice(); M.dizAltar(null); M.convida(''); M.raiz.classList.add('lutando'); M.baixa = 1; M.arruma();
     M.frase(''); M.diz(''); T.tenta('mesa.prepara', () => T.Tabuleta.prepara(p.ids)); const espera = T.tenta('mesa.prepara', () => T.Tabuleta.prepara([p.ids[1]]));
