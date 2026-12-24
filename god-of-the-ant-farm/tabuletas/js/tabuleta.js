@@ -93,4 +93,5 @@ void main() { vec4 c = texture( t, vUv ); vec3 r = gTom( c.rgb / max( c.a, .004 
   };
   const copia = c => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; d.getContext('2d').drawImage(c, 0, 0); return d; };
   T.ouve('cena:voltou', () => { feitas.clear(); });
+  T.ouve('cena:qualidade', () => { for (const t of vivas) { const m = t.corpo.material; if (Pl.pobre()) m.defines.POBRE = 1; else delete m.defines.POBRE; m.needsUpdate = true; } });
 })(window.T = window.T || {});

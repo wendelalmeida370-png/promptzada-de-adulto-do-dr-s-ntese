@@ -63,7 +63,11 @@ vec3 gAlb, gEmi, gNor; float gMet, gRug, gApaga;
 float h21( vec2 p ) { p = fract( p * vec2( 123.34, 345.45 ) ); p += dot( p, p + 34.345 ); return fract( p.x * p.y ); }
 vec2 h22( vec2 p ) { float n = h21( p ); return vec2( n, h21( p + n + 7.31 ) ); }
 float vn( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2. * f ); return mix( mix( h21( i ), h21( i + vec2( 1., 0. ) ), f.x ), mix( h21( i + vec2( 0., 1. ) ), h21( i + vec2( 1., 1. ) ), f.x ), f.y ); }
+#ifdef POBRE
+float fb( vec2 p ) { return vn( p ) * .62 + vn( p * 2.9 + 3.7 ) * .38; }
+#else
 float fb( vec2 p ) { return vn( p ) * .55 + vn( p * 2.13 + 3.7 ) * .28 + vn( p * 4.41 + 9.1 ) * .17; }
+#endif
 float luz3( vec3 c ) { return dot( c, vec3( .3, .59, .11 ) ); }
 vec3 rampaFogo( float k ) { return vec3( 1., .30, .045 ) * smoothstep( 0., .45, k ) * 1.6 + vec3( 1., .55, .14 ) * smoothstep( .4, 1.1, k ) * 2.2 + vec3( 1., .9, .6 ) * smoothstep( 1., 1.9, k ) * 1.6; }
 vec3 luzTg() {
@@ -102,7 +106,7 @@ void frente( vec2 uv ) {
   if ( uOuro > .01 ) {
     float r = fb( p * vec2( 9., 10. ) ), c = abs( fb( p * vec2( 26., 30. ) + 4. ) - .5 );
     folha = uOuro * smoothstep( .36, .58, alt + ( r - .5 ) * .20 ) * mix( .75, 1., smoothstep( .012, .03, c ) );
-    float l = luz3( pin ); pin = mix( pin, mix( vec3( .95, .58, .19 ) * ( .12 + 1.0 * sqrt( l ) ), pin * 1.4, .25 ), folha * .92 ); pm = max( pm, folha * .94 ); prg = mix( prg, .30 + r * .14, folha );
+    float l = luz3( pin ); pin = mix( pin, mix( vec3( .95, .58, .19 ) * ( .12 + 1.0 * sqrt( l ) ), pin * 1.4, .25 ), folha * .92 ); pm = max( pm, folha * .94 ); prg = mix( prg, .36 + r * .20, folha );
   }
   // ---- a moldura: onde a máscara diz ouro, o metal da raridade
   float mo = smoothstep( .3, .7, mr.b ), l = luz3( mol ), gasto = fb( uv * vec2( 21., 29. ) + uFase );
@@ -111,7 +115,7 @@ void frente( vec2 uv ) {
   float tem = step( .5, uRar );
   gAlb = mix( mix( tinta, metal, mo * tem ), pin, j );
   gMet = mix( mo * tem, pm, j ); gRug = mix( mix( uJeito.x + ( gasto - .5 ) * .22, mix( .44, .27, clamp( uRar / 3., 0., 1. ) ) + ( gasto - .5 ) * .16, mo * tem ), prg, j );
-  vec2 nx = mix( mr.xy, pr.xy, j ) * 2. - 1.; nx *= mix( 1.15, 1.25, j );
+  vec2 nx = mix( mr.xy, pr.xy, j ) * 2. - 1.; nx *= mix( 1.15, 1.25, j ); if ( folha > .01 ) { vec2 e = vec2( .004, 0. ), g = p * vec2( 17., 19. ); nx += vec2( fb( g + e.xy * 17. ) - fb( g - e.xy * 17. ), fb( g + e.yx * 17. ) - fb( g - e.yx * 17. ) ) * .9 * folha * j; }
   // ---- a folha escrita: a letra é cavada na placa
   if ( m.y > 1048. && m.y < 1340. && m.x > 60. && m.x < 940. ) {
     vec2 t = vec2( ( m.x - 60. ) / 880., 1. - ( m.y - 1048. ) / 292. * .6640625 ); vec2 et = vec2( 1. / 880., - .6640625 / 292. ); vec4 x = textureGrad( uTex, t, mx * et, my * et ); float a = x.a * uTemTex * ( 1. - uSom );
@@ -208,18 +212,21 @@ void compoe() {
 { vec3 Nf = normalize( cross( vTg, vBt ) ); if ( vLado > .5 ) Nf = vLado < 1.5 ? Nf : normal; vec2 q = clamp( gNor.xy, - .92, .92 ); float qz = sqrt( max( .06, 1. - dot( q, q ) ) );
   if ( vLado < 1.5 ) normal = normalize( normalize( vTg ) * q.x + normalize( vBt ) * q.y + Nf * qz ); else normal = normalize( normal + ( normalize( vTg ) * q.x + normalize( vBt ) * q.y ) * .5 ); }
 `;
+  // o que reflete a chama em cheio chega ao branco sem perder o ouro: aperta o excesso guardando a cor
+  const MACIO = 'vec3 semLuz = outgoingLight - totalEmissiveRadiance; float mx = max( semLuz.r, max( semLuz.g, semLuz.b ) ); outgoingLight = semLuz * ( mx > .55 ? ( .55 + ( 1. - exp( - ( mx - .55 ) * .55 ) ) * 1.0 ) / mx : 1. ) + totalEmissiveRadiance;\n';
   const LER = k => `#include <lights_fragment_begin>
 { IncidentLight li; li.direction = normalize( vec3( - .42, .62, .66 ) ); vec3 nf = normalize( cross( vTg, vBt ) ), lc = li.direction;
 #if NUM_SPOT_LIGHTS > 0
   lc = normalize( spotLights[ 0 ].position + vViewPosition );
 #endif
-  li.color = vec3( 1., .80, .56 ) * ${ k } * ( 1. - .86 * smoothstep( .1, .85, dot( nf, lc ) ) ) * ( 1. - uSom * .5 ); li.visible = true; RE_Direct( li, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }
+  li.color = vec3( 1., .80, .56 ) * ( 1. - .55 * metalnessFactor ) * ${ k } * ( 1. - .86 * smoothstep( .1, .85, dot( nf, lc ) ) ) * ( 1. - uSom * .5 ); li.visible = true; RE_Direct( li, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }
 `;
   Pl.fragPars = FRAG_PARS;
   const JEITO = { romano: [.40, .46, 0, 0], grego: [.44, .40, 0, 0], egipcio: [.55, .58, .8, 0], nordico: [.64, .62, 1, 0], asteca: [.74, .66, 0, 0], classico: [.62, .50, 0, 0], formigas: [.16, .22, 0, 1] };   // a aspereza da moldura, a da pintura, o veio, o vidro
   const PEDRA = ['#8a7a62', '#2f9a5c', '#2b62d8', '#e0483a', '#a86bff'];
   const cor = c => new THREE.Color(c);
 
+  Pl.pobre = () => !!(T.Cena && T.Cena.renderer && T.Cena.qualidade === 0);
   // o material de uma tabuleta: os seus uniformes são só dela; o programa é um só para todas
   Pl.nova = function (povo, cacos) {
     const q = Tb.cor(povo), j = JEITO[povo] || JEITO.romano, c = cor(q.campo), t = cor(q.tabua), b = x => Math.round(x * 255), sr = x => { const y = x.clone().convertLinearToSRGB(); return [b(y.r), b(y.g), b(y.b)]; };
@@ -234,16 +241,16 @@ void compoe() {
   };
   Pl.poeRaridade = function (u, rar, ouro) { const n = { comum: 0, incomum: 1, rara: 2, lendaria: 3, unica: 4 }[rar] || 0; u.uRar.value = ouro ? Math.max(n, 3) : n; u.uOuro.value = ouro ? 1 : 0; u.uMetal.value.set(ouro ? Tb.RARO.unica : Tb.RARO[rar] || Tb.RARO.comum); u.uPedra.value.set(PEDRA[n]); };
   Pl.material = function (u, cacos) {
-    const m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: 0 }); m.defines = Object.assign({}, m.defines, cacos ? { CACOS: 1 } : {}); m.shadowSide = THREE.FrontSide;
+    const m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: 0 }); m.defines = Object.assign({}, m.defines, cacos ? { CACOS: 1 } : {}); m.shadowSide = THREE.FrontSide; if (Pl.pobre()) m.defines.POBRE = 1;
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_PARS).replace('#include <beginnormal_vertex>', NORMAL_V).replace('#include <begin_vertex>', BEGIN_V);
       s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + FRAG_PARS)
         .replace('#include <map_fragment>', 'compoe();\ndiffuseColor.rgb = gAlb;\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( gRug, .05, 1. );\n').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = clamp( gMet, 0., 1. );\n')
         .replace('#include <normal_fragment_maps>', NORMAL_F).replace('#include <lights_fragment_begin>', LER('2.9')).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gEmi;\n')
-        .replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight, vec3( luz3( outgoingLight ) ) * vec3( .34, .30, .27 ), uEsc * .82 );\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', MACIO + 'outgoingLight = mix( outgoingLight, vec3( luz3( outgoingLight ) ) * vec3( .34, .30, .27 ), uEsc * .82 );\n#include <opaque_fragment>');
     };
-    m.customProgramCacheKey = () => 'tabuleta' + (cacos ? 1 : 0); return m;
+    m.customProgramCacheKey = () => 'tabuleta' + (cacos ? 1 : 0) + (m.defines.POBRE || 0); return m;
   };
   // quem faz a sombra dos cacos (e do que se desfaz)
   Pl.fundo = function (u) {
@@ -272,7 +279,7 @@ diffuseColor.rgb = mc;
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif ( vLado < 1. ) { vec2 q = clamp( ( mr.xy * 2. - 1. ) * 1.2 * ( 1. - max( tr, be ) ), - .9, .9 ); normal = normalize( normalize( vTg ) * q.x + normalize( vBt ) * q.y + normal * sqrt( 1. - dot( q, q ) * .9 ) ); }\n')
         .replace('#include <lights_fragment_begin>', LER('2.6'))
         .replace('#include <emissivemap_fragment>', 'if ( vLado < 1. ) totalEmissiveRadiance += uCorN * tr * ( .32 + uPulso * 2.6 ) + vec3( 1., .4, .08 ) * uAcesa * ou * .25 + uCorN * uPulso * .35 * ( 1. - be );\n')
-        .replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight, vec3( dot( outgoingLight, vec3( .3, .59, .11 ) ) ) * .3, uEsc * .82 );\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', MACIO + 'outgoingLight = mix( outgoingLight, vec3( dot( outgoingLight, vec3( .3, .59, .11 ) ) ) * .3, uEsc * .82 );\n#include <opaque_fragment>');
     };
     m.customProgramCacheKey = () => 'moeda'; return m;
   };

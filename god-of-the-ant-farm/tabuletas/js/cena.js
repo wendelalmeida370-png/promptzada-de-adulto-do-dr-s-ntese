@@ -75,7 +75,7 @@
     // a luz que manda: uma chama alta, à esquerda e um pouco à frente (o que se segura de pé também a recebe); o cone dela morre antes da beira da mesa e o altar fica o mais claro
     const L = Ce.luz = new THREE.SpotLight(0xffc98a, 230, 0, .50, .95, 2); L.position.set(-3.7, 7.6, 1.9); L.target.position.set(.1, 0, -.1); L.castShadow = true;
     L.shadow.mapSize.set(NIVEL[nivel].sombra, NIVEL[nivel].sombra); L.shadow.camera.near = 3; L.shadow.camera.far = 16; L.shadow.bias = -.0006; L.shadow.normalBias = .02; L.shadow.radius = 3; c.add(L, L.target);
-    const F = Ce.fria = new THREE.DirectionalLight(0x7fa4e6, .55); F.position.set(5, 3.2, -6); c.add(F);
+    const F = Ce.fria = new THREE.DirectionalLight(0x86a9ea, 1.05); F.position.set(5.5, 3.6, -5.5); c.add(F);
     if (Ce.Luz) Ce.Luz.abre(r, c);
     if (Ce.Lugar) Ce.Lugar.abre(c);
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); perdido = true; T.diz('cena:perdeu'); }, false);
