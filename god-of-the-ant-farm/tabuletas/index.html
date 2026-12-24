@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tabuletas</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="Tabuletas é um jogo de cartas em português, para uma pessoa, no celular ou no PC. Deuses, criaturas e heróis de seis povos antigos vêm pintados em tábuas que se pegam, se viram e se batem numa mesa de taverna. A primeira partida ensina jogando; depois há a Jornada, com rivais de cada povo, arcas, baralhos para montar e um Álbum de 179 tabuletas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -34,9 +35,9 @@
 </div>
 <script>
   // quantas peças já chegaram: o nome da abertura se acende com elas (o resto da conta é do principal.js)
-  window.T = {}; window.ABRE = { n: 0, de: 50, k: 0, falta: [],
+  window.T = {}; window.ABRE = { n: 0, k: 0, falta: [],
     poe: function (k) { this.k = Math.max(this.k, Math.min(1, k)); document.getElementById('abertura').style.setProperty('--k', this.k); } };
-  document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT') ABRE.poe(++ABRE.n / ABRE.de * .55); }, true);
+  document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT') ABRE.poe(++ABRE.n / (document.scripts.length - 1) * .5); }, true);
   document.addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT') ABRE.falta.push(e.target.getAttribute('src')); }, true);
 </script>
 <script defer src="js/base.js"></script>

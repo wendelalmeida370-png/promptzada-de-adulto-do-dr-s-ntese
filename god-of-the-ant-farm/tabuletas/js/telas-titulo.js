@@ -96,10 +96,10 @@
   S.registra('ajuda', { fundo: 'veu', titulo: 'Como se joga' }, ({ no, ac, fim }) => {
     const L = [['mesa', 'Uma oferenda no altar', 'Sete rodadas. Em cada uma, os dois escolhem uma tabuleta e viram juntos. A mais forte leva a oferenda e a glória dela.'], ['raio',
       'Cada mito tem um poder', 'O raio corta a outra ao meio, a maré dobra a rodada, a égide apaga o poder. A mesa mostra cada número que muda, e por quê.'],
-      ['calma', 'A chama', 'Você ganha uma por rodada. Passe a tabuleta pelo braseiro: ela fica acesa e faz mais.'], ['estrela', 'O milagre',
-        'Uma vez por partida, o seu povo intervém. Guarde para a hora boa. Só não guarde demais.'], ['taca', 'Dobrar',
-        'A partir da terceira rodada, dá para dobrar o que está em jogo. O outro aceita, ou se levanta e a partida é sua.'], ['tabuletas', 'Quem ganha',
-        'Quem tem mais glória no fim das sete. Se der igual, cada um vira a de cima do monte, e o destino resolve.']];
+      ['chama', 'A chama', 'Você ganha uma por rodada. Gaste no braseiro: a tabuleta acesa ganha força ou um poder a mais.'], ['estrela', 'O milagre',
+        'Uma vez por partida, o seu povo intervém. Guarde para a hora boa. Só não guarde demais.'], ['taca', 'O nó',
+        'Está ganhando? Puxe o nó: quem vencer leva duas vezes o pó e as contas. O outro aceita, ou se levanta e a partida é sua. Quem perde não paga nada.'], ['tabuletas', 'Quem ganha',
+        'Quem tem mais glória no fim das sete. Se der igual, cada um vira a de cima do monte: a mais forte resolve.']];
     no.innerHTML += `<div class="painel aj rola"><button class="rodela aj-x" data-ac="voltar" aria-label="Fechar">${A.icone('fechar')}</button><h2 class="nome">Como se joga</h2><ol class="regras">${
       L.map(([i, t, x]) => `<li><span class="lacre">${A.icone(i)}</span><div><b class="nome">${t}</b><p>${x}</p></div></li>`).join('')}</ol>
       <button class="botao ouro menor" data-ac="licao">Aprender jogando</button></div>`;

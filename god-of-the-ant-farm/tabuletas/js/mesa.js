@@ -29,13 +29,15 @@
   const CHAVE = 'tabuletas.mesa'; const lembra = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { return {}; } };
   const guarda = o => { try { localStorage.setItem(CHAVE, JSON.stringify(Object.assign(lembra(), o))); } catch (e) { } };
 
+  M.lembra = lembra; M.guardaJeito = guarda;
+
   // ------------------------------ montar e desmontar ------------------------------
   const zera = () => { Object.assign(M, { mao: [], dela: [], duelo: [null, null], of: [], ganhas: [[], []], glorias: [0, 0], chamas: [1, 1], sub: [[], []],
         nMonte: [20, 20], f: [0, 0], lutam: [null, null], caminho: [], rodada: 0, vale: 0, aposta: 1, sel: null, acesa: false, dedo: null, sobre: -1, fase: 'fora',
           armado: null, usouMilagre: 0, jogando: 0, jogada0: null, revelada: null, maoDela: null, reserva: 0, destinos: [], conjuntos: [], ditas: [], avisou: 0, avisou2: 0,
             acabou: null, tudoVisto: false, topoSub: null, olhando: null, perguntando: null, fechaPergunta: null, convite: '', tensao: 0, baixa: 0, acesasMinhas: 0,
               jogadasMinhas: [], venceramMinhas: [], melhor: null, decidiu: null, maior: [],
-              venci: 0, ditos: {}, ocupado: 0, parada: 0, marca: null, prontoTroca: null, trocaDela: null, aoFim: null, escolhi: null, rolo: null, passoN: 0, aoAlvo: null, cancelaAlvo: null, aoJogar: null, braseiro: null, pressa: 1, pressaFica: 0, preso: null }); };
+              venci: 0, ditos: {}, girou: 0, apressou: 0, semFogo: 0, lembrou: 0, ocupado: 0, parada: 0, marca: null, prontoTroca: null, trocaDela: null, aoFim: null, escolhi: null, rolo: null, passoN: 0, aoAlvo: null, cancelaAlvo: null, aoJogar: null, braseiro: null, pressa: 1, pressaFica: 0, preso: null }); };
   const monta = o => {
     let r = document.getElementById('mesa'); if (!r) { r = document.createElement('div'); r.id = 'mesa';
       const c = T.Cena.canvas || (T.Cena.renderer && T.Cena.renderer.domElement); ((c && c.parentNode) || document.body).appendChild(r); }
@@ -103,7 +105,7 @@
     while (!s.fim) { await rodada(vez); if (vez !== M.vez) return; }
     acaba();
   };
-  const acaba = () => { const r = M.acabouRegra || M.resultado(); T.diz('mesa.fim', r); const g = M.aoFim; M.aoFim = null; if (g) g(r); };
+  const acaba = () => { const r = M.acabouRegra || M.resultado(); if (!M.roteiro) guarda({ dia: new Date().toDateString() }); T.diz('mesa.fim', r); const g = M.aoFim; M.aoFim = null; if (g) g(r); };
   const ctx = () => ({ r: M.rodada, s: M.s, vista: R().vista(M.s, 0), mao: M.mao.map(m => m.id) });
 
   // até duas de volta ao monte, antes da primeira
@@ -151,19 +153,35 @@
   };
   const pensa = async seg => { const r = M.el.rosto; r.classList.add('pensa'); M.el.prazo.classList.add('viva'); await M.dorme(seg); r.classList.remove('pensa');
     M.el.prazo.classList.remove('viva'); };
-  const eleEscolhe = async (vez, seg) => { const s = M.s; if (M.acaso.um() < .22) M.reage('pensa', 1); await pensa(seg);
+  const eleEscolhe = async (vez, seg) => { const s = M.s; if (M.acaso.um() < .22) M.reage('pensa', 1); await pensa(seg * .8);
     // (espera a pergunta aberta e o milagre que se conta; uma coisa que ficou ocupada por engano não prende a mesa para sempre)
     for (let t = 0; vez === M.vez && (s.pede || M.ocupado); t += .1) { if (s.pede) t = 0; if (t > 14) { T.erro('mesa.espera', 'a mesa ficou ocupada'); M.ocupado = 0; } await M.dorme(.1); }
     if (vez !== M.vez || s.fim) return; const e = escolhaDela();
     if (!e) { T.erro('mesa.ia', 'sem escolha'); return; } for (const p of R().fitaDe(M.lance('escolhe', 1, e), 0)) if (M.passos[p.e]) await M.passos[p.e](p); };
 
+  // quem está a aprender junta chamas e esquece-se delas: o Velho lembra, uma vez por partida, até à terceira vitória
+  const lembraFogo = () => { const g = T.Guarda && T.Guarda.g; if (M.roteiro || M.lembrou || !g || (g.contas.vitorias || 0) >= 3 || M.semFogo < 2 || M.chamas[0] < 3 || !M.mao.some(m => R().pode(M.s, 0, { id: m.id, acesa: true }) === true)) return;
+    M.lembrou = 1; Me.conselho('O braseiro está cheio. Acenda uma: ela vale mais.', { alvo: 'braseiro', botao: null, toque: 1 }); M.dorme(4.2).then(() => Me.calaConselho()); };
+
+  // ------------------------------ já se sabe quem ganha ------------------------------
+  // (nem dobrando tudo o que falta a conta muda: quem quiser vai direto ao fim, e a regra joga o resto)
+  M.decidida = () => { const [a, b] = M.glorias, resto = M.caminho.slice(M.rodada).reduce((s, o) => s + o.vale, 0); return !M.roteiro && M.rodada >= 4 && Math.abs(a - b) > M.FOLGA(M.vale) + resto * 2; };
+  M.verFim = async () => {
+    if (M.fase !== 'escolha' || !M.decidida() || M.perguntando) return; const s = M.s, vez = ++M.vez; M.fase = 'mostra'; M.ocupado = 0; M.el.prazo.classList.remove('viva'); M.convida(''); M.som('botao'); let f = [], v;
+    for (let n = 0; !s.fim && n < 60; n++) { if (s.pede) { f = M.lance('responde', 1 - s.pede.lado, true); continue; } if ((v = R().vez(s)).length) { const l = v[0], o = { forca: l ? M.forcaIA : 3, jeito: M.jeito, acaso: new T.Acaso(T.mistura(T.semente(s.semente || 1), 7717 + M.lances.length)) };
+        f = M.lance('escolhe', l, T.IA.escolhe(R().vista(s, l), o)); } else f = M.lance('revela', 0); }
+    const b = R().livro(M.historia, s); Object.assign(M, { glorias: s.lados.map(l => l.gloria), ganhas: b.ganhas.map(l => l.map(o => o.k)), maior: b.maior.slice(), decidiu: b.decidiu, melhor: b.melhor });
+    for (const i of [0, 1]) { M.dizGloria(i, M.glorias[i]); M.dizGanhos(i); } for (const i of [0, 1]) { const q = M.duelo[i]; M.duelo[i] = null; if (q) q.tira(.3); } if (M.sel) M.escolheSel(null);
+    await conta(f.filter(p => p.e === 'fim')); if (vez === M.vez) acaba();
+  };
+
   const minhaVez = async () => {
     M.fase = 'escolha'; M.jogando = 0; M.olho('escolha', .6); M.convida(M.rodada === 1 ? 'Escolha uma tabuleta' : 'A sua vez'); M.arruma(); M.dizMao(); M.dizMilagre();
     M.dizNo(); M.dizPainel(); M.som('sua-vez', { vol: .6 }); M.tVez = M.t; M.cobrou = 0;
-    M.aoJogar = async ({ j, m }) => { const s = M.s; m.acesa = !!j.acesa; M.jogada0 = m; M.jogadasMinhas.push(m.id); if (j.acesa) M.acesasMinhas++; M.reserva = j.acesa ? M.custo(m) : 0;
+    M.aoJogar = async ({ j, m }) => { const s = M.s; m.acesa = !!j.acesa; M.jogada0 = m; M.jogadasMinhas.push(m.id); if (j.acesa) M.acesasMinhas++; M.semFogo = j.acesa ? 0 : M.semFogo + 1; M.reserva = j.acesa ? M.custo(m) : 0;
       const vez = M.vez; const f = R().fitaDe(M.lance('escolhe', 0, j), 0); M.convida(''); M.dizNo(); M.dizMilagre();
       for (const p of f) if (M.passos[p.e]) await M.passos[p.e](p); if (vez === M.vez) M.escolhi(); };
-    T.diz('mesa.vez', { fase: 'escolha', r: M.rodada }); if (M.roteiro && M.roteiro.vez) T.tenta('mesa.roteiro', () => M.roteiro.vez(ctx()));
+    T.tenta('mesa.lembraFogo', lembraFogo); T.diz('mesa.vez', { fase: 'escolha', r: M.rodada }); if (M.roteiro && M.roteiro.vez) T.tenta('mesa.roteiro', () => M.roteiro.vez(ctx()));
   };
   // o que está na tela é o que a regra diz: se não for, conserta e conta como erro
   const confere = () => { const s = M.s, l = s.lados; if (s.fim) return; const a = M.mao.map(m => m.id).sort().join(), b = l[0].mao.slice().sort().join();

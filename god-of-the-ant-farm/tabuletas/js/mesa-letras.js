@@ -143,7 +143,9 @@
   M.placaPor = (lado, txt) => { E['placa' + lado].querySelector('i').textContent = txt; };
 
   // o balão do outro
-  let calou = null; M.diz = (txt, seg) => { const e = E.fala; if (!e) return; if (!txt) { e.classList.remove('viva'); return; } e.firstChild.textContent = txt;
+  let calou = null, espera = 0; M.diz = (txt, seg) => { const e = E.fala; if (!e) return; const n = ++espera; if (!txt) { e.classList.remove('viva'); return; }
+    // (as letras grandes estão no ar: a fala espera a vez dela, e se demorar demais fica por dizer)
+    if (E.grande.classList.contains('viva')) { const vez = M.vez, t = M.t; const f = M.sempre(() => { if (n !== espera || vez !== M.vez || M.t - t > 3.4) return f(); if (!E.grande.classList.contains('viva')) { f(); M.diz(txt, seg); } }); return; } e.firstChild.textContent = txt;
     e.classList.remove('viva'); void e.offsetWidth; e.classList.add('viva'); if (calou) calou(); let vivo = 1; calou = () => { vivo = 0; }; const vez = M.vez;
     M.anda(seg || Math.max(2.4, txt.length * .062), null, null, true).then(() => { if (vivo && vez === M.vez) e.classList.remove('viva'); }); };
   // as letras grandes: «Última rodada», a vitória

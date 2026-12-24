@@ -89,6 +89,7 @@
 
   // o recado: uma fita que desce, diz e vai embora
   let fita = null;
+  T.ouve('tela', () => { if (fita && !fita.fica) { fita.remove(); fita = null; } });
   S.aviso = (txt, o) => {
     o = o || {}; if (fita) fita.remove(); const f = fita = document.createElement('div'); f.className = 'recado' + (o.classe ? ' ' + o.classe : ''); f.setAttribute('role', 'status');
       f.innerHTML = `<span class="fita">${T.esc(txt)}</span>`; S.raiz().appendChild(f);

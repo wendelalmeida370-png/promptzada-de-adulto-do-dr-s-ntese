@@ -27,10 +27,11 @@
         mais: s === 'feita' ? `<i class="lacre feito">${A.icone('certo')}</i>` : s === 'fechada' ? `<i class="tranca">${A.icone('cadeado')}</i>` : '' })}${s === 'vez' ?
         '<i class="chaminha voce"></i>' : ''}<b class="nome">${r.nome}</b><small>${r.campeao ? 'guarda a relíquia' : r.titulo}</small></span></button>`;
     }).join('');
+    const aqui = on.povo || (on.rival && J.RIVAIS[on.rival] && J.RIVAIS[on.rival].povo), mesaEm = e.onde && J.RIVAIS[e.onde.partida.rival] ? J.RIVAIS[e.onde.partida.rival].povo : null;
     const placa = k => { const ab = J.terraAberta(e, k), f = j.terras[k] || 0, c = f >= 4; return `<button class="ponto placa-terra ${c ? 'feita' : ab ? 'aberta' :
       'fechada'}" data-ac="terra" data-p="${k}" style="left:${NOME[k][0]}px;top:${NOME[k][1]}px;--cor:${A.cor(k)}"><span class="fixa"><span class="medalhao ${c ? '' : ab ? 'bronze' :
       'ferro'}" style="--t:58px"><span class="cara" style="--cor:${A.cor(k)}">${A.selo(k)}</span>${c ? A.selo('louro', 'class="coroa"') : ''}</span><b class="nome">${J.TERRAS[k].curto}</b>${ab ?
-      `<em class="passos">${[0, 1, 2, 3].map(i => `<i class="${i < f ? 'cheio' : ''}"></i>`).join('')}</em>` : ''}</span></button>`; };
+      `<em class="passos">${[0, 1, 2, 3].map(i => `<i class="${i < f ? 'cheio' : ''}"></i>`).join('')}</em>` : ''}${mesaEm === k ? '<span class="aqui-estou espera">Mesa à espera</span>' : aqui === k && !on.nova ? '<span class="aqui-estou"><i class="chaminha"></i>Você está aqui</span>' : ''}</span></button>`; };
     const nl = J.jogosFeitos(e), ja = J.jogosAbertos(e), va = J.vidroAberto(e);
     no.innerHTML += `<div class="mapa"><div class="mundo"><img alt="" draggable="false" src="arte/telas/mapa.webp"><svg class="caminhos" viewBox="0 0 1000 1500">${estr}${va ?
       `<g class="racha"><path d="${RACHA}"/><path class="fina" d="${RACHA}"/></g>` : ''}</svg>
@@ -51,7 +52,7 @@
       mapa.classList.toggle('largo', sob > 0); mapa.classList.toggle('alto', !sob && vh > 1500 * z0 + 90); };
     const poe = () => { mundo.style.transform = `translate(${((vw - sob) / 2 - c.x * c.z).toFixed(1)}px, ${(vh / 2 - c.y * c.z).toFixed(1)}px) scale(${c.z.toFixed(4)})`;
       mundo.style.setProperty('--iz', (1 / c.z).toFixed(4)); };
-    const cabe = v => { const mx = (vw - sob) / 2 / v.z, my = vh / 2 / v.z, fr = 60 / v.z; v.x = mx * 2 >= 1000 ? 500 : T.prende(v.x, mx - 8, 1008 - mx);
+    const cabe = v => { if (v.solta) return v; const mx = (vw - sob) / 2 / v.z, my = vh / 2 / v.z, fr = 60 / v.z; v.x = mx * 2 >= 1000 ? 500 : T.prende(v.x, mx - 8, 1008 - mx);
       v.y = my * 2 >= 1500 + fr * 2 ? 750 + (sob ? 0 : 48 / v.z) : T.prende(v.y,
       my - (sob ? 12 / v.z : fr), 1500 + (sob ? 12 / v.z : fr * 2.6) - my); return v; };
     const voa = (v, s) => { v = cabe(v); if (S.calmo() || !s) { c = v; poe(); return Promise.resolve(); } const a = Object.assign({}, c), t0 = performance.now(), meu = alvo = {};
@@ -66,7 +67,7 @@
         const r = on.rival && J.RIVAIS[on.rival];
         h = `<div class="mp-linha">${r ? A.medalhao(r.povo, r.k, { t: 60 }) : ''}<div><b class="nome">${T.esc(on.fase === 'terra' ? (on.nova ? 'Para onde agora?' : r.nome + ', ' + r.titulo) :
           on.fase === 'jogos' ? 'Os Jogos dos Povos' : on.fase === 'vidro' ? 'Há alguém atrás do vidro' : 'Todas as mesas vencidas')}</b><p class="miudo">${T.esc(on.fase === 'terra' ? (on.nova ?
-          'Toque numa terra do mapa' : r.taverna) : on.fase === 'jogos' ? S.pl(nl, 'louro', 'louros') + ' de 6 · melhor de três' : on.fase === 'vidro' ? 'Está olhando desde a primeira partida' :
+          'Toque numa terra do mapa' : 'Ganhe e leve ' + (j.volta > 1 ? 'uma tabuleta de ouro' : T.CARTAS[r.premio] ? T.CARTAS[r.premio].nome : 'uma tabuleta') + ' e uma arca') : on.fase === 'jogos' ? S.pl(nl, 'louro', 'louros') + ' de 6 · melhor de três' : on.fase === 'vidro' ? 'Está olhando desde a primeira partida' :
           'E há uma roda mais difícil, com prêmios de ouro')}</p></div></div>
           ${on.fase === 'fim' ? `<button class="botao ouro" data-ac="roda">Começar a roda de ouro</button>` : on.nova ? '' : `<button class="botao ouro" data-ac="segue">${on.fase === 'terra' ?
             'Ir até lá' : on.fase === 'jogos' ? (j.serie ? 'Continuar a disputa' : 'Escolher o campeão') : 'Olhar de volta'}</button>`}`;
@@ -82,7 +83,9 @@
     const entra = (k, s) => { terra = k; no.dataset.terra = k; mapa.classList.add('perto'); qq('.parada').forEach(b => b.classList.toggle('aqui', b.dataset.terra === k)); poePe(); return voa(visao(k), s); };
     const longe = s => { terra = null; delete no.dataset.terra; mapa.classList.remove('perto'); poePe(); 
       const k = on.povo || (on.rival && J.RIVAIS[on.rival].povo), l = sob && PAR[k] ? PAR[k].map(a => a[1]) : [750];   // o mundo não cabe inteiro de alto quando a tela é larga: começa onde se está
-      return voa({ x: 500, y: l.reduce((a, b) => a + b, 0) / l.length, z: z0 }, s); };
+      if (sob) return voa({ x: 500, y: l.reduce((a, b) => a + b, 0) / l.length, z: z0 }, s);
+      // em pé: da primeira placa (y 170) à última (1345), tudo entre o título e o cartão
+      const topo = q('.mapa-topo').offsetHeight - 24, livre = Math.max(220, pe.getBoundingClientRect().top - mapa.getBoundingClientRect().top - topo), z = Math.min(z0, livre / 1175); return voa({ x: 500, y: 757 + (vh / 2 - topo - livre / 2) / z, z, solta: 1 }, s); };
     // ---------- o dedo ----------
     const dedos = new Map(); let andou = 0, dist = 0;
     mapa.addEventListener('pointerdown', ev => { alvo = null; dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); andou = 0; dist = 0; });

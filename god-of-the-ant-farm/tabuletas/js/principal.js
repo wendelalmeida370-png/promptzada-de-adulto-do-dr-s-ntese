@@ -21,8 +21,8 @@
   const depois = []; let andando = false; const folga = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 1500 }) : setTimeout(r, 120)));
   P.depois = f => { depois.push(f); if (!andando) anda(); };
   const anda = async () => {
-    andando = true; while (depois.length) { await folga(); while (document.hidden || P.ocupado) await T.espera(500); const f = depois.shift(); try { await f(); } catch (e) {
-      T.erro('principal.depois', e); } } andando = false;
+    andando = true; while (depois.length) { await folga(); while (document.hidden || P.ocupado) await T.espera(500); const f = depois.shift(); T.fundo = 1; try { await f(); } catch (e) {
+      T.erro('principal.depois', e); } T.fundo = 0; } andando = false;
   };
   const adianta = () => {
     const g = T.Guarda.g, K = T.Colecao, Tb = T.Tabuleta; const cartas = l => { for (let i = 0; i < l.length; i += 2) P.depois(() => Tb.prepara(l.slice(i, i + 2))); };
@@ -33,24 +33,31 @@
       Math.round(112 * Math.min(2, devicePixelRatio || 1))));
   };
 
+  // a placa recebe as figuras da mesa uma a uma, e os sombreadores antes do primeiro quadro: a página nunca para de todo
+  const respira = () => new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = () => r(); requestAnimationFrame(() => m.port2.postMessage(0)); setTimeout(r, 90); });
+  const aquece = async (de, ate) => {
+    const Ce = T.Cena, R = Ce.renderer, l = new Set(); Ce.cena.traverse(o => { for (const m of [].concat(o.material || [])) { for (const k in m) if (m[k] && m[k].isTexture) l.add(m[k]); for (const k in m.uniforms || {}) { const v = m.uniforms[k].value; if (v && v.isTexture) l.add(v); } } });
+    const n = l.size + 3; let i = 0; for (const t of l) { if (t.image && !t.isRenderTargetTexture) T.tenta('aquece', () => R.initTexture(t)); A.poe(de + (ate - de) * ++i / n); await respira(); }
+    const a = R.getRenderTarget(); try { R.setRenderTarget(Ce.Luz.alvo()); const p = R.compileAsync(Ce.cena, Ce.camera); R.setRenderTarget(a); await prazo(p, 6000); } catch (e) { R.setRenderTarget(a); T.erro('aquece', e); } A.poe(ate); await respira();
+  };
+
   // ------------------------------ começar ------------------------------
   P.comeca = async antes => {
     const S = T.Telas, falta = A.falta.filter(Boolean); if (falta.length || !S || !T.Regra || !T.Guarda) { parou('Uma peça do jogo ficou pelo caminho. A rede piscou?', 1); return; }
     const t0 = agora(); P.t.scripts = Math.round(t0); T.Guarda.abre(); const g = T.Guarda.g; const v = antes && antes.v === 1 ? antes : null;
-    A.poe(.60); diz('Arrumando a mesa…');
+    A.poe(.52); diz('Arrumando a mesa…'); await respira();
     let cena = true; try { await T.Cena.abre(document.getElementById('c')); } catch (e) { cena = false; P.semCena = e; }
-    A.poe(.70); const letras = document.fonts && document.fonts.load ? prazo(Promise.all([document.fonts.load('700 20px Cinzel'), document.fonts.load('17px Alegreya')]), 2500) : null;
-    if (cena) { diz('Chamando os deuses…'); await prazo(T.Cena.lugar(g.jornada.povo || 'romano'), 9000); T.Cena.camara('titulo', 0); T.Cena.liga(); }
-    await letras; A.poe(.90); P.t.mesa = Math.round(agora());
+    A.poe(.62); await respira(); const letras = document.fonts && document.fonts.load ? prazo(Promise.all([document.fonts.load('700 20px Cinzel'), document.fonts.load('17px Alegreya')]), 2500) : null;
+    if (cena) { diz('Chamando os deuses…'); await prazo(T.Cena.lugar(g.jornada.povo || 'romano'), 9000); T.Cena.camara('titulo', 0); A.poe(.70); await respira(); await aquece(.70, .90); T.Cena.liga(); }
+    await letras; A.poe(.92); P.t.mesa = Math.round(agora());
     T.ouve('tela', n => { P.ocupado = n === null; });
-    if (cena) { const capa = !v || v.tela === 'titulo'; if (capa) { diz('Pondo as tabuletas de pé…'); await prazo(T.Capa.poe(), 4000); } }
+    if (cena) { const capa = !v || v.tela === 'titulo'; if (capa) { diz('Pondo as tabuletas de pé…'); await prazo(T.Capa.poe(), 1600); } }   // (o título não espera por todas: cada uma se levanta quando a sua pintura chega)
     A.poe(1); P.t.capa = Math.round(agora());
     // a página foi trocada por uma versão nova enquanto se jogava: volta-se ao mesmo lugar
     // (e a que se apagou no meio de uma festa mostra o prêmio, que já estava guardado)
     let ini = null; const direto = (v && v.tela === null && v.onde) || volta();
     if (g.porMostrar) ini = { ir: 'premio' }; else if (direto && g.onde && cena) ini = { ir: 'volta' }; else if (v && ['jornada', 'album', 'baralho', 'livre'].includes(v.tela)) ini = { ir: v.tela };
-    P.temCena = cena; const joga = cena ? null : async () => { await S.pergunta({ titulo: 'A mesa não abre aqui', texto: 'Este aparelho não consegue desenhar a mesa (falta o WebGL 2). O Álbum e o mapa funcionam.', sim: 'Está bem',
-      nao: 'Voltar' }); return null; };
+    P.temCena = cena; const joga = cena ? null : async () => { await S.pergunta({ titulo: 'A vela não pegou', texto: 'Este aparelho não conseguiu acender a mesa. Feche outras páginas e abra de novo, ou tente noutro aparelho: o que é seu está guardado. O Álbum e o mapa funcionam aqui.', sim: 'Está bem', so: 1 }); return null; };
     S.vive({ joga, ensina: cena && T.Ensina ? () => T.Ensina.comeca() : null }, ini).catch(e => T.erro('principal.vive', e));
     P.pronto = T.pronta = true; if (el) { el.classList.add('foi'); setTimeout(() => { el.hidden = true; }, 800); }
     if (cena) adianta();

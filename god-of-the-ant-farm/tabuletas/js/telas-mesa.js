@@ -24,31 +24,32 @@
       po = r.premios.filter(x => x.t === 'po').reduce((s, x) => s + x.n, 0);
     const colar = r.premios.find(x => x.t === 'colar'), serie = r.premios.find(x => x.t === 'serie'), abre = r.premios.filter(x => x.t === 'abre'), mel = cx.melhor && T.CARTAS[cx.melhor.id ||
       cx.melhor] ? (cx.melhor.id ? cx.melhor : { id: cx.melhor }) : null, arcas = g().arcas.length;
+    const nos = r.nos > 1 && v ? r.nos : 0, medida = v ? '' : J.medida(p, res), prox = v && p.tipo === 'jornada' && !arcas ? J.proximo(g()) : null;
     S.musica(v ? 'vitoria' : 'derrota'); no.classList.add(v ? 'venceu' : 'perdeu');
     const feito = mel && (mel.txt || (mel.pontos ? 'levou ' + mel.pontos + ' de glória' : mel.f ? 'chegou a ' + mel.f + ' de força' : 'a melhor da partida'));
     no.innerHTML += `<i class="r-raios" aria-hidden="true"></i><div class="r-corpo rola"><div class="r-topo"><h1 class="nome ouro-batido">${v ? 'Vitória!' : 'Hoje não'}</h1>
       <div class="r-placar">${A.medalhao(p.voce.povo, null, { t: 62, classe: v ? '' : 'bronze' })}<b class="nome">${a}</b><i class="risco"></i><b class="nome">${b}</b>${A.medalhao(p.outro.povo,
-        p.rival, { t: 62, classe: v ? 'bronze' : '' })}</div><p class="r-por">${T.esc(res.porque ? res.porque + '.' : (POR[res.por] || POR.gloria)[v ? 0 : 1].replace('%', riv.nome).replace('de O ', 'do '))}</p></div>
+        p.rival, { t: 62, classe: v ? 'bronze' : '' })}</div><p class="r-por">${T.esc(res.porque ? res.porque + '.' : (POR[res.por] || POR.gloria)[v ? 0 : 1].replace('%', riv.nome).replace('de O ', 'do '))}</p>${medida ? `<p class="r-medida">${T.esc(medida)}</p>` : ''}</div>
       <blockquote class="balao"><p>${T.esc(T.Falas.diz(p.rival, v ? 'perde' : 'vence'))}</p><cite>${T.esc(riv.nome)}</cite></blockquote>
       <div class="tabua r-ganhos">${serie ? `<p class="r-serie nome">${serie.acabou ? 'A disputa foi de ' + riv.nome + ': ' + serie.d + ' a ' + serie.v + '. Pode tentar de novo.' :
         'Melhor de três: ' + serie.v + ' a ' + serie.d}</p>` : ''}
         ${grandes.length ? `<div class="r-premios">${grandes.map((x, i) => { const [n, s] = legenda(x); return `<figure style="--i:${i}">${S.premio(x, 78)}<figcaption><b class="nome">${
           T.esc(n)}</b><small>${T.esc(s)}</small></figcaption></figure>`; }).join('')}</div>` : ''}
-        <div class="r-miudos">${po ? `<span class="r-po">${S.po(po)}</span>` : ''}<span class="r-colar">${S.colar(colar ? Math.max(0, colar.total - colar.n) : 0, K.COLAR)}<small>${colar &&
-          colar.total >= K.COLAR ? 'fechou: uma arca!' : 'cheio, vira uma arca'}</small></span></div></div>
+        <div class="r-miudos">${po ? `<span class="r-po">${S.po(po)}<small>${po} de pó${nos ? ` <b class="r-nos">×${nos}</b>` : ''}</small></span>` : ''}<span class="r-colar">${S.colar(colar ? Math.max(0, colar.total - colar.n) : 0, K.COLAR)}<small>${colar &&
+          colar.total >= K.COLAR ? 'Colar fechado: uma arca!' : colar ? `Colar: ${colar.total} de ${K.COLAR} contas${nos ? ` <b class="r-nos">×${nos}</b>` : ''}` : 'Saiu cedo: a mesa não paga'}</small></span></div></div>
       ${abre.map(x => `<p class="r-abre"><span class="lacre">${A.icone('estrela')}</span><span>${T.esc(x.txt)}</span></p>`).join('')}
       ${mel ? `<button class="r-melhor painel" data-ac="melhor" data-id="${mel.id}" data-som="tabuleta">${A.peq(mel.id, 58, { ja: 1, ouro: K.dourada(g(),
         mel.id) })}<span><small>A tabuleta da partida</small><b class="nome">${T.esc(T.CARTAS[mel.id].nome)}</b><em>${T.esc(feito)}</em></span></button>` : ''}</div>
-      <div class="pe"><div class="lado-a-lado"><button class="botao ${v ? '' : 'ouro'}" data-ac="outra">${v ? 'Outra' : 'De novo'}</button><button class="botao ${v || arcas ? 'ouro' : ''}" data-ac="segue">${arcas ?
-        (arcas > 1 ?
-        'Abrir as arcas' : 'Abrir a arca') : 'Seguir'}</button></div></div>`;
+      <div class="pe"><div class="lado-a-lado">${prox ? `<button class="botao" data-ac="segue">Ver o mapa</button><button class="botao ouro" data-ac="prox">Contra ${T.esc(prox.nome)}</button>` :
+        `<button class="botao ${v || arcas ? '' : 'ouro'}" data-ac="outra">${v ? 'Outra' : 'Outra vez'}</button>${!v && !arcas ? '<button class="botao" data-ac="mexe">Mexer no baralho</button>' : `<button class="botao ouro" data-ac="segue">${arcas ?
+        (arcas > 1 ? 'Abrir as arcas' : 'Abrir a arca') : 'Seguir'}</button>`}`}</div>${!v && !arcas ? '<button class="r-sai" data-ac="segue">Voltar ao mapa</button>' : ''}</div>`;
     // o que se ganhou chega um por um; um toque mostra tudo
     const fig = qq('.r-premios figure'), mostra = i => { if (fig[i] && !fig[i].classList.contains('veio')) { fig[i].classList.add('veio');
       S.som(grandes[i].t === 'arca' ? 'arca.cai' : grandes[i].t === 'dourada' ? 'dourar' : 'arca.pega'); S.vibra(12); } }; const rel = [], ms = S.calmo() ? 0 : 1;
     fig.forEach((f, i) => rel.push(setTimeout(() => mostra(i), ms * (900 + i * 520)))); rel.push(setTimeout(() => { const l = q('.r-colar .colar'); if (l && colar) { [...l.children].forEach((x,
       i) => x.classList.toggle('cheia', i < colar.total)); l.classList.add('novas'); } }, ms * (1000 + fig.length * 520)));
     limpa(() => rel.forEach(clearTimeout)); no.addEventListener('pointerdown', () => fig.forEach((_, i) => mostra(i)), { once: true });
-    const segue = () => fim({ ir: arcas ? 'arca' : 'segue' }); ac({ outra: () => fim({ ir: 'outra' }), segue, voltar: segue, melhor: x => S.carta(x.dataset.id) }); t.tecla = e => { if (e.key === 'Enter') segue(); };
+    const segue = () => fim({ ir: arcas ? 'arca' : 'segue' }); ac({ outra: () => fim({ ir: 'outra' }), prox: () => fim({ ir: 'prox' }), mexe: () => fim({ ir: 'mexe' }), segue, voltar: segue, melhor: x => S.carta(x.dataset.id) }); t.tecla = e => { if (e.key === 'Enter') { const b = q('.pe .botao.ouro'); if (b) b.click(); } };
   });
 
   // ------------------------------ com que baralho? ------------------------------
@@ -75,7 +76,7 @@
       <div class="lv-forca"><small class="nome">Como joga</small><div class="tres">${NF.map((n, i) => `<button data-ac="forca" data-f="${i + 1}">${S.forca(i + 1)}<b class="nome">${
         n}</b></button>`).join('')}</div></div>
       <div class="lv-casa"><small class="nome">Regra da casa</small><div class="fichas rola-x">${casas.map(c => `<button class="ficha" data-ac="casa" data-c="${c || ''}">${c ?
-        T.esc(J.regraDaCasa(c).nome) : 'Nenhuma'}</button>`).join('')}</div><p class="miudo"></p></div></div>
+        T.esc(J.regraDaCasa(c).nome) : 'Sem regra'}</button>`).join('')}</div><p class="miudo"></p></div><p class="lv-paga"></p></div>
       <div class="pe an-pe"><button class="seletor" data-ac="deck"></button><button class="botao ouro" data-ac="joga">Jogar</button></div>`;
     const poe = () => {
       const r = J.RIVAIS[k], b = K.baralho(e, bar); qq('.selos button').forEach(x => x.classList.toggle('viva', x.dataset.p === povo));
@@ -83,7 +84,7 @@
         A.medalhao(x.povo, x.k, { t: 70, classe: x.k === k ? '' : 'bronze' })}<b class="nome">${x.nome}</b></button>`).join('');
       q('.lv-quem').innerHTML = `<b class="nome">${T.esc(r.nome)}${r.titulo ? ', ' + T.esc(r.titulo) : ''}</b><p>${T.esc(r.linha)}</p>`; qq('.tres button').forEach(x => x.classList.toggle('viva',
         +x.dataset.f === f)); qq('.lv-casa .ficha').forEach(x => x.classList.toggle('viva', (x.dataset.c || null) === casa));
-        q('.lv-casa p').textContent = casa ? J.regraDaCasa(casa).texto.replace(/^./, c => c.toUpperCase()) : 'A mesa como ela é.';
+        q('.lv-casa p').textContent = casa ? J.regraDaCasa(casa).texto.replace(/^./, c => c.toUpperCase()) : 'A mesa como ela é.'; { const m = J.miudos({ rival: k, tipo: 'livre', forca: f }); q('.lv-paga').textContent = `Vencendo: ${m.po} de pó e 2 contas do colar`; }
       q('.seletor').innerHTML = `<span class="sel-povo" style="--cor:${A.cor(b.povo)}">${A.selo(b.povo)}</span><span class="sel-txt"><b class="nome">${T.esc(b.nome)}</b><small>${
         T.esc(S.estadoDe(b))}</small></span>${A.icone('adiante')}`;
     };

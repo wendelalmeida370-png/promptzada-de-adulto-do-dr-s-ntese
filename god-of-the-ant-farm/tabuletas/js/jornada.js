@@ -203,6 +203,15 @@
   // o miúdo de uma vitória nesta mesa (o que o nó dobra): pó e contas
   J.miudos = p => ({ po: p.tipo === 'vidro' ? 40 : p.tipo === 'jogos' ? 30 : 20 + 10 * (p.forca || 1), contas: 2 });
   // acabou uma partida: o que se ganhou, dito na ordem de mostrar. res: { vence: 0 | 1, gloria: [a, b], por, conta }
+  // quem espera na estrada (null: é hora de escolher terra, ou já são os Jogos)
+  J.proximo = g => { const o = J.onde(g); return o.fase === 'terra' && !o.nova && o.rival ? R[o.rival] : null; };
+  // por que se perdeu, medido na partida que acabou: o que ficou por usar primeiro, depois onde foi a glória
+  J.medida = (p, res) => {
+    const c = res && res.conta || {}, n = (c.chamas || [])[0] | 0, nome = R[p.rival] ? R[p.rival].nome : 'o outro', de = /^O /.test(nome) ? 'do ' + nome.slice(2) : 'de ' + nome; if (res.vence === 0 || res.por === 'desiste' || res.por === 'recusa') return '';
+    const mil = !c.milagre && !(p.opcoes && p.opcoes.semMilagre); if (n >= 3) return `Sobraram ${n} chamas no seu braseiro${mil ? ', e o milagre ficou por usar' : ''}.`; if (mil) return 'O seu milagre ficou por usar.';
+    const caras = (c.levou || []).map(o => ({ v: o.v, k: o.k, l: 0 })).concat((c.levouEle || []).map(o => ({ v: o.v, k: o.k, l: 1 }))).sort((a, b) => b.v - a.v).slice(0, 3), d = Math.abs(res.gloria[1] - res.gloria[0]);
+    if (caras.length === 3 && caras.every(o => o.l)) return `As três oferendas mais caras foram ${de}.`; if (c.acesas === 0) return 'Nenhuma das suas foi acesa: a chama é força.'; if (d <= 3 && res.por === 'gloria') return `Foi por ${d} de glória: uma oferenda a mais virava a mesa.`;
+    const x = caras.find(o => o.l), of = x && T.Regra && T.Regra.oferenda(x.k); return of ? `A mais cara, ${of.nome}, foi ${de}.` : ''; };
   J.recebe = (g, p, res) => {
     const j = g.jornada, r = R[p.rival], venceu = res.vence === 0, premios = [], v = j.volta, antes = J.onde(g);
     conta(g, 'partidas'); conta(g, venceu ? 'vitorias' : 'derrotas'); g.contas.seguidas = venceu ? (g.contas.seguidas || 0) + 1 : 0; g.contas.melhor = Math.max(g.contas.melhor || 0, g.contas.seguidas);

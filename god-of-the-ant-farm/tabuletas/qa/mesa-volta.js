@@ -4,7 +4,7 @@ module.exports = async c => {
   const D = await require(__dirname + '/mesa-dedo.js')(c), { T, page } = c; const falha = [], certo = (q, o) => { console.log((q ? 'ok   ' : 'NÃO  ') + o); if (!q) falha.push(o); };
   const BASE = { s: 5, eu: 'romano', ele: 'nordico' };
   const comeca = (o, volta) => page.evaluate(([o, volta]) => { window.LANCES = volta ? volta.slice() : []; window.PREMIO = null;
-    return comeca(Object.assign({}, o, { mais: Object.assign({ retoma: volta ? { lances: volta } : null, aoLance: l => { window.LANCES = l.lances.slice(); }, aoAcabar: r => { window.PREMIO = r; } }, o.mais || {}) })); }, [o, volta || null]);
+    return comeca(Object.assign({}, o, { mais: Object.assign({ retoma: volta || null, aoLance: l => { window.LANCES = l.lances.slice(); }, aoAcabar: r => { window.PREMIO = r; } }, o.mais || {}) })); }, [o, volta || null]);
   const sinal = () => T('T.Regra.sinal(T._M.s)');
   const nasce = async () => { await page.waitForFunction(() => T._M.rolo || T._M.fase === 'escolha' || T._M.fase === 'troca', null, { timeout: 90000 }); };
   const joga = async () => { const e = await D.est(); if (e.pergunta) { await page.waitForTimeout(400); const b = e.pergunta.find(x => x.id === 'sim') || e.pergunta[0]; await D.toca(b.x, b.y); return; }

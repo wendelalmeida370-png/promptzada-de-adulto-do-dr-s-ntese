@@ -407,3 +407,5 @@
 #mesa .mz-fios { inset: 0; } #mesa .mz-fio { left: 0; top: -2px; height: 5px; transform-origin: 0 0; border-radius: 3px; background: repeating-linear-gradient(115deg, #e2b8ff 0 3px, #8b3fd0 3px 6px); box-shadow: 0 0 8px #b05cff, 0 1px 2px #000; }
 #mesa .mz-fio::after { content: ''; position: absolute; right: 12%; top: -4px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f0d4ff, #8b3fd0 70%); box-shadow: 0 0 10px #b05cff, 0 1px 2px #000; }
 #mesa[data-modo=pc] .mz-gloria { transform: scale(1.12); } #mesa[data-modo=pc] .mz-fogos.eu { font-size: calc(18px * var(--u)); } #mesa[data-modo=pc] .mz-fogos.eu b { font-size: calc(32px * var(--u)); }
+/* quando já se sabe quem ganha: ir direto ao fim */
+.mz-convite .mz-verfim { pointer-events: auto; min-height: 44px; min-width: 104px; padding: 4px 12px; border: 0; border-radius: 22px; font: 700 max(15px, calc(15px * var(--u))) var(--letra-nome, Georgia, serif); color: #ffeec0; background: linear-gradient(180deg, #7a3a1a, #45190a); box-shadow: 0 0 0 1px #d9a441, 0 4px 10px rgba(0, 0, 0, .6); cursor: pointer; }

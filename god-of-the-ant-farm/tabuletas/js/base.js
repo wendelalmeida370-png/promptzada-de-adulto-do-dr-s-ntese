@@ -26,11 +26,15 @@
 
   // uma figura pelo nome do arquivo dela: na pasta do jogo, o próprio arquivo; na página, dentro de um pacote (oficina/pagina.js diz qual e por quê)
   const abertos = new Map(); let onde = null;
+  // (T.fundo = 1 enquanto se adianta o que talvez venha a ser preciso: esses pedidos vão dois de cada vez, e só quando ninguém espera por outro)
+  const filas = [[], []], indo = [0, 0]; T.fundo = 0;
+  const corre = () => { for (const i of [0, 1]) while (filas[i].length && indo[i] < (i ? 2 : 6) && !(i && (filas[0].length || indo[0]))) { const o = filas[i].shift(); indo[i]++; o.vai().then(o.ok, o.no).finally(() => { indo[i]--; corre(); }); } };
+  const naFila = vai => { const o = { vai }, i = T.fundo ? 1 : 0, p = new Promise((ok, no) => { o.ok = ok; o.no = no; }); p.frente = () => { const k = filas[1].indexOf(o); if (k >= 0) { filas[1].splice(k, 1); filas[0].push(o); corre(); } }; filas[i].push(o); corre(); return p; };
   T.figura = function (nome) {
     if (!onde) { onde = new Map(); const P = T.ARTE && T.ARTE.pacotes || {}; for (const p in P) for (const f of P[p]) onde.set(f, p); }
     const p = onde.get(nome); if (!p) return Promise.resolve(/^(data|blob):/.test(nome) ? nome : (T.RAIZ || '') + nome);
-    let q = abertos.get(p); if (!q) { const url = (T.RAIZ || '') + 'arte/pacotes/' + p + '.json'; q = fetch(url).then(r => { if (!r.ok) throw new Error('não veio: ' + url); return r.json(); }); abertos.set(p, q);
-      q.then(() => setTimeout(() => abertos.delete(p), 40000), () => abertos.delete(p)); }
+    let q = abertos.get(p); if (!q) { const url = (T.RAIZ || '') + 'arte/pacotes/' + p + '.json'; q = naFila(() => fetch(url).then(r => { if (!r.ok) throw new Error('não veio: ' + url); return r.json(); })); abertos.set(p, q);
+      q.then(() => setTimeout(() => abertos.delete(p), 40000), () => abertos.delete(p)); } else if (!T.fundo) q.frente();
     return q.then(o => o[nome]);
   };
   T.espera = ms => new Promise(r => setTimeout(r, ms));

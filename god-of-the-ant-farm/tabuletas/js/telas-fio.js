@@ -48,6 +48,8 @@
         const { res, r, fz, nl } = pm; pm = null; if (T.Mesa && T.Mesa.sai) T.tenta('telas.sai', () => T.Mesa.sai()); camara('fim', 1.2);
         const x = await S.abre('resultado', { partida: p, res, r }); if (eu !== anda) return null; e.porMostrar = null; T.Guarda.grava();
         const abriu = r.premios.find(y => y.t === 'abre'), venceuJ = p.tipo === 'jornada' && r.venceu && r.premios.some(y => ['tabuleta', 'reliquia', 'dourada'].includes(y.t));
+        if (x && x.ir === 'prox') { const n = J.proximo(e); return n ? { ir: 'antes', alvo: { rival: n.k, tipo: 'jornada' }, terra: n.povo } : { ir: 'jornada' }; }
+        if (x && x.ir === 'mexe') return { ir: 'baralho', id: e.ativo, depois: p.tipo === 'livre' ? { ir: 'livre' } : { ir: 'antes', alvo } };
         if (x && x.ir === 'outra') {                          // a mesma mesa; vencida, vira livre; nos Jogos, a série continua
           const est = J.estado(e, p.rival), tipo = p.tipo === 'jogos' && !e.jornada.jogos[p.povo] ? 'jogos' : p.tipo === 'jornada' && est === 'vez' ? 'jornada' : p.rival === 'deus' ? 'vidro' :
             'livre'; alvo = Object.assign({}, alvo, { tipo, baralho: e.ativo }); if (tipo === 'livre' && !alvo.forca) alvo.forca = p.forca; p = J.partida(e, alvo); continue;
@@ -60,7 +62,7 @@
     const arcas = async () => { while (g().arcas.length && eu === anda) { camara('arca', 1.2); const x = await S.abre('arca'); if (!x || x.ir !== 'arca') break; } };
     while (eu === anda) {
       const v = vez || { ir: 'titulo' }, e = g(); vistas++;
-      if (v.ir === 'titulo') { lugar(e.jornada.povo || 'romano'); camara('titulo', vistas > 1 ? 1.6 : 0); vez = await S.abre('titulo'); if (vez && vez.ir === 'jogar') vez = await segue(); }
+      if (v.ir === 'titulo') { lugar(e.jornada.povo || 'romano'); camara('titulo', vistas > 1 ? 1.6 : 0); vez = await S.abre('titulo'); if (vez && vez.ir === 'jogar') { vez = await segue(); const n = vez.ir === 'jornada' && !J.segundo(e) && (e.contas.partidas || 0) > 0 && J.proximo(e); if (n) vez = { ir: 'antes', alvo: { rival: n.k, tipo: 'jornada' }, terra: n.povo }; } }   // («Continuar» leva à mesa que se segue; do cartão dela volta-se ao mapa)
       else if (v.ir === 'licao') { S.fecha(); let r = null; if (ensina) { try { r = await ensina(); } catch (x) { T.erro('telas.ensina', x); } } J.fezLicao(e); T.Guarda.grava({ ja: true });
         vez = r === 'titulo' ? { ir: 'titulo' } : e.jornada.povo ? { ir: 'jornada' } : { ir: 'escolha' }; }
       else if (v.ir === 'escolha') { const x = await S.abre('escolha'); if (x && x.povo) { J.escolhe(e, x.povo); T.Guarda.grava({ ja: true }); await arcas(); vez = { ir: 'jornada', terra: J.porta(e) };

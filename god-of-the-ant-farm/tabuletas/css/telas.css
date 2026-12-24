@@ -428,3 +428,24 @@
 .escuro div { text-align: center; padding: 26px; } .escuro p { font: 22px/1.35 'Alegreya', Georgia, serif; color: #f6ead0; margin: 0 0 18px; }
 .escuro button { font: 700 19px/1.12 'Cinzel', Georgia, serif; color: #2a190e; background: linear-gradient(#fbe3a2, #dba548 55%, #8d6426); border: 0; border-radius: 5px; min-height: 54px; padding: 10px 28px; cursor: pointer; }
 .liga { background: none; border: 0; padding: 6px 4px; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; cursor: pointer; }
+
+/* o mapa diz onde se está; antes da partida, o fio roxo do que se diz dos dois */
+.aqui-estou { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 2px 9px 3px; border-radius: 12px; font-size: 14px; line-height: 1.2; white-space: nowrap; color: #2c1508; background: linear-gradient(180deg, #ffe9b8, #e0b45a); box-shadow: 0 0 0 1px #6d3c10, 0 0 16px 3px rgba(255, 170, 70, .55); }
+.aqui-estou .chaminha { width: 11px; height: 14px; } .aqui-estou.espera { color: #ffeecb; background: linear-gradient(180deg, #8d2a1b, #56130b); }
+.an-dizem { position: relative; text-align: center; font-size: 17px; font-style: italic; line-height: 1.25; color: #ecd6ff; padding-top: 11px !important; text-wrap: balance; }
+.an-dizem i { position: absolute; left: 22%; right: 22%; top: 0; height: 4px; border-radius: 3px; background: repeating-linear-gradient(115deg, #e2b8ff 0 3px, #8b3fd0 3px 6px); box-shadow: 0 0 10px #b05cff; }
+/* o resultado: a linha medida, os nomes dos prêmios, o nó */
+.r-medida { display: inline-block; margin-top: 8px !important; padding: 6px 14px 7px; border-radius: 10px; font-size: 17px; line-height: 1.25; color: #ffe2b0; background: rgba(60, 22, 8, .72); box-shadow: 0 0 0 1px rgba(219, 165, 72, .45); text-wrap: balance; }
+.r-po { display: flex; flex-direction: column; align-items: center; gap: 4px; } .r-po small { font-size: 14px; color: var(--osso-2); } .r-nos { display: inline-block; padding: 0 6px; border-radius: 9px; color: #ffeec0; background: #a5281a; font-size: 14px; animation: bate .6s .8s var(--mola) backwards; }
+#telas .r-sai { display: block; margin: 4px auto 0; min-height: 44px; padding: 0 18px; border: 0; background: none; color: var(--osso-2); font-size: 16px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (min-aspect-ratio: 1/1) { #telas .r-sai { margin: 0 auto; } }
+/* a tabuleta de perto: o texto rola, «Dourar» fica sempre ao pé */
+.tela-carta > .ct-info { display: flex; flex-direction: column; overflow: hidden; } .ct-rola { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px 6px; } .ct-info .ct-pe { flex: none; }
+.ct-info.mais .ct-rola { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
+.ct-info::after { content: ''; position: absolute; left: 50%; bottom: 74px; width: 12px; height: 12px; margin-left: -6px; border-right: 3px solid #8d3a14; border-bottom: 3px solid #8d3a14; transform: rotate(45deg); opacity: 0; transition: opacity .25s; pointer-events: none; } .ct-info.mais::after { opacity: .9; animation: maisdesce 1.6s ease-in-out infinite; }
+@keyframes maisdesce { 50% { transform: translateY(4px) rotate(45deg); } }
+@media (max-width: 820px) and (orientation: portrait) { .ct-palco { flex: 0 0 43% !important; } #telas .ct-e, #telas .ct-d { top: 19%; } .tela-carta > .ct-info { flex: 1 1 auto; } }
+/* o molde dito em palavras */
+.ed-curva { position: relative; padding-bottom: 14px; } .ed-curva em { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 13px; line-height: 1; font-style: normal; color: var(--osso-2); } .ed-regra { margin: 2px 2px 9px !important; font-size: 14.5px; line-height: 1.25; }
+.lv-paga { text-align: center; font-size: 16px; color: var(--ouro-claro); } .lv-casa .fichas { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); padding-right: 34px; }
+.e-fila.dois { justify-content: safe center; }

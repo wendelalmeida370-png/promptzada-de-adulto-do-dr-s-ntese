@@ -67,32 +67,33 @@
     let id = o.id; const e = g(), ids = o.ids && o.ids.length > 1 ? o.ids : null;
       no.innerHTML += `<div class="ct-palco"><div class="ct-3d"></div></div><button class="rodela ct-x" data-ac="voltar" aria-label="Fechar">${A.icone('fechar')}</button>${ids ?
       `<button class="rodela ct-e" data-ac="antes" data-som="pagina" aria-label="A de antes">${
-      A.icone('voltar')}</button><button class="rodela ct-d" data-ac="depois" data-som="pagina" aria-label="A seguinte">${A.icone('adiante')}</button>` : ''}<div class="painel ct-info rola"></div>`;
+      A.icone('voltar')}</button><button class="rodela ct-d" data-ac="depois" data-som="pagina" aria-label="A seguinte">${A.icone('adiante')}</button>` : ''}<div class="painel ct-info"></div>`;
     const palco = q('.ct-palco'), d3 = q('.ct-3d'), info = q('.ct-info'); let ry = -28, rx = 8, vy = 0, vx = 0, alvoY = 0, dedo = null, vivo = true, ant = 0, parado = 0; limpa(() => { vivo = false; });
     const estrela = d => { const f = e.destinos[d.k], l = [...lista(d.a), ...lista(d.b)].filter(x => x !== id), nomes = l.map(x => C(x).nome).join(' ou ');
       return `<li class="${f ? '' : 'nao'}">${A.icone('estrela')}<span><b class="nome">${f ? T.esc(d.nome) : 'Um destino por descobrir'}</b>${f ? ' com ' + T.esc(nomes) + '. ' + T.esc(d.linha) :
       '. Ela tem história com alguém. Jogue as duas e veja.'}</span></li>`; };
     const texto = () => {
-      const c = C(id), tem = K.tem(e, id), our = K.dourada(e, id), Rg = T.Regra, P = Rg && Rg.PODERES || {}, n = K.quantas(e, id);
+      const c = C(id), tem = K.tem(e, id), Rg = T.Regra, P = Rg && Rg.PODERES || {};
       if (!tem) return `<div class="ct-cab"><small>${K.NOME_RAR[c.rar]} · ${T.POVOS[c.povo].nome}</small><h2 class="nome">Ainda um vulto</h2></div><p class="ct-pista">${T.esc(J.dica(e, id))}</p>`;
       const pod = c.p ? `<div class="ct-poder"><b class="nome">${A.poder(c.p)}${T.esc((P[c.p] || {}).palavra || c.p)}${c.n && (P[c.p] || {}).num ? ' ' + c.n : ''}</b><p>${T.esc(Rg && Rg.texto ?
         Rg.texto(id) : '')}</p></div>` : '<div class="ct-poder"><p class="fala">Sem poder: só a força, e às vezes basta.</p></div>', ac2 = Rg && Rg.acesa && Rg.acesa(id);
-      const ds = dests().filter(d => [...lista(d.a), ...lista(d.b)].includes(id)), cs = conjs().filter(d => d.ids.includes(id)), pd = K.podeDourar(e, id);
+      const ds = dests().filter(d => [...lista(d.a), ...lista(d.b)].includes(id)), cs = conjs().filter(d => d.ids.includes(id));
       return `<div class="ct-cab"><small>${K.NOME_TIPO[c.tipo] || c.tipo} · ${T.POVOS[c.povo].nome} · <span class="ct-rar">${K.NOME_RAR[c.rar]}</span></small><h2 class="nome">${
         T.esc(c.nome)}</h2></div><p class="fala ct-mito">${T.esc(c.mito)}</p>
         ${pod}${ac2 ? `<div class="ct-poder acesa"><b class="nome">${'<i class="chaminha"></i>'.repeat(ac2.chamas)}${T.esc(ac2.nome)}</b><p>${T.esc(ac2.texto)}</p></div>` : ''}${ds.length ||
           cs.length ? `<ul class="ct-ds">${ds.map(estrela).join('')}${cs.map(d => `<li>${A.icone('tabuletas')}<span><b class="nome">${T.esc(d.nome)}</b> com ${
           T.esc(d.ids.filter(x => x !== id).map(x => C(x).nome).join(' e '))}: as três na mesma partida dão ${Rg.CONJUNTO_PONTOS || 2} de glória.</span></li>`).join('')}</ul>` : ''}
-        ${o.so ? '' : `<div class="ct-pe"><span class="miudo">${n > 1 ? 'Você achou ' + n + ' destas' : 'Você tem uma'}${e.jogadas[id] ? ' · jogou ' + e.jogadas[id] + '×' : ''}${e.venceram[id] ?
+`; };
+    const pe = () => { const c = C(id), our = K.dourada(e, id), n = K.quantas(e, id), pd = K.podeDourar(e, id); return !K.tem(e, id) ? '' : `${o.so ? '' : `<div class="ct-pe"><span class="miudo">${n > 1 ? 'Você achou ' + n + ' destas' : 'Você tem uma'}${e.jogadas[id] ? ' · jogou ' + e.jogadas[id] + '×' : ''}${e.venceram[id] ?
           ' · venceu ' + e.venceram[id] + '×' : ''}</span>${our ? '<span class="ct-our nome">Dourada, +1 de força</span>' : `<button class="botao menor ${pd === true ? 'ouro' :
           'apagado'}" data-ac="doura">${A.icone('po')}<span>Dourar por ${K.PRECO[c.rar]}</span></button>`}</div>`}`;
     };
     const monta = (dir) => {
       const c = C(id), tem = K.tem(e, id) || o.so, our = K.dourada(e, id) || o.ouro; palco.style.setProperty('--cor', A.cor(c.povo)); no.classList.toggle('dourada', !!our);
-      const W = Math.round(Math.min(innerWidth * (innerWidth > innerHeight ? .3 : .6), (innerHeight * (innerWidth > innerHeight ? .82 : .46)) / 1.4, 420)); palco.style.setProperty('--w', W + 'px');
+      const W = Math.round(Math.min(innerWidth * (innerWidth > innerHeight ? .3 : .6), (innerHeight * (innerWidth > innerHeight ? .82 : .385)) / 1.4, 420)); palco.style.setProperty('--w', W + 'px');
       d3.innerHTML = `<div class="ct-giro">${[0, 1, 2, 3, 4, 5].map(i => `<i class="fatia" style="--z:${i}"></i>`).join('')}<div class="ct-costas">${A.verso(c.povo)}</div><div class="ct-frente r-${
-        c.rar}">${tem ? A.peq(id, W, { ouro: our, ja: 1 }) : S.vulto(id, W)}<i class="brilho"></i>${our ? '<i class="folha"></i>' : ''}</div></div>`; A.liga(d3); info.innerHTML = texto();
-        info.scrollTop = 0; if (dir != null) { ry = dir * 100; vy = 0; }
+        c.rar}">${tem ? A.peq(id, W, { ouro: our, ja: 1 }) : S.vulto(id, W)}<i class="brilho"></i>${our ? '<i class="folha"></i>' : ''}</div></div>`; A.liga(d3); info.innerHTML = `<div class="ct-rola rola">${texto()}</div>${pe()}`; const rl = info.firstChild, ve = () => info.classList.toggle('mais', rl.scrollHeight - rl.clientHeight - rl.scrollTop > 6);
+        rl.addEventListener('scroll', ve, { passive: true }); requestAnimationFrame(ve); if (dir != null) { ry = dir * 100; vy = 0; }
     };
     S.som('tabuleta.perto');
     const quadro = n => { if (!vivo) return; const dt = Math.min(.05, (n - ant) / 1000 || .016); ant = n; if (!document.hidden) { if (!dedo) { parado += dt;

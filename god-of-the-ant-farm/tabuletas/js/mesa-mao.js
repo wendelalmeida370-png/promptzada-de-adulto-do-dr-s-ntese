@@ -80,7 +80,7 @@
     e.classList.add('viva', 'nao'); const v = ++avisoVez; M.anda(seg || 2.6, null, null, true).then(() => { if (v === avisoVez) { e.classList.remove('nao'); M.convida(); } }); };
   // o que se espera de você agora
   M.convida = txt => { const e = M.el.convite; if (!e || e.classList.contains('nao')) return; if (txt !== undefined) M.convite = txt;
-    const v = M.convite && !M.sel && M.fase !== 'mostra'; e.innerHTML = v ? `<span>${esc(M.convite)}</span>` : ''; e.classList.toggle('viva', !!v); };
+    const v = M.convite && !M.sel && M.fase !== 'mostra'; const ja = v && M.fase === 'escolha' && M.decidida && M.decidida(); e.innerHTML = ja ? '<button class="mz-verfim">Ver o fim</button>' : v ? `<span>${esc(M.convite)}</span>` : ''; e.classList.toggle('viva', !!v); };
 
   // o painel da que está escolhida: o que ela faz aqui e agora, e os dois botões
   M.dizPainel = () => {
@@ -259,7 +259,7 @@
     if (tem('mz-joga')) return M.joga(M.sel); if (tem('mz-acende')) return M.acende(M.sel); if (tem('mz-milagre')) return espetaculo() ? 0 : M.apertaMilagre();
     if (tem('mz-aofogo')) return M.apertaMilagre(); if (tem('mz-no')) return espetaculo() ? 0 : M.apertaNo(); if (tem('mz-menu')) return M.pausa();
     if (tem('mz-of')) return M.contaOferenda(+b.dataset.i); if (tem('mz-altar')) return M.apressado() ? 0 : M.contaOferenda(M.rodada - 1); if (tem('mz-monte')) return M.abreMonte();
-    if (tem('mz-sub')) return M.abreSub(); if (tem('mz-rosto')) return M.cutuca(); if (tem('mz-fechaolha')) return M.fechaOlha();
+    if (tem('mz-verfim')) return espetaculo() ? 0 : M.verFim(); if (tem('mz-sub')) return M.abreSub(); if (tem('mz-rosto')) return M.cutuca(); if (tem('mz-fechaolha')) return M.fechaOlha();
     if (tem('mz-pronto')) return M.prontoTroca && M.prontoTroca();
   };
 })(window.T = window.T || {});

@@ -19,7 +19,7 @@
   Me.retomavel = g => { if (!g || !g.partida || !Array.isArray(g.lances)) return null;
     const q = T.tenta('mesa.retoma', () => R().refaz(Me.daRegra(g.partida), g.lances)); return q && !q.s.fim && (!g.sinal || R().sinal(q.s) === g.sinal) ? q : null; };
 
-  M.comecaRegra = (o, retoma) => { M.lances = []; M.historia = []; M.acabouRegra = null; M.voltou = 0; if (retoma) {
+  M.comecaRegra = (o, retoma) => { M.lances = []; M.historia = []; M.acabouRegra = null; M.voltou = 0; if (Array.isArray(retoma)) {
       const q = R().refaz(Me.daRegra(o), retoma); if (q && !q.s.fim) { M.s = q.s; M.historia = q.fitas; M.lances = retoma.slice(); M.voltou = 1; return; } T.erro('mesa.retoma', 'a mesa guardada não se refez'); }
     M.s = R().nova(Me.daRegra(o)); };
   M.lance = (porta, lado, x) => {
