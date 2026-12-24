@@ -86,19 +86,22 @@ VERDES = (('#8aa858', '#567c42', '#dfe0a0'), ('#6f9a58', '#3c6b41', '#cfd894'), 
 def parreira(P):
     """3.0 × 3.0, closing on every side: the arbour from below. The sky, the leaves the light comes through, the poles and the canes tied to them, the
     vine wound along them, the leaves that hang and the black bunches; the whole of it sags between the poles (they lie at .75 and 2.25)."""
-    w = 3.0; T = Tela(w, w, 1024, 1024, '#f4dc9a', 2, True, True, 41, .70); g = np.random.default_rng(77); T.niv[0] = -.030; giro = {}
-    for k in range(70): x, y = g.uniform(0, w, 2); sombra(T, bola(x, y, g.uniform(.10, .26), g.uniform(.05, .14)), 0, 0, .06, .22, ('#fff3cf', '#e9c26c')[k % 2])
+    w = 3.0; T = Tela(w, w, 1024, 1024, '#7fb0c4', 2, True, True, 41, .78); g = np.random.default_rng(77); T.niv[0] = -.030; giro = {}
+    for k in range(70): x, y = g.uniform(0, w, 2); sombra(T, bola(x, y, g.uniform(.10, .26), g.uniform(.05, .14)), 0, 0, .06, .22, ('#a9cfd4', '#5f96b4')[k % 2])
     def uma(x, y, r, a, cor, z, fina=True, tomb=.22, somb=.45, ax=None):
         ax = ax or (g.uniform(.42, .70) if g.random() < .28 else g.uniform(.85, 1.05))
         L = T.em(x, y, r, a); L.z0 = z; q = np.random.default_rng(int(g.integers(1 << 30))); est = q.bit_generator.state; c, _ = contorno_folha(q, ax); q.bit_generator.state = est
         if somb: sombra(L, c, .012, -.022, .011, somb)
         i = len(T.niv); folha_videira(L, q, *cor, z=.0, fina=fina, linha=.0042 / r if fina else .0034 / r, ax=ax); m = a + pi / 2 + g.normal(0, .5); giro[i] = (x + cos(a + pi / 2) * r * .3, y + sin(a + pi / 2) * r * .3, cos(m) * tomb, sin(m) * tomb - .05)
     # the leaves above the poles: the light comes through them
-    for k, (x, y) in enumerate(np.vstack([solta(g, w, w, 70, .25), solta(g, w, w, 110, .19)])): c = VERDES[int(g.integers(6))]; p = .50 if k < 70 else .28; uma(x, y, g.uniform(.085, .165), g.uniform(-pi, pi), (mix(c[0], '#e2d684', p), mix(c[1], '#b9bf66', p), mix(c[2], '#f6eab4', p)), -.024 + .004 * (k >= 70), k >= 70, .12, .14 + .10 * (k >= 70))
+    for k, (x, y) in enumerate(np.vstack([solta(g, w, w, 70, .25), solta(g, w, w, 110, .19)])): c = VERDES[int(g.integers(6))]; p = .55 if k < 70 else .30; uma(x, y, g.uniform(.085, .165), g.uniform(-pi, pi), (mix(c[0], '#8fb9a4', p), mix(c[1], '#6fa296', p), mix(c[2], '#c4dcc4', p)), -.024 + .004 * (k >= 70), k >= 70, .12, .14 + .10 * (k >= 70))
     # the canes, thin, and the two poles over them, tied where they cross
     canas = [(.32, .010), (.93, -.012), (1.52, .008), (2.10, -.008), (2.71, .011)]
     for k, (x, d) in enumerate(canas):
         y = np.linspace(-.1, w + .1, 30); b = np.stack([x + d * np.sin(2 * pi * y / w + k), y], 1); f = mo.fita(b, .026, (0, 0)); sombra(T, f, .016, -.012, .012, .40); T.forma(f, ('#d2b06a', '#a57c40')[k % 2], -.012, .007, .013, linha=(.0045, '#4a3420')); T.linha(b - [.006, 0], .004, '#ecd9a0', alfa=.7); [T.linha([(x + d * sin(2 * pi * q / w + k) - .013, q), (x + d * sin(2 * pi * q / w + k) + .013, q)], .006, '#5e4222', .7) for q in np.arange(.13 + .09 * k, w, .31)]
+    for k, y0 in enumerate((.12, .42, 1.08, 1.38, 1.62, 1.92, 2.58, 2.88)):   # (the reeds that cross them, tied: the net the vine lies on)
+        x = np.linspace(-.1, w + .1, 24); b = np.stack([x, y0 + .009 * np.sin(2 * pi * x / w * 2 + k)], 1); f = mo.fita(b, .017, (0, 0)); sombra(T, f, .012, -.012, .010, .36); T.forma(f, ('#c9ab66', '#b08a4c')[k % 2], -.014, .005, .009, linha=(.0038, '#4a3420')); T.linha(b + [0, .004], .0035, '#ecdcac', alfa=.7)
+        for x_, _ in canas: T.forma(mo.fita([(x_ - .020, y0 - .020), (x_ + .020, y0 + .020)], .010), '#e2cd92', -.004, .003, .005, linha=(.003, '#5e4222'))
     for k, y0 in enumerate((.75, 2.25)):
         x = np.linspace(-.1, w + .1, 40); b = np.stack([x, y0 + .010 * np.sin(2 * pi * x / w * 2 + k * 2)], 1); f = mo.fita(b, .066, (0, 0)); sombra(T, f, .012, -.032, .020, .50); T.forma(f, '#8f6238', -.004, .018, .033, linha=(.006, '#3a2416')); T.linha(b + [0, .015], .012, '#c79a5e', alfa=.65); T.linha(b - [0, .020], .014, '#5c3a20', alfa=.55)
         for q in range(30): X = g.uniform(0, w); T.linha([(X, y0 + g.uniform(-.024, .024)), (X + g.uniform(.10, .30), y0 + g.uniform(-.024, .024))], [.001, .0028, .001], '#4a2c18', .35, alfa=.55)
@@ -124,13 +127,13 @@ def parreira(P):
         x, y, t = g.uniform(0, w), g.uniform(0, w), g.uniform(.27, .37); s = baixo(y); c = (x, y + s * t * .5)
         if abs(y % 1.5 - .75) < .115 or baixo(y + s * t) != s: continue      # (its point stays on its own side of the bay)
         if all(hypot(volta(c[0] - a), volta(c[1] - b) * .92) > .40 for a, b in ((p[0], p[1] + p[2] * q * .5) for p, q in zip(C, tam))): C.append((x, y, s)); tam.append(t)
-        if len(C) == 23: break
+        if len(C) == 9: break       # (few, and deep among the leaves: the bunches the eye meets are modelled — egipcio_vivido.py)
     meio = lambda x, y: min(hypot(volta(x - c[0]), volta(y - c[1] - c[2] * t * .5) * .8) - t * .30 for c, t in zip(C, tam))
     for x, y in solta(g, w, w, 165, .145):
         if meio(x, y) < .02: continue
         o, a = pende(x, y); r = g.choice([.075, .10, .13, .155, .185], p=[.14, .24, .28, .22, .12]) * g.uniform(.94, 1.06); T.linha(ab([o, ((o[0] + x) / 2 + .02, (o[1] + y) / 2 + .02), (x, y)]), [.008, .006], '#9a8a48', .5); uma(x, y, r, a + g.normal(0, .60), VERDES[int(g.integers(6))], .010 + g.uniform(0, .006))
     for (x, y, s), t in zip(C, tam):
-        o, a = pende(x, y); T.linha(ab([o, ((o[0] + x) / 2 + .015, (o[1] + y) / 2 + .03), (x, y - s * .03)]), [.009, .007], '#7a6a38', .5); L = T.em(x, y, t, (pi if s > 0 else 0) + g.normal(0, .30)); L.z0 = .018; sombra(L, cv([(-.34, -.05), (.34, -.05), (.40, -.35), (.05, -.98), (-.05, -.98), (-.40, -.35)]), .022, -.034, .020, .55); cacho(L, g, UVA if g.random() < .8 else UVA2, 1., g.uniform(.30, .44), .012, .0205 / t, int(g.integers(-1, 2)))
+        o, a = pende(x, y); T.linha(ab([o, ((o[0] + x) / 2 + .015, (o[1] + y) / 2 + .03), (x, y - s * .03)]), [.009, .007], '#7a6a38', .5); L = T.em(x, y, t, (pi if s > 0 else 0) + g.normal(0, .30)); L.z0 = .002; sombra(L, cv([(-.34, -.05), (.34, -.05), (.40, -.35), (.05, -.98), (-.05, -.98), (-.40, -.35)]), .022, -.034, .020, .55); cacho(L, g, UVA if g.random() < .8 else UVA2, 1., g.uniform(.30, .44), .012, .0205 / t, int(g.integers(-1, 2)))
         for e in (-1, 1): uma(x + e * g.uniform(.05, .11), y - s * g.uniform(.03, .08), g.uniform(.11, .15), pi - e * g.uniform(1.0, 2.0), VERDES[int(g.integers(6))], .040, True, .24)
     for x, y in solta(g, w, w, 15, .55):
         if meio(x, y) > .04: _, a = pende(x, y); uma(x, y, g.uniform(.13, .17), a + g.normal(0, .5), VERDES[int(g.integers(6))], .044, True, .28)
@@ -141,7 +144,7 @@ def parreira(P):
     for i, v in giro.items(): t[i] = v
     q = t[F.ids]; F.z += np.clip(((X - q[..., 0] + w / 2) % w - w / 2) * q[..., 2] + ((Y - q[..., 1] + w / 2) % w - w / 2) * q[..., 3], -.045, .045); del q
     F.z += .050 * np.cos(2 * pi * (Y - 0.) / 1.5) * (1 + .25 * np.sin(2 * pi * X / w + 1))        # (the sag: lowest — nearest the eye — midway between the poles; the sheet's height is toward the eye)
-    F.z = F.z.astype(np.float32); tempo(F, .10, .02, .03, '#d9cc98', .22, .06); return eg._ladrilho(P, 'parreira', F, (w, w), raios=(.006, .02, .06))
+    F.z = F.z.astype(np.float32); tempo(F, .10, .02, .03, '#c4d0c4', .22, .06); return eg._ladrilho(P, 'parreira', F, (w, w), raios=(.006, .02, .06))
 
 
 # ------------------------------ the guests ------------------------------

@@ -4,7 +4,7 @@
 #   VENV/bin/python arte/nobre/povos/egipcio_estado.py est_mesas [est_armarios est_camara est_porta] [ver] [tinta]   sculpts, bakes, paints (kept in NOBRE_RASCUNHO)
 #   VENV/bin/python arte/nobre/povos/egipcio_estado.py pacote      writes js/nobre-egipcio-corte-3.js
 # TAM=512 a quick bake. All of it is drawn empty: what stands on it, or in it, is the world's to say (the anchors tell where: apoio, a flat
-# place [x, y, z, w, d]; nicho, a hole [x, y, z, w, h, d]; boca, a jar's mouth [x, y, z, across]; gancho, a hook). What is painted or inlaid
+# place [x, y, z, w, d]; nicho, a hole [x, y, z, w, h, d], its y the floor of it, as an apoio's; boca, a jar's mouth [x, y, z, across]; gancho, a hook). What is painted or inlaid
 # is a drawing read by the place on the piece, crisp at any size; what stands out is a true shape. arte/nobre/LEIA.md tells how.
 import copy, math, os, pickle, sys, time
 import numpy as np
@@ -299,7 +299,7 @@ def arquivo(b):
     y0, y1 = .085, .560; b.monta('estante-arquivo', ('a-base', M(0, .0425), vira(M(0, .0425))), ('a-lado', M(.7325, .9425), vira(M(-.7325, .9425))), ('a-dentro', M(.7080, .9425, -.004), vira(M(-.7080, .9425, -.004))), ('a-fundo', *[m for y in (.51875, 1.38625) for m in (M(.355, y, -.176), vira(M(-.355, y, -.176)))]), ('a-costas', M(0, .9425, -.180)), ('a-tabua', *[m for y in (y1 + .011, 1.099) for m in (M(0, y), vira(M(0, y)))]), ('a-reta', *[M(x, 1.455, -.010) for x in np.linspace(-.71, .71, 8)[1:-1]]), ('a-deita', *[m for y in (1.338, 1.569) for m in (M(0, y, -.010), vira(M(0, y, -.010)))]),
         ('a-gola', M()), ('a-teto', M(0, 2.083), vira(M(0, 2.083))), ('a-sol', M(0, 1.885, .204, 0, .20)), ('a-jarro', *[M(x, y0, .030, i * 1.3) for i, x in enumerate(np.linspace(-.565, .565, 5))]), ('a-rodilha', *[M(x, y0, .030) for x in np.linspace(-.565, .565, 5)]),
         *[('a-cofre%d' % (k + 1), M((k - 1) * .468, y1 + .147, .020)) for k in range(3)], ('a-tampa', *[M((k - 1) * .468, y1 + .272, .020) for k in range(3)]), ('a-tampa2', *[M((k - 1) * .468, y1 + .314, .020) for k in range(3)]), ('a-botao', *[M((k - 1) * .468, y1 + .240, .159, 0, q90) for k in range(3)]),
-        anc={**{'nicho%d' % (j * 7 + i + 1): (-.71 + 1.42 * (i + .5) / 7, (1.110 + 1.330) / 2 + .231 * j if j < 2 else 1.684, .0, .180, .205, .30) for j in range(3) for i in range(7)}, **{'boca%d' % (i + 1): (x, y0 + .419, .030, .088) for i, x in enumerate(np.linspace(-.565, .565, 5))}})
+        anc={**{'nicho%d' % (j * 7 + i + 1): (-.71 + 1.42 * (i + .5) / 7, (1.110, 1.346, 1.577)[j], .0, .180, .205, .30) for j in range(3) for i in range(7)}, **{'boca%d' % (i + 1): (x, y0 + .419, .030, .088) for i, x in enumerate(np.linspace(-.565, .565, 5))}})
 
 
 def tesouro(b):
@@ -310,7 +310,7 @@ def tesouro(b):
     H = .090; gomo = lambda U, V, an, y: -.0045 * (1 - np.abs(np.sin(an * 4))) ** 1.6 * passo(H + .05, H + .09, y) * passo(1.36, 1.34, y) - .0032 * (1 - np.abs(np.sin(an * 4))) ** 1.6 * passo(1.42, 1.45, y) * passo(1.56, 1.54, y)
     pf = (('p', .001, H), ('p', .036, H), ('p', .036, H + .026), ('p', .024, H + .028), ('r', .029, H + .130, .08, 2), ('p', .0235, H + .60), ('p', .0215, 1.360), ('p', .0245, 1.361), ('p', .0245, 1.416), ('p', .0215, 1.417), ('r', .034, 1.480, .16, 2), ('p', .025, 1.585), ('p', .036, 1.586), ('p', .036, 1.636)); b.torno('t-canto', *pf, lados=12, relevo=gomo, voltas=200, peso=1.0)
     ys = (.090, .520, .930, 1.300); fx = (*[y - .126 for y in ys[1:]], 1.535); b.monta('estante-tesouro', ('t-base', M(0, .045), vira(M(0, .045))), ('t-lado', M(.735, .8625, -.040), vira(M(-.735, .8625, -.040))), ('t-dentro', *[m for i, y in enumerate(ys) for m in (M(.7185 - .0004 * i, y + .215, -.040), vira(M(-.7185 + .0004 * i, y + .215, -.040)))]), ('t-fundo', *[m for i, y in enumerate(ys) for m in (M(.360, y + .215, -.222 + .0004 * i), vira(M(-.360, y + .215, -.222 + .0004 * i)))]), ('t-costas', M(0, .8625, -.226)), ('t-tabua', *[m for y in ys[1:] for m in (M(0, y - .013, -.020), vira(M(0, y - .013, -.020)))]), ('t-gola', M()), ('t-teto', M(0, 1.878), vira(M(0, 1.878))), ('t-forro', M(0, 1.640)),
-        ('t-sinais', *[M(x, y + .006, .176) for y in fx for x in (-.480, 0, .480)]), ('t-trilho', *[M(x, y + d, .176) for y in fx for d in (.0045, .0955) for x in (-.480, 0, .480)]), ('t-canto', *[M(x, 0, .190) for x in (.735, -.735)]), anc={**{'apoio%d' % (i + 1): (0, y, -.020, 1.38, .36) for i, y in enumerate(ys)}, **{'nicho%d' % (i + 1): (0, (y + h) / 2, -.020, 1.42, h - y, .38) for i, (y, h) in enumerate(zip(ys, (.394, .804, 1.174, 1.534)))}})
+        ('t-sinais', *[M(x, y + .006, .176) for y in fx for x in (-.480, 0, .480)]), ('t-trilho', *[M(x, y + d, .176) for y in fx for d in (.0045, .0955) for x in (-.480, 0, .480)]), ('t-canto', *[M(x, 0, .190) for x in (.735, -.735)]), anc={**{'apoio%d' % (i + 1): (0, y, -.020, 1.38, .36) for i, y in enumerate(ys)}, **{'nicho%d' % (i + 1): (0, y, -.020, 1.42, h - y, .38) for i, (y, h) in enumerate(zip(ys, (.394, .804, 1.174, 1.534)))}})
 
 
 def oratorio(b):
@@ -322,7 +322,7 @@ def oratorio(b):
     C = cobras(.600, .104); b.corte('o-cobras', .600, .104, C.k, esp=.010, quinas=460, miolo=30, alto=.004, verso=False, peso=1.5, g=.010); b.torno('o-puxador', ('p', .001, 0), ('p', .006, 0), ('p', .005, .008), ('r', .012, .015, .5, 2), ('r', .001, .024, .5, 3), lados=9, peso=.9)
     zc = -.075; ab = math.radians(138); f1 = M(.262, 0, .055, ab) @ M(-.121, .916, .008); f2 = M(-.262, 0, .055, -ab) @ vira(M(.121, .916, .008)); y = .586
     b.monta('oratorio', ('o-base', M(0, .025)), ('o-arca', M(0, .260)), ('o-gola', M()), ('o-mesa', M(0, .574)), ('o-soco', M(0, y + .017, zc)), ('o-lado', M(.275, y + .334, zc), vira(M(-.275, y + .334, zc))), ('o-fundo', M(0, y + .334, zc - .126)), ('o-costas', M(0, y + .40, zc - .133), M(0, .312, -.184, 0, 0, 0, (1.378, .656, 1))), ('o-piso', M(0, y + .037, zc)), ('o-verga', M(0, 1.237, zc)), ('o-altar', M(0, y + .062, zc - .03)),
-        ('o-gola2', M(0, 0, zc)), ('o-teto', M(0, 1.385, zc)), ('o-sol', M(0, 1.278, zc + .150, 0, .26)), ('o-folha', f1, f2), ('o-cobras', M(0, 1.394, zc + .128)), ('o-puxador', f1 @ M(-.112, -.02, .008, 0, q90), f2 @ M(-.112, -.02, .008, 0, q90)), anc=dict(apoio1=(0, .586, .13, .42, .12), apoio2=(0, y + .0845, zc - .03, .17, .10), nicho1=(0, .92, zc, .50, .56, .22)))
+        ('o-gola2', M(0, 0, zc)), ('o-teto', M(0, 1.385, zc)), ('o-sol', M(0, 1.278, zc + .150, 0, .26)), ('o-folha', f1, f2), ('o-cobras', M(0, 1.394, zc + .128)), ('o-puxador', f1 @ M(-.112, -.02, .008, 0, q90), f2 @ M(-.112, -.02, .008, 0, q90)), anc=dict(apoio1=(0, .586, .13, .42, .12), apoio2=(0, y + .0845, zc - .03, .17, .10), nicho1=(0, .6705, zc, .50, .53, .22)))
 
 
 def cobras(w, h, n=9, ppm=1500):
