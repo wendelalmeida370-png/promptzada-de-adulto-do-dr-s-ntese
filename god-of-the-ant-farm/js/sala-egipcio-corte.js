@@ -64,7 +64,7 @@
     for (const k of ['esq', 'fundo', 'dir', 'frente']) if (parede(S, k)) for (const [a, b] of livres(S, K, k, y + 0.01, y + h - 0.01)) {
       const L = b - a; let m = null; for (const v0 of VAGOS) for (const v1 of vs) { const d = v1 - v0; if (d < 0.5 || d > L + 0.06) continue; const c = Math.abs(L - d) + (Math.abs((v0 - at + 6.4 + 12.8) % 12.8 - 6.4)) * 0.03; if (!m || c < m.c) m = { c, v0, v1, d }; }
       if (!m) { ponta(K, k, a, b, y, h); continue; }
-      const g = Math.max(0, (L - m.d) / 2), u0 = a + (g > 0.03 ? g : 0), u1 = b - (g > 0.03 ? g : 0); at = m.v1 % 12.8; K.linha('festa', { lados: [k], de: u0, ate: u1, y, h, sai: 0.03, mais: ['festa-2'], fase: (m.v0 + m.v1) / 2 / 6.4 });
+      const g = Math.max(0, (L - m.d) / 2), u0 = a + (g > 0.03 ? g : 0), u1 = b - (g > 0.03 ? g : 0); at = m.v1 % 12.8; K.linha('festa', { lados: [k], de: u0, ate: u1, y, h, sai: 0.03, mais: ['festa-2'], cor: [1.2, 1.12, 0.96], fase: (m.v0 + m.v1) / 2 / 6.4 });
       if (g > 0.03) for (const [x0, x1] of [[a, u0], [u1, b]]) ponta(K, k, x0, x1, y, h); }
   }
   // (what is over at its ends: red earth where it is a hand wide, else a mat of reeds between two posts of it)
@@ -72,7 +72,7 @@
 
   // ------------------------------ the walls ------------------------------
   // the foot of black stone and over it the painted doors, to 1.05 m
-  function pe(S, K, q) { const T = G.Nobre3D.trim(S.povo, 'rodape'), n = T ? 2 * (S.W + S.D) / T.len : 1; if (Math.abs(n / Math.max(1, Math.round(n)) - 1) < 0.1) K.linha('rodape', { y: 0, sai: 0.06 }); else for (const k of LADOS) K.linha('rodape', { lados: [k], y: 0, sai: 0.06 }); /* (round a small room the ring would pull it out of its measure) */ if (!q || q.dado !== false) K.linha('nichos', { y: PE, h: DADO, sai: 0.045, cor: (q && q.cor) || [0.66, 0.64, 0.68] }); }
+  function pe(S, K, q) { const T = G.Nobre3D.trim(S.povo, 'rodape'), n = T ? 2 * (S.W + S.D) / T.len : 1; if (Math.abs(n / Math.max(1, Math.round(n)) - 1) < 0.1) K.linha('rodape', { y: 0, sai: 0.06 }); else for (const k of LADOS) K.linha('rodape', { lados: [k], y: 0, sai: 0.06 }); /* (round a small room the ring would pull it out of its measure) */ if (!q || q.dado !== false) K.linha('nichos', { y: PE, h: DADO, sai: 0.045, cor: (q && q.cor) || [0.86, 0.82, 0.82] }); }
   // the crown: khekers, the roll and the cavetto, their top at y; behind them the night, to the ceiling. → the khekers' foot
   function coroa(S, K, y, q) { q = q || {}; const g = q.gola === undefined ? 0.24 : q.gola, t = 0.085, hk = q.kheker === undefined ? 0.42 : q.kheker, yk = y - g - t - hk; if (g) K.linha('gola', { y: y - g, perfil: GOLA(g, 0.17) }); K.linha('toro', { y: y - g - t, perfil: TORO(t, 0.075) }); if (hk) K.linha('kheker', { y: yk, h: hk, sai: 0.035 });
     for (const k of LADOS) if (parede(S, k)) K.parede(k, { de: yk, ate: S.H - 0.004, tile: 'reboco', sai: 0.014, cor: NOITE }); return yk; }
