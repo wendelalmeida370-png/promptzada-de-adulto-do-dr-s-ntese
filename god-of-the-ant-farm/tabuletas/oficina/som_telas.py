@@ -218,10 +218,10 @@ def _():
 def _():
     # (o riso: cada um com o seu compasso, a voz desce de «ha» em «ha»; duas pessoas começam, a mesa pega)
     F = Fita(2.3)
-    for k in range(9):
-        m, f = pessoa(); f *= u(1.25, 1.6); q = u(0.145, 0.20); t = u(0, 0.12) if k < 2 else 0.18 + Sorte.r.exponential(0.22); n = int(u(4, 9)); g = u(0.14, 0.28); v = 'a' if Sorte.r.random() < 0.65 else 'e'
+    for k in range(13):
+        m, f = pessoa(); f *= u(1.25, 1.6); q = u(0.115, 0.225); t = u(0, 0.12) if k < 2 else 0.15 + Sorte.r.exponential(0.34); n = int(u(4, 9)); g = u(0.14, 0.28); v = 'a' if Sorte.r.random() < 0.65 else 'e'
         for i in range(n):
-            a = g * (1 - i / (n + 1)) ** 0.7; F.poe(t, voz(0.07, f, v, 2.2, m, [(0, 0), (0.035, 1), (0.07, 0)], 0.02, 0.0), a * 0.35); F.poe(t + 0.03, voz(q * 0.62, [(0, f * 1.10), (q * 0.62, f * 0.90)], v, 0.3, m, [(0, 0), (0.02, 1), (q * 0.62, 0)], 0.02, 0.8), a); f *= 0.965; t += q * u(0.92, 1.08)
+            a = g * (1 - i / (n + 1)) ** 0.7; F.poe(t, voz(0.07, f, v, 2.2, m, [(0, 0), (0.035, 1), (0.07, 0)], 0.02, 0.0), a * 0.35); F.poe(t + 0.03, voz(q * 0.62, [(0, f * 1.10), (q * 0.62, f * 0.90)], v, 0.3, m, [(0, 0), (0.02, 1), (q * 0.62, 0)], 0.02, 0.8), a); f *= 0.965; t += q * u(0.86, 1.14)
     return F.y
 
 
