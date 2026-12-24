@@ -280,43 +280,43 @@ def entre(a, b, n):
 
 def tita():
     """Tita, the cook: fifty, round, flour to the elbows, and a laugh that takes the whole of her face."""
-    H = rc.mestra(1.); rc.familia(H, .3); rc.anos(H, 44); rc.cordoes(H, 1.0); rc.sulcos_asa(H, 1.); P = H['P']; P.update(nariz_rol=.05); P['ponta_r'] += 1.4; P['asa_e'] += .8; P['asa_x'] += .8; P['boca_l'] += 3.5
+    H = rc.mestra(1.); rc.familia(H, .3); rc.anos(H, 52); rc.cordoes(H, 1.0); rc.sulcos_asa(H, 1.); P = H['P']; P.update(nariz_rol=.05); P['ponta_r'] += 1.4; P['asa_e'] += .8; P['asa_x'] += .8; P['boca_l'] += 1.0
     rc.bola(H, 'bochecha', 9.0); rc.bola(H, 'maca_frente', 6.0); rc.bola(H, 'sob_queixo_mole', 9.); rc.soma(H, rosto_l=[(-60, 9.5, 36)], palpebra_b=[(2, 3.0, 10)], palpebra_c=[(4, -1.3, 12)], bolsa_v=[(0, 1.2, 14)], tronco_l=[(-120, 7, 40)])
     rc.linha(H, 'nariz_boca2', [(18.5, -35), (24, -40.5), (31, -49), (37, -59), (40, -69)], [.4, 1.2, 1.4, .9, 0], [.6, 2.2, 3.4, 2.6, 0], wv=2.4, wb=11, wt=3.4, e=2.4)
     for i, p in enumerate(([(51, 4), (56, 6.5), (62, 11)], [(52, -1), (59, -2), (67, -5)], [(50, -5.5), (56, -9.5), (61, -15)])): rc.linha(H, 'pe%d' % i, p, [.2, 1.0, 0], [0, .5, 0], wv=1.3, wb=3.4, wt=1.4, e=.5)
     H['pregas'] = rc.pessoa('dois')['pregas']; H['T']['prega_costas'] = rc.pessoa('dois')['T']['prega_costas']
-    C = cabeca_viva(H, 1.0, 12., 8.0, [((41, -28, 74), (20, 16, 26), (4.0, 6.5, 6.5)), ((32, 21, 80), (22, 9, 24), (0, 3.8, 0)), ((50, -58, 52), (24, 30, 36), (9.5, 0, 7.0)),
-        ((28, -94, 62), (26, 18, 32), (8.0, -5.0, 6.0)), ((0, -112, 60), (26, 14, 26), (0, -6.0, 5.0)), ((0, -40, 110), (15, 11, 16), (0, -1.0, 3.5)), ((10, -44, 100), (8, 8, 14), (2.2, 0, 1.0)),
-        ((32, -8, 82), (15, 5, 16), (0, 2.6, .8)), ((32, 11, 82), (16, 5, 14), (0, -1.8, 0)), ((29, -66, 82), (10, 9, 16), (4.0, 4.0, -1.5))],
+    C = cabeca_viva(H, 1.0, 0., 7.0, [((41, -28, 74), (20, 16, 26), (4.0, 6.5, 6.5)), ((32, 21, 80), (22, 9, 24), (0, 3.8, 0)), ((50, -58, 52), (24, 30, 36), (9.5, 0, 7.0)),
+        ((28, -94, 62), (26, 18, 32), (8.0, -5.0, 6.0)), ((0, -112, 60), (26, 14, 26), (0, -6.0, 5.0)), ((0, -40, 110), (15, 11, 16), (0, -.4, 3.0)), ((10, -44, 100), (8, 8, 14), (2.2, 0, 1.0)),
+        ((32, -8, 82), (15, 5, 16), (0, 2.6, .8)), ((32, 11, 82), (16, 5, 14), (0, -1.8, 0)), ((27, -66, 84), (10, 9, 16), (2.4, 4.4, -1.0))],
         ([(9.5, 11), (17, 13.6), (27, 16.8), (37, 17), (46, 13), (53, 7)], dict(grosso=.9, alto=.7, n=60)), (.10, -.06, -.13), 'preso', 'tita')
-    M = rb.Massa(); B = Busto(M, C, (0, 1.7, 0)); Q = B.Q; dentes(B, H, 12., largo=1.05)
+    M = rb.Massa(); B = Busto(M, C, (0, 1.7, 0)); Q = B.Q;
     # her own waves, a lock that got away at each ear, and over them the kerchief knotted above the brow
     g = np.random.default_rng(3); Q.grupo()
     for s in (-1, 1):
         [Q.curva([(s * .076, -.006 - .004 * i, .012 - .006 * i), (s * (.081 + .003 * i), -.030, .014 - .004 * i), (s * .075, -.052, .020 - .008 * i), (s * .082, -.070 - .008 * i, .016)],
             [.0032, .0036, .0028, .0010], k=.002, tag='cabelo') for i in range(3)]
-    L = Q.em((0, .004, -.004)); L.grupo(); L.elip((0, .052, -.026), (.0925, .0900, .1040), _rx(-.35), .02, 'lenco')
+    L = Q.em((0, .004, -.004)); L.grupo(); L.elip((0, .052, -.026), (.0960, .0930, .1080), _rx(-.35), .02, 'lenco')
     for i in range(11):
         f = i / 10
         w = .082 - .010 * f
         L.curva([(-w * 1.10, .008 + .078 * f, -.008 - .018 * f), (-w * .82, .064 + .064 * f, .046 - .050 * f), (0, .098 + .052 * f, .070 - .074 * f), (w * .82, .064 + .064 * f, .046 - .050 * f),
-            (w * 1.10, .008 + .078 * f, -.008 - .018 * f)], [.0055, .0078, .0085, .0078, .0055], k=.004, tag='lenco', m=6)
+            (w * 1.10, .008 + .078 * f, -.008 - .018 * f)], [.0068, .0088, .0092, .0088, .0068], k=.004, tag='lenco', m=6)
     for s in (-1, 1):
         [L.curva([(.030, .098, .072), (.030 + s * .016 + .002 * j, .110 + .005 * j, .080), (.030 + s * .033 + .003 * j, .108 + .0085 * j, .075), (.030 + s * .046 + .004 * j, .098 + .011 * j, .066)],
             [.006, .0088, .0090, .0068], k=.006, tag='lenco', m=6) for j in (-1, 0, 1)]
     L.elip((.030, .099, .078), (.013, .012, .011), k=.004, tag='lenco'); [Q.anel((s * .080, -.052, .006), .0095, .0022, _ry(.6 * s), tag='ouro') for s in (-1, 1)]
     # the loaf she has just taken out, round, cut in eight, held against her breast: flour on the hand, flour on the crust
-    c = v3(-.070, 1.492, .185); R = gira(-.30, -.22, .10); K = M.em(c, R, .98); K.grupo(.0016, (60, 60, 60), 3); K.elip((0, 0, 0), (.066, .066, .034), k=.01, tag='bolo')
+    c = v3(-.030, 1.488, .165); R = gira(-.30, -.22, .10); K = M.em(c, R, .98); K.grupo(.0016, (60, 60, 60), 3); K.elip((0, 0, 0), (.066, .066, .034), k=.01, tag='bolo')
     K.elip((0, 0, .012), (.055, .055, .032), k=.012, tag='bolo'); K.anel((0, 0, .008), .0635, .0055, k=.01, tag='bolo', tira=True)
     [K.cap((cos(a) * .008, sin(a) * .008, .046), (cos(a) * .066, sin(a) * .066, .020), .0040, .0055, .008, tira=True) for a in np.arange(8) * pi / 4 + .2]
     [K.elip((cos(i * 2.4) * .050 * sqrt(i / 40), sin(i * 2.4) * .050 * sqrt(i / 40), .0435 - .012 * i / 40), (.0032, .0020, .0016), _rz(i), .001, 'semente') for i in range(40)]
-    q = v3(-.158, 1.442, .186); vem = un((.62, .72, .18)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .22, q, .042, .029, .02); mao(W_, q, vem, palma=(.45, -.45, -.75), lado=-1, abre=.55, tag='mao', k=1.05)
+    q = v3(-.108, 1.438, .222); vem = un((.80, .56, .10)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .22, q, .042, .029, .02); mao(W_, q, vem, palma=(.05, .05, -1.), lado=-1, abre=.85, tag='mao', k=.98)
     V = rb.Vista(M, CAM(-.30, .03, alvo=(-.012, 1.655, 0), abre=11.6)); F = fundo('#17473f', '#0c2a28', '#3f8472', 41)
-    poe(F, V, pedras(pele=rb.Pedra('#f6dcc0', '#b06a42', .42), mao=rb.Pedra('#f8ecdc', '#b98a68', .55), lenco=rb.Pedra('#c8502c', '#5a160e', .5), bolo=rb.Pedra('#e2a044', '#7a3c10', .34),
+    poe(F, V, pedras(pele=rb.Pedra('#f4cfa8', '#a85c36', .42), mao=rb.Pedra('#f3d3b0', '#a8623c', .50), lenco=rb.Pedra('#c8502c', '#5a160e', .5), bolo=rb.Pedra('#e2a044', '#7a3c10', .34),
         semente=rb.Pedra('#f7ead0', '#a07a4c', .5), cabelo=rb.Pedra('#7a4a2c', '#2c140a', .44), sobr=rb.Pedra('#6e432a', '#3a1c0e', .5)),
         campo='#123a36', z=.003, alto=.026)
     farinha = lambda l: np.exp(-(((l - [-44, -34, 72]) / [15, 9, 26]) ** 2).sum(1)) * np.clip(1.15 + .45 * np.sin(l[:, 0] * .30 + 1.5 * np.sin(l[:, 1] * .22)), 0, 1.5)
-    B.pinta(F, V, 'pele', mancha((40, -30, 74), (19, 15, 30)), '#ff8e74', .42); B.pinta(F, V, 'pele', farinha, '#fffaf0', .75, True)
+    B.pinta(F, V, 'pele', mancha((40, -30, 74), (19, 15, 30)), '#ff8e74', .42); B.pinta(F, V, 'pele', farinha, '#fffaf0', .45, True)
     B.pinta(F, V, 'pele', mancha((0, -40, 110), (11, 8, 20)), '#ff9a80', .30)
     return acaba_pintura(F)
 
@@ -329,12 +329,12 @@ def caracol3(Q, p, n, r, t, voltas=1.6, s=1, g=0., tag='cabelo', k=.0015):
 
 def gaio():
     """Gaio, the charioteer: twenty-four, burnt by the sun, the red band of his stable, and a grin with a corner missing."""
-    H = rc.mestra(.0); rc.familia(H, .5); rc.cordoes(H, 3.2); rc.sulcos_asa(H, .8); P = H['P']; P['queixo_l'] += 2; P['boca_l'] += 2.2; rc.soma(H, nariz_z=[(-8, 2.2, 7)], palpebra_b=[(3, 1.0, 9)], palpebra_c=[(6, -.4, 9)]); P['nariz_desvio'] = 2.0
+    H = rc.mestra(.0); rc.familia(H, .5); rc.cordoes(H, 3.2); rc.sulcos_asa(H, .8); P = H['P']; P['queixo_l'] += 2; P['boca_l'] -= .8; rc.soma(H, nariz_z=[(-8, 2.2, 7)], palpebra_b=[(3, 1.0, 9)], palpebra_c=[(6, -.4, 9)]); P['nariz_desvio'] = 2.0
     rc.linha(H, 'nariz_boca2', [(18.5, -35), (24, -41), (31, -50), (36.5, -60), (39, -69)], [.2, .7, .8, .5, 0], [.3, 1.2, 1.9, 1.5, 0], wv=2.6, wb=11, wt=3.4, e=2.4); q = rc.pessoa('um')
     H['pregas'] = [q['pregas'][0], []]; H['T']['prega_costas'] = q['T']['prega_costas']
-    C = cabeca_viva(H, 1.0, 9.5, 7.0, [((40, -30, 74), (19, 16, 26), (1.5, 3.8, 2.4)), ((29, -65, 82), (9, 9, 16), (3.0, 3.6, -1.0)), ((30, 20, 80), (20, 9, 24), (0, 3.6, 0), 1),
-        ((30, 20, 80), (20, 9, 24), (0, -1.0, 0), -1)], ([(9.5, 10.5), (17, 12.6), (27, 15.4), (37, 16), (46, 12.4), (53, 6)], dict(grosso=1.15, alto=1.0, n=90)), (-.10, -.03, .11), None, 'gaio')
-    M = rb.Massa(); B = Busto(M, C, (0, 1.7, 0)); Q = B.Q; dentes(B, H, 9.5, quebrado=0, largo=1.10); cabeleira(B, 'moco', 5)
+    C = cabeca_viva(H, 1.0, 7.0, 5.0, [((40, -30, 74), (19, 16, 26), (1.5, 3.8, 2.4)), ((29, -65, 82), (9, 9, 16), (3.0, 3.6, -1.0)), ((30, 20, 80), (20, 9, 24), (0, 3.6, 0), 1),
+        ((30, 20, 80), (20, 9, 24), (0, -1.0, 0), -1)], ([(9.5, 10.5), (17, 12.6), (27, 15.4), (37, 16), (46, 12.4), (53, 6)], dict(grosso=.80, alto=.72, n=90)), (-.10, -.03, .11), None, 'gaio')
+    M = rb.Massa(); B = Busto(M, C, (0, 1.7, 0)); Q = B.Q; dentes(B, H, 7.0, quebrado=0, largo=.98); cabeleira(B, 'moco', 5)
     # the band tied hard over the brow, its two ends in the wind of the course
     Q.grupo(); L = [(sin(a) * .0885, .062 - .020 * (1 - cos(a)) * .5 - .012 * max(0, -cos(a)), -.014 + cos(a) * .1085) for a in np.linspace(-pi, pi, 41)]
     for d in (-.0062, 0, .0062): Q.fio([v3(p) + (0, d, 0) for p in L], .0052, .003, 'faixa', None)
@@ -345,11 +345,11 @@ def gaio():
                 [.005, .0075, .0085, .0085, .006], k=.004, tag='faixa', m=5)
     # the leather bands laced round his ribs, the strap of the shoulder, the whip in his fist
     T = B.B; T.grupo()
-    for i in range(6): y = -.232 - .0185 * i; T.fio(na_pele(B, [(sin(a) * .17, y - .010 * cos(a * 2), -.040 + cos(a) * .15) for a in np.linspace(-1.7, 1.7, 47)], .0050, 4.), .0076, .0015, 'couro')
+    for i in range(6): y = -.232 - .0185 * i; T.fio(na_pele(B, [(sin(a) * .17, y - .010 * cos(a * 2), -.040 + cos(a) * .15) for a in np.linspace(-1.7, 1.7, 47)], .0036, 4.), .0062, .0010, 'couro')
     for s in (-1, 1):
-        [T.fio(na_pele(B, curva3([(s * (.112 + w), -.128, -.05), (s * (.106 + w), -.135, .03), (s * (.085 + w), -.170, .09), (s * (.062 + w), -.222, .12)], 8), .0050, 3.), .0068, .0015, 'couro') for w in (-.0072, .0072)]
+        [T.fio(na_pele(B, curva3([(s * (.112 + w), -.128, -.05), (s * (.106 + w), -.135, .03), (s * (.085 + w), -.170, .09), (s * (.062 + w), -.222, .12)], 8), .0036, 3.), .0046, .0010, 'couro') for w in (-.0105, -.0035, .0035, .0105)]
         T.elip(na_pele(B, [(s * .088, -.165, .085)], .008)[0], .0115, k=.002, tag='ouro')
-    q = v3(.165, 1.500, .120); vem = un((-.30, .75, .55)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .20, q, .044, .030, .02); c = mao(W_, q, vem, eixo=(.45, 1., -.25), lado=1, tag='mao', k=1.05); e = un((.45, 1., -.25))
+    q = v3(.165, 1.500, .120); vem = un((-.30, .75, .55)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .20, q, .044, .030, .02); c = mao(W_, q, vem, eixo=(.45, 1., -.25), lado=1, tag='mao', k=.90); e = un((.45, 1., -.25))
     M.raiz.grupo(); M.raiz.fio([c - e * .075, c + e * .02, c + e * .16], [.0125, .0125, .0095], .002, 'couro'); [M.anel(c + e * t, .0125, .0030, eixo_y((0, 0, 1), e) if False else mira(e), tag='ouro') for t in (-.070, .062, .150)]
     M.curva([c + e * .16, c + e * .26 + (.02, 0, .0), c + e * .30 + (.09, -.06, .02), c + e * .20 + (.10, -.16, .03), c + (.055, -.12, .03), c + (.03, -.02, .035)], [.0070, .006, .005, .0045, .004, .003], k=.002, tag='couro', m=8)
     V = rb.Vista(M, CAM(.36, -.02, alvo=(.012, 1.655, 0), abre=11.6)); F = fundo('#1c4a78', '#0d2140', '#4f8fb8', 42)
@@ -417,8 +417,8 @@ def domicia():
     for j in range(7):
         n = 13 - (j > 3) - (j > 5); h = j / 6
         for i in range(n):
-            u = (i + .5 + .5 * (j % 2) * .9 - .22) / n * 2 - 1; a = u * 1.42; larg = .084 - .012 * h; y = .052 + .098 * h * cos(u * 1.25) - .058 * abs(u) ** 2.2 * (1 - .4 * h)
-            z = .072 - .030 * h - .070 * abs(u) ** 2.4; p = v3(sin(a) * larg / sin(1.42) * .98, y, z); nn = un((sin(a) * .9, .15 + .5 * h, cos(a)))
+            u = (i + .5 + .5 * (j % 2) * .9 - .22) / n * 2 - 1; a = u * 1.42; larg = .084 - .012 * h; y = .050 + .100 * h * cos(u * 1.25) - .058 * abs(u) ** 2.2 * (1 - .4 * h)
+            z = .083 - .040 * h - .078 * abs(u) ** 2.4; p = v3(sin(a) * larg / sin(1.42) * .98, y, z); nn = un((sin(a) * .9, .15 + .5 * h, cos(a)))
             caracol3(Q, p + nn * .004, nn, .0118 * g.uniform(.92, 1.08), .0042, 1.45, 1 if u > 0 else -1, g.uniform(-.4, .4))
     for s in (-1, 1): [caracol3(Q, (s * (.079 + .001 * i), .004 - .021 * i, .014 - .004 * i), (s, 0, .5), .0100, .0038, 1.4, s) for i in range(3)]
     N = Q.em((0, .036, -.105), _rx(.25)); N.grupo(); N.elip((0, 0, 0), (.056, .056, .034), k=.01, tag='cabelo')
@@ -438,10 +438,12 @@ def domicia():
     T.elip((0, -.193, .061), (.010, .013, .006), k=.001, tag='ouro'); T.elip((0, -.193, .066), (.006, .009, .005), k=.001, tag='gema')
     gola_de_pano(T, entre([(-.060, -.140, -.090), (-.105, -.135, -.030), (-.120, -.190, .045), (-.090, -.270, .100), (-.020, -.330, .130)],
         [(-.120, -.150, -.090), (-.180, -.170, -.030), (-.200, -.240, .040), (-.170, -.310, .080), (-.120, -.360, .110)], 6), .0135, 'manto', seed=3)
+    gola_de_pano(T, entre([(.060, -.140, -.090), (.105, -.135, -.030), (.122, -.190, .040), (.120, -.270, .085), (.090, -.340, .115)],
+        [(.120, -.150, -.090), (.180, -.170, -.030), (.205, -.240, .030), (.205, -.310, .060), (.180, -.370, .080)], 6), .0135, 'manto', seed=5)
     # the open hand, and the dice that have just left it
     q = v3(.176, 1.432, .120); vem = un((-.02, .95, .45)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .20 + v3(.04, 0, -.02), q, .036, .0235, .02)
-    mao(W_, q, vem, palma=(-.55, .62, .35), lado=1, abre=.22, tag='mao', k=.86); W_.anel(q + vem * .002, .0285, .0036, mira(vem), tag='ouro')
-    dado(M, v3(.190, 1.600, .120), _rz(.35) @ _rx(.5) @ _ry(-.5), .036); dado(M, v3(.232, 1.682, .070), _rz(-.55) @ _rx(-.45) @ _ry(-.75), .036)
+    mao(W_, q, vem, palma=(-.55, .62, .35), lado=1, abre=.45, tag='mao', k=.86); W_.anel(q + vem * .002, .0285, .0036, mira(vem), tag='ouro')
+    dado(M, q + vem * .150 + v3(-.018, 0, .030), _rz(.35) @ _rx(.5) @ _ry(-.5), .036); dado(M, v3(.232, 1.682, .070), _rz(-.55) @ _rx(-.45) @ _ry(-.75), .036)
     V = rb.Vista(M, CAM(.46, -.03, alvo=(.044, 1.665, 0), abre=12.6)); F = fundo('#5c1c4c', '#260a26', '#a0506e', 44)
     poe(F, V, pedras(pele=rb.Pedra('#f8e6d0', '#b0745a', .38), mao=rb.Pedra('#f8e6d0', '#b0745a', .40), labio=rb.Pedra('#c4504a', '#6e1a20', .30), cabelo=rb.Pedra('#a4562a', '#34120a', .40),
         sobr=rb.Pedra('#5a2c18', '#2a120a', .5), manto=rb.Pedra('#3f6f9c', '#122640', .46), gema=rb.Pedra('#a02038', '#3c0612', .16), perola=rb.Pedra('#fbf4ea', '#a89a98', .2),
