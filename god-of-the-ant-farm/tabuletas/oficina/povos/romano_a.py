@@ -1,4 +1,4 @@
-# romano_a: the Roman cameos, first hand — the gods and the augur (jupiter marte netuno jano minerva plutao vulcano venus vesta augure);
+# romano_a: the Roman cameos, first hand — the gods and the augur (jupiter marte netuno jano minerva plutao vulcano vesta augure);
 # and the KIT of the Roman figures, modelled in clay in the round (romano_a_barro.c looks at it) and pressed into a cameo: from romano_a import *
 #
 #   B = Barro(); B.novo('pele')                             a body of clay; everything after melts into it (k), until the next novo(matter)
@@ -1268,12 +1268,12 @@ def vulcano():
         B.novo('pele'); torso(B, J, 1.14, 1.35); [braco(B, J, l, 1.34) for l in 'de']; h_ = un(V(.55, .84, .12)); e1 = mao(B, J['md'], J['md'] - J['cd'], (.4, -.2, 1), 'punho', h_, .017, 1.25)
         d_ = un(V(1, -.10, .05)); e2 = mao(B, J['me'], J['me'] - J['ce'], (0, -1, .2), 'punho', d_, .018, 1.2)
         # the workman's tunic, and the leather over it: a bib, its straps, its skirt
-        tunica(B, J, 'mel', .5, (.24, .29), 13, 5, 1.14, manga=.26, cinto=None); u0 = J['u']; b0, b1 = roda(c + u0 * .02, J['Rp'], .203, .192, 44, 13), roda(q + V(0, .11, 0), J['Rq'], .175, .200, 58, 13); B.novo('escuro2')
-        pano(B, [b0, b0 * .5 + b1 * .5 + V(0, 0, .02), b1], 3, seed=5, fundo=.10, quina=.04, bainha=0); B.fio(b0, .012, .003)
+        tunica(B, J, 'mel', .5, (.24, .29), 13, 5, 1.14, manga=.26, cinto=None); u0 = J['u']; b0, b1 = roda(c + u0 * .02, J['Rp'], .215, .200, 44, 13), roda(q + V(0, .11, 0), J['Rq'], .215, .235, 58, 13); B.novo('escuro2')
+        pano(B, [b0, b0 * .5 + b1 * .5 + V(.005, 0, .035), b1], 5, seed=5, fundo=.16, quina=.04, bainha=0); B.fio(b0, .012, .003)
         [B.fio(_curva3([p_, (p_ + J[o_] + V(k_, .06, .02)) / 2 + V(0, .02, .05), J[o_] + V(k_, .085, .01)], 9), .020, .003, .5, (0, 0, 1)) for p_, o_, k_ in ((b0[1], 'od', .05), (b0[-2], 'oe', -.03))]
         r_ = roda(q + V(0, .13, 0), J['Rq'], .195, .222, 64); r2 = roda(q - V(0, .42, 0), J['Rq'], .300, .335, 60); B.novo('escuro2')
-        pano(B, [r_, r_ * .5 + r2 * .5 + V(0, 0, .02), r2], 5, seed=12, fundo=.14, quina=.08); B.novo('sarda'); B.fio(roda(q + V(0, .125, 0), J['Rq'], .226, .254, 110), .030, .003, .5, (0, 0, 1))
-        B.novo('ouro'); B.anel(q + V(0, .125, 0) + J['Rq'][:, 0] * .235, .030, .007, J['Rq'][:, 0])
+        pano(B, [r_, r_ * .5 + r2 * .5 + V(0, 0, .02), r2], 5, seed=12, fundo=.14, quina=.08); B.novo('sarda'); B.fio(roda(q + V(0, .120, 0), J['Rq'], .262, .290, 110), .030, .003, .5, (0, 0, 1))
+        B.novo('ouro'); B.anel(q + V(0, .125, 0) + J['Rq'][:, 0] * .272, .030, .007, J['Rq'][:, 0])
         rosto(B, J, .29, lambda b: (b.novo('cabelo'), cachos(b, .058, .024, 190, 4), b.novo('cabelo'), barba(b, .95, 5, 170, .032, .030), b.novo('mel'),
             b.elip(SK + V(-.09, .20, 0), SR * V(1.0, .98, 1.10), rz(14), .01), b.elip(SK + V(-.17, .42, 0), (.18, .16, .19), None, .08), b.caixa((.20, -.33, 0), (.62, .42, .6), rz(14), .01, .02, 1),
             b.fio(_curva3([(-.44, .10, .10), (-.30, .10, .33), (-.05, .19, .385), (.20, .29, .28), (.33, .345, .0)], 13), .030, .01)), dict(nariz=.2, corcova=.7, testa=1., cenho=1., cheio=.3),
@@ -1294,47 +1294,6 @@ def vulcano():
     B = Barro(); o = V(X - .01, Yb + .03, .3); faiscas(B, o, rad(8), rad(100), .07, .44, 70, 'fogo', 3, .0042, .3); B.novo('fogo')
     [B.fio([o + V(cos(a), sin(a), 0) * .015, o + V(cos(a), sin(a), 0) * L], [.006, .0006], .002) for a, L in zip(np.linspace(rad(12), rad(168), 13), g.uniform(.05, .10, 13))]
     assenta(F, B, z0=.020, alto=.012, sombra=0); clareia(F, X, Yb + .03, .20, '#ff9a40', .32); lambe(F, X, Yb + .06, .50, '#ff5a24', .60); return fecha(F)
-
-
-def venus():
-    F = campo('#d98a86', '#5a2440', (.40, .66), .62, 71, .06); G = campo('#3f9c9c', '#0b3a46', (.40, .10), .5, 72); f = suave(.300, .285, F.Y)[..., None]
-    F.c = (F.c * (1 - f) + G.c * f).astype(np.float32); clareia(F, .40, .62, .30, '#ffe6cc', .45); B = Barro()
-    nuvem(B, [(.0, .40, 0), (.10, .42, 0), (.20, .37, 0)], .040, 'leite', 3, 4); nuvem(B, [(.62, .36, 0), (.74, .42, 0), (.82, .40, 0)], .040, 'leite', 4, 4)
-    assenta(F, B, z0=.001, alto=.005, veu=.45, cor_veu='#c87a80', sombra=.15); B = Barro(); onda(B, -.05, .85, .20, .085, 7, 'turquesa', 'pele', 0, 5, 1)
-    assenta(F, B, z0=.002, alto=.008, veu=.22, cor_veu='#2f7f86', sombra=.25); B = Barro()
-    # the shell: ribs that open from its hinge, seen from above its lip
-    C = V(.40, .045, -.02); B.novo('mel'); n = 17
-    for i in range(n):
-        a = pi * (.02 + .96 * i / (n - 1)); e = V(cos(a) * .335, sin(a) * .205, .0)
-        B.fio(_curva3([C + e * .06, C + e * .55 + V(0, 0, .035), C + e * .93 + V(0, 0, .02), C + e * 1.02 + V(0, 0, -.01)], 11), [.006, .022, .033, .024], .003, .7, (0, 0, 1))
-    assenta(F, B, z0=.005, alto=.012, sombra=.5); B = Barro(); s = .450
-    with B.em((.395, .056, 0), None, s):
-        J = pose((.0, .95, 0), olha=82, olha_q=100, inclina=-5, mao_d=(-.42, 1.30, .22), cot_d=(-.6, -1, .1), mao_e=(.40, 1.66, .10), cot_e=(1, -.3, .1), olha_c=52, sobe=-2, tomba=5, ombro=.90,
-            pe_d=(-.10, .09, .02), pe_e=(.16, .09, .12)); pe, c, q = J['pe'], J['c'], J['q']
-        # the cloak, that the wind makes a sail of
-        arco = _curva3([J['md'] + V(-.03, -.02, -.02), (-.64, 1.52, -.10), (-.56, 1.80, -.14), (-.20, 1.98, -.16), (.18, 1.99, -.14), (.42, 1.88, -.08), J['me'] + V(.03, .04, -.02)], 40)
-        dentro = _curva3([J['md'] + V(.01, -.03, -.02), (-.45, 1.48, -.12), (-.40, 1.68, -.16), (-.12, 1.82, -.18), (.12, 1.84, -.16), (.30, 1.78, -.10), J['me'] + V(.01, .0, -.02)], 40)
-        B.novo('purpura'); A_ = [arco * (1 - f) + dentro * f + V(0, 0, .05 * sin(pi * f)) for f in np.linspace(0, 1, 9)]
-        [B.fio(a, .044 * np.interp(np.linspace(0, 1, 40), [0, .12, .5, .88, 1], [.35, .8, 1, .8, .35]) * (1.15 if i in (0, 3, 5, 8) else .70), .008, .75, (0, 0, 1)) for i, a in enumerate(A_)]
-        capa(B, [[J['md'] + V(-.03, .02, .0), J['md'] + V(.02, .0, .02)], [J['md'] + V(-.16, -.22, -.02), J['md'] + V(.0, -.24, .02)], [J['md'] + V(-.36, -.44, -.04), J['md'] + V(-.10, -.52, .0)],
-            [J['md'] + V(-.58, -.52, -.04), J['md'] + V(-.28, -.76, .0)]], 'purpura', 9, 4)
-        capa(B, [[J['me'] + V(.0, .02, -.04), J['me'] + V(.05, .02, -.04)], [J['me'] + V(.09, -.20, -.10), J['me'] + V(.20, -.12, -.03)],
-            [J['me'] + V(.08, -.50, -.04), J['me'] + V(.34, -.36, -.04)], [J['me'] + V(.0, -.78, -.04), J['me'] + V(.32, -.72, -.04)]], 'purpura', 9, 6)
-        B.novo('pele'); [braco(B, J, l, .84) for l in 'de']; mao(B, J['md'], J['md'] - J['cd'], (.2, -1, .2), 'cuia', e=.95); mao(B, J['me'], J['me'] - J['ce'], (-.4, 0, 1), 'cuia', e=.95)
-        [_pe(B, J['t' + l], un(V(.25 if l == 'e' else -.35, -.35, 1)), V(0, 1, 0), .85) for l in 'de']
-        tunica(B, J, 'pano', .88, (.20, .25), 19, 8, .90, fem=True, manga=.42, cinto='ouro', sopro=(-.10, .02, .0))
-        rosto(B, J, .285, lambda b: (b.novo('mel'), coque(b, 5, solto=0), [mecha(b, q_, .055, .05, i, .6, .006, V(0, 0, 1), .06, -1, 19, i, vezes=1.3) for i,
-            q_ in enumerate(([(-.30, -.16, -.12), (-.55, -.35, -.12), (-.80, -.40, -.1), (-1.15, -.28, -.1)], [(-.28, -.22, -.05), (-.50, -.50, -.05), (-.80, -.62, -.05), (-1.10, -.58, -.05)],
-            [(-.26, -.12, .0), (-.60, -.20, .0), (-.90, -.18, 0), (-1.25, -.02, 0)]))], bandos(b), tiara(b, 'ouro', .22)), dict(fem=True), dict(mira=.1, baixa=.2))
-    for i, (x, y, r) in enumerate(((.105, .125, .046), (.180, .075, .040), (.655, .100, .048), (.735, .150, .036), (.055, .060, .034), (.590, .055, .036))):
-        rosa(B, (x, y, .12), r, rx(-24 + 8 * (i % 3)) @ ry(14 * (-1) ** i), 'rosa', i)
-        [B.novo('folha') and B.fio(_curva3([(x, y, .10), (x + cos(a) * r * 1.0, y + sin(a) * r * 1.0, .115), (x + cos(a) * r * 1.7, y + sin(a) * r * 1.7, .10)], 7), [.004, r * .30, .001], .002, .35,
-            (0, 0, 1)) for a in (.5 + i, 2.6 + i)]
-    for x, y, e, v, a in ((.165, .600, .19, False, 8), (.655, .620, .17, True, -12), (.690, .420, .13, True, 6)):
-        with B.em((x, y, .10), rz(a), e): pomba(B, v)
-    for i in range(9):
-        x, y = ((.09, .47), (.25, .44), (.61, .50), (.56, .74), (.23, .76), (.72, .53), (.10, .34), (.70, .29), (.30, .30))[i]; B.novo('rosa'); B.elip((x, y, .08), (.013, .0085, .004), rz(40 * i))
-    assenta(F, B, z0=.007, alto=.026, sombra=.5); return fecha(F)
 
 
 def vesta():
@@ -1435,6 +1394,6 @@ def augure():
         (0, 0, 1)) for x in g.uniform(0, .8, 60)]; assenta(F, B, z0=.007, alto=.026, sombra=.55); return fecha(F)
 
 
-FAZ = dict(jupiter=jupiter, marte=marte, netuno=netuno, jano=jano, minerva=minerva, plutao=plutao, vulcano=vulcano, venus=venus, vesta=vesta, augure=augure)
+FAZ = dict(jupiter=jupiter, marte=marte, netuno=netuno, jano=jano, minerva=minerva, plutao=plutao, vulcano=vulcano, vesta=vesta, augure=augure)
 MATS.update(violeta=('#5c4a86', '#1c1438', .42, 0, .25), palha2=('#e6bd62', '#7a4a14', .44, 0, .2), labio=('#e0a183', '#93503a', .34, 0, .1), iris=('#8f6238', '#4a2a16', .20, 0, .0), escuro2=('#6a5148', '#1d1211', .42, 0, .2))
 if __name__ == '__main__': banca('romano', FAZ)
