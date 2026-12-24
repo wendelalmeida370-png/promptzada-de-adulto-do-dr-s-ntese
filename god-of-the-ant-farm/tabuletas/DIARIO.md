@@ -24,6 +24,7 @@ O que se decidiu, o que quebrou e por quê. O mais novo embaixo.
 - **Deitado, o título ficava por cima das tabuletas**: a coluna era a do PC. Deitado, o nome vai para cima e os botões para baixo.
 - **Os sons nunca se adiantavam**: a página pedia `T.Som.prepara()` sem dizer quais e antes do primeiro toque, quando o navegador ainda não deixa. Pede-se agora o banco da mesa, logo depois do primeiro toque.
 - **A fala do rival debaixo da fita do poder**, no celular: as duas moram no mesmo canto. Com a fita no ar, a fala espera.
+- **As oferendas ganhas numa caixa preta**: a sombra que se pôs debaixo de cada uma, no altar, entrou também no retrato pequeno. O retrato tira a sombra.
 - **A prova que parava o relógio da página**: parar o `requestAnimationFrame` inteiro travava as telas. As provas param só o relógio do jogo (`T.Cena.manual`).
 
 ## O que se mediu
