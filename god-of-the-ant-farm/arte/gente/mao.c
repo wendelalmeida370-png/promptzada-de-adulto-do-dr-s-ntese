@@ -232,7 +232,7 @@ static F pele(F x, F y, F z, int *mat) {
 
 static F campo_(F x, F y, F z, int *mat) {
   int m; F d = pele(x, y, z, &m);
-  for (int i = 0; i < NTQ; i++) { F o = toque(TQ + i, x, y, z); if (o > 12) continue; F s = TQ[i].mole; if (s <= 0) { d -= P(incha) * sst(3.5f, 0, fabsf(d)) * sst(5, .3f, o); d = smax(d, -o - P(aperta), .5f); } else { d -= P(rebordo) * sst(4.f, 0, fabsf(d)) * sst(.2f, 1.6f, o) * sst(7.5f, 2.4f, o); d = smax(d, d * s - o * (1 - s), .8f); } }
+  for (int i = 0; i < NTQ; i++) { F o = toque(TQ + i, x, y, z); if (o > 12) continue; F s = TQ[i].mole; if (s <= 0) { d -= P(incha) * sst(3.5f, 0, fabsf(d)) * sst(5, .3f, o); d = smax(d, -o - P(aperta), .5f); } else { d -= P(rebordo) * sst(4.f, 0, fabsf(d)) * sst(.2f, 1.6f, o) * sst(7.5f, 2.4f, o); d = smax(d, d * s - o * (1 - s), 1.9f); } }
   if (mat) *mat = m; return d;
 }
 void campo(const F *p, long n, F *d, int *m) {

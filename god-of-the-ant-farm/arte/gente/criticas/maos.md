@@ -185,3 +185,7 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
    - um corte medido do pulso aos nós: 4 mm de carne a mais sobre os ossos da palma e um degrau a 50 mm do pulso → era o antebraço, que seguia direito por baixo da pele da mão até ali; agora morre aos poucos ao longo do dorso
    - o dorso dele na caneca parecia inchado → achatou, e os tendões leem-se até ao pulso
    - o dorso dela também → 3 mm mais fino a meio, uma curva só do antebraço ao indicador
+49. **As cinco fotos inteiras, ao lado das de antes**
+   - na dupla, a mão dela com manchas em degraus → não é a forma: é a luz do estúdio, com poucas direções a fazer a sombra da caneca; as fotos juntam agora seis voltas da mesma luz
+   - o braço dele visto só: as marcas dos dedos dela com a beira dura, como botões → a carne arredonda na beira (1,9 mm em vez de 0,8)
+   - o resto ganhou das de antes em todas: as juntas já não são canos, o indicador dela assenta inteiro, o dorso dele tem veias lisas que mergulham no punho
