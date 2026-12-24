@@ -61,7 +61,7 @@ E à noite, quando o sol já não ajuda, cada uma fica com **uma chama só**, a 
 
 **1. A árvore das amarras.** À porta de cada cadeia há um tronco vivo, com brotos, e **enrolada nele, em faixas deitadas, a tira que atou cada pessoa que dali
 saiu livre**. As velhas são cinzentas e já fazem parte da casca. A mais nova é clara e ainda tem a ponta solta. Quem sai enrola a sua, com as próprias
-mãos, à altura do peito. Os gregos faziam-no de verdade, no bosque de Fliunte (Pausânias 2.13 [H §1.2]). Uma cadeia nova tem a casca nua; uma antiga
+mãos, à altura do peito. Os gregos faziam isso de verdade, no bosque de Fliunte (Pausânias 2.13 [H §1.2]). Uma cadeia nova tem a casca nua; uma antiga
 e justa está vestida até o chão. Lê-se da rua, sem uma palavra: **daqui se sai.**
 
 ![À porta de uma cadeia: ela enrola a tira de quem saiu](onda-c/arvore.png)
@@ -83,7 +83,7 @@ a quem nunca foi preso nem soldado.
 
 ### E um lugar que não é para fazer parar
 
-O cercado não tem peça herói, nem raio de luz, nem moldura. Ali o sol está em toda a parte, e é por isso que falta sombra. Da rua não se vê uma cena: veem-se
+O cercado não tem peça herói, nem raio de luz, nem moldura. Ali o sol está em toda parte, e é por isso que falta sombra. Da rua não se vê uma cena: veem-se
 pedaços de gente entre os paus. O que há de bonito **só se ouve**: uma voz baixa, sem instrumento, que se cala quando você chega. Cada um tem nome, está
 sentado com os da sua cidade, e tem quatro saídas. **Quem passa pode dar água, dar pão, dizer uma palavra, ou abrir o portão**, e aí responde por isso.
 
@@ -354,7 +354,7 @@ O feixe da manhã das primeiras cidades é o único que o vizinho pode tirar: en
 
 É o achado mais importante das leituras, e a primeira frente da onda. **Hoje a lei existe no código e quase nunca no mundo:**
 
-| O que se mediu nos mundos prontos | Porquê | O que a onda muda |
+| O que se mediu nos mundos prontos | Por quê | O que a onda muda |
 |---|---|---|
 | **Megalópole: 54 crimes, 54 sem cadeia**; 5 cadeias de pé, todas vazias. Metrópole: 47 de 47 [P] | a cidade do crime não tem cadeia: é o último desejo do planejador, podada pela obra grande (`js/village.js:1620, 1700–1708`); em Argos, 117 buscas sem achar um lote de 8 m; noutras, falta a pedra (30; `js/crime.js:41, 63`) | a cadeia ganha **a sua própria prioridade** (abaixo). **E enquanto não há cadeia: a cela de guarda do quartel** (2 lugares); e, sem quartel, **a marcha** até a cadeia do povo mais perto |
 | **A pena não dura**: quem é preso às 23h sai à meia-noite, para uma rua escura (`js/crime.js:345`) | conta-se `S.day >= v.jailUntil` | contam-se **meios-dias vividos**; sai-se ao primeiro nascer do sol depois do último (t 0,02 a 0,05) |
@@ -407,7 +407,7 @@ povo mais perto; os que dormem no quartel voltam para casa; as armas ficam no li
 | `incendio` | os presos soltos no fogo | `cadeia` a3 | nada |
 
 **E uma medida de todas juntas**, no fim: dez sementes, 40 anos, `qa/oficio-eco.js` e `qa/sociedade-eco.js`: a gente, os nascimentos, os casais, os mortos de guerra, as moedas e a madeira, cada um a ± 10 % do mundo de antes. A impressão digital igual só se pede **com todas desligadas**. Uma que não couber na faixa
-afina-se ou fica desligada, e a onda sai na mesma: o desenho vive com o que o mundo der.
+afina-se ou fica desligada, e a onda sai do mesmo jeito: o desenho vive com o que o mundo der.
 
 **A marcha.** Até 45 casas de caminho (Argos a Corinto são 41; as outras medidas, 19 a 38 [P]). O tempo vem do **caminho**: comprimento dividido pelo passo, mais um quarto de folga; hoje um limite de 80 s põe o preso na cela de repente (`js/crime.js:299–345`). O guarda morre no caminho: o preso está solto, e
 é fuga. Cai a noite: param na cidade mais perto do caminho. O save no meio: a marcha recomeça de onde estavam.
@@ -427,9 +427,9 @@ cidade da pessoa logo na linha seguinte, sem perguntar.
 | `js/village.js:2459` perdido em terra inimiga | cativo | fica nessa cidade, livre; o dia da cidade lhe dá quem o crie |
 | `js/fleets.js:481, 506` navio tomado, náufrago de batalha | cativo na capital do outro | desembarca livre, igual |
 | `js/expeditions.js:861` quem fica para trás | cativo | não se escolhe um menor; se só houver menores, ninguém fica |
-| `js/expeditions.js:1405` náufrago | cativo | o ramo do hóspede, que já lá está: água, comida e um canto perto do fogo |
+| `js/expeditions.js:1405` náufrago | cativo | o ramo do hóspede, que já existe: água, comida e um canto perto do fogo |
 | `js/story-deeds.js:320`, `js/story-lib.js:617` as histórias | cativo | a história escolhe outra pessoa, ou não acontece |
-| `js/devmode.js:258` a mão de quem prova | cativo | recusa, e diz porquê |
+| `js/devmode.js:258` a mão de quem prova | cativo | recusa, e diz por quê |
 
 A C0b refaz esta lista com uma busca por `enslave(`, `capture(` e `captive =`: `js/activity.js:875–876` já embrulha o `G.War.enslave` e tem de devolver a resposta.
 
@@ -461,7 +461,7 @@ A C0b refaz esta lista com uma busca por `enslave(`, `capture(` e `captive =`: `
 | **O quartel** | | | |
 | `G.Quartel.gente(b)` (abaixo) | o escudo de cada um, com o seu sinal | a parede; na egípcia, os trilhos | o comandante (29) |
 | está de serviço fora, ou em campanha | a marca mais clara do escudo; o pano dobrado no catre | | a família |
-| morreu, há 12 dias ou menos (`b.qt`) | o catre até às cordas; em cima, **uma** coisa pequena dele | | quem lá dorme |
+| morreu, há 12 dias ou menos (`b.qt`) | o catre só com as cordas; em cima, **uma** coisa pequena dele | | quem lá dorme |
 | `alarmT > 0` | o armeiro vazio, a porta aberta de par em par, um banco caído | | |
 | o soldo pago hoje (livro, `js/polity.js:222, 410`) | a arca aberta | ao pé do estandarte | |
 | o povo não pagou | a arca aberta e vazia: um dia só | | todos |
@@ -851,13 +851,13 @@ C0a ─┬─ C0b (uma mudança por commit) ───────────┐
      └─ C5 ──────────────┴── C7 ──┴── junta ────┴── a medida de todas ── os mundos prontos, as fotos
 ```
 
-C1, C2, C3 e C5 andam ao mesmo tempo depois da C0a; a C2 pode começar já, que as medidas estão no §5 e no §11. **O desenho nunca espera pela C0b**: o palco dá-lhe presos, soldados e cativos. A C4 começa
+C1, C2, C3 e C5 andam ao mesmo tempo depois da C0a; a C2 pode começar já, que as medidas estão no §5 e no §11. **O desenho nunca espera pela C0b**: o palco lhe dá presos, soldados e cativos. A C4 começa
 pelo sombreador e pela câmera, que não esperam ninguém, e fecha com as plantas da C3. A C6 e a C7 escrevem as regras puras logo contra os campos
 vazios. Com quatro mãos: C0a; depois C0b, C2, C3, C1; depois C5, C4, C6, C7. **Primeiro uma torre, um rasgo e uma
 grade**: três protótipos, antes de se fazer dezoito.
 
 **Do que depende.** Quatro nomes que este contrato usa **ainda não estão no código**: `Dc.vivo` e a sombra do prego (B6), a palha `noite: 1` (B0), a barra do povo (B4), e o `In.PAPEIS`/`In.postoRule` (frente O). Se a onda C andar antes da B, a C0a escreve a `noite: 1`
-e a C6 o `Dc.vivo`, com os nomes delas, e a B encontra-os feitos. Também S (o assento), V (o linho, o algodão), W (a moeda do cofre).
+e a C6 o `Dc.vivo`, com os nomes delas, e a B os encontra feitos. Também S (o assento), V (o linho, o algodão), W (a moeda do cofre).
 
 **Uma subida de versão por tipo** (`VERSION_T.cadeia`, `.quartel`, `.torre`, `.cercado`), um catálogo (`node qa/catalogo.js gera cadeia,quartel,torre,cercado`), **uma** geração de mundos prontos,
 no fim, com a onda B.
