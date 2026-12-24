@@ -80,7 +80,8 @@
         if (r > 2) { no.classList.remove('clarao'); void no.offsetWidth; no.classList.add('clarao'); } });
       const d = T.CARTAS[c.id], leg = qq('.a-leg')[i]; leg.innerHTML = `<b class="nome">${T.esc(d.nome)}</b><small class="r-${d.rar}">${K.NOME_RAR[d.rar]}${c.ouro ? ' · dourada' : ''}</small><em>${
         c.nova ? 'Nova!' : c.dourou ? 'Virou ouro' : '+' + c.po + ' de pó'}</em>`; depois(d3 && r > 3 ? 1500 : 420, () => leg.classList.add('veio'));
-      if (viradas === saiu.cartas.length) depois(d3 && r > 3 ? 1900 : 700, () => { fase = 'fim'; if (d3) T.tenta('telas.arca3', poe3); palco.classList.add('pronto'); dica.textContent = 'Toque numa para ver de perto'; const n = e.arcas.length;
+      if (viradas === saiu.cartas.length) depois(d3 && r > 3 ? 1900 : 700, () => { fase = 'fim'; if (d3) T.tenta('telas.arca3', poe3); palco.classList.add('pronto');
+        dica.textContent = 'Toque numa para ver de perto'; const n = e.arcas.length;
         q('.pe-bts').innerHTML = `${n ? `<button class="botao" data-ac="mais">Outra arca (${n})</button>` : ''}<button class="botao ouro" data-ac="segue">Guardar no Álbum</button>`; S.som('arca.fim');
         T.Guarda.grava(); });
     };

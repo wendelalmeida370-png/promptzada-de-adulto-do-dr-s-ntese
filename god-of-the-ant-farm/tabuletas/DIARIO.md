@@ -1,0 +1,33 @@
+# Diário das Tabuletas
+
+O que se decidiu, o que quebrou e por quê. O mais novo embaixo.
+
+## O que se decidiu
+
+- **A regra é uma fila de acontecimentos.** O `regra.js` resolve a rodada inteira de uma vez e devolve o que aconteceu, em ordem; a mesa só conta, uma coisa por vez. Por isso o que decide aparece sempre na ordem em que decidiu.
+- **A vitória diz por quê em cinco palavras** («13 a 6: Quetzalcóatl levou a Coroa»). A causa é a rodada que passou alguém à frente pela última vez; se ninguém passou, a oferenda mais gorda de quem ganhou.
+- **A lição é a primeira partida**, não um texto antes dela. A mesa é sempre a mesma; cada passo acende só o que se toca. Quem já sabe tem «Já sei jogar» na capa e debaixo do pergaminho. A página escrita fica em Ajustes, para quem prefere ler.
+- **Uma lição, uma ideia por rodada**: 1 a força, 2 o poder, 3 os dois juntos, 4 a chama, 5 a conta em ordem, 6 o milagre, 7 dobrar.
+- **O segundo Jogar.** Escolher levanta a tabuleta e diz o que ela fará aqui; só o botão joga. Um toque errado nunca custa uma rodada.
+- **A capa são tabuletas de verdade**, de pé no feltro da mesa em que se vai jogar. Cada uma só se levanta quando a sua pintura chegou: nenhuma aparece em branco.
+- **A gentileza dos primeiros rivais** (`J.brando`). Medido: quem joga quase ao acaso ganhava 30 % das quatro primeiras mesas, e a campeã só 8 %. Um presente que começa com quatro derrotas não é um presente. Nas primeiras vitórias o rival às vezes joga uma qualquer; e quem perde seguidamente para o mesmo rival o encontra mais distraído. Hoje o novato ganha perto de 65 % da primeira mesa e 55 % das duas seguintes; quem pensa, de 72 a 95 %. Só na primeira roda e só na Jornada.
+- **As pequenas são fotografias** (`arte/mini`). O Álbum mostrava cada tábua pintando-a na placa, uma por uma, com a cor e o relevo cheios: 29 tabuletas pediam 5 MB. As pequenas pesam uns 20 KB cada e aparecem na hora; as douradas continuam pintadas na hora.
+- **Os relevos guardados em qualidade 66** (`oficina/aperta.py`): dez MB a menos, e a diferença não se acha nem com as duas lado a lado.
+- **O brilho é do metal, não da tinta.** A luz batia na tinta como em plástico e lavava a pintura. A tinta agora quase não brilha; o ouro, sim.
+
+## O que quebrou, e por quê
+
+- **A tabuleta em branco na capa**: a tábua se levantava antes de a pintura chegar. Agora espera por ela.
+- **O resultado premiava a tabuleta errada**: somava pela última jogada, e na rodada do destino a que decide é a do monte. A conta agora é a da mesa.
+- **A lição prendia o dedo na pergunta do milagre**: a pergunta cobria o pergaminho e nada estava aceso. Os passos de pergunta apontam para o próprio botão dela.
+- **«A glória dele» para a Tita**: a frase sem causa supunha um homem. Agora diz o nome.
+- **Deitado, o título ficava por cima das tabuletas**: a coluna era a do PC. Deitado, o nome vai para cima e os botões para baixo.
+- **Os sons nunca se adiantavam**: a página pedia `T.Som.prepara()` sem dizer quais e antes do primeiro toque, quando o navegador ainda não deixa. Pede-se agora o banco da mesa, logo depois do primeiro toque.
+- **A fala do rival debaixo da fita do poder**, no celular: as duas moram no mesmo canto. Com a fita no ar, a fala espera.
+- **A prova que parava o relógio da página**: parar o `requestAnimationFrame` inteiro travava as telas. As provas param só o relógio do jogo (`T.Cena.manual`).
+
+## O que se mediu
+
+- Uma partida: 178 a 185 segundos de mesa sem contar o tempo de pensar; perto de 16 por rodada (a rodada abre em 2,6, a virada 2,6, o duelo 2,8, cada poder 0,8, levar 1,6, comprar 1 a 1,5; um milagre ou uma dobra, 2,6; o destino final, 8,5). Com o tempo de pensar, uns quatro minutos.
+- A lição: perto de 160 segundos.
+- A liderança troca de mãos 1,1 vez por partida; 39 % de quem estava atrás na quarta rodada vira; a última rodada decide 28 %.

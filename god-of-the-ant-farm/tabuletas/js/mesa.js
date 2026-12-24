@@ -234,7 +234,8 @@
     e.setAttribute('aria-label', `O seu milagre: ${m.nome}. ${m.texto || ''}${M.armado ? ' Está armado.' : ''}`); };
   const faces = async (e, ids, w) => { for (const id of ids) {
       const b = e.querySelector(`[data-id="${CSS.escape(id)}"]`) || e.querySelector(`[data-ver="${CSS.escape(id)}"]`); if (!b || b.querySelector('canvas')) continue;
-      const c = await T.tenta('mesa.face', () => T.Tabuleta.face(id, w || 220, {})); if (c) { b.innerHTML = ''; b.appendChild(c); } } };
+      const c = await T.tenta('mesa.face', () => (T.TelasArte && T.TelasArte.face ? T.TelasArte : T.Tabuleta).face(id, w || 220, {})); if (c) { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height;
+        d.getContext('2d').drawImage(c, 0, 0); b.innerHTML = ''; b.appendChild(d); } } };
   const listaHtml = (ids, attr) => `<div class="mz-lista">${ids.map(id => `<button ${attr}="${esc(id)}" aria-label="${esc(T.CARTAS[id].nome)}"><span>${esc(T.CARTAS[id].nome)}</span></button>`).join('')}</div>`;
   M.apertaMilagre = async () => {
     const m = R().MILAGRES[M.mil]; if (!m || !M.s) return;

@@ -222,7 +222,8 @@ void compoe() {
   li.color = vec3( 1., .85, .66 ) * ( 1. - .55 * metalnessFactor ) * ${ k } * ( 1. - .86 * smoothstep( .1, .85, dot( nf, lc ) ) ) * ( 1. - uSom * .5 ); li.visible = true; RE_Direct( li, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }
 `;
   Pl.fragPars = FRAG_PARS;
-  const JEITO = { romano: [.40, .46, 0, 0], grego: [.44, .40, 0, 0], egipcio: [.55, .58, .8, 0], nordico: [.64, .62, 1, 0], asteca: [.74, .66, 0, 0], classico: [.62, .50, 0, 0], formigas: [.16, .22, 0, 1] };   // a aspereza da moldura, a da pintura, o veio, o vidro
+  const JEITO = { romano: [.40, .46, 0, 0], grego: [.44, .40, 0, 0], egipcio: [.55, .58, .8, 0], nordico: [.64, .62, 1, 0], asteca: [.74, .66, 0, 0], classico: [.62, .50, 0, 0],
+    formigas: [.16, .22, 0, 1] };   // a aspereza da moldura, a da pintura, o veio, o vidro
   const PEDRA = ['#8a7a62', '#2f9a5c', '#2b62d8', '#e0483a', '#a86bff'];
   const cor = c => new THREE.Color(c);
 
@@ -231,22 +232,27 @@ void compoe() {
   Pl.nova = function (povo, cacos) {
     const q = Tb.cor(povo), j = JEITO[povo] || JEITO.romano, c = cor(q.campo), t = cor(q.tabua), b = x => Math.round(x * 255), sr = x => { const y = x.clone().convertLinearToSRGB(); return [b(y.r), b(y.g), b(y.b)]; };
     const u = {
-      uMol: { value: Pl.liso('t' + povo, ...sr(t), true) }, uMolR: { value: Pl.liso('n', 128, 128, 0) }, uMolM: { value: Pl.liso('m', 0, 0, 0) }, uPin: { value: Pl.liso('c' + povo, ...sr(c), true) }, uPinR: { value: Pl.liso('n', 128, 128, 0) }, uPinZ: { value: Pl.liso('z', 26, 26, 26) },
+      uMol: { value: Pl.liso('t' + povo, ...sr(t), true) }, uMolR: { value: Pl.liso('n', 128, 128, 0) }, uMolM: { value: Pl.liso('m', 0, 0, 0) }, uPin: { value: Pl.liso('c' + povo, ...sr(c), true) },
+        uPinR: { value: Pl.liso('n', 128, 128, 0) }, uPinZ: { value: Pl.liso('z', 26, 26, 26) },
       uTex: { value: Pl.liso('m', 0, 0, 0) }, uVer: { value: Pl.liso('c' + povo, ...sr(c), true) }, uVerR: { value: Pl.liso('n', 128, 128, 0) }, uRac: { value: Pl.liso('m', 0, 0, 0) },
       uMetal: { value: cor('#d9b25c') }, uPedra: { value: cor(PEDRA[0]) }, uLadoC: { value: cor(q.lado) }, uCampo: { value: c }, uBriC: { value: cor('#ffd58a') }, uJeito: { value: new THREE.Vector4(...j) },
-      uRar: { value: 0 }, uOuro: { value: 0 }, uAcesa: { value: 0 }, uBrilho: { value: 0 }, uPerto: { value: 0 }, uRacha: { value: 0 }, uDiss: { value: 0 }, uEsc: { value: 0 }, uSom: { value: 0 }, uT: Pl.tempo, uFase: { value: 0 }, uTemTex: { value: 0 }, uImp: { value: new THREE.Vector2(.5, .5) },
+      uRar: { value: 0 }, uOuro: { value: 0 }, uAcesa: { value: 0 }, uBrilho: { value: 0 }, uPerto: { value: 0 }, uRacha: { value: 0 }, uDiss: { value: 0 }, uEsc: { value: 0 }, uSom: { value: 0 }, uT: Pl.tempo,
+        uFase: { value: 0 }, uTemTex: { value: 0 }, uImp: { value: new THREE.Vector2(.5, .5) },
     };
-    if (cacos) { u.uCq = { value: [] }; u.uCp = { value: [] }; u.uPoC = { value: new Array(24).fill(0) }; for (let i = 0; i < 24; i++) { u.uCq.value.push(new THREE.Vector4(0, 0, 0, 1)); u.uCp.value.push(new THREE.Vector4(0, 0, 0, 1)); } }
+    if (cacos) { u.uCq = { value: [] }; u.uCp = { value: [] }; u.uPoC = { value: new Array(24).fill(0) }; for (let i = 0; i < 24; i++) { u.uCq.value.push(new THREE.Vector4(0, 0, 0, 1));
+      u.uCp.value.push(new THREE.Vector4(0, 0, 0, 1)); } }
     return u;
   };
-  Pl.poeRaridade = function (u, rar, ouro) { const n = { comum: 0, incomum: 1, rara: 2, lendaria: 3, unica: 4 }[rar] || 0; u.uRar.value = ouro ? Math.max(n, 3) : n; u.uOuro.value = ouro ? 1 : 0; u.uMetal.value.set(ouro ? Tb.RARO.unica : Tb.RARO[rar] || Tb.RARO.comum); u.uPedra.value.set(PEDRA[n]); };
+  Pl.poeRaridade = function (u, rar, ouro) { const n = { comum: 0, incomum: 1, rara: 2, lendaria: 3, unica: 4 }[rar] || 0; u.uRar.value = ouro ? Math.max(n, 3) : n; u.uOuro.value = ouro ? 1 : 0;
+    u.uMetal.value.set(ouro ? Tb.RARO.unica : Tb.RARO[rar] || Tb.RARO.comum); u.uPedra.value.set(PEDRA[n]); };
   Pl.material = function (u, cacos) {
     const m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: 0 }); m.defines = Object.assign({}, m.defines, cacos ? { CACOS: 1 } : {}); m.shadowSide = THREE.FrontSide; if (Pl.pobre()) m.defines.POBRE = 1;
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_PARS).replace('#include <beginnormal_vertex>', NORMAL_V).replace('#include <begin_vertex>', BEGIN_V);
       s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + FRAG_PARS)
-        .replace('#include <map_fragment>', 'compoe();\ndiffuseColor.rgb = gAlb * mix( vec3( 1. ), clamp( gAlb * 1.35 + .42, 0., 1.12 ), .8 );\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( gRug, .05, 1. );\n').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = clamp( gMet, 0., 1. );\n')
+        .replace('#include <map_fragment>', 'compoe();\ndiffuseColor.rgb = gAlb * mix( vec3( 1. ), clamp( gAlb * 1.35 + .42, 0., 1.12 ), .8 );\n').replace('#include <roughnessmap_fragment>',
+          'float roughnessFactor = clamp( gRug, .05, 1. );\n').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = clamp( gMet, 0., 1. );\n')
         .replace('#include <normal_fragment_maps>', NORMAL_F).replace('#include <lights_fragment_begin>', LER('3.7')).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gEmi;\n')
         .replace('#include <opaque_fragment>', MACIO + 'outgoingLight = mix( outgoingLight, vec3( luz3( outgoingLight ) ) * vec3( .34, .30, .27 ), uEsc * .82 );\n#include <opaque_fragment>');
     };
@@ -255,7 +261,9 @@ void compoe() {
   // quem faz a sombra dos cacos (e do que se desfaz)
   Pl.fundo = function (u) {
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-    m.onBeforeCompile = s => { Object.assign(s.uniforms, { uCq: u.uCq, uCp: u.uCp, uPoC: u.uPoC }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float caco;\nuniform vec4 uCq[ 24 ];\nuniform vec4 uCp[ 24 ];\nuniform float uPoC[ 24 ];\nvec3 giraQ( vec4 q, vec3 v ) { return v + 2. * cross( q.xyz, cross( q.xyz, v ) + q.w * v ); }\n').replace('#include <begin_vertex>', 'int iC = int( caco + .5 );\nvec3 transformed = giraQ( uCq[ iC ], position * uCp[ iC ].w * ( 1. - smoothstep( .25, .8, uPoC[ iC ] ) ) ) + uCp[ iC ].xyz;\n'); };
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, { uCq: u.uCq, uCp: u.uCp, uPoC: u.uPoC });
+      s.vertexShader = s.vertexShader.replace('#include <common>',
+        '#include <common>\nattribute float caco;\nuniform vec4 uCq[ 24 ];\nuniform vec4 uCp[ 24 ];\nuniform float uPoC[ 24 ];\nvec3 giraQ( vec4 q, vec3 v ) { return v + 2. * cross( q.xyz, cross( q.xyz, v ) + q.w * v ); }\n').replace('#include <begin_vertex>', 'int iC = int( caco + .5 );\nvec3 transformed = giraQ( uCq[ iC ], position * uCp[ iC ].w * ( 1. - smoothstep( .25, .8, uPoC[ iC ] ) ) ) + uCp[ iC ].xyz;\n'); };
     m.customProgramCacheKey = () => 'tabuleta-sombra'; return m;
   };
 
@@ -264,8 +272,10 @@ void compoe() {
     const m = new THREE.MeshStandardMaterial({ roughness: .4, metalness: 0, side: THREE.FrontSide });
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float lado;\nvarying vec2 vTab;\nvarying float vLado;\nvarying vec3 vTg;\nvarying vec3 vBt;\n').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTab = uv; vLado = lado; vTg = normalMatrix * vec3( normal.z < - .5 ? - 1. : 1., 0., 0. ); vBt = normalMatrix * vec3( 0., 1., 0. );\n');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vTab;\nvarying float vLado;\nvarying vec3 vTg;\nvarying vec3 vBt;\nuniform sampler2D uMed, uMedR, uNum;\nuniform vec3 uCorN, uMetal, uBeiraN;\nuniform float uRar, uAcesa, uEsc, uSom, uPulso;\n')
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float lado;\nvarying vec2 vTab;\nvarying float vLado;\nvarying vec3 vTg;\nvarying vec3 vBt;\n').replace(
+        '#include <begin_vertex>', '#include <begin_vertex>\nvTab = uv; vLado = lado; vTg = normalMatrix * vec3( normal.z < - .5 ? - 1. : 1., 0., 0. ); vBt = normalMatrix * vec3( 0., 1., 0. );\n');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>',
+        '#include <common>\nvarying vec2 vTab;\nvarying float vLado;\nvarying vec3 vTg;\nvarying vec3 vBt;\nuniform sampler2D uMed, uMedR, uNum;\nuniform vec3 uCorN, uMetal, uBeiraN;\nuniform float uRar, uAcesa, uEsc, uSom, uPulso;\n')
         .replace('#include <map_fragment>', `vec4 me = texture2D( uMed, vTab ); vec3 mr = texture2D( uMedR, vTab ).rgb; if ( vLado < 1. && me.a < .5 ) discard;
 vec2 nu = texture2D( uNum, ( vTab - .5 ) * 1.62 + .5 ).rg; float ou = smoothstep( .3, .7, mr.b ), tr = smoothstep( .35, .62, nu.r ), be = smoothstep( .28, .6, nu.g );
 vec2 sm = texture2D( uNum, ( vTab - .5 + vec2( - .018, .024 ) ) * 1.62 + .5 ).rg;
@@ -275,7 +285,8 @@ mc = mix( mc, uBeiraN, be * .94 ); mc = mix( mc, uCorN, tr );
 if ( vLado > 1. ) mc = ( uRar > .5 ? uMetal : vec3( .45, .36, .24 ) ) * .8;
 diffuseColor.rgb = mc;
 `)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( mix( .55, .3, ou ), .42, max( tr, be ) );\n').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vLado > 1. ? .85 : ou * ( 1. - max( tr, be ) ) * mix( .5, 1., step( .5, uRar ) );\n')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( mix( .55, .3, ou ), .42, max( tr, be ) );\n').replace('#include <metalnessmap_fragment>',
+          'float metalnessFactor = vLado > 1. ? .85 : ou * ( 1. - max( tr, be ) ) * mix( .5, 1., step( .5, uRar ) );\n')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif ( vLado < 1. ) { vec2 q = clamp( ( mr.xy * 2. - 1. ) * 1.2 * ( 1. - max( tr, be ) ), - .9, .9 ); normal = normalize( normalize( vTg ) * q.x + normalize( vBt ) * q.y + normal * sqrt( 1. - dot( q, q ) * .9 ) ); }\n')
         .replace('#include <lights_fragment_begin>', LER('3.2'))
         .replace('#include <emissivemap_fragment>', 'if ( vLado < 1. ) totalEmissiveRadiance += uCorN * tr * ( .32 + uPulso * 2.6 ) + vec3( 1., .4, .08 ) * uAcesa * ou * .25 + uCorN * uPulso * .35 * ( 1. - be );\n')

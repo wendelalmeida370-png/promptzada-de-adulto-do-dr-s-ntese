@@ -125,7 +125,8 @@
     const pe = Ce.rel < 1, P = typeof pose === 'string' ? (POSES[pose] || POSES.mesa)(pe) : pose, f = (P.fov || 34) * Math.PI / 360, tv = Math.tan(f), th = tv * Ce.rel;
     const d = Math.max(P.h / 2 / tv * (P.inc ? Math.max(.55, Math.sin(P.inc * Math.PI / 180) * .35 + .65) : 1), P.w / 2 / th); return [P.c[0], P.c[1], P.c[2], d, P.inc || 0, P.fov || 34];
   }
-  function poePose(pose, s) { if (typeof pose === 'string') cam.nome = pose; else cam.nome = pose; cam.a = alvoDe(pose); if (!s || s <= .001) { cam.v = cam.a.slice(); cam.d.fill(0); } else cam.om = 5.2 / Math.max(.12, s); }
+  function poePose(pose, s) { if (typeof pose === 'string') cam.nome = pose; else cam.nome = pose; cam.a = alvoDe(pose); if (!s || s <= .001) { cam.v = cam.a.slice(); cam.d.fill(0);
+    } else cam.om = 5.2 / Math.max(.12, s); }
   // pose: um nome, ou { c: [x, y, z], w, h, inc (graus acima da mesa), fov }
   Ce.camara = function (pose, s) { s = s == null ? .9 : s; if (Ce.pouco) s = Math.min(s, .5); poePose(pose, s); agita(s + .5); return s ? Ce.anima(s, () => { }, C.reta) : Promise.resolve(); };
 
@@ -136,9 +137,11 @@
     const n = Math.max(1, Math.ceil(dt / .02)), h = dt / n, w = cam.om;
     for (let k = 0; k < n; k++) for (let i = 0; i < 6; i++) { const x = cam.v[i] - cam.a[i]; cam.d[i] += (-w * w * x - 2 * w * cam.d[i]) * h; cam.v[i] += cam.d[i] * h; }
     const t = Ce.t, r = Ce.pouco ? 0 : 1, K = 1 - Math.exp(-dt * 4); rato.sx += (rato.x - rato.sx) * K; rato.sy += (rato.y - rato.sy) * K;
-    const v = cam.v, az = (Ce.ruido(t * .21, 1) * .35 + rato.sx * 1.6) * r, inc = T.prende(v[4] + (Ce.ruido(t * .17, 2) * .3 - rato.sy * .9) * r, 2, 88), a = inc * Math.PI / 180, b = az * Math.PI / 180, d = v[3] * (1 + Ce.ruido(t * .13, 3) * .004 * r);
+    const v = cam.v, az = (Ce.ruido(t * .21, 1) * .35 + rato.sx * 1.6) * r, inc = T.prende(v[4] + (Ce.ruido(t * .17, 2) * .3 - rato.sy * .9) * r, 2, 88), a = inc * Math.PI / 180, b = az * Math.PI / 180,
+      d = v[3] * (1 + Ce.ruido(t * .13, 3) * .004 * r);
     const c = Ce.camera; mira.set(v[0], v[1], v[2]); c.position.set(v[0] + Math.sin(b) * Math.cos(a) * d, v[1] + Math.sin(a) * d, v[2] + Math.cos(b) * Math.cos(a) * d); c.up.set(0, 1, 0); c.lookAt(mira);
-    if (treme.f > 0) { treme.t += dt; const k = 1 - treme.t / treme.d; if (k <= 0) treme.f = 0; else { const f = treme.f * k * k * .06, q = treme.t * 46; c.position.x += Ce.ruido(q, 5) * f; c.position.y += Ce.ruido(q * 1.1, 6) * f; c.rotation.z += Ce.ruido(q * .9, 7) * f * .16; } }
+    if (treme.f > 0) { treme.t += dt; const k = 1 - treme.t / treme.d; if (k <= 0) treme.f = 0; else { const f = treme.f * k * k * .06, q = treme.t * 46; c.position.x += Ce.ruido(q, 5) * f;
+      c.position.y += Ce.ruido(q * 1.1, 6) * f; c.rotation.z += Ce.ruido(q * .9, 7) * f * .16; } }
     if (Math.abs(c.fov - v[5]) > .001) { c.fov = v[5]; c.updateProjectionMatrix(); } c.updateMatrixWorld();
   }
 
@@ -171,14 +174,17 @@
     moveCamera(real); if (Ce.Lugar) T.tenta('lugar', () => Ce.Lugar.quadro(dt, Ce.t));
     Ce.renderer.info.reset(); if (Ce.Luz) Ce.Luz.desenha(real); else Ce.renderer.render(Ce.cena, Ce.camera);
   };
-  Ce.conta = () => { const i = Ce.renderer.info; return { desenhos: i.render.calls, triangulos: i.render.triangles, imagens: i.memory.textures, programas: i.programs.length, nivel, mb: Math.round((T.Tabuleta && T.Tabuleta.Arte ? T.Tabuleta.Arte.peso() : 0) + Ce.Lugar.peso()), alvosMb: Math.round(Ce.Luz.peso()) }; };
+  Ce.conta = () => { const i = Ce.renderer.info; return { desenhos: i.render.calls, triangulos: i.render.triangles, imagens: i.memory.textures, programas: i.programs.length, nivel,
+    mb: Math.round((T.Tabuleta && T.Tabuleta.Arte ? T.Tabuleta.Arte.peso() : 0) + Ce.Lugar.peso()), alvosMb: Math.round(Ce.Luz.peso()) }; };
 
   // ------------------------------ a luz da hora: clarões e sombras ------------------------------
-  Ce.clarao = function (cor, forca, s) { const L = Ce.Luz; if (!L) return Promise.resolve(); const c = new THREE.Color(cor || '#ffe9c0'), f = (forca == null ? .6 : forca) * (Ce.pouco ? .35 : 1), o = L.clarao(c); return Ce.anima(s || .35, k => { o.k = f * (1 - k) * (1 - k); }, C.reta).then(() => o.fim()); };
+  Ce.clarao = function (cor, forca, s) { const L = Ce.Luz; if (!L) return Promise.resolve(); const c = new THREE.Color(cor || '#ffe9c0'), f = (forca == null ? .6 : forca) * (Ce.pouco ? .35 : 1), o = L.clarao(c);
+    return Ce.anima(s || .35, k => { o.k = f * (1 - k) * (1 - k); }, C.reta).then(() => o.fim()); };
   // a onda de um golpe: a imagem se dobra num anel que nasce no ponto p da mesa (só no acabamento inteiro)
   Ce.onda = (p, o) => { if (Ce.Luz && !Ce.pouco) Ce.Luz.onda(p, o || {}); };
   let escuro = 0, passoEsc = 0;
-  Ce.escurece = function (k, s) { const de = escuro, n = ++passoEsc; return Ce.anima(s == null ? .4 : s, q => { if (n !== passoEsc) return; escuro = de + (T.prende(k, 0, 1) - de) * q; if (Ce.Luz) Ce.Luz.escuro = escuro; }); };
+  Ce.escurece = function (k, s) { const de = escuro, n = ++passoEsc; return Ce.anima(s == null ? .4 : s, q => { if (n !== passoEsc) return; escuro = de + (T.prende(k, 0, 1) - de) * q;
+    if (Ce.Luz) Ce.Luz.escuro = escuro; }); };
   Ce.brasas = k => { if (Ce.Lugar) Ce.Lugar.brasas(k); };
   let ultLugar = 0;
   Ce.lugar = async function (povo) { const n = ++ultLugar; if (Ce.Lugar) await Ce.Lugar.poe(povo, () => n !== ultLugar); };
@@ -191,7 +197,9 @@
   Ce.ponto = (x, y, alto) => { plano.constant = -(alto || 0); return mirar(x, y).ray.intersectPlane(plano, V3(0, 0, 0)); };
   Ce.pega = function (x, y, objs) {
     const R = mirar(x, y); let m = null, md = 1e9;
-    for (const o of objs || []) { const g = o && (o.obj || o); if (!g || !g.visible) continue; const h = R.intersectObject(g, true).find(i => !i.object.userData.semToque); if (h && h.distance < md) { md = h.distance; m = o; } } return m;
+    for (const o of objs || []) { const g = o && (o.obj || o); if (!g || !g.visible) continue; const h = R.intersectObject(g, true).find(i => !i.object.userData.semToque);
+      if (h && h.distance < md) { md = h.distance; m = o; } } return m;
   };
-  Ce.naTela = function (v) { const p = (v.isObject3D ? v.getWorldPosition(V3(0, 0, 0)) : v.clone()).project(Ce.camera), r = Ce.canvas.getBoundingClientRect(); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height, atras: p.z > 1 }; };
+  Ce.naTela = function (v) { const p = (v.isObject3D ? v.getWorldPosition(V3(0, 0, 0)) : v.clone()).project(Ce.camera), r = Ce.canvas.getBoundingClientRect();
+    return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height, atras: p.z > 1 }; };
 })(window.T = window.T || {});

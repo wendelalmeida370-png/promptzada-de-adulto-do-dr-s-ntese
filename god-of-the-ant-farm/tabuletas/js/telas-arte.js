@@ -162,6 +162,10 @@
   const vez = () => emVoo < 3 ? (emVoo++, Promise.resolve()) : new Promise(r => espera.push(r)), sai = () => { const r = espera.shift(); if (r) r(); else emVoo--; };
   A.face = async (id, w, o) => {
     o = o || {}; const ch = id + '|' + w + '|' + (o.ouro ? 1 : 0); let cv = guard.get(ch); if (cv) { guard.delete(ch); guard.set(ch, cv); return cv; }
+    // a pequena já vem fotografada (arte/mini, feitas por oficina/minis.js): o Álbum abre na hora
+    if (!o.ouro && w <= 256 && T.ARTE && T.ARTE.mini && T.CARTAS[id]) { const im = await imagem('arte/mini/' + id.replace('.', '/') + '.webp');
+      if (im) { cv = document.createElement('canvas'); cv.width = w; cv.height = Math.round(w * 1.4); const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, cv.width, cv.height);
+        guard.set(ch, cv); if (guard.size > 90) guard.delete(guard.keys().next().value); return cv; } }
     await vez();
     try {
       if (T.Tabuleta && T.Tabuleta.face) { try { cv = await T.Tabuleta.face(id, w, { ouro: !!o.ouro }); } catch (e) { T.erro('telas.face', e); } }

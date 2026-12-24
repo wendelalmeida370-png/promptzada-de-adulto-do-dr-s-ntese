@@ -29,7 +29,8 @@
     P.depois(() => Tb.aquece()); P.depois(() => T.Efeitos.prepara()); P.depois(() => T.Oferendas.prepara()); 
     if (!g.jornada.licao && T.Ensina && T.Ensina.cartas) cartas(T.Ensina.cartas()); else { const b = K.ativo(g); if (b) cartas(b.cartas.slice()); }
     // a escolha do primeiro povo mostra dezoito tabuletas: feitas enquanto se lê a capa e se aprende
-    if (!g.jornada.povo) for (const p of K.SEIS) for (const id of K.primeira(p).filter(x => ['unica', 'lendaria'].includes(T.CARTAS[x].rar)).slice(0, 3)) P.depois(() => T.TelasArte.face(id, Math.round(112 * Math.min(2, devicePixelRatio || 1))));
+    if (!g.jornada.povo) for (const p of K.SEIS) for (const id of K.primeira(p).filter(x => ['unica', 'lendaria'].includes(T.CARTAS[x].rar)).slice(0, 3)) P.depois(() => T.TelasArte.face(id,
+      Math.round(112 * Math.min(2, devicePixelRatio || 1))));
   };
 
   // ------------------------------ começar ------------------------------
@@ -48,7 +49,8 @@
     let ini = null; const J = T.Jornada; if (v && v.onde && v.onde.alvo && cena) ini = T.tenta('principal.volta', () => ({ ir: 'mesa', alvo: v.onde.alvo, partida: J.partida(g, v.onde.alvo) })) || null;
     else if (v && ['jornada', 'album', 'baralho', 'livre'].includes(v.tela)) ini = { ir: v.tela };
     if (g.onde) { g.onde = null; T.Guarda.grava(); }
-    const joga = cena ? null : async () => { await S.pergunta({ titulo: 'A mesa não abre aqui', texto: 'Este aparelho não consegue desenhar a mesa (falta o WebGL 2). O Álbum e o mapa funcionam.', sim: 'Está bem', nao: 'Voltar' }); return null; };
+    const joga = cena ? null : async () => { await S.pergunta({ titulo: 'A mesa não abre aqui', texto: 'Este aparelho não consegue desenhar a mesa (falta o WebGL 2). O Álbum e o mapa funcionam.', sim: 'Está bem',
+      nao: 'Voltar' }); return null; };
     S.vive({ joga, ensina: cena && T.Ensina ? () => T.Ensina.comeca() : null }, ini).catch(e => T.erro('principal.vive', e));
     P.pronto = T.pronta = true; if (el) { el.classList.add('foi'); setTimeout(() => { el.hidden = true; }, 800); }
     if (cena) adianta();
@@ -56,7 +58,8 @@
   // o que se guarda quando a página é trocada
   P.estado = () => ({ v: 1, tela: T.Telas && T.Telas.nome || null, onde: T.Guarda && T.Guarda.g && T.Guarda.g.onde || null });
   // o toque na capa que não cai num botão acorda uma tabuleta
-  addEventListener('pointerdown', e => { if (T.Telas && T.Telas.nome === 'titulo' && T.Capa && !(T.Telas.pilha || []).length && !(e.target.closest && e.target.closest('button'))) T.tenta('capa', () => T.Capa.toca(e.clientX, e.clientY)); }, { passive: true });
+  addEventListener('pointerdown', e => { if (T.Telas && T.Telas.nome === 'titulo' && T.Capa && !(T.Telas.pilha || []).length && !(e.target.closest && e.target.closest('button'))) T.tenta('capa',
+    () => T.Capa.toca(e.clientX, e.clientY)); }, { passive: true });
 
   // os sons da mesa abrem-se depois do primeiro toque (antes dele o navegador não deixa)
   addEventListener('pointerup', () => { setTimeout(() => T.tenta('principal.som', () => T.Som.prepara(['mesa'])), 600); }, { once: true, passive: true });

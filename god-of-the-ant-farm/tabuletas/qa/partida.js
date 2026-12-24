@@ -27,7 +27,8 @@ module.exports = async c => {
     } throw new Error('não chegou a ' + n + ', está em ' + await nome()); };
   // a arca: toca até abrir, vira as três, segue
   const arca = async p => { await ve(p + '-arca', 1200); for (let k = 0; k < 14; k++) {
-    const e = await page.evaluate(() => ['toca', 'vira', 'todas', 'segue', 'mais'].filter(a => [...document.querySelectorAll(`#telas [data-ac="${a}"]`)].some(x => x.getBoundingClientRect().width > 4 && getComputedStyle(x).visibility !== 'hidden')));
+    const e = await page.evaluate(() => ['toca', 'vira', 'todas', 'segue', 'mais'].filter(a => [...document.querySelectorAll(`#telas [data-ac="${a}"]`)].some(x => x.getBoundingClientRect().width > 4 &&
+      getComputedStyle(x).visibility !== 'hidden')));
       if (e.includes('segue') || e.includes('mais') && !e.includes('toca')) break; if (e.includes('todas')) { await ve(p + '-arca-tres', 1500, 2); await bota('[data-ac="todas"]');
         await page.waitForTimeout(1500); await passa(2.5); await ve(p + '-arca-viradas', 1500); } else if (e.includes('toca')) await bota('[data-ac="toca"]'); await passa(.8); await page.waitForTimeout(500); }
     await bota('[data-ac="segue"], [data-ac="mais"]'); await page.waitForTimeout(800); await passa(1); };
@@ -43,7 +44,8 @@ module.exports = async c => {
     await page.waitForTimeout(250); }
   await page.evaluate(() => { TEMPO = {}; }); await require(path.join(__dirname, 'mesa-partida.js'))(Object.assign({}, c, { foto: n => foto('08-mesa-' + n) })); const f = await T('window.fim');
     diz('fim ' + JSON.stringify(f));
-  diz('a partida durou ' + (await T('durou')).toFixed(0) + ' s de mesa (sem o tempo de pensar). Por parte: ' + await page.evaluate(() => Object.entries(TEMPO).sort((a, b) => b[1].s - a[1].s).map(([k, o]) => `${k} ${o.n}×${(o.s / o.n).toFixed(1)}`).join(' · ')));
+  diz('a partida durou ' + (await T('durou')).toFixed(0) + ' s de mesa (sem o tempo de pensar). Por parte: ' +
+    await page.evaluate(() => Object.entries(TEMPO).sort((a, b) => b[1].s - a[1].s).map(([k, o]) => `${k} ${o.n}×${(o.s / o.n).toFixed(1)}`).join(' · ')));
   await espera('resultado'); await ve('09-resultado', 2500, 2.5); await bota('[data-ac="segue"]'); await page.waitForTimeout(800); await passa(1); for (let i = 0; i < 4 && (await nome()) === 'arca';
     i++) await arca('10-' + i);
   await espera('jornada'); await ve('11-mapa', 2000);

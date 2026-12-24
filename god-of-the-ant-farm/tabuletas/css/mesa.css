@@ -372,3 +372,5 @@
 /* na troca, só a mão e a pergunta */
 #mesa.trocando .mz-gloria.eu, #mesa.trocando .mz-milagre, #mesa.trocando .mz-monte, #mesa.trocando .mz-fogos.eu { opacity: 0; pointer-events: none; }
 #mesa[data-modo=pe] .mz-acao .mz-pronto { width: calc(222px * var(--u)); align-self: center; }
+/* a fita do poder fala mais alto que a conversa: no celular as duas caem no mesmo canto */
+#mesa:not([data-modo=pc]):has(.mz-fita) .mz-fala.viva { opacity: 0; }

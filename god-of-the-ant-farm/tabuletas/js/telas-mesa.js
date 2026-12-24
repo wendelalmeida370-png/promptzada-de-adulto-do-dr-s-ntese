@@ -39,7 +39,8 @@
       ${abre.map(x => `<p class="r-abre"><span class="lacre">${A.icone('estrela')}</span><span>${T.esc(x.txt)}</span></p>`).join('')}
       ${mel ? `<button class="r-melhor painel" data-ac="melhor" data-id="${mel.id}" data-som="tabuleta">${A.peq(mel.id, 58, { ja: 1, ouro: K.dourada(g(),
         mel.id) })}<span><small>A tabuleta da partida</small><b class="nome">${T.esc(T.CARTAS[mel.id].nome)}</b><em>${T.esc(feito)}</em></span></button>` : ''}</div>
-      <div class="pe"><div class="lado-a-lado"><button class="botao ${v ? '' : 'ouro'}" data-ac="outra">${v ? 'Outra' : 'De novo'}</button><button class="botao ${v || arcas ? 'ouro' : ''}" data-ac="segue">${arcas ? (arcas > 1 ?
+      <div class="pe"><div class="lado-a-lado"><button class="botao ${v ? '' : 'ouro'}" data-ac="outra">${v ? 'Outra' : 'De novo'}</button><button class="botao ${v || arcas ? 'ouro' : ''}" data-ac="segue">${arcas ?
+        (arcas > 1 ?
         'Abrir as arcas' : 'Abrir a arca') : 'Seguir'}</button></div></div>`;
     // o que se ganhou chega um por um; um toque mostra tudo
     const fig = qq('.r-premios figure'), mostra = i => { if (fig[i] && !fig[i].classList.contains('veio')) { fig[i].classList.add('veio');

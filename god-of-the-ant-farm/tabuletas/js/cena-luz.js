@@ -23,7 +23,8 @@ vec3 gTom( vec3 c ) {
 }
 `;
   Lz.CURVA = CURVA;
-  SC.tonemapping_pars_fragment = SC.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', CURVA + 'vec3 CustomToneMapping( vec3 color ) { return gTom( color * toneMappingExposure ); }\n');
+  SC.tonemapping_pars_fragment = SC.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
+    CURVA + 'vec3 CustomToneMapping( vec3 color ) { return gTom( color * toneMappingExposure ); }\n');
 
   // ------------------------------ a sombra ------------------------------
   // quem está longe da mesa faz sombra larga e mole; quem encosta, sombra firme: é o que dá peso à tabuleta.
@@ -69,7 +70,8 @@ float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity,
   // sete chamas mornas e uma janela fria, numa sala escura. O metal só é metal quando tem o que refletir.
   function quarto(tom) {
     const s = new THREE.Scene(), E = new THREE.SphereGeometry(1, 12, 8), B = new THREE.BoxGeometry(1, 1, 1), lixo = [E, B];
-    const luz = (g, cor, f, p, e, gira) => { const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(cor).multiplyScalar(f) }); m.toneMapped = false; m.side = THREE.DoubleSide; const o = new THREE.Mesh(g, m); o.position.set(...p); o.scale.set(...e); if (gira) o.lookAt(0, 0, 0); s.add(o); lixo.push(m); };
+    const luz = (g, cor, f, p, e, gira) => { const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(cor).multiplyScalar(f) }); m.toneMapped = false; m.side = THREE.DoubleSide; const o = new THREE.Mesh(g, m);
+      o.position.set(...p); o.scale.set(...e); if (gira) o.lookAt(0, 0, 0); s.add(o); lixo.push(m); };
     luz(B, tom || '#2b170c', .32, [0, 0, 0], [22, 13, 22]);
     luz(B, '#3a2010', .5, [0, -5.9, 0], [21, .2, 21]);
     luz(B, '#ff9a4a', .11, [0, 6.2, 0], [15, .2, 15]);
@@ -83,7 +85,8 @@ float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity,
   // ------------------------------ o acabamento ------------------------------
   const TELA = `out vec2 vUv;
 void main() { vUv = vec2( ( gl_VertexID << 1 ) & 2, gl_VertexID & 2 ); gl_Position = vec4( vUv * 2. - 1., 0., 1. ); }`;
-  const mat = (frag, u, o) => new THREE.RawShaderMaterial(Object.assign({ glslVersion: THREE.GLSL3, vertexShader: TELA, fragmentShader: 'precision highp float;\nin vec2 vUv;\nout vec4 cor;\n' + frag, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false }, o || {}));
+  const mat = (frag, u, o) => new THREE.RawShaderMaterial(Object.assign({ glslVersion: THREE.GLSL3, vertexShader: TELA, fragmentShader: 'precision highp float;\nin vec2 vUv;\nout vec4 cor;\n' + frag, uniforms: u,
+    depthTest: false, depthWrite: false, toneMapped: false }, o || {}));
   const olho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
   const folha = new THREE.Mesh(tri); folha.frustumCulled = false; const palco = new THREE.Scene(); palco.add(folha);
   let R, cena, env = null, A = null, B = [], N = null, W = 1, H = 1, larg0 = 0;
@@ -125,7 +128,8 @@ void main() {
   c = mix( c * 12.92, 1.055 * pow( max( c, vec3( 0. ) ), vec3( 1. / 2.4 ) ) - .055, step( vec3( .0031308 ), c ) );
   c += ( r21( gl_FragCoord.xy * .713 + tp ) - .5 ) * mix( .030, .012, l );
   cor = vec4( c, 1. );
-}`, { t: { value: null }, b: { value: null }, fb: { value: .5 }, exp0: { value: 1 }, vin: { value: .62 }, esc: { value: 0 }, tp: { value: 0 }, rel: { value: 1 }, clarao: { value: luzes.clarao }, onda: { value: [0, 1, 2].map(() => new THREE.Vector4(.5, .5, 0, .1)) }, ondaF: { value: [0, 0, 0] } });
+}`, { t: { value: null }, b: { value: null }, fb: { value: .5 }, exp0: { value: 1 }, vin: { value: .62 }, esc: { value: 0 }, tp: { value: 0 }, rel: { value: 1 }, clarao: { value: luzes.clarao },
+  onda: { value: [0, 1, 2].map(() => new THREE.Vector4(.5, .5, 0, .1)) }, ondaF: { value: [0, 0, 0] } });
   // o caminho barato: a vinheta, o escuro e o clarão num véu só, por cima de tudo
   const mVeu = mat(`uniform float vin; uniform float esc; uniform float rel; uniform vec3 clarao;
 void main() {
@@ -134,13 +138,15 @@ void main() {
   v *= mix( 1., .22 + .3 * smoothstep( .62, .1, length( q ) ), esc );
   vec3 c = clamp( clarao, 0., 1. ); float m = max( c.r, max( c.g, c.b ) );
   cor = vec4( c, 1. - v * ( 1. - m * .7 ) );
-}`, { vin: mFim.uniforms.vin, esc: mFim.uniforms.esc, rel: mFim.uniforms.rel, clarao: mFim.uniforms.clarao }, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation });
+}`, { vin: mFim.uniforms.vin, esc: mFim.uniforms.esc, rel: mFim.uniforms.rel, clarao: mFim.uniforms.clarao }, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor,
+  blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation });
   const veu = new THREE.Mesh(tri, mVeu); veu.frustumCulled = false; veu.renderOrder = 1e6; veu.userData.semToque = true; veu.raycast = () => { }; veu.visible = false;
 
   function solta() { if (A) { A.dispose(); A = null; } for (const b of B) b.dispose(); B = []; }
   Lz.abre = function (r, c) { R = r; cena = c; if (T.Cena.renderer) c.add(veu); Lz.refaz(); };
   Lz.refaz = function () {                                    // (também quando a placa devolve a tela)
-    const g = new THREE.PMREMGenerator(R), q = quarto(Lz.tom), v = env; env = g.fromScene(q.s, .012, .1, 60); q.fim(); g.dispose(); cena.environment = env.texture; cena.environmentIntensity = Lz.forcaEnv || .62; if (v) v.dispose(); T.diz('cena:env', env.texture);
+    const g = new THREE.PMREMGenerator(R), q = quarto(Lz.tom), v = env; env = g.fromScene(q.s, .012, .1, 60); q.fim(); g.dispose(); cena.environment = env.texture; cena.environmentIntensity = Lz.forcaEnv || .62;
+      if (v) v.dispose(); T.diz('cena:env', env.texture);
   };
   Lz.ambiente = function (tom, f) { Lz.tom = tom; Lz.forcaEnv = f; if (R) Lz.refaz(); };
   Lz.alvo = () => A;
@@ -157,15 +163,19 @@ void main() {
   const ondas = [], po = new THREE.Vector3(); Lz.onda = (p, o) => { if (A && ondas.length < 3) ondas.push(Object.assign({ p: p.clone(), i: 0, dura: .55, raio: .5, larg: .07, f: .03 }, o)); };
   Lz.desenha = function (dt) {
     for (let i = ondas.length - 1; i >= 0; i--) if ((ondas[i].i += dt || 0) >= ondas[i].dura || ondas[i].morto) ondas.splice(i, 1);
-    for (let i = 0; i < 3; i++) { const o = ondas[i]; if (!o) { mFim.uniforms.ondaF.value[i] = 0; continue; } const k = o.i / o.dura; po.copy(o.p).project(Ce.camera); mFim.uniforms.onda.value[i].set(po.x * .5 + .5, po.y * .5 + .5, o.raio * (1 - (1 - k) * (1 - k)), o.larg * (.5 + k)); mFim.uniforms.ondaF.value[i] = o.f * (1 - k) * (1 - k); }
+    for (let i = 0; i < 3; i++) { const o = ondas[i]; if (!o) { mFim.uniforms.ondaF.value[i] = 0; continue; } const k = o.i / o.dura; po.copy(o.p).project(Ce.camera);
+      mFim.uniforms.onda.value[i].set(po.x * .5 + .5, po.y * .5 + .5, o.raio * (1 - (1 - k) * (1 - k)), o.larg * (.5 + k)); mFim.uniforms.ondaF.value[i] = o.f * (1 - k) * (1 - k); }
     luzes.clarao.setRGB(0, 0, 0); for (const f of flashes) { luzes.clarao.r += f.c.r * f.k; luzes.clarao.g += f.c.g * f.k; luzes.clarao.b += f.c.b * f.k; }
     const u = mFim.uniforms; u.esc.value = Lz.escuro; u.vin.value = Lz.vinheta; u.rel.value = Ce.rel; u.exp0.value = Lz.exposicao; u.fb.value = Lz.halo; u.tp.value = (u.tp.value + .618) % 7;
     if (!A) { R.toneMappingExposure = Lz.exposicao; R.setRenderTarget(null); R.render(cena, Ce.camera); return; }
     R.setRenderTarget(A); R.render(cena, Ce.camera); const auto = R.autoClear; R.shadowMap.autoUpdate = false;
     let de = A.texture, w = W, h = H;
-    for (let i = 0; i < B.length; i++) { mDesce.uniforms.t.value = de; mDesce.uniforms.px.value.set(1 / w, 1 / h); mDesce.uniforms.corte.value = i ? 0 : .95; passa(mDesce, B[i]); de = B[i].texture; w = B[i].width; h = B[i].height; }
-    R.autoClear = false; for (let i = B.length - 1; i > 0; i--) { mSobe.uniforms.t.value = B[i].texture; mSobe.uniforms.px.value.set(1 / B[i].width, 1 / B[i].height); mSobe.uniforms.f.value = .85; passa(mSobe, B[i - 1]); }
+    for (let i = 0; i < B.length; i++) { mDesce.uniforms.t.value = de; mDesce.uniforms.px.value.set(1 / w, 1 / h); mDesce.uniforms.corte.value = i ? 0 : .95; passa(mDesce, B[i]); de = B[i].texture; w = B[i].width;
+      h = B[i].height; }
+    R.autoClear = false; for (let i = B.length - 1; i > 0; i--) { mSobe.uniforms.t.value = B[i].texture; mSobe.uniforms.px.value.set(1 / B[i].width, 1 / B[i].height); mSobe.uniforms.f.value = .85;
+      passa(mSobe, B[i - 1]); }
     R.autoClear = auto; u.t.value = A.texture; u.b.value = B[0].texture; passa(mFim, null); R.shadowMap.autoUpdate = true;
   };
-  Lz.folha = { mat, passa: (m, alvo) => { const v = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; passa(m, alvo); R.shadowMap.autoUpdate = v; }, passa2: (r, m, alvo) => { folha.material = m; r.setRenderTarget(alvo); r.render(palco, olho); } };
+  Lz.folha = { mat, passa: (m, alvo) => { const v = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; passa(m, alvo); R.shadowMap.autoUpdate = v; }, passa2: (r, m, alvo) => { folha.material = m;
+    r.setRenderTarget(alvo); r.render(palco, olho); } };
 })(window.T = window.T || {});

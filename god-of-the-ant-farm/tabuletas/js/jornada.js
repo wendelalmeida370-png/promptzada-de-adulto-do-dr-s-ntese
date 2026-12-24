@@ -156,7 +156,8 @@
     const F = T.Falas && T.Falas.de ? T.Falas.de(k) : null;
     return { tipo, rival: k, povo: r.povo, forca, casa, primeira, baralho: b && b.id, semente: T.mistura(T.semente(g.semente), 104729 + n * 31), aposta: J.aposta(g, { tipo, rival: k, primeira }),
       voce: { povo: b ? K.povoDe(b.cartas) : 'romano', baralho: b ? b.cartas.slice() : K.primeira('romano'), ouro: b ? K.ouroDe(g, b.cartas) : {}, nome: 'Você' },
-      outro: { povo: r.povo, baralho: cartas, ouro, nome: r.nome, titulo: r.titulo, rosto: k, jeito: Object.assign({}, r.jeito, { brando: tipo === 'jornada' && volta === 1 ? J.brando(g, k) : 0 }), falas: F, revanche: (g.jornada.perdeu[k] || 0) > 0 || (g.jornada.venceu[k] || 0) > 0 } };
+      outro: { povo: r.povo, baralho: cartas, ouro, nome: r.nome, titulo: r.titulo, rosto: k, jeito: Object.assign({}, r.jeito, { brando: tipo === 'jornada' && volta === 1 ? J.brando(g, k) : 0 }), falas: F,
+        revanche: (g.jornada.perdeu[k] || 0) > 0 || (g.jornada.venceu[k] || 0) > 0 } };
   };
   // o que está na mesa, dito antes: [{ t, … , txt }]
   const CAIXA = p => 'A caixa ' + T.POVOS[p].de;

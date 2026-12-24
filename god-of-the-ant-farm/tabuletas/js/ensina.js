@@ -24,10 +24,13 @@
     { id: 'classico.gilgamesh', pega: 'Toque na mais forte da sua mão: Gilgamesh, força 8.', joga: 'Agora, jogue. Sem medo.' },
     { id: 'egipcio.horus', pega: 'Hórus tem força 6 e um poder. Pegue-o.', joga: 'Golpe 2: a outra perde 2 de força. Jogue.' },
     { id: 'grego.minotauro', antes: ['Leia a oferenda: hoje, toda criatura tem +2.', 'altar'], pega: 'O Minotauro é uma criatura. Feliz coincidência.', joga: 'Força 6, mais 2 do Touro. Jogue.' },
-    { id: 'grego.hidra', acesa: 1, antes: ['Toda rodada, uma chama nova no seu braseiro.', 'braseiro'], pega: 'A Hidra tem força 4. Fraquinha? Pegue.', acende: 'Acenda: gasta uma chama e ganha +4.', joga: 'Ficou com 8. Jogue antes que esfrie.' },
+    { id: 'grego.hidra', acesa: 1, antes: ['Toda rodada, uma chama nova no seu braseiro.', 'braseiro'], pega: 'A Hidra tem força 4. Fraquinha? Pegue.', acende: 'Acenda: gasta uma chama e ganha +4.',
+      joga: 'Ficou com 8. Jogue antes que esfrie.' },
     { id: 'nordico.thor', pega: 'Ouviu o trovão? Pegue Thor. Quero ver uma coisa.', joga: 'Jogue Thor. Confie em mim.' },
-    { id: 'grego.medusa', milagre: 1, antes: ['Seis a seis. Hora do milagre: um só por partida.', 'milagre'], armar: 'Toque no seu milagre.', pega: 'Medusa olha, e a outra perde 2. Pegue.', joga: 'O milagre está armado. Jogue.' },
-    { livre: 1, antes: ['Última rodada: a Coroa vale 4. Quem levar, ganha.', 'altar'], dobro: 'Está confiante? Puxe o nó: a partida vale o dobro.', pega: 'Agora é com você. As fortes estão aí.', joga: 'É esta? Então jogue.' },
+    { id: 'grego.medusa', milagre: 1, antes: ['Seis a seis. Hora do milagre: um só por partida.', 'milagre'], armar: 'Toque no seu milagre.', pega: 'Medusa olha, e a outra perde 2. Pegue.',
+      joga: 'O milagre está armado. Jogue.' },
+    { livre: 1, antes: ['Última rodada: a Coroa vale 4. Quem levar, ganha.', 'altar'], dobro: 'Está confiante? Puxe o nó: a partida vale o dobro.', pega: 'Agora é com você. As fortes estão aí.',
+      joga: 'É esta? Então jogue.' },
   ];
   const FRACAS = f => T.CARTAS[f].f < 7;
 
@@ -78,7 +81,8 @@
     try {
       const pular = new Promise(ok => { N.pula = () => { if (!vivo()) return; pulou = true; T.tenta('ensina.som', () => T.Som.toca('botao')); ok(null); }; });
       const g = T.Guarda.g; if (Me.ajusta) Me.ajusta({ ligeiro: false });
-      const jogo = Me.partida({ voce: { povo: 'romano', baralho: EU.slice(), nome: 'Você' }, outro: { povo: 'romano', baralho: ELE.slice(), nome: 'o Velho', rosto: 'velho', jeito: T.Jornada.RIVAIS.velho.jeito }, semente: 'a primeira mesa',
+      const jogo = Me.partida({ voce: { povo: 'romano', baralho: EU.slice(), nome: 'Você' }, outro: { povo: 'romano', baralho: ELE.slice(), nome: 'o Velho', rosto: 'velho', jeito: T.Jornada.RIVAIS.velho.jeito },
+        semente: 'a primeira mesa',
         casa: null, forca: 1, lugar: 'A primeira partida', destinos: Object.keys(g.destinos || {}), roteiro });
       const res = await Promise.race([jogo, pular]); if (!res || pulou || res.por === 'desiste') { pulou = true; return 'pulou'; }
       if (g) { for (const k of res.conta.destinos || []) if (!g.destinos[k]) g.destinos[k] = 1; }
