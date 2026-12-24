@@ -34,12 +34,12 @@ vec3 gpOuro( vec3 e, vec3 k ) {
 	float y = dot( e, vec3( 0.2126, 0.7152, 0.0722 ) ); if ( y < 1e-5 ) return e;
 	float q = smoothstep( 1.15, 2.6, e.r / max( e.b, 1e-5 ) ); vec3 g = y * pow( max( e / y, vec3( 0.02 ) ), k ); g *= y / max( dot( g, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ); e = mix( e, g, q );
 	// (and the blue of a high sky on red blood is mauve, that no face is: a third of it goes)
-	q = smoothstep( 1.05, 1.9, e.b / max( e.r, 1e-5 ) ); g = y * pow( max( e / y, vec3( 0.02 ) ), vec3( 0.75, 1.0, 0.62 ) ); return mix( e, g * vec3( 1.0, 1.02, 0.98 ), q );
+	q = 0.7 * smoothstep( 1.05, 1.9, e.b / max( e.r, 1e-5 ) ); g = y * pow( max( e / y, vec3( 0.02 ) ), vec3( 0.85, 1.0, 0.66 ) ); return mix( e, g * vec3( 1.0, 1.02, 0.98 ), q );
 }
 void gpDaLuz( vec3 p, vec3 L ) {
 	gpSv = vec3( 1.0 ); gpMm = 1e3; if ( gpK.x < 0.5 ) return;
 	vec3 w = ( vec4( L, 0.0 ) * viewMatrix ).xyz, m = gpLuz.w > 0.5 ? normalize( gpLuz.xyz - p ) : gpLuz.xyz; if ( dot( w, m ) < 0.996 ) return;
-	float s = gpSombra( p + gpNw * 0.0012, gpNw ); gpSv = pow( vec3( s ), vec3( 0.46, 0.95, 1.16 ) ); gpMm = gpFina > 0.01 ? gpEspessura( p, gpNw ) * 1000.0 : 1e3;
+	float s = gpSombra( p + gpNw * 0.0012, gpNw ); s = saturate( ( s - 0.05 ) / 0.95 ); gpSv = pow( vec3( s ), vec3( 0.66, 0.97, 1.08 ) ); gpMm = gpFina > 0.01 ? gpEspessura( p, gpNw ) * 1000.0 : 1e3;
 }
 `;
   // the pictures read once; the colour, the relief, the matter
@@ -85,7 +85,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
 		vec3 gpFogo = max( irradiance - gpI0, 0.0 ), gpR = reflect( - geometryViewDir, geometryNormal ); gpR = normalize( mix( gpR, geometryNormal, 0.35 ) ); vec3 gpE2 = vec3( 0.0 );
 		// (the baked light of the fires knows how much, not from where: the flame of the picture says it, and a face keeps its modelling by the hearth)
 		vec3 gpLf = gpLuz.w > 0.5 && gpK.x > 0.5 ? normalize( ( viewMatrix * vec4( gpLuz.xyz - gxWP, 0.0 ) ).xyz ) : geometryNormal; float gpLo = gpLuz.w > 0.5 && gpK.x > 0.5 ? 1.0 : 0.0;
-		vec3 gpHm = 0.5 + 0.5 * vec3( dot( gpNr, gpLf ), dot( gpNg, gpLf ), dot( gpNb, gpLf ) ); irradiance = gpI0 + gpFogo * mix( vec3( 1.0 ), 0.30 + 1.7 * gpHm * gpHm, 0.75 * gpLo );
+		vec3 gpHm = 0.5 + 0.5 * vec3( dot( gpNr, gpLf ), dot( gpNg, gpLf ), dot( gpNb, gpLf ) ); irradiance = gpI0 + gpFogo * mix( vec3( 1.0 ), 0.46 + 1.35 * gpHm * gpHm, 0.75 * gpLo );
 		float gpEc = saturate( dot( reflect( - geometryViewDir, geometryNormal ), gpLf ) ), gpEp = ( 0.7 * pow( gpEc, 5.0 ) + 3.2 * gpOleo * pow( gpEc, 18.0 ) ) * gpLo;
 		#if ( NUM_HEMI_LIGHTS > 0 )
 		gpE2 = getHemisphereLightIrradiance( hemisphereLights[ 0 ], gpR ) * gxSK;
@@ -95,12 +95,12 @@ void gpDaLuz( vec3 p, vec3 L ) {
 		reflectedLight.indirectSpecular += ( gpE2 + gpFogo * ( 0.5 + 3.0 * gpEp ) ) * RECIPROCAL_PI * gpDf * gpHz * gpCeuK * gpCeuK * gpFuro;
 		reflectedLight.indirectSpecular += ( gpE2 + gpFogo ) * RECIPROCAL_PI * pow( 1.0 - gpNV, 3.0 ) * gpVelo * gpCeuK * 0.05;
 		// (thin flesh is lit from behind by the sky too)
-		reflectedLight.indirectDiffuse += ( gpI0 + gpFogo ) * RECIPROCAL_PI * gpCarne( gpC.r * 20.0 + 1.0 ) * vec3( 0.9, 0.4, 0.25 ) * gpFina * 0.3;
+		reflectedLight.indirectDiffuse += ( gpI0 + gpFogo ) * RECIPROCAL_PI * gpCarne( gpC.r * 20.0 + 1.0 ) * vec3( 0.8, 0.45, 0.32 ) * gpFina * 0.12;
 	}`;
   // (in a hollow the light has bounced from skin to skin: each bounce takes the blue and leaves the red)
   const COVA = `{
 		vec3 al = min( material.diffuseColor * vec3( 1.15, 1.0, 0.95 ), vec3( 0.9 ) ); float a = gpCeuK; vec3 gpM3 = max( vec3( a ), ( ( a * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * a + ( 2.7552 * al + 0.6903 ) ) * a );
-		gpM3 = mix( gpM3, pow( gpM3, vec3( 0.88, 1.02, 1.04 ) ), 0.8 ); reflectedLight.indirectDiffuse *= gpM3; reflectedLight.directDiffuse *= mix( vec3( 1.0 ), gpM3, 0.45 );
+		gpM3 = mix( gpM3, pow( gpM3, vec3( 0.92, 1.0, 1.02 ) ), 0.8 ); reflectedLight.indirectDiffuse *= gpM3; reflectedLight.directDiffuse *= mix( vec3( 1.0 ), gpM3, 0.45 );
 		reflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 4.0 ) );
 		// (a flame gilds a skin, it does not bake it: an eye that lives in the hall has taken half of the orange out of its light already, and more of it in the shade, where the night's blue comes back)
 		vec3 gpAl = max( material.diffuseColor, vec3( 0.02 ) ) * RECIPROCAL_PI, gpEd = reflectedLight.directDiffuse / gpAl, gpEi = reflectedLight.indirectDiffuse / gpAl;
