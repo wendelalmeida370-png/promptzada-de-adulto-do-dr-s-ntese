@@ -53,13 +53,15 @@ static inline void puxa(float*P,const float*w,int a,int b,float L,float rijo,int
   if(s<=0||(so&&l>L))return;float c=(l-L)/l/s*rijo;for(int k=0;k<3;k++){P[a*3+k]+=d[k]*c*w[a];P[b*3+k]-=d[k]*c*w[b];}}
 /* a cloth of nu x nv points let loose over the clay: weight, wind, its own stiffness, the friction where it lies */
 void pano(const int*I,const float*X,int n,const float*Gf,int ng,float*P,const float*w,int nu,int nv,float du,float dv,int passos,int iter,const float*g,const float*vento,float atrito,float esp,float dobra,float freio,int fios){
-  Peca*p=malloc(sizeof(Peca)*(n+1));Ruga*G=malloc(sizeof(Ruga)*(ng+1));carrega(I,X,n,Gf,ng,p,G);int N=nu*nv,*L=malloc(sizeof(int)*(n+1));for(int i=0;i<n;i++)L[i]=i;float*Q=malloc(sizeof(float)*N*3),dd=sqrtf(du*du+dv*dv),dt2=1.f/(110*110);memcpy(Q,P,sizeof(float)*N*3);
+  Peca*p=malloc(sizeof(Peca)*(n+1));Ruga*G=malloc(sizeof(Ruga)*(ng+1));carrega(I,X,n,Gf,ng,p,G);int N=nu*nv,*L=malloc(sizeof(int)*(n+1));for(int i=0;i<n;i++)L[i]=i;
+      float*Q=malloc(sizeof(float)*N*3),dd=sqrtf(du*du+dv*dv),dt2=1.f/(110*110);memcpy(Q,P,sizeof(float)*N*3);
   for(int s=0;s<passos;s++){
     for(int i=0;i<N;i++)if(w[i]>0)for(int k=0;k<3;k++){float o=P[i*3+k],v=(o-Q[i*3+k])*freio,t=ruido(P[i*3]*2.3f,P[i*3+1]*2.3f+s*.013f,P[i*3+2]*2.3f+k*9)*.5f+1;Q[i*3+k]=o;P[i*3+k]=o+v+(g[k]+vento[k]*t)*dt2;}
     for(int t=0;t<iter;t++)for(int j=0;j<nv;j++)for(int i=0;i<nu;i++){int a=j*nu+i;
       if(i+1<nu)puxa(P,w,a,a+1,du,1,0);if(j+1<nv)puxa(P,w,a,a+nu,dv,1,0);if(i+1<nu&&j+1<nv){puxa(P,w,a,a+nu+1,dd,.35f,0);puxa(P,w,a+1,a+nu,dd,.35f,0);}if(i+2<nu)puxa(P,w,a,a+2,du*2,dobra,1);if(j+2<nv)puxa(P,w,a,a+nu*2,dv*2,dobra,1);}
     #pragma omp parallel for schedule(static,64) num_threads(fios)
-    for(int i=0;i<N;i++){int z;float*q=P+i*3;if(w[i]<=0||!n)continue;float d=campo(p,L,n,G,q,&z);if(d>=esp)continue;float h=.004f,e[3],m=0;for(int k=0;k<3;k++){float A[3]={q[0],q[1],q[2]};A[k]+=h;e[k]=campo(p,L,n,G,A,&z)-d;m+=e[k]*e[k];}m=1/sqrtf(m+1e-16f);for(int k=0;k<3;k++)e[k]*=m;
+    for(int i=0;i<N;i++){int z;float*q=P+i*3;if(w[i]<=0||!n)continue;float d=campo(p,L,n,G,q,&z);if(d>=esp)continue;
+      float h=.004f,e[3],m=0;for(int k=0;k<3;k++){float A[3]={q[0],q[1],q[2]};A[k]+=h;e[k]=campo(p,L,n,G,A,&z)-d;m+=e[k]*e[k];}m=1/sqrtf(m+1e-16f);for(int k=0;k<3;k++)e[k]*=m;
       for(int k=0;k<3;k++)q[k]+=e[k]*(esp-d);float u[3]={q[0]-Q[i*3],q[1]-Q[i*3+1],q[2]-Q[i*3+2]},c=dot(u,e);for(int k=0;k<3;k++)q[k]-=(u[k]-e[k]*c)*atrito;}}
   free(p);free(G);free(L);free(Q);}
 /* cam: pos(3) right(3) up(3) fwd(3) half(1: tan of half the height, or half the height when persp = 0) persp(1) near(1) */
@@ -70,7 +72,8 @@ void ve(const int*I,const float*X,int n,const float*Gf,int ng,const float*cam,in
   #pragma omp parallel for schedule(dynamic,4) num_threads(fios)
   for(int q=0;q<nt;q++){int*L=malloc(sizeof(int)*n),m=0,x0=(q%tw)*S,y0=(q/tw)*S,x1=x0+S<W?x0+S:W,y1=y0+S<H?y0+S:H;float cx=((x0+x1)*.5f/W*2-1)*half*asp,cy=(1-(y0+y1)*.5f/H*2)*half,tr=half*2/H*S*.75f,dt[3],oo[3],a0=1e9f,a1=-1e9f;
     if(persp){for(int k=0;k<3;k++){dt[k]=w[k]+r[k]*cx+u[k]*cy;oo[k]=o[k];}float e=1/sqrtf(dot(dt,dt));for(int k=0;k<3;k++)dt[k]*=e;}else for(int k=0;k<3;k++){dt[k]=w[k];oo[k]=o[k]+r[k]*cx+u[k]*cy;}
-    for(int i=0;i<n;i++){float c[3]={p[i].c[0]-oo[0],p[i].c[1]-oo[1],p[i].c[2]-oo[2]},s=dot(c,dt),d2=dot(c,c)-s*s,R=p[i].br+p[i].k+G[p[i].grupo].amp+(persp?tr*fmaxf(s+p[i].br,0):tr);if(p[i].op!=2&&(d2>R*R||s+p[i].br<near))continue;L[m++]=i;if(p[i].op==0){a0=fminf(a0,s-R);a1=fmaxf(a1,s+R);}}
+    for(int i=0;i<n;i++){float c[3]={p[i].c[0]-oo[0],p[i].c[1]-oo[1],p[i].c[2]-oo[2]},s=dot(c,dt),d2=dot(c,c)-s*s,R=p[i].br+p[i].k+G[p[i].grupo].amp+(persp?tr*fmaxf(s+p[i].br,0):tr);
+      if(p[i].op!=2&&(d2>R*R||s+p[i].br<near))continue;L[m++]=i;if(p[i].op==0){a0=fminf(a0,s-R);a1=fmaxf(a1,s+R);}}
     for(int y=y0;y<y1;y++)for(int x=x0;x<x1;x++){int j=y*W+x;D[j]=1e9f;T[j]=-1;N[j*3]=N[j*3+1]=0;N[j*3+2]=1;if(!m)continue;float sx=((x+.5f)/W*2-1)*half*asp,sy=(1-(y+.5f)/H*2)*half,d[3],O[3],P[3],e=1;
       if(persp){for(int k=0;k<3;k++){d[k]=w[k]+r[k]*sx+u[k]*sy;O[k]=o[k];}e=1/sqrtf(dot(d,d));for(int k=0;k<3;k++)d[k]*=e;}else for(int k=0;k<3;k++){d[k]=w[k];O[k]=o[k]+r[k]*sx+u[k]*sy;}
       float t=fmaxf(near,a0),pix=half*2/H;int id=-1,hit=0;for(int s=0;s<220&&t<a1;s++){for(int k=0;k<3;k++)P[k]=O[k]+d[k]*t;float v=campo(p,L,m,G,P,&id),eps=(persp?t*pix:pix)*.22f;if(v<eps){hit=1;break;}t+=fmaxf(v*.92f,eps*.7f);}
@@ -130,7 +133,8 @@ class Massa:
     def em(self, *a, **k): return self.raiz.em(*a, **k)
     def __getattr__(self, n): return getattr(object.__getattribute__(self, 'raiz'), n)
     def bota(self, tipo, k, tag, c, br, f, op=0):
-        self.I.append((tipo, len(self.G) - 1, op, -1 if op and tag is None else len(self.I), self.fio)); self.T.append(self.tag(tag or 'corte')); x = np.zeros(24, np.float32); x[0] = max(k, 1e-5); x[1:4] = c; x[4] = br; x[5:5 + len(f)] = f; self.X.append(x)
+        self.I.append((tipo, len(self.G) - 1, op, -1 if op and tag is None else len(self.I), self.fio)); self.T.append(self.tag(tag or 'corte')); x = np.zeros(24, np.float32); x[0] = max(k, 1e-5); x[1:4] = c
+        x[4] = br; x[5:5 + len(f)] = f; self.X.append(x)
 
 
 class Lugar3:
@@ -152,8 +156,12 @@ class Lugar3:
     def elip(self, c, r, R=None, k=.03, tag=None, tira=False): r = (r,) * 3 if np.isscalar(r) else r; return self._g(1, c, R, [v * self.e for v in r], max(r), k, tag, tira)
     def caixa(self, c, r, R=None, q=.01, k=.0, tag=None, tira=False): return self._g(2, c, R, [r[0] * self.e, r[1] * self.e, r[2] * self.e, q * self.e], sqrt(sum(v * v for v in r)), k, tag, tira)
     def anel(self, c, R0, r, R=None, k=.0, tag=None, f=1., tira=False): return self._g(3, c, R, [R0 * self.e, r * self.e, f], R0 + r, k, tag, tira)          # (a ring about its z)
-    def cil(self, c, r, h, R=None, q=.004, k=.0, tag=None, r1=None, tira=False): return self._g(4, c, R, [r * self.e, h * self.e, q * self.e, (r if r1 is None else r1) * self.e], hypot(max(r, r1 or r), h), k, tag, tira)  # (about its y; r1: at the top)
-    def placa(self, c, curvo, larg, alto, esp, R=None, q=.02, k=.0, tag=None, tira=False): return self._g(5, c, R, [curvo * self.e, larg * self.e, alto * self.e, esp * self.e, q * self.e], hypot(larg, alto) + esp, k, tag, tira)  # (a bowed shield: half its width along the bow, half its height)
+    # (about its y; r1: at the top)
+    def cil(self, c, r, h, R=None, q=.004, k=.0, tag=None, r1=None, tira=False):
+        return self._g(4, c, R, [r * self.e, h * self.e, q * self.e, (r if r1 is None else r1) * self.e], hypot(max(r, r1 or r), h), k, tag, tira)
+    # (a bowed shield: half its width along the bow, half its height)
+    def placa(self, c, curvo, larg, alto, esp, R=None, q=.02, k=.0, tag=None, tira=False):
+        return self._g(5, c, R, [curvo * self.e, larg * self.e, alto * self.e, esp * self.e, q * self.e], hypot(larg, alto) + esp, k, tag, tira)
     def fio(self, P, r, k=.01, tag=None, n=None, f=1., tira=False):
         """A cord along points, as thick as told along it."""
         P = np.asarray(P, float); rr = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, np.size(r)), np.atleast_1d(r)); nn = n if n is not None and np.ndim(n) == 2 else [n] * len(P)
@@ -164,7 +172,9 @@ class Lugar3:
     def curva(self, pts, r, m=5, **k): return self.fio(curva3(pts, m), r, **k)
     def malha(self, P, r, tag=None, barra=None, k=.016, orla=1):
         """A sheet of points (nv × nu × 3, the world's own measures) as cloth: cords side by side, melted; barra: the name of its border, `orla` cords wide."""
-        nv, nu = P.shape[:2]; W = Lugar3(self.M, np.zeros(3), np.eye(3), 1.); W.tag = tag or self.tag; passo = np.median(np.linalg.norm(np.diff(P, axis=1), axis=2)); m = max(1, int(np.ceil(passo / (.62 * np.max(r)))))   # (cords near enough to be one skin)
+        # (cords near enough to be one skin)
+        nv, nu = P.shape[:2]; W = Lugar3(self.M, np.zeros(3), np.eye(3), 1.); W.tag = tag or self.tag; passo = np.median(np.linalg.norm(np.diff(P, axis=1), axis=2))
+        m = max(1, int(np.ceil(passo / (.62 * np.max(r)))))
         if m > 1: P = np.stack([curva3(P[j], m) for j in range(nv)]); nu = P.shape[1]; orla = (orla - 1) * m + 1
         for i in range(nu): b = barra and (i < orla or i >= nu - orla); W.fio(P[:, i], np.multiply(r, .85) if b else r, k, barra if b else None)
         if barra: W.fio(P[-1], np.max(r) * .85, k * .4, barra)
@@ -206,7 +216,8 @@ class Camera:
 
 FIOS = int(os.environ.get('OMP_NUM_THREADS') or 2)
 def _ve(M, cam, W, H):
-    I = np.array(M.I, np.int32); X = np.array(M.X, np.float32); G = np.array(M.G, np.float32); D = np.empty((H, W), np.float32); N = np.empty((H, W, 3), np.float32); T = np.empty((H, W), np.int32); c = cam.vet(); p = lambda a: a.ctypes.data_as(ctypes.c_void_p)
+    I = np.array(M.I, np.int32); X = np.array(M.X, np.float32); G = np.array(M.G, np.float32); D = np.empty((H, W), np.float32); N = np.empty((H, W, 3), np.float32); T = np.empty((H, W), np.int32); c = cam.vet()
+    p = lambda a: a.ctypes.data_as(ctypes.c_void_p)
     _lib().ve(p(I), p(X), ctypes.c_int(len(I)), p(G), ctypes.c_int(len(G)), p(c), ctypes.c_int(W), ctypes.c_int(H), ctypes.c_int(FIOS), p(D), p(N), p(T)); return D, N, T
 
 
@@ -228,7 +239,8 @@ class Vista:
 
 def sombra(V, luz, raio=None, n=900, mole=2.2, viez=None):
     """0..1 where a light far away (its way of coming, world) reaches what V sees: the same clay seen from the light."""
-    P = V.mundo()[V.ok]; m = P.min(0); M_ = P.max(0); c = (m + M_) / 2; R = raio or np.linalg.norm(M_ - m) / 2; l = un(luz); cam = Camera(c + l * R * 3, c, alto=2 * R); D, _, _ = _ve(V.M, cam, n, n); q = P - cam.o; x = (q @ cam.r / R + 1) / 2 * n - .5; y = (1 - (q @ cam.u / R + 1) / 2) * n - .5; z = q @ cam.f
+    P = V.mundo()[V.ok]; m = P.min(0); M_ = P.max(0); c = (m + M_) / 2; R = raio or np.linalg.norm(M_ - m) / 2; l = un(luz); cam = Camera(c + l * R * 3, c, alto=2 * R); D, _, _ = _ve(V.M, cam, n, n); q = P - cam.o
+    x = (q @ cam.r / R + 1) / 2 * n - .5; y = (1 - (q @ cam.u / R + 1) / 2) * n - .5; z = q @ cam.f
     b = viez or R * .012; D = np.minimum(D, 1e6); s = np.zeros(len(P))
     for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7)):
         i = np.clip(np.rint(x + dx * mole).astype(int), 0, n - 1); j = np.clip(np.rint(y + dy * mole).astype(int), 0, n - 1); s += np.clip(1.5 - (z - D[j, i]) / b, 0, 1)
@@ -247,7 +259,8 @@ def folha_nova(cima, baixo, seed=1, meio=None, centro=None, asp=.40):
     if meio: k = np.clip(1 - np.abs(y - .5) * 2, 0, 1) ** 1.5; c = c * (1 - k) + lin(hexa(meio)) * k
     F.c = np.broadcast_to(c, F.c.shape).astype(np.float32).copy(); X, Y = grade(F); n = up2(F, ruido(F.H, F.W, .30 * F.W / F.w, seed + 3, 4)); f = up2(F, ruido(F.H, F.W, .02 * F.W / F.w, seed + 4, 2))
     if centro: x0, y0, r, cor = centro; q = np.exp(-(((X - x0) / r) ** 2 + ((Y - y0) / r) ** 2))[..., None]; F.c += (lin(hexa(cor)) - F.c) * q
-    band = np.sin((Y * 9 + X * 3 + n * 5) * 2.2) * .5 + .5; F.c *= (1 + .16 * n + .07 * band + .05 * f)[..., None]; F.r[:] = asp; F.z[:] = 0; F.n3 = np.zeros((F.ny, F.nx, 3), np.float32); F.n3[..., 2] = 1; F.cob = np.zeros((F.ny, F.nx), np.float32); return F
+    band = np.sin((Y * 9 + X * 3 + n * 5) * 2.2) * .5 + .5; F.c *= (1 + .16 * n + .07 * band + .05 * f)[..., None]; F.r[:] = asp; F.z[:] = 0; F.n3 = np.zeros((F.ny, F.nx, 3), np.float32); F.n3[..., 2] = 1
+    F.cob = np.zeros((F.ny, F.nx), np.float32); return F
 
 
 def grade(F): return np.meshgrid((np.arange(F.nx) + .5) / F.px, (F.ny - np.arange(F.ny) - .5) / F.py)
@@ -260,14 +273,17 @@ def poe(F, V, pedras, luz=(-.5, .6, .6), z=.002, alto=.022, forma=1., campo='#20
     ok = V.ok if so is None else V.ok & so; F_ = F; cam = V.cam; L = un(luz); Lw = cam.r * L[0] + cam.u * L[1] - cam.f * L[2]
     ny, nx = F.ny, F.nx; assert (V.H, V.W) == (ny, nx), ((V.H, V.W), (ny, nx))
     d = np.where(ok, -V.D, -np.inf); med = np.median(V.D[ok]); px = ny / ALTO * (ALTO / 2 / cam.half) / (med if cam.persp else 1.); h, _ = achata(d, px, alfa, corta, forma); r = np.percentile(h[ok], 98); q = np.minimum(h / max(r, 1e-6), 1.25)
-    a = nd.gaussian_filter(ok.astype(np.float32), .6) * ok; base = np.where(ok, F.z, 0); w = .02 * F.px; okf = ok.astype(np.float32); base = nd.gaussian_filter(base, w) / np.maximum(nd.gaussian_filter(okf, w), 1e-3); F.z = np.where(ok, base * .55 + z + q * alto, F.z)
-    N = V.N; nl = np.clip(N @ L, 0, 1); sh = sombra(V, Lw) if sombras else 1.; di = (nl * sh) ** .85; cav = np.clip(.5 + (h - nd.gaussian_filter(np.where(ok, h, 0), .006 * F.px) / np.maximum(nd.gaussian_filter(okf, .006 * F.px), 1e-3)) / max(r, 1e-6) * 14, 0, 1)
+    a = nd.gaussian_filter(ok.astype(np.float32), .6) * ok; base = np.where(ok, F.z, 0); w = .02 * F.px; okf = ok.astype(np.float32); base = nd.gaussian_filter(base, w) / np.maximum(nd.gaussian_filter(okf, w), 1e-3)
+    F.z = np.where(ok, base * .55 + z + q * alto, F.z)
+    N = V.N; nl = np.clip(N @ L, 0, 1); sh = sombra(V, Lw) if sombras else 1.; di = (nl * sh) ** .85
+    cav = np.clip(.5 + (h - nd.gaussian_filter(np.where(ok, h, 0), .006 * F.px) / np.maximum(nd.gaussian_filter(okf, .006 * F.px), 1e-3)) / max(r, 1e-6) * 14, 0, 1)
     ao = np.clip(.55 + .45 * N[..., 2], 0, 1); tom = escuro + (claro - escuro) * np.clip(di * 1.12, 0, 1); tom = tom * (.62 + .38 * ao) * (.70 + .42 * cav); rim = np.clip(1 - N[..., 2], 0, 1) ** 2.2
     C = np.zeros((ny, nx, 3), np.float32); R_ = np.zeros((ny, nx), np.float32); Mt = np.zeros((ny, nx), np.float32); cp = lin(hexa(campo)); ru = up2(F, ruido(F.H, F.W, .05 * F.W / F.w, F.seed + 21, 3))
     for nome, i in V.M.nomes.items():
         m = V.T == i
         if not m.any(): continue
-        P = pedras.get(nome) or next((v for k, v in pedras.items() if k.endswith('*') and len(k) > 1 and nome.startswith(k[:-1])), None) or pedras['*']; c = lin(hexa(P.cor)); f = lin(hexa(P.fundo)) if P.fundo else c * .35 + cp * .65; t = tom[m][:, None]
+        P = pedras.get(nome) or next((v for k, v in pedras.items() if k.endswith('*') and len(k) > 1 and nome.startswith(k[:-1])), None) or pedras['*']; c = lin(hexa(P.cor))
+        f = lin(hexa(P.fundo)) if P.fundo else c * .35 + cp * .65; t = tom[m][:, None]
         # (light: the stone's own colour; shade: the colour of the layer thinning to the field; the metal keeps its leaf)
         if P.metal: k = c * (.42 + .58 * t)
         else: s = np.clip((t - escuro * .5) / (1 - escuro * .5), 0, 1); k = (f * (.55 + .45 * s) + (c - f) * s ** .8); k = k * (1 - rim[m][:, None] * fina) + cp * rim[m][:, None] * fina * .8
@@ -275,7 +291,8 @@ def poe(F, V, pedras, luz=(-.5, .6, .6), z=.002, alto=.022, forma=1., campo='#20
     if contra: dv, cor, k = contra; b = np.clip(N @ un(dv), 0, 1) ** 1.6 * np.clip(1.25 - N[..., 2], 0, 1); C += (lin(hexa(cor)) * k * b[..., None]) * (1 - Mt[..., None] * .5)
     if nevoa: p0, p1, cor, k = nevoa; g = np.clip((V.D - p0) / (p1 - p0), 0, 1)[..., None] * k; C += (lin(hexa(cor)) - C) * g; Mt = np.where(g[..., 0] > .35, 0, Mt)
     if lava: C += (cp - C) * lava
-    C = nd.gaussian_filter(C * okf[..., None], (.45, .45, 0)) / np.maximum(nd.gaussian_filter(okf, .45), 1e-3)[..., None]; F.c += (C - F.c) * a[..., None]; F.r += (R_ - F.r) * a; F.m = np.where(ok, Mt, F.m); F.n3 = np.where(ok[..., None], N, F.n3); F.cob = np.where(ok, vulto, F.cob)
+    C = nd.gaussian_filter(C * okf[..., None], (.45, .45, 0)) / np.maximum(nd.gaussian_filter(okf, .45), 1e-3)[..., None]; F.c += (C - F.c) * a[..., None]; F.r += (R_ - F.r) * a; F.m = np.where(ok, Mt, F.m)
+    F.n3 = np.where(ok[..., None], N, F.n3); F.cob = np.where(ok, vulto, F.cob)
     # (the contact shade the layer throws on what is behind it)
     if sombras: s = nd.gaussian_filter(np.roll(okf, (int(.006 * F.py), int(.006 * F.px * -np.sign(L[0]))), (0, 1)), .010 * F.px) * (1 - okf); F.c *= (1 - .50 * s)[..., None]
     return h
@@ -284,7 +301,8 @@ def poe(F, V, pedras, luz=(-.5, .6, .6), z=.002, alto=.022, forma=1., campo='#20
 def pronta(F, forca=1., corte=.55, gasto=.5, raios=(.003, .008, .022, .05), vinheta=.35, campo=.55, alisa=0.):
     """The last hand: the turn of the clay said by the relief beside the slopes of the sheet, a little dust in the hollows → what carta.grava asks."""
     X, Y = grade(F); v = np.clip(((X - .4) / .52) ** 2 + ((Y - .45) / .58) ** 2 - .45, 0, 1); F.c *= (1 - v * vinheta)[..., None]; F.gasta('#4a3a2c', .28 * gasto, .10 * gasto, .010); F.c = np.clip(F.c, 0, .82)
-    a, n, o = F.assa(forca=forca, raios=raios); dn = lambda q: q.reshape(F.H, F.ss, F.W, F.ss, *q.shape[2:]).mean((1, 3)); k = dn(F.cob)[..., None]; N = dn(F.n3); m = n.copy(); m[..., :2] = n[..., :2] * (1 - .55 * k) + N[..., :2] * .78 * k; m[..., 2] = np.maximum(m[..., 2], .30); m /= np.linalg.norm(m, axis=-1, keepdims=True)
+    a, n, o = F.assa(forca=forca, raios=raios); dn = lambda q: q.reshape(F.H, F.ss, F.W, F.ss, *q.shape[2:]).mean((1, 3)); k = dn(F.cob)[..., None]; N = dn(F.n3); m = n.copy()
+    m[..., :2] = n[..., :2] * (1 - .55 * k) + N[..., :2] * .78 * k; m[..., 2] = np.maximum(m[..., 2], .30); m /= np.linalg.norm(m, axis=-1, keepdims=True)
     if alisa: m = nd.gaussian_filter(m, (alisa, alisa, 0)); m /= np.linalg.norm(m, axis=-1, keepdims=True)
     o = o.copy(); o[..., 0:1] *= 1 - campo * (1 - k)   # (the field drinks the light of the room: it stays dark)
     return [a, m.astype(np.float32), o, dn(F.z)]
