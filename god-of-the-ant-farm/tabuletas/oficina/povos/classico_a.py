@@ -88,7 +88,7 @@ def pronta(T, anos=.18, raios=(.003, .008, .022, .05)):
     nomes = np.array(T.mats); fase = r.uniform(0, 6.28, n)[ids]; an = r.uniform(0, 3.14, n); dx, dy = np.cos(an)[ids], np.sin(an)[ids]; e = lambda *q: np.isin(nomes, q)[ids]; anda = X * dx + Y * dy
     k = e('concha', 'nacar'); irisa = np.where(e('nacar'), .15, .035) * k; ph = fase + nu * 5 + anda * 55
     F.c *= (1 + irisa[..., None] * np.stack([np.sin(ph), np.sin(ph + 2.1), np.sin(ph + 4.2)], -1)); cresce = np.sin(anda * 620 + nu * 14) * k; F.c *= (1 + cresce * .030 + fi * k * .05)[..., None]
-    k = e('lapis') & (F.c[..., 2] > F.c[..., 0] * 1.25); F.c *= (1 + k * (nu * .55 + fi * .30))[..., None]; bra = np.clip(nu * 1.2 + fi * 1.1 - 1.12, 0, .30) * k; F.c += (lin(hexa('#a9b6cc')) - F.c) * bra[..., None]
+    k = e('lapis') & (F.c[..., 2] > F.c[..., 0] * 1.25); F.c *= (1 + k * (nu * .55 + fi * .30))[..., None]; bra = np.clip(nu * 1.2 + fi * 1.1 - 1.14, 0, .17) * k; F.c += (lin(hexa('#a9b6cc')) - F.c) * bra[..., None]
     fm = up(ruido(F.H, F.W, .0052 * F.W / F.w, F.seed + 13, 2, False, False, .7)); pir = k & (fm + nu * .12 > .92); F.c = np.where(pir[..., None], lin(hexa(FOLHA_OURO)), F.c); F.m = np.where(pir, 1, F.m); F.r = np.where(pir, .36, F.r)
     k = e('corn'); F.c *= (1 + k * (nu * .42 + np.sin(anda * 130 + nu * 9 + fase) * .07))[..., None]; k = e('malaq'); F.c *= (1 + k * np.sin(anda * 260 + nu * 16 + fase) * .13)[..., None]
     k = e('faianca'); F.c *= (1 + k * (nu * .30 + fi * .12))[..., None]; k = e('pedra', 'pele'); F.c *= (1 + k * (nu * .10 + fi * .05))[..., None]; k = e('ouro'); F.z += k * (fi * .00016 + nu * .0004); F.r += k * fi * .05
@@ -903,8 +903,8 @@ def cedro(L, cor=MALAQ, z=.010, tronco=TERRA):
 
 
 def shamash():
-    T = nova_emb(seed=53); O = T.em(0, 0, 1); PE = '#d59b5c'; PEDRAS[PE] = 'pele'; cx, cy = .43, .56; CE = ('#f6e3b4', '#f2cd8e', '#ecb274', '#e09a68', '#cf8068')
-    campo(T, lambda x, y, r: CE[int(np.clip(hypot(x - cx, y - cy) / .115 + r.uniform(-.45, .45) - .4, 0, 4))], .028, ('aro', cx, cy), mat='concha')
+    T = nova_emb(seed=53); O = T.em(0, 0, 1); PE = '#d59b5c'; PEDRAS[PE] = 'pele'; cx, cy = .43, .56; CE = ('#fdf3d3', '#fbeabb', '#f3d79a', '#d9d3a8', '#a9c9bd', '#7fb0b0')
+    campo(T, lambda x, y, r: CE[int(np.clip(hypot(x - cx, y - .62) / .092 + r.uniform(-.45, .45) - .4, 0, 5))], .028, ('aro', cx, cy), mat='concha')
     # fire from his shoulders
     for s, x0 in ((1, .555), (-1, .305)):
         for i, (a, c) in enumerate(((.20, .30), (.55, .335), (.92, .33), (1.28, .25))):
