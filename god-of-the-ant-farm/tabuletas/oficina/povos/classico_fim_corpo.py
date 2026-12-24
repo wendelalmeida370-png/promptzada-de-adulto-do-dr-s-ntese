@@ -188,7 +188,8 @@ def trama(L, pts, w, cor, luz, z, n=None):
     """A braid down a line: lobes left and right in turn."""
     P = ab(pts, 14); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); w = np.atleast_1d(w); n = n or int(s[-1] / (float(np.mean(w)) * .62))
     for i in range(n):
-        u = (i + .5) / n * s[-1]; c = np.array([np.interp(u, s, P[:, k]) for k in (0, 1)]); a = rumo(*(np.array([np.interp(v, s, P[:, k]) for k in (0, 1)]) for v in (u - .004, u + .004))); ww = float(np.interp(i / n, np.linspace(0, 1, len(w)), w)); e = 1 if i % 2 else -1
+        u = (i + .5) / n * s[-1]; c = np.array([np.interp(u, s, P[:, k]) for k in (0, 1)]); a = rumo(*(np.array([np.interp(v, s, P[:, k]) for k in (0, 1)]) for v in (u - .004, u + .004)))
+        ww = float(np.interp(i / n, np.linspace(0, 1, len(w)), w)); e = 1 if i % 2 else -1
         q = mo.poe(cv([(-.62, .05 * e), (-.30, .52 * e), (.24, .54 * e), (.72, .18 * e), (.55, -.16 * e), (-.05, -.18 * e)], 5), c[0], c[1], a, ww); L.peca(q, cor, z + .0006 * (i % 2), 'pedra', .0028, tomba=0, red=.006, omb=.010)
         L.risca(mo.poe(ab([(-.42, .16 * e), (.05, .32 * e), (.50, .14 * e)], 5), c[0], c[1], a, ww), [ww * .02, ww * .07, ww * .02], luz, .7)
 
@@ -215,7 +216,8 @@ def leao_perfil(L, juba=('#6d2a16', '#a8481f', '#d07a2e'), tom='leao', z=.02, fi
         R, n, l = .36 - .10 * j, 15 - 2 * j, .50 - .09 * j
         for i in range(n):
             a = 1.0 + 4.05 * i / (n - 1); q = cv([(-.06, -.08), (l * .4, -.105), (l * .8, -.03), (l * 1.04, .06), (l * .74, .075), (l * .36, .095), (-.06, .08)], 4); q = mo.poe(q, .16 + R * cos(a) * .95, .03 + R * sin(a), a + .18)
-            L.peca(q, mix(juba[j], BREU, .10 * (i % 2)), z + .0035 * j + .0005 * (i % 2), 'pedra', .0030, tomba=.02, red=.006, omb=.016); L.risca(mo.poe(ab([(.02, .0), (l * .5, -.01), (l * .9, .035)], 6), .16 + R * cos(a) * .95, .03 + R * sin(a), a + .18), [.004, .016, .004], mix(juba[j], BREU, .55), .7)
+            L.peca(q, mix(juba[j], BREU, .10 * (i % 2)), z + .0035 * j + .0005 * (i % 2), 'pedra', .0030, tomba=.02, red=.006, omb=.016)
+            L.risca(mo.poe(ab([(.02, .0), (l * .5, -.01), (l * .9, .035)], 6), .16 + R * cos(a) * .95, .03 + R * sin(a), a + .18), [.004, .016, .004], mix(juba[j], BREU, .55), .7)
     b = -.16 * ruge; m = cv([(.24, -.12), (.40, -.215 + b * .6), (.58, -.220 + b), (.70, -.200 + b), (.770, -.145 + b), (.765, -.08 + b * .8), (.62, -.05), (.40, .0)], 7)
     if ruge: L.peca(cv([(.36, -.02), (.80, .02), (.80, -.16 + b), (.45, -.20 + b)], 5), '#7a1f18', z + .0105, 'pedra', .002, tomba=0)
     for i in range(5): L.peca(mo.poe(cv([(0, -.045), (.10, -.06), (.24, .01), (.10, .06), (0, .045)], 5), .40 + .075 * i, -.185 + b * (.5 + .1 * i), -1.9 + .12 * i), juba[i % 2 + 1], z + .0105, 'pedra', .0024, tomba=0, red=.005, omb=.01)
@@ -233,9 +235,12 @@ def leao_perfil(L, juba=('#6d2a16', '#a8481f', '#d07a2e'), tom='leao', z=.02, fi
     L.risca(ab([(.80, .14), (.79, .03), (.73, -.035), (.62, -.035), (.52, -.085)], 7), [.010, .016, .020, .018, .006], BREU, .9)
     L.peca(cv([(.755, .285), (.835, .255), (.895, .185), (.88, .115), (.81, .135), (.765, .20)], 6), '#3a1c14', z + .022, 'pedra', .0022, tomba=0, red=.007, omb=.014); L.mancha(mo.poe(bola(0, 0, .024, .011), .855, .15, .5), BREU)
     O = cv([(.325, .160), (.375, .215), (.445, .210), (.505, .150), (.44, .130), (.37, .130)], 6); L.forma(O, '#f6e6b8', z + .019, .003, .01)
-    with L.dentro(O): L.forma(bola(.425 + olhar[0] * .1, .172 + olhar[1] * .05, .040), iris, z + .020, .003, .01); L.forma(bola(.428 + olhar[0] * .1, .174 + olhar[1] * .05, .019), BREU, z + .0205, .001, .004); L.mancha(bola(.415, .192, .010), '#fffdf0')
+    with L.dentro(O):
+        L.forma(bola(.425 + olhar[0] * .1, .172 + olhar[1] * .05, .040), iris, z + .020, .003, .01); L.forma(bola(.428 + olhar[0] * .1, .174 + olhar[1] * .05, .019), BREU, z + .0205, .001, .004)
+        L.mancha(bola(.415, .192, .010), '#fffdf0')
     L.linha(ab([(.30, .165), (.375, .222), (.45, .216), (.515, .145), (.44, .125), (.37, .125), (.31, .15)], 7), [.010, .022, .022, .014, .010, .010, .010], BREU, .6)
-    L.peca(cv([(.02, .24), (-.05, .40), (.02, .52), (.14, .49), (.18, .36), (.11, .26)], 6), c, z + .021, 'pedra', .0032, tomba=0, red=.007, omb=.018); L.peca(cv([(.04, .30), (.01, .40), (.05, .45), (.115, .42), (.12, .34)], 5), '#8a3f28', z + .0225, 'pedra', .0014, tomba=0, red=.003, omb=.01)
+    L.peca(cv([(.02, .24), (-.05, .40), (.02, .52), (.14, .49), (.18, .36), (.11, .26)], 6), c, z + .021, 'pedra', .0032, tomba=0, red=.007, omb=.018)
+    L.peca(cv([(.04, .30), (.01, .40), (.05, .45), (.115, .42), (.12, .34)], 5), '#8a3f28', z + .0225, 'pedra', .0014, tomba=0, red=.003, omb=.01)
 
 
 def pata(L, x, y, k, g=0., tom='leao', z=.02, vira=False):
@@ -283,7 +288,8 @@ def folhos(L, E, D, n, m, cores, z=.02, sag=.10, dz=.0018, orla=FOLHA_OURO):
 def coroa(H, cor=LAPIS, n=3, alto=.125):
     """The crown of horns on a head of `rosto`: a cap of stone, n pairs of gold horns that meet at the brow and rise at its sides."""
     z0 = H.z0; H.z0 += .026; y0, y1 = .38, .40 + alto * (n + .1)
-    H.peca(np.vstack([ab([(-.44, y0 - .11), (-.12, y0 + .02), (.16, y0 + .03), (.38, y0 - .07)], 8), ab([(.33, y1 - .03), (.14, y1 + .03), (-.10, y1 + .02), (-.36, y1 - .07)], 8)]), cor, 0, 'lapis' if cor == LAPIS else 'pedra', .0034, tomba=0, red=.007, omb=.02)
+    H.peca(np.vstack([ab([(-.44, y0 - .11), (-.12, y0 + .02), (.16, y0 + .03), (.38, y0 - .07)], 8), ab([(.33, y1 - .03), (.14, y1 + .03), (-.10, y1 + .02), (-.36, y1 - .07)], 8)]), cor, 0, 'lapis' if cor == LAPIS else 'pedra', .0034,
+            tomba=0, red=.007, omb=.02)
     for i in range(n):
         y, q, x0 = .39 + alto * i, 1 - .13 * i, .02
         for v in (1, -1):
@@ -307,7 +313,8 @@ def rio(L, pts, w, z, lado=1):
     s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); m = int(s[-1] / .105)
     for i in range(1, m):
         u = (i + .3) / m * s[-1]; q = lambda M: np.array([np.interp(u, s, M[:, k]) for k in (0, 1)]); ww = float(np.interp(u, s, w)); o = q(P) + q(n) * ww * .50; a = rumo((0, 0), q(t)); r_ = ww * .23
-        C = np.vstack([ab([(-r_ * 3.2, -r_ * .2), (-r_ * 1.4, -r_ * .1), (0, 0)], 6)[:-1], mo.espiral(0, r_, r_, r_ * .2, -pi / 2, 1.3, 30)]) * [1, lado]; L.peca(mo.fita(mo.poe(C, o[0], o[1], a), [r_ * .2, r_ * .75, r_ * .65, r_ * .4]), '#f8f1de', z + .004, 'concha', .0028, tomba=0, red=.005, omb=.008)
+        C = np.vstack([ab([(-r_ * 3.2, -r_ * .2), (-r_ * 1.4, -r_ * .1), (0, 0)], 6)[:-1], mo.espiral(0, r_, r_, r_ * .2, -pi / 2, 1.3, 30)]) * [1, lado]
+        L.peca(mo.fita(mo.poe(C, o[0], o[1], a), [r_ * .2, r_ * .75, r_ * .65, r_ * .4]), '#f8f1de', z + .004, 'concha', .0028, tomba=0, red=.005, omb=.008)
 
 
 def peixinho(L, cor=FOLHA_OURO, cor2=CORNAL, z=.03):
@@ -324,7 +331,8 @@ def peixinho(L, cor=FOLHA_OURO, cor2=CORNAL, z=.03):
 
 def escamas(L, P, w, cores, z, passo=.05, n=5):
     """Scales down a body: P its line from the head to the tail, w its widths; each row lies over the next one toward the tail."""
-    P = ab(P, 14); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); W = lambda u: float(np.interp(u / s[-1], np.linspace(0, 1, len(w)), w)); m = int(s[-1] / passo); at = lambda u: np.array([np.interp(u, s, P[:, k]) for k in (0, 1)])
+    P = ab(P, 14); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); W = lambda u: float(np.interp(u / s[-1], np.linspace(0, 1, len(w)), w)); m = int(s[-1] / passo)
+    at = lambda u: np.array([np.interp(u, s, P[:, k]) for k in (0, 1)])
     L.peca(mo.fita(P, w), mix(cores[0], BREU, .45), z, 'pedra', .0036, tomba=0, red=.008, omb=.03)
     for i in range(m - 1, -1, -1):
         u = (i + .2) * passo; o = at(u); a = rumo(at(max(0, u - .01)), at(u + .01)); ww = W(u); k = n - (i % 2)
@@ -337,25 +345,34 @@ def cabra_cabeca(L, cor='#d9b07a', z=.0, barba=CONCHA, chifre_=FOLHA_OURO, olho_
     """A goat's head from the side, looking to +x, one unit from nape to lips: a straight nose, a leaf of an ear, ridged horns that sweep back."""
     e = mix(cor, '#3a1c0c', .55)
     for d, zz in ((.10, 0), (.0, .012)):
-        P = ab([(.17 + d, .30), (.10 + d, .62), (-.14 + d, .86), (-.46 + d, .86), (-.66 + d, .66)], 10); L.peca(mo.fita(P, lambda t: .19 * (1 - t) ** .7 + .02), chifre_, z + zz, 'ouro' if chifre_ == FOLHA_OURO else 'pedra', .0030, tomba=0, red=.007, omb=.014)
+        P = ab([(.17 + d, .30), (.10 + d, .62), (-.14 + d, .86), (-.46 + d, .86), (-.66 + d, .66)], 10)
+        L.peca(mo.fita(P, lambda t: .19 * (1 - t) ** .7 + .02), chifre_, z + zz, 'ouro' if chifre_ == FOLHA_OURO else 'pedra', .0030, tomba=0, red=.007, omb=.014)
         t = np.gradient(P, axis=0); t /= np.hypot(*t.T)[:, None]; [L.risca([P[i] + np.array([-t[i, 1], t[i, 0]]) * .10 * (1 - i / len(P)) * s for s in (-1, 1)], .016, BETUME, .8) for i in range(4, len(P) - 4, 4)]
     for i in range(4): L.peca(mo.poe(cv([(0, -.05), (.18, -.07), (.40 - .05 * abs(i - 1), .0), (.18, .06), (0, .05)], 5), .56 + .075 * i, -.20, -1.75 + .10 * i), barba, z + .012 + .001 * i, 'concha', .0022, tomba=0, red=.005, omb=.01)
-    f = cv([(-.06, .06), (.02, .28), (.20, .38), (.42, .31), (.66, .20), (.88, .09), (.98, -.02), (.985, -.13), (.88, -.215), (.66, -.22), (.42, -.24), (.18, -.33), (-.04, -.22)], 7); L.peca(f, cor, z + .015, 'pedra', .0034, tomba=0, red=.010, omb=.035)
+    f = cv([(-.06, .06), (.02, .28), (.20, .38), (.42, .31), (.66, .20), (.88, .09), (.98, -.02), (.985, -.13), (.88, -.215), (.66, -.22), (.42, -.24), (.18, -.33), (-.04, -.22)], 7)
+    L.peca(f, cor, z + .015, 'pedra', .0034, tomba=0, red=.010, omb=.035)
     with L.dentro(f): L.sombra(cv([(-.1, -.1), (.3, -.18), (.7, -.15), (.7, -.35), (-.1, -.45)], 5), e, .7, .05); L.sombra(bola(.90, -.05, .12, .13), '#f3e2c0', .75, .05)
-    L.incha(bola(.20, -.02, .15, .13), .007, .05); L.incha(mo.fita([(.30, .26), (.85, .03)], .07), .006, .03); L.risca(ab([(.985, -.115), (.86, -.125), (.72, -.105)], 5), [.012, .018, .006], BREU, .9); L.risca(ab([(.955, -.005), (.90, -.02), (.885, -.06)], 5), [.006, .022, .010], BREU, .9)
-    O = cv([(.27, .125), (.34, .185), (.43, .175), (.485, .11), (.42, .075), (.33, .08)], 6); L.forma(O, olho_, z + .021, .004, .01); L.mancha(bola(.38, .128, .048, .017), BREU); L.linha(ab([(.25, .125), (.34, .195), (.44, .185), (.50, .105), (.42, .070), (.32, .075), (.26, .11)], 6), [.010, .020, .018, .012, .009, .009, .009], BREU, .6); L.mancha(bola(.35, .155, .012), '#fffdf0')
-    L.peca(cv([(.08, .20), (-.10, .24), (-.34, .10), (-.42, -.05), (-.20, .0), (.04, .06)], 6), cor, z + .022, 'pedra', .0030, tomba=0, red=.007, omb=.014); L.peca(cv([(.0, .17), (-.14, .165), (-.31, .045), (-.12, .06)], 5), '#b5634a', z + .024, 'pedra', .0014, tomba=0, red=.002, omb=.006)
+    L.incha(bola(.20, -.02, .15, .13), .007, .05); L.incha(mo.fita([(.30, .26), (.85, .03)], .07), .006, .03); L.risca(ab([(.985, -.115), (.86, -.125), (.72, -.105)], 5), [.012, .018, .006], BREU, .9)
+    L.risca(ab([(.955, -.005), (.90, -.02), (.885, -.06)], 5), [.006, .022, .010], BREU, .9)
+    O = cv([(.27, .125), (.34, .185), (.43, .175), (.485, .11), (.42, .075), (.33, .08)], 6); L.forma(O, olho_, z + .021, .004, .01); L.mancha(bola(.38, .128, .048, .017), BREU)
+    L.linha(ab([(.25, .125), (.34, .195), (.44, .185), (.50, .105), (.42, .070), (.32, .075), (.26, .11)], 6), [.010, .020, .018, .012, .009, .009, .009], BREU, .6); L.mancha(bola(.35, .155, .012), '#fffdf0')
+    L.peca(cv([(.08, .20), (-.10, .24), (-.34, .10), (-.42, -.05), (-.20, .0), (.04, .06)], 6), cor, z + .022, 'pedra', .0030, tomba=0, red=.007, omb=.014)
+    L.peca(cv([(.0, .17), (-.14, .165), (-.31, .045), (-.12, .06)], 5), '#b5634a', z + .024, 'pedra', .0014, tomba=0, red=.002, omb=.006)
 
 
 def peixe_cabra(L, z=.04):
     """The goat-fish, climbing to +x: a goat to the ribs, a carp behind, its tail thrown up in a coil."""
     c = '#d9b07a'; e = mix(c, '#3a1c0c', .45); tz = [(.42, .34), (.18, .20), (-.08, .13), (-.30, .22), (-.34, .46), (-.20, .62)]; cr = ('#2f8f8a', '#3fa79c', '#1f6f86')
-    for a, l in ((.35, .26), (.85, .30), (1.35, .28), (1.85, .22)): q = mo.poe(cv([(0, -.03), (l * .6, -.075), (l, .02), (l * .6, .065), (0, .03)], 5), -.21, .60, a); L.peca(q, CORNAL, z - .002, 'pedra', .0028, tomba=.04, red=.006, omb=.012); L.risca(mo.poe([(.04, 0), (l * .8, .01)], -.21, .60, a), .010, BETUME, .7)
+    for a, l in ((.35, .26), (.85, .30), (1.35, .28), (1.85, .22)):
+        q = mo.poe(cv([(0, -.03), (l * .6, -.075), (l, .02), (l * .6, .065), (0, .03)], 5), -.21, .60, a); L.peca(q, CORNAL, z - .002, 'pedra', .0028, tomba=.04, red=.006, omb=.012)
+        L.risca(mo.poe([(.04, 0), (l * .8, .01)], -.21, .60, a), .010, BETUME, .7)
     for i in range(6): x = .20 - .075 * i; L.peca(mo.poe(cv([(-.04, 0), (-.05, .10), (-.10, .15), (.03, .10), (.04, 0)], 4), x + .06, .345 - .055 * i + .028 * max(0, i - 3), .3), CORNAL, z - .001, 'pedra', .0022, tomba=0, red=.004, omb=.008)
     pata_cabra(L, [(.62, .32), (.78, .40), (.86, .30)], [.075, .050, .036], e, z + .002, -1.3)
     escamas(L, tz, [.30, .29, .23, .17, .12, .07], cr, z, .058, 5)
     B = cv([(.34, .46), (.46, .56), (.56, .70), (.70, .72), (.76, .58), (.74, .40), (.66, .26), (.50, .19), (.36, .22), (.30, .33)], 8); L.peca(B, c, z + .008, 'pedra', .0038, tomba=0, red=.012, omb=.05)
-    with L.dentro(B): L.sombra(cv([(.30, .2), (.5, .24), (.66, .30), (.6, .1), (.3, .1)], 5), e, .7, .03); [L.risca(ab([(.40 + .06 * i, .50 + .03 * i - .10 * j), (.43 + .06 * i, .46 + .03 * i - .10 * j), (.42 + .06 * i, .42 + .03 * i - .10 * j)], 5), [.002, .009, .002], e, .7) for i in range(5) for j in range(3)]
+    with L.dentro(B):
+        L.sombra(cv([(.30, .2), (.5, .24), (.66, .30), (.6, .1), (.3, .1)], 5), e, .7, .03)
+        [L.risca(ab([(.40 + .06 * i, .50 + .03 * i - .10 * j), (.43 + .06 * i, .46 + .03 * i - .10 * j), (.42 + .06 * i, .42 + .03 * i - .10 * j)], 5), [.002, .009, .002], e, .7) for i in range(5) for j in range(3)]
     pata_cabra(L, [(.60, .28), (.70, .16), (.66, .02)], [.080, .052, .038], c, z + .012, -1.6); H = L.em(.605, .690, .270, .10); cabra_cabeca(H, c, z + .012)
     contas_(L, [(.545, .660), (.62, .585), (.735, .580)], .020, (FOLHA_OURO, CORNAL, LAPIS), z + .034)
 
