@@ -852,6 +852,12 @@
 
   // ---- the palace of who governs: somebody awake in it (conselho), at whatever hour — the lights of the council's table are lit then in the
   // dark, as every lamp, and by day too in a hall its windows leave dim (the drawing knows its plan), as the stands at its walls burn (D-1309)
+  // the portrait of a household (the interiors 3, wave B — planos/interiores-3-onda-b.md §3): what the house of those who live in it says of
+  // them — the sign of the trade, the pegs, the table laid for whom, the family's signature on its wall, the children's marks on the
+  // door post, the faith, who is missing, what hangs from the beams, the water, what was used, what happens now. The field with its
+  // empty value, for whoever reads it to read it from today: every building's, until the rule of the houses says it (js/dentro-casa.js)
+  At.CASA = Object.freeze({ sinal: null, pregos: NONE, mesa: NONE, assina: null, riscos: NONE, fe: null, falta: null, viga: NONE, agua: null, uso: NONE, agora: null });
+  campo('casa', At.CASA); NOWITHIN = noWithin();
   At.withinRule('palacio', b => ({ conselho: At.lit(b) ? 1 : 0 }), { campos: { conselho: 0 } });
 
   // ------------------------------ in words (the proofs, the developer's panel) ------------------------------

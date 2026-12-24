@@ -372,6 +372,28 @@
     return out;
   };
 
+  // ------------------------------ whose each room is, and what a house knows of itself (the interiors 3, wave B) ------------------------------
+  // the rooms of a building where people live, each with whose it is: [{ id, andar (its storey), porta (the door that shuts it, the
+  // plan's id), fam: [ids], camas: [[piece, place]] }]. Until the lots are drawn (b.lote, { family: room }: the wave's front B1) a
+  // house is one room, everybody's: with every bed of its plan. Pure, asked of the plan as it is
+  L.comodos = function (b) {
+    const S = G.S, In = G.Interiors; if (!S || !b || !b.built) return []; const fam = [];
+    for (const v of S.villagers.values()) if (v.home === b.id) fam.push(v.id);
+    const p = In && b.ip ? In.plan(b) : null; const camas = p && p.ok ? In.beds(b).places.map(q => [q.it.id, q.q]) : [];
+    return [{ id: 0, andar: p && p.ok ? p.entryLv || 0 : 0, porta: p && p.entrance ? p.entrance.door : null, fam: fam.sort((x, y) => x - y), camas }];
+  };
+  // (what a house keeps of its own life, each with the empty value a save of before has — nothing is shown of it —: how it was born,
+  // { como: 'povo' | 'maos' | 'comprada' | 'dada' | 'aluguel', dia, quem }; the marks of the children on its door post,
+  // { id: [the year they came, the year they left or 0] }, twelve at the most; whose room each family's is, { family: room }; what was
+  // used of each good, { good: [how much, the day] }. Written by the wave's front B1 — js/act-casa.js —, read by everyone here)
+  const NADA = Object.freeze({});
+  L.nasceu = b => (b && b.nasceu) || null;
+  L.riscos = b => (b && b.riscos) || NADA;
+  L.lote = b => (b && b.lote) || NADA;
+  L.uso = b => (b && b.uso) || NADA;
+  // (the code of a person's last move — v.moves[i][2] —, never its prose; '' where none was kept)
+  L.mudou = v => { const M = v && v.moves; const m = M && M.length ? M[M.length - 1] : null; return (m && m[2]) || ''; };
+
   // ------------------------------ the place at home: what each one wants of the plan ------------------------------
   // (for the interiors' one share-out of places, In.places: the rule of the houses and of the temple — pure, asked only of
   // those the world has inside the building, in the step and in the frame alike. A use in order of liking, the 3D's state and
