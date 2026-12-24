@@ -162,9 +162,11 @@
   }
   banquete.grupo = 'corte';
 
+  // (the rim's section, [out from the disc, off the wall]: drawn as a line — a stair of points gives the surface no direction, L-2683)
+  const ARO = [[-0.004, 0.05], [0.012, 0.066], [0.04, 0.06], [0.046, 0]];
   // the wheel of the beasts and the flowers: only its disc, laid on the wall of the side k at (u, y), r its radius, in a rim of plaster
   function roda(S, K, k, u, y, r) { const F = S.lados[k], R = 0.493; K.superficie({ mural: 'roda', nu: 48, nv: 3, f: (a, b) => em(F, u - Math.cos(a * 6.28318) * r * (1 - b) * -1, y + Math.sin(a * 6.28318) * r * (1 - b), 0.05), uv: (a, b) => [0.5 + Math.cos(a * 6.28318) * R * (1 - b), 0.5 + Math.sin(a * 6.28318) * R * (1 - b)], cor: [1.15, 1.12, 1.08] });
-    K.superficie({ tile: 'reboco-polido', nu: 48, nv: 3, f: (a, b) => { const e = [[r - 0.004, 0.05], [r + 0.012, 0.066], [r + 0.04, 0.06], [r + 0.046, 0.0]][Math.round(b * 3)]; return em(F, u + Math.cos(a * 6.28318) * e[0], y + Math.sin(a * 6.28318) * e[0], e[1]); }, uv: (a, b) => [a * 2.3 + 0.1, 0.2 + b * 0.05] }); }
+    K.superficie({ tile: 'reboco-polido', nu: 48, nv: 3, f: (a, b) => { const i = Math.min(2, Math.floor(b * 3)), t = b * 3 - i, e = [0, 1].map(o => ARO[i][o] * (1 - t) + ARO[i + 1][o] * t); return em(F, u + Math.cos(a * 6.28318) * (r + e[0]), y + Math.sin(a * 6.28318) * (r + e[0]), e[1]); }, uv: (a, b) => [a * 2.3 + 0.1, 0.2 + b * 0.05] }); }
   function gabinete(S, K) {
     cimalha(S, K); const yV = teto(S, K), sem = atras(S), hg = 0.62, yg = yV - hg - 0.05, yd = 0.98; K.linha('rodape', { y: 0, sai: 0.05, sem }); for (const k of LADOS) if (parede(S, k)) { cal(S, K, k, 0.01, yV + 0.24); dado(S, K, k, yd, 'reboco-polido', [1.15, 1, 1], sem); } K.linha('degrau', { y: yd - 0.01, sai: 0.04, sem });
     // (the wheel over the books, if the wall has the room; else over the chair of who governs)

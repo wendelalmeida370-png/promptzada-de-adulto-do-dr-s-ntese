@@ -13,7 +13,7 @@
 //   nenhum triângulo comprido e fino como um fio, que a placa desenha sem profundidade, por cima do que está na frente (L-2537); v14 o piso
 //   continua por baixo das paredes — até o meio de uma divisória, por toda uma parede de fora —, mais baixo que o corte da câmera (L-2676);
 //   v15 a sala que pede um grupo do pacote (D-1206) espera por ele sozinha: as outras vestem-se antes, e quando ele chega só ela é feita — as outras passam
-//   para o conjunto novo como estão, nada devolvido nem refeito; v16 as salas de que o olho nada vê saem do quadro, e só elas (D-1207)
+//   para o conjunto novo como estão, nada devolvido nem refeito; v16 as salas de que o olho nada vê saem do quadro, e só elas (D-1207); v18 nenhum ponto de uma sala sem direção (L-2683: a foto inteira preta)
 const fs = require('fs'), path = require('path'); process.chdir(path.join(__dirname, '..', '..'));
 const T = require('./tres-node.js'); const { G, M, THREE } = T.load({ extra: [] }); const Sa = G.Sala3D, N = G.Nobre3D, Sp = G.Space;
 const POVO = process.env.POVO || 'grego', WORLD = process.env.WORLD || (POVO === 'romano' ? 'vitrine' : 'mega'), ID = +(process.env.ID || (WORLD === 'vitrine' ? 2126 : POVO === "egipcio" ? 10609 : 29159)); const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null; const quer = k => !ONLY || ONLY.has(k);
@@ -181,6 +181,10 @@ if (quer('v11')) { { const p = Sp.planNow(b), S = new Map(Sa.rooms(b, p).map(m =
 // it is drawn with no depth of its own, and stood in the air as a bright line across a column, from the room next door (L-2537)
 if (quer('v13')) for (const { nome, ob } of salas) { let n = 0, pior = [0, 0, '']; cadaTri(ob, (D, P) => { const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), L = Math.max(d(P[0], P[1]), d(P[1], P[2]), d(P[2], P[0])); if (L < 3.2) return; const u = P[1].map((q, k) => q - P[0][k]), w = P[2].map((q, k) => q - P[0][k]), h = Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / L; if (h > 0.06) return; n++; if (L > pior[0]) pior = [L, h, D.set]; });
   ok('v13', !n, `${nome}: nenhuma lasca${n ? ` — ${n}, a maior de ${pior[0].toFixed(1)} m por ${(pior[1] * 1000).toFixed(0)} mm (${pior[2]})` : ''}`); }
+// v18. no point of a room without a direction (L-2683): a surface asked of the kit in steps, or closed on itself, gives a normal of zero there, and
+// on the card that is «not a number» — one point of it and the whole picture is black
+if (quer('v18')) for (const { nome, ob } of salas) { let n = 0, onde = ''; ob.grp.traverse(c => { const N = c.geometry && c.geometry.attributes.normal; if (!N) return; let k = 0; for (let i = 0; i < N.count; i++) if (!(Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) > 0.5)) k++; if (k) { n += k; const m = Array.isArray(c.material) ? c.material[0] : c.material; onde = (m && m.userData && m.userData.set) || ''; } });
+  ok('v18', !n, `${nome}: nenhum ponto sem direção${n ? ` — ${n} (${onde})` : ''}`); }
 
 if (quer('v10')) { const outros = new Map(); for (const q of S0.buildings.values()) { if (!q.built || !q.ip || Sa.CASAS.has(q.type)) continue; const p = Sp.planNow(q), t = q.type; if (p && p.rooms.some(m => Sa.receita(POVO, m.fn)) && !outros.has(t)) outros.set(t, [q, p]); }
   const quem = Sa.povoDe, want = N.want; let pediu = 0; Sa.povoDe = q => (outros.has(q.type) ? POVO : quem(q)); N.want = p => { pediu++; return want(p); };
