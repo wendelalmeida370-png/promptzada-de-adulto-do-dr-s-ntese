@@ -172,14 +172,16 @@ def moldura():
         arde.append(bola(x, ys, .0045, n=12))
     # the two plates: the name on shell, the power on lapis; nothing on them
     T.peca(_canto(.0660, .2290, .9340, .3330, .012), '#ead9b4', .004, 'barro', .005, 0, .003, .010); T.peca(_canto(.0660, .0700, .9340, .2110, .012), '#142c70', .004, 'barro', .005, 0, .003, .010)
+    for j in range(4):                                                 # (the waves of the lower sea, so low in the lapis that only a tilt finds them)
+        x = np.linspace(.080, .920, 90); q = np.stack([x, .098 + .029 * j + .0045 * np.sin(x * 58 + j * 1.6)], 1); T.incha(mo.fita(q, .0085, (0, 0)), .0016, .004)
     # the fillets of metal: round the window, round the plates
     def aro(P, w, z, cor=None):
         q = mo.traca(skia.Paint(), w, 0, 1); f = skia.Path(); q.setStyle(skia.Paint.kStroke_Style); q.getFillPath(mo.via(P, True), f); T.peca(f, FOLHA_OURO, z, 'ouro', .0022, 0, .0034, .0034, tom=0)
-    aro(J, .0120, .006); aro(_canto(.0690, .2320, .9310, .3300, .010), .0050, .006); aro(_canto(.0690, .0730, .9310, .2080, .010), .0050, .006)
+    aro(J, .0180, .006); aro(_canto(.0690, .2320, .9310, .3300, .010), .0050, .006); aro(_canto(.0690, .0730, .9310, .2080, .010), .0050, .006)
     arde.append(_anel(J, .0036, .0088)); [arde.append(_anel(_canto(a, b, c, d, .012), .0026, 0)) for a, b, c, d in ((.0640, .2268, .9360, .3352), (.0640, .0680, .9360, .2130))]
     # the four corners, a rosette on lapis; the foot: clay, impressed; the setting of the gem
     for x, y in ((.0335, .0335), (.9665, .0335), (.9665, 1.3665), (.0335, 1.3665)):
-        T.peca(bola(x, y, .0290, n=40), LAPIS, .002, 'lapis', .003, 0, .002, .006); roseta_(T, x, y, .0235, 8, z=.004, miolo=CORNAL); arde.append(bola(x, y, .0066, n=16))
+        T.peca(bola(x, y, .0290, n=40), LAPIS, .002, 'lapis', .003, 0, .002, .006); roseta_(T, x, y, .0265, 8, z=.005, miolo=CORNAL); arde.append(bola(x, y, .0066, n=16))
     for s in (-1, 1):
         for i in range(13): x = .5 + s * (.056 + i * .0305); cunha(T, x, .0330, .021, -pi / 2 if i % 3 else (0 if s > 0 else pi)); i % 3 == 0 and cunha(T, x, .0225, .013, 0 if s > 0 else pi)
     T.peca(bola(.5, .032, .0315, n=48), FOLHA_OURO, .005, 'ouro', .0026, 0, .004, .006); T.forma(bola(.5, .032, .0235, n=40), '#1a120c', -.002, -.002, .012)
@@ -203,7 +205,7 @@ def _canto(x0, y0, x1, y1, r):
 
 def _anel(P, w, fora=0.):
     """The outline of a line of width w along a closed figure (fora: swollen outward by so much)."""
-    path = mo.via(P, True)
+    path = P if isinstance(P, skia.Path) else mo.via(P, True)
     if fora:
         q = skia.Paint(Style=skia.Paint.kStroke_Style, StrokeWidth=2 * fora, StrokeJoin=skia.Paint.kMiter_Join); f = skia.Path(); q.getFillPath(path, f)
         path = skia.Op(path, f, skia.PathOp.kUnion_PathOp)
@@ -222,20 +224,35 @@ def verso():
     T = Embutido(BARRO, 11, 1.0, 1.4, 800, 1120); r = T.rng; T.forma(caixa(-.1, -.1, 1.1, 1.5), BARRO, 0, 0, .012, mat='barro'); cx, cy, R = .5, .7, .300
     # the pillow of the clay, a thumb's marks
     T.incha(cv([(.05, .06), (.5, .035), (.95, .06), (.965, .7), (.95, 1.34), (.5, 1.365), (.05, 1.34), (.035, .7)], 10), .010, .022)
-    # the rows, ruled, their wedges: signs of two to five strokes, none of them a true one
-    M = 15; h = 1.24 / M
-    for j in range(M + 1): y = .08 + j * h; w = .43; T.linha([(.5 - w, y + .002 * sin(j)), (.5, y), (.5 + w, y - .002 * cos(j))], .0026, '#5a3416', .9)
-    for j in range(M):
-        y = .08 + (j + .5) * h; x = .085
-        while x < .905:
-            k = int(r.integers(2, 6)); L = h * .60; w = L * (.62 + .13 * k); 
-            if hypot(x + w / 2 - cx, y - cy) > R + .075 or True:
-                for i in range(k):
-                    u = x + w * (i + .5) / k * .9; t = r.random(); g = -pi / 2 if t < .52 else 0. if t < .80 else -pi / 4 if t < .92 else pi / 4 * 3
-                    c = L * r.uniform(.55, .95) * (1 if t < .52 else .72)
-                    P = (u, y + (L * .48 if t < .52 else r.uniform(-.3, .32) * L))
-                    if hypot(P[0] - cx, P[1] - cy) > R + .050 and P[0] + (c if .52 <= t < .8 else 0) < .925: cunha(T, P[0], P[1], c, g, .0034)
-            x += w + L * .22
+    # a seal was rolled over it, band after band, before the clay dried: beasts, stars, a boat, no word at all
+    from classico_c import _deuses
+    class Selo:                                                       # (what the drawings of the gods cut in gold, here is only raised in the clay)
+        def __init__(K, x, y, k):
+            def v(a):
+                if not isinstance(a, skia.Path): return mo.via([(x + p[0] * k, y + p[1] * k) for p in a], True)
+                q = skia.Path(); m = skia.Matrix(); m.setScale(k, k); m.postTranslate(x, y); a.transform(m, q); return q
+            K.v, K.k, K.o = v, k, (x, y)
+        def ouro(K, a, *_, **o): q = K.v(a); T.mancha(_anel(q, .0050), '#6a3c1a', .55); T.incha(q, .0050, .0045)
+        def linha(K, a, *_, **o): T.mancha(mo.fita([(x_ * K.k + K.o[0], y_ * K.k + K.o[1]) for x_, y_ in a], .0024), '#6a3c1a', .6)
+        def peca(K, a, *_, **o): K.ouro(a)
+    N_ = {f.__name__: f for f in _deuses()}; R = .330; faixa = (('touro', 'estrela_'), ('aguia', 'grao'), ('leao', 'lua'), ('serpente', 'sol'))
+    for j in range(9):
+        y = .700 + (j - 4) * .1390; par = faixa[j % 4]
+        for i in range(8):
+            x = .5 + (i - 3.5) * .1075
+            if hypot(x - cx, y - cy) > R + .088: N_[par[(i + j) % 2]](Selo(x, y, .043 if par[(i + j) % 2] not in ('estrela_', 'lua', 'sol', 'grao') else .034))
+    for j in range(10): y = .700 + (j - 4.5) * .1390; T.linha([(.075, y), (.925, y)], .0034, '#5a3416', .8); T.incha(mo.fita([(.075, y), (.925, y)], .010), .0022, .003)
+    # the border of cones, as on the walls of the first temples
+    p = .0125
+    def cones(o, d, e, n):
+        for j in range(n):
+            for i in range(3):
+                P = np.array(o, float) + np.array(d) * (j + .5) * p + np.array(e) * (i + .5) * p; t = abs((j % 8) / 4 - 1) * 3 - .5
+                T.forma(bola(P[0], P[1], p * .47, n=14), '#a8321d' if i < t - .5 else '#221c18' if i < t + .6 else '#eddcb8', .004, .0040, p * .45, mat='pedra', tomba=.05)
+    for a in (caixa(.020, .020, .0575, 1.380), caixa(.9425, .020, .980, 1.380), caixa(.020, .020, .980, .0575), caixa(.020, 1.3425, .980, 1.380)): T.forma(a, '#3a2415', -.002, 0, .004)
+    cones((.020, .0575), (0, 1), (1, 0), 102); cones((.980, .0575), (0, 1), (-1, 0), 102); cones((.0575, .020), (1, 0), (0, 1), 71); cones((.0575, 1.380), (1, 0), (0, -1), 71)
+    for x in (.0388, .9612):
+        for y in (.0388, 1.3612): T.peca(bola(x, y, .0188, n=30), FOLHA_OURO, .004, 'ouro', .003, 0, .005, .008); T.peca(bola(x, y, .0075, n=20), CORNAL, .009, 'pedra', .002, 0, .003, .004)
     # round the roundel: a rope of clay, a ring of cones, gold beads; within, the lapis and the star of eight points
     T.peca(bola(cx, cy, R + .034, n=96), '#3a2415', .002, '', .004, 0, .004, .010)
     for k, (ra, cor) in enumerate(((R + .0240, '#a8321d'), (R + .0135, '#eddcb8'))):
@@ -267,7 +284,9 @@ def verso():
 def medalha():
     T = Embutido('#8a5a1c', 3, .24, .24, 256, 256, 3); c = .12
     T.peca(bola(c, c, .1125, n=120), FOLHA_OURO, .000, 'ouro', 0, 0, .006, .010); T.forma(bola(c, c, .1015, n=96), BETUME, -.001, 0, .004)
-    n = 30; [T.peca(bola(c + cos(a) * .0965, c + sin(a) * .0965, .0088, n=20), FOLHA_OURO, .003, 'ouro', .0014, 0, .0085, .0088, tom=0) for a in (np.arange(n) + .5) * 2 * pi / n]
+    n = 30
+    [T.peca(bola(c + cos(a) * .0965, c + sin(a) * .0965, .0088, n=20), (FOLHA_OURO, FOLHA_OURO, CORNAL, FOLHA_OURO, FOLHA_OURO, CONCHA)[i % 6], .003, ('ouro', 'ouro', 'pedra', 'ouro', 'ouro', 'concha')[i % 6], .0014, 0, .0085, .0088,
+            tom=0) for i, a in enumerate((np.arange(n) + .5) * 2 * pi / n)]
     T.peca(bola(c, c, .0865, n=96), FOLHA_OURO, .005, 'ouro', .0024, 0, .003, .004, tom=0)
     T.peca(bola(c, c, .0795, n=96), ('#26458f', '#122454', (c - .01, c + .02), .10), .002, 'barro', .0026, 0, -.0028, .016, tom=0)
     q = pronta(T); grava_medalha(q, 'classico')

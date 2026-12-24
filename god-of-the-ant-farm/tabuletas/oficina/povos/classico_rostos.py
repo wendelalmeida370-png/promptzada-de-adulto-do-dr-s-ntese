@@ -4,7 +4,7 @@ from classico_moldura import *
 from classico_moldura import _anel, _canto
 
 # (skin, its shade, its blood)
-PELE = dict(clara=('#ecd3aa', '#b98a5c', '#c9603e'), mel=('#cf9862', '#8d5730', '#b04e30'), morena=('#a5683e', '#643819', '#8f3a22'), escura=('#7d4a2c', '#43230f', '#7c2f1c'))
+PELE = dict(clara=('#ecd3aa', '#b98a5c', '#c9603e'), mel=('#cf9862', '#8d5730', '#b04e30'), morena=('#a5683e', '#643819', '#8f3a22'), escura=('#7d4a2c', '#43230f', '#7c2f1c'), trigo=('#dcb27e', '#99653a', '#b8543a'))
 OLHO, IRIS, BREU = '#f6eedb', '#5a3216', '#120c09'
 
 
@@ -173,7 +173,7 @@ def kubau():
             [(.33, -.75), (.60, -.745)]], .20, .105, seed=3)
     for i, (d, c) in enumerate(((.0, (LAPIS, LAPIS, FOLHA_OURO)), (.062, (CORNAL, FOLHA_OURO)), (.122, (LAPIS, CONCHA, LAPIS, FOLHA_OURO)), (.184, (FOLHA_OURO, CORNAL, CORNAL)))):
         contas_(L, [(-.30 - d * .85, -.605 - d * .55), (-.20 - d * .3, -.70 - d), (.0, -.755 - d * 1.1), (.18 + d * .3, -.70 - d), (.26 + d * .9, -.605 - d * .55)], .0285, c, .020)
-    rosto(L, 'mel', 1.0, (.18, .05), .80, .84, (.050, .040, -.006, -.004), 'meio', .16, .92, 1.15, '#6b3c14', .94, cab, '#a83c28', .030)
+    rosto(L, 'mel', 1.0, (.18, .05), .80, .84, (.050, .040, -.006, -.004), 'meio', .44, .96, 1.15, '#6b3c14', .94, cab, '#a83c28', .030)
     # the hair over the brow, parted, and the ear with its great crescent
     f = np.vstack([ab([(.345, .16), (.300, .30), (.16, .385), (.06, .40)], 8), ab([(.02, .39), (-.14, .345), (-.26, .20), (-.30, .02), (-.33, -.10)], 8),
             ab([(-.44, -.10), (-.47, .15), (-.40, .42), (-.18, .585), (.08, .605), (.27, .52), (.375, .34)], 8)])
@@ -222,7 +222,8 @@ def zizi():
     g = ab([(-.40, -.745), (-.24, -.845), (-.04, -.905), (.16, -.845), (.32, -.745)], 8); L.peca(mo.fita(g, .085), LAPIS, .012, 'lapis', .006, tomba=0); contas_(L, g, .021, (CORNAL, CONCHA), .017)
     rosto(G, 'escura', 1.07, (.10, -.05), .62, .60, (.035, .045, .045, .030), 'ri', .22, 1.12, 1.5, '#3a1d0c', .98, BREU, '#a8432c', .036)
     # what the work left on her: clay on the cheek, on the brow, on the chin
-    for P in (cv([(-.24, -.10), (-.15, -.06), (-.05, -.10), (-.07, -.145), (-.16, -.135), (-.20, -.20), (-.245, -.18)], 6), cv([(.13, .30), (.22, .32), (.27, .265), (.20, .25)], 6),
+    for P in (mo.fita(ab([(-.250, -.150), (-.185, -.105), (-.100, -.085), (-.045, -.100)], 8), [.004, .026, .020, .003], (1, 1)), mo.fita(ab([(-.235, -.200), (-.175, -.155), (-.115, -.138)], 8), [.003, .017, .003], (1, 1)),
+            cv([(.13, .30), (.22, .32), (.27, .265), (.20, .25)], 6),
             bola(-.02, -.20, .016, .012), bola(-.075, -.205, .010, .010), bola(.24, .215, .012, .010)):
         G.forma(P, '#c79a62', .0150, .0030, .006, mat='barro')
     # the cloth over her hair, tied in a big knot above the brow; curls that escaped
@@ -246,13 +247,20 @@ def zizi():
         P = ab([(x, .10), (x + .010, .0), (x + .012, .10 - l)], 7); M_.peca(mo.fita(P, [.088, .090, .074]), c, .028 + .0006 * i, 'concha', .007, tomba=0, red=.006, omb=.020)
         M_.peca(cv([(x - .018, .135 - l), (x + .040, .135 - l), (x + .038, .078 - l), (x + .012, .062 - l), (x - .016, .080 - l)], 5), '#c98d68', .031, 'concha', .004, tomba=0, red=.002)
         M_.risca(ab([(x - .034, .006), (x + .01, -.008), (x + .05, .004)], 5), .006, s, .5)
-    M_.forma(bola(.05, -.02, .05, .03, .3), '#c79a62', .032, .003, .006, mat='barro'); return pronta(T)
+    # the back of the hand over the top brick, the thumb along its edge, the wrist with its bracelet
+    M_.peca(mo.fita(ab([(.14, .12), (.36, .15), (.62, .10)], 8), [.150, .130, .160], (0, 0)), c, .0255, 'concha', .006, tomba=0, red=.008, omb=.030)
+    M_.peca(mo.fita(ab([(-.07, .09), (-.160, .05), (-.205, -.05)], 7), [.095, .085, .060]), c, .0265, 'concha', .006, tomba=0, red=.007, omb=.018)
+    M_.peca(cv([(-.128, -.005), (-.120, .09), (.0, .150), (.13, .175), (.245, .150), (.262, .02), (.20, -.020), (.155, -.005), (.105, -.035), (.060, -.012), (.010, -.030), (-.035, -.008), (-.085, -.030)], 6), c, .0292,
+            'concha', .0050, tomba=0, red=.006, omb=.012)
+    for x in (-.075, .020, .112, .205): M_.incha(bola(x, .010, .036, .030), .0045, .014); M_.risca(ab([(x - .004, .050), (x + .010, .085), (x + .030, .115)], 5), [.002, .006, .002], s, .4)
+    M_.ouro(mo.fita([(.395, .222), (.385, .075)], .045), .031, .004, tomba=0, red=.006, omb=.010)
+    return pronta(T)
 
 
 def puzur():
     """He measures barley and doubts everything: a round bald head, a reed behind the ear, a brimming measure levelled with a stick."""
-    T = Embutido(BETUME, 23); fundo_(T, '#4a7d58', '#16301f', (.40, .55)); L = T.em(.375, .520, .415); c, s, sg = PELE['clara']
-    pescoco(L, 'clara', -.24, .18, 1.6)
+    T = Embutido(BETUME, 23); fundo_(T, '#4a7d58', '#16301f', (.40, .55)); L = T.em(.375, .520, .415); c, s, sg = PELE['trigo']
+    pescoco(L, 'trigo', -.24, .18, 1.6)
     L.peca(cv([(-.24, -.30), (-.20, -.47), (-.04, -.575), (.13, -.585), (.25, -.50), (.30, -.36), (.10, -.30)], 8), mix(c, s, .18), .010, 'concha', .0028, tomba=0, red=.012, omb=.05)
     # the shawl of dark red wool, its fringe across the chest, a seal on its string
     pano(L, cv([(-.42, -.66), (-.80, -.78), (-1.05, -1.0), (-1.1, -1.5), (1.1, -1.5), (1.0, -1.0), (.72, -.76), (.42, -.66), (.20, -.80), (-.10, -.84), (-.30, -.76)], 8), '#e2cfa6', .008,
@@ -265,10 +273,14 @@ def puzur():
         L.peca(mo.fita(ab([(q[0], q[1]), (q[0] + .035, q[1] + .030), (q[0] + .085, q[1] + .035 - .02 * (i % 2))]), [.030, .040, .018]), '#c9552f' if i % 2 else '#d9a441', .0135, 'pedra', .005,
                 tomba=.05)
     contas_(L, [(-.34, -.655), (-.10, -.80), (.14, -.80), (.40, -.655)], .026, (LAPIS, CONCHA, CONCHA), .016)
-    f = rosto(L, 'clara', 1.13, (.55, -.10), .60, .78, (-.022, -.030, .050, .055), 'bico', .62, 1.18, 1.25, '#38502c', 1.22, '#4a2f1c', '#b4775a', .042)
+    f = rosto(L, 'trigo', 1.13, (.55, -.10), .60, .78, (-.022, -.030, .050, .055), 'bico', .62, 1.18, 1.25, '#38502c', 1.22, '#4a2f1c', '#b4775a', .042)
     with L.dentro(f): L.sombra(bola(-.05, .40, .16, .06), '#fff3d8', .5, .04); L.sombra(bola(.0, .30, .34, .02), s, .22, .02)
+    # (shaved this morning, by a hand that saves on razors)
+    with L.dentro(f):
+        L.sombra(cv([(-.36, -.02), (-.24, -.26), (-.06, -.40), (.14, -.42), (.28, -.26), (.34, -.30), (.2, -.6), (-.2, -.6), (-.42, -.3)], 7), '#6d6a66', .42, .030)
+        L.sombra(mo.fita(ab([(.03, -.185), (.13, -.20), (.24, -.185)], 5), .035), '#6d6a66', .35, .016)
     [L.linha(ab(P, 6), [.002, .008, .002], s, .5) for P in ([(-.20, -.36), (-.10, -.435), (.02, -.47)], [(.02, -.455), (.10, -.468), (.18, -.445)])]
-    orelha(L, -.385, -.02, .25, 'clara'); L.peca(mo.fita([(-.62, -.17), (-.36, .135), (-.16, .365)], [.040, .036, .030]), '#d9b25c', .024, 'pedra', .006, tomba=0, red=.004, omb=.008)
+    orelha(L, -.385, -.02, .25, 'trigo'); L.peca(mo.fita([(-.62, -.17), (-.36, .135), (-.16, .365)], [.040, .036, .030]), '#d9b25c', .024, 'pedra', .006, tomba=0, red=.004, omb=.008)
     L.peca(cv([(-.62, -.17), (-.60, -.205), (-.665, -.245), (-.645, -.175)], 4), '#6b4a22', .025, 'pedra', .004, tomba=0)
     [L.risca([(-.375 + i * .1, .10 + i * .122), (-.350 + i * .1, .085 + i * .122)], .008, '#7a5a26') for i in range(3)]
     # the measure: a jar of clay ringed with blue, barley heaped and struck level; both hands at it
@@ -281,15 +293,15 @@ def puzur():
     V.peca(bola(0, .60, .665, .15, n=44), '#7a4f28', .020, 'barro', .010, tomba=0); r = np.random.default_rng(4)
     for i in range(150):
         a, q = r.uniform(0, 2 * pi), r.uniform(0, 1) ** .5; x, y = cos(a) * q * .59, .60 + sin(a) * q * .115 + .055 * (1 - q * q); g = r.uniform(-.8, .8)
-        V.peca(mo.poe(cv([(-.052, 0), (0, .026), (.058, 0), (0, -.026)], 4), x, y, g), mix('#f0c457', '#a8702c', r.uniform(0, .6)), .021 + .003 * (1 - q), 'pedra', .005, tomba=.10, red=.003, omb=.006)
-        V.linha(mo.poe([(-.03, 0), (.04, 0)], x, y, g), .006, '#7a4a18')
+        V.peca(mo.poe(cv([(-.052, 0), (0, .026), (.058, 0), (0, -.026)], 4), x, y, g), mix('#ffd968', '#d9982e', r.uniform(0, .6)), .021 + .003 * (1 - q), 'pedra', .005, tomba=.10, red=.003, omb=.006)
+        V.linha(mo.poe([(-.03, 0), (.04, 0)], x, y, g), .004, '#a8702c')
+    # (the stick throws a few grains back at him)
+    for x, y, g in ((-.30, .92, .6), (.05, 1.02, -.3), (.34, .95, 1.1), (-.62, .84, -.7), (.18, .90, .2)):
+        V.peca(mo.poe(cv([(-.060, 0), (0, .030), (.066, 0), (0, -.030)], 4), x, y, g), '#ffd968', .036, 'pedra', .005, tomba=.10, red=.003, omb=.006)
     V.peca(mo.fita([(-.92, .70), (.98, .82)], [.085, .075]), '#8a5a30', .028, 'pedra', .010, tomba=0, red=.006, omb=.010)
-    for i, x in enumerate((.60, .735, .865)):
-        V.peca(mo.fita(ab([(x + .10, .60), (x + .03, .74), (x - .01, .90), (x + .06, .96)], 7), [.14, .145, .12]), c, .033 - i * .0005, 'concha', .010, tomba=0, red=.006, omb=.02)
-        V.risca(ab([(x - .05, .82), (x + .02, .845), (x + .085, .82)], 4), .009, s, .5)
-    V.peca(cv([(.62, .66), (.92, .70), (1.12, .50), (1.30, .0), (1.45, -.5), (1.05, -.7), (.92, -.1), (.70, .36)], 8), c, .031, 'concha', .010, tomba=0, red=.008, omb=.035)
-    [V.peca(cv([(.78 + i * .09, -.28 - i * .16), (1.34 + i * .06, -.16 - i * .16), (1.38 + i * .06, -.32 - i * .16), (.82 + i * .09, -.44 - i * .16)], 5), CORNAL if i else FOLHA_OURO, .034,
-            'pedra' if i else 'ouro', .008, tomba=0) for i in range(2)]
+    from classico_c import membro, punho_
+    A_ = T.em(0, 0, 1); m, w0, w1 = V.p([(.82, .80), (1.10, -.85), (.86, .55)]); membro(A_, [tuple(w0), tuple((w0 + w1) / 2 + [.010, .010]), tuple(w1)], [.082, .070, .050], c, .030, sombra=s, lado=-1)
+    q = w0 + (w1 - w0) * .60; A_.ouro(mo.fita([q + [-.038, .004], q + [.038, -.004]], .017), .036, .003, tomba=0, red=.006, omb=.010); punho_(A_, m[0], m[1], .092, 'trigo', .10, z=.036)
     return pronta(T)
 
 
@@ -345,9 +357,10 @@ def adad():
     K.linha(ab([(.585, -.255), (.560, -.285), (.585, -.315)], 5), [.006, .024, .008], '#4a2415', .7)
     K.linha(ab([(.62, -.405), (.50, -.385), (.38, -.35), (.30, -.33)], 6), [.010, .016, .012, .004], '#4a2415', .7)
     for i in range(4): K.peca(mo.fita(ab([(.10 - i * .05, -.33 + i * .01), (.08 - i * .05, -.44), (.11 - i * .05, -.55 + .03 * i)], 6), [.05, .045, .008]), p, .012, 'concha', .006, tomba=0)
-    # the crook, before all
+    from classico_c import membro, punho_; A_ = T.em(0, 0, 1); membro(A_, [(.300, .02), (.240, .115), (.165, .205)], [.085, .070, .050], c, .024, sombra=s, lado=1)
+    # the crook, before all; a hand of knots round it
     T.peca(mo.fita([(.115, -.05), (.150, .33)], .022), '#8a5a30', .026, 'pedra', .0040, 0, .006, .010)
-    T.peca(mo.fita(np.vstack([[(.150, .32)], mo.espiral(.118, .362, .040, .022, -.3, .70, 24)]), [.022, .021, .017]), '#8a5a30', .0262, 'pedra', .0036, 0, .006, .010); return pronta(T)
+    T.peca(mo.fita(np.vstack([[(.150, .32)], mo.espiral(.118, .362, .040, .022, -.3, .70, 24)]), [.022, .021, .017]), '#8a5a30', .0262, 'pedra', .0036, 0, .006, .010); punho_(A_, .140, .225, .086, 'mel', .05, z=.030); return pronta(T)
 
 
 FAZ = dict(zizi=zizi, puzur=puzur, adad=adad, kubau=kubau)
