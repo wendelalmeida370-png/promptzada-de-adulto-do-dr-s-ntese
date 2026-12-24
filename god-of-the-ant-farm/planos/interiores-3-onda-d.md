@@ -432,7 +432,7 @@ Chega-se muita vez a uma hora em que não há ninguém. Então o porto mexe-se s
 ### 4.4 A estada, a estação, a guerra
 
 **A estada.** Hoje o mercante larga a carga, toma a volta e zarpa no mesmo instante (`naval.js:684–708`). Passa a ficar encostado **doze segundos**, e o relógio
-da rota (`r.t`, 50 a 80 s) desconta-os: a rota não perde viagens. Quarenta e cinco segundos, como se pensou primeiro, cortariam de 13 a 23 % delas (D-1663).
+da rota (`r.t`, 50 a 80 s) desconta-os, para a rota quase não perder viagens (a p7 mede). Quarenta e cinco segundos, como se pensou primeiro, cortariam de 13 a 23 % delas (D-1663).
 
 **A estação.** Inverno: com tormenta, a corda no alto da porta e os barcos na areia. Seca: a faixa do rio desce na escada egípcia, só na pintura. Neve:
 a do mundo, no cais como na rua. O gelo no mar, se vier, é do patch da natureza.
@@ -657,14 +657,14 @@ A bordo continua a não se andar: é do patch dos navios.
 
 1. **O cais é um tipo novo, `cais`, em módulos de 2 × 2 casas (8 × 8 m) sobre o raso** (D-1650). `blocks: false`, com `b.doca` = o id da doca e `b.papel` = `carga`,
    `peca`, `espera` ou `redes`. É chão aberto, como a praça (`P.shell = { kind: 'aberta' }`; `openEdge`, `interiors.js:1751`). De um a quatro, na ordem em que nascem; cada um
-   pode estar uma casa à frente ou atrás do vizinho. **Tudo o que um módulo tem cabe dentro dele**, vaga incluída.
+   pode estar uma casa à frente ou atrás do vizinho; nas primeiras cidades o segundo nasce a 8 m do primeiro (a bacia, aberta ao mar), e no nórdico, à frente dele. **Tudo o que um módulo tem cabe dentro dele**, vaga incluída.
 2. **Cada módulo guarda as suas quatro casas** (D-1651): `b.casas = [{ m, forma, dia, queimada }, …]`, com `m` nula, `areia`, `madeira`, `pedra` ou `tijolo`, e `forma` `chao` ou
    `degrau`. O prédio do módulo tem `built` sempre 1; a obra de uma casa é `b.obraCasa = { i, m, need, incoming, prog }`, e quem lista obras passa a lê-la também: `buildTask`, `V.workPri`,
    `V.stoneFor` e `Ci.workCart` (D-1673). A troca por tijolo é a do `V.swapBill`.
 3. **O chão sobre o mar é um mapa só, `S.cais`** (D-1652), do tamanho do mundo, tirado dos módulos; não vai no save. Só o `js/porto-cais.js` o escreve: no `worldHooks`, e no `save.js`
    **logo depois dos prédios (l. 189) e antes das pessoas (l. 199)**, ou alguém carregado em cima do cais cai à água. Quem o muda chama `W.touchWalk()` e refaz a memória dos mares (`Nv.compAt`).
 4. **Uma pergunta só: `W.chaoSobreMar(i)`** (D-1653), verdade para o `S.dry` do deus e para o `S.cais`. Quem hoje pergunta ao `S.dry` ou ao tipo do terreno se uma casa de
-   mar se pisa pergunta a ela. São quarenta e três lugares em vinte e um arquivos (§7.4): o primeiro trabalho da D0 é fechar essa lista.
+   mar se pisa pergunta a ela. São quarenta e seis lugares em vinte e três arquivos (§7.4): o primeiro trabalho da D0 é fechar essa lista.
 5. **O cais muda a amarra da doca, e isso é o risco maior da onda** (D-1654). Hoje o módulo da carga cai em cima do ponto onde os navios param em 25 de 25 docas, e 86 de 117 cascos parados
    ficariam presos debaixo dele; e um mercante sem caminho é tirado do mundo (`runMerchant` → `removeShip`). Por isso, numa doca com cais: **o rumo do mar (`b.wd`) vem do cais**, e não da contagem de
    água, que se vira com o cais posto em 19 de 25; o `moor` é a água a dois metros da ponta do módulo mais fora, procurado além do raio 5 de hoje; fundar, melhorar, queimar ou tirar uma casa **apaga a memória do
@@ -672,7 +672,7 @@ A bordo continua a não se andar: é do patch dos navios.
 6. **A poça** (D-1657). Entre a praia torta e a face direita do cais pode sobrar água fechada: até seis casas (de 4 m), o módulo aterra-a ou deixa-a ficar, com um degrau. O que se proíbe é **partir o mar**: separar
    em dois uma água onde há navio, peixe ou rota. Alba Longa e Argos, as duas mais apertadas, são casos da p1.
 7. **As alturas são poucas e os degraus têm lugar** (D-1655; §11.2). Praia 0,40 m acima da água, traves 0,77, pedra 1,30. A terra atrás está onde está: em Tlacopan, a 3,4 m, a dois metros da beira. Por isso cada
-   módulo guarda livres 2,7 m de fundo diante da porta (§11.1), e a forma põe ali um lance de 1,6 m de largura, de 0 a 9 degraus de 0,18.
+   módulo guarda livres 2,7 m de fundo diante da porta (§11.1), e a forma põe ali um lance de 1,6 m de largura, de 0 a 9 degraus de 0,18. Onde nem nove chegam, essa casa não abre porta para o cais.
 8. **A vaga é do mundo; o ponto do navio não muda** (D-1660). `s.vaga = { doca, n }`, no save, com `n` = dez vezes a ordem do módulo mais o lugar nele: a menor livre em que o casco cabe, sem sorteio.
    Fica com o navio enquanto a rota ou o dono vive. Um visitante recebe `s.visita = { doca, n }`, só pela estada. `Nv.berth(s)` diz, puro, onde ela é. O `s.x, s.y` do mundo continua no `moor`: o
    caminho, a guerra e o bloqueio ficam como estão. **O desenho** põe o casco na vaga e mistura o lugar **pela distância, a 1,5 a 2,5 m/s**, a começar ao largo: nunca atravessa outro casco nem salta. As mãos
@@ -758,8 +758,8 @@ regra 1091 compara a tabela com o código.
 | quem anda | `avatar.js` 240–244; `villagers.js` 467, 484, 2300, 2478, 2580; `animals.js` 207; `people3d.js` 507; `possess.js` 524; `cam3d.js` 269–273 |
 | o que se faz com as mãos | `interact.js` 1217; `trabalho.js` 432; `act-pesca.js` 31; `life.js` 178 |
 | os navios | `naval.js` 21 (**água**, para o navio, é mar sem chão em cima); `fishers.js` 207, 380; `fleets.js` 209, 424; `expeditions.js` 1132, 1294 |
-| a água que se vê | `agua.js` 38, 40, 251; `agua3d.js` 469, 477, 519; `realm3d.js` 409, 645 |
-| o deus e a cidade | `miracles.js` 46, 539; `village.js` 708–740 (o sítio: o cais não é lote) |
+| a água que se vê | `agua.js` 38, 40, 251; `agua3d.js` 469, 477, 519, 523; `realm3d.js` 409, 645; `render.js` 2374 |
+| o deus e a cidade | `miracles.js` 46, 539; `village.js` 708–740 (o sítio: o cais não é lote); `build3d.js` 1711 (de que lado da doca está o mar: passa a ler o `b.wd`) |
 
 | Não muda, e por quê | |
 |---|---|
@@ -1040,7 +1040,7 @@ outro e depois a carga vai às costas.
 
 Cada peça: nome, (x;y) do canto, largura×fundo, e o lado por onde se usa. **Nos módulos**, os eixos do 11.1, a contar da quina do módulo; as vagas pelo eixo (g grande, p pequena, c canoa). **Nas salas**, o zero é a quina esquerda da parede do cais, por dentro, e o
 y cresce para o fundo; a sala é de 6,80 × 6,80, que cabe em toda casca de 8 m de hoje (medidas na metrópole: 7,64 a 7,76 por fora, paredes de 0,14 a 0,34 [A]). O lance de escada de dentro é de 0,85 × 2,40, para andares até 2,38 m. No **estaleiro** o zero é a
-quina da água. As folhas passaram por um verificador: nada se sobrepõe, nada passa da emenda de um módulo, toda porta abre, no cais passam dois corpos (1 m) e nas salas um de 0,70 m chega ao lado de uso de cada peça.
+quina da água. Onde a folha diz «só com quem a mereça», e nos estrados e bancos de dormir do asteca e do nórdico, a esteira fica enrolada até haver um dos três do §2.9. As folhas passaram por um verificador: nada se sobrepõe, nada passa da emenda de um módulo, toda porta abre, no cais passam dois corpos (1 m) e nas salas um de 0,70 m chega ao lado de uso de cada peça.
 
 **Romano**
 
