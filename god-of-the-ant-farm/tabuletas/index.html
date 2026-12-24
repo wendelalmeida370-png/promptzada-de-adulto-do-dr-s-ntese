@@ -34,7 +34,7 @@
 </div>
 <script>
   // quantas peças já chegaram: o nome da abertura se acende com elas (o resto da conta é do principal.js)
-  window.T = {}; window.ABRE = { n: 0, de: 49, k: 0, falta: [],
+  window.T = {}; window.ABRE = { n: 0, de: 50, k: 0, falta: [],
     poe: function (k) { this.k = Math.max(this.k, Math.min(1, k)); document.getElementById('abertura').style.setProperty('--k', this.k); } };
   document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT') ABRE.poe(++ABRE.n / ABRE.de * .55); }, true);
   document.addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT') ABRE.falta.push(e.target.getAttribute('src')); }, true);
@@ -75,6 +75,7 @@
 <script defer src="js/mesa-letras.js"></script>
 <script defer src="js/mesa-mao.js"></script>
 <script defer src="js/mesa-fita.js"></script>
+<script defer src="js/mesa-espera.js"></script>
 <script defer src="js/mesa.js"></script>
 <script defer src="js/telas-arte.js"></script>
 <script defer src="js/telas.js"></script>

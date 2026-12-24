@@ -35,7 +35,7 @@
           armado: null, usouMilagre: 0, jogando: 0, jogada0: null, revelada: null, maoDela: null, reserva: 0, destinos: [], conjuntos: [], ditas: [], avisou: 0, avisou2: 0,
             acabou: null, tudoVisto: false, topoSub: null, olhando: null, perguntando: null, fechaPergunta: null, convite: '', tensao: 0, baixa: 0, acesasMinhas: 0,
               jogadasMinhas: [], venceramMinhas: [], melhor: null, decidiu: null, maior: [],
-              venci: 0, rolo: null, passoN: 0, aoAlvo: null, cancelaAlvo: null, aoJogar: null, braseiro: null, pressa: 1, pressaFica: 0, preso: null }); };
+              venci: 0, ditos: {}, ocupado: 0, parada: 0, marca: null, prontoTroca: null, trocaDela: null, aoFim: null, escolhi: null, rolo: null, passoN: 0, aoAlvo: null, cancelaAlvo: null, aoJogar: null, braseiro: null, pressa: 1, pressaFica: 0, preso: null }); };
   const monta = o => {
     let r = document.getElementById('mesa'); if (!r) { r = document.createElement('div'); r.id = 'mesa';
       const c = T.Cena.canvas || (T.Cena.renderer && T.Cena.renderer.domElement); ((c && c.parentNode) || document.body).appendChild(r); }
@@ -48,7 +48,7 @@
     M.acaso = new T.Acaso(T.mistura(T.semente(o.semente || 1), 977)); const a = lembra(); M.ritmo = a.ligeiro ? 1.75 : 1; M.poeTempo();
     if (T.Cena.Luz && T.Cena.Luz.vinheta != null) { M.vinheta = T.Cena.Luz.vinheta; T.Cena.Luz.vinheta = .34; }   // (a mão fica na beira da tela, e tem de se ler)
     M.mede(); M.montaLetras(o); M.montaBraseiro(); M.ouveDedo();
-    M.desfaz.push(T.Cena.cadaQuadro((dt, t) => { const v = M.velPosta || 1; M.quadro(Math.min(dt, .1 * v), t, v); })); M.sempre(M.sempreMao); M.sempre(M.placasSeguem); M.sempre(vigia);
+    M.desfaz.push(T.Cena.cadaQuadro((dt, t) => { const v = M.velPosta || 1; M.quadro(Math.min(dt, .1 * v), t, v); })); M.sempre(M.sempreMao); M.sempre(M.etiquetasSeguem); M.sempre(M.placasSeguem); M.sempre(vigia);
     const muda = () => { clearTimeout(M.mudaT); M.mudaT = setTimeout(() => { if (M.vivo) T.tenta('mesa.muda', remede); }, 60); }; addEventListener('resize', muda);
     addEventListener('orientationchange', muda); M.desfaz.push(() => { removeEventListener('resize', muda); removeEventListener('orientationchange', muda); }, T.ouve('cena:medida', muda));
     const some = () => { r.classList.toggle('parada', document.hidden); if (document.hidden && M.dedo) M.soltou({ pointerId: M.dedo.id, clientX: 0, clientY: 0 }, true); };
@@ -56,8 +56,9 @@
   };
   // o telefone virou: tudo se mede de novo e vai para o seu lugar
   const remede = () => {
-    if (M.dedo) M.soltou({ pointerId: M.dedo.id, clientX: 0, clientY: 0 }, true); const antes = M.L; M.mede(); if (antes && antes.W === M.L.W && antes.H === M.L.H) return;
-    M.dizLugar(); M.dizCaminho(); M.olho(M.olhoAgora || 'mesa', .01); M.arruma({ ja: 1 }); M.arrumaDela(); M.poeSub(0);
+    if (M.dedo) M.soltou({ pointerId: M.dedo.id, clientX: 0, clientY: 0 }, true); const antes = M.L; M.mede();
+    // (a qualidade mudou e a tela não: as medidas de antes ficam, com o que as letras puseram nelas)
+    if (antes && antes.W === M.L.W && antes.H === M.L.H) { M.L = antes; return; } M.dizLugar(); M.dizCaminho(); M.olho(M.olhoAgora || 'mesa', .01); M.arruma({ ja: 1 }); M.arrumaDela(); M.poeSub(0); M.etiquetas();
     [0, 1].forEach(l => { const q = M.duelo[l]; if (q && q.alvo && q.alvo.tela) { const d = M.L.duelo[l], t = q.alvo.tela; t.x = d.x; t.y = d.y; t.w = d.w;
           } else if (q && q.alvo && q.alvo.mundo) q.vai(M.noAltar(l), { ja: 1 }); });
     if (M.olhando) { const o = M.L.olha, t = M.olhando.p.alvo.tela; t.x = o.x; t.y = o.y; t.w = o.w; } if (M.topoSub) { const id = M.topoSub.id; M.topoSub.tira(0);
@@ -78,13 +79,11 @@
   };
 
   // ------------------------------ a partida ------------------------------
+  //      retoma: os lances de uma mesa guardada (T.Mesa.retomavel diz se ainda dá) · aoLance(mesa): guarda-se a cada lance · aoAcabar(resultado): na hora em que a regra diz o fim, antes da festa
   Me.partida = async o => {
-    Me.sai(); zera(); M.vez++; const vez = M.vez; monta(o); const falta = l => ({ povo: l.povo, baralho: l.baralho, ouro: l.ouro || {}, nome: l.nome || '' });
+    Me.sai(); zera(); M.vez++; const vez = M.vez; monta(o); M.aoLance = o.aoLance || null; M.aoAcabar = o.aoAcabar || null; M.premio = o.premio || null;
     M.forcaIA = o.forca || 2; M.jeito = o.outro.jeito || { ousado: .5, avaro: .5, blefe: .3, paciente: .5 };
-    const op = Object.assign({}, o.opcoes || (o.roteiro && o.roteiro.opcoes) || {}); if (o.roteiro && o.roteiro.semMilagre) op.semMilagre = 1;
-    if (o.roteiro && o.roteiro.semDobrar) op.semDobra = 1;
-    const s = M.s = R().nova({ semente: o.semente, lados: [falta(o.voce), falta(o.outro)], casa: o.casa || null, opcoes: op });
-    if (o.aposta > 1) { s.aposta = o.aposta; } M.aposta = s.aposta || 1; M.nMonte = s.lados.map(l => l.monte.length); M.mil = s.lados[0].mil || M.voce.povo;
+    M.comecaRegra(o, o.retoma); const s = M.s; M.fios = {}; if (!o.roteiro && T.Jornada && T.Jornada.pares) for (const x of T.Jornada.pares(M.voce.baralho || [], M.outro.baralho || [])) (M.fios[x.meu] = M.fios[x.meu] || []).push(x.dele); M.aposta = s.aposta || 1; M.nMonte = s.lados.map(l => l.monte.length); M.mil = s.lados[0].mil || M.voce.povo;
     M.el.milagre.innerHTML = (M.fig.milagre[M.mil] || '') + '<i></i>'; M.limite = o.roteiro && o.roteiro.pode ? j => o.roteiro.pode(j) : null;
     M.dizGloria(0, 0); M.dizGloria(1, 0); M.dizFogos(0, 1); M.dizFogos(1, 1); M.dizMontes(); M.dizMilagre(); M.dizNo(); M.olho('mesa', 0);
     const pronto = Promise.resolve(T.tenta('mesa.lugar', () => T.Cena.lugar(o.outro.povo))).catch(e => T.erro('mesa.lugar', e));
@@ -98,22 +97,20 @@
   Me.toca = f => M.conta(f);
 
   const corre = async vez => {
-    const s = M.s; await conta(R().comeca(s)); if (M.roteiro && M.roteiro.comeco) await M.roteiro.comeco(ctx()); if (!(M.roteiro && M.roteiro.semTroca)) await trocas();
+    const s = M.s, ja = l => M.lances.some(x => x[0] === 'troca' && x[1] === l);
+    if (M.voltou) await M.repoe(); else { const f = R().comeca(s); M.historia.push(f); M.guardaMesa(); await conta(f); if (M.roteiro && M.roteiro.comeco) await M.roteiro.comeco(ctx()); }
+    if (!(M.roteiro && M.roteiro.semTroca) && s.r === 1 && !ja(0) && !s.lados[0].escolha) await trocas(ja(1));
     while (!s.fim) { await rodada(vez); if (vez !== M.vez) return; }
     acaba();
   };
-  const acaba = () => { const f = M.s.fim; const r = {
-      vence: f.vence, gloria: f.gloria, por: f.por, porque: M.porque ? M.porque() : '', vale: f.vale, conta: {
-        destinos: [...new Set(M.destinos)], conjuntos: M.conjuntos.slice(), rodadas: M.s.r, acesas: M.acesasMinhas, venceu: M.s.lados[0].ven, milagre: !!M.usouMilagre,
-        jogadas: M.jogadasMinhas.slice(), venceram: M.venceramMinhas.slice(), melhor: M.melhor } };
-        T.diz('mesa.fim', r); const g = M.aoFim; M.aoFim = null; if (g) g(r); };
+  const acaba = () => { const r = M.acabouRegra || M.resultado(); T.diz('mesa.fim', r); const g = M.aoFim; M.aoFim = null; if (g) g(r); };
   const ctx = () => ({ r: M.rodada, s: M.s, vista: R().vista(M.s, 0), mao: M.mao.map(m => m.id) });
 
   // até duas de volta ao monte, antes da primeira
-  const trocas = async () => {
-    const s = M.s; T.tenta('mesa.trocaIA', () => {
+  const trocas = async jaDela => {
+    const s = M.s; if (!jaDela) T.tenta('mesa.trocaIA', () => {
         const v = R().vista(s, 1); const ids = T.IA && T.IA.troca ? T.IA.troca(v, ia()) : s.lados[1].mao.filter(id => { const c = T.CARTAS[id]; return c.f <= 1 && !c.p;
-            }).slice(0, 2); if (ids && ids.length) M.trocaDela = R().troca(s, 1, ids); });
+            }).slice(0, 2); M.trocaDela = M.lance('troca', 1, ids || []); });
     M.olho('escolha', .6); M.fase = 'troca'; M.raiz.classList.add('trocando'); M.dizMao(); const marcadas = () => M.mao.filter(m => m.marcada); const e = M.el.acao;
     const diz = () => { const n = marcadas().length; e.innerHTML = `<p><b>A sua mão.</b> Toque em até duas para trocar.</p><div class="mz-botoes"><button class="botao ouro ` +
       `mz-pronto">${n ? `Trocar ${n === 1 ? 'uma' : 'as duas'}` : 'Ficar com estas'}</button></div>`; }; diz(); e.classList.add('viva');
@@ -121,10 +118,10 @@
       M.som(m.marcada ? 'pega' : 'larga'); if (m.p.t.escurece) m.p.t.escurece(m.marcada ? .45 : 0); diz(); }; T.diz('mesa.vez', { fase: 'troca' });
     await new Promise(ok => { M.prontoTroca = () => { M.prontoTroca = null; ok(); }; }); e.classList.remove('viva'); M.raiz.classList.remove('trocando'); M.fase = 'mostra';
     const ids = marcadas().map(m => m.id); M.mao.forEach(m => { m.marcada = false; if (m.p.t.escurece) m.p.t.escurece(0); }); M.arruma(); M.som('botao');
-    if (ids.length) await conta(R().troca(s, 0, ids)); if (M.trocaDela) { await conta(M.trocaDela); M.trocaDela = null; }
+    const f = M.lance('troca', 0, ids); if (ids.length) await conta(f); if (M.trocaDela) { await conta(M.trocaDela); M.trocaDela = null; }
   };
 
-  const ia = () => ({ forca: M.forcaIA, jeito: M.jeito, acaso: M.acasoIA || (M.acasoIA = new T.Acaso(T.mistura(T.semente(M.s.semente || 1), 4409))) });
+  const ia = () => ({ forca: M.forcaIA, jeito: M.jeito, acaso: new T.Acaso(T.mistura(T.semente(M.s.semente || 1), 4409 + M.lances.length * 131)) });   // (a sorte dele é a do lance: a mesa retomada pensa igual)
   const escolhaDela = () => {
     const s = M.s, v = R().vista(s, 1); let e = M.roteiro && M.roteiro.outro ? T.tenta('mesa.roteiro', () => M.roteiro.outro(v)) : null;
     if (typeof e === 'string') e = { id: e }; if (!e && T.IA && T.IA.escolhe) e = T.tenta('mesa.ia', () => T.IA.escolhe(v, ia()));
@@ -135,32 +132,36 @@
   // uma rodada: o que ele faz antes, as duas escolhas (cada um no seu tempo), o virar
   const rodada = async vez => {
     const s = M.s; M.jogando = 0; M.revelada = null; adianta(3); if (s.r === 7) M.reage('ultima', .8);
+    // (a mesa retomada pode ter uma pergunta no ar, ou uma tabuleta já no altar)
+    const eu = s.lados[0], ele = s.lados[1], livre = !eu.escolha && !ele.escolha; if (s.pede && !await responde(s.pede.lado, vez)) return; if (eu.ve && ele.escolha) M.revelada = ele.escolha.id;
     // o dobro dele
-    if (R().podeDobrar(s, 1) === true && T.IA && T.IA.dobra && !(M.roteiro && M.roteiro.semDobrar) && T.tenta('mesa.ia', () => T.IA.dobra(R().vista(s, 1), ia()))) {
-      await pensa(1.1); await conta(R().dobra(s, 1)); const ok = await respondo(); if (vez !== M.vez) return; await conta(R().responde(s, 0, ok)); if (s.fim) return; }
+    if (livre && R().podeDobrar(s, 1) === true && T.IA && T.IA.dobra && !(M.roteiro && M.roteiro.semDobrar) && T.tenta('mesa.ia', () => T.IA.dobra(R().vista(s, 1), ia()))) {
+      await pensa(1.1); await conta(M.lance('dobra', 1)); if (!await responde(1, vez)) return; }
     // o milagre dele que vem antes da escolha
     const mb = R().MILAGRES[s.lados[1].mil];
-    if (mb && mb.quando === 'antes' && T.IA && T.IA.antes && R().podeMilagre(s, 1) === true && !(M.roteiro && M.roteiro.semMilagre)) {
+    if (livre && mb && mb.quando === 'antes' && T.IA && T.IA.antes && R().podeMilagre(s, 1) === true && !(M.roteiro && M.roteiro.semMilagre)) {
       const q = T.tenta('mesa.ia', () => T.IA.antes(R().vista(s, 1), ia()));
-      if (q) { await pensa(1); if (vez !== M.vez) return; await conta(R().milagre(s, 1, q.alvo)); }
+      if (q) { await pensa(1); if (vez !== M.vez) return; await conta(M.lance('milagre', 1, q.alvo)); }
     }
     M.dizMilagre(); M.dizNo(); M.frase(''); const minha = new Promise(ok => { M.escolhi = ok; }); let dela;
-    const eleJa = !s.lados[1].ve; if (eleJa) dela = eleEscolhe(vez, 1.1 + 2.1 * M.acaso.um()); if (s.lados[0].ve) { M.fase = 'mostra'; await dela; } if (vez !== M.vez) return;
-    await minhaVez(); await minha; if (vez !== M.vez) return; if (!eleJa) dela = eleEscolhe(vez, .9);
-    if (!s.lados[1].escolha) { M.el.prazo.classList.add('viva'); } await dela; M.el.prazo.classList.remove('viva'); while (s.pede) await M.dorme(.1); if (vez !== M.vez) return;
-    await M.dorme(.25); if (M.maoDela) M.escondeDela(); const f = R().revela(s); M.venci = s.lados[0].ven; await conta(f); T.tenta('mesa.confere', confere);
+    const eleJa = !ele.ve || !!eu.escolha; if (eleJa && !ele.escolha) dela = eleEscolhe(vez, 1.1 + 2.1 * M.acaso.um()); if (eu.ve) { M.fase = 'mostra'; await dela; } if (vez !== M.vez) return;
+    if (!eu.escolha) { await minhaVez(); await minha; } if (vez !== M.vez) return; if (!ele.escolha && !eleJa) dela = eleEscolhe(vez, .9);
+    if (!ele.escolha) { M.el.prazo.classList.add('viva'); } await dela; M.el.prazo.classList.remove('viva'); while (s.pede) await M.dorme(.1); if (vez !== M.vez) return;
+    await M.dorme(.25); if (M.maoDela) M.escondeDela(); const f = M.lance('revela', 0); M.venci = s.lados[0].ven; await conta(f); T.tenta('mesa.confere', confere);
   };
   const pensa = async seg => { const r = M.el.rosto; r.classList.add('pensa'); M.el.prazo.classList.add('viva'); await M.dorme(seg); r.classList.remove('pensa');
     M.el.prazo.classList.remove('viva'); };
-  const eleEscolhe = async (vez, seg) => { const s = M.s; if (M.acaso.um() < .22) M.reage('pensa', 1); await pensa(seg); while (s.pede || M.ocupado) await M.dorme(.1);
+  const eleEscolhe = async (vez, seg) => { const s = M.s; if (M.acaso.um() < .22) M.reage('pensa', 1); await pensa(seg);
+    // (espera a pergunta aberta e o milagre que se conta; uma coisa que ficou ocupada por engano não prende a mesa para sempre)
+    for (let t = 0; vez === M.vez && (s.pede || M.ocupado); t += .1) { if (s.pede) t = 0; if (t > 14) { T.erro('mesa.espera', 'a mesa ficou ocupada'); M.ocupado = 0; } await M.dorme(.1); }
     if (vez !== M.vez || s.fim) return; const e = escolhaDela();
-    if (!e) { T.erro('mesa.ia', 'sem escolha'); return; } for (const p of R().fitaDe(R().escolhe(s, 1, e), 0)) if (M.passos[p.e]) await M.passos[p.e](p); };
+    if (!e) { T.erro('mesa.ia', 'sem escolha'); return; } for (const p of R().fitaDe(M.lance('escolhe', 1, e), 0)) if (M.passos[p.e]) await M.passos[p.e](p); };
 
   const minhaVez = async () => {
     M.fase = 'escolha'; M.jogando = 0; M.olho('escolha', .6); M.convida(M.rodada === 1 ? 'Escolha uma tabuleta' : 'A sua vez'); M.arruma(); M.dizMao(); M.dizMilagre();
     M.dizNo(); M.dizPainel(); M.som('sua-vez', { vol: .6 }); M.tVez = M.t; M.cobrou = 0;
     M.aoJogar = async ({ j, m }) => { const s = M.s; m.acesa = !!j.acesa; M.jogada0 = m; M.jogadasMinhas.push(m.id); if (j.acesa) M.acesasMinhas++; M.reserva = j.acesa ? M.custo(m) : 0;
-      const vez = M.vez; const f = R().fitaDe(R().escolhe(s, 0, j), 0); M.convida(''); M.dizNo(); M.dizMilagre();
+      const vez = M.vez; const f = R().fitaDe(M.lance('escolhe', 0, j), 0); M.convida(''); M.dizNo(); M.dizMilagre();
       for (const p of f) if (M.passos[p.e]) await M.passos[p.e](p); if (vez === M.vez) M.escolhi(); };
     T.diz('mesa.vez', { fase: 'escolha', r: M.rodada }); if (M.roteiro && M.roteiro.vez) T.tenta('mesa.roteiro', () => M.roteiro.vez(ctx()));
   };
@@ -177,18 +178,37 @@
   const vigia = () => { if (M.fase === 'escolha' && !M.cobrou && !M.perguntando && !M.olhando && !M.roteiro && M.t - M.tVez > 28) { M.cobrou = 1; M.reage('demora', .7); } };
 
   // ------------------------------ o que a tabuleta faz aqui e agora ------------------------------
-  const NEUTRA = 'romano.pretoriano';
+  // (uma comum sem surpresa, e uma lendária: quem muda de força conforme a outra diz de que depende, nunca um número inventado)
+  const NEUTRA = 'romano.pretoriano', NOBRE = T.CARTAS_IDS.find(i => T.CARTAS[i].rar === 'lendaria' && !T.CARTAS[i].p) || 'romano.jupiter';
+  // na última rodada, o que só serviria depois não serve
+  const DEPOIS = { presagio: 1, estandarte: 1, maldicao: 1, visao: 1, vinho: 1, graca: 1, compra: 1, fio: 1, guia: 1, renasce: 1, chama: 1, furto: 1, devora: 1, aberta: 1 };
+  const DEPENDE = { eco: (f, n) => `Aqui, <b>a força da outra mais ${n}</b>.`, matador: (f, n) => `<b>Aqui, força ${f}</b>; contra criatura, ${f + n}.`, desafia: (f, n) => `<b>Aqui, força ${f}</b>; contra deus, ${f + n}.`,
+    usurpa: f => `<b>Aqui, força ${f}</b>, mais o que o poder dela der.`, mao: f => `<b>Aqui, força ${f}</b>.` };
+  M.daVez = (m, acesa) => { const j = { id: m.id, acesa: !!acesa }; if (M.armado) { j.milagre = true; if (M.armado.alvo) j.alvo = M.armado.alvo; } return j; };
+  M.preve = (j, contra) => T.tenta('mesa.previsao', () => R().previsao(M.s, 0, j, contra || NEUTRA));
+  // o que acender muda, dito no botão: { f: a força com a chama, sem: sem ela, vira: acesa ela leva e apagada não }
+  M.comAChama = m => { const c = T.CARTAS[m.id]; if (!c || !c.ac || c.p === 'eco' || c.p === 'troca' || (M.armado && M.armado.alvo === m.id)) return null; const contra = M.revelada, a = M.preve(M.daVez(m, false), contra), b = M.preve(M.daVez(m, true), contra);
+    return a && b ? { f: b.f[0], sem: a.f[0], vira: !!contra && a.vence !== 0 && b.vence === 0 } : null; };
   M.textoAqui = (id, acesa, ouro) => {
     const s = M.s, c = T.CARTAS[id], P = R().PODERES, seco = r => r.replace(/\.$/, ''); const of = M.of.length ? M.of[M.of.length - 1].chave : null;
     const x = c.p ? P[c.p] : null; let t = '';
+    if (M.armado && M.armado.alvo === id) return 'Esta vai ao fogo, e a outra ganha a força. Toque no milagre para desfazer.';
+    const fim = s.r === R().RODADAS;
     if (of === 'mascara') return `Com a <b>Máscara</b> no altar, só a força vale: <b>${R().forcaDe(s, 0, id)}</b>.`;
-    t = x ? `<b class="mz-poder">${esc(M.nomePoder(c.p, c.n))}:</b> ${esc(seco(R().texto(id)).replace(/^./, q => q.toLowerCase()))}.` : 'Sem poder: só a força.';
+    t = x && fim && DEPOIS[c.p] ? `É a última: aqui <b class="mz-poder">${esc(M.nomePoder(c.p, c.n))}</b> não serve.` : x ? `<b class="mz-poder">${esc(M.nomePoder(c.p, c.n))}:</b> ${esc(seco(R().texto(id)).replace(/^./, q => q.toLowerCase()))}.` : 'Sem poder: só a força.';
     if (acesa) { const a = R().acesa ? R().acesa(id) : null;
-      t += ` <b class="mz-acesa">Acesa:</b> ${esc(((a && a.texto) || R().texto(id, { acesa: 1 })).replace(/^./, q => q.toLowerCase()))}`; }
+      if (a && fim && DEPOIS[a.p] && R()._acesa[id].every(q => DEPOIS[q[0]])) t += ' <b class="mz-acesa">Acesa:</b> também não serve mais.'; else t += ` <b class="mz-acesa">Acesa:</b> ${esc(((a && a.texto) || R().texto(id, { acesa: 1 })).replace(/^./, q => q.toLowerCase()))}`; }
     // a conta de verdade: contra a que já se viu, ou contra uma qualquer sem poder
     const j = { id, acesa: !!acesa }; if (M.armado) { j.milagre = true; if (M.armado.alvo) j.alvo = M.armado.alvo; } const contra = M.revelada;
-    const pv = T.tenta('mesa.previsao', () => R().previsao(s, 0, j, contra || NEUTRA));
-    if (pv && contra) { const v = pv.vence; t += ` <b>Contra ${esc(T.CARTAS[contra].nome)}: ${pv.f[0]} a ${pv.f[1]}, ${v === 0 ? 'você leva' : v === 1 ? 'você perde' : 'empate'}.</b>`; }
+    const pv = M.preve(j, contra);
+    if (pv && contra) {
+      // vê-se quem é, não se ela veio acesa: se ele tem chama para isso, diz-se a conta dos dois jeitos
+      const dele = R().vista(s, 0).outro, ac = T.CARTAS[contra].ac, pode = ac && !dele.seco && T.tenta('mesa.custo', () => R().custo(s, 1, contra)) <= dele.chamas, pa = pode ? M.preve(j, { id: contra, acesa: true }) : null;
+      const diz = v => (v === 0 ? 'você leva' : v === 1 ? 'você perde' : 'empate'), n = esc(T.CARTAS[contra].nome); t += ` <b>Contra ${n}: ${pv.f[0]} a ${pv.f[1]}, ${diz(pv.vence)}${pa && pa.vence === pv.vence ? ', mesmo se ela veio acesa' : ''}.</b>`;
+      if (pa && pa.vence !== pv.vence) t += ` Se ela veio acesa, ${pa.f[0]} a ${pa.f[1]}: ${diz(pa.vence)}.`; }
+    else if (pv && c.p === 'troca' && of !== 'mascara') t += ` <b>Aqui, a outra fica com ${pv.f[1]}</b>, e você com a força dela.`;
+    else if (pv && c.p === 'avesso') { const q = M.preve(j, NOBRE); t += q && q.f[0] !== pv.f[0] ? ` <b>Aqui, força ${Math.max(q.f[0], pv.f[0])}</b> se for a menos rara; senão, ${Math.min(q.f[0], pv.f[0])}.` : ` <b>Aqui, força ${pv.f[0]}</b>.`; }
+    else if (pv && DEPENDE[c.p]) t += ' ' + DEPENDE[c.p](pv.f[0], c.n | 0);
     else if (pv) { const f = pv.f[0], n = c.f + (ouro ? 1 : 0); const o = R().OFERENDAS[of] || {};
       t += f === n ? ` <b>Força ${f}</b>${of === 'espelho' ? ' (hoje vence a mais fraca)' : ''}.` :
         ` <b>Aqui, força ${f}</b>${o.tipo && o.tipo === c.tipo ? ' (com ' + esc(o.nome.replace(/^(O|A) /, q => q.toLowerCase()).replace(/^(?!o |a )/, '')) + ')' : ''}.`; } return t;
@@ -232,6 +252,10 @@
     const fora = M.s.sem && M.s.sem.milagre || M.roteiro && M.roteiro.semMilagre; e.style.display = fora ? 'none' : ''; e.classList.toggle('gasto', !!M.usouMilagre);
     e.classList.toggle('armado', !!M.armado); e.classList.toggle('pode', M.fase === 'escolha' && !M.armado && R().podeMilagre(M.s, 0) === true);
     e.setAttribute('aria-label', `O seu milagre: ${m.nome}. ${m.texto || ''}${M.armado ? ' Está armado.' : ''}`); };
+  // a fita «Vai ao fogo» em cima da que se deu; tocar nela (ou na tabuleta) desfaz
+  M.dizFogoAlvo = () => { let e = M.el.fogoAlvo; const m = M.armado && M.armado.alvo ? M.naMao(M.armado.alvo) : null; if (!m) { if (e) e.remove(); M.el.fogoAlvo = null; return; }
+    if (!e) { e = M.el.fogoAlvo = document.createElement('button'); e.className = 'mz mz-aofogo'; e.innerHTML = `<span class="fita">${M.fig.chama}Vai ao fogo</span><small>tirar</small>`; M.raiz.appendChild(e); }
+    const p = m.p.px(); e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; };
   const faces = async (e, ids, w) => { for (const id of ids) {
       const b = e.querySelector(`[data-id="${CSS.escape(id)}"]`) || e.querySelector(`[data-ver="${CSS.escape(id)}"]`); if (!b || b.querySelector('canvas')) continue;
       const c = await T.tenta('mesa.face', () => (T.TelasArte && T.TelasArte.face ? T.TelasArte : T.Tabuleta).face(id, w || 220, {})); if (c) { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height;
@@ -239,7 +263,7 @@
   const listaHtml = (ids, attr) => `<div class="mz-lista">${ids.map(id => `<button ${attr}="${esc(id)}" aria-label="${esc(T.CARTAS[id].nome)}"><span>${esc(T.CARTAS[id].nome)}</span></button>`).join('')}</div>`;
   M.apertaMilagre = async () => {
     const m = R().MILAGRES[M.mil]; if (!m || !M.s) return;
-    if (M.armado) { const a = M.naMao(M.armado.alvo); M.armado = null; if (a) { a.marcada = false; if (a.p.t.brilho) a.p.t.brilho(0); } M.som('larga'); M.dizMilagre();
+    if (M.armado) { const a = M.naMao(M.armado.alvo); M.armado = null; M.dizFogoAlvo(); if (a) { a.marcada = false; if (a.p.t.escurece) a.p.t.escurece(0); if (a.p.t.brilho) a.p.t.brilho(0); } M.som('larga'); M.dizMilagre();
       M.dizPainel(); M.arruma(); return; } if (M.cancelaAlvo) return M.cancelaAlvo();
     const pode = M.fase === 'escolha' ? R().podeMilagre(M.s, 0) : 'Espere a sua vez.';
     const q = { titulo: m.nome, texto: m.texto.charAt(0).toUpperCase() + m.texto.slice(1), fecha: 'nao' }; M.som('pega');
@@ -250,11 +274,11 @@
     const r = await M.pergunta(Object.assign(q, { opcoes: [{ id: 'sim', nome: m.quando === 'antes' ? 'Usar agora' : 'Usar nesta ' +
       'rodada', cls: 'ouro' }, { id: 'nao', nome: 'Guardar para depois', cls: 'menor' }] })); if (r !== 'sim' || M.fase !== 'escolha') return; if (m.quando === 'antes') return faz();
     if (m.alvo === 'mao') { const antes = M.sel; M.sel = null; M.fase = 'alvo'; M.arruma(); M.dizPainel(); M.convite = 'Qual das suas vai ao fogo?'; M.convida();
-      const sai = () => { M.aoAlvo = M.cancelaAlvo = null; M.fase = 'escolha'; M.convite = 'Agora, a que vai ao altar'; M.arruma(); M.dizMilagre(); M.dizPainel();
+      const sai = () => { M.aoAlvo = M.cancelaAlvo = null; M.fase = 'escolha'; M.convite = M.armado ? `Agora, a que vai ao altar: ela ganha +${M.forcaReal(0, M.armado.alvo)}` : 'A sua vez'; M.arruma(); M.dizMilagre(); M.dizPainel();
         M.convida(); }; M.cancelaAlvo = () => { sai(); if (antes && M.mao.includes(antes)) M.escolheSel(antes); };
-        M.aoAlvo = x => { M.armado = { alvo: x.id }; x.marcada = true; if (x.p.t.brilho) x.p.t.brilho(.8); M.som('acende'); sai(); }; return; }
+        M.aoAlvo = x => { M.armado = { alvo: x.id }; x.marcada = true; if (x.p.t.escurece) x.p.t.escurece(.45); if (x.p.t.brilho) x.p.t.brilho(.35); M.som('acende'); sai(); M.dizFogoAlvo(); }; return; }
     M.armado = {}; M.som('milagre-arma'); M.efeito('milagre-arma', { para: M.pontoTela(...M.lugarDe('milagre'), 3), povo: M.mil }); M.dizMilagre(); M.dizPainel();
-    async function faz(alvo) { M.ocupado = 1; M.fase = 'mostra'; const f = R().milagre(M.s, 0, alvo);
+    async function faz(alvo) { M.ocupado = 1; M.fase = 'mostra'; const f = M.lance('milagre', 0, alvo);
       try { await conta(f); } finally { M.ocupado = 0; } if (M.jogando) return; if (M.s.lados[0].ve && !M.s.lados[1].escolha) { M.convida('Espere: ele mostra ' +
         'primeiro'); while (!M.s.lados[1].escolha) await M.dorme(.1); await M.dorme(1.6); } await minhaVez(); }
   };
@@ -263,19 +287,25 @@
   M.dizNo = () => { const e = M.el.no; if (!e || !M.s) return;
     const pode = R().podeDobrar(M.s, 0), ha = !(M.s.sem && M.s.sem.dobra) && !(M.roteiro && M.roteiro.semDobrar) && M.s.r >= 3;
     e.classList.toggle('viva', ha || M.aposta > 1); e.classList.toggle('gasto', pode !== true); e.querySelector('b').textContent = '×' + M.aposta;
-    e.setAttribute('aria-label', 'Dobrar a partida. Agora vale ' + M.aposta); };
+    e.setAttribute('aria-label', 'O nó do prêmio. Está em ×' + M.aposta); };
+  // o que o nó muda, com os números desta mesa (o.premio: { po, contas }, o de uma vitória sem nó)
+  M.premioDoNo = n => { const p = M.premio; return p ? `Se você vencer: ${p.po * n} de pó e ${p.contas * n} contas, em vez de ${p.po * n / 2} e ${p.contas * n / 2}. Se perder, não perde nada do que é seu.` : `O prêmio desta mesa passa a ×${n}.`; };
   M.apertaNo = async () => {
-    const pode = M.fase === 'escolha' ? R().podeDobrar(M.s, 0) : 'Espere a sua vez.'; const q = { titulo: 'Dobrar?', texto: `A partida vale ${M.aposta}. Com o dobro, passa ` +
-      `a valer ${M.aposta * 2}. ${M.nomeOutro} aceita, ou entrega a partida.`, fecha: 'nao' };
+    const pode = M.fase === 'escolha' ? R().podeDobrar(M.s, 0) : 'Espere a sua vez.'; const q = { titulo: 'Puxar o nó?', texto: `${M.premioDoNo(M.aposta * 2)} ${M.nomeOutro} aceita, ou entrega a partida.`, fecha: 'nao' };
     if (pode !== true) { await M.pergunta(Object.assign(q, {
-            titulo: `Vale ${M.aposta}`, texto: `Esta partida vale ${M.aposta}. ${pode}`, opcoes: [{ id: 'nao', nome: 'Está bem', cls: 'menor' }] })); return; } M.som('pega');
+            titulo: `O nó está em ×${M.aposta}`, texto: `${M.aposta > 1 ? `Quem vencer leva o prêmio ${M.aposta} vezes. ` : ''}${pode}`, opcoes: [{ id: 'nao', nome: 'Está bem', cls: 'menor' }] })); return; } M.som('pega');
     if (await M.pergunta(Object.assign(q, { opcoes: [{ id: 'sim', nome: 'Puxar o nó', cls: 'cera' }, { id: 'nao', nome: 'Deixar como está', cls: 'menor' }] })) !== 'sim' ||
-      R().podeDobrar(M.s, 0) !== true || M.fase !== 'escolha') return; const vez = M.vez, s = M.s; M.fase = 'mostra'; M.ocupado = 1; await conta(R().dobra(s, 0));
-      const ok = T.IA && T.IA.aceita ? !!T.tenta('mesa.ia', () => T.IA.aceita(R().vista(s, 1), ia())) : true; await pensa(1.6); if (vez !== M.vez) return;
-      const f = R().responde(s, 1, ok); await conta(f); M.ocupado = 0; if (s.fim) return encerra(); await minhaVez();
+      R().podeDobrar(M.s, 0) !== true || M.fase !== 'escolha') return; const vez = M.vez, s = M.s; M.fase = 'mostra'; await conta(M.lance('dobra', 0)); if (!await responde(0, vez)) return; await minhaVez();
   };
-  const respondo = async () => { const r = await M.pergunta({ titulo: `${M.nomeOutro} quer dobrar`, texto: `Se você aceitar, a partida passa a valer ${M.s.aposta * 2}. Se ` +
-    `não, ela acaba aqui e ${M.nomeOutro} vence.`, opcoes: [{ id: 'sim', nome: 'Aceito', cls: 'ouro' }, { id: 'nao', nome: 'Entrego a partida', cls: 'cera' }] }); return r !== 'nao'; };
+  // a resposta de quem ouviu o dobro (lado: quem pediu) → a partida segue?
+  const responde = async (lado, vez) => { const s = M.s; let ok;
+    if (lado === 1) { M.fase = 'mostra'; ok = await respondo(vez); } else { M.ocupado = 1; ok = T.IA && T.IA.aceita ? !!T.tenta('mesa.ia', () => T.IA.aceita(R().vista(s, 1), ia())) : true; await pensa(1.6); }
+    if (vez !== M.vez) return false; const f = M.lance('responde', 1 - lado, ok); await conta(f); M.ocupado = 0; if (vez !== M.vez) return false; if (s.fim) { if (lado === 0) encerra(); return false; } return true; };
+  // (fechar a folha não é aceitar: só «Aceito» aceita, e entregar pergunta de novo, como na pausa)
+  const respondo = async vez => { if (M.olhando) M.fechaOlha(); while (vez === M.vez) { const r = await M.pergunta({ titulo: `${M.nomeOutro} puxou o nó`, texto: `${M.premioDoNo(M.s.aposta * 2)} Se não aceitar, a partida acaba aqui e ${M.nomeOutro} vence.`, opcoes: [{ id: 'sim', nome: 'Aceito', cls: 'ouro' }, { id: 'nao', nome: 'Entrego a partida', cls: 'cera' }] });
+      if (r === 'sim') return true; if (r === 'nao' && await entrega()) return false; } return false; };
+  const entrega = async () => await M.pergunta({ titulo: 'Entregar a partida?', texto: `${M.nomeOutro} vence, e esta partida acaba aqui.`,
+    opcoes: [{ id: 'nao', nome: 'Continuar jogando', cls: 'ouro' }, { id: 'sim', nome: 'Entregar', cls: 'cera' }], fecha: 'nao' }) === 'sim';
   // a partida acabou fora da hora: o que estava à espera não volta
   const encerra = () => { if (M.aoFim) acaba(); };
 
@@ -299,22 +329,24 @@
   // a pausa: o ritmo, o som, entregar (que pergunta uma vez)
   M.pausa = async () => {
     if (M.perguntando || !M.s || M.acabou) return; const a = lembra();
-    const v = Object.assign({ musica: .7, efeitos: 1 }, T.Guarda && T.Guarda.ajustes || {}, a.volume || {}); M.som('botao'); if (M.vel() && !M.mostrando) { }
+    const v = Object.assign({ musica: .7, efeitos: 1 }, T.Guarda && T.Guarda.ajustes || {}, a.volume || {}); M.som('botao'); const vez = M.vez; M.parada = 1;   // (a pausa segura a mesa: o espetáculo e a vez dele param onde estão)
     const r = await M.pergunta({ titulo: 'Pausa', fecha: 'volta', html: `<div class="mz-ajuste"><span>Contar mais depressa</span><button class="mz-chave" role="switch" ` +
       `data-chave="ligeiro" aria-checked="${!!a.ligeiro}" aria-label="Contar mais depressa"></button></div><label class="mz-ajuste"><span>Música</span><input type="range" ` +
         `min="0" max="1" step=".05" value="${v.musica}" data-vol="musica"></label><label class="mz-ajuste"><span>Sons</span><input type="range" min="0" max="1" step=".05" ` +
-          `value="${v.efeitos}" data-vol="efeitos"></label>`, opcoes: [{ id: 'volta', nome: 'Voltar à mesa', cls: 'ouro' }, { id: 'entrega', nome: 'Entregar a partida', cls: 'cera' }],
+          `value="${v.efeitos}" data-vol="efeitos"></label>`, opcoes: [{ id: 'volta', nome: 'Voltar à mesa', cls: 'ouro' }].concat(M.aoLance && M.aoFim && !M.s.fim ? [{ id: 'guarda', nome: 'Sair e guardar a mesa', cls: 'menor' }] : [],
+        M.s.fim ? [] : [{ id: 'entrega', nome: 'Entregar a partida', cls: 'menor cera' }]),
       monta: e => { e.querySelectorAll('[data-chave]').forEach(b => {
             b.onclick = ev => { ev.stopPropagation(); const n = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', n); Me.ajusta({ ligeiro: n }); };
             }); e.querySelectorAll('[data-vol]').forEach(i => {
               i.oninput = () => { v[i.dataset.vol] = +i.value; T.tenta('mesa.volume', () => T.Som.volume({ [i.dataset.vol]: +i.value }));
                 guarda({ volume: { musica: v.musica, efeitos: v.efeitos } }); T.diz('mesa.volume', { musica: v.musica, efeitos: v.efeitos }); }; }); } });
-    if (r === 'entrega') { const s = await M.pergunta({ titulo: 'Entregar a partida?', texto: `${M.nomeOutro} vence, e esta partida acaba ` +
-      `aqui.`, opcoes: [{ id: 'nao', nome: 'Continuar jogando', cls: 'ouro' }, { id: 'sim', nome: 'Entregar', cls: 'cera' }], fecha: 'nao' }); if (s === 'sim') Me.desiste(); }
+    if (vez !== M.vez) return; if (r === 'guarda') { M.guardaMesa(); const f = M.aoFim; M.aoFim = null; M.vez++; if (f) f({ guardada: 1 }); return; }
+    const sai = r === 'entrega' && await entrega(); if (vez !== M.vez) return; M.parada = 0; if (sai) Me.desiste();
   };
+  Me.segura = x => { M.parada = x ? 1 : 0; if (M.raiz) M.raiz.inert = !!x; };
   Me.desiste = async () => { if (!M.vivo || !M.s || M.s.fim || !M.aoFim) return; M.vez++; if (M.olhando) M.fechaOlha(); M.fase = 'fora'; M.sel = null; M.dizPainel(); M.arruma();
     for (const l of [0, 1]) M.placa(l, null); M.fitas0(); M.el.acao.classList.remove('viva'); M.el.prazo.classList.remove('viva'); M.pressa = 1; M.poeTempo();
-    for (const p of M.pecas) { p.viagem = null; p.extra = null; } const f = R().desiste(M.s, 0); await conta(f); encerra(); };
+    for (const p of M.pecas) { p.viagem = null; p.extra = null; } M.parada = 0; M.ocupado = 0; const f = M.lance('desiste', 0); await conta(f); encerra(); };
   Me.pausa = () => M.pausa();
   Me.ajusta = o => { if (o && 'ligeiro' in o) { M.ritmo = o.ligeiro ? 1.75 : 1; guarda({ ligeiro: !!o.ligeiro }); if (M.vivo) M.poeTempo(); } if (o && o.ritmo) {
       M.ritmo = o.ritmo; if (M.vivo) M.poeTempo(); } return lembra(); };

@@ -72,6 +72,8 @@
     g.arcas.push(a); return a;
   };
   const cai = id => { const c = carta(id); return (c.exp === 0 || c.exp === 1) && temArte(id); };
+  // as abertas de cada aparelho são numeradas em ordem: guarda-se até que número já se abriram todas
+  K.anotaAbertas = g => { const v = g.abriu = g.abriu || {}, l = new Set(g.abertas); for (const x of l) { const k = x.split('.')[0]; let i = (v[k] || 0) + 1; while (l.has(k + '.' + i)) i++; if (i > 1) v[k] = Math.max(v[k] || 0, i - 1); } };
   K.abreArca = (g, n) => {
     const i = g.arcas.findIndex(a => a.n === n); if (i < 0) return null;
     const a = g.arcas[i], d = K.ARCAS[a.tipo], ac = new T.Acaso(a.s), poco = T.CARTAS_IDS.filter(cai), saiu = [], R = r => RAR.indexOf(r);
@@ -94,7 +96,7 @@
     }
     saiu.sort((x, y) => R(carta(x).rar) - R(carta(y).rar));     // a melhor por último: a arca sabe esperar
     let dour = saiu.map(() => ac.um() < d.ouro); if (d.uma_dourada && !dour.some(Boolean) && saiu.length) dour[ac.inteiro(saiu.length)] = true;
-    g.arcas.splice(i, 1); g.abertas = (g.abertas || []).concat(a.n).slice(-80);
+    g.arcas.splice(i, 1); g.abertas = (g.abertas || []).concat(a.n).slice(-80); K.anotaAbertas(g);
     return { arca: a, cartas: saiu.map((id, k) => K.ganha(g, id, { ouro: dour[k] })) };
   };
   // o que a tela da arca diz antes de abrir, com todas as letras

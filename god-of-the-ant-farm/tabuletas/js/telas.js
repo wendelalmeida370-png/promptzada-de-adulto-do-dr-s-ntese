@@ -97,7 +97,7 @@
   // a pergunta: nunca o confirm do navegador
   S.registra('pergunta', { fundo: 'veu', titulo: 'Pergunta' }, ({ no, o, ac, fim }) => {
     no.innerHTML += `<div class="painel pergunta">${o.icone ? `<div class="lacre">${A.icone(o.icone)}</div>` : ''}<h2 class="nome">${T.esc(o.titulo)}</h2>${o.texto ? `<p>${T.esc(o.texto)}</p>` : ''}
-      <div class="lado-a-lado"><button class="botao menor" data-ac="nao">${T.esc(o.nao || 'Não')}</button><button class="botao menor ${o.cera ? 'cera' : 'ouro'}" data-ac="sim">${T.esc(o.sim ||
+      <div class="lado-a-lado">${o.so ? '' : `<button class="botao menor" data-ac="nao">${T.esc(o.nao || 'Não')}</button>`}<button class="botao menor ${o.cera ? 'cera' : 'ouro'}" data-ac="sim">${T.esc(o.sim ||
         'Sim')}</button></div></div>`;
     ac({ sim: () => fim(true), nao: () => fim(false), voltar: () => fim(false) });
   });

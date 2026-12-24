@@ -9,41 +9,44 @@
   const S = T.Telas, J = T.Jornada, K = T.Colecao, g = () => T.Guarda.g;
   let anda = 0;
   // a partida na mesa de verdade: o que a mesa precisa saber, e o que se guarda do que ela conta (quem jogou, quem venceu, a melhor)
-  S.joga = async p => {
-    const conta = { jogadas: [], venceram: [], melhor: null }, pts = {}, fs = {}; let minha = null;
-    const passo = f => {
-      if (!f) return; if (f.e === 'vira') { minha = f.ids && f.ids[0]; if (minha && !conta.jogadas.includes(minha)) conta.jogadas.push(minha); if (minha) fs[minha] = f.f && f.f[0]; }
-      if (!minha) return; if (f.e === 'duelo') { if (f.f) fs[minha] = f.f[0]; if (f.vence === 0 && !conta.venceram.includes(minha)) conta.venceram.push(minha); }
-      if (f.e === 'leva' && f.lado === 0) pts[minha] = (pts[minha] || 0) + (f.pontos || 0); if (f.e === 'gloria' && f.lado === 0 && f.para > f.de) pts[minha] = (pts[minha] || 0) + f.para - f.de;
-    };
-    const larga = T.ouve ? T.ouve('mesa.passo', passo) : null, r = J.RIVAIS[p.rival];
+  // m: { retoma (os lances de uma mesa guardada), aoLance, aoAcabar }: ver T.Mesa.partida
+  S.joga = async (p, m) => {
+    const r = J.RIVAIS[p.rival];
     try {
       if (T.Mesa.ajusta) T.Mesa.ajusta({ ligeiro: !!g().ajustes.rapido });
-      const res = await T.Mesa.partida(Object.assign({}, p, { lugar: r && r.taverna, aposta: 1, destinos: Object.keys(g().destinos) })); if (!res) return null;
-      for (const id of conta.jogadas) if (pts[id] && (!conta.melhor || pts[id] > conta.melhor.pontos)) conta.melhor = { id, pontos: pts[id], f: fs[id] };
-      if (res.conta && res.conta.melhor && T.CARTAS[res.conta.melhor.id]) conta.melhor = res.conta.melhor;   // (a mesa sabe também o que a tabuleta do destino levou)
-      return Object.assign({}, res, { conta: Object.assign({}, res.conta, conta) });
+      const res = await T.Mesa.partida(Object.assign({}, p, { lugar: r && r.taverna, premio: J.miudos(p), destinos: Object.keys(g().destinos) }, m)); return res || null;
     } finally {
-      if (typeof larga === 'function') larga();              // o que se mudou na pausa da mesa vale para o jogo todo
+      // o que se mudou na pausa da mesa vale para o jogo todo
       const m = T.Mesa.ajusta ? T.Mesa.ajusta() || {} : {}, a = g().ajustes; if ('ligeiro' in m) a.rapido = !!m.ligeiro; if (m.volume) Object.assign(a, m.volume);
     }
   };
+  // a partida que se guarda: só dados (as falas voltam pelo nome de quem fala)
+  S.guardavel = p => { const q = JSON.parse(JSON.stringify(p)); if (q.outro) delete q.outro.falas; return q; };
+  S.revive = p => { const q = JSON.parse(JSON.stringify(p)); if (q.outro && T.Falas && T.Falas.de) q.outro.falas = T.Falas.de(q.rival); return q; };
   S.vive = async (d, ini) => {
     d = d || {}; const eu = ++anda, joga = d.joga || S.joga, ensina = d.ensina || (T.Ensina && T.Ensina.comeca ? () => T.Ensina.comeca() : null); S.aplica();
-    let vez = ini || { ir: 'titulo' }, vistas = 0;
+    let vez = ini || { ir: 'titulo' }, vistas = 0, adiado = 0;
     const camara = (pose, s) => { if (S.temCena()) T.tenta('telas.camara', () => T.Cena.camara(pose, s == null ? 1.4 : s)); }, lugar = p => { if (S.temCena() && T.Cena.lugar) T.tenta('telas.lugar',
       () => T.Cena.lugar(p)); };
     // o caminho de sempre: a lição na primeira vez, a escolha do baralho, o mapa
     const segue = async () => { const e = g(); if (!e.jornada.licao && ensina) return { ir: 'licao' }; if (!e.jornada.povo) return { ir: 'escolha' }; if (e.arcas.length) return { ir: 'arca' };
       return { ir: 'jornada' }; };
+    // a mesa é guardada a cada lance; e o prêmio é seu na hora em que a REGRA diz que acabou: a festa vem depois, e fechar a página no meio dela não perde nada
     const jogaAlvo = async v => {
-      let alvo = v.alvo, p = v.partida;
+      let alvo = v.alvo, p = v.partida, retoma = v.retoma || null, pm = v.porMostrar || null;
       while (true) {
-        const e = g(); S.fecha(); lugar(p.povo); let res = null; e.onde = { alvo }; T.Guarda.grava();
-        try { res = await joga(p); } catch (x) { T.erro('telas.joga', x); } if (eu !== anda) return null;
-        e.onde = null; if (!res) { T.Guarda.grava(); return p.tipo === 'livre' ? { ir: 'livre' } : { ir: 'jornada', terra: p.tipo === 'jornada' ? p.povo : null }; }
-        const fz = J.terrasFeitas(e), nl = J.jogosFeitos(e), r = J.recebe(e, p, res); T.Guarda.grava({ ja: true }); if (T.Mesa && T.Mesa.sai) T.tenta('telas.sai', () => T.Mesa.sai()); camara('fim', 1.2);
-        const x = await S.abre('resultado', { partida: p, res, r }); if (eu !== anda) return null;
+        const e = g(); if (!pm) {
+          if (e.onde && !retoma && T.Mesa && T.Mesa.retomavel && T.Mesa.retomavel(e.onde)) {
+            const q = J.RIVAIS[e.onde.partida.rival] || {}; if (!await S.pergunta({ titulo: 'Há uma mesa à espera', texto: `A partida com ${q.nome} parou na rodada ${e.onde.r}. Começar outra desfaz aquela.`, sim: 'Começar outra', nao: 'Voltar à de lá' })) {
+              alvo = e.onde.alvo; p = S.revive(e.onde.partida); retoma = e.onde.lances; } }
+          S.fecha(); lugar(p.povo); let res = null; const fz = J.terrasFeitas(e), nl = J.jogosFeitos(e); const fio = { retoma, aoLance: m => { T.Guarda.poeMesa(e, Object.assign({ alvo, partida: S.guardavel(p) }, m)); T.Guarda.grava({ ja: true }); },
+            aoAcabar: q => { T.Guarda.tiraMesa(e); const r = J.recebe(e, p, q); pm = e.porMostrar = { alvo, partida: S.guardavel(p), res: q, r, fz, nl }; T.Guarda.grava({ ja: true }); } };
+          try { res = await joga(p, fio); } catch (x) { T.erro('telas.joga', x); } if (eu !== anda) return null; retoma = null;
+          if (res && !res.guardada && !pm) fio.aoAcabar(res);
+          if (!pm) { if (T.Mesa && T.Mesa.sai) T.tenta('telas.sai', () => T.Mesa.sai()); if (e.onde || (res && res.guardada)) { T.Guarda.grava(); return { ir: 'titulo' }; }
+            return p.tipo === 'livre' ? { ir: 'livre' } : { ir: 'jornada', terra: p.tipo === 'jornada' ? p.povo : null }; } }
+        const { res, r, fz, nl } = pm; pm = null; if (T.Mesa && T.Mesa.sai) T.tenta('telas.sai', () => T.Mesa.sai()); camara('fim', 1.2);
+        const x = await S.abre('resultado', { partida: p, res, r }); if (eu !== anda) return null; e.porMostrar = null; T.Guarda.grava();
         const abriu = r.premios.find(y => y.t === 'abre'), venceuJ = p.tipo === 'jornada' && r.venceu && r.premios.some(y => ['tabuleta', 'reliquia', 'dourada'].includes(y.t));
         if (x && x.ir === 'outra') {                          // a mesma mesa; vencida, vira livre; nos Jogos, a série continua
           const est = J.estado(e, p.rival), tipo = p.tipo === 'jogos' && !e.jornada.jogos[p.povo] ? 'jogos' : p.tipo === 'jornada' && est === 'vez' ? 'jornada' : p.rival === 'deus' ? 'vidro' :
@@ -60,10 +63,18 @@
       if (v.ir === 'titulo') { lugar(e.jornada.povo || 'romano'); camara('titulo', vistas > 1 ? 1.6 : 0); vez = await S.abre('titulo'); if (vez && vez.ir === 'jogar') vez = await segue(); }
       else if (v.ir === 'licao') { S.fecha(); let r = null; if (ensina) { try { r = await ensina(); } catch (x) { T.erro('telas.ensina', x); } } J.fezLicao(e); T.Guarda.grava({ ja: true });
         vez = r === 'titulo' ? { ir: 'titulo' } : e.jornada.povo ? { ir: 'jornada' } : { ir: 'escolha' }; }
-      else if (v.ir === 'escolha') { const x = await S.abre('escolha'); if (x && x.povo) { J.escolhe(e, x.povo); T.Guarda.grava({ ja: true }); await arcas(); vez = { ir: 'jornada', terra: 'romano' };
+      else if (v.ir === 'escolha') { const x = await S.abre('escolha'); if (x && x.povo) { J.escolhe(e, x.povo); T.Guarda.grava({ ja: true }); await arcas(); vez = { ir: 'jornada', terra: J.porta(e) };
         } else vez = { ir: 'titulo' }; }
+      else if (v.ir === 'segundo') { const l = J.segundo(e), x = l && await S.abre('escolha', { dois: l }); if (x && x.povo) { J.levaSegundo(e, x.povo); T.Guarda.grava({ ja: true }); S.aviso('A caixa ' + T.POVOS[x.povo].de + ' é sua: 20 tabuletas e um baralho pronto.'); } vez = v.depois || { ir: 'jornada' }; if (!x || !x.povo) adiado = 1; }
+      else if (v.ir === 'jornada' && !adiado && J.segundo(e)) vez = { ir: 'segundo', depois: v };
       else if (v.ir === 'arca') { await arcas(); vez = e.arcas.length ? { ir: 'titulo' } : { ir: 'jornada' }; }
       else if (v.ir === 'mesa') vez = await jogaAlvo(v);
+      else if (v.ir === 'premio') { const m = e.porMostrar; vez = m ? await jogaAlvo({ alvo: m.alvo, partida: S.revive(m.partida), porMostrar: m }) : { ir: 'titulo' }; }
+      else if (v.ir === 'volta') {
+        // a mesa que espera: se a regra mudou entre uma versão e outra, ela se arma de novo, e ninguém perdeu
+        const m = e.onde; if (!m) vez = { ir: 'titulo' }; else if (T.Mesa && T.Mesa.retomavel && T.Mesa.retomavel(m)) vez = await jogaAlvo({ alvo: m.alvo, partida: S.revive(m.partida), retoma: m.lances });
+        else { T.Guarda.tiraMesa(e); T.Guarda.grava({ ja: true }); const q = J.RIVAIS[m.partida.rival]; await S.pergunta({ titulo: 'A mesa foi arrumada', texto: `O jogo mudou um pouco enquanto você esteve fora: comece de novo contra ${q ? q.nome : 'quem esperava'}. Nada se perdeu.`, sim: 'Está bem', so: 1 });
+          vez = m.alvo && m.alvo.tipo === 'livre' ? { ir: 'livre' } : { ir: 'jornada', terra: m.partida.povo }; } }
       else if (S.nomes().includes(v.ir)) { vez = await S.abre(v.ir, v); if (vez && vez.ir === 'segue') vez = { ir: 'jornada' }; }
       else { T.erro('telas.vive', new Error('não sei ir para ' + v.ir)); vez = { ir: 'titulo' }; }
       if (eu === anda && !vez) { if (vistas > 400) break; vez = { ir: 'titulo' }; }

@@ -42,7 +42,7 @@
   const lugarDela = (i, n) => { const L = M.L.leque, d = i - (n - 1) / 2, a = .11;
     return { tela: { x: L.x + d * Math.min(L.passo, L.passo * 5 / Math.max(5, n)), y: L.y - d * d * L.w * .035, w: L.w, rz: d * a, ry: Math.PI, prof: M.PROF + .5 - i * .012 } }; };
   M.arrumaDela = (o) => { const n = M.dela.length;
-    M.dela.forEach((p, i) => { p.mola = 9; const a = lugarDela(i, n); if (p.vista) { a.tela.ry = 0; } p.vai(a, o && o.seg ? { seg: o.seg } : {}); }); };
+    M.dela.forEach((p, i) => { p.mola = 9; const a = lugarDela(i, n); if (p.vista) { a.tela.ry = 0; } p.vai(a, o && (o.seg || o.ja) ? { seg: o.seg || 0, ja: o.ja } : {}); }); };
   M.deCostas = povo => { const p = M.nova(null, { povo, costas: true }); p.id = null; return p; };
   const doMonte = lado => { const m = M.L.monte[lado]; return { tela: { x: m.x, y: m.y, w: lado ? M.L.leque.w : 44 * M.L.u, ry: Math.PI, prof: M.PROF + .2 } }; };
 
@@ -77,7 +77,8 @@
   };
   // uma tabuleta sai do seu monte e chega ao leque, virando a cara no caminho
   M.compraUma = (id, atraso) => {
-    const o = { ouro: !!(M.voce.ouro || {})[id], povo: povoDe(id) }; const p = M.nova(id, o); p.vai(doMonte(0), { ja: 1 }); const m = M.poeNaMao(id, p, o.ouro);
+    const o = { ouro: !!(M.voce.ouro || {})[id], povo: povoDe(id) }; const p = M.nova(id, o); p.vai(doMonte(0), { ja: 1 }); const m = M.poeNaMao(id, p, o.ouro), vez = M.vez; m.costas = 1;
+    Promise.race([Promise.resolve(T.tenta('mesa.prepara', () => T.Tabuleta.prepara([id]))).catch(() => { }), T.espera(9000)]).then(() => M.dorme((atraso == null ? M.mao.indexOf(m) * .12 : atraso) + .3)).then(() => { if (vez !== M.vez || !m.costas) return; m.costas = 0; if (M.naMao(id) === m) { M.som('passa', { vol: .5, de: .1 }); M.arruma(); M.etiquetas(); } });
     M.nMonte[0] = Math.max(0, M.nMonte[0] - 1); M.arruma(); const i = M.mao.length - 1; const alvo = p.alvo; p.vai(doMonte(0), { ja: 1 });
     M.dorme((atraso == null ? i * .11 : atraso) + .01).then(() => { M.som('compra', { de: .2 }); p.vai(alvo, { seg: .55, curva: M.curva.sai }); M.arruma(); }); M.dizMontes(); return m;
   };
@@ -96,6 +97,7 @@
     // a câmara olha muito de cima: a coisa se inclina para trás até se ver de frente (a coroa é uma coroa, não um botão)
     const d = T.Cena.camera.getWorldDirection(new THREE.Vector3()), cai = -Math.max(0, Math.asin(-d.y) - .36), dentro = new THREE.Group();
       for (const q of g.children.slice()) if (q.name !== 'pe') dentro.add(q); dentro.rotation.x = cai; g.add(dentro); T.Cena.cena.add(g); return { g, chave, y: g.position.y, base: g.scale.x }; };
+  M.poeOferenda = poeOferenda;
   P.rodada = async p => {
     M.rodada = p.r; M.vale = p.vale; M.raiz.classList.remove('lutando'); if (M.baixa) { M.baixa = 0; M.arruma(); } M.frase('');
     const o = T.Regra.oferenda(p.oferenda) || { nome: p.oferenda, texto: '', v: 0 }; M.olho('mesa', .7); M.dizAltar(null); M.tensiona(); M.dizCaminho();
@@ -114,11 +116,20 @@
     const jeito = o.texto; M.dizAltar({ nome: o.nome, jeito: p.vale > (o.v || 0) ? jeito.replace(/\.$/, '') + '. E há mais no altar.' : jeito, vale: p.vale });
     await M.dorme(p.r === 1 ? 1.1 : .75);
   };
-  M.placar = () => { const [a, b] = M.glorias; return a === b ? `${a} a ${b}: está tudo no altar.` : a > b ? `${a} a ${b} para você. Segure firme.` : `${a} a ${b}. Ainda dá para virar.`; };
-  // quem ganha a partida se levar esta (e o outro não alcança mais)
-  M.pontoDePartida = () => { const c = M.caminho, r = M.rodada, resto = c.slice(r).reduce((s, o) => s + o.vale, 0), [a, b] = M.glorias, v = M.vale; if (r < 4) return null;
-    if (a + v > b + resto && a + v > b) return M.avisou ? null : (M.avisou = 1, ['Ponto da partida', 'Leve esta e a vitória é sua.']);
-    if (b + v > a + resto) return M.avisou2 ? null : (M.avisou2 = 1, ['Cuidado', `Se ${M.nomeOutro} levar esta, ${'acabou'}.`]); return null; };
+  // o placar da última: só promete o que o altar ainda pode dar. (uma rodada pode dobrar, e um poder dá alguma glória: por isso a folga antes do «já é sua»)
+  M.FOLGA = v => v * 2 + 4;
+  M.dizPlacar = (a, b, v, ele) => {
+    const d = Math.abs(a - b), n = `${a} a ${b}`; if (!d) return `${n}: quem levar esta leva a mesa.`;
+    if (a > b) return d > M.FOLGA(v) ? `${n}: já é sua. Esta é pela festa.` : d > v ? `${n} para você. Só uma virada enorme tira isso.` : d === v ? `${n} para você. Se perder esta, o destino desempata.` : `${n} para você, e a última vale ${v}. Segure firme.`;
+    return d > M.FOLGA(v) ? `${b} a ${a}: ${ele} já ganhou. Esta é pela honra.` : d > v ? `${n}. Faltam ${d + 1} e a última vale ${v}: só dobrando a rodada.` : d === v ? `${n}. Leve esta e empata: o destino decide.` : `${n}. A última vale ${v}: leve, e a vitória é sua.`; };
+  M.placar = () => M.dizPlacar(M.glorias[0], M.glorias[1], M.vale, M.nomeOutro);
+  // quem ganha a partida se levar esta, contado o que ainda vem no caminho
+  M.dizPonto = (a, b, v, resto, ele) => {
+    const f = M.FOLGA(resto); if (a - b > M.FOLGA(v) + resto * 2) return ['Já é sua', `${a} a ${b}, e o que falta não alcança. O resto é pela festa.`, 1]; if (b - a > M.FOLGA(v) + resto * 2) return ['Fugiu', `${b} a ${a}: o que falta já não alcança. Jogue pela honra, ou entregue na pausa.`, 2];
+    if (a + v > b + resto) return ['Ponto da partida', a + v > b + f ? 'Leve esta e a vitória é sua.' : 'Leve esta e só uma virada enorme a tira de você.', 1];
+    if (b + v > a + resto) return ['Cuidado', b + v > a + f ? `Se ${ele} levar esta, acabou.` : `Se ${ele} levar esta, só dobrando uma rodada.`, 2]; return null; };
+  M.pontoDePartida = () => { const r = M.rodada, resto = M.caminho.slice(r).reduce((s, o) => s + o.vale, 0); if (r < 4) return null; const q = M.dizPonto(M.glorias[0], M.glorias[1], M.vale, resto, M.nomeOutro); if (!q) return null;
+    const k = 'avisou' + q[2] + q[0]; if (M.ditos[k]) return null; M.ditos[k] = 1; return q; };
   M.tensiona = () => { const [a, b] = M.glorias, r = M.rodada; const perto = 1 - Math.min(1, Math.abs(a - b) / 7);
     M.tensao = T.prende((r - 1) / 6 * .62 + perto * .22 + (r >= 7 ? .22 : 0), 0, 1); T.tenta('mesa.tensao', () => T.Som.tensao(M.tensao)); };
 
@@ -262,7 +273,7 @@
     if (p.o === 'chama' && q) { if (q.apagaFogo) { T.tenta('mesa.fogo', q.apagaFogo); q.apagaFogo = null; } M.anda(.5, k => q.t.acende(1 - k)); } M.som('apaga');
     M.efeito('apaga', { para: q && q.t, de: q && q.t, tabuletas: [q && q.t], forca: 1 }); if (q) M.anda(.4, k => q.t.escurece && q.t.escurece(k * .35));
     const n = nome(M.lutam[p.lado]); M.frase(p.o === 'chama' ? `A chama de <b>${esc(n)}</b> se apaga` :
-      `O poder de <b>${esc(n)}</b> não vale${p.nome ? ': ' + esc(p.nome) + ' o calou' : ''}`); await M.dorme(1.1); };
+      `O poder de <b>${esc(n)}</b> não vale${p.nome ? ': ' + esc(p.nome) + ' o calou' : ''}${p.o !== 'chama' && q && q.apagaFogo ? '. A chama ainda vale' : ''}`); await M.dorme(1.1); };
   P.valor = async p => { M.vale = p.para; M.som('valor', { nota: p.para }); const c = meio(); M.salta('vale ' + p.para, c.x, c.y - 10 * M.L.u);
     M.efeito('valor', { para: M.altarV(), forca: p.para }); T.Cena.brasas(1); T.Cena.treme(.2, .3);
     M.frase(`${esc(p.nome || T.Regra.porque(p.por))}: ${p.depois ? 'no altar já há' : 'a rodada vale'} <b>${p.para}</b>`); const b = M.el.altar.querySelector('.vale');
@@ -308,6 +319,8 @@
       `<b>${a} contra ${b}</b>, mas ninguém leva: ${esc(n)} fica no altar`;
     const g = v === 0 ? a : b, q = v === 0 ? b : a, dele = v === 0 ? `${n} é ${fem ? 'sua' : 'seu'}` : `${M.nomeOutro} leva ${n}`;
     if (porDestino) return `<b>${esc(dest.nome)}</b>: ${esc(dele)}`;
+    if (p.por === 'pesagem') return `<b>${g} contra ${q}</b>, mas a Pesagem prefere a mais leve (${esc(nome(M.lutam[v]))}): ${esc(dele)}`;
+    if (p.por === 'juiz') return `<b>${g} a ${q}</b>, e no empate manda a Justiça de ${esc(nome(M.lutam[v]))}: ${esc(dele)}`;
     if (p.fraca && g < q) return `<b>${g} contra ${q}</b>. Hoje vence a mais fraca: ${esc(dele)}`;
     if (g === q) return `<b>${g} a ${q}</b>, e o empate é de ${esc(nome(M.lutam[v]))}: ${esc(dele)}`; return `<b>${g} contra ${q}</b>: ${esc(dele)}`;
   };
@@ -365,12 +378,13 @@
     else { const m = q ? null : M.naMao(p.id);
       if (m) { q = m.p; M.tiraDaMao(m); M.arruma(); } if (q) { M.dela.push(q); M.arrumaDela(); q.vai(lugarDela(M.dela.length - 1, M.dela.length), { seg: .7 }); } } await M.dorme(1.3);
   };
+  P.naovolta = async p => { M.frase(`A sua mão já está cheia: <b>${esc(nome(p.id))}</b> fica no submundo`.replace('A sua mão', p.lado ? 'A mão de ' + esc(M.nomeOutro) : 'A sua mão')); await M.dorme(1.1); };
   P.perde = async p => {
     const l = p.lado; M.efeito(p.por === 'devora' ? 'devora' : 'sacrificio', {
         de: l ? M.pontoTela(M.L.leque.x, M.L.leque.y, 4) : M.pontoTela(M.L.mao.x, M.L.mao.y, 4), para: M.duelo[l] ? M.duelo[l].t : M.altarV(), povo: povoDe(p.id) });
         M.som(p.por === 'devora' ? 'devora' : 'sacrificio'); let q; if (l === 0) { const m = M.naMao(p.id); if (m) { q = m.p; M.tiraDaMao(m); M.arruma(); } } else {
           q = M.dela.pop(); if (q) { q.t.olha(p.id); q.id = p.id; M.arrumaDela(); } }
-    M.frase(p.por === 'devora' ? `<b>${esc(nome(p.id))}</b> é devorada na mão${l ? ' de ' + esc(M.nomeOutro) : ''}` : `<b>${esc(nome(p.id))}</b> vai ao fogo`,
+    M.frase(p.por === 'devora' ? `<b>${esc(nome(M.lutam[1 - l]))}</b> devora ${esc(nome(p.id))} ${l ? 'na mão de ' + esc(M.nomeOutro) : 'na sua mão'}` : `<b>${esc(nome(p.id))}</b> vai ao fogo`,
       l === 0 && p.por === 'devora' ? 'mau' : ''); M.sub[l].push(p.id);
       if (q) { const c = meio(); q.vai({ tela: { x: c.x, y: M.L.altar.y + 40 * M.L.u, w: M.L.carta, rz: .2, prof: 5 } }, { seg: .45 }).then(() => q.tira(.5));
         } M.poeSub(l); M.dizMontes(); await M.dorme(1.2);
@@ -387,15 +401,17 @@
   // ------------------------------ o dobro e o fim ------------------------------
   P.dobra = async p => { const n = M.el.no; n.classList.add('puxa'); M.som('dobra'); T.Cena.treme(.6, .4); M.efeito('dobra', { para: M.altarV(), forca: p.vale });
     setTimeout(() => n.classList.remove('puxa'), 700); if (p.lado === 1) M.reage('dobra', 1);
-    await M.grande('Dobro!', p.lado === 0 ? `Você quer que a partida valha ${p.vale}.` : `${M.nomeOutro} quer que a partida valha ${p.vale}.`, 'baixo perigo', 1.5); };
+    await M.grande(p.lado === 0 ? 'Você puxou o nó!' : M.nomeOutro + ' puxou o nó!', `O prêmio desta mesa passaria a ×${p.vale}.`, 'baixo perigo', 1.5); };
   P.responde = async p => { if (p.aceita) { M.som('aceita'); M.reage(p.lado === 1 ? 'aceita' : 'aceitaram', 1);
       M.frase(p.lado === 1 ? `${esc(M.nomeOutro)} aceita` : 'Você aceita'); await M.dorme(1); } else { M.som('recusa'); M.reage(p.lado === 1 ? 'recusa' : 'recusaram', 1);
       M.frase(p.lado === 1 ? `${esc(M.nomeOutro)} entrega as tabuletas` : 'Você entrega a partida', p.lado === 1 ? 'bom' : 'mau'); await M.dorme(1.6); } };
-  P.aposta = async p => { M.aposta = p.vale; M.dizNo(); M.salta('vale ' + p.vale, ...M.lugarDe('no')); await M.dorme(.6); };
+  P.aposta = async p => { M.aposta = p.vale; M.dizNo(); M.salta('×' + p.vale, ...M.lugarDe('no')); await M.dorme(.6); };
   P.desiste = async p => { M.frase(p.lado === 0 ? 'Você entrega a partida' : `${esc(M.nomeOutro)} entrega a partida`); await M.dorme(.8); };
   P.destinofinal = async p => {
     M.raiz.classList.add('lutando'); M.baixa = 1; M.arruma(); M.som('destinofinal'); M.olho('duelo', .8);
-    const altar = p.por === 'altar'; M.frase('');   // (o empate da última decide quem leva o altar; a glória igual, a partida)
+    const altar = p.por === 'altar'; M.frase('');
+    // (ninguém levou a última, e quem ganhou já se sabe: conta-se numa linha, sem girar nada)
+    if (altar && Math.abs(M.glorias[0] - M.glorias[1]) > M.vale) { M.lutam = p.ids.slice(); M.f = p.f.slice(); M.raiz.classList.remove('lutando'); M.frase(`Ninguém levou a última. Sai uma de cada monte: <b>${p.f[0]} a ${p.f[1]}</b>`); await M.dorme(1.6); return; }   // (o empate da última decide quem leva o altar; a glória igual, a partida)
     await M.grande('A tabuleta do destino', (altar ? 'Ninguém levou a última.' : 'Glória igual.') + ' Sai a de cima de cada monte: a mais forte leva ' +
       (altar ? 'o que ficou no altar.' : 'a partida.'), 'destino alto', 2.6);
     await T.tenta('mesa.prepara', () => T.Tabuleta.prepara(p.ids)); M.f = p.f.slice(); M.lutam = p.ids.slice();
@@ -411,19 +427,20 @@
     for (const l of [0, 1]) { const q = M.duelo[l]; M.duelo[l] = null; M.placa(l, null); if (q) q.tira(.3); } await M.dorme(.3);
   };
   // por que acabou: os números, quem decidiu e o que levou («13 a 6: Medusa levou a coroa»)
-  M.porque = () => { const p = M.acabou; if (!p || p.por !== 'gloria' && p.por !== 'destino') return '';
+  M.razao = (b, p) => {
+    const g = p.gloria, v = p.vence, n = `${Math.max(...g)} a ${Math.min(...g)}`;
+    if (p.por === 'recusa') return v === 0 ? `${M.nomeOutro} não quis o nó` : 'Você não quis o nó'; if (p.por === 'desiste') return v === 0 ? `${M.nomeOutro} entregou a partida` : 'Você entregou a partida';
+    const e = b.desempate; if (p.por === 'destino' && e) return `${n}. No desempate, ${nome(e.ids[v])} ${e.f[v]} contra ${nome(e.ids[1 - v])} ${e.f[1 - v]}`;
     // (a última, se foi de quem ganhou; senão, a que mais lhe deu)
-    const d = M.decidiu && M.decidiu.lado === p.vence ? M.decidiu : (M.maior || [])[p.vence]; const g = p.gloria || M.glorias, n = `${Math.max(...g)} a ${Math.min(...g)}`;
-    return d && d.id && d.of && d.lado === p.vence ? `${n}: ${nome(d.id)} levou ${artigo(T.Regra.oferenda(d.of).nome)}` : ''; };
-  const PORQUE = { gloria: (v, g) => M.porque() || `${Math.max(...g)} a ${Math.min(...g)} de glória`, recusa: v => v === 0 ? 'O outro não quis pagar para ver.' : 'Você entregou no ' +
-    'dobro.', desiste: v => v === 0 ? 'O outro entregou a partida.' : 'Você entregou a partida.', destino: () => 'Empate: a tabuleta do destino decidiu' };
+    const d = b.decidiu && b.decidiu.lado === v ? b.decidiu : b.maior[v]; return d && d.id && d.of ? `${n}: ${nome(d.id)} levou ${artigo(T.Regra.oferenda(d.of).nome)}` : n + ' de glória'; };
+  M.porque = () => (M.acabouRegra || M.resultado()).porque;
   P.fim = async p => {
     M.acabou = p; M.fase = 'fora'; M.convida(''); M.frase(''); M.dizAltar(null); M.raiz.classList.remove('trocando'); M.raiz.classList.add('fim', 'lutando');
     T.tenta('mesa.tensao', () => T.Som.tensao(0));
     M.olho('fim', 1.2); await M.dorme(.35); const v = p.vence === 0; T.tenta('mesa.musica', () => T.Som.musica(v ? 'vitoria' : 'derrota', .6));
     M.som(v ? 'vitoria' : 'derrota', { povo: v ? M.voce.povo : M.povoOutro }); M.reage(v ? 'perdeuPartida' : 'venceuPartida', 1);
     T.Cena.escurece(v ? .1 : .4, .8); const e = M.efeito(v ? 'vitoria' : 'derrota', { para: M.altarV(), povo: v ? M.voce.povo : M.povoOutro, forca: p.vale });
-    const g = p.gloria || M.glorias; await M.grande(v ? 'Vitória!' : 'Desta vez, não', (PORQUE[p.por] || (() => ''))(p.vence, g), v ? 'vitoria' : 'derrota', 0);
+    await M.grande(v ? 'Vitória!' : 'Desta vez, não', M.porque(), v ? 'vitoria' : 'derrota', 0);
     if (v) { M.dorme(.4).then(() => T.Cena.treme(.4, .5)); } await Promise.race([Promise.all([e.fim, M.dorme(2.4)]), M.dorme(5)]); await M.dorme(.4);
   };
 

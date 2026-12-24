@@ -374,3 +374,28 @@
 #mesa[data-modo=pe] .mz-acao .mz-pronto { width: calc(222px * var(--u)); align-self: center; }
 /* a fita do poder fala mais alto que a conversa: no celular as duas caem no mesmo canto */
 #mesa:not([data-modo=pc]):has(.mz-fita) .mz-fala.viva { opacity: 0; }
+
+/* as cinco chaminhas do painel: as que se tem, e as que iriam embora piscando */
+.mz-cinco { display: flex; gap: 2px; margin-top: 6px; height: 20px; } .mz-cinco i { opacity: .22; filter: grayscale(1); } .mz-cinco svg { width: 15px; height: 20px; }
+.mz-cinco .tem { opacity: 1; filter: none; } .mz-cinco .vai { opacity: 1; filter: none; animation: mz-vai .9s ease-in-out infinite alternate; }
+@keyframes mz-vai { from { opacity: 1; transform: translateY(0); } to { opacity: .35; transform: translateY(-3px); } }
+#mesa .mz-acende > span { white-space: normal; line-height: 1.1; } #mesa .mz-acende small { display: block; font-size: 14px; font-weight: 700; opacity: .92; }
+#mesa .mz-acende.dado, #mesa .mz-acende.vira { color: #2e1703; text-shadow: none; background: linear-gradient(180deg, #ffe9a8, #ffb347 60%, #e06a22); }
+#mesa .mz-acende.vira { animation: mz-pulsa 1s ease-in-out infinite alternate; }
+@keyframes mz-pulsa { from { box-shadow: 0 0 0 0 rgba(255, 170, 60, .8); } to { box-shadow: 0 0 0 7px rgba(255, 170, 60, 0); } }
+/* a que foi dada ao fogo */
+#mesa button.mz-aofogo { transform: translate(-50%, -50%); text-align: center; min-width: 112px; min-height: 52px; z-index: 4; } #mesa .mz-aofogo .fita { white-space: nowrap; font-size: 15px; display: inline-flex; align-items: center; gap: 4px; }
+.mz-aofogo svg { width: 13px; height: 17px; } .mz-aofogo small { display: block; font-size: 14px; color: #ffe3a8; text-shadow: 0 1px 3px #000; text-decoration: underline; text-underline-offset: 2px; margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .mz-cinco .vai, #mesa .mz-acende.vira { animation: none; } }
+
+/* a etiqueta de cada tabuleta do leque: o que se lê na tira que a vizinha deixa à vista (nunca menos de 13 px) */
+#mesa .mz-etqs { inset: 0; } #mesa .mz-etq { left: 0; top: 0; transform-origin: 0 100%; transition: opacity .12s; overflow: hidden; border-radius: 3px 3px 5px 5px; will-change: transform;
+  background: linear-gradient(180deg, #ecd7a6, #d9bd84 46%, #2a1609 47%, #180b04); box-shadow: 0 0 0 1px rgba(20, 9, 3, .85); font-size: max(13px, calc(13px * var(--u))); line-height: 1; }
+#mesa .mz-etq.some { opacity: 0; }
+.mz-etq span { display: flex; align-items: center; gap: 2px; height: calc(max(13px, 13px * var(--u)) + 5px); padding: 0 3px; color: #2c1508; white-space: nowrap; }
+.mz-etq .p { color: #ffe6b0; } .mz-etq b { display: block; font-weight: 700; } .mz-etq i { display: inline-block; font-style: normal; transform-origin: 0 50%; } .mz-etq em { font-size: 13px; opacity: .72; }
+.mz-etq img { width: 16px; height: 16px; flex: none; } .mz-etq .p:first-child { color: #2c1508; } .mz-etq .p:first-child img { filter: brightness(.25) sepia(1); } .mz-etq .p:first-child b { font-size: 1.2em; }
+/* o fio roxo: esta tem história com uma das que o outro trouxe */
+#mesa .mz-etq.fio { overflow: visible; } #mesa .mz-etq.fio::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; height: 4px; border-radius: 3px; background: repeating-linear-gradient(115deg, #d9a6ff 0 3px, #8b3fd0 3px 6px); box-shadow: 0 0 8px #b05cff, 0 1px 2px #000; }
+#mesa .mz-etq.fio::after { content: ''; position: absolute; left: 5px; top: -8px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f0d4ff, #8b3fd0 70%); box-shadow: 0 0 9px #b05cff; }
+#mesa[data-modo=pc] .mz-gloria { transform: scale(1.12); } #mesa[data-modo=pc] .mz-fogos.eu { font-size: calc(18px * var(--u)); } #mesa[data-modo=pc] .mz-fogos.eu b { font-size: calc(32px * var(--u)); }

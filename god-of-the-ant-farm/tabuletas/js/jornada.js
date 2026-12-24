@@ -91,12 +91,17 @@
   J.campeao = povo => J.rivais(povo)[3];
 
   // ------------------------------ o estado ------------------------------
-  J.nova = () => ({ licao: 0, povo: null, volta: 1, terras: {}, ordem: [], jogos: {}, serie: null, vidro: 0, venceu: {}, perdeu: {} });
+  J.nova = () => ({ licao: 0, povo: null, volta: 1, terras: {}, ordem: [], jogos: {}, serie: null, vidro: 0, segundo: null, venceu: {}, perdeu: {} });
   const feitas = (g, p) => g.jornada.terras[p] || 0;
   J.terraFeita = (g, p) => feitas(g, p) >= 4;
   J.terrasFeitas = g => J.ORDEM.filter(p => J.terraFeita(g, p)).length;
   // na primeira roda, as Sete Colinas abrem o mundo; depois delas, entra-se por onde se quiser
-  J.terraAberta = (g, p) => !!g.jornada.povo && (p === 'romano' || g.jornada.volta > 1 || J.terraFeita(g, 'romano') || feitas(g, p) > 0);
+  J.porta = g => g.jornada.ordem[0] || (g.jornada.povo === 'romano' ? 'grego' : 'romano');
+  J.terraAberta = (g, p) => !!g.jornada.povo && (p === J.porta(g) || g.jornada.volta > 1 || J.terraFeita(g, J.porta(g)) || feitas(g, p) > 0);
+  // o segundo povo: na terceira vitória, o Velho põe duas caixas na mesa e você leva uma (→ [povo, povo], ou null)
+  J.segundo = g => { const j = g.jornada; if (!j.povo || j.segundo || g.caixas.length > 1 || (g.contas.vitorias || 0) < 3) return null;
+    const falta = J.ORDEM.filter(p => !g.caixas.includes(p)), aqui = j.ordem[j.ordem.length - 1], a = falta.includes(aqui) ? aqui : falta[0], ac = new T.Acaso(T.mistura(T.semente(g.semente), 77)); return [a, ac.de(falta.filter(p => p !== a))]; };
+  J.levaSegundo = (g, povo) => { const l = J.segundo(g); if (!l || !l.includes(povo)) return null; g.jornada.segundo = povo; g.caixas.push(povo); return K.ganhaCaixa(g, povo); };
   J.jogosAbertos = g => J.terrasFeitas(g) === 6;
   J.jogosFeitos = g => J.ORDEM.filter(p => g.jornada.jogos[p]).length;
   J.vidroAberto = g => J.jogosFeitos(g) === 6;
@@ -133,7 +138,9 @@
     if (k === 'velho') return K.primeira(o.povo || 'romano');
     const i = Math.min(3, r.parada + (o.livre || o.volta > 1 ? Math.max(0, (o.forca || 1) - 1) : o.grau >= 3 ? 1 : 0));
     const poco = T.CARTAS_IDS.filter(id => { const c = T.CARTAS[id]; return c.povo === r.povo ? (c.exp !== 2 || r.campeao) : c.exp <= 1 && c.rar === 'comum'; });
-    return K.monta(poco, r.povo, { semente: s, solto: 3, com: [r.premio], molde: MOLDES[i] });   // a que ele põe na mesa está sempre no baralho dele
+    const mo = x => K.monta(poco.concat(x.filter(id => !poco.includes(id))), r.povo, { semente: s, solto: 3, com: [r.premio].concat(x), molde: MOLDES[i] });   // a que ele põe na mesa está sempre no baralho dele
+    let l = mo([]); if (!o.contra) return l; const h = comHistoria(r, o.contra), com = []; for (const id of h) { if (J.pares(o.contra, l).length >= 2 || com.length > 3) break; if (l.includes(id)) continue; const t = mo(com.concat(id)); if (t.includes(id)) { com.push(id); l = t; } }
+    return l;
   };
 
   // ------------------------------ a mesa ------------------------------
@@ -144,17 +151,24 @@
   const casaDe = (g, r) => (r.parada === 2 || (g.jornada.volta > 1 && r.parada === 3) ? J.TERRAS[r.povo].casa : null);
   // tudo o que a tela de antes e a mesa precisam. alvo: { rival, tipo: 'jornada' | 'jogos' | 'vidro' | 'livre', baralho (id), forca, casa, povo }
   // a gentileza: as primeiras vitórias vêm fáceis, e quem perde duas vezes para o mesmo rival o encontra mais distraído
-  J.brando = (g, k) => T.prende([.42, .36, .26, .16, .08][g.contas.vitorias || 0] || 0, 0, 1) + Math.min(.42, .14 * (g.jornada.perdeu[k] || 0));
+  J.brando = (g, k) => T.prende([.42, .38, .33, .28, .23, .18, .14, .1, .06, .03][g.contas.vitorias || 0] || 0, 0, 1) + Math.min(.42, .14 * (g.jornada.perdeu[k] || 0));
+  // os pares entre dois baralhos: [{ k, meu, dele }]
+  J.pares = (meu, dele) => { const l = []; if (T.Regra && T.Regra.destinoDe) for (const a of meu) for (const b of dele) { const d = a !== b && T.Regra.destinoDe(a, b); if (d) l.push({ k: d.k, meu: a, dele: b }); } return l; };
+  // (o rival traz à mesa quem tem história com as suas: as do povo dele primeiro, depois um viajante comum)
+  const comHistoria = (r, meu) => { const n = {}; for (const id of T.CARTAS_IDS) { const c = T.CARTAS[id]; if (c.exp > 1 || c.rar === 'unica' || (c.povo !== r.povo && c.rar !== 'comum' && c.rar !== 'incomum')) continue; const q = J.pares(meu, [id]).length; if (q) n[id] = q; }
+    return Object.keys(n).sort((a, b) => (T.CARTAS[b].povo === r.povo) - (T.CARTAS[a].povo === r.povo) || K.RARIDADES.indexOf(T.CARTAS[a].rar) - K.RARIDADES.indexOf(T.CARTAS[b].rar) || n[b] - n[a] || (a < b ? -1 : 1)); };
+  J.dizem = (g, p) => { const l = J.pares(p.voce.baralho, p.outro.baralho); if (!l.length) return null; const ac = new T.Acaso(p.semente), novos = l.filter(x => !g.destinos[x.k]), x = ac.de(novos.length ? novos : l), n = [T.CARTAS[x.meu].nome, T.CARTAS[x.dele].nome];
+    return Object.assign({ txt: ac.de([`Dizem que ${n[0]} e ${n[1]} não podem se ver.`, `Dizem que ${n[0]} e ${n[1]} têm contas a acertar.`, `Dizem que, quando ${n[0]} encontra ${n[1]}, a mesa treme.`]) }, x); };
   J.partida = (g, alvo) => {
     const k = alvo.rival, r = R[k], b = K.baralho(g, alvo.baralho || g.ativo), livre = alvo.tipo === 'livre', jogos = alvo.tipo === 'jogos', volta = g.jornada.volta;
     const tipo = livre ? 'livre' : k === 'deus' ? 'vidro' : jogos ? 'jogos' : 'jornada', estado = livre ? 'feita' : J.estado(g, k), forca = alvo.forca || (jogos ? 3 : J.forca(g, k));
     const casa = alvo.casa !== undefined ? alvo.casa : livre || jogos || k === 'deus' || k === 'velho' ? null : casaDe(g, r), n = g.contas.partidas;
-    const cartas = J.baralhoDe(k, { volta: jogos ? volta + 1 : volta, grau: J.grau(g, r.povo), forca, livre, povo: alvo.povo }), ouro = {};
+    const cartas = J.baralhoDe(k, { volta: jogos ? volta + 1 : volta, grau: J.grau(g, r.povo), forca, livre, povo: alvo.povo, contra: b ? b.cartas : null }), ouro = {};
     // na segunda roda (e nos Jogos), eles também têm tabuletas douradas
     const nd = tipo === 'vidro' ? 4 : volta > 1 ? 3 + Math.min(5, volta) : jogos ? 3 : 0; if (nd) for (const id of new T.Acaso(T.semente('ouro.' + k + volta)).embaralha(cartas).slice(0, nd)) ouro[id] = 1;
     const primeira = tipo === 'jornada' ? estado === 'vez' : tipo === 'vidro' ? !g.jornada.vidro : jogos ? !g.jornada.jogos[r.povo] : false;
     const F = T.Falas && T.Falas.de ? T.Falas.de(k) : null;
-    return { tipo, rival: k, povo: r.povo, forca, casa, primeira, baralho: b && b.id, semente: T.mistura(T.semente(g.semente), 104729 + n * 31), aposta: J.aposta(g, { tipo, rival: k, primeira }),
+    return { tipo, rival: k, povo: r.povo, forca, casa, primeira, semDobra: tipo === 'jornada' && volta === 1 && J.ORDEM.reduce((q, p) => q + feitas(g, p), 0) < 2 ? 1 : 0, baralho: b && b.id, semente: T.mistura(T.semente(g.semente), 104729 + n * 31), aposta: J.aposta(g, { tipo, rival: k, primeira, forca }),
       voce: { povo: b ? K.povoDe(b.cartas) : 'romano', baralho: b ? b.cartas.slice() : K.primeira('romano'), ouro: b ? K.ouroDe(g, b.cartas) : {}, nome: 'Você' },
       outro: { povo: r.povo, baralho: cartas, ouro, nome: r.nome, titulo: r.titulo, rosto: k, jeito: Object.assign({}, r.jeito, { brando: tipo === 'jornada' && volta === 1 ? J.brando(g, k) : 0 }), falas: F,
         revanche: (g.jornada.perdeu[k] || 0) > 0 || (g.jornada.venceu[k] || 0) > 0 } };
@@ -163,7 +177,7 @@
   const CAIXA = p => 'A caixa ' + T.POVOS[p].de;
   J.aposta = (g, p) => {
     const r = R[p.rival], v = g.jornada.volta;
-    if (p.tipo === 'livre' || !p.primeira) return [{ t: 'po', txt: 'Pó de ouro' }, { t: 'colar', txt: 'Duas contas no colar' }];
+    if (p.tipo === 'livre' || !p.primeira) return [{ t: 'po', txt: J.miudos(p).po + ' de pó' }, { t: 'colar', txt: '2 contas no colar' }];
     if (p.tipo === 'vidro') return [{ t: 'tabuleta', id: 'formigas.mao', txt: 'O que está do outro lado' }, { t: 'arca', tipo: 'ouro', txt: 'Uma arca de ouro' }];
     if (p.tipo === 'jogos') return [{ t: 'louro', povo: r.povo, txt: 'O louro ' + T.POVOS[r.povo].de }, { t: 'arca', tipo: 'ouro', txt: 'Uma arca de ouro' }];
     const l = [], cx = r.campeao && !temCaixa(g, r.povo);
@@ -186,10 +200,13 @@
     return { caixa: c, arca: K.poeArca(g, 'madeira', povo, 'boas-vindas') };
   };
   const conta = (g, k, n) => { g.contas[k] = (g.contas[k] || 0) + (n == null ? 1 : n); };
+  // o miúdo de uma vitória nesta mesa (o que o nó dobra): pó e contas
+  J.miudos = p => ({ po: p.tipo === 'vidro' ? 40 : p.tipo === 'jogos' ? 30 : 20 + 10 * (p.forca || 1), contas: 2 });
   // acabou uma partida: o que se ganhou, dito na ordem de mostrar. res: { vence: 0 | 1, gloria: [a, b], por, conta }
   J.recebe = (g, p, res) => {
     const j = g.jornada, r = R[p.rival], venceu = res.vence === 0, premios = [], v = j.volta, antes = J.onde(g);
     conta(g, 'partidas'); conta(g, venceu ? 'vitorias' : 'derrotas'); g.contas.seguidas = venceu ? (g.contas.seguidas || 0) + 1 : 0; g.contas.melhor = Math.max(g.contas.melhor || 0, g.contas.seguidas);
+    const nos = venceu ? Math.max(1, res.vale | 0) : 1, cedo = res.por === 'desiste' && !venceu && ((res.conta && res.conta.rodadas) || 7) < 4;   // (quem se levanta antes da quarta rodada não leva nada por isso)
     const pov = p.voce && p.voce.povo; if (pov) { const c = g.contas.povo[pov] = g.contas.povo[pov] || [0, 0]; c[0]++; if (venceu) c[1]++; }
     j[venceu ? 'venceu' : 'perdeu'][p.rival] = (j[venceu ? 'venceu' : 'perdeu'][p.rival] || 0) + 1;
     J.anota(g, res.conta); const po = n => { K.po(g, n); premios.push({ t: 'po', n }); }, arca = (tipo, povo, de) => premios.push({ t: 'arca', arca: K.poeArca(g, tipo, povo, de) });
@@ -204,23 +221,25 @@
         if (r.campeao) { if (temCaixa(g, r.povo)) dour(unica(r.povo)); else { g.caixas.push(r.povo); premios.push(Object.assign({ t: 'caixa' }, K.ganhaCaixa(g, r.povo))); } }
       }
       arca(arcaDe(r), r.povo, p.rival);
-      if (r.campeao) { if (v === 1 && r.povo === 'romano') premios.push({ t: 'abre', o: 'mundo', txt: 'O mar está aberto: escolha para onde ir.' }); if (J.jogosAbertos(g)) premios.push({ t: 'abre',
+      if (r.campeao) { if (v === 1 && r.povo === J.porta(g)) premios.push({ t: 'abre', o: 'mundo', txt: 'O mar está aberto: escolha para onde ir.' }); if (J.jogosAbertos(g)) premios.push({ t: 'abre',
         o: 'jogos', txt: 'Os seis campeões o chamam: começam os Jogos dos Povos.' }); }
     } else if (p.tipo === 'jogos' && !j.jogos[r.povo]) {
       // --- os Jogos: melhor de três; a série espera por você entre uma partida e outra ---
       const s = j.serie && j.serie.povo === r.povo ? j.serie : (j.serie = { povo: r.povo, v: 0, d: 0 }); s[venceu ? 'v' : 'd']++;
       if (s.v === 2) { j.jogos[r.povo] = 1; j.serie = null; premios.push({ t: 'louro', povo: r.povo }); dour(K.dourada(g, K.reliquia(r.povo)) ? null : K.reliquia(r.povo), r.povo);
         arca('ouro', r.povo, 'jogos'); if (J.vidroAberto(g)) premios.push({ t: 'abre', o: 'vidro', txt: 'O céu da taverna rachou. Há alguém olhando.' }); }
-      else if (s.d === 2) { j.serie = null; premios.push({ t: 'serie', povo: r.povo, v: s.v, d: s.d, acabou: 1 }); po(25); } else { premios.push({ t: 'serie', povo: r.povo, v: s.v, d: s.d }); po(venceu ? 30 : 12); }
+      else if (s.d === 2) { j.serie = null; premios.push({ t: 'serie', povo: r.povo, v: s.v, d: s.d, acabou: 1 }); po(25); } else { premios.push({ t: 'serie', povo: r.povo, v: s.v, d: s.d }); if (!venceu) po(12); }
     } else if (p.tipo === 'vidro' && venceu) {
       const f = K.dePovo('formigas').filter(id => !K.tem(g, id)), ord = ['formigas.mao', 'formigas.operarias', 'formigas.tunel', 'formigas.soldado', 'formigas.rainha'].filter(id => f.includes(id));
       for (const id of ord.slice(0, j.vidro ? 1 : 3)) premios.push(Object.assign({ t: 'tabuleta' }, K.ganha(g, id))); if (!ord.length) dour(null, 'formigas');
-      if (!j.vidro) { j.vidro = 1; arca('ouro', null, 'vidro'); premios.push({ t: 'abre', o: 'volta', txt: 'A roda recomeça: as mesmas mesas, mais difíceis, com prêmios de ouro.' }); } else po(40);
-    } else po(venceu ? 20 + 10 * (p.forca || 1) : 10);
+      if (!j.vidro) { j.vidro = 1; arca('ouro', null, 'vidro'); premios.push({ t: 'abre', o: 'volta', txt: 'A roda recomeça: as mesmas mesas, mais difíceis, com prêmios de ouro.' }); }
+    } else if (!venceu && !cedo) po(10);
+    // --- o miúdo de toda vitória; com o nó puxado, tantas vezes quanto ele diz (no ×4, também uma arca) ---
+    if (venceu) { po(J.miudos(p).po * nos); if (nos >= 4) arca('madeira', r.povo === 'formigas' ? null : r.povo, 'no'); }
     // --- o colar: toda partida põe contas nele, até a perdida ---
-    const n = venceu ? 2 : 1; g.colar += n; const c = { t: 'colar', n, total: Math.min(g.colar, K.COLAR), de: K.COLAR }; premios.push(c);
-    if (g.colar >= K.COLAR) { g.colar -= K.COLAR; conta(g, 'colares'); arca(g.contas.colares % 3 === 0 ? 'bronze' : 'madeira', pov || null, 'colar'); }
-    return { venceu, premios, antes, agora: J.onde(g) };
+    const n = venceu ? 2 * nos : cedo ? 0 : 1; if (!n) return { venceu, premios, antes, agora: J.onde(g), cedo: 1, nos }; g.colar += n; const c = { t: 'colar', n, total: Math.min(g.colar, K.COLAR), de: K.COLAR }; premios.push(c);
+    while (g.colar >= K.COLAR) { g.colar -= K.COLAR; conta(g, 'colares'); arca(g.contas.colares % 3 === 0 ? 'bronze' : 'madeira', pov || null, 'colar'); }
+    return { venceu, premios, antes, agora: J.onde(g), nos };
   };
   // qual ganha a folha de ouro: uma que você já tem e ainda não é dourada, daquele povo; as mais raras primeiro, com um pouco de sorte
   J.proximaDourada = (g, povo, s) => {

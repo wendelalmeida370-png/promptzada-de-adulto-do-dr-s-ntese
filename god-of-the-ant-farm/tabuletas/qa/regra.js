@@ -85,7 +85,7 @@ faz('p', 'os poderes', () => {
   d = duelo(c('vinho', 0), liso(3)); eh('vinho', [d.s.lados[1].seco, R.pode(d.s, 1, { id: liso(1), acesa: true }) !== true], [true, true]); eh('noite cala tudo', duelo(c('noite', 0), { id: gAc, acesa: true }).f, [5, 5]);
   d = duelo(c('usurpa', 0), carta('g', 5, 'golpe', 3)); eh('usurpa', d.f, [5, 2]); eh('usurpa a firmeza', duelo(c('usurpa', 0), carta('fi', 5, 'firme', 0)).v, -1);
     eh('duas usurpas: nada', duelo(c('usurpa', 0), carta('u2', 4, 'usurpa', 0)).f, [5, 4]);
-  d = duelo(c('eco', 1, 0), carta('g', 5, 'golpe', 3)); eh('reflexo: a força mais 1 e o poder', [d.f, d.v], [[3, 2], 0]); eh('reflexo de reflexo', duelo(c('eco', 1, 0), carta('e2', 0, 'eco', 1)).f, [1, 2]);
+  d = duelo(c('eco', 1, 0), carta('g', 5, 'golpe', 3)); eh('reflexo: a força mais 1 e o poder', [d.f, d.v], [[3, 2], 0]); eh('reflexo de reflexo', duelo(c('eco', 1, 0), carta('e2', 0, 'eco', 1)).f, [1, 1]);
   // os que guardam
   const fi = c('firme', 0); eh('firme contra golpe, raio, queda e trapaça', [carta('a1', 1, 'golpe', 3), carta('a2', 1, 'raio'), carta('a3', 1, 'queda', 1), carta('a4', 1, 'troca')].map(x => duelo(fi,
     x).f), [[5, 1], [5, 1], [5, 1], [5, 1]]); eh('firme contra a maldição', duelo(fi, liso(4), { a: { mal: 3 } }).f, [5, 4]);
@@ -141,6 +141,27 @@ faz('p', 'os poderes', () => {
     eh('uma palavra para cada', new Set(palavras).size, palavras.length);
 });
 
+// (cada linha aqui já foi uma mentira da mesa: a regra fazia uma coisa e o texto prometia outra)
+faz('k', 'o que o texto promete', () => {
+  const casa = (a, b, o) => duelo(a, b, o);
+  let d = casa({ id: carta('gil', 5, '', 0, { ac: { c: 1, p: 'firme', n: 0 } }), acesa: true }, liso(4), { a: { mal: 3 } }); eh('a chama que dá Firme segura a Maldição que já pesava', d.f, [5, 4]);
+  let s = mesa({ ouro: { [liso(4)]: 1 }, a: { mao: [liso(4), liso(5)] } }); s.lados[0].mao = [liso(5), liso(4)]; s.lados[1].mao = [liso(3)]; joga(s, carta('sac', 1, 'sacrificio', 0), liso(9)); sim('o sacrifício conta o ouro ao escolher a mais fraca', s.lados[0].sub.includes(liso(4)) || s.lados[0].sub.includes(liso(5)));
+  s = mesa({ maoB: [carta('v5', 5, '', 0, { rar: 'comum' }), carta('v4o', 4, '', 0, { rar: 'rara' })] }); s.lados[1].ouro = { 'prova.v4o': 1 }; joga(s, carta('dv', 9, 'devora', 0), liso(1)); sim('devora a mais forte com o ouro contado (4 em ouro e rara vence 5)', s.lados[1].sub.includes('prova.v4o'));
+  d = casa(carta('jz', 5, 'juiz', 0), carta('ps', 5, 'pesagem', 2)); eh('no empate, a Justiça manda e a Pesagem cala', [d.v, d.F.duelo.por], [0, 'juiz']);
+  d = casa(carta('ps3', 3, 'pesagem', 2), liso(5)); eh('a Pesagem diz por quê', [d.v, d.F.duelo.por], [0, 'pesagem']);
+  s = mesa({ maoA: LISO.slice(0, R.MAO_CHEIA) }); const F = joga(s, carta('rn', 1, 'renasce', 1), liso(9)); sim('renasce com a mão cheia: a fita diz que não coube', s.lados[0].mao.length >= R.MAO_CHEIA ? F.de('naovolta').length === 1 || F.de('volta').length === 1 : 1);
+  { const m = Array.from({ length: R.MAO_CHEIA }, (_, i) => carta('ch' + i, 2, '')); s = mesa({ maoA: m }); s.lados[0].mao.push('prova.rn'); R.escolhe(s, 0, { id: 'prova.rn' }); s.lados[1].mao.push(liso(9)); R.escolhe(s, 1, { id: liso(9) }); s.lados[0].mao.push(carta('mais', 2, '')); const G = R.revela(s); eh('e vai ao submundo', [G.filter(p => p.e === 'naovolta').length, s.lados[0].sub.includes('prova.rn')], [1, true]); }
+  d = casa(carta('gr', 5, 'alto', 3), carta('mr', 9, 'mare', 0), { r: 4 }); eh('a Maré sobe antes de a Grandeza olhar o valor', d.f[0], 8);
+  d = casa(carta('ra', 4, 'raio', 0), liso(5)); eh('o Raio deixa a metade, arredondada para cima', d.f[1], 3); sim('e o texto diz', /arredondada para cima/.test(R.PODERES.raio.texto()));
+  d = casa(carta('eg', 9, 'egide', 0), { id: carta('fg', 3, 'golpe', 1, { ac: { c: 1, p: 'forca', n: 2 } }), acesa: true }); eh('a Égide cala o poder e não a chama', d.f, [9, 5]); sim('e o texto diz', /não a chama/.test(R.PODERES.egide.texto()));
+  d = casa(carta('av', 5, 'avesso', 3, { rar: 'rara' }), liso(4)); eh('o Avesso ajuda a menos rara', d.f, [5, 7]); sim('e o texto diz', /menos rara/.test(R.PODERES.avesso.texto(3)));
+  d = casa(carta('ec', 0, 'eco', 1), liso(4), { a: { prox: [3] } }); eh('o Reflexo guarda o Sinal que já trazia', d.f[0], 8);
+  d = duelo(carta('ec2', 0, 'eco', 1), liso(4), { ouro: { 'prova.ec2': 1 } }); eh('e o ouro', d.f[0], 6);
+  // o porquê anda junto: quando vence quem mostra o número menor, a fita diz a palavra que explica
+  let sem = 0, tantos = 0; const ac = new T.Acaso(91); for (let k = 0; k < 4000; k++) { const l = T.CARTAS_IDS, a = ac.de(l), b = ac.de(l); if (a === b) continue; const s = mesa({ caminho: [ac.de(['cesta', 'espelho', 'colar']), 'cesta', 'colar', 'colar', 'coroa', 'coroa', 'coroa'] });
+    const e = x => ({ id: x, acesa: !!C[x].ac && ac.um() < .5 }); for (const [i, x] of [[0, a], [1, b]]) s.lados[i].mao = [x, liso(2), liso(3)]; let p; try { R.escolhe(s, 0, e(a)); R.escolhe(s, 1, e(b)); p = R.revela(s).find(q => q.e === 'duelo'); } catch (x) { continue; }
+    if (p.vence >= 0 && p.f[p.vence] <= p.f[1 - p.vence]) { tantos++; if (!p.por) sem++; } } eh('nenhum número menor vence calado', sem, 0); sim('e aconteceu bastante (' + tantos + ')', tantos > 60);
+});
 faz('a', 'as acesas das 179', () => {
   for (const id of T.CARTAS_IDS.filter(i => !PROVA[i])) {
     const c = C[id]; sim(id + ' tem poder conhecido', !c.p || R.PODERES[c.p]); sim(id + ' acende', c.ac && c.ac.c >= 1 && c.ac.c <= 3 && R.PODERES[c.ac.p]); const t = R.texto(id, { acesa: 1 });

@@ -422,3 +422,9 @@
 /* quem pede menos movimento */
 @media (prefers-reduced-motion: reduce) { #telas *, #telas *::before, #telas *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .12s !important; } }
 .calmo *, .calmo *::before, .calmo *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .12s !important; }
+
+/* a luz da placa se apagou: a mesa parada, e o que fazer */
+.escuro { position: fixed; inset: 0; z-index: 60; background: rgba(8, 4, 2, .82); display: grid; place-items: center; }
+.escuro div { text-align: center; padding: 26px; } .escuro p { font: 22px/1.35 'Alegreya', Georgia, serif; color: #f6ead0; margin: 0 0 18px; }
+.escuro button { font: 700 19px/1.12 'Cinzel', Georgia, serif; color: #2a190e; background: linear-gradient(#fbe3a2, #dba548 55%, #8d6426); border: 0; border-radius: 5px; min-height: 54px; padding: 10px 28px; cursor: pointer; }
+.liga { background: none; border: 0; padding: 6px 4px; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; cursor: pointer; }

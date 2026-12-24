@@ -39,7 +39,7 @@
     poe('gloria0', 'mz-gloria eu', 'div', M.fig.louro + '<b>0</b>'); poe('ganhos0', 'mz-ganhos eu');
     poe('fogos0', 'mz-fogos eu'); poe('milagre', 'mz-milagre', 'button', (M.fig.milagre[o.voce.povo] || '') + '<i></i>');
     poe('monte0', 'mz-monte', 'button', '<b></b>'); poe('sub0', 'mz-sub', 'button', '<b></b>');
-    poe('convite', 'mz-convite', 'div', ''); poe('painel', 'mz-painel painel'); poe('acao', 'mz-acao');
+    poe('etqs', 'mz-etqs'); poe('convite', 'mz-convite', 'div', ''); poe('painel', 'mz-painel painel'); poe('acao', 'mz-acao');
     poe('mao', 'mz-mao'); E.mao.setAttribute('role', 'list'); E.mao.setAttribute('aria-label', 'A sua mão');
     poe('grande', 'mz-grande'); poe('olha', 'mz-olha painel'); poe('pergunta', 'mz-pergunta'); poe('mestre', 'mz-mestre');
     M.dizLugar();
@@ -154,15 +154,18 @@
   M.semGrande = () => E.grande.classList.remove('viva');
 
   // uma pergunta no pergaminho: { titulo, texto, html, opcoes: [{ id, nome, cls, porque }], fecha: id do Esc } → o id escolhido
-  M.pergunta = (o) => new Promise(fim => {
-    if (M.fechaPergunta) M.fechaPergunta(null); const e = E.pergunta; const antes = document.activeElement;
+  // uma de cada vez: a segunda espera a primeira sair. E a folha que nasce debaixo do dedo não ouve o toque que a abriu, nem o seguinte à pressa (350 ms)
+  M.pergunta = async o => { const vez = M.vez; while (M.perguntando) { await M.perguntando.saiu; if (vez !== M.vez) return null; } return folha(o); };
+  const SURDA = 350; const folha = o => new Promise(fim => {
+    const e = E.pergunta; const antes = document.activeElement, nasceu = performance.now(); let desceu = 0, foi; o.saiu = new Promise(r => { foi = r; });
     e.innerHTML = `<div class="mz-folha painel ${o.cls || ''}" role="dialog" aria-modal="true" ` +
       `aria-label="${esc(o.titulo)}"><h3>${esc(o.titulo)}</h3>${o.texto ? `<p>${esc(o.texto.replace(/^[a-zà-ú]|[.!?] [a-zà-ú]/g, q => q.toUpperCase()))}</p>` : ''}${o.html || ''}<div ` +
         `class="mz-opcoes">${(o.opcoes || []).map(b => `<button class="botao ${b.cls || ''}" data-id="${esc(b.id)}" ` +
           `${b.nao ? 'disabled' : ''}><span>${esc(b.nome)}</span>${b.porque ? `<small>${esc(b.porque)}</small>` : ''}</button>`).join('')}</div></div>`;
-    e.classList.add('viva'); M.perguntando = o; const sai = id => { if (!M.fechaPergunta) return; M.fechaPergunta = null; M.perguntando = null; e.classList.remove('viva');
+    e.classList.add('viva'); M.perguntando = o; const sai = id => { if (!M.fechaPergunta) return; M.fechaPergunta = null; M.perguntando = null; e.classList.remove('viva'); for (const x of e.parentNode.children) x.inert = false; foi();
       if (antes && antes.focus && antes !== document.body) try { antes.focus({ preventScroll: true }); } catch (_) { } fim(id); }; M.fechaPergunta = sai;
-    e.onclick = ev => { const b = ev.target.closest('[data-id]');
+    for (const x of e.parentNode.children) x.inert = x !== e; e.onpointerdown = () => { desceu = performance.now(); };   // (o que está atrás não se toca nem se alcança com o Tab)
+    e.onclick = ev => { if (ev.detail && desceu - nasceu < SURDA) return; const b = ev.target.closest('[data-id]');
       if (b && !b.disabled) { M.som('botao'); return sai(b.dataset.id); } if (!ev.target.closest('.mz-folha') && 'fecha' in o) sai(o.fecha); };
     if (o.monta) T.tenta('mesa.pergunta', () => o.monta(e, sai)); const b = e.querySelector('.botao:not([disabled])'); if (b && M.teclado) b.focus({ preventScroll: true });
   });

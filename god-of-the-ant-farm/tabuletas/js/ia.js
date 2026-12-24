@@ -182,8 +182,8 @@
     const de = 0.66 - 0.08 * (j.ousado || 0) + 0.06 * (j.paciente || 0) + (o.forca === 1 ? 0.06 : 0); if (c > de && c < 0.92) return ac.um() < 0.5 + 0.3 * (j.ousado || 0);
     return c < 0.45 && c > 0.15 && ac.um() < 0.16 * (j.blefe || 0);                                // (o blefe: dobra quem devia ter medo)
   };
-  IA.aceita = (v, o) => { o = quer(o); const j = o.jeito, c = IA.chance(v, o), ac = acasoDe(o, v);
-    return c + (ac.um() - 0.5) * (o.forca === 1 ? 0.16 : 0.06) > 0.21 - 0.11 * (j.ousado || 0) + 0.1 * (j.avaro || 0) + 0.04 * (j.paciente || 0) - 0.04 * (j.blefe || 0); };
+  IA.aceita = (v, o) => { o = quer(o); if (v.r < 5) return true; const j = o.jeito, atras = v.outro.gloria - v.eu.gloria, perto = v.vale + (v.caminho[v.r] ? v.caminho[v.r].v : 0); if (atras < perto) return true;
+    return IA.chance(v, o) > 0.1 - 0.05 * (j.ousado || 0) + 0.02 * (j.avaro || 0) - 0.02 * (j.blefe || 0); };
 
   // «monta para mim»: o melhor baralho do molde com o que se tem (ids: a coleção; povo: de quem é o milagre)
   IA.monta = (ids, povo) => {

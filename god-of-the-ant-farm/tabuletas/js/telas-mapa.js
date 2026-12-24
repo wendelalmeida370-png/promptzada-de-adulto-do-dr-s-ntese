@@ -74,7 +74,7 @@
         const f = j.terras[terra] || 0, ab = J.terraAberta(e, terra), r = J.rivais(terra)[Math.min(3, f)];
         h = `<div class="mp-terra"><b class="nome">${J.TERRAS[terra].nome}</b><p class="fala">${
           J.TERRAS[terra].linha}</p></div><div class="lado-a-lado"><button class="botao menor" data-ac="longe">Ver o mar</button>${!ab ?
-          `<button class="botao menor" disabled>Primeiro, as Sete Colinas</button>` : f < 4 ? `<button class="botao ouro menor" data-ac="rival" data-r="${r.k}">Jogar com ${r.nome}</button>` :
+          `<button class="botao menor" disabled>Primeiro, ${J.TERRAS[J.porta(e)].curto}</button>` : f < 4 ? `<button class="botao ouro menor" data-ac="rival" data-r="${r.k}">Jogar com ${r.nome}</button>` :
           `<button class="botao menor" disabled>Terra vencida</button>`}</div>`;
       }
       pe.innerHTML = h;
@@ -97,7 +97,7 @@
     const arrastou = () => andou > 9; const med = () => { mede(); (terra ? entra(terra, 0) : longe(0)); }; window.addEventListener('resize', med); limpa(() => window.removeEventListener('resize', med));
 
     const rival = (k, tipo) => { const s = J.estado(e, k), r = J.RIVAIS[k]; if (s === 'fechada') { S.aviso(J.terraAberta(e, r.povo) ? 'Antes, vença ' + J.rivais(r.povo)[r.parada - 1].nome :
-      'Primeiro, as Sete Colinas'); return; } fim({ ir: 'antes', alvo: { rival: k, tipo: tipo || (k === 'deus' ? 'vidro' : s === 'feita' ? 'livre' : 'jornada') }, terra: r.povo }); };
+      'Primeiro, ' + J.TERRAS[J.porta(e)].curto); return; } fim({ ir: 'antes', alvo: { rival: k, tipo: tipo || (k === 'deus' ? 'vidro' : s === 'feita' ? 'livre' : 'jornada') }, terra: r.povo }); };
     ac({
       voltar: () => { if (terra) longe(.8); else fim({ ir: 'titulo' }); }, longe: () => longe(.8), terra: b => { if (!arrastou()) entra(b.dataset.p, 1); }, rival: b => { if (!arrastou()) rival(b.dataset.r); },
       segue: () => { if (on.fase === 'terra') entra(on.povo, 1); else if (on.fase === 'jogos') jogos(); else rival(on.rival); }, ilha: () => { if (arrastou()) return; if (ja) jogos();
@@ -134,6 +134,7 @@
   S.registra('antes', { fundo: 'madeira', titulo: 'Antes da partida' }, ({ no, o, ac, fim, q, t }) => {
     const e = g(); let alvo = Object.assign({}, o.alvo), p = J.partida(e, alvo); const r = J.RIVAIS[alvo.rival], casa = J.regraDaCasa(p.casa), s = e.jornada.serie, perdeu = e.jornada.venceu[r.k] > 0;
     no.style.setProperty('--cor', A.cor(r.povo)); if (r.k === 'deus') no.classList.add('do-vidro'); S.musica(r.k === 'deus' ? 'vidro' : r.campeao ? 'campeao' : r.povo);
+    const dz = r.k === 'velho' ? null : J.dizem(e, p);
     const conf = () => { const b = K.baralho(e, p.baralho), c = b ? K.confere(b.cartas) : 'Você ainda não tem um baralho.'; return { b, c }; };
     const deck = () => { const { b, c } = conf(); return `<span class="sel-povo" style="--cor:${A.cor(b ? b.povo : 'romano')}">${A.selo(b ? b.povo :
       'romano')}</span><span class="sel-txt"><b class="nome">${T.esc(b ? b.nome : 'Sem baralho')}</b><small>${c === true ? T.POVOS[b.povo].nome + ' · toque para trocar' : T.esc(c)}</small></span>${
@@ -145,6 +146,7 @@
       <div class="an-dados"><div><small>Força</small>${S.forca(p.forca)}</div>${p.tipo === 'jogos' ? `<div><small>Melhor de três</small><b class="nome">${s ? s.v + ' a ' + s.d : '0 a 0'}</b></div>` :
         `<div class="an-jeito"><p>${T.esc(r.linha)}</p></div>`}</div>
       ${casa ? `<div class="an-casa"><span class="fita">${T.esc(casa.nome)}</span><p>Regra da casa: ${T.esc(casa.texto)}</p></div>` : ''}
+      ${dz ? `<p class="an-dizem"><i></i>${T.esc(dz.txt)}</p>` : ''}
       <div class="an-aposta tabua"><small class="nome">${p.primeira ? 'Se você vencer' : 'Cada partida deixa'}</small><div>${p.aposta.map(x => `<figure>${S.premio(x)}<figcaption>${
         T.esc(x.txt)}</figcaption></figure>`).join('')}</div></div></div>
       <div class="pe an-pe"><button class="seletor" data-ac="deck">${deck()}</button><button class="botao ouro" data-ac="joga">Sentar à mesa</button></div>`;

@@ -15,11 +15,11 @@
     // a força
     forca: { palavra: 'Força', icone: 'punho', fam: 'forca', num: 1, texto: n => `+${n} de força.` },
     golpe: { palavra: 'Golpe', icone: 'martelo', fam: 'fere', num: 1, texto: n => `a outra perde ${n}.`, aceso: n => `a outra perde mais ${n}.` },
-    raio: { palavra: 'Raio', icone: 'raio', fam: 'fere', texto: () => 'a outra perde a metade da força.' },
+    raio: { palavra: 'Raio', icone: 'raio', fam: 'fere', texto: () => 'a outra fica com a metade da força, arredondada para cima.' },
     queda: { palavra: 'Queda', icone: 'abismo', fam: 'fere', num: 1, texto: n => `a força da outra cai para ${n}.` },
     troca: { palavra: 'Trapaça', icone: 'setas', fam: 'vira', texto: () => 'as duas forças trocam de lado.' },
     balanca: { palavra: 'Balança', icone: 'balanca', fam: 'vira', num: 1, texto: n => `as duas forças viram ${n}, e esta vence o empate.` },
-    avesso: { palavra: 'Avesso', icone: 'mesa', fam: 'vira', num: 1, texto: n => `a mais comum das duas ganha +${n}.` },
+    avesso: { palavra: 'Avesso', icone: 'mesa', fam: 'vira', num: 1, texto: n => `a menos rara das duas ganha +${n}.` },
     furia: { palavra: 'Fúria', icone: 'garra', fam: 'forca', num: 1, texto: n => `+${n} se você perdeu a rodada anterior.` },
     virada: { palavra: 'Arrancada', icone: 'roda-solta', fam: 'forca', num: 1, texto: n => `+${n} se você está atrás na glória.` },
     legiao: { palavra: 'Legião', icone: 'escudos', fam: 'forca', num: 1, texto: n => `+${n} por rodada que você já venceu (até +${3 * n}).`, aceso: n => `mais +${n} por rodada que você já venceu.` },
@@ -31,7 +31,7 @@
     sacrificio: { palavra: 'Sacrifício', icone: 'fogueira', fam: 'forca', texto: () => 'a mais fraca da sua mão vai ao fogo: esta soma a força dela.' },
     roda: { palavra: 'Roda', icone: 'roda', fam: 'forca', texto: () => 'soma a força da tabuleta de cima do seu monte. Você a vê.' },
     // o que apaga e o que protege
-    egide: { palavra: 'Égide', icone: 'egide', fam: 'apaga', texto: () => 'o poder da outra não vale.' },
+    egide: { palavra: 'Égide', icone: 'egide', fam: 'apaga', texto: () => 'cala o poder da outra, não a chama.' },
     vento: { palavra: 'Vento', icone: 'sopro', fam: 'apaga', texto: () => 'apaga a outra; se já está apagada, o outro perde uma chama.' },
     vinho: { palavra: 'Vinho', icone: 'taca', fam: 'apaga', texto: () => 'na próxima rodada, o outro não pode acender.' },
     noite: { palavra: 'Noite', icone: 'lua', fam: 'apaga', texto: () => 'a outra fica sem poder e sem chama: só a força vale.' },
@@ -40,7 +40,7 @@
     pesagem: { palavra: 'Pesagem', icone: 'pratos', fam: 'guarda', num: 1, texto: n => `se perder por até ${n}, vence: aqui ganha a mais leve.` },
     juiz: { palavra: 'Justiça', icone: 'cetro', fam: 'guarda', texto: () => 'vence os empates.' },
     muralha: { palavra: 'Muralha', icone: 'muro', fam: 'guarda', num: 1, texto: n => `se perder, o outro leva ${n} a menos.` },
-    renasce: { palavra: 'Renasce', icone: 'fenix', fam: 'guarda', num: 1, texto: n => (n ? `se não vencer, volta para a mão com +${n}.` : 'se não vencer, volta para a mão.') },
+    renasce: { palavra: 'Renasce', icone: 'fenix', fam: 'guarda', num: 1, texto: n => (n ? `se não vencer, volta à mão com +${n}, se couber.` : 'se não vencer, volta à mão, se couber.') },
     // a mão, o monte e o submundo
     compra: { palavra: 'Mensageiro', icone: 'asa', fam: 'mao', num: 1, texto: n => pl(n, 'compre uma tabuleta.', 'compre # tabuletas.'), aceso: n => pl(n, 'compre mais uma.', 'compre mais #.') },
     fio: { palavra: 'Fio', icone: 'novelo', fam: 'mao', num: 1, texto: n => `das ${n} de cima do seu monte, a mais forte vem para a mão.` },
@@ -61,9 +61,9 @@
     oferenda: { palavra: 'Tesouro', icone: 'anfora', fam: 'gloria', num: 1, texto: n => `se vencer, +${n} de glória.` },
     mordida: { palavra: 'Mordida', icone: 'presa', fam: 'gloria', num: 1, texto: n => `se vencer, o outro perde ${n} de glória.` },
     // os que só existem numa tabuleta
-    escudo: { palavra: 'Ancile', icone: 'escudo', fam: 'guarda', so: 1, texto: () => 'nada tira a força dela, e o poder da outra não vale.' },
+    escudo: { palavra: 'Ancile', icone: 'escudo', fam: 'guarda', so: 1, texto: () => 'nada tira a força dela, e o poder da outra se cala.' },
     martelo: { palavra: 'Martelo', icone: 'mjolnir', fam: 'fere', num: 1, so: 1, texto: n => `a outra perde ${n}. O martelo sempre volta para a mão.` },
-    eco: { palavra: 'Reflexo', icone: 'espelho', fam: 'vira', num: 1, so: 1, texto: n => `vira a outra: a força dela mais ${n}, e o mesmo poder.` },
+    eco: { palavra: 'Reflexo', icone: 'espelho', fam: 'vira', num: 1, so: 1, texto: n => `vira a outra: a força dela mais ${n}, e o mesmo poder. O que esta já trazia fica.` },
     aberta: { palavra: 'Olho Aberto', icone: 'olho-horus', fam: 'depois', so: 1, texto: () => 'o outro joga de mão aberta até o fim da partida.' },
     primeira: { palavra: 'Primeira', icone: 'polegar', fam: 'vira', so: 1, alvo: 'poder', texto: () => 'usa o poder de uma tabuleta da sua mão, à sua escolha.' },
     enxame: { palavra: 'Enxame', icone: 'formiga', fam: 'forca', num: 1, so: 1, texto: n => `+${n} por formiga que você já jogou.` },

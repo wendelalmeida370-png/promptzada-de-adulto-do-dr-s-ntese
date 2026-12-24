@@ -22,11 +22,25 @@
       if (m === (M.dedo && M.dedo.arrasta && M.dedo.m)) return; let a;
       if (m === M.sel && M.fase === 'escolha') { const s = M.L.sel; a = { x: s.x, y: s.y, w: s.w, rz: 0, rx: 0, ry: 0, prof: M.PROF - .30 }; }
       else { a = lugarNoLeque(i, n, { sobre: M.sobre }); if (i === M.sobre && M.fase !== 'mostra' && M.fase !== 'fora') {
-          a.y -= a.w * (M.L.modo === 'pe' ? .30 : .36) + (M.L.mao.sobe || 0); a.w *= 1.16; a.rz *= .3; a.prof -= .16; a.rx = 0; } if (m.marcada) { a.y -= a.w * .28; } }
+          a.y -= a.w * (M.L.modo === 'pe' ? .30 : .36) + (M.L.mao.sobe || 0); a.w *= 1.16; a.rz *= .3; a.prof -= .16; a.rx = 0; } if (m.marcada) { a.y -= a.w * .28; } if (m.costas) a.ry = Math.PI; }
       m.p.mola = m === M.sel ? 11 : 15; m.p.vai({ tela: a }, { seg: o.seg && (!o.so || o.so === m) ? o.seg : 0, arco: o.arco || 0, ja: o.ja });
     });
     M.L.leito = null;
   };
+  // a etiqueta: na tira que a vizinha deixa à vista, o nome (se cabe) e o poder, sempre com letra de 13 px. Um fio roxo: esta tem história com uma do outro.
+  let regua = null; const larguras = {}, largo = (t, f) => { const k = f + t; if (larguras[k]) return larguras[k]; regua = regua || document.createElement('canvas').getContext('2d'); regua.font = f; const w = regua.measureText(t).width; if (document.fonts && document.fonts.status === 'loaded') larguras[k] = w; return w; };
+  M.etiquetas = () => {
+    const n = M.mao.length, l = M.L.mao, w = l.w, passo = n > 1 ? Math.min(w * .9, (l.larg - w) / (n - 1)) : w, precisa = passo < w * .84 || w < 134; const f = getComputedStyle(M.raiz), TX = f.getPropertyValue('--letra').trim() || 'Georgia, serif', c13 = '700 ' + Math.max(13, 13 * M.L.u) + 'px ' + TX;
+    M.mao.forEach((m, i) => {
+      if (!m.etq) { m.etq = document.createElement('div'); m.etq.className = 'mz mz-etq'; m.etq.setAttribute('aria-hidden', 'true'); M.el.etqs.appendChild(m.etq); } const c = T.CARTAS[m.id] || {}, x = c.p && T.Regra.PODERES[c.p], v = (i === n - 1 ? w * .97 : passo) - 5, g = M.fios && M.fios[m.id];
+      const linha = (t, max) => { const q = largo(t, c13), k = Math.min(1, max / q); return k < .7 ? null : `<b style="width:${Math.min(q, max)}px"><i style="transform:scaleX(${k})">${esc(t)}</i></b>`; };
+      const ic = x ? M.iconePoder(c.p) : '', num = x && x.num && c.n ? ' ' + c.n : '', nm = linha(c.nome.replace(/^(O|A|Os|As) /, ''), v - 5), pod = x && linha(x.palavra + num, v - 23);
+      const h = nm && (pod || !x) ? `<span>${nm}</span><span class="p">${x ? ic + pod : '<em>só a força</em>'}</span>` : x ? `<span class="p">${ic}<b>${num.trim()}</b></span><span class="p">${linha(x.palavra, v - 4) || ''}</span>` : `<span>${linha(c.nome.split(' ').pop(), v - 5) || ''}</span>`;
+      if (m.etqH !== h + v) { m.etqH = h + v; m.etq.innerHTML = h; m.etq.style.width = v + 'px'; } m.etq.classList.toggle('fio', !!g); m.etq.classList.toggle('chama', !!c.ac); m.precisa = precisa;
+    });
+  };
+  M.etiquetasSeguem = () => { const pega = M.dedo && M.dedo.arrasta; M.mao.forEach((m, i) => { const e = m.etq; if (!e) return; const c = m.p.cur, vira = !!(m.costas || !c || Math.abs(c.ry || 0) > .5), alta = m === M.sel || (i === M.sobre && M.fase !== 'mostra') || !m.precisa && !(M.fios && M.fios[m.id]) || pega && m === M.dedo.m, some = vira || alta || M.olhando || c.y > M.L.H + c.w * .1; if (some !== m.etqS) { m.etqS = some; e.classList.toggle('some', !!some); } if (some) return;
+      const s = Math.sin(-c.rz), k = Math.cos(c.rz), u = -c.w * .5 + 2, v = c.w * .7 - 3, t = `translate(${(c.x + u * k - v * s).toFixed(1)}px,${(c.y + u * s + v * k).toFixed(1)}px) rotate(${(-c.rz).toFixed(3)}rad) translateY(-100%)`; if (t !== m.etqT) { m.etqT = t; e.style.transform = t; } }); };
   // a que está debaixo do ponto (a de cima primeiro); folga: quantos pixels em volta ainda valem
   M.debaixo = (x, y) => {
     const n = M.mao.length; if (M.sel && M.fase === 'escolha') { const s = M.L.sel; if (Math.abs(x - s.x) < s.w * .54 && Math.abs(y - s.y) < s.w * .76) return M.mao.indexOf(M.sel); }
@@ -38,15 +52,15 @@
   };
   M.naMao = id => M.mao.find(m => m.id === id);
   M.poeNaMao = (id, peca, ouro) => { const m = { id, p: peca, ouro }; peca.id = id; M.mao.push(m); M.dizMao(); return m; };
-  M.tiraDaMao = m => { const i = M.mao.indexOf(m); if (i >= 0) M.mao.splice(i, 1); if (M.sel === m) { M.sel = null; M.acesa = false; } M.dizMao(); };
+  M.tiraDaMao = m => { if (m.etq) { m.etq.remove(); m.etq = null; m.etqH = m.etqT = ''; } const i = M.mao.indexOf(m); if (i >= 0) M.mao.splice(i, 1); if (M.sel === m) { M.sel = null; M.acesa = false; } M.dizMao(); };
   // a mão também em palavras, para quem ouve a tela
-  M.dizMao = () => { if (!M.el.mao) return; M.el.mao.innerHTML = M.mao.map((m, i) => { const c = T.CARTAS[m.id]; return c ? `<button role="listitem" ` +
+  M.dizMao = () => { if (!M.el.mao) return; T.tenta('mesa.etiquetas', M.etiquetas); M.el.mao.innerHTML = M.mao.map((m, i) => { const c = T.CARTAS[m.id]; return c ? `<button role="listitem" ` +
     `tabindex="${M.fase === 'escolha' ? 0 : -1}" data-m="${i}">${esc(c.nome)}, força ${M.forcaDe(m)}</button>` : ''; }).join(''); };
   M.forcaDe = m => { const c = T.CARTAS[m.id] || {}; return (c.f || 0) + (m.ouro ? 1 : 0); };
 
   // ------------------------------ pegar e largar ------------------------------
   M.escolheSel = (m, o) => {
-    if (M.fase !== 'escolha') return; const antes = M.sel; if (antes === m) return; if (antes && M.acesa) { M.poeFogo(antes, 0); } M.sel = m || null; M.acesa = false; if (m) M.frase('');
+    if (M.fase !== 'escolha') return; if (m && M.armado && M.armado.alvo === m.id) return M.nega('Esta vai ao fogo. Toque na fita para tirá-la de lá', m); const antes = M.sel; if (antes === m) return; if (antes && M.acesa) { M.poeFogo(antes, 0); } M.sel = m || null; M.acesa = false; if (m) M.frase('');
     M.sobre = -1; M.som(m ? 'pega' : 'larga', { de: m ? m.p.px().x / M.L.W * 2 - 1 : 0 }); M.arruma(); M.dizPainel(); M.dizMao(); T.diz('mesa.sel', m && m.id);
     if (o && o.teclado) M.teclado = true;
   };
@@ -80,10 +94,12 @@
     const e = M.el.painel, m = M.sel; const v = m && M.fase === 'escolha' && !(M.dedo && M.dedo.arrasta); e.classList.toggle('viva', !!v);
     M.raiz.classList.toggle('com-sel', !!v); M.convida(); if (!v) return;
     const c = T.CARTAS[m.id], ac = c.ac, custo = M.custo(m), pode = ac ? M.podeAcender(m) : false; const tenho = M.chamas[0];
-    e.innerHTML = (M.L.modo === 'pe' ? '' : `<h3>${esc(c.nome)}</h3>`) + `<p class="aqui">${M.aqui(m)}</p><div class="mz-botoes"><button class="botao ouro ` +
-      `mz-joga">Jogar</button>` + (ac ? `<button class="botao menor mz-acende ${m.acesa ? 'acesa' : ''} ${pode !== true && !m.acesa ? 'apagado' : ''}" ` +
-        `aria-pressed="${!!m.acesa}" aria-label="${m.acesa ? 'Apagar' : 'Acender por ' + custo + ' chamas; você tem ' + tenho}">${m.acesa ? 'Apagar' : 'Acender'} <span ` +
-          `class="custo">${M.fig.chama}${custo}</span></button>` : '') + '</div>';
+    // o que a chama muda, no botão; e as cinco chaminhas, com as que se vão piscando
+    const ch = ac ? M.comAChama(m) : null, muda = ch && ch.f !== ch.sem, dado = custo === 0;
+    const cinco = ac ? `<span class="mz-cinco" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i class="${i < tenho ? (i >= tenho - custo && (m.acesa || pode === true) ? 'vai' : 'tem') : ''}">${M.fig.chama}</i>`).join('')}</span>` : '';
+    e.innerHTML = (M.L.modo === 'pe' ? '' : `<h3>${esc(c.nome)}</h3>`) + `<p class="aqui">${M.aqui(m)}</p>${cinco}<div class="mz-botoes"><button class="botao ouro ` +
+      `mz-joga">Jogar</button>` + (ac ? `<button class="botao menor mz-acende ${m.acesa ? 'acesa' : ''} ${pode !== true && !m.acesa ? 'apagado' : ''} ${pode === true && !m.acesa && dado ? 'dado' : ''} ${pode === true && !m.acesa && ch && ch.vira ? 'vira' : ''}" ` +
+        `aria-pressed="${!!m.acesa}" aria-label="${m.acesa ? 'Apagar' : 'Acender por ' + custo + ' chamas; você tem ' + tenho}"><span>${m.acesa ? 'Apagar' : dado ? 'Acender de graça' : 'Acender'}${dado && !m.acesa ? '' : ` <span class="custo">${M.fig.chama}${custo}</span>`}${muda ? `<small>${m.acesa ? 'sem ela, força ' + ch.sem : 'força ' + ch.f}</small>` : ''}</span></button>` : '') + '</div>';
     if (M.L.modo === 'pe') {   // o que está no altar sobe até o painel não o cobrir: a oferenda pesa na escolha
       const a = M.el.altar, sobra = a.offsetTop + a.offsetHeight - (M.L.painel.pe - e.offsetHeight) + 4; a.style.setProperty('--sobe', -T.prende(sobra, 14, 74) + 'px'); }
   };
@@ -94,7 +110,7 @@
     if (M.fase !== 'escolha' || !m || M.jogando) return false; const j = M.jogada(m, m.acesa); const r = T.tenta('mesa.pode', () => T.Regra.pode(M.s, 0, j));
     if (r !== true) { M.nega(r || 'Agora não dá', m); M.volta(m); return false; }
     const q = M.limite && M.limite(j); if (q && q !== true) { M.nega(q, m); M.volta(m); return false; }
-    M.jogando = 1; const f = M.aoJogar; M.aoJogar = null; M.fase = 'mostra'; M.el.painel.classList.remove('viva'); M.raiz.classList.remove('com-sel'); if (f) f({ j, m }); return true;
+    M.jogando = 1; if (M.el.fogoAlvo) { M.el.fogoAlvo.remove(); M.el.fogoAlvo = null; } const f = M.aoJogar; M.aoJogar = null; M.fase = 'mostra'; M.el.painel.classList.remove('viva'); M.raiz.classList.remove('com-sel'); if (f) f({ j, m }); return true;
   };
   M.volta = m => { M.arruma(); M.dizPainel(); };
 
@@ -125,7 +141,7 @@
     if (!d.eraSel && d.andou) { const i = M.debaixo(p.x, Math.max(p.y, M.L.mao.y - M.L.carta * .5));
       if (i >= 0 && i !== d.i && M.mao[i] !== M.sel) { d.i = i; d.m = M.mao[i]; d.t = M.t; M.sobre = i; M.arruma(); M.som('passa', { de: p.x / M.L.W * 2 - 1, vol: .5 }); } }
   };
-  const pega = d => { d.arrasta = 1; if (M.sel !== d.m) { if (M.sel && M.sel.acesa) M.poeFogo(M.sel, 0); M.sel = d.m; M.acesa = !!d.m.acesa; } M.sobre = -1;
+  const pega = d => { if (M.armado && M.armado.alvo === d.m.id) { d.soolha = 1; return M.nega('Esta vai ao fogo. Toque na fita para tirá-la de lá', d.m); } d.arrasta = 1; if (M.sel !== d.m) { if (M.sel && M.sel.acesa) M.poeFogo(M.sel, 0); M.sel = d.m; M.acesa = !!d.m.acesa; } M.sobre = -1;
     M.som('pega', { de: d.x / M.L.W * 2 - 1 }); M.raiz.classList.add('arrasta'); M.dizPainel(); M.arruma(); leva(d); T.diz('mesa.pega', d.m.id); };
   // a que vai no dedo: um pouco acima dele (para se ver), inclinada para onde ele corre
   const leva = d => { const L = M.L, w = L.modo === 'pe' ? L.carta * 1.32 : L.carta * 1.12; const toque = L.modo !== 'pc'; d.m.p.mola = 24;
@@ -248,7 +264,7 @@
     if (b.dataset.m != null) { const m = M.mao[+b.dataset.m]; if (M.fase === 'troca') { M.marca(m); M.arruma(); } else if (M.fase === 'alvo') {
         if (M.aoAlvo) M.aoAlvo(m); } else M.escolheSel(m); return; }
     if (tem('mz-joga')) return M.joga(M.sel); if (tem('mz-acende')) return M.acende(M.sel); if (tem('mz-milagre')) return espetaculo() ? 0 : M.apertaMilagre();
-    if (tem('mz-no')) return espetaculo() ? 0 : M.apertaNo(); if (tem('mz-menu')) return M.pausa();
+    if (tem('mz-aofogo')) return M.apertaMilagre(); if (tem('mz-no')) return espetaculo() ? 0 : M.apertaNo(); if (tem('mz-menu')) return M.pausa();
     if (tem('mz-of')) return M.contaOferenda(+b.dataset.i); if (tem('mz-altar')) return M.apressado() ? 0 : M.contaOferenda(M.rodada - 1); if (tem('mz-monte')) return M.abreMonte();
     if (tem('mz-sub')) return M.abreSub(); if (tem('mz-rosto')) return M.cutuca(); if (tem('mz-fechaolha')) return M.fechaOlha();
     if (tem('mz-pronto')) return M.prontoTroca && M.prontoTroca();

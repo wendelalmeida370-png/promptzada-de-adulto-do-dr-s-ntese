@@ -25,7 +25,8 @@
   const sempre = new Set(); M.sempre = fn => { sempre.add(fn); return () => sempre.delete(fn); };
   M.vez = 0;                                                  // a partida de agora: o que é de uma partida largada não anda mais
   M.quadro = (dt, t, vel) => {
-    const dr = dt / (vel || 1); M.t += dr;                     // dt: o tempo da cena (já com a pressa); dr: o das mãos
+    const dr = dt / (vel || 1); if (M.parada) { for (const p of pecas) T.tenta('mesa.peca', () => p.anda(dr, dt)); return; }   // (na pausa, o que se conta espera; as peças acabam de chegar)
+    M.t += dr;                     // dt: o tempo da cena (já com a pressa); dr: o das mãos
     for (let i = lidas.length - 1; i >= 0; i--) {
       const l = lidas[i]; if (l.vez !== M.vez) { lidas.splice(i, 1); continue; }
       l.t += l.real ? dr : dt; const k = Math.min(1, l.t / l.seg);
@@ -53,20 +54,20 @@
       L.monte = [{ x: cx + larga * .5 - 32 * u, y: L.mao.y - L.carta * .7 - 34 * u }, { x: cx + 30 * u, y: -60 * u }];
     } else if (deitado) {
       const u = Math.min(H / 390, W / 760); L.u = u; const cx = W * .47;
-      L.carta = 92 * u; L.mao = { x: cx, y: H - L.carta * .7 + 26 * u, larg: Math.min(W * .5, 420 * u), w: L.carta, arco: 1, sobe: 26 * u };
+      L.carta = 84 * u; L.mao = { x: cx, y: H - L.carta * .7 - 12 * u, larg: Math.min(W * .5, 420 * u), w: L.carta, arco: 1, sobe: 4 * u };
       L.sel = { x: W - 226 * u, y: H * .5 + 16 * u, w: 112 * u }; L.painel = { x: W - 172 * u, y: H * .5 - 70 * u, w: 164 * u, h: 180 * u, pe: H - 14 * u };
-      L.duelo = [{ x: cx + 88 * u, y: H * .47, w: 148 * u }, { x: cx - 88 * u, y: H * .43, w: 148 * u }];
-      L.leque = { x: cx, y: 12 * u, w: 40 * u, passo: 17 * u }; L.altar = { x: cx, y: H * .38 };
+      L.duelo = [{ x: cx + 88 * u, y: H * .45, w: 148 * u }, { x: cx - 88 * u, y: H * .41, w: 148 * u }];
+      L.leque = { x: cx, y: 12 * u, w: 40 * u, passo: 17 * u }; L.altar = { x: cx, y: H * .345 };
       L.braseiro = { x: cx - L.mao.larg / 2 - 52 * u, y: H - 62 * u, w: 80 * u };
       L.olha = { x: W * .25, y: H * .5, w: H * .62 };
       L.monte = [{ x: W - 40 * u, y: H - 40 * u }, { x: cx, y: -60 * u }];
     } else {
       const u = Math.min(H / 810, W / 1100); L.u = u; const cx = W / 2;
-      L.carta = 150 * u; L.mao = { x: cx, y: H - L.carta * .7 + 22 * u, larg: Math.min(W * .5, 720 * u), w: L.carta, arco: 1, sobe: 34 * u };
+      L.carta = 140 * u; L.mao = { x: cx, y: H - L.carta * .7 - 24 * u, larg: Math.min(W * .5, 760 * u), w: L.carta, arco: 1, sobe: 6 * u };
       L.sel = { x: cx + L.mao.larg / 2 + 128 * u, y: H - 250 * u, w: 190 * u }; L.painel = { x: cx + L.mao.larg / 2 + 238 * u, y: H - 378 * u, w: 236 * u, h: 256 * u };
       if (L.painel.x + L.painel.w > W - 8) { L.sel = { x: W - 366 * u, y: H - 330 * u, w: 176 * u }; L.painel = { x: W - 262 * u, y: H - 450 * u, w: 250 * u, h: 250 * u }; }
       L.duelo = [{ x: cx + 180 * u, y: H * .42, w: 280 * u }, { x: cx - 180 * u, y: H * .385, w: 280 * u }];
-      L.leque = { x: cx, y: 34 * u, w: 78 * u, passo: 34 * u }; L.altar = { x: cx, y: H * .38 };
+      L.leque = { x: cx, y: 34 * u, w: 78 * u, passo: 34 * u }; L.altar = { x: cx, y: H * .365 };
       L.braseiro = { x: cx - L.mao.larg / 2 - 100 * u, y: H - 110 * u, w: 150 * u };
       L.olha = { x: W * .33, y: H * .5, w: Math.min(W * .28, H * .56) };
       L.monte = [{ x: cx - L.mao.larg / 2 - 240 * u, y: H - 100 * u }, { x: cx, y: -90 * u }];

@@ -46,15 +46,27 @@
     if (cena) { const capa = !v || v.tela === 'titulo'; if (capa) { diz('Pondo as tabuletas de pé…'); await prazo(T.Capa.poe(), 4000); } }
     A.poe(1); P.t.capa = Math.round(agora());
     // a página foi trocada por uma versão nova enquanto se jogava: volta-se ao mesmo lugar
-    let ini = null; const J = T.Jornada; if (v && v.onde && v.onde.alvo && cena) ini = T.tenta('principal.volta', () => ({ ir: 'mesa', alvo: v.onde.alvo, partida: J.partida(g, v.onde.alvo) })) || null;
-    else if (v && ['jornada', 'album', 'baralho', 'livre'].includes(v.tela)) ini = { ir: v.tela };
-    if (g.onde) { g.onde = null; T.Guarda.grava(); }
-    const joga = cena ? null : async () => { await S.pergunta({ titulo: 'A mesa não abre aqui', texto: 'Este aparelho não consegue desenhar a mesa (falta o WebGL 2). O Álbum e o mapa funcionam.', sim: 'Está bem',
+    // (e a que se apagou no meio de uma festa mostra o prêmio, que já estava guardado)
+    let ini = null; const direto = (v && v.tela === null && v.onde) || volta();
+    if (g.porMostrar) ini = { ir: 'premio' }; else if (direto && g.onde && cena) ini = { ir: 'volta' }; else if (v && ['jornada', 'album', 'baralho', 'livre'].includes(v.tela)) ini = { ir: v.tela };
+    P.temCena = cena; const joga = cena ? null : async () => { await S.pergunta({ titulo: 'A mesa não abre aqui', texto: 'Este aparelho não consegue desenhar a mesa (falta o WebGL 2). O Álbum e o mapa funcionam.', sim: 'Está bem',
       nao: 'Voltar' }); return null; };
     S.vive({ joga, ensina: cena && T.Ensina ? () => T.Ensina.comeca() : null }, ini).catch(e => T.erro('principal.vive', e));
     P.pronto = T.pronta = true; if (el) { el.classList.add('foi'); setTimeout(() => { el.hidden = true; }, 800); }
     if (cena) adianta();
   };
+  // recarregar de propósito (a luz da placa se apagou) volta direto à mesa
+  const BILHETE = 'tabuletas.volta', volta = () => { try { const x = sessionStorage.getItem(BILHETE); sessionStorage.removeItem(BILHETE); return !!x; } catch (e) { return false; } };
+  P.recarrega = () => { try { if (T.Guarda.g.onde) sessionStorage.setItem(BILHETE, '1'); } catch (e) { /* sem bilhete, a capa oferece a volta */ } T.Guarda.grava({ ja: true }); location.reload(); };
+  // a placa de vídeo largou a página (o telefone fez isso para poupar memória): a mesa para, e volta sozinha ou com um toque
+  let escuro = null; const relogios = [];
+  const apaga = () => {
+    if (escuro) return; T.tenta('luz', () => T.Mesa.segura(1)); escuro = document.createElement('div'); escuro.className = 'escuro'; escuro.setAttribute('role', 'alert'); escuro.innerHTML = '<div hidden><p>A luz apagou. Um instante…</p></div>';
+    document.body.append(escuro); const d = escuro.firstChild; relogios.push(setTimeout(() => { d.hidden = false; }, 1000), setTimeout(() => {
+      d.hidden = false; const b = document.createElement('button'); b.className = 'botao ouro'; b.textContent = 'Acender de novo'; b.onclick = () => P.recarrega(); d.append(b); b.focus(); }, 6000));
+  };
+  T.ouve('cena:perdeu', apaga); T.ouve('cena:voltou', () => { relogios.splice(0).forEach(clearTimeout); if (escuro) escuro.remove(); escuro = null; T.tenta('luz', () => T.Mesa.segura(0)); });
+
   // o que se guarda quando a página é trocada
   P.estado = () => ({ v: 1, tela: T.Telas && T.Telas.nome || null, onde: T.Guarda && T.Guarda.g && T.Guarda.g.onde || null });
   // o toque na capa que não cai num botão acorda uma tabuleta
