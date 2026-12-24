@@ -104,7 +104,7 @@ sabe-se de quem é o porto (é a prova r4, §8, nas três idades).
 | primeiras cidades | a alfândega **é** a porta da cidade, e dois braços de barro guardam uma bacia à frente dela | a fila das âncoras | uma porta aberta no meio de um muro de barro |
 
 **O que é igual nos seis**, para os fazedores: o módulo de 8 × 8 m (§11.1) e a ordem em que nasce. O primeiro é sempre **a carga**, diante da doca.
-O segundo, **a peça** do povo. O terceiro, **quem espera**. O quarto, **as redes**. Nada passa de um módulo para o outro, por isso um porto de um, dois ou
+O segundo, **a peça** do povo. O terceiro, **quem espera**. O quarto, que só o romano e o egípcio fazem, **as redes ou as cordas**. Nada passa de um módulo para o outro, por isso um porto de um, dois ou
 três é inteiro: nunca parece um grande a que falta metade.
 
 ![Um, dois, três, quatro](onda-d/cresce.png)
@@ -212,6 +212,8 @@ quente do porto, o fogo comprido da doca, com as redes por cima. Nenhum escudo: 
 ### 2.7 Primeiras cidades — uma âncora por viagem que voltou
 
 ![Primeiras cidades](onda-d/classico.png)
+
+*O depósito, ao abrir da manhã: quebra-se o selo de barro, conta-se, e à noite refaz-se. Ao lado, as primeiras pedras da fila.*
 
 **Ao chegar.** Barro e sol. A porta da cidade está aberta, e do outro lado da passagem escura já é o mar: dois braços de barro, uma bacia pequena entre eles, dois barcos
 de junco de pontas erguidas sobre a água parada. Encostada ao muro, uma fila de pedras furadas, uma, duas, sete, doze, cada uma com o seu resto de corda.
@@ -470,9 +472,9 @@ ter o uso **`'armazem-porto'`** (D-1681), e o `plantas-iguais` prova que o outro
 |---|---|---|
 | **a praia** | tem a doca | um módulo com uma coluna só: 4 × 8 m, 0,40 m acima da água, cinco lugares; a outra metade é areia |
 | **as traves** | 24 pessoas, ou uma rota com 3 viagens | 1 ou 2 módulos de madeira, 0,77 m |
-| **a pedra** | rota com 20 viagens, `alvenaria` e pedra pela porta `V.affords` | 2 a 4 módulos, 1,30 m, com o degrau baixo de 0,55 m para os barcos pequenos |
+| **a pedra** | rota com 20 viagens, `alvenaria` e pedra pela porta `V.affords` | 2 ou 3 módulos (até 4 no romano e no egípcio), 1,30 m, com o degrau baixo de 0,55 m para os barcos pequenos |
 
-**Quantos módulos** (outra primeira conta, a medir): um até dois cascos da doca; dois, até quatro; três, até seis; quatro, daí em diante; nunca mais do que a costa e a matéria deixam, e um por ano no máximo. **O estaleiro**
+**Quantos módulos** (outra primeira conta, a medir): um até dois cascos da doca; dois, até quatro; três, até seis; quatro, daí em diante, onde o povo os faz; nunca mais do que a costa e a matéria deixam, e um por ano no máximo. **O estaleiro**
 nasce com três cascos da casa, ou um explorador. **O armazém do porto**, com dez caixas ao relento três dias seguidos. **A alfândega**, com 40 pessoas e uma rota de outro povo que já voltou dez vezes.
 
 Com essa conta, **nenhum** porto da metrópole pronta seria de pedra (8 a 60 de pedra por povo) e os doze da mega poderiam ser (723 a 1.258);
