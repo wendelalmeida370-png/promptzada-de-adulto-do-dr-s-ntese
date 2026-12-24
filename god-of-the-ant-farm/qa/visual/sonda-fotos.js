@@ -5,7 +5,7 @@
 // da prova só põe o corpo de alguém do povo lá dentro (alguém acordado no escuro: a luz acesa) e a hora, num mundo que não se salva.
 //   bash qa/navegador.sh node qa/visual/sonda-fotos.js PASTA <tipo> [povo,…]      (SÓ pela fila: um navegador com placa por software)
 //   env: WORLDS (metropole,mega,vitrine — procurados nessa ordem até achar o tipo em cada povo), IDS (o prédio certo de um mundo só: IDS=812),
-//        HOURS (10,21.5), CAMS (perto,vista,porta), Q (media), TAG (agora), W/H (1280×720), FRAMES (150: os quadros até a luz assada, no máximo),
+//        HOURS (10,21.5), CAMS (perto,vista,porta), Q (media), TAG (agora), W/H (1280×720), FRAMES (600: os quadros até a luz assada e a casa vestida, no máximo),
 //        JOGO (a pasta de outra cópia do jogo: o «antes» depois de a onda entrar)
 // FALHA: um erro de página, um aviso ou um erro no console, um erro de módulo; e diz os povos em que o tipo não está de pé em mundo nenhum.
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
@@ -55,14 +55,17 @@ const SMALL = { width: 320, height: 180 }, BIG = { width: +process.env.W || 1280
         G.inSim++; try { body.sleeping = false; body.inside = b.id; body.x = b.x + at[0] / TL; body.y = b.y + at[1] / TL; body.tx = body.x; body.ty = body.y; body.path = null; body.moving = false; } finally { G.inSim--; }
         G.Avatar.attach(body, 0); G.Cam3D.attach(G.Avatar.pos(), 0); S.time = o.hour / 24; if (G.Atmos.flush) G.Atmos.flush(); for (const d of p.doors) G.Possess.apply(w => { In.useDoor(b, d.id, 'destrancar', w); return In.useDoor(b, d.id, 'abrir', w); });
         const LZ = G.Luz3D, b0 = LZ ? LZ.BUDGET : 0; if (LZ) LZ.BUDGET = 400; let nf = 0; const baked = () => { const q = LZ && LZ.state ? LZ.state(b.id) : null; return !LZ || (p.shell && p.shell.kind === 'aberta') || !!(q && q.sig && !q.jsig); };
-        try { while (nf < o.frames && (nf < 30 || !baked() || !(G.Sala3D && G.Sala3D.pronta ? G.Sala3D.pronta(b, p) : true))) { G.Main.frameFor(33); nf++; if (nf % 4 === 0) await new Promise(k => setTimeout(k, 15)); } } finally { if (LZ) LZ.BUDGET = b0; }
+        // (a noble house's rooms and front are dressed in slices, once their people's pieces have come: the wait for the files is no frame,
+        // and behind no picture the workers may take more of one — Realm.folga)
+        const vestida = () => !(G.Sala3D && G.Sala3D.pronta && !G.Sala3D.pronta(b, p)) && !(G.Fachada3D && G.Fachada3D.pronta && !G.Fachada3D.pronta(b)), chega = () => !(G.Nobre3D && G.Nobre3D.estado && G.Nobre3D.estado(b.style) === 'vindo');
+        try { let q = 0; while (nf < o.frames && (nf < 30 || !baked() || !vestida())) { if (G.Realm) G.Realm.folga = 12; G.Main.frameFor(33); await new Promise(k => setTimeout(k, 15)); if (!chega() && vestida() === false && q++ < 1200) { await new Promise(k => setTimeout(k, 250)); continue; } nf++; } } finally { if (LZ) LZ.BUDGET = b0; if (G.Realm) G.Realm.folga = 1; }
         // (the way in: the street before the door, the sill, two steps in, the middle — the plan's own path to where the body stands)
         const e = p.entrance, d = p.doors[e.door], w = p.walls[d.wall], L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; let nx = -(w.b[1] - w.a[1]) / L, nz = (w.b[0] - w.a[0]) / L; if ((p.lot.w / 2 - e.x) * nx + (p.lot.w / 2 - e.z) * nz > 0) { nx = -nx; nz = -nz; }
         const pi = In.pathIn(b, { x: at[0], z: at[1], lv }), pts = [[e.x + nx * 3.4, e.z + nz * 3.4], [e.x + nx * 0.4, e.z + nz * 0.4], ...((pi && pi.pts) || []).filter(q => q[2] === lv0).map(q => [q[0], q[1]]), at]; const seq = [pts[0], pts[1]]; let len = 0; for (let k = 2; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
         const ponto = s => { let left = s; for (let k = 2; k < pts.length; k++) { const q = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (left <= q && q > 0) return [pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * left / q, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * left / q]; left -= q; } return at; }; seq.push(ponto(Math.min(1.8, len * 0.45)), ponto(len * 0.75));
-        window.__s = { id: b.id, lv, t, at, h: pe ? pe.h : 1, seq, fora: [nx, nz] }; return { sala: room.fn, m2: +In.roomArea(room).toFixed(0), peca: pe ? pe.kind : 'nenhuma', nf, assada: baked(), fontes: LZ ? LZ.sources(b, p).length : 0, coisas: G.Dentro3D ? G.Dentro3D.plan(b, p, true).list.length : 0 };
-      }, Object.assign({ hour, frames: +process.env.FRAMES || 150 }, c));
-      console.log(`  ${c.civ} ${hour} h: ${st.sala} de ${st.m2} m², a peça ${st.peca}, ${st.coisas} coisas, ${st.fontes} fontes de luz${st.assada ? '' : ' — A LUZ NÃO ACABOU DE ASSAR'} (${st.nf} quadros)`);
+        window.__s = { id: b.id, lv, t, at, h: pe ? pe.h : 1, seq, fora: [nx, nz] }; return { sala: room.fn, m2: +In.roomArea(room).toFixed(0), peca: pe ? pe.kind : 'nenhuma', nf, assada: baked(), vestida: vestida(), fontes: LZ ? LZ.sources(b, p).length : 0, coisas: G.Dentro3D ? G.Dentro3D.plan(b, p, true).list.length : 0 };
+      }, Object.assign({ hour, frames: +process.env.FRAMES || 600 }, c));
+      console.log(`  ${c.civ} ${hour} h: ${st.sala} de ${st.m2} m², a peça ${st.peca}, ${st.coisas} coisas, ${st.fontes} fontes de luz${st.assada ? '' : ' — A LUZ NÃO ACABOU DE ASSAR'}${st.vestida ? '' : ' — A CASA NÃO ACABOU DE SE VESTIR'} (${st.nf} quadros)`);
       const passos = CAMS.flatMap(k => (k === 'porta' ? [0, 1, 2, 3].map(i => 'porta' + (i + 1)) : [k]));
       for (const cam of passos) {
         // (the room's view by the game's own eye and cut: its frames in the small window)
