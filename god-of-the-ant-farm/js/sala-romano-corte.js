@@ -38,13 +38,13 @@
   // (the free runs of a side between two heights, the frames of its openings out)
   function livres(S, K, k, y0, y1) { const L = S.lados[k].len / 2; let out = [[-L, L]]; for (const v of K.vaos(k)) { const m = mol(S, k, v); if (v.y1 + m < y0 || (v.y0 >= 0.25 ? v.y0 - m : 0) > y1) continue; out = out.flatMap(([a, b]) => [[a, Math.min(b, v.u0 - m)], [Math.max(a, v.u1 + m), b]]).filter(q => q[1] - q[0] > 0.02); } return out; }
   // (the frame of a rectangle: a carved strip w wide round it, standing sai out)
-  const quadro = (K, k, u0, u1, y0, y1, w, o) => { o = o || {}; const s = o.sai || 0.034; return K.moldura(k, { tipo: 'janela', u0: u0 + w, u1: u1 - w, y0: y0 + w, y1: y1 - w }, { trim: o.trim || 'moldura', w, cor: o.cor, perfil: [[s, -0.001, 0.02], [s + 0.018, w * 0.16, 0.12], [s + 0.024, w * 0.55, 0.55], [s + 0.016, w * 0.9, 0.9], [0.018, w, 0.99]] }); };
+  const quadro = (K, k, u0, u1, y0, y1, w, o) => { o = o || {}; const s = o.sai || 0.034; return K.moldura(k, { tipo: 'janela', u0: u0 + w, u1: u1 - w, y0: y0 + w, y1: y1 - w }, { trim: o.trim || 'moldura', w, cor: o.cor, perfil: [[s, -0.001, 0.004], [s + 0.014, 0.001, 0.01], [s + 0.022, w * 0.5, 0.5], [s + 0.014, w * 0.985, 0.985], [0.018, w, 0.996]] }); };
   function painel(K, k, u0, u1, y0, y1, T, o) { o = o || {}; const w = o.w || 0.08; if (u1 - u0 < w * 3 || y1 - y0 < w * 3) return false; K.parede(k, Object.assign({ u0: u0 + w * 0.6, u1: u1 - w * 0.6, de: y0 + w * 0.6, ate: y1 - w * 0.6, sai: (o.sai || 0.034) - 0.006 }, typeof T === 'string' ? { tile: T, cor: o.cor } : T)); return quadro(K, k, u0, u1, y0, y1, w, o); }
   // (a run between two heights in panels about as wide as largo, a gap g between them; f says what each is)
   function fila(S, K, k, y0, y1, largo, g, f) { let n = 0; for (const [a, b] of livres(S, K, k, y0 + 0.02, y1 - 0.02)) { const L = b - a - g, m = Math.max(1, Math.round(L / largo)), w = L / m - g; if (w < 0.24) continue; for (let i = 0; i < m; i++) { const u = a + g + i * (w + g); f(u, u + w, n++, m, i); } } }
   // (and what an opening leaves under it and over it)
   function restos(S, K, k, y0, y1, f) { for (const v of K.vaos(k)) { const m = mol(S, k, v), a = v.u0 - m, b = v.u1 + m; if (v.y0 >= 0.25 && v.y0 - m - y0 > 0.12) f(a, b, y0, Math.min(y1, v.y0 - m), v); if (y1 - v.y1 - m > 0.12) f(a, b, Math.max(y0, v.y1 + m), y1, v); } }
-  const rodape = (S, K, h) => K.linha('rodape', { y: 0, h: h || 0.24, perfil: [[0.05, 0], [0.05, 0.62 * (h || 0.24)], [0.066, 0.7 * (h || 0.24)], [0.066, 0.88 * (h || 0.24)], [0.05, 0.95 * (h || 0.24)], [0, (h || 0.24)]] });
+  const rodape = (S, K, h) => K.linha('rodape', { y: 0, h: h || 0.24, sai: 0.055 });
   const cimalha = (S, K, y, h) => K.linha('moldura', { y, h, perfil: [[0.02, 0], [0.045, h * 0.14], [0.062, h * 0.43], [0.085, h * 0.64], [0.085, h * 0.96], [0.02, h]] });
   const cornija = (S, K, h) => { const y = S.H - 0.03 - h; K.linha('ovos', { y, h, perfil: Sa.perfil('gola', h, h * 0.9, 0.03) }); return y; };
 
@@ -63,8 +63,8 @@
   // a pale ceiling of shallow squares, a carved edge down into each: flat, or on the slow curve of a barrel (flecha) that starts at y
   function estuque(S, K, o) {
     o = o || {}; const p = o.passo || 0.82, nu = Math.max(3, Math.round(S.W / p) | 1), nv = Math.max(3, Math.round(S.D / p) | 1), cor = o.cor || VIVO; const furos = pocos(S, true);
-    if (o.flecha && !furos.length) K.abobada({ tile: 'liso-fora', trim: 'ovos', y: o.y, flecha: o.flecha, fundo: 0.06, nu, nv, cor });
-    else for (const r of sobra([-S.W / 2, -S.D / 2, S.W / 2, S.D / 2], furos)) K.caixoes({ tile: 'liso-fora', trim: 'ovos', r, y: S.H - 0.03, fundo: 0.07, nu: Math.max(1, Math.round((r[2] - r[0]) / p)), nv: Math.max(1, Math.round((r[3] - r[1]) / p)), cor, sombra: 0.5 });
+    if (o.flecha && !furos.length) K.abobada({ tile: 'liso-fora', metro: 1, trim: 'ovos', y: o.y, flecha: o.flecha, fundo: 0.06, nu, nv, cor });
+    else for (const r of sobra([-S.W / 2, -S.D / 2, S.W / 2, S.D / 2], furos)) K.caixoes({ tile: 'liso-fora', metro: 1, trim: 'ovos', r, y: S.H - 0.03, fundo: 0.07, nu: Math.max(1, Math.round((r[2] - r[0]) / p)), nv: Math.max(1, Math.round((r[3] - r[1]) / p)), cor, sombra: 0.5 });
   }
 
   // ------------------------------ the stairs' wells ------------------------------
