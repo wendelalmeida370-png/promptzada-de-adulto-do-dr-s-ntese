@@ -88,6 +88,28 @@ sombra com recorte diz com que material: `malha.userData.sombra`; a que não faz
 **No máximo 14 imagens num material** (o jogo já gasta oito a dez): as nossas vão empilhadas ou em canais. O laço das luzes do three.js é
 desenrolado por texto: um remendo dentro dele é repetido por luz.
 
+## A junção (uma pessoa só, de seis matérias)
+
+Os pacotes nascem numa **mesa** (uma pasta), cada um por um comando, e nesta ordem — quem vem depois lê quem veio antes:
+
+```
+python arte/gente/malha.py MESA && python arte/gente/pele.py MESA MESA && python arte/gente/formas.py MESA && python arte/gente/olho.py MESA
+python arte/gente/fios.py MESA MESA pai filha album ; python arte/gente/pano.py MESA --pele MESA pai ; python arte/gente/pano.py MESA --pele MESA filha
+bash arte/gente/prova/junta.sh ESTUDIO MESA SAIDA "PEDIDO"      (uma fotografia com tudo, as partes na ordem que elas pedem)
+bash arte/gente/prova/serie.sh ESTUDIO MESA SAIDA [PARTE …]     (a série inteira do portão, com o filme e a conta do custo)
+```
+
+O `junta.sh` fotografa por cima da escultura nova **e** da velha: uma mesa por barro, nunca uma mesa escrita em cima da outra. No pedido, `vida=` dá a
+pose à mão (`olha:camera;vira:0.5;pisca:0.5;sorriso:0.4;pai.olha:outro`), ou só a de uma câmera (`cams=pai@15,0.35|pisca:1+sorriso:0.2`);
+sem ela, vive a cena de vinte segundos do `vida.js` (`t=`, ou o sexto número da câmera). `hoje=1` põe duas pessoas de hoje do jogo ao lado; `mede=1` conta o custo.
+
+As emendas têm dono aqui, e cada uma já foi um defeito que se via:
+
+- **A sombra que manda é uma só** (a segunda sombra): a do jogo só traz o que está a mais de 60 cm (`gpLonge`) — antes, a sombra larga dele achava a própria
+  pele da pessoa e a cobria de areia. A da chama é medida em metros (`gpZ`): a profundidade dela não é igual em toda a figura, e a face escurecia aos pontos.
+- **Um toque de fogo por olho**, à mesma altura e do mesmo lado nos dois; o mundo refletido se cala dentro de casa.
+- **O cílio não brilha** (é o escuro do olho), e na pálpebra fechada a borda das duas é a linha dos cílios, não um cordão claro.
+
 ## As leis
 
 - Tudo por código nosso: nenhuma malha, foto, cor ou movimento baixado (D-549).

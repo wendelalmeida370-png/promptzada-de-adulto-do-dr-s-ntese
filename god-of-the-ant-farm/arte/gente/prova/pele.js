@@ -63,7 +63,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
 	normal = gpS; gpNm = nonPerturbedNormal; gpNw = normalize( ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz );
 	// (how far the red, the green and the blue walk — mm, a hand wider than nature's, as a painter lays them — over the radius of the flesh)
 	gpBr = clamp( vec3( 3.0, 1.15, 0.62 ) * ( gpRlx + 0.008 ), vec3( 0.03, 0.02, 0.015 ), vec3( 0.50, 0.30, 0.20 ) );
-	if ( gpOlho.w > 0.0 ) diffuseColor.rgb *= 1.0 - vec3( 0.80, 0.88, 0.90 ) * gpFina * gpBorda * gpOlho.w * smoothstep( 0.50, 0.80, abs( gpNw.y ) );   // (the edges of two lids that meet have no light between them: they are the dark of the lashes' line, not a pale cord)`;
+	if ( gpOlho.w > 0.0 ) diffuseColor.rgb *= 1.0 - vec3( 0.80, 0.88, 0.90 ) * gpBorda * gpOlho.w;   // (the edges of two lids that meet have no light between them: they are the dark of the lashes' line, not a pale cord)`;
   const MATERIA = `#include <lights_physical_fragment>
 	material.specularColor = vec3( 0.028 ); material.specularF90 = 1.0;
 	// (two shines: the skin's own, dry and broad, and the oil's over it; what the pore was when it could be seen is roughness when it cannot)
@@ -115,7 +115,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
 	}`;
   const REMENDOS = [
     ['v', '#include <common>', '#include <common>\nuniform vec4 gpOlho; varying float gpBorda;\n'],
-    ['v', '#include <begin_vertex>', '#include <begin_vertex>\ngpBorda = 1.0 - smoothstep( 0.0165, 0.022, distance( vec3( abs( position.x ), position.yz ), gpOlho.xyz ) );\n'],
+    ['v', '#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 q = vec3( abs( position.x ), position.yz ) - gpOlho.xyz, w = vec3( normal.x * sign( position.x ), normal.yz ); gpBorda = ( 1.0 - smoothstep( 0.0165, 0.022, length( q ) ) ) * ( 1.0 - smoothstep( 0.0065, 0.0085, abs( q.y ) ) ) * ( 1.0 - smoothstep( 0.45, 0.80, dot( normalize( q ), w ) ) ); }\n'], // (the edge of a lid: near the globe, and turned to the other lid, not outward)
     ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra + PARS],
     ['f', '#include <map_fragment>', LE + '\n'],
     ['f', '#include <normal_fragment_maps>', RELEVO + '\n'],
