@@ -146,6 +146,7 @@ void main() {
     A = new THREE.WebGLRenderTarget(w, h, Object.assign({ samples: n.amostras, depthBuffer: true }, o));
     let bw = w >> 1, bh = h >> 1; for (let i = 0; i < 5 && Math.min(bw, bh) > 8; i++) { B.push(new THREE.WebGLRenderTarget(bw, bh, Object.assign({ depthBuffer: false }, o))); bw >>= 1; bh >>= 1; }
   };
+  Lz.peso = () => (A ? W * H * (8 + 8 * A.samples + 4 * A.samples) + B.reduce((a, b) => a + b.width * b.height * 8, 0) : 0) / 1048576;
   const flashes = new Set(); Lz.clarao = c => { const o = { c, k: 0, fim: () => flashes.delete(o) }; flashes.add(o); return o; };
   Lz.exposicao = 1; Lz.vinheta = .62; Lz.halo = .5;
   Lz.desenha = function (dt) {

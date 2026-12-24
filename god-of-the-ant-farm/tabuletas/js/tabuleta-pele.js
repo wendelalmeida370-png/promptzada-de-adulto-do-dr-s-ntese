@@ -105,8 +105,8 @@ void frente( vec2 uv ) {
   float folha = 0.;
   if ( uOuro > .01 ) {
     float r = fb( p * vec2( 9., 10. ) ), c = abs( fb( p * vec2( 26., 30. ) + 4. ) - .5 );
-    folha = uOuro * smoothstep( .36, .58, alt + ( r - .5 ) * .20 ) * mix( .75, 1., smoothstep( .012, .03, c ) );
-    float l = luz3( pin ); pin = mix( pin, mix( vec3( .95, .58, .19 ) * ( .12 + 1.0 * sqrt( l ) ), pin * 1.4, .25 ), folha * .92 ); pm = max( pm, folha * .94 ); prg = mix( prg, .36 + r * .20, folha );
+    folha = j * uOuro * smoothstep( .36, .58, alt + ( r - .5 ) * .20 ) * mix( .75, 1., smoothstep( .012, .03, c ) );
+    float l = luz3( pin ); pin = mix( pin, mix( vec3( 1., .64, .20 ) * ( .22 + 1.15 * sqrt( l ) ), pin * 1.5, .22 ), folha * .92 ); pm = max( pm, folha * .94 ); prg = mix( prg, .36 + r * .20, folha );
   }
   // ---- a moldura: onde a máscara diz ouro, o metal da raridade
   float mo = smoothstep( .3, .7, mr.b ), l = luz3( mol ), gasto = fb( uv * vec2( 21., 29. ) + uFase );
@@ -145,25 +145,25 @@ void frente( vec2 uv ) {
   float bx = min( min( m.x, 1000. - m.x ), min( m.y, 1400. - m.y ) ), g2 = smoothstep( 22., 12., bx + ( gasto - .35 ) * 26. ); gAlb = mix( gAlb, uLadoC * 1.15, g2 * .75 ); gMet *= 1. - g2 * .8; gRug = mix( gRug, .75, g2 );
   // ---- o brilho que corre no ouro: devagar, um por vez
   if ( uRar > 2.5 || uOuro > .5 ) {
-    float s = uv.x * .8 + uv.y * .9 + ( gasto - .5 ) * .05, q = fract( uT * .085 + uFase ) * 3.6 - .8, w = ( s - q ) * 6.5, b = exp( - w * w );
-    gEmi += mix( vec3( 1., .74, .34 ), vec3( 1., .93, .78 ), b ) * b * ( gMet * .75 + .015 ) * ( 1. - uSom );
+    float s = uv.x * .8 + uv.y * .9 + ( gasto - .5 ) * .05, q = fract( uT * .085 + uFase ) * 3.6 - .8, w = ( s - q ) * 9., b = exp( - w * w );
+    gEmi += ( gAlb * vec3( 1., .86, .62 ) * 1.5 + vec3( .10, .055, .012 ) ) * b * gMet * ( 1. - uSom );
   }
   if ( folha > .01 ) {
     vec3 H = normalize( luzTg() + V ); vec2 k = p * vec2( 84., 94. ), id = floor( k ), r = h22( id ); float d = length( fract( k ) - .5 - ( r - .5 ) * .7 );
-    float a = fract( r.x * 5.3 + dot( H.xy * 5.5 + V.xy * 4., vec2( cos( r.y * 6.28 ), sin( r.y * 6.28 ) ) ) ); gEmi += vec3( 1., .86, .55 ) * folha * smoothstep( .90, 1., a ) * smoothstep( .26, .02, d ) * 3.4 * step( .55, r.y );
+    float a = fract( r.x * 5.3 + dot( H.xy * 5.5 + V.xy * 4., vec2( cos( r.y * 6.28 ), sin( r.y * 6.28 ) ) ) ); gEmi += vec3( 1., .70, .26 ) * folha * smoothstep( .93, 1., a ) * smoothstep( .20, .0, d ) * 2.6 * step( .72, r.y );
   }
   // ---- a única tem luz própria: a janela transborda e um pó de luz sobe nela
   if ( uRar > 3.5 ) {
     float e = max( abs( p.x - .5 ) * .88, abs( p.y - .5 ) * .99 ), pulso = .75 + .25 * sin( uT * 1.1 + uFase * 7. ); float fora = 1. - smoothstep( 1.4, 1., bd ); gEmi += j * fora * vec3( 1., .42, .07 ) * pow( smoothstep( .34, .50, e ), 2.6 ) * .20 * pulso * ( 1. - uSom );
     for ( int i = 0; i < 2; i ++ ) {
       float f = float( i ); vec2 k = p * ( 7. + f * 5. ) + V.xy * ( .9 + f * .8 ) + vec2( sin( uT * .3 + f ) * .3, - uT * ( .16 + f * .09 ) ), id = floor( k ), r = h22( id + f * 17. ); vec2 c = .5 + ( r - .5 ) * .7;
-      gEmi += j * vec3( 1., .80, .45 ) * smoothstep( .055, 0., length( fract( k ) - c ) ) * step( .74, r.x ) * ( .5 + .5 * sin( uT * ( 1. + r.y * 2. ) + r.x * 40. ) ) * 2. * fora * ( 1. - uSom );
+      gEmi += j * vec3( 1., .62, .18 ) * smoothstep( .06, 0., length( fract( k ) - c ) ) * step( .74, r.x ) * ( .5 + .5 * sin( uT * ( 1. + r.y * 2. ) + r.x * 40. ) ) * 1.5 * fora * ( 1. - uSom );
     }
   }
   // ---- acesa: as brasas respiram nos sulcos e a luz delas entra na pintura
   if ( uAcesa > .01 ) {
     float n = fb( uv * vec2( 7., 9.8 ) + vec2( 0., - uT * .55 ) ), sopro = .8 + .2 * sin( uT * 2.3 + uFase * 5. ), fio = clamp( j * ( 1. - j ) * 4., 0., 1. );
-    gEmi += rampaFogo( ( .22 + n * n * 2.6 ) * max( mm.g, fio * .55 ) * sopro ) * uAcesa * 1.15;
+    gEmi += rampaFogo( ( .22 + n * n * 2.6 ) * max( mm.g, fio * .55 ) * sopro ) * uAcesa * .95;
     float e = max( abs( uv.x - .5 ), abs( uv.y - .5 ) * 1.4 - .2 ); gEmi += gAlb * vec3( 1., .36, .08 ) * smoothstep( .16, .5, e ) * ( .8 + n ) * uAcesa * 1.1 * sopro;
   }
   // ---- quem falta no Álbum: só o vulto
@@ -198,11 +198,11 @@ void compoe() {
   dis = uPoC[ int( vCaco + .5 ) ];
 #endif
   if ( dis > .001 ) {
-    float n = fb( vPo.xy * 7. + vPo.z * 9. + uFase ) * .82 + vn( vPo.xy * 60. ) * .18, k = dis * 1.16 - .04; if ( n < k ) discard;
+    float n = smoothstep( .22, .78, fb( vPo.xy * 5. + vPo.z * 9. + uFase ) ) * .86 + vn( vPo.xy * 60. ) * .14, k = dis * 1.2 - .06; if ( n < k ) discard;
 #ifdef CACOS
     gAlb = mix( gAlb, uLadoC * .8, smoothstep( k + .22, k, n ) ); gMet *= smoothstep( k, k + .2, n );
 #else
-    gEmi += rampaFogo( 1.5 * smoothstep( k + .11, k, n ) );
+    gAlb *= .15 + .85 * smoothstep( k, k + .16, n ); gEmi *= smoothstep( k, k + .16, n ); gEmi += rampaFogo( 1.35 * smoothstep( k + .055, k, n ) );
 #endif
   }
 }
@@ -255,7 +255,7 @@ void compoe() {
   // quem faz a sombra dos cacos (e do que se desfaz)
   Pl.fundo = function (u) {
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-    m.onBeforeCompile = s => { Object.assign(s.uniforms, { uCq: u.uCq, uCp: u.uCp }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float caco;\nuniform vec4 uCq[ 24 ];\nuniform vec4 uCp[ 24 ];\nvec3 giraQ( vec4 q, vec3 v ) { return v + 2. * cross( q.xyz, cross( q.xyz, v ) + q.w * v ); }\n').replace('#include <begin_vertex>', 'int iC = int( caco + .5 );\nvec3 transformed = giraQ( uCq[ iC ], position * uCp[ iC ].w ) + uCp[ iC ].xyz;\n'); };
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, { uCq: u.uCq, uCp: u.uCp, uPoC: u.uPoC }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float caco;\nuniform vec4 uCq[ 24 ];\nuniform vec4 uCp[ 24 ];\nuniform float uPoC[ 24 ];\nvec3 giraQ( vec4 q, vec3 v ) { return v + 2. * cross( q.xyz, cross( q.xyz, v ) + q.w * v ); }\n').replace('#include <begin_vertex>', 'int iC = int( caco + .5 );\nvec3 transformed = giraQ( uCq[ iC ], position * uCp[ iC ].w * ( 1. - smoothstep( .25, .8, uPoC[ iC ] ) ) ) + uCp[ iC ].xyz;\n'); };
     m.customProgramCacheKey = () => 'tabuleta-sombra'; return m;
   };
 
@@ -296,9 +296,9 @@ float h21( vec2 p ) { p = fract( p * vec2( 123.34, 345.45 ) ); p += dot( p, p + 
 float vn( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2. * f ); return mix( mix( h21( i ), h21( i + vec2( 1., 0. ) ), f.x ), mix( h21( i + vec2( 0., 1. ) ), h21( i + vec2( 1., 1. ) ), f.x ), f.y ); }
 void main() {
   float y = max( vH.y, 0. ), d = 1. - y, macio = smoothstep( - .25, 0., vH.y );
-  vec3 c = uBriC * uBrilho * ( d * d * d * .75 + exp( - y * 22. ) * .8 );
+  vec3 c = uBriC * uBrilho * ( d * d * d * .42 + exp( - y * 24. ) * .6 );
   vec2 q = vP * 11. + vec2( sin( uT * 1.3 + vP.y * 5. ) * .5, - uT * 3.2 ); float n = vn( q ) * .62 + vn( q * 2.1 + vec2( 3., - uT * 2. ) ) * .38, f = smoothstep( y * 1.15, y * 1.15 + .42, n * ( 1. - y * .35 ) ) * d;
-  c += ( vec3( 1., .27, .035 ) * f * 1.5 + vec3( 1., .62, .18 ) * f * f * f * 2.2 + vec3( 1., .32, .06 ) * d * d * .22 ) * uAcesa;
+  c += ( vec3( 1., .22, .02 ) * f * 1.15 + vec3( 1., .50, .10 ) * f * f * f * 1.5 + vec3( 1., .26, .04 ) * d * d * .16 ) * uAcesa;
   c *= macio * ( 1. - uEsc );
 #ifdef TONE_MAPPING
   c = 1. - exp( - c * .9 );

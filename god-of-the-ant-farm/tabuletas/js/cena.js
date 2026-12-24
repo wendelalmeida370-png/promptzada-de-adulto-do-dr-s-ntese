@@ -171,7 +171,7 @@
     moveCamera(real); if (Ce.Lugar) T.tenta('lugar', () => Ce.Lugar.quadro(dt, Ce.t));
     Ce.renderer.info.reset(); if (Ce.Luz) Ce.Luz.desenha(real); else Ce.renderer.render(Ce.cena, Ce.camera);
   };
-  Ce.conta = () => { const i = Ce.renderer.info; return { desenhos: i.render.calls, triangulos: i.render.triangles, imagens: i.memory.textures, programas: i.programs.length, nivel }; };
+  Ce.conta = () => { const i = Ce.renderer.info; return { desenhos: i.render.calls, triangulos: i.render.triangles, imagens: i.memory.textures, programas: i.programs.length, nivel, mb: Math.round((T.Tabuleta && T.Tabuleta.Arte ? T.Tabuleta.Arte.peso() : 0) + Ce.Lugar.peso()), alvosMb: Math.round(Ce.Luz.peso()) }; };
 
   // ------------------------------ a luz da hora: clarões e sombras ------------------------------
   Ce.clarao = function (cor, forca, s) { const L = Ce.Luz; if (!L) return Promise.resolve(); const c = new THREE.Color(cor || '#ffe9c0'), f = (forca == null ? .6 : forca) * (Ce.pouco ? .35 : 1), o = L.clarao(c); return Ce.anima(s || .35, k => { o.k = f * (1 - k) * (1 - k); }, C.reta).then(() => o.fim()); };
