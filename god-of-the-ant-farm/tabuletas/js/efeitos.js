@@ -89,6 +89,8 @@
 uniform float uLin;
 vec4 sai(vec3 lin, float a, float soma) {
   a = clamp(a, 0., 1.);
+  float alto = max(lin.r, max(lin.g, lin.b));
+  lin /= 1. + max(alto - .8, 0.) * .5 * uLin;                 // (o brilho da cena soma por cima: o que passa do claro dobra-se, e a cor fica)
   gl_FragColor = vec4(max(lin, 0.), 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -835,7 +837,7 @@ void main() {
       E.graos(q, n, p => { const a = de.isVector3 ? de : de(p); p.x = a.x + pm(o.espalha); p.y = a.y + r() * o.espalha * .6; p.z = a.z + pm(o.espalha); p.vx = pm(.9); p.vy = rr(.6, 1.6) * o.alto * 2;
       p.vz = pm(.9); p.alvo = ate; }, this, o.exato); return this; }
     // a cena, se ela quiser ouvir
-    clarao(cor, f, s) { f *= this.calmo ? .04 : .11; if (T.Cena && T.Cena.clarao) T.tenta('clarão', () => T.Cena.clarao(cor && cor.isColor ? cor : new Cor(cor || '#fff'), f, s || .25)); }
+    clarao(cor, f, s) { f *= this.calmo ? .025 : .055; if (T.Cena && T.Cena.clarao) T.tenta('clarão', () => T.Cena.clarao(cor && cor.isColor ? cor : new Cor(cor || '#fff'), f, s || .25)); }
     treme(f, s) { if (!this.calmo && T.Cena && T.Cena.treme) T.tenta('treme', () => T.Cena.treme(f, s || .3)); }
     escurece(k, s) { if (T.Cena && T.Cena.escurece) T.tenta('escurece', () => T.Cena.escurece(k, s || .3)); }
     brasas(k) { if (T.Cena && T.Cena.brasas) T.tenta('brasas', () => T.Cena.brasas(k)); }

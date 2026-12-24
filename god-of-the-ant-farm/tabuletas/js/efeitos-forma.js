@@ -301,12 +301,13 @@ void main() {
   else if (uPad > .5) { pad = pow(n2.y, 6.) * 1.5; }
   float d = max(dot(N, uSol), 0.);
   vec3 H = normalize(uSol + V), R = reflect(-V, N);
-  float sp = pow(max(dot(N, H), 0.), mix(120., 10., ru)) * mix(2.4, .18, ru);
+  float sp = pow(max(dot(N, H), 0.), mix(120., 10., ru)) * mix(1.8, .18, ru);
   float en = exp(-pow((R.y - .62) * 3.2, 2.)) * .95 + exp(-pow((R.x + R.y * .3 - .5) * 5., 2.)) * .5 + .12 + .25 * max(R.y, 0.);
   vec3 amb = mix(vec3(.11, .08, .07), vec3(.34, .3, .28), N.y * .5 + .5);
-  vec3 lit = base * (1. - me) * (amb + d * vec3(1.3, 1.08, .84)) + base * me * (en * vec3(1.35, 1.12, .82) + amb * .4) + mix(vec3(1.), base, me) * sp * vec3(1.2, 1., .8);
+  vec3 lit = base * (1. - me) * (amb + d * vec3(1.3, 1.08, .84)) + base * me * (en * vec3(1.35, 1.12, .82) + amb * .4) + mix(vec3(.14), base, me) * sp * vec3(1.2, 1., .8);
   vec3 lz = uAura * (fr * 1.9 + .13 + .5 * pow(n1.y, 5.) + sp * .5 + pad * .8);
   vec3 c = mix(lz, lit + uAura * (fr * br + pad * br), so) + uAura * bo * 3.;
+  c /= 1. + max(max(c.r, max(c.g, c.b)) - .7, 0.) * .45;
   float a = mix(clamp(fr * 1.1 + .15 + pad * .4 + bo, 0., 1.), 1., so) * uQ.w;
   gl_FragColor = sai(c, a, (1. - so) * .9);
 }

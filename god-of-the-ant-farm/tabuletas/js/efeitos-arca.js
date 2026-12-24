@@ -144,7 +144,7 @@
       tabs = minhas ? R.map((_, i) => T.tenta('arca.tabuleta', () => Tb.nova(o.ids ? o.ids[i] : null, { povo: pv }))).filter(Boolean) : o.tabuletas.slice(0, nt), pai = g.parent;
       for (const t of tabs) { t.obj.visible = false; if (t.obj.parent !== pai) pai.add(t.obj); }
     const cama = T.Cena && T.Cena.camera, dist = () => (cama ? cama.position.distanceTo(p0) : 7), meia = () => (cama ? Math.tan(cama.fov * Math.PI / 360) * dist() * .8 * cama.aspect : 1.5),
-      esc = () => Math.min(.86, meia() * 2 / (nt * 1.13)), lugar = i => p0.clone().addScaledVector(cam.cima, (.07 + H) * S + esc() * .92).addScaledVector(cam.frente,
+      esc = () => Math.min(.86, meia() * 2 / (nt * 1.24)), lugar = i => p0.clone().addScaledVector(cam.cima, (.07 + H) * S + esc() * .92).addScaledVector(cam.frente,
       dist() * .2).addScaledVector(cam.lado, (i - (nt - 1) / 2) * esc() * 1.13).addScaledVector(cam.cima, -.05 * Math.pow(i - (nt - 1) / 2, 2));
     const boca = (a, b) => g.localToWorld(new V3(a * W * .5, .07 + H, b * P * .5)), dentro = p0.clone().addScaledVector(U, (.05 + H) * S), viva = { obj: g, tabuletas: tabs, lugar, melhor };
       let forca = 0, treme = 0, aberta = 0, saiu = 0, saindo = null;
@@ -179,7 +179,10 @@
       c.em(t + .7, () => { const b = c.cartao('borda', { p: x.obj.position.clone(), larg: 1, alto: 1.25, e: [.5, .07, .55, 1.25], c1: q, c2: CLARO, luz: .7, alfa: 0 }); x.arcaB = b;
       c.sempre(tt => { const l = new E.Lugar(x.obj); b.p.copy(l.em(0, 0, 0)); b.x = l.x; b.y = l.y; b.larg = l.esc;
       b.alfa = (x.arcaV ? .35 : .8) * (.8 + .2 * Math.sin(tt * 3 + i)) * (1 - (x.arcaF || 0)); }); }); }); return depois(.75 + nt * .14, k => { saiu = Math.max(.001, k); }); };
-    viva.vira = i => { const x = tabs[i]; if (!x || x.arcaV || x.arcaVai) return Promise.resolve(); x.arcaVai = 1;
+    // (a pintura vem do disco: nenhuma se vira com a face em branco; ao fim de três segundos vira como estiver)
+    const prontas = new Set(); for (const x of tabs) { if (x.pronta && x.pronta.then) x.pronta.then(() => prontas.add(x), () => prontas.add(x)); else prontas.add(x); }
+    viva.vira = i => { const x = tabs[i]; if (!x || x.arcaV || x.arcaVai) return Promise.resolve(); if (!prontas.has(x)) {
+      return Promise.race([x.pronta, T.espera(3000)]).catch(() => { }).then(() => { prontas.add(x); return viva.vira(i); }); } x.arcaVai = 1;
       const n = raro(R[i])[1], q = E.toca('revela', { para: x, raridade: R[i], povo: x.povo || (o.ids && o.ids[i] ? String(o.ids[i]).split('.')[0] : pv) }), s = n === 4 ? 1.02 : .02, t = c.t;
       if (n === 4) c.vai(t, t + 1, () => { x.arcaV = 0; }); c.vai(t + s, t + s + .34, k => { x.arcaV = Math.max(.001, suave(k)); }); return q.fim; };
     viva.sai = () => saindo || (saindo = depois(.5, k => { aberta *= 1 - k * .2; g.scale.setScalar(Math.max(.001, S * (1 - entra(k)))); g.position.y = p0.y - .2 * k;

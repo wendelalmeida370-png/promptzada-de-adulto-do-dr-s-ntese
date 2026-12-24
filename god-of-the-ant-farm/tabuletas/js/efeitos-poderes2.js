@@ -178,7 +178,7 @@ void main() {
   def('muralha', { dura: 1.35, contato: .65, faz(c) {                       // blocos caem um a um entre as duas e fazem o muro
     const n = 11, L = c.A, up = L.deitada ? U : L.y.clone(), d = L.rumo(c.B.p), x = L.deitada ? new V3().crossVectors(d, U).normalize() : L.x.clone(),
       p0 = L.deitada ? L.sob().addScaledVector(d, Math.abs(d.x) > .7 ? .68 : .84) : L.em(0, -.74, .3),
-      im = c.poe(new THREE.InstancedMesh(E.pecaGeo('bloco'), E.luzida({ solido: 1, aura: c.luz, brilho: .25, k: 1.1, pad: 1, cor: '#ffffff' }), n)), o3 = new THREE.Object3D(), B = [];
+      im = c.poe(new THREE.InstancedMesh(E.pecaGeo('bloco'), E.luzida({ solido: 1, aura: c.luz, brilho: .25, k: 1.1, pad: 1, cor: '#b08a58' }), n)), o3 = new THREE.Object3D(), B = [];
     im.frustumCulled = false; im.renderOrder = 1020; im.onBeforeRender = E.vePano;
       for (const [linha, q] of [[0, 4], [1, 3], [2, 4]]) for (let i = 0; i < q;
       i++) B.push({ x: (i - (q - 1) / 2) * .345, y: .1 + linha * .2, t: .02 + linha * .16 + i * .035 + r() * .02, g: pm(.06), e: r() });
@@ -189,7 +189,7 @@ void main() {
       im.setMatrixAt(i, o3.matrix); }); im.instanceMatrix.needsUpdate = true; });
     for (const b of B) c.em(b.t + .15, () => { const p = p0.clone().addScaledVector(x, b.x).addScaledVector(up, b.y - .08);
       c.graos(K.poeira(c3('#cdb893'), { t: [.05, .12] }), 5, bola(p, .1, .7)); c.treme(.09, .1); }); c.anel(.65, p0.clone().addScaledVector(L.z, .02), { larg: 1.6 });
-      c.vai(.62, .9, k => { im.material.brilho = .25 + 2.6 * vaiVolta(k); }); halo(c, .6, .55, c.A); c.vai(1, 1.35, k => { im.material.k = 1.1 * (1 - k); });
+      c.vai(.62, .9, k => { im.material.brilho = .25 + .9 * vaiVolta(k); }); halo(c, .6, .55, c.A); c.vai(1, 1.35, k => { im.material.k = 1.1 * (1 - k); });
       c.jorra(1, 1.25, K.poeira(c3('#cdb893'), { t: [.05, .12] }), 90, p => pinta(p, tm.copy(p0).addScaledVector(x, pm(.7)).addScaledVector(up, rr(0, .6))));
   } });
   def('renasce', { dura: 1.45, contato: .85, faz(c) {                       // cinzas, a brasa, e a tabuleta inteira de novo entre duas asas de fogo
@@ -243,17 +243,17 @@ void main() {
     const a = E.noTampo(monte(c), .1), b = E.noTampo(mao(c), .1), cor = c3('#ff4a62'), m = c.poe(E.peca('novelo', { aura: c3('#ff9a9a'), solido: 1, brilho: .6, k: 0 })),
       P = [b, E.noTampo(c.A.em(-.6, -.7, 0), .1), E.noTampo(c.M, .1), E.noTampo(c.A.em(.8, -.3, 0), .1), a], cv = new THREE.CatmullRomCurve3(P.map(p => p.clone().setY(Math.max(p.y, E.chao + .16))),
       false, 'centripetal'), po = (u, o) => cv.getPoint(u, o); m.scale.setScalar(.8); c.vai(0, .12, k => { m.material.k = 1.1 * k; });
-    const f = c.fita({ tipo: 'risco', n: 56, cor, luz: 1.3, larg: .026, a1: 0, fn: (u, t, o) => { po(u, o); o.y = Math.max(E.chao + .03, o.y - .12 + .02 * Math.sin(u * 40)); } });
+    const f = c.fita({ tipo: 'risco', n: 56, cor, luz: 1.3, larg: .05, a1: 0, fn: (u, t, o) => { po(u, o); o.y = Math.max(E.chao + .03, o.y - .12 + .02 * Math.sin(u * 40)); } });
       c.vai(.05, .5, k => { const e = suave(k); po(e, m.position); m.rotation.set(-e * 12, e * 5, -e * 9); f.a1 = e; m.scale.setScalar(.8 * (1 - .55 * e)); });
       c.em(.5, () => c.graos(K.po(cor), 26, bola(a, .15, 1))); c.vai(.5, .62, k => { m.material.k = 1.1 * (1 - k); });
-    c.em(.52, () => { const q = c.cartao('brilho', { p: a, larg: .28, c1: cor, c2: CLARO, luz: 1.8 });
+    c.em(.52, () => { const q = c.cartao('brilho', { p: a, larg: .34, c1: cor, c2: c3('#ffb0a8'), luz: 1.1 });
       c.vai(.52, .8, k => { const e = suave(k); f.a1 = 1 - e; po(1 - e, q.p); if (r() < .7) c.graos(K.po(cor), 2, bola(q.p.clone(), .06, .5)); if (k >= 1) q.morto = 1; }); });
       c.anel(.8, b, { olho: 1, cor, larg: .9, dura: .35 }); c.em(.8, () => c.graos(K.faisca(cor, { g: 1 }), 26, bola(b, .1, 1.8)));
   } });
   def('guia', { dura: 1.5, contato: 1.05, faz(c) {                          // uma barca pequena atravessa a mesa com a tabuleta dentro, a lanterna na proa
     const a = (c.o.submundo ? new E.Lugar(c.o.submundo).p : c.flutua ? c.B.em(-.3, -.5, 0) : c.A.em(1.5, .55, 0)).clone(), b = E.noTampo(mao(c), .12),
       cv = (a.copy(E.noTampo(a, .1)), new THREE.QuadraticBezierCurve3(a, a.clone().lerp(b, .5).addScaledVector(cam.lado, -.75).setY(E.chao + .1), b)), g = new THREE.Group(),
-      m = E.peca('barca', { aura: c.luz, solido: .95, brilho: .6, k: 0 }), tb = E.peca('sacrificada', { aura: c.luz, solido: .9, brilho: 1.4, k: 0, cor: c.cor }); tb.scale.setScalar(.27);
+      m = E.peca('barca', { aura: c.luz, solido: .95, brilho: .6, k: 0 }), tb = E.peca('cartinha', { aura: c.luz, solido: 1, brilho: .3, k: 0, cor: c.cor }); tb.scale.setScalar(.27);
       tb.position.set(-.05, .12, 0); tb.rotation.set(0, .4, .12); g.add(m, tb); c.poe(g); g.scale.setScalar(1.12);
     const agua = c.marca('ondas', { p: a.clone(), larg: .8, alto: 1, soma: .6, c1: c3('#3f8fb0'), c2: c3('#d2f4ff'), luz: 1.1 }); c.vai(0, .18, k => { m.material.k = tb.material.k = 1.1 * k; });
       const p = new V3(), q = new V3(), lz = c.cartao('brilho', { p: a, larg: .5, c1: c3('#ffb04a'), c2: CLARO, luz: 1.6 });
@@ -269,7 +269,7 @@ void main() {
       c.anel(1.05, b, { olho: 1, larg: .9, dura: .35 });
   } });
   def('furto', { dura: 1.35, contato: .7, faz(c) {                          // uma mão de sombra entra pela mão do outro e traz uma
-    const a = maoDela(c, .75), b = mao(c), za = E.longe(a), zb = E.longe(b), tb = c.poe(E.peca('sacrificada', { aura: c3('#b48cff'), solido: .95, brilho: 1.4, k: 0, cor: '#3a2a4a' }));
+    const a = maoDela(c, .75), b = mao(c), za = E.longe(a), zb = E.longe(b), tb = c.poe(E.peca('cartinha', { aura: c3('#b48cff'), solido: 1, brilho: .45, k: 0, cor: '#5a2f52' }));
       tb.scale.setScalar(.34 * za); tb.quaternion.copy(daTela()); tb.position.copy(a); maoDe(c, .02, 1.05, b, a, { agarra: .42, leva: b, esc: 1.15, n: cam.frente.clone() });
       c.vai(.3, .46, k => { tb.material.k = 1.1 * k; }); c.em(.46, () => { c.graos(K.sombra(), 26, bola(a, .15, 1)); c.treme(.15, .15); });
     c.vai(.46, 1.05, k => { const e = suave(k); tb.scale.setScalar(.34 * mix(za, zb, e)); tb.position.copy(a).lerp(b, e).addScaledVector(U, .2 * vaiVolta(k) * zb); tb.quaternion.copy(daTela());
@@ -504,10 +504,12 @@ void main() {
   } });
   def('mordida', { dura: 1.15, contato: .5, faz(c) {                        // duas presas cravam no monte de glória do outro, e o ouro escorre
     const p = (c.o.gloria ? new E.Lugar(c.o.gloria).p : !c.B.obj && c.o.para ? c.B.p : c.B.em(.1, .3, .14)).clone(), z = E.longe(p), cor = c3('#a8ff5a');
-      for (const s of [-1, 1]) { const f = c.fita({ tipo: 'risco', n: 14, cor: c3('#fff4dc'), luz: 1.2, larg: u => (.085 * (1 - u) + .003) * z,
-      fn: (u, t, o) => { o.copy(p).addScaledVector(cam.lado, s * z * (.16 + .1 * Math.sin(u * 1.8))).addScaledVector(cam.cima, (.62 * (1 - u) + d.v) * z).addScaledVector(cam.frente,
+      for (const s of [-1, 1]) { const f = c.fita({ tipo: 'risco', n: 14, cor: c3('#fff4dc'), luz: 1, larg: u => (.13 * Math.pow(1 - u, .7) + .003) * z,
+      fn: (u, t, o) => { o.copy(p).addScaledVector(cam.lado, s * z * (.16 + .1 * Math.sin(u * 1.8))).addScaledVector(cam.cima, (.74 * (1 - u) + d.v) * z).addScaledVector(cam.frente,
       .2 * z * (1 - u)); } }), d = { v: 1 }; c.vai(0, .36, k => { d.v = .55 - .1 * suave(k); f.alfa = Math.min(1, k * 4); }); c.vai(.36, .5, k => { d.v = .45 * (1 - entra(k)); });
       c.vai(.78, 1.1, k => { d.v = .5 * suave(k); f.alfa = 1 - k; }); c.em(.5, () => c.graos(K.faisca(cor), 18, leque(p.clone().addScaledVector(cam.lado, s * .2 * z), cam.frente, 1.4, [.8, 2.6]))); }
+    const cobra = c.sinal(E.sinal('serpente'), { p: p.clone().addScaledVector(cam.cima, .92 * z), esc: .34 * z, luz: 1.3, cor, larg: .07 * z }); c.vai(0, .32, k => { cobra.k = suave(k); });
+    c.vai(.36, .5, k => { cobra.p.copy(p).addScaledVector(cam.cima, (.92 - .3 * entra(k)) * z); }); c.vai(.85, 1.12, k => { cobra.alfa = 1 - k; });
     c.em(.5, () => { c.treme(.4, .25); c.graos(K.po(OURO, { g: 3.5, onda: .4, vira: 8, pousa: .8, s: [18, 19, 31] }), 40, bola(p, .12, 1.6)); }); c.anel(.5, p, { olho: 1, cor, larg: 1.1 * z });
       c.jorra(.5, .95, K.gota(cor, { t: [.02, .05] }), 40, bola(p, .15, .5)); c.jorra(.5, 1, K.fumaca(c3('#5a8a3a'), { t: [.08, .16], alfa: .3 }), 20, bola(p, .1, .2));
   } });

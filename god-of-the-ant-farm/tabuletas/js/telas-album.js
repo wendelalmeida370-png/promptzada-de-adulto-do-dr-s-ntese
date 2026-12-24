@@ -71,7 +71,7 @@
     const palco = q('.ct-palco'), d3 = q('.ct-3d'), info = q('.ct-info'); let ry = -28, rx = 8, vy = 0, vx = 0, alvoY = 0, dedo = null, vivo = true, ant = 0, parado = 0; limpa(() => { vivo = false; });
     const estrela = d => { const f = e.destinos[d.k], l = [...lista(d.a), ...lista(d.b)].filter(x => x !== id), nomes = l.map(x => C(x).nome).join(' ou ');
       return `<li class="${f ? '' : 'nao'}">${A.icone('estrela')}<span><b class="nome">${f ? T.esc(d.nome) : 'Um destino por descobrir'}</b>${f ? ' com ' + T.esc(nomes) + '. ' + T.esc(d.linha) :
-      'Ela tem história com alguém. Jogue as duas e veja.'}</span></li>`; };
+      '. Ela tem história com alguém. Jogue as duas e veja.'}</span></li>`; };
     const texto = () => {
       const c = C(id), tem = K.tem(e, id), our = K.dourada(e, id), Rg = T.Regra, P = Rg && Rg.PODERES || {}, n = K.quantas(e, id);
       if (!tem) return `<div class="ct-cab"><small>${K.NOME_RAR[c.rar]} · ${T.POVOS[c.povo].nome}</small><h2 class="nome">Ainda um vulto</h2></div><p class="ct-pista">${T.esc(J.dica(e, id))}</p>`;

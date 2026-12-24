@@ -30,9 +30,11 @@
   };
   B.arma = (nome, o) => Object.assign({ povo: B.povo, de: B.tab[0], para: B.tab[1], tabuletas: B.tab, forca: 3, altar: new V3().copy(C.marcas().altar) }, B.caso && B.caso(nome) || {}, o || {});
   // a arca: sem as duas do duelo, com o olho que as telas usam para ela
-  B.caso = nome => { const so = /^(arca|vitoria|derrota|milagre-|oferenda-desce|conjunto|dobra)/.test(nome); for (const t of B.tab) t.obj.visible = !so;
+  let ultimoCaso = ''; B.caso = nome => { if (ultimoCaso === 'arca' && nome !== 'arca') B.duelo(); ultimoCaso = nome;
+    const so = /^(arca|vitoria|derrota|milagre-|oferenda-desce|conjunto|dobra)/.test(nome); for (const t of B.tab) t.obj.visible = !so;
     if (nome === 'arca') { C.camara('arca', .01); for (let i = 0; i < 3; i++) C.quadro(.02);
-    return { para: null, de: null, tabuletas: null, tipo: q.get('tipo') || 'bronze', raridades: (q.get('rar') || 'incomum,rara,unica').split(',') }; } return {}; };
+    const R = (q.get('rar') || 'incomum,rara,unica').split(','), meus = r => Object.values(T.CARTAS).filter(x => x.povo === B.povo && x.rar === r);
+      return { para: null, de: null, tabuletas: null, tipo: q.get('tipo') || 'bronze', raridades: R, ids: R.map((r, i) => (meus(r)[i % Math.max(meus(r).length, 1)] || {}).id || null) }; } return {}; };
   // '+nome' é um dos que ficam (T.Efeitos.poe) na minha tabuleta
   B.toca = (nome, o) => { if (nome[0] !== '+') return E.toca(nome, B.arma(nome, o)); B.caso(nome);
     const tira = E.poe(nome.slice(1), B.tab[0].obj, Object.assign({ povo: B.povo, tabuleta: B.tab[0] }, o || {})); return { ato: { dura: 2.4, ve: 1 }, tira }; };
@@ -52,7 +54,11 @@
       g.font = '600 15px system-ui'; g.fillText((i ? '' : (nome || '') + '  ') + tempos[i].toFixed(2), (i % col) * w * z + 6, Math.floor(i / col) * h * z + 18); if (i % 3 === 2) await 0; }
     B.ultima = cont; return f;
   };
-  B.png = async (nome, o, tempos, col, corte) => { const f = await B.folha(nome, o, tempos, col, corte); const r = f.toDataURL('image/jpeg', .88); if (T.Efeitos) E.limpa(); return r; };
+  B.png = async (nome, o, tempos, col, corte) => {
+    if (nome === 'arca') { const R = B.caso('arca'), tt = R.raridades.map((_, i) => T.Tabuleta.nova(R.ids[i], { povo: B.povo })); await Promise.race([Promise.all(tt.map(t => t.pronta)), T.espera(20000)]);
+      o = Object.assign({ tabuletas: tt }, o || {}); }
+    const f = await B.folha(nome, o, tempos, col, corte); const r = f.toDataURL('image/jpeg', .88); if (T.Efeitos) E.limpa();
+    if (nome === 'arca') for (const t of o.tabuletas) { t.obj.removeFromParent(); t.solta(); } return r; };
   await B.mesa(B.povo); await E.prepara(); if (q.has('deitada') || q.has('pose')) await B.pose(q.get('pose') || 'duelo'); else B.duelo();
   // a mão
   const pv = document.getElementById('povo'), ps = document.getElementById('pose'), pa = document.getElementById('painel');

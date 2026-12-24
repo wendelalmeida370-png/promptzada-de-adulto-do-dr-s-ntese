@@ -240,7 +240,7 @@
   const grandeSinal = (c, nome, p, esc, t, d, o) => { const s = c.sinal(E.sinal(nome), Object.assign({ p, esc, luz: 1.5, larg: .05, junto: .4 }, o)); c.vai(t, t + d, k => { s.k = suave(k); });
     c.vai(1.95, 2.5, k => { s.alfa = 1 - k; }); return s; };
   def('milagre-romano', { dura: 2.5, contato: 1.3, faz(c) {                 // o Triunfo: um arco de mármore de luz, os estandartes, a coroa que desce, as rosas
-    const { p } = inicio(c), y = cam.cima, x = cam.lado, b = E.cabe(p, 1.72), V = [], mk = (n, o) => { const m = c.poe(E.peca(n, Object.assign({ aura: OURO, solido: .7, brilho: .8, k: 0 }, o)));
+    const { p } = inicio(c), y = cam.cima, x = cam.lado, b = E.cabe(p, 1.72), V = [], mk = (n, o) => { const m = c.poe(E.peca(n, Object.assign({ aura: OURO, solido: 1, brilho: .3, k: 0 }, o)));
       V.push(m); return m; };
     const arco = []; for (const [i, w] of [[-1, .95], [1, .95], [-1, .42], [1, .42]].map((q, j) => [q[0] * q[1], j])) { const m = mk('coluna');
       m.position.copy(b).addScaledVector(x, i).addScaledVector(U, -.02); m.scale.set(1.35, .72, 1.35); m.quaternion.setFromUnitVectors(U, y); arco.push(m); void w;
@@ -340,7 +340,7 @@ void main() {
       c.anel(1.3, o0, { olho: 1, larg: 1.9, cor: c3('#ff6a3a') });
       for (let i = 0; i < 5; i++) c.raio(.75 + i * .12, c.ceu(p, 2.6, .1).addScaledVector(cam.lado, pm(1.3)), p.clone().add(tm.set(pm(1.4), 0, pm(1))).clone(),
       { cor: c3('#8fb8ff'), larg: .09, vezes: 2, dura: .14, galhos: 3 }); c.jorra(1.3, 2.1, K.cinza(), 60, q => { bola(o0, .5, .8)(q); });
-      fundoDe(c, .1, 2.3, 'geada', { larg: 1.9, c1: c3('#9cc8ff'), c2: c3('#eaf4ff'), luz: .6, e: [1, .5] });
+      fundoDe(c, .1, 2.3, 'geada', { larg: 1.9, c1: c3('#4f86c8'), c2: c3('#bcd8f4'), luz: .32, e: [.92, .5] });
   } });
   def('milagre-asteca', { dura: 2.5, contato: 1.3, faz(c) {                 // o Quinto Sol: um disco de pedra gravado gira, se acende por dentro e nasce, com plumas em raio e flores
     const y = cam.cima, p = E.cabe(inicio(c).p, 1.9), o0 = p.clone().addScaledVector(y, .85).addScaledVector(cam.frente, .1),
@@ -457,19 +457,19 @@ void main() {
       q.alto = (1.25 + .95 * alto + .3 * Math.sin(t * 5 + fz)) * m * (.4 + .6 * f); q.eixo = y; q.alfa = k * f; } ac += dt * 9 * k * f;
       while (ac > 1) { ac--; E.graos(K.brasa({ t: [.012, .03], g: -.9, vida: [.5, 1.1] }), 1, daBorda(L, .12 * z, .5 * z)); } };
   });
-  defFica('brasas', (s, o) => { let ac = 0; const g = s.cartao('brilho', { p: s.L.p, larg: .5, c1: c3('#ff6a1a'), c2: c3('#ffc27a'), luz: .6, alfa: 0 });
-    return (k, dt, t) => { const L = s.L, f = o.forca || 1, z = L.esc; g.p.copy(L.p); g.larg = .55 * z * f; g.alfa = k * (.6 + .15 * Math.sin(t * 5) + .1 * Math.sin(t * 13)); ac += dt * 14 * f * k;
-    while (ac > 1) { ac--; E.graos(K.brasa({ g: -1.1, vida: [.7, 1.5], t: [.012, .032] }), 1, bola(L.p, .18 * z, .35 * z)); } }; });
+  defFica('brasas', (s, o) => { let ac = 0; const g = s.cartao('brilho', { p: s.L.p, larg: .5, c1: c3('#ff6a1a'), c2: c3('#ffc27a'), luz: 1, alfa: 0 });
+    return (k, dt, t) => { const L = s.L, f = o.forca || 1, z = L.esc; g.p.copy(L.p); g.larg = 1.05 * z * f; g.alfa = k * (.6 + .15 * Math.sin(t * 5) + .1 * Math.sin(t * 13)); ac += dt * 26 * f * k;
+    while (ac > 1) { ac--; E.graos(K.brasa({ g: -1.1, vida: [.7, 1.5], t: [.012, .032] }), 1, daBorda(L, .1 * z, .4 * z)); } }; });
   // a aura: um sopro de luz do povo em volta (a escolhida, a única)
   defFica('aura', (s, o) => { const cor = c3(o.cor || s.pal.luz), b = s.cartao('borda', { p: s.L.p, larg: 1, alto: 1.25, e: [.5, .13, .5, 1.25], c1: cor, c2: CLARO, luz: .8, alfa: 0 });
     let ac = 0; return (k, dt, t) => { const L = s.L, z = L.esc; b.p.copy(L.em(0, 0, .01)); b.x = L.x; b.y = L.y; b.larg = z; b.e[1] = .1 + .04 * Math.sin(t * 2.2);
     b.alfa = k * (.7 + .2 * Math.sin(t * 2.2)) * (o.forca || 1); ac += dt * 7 * k;
     while (ac > 1) { ac--; E.graos(K.po(cor, { g: -.25, vida: [.8, 1.6], t: [.01, .022] }), 1, daBorda(L, .08 * z, .15 * z)); } }; });
-  defFica('neve', (s, o) => { let ac = 0; const b = s.cartao('geada', { p: s.L.p, larg: .5, alto: 1.4, soma: .3, c1: c3('#9cc8ff'), c2: c3('#eef6ff'), luz: .8, alfa: 0, e: [1, .5] });
-    return (k, dt) => { const L = s.L, z = L.esc; b.p.copy(L.em(0, 0, .05)); b.x = L.x; b.y = L.y; b.larg = .5 * z; b.alfa = k * .75; b.e[0] = k; ac += dt * 16 * k;
-    while (ac > 1) { ac--; E.graos(E.receita({ s: 13, t: [.02, .04].map(q => q * 1), vida: [1, 1.8], cor: c3('#eef6ff'), soma: .3, g: .3, onda: .9, vira: 3, pousa: .5 }), 1,
+  defFica('neve', (s, o) => { let ac = 0; const b = s.cartao('borda', { p: s.L.p, larg: 1, alto: 1.25, e: [.5, .1, .5, 1.25], c1: c3('#8fc0ff'), c2: c3('#eef6ff'), luz: .8, alfa: 0 });
+    return (k, dt) => { const L = s.L, z = L.esc; b.p.copy(L.em(0, 0, .05)); b.x = L.x; b.y = L.y; b.larg = z; b.alfa = k * .75; ac += dt * 26 * k;
+    while (ac > 1) { ac--; E.graos(E.receita({ s: 13, t: [.025, .05], vida: [1, 1.8], cor: c3('#eef6ff'), soma: .3, g: .3, onda: .9, vira: 3, pousa: .5 }), 1,
     p => { pinta(p, L.em(pm(.6), rr(.5, .9), rr(.1, .4), tm)); p.vy = -.2; }); } void o; }; });
-  defFica('poeira', (s, o) => { let ac = 0; return (k, dt) => { const L = s.L, R = o.raio || 1.4; ac += dt * (o.forca || 1) * 7 * k;
+  defFica('poeira', (s, o) => { let ac = 0; return (k, dt) => { const L = s.L, R = o.raio || 1.4; ac += dt * (o.forca || 1) * 16 * k;
     while (ac > 1) { ac--; E.graos(K.poeira(c3(o.cor || '#ffd9a0'), { t: [.006, .014], alfa: .55, g: -.03, ar: .4, onda: .35, vida: [2.4, 4.4], cresce: 1, soma: .5 }), 1, p => { p.x = L.p.x + pm(R);
     p.y = L.p.y + rr(.1, 1.4); p.z = L.p.z + pm(R); p.vx = pm(.05); p.vz = pm(.05); p.vy = 0; }); } }; });
   defFica('firme', s => { const n = 11, im = s.poe(E.rochas(s.L, n, c3(s.pal.luz), .62)); return k => { for (let i = 0; i < n; i++) im.poe(i, mola(k)); }; });
