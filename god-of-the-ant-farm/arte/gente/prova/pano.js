@@ -58,6 +58,8 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
 `;
   const DIRETA = `
 	float pnNL = dot( geometryNormal, directLight.direction ), pnNV = saturate( dot( geometryNormal, geometryViewDir ) ); vec3 pnLz = directLight.color * mix( 1.0, smoothstep( 0.05, 0.55, pnAO ), 0.65 );
+	// (by a flame the wool keeps its own dye: a part of the orange out of the light, as from the skin and the hair — less, so the face stays the warm one)
+	if ( gpLuz.w > 0.5 ) pnLz = mix( pnLz, vec3( dot( pnLz, vec3( 0.30, 0.59, 0.11 ) ) ) * 0.94, 0.32 );
 	// (the light goes into the nap and comes out a little past the edge of the shade, with the wool's own colour)
 	float pnD0 = saturate( ( pnNL + 0.24 ) / 1.24 ); vec3 pnBd = mix( pnFun * 1.02, vec3( 1.0 ), smoothstep( - 0.05, 0.42, pnNL ) ); reflectedLight.directDiffuse += pnLz * pnD0 * pnD0 * 0.96 * pnBd * BRDF_Lambert( material.diffuseColor );
 	// (the hair that stands on it: a halo where the eye skims the cloth, strongest when the lamp is behind)
@@ -68,7 +70,9 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
   const SALA = `
 	{
 		vec3 al = min( material.diffuseColor * 1.15, vec3( 0.9 ) ), mb = max( vec3( 0.09 + 0.91 * pnAO ), ( ( pnAO * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * pnAO + ( 2.7552 * al + 0.6903 ) ) * pnAO ); float nv = saturate( dot( geometryNormal, geometryViewDir ) );
-		vec3 irr = reflectedLight.indirectDiffuse / max( material.diffuseColor, vec3( 0.02 ) ); reflectedLight.indirectDiffuse *= mb * mix( pnFun, vec3( 1.0 ), smoothstep( 0.1, 1.15, pnAO ) ); reflectedLight.indirectSpecular = irr * pnPel * pow( 1.0 - nv, 3.0 ) * 0.30 * pnAO;
+		vec3 irr = reflectedLight.indirectDiffuse / max( material.diffuseColor, vec3( 0.02 ) ); reflectedLight.indirectDiffuse *= mb * mix( pnFun, vec3( 1.0 ), smoothstep( 0.1, 1.15, pnAO ) );
+		if ( gpLuz.w > 0.5 ) { vec3 b = reflectedLight.indirectDiffuse / max( material.diffuseColor, vec3( 0.02 ) ); reflectedLight.indirectDiffuse = mix( b, vec3( dot( b, vec3( 0.30, 0.59, 0.11 ) ) ), 0.32 ) * max( material.diffuseColor, vec3( 0.02 ) ); }
+		reflectedLight.indirectSpecular = irr * pnPel * pow( 1.0 - nv, 3.0 ) * 0.30 * pnAO;
 	}
 `;
   // (it looks at the second shadow from a little off itself, the more the light skims it: its own triangles leave no scratch, and the folds' shade is the sky's, baked)

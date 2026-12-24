@@ -67,9 +67,9 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 	if ( dentro > 0.01 ) {
 		// (a hall: dark, with its tall windows where the day comes in, and columns; at night its fire low and wide)
 		float j = az * 1.9099, k = abs( fract( j ) - 0.5 ), lj = larg + 0.05, jan = smoothstep( 0.19 + lj, 0.19 - lj, k ) * smoothstep( 0.16 - lj, 0.16 + lj, w.y ) * smoothstep( 0.66 + 2.0 * lj, 0.66 - 2.0 * lj, w.y ) * step( 0.45, fract( sin( floor( j ) * 12.9898 ) * 43758.5453 ) );
-		vec3 s = ceu * ( 0.10 + 0.25 * smoothstep( 0.2, - 0.5, w.y ) + 2.8 * jan ); float q = dot( w, df ); s += fogo * ( 0.22 + 0.30 * smoothstep( 0.1, - 0.6, w.y ) + 0.8 * pow( saturate( q ), 26.0 ) + 0.8 * pow( saturate( q ), 5.0 ) ); f = mix( f, s, dentro );
+		vec3 s = ceu * ( 0.10 + 0.25 * smoothstep( 0.2, - 0.5, w.y ) + 2.8 * jan ); float q = dot( w, df ); s += fogo * ( 0.22 + 0.30 * smoothstep( 0.1, - 0.6, w.y ) + 0.8 * pow( saturate( q ), 5.0 ) ); f = mix( f, s, dentro );
 		// (and by night the fire's own touch, high on the pupil's edge by its side, as out of doors the sky's)
-		vec3 lf = df * oV, dc2 = normalize( vec3( 0.34 * smoothstep( - 0.25, 0.25, lf.x ) - 0.17, 0.44, 0.84 ) ); toque += fogo * dentro * 260.0 * ( 1.0 - oMole ) * smoothstep( 0.115 + larg, 0.115 - larg - 0.05, acos( clamp( dot( r, dc2 ), - 1.0, 1.0 ) ) );
+		vec3 lf = df * oV, dc2 = normalize( vec3( 0.34 * smoothstep( - 0.25, 0.25, lf.x ) - 0.17, 0.44, 0.84 ) ); toque += fogo * dentro * 260.0 * ( 1.0 - oMole ) * smoothstep( 0.138 + larg, 0.138 - larg - 0.05, acos( clamp( dot( r, dc2 ), - 1.0, 1.0 ) ) );
 	}
 	float e; float p = oPalp( oP, r, 0.28 + larg, e ), fio = 0.62 + 0.38 * sin( r.x * 46.0 + 3.0 * sin( r.x * 9.0 ) ); e *= mix( 0.5, fio, smoothstep( 0.10, 0.03, oLarg ) );
 	// (the brow and the nose are before the eye too: dark, the colour of flesh in shade)
