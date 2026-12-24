@@ -40,14 +40,24 @@
 
   // ------------------------------ the walls ------------------------------
   const cal = (S, K, k, y0, y1, q) => K.parede(k, Object.assign({ de: y0, ate: y1, tile: 'reboco-branco', sai: 0.012, cor: CAL }, q));
+  // the foot of a wall up to yd, of the tile given: under a low window it goes on up to its frame
+  function dado(S, K, k, yd, tile, cor, sem) { const q = { de: PE, tile, sai: 0.024, cor }; for (const [a, b] of livres(S, K, k, 0.3, yd, (sem[k] || []).map(q => [q.u0, q.u1]))) K.parede(k, Object.assign({ u0: a, u1: b, ate: yd }, q)); for (const v of K.vaos(k, 'janela')) { const y = v.y0 - MJ; if (y > PE + 0.12 && y <= yd) K.parede(k, Object.assign({ u0: v.u0 - MJ, u1: v.u1 + MJ, ate: y }, q)); } }
+  // a stroke of red (of the red plaster between its lines: a long one goes to and fro in one of its squares)
+  function risco(S, K, k, a, b, c, d) { const F = S.lados[k], w = 0.022, x = b - a > d - c, L = x ? b - a : d - c; if (L < 0.005) return; const n = Math.max(1, Math.ceil(L / 0.9)), g = L / n / 2.4, z = q => 0.05 + (Math.round(q * n) % 2 ? g : 0); K.superficie({ tile: 'reboco-polido', nu: x ? n : 1, nv: x ? 1 : n, f: (p, q) => em(F, a + (b - a) * p, c + (d - c) * q, 0.018), uv: (p, q) => (x ? [z(p), 0.12 + q * w / 2.4] : [0.12 + p * w / 2.4, z(q)]), cor: [1.5, 1.1, 1.05] }); }
   // a line of red drawn round a field of the white, its corners stepped as the people steps everything
-  function filete(K, k, u0, u1, y0, y1) {
-    const w = 0.022, s = 0.075, P = (a, b, c, d) => K.parede(k, { u0: a, u1: b, de: c, ate: d, tile: 'reboco-polido', sai: 0.018, cor: [1.5, 1.1, 1.05] }); if (u1 - u0 < 0.35 || y1 - y0 < 0.35) return;
+  function filete(S, K, k, u0, u1, y0, y1) {
+    const w = 0.022, s = 0.075, P = (a, b, c, d) => risco(S, K, k, a, b, c, d); if (u1 - u0 < 0.35 || y1 - y0 < 0.35) return;
     for (const [y, e] of [[y0, 1], [y1, -1]]) { const a = Math.min(y, y + e * w), b = Math.max(y, y + e * w); P(u0 + s, u1 - s, a, b); for (const [u, d] of [[u0, 1], [u1, -1]]) { P(Math.min(u, u + d * (s + w)), Math.max(u, u + d * (s + w)), a + e * s, b + e * s); P(Math.min(u + d * s, u + d * (s + w)), Math.max(u + d * s, u + d * (s + w)), Math.min(y, y + e * s), Math.max(y, y + e * s)); } }
     for (const [u, d] of [[u0, 1], [u1, -1]]) P(Math.min(u, u + d * w), Math.max(u, u + d * w), y0 + s + w, y1 - s - w);
   }
   // the white between two heights in such fields, none much wider than who stands before it
-  function campos(S, K, k, y0, y1, fora, larg) { if (!parede(S, k)) return; for (const [a, b] of livres(S, K, k, y0, y1, fora)) { const L = b - a; if (L < 0.62) continue; const n = Math.max(1, Math.round(L / (larg || 1.25))), p = L / n; for (let i = 0; i < n; i++) filete(K, k, a + p * i + 0.1, a + p * (i + 1) - 0.1, y0 + 0.1, y1 - 0.1); } }
+  function campos(S, K, k, y0, y1, fora, larg) { if (!parede(S, k)) return; for (const [a, b] of livres(S, K, k, y0, y1, fora)) { const L = b - a; if (L < 0.62) continue; const n = Math.max(1, Math.round(L / (larg || 1.25))), p = L / n; for (let i = 0; i < n; i++) filete(S, K, k, a + p * i + 0.1, a + p * (i + 1) - 0.1, y0 + 0.1, y1 - 0.1); } }
+  // the posts of the arbour: flowers from the frieze to the foot of every other beam, on the two walls the beams rest on. → { side: [[u0, u1]] }
+  function postes(S, K, trim, w, y0, yV, lados, fora) {
+    const o = {}, x = S.W <= S.D, L = x ? S.D : S.W, n = Math.max(2, Math.round(L / 1.2)); for (const k of LADOS) o[k] = []; if (!K.tem('trim', trim)) return o;
+    for (const k of lados) { const F = S.lados[k]; if (F.aberto || (Math.abs(F.n[x ? 0 : 1]) < 0.7)) continue; const r = livres(S, K, k, y0 + 0.02, yV - 0.02, fora && fora[k]); for (let i = 0; i < n; i += 2) { const c = (i + 0.5) * L / n - L / 2, u = c * F.u[x ? 1 : 0]; if (!r.some(q => q[0] < u - w / 2 - 0.02 && q[1] > u + w / 2 + 0.02)) continue; emPe(S, K, k, trim, u, w, y0, yV + 0.01, 0.028); o[k].push([u - w / 2, u + w / 2]); } }
+    return o;
+  }
   // a frame round a picture, or round a field, of a side
   const quadro = (K, k, u0, u1, y0, y1, trim, w, sai) => K.moldura(k, { tipo: 'janela', u0, u1, y0, y1 }, { trim: trim || 'degrau', w: w || 0.1, sai: sai || 0.06 });
   const vaos = (S, K) => { K.pedra({ tile: 'reboco-branco', cor: CAL }); for (const k of LADOS) if (parede(S, k)) for (const v of K.vaos(k)) K.moldura(k, v, { trim: 'batente', w: mol(v), sai: v.tipo === 'janela' ? 0.06 : 0.08 }); };
@@ -57,7 +67,7 @@
     const T = G.Nobre3D.trim(S.povo, 'colibris'), F = S.lados[k]; if (!T || F.aberto) return; const e = h / T.h, m = T.len * e, p = m / 6;
     for (const [a, b] of livres(S, K, k, y + 0.01, y + h - 0.01, fora)) { const L = b - a, n = Math.floor(L / p + 0.07); if (n < 1) continue; const q = Math.min(p, L / n), g = (L - q * n) / 2, u0 = a + g, l = q * n, ini = volta; volta = (volta + n) % 6;
       K.superficie({ trim: 'colibris', nu: Math.max(2, Math.ceil(l)), nv: 1, f: (u, v) => em(F, u0 + u * l, y + v * h, 0.022), uv: (u, v) => [(ini + u * n) / 6, T.v[0] + (T.v[1] - T.v[0]) * (0.004 + 0.992 * v)], sh: (u, v) => 1 - 0.3 * Math.exp(-(F.len / 2 - Math.abs(u0 + u * l)) / 0.25), cor: [1.12, 1.1, 1.06] });
-      if (g > 0.04) for (const [c, d] of [[a, u0], [b - g, b]]) { K.parede(k, { u0: c, u1: d, de: y, ate: y + 0.022 * e, tile: 'reboco-polido', sai: 0.02 }); K.parede(k, { u0: c, u1: d, de: y + h - 0.022 * e, ate: y + h, tile: 'reboco-polido', sai: 0.02 }); } }
+      if (g > 0.04) for (const [c, d] of [[a, u0], [b - g, b]]) { risco(S, K, k, c, d, y + 0.004, y + 0.026); risco(S, K, k, c, d, y + h - 0.026, y + h - 0.004); } }
   }
 
   // ------------------------------ the ceiling, the floor, the wells of the stairs ------------------------------
@@ -109,10 +119,10 @@
     // (the wall behind who gives the feast, and the one the lake has: the one he looks at, if it has the room; else the end one sees from the door)
     const kd = dono && LADOS.filter(k => parede(S, k)).sort((a, b) => longeDe(S.lados[a], dono) - longeDe(S.lados[b], dono))[0], n = dono ? [Math.sin(dono.ry), Math.cos(dono.ry)] : [0, 1]; const ordem = LADOS.filter(k => k !== kd && parede(S, k)).sort((a, b) => { const p = k => { const F = S.lados[k], r = livres(S, K, k, yl, yl + 2.6).reduce((m, q) => Math.max(m, q[1] - q[0]), 0); return r < 3.4 ? r - 10 : Math.min(r, 4.8) + (F.n[0] * n[0] + F.n[1] * n[1] < -0.9 ? 2 : 0) + (k === 'fundo' ? 1 : 0); }; return p(b) - p(a); });
     let kl = null, nl = null; for (const k of ordem) { nl = lago(S, K, k, yl, 1.08, 5.08); if (nl) { kl = k; break; } } const mar = LADOS.filter(k => k !== kl);
-    K.linha('rodape', { y: 0, sai: 0.05 }); K.linha('ondas', { lados: mar, y: PE, h: ha, sai: 0.025, cor: [1.1, 1.08, 1.05] }); for (const k of mar) if (parede(S, k)) cal(S, K, k, PE + ha - 0.02, yV + 0.24); if (kl) { K.linha('batente', { lados: [kl], y: PE, h: yl - PE, sai: 0.045 }); cal(S, K, kl, yl, yV + 0.24); campos(S, K, kl, yl + 2.62, yV - 0.02); }
+    K.linha('rodape', { y: 0, sai: 0.05 }); K.linha('ondas', { lados: mar, y: PE, h: ha, sai: 0.025, cor: [1.1, 1.08, 1.05] }); for (const k of mar) if (parede(S, k)) cal(S, K, k, PE + ha - 0.02, yV + 0.24); if (kl) { K.linha('batente', { lados: [kl], y: PE, h: yl - PE, sai: 0.045 }); cal(S, K, kl, yl, yV + 0.24); campos(S, K, kl, yl + 2.62, yV - 0.02, [], 2.2); }
     // (who gives the feast: a red wall behind the gold of the screen, up to the birds)
     let nd = []; if (kd) { const F = S.lados[kd], u = Math.max(-F.len / 2 + 1.12, Math.min(F.len / 2 - 1.12, uDe(F, dono))); if (longeDe(F, dono) < 1 && !K.vaos(kd).some(v => v.u1 + mol(v) > u - 1.1 && v.u0 - mol(v) < u + 1.1 && v.y0 < yc)) { K.parede(kd, { u0: u - 1.0, u1: u + 1.0, de: PE, ate: yc - 0.1, tile: 'reboco-polido', sai: 0.034, cor: [1.15, 1, 1] }); quadro(K, kd, u - 1.0, u + 1.0, PE + 0.1, yc - 0.12, 'degrau', 0.1, 0.055); nd = [[u - 1.12, u + 1.12]]; } }
-    for (const k of mar) { colibris(S, K, k, yc, hc); campos(S, K, k, PE + ha + 0.02, yc, k === kd ? nd : [], 1.25); campos(S, K, k, yc + hc, yV - 0.02, [], 1.25); }
+    const pt = postes(S, K, 'borda-piso', 0.3, yc + hc, yV, mar); for (const k of mar) { colibris(S, K, k, yc, hc); campos(S, K, k, PE + ha + 0.02, yc, k === kd ? nd : [], 1.25); campos(S, K, k, yc + hc, yV - 0.02, pt[k], 2.1); }
     vaos(S, K); chao(S, K, { cor: [1.12, 1.02, 1] });
     // (the mats the guests sit on, along the walls)
     for (const k of LADOS) { const F = S.lados[k], c = S.itens.filter(q => q.kind === 'esteira-banquete' && longeDe(F, q) < 0.75 && Math.abs(Math.cos(q.ry - giro(F))) > 0.7).map(q => uDe(F, q)).sort((a, b) => a - b); if (!c.length) continue; const g = [[c[0], c[0]]]; for (const u of c.slice(1)) if (u - g[g.length - 1][1] < 2.4) g[g.length - 1][1] = u; else g.push([u, u]);
@@ -126,11 +136,11 @@
   function roda(S, K, k, u, y, r) { const F = S.lados[k], R = 0.493; K.superficie({ mural: 'roda', nu: 48, nv: 3, f: (a, b) => em(F, u - Math.cos(a * 6.28318) * r * (1 - b) * -1, y + Math.sin(a * 6.28318) * r * (1 - b), 0.05), uv: (a, b) => [0.5 + Math.cos(a * 6.28318) * R * (1 - b), 0.5 + Math.sin(a * 6.28318) * R * (1 - b)], cor: [1.15, 1.12, 1.08] });
     K.superficie({ tile: 'reboco-polido', nu: 48, nv: 3, f: (a, b) => { const e = [[r - 0.004, 0.05], [r + 0.012, 0.066], [r + 0.04, 0.06], [r + 0.046, 0.0]][Math.round(b * 3)]; return em(F, u + Math.cos(a * 6.28318) * e[0], y + Math.sin(a * 6.28318) * e[0], e[1]); }, uv: (a, b) => [a * 2.3 + 0.1, 0.2 + b * 0.05] }); }
   function gabinete(S, K) {
-    const yV = teto(S, K), sem = atras(S), hg = 0.62, yg = yV - hg - 0.05, yd = 0.98; K.linha('rodape', { y: 0, sai: 0.05, sem }); for (const k of LADOS) if (parede(S, k)) { cal(S, K, k, 0.01, yV + 0.24); for (const [a, b] of livres(S, K, k, 0.3, yd, (sem[k] || []).map(q => [q.u0, q.u1]))) K.parede(k, { u0: a, u1: b, de: PE, ate: yd, tile: 'reboco-polido', sai: 0.024, cor: [1.15, 1, 1] }); } K.linha('degrau', { y: yd - 0.01, sai: 0.04, sem });
+    const yV = teto(S, K), sem = atras(S), hg = 0.62, yg = yV - hg - 0.05, yd = 0.98; K.linha('rodape', { y: 0, sai: 0.05, sem }); for (const k of LADOS) if (parede(S, k)) { cal(S, K, k, 0.01, yV + 0.24); dado(S, K, k, yd, 'reboco-polido', [1.15, 1, 1], sem); } K.linha('degrau', { y: yd - 0.01, sai: 0.04, sem });
     // (the wheel over the books, if the wall has the room; else over the chair of who governs)
     const es = S.itens.filter(q => q.kind === 'estante-arquivo'), ch = S.itens.find(q => q.kind === 'cadeira-alta'); let kr = null, nr = []; const r = Math.min(0.89, (yV - 0.12 - 2.12) / 2 - 0.05), poe = (k, u, y, e) => { const F = S.lados[k]; u = Math.max(-F.len / 2 + e + 0.12, Math.min(F.len / 2 - e - 0.12, u)); if (!parede(S, k) || F.len < 2 * e + 0.3 || !livres(S, K, k, y - e, y + e).some(q => q[0] < u - e - 0.05 && q[1] > u + e + 0.05)) return false; kr = k; nr = [[u - e - 0.1, u + e + 0.1]]; roda(S, K, k, u, y, e); return true; };
     if (K.tem('mural', 'roda')) { if (es.length) { const k = LADOS.filter(k => parede(S, k)).sort((a, b) => longeDe(S.lados[a], es[0]) - longeDe(S.lados[b], es[0]))[0], F = S.lados[k], d = es.filter(q => longeDe(F, q) < 0.5); poe(k, d.reduce((a, q) => a + uDe(F, q), 0) / d.length, yV - 0.12 - r, r); } if (!kr && ch) { const k = LADOS.filter(k => parede(S, k)).sort((a, b) => longeDe(S.lados[a], ch) - longeDe(S.lados[b], ch))[0]; poe(k, uDe(S.lados[k], ch), 2.4, 0.86); } }
-    for (const k of LADOS) if (parede(S, k)) { if (k === kr) { for (const [a, b] of livres(S, K, k, yg, yg + hg, nr)) if (b - a > 0.3) K.linha('greca', { lados: [k], de: a, ate: b, y: yg, h: hg, sai: 0.03 }); } else { K.linha('greca', { lados: [k], y: yg, h: hg, sai: 0.03, fase: LADOS.indexOf(k) * 0.3 }); campos(S, K, k, yd + 0.14, yg, tapados(S, k), 1.2); } }
+    for (const k of LADOS) if (parede(S, k)) { if (k === kr) { K.parede(k, { de: yd + 0.13, ate: yV + 0.24, tile: 'reboco-polido', sai: 0.024, cor: [1.35, 1.1, 1.08] }); K.linha('degrau', { lados: [k], y: yV - 0.16, sai: 0.04 }); } else { K.linha('greca', { lados: [k], y: yg, h: hg, sai: 0.03, fase: LADOS.indexOf(k) * 0.3 }); campos(S, K, k, yd + 0.14, yg, tapados(S, k), 1.2); } }
     vaos(S, K); chao(S, K, { tile: 'reboco-claro', cor: [1.12, 1.1, 1.06] });
     const mg = S.itens.find(q => q.kind === 'mesa-gabinete'); if (mg) { const L = [mg, ch].filter(Boolean).map(q => { const v = Math.abs(Math.sin(q.ry)) > 0.7; return [q.x - (v ? q.d : q.w) / 2, q.z - (v ? q.w : q.d) / 2, q.x + (v ? q.d : q.w) / 2, q.z + (v ? q.w : q.d) / 2]; }); petate(S, K, [Math.min(...L.map(q => q[0])) - 0.3, Math.min(...L.map(q => q[1])) - 0.3, Math.max(...L.map(q => q[2])) + 0.3, Math.max(...L.map(q => q[3])) + 0.35], 0.11); }
     pecas(S, K); const mp = S.itens.find(q => q.kind === 'mesa-mapa'); if (mp && K.mapa) K.mapa(mp, { y: 0.863, margem: 0.12, modelo: 'mesa-mapa' }); portaForte(S, K); K.fachos({ k: 1 });
@@ -148,27 +158,27 @@
   tesouro.grupo = 'corte';
 
   // the white room over a dado of mats that the others are: → { yV, yd, sem }
-  function clara(S, K, q) { const yV = teto(S, K, q && q.ceu), sem = atras(S), yd = 0.92; K.linha('rodape', { y: 0, sai: 0.045, sem }); for (const k of LADOS) if (parede(S, k)) { cal(S, K, k, 0.01, yV + 0.24); for (const [a, b] of livres(S, K, k, 0.3, yd, (sem[k] || []).map(q => [q.u0, q.u1]))) K.parede(k, { u0: a, u1: b, de: PE, ate: yd, tile: 'esteira', sai: 0.024, cor: [1.3, 1.26, 1.16] }); } return { yV, yd, sem }; }
+  function clara(S, K, q) { const yV = teto(S, K, q && q.ceu), sem = atras(S), yd = 0.92; K.linha('rodape', { y: 0, sai: 0.045, sem }); for (const k of LADOS) if (parede(S, k)) { cal(S, K, k, 0.01, yV + 0.24); dado(S, K, k, yd, 'esteira', [1.3, 1.26, 1.16], sem); } return { yV, yd, sem }; }
 
   // the chamber of who governs
   function aposento(S, K) {
-    const { yV, yd, sem } = clara(S, K), cama = S.itens.find(q => q.kind === 'cama-casal'), hf = 0.34, yf = yV - hf - 0.03; let kn = null; if (cama) { const n = [Math.sin(cama.ry), Math.cos(cama.ry)]; kn = LADOS.filter(k => parede(S, k)).sort((a, b) => { const p = k => { const F = S.lados[k]; return F.n[0] * n[0] + F.n[1] * n[1]; }; return p(b) - p(a); })[0]; }
-    const L = LADOS.filter(k => k !== kn); K.linha('degrau', { y: yd - 0.01, sai: 0.04, sem }); K.linha('borda-piso', { lados: L, y: yf, h: hf, sai: 0.03 });
+    const { yV, yd, sem } = clara(S, K), cama = S.itens.find(q => q.kind === 'cama-casal'), hf = 0.34, yf = yV - 0.8; let kn = null; if (cama) { const n = [Math.sin(cama.ry), Math.cos(cama.ry)]; kn = LADOS.filter(k => parede(S, k)).sort((a, b) => { const p = k => { const F = S.lados[k]; return F.n[0] * n[0] + F.n[1] * n[1]; }; return p(b) - p(a); })[0]; }
+    const L = LADOS.filter(k => k !== kn); K.linha('degrau', { y: yd - 0.01, sai: 0.04, sem }); for (const k of L) if (parede(S, k)) K.parede(k, { de: yf + hf - 0.02, ate: yV + 0.24, tile: 'estrelas', sai: 0.026, cor: [1.5, 1.5, 1.45] }); K.linha('borda-piso', { lados: L, y: yf, h: hf, sai: 0.036 });
     // (the night behind the bed: flowers at its foot, the stars to the beams, and the moon with her rabbit where no window is in her place)
     let nl = null, ul = null; const M = G.Nobre3D.mural(S.povo, 'noite'), lua = (k, uc, y0, max, cor) => { const F = S.lados[k]; for (const [a, b] of livres(S, K, k, y0 + 0.05, y0 + 1.6, tapados(S, k)).sort((p, q) => q[1] - q[0] - p[1] + p[0])) { const w = Math.min(M.m[0], b - a - 0.36, (max - y0 - 0.14) * M.m[0] / M.m[1]), h = w * M.m[1] / M.m[0]; if (w < 1.9 || !livres(S, K, k, y0 - 0.1, y0 + h + 0.1, tapados(S, k)).some(q => q[0] <= a + 0.01 && q[1] >= b - 0.01)) continue; const u = Math.max(a + w / 2 + 0.16, Math.min(b - w / 2 - 0.16, uc === null ? (a + b) / 2 : uc)); K.parede(k, { u0: u - w / 2, u1: u + w / 2, de: y0, ate: y0 + h, mural: 'noite', sai: 0.036, cor: [1.35, 1.32, 1.28] }); quadro(K, k, u - w / 2, u + w / 2, y0, y0 + h, 'viga', 0.1, 0.07); nl = k; ul = [[u - w / 2 - 0.16, u + w / 2 + 0.16]]; return true; } return false; };
     if (kn) { K.parede(kn, { de: yd + 0.13, ate: yV + 0.24, tile: 'estrelas', sai: 0.026, cor: [1.5, 1.5, 1.45] }); K.linha('borda-piso', { lados: [kn], y: yd + 0.13, h: 0.36, sai: 0.04 }); if (M) lua(kn, uDe(S.lados[kn], cama), 1.62, yV - 0.05); }
     if (M && !nl && cama) for (const k of LADOS.filter(k => k !== kn && parede(S, k)).sort((a, b) => S.lados[b].len - S.lados[a].len)) if (lua(k, null, 1.36, yf - 0.12)) break;
-    for (const k of L) campos(S, K, k, yd + 0.14, yf, [...tapados(S, k), ...(k === nl ? ul : [])], 1.25);
+    const nao = {}; for (const k of L) nao[k] = [...tapados(S, k), ...(k === nl ? ul : [])]; const pt = postes(S, K, 'borda-piso', 0.24, yd + 0.14, yf, L, nao); for (const k of L) campos(S, K, k, yd + 0.14, yf, [...nao[k], ...pt[k]], 1.25);
     vaos(S, K); chao(S, K, { tile: 'reboco-claro', cor: [1.15, 1.12, 1.06] });
     if (cama) { const v = Math.abs(Math.sin(cama.ry)) > 0.7, w = (v ? cama.d : cama.w) / 2 + 0.45, d = (v ? cama.w : cama.d) / 2 + 0.45, n = [Math.sin(cama.ry), Math.cos(cama.ry)]; petate(S, K, [cama.x - w + n[0] * 0.3, cama.z - d + n[1] * 0.3, cama.x + w + n[0] * 0.3, cama.z + d + n[1] * 0.3], 0.12); const m = S.itens.find(q => q.kind === 'mesa-banquete'); if (m) petate(S, K, [m.x - 0.75, m.z - 1.2, m.x + 0.75, m.z + 1.2], 0.1); }
-    pecas(S, K); K.portas(false); K.fachos({ k: 1 });
+    pecas(S, K); K.fachos({ k: 1 });
   }
   aposento.grupo = 'corte';
 
   // the family: the garden all round, at the height of who sits and of who plays
   function familia(S, K) {
-    const { yV, yd, sem } = clara(S, K), yj = yd + 0.13, hj = 1.35, hf = 0.3; K.linha('degrau', { y: yd - 0.01, sai: 0.04, sem }); K.linha('jardim', { y: yj, h: hj, sai: 0.026, cor: [1.2, 1.17, 1.12], sem }); K.linha('discos', { y: yV - hf - 0.03, h: hf, sai: 0.035 }); for (const k of LADOS) campos(S, K, k, yj + hj, yV - hf - 0.03, [], 1.3);
-    vaos(S, K); chao(S, K, { cor: [1.2, 1.08, 1.05] }); const e = S.itens.find(q => q.kind === 'esteira-comer' || q.kind === 'mesa-casa'); if (e) petate(S, K, [e.x - 1.15, e.z - 1.15, e.x + 1.15, e.z + 1.15], 0.12); pecas(S, K); K.portas(false); K.fachos({ k: 1 });
+    const { yV, yd, sem } = clara(S, K), yj = yd + 0.13, hj = 1.35, hf = 0.3; K.linha('degrau', { y: yd - 0.01, sai: 0.04, sem }); K.linha('jardim', { y: yj, h: hj, sai: 0.026, cor: [1.2, 1.17, 1.12], sem }); for (const k of LADOS) for (const v of K.vaos(k, 'janela')) { const h = v.y0 - MJ - yj; if (h > 0.2 && h < 0.7) K.linha('borda-piso', { lados: [k], de: v.u0 - MJ, ate: v.u1 + MJ, y: yj, h: Math.min(h, 0.45), sai: 0.026 }); } K.linha('discos', { y: yV - hf - 0.03, h: hf, sai: 0.035 }); for (const k of LADOS) campos(S, K, k, yj + hj, yV - hf - 0.03, [], 1.3);
+    vaos(S, K); chao(S, K, { cor: [1.2, 1.08, 1.05] }); const e = S.itens.find(q => q.kind === 'esteira-comer' || q.kind === 'mesa-casa'); if (e) petate(S, K, [e.x - 1.15, e.z - 1.15, e.x + 1.15, e.z + 1.15], 0.12); pecas(S, K); K.fachos({ k: 1 });
   }
   familia.grupo = 'corte';
 
@@ -176,7 +186,7 @@
   function hospedes(S, K) {
     volta = Math.floor(S.dado(13) * 6); const { yV, yd, sem } = clara(S, K), yc = yV - 0.66; K.linha('degrau', { y: yd - 0.01, sai: 0.04, sem }); let kl = null, nl = null; for (const k of LADOS.filter(k => parede(S, k)).sort((a, b) => S.lados[b].len - S.lados[a].len)) { nl = margem(S, K, k, yd + 0.24, yc - 0.1); if (nl) { kl = k; break; } }
     for (const k of LADOS) { if (!parede(S, k)) continue; colibris(S, K, k, yc, 0.62); campos(S, K, k, yd + 0.14, yc, [...tapados(S, k), ...(k === kl ? [nl] : [])], 1.25); }
-    vaos(S, K); chao(S, K, { tile: 'reboco-claro', cor: [1.15, 1.12, 1.06] }); for (const c of S.itens.filter(q => /^cama/.test(q.kind))) { const n = [Math.sin(c.ry), Math.cos(c.ry)], v = Math.abs(n[0]) > 0.7, w = (v ? c.d : c.w) / 2 + 0.2, d = (v ? c.w : c.d) / 2 + 0.2; petate(S, K, [c.x - w + n[0] * 0.2, c.z - d + n[1] * 0.2, c.x + w + n[0] * 0.2, c.z + d + n[1] * 0.2], 0.09); } pecas(S, K); K.portas(false); K.fachos({ k: 1 });
+    vaos(S, K); chao(S, K, { tile: 'reboco-claro', cor: [1.15, 1.12, 1.06] }); for (const c of S.itens.filter(q => /^cama/.test(q.kind))) { const n = [Math.sin(c.ry), Math.cos(c.ry)], v = Math.abs(n[0]) > 0.7, w = (v ? c.d : c.w) / 2 + 0.2, d = (v ? c.w : c.d) / 2 + 0.2; petate(S, K, [c.x - w + n[0] * 0.2, c.z - d + n[1] * 0.2, c.x + w + n[0] * 0.2, c.z + d + n[1] * 0.2], 0.09); } pecas(S, K); K.fachos({ k: 1 });
   }
   hospedes.grupo = 'corte';
   // (the shore with the heron, the cactus on its rocks and the garden's lady: from the bow of the boat on, round the picture's own seam)
