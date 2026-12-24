@@ -23,15 +23,16 @@ def lib():
 # braco: shoulder, elbow, wrist of the right (-x) and of the left, as they stand; r: the arm's three radii and how it joins the trunk
 # larg: the width of the cloth (the sleeves are its own ends); desce: from the shoulder to under the cord; fenda: half the slit of the neck; manga: how deep the sleeve opens
 # tubos: on the right shoulder and on the left, how many tubes the cloth is gathered in, how wide, how high (half)
+# bainha: how much heavier the hem of the neck is in front (it falls, and makes the arcs)
 # atras: how far behind the shoulder's seam the neck's edge goes round the nape
 # peso: kg/m2; dobra: N m (how stiff); cinto: the height of the cord, how much cloth is drawn up over it
 GENTE = dict(
     pai=dict(semente=11, braco=[[(-.195, 1.43, -.02), (-.235, 1.13, .03), (-.245, .89, .10)], [(.195, 1.43, -.02), (.24, 1.13, .02), (.255, .89, .08)]], r=(.053, .042, .030, .035),
              tronco=[(0, 1.30, -.022, .160, .185, .112), (0, 1.07, .000, .152, .20, .118), (0, .90, -.012, .172, .15, .125)], peito=(.070, 1.335, .040, .075, .062, .040),
-             tubos=((2, .037, .0068), (2, .033, .0065)), larg=1.24, desce=.90, atras=.062, fenda=.206, manga=.215, gola=(.102, -.033), peso=.36, dobra=3.4e-5, cinto=1.075, bojo=.095, passo=.010),
+             tubos=((2, .037, .0068), (2, .033, .0065)), larg=1.215, desce=.90, bainha=1.2, atras=.062, fenda=.188, manga=.215, gola=(.102, -.033), peso=.36, dobra=3.4e-5, cinto=1.075, bojo=.095, passo=.010),
     filha=dict(semente=23, braco=[[(-.165, 1.44, -.02), (-.24, 1.155, .01), (-.262, .93, .07)], [(.165, 1.44, -.02), (.195, 1.14, .0), (.205, .915, .05)]], r=(.045, .035, .026, .032),
              tronco=[(0, 1.32, -.022, .138, .17, .096), (0, 1.12, -.004, .118, .17, .092), (0, .93, -.012, .168, .16, .118)], peito=(.066, 1.300, .048, .058, .058, .046),
-             tubos=((2, .031, .0060), (2, .035, .0066)), larg=1.19, desce=.88, atras=.060, fenda=.204, manga=.205, gola=(.098, -.032), peso=.27, dobra=2e-5, cinto=1.115, bojo=.090, passo=.010),
+             tubos=((2, .031, .0060), (2, .035, .0066)), larg=1.17, desce=.88, bainha=1.2, atras=.060, fenda=.186, manga=.205, gola=(.098, -.032), peso=.27, dobra=2e-5, cinto=1.115, bojo=.090, passo=.010),
 )
 
 def smin(a, b, k): h = np.maximum(k - np.abs(a - b), 0) / k; return np.minimum(a, b) - h * h * k * .25
@@ -90,36 +91,50 @@ class Pano:
     def anda(s, x, v, fase, t0, t1, ver, fps, sub):
         P = s.P; W, H, sp = s.W, s.H, s.sp; x = np.ascontiguousarray(x, F32); v = np.ascontiguousarray(v, F32); h = 1 / fps / sub; k = lambda n, t: float(np.clip((t - fase[n][0]) / (fase[n][1] - fase[n][0]), 0, 1)); suave = lambda u: u * u * (3 - 2 * u)
         atr = np.ones((2, H, W), F32) + 5 * (sst(P['fenda'] - .03, P['fenda'], np.abs((np.arange(W) - W // 2) * sp)) * sst(P['fenda'] + .15, P['fenda'] + .08, np.abs((np.arange(W) - W // 2) * sp)))[None, None] * np.exp(-(np.arange(H) * sp / .045) ** 2)[None, :, None]; atr = np.ascontiguousarray(atr, F32)  # (the top of the shoulder holds the cloth: hence the arcs of the neck, which would be pulled straight)
+        pes = np.ones((2, H, W), F32); pes[0] += P['bainha'] * (np.exp(-(np.arange(H) * sp / .018) ** 2)[:, None] * (np.abs(np.arange(W) - W // 2) * sp < P['fenda'])); pes = np.ascontiguousarray(pes, F32)
         LT = np.zeros((2 * H * W, 2), F32); J = np.arange(H) * sp; Xc = (np.arange(W) - W // 2) * sp; dur = np.ones((2, H, W), F32); gol = P['fenda']; dur[:, :, :] *= (1 + 1.2 * np.exp(-(J[:, None] / .014) ** 2) * (np.abs(Xc) < gol + .02)[None, :]); dur[:, :, :] *= 1 + 2 * np.exp(-((P['larg'] / 2 - np.abs(Xc)) / .010) ** 2)[None, None, :]
         pesc = int(round(gol / sp)); manga = int(round(P['manga'] / sp)); mx = np.array([1, 0, 0]); inf = np.zeros(3, F32); nf = int(round((t1 - t0) * fps))
         # (the hands that dress: the cloth drawn together on each shoulder in two or three tubes and laid on its slope — from there they run down the
         # chest and the back, and the front of the neck has cloth to spare, and falls in arcs)
-        gx, gz = P['gola']; pin = []; mao = []; solto = []; y = np.linspace(1.62, 1.40, 260)
+        gx, gz = P['gola']; pin = []; mao = []; solto = []; forca = []; y = np.linspace(1.62, 1.40, 260)
         for l_, (n_, L_, A_) in enumerate(P['tubos']):
             sinal = 2 * l_ - 1; h_ = np.linspace(0, n_ * L_, 400); px = sinal * (gx + h_); pz = gz - .06 * h_; d, _ = s.dist(np.stack([np.repeat(px, 260), np.tile(y, 400), np.repeat(pz, 260)], 1)); py = ndi.gaussian_filter1d(y[np.argmax(d.reshape(400, 260) < .0055, 1)], 8, mode='nearest') + A_ * (1 - np.cos(2 * np.pi * h_ / L_)) * (1 - .35 * h_ / h_[-1])
             c_ = np.concatenate([[0], np.cumsum(np.hypot(np.hypot(np.diff(px), np.diff(py)), np.diff(pz)))])
             for a in range(0, int(c_[-1] / sp) + 1):
                 m_ = [np.interp(a * sp, c_, k_) for k_ in (px, py, pz)]
-                for l in range(2): pin.append(W // 2 + sinal * (pesc + a) + l * H * W); mao.append(m_); solto.append([sinal * (gol + a * sp), 1.575, -.02])
+                for l in range(2): pin.append(W // 2 + sinal * (pesc + a) + l * H * W); mao.append(m_); solto.append([sinal * (gol + a * sp), 1.575, -.02]); forca.append(1 - .72 * a * sp / c_[-1])  # (held firm at the neck, less and less towards the arm: nothing pulls on one stitch)
         # (and the nape: the edge behind laid round the root of the neck, the thread drawn in to what that way measures)
         th = np.linspace(-np.pi / 2, np.pi / 2, 300); px = gx * np.sin(th); pz = gz - P['atras'] * np.cos(th); d, _ = s.dist(np.stack([np.repeat(px, 260), np.tile(y, 300), np.repeat(pz, 260)], 1)); py = ndi.gaussian_filter1d(y[np.argmax(d.reshape(300, 260) < .0055, 1)], 10, mode='nearest'); c_ = np.concatenate([[0], np.cumsum(np.hypot(np.hypot(np.diff(px), np.diff(py)), np.diff(pz)))]); nuca = 1 - c_[-1] / (2 * pesc * sp)
-        for a in range(-pesc + 1, pesc): u_ = (a / pesc + 1) / 2 * c_[-1]; pin.append(W // 2 + a + H * W); mao.append([np.interp(u_, c_, k_) for k_ in (px, py, pz)]); solto.append([a * sp, 1.575, -.10])
+        for a in range(-pesc + 1, pesc): u_ = (a / pesc + 1) / 2 * c_[-1]; pin.append(W // 2 + a + H * W); mao.append([np.interp(u_, c_, k_) for k_ in (px, py, pz)]); solto.append([a * sp, 1.575, -.10]); forca.append(.5)
         enc = np.ones((2, H, W), F32); enc[1] -= nuca * (sst(gol + .03, gol - .03, np.abs(Xc))[None] * np.exp(-(J[:, None] / .10) ** 2)); enc = np.ascontiguousarray(enc, F32)
-        pin = np.array(pin, np.int32); mao = np.array(mao); solto = np.array(solto); pos = np.zeros((len(pin), 4), F32)
+        pin = np.array(pin, np.int32); mao = np.array(mao); solto = np.array(solto); pos = np.zeros((len(pin), 4), F32); forca = 1 - (1 - np.minimum(np.array(forca), .97)) ** min(1, sp / .012)
         for q in range(nf):
             t = t0 + q / fps; kb = suave(k('braco', t)); s.braco(kb); ka = suave(k('cai', t)); kc = suave(k('cinto', t)); kp = suave(k('puxa', t)); fim = k('fim', t)
-            pos[:, :3] = ka * mao + (1 - ka) * solto; pos[:, 3] = .5 * min(1, sp / .012) if t > .3 else .1
+            pos[:, :3] = ka * mao + (1 - ka) * solto; pos[:, 3] = forca if t > .3 else .1
             K = np.array([h, 9.81 * (0.15 if t < fase['costura'][1] else 1), 2.2 if fim < .35 else 6., P['peso'], 420., 38., P['dobra'], .0050, P.get('atrito', .55), max(.0042, sp * .95), P['cinto'] - P['bojo'] * (1 - kp), .22 - (.22 - P.get('aperto', .015)) * kc if kc > 0 else 9, max(.007, sp * .7), -.10, .5 if kc > .97 else 0, P['bojo'] / (fase['puxa'][1] - fase['puxa'][0]) if 0 < kp < 1 else 0, 2.5, .25, .25, P.get('quente', .72)], F32)
-            lib().passo(_l(W), _l(H), _f(sp), _p(x), _p(v), _l(sub), _p(K), _p(np.ascontiguousarray(dur)), _p(enc), _p(atr), _p(LT), _p(pin), _p(pos), _l(len(pin)), _l(manga), _l(pesc), _p(inf))
+            lib().passo(_l(W), _l(H), _f(sp), _p(x), _p(v), _l(sub), _p(K), _p(np.ascontiguousarray(dur)), _p(enc), _p(atr), _p(pes), _p(LT), _p(pin), _p(pos), _l(len(pin)), _l(manga), _l(pesc), _p(inf))
             if q % 30 == 29 or q == nf - 1: print(f'  {s.quem} {W}x{H} t={t:.2f} estica {inf[0]*100:.2f} % (pior {inf[1]*100:.1f} %) anda {inf[2]*1000:.0f} mm/s  {time.time()-s.t0:.0f} s', flush=True)
             s.v = v
             if q == nf - 12: soma = np.zeros(x.shape)
             if q >= nf - 12: soma += x / 12
             if ver and q % ver[1] == ver[1] - 1: ver[0](x, t)
         # (the mean of the last fifth of a second — it trembles, the picture does not —; and a breath without weight, so that no thread is left longer than it is)
-        x = np.ascontiguousarray(soma, F32); v = np.zeros_like(x); LT[:] = 0; K[1] = 0; K[2] = 150; K[19] = 0; K[15] = 0; K[14] = .05; pos[:, 3] *= .1
-        for q in range(8): lib().passo(_l(W), _l(H), _f(sp), _p(x), _p(v), _l(sub), _p(K), _p(np.ascontiguousarray(dur)), _p(enc), _p(atr), _p(LT), _p(pin), _p(pos), _l(len(pin)), _l(manga), _l(pesc), _p(inf))
-        print(f'  {s.quem} {W}x{H} em repouso: estica {inf[0]*100:.2f} % (pior {inf[1]*100:.1f} %)  {time.time()-s.t0:.0f} s', flush=True); return x
+        x = np.ascontiguousarray(soma, F32); v = np.zeros_like(x); LT[:] = 0; K[1] = 0; K[2] = 150; K[19] = 0; K[15] = 0; K[14] = .05; pos[:, 3] *= .4
+        for q in range(8): lib().passo(_l(W), _l(H), _f(sp), _p(x), _p(v), _l(sub), _p(K), _p(np.ascontiguousarray(dur)), _p(enc), _p(atr), _p(pes), _p(LT), _p(pin), _p(pos), _l(len(pin)), _l(manga), _l(pesc), _p(inf))
+        print(f'  {s.quem} {W}x{H} em repouso: estica {inf[0]*100:.2f} % (pior {inf[1]*100:.1f} %)  {time.time()-s.t0:.0f} s', flush=True); return s.desata(x, manga, pesc)
+
+    def desata(s, x, manga, pesc):
+        """The few stitches where two layers caught each other are let go: there, and four threads around, every thread goes back to its length."""
+        x = x.astype(np.float64); sp = s.sp; H, W = s.H, s.W; est = lambda: (np.linalg.norm(np.diff(x, axis=2), axis=-1) / sp - 1, np.linalg.norm(np.diff(x, axis=1), axis=-1) / sp - 1); m = np.zeros((2, H, W), bool); a, b = est()
+        m[:, :, 1:] |= a > .10; m[:, :, :-1] |= a > .10; m[:, 1:] |= b > .10; m[:, :-1] |= b > .10; w = np.stack([ndi.gaussian_filter(ndi.binary_dilation(k, iterations=5).astype(float), 1.2) for k in m]); w = np.minimum(w * 1.6, 1); lado = np.arange(H) > manga; topo = np.abs(np.arange(W) - W // 2) > pesc
+        for it in range(140):
+            for eixo in (2, 1):
+                for par in (0, 1):
+                    i0 = [slice(None)] * 3; i1 = [slice(None)] * 3; n = x.shape[eixo]; i0[eixo] = slice(par, n - 1, 2); i1[eixo] = slice(par + 1, n, 2); i0 = tuple(i0); i1 = tuple(i1); d = x[i1] - x[i0]; L = np.linalg.norm(d, axis=-1); wa, wb = w[i0], w[i1]; k = ((1 - sp / np.maximum(L, 1e-6)) * (L > sp) / np.maximum(wa + wb, 1e-3) * .9)[..., None] * d; x[i0] += k * wa[..., None]; x[i1] -= k * wb[..., None]
+            for c in (0, W - 1): x[:, lado, c] = x[:, lado, c].mean(0)[None]
+            x[:, 0, topo] = x[:, 0, topo].mean(0)[None]
+            if it % 14 == 13: d, g = s.dist(x.reshape(-1, 3)); x += (np.maximum(.0046 - d, 0)[:, None] * g).reshape(x.shape)  # (never into the skin)
+        a, b = est(); print(f'  {s.quem} desatada: {100 * (w > .5).mean():.1f} % dos pontos; estica {100 * np.abs(np.concatenate([a.ravel(), b.ravel()])).mean():.2f} %, um em mil {100 * np.quantile(np.concatenate([a.ravel(), b.ravel()]), .999):.1f} %, o pior {100 * max(a.max(), b.max()):.0f} %', flush=True); return x.astype(F32)
 
 # ------------------------------------------------------------------ a look at the clay, without the studio ------------------------------------------------------------------
 def faces(W, H, l=0):

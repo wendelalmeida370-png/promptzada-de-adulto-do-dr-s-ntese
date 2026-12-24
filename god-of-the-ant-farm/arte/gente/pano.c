@@ -48,15 +48,15 @@ static inline void torce(F *x, long a, long b, long c, long d_, F w, F al) { for
 static int *cab = 0; static int *prox = 0; static long nprox = 0;
 static inline unsigned hh(int X, int Y, int Z) { return ((unsigned)X * 73856093u ^ (unsigned)Y * 19349663u ^ (unsigned)Z * 83492791u) & (HB - 1); }
 
-/* sub steps. dur: how much stiffer the bending is at each point (the hems); enc: how much each thread across was drawn in (the nape); atr: how much more it clings to the body there; LT: what each thread carries (kept from call to call). pin: n points held softly at a place (id, x, y, z, weight). costura: j where the side seam begins; pesc: half the slit, in points */
-void passo(long W, long H, F sp, F *x, F *v, long sub, const F *K, const F *dur, const F *enc, const F *atr, F *LT, const int *pin, const F *pinx, long np, long manga, long pesc, F *forca) {
+/* sub steps. dur: how much stiffer the bending is at each point (the hems); enc: how much each thread across was drawn in (the nape); atr: how much more it clings to the body there; pes: how much heavier it is there (a hem turned in, a border sewn on); LT: what each thread carries (kept from call to call). pin: n points held softly at a place (id, x, y, z, weight). costura: j where the side seam begins; pesc: half the slit, in points */
+void passo(long W, long H, F sp, F *x, F *v, long sub, const F *K, const F *dur, const F *enc, const F *atr, const F *pes, F *LT, const int *pin, const F *pinx, long np, long manga, long pesc, F *forca) {
   long N = 2 * W * H; F h = K[K_h], ih2 = 1 / (h * h), m = K[K_mass] * sp * sp, w = 1 / m, aE = ih2 / K[K_est], aC = ih2 / K[K_cis], aD = sp * sp / K[K_dob] * ih2; F *q = malloc(3 * N * sizeof(F)), *c = malloc(3 * N * sizeof(F)), *longe = calloc(N, sizeof(F)); if (!cab) cab = malloc(HB * sizeof(int)); if (nprox < N) { prox = realloc(prox, N * sizeof(int)); nprox = N; }
   long meio = W / 2;
 #pragma omp parallel num_threads(FIOS)
   for (long s_ = 0; s_ < sub; s_++) {
     F dm = expf(-K[K_damp] * h);
 #pragma omp for schedule(static)
-    for (long k = 0; k < N; k++) { F l = 0; for (int e = 0; e < 3; e++) { q[3 * k + e] = x[3 * k + e]; } v[3 * k + 1] -= K[K_grav] * h; for (int e = 0; e < 3; e++) { v[3 * k + e] *= dm; l += v[3 * k + e] * v[3 * k + e]; } l = sqrtf(l); F f = l > K[K_vmax] ? K[K_vmax] / l : 1; for (int e = 0; e < 3; e++) { v[3 * k + e] *= f; x[3 * k + e] += h * v[3 * k + e]; } }
+    for (long k = 0; k < N; k++) { F l = 0; for (int e = 0; e < 3; e++) { q[3 * k + e] = x[3 * k + e]; } v[3 * k + 1] -= K[K_grav] * pes[k] * h; for (int e = 0; e < 3; e++) { v[3 * k + e] *= dm; l += v[3 * k + e] * v[3 * k + e]; } l = sqrtf(l); F f = l > K[K_vmax] ? K[K_vmax] / l : 1; for (int e = 0; e < 3; e++) { v[3 * k + e] *= f; x[3 * k + e] += h * v[3 * k + e]; } }
     for (int cor = 0; cor < 2; cor++) {
 #pragma omp for schedule(static)
       for (long r = 0; r < 2 * H; r++) for (long i = cor; i < W - 1; i += 2) traz(x, r * W + i, r * W + i + 1, w, LT + 2 * (r * W + i), K[K_quente], sp / (2 * w)); }
