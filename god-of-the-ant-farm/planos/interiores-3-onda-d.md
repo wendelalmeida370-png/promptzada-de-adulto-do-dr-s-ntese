@@ -65,8 +65,8 @@ escura para o varal. Uma menina conta as velas. É a hora em que o porto tem mai
 ![O cais de traves](onda-d/traves.png)
 ![O cais de pedra](onda-d/romano.png)
 
-*Três momentos do mesmo porto romano. Primeiro, a praia: pedra jogada para firmar a areia, estacas tortas mas bem cravadas, uma rede com três
-cores de remendo. Depois, o cais de traves, com o armazém aberto atrás. Por fim, a pedra: os blocos furados, o muro de tijolo, a roda.*
+*Três momentos do mesmo porto romano. Primeiro, a praia: pedra jogada para firmar a areia, estacas tortas mas bem cravadas, a rede a secar
+com os seus pesos de barro. Depois, o cais de traves, com o armazém aberto atrás. Por fim, a pedra: os blocos furados, o muro de tijolo, a roda.*
 
 **Ninguém decreta a mudança.** São as viagens que voltaram, a pedra que sobra e a gente da cidade que a pagam, um quadrado de quatro
 metros de cada vez, e cada quadrado lembra de que foi feito e em que dia. Por isso um porto rico pode ter ainda um canto de madeira do
