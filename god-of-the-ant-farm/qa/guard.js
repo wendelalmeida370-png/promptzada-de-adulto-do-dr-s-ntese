@@ -3814,5 +3814,21 @@ for (const f of ['esqueleto.js', 'tradutor.js']) (src[f] || []).forEach((l, k) =
     if (/Falas\.(price|money)\([^;]*\bciv\b/.test(c)) fails.push(`todo preço pela mesma porta: ${f}:${k + 1} diz um preço só pela civilização (dê o prédio, a pessoa ou o povo; regra 655)`);
     if (/^(act-|soc-|taverna-|jogo|cartas|cardapio|trabalho|interact|inventario|inv-|incui|diario|possess|embriaguez|acoes)/.test(f) && /\$\{[^{}]*\} moedas?\b|\+ ' moedas?\b|'moeda' : 'moedas'/.test(c)) fails.push(`todo preço pela mesma porta: ${f}:${k + 1} escreve «N moedas» à mão (G.Moeda.quanto; regra 655)`); }); }
 
+// === as casas do povo: o motor da casa e os nomes (planos/interiores-3-onda-b.md, a frente B0; D-1490 a D-1499) ===
+// 930. "a esteira da noite não é uma parede, e de quem ela é só o In.beds diz" (D-1491): uma peça `noite` nunca é sólida no catálogo; quem quer saber de quem é, ou se está aberta,
+// pergunta ao In.esteiras (a partilha das camas) — nenhum outro arquivo tira o dono de uma esteira por conta própria
+{ (src['int-moveis.js'] || []).forEach((l, k) => { const c = semC(l); if (/\bnoite: 1\b/.test(c) && /\b(solid|tall): 1\b/.test(c)) fails.push(`a esteira da noite não é uma parede: int-moveis.js:${k + 1} tem uma peça noite sólida (regra 930)`); });
+  const I = (src['interiors.js'] || []).join('\n'); if (!/if \(it\.lv !== lv \|\| it\.niche \|\| flat\(it\)\) continue; const code = it\.low/.test(I)) fails.push('a esteira da noite não é uma parede: o interiors.js marca no chão da planta uma peça noite (o flat no carimbo das peças; regra 930)');
+  for (const f of files) if (!/^(interiors|int-[\w-]+)\.js$/.test(f)) (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\.noite\b/.test(c) && /\.(home|partner|villagers|inside)\b/.test(c)) fails.push(`de quem é a esteira só o In.beds diz: ${f}:${k + 1} (pergunte ao In.esteiras; regra 930): ${l.trim().slice(0, 110)}`); }); }
+// 931. "a chave da planta não lê a hora nem a família" (D-1493): a planta de uma casa é uma só, de dia e de noite, com quem morar nela — o que muda com a hora e com a gente é o que se
+// põe e se tira (as esteiras, a mesa), nunca a planta; e o quadro (int-quadro.js) é conta da porta, sem o mundo, sem sorteio
+{ const RE = /\b(time|hour|clock|day|villagers|res|home|family|partner|age)\b/; const l = (src['interiors.js'] || []).find(q => /^  const planKey = /.test(q)); if (!l || RE.test(semC(l))) fails.push('a chave da planta não lê a hora nem a família: o planKey do interiors.js (regra 931)');
+  (src['int-quadro.js'] || []).forEach((q, k) => { if (/\bG\.(S|W|Lar|Vg|Casa|Atmos|R|rr|ri|pick|chance|VR|hash)\b|Math\.random|\.res\b/.test(semC(q))) fails.push(`a chave da planta não lê a hora nem a família: int-quadro.js:${k + 1} lê o mundo ou sorteia (regra 931)`); }); }
+// 932. "a escada que dá a volta tem um caminho só" (D-1494): os lanços, o patamar e os pontos por onde os pés vão são do interiors.js (voltaOf); quem anda, desenha ou pergunta por eles
+// lê a planta ou o In.viaOf / In.peDe / In.topoDe — ninguém faz outro caminho
+{ for (const f of files) if (f !== 'interiors.js') (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\bvolta\s*[:=]\s*\{|\.volta\.(via|l1|l2|pat|dt)\s*=[^=]/.test(c) || (/\.volta\.via\b/.test(c) && f !== 'build3d.js')) fails.push(`a escada que dá a volta tem um caminho só: ${f}:${k + 1} (In.viaOf; regra 932): ${l.trim().slice(0, 110)}`); }); }
+// 933. "a casa das provas é das provas": a família prova-casa (qa/casa-prova.js) nunca entra no jogo — nenhum arquivo do jogo a conhece
+for (const f of files) (src[f] || []).forEach((l, k) => { if (/prova-casa/.test(l)) fails.push(`a casa das provas é das provas: ${f}:${k + 1} (regra 933)`); });
+
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
