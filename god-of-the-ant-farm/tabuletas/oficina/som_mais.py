@@ -27,7 +27,7 @@ def _():   # (sentam-se dois à mesa: três toques de nó de dedo na madeira, e 
 def _():   # (a última rodada: dois passos no escuro, a trompa funda que se abre em quinta, um arrepio de bronze)
     F = Fita(3.2)
     for t, g in ((0.02, 0.75), (0.45, 1.0)): F.poe(t, pesa(soma(pele(66, 1.0, 0.8, 0.4), tampo(1.2, 0.7, 1.3)), 2.4), g)
-    F.poe(0.45, trilha.trompa(hz('D3'), 2.0, 0.8), 0.8); F.poe(0.62, trilha.trompa(hz('A3'), 1.85, 0.8), 0.6); F.poe(1.05, trilha.trompa(hz('Eb4'), 0.5, 0.6), 0.24); F.poe(1.5, trilha.trompa(hz('D4'), 1.0, 0.7), 0.36)
+    F.poe(0.45, trompa(hz('D3'), 2.0, 0.8), 0.8); F.poe(0.62, trompa(hz('A3'), 1.85, 0.8), 0.6); F.poe(1.05, trompa(hz('Eb4'), 0.5, 0.6), 0.24); F.poe(1.5, trompa(hz('D4'), 1.0, 0.7), 0.36)
     F.poe(0.45, nuvem(2.4, lambda tt, f: sino_f(f, 5200, 0.5) * np.exp(-tt * 1.5) * np.minimum(1, tt * 3)), 0.12); return F.y
 
 
@@ -43,7 +43,7 @@ def _():   # (a oferenda voa para quem a ganhou: o ar que passa e um fio de ouro
 
 @som('recua', 'mesa', 2, MEDIO - 1, 0.30, 0.2)
 def _():   # (as duas tomam distância: o arrasto da pedra e o fôlego preso)
-    F = Fita(0.40); F.poe(0, atrito(0.34, 'pedra', [(0, 0), (0.10, 0.7), (0.30, 1), (0.34, 0)], 60), 0.55); F.poe(0, sopro(0.36, [(0, 380), (0.36, 1500)], 0.6, [(0, 0), (0.33, 1), (0.36, 0)]), 0.7); F.poe(0, range_madeira(0.34, (34, 58), (520, 1050, 2100)), 0.22); return F.y
+    F = Fita(0.40); F.poe(0, atrito(0.34, 'pedra', [(0, 0), (0.10, 0.7), (0.30, 1), (0.34, 0)], 60), 0.55); F.poe(0, sopro(0.36, [(0, 380), (0.36, 1500)], 0.6, [(0, 0), (0.33, 1), (0.36, 0)]), 0.7); F.poe(0, range_madeira(0.34, (34, 58, 51), (520, 1050, 2100)), 0.22); return F.y
 
 
 @som('vira-bate', 'mesa', 1, GRANDE - 1, 0.012, 0.28, 0.45, 0.8)
@@ -104,7 +104,7 @@ def _():
 # ------------------------------ os poderes que a regra ganhou
 @p('forca', 0.30, MEDIO + 1.5)
 def _():   # (o punho fecha: a corda grossa estica, e o peito de couro leva a pancada boa)
-    F = Fita(1.4); F.poe(0, range_madeira(0.29, (26, 52), (430, 900, 1900)), 0.4); F.poe(0.30, pesa(soma(pele(98, 0.6, 0.42, 0.5), tampo(1.0, 0.5)), 2.2), 1.0)
+    F = Fita(1.4); F.poe(0, range_madeira(0.29, (26, 52, 45), (430, 900, 1900)), 0.4); F.poe(0.30, pesa(soma(pele(98, 0.6, 0.42, 0.5), tampo(1.0, 0.5)), 2.2), 1.0)
     for n, g in (('D4', 0.8), ('A4', 0.6), ('D5', 0.45)): F.poe(0.30, corda(n, 1.0, 0.68, 0.8), 0.5 * g)
     return F.y
 
@@ -145,7 +145,7 @@ def _():   # (a Arrancada: a roda solta dispara, os raios batem cada vez mais de
 
 @p('cacada', 0.50)
 def _():   # (o arco range e segura; a corda canta; três flechas e três pancadas na madeira)
-    F = Fita(1.5); F.poe(0, range_madeira(0.30, (30, 64), (420, 980, 2100)), 0.5)
+    F = Fita(1.5); F.poe(0, range_madeira(0.30, (30, 64, 56), (420, 980, 2100)), 0.5)
     for i, (t, g) in enumerate(((0.32, 1.0), (0.38, 0.7), (0.44, 0.6))):
         F.poe(t, corda(hz('D3') * (1 + 0.02 * i), 0.5, 0.8, 0.3), 0.6 * g); F.poe(t, sopro(0.17, [(0, 1500), (0.17, 4200)], 0.35, [(0, 0), (0.05, 1), (0.17, 0.2)]), 0.4 * g)
         F.poe(t + 0.18, soma(tabua('madeira', 1.0, 0.9, 1.1), tampo(0.9, 0.35)), 0.95 * g); F.poe(t + 0.18, modos(u(150, 180), [1, 2.76, 5.4], 0.20, 0.35, 0.5) * (1 + 0.6 * np.sin(2 * np.pi * 26 * T(0.35))), 0.28 * g)
@@ -155,7 +155,7 @@ def _():   # (o arco range e segura; a corda canta; três flechas e três pancad
 @p('desafia', 0.45)
 def _():   # (o punho no escudo, uma vez, duas; e a voz da trompa que pergunta: «quem?»)
     F = Fita(1.8); escudos(F, (0.05, 0.25), 0.7); F.poe(0.45, pesa(tampo(1.2, 0.6, 1.2), 2.3), 0.9); escudos(F, (0.45,), 1.0)
-    F.poe(0.45, trilha.trompa(hz('A3'), 0.42, 0.9), 0.55); F.poe(0.80, trilha.trompa(hz('E4'), 0.85, 0.9), 0.55); return F.y
+    F.poe(0.45, trompa(hz('A3'), 0.42, 0.9), 0.55); F.poe(0.80, trompa(hz('E4'), 0.85, 0.9), 0.55); return F.y
 
 
 @p('noite', 0.70, MEDIO + 2, r=0.42, p=0.5, pd=1.6)

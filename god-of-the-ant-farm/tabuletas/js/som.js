@@ -74,7 +74,7 @@
     // (a última porta: uma curva macia, que nunca deixa estalar)
     const mole = ac.createWaveShaper(); const cv = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const v = i / 512 - 1;
       cv[i] = Math.abs(v) < 0.7 ? v : Math.sign(v) * (0.7 + 0.27 * Math.tanh((Math.abs(v) - 0.7) / 0.27)); }
-    mole.curve = cv; bus.fim.connect(lim); lim.connect(mole); mole.connect(ac.destination);
+    mole.curve = cv; bus.fim.connect(lim); lim.connect(mole); mole.connect(ac.destination); bus.ultimo = mole;
     bus.efeitos = G(vol.efeitos); bus.efeitos.connect(bus.fim);
     bus.cede = G(1); bus.musica = G(vol.musica); bus.musica.connect(bus.cede); bus.cede.connect(bus.fim);   // cede: a música abre lugar para o grande golpe
     bus.sala = ac.createConvolver(); bus.sala.normalize = true; bus.sala.buffer = sala(1.1); const r = G(0.9); bus.sala.connect(r); r.connect(bus.efeitos);
@@ -106,9 +106,9 @@
   }
 
   // ------------------------------ os bancos ------------------------------
-  const base = TEM && window.TAB_BASE || '';
+  const base = () => TEM && window.TAB_BASE || '';
   const banco = {};                                          // nome → Promise de ArrayBuffer | null
-  const busca = arq => fetch(base + arq).then(r => { if (!r.ok) throw new Error(arq + ' ' + r.status); return r.arrayBuffer(); });
+  const busca = arq => fetch(base() + arq).then(r => { if (!r.ok) throw new Error(arq + ' ' + r.status); return r.arrayBuffer(); });
   const abre = ab => new Promise((ok, mal) => { const p = ac.decodeAudioData(ab, ok, mal); if (p && p.catch) p.catch(mal); });   // (as duas formas: o Safari de antes só tem a primeira)
   function pede(nome) {
     const b = D().bancos[nome]; if (!b) return Promise.resolve(null);
@@ -230,5 +230,5 @@
   S.tocando = () => agora ? agora.nome : null;
 
   // ------------------------------ para as provas ------------------------------
-  S.contexto = () => ac;
+  S.contexto = () => { if (ac && bus) ac.__fim = bus.ultimo; return ac; };
 })(typeof window !== 'undefined' ? window.T : globalThis.T);

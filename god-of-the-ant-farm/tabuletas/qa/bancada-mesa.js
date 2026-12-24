@@ -3,8 +3,8 @@
 //   ?eu=romano&ele=nordico&s=7&forca=2&casa=agon&ligeiro=1&para=1 (para: não começa sozinha; chame comeca({ … }))
 (function () {
   const q = new URLSearchParams(location.search);
-  const L = ['regra-tabelas', 'regra', 'ia', 'falas', 'cena', 'cena-luz', 'cena-lugar', 'tabuleta', 'efeitos', 'oferendas',
-    'som-indice', 'som', 'mesa-figuras', 'mesa-lugar', 'mesa-letras', 'mesa-mao', 'mesa-fita', 'mesa'];
+  const L = ['regra-tabelas', 'regra', 'ia', 'falas', 'cena', 'cena-luz', 'cena-lugar', 'tabuleta-sinais', 'tabuleta-forma', 'tabuleta-arte', 'tabuleta-pele', 'tabuleta', 'tabuleta-quebra',
+    'efeitos', 'efeitos-forma', 'efeitos-pecas', 'efeitos-poderes', 'efeitos-poderes2', 'efeitos-grandes', 'oferendas', 'som-indice', 'som', 'mesa-figuras', 'mesa-lugar', 'mesa-letras', 'mesa-mao', 'mesa-fita', 'mesa'];
   // um baralho do molde (se a regra o monta) ou vinte quaisquer do povo
   const baralho = (povo, ac) => {
     const l = Object.keys(T.CARTAS).filter(id => T.CARTAS[id].povo === povo && T.CARTAS[id].rar !== 'unica');
