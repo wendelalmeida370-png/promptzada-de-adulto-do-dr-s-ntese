@@ -839,13 +839,15 @@ a lamparina da mesa; a contagem em voz alta. **Em aberto:** quem guarda o armaz�
 #### A alfândega (tipo novo)
 
 **Hoje.** Não existe. **Como era** (D): os cobradores romanos abriam os fardos e cobravam um quadragésimo; os gregos, 2% de tudo o que
-entrava e saía; o decreto de Nectanebo mandava ao templo um décimo do que vinha do «mar dos gregos». **O asteca não tinha alfândega**:
-havia o tributo e a casa dos juízes do mercado, junto do desembarque; o clássico pagava na casa dos mercadores do cais.
+entrava e saía; o decreto de Nectanebo mandava ao templo um décimo do que vinha do «mar dos gregos». **O asteca também
+tinha a sua** (corrigido em 24/12/2026, pela leitura da onda D): Cortés conta das choças à entrada da cidade, onde descarregam as canoas,
+com guardas que tomavam uma parte de cada coisa, em espécie, sem balança; o clássico pagava na casa dos mercadores do cais.
 
 **O novo interior** (proposta). A casa no cais com **o balcão do manifesto**, **a balança**, a vara de sondar o porão e a lamparina; **o
 depósito da apreensão**, trancado (um lugar do livro); **a fila dos capitães**. E **a capitania**: **a tábua dos navios** (a peça pintada
 que muda com o mundo — que navio sai, para onde, quanto custa a passagem, que navio chegou), o balcão das passagens, a sala de espera, o
-lugar do piloto do porto. O asteca ganha a casa dos juízes, onde se conta e não se pesa.
+lugar do piloto do porto. O asteca ganha **a casa da parte**, onde se conta e não se pesa. *(O desenho que vale é o da onda D:
+[`interiores-3-onda-d.md`](interiores-3-onda-d.md).)*
 
 **A casa pronta para o ofício.** O fiscal da alfândega (34, 35): o manifesto, a linha d'água, o porão, a ronda da praia, a apreensão; o
 capitão na fila; o passageiro e o clandestino (35); o pirata e o funcionário comprado (36).
@@ -1383,7 +1385,8 @@ roubá-lo e as chaves não abrem nada; como muda a economia, a prova dela vem ju
 quê:* o dono quer a mesa gigante, e hoje o palácio de 24 m não tem sala de banquete. *Proposta deste plano:* no nórdico, o salão do jarl
 é o próprio salão da festa, como era.
 
-**D-977 — Os tipos novos.** *Recomendação:* a alfândega e o estaleiro na onda D (o farol, se couber); a escola de gladiadores na onda H.
+**D-977 — Os tipos novos.** *Recomendação:* a alfândega e o estaleiro na onda D (o farol, se couber; o estaleiro tem 8 m em terra e 8 m
+de rampa sobre a água: medido, o de 12 m em terra só cabe em 8 de 38 portos); a escola de gladiadores na onda H.
 *Por quê:* o roteiro os pede (os patches 33 e 35); a carreira do estaleiro já mora na doca; o farol depende de um saber que o mundo não
 tem.
 
