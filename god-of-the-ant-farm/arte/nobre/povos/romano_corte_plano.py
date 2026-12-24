@@ -190,6 +190,11 @@ def hera(F, l, R, tons):
     P = curva([(0, 0), (-.26 * R, -.14 * R), (-.66 * R, -.02 * R), (-.80 * R, .34 * R), (-.44 * R, .52 * R), (-.26 * R, .72 * R), (0, 1.22 * R), (.26 * R, .72 * R), (.44 * R, .52 * R), (.80 * R, .34 * R), (.66 * R, -.02 * R), (.26 * R, -.14 * R)], 5); vol(F, l(P), tons, R * .30, R * .12); [fio_(F, l([(0, .02 * R), q]), np.array([.10, .045]) * R * l.k, (tons[-1], '#eee6b4'), sombra=0) for q in ((0, .98 * R), (.56 * R, .26 * R), (-.56 * R, .26 * R))]
 
 
+def amansa(n, s=.75, k=.82):
+    """A floor walked on for years: the stones' edges worn round — and a relief whose finest slopes are not the first thing the packing throws away."""
+    v = np.stack([nd.gaussian_filter(n[..., i] / np.maximum(n[..., 2], .05), s) * k for i in (0, 1)] + [np.ones(n.shape[:2])], -1); return (v / np.linalg.norm(v, axis=-1, keepdims=True)).astype(np.float32)
+
+
 def chao_da_festa(P):
     W = 3.; F = Folha(W, W, PX(2048) / W, 1, em_x=False, seed=41, cor='#ebe2d0', W=PX(2048), H=PX(2048)); pronta(F); F.fio = np.zeros((F.ny, F.nx), bool); r = np.random.default_rng(5); c0 = W / 2; ny, nx = F.ny, F.nx; Y, X = np.mgrid[0:ny, 0:nx]; X = (X + .5) / F.px - c0; Y = c0 - (Y + .5) / F.py; D = c0 - np.maximum(np.abs(X), np.abs(Y))        # (D: metres in from the edge)
     F.c *= (1 + nuv(ny, nx, .5 * F.px, 3, 3) * .10)[..., None]
@@ -224,7 +229,7 @@ def chao_da_festa(P):
     ppm = F.px; tudo = np.maximum(np.maximum(F.U, m), 0) > .3; miudo = nd.distance_transform_edt(~tudo) < .0115 * ppm; miudo |= (D > .0885) & (D < .410)
     claro = srgb(np.clip(nd.gaussian_filter(F.c, (.012 * ppm, .012 * ppm, 0)), 0, 1)); massa = lambda k: np.clip(claro * .70 * k + .03, 0, 1).astype(np.float32)          # (the mortar rubbed with the dust of the stones beside it: pale in the white, dark in the black)
     A = ms.assenta(F.c, F.fio, ppm, .0112, 'tessela', .0012, seed=3, vario=.055, massa=massa(1.), irr=.10, alcance=.05, perde=.0003, asp=.36, sombra=.32, media=.7); B = ms.assenta(F.c, F.fio, ppm, .0064, 'tessela', .0008, seed=4, vario=.075, massa=massa(.72), irr=.12, alcance=.09, perde=.0002, asp=.33, sombra=.36, media=.6)
-    e = nd.binary_dilation(miudo) & ~miudo; w = miudo[..., None]; a, n_, o = (np.where(w, b, a) for a, b in zip(A, B)); a = np.where(e[..., None], a * .72, a); f = nuv(ny, nx, .35 * ppm, 12, 4); a = np.clip(a * (1 + f * .05)[..., None], 0, 1); o[..., 1] = np.clip(o[..., 1] + f * .05, .1, 1); P.mural('chao-da-festa', 'chao-da-festa', (0, 0, 1, 1), (W, W)); return a.astype(np.float32), n_.astype(np.float32), o.astype(np.float32)
+    e = nd.binary_dilation(miudo) & ~miudo; w = miudo[..., None]; a, n_, o = (np.where(w, b, a) for a, b in zip(A, B)); a = np.where(e[..., None], a * .72, a); f = nuv(ny, nx, .35 * ppm, 12, 4); a = np.clip(a * (1 + f * .05)[..., None], 0, 1); o[..., 1] = np.clip(o[..., 1] + f * .05, .1, 1); P.mural('chao-da-festa', 'chao-da-festa', (0, 0, 1, 1), (W, W)); return a.astype(np.float32), amansa(n_.astype(np.float32)), o.astype(np.float32)
 
 
 # ------------------------------ the black room: a small landscape by the quick brush ------------------------------
@@ -616,6 +621,6 @@ def silhar(P):
 
 
 FAZ = {'chao-da-festa': chao_da_festa, 'negro': negro, 'negro-vistas': vistas, 'mascaras': mascaras, 'silhar': silhar}
-GUARDA = {'chao-da-festa': dict(heroi=1, a=('webp', 40), n=('jpeg', 24), o=('webp', 20, 3)), 'negro': dict(heroi=1, a=('webp', 74), n=('webp', 30, 2), o=('webp', 20, 2)), 'negro-vistas': dict(heroi=1, a=('webp', 80), n=('webp', 30, 2), o=('webp', 20, 2)),
+GUARDA = {'chao-da-festa': dict(heroi=1, a=('webp', 22), n=('jpeg', 38), o=('webp', 12, 8)), 'negro': dict(heroi=1, a=('webp', 74), n=('webp', 30, 2), o=('webp', 20, 2)), 'negro-vistas': dict(heroi=1, a=('webp', 80), n=('webp', 30, 2), o=('webp', 20, 2)),
     'mascaras': dict(heroi=1, a=('webp', 76), n=('webp', 60), o=('webp', 30)), 'silhar': dict(a=('webp', 66), n=('webp', 55), o=('webp', 30))}
 if __name__ == '__main__': of.banca(FAZ, GUARDA, '-2')
