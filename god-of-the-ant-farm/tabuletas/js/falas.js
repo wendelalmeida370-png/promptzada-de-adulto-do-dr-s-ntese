@@ -14,7 +14,8 @@
 
   // ------------------------------ os romanos ------------------------------
   quem('tita', {
-    ola: ['Senta, senta! Quer uma torta antes de perder?', 'Mesa limpa, mão suja de farinha. Vamos!', 'Você está magro. Joga e come, nessa ordem.', 'Hoje o recheio é surpresa. O jogo também.', 'Chegou na hora: o pão cresce, a gente joga.'],
+    ola: ['Senta, senta! Quer uma torta antes de perder?', 'Mesa limpa, mão suja de farinha. Vamos!', 'Você está magro. Joga e come, nessa ordem.', 'Hoje o recheio é surpresa. O jogo também.',
+      'Chegou na hora: o pão cresce, a gente joga.'],
     volta: ['Você de novo! Guardei a torta que me deve.', 'Da última vez queimei o pão de raiva. Vem cá!', 'Hoje mudei a receita. Quero ver.', 'Perdi, ri, assei quarenta pães. Pronta outra vez.'],
     boa: ['Ha! Saiu do forno agorinha!', 'Isso é que é massa folhada!', 'Quentinha, quentinha! Minha!', 'Cresceu direitinho, viu?', 'Essa foi com mel por cima.'],
     ma: ['Ai, essa solou no meio.', 'Queimou embaixo. Acontece.', 'Ih, faltou fermento.', 'Leva, leva. Está bem servido.', 'Essa eu dou para o cachorro.'],
@@ -44,10 +45,12 @@
     dobrado: ['Dobrar? Vejo que pretende falir.', 'Aceito. Quero recibo.', 'O risco foi calculado. Ontem.', 'Dobre. Eu sei esperar o vencimento.'],
     entrega: ['Corto o prejuízo. Aprenda.', 'Encerro a conta aqui.', 'Mau investimento. Adeus.', 'Um homem sensato sabe quando sair.'],
     vence: ['Foi um prazer cobrá-lo.', 'Conta fechada. Passe bem.', 'Guarde o troco. Brincadeira: devolva.', 'Está quite. Até a próxima dívida.'],
-    perde: ['Impossível. Conte outra vez. Devagar.', 'Pagar dói. Agora entendo os outros.', 'Leve. E não conte a ninguém que eu paguei.', 'A sua conta está certa. Que horror.', 'Vou precisar de um momento. E de um copo.'],
+    perde: ['Impossível. Conte outra vez. Devagar.', 'Pagar dói. Agora entendo os outros.', 'Leve. E não conte a ninguém que eu paguei.', 'A sua conta está certa. Que horror.',
+      'Vou precisar de um momento. E de um copo.'],
   });
   quem('domicia', {
-    ola: ['Eu sabia que era você. Sente-se.', 'Que bom. Eu já estava ganhando sozinha.', 'Não esconda as mãos. Elas falam mais que você.', 'Dizem que você é bom. Dizem tanta coisa.', 'Escolha o vinho. Eu já escolhi o final.'],
+    ola: ['Eu sabia que era você. Sente-se.', 'Que bom. Eu já estava ganhando sozinha.', 'Não esconda as mãos. Elas falam mais que você.', 'Dizem que você é bom. Dizem tanta coisa.',
+      'Escolha o vinho. Eu já escolhi o final.'],
     volta: ['Você ganhou uma vez. Eu ainda sorrio disso.', 'Voltou. Gente interessante sempre volta.', 'Estudei você. Foi rápido.', 'Da outra vez deixei a porta aberta. Hoje não.'],
     boa: ['Você piscou. Sempre pisque menos.', 'Não foi sorte. A sorte janta comigo.', 'Previsível é uma palavra feia. Mas serve.', 'Obrigada. Pode continuar tentando.', 'Os dados me contaram.'],
     ma: ['Ora. Uma novidade.', 'Interessante. Faça de novo, se puder.', 'Essa eu não vi. Gostei.', 'Guarde esse sorriso. Vai precisar dele.', 'Um a um se aprende um rosto.'],
@@ -93,7 +96,8 @@
     perde: ['Eu disse que ganhar não importa. Eu disse!', 'Leve o Fogo. Já queimei muito com ele.', 'Fui refutado por um pedaço de madeira.', 'Vou para o barril. Pensar. Beber. Pensar.', 'Você tem razão. Não espalhe.'],
   });
   quem('timandra', {
-    ola: ['Entre. A noite precisava de um segundo verso.', 'Eu começo a canção, você tenta terminar.', 'Conte-me o seu nome. Preciso da rima.', 'Nove lamparinas, uma mesa, dois mentirosos.', 'Todo herói entra assim: sem saber.'],
+    ola: ['Entre. A noite precisava de um segundo verso.', 'Eu começo a canção, você tenta terminar.', 'Conte-me o seu nome. Preciso da rima.', 'Nove lamparinas, uma mesa, dois mentirosos.',
+      'Todo herói entra assim: sem saber.'],
     volta: ['Meu melhor poema triste é sobre você.', 'Volte ao começo: «Canta, ó musa, a revanche».', 'Reescrevi o final daquela noite.', 'Você faltava nesta estrofe.'],
     boa: ['E a rima cai exatamente aqui.', 'Que verso! Desculpe, foi o meu.', 'O coro aplaude. Eu ouço.', 'Essa eu escrevi ontem.', 'Curta, clara e fatal.'],
     ma: ['Um verso quebrado. O ouvido perdoa.', 'Isso rima com «ai».', 'Boa. Vou roubar essa para um poema.', 'A musa olhou para o outro lado.', 'Risco esta linha.'],
@@ -106,7 +110,8 @@
 
   // ------------------------------ os egípcios ------------------------------
   quem('ipi', {
-    ola: ['Bebe primeiro, pensa depois!', 'Esta cerveja viu três faraós. Prova!', 'Senta aí, o pote é fundo e a noite é longa!', 'Se eu ganhar, você paga. Se perder, também!', 'Cuidado, a mesa está girando. Só para mim?'],
+    ola: ['Bebe primeiro, pensa depois!', 'Esta cerveja viu três faraós. Prova!', 'Senta aí, o pote é fundo e a noite é longa!', 'Se eu ganhar, você paga. Se perder, também!',
+      'Cuidado, a mesa está girando. Só para mim?'],
     volta: ['Eu lembro de você! Eram dois, né?', 'Fermentei a revanche por quinze dias.', 'Hoje estou sóbrio. Mentira.', 'Você me deve uma dor de cabeça.'],
     boa: ['Transbordou para o meu lado!', 'Espuma, meu povo, espuma!', 'Ha! Nem eu sei como fiz isso!', 'Desceu redondo!', 'Essa foi de barriga cheia.'],
     ma: ['Choca. Essa estava choca.', 'Quem mexeu no meu pote?', 'Derramei. Limpa aí.', 'Uhm… a mesa é que se mexeu.', 'Tudo bem, tem mais no porão.'],
@@ -185,7 +190,8 @@
     perde: ['Perdi. Talvez agora… não. Nada de sono.', 'Leva o Nídhögg. Era ele que roía à noite.', 'Obrigado. Bocejei. Viu? Bocejei!', 'Vou repassar isso até amanhecer. Se amanhecer.', 'Você ganhou ou eu cochilei?'],
   });
   quem('ragna', {
-    ola: ['Era uma vez alguém que se sentou aí.', 'Chega perto do fogo. A história é comprida.', 'Você me lembra alguém. Ele perdeu.', 'Já contei esta noite antes de ela acontecer.', 'Dê-me a mão. Fria. Bom começo de saga.'],
+    ola: ['Era uma vez alguém que se sentou aí.', 'Chega perto do fogo. A história é comprida.', 'Você me lembra alguém. Ele perdeu.', 'Já contei esta noite antes de ela acontecer.',
+      'Dê-me a mão. Fria. Bom começo de saga.'],
     volta: ['O herói volta ao salão. Sempre volta.', 'Contei a sua vitória três vezes. Cresceu.', 'Segunda parte. É onde tudo piora.', 'Pensou que a saga tinha acabado?'],
     boa: ['E então a velha sorriu.', 'Nessa parte, as crianças gritam.', 'Assim caiu o primeiro gigante.', 'Eu já conhecia essa linha.', 'O fogo estalou na hora certa.'],
     ma: ['E o destino torceu o fio.', 'Ah, essa parte eu tinha esquecido.', 'Nas sagas, a velha também tropeça.', 'Bem feito. Vou contar assim.', 'O lobo mordeu. Acontece no capítulo três.'],
@@ -198,7 +204,8 @@
 
   // ------------------------------ os astecas ------------------------------
   quem('tochtli', {
-    ola: ['Freguês! Entre, entre! Só hoje, só para você!', 'Cacau de primeira, jogo de primeira, prejuízo seu.', 'Um grão para sentar. Brincadeira. Dois.', 'Atravessei três serras para ganhar de você.', 'Sinta esse aroma. É lucro.'],
+    ola: ['Freguês! Entre, entre! Só hoje, só para você!', 'Cacau de primeira, jogo de primeira, prejuízo seu.', 'Um grão para sentar. Brincadeira. Dois.',
+      'Atravessei três serras para ganhar de você.', 'Sinta esse aroma. É lucro.'],
     volta: ['Meu melhor freguês! O único que me levou algo.', 'Reajustei os preços desde a sua visita.', 'Hoje não aceito devolução.', 'Fiz as contas: você me deve a revanche.'],
     boa: ['Vendido!', 'Negócio fechado!', 'Que pechincha! Para mim.', 'Embrulho para viagem?', 'Mais um grão no saco.'],
     ma: ['Abaixo do custo! Abaixo do custo!', 'Amostra grátis. Não se acostume.', 'O câmbio está péssimo.', 'Levaram a minha espuma.', 'Está bem, está bem, com desconto.'],
@@ -277,7 +284,8 @@
     perde: ['Eu avisei a cabra. Ela não me ouve.', 'Leva o Dumuzi. Era pastor também, coitado.', 'Vocês viram isso? Mééé. Viram.', 'Perdi para você e para o vento.', 'Volta sempre! A Rainha gostou. Eu acho.'],
   });
   quem('kubau', {
-    ola: ['Já servi reis. Hoje sirvo a mim. Sente-se.', 'Coroa de um lado, caneca do outro. Jogue.', 'Conheço todo tipo de freguês. Você é do tipo três.', 'Aqui paga-se adiantado. Em coragem.', 'Não se ajoelhe. Puxe um banco.'],
+    ola: ['Já servi reis. Hoje sirvo a mim. Sente-se.', 'Coroa de um lado, caneca do outro. Jogue.', 'Conheço todo tipo de freguês. Você é do tipo três.', 'Aqui paga-se adiantado. Em coragem.',
+      'Não se ajoelhe. Puxe um banco.'],
     volta: ['O freguês que saiu sem pagar. Bem-vindo.', 'Uma rainha não esquece. Uma taverneira, menos.', 'Mandei polir o trono para esta noite.', 'Pendurei a sua vitória na parede. Vou tirar.'],
     boa: ['A casa agradece.', 'Põe na conta dele.', 'Reino é isto: um gole por vez.', 'Aprendi essa atrás do balcão.', 'Ordem da rainha.'],
     ma: ['Esta foi por conta da casa.', 'Atrevido. Sirvam-lhe outra.', 'Já varri coisa pior deste chão.', 'Anote. Eu cobro.', 'Hum. Do tipo quatro, então.'],
@@ -290,7 +298,8 @@
 
   // ------------------------------ quem ensina e quem olha ------------------------------
   quem('velho', {
-    ola: ['Ah, gente nova. Puxe o banco, esse não morde.', 'Esta mesa é mais velha que eu. E eu sou velho.', 'Vela acesa, pano limpo. Vamos com calma.', 'Sente-se. O resto se aprende sentado.', 'Trouxe só as mãos? É o bastante.'],
+    ola: ['Ah, gente nova. Puxe o banco, esse não morde.', 'Esta mesa é mais velha que eu. E eu sou velho.', 'Vela acesa, pano limpo. Vamos com calma.', 'Sente-se. O resto se aprende sentado.',
+      'Trouxe só as mãos? É o bastante.'],
     volta: ['Voltou para treinar? Bom sinal.', 'Já me ganhou uma vez. Fingi surpresa.', 'A mesa sentiu sua falta. Eu também, um pouco.', 'Mais uma com o velho? Com gosto.'],
     boa: ['Essa é antiga. Como eu.', 'Viu? Não foi força, foi hora.', 'Guarde essa na memória.', 'Anos de balcão.', 'Assim.'],
     ma: ['Isso mesmo! Assim!', 'Olhe só. Aprende depressa.', 'Boa. Muito boa.', 'Eu ensinei bem demais.', 'Essa eu mereci.'],
