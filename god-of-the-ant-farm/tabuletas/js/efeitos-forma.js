@@ -127,7 +127,8 @@
       c = c == null ? Math.min(w, h, d) * .12 : c;
       const g = new THREE.BoxGeometry(1, 1, 1), X = w / 2, Y = h / 2, Z = d / 2;
       g.dispose();
-      const F = [[[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]];
+      const F = [[[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]],
+        [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]];
       const T3 = [], S = [X, Y, Z];
       const canto = (s, eixo) => { const q = [s[0] * (X - c), s[1] * (Y - c), s[2] * (Z - c)]; q[eixo] = s[eixo] * S[eixo]; return q; };
       const eixoDe = v => v[0] ? 0 : v[1] ? 1 : 2;
@@ -175,7 +176,8 @@
       const s = new THREE.Shape(cont.map(p => new THREE.Vector2(p[0], p[1])));
       for (const f of o.furos || []) s.holes.push(new THREE.Path(f.map(p => new THREE.Vector2(p[0], p[1]))));
       const c = ch || 0;
-      const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(e - 2 * c, .001), bevelEnabled: c > 0, bevelThickness: c, bevelSize: c, bevelOffset: -c, bevelSegments: o.voltas || 1, curveSegments: 6 });
+      const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(e - 2 * c, .001), bevelEnabled: c > 0, bevelThickness: c, bevelSize: c, bevelOffset: -c, bevelSegments: o.voltas || 1,
+        curveSegments: 6 });
       g.translate(0, 0, -(e - 2 * c) / 2);
       this.junta(g, o); g.dispose();
       return this;
@@ -190,7 +192,8 @@
       for (let i = 0; i < p.count; i++) {
         a.fromBufferAttribute(p, i); n.fromBufferAttribute(nn, i);
         const q = o.cor ? cor(o.cor(a, n)) : this.c;
-        if (this.regiao) { const r = this.regiao; this.UV.push(T.entre(r[0], r[2], (a.x - box.min.x) / (box.max.x - box.min.x)), T.entre(r[1], r[3], (a.y - box.min.y) / (box.max.y - box.min.y))); } else this.UV.push(.996, .996);
+        if (this.regiao) { const r = this.regiao; this.UV.push(T.entre(r[0], r[2], (a.x - box.min.x) / (box.max.x - box.min.x)),
+          T.entre(r[1], r[3], (a.y - box.min.y) / (box.max.y - box.min.y))); } else this.UV.push(.996, .996);
         if (o.dobra) o.dobra(a, n);
         a.applyMatrix4(this.m); n.applyMatrix3(this.nm).normalize();
         this.P.push(a.x, a.y, a.z); this.N.push(n.x, n.y, n.z); this.C.push(q.r, q.g, q.b); this.M.push(this.rug, this.met);
@@ -234,7 +237,8 @@
       t.subVectors(P[Math.min(i + 1, n - 1)], P[Math.max(i - 1, 0)]);
       if (anel && (i === 0 || i === n - 1)) t.subVectors(P[1], P[n - 2]);
       t.normalize();
-      if (!x) { x = cima ? new V3(...cima) : Math.abs(t.y) < .9 ? new V3(0, 1, 0) : new V3(1, 0, 0); } else { ta.crossVectors(O[i - 1].t, t); const s = ta.length(); if (s > 1e-6) x.applyAxisAngle(ta.divideScalar(s), Math.asin(Math.min(s, 1))); }
+      if (!x) { x = cima ? new V3(...cima) : Math.abs(t.y) < .9 ? new V3(0, 1, 0) : new V3(1, 0, 0); } else { ta.crossVectors(O[i - 1].t, t); const s = ta.length();
+        if (s > 1e-6) x.applyAxisAngle(ta.divideScalar(s), Math.asin(Math.min(s, 1))); }
       x = x.clone().addScaledVector(t, -x.dot(t)).normalize();
       O.push({ x: x.clone(), y: new V3().crossVectors(t, x).normalize(), t: t.clone() });
     }
@@ -290,7 +294,10 @@ void main() {
   float ru = vM2.x, me = vM2.y;
   vec3 base = vC * uCor;
   float pad = 0.;
-  if (uPad > 1.5) { vec2 p = vec2(atan(vO.x, vO.z) * 3.5, vO.y * 9.); p.x += .5 * mod(floor(p.y), 2.); vec2 f = vec2(fract(p.x) - .5, fract(p.y)); float e = length(vec2(f.x, f.y - .85) * vec2(1.7, 1.)); pad = smoothstep(.95, .8, e) * smoothstep(.55, .85, e); base *= .55 + .7 * smoothstep(1., .2, e); }
+  if (uPad > 1.5) { vec2 p = vec2(atan(vO.x, vO.z) * 3.5, vO.y * 9.);
+    p.x += .5 * mod(floor(p.y), 2.);
+    vec2 f = vec2(fract(p.x) - .5, fract(p.y)); float e = length(vec2(f.x, f.y - .85) * vec2(1.7, 1.));
+    pad = smoothstep(.95, .8, e) * smoothstep(.55, .85, e); base *= .55 + .7 * smoothstep(1., .2, e); }
   else if (uPad > .5) { pad = pow(n2.y, 6.) * 1.5; }
   float d = max(dot(N, uSol), 0.);
   vec3 H = normalize(uSol + V), R = reflect(-V, N);
@@ -308,11 +315,15 @@ void main() {
   // o.k: 0 desfeita … 1 inteira · o.solido: 0 luz … 1 coisa · o.brilho: a luz que a contorna · o.alfa · o.pad: 0 lisa, 1 veios, 2 escamas
   E.luzida = o => {
     o = o || {};
-    if (!mae) mae = E.material({ vertexColors: true, depthWrite: true, vertexShader: SV, fragmentShader: SF, uniforms: E.U({ uCor: { value: null }, uAura: { value: null }, uQ: { value: null }, uEsc: { value: 1 }, uPad: { value: 0 } }, 'uSol') });
+    if (!mae) mae = E.material({ vertexColors: true, depthWrite: true, vertexShader: SV, fragmentShader: SF,
+      uniforms: E.U({ uCor: { value: null }, uAura: { value: null }, uQ: { value: null }, uEsc: { value: 1 }, uPad: { value: 0 } }, 'uSol') });
     const m = mae.clone();
-    m.uniforms = E.U({ uCor: { value: new THREE.Color(o.cor || '#ffffff') }, uAura: { value: new THREE.Color(o.aura || '#ffd27a').multiplyScalar(o.luz || 1) }, uQ: { value: new THREE.Vector4(o.k == null ? 1 : o.k, o.solido || 0, o.brilho == null ? .5 : o.brilho, o.alfa == null ? 1 : o.alfa) }, uEsc: { value: o.esc || 1.6 }, uPad: { value: o.pad || 0 } }, 'uSol');
+    m.uniforms = E.U({ uCor: { value: new THREE.Color(o.cor || '#ffffff') }, uAura: { value: new THREE.Color(o.aura || '#ffd27a').multiplyScalar(o.luz || 1) },
+      uQ: { value: new THREE.Vector4(o.k == null ? 1 : o.k, o.solido || 0, o.brilho == null ? .5 : o.brilho, o.alfa == null ? 1 : o.alfa) }, uEsc: { value: o.esc || 1.6 },
+      uPad: { value: o.pad || 0 } }, 'uSol');
     const Q = m.uniforms.uQ.value;
-    Object.defineProperties(m, { k: { get: () => Q.x, set: v => { Q.x = v; } }, solido: { get: () => Q.y, set: v => { Q.y = v; } }, brilho: { get: () => Q.z, set: v => { Q.z = v; } }, alfa: { get: () => Q.w, set: v => { Q.w = v; } } });
+    Object.defineProperties(m, { k: { get: () => Q.x, set: v => { Q.x = v; } }, solido: { get: () => Q.y, set: v => { Q.y = v; } }, brilho: { get: () => Q.z, set: v => { Q.z = v; } },
+      alfa: { get: () => Q.w, set: v => { Q.w = v; } } });
     return m;
   };
   E.aquece.push(() => new THREE.Mesh(E.pecaGeo('pedra'), E.luzida()));
@@ -330,6 +341,7 @@ void main() {
   // grãos que nascem na superfície de uma peça (ela a desfazer-se em pó)
   E.daPeca = (m, v, sobe) => {
     const P = m.geometry.attributes.position, N = m.geometry.attributes.normal, a = new V3(), n = new V3(); m.updateWorldMatrix(true, false);
-    return p => { const i = (E.r() * P.count) | 0; a.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); n.fromBufferAttribute(N, i).transformDirection(m.matrixWorld); const w = v * E.rr(.3, 1); p.x = a.x; p.y = a.y; p.z = a.z; p.vx = n.x * w; p.vy = n.y * w + (sobe || 0) * E.rr(.4, 1); p.vz = n.z * w; };
+    return p => { const i = (E.r() * P.count) | 0; a.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); n.fromBufferAttribute(N, i).transformDirection(m.matrixWorld);
+      const w = v * E.rr(.3, 1); p.x = a.x; p.y = a.y; p.z = a.z; p.vx = n.x * w; p.vy = n.y * w + (sobe || 0) * E.rr(.4, 1); p.vz = n.z * w; };
   };
 })(window.T = window.T || {});
