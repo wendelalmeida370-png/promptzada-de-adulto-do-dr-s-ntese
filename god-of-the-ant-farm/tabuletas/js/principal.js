@@ -68,7 +68,7 @@
     let ini = null; const direto = (v && v.tela === null && v.onde) || volta();
     if (g.porMostrar) ini = { ir: 'premio' }; else if (direto && g.onde && cena) ini = { ir: 'volta' }; else if (v && ['jornada', 'album', 'baralho', 'livre'].includes(v.tela)) ini = { ir: v.tela };
     P.temCena = cena; const joga = cena ? null : async () => { await S.pergunta({ titulo: 'A vela não pegou', texto: 'Este aparelho não conseguiu acender a mesa. Feche outras páginas e abra de novo, ou tente noutro aparelho: o que é seu está guardado. O Álbum e o mapa funcionam aqui.', sim: 'Está bem', so: 1 }); return null; };
-    S.vive({ joga, ensina: cena && T.Ensina ? () => T.Ensina.comeca() : null }, ini).catch(e => T.erro('principal.vive', e));
+    S.vive({ joga, ensina: cena && T.Ensina ? () => T.Ensina.comeca() : joga ? async () => { await joga(); return 'espera'; } : null }, ini).catch(e => T.erro('principal.vive', e));
     P.pronto = T.pronta = true; if (el) { el.classList.add('foi'); setTimeout(() => { el.hidden = true; }, 800); }
     if (cena) adianta();
   };

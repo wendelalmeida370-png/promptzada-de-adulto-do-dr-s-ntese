@@ -24,7 +24,7 @@
   S.guardavel = p => { const q = JSON.parse(JSON.stringify(p)); if (q.outro) delete q.outro.falas; return q; };
   S.revive = p => { const q = JSON.parse(JSON.stringify(p)); if (q.outro && T.Falas && T.Falas.de) q.outro.falas = T.Falas.de(q.rival); return q; };
   S.vive = async (d, ini) => {
-    d = d || {}; const eu = ++anda, joga = d.joga || S.joga, ensina = d.ensina || (T.Ensina && T.Ensina.comeca ? () => T.Ensina.comeca() : null); S.aplica();
+    d = d || {}; const eu = ++anda, joga = d.joga || S.joga, ensina = d.ensina || (d.ensina === undefined && T.Ensina && T.Ensina.comeca ? () => T.Ensina.comeca() : null); S.aplica();
     let vez = ini || { ir: 'titulo' }, vistas = 0, adiado = 0;
     const camara = (pose, s) => { if (S.temCena()) T.tenta('telas.camara', () => T.Cena.camara(pose, s == null ? 1.4 : s)); }, lugar = p => { if (S.temCena() && T.Cena.lugar) T.tenta('telas.lugar',
       () => T.Cena.lugar(p)); };
@@ -63,7 +63,8 @@
     while (eu === anda) {
       const v = vez || { ir: 'titulo' }, e = g(); vistas++;
       if (v.ir === 'titulo') { lugar(e.jornada.povo || 'romano'); camara('titulo', vistas > 1 ? 1.6 : 0); vez = await S.abre('titulo'); if (vez && vez.ir === 'jogar') { vez = await segue(); const n = vez.ir === 'jornada' && !J.segundo(e) && (e.contas.partidas || 0) > 0 && J.proximo(e); if (n) vez = { ir: 'antes', alvo: { rival: n.k, tipo: 'jornada' }, terra: n.povo }; } }   // («Continuar» leva à mesa que se segue; do cartão dela volta-se ao mapa)
-      else if (v.ir === 'licao') { S.fecha(); let r = null; if (ensina) { try { r = await ensina(); } catch (x) { T.erro('telas.ensina', x); } } J.fezLicao(e); T.Guarda.grava({ ja: true });
+      else if (v.ir === 'licao') { S.fecha(); let r = null; if (ensina) { try { r = await ensina(); } catch (x) { T.erro('telas.ensina', x); } } if (r === 'espera') { vez = { ir: 'titulo' }; continue; }   // (sem a mesa não há lição: ela fica por fazer, para outro aparelho)
+        J.fezLicao(e); T.Guarda.grava({ ja: true });
         vez = r === 'titulo' ? { ir: 'titulo' } : e.jornada.povo ? { ir: 'jornada' } : { ir: 'escolha' }; }
       else if (v.ir === 'escolha') { const x = await S.abre('escolha'); if (x && x.povo) { J.escolhe(e, x.povo); T.Guarda.grava({ ja: true }); await arcas(); vez = { ir: 'jornada', terra: J.porta(e) };
         } else vez = { ir: 'titulo' }; }

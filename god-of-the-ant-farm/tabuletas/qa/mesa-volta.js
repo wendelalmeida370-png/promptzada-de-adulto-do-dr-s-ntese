@@ -5,6 +5,8 @@ module.exports = async c => {
   const BASE = { s: 5, eu: 'romano', ele: 'nordico' };
   const comeca = (o, volta) => page.evaluate(([o, volta]) => { window.LANCES = volta ? volta.slice() : []; window.PREMIO = null;
     return comeca(Object.assign({}, o, { mais: Object.assign({ retoma: volta || null, aoLance: l => { window.LANCES = l.lances.slice(); }, aoAcabar: r => { window.PREMIO = r; } }, o.mais || {}) })); }, [o, volta || null]);
+  // (se a mesa e a regra se desencontram, diz-se logo em que passo: a mão dele contada passo a passo)
+  await page.evaluate(() => { window.CONTA = []; T.ouve('mesa.passo', p => { const M = T._M; CONTA.push([M.vez, p.e, p.lado, p.id || '', p.por || '', 'dela ' + M.dela.length + ' regra ' + M.s.lados[1].mao.length].join(' ')); }); const e = T.erro; T.erro = (o, x) => { if (/confere/.test(o)) console.log('DESENCONTRO ' + x + '\n' + CONTA.slice(-70).join('\n')); return e(o, x); }; });
   const sinal = () => T('T.Regra.sinal(T._M.s)');
   // (a cena parada não anda sozinha: o letreiro «De volta à mesa» espera pelo relógio do jogo)
   const nasce = async () => { for (let i = 0; i < 400; i++) { if (await T("!!(T._M.rolo || T._M.fase === 'escolha' || T._M.fase === 'troca')")) return; await D.passa(.3); await page.waitForTimeout(250); } throw new Error('a mesa não nasceu'); };
