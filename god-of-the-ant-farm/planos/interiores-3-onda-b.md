@@ -26,7 +26,7 @@ escala deste contrato, não fotos do jogo: dizem o que fica onde, o que o olho e
 
 Hoje as casas do jogo já são todas diferentes, e ninguém percebe: diferem na ordem em que as mesmas esteiras, o mesmo braseiro e o mesmo
 cesto foram encaixados [P §1.3]. Em 179 das 376 da megalópole, a primeira coisa que se vê ao abrir a porta é uma cama [P §1.4]. E, no
-entanto, o mundo sabe tudo de quem mora ali: das 360 casas habitadas, **344 têm uma família diferente de todas as outras** [V §0.2].
+entanto, o mundo sabe tudo de quem mora ali: as 360 casas habitadas da megalópole dão **344 retratos diferentes** [V §0.2].
 Esta onda faz a casa dizer o que o mundo já sabe, com **três vozes, sempre no mesmo lugar**:
 
 - **O fundo diz o povo.** Defronte da porta há uma coisa inesquecível, que nenhum outro povo tem: o altar pintado em cima do fogo; o fogo
@@ -341,7 +341,7 @@ hoje um dia é um ano; com o calendário aprovado serão quatro dias (`calendari
 | **estação e fartura** | as partes da comida (`G.Origem.parts('h:' + b.id)`), `G.Atmos.cold` | na viga, o que a casa **tem**: peixe, milho, alho, tâmaras, pimentas; no frio, a manta na janela e a lenha ao pé do fogo; na fome, a viga nua e o pote de boca para baixo | o alto | o fiscal do grão, o cozinheiro |
 | **água** | `h.water` (guardada desde sempre, nunca desenhada) | o jarro cheio, a meio, seco | os jarros | quem vai à fonte |
 | **festa** | `festivals.js` (nunca `b.festa`, que é da taverna) | o ramo à porta, e a casa vazia: estão todos na praça | porta | — |
-| **anos** | o dia da mudança, `b.born`, `G.Atmos.wear` | a fuligem por cima do fogo, o batente gasto, a cal remendada. **Teia só em casa vazia** (hoje: 51 de 360 casas habitadas [D §0]; L-2901) | parede, alto | — |
+| **anos** | o dia da mudança, `b.born`, `G.Atmos.wear` | a fuligem por cima do fogo, o batente gasto, a cal remendada. **Teia só em casa vazia** (hoje: 51 teias entre as 360 coisas das 66 moradias medidas da metrópole [D §0]; L-2901) | parede, alto | — |
 | **como veio a casa** | `b.nasceu` (campo novo) | erguida pelas próprias mãos: a marca do machado na viga da porta (115 mudanças na mega); mudou ontem ou hoje: as trouxas; alugada: a arca junto da porta, nenhuma assinatura na parede ainda | batente, chão | o credor, o juiz |
 | **o que se gastou** | `h.uso[k] = [n, dia]` (campo novo, na linha do consumo do `economy.js`) | o pote, a manta e o couro, que hoje somem num dia, ficam **em uso**: novo, usado, remendado, no fim | prateleira, rolos | ninguém o pode vender nem furtar |
 | **bicho** | `a.home`, `a.owner` | a tigela e o canto do cão ou do gato | ao pé do fogo | — |
@@ -381,7 +381,8 @@ A regra de hoje (`At.rich`: 40 moedas, 150 moedas) dá quase todas as casas no m
 motor, com a paciência dele) conta **sinais de vida boa**, um ponto cada: 4 moedas por adulto; 12 por adulto; couro na casa; cerâmica;
 tecido; casa própria há 30 dias ou mais. Nenhum ponto, degrau 0; um, degrau 1; dois ou mais, ou a bandeira da casa mercante, degrau 2.
 Medido nos dois mundos: **48, 24 e 28 em cada 100** casas na metrópole; **44, 39 e 17** na megalópole. O `G.Atmos.rich` de uma casa passa a ler
-este degrau, e nada mais: uma verdade só para a parede, os móveis e as coisas.
+este degrau, e nada mais: uma verdade só para a parede, os móveis e as coisas. (Ele é a bolsa da família; a rua e a cidade entram pela 3.5b.
+As 354 casas das contas deste contrato são as que têm família e planta; as 360, com as seis ainda em obra em que já mora gente.)
 
 ### 3.5b A rua e a cidade também contam (a régua do lugar, D-1226: `interiores-3.md` §4.4)
 
@@ -395,7 +396,8 @@ A bolsa da família decide o que ela tem; a rua e a cidade decidem o resto, e na
 - **A bolsa 0 continua a medida da beleza** (§2.1): nenhuma casa desta onda leva ouro, mosaico, relevo de oficina nem parede de pintor. Se
   uma foto de casa pobre lembrar um salão, está errada.
 - **A prova:** na `qa/casa-retrato.js`, a parte **r8 — as duas cidades**: a mesma planta e a mesma família nas duas ruas (a mais rica e a mais
-  pobre da metrópole) e em duas cidades (com e sem olaria e tear); em cada foto, todo material desenhado está no `O.had` daquela cidade.
+  pobre da metrópole) e em duas cidades (com e sem olaria e tear); em cada foto, todo material desenhado está no `O.had` daquela cidade. E a
+  conta: a média do degrau das casas da rua mais rica fica acima da mais pobre; se não ficar, o bairro entra como um sinal a mais na régua da 3.5.
   Dona: a B4 (as paredes, a porta, o tijolo que se vê), com a B6 (a regra pura).
 
 ### 3.6 Três retratos, para afinar o ouvido
