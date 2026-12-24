@@ -35,37 +35,45 @@ void distancia(const F *p, long n, F *d, F *g) { for (long i = 0; i < n; i++) { 
 
 /* ------------------------------ the cloth ------------------------------ */
 /* two sheets (0 the front, 1 the back) of W by H points, sp apart; i across, j down from the shoulder. K: see pano.py (PASSO) */
-enum { K_h, K_grav, K_damp, K_mass, K_est, K_cis, K_dob, K_gap, K_mu, K_auto, K_cinto_y, K_cinto_r, K_cinto_l, K_cinto_tilt, K_sela, K_cola, K_vmax, K_muc, K_cinto_z };
+enum { K_h, K_grav, K_damp, K_mass, K_est, K_cis, K_dob, K_gap, K_mu, K_auto, K_cinto_y, K_cinto_r, K_cinto_l, K_cinto_tilt, K_sela, K_cola, K_vmax, K_muc, K_cinto_z, K_quente };
 #define ID(s, i, j) (((s) * H + (j)) * W + (i))
-static inline void liga(F *x, long a, long b, F r, F w, F al) {
-  F d[3], l = 0; for (int k = 0; k < 3; k++) { d[k] = x[3 * a + k] - x[3 * b + k]; l += d[k] * d[k]; } l = sqrtf(l); if (l < 1e-9f) return; F g = (l - r) / (2 * w + al) * w / l; for (int k = 0; k < 3; k++) { x[3 * a + k] -= g * d[k]; x[3 * b + k] += g * d[k]; }
+/* (L: what this thread carried in the last step, in the same measure: it starts from there. Without it one sweep a step lets a hanging cloth stretch by a tenth) */
+static inline void liga(F *x, long a, long b, F r, F w, F al, F *L) {
+  F d[3], l = 0; for (int k = 0; k < 3; k++) { d[k] = x[3 * a + k] - x[3 * b + k]; l += d[k] * d[k]; } l = sqrtf(l); if (l < 1e-9f) return; F g = (l - r - al * *L) / (2 * w + al); *L += g; g *= w / l; for (int k = 0; k < 3; k++) { x[3 * a + k] -= g * d[k]; x[3 * b + k] += g * d[k]; }
 }
+static inline void traz(F *x, long a, long b, F w, F *L, F f, F tem) { F d[3], l = 0; for (int k = 0; k < 3; k++) { d[k] = x[3 * a + k] - x[3 * b + k]; l += d[k] * d[k]; } l = sqrtf(l); *L = cl(*L * f, -.1f * tem, tem); if (l < 1e-9f) return; F g = *L * w / l; for (int k = 0; k < 3; k++) { x[3 * a + k] -= g * d[k]; x[3 * b + k] += g * d[k]; } }
 static inline void dobra3(F *x, long a, long b, long c, F w, F al) { for (int k = 0; k < 3; k++) { F d = x[3 * a + k] - 2 * x[3 * b + k] + x[3 * c + k], g = d * w / (6 * w + al); x[3 * a + k] -= g; x[3 * b + k] += 2 * g; x[3 * c + k] -= g; } }
 static inline void torce(F *x, long a, long b, long c, long d_, F w, F al) { for (int k = 0; k < 3; k++) { F d = x[3 * a + k] - x[3 * b + k] - x[3 * c + k] + x[3 * d_ + k], g = d * w / (4 * w + al); x[3 * a + k] -= g; x[3 * b + k] += g; x[3 * c + k] += g; x[3 * d_ + k] -= g; } }
 #define HB (1 << 19)
 static int *cab = 0; static int *prox = 0; static long nprox = 0;
 static inline unsigned hh(int X, int Y, int Z) { return ((unsigned)X * 73856093u ^ (unsigned)Y * 19349663u ^ (unsigned)Z * 83492791u) & (HB - 1); }
 
-/* sub steps. dur: how much stiffer the bending is at each point (the hems); enc: how much each thread across was drawn in (the nape). pin: n points held softly at a place (id, x, y, z, weight). costura: j where the side seam begins; pesc: half the slit, in points */
-void passo(long W, long H, F sp, F *x, F *v, long sub, const F *K, const F *dur, const F *enc, const int *pin, const F *pinx, long np, long manga, long pesc, F *forca) {
-  long N = 2 * W * H; F h = K[K_h], ih2 = 1 / (h * h), m = K[K_mass] * sp * sp, w = 1 / m, aE = ih2 / K[K_est], aC = ih2 / K[K_cis], aD = sp * sp / K[K_dob] * ih2; F *q = malloc(3 * N * sizeof(F)), *c = malloc(3 * N * sizeof(F)); if (!cab) cab = malloc(HB * sizeof(int)); if (nprox < N) { prox = realloc(prox, N * sizeof(int)); nprox = N; }
+/* sub steps. dur: how much stiffer the bending is at each point (the hems); enc: how much each thread across was drawn in (the nape); atr: how much more it clings to the body there; LT: what each thread carries (kept from call to call). pin: n points held softly at a place (id, x, y, z, weight). costura: j where the side seam begins; pesc: half the slit, in points */
+void passo(long W, long H, F sp, F *x, F *v, long sub, const F *K, const F *dur, const F *enc, const F *atr, F *LT, const int *pin, const F *pinx, long np, long manga, long pesc, F *forca) {
+  long N = 2 * W * H; F h = K[K_h], ih2 = 1 / (h * h), m = K[K_mass] * sp * sp, w = 1 / m, aE = ih2 / K[K_est], aC = ih2 / K[K_cis], aD = sp * sp / K[K_dob] * ih2; F *q = malloc(3 * N * sizeof(F)), *c = malloc(3 * N * sizeof(F)), *longe = calloc(N, sizeof(F)); if (!cab) cab = malloc(HB * sizeof(int)); if (nprox < N) { prox = realloc(prox, N * sizeof(int)); nprox = N; }
   long meio = W / 2;
 #pragma omp parallel num_threads(FIOS)
   for (long s_ = 0; s_ < sub; s_++) {
     F dm = expf(-K[K_damp] * h);
 #pragma omp for schedule(static)
     for (long k = 0; k < N; k++) { F l = 0; for (int e = 0; e < 3; e++) { q[3 * k + e] = x[3 * k + e]; } v[3 * k + 1] -= K[K_grav] * h; for (int e = 0; e < 3; e++) { v[3 * k + e] *= dm; l += v[3 * k + e] * v[3 * k + e]; } l = sqrtf(l); F f = l > K[K_vmax] ? K[K_vmax] / l : 1; for (int e = 0; e < 3; e++) { v[3 * k + e] *= f; x[3 * k + e] += h * v[3 * k + e]; } }
+    for (int cor = 0; cor < 2; cor++) {
+#pragma omp for schedule(static)
+      for (long r = 0; r < 2 * H; r++) for (long i = cor; i < W - 1; i += 2) traz(x, r * W + i, r * W + i + 1, w, LT + 2 * (r * W + i), K[K_quente], sp / (2 * w)); }
+    for (int cor = 0; cor < 2; cor++) {
+#pragma omp for schedule(static)
+      for (long t = 0; t < H; t++) { long s = t & 1, j = cor + (t / 2) * 2; if (j < H - 1) for (long i = 0; i < W; i++) traz(x, ID(s, i, j), ID(s, i, j + 1), w, LT + 2 * ID(s, i, j) + 1, K[K_quente], sp / (2 * w)); } }
     /* the threads, a colour at a time; no way of the cloth first */
     for (int fam = 0; fam < 5; fam++) { int fa = (fam + 2) % 5; /* (always in one order, the lengths last: an order that turned made it tremble) */
       if (fa == 0) { for (int cor = 0; cor < 2; cor++) {
 #pragma omp for schedule(static)
-        for (long r = 0; r < 2 * H; r++) for (long i = cor; i < W - 1; i += 2) liga(x, r * W + i, r * W + i + 1, sp * enc[r * W + i], w, aE); } }
+        for (long r = 0; r < 2 * H; r++) for (long i = cor; i < W - 1; i += 2) liga(x, r * W + i, r * W + i + 1, sp * enc[r * W + i], w, aE, LT + 2 * (r * W + i)); } }
       else if (fa == 1) { for (int cor = 0; cor < 2; cor++) {
 #pragma omp for schedule(static)
-        for (long t = 0; t < H; t++) { long s = t & 1 ? 1 : 0; for (long j = cor + (t / 2) * 2; j < cor + (t / 2) * 2 + 1 && j < H - 1; j++) for (long i = 0; i < W; i++) liga(x, ID(s, i, j), ID(s, i, j + 1), sp, w, aE); } } }
+        for (long t = 0; t < H; t++) { long s = t & 1 ? 1 : 0; for (long j = cor + (t / 2) * 2; j < cor + (t / 2) * 2 + 1 && j < H - 1; j++) for (long i = 0; i < W; i++) liga(x, ID(s, i, j), ID(s, i, j + 1), sp, w, aE, LT + 2 * ID(s, i, j) + 1); } } }
       else if (fa == 2) { for (int cor = 0; cor < 4; cor++) {
 #pragma omp for schedule(static)
-        for (long t = 0; t < H; t++) { long s = t & 1, j = (cor & 1) + (t / 2) * 2; if (j >= H - 1) continue; for (long i = cor >> 1; i < W - 1; i += 2) { F r_ = enc[ID(s, i, j)]; r_ = sp * sqrtf(1 + r_ * r_); liga(x, ID(s, i, j), ID(s, i + 1, j + 1), r_, w, aC); liga(x, ID(s, i + 1, j), ID(s, i, j + 1), r_, w, aC); } } } }
+        for (long t = 0; t < H; t++) { long s = t & 1, j = (cor & 1) + (t / 2) * 2; if (j >= H - 1) continue; for (long i = cor >> 1; i < W - 1; i += 2) { F z0 = 0, z1 = 0, r_ = enc[ID(s, i, j)]; r_ = sp * sqrtf(1 + r_ * r_); liga(x, ID(s, i, j), ID(s, i + 1, j + 1), r_, w, aC, &z0); liga(x, ID(s, i + 1, j), ID(s, i, j + 1), r_, w, aC, &z1); } } } }
       else if (fa == 3) { for (int cor = 0; cor < 3; cor++) {
 #pragma omp for schedule(static)
         for (long r = 0; r < 2 * H; r++) for (long i = cor + 1; i < W - 1; i += 3) { long k = r * W + i; dobra3(x, k - 1, k, k + 1, w, aD / dur[k]); } }
@@ -99,17 +107,18 @@ void passo(long W, long H, F sp, F *x, F *v, long sub, const F *K, const F *dur,
     for (long k = 0; k < np; k++) for (int e = 0; e < 3; e++) x[3 * pin[k] + e] += pinx[4 * k + 3] * (pinx[4 * k + e] - x[3 * pin[k] + e]);
     /* the body, with its friction; and the cord: a ring that closes on the body and holds what it holds */
 #pragma omp for schedule(dynamic, 1024)
-    for (long k = 0; k < N; k++) { F *p = x + 3 * k, *o = q + 3 * k, n[3]; F d = corpo_(p);
-      if (K[K_cinto_r] < .2f && fabsf(p[0]) < .30f) { F yc = K[K_cinto_y] + K[K_cinto_tilt] * p[2] - K[K_cinto_z] * p[0] * p[0], dy = fabsf(p[1] - yc); F dt = grade(p[0], p[1], p[2]); if (dy < K[K_cinto_l] && dt > K[K_cinto_r]) { F e = .0025f, g[3], l = 0; F t[3] = {p[0], p[1], p[2]}; for (int a = 0; a < 3; a += 2) { F z = t[a]; t[a] = z + e; g[a] = grade(t[0], t[1], t[2]); t[a] = z - e; g[a] -= grade(t[0], t[1], t[2]); t[a] = z; l += g[a] * g[a]; } l = 1 / sqrtf(l + 1e-14f); F z = mn(dt - K[K_cinto_r], .004f); p[0] -= z * g[0] * l; p[2] -= z * g[2] * l; { F vr = -((p[0] - o[0]) * g[0] + (p[2] - o[2]) * g[2]) * l; if (vr > 0) { o[0] -= vr * g[0] * l * .95f; o[2] -= vr * g[2] * l * .95f; } } }
-        if (dy < K[K_cinto_l] * 1.2f && K[K_sela] > 0 && dt < K[K_cinto_r] + .004f) { /* held by the cord: goes where it goes */ F s = K[K_sela]; p[0] += s * (o[0] - p[0]) * .6f; p[2] += s * (o[2] - p[2]) * .6f; p[1] += mn(s * 2, 1) * (o[1] + K[K_cola] * h - p[1]); } }
-      if (d < K[K_gap]) { normal(p, n); F z = K[K_gap] - d, mv[3], vn = 0, l = 0; for (int e = 0; e < 3; e++) { p[e] += z * n[e]; mv[e] = p[e] - o[e]; /* (put out, not thrown out) */ vn += mv[e] * n[e]; } for (int e = 0; e < 3; e++) { mv[e] -= vn * n[e]; l += mv[e] * mv[e]; } l = sqrtf(l) + 1e-12f; F t = mn(1, K[K_mu] * z / l); for (int e = 0; e < 3; e++) { p[e] -= t * mv[e]; if (vn > 0) o[e] += .97f * vn * n[e]; } }
+    for (long k = 0; k < N; k++) { F *p = x + 3 * k, *o = q + 3 * k, n[3], d = 9;
+      if (K[K_cinto_r] < .2f && fabsf(p[0]) < .30f) { F yc = K[K_cinto_y] + K[K_cinto_tilt] * p[2] - K[K_cinto_z] * p[0] * p[0], dy = fabsf(p[1] - yc); if (dy < K[K_cinto_l] * 1.2f) { F dt = grade(p[0], p[1], p[2]); if (dy < K[K_cinto_l] && dt > K[K_cinto_r]) { F e = .0025f, g[3], l = 0; F t[3] = {p[0], p[1], p[2]}; for (int a = 0; a < 3; a += 2) { F z = t[a]; t[a] = z + e; g[a] = grade(t[0], t[1], t[2]); t[a] = z - e; g[a] -= grade(t[0], t[1], t[2]); t[a] = z; l += g[a] * g[a]; } l = 1 / sqrtf(l + 1e-14f); F z = mn(dt - K[K_cinto_r], .004f); p[0] -= z * g[0] * l; p[2] -= z * g[2] * l; { F vr = -((p[0] - o[0]) * g[0] + (p[2] - o[2]) * g[2]) * l; if (vr > 0) { o[0] -= vr * g[0] * l * .95f; o[2] -= vr * g[2] * l * .95f; } } }
+        if (dy < K[K_cinto_l] * 1.2f && K[K_sela] > 0 && dt < K[K_cinto_r] + .004f) { /* held by the cord: goes where it goes */ F s = K[K_sela]; p[0] += s * (o[0] - p[0]) * .6f; p[2] += s * (o[2] - p[2]) * .6f; p[1] += mn(s * 2, 1) * (o[1] + K[K_cola] * h - p[1]); } } }
+      { F an = sqrtf((p[0] - o[0]) * (p[0] - o[0]) + (p[1] - o[1]) * (p[1] - o[1]) + (p[2] - o[2]) * (p[2] - o[2])); longe[k] -= 1.05f * an + 2e-5f; if (longe[k] < K[K_gap]) { d = corpo_(p); longe[k] = d; } } /* (far from the body: not asked again until it has walked that far) */
+      if (d < K[K_gap]) { normal(p, n); F z = K[K_gap] - d, mv[3], vn = 0, l = 0; for (int e = 0; e < 3; e++) { p[e] += z * n[e]; mv[e] = p[e] - o[e]; /* (put out, not thrown out) */ vn += mv[e] * n[e]; } for (int e = 0; e < 3; e++) { mv[e] -= vn * n[e]; l += mv[e] * mv[e]; } l = sqrtf(l) + 1e-12f; F t = mn(1, K[K_mu] * atr[k] * z / l); for (int e = 0; e < 3; e++) { p[e] -= t * mv[e]; if (vn > 0) o[e] += .97f * vn * n[e]; } }
     }
 #pragma omp for schedule(static)
     for (long k = 0; k < 3 * N; k++) v[k] = (x[k] - q[k]) / h;
   }
   /* how much the threads are pulled: the mean and the worst, in parts */
   double a = 0; F pior = 0; long nl = 0; for (long r = 0; r < 2 * H; r++) for (long i = 0; i < W - 1; i++) for (int t = 0; t < 2; t++) { long k = r * W + i, o = t ? k + W : k + 1; if (t && r % H == H - 1) continue; F l = 0; for (int e = 0; e < 3; e++) { F d = x[3 * k + e] - x[3 * o + e]; l += d * d; } l = sqrtf(l) / (t ? sp : sp * enc[k]) - 1; a += fabsf(l); nl++; if (l > pior) pior = l; } forca[0] = a / nl; forca[1] = pior; { double e = 0; for (long k = 0; k < 3 * N; k++) e += v[k] * v[k]; forca[2] = sqrt(e / N); }
-  free(q); free(c);
+  free(q); free(c); free(longe);
 }
 
 /* ------------------------------ pictures ------------------------------ */

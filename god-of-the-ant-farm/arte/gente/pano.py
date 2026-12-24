@@ -22,15 +22,16 @@ def lib():
 # ------------------------------------------------------------------ the two people: their bodies under the cloth, and their cloths ------------------------------------------------------------------
 # braco: shoulder, elbow, wrist of the right (-x) and of the left, as they stand; r: the arm's three radii and how it joins the trunk
 # larg: the width of the cloth (the sleeves are its own ends); desce: from the shoulder to under the cord; fenda: half the slit of the neck; manga: how deep the sleeve opens
-# nuca: how much the neck's edge is drawn in behind, so that the cloth to spare falls in front
+# tubos: on the right shoulder and on the left, how many tubes the cloth is gathered in, how wide, how high (half)
+# atras: how far behind the shoulder's seam the neck's edge goes round the nape
 # peso: kg/m2; dobra: N m (how stiff); cinto: the height of the cord, how much cloth is drawn up over it
 GENTE = dict(
     pai=dict(semente=11, braco=[[(-.195, 1.43, -.02), (-.235, 1.13, .03), (-.245, .89, .10)], [(.195, 1.43, -.02), (.24, 1.13, .02), (.255, .89, .08)]], r=(.053, .042, .030, .035),
              tronco=[(0, 1.30, -.022, .160, .185, .112), (0, 1.07, .000, .152, .20, .118), (0, .90, -.012, .172, .15, .125)], peito=(.070, 1.335, .040, .075, .062, .040),
-             larg=1.22, desce=.90, nuca=.42, fenda=.190, manga=.27, gola=(.093, -.031), peso=.36, dobra=3.2e-5, cinto=1.075, bojo=.095, passo=.010),
+             tubos=((2, .037, .0068), (2, .033, .0065)), larg=1.24, desce=.90, atras=.062, fenda=.206, manga=.215, gola=(.102, -.033), peso=.36, dobra=3.4e-5, cinto=1.075, bojo=.095, passo=.010),
     filha=dict(semente=23, braco=[[(-.165, 1.44, -.02), (-.24, 1.155, .01), (-.262, .93, .07)], [(.165, 1.44, -.02), (.195, 1.14, .0), (.205, .915, .05)]], r=(.045, .035, .026, .032),
              tronco=[(0, 1.32, -.022, .138, .17, .096), (0, 1.12, -.004, .118, .17, .092), (0, .93, -.012, .168, .16, .118)], peito=(.066, 1.300, .048, .058, .058, .046),
-             larg=1.16, desce=.88, nuca=.42, fenda=.195, manga=.25, gola=(.091, -.030), peso=.27, dobra=1.5e-5, cinto=1.115, bojo=.090, passo=.010),
+             tubos=((2, .031, .0060), (2, .035, .0066)), larg=1.19, desce=.88, atras=.060, fenda=.204, manga=.205, gola=(.098, -.032), peso=.27, dobra=2e-5, cinto=1.115, bojo=.090, passo=.010),
 )
 
 def smin(a, b, k): h = np.maximum(k - np.abs(a - b), 0) / k; return np.minimum(a, b) - h * h * k * .25
@@ -70,37 +71,55 @@ class Pano:
         p = np.ascontiguousarray(p, F32); d = np.zeros(len(p), F32); g = np.zeros((len(p), 3), F32); lib().distancia(_p(p), _l(len(p)), _p(d), _p(g)); return d, g
 
     # ---------------- the settling ----------------
-    def cai(s, fina=2, ver=None):
+    def cai(s, fina=2, ver=None, de=None):
+        """de: a cloth already settled at the coarse step (x, its step), to be made finer only."""
         P = s.P; sp = P['passo']; W = int(round(P['larg'] / sp)); W += 1 - W % 2; H = int(round(P['desce'] / sp)) + 1; r = np.random.default_rng(P['semente'])
         i, j = np.meshgrid(np.arange(W), np.arange(H)); X = (i - W // 2) * sp; x = np.zeros((2, H, W, 3), F32)
         g = P['fenda']; perto = np.hypot(np.maximum(g - np.abs(X), 0), j * sp); perto = np.minimum(perto, np.where(j * sp > P['manga'], P['larg'] / 2 - np.abs(X), np.hypot(P['larg'] / 2 - np.abs(X), P['manga'] - j * sp)))  # (how far the nearest seam is: a tent, open at the neck and at the sleeves)
-        for l in range(2): x[l, ..., 0] = X; x[l, ..., 1] = 1.575 - j * sp; x[l, ..., 2] = -.02 + (.165 if l == 0 else -.165) * np.minimum(perto / .085, 1) ** .7
+        for l in range(2): x[l, ..., 0] = X; x[l, ..., 1] = 1.575 - j * sp; x[l, ..., 2] = -.02 + (.165 if l == 0 else -.165) * np.clip(perto / .085, 0, 1) ** .7
         x += r.normal(0, .0006, x.shape); v = np.zeros_like(x); s.t0 = time.time()
         quadros = [('costura', .5), ('cai', .6), ('braco', 1.5), ('assenta', .6), ('cinto', .9), ('puxa', .7), ('fim', 1.6)]; fase = {}; t = 0
         for n, d in quadros: fase[n] = (t, t + d); t += d
-        s.sp, s.W, s.H = sp, W, H; x = s.anda(x, v, fase, 0, t, ver=ver, fps=60, sub=14)
+        s.sp, s.W, s.H = sp, W, H
+        if de is None: x = s.anda(x, v, fase, 0, t, ver=ver, fps=60, sub=14)
+        else: x, s.sp = de; _, s.H, s.W, _ = x.shape
         for e in range(fina):
             x = np.stack([np.stack([ndi.zoom(x[l, ..., k], ((2 * s.H - 1) / s.H, (2 * s.W - 1) / s.W), order=3, mode='nearest', grid_mode=False) for k in range(3)], -1) for l in range(2)]).astype(F32); s.sp /= 2; s.W = 2 * s.W - 1; s.H = 2 * s.H - 1; v = np.zeros_like(x)
-            x = s.anda(x, v, fase, t, t + (.7 if e == 0 else .35), ver=ver, fps=60, sub=(22 if e == 0 else 32)); t += .7 if e == 0 else .35
+            x = s.anda(x, v, fase, t, t + (.9 if e == 0 else .4), ver=ver, fps=60, sub=(26 if e == 0 else 44)); t += .9 if e == 0 else .4
         return x
     def anda(s, x, v, fase, t0, t1, ver, fps, sub):
         P = s.P; W, H, sp = s.W, s.H, s.sp; x = np.ascontiguousarray(x, F32); v = np.ascontiguousarray(v, F32); h = 1 / fps / sub; k = lambda n, t: float(np.clip((t - fase[n][0]) / (fase[n][1] - fase[n][0]), 0, 1)); suave = lambda u: u * u * (3 - 2 * u)
-        J = np.arange(H) * sp; Xc = (np.arange(W) - W // 2) * sp; dur = np.ones((2, H, W), F32); gol = P['fenda']; dur[:, :, :] *= (1 + 3 * np.exp(-(J[:, None] / .014) ** 2) * (np.abs(Xc) < gol + .02)[None, :]); dur[:, :, :] *= 1 + 2 * np.exp(-((P['larg'] / 2 - np.abs(Xc)) / .010) ** 2)[None, None, :]
-        pesc = int(round(gol / sp)); enc = np.ones((2, H, W), F32); enc[1] -= P['nuca'] * (sst(gol + .03, gol - .05, np.abs(Xc))[None] * np.exp(-(J[:, None] / .11) ** 2)); enc[0] += P.get('sobra', 0) * (sst(gol + .02, gol - .06, np.abs(Xc))[None] * np.exp(-((J[:, None] - .06) / .09) ** 2)); manga = int(round(P['manga'] / sp)); mx = np.array([1, 0, 0]); inf = np.zeros(3, F32); nf = int(round((t1 - t0) * fps))
+        atr = np.ones((2, H, W), F32) + 5 * (sst(P['fenda'] - .03, P['fenda'], np.abs((np.arange(W) - W // 2) * sp)) * sst(P['fenda'] + .15, P['fenda'] + .08, np.abs((np.arange(W) - W // 2) * sp)))[None, None] * np.exp(-(np.arange(H) * sp / .045) ** 2)[None, :, None]; atr = np.ascontiguousarray(atr, F32)  # (the top of the shoulder holds the cloth: hence the arcs of the neck, which would be pulled straight)
+        LT = np.zeros((2 * H * W, 2), F32); J = np.arange(H) * sp; Xc = (np.arange(W) - W // 2) * sp; dur = np.ones((2, H, W), F32); gol = P['fenda']; dur[:, :, :] *= (1 + 1.2 * np.exp(-(J[:, None] / .014) ** 2) * (np.abs(Xc) < gol + .02)[None, :]); dur[:, :, :] *= 1 + 2 * np.exp(-((P['larg'] / 2 - np.abs(Xc)) / .010) ** 2)[None, None, :]
+        pesc = int(round(gol / sp)); manga = int(round(P['manga'] / sp)); mx = np.array([1, 0, 0]); inf = np.zeros(3, F32); nf = int(round((t1 - t0) * fps))
+        # (the hands that dress: the cloth drawn together on each shoulder in two or three tubes and laid on its slope — from there they run down the
+        # chest and the back, and the front of the neck has cloth to spare, and falls in arcs)
+        gx, gz = P['gola']; pin = []; mao = []; solto = []; y = np.linspace(1.62, 1.40, 260)
+        for l_, (n_, L_, A_) in enumerate(P['tubos']):
+            sinal = 2 * l_ - 1; h_ = np.linspace(0, n_ * L_, 400); px = sinal * (gx + h_); pz = gz - .06 * h_; d, _ = s.dist(np.stack([np.repeat(px, 260), np.tile(y, 400), np.repeat(pz, 260)], 1)); py = ndi.gaussian_filter1d(y[np.argmax(d.reshape(400, 260) < .0055, 1)], 8, mode='nearest') + A_ * (1 - np.cos(2 * np.pi * h_ / L_)) * (1 - .35 * h_ / h_[-1])
+            c_ = np.concatenate([[0], np.cumsum(np.hypot(np.hypot(np.diff(px), np.diff(py)), np.diff(pz)))])
+            for a in range(0, int(c_[-1] / sp) + 1):
+                m_ = [np.interp(a * sp, c_, k_) for k_ in (px, py, pz)]
+                for l in range(2): pin.append(W // 2 + sinal * (pesc + a) + l * H * W); mao.append(m_); solto.append([sinal * (gol + a * sp), 1.575, -.02])
+        # (and the nape: the edge behind laid round the root of the neck, the thread drawn in to what that way measures)
+        th = np.linspace(-np.pi / 2, np.pi / 2, 300); px = gx * np.sin(th); pz = gz - P['atras'] * np.cos(th); d, _ = s.dist(np.stack([np.repeat(px, 260), np.tile(y, 300), np.repeat(pz, 260)], 1)); py = ndi.gaussian_filter1d(y[np.argmax(d.reshape(300, 260) < .0055, 1)], 10, mode='nearest'); c_ = np.concatenate([[0], np.cumsum(np.hypot(np.hypot(np.diff(px), np.diff(py)), np.diff(pz)))]); nuca = 1 - c_[-1] / (2 * pesc * sp)
+        for a in range(-pesc + 1, pesc): u_ = (a / pesc + 1) / 2 * c_[-1]; pin.append(W // 2 + a + H * W); mao.append([np.interp(u_, c_, k_) for k_ in (px, py, pz)]); solto.append([a * sp, 1.575, -.10])
+        enc = np.ones((2, H, W), F32); enc[1] -= nuca * (sst(gol + .03, gol - .03, np.abs(Xc))[None] * np.exp(-(J[:, None] / .10) ** 2)); enc = np.ascontiguousarray(enc, F32)
+        pin = np.array(pin, np.int32); mao = np.array(mao); solto = np.array(solto); pos = np.zeros((len(pin), 4), F32)
         for q in range(nf):
             t = t0 + q / fps; kb = suave(k('braco', t)); s.braco(kb); ka = suave(k('cai', t)); kc = suave(k('cinto', t)); kp = suave(k('puxa', t)); fim = k('fim', t)
-            # (the hands that dress: the two ends of the slit laid on the slope of the neck, drawn in — so the front has cloth to spare, and falls in arcs)
-            gx, gz = P['gola']; pin = []; pos = []
-            for sinal in (-1, 1):
-                for a, (dX, dx) in enumerate(P.get('pregas', ((0, 0), (.05, .034), (.10, .070)))):
-                    c = W // 2 + sinal * (pesc + int(round(dX / sp))); al = np.array([sinal * (gx + dx + (1 - ka) * (gol + dX - gx - dx)), 1.60, gz - .06 * dx]); y = np.linspace(1.62, 1.44, 90); d, _ = s.dist(np.stack([np.full(90, al[0]), y, np.full(90, al[2])], 1)); w = np.where(d < .0055)[0]; al[1] = ka * ((y[w[0]] if len(w) else 1.50) + (.002 if a else 0)) + (1 - ka) * 1.575; pin += [c, c + H * W]; pos += [[*al, .8 if t > .3 else .2]] * 2
-            pin = np.array(pin, np.int32); pos = np.array(pos, F32)
-            K = np.array([h, 9.81 * (0.15 if t < fase['costura'][1] else 1), 2.2 if fim < .35 else 6., P['peso'], 420., 38., P['dobra'], .0050, P.get('atrito', .55), max(.0042, sp * .95), P['cinto'] - P['bojo'] * (1 - kp), .22 - (.22 - P.get('aperto', .012)) * kc if kc > 0 else 9, .011, -.10, .35 if kc > .97 else 0, P['bojo'] / (fase['puxa'][1] - fase['puxa'][0]) if 0 < kp < 1 else 0, 2.5, .25, .25], F32)
-            lib().passo(_l(W), _l(H), _f(sp), _p(x), _p(v), _l(sub), _p(K), _p(np.ascontiguousarray(dur)), _p(np.ascontiguousarray(enc)), _p(pin), _p(pos), _l(len(pin)), _l(manga), _l(pesc), _p(inf))
+            pos[:, :3] = ka * mao + (1 - ka) * solto; pos[:, 3] = .5 * min(1, sp / .012) if t > .3 else .1
+            K = np.array([h, 9.81 * (0.15 if t < fase['costura'][1] else 1), 2.2 if fim < .35 else 6., P['peso'], 420., 38., P['dobra'], .0050, P.get('atrito', .55), max(.0042, sp * .95), P['cinto'] - P['bojo'] * (1 - kp), .22 - (.22 - P.get('aperto', .015)) * kc if kc > 0 else 9, max(.007, sp * .7), -.10, .5 if kc > .97 else 0, P['bojo'] / (fase['puxa'][1] - fase['puxa'][0]) if 0 < kp < 1 else 0, 2.5, .25, .25, P.get('quente', .72)], F32)
+            lib().passo(_l(W), _l(H), _f(sp), _p(x), _p(v), _l(sub), _p(K), _p(np.ascontiguousarray(dur)), _p(enc), _p(atr), _p(LT), _p(pin), _p(pos), _l(len(pin)), _l(manga), _l(pesc), _p(inf))
             if q % 30 == 29 or q == nf - 1: print(f'  {s.quem} {W}x{H} t={t:.2f} estica {inf[0]*100:.2f} % (pior {inf[1]*100:.1f} %) anda {inf[2]*1000:.0f} mm/s  {time.time()-s.t0:.0f} s', flush=True)
             s.v = v
+            if q == nf - 12: soma = np.zeros(x.shape)
+            if q >= nf - 12: soma += x / 12
             if ver and q % ver[1] == ver[1] - 1: ver[0](x, t)
-        return x
+        # (the mean of the last fifth of a second — it trembles, the picture does not —; and a breath without weight, so that no thread is left longer than it is)
+        x = np.ascontiguousarray(soma, F32); v = np.zeros_like(x); LT[:] = 0; K[1] = 0; K[2] = 150; K[19] = 0; K[15] = 0; K[14] = .05; pos[:, 3] *= .1
+        for q in range(8): lib().passo(_l(W), _l(H), _f(sp), _p(x), _p(v), _l(sub), _p(K), _p(np.ascontiguousarray(dur)), _p(enc), _p(atr), _p(LT), _p(pin), _p(pos), _l(len(pin)), _l(manga), _l(pesc), _p(inf))
+        print(f'  {s.quem} {W}x{H} em repouso: estica {inf[0]*100:.2f} % (pior {inf[1]*100:.1f} %)  {time.time()-s.t0:.0f} s', flush=True); return x
 
 # ------------------------------------------------------------------ a look at the clay, without the studio ------------------------------------------------------------------
 def faces(W, H, l=0):
@@ -186,7 +205,7 @@ def liso(r, L, lado, per=0):
     """A quiet field of chance, L points wide its hills, 0 in the middle and about 1 its swing."""
     a = ndi.gaussian_filter(r.normal(size=(lado, lado)), L, mode='wrap'); return a / a.std()
 
-def veste(pano, x, sp, pac, pasta, niveis=(6100, 2300, 760)):
+def veste(pano, x, sp, pac, pasta, niveis=(5450, 2300, 760)):
     P = pano.P; q = pano.quem; F = Folha(pano, x, sp); L = lib(); r = np.random.default_rng(P['semente'] + 5); LM = LADO // 2; t0 = time.time()
     # ---- the true cloth, point by point of the picture: its place, its way out, its crests and hollows
     X, J = F.quadro(0); Q = np.stack([F.lugar(l, X, J) for l in range(2)]); px = 1 / F.S
@@ -251,7 +270,7 @@ def veste(pano, x, sp, pac, pasta, niveis=(6100, 2300, 760)):
     ip = lambda q_: q_[tr[..., 0]] * (1 - u - v)[..., None] + q_[tr[..., 1]] * u[..., None] + q_[tr[..., 2]] * v[..., None]; n_ = nrm(ip(A['nor'])); t_ = nrm(ip(A['tan'][:, :3])); s_ = np.where(yy < LM, -1., 1.)[..., None]; b_ = nrm(ip(np.cross(A['nor'], A['tan'][:, :3]) * A['tan'][:, 3:])); M3 = np.stack([t_, b_, n_], -1); alvo = N.reshape(LADO, LADO, 3); w = np.linalg.solve(M3, alvo[..., None])[..., 0]; w = nrm(w); w[..., 2] = np.maximum(w[..., 2], .15); w = nrm(w); rel[..., :2] = w[..., :2] * .5 + .5; rel[..., 2] = ceu.reshape(LADO, LADO)
     # ---- the hand of the dyer and the years: the tone of the bath, the paleness of the crests and of the shoulders
     cr = np.clip(crista, -1, 1); cima = np.clip(N[..., 1], 0, 1); tom = np.zeros((LADO, LADO, 3)); banho = liso(r, 44, LADO) * .5 + liso(r, 15, LADO) * .32 + liso(r, 5, LADO) * .18
-    fio_u = ndi.gaussian_filter1d(ndi.gaussian_filter1d(r.normal(size=(LADO, LADO)), 40, axis=0, mode='wrap'), .8, axis=1); fio_v = ndi.gaussian_filter1d(ndi.gaussian_filter1d(r.normal(size=(LADO, LADO)), 55, axis=1, mode='wrap'), .8, axis=0); tom[..., 0] = .5 + .16 * banho + .05 * fio_u / fio_u.std() + .05 * fio_v / fio_v.std()
+    fio_u = ndi.gaussian_filter1d(ndi.gaussian_filter1d(r.normal(size=(LADO, LADO)), 40, axis=0, mode='wrap'), .8, axis=1); fio_v = ndi.gaussian_filter1d(ndi.gaussian_filter1d(r.normal(size=(LADO, LADO)), 55, axis=1, mode='wrap'), .8, axis=0); tom[..., 0] = .5 + .16 * banho + .020 * fio_u / fio_u.std() + .024 * fio_v / fio_v.std()
     sol = sst(.15, .95, cima) * sst(1.28, 1.50, Q[..., 1]); tom[..., 1] = (np.clip(cr, 0, 1) * .62 + sol * .55).reshape(LADO, LADO); tom[..., 1] = np.clip(tom[..., 1] * (1 + .25 * liso(r, 9, LADO)), 0, 1); tom[..., 2] = (.5 + .5 * cr).reshape(LADO, LADO)
     # ---- the pack
     d = dict(S=F.S, larg=F.larg, desce=F.desce, marg=MARG, lado=LADO, fenda=g_, manga=P['manga'], relevo=figura(rel), tom=figura(tom, 92), niveis=[])
@@ -295,7 +314,7 @@ def trama(n, mm, r, torto=.16, grosso=.20, pelos=700, N=1024):
     """A square of plain weave of n by n threads mm apart, hand spun: each thread of its own width, that swells and thins along the way, wanders a little, and is made of twisted hair. Its slopes, its height, its tone (each repeats)."""
     p = N / n; y, x = np.mgrid[0:N, 0:N] + .5; onda = lambda L: (lambda a: a / a.std())(ndi.gaussian_filter1d(r.normal(size=(n, N)), L, axis=1, mode='wrap')); H = np.full((N, N), -9.); T = np.zeros((N, N))
     for eixo in range(2):
-        a, b = (x, y) if eixo == 0 else (y, x); wob = onda(p * 1.3) * torto * .45 + onda(p * 6) * torto * .5; lar = .54 * (1 + grosso * (.55 * onda(p * 2.2) + .75 * onda(p * 9)) + .10 * r.normal(size=(n, 1))); lar = np.clip(lar, .30, .82); tm = .5 * onda(p * 5) + .8 * r.normal(size=(n, 1)); fa = r.uniform(0, 1, n); bi = np.minimum(b.astype(int), N - 1); i0 = np.floor(a / p).astype(int)
+        a, b = (x, y) if eixo == 0 else (y, x); wob = onda(p * 1.3) * torto * .45 + onda(p * 6) * torto * .5; lar = .54 * (1 + grosso * (.55 * onda(p * 2.2) + .75 * onda(p * 9)) + .10 * r.normal(size=(n, 1))); lar = np.clip(lar, .30, .82); tm = .8 * onda(p * 5) + .35 * r.normal(size=(n, 1)); fa = r.uniform(0, 1, n); bi = np.minimum(b.astype(int), N - 1); i0 = np.floor(a / p).astype(int)
         for d in (-1, 0, 1):
             i = i0 + d; k = i % n; u = (a / p - i - .5) - wob[k, bi]; w = lar[k, bi]; q = 1 - (u / w) ** 2; cima = np.cos(np.pi * (b / p - .5)) * np.where((k + eixo) % 2 == 0, 1, -1); h = np.sqrt(np.maximum(q, 0)) * .52 * (w / .54) ** .7 + .30 * cima + .035 * np.sin(2 * np.pi * (b / p * .95 + u * 1.15 + fa[k])) + .02 * np.sin(2 * np.pi * (b / p * 2.3 + u * 2.4 + fa[k] * 7)); h = np.where(q > 0, h, -9); m = h > H; H = np.where(m, h, H); T = np.where(m, tm[k, bi], T)
     H = np.maximum(H, -.26)
@@ -318,7 +337,7 @@ def tramas(q):
     if q == 'filha':
         # (the border, woven on tablets: thread by thread, a row of lozenges between two pale cords, in the madder's deep bath, the wool undyed and a little weld)
         a, b = 40, 48; j, i = np.mgrid[0:a, 0:b]; F = np.zeros((a, b), int); v = np.abs(j - (a - 1) / 2); F[(v > 17.5)] = 1; F[(v > 14.4) & (v < 16)] = 2; m = np.abs((i % 24) - 11.5); los = v / 11.5 + m / 11.5; F[(los < 1.02) & (los > .80)] = 1; F[(los < .52)] = 2; F[(los < .22)] = 0; F[(los > 1.42) & (v < 13)] = 1
-        cor = np.array([[.235, .040, .035], [.63, .53, .40], [.52, .29, .085]]); E = 12; C = np.kron(cor[F], np.ones((E, E, 1))); y, x = np.mgrid[0:a * E, 0:b * E]; tr = (x / E + (np.where((y // E) % 2 == 0, 1, -1)) * (y % E) / E * .55) % 1; som = .62 + .5 * np.sin(np.pi * tr) ** .8 * np.sin(np.pi * ((y % E) + .5) / E) ** .5; som *= 1 + .10 * np.kron(r.normal(size=(a, b)), np.ones((E, E))); d['barra'] = figura(np.clip(ndi.gaussian_filter(C * som[..., None], (1.1, 1.1, 0), mode='wrap'), 0, 1) ** .4545, 93); d['barraMM'] = [41, 41 * b / a]
+        cor = np.array([[.150, .032, .030], [.42, .335, .245], [.33, .185, .075]]); E = 12; C = np.kron(cor[F], np.ones((E, E, 1))); y, x = np.mgrid[0:a * E, 0:b * E]; tr = (x / E + (np.where((y // E) % 2 == 0, 1, -1)) * (y % E) / E * .55) % 1; som = .62 + .5 * np.sin(np.pi * tr) ** .8 * np.sin(np.pi * ((y % E) + .5) / E) ** .5; som *= 1 + .15 * np.kron(r.normal(size=(a, b)), np.ones((E, E))) + .10 * np.kron(r.normal(size=(a, 1)), np.ones((E, E * b))); d['barra'] = figura(np.clip(ndi.gaussian_filter(C * som[..., None], (1.1, 1.1, 0), mode='wrap'), 0, 1) ** .4545, 93); d['barraMM'] = [34, 34 * b / a]
     return fig, d
 
 if __name__ == '__main__':
