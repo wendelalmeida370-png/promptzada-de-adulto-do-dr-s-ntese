@@ -37,7 +37,7 @@
   // quantas peças já chegaram: o nome da abertura se acende com elas (o resto da conta é do principal.js)
   window.T = {}; window.ABRE = { n: 0, k: 0, falta: [],
     poe: function (k) { this.k = Math.max(this.k, Math.min(1, k)); document.getElementById('abertura').style.setProperty('--k', this.k); } };
-  document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT') ABRE.poe(++ABRE.n / (document.scripts.length - 1) * .5); }, true);
+  document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT') ABRE.poe(++ABRE.n / (document.scripts.length - 1) * .52); }, true);
   document.addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT') ABRE.falta.push(e.target.getAttribute('src')); }, true);
 </script>
 <script defer src="js/base.js"></script>

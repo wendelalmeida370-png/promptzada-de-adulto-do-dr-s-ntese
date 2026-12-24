@@ -89,8 +89,8 @@
     const longe = s => { terra = null; delete no.dataset.terra; mapa.classList.remove('perto'); poePe(); 
       const k = on.povo || (on.rival && J.RIVAIS[on.rival].povo), l = sob && PAR[k] ? PAR[k].map(a => a[1]) : [750];   // o mundo não cabe inteiro de alto quando a tela é larga: começa onde se está
       if (sob) return voa({ x: 500, y: l.reduce((a, b) => a + b, 0) / l.length, z: z0 }, s);
-      // em pé: da primeira placa (y 170) à última (1345), tudo entre o título e o cartão
-      const topo = q('.mapa-topo').offsetHeight - 24, livre = Math.max(220, pe.getBoundingClientRect().top - mapa.getBoundingClientRect().top - topo), z = Math.min(z0, livre / 1175); return voa({ x: 500, y: 757 + (vh / 2 - topo - livre / 2) / z, z, solta: 1 }, s); };
+      // em pé: do selo da primeira terra (y 285) às letras da última (1235), tudo entre o título e o cartão; as placas têm sempre o mesmo tamanho na tela (34 px acima do ponto, 104 abaixo)
+      const topo = q('.mapa-topo').offsetHeight - 26, livre = Math.max(260, pe.getBoundingClientRect().top - mapa.getBoundingClientRect().top - topo), z = Math.min(z0, (livre - 138) / 950), sobra = livre - 138 - 950 * z; return voa({ x: 500, y: 285 + (vh / 2 - topo - 34 - sobra / 2) / z, z, solta: 1 }, s); };
     // ---------- o dedo ----------
     const dedos = new Map(); let andou = 0, dist = 0;
     mapa.addEventListener('pointerdown', ev => { alvo = null; dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); andou = 0; dist = 0; });

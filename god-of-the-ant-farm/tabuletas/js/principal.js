@@ -45,10 +45,11 @@
   P.comeca = async antes => {
     const S = T.Telas, falta = A.falta.filter(Boolean); if (falta.length || !S || !T.Regra || !T.Guarda) { parou('Uma peça do jogo ficou pelo caminho. A rede piscou?', 1); return; }
     const t0 = agora(); P.t.scripts = Math.round(t0); T.Guarda.abre(); const g = T.Guarda.g; const v = antes && antes.v === 1 ? antes : null;
-    A.poe(.52); diz('Arrumando a mesa…'); await respira();
+    A.poe(.53); diz('Arrumando a mesa…'); await respira();
     let cena = true; try { await T.Cena.abre(document.getElementById('c')); } catch (e) { cena = false; P.semCena = e; }
-    A.poe(.62); await respira(); const letras = document.fonts && document.fonts.load ? prazo(Promise.all([document.fonts.load('700 20px Cinzel'), document.fonts.load('17px Alegreya')]), 2500) : null;
-    if (cena) { diz('Chamando os deuses…'); await prazo(T.Cena.lugar(g.jornada.povo || 'romano'), 9000); T.Cena.camara('titulo', 0); A.poe(.70); await respira(); await aquece(.70, .90); T.Cena.liga(); }
+    // (a cena fica parada até ter tudo na placa: senão o primeiro quadro fazia sozinho todos os sombreadores e todas as figuras, e a página gelava)
+    if (cena) T.Cena.pausa(true); P.t.cena = Math.round(agora()); A.poe(.58); await respira(); const letras = document.fonts && document.fonts.load ? prazo(Promise.all([document.fonts.load('700 20px Cinzel'), document.fonts.load('17px Alegreya')]), 2500) : null;
+    if (cena) { diz('Chamando os deuses…'); await prazo(T.Cena.lugar(g.jornada.povo || 'romano'), 9000); T.Cena.camara('titulo', 0); P.t.lugar = Math.round(agora()); A.poe(.68); await respira(); await aquece(.68, .90); T.Cena.pausa(false); }
     await letras; A.poe(.92); P.t.mesa = Math.round(agora());
     T.ouve('tela', n => { P.ocupado = n === null; });
     if (cena) { const capa = !v || v.tela === 'titulo'; if (capa) { diz('Pondo as tabuletas de pé…'); await prazo(T.Capa.poe(), 1600); } }   // (o título não espera por todas: cada uma se levanta quando a sua pintura chega)
