@@ -283,14 +283,41 @@ def acaba_entalhe(E, gasto=1., madeira='#9c6a3b', poeira=.40, teto=.034, vinheta
     F.c = F.c.mean(-1, keepdims=True) * (1 - viva) + F.c * viva; F.c = np.clip(F.c, 0, .86); return acaba(F, anos=0, raios=k.pop('raios', (.003, .008, .022, .05)), **k)
 
 
+# ------------------------------ light and tint ------------------------------
+def campo_(E):
+    F = E.F
+    return ((np.arange(F.nx) + .5) / F.px)[None].astype(np.float32), ((F.ny - np.arange(F.ny) - .5) / F.py)[:, None].astype(np.float32)
+
+
+def luz(E, x, y, r, cor, k=.6, soma=.10, pot=2., esc=0.):
+    """A light that falls on all there is round (x, y): the paint takes its colour; soma: how much it glows by itself; esc: the dark it leaves outside."""
+    X, Y = campo_(E); g = np.exp(-(np.hypot(X - x, Y - y) / r) ** pot)[..., None]; c = lin(hexa(cor)); c = c / max(c.max(), 1e-6); F = E.F
+    F.c *= (1 - esc * (1 - g)) * (1 + k * g * (c * 1.6 - .25)); F.c += c * g * soma * (F.m < .5)[..., None]
+
+
+def tinge(L, a, cor, k=1., s=0., ref=.42):
+    """The same carving in another skin: the colour changes, the light and shade of the piece stay."""
+    path = L.via(a); m, g = L._masc(path, s * L.e * 2.6)
+    if m is None: return
+    F = L.F
+    if s: m = borra(m, s * L.e * F.px, False, False)
+    if L.raiz.clip is not None: m = m * L.raiz.clip[g]
+    v = F.c[g] @ np.array([.3, .5, .2], np.float32); q = lin(hexa(cor)) * np.clip(v / ref, 0, 1.5)[..., None]; F.c[g] += (q - F.c[g]) * (m * k)[..., None]
+
+
+def raios_(E, x, y, n, r0, r1, w, cor, k=.5, a0=0., s=.004):
+    for a in np.arange(n) * 2 * pi / n + a0:
+        E.tinta(mo.fita([(x + cos(a) * r0, y + sin(a) * r0), (x + cos(a) * r1, y + sin(a) * r1)], [w * .25, w], (0, 0)), cor, k, s)
+
+
 # ------------------------------ faces ------------------------------
 def esp(P): """The right half of an outline (from the top's middle to the foot's) → the whole."""; P = np.asarray(P, float); return np.vstack([P, (P * [-1, 1])[::-1]])
 
 
 def rosto(L, yaw=0., pele=PELE['media'], pelo=PELO['ruivo'], olho='#5f8fae', mulher=False, boca='seria', bigode=1., barba=None, nariz=1., sobr=1., fechado=0, idade=0.,
-        tinta=None, largo=1., olhar=(0., 0.), z=None, zanga=0., arregala=1., meia=0., torto=0., labio=None):
+        tinta=None, largo=1., olhar=(0., 0.), z=None, zanga=0., arregala=1., meia=0., torto=0., labio=None, ergue=(0., 0.)):
     """A face from the front, its chin at the origin and its crown at (0, 1). yaw (−1…1): turned to the left or to the right; bigode 0…1.4; barba: a length (its locks are laid by
-    barba_longa / barba_curta after this); fechado: ±1 the eye that is shut; boca: seria sorri ri grita sopra; torto: one corner of it higher;
+    barba_longa / barba_curta after this); fechado: ±1 the eye that is shut; boca: seria sorri ri grita sopra; ergue: how much each brow is lifted (left, right); torto: one corner of it higher;
     meia: how far the lids are down (0…1); tinta(L, q): war paint, under the eyes and the nose. → q, the turn itself."""
     fi = yaw * .55; R = .47; esc = '#8a4a30'; PELES.append(pele)
     def q(P, prof=0.):
@@ -363,8 +390,8 @@ def rosto(L, yaw=0., pele=PELE['media'], pelo=PELO['ruivo'], olho='#5f8fae', mul
                 mix(pelo, TREVA, .35))
     else:
         for x in (-1, 1):
-            d = .035 * zanga
-            L.mecha(q([(x * .038, .612 - d), (x * .11, .668 - d * .4), (x * .20, .682 + d * .3), (x * .315, .615 + d * .5)], .02),
+            d = .035 * zanga; u = ergue[int(x > 0)]
+            L.mecha(q([(x * .038, .612 - d + u * .5), (x * .11, .668 - d * .4 + u), (x * .20, .682 + d * .3 + u * 1.1), (x * .315, .615 + d * .5 + u * .7)], .02),
                     [.05 * sobr, .085 * sobr, .075 * sobr, .045 * sobr, .008], pelo, 2, sobre=.008, alto=.045, roda=.35)
         if bigode:
             for x in (-1, 1):
@@ -688,14 +715,15 @@ def braco(L, om, co, pu, w=(.20, .16, .11), cor=VERM, z=None, manga=1., pele=PEL
     if dobras and p.g is not None:
         with L.dentro(p):
             fo = w1 * .085 * dobras
-            for a, b, c, d, k in ((ic - 2, ic - 9, ic - 15, -.42, 1.), (ic, ic - 3, ic - 6, -.40, .9), (ic + 2, ic + 4, ic + 6, -.38, .9), (ic + 4, ic + 11, ic + 18, -.36, .8)):
+            fecha = (u1 @ u2) / l1 / l2                                      # (a sharp bend leaves room for two folds, a wide one for four)
+            for a, b, c, d, k in ((ic - 3, ic - 9, ic - 15, -.42, 1.), (ic + 4, ic + 11, ic + 18, -.36, .8), (ic, ic - 3, ic - 6, -.40, .9), (ic + 2, ic + 4, ic + 6, -.38, .9))[:2 if fecha > .25 else 4]:
                 if c < i: L.dobra(ab([em(a, .46), em((a + b) // 2, .20), em(b, -.08), em(c, d)], 6), w1 * .24 * k, fo * k)
             L.dobra([ab([em(1, .50), em(5, .30), em(10, .02), em(13, -.22)], 6), ab([em(3, .52), em(8, .40), em(14, .22)], 6)], w0 * .17, fo * .8)
             if i > n * .85: L.dobra([ab([em(n - 16, -.48), em(n - 12, -.16), em(n - 9, .20)], 6), ab([em(n - 9, .50), em(n - 6, .10), em(n - 4, -.30)], 6)], w2 * .20, fo * .7)
     if funde and p.g is not None:                                                                          # (where the body wears the same cloth, no seam: the shoulder swells out of it)
         g = p.g; c = lin(hexa(cor if isinstance(cor, str) else cor[0])); x = (np.arange(g[1].start, g[1].stop) + .5) / F.px; y = (F.ny - np.arange(g[0].start, g[0].stop) - .5) / F.py
         a, d = L.pts([om, co]); v = (d - a) / np.hypot(*(d - a)); u = ((x[None] - a[0]) * v[0] + (y[:, None] - a[1]) * v[1]) / (w0 * L.e)
-        c0 = antes[1][g]; dif = np.linalg.norm(c0 / np.maximum(c0.sum(-1, keepdims=True), .02) - c / max(c.sum(), .02), axis=-1); igual = borra(np.clip(1.6 - dif / .11, 0, 1), .010 * F.px, False, False)
+        c0 = antes[1][g]; dif = np.linalg.norm(c0 / np.maximum(c0.sum(-1, keepdims=True), .02) - c / max(c.sum(), .02), axis=-1); dif = dif + .10 * np.abs(np.log((c0.sum(-1) + .02) / (c.sum() + .02))); igual = borra(np.clip(1.6 - dif / .11, 0, 1), .010 * F.px, False, False)
         k = np.clip(igual * 1.3 - .15, 0, 1) * (1 - suave(-.10, .95 * funde, u)); k = borra(k, .004 * F.px, False, False)
         F.z[g] += (antes[0][g] - F.z[g]) * k; F.c[g] += (c0 - F.c[g]) * k[..., None]
     j = min(i, n) - 1; g_ = atan2(T[j, 1], T[j, 0])
@@ -706,15 +734,24 @@ def braco(L, om, co, pu, w=(.20, .16, .11), cor=VERM, z=None, manga=1., pele=PEL
     return P
 
 
+def antebraco(L, a, b, w=(.105, .085), cor=VERM, barra=OCRE, z=None, alto=.026, dobras=2, cor2=None):
+    """The sleeve of a forearm that comes from a to the wrist b, laid over a hand already carved (`mao`): its cuff goes round."""
+    a, b = np.asarray(a, float), np.asarray(b, float); u = (b - a) / np.hypot(*(b - a)); n = np.array([-u[1], u[0]]); V = np.linspace(-1, 1, 9)[:, None]
+    m = L.peca(tubo(np.linspace(a, b, 12), np.linspace(w[0], w[1], 12)), cor, z=z, alto=alto, cai=.3)
+    with L.dentro(m): L.dobra([ab([b - u * (.036 + .034 * i) - n * w[1] * .55, b - u * (.022 + .034 * i), b - u * (.044 + .034 * i) + n * w[1] * .5], 6) for i in range(dobras)], .020, .012, .34)
+    if barra: faixa_(L, b - u * .012 + n * V * w[1] * .53 - u * V ** 2 * .012, .026, barra, 'pontos', cor2 or VINHO)
+    return m
+
+
 # ------------------------------ marks ------------------------------
 _oval = lambda x, y, a, b, n=18: [(x + a * cos(t), y + b * sin(t)) for t in np.linspace(0, 2 * pi, n)]
 SIGNOS = (  # the marks of this people's staves: invented here, nobody's letters and no known stave — rings, coils, waves and dots, never a stem with arms (x, y in −.5…5)
-    [mo.espiral(-.02, -.06, .38, .07, pi / 2, 1.7, 30), _oval(.30, .40, .06, .06)],
-    [_oval(0, .15, .27, .27), _oval(0, .15, .07, .07), ab([(-.42, -.34), (-.20, -.22), (0, -.34), (.20, -.46), (.42, -.34)], 5)],
+    [mo.espiral(0, 0, .46, .06, pi * .75, -2.3, 44), _oval(-.40, -.38, .05, .05), _oval(.40, -.38, .05, .05)],
+    [_oval(0, .20, .25, .25), _oval(0, .20, .07, .07), ab([(-.46, -.26), (-.23, -.14), (0, -.26), (.23, -.38), (.46, -.26)], 5), _oval(-.22, -.44, .045, .045), _oval(.24, -.14, .045, .045)],
     [ab([(-.36, .46), (-.10, .24), (-.04, 0), (-.10, -.24), (-.36, -.46)], 5), ab([(.36, .46), (.10, .24), (.04, 0), (.10, -.24), (.36, -.46)], 5),
      _oval(-.36, 0, .07, .07), _oval(.36, 0, .07, .07)],
     [[(-.30, -.44), (-.30, .42), (.32, .42), (.32, -.18), (-.02, -.18), (-.02, .14)], _oval(.20, -.42, .06, .06)],
-    [[(.26 * sin(2 * t), .44 * cos(t)) for t in np.linspace(0, 2 * pi, 34)], _oval(-.36, 0, .06, .06), _oval(.36, 0, .06, .06)],
+    [[(.48 * cos(t), .27 * sin(2 * t)) for t in np.linspace(0, 2 * pi, 34)], _oval(0, .38, .07, .07), _oval(0, -.38, .07, .07)],
     [[(0, .48), (.38, 0), (0, -.48), (-.38, 0), (0, .48)], _oval(0, 0, .15, .15)],
     [_oval(0, -.18, .25, .25), ab([(-.40, .20), (-.20, .34), (0, .20), (.20, .06), (.40, .20)], 5), ab([(-.40, .42), (-.20, .56), (0, .42), (.20, .28), (.40, .42)], 5)])
 
@@ -1153,9 +1190,14 @@ def pluma(L, b, a, comp, w, cor=CREME, barras='#7a4f2e', ponta='#4a2f1f', n=4, z
     L.risco(P[1:int(m * .92)], [w * .10, w * .05], .0010, .6, '#4a2f1f')
 
 
-def gato(L, cor='#7e8c9c', claro='#dfe3e0', olho='#d8b23c', listra='#3f4a59', olhar=0., seed=3, boca=0.):
-    """The head of a great cat from the front, one unit broad, its chin at (0, −.42): tufted ears, stripes, the round eyes."""
+def gato(L, cor='#7e8c9c', claro='#dfe3e0', olho='#d8b23c', listra='#3f4a59', olhar=0., seed=3, boca=0., zanga=1.):
+    """The head of a great cat from the front, one unit broad, its chin at (0, −.42): tufted ears, stripes, slit eyes under a heavy brow, a deep ruff."""
     r = np.random.default_rng(seed)
+    for f_ in range(2):
+        for i in range(17):
+            a = pi * 1.5 + (i - 8) / 8 * (2.15 - .25 * f_); k = 1 + .10 * r.normal(); R = .40 - .06 * f_
+            L.mecha([(cos(a) * R * 1.05, sin(a) * R + .02), (cos(a) * R * 1.45, sin(a) * R * 1.35 - .02), (cos(a + .10) * R * 1.75 * k, sin(a + .06) * R * 1.75 * k - .06)], [.11, .16, .012],
+                    mix(claro if f_ else mix(cor, claro, .45), cor, .25 * (i % 2)), 2, alto=.05)
     for x in (-1, 1):
         L.peca(cv([(x * .16, .34), (x * .30, .56), (x * .43, .74), (x * .47, .50), (x * .46, .20)], 6), cor, alto=.08, cai=.2)
         L.tinta(cv([(x * .25, .36), (x * .34, .52), (x * .415, .62), (x * .425, .46), (x * .41, .28)], 5), '#c48a78', .8, .015)
@@ -1173,12 +1215,14 @@ def gato(L, cor='#7e8c9c', claro='#dfe3e0', olho='#d8b23c', listra='#3f4a59', ol
             L.risco([ab(np.array(P) * [x, 1], 5) for P in ([(.045, .44), (.055, .34), (.035, .25)], [(.13, .43), (.135, .34), (.10, .26)],
                     [(.22, .39), (.22, .32), (.19, .27)], [(.46, .10), (.38, .07), (.33, .02)], [(.45, -.02), (.37, -.04), (.31, -.07)],
                     [(.42, -.14), (.35, -.14), (.29, -.16)])], [.012, .040, .010], .0010, .9, listra)
-            O = cv([(x * .085, .045), (x * .13, .135), (x * .215, .165), (x * .30, .115), (x * .335, .050), (x * .26, .010), (x * .17, -.005)], 6)
-            L.risco(np.vstack([O, O[:1]]), .040, .0014, .95)
+            o_ = lambda P: np.asarray(P, float) * [x, 1]
+            O = cv(o_([(.085, .020), (.135, .100), (.215, .128), (.300, .108), (.345, .075), (.265, .030), (.165, .000)]), 6)
+            L.risco(np.vstack([O, O[:1]]), .045, .0014, .95)
             o = L.peca(O, olho, alto=.05, asp=.22, sobre=.006, luz=.3)
-            with L.dentro(o): L.tinta(bola(x * .208 + olhar, .080, .034, .078), '#100c0c', 1); L.tinta(bola(x * .208 + olhar - .035, .120, .018), '#ffffff', 1)
-            L.fio(ab([(x * .07, .05), (x * .125, .150), (x * .215, .185), (x * .31, .130), (x * .355, .040)], 6), [.01, .035, .040, .035, .01], mix(cor, TREVA, .4),
-                    alto=.03, sobre=.008)
+            with L.dentro(o):
+                L.tinta(bola(x * .212 + olhar, .070, .020, .070), '#100c0c', 1); L.tinta(bola(x * .212 + olhar - .034, .098, .015), '#ffffff', 1)
+                L.tinta(mo.fita(ab(o_([(.08, .045), (.14, .125), (.22, .150), (.31, .125), (.36, .080)]), 6), .050), TREVA, .55, .012)
+            L.fio(ab(o_([(.055, .030 + .02 * (1 - zanga)), (.125, .125), (.215, .165), (.31, .142), (.385, .085)]), 6), [.015, .060, .070, .055, .01], mix(cor, claro, .25), alto=.05, sobre=.012)
         L.barro(cv([(-.07, .20), (.07, .20), (.09, -.06), (-.09, -.06)]), .07, .035)
     for x in (-1, 1):
         m = L.peca(cv([(x * .0, -.09), (x * .10, -.09), (x * .20, -.15), (x * .19, -.25), (x * .09, -.29), (x * .0, -.25)], 6), claro, alto=.10, sobre=.0, roda=.35)
@@ -1196,6 +1240,29 @@ def flor_(E, x, y, r, cor='#e9d9b4', miolo=OCRE, n=5, g=0.):
         E.peca(mo.poe(cv([(0, 0), (.45, .30), (.95, .22), (1.0, -.05), (.80, -.28), (.35, -.22)], 4), x, y, a, r), cor, alto=.12 * r / E.e, larg=r * .4, jeito='redondo',
                 sobre=.001, roda=.5)
     E.peca(bola(x, y, r * .28, n=12), miolo, alto=.12 * r, sobre=.002)
+
+
+def felino(E, corpo, patas, cor, claro, listra, z=.02, rabo=None, anca=None):
+    """The striding body of a cat, under its head: outline, legs (hip … paw), the brush of its tail, the northern spiral on its hip."""
+    if rabo is not None:
+        R_ = ab(rabo, 8); T = np.gradient(R_, axis=0); T /= np.hypot(*T.T)[:, None]
+        for i in range(2, len(R_) - 1, 2):
+            t = i / len(R_); c_ = .030 + .030 * sin(t * pi)
+            for s_ in (-1, 1): a = atan2(*T[i][::-1]) + s_ * .45; E.mecha([R_[i], R_[i] + np.array([cos(a), sin(a)]) * c_ * .7, R_[i] + np.array([cos(a - s_ * .3), sin(a - s_ * .3)]) * c_ * 1.4],
+                                                                    [.018, .026, .002], mix(cor, claro if i % 4 else listra, .35), 1, z=z, alto=.010)
+    for j, (P, w0, w1, frente) in enumerate(patas):
+        c_ = cor if frente else mix(cor, listra, .55); S = ab(P, 8); E.peca(tubo(S, np.linspace(w0, w1, len(S))), c_, z=z + .006 * frente, alto=.022, cai=.35); x, y = S[-1]
+        E.peca(cv([(x - w1 * .7, y + .008), (x, y + w1 * .55), (x + w1 * 1.0, y + .006), (x + w1 * 1.1, y - w1 * .45), (x - w1 * .6, y - w1 * .50)], 5), mix(c_, claro, .5), z=z + .008 * frente,
+               alto=.018, larg=.02, jeito='redondo', cai=.4)
+        E.risco([[(x + w1 * (.25 + .32 * i), y - w1 * .42), (x + w1 * (.22 + .30 * i), y - .002)] for i in range(3)], .0032, .0012, .8)
+        if frente == 0 and j == 0: pass
+    b = E.peca(cv(corpo, 8), (mix(cor, claro, .18), cor, (0, .22), (0, .10)), z=z + .004, alto=.030, larg=.06, cai=.4)
+    if anca is not None:
+        with E.dentro(b):
+            (x, y), k = anca; E.risco(mo.espiral(x, y, k, k * .12, .3, 1.8), [.002, .010, .007], .0028, .85, listra)
+            xs = np.linspace(x + k * 1.35, np.max(np.array(corpo)[:, 0]) - .05, 6); y1 = np.max(np.array(corpo)[:, 1])
+            E.risco([ab([(a, y1 + .01), (a + .010, y1 - .035), (a - .004, y1 - .075)], 5) for a in xs], [.004, .012, .002], .0014, .75, listra)
+    return b
 
 
 def cavalo(L, cor='#e9e6dc', sombra='#8fa3ad', crina=None, olho='#2a1d18', boca=.0, redea='#7a2f22', orelha=0.):
@@ -1223,6 +1290,42 @@ def cavalo(L, cor='#e9e6dc', sombra='#8fa3ad', crina=None, olho='#2a1d18', boca=
         for P in ([(.655, -.075), (.690, -.24), (.660, -.405)], [(.03, .035), (.13, -.20), (.10, -.52)], [(.13, -.24), (.40, -.265), (.675, -.215)]):
             faixa_(L, ab(P, 6), .050, redea, 'pontos', OURO_, sobre=.008)
         for x, y in ((.680, -.22), (.120, -.235)): L.ouro(bola(x, y, .044, n=18), alto=.03, sobre=.02)
+
+
+def perna_(L, P, W, cor, sombra, z=None, casco='#3b3840', alto=.03, tufo=None, risco_=True):
+    """A horse's leg along a line (hip, knee, fetlock, the hoof's root): W its widths; one sinew cut along it, a clean hoof, one carved tuft over its heel."""
+    S = ab(P, 12); w = W[-1]; a = atan2(*(S[-1] - S[-4])[::-1]); esc = mix(cor, sombra, .75); lado = 1 if sin(a) < 0 or cos(a) > .3 else -1
+    Q = L.em(*S[-1], w, a)
+    h = Q.peca(cv([(-.25, -.46), (-.20, .46), (.55, .74), (.95, .72), (1.05, .0), (.95, -.62), (.45, -.62)], 4), (mix(casco, '#a8a2a8', .35), casco, (.2, 0), (1.0, 0)), z=z, alto=.55,
+               larg=.35, jeito='redondo', asp=.36, cai=.35)
+    Q.risco([[(.16, -.52), (.20, .58)], [(.80, -.58), (.84, .68)]], .07, .0010, .6)
+    p = L.peca(mo.fita(S, W, (1, 1)), (cor, esc, P[0], P[-1]), z=z, alto=alto, jeito='infla', larg=max(W) * .5, cai=.25)
+    if risco_:
+        with L.dentro(p):
+            T = np.gradient(S, axis=0); T /= np.hypot(*T.T)[:, None]; N = np.stack([-T[:, 1], T[:, 0]], 1); n = len(S); v = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(W)), W)
+            L.risco((S - N * (v * .20 * lado)[:, None])[int(n * .30):int(n * .86)], [w * .02, w * .13, w * .03], .0016, .5, mix(sombra, TREVA, .4))
+    for i in (0, 2, 1): Q.mecha([(-.55, (.10 - .24 * i) * lado), (-.10, (-.18 - .34 * i) * lado), (.42 - .18 * i, (-.30 - .50 * i) * lado)], [.42, .40, .22, .03], tufo or mix(cor, '#ffffff', .3),
+                                1, alto=.18, sobre=.10)
+    return S
+
+
+def aurora(E, P, h, baixo, cimo, z=.002, inclina=.0, raios=5, seed=1):
+    """A curtain of northern light: a broad ribbon that hangs from its bright hem and folds back on itself; the folds behind are laid first, and darker. h: how high it hangs."""
+    S = ab(P, 16); r = np.random.default_rng(seed); d = np.gradient(S[:, 0]); i0 = 0; T = []
+    for i in range(1, len(S) + 1):
+        if i == len(S) or d[i] * d[i0] < 0: T.append((i0, min(i + 1, len(S)), d[i0] > 0)); i0 = i
+    H = np.interp(np.linspace(0, 1, len(S)), np.linspace(0, 1, np.size(h)), np.atleast_1d(h))
+    for a, b, frente in sorted(T, key=lambda q: q[2]):
+        if b - a < 3: continue
+        A = S[a:b]; h_ = H[a:b]; B = A + np.stack([inclina * h_, h_], 1); k = 0 if frente else .45
+        y0, y1 = A[:, 1].min(), B[:, 1].max()
+        p = E.peca(np.vstack([A, B[::-1]]), (mix(baixo, '#06121c', k), mix(cimo, '#06121c', k), (0, y0), (0, y1)), z=z + (.003 if frente else 0), alto=.006, larg=.018, jeito='redondo',
+                   cai=.45 if frente else .2, grao=.7)
+        with E.dentro(p):
+            for j in range(max(2, int(raios * (b - a) / 16))):
+                q = r.integers(1, max(2, b - a - 1)); x, y = A[q]; c = h_[q] * r.uniform(.45, .95)
+                E.risco(ab([(x, y + .008), (x + inclina * c * .5, y + c * .5), (x + inclina * c, y + c)], 6), [.007, .011, .001], -.0008, .55, mix(baixo, '#f4ffe8', .5))
+            E.risco(A + [0, .007], .010, -.0010, .85, mix(baixo, '#f6ffe4', .65))
 
 
 def elmo_perfil(L, cor=ACO, faixa=OURO_, asa=None):
@@ -1311,6 +1414,13 @@ def odin():
     anel(E, (.222, .690), pi / 2, .030, .030)
     P = braco(E, (.185, .385), (.085, .205), (.190, .300), (.112, .092, .062), MG, z=.021, alto=.022, barra=OCRE)
     punho(E.em(.222, .325, .078), pele=PELE['media'], braco=pi + .72)
+    braco(E, (.655, .385), (.762, .235), (.712, .196), (.112, .092, .066), MG, z=.021, alto=.022, barra=None)
+    # the cloak lies over both shoulders: the arms come out from under it
+    for x in (1, -1):
+        X_ = lambda P: [(cx + (a - cx) * x, b_) for a, b_ in P]
+        m = E.peca(cv(X_([(.345, .475), (.205, .452), (.095, .365), (.040, .225), (.022, .06), (.075, .05), (.100, .19), (.145, .285), (.215, .345), (.300, .385)]), 6), AZ, z=.036, alto=.020, larg=.04, cai=.35, luz=.2)
+        with E.dentro(m): E.dobra([ab(X_(P), 6) for P in ([(.27, .455), (.15, .37), (.085, .22), (.055, .08)], [(.29, .425), (.185, .345), (.115, .235)], [(.18, .44), (.09, .34), (.05, .20)])], .022, .012)
+        faixa_(E, ab(X_([(.300, .392), (.218, .350), (.148, .290), (.104, .195), (.078, .055)]), 8), .026, OCRE, 'zigue', '#7a2418'); fibula(E.em(cx - .112 * x, .418, .030), 1., pedra_='#c23a2a')
     # his head: hair to the shoulders, the face, the three braids of the beard
     H = E.em(cx, .485, .285)
     pelos(E, cv([(.255, .430), (.33, .485), (.42, .50), (.51, .485), (.585, .430), (.55, .385), (.49, .415), (.42, .425), (.35, .415), (.29, .385)], 6), '#6d5a4a', .030,
@@ -1336,8 +1446,7 @@ def odin():
     [H.peca(bola(x, .828 - .42 * x * x, .024 if x else .046, n=16), AZUL if x else '#b8321f', alto=.03, asp=.2, luz=.3) for x in (-.27, -.14, 0, .14, .27)]
     # the wolves; his hand on the head of one
     lobo(E.em(.120, .075, .225, .30), '#6f757f', '#b9b9b2', boca=.42, seed=4); W = E.em(.700, .070, .225, .22, True); lobo(W, '#4d4a4d', '#9c9184', boca=0., seed=8)
-    braco(E, (.655, .385), (.742, .262), (.662, .222), (.112, .092, .062), MG, z=.021, alto=.022, barra=OCRE)
-    dorso(E.em(.632, .206, .074, -.10, True))
+    dorso(E.em(.668, .166, .082, .28, True), z=.048); antebraco(E, (.764, .235), (.694, .180), (.092, .082), MG, OCRE, z=.040)
     return acaba_entalhe(E)
 
 
@@ -1406,155 +1515,149 @@ def thor():
 
 
 def loki():
-    """The trickster smiles out of the middle of the fire, a flame in his palm; on the wall his one shadow is a mare, a salmon and a fly. Orange, and the green of his
-    coat."""
-    E = goiva('#9e3418', 31, 5, '#eda23a', .14, frincha='#5a1a0e'); SO, RI = '#35100f', '#c65a22'
-    for i in range(15):
-        a = -.25 + i * .26
-        E.tinta(mo.fita([(.40 + cos(a) * .30, .30 + sin(a) * .30), (.40 + cos(a) * .85, .30 + sin(a) * .85)], [.02, .055]), '#f0a040', .30, .012)
-    # the shadow: a sunk place in the wall, its few lines cut to the lit wood
-    so = lambda P, **q: E.peca(P, SO, z=-.0015, alto=.0015, jeito='plano', roda=.35, luz=0, escuro=.15, asp=.8, **q)
-    so(cv([(.36, .30), (.42, .52), (.47, .68), (.505, .790), (.520, .875), (.548, .815), (.575, .862), (.590, .800), (.640, .735), (.705, .655), (.755, .600),
-            (.768, .555), (.742, .520), (.700, .530), (.655, .565), (.610, .585), (.620, .50), (.66, .40), (.72, .28), (.70, .15), (.40, .10)], 7))
-    [E.mecha([(.505 - .012 * i, .800 - .062 * i), (.455 - .014 * i, .790 - .066 * i), (.425 - .006 * i, .735 - .066 * i), (.385, .725 - .066 * i)],
-            [.030, .040, .034, .02, .004], SO, 1, z=-.0005, alto=.003) for i in range(4)]
-    E.risco([ab([(.598, .725), (.616, .738), (.638, .722)], 4), ab([(.735, .565), (.746, .575), (.752, .562)], 4), ab([(.715, .538), (.690, .553), (.675, .570)], 4),
-            ab([(.56, .70), (.585, .64), (.605, .60)], 5)], [.004, .009, .004], -.0004, .9, RI)
-    E.tinta(bola(.618, .725, .007, n=12), '#ffd070', 1)
-    s = E.em(.285, .800, .150, .20)
-    s.F and so([E.volta(s.pts(cv([(-.72, .05), (-.40, .20), (.05, .24), (.46, .16), (.76, -.02), (.50, -.16), (.05, -.20), (-.38, -.10)], 6))),
-            E.volta(s.pts(cv([(-.62, .06), (-.98, .28), (-.90, .02), (-1.02, -.24), (-.64, -.06)], 5))),
-            E.volta(s.pts(cv([(-.10, .20), (.02, .40), (.20, .34), (.22, .18)], 5))), E.volta(s.pts(cv([(-.02, -.16), (-.12, -.34), (.06, -.32), (.14, -.18)], 5)))])
-    s.risco([ab([(.44, .14), (.36, .0), (.44, -.13)], 5), ab([(.74, -.02), (.62, -.04), (.54, -.10)],
-            4)] + [ab([(x - .035, .10 - .11 * j), (x + .035, .05 - .11 * j), (x - .035, .0 - .11 * j)], 4) for x in np.arange(-.34, .30, .13)
-            for j in (0, 1)] + [[(-.72, y), (-.90, y * 2.6)] for y in (-.05, .03, .07)], .030, -.0004, .85, RI)
-    s.tinta(bola(.55, .05, .040, n=12), '#ffd070', 1)
-    f = E.em(.085, .600, .085, -.35)
+    """The trickster, shoulder forward, smiles on one side of his mouth; the fire plaits itself round him, and his one shadow on the wall runs from a mare into a salmon into a fly."""
+    E = goiva('#c8561f', 31, 5, '#f0a83c', .12, frincha='#6a200e'); SO, RI = '#35100f', '#d9702a'
+    for i in range(17): a = -.10 + i * .205; E.tinta(mo.fita([(.34 + cos(a) * .26, .22 + sin(a) * .26), (.34 + cos(a) * .95, .22 + sin(a) * .95)], [.012, .060]), '#f7b850', .34, .010)
+    # the shadow: one dark thing cut into the wall, its strands the mare's mane, the salmon's wake, the fly's thread
+    so = lambda P, **q: E.peca(P, SO, z=-.0010, alto=.0040, jeito='redondo', larg=.012, roda=.45, luz=.10, escuro=.2, asp=.75, **q)
+    trancado(E, [(ab(P, 14), w, SO) for P, w in (([(.70, .34), (.585, .46), (.545, .60), (.590, .72), (.560, .815), (.470, .845), (.400, .800)], .026),
+            ([(.74, .30), (.640, .46), (.560, .55), (.540, .68), (.600, .800), (.500, .800), (.400, .820)], .022),
+            ([(.68, .24), (.540, .42), (.590, .58), (.550, .74), (.530, .830), (.440, .790), (.395, .840)], .020))], alto=.003, sobe=.004, z=.0005)
+    so(cv([(.700, .10), (.655, .30), (.620, .46), (.600, .60), (.612, .700), (.632, .765), (.642, .850), (.668, .792), (.688, .842), (.702, .775), (.735, .715), (.770, .640), (.790, .585),
+            (.778, .548), (.750, .545), (.722, .580), (.700, .600), (.712, .50), (.76, .38), (.84, .28), (.84, .05)], 7))
+    E.risco([ab([(.690, .705), (.706, .718), (.726, .702)], 4), ab([(.768, .592), (.777, .598), (.783, .586)], 4), ab([(.757, .562), (.738, .572), (.724, .592)], 4),
+            ab([(.640, .735), (.662, .660), (.700, .625)], 5), ab([(.655, .60), (.672, .48), (.716, .36)], 5)], [.003, .008, .003], .0004, .9, RI)
+    E.tinta(bola(.708, .702, .0075, n=12), '#ffd070', 1); E.tinta(bola(.777, .590, .0035, n=8), '#ffd070', 1)
+    s = E.em(.290, .815, .150, .06, True)                                     # (the salmon, swimming out of the mare's mane)
+    so([E.volta(s.pts(cv(P, 6))) for P in ([(-.72, .05), (-.40, .20), (.05, .24), (.46, .16), (.76, -.02), (.50, -.16), (.05, -.20), (-.38, -.10)],
+            [(-.62, .06), (-.98, .28), (-.90, .02), (-1.02, -.24), (-.64, -.06)], [(-.10, .20), (.02, .40), (.20, .34), (.22, .18)], [(-.02, -.16), (-.12, -.34), (.06, -.32), (.14, -.18)])])
+    s.risco([ab([(.44, .14), (.36, .0), (.44, -.13)], 5), ab([(.74, -.02), (.62, -.04), (.54, -.10)], 4)]
+            + [ab([(x - .035, .10 - .11 * j), (x + .035, .05 - .11 * j), (x - .035, .0 - .11 * j)], 4) for x in np.arange(-.34, .30, .13) for j in (0, 1)], .030, .0004, .9, RI)
+    s.tinta(bola(.55, .05, .042, n=12), '#ffd070', 1)
+    E.fio(ab([(.175, .800), (.125, .745), (.150, .690), (.095, .670), (.080, .640)], 8), [.014, .010, .008, .006, .004], SO, z=-.0005, alto=.003)       # (and the thread of the fly)
+    f = E.em(.078, .575, .098, .30)
     for x in (-1, 1):
         so(E.volta(f.pts(cv([(x * .06, .10), (x * .55, .62), (x * .95, .42), (x * .88, .02), (x * .40, -.16)], 6))))
-        so([E.volta(f.pts(_pontos(mo.fita(ab([(x * .15, y), (x * .55, y - .14 + k), (x * .72, y - .52 + k)], 5), .07)))) for y,
-                k in ((.05, .30), (-.10, .05), (-.25, -.10))])
+        so([E.volta(f.pts(_pontos(mo.fita(ab([(x * .15, y), (x * .55, y - .14 + k), (x * .72, y - .52 + k)], 5), .07)))) for y, k in ((.05, .30), (-.10, .05), (-.25, -.10))])
     so(E.volta(f.pts(cv([(0, .52), (.17, .36), (.20, .05), (.17, -.38), (0, -.62), (-.17, -.38), (-.20, .05), (-.17, .36)], 6))))
-    f.risco([ab([(x * .10, .10), (x * .52, .34), (x * .86, .24)], 5) for x in (-1, 1)] + [ab([(x * .12, .02), (x * .50, .10), (x * .84, .06)], 5)
-            for x in (-1, 1)] + [ab([(-.15, y), (0, y - .05), (.15, y)], 4) for y in (-.1, -.25, -.4)], .045, -.0004, .85, RI)
-    [f.tinta(bola(x * .10, .42, .075, n=12), '#ffd070', 1) for x in (-1, 1)]
+    f.risco([ab([(x * .10, .10), (x * .52, .34), (x * .86, .24)], 5) for x in (-1, 1)] + [ab([(-.15, y), (0, y - .05), (.15, y)], 4) for y in (-.1, -.25, -.4)], .050, .0004, .9, RI)
+    [f.tinta(bola(x * .10, .42, .080, n=12), '#ffd070', 1) for x in (-1, 1)]
     # the fire behind him
-    for x, h, w, d in ((.03, .42, .13, 1), (.16, .34, .12, -1), (.60, .30, .12, -1), (.70, .44, .13, 1), (.79, .33, .12, -1), (.50, .26, .11, 1)):
+    for x, h, w, d in ((.02, .40, .13, 1), (.13, .28, .12, -1), (.60, .24, .11, -1), (.70, .30, .13, 1), (.79, .24, .12, -1)):
         chama(E, x, -.01, h, w, ('#d1491d', '#ee8a2c', '#ffd467'), d, z=.004)
-    # the coat: green, its collar of black fur, its clasps
-    VD = '#3c6b40'
-    E.peca(cv([(.265, .340), (.400, .385), (.535, .340), (.640, .270), (.675, .15), (.68, -.03), (.10, -.03), (.115, .15), (.160, .270)], 7), VD, z=.010, alto=.020,
-            larg=.05, cai=.35)
-    E.dobra([ab(P, 5) for P in ([(.19, .27), (.21, .15), (.19, -.01)], [(.25, .30), (.28, .16), (.27, -.02)], [(.55, .30), (.52, .16), (.55, -.02)])], .026, .014)
-    faixa_(E, [(.400, .36), (.400, -.03)], .058, OCRE, 'losango', '#7a2418')
-    for y in (.235, .150, .065):
-        E.ouro(cv([(.350, y + .014), (.400, y + .024), (.450, y + .014), (.450, y - .010), (.400, y - .020), (.350, y - .010)], 5), alto=.007, sobre=.004,
-                contorno=(.005, .003))
-    pelos(E, cv([(.225, .335), (.29, .392), (.40, .415), (.51, .392), (.575, .335), (.545, .275), (.47, .335), (.40, .350), (.33, .335), (.255, .275)], 6), '#3a3230',
-            .028, .052, lambda x, y: -pi / 2 + (x - .40) * 4.5, z=.020, alto=.012, seed=3, cor2='#7a6a60')
-    # his head: the hair swept back like the fire it is
-    H = E.em(.395, .395, .315, -.09); CB = '#7d2412'
-    H.peca(cv([(-.15, .36), (.17, .36), (.17, .0), (.24, -.16), (0, -.24), (-.24, -.16), (-.16, .0)], 5), '#b87a54', alto=.08)
-    cabeleira(H, [[(x * .12, 1.02), (x * .38, .98 + .02 * i), (x * (.50 + .05 * i), .74), (x * (.44 + .06 * i), .40 - .05 * i), (x * (.60 + .06 * i), .16 - .06 * i),
-            (x * (.52 + .10 * i), -.02 - .02 * i)] for x in (-1, 1) for i in (3, 2, 1, 0)], [.10, .17, .16, .12, .08, .012], CB, 3, alto=.075, seed=3, cor2='#e2762c')
-    q = rosto(H, -.34, pele='#e2ab80', pelo='#8a2c14', olho='#5fae4a', boca='ri', bigode=0, nariz=1.12, sobr=.80, largo=.94, zanga=.8, arregala=.96,
-            olhar=(.034, .002), z=.024)
-    # (the old stitches of a wager he lost)
-    H.risco([q([(x, .286), (x + .004, .318)], .05) for x in (-.09, -.05, .05, .09)] + [q([(x, .118), (x + .004, .150)], .05) for x in (-.07, -.025, .025, .07)],
-            [.004, .013, .004], .0012, .7, '#8c3a2c')
-    H.risco([q(ab([(x * .115, .30), (x * .165, .255), (x * .170, .20)], 5), .02) for x in (-1, 1)], [.005, .018, .005], .0012, .45, '#8a4a30')
+    # the coat, seen from three quarters: the left shoulder comes first
+    VD, OU = '#2f6b48', '#f0c24a'
+    c = E.peca(cv([(.275, .360), (.390, .392), (.500, .350), (.590, .285), (.640, .17), (.655, -.03), (.115, -.03), (.105, .13), (.130, .255), (.190, .330)], 7), VD, z=.010, alto=.030,
+            larg=.07, cai=.4)
+    with E.dentro(c):
+        for i in range(9):
+            for j in range(7):
+                x, y = .12 + .072 * i + .036 * (j % 2), .30 - .056 * j; E.risco(mo.espiral(x, y, .013, .003, i, 1.3, 14), .0030, -.0004, .8, '#9cc46a')
+        E.dobra([ab(P, 6) for P in ([(.225, .30), (.235, .17), (.205, -.02)], [(.31, .25), (.335, .12), (.315, -.02)], [(.505, .28), (.515, .14), (.56, -.02)], [(.585, .25), (.60, .12), (.62, -.02)])],
+                .030, .018, .36)
+    faixa_(E, ab([(.372, .37), (.405, .20), (.420, -.03)], 8), .056, OCRE, 'losango', '#7a2418')
+    for x, y in ((.385, .285), (.402, .205)):
+        E.ouro(cv([(x - .044, y + .012), (x, y + .022), (x + .044, y + .012), (x + .044, y - .010), (x, y - .020), (x - .044, y - .010)], 5), alto=.008, sobre=.004, contorno=(.005, .003))
+    pelos(E, cv([(.165, .325), (.225, .405), (.36, .425), (.49, .405), (.560, .330), (.525, .270), (.45, .325), (.375, .350), (.29, .325), (.205, .265)], 6), '#2c2a34', .028, .054,
+            lambda x, y: -pi / 2 + (x - .36) * 4.5, z=.022, alto=.014, seed=3, cor2='#8a86a0')
+    # his head: long hair that the heat blows up and back
+    H = E.em(.345, .392, .300, -.10); CB, CC = '#a8301a', '#ff9a3c'; PE_ = '#e8b48a'
+    H.peca(cv([(-.15, .36), (.17, .36), (.17, .0), (.24, -.16), (0, -.24), (-.24, -.16), (-.16, .0)], 5), '#c08258', z=.024, alto=.08)
+    cabeleira(H, [[(.10 + .05 * i, .94 - .06 * i), (.36 + .03 * i, .92 - .13 * i), (.58 + .04 * i, .76 - .16 * i), (.76, .84 - .20 * i), (.98, .70 - .20 * i)] for i in (4, 3, 2, 1, 0)],
+            [.12, .19, .17, .12, .012], CB, 3, z=.020, alto=.075, seed=3, cor2=CC)
+    cabeleira(H, [[(.30, .56), (.40, .34), (.38, .12), (.50, -.06), (.46, -.22)], [(-.26, .60), (-.37, .42), (-.33, .20), (-.40, .02), (-.33, -.12)]], [.10, .15, .13, .09, .01], CB, 3, alto=.07, cor2=CC)
+    q = rosto(H, -.36, pele=PE_, pelo='#8a2c14', olho='#6cc04a', boca='sorri', bigode=0, nariz=1.10, sobr=.85, largo=.92, zanga=.25, arregala=1.02, meia=.26, olhar=(.044, .004), torto=.085,
+            z=.026, ergue=(-.012, .055))
+    H.risco([q([(x, .286), (x + .004, .318)], .05) for x in (-.09, -.05, .05, .09)] + [q([(x, .118), (x + .004, .150)], .05) for x in (-.07, -.025, .025, .07)], [.004, .013, .004], .0012, .6,
+            '#8c3a2c')                                                        # (the old stitches of a wager he lost)
+    H.risco(q(ab([(.150, .325), (.182, .275), (.165, .215)], 5), .03), [.004, .022, .004], .0016, .6, '#8a4a30')
     H.mecha(q([(0, .070), (.012, -.01), (-.004, -.10), (.02, -.17)], .04), [.05, .10, .08, .01], '#8a2c14', 2, alto=.045)
-    cabeleira(H, [[(-.05, .97), (-.21, .87), (-.315, .72), (-.355, .54), (-.40, .36), (-.47, .27)], [(.03, .97), (.17, .87), (.26, .72), (.31, .55), (.37, .38), (.45, .30)],
-            [(.0, .98), (-.10, .90), (-.17, .80), (-.12, .715), (-.045, .72)]], [.10, .14, .13, .10, .06, .01], CB, 3, alto=.06, vario=.03, cor2='#e2762c')
-    cabeleira(H, [[(-.03, .955), (-.20, .985), (-.36, .87), (-.42, .64), (-.50, .46)], [(.02, .955), (.20, .985), (.35, .87), (.40, .64), (.50, .47)],
-            [(.02, .93), (-.10, 1.05), (-.28, 1.06), (-.44, .95), (-.60, 1.02)], [(-.02, .93), (.10, 1.06), (.28, 1.07), (.46, .97), (.62, 1.05)],
-            [(0, .90), (.02, 1.06), (.12, 1.16), (.06, 1.27)]], [.07, .14, .14, .10, .015], CB, 3, alto=.075, vario=.06, cor2='#e2762c')
-    for x in (-1, 1): anel(H, (x * .475, .40), pi / 2 - x * .5, .12, .07)
-    # the hand that holds up a flame as another would hold a cup
-    P = braco(E, (.575, .285), (.735, .105), (.648, .195), (.120, .105, .078), VD, z=.026, alto=.026, barra=None)
-    M_ = E.em(.632, .240, .098, -.12); C_ = PELE['media']
-    chama(E, .640, .335, .200, .085, ('#f07a28', '#ffc04a', '#fff2b0'), 1, z=.026)
-    M_.fio([(.10, -.42), (.02, .1), (.0, .35)], [.54, .56, .70], C_, z=.028, alto=.22, cai=.3)
-    M_.peca(cv([(-.42, .30), (-.56, .66), (-.30, .74), (.0, .66), (.34, .74), (.56, .62), (.40, .26), (0, .10)], 6), C_, alto=.24, sobre=.02, escuro=.3)
-    for i, (x0, x1, y1, g) in enumerate(((-.40, -.82, 1.02, .22), (-.20, -.52, 1.24, .22), (.30, .52, 1.20, .22), (.44, .86, .98, .21))):
-        M_.fio(ab([(x0, .55), ((x0 + x1) * .5 + .10 * np.sign(x1), .80), (x1, y1)], 6), [g * 1.15, g * 1.08, g * .72], C_, alto=.15, sobre=.02, roda=.6, escuro=.4,
-                luz=.2)
-    faixa_(E, [(.608, .180), (.674, .222)], .040, OCRE, 'zigue', '#7a2418', sobre=.008)
-    # the fire before him
-    for x, h, w, d in ((.00, .30, .12, -1), (.13, .20, .11, 1), (.23, .24, .10, -1), (.335, .15, .10, 1), (.44, .19, .10, -1), (.535, .14, .09, 1), (.64, .17, .10, -1),
-            (.745, .27, .12, 1)):
-        chama(E, x, -.03, h, w, d and ('#e2571f', '#f7a035', '#ffe58c'), d, z=.027, alto=.008)
+    cabeleira(H, [[(-.16, .87), (-.30, .76), (-.36, .60), (-.42, .50)], [(-.10, .92), (.10, .98), (.30, .86), (.40, .64), (.52, .60)], [(-.14, .90), (.02, 1.06), (.30, 1.02), (.50, .84), (.70, .86)],
+            [(-.18, .86), (-.14, 1.06), (.12, 1.16), (.42, 1.08), (.66, 1.12), (.88, .98)], [(-.22, .82), (-.32, 1.00), (-.14, 1.17), (.14, 1.27), (.34, 1.24), (.50, 1.34)]],
+            [.08, .17, .17, .12, .015], CB, 3, alto=.075, vario=.06, cor2=CC)
+    H.ouro(mo.fita(bola(-.365, .33, .055, n=24), .030), alto=.03, sobre=.03)
+    # the near arm, and the fire he keeps between his fingers
+    braco(E, (.215, .300), (.135, .110), (.300, .135), (.130, .108, .076), VD, z=.028, alto=.028, barra=OCRE)
+    braco(E, (.560, .285), (.690, .130), (.625, .190), (.118, .108, .086), VD, z=.026, alto=.026, barra=None, dobras=.6)
+    mao(E.em(.588, .262, .096, .10), PE_, (.0, .10, .16, .30), .13, .75, z=.030)
+    antebraco(E, (.690, .120), (.597, .228), (.105, .086), VD, OCRE, z=.034)
+    chama(E, .585, .440, .195, .090, ('#f07a28', '#ffc04a', '#fff6c8'), 1, z=.034)
+    # the fire before him: four ribbons plaited round his waist, their tongues loose
+    fg = [(ab(P, 14), w, c) for P, w, c in (([(-.04, .14), (.10, .055), (.25, .145), (.40, .050), (.55, .140), (.70, .050), (.85, .13)], .034, '#e2571f'),
+            ([(-.04, .03), (.10, .150), (.25, .045), (.40, .150), (.55, .040), (.70, .150), (.85, .03)], .034, '#f7a035'),
+            ([(-.04, .09), (.05, -.01), (.175, .115), (.325, .0), (.475, .110), (.625, .0), (.74, .105), (.85, .0)], .022, '#ffe07a'))]
+    trancado(E, fg, alto=.008, sobe=.009, z=.034)
+    for x, y, h, w, d in ((.045, .120, .200, .085, -1), (.255, .125, .110, .066, 1), (.405, .130, .130, .070, -1), (.545, .120, .090, .060, 1), (.735, .115, .210, .090, 1)):
+        chama(E, x, y, h, w, ('#e2571f', '#f7a035', '#ffe58c'), d, z=.036, alto=.008)
     return acaba_entalhe(E, vinheta=.12)
 
 
 def heimdall():
-    """The watchman at the end of the rainbow blows the great horn: pale morning, five ribbons of colour, a hall and a sheep far off (he hears its wool grow)."""
-    E = goiva('#8fb2c2', 41, 5, '#ead9ac', .16, frincha='#4a5a62')
-    # far: the mountains of snow, the hall with the golden roof
-    E.peca(np.vstack([ab([(-.02, .20), (.30, .22), (.44, .30), (.50, .36), (.545, .31), (.60, .40), (.66, .45), (.71, .39), (.755, .42), (.82, .33)], 3),
-            [(.82, -.03), (-.02, -.03)]]), '#6f8ea6', z=.001, alto=.006, larg=.03, jeito='redondo')
-    for x, y, s in ((.50, .36, .045), (.66, .45, .065), (.755, .42, .05)):
-        E.tinta([(x, y - .003), (x - s, y - s * 1.05), (x - s * .55, y - s * .85), (x - s * .2, y - s * 1.35), (x + s * .1, y - s * .9), (x + s * .5, y - s * 1.3),
-                (x + s * .85, y - s)], '#f2efe2', .95, .001)
-    # the bridge: five ribbons side by side
-    c0 = np.array([.930, -.060]); t = np.linspace(pi * .47, pi * 1.02, 90)
-    for i, c in enumerate(('#b5382a', '#dd8a2e', '#ecca55', '#5f9a56', '#3a6fa8')):
-        r = .790 - i * .047
-        E.fio(np.stack([c0[0] + np.cos(t) * r * .98, c0[1] + np.sin(t) * r], 1), .046, c, z=.005, alto=.008, contorno=None, roda=.5)
-        [E.risco(np.stack([c0[0] + np.cos(t) * (r + d) * .98, c0[1] + np.sin(t) * (r + d)], 1), .0024, .0008, .35) for d in (-.012, .012)]
-    E.peca(np.vstack([ab([(.40, .10), (.55, .145), (.70, .130), (.82, .165)], 5), [(.82, -.03), (.36, -.03)]]), '#6f8a4c', z=.004, alto=.008, larg=.02, jeito='redondo')
-    T = E.em(.655, .135, .135)
-    T.peca([(-.44, 0), (-.40, .34), (.40, .34), (.44, 0)], '#8a5a32', z=.012, alto=.05, larg=.05, jeito='redondo')
-    T.risco([[(x, .0), (x * .92, .34)] for x in (-.30, -.18, .18, .30)], .016, .0012, .7)
-    T.peca(cv([(-.09, 0), (-.09, .20), (0, .28), (.09, .20), (.09, 0)], 4), '#f0c674', alto=.0, jeito='plano')
-    T.peca(np.vstack([[(-.56, .27)], ab([(-.40, .74), (0, .66), (.40, .74)], 6), [(.56, .27)], ab([(.3, .30), (0, .31), (-.3, .30)], 4)]), OURO_, metal=1, asp=.34,
-            alto=.07, larg=.08, jeito='redondo', sobre=.03)
-    T.risco([ab([(-.52 + .06 * j, .36 + j * .10), (0, .37 + j * .085), (.52 - .06 * j, .36 + j * .10)], 5) for j in range(3)] + [[(x, .30), (x * .86, .69)]
-            for x in np.linspace(-.42, .42, 8)], .013, .0012, .6)
-    [T.mecha([(x * .42, .70), (x * .56, .84), (x * .62, 1.0), (x * .50, 1.04)], [.06, .07, .05, .01], '#a8733f', 1, alto=.03) for x in (-1, 1)]
-    S = E.em(.525, .095, .050)
-    [S.fio([(x, -.35), (x, .1)], .13, '#3a3030', alto=.05, z=.012) for x in (-.36, -.16, .22, .42)]
-    S.peca(cv([(-.62, .25), (-.50, .58), (-.2, .70), (.15, .68), (.48, .58), (.62, .26), (.45, -.04), (-.42, -.05)], 6), '#f1ead8', z=.013, alto=.22)
-    [S.risco(mo.espiral(x, y, .12, .03, 1. + x, 1.2, 14), .035, .001, .5, '#8a7a60') for x, y in ((-.36, .40), (-.1, .48), (.18, .42), (.40, .32), (-.22, .16),
-            (.06, .18), (.30, .10))]
-    S.peca(cv([(.50, .56), (.66, .74), (.90, .60), (.94, .38), (.72, .34)], 5), '#3a3030', alto=.10)
-    S.tinta(bola(.74, .56, .035, n=8), '#ffffff', 1)
-    # the watchman: the white cloak, the blue coat
-    BR, AZ = '#e9e3d2', '#2f5f96'
-    E.peca(cv([(.300, .465), (.205, .485), (.110, .430), (.040, .30), (.010, .12), (-.02, -.03), (.42, -.03), (.42, .20), (.40, .40)], 7), BR, z=.012, alto=.022,
+    """The watchman stands on the rainbow, at the end of all roads, and blows: the sound rolls out of the horn in plaited ribbons; below, one sheep pricks its ears. A deep red dawn."""
+    E = goiva('#2a2f6e', 41, 5, '#e2703a', .10, frincha='#14163a')
+    luz(E, .80, .20, .40, '#ffb060', .85, .10, 1.6)
+    for i in range(9): a = pi * .50 + i * .16; E.tinta(mo.fita([(.80 + cos(a) * .22, .20 + sin(a) * .22), (.80 + cos(a) * .9, .20 + sin(a) * .9)], [.012, .060]), '#ff9a58', .30, .010)
+    # far below: the hills, the sheep that heard it
+    E.peca(np.vstack([ab([(.36, .10), (.50, .190), (.64, .215), (.84, .165)], 6), [(.84, -.03), (.30, -.03)]]), ('#3c6a52', '#173a34', (0, .20), (0, 0)), z=.003, alto=.010, larg=.03, jeito='redondo')
+    E.risco([ab([(.47, .150), (.60, .175), (.72, .165)], 6), ab([(.52, .10), (.64, .12), (.80, .10)], 6)], [.002, .006, .002], .0010, .5, '#8fc07a')
+    # the bridge: five ribbons under his feet, from the near corner away and up behind him
+    cs = ('#c93a2c', '#ee8a2e', '#f6d25a', '#4fa45c', '#3a7fc8')
+    B0 = ab([(-.10, .010), (.10, .055), (.32, .080), (.52, .165), (.66, .330), (.76, .560), (.84, .82)], 14); T = np.gradient(B0, axis=0); T /= np.hypot(*T.T)[:, None]
+    N = np.stack([-T[:, 1], T[:, 0]], 1); W = np.interp(np.linspace(0, 1, len(B0)), [0, .4, 1], [.036, .030, .017])
+    for i, c in enumerate(cs):
+        S = B0 + N * ((2 - i) * W)[:, None]; E.peca(mo.fita(S, W * .98, (0, 0)), c, z=.008, alto=.009, larg=.016, jeito='redondo', cai=.3 if i == 4 else 0)
+        E.risco(S + N * (W * .2)[:, None], [.0015, .0035, .0015], -.0004, .5, mix(c, '#ffffff', .5))
+    # the sheep on its hill, all ears
+    S = E.em(.655, .070, .085, .06, True)
+    [S.fio([(x, -.38), (x, .1)], .13, '#3a3038', alto=.05, z=.014) for x in (-.36, -.16, .22, .42)]
+    S.peca(cv([(-.62, .25), (-.50, .58), (-.2, .70), (.15, .68), (.48, .58), (.62, .26), (.45, -.04), (-.42, -.05)], 6), '#f3ecdc', z=.016, alto=.22, cai=.4)
+    [S.risco(mo.espiral(x, y, .115, .03, 1. + x, 1.3, 14), .040, .0014, .7, '#8a7a68') for x, y in ((-.36, .40), (-.1, .48), (.18, .42), (.40, .28), (-.24, .14), (.05, .17), (.27, .07))]
+    S.peca(cv([(.46, .62), (.62, .86), (.84, .84), (1.00, .62), (.96, .46), (.72, .42)], 5), '#3a3038', alto=.12, sobre=.02)
+    [S.mecha([(x, .78), (x - .06, 1.02), (x + .02, 1.24)], [.10, .15, .02], '#3a3038', 1, alto=.05, sobre=.02) for x in (.56, .74)]
+    S.tinta(bola(.80, .70, .045, n=12), '#ffe9a0', 1); S.tinta(bola(.81, .70, .022, n=8), '#120c10', 1)
+    # the watchman's body: a coat of deep green, the white cloak blown out behind and across the bridge
+    VD, BR, OU = '#1f6a62', '#efe8d8', OURO_
+    for P, w in (([(.165, .175), (.150, .100), (.160, .050)], [.090, .070, .058]), ([(.305, .180), (.330, .110), (.322, .068)], [.090, .070, .058])):
+        E.peca(tubo(ab(P, 8), np.linspace(w[0], w[2], 17)), '#6a3a28', z=.014, alto=.018, cai=.35); x, y = P[-1]
+        E.peca(cv([(x - .040, y + .015), (x + .025, y + .020), (x + .080, y - .012), (x + .078, y - .034), (x - .036, y - .034)], 5), '#4a2a20', z=.016, alto=.016, larg=.03, cai=.4)
+        [E.fio([(x - .034, y + d), (x + .032, y + d - .006)], .007, OCRE, sobre=.002, alto=.002) for d in (.028, .052)]
+    k = E.peca(cv([(.260, .480), (.140, .470), (.060, .395), (.030, .28), (-.05, .20), (-.05, .055), (.050, .110), (.130, .070), (.205, .130), (.270, .30)], 7), BR, z=.012, alto=.024, larg=.06, cai=.4)
+    with E.dentro(k):
+        E.dobra([ab(P, 7) for P in ([(.20, .45), (.110, .34), (.060, .20), (-.02, .12)], [(.23, .42), (.160, .30), (.125, .18), (.085, .11)], [(.14, .44), (.060, .33), (.02, .22)],
+                [(.25, .36), (.205, .24), (.180, .13)])], .034, .018, .30)
+    faixa_(E, ab([(-.05, .072), (.050, .128), (.130, .088), (.198, .140)], 8), .024, '#b8402e', 'pontos', OU)
+    t = E.peca(cv([(.215, .465), (.330, .478), (.410, .430), (.420, .34), (.400, .25), (.430, .135), (.330, .120), (.220, .128), (.130, .145), (.185, .25), (.190, .36)], 7), VD, z=.018, alto=.026,
             larg=.06, cai=.35)
-    tu = E.peca(cv([(.265, .455), (.350, .470), (.405, .42), (.425, .28), (.440, .12), (.46, -.03), (.270, -.03), (.275, .14), (.245, .30)], 6), AZ, z=.016, alto=.018,
-            larg=.05, cai=.3)
-    E.dobra([ab(P, 5) for P in ([(.33, .17), (.325, .08), (.31, -.02)], [(.38, .17), (.385, .08), (.385, -.02)], [(.42, .16), (.43, .08), (.435, -.02)])], .020, .010)
-    faixa_(E, ab([(.262, .205), (.35, .190), (.437, .205)], 6), .036, COURO, 'pontos', OURO_, sobre=.005)
-    E.dobra([ab(P, 6) for P in ([(.205, .45), (.100, .28), (.050, -.09)], [(.225, .44), (.150, .28), (.115, -.09)], [(.245, .42), (.210, .25), (.190, -.09)], [(.13, .40), (.05, .22), (.0, -.05)])], .028, .016,
-            .26)
-    faixa_(E, ab([(.285, .455), (.262, .30), (.262, .14), (.262, -.03)], 6), .034, OCRE, 'zigue', '#a8321f')
-    # the far arm, the head, the horn, the near arm
-    braco(E, (.360, .400), (.480, .310), (.535, .400), (.105, .090, .064), mix(AZ, TREVA, .25), z=.014, alto=.018, barra=OCRE)
-    pelos(E, cv([(.115, .43), (.155, .515), (.25, .545), (.345, .515), (.385, .44), (.33, .40), (.24, .42), (.16, .395)], 6), '#8a6a4a', .028, .055,
-            lambda x, y: -pi / 2 + (x - .25) * 4, z=.020, alto=.014, seed=4, cor2=CREME)
-    H = E.em(.262, .478, .285, .06); LO = '#e6c46e'
-    H.peca(cv([(-.22, .42), (.12, .20), (.12, .02), (-.05, -.02), (-.26, .02)], 5), PELE['clara'], z=.026, alto=.06)
-    cabeleira(H, [[(-.05, .98), (-.34, .90), (-.48 - .03 * i, .62), (-.46 - .06 * i, .28), (-.50 - .08 * i, -.02 - .03 * i), (-.42 - .13 * i, -.24 + .03 * i)]
-            for i in (3, 2, 1, 0)], [.12, .18, .18, .15, .10, .015], LO, 3, alto=.075, seed=5)
-    perfil(H, PELE['clara'], LO, olho='#3f8fc8', boca='sopra', bigode=0, sobr=1., nariz=1.05, z=.024)
-    nuca(H, LO)
-    L_ = H
-    L_.barro(bola(.24, .27, .085, .08), .09, .04)
-    L_.tinta(bola(.235, .28, .07, .06), '#cf5a40', .45, .03)
-    barba_perfil(H, LO, .34, .04, 8)
-    H.mecha([(.345, .345), (.29, .36), (.21, .30), (.13, .20), (.06, .22)], [.06, .10, .10, .06, .01], mix(LO, '#ffffff', .15), 2, sobre=.02, alto=.055)
-    elmo_perfil(H, OURO_, '#b98a3a', ('#f3ecd8', '#e2d6ba'))
-    chifre(E, [(.372, .528), (.450, .470), (.540, .455), (.625, .510), (.668, .610), (.672, .730)], (.022, .150), faixas=(.30, .62), z=.028, alto=.016)
-    punho(E.em(.520, .462, .070, 1.75), PELE['clara'], braco=pi * .90 - 3.2 + .9, polegar=1)
-    braco(E, (.235, .375), (.390, .225), (.600, .425), (.135, .110, .072), AZ, z=.026, alto=.026, barra=OCRE)
-    punho(E.em(.625, .505, .078, .95), PELE['clara'], braco=-pi / 2 - .95 - .35)
-    # the call itself: rings going out over the world
-    for i, r in enumerate((.062, .100, .138)):
-        a = np.linspace(.20 * pi, .80 * pi, 24)
-        E.fio(np.stack([.672 + np.cos(a) * r * 1.05, .735 + np.sin(a) * r], 1), [.003, .011, .003], OURO_, metal=1, asp=.3, z=.010, alto=.004)
-    return acaba_entalhe(E, vinheta=.10)
+    with E.dentro(t): E.dobra([ab(P, 6) for P in ([(.24, .24), (.225, .17), (.20, .12)], [(.29, .24), (.285, .17), (.27, .11)], [(.34, .24), (.345, .17), (.345, .11)], [(.385, .24), (.395, .18), (.41, .12)])],
+            .026, .014, .32)
+    faixa_(E, ab([(.150, .152), (.28, .136), (.426, .148)], 7), .026, OCRE, 'zigue', '#8a2418'); faixa_(E, ab([(.190, .262), (.30, .246), (.402, .262)], 6), .034, COURO, 'pontos', OU, sobre=.006)
+    fibula(E.em(.300, .252, .028), 1., pedra_='#c93a2c')
+    # the horn, one curve from his lips to its mouth
+    HN = ab([(.358, .556), (.425, .505), (.520, .490), (.590, .530), (.628, .610), (.640, .690)], 12)
+    braco(E, (.355, .430), (.470, .340), (.500, .448), (.100, .088, .064), mix(VD, TREVA, .28), z=.016, alto=.020, barra=OCRE)
+    punho(E.em(.512, .478, .062, -.10, True), PELE['clara'], braco=pi + 1.2, dorso=True, z=.020)
+    H = E.em(.255, .500, .270, .02); LO = '#e9bf5a'
+    H.peca(cv([(-.24, .42), (.12, .20), (.12, -.04), (.02, -.14), (-.34, -.10)], 5), PELE['clara'], z=.024, alto=.06)
+    cabeleira(H, [[(-.12, .82), (-.36, .66), (-.46 - .05 * i, .36), (-.56 - .08 * i, .10 - .05 * i), (-.80 - .08 * i, -.02 - .10 * i)] for i in (3, 2, 1, 0)], [.10, .18, .20, .16, .02], LO, 3, z=.022,
+            alto=.075, cor2='#fff0b0')
+    perfil(H, PELE['clara'], LO, olho='#4aa0d8', boca='sopra', bigode=.9, nariz=1.0, z=.028, arregala=1.1)
+    barba_perfil(H, LO, .42, .06, 9)
+    cabeleira(H, [[(.0, .74), (-.16, .56), (-.22, .34), (-.30, .10), (-.42, .0)]], [.10, .16, .15, .12, .02], LO, 3, alto=.07, cor2='#fff0b0')
+    elmo_perfil(H, '#f0c674', '#b98a3a', ('#f7f2e2', '#ded6c0'))
+    chifre(E, HN, (.020, .125), z=.034, alto=.055, faixas=(.40, .68))
+    Q = E.em(*HN[-1], .068, .02); Q.ouro(bola(0, 0, 1.0, .42, n=40), alto=.20, larg=.18, sobre=.02); Q.peca(bola(0, .03, .74, .27, n=36), '#2a120c', alto=0, jeito='plano', sobre=-.05)
+    # the sound: three ribbons out of the bell, over and under one another, each rolling up at its end
+    tr = []
+    for P, (cx, cy, r_, a0, v), w, c in (([(.655, .690), (.660, .750), (.610, .800)], (.470, .785, .075, .85, 1.6), .020, '#ffd776'),
+            ([(.625, .690), (.615, .750), (.655, .800)], (.615, .845, .052, -.15, 1.5), .017, '#fff4d6'), ([(.640, .690), (.650, .730), (.690, .745)], (.700, .790, .042, -1.3, 1.6), .015, '#f79a4a'),
+            ([(.632, .690), (.610, .735), (.560, .740)], (.520, .690, .046, 1.2, 1.5), .015, '#ffb85a')):
+        C_ = mo.espiral(cx, cy, r_, r_ * .16, a0, v, 40); tr.append((np.vstack([ab([*P, C_[0]], 10)[:-1], C_]), w, c))
+    trancado(E, tr, alto=.007, sobe=.007, z=.010)
+    for P, w, c in tr: E.peca(bola(*P[-1], w * .62, n=16), c, z=.012, alto=.007)
+    # the near arm: elbow out, both hands on the horn
+    braco(E, (.240, .425), (.395, .315), (.555, .470), (.120, .100, .070), VD, z=.034, alto=.026, barra=OCRE)
+    punho(E.em(.588, .522, .072, -.55), PELE['clara'], braco=pi + .75, z=.044)
+    return acaba_entalhe(E)
 
 
 def freyja():
@@ -1586,12 +1689,12 @@ def freyja():
     faixa_(E, ab([(.268, .275), (c, .258), (.482, .275)], 6), .036, OURO_, 'losango', RO, metal=1, asp=.33, sobre=.005)
     faixa_(E, [(c, .245), (c, .0)], .046, OCRE, 'losango', PINHO)
     # her head: the hair falls in two braids and loose down her back
-    H = E.em(.385, .520, .240, -.06)
+    H = E.em(.385, .512, .250, -.10)
     cabeleira(H, [[(x * .05, 1.02), (x * .36, .92), (x * (.46 + .03 * i), .56), (x * (.48 + .05 * i), .12), (x * (.40 + .09 * i), -.30),
             (x * (.48 + .09 * i), -.62 - .04 * i)] for x in (-1, 1) for i in (3, 2, 1, 0)], [.10, .17, .18, .16, .12, .015], MEL_, 3, alto=.075, seed=5, cor2='#f6d88c')
     H.peca(cv([(-.46, .80), (.0, .98), (.48, .80), (.56, .30), (.54, -.30), (.42, -.44), (-.40, -.44), (-.52, -.30), (-.52, .30)], 6), '#8a5a1c', z=.012, alto=.03, cai=.2)
     H.peca(cv([(-.17, .20), (.17, .20), (.18, -.08), (.30, -.18), (-.30, -.18), (-.18, -.08)], 5), PELE['clara'], z=.022, alto=.09)
-    q = rosto(H, .32, pele=PELE['clara'], pelo='#b9822f', olho='#4f9a62', mulher=True, boca='sorri', z=.026, olhar=(.010, -.002), arregala=1.10)
+    q = rosto(H, .46, pele=PELE['clara'], pelo='#b9822f', olho='#4f9a62', mulher=True, boca='sorri', z=.026, olhar=(.016, -.006), arregala=1.0, meia=.36, torto=.03, labio='#b8433c')
     cabeleira(H, [[(.04, .93), (-.12, .885), (-.255, .75), (-.335, .56), (-.42, .28)], [(.05, .93), (.20, .89), (.33, .76), (.385, .56), (.43, .32)],
             [(.03, .985), (-.17, .945), (-.30, .78), (-.37, .56), (-.44, .30)], [(.05, .985), (.24, .945), (.36, .78), (.41, .56), (.44, .34)],
             [(.02, 1.02), (-.20, 1.01), (-.38, .86), (-.46, .62), (-.52, .34)], [(.06, 1.02), (.28, 1.0), (.43, .84), (.48, .60), (.50, .36)]], [.06, .13, .13, .11, .03],
@@ -1610,18 +1713,30 @@ def freyja():
             E.peca(bola(X[k], Y[k], r, r * 1.15, n=16), ('#f7b43c', '#c0520f', (X[k] - r * .3, Y[k] + r * .3), r * 1.4), alto=.010, asp=.16, luz=.35, sobre=.002)
     E.peca(cv([(c + .005, .398), (c + .029, .372), (c + .005, .338), (c - .019, .372)], 6), ('#ffc95a', '#c0520f', (c, .378), .035), alto=.012, asp=.14, luz=.35,
             sobre=.004)
-    # the arms and the reins
-    for (om, co, pu, ang) in (((.268, .425), (.170, .285), (.275, .215), .60), ((.488, .425), (.600, .325), (.505, .235), pi - .70)):
-        braco(E, om, co, pu, (.098, .088, .070), RO, z=.022, alto=.022, barra=OCRE)
-        punho(E.em(*(np.array(pu) + (np.array(pu) - co) * .17), .064, ang - pi / 2 + .5), PELE['clara'], braco=ang + pi - (ang - pi / 2 + .5))
-    # the cats
-    for P in ([(.300, .205), (.42, .185), (.52, .14)], [(.490, .245), (.60, .27), (.70, .28)]): E.fio(ab(P, 8), .013, COURO, z=.026, alto=.004)
-    gato(E.em(.692, .265, .205, .10), '#aab4bd', '#f1efe6', '#7fae4a', '#5d6a78', olhar=-.02, seed=7)
-    E.peca(cv([(.38, -.03), (.42, .06), (.53, .10), (.65, .06), (.72, -.03)], 5), '#7e8c9c', z=.022, alto=.012)
-    gato(E.em(.545, .135, .275, -.08), '#76869a', '#e6e8e2', '#e2b23a', '#37424f', olhar=-.015)
-    E.fio(ab([(.425, .040), (.53, .000), (.640, .030)], 6), .022, OURO_, metal=1, asp=.3, alto=.006, sobre=.006)
-    for x, y, r, g in ((.050, .085, .030, 0), (.125, .040, .026, .5), (.200, .095, .022, 1.), (.045, .180, .020, .3), (.310, .030, .024, .8)):
-        flor_(E, x, y, r, ('#f1e6c6', '#e8b8a8')[int(r * 1000) % 2], g=g)
+    # the front of the cart: a rail that swings down and up again into two curls, carved all along
+    CA_ = '#a8642c'; T_ = ab([(.02, .425), (.045, .355), (.16, .300), (.375, .285), (.59, .300), (.735, .360), (.775, .430)], 10)
+    E.peca(np.vstack([T_, [(.80, -.04), (.02, -.04)]]), '#6a3a1c', z=.018, alto=.010, larg=.03, jeito='redondo')
+    E.risco([[(x, -.04), (x * .98 + .01, .30)] for x in np.linspace(.10, .74, 9)], .004, .0016, .7)
+    E.peca(mo.fita(T_, [.040, .056, .060, .060, .060, .056, .040], (1, 1)), CA_, z=.026, alto=.020, larg=.030, jeito='redondo', cai=.45)
+    trancado(E, [(T_[4:-4] + np.stack([0 * T_[4:-4, 0], .013 * np.sin(np.arange(len(T_) - 8) * .52 + f)], 1), .009, c_) for f, c_ in ((0, OURO_), (pi, '#e8d2a0'))], alto=.004, sobe=.003, z=.045)
+    for x, y, v in ((.030, .455, 1), (.768, .462, -1)):
+        E.peca(bola(x, y, .040, n=36), CA_, z=.028, alto=.020, larg=.03, cai=.4); E.risco(mo.espiral(x, y, .031, .005, 1.6, 1.7 * v), [.003, .007, .005], .0024, .85); E.ouro(bola(x, y, .008, n=14), sobre=.002, alto=.005)
+    # her arms: one hand at rest on the rail, the other with the reins
+    braco(E, (.272, .432), (.150, .345), (.235, .330), (.100, .088, .070), RO, z=.030, alto=.022, barra=OCRE); dorso(E.em(.292, .312, .058, -.18), PELE['clara'], z=.050)
+    braco(E, (.488, .432), (.615, .355), (.530, .395), (.100, .088, .068), RO, z=.030, alto=.022, barra=OCRE)
+    for P in ([(.505, .400), (.560, .330), (.620, .300), (.660, .285)], [(.500, .392), (.500, .310), (.470, .260), (.440, .215)]): E.fio(ab(P, 8), .010, '#7a2418', z=.050, alto=.004, cai=.4)
+    punho(E.em(.508, .404, .062, .30), PELE['clara'], braco=-.4, z=.052)
+    # the cats: great grey ones of the woods, stepping out together
+    felino(E, [(.420, .190), (.440, .255), (.540, .270), (.660, .250), (.700, .190), (.640, .120), (.500, .125)], [([(.650, .190), (.700, .110), (.735, .040)], .070, .046, 1),
+            ([(.600, .170), (.610, .090), (.590, .020)], .066, .044, 0)], '#b7c0c8', '#f4f2ea', '#5d6a78', z=.030)
+    faixa_(E, ab([(.590, .235), (.625, .165), (.685, .135)], 6), .022, '#8a2c3a', 'pontos', OURO_, sobre=.004)
+    gato(E.em(.690, .262, .165, -.06), '#b7c0c8', '#f4f2ea', '#8fc04a', '#5d6a78', olhar=.012, seed=7)
+    felino(E, [(.090, .110), (.110, .195), (.200, .225), (.330, .205), (.450, .215), (.490, .140), (.430, .070), (.280, .085), (.150, .055)],
+           [([(.170, .130), (.200, .060), (.165, .010)], .080, .046, 0), ([(.120, .140), (.105, .070), (.135, .012)], .100, .050, 1), ([(.400, .120), (.360, .060), (.330, .010)], .070, .046, 0),
+            ([(.455, .140), (.500, .070), (.555, .018)], .080, .050, 1)], '#6f8096', '#e9ebe6', '#2f3a48', z=.036,
+           rabo=[(.105, .160), (.045, .185), (.020, .250), (.060, .310), (.120, .300)], anca=((.150, .145), .048))
+    faixa_(E, ab([(.350, .205), (.400, .130), (.470, .085)], 6), .024, '#8a2c3a', 'pontos', OURO_, sobre=.004)
+    gato(E.em(.470, .175, .225, .05), '#6f8096', '#e9ebe6', '#f0b43a', '#2f3a48', olhar=.010)
     return acaba_entalhe(E)
 
 
@@ -1677,88 +1792,90 @@ def tyr():
 
 
 def valquiria():
-    """She rides the clouds with the spear, a sleeping warrior safe behind her, under the green light of the north; a white horse, a white wing on her helm."""
-    E0 = goiva('#0f3a42', 71, 5, '#12202f', .14, frincha='#050c12'); E = E0.em(.80, 0, 1, 0, True)       # (all of it rides to the left)
-    # the green light: curtains that fold, each a comb of rays
-    for j, (P, c, k, h) in enumerate(([[(-.05, .60), (.14, .70), (.30, .62), (.46, .72), (.64, .64), (.85, .74)], '#2f9e72', .62, .26],
-            [[(-.05, .46), (.10, .52), (.24, .47), (.50, .58), (.68, .49), (.85, .56)], '#58c98a', .55,
-                    .22], [[(-.05, .72), (.20, .80), (.42, .76), (.62, .83), (.85, .80)], '#7a63a8', .45, .16])):
-        S = ab(P, 14); r = np.random.default_rng(j)
-        for i in range(0, len(S) - 1):
-            y1 = h * r.uniform(.6, 1.1)
-            x, y = S[i]
-            E.tinta([(x - .006, y), (x + .009, y + .003), (x + .014, y + y1), (x + .002, y + y1 * 1.05)], c, k * r.uniform(.5, 1), .004)
-        E.fio(S, .016, mix(c, '#e8ffd8', .45), z=.002, alto=.004, sobre=.001, roda=.3)
-    for x, y in ((.08, .84), (.36, .84), (.52, .80), (.60, .87), (.03, .68), (.735, .66), (.46, .87)):
-        E.peca(mo.poe(cv(np.array([(0, 1), (.22, .22), (1, 0), (.22, -.22), (0, -1), (-.22, -.22), (-1, 0), (-.22, .22)]), 1), x, y, 0, .011), PRATA, metal=1, asp=.25,
-                alto=.003)
-    BR, SO = '#ece8dd', '#7f98a6'
-    # the horse's body, its raised foreleg, its neck
-    E.fio(ab([(.55, .16), (.70, .17), (.735, .10), (.690, .035)], 8), [.105, .085, .050, .044], mix(BR, SO, .5), z=.010, alto=.014)
-    E.peca(cv([(.715, .050), (.690, .062), (.655, .025), (.680, .000), (.715, .015)], 4), '#3a3a42', z=.012, alto=.01)
-    E.peca(cv([(-.05, .25), (.10, .265), (.30, .235), (.46, .260), (.60, .230), (.655, .150), (.62, .06), (.50, .0), (.30, .02), (.10, .0), (-.05, .02)], 7), BR, z=.010,
-            alto=.022, larg=.06, cai=.3)
-    n = E.peca(cv([(.385, .245), (.440, .360), (.500, .470), (.548, .558), (.610, .555), (.645, .470), (.640, .410), (.655, .300), (.660, .190), (.60, .10), (.48, .10)],
-            7), BR, z=.013, alto=.024, larg=.06, cai=.3)
-    with E.dentro(n):
-        E.tinta(cv([(.66, .45), (.60, .40), (.615, .25), (.58, .10), (.72, .08), (.72, .46)], 5), SO, .55, .018)
-        E.dobra([ab([(.605, .43), (.585, .33), (.60, .22)], 5), ab([(.565, .47), (.535, .35), (.545, .22)], 5)], .022, .008, .22)
-    CR = '#5cb896'
-    cabeleira(E, [[(.560 - .020 * i, .575 - .052 * i), (.500 - .022 * i, .600 - .060 * i), (.425 - .020 * i, .575 - .062 * i), (.375 - .010 * i, .600 - .070 * i),
-            (.340 - .008 * i, .585 - .072 * i)] for i in range(6)], [.030, .052, .044, .028, .004], CR, 3, alto=.012, vario=.010, cor2='#d8ffe0')
-    cavalo(E.em(.575, .560, .258, -.80), BR, SO)
-    cabeleira(E, [[(.560, .585), (.605, .585), (.640, .540), (.628, .500)], [(.555, .590), (.590, .570), (.605, .535), (.590, .505)]], [.026, .036, .024, .003], CR, 3,
-            alto=.012, cor2='#d8ffe0')
-    # the saddle cloth
-    E.peca(cv([(.19, .235), (.40, .235), (.43, .10), (.40, .02), (.16, .02), (.15, .12)], 5), '#8a2c3a', z=.022, alto=.010, larg=.03, cai=.3)
-    faixa_(E, ab([(.155, .055), (.28, .040), (.420, .055)], 6), .040, OCRE, 'zigue', '#8a2c3a')
-    # the sleeping warrior: his cloak, his head on her back
-    E.peca(cv([(.21, .40), (.12, .43), (.03, .38), (-.03, .28), (-.05, .10), (.08, .06), (.18, .10), (.24, .24)], 6), '#6a4a34', z=.020, alto=.022, larg=.05, cai=.35)
-    E.dobra([ab(P, 5) for P in ([(.10, .36), (.06, .25), (.05, .10)], [(.16, .33), (.13, .22), (.12, .10)])], .026, .014)
-    faixa_(E, ab([(.205, .395), (.120, .420), (.035, .372), (-.02, .29)], 6), .026, OCRE, 'zigue', VINHO)
-    W = E.em(.098, .350, .200, -.30); LW = '#c88a3e'
-    cabeleira(W, [[(.02, 1.0), (-.26, .95), (-.46, .70), (-.50 - .04 * i, .32), (-.42 - .10 * i, -.02)] for i in (2, 1, 0)], [.10, .17, .18, .15, .02], LW, 3, alto=.075)
-    perfil(W, PELE['clara'], LW, boca='seria', bigode=1., fechado=True, z=.026); barba_perfil(W, LW, .26, .0, 7)
-    cabeleira(W, [[(.27, .92), (.10, 1.03), (-.16, .98), (-.34, .80), (-.44, .56)], [(.31, .85), (.16, .95), (-.06, .90), (-.24, .74), (-.34, .46)],
-            [(.325, .79), (.20, .85), (.04, .82), (-.12, .68), (-.20, .42)]], [.06, .15, .16, .14, .04], LW, 3, alto=.075)
-    # herself: the leg, the mail, the blue skirts
-    AZ = '#2c5a94'
-    s = E.peca(cv([(.240, .300), (.370, .300), (.450, .240), (.470, .130), (.455, .030), (.380, .015), (.350, .110), (.250, .140), (.200, .200)], 6), AZ, z=.025,
-            alto=.018, larg=.05, cai=.35)
-    E.dobra([ab(P, 5) for P in ([(.30, .26), (.40, .20), (.415, .05)], [(.28, .21), (.36, .17), (.385, .06)], [(.35, .28), (.435, .21), (.445, .10)])], .022, .012)
-    faixa_(E, ab([(.378, .030), (.420, .040), (.458, .046)], 4), .026, OCRE, 'pontos', VINHO)
-    E.peca(cv([(.380, .030), (.452, .035), (.505, .005), (.520, -.025), (.375, -.03)], 5), COURO, z=.027, alto=.014, larg=.03)
-    malha(E, cv([(.225, .455), (.300, .490), (.370, .465), (.400, .390), (.385, .300), (.225, .290), (.215, .380)], 6), .020, '#b9c4ca', '#4a525c', z=.025, alto=.022,
-            larg=.05)
-    faixa_(E, ab([(.215, .305), (.30, .292), (.390, .310)], 6), .034, COURO, 'pontos', OURO_, sobre=.006)
-    # (his arm about her, asleep: the hand has let go)
-    braco(E, (.075, .270), (.105, .150), (.225, .262), (.095, .082, .058), '#8a7a3a', z=.027, alto=.020, barra=VINHO)
-    dorso(E.em(.262, .292, .058, .55), PELE['clara'])
-    # the spear, upright, its little banner
-    E.fio([(.470, .13), (.512, .72)], .015, '#a8743f', z=.022, alto=.006); G = E.em(.512, .725, .105, -.07)
-    G.peca(cv([(0, 1.25), (-.22, .62), (-.25, .36), (-.09, .10), (.09, .10), (.25, .36), (.22, .62)], 5), '#d5dbde', alto=.12, z=.024, jeito='folha', larg=.25, asp=.25,
-            metal=1)
-    anel(E, (.512, .727), pi / 2 - .07, .026, .026)
-    b = E.peca(cv([(.508, .700), (.44, .712), (.37, .690), (.30, .705), (.335, .675), (.30, .640), (.37, .640), (.44, .660), (.503, .640)], 6), '#a8323a', z=.004,
-            alto=.006, larg=.02, jeito='redondo')
-    E.dobra([ab([(.44, .705), (.43, .665)], 3), ab([(.37, .685), (.365, .645)], 3)], .014, .006)
-    # the head: black hair, one long braid in the wind
-    H = E.em(.312, .478, .235, -.02); NE = '#2b2630'
-    H.peca(cv([(-.22, .42), (.10, .20), (.11, -.10), (.16, -.20), (-.26, -.20), (-.20, .0)], 5), PELE['clara'], z=.024, alto=.10)
-    cabeleira(H, [[(-.10, .72), (-.34, .52), (-.54 - .02 * i, .46 - .05 * i), (-.80 - .03 * i, .50 - .06 * i), (-1.06, .40 - .07 * i)] for i in (2, 1, 0)],
-            [.14, .20, .18, .13, .02], NE, 3, alto=.07, cor2='#7a86a8')
-    perfil(H, PELE['clara'], NE, olho='#5fb892', mulher=True, boca='seria', nariz=.62, z=.028, orelha=False)
-    cabeleira(H, [[(.20, .68), (.06, .56), (-.05, .36), (-.14, .16), (-.28, .10)], [(.08, .70), (-.08, .56), (-.20, .40), (-.36, .28), (-.54, .30)],
-            [(-.06, .70), (-.22, .58), (-.38, .50), (-.62, .46)]], [.08, .16, .16, .12, .02], NE, 3, alto=.06, cor2='#7a86a8')
-    elmo_perfil(H, '#aeb8be', OURO_, ('#f4efe0', '#d9d6c8'))
-    # her arms: the near one on the spear
-    braco(E, (.265, .420), (.345, .300), (.452, .378), (.105, .088, .062), AZ, z=.029, alto=.022, barra=OCRE)
-    punho(E.em(.488, .392, .062, -.07), PELE['clara'], braco=pi + .55)
-    # the clouds under the hooves
-    for x, y, r, v, c in ((.02, .05, .070, 0, '#3f6470'), (.70, .03, .070, 1, '#3f6470'), (.56, .015, .060, 0, '#5b8790'), (.14, .010, .065, 1, '#5b8790'),
-            (.32, -.015, .055, 0, '#7fa9ac'), (.78, .10, .045, 1, '#5b8790')):
-        nuvem(E, x, y, r, c, bool(v), z=.026, cor2=mix(c, TREVA, .35))
-    return acaba_entalhe(E0)
+    """She gallops up the night with one of the chosen asleep in her arm: the white horse climbs from the field to the hall, the green light folds behind them, the spear is at rest."""
+    E = goiva('#101a3c', 71, 5, '#0a0f22', .08, frincha='#04060e'); BR, SO = '#e6edf4', '#7488a8'; r = np.random.default_rng(4)
+    for x, y in ((.17, .84), (.33, .875), (.46, .80), (.60, .87), (.03, .68), (.765, .74), (.70, .88), (.02, .52), (.50, .88)):
+        E.peca(mo.poe(cv(np.array([(0, 1), (.22, .22), (1, 0), (.22, -.22), (0, -1), (-.22, -.22), (-1, 0), (-.22, .22)]), 1), x, y, 0, .011), PRATA, metal=1, asp=.25, alto=.003)
+    aurora(E, [(-.08, .60), (.10, .66), (.24, .60), (.16, .52), (.04, .54), (.02, .47), (.20, .43)], [.20, .24, .25, .22, .18, .14], '#46d08a', '#3a3f8e', .002, .10, seed=2)
+    aurora(E, [(.40, .60), (.56, .70), (.72, .73), (.80, .66), (.72, .60), (.66, .53), (.78, .47), (.90, .50)], [.20, .19, .19, .20, .20, .16, .15], '#5fe0a0', '#5a3f96', .003, .10, seed=5)
+    # clouds far below
+    for x, y, r_, v, c in ((.03, .20, .055, 0, '#28345e'), (.78, .16, .070, 1, '#28345e'), (.60, .06, .070, 0, '#34457a'), (.22, .035, .075, 1, '#34457a')):
+        nuvem(E, x, y, r_, c, bool(v), z=.006, cor2=mix(c, TREVA, .4))
+    # the spear, upright on her far side
+    E.fio([(.105, .10), (.262, .860)], .015, '#a8743f', z=.006, alto=.006); G = E.em(.258, .845, .10, -.20)
+    G.peca(cv([(0, 1.0), (-.20, .52), (-.23, .32), (-.09, .05), (.09, .05), (.23, .32), (.20, .52)], 5), '#d5dbde', alto=.12, z=.008, jeito='folha', larg=.25, asp=.25, metal=1)
+    # the horse: one long slant from the rump to the poll
+    LW = [.110, .078, .046, .037, .030, .034]
+    perna_(E, [(.500, .330), (.585, .345), (.655, .372), (.690, .335), (.708, .295)], [.100, .074, .046, .037, .030, .036], mix(BR, SO, .45), SO, z=.010)       # far fore
+    perna_(E, [(.170, .200), (.215, .120), (.180, .070), (.215, .015)], LW, mix(BR, SO, .45), SO, z=.010)
+    for i in range(7):                                                      # (the tail)
+        y = .265 - .014 * i; E.mecha([(.075, y), (.01, y + .055 - .012 * i), (-.05, y + .02 - .02 * i), (-.12, y + .05 - .03 * i)], [.024, .040, .036, .02, .01], mix('#8fe0c0', SO, .12 * (i % 3)), 2,
+                z=.010, alto=.010)
+    co = E.peca(cv([(.060, .290), (.030, .215), (.060, .140), (.140, .115), (.230, .150), (.340, .195), (.450, .225), (.535, .270), (.575, .345), (.560, .420), (.480, .430), (.380, .390),
+            (.270, .345), (.160, .330)], 7), (BR, mix(BR, SO, .9), (.25, .36), (.33, .17)), z=.012, alto=.030, larg=.07, cai=.4)
+    pe = E.peca(cv([(.395, .395), (.440, .470), (.490, .555), (.545, .640), (.605, .665), (.655, .620), (.640, .560), (.605, .500), (.600, .420), (.570, .330), (.500, .270), (.430, .300)], 7),
+            (BR, mix(BR, SO, .7), (.46, .50), (.62, .42)), z=.015, alto=.028, larg=.06)
+    with E.dentro(pe):
+        E.dobra([ab([(.560, .585), (.545, .500), (.555, .410)], 6), ab([(.600, .570), (.580, .490), (.585, .400)], 6), ab([(.455, .44), (.470, .37), (.525, .31)], 6)], .026, .014, .30)
+    with E.dentro(co): E.dobra([ab([(.145, .315), (.200, .260), (.190, .185)], 6), ab([(.075, .245), (.110, .190), (.165, .150)], 6)], .026, .014, .30)
+    for c_, r_, v in (((.115, .225), .060, 1), ((.530, .345), .050, -1)):   # (the northern spiral on haunch and shoulder)
+        E.risco(mo.espiral(*c_, r_, r_ * .14, .6 if v > 0 else 2.4, 1.6 * v), [.002, .008, .006], .0026, .75, '#3a4a6c')
+        E.ouro(bola(*c_, r_ * .13, n=16), alto=.004, sobre=.003)
+    perna_(E, [(.115, .225), (.125, .130), (.070, .080), (.085, .020)], [.135, .090, .052, .040, .032, .040], BR, SO, z=.020)
+    perna_(E, [(.500, .320), (.610, .292), (.700, .290), (.725, .235), (.705, .190)], [.110, .084, .050, .041, .033, .041], BR, SO, z=.022)
+    E.risco(mo.espiral(.128, .235, .054, .008, .8, 1.6), [.002, .008, .006], .0026, .75, '#3a4a6c'); E.ouro(bola(.128, .235, .007, n=16), alto=.004, sobre=.003)
+    CR = '#9fe8c8'
+    cabeleira(E, [[(.590 - .026 * i, .668 - .044 * i), (.535 - .026 * i, .690 - .046 * i), (.480 - .022 * i, .660 - .042 * i), (.440 - .02 * i, .690 - .05 * i)] for i in range(5)],
+            [.026, .046, .036, .020, .004], CR, 3, z=.018, alto=.012, vario=.08, cor2='#ffffff')
+    cavalo(E.em(.588, .650, .200, .10), BR, SO, redea='#b8402e')
+    cabeleira(E, [[(.590, .672), (.625, .690), (.665, .672), (.675, .640)], [(.585, .680), (.560, .705), (.52, .700), (.49, .720)]], [.020, .032, .022, .003], CR, 3, alto=.010, cor2='#ffffff')
+    # the cloth under the saddle
+    s = E.peca(cv([(.205, .345), (.330, .400), (.420, .415), (.430, .330), (.395, .215), (.300, .170), (.200, .165)], 6), '#8a2c3a', z=.026, alto=.008, larg=.02, cai=.35)
+    faixa_(E, ab([(.212, .182), (.300, .188), (.388, .232)], 6), .032, OCRE, 'zigue', '#8a2c3a')
+    # her cloak, flying behind
+    AZ, VM = '#2b63a8', '#a3303a'
+    k = E.peca(cv([(.330, .560), (.250, .575), (.150, .520), (.050, .545), (-.05, .500), (-.05, .360), (.060, .400), (.140, .345), (.230, .360), (.330, .400)], 7), VM, z=.020, alto=.022, larg=.05,
+            cai=.4)
+    with E.dentro(k):
+        E.dobra([ab(P, 7) for P in ([(.31, .54), (.21, .51), (.11, .47), (-.04, .46)], [(.30, .50), (.21, .45), (.13, .42), (.03, .45)], [(.31, .46), (.24, .41), (.15, .38)])], .030, .016, .36)
+    faixa_(E, ab([(-.05, .372), (.055, .412), (.140, .358), (.230, .372), (.30, .395)], 7), .024, OCRE, 'pontos', VM)
+    # her leg along the horse's flank
+    E.peca(cv([(.225, .400), (.340, .420), (.405, .350), (.395, .270), (.330, .225), (.270, .240), (.225, .310)], 6), AZ, z=.030, alto=.024, larg=.05, cai=.35)
+    E.dobra([ab(P, 6) for P in ([(.26, .37), (.33, .36), (.37, .29)], [(.25, .33), (.31, .32), (.34, .26)])], .022, .012, .32)
+    E.peca(tubo(ab([(.345, .260), (.318, .190), (.300, .135)], 8), np.linspace(.062, .046, 17)), COURO, z=.030, alto=.016, cai=.3)
+    E.peca(cv([(.272, .140), (.325, .150), (.385, .125), (.392, .100), (.280, .098)], 5), COURO, z=.032, alto=.016, larg=.03, cai=.3)
+    [E.fio([(.318 - .012 * i, .222 - .034 * i), (.358 - .013 * i, .212 - .032 * i)], .006, OCRE, sobre=.001, alto=.002) for i in range(3)]
+    # her body, in mail
+    malha(E, cv([(.250, .400), (.235, .490), (.270, .560), (.360, .585), (.440, .550), (.435, .470), (.390, .395)], 7), .020, '#c0cbd4', '#46505c', z=.026, alto=.026, larg=.05)
+    faixa_(E, ab([(.238, .418), (.310, .402), (.395, .412)], 6), .030, COURO, 'pontos', OURO_, sobre=.006)
+    braco(E, (.265, .520), (.150, .430), (.176, .470), (.092, .078, .056), AZ, z=.028, alto=.022, barra=OCRE); punho(E.em(.180, .478, .056, -.20), PELE['clara'], braco=pi + 1.2)
+    # the sleeper, held before her: a young man, his head fallen on her shoulder
+    MA = '#8a7440'
+    m = E.peca(cv([(.395, .510), (.480, .500), (.545, .430), (.560, .330), (.500, .250), (.415, .240), (.385, .330), (.370, .430)], 7), MA, z=.032, alto=.024, larg=.05, cai=.4)
+    with E.dentro(m): E.dobra([ab(P, 6) for P in ([(.43, .47), (.45, .38), (.43, .28)], [(.48, .47), (.51, .38), (.48, .28)], [(.41, .42), (.40, .34), (.41, .27)])], .026, .014, .36)
+    faixa_(E, ab([(.410, .262), (.470, .262), (.545, .335)], 6), .022, VINHO, 'zigue', OCRE)
+    W = E.em(.462, .478, .150, -.42); LW_ = '#d9a23e'
+    cabeleira(W, [[(x * .05, 1.0), (x * .32, .92), (x * .42, .62), (x * .44, .28), (x * .36, .02)] for x in (-1, 1)], [.12, .20, .20, .16, .02], LW_, 3, z=.036, alto=.07)
+    q = rosto(W, -.22, pele=PELE['clara'], pelo=LW_, bigode=.8, boca='seria', z=.040, fechado=0, meia=.98, sobr=.8, zanga=-.6)
+    barba_curta(W, q, LW_, .06, 15)
+    cabeleira(W, [[(.03, .98), (-.18, .94), (-.32, .76), (-.40, .52), (-.40, .30)], [(.05, .98), (.23, .94), (.36, .76), (.41, .52), (.42, .30)]], [.08, .18, .18, .15, .03], LW_, 3, alto=.07)
+    # herself: calm, three quarters, looking where they go
+    H = E.em(.345, .590, .200, -.16); NE = '#33262c'
+    cabeleira(H, [[(-.24, .82), (-.44, .56), (-.70 - .04 * i, .46 - .10 * i), (-1.0, .50 - .14 * i), (-1.35, .34 - .15 * i)] for i in (2, 1, 0)], [.14, .24, .22, .15, .02], NE, 3, z=.026, alto=.07,
+            cor2='#8c7a9c')
+    H.peca(cv([(-.16, .20), (.17, .20), (.18, -.06), (.26, -.14), (-.28, -.14), (-.18, -.04)], 5), PELE['clara'], z=.030, alto=.09)
+    q = rosto(H, .42, pele=PELE['clara'], pelo=NE, olho='#4fa88a', mulher=True, boca='seria', z=.034, sobr=.9, zanga=-.2, olhar=(.022, .006), arregala=.95)
+    cabeleira(H, [[(-.05, .92), (-.26, .80), (-.35, .56), (-.36, .30), (-.44, .04)], [(.20, .90), (.38, .76), (.43, .54), (.42, .30)]], [.08, .16, .16, .13, .02], NE, 3, alto=.06, cor2='#8c7a9c')
+    P = tranca(H, [(-.36, .22), (-.48, -.05), (-.44, -.36), (-.36, -.66)], .15, NE, cor2='#8c7a9c', fita_=OURO_)
+    elmo(H, '#b9c6d0', OURO_, nasal=False, ouro=False, yaw=.42)
+    for i in range(6): pluma(H, (-.36, .80), 2.35 - .22 * i, .74 - .05 * i, .19, '#f4f2ea', '#c9d3dc', '#a9b8c6', 2, curva_=.20)
+    fibula(H.em(-.36, .80, .10), 1., pedra_='#2f8f6a')
+    # her arm about him, the reins in the hand
+    braco(E, (.415, .520), (.505, .400), (.560, .455), (.092, .078, .056), AZ, z=.038, alto=.022, barra=OCRE)
+    E.fio(ab([(.735, .610), (.690, .560), (.640, .480), (.590, .475)], 8), .010, '#b8402e', z=.034, alto=.004, cai=.4); punho(E.em(.583, .478, .056, .9), PELE['clara'], braco=pi + .1, z=.040)
+    for x, y, r_, v, c in ((.700, .090, .060, 0, '#8ea8cc'), (.13, -.010, .060, 1, '#6d84b4'), (.42, .020, .062, 0, '#8ea8cc'), (.80, .15, .040, 1, '#6d84b4')):
+        nuvem(E, x, y, r_, c, bool(v), z=.030, cor2=mix(c, '#22305c', .55))
+    return acaba_entalhe(E)
 
 
 def berserker():
@@ -1791,31 +1908,34 @@ def berserker():
             z=.004, alto=.0, jeito='plano')
     for x, h in ((-.135, .070), (-.100, .040), (-.066, .034), (.066, .034), (.100, .040), (.135, .070)):
         E.peca(cv([(c + x - .017, .684), (c + x + .004 * np.sign(x), .684 - h), (c + x + .017, .684)], 4), OSSO, z=.006, alto=.008, jeito='redondo', larg=.012)
-    # his legs drawn up in the leap, the boots
-    CA = '#5d7f94'
-    for x, kx, ky, fx, fy, gb in ((-1, .215, .140, .285, .060, -.55), (1, .600, .165, .665, .075, .75)):
-        braco(E, (c + x * .055, .190), (kx, ky), (fx, fy), (.130, .118, .080), CA, z=.014, alto=.024, barra=None)
-        faixa_(E, [(kx * .35 + fx * .65 - .050, ky * .35 + fy * .65 + .008), (kx * .35 + fx * .65 + .050, ky * .35 + fy * .65 - .008)], .034, COURO, None, sobre=.006)
-        B = E.em(fx, fy, .060, gb, x > 0)
-        bo = B.peca(cv([(-.62, .75), (.55, .75), (.60, .10), (.95, -.25), (1.45, -.42), (1.55, -.72), (.4, -.82), (-.55, -.80), (-.72, -.2)], 6), COURO, alto=.32, sobre=.05,
-                cai=.3)
-        B.risco([ab([(-.62, -.58), (.4, -.60), (1.5, -.56)], 5), ab([(.62, .10), (.35, -.05), (.10, -.35)], 4)], [.03, .07, .03], .0016, .75)
-        for k in (-1, 1): B.risco([(-.60, .30 + k * .28), (.55, .30 - k * .28)], .10, .0012, .8, '#c9a06a')
-        for i in range(5):
-            a = -1.9 + i * .45
-            E.peca(bola(fx + cos(a) * (.085 + .012 * (i % 2)), fy - .025 + sin(a) * .075, .010 - .0012 * i), '#f4f0e6', z=.016, alto=.007)
+    # he leaps to the right, his whole body tilted: Q is the frame of the man, turned about his belt
+    g = -.17; Q = E.em(c - cos(g) * c + sin(g) * .25, .25 - sin(g) * c - cos(g) * .25, 1, g); CA = '#5d7f94'
+    # the leg that trails, out of the shadow and over the snow, and what it throws up
+    r = np.random.default_rng(12)
+    for i in range(20): a, d = 2.2 + r.uniform(-.7, .9), r.uniform(.05, .17); E.peca(bola(.120 + cos(a) * d, .150 + sin(a) * d, r.uniform(.005, .013)), '#fbf8f0', z=.016, alto=.008)
+    braco(E, (.350, .205), (.262, .088), (.135, .135), (.135, .112, .074), CA, z=.012, alto=.024, barra=None)
+    B = E.em(.120, .142, .072, -1.45); bo = B.peca(cv([(-.62, .90), (.55, .90), (.62, .10), (.95, -.20), (1.35, -.36), (1.42, -.72), (.4, -.82), (-.55, -.80), (-.72, -.2)], 6), COURO, z=.018, alto=.30, cai=.3)
+    B.risco([ab([(-.62, -.58), (.4, -.60), (1.4, -.56)], 5), ab([(.62, .10), (.35, -.05), (.10, -.35)], 4)], [.03, .07, .03], .0016, .75)
+    for k_ in (-1, 1): B.risco([(-.60, .40 + k_ * .28), (.55, .40 - k_ * .28)], .10, .0012, .8, '#c9a06a')
+    # the knee driven high, and the boot that comes at us, sole first
+    braco(E, (.440, .200), (.618, .262), (.618, .135), (.140, .132, .092), CA, z=.022, alto=.030, barra=None, dobras=.6)
+    faixa_(E, ab([(.570, .168), (.618, .156), (.666, .168)], 5), .034, COURO, 'pontos', '#c9a06a', sobre=.006)
+    E.peca(cv([(.568, .160), (.668, .160), (.690, .090), (.672, .020), (.612, -.004), (.556, .022), (.545, .090)], 7), COURO, z=.030, alto=.022, larg=.03, cai=.3)
+    so = E.peca(cv([(.610, .122), (.655, .108), (.672, .062), (.650, .016), (.612, .004), (.572, .018), (.556, .062), (.570, .108)], 7), '#3a2116', z=.044, alto=.008, larg=.014, jeito='redondo', cai=.2)
+    E.risco([ab([(.560, .052), (.612, .040), (.668, .052)], 6)], .007, .0020, .9)
+    for x, y in ((.590, .095), (.612, .103), (.634, .095), (.582, .074), (.612, .078), (.642, .074), (.598, .024), (.626, .024)): E.peca(bola(x, y, .0065, n=12), FERRO, metal=1, asp=.3, sobre=.003, alto=.004)
     # the tunic, the belt
-    t = E.peca(cv([(c - .125, .390), (c, .420), (c + .125, .390), (c + .120, .27), (c + .175, .135), (c + .06, .150), (c - .02, .125), (c - .10, .150), (c - .175, .120),
+    t = Q.peca(cv([(c - .125, .390), (c, .420), (c + .125, .390), (c + .120, .27), (c + .185, .190), (c + .07, .175), (c - .02, .165), (c - .10, .178), (c - .165, .155),
             (c - .120, .27)], 6), '#c99a3e', z=.017, alto=.022, larg=.05, cai=.35)
-    E.dobra([ab([(c + x * .5, .24), (c + x, .18), (c + x * 1.4, .13)], 4) for x in (-.11, -.05, .03, .10)], .022, .012)
-    faixa_(E, ab([(c - .128, .262), (c, .245), (c + .128, .262)], 6), .044, COURO, 'pontos', OURO_, sobre=.006)
-    E.ouro(bola(c, .246, .028, .024, n=24), alto=.010, sobre=.008)
+    Q.dobra([ab([(c + x * .5, .24), (c + x, .20), (c + x * 1.4, .165)], 4) for x in (-.11, -.05, .03, .10)], .022, .012)
+    faixa_(Q, ab([(c - .128, .262), (c, .245), (c + .128, .262)], 6), .044, COURO, 'pontos', OURO_, sobre=.006)
+    Q.ouro(bola(c, .246, .028, .024, n=24), alto=.010, sobre=.008)
     # the bearskin: over the shoulders, its paws crossed on the breast, its scalp on his head
     PU, P2 = '#6b4128', '#c79468'
-    pelos(E, cv([(c - .06, .47), (c - .17, .445), (c - .225, .36), (c - .200, .26), (c - .135, .245), (c - .09, .33), (c, .37), (c + .09, .33), (c + .135, .245),
+    pelos(Q, cv([(c - .06, .47), (c - .17, .445), (c - .225, .36), (c - .200, .26), (c - .135, .245), (c - .09, .33), (c, .37), (c + .09, .33), (c + .135, .245),
             (c + .200, .26), (c + .225, .36), (c + .17, .445), (c + .06, .47)], 7), PU, .034, .068, lambda x, y: -pi / 2 + (x - c) * 2.6, z=.021, alto=.016, seed=4,
             cor2=P2)
-    H = E.em(c, .352, .252)
+    H = Q.em(c, .352, .252)
     pelos(H, cv([(-.40, -.10), (-.50, .30), (-.50, .70), (-.38, 1.02), (-.14, 1.17), (.14, 1.17), (.38, 1.02), (.50, .70), (.50, .30), (.40, -.10)], 6), PU, .13, .27,
             lambda x, y: atan2(y - .45, x), z=.024, alto=.10, seed=8, cor2=P2)
     for x in (-1, 1):
@@ -1841,17 +1961,17 @@ def berserker():
             y: -pi / 2 + x * 1.2, alto=.06, seed=2, cor2=P2)
     # the arms: the axe up, the other hand a claw
     VM = '#a5342a'
-    machado(E.em(.640, .395, .230, -.16), z=.022)
-    braco(E, (.535, .360), (.685, .275), (.655, .355), (.110, .098, .070), VM, z=.026, alto=.024, barra=OCRE)
-    punho(E.em(.640, .400, .078, -.16), PELE['corada'], braco=-pi / 2 + .45)
-    machado(E.em(.150, .375, .215, .30, True), z=.022); braco(E, (.265, .360), (.105, .262), (.140, .335), (.110, .098, .070), VM, z=.026, alto=.024, barra=OCRE)
-    punho(E.em(.150, .380, .078, .30, True), PELE['corada'], braco=-pi / 2 + .45)
+    machado(Q.em(.640, .395, .230, -.16), z=.022)
+    braco(Q, (.535, .360), (.685, .275), (.655, .355), (.110, .098, .070), VM, z=.026, alto=.024, barra=OCRE)
+    punho(Q.em(.640, .400, .078, -.16), PELE['corada'], braco=-pi / 2 + .45)
+    machado(Q.em(.150, .375, .215, .30, True), z=.022); braco(Q, (.265, .360), (.105, .262), (.140, .335), (.110, .098, .070), VM, z=.026, alto=.024, barra=OCRE)
+    punho(Q.em(.150, .380, .078, .30, True), PELE['corada'], braco=-pi / 2 + .45)
     for (ex, ey), (px, py) in (((.685, .275), (.655, .355)), ((.105, .262), (.140, .335))):
         a, b = np.array([ex, ey]), np.array([px, py]); u = (b - a) / np.hypot(*(b - a)); v_ = np.array([-u[1], u[0]]) * .043; m_ = b - u * .022
-        E.fio([a * .75 + b * .25, m_], [.104, .098, .084], VM, alto=.024, larg=.04, pontas=(0, 0), roda=.1, escuro=.1)
-        faixa_(E, [m_ - v_ * 1.06, m_ + v_ * 1.06], .030, OCRE, 'zigue', '#2b4f86', sobre=.008)
+        Q.fio([a * .75 + b * .25, m_], [.104, .098, .084], VM, alto=.024, larg=.04, pontas=(0, 0), roda=.1, escuro=.1)
+        faixa_(Q, [m_ - v_ * 1.06, m_ + v_ * 1.06], .030, OCRE, 'zigue', '#2b4f86', sobre=.008)
     # the snow he throws up
-    for x, y, r_, v in ((.05, .02, .055, 0), (.16, -.015, .050, 1), (.42, -.02, .045, 0), (.53, -.012, .045, 1), (.76, .03, .060, 1)):
+    for x, y, r_, v in ((.05, .00, .050, 0), (.17, -.020, .055, 1), (.32, -.025, .050, 0), (.46, -.030, .045, 1), (.76, .00, .050, 1)):
         nuvem(E, x, y, r_, '#f1ece0', bool(v), z=.026, cor2='#a9bcc6')
     return acaba_entalhe(E)
 
@@ -1881,6 +2001,7 @@ def einherjar():
             cor2='#7a5038')
     cabeleira(X, [[(x * .0, .97), (x * .20, .97), (x * .34, .82), (x * .385, .60), (x * .42, .42)] for x in (-1, 1)] + [[(.0, .99), (-.12, 1.05), (-.30, .98),
             (-.42, .78)], [(.02, .99), (.14, 1.05), (.32, .98), (.43, .78)]], [.07, .14, .13, .10, .02], NE, 3, alto=.06, cor2='#7a5038')
+    braco(E, (.262, .315), (.268, .085), (.330, .115), (.100, .092, .068), '#47663f', z=.014, alto=.020, barra=OCRE)
     # the two at the sides, one young and red-gold, one grey and broad
     for L_, cor, pe, pl, o, cl, id_, sd in ((E, '#a5342a', PELE['corada'], '#c8662c', '#4a8fc0', '#f0b070', 0., 3),
             (E.em(.80, 0, 1, 0, True), '#2f5f8f', PELE['clara'], '#b5b2a8', '#5f7f8a', '#ffffff', 1., 6)):
@@ -1892,7 +2013,7 @@ def einherjar():
         cabeleira(H, [[(.02, 1.0), (-.25, .96), (-.45, .72), (-.47 - .02 * i, .36), (-.46 - .05 * i, .0)] for i in (2, 1, 0)], [.10, .17, .18, .15, .02], pl, 3,
                 alto=.075, seed=sd, cor2=cl)
         nuca(H, pl, cl)
-        perfil(H, pe, pl, olho=o, boca='sorri', bigode=1.1, idade=id_, nariz=1.1 + .1 * id_, sobr=1.1, z=.028)
+        perfil(H, pe, pl, olho=o, boca='sorri', bigode=1.1, idade=id_, nariz=.92 + .42 * id_, sobr=1.1, z=.028)
         H.risco(ab([(.14, .47), (.24, .41), (.30, .33)], 5), [.006, .022, .006], .0013, .7, '#a85a48')
         H.risco([[(.18, .47), (.20, .41)], [(.235, .44), (.255, .375)]], .009, .0008, .55, '#a85a48')
         barba_perfil(H, pl, .24 + .30 * id_, .03, 8)
@@ -1900,21 +2021,22 @@ def einherjar():
                 [(.325, .79), (.22, .86), (.06, .84), (-.10, .72), (-.28, .40)]], [.06, .15, .16, .14, .04], pl, 3, alto=.075, seed=sd, cor2=cl)
         if id_: H.fio(ab([(-.43, .62), (-.12, .72), (.16, .765), (.335, .735)], 6), .055, OURO_, metal=1, asp=.3, alto=.03, sobre=.03)
     # the horns that meet, the mead that leaps
-    for L_, x1 in ((E, 0), (E.em(.80, 0, 1, 0, True), .0)):
+    for L_ in (E.em(.80, 0, 1, 0, True), E):
         braco(L_, (.075, .270), (.262, .275), (.292, .470), (.125, .108, .072), ('#a5342a', '#2f5f8f')[L_ is not E], z=.030, alto=.022, barra=OCRE)
-        chifre(L_, [(.190, .690), (.212, .610), (.268, .565), (.322, .600), (.350, .680), (.345, .775)], (.016, .096), faixas=(.42,), z=.034, alto=.012, cheio='#f3e6c0')
-        punho(L_.em(.290, .566, .070, -1.30), PELE[('corada', 'clara')[L_ is not E]], braco=-pi / 2 + 1.30 + .05)
+        chifre(L_, [(.180, .725), (.182, .640), (.232, .572), (.305, .580), (.382, .662), (.462, .778)], (.016, .104), faixas=(.42, .66), z=.034 + .008 * (L_ is E), alto=.014, cheio='#fbf1d6')
+        for a, b_, r_ in ((.455, .800, .024), (.488, .782, .021), (.478, .815, .017), (.505, .800, .013)): L_.peca(bola(a, b_, r_), '#fbf1d6', z=.046, alto=.010)
+        punho(L_.em(.292, .570, .074, -1.10), PELE[('corada', 'clara')[L_ is not E]], braco=-pi / 2 + 1.10 + .05, z=.050)
     # his own cup: a staved mug, the foam over it
     K = E.em(c, .080, .130, .05)
     K.peca([(-.42, 0), (-.36, .92), (.36, .92), (.42, 0)], '#a8743f', z=.026, alto=.14, larg=.3, cai=.4)
     K.risco([[(x, .02), (x * .87, .90)] for x in (-.28, -.14, 0, .14, .28)], .016, .0014, .7)
     [faixa_(K, ab([(-w, y), (0, y - .05), (w, y)], 5), .13, OURO_, None, metal=1, asp=.32, sobre=.03) for y, w in ((.14, .43), (.76, .39))]
     [K.peca(bola(x, y, r), '#fbf1d6', alto=.10, sobre=.02) for x, y, r in ((-.28, .96, .13), (.27, .97, .14), (-.06, 1.02, .16), (.12, 1.08, .11), (-.20, .80, .07))]
-    braco(E, (.245, .250), (.262, .050), (.330, .115), (.090, .090, .066), '#47663f', z=.026, alto=.020, barra=OCRE)
+    antebraco(E, (.258, .078), (.338, .118), (.086, .070), '#47663f', OCRE, z=.028, dobras=1)
     punho(E.em(.385, .135, .070, .05), PELE['media'], braco=pi + .25)
     for i, (x, y, r) in enumerate(((c, .800, .015), (c - .032, .828, .010), (c + .036, .835, .011), (c + .004, .860, .008), (c - .085, .815, .007),
             (c + .090, .812, .007), (c - .055, .855, .006), (c + .062, .862, .005))):
-        E.peca(cv([(x, y + r * 1.5), (x + r * .85, y), (x, y - r), (x - r * .85, y)], 5), ('#fff4d0', '#e8a83a', (x, y + r), r * 2), z=.030, alto=.006, asp=.2,
+        E.peca(cv([(x, y + r * 1.5), (x + r * .85, y), (x, y - r), (x - r * .85, y)], 5), ('#fff4d0', '#e8a83a', (x, y + r), r * 2), z=.044, alto=.006, asp=.2,
                 larg=r * .8)
     return acaba_entalhe(E)
 
