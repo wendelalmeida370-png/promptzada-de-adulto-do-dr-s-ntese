@@ -181,3 +181,7 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
 47. **As unhas**
    - a beira livre era uma lâmina em pé, mais fina do que o fio da rede: uma serra → refeita: sai de baixo da pele na raiz, deita na carne na ponta, cortada rente, com um degrau da grossura dela e o sulco por baixo
    - as quinas quadradas alargavam a ponta do dedo → mais redondas
+48. **O dorso das mãos com o punho para trás**
+   - um corte medido do pulso aos nós: 4 mm de carne a mais sobre os ossos da palma e um degrau a 50 mm do pulso → era o antebraço, que seguia direito por baixo da pele da mão até ali; agora morre aos poucos ao longo do dorso
+   - o dorso dele na caneca parecia inchado → achatou, e os tendões leem-se até ao pulso
+   - o dorso dela também → 3 mm mais fino a meio, uma curva só do antebraço ao indicador

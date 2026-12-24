@@ -214,7 +214,7 @@ static F unha(int f, const F *q, F L, F d, int *mat) {
 static F miudo(F x, F y, F z, F d) { F q[3]; lo(OS + MAO, x, y, z, q); F fino = sst(150, 95, len3(q[0], q[1] - 70, q[2] + 20)); if (fabsf(d) < 14) d -= bolas(x, y, z) + linhas(x, y, z) + P(pele_larga) * (.3f + .7f * fino) * grao(.09f * x, .09f * y, .09f * z) + P(pele_fina) * fino * grao(.55f * x, .55f * y, .55f * z); return d; }
 static F pele(F x, F y, F z, int *mat) {
   *mat = 0; F q[3]; const Osso *M = OS + MAO; lo(M, x, y, z, q); F r = len3(q[0], q[1] - 95, q[2] + 25), A = 1e3f; int perto = r < 190;
-  if (q[1] < 74) { A = braco(x, y, z); F t = mx(q[1] - 38, 0); A += .035f * t * t; }      /* (the forearm's flesh dies out under the hand's: cut off, it left a line across the back) */
+  if (q[1] < 74) { A = braco(x, y, z); F t = mx(q[1] - 7, 0); A += .0085f * t * t; }      /* (the forearm's flesh dies out under the hand's, all the way along the bones of the palm: with the wrist bent back it lay thick on them and ended in a ledge) */
   if (!perto) return miudo(x, y, z, A);
   Dedo D[5]; F best = 1e3f, seg = 1e3f, d = 1e3f; int bf = -1;
   for (int f = 0; f < 5; f++) { dedo(f, x, y, z, D + f); if (D[f].d < best) { seg = best; best = D[f].d; bf = f; } else seg = mn(seg, D[f].d); }
