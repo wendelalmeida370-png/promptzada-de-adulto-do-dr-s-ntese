@@ -1,9 +1,10 @@
 # formigas_moldura: what every tablet of the Ant Farm shares — the wooden frame of a vivarium with its brass corners and, inside it, a border of
 # earth where thin tunnels run and tiny ants walk; the back (the whole farm in section: its tunnels are an eye); the medallion (a lens in a brass rim).
 from formigas import *
+import carta, os
 
 LUZ_M = [((-.5, .75, .55), '#ffe6bd', 1.9), ((.6, -.3, .5), AMBAR, .9)]
-LATAO, NOGUEIRA = FOLHA_OURO, ('#6a3f20', '#3c2110')
+LATAO, NOGUEIRA = FOLHA_OURO, ('#56321a', '#2e180b')
 
 
 def tabua(V, x0, y0, x1, y1, seed, z=.012, deitada=True, cor=NOGUEIRA, luz=(-.5, .6), pontas=(0, 0)):
@@ -84,22 +85,33 @@ def _tuneis():
 def moldura():
     V = Vidro(61, 1., 1.4, 800, 1120)
     terra(V, [(2, '#5c3a20'), (1.18, '#7a5230'), (.98, '#54311b'), (.70, '#80582f'), (.52, '#472817'), (.36, '#5c3820'), (.21, '#321d10')], 7, .02, 1., 260); V.vezes(.80); T = _tuneis()
-    m = V.masc(*T); cava(V, m, '#f0992e', '#ffe6a0', 1.15, .014, .0028, .009, funda=.0035)
-    x0, y0, x1, y1 = JAN; j = redondo(x0, y0, x1, y1, .022); labio = V.masc(redondo(x0 - .008, y0 - .008, x1 + .008, y1 + .008, .028)) * (1 - V.masc(j))
-    d = np.clip(V.borra(labio, .003), 0, 1); V.poe(labio, '#3a2412', .85); V.n += np.stack(np.gradient(-d * .006, 1 / V.px)[::-1], -1) * [1, -1]
-    # her small people, on their way round
-    C = Corpo(V); M = pele(C, '#170a05', '#241007', '#2c1409', brilho=.7)
-    for x, y, g, v in ((.0605, .800, pi / 2, 0), (.0605, .730, pi / 2, 0), (.9395, 1.055, -pi / 2, 0), (.530, 1.3395, 0, 0), (.600, 1.340, 0, 0), (.480, .3575, pi, 1)):
-        formiga(C, Posto(x, y, .046, gira(0, 0, g) @ gira(.2, 1.15, 0), .012, 0), M, passo_=x * 40 + y * 20, dentes=0, lados=(1, -1))
-    C.pinta(LUZ_M, ambiente())
+    m = V.masc(*T); cava(V, m, '#c06a20', '#d99a4a', .50, .014, .0028, .007, funda=.0035)   # (at rest; they burn when the tablet is lit: the mask)
+    x0, y0, x1, y1 = JAN; j = redondo(x0, y0, x1, y1, .022)
     etiqueta(V, (.074, .2305, .926, .3420), '#e2bd78', z=.022, seed=3); etiqueta(V, (.074, .0745, .926, .2040), '#3a2314', z=.022, seed=8, escura=True)
     # the frame of walnut, its corners of brass, the empty setting of the stone
     b = .046; tabua(V, 0, 0, 1, .062, 21, .020, True); tabua(V, 0, 1.4 - b, 1, 1.4, 22, .020, True); tabua(V, 0, .062, b, 1.4 - b, 23, .017, False)
     tabua(V, 1 - b, .062, 1, 1.4 - b, 24, .017, False)
     fora = np.clip(V.masc(caixa(b, .062, 1 - b, 1.4 - b)), 0, 1); V.vezes(1 - np.clip(desloca(V.borra(1 - fora, .008), 5, 8), 0, 1) * fora * (1 - V.masc(j)) * .62)
     for x, y, sx, sy in ((0, 0, 1, 1), (1, 0, -1, 1), (0, 1.4, 1, -1), (1, 1.4, -1, -1)): canto(V, x, y, sx, sy)
-    engaste(V, *PEDRA_RARA); buraco = V.masc(j); V.poe(buraco, '#0c0806'); V.z -= buraco * V.z; V.n *= (1 - buraco)[..., None]; q = V.pronto(1.0, .8, .030, cheio=.040)
+    engaste(V, *PEDRA_RARA); vidro(V, JAN, j)
+    # her small people, on their way round; one has found the brass, and goes over it
+    C = Corpo(V); M = pele(C, '#1c0c06', '#6a2e14', '#30150a', brilho=1.)
+    for x, y, g, k, p in ((.0570, .835, pi / 2 + .05, .098, .3), (.9440, 1.060, -pi / 2 - .06, .098, 1.7), (.640, 1.3440, -.05, .092, 2.9), (.905, .0290, pi - .16, .098, 1.1), (.0585, .640, pi / 2 - .08, .070, 4.)):
+        formiga(C, Posto(x, y, k, gira(0, 0, g) @ gira(.12, .95, 0), .040, 0), M, passo_=p, dentes=0, lados=(1, -1))
+    V.vezes(1 - V.sombra_chao(C, (.005, -.007), .004) * .60); C.pinta([((-.5, .75, .55), '#ffe6bd', 2.6), ((.6, -.3, .5), AMBAR, .9)], ambiente(), sombra=.03)
+    buraco = V.masc(j); V.poe(buraco, '#0c0806'); V.z -= buraco * V.z; V.n *= (1 - buraco)[..., None]; q = V.pronto(1.0, .8, .030, cheio=.040)
     print(grava_moldura(q, 'formigas', j, T))
+
+
+def vidro(V, caixa_, j, w=.0125):
+    """The edge of the pane, cut aslant all round the window: green-blue as thick glass is, a bright line at its lip, a chip in it, the lamp in one corner."""
+    x0, y0, x1, y1 = caixa_; b = np.clip(V.masc(redondo(x0 - w, y0 - w, x1 + w, y1 + w, .030)) - V.masc(j), 0, 1); d = np.maximum.reduce([x0 - V.X, V.X - x1, y0 - V.Y, V.Y - y1]); t = np.clip(d / w, 0, 1)
+    dx = np.where(V.X < x0, -1, np.where(V.X > x1, 1, 0)); dy = np.where(V.Y < y0, -1, np.where(V.Y > y1, 1, 0)); L = np.clip(.62 - dy * .34 + dx * .20 + V.ruido(.12, 64, 3) * .25, .12, 1.3)
+    V.poe(b, cl('#3f6f74')[None, None] * L[..., None] + cl('#0c1c22') * .8, .90); V.g *= (1 - b * .9)[..., None]; V.n += (np.stack([-dx, -dy], -1) * (.42 / np.maximum(np.hypot(dx, dy), 1))[..., None] * np.where(dx * dy, .4, 1)[..., None] - V.n) * b[..., None]; V.r += (.10 - V.r) * b; V.m *= 1 - b; V.z += (.012 - V.z) * b
+    V.brilha(b * np.exp(-((t - .12) / .10) ** 2) * (.25 + .75 * np.clip(L, 0, 1)), '#a8dfe0', .55); V.vezes(1 - b * np.exp(-((t - 1) / .16) ** 2) * .6)
+    q = np.hypot(V.X - x0 - .02, V.Y - y1 + .02); V.brilha(b * np.exp(-(q / .085) ** 2) * (.4 + .6 * np.sin(t * 9) ** 2), '#e8f6ff', .85); V.brilha(b * np.exp(-((V.Y - .62) / .05) ** 2) * (V.X > .5), '#ffb860', .50)
+    for x, y, r_ in ((x1 + w, .945, .0110), (x0 - w, .505, .0080)):   # (two chips: a shell of broken light)
+        e = np.hypot(V.X - x, (V.Y - y) * .55) / r_ + V.ruido(.004, 12, 2) * .22; V.brilha(b * passo(1.05, .9, e) * (.25 + .75 * np.clip(np.sin(e * 9), 0, 1)), '#dff4f6', .60)
 
 
 def engaste(V, x, y, r):
@@ -124,7 +136,7 @@ def verso():
     E = amend(1.); T = [mo.fita(np.concatenate([E, E[:2]]), .024, (0, 0))]; I = .150; T.append(mo.fita(bola(cx, cy + .005, I, n=80)[list(range(80)) + [0, 1]], .017, (0, 0)))
     # the iris: tunnels from the ring inward, each to a room; the lashes: ways up to the light and down to the dark
     for i in range(20):
-        a = 2 * pi * i / 20 + .05 * sin(i * 2.3); c, s_ = cos(a), sin(a); r0 = .092 + .010 * (i % 2)
+        a = 2 * pi * i / 20 + .05 * sin(i * 2.3); c, s_ = cos(a), sin(a); r0 = .099 + .008 * (i % 2)
         T.append(veia([(cx + c * I, cy + .005 + s_ * I), (cx + cos(a + .06) * .125, cy + .005 + sin(a + .06) * .125), (cx + c * r0, cy + .005 + s_ * r0)], [.007, .008, .009]))
         T.append(bola(cx + c * (r0 + .010), cy + .005 + s_ * (r0 + .010), .0145, .0100, a, 20))
     n = len(E); sup = E[:40]; inf = E[40:]
@@ -137,7 +149,7 @@ def verso():
     for x, y in ((.115, .86), (.885, .86), (.115, .44), (.885, .44)):
         T.append(bola(x, y, .030, .022, 0, 24)); s1 = np.sign(cx - x)
         T.append(veia([(x, y), (x + s1 * .05, y + (.02 if y > .6 else -.02)), (cx - s1 * .30, cy + (.155 if y > .6 else -.135))], [.012, .009, .012]))
-    T.append(bola(cx, cy + .005, .073, n=50)); m = V.masc(*T); w1, w2 = V.ruido(.05, 71, 2) * 6, V.ruido(.05, 72, 2) * 6; J, K = np.meshgrid(np.arange(V.ny), np.arange(V.nx), indexing='ij')
+    T.append(bola(cx, cy + .005, .080, n=50)); m = V.masc(*T); w1, w2 = V.ruido(.05, 71, 2) * 6, V.ruido(.05, 72, 2) * 6; J, K = np.meshgrid(np.arange(V.ny), np.arange(V.nx), indexing='ij')
     m = passo(.40, .60, V.borra(nd.map_coordinates(m, [J + w1, K + w2], order=1, mode='nearest'), .0020))
     cava(V, m, '#ee922c', '#ffe6a8', 1.05, .03, .0045, .022, .55 + .75 * V.sopro(cx, cy, .32), funda=.006)
     for i, u in enumerate(np.linspace(.08, .92, 10)):
@@ -146,7 +158,7 @@ def verso():
         for j in range(5): C.elip(Posto(0, 0, 1, persp=0), (x + (j - 2) * .0105, y - .008 + (j % 2) * .008, .01), (.0052, .0085, .0052), o, gira(0, 0, r.normal(0, .3)))
         C.pinta(LUZ_M, ambiente(forca=.5))
     C = Corpo(V); ouro_ = C.materia(FOLHA_OURO, .8, .3, .2, LAMBAR, None, 1); M = pele(C, '#200d08', '#6a3018', '#3a180c', '#ffb060', '#ffd08a')
-    H, G = formiga(C, Posto(cx + .010, cy - .004, .118, gira(.55, .1, .05), .02, .3), M, (0, .15, 0), 1.15, k_ventre=1.25, dentes=0, passo_=.8); coroa(C, H, 1.15, ouro_)
+    H, G = formiga(C, Posto(cx + .008, cy + .002, .150, gira(.55, .1, .05), .02, .3), M, (0, .15, 0), 1.20, k_ventre=1.15, dentes=0, passo_=.8); coroa(C, H, 1.15, ouro_)
     M2 = pele(C, brilho=.6)
     for i in range(16):
         u = i / 16 * (n - 1); a, b = E[int(u)], E[(int(u) + 1) % n]; g = atan2(*(b - a)[::-1])
@@ -156,7 +168,8 @@ def verso():
     tabua(V, 0, 0, 1, b, 31, .020, True); tabua(V, 0, 1.4 - b, 1, 1.4, 32, .020, True); tabua(V, 0, b, b, 1.4 - b, 33, .017, False); tabua(V, 1 - b, b, 1, 1.4 - b, 34, .017, False)
     d = V.masc(caixa(b, b, 1 - b, 1.4 - b)); V.vezes(1 - np.clip(desloca(V.borra(1 - d, .010), 5, 8), 0, 1) * d * .7); V.g *= (1 - np.clip(V.borra(1 - d, .010), 0, 1) * d * .7)[..., None]
     for x, y, sx, sy in ((0, 0, 1, 1), (1, 0, -1, 1), (0, 1.4, 1, -1), (1, 1.4, -1, -1)): canto(V, x, y, sx, sy, 1.15)
-    print(grava_verso(V.pronto(1.0, .8, .030, cheio=.040), 'formigas'))
+    q = V.pronto(1.0, .8, .030, cheio=.040); print(grava_verso(q, 'formigas')); base = os.path.join(carta.JOGO, 'arte', 'versos', 'formigas')
+    [grava_dois(q, base, c, e) for c, e in ((82, 76), (80, 66), (76, 56), (72, 48)) if sum(os.path.getsize(base + x) for x in ('.webp', '-r.jpg')) > 262 * 1024]
 
 
 def medalha():
@@ -164,12 +177,14 @@ def medalha():
     V = Vidro(81, .24, .24, 256, 256, 3); x, y = V.X - .12, V.Y - .12; d = np.hypot(x, y); a = np.arctan2(y, x); R = .086
     V.c = cl('#1a0f0a') + cl('#6a3512') * (np.exp(-((d - R) / .018) ** 2) * passo(.2, -.9, y / R) * .9)[..., None]
     lente = passo(R + .001, R - .001, d); V.n = np.stack([x, y], -1) / R * .28 * passo(R * .55, R, d)[..., None]
-    V.brilha(np.exp(-((d - R * .93) / .0022) ** 2) * passo(.1, .9, sin_(a - 2.3)) * lente, FRIO, .55)
+    V.brilha(np.exp(-((d - R * .93) / .0030) ** 2) * passo(.05, .75, sin_(a - .95)) * lente, FRIO, .80)
     V.brilha(np.exp(-((d - R * .93) / .0024) ** 2) * passo(.3, 1., sin_(a + .75)) * lente, AMBAR, .75)
     j = np.exp(-(((x + .030) * .75 + (y - .066) * .5) / .020) ** 4 - ((-(x + .030) * .5 + (y - .066) * .75) / .0058) ** 4); V.brilha(j, FRIO, .20)
     m = passo(.1125, .1115, d) * passo(R - .0005, R + .0005, d); t = (d - R) / (.112 - R); h = np.sqrt(np.clip(1 - (2 * t - 1) ** 2, 0, 1)) * .0085
     serr = passo(.62, .70, t) * passo(.99, .93, t); h = h - serr * .0016 * (np.cos(a * 72) * .5 + .5) - np.exp(-((t - .60) / .035) ** 2) * .0016 - np.exp(-((t - .16) / .04) ** 2) * .0012
-    metal(V, m, h, .012); V.r = np.where(lente > .5, .22, V.r); V.vezes(1 - passo(R - .010, R, d) * lente * .35)
+    metal(V, m, h, .012); C = Corpo(V); M = pele(C, '#2a120a', '#8a3f1c', '#45200f', brilho=1.); g = -.62   # (someone small, going round the inside of the rim)
+    formiga(C, Posto(.12 + cos(g) * .0655, .12 + sin(g) * .0655, .062, gira(0, 0, g + pi / 2) @ gira(.35, .10, 0), .004, 0), M, passo_=.6, dentes=0); C.pinta([((-.5, .75, .55), '#ffe6bd', 2.4), ((.7, -.6, .3), AMBAR, 2.0)], ambiente(), sombra=0)
+    V.r = np.where(lente > .5, .22, V.r); V.vezes(1 - passo(R - .010, R, d) * lente * .35)
     print(grava_medalha(V.pronto(1.0, .9, .012, cheio=.02), 'formigas'))
 
 

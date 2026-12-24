@@ -1,9 +1,9 @@
 # formigas_rosto: who looks through the glass (arte/gente/formigas/deus) — not a face: an eye, immense and tender, at the pane, the whole farm of ants
-# in its pupil, and the tips of two fingers resting on the glass.
+# in its pupil, and the tip of one finger pressed on the glass, as one touches the window of someone dear.
 from formigas import *
 
 CIMA = [(.085, .440), (.140, .512), (.228, .584), (.335, .624), (.445, .624), (.555, .584), (.640, .522), (.708, .452)]   # (the edge of the upper lid, from the nose outward)
-BAIXO = [(.085, .440), (.160, .408), (.250, .374), (.360, .353), (.470, .355), (.580, .383), (.655, .408), (.708, .452)]
+BAIXO = [(.085, .440), (.160, .408), (.250, .374), (.360, .353), (.470, .358), (.580, .393), (.655, .421), (.708, .452)]
 IRIS = (.396, .492, .162)
 
 
@@ -34,17 +34,17 @@ def deus():
     dobra = .036 + .026 * np.clip(canto_, 0, 1); g = lambda v, s: np.exp(-(v / s) ** 2); pele_ = passo(-.004, .004, np.maximum(ds, di))
     h = .070 * g(np.hypot((X - .39) * .72, Y - .50), .22) + .022 * g(ds - dobra * .48, .024) * canto_ ** .5 - .018 * g(ds - dobra, .0090) * passo(.0, .55,
         canto_) + .026 * g(dl - dobra - .045, .042) + .070 * g(Y - .87 - .03 * np.sin((X - .1) * 4), .085)
-    h += .0130 * g(di - .016, .013) * canto_ - .0095 * g(di - .040 - .012 * np.sin((X - .1) * 5), .0085) * canto_ + .020 * g(di - .072,
+    h += .0130 * g(di - .016, .013) * canto_ - .0050 * g(di - .040 - .012 * np.sin((X - .1) * 5), .0085) * canto_ + .020 * g(di - .072,
         .030) * canto_ - .012 * g(di - .120 + .10 * (X - .3), .020) * passo(.60, .25, X) + .090 * passo(.17, -.08, X + (Y - .45) * .12)
     ang = np.arctan2(Y - .445, X - .708); dc = np.hypot(X - .708, Y - .445)
     for a, f in ((.42, .8), (.10, 1.), (-.20, 1.), (-.52, .8)): h -= .0042 * f * g((ang - a - .9 * (dc - .05)) * np.maximum(dc, .01), .0036) * passo(.014, .034, dc) * passo(.13, .06, dc)
     poro = V.ruido(.0052, 5, 2, .6); h += (poro * .0005 + V.ruido(.045, 6, 2, .5) * .0008) * (1 - .6 * g(ds, .02))
-    poros = passo(.50, .95, V.ruido(.0050, 25, 2, .5) + .25 * V.ruido(.08, 26, 2)); h -= poros * .0007; gy, gx = np.gradient(nd.gaussian_filter(h, 1.6), 1 / V.px)
+    poros = passo(.50, .95, V.ruido(.0050, 25, 2, .5) + .25 * V.ruido(.08, 26, 2)) * passo(.30, .05, np.hypot(X - .09, (Y - .42) * .8)); h -= poros * .0007; gy, gx = np.gradient(nd.gaussian_filter(h, 1.6), 1 / V.px)
     n = np.stack([-gx, gy, np.ones_like(gx)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
     b = cl('#a67a5c')[None, None] * np.ones_like(V.c); cor_ = np.clip((g(ds, .020) * .5 + g(di, .020) * .8) * lado + g(dc, .04) * .4 + g(np.hypot(X - .09, Y - .44), .06) * .6, 0, 1)
     b += (cl('#a04e3a') - b) * (cor_ * .34)[..., None]; b *= (1 + V.ruido(.12, 11, 4) * .14 + poro * .07 - poros * .16)[..., None]
-    b *= (1 - .55 * g(ds - dobra, .010) * canto_ ** .5)[..., None]
-    b += (cl('#7a5040') - b) * (g(di - .045, .030) * .30 * canto_)[..., None]; sarda = passo(.62, .80, V.ruido(.012, 13, 2, .5)); b *= (1 - sarda * .16)[..., None]
+    b *= (1 - .42 * g(ds - dobra, .010) * canto_ ** .5)[..., None]; b += (cl('#b85c50') - b) * ((g(ds - .012, .020) + g(di - .010, .016)) * .34 * canto_)[..., None]   # (the rose of the lids)
+    b += (cl('#7a5040') - b) * (g(di - .045, .030) * .14 * canto_)[..., None]; sarda = passo(.62, .80, V.ruido(.012, 13, 2, .5)); b *= (1 - sarda * .16)[..., None]
     lz = lambda d, w=.12: np.clip((n @ norm(d) + w) / (1 + w), 0, 1)[..., None]; dist = np.hypot((X - .40) * .95, Y - .46); farol = np.exp(-(dist / .44) ** 2)[..., None]
     c = b * (lz((.10, -.62, .62)) * cl('#ffe8cc') * 2.2 * farol + lz((-.70, .62, .40)) * cl('#c0b4b0') * .22 + lz((.8, .25, .35)) * cl('#ffc094') * .34 + cl('#6a3a24') * .30)
     hh = norm(norm((.10, -.62, .62)) + [0, 0, 1]); c += (np.clip(n @ hh, 0, 1) ** 22 * .10 * farol[..., 0] * (1 + poro * .5))[..., None] * cl('#ffdcb0')
@@ -90,38 +90,54 @@ def deus():
     V.brilha(np.where(fora_x[None], 0, g(di + .0078, .0014) * passo(.05, .3, canto_) * np.clip(V.ruido(.03, 66, 2) + .6, 0, 1.2) * (Y < .47)), '#fff0dc', .55)
     V.poe(np.where(fora_x[None], 0, g(ds + .001, .0040)), '#1c0d08', .92)
     # the lashes: from the lid's edge out and up, in little sheaves
-    S, I = mo.curva(CIMA, 24), mo.curva(BAIXO, 24); f, f2_ = [], []
-    for t in np.sort(np.concatenate([np.linspace(.09, .97, 30) + r.normal(0, .010, 30), np.repeat(np.linspace(.12, .95, 22) + r.normal(0, .008, 22), 3) + r.normal(0, .006, 66)])):
-        p = S[int(np.clip(t, 0, .999) * len(S))]; a0 = pi / 2 + (.5 - t) * 1.75 + r.normal(0, .07); L = (.070 + .042 * t) * r.uniform(.75, 1.1) * min(1, t * 5); c1 = (.5 - t) * .9 + .08
-        f.append(mo.fita(ab([p - [0, .002], p + np.array([cos(a0 - c1 * .5), sin(a0) * .55]) * L * .45, p + np.array([cos(a0 + c1 * .1) * 1.05, sin(a0)]) * L], 7), [.0050, .0036, .0005]))
+    de, para, kk = np.array([.395, .470]), np.array([.400, .505]), .90; encolhe(V, kk, de, para); S, I = [(mo.curva(P, 24) - de) * kk + para for P in (CIMA, BAIXO)]; f, f2_ = [], []
+    X, Y = (X - para[0]) / kk + de[0], (Y - para[1]) / kk + de[1]
+    g_ = []   # (the ones that come straight at the glass are short, and out of focus)
+    for t in np.linspace(.07, .975, 31) + r.normal(0, .007, 31):
+        k = r.integers(2, 4); pico = r.normal(0, .06); L0 = (.060 + .044 * t) * r.uniform(.86, 1.10) * min(1, t * 5) * (1 - .30 * np.exp(-((t - .47) / .16) ** 2))
+        for i in range(k):
+            e = i - (k - 1) / 2; p = S[int(np.clip(t + e * .0085, 0, .999) * len(S))]; a0 = pi / 2 + (.47 - t) * 2.3 + pico; L = L0 * (1 - .13 * abs(e)) * r.uniform(.92, 1.05); lado_ = float(np.clip((t - .47) / .22, -1, 1))
+            fim = p + np.array([cos(a0), sin(a0)]) * L - np.array([e * .0052, 0]); meio = p + np.array([cos(a0 - lado_ * .55), sin(a0 - lado_ * .55) * .70]) * L * .50
+            (g_ if abs(t - .47) < .15 else f).append(mo.fita(ab([p - [0, .002], meio, fim], 8), [.0052, .0036, .0004]))
     for t in np.linspace(.18, .95, 40) + r.normal(0, .008, 40):
         p = I[int(np.clip(t, 0, .999) * len(I))]; a0 = -pi / 2 - (.5 - t) * 1.5 + r.normal(0, .12); L = (.026 + .016 * t) * r.uniform(.7, 1.1)
         f2_.append(mo.fita(ab([p, p + np.array([cos(a0), sin(a0) * .8]) * L * .5, p + np.array([cos(a0 + (t - .4) * .5), sin(a0)]) * L], 6), [.0028, .0021, .0004]))
-    lm = V.masc(*f); V.vezes(1 - V.borra(desloca(lm, 5, 14), .004) * .35); V.g *= (1 - lm)[..., None]; V.poe(lm, '#140a07'); V.poe(np.clip(lm - desloca(lm, 0, -2), 0, 1), '#c98a4a', .35)
+    lm = np.maximum(V.masc(*f), V.masc(*g_, borrao=.0022) * .88); V.vezes(1 - V.borra(desloca(lm, 5, 14), .004) * .35); V.g *= (1 - lm)[..., None]; V.poe(lm, '#140a07'); V.poe(np.clip(lm - desloca(lm, 0, -2), 0, 1), '#c98a4a', .35)
     lm2 = V.masc(*f2_); V.poe(lm2, '#26130c', .85)
     # farther from the glass, softer: only the eye itself is in focus
     dof = passo(.30, .46, np.hypot((X - .392) * .92, (Y - .50) * 1.12)); bl = np.stack([V.borra(V.c[..., i], .014) for i in range(3)], -1); V.c += (bl - V.c) * dof[..., None]
-    V.vezes(1 - .78 * passo(.30, .54, np.hypot(X - .40, (Y - .49) * .92)))
-    ponta(V, .655, .222, .098, -.50, 5); ponta(V, .462, .108, .092, -.26, 15)
+    fora = passo(.22, .50, np.hypot((X - .40) * .92, (Y - .47) * .9)) * (.45 + .55 * passo(-.3, .5, (Y - .47) - (X - .40) * .5)); l_ = V.c.mean(-1, keepdims=True)
+    V.c += ((cl('#5a7fc0') * (.10 + l_ * 1.25)) - V.c) * (fora * .62)[..., None]; V.vezes(1 - .70 * passo(.32, .60, np.hypot(X - .40, (Y - .49) * .92)))   # (the cold of the room, on the outer skin)
+    aperta_o_vidro(V, .570, .262, .112, -.42, 5)
     V.brilha(V.sopro(.30, .12, .17, .07) * np.clip(V.ruido(.05, 88, 4) * .5 + .8, 0, 1.4), '#c8d8e6', .045); pano(V, ((.04, .12, 1.), (.44, .04, .6)), k=.060, riscos=6, seed=103, poeira=50)
     return V.pronto(1.05, .7, .03)
 
 
-def ponta(V, x, y, r, g, seed):
-    """The tip of a finger resting on the pane: the pad pressed flat and pale, its ridges plain to see, the finger falling away behind it."""
-    c, s = cos(g), sin(g); dx, dy = V.X - x, V.Y - y; u, v = dx * c + dy * s, -dx * s + dy * c; t = np.clip(-v / r, 0, 9); w = r * (1.02 + .06 * passo(0, 1.6, t) + .05 * passo(1.6, 3., t))
-    d = np.where(v > 0, np.hypot(u, v / 1.12) / r, np.abs(u) / w); m = V.borra(passo(1.015, .985, d), .0022); z = np.sqrt(np.clip(1 - d * d, 0, 1)); n = np.stack([u * c, u * s, z * r], -1)
-    n[..., 0] = np.where(v > 0, dx, u * c); n[..., 1] = np.where(v > 0, dy, u * s); n[..., 2] = z * r
-    n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6); so = V.borra(desloca(m, 8, 10), .016) * (1 - m); V.vezes(1 - so * .5)
-    b = cl('#b08060') * (1 + V.ruido(.03, seed, 3) * .12)[..., None]
-    k = np.clip(n @ norm((.05, -.35, .9)), 0, 1)[..., None] * cl('#ffe4c4') * 1.45 + np.clip(n @ norm((-.7, .6, .4)), 0, 1)[..., None] * cl('#b0b4c4') * .34 + cl('#6a3a24') * .30
-    bd = (1 - np.clip(n[..., 2:3], 0, 1)) ** 1.8
-    cor = b * k + bd * cl('#c8502e') * .26; e = np.hypot(u / (r * .72), (v + r * .06) / (r * .95)); toque = passo(1.12, .62, e)
-    lin_, _ = digital(V, x, y - r * .08, r * 1.05, g, seed, .0060); lin_ = V.borra(lin_, .0009); pal = cl('#e0a483') * (.55 + .38 * k.mean(-1, keepdims=True))
-    cor += (pal * (1 - (1 - lin_) * .42)[..., None] - cor) * (toque * .85)[..., None]; cor += (cl('#c8543a') * .6 - cor) * (np.exp(-((e - 1.06) / .10) ** 2) * .30)[..., None]
-    V.g *= (1 - m)[..., None]; V.poe(m, cor); V.n += (n[..., :2] * .7 * (1 - toque)[..., None] - V.n) * m[..., None]; V.z += (.045 + z * .02 - V.z) * m
-    V.brilha(np.exp(-((d - 1.10) / .10) ** 2) * (1 - m) * passo(-1.4, .3, v / r), '#c8dcf0', .07)
+def encolhe(V, k, de, para):
+    """All that is painted so far, k times as big, and the point de carried to para (the skin goes on past the edges)."""
+    yy = (para[1] - V.Y) / k; xx = (V.X - para[0]) / k; j = (de[0] + xx - V.X[0, 0]) * V.px; i = (V.Y[0, 0] - de[1] + yy) * V.px
+    m = lambda T: nd.map_coordinates(T, [i, j], order=1, mode='mirror').astype(np.float32)
+    for n in ('c', 'g', 'n'): T = getattr(V, n); setattr(V, n, np.stack([m(T[..., q]) for q in range(T.shape[2])], -1))
+    for n in ('z', 'r'): setattr(V, n, m(getattr(V, n)))
+
+
+def aperta_o_vidro(V, x, y, r, g, seed):
+    """The tip of a finger pressed on the pane: the pad gone flat and pale where it touches, red where the blood went, its ridges, its breath on the glass; the
+    finger itself is behind, and out of focus."""
+    c, s = cos(g), sin(g); dx, dy = V.X - x, V.Y - y; u, v = dx * c + dy * s, -dx * s + dy * c; t = np.clip(-v / r, 0, 9); w = r * (1.04 + .10 * passo(.2, 1.8, t) + .06 * passo(1.6, 3., t))
+    d = np.where(v > 0, np.hypot(u, v / 1.10) / r, np.abs(u) / w); m = V.borra(passo(1.03, .95, d), .0055); z = np.sqrt(np.clip(1 - d * d, 0, 1))
+    n = np.stack([np.where(v > 0, dx, u * c), np.where(v > 0, dy, u * s), z * r], -1); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
+    V.vezes(1 - V.borra(desloca(m, 12, 14), .020) * (1 - m) * .55)
+    k = np.clip(n @ norm((-.20, .45, .85)), 0, 1)[..., None] * cl('#ffe0c0') * 1.15 + np.clip(n @ norm((.85, .1, .3)), 0, 1)[..., None] * cl('#7fa6e8') * .75 + cl('#6a3a24') * .28
+    cor = cl('#b27a58') * (1 + V.ruido(.04, seed, 3) * .10)[..., None] * k + ((1 - np.clip(n[..., 2:3], 0, 1)) ** 2) * cl('#c8502e') * .22; cor = np.stack([V.borra(cor[..., i], .004) for i in range(3)], -1)
+    e = np.hypot(u / (r * .80), (v + r * .04) / (r * 1.00)) * (1 + V.ruido(.09, seed + 2, 2) * .05); toque = passo(1.02, .90, e)   # (the flat of it, against the glass)
+    lin_, _ = digital(V, x, y - r * .06, r * 1.22, g, seed, .0066); lin_ = V.borra(lin_, .0008) * passo(1.0, .55, e); pal = cl('#f0c4a6') * (.60 + .16 * passo(-1, 1, -u / r + v / r))[..., None]
+    pal = pal + (cl('#d0705a') * .8 - pal) * (np.exp(-((e - .93) / .13) ** 2) * .45)[..., None]; pal = pal * (1 - (lin_ * .26))[..., None]
+    cor += (pal - cor) * (toque * .94)[..., None]; cor *= (1 - .45 * np.exp(-((e - 1.09) / .075) ** 2))[..., None]
+    V.g *= (1 - m)[..., None]; V.poe(m, cor); V.n += (n[..., :2] * .5 * (1 - toque)[..., None] - V.n) * m[..., None]; V.z += (.05 - V.z) * m
+    V.brilha(np.exp(-((e - 1.0) / .022) ** 2) * passo(-.3, 1., (v - u) / r) * m, '#fff4e4', .35)
+    nevoa = np.exp(-(np.clip(d - 1, 0, 9) / .30) ** 1.5) * (1 - m) * passo(-1.6, -.2, v / r) * np.clip(1 + V.ruido(.03, 41, 4) * .5, 0, 1.6); V.brilha(nevoa, '#cfe0f4', .20)
 
 
 FAZ = dict(deus=deus)
-if __name__ == '__main__': banca('formigas', FAZ, onde='gente')
+if __name__ == '__main__': aperta(); banca('formigas', FAZ, onde='gente')
