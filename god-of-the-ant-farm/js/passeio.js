@@ -107,15 +107,18 @@
         if (!W.inb(Math.floor(x), Math.floor(y)) || !W.walkableXY(x, y)) continue; const sc = Math.abs(d - alvo) + Math.abs(s) * 0.7 + livre(X, Z) * 6 + costas(X, Z) * 4 + lados(X, Z) * 1.2; if (sc < bs) { bs = sc; best = { x, y, yaw: Math.atan2(cz - Z, cx - X) }; } }
       return best;
     }
-    const m = salaDe(p, id); if (!m) return null; const F = foco(p, m); const C = G.Interiors.CELL; const lv = m.lv;
+    const m = salaDe(p, id); if (!m) return null; const C = G.Interiors.CELL; const lv = m.lv;
+    // (a small room of beds all alike: looked at toward the bed that leaves the most room behind the shoulders and the longest look — toward the first of
+    // them, the nearest, the children's room was seen from 1.4 m with the back on the wall: L-2486)
+    const F0 = foco(p, m), alvos = [F0]; if (/^(filhos|hospedes)$/.test(id) && F0.it) for (const it of p.items) if (it !== F0.it && it.room === m.id && it.kind === F0.it.kind) alvos.push({ x: (it.r[0] + it.r[2]) / 2, z: (it.r[1] + it.r[3]) / 2, it });
     const livre = (x, z) => { for (const [dx, dz] of [[0, 0], [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]]) if (G.Interiors.cell(b, lv, x + dx, z + dz) !== C.FLOOR) return false; const ins = G.Space.indoor(b.x * T + x, b.y * T + z, lv, b.id); return !!(ins && ins.b === b && ins.walk && ins.shell); };
     let best = null, bs = -1e9; const r = m.r;
     // (the metres of the room behind one who looks at it from there, and the ones the eye asks: a third of the room at most)
-    const costas = (x, z) => { const dx = x - F.x, dz = z - F.z, q = Math.hypot(dx, dz); if (q < 1e-3) return 0; const ux = dx / q, uz = dz / q; return Math.min(ux > 1e-6 ? (r[2] - x) / ux : ux < -1e-6 ? (r[0] - x) / ux : 99, uz > 1e-6 ? (r[3] - z) / uz : uz < -1e-6 ? (r[1] - z) / uz : 99); };
+    const costas = (x, z, F) => { const dx = x - F.x, dz = z - F.z, q = Math.hypot(dx, dz); if (q < 1e-3) return 0; const ux = dx / q, uz = dz / q; return Math.min(ux > 1e-6 ? (r[2] - x) / ux : ux < -1e-6 ? (r[0] - x) / ux : 99, uz > 1e-6 ? (r[3] - z) / uz : uz < -1e-6 ? (r[1] - z) / uz : 99); };
     const quer = Math.min(id === 'trono' ? 3 : 2.3, Math.hypot(r[2] - r[0], r[3] - r[1]) * 0.3);
-    for (let z = r[1] + 0.45; z <= r[3] - 0.45; z += 0.25) for (let x = r[0] + 0.45; x <= r[2] - 0.45; x += 0.25) {
+    for (let z = r[1] + 0.45; z <= r[3] - 0.45; z += 0.25) for (let x = r[0] + 0.45; x <= r[2] - 0.45; x += 0.25) for (const F of alvos) {
       const dx = x - F.x, dz = z - F.z, along = dx * f[0] + dz * f[1], side = Math.abs(dx * f[1] - dz * f[0]);
-      const sc = (id === 'trono' ? along - side * 3 : Math.hypot(dx, dz)) - Math.max(0, quer - costas(x, z)) * (id === 'trono' ? 2.2 : 1.3); if (sc <= bs || !livre(x, z)) continue; bs = sc; best = { b: b.id, x, z, lv, yaw: Math.atan2(F.z - z, F.x - x) }; }
+      const sc = (id === 'trono' ? along - side * 3 : Math.hypot(dx, dz)) - Math.max(0, quer - costas(x, z, F)) * (id === 'trono' ? 2.2 : 1.3); if (sc <= bs || !livre(x, z)) continue; bs = sc; best = { b: b.id, x, z, lv, yaw: Math.atan2(F.z - z, F.x - x) }; }
     return best;
   };
   // whose body the god lives there: who rules from the seat; else one of its house, else the nearest grown one of the town who can be lived
