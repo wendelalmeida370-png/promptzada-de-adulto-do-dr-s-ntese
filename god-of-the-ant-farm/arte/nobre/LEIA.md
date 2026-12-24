@@ -140,6 +140,20 @@ põe num ou noutro pousa em y (L-2335). O acabamento (`povos/egipcio_vivido.py`)
 
 A folha de acanto é uma só: `acanto(largura, altura, lobos=)` desenha, `folha_solta(…, linha)` corta-a e curva-a pela linha `[(raio, altura)]`.
 
+### A festa do romano — o triclínio de verão (`povos/romano_festa.py` → `js/nobre-romano-corte.js`)
+
+Mede-se em metros, a frente em +Z, a origem no chão, no meio da base. Todo móvel sai vazio: o que está sobre ele é de outro.
+
+| modelo | o que é | caixa |
+|---|---|---|
+| `leito-banquete` | as pernas de sinos e discos torneados, a madeira escura com estrelas e losangos de osso, a cabeceira das duas mulas coroadas de hera com o jovem na medalha, o colchão listrado com os lugares de três, as duas almofadas de púrpura | 2,2 × 0,9 × 0,65; a cabeceira em +x |
+| `mesa-banquete` | o mármore de veio roxo aberto como um livro, sobre três panteras de bronze que saem do acanto | 1,0 × 0,7 × 0,5; vê-se toda em volta |
+| `aparador-tacas` (o herói) | dois grifos de costas um para o outro carregam o mármore; dois degraus de pórfiro, a videira dourada, a concha no alto | 1,4 × 0,45 × 1,1; as costas na parede |
+| `estrado-musico` | o degrau de mármore com rodas de pórfiro e de serpentina, o banco de dobrar de bronze | 1,6 × 1,2 × 0,25, e o banco por cima |
+| `taca` `prato` `jarra` `grinalda` | o barro vermelho lustroso com a hera em relevo, o bronze de bico, o louro com rosas | ≤ 900 triângulos |
+
+Desta mão, para as outras: `laje` (um quarto de qualquer placa de cantos redondos, de um tampo a um colchão, a borda com o seu perfil e o seu relevo; três espelhos a fecham), `meia` (o leve de uma escultura igual dos dois lados, cortado no plano do meio: a figura rende o dobro), `coxim` (a almofada que repuxa dos cantos, o cordel à parte), `pantera`, `mula`, `patada` (os bichos pelo crânio e pelos dedos). A cor de um `varre` de seção 1 pede a `uv` vezes o raio: sem isso uma vareta toma a folha inteira.
+
 ## As primeiras cidades — «o salão do grifo» (os heróis: `povos/classico.py`)
 
 | modelo | o que é | triângulos |

@@ -41,11 +41,12 @@
 
   // ------------------------------ on the table ------------------------------
   Mp.LARGO = [0, 1536, 2048, 3072]; // (the sheet's width in points, by the quality of the noble things)
-  // the sheets lying on a table now, by their building; and where one is, for an eye that goes to it: its middle, the way along it (ex, to the
+  // the sheets lying on a table now, by their building and the table they lie on — the council's answers for the building; another table's (the study's, D-1080)
+  // only when it is asked for by its own number, it: the last sheet laid took the council's place, and gone, left it without any (L-2338) —; and where one is, for an eye that goes to it: its middle, the way along it (ex, to the
   // east) and down it (ez, to the south), in the world's metres, its size, and where on it the people's capital is
-  const VIVAS = new Map();
-  Mp.folha = function (b) {
-    const q = b && VIVAS.get(b.id); if (!q || !q.est.D || !q.grp.parent) return null; q.grp.updateWorldMatrix(true, false); const m = q.grp.matrixWorld.elements, { D, w, d } = q.est; const c = D.meus.find(o => o.cap) || D.meus[0];
+  const VIVAS = new Map(), viva = (b, it) => { const V = b && VIVAS.get(b.id); if (!V) return null; for (const [k, q] of V) if (it === undefined ? q.conselho : k === it) return q; return null; };
+  Mp.folha = function (b, it) {
+    const q = viva(b, it); if (!q || !q.est.D || !q.grp.parent) return null; q.grp.updateWorldMatrix(true, false); const m = q.grp.matrixWorld.elements, { D, w, d } = q.est; const c = D.meus.find(o => o.cap) || D.meus[0];
     return { c: [m[12], m[13], m[14]], ex: [m[0], m[1], m[2]], ez: [m[8], m[9], m[10]], w, d: q.d, cap: [((c.x - D.x0) / D.w - 0.5) * w, ((c.y - D.y0) / D.h - 0.5) * d] };
   };
   // which way the sheet lies: it is read from its south, and that is the side of the table with the room before it, where the council sits — never the
@@ -131,7 +132,7 @@
   }
   // the doors of it, by the building whose table it is: a sheet (J, L: a window and what G.Mapa read of it) unrolled over the realm's — or, nothing, rolled
   // away —; if it is being painted; a canvas over it for a while; and what the realm's sheet itself was painted from ({ J, L }), for the names over it
-  const viva1 = b => { const q = b && VIVAS.get(b.id); return q && q.est.outra ? q.est : null; };
+  const viva1 = b => { const q = viva(b); return q && q.est.outra ? q.est : null; };
   Mp.mostra = (b, J, L) => { const e = viva1(b); if (!e) return false; e.outra.mostra(J, L); return true; }; Mp.pintando = b => { const e = viva1(b); return !!(e && e.outra.pinta()); }; Mp.cobre = (b, c) => { const e = viva1(b); if (e) e.outra.cobreCom(c); }; Mp.leitura = b => { const e = viva1(b); return e && e.D && e.D.L ? { J: e.D.L.J, L: e.D.L, sig: e.sig } : null; }; Mp.segunda = b => { const e = viva1(b); return e ? e.outra : null; };
   Mp.CLARO = 2.6; // (how much more light the sheet looked at answers with, at the most: read at a table in the shade, with the eye shut by the sun at the doors)
   Mp.olhada = 0; // (the building over whose table an eye is now: its sheets are painted quicker, and looked at for what changed)
@@ -149,15 +150,15 @@
         if (est.folha) est.folha.material = mt; if (est.pt) est.pt.larga(); est.pt = pn; return mt; };
       const passo1 = () => { const r = gen.next(); if (!r.done) { ob.fila.unshift(passo1); return; } if (!r.value) return; const mt = veste(r.value); const d2 = w * r.value.alto; const g = Mp.formaFolha(w, Math.min(d, d2), r.value.D.base, seed); ob.geos.push(g); const m = est.folha = new THREE.Mesh(g, mt); m.name = 'mapa:folha'; m.matrixAutoUpdate = false; if (N.malha) N.malha(m); grp.add(m); ob.custo.chamadas++; ob.custo.tri += g.index.count / 3;
         const nt = Mp.neutro(S.precioso); const gp = pesos(w, d, ob.povo, r.value.D.base, seed); if (gp) { ob.geos.push(gp); const p = new THREE.Mesh(gp, nt || new THREE.MeshBasicMaterial({ vertexColors: true })); p.name = 'mapa:pesos'; p.matrixAutoUpdate = false; if (N.malha) N.malha(p); grp.add(p); ob.custo.chamadas++; ob.custo.tri += gp.index.count / 3; }
-        est.pecas = pecas(ob, nt); grp.add(est.pecas.grp); move(); ob.mapa = est; est.outra = segunda({ grp, w, d: Math.min(d, d2), seed, W, est, mat: pintado, malha: N.malha }); ob.grupo().add(grp); VIVAS.set(b.id, viva = { grp, est, d: Math.min(d, d2) }); }; let viva = null; tools.faz(passo1);
+        est.pecas = pecas(ob, nt); grp.add(est.pecas.grp); move(); ob.mapa = est; est.outra = segunda({ grp, w, d: Math.min(d, d2), seed, W, est, mat: pintado, malha: N.malha }); ob.grupo().add(grp); posta = { grp, est, d: Math.min(d, d2), conselho }; if (!VIVAS.has(b.id)) VIVAS.set(b.id, new Map()); VIVAS.get(b.id).set(it.id, posta); }; let posta = null; const conselho = it.kind === 'mesa-conselho'; tools.faz(passo1);
       const move = () => { const D = est.D; if (!D || !est.pecas) return; est.pecas.poe(Mp.marcos(D).map(q => Object.assign({}, q, { x: ((q.x - D.x0) / D.w - 0.5) * w, z: ((q.y - D.y0) / D.h - 0.5) * d }))); };
       // (the page looked at is read: where the room's own light left the eye half shut — a hall with the sun at its doors and the table in the shade —,
       // the sheet alone answers with more light, eased, as far as the eye did not open, G.Ceu3D.EYE; nobody over it, or an eye wide open: as it is)
       const clareia = (rdt, olhada) => { const E = G.Ceu3D && G.Ceu3D.EYE, cp = olhada && E && G.Realm.camera && G.Realm.camera(), l = cp && G.Luz3D && G.Luz3D.at ? G.Luz3D.at(cp.position.x, cp.position.y, cp.position.z) : null, quer = l && l.dentro > 0.5 ? 1 + (Mp.CLARO - 1) * clamp((E.max - E.cur) / (E.max - 1), 0, 1) : 1;
         const de = est.cl || 1; if (quer === 1 && de === 1) return; let k = de + (quer - de) * (1 - Math.exp(-rdt * 3)); if (Math.abs(k - quer) < 0.004) k = quer; est.cl = k; for (const m of [est.folha, est.outra && est.outra.malha()]) if (m && m.material && m.material.color) m.material.color.setScalar(k); };
-      ob.vivos.push({ quadro(rdt, perto) { if (!est.folha || !perto) return; est.t += rdt; est.r += rdt; if (est.t > Mp.OLHA) { est.t = 0; move(); } const olhada = Mp.olhada === b.id; clareia(rdt, olhada); if (est.outra) est.outra.quadro(rdt, olhada); if (est.pecas) est.pecas.grp.visible = !(est.outra && est.outra.cobre()); if (olhada && est.outra && est.outra.vem()) return;
+      ob.vivos.push({ quadro(rdt, perto) { if (!est.folha || !perto) return; est.t += rdt; est.r += rdt; if (est.t > Mp.OLHA) { est.t = 0; move(); } const olhada = conselho && Mp.olhada === b.id; clareia(rdt, olhada); if (est.outra) est.outra.quadro(rdt, olhada); if (est.pecas) est.pecas.grp.visible = !(est.outra && est.outra.cobre()); if (olhada && est.outra && est.outra.vem()) return;
           if (est.gen) { const t0 = performance.now(); let r; do r = est.gen.next(); while (!r.done && performance.now() - t0 < 2); if (r.done) { est.gen = null; if (r.value) veste(r.value); } } else if (est.r > Mp.RELE) { est.r = 0; if (Mp.sig(fid, asp) !== est.sig) est.gen = pinte(fid, asp, W); } },
-        larga() { if (viva && VIVAS.get(b.id) === viva) VIVAS.delete(b.id); if (est.pt) est.pt.larga(); if (est.pecas) est.pecas.larga(); if (est.outra) est.outra.larga(); est.gen = null; } });
+        larga() { const V = VIVAS.get(b.id); if (posta && V && V.get(it.id) === posta) { V.delete(it.id); if (!V.size) VIVAS.delete(b.id); } if (est.pt) est.pt.larga(); if (est.pecas) est.pecas.larga(); if (est.outra) est.outra.larga(); est.gen = null; } });
       return true; };
   }
   // (who has a map: the table of who governs, with what the people knows — it is a drawing: no art of the letters is asked —, on the stuff it has)

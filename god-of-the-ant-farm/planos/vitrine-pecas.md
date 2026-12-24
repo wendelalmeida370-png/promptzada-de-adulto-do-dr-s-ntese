@@ -229,6 +229,36 @@ pedra lisa, 1,6). **Murais:** `mosaico-festa` (2,60 × 2,60, o navio de seixos),
 **A roupa e a lã.** Um modelo de roupa (`leito-roupa`, `cama-roupa`, `berco-roupa`) desenha-se junto do seu móvel pela porta `deita` da receita: na cor pintada
 onde o povo tem lã, na cor do couro curtido onde só tem couro, na do junco onde não tem nem um nem outro; tapete e cortina só com lã (a prova é a v17 da `sala.js`).
 
+### 6.2 O palácio vivido do romano — «a aula do mármore», dentro de casa (o grupo «corte», MEGAS de 6 MB)
+
+Onde vai cada coisa é da planta (`S.itens`); a receita é o `js/sala-romano-corte.js`. As peças são **vazias**: o que há nelas é do mundo, pelas âncoras.
+As medidas são largura × fundo × altura, em metros; a frente olha para +Z, a origem no chão. Uma peça só se estica à medida onde diz.
+
+| peça | arquivo | medida | âncoras | onde |
+|---|---|---|---|---|
+| `leito-banquete` + `leito-roupa` | corte | 2,14 × 0,90 × 0,65 (a cabeceira de voluta para +X; o colchão a 0,48) | `colchao`, `cotovelo1`, `cotovelo2` | a madeira e o bronze, e o que se deita nele; virado de 90° e a 0,91 do comprimento, a cama de um só |
+| `mesa-banquete` | corte | 1,00 × 0,70 × 0,50 | `apoio1` | entre os três leitos; a 0,8, a mesinha |
+| `aparador-tacas` | corte | 1,40 × 0,45 × 1,07 | `apoio1` a `apoio3` (a laje e os dois degraus) | o segundo salão da festa |
+| `estrado-musico` | corte | 1,62 × 1,22 × 0,70 (o estrado, 0,25) | `apoio1`, `assento` | o canto do músico |
+| `taca`, `jarra`, `prato`, `grinalda` | corte | 0,16 · 0,26 de alto · 0,22 · 0,22 | `boca`, `pega`, `apoio1` | para a decoração com causa |
+| `manta-leito`, `manta-honra` | corte-3 | 0,80 × 0,90 e 0,92 × 0,98 de pano, no lugar do leito (a mesma origem) | — | **só com** `S.tem('la')`; a de honra (púrpura e ouro) no leito do meio |
+| `banco-cama` + `banco-roupa` | corte-3 | 2,10 × 0,85 × 0,45 | `assento1`, `assento2` | o banco da família, tantas vezes quantas ele tem de comprido (estica até 5 %) |
+| `cama-casal` + `cama-roupa` | corte-3 | 1,41 × 1,92 × 1,16 | `apoio1` | o aposento, os hóspedes |
+| `berco` + `berco-roupa` | corte-3 | 0,54 × 0,87 × 0,49 | `colchao` | o berço de balanço, a lua e as estrelas nas cabeceiras |
+| `roupeiro` | corte-3 | 1,10 × 0,50 × 1,80 | `apoio1` (o alto) | o armário dos quartos |
+| `arca-roupa` | corte-3 | 0,90 × 0,50 × 0,53 | `apoio1` (a tampa) | a arca dos quartos |
+| `oratorio` | corte-3 | 0,90 × 0,45 × 1,55 | `apoio1`, `apoio2`, `nicho1` | |
+| `mesa-gabinete`, `mesa-mapa`, `mesa-escriba` | corte-3 | 1,60 × 0,80 × 0,76 · 1,80 × 1,20 × 0,85 · 1,00 × 0,60 × 0,70 (o tinteiro, 0,77) | `apoio1` (`apoio2` na do escriba) | a folha do mapa: a 0,862, com 12 cm de margem |
+| `estante-arquivo` | corte-3 | 1,60 × 0,49 × 2,15 (na receita a 0,92 do fundo) | `nicho1` a `nicho9` | |
+| `arca-ferro`, `estante-tesouro`, `folha-tesouro` | corte-3 | 1,00 × 0,63 × 0,67 · 1,60 × 0,50 × 1,83 · 1,20 × 2,60 | `apoio1` a `apoio3` na estante | **só com** `S.tem('ferro')`; sem ele, o cofre, a estante aberta e a folha comum |
+| `cofre` | corte-3 | 0,69 × 0,56 × 0,66 | `apoio1` | o tesouro |
+| `moedas`, `rolos`, `selo`, `tabuinhas` | corte-3 | 0,13 · 0,30 · 0,10 · 0,29 | — | para a decoração com causa |
+
+**Faixa:** `mascaras` (0,40 de alto, repete a cada 4 m; só se corta nos vagos da hera, `VAGOS` na receita). **Ladrilho:** `silhar` (2,40 × 2,40, os blocos com
+grampo: só com ferro). **Murais:** `chao-da-festa` (3,00 × 3,00, o mosaico que ninguém varreu, inteiro, debaixo da mesa), `negro` (2,40 × 3,00) e `negro-lado`
+(0,60 × 3,00) do gabinete, `vista-bosque` e `vista-porto` (0,66 × 0,44; uma de cada por sala). Do salão do trono vêm o `jardim` (6 × 3 m, a bacia a 3,51 m do
+começo), o `candelabro` e os mármores. Um mural não se estica: corta-se. O estilo dos panos é do `arte/nobre/cai.py`: pano novo é uma queda nova, nunca uma caixa.
+
 ### 6.3 O palácio vivido do asteca — «o jaguar e as plumas», dentro de casa (o grupo «corte»)
 
 Onde vai cada coisa é da planta (`S.itens`); a receita é o `js/sala-asteca-corte.js`. As peças são **vazias**: o que há nelas é do mundo, pelas âncoras.

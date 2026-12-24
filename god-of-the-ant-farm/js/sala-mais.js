@@ -99,10 +99,10 @@
         return true; }
       const bq = q.quadro === undefined ? 0.13 : q.quadro, dg = q.degrau === undefined ? 0.05 : q.degrau; const TR = q.trim ? pinta({ trim: q.trim }) : null; const D0 = 0, D1 = fu * 0.5, D2 = fu;
       for (let j = 0; j < nv; j++) faz(() => { const M = malha(T.set, corte), MR = TR ? malha(TR.set, corte) : M;
-        for (let i = 0; i < nu; i++) { const t0 = -tm + i * cw, s0 = j * cd; const at = (x, w, h) => P(t0 + x * cw, s0 + w * cd, h); const luz = x => beira(t0 + x * cw);
-          const chapa = (x0, x1, w0, w1, h, c) => { const n = Math.max(1, Math.ceil((x1 - x0) * cw * R / 0.24)); M.grade(n + 1, 2, (u, v) => { const x = mix(x0, x1, u / n), w = v ? w1 : w0; return [at(x, w, h), N(t0 + x * cw), x, 1 - w, c * luz(x)]; }, null, cor); };
+        for (let i = 0; i < nu; i++) { const t0 = -tm + i * cw, s0 = j * cd; const at = (x, w, h) => P(t0 + x * cw, s0 + w * cd, h), uv = q.metro ? (x, w) => [(i + x) * cw * R / m[0], -(j + w) * cd / m[1]] : (x, w) => [x, 1 - w]; /* (metro: plain stone in its own metres, L-2337) */ const luz = x => beira(t0 + x * cw);
+          const chapa = (x0, x1, w0, w1, h, c) => { const n = Math.max(1, Math.ceil((x1 - x0) * cw * R / 0.24)); M.grade(n + 1, 2, (u, v) => { const x = mix(x0, x1, u / n), w = v ? w1 : w0, t = uv(x, w); return [at(x, w, h), N(t0 + x * cw), t[0], t[1], c * luz(x)]; }, null, cor); };
           const anel = (p, s, h, c) => { chapa(p, 1 - p, p, s, h, c); chapa(p, 1 - p, 1 - s, 1 - p, h, c); chapa(p, s, s, 1 - s, h, c); chapa(1 - s, 1 - p, s, 1 - s, h, c); }; anel(0, bq, D0, 1); anel(bq, bq + dg, D1, 0.76);
-          { const p = bq + dg, n = 5; M.grade(n, n, (u, v) => { const x = mix(p, 1 - p, u / (n - 1)), w = mix(p, 1 - p, v / (n - 1)), e = Math.min(u, n - 1 - u, v, n - 1 - v); return [at(x, w, D2), N(t0 + x * cw), x, 1 - w, [0.54, 0.82, 0.94][e] * luz(x)]; }, null, cor); }
+          { const p = bq + dg, n = 5; M.grade(n, n, (u, v) => { const x = mix(p, 1 - p, u / (n - 1)), w = mix(p, 1 - p, v / (n - 1)), e = Math.min(u, n - 1 - u, v, n - 1 - v); const t = uv(x, w); return [at(x, w, D2), N(t0 + x * cw), t[0], t[1], [0.54, 0.82, 0.94][e] * luz(x)]; }, null, cor); }
           // (the steps' sides, facing the coffer's middle)
           const degrau = (p, h0, h1, c0v, c1v) => { for (const k of [0, 1]) { const x = k ? 1 - p : p, tg = Tg(t0 + x * cw), nn = tg.map(c => (k ? -c : c)), l = (1 - 2 * p) * cd;
               MR.grade(2, 2, (u, v) => { const w = u ? 1 - p : p; const t = TR ? [(u ? 0.5 : -0.5) * l / (TR.trim.len * (h1 - h0) / TR.trim.h), mix(TR.trim.v[0], TR.trim.v[1], v ? 0.99 : 0.01)] : [x + (k ? -1 : 1) * (v ? 0.035 : 0), 1 - w]; return [at(x, w, v ? h1 : h0), nn, t[0], t[1], v ? c1v : c0v]; }, null, cor);
