@@ -173,12 +173,6 @@ tau_ = 2 * pi
 def _cor(c): r, g, b = (int(round(float(v) * 255)) for v in hexa(c)); return skia.Color(r, g, b)
 
 
-# ------------------------------ lines and outlines ------------------------------
-def tiras(P, larg, m=.5):
-    """A limb: the outline round a line, widths told along it (a list), its ends round."""
-    return mo.fita(ab(P, 10), larg)
-
-
 def fita(P, larg, pontas=(1, 1), n=10): return mo.fita(ab(P, n), larg, pontas)
 def normal(P): d = np.gradient(np.asarray(P, float), axis=0); d /= np.maximum(np.hypot(*d.T)[:, None], 1e-9); return d, np.stack([-d[:, 1], d[:, 0]], 1)
 
@@ -189,21 +183,9 @@ def anda(P, passo=None, n=None):
     Q = np.stack([np.interp(u, s, P[:, k]) for k in (0, 1)], 1); d, _ = normal(np.stack([np.interp(np.linspace(0, s[-1], n * 4 - 3), s, P[:, k]) for k in (0, 1)], 1)); return Q, d[::4], u / max(s[-1], 1e-9)
 
 
-def subtrai(a, *bs):
-    a = a if isinstance(a, skia.Path) else mo.via(a, True)
-    for b in bs: a = skia.Op(a, b if isinstance(b, skia.Path) else mo.via(b, True), skia.PathOp.kDifference_PathOp)
-    return a
-
-
-def corta(a, b): return skia.Op(*(q if isinstance(q, skia.Path) else mo.via(q, True) for q in (a, b)), skia.PathOp.kIntersect_PathOp)
-
-
 # ------------------------------ fields of small stones ------------------------------
 def reta(g=0., x=0., y=0.): return lambda u, v: (x + u * cos(g) - v * sin(g), y + u * sin(g) + v * cos(g))
 def arco(cx, cy): return lambda u, v: (cx + v * np.cos(u), cy + v * np.sin(u))
-def ondas(amp, comp, fase=0., cresce=0.): return lambda u, v: (u, v + (amp + cresce * v) * np.sin(tau_ * u / comp + fase))
-
-
 def fiadas(T, mapa, us, vs, du, dv, pedra, z=0., meio=.5, junta=.0009, solta=.10, m=3, raio=False, red=.0009, omb=.005, tom=None):
     """Tesserae in courses: a strip of the plane (u, v) laid through a map, in rows dv high, stones du long, each row half a stone from the last.
     raio: u is an angle — the stones keep their length as the circle grows. pedra: a stone, or a function (x, y, rng) → a stone or (stone, tone)."""
@@ -272,11 +254,6 @@ def tufos(T, contorno, linhas, larg, comp, pedra, z=.01, dir_=-pi / 2, ponta=.6,
 def cacho(T, x, y, r, pedra='lapis2', z=.014, sent=1, g=0., voltas=1.35, cor=RISCO, w=.17):
     """A curl: a round button with its spiral cut in it."""
     T.peca(bola(x, y, r, r * .96), pedra, z, r * .28, r * .8, .0011); e = mo.espiral(x, y, r * .78, r * .14, g, sent * voltas, 24); T.risco(e, [r * w, r * w * .7], cor, .9)
-
-
-def cacheado(T, P0, P1, n, r, pedra='lapis2', z=.014, sent=1, **k):
-    """A row of curls between two points."""
-    for t in np.linspace(0, 1, n): cacho(T, P0[0] + (P1[0] - P0[0]) * t, P0[1] + (P1[1] - P0[1]) * t, r, pedra, z, sent, **k)
 
 
 def pluma(T, b, a, comp, larg, pedra, z=.01, curva_=0., ponta=None, raque='ouro', barbas=5, jun=.0011, red=.0018, ponta_de=.70, fim=.86):
@@ -402,32 +379,6 @@ def cabeca(T, x, y, k, g=0., vira=False, pele=PELE, cabelo='ebano', barba=None, 
                     for i in range(5): q = ab([(.32 - i * .03, .36 + i * .055), (.10 - i * .03, .43 + i * .045), (-.12 - i * .03, .33 + i * .06), (-.30 - i * .03, .10 + i * .07)], 8); T.risco(q, [.010, .018, .010], '#000000', .9, .7)
             T.peca(fita([(.335, .33), (.15, .375), (-.06, .30), (-.34, .10)], .055), 'ouro', z + .006, .003, .02)
         if touca: touca(T, z + .004)
-
-
-def coroa_chifres(T, z, pares=3, base='ouro', alto=.62, topo='cornalina'):
-    """The horned crown of a god or a guardian: a tall cap, its horns climbing in pairs to the front."""
-    c = cv([(-.38, .20), (-.40, .42), (-.30, .36 + alto * .7), (-.10, .40 + alto), (.10, .38 + alto), (.27, .34 + alto * .7), (.34, .40), (.32, .30), (.10, .36), (-.10, .28)], 7)
-    with T.corpo((c, .010, .12)):
-        T.peca(c, 'osso', z, .003, .03)
-        with T.dentro(c):
-            for i in range(4): T.peca(fita([(.36, .345 + i * .16 + .0), (.10, .40 + i * .16), (-.14, .33 + i * .16), (-.42, .19 + i * .16)], .040), ('lapis', 'cornalina')[i % 2], z + .0015, .002, .02, .0009)
-    for i in range(pares):
-        b = .40 + i * alto * .24
-        T.peca(fita([(-.36 + i * .05, b - .10), (-.16, b - .025 + .02), (.10, b + .03), (.30 - i * .03, b + .05), (.43 - i * .05, b + .16), (.38 - i * .05, b + .28)],
-               [.055, .075, .085, .080, .055, .010]), base, z + .005 + i * .0006, .005, .035)
-    T.peca(fita([(.345, .315), (.15, .365), (-.06, .29), (-.37, .135)], .065), base, z + .004, .003, .02)
-    for j in range(7): q = ab([(.335, .32), (.15, .365), (-.06, .29), (-.36, .14)], 8)[j * 4]; T.peca(bola(q[0], q[1], .021), 'lapis' if j % 2 else topo or 'cornalina', z + .008, .002, .01, .0007)
-    if topo: T.peca(cv([(-.08, .39 + alto), (-.02, .52 + alto), (.06, .39 + alto)], 5), topo, z + .001, .003, .02)
-
-
-def elmo(T, z, metal='cobre', crista=None):
-    """The copper helmet of a foot soldier: a smooth dome that comes to a point, its nape and its brow band."""
-    c = cv([(-.40, .10), (-.41, .32), (-.30, .55), (-.10, .72), (.0, .82), (.06, .73), (.22, .58), (.33, .42), (.345, .33), (.12, .38), (-.05, .28), (-.10, .10), (-.12, -.14), (-.28, -.17), (-.38, -.10)], 7)
-    with T.corpo((c, .016, .16)): T.peca(c, metal, z, .003, .03)
-    T.risco(ab([(.0, .80), (-.06, .60), (-.20, .40), (-.26, .10)], 6), [.004, .014, .010, .004], RISCO, .7, .6)
-    T.peca(fita([(.355, .345), (.14, .395), (-.045, .30), (-.10, .14), (-.115, -.12)], .050), 'ouro2' if metal == 'cobre' else 'cobre', z + .003, .003, .02)
-    q, d, _ = anda(ab([(.34, .35), (.14, .395), (-.045, .30), (-.10, .14), (-.115, -.12)], 8), n=11); [T.tinta(bola(a, b, .011), RISCO, .9, .8) for a, b in q]
-    T.peca(bola(.0, .84, .035, .045), metal, z + .001, .004, .02)
 
 
 def braco(T, P, larg, pele=PELE, z=.016, manga=None, corte_=.5, bra=None, alto=.010, w0=None):
