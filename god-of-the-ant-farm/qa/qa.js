@@ -3785,6 +3785,15 @@
 (function (G) {
   // (the acts that are a stance on purpose: the stance is their pose)
   const STAND = new Set(['', 'stand', 'idle', 'sleep', 'zzz', 'run', 'carry', 'haul', 'lift', 'drag', 'hold', 'carry2', 'arrange', 'give']);
+  // (a point on a flight of stairs — over its run, at its own height there, 35 cm at most —: not in the hole of the storey above, T-2426)
+  function noLance(p, x, z, y) {
+    const yOf = k => (p.levels.find(l => l.lv === k) || {}).y;
+    return (p.stairs || []).some(st => {
+      const ax = st.b[0] - st.a[0], az = st.b[1] - st.a[1], q = ax * ax + az * az, y0 = yOf(st.lv0), y1 = yOf(st.lv1); if (st.kind === 'degraus' || !(q > 0) || y0 === undefined || y1 === undefined) return false;
+      const u = ((x - st.a[0]) * ax + (z - st.a[1]) * az) / q; if (u < 0 || u > 1) return false;
+      return Math.abs((x - st.a[0]) * az - (z - st.a[1]) * ax) / Math.sqrt(q) < (st.w || 1) / 2 + 0.1 && Math.abs(y - (y0 + (y1 - y0) * u)) < 0.35;
+    });
+  }
   const inv = function (add, s) {
     const A = G.Anim3D, V3 = G.Vida3D; if (!A || !A.stateOf || !V3 || !s || !s.villagers) return;
     let n = 0;
@@ -3815,7 +3824,7 @@
       if (!(v.inside > 0) || !B3.isOpen(v.inside) || vs.waySeat) continue;
       const b = s.buildings.get(v.inside), p = b && G.Space.planMade ? G.Space.planMade(b) : null; if (!p || !p.grid) continue;
       const pl = In.placeOf(v); if (pl && pl.it && (pl.it.spots[pl.q] || {}).on && !vs.way) continue; // (seated or lying on the piece: its place)
-      const y = (vs.Y || 0) - G.Space.plinth(b).y0; let lv = -1, bd = 0.3; for (const l of p.levels) { const d = Math.abs(y - l.y); if (d < bd) { bd = d; lv = l.lv; } } if (lv < 0) continue; // (on a flight)
+      const y = (vs.Y || 0) - G.Space.plinth(b).y0; let lv = -1, bd = 0.3; for (const l of p.levels) { const d = Math.abs(y - l.y); if (d < bd) { bd = d; lv = l.lv; } } if (lv < 0 || noLance(p, vs.X - b.x * TL, vs.Z - b.y * TL, y)) continue; // (on a flight, its last steps too: a hand below the storey above, over its hole — T-2426)
       const lx = vs.X - b.x * TL, lz = vs.Z - b.y * TL, n = p.grid.n, cx = Math.floor(lx / In.CS), cz = Math.floor(lz / In.CS), g = p.grid.lv[lv];
       if (g && cx >= 0 && cz >= 0 && cx < n && cz < n && BLOCK.includes(g[cz * n + cx]) && nw++ < 3) add('vida', 2, `#${v.id}: desenhado dentro de ${g[cz * n + cx] === In.CELL.WALL ? 'uma parede' : 'um móvel'} de ${b.type}#${b.id} (${lx.toFixed(2)}, ${lz.toFixed(2)}; ${vs.way ? 'no caminho ' + vs.way.kind : 'parado'})`);
     }

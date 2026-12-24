@@ -229,7 +229,7 @@ pedra lisa, 1,6). **Murais:** `mosaico-festa` (2,60 × 2,60, o navio de seixos),
 **A roupa e a lã.** Um modelo de roupa (`leito-roupa`, `cama-roupa`, `berco-roupa`) desenha-se junto do seu móvel pela porta `deita` da receita: na cor pintada
 onde o povo tem lã, na cor do couro curtido onde só tem couro, na do junco onde não tem nem um nem outro; tapete e cortina só com lã (a prova é a v17 da `sala.js`).
 
-### 6.2 O palácio vivido do romano — «a aula do mármore», dentro de casa (o grupo «corte», MEGAS de 6 MB)
+### 6.2 O palácio vivido do romano — «a aula do mármore», dentro de casa (o grupo «corte», 5,99 de 6 MB)
 
 Onde vai cada coisa é da planta (`S.itens`); a receita é o `js/sala-romano-corte.js`. As peças são **vazias**: o que há nelas é do mundo, pelas âncoras.
 As medidas são largura × fundo × altura, em metros; a frente olha para +Z, a origem no chão. Uma peça só se estica à medida onde diz.
