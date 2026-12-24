@@ -249,6 +249,14 @@ def prisma(a, b, tampas=True):
     a, b = [np.asarray(q, float) for q in (a, b)]; q = [(a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]) for i in range(4)]; return q + ([tuple(b), tuple(a[::-1])] if tampas else [])
 
 
+def elo_longe(l):
+    """A chain's link from afar: a ring of four straight bars, three-sided, where the near one passes (the reduction flattened it)."""
+    C = [(-.018, -.050), (.018, -.050), (.018, .050), (-.018, .050)]; r = .0062; V = [(x * (1 + c * r / .018), y * (1 + c * r / .050), z * r) for x, y in C for c, z in ((1., 0.), (-.5, .87), (-.5, -.87))]; T = []
+    for i in range(4):
+        for k in range(3): a, b, c, d = i * 3 + k, i * 3 + (k + 1) % 3, (i + 1) % 4 * 3 + k, (i + 1) % 4 * 3 + (k + 1) % 3; T += [(a, c, b), (b, c, d)]
+    return f.fecha_normais(f.Malha(np.float32(V), np.int32(T), uv=np.repeat(np.float32(l.uv)[l.tri()[0]].mean(0, keepdims=True), 12, 0)), 80)
+
+
 def cabeca_longe(l):
     R = lambda x, y0, y1, z: [(-x, y0, z), (x, y0, z), (x, y1, z), (-x, y1, z)]; H = [q for s in (1, -1) for q in prisma([(s * .10 + a * .035, .245 + b * .035, -.16) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(s * .09 + a * .040, .140 + b * .035, .38) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], False)]
     return f.junta([solido(l, prisma(R(.135, -.19, .17, -.07), R(.075, -.13, .06, .70)), v3(.13, .0, .12)), solido(l, H, v3(.10, .26, .0))])
@@ -459,7 +467,7 @@ def miudos(tam=0):
 
 # ------------------------------ by the feast's fire ------------------------------
 def _fogo(tam):
-    """What serves the hall: the cauldron on its chain over the long fire, the stave pail, the rack the horns stand in — all of them empty."""
+    """What serves the hall: the cauldron on its chain over the long fire, the stave pail — empty."""
     L = []; k = .6; F_ = .0036; fino_ = lambda P, n: np.array([q for a_, b2 in zip(P[:-1], P[1:]) for q in np.stack([np.linspace(a_[0], b2[0], n), np.linspace(a_[1], b2[1], n)], 1)[:-1]] + [P[-1]])
     # ---- the cauldron: beaten sheets, a row of rivets at each seam, a thick rim turned out, two eared plates, the bail and its hook
     B = f.suave(np.array([(.004, .000, 0), (.120, .012, 0), (.235, .062, 0), (.318, .160, 0), (.340, .265, 0), (.318, .345, 0), (.302, .385, 0)]), 60)[:, :2]; fora = [tuple(q) for q in B]; aba = [(.318, .400), (.340, .412), (.345, .424), (.332, .430), (.300, .420), (.288, .400)]; dentro = [(.292, .385), (.322, .330), (.328, .262), (.300, .165), (.225, .078), (.115, .028), (.004, .016)]
@@ -479,10 +487,6 @@ def _fogo(tam):
     def balde(U, V, A_, Y): fo = V < .455; h = vime(Y, A_, (.040, .150, .262), .0125, .0085, 22) * fo; return aduelas(A_, .16, 13, .0022) + h, _z({'gasto': passo(.001, .004, h)}, U.shape)
     L.append(Peca('balde', f.torno(pr, 520, balde), torneado(np.array([(.002, 0), (R(0) + .002, 0), (R(.150) + .004, .150), (R(y1) + .002, y1 + .003), (R(y1) - .014, y1 + .003), (R(.03) - .014, .030), (.002, .030)]), 24, 42), id=5, gaiola=.010, peso=1.1, modelo='b'))
     L.append(pau('aba', .016, .105, .060, [T4(sx * (R(y1) - .006), y1 + .030, 0) for sx in (1, -1)], 5, .006, lambda q, a, b: -.006 * (np.hypot(a, b - .022) < .010) * (q in 'xX'), F_, peso=.8, modelo='b')); b_ = np.linspace(0, PI, 60); barra('alca', np.stack([np.cos(b_) * (R(y1) + .012), y1 + .052 + np.sin(b_) * .155, 0 * b_], 1), .0085, 120, 13, 6, .9, 'b'); L[-1].id = 3
-    # ---- the rack: two boards on a foot, a rail with six hollows where a horn's belly rests, a lower one for its point
-    def calha(p_): return lambda q, a, b: -.030 * passo(.046, .030, np.abs(np.mod(a / .130, 1) - .5) * .130) * (q == 'Y') * (np.abs(a) < .39) + velha(41, .8, .06, .6)(q, a, b)
-    L.append(pau('pe-r', .040, .860, .150, [T4(sx * .415, .445, 0) for sx in (1, -1)], 3, .010, lambda q, a, b: velha(43, .86, .15, .8)(q, a, b) - .0050 * (np.abs(np.abs(a if q in 'zZ' else b) - .052) < .004) * (q in 'xX'), F_, peso=.7, modelo='r')); L.append(pau('base-r', .062, .050, .340, [T4(sx * .415, .025, 0) for sx in (1, -1)], 3, .012, None, F_, peso=.6, modelo='r'))
-    L.append(pau('calha', .800, .055, .110, [T4(0, .800, 0), T4(0, .330, 0)], 3, .010, calha(0), F_, peso=.9, modelo='r')); a, l = cabeca(1., 420, .0085, .12); L.append(Peca('fera-r', a, l, [T4(sx * .415, .860, 0, sx * PI / 2, .12, s=.150) for sx in (1, -1)], id=4, gaiola=.022, peso=.45, modelo='r'))
     L = [q if q.alta.A.keys() >= set(MASC) else (zz(q.alta), q)[1] for q in L]; dens = f.empacota(L, tam, 3); print('  fogo: %.0f pontos/m, %s' % (dens, {p.nome: (len(p.leve.tri()), len(p.vezes)) for p in L}), flush=True); return L, f.grava(L, tam, MASC, ao_longe=.12, ao_perto=.02), dens
 
 
@@ -490,8 +494,8 @@ def _fogo(tam):
 def fogo(tam=0):
     p, m, dens = assado('fogo', lambda: _fogo(tam or (TAM or 1024))); T = t.Tela(m, dens); no.carvalhos(T, (3,), ()); T.poe(t.madeira(T, (0, 1, 0), '#b98d58', '#7a5530', esc=.0045, rug=.62, s=83), T.id(5) * 1.); T.poe(t.madeira(T, (0, 1, 0), '#c79a5c', '#7d5630', esc=.004, rug=.55, s=61), T.id(5) * T['gasto'] * .9); tinge(T, (), (), (), 47, 4)
     fe = T.id(1, 2); T.poe(t.ferro(T, (.155, .145, .135), .50, 7), fe); n = t.ruido(T.P, .09, 85, 3); T.cor = t.mist(T.cor, T.cor * np.float32((.42, .40, .38)), T.id(1) * passo(.34, .08, T.P[..., 1]) * (.6 + .5 * n)); a = passo(.25, 1.25, T.aresta) * fe; T.cor = t.mist(T.cor, np.float32((.44, .41, .38)), a * .7); T.rug = t.mist(T.rug, .30 + 0 * T.rug, a)   # (soot under it, the rim and the rivets rubbed bright)
-    L_ = lambda q: [x for x in p if x.modelo == q]; lg = {'panela': 150, 'arco': 34, 'orelha': 0, 'gancho': 0, 'elo': 8, 'balde': 60, 'aba': 0, 'alca': 16, 'pe-r': 12, 'base-r': 12, 'calha': 12, 'fera-r': cabeca_longe}
-    guarda('fogo', {'fogo-corte': dict(t=no.meia(T.fim(ao=.95)))}, {n: dict(lods=niveis(L_(q), lg), anc=a) for n, q, a in (('caldeirao', 'c', dict(gancho1=(0, .930, 0), nicho1=(0, .030, 0, .52, .34, .52))), ('corrente', 'e', {}), ('balde', 'b', dict(nicho1=(0, .032, 0, .24, .24, .24))), ('porta-cornos', 'r', {'gancho%d' % (i + 1): ((i - 2.5) * .130, .800, 0) for i in range(6)}))})
+    L_ = lambda q: [x for x in p if x.modelo == q]; lg = {'panela': 190, 'arco': 72, 'orelha': 24, 'gancho': 40, 'elo': elo_longe, 'balde': 60, 'aba': 0, 'alca': 16}
+    guarda('fogo', {'fogo-corte': dict(t=no.meia(T.fim(ao=.95)))}, {n: dict(lods=niveis(L_(q), lg), anc=a) for n, q, a in (('caldeirao', 'c', dict(gancho1=(0, .930, 0), nicho1=(0, .030, 0, .52, .34, .52))), ('corrente', 'e', {}), ('balde', 'b', dict(nicho1=(0, .032, 0, .24, .24, .24))))})
 
 
 if __name__ == '__main__': A.main()

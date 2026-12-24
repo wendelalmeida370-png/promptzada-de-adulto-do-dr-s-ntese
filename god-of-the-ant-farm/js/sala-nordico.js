@@ -152,7 +152,7 @@
     // (the great door's own jambs: the row of windows over it leaves its frame no width)
     if (paredeDe(S, 'frente')) for (const v of K.vaos('frente')) if (v.tipo !== 'janela' && v.u1 - v.u0 > 1.5 && Math.min(...K.vaos('frente').filter(q => q !== v && q.y0 > 1).map(q => q.y0), 9) < v.y1 + 0.3) for (const s of [-1, 1]) estaca(S, K, 'frente', s < 0 ? v.u0 - R0 - 0.02 : v.u1 + R0 + 0.02, 0.02, v.y1 - 0.12);
     if (xs.length) for (const s of [-1, 1]) { const a = Math.max(...xs) + 0.42, b = W - 0.1, r = s < 0 ? [-b, -D + 0.1, -a, D - 0.1] : [a, -D + 0.1, b, D - 0.1]; K.piso({ tile: 'junco', r, y: 0.018, cor: '#b39474' }); K.cercadura('degrau', { r, w: 0.12, y: 0.02 }); }
-    pecas(S, K); festa(S, K); serve(S, K, e); K.fachos(); void X;
+    pecas(S, K); festa(S, K); serve(S, K); K.fachos(); void X;
   }
   // (a flat ceiling: the boards on carved beams)
   function plano(S, K, o) { o = o || {}; K.teto({ tile: 'tabua-teto', cor: o.cor || CLARO }); K.vigas({ eixo: S.W < S.D ? 'x' : 'z', passo: o.passo || 1.2, sec: [0.2, 0.24], trim: 'frechal' }); for (const [i, c] of S.colunas.entries()) poste(S, K, c, S.H - 0.27, i); }
@@ -209,14 +209,12 @@
 
   // the night of feast (§9, D-1084): the boards on their trestles and the long benches the world has set up in the hall, a checked cloth over each bench. Without them, nothing
   const emFesta = S => S.itens.some(q => q.kind === 'mesa-cavalete' && q.d > 0.3);
-  // what serves the feast, empty (D-1094): the cauldron drawn up on its chain over the third of the fire nearest the door — from a pole laid across the ties —; behind the lords, on the dais's back strip, the horns' rack and two pails
-  function serve(S, K, e) {
-    if (!emFesta(S) || !K.tem('modelo', 'caldeirao')) return; const f = S.itens.find(q => q.kind === 'fogo-comprido'), t = S.itens.find(q => q.as === 'trono');
+  // what serves the feast, empty (D-1094): the cauldron drawn up on its chain over the third of the fire nearest the door — from a pole laid across the ties —; a pail under each long table, between its trestles
+  function serve(S, K) {
+    if (!emFesta(S) || !K.tem('modelo', 'caldeirao')) return; const f = S.itens.find(q => q.kind === 'fogo-comprido');
     if (f && S.tem('ferro')) { const c = Math.abs(Math.sin(f.ry)) > 0.5, lz = (c ? f.w : f.d) / 2, z = f.z + lz * 0.55, y = 2.72, tr = S.telhado ? S.colunas.map(q => q.z) : [], a = Math.max(-S.D / 2, ...tr.filter(q => q < z)), b = Math.min(S.D / 2, ...tr.filter(q => q > z)), y1 = S.telhado ? 4.96 : S.H - 0.12; K.trave([f.x, y1, a], [f.x, y1, b], [0.13, 0.13], { tile: 'tabua-teto', cor: [1.1, 1.0, 0.9] });
       K.modelo('caldeirao', { p: [f.x, y, z], ry: 0.4 }); const topo = y + 0.915, n = Math.ceil((y1 - topo) / 1.0); for (let i = 0; i < n; i++) K.modelo('corrente', { p: [f.x, topo + (y1 - topo) * i / n, z], ry: 0.4, k: [1, (y1 - topo) / n, 1] }); }
-    if (e && t) { let feito = 0; const F = S.lados.fundo, luz = S.itens.filter(q => q !== t && !/^estrado|^mesa|^banco/.test(q.kind) && q.z < -S.D / 2 + 0.8).map(q => [q.x - q.w / 2 - 0.05, q.x + q.w / 2 + 0.05]); for (const s of [1, -1]) {
-      let q = null; const [x0, x1] = s > 0 ? [t.x + 1.4, e.x1 - 0.05] : [e.x0 + 0.05, t.x - 1.4]; for (const r of livres(S, K, 'fundo', 0.1, 1.5)) for (const v of luz.reduce((rs, l) => rs.flatMap(w => [[w[0], Math.min(w[1], l[0])], [Math.max(w[0], l[1]), w[1]]]), [[Math.max(r[0], x0), Math.min(r[1], x1)]])) if (!q || v[1] - v[0] > q[1] - q[0]) q = v; // (the longest stretch of the strip with no door and no lamp)
-      if (!q || q[1] - q[0] < 0.4) continue; const u = (q[0] + q[1]) / 2, p = x => em(F, x, e.h + 0.012, 0.25); if (q[1] - q[0] < 1.0) K.modelo('balde', { p: p(u), ry: 0.6 * s }); else if (feito++) { for (const o of [-0.22, 0.24]) K.modelo('balde', { p: p(u + o), ry: 0.5 + o * 3 }); } else K.modelo('porta-cornos', { p: p(u) }); } }
+    for (const it of S.itens) if (it.kind === 'mesa-cavalete' && it.d > 0.6) K.modelo('balde', { p: noMovel(it, it.w / 2 - 0.62, 0.02, 0.05), ry: it.ry + 0.6, k: 0.92 });
   }
   function festa(S, K) {
     for (const it of S.itens) if (it.kind === 'mesa-cavalete') { if (it.d < 0.3) K.item(it, 'mesa-cavalete-guardada'); else K.item(it, 'mesa-cavalete', { k: [Math.min(1, it.w / 3), 1, Math.min(1, it.d / 0.79)] }); }
@@ -227,7 +225,7 @@
   // (the banded wool down the middle of a feast's table: a hand from each edge, its two ends hanging, a little uneven — its blue and white band along the middle, a light on the dark boards)
   function caminho(S, K, it) {
     const w = it.w / 2 + 0.014, d = Math.min(0.2, it.d / 2 - 0.13), q = 0.26, T = w * 2 + q * 2, n = Math.round(w * 20) + 10, h = it.h + 0.02, f0 = sorte(S, Math.round(it.x * 10 + it.z * 100) + 3) * 6;
-    K.superficie({ tile: 'la', cor: [1.75, 1.7, 1.55], dupla: 1, corte: 'trama', nu: n, nv: 6, f: (a, b) => { const s = vinco(a, n, 5, w, q), l = s < q ? -1 : 1, c = s < q ? q - s : Math.max(0, s - q - w * 2), x = Math.max(-w, Math.min(w, s - q - w)); return noMovel(it, x + l * (0.012 + 0.01 * Math.sin(b * 9 + f0)) * c / q, h - c * (1 + 0.05 * Math.sin(b * 5 + f0)) + (c ? 0 : 0.002 * Math.sin(s * 5 + b * 3 + f0)), (b * 2 - 1) * d + 0.008 * Math.sin(s * 2.3 + f0)); }, uv: (a, b) => [a * T / 1.2, (0.074 + (b * 2 - 1) * d) / 1.2], sh: (a, b) => { const s = a * T; return s < q || s > T - q ? 0.8 + 0.1 * Math.sin(b * 9 + f0) : 1; } });
+    K.superficie({ tile: 'la', cor: [1.3, 1.22, 1.12], dupla: 1, corte: 'trama', nu: n, nv: 6, f: (a, b) => { const s = vinco(a, n, 5, w, q), l = s < q ? -1 : 1, c = s < q ? q - s : Math.max(0, s - q - w * 2), x = Math.max(-w, Math.min(w, s - q - w)); return noMovel(it, x + l * (0.012 + 0.01 * Math.sin(b * 9 + f0)) * c / q, h - c * (1 + 0.05 * Math.sin(b * 5 + f0)) + (c ? 0 : 0.002 * Math.sin(s * 5 + b * 3 + f0)), (b * 2 - 1) * d + 0.008 * Math.sin(s * 2.3 + f0)); }, uv: (a, b) => [a * T / 1.2, (0.074 + (b * 2 - 1) * d) / 1.2], sh: (a, b) => { const s = a * T; return s < q || s > T - q ? 0.8 + 0.1 * Math.sin(b * 9 + f0) : 1; } });
   }
   trono.quer = (p, m) => { const n = p.items.filter(q => q.room === m.id && q.kind === 'mesa-cavalete' && q.d > 0.3).length; return n ? { grupo: 'corte', sinal: 'festa' + n } : null; };
   // (a cloth over a bench: laid on its seat, its two falls a hand long, a little uneven)

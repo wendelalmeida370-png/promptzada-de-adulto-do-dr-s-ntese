@@ -2,7 +2,7 @@
 # byte; D-1251). What each does is what the generator now does too — nordico_b.py, nordico_fora.py, nordico_festa.py —, on what is in the file:
 #   VENV/bin/python arte/nobre/povos/nordico_remenda.py escudos     the shields' faces (nordico_talha.escudo) in the hall's picture and in the front's
 #   VENV/bin/python arte/nobre/povos/nordico_remenda.py trama       the household's cloth, from nordico_corte_plano.py's draft
-#   VENV/bin/python arte/nobre/povos/nordico_remenda.py fogo        the cauldron, its chain, the pail, the horns' rack, from nordico_festa.py's draft
+#   VENV/bin/python arte/nobre/povos/nordico_remenda.py fogo        the cauldron, its chain, the pail, from nordico_festa.py's draft
 #   VENV/bin/python arte/nobre/povos/nordico_remenda.py portas      the leaves of the ruler's bed folded back along its two sides
 import os, sys
 import numpy as np
@@ -48,8 +48,8 @@ def poe(arq, tex, a, q):
 
 
 def escudos():
-    d, a = repinta('nobre-nordico-4.js', 'paredes-4', 'escudo-%d', .45, .3); poe('nobre-nordico-4.js', 'paredes-4', a, 62)
-    d, a = repinta('nobre-nordico-3.js', 'fora', 'escudo-fora-%d', .43, .3); poe('nobre-nordico-3.js', 'fora', a, 78)
+    d, a = repinta('nobre-nordico-4.js', 'paredes-4', 'escudo-%d', .45, .3); poe('nobre-nordico-4.js', 'paredes-4', a, 50)
+    d, a = repinta('nobre-nordico-3.js', 'fora', 'escudo-fora-%d', .43, .3); poe('nobre-nordico-3.js', 'fora', a, 64)
 
 
 def portas():
