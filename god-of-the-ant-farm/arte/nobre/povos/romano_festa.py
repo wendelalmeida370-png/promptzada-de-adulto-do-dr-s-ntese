@@ -139,12 +139,21 @@ def patada(e=1.0, garra=True):
     return Q
 
 
+def pata(e=1.0):
+    """A great cat's paw, short and broad, .094 wide, .112 long, .050 high at e = 1, its heel at the origin, facing +Z: four round toes held together, a short claw half drawn in each."""
+    q = lambda x, y, z: (x * e, y * e, z * e); r = lambda *k: tuple(np.array(k) * e); Q = [E(q(0, .024, .026), r(.0400, .0235, .0420), 0), E(q(0, .038, .010), r(.0290, .0220, .0300), .016 * e)]
+    for k in (-1.5, -.5, .5, 1.5):
+        x = k * .0226; z = .064 + (.012 if abs(k) < 1 else 0); Q += [TB([q(x * .70, .0350, z - .046), q(x * .93, .0325, z - .016), q(x, .0205, z + .008)], np.array([.0120, .0142, .0128]) * e, .008 * e), E(q(x * 1.01, .0145, z + .010), r(.0128, .0140, .0140), .004 * e), TB([q(x * 1.01, .0190, z + .0190), q(x * 1.02, .0120, z + .0262), q(x * 1.02, .0060, z + .0272)], np.array([.0038, .0030, .0010]) * e, .0012 * e)]
+    for k in (-1, 0, 1): x = k * .0226; Q += [SU([q(x * .92, .0440, .046), q(x, .0370, .070), q(x * 1.02, .0100, .094)], np.array([.0006, .0017, .0024]) * e, .0035 * e)]
+    return Q
+
+
 ALT_MESA = .452
 def monopode(h=.0016):
     """One leg of the table: a great paw, the shank drawn back and the thigh swelling into a cup of acanthus; out of it the breast, the neck and the head of a panther, a bracket of the bronze behind the head to bear the marble.
     Facing +Z, y 0 the floor, ALT_MESA the marble. → (body, leaves (high, light), the head's matrix)."""
-    Q = posto(patada(1.02), M4(0, 0, .012)) + [TB([(0, .050, .016), (0, .100, .001), (0, .155, -.004), (0, .205, .008), (0, .245, .012)], [.0300, .0215, .0265, .0375, .0390], .012, n=40), TB([(0, .062, -.014), (0, .115, -.026), (0, .165, -.034), (0, .195, -.030)], [.0085, .0070, .0075, .005], .010)]
-    for s in S2: Q += [TB([(.0190 * s, .205, .028), (.0195 * s, .150, .016), (.0140 * s, .090, .020)], [.0110, .0100, .0045], .010), SU([(.0085 * s, .185, .042), (.0075 * s, .130, .026), (.0065 * s, .080, .036)], .0025, .007)]
+    Q = posto(pata(1.0), M4(0, .021, -.006)) + [u(f.RBox(v3(0, .0095, .042), (.0540, .0095, .0650), .004), .0005), TB([(0, .056, .010), (0, .086, -.012), (0, .122, -.026), (0, .160, -.020), (0, .205, .002), (0, .245, .012)], [.0300, .0262, .0250, .0285, .0375, .0400], .014, n=50), TB([(0, .050, -.012), (0, .092, -.040), (0, .128, -.049), (0, .172, -.040), (0, .200, -.026)], [.0110, .0090, .0105, .0080, .005], .012), E((0, .118, -.044), (.0130, .0190, .0110), .012), TB([(.0385 * math.sin(a), .184, .004 + .0385 * math.cos(a)) for a in np.linspace(0, TAU, 25)], .0062, .002, liso=False)]
+    for s in S2: Q += [TB([(.0200 * s, .215, .022), (.0205 * s, .165, .000), (.0150 * s, .105, -.008)], [.0120, .0110, .0050], .010), SU([(.0085 * s, .190, .034), (.0075 * s, .135, .004), (.0065 * s, .080, .024)], .0022, .008), SU([(.0270 * s, .175, -.020), (.0235 * s, .125, -.034), (.0190 * s, .080, -.022)], .0030, .008)]
     Q += [TB([(0, .240, .010), (0, .285, .020), (0, .325, .024), (0, .362, .020)], [.0400, .0420, .0370, .0330], .012, n=30), E((0, .292, .034), (.0310, .0400, .0260), .012), TB([(0, .330, -.004), (0, .375, -.020), (0, .412, -.026), (0, .440, -.026)], [.0290, .0190, .0165, .0215], .012), u(f.RBox(v3(0, ALT_MESA - .006, -.026), (.0300, .0060, .0300), .004), .002), TB([(-.022, ALT_MESA - .018, -.026), (.022, ALT_MESA - .018, -.026)], .0065, .003), FU((0, .245, .060), (.0025, .040, .012), .010)]
     Q += posto(pantera(.9), M4(0, .3800, .0430, 0, .10, 0, .76)); m = f.barro(Q, h, it=2, pad=.01); V = m.V; q = (V - [0, .3800, .0430]) @ rot_x(.10) / .76; ax = np.abs(q[:, 0])
     ol = P(.0095, .0089, np.linalg.norm(np.stack([ax - .0195, q[:, 1] - .0165, q[:, 2] - .0352], 1), axis=1)) * (q[:, 2] > .036)
@@ -152,11 +161,12 @@ def monopode(h=.0016):
     from scipy import spatial; N = m.normais(); on = (V[:, 1] > .262) & (V[:, 1] < .425) & (V[:, 2] > -.022) & ~((q[:, 2] > .020) & (q[:, 1] > -.05)) & (N[:, 1] < .95); idx = np.nonzero(on)[0]; rs = np.random.default_rng(5); idx = idx[rs.permutation(len(idx))]; kd = spatial.cKDTree(V[idx]); tom = np.zeros(len(idx), bool); esc = []
     for i in range(len(idx)):
         if tom[i]: continue
-        esc.append(idx[i]); tom[kd.query_ball_point(V[idx[i]], .0155)] = True
-    C = V[esc]; d, i = spatial.cKDTree(C).query(V); e = V - C[i]; Ni = N[np.array(esc)][i]; a1 = nrm(np.cross(Ni, [.13, 1, .2])); a2 = np.cross(Ni, a1); an = np.arctan2((e * a1).sum(1), (e * a2).sum(1)); fa = np.array(esc)[i] % 7; rr = d * (1 + .16 * np.sin(an * 2 + fa)); anel = P(.0016, .0008, np.abs(rr - .0048)) * P(-.35, -.05, np.sin(an * 3 + fa)); mancha = anel * on
+        esc.append(idx[i]); tom[kd.query_ball_point(V[idx[i]], .0170)] = True
+    C = V[esc]; d, i = spatial.cKDTree(C).query(V); e = V - C[i]; Ni = N[np.array(esc)][i]; a1 = nrm(np.cross(Ni, [.13, 1, .2])); a2 = np.cross(Ni, a1); an = np.arctan2((e * a1).sum(1), (e * a2).sum(1)); fa = np.array(esc)[i] % 7; mancha = np.maximum(P(.0006, -.0006, d - .0046 * (.52 + .48 * np.abs(np.cos(an * 2.5 + fa)))) * P(.0013, .0021, d), P(.0011, .0006, d)) * on
     m = m.desloca(-.0003 * mancha).marca(olho=ol, mancha=mancha, ouro=0 * ax); H, L = [], []
-    for a, w, l, y0, r in ((0, .074, .100, .196, .0425), (2.09, .070, .096, .196, .040), (-2.09, .070, .096, .196, .040), (1.05, .060, .082, .190, .038), (-1.05, .060, .082, .190, .038)):
-        al, lv = ro.folha_solta(w, l, [(r - .006, 0), (r + .001, l * .34), (r + .007, l * .68), (r + .019, l * .86), (r + .027, l * .80)], 3, quinas=15, miolo=3, esp=.0050, fundo=.0070, px=.0005, lado=.0, borda=.0016); R = M4(0, y0, .010, a); H.append(al.move(R)); L.append(lv.move(R))
+    # (a cup of five leaves laid to the thigh, only their tips turned out: standing free they were a ruff of spikes)
+    for a, w, l, y0, r, fr in ((0, .070, .098, .186, .0365, .010), (1.24, .066, .092, .186, .0375, 0), (-1.24, .066, .092, .186, .0375, 0), (2.5, .066, .088, .186, .0390, 0), (-2.5, .066, .088, .186, .0390, 0)):
+        al, lv = ro.folha_solta(w, l, [(r - .004, 0), (r + .0045, l * .30), (r + .0075 + fr * .5, l * .62), (r + .0120 + fr, l * .84), (r + .0190 + fr, l * .885), (r + .0235 + fr, l * .82)], 3, quinas=15, miolo=3, esp=.0050, fundo=.0070, px=.0005, lado=.012, borda=.0016); R = M4(0, y0, .008, a); H.append(al.move(R)); L.append(lv.move(R))
     return m, H, L
 
 
@@ -365,14 +375,17 @@ def _aparador(tam):
 @feito
 def aparador(tam=1024):
     """White marble, porphyry and thin gold; the griffins of the same stone, their beaks and claws gilded, their eyes inlaid."""
-    p, m, dens = assado('aparador', lambda: _aparador(tam)); T = t.Tela(m, dens); ou, po = T['ouro'], T['porf']; T.poe(t.marmore(T, K['marmore'], '#8b7f76', .30, .50, .40, .55, fino=.06)); T.poe(ro.porfiro(T), T.sob(po, ou)); T.suja('#4a3520', .50, .10, longe=.30); T.gasta(.30, 1.12); ol = T['olho']; T.poe((t.lin('#3a1d10'), .16, 0, 0), ol); T.poe(t.ouro(T, rug=.27, falha=.04), ou * (1 - ol)); tex = T.fim(ao=.94)
+    p, m, dens = assado('aparador', lambda: _aparador(tam)); T = t.Tela(m, dens); ou, po = T['ouro'], T['porf']; T.poe(t.marmore(T, K['marmore'], '#8b7f76', .30, .50, .40, .55, fino=.06)); y = T.P[..., 1]; cima = P(.75, .92, T.NO[..., 1]); plano = np.maximum(T.id(1), cima * (y > SOB + .02)); g = T.id(2)
+    # (the slab and the plinth of the marble of the halls' floors, violet in its veins; the steps' tops of green serpentine; the griffins stay white, the dark well down between their feathers, and every feather's edge a thread of gold)
+    T.poe(t.marmore(T, '#ece2d6', '#4d2c48', .34, .95, .28, .50, s=3, fino=.075), plano * (y < SOB + .02)); T.poe(t.marmore(T, '#4c6a55', '#b9c4a4', .16, .60, .26, .20, s=9, fino=.05), cima * (y > SOB + .02) * (T.id(5) < .5) * (g < .5)); T.poe(ro.porfiro(T), T.sob(po, ou)); T.suja('#4a3520', .50, .10, longe=.30); T.suja('#3a2616', 1.0, .10, mask=g * P(.06, .10, y), longe=.55); T.gasta(.30, 1.12)
+    fio = P(.46, .54, nd.gaussian_filter(T.aresta, .8)) * g * P(.30, .33, y) * P(.640, .625, y) * P(.030, .050, np.abs(T.P[..., 0])); ou = np.maximum(ou, fio); ol = T['olho']; T.poe((t.lin('#3a1d10'), .16, 0, 0), ol); T.poe(t.ouro(T, rug=.27, falha=.04), ou * (1 - ol)); tex = T.fim(ao=.94)
     y1, y2 = SOB + D1[2], SOB + D1[2] + D2[2]; guarda('aparador', dict(festa_aparador=dict(t=tex)), {'aparador-tacas': dict(lods=lods(p), anc=dict(apoio1=(0, SOB, .135, 1.30, .150), apoio2=(0, y1, -.014, 1.10, .115), apoio3=(0, y2, -.130, .86, .085)), set='festa_aparador')})
 
 
 # ------------------------------ the couch ------------------------------
 XP, ZP, YQ = .985, .362, .315             # (the legs' middles; the frame's under side: its top .075 over it)
 XC, AC, BC = -.028, .955, .386            # (the mattress: its middle, half its length and depth)
-def afunda(X, Z): return sum(np.exp(-((X - c) / .23) ** 2 - ((Z + .02) / .20) ** 2) for c in (-.70, 0, .70)) * .013
+def afunda(X, Z): return sum(np.exp(-((X - c) / .23) ** 2 - ((Z + .02) / .20) ** 2) for c in (-.70, 0, .70)) * .036
 
 
 def _leito(tam):
@@ -381,7 +394,7 @@ def _leito(tam):
     OV, CO, FA, RO = f.ovos(), f.contas(), f.folhas_agua(), f.roseta(512, 512, 8, 2); z0 = dict(ouro=0, marfim=0, olho=0, cord=0); CIMA = YQ + .075
     # the legs, turned of bronze: bells one over the other between thin discs
     Pp, C = f.perfil(('p', .001, 0), ('p', .022, 0), ('r', .025, .012, .5, 2), ('p', .015, .017), ('c', .017, .030, .3, 2), ('p', .040, .034), ('r', .040, .042, .5, 2), ('p', .019, .046), ('c', .043, .098, -.25, 3), ('r', .040, .108, .5, 2), ('p', .015, .112), ('p', .0135, .134), ('p', .034, .138), ('r', .034, .146, .5, 2), ('p', .015, .150), ('c', .047, .222, -.25, 3), ('r', .044, .234, .5, 2), ('p', .017, .238), ('p', .016, .258), ('p', .030, .262), ('r', .030, .270, .5, 2), ('p', .020, .274), ('c', .036, .308, -.2, 2), ('p', .036, YQ), h=.0009)
-    C = magro(Pp, 26)
+    C = magro(Pp, 21)
     def rp(U, V, an, y):
         d = 0 * U; ou = 0 * U
         for a, b, n in ((.0345, .0415, 16), (.1385, .1455, 14), (.2625, .2695, 12)): k = P(a - .0005, a + .0006, y) * P(b + .0005, b - .0006, y); d = d + le_img(CO, an / TAU * n, np.clip((y - a) / (b - a), 0, 1), 1.0, 1.0) * k * .0022; ou = np.maximum(ou, k * .0)
@@ -412,8 +425,8 @@ def _leito(tam):
     mf = np.maximum(ram, P(.05, .3, fl)) * dentro; Hf = bo * .0034 + np.maximum(fl * .0016, ram * .0010) * dentro - .0010 * dentro; al, lv = f.recorte(Hf.astype(np.float32), D.astype(np.float32), w, hh, .022, quinas=40, miolo=7, passo_=.0008, mascaras=dict(ouro=P(.2, .5, bo).astype(np.float32), marfim=mf.astype(np.float32))); al.marca(olho=0, cord=0); dx = w / 2 - .062
     M = mat(t=(.795 + dx, CIMA + .002, zf)); add('voluta', al, f.fecha_normais(lv, 55), [M, D4(1, 1, -1) @ M], id=1, gaiola=.007, peso=1.2)
     Pr, Cr = f.perfil(('p', .001, .0085), ('p', .0400, .0070), ('p', .0410, .0125), ('r', .0465, .0155, .4, 2), ('r', .0525, .0115, .4, 2), ('p', .0540, .0020), h=.0006); Pr, Cr = Pr[::-1], np.array([(.0540, .0020), (.0525, .0115), (.0465, .0155), (.0410, .0125), (.0400, .0070), (.001, .0085)]); an_ = f.torno(Pr, 300, lambda U, V, an, y: (0 * y, dict(z0, ouro=y > .0128))); al_ = f.torno_leve(Cr, 20, quina=60); R = mat(rot_x(Q90), (.795, CIMA + .054, zf + .004)); add('medalhao', an_, al_, [R, D4(1, 1, -1) @ R], id=1, gaiola=.005, peso=1.2)
-    bu = busto(.0008 if fino else .0013); B = M4(.795, CIMA + .021, zf + .0125, 0, 0, 0, 1.22); add('busto', bu.move(B), f.leve_de(bu.move(B), 200, .0022), [np.eye(4), D4(1, 1, -1)], id=1, gaiola=.006, peso=1.7)
-    mu, cri, hed = mula(.0009 if fino else .0014); G = M4(.995 + .0390, CIMA + .160 + .041, zf + .0105, 1.32, 0, 0, .68); a = f.junta(mu, *[q.marca(ouro=0, olho=0) for q in cri], *[q.marca(olho=0) for q in hed]).move(G); a.marca(marfim=0, cord=0); add('mula', a, f.leve_de(a, 480, .0019, peso=lambda V: 0 * V[:, 0] + .5), [np.eye(4), D4(1, 1, -1)], id=1, gaiola=.007, peso=1.55)
+    bu = busto(.0008 if fino else .0013); B = M4(.795, CIMA + .021, zf + .0125, 0, 0, 0, 1.22); add('busto', bu.move(B), f.leve_de(bu.move(B), 170, .0022), [np.eye(4), D4(1, 1, -1)], id=1, gaiola=.006, peso=1.7)
+    mu, cri, hed = mula(.0009 if fino else .0014); G = M4(.995 + .0390, CIMA + .160 + .041, zf + .0105, 1.32, 0, 0, .68); a = f.junta(mu, *[q.marca(ouro=0, olho=0) for q in cri], *[q.marca(olho=0) for q in hed]).move(G); a.marca(marfim=0, cord=0); add('mula', a, f.leve_de(a, 400, .0019, peso=lambda V: 0 * V[:, 0] + .5), [np.eye(4), D4(1, 1, -1)], id=1, gaiola=.007, peso=1.55)
     # between the scrolls: a board of dark wood bent along them, a bar under the mules' necks
     Lt = Lb[40:] + [.795, CIMA + .002]; tx = nrm(np.gradient(Lt, axis=0)); no = np.stack([tx[:, 1], -tx[:, 0]], 1); arc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Lt, axis=0), axis=1))])
     def tab(n, m, sg): q = f.reparte(Lt + no * sg * .006, n); z = np.linspace(-zf + .005, zf - .005, m); s = np.linspace(0, arc[-1], n); return f.grade(np.stack([np.broadcast_to(q[:, 0][:, None], (n, m)), np.broadcast_to(q[:, 1][:, None], (n, m)), np.broadcast_to(z, (n, m))], -1), uv=np.stack(np.meshgrid(s, z + zf, indexing='ij'), -1), vira=sg < 0)
@@ -426,13 +439,13 @@ def _leito(tam):
     def cor(X, Y): n = 12; a, b = X * n, Y * n; ca, cb = np.abs((a % 1) - .5), np.abs((b % 1) - .5); s = ((np.floor(a) + np.floor(b)) % 2) * 2 - 1; return .004 * np.where(s > 0, P(.47, .38, ca), P(.47, .38, cb)) - .006 * ((ca > .45) & (cb > .45)), dict(z0)
     add('correias', f.placa(XP, .74, 420, 300, cor).r(rot_x(Q90)).t(XP / 2, YQ + .012, 0), f.placa(XP, .74, 2, 2).r(rot_x(Q90)).t(XP / 2, YQ + .012, 0), [np.eye(4), D4(-1, 1, 1), D4(1, -1, 1) @ mat(t=(0, -2 * YQ - .030, 0))], id=9, gaiola=.009, peso=.25)
     # the mattress, a quarter of it: wool stuffed and stitched through in rows, a cord round its two edges, pressed where three lie
-    Pm = np.concatenate([[[-.018, 0]], [[-.018 + .018 * math.sin(a), .020 - .020 * math.cos(a)] for a in np.linspace(.2, Q90, 12)], [[.004 * math.sin(b * math.pi), .020 + .092 * b] for b in np.linspace(.04, .96, 70)], [[-.024 + .024 * math.cos(a), .112 + .024 * math.sin(a)] for a in np.linspace(0, Q90 - .1, 16)]]); Cm = np.array([(-.014, .003), (0, .020), (.004, .066), (0, .112), (-.008, .130), (-.024, .136)])
-    def lm(S, V, Y): c = f.domo(.0046 - np.abs(Y - .020), .0046) + f.domo(.0046 - np.abs(Y - .114), .0046); q = .5 - .5 * np.cos(TAU * S / .095); w = np.sin(S * 210 + 3 * np.sin(S * 41) + 5 * np.sin(Y * 40)); k = 1 - P(.0, .5, c); return c * .0060 + k * (.0050 * q ** .5 * np.sin(np.clip((Y - .02) / .094, 0, 1) * math.pi) + .0016 * np.abs(w) * np.exp(-np.minimum(np.abs(Y - .020), np.abs(Y - .114)) / .012)), dict(z0, cord=P(.08, .3, c))
+    Pm = np.concatenate([[[-.018, 0]], [[-.018 + .018 * math.sin(a), .020 - .020 * math.cos(a)] for a in np.linspace(.2, Q90, 12)], [[.007 * math.sin(b * math.pi), .020 + .072 * b] for b in np.linspace(.04, .96, 56)], [[-.046 + .046 * math.cos(a), .092 + .046 * math.sin(a)] for a in np.linspace(0, Q90 - .1, 26)]]); Cm = np.array([(-.014, .003), (0, .020), (.007, .056), (0, .092), (-.013, .124), (-.046, .138)])
+    def lm(S, V, Y): c = f.domo(.0046 - np.abs(Y - .020), .0046) + f.domo(.0046 - np.abs(Y - .096), .0046); q = .5 - .5 * np.cos(TAU * S / .095); w = np.sin(S * 210 + 3 * np.sin(S * 41) + 5 * np.sin(Y * 40)); k = 1 - P(.0, .5, c); return c * .0060 + k * (.0050 * q ** .5 * np.sin(np.clip((Y - .02) / .076, 0, 1) * math.pi) + .0016 * np.abs(w) * np.exp(-np.minimum(np.abs(Y - .020), np.abs(Y - .096)) / .012)), dict(z0, cord=P(.08, .3, c))
     def tm(X, Z): lx = np.abs(((X / .1194) + .5) % 1 - .5) * .1194; lz = np.abs((Z / .098 + .5) % 1 - .5) * .098; r_ = np.hypot(lx, lz); q = np.minimum(AC - X, BC - Z); k = P(.012, .050, q); a = np.arctan2(lz, lx); cos_ = np.exp(-(lx / .0055) ** 2); return k * (.0055 * np.cos(np.pi * lx / .1194) ** 0 + .0050 * np.sin(np.pi * lx / .1194) - .0046 * np.exp(-(lx / .0085) ** 2) - .0070 * np.exp(-(r_ / .020) ** 2) + .0008 * np.sin(a * 6) * np.exp(-((r_ - .024) / .012) ** 2)) + .0012 * np.sin(X * 71 + 2 * np.sin(Z * 29)) * np.sin(Z * 53 + X * 11) * k, dict(z0)
-    dob = lambda V: V - np.stack([0 * V[:, 0], afunda(V[:, 0], V[:, 2]) * P(.05, .13, V[:, 1]), 0 * V[:, 0]], 1)
-    a = laje(AC, BC, .045, (720, 300, 24) if fino else (360, 160, 12), Pm, tm, lm, dob, baixo=False); l = liso(laje(AC, BC, .045, (5, 3, 1), Cm, None, None, dob, baixo=False), 80); add('colchao', a, l, [M4(XC, .3665, 0) @ e for e in TODOS4], id=7, gaiola=.018, peso=.82)
+    dob = lambda V: V - np.stack([0 * V[:, 0], afunda(V[:, 0], V[:, 2]) * P(.03, .12, V[:, 1]), 0 * V[:, 0]], 1)
+    a = laje(AC, BC, .045, (720, 300, 24) if fino else (360, 160, 12), Pm, tm, lm, dob, baixo=False); l = liso(laje(AC, BC, .045, (9, 3, 1), Cm, None, None, dob, baixo=False), 80); add('colchao', a, l, [M4(XC, .3665, 0) @ e for e in TODOS4], id=7, gaiola=.022, peso=.82)
     # the cushions of purple
-    ap = lambda x, z: .030 * np.exp(-((x + .02) / .075) ** 2 - ((z - .06) / .13) ** 2); pano_, corda = coxim(.31, .60, .150, (190, 330), (6, 10), ap); on = [M4(.785, .574, 0, 0, 0, .20), M4(.110, .566, .010, .06, 0, .03)]; add('almofada', *pano_, on, id=10, gaiola=.017, peso=1.0); add('corda', *corda, on, id=11, gaiola=.0035, peso=.7)
+    ap = lambda x, z: .046 * np.exp(-((x + .02) / .075) ** 2 - ((z - .06) / .13) ** 2); pano_, corda = coxim(.31, .60, .150, (190, 330), (6, 10), ap); on = [M4(.785, .566, 0, 0, 0, .20), M4(.110, .553, .010, .06, 0, .03)]; add('almofada', *pano_, on, id=10, gaiola=.017, peso=1.0); add('corda', *corda, on, id=11, gaiola=.0035, peso=.7)
     dens = f.empacota(p, tam, 4); n_ = {q.nome: len(q.leve.tri()) * len(q.vezes) for q in p}; print('  densidade %.0f pontos/m, %d tri' % (dens, sum(n_.values())), n_, flush=True); return p, f.grava(p, tam, ('ouro', 'marfim', 'olho', 'cord'), ao_longe=.30, ao_perto=.015), dens
 
 
@@ -455,7 +468,8 @@ def leito(tam=1024):
     # the purple: two bands of gold thread, and between them small rounds
     k = T.id(10); la(T, K['purpura'], k, .0022, 36); az = np.abs(z); ln = lambda a, w_: P(w_ / 2 + .0010, w_ / 2 - .0005, np.abs(az - a)); face = k * (np.abs(x) < .152); fio = np.clip(ln(.205, .0036) + ln(.252, .0036), 0, 1); u_ = (x / .040 + .5) % 1 - .5; ro_ = np.hypot(u_ * .040, az - .2285); fio = np.maximum(fio, P(.0022, .0010, np.abs(ro_ - .0125))); fio = np.maximum(fio, P(.0056, .0044, ro_)); T.poe((t.lin('#c2923f') * (1 + .25 * np.sin(x * 2600)[..., None] * np.sin(z * 2600)[..., None]).astype(np.float32), .50, 0, .0005), face * fio); la(T, '#b98a3c', T.id(11), .0016, 39)
     pn = T.id(7, 10, 11); T.suja('#20120a', .55, .10, 1 - .55 * pn); T.gasta(.40, 1.35, mask=1 - .7 * pn); T.poe(t.ouro(T, rug=.28, falha=.04), ou * (1 - pn)); tex = T.fim(ao=.92)
-    guarda('leito', dict(festa_leito=dict(t=tex)), {'leito-banquete': dict(lods=lods(p), anc=dict(colchao=(XC, .500, 0, 1.84, .74), cotovelo1=(.76, .625, .06), cotovelo2=(.09, .615, .06)), set='festa_leito')})
+    pano = [q for q in p if q.nome in ('colchao', 'almofada', 'corda')]; p = [q for q in p if q not in pano]   # (the cloth a model of its own: the recipe dyes it only where there is wool)
+    guarda('leito', dict(festa_leito=dict(t=tex)), {'leito-roupa': dict(lods=lods(pano), anc=None, set='festa_leito'), 'leito-banquete': dict(lods=lods(p), anc=dict(colchao=(XC, .478, 0, 1.84, .74), cotovelo1=(.76, .612, .06), cotovelo2=(.09, .596, .06)), set='festa_leito')})
 
 
 # ------------------------------ what the feast handles ------------------------------

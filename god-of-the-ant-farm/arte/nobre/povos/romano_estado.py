@@ -9,7 +9,7 @@ import math, os, pickle, sys, time
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path.dirname(AQUI)]
 from scipy import ndimage as nd
-import forma as f, tinta as t, motivos as mo, banca as bc
+import forma as f, tinta as t, motivos as mo, banca as bc, cai
 from forma import Peca, TAU, le_img, mat, rot_x, rot_y, rot_z, v3, u, tira
 from banca import Des, T, DG, ESP, q90, FINO, aneis, disco, OVO, CONTA, PALM, des_
 from relevo import Folha, traco
@@ -19,7 +19,7 @@ import grego as gr, romano_b as rb
 from romano_b import E, K2, T_ as Tb, S2, _k
 volta = gr.volta; PI = math.pi
 
-A = Atelie('romano', grupo='corte', sufixo='-3', herois=(), Q0=dict(a=31, n=23, o=32), relevo={k: .85 for k in ('arca', 'cofres', 'pedras', 'lenhos', 'camara')})
+A = Atelie('romano', grupo='corte', sufixo='-3', herois=(), Q0=dict(a=31, n=23, o=32), relevo={k: .85 for k in ('arca', 'cofres', 'pedras', 'lenhos', 'camara', 'panos')})
 feito, assado, guarda = A.feito, A.assado, A.guarda
 TAM = bc.TAM or 1024; MASC = ('ouro', 'marfim', 'porf', 'serp', 'bronze', 'escuro', 'purp')
 # what each number is made of: 1 white marble, 2 veined marble, 3 dark wood along x, 4 along y, 8 along z, 5 gold, 6 bone, 7 cloth, 9 iron, 10 bronze, 11 yellow marble, 12 wax and paper, 13 fresco
@@ -230,7 +230,7 @@ def tesouro(b):
         for s_ in S2: M = T(0, -h_ / 2 + (i + .5) * py, .004 * s_, 0, s_ * q90); al.append(bt.copia().move(M)); q = bl.copia(); q.uv = q.uv + [.30 + .10 * (i % 5), v_[0] * 0 + .02 * (s_ > 0) + .04 * (i // 5) + 1.9]; lv.append(q.move(M)) if s_ > 0 else None
     b.poe('grade', f.junta(al), f.junta(lv), id=9, gaiola=.005, peso=.80, angulo=80)
     ys = [y0 + .018, .600, 1.095]; zp = zb + .160; anc = {}; ab = 1.02
-    for i, y in enumerate(ys): anc['apoio%d' % (i + 1)] = (0, round(y + (.020 if i else .002), 3), round(zp, 3), 1.20, .26)
+    for i, y in enumerate(ys): anc['apoio%d' % (i + 1)] = (0, round(y + (.020 if i else -.016), 3), round(zp, 3), 1.20, .26)
     x0 = .738; zg = .096; dz = Lw * math.sin(ab) / 2; dx = Lw * math.cos(ab); gr_ = [T(x0 - dx * (i + .5), (y0 + y1) / 2, zg + dz, (ab if i % 2 else -ab)) for i in range(3)]
     b.monta('estante-tesouro', ('soco', T(0, 0, -.040)), ('t-cornija', T(0, y1, -.040)), ('teto', T(0, y1 + .115, -.040)), ('costas', T(.37, (y0 + y1) / 2, zb), ESP @ T(.37, (y0 + y1) / 2, zb)), ('tras', T(0, (y0 + y1) / 2, -.235, PI)), ('pilar', T(.729, (y0 + y1) / 2, -.070), ESP @ T(.729, (y0 + y1) / 2, -.070)),
             ('prateleira', *[T(0, y, zp) for y in ys[1:]], T(0, y0 - .018, zp), T(0, y1 + .012, zp)), ('consola', *[T(x, y - .020, zb + .001) for y in ys[1:] for x in (-.42, 0, .42)]), ('antefixa', *[T(x, y1 + .120, .120) for x in np.linspace(-.70, .70, 7)], *[T(s_ * .758, y1 + .120, z, s_ * q90) for s_ in S2 for z in (-.05,)]), ('grade', *[E__ @ M for E__ in (np.eye(4), ESP) for M in gr_]), anc=anc)
@@ -425,6 +425,103 @@ def escritos(b):
     b.monta('rolos', ('r-caixa', T(0, 0, 0)), ('r-rolo', *rol), ('r-botao', *bot), ('r-fita', *fit, *[M @ T(0, 0, 0, PI) for M in fit]), ('r-tampa', T(.150, R * .97 + .004, .030, .35) @ T(0, 0, 0, 0, 0, -q90 + .26) @ T(0, -.018, 0)), anc=None, lod=210); b.perto['rolos'] = [((.03, .2, 0), .5, 15, 30), ((0, .1, 0), .7, 40, 5)]
 
 
+# ------------------------------ the cloths: let fall, not drawn (cai.py) ------------------------------
+def _ondas(sx, tz, seed, passo_=.17, k=1.0):
+    """How the cloth is let go: gathered across s, its ridges not all alike."""
+    fz = np.random.default_rng(seed).uniform(0, TAU, 6); return k * np.sin(sx * TAU / passo_ + .9 * np.sin(sx * 7 + fz[0]) + .5 * np.sin(tz * 5 + fz[1]) + fz[2]) * (1 + .35 * np.sin(sx * 11 + fz[3]) + .25 * np.sin(tz * 6 + fz[4]))
+
+
+def _solta(L, H, lugar, chao, seed, h=.012, franze=.80, passo_=.205, passos=330, **k):
+    """A cloth L × H let go: lugar(a, t) → where its point a (across, already gathered) and t (down) begins."""
+    nu, nv = int(L / h) + 1, int(H / h) + 1; s_, t_ = np.meshgrid(np.linspace(0, L, nu), np.linspace(0, H, nv), indexing='ij'); am = passo_ / TAU * 2 * math.sqrt(max(1 / franze - 1, 0)); P = lugar((s_ - L / 2) * franze, t_); P[..., 1] += .012 + am + am * _ondas(s_, t_, seed, passo_); return cai.solta(P, L / (nu - 1), H / (nv - 1), chao, passos=passos, voltas=14, atrito=.92, dobra=.03, **k)
+
+
+def _colcha(x0, x1, yt, z0, z1, r):
+    """The ruler's cover: purple, thrown over the bed — three broad folds across it —, down the open side in its own folds; gold woven in: a rose of eight and a small star by turns, a border of rounds."""
+    W_ = x1 - x0 + .30; H = z1 - z0 + .10; fz = (.9, 2.1); nu, nv = int(W_ / .016) + 1, int(H / .016) + 1; s_, t_ = np.meshgrid(np.linspace(0, W_, nu), np.linspace(0, H, nv), indexing='ij'); k = (z1 - z0) / H; on = lambda q: np.exp(-((((t_ * k - .52 * s_ * .55) / .36) % 1 - .5) / .16) ** 2)
+    P = np.stack([x0 + s_, yt + .012 + .060 * on(0) * passo(.02, .12, t_) + .022 * np.sin(t_ * 34 + s_ * 3 + fz[0]) * passo(x1 - x0 - .12, x1 - x0 + .06, s_), z0 + t_ * k + .010 * np.sin(s_ * 5) * passo(0, .1, t_)], -1); pr = (t_ < .03) & (s_ < x1 - x0 - r); P[pr, 1] = yt + .010; P[pr, 2] = z0 + t_[pr]
+    fundo = lambda X, Z: .030 * np.exp(-((X + .28) / .26) ** 2 - ((Z - .22) / .42) ** 2) + .024 * np.exp(-((X - .28) / .24) ** 2 - ((Z - .15) / .40) ** 2)
+    ch = cai.uniao(cai.bloco(((x0 + x1) / 2, yt - .11, (z0 + z1) / 2 - .10), ((x1 - x0) / 2, .110, (z1 - z0) / 2 + .10), r, fundo), cai.bloco((.0, .32, .0), (.603, .058, .94), .004)); S = cai.solta(P, W_ / (nu - 1), H / (nv - 1), ch, passos=300, voltas=14, atrito=.85, dobra=.03, preso=pr.astype(float))
+    def cor(S_, Z):
+        d = np.minimum(W_ - S_, H - Z); run = np.where(W_ - S_ <= H - Z, Z, S_); fx = np.clip(passo(.0045, .0030, np.abs(d - .014)) + passo(.0045, .0030, np.abs(d - .100)), 0, 1); ur = run % .072 - .036; Hh = np.maximum(passo(1.05, .95, np.hypot(ur / .0240, (d - .057) / .0240)) * passo(.40, .52, np.hypot(ur / .0240, (d - .057) / .0240)), passo(1.1, .9, np.hypot((np.abs(ur) - .036) / .0055, (d - .057) / .0055)))
+        def flor(ox, oz, R, n, fo): gx, gz = (S_ - ox) / .17, (Z - oz) / .17; ex, ez = (gx - np.round(gx)) * .17, (gz - np.round(gz)) * .17; rr = np.hypot(ex, ez); an = np.arctan2(ex, ez); return rr, passo(.0009, -.0009, rr - R * (fo + (1 - fo) * np.abs(np.cos(an * n / 2)) ** .8))
+        r1, f1 = flor(0, .06, .0270, 8, .45); f1 = f1 * passo(.0068, .0082, r1) + passo(.0050, .0040, r1); r2, f2 = flor(.085, .145, .0170, 4, .22); campo = d > .125; ou = np.maximum.reduce([fx, Hh, f1 * campo, f2 * campo]); return dict(ouro=np.clip(ou, 0, 1), purp=1 - np.clip(ou, 0, 1))
+    return cai.pele(S, W_, H, 900, passo=.0023, esp=.006, relevo=lambda S_, Z: .0011 * cor(S_, Z)['ouro'] + .0006 * np.sin(S_ * 33 + 3 * np.sin(Z * 14)), mascaras=cor, verso=False, rede=(30, 26))
+
+
+XCo, ACo, BCo = -.028, .955, .386   # (the couch's mattress, as romano_festa.py has it)
+def _st(L, H): return lambda s_, t_: dict(s=s_, t=t_, ouro=_fios(s_, t_, L, H))
+def _fios(s_, t_, L, H):
+    """The gold of the cover of honour: two threads and a row of small roses at its hem, a thread down its sides."""
+    d = H - t_; ur = s_ % .058 - .029; rr = np.hypot(ur, d - .075); an = np.arctan2(ur, d - .075); fl = passo(.0008, -.0008, rr - .0165 * (.5 + .5 * np.abs(np.cos(an * 3)))) * passo(.0036, .0050, rr) + passo(.0030, .0020, rr); la_ = np.minimum(s_, L - s_); return np.clip(fl + passo(.0036, .0024, np.abs(d - .040)) + passo(.0036, .0024, np.abs(d - .110)) + passo(.0030, .0018, np.abs(la_ - .016)) + passo(.0030, .0018, np.abs(d - .125)), 0, 1)
+
+
+def mantas(b):
+    """The covers thrown on the couches of the feast, each a cloth let fall from the seat's middle over its edge: the honour's purple with its gold, the others' the colour of the sea."""
+    import romano_festa as rf; ch = cai.uniao(cai.bloco((XCo, .4355, 0), (ACo, .069, BCo), .046, rf.afunda), cai.bloco((0, .3525, 0), (1.024, .0375, .394), .003))
+    for nome, L, H, x, g, seed, id_ in (('manta-honra', .92, .98, -.50, -.10, 4, 23), ('manta-leito', .80, .90, -.55, .13, 9, 22)):
+        c, s1 = math.cos(g), math.sin(g); lug = lambda a, t_: np.stack([x + a * c + (t_ - .3) * s1, .515 + 0 * a, -.27 + t_ * c - a * s1], -1); S = _solta(L, H, lug, ch, seed); m = _st(L, H); mk = m if id_ == 23 else (lambda s_, t_: dict(m(s_, t_), ouro=0 * s_)); b.poe(nome + '-p', *cai.pele(S, L, H, 1050, passo=.0021, esp=.0055, relevo=lambda s_, t_: .0008 * np.sin(s_ * 41 + 3 * np.sin(t_ * 17)) * np.sin(t_ * 23), mascaras=mk), id=id_, gaiola=.016, peso=.80); b.monta(nome, (nome + '-p', np.eye(4)))
+        b.perto[nome] = [((x, .4, .3), 1.3, 12, 18), ((x, .35, .4), .8, 50, 10)]
+
+
+def _paineis(D, u0, y0, y1, n, pw, vao=.030):
+    """n sunk fields of red stone in a row from u0, a thread of bone round each, in it a rose between two laurel sprays (a field taller than wide: a rose and the sprays standing)."""
+    for i in range(n):
+        a = u0 + i * (pw + vao); q = D.ret(a, y0, a + pw, y1); D.F.z -= .010 * D.F.secao(q, 'chanfro', .012); D.cor(D.ret(a + .012, y0 + .012, a + pw - .012, y1 - .012), 'porf'); D.filete(a + .012, y0 + .012, a + pw - .012, y1 - .012, .0036, .0014, 'marfim'); xm, ym = a + pw / 2, (y0 + y1) / 2; pe = y1 - y0 > pw; R_ = min(.036, min(pw, y1 - y0) * .24); bc.roseta(D, xm, ym, R_, 12, 'marfim', 'ouro', alto=.006)
+        for s_ in S2:
+            L_ = (max(pw, y1 - y0) / 2 - .040) - R_ - .012; lin = [(xm + s_ * (R_ + .014 + L_ * k), ym + .016 * math.sin(k * PI * 1.6) * (1 - .3 * k)) if not pe else (xm + .020 * math.sin(k * PI * 1.6) * (1 - .3 * k) * s_, ym + s_ * (R_ + .014 + L_ * k)) for k in np.linspace(0, 1, 60)]; D.poe(D.m(lambda c, p, lin=lin: mo.louro(c, p, lin, .044)), .0060, 'marfim', .005, 'folha')
+
+
+def roupeiro(b):
+    """A wardrobe of walnut, 1.10 × 1.80 × .50: two doors of two fields each between three slim posts, a cornice with the running wave in bone, a plinth."""
+    b.prancha('g-soco', 1.06, .10, .47, None, r=.004, id=3, faces='xXYZ', passo=.006, peso=.35); W_, H_ = 1.04, 1.60; D = Des(W_, H_, 620)
+    for x in (.026, W_ / 2, W_ - .026): q = D.ret(x - .020, .02, x + .020, H_ - .02); D.poe(q, .006, None, .003); D.filete(x - .013, .05, x + .013, H_ - .05, .0030, .0010, 'marfim')
+    pw = (W_ / 2 - .052 - .060) ; [_paineis(D, u, y0, y1, 1, pw) for u in (.076, W_ / 2 + .050) for y0, y1 in ((.075, .62), (.70, H_ - .075))]
+    for x in (W_ / 2 - .036, W_ / 2 + .036): bc.roseta(D, x, .66, .013, 8, 'ouro', 'ouro', alto=.010)
+    b.prancha('g-corpo', W_, H_, .46, {'Z': D}, r=.004, id=3, faces='xXZ', passo=.0030, peso=.62); C = Des(1.10, .10, 700); n = 14; [C.img(rb_onda(), .012 + i * (1.076 / n), .030, 1.076 / n, .044, .0040, 'marfim') for i in range(n)]; C.filete(-.1, .010, 1.2, .090, .0036, .0014, 'marfim'); b.prancha('g-cornija', 1.10, .10, .50, {'Z': C}, r=.006, id=3, faces='xXyYZ', ch=.010, passo=.0030, peso=.6)
+    b.monta('roupeiro', ('g-soco', T(0, .050, 0)), ('g-corpo', T(0, .90, -.004)), ('g-cornija', T(0, 1.75, 0)), anc=dict(apoio1=(0, 1.80, 0, .9, .34))); b.perto['roupeiro'] = [((0, 1.3, .2), 1.0, 14, 8)]
+
+
+def arca_roupa(b):
+    """The chest of the clothes, .90 × .55 × .50, of walnut: three fields before, one at each end, a lid a little rounded, four turned feet."""
+    b.torno('h-pe', (('p', .001, 0), ('p', .024, 0), ('r', .030, .020, .3, 3), ('p', .016, .034), ('r', .034, .066, .4, 3), ('p', .034, .072)), None, 10, id=3, res=120, peso=.35); W_, H_ = .84, .40; pw = (W_ - .10 - .06) / 3; D = Des(W_, H_, 640); _paineis(D, .05, .05, H_ - .05, 3, pw); De = Des(.44, H_, 640); _paineis(De, .05, .05, H_ - .05, 1, .34)
+    b.prancha('h-corpo', W_, H_, .44, {'Z': D}, r=.004, id=3, faces='yYZ', passo=.0028, peso=.62); b.chapa('h-lado', .44, H_, De, id=3, peso=.5); C = Des(.90, .055, 700); n = 14; [C.img(rb_onda(), .012 + i * (.876 / n), .012, .876 / n, .031, .0036, 'marfim') for i in range(n)]; C.filete(-.1, .004, 1.2, .051, .0030, .0012, 'marfim'); To = Des(.90, .50, 520); To.filete(.03, .03, .87, .47, .005, .0014, 'marfim'); To.filete(.05, .05, .85, .45, .0026, .0010, 'marfim'); bc.roseta(To, .45, .25, .050, 12, 'marfim', 'ouro', alto=.005); bc.roseta(C, .45, .0275, .020, 8, 'ouro', 'ouro', alto=.012)
+    b.prancha('h-tampa', .90, .055, .50, {'Z': C, 'Y': To}, r=.006, id=3, faces='xXyYZ', ch=.012, passo=.0028, peso=.55); b.monta('arca-roupa', ('h-pe', *[T(x * .37, 0, z * .18) for x in S2 for z in S2]), ('h-corpo', T(0, .072 + H_ / 2, 0)), ('h-lado', *[T(s_ * W_ / 2, .072 + H_ / 2, 0, s_ * q90) for s_ in S2]), ('h-tampa', T(0, .5005, 0)), anc=dict(apoio1=(0, .528, 0, .78, .38))); b.perto['arca-roupa'] = [((0, .3, .2), .9, 24, 16)]
+
+
+def banco_cama(b):
+    """The family's bench along the wall, 2.10 long: a front of three panels of red stone in walnut, bone laid round them; a mattress that has taken the shape of who sits there, a cover that has slid over its edge, two cushions."""
+    import romano_festa as rf; W_, Dp = 2.10, .85; b.prancha('n-soco', W_, .060, Dp - .05, None, r=.006, id=1, faces='xXYZ', ch=.006, passo=.004, peso=.35); D = Des(W_ - .03, .225, 800); pw = (W_ - .03 - .16) / 3
+    _paineis(D, .05, .034, .191, 3, pw)
+    for i in range(4): bc.roseta(D, .035 + i * (pw + .03) if i else .025, .1125, .014, 8, 'marfim', 'ouro', alto=.004)
+    b.prancha('n-frente', W_ - .03, .225, .04, {'Z': D}, r=.003, id=3, faces='Z', passo=.0020, peso=1.0); De = Des(Dp - .07, .225, 700); De.F.z -= .010 * De.F.secao(De.ret(.05, .034, Dp - .12, .191), 'chanfro', .012); De.cor(De.ret(.062, .046, Dp - .132, .179), 'porf'); De.filete(.062, .046, Dp - .132, .179, .0036, .0014, 'marfim'); bc.roseta(De, (Dp - .07) / 2, .1125, .036, 12, 'marfim', 'ouro', alto=.006); b.chapa('n-lado', Dp - .07, .225, De, id=3, peso=.6)
+    L_ = W_; D = Des(L_, .050, 900); [D.img(rb_onda(), .010 + i * (L_ - .02) / 26, .009, (L_ - .02) / 26, .032, .0036, 'marfim') for i in range(26)]; D.filete(-.1, .003, L_ + .1, .047, .0028, .0012, 'marfim'); b.prancha('n-barra', L_, .050, Dp, {'Z': D}, r=.004, id=3, faces='xXYZ', passo=.0022, peso=.8)
+    ym = .335; A_, B_ = 1.022, .400; dip = lambda X, Z: .034 * np.exp(-((np.abs(X) - .42) / .22) ** 2 - ((Z - .03) / .20) ** 2); Pm = np.concatenate([[[-.018, 0]], [[-.018 + .018 * math.sin(a), .018 - .018 * math.cos(a)] for a in np.linspace(.2, q90, 10)], [[.008 * math.sin(k * PI), .018 + .058 * k] for k in np.linspace(.05, .95, 40)], [[-.044 + .044 * math.cos(a), .076 + .044 * math.sin(a)] for a in np.linspace(0, q90 - .1, 24)]]); Cm = np.array([(-.014, .003), (0, .018), (.008, .047), (0, .076), (-.013, .107), (-.044, .120)])
+    def lm(S_, V, Y): c = f.domo(.0046 - np.abs(Y - .018), .0046) + f.domo(.0046 - np.abs(Y - .080), .0046); return c * .0055 + (1 - passo(0, .5, c)) * .0016 * np.abs(np.sin(S_ * 190 + 3 * np.sin(S_ * 41) + 5 * np.sin(Y * 40))), dict(escuro=0 * S_, bronze=0 * S_, s=S_, t=passo(.08, .3, c))
+    def tm(X, Z): q = np.minimum(A_ - X, B_ - Z); k = passo(.012, .06, q); lx = np.abs(((X / .128) + .5) % 1 - .5) * .128; lz = np.abs((Z / .115 + .5) % 1 - .5) * .115; return k * (.0045 * np.sin(PI * lx / .128) - .0068 * np.exp(-(np.hypot(lx, lz) / .020) ** 2) + .0014 * np.sin(X * 61 + 2 * np.sin(Z * 29)) * np.sin(Z * 47 + X * 11)), dict(s=X, t=0 * X)
+    dob = lambda V: V - np.stack([0 * V[:, 0], dip(V[:, 0], V[:, 2]) * passo(.02, .10, V[:, 1]), 0 * V[:, 0]], 1); n = (560, 240, 24) if FINO == 1 else (300, 140, 12); a = rf.laje(A_, B_, .045, n, Pm, tm, lm, dob, baixo=False); l = rf.liso(rf.laje(A_, B_, .045, (8, 3, 1), Cm, None, None, dob, baixo=False), 80); b.poe('n-colchao', a, l, id=20, gaiola=.022, peso=.75)
+    ch = cai.uniao(cai.bloco((0, ym + .060, 0), (A_, .060, B_), .044, dip), cai.bloco((0, .30, 0), (W_ / 2, .036, Dp / 2), .003), cai.bloco((0, .15, 0), (W_ / 2 - .015, .115, .400), .003)); L, H = .86, .92; lug = lambda a_, t_: np.stack([.36 + a_ * .995 + (t_ - .3) * .10, ym + .135 + 0 * a_, -.24 + t_ * .995 - a_ * .10], -1); S = _solta(L, H, lug, ch, 21); b.poe('n-manta', *cai.pele(S, L, H, 1000, passo=.0021, esp=.0055, relevo=lambda s_, t_: .0008 * np.sin(s_ * 41 + 3 * np.sin(t_ * 17)) * np.sin(t_ * 23), mascaras=lambda s_, t_: dict(s=s_, t=t_), verso=False), id=21, gaiola=.016, peso=.80)
+    ap = lambda x, z: .040 * np.exp(-((x + .03) / .10) ** 2 - ((z - .02) / .07) ** 2); pa, co_ = rf.coxim(.50, .34, .16, (210, 150), (8, 6), ap); on = [T(-.74, ym + .185, -.225, .10, .95), T(-.60, ym + .150, .02, -.45, .06) @ np.diag([.84, .9, .84, 1.0])]
+    for m in (pa[0], co_[0]): m.marca(ouro=0)
+    b.poe('n-almofada', *pa, id=24, gaiola=.017, peso=.9); b.poe('n-almofada-corda', *co_, id=25, gaiola=.0035, peso=.6)
+    b.monta('banco-cama', ('n-soco', T(0, .030, -.01)), ('n-frente', T(0, .172, .380)), ('n-lado', *[T(s_ * (W_ / 2 - .015), .172, 0, s_ * q90) for s_ in S2]), ('n-barra', T(0, .310, 0)), ('n-colchao', *[T(0, ym, 0) @ m for m in rf.TODOS4]), ('n-manta', np.eye(4)), ('n-almofada', *on), ('n-almofada-corda', *on), anc=dict(assento1=(-.42, .43, .03), assento2=(.42, .43, .03)))
+    b.perto['banco-cama'] = [((.36, .35, .3), 1.4, 14, 16), ((-.7, .45, 0), 1.0, -20, 24)]
+
+
+def _panos(T_, k):
+    """The wools of the lived rooms: bands woven across, each cloth in the metres of its own weaving (the masks s, t)."""
+    _afrescos(T_, k)
+    if k == 0: return
+    import romano_festa as rf; s_, t_ = T_['s'], T_['t']; g = lambda *n: T_.id(*n); fx = rf.faixas; ou = T_['ouro']; x = np.abs(T_.P[..., 0])
+    fa = []
+    for c0, cor in ((.128, '#7d2f22'), (.384, '#3f5148'), (.640, '#7d2f22'), (.896, '#3f5148')): fa += [(c0 - .036, c0 + .036, cor), (c0 - .050, c0 - .044, '#b0803c'), (c0 + .044, c0 + .050, '#b0803c')]
+    k_ = g(20); rf.la(T_, fx(T_, x, fa, '#d3c19a'), k_, .0026, 31); rf.la(T_, '#7d2f22', k_ * (t_ > .5) * (T_.NO[..., 1] < .7), .0016, 33)
+    d = .92 - t_; rf.la(T_, fx(T_, d, [(.030, .042, '#d9b565'), (.052, .110, '#2f4640'), (.120, .132, '#d9b565'), (.30, .33, '#d9b565'), (.34, .43, '#2f4640'), (.44, .47, '#d9b565')], '#8c3524'), g(21), .0026, 41)
+    dente = lambda d, s, a, b, p: ((d > a) & (d < b) & (np.abs((s / p) % 1 - .5) * 2 < (d - a) / (b - a)))[..., None]
+    d = .90 - t_; c = fx(T_, d, [(.028, .038, '#e0c68c'), (.100, .110, '#e0c68c'), (.125, .150, '#a8472e'), (.30, .31, '#e0c68c'), (.325, .385, '#a8472e'), (.40, .41, '#e0c68c')], '#2f5a5c'); c = np.where(dente(d, s_, .044, .094, .046), t.lin('#e0c68c'), c).astype(np.float32); rf.la(T_, c, g(22), .0026, 43)
+    rf.la(T_, C_['purpura'], g(23) * (1 - ou), .0024, 45); az = np.abs(T_.P[..., 0]); rf.la(T_, fx(T_, az, [(.10, .112, '#e0c68c'), (.120, .165, '#8c3524'), (.173, .185, '#e0c68c')], '#b98a3c'), g(24), .0024, 47); rf.la(T_, '#e0c68c', g(25), .0016, 49)
+
+
 # ------------------------------ the chamber: the bed, the shrine ------------------------------
 def cama(b):
     """The high bed: 1.40 × 1.95, the mattress at .52 — walnut and bone; at its head a carved board with a vine in every scroll and the moon among stars; a side board, bronze at every end, a step to climb by."""
@@ -475,7 +572,7 @@ def cama(b):
     def cor(S, Z):
         dq = Sm - S; dz = Zend - .012 - Z; d = np.minimum(dq, dz); lado = dq <= dz; run = np.where(lado, Z, S); fx = f.passo(.0045, .0025, np.abs(d - .014)) + f.passo(.0045, .0025, np.abs(d - .104)); fx = np.clip(fx, 0, 1); ur = run % .066 - .033; H = np.maximum(f.passo(1.06, .94, np.hypot(ur / .0215, (d - .059) / .0150)), f.passo(1.1, .9, np.hypot((np.abs(ur) - .033) / .0045, (d - .059) / .0045))); gx, gz = S / .165, Z / .165; rr = np.hypot(gx - np.round(gx), gz - np.round(gz)) * .165; an = np.arctan2(gx - np.round(gx), gz - np.round(gz)); ro_ = f.passo(.0010, -.0010, rr - .0130 * (.72 + .28 * np.cos(an * 6))) * (d > .135); ou = np.maximum.reduce([fx, H, ro_]); return dict(ouro=ou.ravel(), purp=(1 - ou).ravel())
     def malha(sx, sz, det, extra=0.0, c_=None): X_, Y_, Z, S = pano(sx, sz, det, extra); G = np.stack([X_, Y_, Z], -1); m = f.grade(G, vira=True, uv=np.stack([S, -Z], -1), A=c_(S, Z) if det and c_ else None); return m if m.normais()[:, 1].mean() > 0 else f.Malha(m.V, m.F[:, ::-1], m.A, m.uv)
-    ln = lambda a, c, p: np.linspace(a, c, int((c - a) / p / FINO)); leS = np.array([0, .10, .55, pl, pl + arc / 2, pl + arc, pl + arc + .09, Sm]); leZ = np.concatenate([np.linspace(ZD - .008, Zend - .075, 17), [Zend - .035, Zend - .010, Zend]]); b.poe('b-colcha', malha(ln(0, Sm, .0030), ln(ZD - .008, Zend, .0030), True, 0, cor), malha(leS, leZ, False), id=7, gaiola=.016, peso=.60)
+    ln = lambda a, c, p: np.linspace(a, c, int((c - a) / p / FINO)); leS = np.array([0, .10, .55, pl, pl + arc / 2, pl + arc, pl + arc + .09, Sm]); leZ = np.concatenate([np.linspace(ZD - .008, Zend - .075, 17), [Zend - .035, Zend - .010, Zend]]); b.poe('b-colcha', *_colcha(x0, x1, yt, ZD - .008, Zend, r), id=7, gaiola=.022, peso=.95)
     cl = lambda S, Z: dict(purp=(f.passo(.0060, .0040, np.abs(Z - ZD + .030)) + f.passo(.0028, .0014, np.abs(Z - ZD + .044))).clip(0, 1).ravel()); lz = np.linspace(Ztop0, ZD - .17, 6); b.poe('b-lencol', malha(ln(0, Sm - .01, .0040), ln(Ztop0, ZD - .17, .0040), True, 0, None), malha(np.append(leS[:-1], Sm - .01), lz, False), id=7, gaiola=.014, peso=.36)
     def virada(sx, sz, det): t_ = lambda Z: np.clip((Z - (ZD - .180)) / .186, 0, 1); S, Z = np.meshgrid(sx, sz, indexing='ij'); e = .010 + .010 * np.sqrt(np.clip(1 - (2 * t_(Z) - 1) ** 6, 0, 1)) + (.0030 * np.sin(S * 26 + 3 * np.sin(Z * 14 + S * 5)) if det else 0) * np.sin(t_(Z) * PI); X_, Y_, Z, S = pano(sx, sz, det, e); m = f.grade(np.stack([X_, Y_, Z], -1), vira=True, uv=np.stack([S, -Z], -1), A=cl(S, Z) if det else None); return m if m.normais()[:, 1].mean() > 0 else f.Malha(m.V, m.F[:, ::-1], m.A, m.uv)
     vz = np.array([ZD - .180, ZD - .172, ZD - .150, ZD - .08, ZD - .020, ZD + .002, ZD + .006]); b.poe('b-virada', virada(ln(0, Sm - .015, .0030), ln(ZD - .180, ZD + .006, .0026), True), virada(np.sort(np.concatenate([leS[:-1], [.20, .30, .42, .75, Sm - .015]])), vz, False), id=7, gaiola=.020, peso=.55)
@@ -612,6 +709,16 @@ def lenhos_(T_):
     for i, e in ((3, (1, 0, 0)), (4, (0, 1, 0)), (8, (0, 0, 1))): T_.poe(t.madeira(T_, e, '#6b3d23', '#27120a', .0105, .36), T_.id(i))
 
 
+# (what is laid on a bed is a model of its own in the bed's place: the recipe gives it the colour of what the people really weave)
+ROUPA = {'cama-casal': ('cama-roupa', ('b-col', 'b-lencol', 'b-virada', 'b-travesseiro')), 'banco-cama': ('banco-roupa', ('n-colchao', 'n-manta', 'n-almofada'))}
+def separa(r):
+    M = {}; anc = dict(r[3])
+    for k, ps in r[0].items():
+        if k not in ROUPA: M[k] = ps; continue
+        nome, ini = ROUPA[k]; M[k] = [p for p in ps if not p.nome.startswith(ini)]; M[nome] = [p for p in ps if p.nome.startswith(ini)]; anc[nome] = ({}, None)
+    return (M,) + tuple(r[1:3]) + (anc,) + tuple(r[4:])
+
+
 def pinta(set_, r, extra=None):
     T_ = t.Tela(r[1], r[2]); um = np.ones_like(T_.P); ou, mf, po, se, br, es, pu = (T_[k] for k in MASC); g = lambda *k: T_.id(*k)
     if set_ == 'camara': z = T_.P[..., 2]; le = (z > -.512) & (z < -.341) & (g(7) > .5); fio = np.maximum(passo(.0062, .0040, np.abs(z + .360)), passo(.0030, .0014, np.abs(z + .374))); pu = np.where(le, fio, pu)   # (the sheet turned back keeps its own two threads: the dye of the cover under it came through)
@@ -627,7 +734,7 @@ def pinta(set_, r, extra=None):
     for ps in r[0].values():
         for p in ps:
             if p.nome in MAGRA: m = p.leve; p.leve = f.fecha_normais(f.decima(f.Malha(m.V, m.tri(), uv=m.uv), MAGRA[p.nome], uv='mantem'), 85)
-    bc.guarda(A, set_, r, T_.fim(ao=.94), LONGE); return T_
+    bc.guarda(A, set_, separa(r), T_.fim(ao=.94), LONGE); return T_
 
 
 # (what is laid many times weighs as many: once baked, these lose the rings that nobody tells)
@@ -672,7 +779,11 @@ def lenhos(tam=TAM): pinta('lenhos', assado('lenhos', lambda: bc.assa((arquivo, 
 
 
 @feito
-def camara(tam=TAM): pinta('camara', assado('camara', lambda: bc.assa((cama, oratorio), tam, MASC)), _afrescos)
+def camara(tam=TAM): pinta('camara', assado('camara', lambda: bc.assa((cama,), tam, MASC)))
+
+
+@feito
+def panos(tam=TAM): pinta('panos', assado('panos', lambda: bc.assa((oratorio, banco_cama, mantas, roupeiro, arca_roupa), tam, MASC + ('s', 't'))), _panos)
 
 
 @feito
