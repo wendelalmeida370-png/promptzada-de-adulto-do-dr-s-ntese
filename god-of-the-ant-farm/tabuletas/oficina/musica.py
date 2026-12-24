@@ -36,7 +36,7 @@ def bordao(o, pista, notas_, cada, dur, voz, g, de=0, ate=None):
         t += cada
 
 
-def taverna(o, g=0.055, gente=6):
+def taverna(o, g=0.012, gente=6):
     """a taverna em volta: o fogo e a conversa baixinha, que enchem o vazio entre uma frase e outra."""
     from som_telas import conversa
     o.pista('taverna', g, 0.4); q = max(1, round(o.L / K.SR / 15)); d = o.L / K.SR / q; f = [(0, 0), (0.8, 1), (d, 1), (d + 0.8, 0)]
