@@ -72,7 +72,7 @@
     no.innerHTML += `${S.topo('Partida livre')}<div class="lv rola"><nav class="selos rola-x">${POVOS.map(p => `<button data-ac="povo" data-p="${p}" data-som="pagina" style="--cor:${
       A.cor(p)}" aria-label="${T.POVOS[p].nome}">${A.selo(p)}</button>`).join('')}</nav>
       <div class="lv-gente"></div><div class="painel lv-quem"></div>
-      <div class="lv-forca"><small class="nome">Como ele joga</small><div class="tres">${NF.map((n, i) => `<button data-ac="forca" data-f="${i + 1}">${S.forca(i + 1)}<b class="nome">${
+      <div class="lv-forca"><small class="nome">Como joga</small><div class="tres">${NF.map((n, i) => `<button data-ac="forca" data-f="${i + 1}">${S.forca(i + 1)}<b class="nome">${
         n}</b></button>`).join('')}</div></div>
       <div class="lv-casa"><small class="nome">Regra da casa</small><div class="fichas rola-x">${casas.map(c => `<button class="ficha" data-ac="casa" data-c="${c || ''}">${c ?
         T.esc(J.regraDaCasa(c).nome) : 'Nenhuma'}</button>`).join('')}</div><p class="miudo"></p></div></div>

@@ -8,7 +8,7 @@ module.exports = async ({ page }) => {
   await page.evaluate(() => { T.Cena.manual = 1; });
   const ids = (await page.evaluate(() => Object.keys(T.CARTAS))).filter(i => !process.env.SO || i.startsWith(process.env.SO + '.')); let soma = 0;
   for (const id of ids) {
-    const u = await page.evaluate(async i => (await T.Tabuleta.face(i, 256, { viva: 1 })).toDataURL('image/webp', .84), id);
+    const u = await page.evaluate(async i => (await T.Tabuleta.face(i, 256, { viva: 1 })).toDataURL('image/webp', .76), id);
     if (!u.startsWith('data:image/webp')) throw new Error('sem webp: ' + id);
     const [p, k] = id.split('.'), b = Buffer.from(u.split(',')[1], 'base64'); fs.mkdirSync(path.join(DE, p), { recursive: true }); fs.writeFileSync(path.join(DE, p, k + '.webp'), b); soma += b.length;
   }
