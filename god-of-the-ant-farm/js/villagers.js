@@ -390,6 +390,7 @@
   // way out goes on, faster when they are to run (D-1044: the arrest, the coup, the refuge and the fire took one from the bed to the
   // street in the same step). o.now: at once, and why
   function leave(v, o) {
+    if (Vg.posto(v)) return;
     const S = G.S, run = !!(o && o.run); const w0 = Vg.wayIn(v); if (o && o.now) return outNow(v, o.now);
     if (w0 && w0.out && v.saiT > S.clock) { if (run && !w0.run) out(v, w0.from, (w0.until - S.clock) / Vg.RUN, w0.pace * Vg.RUN, 1); return; }
     const In = G.Interiors, b = S.buildings.get(v.inside);
@@ -399,7 +400,13 @@
     if (!w) return outNow(v, m > 0.05 ? 'sem caminho' : 'à porta');
     if (run) out(v, from, w.s / Vg.RUN, w.pace * Vg.RUN, 1); else out(v, from, w.s, w.pace, 0);
   }
-  function out(v, from, s, pace, run) { v.saiT = G.S.clock + s; ways.set(v.id, { b: v.inside, out: 1, from, to: null, s, pace, until: v.saiT, run }); v.moving = false; v.path = null; }
+  function out(v, from, s, pace, run) { v.saiT = G.S.clock + s; ways.set(v.id, { b: v.inside, out: 1, from, to: null, s, pace, until: v.saiT, run, x: v.x, y: v.y }); v.moving = false; v.path = null; }
+  // (put down somewhere else by a hand in the middle of the walk out — the god's, a proof's —: there they are, and out of the building; put
+  // down inside its own lot, in it still, with no walk. The walk's end would have brought them back to the door)
+  Vg.posto = function (v) {
+    const w = v.saiT ? ways.get(v.id) : null; if (!w || !w.out || w.b !== v.inside || (v.x === w.x && v.y === w.y)) return false;
+    const b = G.S.buildings.get(w.b); v.saiT = 0; ways.delete(v.id); if (b && v.x >= b.x && v.x <= b.x + b.w && v.y >= b.y && v.y <= b.y + b.h) return false; salto(v, w.b, 1, 'deus'); v.inside = 0; return true;
+  };
   // (running out from a danger already: nothing more to decide till the door)
   const fugindo = v => Vg.leaving(v) && !!v.task && v.task.type === 'flee';
   // (an errand that goes on in the building, to one on the way to its door — the war at it, when one had just got up to leave —: turned back,
@@ -435,7 +442,7 @@
   // the interiors give them, in the seconds of their walk (In.walkIn): the errand's t.inW, the world's clock the walk ends at;
   // the errand waits for it (Vg.entering). The place is the one given now (a seat taken, In.hold, is given first)
   Vg.enter = function (v, b, t, k) {
-    if (barrado(v, b)) return recusa(v);
+    Vg.posto(v); if (barrado(v, b)) return recusa(v);
     const [dx, dy] = V_door(b); v.x = dx; v.y = dy; v.inside = b.id; v.moving = false; v.path = null; v.saiT = 0; ways.delete(v.id);
     const In = G.Interiors; if (!t) { salto(v, b.id, 0, ''); return 0; } if (!In || !In.walkIn || !b.ip) { salto(v, b.id, 0, 'sem planta'); return 0; }
     const pl = In.placeOf(v); const m = metros(b, pl); const w = walkOf(v, m, k);
@@ -446,7 +453,7 @@
   Vg.goIn = function (v, b, t, uses, o) {
     // (where one is: on the walk they are at the middle of; else the place one last walked to in there — the share-out already answers for
     // the new errand —; one of whom no walk is known, the place the errand holds, or the one given before it asks for another)
-    const In = G.Interiors, inn = v.inside === b.id; const w0 = inn ? ways.get(v.id) : null; const last = w0 && !w0.out && w0.b === b.id ? w0.to : null;
+    Vg.posto(v); const In = G.Interiors, inn = v.inside === b.id; const w0 = inn ? ways.get(v.id) : null; const last = w0 && !w0.out && w0.b === b.id ? w0.to : null;
     const was = !inn || !In || !b.ip || !In.placeOf ? null : midWay(v) || last || (t.lugar && In.placeFor ? In.placeFor(b, t.lugar[0], t.lugar[1]) : null) || In.placeOf(v); const keep = last || was;
     if (!inn && barrado(v, b)) return recusa(v);
     const lug = t.lugar;
@@ -2624,7 +2631,7 @@
       // (walking out of a building: the next errand waits at the door till the walk is done — what cannot wait still finds
       // one, emergency; a building gone, or one put somewhere else meanwhile, ends the walk there: D-765)
       if (v.saiT) {
-        const w = ways.get(v.id);
+        Vg.posto(v); const w = ways.get(v.id);
         if (!v.inside || !w || !w.out || w.b !== v.inside) { v.saiT = 0; if (w && w.out) ways.delete(v.id); }
         else if (S.clock >= v.saiT || !S.buildings.has(v.inside)) fora(v);
       }

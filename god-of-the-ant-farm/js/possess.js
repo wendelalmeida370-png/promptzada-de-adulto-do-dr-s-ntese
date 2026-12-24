@@ -82,7 +82,7 @@
 
   // ------------------------------ taking and giving back ------------------------------
   Po.take = function (v, kind) {
-    const S = G.S; const c = Po.can(v); if (!c.ok) return c;
+    const S = G.S; const c = Po.can(v); if (!c.ok) return c; G.Vg.posto(v);
     if (S.avatar) Po.release('troca');
     // (someone indoors in a building whose plan is made is taken where they are in it — at the place the world gives them there,
     // Interiors.placeOf, read as they are before the errand ends and the will changes hands —, on their feet in the room: the

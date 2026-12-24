@@ -110,7 +110,7 @@
   function place(v, x, y) {
     if (!v) return false;
     const p = G.W.nearestLand(x, y, 8); if (!p) return false;
-    G.Vg.endTask(v); v.x = p[0]; v.y = p[1]; v.path = null; G.Vg.putOut(v, 'deus'); v.sleeping = false; v.moving = false; v._wd = null; v.think = 0;
+    G.Vg.endTask(v); G.Vg.putOut(v, 'deus'); v.x = p[0]; v.y = p[1]; v.path = null; v.sleeping = false; v.moving = false; v._wd = null; v.think = 0;
     return true;
   }
   function families(f, n) {
