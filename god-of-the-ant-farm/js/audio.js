@@ -49,8 +49,10 @@
   }
 
   // ---------------- primitives ----------------
+  // (every envelope's gain is born silent: a gain is born at 1, and a source may start one sample before the envelope's first point —
+  // that sample went out at full height, a click at the start of a step, of a voice, of the water's drops: L-2355)
   function env(g, t, a, peak, d, sustain) {
-    g.gain.setValueAtTime(0.0001, t);
+    g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a);
     g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
   }
@@ -143,7 +145,7 @@
   function pluckStr(f, t, peak, bright, dest) {
     const s = ac.createBufferSource(); s.buffer = string(f, 0.9965); const body = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), g = ac.createGain();
     body.type = 'peaking'; body.frequency.value = 290; body.Q.value = 1.2; body.gain.value = 6; // (the lyre's sound box, the tortoise shell under the hide)
-    lp.type = 'lowpass'; lp.frequency.value = bright || 3200; g.gain.setValueAtTime(peak, t); g.gain.setTargetAtTime(0.0001, t + 1.4, 0.35);
+    lp.type = 'lowpass'; lp.frequency.value = bright || 3200; g.gain.value = 0.0001; g.gain.setValueAtTime(peak, t); g.gain.setTargetAtTime(0.0001, t + 1.4, 0.35);
     s.connect(body); body.connect(lp); lp.connect(g); g.connect(out(dest)); s.start(t); s.stop(t + 2.4);
     return g;
   }
@@ -231,7 +233,7 @@
         const o = ac.createOscillator(); const g = ac.createGain(); const lfo = ac.createOscillator(); const lg = ac.createGain();
         o.type = 'sine'; o.frequency.setValueAtTime(380 * m, t + d); o.frequency.linearRampToValueAtTime(620 * m, t + d + 0.6); o.frequency.linearRampToValueAtTime(470 * m, t + d + 2.2);
         lfo.frequency.value = 5.5; lg.gain.value = 8; lfo.connect(lg); lg.connect(o.frequency);
-        g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.09 * v, t + d + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 2.4);
+        g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.09 * v, t + d + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 2.4);
         o.connect(g); g.connect(out(sfx)); g.connect(revIn); o.start(t + d); lfo.start(t + d); o.stop(t + d + 2.5); lfo.stop(t + d + 2.5);
       }
     },
@@ -251,7 +253,7 @@
     slam: (t, v) => { osc('sine', 90, t, 0.35, 0.5 * v, sfx, 40); nz(t, 0.18, 0.4 * v, 'lowpass', 900); },
     toll: (t, v) => { for (const [f, a] of [[196, 0.09], [392.4, 0.05], [587.3, 0.035], [831, 0.02]]) { const n = osc('sine', f, t, 4.5, a * v, sfx, 0, 0.005); n.g.connect(revIn); } },
     drumroll: (t, v) => { let d = 0; for (let k = 0; k < 16; k++) { const gap = 0.16 * Math.pow(0.86, k); d += gap; osc('sine', 100 + k * 2, t + d, 0.12, (0.12 + k * 0.012) * v, sfx, 60); nz(t + d, 0.05, 0.08 * v, 'bandpass', 600, 1); } },
-    choir: (t, v) => { for (const f of [110, 164.8, 220]) { const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = f; lfo.frequency.value = 5.2; lg.gain.value = f * 0.012; lfo.connect(lg); lg.connect(o.frequency); lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = 6; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.025 * v, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6); o.connect(lp); lp.connect(g); g.connect(out(sfx)); g.connect(revIn); o.start(t); lfo.start(t); o.stop(t + 2.7); lfo.stop(t + 2.7); } },
+    choir: (t, v) => { for (const f of [110, 164.8, 220]) { const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = f; lfo.frequency.value = 5.2; lg.gain.value = f * 0.012; lfo.connect(lg); lg.connect(o.frequency); lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = 6; g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.025 * v, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6); o.connect(lp); lp.connect(g); g.connect(out(sfx)); g.connect(revIn); o.start(t); lfo.start(t); o.stop(t + 2.7); lfo.stop(t + 2.7); } },
     triumph: (t, v) => { [392, 493.9, 587.3, 783.99, 987.8].forEach((f, k) => { const n = osc('sawtooth', f, t + k * 0.1, 0.9, 0.025 * v, sfx, 0, 0.03); n.g.connect(revIn); }); osc('sine', 98, t, 1.4, 0.18 * v, sfx); },
     sob: (t, v) => { for (let k = 0; k < 3; k++) nz(t + k * 0.32, 0.18, 0.06 * v, 'bandpass', 700 + k * 60, 3, sfx, 420); },
     // the little things of the idle that sound (22c fase 6, D-610): the cough, the sneeze, the yawn, the sigh, the drunk's hiccup, the
@@ -508,7 +510,7 @@
   function metal(f, t, dur, peak) {
     const g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.1;
     lp.frequency.setValueAtTime(f * 1.4, t); lp.frequency.linearRampToValueAtTime(f * 5, t + 0.05); lp.frequency.exponentialRampToValueAtTime(f * 2.4, t + dur + 0.1);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.025); g.gain.setValueAtTime(peak * 0.85, t + Math.max(0.04, dur - 0.06)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.14);
+    g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.025); g.gain.setValueAtTime(peak * 0.85, t + Math.max(0.04, dur - 0.06)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.14);
     for (const k of [1, 1.0045]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * k, t); o.connect(lp); o.start(t); o.stop(t + dur + 0.2); }
     lp.connect(g); g.connect(out(sfx)); g.connect(revIn);
   }
@@ -682,11 +684,11 @@
     const t = ac.currentTime + 0.02;
     const s = ac.createBufferSource(); s.buffer = noise; s.loop = true;
     const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.5; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(1800, t + dur);
-    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + dur - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05);
+    const g = ac.createGain(); g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + dur - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05);
     s.connect(f); f.connect(g); g.connect(sfx); s.start(t); s.stop(t + dur + 0.1);
     const o = ac.createOscillator(); const og = ac.createGain(); o.type = 'sine';
     o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(350, t + dur);
-    og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.07, t + dur * 0.8); og.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    og.gain.value = 0.0001; og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.07, t + dur * 0.8); og.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(og); og.connect(sfx); o.start(t); o.stop(t + dur + 0.05);
   };
 
@@ -1133,7 +1135,7 @@
     const o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
     o.type = tb.onda; o2.type = tb.onda2; o.frequency.value = f; o2.frequency.value = f * (tb.dobra ? 2.004 : 2.001);
     lp.type = 'lowpass'; lp.frequency.setValueAtTime(tb.brilho, t); lp.frequency.exponentialRampToValueAtTime(Math.max(300, tb.brilho * 0.22), t + tb.cauda * 0.7);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + tb.ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + tb.cauda);
+    g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + tb.ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + tb.cauda);
     const g2 = ac.createGain(); g2.gain.value = tb.dobra ? 0.4 : 0.25;
     o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(dest); g.connect(revIn);
     o.start(t); o2.start(t); o.stop(t + tb.cauda + 0.1); o2.stop(t + tb.cauda + 0.1);
@@ -1142,7 +1144,7 @@
   function pad(freqs, t, dur) {
     for (const f of freqs) {
       const o = ac.createOscillator(); const g = ac.createGain(); o.type = 'sine'; o.frequency.value = f / 2;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(mus); g.connect(revIn); o.start(t); o.stop(t + dur + 0.1);
     }
   }

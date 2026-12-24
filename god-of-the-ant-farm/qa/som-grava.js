@@ -58,6 +58,8 @@ const GRAVA = async ([MUNDO, SR, SO, HORA]) => {
 };
 const escreve = async (r, canais, errs) => {
   for (const k of r.tomadas) { const d = await canais('', Math.floor(k.t0 * SR), Math.floor(k.dur * SR)); let pk = 0; for (const c of d) for (const x of c) { if (!(x === x)) pk = NaN; pk = Math.max(pk, Math.abs(x)); }
+    let est = 0; for (const c of d) for (let i = 1; i < c.length - 1; i++) est = Math.max(est, Math.min(Math.abs(c[i] - c[i - 1]), Math.abs(c[i] - c[i + 1]))); // (a click: one sample alone, far from both its neighbours — L-2355)
+    k.estalo = est; if (est > 0.05) errs.push(`um estalo de ${est.toFixed(3)} na tomada «${k.nome}»`);
     k.pico = pk; if (!(pk > 0.005 && pk <= 1)) errs.push(`a tomada «${k.nome}» ${pk ? 'com o pico em ' + pk : 'MUDA'}`); fs.writeFileSync(path.join(OUT, k.nome + '.wav'), wav(d, SR)); }
   for (const n of Object.keys(r.ecos)) { const d = await canais(n, 0, 1e9); let pk = 0; for (const c of d) for (const x of c) pk = Math.max(pk, Math.abs(x)); r.ecos[n].escala = pk; fs.writeFileSync(path.join(OUT, 'eco-' + n + '.wav'), wav(d.map(c => c.map(x => x / pk * 0.98)), SR)); }
   fs.writeFileSync(path.join(OUT, 'medidas.json'), JSON.stringify(r, null, 1)); console.log(`${r.tomadas.length} tomadas em ${OUT}: ${r.tomadas.map(k => k.nome).join(', ')}; erros de módulo ${JSON.stringify(r.erros)}; da página ${errs.length ? errs.slice(0, 5).join(' || ') : 'nenhum'}`);
