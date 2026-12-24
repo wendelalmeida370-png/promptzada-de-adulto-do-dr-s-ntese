@@ -235,10 +235,11 @@ faz('m', 'os milagres', () => {
 faz('h', 'as casas', () => {
   let s; eh('seis', Object.keys(R.CASAS).length, 6); eh('saturnália', duelo(liso(5), carta('lend', 5, '', 0, { rar: 'lendaria' }), { casa: 'saturnalia' }).f, [6, 5]);
     eh('agón', duelo(liso(5), liso(3), { casa: 'agon' }).F.de('compra').filter(x => x.por === 'agon').map(x => x.lado), [1]);
-  s = mesa({ casa: 'pesagem', r: 7, a: { gloria: 5, chamas: 2 }, b: { gloria: 5, chamas: 3 } }); joga(s, liso(5), liso(5)); eh('a vigília', [s.fim.vence, s.fim.gloria], [1, [5, 6]]);
+  s = mesa({ casa: 'pesagem', r: 7, a: { gloria: 9, chamas: 2 }, b: { gloria: 5, chamas: 3 } }); joga(s, liso(4), liso(5)); eh('a vigília', [s.fim.vence, s.fim.gloria, s.fim.por], [1, [9, 10], 'gloria']);
     s = mesa({ casa: 'inverno', a: { chamas: 1 } }); joga(s, liso(5), liso(3)); const r2 = s.lados[0].chamas; joga(s, liso(5), liso(3)); eh('o longo inverno', [r2, s.lados[0].chamas], [1, 2]);
-  const x = carta('ac2', 3, '', 0, { ac: { c: 2, p: 'forca', n: 1 } }); const d = duelo({ id: x, acesa: true }, liso(8), { casa: 'quintosol', a: { gloria: 3 } });
-    eh('o sol tem sede', [d.F.de('chama')[0].para, d.s.lados[0].gloria], [4, 2]);
+  const x = carta('ac2', 3, '', 0, { ac: { c: 2, p: 'forca', n: 1 } }); const d = duelo({ id: x, acesa: true }, liso(3), { casa: 'quintosol', a: { gloria: 3 } });
+    eh('o sol tem sede', [d.F.de('chama')[0].para, d.F.de('gloria').map(g => [g.lado, g.para - g.de, g.por]), duelo({ id: x, acesa: true }, liso(8), { casa: 'quintosol' }).F.de('gloria').length],
+      [3, [[0, 1, 'quintosol']], 0]);
   s = mesa({ casa: 'primeira' }); eh('a primeira cidade', R.vista(s, 0).caminho.filter(c => c.k).length, 7);
     eh('sem ela, a da vez e as duas seguintes', R.vista(mesa(), 0).caminho.filter(c => c.k).length, 3);
     eh('a casa pelo povo', R.nova({ semente: 1, casa: 'grego', lados: [{ baralho: [] }, { baralho: [] }] }).casa, 'agon');
@@ -272,8 +273,13 @@ faz('r', 'os casos ruins', () => {
   s = mesa({ r: 3, maoA: [liso(5)], maoB: [liso(3)] }); R.dobra(s, 0); R.responde(s, 1, true); R.dobra(s, 1); R.responde(s, 0, true); eh('dobro aceito duas vezes', s.aposta, 4);
     sim('uma vez cada um', typeof R.podeDobrar(s, 0) === 'string' && typeof R.podeDobrar(s, 1) === 'string'); R.desiste(s, 0); eh('desistir', [s.fim.vence, s.fim.vale], [1, 4]);
     eh('depois do fim, nada', [R.desiste(s, 1), typeof R.pode(s, 0, { id: liso(5) })], [[], 'string']);
-  s = mesa({ r: 7, monteA: [liso(4), liso(6)], monteB: [liso(4), liso(3)] }); F = joga(s, liso(5), liso(5));
-    eh('a tabuleta do destino, repetida', [F.de('destinofinal').map(x => x.f), s.fim.vence, s.fim.por], [[[4, 4], [6, 3]], 0, 'destino']); s = mesa({ r: 7, a: { monte: [] }, b: { monte: [] } });
+  s = mesa({ r: 7, monteA: [liso(4), liso(6)], monteB: [liso(4), liso(3)] }); const v7 = R.vista(s, 0).vale; F = joga(s, liso(5), liso(5));
+    eh('empate na última: a tabuleta do destino, repetida, diz quem leva o altar', [F.de('destinofinal').map(x => [x.f, x.por]), F.de('leva').map(x => [x.lado, x.pontos]), s.fim.vence, s.fim.por, s.altar.length],
+      [[[[4, 4], 'altar'], [[6, 3], 'altar']], [[0, v7]], 0, 'gloria', 0]);
+    s = mesa({ r: 7, a: { gloria: v7 }, monteA: [liso(1), liso(2)], monteB: [liso(6), liso(3)] }); F = joga(s, liso(5), liso(5));
+    eh('e, com a mesma glória, outra vez para a partida', [F.de('destinofinal').map(x => x.por), s.fim.vence, s.fim.por, s.fim.gloria], [['altar', 'gloria'], 1, 'destino', [v7, v7]]);
+    s = mesa({ r: 7, a: { gloria: v7 + 1 }, monteA: [liso(6)], monteB: [liso(3)] }); F = joga(s, liso(4), liso(5)); eh('quem está na frente pode perder a última e ganhar', [s.fim.vence, s.fim.por], [0, 'gloria']);
+    s = mesa({ r: 7, a: { monte: [] }, b: { monte: [] } });
     joga(s, liso(5), liso(5)); sim('o destino sem monte nenhum', s.fim.vence >= 0);
   s = mesa({ maoA: [liso(5)] }); eh('os porquês', [{ id: 'nada' }, { id: liso(3) }, { id: liso(5), acesa: true }].map(e => typeof R.pode(s, 0, e)), ['string', 'string', 'string']);
     R.escolhe(s, 0, { id: liso(5) }); sim('escolher duas vezes', typeof R.pode(s, 0, { id: liso(5) }) === 'string'); let quebrou = 0; try { R.revela(s); } catch (e) { quebrou = 1;

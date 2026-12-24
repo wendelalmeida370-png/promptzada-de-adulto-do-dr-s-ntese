@@ -28,7 +28,7 @@
     cacada: { palavra: 'Caçada', icone: 'arco', fam: 'forca', num: 1, texto: n => `+${n} por tabuleta no seu submundo (até +${4 * n}).` },
     matador: { palavra: 'Matador', icone: 'espada', fam: 'forca', num: 1, texto: n => `+${n} contra criaturas.` },
     desafia: { palavra: 'Desafio', icone: 'punho-ao-ceu', fam: 'forca', num: 1, texto: n => `+${n} contra deuses.` },
-    sacrificio: { palavra: 'Sacrifício', icone: 'fogueira', fam: 'forca', texto: () => 'a mais fraca da sua mão vai ao fogo, e esta soma a força dela.' },
+    sacrificio: { palavra: 'Sacrifício', icone: 'fogueira', fam: 'forca', texto: () => 'a mais fraca da sua mão vai ao fogo: esta soma a força dela.' },
     roda: { palavra: 'Roda', icone: 'roda', fam: 'forca', texto: () => 'soma a força da tabuleta de cima do seu monte. Você a vê.' },
     // o que apaga e o que protege
     egide: { palavra: 'Égide', icone: 'egide', fam: 'apaga', texto: () => 'o poder da outra não vale.' },
@@ -205,7 +205,7 @@
     agon: { nome: 'Agón', povo: 'grego', texto: 'quem cai, treina: quem perde a rodada compra uma tabuleta.' },
     pesagem: { nome: 'A Vigília', povo: 'egipcio', texto: 'no fim, quem tiver guardado mais chamas ganha 1 de glória.' },
     inverno: { nome: 'O Longo Inverno', povo: 'nordico', texto: 'nas rodadas pares, ninguém ganha a chama da rodada.' },
-    quintosol: { nome: 'O Sol Tem Sede', povo: 'asteca', texto: 'acender custa uma chama a menos, mas a acesa que perde custa 1 de glória.' },
+    quintosol: { nome: 'O Sol Tem Sede', povo: 'asteca', texto: 'o sol paga o que bebe: quem vence com uma acesa ganha 1 de glória.' },
     primeira: { nome: 'A Primeira Cidade', povo: 'classico', texto: 'nada debaixo do pano: as sete oferendas ficam à vista.' },
   };
   for (const k in R.CASAS) R.CASAS[k].k = k;

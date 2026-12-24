@@ -120,7 +120,7 @@
   // quantas chamas custa acender esta agora
   R.custo = (s, lado, id) => {
     const a = C[id] && C[id].ac; if (!a) return 0; if (s.lados[lado].graca) return 0;
-    return Math.max(0, a.c - (daVez(s) === 'fogo' ? 1 : 0) - (s.casa === 'quintosol' ? 1 : 0));
+    return Math.max(0, a.c - (daVez(s) === 'fogo' ? 1 : 0));
   };
 
   // ------------------------------ o virar ------------------------------
@@ -302,14 +302,14 @@
       if (ativo(w, 'devora') && m.mao.length) { const x = melhor(m.mao, 99); daMao(m, x); m.sub.push(x); diP(w, 'devora', 0, false); if (F) F.push({ e: 'perde', lado: 1 - vence, id: x, por: 'devora' }); }
       if (of === 'lira' && !q.volta) q.volta = 'lira';
       if (s.casa === 'agon') compra(s, 1 - vence, 1, 'agon', F);
-      if (s.casa === 'quintosol' && q.ac) gloria(s, 1 - vence, -1, 'quintosol', F);
+      if (s.casa === 'quintosol' && w.ac) gloria(s, vence, 1, 'quintosol', F);
     } else {
       L[0].perdeu = L[1].perdeu = false; const k = s.altar.length - 1;
       if (of === 'barco' || proxima) {
         s.altar = s.altar.map((x, n) => (proxima || n === k ? { k: x.k, v: x.v * 2 } : x));
         if (F) F.push({ e: 'valor', de: BASEV, para: noAltar(s), por: proxima ? 'destino' : 'barco', nome: proxima || R.OFERENDAS.barco.nome, depois: 1 });
       }
-      if (F) F.push({ e: 'empata', altar: s.altar.map(x => x.k), vale: noAltar(s) });
+      if (F) F.push({ e: 'empata', altar: s.altar.map(x => x.k), vale: noAltar(s), ultima: s.r >= ULT ? 1 : 0 });
     }
     // para onde vai cada uma: a mão, a do outro, ou o submundo
     for (const a of A) {
@@ -344,18 +344,27 @@
 
   // ------------------------------ o fim ------------------------------
   const acaba = (s, F, vence, por) => { s.fase = 'fim'; s.pede = null; s.fim = { vence, gloria: s.lados.map(l => l.gloria), por, vale: s.aposta }; if (F) F.push(Object.assign({ e: 'fim' }, s.fim)); };
-  const fecha = (s, F) => {
-    const L = s.lados; if (s.casa === 'pesagem' && L[0].chamas !== L[1].chamas) gloria(s, L[0].chamas > L[1].chamas ? 0 : 1, 1, 'pesagem', F);
-    if (L[0].gloria !== L[1].gloria) return acaba(s, F, L[0].gloria > L[1].gloria ? 0 : 1, 'gloria');
-    // a tabuleta do destino: a de cima do monte de cada um; acabado o monte, embaralha-se o submundo
-    const ac = new T.Acaso(s.a); let vence = -1;
+  // a tabuleta do destino: a de cima do monte de cada um, só a força, até uma vencer; acabado o monte, embaralha-se o submundo.
+  // por: 'altar' (a última rodada empatou: decide quem leva as oferendas) ou 'gloria' (a mesma glória no fim: decide a partida)
+  const destinoFinal = (s, F, por) => {
+    const L = s.lados, ac = new T.Acaso(s.a); let vence = -1;
     for (let k = 0; k < 60 && vence < 0; k++) {
       for (const l of L) if (!l.monte.length) { const volta = l.sub.length ? l.sub : l.baralho; l.monte = ac.embaralha(volta); l.sub = []; }
       const ids = [L[0].monte.shift(), L[1].monte.shift()], f = [0, 1].map(i => (C[ids[i]] ? forca(L[i], ids[i]) : 0)); for (let i = 0; i < 2; i++) if (ids[i]) L[i].sub.push(ids[i]);
-      F.push({ e: 'destinofinal', ids, f, vence: f[0] === f[1] ? -1 : f[0] > f[1] ? 0 : 1 }); if (f[0] !== f[1]) vence = f[0] > f[1] ? 0 : 1;
+      if (f[0] !== f[1]) vence = f[0] > f[1] ? 0 : 1; F.push({ e: 'destinofinal', ids, f, vence, por });
     }
     if (vence < 0) vence = ac.inteiro(2);
-    s.a = ac.s; acaba(s, F, vence, 'destino');
+    s.a = ac.s; return vence;
+  };
+  const fecha = (s, F) => {
+    const L = s.lados;
+    if (s.altar.length) {                                              // (empatou na última: não há próxima, e nada fica no altar)
+      const v = destinoFinal(s, F, 'altar'), l = L[v], de = l.gloria, pontos = noAltar(s); l.gloria += pontos;
+      F.push({ e: 'leva', lado: v, oferendas: s.altar.map(x => x.k), pontos, de, gloria: l.gloria }); s.altar = [];
+    }
+    if (s.casa === 'pesagem' && L[0].chamas !== L[1].chamas) gloria(s, L[0].chamas > L[1].chamas ? 0 : 1, 1, 'pesagem', F);
+    if (L[0].gloria !== L[1].gloria) return acaba(s, F, L[0].gloria > L[1].gloria ? 0 : 1, 'gloria');
+    acaba(s, F, destinoFinal(s, F, 'gloria'), 'destino');
   };
 
   // ------------------------------ as portas ------------------------------
@@ -514,7 +523,8 @@
       case 'chama': return `${q(p.lado)}: ${p.para > p.de ? '+' : ''}${p.para - p.de} de chama (${R.porque(p.por)})`;
       case 'destino': return `${p.nome}. ${p.linha}`;
       case 'leva': return `${q(p.lado)} leva ${p.pontos} de glória`;
-      case 'empata': return `Empate: a oferenda fica no altar e já vale ${p.vale}`;
+      case 'empata': return p.ultima ? `Empate na última: a de cima de cada monte decide quem leva ${p.vale}` : `Empate: a oferenda fica no altar e já vale ${p.vale}`;
+      case 'destinofinal': return `A tabuleta do destino: ${n(p.ids[0])} ${p.f[0]} a ${p.f[1]} ${n(p.ids[1])}${p.vence < 0 ? ', outra vez' : ''}`;
       case 'volta': return `${n(p.id)} volta para a mão`;
       case 'rouba': return `${q(p.lado)} toma ${n(p.id)}`;
       case 'perde': return `${n(p.id)} vai ao submundo`;
