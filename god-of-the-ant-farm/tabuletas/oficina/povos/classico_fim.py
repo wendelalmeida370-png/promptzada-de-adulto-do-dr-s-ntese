@@ -4,6 +4,8 @@
 from classico_fim_corpo import *
 from classico_moldura import _anel, _canto
 
+CORN2_ = '#8a2a1c'
+
 
 def pedregulho(L, x, y, R, z):
     """A torn rock: its ridges meet inside it, each face its own stone, those that look up the lightest."""
@@ -164,5 +166,110 @@ def siduri():
     return pronta(T)
 
 
-FAZ = dict(talo=talo, siduri=siduri)
+def inanna():
+    """She strides on the back of her lion, chin up and half a smile: the star of eight points in one hand, in the other the cord of the seven jewels she will leave at seven gates."""
+    T = Mesa(BETUME, 23); L = T.em(0, 0, 1); c, s, sg = PELE['mel']; cab, luz = '#1d1310', '#5a3a24'; sx, sy = .652, .752
+    def ceu(x, y, r=T.rng):
+        d = hypot(x - sx, y - sy); return mix(mix('#f2a03c', '#c8432a', float(np.clip((d - .10) / .16 + r.normal(0, .07), 0, 1))), '#6d1a1c', float(np.clip((d - .24) / .42 + r.normal(0, .06), 0, 1))), 'pedra'
+    tesselas(T, 0, 0, .8, .9, .032, '#a8321d', 0, (sx, sy), mat='pedra', troca=ceu)
+    # the two wings, one cut by the edge
+    asa_(L, (.345, .620), (.210, .745), (.020, .790), -1.75, -3.25, (.20, .34, .38), (LAPIS, '#24509e', LAPIS), 11, .042, .006, '#e9c26a', (TURQUESA, CONCHA))
+    asa_(L, (.465, .615), (.610, .610), (.790, .500), -1.55, -.95, (.20, .30, .30), (LAPIS, '#24509e', LAPIS), 9, .042, .006, '#e9c26a', (TURQUESA, CONCHA))
+    # the lion, turning its head up to her
+    G = T.em(-.020, .012, 1.); leao_anda(G, 'leao', .012, cabeca=(.640, .225, .200, .50))
+    # the leg that bears her, the leg that steps on the lion's neck
+    segmento(L, (.330, .420), (.325, .290), .046, .026, c, .030, sombra=s); pe_sandalia(L, .312, .248, .100, .02, 'mel', .032)
+    segmento(L, (.535, .448), (.500, .325), .044, .026, c, .038, sombra=s, lado=1); L.incha(bola(.532, .432, .024, .026), .005, .012); pe_sandalia(L, .492, .285, .095, .14, 'mel', .041)
+    # the robe of flounces, open over the shin
+    folhos(L, [(.340, .505), (.292, .450), (.262, .380), (.238, .300)], [(.420, .492), (.430, .420), (.440, .360), (.446, .300)], 7, 5, (CONCHA, LAPIS, CONCHA, TURQUESA), .034, .05)
+    folhos(L, [(.372, .500), (.395, .440), (.440, .390), (.452, .310)], [(.442, .508), (.535, .490), (.574, .440), (.535, .385)], 6, 4, (LAPIS, CONCHA, TURQUESA, CONCHA), .050, .02)
+    # trunk: the hip one way, the chest the other
+    B = cv([(.322, .665), (.300, .630), (.318, .585), (.335, .545), (.332, .500), (.385, .482), (.446, .498), (.452, .545), (.482, .590), (.488, .632), (.458, .658), (.395, .640)], 9); tecido(L, B, LAPIS, .064, [(.35, .66), (.44, .655)], [(.345, .50), (.375, .49), (.41, .49), (.435, .50)], '#0c1c4c', .010, .004, .010, .03, 'lapis')
+    L.incha(bola(.360, .588, .036, .034), .008, .016); L.incha(bola(.440, .585, .034, .034), .008, .016)
+    with L.dentro(B): [T.mancha(mo.poe([(-.005, 0), (0, .005), (.005, 0), (0, -.005)], .30 + .024 * i + .012 * (j % 2), .49 + .022 * j), '#e9c26a') for i in range(9) for j in range(7)]
+    bainha(L, [(.326, .512), (.386, .492), (.450, .510)], .030, CORNAL, (FOLHA_OURO, CONCHA), .072)
+    for i, (d, r_, cs) in enumerate(((.0, .0085, (LAPIS, FOLHA_OURO, CORNAL)), (.017, .0080, (FOLHA_OURO, TURQUESA)), (.034, .0085, (CORNAL, CONCHA, FOLHA_OURO)))): contas_(L, [(.340 - d * .7, .662 - d * .3), (.372 - d * .2, .640 - d), (.408, .634 - d * 1.1), (.446 + d * .3, .645 - d), (.462 + d * .6, .658 - d * .3)], r_, cs, .076)
+    # neck and head
+    L.peca(cv([(.365, .700), (.362, .668), (.335, .655), (.40, .628), (.462, .652), (.438, .668), (.435, .700)], 7), c, .070, 'concha', .0032, tomba=0, red=.007, omb=.03); L.sombra(cv([(.36, .69), (.40, .665), (.44, .69), (.42, .71)], 5), s, .8, .010)
+    H = busto(L, .405, .748, .154, 'mel', .10, False, .072); H.f = .7
+    H.peca(cv([(-.05, .56), (-.40, .46), (-.52, .10), (-.50, -.28), (-.62, -.62), (-.45, -.80), (-.26, -.62), (-.24, -.20), (.30, .0), (.38, .36)], 8), cab, -.004, 'pedra', .004, tomba=0, red=.008, omb=.03)
+    for i in range(5): H.risca(ab([(-.36 + .02 * i, .30), (-.46 + .035 * i, -.05), (-.44 + .04 * i, -.35), (-.56 + .055 * i, -.70)], 8), [.004, .016, .004], luz, .8)
+    rosto(H, 'mel', .96, (.30, .25), .84, .84, (.020, .020, .014, .010), 'sorri', .0, .92, 1.05, '#7a4a1c', .94, cab, '#b03a2a', .036); orelha(H, -.350, -.03, .20, 'mel')
+    H.peca(np.vstack([ab([(.345, .15), (.27, .30), (.10, .36), (-.10, .32), (-.26, .18), (-.32, .02)], 8), ab([(-.44, .05), (-.42, .32), (-.20, .52), (.12, .55), (.33, .42), (.38, .24)], 8)]), cab, .018, 'pedra', .004, tomba=0, red=.007, omb=.02)
+    e_ = H.p([(-.40, -.20)])[0]; L.ouro(mo.poe(cv([(-.012, 0), (0, .010), (.012, 0), (.008, -.022), (-.008, -.022)], 5), e_[0], e_[1]), .094, .0020, tomba=0, red=.004, omb=.005)
+    # crown of horns, the star of its top
+    coroa(H, LAPIS)
+    # the arm of the star, the star
+    p = np.array([sx, sy]); g = 1.12; L.ouro(mo.fita([p - np.array([cos(g), sin(g)]) * .165, p], [.0135, .0135], (0, 0)), .076, .0028, tomba=0, red=.005, omb=.006)
+    braco_nu(L, (.472, .625), (.578, .558), (.602, .620), (.036, .029, .019), 'mel', .070, 1); manga(L, (.462, .638), (.528, .592), .040, LAPIS, .074, 3, '#0c1c4c', FOLHA_OURO, 1.1, 'lapis')
+    punho_(L, .611, .651, .050, 'mel', g - pi / 2, z=.082); L.ouro(mo.poe([(-.006, -.022), (.006, -.022), (.006, .022), (-.006, .022)], .600, .612, 1.2), .080, .0022, tomba=0)
+    for i in range(16):
+        a = g + pi / 8 * i + pi / 16; L.peca([(sx + cos(a + u) * q, sy + sin(a + u) * q) for u, q in ((-.06, .05), (0, .118), (.06, .05))], '#f6d27a', .078, 'pedra', .0018, tomba=0, red=.003, omb=.005)
+    for i in range(8):
+        a = g + pi / 4 * i; R = .112; P = lambda t, q: (sx + cos(t) * q, sy + sin(t) * q)
+        for u in (-1, 1): L.ouro([(sx, sy), P(a, R), P(a + u * pi / 8, R * .42)], .082, .0024, tom=.18 * u, tomba=.10, red=.004, omb=.02)
+    L.peca(bola(sx, sy, .026), LAPIS, .090, 'lapis', .0028, tomba=0, red=.006, omb=.014); L.ouro(bola(sx, sy, .011), .098, .0020, tomba=0, red=.005, omb=.010)
+    # the cord and its seven jewels: a crown, two earrings, beads, a brooch, a girdle, a bracelet, a robe's pin
+    C_ = ab([(.150, .478), (.118, .400), (.110, .310), (.160, .225), (.270, .168), (.390, .152), (.500, .160)], 14); L.peca(mo.fita(C_, .0085), FOLHA_OURO, .046, 'ouro', .0024, tomba=0, red=.004, omb=.004); sC = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(C_, axis=0).T))]) / 1.
+    for i in range(7):
+        u = sC[-1] * (.13 + .145 * i); x, y = np.interp(u, sC, C_[:, 0]), np.interp(u, sC, C_[:, 1]); joia(L.em(x, y - .004, .034), i, .050)
+    braco_nu(L, (.330, .628), (.222, .572), (.166, .498), (.036, .029, .019), 'mel', .070, 1); manga(L, (.340, .642), (.268, .598), .040, LAPIS, .074, 3, '#0c1c4c', FOLHA_OURO, 1.1, 'lapis')
+    a = rumo((.222, .572), (.166, .498)); L.ouro(mo.poe([(-.006, -.022), (.006, -.022), (.006, .022), (-.006, .022)], .172, .507, a), .080, .0022, tomba=0); punho_(L, .149, .474, .050, 'mel', -.35, True, z=.082)
+    return pronta(T)
+
+
+def enki():
+    """The old god of sweet water sits on his throne of the deep: two rivers full of fish leave his shoulders, and the goat-fish climbs to his knee to be scratched."""
+    T = Mesa(BETUME, 57); L = T.em(0, 0, 1); c, s, sg = PELE['mel']; lp2 = '#0b1a48'
+    faixas(T, -.02, .92, .040, lambda x, y, r: mix(mix('#0f4a5c', '#2f9a94', float(np.clip(y / .5 + r.normal(0, .06), 0, 1))), '#f0cf86', float(np.clip((y - .50) / .42 - abs(x - .40) * .9 + r.normal(0, .06), 0, 1))), (.09, .22),
+           onda=lambda x, y: .013 * np.sin(x * 26 + y * 14), seed=6)
+    # the throne: a house of the deep, its gate-posts and its water
+    L.peca([(.085, .02), (.420, .02), (.420, .345), (.085, .345)], CORN2_, .008, 'pedra', .0040, tomba=0, red=.006, omb=.02)
+    for i in range(4): x = .108 + .076 * i; L.peca(caixa(x, .045, x + .050, .285), LAPIS2, .012, 'lapis', .0028, tomba=.02, red=.004, omb=.008); L.ouro(caixa(x + .012, .060, x + .038, .272), .014, .0020, tomba=.02, red=.003, omb=.006)
+    losangos(T, [(.090, .312), (.415, .312)], .030, .026, (CONCHA, LAPIS, FOLHA_OURO), .013, FOLHA_OURO); L.ouro(mo.fita([(.070, .345), (.430, .345)], .022, (0, 0)), .016, tomba=0, red=.005, omb=.008)
+    # the two rivers
+    rio(L, [(.300, .610), (.225, .680), (.140, .700), (.075, .620), (.060, .480), (.045, .300), (.050, .120), (.040, -.04)], [.030, .060, .080, .092, .096, .100, .110, .12], .018, -1)
+    rio(L, [(.450, .605), (.520, .690), (.610, .715), (.690, .645), (.725, .510), (.735, .380), (.755, .220), (.760, .05)], [.030, .058, .078, .090, .092, .094, .10, .11], .018, 1)
+    for x, y, k, g, cr, v in ((.090, .735, .115, 2.5, (FOLHA_OURO, CORNAL), 0), (.050, .390, .100, -1.4, (CORNAL, FOLHA_OURO), 0), (.075, .215, .095, -1.8, (CONCHA, CORNAL), 0), (.665, .700, .110, -.75, (CORNAL, FOLHA_OURO), 0),
+            (.740, .420, .100, -1.75, (FOLHA_OURO, CORNAL), 0)): peixinho(L.em(x, y, k, g, bool(v)), cr[0], cr[1], .034)
+    # the robe: the trunk, the far knee, the near knee, the hems, his feet
+    B = cv([(.245, .630), (.215, .560), (.225, .460), (.235, .330), (.450, .330), (.490, .450), (.515, .560), (.495, .625), (.375, .640)], 8); tecido(L, B, LAPIS, .026, [(.30, .62), (.44, .62)], [(.25, .34), (.30, .34), (.36, .34), (.42, .34), (.46, .36)], lp2, .014, .005, .014, .05, 'lapis')
+    far = cv([(.400, .420), (.520, .435), (.585, .410), (.590, .330), (.580, .200), (.590, .085), (.480, .085), (.470, .250), (.400, .320)], 8); tecido(L, far, mix(LAPIS, '#0b1a48', .25), .024, (.560, .400), [(.49, .09), (.515, .09), (.54, .09), (.565, .09)], lp2, .010, .004, .012, .04, 'lapis')
+    pe_sandalia(L, .345, .052, .110, 0, 'mel', .026); pe_sandalia(L, .505, .060, .100, 0, 'mel', .025)
+    per = cv([(.220, .400), (.320, .430), (.440, .415), (.500, .385), (.508, .320), (.480, .200), (.480, .070), (.310, .070), (.330, .200), (.320, .265), (.225, .285), (.200, .340)], 8)
+    tecido(L, per, LAPIS, .034, (.470, .375), [(.325, .08), (.355, .08), (.385, .08), (.415, .08), (.445, .08)], lp2, .013, .005, .014, .05, 'lapis')
+    with L.dentro(per): [(L.linha(ab([(.215, .300 + .03 * i), (.32, .330 + .02 * i), (.460, .372 + .008 * i)], 7), [.002, .005, .002], lp2, .6), L.incha(mo.fita(ab([(.215, .312 + .03 * i), (.32, .342 + .02 * i), (.45, .378 + .008 * i)], 7), .016), .004, .008)) for i in range(3)]
+    bainha(L, [(.306, .082), (.395, .072), (.484, .082)], .030, FOLHA_OURO, (CORNAL, LAPIS), .044); bainha(L, [(.486, .096), (.545, .090), (.592, .098)], .024, FOLHA_OURO, (CORNAL, LAPIS), .032)
+    # the red sash, from the shoulder round to the lap, its fringe
+    F_ = cv([(.440, .635), (.505, .600), (.440, .500), (.330, .405), (.225, .350), (.215, .400), (.310, .470), (.400, .560)], 8); tecido(L, F_, '#b5321f', .040, [(.45, .62), (.49, .60)], [(.22, .365), (.22, .38), (.225, .395)], '#4d100c', .009, .004, .008, .02)
+    for i in range(7): x = .214 + .014 * i; L.peca(mo.fita(ab([(x, .352 + .009 * i), (x + .002, .318 + .009 * i), (x - .002, .292 + .009 * i)], 5), [.011, .013, .010]), '#e9c26a', .039, 'pedra', .0018, tomba=0, red=.004, omb=.006)
+    # head: the old man, his beard the colour of water in shell
+    H = busto(L, .372, .722, .200, 'mel', -.10, True, .040); H.f = .7
+    H.peca(cv([(-.05, .5), (-.42, .40), (-.52, .05), (-.50, -.35), (-.38, -.60), (-.20, -.3), (.3, .0), (.36, .3)], 8), '#8fb9b4', -.002, 'pedra', .0036, tomba=0, red=.007, omb=.02)
+    for i in range(6): y = .10 - .115 * i; cacho(H, -.43 + .02 * (i % 2), y, .066, '#a9d0c8', 1, .006, i); cacho(H, -.33 + .02 * (i % 2), y - .05, .060, '#a9d0c8', -1, .008, i)
+    rosto(H, 'mel', 1.02, (.10, -.35), .66, .66, (.010, .022, .022, .004), 'sorri', .70, 1.10, 1.1, '#2b5a72', 1., '#7ea39d', None, .044); barba_(H, '#b9dcd3', -1.12, 5, .058, .020, 1.05)
+    H.peca(np.vstack([ab([(.36, .20), (.27, .31), (.10, .36), (-.10, .33), (-.28, .22), (-.35, .06)], 8), ab([(-.46, .06), (-.42, .32), (-.20, .52), (.12, .55), (.33, .42), (.39, .26)], 8)]), '#8fb9b4', .018, 'pedra', .0034, tomba=0, red=.007, omb=.02)
+    coroa(H, '#b5321f', 3, .120)
+    # the raised hand, a small fish leaping over its palm
+    braco_nu(L, (.260, .585), (.165, .500), (.205, .590), (.040, .034, .022), 'mel', .048, 1); manga(L, (.268, .600), (.186, .515), .048, LAPIS, .052, 3, lp2, FOLHA_OURO, 1.1, 'lapis')
+    mao_(L, .206, .598, 1.40, .108, 'aberta', 'mel', .056); peixinho(L.em(.235, .770, .070, .9), FOLHA_OURO, CORNAL, .040); [L.peca(bola(x, y, r_), '#dff0e6', .040, 'concha', .0018, tomba=0, red=.004, omb=r_) for x, y, r_ in ((.205, .745, .007), (.190, .722, .005), (.215, .722, .004))]
+    # the goat-fish, its hoof on his knee, his other hand between its horns
+    peixe_cabra(L.em(.640, .060, .370, 0, True), .044)
+    braco_nu(L, (.485, .580), (.580, .478), (.522, .398), (.040, .034, .022), 'mel', .058, -1); manga(L, (.478, .596), (.562, .498), .048, LAPIS, .062, 3, lp2, FOLHA_OURO, 1.1, 'lapis'); mao_(L, .526, .402, -2.30, .098, 'solta', 'mel', .072)
+    return pronta(T)
+
+
+def joia(J, i, z):
+    """One of the seven jewels, two units broad: each its own thing."""
+    o = lambda P, d=0., **k: J.ouro(P, z + d, .0022, tomba=0, red=.004, omb=.006, **k); g = lambda P, cr, d=.003: J.peca(P, cr, z + d, 'lapis' if cr == LAPIS else 'concha' if cr == CONCHA else 'pedra', .0020, tomba=0, red=.005, omb=.008)
+    if i == 0: o([(-.9, -.5), (.9, -.5), (1., .5), (.5, .1), (.0, .8), (-.5, .1), (-1., .5)]); [g(bola(x, -.18, .20), cr) for x, cr in ((-.5, CORNAL), (0, LAPIS), (.5, CORNAL))]
+    elif i == 1: [(o(_anel(bola(x, .1, .42), .20)), g(cv([(x, -.35), (x + .2, -.75), (x, -1.), (x - .2, -.75)], 5), TURQUESA)) for x in (-.5, .5)]
+    elif i == 2: contas_(J, [(-.9, .4), (-.6, -.3), (0, -.6), (.6, -.3), (.9, .4)], .20, (LAPIS, FOLHA_OURO, CONCHA), z)
+    elif i == 3: roseta_(J.T, *J.p([(0, 0)])[0], .95 * J.k, 8, z=z, miolo=LAPIS)
+    elif i == 4: [o(_canto(-.95 + .64 * k, -.42, -.35 + .64 * k, .42, .06)) for k in range(3)]; [g(caixa(-.80 + .64 * k, -.22, -.50 + .64 * k, .22), cr) for k, cr in enumerate((CORNAL, CONCHA, CORNAL))]
+    elif i == 5: o(_anel(bola(0, 0, .70), .30)); [g(bola(.70 * cos(a), .70 * sin(a), .17), cr) for a, cr in ((.4, CORNAL), (2.5, LAPIS), (4.6, TURQUESA))]
+    else: o(mo.fita([(-.9, -.8), (.5, .5)], [.12, .24])); g(bola(.55, .55, .46), LAPIS); o(bola(.55, .55, .18), .006)
+
+
+FAZ = dict(talo=talo, siduri=siduri, inanna=inanna, enki=enki)
 if __name__ == '__main__': banca('classico', FAZ)
