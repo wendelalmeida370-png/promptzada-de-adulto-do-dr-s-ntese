@@ -143,6 +143,7 @@ void main() {
     const g = new THREE.PMREMGenerator(R), q = quarto(Lz.tom), v = env; env = g.fromScene(q.s, .012, .1, 60); q.fim(); g.dispose(); cena.environment = env.texture; cena.environmentIntensity = Lz.forcaEnv || .62; if (v) v.dispose(); T.diz('cena:env', env.texture);
   };
   Lz.ambiente = function (tom, f) { Lz.tom = tom; Lz.forcaEnv = f; if (R) Lz.refaz(); };
+  Lz.alvo = () => A;
   Lz.env = () => env && env.texture;
   Lz.medida = function (w, h, n) {
     W = w; H = h; N = n; solta(); if (!n.posta) { veu.visible = true; return; } veu.visible = false;
