@@ -2882,7 +2882,10 @@
   In.standFor = function (b, pl, x, z) {
     const p = b && pl ? In.plan(b) : null; if (!p || !p.ok || !p.grid) return pl ? [pl.x, pl.z] : null;
     const lv = pl.lv; const okAt = rimOn(p, lv); // (the plan's own rule for it: rimNear, L-430)
-    const cand = []; if (pl.on && !pl.it.mark && !pl.it.tier) { for (const sp of ontoOf(pl.it)) if (sp.ok) cand.push([sp.x, sp.z]); } else cand.push([pl.x, pl.z]);
+    // (on a piece: as the place says, or as the piece's own spot does — In.placeOf's answer does not carry the word, and one got up from the
+    // middle of the bed: L-2243, L-2487)
+    const on = pl.on || !!(pl.it && (pl.it.spots[pl.q] || {}).on);
+    const cand = []; if (on && !pl.it.mark && !pl.it.tier) { for (const sp of ontoOf(pl.it)) if (sp.ok) cand.push([sp.x, sp.z]); } else cand.push([pl.x, pl.z]);
     cand.sort((a, c) => Math.hypot(a[0] - x, a[1] - z) - Math.hypot(c[0] - x, c[1] - z));
     for (const c of cand) if (okAt(c[0], c[1])) return c;
     for (const L of RINGS) { let best = null, bd = Infinity; for (const [dx, dz] of L) { const u = r2(pl.x + dx), v = r2(pl.z + dz); if (!okAt(u, v)) continue; const d = Math.hypot(u - x, v - z); if (d < bd) { bd = d; best = [u, v]; } } if (best) return best; }
