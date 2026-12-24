@@ -701,14 +701,13 @@ def macua(L, ln=LN, z=.030, n=7, cor='#b8794a'):
         for s in (-1, 1):
             L.forma([(s * .055, y - .050), (s * .108, y - .044), (s * .135, y - .010), (s * .118, y + .040), (s * .055, y + .050)], '#2b2a38', z - .002, .004, .012, asp=.14, linha=(w * .8, TINTA))
             L.linha([(s * .075, y - .032), (s * .118, y - .008)], .009, '#9fa6c4'); L.linha([(s * .072, y + .012), (s * .108, y + .026)], .006, '#767c9c')
-    L.forma(cv([(-.034, -.16), (.034, -.16), (.036, .06), (.070, .115), (.080, .92), (.055, .97), (-.055, .97), (-.080, .92), (-.070, .115), (-.036, .06)], 5), cor, z, .009, .02, linha=l)
+    L.forma(cv([(-.034, -.16), (.034, -.16), (.036, .06), (.070, .115), (.077, .60), (.080, .84), (.080, .90), (.076, .945), (.050, .968), (0, .972), (-.050, .968), (-.076, .945), (-.080, .90), (-.080, .84), (-.077, .60), (-.070, .115), (-.036, .06)], 5), cor, z, .009, .02, linha=l)
     [L.linha([(x, .14), (x * 1.05, .93)], w * .5, esc(cor, .4), .4) for x in (-.05, .052)]
     for i in range(4):
         y = .20 + i * .19
         L.forma([(-.050, y), (.050, y), (.050, y + .035), (.018, y + .035), (.018, y + .075), (-.018, y + .075), (-.018, y + .115), (-.050, y + .115)], (VERM, TURQ)[i % 2], z + .008, .002, .004,
             linha=(w * .6, TINTA))
     [L.linha([(-.036, y), (.036, y + .022)], .013, VERM) for y in np.linspace(-.125, .035, 6)]; L.forma(bola(0, -.175, .048), OCRE, z + .004, .006, .01, linha=l)
-    L.linha(ab([(0, -.21), (-.05, -.30), (.02, -.38)]), .018, VERM)
 
 
 def macuahuitl():
@@ -792,7 +791,7 @@ def saia_de_cobras(T, f, box, passo, W, cores, m=.62):
 def coatlicue():
     """The mother of the earth: two serpents rise from her collar and look at each other, and their two profiles are her face."""
     T = nova('#a83a28', 51); T.pena = .30; T.mancha(caixa(-1, -1, 2, 2), ('#d4543a', '#7a1c1c', (.40, .58), .60)); T.mancha(bola(.40, .66, .305, n=90), '#e6a63c')
-    T.mancha(bola(.40, .66, .285, n=90), '#f3d58c'); T.mancha(bola(.40, .66, .225, n=90), '#efbf62')
+    T.mancha(bola(.40, .66, .285, n=90), '#f3d58c'); T.mancha(bola(.40, .66, .228, n=90), ('#6e1a26', '#3c0e1c', (.40, .70), .22))
     for i in range(28): T.mancha(mo.poe([(.232, -.011), (.276, 0), (.232, .011)], .40, .66, 2 * pi * i / 28), VERM if i % 2 else '#c9702c')
     for x, k, v in ((.045, .40, False), (.760, .42, True)): milho(T.em(x, .02, k, 0, v), LN / k)
     M = cv([(-.1, -.05), (-.1, .060), (.12, .085), (.40, .070), (.66, .088), (.90, .06), (.9, -.05)], 8); T.forma(M, '#5e2f22', .006, .012, .04, linha=(LN, TINTA))
@@ -809,24 +808,26 @@ def coatlicue():
     # the skirt, the rattles of its hem
     f = cv([(.292, .340), (.400, .348), (.508, .340), (.580, .250), (.668, .160), (.570, .138), (.400, .128), (.230, .138), (.132, .160), (.220, .250)], 9)
     for i, x in enumerate(np.linspace(.172, .628, 11)): chocalho(T.em(x, .152 - .020 * sin(pi * (i + .5) / 11), .062, (x - .40) * .8), .010, (OCRE2, OCRE)[i % 2])
-    saia_de_cobras(T, f, (.12, .120, .68, .352), .083, .0245, ((JADE, OCRE, VERM), (OCRE, CREME, '#7a1c1c')))
+    saia_de_cobras(T, f, (.12, .120, .68, .352), .083, .0245, ((JADE, '#c98a2a', VERM), ('#b9772a', '#d9b98a', '#6a1818')))
     # the trunk in its blouse, the arms open, the palms that guard
     f = cv([(.222, .470), (.262, .512), (.330, .528), (.400, .520), (.470, .528), (.538, .512), (.578, .470), (.566, .425), (.522, .405), (.510, .328), (.290, .328), (.278, .405), (.234, .425)], 8)
     pano(T, f, '#efe2c2', ([(.310, .48), (.318, .40), (.312, .34)], [(.490, .48), (.482, .40), (.488, .34)]), .022, LN, .016, .055, .016)
     with T.dentro(f): barra(T, [(.24, .356), (.56, .356)], .030, ((0, 1, TURQ), (.36, .64, CREME)), .030)
     for v in (False, True):
-        L = T.em(.80 if v else 0, 0, 1, 0, v); a = braco_(L, (.262, .462), (.150, .372), (.140, .455), .086, pele, .026)
-        [pena(L, (.196 - i * .015, .392 - i * .008), -pi / 2 - .25, .062, .022, c, .030, 0, (LN * .7, TINTA), CREME) for i, c in enumerate((VERM2, OCRE, PLUMA2))]
+        L = T.em(.80 if v else 0, 0, 1, 0, v); a = braco_(L, (.262, .462), (.192, .352), (.112, .322), .092, pele, .026)
+        [pena(L, (.205 - i * .014, .368 - i * .010), -pi / 2 - .15, .062, .022, c, .030, 0, (LN * .7, TINTA), CREME) for i, c in enumerate((VERM2, OCRE, PLUMA2))]
         g_ = cv([(.215, .450), (.226, .490), (.270, .520), (.310, .500), (.300, .440), (.262, .404), (.226, .414)], 7); L.forma(g_, '#efe2c2', .032, .010, .025, linha=(LN, TINTA))
         sombreia(L, g_, '#efe2c2', (-.5, .8), .09); barra(L, ab([(.216, .432), (.240, .410), (.274, .410)]), .020, ((0, 1, VERM),), .036)
-        pulseira(L, (.143, .425), (.140, .447), .062, z=.036); mao(L.em(.139, .460, .120, pi / 2 + .06), 'aberta', pele, z=.030)
-    # the belt, a serpent knotted
-    P = ab([(.262, .338), (.330, .321), (.400, .315), (.470, .321), (.538, .338)], 12); cobra(T, P, .024, VERM2, OCRE2, '#5b1a16', .034, LN, -1, False, 0, 3.)
-    cabeca_cobra(T.em(.418, .321, .100, -1.25), VERM2, OCRE2, .038, LN, .0, OCRE, True)
-    P = ab([(.360, .228), (.366, .273), (.385, .321)], 10); cobra(T, P, .018, VERM2, OCRE2, '#5b1a16', .036, LN, 1, True, 0, 3.)
+        pulseira(L, (.144, .335), (.120, .326), .066, z=.036); mao(L.em(.110, .322, .118, -.16, True), 'concha', pele, z=.030)
+    # the belt: two serpents tied at the back, a head on either hip
+    P = ab([(.262, .338), (.330, .319), (.400, .313), (.470, .319), (.538, .338)], 12); T.forma(mo.fita(P, .046), VERM2, .034, .010, .016, linha=(LN, TINTA)); barra(T, P, .046, ((.0, .16, OCRE2), (.84, 1, OCRE2)), .038)
+    for i, (p, a) in enumerate(ao_longo(P, 7)): T.forma(mo.poe([(-.017, 0), (0, .013), (.017, 0), (0, -.013)], p[0], p[1], a), ('#5b1a16', CREME)[i % 2], .044, .003, .005, linha=(LN * .7, TINTA))
+    for v in (False, True):
+        L = T.em(.80 if v else 0, 0, 1, 0, v); cobra(L, ab([(.330, .322), (.278, .330), (.238, .312), (.222, .276)], 12), .022, VERM2, OCRE2, '#5b1a16', .042, LN, 1, False, 0, 3.)
+        cabeca_cobra(L.em(.226, .280, .115, -2.25), VERM2, OCRE2, .050, LN, .10, OCRE, True)
     # the necks that are serpents: up out of the collar, outward and in again
     for v in (True, False):
-        L = T.em(.80 if v else 0, 0, 1, 0, v); P = ab([(.378, .430), (.352, .505), (.285, .552), (.200, .585), (.156, .655), (.166, .735), (.222, .772)], 14)
+        L = T.em(.80 if v else 0, 0, 1, 0, v); P = ab([(.378, .430), (.352, .505), (.285, .552), (.200, .585), (.148, .655), (.154, .735), (.206, .772)], 14)
         cobra(L, P, .040, JADE if not v else OCRE, OCRE if not v else CREME, VERM, .028, LN, 1, False, 0, 2.6)
     # the collar: ears of maize, shells; the jewels
     Q = ab([(.262, .492), (.315, .446), (.400, .430), (.485, .446), (.538, .492)], 12)
@@ -839,8 +840,10 @@ def coatlicue():
     ft = mo.fita(Q, .044); T.forma(ft, TURQ, .040, .007, .012, linha=(LN, TINTA)); mosaico(T, ft, .0085, z=.043); T.risco(ft, LN, TINTA)
     [joia(T, p[0], p[1], .018, .046, (OCRE, CREME, VERM), True, .7, LN * .7) for p, a in ao_longo(Q, 7)]
     # the two heads
-    for v in (True, False): L = T.em(.80 if v else 0, 0, 1, 0, v); cabeca_cobra(L.em(.200, .768, .196, -.12), JADE if not v else OCRE, OCRE if not v else CREME, .030, LN, .30, VERM, False)
-    for s in (-1, 1): T.forma(mo.fita(ab([(.40, .725), (.40, .660), (.40 + s * .012, .610), (.40 + s * .050, .578)]), [.022, .020, .016, .003], (0, 0)), VERM2, .029, .004, .006, linha=(LN, TINTA))
+    for v in (True, False): L = T.em(.80 if v else 0, 0, 1, 0, v); cabeca_cobra(L.em(.186, .768, .196, -.12), JADE if not v else OCRE, OCRE if not v else CREME, .030, LN, .30, VERM, False)
+    for s in (-1, 1):                                                 # (the two tongues cross: what one says the other has heard)
+        Q = ab([(.40 + s * .034, .716), (.40 + s * .006, .694), (.40 - s * .020, .650), (.40 - s * .014, .612)], 10); T.forma(mo.fita(Q, [.016, .017, .015, .012]), (VERM2, '#f08a5a')[s > 0], .046 + .003 * s, .005, .007, linha=(LN, TINTA))
+        for q in (-1, 1): T.forma(mo.fita(ab([Q[-1] + [0, .004], Q[-1] + [q * .008, -.022], Q[-1] + [q * .022, -.036]]), [.010, .008, .001], (0, 0)), (VERM2, '#f08a5a')[s > 0], .046 + .003 * s, .004, .005, linha=(LN * .8, TINTA))
     return acaba(T)
 
 

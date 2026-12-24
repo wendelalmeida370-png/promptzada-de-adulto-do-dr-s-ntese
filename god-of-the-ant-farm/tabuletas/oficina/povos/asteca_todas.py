@@ -11,12 +11,12 @@ def _nosso(nome):
     e = importlib.util.spec_from_file_location('tab_' + nome, os.path.join(os.path.dirname(os.path.abspath(__file__)), nome + '.py')); m = importlib.util.module_from_spec(e); e.loader.exec_module(m); return m
 
 
-asteca_a, asteca_b, asteca_c, asteca_rostos = (_nosso(n) for n in ('asteca_a', 'asteca_b', 'asteca_c', 'asteca_rostos'))
+asteca_a, asteca_b, asteca_c, asteca_fim, asteca_rostos = (_nosso(n) for n in ('asteca_a', 'asteca_b', 'asteca_c', 'asteca_fim', 'asteca_rostos'))
 
 ORDEM = ('quetzalcoatl huitzilopochtli tlaloc tezcatlipoca coatlicue tonatiuh mictlantecuhtli xipe aguia jaguar xochiquetzal ahuizotl cipactli chalchiuhtlicue xiuhcoatl '
          'macuahuitl xolotl sacerdote fogonovo eclipse mixcoatl coyolxauhqui itzpapalotl ehecatl centeotl jogador quetzal axolote espelho').split()
 TODAS = {}
-for m in (asteca_a, asteca_b, asteca_c): TODAS.update(m.FAZ)
+for m in (asteca_a, asteca_b, asteca_c, asteca_fim): TODAS.update(m.FAZ)
 FAZ = {k: TODAS[k] for k in ORDEM}; ROSTOS = asteca_rostos.FAZ
 
 if __name__ == '__main__':

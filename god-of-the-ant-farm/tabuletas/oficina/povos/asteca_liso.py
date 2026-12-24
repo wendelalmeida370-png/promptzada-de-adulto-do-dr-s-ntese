@@ -137,7 +137,7 @@ def anos_(F, k=1., alma='#c9b48a', sujo=.05, trincas=.12, borda=.028):
     """A little time: small chips along the borders of the sheet alone, the edges of the paint rubbed a breath, a hair crack, dust in the cuts."""
     h, w, px = F.H, F.W, F.W / F.w; up = lambda A: np.repeat(np.repeat(A, F.ss, 0), F.ss, 1); s = F.seed
     y, x = (np.arange(h) + .5) / h * F.h, (np.arange(w) + .5) / w * F.w; e = np.minimum(np.minimum(y, F.h - y)[:, None], np.minimum(x, F.w - x)[None]); perto = np.clip(1 - e / borda, 0, 1)
-    fino = ruido(h, w, .030 * px, s + 62, 4, k=.62); g = up(np.clip((fino * .8 + perto * .62 - 1.06) / .10, 0, 1) * (perto > .05)) * .7 * k
+    fino = ruido(h, w, .030 * px, s + 62, 4, k=.62); g = up(np.clip((fino * .8 + perto * .62 - 1.16) / .10, 0, 1) * (perto > .25)) * .45 * k
     q = F.quinas(.004) * up(np.clip(.25 + fino * 1.3, 0, 1)); g = np.clip(g + q * .10 * k, 0, 1) * (F.m < .5); al = lin(hexa(alma)); F.c += (al - F.c) * g[..., None]
     F.r = np.clip(F.r + g * .08, .05, 1); F.z -= np.clip(g - .4, 0, 1) * .0008
     t = veios(h, w, .5 * px, s + 71, .0032, 0, .9, ((1., 1.), (.5, .5)), .75); t = up(np.where(t > .3, t, 0)) * trincas * k; F.c *= (1 - t * .6)[..., None]; F.z -= t * .0008

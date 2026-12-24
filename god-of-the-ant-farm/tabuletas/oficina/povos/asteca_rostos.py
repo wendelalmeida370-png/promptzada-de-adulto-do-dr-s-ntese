@@ -23,13 +23,16 @@ FRENTES = dict(
     xoco=[(.15, .96), (.290, .865), (.362, .74), (.376, .635), (.360, .572), (.408, .490), (.476, .412), (.472, .370), (.392, .344), (.402, .306), (.462, .268), (.446, .236), (.396, .224),
           (.446, .200), (.434, .150), (.380, .126), (.396, .074), (.356, .010), (.24, -.020), (.08, .045), (-.07, .19)],
     itzli=[(.16, .97), (.305, .87), (.385, .73), (.405, .625), (.392, .565), (.468, .480), (.540, .395), (.528, .352), (.432, .330), (.440, .294), (.486, .258), (.468, .230), (.420, .216),
-           (.468, .190), (.464, .146), (.408, .120), (.440, .066), (.408, -.014), (.27, -.046), (.08, .010), (-.07, .145)])
+           (.468, .190), (.464, .146), (.408, .120), (.440, .066), (.408, -.014), (.27, -.046), (.08, .010), (-.07, .145)],
+    # (one who shouts: the lips drawn apart, the jaw dropped; what is inside the mouth is drawn before the head)
+    grito=[(.17, .96), (.305, .87), (.385, .73), (.400, .625), (.385, .560), (.462, .485), (.535, .410), (.532, .368), (.440, .345), (.446, .318), (.492, .292), (.480, .258), (.400, .246),
+           (.290, .222), (.262, .150), (.300, .082), (.395, .058), (.448, .040), (.438, -.004), (.392, -.022), (.418, -.070), (.385, -.135), (.27, -.160), (.09, -.070), (-.07, .120)])
 
 
-def rosto_lado(H, quem, pele, ln=LR, z=.022, boca='leve', olho='#6a3a1c', riso=0., idade=0., pint=None, sobr=TINTA, alta=0., labio=None, fem=False, grossa=1.):
+def rosto_lado(H, quem, pele, ln=LR, z=.022, boca='leve', olho='#6a3a1c', riso=0., idade=0., pint=None, sobr=TINTA, alta=0., labio=None, fem=False, grossa=1., brava=0.):
     """A head from the side at the size of a portrait, looking along +x, a unit from the chin to the crown. boca: leve (shut, content), canto (the corner drawn up),
     riso (a grin, its teeth, one of them gone), fala (open); riso: how far the eye narrows with it; alta: how far the brow is lifted."""
-    k = H.k; w = ln / k; l = (w, TINTA); R = .020; F_ = cv(FRENTES[quem] + [(-.13, .34), (-.10, .62), (-.02, .86)], 9); e5, e7 = esc(pele, .45), esc(pele, .70)
+    k = H.k; w = ln / k; l = (w, TINTA); R = .020; F_ = cv(FRENTES[quem] + [(-.13, .34), (-.10, .62), (-.02, .86)], 7 if quem == 'grito' else 9); e5, e7 = esc(pele, .45), esc(pele, .70)
     H.forma(F_, pele, z, R, .15 * k, linha=l, tom=0); topo = z + R
     vulto = lambda a, r, o: H.forma(a, None, topo, r, o * k, tom=0)
     with H.dentro(F_):
@@ -47,16 +50,15 @@ def rosto_lado(H, quem, pele, ln=LR, z=.022, boca='leve', olho='#6a3a1c', riso=0
         vulto(cv([(.350, .60), (.40, .56), (.50, .46), (.58, .40), (.54, .33), (.41, .335), (.375, .42)], 7), .010, .05)
         L1 = labio or mix(pele, '#962e26', .60)
         if boca == 'riso':
-            H.forma(cv([(.205, .292), (.330, .262), (.420, .272), (.520, .268), (.50, .175), (.430, .128), (.310, .146), (.235, .215)], 8), L1, topo + .001, .007, .03 * k, tom=0, linha=(w * .6, e7))
-            B = cv([(.232, .276), (.330, .240), (.420, .244), (.520, .244), (.480, .188), (.405, .160), (.315, .180), (.255, .226)], 8)
-            H.forma(B, '#43100f', topo - .003, 0, .01, linha=(w * .7, TINTA), tom=0)
+            # (a laugh: the dark of the mouth, one row of teeth hung from the upper lip — one of them stayed in some market —, the two lips, the fold at the corner)
+            cima = ab([(.196, .312), (.250, .272), (.330, .254), (.430, .262), (.54, .262)], 9); baixo = ab([(.196, .312), (.222, .232), (.300, .164), (.405, .142), (.54, .165)], 9)
+            B = np.vstack([cima, baixo[::-1]]); H.forma(B, '#43100f', topo - .004, 0, .01, linha=(w * .7, TINTA), tom=0)
             with H.dentro(B):
-                H.mancha(cv([(.34, .15), (.40, .195), (.50, .18), (.42, .12)], 6), '#c8564a')
-                for i, x in enumerate((.292, .334, .378, .424, .470)):
-                    if i != 3:
-                        H.forma(cv([(x - .020, .285), (x + .020, .285), (x + .021, .222 - .002 * i), (x, .208), (x - .021, .222)], 5), '#f3ead2', topo + .001, .004, .012 * k,
-                                linha=(w * .45, TINTA), tom=0)
-        else:
+                H.mancha(cv([(.30, .13), (.36, .196), (.47, .190), (.56, .12)], 6), '#c8564a'); H.forma(np.vstack([cima, cima[::-1] - [0, .058]]), '#f6eed8', topo + .001, .005, .012 * k, linha=(w * .7, TINTA), tom=0)
+                [H.linha([(x, .30), (x + .002, .16)], w * .6, '#8a6a50', .4) for x in (.266, .306, .348, .392, .436, .476)]; H.mancha([(.350, .262), (.390, .262), (.391, .16), (.350, .16)], '#43100f')
+            H.forma(mo.fita(cima + [0, .010], [.012, .034, .044, .040], (0, 0)), L1, topo + .001, .008, .03 * k, tom=0, linha=(w * .7, e7)); H.forma(mo.fita(baixo - [0, .012], [.012, .036, .048, .044], (0, 0)), cla(L1, .14), topo + .001, .009, .03 * k, tom=0, linha=(w * .7, e7))
+            H.linha(ab([(.166, .345), (.160, .300), (.186, .252)]), [w * .4, w * 1.6, w * .4], e7, .5)
+        elif boca:
             H.mancha(cv([(.27, .226), (.36, .254), (.45, .288), (.54, .262), (.50, .222), (.40, .214)], 7), L1)
             H.mancha(cv([(.27, .224), (.40, .214), (.54, .206), (.50, .140), (.42, .124), (.34, .160)], 7), cla(L1, .16))
             vulto(cv([(.31, .232), (.40, .262), (.47, .286), (.54, .250), (.40, .222)], 6), .005, .025)
@@ -74,7 +76,8 @@ def rosto_lado(H, quem, pele, ln=LR, z=.022, boca='leve', olho='#6a3a1c', riso=0
         H.linha(ab([(.205, .315), (.226, .282), (.222, .246)]), [w * .4, w, w * .3], e7, .4)
     # the nostril, its wing, the fold that runs down from it
     H.linha(ab([(.470, .345), (.414, .352), (.384, .378), (.392, .425), (.428, .446)]), [w * .4, w, w * 1.2, w, w * .3], e7, .6); H.mancha(bola(.462, .357, .030, .013, -.25, 14), TINTA)
-    if boca in ('riso', 'canto') or idade: H.linha(ab([(.365, .395), (.290, .345), (.225, .315 - .05 * (boca == 'leve')), (.190, .245)]), [w * .3, w * 1.2, w * 1.1, w * .3], e7, .5)
+    if fem: H.mancha(mo.fita(ab([(.365, .395), (.290, .345), (.225, .305), (.190, .245)]), [.01, .040, .036, .01]), e5, .22)
+    elif boca in ('riso', 'canto') or idade: H.linha(ab([(.365, .395), (.290, .345), (.225, .315 - .05 * (boca == 'leve')), (.190, .245)]), [w * .3, w * 1.2, w * 1.1, w * .3], e7, .5)
     if boca == 'riso': H.linha(ab([(.200, .310), (.186, .278), (.200, .250)]), [w * .4, w * 1.1, w * .4], TINTA, .4)
     # the eye
     up = .020 * riso
@@ -91,7 +94,8 @@ def rosto_lado(H, quem, pele, ln=LR, z=.022, boca='leve', olho='#6a3a1c', riso=0
     H.linha(ab([(.110, .612), (.190, .655 + .01 * alta), (.285, .662 + .01 * alta), (.355, .625)]), [w * .3, w * .8, w * .8, w * .3], esc(pele, .55))
     if fem: [H.linha(ab([(.108 + i * .030, .552 + i * .019), (.080 + i * .028, .566 + i * .026), (.068 + i * .028, .590 + i * .030)]), [w * .9, w * .3], TINTA) for i in range(3)]
     if riso: H.linha(ab([(.14, .500), (.22, .468), (.32, .482)]), [w * .3, w * .9, w * .3], esc(pele, .55), .4)
-    H.linha(ab([(.052, .700 + .02 * alta), (.150, .768 + .035 * alta), (.275, .765 + .03 * alta), (.385, .690 + .01 * alta)]),
+    if brava: H.linha(ab([(.392, .690), (.372, .640), (.388, .595)]), [w * .4, w * 1.1, w * .4], e7, .5)
+    H.linha(ab([(.052, .700 + .02 * alta + .02 * brava), (.150, .768 + .035 * alta + .01 * brava), (.275, .765 + .03 * alta - .045 * brava), (.385, .690 + .01 * alta - .045 * brava)]),
             [w * .8, w * (1.9 if fem else 3.8) * grossa, w * (1.8 if fem else 3.6) * grossa, w * .8], sobr, .5)
     if idade:
         for P in ([(.092, .512), (.035, .488), (-.015, .440)], [(.088, .535), (.025, .530), (-.035, .505)], [(.095, .558), (.035, .572), (-.02, .570)],
@@ -203,8 +207,8 @@ def tochtli():
     [H.linha(ab([(-.16 - i * .05, .70 - i * .04), (-.24 - i * .04, .48), (-.20 - i * .035, .30)]), [w * .4, w, w * .4], '#8d8580', .3) for i in range(5)]
     rosto_lado(H, 'tochtli', pele, boca='riso', riso=1., idade=1., sobr='#3a302c', alta=.7)
     # a few white hairs at the chin, the moustache no one asked for
-    [H.linha(ab([(.34 - i * .040, -.035 - .004 * i), (.345 - i * .050, -.085), (.325 - i * .055 + .02, -.135 + .010 * i)]), [w * 1.4, w * 1.1, w * .3], '#f1ead8', .5) for i in range(5)]
-    [H.linha(ab([(.45 - i * .030, .288 - i * .005), (.42 - i * .034, .270 - i * .004), (.385 - i * .036, .262)]), [w * 1.0, w * .3], '#e9e0cc') for i in range(4)]
+    bb = cv([(.395, .035), (.415, -.045), (.385, -.130), (.330, -.215), (.285, -.150), (.245, -.075), (.300, -.030)], 7); H.forma(bb, '#cfc8ba', .046, .012, .04, linha=(w, TINTA))
+    with H.dentro(bb): [H.linha(ab([(.380 - i * .026, .02 - i * .006), (.372 - i * .020, -.08), (.336 - i * .004, -.20)]), [w * .3, w * .9, w * .3], '#8f887c', .4) for i in range(6)]
     orelha_(H, pele); joia(H, -.055, .345, .115, .050, (TURQ, CREME, VERM), True, 1.4, w); H.linha([(-.055, .24), (-.055, .13)], .022, OCRE)
     H.forma(bola(-.055, .095, .045, .052), JADE, .046, .008, .014, linha=(w, TINTA))
     # the band of the cloth over his brow, the knot
@@ -215,11 +219,11 @@ def tochtli():
     H.risco(f, w, TINTA); H.forma(cv([(-.14, .86), (-.02, .82), (.08, .92), (.05, 1.03), (-.08, 1.05), (-.17, .97)], 7), CREME, .058, .018, .03, linha=(w, TINTA))
     H.linha(ab([(-.10, .90), (-.03, .94), (.0, 1.02)]), [w, w * 1.3, w * .4], esc(CREME, .6), .5)
     # the bean, held where you can see it
-    A_ = (.700, .245); braco_(T, (.800, -.10), (.745, .02), A_, .115, pele, .040, ln=LR); pulseira(T, (.716, .172), (.704, .222), .086, z=.052, ln=LR)
-    g = T.em(A_[0], A_[1], .150, 1.72); mao(g, 'pinca', pele, LR, .046); G = T.em(.676, .400, .062, .35)
-    G.forma(cv([(-.62, 0), (-.40, .40), (.10, .50), (.52, .34), (.66, 0), (.46, -.36), (.05, -.46), (-.42, -.36)], 8), '#6e3a22', .050, .016, .028, linha=(LR / .062, TINTA))
+    A_ = (.706, .235); braco_(T, (.800, -.10), (.752, .02), A_, .130, pele, .040, ln=LR); pulseira(T, (.722, .165), (.711, .214), .100, z=.052, ln=LR)
+    g = T.em(A_[0], A_[1], .185, 1.80); mao(g, 'pinca', pele, LR, .046); G = T.em(.640, .428, .044, .35)
+    G.forma(cv([(-.62, 0), (-.40, .40), (.10, .50), (.52, .34), (.66, 0), (.46, -.36), (.05, -.46), (-.42, -.36)], 8), '#6e3a22', .050, .016, .028, linha=(LR / .044, TINTA))
     G.linha(ab([(-.46, .06), (-.05, .14), (.44, .06)]), [.05, .10, .04], '#a8683e', .4); G.mancha(bola(-.10, .26, .16, .06, .2), '#d9a27a', .7)
-    return acaba(T, .7)
+    return acaba(T, .5)
 
 
 def xoco():
@@ -261,11 +265,13 @@ def xoco():
     [pena(H, (-.055, .27), -pi / 2 + d, .22, .060, c, .048, 0, (w * .8, TINTA), CREME) for d, c in ((-.25, PLUMA2), (.25, TURQ), (0, VERM2))]
     # the plume she weighs, upright in her fingers; a hummingbird that thinks it is a friend
     A_ = (.150, .165); braco_(T, (.105, -.14), (.120, -.02), A_, .098, pele, .040, ln=LR); pulseira(T, (.140, .098), (.146, .142), .076, z=.052, ln=LR)
-    q = T.em(.160, .335); pena(q, (0, -.045), pi / 2 + .20, .440, .078, PLUMA2, .042, -.42, l, TURQ, PLUMA3, .62); P = pena(q, (0, -.045), pi / 2 + .20, .440, .001, PLUMA2, .042, -.42, None)
+    q = T.em(.160, .335); pena(q, (0, -.045), pi / 2 + .30, .440, .084, PLUMA2, .042, -.72, l, TURQ, PLUMA3, .62); P = pena(q, (0, -.045), pi / 2 + .30, .440, .001, PLUMA2, .042, -.72, None)
     [q.linha([P[i], P[i] + np.array([d * .030, .020])], LR * .5, PLUMA3, .5) for i in range(4, 12) for d in (-1, 1)]
+    for i, d in ((4, 1), (7, -1), (9, 1), (11, -1)):                  # (where the barbs have parted)
+        a_ = atan2(*(P[i + 1] - P[i])[::-1]) + d * .75; o = P[i] + vet(cos(a_), sin(a_)) * .012; e_ = P[i] + vet(cos(a_), sin(a_)) * .062; q.forma(mo.fita([o, e_], [.001, .012], (0, 0)), '#e58468', .060, 0, .001, linha=(LR * .6, TINTA), tom=0)
     T.linha(ab([(.166, .300), (.160, .262), (.150, .215)]), [.012, .009, .005], CREME)
-    mao(T.em(A_[0], A_[1], .135, 1.62 - pi, True), 'pinca', pele, LR, .046); colibri(T.em(.285, .800, .150, -.35, True), LR / .150)
-    return acaba(T, .7)
+    mao(T.em(A_[0], A_[1], .135, 1.62 - pi, True), 'pinca', pele, LR, .046); colibri(T.em(.285, .772, .150, -.35, True), LR / .150)
+    return acaba(T, .5)
 
 
 def itzli():
@@ -280,8 +286,9 @@ def itzli():
         [T.linha([(x + .35, -.1), (x - .35, .6)], .0030, '#a88a58', .7) for x in np.arange(-.3, 1.1, .062)]
     T.risco(f, LR, TINTA); e = ab([(.250, .203), (.340, .150), (.430, .108), (.520, .140), (.645, .165)], 10); T.forma(mo.fita(e, .044), VERM, .034, .009, .014, linha=l)
     [T.forma(bola(p[0], p[1], .0085), CREME, .042, .003, .005, linha=(LR * .6, TINTA)) for p, a in ao_longo(e, 11)]
-    S = ab([(.655, .150), (.560, .070), (.420, -.06)], 9); T.forma(mo.fita(S, .088), '#7a4526', .036, .014, .03, linha=l); T.linha(S + [.026, .026], .004, OCRE2, .5)
-    T.linha(S - [.026, .026], .004, OCRE2, .5); [T.ouro(bola(p[0], p[1], .013), .048, .005, .008, linha=(LR * .8, TINTA)) for p, a in ao_longo(S, 4)]
+    # the hip guard, carried on the shoulder like a yoke that was won: wood in hide, its face of turquoise
+    S = ab([(.500, -.10), (.520, .030), (.585, .130), (.680, .165), (.765, .110), (.800, -.01), (.80, -.10)], 12); f = mo.fita(S, .092); T.forma(f, '#7a4526', .040, .030, .046, linha=(LR * 1.2, TINTA))
+    f = mo.fita(S, .050); T.forma(f, TURQ, .066, .010, .02, linha=l); mosaico(T, f, .0125, z=.070, ln=LR * .4); T.risco(f, LR, TINTA); [T.ouro(bola(p[0], p[1], .015), .076, .006, .009, linha=(LR * .8, TINTA)) for p, a in ao_longo(S, 7)]
     # the head: temples cropped, the knot tied high
     H = T.em(.415, .300, k, .10); w = LR / k
     [H.forma(mo.fita(ab([(-.16, 1.02), (-.30 - i * .05, 1.24 - i * .05), (-.44 - i * .07, 1.20 - i * .16), (-.50 - i * .06, 1.02 - i * .22)], 9), [.12, .15, .11, .015], (0, 0)), '#1b1517',
@@ -290,8 +297,8 @@ def itzli():
     g = np.random.default_rng(2)
     [H.linha([(x, y), (x - .025, y - .035)], w * .7, '#120d0e', .3) for x, y in zip(g.uniform(-.44, .10, 130), g.uniform(.22, 1.0, 130)) if (x + .12) ** 2 / .10 + (y - .62) ** 2 / .15 < 1]
     preto = lambda h: (h.mancha(cv([(-.2, .66), (.10, .655), (.45, .675), (.45, .515), (.36, .490), (.10, .465), (-.2, .44)], 7), '#1a1416'), h.mancha(caixa(-.2, .425, .37, .445), VERM))
-    rosto_lado(H, 'itzli', pele, boca='canto', riso=.25, alta=1.3, pint=preto, olho='#a8661e'); orelha_(H, pele)
-    H.linha([(.262, .845), (.236, .710)], [w * .4, w * 2.0, w * .5], '#d9a07a', .6)      # (the scar that parts the brow)
+    rosto_lado(H, 'itzli', pele, boca='canto', riso=.35, alta=2.6, pint=preto, olho='#a8661e'); orelha_(H, pele)
+    H.linha([(.268, .905), (.226, .700)], [w * 1.2, w * 4.6, w * 1.4], '#e8bd98', .6); H.linha(ab([(.196, .318), (.176, .278), (.196, .232)]), [w * .4, w * 1.6, w * .4], esc(pele, .7), .5)      # (the scar that parts the brow)
     P = cv([(.165, .968), (.300, .880), (.255, .860), (.06, .880), (-.06, .76), (-.10, .62), (-.22, .66), (-.24, .90), (-.06, 1.03)], 8)
     H.forma(P, '#1b1517', .044, .012, .03, linha=(w, TINTA))
     [H.linha(ab([(.20 - i * .05, .93 + i * .008), (.0 - i * .03, .93), (-.17, 1.0)]), [w * .3, w, w * .4], '#5b5560', .3) for i in range(4)]
@@ -311,7 +318,7 @@ def itzli():
     T.linha(ab([(.330, .190), (.400, .085), (.455, .052)]), .006, OCRE2, .4); T.linha(ab([(.545, .185), (.505, .090), (.465, .052)]), .006, OCRE2, .4)
     o = cv([(.460, .062), (.488, .015), (.478, -.04), (.442, -.04), (.432, .015)], 7); T.forma(o, '#22212b', .052, .010, .02, asp=.25, linha=l)
     T.linha(ab([(.448, .035), (.446, .0), (.452, -.04)]), .006, '#7d86a8')
-    return acaba(T, .7)
+    return acaba(T, .5)
 
 
 def citlali():
@@ -365,7 +372,7 @@ def citlali():
     E = [(cos(a) * (.135 if i % 2 == 0 else .062), sin(a) * (.135 if i % 2 == 0 else .062)) for i, a in enumerate(np.arange(16) * pi / 8 + pi / 2)]
     H.ouro(mo.poe(E, 0, .555), .076, .010, .018, linha=(w, TINTA)); H.forma(bola(0, .555, .050, n=30), CREME, .086, .006, .015, linha=(w * .8, TINTA))
     H.mancha(bola(0, .550, .020, n=16), TINTA)
-    return acaba(T, .7)
+    return acaba(T, .5)
 
 
 FAZ = dict(tochtli=tochtli, xoco=xoco, itzli=itzli, citlali=citlali)
