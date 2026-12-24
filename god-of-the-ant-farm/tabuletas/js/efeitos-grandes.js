@@ -245,11 +245,11 @@
     const { p } = inicio(c), y = cam.cima, x = cam.lado, b = E.cabe(p, 1.72), V = [], mk = (n, o) => { const m = c.poe(E.peca(n, Object.assign({ aura: OURO, solido: 1, brilho: .3, k: 0 }, o)));
       V.push(m); return m; };
     // (o arco é de mármore, inteiro, atrás do altar: cresce da mesa, com a sua sombra)
-    const ar = mk('arco-triunfo', { brilho: .10, k: 1.1 }), so = c.cartao('sombra', { p: b, larg: 1.5, alto: .5, soma: 0, c1: c3('#080402'), c2: c3('#080402'), alfa: 0, perto: -.1 }); ar.quaternion.setFromUnitVectors(U, y); ar.rotateX(.10);
-    c.vai(.05, .62, k => { const e = mola(k); ar.scale.set(.98, .98 * Math.max(.02, e), .98); ar.position.copy(b).addScaledVector(cam.frente, -.25); so.alfa = .6 * Math.min(1, k * 2); so.p.copy(b).addScaledVector(y, .02); }); c.em(.40, () => { c.treme(.3, .3); c.graos(K.poeira(c3('#d8c8a8')), 40, bola(b, 1.0, 1.2)); });
+    const ar = mk('arco-triunfo', { brilho: .10, k: 1.1 }), so = c.cartao('sombra', { p: b, larg: 1.5, alto: .5, soma: 0, c1: c3('#080402'), c2: c3('#080402'), alfa: 0, perto: -.1 }); ar.quaternion.setFromUnitVectors(U, y); ar.rotateX(.10); E.atras(ar);
+    c.vai(.05, .62, k => { const e = mola(k); ar.scale.set(.98, .98 * Math.max(.02, e), .98); ar.position.copy(b).addScaledVector(cam.frente, -.55).addScaledVector(y, .42); so.alfa = .6 * Math.min(1, k * 2); so.p.copy(b).addScaledVector(y, .02); }); c.em(.40, () => { c.treme(.3, .3); c.graos(K.poeira(c3('#d8c8a8')), 40, bola(b, 1.0, 1.2)); });
     c.vai(1.95, 2.5, k => { so.alfa = .6 * (1 - k); });
-    for (const l of [-1, 1]) { const t = .55, pn = c.poe(E.bandeira(c3('#a5161c'), OURO)); pn.quaternion.copy(daTela());
-      pn.position.copy(b).addScaledVector(x, l * .72).addScaledVector(y, .74).addScaledVector(cam.frente, .1); pn.scale.setScalar(.62);
+    for (const l of [-1, 1]) { const t = .55, pn = E.atras(c.poe(E.bandeira(c3('#a5161c'), OURO))); pn.quaternion.copy(daTela());
+      pn.position.copy(b).addScaledVector(x, l * .73).addScaledVector(y, 1.26).addScaledVector(cam.frente, -.22); pn.scale.setScalar(.50);
       c.vai(t, t + .4, k => { pn.material.uniforms.uK.value = mola(k); }); c.vai(1.95, 2.4, k => { pn.material.uniforms.uAl.value = 1 - k; }); }
     const co = mk('coroa-luz'); co.scale.setScalar(1.25); c.vai(.7, 1.3, k => { co.material.k = 1.1 * Math.min(1, k * 2);
       co.position.copy(b).addScaledVector(y, .42 + 1.3 * (1 - suave(k))).addScaledVector(cam.frente, .35); co.rotation.y = k * 5; }); c.sempre((t, dt) => { if (t > 1.3) co.rotation.y += dt * 1.2; });

@@ -11,9 +11,10 @@
   P('pedra', f => f.tinta('#9a8a76', .8, 0).lascas(rocha(1, 7)));
   P('arma-romano', f => {                                                   // o martelo da forja
     f.tinta('#6b4526', .7, 0).tubo([[0, -.02, 0], [0, .5, 0], [0, 1.05, 0]], u => .034 + .01 * Math.sin(u * 3), 8);
-    f.tinta('#c9ccd2', .28, 1).em(0, -.1, 0, g => g.caixa(.52, .24, .24, .04));
-    f.tinta('#f0c04c', .22, 1);
-    for (const s of [-1, 1]) f.em(s * .17, -.1, 0, g => g.caixa(.045, .262, .262, .03));
+    f.tinta('#7a4a22', .34, 1).em(0, -.1, 0, 0, 0, Math.PI / 2, 1, g => g.torno([[0, -.27], [.115, -.27], [.135, -.25], [.135, -.19], [.105, -.165], [.095, -.10], [.112, -.05], [.112, .05], [.095, .10], [.105, .165], [.135, .19], [.135, .25], [.115, .27], [0, .27]], 24));
+    f.tinta('#e2ab46', .24, 1); for (const s of [-1, 1]) { f.em(s * .175, -.1, 0, 0, 0, Math.PI / 2, 1, g => g.torno([[.10, -.016], [.122, 0], [.10, .016]], 24)); f.em(s * .06, -.1, 0, 0, 0, Math.PI / 2, 1, g => g.torno([[.105, -.010], [.122, 0], [.105, .010]], 24)); }
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8; f.em(0, -.1 + Math.sin(a) * .114, Math.cos(a) * .114, g => g.bola(.016, .016, .016, 7, 5)); }
+    f.tinta('#5a1f14', .7, 0); for (let i = 0; i < 6; i++) f.em(0, .62 + i * .05, 0, .16, 0, 0, 1, g => g.torno([[.036, -.020], [.047, 0], [.036, .020]], 10)); f.tinta('#e2ab46', .24, 1);
     f.em(0, 1.06, 0, g => g.bola(.05)).em(0, .04, 0, g => g.torno([[.05, -.03], [.06, 0], [.05, .03]], 10));
   });
   P('arma-grego', f => {                                                    // a lança
@@ -124,10 +125,10 @@
   // o arco do Triunfo, de mármore lavrado, com os capitéis, os louros e as águias de bronze (a base em y = 0; 2,3 de largo)
   P('arco-triunfo', f => {
     const meia = (cx, r, y, n) => { const L = [[cx + r, .03]]; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI; L.push([cx + Math.cos(a) * r, y + Math.sin(a) * r]); } L.push([cx - r, .03]); return L; };
-    f.tinta('#e9dcc2', .5, 0).placa([[-1.12, 0], [1.12, 0], [1.12, .92], [-1.12, .92]], .40, .012, { furos: [meia(0, .34, .46, 16), meia(-.74, .16, .34, 10), meia(.74, .16, .34, 10)] });
-    f.tinta('#d8c8a8', .5, 0); for (const [y, h, x] of [[.02, .05, .05], [.95, .06, .06], [1.01, .035, .10], [1.36, .05, .05]]) f.em(0, y, 0, q => q.caixa(2.24 + x * 2, h, .42 + x * 2, .01));
-    f.tinta('#efe4cc', .5, 0).em(0, 1.18, 0, q => q.caixa(2.16, .32, .38, .012)); f.tinta('#cbb995', .55, 0).em(0, 1.18, .195, q => q.caixa(1.06, .23, .012, .004));
-    for (const x of [-1.0, -.46, .46, 1.0]) { f.tinta('#f3ead6', .42, 0).em(x, .06, .27, q => q.torno([[.075, 0], [.075, .03], [.052, .05], [.05, .3], [.044, .72], [.05, .74]], 14)); f.tinta('#d9a441', .26, 1).em(x, .80, .27, q => q.torno([[.045, 0], [.05, .03], [.075, .075], [.08, .09], [0, .09]], 12));
+    f.tinta('#a8977a', .5, 0).placa([[-1.12, 0], [1.12, 0], [1.12, .92], [-1.12, .92]], .40, .012, { furos: [meia(0, .34, .46, 16), meia(-.74, .16, .34, 10), meia(.74, .16, .34, 10)] });
+    f.tinta('#9a896b', .5, 0); for (const [y, h, x] of [[.02, .05, .05], [.95, .06, .06], [1.01, .035, .10], [1.36, .05, .05]]) f.em(0, y, 0, q => q.caixa(2.24 + x * 2, h, .42 + x * 2, .01));
+    f.tinta('#ab9a7c', .5, 0).em(0, 1.18, 0, q => q.caixa(2.16, .32, .38, .012)); f.tinta('#7d2a1c', .55, 0).em(0, 1.18, .195, q => q.caixa(1.06, .23, .012, .004));
+    for (const x of [-1.0, -.46, .46, 1.0]) { f.tinta('#b9a98a', .42, 0).em(x, .06, .27, q => q.torno([[.075, 0], [.075, .03], [.052, .05], [.05, .3], [.044, .72], [.05, .74]], 14)); f.tinta('#d9a441', .26, 1).em(x, .80, .27, q => q.torno([[.045, 0], [.05, .03], [.075, .075], [.08, .09], [0, .09]], 12));
       f.em(x, 1.18, .24, q => q.bola(.045, .10, .035, 8, 6)).em(x, 1.30, .245, q => q.bola(.032, .036, .03, 8, 6)); }
     f.tinta('#d9a441', .24, 1); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const t = (i + .5) / 9 * 2.7; f.em(s * Math.sin(t) * .085 * 1.0, 1.18 - Math.cos(t) * .085, .212, 0, 0, s * (t + .5), 1, q => q.bola(.013, .032, .008, 6, 4)); }
     for (const [cx, r, y] of [[0, .37, .46], [-.74, .18, .34], [.74, .18, .34]]) f.tubo([...Array(13)].map((_, i) => { const w = i / 12 * Math.PI; return [cx + Math.cos(w) * r, y + Math.sin(w) * r, .205]; }), .014, 6, { n: 20 });
@@ -139,9 +140,16 @@
   // as mandíbulas da Devora, do que o povo tem: uma arcada em ferradura com os dentes para baixo (a de baixo é a mesma, virada); o fundo em −z
   const MAXILA = { romano: ['#c98a48', .26, 1, '#f4ead2', '#6a1f1a'], grego: ['#b9773c', .28, 1, '#f4ead2', '#2a1610'], egipcio: ['#23508f', .34, 0, '#f0c04c', '#7a1f1a'], nordico: ['#6e4428', .6, 0, '#efe4cc', '#8a2a1a'],
     asteca: ['#e6d8b8', .5, 0, '#fbf4e0', '#1f8f84'], classico: ['#2a52b8', .3, 0, '#f0c04c', '#7a1f1a'], formigas: ['#5a2a14', .34, 0, '#e8b050', '#2a120a'] };
-  for (const pv in MAXILA) P('maxila-' + pv, f => {
+  for (const pv in MAXILA) for (const lado of ['', '-b']) P('maxila-' + pv + lado, f => {
     const [cor, ru, me, dente, dentro] = MAXILA[pv], N = 13, em = t => [Math.sin(t) * .50, 0, Math.cos(t) * .46 - .10], arc = (r, y) => [...Array(15)].map((_, i) => { const t = (i / 14 * 2 - 1) * 2.0, p = em(t); return [p[0] * r, y + .07 * Math.cos(t), p[2] * r]; });
     f.tinta(dentro, .7, 0).tubo(arc(.93, .035), .062, 8, { n: 30 }); f.tinta(cor, ru, me).tubo(arc(1.02, .10), w => [.085, .075], 10, { n: 32 }).tubo(arc(.72, .175), w => [.13, .035], 8, { n: 30 }).tubo(arc(1.09, .055), .020, 6, { n: 32 });
+    if (!lado) {
+      const gato = pv === 'asteca', croco = pv === 'egipcio', longo = croco ? 1.25 : 1; f.tinta(cor, ru, me).em(0, .20, -.10, .22, 0, 0, 1, q => q.bola(.47, .20, .40 * longo, 20, 12)).em(0, .235, .20 * longo, q => q.bola(.21, .125, .20, 16, 10));
+      for (const s of [-1, 1]) { f.em(s * .235, .345, .06, 0, 0, s * -.35, 1, q => q.bola(.15, .055, .10, 12, 8));
+        if (gato) f.em(s * .33, .40, -.16, q => q.bola(.12, .13, .05, 12, 8)); else if (croco) f.em(s * .20, .40, -.05, q => q.bola(.10, .10, .10, 12, 8)); else f.em(s * .32, .34, -.14, .12, 0, s * -.26, 1, q => q.torno([[.115, 0], [.085, .14], [0, .36]], 10));
+        f.tinta('#120805', .7, 0).em(s * .075, .285, .375 * longo, q => q.bola(.032, .024, .02, 8, 6)); f.em(s * .215, .285, .19, 0, 0, s * -.30, 1, q => q.bola(.098, .052, .06, 12, 8)); f.tinta('#ffc23a', .12, 0).em(s * .205, .283, .228, q => q.bola(.050, .042, .034, 12, 8)); f.tinta('#1a0a04', .3, 0).em(s * .200, .283, .258, q => q.bola(.013, .034, .008, 8, 6)); f.tinta(cor, ru, me); }
+      f.tinta(me ? '#f0c878' : '#d9a441', .24, 1); for (const s of [-1, 0, 1]) f.tubo([[s * .05, .335, .26 * longo], [s * .09, .405, .02], [s * .14, .385, -.26]], .012, 6, { n: 8 }); f.tinta(cor, ru, me);
+    }
     f.tinta(me ? '#f0c878' : '#d9a441', .24, 1); for (let i = 0; i < 9; i++) { const t = (i / 8 * 2 - 1) * 1.75, p = em(t); f.em(p[0] * 1.10, .125 + .07 * Math.cos(t), p[2] * 1.10, q => q.bola(.020, .020, .020, 7, 5)); }
     for (let i = 0; i < N; i++) { const t = (i / (N - 1) * 2 - 1) * 1.7, p = em(t), presa = i === 4 || i === 8, h = presa ? .34 : .17 + .03 * (i % 2), y = .05 + .07 * Math.cos(t);
       f.tinta(dente, .28, pv === 'egipcio' || pv === 'classico' ? 1 : 0).tubo([[p[0] * .98, y, p[2] * .98], [p[0] * 1.0, y - h * .55, p[2] * 1.02], [p[0] * .95, y - h, p[2] * .97]], w => (presa ? .054 : .042) * (1 - w * .92), 7, { n: 6 }); }
