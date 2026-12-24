@@ -4,6 +4,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from carta import *
+from classico_comum import acalma
 
 CONCHA, CONCHA2, NACAR, LAPIS, LAPIS2, CORNAL, CORNAL2 = '#efe2c6', '#d9c39a', '#e6dcd2', '#23418a', '#152a5e', '#b23a1e', '#7c2214'
 BETUME, BARRO, BARRO2, FAIANCA, TURQUESA, MALAQ = '#17120f', '#bd9257', '#94693a', '#3d8fa8', '#4fb0ae', '#3f7a58'
@@ -16,7 +17,7 @@ class Embutido(Tela):
     """A Tela whose shapes are pieces set in bitumen: each has a substance (its bands, clouds, flecks), its own small tilt, a dark seam round it.
     `peca` sets one; `incha` swells or hollows what is already there (a cheek, a fold, a muscle), softly; `sombra` breathes a colour on it."""
     def __init__(self, fundo=BETUME, seed=1, w=LARG, h=ALTO, W=PX, H=PY, ss=2, asp=.62):
-        super().__init__(w, h, W, H, fundo, ss, False, False, seed, asp); self.mat, self.cx, self.cy, self.tx, self.ty, self.ang = [0], [0.], [0.], [0.], [0.], [0.]; self.inchos = []
+        super().__init__(w, h, W, H, fundo, ss, False, False, seed, asp); self.mat, self.cx, self.cy, self.tx, self.ty, self.ang = [0], [0.], [0.], [0.], [0.], [0.]; self.inchos, self.chao, self.calma = [], [], (.60, .50)
 
     def forma(self, a, cor, z=0., red=.0022, omb=.014, asp=None, metal=0, linha=None, cava=.6, tom=None, mat='', tomba=0., ang=None):
         p = super().forma(a, cor, z, red, omb, asp, metal, linha, cava, tom); b = p.getBounds(); r = self.rng
@@ -65,7 +66,7 @@ class Embutido(Tela):
         m = (M == 7); F.c = np.where(m[..., None], F.c * (1 + (sorte - .5) * .16 + nuv * .10)[..., None], F.c); v = np.clip(nuv * 1.5 - .35, 0, 1) * np.clip(.6 + fin, 0, 1) * m * .30
         F.c += (lin(hexa('#5f7f5a')) - F.c) * v[..., None]
         k = m & (F.c.max(-1) > .10); F.m = np.where(k, 1., F.m); F.r = np.where(k, .36, F.r); F.z += np.where(m, R(.030, 208, 2) * .0003, 0)
-        F.c = np.clip(F.c, 0, .86); return F
+        F.c = np.clip(F.c, 0, .86); return acalma(F, self.chao, *self.calma)
 
     def _sopra(self, F, ids, path, h, r, ate):
         b = path.getBounds(); f = r * 2.4; x0, x1 = max(0, int((b.left() - f) * F.px)), min(F.nx, int((b.right() + f) * F.px) + 1)
@@ -116,7 +117,7 @@ def tesselas(T, x0, y0, x1, y1, passo=.020, cor=LAPIS, z=.0, centro=None, vario=
         if t: c, m = t if isinstance(t, tuple) else (t, 'concha' if t in (CONCHA, NACAR, CONCHA2) else 'pedra')
         q = np.array([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]) * folga + r.normal(0, passo * .035, (4, 2))
         T.forma(mo.poe(q, x, y, a + r.normal(0, .02)), mix(c, '#000000', max(0, r.normal(0, .08) + vario)) if m != 'ouro' else FOLHA_OURO, z, red, passo * .28, mat=m, tomba=.07,
-                metal=int(m == 'ouro'), asp=OURO_ASP if m == 'ouro' else None)
+                metal=int(m == 'ouro'), asp=OURO_ASP if m == 'ouro' else None); T.chao.append(len(T.niv) - 1)
     if centro is None:
         ny = int(np.ceil((y1 - y0) / passo))
         for j in range(ny):

@@ -1031,5 +1031,5 @@ def primeira():
     return pronta(T)
 
 
-FAZ = dict(senhora=senhora, pazuzu=pazuzu, talo=talo, dumuzi=dumuzi, apkallu=apkallu, nisaba=nisaba, urshanabi=urshanabi, zigurate=zigurate, primeira=primeira)
+FAZ = dict(senhora=senhora, pazuzu=pazuzu, dumuzi=dumuzi, apkallu=apkallu, nisaba=nisaba, urshanabi=urshanabi, zigurate=zigurate, primeira=primeira)
 if __name__ == '__main__': banca('classico', FAZ)

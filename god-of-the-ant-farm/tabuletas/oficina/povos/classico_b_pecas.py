@@ -5,6 +5,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from carta import *
+from classico_comum import acalma
 
 A = np.array
 BETUME = '#17110d'
@@ -32,7 +33,7 @@ class Peca:
         s.sup = [skia.Surface(F.nx, F.ny) for _ in range(3)]          # (which piece; the ink and the shade over it; how deep it is cut)
         s.cs = [q.getCanvas() for q in s.sup]
         for c, k in zip(s.cs, (skia.ColorBLACK, skia.ColorTRANSPARENT, skia.ColorTRANSPARENT)): c.clear(k); c.translate(0, F.ny); c.scale(F.px, -F.py)
-        s.M = [(0., 0., 1., 0., False)]; s.k = 1.; s.grupos = [None]; s.pai = [0]; s.g = 0; s.z0 = 0.
+        s.chao = []; s.M = [(0., 0., 1., 0., False)]; s.k = 1.; s.grupos = [None]; s.pai = [0]; s.g = 0; s.z0 = 0.
         s.d = [dict(z=0., red=0., omb=.01, jun=.0, pedra=BETUME, tom=0., incl=0., g=0)]
 
     # -- where
@@ -108,7 +109,7 @@ class Peca:
         c.drawPath(q, p); c.restore()
 
     # -- the sheet
-    def pronta(s, anos=.5, fio=.0011, **k):
+    def pronta(s, anos=0, fio=.0011, **k):
         F = s.F; h, w, px = F.ny, F.nx, F.px
         a = [q.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType, alphaType=skia.kUnpremul_AlphaType) for q in s.sup]; s.sup = s.cs = None
         ids = a[0][..., 0].astype(np.int32) + (a[0][..., 1].astype(np.int32) << 8) + (a[0][..., 2].astype(np.int32) << 16); n = len(s.d)
@@ -152,7 +153,7 @@ class Peca:
         cava = borra(a[2][..., 3].astype(np.float32) / 255, .5, False, False); z -= cava * fio
         j = g('jun')[ids]; k_ = np.clip((j - d) * px + .5, 0, 1) * (j > 0); c += (lin(hexa(BETUME)) - c) * (k_ * .96)[..., None]; z -= k_ * .0011; r += (.5 - r) * k_; mt *= k_ < .5
         F.c, F.r, F.m, F.ids = c.astype(np.float32), r.astype(np.float32), mt, ids; F.z = borra(z.astype(np.float32), .55, False, False); F.c = np.clip(F.c, 0, .80)
-        q = acaba(F, anos, **dict(dict(raios=(.003, .008, .020, .045), sujo=.05, alma='#8d7a5c'), **k)); m = q[1]     # (the slope a breath softer: it weighs a quarter less, and does not sparkle)
+        acalma(F, s.chao); q = acaba(F, anos, **dict(dict(raios=(.003, .008, .020, .045), sujo=.05, alma='#8d7a5c'), **k)); m = q[1]     # (the slope a breath softer: it weighs a quarter less, and does not sparkle)
         for e in (0, 1): m[..., e] = borra(m[..., e], .5, False, False)
         q[1] = m / np.linalg.norm(m, axis=-1, keepdims=True); return q
 
@@ -215,7 +216,7 @@ def fiadas(T, mapa, us, vs, du, dv, pedra, z=0., meio=.5, junta=.0009, solta=.10
             if not T.livre(c): continue
             p = pedra(c[0], c[1], r) if callable(pedra) else pedra; p, t = p if isinstance(p, tuple) else (p, None)
             if p is None: continue
-            T.peca(e, p, z, red, omb, junta, r.normal(0, .13) if t is None else t + r.normal(0, .06), 1.6)
+            T.peca(e, p, z, red, omb, junta, r.normal(0, .13) if t is None else t + r.normal(0, .06), 1.6); T.chao.append(len(T.d) - 1)
         v += h; j += 1
 
 
@@ -449,19 +450,3 @@ def onda_garra(T, x, y, R, sent=1, corpo='turquesa', z=.012, espuma='osso', veio
             for i, (o, w) in enumerate(((.34, .16), (.72, .20))): T.peca(fita([(-3.0, -1.30 - o * .3), (-1.9, -1.02 - o * .5), (-1.02 + o * .1, -.62 - o * .5), (-.78 + o * .45, -.05 - o * .4)], [.04, w, w, .03]), veios_, z, .003, .05)
         T.peca(mo.fita(P, np.interp(np.linspace(0, 1, len(P)), [0, .25, .5, .8, 1], [.05, .20, .30, .22, .12])), espuma, z + .003, .006, .13)
         T.risco(P[6:-8], [.02, .045, .045, .015], RISCO, .5, .55); T.peca(bola(0, 0, .17), espuma, z + .003, .005, .1)
-
-
-TETO = 226 * 1024                                                     # (what the three files of a picture may weigh)
-
-
-def grava(q, base, *_):
-    """The bench's files, their quality lowered only as far as the weight asks."""
-    import carta
-    for qc, qr in ((82, 84), (80, 78), (78, 72), (76, 67), (74, 62), (70, 57), (66, 52), (62, 47), (56, 42)):
-        b = GRAVA(q, base, qc, qr)
-        if b <= TETO: break
-    print(f'   ({qc}/{qr})', end=' '); return b
-
-
-import carta
-GRAVA = carta.grava; carta.grava = grava

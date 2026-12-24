@@ -13,8 +13,8 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from carta import *
+from classico_comum import acalma
 
-import carta; carta.grava.__defaults__ = (66, 59)                     # (a sheet of small stones is all edges: the three files under 230 KB)
 BETUME, OURO_, CONCHA, CONCHA2, NACAR, MADREP = '#17110e', FOLHA_OURO, '#efe3c8', '#dccaa4', '#dfe4de', '#c9d6d6'
 LAPIS, LAPIS2, LAPIS3, LAPIS4 = '#21479a', '#152c68', '#3f72bd', '#0e1c44'
 CORN, CORN2, CORN3 = '#9c2d1b', '#c24c28', '#661a0d'
@@ -30,7 +30,7 @@ FIO, RISCO = .0027, .0017                                             # (the sea
 class Embutido(Tela):
     """The Tela whose shapes are stones. Any shape of another workshop drawn on it takes its grain from its colour."""
     def __init__(s, fundo=BETUME, seed=1):
-        Tela.__init__(s, LARG, ALTO, PX, PY, fundo, 2, False, False, seed, .55); s.mats, s.til, s.mods = ['betume'], [0.], []
+        Tela.__init__(s, LARG, ALTO, PX, PY, fundo, 2, False, False, seed, .55); s.mats, s.til, s.mods, s.chao = ['betume'], [0.], [], []
 
     def forma(s, a, cor, z=0., red=.0022, omb=.014, asp=None, metal=0, linha=None, cava=.6, tom=None, mat=None, til=1.):
         mat = mat or PEDRAS.get(cor if isinstance(cor, str) else cor and cor[0], 'pedra'); s.mats.append(mat); s.til.append(til)
@@ -76,7 +76,7 @@ class Posto(Lugar):
 def nova_emb(fundo=BETUME, seed=1): return Embutido(fundo, seed)
 
 
-def pronta(T, anos=.18, raios=(.003, .008, .022, .05)):
+def pronta(T, anos=0, raios=(.003, .008, .022, .05)):
     """The stones get what each is: its own tilt, the growth lines and the blush of shell, the clouds and the gold of lapis, the fire of carnelian, the hammer on gold."""
     F = T.folha(corte=.0020, mao=.0002, vario=.05, grao=.02, luva=.0032); ids = F.ids; n = len(T.niv); r = np.random.default_rng(F.seed + 5)
     Y, X = np.mgrid[0:F.ny, 0:F.nx].astype(np.float32); X /= F.px; Y = (F.ny - Y) / F.py; i = ids.ravel(); ct = np.maximum(np.bincount(i, minlength=n), 1)
@@ -92,7 +92,7 @@ def pronta(T, anos=.18, raios=(.003, .008, .022, .05)):
     fm = up(ruido(F.H, F.W, .0052 * F.W / F.w, F.seed + 13, 2, False, False, .7)); pir = k & (fm + nu * .12 > .92); F.c = np.where(pir[..., None], lin(hexa(FOLHA_OURO)), F.c); F.m = np.where(pir, 1, F.m); F.r = np.where(pir, .36, F.r)
     k = e('corn'); F.c *= (1 + k * (nu * .42 + np.sin(anda * 130 + nu * 9 + fase) * .07))[..., None]; k = e('malaq'); F.c *= (1 + k * np.sin(anda * 260 + nu * 16 + fase) * .13)[..., None]
     k = e('faianca'); F.c *= (1 + k * (nu * .30 + fi * .12))[..., None]; k = e('pedra', 'pele'); F.c *= (1 + k * (nu * .10 + fi * .05))[..., None]; k = e('ouro'); F.z += k * (fi * .00016 + nu * .0004); F.r += k * fi * .05
-    F.c = np.clip(F.c, 0, .82); return acaba(F, anos=anos, raios=raios, alma=BETUME, sujo=.012)
+    F.c = np.clip(F.c, 0, .82); acalma(F, T.chao); return acaba(F, anos=anos, raios=raios, alma=BETUME, sujo=.012)
 
 
 def _mancha(F, path, bl):
@@ -163,7 +163,7 @@ def campo(T, cor, passo=.026, jeito=None, box=(-.03, -.03, .83, .93), z=0., irr=
     r = np.random.default_rng(seed); x0, y0, x1, y1 = box
     def pedra(q, c0):
         c = q.mean(0); d = q - c; q = c + d * np.maximum(1 - junta / np.maximum(np.hypot(*d.T), 1e-6) * 1.4, .3)[:, None]; k = cor(*c, r)
-        if k is not None: T.forma(q, k, z, red, .006, mat=mat, tom=r.normal(0, .10) if tom is None else tom)
+        if k is not None: T.forma(q, k, z, red, .006, mat=mat, tom=r.normal(0, .10) if tom is None else tom); T.chao.append(len(T.niv) - 1)
     if jeito and isinstance(jeito, tuple):
         _, cx, cy = jeito; R = max(hypot(a - cx, b - cy) for a in (x0, x1) for b in (y0, y1)); nr = int(R / passo) + 1
         for i in range(nr):
