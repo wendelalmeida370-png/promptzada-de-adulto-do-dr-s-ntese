@@ -35,7 +35,7 @@ def mede(C):
     # the nose
     yt = P['ponta_y']; ponta = perfil[(y > yt - 6) & (y < yt + 8)].max(); i = (y < yt - 4) & (y > P['boca_y'] + 8); ysub = y[i][np.argmin(perfil[i] + .0 * y[i])]; zsub = at(ysub)
     i = (y < yt - 3) & (y > yt - 14); dz = np.gradient(np.gradient(perfil)); ysub = y[i][np.argmax(dz[i])]; zsub = at(ysub); mm['nariz: comprimento'] = raiz - ysub; mm['nariz: saliência'] = ponta - zsub
-    mm['nariz: largura'] = max(ate((0, q, P['asa_z'] - 1), (60, q, P['asa_z'] - 1))[0] - ate((0, q, P['asa_z'] - 1), (-60, q, P['asa_z'] - 1))[0] for q in np.arange(P['asa_y'] - 3, P['asa_y'] + 3))
+    xs = np.arange(7, 30, .1); fora = lambda q, l: xs[np.flatnonzero(C.campo(np.stack([l * xs, 0 * xs + q, 0 * xs + P['asa_z'] - 1], 1))[0] < 0).max()]; mm['nariz: largura'] = max(fora(q, 1) + fora(q, -1) for q in np.arange(P['asa_y'] - 3, P['asa_y'] + 3))  # (from the far side of the wing: from the middle the ray fell in the nostril)
     mm['boca'] = 2 * P['boca_l']; ycima = P['boca_y'] + T['boca_cima'][0]; mm['filtro'] = ysub - ycima; mm['vermelho de cima'] = T['boca_cima'][0] - T['boca_meio'][0]; mm['vermelho de baixo'] = T['boca_meio'][0] - T['boca_baixo'][0]
     # the ear: what stands out from the head with it and not without
     Yo, Zo = np.meshgrid(np.arange(-65, 35, .5), np.arange(-50, 25, .5)); xs = np.arange(100, 60, -.5); q = np.stack([np.repeat(xs, Yo.size), np.tile(Yo.ravel(), len(xs)), np.tile(Zo.ravel(), len(xs))], 1); fundo = lambda: np.where((C.campo(q)[0] < 0).reshape(len(xs), -1).any(0), xs[np.argmax((C.campo(q)[0] < 0).reshape(len(xs), -1), 0)], 60)
@@ -46,7 +46,8 @@ def mede(C):
 
 
 def tabela(quem=('um', 'dois')):
-    r = []; M = [mede(c.Cabeca(c.pessoa(q))) for q in quem]
+    r = []; M = []
+    for q in quem: H = c.pessoa(q); H['P']['calvo'] = 1; M.append(mede(c.Cabeca(H)))
     r.append('%-34s %8s %8s %7s   %8s %8s %7s' % ('', 'ele quer', 'tem', '', 'ela quer', 'tem', ''))
     for n, a, b in MEDIA:
         a += ANOS.get(n, 0); u, v = M[0][n], M[1][n]; r.append('%-34s %8.1f %8.1f %+6.1f%%   %8.1f %8.1f %+6.1f%%' % (n, a, u, 100 * (u / a - 1), b, v, 100 * (v / b - 1)))
