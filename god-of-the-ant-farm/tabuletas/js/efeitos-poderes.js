@@ -267,10 +267,11 @@
     c.jorra(.2, .9, K.brasa({ cor: [c3('#ffb08a', 2), c3('#ff3a18', 2), c3('#7a0a08', .8)], g: -1.6 }), 60, daBorda(L, .3, .5)); c.em(.42, () => c.treme(.25, .4));
   } });
   def('virada', { dura: 1.15, contato: .55, faz(c) {                        // a Arrancada: a roda que se soltou dispara em volta da tabuleta
-    const L = c.A, m = c.poe(E.peca('roda', { aura: c.luz, solido: 1, brilho: .5, k: 0 })); m.scale.setScalar(.62 * L.esc); const cam0 = k => L.naBorda(.12 + k, .1, tm);
+    const L = c.A, m = c.poe(E.peca('roda', { aura: c.luz, solido: 1, brilho: .5, k: 0 })); m.scale.setScalar(.52 * L.esc); const cam0 = k => { L.naBorda(.12 + k, .1, tm);
+      return tm.addScaledVector(fo.copy(tm).sub(L.p).addScaledVector(L.z, -.1 * L.esc).normalize(), .2 * L.esc); }, fo = new V3();
     c.vai(0, .2, k => { m.material.k = k * 1.1; }); c.vai(0, .95, k => { const e = k < .15 ? 0 : Math.pow((k - .15) / .85, 1.5) * 1.75; cam0(e); m.position.copy(tm);
-      const q = L.naBorda(.12 + e + .01, .1, new V3()).sub(tm).normalize(); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(q, L.z, new V3().crossVectors(q, L.z)));
-      m.rotateZ(-e * 38); if (k > .15 && r() < .8) c.graos(K.faisca(c.luz, { g: 3 }), 3, leque(m.position.clone().addScaledVector(L.z, -.18), q.clone().negate().addScaledVector(L.z, .5), .5,
+      const q = L.naBorda(.12 + e + .01, .1, new V3()).sub(tm).normalize(); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(q, new V3().crossVectors(L.z, q), L.z));
+      m.rotateZ(e * 24); if (k > .15 && r() < .8) c.graos(K.faisca(c.luz, { g: 3 }), 3, leque(m.position.clone().addScaledVector(L.z, -.18), q.clone().negate().addScaledVector(L.z, .5), .5,
       [1.5, 3.5])); });
     c.em(.14, () => { const f = c.fita({ tipo: 'seda', n: 40, cor: c.luz, luz: 1.8, larg: (u, s) => .3 * s * L.esc, a1: 0, fn: (u, t, o) => L.naBorda(.12 + u * 1.75, .1, o), plano: null,
       alfaU: (u, s) => s }); c.vai(.14, .95, k => { const e = Math.pow(k, 1.5); f.a1 = e; f.a0 = Math.max(0, e - .42); }); c.vai(.95, 1.1, k => { f.alfa = 1 - k; }); }); cresce(c, .55, L);

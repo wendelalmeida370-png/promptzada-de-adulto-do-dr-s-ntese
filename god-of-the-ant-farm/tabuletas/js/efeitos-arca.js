@@ -179,7 +179,10 @@
       c.em(t + .7, () => { const b = c.cartao('borda', { p: x.obj.position.clone(), larg: 1, alto: 1.25, e: [.5, .07, .55, 1.25], c1: q, c2: CLARO, luz: .7, alfa: 0 }); x.arcaB = b;
       c.sempre(tt => { const l = new E.Lugar(x.obj); b.p.copy(l.em(0, 0, 0)); b.x = l.x; b.y = l.y; b.larg = l.esc;
       b.alfa = (x.arcaV ? .35 : .8) * (.8 + .2 * Math.sin(tt * 3 + i)) * (1 - (x.arcaF || 0)); }); }); }); return depois(.75 + nt * .14, k => { saiu = Math.max(.001, k); }); };
-    viva.vira = i => { const x = tabs[i]; if (!x || x.arcaV || x.arcaVai) return Promise.resolve(); x.arcaVai = 1;
+    // (a pintura vem do disco: nenhuma se vira com a face em branco; ao fim de três segundos vira como estiver)
+    const prontas = new Set(); for (const x of tabs) { if (x.pronta && x.pronta.then) x.pronta.then(() => prontas.add(x), () => prontas.add(x)); else prontas.add(x); }
+    viva.vira = i => { const x = tabs[i]; if (!x || x.arcaV || x.arcaVai) return Promise.resolve(); if (!prontas.has(x)) {
+      return Promise.race([x.pronta, T.espera(3000)]).catch(() => { }).then(() => { prontas.add(x); return viva.vira(i); }); } x.arcaVai = 1;
       const n = raro(R[i])[1], q = E.toca('revela', { para: x, raridade: R[i], povo: x.povo || (o.ids && o.ids[i] ? String(o.ids[i]).split('.')[0] : pv) }), s = n === 4 ? 1.02 : .02, t = c.t;
       if (n === 4) c.vai(t, t + 1, () => { x.arcaV = 0; }); c.vai(t + s, t + s + .34, k => { x.arcaV = Math.max(.001, suave(k)); }); return q.fim; };
     viva.sai = () => saindo || (saindo = depois(.5, k => { aberta *= 1 - k * .2; g.scale.setScalar(Math.max(.001, S * (1 - entra(k)))); g.position.y = p0.y - .2 * k;

@@ -240,7 +240,7 @@
   const grandeSinal = (c, nome, p, esc, t, d, o) => { const s = c.sinal(E.sinal(nome), Object.assign({ p, esc, luz: 1.5, larg: .05, junto: .4 }, o)); c.vai(t, t + d, k => { s.k = suave(k); });
     c.vai(1.95, 2.5, k => { s.alfa = 1 - k; }); return s; };
   def('milagre-romano', { dura: 2.5, contato: 1.3, faz(c) {                 // o Triunfo: um arco de mármore de luz, os estandartes, a coroa que desce, as rosas
-    const { p } = inicio(c), y = cam.cima, x = cam.lado, b = E.cabe(p, 1.72), V = [], mk = (n, o) => { const m = c.poe(E.peca(n, Object.assign({ aura: OURO, solido: .7, brilho: .8, k: 0 }, o)));
+    const { p } = inicio(c), y = cam.cima, x = cam.lado, b = E.cabe(p, 1.72), V = [], mk = (n, o) => { const m = c.poe(E.peca(n, Object.assign({ aura: OURO, solido: 1, brilho: .3, k: 0 }, o)));
       V.push(m); return m; };
     const arco = []; for (const [i, w] of [[-1, .95], [1, .95], [-1, .42], [1, .42]].map((q, j) => [q[0] * q[1], j])) { const m = mk('coluna');
       m.position.copy(b).addScaledVector(x, i).addScaledVector(U, -.02); m.scale.set(1.35, .72, 1.35); m.quaternion.setFromUnitVectors(U, y); arco.push(m); void w;
@@ -340,7 +340,7 @@ void main() {
       c.anel(1.3, o0, { olho: 1, larg: 1.9, cor: c3('#ff6a3a') });
       for (let i = 0; i < 5; i++) c.raio(.75 + i * .12, c.ceu(p, 2.6, .1).addScaledVector(cam.lado, pm(1.3)), p.clone().add(tm.set(pm(1.4), 0, pm(1))).clone(),
       { cor: c3('#8fb8ff'), larg: .09, vezes: 2, dura: .14, galhos: 3 }); c.jorra(1.3, 2.1, K.cinza(), 60, q => { bola(o0, .5, .8)(q); });
-      fundoDe(c, .1, 2.3, 'geada', { larg: 1.9, c1: c3('#9cc8ff'), c2: c3('#eaf4ff'), luz: .6, e: [1, .5] });
+      fundoDe(c, .1, 2.3, 'geada', { larg: 1.9, c1: c3('#4f86c8'), c2: c3('#bcd8f4'), luz: .32, e: [.92, .5] });
   } });
   def('milagre-asteca', { dura: 2.5, contato: 1.3, faz(c) {                 // o Quinto Sol: um disco de pedra gravado gira, se acende por dentro e nasce, com plumas em raio e flores
     const y = cam.cima, p = E.cabe(inicio(c).p, 1.9), o0 = p.clone().addScaledVector(y, .85).addScaledVector(cam.frente, .1),
