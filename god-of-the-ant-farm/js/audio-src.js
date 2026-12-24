@@ -556,7 +556,7 @@
   // the plan lists: the knee) — and the share of it (mix: the echo's strength beside a voice four metres off, its whole energy one — the
   // player's irSala) leaves the first 50 ms of that voice 9 dB over the rest, and of one across the hall still 3 (C50): one hears the hall
   // and understands who speaks in it. The court is no room: its walls answer once or twice, and nothing hangs in the air
-  A.MEU_PASSO = [0.32, 0.45]; // (one's own step: anywhere, and in the rooms of a great house, where it is what one hears — a silence with one step in it, D-1119)
+  A.MEU_PASSO = [0.32, 0.5]; // (one's own step: anywhere, and in the rooms of a great house, where it is what one hears — a silence with one step in it, D-1119)
   A.JOELHO = [0.9, 0.42]; // (past this many seconds, only this much of each more)
   // how much echo beside the voice: by the room's critical distance — how far one stands from a voice when the room gives back as much as the
   // voice itself, the longer the greater the room and the drier its faces (0,057·√(V/rt)) —: a treasury full of chests is close round one, a hall
@@ -670,7 +670,7 @@
     const out = []; const grupo = new Map(); let rei = -1;
     for (const e of c.quem) { const k = e.v.task; if (!k || k.kind !== 'audiencia' || k.b !== c.b.id || !k.st) continue; if (k.throne) { rei = e.sala; continue; } let L = grupo.get(e.sala); if (!L) grupo.set(e.sala, L = []); L.push(e); }
     for (const [i, L] of grupo) { if (L.length < 3) continue; const n = L.length; let x = 0, y = 0; for (const e of L) { x += e.x; y += e.y; } const baixo = rei === i ? 0.28 : 1;
-      const o = L.slice().sort((p, k) => p.v.id - k.v.id)[0]; out.push({ k: 'corte' + i, tipo: 'corte', s: 'murmur', q: 'leito', cada: 1.6, x: x / n, y: y / n, lv: o.lv, v: Math.min(0.3, 0.08 + 0.014 * n) * baixo, alc: 0.7, de: { v: o.v.id }, n, fala: Math.max(2, Math.round(n * 0.3 * (rei === i ? 0.5 : 1))), bebado: 0, forca: n * 0.3, povo: ((G.Fac && G.Fac.ofV ? G.Fac.ofV(o.v) : null) || NONE).civ || estilo(c.b), luto: 0, festa: 0 }); }
+      const o = L.slice().sort((p, k) => p.v.id - k.v.id)[0]; out.push({ k: 'corte' + i, tipo: 'corte', s: 'murmur', q: 'leito', cada: 1.6, x: x / n, y: y / n, lv: o.lv, v: Math.min(0.26, 0.08 + 0.012 * n) * baixo, alc: 0.7, de: { v: o.v.id }, n, fala: Math.max(2, Math.round(n * 0.3 * (rei === i ? 0.5 : 1))), bebado: 0, forca: n * 0.3, povo: ((G.Fac && G.Fac.ofV ? G.Fac.ofV(o.v) : null) || NONE).civ || estilo(c.b), luto: 0, festa: 0 }); }
     return out;
   };
   A.salaDe('palacio', corte); A.salaDe('paco', corte);

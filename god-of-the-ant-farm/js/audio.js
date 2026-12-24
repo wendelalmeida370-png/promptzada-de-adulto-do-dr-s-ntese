@@ -781,7 +781,7 @@
   // (as: another sound of the same source — the door that shuts behind the one it swung for, the bench under who sits down)
   // (extra: what the player's own memory adds — the blows on a door so far, T8)
   function ring(f, vol, far, peso, as, extra, por) {
-    const s = as || f.s; let umido = f.umido; if (falando && VOZ[s] && f.de && f.de.v === falando) { vol = Math.min(1, vol * 1.9); umido = umido === undefined ? umido : umido * 0.7; } // (who talks to the body is heard over the room and the street: D-1117; and with less of the room in it: a mouth turned to one)
+    const s = as || f.s; let umido = f.umido; if (falando && VOZ[s] && f.de && f.de.v === falando) { vol = Math.min(1, vol * 2.3); umido = umido === undefined ? umido : umido * 0.7; } // (who talks to the body is heard over the room and the street: D-1117; and with less of the room in it: a mouth turned to one)
     if (!emit(s, vol, { pan: f.pan, muf: far ? Math.max(0.7, f.muf || 0) : f.muf, abafa: far ? undefined : f.abafa, umido, to: por || 'amb', sala: far ? 0 : f.sala || 0, o: extra ? Object.assign(giveOf(f), extra) : giveOf(f) })) return;
     note(s, f, vol, far, peso);
   }
@@ -1103,8 +1103,8 @@
     const S = G.S; if (rateT >= 0 && t > rateT + 0.2) { const r = (S.clock - rateC) / (t - rateT); rate = G.lerp(rate, Math.max(0, r), 0.5); rateT = t; rateC = S.clock; } else if (rateT < 0) { rateT = t; rateC = S.clock; }
     const inside = !!ear.dentro && !ear.ug; const open = c.sala && c.sala.porta === 'aberta';
     ambLP.frequency.setTargetAtTime(inside ? (c.sala && c.sala.rua ? c.sala.rua[1] : open ? 1500 : 650) : 18000, t, 0.25);
-    // (the room bows to who talks to the body — its murmur, its fires, its water, half as loud while they do —: D-1117)
-    falando = c.conversa || 0; fundoSala = !falando ? 1 : c.sala && c.sala.eco && c.sala.eco.aberto ? 0.35 : 0.5;
+    // (the room bows to who talks to the body — its murmur, its fires, its water, less than half as loud while they do —: D-1117)
+    falando = c.conversa || 0; fundoSala = !falando ? 1 : c.sala && c.sala.eco && c.sala.eco.aberto ? 0.3 : 0.4;
     roomTick(t, c); fonteTick(t, c, live); wallaTick(t, c, live); fogoTick(t, c, live); panelaTick(t, c, live); telhadoTick(t, c, live); musicTick(t, c, live);
   }
   G.worldHooks.push(() => { musics.clear(); rateT = -1; fundoSala = 1; falando = 0; });
