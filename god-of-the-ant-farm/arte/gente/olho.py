@@ -16,9 +16,9 @@ LADO = 512; PUP = .30      # the side of a figure; where the edge of the pupil l
 #   fundo — what is seen between the threads —, fora, dentro — the threads of the outer and of the inner ring —, claro — the crest —, aro — the dark rim
 PESSOAS = {
     'pai': dict(semente=62, fundo=(.030, .021, .014), fora=(.112, .088, .066), dentro=(.128, .076, .040), claro=(.195, .150, .102), aro=(.020, .018, .017), crista=.47, fios=.85, criptas=7, sulcos=.8,
-                branco=(.580, .478, .380), canto=(.46, .235, .175), veias=1.0, ambar=1.0, arco=.50, pupila=.86, iris=6.05, olhar=(.6, -.9)),
+                branco=(.540, .445, .352), canto=(.45, .25, .195), veias=1.0, ambar=1.0, arco=.50, pupila=.86, iris=6.05, olhar=(.6, -.9)),
     'filha': dict(semente=30, fundo=(.030, .018, .010), fora=(.098, .067, .036), dentro=(.170, .084, .034), claro=(.255, .156, .078), aro=(.014, .011, .009), crista=.50, fios=1., criptas=6, sulcos=.45,
-                  branco=(.680, .588, .515), canto=(.52, .265, .215), veias=.42, ambar=.25, arco=0., pupila=1., iris=6.15, olhar=(-.4, -1.0)),
+                  branco=(.635, .550, .480), canto=(.51, .305, .255), veias=.42, ambar=.25, arco=0., pupila=1., iris=6.15, olhar=(-.4, -1.0)),
 }
 
 
@@ -97,18 +97,16 @@ def abre(arq):
 
 
 def palpebras(pasta, quem):
-    """The two rings of the lid's own edge, point by point, and how each goes with the blink, the downward look, the smile and the breath: with them the
-    game lays the tear, and knows at every moment what of the globe the lids hide. By the cage's own rings: the row of the lashes, the middle of the edge, the one on the globe."""
+    """The five rings of the skin round each opening, as numbers of points of the mesh — the row of the lashes, the middle of the edge, the one on the globe, and the two
+    behind it: the game reads there where the lids are, at every moment and of whatever clay (the net is one for every head), and lays the tear and the corners on them."""
     d = abre(os.path.join(pasta, f'pele-{quem}.js')); L = json.load(open(os.path.join(pasta, f'linhas-{quem}.json'))); z = np.load(os.path.join(pasta, 'gaiola.npz'), allow_pickle=True); dono = z['dono']; b = lambda s, t: np.frombuffer(base64.b64decode(s), t); n = d['nv']; cx = np.array(d['caixa']); V = cx[:3] + b(d['v'], '<u2').reshape(-1, 3) * (cx[3:] - cx[:3]) / 65535
-    um = np.full(dono.max() + 1, -1); um[dono[::-1]] = np.arange(n)[::-1]; P = V[um]; F = d['formas']; nomes = ['pisca1', 'pisca2', 'pisca3', 'olha_baixo', 'sorriso', 'respira']; formas = []
-    for f in [*F['pisca'], F['olha_baixo'], F['sorriso'], F['respira']]: m = np.zeros((n, 3)); m[b(f['k'], '<u4')] = b(f['d'], '<i2').reshape(-1, 3) * f['e']; formas.append(m[um])
-    S = {}
+    um = np.full(dono.max() + 1, -1); um[dono[::-1]] = np.arange(n)[::-1]; P = V[um]; S = {}
     for s in 'ed':
         c = np.array(d['olho'][s]['c']); cima, baixo = (np.array(L[f'cilio_{k}_{s}']['p']) for k in ('cima', 'baixo')); alvo = np.concatenate([baixo, cima[::-1]]); i8 = np.array([np.argmin(((P - p) ** 2).sum(1)) for p in alvo]); erro = np.sqrt(((P[i8] - alvo) ** 2).sum(1)).max(); assert erro < 2e-5, f'the row of the lashes is not in the mesh ({erro * 1000:.2f} mm)'
         # (the cage numbers each ring of an opening after the one before, forty-eight a turn: said, and then checked by the distances to the globe)
         aneis = [i8 + 48 * k for k in range(5)]; raio = [np.linalg.norm(P[a] - c, axis=1)[9:16].mean() * 1000 for a in aneis]; assert np.ptp(i8) == 47 and raio[0] - .5 > raio[1] > raio[2] + .5 and abs(raio[2] - d['olho'][s]['r'] * 1000) < .15, f'the rings of the lid are not where they were: {raio}'
-        r4 = lambda m: [round(float(x), 6) for x in m.ravel()]; S[s] = dict(c=d['olho'][s]['c'], r=d['olho'][s]['r'], n=len(i8), nb=len(baixo), aneis=[dict(p=r4(P[a]), d=[r4(m[a]) for m in formas]) for a in aneis])
-    S['formas'] = nomes; return S
+        S[s] = [[int(x) for x in um[a]] for a in aneis]
+    return dict(aneis=S, nb=len(baixo))
 
 
 def png(m, srgb=0):
@@ -121,7 +119,7 @@ def main(pasta, quem=None, folha=False):
     F = []
     for q in [quem] if quem else list(PESSOAS):
         t0 = time.time(); D = PESSOAS[q]; c, h = iris(D); b = branco(D); url = lambda x: 'data:image/png;base64,' + base64.b64encode(x).decode()
-        a = dict(iris=url(png(np.concatenate([c, .12 + .88 * h[..., None]], -1), 1)), branca=url(png(b)), pup=PUP, palpebra=palpebras(pasta, q), **{k: D[k] for k in ('branco', 'canto', 'veias', 'ambar', 'arco', 'pupila', 'olhar')}, iris_r=D['iris']); s = f'window.__GP.pacote({json.dumps("olho:" + q)}, {json.dumps(a)});\n'
+        a = dict(iris=url(png(np.concatenate([c, .12 + .88 * h[..., None]], -1), 1)), branca=url(png(b)), pup=PUP, **palpebras(pasta, q), **{k: D[k] for k in ('branco', 'canto', 'veias', 'ambar', 'arco', 'pupila', 'olhar')}, iris_r=D['iris']); s = f'window.__GP.pacote({json.dumps("olho:" + q)}, {json.dumps(a)});\n'
         p = os.path.join(pasta, f'olho-{q}.js'); open(p + '.t', 'w').write(s); os.replace(p + '.t', p); print(f'{p}: {len(s) / 1e6:.2f} MB, {time.time() - t0:.1f} s'); F.append(np.concatenate([np.asarray(Image.open(io.BytesIO(png(c * 2.2, 1)))), np.asarray(Image.open(io.BytesIO(png(np.repeat(h[..., None], 3, -1))))), np.asarray(Image.open(io.BytesIO(png(b))))], 1))
     if folha: Image.fromarray(np.concatenate(F, 0)).save(os.path.join(pasta, 'olho-folha.png'))
 
