@@ -611,7 +611,7 @@
   A.salasDe = uso => DAS_SALAS.get(uso) || NADA;
   const usoDe = b => { const T = G.Interiors && G.Interiors.TYPES && b && b.ip ? G.Interiors.TYPES[b.ip.t] : null; return T ? T.use : null; };
   // the pieces that sound by themselves, wherever a plan has one: the fountain (the running water of a court — standing, not in ruins)
-  A.PECA = { fonte: { s: 'fonte', v: 0.5, alc: 0.8, tipo: 'agua' } };
+  A.PECA = { fonte: { s: 'fonte', v: 0.35, alc: 0.8, tipo: 'agua' } };
   // the palace (and the chief's hall): the murmur of those who stand and wait on an audience — the errand of the court itself, as many as are
   // there, hushed when who rules is on the throne
   const corte = c => {
@@ -701,6 +701,7 @@
   const chuvaEm = (x, y) => { const S = G.S; const N = G.Nature; return r3(Math.max((S.weather && S.weather.rain) || 0, N && N.rainAt ? N.rainAt(x, y) * 0.8 : 0)); };
   // (how loud each fire of a plan crackles: the long fire of the north's hall, the hearth, a stove's covered fire)
   A.FOGO = { 'fogo-comprido': 1.2, 'lar-redondo': 1.2, lar: 1, lareira: 0.9, 'fogo-chao': 0.9, braseiro: 0.6, fogao: 0.7, 'fogao-comal': 0.6, forno: 0.5, 'forno-barro': 0.55, fogareiro: 0.45 };
+  A.BRASA = { 'braseiro-estado': 0.2 }; // (a bed of coals ticks and breathes, it does not roar: how loud it is, whatever its size)
   A.LEITO = { 'braseiro-estado': 1, 'fogo-comprido': 1, 'lar-redondo': 1 }; // (the wide fires of a seat, with their own wood: G.Luz3D.LEITO, G.Atmos.luzPeca)
   // (the leaf by its make: what it sounds like opening and shutting — the light one of a bedchamber, the two great ones of a hall, the iron-bound
   // one of the treasury with its lock —, for the source of a door and for the player, A.porta)
@@ -845,9 +846,9 @@
         // (which room of a building of rooms, and how much of the street comes in — [how much, how high it goes, Hz]: under the open sky of a
         // court nearly all; by a door of the room itself standing open; by its windows; and in a blind room, a treasury, next to nothing)
         if (z0) { sala.sala = R.s0; sala.fn = z0.fn; if (z0.aberta) sala.telhado = null; const abre = !z0.aberta && z0.fora.some(j => { const st = In.doorState(eb, R.M.pas[j].porta); return !!st && (st.state === 'aberta' || st.state === 'arrombada'); });
-          sala.porta = abre ? 'aberta' : 'fechada'; sala.fora = abre ? 0.55 : 1; sala.rua = z0.aberta ? [0.85, 9000] : abre ? [0.5, 1500] : z0.jan ? [0.3, 650] : cega ? [0.05, 300] : [0.15, 420]; }
+          sala.porta = abre ? 'aberta' : 'fechada'; sala.fora = abre ? 0.55 : 1; sala.rua = z0.aberta ? [0.85, 9000] : abre ? [0.5, 1500] : z0.jan ? [0.2, 650] : cega ? [0.05, 300] : [0.1, 420]; }
         const arde = (it, x, y, fr) => { const k = A.FOGO[it.kind] || 0.6;
-          push({ k: 'f' + eb.id + ':' + it.id, tipo: 'fogo', s: 'lareira', g: null, ato: null, de: { b: eb.id }, x: r3(x), y: r3(y), q: 'leito', cada: 0.3, fase: 0, contato: 0, fam: null, forca: k, peca: it.kind, why: fr.why }, ouve(x, y, it.lv, eb.id, 0.6), { v: G.clamp(0.35 + 0.3 * k, 0.3, 0.8) }); };
+          push({ k: 'f' + eb.id + ':' + it.id, tipo: 'fogo', s: 'lareira', g: null, ato: null, de: { b: eb.id }, x: r3(x), y: r3(y), q: 'leito', cada: 0.3, fase: 0, contato: 0, fam: null, forca: k, peca: it.kind, why: fr.why }, ouve(x, y, it.lv, eb.id, 0.6), { v: A.BRASA[it.kind] || G.clamp(0.35 + 0.3 * k, 0.3, 0.8) }); };
         const fire = At && At.fire ? At.fire(eb) : null; const lit = At && At.lit ? At.lit(eb) : false; let lar = null, coz = null;
         if (fire && P.items) for (const it of P.items) {
           if (!it.fire) continue; const x = eb.x + it.x / TILE, y = eb.y + it.z / TILE; if (!lar) lar = { x, y, it }; if (!coz && (P.rooms[it.room] || NONE).fn === 'cozinha') coz = { x, y, it }; arde(it, x, y, fire);
@@ -914,7 +915,7 @@
     if (!ear.ug) for (const a of S.animals.values()) {
       const L = A.BICHO[a.kind]; if (!L || a.dead || a.held || (L.dia && night) || (L.noite && !night)) continue;
       const dx = a.x - ear.x, dy = a.y - ear.y; if (dx * dx + dy * dy > ear.r * ear.r * 2.2) continue;
-      push({ k: 'a' + a.id, tipo: 'bicho', s: L.s, g: null, ato: null, de: { bicho: a.id }, x: r3(a.x), y: r3(a.y), q: 'acaso', cada: L.cada, fase: 0, contato: 0, fam: null, tom: L.tom || 1 }, R && a.kind === 'dog' && S.occ[(a.y | 0) * G.N + (a.x | 0)] === ear.dentro ? A.porDentro(ear, R, a.x, a.y, R.M.P.entryLv || 0, L.alc) : deFora(a.x, a.y, 0, L.alc), L); // (a dog lying in the hall, in the hall; a bird on its roof is out of doors)
+      push({ k: 'a' + a.id, tipo: 'bicho', s: L.s, g: null, ato: null, de: { bicho: a.id }, x: r3(a.x), y: r3(a.y), q: 'acaso', cada: L.cada, fase: 0, contato: 0, fam: null, tom: L.tom || 1 }, R && a.kind === 'cao' && S.occ[(a.y | 0) * G.N + (a.x | 0)] === ear.dentro ? A.porDentro(ear, R, a.x, a.y, R.M.P.entryLv || 0, L.alc) : deFora(a.x, a.y, 0, L.alc), L); // (a dog lying in the hall, in the hall; a bird on its roof is out of doors)
     }
     // ---- a fight (the blows ring by the world's own hand; the press of many is the ear's): the nearest fighter, and how many
     const fighters = (G.War && G.War.fighters) || [];

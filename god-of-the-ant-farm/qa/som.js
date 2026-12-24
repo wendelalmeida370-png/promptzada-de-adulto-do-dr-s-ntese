@@ -950,9 +950,10 @@ function s17() {
     const S2 = A.SOM_PORTA[k.folha] || A.SOM_PORTA.porta; ok('s17h uma-folha-um-som', t.join() === [S2[0], S2[1], 'fechadura'].join(), `a folha «${k.folha}» aberta duas vezes no mesmo instante, fechada e trancada: ${t.join(', ')}`);
   }
   if (sub('s17d')) {
-    // ---- d a save in the middle: the same ears in the same rooms hear the same rooms
-    const id = b.id; const lim = c => JSON.stringify([c.sala, c.fontes.filter(q => q.tipo === 'fogo' || q.tipo === 'sala' || q.tipo === 'agua').map(q => [q.k, q.gain, q.pan, q.abafa])]); const ears = Z().salas.map(z => [...meio(z), z.lv]); const antes = ears.map(e => lim(A.scene(em(...e))));
-    M.salvarCarregar(); b = G.S.buildings.get(id); In.table(b); const depois = ears.map(e => lim(A.scene(em(...e)))); const dif = antes.filter((x, i) => x !== depois[i]).length; ok('s17d o-save-no-meio', dif === 0 && !!b, `${ears.length} salas ouvidas antes e depois do load: ${dif ? dif + ' DIFERENTES: ' + antes.find((x, i) => x !== depois[i]).slice(0, 200) + ' / ' + depois.find((x, i) => x !== antes[i]).slice(0, 200) : 'as mesmas'}`);
+    // ---- d a save in the middle: the same ears in the same rooms hear the same rooms (the echo asked with nobody in: who stands inside between
+    // two errands the load leaves at the door, and that is the world's own)
+    const id = b.id; const lim = (c, q) => JSON.stringify([c.sala.fn, c.sala.sala, c.sala.rua, c.sala.porta, A.ecoDe(b, q, 0), c.fontes.filter(q => q.tipo === 'fogo' || q.tipo === 'sala' || q.tipo === 'agua').map(q => [q.k, q.gain, q.pan, q.abafa])]); const ears = Z().salas.map(z => [...meio(z), z.lv]); const antes = ears.map((e, q) => lim(A.scene(em(...e)), q));
+    M.salvarCarregar(); b = G.S.buildings.get(id); In.table(b); const depois = ears.map((e, q) => lim(A.scene(em(...e)), q)); const dif = antes.filter((x, i) => x !== depois[i]).length; ok('s17d o-save-no-meio', dif === 0 && !!b, `${ears.length} salas ouvidas antes e depois do load: ${dif ? dif + ' DIFERENTES: ' + antes.find((x, i) => x !== depois[i]).slice(0, 200) + ' / ' + depois.find((x, i) => x !== antes[i]).slice(0, 200) : 'as mesmas'}`);
   }
   if (sub('s17g')) {
     // ---- g the seat that falls with the ear in its hall: no room, no fountain, no echo — and no error

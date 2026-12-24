@@ -4489,6 +4489,31 @@ Regras 570 a 574; a prova é o `qa/palacio-salas.js`, e as plantas se veem desen
 - **T-2220.** O s10 do `qa/salao-trono.js` contava os braseiros de Estado do palácio inteiro; o banquete tem o seu (D-1080). Conta agora os do salão.
 - **T-2221.** No `qa/palacio-salas.js` o caminho é procurado numa grade de 10 cm: um caminho da largura do corpo pode não ter ponto da grade no meio; o raio perguntado é meio passo menor (o corpo de 64 cm, o largo de 80).
 
+### I-2 — Onda A, A4 (o som e o eco de cada sala)
+A frente A4 (o contrato `planos/interiores-3-onda-a.md`): fecha-se os olhos e sabe-se em que sala se está. O ouvido está numa sala da planta, com o
+eco dela, e o que soa noutra sala chega pelas portas. Regras 600 a 609; a prova é a s17 do `qa/som.js`; as gravações, do `qa/som-grava.js`, e as
+figuras delas, do `qa/som-figuras.py`.
+| código | gravidade / onde | o que era | o conserto | como se prova |
+|---|---|---|---|---|
+| D-1110 | decisão (`js/audio-src.js` `A.mapaDe`, `A.ecoDe(b, sala)`) | **O eco é da sala**: o chão dela, a altura dela (até a cumeeira onde é aberta; a galeria aberta sobre um salão é o ar do salão), as paredes pelo material e pelo que as veste, os móveis e quem está nela agora. O tempo de morrer é o de Sabine com um joelho: um salão de 9 m de altura cresce, mas não passa de 2 s. O pátio é ar livre com muros: um tapa curto e nenhuma cauda. **O prédio de uma sala só fica como era**, número por número (o ouvido afinou-o na taverna, D-786). | — | `s17a`; 133 prédios de uma sala da metrópole comparados com o jogo de antes, todos iguais |
+| D-1111 | decisão (`js/audio.js` `irSala`) | **Os números do salão do trono**: cerca de 1,6 s vazio e 1,4 com a corte, e a palavra ainda clara — a clareza (C50) acima de 6 dB a quatro metros e de 1,5 do outro lado do salão. Uma piscina coberta fica abaixo de zero. As primeiras respostas são as das paredes de verdade (a de perto, a de longe, o teto), por isso um salão comprido, um quadrado e uma colunata não respondem igual. | — | `s17a2` |
+| D-1112 | decisão (`js/audio-src.js` `A.rotas`, `A.porDentro`, `A.FOLHA`) | **Um som de outra sala vem pela porta**: o caminho mais curto de porta em porta e de escada em escada, com o que cada folha tira (o vão, a cortina, a porta leve, a comum, a nobre, a do tesouro), mais baixo, mais surdo e do lado da porta por onde entra; e um resto pela parede. Do andar de cima, pela escada e pelo piso: o passo atravessa mais que a voz. Uma regra para todo prédio. | — | `s17b`, `s17b2`, `s17c` |
+| D-1113 | decisão (`G.Audio.salaDe(uso, fn)`) | **A porta das ondas**: cada uso registra, numa função pura, o que as peças e a gente das suas salas soam. O palácio é o primeiro freguês. A fonte sem número é recusada e contada (`A.salaErr`). | — | `s17f`, regra 601 |
+| D-1114 | decisão (`A.corte`) | **O burburinho da corte** é de quem está na audiência do mundo, a partir de três, e baixa com quem governa no trono. | — | `s17e` |
+| D-1115 | decisão (`A.CORTE_ATO`, `A.INSTRUMENTO`) | **O que o mundo ainda não tem está pronto e calado**: o bastão do arauto, a ronda da guarda, a escrita, as horas, o aulo, a harpa, o sistro, a concha e o tambor de pé soam só pelo ato de alguém e pela coisa na mão. Nenhum deles é uma coisa do catálogo: quem os fizer escreve a origem deles no `ORIGEM.md`. | — | `s17e`, regra 609 |
+| D-1116 | decisão (`G.Audio.porta(b, porta, como)`) | **Uma folha, um som**: a porta que gira soa uma vez, onde a folha está, pelo tipo da folha. | — | `s17h`, regra 602 |
+| D-1117 | decisão (`js/audio.js`) | **Quem fala com o corpo é ouvido**: enquanto alguém fala com ele, o fundo da sala e da rua desce à metade e a voz dessa pessoa sobe. A fonte do pátio corre acima da faixa da voz, e o braseiro de Estado estala e respira, não ronca. Sem ninguém falando, uma sala quieta é quieta. | — | as gravações: a voz contra o fundo na faixa dela (`som-figuras.py`) |
+| D-1118 | decisão (`qa/som-grava.js`, `qa/som-figuras.py`) | **As gravações**: o próprio motor do jogo num contexto de áudio fora do tempo, na página ou em Node, com a mesma cena de prova em cada sala (uma voz, passos, a porta, uma palma) e a caminhada da rua ao trono. | — | os WAV e as figuras |
+| L-2350 | S3 (`js/audio-src.js` `A.ecoDe`) | **O tesouro ecoava como o salão do trono, e uma voz da cozinha chegava ao conselho como se não houvesse parede**: o prédio inteiro era uma sala. | D-1110, D-1112 | `s17a`, `s17b` |
+| L-2351 | S4 (`js/audio-src.js`) | **A panela fervia no primeiro fogo da planta**, que num palácio podia ser a lareira do banquete. | no fogo da cozinha, onde a planta tem uma. | `s17d` (as mesmas fontes) |
+| L-2352 | S4 (`js/build3d.js`, `js/interact.js`) | **O som de uma porta era seco, dobrado e vinha de lugar nenhum**: a dobradiça do 3D e a mão do corpo tocavam cada uma o seu, sem lugar nem eco. | o `G.Audio.porta`. | `s17h` |
+| L-2353 | S4 (`js/audio.js`) | **Ouvia-se o vento e o murmúrio darem a volta**: todo som que dura repetia o mesmo ruído de dois segundos. | um ruído de onze segundos, com o fim fundido no começo. | regra 603 |
+| L-2354 | S4 (`js/audio-src.js`) | **No andar de cima, os passos do corpo soavam no piso do térreo**: o ouvido não levava o andar. | o `A.ear` leva o andar do corpo. | regra 608 |
+- **T-2250.** O `qa/som.js` não vê o que o ouvido ouve: em Node nada toca (T-720). O eco de cada sala é medido ali pela função do tocador (`A.ecoIR`), e o que se ouve, pelas gravações do `qa/som-grava.js`.
+- **T-2251.** O `qa/som-grava.js` em Node (`WEBAUDIO=…`) usa um WebAudio que não é o do navegador: os números são os do motor do jogo, o timbre fino do navegador pode diferir. Nesse pacote o vetor de um `AudioBuffer` morre com ele: a gravação guarda cópias, nunca o vetor emprestado (o eco saía lixo, sem culpa do jogo).
+- **T-2252.** As contas do custo numa máquina cheia variam de uma corrida para a outra: vale o mínimo de cinco rodadas, e a mediana só como sinal.
+- **T-2253.** O s17d compara os ecos com a sala vazia: quem está dentro entre dois afazeres, o load deixa à porta (a regra do save), e o eco conta quem está dentro.
+
 ## 25. A gente e os bichos sublimes (o patch G: `planos/gente-e-bichos.md`)
 
 ### G — o conserto rápido do andar e das patas (antes das ondas; o dono, 23/12/2026: «o andar deles tá esquisito»)

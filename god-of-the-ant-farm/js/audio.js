@@ -407,7 +407,7 @@
     // the two leaves of a hall: the bar drawn, the groan of the pivots in their stone, the weight of bronze and oak; and shut: the leaves meet, one
     // on the other, and the bar falls in its brackets
     portaGrande: (t, v) => { nz(t, 0.09, 0.16 * v, 'bandpass', 380, 2, sfx, 520, 0.02); osc('sine', 92, t + 0.05, 0.12, 0.2 * v, sfx, 70); geme(t + 0.16, 1.05, 0.2 * v, 74, 96); geme(t + 0.27, 0.9, 0.12 * v, 111, 128); nz(t + 0.18, 1, 0.045 * v, 'lowpass', 300, 0, sfx, 0, 0.3); },
-    portaGrandeFecha: (t, v) => { geme(t, 0.5, 0.09 * v, 88, 74); osc('sine', 68, t + 0.45, 0.5, 0.5 * v, sfx, 40, 0.004); nz(t + 0.45, 0.13, 0.3 * v, 'lowpass', 520); osc('sine', 84, t + 0.56, 0.35, 0.3 * v, sfx, 52, 0.004); nz(t + 0.56, 0.09, 0.18 * v, 'lowpass', 700); nz(t + 0.95, 0.05, 0.16 * v, 'bandpass', 420, 3); osc('sine', 130, t + 0.95, 0.12, 0.16 * v, sfx, 88); },
+    portaGrandeFecha: (t, v) => { geme(t, 0.5, 0.09 * v, 88, 74); osc('sine', 68, t + 0.45, 0.5, 0.36 * v, sfx, 40, 0.004); nz(t + 0.45, 0.13, 0.3 * v, 'lowpass', 520); osc('sine', 84, t + 0.56, 0.35, 0.22 * v, sfx, 52, 0.004); nz(t + 0.56, 0.09, 0.18 * v, 'lowpass', 700); nz(t + 0.95, 0.05, 0.16 * v, 'bandpass', 420, 3); osc('sine', 130, t + 0.95, 0.12, 0.16 * v, sfx, 88); },
     // the treasury's: the key in the wards, the bolt that slides, the iron-bound leaf, slow; and shut, the bolt home
     portaForte: (t, v) => { LIB.fechadura(t, v); geme(t + 0.62, 0.7, 0.13 * v, 98, 82); nz(t + 0.62, 0.6, 0.03 * v, 'bandpass', 1900, 14, sfx, 1500, 0.2); },
     portaForteFecha: (t, v) => { osc('sine', 80, t, 0.3, 0.42 * v, sfx, 46, 0.004); nz(t, 0.08, 0.26 * v, 'lowpass', 600); LIB.fechadura(t + 0.3, 0.8 * v); },
@@ -750,7 +750,7 @@
   // (as: another sound of the same source — the door that shuts behind the one it swung for, the bench under who sits down)
   // (extra: what the player's own memory adds — the blows on a door so far, T8)
   function ring(f, vol, far, peso, as, extra) {
-    const s = as || f.s;
+    const s = as || f.s; if (falando && VOZ[s] && f.de && f.de.v === falando) vol = Math.min(1, vol * 1.9); // (who talks to the body is heard over the room and the street: D-1117)
     if (!emit(s, vol, { pan: f.pan, muf: far ? Math.max(0.7, f.muf || 0) : f.muf, abafa: far ? undefined : f.abafa, umido: f.umido, to: 'amb', sala: far ? 0 : f.sala || 0, o: extra ? Object.assign(giveOf(f), extra) : giveOf(f) })) return;
     note(s, f, vol, far, peso);
   }
@@ -830,7 +830,7 @@
   // the boards — each by its source's side and walls, and into the room's own echo. Nothing here reads the world: only the scene
   // (a way kept for a sound that lasts: its side, its walls — the street's muffle —, and the way into the room and its echo, by where
   // the ear is)
-  let fundoSala = 1;
+  let fundoSala = 1, falando = 0;
   function bedWay() {
     const inG = ac.createGain(); inG.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 18000; lp.Q.value = 0.5;
     const pn = ac.createStereoPanner ? ac.createStereoPanner() : null; const toOut = ac.createGain(), toIn = ac.createGain(), toRoom = ac.createGain(); toIn.gain.value = 0; toRoom.gain.value = 0;
@@ -942,14 +942,14 @@
     if (t - F.rec >= 1) { F.rec = t; note('lareira', f, f.gain); }
   }
   // ---- the fountain of a court (A4, D-1116): the thin water that runs from the spout and the drops that fall in the basin — the water of the
-  // rivers' own band, lighter —, near and clear in the court, and through the portal, dull, from the hall
+  // rivers' own, lighter, and above the band of a voice: who talks beside it is understood —, clear in the court, and thin from the hall through the portal
   let fonte = null;
   function fonteTick(t, c, live) {
     const f = live ? top(c, x => x.s === 'fonte') : null; if (!f && !fonte) return;
-    if (!fonte) { const B = bedWay(); fonte = { B, fio: loopN('bandpass', 1500, 0.9, 0.11, B.inG), alto: loopN('highpass', 4200, 0, 0.018, B.inG), next: 0, mexe: 0, rec: 0 }; }
+    if (!fonte) { const B = bedWay(); fonte = { B, fio: loopN('bandpass', 2000, 1.1, 0.075, B.inG), alto: loopN('highpass', 4200, 0, 0.018, B.inG), next: 0, mexe: 0, rec: 0 }; }
     const F = fonte; F.B.set(f, t, f ? f.gain : 0); if (!f) return;
-    if (t >= F.mexe) { F.mexe = t + G.vrr(0.15, 0.6); F.fio.fl.frequency.setTargetAtTime(G.vrr(1100, 2000), t, 0.2); F.fio.g.gain.setTargetAtTime(G.vrr(0.08, 0.13), t, 0.2); }
-    while (F.next < t + 0.06) { const at = Math.max(t, F.next), p = G.vrr(480, 1500); osc('sine', p, at, G.vrr(0.02, 0.06), G.vrr(0.012, 0.05), F.B.inG, p * G.vrr(1.25, 1.9), 0.003); F.next = at + G.vrr(0.015, 0.11); }
+    if (t >= F.mexe) { F.mexe = t + G.vrr(0.15, 0.6); F.fio.fl.frequency.setTargetAtTime(G.vrr(1600, 2600), t, 0.2); F.fio.g.gain.setTargetAtTime(G.vrr(0.055, 0.09), t, 0.2); }
+    while (F.next < t + 0.06) { const at = Math.max(t, F.next), p = G.vrr(700, 1900); osc('sine', p, at, G.vrr(0.02, 0.06), G.vrr(0.012, 0.045), F.B.inG, p * G.vrr(1.25, 1.9), 0.003); F.next = at + G.vrr(0.015, 0.11); }
     if (t - F.rec >= 1) { F.rec = t; note('fonte', f, f.gain); }
   }
   // ---- the pot on the fire (D-782): the cooking the scene says — the bubbles, the simmer
@@ -1056,10 +1056,10 @@
     const inside = !!ear.dentro && !ear.ug; const open = c.sala && c.sala.porta === 'aberta';
     ambLP.frequency.setTargetAtTime(inside ? (c.sala && c.sala.rua ? c.sala.rua[1] : open ? 1500 : 650) : 18000, t, 0.25);
     // (the room bows to who talks to the body — its murmur, its fires, its water, half as loud while they do —: D-1117)
-    fundoSala = c.conversa ? 0.5 : 1;
+    falando = c.conversa || 0; fundoSala = falando ? 0.5 : 1;
     roomTick(t, c); fonteTick(t, c, live); wallaTick(t, c, live); fogoTick(t, c, live); panelaTick(t, c, live); telhadoTick(t, c, live); musicTick(t, c, live);
   }
-  G.worldHooks.push(() => { musics.clear(); rateT = -1; fundoSala = 1; });
+  G.worldHooks.push(() => { musics.clear(); rateT = -1; fundoSala = 1; falando = 0; });
   A.update = function (dt) {
     if (!ac || ac.state !== 'running' || !G.S) return;
     const S = G.S; const t = ac.currentTime;
@@ -1077,7 +1077,7 @@
     const coast = Math.min(1, scape.sea * 2.2);
     // under the ground the world above goes quiet: drips, and the hum of the rock; under a roof, the street is muffled
     // (and more of the street with the door open: the tavern in its hours, P9)
-    const UND = !!ear.ug, sl = cena && cena.sala, uf = UND ? 0.07 : ear.dentro ? (sl && sl.rua ? sl.rua[0] : sl && sl.porta === 'aberta' ? 0.5 : 0.35) : 1;
+    const UND = !!ear.ug, sl = cena && cena.sala, uf = (UND ? 0.07 : ear.dentro ? (sl && sl.rua ? sl.rua[0] : sl && sl.porta === 'aberta' ? 0.5 : 0.35) : 1) * fundoSala;
     ocean.g.gain.setTargetAtTime(((0.018 + 0.05 * coast) * (1 + 0.35 * Math.sin(t * 0.35)) + (ear.modo === 'deus' ? 0.012 / G.Render.cam.zoom : 0)) * uf, t, 0.6);
     river.g.gain.setTargetAtTime(Math.min(1.8, scape.river * 7 + (scape.falls || 0) * 0.6) * 0.05 * zf * uf, t, 0.6);
     leaves.g.gain.setTargetAtTime(Math.min(1, scape.forest * 1.6) * (0.25 + S.weather.windS) * 0.018 * zf * uf, t, 0.8);
