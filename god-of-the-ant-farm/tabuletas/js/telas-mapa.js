@@ -52,7 +52,7 @@
     const poe = () => { mundo.style.transform = `translate(${((vw - sob) / 2 - c.x * c.z).toFixed(1)}px, ${(vh / 2 - c.y * c.z).toFixed(1)}px) scale(${c.z.toFixed(4)})`;
       mundo.style.setProperty('--iz', (1 / c.z).toFixed(4)); };
     const cabe = v => { const mx = (vw - sob) / 2 / v.z, my = vh / 2 / v.z, fr = 60 / v.z; v.x = mx * 2 >= 1000 ? 500 : T.prende(v.x, mx - 8, 1008 - mx); v.y = my * 2 >= 1500 + fr * 2 ? 750 : T.prende(v.y,
-      my - fr, 1500 + fr * 2.6 - my); return v; };
+      my - (sob ? 12 / v.z : fr), 1500 + (sob ? 12 / v.z : fr * 2.6) - my); return v; };
     const voa = (v, s) => { v = cabe(v); if (S.calmo() || !s) { c = v; poe(); return Promise.resolve(); } const a = Object.assign({}, c), t0 = performance.now(), meu = alvo = {};
       return new Promise(r => { const f = n => { if (!vivo || alvo !== meu) return r(); const k = Math.min(1, (n - t0) / 1000 / s), u = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       c = { x: T.entre(a.x, v.x, u), y: T.entre(a.y, v.y, u), z: a.z * Math.pow(v.z / a.z, u) }; poe(); if (k < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); }); };

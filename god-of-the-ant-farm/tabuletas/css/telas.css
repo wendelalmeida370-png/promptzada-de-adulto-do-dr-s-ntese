@@ -402,8 +402,9 @@
 }
 @media (min-width: 1240px) and (min-height: 640px) {
   .e-topo { padding-top: 5vh; } .e-topo h1 { font-size: 36px; } .e-topo p { font-size: 18px; } .e-fila { padding: 4px 26px; gap: 12px; justify-content: center; } .e-pontos { display: none; }
-  .e-povo { width: calc((100vw - 112px) / 6); max-width: 268px; min-height: 480px; padding: 16px 15px 20px; cursor: pointer; transform: scale(.96); } .e-leque { height: 150px; } .e-leque .tab-peq { --w: 88px !important; } .e-povo h2 { font-size: 20px; }
+  .e-povo { width: calc((100vw - 112px) / 6); max-width: 268px; min-height: 480px; padding: 16px 15px 20px; cursor: pointer; transform: scale(.96); } .e-leque { height: 150px; } .e-leque .tab-peq { --w: 88px !important; } .e-povo h2 { font-size: 20px; } .e-povo .fita { font-size: 14px; padding: 7px 12px 8px; white-space: nowrap; }
 }
+@media (min-aspect-ratio: 1/1) { .a-tit { transition: opacity .4s; } .em3d.aberta .a-tit { opacity: 0; } }
 @media (min-width: 821px) { .tela-album .selos { width: 100%; max-width: 1100px; margin-left: auto; margin-right: auto; } }
 @media (max-height: 740px) and (orientation: portrait) { .an-corpo { padding-top: 14px; gap: 10px; } .an-quem .medalhao { --t: 116px !important; } .an-quem h1 { font-size: 29px; } .e-leque { height: 150px; } .e-leque .tab-peq { --w: 92px !important; } .r-topo h1 { font-size: 40px; }  }
 

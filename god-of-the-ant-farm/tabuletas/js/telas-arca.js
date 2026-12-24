@@ -46,7 +46,8 @@
         A.arca(a.tipo)}<i class="fresta"></i></button><div class="a-tres"></div></div><canvas class="fagulhas" aria-hidden="true"></canvas>
       <div class="a-pe"><p class="a-dica nome">Toque na arca</p><div class="pe-bts"></div></div>`;
     const d3 = emCena(e, a), f = d3 ? { solta() {}, fim() {} } : faiscas(no);
-    if (d3) { no.classList.add('em3d'); T.tenta('telas.arca3', () => T.Cena.camara('arca', 1)); }
+    if (d3) { no.classList.add('em3d'); T.tenta('telas.arca3', () => T.Cena.camara(innerWidth > innerHeight ?
+      { c: [0, 1.12, .1], w: 5.4, h: 3.9, inc: 20, fov: 32 } : 'arca', 1)); }   // (na tela larga, mais longe: as três sobem por cima da arca)
     limpa(() => { f.fim(); tm.forEach(clearTimeout); if (d3) d3.v.sai().then(d3.solta, d3.solta); }); const arca = q('.a-arca'), dica = q('.a-dica'), palco = q('.a-palco'), meio = el => {
       const r = el.getBoundingClientRect(), n = no.getBoundingClientRect(); return [r.left + r.width / 2 - n.left, r.top + r.height / 2 - n.top]; };
     // onde cada uma das três está na tela (as letras e o toque vão com ela)
