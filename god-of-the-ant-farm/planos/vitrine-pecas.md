@@ -76,6 +76,43 @@ relevo, 0,8 × 4,0), `emblema` (a roda de pórfiro e serpentina, 3,2 × 3,2).
 `alabastro`, `ondas` (a água em zigue-zague). **Murais:** `pantano` (7,0 × 4,3, continua de um lado ao outro), `abutre` (2,4 × 1,2), `passadeira`
 (2,2 × 6,0: os nove arcos e o lótus), `tanque` (4,0 × 4,0: peixes, lótus, patos), `falcao` (5,0 × 2,6).
 
+**As salas vividas** (o grupo «corte»: `js/nobre-egipcio-corte*.js`; a receita, `js/sala-egipcio-corte.js`). Tudo desenhado vazio; medidas em metros,
+largura × altura × fundo; a frente olha para +z, o pé em y = 0. Âncoras: `apoio` = um tampo [x, y, z, largura, fundo]; `nicho` = um vão
+[x, y do chão dele, z, largura, altura, fundo]; `boca` = a boca de um jarro; `assento`.
+
+| peça | medida | âncoras |
+|---|---|---|
+| `cacho` | 0,21 × 0,42 × 0,19, y de -0,40 a 0,02 | — |
+| `cacho-2` | 0,19 × 0,36 × 0,19, y de -0,34 a 0,02 | — |
+| `ramo` | 0,36 × 0,50 × 0,30, y de -0,49 a 0,01 | — |
+| `ramo-2` | 0,27 × 0,95 × 0,25, y de -0,94 a 0,01 | — |
+| `cama-leoes` | 1,41 × 0,97 × 1,95 | `apoio1` [0,00; 0,50; -0,20; 1,20; 0,70] |
+| `mesa-mapa` | 1,80 × 0,85 × 1,20 | `apoio1` [0,00; 0,85; 0,00; 1,62; 1,02], `mapa` [0,00; 0,85; 0,00; 1,62; 1,02] |
+| `estante-tesouro` | 1,60 × 1,90 × 0,50 | `apoio1` [0,00; 0,09; -0,02; 1,38; 0,36], `apoio2` [0,00; 0,52; -0,02; 1,38; 0,36], `apoio3` [0,00; 0,93; -0,02; 1,38; 0,36], `apoio4` [0,00; 1,30; -0,02; 1,38; 0,36], `nicho1` [0,00; 0,09; -0,02; 1,42; 0,30; 0,38], `nicho2` [0,00; 0,52; -0,02; 1,42; 0,28; 0,38], `nicho3` [0,00; 0,93; -0,02; 1,42; 0,24; 0,38], `nicho4` [0,00; 1,30; -0,02; 1,42; 0,23; 0,38] |
+| `estante-arquivo` | 1,60 × 2,10 × 0,46 | `nicho1`…`nicho21` (y 1,11, 1,35, 1,58), `boca1`…`boca5` (y 0,50) |
+| `mesa-gabinete` | 1,60 × 0,76 × 0,80 | `apoio1` [0,00; 0,76; 0,10; 1,40; 0,50], `apoio2` [-0,55; 0,76; -0,18; 0,36; 0,32], `apoio3` [0,55; 0,76; -0,18; 0,36; 0,32] |
+| `folha-tesouro` | 1,20 × 2,60 × 0,07 | — |
+| `cofre` | 0,69 × 0,70 × 0,60 | — |
+| `mesa-escriba` | 1,00 × 0,79 × 0,60 | `apoio1` [0,02; 0,75; 0,06; 0,86; 0,36], `apoio2` [0,00; 0,23; 0,00; 0,78; 0,38], `nicho1` [-0,20; 0,75; -0,18; 0,34; 0,01; 0,05] |
+| `oratorio` | 0,94 × 1,50 × 0,46 | `apoio1` [0,00; 0,59; 0,13; 0,42; 0,12], `apoio2` [0,00; 0,67; -0,10; 0,17; 0,10], `nicho1` [0,00; 0,67; -0,07; 0,50; 0,53; 0,22] |
+| `moedas` | 0,14 × 0,05 × 0,11 | — |
+| `selo` | 0,10 × 0,04 × 0,06 | — |
+| `rolos` | 0,08 × 0,08 × 0,30 | — |
+| `harpa` | 0,46 × 1,67 × 0,88 | `ombro` [0,00; 1,08; -0,38] |
+| `cadeira-leao` | 0,50 × 0,94 × 0,53 | `assento` [0,00; 0,46; 0,04] |
+| `jarros-pe` | 1,20 × 0,99 × 0,50 | `boca1` [-0,38; 0,98; 0,00], `boca2` [0,00; 0,98; 0,00], `boca3` [0,38; 0,98; 0,00] |
+| `aparador-tacas` | 1,40 × 1,10 × 0,45 | `apoio1` [0,00; 1,10; 0,00; 1,34; 0,39], `nicho1` [0,00; 0,50; 0,01; 1,18; 0,22; 0,32], `nicho2` [0,00; 0,75; 0,00; 1,18; 0,21; 0,32] |
+| `mesinha-banquete` | 0,45 × 0,45 × 0,60 | `apoio1` [0,00; 0,45; 0,00; 0,40; 0,55] |
+| `jarra` | 0,10 × 0,28 × 0,19 | `bico` [0,00; 0,26; 0,14] |
+| `grinalda` | 0,33 × 0,02 × 0,33 | — |
+| `taca` | 0,09 × 0,11 × 0,09 | `boca` [0,00; 0,10; 0,00] |
+| `prato` | 0,24 × 0,03 × 0,24 | `apoio1` [0,00; 0,01; 0,00; 0,11; 0,11] |
+
+**Faixas:** `festa` + `festa-2` (juntas, 12,8 m × 1,5 sem repetir; só se corta em 0, 2,4, 5,45, 6,4, 7,15, 8,05 e 9,7 m), `gavetas` (altura 0,45 a 0,48).
+**Ladrilhos:** `parreira` (3,0 × 3,0; uma vara pintada a cada 1,5 m, em 0,75 e 2,25), `esteira-junco` (1,2 × 1,2; os lótus entre 0,1 e 0,3 m do pé),
+`manta` (1,2 × 1,2; a barra tecida nos primeiros 0,43 m, o resto lã lisa). **Murais** (nunca esticar; cortar só no céu ou entre as figuras):
+`tanque-chao`, `babuino` (1,16 × 1,16), `pomar` (4,0 × 2,0, continua de um lado ao outro), `jogo` (2,40 × 1,50), `chacais` (2,0 × 1,0).
+
 ## 3. Asteca — «o jaguar e as plumas»
 
 **O corte:** a banqueta 0–1,0 (a marcha dos guerreiros em relevo pintado, a cornija de serpentes ondulantes); o talude branco 1,0–1,6; **o mural
