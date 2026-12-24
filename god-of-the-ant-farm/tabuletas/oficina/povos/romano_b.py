@@ -257,8 +257,8 @@ def remo():
     Q.grupo(); rosto(G.C, boca=.70, ri=1.5, gordo=.35, olha=(-.35, -.10), bravo=.0, abre=.70); cabelo(G.C, 'crespo', 9, testa=.46); mao(Q.em(), G.m['E'], G.m['E'] - G.c['E'], palma=(.3, 0, 1), lado=1, abre=.12)
     mao(Q.em(), G.m['D'], G.m['D'] - G.c['D'], palma=(0, -.5, 1), lado=-1, abre=.25)
     a, b = G.gola + G.x * .15, G.gola - G.x * .17; Q.grupo()
-    Q.malha(capa(G, 1.35, .98, [a + G.z * .05 + G.y * .03, a - G.z * .05 + G.y * .04, G.gola - G.z * .09 + G.y * .02, b - G.z * .06 + G.y * .02, b + G.z * .06], de=(-1, .42, -.10), vento=(-11, 11.5, 0), seed=9, passos=110, nu=52, nv=44,
-            onda=.13, abre=.72, dobra=.25), .021, 'manto', 'ouro', .016)
+    Q.malha(capa(G, 1.55, 1.12, [a + G.z * .05 + G.y * .03, a - G.z * .05 + G.y * .04, G.gola - G.z * .09 + G.y * .02, b - G.z * .06 + G.y * .02, b + G.z * .06], de=(-1, .50, -.10), vento=(-13, 10.5, 1.5), seed=9, passos=70, nu=56, nv=48,
+            onda=.17, abre=1.0, franze=.055, dobra=.10), .017, 'manto', 'ouro', .016)
     Q.grupo(); Q.elip(b + G.z * .08 + G.y * .0, .024, k=.003, tag='ouro')
     V = Vista(M, cam)
     poe(F, V, pedras(manto=Pedra('#e0702c', '#7c3428'), pedra=Pedra('#eadcc0', '#6a8c84'), chao=Pedra('#6ca468', '#1f6460'), folha=Pedra('#a4c870', '#2c7464'), cabelo='#5a3018'), (.50, .62, .60), .005, .026, campo='#1f6c74',
@@ -295,7 +295,7 @@ def gladiador():
     multidao(Q, [([(-2.6, .98 + j * .30, -4.0 - j * .42), (0, .98 + j * .30, -4.5 - j * .42), (2.6, .98 + j * .30, -4.0 - j * .42)], 19 + j * 2, .54) for j in range(5)], 3, ('povo', 'povo2', 'povo3'))
     Q.grupo(); Q.fio([(x, .72, -3.9 + (x * .3) ** 2 * .5) for x in np.linspace(-2.6, 2.6, 13)], .16, .01, 'parede', (0, 0, 1), .4); Q.fio([(x, .93, -3.75 + (x * .3) ** 2 * .5) for x in np.linspace(-2.6, 2.6, 13)], .035, .01, 'ouro')
     borrao(F, M, cam, dict(povo=Pedra('#e0b078'), povo2=Pedra('#f0d8a8'), povo3=Pedra('#b86848'), rostos=Pedra('#e8b88c'), cabelos=Pedra('#6a3420'), degrau=Pedra('#b87c48'), parede=Pedra('#8a2c28'),
-            ouro=Pedra('#d8a048')) | {'*': Pedra('#c89058')}, '#421618', z=.002, alto=.008, lava=.64, luz=(.4, .7, .5), escuro=.2)
+            ouro=Pedra('#d8a048')) | {'*': Pedra('#c89058')}, '#421618', z=.002, alto=.007, lava=.74, luz=(.4, .7, .5), escuro=.2)
     # the sand, and he who gets up out of it
     M = Massa(); Q = M.raiz; Q.grupo(.035, (3, 6, 6), 4); Q.caixa((0, -.12, -1.2), (4, .12, 2.7), q=.02, tag='areia'); Q.elip((-.1, -.02, .3), (.9, .10, .5), k=.1, tag='areia')
     for i in range(40): Q.elip((g.uniform(-1.1, 1.1), .02, g.uniform(-.2, .9)), g.uniform(.012, .04, 3), k=.03, tag='areia')
@@ -339,15 +339,15 @@ def legionario():
     Q.grupo(); Q.caixa((0, 1.3, -.55), (2, .7, .1), tag='escuro-')
     for i in (-1, 0, 1): scutum(Q, (i * .80 + .02, 1.745 + .03 * (i == 0), .02 + .03 * abs(i)), gira(.03 * i, -.98, .035 * i), .390, .52, seed=20 + i)
     for i in (-1, 0, 1): scutum(Q, (i * .795 - .02, .80 + (.0 if i else -.13), .50 - .02 * abs(i)), gira(-.07 * i, -.04, -.03 * i), .392, .56, seed=30 + i)
-    C = Q.em((.02, 1.375, .16), gira(.16, .02, .03), 1.46); C.grupo(); rosto(C, bravo=.75, olha=(-.25, -.02), queixo=.9, nariz=.35, gordo=.2, abre=.95, pescoco=False); galea(C, 'ferro', 'ouro'); C.grupo()
+    C = Q.em((.02, 1.375, .16), gira(.16, .02, .03), 1.46); C.grupo(); rosto(C, bravo=1.15, velho=.55, olha=(-.30, -.02), queixo=1.0, nariz=.55, gordo=.1, abre=.88, ri=-.4, pescoco=False); galea(C, 'ferro', 'ouro'); C.grupo()
     C.fio([(sin(t) * .085, -.145 - .012 * cos(t), .0 + cos(t) * .085) for t in np.linspace(-2, 2, 15)], [.026, .034, .036, .034, .026], .02, 'lenco')
     C.fio([(sin(t) * .100, -.175 - .012 * cos(t), .0 + cos(t) * .098) for t in np.linspace(-2, 2, 15)], .030, .02, 'lenco')
     for a, d in (((.34, 1.02, .55), (.50, .62, .62)), ((-.52, 1.86, .12), (-.35, .86, .40)), ((.62, 1.92, -.20), (.25, .90, .36))):   # (the arrows that came to nothing)
         a, d = v3(a), un(d); Q.grupo(); Q.cap(a, a + d * .56, .0110, tag='madeira'); u, w = un(np.cross(d, (0, 0, 1))), un(np.cross(d, np.cross(d, (0, 0, 1))))
         for t in (0, 2.1, 4.2): o = u * cos(t) + w * sin(t); Q.fio([a + d * .40 + o * .010, a + d * .44 + o * .030, a + d * .54 + o * .032], [.006, .020, .012], .003, 'pena', np.cross(d, o), .25)
     V = Vista(M, cam)
-    poe(F, V, pedras(escudo=Pedra('#c0301f', '#5a1a1c'), escuro_=Pedra('#1c1418', '#140e14'), lenco=Pedra('#e8d8b8', '#5c4440'), pena='#fbf0dc', cabelo='#4a2c18', pele='#ffe2bc'), (-.42, .50, .76), .006, .027, campo='#1a2c34',
-            contra=((.8, .3, 0), '#7fc4cc', .22), escuro=.26)
+    poe(F, V, pedras(escudo=Pedra('#c0301f', '#5a1a1c'), escuro_=Pedra('#1c1418', '#140e14'), lenco=Pedra('#8a6a34', '#2c1c18'), pena='#fbf0dc', cabelo='#4a2c18', pele='#fbdcb4'), (-.66, .46, .56), .006, .027, campo='#1a2c34',
+            contra=((.8, .3, 0), '#7fc4cc', .34), escuro=.24)
     return pronta(F)
 
 
