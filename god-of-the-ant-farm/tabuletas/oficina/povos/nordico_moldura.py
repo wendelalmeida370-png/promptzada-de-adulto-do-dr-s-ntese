@@ -25,7 +25,10 @@ class Entalhe:
     """A board that is carved and painted at once. Everything is done in the window of the shape, so a beard of three hundred locks costs a second."""
     def __init__(self, fundo='#7d2b20', seed=1, w=LARG, h=ALTO, W=PX, H=PY, ss=2, tabuas=(.0,), em_pe=True, alma='#a8743f', veio=1., rel=.0010, asp=.66, pintada=1.):
         if MEIO: W, H = W // 2, H // 2
-        self.F = F = Folha(w, h, W / w, ss, False, False, fundo, asp, seed, W=W, H=H); self.w, self.h, self.seed, self.rel = w, h, seed, rel; self.rng = np.random.default_rng(seed); self.clip = None
+        self.F = F = Folha(w, h, W / w, ss, False, False, fundo, asp, seed, W=W, H=H)
+        self.w, self.h, self.seed, self.rel = w, h, seed, rel
+        self.rng = np.random.default_rng(seed)
+        self.clip = None
         n, m = (F.nx // ss, F.ny // ss) if em_pe else (F.ny // ss, F.nx // ss); t, fi, no, _ = np_.lenho(n, m, F.px / ss, F.py / ss, seed + 3, .017 * w / .8, (), veio, .75)
         q = [np.repeat(np.repeat(a.T if em_pe else a, ss, 0), ss, 1).astype(np.float32) for a in (t, fi)]; self.t, self.fi = q
         self.alma = (_rgb(alma)[None, None] * (1 - self.t * .52)[..., None] * (1 + self.fi * .14)[..., None]).astype(np.float32)
@@ -154,7 +157,11 @@ class Entalhe:
     @contextmanager
     def dentro(self, a, folga=0.):
         """What is cut within is held by a shape."""
-        antes = self.clip; J = (slice(0, self.F.ny), slice(0, self.F.nx)); self.clip = None; m, _ = self._pinta(self._via(a), J); self.clip = m if antes is None else m * antes
+        antes = self.clip
+        J = (slice(0, self.F.ny), slice(0, self.F.nx))
+        self.clip = None
+        m, _ = self._pinta(self._via(a), J)
+        self.clip = m if antes is None else m * antes
         try: yield
         finally: self.clip = antes
 
@@ -163,11 +170,19 @@ class Entalhe:
     # -- a weave of ribbons (entrelaco.Trama), dressed
     def trama(self, T, estilos, base=.004, alto=.010, sobe=.009, secao=.6, primeiro=1, sombra=.55):
         """Lays a weave: estilos {the beginning of a ribbon's name: dict(cor, jeito='borda'|'escama'|'ripa'|'conta'|'veio'|'pelo', cor2, metal)}."""
-        F = self.F; T.tece(alto, sobe, secao, primeiro); d = T.cheio > .5; cl = np.ones_like(F.z) if self.clip is None else self.clip; d &= cl > .5
+        F = self.F
+        T.tece(alto, sobe, secao, primeiro)
+        d = T.cheio > .5
+        cl = np.ones_like(F.z) if self.clip is None else self.clip
+        d &= cl > .5
         q = nd.shift(T.cheio, (.0035 * F.px, .002 * F.px), order=0)
         r = np.clip(borra(q, .0035 * F.px, False) * 1.2 + borra(T.cheio, .0012 * F.px, False) * .5, 0, 1) * (1 - T.cheio) * sombra * cl
         F.c *= (1 - r)[..., None]
-        F.z = np.where(d, base + T.z, F.z); W = T.larg(); at = np.abs(T.t); borda = (1 - at) * W; fio_ = lambda x, l: np.clip(1.25 - np.abs(x) / (l * .5), 0, 1)
+        F.z = np.where(d, base + T.z, F.z)
+        W = T.larg()
+        at = np.abs(T.t)
+        borda = (1 - at) * W
+        fio_ = lambda x, l: np.clip(1.25 - np.abs(x) / (l * .5), 0, 1)
         for n, e in estilos.items():
             m = T.m(n) * cl
             if not m.any(): continue
@@ -283,14 +298,23 @@ def mecha(L, pts, larg, cor, z=.010, alto=.007, fios=2, escuro=None, n=10, curva
 
 def tranca_(L, pts, larg, cor, z=.014, alto=.008, passo=.62, ponta=None, escuro=None, fim=True):
     """A braid along a line: two rows of leaning locks that overlap, a band at its end, the loose tuft under it."""
-    P = liso(pts, .002); s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; n = max(3, int(s[-1] / (larg * passo))); w = lambda u: larg * (1 - .30 * u)
+    P = liso(pts, .002)
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+    n = max(3, int(s[-1] / (larg * passo)))
+    w = lambda u: larg * (1 - .30 * u)
     if fim:
         q = P[-1]
         d = P[-1] - P[-6]
         g = atan2(d[1], d[0])
         [mecha(L, mo.poe([(0, a * .10), (.5, a * .30), (1.15, a * .16)], *q, g, larg), [larg * .3, larg * .42, larg * .06], cor, z - .002, alto * .8, 1, escuro) for a in (-1, 1, 0)]
     for i in range(n):
-        u = (i + .5) / n; k = np.searchsorted(s, u * s[-1]); k = min(max(k, 3), len(P) - 4); d = P[k + 3] - P[k - 3]; g = atan2(d[1], d[0]); sg = 1 if i % 2 else -1; a = w(u)
+        u = (i + .5) / n
+        k = np.searchsorted(s, u * s[-1])
+        k = min(max(k, 3), len(P) - 4)
+        d = P[k + 3] - P[k - 3]
+        g = atan2(d[1], d[0])
+        sg = 1 if i % 2 else -1
+        a = w(u)
         q = mo.poe(cv([(-.62, sg * .42), (-.20, sg * .56), (.35, sg * .34), (.62, -sg * .10), (.55, -sg * .30), (.15, -sg * .20), (-.40, sg * .10)], 5), *P[k], g, a)
         L.forma(q, cor, z, alto, a * .30, 'redondo', .5, cai=.003)
         L.risco([mo.poe(mo.curva([(-.46, sg * (.34 - j * .12)), (0, sg * (.34 - j * .15)), (.45, sg * (.02 - j * .10))], 5), *P[k], g, a) for j in range(2)], a * .05, escuro or TREVA, .0012, .55)
@@ -351,18 +375,27 @@ METAL = '#cbb588'                                                     # (the met
 
 def _janela():
     """The opening: round shoulders above; below, a bite out of each corner where the heads of the beasts lie."""
-    x0, y0, x1, y1 = JAN; r = .040; a = np.linspace(0, pi / 2, 10); esq = [(x0 + r - r * cos(t), y1 - r + r * sin(t)) for t in a]
+    x0, y0, x1, y1 = JAN
+    r = .040
+    a = np.linspace(0, pi / 2, 10)
+    esq = [(x0 + r - r * cos(t), y1 - r + r * sin(t)) for t in a]
     pe = [(x0 + .118, y0), (x0 + .116, y0 + .012), (x0 + .104, y0 + .030), (x0 + .080, y0 + .050), (x0 + .046, y0 + .076), (x0 + .016, y0 + .104), (x0, y0 + .140)]
     E_ = pe + esq
     return E_ + [(1 - x, y) for x, y in E_[::-1]]
 
 
 def moldura():
-    E = Entalhe('#2a1a11', 41, 1.0, 1.4, 800, 1120, alma='#5b3a22', pintada=0., rel=.0012); jan = _janela(); F = E.F; Jp = mo.via(jan, True)
+    E = Entalhe('#2a1a11', 41, 1.0, 1.4, 800, 1120, alma='#5b3a22', pintada=0., rel=.0012)
+    jan = _janela()
+    F = E.F
+    Jp = mo.via(jan, True)
     # the field under the beasts: cut down, black with old tar, a little madder left in it
     campo = une(caixa(.010, .375, .074, 1.392), caixa(.926, .375, .990, 1.392), caixa(.010, 1.336, .990, 1.392)); E.forma(campo, '#5a1c13', -.006, .0005, .004, sombra=0); fora = np.array(jan)
     # the beasts: a thick body and a thin one down each side, their tails meeting over the window
-    T = Trama(F); n = 13; ys = np.linspace(.440, 1.364, 90); quina = lambda q: q
+    T = Trama(F)
+    n = 13
+    ys = np.linspace(.440, 1.364, 90)
+    quina = lambda q: q
     for s in (0, 1):
         M_ = lambda P: np.stack([1 - P[:, 0], P[:, 1]], 1) if s else P
         for j, (nome, w, amp) in enumerate((('gordo', .0275, .0150), ('fino', .0165, .0205))):
@@ -391,16 +424,20 @@ def moldura():
                     5), '#8f6136' if i % 3 else '#94382a', .002, .007, .009, cai=.003)
     E.forma(caixa(.052, .054, .948, .356), '#3c2416', .002, .004, .006, sombra=.6)
     placa = lambda y0, y1, cor, z: E.forma(mo_rr(.066, y0, .934, y1, .014), cor, z, .0030, .007, asp=.70, sombra=.75, tom=0, cai=.004)
-    placa(.234, .340, '#d9c59c', .006)
+    placa(.234, .340, '#c29f68', .006)
     placa(.070, .206, '#33130e', .001)
     calma = [(slice(*(int((1.4 - v) / 1.4 * F.ny) for v in (b, a))), slice(int(.066 * F.nx), int(.934 * F.nx))) for a, b in ((.234, .340), (.070, .206))]
     [E.t.__setitem__(J, E.t[J] * .35) for J in calma]
     [E.pig.__setitem__(J, 0) for J in calma]
+    [E.corte(trac(mo_rr(.066 + d, .234 + d, .934 - d, .340 - d, .014 - d), w), c, f, k) for d, w, c, f, k in ((.0065, .0026, '#4a2a12', .0016, .85), (.0105, .0012, '#f0d8a4', -.0004, .7))]     # (its carved edge)
     q.setStrokeWidth(.0035)
     E.corte(trac(mo_rr(.076, .080, .924, .196, .009), .0030), '#9a6c3a', .0006, .55)
     # the iron at the corners, and its nails
     cinta = lambda *a: cinta_(E, *a)
-    cinta(.004, 1.396, 1, -1); cinta(.996, 1.396, -1, -1); cinta(.004, .004, 1, 1, .150, .130); cinta(.996, .004, -1, 1, .150, .130)
+    cinta(.004, 1.396, 1, -1)
+    cinta(.996, 1.396, -1, -1)
+    cinta(.004, .004, 1, 1, .150, .130)
+    cinta(.996, .004, -1, 1, .150, .130)
     # the foot: a slip of interlace either side of the setting of the gem
     for s in (0, 1):
         for j in (0, 1):
@@ -419,12 +456,12 @@ def moldura():
     bocas = skia.Path()
     for s in (0, 1):
         L = E.em(1 if s else 0, 0, 1, 0, bool(s)); L.forma(mo.fita(ab([(.057, .505), (.046, .480), (.052, .452), (.078, .428)], 8), [.024, .034, .046, .056]), '#a8743c', .004, .012, .020, sombra=.7)
-        Q = fera_(L, '#c08a44', .078, .424, -.62, .150, False, 1.15, olho=METAL, z=.014, alto=.013, dentro='#5e1c14', cor2='#9c6a34')
+        Q = fera_(L, '#c08a44', .076, .414, -.62, .128, False, 1.15, olho=METAL, z=.014, alto=.013, dentro='#5e1c14', cor2='#9c6a34')
         bocas = une(bocas, Q.contorno)
         L.risco([ab([(.040 + i * .006, .492 - i * .017), (.052 + i * .007, .487 - i * .017), (.064 + i * .007, .492 - i * .015)], 5) for i in range(4)], .0024)
     J0 = Jp; Jp = skia.Op(Jp, bocas, skia.PathOp.kDifference_PathOp); q_ = E.fim(.55, .55)
     # what glows: the grooves round the opening, the eyes, the nails, the setting, the cuts of the thin beast
-    olhos = [mo.poe(cv([(.235, .155), (.33, .225), (.45, .170), (.60, .070), (.46, .062), (.32, .075)], 6), .078, .424, -.62, .150)]
+    olhos = [mo.poe(cv([(.235, .155), (.33, .225), (.45, .170), (.60, .070), (.46, .062), (.32, .075)], 6), .076, .414, -.62, .128)]
     olhos.append(np.array(olhos[0]) * [-1, 1] + [1, 0])
     ar = [skia.Op(trac(J0, .040), trac(J0, .021), skia.PathOp.kDifference_PathOp)] + olhos + [skia.Op(mo.via(bola(x, y, r * 1.18, n=40), True),
             mo.via(bola(x, y, r * .8, n=40), True), skia.PathOp.kDifference_PathOp)]
@@ -474,7 +511,11 @@ def verso():
     q = skia.Paint(Style=skia.Paint.kStroke_Style)
     # the ring chains over and under the shield, bare wood on the dark blue
     for s in (0, 1):
-        M_ = lambda P: np.stack([P[:, 0], 1.4 - P[:, 1]], 1) if s else P; T = Trama(F); t = np.linspace(0, 1, 160); x = .150 + t * .700; y0 = .118
+        M_ = lambda P: np.stack([P[:, 0], 1.4 - P[:, 1]], 1) if s else P
+        T = Trama(F)
+        t = np.linspace(0, 1, 160)
+        x = .150 + t * .700
+        y0 = .118
         for j in (0, 1): T.fio('fita%d' % j, M_(np.stack([x, y0 + (1 if j else -1) * .040 * np.sin(t * pi * 6)], 1)), [.012, .024, .026, .026, .026, .024, .012])
         for i in range(3): a = np.linspace(0, 2 * pi, 40, endpoint=False); T.fio('anel%d' % i, M_(np.stack([.500 + (i - 1) * .2333 + .072 * np.cos(a), y0 + .026 * np.sin(a)], 1)), .0125, fecha=True)
         E.trama(T, dict(fita0=dict(cor='#b07a40', jeito='conta', passo=.017, cor2='#d9c59c'), fita1=dict(cor='#a04030', jeito='ripa', passo=.012),
@@ -493,8 +534,8 @@ def verso():
     E.forma(aro(.420, .458), '#46474a', .014, .005, .008, sombra=.7, asp=.46, veia=0); E.forma(aro(.4125, .4195), METAL, .013, .004, .0035, metal=1, asp=.33, tom=0, sombra=.6, cai=.003)
     for i in range(24): a = 2 * pi * (i + .5) / 24; prego_(E, cx + .439 * cos(a), cy + .439 * sin(a), .0095, METAL, .018, 1, .005)
     # the wolf and the raven, each with the other's tail
-    LOBO, L2, PENA_, P2 = '#cf9b4e', '#a87434', '#3f5f7a', '#9fb0b2'
-    PT, P3 = '#2a3f52', '#8aa3aa'; A = Arco(E, cx, cy, .262, pi * 1.93 - 3.16, .47, 1)   # (the raven: its fan of a tail, its long body, two wings laid back, the bill)
+    LOBO, L2, PENA_, P2 = '#cf9b4e', '#a87434', '#33465f', '#93a4b8'
+    PT, P3 = '#232a38', '#6a83a0'; A = Arco(E, cx, cy, .262, pi * 1.93 - 3.16, .47, 1)   # (the raven: its fan of a tail, its long body, two wings laid back, the bill)
     for i, a in enumerate((.36, .19, 0., -.19, -.36)):
         P = mo.curva([(-.34, a * .10), (-.55, a * .42), (-.80, a * .86)], 8)
         A.forma(mo.fita(P, [.06, .105, .115, .06]), PENA_ if i % 2 else PT, .016 + (2 - abs(i - 2)) * .0012, .006, .05)
@@ -522,20 +563,33 @@ def verso():
         for i in range(5):
             a = i * .070 * ab_
             P = mo.curva([(.24, sg * .07), (.06, sg * (.10 + a)), (-.12 + i * .03, sg * (.10 + a * 1.25))], 8)
-            A.forma(mo.fita(P, [.06, .085, .075]), (P3, '#5d7683')[i % 2], z + .007 + i * .0010, .005, .04)
+            A.forma(mo.fita(P, [.06, .085, .075]), (P3, '#506886')[i % 2], z + .007 + i * .0010, .005, .04)
             A.risco(P[4:-2], .008, OSSO, .0010, .6)
+        for i in range(5):                                                  # (the third row: small, dark again)
+            a = i * .055 * ab_; P = mo.curva([(.27, sg * .065), (.16, sg * (.085 + a)), (.06 + i * .022, sg * (.095 + a * 1.2))], 8); A.forma(mo.fita(P, [.05, .070, .062]), (PENA_, PT)[i % 2], z + .013 + i * .0010, .005, .035)
     asa_(-1, .017, .85)
-    A.forma(cv([(-.40, .01), (-.24, .095), (.04, .125), (.28, .11), (.46, .12), (.60, .12), (.62, .06), (.54, -.03), (.36, -.085), (.08, -.115), (-.20, -.080)], 8), PT, .021, .010, .09)
+    A.forma(cv([(-.40, .01), (-.24, .095), (.04, .125), (.28, .12), (.46, .145), (.62, .155), (.66, .05), (.60, -.070), (.40, -.120), (.08, -.120), (-.20, -.080)], 8), PT, .021, .010, .09)
     asa_(1, .022, .60)
     for i in range(4):
         x = .02 + i * .10
         A.risco([mo.curva([(x + j * .025, -.075 + j * .050), (x + .035 + j * .025, -.055 + j * .050), (x + .040 + j * .025, -.030 + j * .050)], 5) for j in range(2)], .010, P2, .0010, .75)
-    voluta_(A.em(.22, .070), 0, 0, .095, P3, .5, 1.6, .034, .006, METAL, 1); u = A.em(.62, .045, .62, -.10)
-    u.forma(cv([(-.20, .12), (.0, .185), (.15, .165), (.235, .07), (.20, -.07), (.05, -.13), (-.18, -.13)], 8), PT, .028, .010, .10)
-    u.forma(cv([(.17, .115), (.32, .090), (.45, .045), (.53, -.040), (.515, -.110), (.45, -.070), (.33, -.055), (.19, -.060)], 6), '#c9b487', .027, .008, .05)
-    u.risco(ab([(.17, .025), (.30, .012), (.42, -.030)]), .014, TREVA, .0016)
-    u.risco([mo.curva([(-.12 + i * .07, -.115 + i * .012), (-.08 + i * .07, -.045 + i * .012), (-.09 + i * .07, .0 + i * .012)], 5) for i in range(3)], .011, P2, .0010, .7)
-    u.forma(bola(.095, .055, .055), OSSO, .037, .004, .04, sombra=.4); u.ouro(bola(.095, .055, .038), .039, .003, .03, cor=METAL); u.mancha(bola(.104, .055, .019), TREVA)
+    voluta_(A.em(.22, .070), 0, 0, .090, '#8aa0b8', .5, 1.6, .038, .006, METAL, 1); u = A.em(.655, .040, .74, -.10)
+    # (its head: a round skull on a short neck, the throat shaggy, a black bill, heavy and hooked, shut on the wolf's tail)
+    u.forma(cv([(-.26, .16), (-.06, .215), (.09, .195), (.19, .115), (.20, -.05), (.09, -.145), (-.10, -.20), (-.28, -.17)], 8), PT, .030, .012, .10)
+    for k_, n_ in enumerate((5, 4, 3)):
+        for i in range(n_):
+            x = -.25 + i * .085 + k_ * .035
+            y = -.155 + k_ * .062
+            mecha(u, [(x + .05, y + .035), (x + .02, y - .015), (x - .055, y - .050)], [.040, .046, .004], (PENA_, PT, '#43587a')[(i + k_) % 3], .036 + k_ * .002, .005, 1, '#0c0f16', 5)
+    u.forma(cv([(.15, -.010), (.29, -.010), (.405, -.050), (.32, -.080), (.15, -.080)], 6), '#0f1118', .032, .006, .03)
+    b_ = cv([(.13, .125), (.27, .120), (.39, .068), (.462, -.030), (.452, -.115), (.418, -.050), (.31, -.004), (.14, -.018)], 7); u.forma(b_, ('#4a5162', '#12141c', (.28, .12), (.30, -.02)), .036, .010, .05, asp=.36)
+    u.risco(ab([(.155, .060), (.23, .062), (.30, .045)]), [.004, .013, .003], '#05060a', .0016)
+    [mecha(u, [(.10, .115 - .030 * i), (.16, .115 - .028 * i), (.225, .100 - .022 * i)], [.018, .018, .002], PENA_, .046, .002, 0, '#0c0f16', 5) for i in range(3)]
+    u.forma(bola(.065, .070, .062), '#0b0d13', .042, .002, .02)
+    u.ouro(bola(.065, .070, .046), .045, .003, .03, cor=METAL)
+    u.mancha(bola(.075, .072, .024), TREVA)
+    u.mancha(bola(.064, .088, .010), '#fff6e0')
+    u.forma(mo.fita(ab([(-.01, .120), (.06, .145), (.135, .110)]), [.010, .034, .010]), PENA_, .046, .004, .02)
     # the boss
     E.forma(bola(cx, cy, .118, n=80), '#46474a', .016, .004, .006, asp=.46, sombra=.8, veia=0)
     E.forma(aro(.103, .110), METAL, .018, .003, .003, metal=1, asp=.33, tom=0, sombra=.4, cai=.002)
@@ -546,17 +600,26 @@ def verso():
 
 
 def medalha():
-    E = Entalhe('#46474a', 71, .24, .24, 256, 256, 3, alma='#6a5a4a', veio=.3, rel=.0002, pintada=0.); E.F.c[:] = _rgb('#46474a'); E.t *= 0; c = .12
+    E = Entalhe('#46474a', 71, .24, .24, 256, 256, 3, alma='#6a5a4a', veio=.3, rel=.0002, pintada=0.)
+    E.F.c[:] = _rgb('#46474a')
+    E.t *= 0
+    c = .12
     E.forma(bola(c, c, .112, n=96), '#4b4c50', .004, .007, .016, asp=.44, sombra=0)
     anel = lambda a, b: skia.Op(mo.via(bola(c, c, b, n=96), True), mo.via(bola(c, c, a, n=96), True), skia.PathOp.kDifference_PathOp)
     E.forma(anel(.1035, .1085), METAL, .010, .002, .0025, metal=1, asp=.33, tom=0, sombra=.5, cai=.002)
-    for i in range(28):
-        a = 2 * pi * i / 28
-        E.forma(bola(c + .0935 * cos(a), c + .0935 * sin(a), .0052, n=16), METAL if i % 7 == 0 else '#6a6c70', .010, .0035, .005, metal=i % 7 == 0, asp=.36, tom=0, sombra=.6, cai=.002)
+    q = np.linspace(0, 2 * pi, 420, endpoint=False); T = Trama(E.F)     # (two thin serpents wound about each other, all the way round; four nails hold them)
+    for k in (0, 1): R = .0943 + (1 - 2 * k) * .0050 * np.sin(q * 10); T.fio('ab'[k], np.stack([c + R * np.cos(q), c + R * np.sin(q)], 1), .0058, fecha=True)
+    E.trama(T, dict(a=dict(cor='#b9853f', jeito='ripa', passo=.0046, linha=.0010), b=dict(cor='#8a9299', jeito='veio', linha=.0010)), .008, .004, .003)
+    for a in np.arange(4) * pi / 2 + pi / 2: E.forma(bola(c + .0943 * cos(a), c + .0943 * sin(a), .0076, n=20), METAL, .014, .0045, .007, metal=1, asp=.34, tom=0, sombra=.8, cai=.002)
     E.forma(anel(.0775, .0850), METAL, .010, .004, .0035, metal=1, asp=.32, tom=0, sombra=.7, cai=.003)
     E.forma(bola(c, c, .0775, n=80), ('#a5342a', '#7d2119', (c, c + .02), .085), .003, -.0015, .02, 'suave', 0, asp=.62)
-    E.mancha(anel(.071, .080), '#2a0c09', .55, .003)
-    F = E.F; F.mao(.0002, .02); F.gasta('#5b4a38', .3, .2); a, n, o = F.assa(raios=(.002, .005, .012)); print(grava_medalha([a, n, o, F.z.reshape(F.H, F.ss, F.W, F.ss).mean((1, 3))], 'nordico'))
+    E.risco([[(c + .046 * cos(a), c + .046 * sin(a)), (c + .073 * cos(a), c + .073 * sin(a))] for a in np.arange(36) * pi / 18], .0011, '#4a0f0a', .0008, .60)      # (short rays cut in the red, none under the number)
+    E.risco([bola(c, c, .044, n=70)], .0010, '#4a0f0a', .0008, .5); E.mancha(anel(.071, .080), '#2a0c09', .55, .003)
+    F = E.F
+    F.mao(.0002, .02)
+    F.gasta('#5b4a38', .3, .2)
+    a, n, o = F.assa(raios=(.002, .005, .012))
+    print(grava_medalha([a, n, o, F.z.reshape(F.H, F.ss, F.W, F.ss).mean((1, 3))], 'nordico'))
 
 
 FAZ = dict(moldura=moldura, verso=verso, medalha=medalha)
