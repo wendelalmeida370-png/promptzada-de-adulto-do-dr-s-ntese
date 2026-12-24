@@ -44,10 +44,10 @@
     if (pe) {
       const u = Math.min(W / 390, H / 700), larga = Math.min(W, 560 * u); L.u = u; const cx = W / 2;
       L.carta = Math.min(100 * u, larga * .258); L.mao = { x: cx, y: H - L.carta * .7 - 4 * u, larg: larga - 14 * u, w: L.carta, arco: 1 };
-      L.sel = { x: cx - larga / 2 + 131 * u, y: L.mao.y - L.carta * .7 - 92 * u, w: 116 * u };
-      L.painel = { x: cx - larga / 2 + 198 * u, y: L.sel.y - 82 * u, w: larga - 206 * u, h: 168 * u };
-      L.duelo = [{ x: cx + larga * .235, y: H * .43, w: larga * .385 }, { x: cx - larga * .235, y: H * .375, w: larga * .385 }];
-      L.leque = { x: cx + 28 * u, y: 25 * u, w: 40 * u, passo: 15 * u }; L.altar = { x: cx, y: H * .375 };
+      L.sel = { x: cx - larga / 2 + 136 * u, y: L.mao.y - L.carta * .7 - 90 * u, w: 118 * u };
+      L.painel = { x: cx - larga / 2 + 202 * u, y: L.sel.y - 84 * u, w: larga - 208 * u, h: 168 * u };
+      L.duelo = [{ x: cx + larga * .245, y: H * .435, w: larga * .42 }, { x: cx - larga * .245, y: H * .385, w: larga * .42 }];
+      L.leque = { x: cx + 28 * u, y: 25 * u, w: 40 * u, passo: 15 * u }; L.altar = { x: cx, y: H * .345 };
       L.braseiro = { x: cx - larga / 2 + 42 * u, y: L.mao.y - L.carta * .7 - 60 * u, w: 78 * u };
       L.olha = { x: cx, y: H * .275, w: Math.min(W * .62, H * .36) };
       L.monte = [{ x: cx + larga * .5 - 32 * u, y: L.mao.y - L.carta * .7 - 34 * u }, { x: cx + 30 * u, y: -60 * u }];
@@ -77,10 +77,10 @@
   // ------------------------------ da tela para o mundo ------------------------------
   const v1 = V(), v2 = V(), q1 = Q(), q2 = new THREE.Matrix4(), e1 = new THREE.Euler();
   M.PROF = 2.2;                                               // a que distância do olho anda o que acompanha a tela
-  // naTela: a pose (no quadro da câmera) de uma peça de 1 de largura que se vê em (x, y) com w pixels; inteira: do seu tamanho, à distância que der
+  // naTela: a pose (no quadro da câmera) de uma peça de 1 de largura que se vê em (x, y) com w pixels; duelo: bem à frente do altar, onde a câmera estiver
   M.naTela = (o, out) => {
     const P = T.Cena.camera.projectionMatrix.elements, W = M.L.W, H = M.L.H; let d = o.prof || M.PROF, s;
-    if (o.inteira) { d = W * P[0] / (2 * o.w); s = 1; const max = o.max || 99; if (d > max) { s = max / d; d = max; } } else s = o.w * 2 * d / (W * P[0]);
+    if (o.duelo) { d = M.aoAltar() * .66; s = o.w * 2 * d / (W * P[0]); } else s = o.w * 2 * d / (W * P[0]);
     out.p.set((2 * o.x / W - 1 + P[8]) * d / P[0], (1 - 2 * o.y / H + P[9]) * d / P[5], -d);
     out.q.setFromEuler(e1.set(o.rx || 0, o.ry || 0, o.rz || 0, 'ZYX')); out.s = s; return out;
   };
@@ -100,11 +100,13 @@
   // a câmera se põe de modo que o altar caia onde a medida da tela o quer, com tantos pixels por unidade da mesa
   M.olho = (qual, seg) => {
     const L = M.L, W = L.W, H = L.H, pe = L.modo === 'pe', fov = pe ? 36 : 32; const base = (pe ? Math.min(W, 560 * L.u) / 390 * 118 : L.u * (L.modo === 'pc' ? 205 : 104));
-    const J = { mesa: [1, 58, 0], escolha: [1.05, 60, 0], duelo: [1.18, 55, 6], batida: [1.34, 52, 8], altar: [1.62, 44, 40], fim: [.92, 46, 0] }[qual] || [1, 58, 0]; const S = base * J[0], inc = J[1], a = inc * Math.PI / 180;
+    const J = { mesa: [1, 58, 0], escolha: [1.05, 60, 0], duelo: [.98, 54, 0], batida: [1.16, 50, 0], altar: [1.62, 44, 40], fim: [.92, 46, 0] }[qual] || [1, 58, 0]; const S = base * J[0], inc = J[1], a = inc * Math.PI / 180;
     const tv = Math.tan(fov * Math.PI / 360), F = H / 2 / tv, D = F / S, A = M.altarV(); const f = V(0, -Math.sin(a), -Math.cos(a)), up = V(0, Math.cos(a), -Math.sin(a));
     const dx = (L.altar.x - W / 2) / F * D, dy = (H / 2 - L.altar.y - J[2] * L.u) / F * D; const p = A.clone().addScaledVector(f, -D).addScaledVector(up, -dy); p.x -= dx; const c = p.addScaledVector(f, D); const fator = Math.max(.55, Math.sin(a) * .35 + .65);
     M.olhoAgora = qual; return T.Cena.camara({ c: [c.x, c.y, c.z], w: .01, h: D * 2 * tv / fator, inc, fov }, seg == null ? .8 : seg);
   };
+  // a que distância do olho está o altar, agora (a câmera anda, e as duas que se batem andam com ela)
+  M.aoAltar = () => { const c = T.Cena.camera; c.getWorldDirection(v1); return Math.max(2.5, v2.copy(M.altarV()).sub(c.position).dot(v1)); };
   M.altarV = () => { const m = T.tenta('mesa.marcas', () => T.Cena.marcas && T.Cena.marcas()); return m && m.altar ? m.altar.clone() : V(0, 0, 0); };
 
   // ------------------------------ as peças ------------------------------
@@ -133,7 +135,7 @@
         if (k0 >= 1) { this.viagem = null; v.fim(); }
       }
       this.obj.position.copy(P.p); this.obj.quaternion.copy(P.q); this.obj.scale.setScalar(Math.max(1e-4, P.s)); this.pose.p.copy(P.p); this.pose.q.copy(P.q); this.pose.s = P.s; if (tela) M.aoMundo(this.pose);
-      const perto = !!tela && !tela.inteira; if (perto !== this.perto) { this.perto = perto; this.obj.traverse(m => { if (m.isMesh) { if (m.userData.sombra0 === undefined) m.userData.sombra0 = m.castShadow; m.castShadow = perto ? false : m.userData.sombra0; } }); }
+      const perto = !!tela && !tela.duelo; if (perto !== this.perto) { this.perto = perto; this.obj.traverse(m => { if (m.isMesh) { if (m.userData.sombra0 === undefined) m.userData.sombra0 = m.castShadow; m.castShadow = perto ? false : m.userData.sombra0; } }); }
     }
     get vive() { return !this.foi; }
     // o meio dela na tela, em pixels da mesa

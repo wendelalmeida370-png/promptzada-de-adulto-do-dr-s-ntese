@@ -54,7 +54,7 @@
       em(E.outro, x0 + 6 * u, 6 * u, 172 * u, 64 * u); em(E.gloria1, x1 - 106 * u, 8 * u, 56 * u, 56 * u); em(E.menu, x1 - 47 * u, 11 * u);
       em(E.fala, x0 + 14 * u, 78 * u, 250 * u); em(E.ganhos1, x1 - 106 * u, 64 * u, 100 * u, 22 * u);
       const n = 7, h = Math.min(44 * u, (H * .55 - 84 * u) / n); L.chip = { h, w: 42 * u, vert: 1 }; em(E.caminho, x0 + 5 * u, H * .375 - n * h / 2 + 12 * u, 46 * u, n * h);
-      const ya = Math.min(L.altar.y + 92 * u, base - 214 * u); em(E.altar, W / 2 - 124 * u, ya, 248 * u); L.yAltar = ya; em(E.frase, x0 + 50 * u, L.duelo[0].y + L.duelo[0].w * .7 + 44 * u, x1 - x0 - 58 * u);
+      const ya = Math.min(L.altar.y + 70 * u, base - 244 * u); em(E.altar, W / 2 - 124 * u, ya, 248 * u); L.yAltar = ya; em(E.frase, x0 + 16 * u, L.duelo[0].y + L.duelo[0].w * .7 + 14 * u, x1 - x0 - 32 * u);
       em(E.no, x1 - 52 * u, L.altar.y - 38 * u, 48 * u, 70 * u); em(E.prazo, W / 2 - 30 * u, 62 * u, 60 * u, 16 * u);
       em(E.gloria0, x0 + 84 * u, base - 72 * u, 62 * u, 62 * u); em(E.ganhos0, x0 + 82 * u, base - 96 * u, 110 * u, 22 * u); em(E.fogos0, x0 + 8 * u, base - 38 * u, 68 * u, 26 * u);
       em(E.milagre, x1 - 126 * u, base - 76 * u, 62 * u, 66 * u); em(E.monte0, x1 - 56 * u, base - 66 * u, 48 * u, 58 * u); em(E.sub0, x1 - 56 * u, base - 128 * u, 48 * u, 52 * u);
@@ -76,7 +76,6 @@
       em(E.convite, L.mao.x + L.mao.larg / 2 + 40 * u, H - 120 * u, 300 * u); em(E.acao, cx - 200 * u, H * .66, 400 * u); em(E.olha, L.olha.x + L.olha.w / 2 + 46 * u, H * .14, Math.min(520 * u, W * .4)); E.olha.style.maxHeight = px(H * .76);
     }
     em(E.painel, L.painel.x, L.painel.y, L.painel.w); E.painel.style.minHeight = px(L.painel.h * .8);
-    for (const i of [0, 1]) { const d = L.duelo[i], e = E['placa' + i]; em(e, d.x - d.w / 2, d.y + d.w * .7 + (pe ? 2 : 4) * u, d.w); }
     em(E.fitas, 0, 0, W, H);
   };
 
@@ -108,6 +107,9 @@
   // um número que salta de um lugar («+2»)
   M.salta = (txt, x, y, cls) => { const f = el('mz-salta ' + (cls || ''), 'div', esc(txt)); f.style.left = px(x); f.style.top = px(y); E.fitas.appendChild(f); setTimeout(() => f.remove(), 1300); };
   M.placa = (lado, f, titulo) => { const e = E['placa' + lado]; if (f == null) { e.classList.remove('viva', 'vence', 'perde'); return; } e.querySelector('i').textContent = titulo || ''; e.querySelector('b').textContent = f; e.classList.add('viva'); };
+  // o número anda preso ao canto de cima da tabuleta, onde está a medalha dela
+  M.placasSeguem = () => { for (const l of [0, 1]) { const q = M.duelo[l], e = E['placa' + l]; if (!q || !e || !q.alvo || !q.alvo.tela || !e.classList.contains('viva')) continue;
+    const c = q.cur, a = c.rz || 0, dx = -c.w * .39, dy = -c.w * .585; e.style.transform = `translate(${(c.x + dx * Math.cos(a) + dy * Math.sin(a)).toFixed(1)}px, ${(c.y + dy * Math.cos(a) - dx * Math.sin(a)).toFixed(1)}px)`; } };
   M.placaMuda = (lado, f, sobe) => { const e = E['placa' + lado]; e.querySelector('b').textContent = f; e.classList.remove('sobe', 'desce'); void e.offsetWidth; e.classList.add(sobe ? 'sobe' : 'desce'); };
   M.placaPor = (lado, txt) => { E['placa' + lado].querySelector('i').textContent = txt; };
 

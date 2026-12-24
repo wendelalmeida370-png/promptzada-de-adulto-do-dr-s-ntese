@@ -10,9 +10,10 @@
   M.mao = []; M.sel = null; M.acesa = false; M.dedo = null; M.sobre = -1; M.fase = 'fora'; M.teclado = false;
 
   // ------------------------------ o leque ------------------------------
+  // (enquanto se batem, a mão desce um pouco: o meio é delas)
   const lugarNoLeque = (i, n, o) => {
     const L = M.L.mao, w = L.w, meio = (n - 1) / 2, d = i - meio; const passo = n > 1 ? Math.min(w * .9, (L.larg - w) / (n - 1)) : 0; const a = Math.min(.075, .30 / Math.max(3, n));
-    let x = L.x + d * passo, y = L.y + d * d * w * .020 * Math.min(1, 5 / n); const s = o && o.sobre; if (s != null && s >= 0 && s !== i && passo < w * .86) x += Math.sign(i - s) * w * .10 / Math.abs(i - s);
+    let x = L.x + d * passo, y = L.y + (M.baixa ? w * (M.L.modo === 'pe' ? .55 : .3) : 0) + d * d * w * .020 * Math.min(1, 5 / n); const s = o && o.sobre; if (s != null && s >= 0 && s !== i && passo < w * .86) x += Math.sign(i - s) * w * .10 / Math.abs(i - s);
     return { x, y, w, rz: -d * a, rx: -.10, ry: 0, prof: M.PROF - i * .014 };
   };
   M.arruma = (o) => {
@@ -63,7 +64,7 @@
   M.dizPainel = () => {
     const e = M.el.painel, m = M.sel; const v = m && M.fase === 'escolha' && !(M.dedo && M.dedo.arrasta); e.classList.toggle('viva', !!v); M.raiz.classList.toggle('com-sel', !!v); M.convida(); if (!v) return;
     const c = T.CARTAS[m.id], ac = c.ac, custo = M.custo(m), pode = ac ? M.podeAcender(m) : false; const tenho = M.chamas[0];
-    e.innerHTML = `<h3>${esc(c.nome)}</h3><p class="aqui">${M.aqui(m)}</p><div class="mz-botoes"><button class="botao ouro mz-joga">Jogar</button>` + (ac ? `<button class="botao menor mz-acende ${m.acesa ? 'acesa' : ''} ${pode !== true && !m.acesa ? 'apagado' : ''}" aria-pressed="${!!m.acesa}" aria-label="${m.acesa ? 'Apagar' : 'Acender por ' + custo + ' chamas; você tem ' + tenho}">${m.acesa ? 'Apagar' : 'Acender'} <span class="custo">${M.fig.chama}${custo}</span></button>` : '') + '</div>';
+    e.innerHTML = (M.L.modo === 'pe' ? '' : `<h3>${esc(c.nome)}</h3>`) + `<p class="aqui">${M.aqui(m)}</p><div class="mz-botoes"><button class="botao ouro mz-joga">Jogar</button>` + (ac ? `<button class="botao menor mz-acende ${m.acesa ? 'acesa' : ''} ${pode !== true && !m.acesa ? 'apagado' : ''}" aria-pressed="${!!m.acesa}" aria-label="${m.acesa ? 'Apagar' : 'Acender por ' + custo + ' chamas; você tem ' + tenho}">${m.acesa ? 'Apagar' : 'Acender'} <span class="custo">${M.fig.chama}${custo}</span></button>` : '') + '</div>';
   };
   M.aqui = m => { const t = T.tenta('mesa.aqui', () => M.textoAqui(m.id, !!m.acesa, m.ouro)); return t || ''; };
 
@@ -145,7 +146,9 @@
     const f = new THREE.Mesh(geo, mat); f.frustumCulled = false; f.renderOrder = 6; f.position.y = .06; g.add(f); g.traverse(m => { m.castShadow = false; });
     const pose = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: 1 }, alvo = [0, 0, 0, 0, 0, 0]; let sopro = 0; T.Cena.camera.add(g);
     M.braseiro = { g, u, sopra: () => { sopro = 1; } };
-    M.sempre((dt, t) => { const b = M.L.braseiro; u.uT.value = t; sopro = Math.max(0, sopro - dt * 1.6); const tem = Math.max(0, M.chamas[0] - (M.reserva || 0)); for (let i = 0; i < 6; i++) { const q = i < tem ? 1 : 0; alvo[i] = q; u.uN.value[i] += (q * (1 + sopro * .6 + .06 * Math.sin(t * 7 + i * 2)) - u.uN.value[i]) * Math.min(1, dt * 7); } brasa.material.color.setRGB(.10 + .13 * tem + sopro * .3, .02 + .024 * tem, .005); M.naTela({ x: b.x, y: b.y + b.w * .36, w: b.w * 1.18, rx: .42, prof: M.PROF + .25 }, pose); g.position.copy(pose.p); g.quaternion.copy(pose.q); g.scale.setScalar(pose.s); });
+    // a luz de quem segura as tabuletas: vai com o olho e só chega ao que está perto dele
+    const luz = new THREE.PointLight(0xffe2ba, 5.2, 3.4, 1.5); luz.position.set(.15, .35, -.75); g.userData.luz = luz; T.Cena.camera.add(luz);
+    M.sempre((dt, t) => { const b = M.L.braseiro; luz.intensity += ((M.olhando ? .55 : 4.4) - luz.intensity) * Math.min(1, dt * 9); u.uT.value = t; sopro = Math.max(0, sopro - dt * 1.6); const tem = Math.max(0, M.chamas[0] - (M.reserva || 0)); for (let i = 0; i < 6; i++) { const q = i < tem ? 1 : 0; alvo[i] = q; u.uN.value[i] += (q * (1 + sopro * .6 + .06 * Math.sin(t * 7 + i * 2)) - u.uN.value[i]) * Math.min(1, dt * 7); } brasa.material.color.setRGB(.10 + .13 * tem + sopro * .3, .02 + .024 * tem, .005); M.naTela({ x: b.x, y: b.y + b.w * .36, w: b.w * 1.18, rx: .42, prof: M.PROF + .25 }, pose); g.position.copy(pose.p); g.quaternion.copy(pose.q); g.scale.setScalar(pose.s); });
   };
   // as chamas que se gastam saem do braseiro e entram na borda da tabuleta
   M.voaChama = (n, m) => { const b = M.L.braseiro; const de = M.pontoTela(b.x, b.y, M.PROF); for (let i = 0; i < Math.max(1, n); i++) { T.tenta('mesa.voa', () => T.Efeitos.toca('acende', { de, para: m.p.pose.p.clone(), forca: n, povo: (T.CARTAS[m.id] || {}).povo, tabuletas: [m.p.t] })); break; } };
@@ -155,7 +158,9 @@
     const R = M.raiz, on = (a, f, o) => { const g = ev => T.tenta('mesa.' + a, () => f(ev)); (o && o.em || R).addEventListener(a, g, o); M.desfaz.push(() => (o && o.em || R).removeEventListener(a, g, o)); };
     on('pointerdown', M.baixou, { passive: false }); on('pointermove', M.moveu); on('pointerup', ev => M.soltou(ev, false)); on('pointercancel', ev => M.soltou(ev, true)); on('lostpointercapture', ev => { if (M.dedo && M.dedo.id === ev.pointerId) M.soltou(ev, true); }); on('contextmenu', ev => ev.preventDefault());
     on('touchmove', ev => { if (!ev.target.closest('.mz-olha, .mz-folha')) ev.preventDefault(); }, { passive: false }); on('keydown', M.tecla, { em: window }); on('blur', () => { if (M.dedo) { M.soltou({ pointerId: M.dedo.id, clientX: 0, clientY: 0 }, true); } }, { em: window });
-    on('click', ev => { const b = ev.target.closest('button'); if (!b || !R.contains(b)) return; M.aperta(b, ev); });
+    // (um toque que abriu um painel não aperta o botão que nasceu debaixo do dedo: o botão tem de ser o mesmo onde o dedo desceu)
+    let onde = ''; const nome = b => b ? b.className.split(' ').filter(c => /^mz-/.test(c)).join() + (b.dataset.i || '') + (b.dataset.m || '') : ''; on('pointerdown', ev => { onde = nome(ev.target.closest('button')); }, { capture: true });
+    on('click', ev => { const b = ev.target.closest('button'); if (!b || !R.contains(b) || ev.detail && nome(b) !== onde) return; M.aperta(b, ev); });
   };
   M.aperta = b => {
     if (b.closest('.mz-pergunta')) return; const tem = c => b.classList.contains(c);
