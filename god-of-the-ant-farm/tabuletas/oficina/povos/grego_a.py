@@ -56,8 +56,17 @@ def fundo(seed=1, claro='#e38a45', escuro='#b9602b', foco=(.42, .50), raio=.70, 
     return T
 
 
-def fecha(T, seed=1, **k):
-    q = dict(anos=.30, vario=.07, corte=.0012, alma='#6a3018', sujo=.03); q.update(k); return acaba(T, **q)
+def lisa(F, macio=.0060):
+    """The chisel's facets taken off: the swell of each form smoothed where no edge and no line runs."""
+    i = F.ids; b = np.zeros(i.shape, bool); b[:, 1:] |= i[:, 1:] != i[:, :-1]; b[1:] |= i[1:] != i[:-1]
+    d = nd.distance_transform_edt(~b, sampling=(1 / F.py, 1 / F.px)).astype(np.float32); t = np.clip((d - macio * 1.1) / (macio * 1.6), 0, 1) * (i > 0)
+    t = t * t * (3 - 2 * t); F.z = F.z * (1 - t) + borra(F.z, macio * F.px, False, False) * t; return F
+
+
+def fecha(T, seed=1, vario=.07, corte=.0012, mao=.0002, **k):
+    """The sheet off the wheel, as every hand of this workshop closes it: smooth, glossy, hardly worn."""
+    q = dict(dict(anos=.22, alma='#6a3018', sujo=.03), **k); F = lisa(T.folha(vario=vario, mao=mao, corte=corte)); a = q.pop('anos')
+    tempo(F, .10 * a, 0., q.pop('sujo') * a, q.pop('alma'), .40 * a, .10); return acaba(F, anos=0, **q)   # (no chip anywhere: it always fell on a face)
 
 
 # ------------------------------ bones ------------------------------
@@ -132,9 +141,21 @@ def braco(M, S, E, W, z=.016, cor=None, k=1., nu=True, dobra_=None):
     return atan2(v[1], v[0])
 
 
+def _dedo(H, q, raiz, a, comp, dobras=(-.16, -.22), larg=.122, cor=None, z=.0, junta=True):
+    """A finger from its knuckle: three bones, the bend at each joint told, thick at the root, round at the end. q: the hand's own side (its mirror)."""
+    P = [N2(raiz)]; an = a; l = N2([.44, .32, .24]) * comp
+    for i in range(3): P.append(P[-1] + N2([cos(an), sin(an)]) * l[i]); an += dobras[i] if i < 2 else 0
+    C = ab(P, 7); H.f(mo.fita(N2(q(C)), [larg * .94, larg * 1.02, larg * .96, larg * 1.0, larg * .90, larg * .84, larg * .66]), cor, z, .008, .014, .85)
+    if junta:
+        for i in (1, 2):
+            u = _uni(P[i + 1] - P[i - 1]); n = N2([-u[1], u[0]]) * larg; H.r(q([P[i] - n * .20 + u * .006, P[i] + n * .02 + u * .016, P[i] + n * .24 + u * .006]), .55)
+    return P
+
+
 def mao(M, W, a, tipo='punho', z=.022, cor=None, k=1., vira=False):
     """A hand from the wrist W, the forearm coming at the angle a; the thumb is on the left of the way it goes (vira: on the right).
-    punho: closed on a shaft that runs across it · aberta: the fingers together, the thumb apart · leve: held out, palm up · dedos: spread."""
+    punho: closed on a shaft that runs across it · aberta: the fingers together, the thumb apart · leve: held out, palm up · dedos: spread, each finger bent ·
+    agarra: laid over a thing, the fingers going round it · dedilha: thumb and forefinger at a string · palma: bent back at the wrist, flat under a weight."""
     H = M.em(W[0], W[1], k * 1.08, a); s = -1 if vira else 1; q = lambda p: [(x, y * s) for x, y in p]; c = cor or M.e['pele']
     if tipo == 'punho':
         H.f(cv(q([(-.07, .11), (.08, .22), (.30, .27), (.44, .22), (.47, 0), (.44, -.22), (.28, -.28), (.08, -.22), (-.07, -.11)]), 6), c, z, .006, .02)
@@ -142,20 +163,20 @@ def mao(M, W, a, tipo='punho', z=.022, cor=None, k=1., vira=False):
             y = -.205 + i * .128; r = .070; x1 = .485 + (.015 if i == 2 else 0) - (.03 if i == 0 else 0)
             H.f(mo.fita(N2(q([(.17, y - .012), (.30, y + .008), (x1 - .06, y)])), [2 * r * .86, 2 * r, 2 * r * .95]), c, z + .003, .007, .010)
         H.f(mo.fita(ab(q([(.02, .13), (.17, .185), (.30, .10), (.33, .02)]), 6), [.15, .155, .135, .115]), c, z + .006, .007, .012)
-        H.r(q([(.300, .02), (.335, .03), (.345, .07)]), .6)
-    elif tipo in ('aberta', 'leve'):
-        d = -.10 if tipo == 'aberta' else .16
-        H.f(mo.fita(ab(q([(.06, .06), (.20, .22), (.36, .34), (.47, .37)]), 6), [.17, .165, .135, .09]), c, z - .001, .006, .014)
-        H.f(cv(q([(-.07, .11), (.10, .19), (.34, .19), (.48, .15), (.48, -.17), (.30, -.20), (.10, -.18), (-.07, -.11)]), 6), c, z, .007, .024)
-        for i, (y, L_) in enumerate(((-.135, .30), (-.050, .37), (.038, .40), (.122, .36))):
-            H.f(mo.fita(ab(q([(.40, y), (.40 + L_ * .5, y + d * .10), (.40 + L_, y + d * .42)]), 6), [.092, .096, .062]), c, z + .001 * i, .006, .010)
-        H.r(q([(.10, .10), (.24, .05), (.30, -.10)]), .7)
-    else:
-        H.f(mo.fita(ab(q([(.04, .04), (.16, .24), (.25, .43)]), 6), [.17, .16, .10]), c, z - .001, .006, .014)
-        H.f(cv(q([(-.07, .11), (.10, .19), (.36, .19), (.46, .10), (.44, -.17), (.28, -.21), (.10, -.18), (-.07, -.11)]), 6), c, z, .007, .024)
-        for i, (y, a_, L_) in enumerate(((-.15, -.50, .32), (-.055, -.16, .42), (.045, .10, .44), (.13, .38, .38))):
-            u = N2([cos(a_), sin(a_)]); p = N2([.38, y]); H.f(mo.fita(N2(q([p, p + u * L_ * .5, p + u * L_])), [.10, .098, .062]), c, z + .001 * i, .006, .010)
-        H.r(q([(.08, .10), (.22, .06), (.30, -.10)]), .7)
+        H.r(q([(.300, .02), (.335, .03), (.345, .07)]), .6); return H
+    T = dict(  # (the thumb's line and its widths · the palm · each finger: where its knuckle is, its angle, its length, its two bends)
+        aberta=([(.05, .08), (.17, .23), (.31, .33), (.43, .37)], [(.42, -.165, -.10, .31), (.45, -.056, -.04, .38), (.45, .054, .02, .39), (.42, .160, .07, .35)], (-.05, -.09)),
+        leve=([(.05, .08), (.17, .23), (.31, .30), (.43, .30)], [(.42, -.165, -.06, .30), (.45, -.056, .0, .37), (.45, .054, .05, .39), (.42, .160, .12, .34)], (.20, .24)),
+        dedos=([(.05, .06), (.14, .24), (.20, .38), (.30, .47)], [(.40, -.165, -.42, .32), (.45, -.056, -.10, .40), (.45, .054, .14, .41), (.41, .160, .42, .36)], (-.16, -.22)),
+        agarra=([(.05, .08), (.16, .23), (.29, .30), (.41, .27)], [(.40, -.170, -.24, .27), (.44, -.058, -.12, .32), (.44, .058, .0, .32), (.40, .165, .10, .28)], (-.42, -.55)),
+        dedilha=([(.05, .08), (.18, .23), (.36, .26), (.60, .215)], [(.38, -.170, -.60, .27), (.43, -.060, -.38, .32), (.44, .052, -.12, .35), (.42, .150, .52, .35)], (-.45, -.55)),
+        palma=([(.04, .06), (.16, .22), (.30, .28), (.42, .28)], [(.42, -.165, -.03, .31), (.45, -.056, .0, .37), (.45, .054, .02, .38), (.42, .160, .05, .34)], (.06, .08)))[tipo]
+    H.f(mo.fita(ab(q(T[0]), 6), [.19, .175, .150, .135, .095]), c, z - .001, .007, .014, .85)
+    H.f(cv(q([(-.08, .115), (.06, .165), (.22, .225), (.44, .222), (.49, .10), (.49, -.12), (.43, -.228), (.24, -.225), (.08, -.165), (-.08, -.115)]), 6), c, z, .008, .030, .85)
+    for i, (x, y, an, l) in enumerate(T[1]):
+        f = 1. if tipo != 'dedilha' or i != 3 else .75; _dedo(H, q, (x, y), an, l, [d * f for d in T[2]], .118 if i else .104, c, z + .0012 + .0008 * i, tipo in ('agarra', 'dedos', 'dedilha'))
+    if tipo in ('agarra', 'dedos'): [H.r(q([(.34, y - .012), (.24, y * .8), (.16, y * .62)]), [.3, .7, .2]) for y in (-.11, .0, .11)]
+    else: H.r(q([(.10, .10), (.23, .06), (.29, -.04), (.27, -.13)]), [.3, .8, .7, .2])
     return H
 
 
@@ -735,6 +756,15 @@ def zeus():
 FAZ['zeus'] = zeus
 
 
+def _maos():
+    """Every hand there is, black and clay."""
+    T = fundo(3); T.mancha(caixa(.40, -1, 1, 1), '#17110e')
+    for c, e in enumerate((NEGRA, RUBRA)):
+        for i, t in enumerate(('punho', 'aberta', 'leve', 'dedos', 'agarra', 'dedilha', 'palma')):
+            M = Mao(T.em(.11 + .40 * c + .17 * (i % 2), .80 - .21 * (i // 2), .16), e); braco(M, (-.9, -.9), (-.45, -.5), (0, 0)); mao(M, (0, 0), .4, t)
+    return fecha(T)
+
+
 def _prova():
     """The kit on one sheet, only to look at."""
     T = fundo(3); M = Mao(T.em(.16, .56, .24), NEGRA); rosto(M, 0, 0, cabelo='longo', barba='ponta', fita=VINHO2, cor_barba=VINHO)
@@ -1190,5 +1220,4 @@ def odisseu():
 
 FAZ['odisseu'] = odisseu
 
-if '_prova' in sys.argv: FAZ['_prova'] = _prova
-if __name__ == '__main__': banca('grego', FAZ)
+if __name__ == '__main__': banca('grego', dict(FAZ, **{k: f for k, f in (('_prova', _prova), ('_maos', _maos)) if k in sys.argv}))
