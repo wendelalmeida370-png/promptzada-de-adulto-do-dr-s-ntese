@@ -107,6 +107,9 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 | `edicula` | a frente de templo atrás do trono, com o campo da pintura (`anc.campo`) e o sol de dezesseis raios | ≤ 6 mil |
 | `braseiro` `lampadario` | a trípode dos grifos; o candelabro da hera, com três bicos | ≤ 6 mil |
 | `mesa-conselho` `cadeira-alta` `banco-corte` `escabelo` | a mesa dos seis leões e os assentos da corte | 2 a 5,5 mil |
+| `cratera-suporte` | o herói do banquete (grupo `corte`, `povos/grego_festa.py`): o vaso de bronze dos cavaleiros, as leoas nas alças, as três patas | 9 mil |
+| `leito-banquete` `mesinha-banquete` `aparador-tacas` `estrado-musico` | a sala da festa: o leito listrado (a cabeceira em +X), a mesinha que entra debaixo dele, o aparador vazio, o estrado com o banco (grupo `corte`) | 1,8 a 6 mil |
+| `taca` `jarra` `prato` `grinalda` | a louça preta e vermelha e a coroa de hera (grupo `corte`) | ≤ 900 |
 
 ## O egípcio — «a noite de estrelas sobre o papiro»
 

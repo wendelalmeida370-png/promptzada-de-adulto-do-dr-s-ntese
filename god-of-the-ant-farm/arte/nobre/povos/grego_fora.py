@@ -228,7 +228,8 @@ def bloco(dentro=False):
 
 def liso():
     """The same marble with no joint: what is turned, a tread, the top of a base (its colour takes any tint)."""
-    F = Folha(1.6, 1.6, 320, 2, em_x=True, em_y=True, W=512, H=512, seed=23); pedra(F, 4, .16); F.z += ruido(F.ny, F.nx, 11, 4, 5) * .0008 + ruido(F.ny, F.nx, 60, 3, 7) * .0003; F.gasta(k_po=.3, k_qu=.1); F.r = np.clip(F.r + .06, 0, 1); return dict(mapa=F.assa())
+    F = Folha(1.6, 1.6, 320, 2, em_x=True, em_y=True, W=512, H=512, seed=23); pedra(F, 4, .16); F.z = F.z * .3 + ruido(F.ny, F.nx, 5, 4, 5) * .00016 + ruido(F.ny, F.nx, 60, 3, 7) * .00016  # (as smooth as a painted wall is: deeper, a lamp beside it made an orange's peel of it)
+    F.gasta(k_po=.3, k_qu=.1); F.r = np.clip(F.r + .12, .72, .9); return dict(mapa=F.assa())
 
 
 def telha():
