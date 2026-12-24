@@ -121,7 +121,8 @@
     E.sub0.setAttribute('aria-label', 'O seu submundo: ' + s + ' tabuletas'); };
 
   // a frase do meio: o porquê, em poucas palavras. Fica até a próxima
-  M.frase = (html, tom) => { const e = E.frase; if (!html) { e.classList.remove('viva'); return; } e.firstChild.innerHTML = html.replace(/^(<b>)?[a-zà-ú]/, q => q.toUpperCase().replace('<B>', '<b>')); e.dataset.tom = tom || '';
+  M.frase = (html, tom) => { const e = E.frase; if (!html) { e.classList.remove('viva'); return; } e.firstChild.innerHTML = html.replace(/^(<b>)?[a-zà-ú]/, q => q.toUpperCase().replace('<B>', '<b>'));
+    e.dataset.tom = tom || '';
     e.classList.remove('viva'); void e.offsetWidth; e.classList.add('viva'); };
   // a fita com o nome do poder, em cima da tabuleta de quem o faz
   M.fita = (html, x, y, cor) => { const f = el('mz-fita', 'div', `<span class="fita">${html}</span>`); f.style.left = px(T.prende(x, 96 * M.L.u, M.L.W - 96 * M.L.u));

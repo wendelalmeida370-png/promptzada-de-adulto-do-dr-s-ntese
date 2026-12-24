@@ -181,7 +181,8 @@
       c.em(t, () => c.graos(K.po(cor), 18, leque(dentro, U, .5, [.8, 2.2], .2))); const q = c3(raro(R[i])[0]);
       c.em(t + .7, () => { const b = c.cartao('borda', { p: x.obj.position.clone(), larg: 1, alto: 1.25, e: [.5, .07, .55, 1.25], c1: q, c2: CLARO, luz: .7, alfa: 0 }); x.arcaB = b;
       c.sempre(tt => { const l = new E.Lugar(x.obj); b.p.copy(l.em(0, 0, 0)); b.x = l.x; b.y = l.y; b.larg = l.esc;
-      b.alfa = (x.arcaV ? .35 : .8) * (.8 + .2 * Math.sin(tt * 3 + i)) * (1 - (x.arcaF || 0)); }); }); }); return depois(.75 + nt * .14, k => { saiu = Math.max(.001, k); }).then(() => em_pe ? depois(.5, k => { some = suave(k);
+      b.alfa = (x.arcaV ? .35 : .8) * (.8 + .2 * Math.sin(tt * 3 + i)) * (1 - (x.arcaF || 0)); }); }); }); return depois(.75 + nt * .14, k => { saiu = Math.max(.001, k);
+        }).then(() => em_pe ? depois(.5, k => { some = suave(k);
         g.scale.setScalar(Math.max(.001, S * (1 - entra(k)))); if (k >= 1) g.visible = false; }) : null); };
     // (a pintura vem do disco: nenhuma se vira com a face em branco; ao fim de três segundos vira como estiver)
     const prontas = new Set(); for (const x of tabs) { if (x.pronta && x.pronta.then) x.pronta.then(() => prontas.add(x), () => prontas.add(x)); else prontas.add(x); }

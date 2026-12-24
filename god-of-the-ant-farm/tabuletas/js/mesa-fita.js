@@ -94,7 +94,8 @@
     const topo = T.Cena.Lugar && T.Cena.Lugar.topo || 0; const fila = [[0, .1], [-.62, -.42], [.62, -.42], [0, -.72], [-.86, .1], [.86, .1]][i % 6];
     g.position.set(a.x + fila[0], a.y + topo, a.z + fila[1]); g.scale.setScalar(i ? .95 : 1.6);
     // a câmara olha muito de cima: a coisa se inclina para trás até se ver de frente (a coroa é uma coroa, não um botão)
-    const d = T.Cena.camera.getWorldDirection(new THREE.Vector3()), cai = -Math.max(0, Math.asin(-d.y) - .36), dentro = new THREE.Group(); for (const q of g.children.slice()) if (q.name !== 'pe') dentro.add(q); dentro.rotation.x = cai; g.add(dentro); T.Cena.cena.add(g); return { g, chave, y: g.position.y, base: g.scale.x }; };
+    const d = T.Cena.camera.getWorldDirection(new THREE.Vector3()), cai = -Math.max(0, Math.asin(-d.y) - .36), dentro = new THREE.Group();
+      for (const q of g.children.slice()) if (q.name !== 'pe') dentro.add(q); dentro.rotation.x = cai; g.add(dentro); T.Cena.cena.add(g); return { g, chave, y: g.position.y, base: g.scale.x }; };
   P.rodada = async p => {
     M.rodada = p.r; M.vale = p.vale; M.raiz.classList.remove('lutando'); if (M.baixa) { M.baixa = 0; M.arruma(); } M.frase('');
     const o = T.Regra.oferenda(p.oferenda) || { nome: p.oferenda, texto: '', v: 0 }; M.olho('mesa', .7); M.dizAltar(null); M.tensiona(); M.dizCaminho();

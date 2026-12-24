@@ -35,7 +35,8 @@
     if (N.viva) return 'pulou'; N.viva = true; let pulou = false, larga = [], botao = null; const Me = T.Mesa, M = T._M, eu = N.viva = {}; const vivo = () => N.viva === eu && !pulou;
     // quem já sabe sai com um toque, a qualquer hora: a saída anda pendurada no pergaminho
     botao = document.createElement('button'); botao.className = 'mz-pula'; botao.textContent = 'Já sei jogar'; botao.onclick = ev => { ev.stopPropagation(); if (N.pula) N.pula(); };
-    const fala = (txt, alvo, o) => { if (!vivo()) return Promise.resolve(); const p = Me.conselho(txt, Object.assign({ alvo, furo: 1 }, o || {})), e = M.el.mestre.querySelector('.mz-conselho'); if (e && N.passo !== 'fim') e.appendChild(botao); return p; };
+    const fala = (txt, alvo, o) => { if (!vivo()) return Promise.resolve(); const p = Me.conselho(txt, Object.assign({ alvo, furo: 1 }, o || {})), e = M.el.mestre.querySelector('.mz-conselho');
+      if (e && N.passo !== 'fim') e.appendChild(botao); return p; };
     const aponta = (passo, txt, alvo, gesto) => { if (!vivo()) return; N.passo = passo; T.diz('ensina', passo); fala(txt, alvo, { botao: null, gesto }); };
     // uma frase que fica o tempo de ser lida e se vai; o toque a apressa
     const conta = async (txt, alvo) => { if (!vivo()) return; N.passo = 'conta'; const p = fala(txt, alvo, { botao: null, toque: 1, furo: 0 }); M.dorme(1.1 + txt.length * .042).then(() => Me.calaConselho()); await p; };

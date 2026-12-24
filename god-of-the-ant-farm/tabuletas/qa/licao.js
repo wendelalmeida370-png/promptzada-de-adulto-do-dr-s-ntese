@@ -12,11 +12,14 @@ module.exports = async c => {
       let t = 0; try { for (; t < seg; t += 1 / 30) { C.quadro(1 / 30); await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
         if (ate && ate(T.Mesa.prova.estado())) break; } } finally { R.render = d; L.desenha = pinta; } window.contaT = (window.contaT || 0) + t; return t; };
     window.pede = () => { const N = T.Ensina, e = document.querySelector('#mesa .mz-mestre'), M = T._M; if (T.Telas.nome) return { tela: T.Telas.nome }; if (!e || !M.vivo) return null;
-      const viva = e.classList.contains('viva'), b = viva && e.querySelector('button:not(.mz-pula)'), txt = viva ? e.querySelector('p').textContent : ''; const meio = r => r && { x: Math.round(r.x + r.w / 2), y: Math.round(r.y + r.h / 2) };
+      const viva = e.classList.contains('viva'), b = viva && e.querySelector('button:not(.mz-pula)'), txt = viva ? e.querySelector('p').textContent : '';
+        const meio = r => r && { x: Math.round(r.x + r.w / 2), y: Math.round(r.y + r.h / 2) };
       if (b) { const r = b.getBoundingClientRect(); return { k: 'certo', txt, r: M.rodada, ...meio({ x: r.left, y: r.top, w: r.width, h: r.height }) }; }
       if (viva && N.passo === 'conta') return { k: 'conta', txt, r: M.rodada };
       if (M.perguntando && /2$/.test(N.passo)) { const r = document.querySelector(N.alvo).getBoundingClientRect(); return { k: N.passo, txt: '', r: M.rodada, ...meio({ x: r.left, y: r.top, w: r.width, h: r.height }) }; }
-      if (viva && ['pega', 'acende', 'joga', 'armar', 'arma2', 'dobro', 'dobro2'].includes(N.passo)) { const e = T.Mesa.prova.estado(); let p = null; const x = N.alvo; if (T.CARTAS[x]) p = e.mao.find(m => m.id === x); else if (x === 'mao') p = e.mao.find(m => T.CARTAS[m.id].f >= 7); else p = meio(T.Mesa.onde(x)); return p ? { k: N.passo, txt, r: M.rodada, x: p.x, y: p.y } : null; }
+      if (viva && ['pega', 'acende', 'joga', 'armar', 'arma2', 'dobro', 'dobro2'].includes(N.passo)) { const e = T.Mesa.prova.estado(); let p = null; const x = N.alvo;
+        if (T.CARTAS[x]) p = e.mao.find(m => m.id === x); else if (x === 'mao') p = e.mao.find(m => T.CARTAS[m.id].f >= 7); else p = meio(T.Mesa.onde(x));
+          return p ? { k: N.passo, txt, r: M.rodada, x: p.x, y: p.y } : null; }
       return null; };
   });
   const quadro = () => page.evaluate(() => T.Cena.quadro(1 / 1000));
@@ -25,9 +28,11 @@ module.exports = async c => {
   let ult = '', parado = 0; const passos = [];
   for (let i = 0; i < 900; i++) {
     const q = await page.evaluate(async () => { let q = null; await window.passa(1, () => { q = window.pede(); return q; }); return q; });
-    if (!q) { if (++parado > 140) throw new Error('a lição parou: ' + JSON.stringify(await page.evaluate(() => T.Mesa.prova.estado()))); if (parado % 6 === 0) { await page.waitForTimeout(120); } if (process.env.FOTOS && parado % 2 === 0) { await quadro(); await foto('m' + String(++n).padStart(3, '0')); } continue; }
+    if (!q) { if (++parado > 140) throw new Error('a lição parou: ' + JSON.stringify(await page.evaluate(() => T.Mesa.prova.estado()))); if (parado % 6 === 0) { await page.waitForTimeout(120);
+      } if (process.env.FOTOS && parado % 2 === 0) { await quadro(); await foto('m' + String(++n).padStart(3, '0')); } continue; }
     if (q.tela) { if (q.tela !== 'titulo') { diz('chegou a ' + q.tela); break; } await page.waitForTimeout(150); continue; }
-    parado = 0; if (q.r > ate) break; const ch = q.k + q.txt; if (ch !== ult) { ult = ch; passos.push(q.txt); diz(`r${q.r} ${q.k}: ${q.txt} (${q.txt.length}) t=${(await T('contaT')).toFixed(1)}`); await page.evaluate(() => window.passa(.9)); await page.waitForTimeout(60); await quadro(); if (q.r <= ate) await foto('p' + String(++n).padStart(2, '0') + '-r' + q.r + '-' + q.k); }
+    parado = 0; if (q.r > ate) break; const ch = q.k + q.txt; if (ch !== ult) { ult = ch; passos.push(q.txt); diz(`r${q.r} ${q.k}: ${q.txt} (${q.txt.length}) t=${(await T('contaT')).toFixed(1)}`);
+      await page.evaluate(() => window.passa(.9)); await page.waitForTimeout(60); await quadro(); if (q.r <= ate) await foto('p' + String(++n).padStart(2, '0') + '-r' + q.r + '-' + q.k); }
     if (q.k === 'conta') { await page.evaluate(() => window.passa(1)); continue; }
     const p = await page.evaluate(() => window.pede()); if (p && p.x) { await toca(p.x, p.y); await page.waitForTimeout(90); await page.evaluate(() => window.passa(.35)); }
   }

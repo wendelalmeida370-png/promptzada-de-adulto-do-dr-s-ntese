@@ -322,7 +322,8 @@
   // furo: o resto escurece · gesto [de, para]: uma luz mostra o caminho do dedo · botao null: quem fecha é o que se faz (toque: ou um toque em qualquer lugar)
   Me.conselho = (texto, o) => new Promise(ok => {
     o = o || {}; const e = M.el.mestre; if (!e) return ok(); if (e.classList.contains('viva')) Me.calaConselho(); const vez = M.vez;
-    const um = n => n === 'sel' ? (M.sel ? daCarta(M.sel) : null) : Me.onde(n), lugar = n => { if (!Array.isArray(n)) return um(n); const l = n.map(um).filter(Boolean); if (!l.length) return null; const x = Math.min(...l.map(q => q.x)), y = Math.min(...l.map(q => q.y));
+    const um = n => n === 'sel' ? (M.sel ? daCarta(M.sel) : null) : Me.onde(n), lugar = n => { if (!Array.isArray(n)) return um(n); const l = n.map(um).filter(Boolean); if (!l.length) return null;
+      const x = Math.min(...l.map(q => q.x)), y = Math.min(...l.map(q => q.y));
       return { x, y, w: Math.max(...l.map(q => q.x + q.w)) - x, h: Math.max(...l.map(q => q.y + q.h)) - y }; }, a = o.alvo ? lugar(o.alvo) : null; const cima = a ? a.y + a.h / 2 > M.L.y0 + M.L.H * .44 : true;
     e.innerHTML = (a ? `<div class="mz-aro ${o.furo ? 'furo' : ''}"></div>` : o.furo && !o.toque ? '<div class="mz-meialuz"></div>' : '') + (o.gesto ? '<div class="mz-dedo"></div>' : '') +
       `<div class="mz-conselho ${cima ? 'cima' : 'baixo'}"><span class="medalhao">${M.rosto('romano', 'velho')}</span><div ` +
@@ -331,8 +332,10 @@
     const aro = e.querySelector('.mz-aro'), dedo = e.querySelector('.mz-dedo'); let t0 = null;
     const segue = () => { if (Me.calaConselho !== fecha || M.vez !== vez || !M.vivo) return; requestAnimationFrame(segue); if (document.hidden) return; const q = aro && lugar(o.alvo);
       if (q) Object.assign(aro.style, { left: q.x - M.L.x0 - 6 + 'px', top: q.y - M.L.y0 - 6 + 'px', width: q.w + 12 + 'px', height: q.h + 12 + 'px' });
-      if (dedo) { const d = lugar(o.gesto[0]), p = lugar(o.gesto[1]); if (!d || !p) return; if (t0 == null) t0 = M.t; const k = ((M.t - t0) % 2.1) / 2.1, c = Math.min(1, Math.max(0, (k - .12) / .6)), s = c * c * (3 - 2 * c);
-        dedo.style.transform = `translate(${d.x + d.w / 2 + (p.x + p.w / 2 - d.x - d.w / 2) * s - M.L.x0}px, ${d.y + d.h / 2 + (p.y + p.h / 2 - d.y - d.h / 2) * s - M.L.y0}px)`; dedo.style.opacity = k < .1 ? k * 10 : k > .8 ? Math.max(0, (1 - k) * 5) : 1; } };
+      if (dedo) { const d = lugar(o.gesto[0]), p = lugar(o.gesto[1]); if (!d || !p) return; if (t0 == null) t0 = M.t;
+        const k = ((M.t - t0) % 2.1) / 2.1, c = Math.min(1, Math.max(0, (k - .12) / .6)), s = c * c * (3 - 2 * c);
+        dedo.style.transform = `translate(${d.x + d.w / 2 + (p.x + p.w / 2 - d.x - d.w / 2) * s - M.L.x0}px, ${d.y + d.h / 2 + (p.y + p.h / 2 - d.y - d.h / 2) * s - M.L.y0}px)`;
+          dedo.style.opacity = k < .1 ? k * 10 : k > .8 ? Math.max(0, (1 - k) * 5) : 1; } };
     e.classList.add('viva'); e.classList.toggle('espera', o.botao !== null || !!o.toque); M.som('murmurio');
     const fecha = () => { if (Me.calaConselho !== fecha) return; Me.calaConselho = () => { }; e.classList.remove('viva', 'espera'); e.onclick = null; ok(); }; Me.calaConselho = fecha;
     const b = e.querySelector('button'); if (b) b.onclick = ev => { ev.stopPropagation(); M.som('botao'); fecha(); }; if (o.toque) e.onclick = fecha; segue();

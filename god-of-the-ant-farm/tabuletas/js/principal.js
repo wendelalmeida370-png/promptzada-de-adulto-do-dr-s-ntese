@@ -21,7 +21,8 @@
   const depois = []; let andando = false; const folga = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 1500 }) : setTimeout(r, 120)));
   P.depois = f => { depois.push(f); if (!andando) anda(); };
   const anda = async () => {
-    andando = true; while (depois.length) { await folga(); while (document.hidden || P.ocupado) await T.espera(500); const f = depois.shift(); try { await f(); } catch (e) { T.erro('principal.depois', e); } } andando = false;
+    andando = true; while (depois.length) { await folga(); while (document.hidden || P.ocupado) await T.espera(500); const f = depois.shift(); try { await f(); } catch (e) {
+      T.erro('principal.depois', e); } } andando = false;
   };
   const adianta = () => {
     const g = T.Guarda.g, K = T.Colecao, Tb = T.Tabuleta; const cartas = l => { for (let i = 0; i < l.length; i += 2) P.depois(() => Tb.prepara(l.slice(i, i + 2))); };

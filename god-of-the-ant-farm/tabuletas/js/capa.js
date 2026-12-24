@@ -16,7 +16,8 @@
   };
   const quadro = (dt, t) => {
     for (const o of l) {
-      const a = lugar(o.i), g = o.t.obj, r = T.Cena.pouco ? 0 : 1, de = o.de, q = 1 - de; g.scale.setScalar(a.s); const onda = Math.max(0, Math.sin(t * .75 - o.i * .42)); o.t.brilho(o.chama * .55 + Math.pow(onda, 14) * .30 * r);
+      const a = lugar(o.i), g = o.t.obj, r = T.Cena.pouco ? 0 : 1, de = o.de, q = 1 - de; g.scale.setScalar(a.s); const onda = Math.max(0, Math.sin(t * .75 - o.i * .42));
+        o.t.brilho(o.chama * .55 + Math.pow(onda, 14) * .30 * r);
       const salto = o.salto > 0 ? Math.sin((1 - o.salto) * Math.PI) : 0; o.salto = Math.max(0, o.salto - dt * 1.15); o.chama *= Math.exp(-dt * 2.2);
       // deitada, a base fica onde ela vai estar de pé: gira em volta da beira de baixo
       const rx = -.13 - q * 1.40, h = .7 * a.s; g.position.set(a.x, .04 + Math.cos(rx) * h + salto * .42, a.z + Math.sin(rx) * h + .1);
@@ -42,7 +43,8 @@
   // o dedo na capa: a tabuleta salta, dá a volta e faz o barulho do seu poder
   K.toca = (x, y) => {
     if (!K.viva) return false; const o = T.Cena.pega(x, y, l.map(q => q.t)); const q = o && l.find(p => p.t === o); if (!q || q.salto > 0) return !!q;
-    q.salto = 1; q.gira = 1; q.chama = 1; T.Cena.agita(2); const c = T.CARTAS[SEIS[q.i]]; T.tenta('capa.som', () => { T.Som.toca('pega', { povo: c.povo, vol: .7 }); T.Som.toca(c.p, { povo: c.povo, vol: .5, em: .25 }); }); return true;
+    q.salto = 1; q.gira = 1; q.chama = 1; T.Cena.agita(2); const c = T.CARTAS[SEIS[q.i]]; T.tenta('capa.som', () => { T.Som.toca('pega', { povo: c.povo, vol: .7 });
+      T.Som.toca(c.p, { povo: c.povo, vol: .5, em: .25 }); }); return true;
   };
   T.ouve('tela', n => { if (n === 'titulo') K.poe(); else K.tira(); });
 })(window.T = window.T || {});

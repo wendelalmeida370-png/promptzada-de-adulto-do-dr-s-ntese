@@ -226,9 +226,11 @@ void main() {
     const p = new THREE.PMREMGenerator(R), rt = p.fromScene(q, .015); p.dispose(); g.dispose(); M.forEach(m => m.material.dispose()); refl = { R, t: rt.texture }; const m = materia();
       m.envMap = rt.texture; m.needsUpdate = true; return rt.texture;
   };
-  let msombra = null; const sombra = () => { if (msombra) return msombra; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), q = x.createRadialGradient(64, 64, 6, 64, 64, 64);
+  let msombra = null; const sombra = () => { if (msombra) return msombra; const c = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d'), q = x.createRadialGradient(64, 64, 6, 64, 64, 64);
     q.addColorStop(0, 'rgba(22,8,2,.92)'); q.addColorStop(.45, 'rgba(22,8,2,.74)'); q.addColorStop(.75, 'rgba(22,8,2,.26)'); q.addColorStop(1, 'rgba(22,8,2,0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; msombra = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }); msombra.userData.fica = 1; return msombra; };
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; msombra = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false });
+      msombra.userData.fica = 1; return msombra; };
   O.luzes = luzes;
   O.nova = chave => {
     if (T.Cena && T.Cena.renderer) T.tenta('oferenda.luzes', () => luzes(T.Cena.renderer)); const G = new THREE.Group(); G.name = 'oferenda:' + chave;
