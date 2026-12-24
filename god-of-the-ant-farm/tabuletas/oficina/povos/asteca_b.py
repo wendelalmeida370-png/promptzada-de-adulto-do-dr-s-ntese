@@ -4,7 +4,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import carta
-from carta import *
+from asteca_liso import *
 from asteca_figuras import *
 from asteca_gente import rosto, anda, escudo
 
@@ -1226,13 +1226,4 @@ FAZ = dict(quetzalcoatl=quetzalcoatl, tonatiuh=tonatiuh, xolotl=xolotl, jaguar=j
     eclipse=eclipse)
 
 
-def _leve(q, base, _g=carta.grava):
-    """The files as fine as 230 KB allow."""
-    for c, r in ((84, 86), (80, 80), (76, 74), (72, 68), (66, 62)):
-        b = _g(q, base, c, r)
-        if b <= 230 * 1024: break
-    return b
-
-
-carta.grava = _leve
 if __name__ == '__main__': banca('asteca', FAZ)

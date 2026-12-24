@@ -3,7 +3,7 @@
 #   bash py.sh oficina/povos/asteca_c.py KEY [KEY …] [--meio | --folha]      → arte/cartas/asteca
 import os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(AQUI)); sys.path.insert(1, AQUI)
-from carta import *
+from asteca_liso import *
 from asteca_a import *
 import asteca_rostos as ro
 

@@ -3,7 +3,7 @@
 #   bash py.sh oficina/povos/asteca_moldura.py [moldura] [verso] [medalha]      → arte/molduras, arte/versos, arte/medalhas (asteca)
 import os, sys, time
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(AQUI))
-from carta import *
+from asteca_liso import *
 from asteca_figuras import *
 
 FUNDO, FUNDO2, CAL = '#9c2416', '#5e120d', '#f0e4c8'                  # (the red of the walls, its deep, the white lime)

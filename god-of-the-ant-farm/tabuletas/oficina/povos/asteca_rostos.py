@@ -3,7 +3,7 @@
 #   bash py.sh oficina/povos/asteca_rostos.py [tochtli xoco itzli citlali] [--meio | --folha]      → arte/gente/asteca
 import os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(AQUI)); sys.path.insert(1, AQUI)
-from carta import *
+from asteca_liso import *
 from asteca_a import *
 
 LR = .0046                                                            # (the line of a bust, in the sheet's metres)

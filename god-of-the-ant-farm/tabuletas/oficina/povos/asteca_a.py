@@ -3,7 +3,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import carta
-from carta import *
+from asteca_liso import *
 from asteca_figuras import *
 import asteca_gente as ag
 import asteca_figuras as af
@@ -1265,13 +1265,6 @@ def aguia():
 FAZ = dict(huitzilopochtli=huitzilopochtli, tlaloc=tlaloc, tezcatlipoca=tezcatlipoca, coatlicue=coatlicue, mictlantecuhtli=mictlantecuhtli, xipe=xipe, xochiquetzal=xochiquetzal,
     chalchiuhtlicue=chalchiuhtlicue, aguia=aguia, macuahuitl=macuahuitl)
 
-_grava = carta.grava
-def leve(q, base, *_):
-    """The same files, as fine as 230 KB allow."""
-    for c, r in ((84, 86), (82, 80), (80, 74), (78, 68), (76, 62), (72, 55)):
-        b = _grava(q, base, c, r)
-        if b <= 230 * 1024: break
-    return b
 
 
-if __name__ == '__main__': carta.grava = leve; banca('asteca', FAZ)
+if __name__ == '__main__': banca('asteca', FAZ)
