@@ -6,6 +6,7 @@ import os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(AQUI), AQUI]
 from relevo import *
 import skia
+from math import cos, sin, pi, radians
 from scipy import ndimage as nd
 import motivos as mo
 import mosaico as ms
@@ -336,37 +337,91 @@ def golfinho(V, p, a, k, cor='#3f679b', barriga='#efe3c6'):
     V.forma(f(cur([(.19, .0), (.12, -.13), (.03, -.20), (.02, -.13), (.09, .02)], 7, True)), cor, vol=.002, larg=k * .04, nivel=.0060); V.forma(f(.017 * np.stack([np.cos(np.arange(12) * pi / 6), np.sin(np.arange(12) * pi / 6)], 1) + [.325, -.012]), '#1b1210', vol=0, larg=.01, nivel=.0060, linha=0, sombra=0); V.traco(f(cur([(.47, -.105), (.38, -.080), (.31, -.066)])), [.0004, .0016, .0004], '#1b2c46')
 
 
-def pinaces(P, n=2048):
-    """Four small panels of pine, painted, to be hung on a wall — pinakes: a wreath left on its nail after the feast, a dolphin over the sea, the poet's long lyre resting, an
-    owl that watches. One strip, a panel after another; each its own ivory ground and its red line."""
-    l = L_PIN; F = Folha(4 * l, l, n / (4 * l), 2, W=n, H=n // 4, cor='#efe5cf', asp=.70, seed=131); g = ruido(F.ny, F.nx, .16 * F.px, 132, 4); veio = ruido(F.ny, F.nx, 5, 133, 3, wy=False); F.c *= (1 + g * .10 + veio * .025)[..., None]; F.z += veio * .00012; V = Vaso(F); c = lambda i: ((i + .5) * l, l / 2)
-    for i in range(4):
-        for d, w, cor in ((.020, .0085, '#8f3a28'), (.034, .0030, '#2c4f82')): F.pinta(M(F, lambda q, p: [mo.ret(q, p, i * l + d, a, (i + 1) * l - d, a + w) for a in (d, l - d - w)] + [mo.ret(q, p, a, d, a + w, l - d) for a in (i * l + d, (i + 1) * l - d - w)]), cor, .95, .62)
-    # the wreath: two boughs of ivy that rise from a knot and nearly meet, hung from a bronze nail
-    x, y = c(0); y += .012; R_ = .136
-    for s in (1, -1): a = np.radians(np.linspace(-88, 82, 30)); ramo(V, np.stack([x + s * R_ * np.cos(a), y + R_ * np.sin(a)], 1), .034, 5 + s)
-    for s in (1, -1): V.traco(cur([(x, y - R_), (x + s * .026, y - R_ - .022), (x + s * .024, y - R_ - .046), (x + s * .052, y - R_ - .062)]), [.007, .011, .010, .012], '#8f3a28', .0040)
-    laco(V, x, y - R_, '#8f3a28', 1.1); V.traco([(x, y + R_ + .012), (x, y + R_ + .040)], .0026, '#8f3a28', .003); V.forma(np.stack([x + .0095 * np.cos(np.arange(14) * pi / 7), y + R_ + .042 + .0095 * np.sin(np.arange(14) * pi / 7)], 1), '#b9883c', vol=.004, larg=.006, nivel=.004)
-    # the dolphin: over three crests, a drop or two after it
-    x, y = c(1); golfinho(V, (x + .010, y + .050), radians(14), .345)
-    for j, (dy, cor) in enumerate((( -.120, '#6f93bd'), (-.150, '#3f679b'), (-.180, '#2c4f82'))): t = np.linspace(-.205, .205, 90); V.traco(np.stack([x + t, y + dy + .013 * np.sin(t * 46 + j * .9)], 1), [.0060, .0170, .0060], cor, .002)
-    for a, b, r_ in ((-.150, -.040, .0065), (-.172, -.004, .0045), (-.128, -.075, .005)): V.forma(np.stack([x + a + r_ * np.cos(np.arange(10) * pi / 5), y + b + r_ * 1.25 * np.sin(np.arange(10) * pi / 5)], 1), '#6f93bd', vol=.002, larg=.004, nivel=.003)
-    # the lyre
-    x, y = c(2); barbito(V, (x + .01, y - .185), radians(-7), .52); fita_pano(V, cur([(x - .066, y + .172), (x - .112, y + .110), (x - .088, y + .020), (x - .128, y - .075), (x - .108, y - .150)]), A(.012, .022, .026, .026, .034), PANO['creme'], 3, 134, nivel=.0070)
-    # the owl on her bough of olive
-    x, y = c(3); B = cur([(x - .195, y - .145), (x - .07, y - .125), (x + .08, y - .135), (x + .195, y - .105)]); r = np.random.default_rng(12); V.traco(B, [.010, .008, .005], '#7a5632', .0030)
+def _oval(x, y, a, b, g=0, n=28): t_ = np.arange(n) * 2 * pi / n; c, s_ = cos(radians(g)), sin(radians(g)); return np.stack([x + a * np.cos(t_) * c - b * np.sin(t_) * s_, y + a * np.cos(t_) * s_ + b * np.sin(t_) * c], 1)
+
+
+def _uvas(V, x, y, k, seed=1, cor=('#5b3560', '#3d2547', '#74497a')):
+    """A bunch of grapes that lies on a board, its stalk and a leaf."""
+    r = np.random.default_rng(seed); V.traco(cur([(x - .62 * k, y + .30 * k), (x - .82 * k, y + .46 * k), (x - .80 * k, y + .66 * k)]), [.10 * k, .07 * k, .09 * k], '#6d4a28', .003)
+    for j, (lin, m) in enumerate(((.0, 7), (.16, 6), (.31, 4), (.44, 2))):
+        for i in range(m): u_ = (i - (m - 1) / 2) * .195 - lin * .25; V.forma(_oval(x + (u_ + r.uniform(-.015, .015)) * k, y + (lin + .09 + r.uniform(-.012, .012)) * k, .098 * k, .094 * k, 0, 16), cor[int(r.integers(3))], vol=.0036, larg=.05 * k, nivel=.0030 + .0007 * j, linha=.5, sombra=.45); V.traco([(x + (u_ - .045) * k, y + (lin + .125) * k), (x + (u_ - .015) * k, y + (lin + .140) * k)], .016 * k, '#c9a9cc')
+
+
+def _figo(V, x, y, k, g=0, cor='#5a3a4e'):
+    f_ = em((x, y), radians(g), k); V.forma(f_(cur([(-.05, 1.0), (.05, 1.0), (.10, .78), (.36, .52), (.44, .22), (.24, .0), (0, -.04), (-.24, .0), (-.44, .22), (-.36, .52), (-.10, .78)], 5, True)), cor, vol=.0050, larg=.3 * k, nivel=.0050, sombra=.5); [V.traco(f_(cur([(a * .10, .80), (a * .30, .45), (a * .20, .05)])), [.010 * k, .030 * k, .006 * k], '#8d6a80') for a in (-1, 0, .9)]
+
+
+def pinaces(P, n=4096):
+    """Eight small panels of pine, painted, to be hung on a wall — pinakes: a boat home at evening, what is on the board when the guests have gone, a partridge at the edge of
+    the barley, the young man whose throw of dregs has never missed (so he says), the long lyre at rest, the owl that watches,
+    a wreath left on its nail, a dolphin. Drawn as one strip, kept as two rows of four; each on a ground of
+    earth — ochre, red, the evening's blue — inside its own line of cream."""
+    l = L_PIN; q_ = 8; F = Folha(q_ * l, l, n / (q_ * l), 2, W=n, H=n // q_, cor='#b98647', asp=.72, seed=131); V = Vaso(F); c = lambda i: ((i + .5) * l, l / 2); X0 = lambda i: i * l; ground = lambda i, cor, y0=0., y1=l, forca=1.: F.pinta(M(F, lambda q, p: [mo.ret(q, p, i * l, y0, (i + 1) * l, y1)]), cor, forca, .74)
+    chapa = lambda pts, cor, **k: V.forma(cur(pts, 8, True) if k.pop('mole', True) else np.asarray(pts, float), cor, **dict(dict(vol=.0008, larg=.03, nivel=.0010, linha=0, sombra=.15), **k))
+    onda = lambda x0, x1, y, a, k, f0, w, cor, nv=.0012: V.traco(np.stack([np.linspace(x0, x1, 90), y + a * np.sin(np.linspace(x0, x1, 90) * k + f0)], 1), w, cor, nv, pontas=(0, 0))
+    # 1. the boat comes in at evening: the headland with its little temple, the sail half furled, three at the oars
+    x, y = c(0); ground(0, '#cf9a55'); ground(0, '#d9ab66', .20, .33, .8); [chapa(_oval(x + .105, .345, r_, r_), cr, mole=False) for r_, cr in ((.058, '#dcb06a'), (.044, '#b9502f'))]
+    chapa([(x - .30, .20), (x - .30, .345), (x - .235, .352), (x - .18, .318), (x - .135, .300), (x - .09, .245), (x - .03, .222), (x + .02, .20)], '#7d5a3c', larg=.04, vol=.003); chapa([(x - .30, .20), (x - .30, .285), (x - .22, .268), (x - .16, .232), (x - .10, .20)], '#5d4331', larg=.03, vol=.003, nivel=.0020)
+    [V.traco([(x - .245 + a, .352), (x - .245 + a, .386)], .0085, '#efe2c2', .003, pontas=(0, 0)) for a in (0, .020, .040)]; V.traco([(x - .256, .351), (x - .194, .351)], .008, '#efe2c2', .0028, pontas=(0, 0)); V.forma(np.array([(x - .258, .386), (x - .192, .386), (x - .225, .405)]), '#a9482c', vol=.001, larg=.01, nivel=.0034)
+    F.pinta(M(F, lambda q, p: [mo.ret(q, p, 0, 0, l, .205)]), '#2f5a86', 1, .66); [onda(.0, l, y_, .0042, k_, f_, w_, cr) for y_, k_, f_, w_, cr in ((.192, 61, 0, .0045, '#86a6c2'), (.166, 52, 1.2, .006, '#4f7ba6'), (.128, 47, 2.6, .0075, '#6d95bb'), (.092, 40, .4, .009, '#23466e'), (.060, 36, 1.9, .010, '#5f89b2'))]
+    e = .150; b_ = lambda q: np.asarray(q, float) * e + np.array([x + .025, .150]); V.traco(b_([(-.10, .15), (-.08, 1.32)]), [.085 * e, .055 * e], '#6b4326', .003); v0, v1 = cur([(-.74, 1.22), (-.40, 1.17), (0, 1.18), (.36, 1.15), (.64, 1.20)], 12), cur([(-.62, .62), (-.28, .46), (.06, .44), (.44, .47), (.80, .66)], 12)
+    m_ = min(len(v0), len(v1)); v0, v1 = v0[:m_], v1[:m_]; V.forma(b_(np.concatenate([v0, v1[::-1]])), '#efe2c4', vol=.006, larg=.05, nivel=.0044)
+    for a in (.13, .37, .61, .85): k0 = int(a * (m_ - 1)); k1 = min(k0 + max(m_ // 9, 2), m_ - 1); V.forma(b_(np.concatenate([v0[k0:k1 + 1], v1[k0:k1 + 1][::-1]])), '#a9482c', vol=.001, larg=.02, nivel=.0062, linha=0, sombra=0)
+    V.traco(b_([(-.80, 1.235), (.70, 1.215)]), .060 * e, '#6b4326', .0070); [V.traco(b_([a, d_]), .012 * e, '#4a3020', .004) for a, d_ in (((-.09, 1.30), (-1.02, .30)), ((-.09, 1.30), (1.02, .42)), ((-.62, .62), (-.80, .22)), ((.80, .66), (.92, .28)))]
+    for a in (-.52, .10, .52): V.forma(b_(_oval(a, .30, .062, .068)), '#e3c39c', vol=.002, larg=.01, nivel=.0050); V.forma(b_(cur([(a - .058, .30), (a - .05, .375), (a + .03, .385), (a + .045, .335), (a - .01, .335), (a - .03, .27)], 4, True)), '#3a241b', vol=.001, larg=.005, nivel=.0056, linha=0); V.forma(b_(cur([(a - .10, .02), (a - .11, .18), (a - .03, .245), (a + .07, .19), (a + .09, .02)], 5, True)), ('#5b83b4', '#d9a852', '#efe2c4')[int(a * 3) % 3], vol=.002, larg=.015, nivel=.0048)
+    V.forma(b_(cur([(-1.10, .60), (-1.16, .40), (-1.06, .14), (-.80, .02), (-.2, -.04), (.45, -.03), (.92, .06), (1.08, .20), (1.18, .17), (1.17, .25), (1.06, .30), (1.12, .56), (1.02, .62), (.90, .26), (.45, .17), (-.2, .14), (-.76, .20), (-.96, .40), (-1.00, .62)], 6, True)), '#7c2f22', vol=.005, larg=.02, nivel=.0062); V.traco(b_(cur([(-.86, .115), (-.2, .06), (.45, .09), (.96, .19)])), .035 * e, '#e0b768', .0070)
+    V.forma(b_(_oval(.95, .185, .040, .036)), '#f3ead4', vol=.001, larg=.005, nivel=.0075, linha=.6); [V.traco(b_([(a + .02, .20), (a - .22, -.28)]), [.030 * e, .036 * e], '#c08a4a', .0078) for a in (-.50, .04, .54)]; [onda(x + .025 + a - .035, x + .025 + a + .035, .112, .003, 90, a * 40, .005, '#e9eef0', .0080) for a in (-.110, -.028, .046)]
+    # 2. the board when they have gone: the jug, two figs, one cut open, the bunch of grapes over the edge
+    x, y = c(1); ground(1, '#8a3a29'); ground(1, '#6d4527', 0, .150); V.traco([(X0(1), .150), (X0(1) + l, .150)], .007, '#d9a25c', .0012, pontas=(0, 0)); V.traco([(X0(1), .112), (X0(1) + l, .112)], .0035, '#50311d', .001, pontas=(0, 0)); chapa([(x - .16, .128), (x - .02, .118), (x + .19, .124), (x + .20, .140), (x + .02, .146), (x - .16, .142)], '#4a2c1b', nivel=.0006)
+    jarro(V, (x - .080, .132), .0, .82, alca=-1); _figo(V, x + .040, .128, .084, 10); _figo(V, x + .112, .122, .078, -24, '#6b4458'); V.forma(_oval(x + .180, .152, .030, .036, -8), '#e6c9a0', vol=.002, larg=.012, nivel=.0068); V.forma(_oval(x + .180, .152, .021, .027, -8), '#b9483c', vol=.0006, larg=.01, nivel=.0072, linha=0, sombra=0); [V.forma(_oval(x + .180 + .012 * cos(a), .152 + .016 * sin(a), .0024, .0024, 0, 8), '#f0d9a0', vol=.0005, larg=.002, nivel=.0078, linha=0, sombra=0) for a in np.arange(9) * 2 * pi / 9]
+    _uvas(V, x + .095, .205, .150, 3); [folhinha(V, (x + a, b_y), radians(g_), k_, cr, .0034) for a, b_y, g_, k_, cr in ((-.005, .300, 150, .070, '#7f9150'), (.022, .312, 70, .060, '#5e7340'))]
+    # 3. the partridge at the barley's edge
+    x, y = c(2); ground(2, '#c78f47'); ground(2, '#9a6a37', 0, .125); V.traco([(X0(2), .125), (X0(2) + l, .125)], .005, '#7a5230', .001, pontas=(0, 0)); r = np.random.default_rng(9)
+    for i in range(8):
+        a = x + (-.215, -.190, -.165, -.128, .150, .178, .205, .222)[i]; h_ = r.uniform(.22, .33); d_ = r.uniform(-.03, .05) * (1 if i < 4 else -1); C = cur([(a, .100), (a + d_ * .2, .100 + h_ * .55), (a + d_, .100 + h_)]); V.traco(C, [.0042, .0026], '#6f6a34', .0014); t0 = C[-1]
+        for j in range(5): [V.forma(em((t0[0] + d_ * .10 * (j - 2), t0[1] - .010 + j * .012), radians(90 + s * 28), .024)(cur([(0, 0), (.45, .18), (1, 0), (.45, -.18)], 4, True)), ('#e6c07a', '#d3a65c')[j % 2], vol=.0012, larg=.004, nivel=.0026, linha=.4) for s in (1, -1)]; [V.traco([t0 + [0, .012 + .008 * j], t0 + [s * (.010 + .004 * j), .060 + .008 * j]], [.0016, .0006], '#ecd092', .0022) for j in range(2) for s in (1, -1)]
+    f_ = em((x + .004, .122), 0, .265)
+    for a in (-.10, .10): V.traco(f_(cur([(a + .02, .30), (a + .05, .16), (a, .02)])), .042 * .265, '#b9432c', .0030); [V.traco(f_([(a, .02), (a + d1, -.03 + d2)]), .026 * .265, '#b9432c', .0032) for d1, d2 in ((.15, .0), (.11, -.05), (-.09, .0))]
+    V.forma(f_(cur([(-.40, .44), (-.66, .42), (-.86, .33), (-.80, .28), (-.58, .27), (-.38, .26)], 6, True)), '#8c5630', vol=.003, larg=.02, nivel=.0034)
+    V.forma(f_(cur([(-.46, .50), (-.20, .72), (.10, .76), (.26, .86), (.30, 1.02), (.40, 1.11), (.53, 1.08), (.585, .98), (.55, .88), (.50, .74), (.46, .50), (.28, .27), (.02, .18), (-.26, .23), (-.44, .36)], 7, True)), '#8fa0a6', vol=.0075, larg=.05, nivel=.0042); V.forma(f_(cur([(-.48, .47), (-.28, .665), (.06, .70), (.24, .60), (.10, .42), (-.18, .33), (-.44, .37)], 7, True)), '#a5764a', vol=.004, larg=.03, nivel=.0066)
+    [V.traco(f_(cur([(-.36 + .11 * i, .425 - .006 * i), (-.28 + .11 * i, .52 + .01 * i), (-.16 + .10 * i, .61 + .006 * i)])), [.004, .010, .004], '#6b4527', .0074) for i in range(4)]; [V.traco(f_(cur([(.06 + .080 * i, .235 + .035 * i), (.125 + .073 * i, .33 + .035 * i), (.135 + .073 * i, .44 + .02 * i)])), [.006, .017, .005], ('#efe2c4', '#3a241b')[i % 2], .0072) for i in range(5)]
+    V.forma(f_(cur([(.33, 1.00), (.46, 1.02), (.565, .94), (.53, .84), (.42, .78), (.34, .84)], 5, True)), '#efe6cf', vol=.001, larg=.02, nivel=.0072, linha=0); V.traco(f_(cur([(.60, .985), (.46, 1.005), (.33, .95), (.30, .82), (.40, .735), (.52, .755)])), [.004, .010, .013, .012, .004], '#33241d', .0076); V.forma(f_(cur([(.565, 1.045), (.70, .985), (.72, .940), (.57, .945)], 5, True)), '#b9432c', vol=.002, larg=.01, nivel=.0070); V.forma(f_(_oval(.475, 1.025, .030, .030)), '#b9432c', vol=.001, larg=.004, nivel=.0082, linha=.4); V.forma(f_(_oval(.478, 1.026, .014, .014)), '#1e1410', vol=.0005, larg=.003, nivel=.0088, linha=0)
+    # 4. the kottabos: he leans back, the cup hooked on a finger; the drop is in the air, the little disc still on its rod
+    x, y = c(3); ground(3, '#7c3324'); V.traco([(X0(3), .078), (X0(3) + l, .078)], .010, '#d9a25c', .0012, pontas=(0, 0)); ground(3, '#5a2a1d', 0, .073)
+    V.traco([(x + .165, .084), (x + .165, .372)], [.0062, .0040], '#d3a24e', .0040, pontas=(0, 0)); V.forma(cur([(x + .118, .080), (x + .212, .080), (x + .196, .094), (x + .172, .104), (x + .158, .104), (x + .134, .094)], 5, True), '#d3a24e', vol=.003, larg=.01, nivel=.0040); V.forma(_oval(x + .165, .238, .040, .0070, 0), '#e6c07a', vol=.001, larg=.006, nivel=.0050); V.forma(_oval(x + .167, .377, .030, .0052, -9), '#efd08a', vol=.001, larg=.004, nivel=.0052)
+    f_ = Figura(V, x - .085, .083, .222, pele=PELE_M, torso=-9, arco=.02, coxa=(-104, -58), canela=(-112, -96), pe=(-14, 2), braco=(-150, 4), ante=(-70, 52), mao=(None, 44), olha=2); f_.leva('t', (-.20, .02), -1, -60); f_.perna('t', '#d9a25c').perna('f', '#d9a25c'); f_.braco('t', 'segura', nivel=.0046); f_.saia(PANO['azule'], [(-.19, -.05), (-.25, -.30), (-.27, -.47)], [(.18, -.03), (.33, -.20), (.32, -.44)], n=8, seed=71); f_.corpete(PANO['azule'], seed=72); f_.cinto('#d9a852')
+    fita_pano(V, f_.m([(-.10, .47), (-.22, .38), (-.30, .16), (-.34, -.10), (-.36, -.36)]), np.array([.09, .13, .15, .16, .17]) * .222, PANO['ocre'], 4, 73, nivel=.0062); f_.cabeca(cab('castanho', **HERA), cabelo='crespo', fita='louro', boca=.4); f_.braco('f', 'segura', nivel=.0070); f_.manga('f', PANO['azule'], .36, .05); p = f_.m(f_.palma('f', .075)); taca(V, p + np.array([.004, .010]), -.62, .30)
+    [V.forma(_oval(p[0] + a, p[1] + b, r_ * .8, r_ * 1.3, -30), '#d98a6a', vol=.001, larg=.003, nivel=.0060, linha=.5) for a, b, r_ in ((.052, .052, .0058), (.072, .066, .0042), (.088, .070, .0030))]
+    # 5. the lyre at rest, its strap hanging
+    x, y = c(4); ground(4, '#33527a'); V.traco([(x + .035, y + .222), (x + .060, y + .150)], .0035, '#d9a25c', .003); fita_pano(V, cur([(x - .040, y + .176), (x - .105, y + .130), (x - .150, y + .040), (x - .128, y - .060), (x - .160, y - .150)]), A(.012, .024, .030, .030, .040), PANO['ocre'], 3, 134, nivel=.0040); barbito(V, (x + .020, y - .172), radians(-7), .575); laco(V, x - .034, y + .186, '#a9482c', .9)
+    # 6. the owl on her bough of olive, at night
+    x, y = c(5); ground(5, '#23405f'); B = cur([(x - .190, y - .145), (x - .07, y - .125), (x + .08, y - .135), (x + .190, y - .105)]); r = np.random.default_rng(12); V.traco(B, [.010, .008, .005], '#8a6238', .0030)
     for q in range(1, len(B) - 1, 3):
         for s in (1, -1):
             if not (s > 0 and abs(B[q][0] - x) < .075): folha_oliva(V, B[q], s * r.uniform(.65, 1.1), r.uniform(.062, .082), ('#7d8f55', '#a9b48a', '#5f7444')[(q + s) % 3])
-    coruja(V, x - .010, y - .122, .275, gira=-8, olho=2, cor=('#e6d3ac', '#8a6238', '#5d3d24'), seed=5)
-    F.mao(.00012, .02); F.gasta('#d9c9a4', .28, .10, .010)
-    for i, k in enumerate(('grinalda', 'golfinho', 'lira', 'coruja')): P.mural('pinax-' + k, 'pinaces', (i / 4 + .001, .004, (i + 1) / 4 - .001, .996), (l, l))
-    return F.assa(1.2)
+    coruja(V, x - .010, y - .122, .275, gira=-8, olho=2, cor=('#d9c49a', '#8a6238', '#5d3d24'), seed=5)
+    # 7. the wreath: two boughs of ivy that rise from a knot and nearly meet, hung from a bronze nail
+    x, y = c(6); y += .012; R_ = .140; ground(6, '#c4893f')
+    for s in (1, -1): a = np.radians(np.linspace(-88, 82, 30)); ramo(V, np.stack([x + s * R_ * np.cos(a), y + R_ * np.sin(a)], 1), .036, 5 + s)
+    for s in (1, -1): V.traco(cur([(x, y - R_), (x + s * .026, y - R_ - .022), (x + s * .024, y - R_ - .046), (x + s * .052, y - R_ - .062)]), [.007, .011, .010, .012], '#8f3a28', .0040)
+    laco(V, x, y - R_, '#8f3a28', 1.1); V.traco([(x, y + R_ + .012), (x, y + R_ + .040)], .0026, '#8f3a28', .003); V.forma(_oval(x, y + R_ + .042, .0095, .0095), '#7a4a1c', vol=.004, larg=.006, nivel=.004)
+    # 8. the dolphin over three crests, a drop or two after it
+    x, y = c(7); ground(7, '#8a3a29'); ground(7, '#23466e', 0, .178); golfinho(V, (x + .010, y + .050), radians(14), .365)
+    for j, (dy, cor) in enumerate(((-.108, '#8fb0cc'), (-.146, '#4f7ba6'), (-.188, '#6d95bb'))): onda(X0(7), X0(7) + l, y + dy, .012, 46, j * .9, (.010, .013, .013)[j], cor, .002)
+    [V.forma(_oval(x + a, y + b, r_, r_ * 1.25), '#a9c6dc', vol=.002, larg=.004, nivel=.003) for a, b, r_ in ((-.150, -.040, .0065), (-.172, -.004, .0045), (-.128, -.075, .005))]
+    # (the line of cream that shuts each of them, and the wood that shows through the paint)
+    for i in range(q_):
+        for d, w, cor in ((.012, .0100, '#e3cfa2'), (.0255, .0028, '#3a241b')): F.pinta(M(F, lambda q, p: [mo.ret(q, p, i * l + d, a, (i + 1) * l - d, a + w) for a in (d, l - d - w)] + [mo.ret(q, p, a, d, a + w, l - d) for a in (i * l + d, (i + 1) * l - d - w)]), cor, .95, .62)
+        F.pinta(M(F, lambda q, p: [mo.ret(q, p, i * l, a, (i + 1) * l, a + .012) for a in (0, l - .012)] + [mo.ret(q, p, a, 0, a + .012, l) for a in (i * l, (i + 1) * l - .012)]), '#5a3b26', 1, .7)
+    g_ = ruido(F.ny, F.nx, .16 * F.px, 132, 4); veio = ruido(F.ny, F.nx, 5, 133, 3, wy=False); F.c *= (1 + g_ * .12 + veio * .035)[..., None]; F.z += veio * .00010
+    F.mao(.00012, .02); F.gasta('#a98a5c', .30, .10, .010)
+    for i, k in enumerate(('barco', 'uvas', 'perdiz', 'cotabo', 'lira', 'coruja', 'grinalda', 'golfinho')): u, v = i % 4, 1 - i // 4; P.mural('pinax-' + k, 'pinaces', ((u + .003) / 4, (v + .004) / 2, (u + .997) / 4, (v + .996) / 2), (l, l))
+    return tuple(np.concatenate([q[:, :n // 2], q[:, n // 2:]]) for q in F.assa(1.2))
 
 
 FAZ = dict(faixas=faixas, mosaico=mosaico, listas=listas, tabuado=tabuado, pinaces=pinaces)
 w, j = (lambda q, *f: ('webp', q, *f)), (lambda q: ('jpeg', q))
 # (what is small and steep goes in JPEG 4:4:4: WebP takes a fifth of the steepness at any quality. The frieze keeps WebP — JPEG's squares
 # show on its quiet red — and is baked that much steeper: FORCA)
-GUARDA = dict(faixas=dict(set='faixas-corte', heroi=1, a=w(74), n=w(70), o=w(22, 2)), mosaico=dict(set='mosaico-festa', heroi=1, a=w(24, 2), n=j(10), o=w(10, 10)), listas=dict(a=w(44), n=j(20), o=w(20, 4)), tabuado=dict(a=w(48), n=j(24), o=w(20, 4)), pinaces=dict(a=w(66), n=w(56), o=w(20, 4)))
+GUARDA = dict(faixas=dict(set='faixas-corte', heroi=1, a=w(66), n=w(62), o=w(22, 2)), mosaico=dict(set='mosaico-festa', heroi=1, a=w(20, 2), n=j(10), o=w(10, 10)), listas=dict(a=w(44), n=j(20), o=w(20, 4)), tabuado=dict(a=w(48), n=j(24), o=w(20, 4)), pinaces=dict(a=w(60), n=w(20), o=w(16, 4)))
 if __name__ == '__main__': of.banca(FAZ, GUARDA, '-2')

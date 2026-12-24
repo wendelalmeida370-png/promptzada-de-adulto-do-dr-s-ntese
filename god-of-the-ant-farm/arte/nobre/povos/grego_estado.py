@@ -18,7 +18,7 @@ import grego as g
 from grego import outra, volta, petalas, pata, hipocampo, cheia
 from grego_porta import golfinho, redondo
 
-A = Atelie('grego', grupo='corte', sufixo='-3', Q={'estado': dict(a=46, n=46, o=60), 'camara': dict(a=52, n=50, o=60), 'cofres': dict(a=44, n=44, o=56), 'porta-forte': dict(a=72, n=58, o=46)}, relevo=dict(estado=.5, camara=.5, cofres=.5))
+A = Atelie('grego', grupo='corte', sufixo='-3', Q={'estado': dict(a=46, n=('webp', 66), o=60), 'camara': dict(a=52, n=44, o=60), 'cofres': dict(a=44, n=36, o=56), 'porta-forte': dict(a=72, n=58, o=46)}, relevo=dict(estado=.5, camara=.5, cofres=.5))
 feito, assado, guarda = A.feito, A.assado, A.guarda
 SO = [k for k in os.environ.get('SO', '').split(',') if k]; TAM = int(os.environ.get('TAM', 1024)); FINO = float(os.environ.get('FINO', 1.5 if TAM >= 1024 else 2))  # (a draft: coarser steps)
 q90 = math.pi / 2; ESP = f.ESPELHO; DG = lambda *k: np.diag([*k, 1.0])
@@ -149,7 +149,7 @@ def gabinete(b):
     b.monta('mesa-gabinete', ('g-tampo', *[T(0, yt, 0) @ DG(sx, 1, sz) for sx in (1, -1) for sz in (1, -1)]), ('g-beira', *[T(-.6 + .4 * i, yt - E_ / 2, .4) for i in range(4)], *[T(0, 0, 0, math.pi) @ T(-.6 + .4 * i, yt - E_ / 2, .4) for i in range(4)], *[T(0, 0, 0, s_ * q90) @ T(x, yt - E_ / 2, .8) for s_ in (1, -1) for x in (-.2, .2)]), ('g-avesso', T(0, yt - E_, 0, 0, q90)),
             ('g-saia', T(.33, .668, Z + .010), ESP @ T(.33, .668, Z + .010), T(0, 0, 0, math.pi) @ T(.33, .668, Z + .010), T(0, 0, 0, math.pi) @ ESP @ T(.33, .668, Z + .010), *[T(0, 0, 0, s_ * q90) @ e_ @ T(.142, .668, X + .010) @ DG(.43, 1, 1) for s_ in (1, -1) for e_ in (np.eye(4), ESP)]), ('g-bloco', *[T(sx * X, .668, sz * Z) for sx in (1, -1) for sz in (1, -1)]),
             ('g-gaveta', T(0, .668, -Z - .028, math.pi)), ('argola', *[T(x, .654, -Z - .040, math.pi, .25) for x in (.15, -.15)]), ('g-perna', *[M @ DG(1, 1, .80) for M in legs]), ('g-travessa', *[M for sx in (1, -1) for M in (T(sx * X, .153, 0) @ mat(rot_x(-q90)) @ T(0, -.260, 0), T(sx * X, .153, 0) @ mat(rot_x(q90)) @ T(0, -.260, 0))]),
-            anc=dict(apoio1=(0, yt, 0, 1.30, .50), apoio2=(-.50, yt, 0, .34, .50), apoio3=(.50, yt, 0, .34, .50)))
+            anc=dict(apoio1=(0, yt, 0, .60, .50), apoio2=(-.50, yt, 0, .34, .50), apoio3=(.50, yt, 0, .34, .50)))
     b.perto['mesa-gabinete'] = [((.45, .70, .35), 1.0, 25, 25), ((.70, .25, .32), 1.1, 40, 8), ((0, .68, -.35), 1.1, 180, 8)]
 
 
@@ -269,7 +269,7 @@ def arquivo(b):
     pos = lambda i, r: (-.6 + .2 * i, y2 + .1 + .2 * r); sel = lambda k: [T(*pos(i, r), zf) @ DG(-1 if (i + r) % 3 == 0 else 1, -1 if (i * 2 + r) % 4 > 1 else 1, 1) @ T(-.9 * k, 0, 0) for i, r in red if (i * 3 + r * 5) % 2 == k]
     anc = {}; z_ = zf - .17
     for i, r in qx: anc['nicho%d' % (len(anc) + 1)] = (round(-.56 + .28 * i, 3), y0 + .14 + .28 * r, z_, .236, .236, .33)
-    for i, r in red: x, y = pos(i, r); anc['nicho%d' % (len(anc) + 1)] = (round(x, 3), round(y, 3), z_, .146, .146, .33)
+    for i, r in red: x, y = pos(i, r); anc['nicho%d' % (len(anc) + 1)] = (round(x, 3), round(y, 3), z_, .105, .105, .33)
     b.monta('estante-arquivo', ('a-redonda', *sel(0)), ('a-redonda2', *sel(1)), ('a-quadra', *[T(-.56 + .28 * i, y0 + .14 + .28 * r, zf) @ DG(-1 if (i + r) % 2 else 1, -1 if i % 3 == 1 else 1, 1) for i, r in qx]), ('a-friso', T(.35, (y1 + y2) / 2, zf), ESP @ T(.35, (y1 + y2) / 2, zf)), ('a-pilar', T(.735, y0 + D_h(b, 'a-pilar') / 2, zf + .004), T(-.735, y0 + D_h(b, 'a-pilar') / 2, zf + .004)),
             ('a-lado', T(.770, y0 + D_h(b, 'a-lado') / 2, -.0125, q90), ESP @ T(.770, y0 + D_h(b, 'a-lado') / 2, -.0125, q90)), ('a-costas', T(0, .85, -.215, math.pi), T(0, .85, zf - .338)), ('a-soco', T(0, 0, -.010)), ('a-cornija', T(0, y3, -.010)), ('a-timpano', T(0, yp, ti), ESP @ T(0, yp, ti), T(0, yp, -.200, math.pi), ESP @ T(0, yp, -.200, math.pi)), ('a-empena', em, ESP @ em), ('a-coruja', T(0, yp + .002, ti + .016) @ mat(s=.96)), ('a-palma', T(0, 2.022, .195) @ DG(.74, .74, 1), T(.745, yp + .030, .195) @ DG(.70, .70, 1), T(-.745, yp + .030, .195) @ DG(.70, .70, 1)), anc=anc)
     b.perto['estante-arquivo'] = [((0, 1.82, .15), 1.2, 12, 0), ((.35, 1.15, .19), 1.2, 20, 5), ((-.4, .55, .19), 1.2, -25, 8), ((.77, 1.0, 0), 1.9, 75, 5)]
@@ -486,8 +486,8 @@ def cama(b):
     def virada(sx, sz, det): X, Y, Z, S = colcha(sx, sz, det); t_ = (Z - (ZF - .175)) / .179; e_ = .013 * np.sqrt(np.clip(1 - (2 * t_ - 1) ** 6, 0, 1)); n_ = np.clip((S - pl) / .058, 0, math.pi / 2); return f.grade(np.stack([X + np.sin(n_) * e_, Y + np.cos(n_) * e_, Z], -1), vira=True, uv=np.stack([S, -Z], -1), A=cl(S, Z) if det else None)
     b.poe('b-virada', virada(D1(0, Sm - .012, .0026), D1(ZF - .175, ZF + .004, .0022), True), virada(np.append(leS[:-1], Sm - .012), vz, False), id=7, gaiola=.010, peso=.62)
     almofada(b, 'b-travesseiro', .560, .340, .150, 3, ((.225, .010), (.200, .004))); g_ = [np.eye(4), ESP]; zc = ZC + .012
-    b.monta('cama-casal', ('b-poste', T(X, 0, ZC), T(-X, 0, ZC)), ('b-pe', T(X, 0, ZP), T(-X, 0, ZP)), ('b-cisne', *[k @ T(0, 0, zc + .014) for k in g_]), ('b-dorso', *[k @ T(0, 0, zc - .016, math.pi) for k in g_]), ('b-crista', *[k @ T(0, 0, zc - .001) for k in g_]), ('b-palma', T(0, float(TOP(np.array(0.))) + .022, zc - .001)), ('b-pezeira', *[k @ T(0, .270, ZP + .016) for k in g_], *[k @ T(0, .270, ZP - .016, math.pi) for k in g_]), ('b-travessa', T(0, .580, ZP), T(0, .262, ZP)), ('b-longarina', T(.606, .330, 0), T(-.606, .330, 0)),
-            ('b-colcha', *g_), ('b-lencol', *g_), ('b-virada', *g_), ('b-travesseiro', T(.298, .556, -.690, .04, .30), T(-.298, .556, -.695, -.05, .30)), ('b-travesseiro-corda', T(.298, .556, -.690, .04, .30), T(-.298, .556, -.695, -.05, .30)), anc=dict(apoio1=(0, .512, .30, 1.0, .9)))
+    b.monta('cama-casal', ('b-poste', T(X, 0, ZC), T(-X, 0, ZC)), ('b-pe', T(X, 0, ZP), T(-X, 0, ZP)), ('b-cisne', *[k @ T(0, 0, zc + .014) for k in g_]), ('b-dorso', *[k @ T(0, 0, zc - .016, math.pi) for k in g_]), ('b-crista', *[k @ T(0, 0, zc - .001) for k in g_]), ('b-palma', T(0, float(TOP(np.array(0.))) + .022, zc - .001)), ('b-pezeira', *[k @ T(0, .270, ZP + .016) for k in g_], *[k @ T(0, .270, ZP - .016, math.pi) for k in g_]), ('b-travessa', T(0, .580, ZP), T(0, .262, ZP)), ('b-longarina', T(.606, .330, 0), T(-.606, .330, 0)), anc=dict(apoio1=(0, .512, .30, 1.0, .9)))
+    b.monta('cama-roupa', ('b-colcha', *g_), ('b-lencol', *g_), ('b-virada', *g_), ('b-travesseiro', T(.298, .556, -.690, .04, .30), T(-.298, .556, -.695, -.05, .30)), ('b-travesseiro-corda', T(.298, .556, -.690, .04, .30), T(-.298, .556, -.695, -.05, .30)))   # (its linen, a model of its own: wool, hide or reed, as the people has)
     b.perto['cama-casal'] = [((0, .95, -.9), 1.5, 0, 8), ((-.3, .55, -.6), 1.4, 40, 30), ((.62, .45, .8), 1.4, 40, 12), ((0, .9, -.95), 1.9, 180, 5)]
 
 

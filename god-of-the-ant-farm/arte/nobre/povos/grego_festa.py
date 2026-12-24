@@ -11,7 +11,7 @@ from atelie import Atelie
 from scipy import ndimage as nd
 from forma import Peca, TAU, le_img, mat, rot_x, rot_y, rot_z, v3, u, tira
 
-A = Atelie('grego', grupo='corte', herois=('cratera',), Q=dict(leito=dict(a=54, n=52, o=62), movel=dict(a=54, n=52, o=62), cratera=dict(a=56, n=58, o=66), loica=dict(a=58, n=52, o=62)), relevo=dict(leito=.45, movel=.45, cratera=.4, loica=.45))
+A = Atelie('grego', grupo='corte', herois=('cratera',), Q=dict(leito=dict(a=54, n=44, o=56), movel=dict(a=52, n=44, o=56), cratera=dict(a=56, n=58, o=66), loica=dict(a=58, n=('webp', 66), o=62)), relevo=dict(leito=.45, movel=.45, cratera=.4, loica=.45))
 feito, assado, guarda = A.feito, A.assado, A.guarda
 AZUL, VERM, LA = '#1f3f6e', '#8f3a28', '#ddd0b4'
 T4 = lambda x, y, z, r=0.0, rx=0.0: mat(rot_y(r) @ rot_x(rx), (x, y, z)); D4 = lambda *k: np.diag([*k, 1.0]); Q90 = math.pi / 2
@@ -186,9 +186,20 @@ def golfinho(w=.16, h=.10, px=.0003):
     D = f.distancia(M > .5, w); X, Y = np.meshgrid((np.arange(nx) + .5) * px, h - (np.arange(ny) + .5) * px); li = f.risco(X, Y, L([(.038, .044), (.066, .060), (.096, .064), (.128, .054)]), .0010); ol = P(.0022, .0014, np.hypot(X - .1235, Y - .0585)); M = np.clip(D / .0008 + .5, 0, 1); return (M * (1 - np.maximum(li, ol))).astype(np.float32), (M * (.45 + .55 * f.domo(np.maximum(D, 0), .014))).astype(np.float32)
 
 
-def afunda(V, c=(-.72, 0, .72), k=.017):
-    """Where three people lie, evening after evening."""
-    return k * sum(np.exp(-((V[:, 0] - x) / .19) ** 4) for x in c) * np.exp(-((V[:, 2] - .03) / .30) ** 4)
+def afunda(V):
+    """What gives in the mattress: a hollow where each of the diners lies, evening after evening, another under each cushion, and its edge
+    that yields between them. (From the mattress's own middle; one half of it is the other's mirror.)"""
+    x, z = np.abs(V[:, 0]), V[:, 2]; return .030 * np.exp(-((x - .54) / .185) ** 4) * np.exp(-((z - .06) / .33) ** 4) + .016 * (np.exp(-((x - .19) / .15) ** 4) + np.exp(-((x - .86) / .13) ** 4)) * np.exp(-(z / .37) ** 6) + .011 * (.5 - .5 * np.cos(x * 9.6)) * P(.24, .40, np.abs(z)) + .010 * P(.80, .985, x)
+
+
+def manta(nx, nz, det, L=.50):
+    """A woollen throw left over the couch's foot: it lies in the hollow of the mattress, turns over its edge and hangs before the rail by its own weight,
+    in four folds; the hem lower where the cloth is free. x across it, from its middle; z, y the couch's own. Its long edges come down to what they lie on."""
+    c = f.suave([(-.345, .500), (-.20, .5115), (.0, .5115), (.20, .5115), (.330, .5110), (.388, .503), (.4240, .474), (.4320, .440), (.4375, .400), (.4405, .330), (.4410, .262)], 400); X, S = np.meshgrid(np.linspace(-L / 2, L / 2, nx + 1), np.linspace(0, 1, nz + 1), indexing='ij'); q = f.reparte(c, nz + 1); Z, Y = np.broadcast_to(q[:, 0], X.shape).copy(), np.broadcast_to(q[:, 1], X.shape).copy()
+    cai = np.clip((.470 - Y) / .19, 0, 1); em_cima = P(.42, .36, Z); u_ = X / L * 2; on = np.sin(X * 47 + .7 * np.sin(X * 19 + 1)) * .62 + .38 * np.sin(X * 29 + 2.1); Y = Y - em_cima * afunda(np.stack([(X - .565).ravel(), 0 * X.ravel(), Z.ravel()], 1)).reshape(X.shape); be = 1 - np.abs(u_) ** 12
+    Z = Z + cai ** .8 * (on + .9) * .0075 - (1 - be) * .006 * cai; Y = Y + (on * .010 - .018 * u_ ** 2) * cai ** 2 + be * .0065 * em_cima - (1 - be) * .004 * em_cima
+    if det: r = np.sin(X * 21 + 2.4 * np.sin(Z * 9 + 1) + Z * 7) * np.sin(Z * 13 + 1.7 * np.sin(X * 11)); Y = Y + .0042 * r * be * em_cima * P(0, .05, .36 - Z); Z = Z + .0016 * np.sin(X * 130 + 3 * np.sin(Y * 40)) * cai
+    return f.grade(np.stack([X, Y, Z], -1), uv=np.stack([X + L / 2, -np.broadcast_to(np.linspace(0, .98, nz + 1), X.shape)], -1), A=dict(couro=0 * X.ravel(), cord=0 * X.ravel()) if det else None)
 
 
 def _leito(tam):
@@ -241,13 +252,19 @@ def _leito(tam):
     def rc(fc, a, b):
         if fc in 'Yy': return .0016 * np.sin(a * 60 + 2.2 * np.sin(b * 13)) * np.sin(b * 23 + 1.3 * np.sin(a * 9)), dict(cord=0 * a)
         L = ZL * 2 if fc in 'Xx' else 9; co = f.domo(.0052 - np.abs(np.abs(b) - .044), .0052); s = a * 150 + 2.0 * np.sin(a * 23); return co * .0070 + .0030 * np.abs(np.sin(s)) * np.exp(-np.abs(np.abs(b) - .040) / .016) * (co < .05) + .010 * np.cos(np.clip(b / .060, -1, 1) * Q90), dict(cord=P(.08, .3, co))
-    def dob(V): V = V.copy(); k = P(-.02, .05, V[:, 1]); V[:, 1] -= k * (afunda(V, (-.74, 0, .74)) + .006 * np.exp(-(V[:, 0] / .012) ** 2) * 0); V[:, 1] += .004 * k * np.sin(V[:, 0] * 8.5) * np.sin(V[:, 2] * 6 + 1); return V
-    Hc, Dc = .116, .800; a = bloco(2 * XM, Hc, Dc, .022, (1100, 60, 420), rc, dob, faces='XxYZz', quina=8, meio=True); l = liso(bloco(2 * XM, Hc, Dc, .022, (14, 2, 6), None, dob, faces='XxYZz', quina=2, meio=True), 75); add('colchao', a, l, [T4(CM, .4500, 0), T4(CM, .4500, 0) @ D4(-1, 1, 1)], id=7, gaiola=.022, peso=.80)
+    def dob(V): V = V.copy(); k = P(-.03, .05, V[:, 1]); V[:, 1] -= k * afunda(V); V[:, 1] += .004 * k * np.sin(V[:, 0] * 8.5) * np.sin(V[:, 2] * 6 + 1); V[:, 2] += np.sign(V[:, 2]) * P(.36, .40, np.abs(V[:, 2])) * (.35 * afunda(V) * k + .0035 * np.sin(np.abs(V[:, 0]) * 14 + 1)); return V
+    Hc, Dc = .122, .800; a = bloco(2 * XM, Hc, Dc, .036, (1100, 60, 420), rc, dob, faces='XxYZz', quina=12, meio=True); l = liso(bloco(2 * XM, Hc, Dc, .036, (12, 1, 4), None, dob, faces='XxYZz', quina=2, meio=True), 80);
+    a_, l_ = manta(420, 700, 1), liso(manta(10, 13, 0), 80); sg = np.sign(a_.normais()[:, 1].sum())
+    if sg < 0: a_.F = a_.F[:, ::-1]; l_ = liso(f.Malha(l_.V, l_.tri()[:, ::-1], uv=l_.uv), 80)
+    add('manta', a_, l_, [T4(-.620, 0, 0)], id=14, gaiola=.016, peso=.80); add('colchao', a, l, [T4(CM, .4500, 0), T4(CM, .4500, 0) @ D4(-1, 1, 1)], id=7, gaiola=.022, peso=.80)
     # the cushions: under each left elbow; two makes, a hollow where the arm goes
-    W_, D_, H_ = .32, .70, .172; K1, K2 = T4(.812, .572, 0) @ mat(rot_z(.13)), T4(.135, .563, -.012, -.05); ap = lambda x, z: .034 * np.exp(-((x + .03) / .085) ** 2 - ((z - .10) / .16) ** 2)
+    W_, D_, H_ = .32, .70, .172; K1, K2 = T4(.812, .560, 0) @ mat(rot_z(.13)), T4(.135, .551, -.012, -.05); ap = lambda x, z: .034 * np.exp(-((x + .03) / .085) ** 2 - ((z - .10) / .16) ** 2)
     for nome, i in (('almofada-a', 10), ('almofada-b', 11)): a = almofada(W_, D_, H_, (260, 520), aperta=ap); l = liso(almofada(W_, D_, H_, (8, 12), aperta=ap), 80); add(nome, a, l, [K1] if i == 10 else [K2], id=i, gaiola=.016, peso=.95)
     a = almofada(W_, D_, H_, (200, 360), lado=-1); l = liso(almofada(W_, D_, H_, (6, 8), lado=-1), 80); on = [K1, K2]; add('forro', a, l, on, id=12, gaiola=.016, peso=.42); add('cordel', cordel(W_, D_, .0052, 700, 420).marca(cord=1), liso(cordel(W_, D_, .0058, 20), 100), on, id=13, gaiola=.006, peso=.7)
     p[:] = [q for q in p if q is not None]; dens = f.empacota(p, tam, 4); n_ = {q.nome: len(q.leve.tri()) * len(q.vezes) for q in p}; print('  densidade %.0f pontos/m, %d tri' % (dens, sum(n_.values())), n_, flush=True); return p, f.grava(p, tam, ('ouro', 'marfim', 'azul', 'couro', 'cord'), ao_longe=.30, ao_perto=.015), dens
+
+
+ROUPA = ('manta', 'colchao', 'almofada-a', 'almofada-b', 'forro', 'cordel')   # (what is laid on the couch, a model of its own: of wool, of hide or of reed, as its people has — js/sala-grego-corte.js)
 
 
 def lista(T, x, faixas, base):
@@ -284,8 +301,12 @@ def leito(tam=1024):
     fa += [(-1, .016, '#a07b42'), (.454, .486, '#a07b42'), (.896, .912, '#23406b')]; cor = lista(T, q, fa, '#cdbd98'); k = T.id(7); tecido(T, cor, k, 31)
     cd = T['cord']; tecido(T, np.broadcast_to(t.lin('#264a78'), cor.shape), k * cd, 33, .0016); tecido(T, np.broadcast_to(t.lin('#c08f3e'), cor.shape), T.id(13), 34, .0016)
     for i, (gr, a_, b_) in ((10, ('#1f4474', '#e2d3b0', '#17335a')), (11, ('#96341f', '#e6d6b2', '#7a2616'))): c, h = bordado(T, x, z, .32, .70, gr, a_, b_); k = T.id(i); tecido(T, c, k, 36 + i); T.alt += h * k
-    tecido(T, np.broadcast_to(t.lin('#7e2a19'), cor.shape), T.id(12), 40); pn = T.id(7, 10, 11, 12, 13); T.suja('#2a1a0e', .55, .10, np.where(ou > .5, .25, 1) * (1 - .55 * pn)); T.gasta(.32, 1.2, mask=1 - .6 * pn); T.poe(t.ouro(T, rug=.28, falha=.03), ou * (1 - pn)); tex = T.fim(ao=.92)
-    guarda('leito', dict(leito=dict(t=tex)), {'leito-banquete': dict(lods=f.lods(p), anc=dict(colchao=(CM, .50, 0, 1.97, .80), cotovelo1=(.78, .62, .05), cotovelo2=(.105, .61, .05)))})
+    tecido(T, np.broadcast_to(t.lin('#7e2a19'), cor.shape), T.id(12), 40)
+    # (the throw: saffron, a running border of blue at its long edges, three lines at the hem)
+    c = lista(T, np.abs(x), [(.196, .204, '#23406b'), (.212, .240, '#23406b')], '#b27a2f'); fm = T.id(14); den = np.abs((z + y) / .030 % 1 - .5) * 2; c = t.mist(c, t.lin('#e2d3b0'), (P(.0275, .0255, np.abs(np.abs(x) - .226) + .0135 * den + .014) * (np.abs(x) > .20)).astype(np.float32))
+    for a_, b_, cr in ((.276, .284, '#23406b'), (.292, .300, '#7a2616'), (.308, .316, '#23406b')): c = t.mist(c, t.lin(cr), (P(a_ - .001, a_ + .001, y) * P(b_ + .001, b_ - .001, y)).astype(np.float32))
+    tecido(T, c, fm, 47, .0022); pn = T.id(7, 10, 11, 12, 13, 14); T.suja('#2a1a0e', .55, .10, np.where(ou > .5, .25, 1) * (1 - .55 * pn)); T.gasta(.32, 1.2, mask=1 - .6 * pn); T.poe(t.ouro(T, rug=.28, falha=.03), ou * (1 - pn)); tex = T.fim(ao=.92)
+    guarda('leito', dict(leito=dict(t=tex)), {'leito-banquete': dict(lods=f.lods([q for q in p if q.nome not in ROUPA]), anc=dict(colchao=(CM, .50, 0, 1.97, .80), cotovelo1=(.78, .62, .05), cotovelo2=(.105, .61, .05))), 'leito-roupa': dict(lods=f.lods([q for q in p if q.nome in ROUPA]))})
 
 
 # ------------------------------ the little table, the sideboard, the dais ------------------------------
@@ -389,7 +410,8 @@ def _movel(tam):
     ys, LS = .660, .400; Ps, Cs = f.perfil(('p', .013, 0), ('r', .015, .018, .45, 3), ('p', .011, .020), ('p', .021, .023), ('r', .021, .031, .5, 3), ('p', .012, .034), ('c', .023, .130, .1, 4), ('p', .023, .134), ('r', .023, .144, .5, 3), ('p', .013, .148), ('p', .013, .190), ('c', .024, .270, .1, 4), ('p', .024, .276), ('r', .024, .300, .5, 3), ('p', .020, .302), ('p', .020, .356), ('r', .024, .366, .5, 3), ('p', .001, .372), h=.0010)
     def rs(U, V, an, y):
         k = ((y > .023) & (y < .031)) | ((y > .134) & (y < .144)) | (y > .357); k3 = (y > .050) & (y < .127); H = le_img(FO, an / TAU * 6, 1 - np.clip((y - .050) / .077, 0, 1), 1.0, 1.0) * k3; k4 = (y > .200) & (y < .268); H2 = le_img(FO, an / TAU * 6, 1 - np.clip((y - .200) / .068, 0, 1), 1.0, 1.0) * k4; return (H + H2) * .0022, dict(ouro=k.astype(float), marfim=P(.10, .25, H + H2))
-    sx, sz = .175, .165; zb = -.12; add('perna', f.torno(Ps, 280, rs), f.torno_leve(Cs, 9), [T4(x, HE, z + zb) for x in (sx, -sx) for z in (sz, -sz)], mo='estrado', id=5, gaiola=.006)
+    sx, sz = .175, .165; zb = -.40;  # (the stool behind who plays: the middle of the dais is the place he stands on)
+    add('perna', f.torno(Ps, 280, rs), f.torno_leve(Cs, 9), [T4(x, HE, z + zb) for x in (sx, -sx) for z in (sz, -sz)], mo='estrado', id=5, gaiola=.006)
     a, b = ripa(2 * sx - .030, 340, rb); add('barra', a, b, [T4(0, HE + .329, zb + s * sz, 0 if s > 0 else math.pi) for s in (1, -1)], mo='estrado', id=3, gaiola=.007); a, b = ripa(2 * sz - .030, 320, rb); add('barra2', a, b, [T4(s * sx, HE + .329, zb, s * Q90) for s in (1, -1)], mo='estrado', id=4, gaiola=.007); Pu, Cu = f.perfil(('p', .0080, -.165), ('p', .0100, 0), ('p', .0080, .165), h=.0012); add('trava3', f.torno(Pu, 120), f.torno_leve(Cu, 7), [T4(s * sx, HE + .165, zb) @ mat(rot_x(Q90)) for s in (1, -1)] + [T4(0, HE + .165, zb) @ mat(rot_z(Q90)) @ D4(1, 1.04, 1)], mo='estrado', id=5, gaiola=.005)
     a, b = f.caixa_alta(2 * sx + .010, .012, 2 * sz + .010, .002, .004), f.caixa(2 * sx + .010, .012, 2 * sz + .010, 0); add('assento0', a, b, [T4(0, HE + .345, zb)], mo='estrado', id=3, gaiola=.006, peso=.4)
     ap = lambda x, z: .020 * np.exp(-(x / .13) ** 2 - (z / .12) ** 2); a = almofada(.40, .37, .092, (300, 300), aperta=ap); l = liso(almofada(.40, .37, .092, (10, 10), aperta=ap), 80); vq = [T4(0, HE + .392, zb)]; add('assento', a, l, vq, mo='estrado', id=9, gaiola=.012, peso=.9); add('assento2', almofada(.40, .37, .092, (120, 120), lado=-1), liso(almofada(.40, .37, .092, (6, 6), lado=-1), 80), vq, mo='estrado', id=10, gaiola=.012, peso=.35); add('cordel', cordel(.40, .37, .0048, 500, 400), liso(cordel(.40, .37, .0052, 24), 100), vq, mo='estrado', id=11, gaiola=.006, peso=.7)
@@ -410,7 +432,7 @@ def movel(tam=1024):
     T.suja('#2a1a0e', .55, .10, np.where(ou > .5, .25, 1) * (1 - .55 * pn)); T.gasta(.32, 1.2, mask=1 - .6 * pn); T.poe(t.bronze(T), T['prego'] * T.id(8)); T.poe(t.ouro(T, rug=.28, falha=.03), ou * (1 - pn) * (T.id(8) < .5)); tex = T.fim(ao=.92)
     guarda('movel', dict(movel=dict(t=tex)), {'mesinha-banquete': dict(lods=f.lods(por['mesa']), anc=dict(apoio1=(0, .443, 0, .74, .39)), set='movel'),
         'aparador-tacas': dict(lods=f.lods(por['aparador']), anc=dict(apoio1=(0, .431, 0, 1.24, .38), apoio2=(.07, .862, .02, 1.02, .33), **{'gancho%d' % (i + 1): (x_, .990, -.138) for i, x_ in enumerate((-.48, -.24, 0, .24, .48))}), set='movel'),
-        'estrado-musico': dict(lods=f.lods(por['estrado']), anc=dict(apoio1=(0, .25, .30, 1.50, .52), assento=(0, .675, -.12, .36, .33)), set='movel')})
+        'estrado-musico': dict(lods=f.lods(por['estrado']), anc=dict(apoio1=(0, .25, .30, 1.50, .52), assento=(0, .675, -.40, .36, .33)), set='movel')})
 
 
 # ------------------------------ the small things: painted clay, and the wreath ------------------------------
