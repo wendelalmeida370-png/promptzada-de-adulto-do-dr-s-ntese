@@ -6,8 +6,8 @@
   const GP = window.__GP;
   // cor: the wool (linear); palida: where the sun and the wash took it; fundo: what the light becomes in a fold; pelo: the loose hair against the light
   const COR = {
-    pai: { cor: [0.192, 0.138, 0.105], palida: [0.325, 0.255, 0.208], fundo: [1.0, 0.80, 0.58], pelo: [0.62, 0.50, 0.37], fio: 0.85, linha: [0.36, 0.29, 0.21], corda: [0.30, 0.215, 0.125], gasto: 1.0, cerzido: [0.205, 0.075, 0.021, 0.017] },
-    filha: { cor: [0.158, 0.043, 0.042], palida: [0.335, 0.168, 0.150], fundo: [1.0, 0.58, 0.52], pelo: [0.58, 0.37, 0.32], fio: 0.7, linha: [0.42, 0.13, 0.08], corda: [0.42, 0.33, 0.22], gasto: 0.35, cerzido: [9, 9, 1, 1] },
+    pai: { cor: [0.192, 0.138, 0.105], palida: [0.325, 0.255, 0.208], fundo: [1.0, 0.765, 0.60], pelo: [0.62, 0.50, 0.37], fio: 0.85, linha: [0.36, 0.29, 0.21], corda: [0.30, 0.215, 0.125], gasto: 1.0, cerzido: [0.205, 0.075, 0.021, 0.017] },
+    filha: { cor: [0.160, 0.044, 0.037], palida: [0.335, 0.168, 0.140], fundo: [1.0, 0.58, 0.52], pelo: [0.58, 0.37, 0.32], fio: 0.7, linha: [0.42, 0.13, 0.08], corda: [0.42, 0.33, 0.22], gasto: 0.35, cerzido: [9, 9, 1, 1] },
   };
   const PARS = `
 varying vec2 vCu; varying float vBo; uniform sampler2D pnTom; uniform sampler2D pnFio; uniform sampler2D pnBar;
@@ -27,7 +27,7 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
 		float s = vCu.x * 62.0 + vCu.y * 3.0, f = fract( s ) - 0.5, h = sqrt( max( 1.0 - f * f * 3.6, 0.05 ) ); pnInc = vec2( f * 1.1, f * 0.7 ); pnAO = 0.62 * mix( 0.45, 1.0, h ); float fb = 0.5 + 0.5 * sin( ( vCu.y * 3.0 - vCu.x * 62.0 ) * 21.0 );
 		pnTon = pnCrd * mix( 0.55, 1.12, h ) * mix( 0.9, 1.08, fb ) * ( 0.85 + 0.3 * pnR( vCu.x * 160.0 + floor( s ) * 7.0 ) );
 	} else {
-		vec4 fi = texture2D( pnFio, cm / pnB.z ); float tom = exp( ( pnT3.r - 0.5 ) * 1.05 ), pal = clamp( pnT3.g, 0.0, 1.0 ); vec3 c = mix( pnCor, pnPal, pal * 0.62 ) * tom; float vf = smoothstep( 1.0, 2.9, pnB.y > 0.21 ? 0.00125 / max( length( fwidth( cm ) ), 1e-6 ) * 1.4 : 0.00085 / max( length( fwidth( cm ) ), 1e-6 ) * 1.4 ), f2 = mix( 1.0, fi.b * 2.0, 0.2 + 0.8 * vf );
+		vec4 fi = texture2D( pnFio, cm / pnB.z ); float tom = exp( ( pnT3.r - 0.5 ) * 1.05 ), pal = clamp( pnT3.g, 0.0, 1.0 ); vec3 c = mix( pnCor, pnPal, pal * 0.62 ) * tom; float vf = smoothstep( 1.0, 2.9, ( pnC.x > 0.0 ? 0.00085 : 0.00125 ) / max( mix( min( length( dFdx( cm ) ), length( dFdy( cm ) ) ), max( length( dFdx( cm ) ), length( dFdy( cm ) ) ), 0.3 ), 1e-6 ) ), f2 = mix( 1.0, fi.b * 2.0, 0.07 + 0.93 * vf );
 		// (how far the hem is: the neck, the sleeves, the foot)
 		float dg = pnAx < pnB.x ? cm.y : length( vec2( pnAx - pnB.x, cm.y ) ), dm = cm.y < pnB.y ? pnA.y * 0.5 - pnAx : 9.0, db = pnA.z - cm.y, d = min( dg, min( dm, db ) ), s = dg < min( dm, db ) ? cm.x : dm < db ? cm.y : cm.x;
 		vec2 inc = ( fi.xy * 2.0 - 1.0 ) * pnB.w * ( 0.12 + 0.88 * vf );
@@ -94,7 +94,10 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
       const d = c.pac('pano:' + c.quem); if (!d) return null; const X = c.THREE, k = d.niveis[Math.min(c.nivel || 0, d.niveis.length - 1)], n = k.nv, g = new X.BufferGeometry(), p = new Float32Array(n * 3), q = GP.abre(k.v, Uint16Array), i16 = (s, z) => { const a = GP.abre(s, Int16Array), o = new Float32Array(n * z); for (let i = 0; i < o.length; i++) o[i] = a[i] / 32767; return o; };
       for (let j = 0; j < 3; j++) { const a = k.caixa[j], s = (k.caixa[j + 3] - a) / 65535; for (let i = 0; i < n; i++) p[i * 3 + j] = a + q[i * 3 + j] * s; }
       const at = (nome, a, z) => g.setAttribute(nome, new X.BufferAttribute(a, z)); at('position', p, 3); at('normal', i16(k.n, 3), 3); at('tangent', i16(k.t, 4), 4); at('uv', GP.abre(k.uv, Float32Array), 2); at('gpBorda', new Float32Array(GP.abre(k.b)), 1); g.setIndex(new X.BufferAttribute(GP.abre(k.i, Uint32Array), 1));
-      const o = new X.Mesh(g, material(c, d)); o.name = 'pano'; return o;
+      const o = new X.Mesh(g, material(c, d)); o.name = 'pano';
+      // (the shade it throws is thrown from three millimetres inside: the light mesh is a little proud of the fine cloth here and there, and scratched itself with small dark triangles)
+      const s = new X.MeshBasicMaterial({ color: 0, side: X.DoubleSide }); s.colorWrite = false; s.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed -= normal * 0.0032;\n'); }; s.customProgramCacheKey = () => 'gp:pano-sombra'; o.userData.sombra = s;
+      return o;
     },
     cada(c) { c.grupo.traverse(o => { if (o.name === 'pano') o.material.userData.U.pnSop.value = 0.0035 * ((c.vida && c.vida.respira) || 0); }); },
   });

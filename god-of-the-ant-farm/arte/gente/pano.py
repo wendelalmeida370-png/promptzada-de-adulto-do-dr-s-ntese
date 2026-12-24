@@ -24,15 +24,16 @@ def lib():
 # larg: the width of the cloth (the sleeves are its own ends); desce: from the shoulder to under the cord; fenda: half the slit of the neck; manga: how deep the sleeve opens
 # tubos: on the right shoulder and on the left, how many tubes the cloth is gathered in, how wide, how high (half)
 # bainha: how much heavier the hem of the neck is in front (it falls, and makes the arcs)
+# arcos: the folds beside the neck, right and left: how much cloth down from the edge, how far forward on the shoulder it is held
 # atras: how far behind the shoulder's seam the neck's edge goes round the nape
 # peso: kg/m2; dobra: N m (how stiff); cinto: the height of the cord, how much cloth is drawn up over it
 GENTE = dict(
     pai=dict(semente=11, braco=[[(-.195, 1.43, -.02), (-.235, 1.13, .03), (-.245, .89, .10)], [(.195, 1.43, -.02), (.24, 1.13, .02), (.255, .89, .08)]], r=(.053, .042, .030, .035),
              tronco=[(0, 1.30, -.022, .160, .185, .112), (0, 1.07, .000, .152, .20, .118), (0, .90, -.012, .172, .15, .125)], peito=(.070, 1.335, .040, .075, .062, .040),
-             tubos=((2, .037, .0068), (2, .033, .0065)), larg=1.215, desce=.90, bainha=1.2, atras=.062, fenda=.188, manga=.215, gola=(.102, -.033), peso=.36, dobra=3.4e-5, cinto=1.075, bojo=.095, passo=.010),
+             tubos=((2, .033, .0066), (2, .030, .0062)), arcos=(((.046, .0445), (.098, .061)), ((.042, .0405), (.088, .056))), larg=1.215, desce=.90, bainha=3.0, atras=.062, fenda=.200, manga=.215, gola=(.126, -.033), peso=.36, dobra=3.4e-5, cinto=1.075, bojo=.095, passo=.010),
     filha=dict(semente=23, braco=[[(-.165, 1.44, -.02), (-.24, 1.155, .01), (-.262, .93, .07)], [(.165, 1.44, -.02), (.195, 1.14, .0), (.205, .915, .05)]], r=(.045, .035, .026, .032),
              tronco=[(0, 1.32, -.022, .138, .17, .096), (0, 1.12, -.004, .118, .17, .092), (0, .93, -.012, .168, .16, .118)], peito=(.066, 1.300, .048, .058, .058, .046),
-             tubos=((2, .031, .0060), (2, .035, .0066)), larg=1.17, desce=.88, bainha=1.2, atras=.060, fenda=.186, manga=.205, gola=(.098, -.032), peso=.27, dobra=2e-5, cinto=1.115, bojo=.090, passo=.010),
+             tubos=((2, .028, .0058), (2, .031, .0062)), arcos=(((.044, .0425), (.086, .056)), ((.042, .0405), (.090, .056))), larg=1.17, desce=.88, bainha=2.6, atras=.060, fenda=.194, manga=.205, gola=(.119, -.032), peso=.27, dobra=2e-5, cinto=1.115, bojo=.090, passo=.010),
 )
 
 def smin(a, b, k): h = np.maximum(k - np.abs(a - b), 0) / k; return np.minimum(a, b) - h * h * k * .25
@@ -103,6 +104,13 @@ class Pano:
             for a in range(0, int(c_[-1] / sp) + 1):
                 m_ = [np.interp(a * sp, c_, k_) for k_ in (px, py, pz)]
                 for l in range(2): pin.append(W // 2 + sinal * (pesc + a) + l * H * W); mao.append(m_); solto.append([sinal * (gol + a * sp), 1.575, -.02]); forca.append(1 - .72 * a * sp / c_[-1])  # (held firm at the neck, less and less towards the arm: nothing pulls on one stitch)
+            # (and beside the neck the front drawn up in one or two folds, one under the other: between the two shoulders each of them hangs in an arc below the neck's own)
+            for m, (dj, dz) in enumerate(P['arcos'][l_]):
+                j0 = P['arcos'][l_][m - 1] if m else (0, 0)
+                for a in range(0, max(2, int(round(.016 / sp)))):
+                    pX = sinal * (gx + .004 + a * sp * .8); zz = gz + dz - .06 * a * sp; dd, _ = s.dist(np.stack([np.full(260, pX), y, np.full(260, zz)], 1)); yy = y[np.argmax(dd < .0055)]; zm = gz + (dz + j0[1]) / 2; alto = np.sqrt(max((dj - j0[0]) ** 2 - (dz - j0[1]) ** 2, 1e-6)) / 2 * .8
+                    dd, _ = s.dist(np.stack([np.full(260, pX), y, np.full(260, zm)], 1)); ym = y[np.argmax(dd < .0055)] + alto
+                    for jj, alvo, fo in ((dj, [pX, yy, zz], .45), ((dj + j0[0]) / 2, [pX, ym, zm + .006], .25)): pin.append(W // 2 + sinal * (pesc + a) + int(round(jj / sp)) * W); mao.append(alvo); solto.append([sinal * (gol + a * sp), 1.565 - .5 * jj, .7 * jj]); forca.append(fo)
         # (and the nape: the edge behind laid round the root of the neck, the thread drawn in to what that way measures)
         th = np.linspace(-np.pi / 2, np.pi / 2, 300); px = gx * np.sin(th); pz = gz - P['atras'] * np.cos(th); d, _ = s.dist(np.stack([np.repeat(px, 260), np.tile(y, 300), np.repeat(pz, 260)], 1)); py = ndi.gaussian_filter1d(y[np.argmax(d.reshape(300, 260) < .0055, 1)], 10, mode='nearest'); c_ = np.concatenate([[0], np.cumsum(np.hypot(np.hypot(np.diff(px), np.diff(py)), np.diff(pz)))]); nuca = 1 - c_[-1] / (2 * pesc * sp)
         for a in range(-pesc + 1, pesc): u_ = (a / pesc + 1) / 2 * c_[-1]; pin.append(W // 2 + a + H * W); mao.append([np.interp(u_, c_, k_) for k_ in (px, py, pz)]); solto.append([a * sp, 1.575, -.10]); forca.append(.5)
