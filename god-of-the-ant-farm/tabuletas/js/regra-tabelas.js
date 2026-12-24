@@ -22,7 +22,7 @@
     avesso: { palavra: 'Avesso', icone: 'mesa', fam: 'vira', num: 1, texto: n => `a mais comum das duas ganha +${n}.` },
     furia: { palavra: 'Fúria', icone: 'garra', fam: 'forca', num: 1, texto: n => `+${n} se você perdeu a rodada anterior.` },
     virada: { palavra: 'Arrancada', icone: 'roda-solta', fam: 'forca', num: 1, texto: n => `+${n} se você está atrás na glória.` },
-    legiao: { palavra: 'Legião', icone: 'escudos', fam: 'forca', num: 1, texto: n => `+${n} por rodada que você já venceu (até +${3 * n}).` },
+    legiao: { palavra: 'Legião', icone: 'escudos', fam: 'forca', num: 1, texto: n => `+${n} por rodada que você já venceu (até +${3 * n}).`, aceso: n => `mais +${n} por rodada que você já venceu.` },
     bando: { palavra: 'Bando', icone: 'lancas', fam: 'forca', num: 1, texto: n => `+${n} se há outro herói na sua mão.` },
     alto: { palavra: 'Grandeza', icone: 'sol', fam: 'forca', num: 1, texto: n => `+${n} se a rodada vale 3 ou mais.` },
     cacada: { palavra: 'Caçada', icone: 'arco', fam: 'forca', num: 1, texto: n => `+${n} por tabuleta no seu submundo (até +${4 * n}).` },
@@ -32,12 +32,12 @@
     roda: { palavra: 'Roda', icone: 'roda', fam: 'forca', texto: () => 'soma a força da tabuleta de cima do seu monte. Você a vê.' },
     // o que apaga e o que protege
     egide: { palavra: 'Égide', icone: 'egide', fam: 'apaga', texto: () => 'o poder da outra não vale.' },
-    vento: { palavra: 'Vento', icone: 'sopro', fam: 'apaga', texto: () => 'apaga a outra, se está acesa; senão, o outro perde uma chama.' },
+    vento: { palavra: 'Vento', icone: 'sopro', fam: 'apaga', texto: () => 'apaga a outra; se já está apagada, o outro perde uma chama.' },
     vinho: { palavra: 'Vinho', icone: 'taca', fam: 'apaga', texto: () => 'na próxima rodada, o outro não pode acender.' },
     noite: { palavra: 'Noite', icone: 'lua', fam: 'apaga', texto: () => 'a outra fica sem poder e sem chama: só a força vale.' },
     usurpa: { palavra: 'Usurpa', icone: 'mao-coroa', fam: 'apaga', texto: () => 'o poder da outra passa a ser desta.' },
     firme: { palavra: 'Firme', icone: 'rocha', fam: 'guarda', texto: () => 'nada tira a força dela.' },
-    pesagem: { palavra: 'Pesagem', icone: 'pratos', fam: 'guarda', num: 1, texto: n => `se perder por até ${n}, a rodada empata.` },
+    pesagem: { palavra: 'Pesagem', icone: 'pratos', fam: 'guarda', num: 1, texto: n => `se perder por até ${n}, vence: aqui ganha a mais leve.` },
     juiz: { palavra: 'Justiça', icone: 'cetro', fam: 'guarda', texto: () => 'vence os empates.' },
     muralha: { palavra: 'Muralha', icone: 'muro', fam: 'guarda', num: 1, texto: n => `se perder, o outro leva ${n} a menos.` },
     renasce: { palavra: 'Renasce', icone: 'fenix', fam: 'guarda', num: 1, texto: n => (n ? `se não vencer, volta para a mão com +${n}.` : 'se não vencer, volta para a mão.') },
@@ -57,7 +57,7 @@
     chama: { palavra: 'Chama', icone: 'chama', fam: 'chama', num: 1, texto: n => pl(n, 'você ganha uma chama.', 'você ganha # chamas.') },
     graca: { palavra: 'Brasa', icone: 'brasa', fam: 'chama', texto: () => 'a sua próxima acende de graça.' },
     // a glória
-    mare: { palavra: 'Maré', icone: 'onda', fam: 'gloria', texto: () => 'a rodada vale o dobro.' },
+    mare: { palavra: 'Maré', icone: 'onda', fam: 'gloria', texto: () => 'a rodada vale o dobro.', aceso: () => 'a rodada vale o triplo.' },
     oferenda: { palavra: 'Tesouro', icone: 'anfora', fam: 'gloria', num: 1, texto: n => `se vencer, +${n} de glória.` },
     mordida: { palavra: 'Mordida', icone: 'presa', fam: 'gloria', num: 1, texto: n => `se vencer, o outro perde ${n} de glória.` },
     // os que só existem numa tabuleta

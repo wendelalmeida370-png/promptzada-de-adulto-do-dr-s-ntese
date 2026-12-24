@@ -24,7 +24,7 @@ Senta aí. É simples: em cima da mesa há um **altar**, e em cada rodada desce 
 4. **Os poderes**, o da mais fraca primeiro. Com a mesma força, o de quem está atrás na glória; se também isso empata, o do dono da casa.
 5. **As acesas**, na mesma ordem.
 6. **O jeito da oferenda** (os +2 e +3 de cada tipo).
-7. **A comparação.** Depois dela, a Justiça (vence o empate) e a Pesagem (quem perdeu por pouco empata).
+7. **A comparação.** Depois dela, a Justiça (vence o empate) e a Pesagem (quem perdeu por pouco vence: a balança prefere a mais leve; duas Pesagens se anulam).
 8. **O que vem de vencer ou perder**: a glória, o Tesouro, a Mordida, o Furto, o que a oferenda dá, quem volta para a mão, o conjunto.
 
 Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobro» na mesma rodada fazem o triplo, e mais que isso não sobe. Duas Visões se anulam. *A outra* é a tabuleta do adversário; *o outro* é quem a jogou. O **submundo** é onde ficam as tabuletas já jogadas. Trazer uma de volta, tomar, perder: sempre a mais forte. Queimar no Sacrifício: sempre a mais fraca.
@@ -37,7 +37,7 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 
 | a palavra | o que faz | em quantas |
 |---|---|---|
-| Força *n* | +2 de força. (*n* = 2) | só acesa |
+| Força *n* | +3 de força. (*n* = 3) | só acesa |
 | Golpe *n* | A outra perde 2. (*n* = 2) | 12 |
 | Raio | A outra perde a metade da força. | 2 |
 | Queda *n* | A força da outra cai para 1. (*n* = 1) | só acesa |
@@ -55,12 +55,12 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 | Sacrifício | A mais fraca da sua mão vai ao fogo, e esta soma a força dela. | 2 |
 | Roda | Soma a força da tabuleta de cima do seu monte. Você a vê. | 1 |
 | Égide | O poder da outra não vale. | 5 |
-| Vento | Apaga a outra, se está acesa; senão, o outro perde uma chama. | 2 |
+| Vento | Apaga a outra; se já está apagada, o outro perde uma chama. | 2 |
 | Vinho | Na próxima rodada, o outro não pode acender. | 1 |
 | Noite | A outra fica sem poder e sem chama: só a força vale. | 1 |
 | Usurpa | O poder da outra passa a ser desta. | 1 |
 | Firme | Nada tira a força dela. | 8 |
-| Pesagem *n* | Se perder por até 2, a rodada empata. (*n* = 2) | 6 |
+| Pesagem *n* | Se perder por até 2, vence: aqui ganha a mais leve. (*n* = 2) | 6 |
 | Justiça | Vence os empates. | 1 |
 | Muralha *n* | Se perder, o outro leva 2 a menos. (*n* = 2) | 1 |
 | Renasce *n* | Se não vencer, volta para a mão. | 15 |
@@ -212,32 +212,32 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 | a tabuleta | raridade | força | o poder | acesa: chamas | o que a chama soma |
 |---|---|---|---|---|---|
 | Júpiter | única | 7 | Raio | 3 | **A Cólera do Capitólio.** A força da outra cai para 1; a rodada vale o dobro. |
-| Marte | lendária | 5 | Legião 1 | 2 | **As Legiões Marcham.** +2 por rodada que você já venceu (até +6); as suas duas próximas têm +1. |
-| Netuno | lendária | 6 | Maré | 3 | **O Tridente.** A outra perde 4; vence os empates. |
+| Marte | lendária | 6 | Legião 1 | 3 | **As Legiões Marcham.** Mais +1 por rodada que você já venceu; as suas duas próximas têm +1. |
+| Netuno | lendária | 6 | Maré | 3 | **O Tridente.** A outra perde 2; vence os empates. |
 | Jano | lendária | 1 | Trapaça | 2 | **As Duas Portas.** Na próxima rodada, o outro mostra primeiro; se não vencer, volta para a mão. |
-| Minerva | rara | 5 | Égide | 2 | **A Guerra Justa.** +3 de força; vence os empates. |
+| Minerva | rara | 5 | Égide | 2 | **A Guerra Justa.** +2 de força; vence os empates. |
 | Plutão | rara | 5 | Furto | 2 | **A Chave do Tesouro.** +3 de força; se vencer, +1 de glória. |
-| Vulcano | rara | 5 | Golpe 2 | 2 | **A Forja do Etna.** A outra perde mais 2; a sua próxima acende de graça. |
-| A Loba | rara | 5 | Renasce | 1 | +2 de força. |
-| Rômulo | incomum | 4 | Bando 2 | 2 | **O Sulco.** +2 de força; se perder, o outro leva 2 a menos. |
+| Vulcano | rara | 4 | Golpe 2 | 2 | **A Forja do Etna.** A outra perde mais 2; a sua próxima acende de graça. |
+| A Loba | rara | 6 | Renasce | 1 | +3 de força. |
+| Rômulo | incomum | 5 | Bando 2 | 2 | **O Sulco.** +2 de força; se perder, o outro leva 2 a menos. |
 | Remo | incomum | 4 | Bando 2 | 1 | +3 se você perdeu a rodada anterior. |
-| Vênus | incomum | 3 | Mensageiro 2 | 2 | A outra perde 3, e você compra uma. |
-| Vesta | incomum | 5 | Pesagem 2 | 1 | Você ganha 2 chamas. |
-| O Áugure | incomum | 4 | Visão | 1 | Das 3 de cima do seu monte, a mais forte vem para a mão. |
-| Gladiador | incomum | 5 | Fúria 2 | 2 | +4 de força. |
+| Vênus | incomum | 6 | Mensageiro 1 | 2 | A outra perde 3, e você compra uma. |
+| Vesta | incomum | 3 | Pesagem 2 | 1 | +2 de força; você ganha uma chama. |
+| O Áugure | incomum | 5 | Visão | 1 | +3 de força. |
+| Gladiador | incomum | 3 | Fúria 2 | 2 | +3 de força. |
 | Legionário | comum | 4 | Legião 1 | 1 | +2 de força. |
-| Pretoriano | comum | 6 | só a força | 1 | A outra perde 1. |
-| Fauno | comum | 4 | Renasce | 1 | Compre uma tabuleta. |
-| Os Gansos do Capitólio | comum | 4 | Mensageiro 1 | 1 | Na próxima rodada, o outro mostra primeiro. |
-| O Triunfo | comum | 2 | Sinal 3 | 1 | +3 de força. |
-| Os Idos de Março | comum | 3 | Maldição 2 | 1 | +3 de força. |
-| Eneias | lendária | 6 | Guia 9 | 2 | **O Pai nos Ombros.** +2 de força; a sua próxima tabuleta tem +2. |
-| Baco | rara | 5 | Vinho | 2 | **O Vinho do Cônsul.** A outra perde 2; apaga a outra, se está acesa; senão, o outro perde uma chama. |
+| Pretoriano | comum | 6 | só a força | 1 | A outra perde 2. |
+| Fauno | comum | 3 | Renasce | 1 | +4 de força; compre uma tabuleta. |
+| Os Gansos do Capitólio | comum | 5 | Mensageiro 1 | 1 | +3 de força. |
+| O Triunfo | comum | 3 | Sinal 3 | 1 | +4 de força. |
+| Os Idos de Março | comum | 4 | Maldição 2 | 1 | A outra perde 4. |
+| Eneias | lendária | 6 | Guia 9 | 2 | **O Pai nos Ombros.** +4 de força; a sua próxima tabuleta tem +2. |
+| Baco | rara | 5 | Vinho | 2 | **O Vinho do Cônsul.** A outra perde 2; apaga a outra; se já está apagada, o outro perde uma chama. |
 | Saturno | rara | 5 | Avesso 3 | 2 | **A Mesa Virada.** As duas forças trocam de lado. |
 | Fortuna | incomum | 0 | Roda | 1 | +2 de força. |
 | A Sibila de Cumas | incomum | 3 | Fio 3 | 1 | A sua próxima tabuleta tem +2. |
 | Flora | comum | 3 | Chama 1 | 1 | A sua próxima tabuleta tem +2. |
-| O Auriga | comum | 4 | Arrancada 2 | 1 | +2 de força. |
+| O Auriga | comum | 5 | Arrancada 2 | 1 | +2 de força. |
 | A Águia da Legião | comum | 1 | Estandarte 2 | 1 | Você ganha uma chama. |
 | O Escudo que Caiu do Céu | única | 6 | Ancile | 2 | **Os Onze Iguais.** +2 de força; se não vencer, volta para a mão. |
 
@@ -246,66 +246,66 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 | a tabuleta | raridade | força | o poder | acesa: chamas | o que a chama soma |
 |---|---|---|---|---|---|
 | Zeus | única | 7 | Raio | 3 | **O Raio dos Ciclopes.** O poder da outra não vale; a outra perde 3. |
-| Poseidon | lendária | 6 | Maré | 3 | **A Terra Sacudida.** A outra perde 3; se vencer, o outro perde a mais forte da mão. |
+| Poseidon | lendária | 6 | Maré | 3 | **A Terra Sacudida.** A outra perde 2; se vencer, o outro perde a mais forte da mão. |
 | Hades | lendária | 6 | Furto | 2 | **O Elmo da Sombra.** +2 de força; a mais forte do seu submundo, até força 6, volta para a mão. |
 | Hermes | lendária | 1 | Trapaça | 2 | **As Sandálias Aladas.** Compre uma tabuleta; se não vencer, volta para a mão. |
-| Atena | rara | 5 | Égide | 2 | **O Conselho da Coruja.** +2 de força; na próxima rodada, o outro mostra primeiro. |
-| Apolo | rara | 5 | Visão | 2 | **A Lira e o Arco.** A outra perde 3; a sua próxima tabuleta tem +1. |
-| Ares | rara | 4 | Fúria 3 | 2 | **O Grito de Ares.** A outra perde 3; se vencer, o outro perde 1 de glória. |
+| Atena | rara | 4 | Égide | 2 | **O Conselho da Coruja.** +3 de força; na próxima rodada, o outro mostra primeiro. |
+| Apolo | rara | 5 | Visão | 2 | **A Lira e o Arco.** A outra perde 4; a sua próxima tabuleta tem +1. |
+| Ares | rara | 4 | Fúria 3 | 2 | **O Grito de Ares.** A outra perde 2; se vencer, o outro perde 1 de glória. |
 | Medusa | rara | 4 | Golpe 2 | 2 | **O Olhar de Pedra.** A força da outra cai para 1. |
-| Héracles | incomum | 5 | Bando 1 | 2 | +3 de força. |
-| Perseu | incomum | 4 | Bando 2 | 1 | O poder da outra não vale. |
-| Aquiles | incomum | 5 | Firme | 2 | +3 de força. |
-| Minotauro | incomum | 6 | só a força | 1 | A outra perde 1. |
-| Odisseu | incomum | 4 | Mensageiro 2 | 2 | As duas forças trocam de lado. |
-| Cérbero | incomum | 5 | Pesagem 2 | 2 | A outra perde 3. |
-| Hoplita | comum | 4 | Bando 1 | 1 | +2 de força. |
-| Ciclope | comum | 6 | só a força | 1 | +1 de força. |
-| Hidra | comum | 4 | Renasce | 1 | +2 de força. |
-| Pégaso | comum | 4 | Mensageiro 1 | 1 | +2 de força. |
-| Oráculo de Delfos | comum | 2 | Sinal 3 | 1 | Na próxima rodada, o outro mostra primeiro. |
-| A Caixa de Pandora | comum | 3 | Maldição 2 | 1 | A sua próxima tabuleta tem +2. |
+| Héracles | incomum | 4 | Bando 1 | 2 | +3 de força. |
+| Perseu | incomum | 5 | Bando 2 | 1 | O poder da outra não vale. |
+| Aquiles | incomum | 3 | Firme | 2 | +3 de força. |
+| Minotauro | incomum | 6 | só a força | 1 | A outra perde 2. |
+| Odisseu | incomum | 3 | Mensageiro 2 | 2 | As duas forças trocam de lado. |
+| Cérbero | incomum | 3 | Pesagem 2 | 2 | A outra perde 3. |
+| Hoplita | comum | 5 | Bando 1 | 1 | +2 de força. |
+| Ciclope | comum | 6 | só a força | 1 | +2 de força. |
+| Hidra | comum | 4 | Renasce | 1 | +4 de força. |
+| Pégaso | comum | 6 | Mensageiro 1 | 1 | +2 de força. |
+| Oráculo de Delfos | comum | 3 | Sinal 3 | 1 | +4 de força; na próxima rodada, o outro mostra primeiro. |
+| A Caixa de Pandora | comum | 4 | Maldição 2 | 1 | A outra perde 4; a sua próxima tabuleta tem +1. |
 | Cronos | lendária | 6 | Devora | 3 | **O Tempo Engole Tudo.** A força da outra cai para 2; se vencer, o outro perde 1 de glória. |
-| Prometeu | lendária | 4 | Chama 2 | 1 | **O Fogo É de Todos.** A sua próxima acende de graça; a sua próxima tabuleta tem +1. |
+| Prometeu | lendária | 6 | Chama 2 | 1 | **O Fogo É de Todos.** +3 de força; a sua próxima acende de graça. |
 | Nix | rara | 6 | Noite | 2 | **O Véu.** +3 de força. |
 | Atlas | rara | 6 | Firme | 2 | **O Céu nos Ombros.** +2 de força; se perder, o outro leva 2 a menos. |
 | Tifão | rara | 5 | Desafio 3 | 2 | **Cem Cabeças.** A outra perde 4. |
 | Quimera | incomum | 4 | Fúria 3 | 2 | A outra perde 4. |
 | Ariadne | incomum | 3 | Fio 3 | 1 | A mais forte do seu submundo, até força 5, volta para a mão. |
-| O Golfinho de Aríon | comum | 4 | Renasce | 1 | Compre uma tabuleta. |
+| O Golfinho de Aríon | comum | 5 | Renasce | 1 | +3 de força; compre uma tabuleta. |
 | O Velocino de Ouro | única | 5 | Tesouro 2 | 2 | **A Proa da Argo.** +4 de força. |
 
 ## Egípcios
 
 | a tabuleta | raridade | força | o poder | acesa: chamas | o que a chama soma |
 |---|---|---|---|---|---|
-| Rá | única | 8 | Grandeza 1 | 3 | **A Barca do Sol.** A rodada vale o dobro; você ganha 3 chamas. |
+| Rá | única | 7 | Grandeza 1 | 3 | **A Barca do Sol.** A rodada vale o dobro; você ganha 3 chamas. |
 | Hórus | lendária | 6 | Golpe 2 | 2 | **O Falcão Desce.** A outra perde mais 2; a sua próxima tabuleta tem +2. |
-| Osíris | lendária | 6 | Renasce | 2 | **O Rei do Outro Lado.** +2 de força; a mais forte do seu submundo volta para a mão. |
-| Seth | lendária | 1 | Trapaça | 2 | **A Tempestade Vermelha.** Apaga a outra, se está acesa; senão, o outro perde uma chama; a próxima do outro perde 2. |
+| Osíris | lendária | 6 | Renasce | 2 | **O Rei do Outro Lado.** +3 de força; a mais forte do seu submundo volta para a mão. |
+| Seth | lendária | 1 | Trapaça | 2 | **A Tempestade Vermelha.** Apaga a outra; se já está apagada, o outro perde uma chama; a próxima do outro perde 2. |
 | Ísis | rara | 5 | Égide | 2 | **As Asas Abertas.** +2 de força; a mais forte do seu submundo, até força 6, volta para a mão. |
-| Anúbis | rara | 6 | Pesagem 2 | 2 | **A Balança de Ouro.** +3 de força; se vencer, +1 de glória. |
-| Thoth | rara | 5 | Visão | 1 | Compre 2 tabuletas. |
+| Anúbis | rara | 4 | Pesagem 2 | 2 | **A Balança de Ouro.** +2 de força; se vencer, +1 de glória. |
+| Thoth | rara | 4 | Visão | 1 | +4 de força. |
 | Ammit | rara | 5 | Devora | 2 | **O Coração Pesado.** +3 de força; se vencer, o outro perde 1 de glória. |
-| Sekhmet | incomum | 5 | Fúria 3 | 2 | A outra perde 4. |
-| Bastet | incomum | 5 | Firme | 1 | Se não vencer, volta para a mão. |
-| Esfinge | incomum | 5 | Justiça | 2 | **O Enigma.** O poder da outra não vale; a outra perde 1. |
-| Bennu | incomum | 4 | Renasce | 1 | +2 de força. |
-| A Cheia do Nilo | incomum | 4 | Maré | 1 | Compre 2 tabuletas. |
-| Sobek | incomum | 6 | só a força | 2 | A outra perde 3. |
-| O Escriba | comum | 4 | Mensageiro 1 | 1 | Na próxima rodada, o outro mostra primeiro. |
-| Medjay | comum | 4 | Bando 1 | 1 | A outra perde 2. |
+| Sekhmet | incomum | 3 | Fúria 3 | 2 | A outra perde 3. |
+| Bastet | incomum | 6 | Firme | 1 | Se não vencer, volta para a mão. |
+| Esfinge | incomum | 4 | Justiça | 2 | **O Enigma.** O poder da outra não vale; a outra perde 2. |
+| Bennu | incomum | 4 | Renasce | 1 | +4 de força. |
+| A Cheia do Nilo | incomum | 4 | Maré | 1 | +2 de força; compre uma tabuleta. |
+| Sobek | incomum | 5 | só a força | 2 | A outra perde 4. |
+| O Escriba | comum | 5 | Mensageiro 1 | 1 | +3 de força. |
+| Medjay | comum | 6 | Bando 1 | 1 | A outra perde 2. |
 | Carro de Guerra | comum | 6 | só a força | 1 | +3 se você está atrás na glória. |
-| Uraeus | comum | 3 | Golpe 2 | 1 | A outra perde mais 2. |
-| O Escaravelho | comum | 2 | Sinal 3 | 1 | +3 de força. |
-| Apófis | comum | 3 | Maldição 2 | 1 | Na próxima rodada, o outro não pode acender. |
-| Maat | lendária | 3 | Balança 5 | 3 | **Só a Verdade.** O poder da outra não vale; apaga a outra, se está acesa; senão, o outro perde uma chama. |
+| Uraeus | comum | 4 | Golpe 2 | 1 | A outra perde mais 3. |
+| O Escaravelho | comum | 5 | Sinal 3 | 1 | +3 de força; você ganha uma chama. |
+| Apófis | comum | 4 | Maldição 2 | 1 | A outra perde 4; na próxima rodada, o outro não pode acender. |
+| Maat | lendária | 3 | Balança 5 | 3 | **Só a Verdade.** O poder da outra não vale; apaga a outra; se já está apagada, o outro perde uma chama. |
 | Hathor | rara | 4 | Mensageiro 2 | 2 | **A Grande Festa.** Você ganha uma chama; a sua próxima tabuleta tem +3. |
 | Ptah | rara | 4 | Brasa | 1 | **O Nome das Coisas.** A sua próxima tabuleta tem +2. |
-| Bes | incomum | 3 | Provoca 2 | 1 | Se não vencer, volta para a mão. |
+| Bes | incomum | 5 | Provoca 2 | 1 | Se não vencer, volta para a mão. |
 | Imhotep | incomum | 4 | Grandeza 3 | 2 | +4 de força. |
 | Taweret | comum | 4 | Firme | 1 | Se perder, o outro leva 2 a menos. |
-| O Guarda da Tumba | comum | 4 | Renasce | 1 | A outra perde 2. |
+| O Guarda da Tumba | comum | 5 | Renasce | 1 | A outra perde 3. |
 | A Barca da Noite | comum | 1 | Guia 6 | 1 | Você ganha 2 chamas. |
 | O Olho de Hórus | única | 5 | Olho Aberto | 2 | **A Lua Cheia.** +3 de força; na próxima rodada, o outro mostra primeiro. |
 
@@ -314,99 +314,99 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 | a tabuleta | raridade | força | o poder | acesa: chamas | o que a chama soma |
 |---|---|---|---|---|---|
 | Odin | única | 7 | Visão | 3 | **O Preço da Sabedoria.** A outra fica sem poder e sem chama: só a força vale; +2 de força. |
-| Thor | lendária | 6 | Golpe 2 | 3 | **O Trovão.** A outra perde mais 4; se não vencer, volta para a mão. |
+| Thor | lendária | 6 | Golpe 2 | 3 | **O Trovão.** A outra perde mais 2; se não vencer, volta para a mão. |
 | Fenrir | lendária | 6 | Devora | 3 | **O Sol Engolido.** A outra perde a metade da força; se vencer, o outro perde 1 de glória. |
 | Loki | lendária | 1 | Trapaça | 2 | **A Cara de Outro.** Se vencer, tome a mais forte da mão do outro; a próxima do outro perde 2. |
-| Heimdall | rara | 5 | Égide | 2 | **A Trombeta da Ponte.** +1 de força; as suas duas próximas têm +2. |
-| Freyja | rara | 5 | Renasce | 2 | **O Campo de Freyja.** +2 de força; a mais forte do seu submundo volta para a mão. |
-| Jörmungandr | rara | 5 | Grandeza 2 | 2 | **O Mundo Apertado.** A outra perde 3; a próxima do outro perde 1. |
-| Ragnarök | rara | 5 | Maré | 3 | **O Fim e o Começo.** A outra perde a metade da força; a rodada vale o dobro. |
-| Tyr | incomum | 5 | Firme | 2 | +4 de força. |
-| Valquíria | incomum | 5 | Guia 5 | 1 | A sua próxima tabuleta tem +2. |
-| Berserker | incomum | 3 | Fúria 3 | 2 | +5 de força. |
-| Sleipnir | incomum | 4 | Mensageiro 1 | 1 | +3 se você está atrás na glória. |
-| Hugin e Munin | incomum | 4 | Mensageiro 1 | 1 | Na próxima rodada, o outro mostra primeiro. |
-| Yggdrasil | incomum | 5 | Pesagem 2 | 1 | As suas duas próximas têm +1. |
-| Jötunn | comum | 6 | só a força | 1 | A próxima do outro perde 2. |
+| Heimdall | rara | 5 | Égide | 2 | **A Trombeta da Ponte.** +2 de força; as suas duas próximas têm +2. |
+| Freyja | rara | 6 | Renasce | 2 | **O Campo de Freyja.** +2 de força; a mais forte do seu submundo volta para a mão. |
+| Jörmungandr | rara | 4 | Grandeza 2 | 2 | **O Mundo Apertado.** A outra perde 3; a próxima do outro perde 1. |
+| Ragnarök | rara | 4 | Maré | 3 | **O Fim e o Começo.** A outra perde a metade da força; a rodada vale o triplo. |
+| Tyr | incomum | 4 | Firme | 2 | +3 de força. |
+| Valquíria | incomum | 5 | Guia 5 | 1 | +3 de força. |
+| Berserker | incomum | 3 | Fúria 3 | 2 | +4 de força. |
+| Sleipnir | incomum | 5 | Mensageiro 1 | 1 | +3 se você está atrás na glória. |
+| Hugin e Munin | incomum | 3 | Mensageiro 1 | 1 | +4 de força. |
+| Yggdrasil | incomum | 4 | Pesagem 2 | 1 | As suas duas próximas têm +1. |
+| Jötunn | comum | 6 | só a força | 1 | A outra perde 3. |
 | Einherjar | comum | 5 | Bando 1 | 1 | +2 de força. |
-| Escudeira | comum | 5 | Firme | 1 | +2 de força. |
-| Draugr | comum | 4 | Renasce | 1 | +3 se você perdeu a rodada anterior. |
-| As Runas | comum | 2 | Sinal 3 | 1 | +3 de força. |
-| Fimbulvetr | comum | 3 | Maldição 2 | 1 | Na próxima rodada, o outro não pode acender. |
-| Hel | lendária | 5 | Guia 9 | 2 | **Metade Azul.** A outra perde 3; se não vencer, volta para a mão. |
+| Escudeira | comum | 4 | Firme | 1 | +2 de força. |
+| Draugr | comum | 6 | Renasce | 1 | +3 se você perdeu a rodada anterior. |
+| As Runas | comum | 4 | Sinal 3 | 1 | +4 de força; das 3 de cima do seu monte, a mais forte vem para a mão. |
+| Fimbulvetr | comum | 5 | Maldição 2 | 1 | A outra perde 3; na próxima rodada, o outro não pode acender. |
+| Hel | lendária | 7 | Guia 9 | 2 | **Metade Azul.** A outra perde 3; se não vencer, volta para a mão. |
 | Baldur | rara | 6 | Firme | 2 | **Tudo Jurou.** +2 de força; a sua próxima tabuleta tem +2. |
-| Skadi | rara | 5 | Golpe 2 | 2 | **A Neve que Não Acaba.** A outra perde mais 1; a próxima do outro perde 3. |
+| Skadi | rara | 5 | Golpe 2 | 2 | **A Neve que Não Acaba.** A outra perde mais 2; a próxima do outro perde 3. |
 | Sigurd | rara | 5 | Matador 4 | 2 | **O Sangue do Dragão.** Na próxima rodada, o outro mostra primeiro; +2 de força. |
-| Nídhögg | incomum | 4 | Mordida 1 | 2 | A outra perde 4. |
-| A Völva | incomum | 3 | Fio 3 | 1 | A próxima do outro perde 2. |
-| Ratatoskr | comum | 3 | Provoca 1 | 1 | A próxima do outro perde 2. |
+| Nídhögg | incomum | 5 | Mordida 1 | 2 | A outra perde 4. |
+| A Völva | incomum | 4 | Fio 3 | 1 | +3 de força. |
+| Ratatoskr | comum | 5 | Provoca 1 | 1 | A outra perde 2. |
 | O Drakkar | comum | 3 | Arrancada 3 | 1 | Vence os empates. |
-| Mjölnir | única | 4 | Martelo 3 | 2 | **Cabo Curto, Braço Longo.** A outra perde 3. |
+| Mjölnir | única | 5 | Martelo 3 | 2 | **Cabo Curto, Braço Longo.** A outra perde 3. |
 
 ## Astecas
 
 | a tabuleta | raridade | força | o poder | acesa: chamas | o que a chama soma |
 |---|---|---|---|---|---|
 | Quetzalcóatl | única | 8 | Renasce | 3 | **A Promessa da Volta.** O poder da outra não vale; se vencer, +2 de glória. |
-| Huitzilopochtli | lendária | 6 | Tesouro 1 | 3 | **Nasceu Armado.** A outra perde 4; você ganha uma chama. |
-| Tláloc | lendária | 6 | Maré | 3 | **Os Quatro Jarros.** A outra perde 3; apaga a outra, se está acesa; senão, o outro perde uma chama. |
+| Huitzilopochtli | lendária | 6 | Tesouro 1 | 3 | **Nasceu Armado.** A outra perde 3; você ganha uma chama. |
+| Tláloc | lendária | 6 | Maré | 3 | **Os Quatro Jarros.** A outra perde 2; apaga a outra; se já está apagada, o outro perde uma chama. |
 | Tezcatlipoca | lendária | 1 | Trapaça | 2 | **O Avesso de Cada Um.** Na próxima rodada, o outro mostra primeiro; a próxima do outro perde 2. |
-| Coatlicue | rara | 5 | Égide | 2 | **A Saia de Serpentes.** A mais fraca da sua mão vai ao fogo, e esta soma a força dela; se não vencer, volta para a mão. |
+| Coatlicue | rara | 4 | Égide | 2 | **A Saia de Serpentes.** A mais fraca da sua mão vai ao fogo, e esta soma a força dela; se não vencer, volta para a mão. |
 | Tonatiuh | rara | 5 | Visão | 2 | **O Sol Pede.** A mais fraca da sua mão vai ao fogo, e esta soma a força dela; você ganha uma chama. |
-| Mictlantecuhtli | rara | 5 | Devora | 2 | **A Casa dos Ossos.** +1 por tabuleta no seu submundo (até +4). |
+| Mictlantecuhtli | rara | 4 | Devora | 2 | **A Casa dos Ossos.** +1 por tabuleta no seu submundo (até +4). |
 | Xipe Tótec | rara | 4 | Sacrifício | 1 | **A Pele Nova.** Se não vencer, volta para a mão. |
-| Guerreiro-Águia | incomum | 4 | Bando 2 | 2 | A outra perde 4. |
+| Guerreiro-Águia | incomum | 4 | Bando 2 | 2 | A outra perde 3. |
 | Guerreiro-Jaguar | incomum | 4 | Bando 2 | 1 | +3 se você perdeu a rodada anterior. |
-| Xochiquétzal | incomum | 4 | Mensageiro 2 | 1 | A sua próxima tabuleta tem +2. |
-| Ahuízotl | incomum | 4 | Golpe 2 | 1 | A outra perde mais 1. |
-| Cipactli | incomum | 6 | só a força | 2 | +1 por tabuleta no seu submundo (até +4). |
-| Chalchiuhtlicue | incomum | 5 | Pesagem 2 | 1 | Compre 2 tabuletas. |
+| Xochiquétzal | incomum | 5 | Mensageiro 2 | 1 | +3 de força. |
+| Ahuízotl | incomum | 4 | Golpe 2 | 1 | A outra perde mais 2. |
+| Cipactli | incomum | 5 | só a força | 2 | +1 por tabuleta no seu submundo (até +4). |
+| Chalchiuhtlicue | incomum | 3 | Pesagem 2 | 1 | +2 de força; compre uma tabuleta. |
 | Xiuhcóatl | comum | 5 | Golpe 1 | 1 | A outra perde mais 2. |
-| Guerreiro | comum | 4 | Bando 1 | 1 | A mais fraca da sua mão vai ao fogo, e esta soma a força dela. |
-| Xólotl | comum | 4 | Renasce | 1 | A mais forte do seu submundo, até força 6, volta para a mão. |
+| Guerreiro | comum | 3 | Bando 1 | 1 | A mais fraca da sua mão vai ao fogo, e esta soma a força dela. |
+| Xólotl | comum | 4 | Renasce | 1 | +4 de força. |
 | O Sacerdote | comum | 3 | Sacrifício | 1 | Você ganha 2 chamas. |
-| O Fogo Novo | comum | 2 | Sinal 3 | 1 | +3 de força. |
-| O Eclipse | comum | 3 | Maldição 2 | 1 | Apaga a outra, se está acesa; senão, o outro perde uma chama. |
-| Mixcóatl | lendária | 4 | Caçada 1 | 2 | **A Estrada Branca.** A outra perde 2; compre uma tabuleta. |
+| O Fogo Novo | comum | 3 | Sinal 3 | 1 | +4 de força; a sua próxima acende de graça. |
+| O Eclipse | comum | 3 | Maldição 2 | 1 | A outra perde 2; apaga a outra; se já está apagada, o outro perde uma chama. |
+| Mixcóatl | lendária | 6 | Caçada 1 | 2 | **A Estrada Branca.** A outra perde 2; compre uma tabuleta. |
 | Coyolxauhqui | rara | 5 | Desafio 3 | 2 | **A Lua dos Guizos.** +2 de força; se não vencer, volta para a mão. |
 | Itzpapálotl | rara | 4 | Golpe 3 | 2 | **Asas de Obsidiana.** A outra perde mais 2; se vencer, o outro perde 1 de glória. |
 | Ehécatl | incomum | 4 | Vento | 2 | +4 de força. |
 | Centéotl | incomum | 3 | Chama 1 | 1 | Compre 2 tabuletas. |
 | O Jogador de Bola | incomum | 4 | Fúria 3 | 1 | Se vencer, +1 de glória. |
 | O Quetzal | comum | 3 | Mensageiro 1 | 1 | A sua próxima tabuleta tem +2. |
-| O Axolote | comum | 4 | Renasce | 1 | Você ganha 2 chamas. |
-| O Espelho Fumegante | única | 0 | Reflexo 1 | 2 | **Ninguém Está Olhando.** Apaga a outra, se está acesa; senão, o outro perde uma chama; se vencer, +1 de glória. |
+| O Axolote | comum | 5 | Renasce | 1 | +2 de força; você ganha uma chama. |
+| O Espelho Fumegante | única | 0 | Reflexo 1 | 2 | **Ninguém Está Olhando.** Apaga a outra; se já está apagada, o outro perde uma chama; se vencer, +1 de glória. |
 
 ## Primeiras Cidades
 
 | a tabuleta | raridade | força | o poder | acesa: chamas | o que a chama soma |
 |---|---|---|---|---|---|
 | Gilgamesh | única | 8 | só a força | 3 | **A Muralha de Uruk.** Nada tira a força dela; se vencer, +2 de glória. |
-| Tiamat | lendária | 6 | Golpe 2 | 3 | **Onze Monstros.** A outra perde mais 3; a próxima do outro perde 3. |
-| Inanna | lendária | 6 | Renasce | 2 | **As Sete Portas.** +2 de força; a sua próxima tabuleta tem +2. |
+| Tiamat | lendária | 6 | Golpe 2 | 3 | **Onze Monstros.** A outra perde mais 2; a próxima do outro perde 3. |
+| Inanna | lendária | 6 | Renasce | 2 | **As Sete Portas.** +3 de força; a sua próxima tabuleta tem +2. |
 | Enki | lendária | 1 | Trapaça | 2 | **As Águas Doces.** Compre uma tabuleta; a mais forte do seu submundo, até força 6, volta para a mão. |
-| Marduk | rara | 5 | Golpe 2 | 3 | **A Rede e os Quatro Ventos.** A outra perde mais 3; apaga a outra, se está acesa; senão, o outro perde uma chama. |
-| Shamash | rara | 5 | Visão | 2 | **O Juiz de Tudo.** +3 de força; vence os empates. |
-| Ereshkigal | rara | 6 | Devora | 2 | **A Casa do Pó.** O poder da outra não vale; a mais forte do seu submundo, até força 6, volta para a mão. |
+| Marduk | rara | 4 | Golpe 2 | 3 | **A Rede e os Quatro Ventos.** A outra perde mais 2; apaga a outra; se já está apagada, o outro perde uma chama. |
+| Shamash | rara | 5 | Visão | 2 | **O Juiz de Tudo.** +4 de força; vence os empates. |
+| Ereshkigal | rara | 7 | Devora | 2 | **A Casa do Pó.** O poder da outra não vale; a mais forte do seu submundo, até força 6, volta para a mão. |
 | Enkidu | rara | 5 | Bando 2 | 2 | **O Que Veio do Mato.** +2 de força; se não vencer, volta para a mão. |
 | Humbaba | incomum | 6 | só a força | 2 | A outra perde 3. |
-| Anzu | incomum | 4 | Furto | 1 | +2 de força. |
-| O Touro do Céu | incomum | 4 | Fúria 3 | 2 | A outra perde 4. |
-| Utnapishtim | incomum | 4 | Maré | 1 | Se perder por até 2, a rodada empata. |
-| Nanna | incomum | 5 | Pesagem 2 | 1 | Na próxima rodada, o outro mostra primeiro. |
+| Anzu | incomum | 4 | Furto | 1 | +4 de força. |
+| O Touro do Céu | incomum | 4 | Fúria 3 | 2 | A outra perde 3. |
+| Utnapishtim | incomum | 4 | Maré | 1 | +2 de força. |
+| Nanna | incomum | 3 | Pesagem 2 | 1 | +2 de força; na próxima rodada, o outro mostra primeiro. |
 | O Homem-Escorpião | incomum | 5 | Golpe 1 | 1 | A outra perde mais 2. |
 | Lamassu | comum | 6 | só a força | 1 | O poder da outra não vale. |
-| Siduri | comum | 4 | Mensageiro 1 | 1 | Você ganha 2 chamas. |
-| Lanceiro de Uruk | comum | 4 | Bando 1 | 1 | +2 de força. |
-| A Serpente da Planta | comum | 4 | Renasce | 1 | Se vencer, tome a mais forte da mão do outro. |
-| As Tábuas do Destino | comum | 2 | Sinal 3 | 1 | Compre 2 tabuletas. |
-| O Dilúvio | comum | 3 | Maldição 2 | 1 | A outra perde 2. |
-| A Senhora das Serpentes | lendária | 5 | Usurpa | 2 | **Uma em Cada Mão.** A outra perde 2; apaga a outra, se está acesa; senão, o outro perde uma chama. |
+| Siduri | comum | 4 | Mensageiro 1 | 1 | +4 de força. |
+| Lanceiro de Uruk | comum | 4 | Bando 1 | 1 | +3 de força. |
+| A Serpente da Planta | comum | 4 | Renasce | 1 | +4 de força. |
+| As Tábuas do Destino | comum | 4 | Sinal 3 | 1 | +4 de força; compre uma tabuleta. |
+| O Dilúvio | comum | 5 | Maldição 2 | 1 | A outra perde 4. |
+| A Senhora das Serpentes | lendária | 6 | Usurpa | 2 | **Uma em Cada Mão.** A outra perde 2; apaga a outra; se já está apagada, o outro perde uma chama. |
 | Pazuzu | rara | 5 | Vento | 2 | **O Pior dos Ventos.** A outra perde 3; você ganha uma chama. |
 | Talo | rara | 6 | Firme | 2 | **Três Voltas por Dia.** +2 de força; se perder, o outro leva 2 a menos. |
-| Dumuzi | incomum | 3 | Renasce 1 | 1 | Você ganha 2 chamas. |
+| Dumuzi | incomum | 4 | Renasce 1 | 1 | +3 de força. |
 | O Sábio-Peixe | incomum | 3 | Fio 3 | 1 | Compre uma tabuleta. |
 | Nisaba | incomum | 3 | Mensageiro 2 | 1 | A sua próxima tabuleta tem +2. |
-| Urshanabi | comum | 2 | Guia 5 | 1 | Se não vencer, volta para a mão. |
+| Urshanabi | comum | 3 | Guia 5 | 1 | Se não vencer, volta para a mão. |
 | O Zigurate | comum | 3 | Muralha 2 | 1 | +3 se a rodada vale 3 ou mais. |
 | A Primeira Tabuleta | única | 5 | Primeira | 2 | **A Marca do Polegar.** +2 de força; compre uma tabuleta. |
