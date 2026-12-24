@@ -3,10 +3,11 @@
 // O roteiro é um módulo: module.exports = async ({ page, foto, toca, T }) => { … }
 //   foto('nome') grava SAIDA/nome.png · toca(x, y) é o dedo (ou o mouse, no pc) · T('expressão') avalia na página e devolve o valor
 // Sem roteiro: abre, espera 6 s e tira uma foto. Sai com 1 se houve erro de página, erro no console ou T.erros.
+// PASTA=pasta serve outra pasta: a página feita pela oficina/pagina.js, como ela vai ao ar
 // (a página de sempre é index.html; uma peça sozinha se vê numa página dela: qa/bancada-<nome>.html)
 const path = require('path'), fs = require('fs'), http = require('http');
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
-const RAIZ = path.resolve(__dirname, '..'); const SAIDA = path.resolve(process.argv[2] || '/tmp/tab-fotos'); const QUAL = process.argv[3] || 'celular'; const ROT = process.argv[4];
+const RAIZ = path.resolve(process.env.PASTA || path.join(__dirname, '..')); const SAIDA = path.resolve(process.argv[2] || '/tmp/tab-fotos'); const QUAL = process.argv[3] || 'celular'; const ROT = process.argv[4];
   const PAG = process.argv[5] || 'index.html?prova=1';
 const TELAS = { celular: { viewport: { width: 390, height: 844 }, deviceScaleFactor: +(process.env.DPR || 2), hasTouch: true, isMobile: true }, deitado: { viewport: { width: 844, height: 390 },
   deviceScaleFactor: +(process.env.DPR || 2), hasTouch: true, isMobile: true },

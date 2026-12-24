@@ -1,5 +1,5 @@
 // as voltas que o caminho principal não faz: a pausa, entregar, De novo, fechar a página e voltar, e a lição de novo pelos Ajustes. Tudo pelo dedo.
-//   node qa/foto.js SAIDA celular|deitado|pc qa/voltas.js      TELA=390x700
+//   node qa/foto.js SAIDA celular|deitado|pc qa/voltas.js      TELA=390x700 · SO=fecha só a página fechada no meio da partida
 module.exports = async ({ page, foto, toca, T, qual }) => {
   const t0 = Date.now(), diz = m => console.log(((Date.now() - t0) / 1000).toFixed(0) + ' s · ' + m), tela = process.env.TELA || (qual === 'celular' ? '390x700' : '');
   if (tela) { const [w, h] = tela.split('x').map(Number); await page.setViewportSize({ width: w, height: h }); }
@@ -23,6 +23,11 @@ module.exports = async ({ page, foto, toca, T, qual }) => {
   await pronta(); await bota('.t-pula'); await espera('escolha'); await bota('button', '^Jogar com'); await espera('arca');
   await page.evaluate(() => { const g = T.Guarda.g; g.arcas.length = 0; T.Guarda.grava({ ja: true }); T.Telas.atual.fim({ ir: 'jornada' }); }); await espera('jornada');
   await bota('button', '^Jogar com'); await espera('antes'); await bota('[data-ac="joga"]'); await naMesa(); await foto('1-mesa');
+  // fechada no meio da segunda rodada: a capa oferece a mesa, e ela volta como estava
+  const mesa = () => page.evaluate(() => { const s = T._M.s; return JSON.stringify([s.r, s.lados[0].gloria, s.lados[1].gloria, s.lados[0].chamas, s.lados[0].mao.slice().sort(), T._M.mao.length]); });
+  const r0 = await T('T._M.s.r'); await page.evaluate(() => T._M.joga(T._M.mao[0])); for (let i = 0; i < 90 && await T('T._M.s.r') === r0; i++) await adianta(.7);
+  await naMesa(); const la = await mesa(); await page.reload({ waitUntil: 'load' }); await pronta(); await page.waitForTimeout(4000); await foto('1b-capa-que-espera'); diz('na capa: ' + await T('document.querySelector(".t-volta").textContent.trim().replace(/\\s+/g, " ")'));
+  await bota('[data-ac="volta"]'); await naMesa(); const ca = await mesa(); await foto('1c-de-volta'); if (la !== ca) throw new Error('a mesa voltou outra:\n' + la + '\n' + ca); diz('fechada no meio, volta igual: ' + ca); if (process.env.SO === 'fecha') return;
   await bota('.mz-menu'); await foto('2-pausa'); await bota('button', 'Entregar'); await foto('3-entregar'); await bota('button', '^Entregar$'); await fimDaMesa(); await page.waitForTimeout(3000);
     await foto('4-resultado');
   await bota('[data-ac="outra"]'); await naMesa(); diz('de novo: a mesma mesa'); await bota('.mz-menu'); await bota('button', 'Entregar'); await bota('button', '^Entregar$'); await fimDaMesa();
