@@ -82,8 +82,8 @@
       <div class="pe an-pe"><button class="seletor" data-ac="deck"></button><button class="botao ouro" data-ac="joga">Jogar</button></div>`;
     const poe = () => {
       const r = J.RIVAIS[k], b = K.baralho(e, bar); qq('.selos button').forEach(x => x.classList.toggle('viva', x.dataset.p === povo));
-        q('.lv-gente').innerHTML = l.filter(x => x.povo === povo || (povo === 'romano' && x.k === 'velho')).map(x => `<button data-ac="rival" data-r="${x.k}" class="${x.k === k ? 'viva' : ''}">${
-        A.medalhao(x.povo, x.k, { t: 70, classe: x.k === k ? '' : 'bronze' })}<b class="nome">${x.k === 'velho' ? 'O Velho' : x.nome}</b></button>`).join('');
+        const gente = l.filter(x => x.povo === povo || (povo === 'romano' && x.k === 'velho')), tm = Math.min(70, Math.floor((Math.min(innerWidth, 560) - 28) / gente.length) - 12); q('.lv-gente').innerHTML = gente.map(x => `<button data-ac="rival" data-r="${x.k}" class="${x.k === k ? 'viva' : ''}">${
+        A.medalhao(x.povo, x.k, { t: tm, classe: x.k === k ? '' : 'bronze' })}<b class="nome">${x.k === 'velho' ? 'O Velho' : x.nome}</b></button>`).join('');
       q('.lv-quem').innerHTML = `<b class="nome">${T.esc(r.nome)}${r.titulo ? ', ' + T.esc(r.titulo) : ''}</b><p>${T.esc(r.linha)}</p>`; qq('.tres button').forEach(x => x.classList.toggle('viva',
         +x.dataset.f === f)); qq('.lv-casa .ficha').forEach(x => x.classList.toggle('viva', (x.dataset.c || null) === casa));
         q('.lv-casa p').textContent = casa ? J.regraDaCasa(casa).texto.replace(/^./, c => c.toUpperCase()) : 'A mesa como ela é.'; { const m = J.miudos({ rival: k, tipo: 'livre', forca: f }); q('.lv-paga').textContent = `Vencendo: ${m.po} de pó e 2 contas do colar`; }

@@ -90,7 +90,7 @@
       const k = on.povo || (on.rival && J.RIVAIS[on.rival].povo), l = sob && PAR[k] ? PAR[k].map(a => a[1]) : [750];   // o mundo não cabe inteiro de alto quando a tela é larga: começa onde se está
       if (sob) return voa({ x: 500, y: l.reduce((a, b) => a + b, 0) / l.length, z: z0 }, s);
       // em pé: do selo da primeira terra (y 285) às letras da última (1235), tudo entre o título e o cartão; as placas têm sempre o mesmo tamanho na tela (34 px acima do ponto, 104 abaixo)
-      const topo = q('.mapa-topo').offsetHeight - 26, livre = Math.max(260, pe.getBoundingClientRect().top - mapa.getBoundingClientRect().top - topo), z = Math.min(z0, (livre - 138) / 950), sobra = livre - 138 - 950 * z; return voa({ x: 500, y: 285 + (vh / 2 - topo - 34 - sobra / 2) / z, z, solta: 1 }, s); };
+      const topo = q('.mapa-topo').offsetHeight - 26, livre = Math.max(260, pe.getBoundingClientRect().top - mapa.getBoundingClientRect().top - topo), z = Math.min(z0, Math.max(z0 * .985, (livre - 138) / 950)), sobra = livre - 138 - 950 * z; return voa({ x: 500, y: 285 + (vh / 2 - topo - 34 - sobra / 2) / z, z, solta: 1 }, s); };
     // ---------- o dedo ----------
     const dedos = new Map(); let andou = 0, dist = 0;
     mapa.addEventListener('pointerdown', ev => { alvo = null; dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); andou = 0; dist = 0; });
@@ -135,7 +135,7 @@
   // um prêmio na mesa, em figura
   S.premio = (x, w) => {
     w = w || 62; const id = x.id; if (x.t === 'tabuleta' || x.t === 'reliquia' || (x.t === 'dourada' && id)) return A.peq(id, w, { ouro: x.t === 'dourada', ja: 1 });
-    if (x.t === 'dourada') return `<span class="tab-peq verso ouro" style="--w:${w}px">${A.verso(x.povo)}</span>`; if (x.t === 'arca') return A.arca(x.tipo || (x.arca && x.arca.tipo), 'class="fig-arca"');
+    if (x.t === 'dourada') return `<span class="tab-peq verso ouro" style="--w:${w}px">${A.verso(x.povo)}</span>`; if (x.t === 'arca') { const tp = x.tipo || (x.arca && x.arca.tipo) || 'madeira'; return `<img class="fig-arca" src="arte/telas/arca-${tp}.webp" alt="" draggable="false">`; }   // (a própria arca da mesa, fotografada)
     if (x.t === 'caixa') return A.caixa(x.povo); if (x.t === 'louro') return A.louro(x.povo); if (x.t === 'colar') return `<span class="fig-colar">${S.colar(2, 2)}</span>`;
       return `<span class="fig-po">${A.icone('po')}</span>`;
   };

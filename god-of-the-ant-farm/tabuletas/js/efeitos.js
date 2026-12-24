@@ -728,6 +728,10 @@ void main() {
     U.uFr.value = f ? .4 : 1; if (!f) return;                                   // (os cartões e as fitas escrevem a própria profundidade: uFr)
     R.getContext().depthRange(0, .4); this.onAfterRender = devolve; };
 
+  // o que fica atrás das tabuletas mesmo num milagre (o arco): guarda a sua profundidade de verdade
+  const veAtras = R => { U.uLin.value = R.getRenderTarget() ? 1 : 0; U.uFr.value = 1; };
+  E.atras = m => { m.traverse(q => { if (q.isMesh) { q.onBeforeRender = veAtras; q.onAfterRender = () => { }; } }); return m; };
+
   // ================================================================ os atos: cada efeito que toca é um, com o seu relógio; ao acabar solta tudo o que pôs
   const FIOS = E.FEITOS = {}, FICAM = E.FICAM = {}, IGUAL = E.IGUAIS = {}; const atos = [];
   E.def = (nome, o) => { FIOS[nome] = o; }; E.defFica = (nome, fn) => { FICAM[nome] = fn; }; E.igual = (nome, a) => { IGUAL[nome] = a; };
@@ -847,14 +851,20 @@ void main() {
       for (let i = 0; i < prof; i++) { const Q = [P[0]]; for (let j = 1; j < P.length; j++) { const m = P[j - 1].clone().lerp(P[j], rr(.42, .58));
       m.addScaledVector(cam.lado, pm(d)).addScaledVector(cam.cima, pm(d * .7)).addScaledVector(cam.frente, pm(d * .3)); Q.push(m, P[j]); } P = Q; d *= .52; } return P; }
     // um sinal riscado que se desenha sozinho: linhas em −1…1, no plano x, y
-    sinal(linhas, o) { o = Object.assign({ p: this.B.p, x: cam.lado, y: cam.cima, esc: .4, cor: this.luz, luz: 1.5, larg: .055, tipo: 'risco' }, o);
+    sinal(linhas, o) { o = Object.assign({ p: this.B.p, x: cam.lado, y: cam.cima, esc: .4, cor: this.luz, luz: 1.5, larg: .055, tipo: 'risco' }, o); o.larg0 = o.larg;
       if (o.tipo === 'risco') { o.larg *= 1.35; o.luz *= .74; } const s = { k: 0, alfa: 1, esc: o.esc, p: o.p.clone(), x: o.x.clone(), y: o.y.clone(), rot: 0, fitas: [] },
       z = new V3().crossVectors(s.x, s.y).normalize(); const tot = linhas.reduce((a, l) => a + comprimento(l), 0); let ac = 0;
       for (const l of linhas) { const c = comprimento(l) / tot; s.fitas.push({ ini: ac, c,
       f: this.fita({ tipo: o.tipo, nitido: 1, pts: l.map(() => new V3()), larg: o.larg * o.esc / .4, cor: o.cor, luz: o.luz, plano: z, a1: 0 }), l }); ac += c * (o.junto == null ? 1 : o.junto);
-      } s.tot = Math.max(...s.fitas.map(w => w.ini + w.c)); this.sempre(() => { const c = Math.cos(s.rot) * s.esc, d = Math.sin(s.rot) * s.esc; z.crossVectors(s.x, s.y).normalize();
+      } s.tot = Math.max(...s.fitas.map(w => w.ini + w.c));
+      // de perto ele é uma coisa: a luz risca e o ouro velho se forma atrás dela, com espessura; a luz fica só de contorno
+      const co = c3(o.cor), so = o.tipo === 'risco' && o.esc >= .2 && E.relevo ? new THREE.Mesh(E.relevo(linhas, T.prende(o.larg0 / .4 * .62, .05, .085)), E.luzida({ k: 0, solido: 1, brilho: .30, aura: co })) : null, M4 = new THREE.Matrix4(), za = new V3();
+      if (so) { const m = Math.max(co.r, co.g, co.b) || 1; so.material.uniforms.uCor.value.setRGB(mix(1, co.r / m, .45), mix(1, co.g / m, .45), mix(1, co.b / m, .45)); this.poe(so); }
+      this.sempre(() => { if (so) { const a = Math.cos(s.rot), b = Math.sin(s.rot); za.crossVectors(s.x, s.y).normalize(); so.quaternion.setFromRotationMatrix(M4.makeBasis(pa.copy(s.x).multiplyScalar(a).addScaledVector(s.y, b), pb.copy(s.y).multiplyScalar(a).addScaledVector(s.x, -b), za));
+        so.position.copy(s.p); so.scale.setScalar(Math.max(.001, s.esc)); const q = T.prende(s.k * 1.25 - .2, 0, 1); so.material.k = 1.1 * q; so.material.alfa = s.alfa; so.visible = q > 0 && s.alfa > .01; s.fino = 1 - .72 * q; } else s.fino = 1; });
+      this.sempre(() => { const c = Math.cos(s.rot) * s.esc, d = Math.sin(s.rot) * s.esc; z.crossVectors(s.x, s.y).normalize();
       for (const w of s.fitas) { const P = w.f.pts; w.l.forEach(([a, b], i) => { P[i].copy(s.p).addScaledVector(s.x, a * c - b * d).addScaledVector(s.y, a * d + b * c); });
-      w.f.a1 = T.prende((s.k * s.tot - w.ini) / w.c, 0, 1); w.f.alfa = s.alfa; } }); return s; }
+      w.f.a1 = T.prende((s.k * s.tot - w.ini) / w.c, 0, 1); w.f.alfa = s.alfa * s.fino; } }); return s; }
     // o pó de ouro que voa por uma curva e chega contado: cada chegada chama cai(i)
     voa(de, ate, n, o) { o = Object.assign({ vida: [.5, .8], alto: .6, cor: [c3('#fff2c0', 1.6), c3('#ffc24a', 1.5), c3('#ffb02e', 1.2)], t: [.03, .055], espalha: .28, s: [1, 18, 19] }, o);
       const q = E.receita({ s: o.s, t: o.t, vida: o.vida, cor: o.cor, soma: o.soma == null ? .85 : o.soma, desce: .1, sobe: .06, estica: .05, onda: .8, gira: 6 });

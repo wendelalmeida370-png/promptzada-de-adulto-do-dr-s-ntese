@@ -9,7 +9,7 @@
   const dests = () => (T.Regra && T.Regra.DESTINOS) || [], conjs = () => (T.Regra && T.Regra.CONJUNTOS) || [], lista = x => (Array.isArray(x) ? x : x ? [x] : []);
   let onde = { povo: null, filtro: 'todas', rola: {} };
   // o vulto de uma que falta: a tábua escura, a moldura da raridade, o selo apagado
-  S.vulto = (id, w) => `<span class="tab-peq vulto r-${C(id).rar}" style="--w:${w}px;--cor:${A.cor(C(id).povo)}">${A.selo(C(id).povo)}<b class="nome">?</b></span>`;
+  S.vulto = (id, w) => `<span class="tab-peq vulto r-${C(id).rar}" data-face="${id}" data-vulto="1" data-w="${w}" style="--w:${w}px;--cor:${A.cor(C(id).povo)}">${A.selo(C(id).povo)}<b class="nome">?</b></span>`;
   S.registra('album', { fundo: 'madeira', titulo: 'Álbum', musica: 'album' }, ({ no, ac, fim, q, qq, limpa }) => {
     const e = g(), larg = Math.min(innerWidth, 1100), cols = larg < 560 ? 3 : larg < 820 ? 4 : 6, w = Math.floor((larg - 32 - (cols - 1) * 10) / cols), POVOS = [...K.SEIS, 'formigas'];
       if (!onde.povo) onde.povo = e.jornada.povo || 'romano';

@@ -1,5 +1,5 @@
-# as vinte e quatro paradas da Jornada, uma miniatura por adversário → arte/telas/paradas.webp (6 terras em colunas de 4? não: 4 colunas, 6 linhas, na ordem do js/jornada.js)
-#   python3 oficina/telas_paradas.py [nome …] [--prev PASTA] : só as nomeadas, soltas na pasta; sem nada, a folha inteira
+# as vinte e quatro paradas da Jornada, uma miniatura por adversário → arte/telas/paradas.webp (6 colunas, uma por terra; 4 linhas, as paradas dela, na ordem do js/jornada.js)
+#   python3 oficina/telas_paradas.py [nome …] --prev PASTA : só as nomeadas, soltas na pasta · --prev PASTA --junta : cola a folha com as que já lá estão
 import os, sys, math, numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -201,10 +201,10 @@ ORDEM = ['tita', 'gaio', 'severo', 'domicia', 'nicon', 'melita', 'licas', 'timan
 def faz(n, px=296, k=2):
     c = Cena(); M[n](c); im, _ = c.pinta(px * k); a = im[..., 3:]; pre = im[..., :3] * a; r = lambda q: q.reshape(px, k, px, k, -1).mean((1, 3)); A2 = r(a); cor2 = r(pre) / np.maximum(A2, 1e-4); return Image.fromarray((np.clip(np.dstack([cor2, A2]), 0, 1) * 255).astype(np.uint8), 'RGBA')
 if __name__ == '__main__':
-    a = sys.argv[1:]; prev = a[a.index('--prev') + 1] if '--prev' in a else None; nomes = [x for x in a if x in M] or ORDEM; T = prev or os.path.join('/tmp', 'paradas')
+    a = sys.argv[1:]; prev = a[a.index('--prev') + 1] if '--prev' in a else None; nomes = [x for x in a if x in M] or ([] if '--junta' in a else ORDEM); T = prev or os.path.join(os.environ.get('TMPDIR', '/tmp'), 'paradas')
     os.makedirs(T, exist_ok=True)
     for n in nomes: faz(n).save(os.path.join(T, n + '.png')); print(n, flush=True)
     if not prev or '--junta' in a:
-        px = 296; F = Image.new('RGBA', (px * 6, px * 4))   # cada terra é uma coluna; as quatro paradas dela, de cima para baixo
-        for i, n in enumerate(ORDEM): F.paste(Image.open(os.path.join(T, n + '.png')), ((i // 4) * px, (i % 4) * px))
+        px = 256; F = Image.new('RGBA', (px * 6, px * 4))   # cada terra é uma coluna; as quatro paradas dela, de cima para baixo
+        for i, n in enumerate(ORDEM): F.paste(Image.open(os.path.join(T, n + '.png')).crop((18, 8, 274, 264)), ((i // 4) * px, (i % 4) * px))
         S = os.path.join(A, 'paradas.webp'); F.save(S, quality=86, method=6, exact=False); print(S, F.size, os.path.getsize(S) // 1024, 'KB')

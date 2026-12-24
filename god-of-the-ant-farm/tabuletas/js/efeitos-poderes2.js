@@ -18,7 +18,7 @@
     u * .8).addScaledVector(cam.lado, .12 * Math.sin(u * 7 - tt * 4 + i * 2) * u) }); c.vai(t, t + .4, k => { f.a1 = sai(k); });
     c.vai(t + .4, t + .85, k => { f.alfa = .55 * (1 - k); f.a0 = k * .4; }); } }); return c; };
   def('egide', { dura: 1.3, contato: .62, faz(c) {                          // um domo de bronze em escamas canta sobre a sua; o poder da outra bate nele e se apaga
-    const L = c.A, m = c.poe(E.peca('domo', { aura: c3('#ffb45a'), solido: .38, brilho: 1.4, k: 0, pad: 2, esc: 1.1 })), h = .78, b0 = L.sob(-.006); m.position.copy(b0);
+    const L = c.A, m = c.poe(E.peca('domo', { aura: c3('#ffb45a'), solido: .20, brilho: 1.15, k: 0, pad: 2, esc: 1.1 })), h = .78, b0 = L.sob(-.006); m.position.copy(b0);
       m.quaternion.copy(base(L.x, L.z, L.y.clone().negate())); c.vai(0, .38, k => { const e = mola(k); m.material.k = Math.min(1, k * 1.3) * 1.1; m.scale.set(.92, h * Math.max(.05, e), 1.06); });
     c.anel(.02, L.sob(.02), { cor: c3('#ffb45a'), larg: 1.5, dura: .5 }); const topo = () => L.sob(-.006).addScaledVector(L.rumo(c.B.p), .64).addScaledVector(L.z, h * .72);
     const cor = c3('#c58bff'); fio(c, .22, .4, () => c.B.em(0, 0, .15), topo, { cor, larg: .11, lado: .3, luz: 2 });
@@ -42,7 +42,7 @@
     const L = c.B, d = c.A.rumo(L.p), n = c.pz, x = new V3().crossVectors(n, d), cv = c3('#d6f2ff');
     for (let i = 0; i < 7; i++) { const t = i * .045, o0 = (i - 3) * .26, hh = rr(.1, .5), am = rr(.08, .22), f0 = r() * 6;
       c.em(t, () => { const a = c.A.p.clone().addScaledVector(d, -.6),
-      f = c.fita({ tipo: 'seda', n: 40, cor: cv, luz: 1.1, larg: (u, s) => (.05 + .1 * (i % 3) / 2) * Math.sin(s * Math.PI), a1: 0, comp: 3,
+      f = c.fita({ tipo: 'seda', n: 40, cor: cv, luz: 1.1, larg: (u, s) => (i % 3 === 1 ? .34 : .07) * Math.sin(s * Math.PI), a1: 0, comp: 3,
       fn: (u, tt, o) => { o.copy(a).addScaledVector(d, u * 4.6).addScaledVector(x, o0 + am * Math.sin(u * 7 + f0 - tt * 3)).addScaledVector(n, hh + .1 * Math.sin(u * 9 + f0));
       if (i % 3 === 0 && u > .5) { const w = (u - .5) * 11; o.addScaledVector(d, -Math.sin(w) * .2).addScaledVector(n, (1 - Math.cos(w)) * .16); } } });
       c.vai(t, t + .75, k => { const e = suave(k) * 1.5; f.a1 = Math.min(1, e); f.a0 = Math.max(0, e - .5); f.alfa = 1 - k * k; }); }); }
@@ -279,8 +279,8 @@ void main() {
   const PECA_DE = { romano: 1, grego: 1, egipcio: 1, nordico: 1, asteca: 1, classico: 1, formigas: 1 };
   def('devora', { dura: 1.2, contato: .6, faz(c) {                          // duas fileiras de dentes fecham na beira da mão do outro
     // as mandíbulas saem de trás de quem devora, abrem no caminho e se fecham na beira da mão do outro: osso, bronze ou madeira pintada, com peso e sombra
-    const a = c.flutua ? E.naTela(.30, .70, 4.9) : maoDela(c, .55), z = E.longe(a) * (c.flutua ? .60 : 1.05), de = c.A.em(0, .15, -.25).clone(), mk = () => c.poe(E.peca('maxila-' + (PECA_DE[c.povo] ? c.povo : 'romano'), { aura: c3('#ff9a5a'), solido: 1, brilho: .16, k: 1.1 })),
-      cima = mk(), baixo = mk(), so = c.cartao('sombra', { p: a, larg: .2, alto: .2, soma: 0, c1: c3('#0a0402'), c2: c3('#0a0402'), alfa: 0, perto: -.5 * z }), P = de.clone(), qb = new THREE.Quaternion(), qx = new THREE.Quaternion(), X1 = new V3(1, 0, 0); let ab = .05, es = .3, vira = 0;
+    const a = c.flutua ? E.naTela(.30, .70, 4.9) : maoDela(c, .55), z = E.longe(a) * (c.flutua ? .60 : 1.05), de = c.A.em(0, .15, -.25).clone(), mk = l => c.poe(E.peca('maxila-' + (PECA_DE[c.povo] ? c.povo : 'romano') + l, { aura: c3('#ff9a5a'), solido: 1, brilho: .16, k: 1.1 })),
+      cima = mk(''), baixo = mk('-b'), so = c.cartao('sombra', { p: a, larg: .2, alto: .2, soma: 0, c1: c3('#0a0402'), c2: c3('#0a0402'), alfa: 0, perto: -.5 * z }), P = de.clone(), qb = new THREE.Quaternion(), qx = new THREE.Quaternion(), X1 = new V3(1, 0, 0); let ab = .05, es = .3, vira = 0;
     const poe = () => { qb.copy(daTela()); for (const [m, s] of [[cima, 1], [baixo, -1]]) { m.position.copy(P).addScaledVector(cam.cima, s * (.05 + .12 * ab) * es); m.quaternion.copy(qb).multiply(qx.setFromAxisAngle(X1, .20 - s * .50 * ab)); if (s < 0) m.rotateZ(Math.PI); m.rotateZ(s * vira); m.scale.setScalar(es); }
       so.p.copy(P).addScaledVector(cam.cima, -.12 * es); so.larg = .78 * es; so.alto = .62 * es; };
     c.vai(0, .30, k => { P.copy(de).lerp(a, suave(k)).addScaledVector(cam.frente, .5 * vaiVolta(k)); es = mix(.30, 1, suave(k)) * z; ab = mix(.05, 1, sai(k)); vira = -.12 * (1 - k); so.alfa = .5 * k; poe(); });
@@ -430,7 +430,7 @@ void main() {
   // ================================================================ a glória
   // a água da maré: uma lâmina com frente de espuma, que vem e volta
   const aguaDaMare = (w, h) => {
-    const g = new THREE.PlaneGeometry(w, h, 40, 64); g.rotateX(-Math.PI / 2);
+    const g = new THREE.PlaneGeometry(w, h, 44, 112); g.rotateX(-Math.PI / 2);
     const m = new THREE.Mesh(g, E.material({ depthWrite: false,
       uniforms: E.U({ uF: { value: 0 }, uAl: { value: 1 }, uM: { value: new THREE.Vector2(w, h) }, uCo: { value: c3('#0d5a78') }, uDir: { value: 1 } }, 'uSol'), vertexShader: `
 uniform float uF;
@@ -440,16 +440,22 @@ uniform sampler2D uR;
 varying vec3 vP;
 varying float vS;
 varying float vH;
+varying vec3 vN;
+// a altura da água num ponto; a cara dela sai da mesma conta nos vizinhos (uma pele só, sem facetas)
+vec2 alt(vec2 q) {
+  float n = texture2D(uR, vec2(q.x * .09, uT * .03)).r, n2 = texture2D(uR, q * .11 + vec2(uT * .05, uT * .09)).g;
+  float s = uF * 1.18 - (.5 - q.y / uM.y) - (n - .5) * .16, cr = exp(-pow((s - .075) / .05, 2.));
+  return vec2(smoothstep(0., .075, s) * (.09 + .07 * (n2 - .5)) + cr * .27 * smoothstep(0., .03, s), s);
+}
 void main() {
   vec3 p = position;
-  float n = texture2D(uR, vec2(p.x * .09, uT * .03)).r, n2 = texture2D(uR, p.xz * .11 + vec2(uT * .05, uT * .09)).g;
-  float z = .5 - p.z / uM.y;
-  float s = uF * 1.18 - z - (n - .5) * .16;
-  float cr = exp(-pow((s - .075) / .05, 2.));
-  vH = clamp(s * 14., 0., 1.) * (.09 + .07 * (n2 - .5)) + cr * .26 * smoothstep(0., .02, s);
+  vec2 q = p.xz, a = alt(q);
+  float e = .07;
+  vN = normalize(vec3(alt(q - vec2(e, 0.)).x - alt(q + vec2(e, 0.)).x, 2. * e, alt(q - vec2(0., e)).x - alt(q + vec2(0., e)).x));
+  vH = a.x;
+  vS = a.y;
   p.y = vH;
-  p.z -= cr * .12;
-  vS = s;
+  p.z -= exp(-pow((vS - .075) / .05, 2.)) * .12;
   vec4 w = modelMatrix * vec4(p, 1.);
   vP = w.xyz;
   gl_Position = projectionMatrix * viewMatrix * w;
@@ -458,6 +464,7 @@ void main() {
 varying vec3 vP;
 varying float vS;
 varying float vH;
+varying vec3 vN;
 uniform float uAl;
 uniform vec3 uCo;
 uniform vec3 uSol;
@@ -467,20 +474,20 @@ ${E.GLSL_SAI}
 void main() {
   vec3 n = rui(vP.xz * .45 + vec2(uT * .03, uT * .1)), o = rui(vP.xz * 1.1 - vec2(uT * .06, -uT * .16));
   float bo = vS + (o.x - .5) * .035;
-  if (bo < 0.) discard;
-  vec3 N = normalize(cross(dFdx(vP), dFdy(vP)));
-  if (N.y < 0.) N = -N;
-  N = normalize(N + vec3((n.x - .5) * .9 + (o.y - .5) * .5, 0., (n.y - .5) * .9 + (o.x - .5) * .5));
+  float lat = smoothstep(uM.x * .5, uM.x * .38, abs(vP.x - modelX()));
+  // à frente da onda, a sombra dela no tampo
+  if (bo < 0.) { float sb = smoothstep(-.045, 0., bo); if (sb < .01) discard; gl_FragColor = sai(vec3(.012, .010, .008), sb * sb * .55 * uAl * lat, 0.); return; }
+  vec3 N = normalize(normalize(vN) + vec3((n.x - .5) * .55 + (o.y - .5) * .3, 0., (n.y - .5) * .55 + (o.x - .5) * .3));
   vec3 V = normalize(cameraPosition - vP), H = normalize(V + uSol), R = reflect(-V, N);
   float fr = .04 + .96 * pow(1. - max(dot(N, V), 0.), 4.), sp = pow(max(dot(N, H), 0.), 90.);
   float ca = pow(o.y, 3.5) * 1.2 + pow(n.y, 6.);
   float es = smoothstep(.1, 0., bo) * (.45 + .8 * o.x) + smoothstep(.5, .8, o.y) * smoothstep(.36, .04, bo) * .55 + smoothstep(.17, .3, vH) * o.x;
   vec3 c = uCo * (.5 + .7 * max(dot(N, uSol), 0.)) + uCo * vec3(.5, 1.5, 1.7) * ca * .9 + vec3(1., .9, .72) * (sp * .8 + fr * exp(-pow((R.y - .6) * 3., 2.)) * .3);
   c = mix(c, vec3(.82, .93, .95), clamp(es, 0., 1.) * .85);
-  float lat = smoothstep(uM.x * .5, uM.x * .38, abs(vP.x - modelX())), a = mix(.62, .97, clamp(es + fr * .4 + sp, 0., 1.)) * smoothstep(0., .02, bo) * uAl * lat;
+  float a = mix(.62, .97, clamp(es + fr * .4 + sp, 0., 1.)) * smoothstep(0., .02, bo) * uAl * lat;
   gl_FragColor = sai(c, a, 0.);
 }
-`.replace('modelX()', 'uX').replace('uniform vec2 uM;', 'uniform vec2 uM;\nuniform float uX;') })); m.material.uniforms.uX = { value: 0 };
+`.replace(/modelX\(\)/g, 'uX').replace('uniform vec2 uM;', 'uniform vec2 uM;\nuniform float uX;') })); m.material.uniforms.uX = { value: 0 };
     m.userData.minha = 1; m.renderOrder = 1016; m.frustumCulled = false; m.onBeforeRender = E.vePano; return m;
   };
   E.agua = aguaDaMare;
@@ -493,8 +500,8 @@ void main() {
       (p, i, k) => { p.x = al.x + pm(1.8); p.z = zF(suave(k * .83 + .1) * .86) + pm(.3); p.y = .2; p.vy = rr(0, .8); });
     c.em(.5, () => c.treme(.25, .5)); const pt = al.clone().setY(E.chao + .3);
       c.em(.7, () => { c.clarao(c3('#8fe4ff'), .2, .3); E.onda(pt, { f: .03, raio: .6 }); c.graos(K.gota(c3('#c9f2ff')), 50, leque(pt.clone().setY(.1), U, .9, [1.5, 3.4], .3));
-      c.marca('molhado', { p: al.clone().setY(E.chao + .02), larg: 1.5, alto: 1.3, alfa: .8, c1: c3('#ffe2b0'), c2: c3('#0a1c24'), e: [.6], dura: 3.4 }); });
-      for (const t of [.7, .92]) { c.luzinha(t, .5, 'raios', { p: pt, larg: [.5, 1.3], c1: OURO, c2: CLARO, luz: 1.7, e: [6, 2.4, .1] });
+      c.marca('molhado', { p: al.clone().setY(E.chao + .02), larg: 1.5, alto: 1.3, alfa: .8, c1: c3('#ffe2b0'), c2: c3('#0a1c24'), e: [.6], dura: 1.5 }); });
+      for (const t of [.7, .92]) { c.luzinha(t, .5, 'raios', { p: pt, larg: [.4, 1.0], c1: OURO, c2: CLARO, luz: 1.0, e: [6, 2.4, .1] });
       c.anel(t, pt.clone().setY(E.chao + .14), { larg: 1.7, cor: c3('#9fe8ff') }); }
     c.luzinha(.72, .7, 'estrela', {}); c.em(.72, () => c.graos(E.receita({ s: 2, t: [.12, .26], vida: [.25, .5], cor: c3('#ffffff', 1.6), soma: 1, sobe: .4 }), 12, bola(pt, .3, 0)));
   } });

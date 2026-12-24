@@ -174,16 +174,30 @@
     } finally { sai(); }
     guard.set(ch, cv); if (guard.size > 90) guard.delete(guard.keys().next().value); return cv;
   };
+  // o vulto de uma que falta: o próprio mito talhado raso na madeira escura do povo dele, lido do mapa de altura da pintura (sem as cores, sem o nome)
+  A.talha = async (id, w) => {
+    const ch = 'v|' + id + '|' + w; let cv = guard.get(ch); if (cv) { guard.delete(ch); guard.set(ch, cv); return cv; } await vez();
+    try {
+      const p = T.carta(id).povo, im = await imagem('arte/telas/vultos-' + p + '.webp'), n0 = Object.keys(T.CARTAS).filter(x => x.startsWith(p + '.')).indexOf(id); if (!im) return null; const h = Math.round(w * 1.4), g = (cv = Object.assign(document.createElement('canvas'), { width: w, height: h })).getContext('2d', { willReadFrequently: true });
+      g.imageSmoothingQuality = 'high'; const ch0 = Math.round(w * 1.125), y0 = Math.round(h * .07); g.drawImage(im, n0 % 8 * 200, (n0 >> 3) * 225, 200, 225, 0, y0, w, ch0); const I = g.getImageData(0, 0, w, h), a = I.data, z = new Float32Array(w * h), n = parseInt(A.cor(T.carta(id).povo).slice(1), 16),
+        C = [n >> 16 & 255, n >> 8 & 255, n & 255].map((v, i) => v * .62 + [120, 78, 42][i] * .38), k = w / 220 * 1;
+      for (let i = 0; i < z.length; i++) z[i] = a[i * 4 + 3] ? a[i * 4] / 255 : 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, e = z[x ? i - 1 : i], d = z[x < w - 1 ? i + 1 : i], c = z[y ? i - w : i], b = z[y < h - 1 ? i + w : i],
+        some = Math.min(1, Math.max(0, (y0 + ch0 - y) / (h * .16))) * Math.min(1, Math.max(0, (y - y0) / (h * .05)) + .0), luz = Math.max(0, .30 + ((d - e) * 2.4 + (b - c) * 3.2) * k) * (.30 + .70 * z[i]) * some, br = Math.max(0, luz - .62) * .8;
+        for (let q = 0; q < 3; q++) a[i * 4 + q] = Math.min(255, [15, 8, 4][q] + C[q] * Math.min(1.1, luz) + [255, 214, 150][q] * br); a[i * 4 + 3] = 255; }
+      g.putImageData(I, 0, 0); guard.set(ch, cv); if (guard.size > 90) guard.delete(guard.keys().next().value); return cv;
+    } finally { sai(); }
+  };
   A.esquece = () => guard.clear();
   // põe a cara num elemento quando ele aparece na tela (o Álbum tem 179: só as que se veem)
   const vista = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { vista.unobserve(e.target); pinta(e.target); } }, { rootMargin: '240px' });
-  const pinta = el => { const d = el._face; if (!d) return; A.face(d.id, d.w, d.o).then(cv => { if (el._face !== d) return; const c = document.createElement('canvas'); c.width = cv.width;
+  const pinta = el => { const d = el._face; if (!d) return; (d.o.vulto ? A.talha(d.id, d.w) : A.face(d.id, d.w, d.o)).then(cv => { if (!cv || el._face !== d) return; const c = document.createElement('canvas'); c.width = cv.width;
     c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); const v = el.querySelector('canvas'); if (v) v.remove(); el.append(c); el.classList.add('pronta'); }).catch(e => T.erro('telas.pinta', e)); };
   A.poe = (el, id, larg, o) => { const w = Math.round(larg * Math.min(o && o.nitida ? 3 : 2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1)); el._face = { id, w: Math.max(64, w), o: o || {} };
     if (vista && !(o && o.ja)) vista.observe(el); else pinta(el); };
   // <span class="tab-peq" data-face="id" data-ouro data-w="96"> dentro de um html: um passe só liga todas
   A.liga = raiz => { for (const el of raiz.querySelectorAll('[data-poder]')) ligaPoder(el); for (const el of raiz.querySelectorAll('[data-face]')) if (!el._face) A.poe(el, el.dataset.face,
-    +el.dataset.w || 96, { ouro: el.dataset.ouro === '1', nitida: el.dataset.nitida === '1' }); };
+    +el.dataset.w || 96, { ouro: el.dataset.ouro === '1', nitida: el.dataset.nitida === '1', vulto: el.dataset.vulto === '1' }); };
   A.peq = (id, w, o) => { o = o || {}; const c = T.carta(id); return `<span class="tab-peq r-${c ? c.rar : 'comum'} ${o.classe || ''}" data-face="${id}" data-w="${w}" data-ouro="${o.ouro ? 1 :
     0}"${o.nitida ? ' data-nitida="1"' : ''} style="--w:${w}px;--cor:${c ? A.cor(c.povo) : '#5a3a22'}">${c ? A.selo(c.povo) : ''}</span>`; };   // (o selo guarda o lugar até a figura chegar)
   // o sinal de um poder: o do T.Tabuleta (os mesmos da tábua); sem ele, uma centelha

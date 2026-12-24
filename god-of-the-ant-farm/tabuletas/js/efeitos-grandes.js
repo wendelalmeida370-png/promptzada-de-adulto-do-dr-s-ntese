@@ -211,10 +211,13 @@
   } });
   def('destinofinal', { dura: 2.4, contato: 1.3, faz(c) {                   // a tabuleta do destino: três fios vêm do alto, giram juntos, e um é cortado
     const p = c.M.clone().addScaledVector(cam.frente, .3), cor = [c3('#fff1cf'), c3('#ffc24a'), c3('#ff5a6a')], al = c.ceu(p, 2.6, .2),
-      f = cor.map((q, i) => c.fita({ tipo: 'risco', n: 50, cor: q, luz: 1.1, larg: .035, a1: 0,
+      f = cor.map((q, i) => c.fita({ tipo: 'risco', nitido: 1, n: 50, cor: q, luz: 1.25, larg: .115, a1: 0,
       fn: (u, t, o) => { const a = u * 12 + i * TAU / 3 - t * 3, w = .16 * Math.sin(Math.min(1, u * 1.2) * Math.PI);
       o.copy(al).lerp(p, u).addScaledVector(cam.lado, Math.cos(a) * w + (i - 1) * .5 * (1 - u)).addScaledVector(cam.frente, Math.sin(a) * w); } })); c.escurece(.65, .5);
       c.vai(0, 1, k => f.forEach(q => { q.a1 = suave(k); }));
+    // o nó onde os três se encontram: aperta, e é ali que a lâmina passa
+    const no = c.poe(E.peca('no-ouro', { aura: OURO, solido: 1, brilho: .5, k: 0 })); no.position.copy(p); no.scale.setScalar(.24); c.vai(.55, 1.05, k => { no.material.k = 1.1 * suave(k); no.rotation.set(k * 2, k * 5, 0); no.scale.setScalar(.34 - .10 * suave(k)); });
+      c.vai(1.3, 1.6, k => { no.material.k = 1.1 * (1 - k); no.position.copy(p).addScaledVector(cam.cima, -.5 * k * k); });
     c.em(1.24, () => { const k1 = c.cartao('corte', { p, larg: .9, c1: CLARO, c2: CLARO, luz: 2, e: [.35], x: cam.lado.clone().addScaledVector(cam.cima, .3).normalize(),
       y: cam.cima.clone().addScaledVector(cam.lado, -.3).normalize() }); c.vai(1.24, 1.5, k => { k1.k = k; }); });
       c.em(1.3, () => { c.graos(K.faisca(CLARO), 50, bola(p, .05, 2.8)); c.treme(.4, .3); E.onda(p, { f: .03, raio: .7 }); c.escurece(0, .7); });
@@ -245,11 +248,11 @@
     const { p } = inicio(c), y = cam.cima, x = cam.lado, b = E.cabe(p, 1.72), V = [], mk = (n, o) => { const m = c.poe(E.peca(n, Object.assign({ aura: OURO, solido: 1, brilho: .3, k: 0 }, o)));
       V.push(m); return m; };
     // (o arco é de mármore, inteiro, atrás do altar: cresce da mesa, com a sua sombra)
-    const ar = mk('arco-triunfo', { brilho: .10, k: 1.1 }), so = c.cartao('sombra', { p: b, larg: 1.5, alto: .5, soma: 0, c1: c3('#080402'), c2: c3('#080402'), alfa: 0, perto: -.1 }); ar.quaternion.setFromUnitVectors(U, y); ar.rotateX(.10);
-    c.vai(.05, .62, k => { const e = mola(k); ar.scale.set(.98, .98 * Math.max(.02, e), .98); ar.position.copy(b).addScaledVector(cam.frente, -.25); so.alfa = .6 * Math.min(1, k * 2); so.p.copy(b).addScaledVector(y, .02); }); c.em(.40, () => { c.treme(.3, .3); c.graos(K.poeira(c3('#d8c8a8')), 40, bola(b, 1.0, 1.2)); });
+    const ar = mk('arco-triunfo', { brilho: .10, k: 1.1 }), so = c.cartao('sombra', { p: b, larg: 1.5, alto: .5, soma: 0, c1: c3('#080402'), c2: c3('#080402'), alfa: 0, perto: -.1 }); ar.quaternion.setFromUnitVectors(U, y); ar.rotateX(.10); E.atras(ar);
+    c.vai(.05, .62, k => { const e = mola(k); ar.scale.set(.98, .98 * Math.max(.02, e), .98); ar.position.copy(b).addScaledVector(cam.frente, -.55).addScaledVector(y, .42); so.alfa = .6 * Math.min(1, k * 2); so.p.copy(b).addScaledVector(y, .02); }); c.em(.40, () => { c.treme(.3, .3); c.graos(K.poeira(c3('#d8c8a8')), 40, bola(b, 1.0, 1.2)); });
     c.vai(1.95, 2.5, k => { so.alfa = .6 * (1 - k); });
-    for (const l of [-1, 1]) { const t = .55, pn = c.poe(E.bandeira(c3('#a5161c'), OURO)); pn.quaternion.copy(daTela());
-      pn.position.copy(b).addScaledVector(x, l * .72).addScaledVector(y, .74).addScaledVector(cam.frente, .1); pn.scale.setScalar(.62);
+    for (const l of [-1, 1]) { const t = .55, pn = E.atras(c.poe(E.bandeira(c3('#a5161c'), OURO))); pn.quaternion.copy(daTela());
+      pn.position.copy(b).addScaledVector(x, l * .73).addScaledVector(y, 1.26).addScaledVector(cam.frente, -.22); pn.scale.setScalar(.50);
       c.vai(t, t + .4, k => { pn.material.uniforms.uK.value = mola(k); }); c.vai(1.95, 2.4, k => { pn.material.uniforms.uAl.value = 1 - k; }); }
     const co = mk('coroa-luz'); co.scale.setScalar(1.25); c.vai(.7, 1.3, k => { co.material.k = 1.1 * Math.min(1, k * 2);
       co.position.copy(b).addScaledVector(y, .42 + 1.3 * (1 - suave(k))).addScaledVector(cam.frente, .35); co.rotation.y = k * 5; }); c.sempre((t, dt) => { if (t > 1.3) co.rotation.y += dt * 1.2; });

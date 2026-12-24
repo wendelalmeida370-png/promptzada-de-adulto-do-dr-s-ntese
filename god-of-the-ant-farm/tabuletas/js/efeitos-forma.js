@@ -333,6 +333,13 @@ void main() {
   const PEC = E.PECAS = {}, GEO = {};
   E.defPeca = (nome, fn) => { PEC[nome] = fn; };
   E.pecaGeo = nome => { let g = GEO[nome]; if (!g) { const f = new Forma(); PEC[nome](f); g = GEO[nome] = f.geo(); } return g; };
+  // um sinal feito coisa: as linhas dele viram um relevo de ouro velho (a geometria guarda-se pelo desenho)
+  const RELEVO = new Map();
+  E.relevo = (linhas, ra) => {
+    const ch = ra.toFixed(3) + JSON.stringify(linhas, (k, v) => typeof v === 'number' ? Math.round(v * 100) : v); let g = RELEVO.get(ch); if (g) return g;
+    const f = new Forma(); f.tinta('#e6ad48', .30, 1); for (const l of linhas) { const P = l.map(([x, y]) => new V3(x, y, 0)), n = Math.min(40, Math.max(3, P.length * 2)), fe = l.length > 6 && P[0].distanceTo(P[P.length - 1]) < .03;
+      f.tubo(P, u => [ra * (fe ? 1 : .72 + .28 * Math.sin(u * Math.PI)), ra * .8], 8, { n, reto: P.length > 18 || P.length === 2 }); }
+    g = f.geo(); RELEVO.set(ch, g); if (RELEVO.size > 48) { const v = RELEVO.keys().next().value; RELEVO.get(v).dispose(); RELEVO.delete(v); } return g; };
   E.peca = (nome, o) => {
     const m = new THREE.Mesh(E.pecaGeo(nome), E.luzida(o));
     m.renderOrder = o && o.ordem || 1020; m.onBeforeRender = E.vePano; m.frustumCulled = false; m.name = nome;

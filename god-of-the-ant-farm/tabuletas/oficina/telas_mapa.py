@@ -181,4 +181,4 @@ for i, p in enumerate(P):
         m = np.asarray(F.crop((i * px, j * px, i * px + px, j * px + px)).resize((lado, lado), Image.LANCZOS)).copy()
         if not DIA: m[..., :3] = np.clip(m[..., :3] * np.array([.62, .64, .80]), 0, 255).astype(np.uint8)
         I.alpha_composite(Image.fromarray(m), (int(x * E - lado / 2), int((y - 14) * E - lado / 2)))
-S = os.path.join(R, 'mapa-dia.webp' if DIA else 'mapa.webp'); I.convert('RGB').save(S, quality=80, method=6); print(S, W, H, os.path.getsize(S) // 1024, 'KB')
+S = os.path.join(R, 'mapa-dia.webp' if DIA else 'mapa.webp'); I.convert("RGB").save(S, quality=(66 if DIA else 80), method=6); print(S, W, H, os.path.getsize(S) // 1024, 'KB')
