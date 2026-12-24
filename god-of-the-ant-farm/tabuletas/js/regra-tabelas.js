@@ -205,7 +205,7 @@
     agon: { nome: 'Agón', povo: 'grego', texto: 'quem cai, treina: quem perde a rodada compra uma tabuleta.' },
     pesagem: { nome: 'A Vigília', povo: 'egipcio', texto: 'no fim, quem tiver guardado mais chamas ganha 1 de glória.' },
     inverno: { nome: 'O Longo Inverno', povo: 'nordico', texto: 'nas rodadas pares, ninguém ganha a chama da rodada.' },
-    quintosol: { nome: 'O Sol Tem Sede', povo: 'asteca', texto: 'acender custa uma chama a menos, mas a acesa que perde custa 1 de glória.' },
+    quintosol: { nome: 'O Sol Tem Sede', povo: 'asteca', texto: 'o sol paga o que bebe: quem vence com uma acesa ganha 1 de glória.' },
     primeira: { nome: 'A Primeira Cidade', povo: 'classico', texto: 'nada debaixo do pano: as sete oferendas ficam à vista.' },
   };
   for (const k in R.CASAS) R.CASAS[k].k = k;

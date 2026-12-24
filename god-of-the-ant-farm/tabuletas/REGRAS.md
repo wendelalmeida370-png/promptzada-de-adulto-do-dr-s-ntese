@@ -127,7 +127,7 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 | Agón | Gregos | quem cai, treina: quem perde a rodada compra uma tabuleta. |
 | A Vigília | Egípcios | no fim, quem tiver guardado mais chamas ganha 1 de glória. |
 | O Longo Inverno | Nórdicos | nas rodadas pares, ninguém ganha a chama da rodada. |
-| O Sol Tem Sede | Astecas | acender custa uma chama a menos, mas a acesa que perde custa 1 de glória. |
+| O Sol Tem Sede | Astecas | o sol paga o que bebe: quem vence com uma acesa ganha 1 de glória. |
 | A Primeira Cidade | Primeiras Cidades | nada debaixo do pano: as sete oferendas ficam à vista. |
 
 ## Os destinos
@@ -224,7 +224,7 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 | Vênus | incomum | 6 | Mensageiro 1 | 2 | A outra perde 3, e você compra uma. |
 | Vesta | incomum | 3 | Pesagem 2 | 1 | +2 de força; você ganha uma chama. |
 | O Áugure | incomum | 5 | Visão | 1 | +3 de força. |
-| Gladiador | incomum | 3 | Fúria 2 | 2 | +3 de força. |
+| Gladiador | incomum | 3 | Fúria 2 | 2 | +4 de força. |
 | Legionário | comum | 4 | Legião 1 | 1 | +2 de força. |
 | Pretoriano | comum | 6 | só a força | 1 | A outra perde 2. |
 | Fauno | comum | 3 | Renasce | 1 | +4 de força; compre uma tabuleta. |
@@ -280,7 +280,7 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 | a tabuleta | raridade | força | o poder | acesa: chamas | o que a chama soma |
 |---|---|---|---|---|---|
 | Rá | única | 7 | Grandeza 1 | 3 | **A Barca do Sol.** A rodada vale o dobro; você ganha 3 chamas. |
-| Hórus | lendária | 6 | Golpe 2 | 2 | **O Falcão Desce.** A outra perde mais 2; a sua próxima tabuleta tem +2. |
+| Hórus | lendária | 6 | Golpe 2 | 2 | **O Falcão Desce.** A outra perde mais 2; a sua próxima tabuleta tem +1. |
 | Osíris | lendária | 6 | Renasce | 2 | **O Rei do Outro Lado.** +3 de força; a mais forte do seu submundo volta para a mão. |
 | Seth | lendária | 1 | Trapaça | 2 | **A Tempestade Vermelha.** Apaga a outra; se já está apagada, o outro perde uma chama; a próxima do outro perde 2. |
 | Ísis | rara | 5 | Égide | 2 | **As Asas Abertas.** +2 de força; a mais forte do seu submundo, até força 6, volta para a mão. |
@@ -353,7 +353,7 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 | Tezcatlipoca | lendária | 1 | Trapaça | 2 | **O Avesso de Cada Um.** Na próxima rodada, o outro mostra primeiro; a próxima do outro perde 2. |
 | Coatlicue | rara | 4 | Égide | 2 | **A Saia de Serpentes.** A mais fraca da sua mão vai ao fogo: esta soma a força dela; se não vencer, volta para a mão. |
 | Tonatiuh | rara | 5 | Visão | 2 | **O Sol Pede.** A mais fraca da sua mão vai ao fogo: esta soma a força dela; você ganha uma chama. |
-| Mictlantecuhtli | rara | 4 | Devora | 2 | **A Casa dos Ossos.** +1 por tabuleta no seu submundo (até +4). |
+| Mictlantecuhtli | rara | 5 | Devora | 2 | **A Casa dos Ossos.** +1 por tabuleta no seu submundo (até +4). |
 | Xipe Tótec | rara | 4 | Sacrifício | 1 | **A Pele Nova.** Se não vencer, volta para a mão. |
 | Guerreiro-Águia | incomum | 4 | Bando 2 | 2 | A outra perde 3. |
 | Guerreiro-Jaguar | incomum | 4 | Bando 2 | 1 | +3 se você perdeu a rodada anterior. |
