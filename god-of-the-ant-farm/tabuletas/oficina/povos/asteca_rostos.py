@@ -5,10 +5,15 @@ import os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(AQUI)); sys.path.insert(1, AQUI)
 from carta import *
 from asteca_a import *
-import asteca_b as kb
 
 LR = .0046                                                            # (the line of a bust, in the sheet's metres)
 CX, CY, RAIO = .40, .4875, .375                                       # (the circle the game shows)
+
+
+def esp(pts):
+    """A half of an outline and its mirror."""
+    P = np.asarray(pts, float); return np.vstack([P, (P * [-1, 1])[::-1]])
+
 
 # the front of a face, from the hairline to under the jaw, the chin at 0 and the crown at 1
 FRENTES = dict(
@@ -115,7 +120,7 @@ def rosto_vivo(L, k, pele, z=.022, ln=LR, olho='#6a3a1c', boca='#8a2f26', riso=.
     """A head from the front that looks at you: 1 from the chin to the hair, its middle at the origin, k its size. riso: how far the corners of the mouth go up; torto: one more
     than the other; palpebra: how far the lids fall; alta: how far each brow is lifted; fino: a narrower chin."""
     n = ln / k; l = (n, TINTA); R = .020; t = z + R; e5, e7 = esc(pele, .45), esc(pele, .70); c = 1 - fino; vulto = lambda a, r, o: L.forma(a, None, t, r, o * k, tom=0)
-    F_ = cv(kb.esp([(0, .52), (.17, .50), (.29, .40), (.350, .22), (.362, .02), (.340, -.16), (.270 * c + .01, -.345), (.150 * c, -.475), (.05, -.514)]), 8)
+    F_ = cv(esp([(0, .52), (.17, .50), (.29, .40), (.350, .22), (.362, .02), (.340, -.16), (.270 * c + .01, -.345), (.150 * c, -.475), (.05, -.514)]), 8)
     L.forma(F_, pele, z, R, .17 * k, linha=l, tom=0)
     with L.dentro(F_):
         L.mancha(cv([(.42, .5), (.27, .34), (.275, .02), (.225, -.22), (.10, -.43), (.04, -.55), (.5, -.55)], 7), e5, .30)
@@ -144,7 +149,7 @@ def rosto_vivo(L, k, pele, z=.022, ln=LR, olho='#6a3a1c', boca='#8a2f26', riso=.
     L.linha(ab([(-.050, -.392), (0, -.402), (.050, -.392)]), n * .7, e7, .4)
     for s, g in ((-1, g0), (1, g1)):
         L.linha(ab([(s * (W + .020), g + .034), (s * (W + .030), g + .006), (s * (W + .022), g - .020)]), [n * .3, n * (.8 + riso * .5), n * .3], e7, .4)
-        if riso > .3 or idade: L.linha(ab([(s * .108, -.125), (s * .160, -.185), (s * (W + .052), g + .010)]), [n * .3, n * (.6 + .5 * idade), n * .3], e7, .4)
+        if riso > .7 or idade: L.linha(ab([(s * .108, -.125), (s * .160, -.185), (s * (W + .052), g + .010)]), [n * .3, n * (.6 + .5 * idade), n * .3], e7, .4)
     # the eyes
     for j, s in enumerate((-1, 1)):
         ox, oy = s * .163, .045; p = palpebra; a = alta[j]
@@ -256,9 +261,10 @@ def xoco():
     [pena(H, (-.055, .27), -pi / 2 + d, .22, .060, c, .048, 0, (w * .8, TINTA), CREME) for d, c in ((-.25, PLUMA2), (.25, TURQ), (0, VERM2))]
     # the plume she weighs, upright in her fingers; a hummingbird that thinks it is a friend
     A_ = (.150, .165); braco_(T, (.105, -.14), (.120, -.02), A_, .098, pele, .040, ln=LR); pulseira(T, (.140, .098), (.146, .142), .076, z=.052, ln=LR)
-    q = T.em(.175, .300); pena(q, (0, -.045), pi / 2 + .20, .420, .070, PLUMA2, .042, -.42, l, TURQ, PLUMA3, .62); P = pena(q, (0, -.045), pi / 2 + .20, .420, .001, PLUMA2, .042, -.42, None)
+    q = T.em(.160, .335); pena(q, (0, -.045), pi / 2 + .20, .440, .078, PLUMA2, .042, -.42, l, TURQ, PLUMA3, .62); P = pena(q, (0, -.045), pi / 2 + .20, .440, .001, PLUMA2, .042, -.42, None)
     [q.linha([P[i], P[i] + np.array([d * .030, .020])], LR * .5, PLUMA3, .5) for i in range(4, 12) for d in (-1, 1)]
-    mao(T.em(A_[0], A_[1], .135, 1.45, True), 'pinca', pele, LR, .046); colibri(T.em(.285, .800, .150, -.35, True), LR / .150)
+    T.linha(ab([(.166, .300), (.160, .262), (.150, .215)]), [.012, .009, .005], CREME)
+    mao(T.em(A_[0], A_[1], .135, 1.62 - pi, True), 'pinca', pele, LR, .046); colibri(T.em(.285, .800, .150, -.35, True), LR / .150)
     return acaba(T, .7)
 
 
@@ -294,7 +300,7 @@ def itzli():
     for a, c in ((1.75, PLUMA2), (1.35, VERM2)): pena(H, (-.13, 1.05), a, .32, .090, c, .050, .35, (w * .8, TINTA), CREME, esc(c, .5))
     joia(H, -.055, .345, .100, .052, (TINTA, TURQ, CREME), False, 1.4, w); H.forma(mo.fita(ab([(.515, .335), (.475, .310), (.505, .283)]), .034), JADE, .060, .006, .01, linha=(w * .8, TINTA))
     # the ball: black rubber wound in strips
-    x, y, r = .140, .300, .128; b = bola(x, y, r, n=70); T.forma(b, '#2b2524', .036, .036, .10, asp=.5, linha=(LR * 1.2, TINTA))
+    x, y, r = .168, .292, .120; b = bola(x, y, r, n=70); T.forma(b, '#2b2524', .036, .036, .10, asp=.5, linha=(LR * 1.2, TINTA))
     with T.dentro(b):
         for a, n in ((.5, 6), (2.0, 5), (3.6, 5)):
             u = np.array([cos(a), sin(a)]); v = np.array([-u[1], u[0]]); c = np.array([x, y]) + u * r * .60
