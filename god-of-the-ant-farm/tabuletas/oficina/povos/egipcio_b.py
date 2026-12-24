@@ -1194,7 +1194,16 @@ def nilo():
     t = massa(L, corpo, (LINHO, '#cfd9b2', (0, .55), (0, .22)), .016, .014, .08)
     sopro(T, P1, X, .30, .125, .34, .085, 0, dentro=corpo); sopro(T, P1, X, .47, .13, .22, .06, 0, dentro=corpo); musculo(L, bola(X, .305, .128, .092, n=40), .0165, t, .016, .09)
     pregas(L, corpo, [[(X + u * .055, .590), (X + u * .118, .450), (X + u * .125 * (1 + .25 * (1 - abs(u))), .330), (X + u * .15, .20)] for u in np.linspace(-1.15, 1.15, 17)])
-    traco(L, [(X - .100, .392), (X - .04, .374), (X + .04, .374), (X + .100, .392)], LN, SOMBRA, .8); L.mancha(bola(X, .312, .008, .010), SOMBRA, .75)
+    with L.dentro(corpo):                                          # (over the linen a net of beads, its meshes wider where the belly is)
+        no = lambda i, j: (X + (i + .5 * (j % 2)) * .0370 * (1 + .30 * sin(max(0., min(1., j / 9)) * pi) ** 2 * (1 if j > 3 else .3)), .555 - j * .0335 - .012 * (1 - (i * .037 / .15) ** 2) * (j > 3))
+        for j in range(10):
+            for i in range(-6, 7):
+                p = np.array(no(i, j))
+                for k in ((0, -1) if j % 2 == 0 else (0, 1)):
+                    q = np.array(no(i + k, j + 1)); c = (TURQ, LAPIS)[(i + j + (k != 0)) % 2]
+                    for u, v in ((.13, .47), (.53, .87)): L.forma(mo.fita([p + (q - p) * u, p + (q - p) * v], .0052, (0, 0)), c, .0168, .0135, .08, linha=(LF * .5, TINTA))
+        for j in range(11):
+            for i in range(-6, 7): L.forma(bola(*no(i, j), .0056), (OCRE2, VERM)[j % 3 == 1], .0172, .0140, .08, linha=(LF * .6, TINTA))
     f = cv([(X - .175, .272), (X - .08, .238), (X, .230), (X + .08, .238), (X + .175, .272), (X + .172, .232), (X, .190), (X - .172, .232)], 6); L.forma(f, LAPIS, .034, .004, .014, linha=(LN, TINTA))
     with L.dentro(f): [L.forma(bola(X - .165 + i * .0275, .243 - .036 * (1 - ((i - 6) / 6.2) ** 2), .0095), (OCRE2, TURQ, VERM)[i % 3], .0355, .003, .006, linha=(LF * .6, TINTA)) for i in range(13)]
     # the arms, round and strong, each with its hand under a jar
