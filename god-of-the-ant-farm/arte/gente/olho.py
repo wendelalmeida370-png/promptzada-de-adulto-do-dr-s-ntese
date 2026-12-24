@@ -15,10 +15,10 @@ LADO = 512; PUP = .30      # the side of a figure; where the edge of the pupil l
 # A person's eye. Colours are of paint (linear light, 0 to 1); lengths in millimetres.
 #   fundo — what is seen between the threads —, fora, dentro — the threads of the outer and of the inner ring —, claro — the crest —, aro — the dark rim
 PESSOAS = {
-    'pai': dict(semente=62, fundo=(.030, .021, .014), fora=(.112, .088, .066), dentro=(.128, .076, .040), claro=(.195, .150, .102), aro=(.020, .018, .017), crista=.47, fios=.85, criptas=7, sulcos=.8,
-                branco=(.540, .445, .352), canto=(.45, .25, .195), veias=1.0, ambar=1.0, arco=.50, pupila=.86, iris=6.05, olhar=(.6, -.9)),
+    'pai': dict(semente=62, fundo=(.030, .021, .014), fora=(.088, .070, .053), dentro=(.108, .064, .034), claro=(.160, .122, .082), aro=(.020, .018, .017), crista=.47, fios=.85, criptas=7, sulcos=.8,
+                branco=(.500, .408, .320), canto=(.45, .25, .195), veias=1.25, ambar=1.0, arco=.42, pupila=.86, iris=6.05, olhar=(.6, -.9)),
     'filha': dict(semente=30, fundo=(.030, .018, .010), fora=(.098, .067, .036), dentro=(.170, .084, .034), claro=(.255, .156, .078), aro=(.014, .011, .009), crista=.50, fios=1., criptas=6, sulcos=.45,
-                  branco=(.635, .550, .480), canto=(.51, .305, .255), veias=.42, ambar=.25, arco=0., pupila=1., iris=6.15, olhar=(-.4, -1.0)),
+                  branco=(.635, .550, .480), canto=(.51, .305, .255), veias=.70, ambar=.25, arco=0., pupila=1., iris=6.15, olhar=(-.4, -1.0)),
 }
 
 
