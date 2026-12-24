@@ -41,6 +41,8 @@
     return { yF, yB, est };
   }
   const R0 = 0.115, rit = (L, passo) => { const n = Math.max(1, Math.round(L / passo)); return Array.from({ length: n - 1 }, (_, i) => -L / 2 + L * (i + 1) / n); };
+  // (one of a hall's own chances, by a name and a place: S.dado gives every name the same — T-2238)
+  const sorte = (S, k) => G.hash(S.id * 7919 + k * 104729 + 13);
   // (how far along the half round — A half its width, B its depth — each part of its turn is, and its whole length: a picture bent on it keeps its measure)
   function arco(A, B) { const L = [0], P = t => [-Math.cos(t * Math.PI) * A, Math.sin(t * Math.PI) * B]; for (let i = 1; i <= 48; i++) { const p = P((i - 1) / 48), q = P(i / 48); L.push(L[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); } return { L: L[48], em: t => { const x = Math.max(0, Math.min(1, t)) * 48, i = Math.min(47, Math.floor(x)); return (L[i] + (L[i + 1] - L[i]) * (x - i)) / L[48]; } }; }
   const MEIA = arco(R0, 0.068);
@@ -213,16 +215,16 @@
   }
   // (the way along a cloth that falls over two edges q deep, 2w apart: its creases on the edges themselves — of n strips, c in each fall)
   const vinco = (t, n, c, w, q) => { const i = t * n; return i < c ? q * i / c : i > n - c ? q + w * 2 + q * (i - n + c) / c : q + w * 2 * (i - c) / (n - c * 2); };
-  // (the pale wool down the middle of a feast's table: a hand from each edge, its two ends hanging, a little uneven — a light on the dark boards)
+  // (the banded wool down the middle of a feast's table: a hand from each edge, its two ends hanging, a little uneven — its blue and white band along the middle, a light on the dark boards)
   function caminho(S, K, it) {
-    const w = it.w / 2 + 0.014, d = Math.min(0.2, it.d / 2 - 0.13), q = 0.26, T = w * 2 + q * 2, n = Math.round(w * 20) + 10, h = it.h + 0.006, f0 = S.dado(Math.round(it.x * 10 + it.z * 100) + 3) * 6;
-    K.superficie({ tile: 'la', cor: [1.75, 1.7, 1.55], dupla: 1, corte: 'trama', nu: n, nv: 6, f: (a, b) => { const s = vinco(a, n, 5, w, q), l = s < q ? -1 : 1, c = s < q ? q - s : Math.max(0, s - q - w * 2), x = Math.max(-w, Math.min(w, s - q - w)); return noMovel(it, x + l * (0.012 + 0.01 * Math.sin(b * 9 + f0)) * c / q, h - c * (1 + 0.05 * Math.sin(b * 5 + f0)) + (c ? 0 : 0.002 * Math.sin(s * 5 + b * 3 + f0)), (b * 2 - 1) * d + 0.008 * Math.sin(s * 2.3 + f0)); }, sh: (a, b) => { const s = a * T; return s < q || s > T - q ? 0.8 + 0.1 * Math.sin(b * 9 + f0) : 1; } });
+    const w = it.w / 2 + 0.014, d = Math.min(0.2, it.d / 2 - 0.13), q = 0.26, T = w * 2 + q * 2, n = Math.round(w * 20) + 10, h = it.h + 0.02, f0 = sorte(S, Math.round(it.x * 10 + it.z * 100) + 3) * 6;
+    K.superficie({ tile: 'la', cor: [1.75, 1.7, 1.55], dupla: 1, corte: 'trama', nu: n, nv: 6, f: (a, b) => { const s = vinco(a, n, 5, w, q), l = s < q ? -1 : 1, c = s < q ? q - s : Math.max(0, s - q - w * 2), x = Math.max(-w, Math.min(w, s - q - w)); return noMovel(it, x + l * (0.012 + 0.01 * Math.sin(b * 9 + f0)) * c / q, h - c * (1 + 0.05 * Math.sin(b * 5 + f0)) + (c ? 0 : 0.002 * Math.sin(s * 5 + b * 3 + f0)), (b * 2 - 1) * d + 0.008 * Math.sin(s * 2.3 + f0)); }, uv: (a, b) => [a * T / 1.2, (0.074 + (b * 2 - 1) * d) / 1.2], sh: (a, b) => { const s = a * T; return s < q || s > T - q ? 0.8 + 0.1 * Math.sin(b * 9 + f0) : 1; } });
   }
   trono.quer = (p, m) => { const n = p.items.filter(q => q.room === m.id && q.kind === 'mesa-cavalete' && q.d > 0.3).length; return n ? { grupo: 'corte', sinal: 'festa' + n } : null; };
   // (a cloth over a bench: laid on its seat, its two falls a hand long, a little uneven)
-  function forra(S, K, it, tile) { const w = it.w / 2 - 0.09, d = it.d / 2 + 0.008, h = it.h + 0.008, q = 0.14, f0 = S.dado(Math.round(it.x * 10 + it.z * 100)) * 6, T = d * 2 + q * 2; K.superficie({ tile: tile || (K.tem('tile', 'trama') ? 'trama' : 'la'), dupla: 1, corte: 'trama', nu: Math.max(8, Math.round(w * 10)), nv: 9, f: (a, b) => { const s = vinco(b, 9, 3, d, q) - q, e = 0.006 * Math.sin(a * w * 24 + f0), cai = s < 0 ? -s : s > d * 2 ? s - d * 2 : 0, z = s < 0 ? d + e * (cai / q) : s > d * 2 ? -d - e * (cai / q) : d - s; return noMovel(it, (a * 2 - 1) * w, h - cai * (1 + 0.1 * Math.sin(a * w * 9 + f0)), z); }, sh: (a, b) => { const s = b * T; return s < q || s > T - q ? 0.82 + 0.1 * Math.sin(a * w * 24 + f0) : 1; } }); }
+  function forra(S, K, it, tile) { const w = it.w / 2 - 0.09, d = it.d / 2 + 0.008, h = it.h + 0.021, q = 0.14, f0 = sorte(S, Math.round(it.x * 10 + it.z * 100)) * 6, T = d * 2 + q * 2; K.superficie({ tile: tile || (K.tem('tile', 'trama') ? 'trama' : 'la'), dupla: 1, corte: 'trama', nu: Math.max(8, Math.round(w * 10)), nv: 9, f: (a, b) => { const s = vinco(b, 9, 3, d, q) - q, e = 0.006 * Math.sin(a * w * 24 + f0), cai = s < 0 ? -s : s > d * 2 ? s - d * 2 : 0, z = s < 0 ? d + e * (cai / q) : s > d * 2 ? -d - e * (cai / q) : d - s; return noMovel(it, (a * 2 - 1) * w, h - cai * (1 + 0.1 * Math.sin(a * w * 9 + f0)), z); }, sh: (a, b) => { const s = b * T; return s < q || s > T - q ? 0.82 + 0.1 * Math.sin(a * w * 24 + f0) : 1; } }); }
 
   // (the workshop's bench, for the people's lived rooms: js/sala-nordico-corte.js)
-  Sa.oficina = Sa.oficina || {}; Sa.oficina.nordico = Object.assign(Sa.oficina.nordico || {}, { sala: { LADOS, paredeDe, em, giro, MP, MJ, R0, CLARO, FESTA, livres, rit, baias, paredes, estaca, pano, escudo, fila, historia, bicho, pelego, poste, PECAS, caixa, noMovel, leito, arcaz, tabuleiro, jarros, pecas, telhado, plano, inteiro, festa, forra, caminho, arco } });
+  Sa.oficina = Sa.oficina || {}; Sa.oficina.nordico = Object.assign(Sa.oficina.nordico || {}, { sala: { LADOS, paredeDe, em, giro, MP, MJ, R0, CLARO, FESTA, livres, rit, baias, paredes, estaca, pano, escudo, fila, historia, bicho, pelego, poste, PECAS, caixa, noMovel, leito, arcaz, tabuleiro, jarros, pecas, telhado, plano, inteiro, festa, forra, caminho, arco, sorte } });
   Sa.estilo('nordico', { nave, trono, conselho, audiencia, vestibulo });
 })(window.G);

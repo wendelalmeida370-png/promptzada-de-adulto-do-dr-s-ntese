@@ -21,9 +21,9 @@
 // ============================================================
 (function (G) {
   const Sa = G.Sala3D, B = Sa && Sa.oficina && Sa.oficina.nordico && Sa.oficina.nordico.sala; if (!B) return;
-  const { LADOS, paredeDe, em, MP, MJ, R0, FESTA, livres, rit, estaca, pano, pelego, poste, caixa, noMovel, leito, paredes, fila, historia, telhado, plano, inteiro, festa, forra, arco } = B;
+  const { LADOS, paredeDe, em, MP, MJ, R0, FESTA, livres, rit, estaca, pano, pelego, poste, caixa, noMovel, leito, paredes, fila, historia, telhado, plano, inteiro, festa, forra, arco, sorte } = B;
   // (the paints over the pine, as the colour that makes them: ochre red, woad blue, green earth, lime, yellow ochre; the pine itself, scrubbed)
-  const VERM = [0.86, 0.17, 0.17], AZUL = [0.10, 0.40, 1.25], VERDE = [0.22, 0.52, 0.55], CAL = [1.75, 2.3, 3.3], OCRE = [1.45, 1.25, 0.65], PINHO = [1.22, 1.24, 1.3], LEITE = [1.42, 1.55, 1.8], CLARA = [1.95, 2.05, 2.25];
+  const VERM = [0.86, 0.17, 0.17], AZUL = [0.26, 0.80, 2.1], VERDE = [0.22, 0.52, 0.55], CAL = [1.75, 2.3, 3.3], OCRE = [1.45, 1.25, 0.65], PINHO = [1.22, 1.24, 1.3], LEITE = [1.42, 1.55, 1.8], CLARA = [1.95, 2.05, 2.25], CAIADA = [2.7, 2.9, 3.2];
   const PI = Math.PI, lim = (v, a, b) => Math.max(a, Math.min(b, v));
 
   // ------------------------------ the stairs' wells ------------------------------
@@ -55,10 +55,11 @@
   // the inside of a ship turned over: lapped strakes from plate to plate, a carved rib every metre and a half, the keel down the middle
   function casco(S, K, y0, o) {
     o = o || {}; const lz = S.D >= S.W, W = (lz ? S.W : S.D) / 2, D = (lz ? S.D : S.W) / 2, f = S.H - 0.05 - y0, R = (W * W + f * f) / (2 * f), A = Math.asin(Math.min(1, W / R)), at = (x, y, z) => (lz ? [x, y, z] : [z, y, x]), P = (t, d) => { const a = (t * 2 - 1) * A, r = R - d; return [Math.sin(a) * r, y0 + f - R + Math.cos(a) * r]; };
-    const m = Math.max(3, Math.round(A * R / 0.23)), n = m * 2; for (let i = 0; i < n; i++) { const s = i < m ? 0 : 1, f0 = S.dado(i + 700); // (each strake laps the one under it, toward the walls)
-      K.superficie({ tile: 'tabua-teto', cor: o.cor || LEITE, nu: 4, nv: Math.ceil(D * 1.2), vira: lz, f: (a, b) => { const e = s ? 1 - a : a, d = e < 0.07 ? 0.003 + 0.027 * e / 0.07 : 0.03 - 0.025 * (e - 0.07) / 0.93, q = P((i + a) / n, d); return at(q[0], q[1], -D + b * D * 2); }, uv: (a, b) => [f0 + b * D * 2 / 2.4, i * 0.137 + a * A * R / m / 2.4], sh: (a, b) => { const e = s ? 1 - a : a, z = Math.min(b, 1 - b) * D * 2; return (e < 0.07 ? 0.5 : 0.8 + 0.2 * Math.min(1, (1 - e) * 5)) * (1 - 0.22 * Math.exp(-z / 0.25)) * (0.9 + 0.16 * f0); } }); }
-    const q = Math.max(2, Math.round(D * 2 / (o.passo || 1.45))), T = G.Nobre3D.trim(S.povo, 'batente'); if (T) for (let i = 0; i <= q; i++) { const z = lim(-D + D * 2 * i / q, -D + 0.075, D - 0.075), f0 = S.dado(i + 760), L = A * R * 2; const C = arco(0.085, 0.1); K.superficie({ trim: 'batente', nu: 6, nv: 16, vira: lz, cor: o.costela || [1.3, 1.24, 1.14], f: (a, b) => { const c = P(b, 0.012 + Math.sin(a * PI) * 0.1); return at(c[0], c[1], z - Math.cos(a * PI) * 0.085); }, uv: (a, b) => [f0 + L * b / T.len * T.h / C.L, T.v[0] + (T.v[1] - T.v[0]) * (0.02 + 0.96 * C.em(a))], sh: a => 0.7 + 0.3 * Math.sin(a * PI) }); }
+    const m = Math.max(3, Math.round(A * R / 0.23)), n = m * 2; for (let i = 0; i < n; i++) { const s = i < m ? 0 : 1, f0 = sorte(S, i + 700); // (each strake laps the one under it, toward the walls)
+      K.superficie({ tile: 'tabua-teto', cor: o.cor || LEITE, nu: 4, nv: Math.ceil(D * 1.2), vira: !lz, f: (a, b) => { const e = s ? 1 - a : a, d = e < 0.07 ? 0.003 + 0.027 * e / 0.07 : 0.03 - 0.025 * (e - 0.07) / 0.93, q = P((i + a) / n, d); return at(q[0], q[1], -D + b * D * 2); }, uv: (a, b) => [f0 + b * D * 2 / 2.4, i * 0.137 + a * A * R / m / 2.4], sh: (a, b) => { const e = s ? 1 - a : a, z = Math.min(b, 1 - b) * D * 2; return (e < 0.07 ? 0.5 : 0.8 + 0.2 * Math.min(1, (1 - e) * 5)) * (1 - 0.22 * Math.exp(-z / 0.25)) * (0.9 + 0.16 * f0); } }); }
+    const q = Math.max(2, Math.round(D * 2 / (o.passo || 1.45))), T = G.Nobre3D.trim(S.povo, 'batente'); if (T) for (let i = 0; i <= q; i++) { const z = lim(-D + D * 2 * i / q, -D + 0.075, D - 0.075), f0 = sorte(S, i + 760), L = A * R * 2; const C = arco(0.085, 0.1); K.superficie({ trim: 'batente', nu: 6, nv: 16, vira: lz, cor: o.costela || [1.3, 1.24, 1.14], f: (a, b) => { const c = P(b, 0.012 + Math.sin(a * PI) * 0.1); return at(c[0], c[1], z - Math.cos(a * PI) * 0.085); }, uv: (a, b) => [f0 + L * b / T.len * T.h / C.L, T.v[0] + (T.v[1] - T.v[0]) * (0.02 + 0.96 * C.em(a))], sh: a => 0.7 + 0.3 * Math.sin(a * PI) }); }
     K.trave(at(0, S.H - 0.13, -D), at(0, S.H - 0.13, D), [0.2, 0.17], { trim: 'frechal', cor: o.costela });
+    for (const e of [0.012, 0.988]) { const c = P(e, 0.03); K.trave(at(c[0], c[1], -D), at(c[0], c[1], D), [0.08, 0.08], { trim: 'cordao' }); } // (the stringer the strakes stand on: it covers where they meet the wall)
   }
 
   // ------------------------------ on the walls ------------------------------
@@ -71,7 +72,7 @@
   }
   // the tallies of what is owed and paid, on their pegs along a rail: notched staves, each with its band of paint; no two alike
   function talhas(S, K, k, a, b, y) { const L = b - a; if (L < 0.5) return; const u0 = (a + b) / 2, n = Math.floor((L - 0.16) / 0.105); K.trave(em(S.lados[k], a, y, 0.05), em(S.lados[k], b, y, 0.05), [0.05, 0.07], { trim: 'cordao', pontas: 1 });
-    for (let i = 0; i < n; i++) { const r = j => S.dado(i * 5 + j + 820), u = u0 + (i - (n - 1) / 2) * 0.105, h = 0.34 + 0.3 * r(0), w = 0.036 + 0.012 * r(1), tom = [PINHO, LEITE, OCRE][Math.floor(r(2) * 3)], g = 9 + Math.floor(r(3) * 6), y1 = y - 0.045; if (r(4) < 0.12) continue;
+    for (let i = 0; i < n; i++) { const r = j => sorte(S, i * 5 + j + 820), u = u0 + (i - (n - 1) / 2) * 0.105, h = 0.34 + 0.3 * r(0), w = 0.036 + 0.012 * r(1), tom = [PINHO, LEITE, OCRE][Math.floor(r(2) * 3)], g = 9 + Math.floor(r(3) * 6), y1 = y - 0.045; if (r(4) < 0.12) continue;
       K.superficie({ tile: 'pinho', cor: tom, dupla: 1, corte: 'olho', nu: 2, nv: g * 3, f: (p, q) => { const t = q * g, c = t % 1, e = q > 0.2 && q < 0.86 && Math.floor(t) % 4 !== 3 && c > 0.3 && c < 0.72 ? 0.36 : 0; return em(S.lados[k], u + (p - 0.5) * 2 * w / 2 * (1 - (p > 0.5 ? e : 0)), y1 - h * (1 - q), 0.062 + 0.008 * Math.sin(p * PI)); }, uv: (p, q) => [(u + p * w) / 1.92 + r(1), q * h / 1.92], sh: (p, q) => (q > 0.88 ? 1 : 0.92) });
       K.trave(em(S.lados[k], u - w / 2 - 0.002, y1 - h * 0.1, 0.066), em(S.lados[k], u + w / 2 + 0.002, y1 - h * 0.1, 0.066), [0.022, 0.05], { tile: 'pinho', cor: [VERM, AZUL, VERDE][i % 3] }); } }
   // (the free wall a picture w wide by h tall has at its foot y: the middle of the run, by the side asked first; null)
@@ -90,7 +91,7 @@
   function longoBanco(S, K, it) {
     const n = Math.floor(it.w / 2.1 + 0.02), m = Math.round((it.w - n * 2.1) / 0.7), L = n * 2.1 + m * 0.7, P = []; if (!K.tem('modelo', 'banco-cama') || Math.abs(L - it.w) > 0.2) { K.toma(it); caixa(K, it, [-it.w / 2, 0.012, -it.d / 2, it.w / 2, it.h, it.d / 2], { tile: 'pinho', topo: 'pinho' }); return; }
     K.toma(it); let x = -L / 2; for (let i = 0; i < n; i++) { sobre(K, it, 'banco-cama', x + 1.05); for (const e of [-0.7, 0, 0.7]) P.push(x + 1.05 + e); x += 2.1; } for (let i = 0; i < m; i++) { sobre(K, it, 'banco-cama-m', x + 0.35); P.push(x + 0.35); x += 0.7; }
-    const T = []; if (S.tem('couro')) T.push('banco-pele-2', 'banco-pele'); if (S.tem('la')) T.push('banco-la'); if (T.length) P.forEach((q, i) => sobre(K, it, T[(i * 2 + Math.floor(S.dado(i + 90) * 2)) % T.length], q));
+    const T = []; if (S.tem('couro')) T.push('banco-pele-2', 'banco-pele'); if (S.tem('la')) T.push('banco-la'); if (T.length) P.forEach((q, i) => sobre(K, it, T[(i * 2 + Math.floor(sorte(S, i + 90) * 2)) % T.length], q));
   }
   // a plain cot of the household's: a box of pine on four posts, straw under a blanket, a bolster
   function catre(S, K, it, n) {
@@ -103,7 +104,7 @@
     K.superficie({ tile: la ? 'la' : 'junco', cor: la ? [1.5, 1.5, 1.4] : [1.7, 1.6, 1.3], nu: 10, nv: 8, corte: 'trama', f: (a, b) => { const u = a * 2 - 1, v = 1 - b * 2, e = Math.max(0, (1 - u ** 4) * (1 - v ** 4)); return at(u * L * 0.86, h + 0.0 + 0.11 * e ** 0.5, z0 + 0.2 + v * 0.15); }, uv: (a, b) => [a * 0.5, 0.72 + b * 0.12] });
   }
   function moveis(S, K) {
-    let a = Math.floor(S.dado(12) * 3), c = 0, t = 0; const resto = []; const dono = q => (q.it && q.it.papel === 'governante' ? 0 : 1), camas = S.itens.filter(q => q.kind === 'cama-fechada').sort((p, q) => dono(p) - dono(q) || p.z - q.z);
+    let a = Math.floor(sorte(S, 12) * 3), c = 0, t = 0; const resto = []; const dono = q => (q.it && q.it.papel === 'governante' ? 0 : 1), camas = S.itens.filter(q => q.kind === 'cama-fechada').sort((p, q) => dono(p) - dono(q) || p.z - q.z);
     for (const it of S.itens) { if (it.kind === 'cama-fechada') fechada(S, K, it, camas.indexOf(it)); else if (it.kind === 'arca' && K.item(it, ARCAS[a % 3])) a++; else if (it.kind === 'banco-cama') longoBanco(S, K, it); else if (it.kind === 'catre') catre(S, K, it, t++); else if (it.kind === 'berco' && K.item(it, 'berco')) { if (S.tem('la')) sobre(K, it, 'berco-la'); } else if (it.kind === 'tear' && S.tem('la') && K.item(it, 'tear')) c++; else if (it.kind === 'banco' && it.w < 2.2 && K.item(it, 'banco', { k: [Math.min(1.05, it.w / 1.1), 1, 1] })) { if (S.tem('la')) forra(S, K, it); } else if (PECAS[it.kind] && K.item(it, PECAS[it.kind], { cor: TOM[it.kind] })) c++; else if (it.kind === 'cofre' && K.item(it, 'cofre', { cor: S.fn === 'tesouro' ? [1.7, 1.65, 1.55] : undefined })) c++; else if (it.kind === 'braseiro' && K.item(it, 'braseiro', { k: it.h / 1.1 })) c++; else if (it.kind === 'mesa-mapa') { B.tabuleiro(S, K, it); if (K.mapa) K.mapa(it, { y: it.h + 0.012, margem: 0.1 }); } else resto.push(it); }
     B.pecas(Object.assign({}, S, { itens: resto }), K); void c;
   }
@@ -137,16 +138,16 @@
 
   // the treasury: small and thick, a ship's hold — round logs laid one on the other, straps of iron down them, the chest against its red boards
   function tesouro(S, K) {
-    const yT = S.telhado || pocos(S, true).length ? S.H - 0.05 : 3.3, h = 0.27, n = Math.round((yT - 0.02) / h), p = (yT - 0.02) / n; K.pedra({ tile: 'pinho', cor: CLARA });
+    const yT = S.telhado || pocos(S, true).length ? S.H - 0.05 : 3.3, h = 0.27, n = Math.round((yT - 0.02) / h), p = (yT - 0.02) / n; K.pedra({ tile: 'pinho', cor: CAIADA });
     for (const k of LADOS) if (paredeDe(S, k)) for (const v of K.vaos(k)) K.moldura(k, v, { trim: 'batente', w: v.tipo === 'janela' ? MJ : MP, sai: 0.105 });
     const co = S.itens.find(q => q.kind === 'cofre'), atras = {}; if (co) for (const k of LADOS) { const F = S.lados[k], d = (co.x - F.o[0]) * F.n[0] + (co.z - F.o[1]) * F.n[1]; if (paredeDe(S, k) && d < 0.8 && Math.abs(Math.sin(co.ry) * F.n[0] + Math.cos(co.ry) * F.n[1]) > 0.9) atras[k] = (co.x - F.o[0]) * F.u[0] + (co.z - F.o[1]) * F.u[1]; }
     const C = arco(p / 2, 0.082); for (const k of LADOS) if (paredeDe(S, k)) { K.parede(k, { de: 0.0, ate: yT, tile: 'pinho', sai: 0.012, cor: [0.8, 0.7, 0.6] });
-      for (let i = 0; i < n; i++) { const y = 0.02 + p * i; for (const [a, b] of livres(S, K, k, y + 0.01, y + p - 0.01)) { const L = b - a, f0 = S.dado(i * 9 + LADOS.indexOf(k) + 60), t = 0.88 + 0.2 * S.dado(i * 5 + LADOS.indexOf(k) + 30); K.superficie({ tile: 'tabua-teto', cor: CLARA.map(c => c * t), nu: Math.max(2, Math.ceil(L * 1.5)), nv: 8, f: (u, v) => { const g = (v - 0.5) * PI * 0.94; return em(S.lados[k], a + u * L, y + p / 2 + Math.sin(g) * p / 2, 0.014 + Math.cos(g) * 0.082); }, uv: (u, v) => [f0 + u * L / 2.4, f0 * 3 + C.em(0.03 + 0.94 * v) * C.L / 2.4], sh: (u, v) => 0.45 + 0.55 * Math.cos((v - 0.5) * PI * 0.94) ** 0.6 }); } }
+      for (let i = 0; i < n; i++) { const y = 0.02 + p * i; for (const [a, b] of livres(S, K, k, y + 0.01, y + p - 0.01)) { const L = b - a, f0 = sorte(S, i * 9 + LADOS.indexOf(k) + 60), t = 0.88 + 0.2 * sorte(S, i * 5 + LADOS.indexOf(k) + 30); K.superficie({ tile: 'tabua-teto', cor: CAIADA.map(c => c * t), nu: Math.max(2, Math.ceil(L * 1.5)), nv: 8, f: (u, v) => { const g = (v - 0.5) * PI * 0.94; return em(S.lados[k], a + u * L, y + p / 2 + Math.sin(g) * p / 2, 0.014 + Math.cos(g) * 0.082); }, uv: (u, v) => [f0 + u * L / 2.4, f0 * 3 + C.em(0.03 + 0.94 * v) * C.L / 2.4], sh: (u, v) => 0.45 + 0.55 * Math.cos((v - 0.5) * PI * 0.94) ** 0.6 }); } }
       for (const u of [-S.lados[k].len / 2 + R0 * 0.5, S.lados[k].len / 2 - R0 * 0.5, ...rit(S.lados[k].len, 1.5)]) if (!(atras[k] !== undefined && Math.abs(u - atras[k]) < 0.8) && livres(S, K, k, 0.1, yT - 0.3).some(q => u - 0.05 > q[0] - 0.09 && u + 0.05 < q[1] + 0.09)) K.trave(em(S.lados[k], u, 0.02, 0.075), em(S.lados[k], u, yT - 0.2, 0.075), [0.15, 0.1], { trim: 'batente', cima: [S.lados[k].n[0], 0, S.lados[k].n[1]], cor: [1.6, 1.5, 1.4] }); }
     // (the chest's own place: red boards in a carved frame behind it, a step of oak under it)
-    for (const k in atras) { const L = S.lados[k].len / 2, w = 1.06, u = lim(atras[k], -L + w / 2 + 0.05, L - w / 2 - 0.05); K.parede(k, { u0: u - w / 2, u1: u + w / 2, de: 0.02, ate: 2.2, tile: 'pinho', cor: [1.7, 0.34, 0.34], sai: 0.112 }); K.linha('entalhe', { lados: [k], de: u - w / 2 - 0.06, ate: u + w / 2 + 0.06, y: 2.18, h: 0.3, sai: 0.12 }); for (const s of [-1, 1]) K.trave(em(S.lados[k], u + s * (w / 2 + 0.02), 0.02, 0.072), em(S.lados[k], u + s * (w / 2 + 0.02), 2.19, 0.072), [0.09, 0.088], { trim: 'batente', cima: [S.lados[k].n[0], 0, S.lados[k].n[1]] }); }
+    for (const k in atras) { const L = S.lados[k].len / 2, w = 1.06, u = lim(atras[k], -L + w / 2 + 0.05, L - w / 2 - 0.05); K.parede(k, { u0: u - w / 2, u1: u + w / 2, de: 0.02, ate: 2.2, tile: 'pinho', cor: [2.9, 0.62, 0.55], sai: 0.112 }); K.linha('entalhe', { lados: [k], de: u - w / 2 - 0.06, ate: u + w / 2 + 0.06, y: 2.18, h: 0.3, sai: 0.12 }); for (const s of [-1, 1]) K.trave(em(S.lados[k], u + s * (w / 2 + 0.02), 0.02, 0.072), em(S.lados[k], u + s * (w / 2 + 0.02), 2.19, 0.072), [0.09, 0.088], { trim: 'batente', cima: [S.lados[k].n[0], 0, S.lados[k].n[1]] }); }
     K.linha('frechal', { y: yT - 0.24, h: 0.26, sai: 0.14 }); if (S.telhado) telhado(S, K); else forro(S, K, yT + 0.17, { passo: 0.8, cor: LEITE }); if (co) { const c = Math.abs(Math.cos(co.ry)) > 0.5, w = (c ? co.w : co.d) / 2 + 0.16, d = (c ? co.d : co.w) / 2 + 0.16; K.cercadura('degrau', { r: [co.x - w, co.z - d, co.x + w, co.z + d], w: 0.12, y: 0.02 }); }
-    chao(S, K, [1.4, 1.34, 1.24]); moveis(S, K); portaForte(S, K); K.fachos({ k: 0.7 });
+    chao(S, K, [2, 1.95, 1.85]); moveis(S, K); portaForte(S, K); K.fachos({ k: 0.7 });
   }
   tesouro.grupo = 'corte';
 
