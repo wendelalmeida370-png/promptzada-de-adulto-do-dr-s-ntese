@@ -45,12 +45,14 @@
     return s + (fecha ? 'Z' : '');
   }
   // the locks of a head of hair: short curved strokes laid in rows along the skull, by the kind of the hair (straight, waved, curled, tight)
-  function mechas(t, dentro) {
-    let s = ''; const n = t.tex >= 2 ? 9 : 8;
+  // (one lock drawn once and set all over the head: a coin travels in every line of money of the page; leve: half of the locks, for a head
+  // seen the size of a nail)
+  function mechas(t, dentro, leve) {
+    let s = t.tex >= 2 ? '' : `<defs><path id="mh" d="M-4.200 ${t.tex ? 1.5 : 0.600}C-1.500 ${t.tex ? -2.600 : -1.200} 1.500 ${t.tex ? 2.600 : -0.800} 4.200 ${t.tex ? -1.200 : 1.200}"/></defs>`; const n = t.tex >= 2 ? 9 : 8;
     for (let j = 0; j < 5; j++) for (let i = 0; i < n + 3; i++) {
-      const a = Math.PI * (0.92 + i / (n + 1) * 1.02) + (j % 2) * 0.09, R = 29 - j * 5.6; const x = 43.500 + Math.cos(a) * R * 0.92, y = 41 + Math.sin(a) * R * 0.95; if (!dentro(x, y)) continue;
+      const a = Math.PI * (0.92 + i / (n + 1) * 1.02) + (j % 2) * 0.09, R = 29 - j * 5.6; const x = 43.500 + Math.cos(a) * R * 0.92, y = 41 + Math.sin(a) * R * 0.95; if (!dentro(x, y) || (leve && (i + j) % 2)) continue;
       const g = a * 180 / Math.PI + 90;
-      s += t.tex >= 2 ? `<circle cx="${r1(x)}" cy="${r1(y)}" r="${t.tex === 3 ? 1.9 : 2.5}"/>` : `<path d="M-4.200 ${t.tex ? 1.5 : 0.600}C-1.500 ${t.tex ? -2.600 : -1.200} 1.500 ${t.tex ? 2.600 : -0.800} 4.200 ${t.tex ? -1.200 : 1.200}" transform="translate(${r1(x)} ${r1(y)}) rotate(${Math.round(g)})"/>`;
+      s += t.tex >= 2 ? `<circle cx="${r1(x)}" cy="${r1(y)}" r="${t.tex === 3 ? 1.9 : 2.5}"/>` : `<use href="#mh" transform="translate(${r1(x)} ${r1(y)}) rotate(${Math.round(g)})"/>`;
     }
     return s;
   }
@@ -79,9 +81,9 @@
     let fita = ''; const rib = '<path d="M20.500 45.500C16.500 52 18.500 58 13.500 65L17 66C21.500 59 20 53 23.500 48ZM22.500 46.500C21 55 24.500 61 21 71L24.500 71.500C28 62 25 55 26 48.500Z"/>';
     if (o.fita === 'louro') { for (let i = 0; i < 9; i++) { const [x, y] = px(i / 8.600), [x2, y2] = px(i / 8.600 - 0.05), a = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI; for (const q of [-1, 1]) fita += `<path d="M-1 0C2 -3.300 7 -3 10.500 0C7 3 2 3.300 -1 0Z" transform="translate(${r1(x)} ${r1(y)}) rotate(${Math.round(a + q * 26)})"/>`; } fita += rib; }
     else if (o.fita === 'faixa') { const P = [], Q = []; for (let i = 0; i <= 6; i++) { const [x, y] = px(i / 6); P.push([x, y - 1.900]); Q.unshift([x, y + 1.900]); } fita = `<path d="${linha(P)}L${linha(Q).slice(1)}Z"/>${rib}`; }
-    const S = c[4], H = c[0], pele = tom(c[1], c[2], 0.5), pelo = tom(c[1], c[2], 0.35), ok = `fill="none" stroke-linecap="round" stroke-linejoin="round"`; const ey = 43.300;
+    const Rf = o.leve ? 'Rm' : 'Rf', S = c[4], H = c[0], pele = tom(c[1], c[2], 0.5), pelo = tom(c[1], c[2], 0.35), ok = `fill="none" stroke-linecap="round" stroke-linejoin="round"`; const ey = 43.300;
     const rugas = (velho > 0.3 ? `<path d="M${brow - 7} 30.500q3.500 -.8 6 .4M${brow - 7.500} 33.800q3.500 -.8 6 .3M53.500 42l-3.500 -1.300M53.500 44.500l-3.800 .5M53.700 47l-3.200 2"/>` : '') + (velho > 0 || t.gordo > 0.4 ? `<path d="M64.500 ${r1(L(54.500))}C61.500 ${r1(L(57))} 60 ${r1(L(60))} 60 ${r1(L(63))}"/>` : '') + (t.id >= 35 ? '<path d="M44 80C44.500 85 43 89 40.500 92M52 80C51.500 84 52.500 88 54.500 91"/>' : '');
-    return `<defs>${rel('Rg', 3.600, 11, 0.45)}${rel('Rm', 1.5, 6.500, 0.5)}${rel('Rf', 0.7, 4, 0.5)}${chao}<filter id="so" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.700"/></filter></defs>`
+    return `<defs>${rel('Rg', 3.600, 11, 0.45)}${rel('Rm', 1.5, 6.500, 0.5)}${o.leve ? '' : rel('Rf', 0.7, 4, 0.5)}${chao}<filter id="so" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.700"/></filter></defs>`
       // (the shade the head throws on the field: what makes it stand up at the size of a letter)
       + `<path d="${cabeca}" transform="translate(1.600 2.200)" fill="${S}" opacity=".6" filter="url(#so)"/>`
       + (t.fem ? `<g fill="${pelo}" filter="url(#Rg)"><path d="M27 48C35 47 37 56 33.500 62.500C29 69 18.500 69 15.500 61C13.500 54 19 49 27 48Z"/></g>` : '')
@@ -92,12 +94,12 @@
       // (the eye, wide and plain as the old dies cut it; the brow; the nostril; the mouth)
       + `<path d="M55.600 ${ey + 0.300}C57.500 ${ey - 2.900} 61 ${ey - 3} 63 ${ey - 1.600}C62.600 ${ey + 0.600} 61.500 ${ey + 1.900} 60 ${ey + 2}C58 ${ey + 2} 56.500 ${ey + 1.300} 55.600 ${ey + 0.300}Z" fill="${H}" stroke="${S}" stroke-width="1.100" stroke-linejoin="round"/><circle cx="60.700" cy="${ey - 0.400}" r="1.200" fill="${S}"/>`
       + `<path d="M54.500 ${ey - 4}C57.500 ${r1(ey - 6.600 - t.arcada * 0.300)} 61.500 ${ey - 6.200} ${brow - 0.900} ${ey - 4.500}" ${ok} stroke="${S}" stroke-width="${t.fem ? 1.200 : 1.900}" opacity=".85"/><path d="M${r1(nx - 4.200)} ${r1(ny + 2.300)}C${r1(nx - 6.500)} ${r1(ny + 0.300)} ${r1(nx - 7.300)} ${r1(ny + 1.600)} ${r1(nx - 6.900)} ${r1(ny + 3)}" ${ok} stroke="${S}" stroke-width="1.200" opacity=".8"/><path d="M65.800 ${r1(L(61.300))}C63.800 ${r1(L(61.200))} 62.300 ${r1(L(61.500))} 61 ${r1(L(62.300 + velho))}" ${ok} stroke="${S}" stroke-width="1.300" opacity=".85"/>${t.barba > 1 ? '' : `<path d="M67.200 ${r1(L(58.400))}Q64.500 ${r1(L(58))} 62.300 ${r1(L(60.600))}Q64.800 ${r1(L(60.700))} 67.600 ${r1(L(60.300))}Z" fill="${H}" opacity=".32"/><path d="M66.800 ${r1(L(63))}Q64.500 ${r1(L(64.600))} 62.500 ${r1(L(63.200))}Q64.500 ${r1(L(62.500))} 66.800 ${r1(L(63))}Z" fill="${H}" opacity=".38"/><path d="M66 ${r1(L(66.700))}Q63.500 ${r1(L(67.600))} 61.500 ${r1(L(66.400))}" ${ok} stroke="${S}" stroke-width="1.200" opacity=".3"/>`}`
-      + (barba ? `<path d="${barba}" fill="${pelo}" filter="url(#Rm)"/><g ${ok} stroke="${S}" stroke-width="1.100" opacity=".6">${fios}</g>` : '') + (bigode ? `<path d="${bigode}" fill="${pelo}" stroke="${S}" stroke-width=".6" stroke-opacity=".5" filter="url(#Rf)"/><path d="${pontas}" ${ok} stroke="${S}" stroke-width=".8" opacity=".6"/>` : '')
-      + `<path d="${cabelo}" fill="${pelo}" filter="url(#Rm)"/><g ${ok} stroke="${S}" stroke-width="1.500" opacity=".62">${mechas(t, dentro)}</g><g ${ok} stroke="${H}" stroke-width=".8" opacity=".75" transform="translate(-.7 -.9)">${mechas(t, dentro)}</g>`
+      + (barba ? `<path d="${barba}" fill="${pelo}" filter="url(#Rm)"/><g ${ok} stroke="${S}" stroke-width="1.100" opacity=".6">${fios}</g>` : '') + (bigode ? `<path d="${bigode}" fill="${pelo}" stroke="${S}" stroke-width=".6" stroke-opacity=".5" filter="url(#${Rf})"/><path d="${pontas}" ${ok} stroke="${S}" stroke-width=".8" opacity=".6"/>` : '')
+      + `<path d="${cabelo}" fill="${pelo}" filter="url(#Rm)"/><g ${ok} stroke="${S}" stroke-width="1.500" opacity=".62"><g id="mc">${mechas(t, dentro, o.leve)}</g></g><g ${ok} stroke="${H}" stroke-width=".8" opacity=".75" transform="translate(-.7 -.9)"><use href="#mc"/></g>`
       + (t.fem ? '' : `<g ${ok} stroke="${S}" stroke-width="1.300" opacity=".55"><path d="M22 50c2.500 1.500 2.500 4 5 5.200M23.500 55.500c2 1 2.800 3 5 4M26 61c1.500 .8 2.300 2 4 2.600M28.500 50c1 2.500 3.500 3 4.200 5.500M30.500 57c.8 2 2.600 2.600 3 4.500M35 47.500c.3 2.500 2 3.200 2 5.200"/></g>`)
       + (t.fem ? `<g ${ok} stroke="${S}" stroke-width="1.300" opacity=".6"><path d="M18.500 57C22 53 29 52.500 33 56M17.500 61.500C22 58 29 58 33 60.500M20.500 65.500C24 63 28 63 31 64"/><path d="M59 26.500C54 27.500 47 33 42 41M56 20.500C48 22 40 29 35.500 40"/></g>` : '')
-      + `<g transform="translate(44.500 47.500) scale(${r1(1 + t.orelha * 0.18)}) translate(-44.500 -47.500)"><path d="M43 41.500C47 40.500 49 44 48 48C47.400 51 46 54 43.800 54.300C42 54.300 42.300 51 41.600 48.500C41 45.500 41 42.300 43 41.500Z" fill="${pele}" stroke="${S}" stroke-width=".9" filter="url(#Rf)"/><path d="M43.500 44C46 43.500 46.600 46 45.400 48.600" ${ok} stroke="${S}" stroke-width="1"/></g>${t.fem ? `<circle cx="44.300" cy="57.500" r="1.900" fill="${H}" stroke="${S}" stroke-width=".8"/>` : ''}`
-      + (fita ? `<g fill="${c[0]}" stroke="${S}" stroke-width=".6" stroke-opacity=".7" filter="url(#Rf)">${fita}</g>` : '');
+      + `<g transform="translate(44.500 47.500) scale(${r1(1 + t.orelha * 0.18)}) translate(-44.500 -47.500)"><path d="M43 41.500C47 40.500 49 44 48 48C47.400 51 46 54 43.800 54.300C42 54.300 42.300 51 41.600 48.500C41 45.500 41 42.300 43 41.500Z" fill="${pele}" stroke="${S}" stroke-width=".9" filter="url(#${Rf})"/><path d="M43.500 44C46 43.500 46.600 46 45.400 48.600" ${ok} stroke="${S}" stroke-width="1"/></g>${t.fem ? `<circle cx="44.300" cy="57.500" r="1.900" fill="${H}" stroke="${S}" stroke-width=".8"/>` : ''}`
+      + (fita ? `<g fill="${c[0]}" stroke="${S}" stroke-width=".6" stroke-opacity=".7" filter="url(#${Rf})">${fita}</g>` : '');
   };
 
   // the invented signs round the edge: a small alphabet of marks, dealt by the ruler's own number — nobody's letters

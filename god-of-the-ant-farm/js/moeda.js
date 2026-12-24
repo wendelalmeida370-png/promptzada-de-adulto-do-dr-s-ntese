@@ -89,9 +89,9 @@
     // a king nobody here knew: planos/moeda.md)
     nordico: { curto: 'peça', curtos: 'peças', g: 'f', forma: 'barra', cores: ['#ffffff', '#dbe4ec', '#9caab7', '#647382', '#3a4754'],
       desenha: M => { const C = 'M33 30C35 15 49 4 65 5C83 6 96 20 95 38C95 52 88 62 77 68Z', B = 'M5 70L58 40L71 48L74 61L21 93L7 84Z';
-        const rei = G.Cunho ? `<g clip-path="url(#ct)"><g transform="translate(66 39) scale(.6) translate(-50 -50)">${G.Cunho.rosto(G.Cunho.BASE, ['#ffffff', '#dbe4ec', '#9caab7', '#647382', '#3a4754'], { fita: 'faixa' })}</g></g>` : '';
+        const rei = G.Cunho ? `<g clip-path="url(#ct)"><g transform="translate(66 39) scale(.6) translate(-50 -50)">${G.Cunho.rosto(G.Cunho.BASE, ['#ffffff', '#dbe4ec', '#9caab7', '#647382', '#3a4754'], { fita: 'faixa', leve: 1 })}</g></g>` : '';
         return `<defs><clipPath id="ct"><path d="${C}"/></clipPath>${rel('r', 1.3, 6)}${chao}${grad('f', M.cores[0], M.cores[1], M.cores[2], M.cores[3])}<linearGradient id="b" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${M.cores[0]}"/><stop offset=".5" stop-color="${M.cores[1]}"/><stop offset="1" stop-color="${M.cores[2]}"/></linearGradient></defs>`
-          + `<g fill="#000" opacity=".42" filter="url(#ch)" transform="translate(3 5.500)"><path d="${C}"/><path d="${B}"/></g><path d="${C}" transform="translate(.8 2.600)" fill="${M.cores[4]}"/><path d="${C}" fill="url(#f)"/><g fill="${M.cores[1]}" filter="url(#r)" clip-path="url(#ct)">${contas(30, 27, 1.500, 65, 35)}</g>${rei}`
+          + `<g fill="#000" opacity=".42" filter="url(#ch)" transform="translate(3 5.500)"><path d="${C}"/><path d="${B}"/></g><path d="${C}" transform="translate(.8 2.600)" fill="${M.cores[4]}"/><path d="${C}" fill="url(#f)"/><g filter="url(#r)" clip-path="url(#ct)"><circle cx="65" cy="35" r="27" fill="none" stroke="${M.cores[1]}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 5.655"/></g>${rei}`
           + `<path d="${B}" transform="translate(.8 3.400)" fill="${M.cores[4]}"/><path d="M58 40L71 48L18 79L5 70Z" fill="url(#b)"/><path d="M71 48L74 61L21 93L18 79Z" fill="${M.cores[2]}"/><path d="M5 70L18 79L21 93L7 84Z" fill="${M.cores[3]}"/>`
           + `<path d="M5 70L58 40L71 48" fill="none" stroke="${M.cores[0]}" stroke-width="1.600" stroke-linejoin="round"/><path d="M18 79L71 48M18 79L21 93" fill="none" stroke="${M.cores[0]}" stroke-width="1.300" opacity=".85"/>`
           + `<g stroke="${M.cores[4]}" stroke-width="2.800" stroke-linecap="round"><path d="M20 63L32 70.500M29.500 57.500L41.500 65M46 48L58 55.500"/></g><g stroke="${M.cores[0]}" stroke-width="1.100" stroke-linecap="round" opacity=".9"><path d="M22.300 62L34.300 69.500M31.800 56.500L43.800 64M48.300 47L60.300 54.500"/></g>`; } },
@@ -149,7 +149,7 @@
   // ------------------------------ the figure ------------------------------
   // (made once for each key; an <img> of its own document: the colours and the lights of one never touch another's)
   const SRC = new Map(), IMG = new Map();
-  Mo.svg = function (x) { const M = x && x.desenha && x.chave ? x : Mo.de(x); return `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">${M.desenha(M)}</svg>`; };
+  Mo.svg = function (x) { const M = x && x.desenha && x.chave ? x : Mo.de(x); return `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">${M.desenha(M).replace(/(\.\d*?[1-9])0+(?=\D)/g, '$1').replace(/\.0+(?=\D)/g, '')}</svg>`; }; // (the noughts at the end of a number are only weight)
   // (x may be a money itself: what Mo.de or Mo.grande answered)
   Mo.src = function (x) { const k = x && x.desenha && x.chave ? x.chave : Mo.de(x).chave; let s = SRC.get(k); if (!s) { s = 'data:image/svg+xml,' + encodeURIComponent(Mo.svg(x)).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'); if (SRC.size > 40) SRC.clear(); SRC.set(k, s); } return s; };
   Mo.fig = function (x, px, cls) { const M = x && x.desenha && x.chave ? x : Mo.de(x); return `<img class="mo-fig${cls ? ' ' + cls : ''}" data-forma="${M.forma}" src="${Mo.src(x)}" width="${px}" height="${px}" alt="" draggable="false" decoding="sync">`; };

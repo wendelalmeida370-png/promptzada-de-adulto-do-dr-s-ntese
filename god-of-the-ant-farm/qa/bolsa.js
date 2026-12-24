@@ -125,7 +125,7 @@ if (on('b6')) {
 }
 
 if (on('b7')) {
-  at(NOITE); calm(); const p = seat(); if (!p) ok('b7', false, 'nenhuma mesa'); else { const { v, b } = p; bodyMoves = []; until(() => C.podeCorpo(v).ok, 40); const pc = C.podeCorpo(v); const d = pc.ok ? ask(w => C.desafia(w, pc.o, pc.apostas[1] || 0)) : pc; if (!d.ok) say('sem partida: ' + d.why);
+  at(NOITE); calm(); const p = seat(); if (!p) ok('b7', false, 'nenhuma mesa'); else { const { v, b } = p; bodyMoves = []; let d = { ok: false, why: '' }; until(() => { const pc = C.podeCorpo(v); if (!pc.ok || pc.jogo) { d = { ok: !!pc.jogo, why: pc.why }; return d.ok; } for (const o of pc.todos) { d = ask(w => C.desafia(w, o, pc.apostas[1] || 0)); if (d.ok) return true; } return false; }, 40); if (!d.ok) say('sem partida: ' + d.why); // (the mate asked may have sat down to another game in the very step: the next one, or the same a moment after)
     const n0 = Bo.n(v); god(() => G.Village.damageBuilding(b, 1e6, 'god')); M.viver(2); const pg = page(v); if (!pg.some(t => /^\+.*aposta nas Tabuletas, de volta/.test(t))) say(`a taverna caiu: ${pg.join(' / ')}`); free(); close('b7 a taverna que cai no meio da partida', `de ${r2(n0)} a ${r2(Bo.n(v))}: ${pg.join(' / ')}`); }
 }
 
