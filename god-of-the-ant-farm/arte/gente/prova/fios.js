@@ -62,7 +62,7 @@ void fiLuzes( vec3 l, vec3 v, vec3 n, vec3 col, inout vec3 dif, inout vec3 esp )
 	float TT = fiG( 0.17, sl + sv - 0.04 + j ) * exp( - 3.65 * cf - 3.98 ) * 1.6;
 	vec3 ct = pow( fiCor, vec3( 0.55 ) );
 	float frente = smoothstep( - 0.35, 0.25, nl );
-	esp += col * ( ( vec3( R ) + c2 * TRT * 1.5 ) * frente + ct * TT * ( 1.0 - smoothstep( 0.0, 0.7, nl ) * 0.7 ) ) * fiLuz * fiLuz;
+	esp += col * ( ( vec3( R ) + c2 * TRT * 1.5 ) * frente + ct * TT * ( 1.0 - smoothstep( 0.0, 0.7, nl ) * 0.7 ) * smoothstep( - 0.8, - 0.25, nl ) ) * fiLuz * fiLuz;
 	// what goes from strand to strand: the mass seen as a mass, softer than a skin
 	float w = saturate( ( nl + 0.45 ) / 1.45 ); w *= w * 1.1; float kj = sqrt( max( 1.0 - sl * sl, 0.0 ) );
 	dif += col * fiCor * RECIPROCAL_PI * mix( w, w * kj, 0.45 ) * fiLuz;
