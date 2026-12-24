@@ -496,6 +496,11 @@
     const sobre = (m, k) => { const c = caixa(m), e = caixa(k); return Math.max(0, Math.min(c[2], e[2]) - Math.max(c[0], e[0])) * Math.max(0, Math.min(c[3], e[3]) - Math.max(c[1], e[1])); };
     Rs.forEach((m, i) => { if (!ABRE[nivel(m.lv).kind]) return; let best = -1, most = 0; Rs.forEach((k, j) => { if (k.lv >= m.lv || k.open) return; const o = sobre(m, k) + k.lv; if (o > most) { most = o; best = j; } }); if (best >= 0) une(i, best); });
     for (const d of P.doors) if (Number.isInteger(d.rooms[0]) && Number.isInteger(d.rooms[1]) && d.rooms[0] >= 0 && d.rooms[1] >= 0) { const w = P.walls[d.wall]; if (w && (w.kind === 'arcada' || w.kind === 'colunata')) une(d.rooms[0], d.rooms[1]); }
+    // (two rooms side by side with nothing built between them: two halves of one yard are one air; the passage of a pylon and its court, open to each
+    // other though no door says so — they heard one another as through a wall: L-2356)
+    const junto = (m, k) => { if (k.lv !== m.lv || m.circ || k.circ) return null; for (const e of [0, 1]) { const f = 1 - e, u = Math.abs(m.r[2 + e] - k.r[e]) <= 0.05 ? k.r[e] : Math.abs(k.r[2 + e] - m.r[e]) <= 0.05 ? m.r[e] : null; if (u === null) continue; const v0 = Math.max(m.r[f], k.r[f]), v1 = Math.min(m.r[2 + f], k.r[2 + f]), v = (v0 + v1) / 2; if (v1 - v0 < 0.6) continue;
+      if (P.walls.some(w => w.lv === m.lv && w.a && w.b && !/^(arcada|colunata)$/.test(w.kind) && Math.abs(w.a[e] - u) < 0.4 && Math.abs(w.b[e] - u) < 0.4 && Math.min(w.a[f], w.b[f]) < v && Math.max(w.a[f], w.b[f]) > v)) continue; return [e ? [v, u] : [u, v], v1 - v0]; } return null; };
+    Rs.forEach((m, i) => { for (let j = i + 1; j < Rs.length; j++) if (m.open && Rs[j].open && junto(m, Rs[j])) une(i, j); });
     const idx = new Map(), salas = [], de = Rs.map(() => 0); const flat = /^forma\./.test(P.fam || ''), sh = P.shell, rise = sh.roof && sh.roof.kind !== 'plano' ? sh.roof.h || 0 : 0;
     Rs.forEach((m, i) => { const k = raiz(i); let n = idx.get(k); if (n === undefined) { idx.set(k, n = salas.length); salas.push({ i: n, cod: [], m2: 0, jan: 0, janA: 0, vaoA: 0, fora: [], pas: [], ent: [] }); } de[i] = n; salas[n].cod.push(i); });
     for (const z of salas) {
@@ -524,6 +529,7 @@
       const i0 = salaDe(d.rooms[0]), i1 = salaDe(d.rooms[1]); if (i0 === i1) continue; pas.push({ porta: d.id, folha: A.folhaDe(P, d), l: [i0, i1], p: [[x, y], [x, y]], len: 0, lv: w.lv, w: d.w }); if (d.kind === 'vao' && i0 >= 0 && i1 >= 0) { salas[i0].vaoA += d.w * d.h; salas[i1].vaoA += d.w * d.h; } }
     const em = (lv, x, y) => emSala(salas, Rs, de, lv, x, y);
     for (const st of P.stairs) { if (st.kind === 'degraus' || !st.a || !st.b) continue; const i0 = em(st.lv0, st.a[0], st.a[1]), i1 = em(st.lv1, st.b[0], st.b[1]); if (i0 === i1) continue; pas.push({ porta: -1, folha: 'vao', escada: 1, st: st.id, l: [i0, i1], p: [st.a, st.b], len: Math.hypot(st.b[0] - st.a[0], st.b[1] - st.a[1], st.rise || 0), lv: st.lv0, w: st.w || 1 }); }
+    Rs.forEach((m, i) => { for (let j = i + 1; j < Rs.length; j++) { if (de[i] === de[j]) continue; const q = junto(m, Rs[j]); if (q) pas.push({ porta: -1, folha: 'vao', l: [de[i], de[j]], p: [q[0], q[0]], len: 0, lv: m.lv, w: q[1] }); } });
     pas.forEach((k, n) => { k.l.forEach((z, e) => { if (z < 0) return; salas[z].pas.push(n); salas[z].ent.push(2 * n + e); }); const out = k.l.indexOf(-1); if (out >= 0 && salas[k.l[1 - out]]) salas[k.l[1 - out]].fora.push(n); });
     // (the windows of each: the street is heard by them)
     for (const h of P.holes) { if (h.kind !== 'janela') continue; const w = P.walls[h.wall]; if (!w || !w.a || !w.b) continue; const n = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, ux = (w.b[0] - w.a[0]) / n, uy = (w.b[1] - w.a[1]) / n, x = w.a[0] + ux * h.at, y = w.a[1] + uy * h.at;
@@ -550,6 +556,7 @@
   // the plan lists: the knee) — and the share of it (mix: the echo's strength beside a voice four metres off, its whole energy one — the
   // player's irSala) leaves the first 50 ms of that voice 9 dB over the rest, and of one across the hall still 3 (C50): one hears the hall
   // and understands who speaks in it. The court is no room: its walls answer once or twice, and nothing hangs in the air
+  A.MEU_PASSO = [0.32, 0.45]; // (one's own step: anywhere, and in the rooms of a great house, where it is what one hears — a silence with one step in it, D-1119)
   A.JOELHO = [0.9, 0.42]; // (past this many seconds, only this much of each more)
   // how much echo beside the voice: by the room's critical distance — how far one stands from a voice when the room gives back as much as the
   // voice itself, the longer the greater the room and the drier its faces (0,057·√(V/rt)) —: a treasury full of chests is close round one, a hall
@@ -632,7 +639,7 @@
       g1 = h.g; ab1 = h.ab; ax = h.x; ay = h.y; via = h.via; dv = h.ml;
     }
     // (through: one wall between two rooms side by side, two past that; a floor for each storey, and beside the room below it a wall too, as far as one is from under it)
-    let g2 = 0; if (z0) { let k = 1; if (z.lv !== z0.lv) { k = Math.pow(A.SOBRADO, Math.max(1, Math.abs(z.lv - z0.lv))); if (pisada && z.lv === z0.lv + 1) k = A.PISADA; } const gap = Math.max(0, z.r[0] - z0.r[2], z0.r[0] - z.r[2], z.r[1] - z0.r[3], z0.r[1] - z.r[3]); const m = A.MURO[A.paredeDe(R.b)] || 0.05; if (k === 1) k = gap > 0.8 ? m * m : m; else if (gap > 0.05) { const e = Math.hypot(Math.max(z.r[0] - R.x, 0, R.x - z.r[2]), Math.max(z.r[1] - R.y, 0, R.y - z.r[3])); k *= Math.pow(m, G.clamp(e, 0, gap > 0.8 ? 2 : 1)); } g2 = alcanca(reta) * k; }
+    let g2 = 0; if (z0) { let k = 1; if (z.lv !== z0.lv) { k = Math.pow(A.SOBRADO, Math.max(1, Math.abs(z.lv - z0.lv))); if (pisada && z.lv === z0.lv + 1) k = A.PISADA; } const gap = Math.max(0, z.r[0] - z0.r[2], z0.r[0] - z.r[2], z.r[1] - z0.r[3], z0.r[1] - z.r[3]); const m = A.MURO[A.paredeDe(R.b)] || 0.05; if (k === 1) k = gap > 0.8 ? m * m : m; else if (gap > 0.05) { const e = Math.hypot(Math.max(z.r[0] - R.x, 0, R.x - z.r[2]), Math.max(z.r[1] - R.y, 0, R.y - z.r[3])); k *= Math.pow(m, G.clamp(e - gap, 0, gap > 0.8 ? 2 : 1)); } g2 = alcanca(reta) * k; }
     const e1 = g1 * g1, e2 = g2 * g2, som = e1 + e2; if (!(som > 0)) return { d: r3(dv / TILE), gain: 0, pan: 0, muf: 1, abafa: 1, sala: R.b.id };
     const u = e1 / som; const px = (ax * u + lx * (1 - u) - R.x) / TILE, py = (ay * u + ly * (1 - u) - R.y) / TILE; const dd = Math.hypot(px, py); const lat = ear.rx === null ? 0 : px * ear.rx + py * ear.ry; const abafa = r3(ab1 * u + 0.92 * (1 - u));
     return { d: r3((dv * u + reta * (1 - u)) / TILE), gain: r3(Math.sqrt(som)), pan: r3(dd < 1e-6 ? 0 : G.clamp(lat / Math.max(dd, 0.35), -1, 1)), muf: abafa > 0.5 ? 1 : 0, abafa, sala: R.b.id, umido: 1.2, via: u > 0.5 ? via : -2 };
@@ -662,8 +669,8 @@
   const corte = c => {
     const out = []; const grupo = new Map(); let rei = -1;
     for (const e of c.quem) { const k = e.v.task; if (!k || k.kind !== 'audiencia' || k.b !== c.b.id || !k.st) continue; if (k.throne) { rei = e.sala; continue; } let L = grupo.get(e.sala); if (!L) grupo.set(e.sala, L = []); L.push(e); }
-    for (const [i, L] of grupo) { if (L.length < 3) continue; const n = L.length; let x = 0, y = 0; for (const e of L) { x += e.x; y += e.y; } const baixo = rei === i ? 0.45 : 1;
-      const o = L.slice().sort((p, k) => p.v.id - k.v.id)[0]; out.push({ k: 'corte' + i, tipo: 'corte', s: 'murmur', q: 'leito', cada: 1.6, x: x / n, y: y / n, lv: o.lv, v: Math.min(0.42, 0.1 + 0.018 * n) * baixo, alc: 0.7, de: { v: o.v.id }, n, fala: Math.max(2, Math.round(n * 0.3 * (rei === i ? 0.5 : 1))), bebado: 0, forca: n * 0.3, povo: ((G.Fac && G.Fac.ofV ? G.Fac.ofV(o.v) : null) || NONE).civ || estilo(c.b), luto: 0, festa: 0 }); }
+    for (const [i, L] of grupo) { if (L.length < 3) continue; const n = L.length; let x = 0, y = 0; for (const e of L) { x += e.x; y += e.y; } const baixo = rei === i ? 0.28 : 1;
+      const o = L.slice().sort((p, k) => p.v.id - k.v.id)[0]; out.push({ k: 'corte' + i, tipo: 'corte', s: 'murmur', q: 'leito', cada: 1.6, x: x / n, y: y / n, lv: o.lv, v: Math.min(0.3, 0.08 + 0.014 * n) * baixo, alc: 0.7, de: { v: o.v.id }, n, fala: Math.max(2, Math.round(n * 0.3 * (rei === i ? 0.5 : 1))), bebado: 0, forca: n * 0.3, povo: ((G.Fac && G.Fac.ofV ? G.Fac.ofV(o.v) : null) || NONE).civ || estilo(c.b), luto: 0, festa: 0 }); }
     return out;
   };
   A.salaDe('palacio', corte); A.salaDe('paco', corte);
@@ -899,7 +906,7 @@
         // court nearly all; by a door of the room itself standing open; by its windows; and in a blind room, a treasury, next to nothing)
         if (z0) { sala.sala = R.s0; sala.fn = z0.fn; if (z0.aberta) sala.telhado = null; const abre = !z0.aberta && z0.fora.some(j => { const st = In.doorState(eb, R.M.pas[j].porta); return !!st && (st.state === 'aberta' || st.state === 'arrombada'); });
           sala.porta = abre ? 'aberta' : 'fechada'; sala.fora = abre ? 0.55 : 1; 
-          const rua = z => (z.aberta ? [r3(0.92 - 0.47 * z.cerco), Math.round(9000 * Math.pow(0.35, z.cerco))] : z.fora.some(j => { const st = In.doorState(eb, R.M.pas[j].porta); return !!st && (st.state === 'aberta' || st.state === 'arrombada'); }) ? [0.5, 1500] : z.jan ? [0.2, 650] : !z.fora.length ? [0.05, 300] : [0.1, 420]);
+          const rua = z => (z.aberta ? [r3(0.92 - 0.55 * z.cerco), Math.round(9000 * Math.pow(0.35, z.cerco))] : z.fora.some(j => { const st = In.doorState(eb, R.M.pas[j].porta); return !!st && (st.state === 'aberta' || st.state === 'arrombada'); }) ? [0.5, 1500] : z.jan ? [0.13, 650] : !z.fora.length ? [0.04, 300] : [0.08, 420]); // (through the windows of a great room, a third less than in a house: a whole building stands round it, and the step in it is to be heard)
           sala.rua = rua(z0); if (ares.length > 1) { const [p, k] = ares.map(q => (q.z ? rua(q.z) : [0.35, 650])); sala.rua = [r3(p[0] * Math.pow(k[0] / p[0], R.u)), Math.round(p[1] * Math.pow(k[1] / p[1], R.u))]; } }
         const arde = (it, x, y, fr) => { const k = A.FOGO[it.kind] || 0.6;
           push({ k: 'f' + eb.id + ':' + it.id, tipo: 'fogo', s: 'lareira', g: null, ato: null, de: { b: eb.id }, x: r3(x), y: r3(y), q: 'leito', cada: 0.3, fase: 0, contato: 0, fam: null, forca: k, peca: it.kind, why: fr.why }, ouve(x, y, it.lv, eb.id, 0.6), { v: A.BRASA[it.kind] || G.clamp(0.35 + 0.3 * k, 0.3, 0.8) }); };
@@ -956,7 +963,7 @@
       // (and the body's own feet, on the floor of the room it walks in — the drawing's motion, G.Avatar.motion: the speed of the feet)
       if (sala && ear.modo === 'corpo' && S.avatar && G.Avatar && G.Avatar.motion) {
         const m = G.Avatar.motion(); const me = S.villagers.get(S.avatar.id); const eb = S.buildings.get(sala.b);
-        if (m && me && m.ground && m.speed > 0.35) push({ k: 's' + me.id, tipo: 'passos', s: 'passo', g: null, ato: null, de: { v: me.id, b: sala.b }, x: r3(ear.x), y: r3(ear.y), q: 'curso', cada: r3(G.clamp(0.72 - 0.09 * m.speed, 0.3, 0.62)), fase: 0, contato: 0, fam: null, piso: z0 ? A.pisoEm(eb, ear.lv, ear.x, ear.y) : A.PASSO[A.chaoDe(eb, ear.lv)] || 'terra', pass: null, banco: 0, tom: 1, meu: 1 }, { d: 0, gain: 1, pan: 0, muf: 0, sala: sala.b }, { v: 0.32 });
+        if (m && me && m.ground && m.speed > 0.35) push({ k: 's' + me.id, tipo: 'passos', s: 'passo', g: null, ato: null, de: { v: me.id, b: sala.b }, x: r3(ear.x), y: r3(ear.y), q: 'curso', cada: r3(G.clamp(0.72 - 0.09 * m.speed, 0.3, 0.62)), fase: 0, contato: 0, fam: null, piso: z0 ? A.pisoEm(eb, ear.lv, ear.x, ear.y) : A.PASSO[A.chaoDe(eb, ear.lv)] || 'terra', pass: null, banco: 0, tom: 1, meu: 1 }, { d: 0, gain: 1, pan: 0, muf: 0, sala: sala.b }, { v: A.MEU_PASSO[z0 && !z0.aberta ? 1 : 0] });
       }
     }
     // ---- the ships under way

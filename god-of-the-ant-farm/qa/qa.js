@@ -2026,7 +2026,8 @@
           const c = A.scene(A.earOf({ x: b.x + (z.r[0] + z.r[2]) / 8, y: b.y + (z.r[1] + z.r[3]) / 8, yaw: 0, inside: b.id, lv: z.lv })), E = c && c.sala && c.sala.eco; if (!E) { why = `a sala «${z.fn}» sem eco`; break; }
           const Z = M.salas[E.sala]; if (!Z || Z.lv !== z.lv) { why = `o ouvido na sala «${z.fn}» ouve o eco de «${E.fn}»`; break; }
           if (Z.aberta ? E.rt !== 0 || !E.aberto : !fin(E.rt) || E.rt < 0.25 || E.rt > 2) { why = `«${Z.fn}» com ${E.rt} s de eco`; break; }
-          if (!fin(E.mix) || E.mix <= 0 || E.mix > 0.85 || !fin(E.h) || E.h < 2 || !E.dim || !(E.dim[0] > 0) || !fin(E.tom)) { why = `«${Z.fn}» com um eco sem número`; break; }
+          if (Z.aberta) { const muro = E.muros && E.muros.some(m => m[1] > 0); if (!fin(E.mix) || E.mix < 0 || E.mix > 0.4 || (E.mix > 0 && !muro)) { why = `«${Z.fn}», a céu aberto, responde ${E.mix} ${muro ? 'com as paredes que tem' : 'sem parede nenhuma'}`; break; } } else if (!(E.mix > 0 && E.mix <= 0.85)) { why = `«${Z.fn}» com ${E.mix} de eco`; break; }
+          if ( !fin(E.h) || E.h < 2 || !E.dim || !(E.dim[0] > 0) || !fin(E.tom)) { why = `«${Z.fn}» com um eco sem número`; break; }
           const bad = c.fontes.find(f => (f.abafa !== undefined && !(f.abafa >= 0 && f.abafa <= 1)) || (f.umido !== undefined && !(f.umido > 0 && f.umido <= 2)) || (f.via !== undefined && f.via >= 0 && !M.P.doors[f.via]) || (f.sala && f.sala !== b.id) || !(f.gain > 0 && f.gain <= 1) || !(f.pan >= -1 && f.pan <= 1)); if (bad) { why = `em «${Z.fn}», «${bad.s}» chega sem caminho ou sem número`; break; }
           if (Z.aberta && c.fontes.some(f => f.tipo === 'chuva')) { why = 'chuva num telhado que o pátio não tem'; break; }
         }

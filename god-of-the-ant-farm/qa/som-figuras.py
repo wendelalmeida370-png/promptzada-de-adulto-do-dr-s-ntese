@@ -8,12 +8,21 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from scipy.io import wavfile
 from scipy import signal
+# (os ganhos com que o jogo toca as duas saídas, o lugar e o eco da sala: a clareza se mede por eles)
+import re
+_g = re.search(r"A\.GANHO = \{ lugar: ([\d.]+), eco: ([\d.]+) \}", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'js', 'audio-src.js')).read()); GE = float(_g.group(2)) / float(_g.group(1))
 P = sys.argv[1]; M = json.load(open(os.path.join(P, 'medidas.json')))
 def le(n):
     sr, d = wavfile.read(os.path.join(P, n + '.wav')); return sr, d.astype(float) / 32768
 def db(x): return 20 * np.log10(np.maximum(x, 1e-6))
 def nivel(x, sr, j=0.05):
     m = np.sqrt((x ** 2).mean(axis=1)); k = int(sr * j); n = len(m) // k; return np.arange(n) * j, db(np.sqrt((m[:n * k].reshape(n, k) ** 2).mean(axis=1)))
+# (o nível como a orelha o pesa: dBA; a curva da norma, no domínio da frequência)
+def dBA(x, sr):
+    m = x.mean(axis=1); F = np.fft.rfft(m); f = np.fft.rfftfreq(len(m), 1 / sr); f2 = f ** 2; a = 12194.0 ** 2 * f2 ** 2 / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194.0 ** 2)) * 1.2589; return np.fft.irfft(F * a, len(m))[:, None]
+def forte(xa, sr, a, b, q): # (o nível de 30 ms em 30 ms, no percentil q)
+    return float(np.percentile(nivel(xa[int(a * sr):int(b * sr)], sr, 0.03)[1], q))
+MAUS = []
 def queda(d, sr):
     m = (d ** 2).sum(axis=1); e = m[::-1].cumsum()[::-1]; return np.arange(len(e)) / sr, 10 * np.log10(np.maximum(e / e[0], 1e-9))
 def rt(t, q, a=-5, b=-25):
@@ -29,8 +38,11 @@ for k in M['tomadas']:
     T[n] = {'pico': round(pk, 3), 'pico_dB': round(float(db(pk)), 1), 'quieto_dB': round(quieto, 1), 'rms_dB': round(float(db(np.sqrt((x ** 2).mean()))), 1), 'salto': round(float(np.abs(np.diff(x, axis=0)).max()), 3)}
     if n != 'da-rua-ao-trono': # (a voz que fala com o corpo, na faixa dela: quanto as sílabas passam do que fica entre elas — o fundo e a cauda do eco —, o que se entende)
         vb = signal.sosfiltfilt(signal.butter(4, [150, 2500], 'bandpass', fs=sr, output='sos'), x, axis=0); tv, lv = nivel(vb, sr, 0.03); w = lv[(tv > .9) & (tv < 3)]; T[n]['silabas_dB'] = round(float(np.percentile(w, 95) - np.percentile(w, 20)), 1)
+        # (a sala quieta — depois da palma —, os passos de quem ouve e a voz a três metros, em dBA: o salão mais majestoso é um silêncio com um passo dentro, D-1119)
+        if k['dur'] > 11: xa = dBA(x, sr); fu, pa, vo = forte(xa, sr, 10.5, 11.4, 50), forte(xa, sr, 3.5, 5.5, 92), forte(xa, sr, 0.4, 3.0, 92); T[n].update({'fundo_dBA': round(fu, 1), 'passo_sobre_o_fundo': round(pa - fu, 1), 'voz_sobre_o_fundo': round(vo - fu, 1)})
+        if 'fundo_dBA' in T[n] and k['tipo'] in ('palacio', 'grande_palacio', 'palacio_colossal') and (pa - fu < 6 or vo - fu < 12): MAUS.append(f"{n}: o fundo a {fu:.1f} dBA, o passo {pa - fu:.1f} dB acima dele (pelo menos 6), a voz {vo - fu:.1f} (pelo menos 12)")
     if E:
-        sr2, d = le('eco-' + n); d = d * E['escala'] / 0.98; tq, q = queda(d, sr2); r = rt(tq, q); m2 = E['mix'] ** 2; e = (d ** 2).mean(axis=1); i50 = int(0.05 * sr2); unit = e.sum(); e = e / unit; c50 = 10 * np.log10((1 + m2 * e[:i50].sum()) / max(1e-9, m2 * e[i50:].sum())); c50 = min(float(c50), 40.0)
+        sr2, d = le('eco-' + n); d = d * E['escala'] / 0.98; tq, q = queda(d, sr2); r = rt(tq, q); m2 = (E['mix'] * GE) ** 2; e = (d ** 2).mean(axis=1); i50 = int(0.05 * sr2); unit = e.sum(); e = e / unit; c50 = 10 * np.log10((1 + m2 * e[:i50].sum()) / max(1e-9, m2 * e[i50:].sum())); c50 = min(float(c50), 40.0)
         env = np.abs(d).max(axis=1); pks, _ = signal.find_peaks(env[:int(.12 * sr2)], height=env.max() * .25, distance=int(.0015 * sr2)); T[n].update({'pedido_s': E['rt'], 'medido_s': round(r, 2), 'mix': E['mix'], 'C50_4m_dB': round(c50, 1), 'tapas_ms': [round(p / sr2 * 1000, 1) for p in pks[:6]]})
         # (o tinido: na cauda, a banda estreita que passa das vizinhas — um eco curto que canta tem uma)
         i0 = int(.06 * sr2); w = d[i0:].mean(axis=1); 
@@ -48,3 +60,5 @@ N = [k['nome'] for k in M['tomadas']]; y = np.arange(len(N)); ax[1].barh(y - .2,
 fig.savefig(os.path.join(P, 'todas.png'), dpi=80)
 json.dump(T, open(os.path.join(P, 'tempos.json'), 'w'), ensure_ascii=False, indent=1)
 for n in T: print(n, json.dumps(T[n], ensure_ascii=False))
+for q in MAUS: print('FALHOU', q)
+sys.exit(1 if MAUS else 0)
