@@ -57,7 +57,8 @@ const GRAVA = async ([MUNDO, SR, SO, HORA]) => {
   return { tomadas: L.map(k => ({ nome: k.nome, t0: k.t0, dur: k.dur, b: k.b.id, tipo: k.b.type, povo: k.b.style || 'classico' })), cenas, ecos, lib, alcance, tocou: A.tocou.slice(-600).map(e => [+e.t.toFixed(2), e.s, e.k, +e.gain.toFixed(3)]), erros: Object.assign({}, G.modErr), hora: S.time };
 };
 const escreve = async (r, canais, errs) => {
-  for (const k of r.tomadas) fs.writeFileSync(path.join(OUT, k.nome + '.wav'), wav(await canais('', Math.floor(k.t0 * SR), Math.floor(k.dur * SR)), SR));
+  for (const k of r.tomadas) { const d = await canais('', Math.floor(k.t0 * SR), Math.floor(k.dur * SR)); let pk = 0; for (const c of d) for (const x of c) { if (!(x === x)) pk = NaN; pk = Math.max(pk, Math.abs(x)); }
+    k.pico = pk; if (!(pk > 0.005 && pk <= 1)) errs.push(`a tomada «${k.nome}» ${pk ? 'com o pico em ' + pk : 'MUDA'}`); fs.writeFileSync(path.join(OUT, k.nome + '.wav'), wav(d, SR)); }
   for (const n of Object.keys(r.ecos)) { const d = await canais(n, 0, 1e9); let pk = 0; for (const c of d) for (const x of c) pk = Math.max(pk, Math.abs(x)); r.ecos[n].escala = pk; fs.writeFileSync(path.join(OUT, 'eco-' + n + '.wav'), wav(d.map(c => c.map(x => x / pk * 0.98)), SR)); }
   fs.writeFileSync(path.join(OUT, 'medidas.json'), JSON.stringify(r, null, 1)); console.log(`${r.tomadas.length} tomadas em ${OUT}: ${r.tomadas.map(k => k.nome).join(', ')}; erros de módulo ${JSON.stringify(r.erros)}; da página ${errs.length ? errs.slice(0, 5).join(' || ') : 'nenhum'}`);
 };
@@ -70,7 +71,8 @@ const emNode = async () => {
 const naPagina = async () => {
   const { chromium } = require(process.env.PLAYWRIGHT || 'playwright'); const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 480, height: 320 } }); page.setDefaultTimeout(0);
   const errs = []; page.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 3).join(' | '))); page.on('console', m => { const t = m.text(); if (m.type() === 'log' && /^grava/.test(t)) console.log(t); if ((m.type() === 'warning' || m.type() === 'error') && !/ERR_FAILED|fonts|WebGL|GPU|GL Driver/.test(t)) errs.push('console: ' + t.slice(0, 300)); });
-  await page.addInitScript(() => { let a = 77; Math.random = () => ((a = (a * 16807) % 2147483647) - 1) / 2147483646; try { localStorage.clear(); } catch (e) { } });
+  await page.addInitScript(() => { let a = 77; Math.random = () => ((a = (a * 16807) % 2147483647) - 1) / 2147483646; try { localStorage.clear(); } catch (e) { }
+    window.AudioContext = window.webkitAudioContext = undefined; }); // (the page opens with no audio of its own: opening a world starts the engine, and the engine keeps the first context it gets — the take came out silent)
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await page.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await page.waitForTimeout(1500);
   await page.evaluate(() => { window.__w = {}; G.Ready.got = (k, s) => { window.__w[k] = s; }; }); await page.addScriptTag({ path: path.resolve(__dirname, '..', 'worlds', MUNDO + '.js') });

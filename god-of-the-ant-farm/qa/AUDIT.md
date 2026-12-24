@@ -4511,6 +4511,8 @@ figuras delas, do `qa/som-figuras.py`.
 | L-2354 | S4 (`js/audio-src.js`) | **No andar de cima, os passos do corpo soavam no piso do térreo**: o ouvido não levava o andar. | o `A.ear` leva o andar do corpo. | regra 608 |
 - **T-2250.** O `qa/som.js` não vê o que o ouvido ouve: em Node nada toca (T-720). O eco de cada sala é medido ali pela função do tocador (`A.ecoIR`), e o que se ouve, pelas gravações do `qa/som-grava.js`.
 - **T-2251.** O `qa/som-grava.js` em Node (`WEBAUDIO=…`) usa um WebAudio que não é o do navegador: os números são os do motor do jogo, o timbre fino do navegador pode diferir. Nesse pacote o vetor de um `AudioBuffer` morre com ele: a gravação guarda cópias, nunca o vetor emprestado (o eco saía lixo, sem culpa do jogo).
+- **T-2254.** O `qa/som-grava.js` na página gravou onze tomadas mudas e disse «nenhum erro»: abrir o mundo liga o som, e o motor fica com o primeiro contexto que recebe. A página abre agora sem contexto de áudio, e uma tomada muda (ou acima de 1) é falha.
+- **T-2255.** A s16 já falhava antes desta frente, com as mesmas palavras no commit de partida (`afdf721c`): a s16d (a cuba calada) sempre, e a s16a (o salão com festa «não mais alto») quando a s15 roda antes — sozinha, `ONLY=s16`, ela passa. Aberto: não é do som das salas.
 - **T-2252.** As contas do custo numa máquina cheia variam de uma corrida para a outra: vale o mínimo de cinco rodadas, e a mediana só como sinal.
 - **T-2253.** O s17d compara os ecos com a sala vazia: quem está dentro entre dois afazeres, o load deixa à porta (a regra do save), e o eco conta quem está dentro.
 
