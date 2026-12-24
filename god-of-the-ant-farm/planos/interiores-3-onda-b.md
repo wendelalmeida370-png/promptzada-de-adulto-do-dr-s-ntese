@@ -393,6 +393,8 @@ A bolsa da família decide o que ela tem; a rua e a cidade decidem o resto, e na
 - **A cidade** (`G.Origem.matOK`, `O.had`, a olaria de pé): onde há olaria, a casa remediada e a rica mostram o tijolo que a obra levou
   (`b.brick`: os cunhais, o arco da porta, a base da parede, o fogão), e o barro nu fica para quem não o pôde pagar; onde há tear, a cortina
   no lugar da esteira na porta de dentro; onde há couro, a dobradiça; onde há bronze, a panela. Sem a fonte, a peça é a de barro, palha ou pau.
+- **As três bolsas, lado a lado:** `onda-b/as-tres-bolsas.png` (a mesma casa romana, do mesmo ofício: a cabana, a casa comum, a que prosperou)
+  e, para os pregos da parede, `onda-b/os-tres-pregos.png` (a ferramenta ali, só a sombra dela, o prego nu).
 - **A bolsa 0 continua a medida da beleza** (§2.1): nenhuma casa desta onda leva ouro, mosaico, relevo de oficina nem parede de pintor. Se
   uma foto de casa pobre lembrar um salão, está errada.
 - **A prova:** na `qa/casa-retrato.js`, a parte **r8 — as duas cidades**: a mesma planta e a mesma família nas duas ruas (a mais rica e a mais
