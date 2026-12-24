@@ -267,3 +267,38 @@ Largura × fundo × altura, em metros. Só se corta à medida onde diz «cortada
 **Murais:** `lago` (5,60 × 2,60; o coração nos quatro metros do meio), `roda` (1,80). **Ladrilhos:** `petate` (1,20 m), `estrelas` (1,80 m, do primeiro grupo).
 **Figuras inteiras tiradas das folhas do salão** (`FIG`, na receita): o jaguar da concha, os mantos, os cestos do tributo, o veado, a garça. Nada se estica mais de
 15 %, e uma figura nunca é cortada.
+
+### 6.4 O palácio vivido do nórdico — «a floresta entalhada», dentro de casa (o grupo «corte», 5,94 de 6 MB)
+
+Onde vai cada coisa é da planta (`S.itens`); as receitas são o `js/sala-nordico-corte.js` (os quartos) e o `js/sala-nordico.js` (o salão, em festa também).
+As peças são **vazias**: o que há nelas é do mundo, pelas âncoras. As medidas são largura × fundo × altura, em metros.
+
+| peça | arquivo | medida | âncoras | onde |
+|---|---|---|---|---|
+| `cama-fechada` + `cama-roupa` (ou `cama-roupa-2`) | corte | 1,53 × 2,06 × 1,85 (7 018 tri) | `deita1`, `deita2`, `beira` | o herói do aposento; as portas dobradas para dentro, os pés de quem dorme livres |
+| `mesa-cavalete` · `mesa-cavalete-guardada` | corte | 3,00 × 0,79 × 0,75 · 3,00 × 0,19 × 0,79 | `apoio1` (2,90 × 0,72) | a mesa da festa; guardada, em pé na parede. Encurta com a mesa da planta, nunca se alonga |
+| `banco-festa`, `banco` | corte | 3,00 e 1,10 × 0,35 × 0,45 | `assento` | |
+| `caldeirao` | corte | 0,68 × 0,68 × 0,93 (o fundo em y 0) | `gancho1` (a argola, y 0,93), `nicho1` (dentro) | sobre o fogo comprido, **só com ferro**; içado (o fundo a 2,72) para não tapar o trono |
+| `corrente` | corte | 1,00 de comprido, o pé em y 0 | — | repete a cada metro; estica até 10 % |
+| `balde` | corte | 0,38 × 0,35 × 0,51 | `nicho1` | debaixo de cada mesa da festa, entre os cavaletes |
+| `barril`, `tabua-carne`, `chifre`, `caneca`, `prato` | corte | 0,52 × 0,61 × 0,88 · 0,59 · 0,32 · 0,17 · 0,26 | `apoio1`, `torneira` | para a decoração com causa: a receita não os põe |
+| `tear` | corte | 1,29 × 0,68 × 1,52 | `teia`, `gancho1` | sem lã, só a armação |
+| `cama-fechada-2` + `cama-la-2` (ou `cama-peles`) | corte-3 | 1,51 × 2,05 × 1,89 | `leito1`, `leito2`, `cabeceira` | a segunda cama |
+| `estante-tesouro` | corte-3 | 1,61 × 0,50 × 1,81 | `nicho1` a `nicho6` (0,66 × 0,42 × 0,36) | o tesouro |
+| `cofre` | corte-3 | 0,69 × 0,58 × 0,68 | — | o tesouro, diante do quadro vermelho |
+| `mesa-gabinete` | corte-3 | 1,60 × 0,80 × 0,76 | `apoio1`, `apoio2` | o gabinete |
+| `mesa-escriba` · `mesa-casa` | corte-3 | 1,00 × 0,60 × 0,75 · 1,25 × 1,00 × 0,75 | `apoio1` · `apoio1`, `assento1`, `assento2` | |
+| `arca`, `arca-2`, `arca-3` · `armario` | corte-3 | 0,90 × 0,50 × 0,54 · 1,10 × 0,50 × 1,79 | `apoio1` | |
+| `berco` + `berco-la` | corte-3 | 0,53 × 0,88 × 0,49 | `leito` | |
+| `banco-cama` · `banco-cama-m` | corte-3 | 2,10 e 0,70 × 0,85 × 0,45 | `lugar1` a `lugar3` | o banco comprido: compõe-se dos dois módulos, nunca se estica; por cima, couros inteiros (a receita: `couro`) |
+| `folha-tesouro` | corte-3 | 1,20 × 2,60 | — | a porta forte |
+| `varas`, `prata-corte`, `vela-rolo`, `peles` | corte-3 | 0,44 · 0,36 · 1,56 · 0,72 | `apoio1` (`peles`) | para a decoração com causa |
+
+**Faixas:** `tapete-festa` e `tapete-festa-2` (a tapeçaria do cortejo, 0,80 de alto, repete a cada 6,4 m; uma em cada parede comprida). **Ladrilhos:** `pinho`
+(1,92 × 1,92 m, tábuas **em pé**: só para paredes; costela, viga e estaca usam a `tabua-teto` do salão, que corre ao comprido), `trama` (a lã crua, 0,64 × 0,32 m,
+com uma lista de garança entre u 0,36 e 0,58; crua de u 0,62 a 1,34 — **só com** `S.tem('la')`). **Mural:** `arvore` (1,60 × 2,40, sem esticar): o herói do
+gabinete, com um lampadário ao lado. **Os escudos** do salão têm quatro caras (o vermelho e amarelo partido, a onda, a serpente, as tábuas alternadas), sem
+nenhum sinal que tenha outro sentido fora do jogo.
+
+**A luz.** Cada quarto tem o seu herói debaixo de uma luz da planta (`int-poder.js`): a do gabinete ao lado da árvore, a do tesouro ao lado do cofre (no grande
+palácio, na parede da frente: atrás não há lugar). Uma madeira clara lê-se à luz de uma vela; o carvalho escuro do salão, não — num quarto, `cor` acima de 1.

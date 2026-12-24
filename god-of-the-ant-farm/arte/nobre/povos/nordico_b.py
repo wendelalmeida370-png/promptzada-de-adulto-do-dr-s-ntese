@@ -11,6 +11,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path
 import forma as f, tinta as t, motivos as mo, relevo as rv
 from atelie import Atelie
 from cores import NORDICO as COR
+import nordico_talha as nt
 from scipy import ndimage as nd, spatial
 from forma import Peca, TAU, le_img, mat, rot_x, rot_y, rot_z, v3, u, tira, corta, passo
 
@@ -604,16 +605,10 @@ def _paredes(tam):
 
 
 def pinta_escudos(T):
-    """Four faces, one hand: quarters that turn, a wheel of swept arms, two ravens' whorl, a cross of beasts — in the hall's red, yellow, black, blue and white clay."""
-    x, y = T.P[..., 0], T.P[..., 1]; r = np.hypot(x, y); a = np.arctan2(y, x); n = t.ruido(T.P, .05, 21, 3); r_ = r + (n - .5) * .004; aro = T['corpo']; px = .0016; fx = lambda v, w=px: passo(-w, w, v); cor = np.zeros_like(T.P)
+    """Four faces, one hand (nordico_talha.escudo): two halves that turn, a wave, a coiled serpent, boards by turns — in the hall's red, yellow, black, blue and white clay."""
+    x, y = T.P[..., 0], T.P[..., 1]; n = t.ruido(T.P, .05, 21, 3); aro = T['corpo']; cor = np.zeros_like(T.P)
     def f_(c, m, k): cor[:] = t.mist(cor, t.lin(COR.get(c, c)), m.astype(F32))
-    branco = '#cbbd9f'
-    for k, (c0, c1, c2) in enumerate((('vermelho', 'amarelo', 'preto'), ('preto', branco, 'vermelho'), ('azul', branco, 'amarelo'), ('amarelo', 'vermelho', 'preto'))):
-        on = T.id(11 + k); s = r / .45; f_(c0, on, k)
-        if k == 0: tw = np.sin(2 * (a + 2.2 * (s - .5))); m = fx(tw * r / 2); f_(c1, on * m, 5); l = np.exp(-(tw * r / 2 / .007) ** 2); f_(c2, on * passo(.45, .6, l), 6)
-        elif k == 1: tw = np.cos(8 * (a - 1.3 * (s - .3) ** 1.0)); m = fx((tw - .10) * r / 8) * fx(.385 - r_) * fx(r_ - .150); f_(c1, on * m, 5); f_(c2, on * fx(.0075 - np.abs(r_ - .150)), 6); f_(c2, on * fx(.0075 - np.abs(r_ - .392)), 6)
-        elif k == 2: tw = np.sin(3 * (a + 3.0 * (s - .4) ** 1.0)); m = fx((tw - .25 + .5 * (s - .5)) * r / 3) * fx(.395 - r_); f_(c1, on * m, 5); ol = np.zeros_like(m); [ol.__iadd__(fx(.017 - np.hypot(x - .285 * math.cos(b), y - .285 * math.sin(b)))) for b in np.arange(3) * TAU / 3 + .95]; f_(c2, on * np.clip(ol, 0, 1), 6); f_(c2, on * fx(.0070 - np.abs(r_ - .402)), 7)
-        else: u_ = np.abs(((a / (TAU / 4) + .5) % 1 - .5) * TAU / 4); cz = fx(.030 + .115 * np.clip(s - .30, 0, 1) ** 1.6 - u_ * r); f_(c1, on * cz * fx(.400 - r_), 5); bd = np.abs(u_ * r - (.030 + .115 * np.clip(s - .30, 0, 1) ** 1.6)); f_(c2, on * fx(.0042 - bd) * fx(.400 - r_), 6); v = np.hypot(x * np.cos(PI / 4) + y * np.sin(PI / 4), 0); q4 = np.hypot(np.abs(x) - .195, np.abs(y) - .195); f_(c2, on * fx(.0055 - np.abs(q4 - .052)), 7); f_(c1, on * fx(.026 - q4), 8)
+    for k in range(4): on = T.id(11 + k) > 0; cor[on] = nt.escudo(k, x[on], y[on], .0016)
     di = sum(T.id(11 + k) for k in range(4)); at_ = passo(.0, -.5, T.NO[..., 2]); f_('#6b4a2c', di * at_, 9); gr = t.ruido(np.stack([x * 14, y * 1.2, T.ids * 3.0], -1).astype(F32), .06, 24, 3); gasto_ = passo(.60, .78, gr) * .55 + passo(.5, 1.4, T.aresta) * .6; T.poe((cor * (.56 + .46 * n[..., None]), .66, 0.0, 0.0), di * (1 - np.clip(gasto_, 0, .85))); co = t.lin('#5d3c22') * (.7 + .6 * n[..., None]); T.poe((co, .62, 0.0, 0.0), di * passo(.4, .6, aro)); g = t.ruido(T.P, .20, 23, 4); T.cor = T.cor * (1 - di * .35 * passo(.45, .75, g))[..., None]        # (the hide's rim; smoke and years)
     return di
 
