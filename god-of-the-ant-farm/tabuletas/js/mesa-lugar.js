@@ -44,8 +44,8 @@
     if (pe) {
       const u = Math.min(W / 390, H / 700), larga = Math.min(W, 560 * u); L.u = u; const cx = W / 2;
       L.carta = Math.min(102 * u, larga * .262); L.mao = { x: cx, y: H - L.carta * .7 - 17 * u, larg: larga - 12 * u, w: L.carta, arco: 1 };
-      L.sel = { x: cx - larga / 2 + 136 * u, y: L.mao.y - L.carta * .7 - 90 * u, w: 118 * u };
-      L.painel = { x: cx - larga / 2 + 202 * u, y: L.sel.y - 84 * u, w: larga - 208 * u, h: 168 * u };
+      L.sel = { x: cx - larga / 2 + 122 * u, y: L.mao.y - L.carta * .7 - 92 * u, w: 118 * u };
+      L.painel = { x: cx - larga / 2 + 188 * u, y: L.sel.y - 84 * u, w: larga - 194 * u, h: 168 * u, pe: L.mao.y - L.carta * .7 - 7 * u };
       L.duelo = [{ x: cx + larga * .245, y: H * .435, w: larga * .42 }, { x: cx - larga * .245, y: H * .385, w: larga * .42 }];
       L.leque = { x: cx + 28 * u, y: 25 * u, w: 40 * u, passo: 15 * u }; L.altar = { x: cx, y: H * .345 };
       L.braseiro = { x: cx - larga / 2 + 42 * u, y: L.mao.y - L.carta * .7 - 60 * u, w: 78 * u };

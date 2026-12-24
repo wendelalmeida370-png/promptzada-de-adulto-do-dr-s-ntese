@@ -106,10 +106,10 @@
 #mesa.lutando .mz-altar { opacity: 0; transform: translateY(16px); pointer-events: none; }
 
 /* a frase do meio: o porquê */
-.mz-frase { text-align: center; opacity: 0; transition: opacity .25s; z-index: 5; }
+.mz-frase { text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 5; }
 .mz-frase.viva { opacity: 1; }
 .mz-frase.viva span { animation: mz-frase .35s cubic-bezier(.2, .9, .3, 1.15); }
-.mz-frase span { display: inline-block; padding: 8px 16px 9px; font-size: max(17px, calc(17px * var(--u))); line-height: 1.22; color: #fff3d6;
+.mz-frase span { display: inline-block; padding: 7px 13px 8px; font-size: max(17px, calc(17px * var(--u))); line-height: 1.22; color: #fff3d6;
   background: linear-gradient(180deg, rgba(43, 24, 12, .94), rgba(22, 11, 5, .94)); border-radius: 10px;
   box-shadow: 0 0 0 1px rgba(219, 165, 72, .65), 0 0 0 3px rgba(12, 6, 2, .85), 0 8px 22px rgba(0, 0, 0, .6); text-wrap: balance; }
 .mz-frase b { color: #ffd67c; font-weight: 700; }
@@ -187,6 +187,8 @@
 #mesa[data-modo=pc] .mz-convite span { font-size: calc(20px * var(--u)); }
 #mesa.com-sel .mz-convite:not(.nao) { opacity: 0; }
 #mesa.com-sel[data-modo=pe] .mz-convite.nao { transform: translateY(calc(-150px * var(--u))); }
+
+#mesa[data-modo=pe] .mz-frase.viva ~ .mz-sub b { opacity: 0; }
 
 /* a que está escolhida: o que ela faz aqui, e os dois botões */
 #mesa .mz-painel { padding: 11px 13px 13px; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transform: translateX(14px);
@@ -296,7 +298,7 @@
 #mesa .mz-pronto { position: relative; pointer-events: auto; }
 
 /* o que se arrasta: o altar e o braseiro chamam */
-#mesa.arrasta .mz-altar { opacity: .25; }
+#mesa.arrasta .mz-altar { opacity: 0; }
 #mesa.arrasta .mz-milagre, #mesa.arrasta .mz-monte, #mesa.arrasta .mz-sub { opacity: .35; }
 
 /* ---------- os movimentos ---------- */

@@ -46,7 +46,7 @@
 
   // ------------------------------ pegar e largar ------------------------------
   M.escolheSel = (m, o) => {
-    if (M.fase !== 'escolha') return; const antes = M.sel; if (antes === m) return; if (antes && M.acesa) { M.poeFogo(antes, 0); } M.sel = m || null; M.acesa = false;
+    if (M.fase !== 'escolha') return; const antes = M.sel; if (antes === m) return; if (antes && M.acesa) { M.poeFogo(antes, 0); } M.sel = m || null; M.acesa = false; if (m) M.frase('');
     M.sobre = -1; M.som(m ? 'pega' : 'larga', { de: m ? m.p.px().x / M.L.W * 2 - 1 : 0 }); M.arruma(); M.dizPainel(); M.dizMao(); T.diz('mesa.sel', m && m.id);
     if (o && o.teclado) M.teclado = true;
   };

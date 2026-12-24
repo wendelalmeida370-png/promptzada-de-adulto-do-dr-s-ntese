@@ -14,7 +14,8 @@ module.exports = async c => {
     const a = e.mao[1], b = e.mao[3]; await D.dedo('touchStart', [{ x: a.x, y: a.y, id: 1 }]); await D.passa(.05);
     await D.dedo('touchStart', [{ x: a.x, y: a.y, id: 1 }, { x: b.x, y: b.y, id: 2 }]); await D.passa(.05);
     for (let i = 1; i <= 6; i++) { await D.dedo('touchMove', [{ x: a.x + i * 6, y: a.y - i * 22, id: 1 }, { x: b.x, y: b.y - i * 40, id: 2 }]); await D.passa(.04);
-      } await D.dedo('touchEnd', [{ x: a.x + 36, y: a.y - 132, id: 1 }]); await D.passa(.1);
+      } await D.dedo('touchEnd', [{ x: a.x + 36, y: a.y - 132, id: 1 }]); const perto = await T('Math.round(T._M.L.mao.y + T._M.L.y0 - T._M.L.carta * .95)');
+    await D.dedo('touchMove', [{ x: a.x + 20, y: perto, id: 1 }]); await D.passa(.1);
     certo(await jogadas() === 0 && (await D.est()).fase === 'escolha', 'o segundo dedo levado ao altar não joga'); await D.dedo('touchEnd', []); await D.passa(.8);
     e = await D.est(); certo(e.mao.length === 5 && e.sel === a.id, 'o primeiro, largado fora do altar, deixa a dele escolhida'); await T('T._M.escolheSel(null)');
     await D.passa(.6); e = await D.est();

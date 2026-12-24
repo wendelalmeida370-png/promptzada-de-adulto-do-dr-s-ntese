@@ -47,10 +47,10 @@
   const doMonte = lado => { const m = M.L.monte[lado]; return { tela: { x: m.x, y: m.y, w: lado ? M.L.leque.w : 44 * M.L.u, ry: Math.PI, prof: M.PROF + .2 } }; };
 
   // onde cada uma pousa no altar, de costas: a dele em cima e à esquerda, a sua embaixo e à direita
-  M.noAltar = lado => { const a = M.altarV(), k = M.L.modo === 'pe' ? .72 : 1.12, z = M.L.modo === 'pe' ? .5 : .16;
+  M.noAltar = lado => { const a = M.altarV(), k = M.L.modo === 'pe' ? (lado ? .6 : .72) : 1.12, z = M.L.modo === 'pe' ? (lado ? .62 : .5) : .16;
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, Math.PI + (lado ? .10 : -.08), 0, 'YXZ'));
     q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), lado ? .075 : -.075));   // (a beira de dentro descansa no prato do altar)
-    return { mundo: { p: V(a.x + (lado ? -k : k), a.y + .085, a.z + (lado ? -z : z)), q, s: M.L.modo === 'pe' ? .9 : 1 } }; };
+    return { mundo: { p: V(a.x + (lado ? -k : k), a.y + .085, a.z + (lado ? -z : z)), q, s: M.L.modo === 'pe' ? (lado ? .82 : .9) : 1 } }; };
   const noDuelo = (lado, o) => { const d = M.L.duelo[lado]; return { tela: Object.assign({ x: d.x, y: d.y, w: d.w, rx: -.04, ry: 0, rz: lado ? .035 : -.035, duelo: 1 }, o || {}) }; };
   const meio = () => ({ x: (M.L.duelo[0].x + M.L.duelo[1].x) / 2, y: (M.L.duelo[0].y + M.L.duelo[1].y) / 2 });
   const lugarFita = l => { const d = M.L.duelo[l]; return { x: d.x, y: d.y - d.w * .7 - 30 * M.L.u }; };
