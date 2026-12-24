@@ -47,11 +47,12 @@
     const mapa = q('.mapa'), mundo = q('.mundo'), pe = q('.mapa-pe'); let vw = 1, vh = 1, sob = 0, c = { x: 500, y: 750, z: .4 }, alvo = null, z0 = .4, vivo = true; limpa(() => { vivo = false; });
     // deitado e no PC o cartão fica à direita: o mapa vive no que sobra (sob = a largura dele)
     const mede = () => { vw = mapa.clientWidth || 390; vh = mapa.clientHeight || 700;
-      sob = vw > vh ? (vw > 1000 ? 430 : 330) : 0; z0 = sob ? Math.max(vh / 1500 * 1.02, (vw - sob) * .92 / 1000) : Math.max(vw / 1000, (vh - 130) / 1500);
-      mapa.classList.toggle('largo', sob > 0); };
+      sob = vw > vh ? (vw > 1000 ? 430 : 330) : 0; z0 = sob ? Math.max(vh / 1500 * 1.02, (vw - sob) * .92 / 1000) : vw / 1000;
+      mapa.classList.toggle('largo', sob > 0); mapa.classList.toggle('alto', !sob && vh > 1500 * z0 + 90); };
     const poe = () => { mundo.style.transform = `translate(${((vw - sob) / 2 - c.x * c.z).toFixed(1)}px, ${(vh / 2 - c.y * c.z).toFixed(1)}px) scale(${c.z.toFixed(4)})`;
       mundo.style.setProperty('--iz', (1 / c.z).toFixed(4)); };
-    const cabe = v => { const mx = (vw - sob) / 2 / v.z, my = vh / 2 / v.z, fr = 60 / v.z; v.x = mx * 2 >= 1000 ? 500 : T.prende(v.x, mx - 8, 1008 - mx); v.y = my * 2 >= 1500 + fr * 2 ? 750 : T.prende(v.y,
+    const cabe = v => { const mx = (vw - sob) / 2 / v.z, my = vh / 2 / v.z, fr = 60 / v.z; v.x = mx * 2 >= 1000 ? 500 : T.prende(v.x, mx - 8, 1008 - mx);
+      v.y = my * 2 >= 1500 + fr * 2 ? 750 + (sob ? 0 : 48 / v.z) : T.prende(v.y,
       my - (sob ? 12 / v.z : fr), 1500 + (sob ? 12 / v.z : fr * 2.6) - my); return v; };
     const voa = (v, s) => { v = cabe(v); if (S.calmo() || !s) { c = v; poe(); return Promise.resolve(); } const a = Object.assign({}, c), t0 = performance.now(), meu = alvo = {};
       return new Promise(r => { const f = n => { if (!vivo || alvo !== meu) return r(); const k = Math.min(1, (n - t0) / 1000 / s), u = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
