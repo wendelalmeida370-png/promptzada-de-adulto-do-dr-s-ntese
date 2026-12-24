@@ -64,7 +64,7 @@
   // who had which step — by the id the world gives both people and beasts —, and in which frame it was said. ONE ANSWER A FRAME: the body,
   // the head, the hair, the clothes and the shadow of somebody each ask with a distance of their own, and all are told the same (D-1410)
   const MEM = new Map(); let quadro = 0;
-  const memo = id => { let m = MEM.get(id); if (!m) MEM.set(id, m = { l: -1, f: -1 }); return m; };
+  const memo = id => { let m = MEM.get(id); if (!m) MEM.set(id, m = { l: -1, f: -1, fora: false }); return m; };
   // a new frame: what was said of everybody may be said again (whom nobody asked for in ten seconds is forgotten)
   Nv.quadro = function () { quadro++; vagas(); if (quadro % 600 === 0) for (const [id, m] of MEM) if (quadro - m.f > 600) MEM.delete(id); return quadro; };
   // de(v, d) → the name of the step of v (a person, a beast, or an id) at d metres from the eye. tamanho: a beast's height at the
@@ -72,7 +72,7 @@
   Nv.de = function (v, d, tamanho) { return NOMES[Nv.nivel(v, d, tamanho)] || null; }; // (null: no place left for them in this frame — reparte's)
   // (as a number: 0 perto … 4 multidao, -1 no place)
   Nv.nivel = function (v, d, tamanho) {
-    const m = memo(typeof v === 'object' ? v.id : v); if (m.f === quadro) return m.l;
+    const m = memo(typeof v === 'object' ? v.id : v); if (m.f === quadro) return m.l; m.fora = false;
     const q = Q(), t = tamanho ? Math.max(0.42, tamanho / 1.75) : 1;
     if (nova()) m.l = degrau(m.l < 0 ? 0 : m.l, d / t, q ? q.lod : 1);
     // (today's three bodies by the new names: the fine one is what is near, the crowd what is past the whole people)
@@ -82,22 +82,30 @@
   // the people of a frame, [[d2, v], …] with the nearest first: each one's step by its distance and by how many fit, step after step — who
   // had this place, or a better one, keeps it against somebody who came less than a hysteresis nearer: without it two people breathing at
   // the same distance would take the last place from each other every frame. Answers how many are in each step; the steps, by de/nivel
+  // · whoever somebody already asked about in this frame keeps what was said, and its place: said again otherwise, the body would be of one
+  //   step and the hair of another (L-2811). Still: reparte comes before every question of the frame, or the first to ask jump the line
+  // · [d2, v, false]: the eye is in a room and no opening of it shows them (Nv.ve; G.Realm.vista, §4.9): the lightest figure, for the sun's
+  //   shadow comes in by the door all the same — no mould, no dear place, and a place among the crowd only after everybody who is seen
   // (the list comes sorted and the hysteresis moves nobody far: sorted by insertion, a crowd costs one pass, not five sorts)
   const cheio = [0, 0, 0, 0, 0]; let PED = [], RESTO = [];
   const arruma = L => { for (let i = 1; i < L.length; i++) { const p = L[i]; let j = i - 1; while (j >= 0 && (L[j].o > p.o || (L[j].o === p.o && L[j].id > p.id))) { L[j + 1] = L[j]; j--; } L[j + 1] = p; } };
   Nv.reparte = function (lista) {
-    const q = Q(), k = q ? q.lod : 1, cap = ESCADA.quantos[qn()]; cheio.fill(0); PED.length = 0; let at = 0;
-    for (let i = 0; i < lista.length; i++) { const e = lista[i], m = memo(e[1].id), d = Math.sqrt(e[0]); PED.push({ m, l: degrau(m.l < 0 ? 0 : m.l, d, k), d, o: d, id: e[1].id, era: m.l }); }
+    const q = Q(), k = q ? q.lod : 1, cap = ESCADA.quantos[qn()]; cheio.fill(0); PED.length = 0; let at = 0; const DITO = [0, 0, 0, 0, 0], FORA = [];
+    for (let i = 0; i < lista.length; i++) { const e = lista[i], m = memo(e[1].id); if (m.f === quadro) { if (m.l >= 0) DITO[m.l]++; continue; } m.fora = e[2] === false; if (m.fora) { FORA.push(m); continue; } const d = Math.sqrt(e[0]); PED.push({ m, l: degrau(m.l < 0 ? 0 : m.l, d, k), d, o: d, id: e[1].id, era: m.l }); }
     for (let l = 0; l < 5 && at < PED.length; l++) {
       // (who asks for this step or could not have a better one, before those who ask for a farther one)
       const F = ESCADA.folga[l] || ESCADA.folga[3]; const PEDEM = RESTO; PEDEM.length = 0; const LONGE = []; for (let i = at; i < PED.length; i++) { const p = PED[i]; if (p.l <= l) { p.o = p.d - (p.era >= 0 && p.era <= l ? F : 0); PEDEM.push(p); } else LONGE.push(p); }
-      if (PEDEM.length > cap[l]) arruma(PEDEM); const n = Math.min(cap[l], PEDEM.length);
+      if (PEDEM.length > cap[l]) arruma(PEDEM); const n = Math.min(Math.max(0, cap[l] - DITO[l]), PEDEM.length);
       for (let i = 0; i < n; i++) { PEDEM[i].m.l = l; PEDEM[i].m.f = quadro; } cheio[l] = n;
       RESTO = PED; PED = PEDEM; for (const p of LONGE) PED.push(p); at = n;
     }
     for (let i = at; i < PED.length; i++) { PED[i].m.l = -1; PED[i].m.f = quadro; } PED.length = RESTO.length = 0; // (no place left: not drawn)
+    for (const m of FORA) { m.l = cheio[4] + DITO[4] < cap[4] ? 4 : -1; m.f = quadro; if (m.l === 4) cheio[4]++; } for (let l = 0; l < 5; l++) cheio[l] += DITO[l];
     return cheio.slice();
   };
+  // is anything of a body of so many metres, its feet at X, Y, Z of the drawing, shown by the room the eye is in? (in the open air: yes)
+  Nv.ve = (X, Y, Z, alto, largo) => { const f = G.Realm && G.Realm.vista, r = largo || 0.6; return !f || f(X - r, Y - 0.2, Z - r, X + r, Y + (alto || 2), Z + r); };
+  Nv.fora = v => { const m = MEM.get(typeof v === 'object' ? v.id : v); return !!m && m.f === quadro && !!m.fora; }; // (who was dealt as not seen, in this frame: drawn for the sun's shadow alone)
   Nv.conta = () => { const n = [0, 0, 0, 0, 0]; for (const m of MEM.values()) if (m.f === quadro && m.l >= 0) n[m.l]++; return n; };
 
   // ------------------------------ the places there are few of ------------------------------
@@ -105,7 +113,7 @@
   // and four in «conversa», the step over «perto» of who talks before the player. Who wants one says so every frame, with its distance;
   // the nearest have it from the next frame on, and who has it keeps it until another is FICA metres nearer
   const LUGARES = Nv.LUGARES = { cara: 1, conversa: 4 }, FICA = 0.4; const PEDE = {}, TEM = {}; for (const k in LUGARES) { PEDE[k] = new Map(); TEM[k] = []; }
-  Nv.quer = function (lugar, id, d) { const P = PEDE[lugar]; if (P && d >= 0) P.set(id, d); return Nv.tem(lugar, id); };
+  Nv.quer = function (lugar, id, d) { const P = PEDE[lugar]; if (P && d >= 0 && !Nv.fora(id)) P.set(id, d); return Nv.tem(lugar, id); };
   Nv.tem = (lugar, id) => !!TEM[lugar] && TEM[lugar].includes(id);
   function vagas() { for (const k in LUGARES) { const P = PEDE[k], T = TEM[k]; const L = [...P].map(([id, d]) => [id, d - (T.includes(id) ? FICA : 0)]).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)); TEM[k] = L.slice(0, LUGARES[k]).map(e => e[0]); P.clear(); } }
 

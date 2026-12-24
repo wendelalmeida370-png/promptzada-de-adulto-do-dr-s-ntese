@@ -20,7 +20,7 @@
 //  Only seen: nothing of the world read or written. The world's own code never reads the key (guard 853; qa/gente-igual.js).
 // ============================================================
 (function (G) {
-  const Gt = G.Gente3D = { nova: 'velha' }; Gt.V = 1; Gt.RETRY = 30000; Gt.LIMITE = 8 * 1048576;
+  const Gt = G.Gente3D = { nova: 'velha' }; Gt.V = 1; Gt.RETRY = 30000;
   const agora = () => (typeof performance !== 'undefined' ? performance.now() : 0);
   const IN = new Map(), PEDIDO = new Map(), FILA = []; let vez = null, GEN = 0; Gt.gen = () => GEN; // (how many packs are in: what is drawn from them is made again when one comes)
   // (whose bones each family of packs hangs on: the people's by default; the beasts' module puts its own here, ESQ.bicho = () => its version)

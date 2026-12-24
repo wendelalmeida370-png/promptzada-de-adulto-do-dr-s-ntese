@@ -3,6 +3,8 @@
 //       mais perto do olho do que a nuca) e ouvem todos o mesmo; o quadro seguinte pode dizer outra coisa
 //   n2  a histerese: quem fica em cima de uma beirada, a tremer, não troca; quem anda troca uma vez por beirada, nos dois sentidos
 //   n3  os lugares: em cada qualidade ninguém passa da conta, os mais perto primeiro; quem tem o lugar fica com ele contra quem chegou só um palmo mais perto
+//       quem já foi respondido neste quadro fica com a resposta quando os lugares são repartidos depois (falhava: o corpo num degrau e a roupa noutro); e quem está atrás das paredes
+//       da sala do olho não gasta lugar bom nem vaga: é a figura mais simples, só pela sombra do sol, e volta ao seu degrau quando aparece
 //   n4  a vaga cara é uma só, e a da conversa são quatro; quem a tem não a perde por um passo
 //   n5  a escada de hoje é a de sempre: 12 e 26 metros, um de folga; a do bicho vai pelo tamanho dele
 //   n6  a praça da metrópole ao meio-dia, com a gente do mundo a andar e o olho a passar no meio dela: quantos em cada nível, quantos triângulos
@@ -11,7 +13,8 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'); const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), quer = k => !ONLY.length || ONLY.includes(k);
 let ruins = 0; const ok = (k, c, t) => { console.log(`${c ? 'ok    ' : 'FALHOU'} ${k} ${t}`); if (!c) ruins++; };
-const LOD = { baixa: 0.45, media: 0.75, alta: 1, ultra: 1.25 };
+// (the qualities' own lod, from the table of js/realm3d.js: never a copy of it)
+const LOD = {}; { const t = fs.readFileSync(path.join(__dirname, '..', 'js', 'realm3d.js'), 'utf8'); for (const k of ['baixa', 'media', 'alta', 'ultra']) LOD[k] = +(new RegExp('^    ' + k + ': \\{ .*?\\blod: ([\\d.]+)', 'm').exec(t) || [])[1]; if (!Object.values(LOD).every(v => v > 0)) { console.log('FALHOU: não achei o lod das qualidades no js/realm3d.js ' + JSON.stringify(LOD)); process.exit(1); } }
 let q = 'alta'; const sozinha = nova => { global.window = global; global.G = { modErr: {}, worldHooks: [], Gente3D: { nova }, Realm: { get q() { return q; }, Q: () => ({ lod: LOD[q], view: 300 }) } }; vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'niveis3d.js'), 'utf8'), { filename: 'niveis3d.js' }); return G.Niveis; };
 // (a chance of the proof's own, always the same)
 let sorte = 7; const R = () => (sorte = (sorte * 16807) % 2147483647) / 2147483647;
@@ -26,6 +29,11 @@ if (quer('n3')) { const Nv = sozinha('nova'); for (const k of Object.keys(LOD)) 
       for (const h of hist.values()) for (let i = 2; i < h.length; i++) if (h[i] === h[i - 2] && h[i] !== h[i - 1]) vv++;
       const fim = V.map(([d, v]) => [d, Nv.nivel(v, 0)]).filter(e => e[1] >= 0).sort((a, b) => a[0] - b[0]); let inv = 0, m = 0; for (const [d, l] of fim) { if (l < m && d > 0) inv++; m = Math.max(m, l); }
       const T = Nv.ESCADA.tris[k], tris = c.reduce((s, n, i) => s + n * T[i], 0); ok('n3', !passa && c.join() === cap.join() && vv <= 12 && inv <= 12 && tris <= Nv.TETO[k].gente, `${k}: ${c.join('/')} nos lugares ${cap.join('/')}; ${vv} vai-e-vem em 63 mil; ${inv} fora da ordem das distâncias (os que guardaram o lugar); ${(tris / 1e3).toFixed(0)} mil triângulos, teto ${Nv.TETO[k].gente / 1e3}`); } q = 'alta'; }
+if (quer('n3')) { const Nv = sozinha('nova'); let ruim = 0, n = 0, passa = 0; const V = Array.from({ length: 60 }, (_, i) => ({ id: i + 1, d: 0.8 + i * 0.35 })), cap = Nv.ESCADA.quantos.alta;
+  for (let f = 0; f < 60; f++) { Nv.quadro(); const antes = V.filter(v => (v.id * 7 + f) % 5 < 2).map(v => [v, Nv.de(v, v.d)]); const c = Nv.reparte(V.map(v => [v.d * v.d, v])); for (const [v, a] of antes) { n++; if (Nv.de(v, v.d + 0.4) !== a) ruim++; } if (c.reduce((a, b) => a + b, 0) !== 60) passa++; } ok('n3', !ruim && !passa, `${n} perguntas feitas antes de os lugares serem repartidos: ${ruim} respondidas de outro modo no mesmo quadro`);
+  Nv.limpa(); const dentro = [], P = V.map(v => [v.d * v.d, v, v.id % 2 === 0]); for (let f = 0; f < 5; f++) { Nv.quadro(); dentro.push(Nv.reparte(P)); for (const v of V) Nv.quer('cara', v.id, v.d); } const L = V.map(v => Nv.nivel(v, v.d)), fora = V.filter(v => v.id % 2), bom = fora.every(v => L[v.id - 1] === 4 && Nv.fora(v)) && V.filter(v => !(v.id % 2)).every(v => L[v.id - 1] < 4 && !Nv.fora(v)); Nv.quadro(); const cara = V.filter(v => Nv.tem('cara', v.id)).map(v => v.id).join(); Nv.reparte(V.map(v => [v.d * v.d, v, true])); const volta = Nv.de(V[0], V[0].d);
+  ok('n3', bom && cara === '2' && volta === 'perto', `trinta atrás das paredes: ${dentro[4].join('/')}, a vaga cara é do ${cara} (o 1 está mais perto e não se vê); ao aparecer, o 1 é «${volta}»`);
+  const caixas = []; G.Realm.vista = (...a) => { caixas.push(a.map(v => +v.toFixed(2))); return false; }; const ve = Nv.ve(10, 2, -4, 1.8); delete G.Realm.vista; ok('n3', ve === false && caixas[0].join() === '9.4,1.8,-4.6,10.6,3.8,-3.4' && Nv.ve(1, 2, 3) === true && cap[0] === 2, 'a pergunta vai à porta das paredes com a caixa do corpo; ao ar livre, todos se veem'); }
 if (quer('n4')) { const Nv = sozinha('nova'); const dono = () => ['a', 'b', 'c'].filter(i => Nv.tem('cara', i)).join(''); const D = []; const passo = (a, b, c) => { Nv.quer('cara', 'a', a); Nv.quer('cara', 'b', b); if (c !== undefined) Nv.quer('cara', 'c', c); Nv.quadro(); D.push(dono()); };
   passo(1, 1.2); passo(1.3, 1.1); passo(1.6, 1.1); passo(1.2, 1.1); passo(1.2, 1.1, 0.3); Nv.quadro(); D.push(dono()); for (let i = 0; i < 9; i++) Nv.quer('conversa', i, 9 - i); Nv.quadro(); const cv = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(i => Nv.tem('conversa', i));
   ok('n4', D.join() === 'a,a,b,b,c,' && cv.join() === '5,6,7,8', `de quem é a vaga cara, quadro a quadro: ${D.map(d => d || 'ninguém').join(' ')}; na conversa, ${cv.length} de nove`); }
