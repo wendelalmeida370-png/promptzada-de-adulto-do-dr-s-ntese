@@ -49,8 +49,8 @@ void gpDaLuz( vec3 p, vec3 L ) {
 	vec4 gpD = texture2D( normalMap, vNormalMapUv * 8.0 ), gpE = texture2D( normalMap, mat2( 0.83, 0.56, -0.56, 0.83 ) * vNormalMapUv * 3.1 );
 	diffuseColor.rgb = gpA.rgb * gpA.rgb;
 	diffuseColor.rgb *= exp( - gpPv.x * gpA.a * vec3( 0.10, 0.66, 0.52 ) * 0.9 );
-	float gpPor = gpC.b * gpPv.z, gpFade = 1.0 - smoothstep( 0.18, 0.78, gpPx );
-	diffuseColor.rgb *= 1.0 - vec3( 0.26, 0.42, 0.45 ) * gpD.b * gpPor * gpFade;
+	float gpPor = gpC.b * gpPv.z * clamp( 2.2 * gpE.a - 0.2, 0.25, 1.5 ), gpFade = 1.0 - smoothstep( 0.18, 0.78, gpPx );
+	diffuseColor.rgb *= 1.0 - vec3( 0.18, 0.28, 0.30 ) * gpD.b * gpD.b * gpPor * gpFade;   // (the pore is felt in the shine: painted, it was a rash)
 	diffuseColor.rgb *= 1.0 + ( gpE.a - 0.5 ) * vec3( 0.08, 0.22, 0.20 ) * ( 1.0 - smoothstep( 1.2, 4.0, gpPx ) );
 	gpCeuK = gpB.a; gpFuro = 1.0 - 0.7 * gpD.b * gpPor * gpFade; gpOleo = clamp( gpC.g * gpPv.y + ( gpD.a - 0.5 ) * 0.22 * gpFade, 0.0, 1.0 ); gpVelo = gpC.a * gpPv.w; gpFina = 1.0 - smoothstep( 0.22, 0.60, gpC.r ); gpRlx = gpB.b * gpB.b * 0.5; gpEsp = gpC.r * 20.0;`;
   const RELEVO = `
@@ -101,10 +101,10 @@ void gpDaLuz( vec3 p, vec3 L ) {
 		// (thin flesh is lit from behind by the sky too)
 		reflectedLight.indirectDiffuse += ( gpI0 + gpFogo ) * RECIPROCAL_PI * gpCarne( gpC.r * 20.0 + 1.0 ) * vec3( 0.8, 0.45, 0.32 ) * gpFina * 0.12;
 	}`;
-  // (in a hollow the light has bounced from skin to skin: each bounce takes the blue and leaves the red)
+  // (in a hollow the light has bounced from skin to skin: each bounce takes the blue and leaves the red; so in the shadow a nose throws, beside the lit cheek)
   const COVA = `{
 		vec3 al = min( material.diffuseColor * vec3( 1.15, 1.0, 0.95 ), vec3( 0.9 ) ); float a = gpCeuK; vec3 gpM3 = max( vec3( a ), ( ( a * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * a + ( 2.7552 * al + 0.6903 ) ) * a );
-		gpM3 = mix( gpM3, pow( gpM3, vec3( 0.92, 1.0, 1.02 ) ), 0.8 ); reflectedLight.indirectDiffuse *= gpM3; reflectedLight.directDiffuse *= mix( vec3( 1.0 ), gpM3, 0.45 );
+		gpM3 = mix( gpM3, pow( gpM3, vec3( 0.92, 1.0, 1.02 ) ), 0.8 ); reflectedLight.indirectDiffuse *= gpM3 * ( gpLuz.w > 0.5 ? vec3( 1.0 ) : mix( vec3( 1.09, 1.0, 0.90 ), vec3( 1.0 ), gpSs ) ); reflectedLight.directDiffuse *= mix( vec3( 1.0 ), gpM3, 0.45 );
 		reflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 4.0 ) );
 		// (a flame gilds a skin, it does not bake it: an eye that lives in the hall has taken half of the orange out of its light already, and more of it in the shade, where the night's blue comes back)
 		vec3 gpAl = max( material.diffuseColor, vec3( 0.02 ) ) * RECIPROCAL_PI, gpEd = reflectedLight.directDiffuse / gpAl, gpEi = reflectedLight.indirectDiffuse / gpAl;
