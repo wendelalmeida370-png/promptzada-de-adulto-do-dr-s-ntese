@@ -4,13 +4,16 @@
 # what: colibris lago roda petate (all of them by default). Each is made and kept in $NOBRE_RASCUNHO as numbers and as a lit look at it;
 # --meio: at half its pixels, only to look; --grava makes what is still missing there and writes js/nobre-asteca-corte-2.js.
 #
-# The hand is that of the halls (asteca_plano, asteca_figuras, asteca_gente): a flat colour shut in a black line that swells to one side,
+# The hand is that of the halls (asteca_plano, asteca_figuras, asteca_gente): a flat colour shut in a brown line that swells to one side,
 # every plume counted. What is new is the place: a room to eat and to talk in, so nothing is told but the garden, the water and who lives by them.
 from asteca_gente import *
 from asteca_codice import AGUA, AGUA2, AGUA3
 from asteca_plano import _fibra
 
 of = Oficina('asteca', grupo='corte'); DIR = of.dir
+# (the line of the walls where one lives is burnt earth, not the scribe's soot: seen across a room, soot shuts every shape in the same black wire)
+TINTA = '#54291a'
+for _m in [m for n, m in sys.modules.items() if n.startswith('asteca_') and hasattr(m, 'TINTA')]: _m.TINTA = TINTA
 CAL, CAL2 = '#efe6d2', '#e6d9bd'                                      # (the lime of these walls: under the white of the plaster, never over it)
 LILAS, LILAS2, ROXO, AMAR, VERDE2, LARANJA = '#8d6a9c', '#b69ac0', '#5b3f6e', '#efc04a', '#6fae62', '#d9772c'
 vai = lambda a, b, n=60: np.linspace(a, b, n)
@@ -89,11 +92,11 @@ def fada(L, ln=.05, c=VERM2):
 
 
 # ------------------------------ the frieze ------------------------------
-CL, CH = 5.4, .62
+CL, CH = 3.6, .62
 def colibris(P=None):
     """A vine that runs the whole wall and in every bend rolls itself about a flower; at each flower a hummingbird, no two of a feather nor of a gesture; between them
-    the butterflies. 5.4 × 0.62 m, closed on itself, on the white lime. Bird and flower change places from bend to bend, so the frieze runs neither way and reads as well on either wall."""
-    T = Tela(CL, CH, 2048, 256, CAL, 2 if not MEIO else 2, True, False, 71); T.pena = .26; ln = .0052; n = 6; u = CL / n; Y0 = .310; A = .150
+    the butterflies. 3.6 × 0.62 m, closed on itself, on the white lime. Bird and flower change places from bend to bend, so the frieze runs neither way and reads as well on either wall."""
+    T = Tela(CL, CH, 2048, 512, CAL, 2, True, False, 71); T.pena = .26; ln = .0042; n = int(round(CL / .9)); u = CL / n; Y0 = .310; A = .150
     x = vai(-CL, 2 * CL, 3000); eixo = lambda x: Y0 + A * np.sin(pi * x / u); tr, tr2 = '#4f7a3c', '#7fa85a'
     # in each bend, turned one way and then the other: the scroll that leaves the stem, narrowing as it rolls up, its leaves great and small, a bud on a tendril of its own; the flower at its heart and the bird at the flower
     fl = (lambda L: dalia(L, VERM2, VERM, OCRE2, .040), lambda L: coracao(L.em(0, -.50, 1.08), .042), girassol, lambda L: ninfa(L.em(0, -.38, 1.22)), estrela, lambda L: fada(L.em(0, -.40, 1.16)))
@@ -115,9 +118,9 @@ def colibris(P=None):
     for i, (M, cx, cy) in enumerate(cen): G = M.em(cx, cy, .130, (.0, -.10, .1, .0, .2, -.06)[i]); G.z0 = .024; fl[i](G)
     for i, (M, cx, cy) in enumerate(cen): g, w1, w2, cd = jeito[i]; k = .365; B = M.em(cx + .300, cy + (.034, -.012, .036, .006, .012, .000)[i], k, 0, True); B.z0 = .030; beija(B, BEIJA[i], g, w1, w2, ln / k, None, cd)
     # the butterflies, small, in what is left
-    for x_, y_, k, g, c in ((.03, .125, .150, .5, (OCRE, VERM, TURQ)), (.84, .500, .145, -.45, (TURQ2, AZUL, VERM2)), (1.80, .112, .150, .3, (CREME, VERM2, OCRE)), (2.62, .500, .150, -.3, (VERM2, OCRE, AZUL2)), (3.60, .112, .150, .6, (LILAS2, ROXO, AMAR)), (4.42, .500, .145, -.5, (AMAR, PLUMA, VERM2))): G = T.em(x_, y_, k, g); G.z0 = .010; borboleta(G, *c, .032)
+    for x_, y_, k, g, c in ((.03, .125, .150, .5, (OCRE, VERM, TURQ)), (.84, .500, .145, -.45, (TURQ2, AZUL, VERM2)), (1.80, .112, .150, .3, (CREME, VERM2, OCRE)), (2.62, .500, .150, -.3, (VERM2, OCRE, AZUL2))): G = T.em(x_, y_, k, g); G.z0 = .010; borboleta(G, *c, .032)
     for y0, y1, c in ((-.01, .020, VERM), (.029, .036, '#2f8f8c'), (.600, .63, VERM), (.584, .591, '#2f8f8c')): R(T, y0, y1, c, .006, .003, .008)
-    F = T.folha(vario=.12, mao=.0005, corte=.0009); F.z *= .55; tempo(F, .16, .012, .06, '#d6c08e', .40, .15); a = F.assa(raios=(.003, .010, .028))
+    F = T.folha(vario=.12, mao=.0005, corte=.0009); F.z *= .55; tempo(F, .16, .012, .06, '#d6c08e', .40, .15); a = F.assa(raios=(.002, .006)); a[2][..., 0] = 1 - (1 - a[2][..., 0]) * .55   # (paint on a wall throws no shadow to speak of: a dark breath round each bird was a halo)
     if P: P.trim('colibris', 'colibris', (0, 1), CH, CL)
     return a
 
@@ -272,7 +275,7 @@ def casinhas(T, x, y, k, ln=.006):
 def lago(P=None):
     """The lake at the first light, 5.6 × 2.6 m, closed on itself and with its heart in the middle four metres: the two mountains of the snows, the towns on the far shore; the gardens that float,
     row behind row, their willows; the canals between; and near, as large as one who eats before it, the canoe that brings the flowers, the heron, the cactus on its rock."""
-    T = Tela(LW, LH, 2048, 1024, CAL, 2, True, False, 72); T.pena = .28; ln = .010; X = vai(-LW * 1.5, LW * 2.5, 2600)
+    T = Tela(LW, LH, 2048, 1024, CAL, 2, True, False, 72); T.pena = .42; ln = .0072; X = vai(-LW * 1.5, LW * 2.5, 2600)
     onda_ = lambda y, a, n, f: np.stack([X, y + a * np.sin(2 * pi * X / LW * n + f) + a * .45 * np.sin(2 * pi * X / LW * (n * 2 + 1) + f * 2.3)], 1); chao_ = lambda c, b: np.vstack([c, [(LW * 2.5, b), (-LW * 1.5, b)]])
     # the sky: the lime itself, warmed low; the light that comes up between the mountains
     T.mancha(caixa(-LW * 1.5, 1.2, LW * 2.5, LH), ('#f3dfae', '#efe7d4', (0, 1.55), (0, 2.35))); [T.mancha(bola(2.98, 1.70, r, n=80), c) for r, c in ((.80, '#f2dca6'), (.64, '#efce84'), (.47, '#e9b45c'))]; [T.linha(mo.poe(bola(0, 0, r, n=80), 2.98, 1.70), .006, '#c78a45', alfa=.8) for r in (.80, .64, .47)]
@@ -315,12 +318,12 @@ def lago(P=None):
     # the boat in the canal, on its way home
     meio_barco(T); 
     # the rock and the cactus, at the right hand
-    rocha(T, 4.52, .26, .92, .012); cacto(T, 4.52, .60, 1.18, .012); 
+    rocha(T, 4.52, .26, .92, .012); cacto(T, 4.52, .60, .95, .010); 
     # the canoe of the flowers
     barco_das_flores(T)
     # what lives at the edge, before everything
     folhas_dagua(T, 1.56, .235, .30, 3, ((-.35, .10, .100, 0), (.50, -.05, .085, 1))); folhas_dagua(T, 3.62, .205, .26, 8, ((.15, .08, .090, 1),)); folhas_dagua(T, 5.28, .215, .22, 5, ((-.2, .1, .085, 0),))
-    garca(T.em(4.12, .145, .64, 0, True), .013); pato(T.em(2.10, .185, .22), .034); pato(T.em(2.42, .165, .19), .038, '#9a6a44', VERM2); juncos(T.em(.10, .10, .92), 8, 4, .008); juncos(T.em(5.42, .08, .80), 7, 6, .008); juncos(T.em(1.02, .08, .52), 5, 9, .011); sapo(T.em(5.02, .30, .13, 0, True), .05)
+    garca(T.em(4.12, .145, .52, 0, True), .013); pato(T.em(2.10, .185, .22), .034); pato(T.em(2.42, .165, .19), .038, '#9a6a44', VERM2); juncos(T.em(.10, .10, .92), 8, 4, .008); juncos(T.em(5.42, .08, .80), 7, 6, .008); juncos(T.em(1.02, .08, .52), 5, 9, .011); sapo(T.em(5.02, .30, .13, 0, True), .05)
     garca_voa(T.em(3.58, 1.93, .30, .10, True), .012, (.55, -.40)); garca_voa(T.em(3.94, 2.14, .24, .06, True), .014, (.95, -.10)); garca_voa(T.em(.92, 2.10, .22, .12), .015, (.75, -.55)); [peixe(T.em(x, y, k, g, v), c, d, .034, j) for x, y, k, g, v, c, d, j in ((2.88, .160, .17, .1, 0, OCRE, VERM, 0), (3.12, .125, .14, -.05, 0, VERM2, CREME, 1), (.62, .20, .17, .05, 1, OCRE, VERM, 0), (4.86, .150, .15, .08, 1, VERM2, OCRE2, 0))]
     beija(T.em(4.98, 1.20, .27, 0, True), BEIJA[1], .60, .5, -.3, .026); borboleta(T.em(3.62, .92, .13, .5), OCRE, VERM, TURQ, .035); borboleta(T.em(1.42, .86, .12, -.4), CREME, AZUL, VERM2, .035)
     # its frame: a line of red and one of blue, thin

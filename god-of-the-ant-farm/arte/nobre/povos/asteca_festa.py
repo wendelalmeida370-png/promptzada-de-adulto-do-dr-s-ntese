@@ -168,11 +168,18 @@ def botao(L, x, y, r, g, cor=VERM2): G = L.em(x, y, r, g); G.forma(cv([(0, -.1),
 def beija(L, x, y, k, s=1, g=0.0, cor=TURQ, gar=VERM2): """The hummingbird, its bill's tip at (x, y); s 1: it looks to the right."""; c, n = math.cos(g), math.sin(g); D.colibri(L.em(x - s * (.60 * c - .19 * n) * k, y - (.60 * n * 1 + .19 * c) * k, k, s * g, s < 0), .011, cor, gar)
 
 
+def martelo(F, passo=.021, fundo=.00042, seed=9):
+    """The blows of the hammer on what is gold of a sheet."""
+    from scipy.spatial import cKDTree
+    g = np.random.default_rng(seed); w, h = F.nx / F.px, F.ny / F.py; n = int(w * h / passo ** 2 * 1.3); q = 2; y, x = np.mgrid[0:F.ny:q, 0:F.nx:q].astype(F32); d = cKDTree(np.stack([g.uniform(0, w, n), g.uniform(0, h, n)], 1)).query(np.stack([x.ravel() / F.px, y.ravel() / F.py], 1))[0].reshape(x.shape); z = nd.zoom((d / (passo * .7)) ** 2, q, order=1)[:F.ny, :F.nx]
+    F.z += np.where(F.m > .5, fundo * np.clip(z, 0, 1), 0).astype(F32)
+
+
 def cena():
     """The tree in flower over the water, one picture across the four leaves: the boughs open like arms from a low hill, so that the lord's seat has
     the foot of it behind and the flowers stand over his head and at his sides."""
-    W = 1280 if TAM >= 1024 else 640; T = Tela(BW, BH, W, W, FOLHA_OURO, 2, False, False, 7, .33); T.pena = .25; T.forma(ret(-.1, -.1, BW + .1, BH + .1), '#e8c05e', 0, 0, .01, tom=0); l = (.0024, TINTA); ln = .0024
-    # clouds of gold wire laid on the yellow feather, that the light finds
+    W = 1280 if TAM >= 1024 else 640; T = Tela(BW, BH, W, W, FOLHA_OURO, 2, False, False, 7, .33); T.pena = .25; T.ouro(ret(-.1, -.1, BW + .1, BH + .1), 0, 0, .01, tom=0); l = (.0024, TINTA); ln = .0024
+    # (the ground is the leaf itself: beaten gold, that takes the room's light) clouds of gold wire laid on it
     for x, y, r, sg in ((.17, 1.27, .050, 1), (.565, .60, .046, -1), (1.41, 1.29, .040, -1), (.135, .60, .048, 1), (1.42, .735, .050, 1), (.92, .655, .040, 1), (.875, 1.42, .036, -1), (.605, .87, .036, 1), (1.09, .60, .036, -1)):
         E = mo.espiral(x, y, r, r * .18, PI * (.5 - .5 * sg), sg * 1.35, 60); T.ouro(mo.fita(E, .0062), .004, .003, .006); C_ = ab([(x - sg * r, y), (x - sg * r * 1.5, y - r * .9), (x - sg * r * 2.6, y - r * 1.0)], 14); T.ouro(mo.fita(C_, [.0062, .0062, .003]), .004, .003, .006); T.ouro(bola(x - sg * r * 2.9, y - r * .96, .005, n=12), .004, .003, .004)
     # the water, its three waves, shells and rings in it
@@ -195,16 +202,20 @@ def cena():
     G = T.em(.245, .150, .46); G.z0 = .012; D.garca(G, .007); D.juncos(T.em(1.36, .17, .50), 7, 4, .008); D.juncos(T.em(.075, .17, .42), 4, 2, .008); D.tagete(T.em(1.03, .20, .42), 4, .011); D.tagete(T.em(1.245, .19, .30), 3, .012); D.sapo(T.em(.745, .285, .085), .032)
     F = T.folha(vario=.10, mao=.0002, corte=.0016)
     # every paint laid as feather is: small ones over one another in rows, each paler at its tip, with its shaft
-    F.z = .0056 * (1 - np.exp(-F.z / .0075)); y, x = np.mgrid[0:F.ny, 0:F.nx].astype(F32); x, y = x / F.px, F.h - y / F.py; a, b = .0135, .0105; j = np.floor(y / b); fx = np.mod(x / a + .5 * np.mod(j, 2), 1) - .5; fy = np.mod(y / b, 1); arco = np.mod(fy + 1.5 * fx ** 2, 1); pig = F.m < .5; k = np.clip(1.12 - .80 * arco ** 1.6, .3, 1.15) * (1 - .22 * (np.abs(fx) < .045)); claro = F.c.mean(-1) > .012; g_ = np.random.default_rng(3).uniform(.90, 1.08, (int(F.h / b) + 3, int(BW / a) + 3)).astype(F32); F.c *= np.where(pig & claro, (.66 + .42 * k) * g_[np.clip(j, 0, None).astype(int), np.clip(np.floor(x / a + .5 * np.mod(j, 2)), 0, None).astype(int)], 1)[..., None]; F.z += np.where(pig, .00045 * k, 0); F.r = np.where(pig, F.r * .80, F.r); return F
+    F.z = .0056 * (1 - np.exp(-F.z / .0075)); y, x = np.mgrid[0:F.ny, 0:F.nx].astype(F32); x, y = x / F.px, F.h - y / F.py; a, b = .0135, .0105; j = np.floor(y / b); fx = np.mod(x / a + .5 * np.mod(j, 2), 1) - .5; fy = np.mod(y / b, 1); arco = np.mod(fy + 1.5 * fx ** 2, 1); pig = F.m < .5; k = np.clip(1.12 - .80 * arco ** 1.6, .3, 1.15) * (1 - .22 * (np.abs(fx) < .045)); claro = F.c.mean(-1) > .012; g_ = np.random.default_rng(3).uniform(.90, 1.08, (int(F.h / b) + 3, int(BW / a) + 3)).astype(F32); F.c *= np.where(pig & claro, (.66 + .42 * k) * g_[np.clip(j, 0, None).astype(int), np.clip(np.floor(x / a + .5 * np.mod(j, 2)), 0, None).astype(int)], 1)[..., None]; F.z += np.where(pig, .00045 * k, 0); F.r = np.where(pig, F.r * .80, F.r)
+    # the leaf keeps the hammer: shallow round blows, one beside another, none in line
+    martelo(F); return F
 
 
 ALT = (1.385, 1.505, 1.505, 1.385); LF, ES, MO = .388, .030, .034     # (each leaf's rail top; a leaf's breadth, its frame's thickness, a stile's breadth)
 
 
-def _biombo(tam):
-    O = Obra(); F = cena(); np.savez(A.em('cena.npz'), c=F.c.astype(np.float16), r=F.r.astype(np.float16), m=F.m.astype(np.float16), z=F.z.astype(F32), d=np.array([F.px, F.py, F.h])); zf = lambda x, y: lida(F, x, y)[3]; an = .125; M = [T4((i - 1.5) * LF * .994, 0, 0, an * (1 if i % 2 else -1)) for i in range(4)]; duas = lambda i, q=I4: [M[i] @ q, M[i] @ EZ @ q]; mod = 'biombo-festa'
+def _biombo(tam, mod='biombo-festa', F=None, ALT=ALT, base=.03, soma=None):
+    """The four leaves: their picture (F, the scene when none is told), the height of their rails, how much of the drawing's foot the rail covers.
+    soma: what else is made in the same oven (js/nobre-asteca-corte-4: the low screen, the garlands)."""
+    O = Obra(); F = F or cena(); np.savez(A.em('cena.npz'), c=F.c.astype(np.float16), r=F.r.astype(np.float16), m=F.m.astype(np.float16), z=F.z.astype(F32), d=np.array([F.px, F.py, F.h])); zf = lambda x, y: lida(F, x, y)[3]; an = .125; M = [T4((i - 1.5) * LF * .994, 0, 0, an * (1 if i % 2 else -1)) for i in range(4)]; duas = lambda i, q=I4: [M[i] @ q, M[i] @ EZ @ q]
     for i in range(4):
-        w, h = LF - 2 * MO + .012, ALT[i] - .105; x0, y0 = (i + .5) * BW / 4, .075; q = f.placa(w, h, int(w / FINO), int(h / FINO), lambda x, y: zf(x + x0, y + h / 2 + y0 - .03)); lv = f.placa(w, h, 2, 2); O.add(mod, 'folha%d' % i, f.Malha(q.V, q.tri()).t(0, y0 + h / 2, .002), f.Malha(lv.V, lv.tri(), uv=lv.uv).t(0, y0 + h / 2, .002), duas(i), gaiola=.022, sombra_de='q%d' % i)
+        w, h = LF - 2 * MO + .012, ALT[i] - .105; x0, y0 = (i + .5) * BW / 4, .075; q = f.placa(w, h, int(w / FINO), int(h / FINO), lambda x, y: zf(x + x0, y + h / 2 + y0 - base)); lv = f.placa(w, h, 2, 2); O.add(mod, 'folha%d' % i, f.Malha(q.V, q.tri()).t(0, y0 + h / 2, .002), f.Malha(lv.V, lv.tri(), uv=lv.uv).t(0, y0 + h / 2, .002), duas(i), gaiola=.022, sombra_de='q%d' % i)
     def liso(face, a, b, m=None):   # (the stile: gilded, a red channel down its middle, little discs let in)
         C = Cores(a.shape).poe(OURO, 1.0, 1); z = 0 * a
         if face in 'zZ':
@@ -222,9 +233,10 @@ def _biombo(tam):
     [tabua(O, mod, 'degrau%d' % k, w, .031, ES - .004, [M[i] @ T4((-1 if i in (0,) else 1 if i == 3 else (.5 if i == 1 else -.5)) * -x, ALT[i] + .0145 + k * .030, 0) for i in range(4)], crista, faces='xXYzZ', biz=.003) for k, (w, x) in enumerate(((.274, .030), (.182, .076)))]
     # the pegs of the stiles' heads, turned; the cords that hinge the leaves; the feet
     P, C = f.perfil(('p', .0125, 0), ('p', .0125, .006), ('c', .0075, .013), ('r', .0135, .024, .3, 2), ('r', .0010, .042, .45, 5), h=.0006); O.add(mod, 'botao', f.torno(P, 72, lambda u_, v, a, y: (.0010 * np.abs(np.sin(a * 5)) * (y > .014), tom(np.broadcast_to(t.lin(OURO), (*a.shape, 3)), 0, 1.0))), f.torno_leve(C, 10), [M[i] @ T4(s * (LF / 2 - MO / 2), ALT[i], 0) for i in range(4) for s in (-1, 1)], gaiola=.004, peso=1.2)
-    juntas = [(M[i] @ np.array([LF / 2, 0, 0, 1]))[:3] for i in range(3)]; P, C = f.perfil(('p', .0135, 0), ('r', .0135, .042, .16, 2), h=.0008); O.add(mod, 'corda', f.torno(P, 72, lambda u_, v, a, y: (.0016 * np.abs(np.sin(y / .0060 * PI + a * .5)), tom(np.broadcast_to(t.lin('#c7a363'), (*a.shape, 3)) * (.55 + .45 * np.abs(np.sin(y / .0060 * PI + a * .5)))[..., None]))), f.torno_leve(C, 8), [mat(t=(j[0], y, j[2])) @ np.diag([.75, 1, 1.18, 1]) for j in juntas for y in (.24, .70, 1.18)], gaiola=.004)
+    juntas = [(M[i] @ np.array([LF / 2, 0, 0, 1]))[:3] for i in range(3)]; P, C = f.perfil(('p', .0135, 0), ('r', .0135, .042, .16, 2), h=.0008); O.add(mod, 'corda', f.torno(P, 72, lambda u_, v, a, y: (.0016 * np.abs(np.sin(y / .0060 * PI + a * .5)), tom(np.broadcast_to(t.lin('#c7a363'), (*a.shape, 3)) * (.55 + .45 * np.abs(np.sin(y / .0060 * PI + a * .5)))[..., None]))), f.torno_leve(C, 8), [mat(t=(j[0], y, j[2])) @ np.diag([.75, 1, 1.18, 1]) for j in juntas for y in (.24, .70, 1.18) if y < ALT[0] - .06], gaiola=.004)
     def pe(face, a, b): C = Cores(a.shape, '#5b2a1c'); return 0 * a, C.m()
     tabua(O, mod, 'sapata', MO + .012, .036, .052, [M[i] @ T4(s * (LF / 2 - MO / 2 - .004), .018, 0) for i in range(4) for s in (-1, 1)], pe, faces='xXYzZ', biz=.004, peso=.6)
+    if soma: soma(O)
     return O.grava(tam)
 
 
@@ -233,7 +245,7 @@ def festa_biombo(tam=TAM):
     from types import SimpleNamespace as N_; O, m, d = assado('festa_biombo', lambda: _biombo(tam)); T = t.Tela(m, d); q = np.load(A.em('cena.npz')); F = N_(c=q['c'].astype(F32), r=q['r'].astype(F32), m=q['m'].astype(F32), z=q['z'], px=q['d'][0], py=q['d'][1], h=q['d'][2], ny=q['c'].shape[0], nx=q['c'].shape[1]); acaba(O, T, m, .42); me = np.zeros(T.ids.shape, F32)
     for i in range(4):
         c, r, m_, z = lida(F, T.P[..., 0] + (i + .5) * BW / 4, T.P[..., 1] - .03); on = T.id(i + 1); T.poe((c, r, 0.0, 0.0), on); me = np.maximum(me, m_ * on)
-    pl = T.id(1, 2, 3, 4); fecha(T, np.clip(me + P_(.45, .55, T['ou']) * (1 - pl), 0, 1), .27, .45, .22); mo_ = O.modelos(); guarda('festa_biombo', dict(festa_biombo=dict(t=T.fim())), {'biombo-festa': dict(lods=f.lods(mo_['biombo-festa']))})
+    pl = T.id(1, 2, 3, 4); fecha(T, np.clip(me + P_(.45, .55, T['ou']) * (1 - pl), 0, 1), .31, .22, .12); mo_ = O.modelos(); guarda('festa_biombo', dict(festa_biombo=dict(t=T.fim())), {'biombo-festa': dict(lods=f.lods(mo_['biombo-festa']))})
 
 
 # ------------------------------ the seat of reed, the hide, the mats ------------------------------

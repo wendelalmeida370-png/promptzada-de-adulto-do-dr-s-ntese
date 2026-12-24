@@ -166,7 +166,7 @@
     vaos(S, K); pecas(S, K); chao(S, K, 0.45); sala(S, K, 1.5); K.fachos({ k: 0.8 });
   }
   // (the fan of plumes, on a wall with the room for it)
-  function leque(S, K, k, y, w) { const F = S.lados[k], e = Math.min(0.92, w / 4.1), h = 3.12 * e; if (F.aberto || F.len < w + 0.5 || !livre(S, K, k, -w / 2 - 0.2, w / 2 + 0.2, y, y + h + 0.1)) return; K.modelo('penacho-relevo', { p: dobro(F, 0, y, 0.012), ry: ryDe(F), k: e }); }
+  function leque(S, K, k, y, w) { const F = S.lados[k], e = Math.min(0.92, w / 4.1), h = 3.12 * e; if (F.aberto || F.len < w + 0.5 || !livre(S, K, k, -w / 2 - 0.2, w / 2 + 0.2, y, y + h + 0.1)) return; K.modelo('penacho-relevo', { p: dobro(F, 0, y, 0.012), ry: ryDe(F), k: [e, e, Math.min(e, 0.32)] }); } // (no deeper than a wall's relief may be)
   // (the sun in the floor where who is received stands: on the room's middle line, the free place nearest its middle)
   function sala(S, K, r) { const L = S.D / 2 - 0.9 - r; for (let d = 0; d <= L; d += 0.1) for (const z of [-d, d]) if (!S.itens.some(q => Math.abs(q.x) < r + 0.3 && Math.abs(q.z - z) < r + 0.3)) return sol(S, K, 0, z, r); }
   // (the jaguar who blows the shell, alone, out of the painted book: a panel in a frame of ribbons)
