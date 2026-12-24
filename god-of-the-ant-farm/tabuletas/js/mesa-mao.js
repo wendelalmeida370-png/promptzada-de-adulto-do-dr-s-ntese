@@ -239,13 +239,17 @@
     on('pointerdown', ev => { onde = nome(ev.target.closest('button')); }, { capture: true });
     on('click', ev => { const b = ev.target.closest('button'); if (!b || !R.contains(b) || ev.detail && nome(b) !== onde) return; M.aperta(b, ev); });
   };
+  // quem batia na tela para apressar o espetáculo não queria a folha da oferenda: o altar só responde com a vez já começada
+  // (e o segundo toque em «Jogar» caía no milagre, que aparece debaixo do dedo)
+  const espetaculo = () => M.fase === 'mostra' || M.fase === 'fora';
+  M.apressado = () => espetaculo() || M.t - (M.tVez || 0) < .9;
   M.aperta = b => {
     if (b.closest('.mz-pergunta')) return; const tem = c => b.classList.contains(c);
     if (b.dataset.m != null) { const m = M.mao[+b.dataset.m]; if (M.fase === 'troca') { M.marca(m); M.arruma(); } else if (M.fase === 'alvo') {
         if (M.aoAlvo) M.aoAlvo(m); } else M.escolheSel(m); return; }
-    if (tem('mz-joga')) return M.joga(M.sel); if (tem('mz-acende')) return M.acende(M.sel); if (tem('mz-milagre')) return M.apertaMilagre();
-    if (tem('mz-no')) return M.apertaNo(); if (tem('mz-menu')) return M.pausa();
-    if (tem('mz-of')) return M.contaOferenda(+b.dataset.i); if (tem('mz-altar')) return M.contaOferenda(M.rodada - 1); if (tem('mz-monte')) return M.abreMonte();
+    if (tem('mz-joga')) return M.joga(M.sel); if (tem('mz-acende')) return M.acende(M.sel); if (tem('mz-milagre')) return espetaculo() ? 0 : M.apertaMilagre();
+    if (tem('mz-no')) return espetaculo() ? 0 : M.apertaNo(); if (tem('mz-menu')) return M.pausa();
+    if (tem('mz-of')) return M.contaOferenda(+b.dataset.i); if (tem('mz-altar')) return M.apressado() ? 0 : M.contaOferenda(M.rodada - 1); if (tem('mz-monte')) return M.abreMonte();
     if (tem('mz-sub')) return M.abreSub(); if (tem('mz-rosto')) return M.cutuca(); if (tem('mz-fechaolha')) return M.fechaOlha();
     if (tem('mz-pronto')) return M.prontoTroca && M.prontoTroca();
   };

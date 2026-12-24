@@ -10,7 +10,9 @@ module.exports = async c => {
     let v = 0, preso = 0; const t0 = Date.now();
     for (let k = 0; k < 500; k++) {
       let e = await page.evaluate(async () => { await window.passa(8, e => e.fase !== 'mostra' && e.fase !== 'fora' || e.pergunta || window.fim); return Object.assign(T.Mesa.prova.estado(), { acabou: !!window.fim }); });
-      if (e.acabou) break; if ((e.fase === 'mostra' || e.fase === 'fora') && !e.pergunta) { if (preso > 3) await page.waitForTimeout(700); if (++preso > 40)   // (com o tempo parado, as pinturas ainda chegam no relógio de verdade)
+      if (e.acabou) break; if ((e.fase === 'mostra' || e.fase === 'fora') && !e.pergunta) {
+        if (preso > 3) await page.waitForTimeout(700); // (as pinturas chegam no relógio de verdade)
+        if (++preso > 40)
           { falha.push(quem + ': a mesa parou em ' + JSON.stringify(e)); break; } continue; } preso = 0;
       if (e.pergunta) { await page.waitForTimeout(330); e = await D.est(); if (e.pergunta) { const b = e.pergunta[k % 2 ? 0 : e.pergunta.length - 1], s = e.pergunta.find(x => x.id === 'sim');
         const x = s && k % 3 ? s : b; await D.toca(x.x, x.y); } continue; }
