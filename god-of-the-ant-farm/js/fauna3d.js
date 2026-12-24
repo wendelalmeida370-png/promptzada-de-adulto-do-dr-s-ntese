@@ -25,7 +25,7 @@
   const NP = 29; // texels of coat a row (18 of the coat of the kind, 4 of the marks of the beast: D-283, 5 of the face of its mesh and 2 more of the coat: D-321)
   const NC = 18; // (the coat's own)
   const FT = NC + 4, NF = 5, CT2 = FT + NF; // (the face's texels — the eye's centre and axis, the mouth, the nostril — and after them the coat's two more: the ring round the eye, the eye's white)
-  F3.MAXR = MAXR; F3.MAXS = MAXS; F3.MAXD = MAXD; F3.ROWS = ROWS; F3.rim = (G.Body3D && G.Body3D.rim) || { value: 0.2 }; F3.frame = 0; F3.pelo = { value: { x: 0.4, y: 0, z: 0, w: 0.82 } }; // (the light on a coat: how much of its colour is left out · - · - · how much of a tawny coat's chroma is painted — the picture's curve gives the rest back, L-2872)
+  F3.MAXR = MAXR; F3.MAXS = MAXS; F3.MAXD = MAXD; F3.ROWS = ROWS; F3.rim = (G.Body3D && G.Body3D.rim) || { value: 0.2 }; F3.frame = 0; F3.pelo = { value: { x: 0.4, y: 0, z: 0, w: 0.87 } }; // (the light on a coat: how much of its colour is left out · - · - · how much of a tawny coat's chroma is painted — the picture's curve gives the rest back, L-2872)
   const MESH = {}; // name → { mesh, geo, rows, ra, n, tris }
   const FORM = {}; // mesh name → { J: Float32Array(NB*3) the bind joints, box, meta }
 

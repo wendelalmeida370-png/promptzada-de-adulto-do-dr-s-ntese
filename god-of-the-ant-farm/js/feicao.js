@@ -79,6 +79,7 @@
     const br = ax > 0.12 && q < 0.16 ? sm(0.16, 0.1, q) * sm(-0.1, 0.0, t) * (1 - 0.6 * sm(0.3, 0.6, t)) : 0;
     o[0] -= Math.sign(x) * Math.max(0.045 * br, 0.045 * sm(0.13, 0.24, ax) * sm(1.24, 1.38, y) * sm(1.6, 1.5, y));
     limb(o, x, y, z, [0, 1.46, -0.012], [0, 1.545, 0], 0.085, () => -0.011);
+    o[1] += 0.02 * sm(1.36, 1.465, y) * sm(1.56, 1.47, y) * sm(0.2, 0.08, ax) * sm(-0.09, -0.02, z); // (and a short one: the flesh of the shoulders comes up to it)
     if (ax > 0.12) limb(o, x, y, z, [Math.sign(x) * SH[0], SH[1], z * 0], [Math.sign(x) * (SH[0] + AD[0] * 0.54), SH[1] + AD[1] * 0.54, 0], 0.09, () => -0.007); // (no grown man's arms)
   }
   // the stump of a lost limb: what is past the cut closes in a round end at it

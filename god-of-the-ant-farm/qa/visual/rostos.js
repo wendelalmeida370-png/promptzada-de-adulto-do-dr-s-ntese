@@ -19,6 +19,7 @@
 //   r10 o tronco da criança  from three to seventeen, boy and girl: a belly no deeper than the chest (two centimetres), no waist, the hips
 //                     no wider than the chest by a hand — nobody under eighteen reads as a pregnant woman nor as a grown man (L-2819)
 //   r11 a trança      a braid lies on the chest of everyone who wears one, never inside it (L-2820)
+//   r12 a cor de quem está longe  the skin and the hair as the body paints them, for the crowd's simple heads (L-2827)
 //   node qa/visual/rostos.js
 const path = require('path'), fs = require('fs'), vm = require('vm');
 const L0 = require('./corpo-rig.js'); const { G, THREE, P3, B3, A, bend, MESH } = L0;
@@ -265,6 +266,14 @@ if (want('r11')) {
     let n = 0, dentro = 0, fundo = 0; for (let i = 0; i < T.n; i++) { if (T.pos[i * 3 + 1] > 1.42 || Math.abs(T.pos[i * 3]) < 0.04 || T.pos[i * 3 + 2] < 0) continue; n++; const z = front(MESH[body], P, H[i * 3], H[i * 3 + 1]) - H[i * 3 + 2]; if (z > 0.004) dentro++; if (z > fundo) fundo = z; }
     const c = dentro / n < 0.15 && fundo < 0.012; if (!c) bom = false; out.push(`${age}${g} ${dentro}/${n}, até ${(fundo * 1000).toFixed(0)} mm${c ? '' : ' RUIM'}`); }
   ok('r11 a trança sobre o peito', bom, `pontos da trança mais de 4 mm dentro do peito (até 15 %, e nenhum a mais de 12 mm): ${out.join(' · ')}`);
+}
+// ------------------------------ r12 the colour of who is far ------------------------------
+if (want('r12')) {
+  // (the far crowd's colours by the body's own door, G.Body3D.corDe, L-2827: the same numbers as the shader's, an orange gene no longer one, no brighter nor darker, nothing of chance)
+  const b = fs.readFileSync(path.join(ROOT, 'js/body3d.js'), 'utf8'); const mesmas = /smoothstep\(0\.25, 0\.7, ch\) \* smoothstep\(0\.015, 0\.12, l\)/.test(b) && /sm\(0\.25, 0\.7, ch\) \* sm\(0\.015, 0\.12, l\)/.test(b) && /b3hum\(skin\) \* vec3\(1\.02, 0\.99, 1\.0\); skin \*= 1\.0 \+ 0\.5 \* smoothstep\(0\.17, 0\.04,/.test(b) && /r \*= 1\.02; g \*= 0\.99; const q = 1 \+ 0\.5 \* \(1 - sm\(0\.04, 0\.17, lum\(\)\)\);/.test(b);
+  const lum = c => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722, S = c => 1 - Math.min(c.r, c.g, c.b) / Math.max(c.r, c.g, c.b, 1e-6); const out = []; let bom = mesmas;
+  for (const [nome, hex] of [['rosada', '#f7e0cc'], ['azeitona', '#cd9869'], ['morena', '#a3704a'], ['escura', '#553924']]) { const a = new THREE.Color(hex), c = B3.corDe(hex, 'pele'), d = B3.corDe(hex, 'pele', c); const k = lum(c) / lum(a); if (!(S(c) <= S(a) + 0.02 && k > 0.96 && k < 1.55 && d === c && c.r >= c.g && c.g >= c.b)) bom = false; out.push(`${nome} ${S(a).toFixed(2)} → ${S(c).toFixed(2)}`); }
+  ok('r12 a cor de quem está longe', bom, `a saturação dos genes e a pintada (linear): ${out.join(' · ')} · as contas do sombreador e da porta, as mesmas: ${mesmas ? 'sim' : 'NÃO'}`);
 }
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU');
 process.exit(fails.length ? 1 : 0);
