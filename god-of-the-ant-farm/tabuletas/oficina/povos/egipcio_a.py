@@ -657,7 +657,7 @@ def babuino(L, z=.014):
 
 def thoth():
     """The ibis bends his long beak over a leaf of the tree of time and writes; the baboon holds up the ink; the moon stands on his head."""
-    T = folha_nova('#e9ddaa', 41); T.mancha(caixa(0, 0, .8, .9), ('#f1e7c2', '#c9d3a0', (.55, .5), .62)); g = np.random.default_rng(3)
+    T = folha_nova('#e9ddaa', 41); T.mancha(caixa(0, 0, .8, .9), ('#f6e9b8', '#8fbb98', (.50, .48), .60)); g = np.random.default_rng(3)
     # the tree: its trunk at the edge, its boughs; leaves over all the sky, quieter behind him
     tr = ct([(-.05, -.02, 1), (.125, -.02, 1), (.095, .16), (.085, .34), (.10, .50), (.16, .62, 1), (.09, .60), (.02, .74, 1), (-.05, .74, 1)]); T.forma(tr, ('#8a6a45', '#5d452d', (.0, .3), (.12, .3)), .003, .010, .05, linha=(LN, TINTA), tom=0)
     with T.dentro(tr): [l(T, ab([(-.02 + i * .022, -.02), (-.03 + i * .020 + .008 * sin(i), .3), (-.02 + i * .024, .7)], 8), [.0008, .0022, .0006], '#3b2a1c', .6) for i in range(6)]
@@ -865,10 +865,11 @@ def cabeca_seth(L, x, y, k, z=.024, pelo='#40303a', luz='#8a5650', olho_='#f2a53
     olho(H.em(.315, .665, 1., -.10), 0, 0, .27, pelo, olho_, z=z + .006, sobr='#e8b24a', pinta='#120b0e', cor='#ffe9b8', cauda=.9); return H
 
 
-def relampago(T, P, w, z=.004, c1='#fff6cf'):
-    """A bolt: a broken line that thins to its foot, its bright heart. (Its two edges are one line moved: no elbow of it opens.)"""
-    P = np.asarray(P, float); d = P[-1] - P[0]; d /= np.hypot(*d); N = np.array([-d[1], d[0]]); W = np.linspace(1, .05, len(P))[:, None] * w
-    T.ouro(np.concatenate([P + N * W, (P - N * W)[::-1]]), z, .003, .006, linha=(LF, '#2a1420')); T.mancha(np.concatenate([P + N * W * .45, (P - N * W * .45)[::-1]]), c1)
+def relampago(T, x, y, w, h, vira=False, z=.004, c1='#fff6cf'):
+    """A bolt that strikes at (x, y) from h above it and w to the right (vira: to the left); its bright heart."""
+    E = np.array([(.62, 1.), (.34, .60), (.53, .62), (.20, .28), (.36, .30)]); D = np.array([(.98, 1.), (.62, .705), (.80, .72), (.43, .385), (.60, .40)]); s = -1 if vira else 1
+    b = lambda k: [(x + s * p[0] * w, y + p[1] * h) for p in [*(E + (D - E) * k), (.0, .0), *(D + (E - D) * k)[::-1]]]
+    T.ouro(b(0), z, .003, .006, linha=(LF, '#2a1420')); T.mancha(b(.24), c1)
 
 
 def seth():
@@ -883,8 +884,7 @@ def seth():
             e = mo.espiral(x, y, r * .98, r * .10, 1.2 * s + i, 2.3 * s, 90); e[:, 1] = y + (e[:, 1] - y) * .86; T.linha(e, [.0052, .0042, .0026], '#b98284', .8); e2 = mo.espiral(x, y, r * .86, r * .06, 1.2 * s + i, 2.3 * s, 90)
             e2[:, 1] = y + (e2[:, 1] - y) * .86; T.linha(e2, [.0022, .0016, .0010], '#1d1120', .6)
     for a in range(9): y = .30 + a * .045; T.linha(ab([(-.05, y), (.2, y + .022 * sin(a)), (.5, y - .016), (.85, y + .03 * cos(a * 2))], 10), [.0008, .0055, .0030, .0008], ('#f3a35a', '#7a2618')[a % 2], .4, alfa=.55)
-    relampago(T, [(.225, .82), (.165, .715), (.215, .700), (.125, .590), (.170, .575), (.085, .455), (.120, .440), (.060, .300)], .020); relampago(T, [(.125, .590), (.060, .560), (.075, .530), (.020, .480)], .009)
-    relampago(T, [(.560, .80), (.590, .70), (.565, .685), (.605, .575), (.585, .560), (.622, .440)], .013)
+    relampago(T, .075, .470, .165, .350); relampago(T, .625, .420, .085, .400, True)
     # the red land
     for pts, c0, c1, z in (([(-.1, .24), (.10, .285), (.30, .25), (.52, .29), (.74, .25), (.9, .28)], '#c24a28', '#8e2c1b', .008), ([(-.1, .13), (.14, .19), (.36, .165), (.60, .115), (.9, .175)], '#d9602f', '#a23a20', .024)):
         if z > .02: break
@@ -905,10 +905,11 @@ def seth():
         fr = ct([(.02, .20, 1), (.16, .06), (.35, .03, 1), (.36, -.25), (.37, -.64, 1), (-.05, -.64, 1), (-.02, -.2)]); f(H, fr, az, .033, .006, .02)
         with H.dentro(fr): pregas(H, [(.04, .18), (.0, -.2), (-.02, -.64)], [(.33, .06), (.34, -.2), (.35, -.64)], 5, .0024, OCRE2, .7)
         H.risco(fr, LN / H.k, TINTA); [ou(H, mo.fita([a, b], .08, (0, 0)), .036, .003, .006) for a, b in (((-.065, -.55), (.385, -.55)), ((-.67, -.50), (-.165, -.55)))]
+    K = T.em(.166, .416, .76, -.03, True)
+    for i in range(9): a = .55 + i * .26; K.mancha([(.015, .045), (.015 + .22 * cos(a - .07), .045 + .20 * sin(a - .07)), (.015 + .22 * cos(a + .07), .045 + .20 * sin(a + .07))], '#ffe7a0', .60)
     aro(T, corpo, .0034, '#f0b659', .011)
     # the chest, its lid thrown back, light in it
-    K = T.em(.150, .416, .76, -.03, True); q = ct([(-.02, -.062, 1), (.130, -.062, 1), (.160, -.03), (.165, .045, 1), (-.135, .045, 1), (-.130, -.03), (-.10, -.062, 1)], 5)
-    for i in range(9): a = .55 + i * .26; K.mancha([(.015, .045), (.015 + .22 * cos(a - .07), .045 + .20 * sin(a - .07)), (.015 + .22 * cos(a + .07), .045 + .20 * sin(a + .07))], '#ffe7a0', .55)
+    q = ct([(-.02, -.062, 1), (.130, -.062, 1), (.160, -.03), (.165, .045, 1), (-.135, .045, 1), (-.130, -.03), (-.10, -.062, 1)], 5)
     t_ = ct([(.150, .050, 1), (.205, .115), (.190, .215), (.150, .235), (.120, .20), (.105, .10, 1)], 6); ou(K, t_, .027, .008, .02, LN)
     [f(K, mo.fita([(.115 + i * .006, .115 + i * .035), (.190 + i * .001, .120 + i * .030)], .012, (0, 0)), (AZUL, VERM, TURQ)[i], .031, .003, .006, .0014) for i in range(3)]
     f(K, ct([(-.128, .045, 1), (.158, .045, 1), (.145, .070), (.015, .078), (-.118, .070)]), '#fff0b8', .0275, .003, .02, LF); ou(K, q, .030, .008, .02, LN)
@@ -961,7 +962,7 @@ def horus():
     for i in g.permutation(19): x = (i + .5) / 19 * .88 - .04; ep.papiro(T, x, .10, .36 + .17 * abs(sin(i * 2.3)) + .14 * abs(x - .45) + g.uniform(-.03, .03), g.uniform(.046, .062), g.normal(0, .03), .30, .95, int(i) + 5, .001)
     ep.voa(T.em(.700, .660, .125, .25), 'marreco', 'sobe'); ep.voa(T.em(.500, .800, .120, .30), 'arrabio', 'sobe'); ep.voa(T.em(.065, .520, .095, .1, True), 'azul', 'bate')
     T.forma(caixa(-.1, -.1, .9, .215), ('#2f8f98', '#164a63', (0, .21), (0, 0)), .003, .001, .01, tom=0, linha=(LF, TINTA)); ep.ziguezague(T, -.05, .85, .012, .205, .020, .048, .0048, .0026, '#a9dcd2', 5, .75)
-    hipopotamo(T.em(.585, .085, .152), .010)
+    with T.dentro(caixa(-.1, .116, .9, .9)): hipopotamo(T.em(.585, .085, .152), .010)
     with T.dentro(caixa(0, 0, .8, .115)):
         T.mancha(caixa(0, 0, .8, .125), ('#256f82', '#164a63', (0, .12), (0, 0)), .96); ep.ziguezague(T, -.05, .85, .012, .110, .020, .048, .0048, .0026, '#a9dcd2', 5, .75)
         [ep.peixe(T.em(x, y, k), q) for x, y, k, q in ((.16, .060, .17, 'tilapia'), (.47, .052, .15, 'tainha'))]
