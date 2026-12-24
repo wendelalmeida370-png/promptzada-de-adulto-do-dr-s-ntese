@@ -180,17 +180,19 @@ def torso(B, J, larg=1., forte=1., fem=False, k=.035):
     return B
 
 
-def braco(B, J, l, forte=1., k=.02, so=None):
-    """An arm from the shoulder to the wrist: the cap of the shoulder, the two muscles, the forearm that swells and dries to the wrist. so: 'cima' or 'baixo', only that half."""
-    o, c, m = J['o' + l], J['c' + l], J['m' + l]; w = forte * 1.14; A = _quadro(o, c, (m - c) - un(c - o) * ((m - c) @ un(c - o)) + 1e-4); at = lambda t, f, s, a=o, M=A: a + M @ V(t, f, s)
-    s_ = 1 if l == 'd' else -1
+def braco(B, J, l, forte=1., k=.016, so=None):
+    """An arm from the shoulder to the wrist: the cap of the shoulder that ends in a point on the arm, biceps and triceps with the groove between, the point of the elbow,
+    the forearm full under it and dry at the wrist with its two bones. so: 'cima' or 'baixo', only that half."""
+    o, c, m = J['o' + l], J['c' + l], J['m' + l]; w = forte * 1.08; A = _quadro(o, c, (m - c) - un(c - o) * ((m - c) @ un(c - o)) + 1e-4); at = lambda t, f, s, a=o, M=A: a + M @ V(t, f, s)
     if so != 'baixo':
-        B.elip(at(.035, .0, 0), (.088 * w, .063 * w, .066 * w), A, k); B.cap(at(0, 0, 0), at(.30, 0, 0), .046 * w, .034 * w, k); B.elip(at(.16, .020, .0), (.088, .033 * w, .036 * w), A, .014)
-        B.elip(at(.14, -.022, .0), (.10, .030 * w, .036 * w), A, .014)
+        B.cap(at(0, 0, 0), at(.30, 0, 0), .040 * w, .029 * w, k); B.elip(at(.030, .002, 0), (.082 * w, .060 * w, .062 * w), A, k)
+        for s in (1, -1): B.cap(at(.05, .010, .030 * s), at(.155, .004, .012 * s), .030 * w, .012 * w, .010)
+        B.elip(at(.185, .021 * w, .004), (.080, .028 * w, .031 * w), A, .007); B.elip(at(.145, -.024 * w, .0), (.100, .026 * w, .035 * w), A, .008)
     if so != 'cima':
-        E = _quadro(c, m, A[:, 1] if abs(un(c - o) @ un(m - c)) > .98 else -(c - o)); af = lambda t, f, s: c + E @ V(t, f, s)
-        B.elip(c, (.035 * w, .035 * w, .034 * w), None, k); B.cap(c, af(.262, 0, 0), .036 * w, .023 * w, .015); B.elip(af(.075, .008, .014), (.085, .036 * w, .032 * w), E, .012)
-        B.elip(af(.085, -.010, -.012), (.090, .030 * w, .030 * w), E, .012); B.elip(af(.245, 0, 0), (.030, .019 * w, .027 * w), E, .012)
+        reto = abs(un(c - o) @ un(m - c)) > .98; E = _quadro(c, m, A[:, 1] if reto else -(c - o)); af = lambda t, f, s: c + E @ V(t, f, s)
+        B.elip(c, (.030 * w, .030 * w, .031 * w), None, k); B.cap(c, af(.262, 0, 0), .029 * w, .0185 * w, .012); B.elip(c + (un(o - c) + un(c - m)) * .013 * w, (.019 * w, .019 * w, .020 * w), None, .012)
+        B.elip(af(.066, .012 * w, .012), (.082, .027 * w, .027 * w), E @ rz(-5), .007); B.elip(af(.080, -.011 * w, -.010), (.092, .025 * w, .028 * w), E @ rz(4), .007)
+        B.elip(af(.240, 0, 0), (.032, .0165 * w, .0245 * w), E, .012); B.elip(af(.236, -.006, -.021 * w), (.011, .010, .009), E, .010)
     return B
 
 
@@ -250,7 +252,7 @@ def cranio(B, nariz=0., corcova=0., testa=0., queixo=0., magro=0., cheio=0., cen
         if magro: E((.275, -.225, .195 * s), (.10, .11, .05 + .03 * magro), rz(20), .06, 1)
         B.cap((-.03, -.24, .205 * s), (.285, -.425, .055 * s), .072 - .012 * f, .062, .06)
     # (the chin; the muzzle)
-    E((.338 - .016 * f + .02 * queixo, -.425 + .014 * f, 0), (.080 - .014 * f, .072 - .008 * f, .092 - .026 * f), None, .05 + .02 * f)
+    E((.346 - .014 * f + .02 * queixo, -.438 + .012 * f, 0), (.080 - .014 * f, .072 - .008 * f, .092 - .026 * f), None, .05 + .02 * f)
     E((.326 - .006 * f, -.255, 0), (.104, .115, .125 + .004 * f), None, .06 + .02 * f)
     # the brow, the sockets
     j = .020 * testa - .012 * f; ay = -.02 * cenho
@@ -266,13 +268,13 @@ def cranio(B, nariz=0., corcova=0., testa=0., queixo=0., magro=0., cheio=0., cen
         E((.434 + n * .6, -.142, .046 * s), (.048, .032, .028), rz(-14), .024); E((.452 + n * .6, -.177, .028 * s), (.012, .007, .007), rz(-15), .006, 1)
         if velho or not fem: B.cap((.405, -.150, .088 * s), (.345, -.265, .140 * s), .006 + .005 * velho, .005, .030, neg=1)
     # the mouth
-    b = .030 * boca; dx = -.018 - .003 * f; sr = .022 * sorri; w = 1.02 + .1 * sorri; lb = labio * (.80 if fem else .82)
-    B.fio([(.402 + dx, -.252 + sr, -.112 * w), (.438 + dx, -.236, -.055 * w), (.446 + dx, -.233, 0), (.438 + dx, -.236, .055 * w), (.402 + dx, -.252 + sr, .112 * w)],
+    b = .030 * boca + DB; dx = -.018 - .003 * f; sr = .022 * sorri; w = 1.02 + .1 * sorri; lb = labio * (1.02 if fem else .96)
+    B.fio([(.402 + dx, -.252 + sr - DB, -.112 * w), (.438 + dx, -.236 - DB, -.055 * w), (.450 + dx, -.235 - DB, 0), (.438 + dx, -.236 - DB, .055 * w), (.402 + dx, -.252 + sr - DB, .112 * w)],
         [.007, .020 * lb, .022 * lb, .020 * lb, .007], .018)
     B.fio([(.398 + dx, -.262 - b + sr, -.104 * w), (.428 + dx, -.285 - b, -.052), (.431 + dx, -.289 - b, 0), (.428 + dx, -.285 - b, .052), (.398 + dx, -.262 - b + sr, .104 * w)],
         [.007, .024 * lb, .027 * lb, .024 * lb, .007], .018)
-    B.fio([(.405 + dx, -.256 + sr * 1.1, -.116 * w), (.440 + dx, -.259 - b * .5, -.045), (.468 + dx, -.260 - b * .5, 0), (.440 + dx, -.259 - b * .5, .045), (.405 + dx, -.256 + sr * 1.1, .116 * w)],
-        [.004, .005 + b * .7, .005 + b * .9, .005 + b * .7, .004], .010, neg=1); E((.455 + dx, -.345 - b, 0), (.045, .020, .07), None, .04, 1)
+    o_ = .030 * boca; m_ = DB + o_ * .5; B.fio([(.405 + dx, -.256 + sr * 1.1 - DB, -.116 * w), (.440 + dx, -.260 - m_, -.045), (.470 + dx, -.261 - m_, 0), (.440 + dx, -.260 - m_, .045), (.405 + dx, -.256 + sr * 1.1 - DB, .116 * w)],
+        [.004, .005 + o_ * .7, .0055 + o_ * .9, .005 + o_ * .7, .004], .010, neg=1); E((.460 + dx, -.350 - b, 0), (.050, .022, .07), None, .035, 1)
     if pesc:
         B.cap((-.09, -.20, 0), (-.16, -.95, 0), .205 - .035 * f, .235 - .04 * f, .08)
         [B.cap((-.10, -.18, (.215 - .03 * f) * s), (.05 - .02 * f, -.90, .055 * s), .044 - .012 * f, .040 - .012 * f, .05) for s in dois]
@@ -347,6 +349,7 @@ def pano(B, linhas, n=16, cheio=1., vario=.35, seed=1, m=16, k=.42, bainha=.02, 
 
 
 # the hair
+DB = .024                                                                # (how much lower the mouth stands: a third of the way from the nose to the chin)
 SK = V(-.04, .13, 0); SR = V(.44, .385, .350)
 def expressao(B, sob='cabelo', nariz=0., corcova=0., testa=0., queixo=0., magro=0., cheio=0., cenho=0., boca=0., fem=False, velho=0., sorri=0., **k):
     """What gives a face its word: the brows in the hair's own colour, the lips in a warmer stone. The same measures the skull was asked with."""
@@ -354,8 +357,8 @@ def expressao(B, sob='cabelo', nariz=0., corcova=0., testa=0., queixo=0., magro=
     for s in (1, -1):
         B.fio(_curva3([(.394 + j + d[0], .092 + ay * 1.6, .040 * s), (.380 + j + d[0], .120 + ay * .5, .100 * s), (.330 + j + d[0] * 1.5, .118 + ay * .2, .178 * s),
             (.245 + d[0] * 1.6, .078, .245 * s)], 11), np.array([.8, 1.2, .9, .3]) * d[1], .004, .8)
-    dx = -.018 - (.003 if fem else 0); b = .030 * boca; sr = .022 * sorri; w = 1.0 + .1 * sorri; lb = .80; B.novo('labio')
-    B.fio(_curva3([(.405 + dx, -.252 + sr, -.108 * w), (.441 + dx, -.238, -.055 * w), (.447 + dx, -.241, 0), (.441 + dx, -.238, .055 * w), (.405 + dx, -.252 + sr, .108 * w)], 11),
+    dx = -.018 - (.003 if fem else 0); b = .030 * boca + DB; sr = .022 * sorri; w = 1.0 + .1 * sorri; lb = 1.0 if fem else .94; B.novo('labio')
+    B.fio(_curva3([(.405 + dx, -.252 + sr - DB, -.108 * w), (.441 + dx, -.238 - DB, -.055 * w), (.451 + dx, -.242 - DB, 0), (.441 + dx, -.238 - DB, .055 * w), (.405 + dx, -.252 + sr - DB, .108 * w)], 11),
         np.array([.005, .019 * lb, .019 * lb, .019 * lb, .005]), .004)
     B.fio(_curva3([(.402 + dx, -.263 - b + sr, -.098 * w), (.432 + dx, -.284 - b, -.052), (.435 + dx, -.288 - b, 0), (.432 + dx, -.284 - b, .052), (.402 + dx, -.263 - b + sr, .098 * w)], 11),
         np.array([.005, .022 * lb, .026 * lb, .022 * lb, .005]), .004)
@@ -468,7 +471,7 @@ def barba(B, comp=1., seed=1, n=150, r=.034, enrola=.030, bigode=1., onda=.014, 
     if bigode:
         for s in (1, -1):
             for d in (1, 0):
-                mecha(B, [(.448, -.196 - .014 * d, .014 * s), (.432, -.226 - .016 * d, .070 * s), (.375, -.290 - .024 * d, .140 * s), (.330, -.385 - .05 * d, .175 * s)], .032 * bigode, .004, 0, .8,
+                mecha(B, [(.448, -.200 - .014 * d, .014 * s), (.434, -.232 - .016 * d, .070 * s), (.375, -.290 - .024 * d, .140 * s), (.330, -.385 - .05 * d, .175 * s)], .032 * bigode, .004, 0, .8,
                     .008, un(V(1, .3, .6 * s)), .022, -s, 12, sulco=.35)
 
 
@@ -527,13 +530,12 @@ def tunica(B, J, mat='pano', ate=.46, abre=(.19, .24), n=15, seed=1, larg=1., ma
     forca = forca or (.86 if fem else 1.02); B.novo(pele); B.cap(pe - u_ * .07, pe + u_ * .02, .080, .062, .04); B.elip(c + u_ * .13 + f_ * .01, (.085, .075, .11 * L), J['Rp'], .05); B.novo(mat)
     torso(B, J, .97 * L, .7, fem); B.elip(pe + f_ * .105 + u_ * .010, (.085, .050 + decote, .080), J['Rp'], .02, 1)
     ab = rad(60); baixo = []
-    for i in range(6):   # (from pin to pin)
+    for i in range(5):   # (from pin to pin)
         t = np.linspace(-1, 1, 15); sag = decote + .012 + .036 * i + g.uniform(-.006, .006); y = .030 + sag * (1 - np.abs(t) ** 1.8)
         P = [surf(y[j], ab * t[j] * (1 + .05 * i), .006) for j in range(15)]; B.fio(P, np.interp(np.abs(t), [0, .8, 1], [.013, .010, .005]) * (1.05 if i % 2 == 0 else .75), .012, 1.4, f_)
-    for i in range(n):   # (from there to the girdle)
-        t = (i + g.uniform(-.25, .25)) / (n - 1) * 2 - 1; a = t * rad(100); y0 = .055 + (.17 + decote) * max(0, 1 - abs(t * 100 / 66) ** 2) if abs(t) < .66 else .055; h = np.linspace(y0, H, 7)
-        lev = np.array([0, .004, .008, .012, .020, .024, -.004]); gr = 1. if i % 3 == 0 else .65
-        B.fio([surf(h[j], a * (1 - .10 * j / 6), lev[j]) for j in range(7)], np.array([.004, .010, .012, .012, .014, .013, .008]) * gr, .014, 1.5, f_ * cos(a) + s_ * sin(a))
+    t = np.linspace(-1, 1, 21); y0 = .052 + (.13 + decote) * np.maximum(0, 1 - np.abs(t * 100 / 66) ** 2)   # (from there to the girdle: one cloth, that blouses over it)
+    fila = lambda f, d: [surf(y0[j] + (H - y0[j]) * f, t[j] * rad(100), d) for j in range(21)]
+    pano(B, [fila(0, -.004), fila(.35, .008), fila(.80, .026), fila(.97, .020), fila(1.05, -.004)], n + 2, seed=seed + 7, bainha=0, vario=.6, ritmo=3, fundo=.40, quina=.20)
     if ate:
         b = V(*sopro); base = q - V(0, ate, 0) + b
         [B.fio(_curva3([J['h' + l] + V(0, .04, 0), J['h' + l] * .4 + J['j' + l] * .6 + V(0, 0, .02), J['j' + l], J['j' + l] * .5 + J['t' + l] * .5 - V(0, 0, .01), J['t' + l] + V(0, .05, 0)], 9),
@@ -543,13 +545,14 @@ def tunica(B, J, mat='pano', ate=.46, abre=(.19, .24), n=15, seed=1, larg=1., ma
     if manga:
         for l, s in (('d', 1), ('e', -1)):
             o, k = J['o' + l], J['c' + l]; e = o + (k - o) * manga; E = _quadro(o, k, V(0, .2, 1)); E = np.stack([E[:, 1], -E[:, 0], E[:, 2]], 1); B.novo(mat)
-            B.elip(o + (k - o) * .08, (.100 * forca, .080 * forca, .082 * forca), E, .03); B.cap(o + (k - o) * .10, e, .078 * forca, .082 * forca, .04)
+            B.elip(o + (k - o) * .08, (.100 * forca, .080 * forca, .082 * forca), E, .03); B.cap(o + (k - o) * .10, o + (k - o) * max(manga - .20, .12), .078 * forca, .080 * forca, .04)
             B.cap(o + u_ * .01, pe - u_ * .05 + s_ * s * .09, .062, .052, .04); H_ = roda(e, E, .088 * forca, .096 * forca, 125, 11); top = o + u_ * .078 * forca - s_ * s * .012 + f_ * .015
             for i, h in enumerate(H_):
                 m_ = top * .5 + h * .5; m_ = m_ + un(m_ - (o * .5 + e * .5)) * .022
-                B.fio(_curva3([top, m_, h + un(k - o) * g.uniform(-.004, .014)], 9), [.007, .010 if i % 2 else .015, .011 if i % 2 else .018], .012, 1.7, un(m_ - (o + e) / 2))
+                B.fio(_curva3([top, m_, h + un(k - o) * g.uniform(-.004, .006)], 9), [.007, .010 if i % 2 else .014, .009 if i % 2 else .012], .012, 1.7, un(m_ - (o + e) / 2))
+            B.novo(mat); B.fio(_curva3(H_ + un(k - o) * .004, 31), .0115 * forca, .008, .8, un(k - o))
             if broche: B.novo(broche); B.elip(top + V(0, 0, .012) + f_ * .01, (.018, .018, .014)); B.anel(top + V(0, 0, .014) + f_ * .01, .019, .0045, un(f_ + V(0, .3, .6)))
-    if cinto: B.novo(cinto); r = roda(cc, Rq, .134 * L, .158 * L, 110); B.fio(r, .013, .002, .6, V(0, 0, 1)); B.fio(r + V(0, .016, .0), .005, .001); B.fio(r - V(0, .016, .0), .005, .001)
+    if cinto: B.novo(cinto); r = roda(cc, Rq, .172 * L, .200 * L, 110); B.fio(r, .013, .002, .6, V(0, 0, 1)); B.fio(r + V(0, .016, .0), .005, .001); B.fio(r - V(0, .016, .0), .005, .001)
 
 
 def veu(B, mat='pano', orla=None, frente=52, desce=1.05, folga=1.16, n=10, seed=1, solta=.32):
