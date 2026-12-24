@@ -24,7 +24,7 @@ Senta aí. É simples: em cima da mesa há um **altar**, e em cada rodada desce 
 4. **Os poderes**, o da mais fraca primeiro. Com a mesma força, o de quem está atrás na glória; se também isso empata, o do dono da casa.
 5. **As acesas**, na mesma ordem.
 6. **O jeito da oferenda** (os +2 e +3 de cada tipo).
-7. **A comparação.** Depois dela, a Justiça (vence o empate) e a Pesagem (quem perdeu por pouco empata).
+7. **A comparação.** Depois dela, a Justiça (vence o empate) e a Pesagem (quem perdeu por pouco vence: a balança prefere a mais leve; duas Pesagens se anulam).
 8. **O que vem de vencer ou perder**: a glória, o Tesouro, a Mordida, o Furto, o que a oferenda dá, quem volta para a mão, o conjunto.
 
 Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobro» na mesma rodada fazem o triplo, e mais que isso não sobe. Duas Visões se anulam. *A outra* é a tabuleta do adversário; *o outro* é quem a jogou. O **submundo** é onde ficam as tabuletas já jogadas. Trazer uma de volta, tomar, perder: sempre a mais forte. Queimar no Sacrifício: sempre a mais fraca.
