@@ -80,7 +80,7 @@
   // a placa de vídeo largou a página (o telefone fez isso para poupar memória): a mesa para, e volta sozinha ou com um toque
   let escuro = null; const relogios = [];
   const apaga = () => {
-    if (escuro) return; T.tenta('luz', () => T.Mesa.segura(1)); escuro = document.createElement('div'); escuro.className = 'escuro'; escuro.setAttribute('role', 'alert'); escuro.innerHTML = '<div hidden><p>A luz apagou. Um instante…</p></div>';
+    if (escuro) return; T.tenta('luz', () => T.Mesa.segura(1)); escuro = document.createElement('div'); escuro.className = 'luz-fora'; escuro.setAttribute('role', 'alert'); escuro.innerHTML = '<div hidden><p>A luz apagou. Um instante…</p></div>';
     document.body.append(escuro); const d = escuro.firstChild; relogios.push(setTimeout(() => { d.hidden = false; }, 1000), setTimeout(() => {
       d.hidden = false; const b = document.createElement('button'); b.className = 'botao ouro'; b.textContent = 'Acender de novo'; b.onclick = () => P.recarrega(); d.append(b); b.focus(); }, 6000));
   };
