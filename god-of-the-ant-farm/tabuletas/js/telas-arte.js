@@ -51,15 +51,28 @@
   A.icone = (n, mais) => svg('0 0 24 24', I[n] || I.pergunta, 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ' + (mais || ''));
 
   // ------------------------------ as coisas que se ganham ------------------------------
-  // a arca vista de frente: tábuas, cintas do metal dela, a fechadura; aberta(k) é da tela da arca
-  const METAL = { madeira: ['#a9794a', '#6b4423', '#e2b77e'], bronze: ['#c98650', '#7a4422', '#ffd0a0'], ouro: ['#e8b64c', '#94621c', '#fff0bd'] };
+  // a arca vista de frente: a madeira é a tábua pintada (arte/telas/tabua.webp), as cintas são do metal dela
+  const METAL = { madeira: ['#8f8073', '#3b322b', '#e6d8c6', '#5f544a'], bronze: ['#c47c44', '#5a2e14', '#ffd9ae', '#8f5227'], ouro: ['#e9b84e', '#7a4c12', '#fff6cf', '#b98328'] };
+  let nArca = 0;
   A.arca = (tipo, mais) => {
-    const [m, e, c] = METAL[tipo] || METAL.madeira, id = 'a' + tipo + Math.floor(Math.random() * 1e6);
-    const cinta = x => `<path d="M${x} 34h9v52h-9z" fill="${m}"/><path d="M${x} 34h2.4v52h-2.4z" fill="${c}" opacity=".7"/><path d="M${x + 6.6} 34h2.4v52h-2.4z" fill="${e}"/>${[42, 60, 78].map(y => `<circle cx="${x + 4.5}" cy="${y}" r="1.7" fill="${c}"/>`).join('')}`;
-    return svg('0 0 120 96', `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5730"/><stop offset=".5" stop-color="#5f381d"/><stop offset="1" stop-color="#3a200f"/></linearGradient></defs>
-      <ellipse cx="60" cy="88" rx="54" ry="6" fill="#000" opacity=".45"/><path d="M8 42h104v44H8z" fill="url(#${id})"/><path d="M8 56.5h104M8 71.5h104" stroke="#26130a" stroke-width="1.2"/>
-      <g class="tampa"><path d="M8 42C8 18 20 8 34 8h52c14 0 26 10 26 34z" fill="url(#${id})"/><path d="M12 28h96M20 16h80" stroke="#26130a" stroke-width="1.1"/><path d="M8 42C8 18 20 8 34 8h52c14 0 26 10 26 34" fill="none" stroke="${m}" stroke-width="4"/><path d="M27 42V9.6h9V42zM84 42V9.6h9V42z" fill="${m}"/><path d="M27 42V9.6h2.2V42zM84 42V9.6h2.2V42z" fill="${c}" opacity=".7"/></g>
-      ${cinta(27)}${cinta(84)}<path d="M6 39h108v7H6z" fill="${m}"/><path d="M6 39h108v2H6z" fill="${c}" opacity=".8"/><path d="M6 82h108v5H6z" fill="${e}"/><path d="M49 36h22v20l-11 7-11-7z" fill="${m}" stroke="${e}" stroke-width="1.6"/><circle cx="60" cy="47" r="3.6" fill="#1d0d05"/><path d="M58.6 48h2.8l1.2 7h-5.2z" fill="#1d0d05"/>`, mais);
+    const [m, e, c, m2] = METAL[tipo] || METAL.madeira, n = 'arca' + (++nArca), u = x => 'url(#' + n + x + ')';
+    const rebite = (x, y, r) => `<circle cx="${x}" cy="${y + .8}" r="${r}" fill="#000" opacity=".55"/><circle cx="${x}" cy="${y}" r="${r}" fill="${u('r')}"/>`;
+    const cinta = x => `<path d="M${x} 46h12v41h-12z" fill="${u('m')}"/><path d="M${x} 46v41M${x + 12} 46v41" stroke="${e}" stroke-width=".9"/>${[53, 66, 79].map(y => rebite(x + 6, y, 1.9)).join('')}`;
+    const aba = x => `<path d="M${x} 41V${x < 60 ? 11.6 : 11.6}q6-1.6 12 0V41z" fill="${u('t')}"/><path d="M${x} 41V11.4M${x + 12} 41V11.4" stroke="${e}" stroke-width=".9"/>${[19, 31].map(y => rebite(x + 6, y, 1.7)).join('')}`;
+    const lado = 'M9 46h102v41H9z', cima = 'M6 41C6 20 17 9 33 9h54c16 0 27 11 27 32z', escudo = 'M48 38.5h24v17.5c0 6-6 9.6-12 12.5-6-2.9-12-6.5-12-12.5z';
+    return svg('0 0 120 96', `<defs><clipPath id="${n}a"><path d="${lado}"/></clipPath><clipPath id="${n}b"><path d="${cima}"/></clipPath>
+      <linearGradient id="${n}m"><stop offset="0" stop-color="${m2}"/><stop offset=".22" stop-color="${c}"/><stop offset=".45" stop-color="${m}"/><stop offset="1" stop-color="${e}"/></linearGradient>
+      <linearGradient id="${n}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${e}"/><stop offset=".3" stop-color="${c}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${m2}"/></linearGradient>
+      <linearGradient id="${n}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset=".3" stop-color="${m}"/><stop offset="1" stop-color="${e}"/></linearGradient>
+      <radialGradient id="${n}r" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${c}"/><stop offset="1" stop-color="${e}"/></radialGradient>
+      <linearGradient id="${n}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0b03" stop-opacity=".75"/><stop offset=".25" stop-color="#ffb866" stop-opacity=".3"/><stop offset=".55" stop-color="#ffb866" stop-opacity=".04"/><stop offset="1" stop-color="#0c0401" stop-opacity=".85"/></linearGradient>
+      <linearGradient id="${n}l"><stop offset="0" stop-color="#0c0401" stop-opacity=".75"/><stop offset=".14" stop-color="#0c0401" stop-opacity="0"/><stop offset=".84" stop-color="#0c0401" stop-opacity="0"/><stop offset="1" stop-color="#0c0401" stop-opacity=".8"/></linearGradient></defs>
+      <ellipse cx="60" cy="88" rx="57" ry="6.5" fill="#000" opacity=".5"/><g clip-path="${u('a')}"><image href="arte/telas/tabua.webp" x="4" y="40" width="112" height="112" preserveAspectRatio="none"/><path d="${lado}" fill="${u('s')}"/><path d="${lado}" fill="${u('l')}"/>
+        <path d="M9 59.6h102M9 73.4h102" stroke="#120702" stroke-width="1.3"/><path d="M9 60.8h102M9 74.6h102" stroke="#ffcf94" stroke-width=".5" opacity=".35"/></g>${cinta(24)}${cinta(84)}
+      <path d="M7 81.5h106V88H7z" fill="${u('h')}"/><path d="M7 88h106" stroke="${e}"/>${[14, 45, 75, 106].map(x => rebite(x, 84.7, 1.5)).join('')}
+      <path class="oco" d="M9 46l8-13h86l8 13z" fill="#0c0401"/><g class="tampa"><g clip-path="${u('b')}"><image href="arte/telas/tabua.webp" x="-6" y="-60" width="132" height="132" preserveAspectRatio="none"/><path d="${cima}" fill="${u('s')}"/><path d="${cima}" fill="${u('l')}"/><path d="M8 29q52-3 104 0M15 18q45-3 90 0" stroke="#120702" stroke-width="1.2" fill="none"/><path d="M8 30.2q52-3 104 0M15 19.2q45-3 90 0" stroke="#ffcf94" stroke-width=".5" opacity=".35" fill="none"/></g>
+        ${aba(24)}${aba(84)}<path d="${cima}" fill="none" stroke="${e}" stroke-width="5"/><path d="${cima}" fill="none" stroke="${u('t')}" stroke-width="3.4"/><path d="M4.5 38h111v7.5h-111z" fill="${u('h')}"/><path d="M4.5 45.5h111" stroke="#0c0401" stroke-width="1.2"/>${[12, 42, 78, 108].map(x => rebite(x, 41.6, 1.6)).join('')}</g>
+      <path d="${escudo}" transform="translate(0 1.4)" fill="#000" opacity=".5"/><path d="${escudo}" fill="${u('h')}" stroke="${e}" stroke-width="1"/><path d="M50.4 41h19.2v14.6c0 4.4-4.6 7.4-9.6 9.8-5-2.4-9.6-5.4-9.6-9.8z" fill="none" stroke="${c}" stroke-width=".7" opacity=".8"/><circle cx="60" cy="48.6" r="3.7" fill="#120702"/><path d="M58.5 49.5h3l1.5 8h-6z" fill="#120702"/>`, mais);
   };
   // a caixa de um povo: a pilha das vinte amarrada com um cordão e o selo de cera
   A.caixa = povo => `<span class="caixa-povo" style="--cor:${A.cor(povo)}"><i></i><i></i><i></i><b>${A.selo(povo)}</b></span>`;
@@ -114,8 +127,11 @@
   const pinta = el => { const d = el._face; if (!d) return; A.face(d.id, d.w, d.o).then(cv => { if (el._face !== d) return; const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); el.replaceChildren(c); el.classList.add('pronta'); }).catch(e => T.erro('telas.pinta', e)); };
   A.poe = (el, id, larg, o) => { const w = Math.round(larg * Math.min(2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1)); el._face = { id, w: Math.max(64, w), o: o || {} }; if (vista && !(o && o.ja)) vista.observe(el); else pinta(el); };
   // <span class="tab-peq" data-face="id" data-ouro data-w="96"> dentro de um html: um passe só liga todas
-  A.liga = raiz => { for (const el of raiz.querySelectorAll('[data-face]')) if (!el._face) A.poe(el, el.dataset.face, +el.dataset.w || 96, { ouro: el.dataset.ouro === '1' }); };
+  A.liga = raiz => { for (const el of raiz.querySelectorAll('[data-poder]')) ligaPoder(el); for (const el of raiz.querySelectorAll('[data-face]')) if (!el._face) A.poe(el, el.dataset.face, +el.dataset.w || 96, { ouro: el.dataset.ouro === '1' }); };
   A.peq = (id, w, o) => { o = o || {}; const c = T.carta(id); return `<span class="tab-peq r-${c ? c.rar : 'comum'} ${o.classe || ''}" data-face="${id}" data-w="${w}" data-ouro="${o.ouro ? 1 : 0}" style="--w:${w}px"></span>`; };
+  // o sinal de um poder: o do T.Tabuleta (os mesmos da tábua); sem ele, uma centelha
+  A.poder = p => `<i class="sinal" data-poder="${p}">${A.icone('raio')}</i>`;
+  const ligaPoder = el => { if (el._p || !(T.Tabuleta && T.Tabuleta.icone)) return; el._p = 1; T.tenta('telas.poder', () => { const c = T.Tabuleta.icone(el.dataset.poder, 56, getComputedStyle(el).color); if (c && c.nodeType) el.replaceChildren(c); }); };
   // o verso (a arca, os montes)
   A.verso = povo => T.ARTE && T.ARTE.versos && T.ARTE.versos[povo] ? `<img alt="" draggable="false" src="arte/versos/${povo}.webp">` : `<span class="verso-daqui" style="--cor:${A.cor(povo)}">${A.selo(povo)}</span>`;
 })(typeof window !== 'undefined' ? (window.T = window.T || {}) : (globalThis.T = globalThis.T || {}));

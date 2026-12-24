@@ -4,7 +4,7 @@ import numpy as np, os, sys, math
 from scipy import ndimage as nd
 from PIL import Image
 import skia
-E = float(os.environ.get('ESC', '1.4')); W, H = int(1000 * E), int(1500 * E)
+E = 1.4; W, H = int(1000 * E), int(1500 * E)
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'arte', 'telas')
 rng = np.random.default_rng(1223)
 PAR = {
@@ -33,7 +33,7 @@ def curva(pts, n=240):
     return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - e) * u ** 2 + (3 * b - a - 3 * c + e) * u ** 3)
 def rio(pts, larg): c = curva(pts); m = np.ones((H, W), bool); q = np.clip((c * E).astype(int), 0, [W - 1, H - 1]); m[q[:, 1], q[:, 0]] = False; return nd.distance_transform_edt(m) / E - larg
 RIOS = np.minimum.reduce([rio([(20, 480), (75, 600), (190, 690), (185, 800), (330, 800)], 5.5), rio([(200, 500), (200, 590), (330, 700), (330, 800)], 5), rio([(1000, 1010), (935, 910), (820, 900), (820, 790), (690, 800), (600, 790)], 8), rio([(0, 1210), (80, 1200), (210, 1235), (240, 1110), (330, 1060)], 4.6)])
-LAGO = np.hypot((Xw - 268) / 1.25, Yw - 262) - 40; PONT = 58 - np.hypot(X, Y) * 0
+LAGO = np.hypot((Xw - 268) / 1.25, Yw - 262) - 40; 
 agua = np.minimum(RIOS + 1.4 * n4, LAGO); terra = (campo > 0) & (agua > 0)
 terra = nd.binary_opening(terra, iterations=2); terra = nd.binary_fill_holes(terra) & (agua > 0)
 dt, dm = nd.distance_transform_edt(terra) / E, nd.distance_transform_edt(~terra) / E
@@ -143,9 +143,11 @@ def monumento(p, x, y, s):
         for k in range(4): w = (56 - k * 13) * s; a = 7.4 * s; ret(x - w / 2, y - (k + 1) * a, w, a, ['#94693f', '#a87a4a', '#b98a56', '#3b5fa0'][k]); [ret(x - w / 2 + j * 3.4 * s, y - (k + 1) * a, 1 * s, a, '#2b1a10', .22) for j in range(int(w / (3.4 * s)))]; ret(x + w * .2, y - (k + 1) * a, w * .3, a, '#0a0f18', .32); ret(x - w / 2, y - (k + 1) * a, w, 1 * s, '#e2bd80')
         pol([(x - 5 * s, y), (x - 3 * s, y - 23 * s), (x + 3 * s, y - 23 * s), (x + 5 * s, y)], '#d3a96e'); brilho(x, y - 27 * s, 14 * s, .55); ret(x - 1.6 * s, y - 28 * s, 3.2 * s, 5 * s, '#ffce6a')
 for y, t, x, s in sorted(obj):
-    if t[0] == 'M': monumento(t[1:], x, y, s)
-    elif t[0] == 'c' and t[1:] in P: casa(t[1:], x, y, s)
-    else: arv(t, x, y, s)
+    try:
+        if t[0] == 'M': monumento(t[1:], x, y, s)
+        elif t[0] == 'c' and t[1:] in P: casa(t[1:], x, y, s)
+        else: arv(t, x, y, s)
+    except Exception as e: print('não desenhei', t, repr(e))
 # as estradas: poeira clara, por baixo do que o jogo acende
 for p in P: pol([tuple(q) for q in ESTR[p]], '#1a0f07', .35, 1.2, 6.5, False); pol([tuple(q) for q in ESTR[p]], '#cdb283', .5, .5, 3.2, False)
 # a ilha dos Jogos: a arena redonda com seis colunas
@@ -158,4 +160,4 @@ barco(430, 860, .95, '#c9402f'); barco(585, 545, .85, '#e9dcc0'); barco(560, 101
 img = buf[..., :3].astype(np.float32) / 255
 # a noite fecha as beiradas; um grão de papel
 r = np.sqrt(((X - 500) / 640) ** 2 + ((Y - 750) / 900) ** 2); img *= np.clip(1.16 - .55 * r ** 3, .25, 1.1)[..., None]; img *= (1 + .035 * ruido(.3, 20, 30))[..., None]; img = np.clip(img, 0, 1)
-S = os.environ.get('SAIDA', os.path.join(R, 'mapa.webp')); Image.fromarray((img * 255).astype(np.uint8)).save(S, quality=80, method=6); print(S, W, H, os.path.getsize(S) // 1024, 'KB')
+S = os.path.join(R, 'mapa.webp'); Image.fromarray((img * 255).astype(np.uint8)).save(S, quality=80, method=6); print(S, W, H, os.path.getsize(S) // 1024, 'KB')
