@@ -6,7 +6,7 @@ from romano_b_feras import Couro, pena3
 
 
 # ------------------------------ cloth on a body ------------------------------
-def veste(G, tag='tunica', seed=1, folga=.012, ate=.42, n=11, manga=.55, vento=(0, 0, 0), cinto='cinto', r=.012, gola=.0, saia=True, abre=1., tronco=True, barra=None):
+def veste(G, tag='tunica', seed=1, folga=.012, ate=.42, n=11, manga=.55, vento=(0, 0, 0), cinto='cinto', r=.012, gola=.0, saia=True, abre=1., tronco=True, barra=None, pregas=False, arcos=4):
     """A tunic pinned and girt: the trunk under cloth, folds from the shoulders to the belt, short sleeves, the skirt (saia3)."""
     Q, g = G.Q.em(tag=tag), np.random.default_rng(seed); Q.grupo(); R = np.stack([G.x, G.y, G.z], 1); e = folga; h, k = G.h, G.g
     C = Couro(Q, tag, .07); at = lambda x, y, z: h + R @ v3(x, y, z)
@@ -18,7 +18,7 @@ def veste(G, tag='tunica', seed=1, folga=.012, ate=.42, n=11, manga=.55, vento=(
             for i in range(n):
                 s = 1 if i % 2 else -1; t = (i // 2 + .5) / (n / 2); x0 = s * (.150 - .075 * t + g.normal(0, .008)); x1 = s * (.128 - .150 * t + g.normal(0, .016)); m_ = (x0 + x1) / 2 + s * g.uniform(.0, .022)
                 P.append((curva3([at(x0, .515, .02 * lado), at(x0 * 1.02, .43, .12 * lado), at(m_, .29, .13 * lado), at(x1 * .95, .16, .12 * lado), at(x1 * .9, .10, .11 * lado)], 4), g.uniform(.55, 1.45), (.35, .8, 1., 1.15, .8)))
-            for j in range(4 if lado > 0 else 2): d_ = .035 + .052 * j; w_ = .105 + .010 * j; P.append((curva3([at(u * w_ + g.normal(0, .003), .515 - d_ * (1 - u * u) + .006 * abs(u), .12 * lado) for u in np.linspace(-1, 1, 7)], 3), g.uniform(.8, 1.25), (.25, .9, 1.1, .9, .25)))
+            for j in range(arcos if lado > 0 else min(arcos, 2)): d_ = .035 + .052 * j; w_ = .105 + .010 * j; P.append((curva3([at(u * w_ + g.normal(0, .003), .515 - d_ * (1 - u * u) + .006 * abs(u), .12 * lado) for u in np.linspace(-1, 1, 7)], 3), g.uniform(.8, 1.25), (.25, .9, 1.1, .9, .25)))
     for L, w, q in P:
         for _ in range(2): N = C.normal(L); N /= np.maximum(np.linalg.norm(N, axis=1)[:, None], 1e-6); L = L - N * C.dist(L)[:, None]
         Q.fio(L + N * r * .25, np.array(q) * r * w, r * .75, tag)
@@ -31,7 +31,8 @@ def veste(G, tag='tunica', seed=1, folga=.012, ate=.42, n=11, manga=.55, vento=(
             Q.cap(o + d * (L - .02), o + d * (L + .05), .049 * k + e * .6, .056, .008, tira=True)
     if cinto and tronco:
         P_ = [at(.128 * k * cos(a) * 1.0, .092, .004 + (.094 * k + e) * sin(a)) for a in np.linspace(0, 2 * pi, 25)]; Q.fio([p + (p - at(0, .092, .004)) * .10 for p in P_], .0135, .006, cinto)
-    if saia: saia_solta(G, ate, tag, seed + 1, vento, 1.75 * abre, barra)
+    if saia and pregas: saia3(G, ate, n * 2 + 2, tag, seed + 1, vento, r * 1.25, abre)
+    elif saia: saia_solta(G, ate, tag, seed + 1, vento, 2.15 * abre, barra)
     return C
 
 
@@ -42,16 +43,16 @@ def vulto(G, folga=0., saia=.05):
     return O
 
 
-def capa(G, larg=1.5, comp=1.25, pinos=None, de=None, vento=(0, 0, 0), nu=46, nv=42, folga=.02, seed=1, passos=300, extra=None, abre=.62, franze=.05, **k):
+def capa(G, larg=1.5, comp=1.25, pinos=None, de=None, vento=(0, 0, 0), nu=46, nv=42, folga=.02, seed=1, passos=300, extra=None, abre=.62, franze=.05, onda=0., **k):
     """A cloak pinned at the shoulders and let loose over the body → its points. pinos: the line it hangs from; de: the way it is held out before it is let go."""
     e = G.Q.e; L = curva3([G.Q.p(q) for q in (pinos or [G.o['D'] + G.z * .06 + G.y * .04, G.o['D'] - G.z * .07 + G.y * .05, G.gola - G.z * .10 + G.y * .02, G.o['E'] - G.z * .07 + G.y * .05, G.o['E'] + G.z * .06 + G.y * .04])], 8); u = np.linspace(0, 1, nu); A = ao_longo(L, u); d = un(G.Q.d(de if de is not None else -G.zb + v3(0, -.15, 0))); g = np.random.default_rng(seed)
-    lado = un(A[-1] - A[0]); f = np.linspace(0, 1, nv)[:, None, None]; m = A.mean(0); up = un(np.cross(lado, d)); t = np.linalg.norm(np.diff(A, axis=0), axis=1).sum(); P = A[None] + d * comp * e * f + (u - .5)[None, :, None] * lado * (larg * e * abre - t * .5) * f + up * (np.sin(u * pi * 13 + g.uniform(0, 6)) * franze * e)[None, :, None] * np.clip(f * 3, 0, 1)
+    lado = un(A[-1] - A[0]); f = np.linspace(0, 1, nv)[:, None, None]; m = A.mean(0); up = un(np.cross(lado, d)); t = np.linalg.norm(np.diff(A, axis=0), axis=1).sum(); P = A[None] + d * comp * e * f + (u - .5)[None, :, None] * lado * (larg * e * abre - t * .5) * f + up * (np.sin(u * pi * 13 + g.uniform(0, 6)) * franze * e)[None, :, None] * np.clip(f * 3, 0, 1) + up * onda * e * np.sin(f * 2 * pi * 1.1 + u[None, :, None] * 1.5) * f ** .5
     presos = np.zeros((nv, nu), bool); presos[0] = True; O = vulto(G, folga)
     if extra: extra(O)
     return solta(P, O, presos, larg * e / nu, comp * e / nv, passos, vento=vento, **k)
 
 
-def saia_solta(G, ate=.42, tag='tunica', seed=1, vento=(0, 0, 0), roda=1.75, barra=None, nu=92, nv=20, alto=.105, passos=230, folga=0., dobra=.18, extra=None):
+def saia_solta(G, ate=.42, tag='tunica', seed=1, vento=(0, 0, 0), roda=2.15, barra=None, nu=92, nv=20, alto=.105, passos=230, folga=0., dobra=.18, extra=None):
     """The skirt as cloth: gathered at the girdle, let loose over the thighs whatever they do; its opening is behind."""
     e = G.Q.e; R = np.stack([G.x, G.y, G.z], 1); a = np.linspace(-pi * .5 - .25, pi * 1.5 + .25, nu); g = np.random.default_rng(seed); comp = .09 + ate * .855; T = np.array([G.h + R @ v3(.134 * G.g * cos(t), alto, .004 + .104 * G.g * sin(t)) for t in a]); D = np.array([G.xb * cos(t) + G.zb * sin(t) for t in a]); f = np.linspace(0, 1, nv)[:, None, None]
     q = (G.j['E'] + G.j['D']) / 2 - G.h; q = un(q * (1, .6, 1) + v3(0, -.25, 0)); on = np.sin(a * 11 + g.uniform(0, 6)) * .5 + np.sin(a * 7 + g.uniform(0, 6)) * .5; P = T[None] + (D[None] * (.62 + .10 * on[None, :, None]) + q * .72) * comp * f; presos = np.zeros((nv, nu), bool); presos[0] = True; O = vulto(G, folga, 0.)
@@ -170,7 +171,9 @@ def scutum(Q, c, R=None, larg=.40, alto=.56, tag='escudo', orla='ouro', curvo=.6
         for sy in (-1, 1):
             Z = [(0, .125), (.032, .215), (-.020, .265), (.026, .345), (0, .440)]; S.fio([X(x, sy * y) for x, y in Z], [.011, .012, .011, .011, .003], .002, 'emblema', (0, 0, 1), .5); S.fio([X(x, sy * y) for x, y in ((-.040, .395), (0, .445), (.040, .395))], [.004, .009, .004], .002, 'emblema', (0, 0, 1), .5)
             for sx in (-1, 1):
-                for i in range(6): f = i / 5; p0 = v3(sx * (.090 + .030 * f), sy * (.050 + .020 * i)); d = un((sx * (.75 - .35 * f), sy * (.35 + .75 * f))); L = (.21 - .10 * f) * larg / .40 + .03; S.fio([X(*(p0 + d * L * t)) for t in (0, .5, 1)], [.009, .0145, .004], .002, 'emblema', (0, 0, 1), .45)
+                for i in range(5, -1, -1):   # (feather laid over feather, the longest lowest)
+                    f = i / 5; p0 = v3(sx * (.085 + .022 * i), sy * (.036 + .034 * i - .002 * i * i)); d = un((sx * (1 - .50 * f), sy * (.22 + .85 * f))); L = (.215 - .085 * f) * larg / .40; C = [X(*(p0 + d * L * t)[:2], .012 + .010 * (1 - f)) for t in np.linspace(0, 1, 5)]
+                    S.fio(C, [.007, .0135, .0160, .0140, .0060], .001, 'emblema', (0, 0, 1), .42); S.fio([v3(q) + (0, 0, .0072) for q in C[:-1]], [.0024, .0020, .0010], .002, tira=True)
     return S
 
 
@@ -196,8 +199,8 @@ def coluna(Q, p, alto=4., r=.32, canal=20, tag='coluna', base=True, capitel=True
 
 def folha3(Q, p, d, comp, larg, n, tag='folha', curva=.3, f=.18, nervo=True):
     """A leaf: from its stalk along d, facing n, bending to its tip."""
-    d = un(d); n = un(n - d * (v3(n) @ d)) if abs(un(n) @ d) < .98 else un(np.cross(d, (1, .3, 0))); C = [v3(p) + d * comp * t - n * curva * comp * t * t * .6 for t in (0, .28, .62, 1)]; Q.fio(C, [larg * .12, larg * .5, larg * .40, larg * .04], larg * .12, tag, n, f)
-    if nervo: Q.fio([c + n * larg * f * .52 for c in C], [larg * .035, larg * .045, larg * .01], larg * .06, tira=True)
+    d = un(d); n = un(n - d * (v3(n) @ d)) if abs(un(n) @ d) < .98 else un(np.cross(d, (1, .3, 0))); C = [v3(p) + d * comp * t - n * curva * comp * t * t * .6 for t in np.linspace(0, 1, 7)]; Q.fio(C, [larg * q for q in (.12, .36, .50, .50, .40, .22, .03)], larg * .12, tag, n, f)
+    if nervo: Q.fio([c + n * larg * f * .52 for c in C[:-1]], [larg * .035, larg * .045, larg * .01], larg * .06, tira=True)
 
 
 def ramada(Q, P, r, tag_f='folha', tag_r='ramo', n=16, comp=.10, larg=.045, seed=1, olho=(0, 0, 1), abre=.9, cai=.2, k=.01):
@@ -227,7 +230,7 @@ def lua(F, x, y, r, cor='#f3e6c4', fundo='#c9b48c', seed=3, alto=.004, fase=None
     X, Y = grade(F); halo(F, x, y, r * 2.3, brilho, claro, 1.5); d = np.hypot(X - x, Y - y); m = np.clip((r - d) * F.px * .7 + .5, 0, 1)
     if fase: m = m * (1 - np.clip((r * 1.02 - np.hypot(X - x - fase[0] * r, Y - y - fase[1] * r)) * F.px * .7 + .5, 0, 1))
     n = up2(F, ruido(F.H, F.W, .16 * r * 4 * F.W / F.w, seed, 4)); s = np.clip(.5 - n * 1.6, 0, 1); c = lin(hexa(cor)) * (1 - s[..., None] * .55) + lin(hexa(fundo)) * s[..., None] * .55; b = np.clip(1.02 - (d / r) ** 3 * .22, 0, 1)[..., None]
-    F.c += (c * b - F.c) * m[..., None]; F.z += m * (alto * (.6 + .4 * np.sqrt(np.clip(1 - (d / r) ** 2, 0, 1))) - s * .0008); return F
+    F.cob = np.maximum(F.cob, m); F.c += (c * b - F.c) * m[..., None]; F.z += m * (alto * (.6 + .4 * np.sqrt(np.clip(1 - (d / r) ** 2, 0, 1))) - s * .0008); return F
 
 
 def estrelas(F, n, seed=1, onde=lambda x, y: y > .5, r=(.0012, .0030), ouro=True):
@@ -242,16 +245,14 @@ def estrelas(F, n, seed=1, onde=lambda x, y: y > .5, r=(.0012, .0030), ouro=True
 def estrela_(x, y, R, r, n=8): t = np.arange(n) * pi / (n / 2) + pi / 2; q = np.where(np.arange(n) % 2 == 0, R, r); return np.stack([x + np.cos(t) * q, y + np.sin(t) * q], 1)
 
 
-def nuvens(F, bancos, cor, campo, seed=1, luz=(-.4, .7, .6), z=.0015, alto=.006, k=.75, frisa=1.):
-    """Banks of cloud in the second layer of the stone, very low: bancos: [(x, y, length, height)] in the sheet's metres; each a heap of rounds curling over."""
+def nuvens(F, bancos, cor, campo, seed=1, luz=(-.4, .7, .6), z=.0015, alto=.006, k=.75):
+    """Banks of cloud in the second layer of the stone, very low: bancos: [(x, y, length, height)] in the sheet's metres; flat below, heaped above, drawn out at the ends."""
     M = Massa(); g = np.random.default_rng(seed); Q = M.raiz
     for x, y, L, h in bancos:
-        Q.grupo(); n = max(4, int(L / h * 2.4))
-        for i in range(n):
-            f = (i + .5) / n; e = sin(pi * f) ** .6; r = h * (.35 + .45 * e) * g.uniform(.75, 1.2); p = v3(x - L / 2 + L * f, y + h * .32 * e * g.uniform(.2, 1.2), g.uniform(-.4, .4) * h); Q.elip(p, (r * 1.15, r, r * .8), k=h * .10, tag='nuvem')
-            if frisa and i % 2 == 0: a = g.uniform(.3, 2.6); Q.fio([p + v3(cos(a + t) * r * (.75 - .13 * t), sin(a + t) * r * (.65 - .11 * t), r * .72) for t in np.linspace(0, 4.4, 9)], [h * .015, h * .035, h * .02], h * .02, tira=True)
-        Q.cap((x - L * .55, y - h * .18, 0), (x + L * .55, y - h * .20, 0), h * .16, h * .13, h * .2, 'nuvem', (0, 0, 1), .8)
-    V = Vista(M, Camera((.4, .45, 5), (.4, .45, 0), alto=ALTO)); poe(F, V, {'*': Pedra(cor)}, luz, z, alto, campo=campo, sombras=False, lava=1 - k, vulto=.6); return F
+        Q.grupo(); topo = [g.uniform(.5, 1.) for _ in range(4)]; alt = lambda f: h * sin(pi * min(max(f, .01), .99)) ** .8 * np.interp(f, [0, .3, .6, 1], topo)
+        for i in range(int(L / h * 3)): f = g.beta(1.6, 1.6); r = h * g.uniform(.16, .34) * (.4 + .6 * sin(pi * f)); Q.elip((x - L / 2 + L * f, y + g.uniform(0, .75) * alt(f), g.uniform(-.3, .3) * h), (r * 1.7, r, r), k=h * .30, tag='nuvem')
+        for i in range(5): d = g.uniform(-.16, .16) * L; w = L * g.uniform(.30, .52); Q.elip((x + d, y - h * (.06 + .05 * i), 0), (w, h * g.uniform(.06, .11), h * .20), k=h * .22, tag='nuvem')
+    V = Vista(M, Camera((.4, .45, 5), (.4, .45, 0), alto=ALTO)); poe(F, V, {'*': Pedra(cor)}, luz, z, alto, campo=campo, sombras=False, lava=1 - k, vulto=.6, fina=.7); return F
 
 
 def borrao(F, M, cam, pedras, campo, **k):

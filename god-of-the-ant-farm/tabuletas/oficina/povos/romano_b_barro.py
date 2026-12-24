@@ -22,7 +22,8 @@ static inline float grao(int x,int y,int z){unsigned h=x*374761393u+y*668265263u
 static float ruido(float x,float y,float z){int i=(int)floorf(x),j=(int)floorf(y),k=(int)floorf(z);float u=x-i,v=y-j,w=z-k,s=0;u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);
   for(int a=0;a<8;a++){int p=a&1,q=(a>>1)&1,r=a>>2;s+=grao(i+p,j+q,k+r)*(p?u:1-u)*(q?v:1-v)*(r?w:1-w);}return s;}
 static float peca(const Peca*p,const float*P){const float*f=p->f;float q[3]={P[0]-f[0],P[1]-f[1],P[2]-f[2]};
-  if(p->tipo==0){float b[3]={f[3]-f[0],f[4]-f[1],f[5]-f[2]},fl=f[11];if(fl<.999f){float h=q[0]*f[8]+q[1]*f[9]+q[2]*f[10];h*=1/fl-1;q[0]+=f[8]*h;q[1]+=f[9]*h;q[2]+=f[10]*h;}
+  if(p->tipo==0){float b[3]={f[3]-f[0],f[4]-f[1],f[5]-f[2]},fl=f[11];if(fabsf(fl-1)>.001f){float e=1/fl-1,h=(q[0]*f[8]+q[1]*f[9]+q[2]*f[10])*e;for(int i=0;i<3;i++)q[i]+=f[8+i]*h;
+      h=(b[0]*f[8]+b[1]*f[9]+b[2]*f[10])*e;for(int i=0;i<3;i++)b[i]+=f[8+i]*h;} /* (flattened: the whole of space is, the rod with it: so its lengths meet without a step) */
     float u=dot(q,b)/(dot(b,b)+1e-12f);u=u<0?0:u>1?1:u;float x=q[0]-u*b[0],y=q[1]-u*b[1],z=q[2]-u*b[2];return (sqrtf(x*x+y*y+z*z)-(f[6]+(f[7]-f[6])*u))*(fl<1?fl:1);}
   float l[3]={dot(q,f+3),dot(q,f+6),dot(q,f+9)};const float*r=f+12;
   if(p->tipo==1){float a=l[0]/r[0],b=l[1]/r[1],c=l[2]/r[2],k0=sqrtf(a*a+b*b+c*c);a/=r[0];b/=r[1];c/=r[2];float k1=sqrtf(a*a+b*b+c*c);return k1<1e-6f?-fminf(r[0],fminf(r[1],r[2])):k0*(k0-1)/k1;}
@@ -146,7 +147,7 @@ class Lugar3:
     def cap(self, a, b, ra, rb=None, k=.02, tag=None, n=None, f=1., tira=False):
         """A tapering rod from a to b, round at its ends; n, f: flattened along n to f of its thickness."""
         a, b = self.p(a), self.p(b); ra, rb = ra * self.e, (ra if rb is None else rb) * self.e; n = un(self.d(n)) if n is not None else np.zeros(3)
-        r = max(ra, rb); self.M.bota(0, k * self.e, tag or (None if tira else self.tag), (a + b) / 2, np.linalg.norm(b - a) / 2 + r, [*a, *b, ra, rb, *n, f], int(tira)); return self
+        r = max(ra, rb) * max(1., f); self.M.bota(0, k * self.e, tag or (None if tira else self.tag), (a + b) / 2, np.linalg.norm(b - a) / 2 + r, [*a, *b, ra, rb, *n, f], int(tira)); return self
     def _g(self, tipo, c, R, r, br, k, tag, tira): c = self.p(c); R = self.R if R is None else self.R @ R; self.M.bota(tipo, k * self.e, tag or (None if tira else self.tag), c, br * self.e, [*c, *R.T.ravel(), *r], int(tira)); return self
     def elip(self, c, r, R=None, k=.03, tag=None, tira=False): r = (r,) * 3 if np.isscalar(r) else r; return self._g(1, c, R, [v * self.e for v in r], max(r), k, tag, tira)
     def caixa(self, c, r, R=None, q=.01, k=.0, tag=None, tira=False): return self._g(2, c, R, [r[0] * self.e, r[1] * self.e, r[2] * self.e, q * self.e], sqrt(sum(v * v for v in r)), k, tag, tira)
@@ -163,9 +164,10 @@ class Lugar3:
     def curva(self, pts, r, m=5, **k): return self.fio(curva3(pts, m), r, **k)
     def malha(self, P, r, tag=None, barra=None, k=.016, orla=1):
         """A sheet of points (nv × nu × 3, the world's own measures) as cloth: cords side by side, melted; barra: the name of its border, `orla` cords wide."""
-        nv, nu = P.shape[:2]; W = Lugar3(self.M, np.zeros(3), np.eye(3), 1.); W.tag = tag or self.tag
-        for i in range(nu): W.fio(P[:, i], r, k, barra if barra and (i < orla or i >= nu - orla) else None)
-        if barra: W.fio(P[-1], r * 1.05, k * .4, barra)
+        nv, nu = P.shape[:2]; W = Lugar3(self.M, np.zeros(3), np.eye(3), 1.); W.tag = tag or self.tag; passo = np.median(np.linalg.norm(np.diff(P, axis=1), axis=2)); m = max(1, int(np.ceil(passo / (.62 * np.max(r)))))   # (cords near enough to be one skin)
+        if m > 1: P = np.stack([curva3(P[j], m) for j in range(nv)]); nu = P.shape[1]; orla = (orla - 1) * m + 1
+        for i in range(nu): b = barra and (i < orla or i >= nu - orla); W.fio(P[:, i], np.multiply(r, .85) if b else r, k, barra if b else None)
+        if barra: W.fio(P[-1], np.max(r) * .85, k * .4, barra)
         return self
     def do_barro(self, B, muda=None, sem=()):
         """A heap of figura.Barro (the workshop's horse, its bull) taken in whole, with all its depth."""
@@ -279,8 +281,10 @@ def poe(F, V, pedras, luz=(-.5, .6, .6), z=.002, alto=.022, forma=1., campo='#20
     return h
 
 
-def pronta(F, forca=1., corte=.55, gasto=.5, raios=(.003, .008, .022, .05), vinheta=.35):
+def pronta(F, forca=1., corte=.55, gasto=.5, raios=(.003, .008, .022, .05), vinheta=.35, campo=.55, alisa=0.):
     """The last hand: the turn of the clay said by the relief beside the slopes of the sheet, a little dust in the hollows → what carta.grava asks."""
     X, Y = grade(F); v = np.clip(((X - .4) / .52) ** 2 + ((Y - .45) / .58) ** 2 - .45, 0, 1); F.c *= (1 - v * vinheta)[..., None]; F.gasta('#4a3a2c', .28 * gasto, .10 * gasto, .010); F.c = np.clip(F.c, 0, .82)
     a, n, o = F.assa(forca=forca, raios=raios); dn = lambda q: q.reshape(F.H, F.ss, F.W, F.ss, *q.shape[2:]).mean((1, 3)); k = dn(F.cob)[..., None]; N = dn(F.n3); m = n.copy(); m[..., :2] = n[..., :2] * (1 - .55 * k) + N[..., :2] * .78 * k; m[..., 2] = np.maximum(m[..., 2], .30); m /= np.linalg.norm(m, axis=-1, keepdims=True)
+    if alisa: m = nd.gaussian_filter(m, (alisa, alisa, 0)); m /= np.linalg.norm(m, axis=-1, keepdims=True)
+    o = o.copy(); o[..., 0:1] *= 1 - campo * (1 - k)   # (the field drinks the light of the room: it stays dark)
     return [a, m.astype(np.float32), o, dn(F.z)]

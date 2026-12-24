@@ -70,6 +70,9 @@ def cabeca_lobo(Q, boca=.15, seed=1, tag='lobo', juba=True, orelhas=.2, olhar=(0
     for s in (-1, 1):
         a = v3(s * .048, .058, -.026); d = un((s * (.30 + orelhas * .5), 1, -.15 - orelhas)); n = un((s * .45, .15, 1)); E.cap(a, a + d * .135, .042, .004, .02, tag, n, .38); E.cap(a + d * .012 + n * .017, a + d * .108 + n * .013, .025, .003, .006, 'orelha-dentro', n, .5, tira=True)
         for i in range(5): u = i / 5; E.cap(a + d * .01 + v3(-s * (.022 - .006 * i), 0, .008), a + d * (.045 + .008 * i) + v3(-s * (.010 - .004 * i), 0, .012), .0055, .001, .003, tag)
+    Q.grupo()
+    for i in range(90):   # (short hair on the brow, the cheeks: back from the nose)
+        a = g.uniform(-.35, pi + .35); t = g.uniform(-.065, .055); s = sqrt(1 - ((t + .0) / .095) ** 2); n = v3(cos(a), sin(a), 0); q = v3(cos(a) * .0735 * s, .015 + sin(a) * .0655 * s, -.020 + t); d = v3(cos(a) * .10 + g.normal(0, .2), sin(a) * .06, -1); Q.fio([q + (0, 0, .012), q + n * .0025, q + un(d) * .022 + n * .003, q + un(d) * .040 + n * .001], [.0035, .0062, .0052, .0008], .004, tag, n, .6)
     if juba:   # (the ruff: rows of locks back from the cheeks and under the jaw)
         Q.grupo()
         for j in range(5):
@@ -78,6 +81,7 @@ def cabeca_lobo(Q, boca=.15, seed=1, tag='lobo', juba=True, orelhas=.2, olhar=(0
                 a = -pi * .5 + 2 * pi * (i + .5 * (j % 2)) / m
                 if sin(a) > .35: continue
                 q = v3(cos(a) * (.066 + .013 * j), sin(a) * (.062 + .012 * j) + .004, .012 - .030 * j); d = un((cos(a) * .30, sin(a) * .30 - .25, -1)); w = v3(-sin(a), cos(a), 0) * g.uniform(-.5, .5); L = .058 * g.uniform(.8, 1.3) * (1 + .12 * j)
+                if callable(juba) and not juba(q + d * L * 1.3): continue
                 Q.fio([q, q + (d * .5 + w * .10) * L, q + (d + w * .05) * L * .9 - v3(cos(a), sin(a), 0) * .004, q + (d * 1.35 - w * .25 + v3(0, -.15, 0)) * L], [.0080, .0128, .0100, .0012], .005, tag)
     return Q
 
@@ -105,7 +109,7 @@ def loba(Q, cab=(.80, .74, .16), olha=None, pernas=None, tag='lobo', seed=1, boc
             if p[1] < .50: return v3(-.25, -1, 0), .30 + .4 * max(0, (p[1] - .22) / .28)
             return v3(-1, -.42 - 1.2 * max(0, .68 - p[1]), .0), .85 + .35 * (p[1] > .74)
         P_, N_ = C.semeia(pelos, seed, lambda p: (p[:, 2] > -.06) & (p[:, 1] > .20), (0, 0, 1), .8); o = np.argsort(P_[:, 0] + .3 * P_[:, 1]); C.pelo(P_[o], N_[o], corre, .088, .0098, seed, f=.55, torce=.35, seg=4, k=.006)
-    Q.grupo(); cabeca_lobo(Q.em(c, olha if olha is not None else gira(pi / 2)), boca, seed, tag, juba, orelhas); return Q
+    H_ = olha if olha is not None else gira(pi / 2); Q.grupo(); cabeca_lobo(Q.em(c, H_), boca, seed, tag, juba and (lambda q: C.dist((c + H_ @ q)[None])[0] < .035), orelhas); return Q
 
 
 # ------------------------------ the goose ------------------------------
@@ -171,24 +175,27 @@ def cabeca_boi(Q, tag='boi', seed=1, chifre=1., orelha=0.):
 
 def boi(Q, cab=(1.02, 1.12, 0), olha=None, tag='boi', seed=1, pernas=None, cauda=True):
     """A heavy white ox at the walk under the yoke; 1.35 at the withers."""
-    Q = Q.em(tag=tag); Q.grupo(); el = lambda c, r, a=0., k=.08: Q.elip(c, r, _rz(a), k)
+    Q = Q.em(tag=tag); Q.grupo(.0065, (13, 26, 13), 3); el = lambda c, r, a=0., k=.08: Q.elip(c, r, _rz(a), k)
     el((-.10, .98, 0), (.64, .295, .270)); el((.42, .98, 0), (.34, .345, .270), -.1); el((-.62, 1.02, 0), (.32, .300, .255), .1); el((.38, 1.27, 0), (.26, .11, .13), -.12); Q.cap((-.55, 1.25, 0), (.25, 1.27, 0), .06, .07, .08); c = v3(cab); Q.cap((.52, 1.08, 0), c - v3(.06, .03, c[2] * .2), .270, .165, .10)
     el((-.72, 1.17, .13), (.10, .07, .07), .3); el((-.72, 1.17, -.13), (.10, .07, .07), .3); Q.fio([(.96, .92, c[2] * .6), (.86, .76, c[2] * .4), (.72, .66, 0), (.55, .66, 0)], [.060, .080, .080, .04], .06, None, (0, 0, 1), .5)
     P = pernas or dict(a=[(.44, .90, .15), (.50, .60, .16), (.66, .36, .16), (.56, .12, .16)], b=[(.44, .90, -.15), (.40, .60, -.16), (.38, .35, -.16), (.30, .12, -.16)], c=[(-.64, .95, .14), (-.56, .62, .17), (-.76, .42, .17), (-.70, .12, .17)], d=[(-.62, .95, -.14), (-.44, .62, -.16), (-.56, .40, -.16), (-.42, .12, -.16)])
     for n, L in P.items():
         L = [v3(q) for q in L]; tr = n in 'cd'; Q.cap(L[0], L[1], .185 if tr else .150, .092, .07); Q.cap(L[1], L[2], .088, .055, .03); Q.elip(L[2], (.060, .064, .056), k=.02); Q.cap(L[2], L[3], .047, .046, .02); Q.elip(L[3], (.056, .050, .054), k=.02); f = L[3]; d = un(L[3] - L[2])
         for z in (-.024, .024): Q.cap(f + (.012, -.040, z), f + (.030, -.085, z * 1.15), .034, .040, .004, 'casco')
+    for s in (-1, 1):   # (the hide: the ribs under it, the hollow of the flank)
+        for i in range(5): x = .12 - .115 * i; Q.fio([(x + .05, 1.16, s * .245), (x, 1.00, s * .280), (x - .02, .82, s * .235)], [.004, .010, .004], .035, tira=True)
+        Q.cap((-.66, 1.25, s * .12), (-.50, 1.21, s * .17), .045, .030, .08)
     if cauda: Q.curva([(-.90, 1.16, 0), (-1.00, 1.08, .02), (-1.02, .85, .04), (-1.00, .62, .05)], [.042, .030, .022, .020], k=.02); [Q.curva([(-1.00, .66, .05), (-1.02 + (i - 3) * .016, .52, .06), (-1.00 + (i - 3) * .030, .36, .05)], [.016, .024, .003], k=.006, m=3) for i in range(7)]
     Q.grupo(); cabeca_boi(Q.em(c, olha if olha is not None else gira(pi / 2, .35)), tag, seed); return Q
 
 
-def cabrito(Q, cab=(.30, .62, .02), olha=None, tag='cabrito', seed=1, pernas=None, pelos=320):
+def cabrito(Q, cab=(.30, .62, .02), olha=None, tag='cabrito', seed=1, pernas=None, pelos=1100):
     """A kid, all legs and ears, its small horns."""
-    Q = Q.em(tag=tag); Q.grupo(); C = Couro(Q, tag, .04); C.elip((0, .40, 0), (.190, .095, .080), _rz(.10)); C.elip((.10, .41, 0), (.105, .105, .078)); C.elip((-.13, .39, 0), (.095, .092, .078)); c = v3(cab); C.cap((.13, .44, 0), c - v3(.015, .03, 0), .070, .046)
+    Q = Q.em(tag=tag); Q.grupo(); C = Couro(Q, tag, .04); C.elip((0, .40, 0), (.190, .095, .080), _rz(.10)); C.elip((.10, .41, 0), (.105, .105, .078)); C.elip((-.13, .39, 0), (.095, .092, .078)); c = v3(cab); C.cap((.13, .44, 0), c - v3(.015, .03, 0), .080, .052)
     P = pernas or dict(a=[(.12, .38, .045), (.10, .24, .050), (.12, .13, .050), (.115, .03, .050)], b=[(.12, .38, -.045), (.15, .24, -.05), (.20, .14, -.05), (.17, .03, -.05)], c=[(-.13, .38, .045), (-.10, .24, .055), (-.17, .14, .055), (-.15, .03, .055)], d=[(-.13, .38, -.045), (-.17, .25, -.05), (-.25, .15, -.05), (-.24, .03, -.05)])
     for n, L in P.items(): L = [v3(q) for q in L]; C.cap(L[0], L[1], .062 if n in 'cd' else .050, .028); Q.cap(L[1], L[2], .027, .019, .012); Q.elip(L[2], .022, k=.01); Q.cap(L[2], L[3], .0155, .0165, .008); [Q.cap(L[3] + (.004, -.005, z), L[3] + (.013, -.026, z * 1.2), .0115, .0140, .002, 'casco') for z in (-.009, .009)]
     Q.curva([(-.21, .43, 0), (-.25, .47, .01), (-.27, .52, .015)], [.024, .022, .004], k=.015)
-    if pelos: P_, N_ = C.semeia(pelos, seed, None, None, .6); C.pelo(P_, N_, lambda p: v3(-1, -.65, 0), .040, .0068, seed, f=.6, torce=.6)
+    if pelos: P_, N_ = C.semeia(pelos, seed, None, None, .6); C.pelo(P_, N_, lambda p: v3(-1, -.75, 0), .046, .0062, seed, f=.45, torce=.5)
     H = Q.em(c, olha if olha is not None else gira(pi / 2, .1), 1., tag); H.grupo(); H.elip((0, .010, 0), (.044, .046, .054), k=.02); H.cap((0, .000, .035), (0, -.022, .110), .036, .023, .025); H.elip((0, -.022, .118), (.021, .018, .018), k=.012); H.cap((0, -.026, .03), (0, -.040, .100), .022, .013, .015); H.elip((0, -.018, .134), (.012, .008, .006), k=.004, tag='nariz')
     for s in (-1, 1):
         H.fio([(0, -.036, .134), (s * .016, -.036, .112), (s * .022, -.028, .085)], [.0012, .0018, .0008], .003, tira=True); O = H.em(); O.grupo(); e = v3(s * .0365, .014, .042); O.elip(e, .0110, k=.001, tag='olho-boi'); O.elip(e + v3(s * .0075, .004, .0060), .0030, k=.001, tag='luz'); O.fio([e + (-s * .005, -.003, .014), e + (s * .004, .0105, .006), e + (s * .005, .002, -.013)], [.0018, .0032, .0016], .002)
@@ -213,13 +220,15 @@ def cabeca_cavalo(Q, tag='cavalo', crina='crina', seed=1, freio='ouro', boca=.0)
 
 def corcel(Q, cab=None, ergue=0, seed=1, tag='cavalo', crina='crina', lado=1, pescoco=None, cauda=True, boca=0.):
     """A white horse of the triumph, collected, its neck arched: x forward, 1.45 at the withers. cab: the turn of its head; ergue: which fore leg is lifted (1, -1, 0)."""
-    Q = Q.em(tag=tag); Q.grupo(); el = lambda c, r, a=0., k=.08: Q.elip(c, r, _rz(a), k); el((0, 1.05, 0), (.58, .275, .245)); el((.40, 1.07, 0), (.30, .310, .235), -.2); el((-.50, 1.12, 0), (.32, .285, .255), .1); el((.22, 1.33, 0), (.24, .10, .10), -.2); N = curva3(pescoco or [(.42, 1.18, 0), (.66, 1.42, 0), (.80, 1.68, 0), (.83, 1.84, 0)], 5); w = np.interp(np.linspace(0, 1, len(N)), [0, .35, .8, 1], [.235, .180, .120, .100])
+    Q = Q.em(tag=tag); Q.grupo(.0050, (11, 9, 11), 3); el = lambda c, r, a=0., k=.08: Q.elip(c, r, _rz(a), k); el((0, 1.05, 0), (.58, .275, .245)); el((.40, 1.07, 0), (.30, .310, .235), -.2); el((-.50, 1.12, 0), (.32, .285, .255), .1); el((.22, 1.33, 0), (.24, .10, .10), -.2); N = curva3(pescoco or [(.42, 1.18, 0), (.66, 1.42, 0), (.80, 1.68, 0), (.83, 1.84, 0)], 5); w = np.interp(np.linspace(0, 1, len(N)), [0, .35, .8, 1], [.235, .180, .120, .100])
     Q.fio(N, w, .08, None, (0, 0, 1), .56)
     for s in (-1, 1): Q.elip((.60, 1.02, s * .095), (.105, .165, .100), _rz(.2), .035); Q.elip((.46, 1.10, s * .165), (.13, .21, .07), _rz(-.35), .05); Q.cap((.62, 1.18, s * .05), (.78, 1.62, s * .045), .045, .028, .04)
     P = {}
     for s in (-1, 1): sobe = ergue == s; P['a%d' % s] = [(.46, .98, s * .14), (.52, .72, s * .15), (.80, .66, s * .15), (.70, .38, s * .15)] if sobe else [(.46, .98, s * .14), (.50, .70, s * .15), (.52, .44, s * .15), (.51, .16, s * .15)]; P['t%d' % s] = [(-.56, 1.05, s * .13), (-.42, .74, s * .16), (-.66, .52, s * .16), (-.58, .16, s * .16)] if s > 0 else [(-.54, 1.05, s * .13), (-.34, .74, s * .16), (-.50, .50, s * .16), (-.34, .16, s * .16)]
     for n, L in P.items():
         L = [v3(q) for q in L]; tr = n[0] == 't'; Q.cap(L[0], L[1], .175 if tr else .125, .080 if tr else .066, .07); Q.cap(L[1], L[2], .070 if tr else .060, .046, .03); Q.elip(L[2], (.052, .056, .050), k=.02); Q.cap(L[2], L[3], .036, .038, .02); d = un(L[3] - L[2]); f = L[3]; Q.elip(f, (.046, .042, .044), k=.02); h = d * .5 + v3(.55, -.6, 0) if tr or n[0] == 'a' and ergue != int(n[1:]) else d; h = un(h); Q.cap(f, f + h * .075, .038, .042, .02); Q.cap(f + h * .085, f + h * .135, .050, .060, .004, 'casco')
+    Q.grupo(); Q.fio([(-.02, 1.20, -.262), (.36, 1.16, -.255), (.60, 1.13, -.205), (.715, 1.11, -.09), (.725, 1.105, 0), (.715, 1.11, .09), (.60, 1.13, .205), (.36, 1.16, .255), (-.02, 1.20, .262)], .030, .004, 'arreio', (0, 1, 0), 1.6)
+    for z in (-.215, -.125, 0, .125, .215): x = .735 - .52 * abs(z) ** 1.5 * 2.2; Q.elip((x, 1.11, z), (.016, .040, .040) if z else (.022, .060, .060), k=.003, tag='ouro'); Q.cap((x, 1.07, z), (x + .004, .985 if z else .95, z), .012, .024 if z else .030, .004, 'ouro')
     Q.grupo(); g = np.random.default_rng(seed + 9)
     for fila, lado in ((0, lado), (1, lado), (1, -lado)):   # (the mane, lock on lock down both sides of the crest)
         for i in range(17): u = .16 + .82 * i / 16; p = ao_longo(N, u); t = un(ao_longo(N, min(u + .03, 1)) - ao_longo(N, u - .03)); c = v3(-t[1], t[0], 0); W_ = np.interp(u, np.linspace(0, 1, len(w)), w); b = p + c * W_ * .97; z = lado * (1 if fila else .55); L = g.uniform(.17, .25); s = g.choice((-1, 1)); Q.fio([b, b + v3(-.005, .010, z * .055), b + v3(.012 * s, -L * .45, z * (.70 * W_ + .030)), b + v3(-.016 * s, -L, z * (.70 * W_ + .028))], [.014, .021, .018, .003], .006, crina)
