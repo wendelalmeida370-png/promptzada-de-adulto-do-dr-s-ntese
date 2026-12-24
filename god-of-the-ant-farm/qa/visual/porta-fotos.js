@@ -62,14 +62,14 @@ const ROOT = path.join(__dirname, '..', '..');
       const r = await page.evaluate(([d, nome]) => {
         window.dispatchEvent(new Event('resize')); const o = window.__c, b = G.S.buildings.get(o.id), v = G.S.villagers.get(window.__v[1]); const onde = () => { const s = G.People3D.visOf(v.id), w = s && s.way; if (!w || !w.len) return null; const q = (G.People3D.nasPortas(b), w.dz || []).find(z => z.id === o.porta); return q ? w.d - q.d : null; };
         let n = 0, x = onde(); while (n < 400) { x = onde(); if (d < 5 ? x !== null && x >= d : x === null && n > 60) break; G.Main.frameFor(33); n++; if (d >= 5 && x !== null) n = Math.min(n, 60); if (d >= 5 && n > 100) break; }
-        return { nome, onde: x === null ? 'parado' : +x.toFixed(2), estado: G.Interiors.doorState(b, o.porta), quadros: n };
+        return { nome, onde: x === null ? 'parado' : +x.toFixed(2), estado: G.Interiors.doorState(b, o.porta), folha: (q => q ? Math.abs(q.leaves[q.portas.indexOf(o.porta)]) : -1)(G.Build3D.opened().find(q => q.id === b.id)), quadros: n };
       }, [d, nome]);
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.evaluate(() => { window.dispatchEvent(new Event('resize')); const o = window.__c, TL = G.Space.TILE, b = G.S.buildings.get(o.id), p = G.Space.planNow(b), l = p.levels.find(q => q.lv === o.lv); const X0 = b.x * TL, Z0 = b.y * TL, Y0 = G.Space.plinth(b).y0 + (l ? l.y : 0), cam = G.Realm.camera();
         cam.position.set(X0 + o.eye[0], Y0 + 1.7, Z0 + o.eye[1]); cam.lookAt(X0 + o.px, Y0 + 1.05, Z0 + o.pz); cam.fov = 66; cam.updateProjectionMatrix(); G.Realm.renderer().render(G.Realm.scene(), cam); });
       const f = path.join(OUT, `porta-${c.tipo}-${c.id}-${nome}.png`); await page.screenshot({ path: f, timeout: 480000 }); st.push(r); console.log('foto ' + f + ' ' + JSON.stringify(r));
     }
-    if (st.some((q, i) => i < 4 && q.onde === 'parado')) errs.push('quem devia andar não andou'); if (st[2].estado.state !== 'aberta') console.log('(o mundo já a tinha fechado quando o olho a viu no vão: a folha segue quem se vê)'); if (st[4].estado.state === 'aberta' && st[4].estado.by === 'passagem') errs.push('a porta ficou aberta depois da passagem');
+    if (st.some((q, i) => i < 4 && q.onde === 'parado')) errs.push('quem devia andar não andou'); if (st[2].folha < 1) errs.push(`a folha a ${st[2].folha} rad com ela no vão`); if (st[2].estado.state !== 'aberta') console.log('(o mundo já a tinha fechado quando o olho a viu no vão: a folha segue quem se vê)'); if (st[4].estado.state === 'aberta' && st[4].estado.by === 'passagem') errs.push('a porta ficou aberta depois da passagem');
   }
   const me = await page.evaluate(() => JSON.stringify(G.modErr || {})); await browser.close(); if (me !== '{}') errs.push('erros de módulo: ' + me);
   console.log(errs.length ? 'FALHOU:\n' + errs.slice(0, 10).join('\n') : 'PASSOU | porta-fotos | as fotos tiradas, nenhum erro nem aviso'); process.exit(errs.length ? 1 : 0);

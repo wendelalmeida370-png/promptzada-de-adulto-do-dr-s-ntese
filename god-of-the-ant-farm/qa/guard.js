@@ -1934,7 +1934,7 @@ for (const f of files) { if (f === 'movel3d.js' || MOVELIB.test(f)) continue; (s
   if (!/if \(!all && eb\) \{ const r = openSolid\(X, Y, Z\); if \(r !== null\) return r; \}/.test(cam) || !/return Y < o\.fy \+ C3\.EYE_FLOOR;/.test(cam)) fails.push('a quarta parede (D-730): o sólido do olho não abre o prédio do corpo pela porta openSolid (só o piso do andar)');
   if (!/C3\.cutBoxes = \(\) => cuts;/.test(cam) || !/cuts = eb \? cutFor\(eb, P, body, piv\) : NONE;/.test(cam)) fails.push('a quarta parede (D-730): o cam3d.js não diz o corte do prédio aberto ao olho (C3.cutBoxes)');
   const i = b3.indexOf('B3.insideTick = function'), j = b3.indexOf('setCut(boxes)', i); const f = i < 0 || j < 0 ? '' : b3.slice(i, j);
-  const ce = f.indexOf('G.Cam3D.cutBoxes()'), co = f.indexOf('for (const c of o.cuts)');
+  const ce = f.indexOf('G.Cam3D.cutBoxes()'), co = f.indexOf('for (const c of B3.cutsNear(o.cuts');
   if (ce < 0 || co < 0 || ce > co) fails.push('a quarta parede (D-730): o insideTick do build3d.js não põe a caixa do olho (G.Cam3D.cutBoxes) primeiro na lista dos cortes'); }
 // 281. "a vista da sala é do jogador" (D-731): o olho sobe sobre a sala só pela ação 'vista' (a tecla e o botão: Input3D), que o
 // modes.js entrega ao C3.vista; nenhum outro arquivo do jogo liga ou desliga a vista, e o cam3d.js não a liga sozinho (só a desliga
@@ -3646,5 +3646,8 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
 // 536. "o degrau da porta segue para a rua" (D-1046): os degraus ao longo da parede cedem ao lance em frente só quando ele é andado pelos pés, sem ponta enterrada e com o chão
 // adiante aberto — e voltam a ser os da parede quando não é: a porta não perde a sua entrada por causa do lance
 { const sp = (src['space.js'] || []).join('\n'); if (!/ahead \? ok1\(best\) && best\.buried <= 0\.02/.test(sp) || !/if \(ahead && treads !== ahead\.treads && treads\.length && \(!\(J\.ground && J\.stand\) \|\| stony\(\)\)\) \{ treads = ahead\.treads; cut = ahead\.cut;/.test(sp)) fails.push('o degrau da porta: o lance em frente sem a sua prova (os pés, o chão), ou sem a volta aos degraus da parede (D-1046)'); }
+// 537. "o corte do pátio não fica de fora" (L-2287): os cortes de um prédio aberto entram no sombreador pelo B3.cutsNear — os mais perto do olho quando não cabem todos —,
+// nunca pela ordem da lista, em que o do pátio é o último
+{ const b3 = (src['build3d.js'] || []).join('\n'); if (!/of B3\.cutsNear\(o\.cuts, CUT_MAX - boxes\.length, focus\)/.test(b3) || /of o\.cuts\) if \(boxes\.length < CUT_MAX\)/.test(b3)) fails.push('o corte do pátio não fica de fora: o build3d.js põe os cortes de um prédio pela ordem da lista (B3.cutsNear)'); }
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
