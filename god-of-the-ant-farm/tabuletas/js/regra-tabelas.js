@@ -37,7 +37,7 @@
     noite: { palavra: 'Noite', icone: 'lua', fam: 'apaga', texto: () => 'a outra fica sem poder e sem chama: só a força vale.' },
     usurpa: { palavra: 'Usurpa', icone: 'mao-coroa', fam: 'apaga', texto: () => 'o poder da outra passa a ser desta.' },
     firme: { palavra: 'Firme', icone: 'rocha', fam: 'guarda', texto: () => 'nada tira a força dela.' },
-    pesagem: { palavra: 'Pesagem', icone: 'pratos', fam: 'guarda', num: 1, texto: n => `se perder por até ${n}, a rodada empata.` },
+    pesagem: { palavra: 'Pesagem', icone: 'pratos', fam: 'guarda', num: 1, texto: n => `se perder por até ${n}, vence: aqui ganha a mais leve.` },
     juiz: { palavra: 'Justiça', icone: 'cetro', fam: 'guarda', texto: () => 'vence os empates.' },
     muralha: { palavra: 'Muralha', icone: 'muro', fam: 'guarda', num: 1, texto: n => `se perder, o outro leva ${n} a menos.` },
     renasce: { palavra: 'Renasce', icone: 'fenix', fam: 'guarda', num: 1, texto: n => (n ? `se não vencer, volta para a mão com +${n}.` : 'se não vencer, volta para a mão.') },
