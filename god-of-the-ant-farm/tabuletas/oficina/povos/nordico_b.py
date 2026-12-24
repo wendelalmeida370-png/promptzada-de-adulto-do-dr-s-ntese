@@ -95,7 +95,7 @@ class Talho:
         t = np.clip(t, 0, 1)[..., None]; return a + (b - a) * t * t * (3 - 2 * t)
 
     def forma(self, a, cor, z=.004, alto=.010, omb=None, jeito='redondo', sombra=.5, sr=.006, borda=.35, tom=.05, asp=.58, metal=0, dentro=None, soma=False, seco=.10,
-        k=.97, vale=0.):
+        k=1., vale=0.):
         """Lays a piece. z: its foot; alto: how much it swells above it; omb: over how many metres from its edge (none told: to its middle). soma: it swells on
         what is under it instead. sombra, sr: the shade it throws. borda: how much its paint darkens at the rim. dentro: only inside this other piece. → itself."""
         F = self.F; r = self.masc(a, sr * 3 + .004)
@@ -123,7 +123,8 @@ class Talho:
             F.r[I] = np.where(q, asp if asp != .58 else .33, F.r[I])
             F.m[I] = np.where(q, 1, F.m[I])
         else:
-            g = m * k * (1 - self.fino[I] * seco * 2.2)
+            g = m * k
+            kk = kk * (1 - self.fino[I] * seco * 1.2)                  # (dry paint is thinner of its own colour: what is under a piece never shows)
             F.c[I] += (c * kk[..., None] - F.c[I]) * g[..., None]
             F.r[I] = np.where(q, asp, F.r[I])
             F.m[I] = np.where(q, 0, F.m[I])
@@ -1555,14 +1556,20 @@ def mao_velha(E, x, y):
     D = [((-.070, -.045), (-.112, -.108), (-.146, -.160), (-.158, -.212), .036), ((-.028, -.060), (-.052, -.142), (-.062, -.214), (-.050, -.276), .038),
         ((.016, -.060), (.020, -.146), (.036, -.218), (.062, -.272), .037), ((.056, -.045), (.092, -.104), (.128, -.146), (.156, -.180), .033)]
     # the thumb, on the far side
-    E.forma(mo.fita(ab(np.array([(-.075, .040), (-.128, -.010), (-.168, -.045), (-.192, -.092)]) + [x, y], 10), [.058, .050, .042, .028]),
-        (P1, P2, (x - .1, y), (x - .17, y - .10)), .060, .013, sombra=.75, sr=.012)
+    L = ab(np.array([(-.070, .046), (-.124, .012), (-.176, -.018), (-.204, -.072)]) + [x, y], 10)
+    f = E.forma(mo.fita(L, [.062, .050, .046, .046, .038, .024]), (P1, P2, (x - .1, y), (x - .19, y - .09)), .060, .013, sombra=.75, sr=.012)
+    t = atan2(*(L[19] - L[17])[::-1])
+    E.corta([(mo.poe(ab([(o, -.014), (o + .004, 0), (o, .014)], 5), *L[18], t), [.001, .0030, .001]) for o in (-.007, 0, .007)], fundo=.0014, escuro=.5,
+        cor='#5e2e20', dentro=f)
+    t = atan2(*(L[-1] - L[-5])[::-1])
+    E.forma(mo.poe(cv([(-.024, -.002), (-.008, -.004), (.006, -.002), (.008, .005), (-.004, .012), (-.022, .012)], 4), *L[-1], t), '#f3dcc0', .074, .002,
+        sombra=.35, sr=.002)
     for a, b, c, d, w in D:
         L = ab(np.array([a, b, c, d]) + [x, y], 10)
         f = E.forma(mo.fita(L, [w * 1.05, w * 1.12, w * .94, w * 1.06, w * .90, w * .62]), (P1, P2, L[4], L[-1]), .064, .013, sombra=.75, sr=.012)
         for j, k in ((10, 1.), (20, .9)):
             t = atan2(*(L[j + 1] - L[j - 1])[::-1])
-            E.forma(mo.poe(bola(0, 0, w * .40, w * .40, n=18), *L[j], t), P3, .073, .005, sombra=0, k=.55, borda=.5)
+            E.forma(mo.poe(bola(0, 0, w * .46, w * .50, n=22), *L[j], t), P3, 0, .0030, jeito='suave', sombra=0, k=.30 * k, borda=0, tom=0, soma=True)
             E.corta([(mo.poe(ab([(o, -w * .32), (o + .004, 0), (o, w * .32)], 5), *L[j], t), [.001, .0030, .001]) for o in (-.007, 0, .007)], fundo=.0014, escuro=.5,
                 cor='#5e2e20', dentro=f)
         t = atan2(*(L[-1] - L[-5])[::-1])
@@ -1573,7 +1580,10 @@ def mao_velha(E, x, y):
     for a, b, c, d, w in D:
         E.corta([(ab(np.array([(a[0] * .35, .09), (a[0] * .70, .02), (a[0] * .98, a[1] - .008)]) + [x, y]), [.003, .008, .006])], fundo=-.0014, escuro=.22, cor=P3,
             dentro=m)
-        E.forma(bola(x + a[0], y + a[1] - .012, w * .50, w * .46, n=20), '#e6b492', .078, .0045, sombra=0, k=.38, borda=.15)
+        kx, ky = x + a[0], y + a[1] - .010
+        E.forma(bola(kx, ky, w * .66, w * .62, n=28), P3, 0, .0050, jeito='suave', sombra=0, k=.22, borda=0, tom=0, soma=True)
+        E.corta([(ab([(kx - w * .30, ky + o), (kx, ky + o + .004), (kx + w * .30, ky + o)]), [.001, .0024, .001]) for o in (.006, -.002)], fundo=.0010,
+            escuro=.38, cor='#6e3a28')
     E.corta([(ab(np.array(q) + [x, y]), [.001, .0045, .003, .001]) for q in ([(-.030, .10), (-.052, .05), (-.050, .0), (-.066, -.03)],
         [(.020, .11), (.004, .05), (.008, .005), (-.006, -.03)], [(.044, .08), (.038, .03), (.044, -.01)])], fundo=-.0014, escuro=.40, cor='#6f7f8c', dentro=m)
     for (a, b, c, d, w), t_ in ((D[1], .16), (D[3], .18)):
