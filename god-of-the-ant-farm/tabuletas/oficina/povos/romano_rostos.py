@@ -145,11 +145,11 @@ def _pele_de(B):
     return B.pele_
 
 
-def na_pele(B, P, h=.004):
+def na_pele(B, P, h=.004, liso=2.2):
     """Points in the bust's own measures laid on what it wears or on its skin, h above it."""
     if not hasattr(B, 'tudo_'):
         from scipy.spatial import cKDTree; q = B.rede; L = B.B.dentro(q.v); B.tudo_ = (L, q.n @ B.B.R, cKDTree(L))
-    L, N, T = B.tudo_; k = T.query(np.asarray(P, float))[1]; return L[k] + nd.gaussian_filter1d(N[k], 1., axis=0, mode='nearest') * h
+    L, N, T = B.tudo_; k = T.query(np.asarray(P, float))[1]; return nd.gaussian_filter1d(L[k], liso, axis=0, mode='nearest') + nd.gaussian_filter1d(N[k], liso + 1, axis=0, mode='nearest') * h
 
 
 def tinge(B, nome, onde):
@@ -199,7 +199,7 @@ def barba_viva(B, comprida=0., seed=1, r=.0032, tag='barba', bigode=True):
         L, N, l, T = _pele_de(B); y0 = by / 1000; Q = B.Q; Q.grupo()
         for s in (-1, 1):
             for j in range(6):
-                f = j / 5; P = curva3([(s * (.0025 + .002 * f), y0 + .0195 - .0075 * f, .1), (s * .013, y0 + .0165 - .0070 * f, .1), (s * (.025 + .002 * f), y0 + .0085 - .0085 * f, .095), (s * (.034 + .003 * f), y0 - .005 - .010 * f, .085), (s * (.041 + .003 * f), y0 - .017 - .009 * f, .078), (s * (.049 + .002 * f), y0 - .018 - .004 * f, .072), (s * (.048 + .001 * f), y0 - .009 - .002 * f, .072)], 4); k = T.query(P)[1]; u = np.linspace(0, 1, len(P)); Q.fio(L[k] + N[k] * (r * (1.1 + .9 * sin(pi * f)))[..., None] if np.ndim(f) else L[k] + N[k] * r * (1.1 + .9 * sin(pi * f)), np.interp(u, [0, .15, .6, 1], [.6, 1.05, 1., .35]) * r, r * .35, tag)
+                f = j / 5; P = curva3([(s * (.0025 + .002 * f), y0 + .0195 - .0075 * f, .1), (s * .013, y0 + .0165 - .0070 * f, .1), (s * (.025 + .002 * f), y0 + .0085 - .0085 * f, .095), (s * (.034 + .003 * f), y0 - .005 - .010 * f, .085), (s * (.041 + .003 * f), y0 - .017 - .009 * f, .078), (s * (.049 + .002 * f), y0 - .018 - .004 * f, .072), (s * (.048 + .001 * f), y0 - .009 - .002 * f, .072)], 4); k = T.query(P)[1]; S_ = nd.gaussian_filter1d(L[k] + N[k] * r * (1.1 + .9 * sin(pi * f)), 1.6, axis=0, mode='nearest'); u = np.linspace(0, 1, len(P)); Q.fio(S_, np.interp(u, [0, .15, .6, 1], [.6, 1.05, 1., .35]) * r, r * .35, tag)
 
 
 mancha = lambda c, r: (lambda l: np.exp(-(((np.stack([np.abs(l[:, 0]), l[:, 1], l[:, 2]], 1) - c) / r) ** 2).sum(1)))
@@ -263,16 +263,16 @@ def tita():
     for s in (-1, 1): [Q.curva([(s * .076, -.006 - .004 * i, .012 - .006 * i), (s * (.081 + .003 * i), -.030, .014 - .004 * i), (s * .075, -.052, .020 - .008 * i), (s * .082, -.070 - .008 * i, .016)], [.0032, .0036, .0028, .0010], k=.002, tag='cabelo') for i in range(3)]
     L = Q.em((0, .004, -.004)); L.grupo(); L.elip((0, .052, -.026), (.0925, .0900, .1040), _rx(-.35), .02, 'lenco')
     for i in range(11): f = i / 10; w = .082 - .010 * f; L.curva([(-w * 1.10, .008 + .078 * f, -.008 - .018 * f), (-w * .82, .064 + .064 * f, .046 - .050 * f), (0, .098 + .052 * f, .070 - .074 * f), (w * .82, .064 + .064 * f, .046 - .050 * f), (w * 1.10, .008 + .078 * f, -.008 - .018 * f)], [.0055, .0078, .0085, .0078, .0055], k=.004, tag='lenco', m=6)
-    for s in (-1, 1): [L.curva([(.030, .098, .072), (.030 + s * .016 + .004 * j, .112 + .006 * j, .080), (.030 + s * .036 + .008 * j, .108 + .012 * j, .074), (.030 + s * .056 + .010 * j, .090 + .016 * j, .062)], [.006, .0085, .0080, .0025], k=.006, tag='lenco', m=6) for j in (-1, 0, 1)]
+    for s in (-1, 1): [L.curva([(.030, .098, .072), (.030 + s * .016 + .002 * j, .110 + .005 * j, .080), (.030 + s * .033 + .003 * j, .108 + .0085 * j, .075), (.030 + s * .046 + .004 * j, .098 + .011 * j, .066)], [.006, .0088, .0090, .0068], k=.006, tag='lenco', m=6) for j in (-1, 0, 1)]
     L.elip((.030, .099, .078), (.013, .012, .011), k=.004, tag='lenco'); [Q.anel((s * .080, -.052, .006), .0095, .0022, _ry(.6 * s), tag='ouro') for s in (-1, 1)]
     # the loaf she has just taken out, round, cut in eight, held against her breast: flour on the hand, flour on the crust
-    c = v3(-.088, 1.478, .190); R = gira(-.30, -.22, .10); K = M.em(c, R, 1.12); K.grupo(.0016, (60, 60, 60), 3); K.elip((0, 0, 0), (.066, .066, .034), k=.01, tag='bolo'); K.elip((0, 0, .012), (.055, .055, .032), k=.012, tag='bolo'); K.anel((0, 0, .008), .0635, .0055, k=.01, tag='bolo', tira=True)
+    c = v3(-.070, 1.492, .185); R = gira(-.30, -.22, .10); K = M.em(c, R, .98); K.grupo(.0016, (60, 60, 60), 3); K.elip((0, 0, 0), (.066, .066, .034), k=.01, tag='bolo'); K.elip((0, 0, .012), (.055, .055, .032), k=.012, tag='bolo'); K.anel((0, 0, .008), .0635, .0055, k=.01, tag='bolo', tira=True)
     [K.cap((cos(a) * .008, sin(a) * .008, .046), (cos(a) * .066, sin(a) * .066, .020), .0040, .0055, .008, tira=True) for a in np.arange(8) * pi / 4 + .2]; [K.elip((cos(i * 2.4) * .050 * sqrt(i / 40), sin(i * 2.4) * .050 * sqrt(i / 40), .0435 - .012 * i / 40), (.0032, .0020, .0016), _rz(i), .001, 'semente') for i in range(40)]
-    q = v3(-.180, 1.408, .180); vem = un((.62, .72, .18)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .22, q, .042, .029, .02); mao(W_, q, vem, palma=(.45, -.45, -.75), lado=-1, abre=.55, tag='mao', k=1.05)
+    q = v3(-.158, 1.442, .186); vem = un((.62, .72, .18)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .22, q, .042, .029, .02); mao(W_, q, vem, palma=(.45, -.45, -.75), lado=-1, abre=.55, tag='mao', k=1.05)
     V = rb.Vista(M, CAM(-.30, .03, alvo=(-.012, 1.655, 0), abre=11.6)); F = fundo('#17473f', '#0c2a28', '#3f8472', 41)
     poe(F, V, pedras(pele=rb.Pedra('#f6dcc0', '#b06a42', .42), mao=rb.Pedra('#f8ecdc', '#b98a68', .55), lenco=rb.Pedra('#c8502c', '#5a160e', .5), bolo=rb.Pedra('#e2a044', '#7a3c10', .34), semente=rb.Pedra('#f7ead0', '#a07a4c', .5), cabelo=rb.Pedra('#7a4a2c', '#2c140a', .44), sobr=rb.Pedra('#6e432a', '#3a1c0e', .5)),
         campo='#123a36', z=.003, alto=.026)
-    farinha = lambda l: np.exp(-(((l - [-44, -34, 72]) / [15, 9, 26]) ** 2).sum(1)) * np.clip(1.1 + .9 * np.sin(l[:, 0] * .9 + 2 * np.sin(l[:, 1] * .7)) * np.sin(l[:, 1] * 1.3 + l[:, 0] * .4), 0, 1.6); B.pinta(F, V, 'pele', mancha((40, -30, 74), (19, 15, 30)), '#ff8e74', .42); B.pinta(F, V, 'pele', farinha, '#fffaf0', .75, True); B.pinta(F, V, 'pele', mancha((0, -40, 110), (11, 8, 20)), '#ff9a80', .30)
+    farinha = lambda l: np.exp(-(((l - [-44, -34, 72]) / [15, 9, 26]) ** 2).sum(1)) * np.clip(1.15 + .45 * np.sin(l[:, 0] * .30 + 1.5 * np.sin(l[:, 1] * .22)), 0, 1.5); B.pinta(F, V, 'pele', mancha((40, -30, 74), (19, 15, 30)), '#ff8e74', .42); B.pinta(F, V, 'pele', farinha, '#fffaf0', .75, True); B.pinta(F, V, 'pele', mancha((0, -40, 110), (11, 8, 20)), '#ff9a80', .30)
     return acaba_pintura(F)
 
 
@@ -296,8 +296,8 @@ def gaio():
         for k_ in (-1, 0, 1): Q.curva([no, no + (.045, dy * .6 + .006 * k_, dz), no + (.090, dy * .2 + .012 * k_ + .016, dz - .01), no + (.140, dy * 1.4 + .016 * k_ + .004, dz), no + (.185, dy * 1.1 + .020 * k_ + .020, dz)], [.005, .0075, .0085, .0085, .006], k=.004, tag='faixa', m=5)
     # the leather bands laced round his ribs, the strap of the shoulder, the whip in his fist
     T = B.B; T.grupo()
-    for i in range(9): y = -.198 - .0165 * i; T.fio(na_pele(B, [(sin(a) * .17, y - .014 * cos(a * 2) + .004 * sin(a * 3 + i), -.040 + cos(a) * .15) for a in np.linspace(-1.7, 1.7, 47)], .0035), .0072, .0015, 'couro')
-    for s in (-1, 1): [T.fio(na_pele(B, curva3([(s * (.112 + w), -.128, -.05), (s * (.106 + w), -.135, .03), (s * (.085 + w), -.170, .09), (s * (.062 + w), -.212, .12)], 6), .0042), .0068, .0015, 'couro') for w in (-.0065, .0065)]; T.elip(na_pele(B, [(s * .088, -.165, .085)], .008)[0], .0115, k=.002, tag='ouro')
+    for i in range(6): y = -.232 - .0185 * i; T.fio(na_pele(B, [(sin(a) * .17, y - .010 * cos(a * 2), -.040 + cos(a) * .15) for a in np.linspace(-1.7, 1.7, 47)], .0050, 4.), .0076, .0015, 'couro')
+    for s in (-1, 1): [T.fio(na_pele(B, curva3([(s * (.112 + w), -.128, -.05), (s * (.106 + w), -.135, .03), (s * (.085 + w), -.170, .09), (s * (.062 + w), -.222, .12)], 8), .0050, 3.), .0068, .0015, 'couro') for w in (-.0072, .0072)]; T.elip(na_pele(B, [(s * .088, -.165, .085)], .008)[0], .0115, k=.002, tag='ouro')
     q = v3(.165, 1.500, .120); vem = un((-.30, .75, .55)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .20, q, .044, .030, .02); c = mao(W_, q, vem, eixo=(.45, 1., -.25), lado=1, tag='mao', k=1.05); e = un((.45, 1., -.25))
     M.raiz.grupo(); M.raiz.fio([c - e * .075, c + e * .02, c + e * .16], [.0125, .0125, .0095], .002, 'couro'); [M.anel(c + e * t, .0125, .0030, eixo_y((0, 0, 1), e) if False else mira(e), tag='ouro') for t in (-.070, .062, .150)]
     M.curva([c + e * .16, c + e * .26 + (.02, 0, .0), c + e * .30 + (.09, -.06, .02), c + e * .20 + (.10, -.16, .03), c + (.055, -.12, .03), c + (.03, -.02, .035)], [.0070, .006, .005, .0045, .004, .003], k=.002, tag='couro', m=8)
@@ -322,7 +322,7 @@ def severo():
     q = rc.pessoa('um'); H['pregas'] = q['pregas']; H['T']['prega_costas'] = q['T']['prega_costas']; P.update(toga_h=4.5, toga_barriga=30, toga_x=100, toga_y=-160)
     C = cabeca_viva(H, 1.0, 0, -3.6, [((14, 17, 88), (12, 11, 22), (-1.6, -5.2, 1.6)), ((40, 21, 78), (16, 10, 22), (1.0, .6, 1.8)), ((0, -98, 80), (24, 16, 26), (0, 1.5, 3.0))], ([(8, 10.5), (17, 13.6), (27, 17), (37, 18.2), (47, 15), (55, 8)], dict(grosso=1.85, alto=2.3, n=150, treme=2.2)), (.12, .13, .02), 'curto', 'severo')
     M = rb.Massa(); B = Busto(M, C, (0, 1.7, 0)); Q = B.Q
-    q = v3(-.105, 1.512, .195); vem = un((.30, .80, .20)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .22 + v3(-.04, 0, -.02), q, .040, .027, .02); c = mao(W_, q, vem, eixo=(.15, .25, 1.), lado=-1, tag='mao'); bolsa(M, c + v3(.018, -.022, .022), .86)
+    q = v3(-.118, 1.500, .195); vem = un((.30, .80, .20)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .22 + v3(-.04, 0, -.02), q, .040, .027, .02); c = mao(W_, q, vem, eixo=(.15, .25, 1.), lado=-1, tag='mao'); bolsa(M, c + v3(.018, -.022, .022), .86)
     V = rb.Vista(M, CAM(-.24, .0, alvo=(-.004, 1.640, 0), abre=11.6)); F = fundo('#7a5a1c', '#3a2408', '#c09a40', 43)
     poe(F, V, pedras(pele=rb.Pedra('#eddcc4', '#8f6247', .42), mao=rb.Pedra('#eddcc4', '#8f6247', .42), labio=rb.Pedra('#c39078', '#7a4434', .4), cabelo=rb.Pedra('#cfc8bc', '#5e5148', .46), sobr=rb.Pedra('#4a3428', '#1a0f0a', .5), bolsa=rb.Pedra('#a03a20', '#3e100a', .40), pano=rb.Pedra('#8b95a0', '#2c3038', .5), iris=rb.Pedra('#5c6a70', '#20282c', .2)), campo='#3c2609', z=.003, alto=.026)
     B.pinta(F, V, 'pele', mancha((0, -38, 112), (10, 9, 16)), '#ff9a80', .30); return acaba_pintura(F)
@@ -371,7 +371,7 @@ def velho():
     C = cabeca_viva(H, 1.0, 0, 4.0, [((40, -28, 74), (18, 15, 26), (1.5, 3.0, 1.6)), ((36, 21, 80), (24, 9, 24), (0, 2.6, 0))], ([(9, 10.5), (17, 13.6), (27, 17.2), (37, 18), (47, 13.4), (56, 5)], dict(grosso=1.7, alto=2.6, n=130, treme=2.4)), (.02, -.02, .10), None, 'velho')
     M = rb.Massa(); B = Busto(M, C, (0, 1.7, 0)); Q = B.Q; cabeleira(B, 'calvo', 8); barba_viva(B, .050, 4)
     T = B.B; gola_de_pano(T, entre([(.066, -.150, -.110), (.082, -.112, -.040), (.090, -.135, .040), (.082, -.215, .090), (.074, -.330, .115)], [(.150, -.170, -.110), (.160, -.135, -.040), (.170, -.160, .030), (.165, -.235, .080), (.155, -.340, .105)], 7), .0125, 'toalha', seed=6); T.fio([(.074 + .012 * i, -.300, .130 - .001 * i) for i in range(8)], .0045, .003, 'faixa')
-    q = v3(-.150, 1.500, .130); vem = un((-.05, 1., .10)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .22 + v3(.02, 0, -.02), q, .043, .029, .02); mao(W_, q, vem, palma=(.45, 0, .9), lado=-1, dedos=[.04, .92, .96, 1.], abre=.9, tag='mao', k=1.05)
+    q = v3(-.166, 1.492, .130); vem = un((-.07, 1., .10)); W_ = M.em(tag='mao'); W_.grupo(); W_.cap(q - vem * .22 + v3(.02, 0, -.02), q, .043, .029, .02); mao(W_, q, vem, palma=(.45, 0, .9), lado=-1, dedos=[.04, .92, .96, 1.], abre=.9, tag='mao', k=1.05)
     V = rb.Vista(M, CAM(-.30, .02, alvo=(-.014, 1.650, 0), abre=11.8)); F = fundo('#74301c', '#30100c', '#c0703c', 45)
     poe(F, V, pedras(pele=rb.Pedra('#f0cfae', '#9c5636', .40), mao=rb.Pedra('#f0cfae', '#9c5636', .42), labio=rb.Pedra('#cf8a72', '#8a4434', .4), cabelo=rb.Pedra('#f6f0e4', '#94806c', .46), barba=rb.Pedra('#f8f2e6', '#9a8672', .46), sobr=rb.Pedra('#f6efe2', '#8c7864', .46), toalha=rb.Pedra('#e8dcc4', '#7c6248', .5), faixa=rb.Pedra('#8c2a22', '#3c0c0e', .5), pano=rb.Pedra('#5f7f6a', '#1f3428', .5), iris=rb.Pedra('#4a7690', '#18303c', .2)), campo='#38140e', z=.003, alto=.026)
     B.pinta(F, V, 'pele', mancha((40, -28, 74), (17, 13, 28)), '#ff8468', .40); B.pinta(F, V, 'pele', mancha((0, -38, 112), (14, 10, 18)), '#ff7c64', .42); return acaba_pintura(F)
