@@ -578,14 +578,14 @@ Vidro._jan = _jan
 
 
 def folha_viva(V, P, larg, z=.04, verde=('#3d7a1c', '#9fd038'), luz=1., veios_=8, rasgo=None):
-    """A leaf with the light coming through it: P its spine (points), larg its widths."""
+    """A leaf with the light coming through it: P its spine (points), larg its widths; veios_=0: a petal."""
     S = mo.curva(np.asarray(P, float), 12); n = len(S); t = np.linspace(0, 1, n); W = np.interp(t, np.linspace(0, 1, len(larg)), larg); T = np.gradient(S, axis=0)
-    T /= np.hypot(*T.T)[:, None]; N = np.stack([-T[:, 1], T[:, 0]], 1); se = 1 + .05 * np.sin(np.arange(n) * 2.1)
+    T /= np.hypot(*T.T)[:, None]; N = np.stack([-T[:, 1], T[:, 0]], 1); se = 1 + (.05 if veios_ else .012) * np.sin(np.arange(n) * (2.1 if veios_ else .7))
     A, B = S + N * (W * se)[:, None], S - N * (W * se)[:, None]; f = mo.via(np.concatenate([A, B[::-1]]), True)
     if rasgo: f = skia.Op(f, mo.via(rasgo, True), skia.PathOp.kDifference_PathOp)
     ner = [S] + [np.array([S[i], S[i] + N[i] * s * W[i] * .55 + T[i] * W[i] * .42, S[i] + N[i] * s * W[i] * .97 + T[i] * W[i] * .75]) for i in np.linspace(n * .06, n * .86,
         veios_).astype(int) for s in (-1, 1)]
-    ve = V.masc(*[mo.fita(q, [.0042, .0022] if i == 0 else [.0026, .0010]) for i, q in enumerate(ner)]); ve2 = V.borra(ve, .004)
+    ve = V.masc(*[mo.fita(q, [.0042, .0022] if i == 0 else [.0026, .0010]) for i, q in enumerate(ner)]); ve2 = V.borra(ve, .004); ve = ve if veios_ else ve * .15
     h = -V.borra(ve, .0025) * .0040 + V.ruido(.012, 77, 2) * .0008
     r = placa(V, f, verde[0], z, (-.5, .6), .003, 1.1, .05, .45, bossa=None); m = V.masc(f); q = np.clip(.55 + V.ruido(.10, 78, 3) * .5 + ve2 * .5, 0, 1.3)
     V.poe(m, (cl(verde[0]) + (cl(verde[1]) - cl(verde[0])) * q[..., None]) * luz); V.poe(m * ve, cl(mix(verde[1], '#fff3b0', .55)) * luz, .75)
@@ -702,12 +702,19 @@ def rainha():
     for x, y, r, n in ((.215, .765, .058, 5), (.325, .838, .054, 5), (.448, .862, .056, 5), (.570, .838, .056, 5), (.678, .770, .062, 6), (.752, .655, .058, 5), (.040, .600, .050, 4)):
         camara_de_ovos(V, x, y, r, n)
     lz = [((-.50, .72, .55), '#ffe8cc', 2.2), ((.5, .75, .15), '#ffb870', 1.1), ((.6, -.35, .4), '#e8703a', .9)]; am = ambiente('#f0a050', (.25, .55), 1.5, .40)
+    # behind her head, the glory of a queen: a dandelion someone blew on and that did not come apart
+    dente_de_leao(V, .285, .520, .285)
     # the mound she lies on, and those who serve her, bowed
     C = Corpo(V); d = C.materia('#4a2a1c', .05, .9, .06)
     C.elip(Posto(0, 0, 1, persp=0), (.47, .020, -.10), (.62, .172, .24), d, bossa=lambda a, b, c: .0016 * np.sin(a * 70 + 9 * np.sin(c * 6)) * np.cos(c * 30)); C.pinta(lz, am)
     V.z = np.minimum(V.z, .02)
+    # petals of a rose, laid for her
+    for x, y, a, c, w in ((.10, .150, .10, .150, .046), (.62, .165, -.12, .160, .044), (.36, .150, .02, .170, .042), (.22, .085, .12, .190, .052), (.50, .080, -.06, .190, .054),
+        (.74, .085, -.10, .150, .050)):
+        folha_viva(V, [(x - c * .5 * cos(a), y - c * .5 * sin(a)), (x, y + .012), (x + c * .5 * cos(a), y + c * .5 * sin(a))], [.012, w * .8, w, w * .8, .016], .022,
+            ('#5e0a22', '#c22a48'), .85, 0)
     # herself: she lies turned away and looks back at us, the head high, the great belly before her like the train of a dress, lit by what she carries in it
-    C = Corpo(V); M = pele(C, '#2a100d', '#54190f', '#461a10', '#ffb060', '#f09a50'); P = Posto(.385, .305, .60, gira(pi + .62, .08, -.20), .06, .55); kc = 1.72
+    C = Corpo(V); M = pele(C, '#2a100d', '#451309', '#461a10', '#ffb060', '#d97a3a'); P = Posto(.385, .305, .60, gira(pi + .62, .08, -.20), .06, .55); kc = 1.72
     pt = {('f', -1): [(.17, .03, -.045), (.19, 0, -.09), (.31, .09, -.20), (.36, -.09, -.22), (.42, -.20, -.23)],
         ('f', 1): [(.17, .03, .045), (.19, 0, .09), (.29, .11, .22), (.38, -.08, .24), (.45, -.19, .24)],
         ('m', -1): [(.07, .02, -.045), (.07, 0, -.10), (.10, .13, -.26), (.13, -.05, -.34), (.17, -.17, -.36)],
@@ -716,12 +723,30 @@ def rainha():
         antena=[[(.155, .185, .100), (.27, .235, .13), (.36, .15, .15)], [(.150, .190, .100), (.26, .265, .12), (.37, .225, .13)]], olho=1.22)
     coroa(C, H, kc, C.materia(FOLHA_OURO, .9, .26, .10, LAMBAR, None, 1), C.materia('#b01c2c', 1.6, .10, .8, '#ff5a4a')); V.vezes(1 - V.sombra_chao(C, (.012, -.020), .020) * .5)
     mv = C.pinta(lz, am, sombra=.10); v = (C.mat == M['ventre']) & mv
-    V.g[v] += (np.clip(C.n[..., 2], 0, 1)[v] ** 2.5 * (.35 + .65 * np.clip(-C.n[..., 1][v] + .4, 0, 1)))[:, None] * cl('#ff8a3a') * .13; pelos(V, C, 260, .008)
+    V.g[v] += (np.clip(C.n[..., 2], 0, 1)[v] ** 2.5 * (.35 + .65 * np.clip(-C.n[..., 1][v] + .4, 0, 1)))[:, None] * cl('#ff8a3a') * .13
+    ov = np.zeros_like(V.X); g = np.random.default_rng(12)
+    gx_, gy_ = np.where(v)[1].mean() / V.px, V.h - np.where(v)[0].mean() / V.px   # (the eggs she carries, seen through her as through a paper lantern)
+    for i in range(13): a = i * 2.4; q = .034 * np.sqrt(i); ov = np.maximum(ov, V.masc(bola(gx_ + cos(a) * q * 1.15, gy_ + sin(a) * q * .8 - .01, .017, .024, n=20), borrao=.0045))
+    V.brilha(ov * v, '#ffb45e', .42); V.brilha(V.borra(ov, .03) * v, '#ff8a3a', .22); pelos(V, C, 260, .008)
     C = Corpo(V); M = pele(C, '#1a0a07', '#2a100a', '#34140a')
     [formiga(C, Posto(x, y, k, gira(a, 0, r), .16, .3), M, cab=(0, 0, -.35), passo_=x * 50, dentes=0) for x, y, k, a,
         r in ((.095, .115, .190, .55, .10), (.300, .062, .215, .75, .05), (.670, .080, .205, pi - .65, -.04))]
     V.vezes(1 - V.sombra_chao(C, (.004, -.010), .008) * .5); C.pinta(lz, am, sombra=.05); pelos(V, C, 120, .006)
     pano(V, k=.07, seed=33); return V.pronto(1.05)
+
+
+def dente_de_leao(V, x, y, r, n=120, k=.5, cor='#ffe6b8', seed=8):
+    """The clock of a dandelion with the light behind it: stalks from one heart, and on each a little parasol of threads."""
+    g = np.random.default_rng(seed); haste, fio = ([], []), ([], [])
+    for i in range(n):
+        c = 1 - 2 * (i + .5) / n; a = i * 2.39996 + g.normal(0, .06); s = np.sqrt(1 - c * c); d = np.array([cos(a), sin(a)]); o = np.array([x, y]); L = r * g.uniform(.76, .84)
+        j = int(c > 0)
+        p = o + d * s * L; haste[j].append(np.array([o + d * s * r * .10, p])); b = a + g.normal(0, .10)
+        for q in np.linspace(-1.05, 1.05, 11):   # (a parasol seen from the side at the rim, from above in the middle)
+            e = np.array([cos(b + q), sin(b + q)]) * s + np.array([cos(b + q * 3), sin(b + q * 3)]) * (1 - s) * .8; fio[j].append(np.array([p, p + e * r * .19 * g.uniform(.85, 1.1)]))
+    for j, f in ((0, .5), (1, 1.)):
+        V.brilha(V.masc(*haste[j], traco=.0013, fecha=False), cor, k * .55 * f); V.brilha(V.masc(*fio[j], traco=.0008, fecha=False), cor, k * f)
+    V.brilha(V.sopro(x, y, r * .75), cor, k * .16); V.brilha(np.exp(-((np.hypot(V.X - x, V.Y - y) / r - .92) / .12) ** 2), cor, k * .10)
 
 
 def coroa(C, H, k, ouro_, gema=None, r=.079, pontas=7):
