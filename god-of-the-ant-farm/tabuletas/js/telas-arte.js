@@ -170,14 +170,14 @@
   // põe a cara num elemento quando ele aparece na tela (o Álbum tem 179: só as que se veem)
   const vista = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { vista.unobserve(e.target); pinta(e.target); } }, { rootMargin: '240px' });
   const pinta = el => { const d = el._face; if (!d) return; A.face(d.id, d.w, d.o).then(cv => { if (el._face !== d) return; const c = document.createElement('canvas'); c.width = cv.width;
-    c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); el.replaceChildren(c); el.classList.add('pronta'); }).catch(e => T.erro('telas.pinta', e)); };
+    c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); const v = el.querySelector('canvas'); if (v) v.remove(); el.append(c); el.classList.add('pronta'); }).catch(e => T.erro('telas.pinta', e)); };
   A.poe = (el, id, larg, o) => { const w = Math.round(larg * Math.min(2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1)); el._face = { id, w: Math.max(64, w), o: o || {} };
     if (vista && !(o && o.ja)) vista.observe(el); else pinta(el); };
   // <span class="tab-peq" data-face="id" data-ouro data-w="96"> dentro de um html: um passe só liga todas
   A.liga = raiz => { for (const el of raiz.querySelectorAll('[data-poder]')) ligaPoder(el); for (const el of raiz.querySelectorAll('[data-face]')) if (!el._face) A.poe(el, el.dataset.face,
     +el.dataset.w || 96, { ouro: el.dataset.ouro === '1' }); };
   A.peq = (id, w, o) => { o = o || {}; const c = T.carta(id); return `<span class="tab-peq r-${c ? c.rar : 'comum'} ${o.classe || ''}" data-face="${id}" data-w="${w}" data-ouro="${o.ouro ? 1 :
-    0}" style="--w:${w}px"></span>`; };
+    0}" style="--w:${w}px;--cor:${c ? A.cor(c.povo) : '#5a3a22'}">${c ? A.selo(c.povo) : ''}</span>`; };   // (o selo guarda o lugar até a figura chegar)
   // o sinal de um poder: o do T.Tabuleta (os mesmos da tábua); sem ele, uma centelha
   A.poder = p => `<i class="sinal" data-poder="${p}">${A.icone('raio')}</i>`;
   const ligaPoder = el => { if (el._p || !(T.Tabuleta && T.Tabuleta.icone)) return; el._p = 1; T.tenta('telas.poder', () => { const c = T.Tabuleta.icone(el.dataset.poder, 56,
