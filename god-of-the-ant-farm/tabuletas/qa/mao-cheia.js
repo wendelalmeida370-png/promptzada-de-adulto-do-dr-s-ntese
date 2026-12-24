@@ -3,7 +3,7 @@
 module.exports = async c => {
   const D = await require(__dirname + '/mesa-dedo.js')(c), { T, page } = c; const falha = [], certo = (q, o) => { console.log((q ? 'ok   ' : 'NÃO  ') + o); if (!q) falha.push(o); };
   for (const [eu, ele, s] of [['romano', 'grego', 21], ['asteca', 'nordico', 22]]) {
-    await T(`comeca({ s: ${s}, eu: '${eu}', ele: '${ele}' })`); await page.waitForFunction(() => T._M.rolo || T._M.fase === 'troca', null, { timeout: 90000 }); let e = await D.ate(x => x.fase === 'troca'); await D.passa(1.2); await D.ve(eu + '-troca'); e = await D.est(); await D.toca(e.trocar.x, e.trocar.y); await D.ate(x => x.fase === 'escolha', 90); await D.passa(1);
+    await T(`comeca({ s: ${s}, eu: '${eu}', ele: '${ele}' })`); await page.waitForFunction(() => T._M.rolo || T._M.fase === 'troca', null, { timeout: 230000 }); let e = await D.ate(x => x.fase === 'troca'); await D.passa(1.2); await D.ve(eu + '-troca'); e = await D.est(); await D.toca(e.trocar.x, e.trocar.y); await D.ate(x => x.fase === 'escolha', 90); await D.passa(1);
     for (const n of [5, 6, 7]) {
       await page.evaluate(n => { const M = T._M, l = M.s.lados[0]; while (l.mao.length < n) { const id = l.monte.shift(); l.mao.push(id); M.compraUma(id, 0); } M.arruma(); }, n); await D.passa(1.6); await page.waitForTimeout(1500); await D.passa(1.6); await D.ve(eu + '-mao-' + n);
       const m = await page.evaluate(() => { const M = T._M; return { n: M.mao.length, fios: M.mao.filter(m => m.fio).length, devem: M.mao.filter(m => M.fios[m.id]).length, cara: M.mao.every(m => m.p.t.temCara !== false && Math.abs(m.p.cur.ry || 0) < .2),

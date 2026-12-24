@@ -72,7 +72,7 @@
       for (const n of ['pointerup', 'pointercancel', 'pointerleave']) no.addEventListener(n, () => clearTimeout(segura)); for (const s of ['.ed-poco', '.ed-vinte']) q(s).addEventListener('scroll',
       () => clearTimeout(segura), { passive: true }); no.addEventListener('contextmenu', ev => ev.preventDefault()); limpa(() => clearTimeout(segura));
     const nome = q('.ed-nome input'); nome.addEventListener('change', guarda); nome.addEventListener('keydown', ev => { if (ev.key === 'Enter') nome.blur(); });
-    ac({ voltar: () => { guarda(); fim({ ir: 'baralho', depois: o.depois }); }, aba: x => { aba = x.dataset.p; poeBaixo(); q('.ed-poco').scrollTop = 0; },
+    ac({ voltar: () => { guarda(); fim(o.direto && o.depois || { ir: 'baralho', depois: o.depois }); }, aba: x => { aba = x.dataset.p; poeBaixo(); q('.ed-poco').scrollTop = 0; },
       tira: x => { if (segurou) return; l = l.filter(id => id !== x.dataset.id); guarda(); poeCima(); marca(); }, poe: x => { if (segurou) return; const id = x.dataset.id;
         if (l.includes(id)) l = l.filter(y => y !== id); else { const c = K.cabe(l, id, l.length ? povo : null); if (c !== true) { S.aviso(c); return; } l.push(id); } guarda(); poeCima(); marca(); },
       monta: () => { const antes = l.slice(), m = K.montaMeu(e, aba === 'formigas' ? povo : aba); if (K.confere(m.cartas) !== true) { S.aviso(faltaPovo(e, m.povo), { classe: 'baixo' }); return; } l = m.cartas; guarda(); poeCima(); marca(); S.som('arca.sobem'); const d = q('.ed-diz');

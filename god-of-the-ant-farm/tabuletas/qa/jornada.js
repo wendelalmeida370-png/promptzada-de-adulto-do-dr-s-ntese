@@ -107,6 +107,21 @@ parte('n7 velho, estranho, estragado');
     tipo: 'livre' }); G.junta(c, g); } } catch (e) { ok(false, 'quebrou com ' + k + ': ' + e.message); } } for (let i = 1; i < 40;
     i++) ok(G.confere(s.slice(0, Math.floor(s.length * i / 40))) === null, 'cortado no meio é recusado'); }
 
+parte('n7b o nó paga, a saída cedo não, o porquê medido, os destinos na mesa');
+{ const nasce = () => { const g = G.novo({ aparelho: 'x' }); J.fezLicao(g); J.escolhe(g, 'asteca'); return g; }, joga = (g, res) => { const p = J.partida(g, { rival: 'tita', tipo: 'livre', forca: 2 }); return J.recebe(g, p, Object.assign({ vence: 0, gloria: [9, 5], por: 'gloria', conta: { rodadas: 7 } }, res)); };
+  const po = r => r.premios.filter(x => x.t === 'po').reduce((a, x) => a + x.n, 0), con = r => (r.premios.find(x => x.t === 'colar') || { n: 0 }).n; const a = joga(nasce(), { vale: 1 }), b = joga(nasce(), { vale: 2 }), c = joga(nasce(), { vale: 4 });
+  ok(po(b) === 2 * po(a) && po(c) === 4 * po(a), 'o pó vezes o nó: ' + [po(a), po(b), po(c)]); ok(con(a) === 2 && con(b) === 4 && con(c) === 8, 'as contas vezes o nó'); ok(c.premios.some(x => x.t === 'arca'), 'no ×4, uma arca');
+  const d1 = joga(nasce(), { vence: 1, vale: 1 }), d2 = joga(nasce(), { vence: 1, vale: 4 }); ok(po(d1) === po(d2) && con(d1) === con(d2) && po(d1) > 0, 'quem perde não paga o nó'); const cedo = joga(nasce(), { vence: 1, por: 'desiste', conta: { rodadas: 2 } });
+  ok(po(cedo) === 0 && con(cedo) === 0, 'levantar-se cedo não paga nada');
+  // o segundo povo: à terceira vitória, dois à escolha; quem já tem os seis (a vida de antes) não vê nada
+  const g = nasce(); let viu = null; for (let i = 0; i < 6 && !viu; i++) { joga(g, {}); viu = J.segundo(g); if (g.contas.vitorias < 3) ok(!viu, 'antes da terceira, nada'); } ok(viu && viu.length === 2 && !viu.includes('asteca') && g.contas.vitorias === 3, 'na terceira vitória, dois povos');
+  J.levaSegundo(g, viu[0]); ok(!J.segundo(g) && K.confere(K.montaMeu(g, viu[0]).cartas) === true, 'e o baralho dele já dá para jogar'); ok(igual(G.confere(JSON.stringify(g)).jornada.segundo, viu[0]), 'e fica guardado');
+  // o porquê da derrota: uma frase curta, tirada da conta
+  const p = J.partida(nasce(), { rival: 'tita', tipo: 'livre', forca: 2 }), f = c => J.medida(p, { vence: 1, por: 'gloria', gloria: [6, 13], conta: Object.assign({ chamas: [0, 0], milagre: 1, acesas: 3 }, c) });
+  ok(/Sobraram 5 chamas/.test(f({ chamas: [5, 0] })), f({ chamas: [5, 0] })); ok(/milagre/.test(f({ milagre: 0 })), f({ milagre: 0 })); ok(/três oferendas mais caras/.test(f({ levou: [{ k: 'anfora', v: 1 }], levouEle: [{ k: 'coroa', v: 4 }, { k: 'lira', v: 2 }, { k: 'flauta', v: 2 }] })), 'as três mais caras'); ok(J.medida(p, { vence: 0 }) === '', 'na vitória, nada');
+  // toda mesa da Jornada tem dois destinos possíveis
+  let menos = 0; for (const eu of K.SEIS) { const h = G.novo({ aparelho: 'y' }); J.fezLicao(h); J.escolhe(h, eu); for (const r of Object.keys(J.RIVAIS)) { if (r === 'velho' || r === 'deus') continue; const q = J.partida(h, { rival: r, tipo: 'livre', forca: 2 }); if (J.pares(q.voce.baralho, q.outro.baralho).length < 2) menos++; } } ok(menos === 0, 'mesas com menos de dois destinos: ' + menos); }
+
 parte('n8 as falas');
 for (const k of Object.keys(J.RIVAIS)) for (const m of T.Falas.MOMENTOS) { const l = T.Falas.de(k)[m]; ok(l && l.length >= 3 && new Set(l).size === l.length && l.every(f => [...f].length <= 70 &&
   f === f.trim()), 'as falas de ' + k + ' em ' + m); const a = T.Falas.diz(k, m), b = T.Falas.diz(k, m); ok(a && b && a !== b, 'não repete a última'); }

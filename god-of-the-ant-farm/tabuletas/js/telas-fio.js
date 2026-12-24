@@ -48,8 +48,8 @@
         const { res, r, fz, nl } = pm; pm = null; if (T.Mesa && T.Mesa.sai) T.tenta('telas.sai', () => T.Mesa.sai()); camara('fim', 1.2);
         const x = await S.abre('resultado', { partida: p, res, r }); if (eu !== anda) return null; e.porMostrar = null; T.Guarda.grava();
         const abriu = r.premios.find(y => y.t === 'abre'), venceuJ = p.tipo === 'jornada' && r.venceu && r.premios.some(y => ['tabuleta', 'reliquia', 'dourada'].includes(y.t));
-        if (x && x.ir === 'prox') { const n = J.proximo(e); return n ? { ir: 'antes', alvo: { rival: n.k, tipo: 'jornada' }, terra: n.povo } : { ir: 'jornada' }; }
-        if (x && x.ir === 'mexe') return { ir: 'baralho', id: e.ativo, depois: p.tipo === 'livre' ? { ir: 'livre' } : { ir: 'antes', alvo } };
+        if (x && x.ir === 'prox') { const n = J.proximo(e); const v2 = n ? { ir: 'antes', alvo: { rival: n.k, tipo: 'jornada' }, terra: n.povo } : { ir: 'jornada' }; return J.segundo(e) ? { ir: 'segundo', depois: v2 } : v2; }
+        if (x && x.ir === 'mexe') return { ir: 'edita', id: e.ativo, direto: 1, depois: p.tipo === 'livre' ? { ir: 'livre' } : { ir: 'antes', alvo } };
         if (x && x.ir === 'outra') {                          // a mesma mesa; vencida, vira livre; nos Jogos, a série continua
           const est = J.estado(e, p.rival), tipo = p.tipo === 'jogos' && !e.jornada.jogos[p.povo] ? 'jogos' : p.tipo === 'jornada' && est === 'vez' ? 'jornada' : p.rival === 'deus' ? 'vidro' :
             'livre'; alvo = Object.assign({}, alvo, { tipo, baralho: e.ativo }); if (tipo === 'livre' && !alvo.forca) alvo.forca = p.forca; p = J.partida(e, alvo); continue;

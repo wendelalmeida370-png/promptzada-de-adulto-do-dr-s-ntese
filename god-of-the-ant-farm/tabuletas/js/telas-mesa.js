@@ -24,7 +24,7 @@
       po = r.premios.filter(x => x.t === 'po').reduce((s, x) => s + x.n, 0);
     const colar = r.premios.find(x => x.t === 'colar'), serie = r.premios.find(x => x.t === 'serie'), abre = r.premios.filter(x => x.t === 'abre'), mel = cx.melhor && T.CARTAS[cx.melhor.id ||
       cx.melhor] ? (cx.melhor.id ? cx.melhor : { id: cx.melhor }) : null, arcas = g().arcas.length;
-    const nos = r.nos > 1 && v ? r.nos : 0, medida = v ? '' : J.medida(p, res), prox = v && p.tipo === 'jornada' && !arcas ? J.proximo(g()) : null;
+    const nos = r.nos > 1 && v ? r.nos : 0, medida = v ? '' : J.medida(p, res), prox = v && p.tipo === 'jornada' ? J.proximo(g()) : null;
     S.musica(v ? 'vitoria' : 'derrota'); no.classList.add(v ? 'venceu' : 'perdeu');
     const feito = mel && (mel.txt || (mel.pontos ? 'levou ' + mel.pontos + ' de glória' : mel.f ? 'chegou a ' + mel.f + ' de força' : 'a melhor da partida'));
     no.innerHTML += `<i class="r-raios" aria-hidden="true"></i><div class="r-corpo rola"><div class="r-topo"><h1 class="nome ouro-batido">${v ? 'Vitória!' : 'Hoje não'}</h1>
@@ -40,7 +40,7 @@
       ${abre.map(x => `<p class="r-abre"><span class="lacre">${A.icone('estrela')}</span><span>${T.esc(x.txt)}</span></p>`).join('')}
       ${mel ? `<button class="r-melhor painel" data-ac="melhor" data-id="${mel.id}" data-som="tabuleta">${A.peq(mel.id, 58, { ja: 1, ouro: K.dourada(g(),
         mel.id) })}<span><small>A tabuleta da partida</small><b class="nome">${T.esc(T.CARTAS[mel.id].nome)}</b><em>${T.esc(feito)}</em></span></button>` : ''}</div>
-      <div class="pe"><div class="lado-a-lado">${prox ? `<button class="botao" data-ac="segue">Ver o mapa</button><button class="botao ouro" data-ac="prox">Contra ${T.esc(prox.nome)}</button>` :
+      <div class="pe"><div class="lado-a-lado">${prox && arcas ? `<button class="botao" data-ac="prox">Contra ${T.esc(prox.nome)}</button><button class="botao ouro" data-ac="segue">${arcas > 1 ? 'Abrir as arcas' : 'Abrir a arca'}</button>` : prox ? `<button class="botao" data-ac="segue">Ver o mapa</button><button class="botao ouro" data-ac="prox">Contra ${T.esc(prox.nome)}</button>` :
         `<button class="botao ${v || arcas ? '' : 'ouro'}" data-ac="outra">${v ? 'Outra' : 'Outra vez'}</button>${!v && !arcas ? '<button class="botao" data-ac="mexe">Mexer no baralho</button>' : `<button class="botao ouro" data-ac="segue">${arcas ?
         (arcas > 1 ? 'Abrir as arcas' : 'Abrir a arca') : 'Seguir'}</button>`}`}</div>${!v && !arcas ? '<button class="r-sai" data-ac="segue">Voltar ao mapa</button>' : ''}</div>`;
     // o que se ganhou chega um por um; um toque mostra tudo
