@@ -189,3 +189,7 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
    - na dupla, a mão dela com manchas em degraus → não é a forma: é a luz do estúdio, com poucas direções a fazer a sombra da caneca; as fotos juntam agora seis voltas da mesma luz
    - o braço dele visto só: as marcas dos dedos dela com a beira dura, como botões → a carne arredonda na beira (1,9 mm em vez de 0,8)
    - o resto ganhou das de antes em todas: as juntas já não são canos, o indicador dela assenta inteiro, o dorso dele tem veias lisas que mergulham no punho
+50. **As fotos de novo, com a luz em seis voltas**
+   - as manchas em degraus na mão dela foram embora: eram da luz
+   - as marcas dos dedos no braço dele visto só estão mais moles, mas ainda se leem como marcas; com a mão dela posta, ficam tapadas → fica assim, dito
+   - o polegar, no mais perto, ainda tem riscos leves de sombra ao lado da unha → fica dito
