@@ -59,6 +59,9 @@ como ela está quase sempre; e, para quem vive o corpo do preso, é o relógio: 
 1. **A árvore das amarras.** À porta de cada cadeia, um tronco com a amarra de cada pessoa que cumpriu e saiu. Os gregos faziam-no de
    verdade, no bosque de Fliunte (Pausânias 2.13 [H §1.2]). Uma cadeia nova tem o tronco limpo; uma antiga e justa está coberta. Lê-se da rua,
    sem uma palavra: **daqui se sai.**
+
+   ![À porta de uma cadeia: a árvore das amarras e a visita à janela](onda-c/cadeia-fora.png)
+
 2. **O sol na cela, com alguém dentro.** De manhã na palha, ao meio-dia na coisa que se espera, à tarde na parede, onde estão os traços
    dele: um, dois, nunca mais de três, porque a maior pena deste mundo são três dias (`js/crime.js:75–82`). E, no chão, um desenho pequeno de
    cada um que ali passou: um barco, um pássaro, uma casa.
@@ -128,7 +131,7 @@ escudos. É essa conta que faz de um quarto com camas um lugar vivo.
   teve; senão, corda.
 - **O chão.** Riscos na laje junto do banco: um tabuleiro de jogo, um barco, uma casa (em Corinto acharam-se assim [H §2.2]).
 - **O quartel.** O eixo de Óstia: o pátio, o arco de madeira, e ao fundo **o estandarte por cima da arca do soldo**, com a boca do teto que o
-  acende das 10h20 às 14h07. A arca está fechada; abre-se no dia em que o livro paga.
+  acende das 10h29 às 13h58. A arca está fechada; abre-se no dia em que o livro paga.
 - **Por fora.** Bloco baixo de pedra grande, quase cego, com a porta funda e o degrau para baixo. O quartel: muro com portão de duas folhas.
 - **A palavra.** Um estrado de madeira que se arma no dia e uma cadeira dobrável.
 - **As três bolsas.** Pobre: uma loja emparedada, reboco sem cor, corda, tampa de tábua. Remediada: o vermelho até à cintura, banco de pedra.
@@ -247,8 +250,8 @@ uma torre cega, e sabe-se já ali em baixo); a **palha de quem dorme** e o prego
 - **A subida:** quatro lanços íngremes de 2,75 m, com 0,65 × 0,60 de vão, um de cada lado, com alçapão. O corpo sobe a 0,55 m/s
   (`js/avatar.js:128–131`): 26 s até ao alto. Não há elevador nem corte: os 26 s são metade do presente.
 - **O parapeito** a 0,90 m (o que o `terraceShell` já faz, `js/int-familias.js:451`), quatro lugares de vigiar, um para cada lado.
-- **Por povo**, seis silhuetas que se conhecem ao longe: romana quadrada com varanda de madeira a 9 m; grega redonda de pedra lavrada, que
-  afina; egípcia branca e inclinada, com merlões redondos; asteca baixa (9 m), três degraus e uma casinha em cima; nórdica de toras, com o
+- **Por povo**, seis silhuetas que se conhecem ao longe: romana quadrada com varanda de madeira a 9 m; grega esbelta, de pedra lavrada, que
+  afina e acaba num abrigo de colunas curtas; egípcia de adobe claro, inclinada, com a cimalha larga e merlões redondos; asteca baixa (9 m), três degraus e uma casinha em cima; nórdica de toras, com o
   abrigo aberto dos quatro lados; das primeiras cidades, um tronco grosso de pedra e barro, com mãos na cal.
 - **A torre do sinal, de 8 m, só na capital**: 14 m até ao piso de cima, dois que dormem, o relógio de água e **o quadro das torres vistas**: uma
   mesa com uma pedrinha para cada torre que dali se vê, posta na direção certa. É a porta que fica escrita para a rede dos fogos (patch 33).
@@ -291,7 +294,7 @@ juiz (patch 34) fica pronto.
 | CA12 / CA8 | o assento | 11h14 / 11h11 | 13h13 / 13h16 | 81 / 84 |
 | CN12 / CN8 | a balança | 10h52 / 10h49 | 13h35 / 13h38 | 110 / 114 |
 | CC12 / CC8 | a mó | 11h00 / 11h03 | 13h25 / 13h23 | 98 / 94 |
-| QR12, QE12, Q16 | o estandarte | 10h20 a 10h30 | 13h57 a 14h07 | 139 a 152 |
+| QR12, QE12, Q16 | o estandarte | 10h24 a 10h30 | 13h57 a 14h03 | 139 a 147 |
 | QN12 | o fogo comprido | 11h15 | 13h12 | 78 |
 
 **Cabem?** As 31 plantas passaram no programa: nenhuma peça sobre outra, nenhuma fora da sala, e um corpo de 0,64 m chega a pé, da rua, a
@@ -335,6 +338,24 @@ mundo der.
 
 **Os cativos que já existem num mundo guardado.** No primeiro dia depois de abrir (nunca no load, L-419), os menores saem: com um parente
 adulto livre, vão para a casa dele; com os pais cativos ali, para casa de alguém pela `G.Tutela.adota`, e visitam os pais à cerca.
+
+**O menor, porta por porta.** O `Wr.enslave` passa a responder `true` ou `false`, e recusa quem não é `G.Vg.grown`. Não chega: quase todas as portas mudam a
+cidade da pessoa logo na linha seguinte, sem perguntar. Cada uma tem de ler a resposta, e o menor tem de ter para onde ir:
+
+| Porta | Hoje | O que passa a acontecer a quem tem menos de 18 |
+|---|---|---|
+| `js/war.js:333` a conquista | cativo, sem casa | fica livre, da cidade nova, **na sua casa**, com os seus (é o que já acontece aos que Roma faz cidadãos) |
+| `:622` a guerra florida | é escolhido **por** ter menos de 16 | o bando que captura não o toma por alvo: **nem golpe, nem laço** (só tirar a condição da idade faria com que o ferissem para matar) [K 1] |
+| `:832` a leva de presos | serve quem tem 4 anos ou mais | só gente crescida |
+| `:839` → `Wr.capture` (`:366`) | levado | recusa antes de largar a tarefa dele e de mudar a cidade |
+| `js/politics.js:744` um povo que se desfaz | cativo desde os 14 | vai com a família, livre |
+| `js/village.js:2459` perdido em terra inimiga | cativo | fica nessa cidade, livre; o dia da cidade dá-lhe quem o crie |
+| `js/fleets.js:481, 506` navio tomado, náufrago de batalha | cativo na capital do outro | desembarca livre, igual |
+| `js/expeditions.js:861` quem fica para trás | cativo | não se escolhe um menor; se só houver menores, ninguém fica |
+| `js/expeditions.js:1405` náufrago | cativo | o ramo do hóspede, que já lá está: água, comida e um canto perto do fogo |
+
+**Quem fica cativo em casa** precisa de guardar o `v.home`: o `Wr.enslave` só o apaga (`js/war.js:362`) quando a pessoa é levada. Quem reparte camas e quem conta
+moradores continua a vê-lo em casa; quem conta **livres** não o conta.
 
 ### 3.2 Causa → o que se vê → onde → quem lê
 
@@ -566,8 +587,8 @@ de longe ficam iguais de uma vez**. Hoje a cadeia, o quartel e a torre são a me
 | Povo | Cadeia | Quartel | Torre |
 |---|---|---|---|
 | romano | bloco baixo de pedra, quase cego, porta funda, degrau para baixo | muro e portão de duas folhas; o frontão ao fundo do pátio | quadrada, 11,2 m, varanda de madeira a 9 m |
-| grego | muro liso, porta larga recuada, banco de fora | pórtico de seis colunas sobre a rua | redonda, de pedra lavrada, afina para cima |
-| egípcio | recinto de adobe inclinado, um portão baixo | dois panos inclinados e as hastes | branca, inclinada, merlões redondos |
+| grego | muro liso, porta larga recuada, banco de fora | pórtico de seis colunas sobre a rua | esbelta, de pedra lavrada, afina para cima; abrigo de colunas curtas |
+| egípcio | recinto de adobe inclinado, um portão baixo | dois panos inclinados e as hastes | adobe claro, inclinada, cimalha larga, merlões redondos |
 | asteca | casa sem janela sobre um degrau, boca no teto | três degraus, porta larga, as duas águias | três degraus de pedra, 9 m, casinha em cima |
 | nórdico | casa de toras e relva, uma janela | casco de barco virado, 4,4 m por dentro | toras, abrigo aberto dos quatro lados |
 | primeiras cidades | caiada, cantos redondos | caiada, com pilastras e o pátio à vista | tronco de pedra e barro, mãos na cal |
@@ -636,7 +657,7 @@ sempre**, com o botão de sempre. Se ele fugiu ou foi solto, a coisa dele está 
 
 | Frente | O que entrega | De quem são os arquivos |
 |---|---|---|
-| **C0 — a lei acontece** | a cadeia no plano da cidade (§3.1), os degraus, a cela de guarda, a marcha, a pena em manhãs, a soltura ao nascer do sol, as três memórias (`c.*`, `b.passou`, `b.qt`), a recusa dos menores no `Wr.enslave`, no fogo da justiça e no sacrifício; **`Cr.cells(b)`**; **todos os campos vazios e todas as famílias, no primeiro commit**; `qa/lei-inv.js`; o palco da lei (`qa/visual/palco-lei.js`: seis povos, três bolsas, com e sem gente; nenhum mundo pronto tem um preso) | `js/crime.js`, `js/village.js`, `js/escala.js`, `js/save.js`, `js/justice.js`; no `js/war.js` só a porta do `Wr.enslave` e o `:622`; uma linha no `js/siege.js:647`; `arte/blender/pacotes.py` |
+| **C0 — a lei acontece** | a cadeia no plano da cidade (§3.1), os degraus, a cela de guarda, a marcha, a pena em manhãs, a soltura ao nascer do sol, as três memórias (`c.*`, `b.passou`, `b.qt`), a recusa dos menores no `Wr.enslave`, no fogo da justiça e no sacrifício; **`Cr.cells(b)`**; **todos os campos vazios e todas as famílias, no primeiro commit**; `qa/lei-inv.js`; o palco da lei (`qa/visual/palco-lei.js`: seis povos, três bolsas, com e sem gente; nenhum mundo pronto tem um preso) | `js/crime.js`, `js/village.js`, `js/escala.js`, `js/save.js`, `js/justice.js`; no `js/war.js` só o `Wr.enslave`, o `Wr.capture` e as linhas `:622` e `:832`; as linhas da tabela dos menores (§3.1) em `politics.js`, `fleets.js`, `expeditions.js`, e a do `js/siege.js:647`; `arte/blender/pacotes.py` |
 | **C1 — a mão de cada povo, por fora** | os oito riscos dos seis povos, no 3D, no deus e ao longe; a árvore das amarras; o recanto da cerca; a pedra da palavra | `js/forma-lei.js` (novo), as linhas destes tipos em `js/arch.js`, `js/render.js`, `js/build3d.js`, `js/forma.js` |
 | **C2 — a oficina** | os móveis do §5.1, as coisas do §5.2, os sinais e os doze desenhos de cada povo | `arte/blender/moveis_lei.py`, `deco_lei.py` (novos), `js/movelmesh-lei.js`, `js/decomesh-lei.js` |
 | **C3 — as plantas** | as 31 do §11 no motor: cadeia, quartel, torre (o poço da escada, o alto), a sala inteira do cercado; os papéis; a regra da bolsa; a versão dos três tipos e o catálogo deles | `js/int-lei.js` (novo), `js/int-civicos.js` (as duas linhas da lei), `js/int-familias.js` (o lanço da torre), `js/int-moveis.js`, `js/interiors.js` (`sizeOk`, `VERSION_T`) |
@@ -738,8 +759,7 @@ chuva, apaga sem lenha. t3 save com o fogo aceso. t4 o vigia morre lá em cima; 
 povo e por ano, com e sem dono da flecha.
 **`qa/quartel.js`:** q1 uma noite em três, e em casa as outras; q2 o alarme a meio da noite: todos na rua em segundos; q3 o catre de quem morreu; o quartel de
 antes, com a planta velha; q4 mais soldados do que lugares; q5 a cidade tomada: os escudos são dos novos.
-**`qa/cercado.js`:** r1 **nenhum cativo com menos de 18**, por nenhuma das dez portas (`war.js:333, 360, 622, 832, 839`; `politics.js:744`; `village.js:2459`; `fleets.js:481,
-506`; `expeditions.js:861, 1405`); r2 um save de antes com crianças cativas: livres no primeiro dia, cada uma com um tutor de verdade; r3 Delfos: tomada, a gente dorme
+**`qa/cercado.js`:** r1 **nenhum cativo com menos de 18**, por nenhuma das portas da tabela do §3.1, uma a uma, e cada menor acaba o dia com uma casa e alguém; r2 um save de antes com crianças cativas: livres no primeiro dia, cada uma com um tutor de verdade; r3 Delfos: tomada, a gente dorme
 em sua casa; r4 a paz a meio da noite; r5 o resgate: paga a casa, o templo, o palácio, e nunca se perde uma casa; r6 os quatro verbos do corpo, com e sem quem
 veja; r7 a mão do deus abre, fecha e arranca o cercado cheio.
 
@@ -820,7 +840,7 @@ ordem** (a peça no eixo, a comum ao sul, a guarda à porta), e não os centíme
 **CR12** — Cadeia romana de 12 m: a água do meio-dia. Lote 12, teto a 3.
 - salas: cela comum ,5–5,42 × 4,9–11,5 · corpo da guarda 5,6–9,1 × 8,3–11,5 · ouvir 9,28–11,5 × 8,3–11,5 · corredor da água 5,6–7,2 × ,5–8,12 · cela 1 ,5–5,42 × 2,7–4,72 · cela 2 ,5–5,42 × ,5–2,52 · cela de espera 7,38–11,5 × 6–8,12 · pátio 7,38–11,5 × ,5–5,82 (céu)
 - portas (meio; largura): rua 6,4;11,5 1,1 · segunda porta 6,4;8,21 ,95 grade, tranca · ouvir 9,19;9,95 ,9 · comum 5,51;6,6 ,9 grade · cela 1 5,51;3,7 ,85 grade · cela 2 5,51;2,08 ,85 grade · espera 7,29;7,4 ,85 grade · pátio 7,29;4,4 ,95 grade
-- peças: palha ×7 1,8×,7 [pB] @ ,52;5,75 ,52;6,55 ,52;7,35 ,52;8,15 ,52;8,95 ,52;9,75 ,52;10,55 · banco de pedra 2,6×,4 @ 2,6;11,1 · jarro de água ,5×,5 @ ,6;4,95 · balde ,35×,35 @ 1,3;4,95 · mesa da visita ,47×1,5 @ 4,95;9,1 · banco da visita ,32×1,5 @ 5,95;9,1 · mesa da guarda 1,1×,7 @ 7,08;8,95 · tamborete ,36×,36 @ 7,45;8,45 · tábua dos pregos 1,4×,08 [h] @ 7,2;8,3 · catre da noite 1,88×,8 @ 7,16;10,66 · corrente de duas pontas ,08×,6 [h] @ 5,6;8,4 · mesa de ouvir ,7×1,1 @ 10,2;9,3 · tamborete a ,4×,4 @ 10,35;8,8 · tamborete b ,4×,4 @ 10,35;10,5 · boca do chão 1,3×1,3 [H] @ 5,75;,52 · palha ×7 1,8×,7 [pB] @ ,52;2,74 ,52;4 ,52;,54 ,52;1,8 9,68;6,03 9,68;7,39 7,6;6,03 · banco do pátio ,4×3 @ 11,1;1,2 · pilar da argola ,3×,3 @ 9;2,6
+- peças: palha ×7 1,8×,7 [pB] @ ,52;5,75 ,52;6,55 ,52;7,35 ,52;8,15 ,52;8,95 ,52;9,75 ,52;10,55 · banco de pedra 2,6×,4 @ 2,6;11,1 · jarro de água ,5×,5 @ ,6;4,95 · balde ,35×,35 @ 1,3;4,95 · mesa da visita ,47×1,5 @ 4,95;9,1 · banco da visita ,32×1,5 @ 5,95;9,1 · mesa da guarda 1,1×,7 @ 7,08;8,95 · tamborete ,36×,36 @ 7,45;8,45 · tábua dos pregos 1,4×,08 [h] @ 7,2;8,3 · catre da noite 1,88×,8 @ 7,16;10,66 · corrente de duas pontas ,08×,6 [h] @ 5,6;8,4 · mesa de ouvir ,7×1,1 @ 10,2;9,3 · tamborete a ,4×,4 @ 10,35;8,8 · tamborete b ,4×,4 @ 10,35;10,5 · boca do chão 1,3×1,3 [H] @ 5,75;,52 · palha ×7 1,8×,7 [pB] @ ,52;2,74 ,52;4 ,52;,54 ,52;1,8 9,68;6,03 9,68;7,39 7,6;6,03 · banco do pátio ,4×3 @ 11,1;1,2
 - lugares: cela comum 3,4;8 · banco de pedra 3,9;10,75 · visita por dentro 4,6;9,8 · visita por fora 6,62;9,8 · guarda à mesa 7,2;9,95 · ouvir a 9,7;9 · ouvir b 9,7;10,9 · cela 1 3,4;3,6 · cela 2 3,4;1,6 · espera 8,4;7,2 · à beira da água 6,4;2,25 · pátio ao sol 9,8;2 · banco do pátio 10,7;2,7
 - luz: janelas 3,9;11,5 S rasgo ,6 · ,5;3,7 O rasgo ,6 · ,5;1,5 O rasgo ,6 · 10,4;11,5 S comum ,5; boca do teto 6,4;2,82 raio ,35; alvo do sol: a água 5,95;,72 ,9×,9 a 0
 
@@ -835,8 +855,8 @@ ordem** (a peça no eixo, a comum ao sul, a guarda à porta), e não os centíme
 **CE12** — Cadeia egípcia de 12 m: o nome no registro. Lote 12, teto a 3,2.
 - salas: cela comum ,5–4,3 × 4,9–11,5 · portal e guarda 4,48–8,42 × 8,3–11,5 · ouvir 8,6–11,5 × 8,3–11,5 · pátio 4,48–11,5 × 2,7–8,12 (céu) · cela de espera ,5–4,3 × 2,7–4,72 · cela 1 ,5–4,3 × ,5–2,52 · cela 2 4,48–7,9 × ,5–2,52 · despensa do pão 8,08–11,5 × ,5–2,52
 - portas (meio; largura): rua (baixa) 6,45;11,5 1,2 · segundo portão 6,45;8,21 1,4 grade, tranca · comum 4,39;7,4 ,9 grade · espera 4,39;3,75 ,85 grade · cela 1 2,4;2,61 ,85 grade · cela 2 6,2;2,61 ,85 grade · despensa 9,8;2,61 ,85 tranca · ouvir 8,51;8,95 ,85
-- peças: esteira ×6 1,8×,7 [pB] @ ,52;5,2 ,52;6 ,52;6,8 ,52;7,6 ,52;8,4 ,52;9,2 · banco de adobe 3,6×,4 @ ,6;11,1 · mesa da visita ,47×1,5 @ 3,83;9,1 · banco da visita ,32×1,5 @ 4,95;9,1 · catre da noite ,8×1,88 @ 7,6;9,55 · tábua dos pregos 1,1×,08 [h] @ 7,3;8,3 · banquinho da guarda ,36×,36 @ 7,1;10,9 · mesa de ouvir 1,1×,7 @ 9,5;9,7 · tamborete a ,4×,4 @ 9,05;9,85 · tamborete b ,4×,4 @ 10,65;9,85 · posto do registro 1,1×,8 [H] @ 5,9;5,15 · suporte com três cântaros ,45×1,3 @ 11;6,6 · banco de adobe do pátio 1,9×,4 @ 7,1;2,72 · estacas do toldo a ,12×,12 @ 4,95;3,15 · estacas do toldo b ,12×,12 @ 10,6;4,6 · cepo de torcer corda ,45×,45 @ 9,3;5,2 · esteira ×8 1,8×,7 [pB] @ ,52;2,73 ,52;4 ,52;,53 ,52;1,8 2,42;,53 4,5;,53 4,5;1,8 2,48;2,73 · prateleira dos pães 2,8×,35 @ 8,3;,52
-- lugares: cela comum 3,2;7,5 · visita por dentro 3,45;9,8 · visita por fora 5,6;9,8 · guarda 7,2;8,8 · ouvir a 9,25;9,4 · ouvir b 10,85;9,4 · diante do registro 6,45;6,35 · o escriba 6,45;4,8 · espera 3,3;3,7 · cela 1 3,3;1,6 · cela 2 6,8;1,9 · despensa 9,8;1,4 · cepo 9,5;6,1
+- peças: esteira ×6 1,8×,7 [pB] @ ,52;5,2 ,52;6 ,52;6,8 ,52;7,6 ,52;8,4 ,52;9,2 · banco de adobe 3,6×,4 @ ,6;11,1 · mesa da visita ,47×1,5 @ 3,83;9,1 · banco da visita ,32×1,5 @ 4,95;9,1 · catre da noite ,8×1,88 @ 7,6;9,55 · tábua dos pregos 1,1×,08 [h] @ 7,3;8,3 · banquinho da guarda ,36×,36 @ 7,1;10,9 · mesa de ouvir 1,1×,7 @ 9,5;9,7 · tamborete a ,4×,4 @ 9,05;9,85 · tamborete b ,4×,4 @ 10,65;9,85 · posto do registro 1,1×,8 [H] @ 5,9;5,15 · suporte com três cântaros ,45×1,3 @ 11;6,6 · banco de adobe do pátio 1,9×,4 @ 7,1;2,72 · estacas do toldo a ,12×,12 @ 4,95;3,15 · estacas do toldo b ,12×,12 @ 10,6;4,6 · banca da corda ,45×,45 @ 9,3;5,2 · esteira ×8 1,8×,7 [pB] @ ,52;2,73 ,52;4 ,52;,53 ,52;1,8 2,42;,53 4,5;,53 4,5;1,8 2,48;2,73 · prateleira dos pães 2,8×,35 @ 8,3;,52
+- lugares: cela comum 3,2;7,5 · visita por dentro 3,45;9,8 · visita por fora 5,6;9,8 · guarda 7,2;8,8 · ouvir a 9,25;9,4 · ouvir b 10,85;9,4 · diante do registro 6,45;6,35 · o escriba 6,45;4,8 · espera 3,3;3,7 · cela 1 3,3;1,6 · cela 2 6,8;1,9 · despensa 9,8;1,4 · a banca da corda 9,5;6,1
 - luz: janelas 2,4;11,5 S rasgo ,6 · ,5;3,7 O rasgo ,6 · ,5;1,5 O rasgo ,6 · 10,1;11,5 S comum ,5; fresta do toldo 6,45;6,75 ,6×,45 a 2,6; alvo do sol: o rolo aberto 5,95;5,2 1×,7 a 0
 
 **CA12** — Cadeia asteca de 12 m: a esteira do juiz. Lote 12, teto a 3,4.
@@ -917,7 +937,7 @@ ordem** (a peça no eixo, a comum ao sul, a guarda à porta), e não os centíme
 - portas (meio; largura): rua 6;11,5 1,6 · dormitório 1 3,79;4,95 ,95 · dormitório 2 8,21;4,95 ,95 · estandarte 6;3,69 2,6 vão · mesa 3,79;7 ,95 · armas 8,21;7,6 ,9 tranca · comando 8,21;9,6 ,9 · cela de guarda 3,79;10,5 ,85 grade
 - peças: catre ×10 1,9×,8 [B] @ ,5;,55 ,5;1,65 ,5;2,75 ,5;3,85 ,5;4,95 9,6;,55 9,6;1,65 9,6;2,75 9,6;3,85 9,6;4,95 · nicho do estandarte 1,6×,6 [H] @ 5,2;,5 · arca do soldo ,9×,48 @ 5,55;1,12 · mesa do soldo 1,1×,7 @ 7;1,9 · mesa comprida ,7×2 @ 1,15;7,25 · banco a ,34×2 @ ,72;7,25 · banco b ,34×2 @ 1,95;7,25 · fogão 1,2×,6 [F] @ ,5;6,28 · armeiro a ,5×1,6 @ 11;6,9 · armeiro b 1,6×,5 @ 9,2;6,28 · poste ×2 ,5×,5 @ 4,7;6,3 6,8;6,3 · armas de pau ,4×1,3 @ 3,88;8,6 · bebedouro ,5×,9 @ 7,62;10,4 · mesa do mapa 1,1×1 @ 9,5;9,6 · quadro da ordem 1,5×,08 [h] @ 9,2;8,78 · palha ×2 1,8×,7 [pB] @ ,52;9,63 ,52;10,77
 - lugares: catre 1 2,9;1 · catre 10 9,1;5,4 · estandarte 4,6;1,6 · à mesa 2,8;8,6 · armas 10;7,6 · mapa 9;10,1 · poste 1 4,95;7,6 · poste 2 7,05;7,6 · cela de guarda 2,9;10,5
-- luz: janelas 2;11,5 S rasgo ,6 · 10;11,5 S comum ,6; boca do teto 6;2,2 raio ,3; alvo do sol: o estandarte 5,3;,52 1,4×,56 a 1,2
+- luz: janelas 2;11,5 S rasgo ,6 · 10;11,5 S comum ,6; boca do teto 6;1,85 raio ,3; alvo do sol: o estandarte 5,3;,52 1,4×,56 a 1,2
 
 **QG12** — Quartel de 12 m: o ginásio. Lote 12, teto a 3,4.
 - salas: a areia 3,48–8,52 × 3,6–11,5 (céu) · a parede dos escudos 3,48–8,52 × ,5–3,42 · dormitório 1 ,5–3,3 × ,5–4,6 · dormitório 2 8,7–11,5 × ,5–4,6 · óleo e água ,5–3,3 × 4,78–7,4 · a mesa ,5–3,3 × 7,58–9,52 · cela de guarda ,5–3,3 × 9,7–11,5 · armas 8,7–11,5 × 4,78–7,3 · comando 8,7–11,5 × 7,48–11,5
@@ -931,7 +951,7 @@ ordem** (a peça no eixo, a comum ao sul, a guarda à porta), e não os centíme
 - portas (meio; largura): rua 6;11,5 1,6 · estandarte 6;4,71 2,6 vão · dormitório 1 3,79;6,2 ,95 · dormitório 2 8,21;3,9 ,95 · o pão 3,79;8,3 ,95 · cela de guarda 3,79;10,5 ,85 grade
 - peças: catre ×9 1,9×,8 [B] @ ,5;,55 ,5;1,65 ,5;2,75 ,5;3,85 ,5;4,95 ,5;6,05 9,6;,55 9,6;1,65 9,6;2,75 · estandarte 1,2×,55 [H] @ 5,4;,5 · arca do soldo ,9×,48 @ 5,55;1,1 · trilho de escudos a ,22×4,2 @ 4,75;5,6 · trilho de escudos b ,22×4,2 @ 7,05;5,6 · feixes de arcos ,4×1,6 @ 3,88;1,4 · mesa do mapa 1×,9 @ 6,95;1,9 · a árvore ,5×,5 @ 9,4;7,4 · banco do barbeiro 1,9×,38 @ 8,7;8,6 · cântaros ,45×1,2 @ 11;5 · mesa do pão 1,5×,65 @ ,52;7,22 · posto do escriba ,9×,6 @ 2,3;7,2 · poste 1 ,5×,5 @ 9,9;10,2 · palha ×2 1,8×,7 [pB] @ ,52;9,63 ,52;10,77
 - lugares: estandarte 4,9;1,8 · catre 1 2,9;1 · catre 7 9,1;1 · pão 2,6;8,6 · barbeiro 9,6;9,4 · escudos por dentro 6;7,5 · escudos por fora 4,3;9 · cela de guarda 2,9;10,5 · poste 10,1;9,7
-- luz: janelas 2;11,5 S rasgo ,6; boca do teto 6;2,1 raio ,3; alvo do sol: o estandarte 5,4;,52 1,2×,5 a 1,2
+- luz: janelas 2;11,5 S rasgo ,6; boca do teto 6;1,85 raio ,3; alvo do sol: o estandarte 5,4;,52 1,2×,5 a 1,2
 
 **QA12** — Quartel de 12 m: a casa do canto. Lote 12, teto a 3,4.
 - salas: pátio do fogo 3,2–8,8 × 3,7–11,5 (céu) · a casa do canto ,5–11,5 × ,5–3,52 · esteiras 1 ,5–3,02 × 3,7–9,4 · esteiras 2 8,98–11,5 × 3,7–7,6 · armas e trajes 8,98–11,5 × 7,78–11,5 · cela de guarda ,5–3,02 × 9,58–11,5
@@ -959,7 +979,7 @@ ordem** (a peça no eixo, a comum ao sul, a guarda à porta), e não os centíme
 - portas (meio; largura): rua 8;15,5 2,2 · eixo 8;4,39 3 vão · dormitório 1 5;4,39 ,9 · dormitório 2 11;4,39 ,9 · dormitório 3 4,39;8 1 · cela de guarda 4,39;12,4 ,9 grade · feridos 4,39;14,5 ,95 · mesa 11,61;6,6 1,1 · armas 11,61;11,1 ,9 tranca · comando 11,61;13,9 ,95
 - peças: catre ×8 ,8×1,9 [B] @ ,55;,5 11,5;,5 1,6;,5 12,55;,5 2,65;,5 13,6;,5 3,7;,5 14,65;,5 · catre ×6 1,9×,8 [B] @ ,5;4,55 ,5;5,65 ,5;6,75 ,5;7,85 ,5;8,95 ,5;10,05 · catre ferido ×2 1,9×,8 [B] @ ,5;13,62 ,5;14,68 · palha ×2 1,8×,7 [pB] @ ,52;11,42 ,52;12,66 · nicho do estandarte 1,6×,6 [H] @ 7,2;,5 · arca do soldo ,9×,48 @ 7,55;1,12 · mesa do soldo 1,1×,7 @ 9;2,4 · mesa comprida ,7×3,6 @ 13,05;5,4 · banco a ,34×3,6 @ 12,62;5,4 · banco b ,34×3,6 @ 13,85;5,4 · fogão ,6×1,2 [F] @ 14,9;5 · armeiro a ,5×1,6 @ 15;10,2 · armeiro b 1,6×,5 @ 12,6;9,88 · armeiro c 1,6×,5 @ 12,9;11,9 · mesa do mapa 1,8×1,2 @ 12,9;13,5 · quadro da ordem 1,8×,08 [h] @ 12,6;12,58 · poste ×3 ,5×,5 @ 6;9 9,5;9 7,75;6,8 · muro de treino ,3×2,4 @ 10,7;8 · tanque ,5×1,6 @ 4,95;12,9 · coluna ×8 ,35×,35 @ 5,55;5,6 10,1;5,6 5,55;7,8 10,1;7,8 5,55;10,3 10,1;10,3 5,55;12,65 10,1;12,65
 - lugares: catre 1 1;3 · catre 8 14,9;3 · catre 9 3,1;5 · eixo 6,6;2,2 · mesa 14,55;8 · armas 14;11,4 · mapa 12,4;13 · poste 1 6,25;10,3 · feridos 3,1;14,5 · cela de guarda 3,2;12,4
-- luz: boca do teto 8;2,35 raio ,35; alvo do sol: o estandarte 7,3;,52 1,4×,56 a 1,2
+- luz: boca do teto 8;2 raio ,35; alvo do sol: o estandarte 7,3;,52 1,4×,56 a 1,2
 
 **T4.0** — 0 · o pé. Lote 4, piso a ,15.
 - portas (meio; largura): rua 1,35;3,2 ,85
@@ -1008,6 +1028,7 @@ ordem** (a peça no eixo, a comum ao sul, a guarda à porta), e não os centíme
 - peças: esteira ×9 ,7×1,8 [pB] @ ,34;,34 1,16;,34 1,98;,34 2,8;,34 3,62;,34 4,44;,34 5,26;,34 6,08;,34 6,9;,34 · esteira ×8 1,8×,7 [pB] @ ,34;2,95 5,86;2,75 ,34;3,73 5,86;3,53 ,34;4,51 5,86;4,31 ,34;5,29 5,86;5,09 · fogo de sobras ,6×,6 [FH] @ 3,7;3,9 · cocho de água 1,2×,45 @ ,4;6,6 · banco de dentro ,34×1,2 @ 5,32;6,35
 - fora da casca: banco de fora ,34×1,2 @ 5,9;6,35 · a árvore ,4×,4 @ 7;6,9 · banco do feitor 1,4×,2 @ 1,2;7,78
 - lugares: norte 4;2,6 · oeste 2,6;3,4 · leste 5,4;4,4 · fogo 4;5,1 · água 1,6;6,2 · do lado de dentro 5;6,9 · ao portão 3,2;7,1
+
 ---
 
 ## 12. De onde vem cada número
