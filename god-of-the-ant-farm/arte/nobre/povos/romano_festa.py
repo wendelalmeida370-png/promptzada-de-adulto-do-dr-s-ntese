@@ -12,7 +12,7 @@ from cores import ROMANO as K
 from scipy import ndimage as nd
 from forma import Peca, TAU, le_img, mat, nrm, rot_x, rot_y, rot_z, v3, u, tira
 
-A = Atelie('romano', grupo='corte', herois=('festa_aparador',), Q=dict(festa_leito=dict(a=50, n=50, o=58), festa_mesa=dict(a=50, n=50, o=58), festa_aparador=dict(a=46, n=50, o=56), festa_loica=dict(a=56, n=52, o=60)), relevo=dict(festa_leito=.45, festa_mesa=.45, festa_aparador=.45, festa_loica=.4))
+A = Atelie('romano', grupo='corte', herois=('festa_aparador',), Q=dict(festa_leito=dict(a=44, n=36, o=42), festa_mesa=dict(a=44, n=36, o=42), festa_aparador=dict(a=40, n=38, o=42), festa_loica=dict(a=40, n=32, o=36)), relevo=dict(festa_leito=.45, festa_mesa=.45, festa_aparador=.45, festa_loica=.4))
 feito, assado, guarda = A.feito, A.assado, A.guarda
 Q90 = math.pi / 2; P = f.passo; S2 = (1, -1)
 E = lambda c, r, k=0.0, R=None: u(f.Ellipsoid(v3(*c), r, R), k)

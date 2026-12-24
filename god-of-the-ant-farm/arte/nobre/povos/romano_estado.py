@@ -19,7 +19,7 @@ import grego as gr, romano_b as rb
 from romano_b import E, K2, T_ as Tb, S2, _k
 volta = gr.volta; PI = math.pi
 
-A = Atelie('romano', grupo='corte', sufixo='-3', herois=(), Q0=dict(a=31, n=23, o=32), relevo={k: .85 for k in ('arca', 'cofres', 'pedras', 'lenhos', 'camara', 'panos')})
+A = Atelie('romano', grupo='corte', sufixo='-3', herois=(), Q0=dict(a=31, n=22, o=25), relevo={k: .85 for k in ('arca', 'cofres', 'pedras', 'lenhos', 'camara', 'panos')})
 feito, assado, guarda = A.feito, A.assado, A.guarda
 TAM = bc.TAM or 1024; MASC = ('ouro', 'marfim', 'porf', 'serp', 'bronze', 'escuro', 'purp')
 # what each number is made of: 1 white marble, 2 veined marble, 3 dark wood along x, 4 along y, 8 along z, 5 gold, 6 bone, 7 cloth, 9 iron, 10 bronze, 11 yellow marble, 12 wax and paper, 13 fresco
@@ -449,6 +449,36 @@ def _colcha(x0, x1, yt, z0, z1, r):
     return cai.pele(S, W_, H, 900, passo=.0023, esp=.006, relevo=lambda S_, Z: .0011 * cor(S_, Z)['ouro'] + .0006 * np.sin(S_ * 33 + 3 * np.sin(Z * 14)), mascaras=cor, verso=False, rede=(30, 26))
 
 
+def berco(b):
+    """The cradle, .50 × .90 on two rockers: at its ends a round board with the moon and her stars, laurel of bone down its sides; a mattress, a pillow, a small purple cover let fall over one edge."""
+    import romano_festa as rf; HW, Hc, y0 = .235, .400, .075; TOP = lambda x: .245 + .155 * np.sqrt(np.clip(1 - (x / HW) ** 2, 0, 1)) ** .9
+    D = Des(2 * HW, Hc, 1000); ny, nx = D.F.z.shape; X = ((np.arange(nx) + .5) / D.F.px)[None] - HW; Y = D.h - ((np.arange(ny) + .5) / D.F.py)[:, None]; de = np.minimum(np.minimum(HW - np.abs(X), TOP(X) - Y), Y); q = (de > .034).astype(np.float32)
+    D.F.z -= .007 * f.passo(.030, .037, de); D.cor(q, 'porf'); fi = f.domo(.0026 - np.abs(de - .030), .0026); D.F.z += fi * .4; D.cor(passo(.1, .4, fi / .0026).astype(np.float32), 'ouro')
+    cy = .245; lua = np.clip(D.m(lambda c, p: mo.disco(c, p, HW, cy, .058)) - D.m(lambda c, p: mo.disco(c, p, HW, cy + .026, .049)), 0, 1); D.poe(lua, .0060, 'marfim', .008)
+    D.poe(D.m(lambda c, p: [mo.sol(c, p, HW + a, cy + e, r_, 6, 0, 0, .40, .8) for a, e, r_ in ((0, .036, .020), (.082, .040, .012), (-.082, .040, .012), (.050, .092, .009), (-.050, .092, .009))]), .0045, 'ouro', .003)
+    for s_ in S2: D.poe(D.m(lambda c, p: mo.louro(c, p, [(HW + s_ * (.010 + .155 * k), .125 - .062 * math.sin(k * PI * .8) + .050 * k) for k in np.linspace(0, 1, 30)], .036)), .0050, 'marfim', .004, 'folha')
+    def fundo(nx_, ny_, D_=None):
+        xs = np.sin(np.linspace(-q90, q90, nx_ + 1)) * HW; X_, S_ = np.meshgrid(xs, np.linspace(0, 1, ny_ + 1), indexing='ij'); Y_ = S_ * TOP(X_); d, M = D_.le(X_, Y_ - Hc / 2) if D_ is not None else (0 * X_, {}); return f.grade(np.stack([X_, Y_, d], -1), uv=np.stack([X_, Y_], -1), A={k: v.ravel() for k, v in M.items()})
+    b.poe('ber-tabua', fundo(int(.47 / .0014 / FINO), int(.40 / .0014 / FINO), D), fundo(12, 1), id=3, gaiola=.014, peso=1.15)
+    cr = lambda n: np.array([(x, float(TOP(np.array(x))) + .003, 0) for x in np.sin(np.linspace(-q90, q90, n)) * HW]); ra = f.varre(f.redonda(20, .013, .017), cr(90), up=(0, 0, 1)); b.poe('ber-crista', ra, f.varre(f.redonda(6, .0135, .0175), cr(13), up=(0, 0, 1)), id=8, gaiola=.006, peso=.55)
+    arc = lambda n: np.array([(x, .017 + .055 * (x / .27) ** 2, 0) for x in np.linspace(-.27, .27, n)]); b.poe('ber-arco', f.varre(f.redonda(20, .016, .018), arc(80), up=(0, 0, 1)), f.varre(f.redonda(6, .0165, .0185), arc(9), up=(0, 0, 1)), id=8, gaiola=.006, peso=.5)
+    Ls, Hs = .800, .190; D = Des(Ls, Hs, 900); D.F.z -= .006 * D.F.secao(D.ret(.030, .028, Ls - .030, Hs - .030), 'chanfro', .008); D.cor(D.ret(.039, .037, Ls - .039, Hs - .039), 'porf'); D.filete(.040, .038, Ls - .040, Hs - .040, .0028, .0010, 'marfim')
+    [D.poe(D.m(lambda c, p: mo.louro(c, p, [(Ls / 2 + s_ * (.036 + .30 * k), .094 + .024 * math.sin(k * PI * 1.6)) for k in np.linspace(0, 1, 40)], .036)), .0050, 'marfim', .004, 'folha') for s_ in S2]; bc.roseta(D, Ls / 2, .094, .027, 10, 'marfim', 'ouro', alto=.005)
+    b.prancha('ber-lado', Ls, Hs, .022, {'Z': D}, r=.003, id=3, faces='YZz', passo=.0018, peso=.8)
+    b.torno('ber-maca', (('p', .0002, 0), ('p', .012, 0), ('r', .021, .022, .5), ('p', .010, .042), ('p', .0002, .044)), lambda U, V, an, y: (.0016 * np.abs(np.sin(an * 6)), dict(bronze=1 + 0 * y)), 10, id=10, res=140, peso=.5)
+    # what is laid in it
+    A_, B_, ym = .205, .385, .150; Pm = np.concatenate([[[-.018, 0]], [[-.006 + .006 * math.sin(k * PI), .070 * k] for k in np.linspace(.05, .95, 26)], [[-.036 + .036 * math.cos(a), .066 + .036 * math.sin(a)] for a in np.linspace(0, q90 - .1, 20)]]); Cm = np.array([(-.014, .003), (0, .030), (-.002, .072), (-.036, .102)])
+    tm = lambda X, Z: (.0024 * np.sin(X * 47 + 2 * np.sin(Z * 23)) * np.sin(Z * 39 + X * 9), dict(purp=0 * X)); dip = lambda X, Z: .016 * np.exp(-(X / .11) ** 2 - ((Z - .06) / .20) ** 2); dob = lambda V: V - np.stack([0 * V[:, 0], dip(V[:, 0], V[:, 2]) * passo(.02, .08, V[:, 1]), 0 * V[:, 0]], 1)
+    b.poe('ber-colchao', rf.laje(A_, B_, .035, (150, 90, 12), Pm, tm, None, dob, baixo=False), rf.liso(rf.laje(A_, B_, .035, (5, 2, 1), Cm, None, None, dob, baixo=False), 80), id=7, gaiola=.018, peso=.6)
+    ch = cai.uniao(cai.bloco((0, ym + .050, 0), (A_, .052, B_), .034, dip), cai.bloco((0, y0 + .105, 0), (.236, .100, .405), .004)); L, H = .62, .60; lug = lambda a_, t_: np.stack([.045 + a_ * .995 + (t_ - .3) * .06, ym + .150 + 0 * a_, -.110 + t_ * .995 - a_ * .05], -1); S = _solta(L, H, lug, ch, 33, h=.010, passo_=.15, passos=280)
+    b.poe('ber-manta', *cai.pele(S, L, H, 620, passo=.0019, esp=.005, relevo=lambda s_, t_: .0007 * np.sin(s_ * 53 + 3 * np.sin(t_ * 19)) * np.sin(t_ * 27), mascaras=lambda s_, t_: (lambda o: dict(ouro=o, purp=1 - o))(_fios(s_, t_, L, H)), verso=False), id=7, gaiola=.013, peso=.95)
+    pa, co_ = rf.coxim(.31, .19, .095, (130, 90), (6, 4), lambda x, z: .024 * np.exp(-(x / .07) ** 2 - ((z - .01) / .05) ** 2))
+    for m in (pa[0], co_[0]): m.marca(ouro=0)
+    on = [T(0, ym + .118, -.262, 0, .22)]; b.poe('ber-almofada', *pa, id=7, gaiola=.011, peso=.7)
+    b.monta('berco', ('ber-tabua', T(0, y0, -.410), T(0, y0, -.424, PI), T(0, y0, .410, PI) @ DG(1, .82, 1), T(0, y0, .424) @ DG(1, .82, 1)), ('ber-crista', T(0, y0, -.417), T(0, y0, .417) @ DG(1, .82, 1)), ('ber-arco', T(0, 0, -.417), T(0, 0, .417)), ('ber-lado', T(.226, y0 + .110, 0, q90), T(-.226, y0 + .110, 0, -q90)), ('ber-maca', *[T(s_ * .228, y0 + .235, z) for s_ in S2 for z in (-.417, .417)]), ('ber-colchao', *[T(0, ym, 0) @ m for m in rf.TODOS4]), ('ber-manta', np.eye(4)), ('ber-almofada', *on), anc=dict(colchao=(0, .235, .02)))
+    b.perto['berco'] = [((0, .28, 0), 1.2, 32, 22), ((0, .25, .2), 1.0, -25, 12)]
+
+
 XCo, ACo, BCo = -.028, .955, .386   # (the couch's mattress, as romano_festa.py has it)
 def _st(L, H): return lambda s_, t_: dict(s=s_, t=t_, ouro=_fios(s_, t_, L, H))
 def _fios(s_, t_, L, H):
@@ -710,7 +740,7 @@ def lenhos_(T_):
 
 
 # (what is laid on a bed is a model of its own in the bed's place: the recipe gives it the colour of what the people really weave)
-ROUPA = {'cama-casal': ('cama-roupa', ('b-col', 'b-lencol', 'b-virada', 'b-travesseiro')), 'banco-cama': ('banco-roupa', ('n-colchao', 'n-manta', 'n-almofada'))}
+ROUPA = {'cama-casal': ('cama-roupa', ('b-col', 'b-lencol', 'b-virada', 'b-travesseiro')), 'banco-cama': ('banco-roupa', ('n-colchao', 'n-manta', 'n-almofada')), 'berco': ('berco-roupa', ('ber-colchao', 'ber-manta', 'ber-almofada'))}
 def separa(r):
     M = {}; anc = dict(r[3])
     for k, ps in r[0].items():
@@ -721,15 +751,16 @@ def separa(r):
 
 def pinta(set_, r, extra=None):
     T_ = t.Tela(r[1], r[2]); um = np.ones_like(T_.P); ou, mf, po, se, br, es, pu = (T_[k] for k in MASC); g = lambda *k: T_.id(*k)
+    so = lambda fn, m=1.0: T_.poe(fn(), m) if np.max(m) > .002 else None   # (a stone nobody has in this picture is not cut)
     if set_ == 'camara': z = T_.P[..., 2]; le = (z > -.512) & (z < -.341) & (g(7) > .5); fio = np.maximum(passo(.0062, .0040, np.abs(z + .360)), passo(.0030, .0014, np.abs(z + .374))); pu = np.where(le, fio, pu)   # (the sheet turned back keeps its own two threads: the dye of the cover under it came through)
-    T_.poe(t.marmore(T_, '#e3dccf', '#7f766b', .34, .55, .30, .6)); lenhos_(T_)
-    T_.poe(t.marmore(T_, C_['pavonazzetto'], '#6d4a63', .30, .75, .22, .2, s=3, fino=.07), g(2)); T_.poe(t.marmore(T_, C_['amarelo'], '#8a4a24', .16, .6, .24, .3, s=5), g(11)); T_.poe(t.marfim(T_), g(6)); T_.poe(t.pano(T_, '#d9cbb0', fio=.0016), g(7))
-    T_.poe(t.pano(T_, C_['purpura'], fio=.0016), g(7) * T_.sob(pu, ou)); T_.poe(t.ferro(T_, rug=.46), g(9))
-    T_.poe(t.marmore(T_, C_['porfiro'], '#b98f80', .035, .25, .26, .1, s=7), T_.sob(po, ou, mf) * (g(7) < .5)); T_.poe(t.marmore(T_, C_['serpentina'], '#93b08f', .04, .45, .24, .1, s=9), T_.sob(se, ou, mf))
-    T_.poe(t.madeira(T_, (1, 0, 0), '#3a2014', '#120905', rug=.34), T_.sob(es, ou, mf) * g(3, 4, 8, 6)); T_.poe(t.marfim(T_, '#eadfc4'), mf * (g(12, 13) < .5))
+    so(lambda: t.marmore(T_, '#e3dccf', '#7f766b', .34, .55, .30, .6)); lenhos_(T_)
+    so(lambda: t.marmore(T_, C_['pavonazzetto'], '#6d4a63', .30, .75, .22, .2, s=3, fino=.07), g(2)); so(lambda: t.marmore(T_, C_['amarelo'], '#8a4a24', .16, .6, .24, .3, s=5), g(11)); so(lambda: t.marfim(T_), g(6)); so(lambda: t.pano(T_, '#d9cbb0', fio=.0016), g(7))
+    so(lambda: t.pano(T_, C_['purpura'], fio=.0016), g(7) * T_.sob(pu, ou)); so(lambda: t.ferro(T_, rug=.46), g(9))
+    so(lambda: t.marmore(T_, C_['porfiro'], '#b98f80', .035, .25, .26, .1, s=7), T_.sob(po, ou, mf) * (g(7) < .5)); so(lambda: t.marmore(T_, C_['serpentina'], '#93b08f', .04, .45, .24, .1, s=9), T_.sob(se, ou, mf))
+    so(lambda: t.madeira(T_, (1, 0, 0), '#3a2014', '#120905', rug=.34), T_.sob(es, ou, mf) * g(3, 4, 8, 6)); so(lambda: t.marfim(T_, '#eadfc4'), mf * (g(12, 13) < .5))
     if extra: extra(T_, 0)
     T_.suja('#22170f', .72, .14, np.where(ou > .5, .3, 1) * (1 - .5 * g(1, 2, 13))); T_.gasta(.40, 1.25, mask=1 - .6 * g(1, 2, 13))
-    b_ = np.maximum(br, g(10)) * (es < .5); T_.poe(t.bronze(T_, tom=(.50, .29, .135), rug=.34, quanto=.35), b_); T_.poe((t.lin('#120c08') * um, .7, 0.0, 0.0), es * g(9, 10)); T_.poe(t.ouro(T_, rug=.31, falha=.03), T_.sob(np.maximum(ou, g(5)), ou))
+    b_ = np.maximum(br, g(10)) * (es < .5); so(lambda: t.bronze(T_, tom=(.50, .29, .135), rug=.34, quanto=.35), b_); T_.poe((t.lin('#120c08') * um, .7, 0.0, 0.0), es * g(9, 10)); so(lambda: t.ouro(T_, rug=.31, falha=.03), T_.sob(np.maximum(ou, g(5)), ou))
     if extra: extra(T_, 1)
     for ps in r[0].values():
         for p in ps:
@@ -779,7 +810,7 @@ def lenhos(tam=TAM): pinta('lenhos', assado('lenhos', lambda: bc.assa((arquivo, 
 
 
 @feito
-def camara(tam=TAM): pinta('camara', assado('camara', lambda: bc.assa((cama,), tam, MASC)))
+def camara(tam=TAM): pinta('camara', assado('camara', lambda: bc.assa((cama, berco), tam, MASC)))
 
 
 @feito
