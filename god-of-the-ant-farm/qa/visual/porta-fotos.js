@@ -3,7 +3,7 @@
 // Modo Encarnado, com o mundo andando no tempo do corpo; o corpo de outra pessoa num canto do cômodo, o olho olhando a porta. A mão da
 // prova só põe a cena (os dois à porta do prédio, a hora) numa cópia do mundo que não se salva; quem anda, anda pelo jogo (G.Vg.goIn).
 //   bash qa/navegador.sh node qa/visual/porta-fotos.js PASTA      env: WORLD (metropole), Q (media), HOUR (11), TIPO (sobrado,house: os
-//   tipos de casa onde procurar a porta, na ordem), CASOS (1: quantos prédios, os que o olho vê melhor; ele fica no cômodo para onde a folha não abre)
+//   tipos de casa onde procurar a porta, na ordem), CASOS (1: quantos prédios, os que o olho vê melhor: nenhuma folha aberta entre ele e a porta)
 // FALHA: um erro de página, um aviso ou erro no console, um erro de módulo, a porta que não abre com a pessoa no vão ou não fecha depois
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const path = require('path'); const fs = require('fs'); const OUT = path.resolve(process.argv[2] || '.'); fs.mkdirSync(OUT, { recursive: true });
@@ -23,16 +23,17 @@ const ROOT = path.join(__dirname, '..', '..');
     const S = G.S, In = G.Interiors, P = G.Portas, C = In.CELL; const out = [];
     // (a building with a leaf inside on the way to a place, and a spot of the floor with the door before it, two metres and more off, clear of the way)
     for (const tipo of env.TIPO) for (const b of [...S.buildings.values()].filter(q => q.type === tipo && q.built && q.ip && In.has(q)).sort((a, c) => a.id - c.id)) {
-      const p = G.Space.planNow(b); if (!p || !p.ok || In.insideOf(b.id).length) continue; let bom = null;
+      const p = G.Space.planNow(b); if (!p || !p.ok || In.insideOf(b.id).length) continue; let bom = null, folhas = null;
       for (const [use, L] of In.table(b).byUse) { for (const pl of L) { const w = In.pathIn(b, pl); if (!w) continue; const z = P.cruza(p, w.pts).filter(q => !p.doors[q.id].outer); if (z.length !== 1 || w.len - z[0].d < 1.2) continue;
-        const d = p.doors[z[0].id], q = P.ponto(p, d); const r = p.rooms.filter(m => d.rooms.includes(m.id)); const chega = r.find(m => pl.x >= m.r[0] - 0.1 && pl.x <= m.r[2] + 0.1 && pl.z >= m.r[1] - 0.1 && pl.z <= m.r[3] + 0.1); const m = r.find(o => o.id === d.rooms[1]); if (!m || !chega) continue; // (the leaf swings into its first room: the eye in the other, never behind it)
-        // (nor does another leaf that opens into the eye's room — the street's — stand between it and the door)
-        const folhas = p.doors.filter(o => o.id !== d.id && o.rooms[0] === m.id).map(o => { const c = P.ponto(p, o); return [c.x, c.z, o.w * 1.15]; });
-        const longe = (x1, z1) => folhas.every(([fx, fz, r]) => { const ux = q.x - x1, uz = q.z - z1, L2 = ux * ux + uz * uz || 1, a = Math.max(0, Math.min(1, ((fx - x1) * ux + (fz - z1) * uz) / L2)); return Math.hypot(x1 + ux * a - fx, z1 + uz * a - fz) > r; });
+        const d = p.doors[z[0].id], q = P.ponto(p, d); const r = p.rooms.filter(m => d.rooms.includes(m.id)); const chega = r.find(m => pl.x >= m.r[0] - 0.1 && pl.x <= m.r[2] + 0.1 && pl.z >= m.r[1] - 0.1 && pl.z <= m.r[3] + 0.1); if (!chega) continue;
+        // (no leaf, open, comes between the eye and the door — this one's or another's —: each as the drawing hangs it, its hinge and its edge turned)
+        folhas = folhas || G.Build3D.interior(p, b, { part: 'shell' }).leaf.map(f => { const a = f.yaw + f.swing * 1.45, x = f.at[0] - b.x * G.Space.TILE, z = f.at[2] - b.y * G.Space.TILE; return { lv: f.lv, s: [0, 0.25, 0.5, 0.75, 1].map(k => [x + Math.cos(a) * f.w * k, z - Math.sin(a) * f.w * k]) }; });
+        const longe = (x1, z1) => folhas.every(f => f.lv !== (q.lv || 0) || f.s.every(([fx, fz]) => { const ux = q.x - x1, uz = q.z - z1, L2 = ux * ux + uz * uz || 1, a = Math.max(0, Math.min(1, ((fx - x1) * ux + (fz - z1) * uz) / L2)); return Math.hypot(x1 + ux * a - fx, z1 + uz * a - fz) > 0.3; }));
+        for (const m of r) {
         let best = null; for (let z1 = m.r[1] + 0.4; z1 < m.r[3] - 0.3; z1 += 0.25) for (let x1 = m.r[0] + 0.4; x1 < m.r[2] - 0.3; x1 += 0.25) { if (In.cell(b, q.lv || 0, x1, z1) !== C.FLOOR) continue; const dd = Math.hypot(x1 - q.x, z1 - q.z); if (dd < 2 || !longe(x1, z1)) continue; const frente = Math.abs((x1 - q.x) * -q.tz + (z1 - q.z) * q.tx) / dd; if (frente < 0.5) continue;
           let livre = true; for (let k = 1; k < 10 && livre; k++) { const a = k / 10; if (dd * (1 - a) > 0.5 && In.cell(b, q.lv || 0, x1 + (q.x - x1) * a, z1 + (q.z - z1) * a) !== C.FLOOR) livre = false; } if (!livre) continue; // (nothing stands between the eye and the door)
           let perto = 9; for (const o of w.pts) perto = Math.min(perto, Math.hypot(o[0] - x1, o[1] - z1)); if (perto < 0.7) continue; const n = Math.min(dd, 3.4) + frente; if (!best || n > best.n) best = { n, x: x1, z: z1 }; }
-        if (best && (!bom || best.n > bom.n)) { bom = { n: best.n, id: b.id, tipo, use, item: pl.item, q: pl.q, porta: z[0].id, px: q.x, pz: q.z, lv: q.lv || 0, eye: [best.x, best.z] }; } } }
+        if (best && (!bom || best.n > bom.n)) { bom = { n: best.n, id: b.id, tipo, use, item: pl.item, q: pl.q, porta: z[0].id, px: q.x, pz: q.z, lv: q.lv || 0, eye: [best.x, best.z] }; } } } }
       if (bom) out.push(bom); }
     out.sort((a, c) => c.n - a.n || a.id - c.id); out.length = Math.min(out.length, env.CASOS); // (the best seen first)
     const livres = [...S.villagers.values()].filter(o => o.age >= 18 && o.age < 55 && !o.aboard && !o.jail && !o.captive && !o.inside && G.Possess.can(o).ok).sort((a, c) => a.id - c.id); window.__v = [livres[0].id, livres[1].id];
