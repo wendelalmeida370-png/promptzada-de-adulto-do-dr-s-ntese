@@ -10,7 +10,7 @@ module.exports = async c => {
       const C = T.Cena, R = C.renderer, d = R.render, L = C.Luz, pinta = L.desenha; let mudo = 0; C.manual = true;
       R.render = function (a, b) { if (!mudo) return d.call(R, a, b); }; L.desenha = function (x) { mudo = 1; try { return pinta.call(L, x); } finally { mudo = 0; } };
       let t = 0; try { for (; t < seg; t += 1 / 30) { C.quadro(1 / 30); await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
-        if (ate && ate()) break; } } finally { R.render = d; L.desenha = pinta; } window.contaT = (window.contaT || 0) + t; return t; };
+        if (ate && ate(T.Mesa.prova.estado())) break; } } finally { R.render = d; L.desenha = pinta; } window.contaT = (window.contaT || 0) + t; return t; };
     window.pede = () => { const N = T.Ensina, e = document.querySelector('#mesa .mz-mestre'), M = T._M; if (T.Telas.nome) return { tela: T.Telas.nome }; if (!e || !M.vivo) return null;
       const viva = e.classList.contains('viva'), b = viva && e.querySelector('button:not(.mz-pula)'), txt = viva ? e.querySelector('p').textContent : ''; const meio = r => r && { x: Math.round(r.x + r.w / 2), y: Math.round(r.y + r.h / 2) };
       if (b) { const r = b.getBoundingClientRect(); return { k: 'certo', txt, r: M.rodada, ...meio({ x: r.left, y: r.top, w: r.width, h: r.height }) }; }

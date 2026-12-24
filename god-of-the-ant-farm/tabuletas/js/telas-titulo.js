@@ -33,7 +33,7 @@
   J.JEITO = JEITO;
   const ESTRELAS = p => K.primeira(p).filter(id => ['unica', 'lendaria'].includes(T.CARTAS[id].rar)).slice(0, 3);
   S.registra('escolha', { fundo: 'madeira', titulo: 'O seu primeiro baralho', musica: 'album' }, ({ no, ac, fim, q, qq, t }) => {
-    no.innerHTML += `<div class="e-topo"><h1 class="nome ouro-batido">Qual povo joga com você?</h1><p class="miudo">Os outros cinco se ganham na Jornada.</p></div>
+    no.innerHTML += `<div class="e-topo"><h1 class="nome ouro-batido">Qual povo é o seu?</h1><p class="miudo">Os outros cinco se ganham na Jornada.</p></div>
       <div class="e-fila rola-x">${K.SEIS.map(p => { const [l] = [ESTRELAS(p)], M = T.Regra && T.Regra.MILAGRES && T.Regra.MILAGRES[p]; return `<article class="painel e-povo" data-povo="${p}" style="--cor:${A.cor(p)}">
         <div class="e-leque">${[l[1], l[0], l[2]].map((id, i) => A.peq(id, 112, { classe: 'l' + i })).join('')}</div><span class="fita">${T.POVOS[p].nome}</span><h2 class="nome">${
           JEITO[p][0]}</h2><p>${JEITO[p][1]}</p>${M ? `<p class="e-milagre"><b class="nome">${T.esc(M.nome)}</b>Uma vez por partida, ${T.esc(M.texto.replace(/^em segredo: /, 'em segredo: '))}</p>` :

@@ -25,14 +25,14 @@
   };
   K.poe = () => {
     if (K.viva || !T.Cena.renderer || !T.Tabuleta) return K.preparada; K.viva = true; const eu = ++vez; larga = T.Cena.cadaQuadro(quadro); let ok; K.preparada = new Promise(r => { ok = r; });
-    (async () => {
-      let k = 0; for (const i of ORDEM) {
-        if (eu !== vez) return; const t = T.Tabuleta.nova(SEIS[i], { soFrente: 1 }); t.obj.visible = false; const o = { i, t, de: 0, salto: 0, chama: 0, gira: 0 };
-        try { await Promise.race([t.pronta, T.espera(9000)]); } catch (e) { T.erro('capa', e); } if (eu !== vez) { t.solta(); return; }
-        l.push(o); T.Cena.cena.add(t.obj); quadro(0, T.Cena.t); t.obj.visible = true;
-        const sobe = T.Cena.anima(T.Cena.pouco ? .3 : .85, q => { o.de = q; }, 'passa'); if (!k++) ok(); T.tenta('capa.som', () => T.Som.toca('pousa', { povo: t.povo, vol: .35, de: (i - 2.5) / 3 })); await Promise.race([sobe, T.espera(170)]);
-      } ok();
-    })().catch(e => { T.erro('capa', e); ok(); });
+    // cada uma se levanta quando a SUA pintura chega, nunca em branco; a primeira de pé dá a capa por pronta
+    const levanta = async (i, k) => {
+      const t = T.Tabuleta.nova(SEIS[i], { soFrente: 1 }), o = { i, t, de: 0, salto: 0, chama: 0, gira: 0 }; t.obj.visible = false;
+      try { await t.pronta; } catch (e) { T.erro('capa', e); } if (k) await T.espera(k * 150); if (eu !== vez) { t.solta(); return; }
+      l.push(o); T.Cena.cena.add(t.obj); quadro(0, T.Cena.t); t.obj.visible = true; T.Cena.anima(T.Cena.pouco ? .3 : .85, q => { o.de = q; }, 'passa').then(ok);
+      T.tenta('capa.som', () => T.Som.toca('pousa', { povo: t.povo, vol: .35, de: (i - 2.5) / 3 }));
+    };
+    ORDEM.forEach((i, k) => levanta(i, k).catch(e => { T.erro('capa', e); ok(); }));
     return K.preparada;
   };
   K.tira = () => {
