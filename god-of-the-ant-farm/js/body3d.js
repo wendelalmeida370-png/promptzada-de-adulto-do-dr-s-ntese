@@ -641,7 +641,8 @@ float b3aba() {
         .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = b3paint(); diffuseColor.rgb *= mix(1.0, max(vAO, b3fk > 0.5 ? 0.8 : 0.6), b3sk > 0.0 ? 0.28 * b3orb() : 0.75); // (less on the skin: the hollows of the modelled head, the same on every face)\n  vec4 b3chS = b3T(B3_CH_SWEAT_T); b3sw = b3sk * clamp(b3chS[B3_CH_SWEAT_C], 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.06 * b3sw; b3fundo = mix(0.35, 1.0, smoothstep(0.03, 0.2, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)))); b3abaq = b3aba();')
         // (a soft light on the edges, as the old figures had: the people read against the ground — as bright as the sky of
         // the hour: at night it does not glow)
-        .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim * (1.0 - 0.8 * b3sk) + outgoingLight * (b3gl * 1.5);\n  if (b3sk > 0.0) { float b3L = max(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)), 0.72 * max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b))) * uExpo; if (b3L > 0.42) outgoingLight *= (0.42 + 0.4 * (1.0 - exp((0.42 - b3L) / 0.44))) / b3L; } // (by a flame a pale face keeps its shape: no channel at the top, L-2824)\n#include <opaque_fragment>');
+        // (by a flame a pale face keeps its shape: no channel at the top, L-2824)
+        .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim * (1.0 - 0.8 * b3sk) + outgoingLight * (b3gl * 1.5);\n  if (b3sk > 0.0) { float b3L = max(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)), 0.72 * max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b))) * uExpo; if (b3L > 0.42) outgoingLight *= (0.42 + 0.4 * (1.0 - exp((0.42 - b3L) / 0.44))) / b3L; }\n#include <opaque_fragment>');
     };
     mat.onBeforeCompile = acende(false); mat.customProgramCacheKey = () => 'body3d-v21';
     matL = new THREE.MeshLambertMaterial({ color: 0xffffff }); matL.onBeforeCompile = acende(true); matL.customProgramCacheKey = () => 'body3d-longe-v21';
@@ -904,8 +905,8 @@ float b3aba() {
     const bl = cl(ch[RI.blink], 0, 1), sq = cl(ch[RI.squint], 0, 1), wd = cl(ch[RI.wide], 0, 1), sd = cl(ch[RI.browSad], 0, 1), sm = cl(ch[RI.smile], -1, 1), pn = cl(ch[RI.pain], 0, 1);
     // (at rest the eye is calm — the upper lid over the top of the iris, a tenth or so of it, the lower one at its rim: the mesh's
     // own rest, rosto.py LID_REST_*; the white above and below it is the wide channel's, fear and awe, never the rest's: D-557)
-    // (the upper lid that falls with the years — the old one's hooded eye, D-637 —, shut at a blink in the same place)
-    const fe = L && L.fe, FX = G.Feicao && G.Feicao.IDX, dr = fe && fe.w && FX ? fe.w[FX.velho] * 5 + fe.w[FX.anciao] * 4 - fe.w[FX.infancia] * 2.4 : 0; // (and a child's, wide awake: L-2821)
+    // (the upper lid that falls with the years — the old one's hooded eye, D-637; a little less since every lid rests lower, L-2815: he slept standing —, shut at a blink in the same place)
+    const fe = L && L.fe, FX = G.Feicao && G.Feicao.IDX, dr = fe && fe.w && FX ? fe.w[FX.velho] * 3 + fe.w[FX.anciao] * 2.5 - fe.w[FX.infancia] * 2.4 : 0; // (and a child's, wide awake: L-2821)
     FV.loA = -cl(bl * 14 + sq * 12 + Math.max(0, sm) * 4 + pn * 8 - wd * 4, -10, 26) * RAD;
     FV.upA = cl((dr + LID0) * (1 - bl) * (1 - wd) + bl * 56 + sq * 13 + sd * 6 + pn * 14 - wd * 22, -30, 56) * RAD;
     FV.jawA = cl(ch[RI.jaw], 0, 1) * 24 * RAD;
