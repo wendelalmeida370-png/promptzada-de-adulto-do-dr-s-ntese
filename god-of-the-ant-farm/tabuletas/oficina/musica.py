@@ -11,7 +11,7 @@ import sys
 import wave
 import numpy as np
 import som_kit as K
-from musica_kit import Obra, taxa, dedilha, crotalo, claque, dum, tek, ka, berimbau_de_boca, notas, limita, hz, u, pele, estalo, sininho, modos, banda, ruido, linha, env, T, soma, pesa, tampo
+from musica_kit import MEDIDAS, Obra, taxa, dedilha, crotalo, claque, dum, tek, ka, berimbau_de_boca, notas, limita, hz, u, pele, estalo, sininho, modos, banda, ruido, linha, env, T, soma, pesa, tampo
 from som_kit import Sorte, TIGELA, arco_metal, palma, chama_de_fogo
 import trilha
 
@@ -32,8 +32,18 @@ def bordao(o, pista, notas_, cada, dur, voz, g, de=0, ate=None):
     from musica_kit import canta
     t = de
     while t < (ate or o.tempos):
-        for i, n in enumerate(notas_): o.poe(pista, t, canta([(0, dur * o.b, hz(n), 1.0, '')], voz), g, -0.4 + 0.8 * i / max(1, len(notas_) - 1), 0.02)
+        for i, n in enumerate(notas_): o.poe(pista, t, canta([(0, dur * o.b, hz(n), 1.0, '')], voz, 0, 0.995), g, -0.4 + 0.8 * i / max(1, len(notas_) - 1), 0.02)
         t += cada
+
+
+def taverna(o, g=0.055, gente=6):
+    """a taverna em volta: o fogo e a conversa baixinha, que enchem o vazio entre uma frase e outra."""
+    from som_telas import conversa
+    o.pista('taverna', g, 0.4); q = max(1, round(o.L / K.SR / 15)); d = o.L / K.SR / q; f = [(0, 0), (0.8, 1), (d, 1), (d + 0.8, 0)]
+    a = conversa(d + 0.8, gente); a = a * linha(np.arange(len(a)) / K.SR, f); b = chama_de_fogo(d + 0.8, 0.8, 30, f)
+    for y, k in ((a, 1.0), (b, 0.8)):
+        y = y / (np.sqrt((y ** 2).mean()) + 1e-9)
+        for i in range(q): o.poe('taverna', i * o.tempos / q, y, k, u(-0.5, 0.5), 0)
 
 
 # ------------------------------------------------------------ Roma: a taverna da Subura
@@ -52,6 +62,7 @@ def romano():
             for i, n in enumerate(Pl[c % 8].split()[1:4]): o.poe('orgao', c * 4, _seg(n, 3.8 * b, 'orgao'), 0.11, -0.3 + 0.3 * i, 0)
     for c in range(24): o.toques('bate', c * 4, 'd..t..d.t.t.' if False else 'd...t.d...t.k.t.' if c % 4 == 3 else 'd...t.d...t...t.', {'d': lambda: dum(92), 't': lambda: tek(210), 'k': lambda: ka(300)}, .25, 0.42)
     for c in range(24): o.poe('bronze', c * 4 + 1, crotalo(2750, 0.7), 0.14); o.poe('bronze', c * 4 + 3, crotalo(2750, 0.7), 0.11)
+    taverna(o)
     calma = o.mistura(1.0, 0.45, 0.55)
     o = Obra(32, b, 32, 0.05, 102); o.pista('grave', 0.8, 0.3, ((200, 3, 1),)); o.pista('citara', 0.6, 0.3, ((900, 2, .6),), 0.35); o.pista('trompa', 0.55, 0.6, (), -0.2); o.pista('bate', 0.95, 0.3); o.pista('estala', 0.5, 0.4, (), 0.4)
     arpejo(o, 'citara', Pl, 4, '0 3 2 3 1 3 2 3 0 3 2 3 1 3 2 3', .25, 0.34, 1, oit=1, soa=0.7, brilho=.6)
@@ -65,7 +76,7 @@ def romano():
 
 def _seg(n, d, voz, f=1.0):
     from musica_kit import canta
-    return canta([(0, d, hz(n) if isinstance(n, str) else n, f, '')], voz)
+    return canta([(0, d, hz(n) if isinstance(n, str) else n, f, '')], voz, 0, 0.995)
 
 
 # ------------------------------------------------------------ Grécia: a dança de sete, três e dois e dois
@@ -79,6 +90,7 @@ def grego():
     o.frase('aulos', 0, M1, 'aulos', 0.52, 0, .92, None, 0, 28); o.dedos('dedo', 0, M1, 0.35, 1, 1.0, .6); o.frase('flauta', 84, M2, 'syrinx', 0.62, 0, .85, None, 0, 28); o.dedos('dedo', 84, "r:7 D5:1 A4:1 F#4:1 A4:2 D5:2 | r:14 D5:1 E5:1 F#5:1 E5:2 D5:2 | r:21 C5:1 E5:1 A5:1 E5:2 C5:2 | r:21 A4:1 B4:1 C5:1 D5:2 D5:2", 0.40, 0, 1.2, .55)
     o.frase('aulos', 168, M1, 'aulos', 0.50, 0, .92, 0.3, 0, 28); o.frase('aulos', 168, M1b, 'aulos', 0.34, 0, .92, -0.2, 0.01, 28); o.dedos('dedo', 168, M1, 0.26, 1, 1.0, .6)
     for c in range(36): o.toques('bate', c * 7, 'd.kt.t.' if c % 4 != 3 else 'd.kt.tk', {'d': lambda: dum(98), 't': lambda: tek(240), 'k': lambda: ka(330)}, 1, 0.40); o.toques('estala', c * 7, '...c.c.' if c >= 12 else '...c...', {'c': lambda: claque(1500)}, 1, 0.34)
+    taverna(o)
     calma = o.mistura(0.9, 0.55, 0.5)
     o = Obra(84, b, 84, 0.15, 112); o.pista('bordao', 0.6, 0.5, ((4000, -4, 1),)); o.pista('lira', 0.6, 0.3, ((1000, 2, .6),), 0.4); o.pista('bate', 0.95, 0.3); o.pista('palma', 0.5, 0.5, (), -0.35)
     for c in range(12):
@@ -104,6 +116,7 @@ def egipcio():
     o.frase('ney', 0, M1, 'ney', 0.62, 0, .95); o.frase('voz', 32, M2, 'cantar', 0.62, 0, .96); o.frase('voz', 32, M2, 'murmurio', 0.40, -1, .96); o.dedos('eco', 36, "r:1 A4:.5 Bb4:.5 A4:.5 F#4:.5 D4:1 | r:4 | r:1 D5:.5 C5:.5 Bb4:.5 A4:.5 F#4:1 | r:4 | r:1 D5:.5 Eb5:.5 D5:.5 A4:.5 F#4:1 | r:4 | r:1 D4:.5 F#4:.5 A4:.5 Bb4:.5 A4:1", 0.45, 0, 1.6, .5, 1.0, .25)
     o.frase('ney', 64, M3, 'ney', 0.62, 0, .95); o.dedos('eco', 64, M1, 0.26, 0, 1.6, .5, 1.0, .25)
     for c in range(24): o.toques('bate', c * 4, 'd.....t.d.......' if c % 2 == 0 else 'd.....t.d...t.k.', {'d': lambda: dum(84), 't': lambda: tek(200), 'k': lambda: ka(280)}, .25, 0.44); [o.poe('sistro', c * 4 + q, trilha.sistro(0.4), 0.26 * f) for q, f in ((1, 1), (3, .8))]
+    taverna(o)
     calma = o.mistura(1.5, 0.45, 0.6)
     o = Obra(32, b, 32, 0.06, 122); o.pista('bordao', 0.6, 0.5); o.pista('harpa', 0.6, 0.35, ((900, 2, .8),), 0.35); o.pista('bate', 0.95, 0.3); o.pista('palma', 0.45, 0.5, (), -0.4); o.pista('sistro', 0.4, 0.5, (), 0.5)
     for c in range(8):
@@ -119,13 +132,14 @@ def nordico():
     M2 = "A4:3 D5:3 | C5:2 A4:1 F4:3 | G4:2 E4:1 G4:2 C5:1 | A4:5 r:1 | C5:3 A4:2 C5:1 | G4:2 A4:1 G4:2 E4:1 | F4:2 G4:1 A4:3 | D4:5 r:1 | Bb4:2 A4:1 Bb4:2 D5:1 | C5:2 A4:1 F4:3 | E4:2 G4:1 C5:3 | A4:5 r:1 | F4:2 Bb4:1 D5:3 | C5:2 G4:1 E4:3 | F4:2 E4:1 D4:2 E4:1 | D4:5 r:1"
     o = Obra(288, b, 96, 0.16, 131); o.pista('arco', 0.62, 0.5, ((280, 2, .6), (4000, -3, .9)), 0.22); o.pista('bordao', 0.36, 0.45, ((240, 3, .7), (3600, -5, 1)), -0.25); o.pista('lira', 0.52, 0.35, ((300, 3, .7),), -0.45); o.pista('osso', 0.5, 0.8, (), 0.3); o.pista('boca', 0.34, 0.3, (), 0.5); o.pista('voz', 0.6, 0.8); o.pista('bate', 0.55, 0.35)
     arpejo(o, 'lira', Pl, 6, '0 2 3 1 3 2', 1, 0.42, 3, soa=1.5, brilho=.46)
-    o.frase('arco', 0, M1, 'arco', 0.62, 0, .97, None, 0, 24); o.frase('osso', 96, M2, 'osso', 0.60, 0, .93, None, 0, 24); o.frase('arco', 192, M1, 'arco', 0.60, 0, .97, 0.3, 0, 24); o.frase('arco', 192, M1, 'arco', 0.26, -1, .97, -0.3, 0.012, 24)
+    o.frase('arco', 0, M1, 'arco', 0.62, 0, .97, None, 0, 24); o.frase('osso', 96, M2, 'osso', 1.0, 0, .93, None, 0, 24); o.frase('arco', 192, M1, 'arco', 0.60, 0, .97, 0.3, 0, 24); o.frase('arco', 192, M1, 'arco', 0.26, -1, .97, -0.3, 0.012, 24)
     for c in range(48):
         ns = Pl[c % 16].split()
         for q, d in ((0, 2.9), (3, 2.6)): o.poe('bordao', c * 6 + q, _seg(ns[0], d * b, 'arco'), 0.30 if q == 0 else 0.20, -0.35, 0.008); o.poe('bordao', c * 6 + q, _seg(ns[1], d * b, 'arco'), 0.22 if q == 0 else 0.15, -0.1, 0.008)
         if c >= 32 and c % 2 == 0: [o.poe('voz', c * 6, _seg(n, 11.6 * b, 'murmurio'), 0.40, -0.4 + 0.4 * i, 0.02) for i, n in enumerate(ns[:3])]
         if 16 <= c: [o.poe('boca', c * 6 + q, berimbau_de_boca(hz('D2'), d * b * 1.3, ab), 0.42 * g) for q, d, g, ab in ((0, 3, 1, [(0, 500), (.25, 1500), (.6, 700)]), (3, 2, .8, [(0, 1700), (.3, 600)]), (5, 1, .6, [(0, 800), (.2, 1300)]))]
         o.toques('bate', c * 6, 'd..t.t' if c % 4 != 3 else 'd.tt.t', {'d': lambda: dum(70), 't': lambda: tek(150)}, 1, 0.42)
+    taverna(o)
     calma = o.mistura(1.2, 0.35, 0.55)
     o = Obra(96, b, 96, 0.16, 132); o.pista('arco', 0.6, 0.35, ((260, 3, .7), (3600, -4, 1)), 0.3); o.pista('trompa', 0.6, 0.7, (), -0.3); o.pista('bate', 1.0, 0.4); o.pista('escudo', 0.45, 0.5, (), 0.35)
     for c in range(16):
@@ -146,9 +160,10 @@ def asteca():
     for c in range(24):
         q = c % 8; o.toques('tepo', c * 4, ('A..a.d..A.d.a...', 'A..a.d..A..d.a..')[c % 2], {'a': tep('D4' if q not in (2, 5) else 'C4'), 'd': tep('A3' if q not in (2, 5) else 'G3')}, .25, 0.55); o.toques('tepo2', c * 4, ('..f...g...f...g.', '..f...g..f..g.f.')[c % 2], {'f': tep('F4', .35), 'g': tep('A4' if q not in (2, 5) else 'G4', .35)}, .25, 0.42)
         o.toques('bate', c * 4, 'd.......d..d....', {'d': lambda: dum(68)}, .25, 0.5); o.toques('semente', c * 4, 's.S.s.S.s.S.s.ss', {'s': lambda: trilha.chocalho(0.11, 3200, 10000, 40)}, .25, 0.28)
-        [o.poe('corda', c * 4 + t, dedilha(hz(n), 1.0, .3, .8, .3), 0.5 * g) for t, n, g in ((0, ('D3', 'D3', 'F3', 'D3', 'D3', 'C3', 'G2', 'D3')[q], 1), (2.5, ('A3', 'A3', 'C3', 'A3', 'A3', 'G3', 'D3', 'A3')[q], .6))]
+        [o.poe('corda', c * 4 + t, dedilha(hz(n), 2.0, .3, 1.1, .3), 0.6 * g) for t, n, g in ((0, ('D3', 'D3', 'F3', 'D3', 'D3', 'C3', 'G2', 'D3')[q], 1), (2.5, ('A3', 'A3', 'C3', 'A3', 'A3', 'G3', 'D3', 'A3')[q], .6))]
     o.frase('flauta', 0, M1, 'ocarina', 0.66); o.frase('flauta', 32, M2, 'osso', 0.62, 0, .96, -0.15); o.frase('flauta', 64, M1, 'ocarina', 0.60, 0, .92, 0.3); o.frase('flauta', 64, M1b, 'ocarina', 0.42, 0, .92, -0.3, 0.012)
     for t, n in ((28.5, 'D3'), (60.5, 'A3'), (92.5, 'D3')): o.poe('concha', t, trilha.concha(hz(n), 2.6), 0.30)
+    taverna(o)
     calma = o.mistura(1.0, 0.5, 0.5)
     o = Obra(32, b, 32, 0.04, 142); o.pista('bate', 1.0, 0.35); o.pista('tepo', 0.7, 0.35, ((420, 3, .8),), -0.3); o.pista('semente', 0.32, 0.4, (), 0.45); o.pista('concha', 0.55, 0.7, (), 0.2); o.pista('voz', 0.5, 0.6)
     for c in range(8):
@@ -163,11 +178,12 @@ def classico():
     M1 = "F#4:3 G#4:2 A4:2 B4:3 | A4:7 r:3 | B4:3 C#5:2 B4:2 G#4:3 | A4:3* F#4:4 r:3 | D5:3 C#5:2 B4:2 F#4:3 | E4:3 A4:2 C#5:5 | B4:3 G#4:2 E4:2 G#4:3 | F#4:3 E4:2 D4:4 r:1"
     M2 = "D4:5 E4:2 F#4:3 | A4:7 r:3 | G#4:3 F#4:2 E4:2 G#4:3 | F#4:7 r:3 | B4:5 A4:2 F#4:3 | A4:3 E4:4 r:3 | G#4:3 B4:2 A4:2 G#4:3 | F#4:7 r:3"
     M1b = "D4:3 E4:2 F#4:2 G#4:3 | F#4:7 r:3 | G#4:3 A4:2 G#4:2 E4:3 | F#4:3 D4:4 r:3 | B4:3 A4:2 F#4:2 D4:3 | C#4:3 E4:2 A4:5 | G#4:3 E4:2 B3:2 E4:3 | D4:3 C#4:2 A3:4 r:1"
-    o = Obra(240, b, 80, 0.14, 151); o.pista('lira', 0.72, 0.4, ((230, 4, .7), (1300, 2, .7)), -0.3); o.pista('alaude', 0.5, 0.4, ((500, 2, .8),), 0.4); o.pista('prata', 0.55, 0.65, ((4200, -4, .9),), 0.15); o.pista('voz', 0.55, 0.75); o.pista('bate', 0.55, 0.35, (), 0.1); o.pista('bronze', 0.25, 0.7, (), 0.5)
+    o = Obra(240, b, 80, 0.14, 151); o.pista('lira', 0.72, 0.4, ((200, 9, .9), (1300, 1.5, .7)), -0.3); o.pista('alaude', 0.5, 0.4, ((500, 2, .8),), 0.4); o.pista('prata', 0.55, 0.65, ((4200, -4, .9),), 0.15); o.pista('voz', 0.55, 0.75); o.pista('bate', 0.55, 0.35, (), 0.1); o.pista('bronze', 0.25, 0.7, (), 0.5)
     arpejo(o, 'lira', Pl, 10, '0 2 3 1 3 2 3 0+2 3 4', 1, 0.42, 3, soa=1.9, brilho=.46, vida=1.1, ponto=.12, zumbe=.30)
     o.frase('prata', 0, M1, 'prata', 0.62, 0, .93, None, 0, 20); o.frase('voz', 80, M2, 'cantar', 0.58, 0, .96, None, 0, 20); o.dedos('alaude', 80, "r:10 | r:3 A4:1 F#4:1 A4:1 B4:1 A4:1 G#4:1 F#4:1 | r:10 | r:3 F#4:1 G#4:1 A4:1 F#4:1 E4:1 D4:2 | r:10 | r:3 E5:1 C#5:1 A4:1 C#5:1 B4:1 A4:2 | r:10 | r:3 A4:1 G#4:1 F#4:1 E4:1 D4:1 A3:2", 0.55, 0, 1.0, .55, .9, .22)
     o.frase('prata', 160, M1, 'prata', 0.58, 0, .93, 0.35, 0, 20); o.frase('prata', 160, M1b, 'prata', 0.40, 0, .93, -0.2, 0.012, 20); o.dedos('alaude', 160, M1, 0.24, 0, 1.0, .55, .9, .22)
     for c in range(24): o.toques('bate', c * 10, 'd..t.d.t..' if c % 2 == 0 else 'd..t.d.t.k', {'d': lambda: dum(82), 't': lambda: tek(195), 'k': lambda: ka(290)}, 1, 0.46); o.poe('bronze', c * 10 + 7, crotalo(2200, 0.9), 0.16); (o.poe('bronze', c * 10, modos(hz('D5'), TIGELA, 1.6, 2.0, 0.4, 0.002, 0.7, 1.1), 0.18) if c % 4 == 0 else None)
+    taverna(o)
     calma = o.mistura(1.3, 0.45, 0.55)
     o = Obra(80, b, 80, 0.14, 152); o.pista('lira', 0.65, 0.3, ((1200, 2, .8),), 0.3); o.pista('grave', 0.7, 0.4, ((200, 3, 1),)); o.pista('bate', 0.95, 0.35); o.pista('bronze', 0.4, 0.5, (), -0.4); o.pista('trompa', 0.45, 0.6)
     for c in range(8):
@@ -277,4 +293,4 @@ if __name__ == '__main__':
         for nome, y in (('calma', c), ('tensao', t)):
             if y is None: continue
             salva(y, os.path.join(P, '%s-%s.wav' % (n, nome))); m = y.mean(1); J[nome] = dict(dura=len(y) / K.SR, db=round(float(K.forca_db(m, K.SR)), 2), pico=round(float(np.abs(y).max()), 3), rms=round(float(20 * np.log10(np.sqrt((y ** 2).mean()))), 2))
-        json.dump(J, open(os.path.join(P, n + '.json'), 'w')); print(n, J, flush=True)
+        json.dump(J, open(os.path.join(P, n + '.json'), 'w')); print(n, J, *MEDIDAS, flush=True); MEDIDAS.clear()

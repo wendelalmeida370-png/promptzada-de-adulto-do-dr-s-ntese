@@ -60,8 +60,8 @@ for _m in MATS:
     def _(m=_m):
         # (o ar que se fecha entre as duas; o choque: o seco, o corpo, a mesa inteira; os copos que tremem; o pó)
         F = Fita(1.7); F.poe(0, sopro(0.17, [(0, 260), (0.13, 1500), (0.17, 2100)], 0.75, [(0, 0), (0.14, 1), (0.165, 0.1), (0.17, 0)]), 0.55)
-        c = 0.15; F.poe(c, tabua(m, 1.2, 1.15, 1.3), 1.5); F.poe(c + 0.004, tabua(m, 1.1, 0.86, 1.1), 1.2); F.poe(c + 0.011, tabua(m, 0.9, 1.5, 1.2), 0.9); F.poe(c, estalo(0.006, 450, 8000), 0.95)
-        F.poe(c, pesa(soma(tampo(1.5, 0.9, 1.3) * 0.9, baque(62, 95) * 0.8), 2.6), 1.15); F.poe(c + 0.012, pesa(tampo(1.1, 0.7, 0.8), 2), 0.55)
+        c = 0.15; F.poe(c, tabua(m, 1.2, 1.15, 1.3), 2.0); F.poe(c + 0.004, tabua(m, 1.1, 0.86, 1.1), 1.2); F.poe(c + 0.011, tabua(m, 0.9, 1.5, 1.2), 0.9); F.poe(c, estalo(0.006, 450, 8000), 0.95)
+        F.poe(c, pesa(soma(tampo(1.5, 0.9, 0.9) * 1.1, baque(66, 95) * 0.42), 2.2), 1.0); F.poe(c + 0.012, pesa(tampo(1.1, 0.7, 0.8), 2), 0.55)
         for k in range(5): F.poe(c + 0.03 + u(0.01, 0.05) * (k + 1), modos(u(1500, 3100), VASO, 0.22, 0.4, 0.8), 0.055 * u(0.5, 1) * 0.8 ** k)   # (os copos e os pratos)
         F.poe(c + 0.02, nuvem(0.9, lambda tt, f: sino_f(f, 900, 1.3) * np.exp(-tt * 5.5)), 0.13); return F.y
 

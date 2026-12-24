@@ -33,7 +33,7 @@
     acende: 'chama-acende', chamas: 'chama-ganha', aceita: 'dobra-aceita', recusa: 'entrega', fita: 'rodada', bate: 'pousa', quebra: 'cacos', larga: 'volta-mao', cai: 'submundo', puxa: 'desliza',
     sobe: 'forca-sobe', desce: 'forca-desce', menos: 'gloria-menos', destinofinal: 'destino-final', olha: 'perto', murmurio: 'fala-homem', fala: 'fala-homem', tabuleta: 'pega', estrada: 'caminho',
     dourar: 'doura', clique: 'botao',
-    triunfo: 'vitoria', vence: 'vitoria', perde: 'derrota', incomum: 'raridade-incomum', comum: 'raridade-comum', rara: 'raridade-rara', lendaria: 'raridade-lendaria', unica: 'raridade-unica',
+    vitoria: 'vitoria-romano', triunfo: 'vitoria', vence: 'vitoria', perde: 'derrota', incomum: 'raridade-incomum', comum: 'raridade-comum', rara: 'raridade-rara', lendaria: 'raridade-lendaria', unica: 'raridade-unica',
     'arca.cai': 'arca-cai', 'arca.toque': 'arca-treme', 'arca.abre': 'arca-abre', 'arca.sobem': 'arca-sobem', 'arca.pega': 'pega', 'arca.vira': 'arca-carta', 'arca.fim': 'arca-fim',
     'tabuleta.perto': 'perto', 'tabuleta.gira': 'vira',
     'musica mapa': 'titulo', 'musica jornada': 'titulo', 'musica arca': 'album', 'musica formigas': 'ultimo', 'musica vidro': 'ultimo', 'musica deus': 'ultimo', 'musica vitoria': 'titulo', 'musica derrota': 'album',
