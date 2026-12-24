@@ -15,7 +15,8 @@ from forma import Peca, mat, rot_x, rot_y, rot_z, v3, u, nrm
 from scipy import ndimage as nd
 from types import SimpleNamespace as SN
 TAU, PI = 2 * math.pi, math.pi; passo = nt.passo; lin = t.lin; F32 = np.float32; ES = f.ESPELHO; I4 = np.eye(4)
-A = Atelie('nordico', grupo='corte', herois=('cama',), Q=dict(cama=dict(a=34, n=32, o=44), festa=dict(a=40, n=38, o=48), miudos=dict(a=44, n=40, o=50)), relevo=dict(cama=.6, festa=.5, miudos=.4)); feito, assado, guarda = A.feito, A.assado, A.guarda
+A = Atelie('nordico', grupo='corte', herois=('cama-corte',), Q={'cama-corte': dict(a=34, n=32, o=44), 'festa-corte': dict(a=40, n=38, o=48), 'miudos-corte': dict(a=44, n=40, o=50)}, relevo={'cama-corte': .6, 'festa-corte': .5, 'miudos-corte': .4}); feito, assado = A.feito, A.assado
+def guarda(s, tex, modelos): A.guarda(s, tex, {n: dict(x, set=next(iter(tex))) for n, x in modelos.items()})   # (the picture's name in the pack is not the set's: the first file has its own 'cama')
 TAM = int(os.environ.get('NOBRE_TAM', 0))      # (a draft's side; 0: each set's own)
 PPM = 1000 if TAM in (0, 2048) else 600
 FINO = 1 / PPM * 1.05                           # (the high one's step)
@@ -388,8 +389,8 @@ def tinge(T, panos, peles=(), palha=(), s=0, rubra=None):
 @feito
 def cama(tam=0):
     p, m, dens = assado('cama', lambda: _cama(tam or TAM or 2048)); T = t.Tela(m, dens); no.carvalhos(T, (2, 3)); T.alt = T.alt * .5; L_ = T.id(3); T.cor = T.cor * (1 + .25 * L_[..., None])
-    tinge(T, (6,), (8,), (7,), 11); T.poe(no.pelo(T, '#6e4c30', '#170c06', 41, .06), T.id(8)); tex = T.fim(ao=.95)
-    fe, = leva(p, 'fera'); b = f.fecha_normais(f.decima(f.Malha(fe.leve.V, fe.leve.tri(), uv=fe.leve.uv), 480, uv='mantem'), 100); p = p + [SN(nome='atras', leve=b, longe=None, vezes=[np.diag([1., 1, -1, 1]) @ M for M in fe.vezes])]   # (the two that look at the wall: the same head, fewer cuts)
+    tinge(T, (6,), (8,), (7,), 11); T.poe(no.pelo(T, '#94683f', '#1c0f07', 41, .05), T.id(8)); tex = T.fim(ao=.95)
+    fe, = leva(p, 'fera'); b = f.fecha_normais(f.decima(f.Malha(fe.leve.V, fe.leve.tri(), uv=fe.leve.uv), 400, uv='mantem'), 100); p = p + [SN(nome='atras', leve=b, longe=None, vezes=[np.diag([1., 1, -1, 1]) @ M for M in fe.vezes])]   # (the two that look at the wall: the same head, fewer cuts)
     pau_ = ('poste', 'soleira', 'peitoril', 'rodape', 'verga', 'verga-tras', 'canto-porta', 'porta-tras', 'lado', 'fundo', 'tampa', 'fera', 'atras', 'capitel', 'gola', 'esteira'); roupa = ('fronha', 'cortina', 'urso'); lo = lambda *n: niveis(leva(p, *n), {'fera': 260, 'atras': 60, 'soleira': 90, 'verga': 90, 'verga-tras': 30, 'gola': 14, 'manta-vermelha': 60, 'manta-azul': 60, 'cortina': 60, 'urso': 80, 'porta-a': 70, 'porta-b': 70, 'fronha': 24, 'esteira': 24, 'poste': 8, 'capitel': 0, 'canto-porta': 0}); anc = dict(deita1=(-.33, .62, -.35), deita2=(.33, .62, -.35), beira=(0, .56, .90))
     guarda('cama', {'cama-corte': dict(t=tex)}, {'cama-fechada': dict(lods=lo(*pau_, 'porta-a', 'manta-vermelha', *roupa), anc=anc), 'cama-fechada-2': dict(lods=lo(*pau_, 'porta-b', 'manta-azul', *roupa), anc=anc), 'cama-fechada-nua': dict(lods=lo(*pau_, 'porta-a'), anc=anc)})
 
