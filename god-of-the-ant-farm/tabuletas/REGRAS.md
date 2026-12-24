@@ -10,7 +10,7 @@ Senta aí. É simples: em cima da mesa há um **altar**, e em cada rodada desce 
 
 **O milagre.** Um por partida, o do povo do seu baralho. Alguns se pedem antes de escolher; outros vão em segredo, junto com a tabuleta.
 
-**O dobro.** Da terceira rodada em diante, antes de escolher, cada um pode uma vez bater na mesa e dobrar o que a partida vale. O outro aceita, ou entrega a partida ali mesmo.
+**O nó.** Da terceira rodada em diante, antes de escolher, cada um pode uma vez puxar o nó: quem vencer leva duas vezes o pó e as contas do colar (quatro, se os dois puxarem). O outro aceita, ou se levanta e entrega a partida. Quem perde não paga nada. Na Jornada, o nó só aparece da terceira mesa em diante; e um rival nunca se levanta antes da quinta rodada.
 
 **Os destinos.** Certas tabuletas têm história uma com a outra. Quando Perseu encontra a Medusa, não adianta ela ser mais forte. E quem jogar, na mesma partida, as três de um **conjunto** ganha 2 de glória na hora da terceira.
 

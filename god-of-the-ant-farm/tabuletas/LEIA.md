@@ -66,3 +66,20 @@ As de navegador passam pelo `qa/foto.js` (`node qa/foto.js SAIDA celular|deitado
 | `node qa/som.js` | todo som que a página pede existe e está na altura certa | um minuto |
 | `node qa/foto.js SAIDA celular qa/partida.js` | do título à arca, pelo dedo, com uma foto de cada momento (ou `pc`, `deitado`; `SEMLICAO=1`, `POVO=grego`) | cinco minutos |
 | `qa/mesa-robusta.js`, `qa/mesa-medidas.js`, `qa/mesa-todas.js` (a linha de cada uma está no topo do arquivo) | a mesa: os casos ruins, os tamanhos, as 179 dos dois lados | minutos |
+| `node qa/retoma.js` | uma partida cortada em qualquer lance volta igual | segundos |
+| `node qa/escada.js 200` | quanto ganha cada força de rival; o nó puxado e recusado | minutos |
+| `node qa/foto.js SAIDA celular qa/mesa-volta.js "qa/bancada-mesa.html?prova=1&parada=1&para=1"` | a mesa cortada e retomada, a entrega em cada pé, a qualidade que muda no meio, a seguinte que nasce | cinco minutos |
+| `node qa/foto.js SAIDA celular qa/mao-cheia.js "qa/bancada-mesa.html?prova=1&parada=1&para=1"` | a mão com cinco, seis e sete: inteira na tela, legível; o painel que cabe | minutos |
+| `node qa/foto.js SAIDA celular qa/telas-fotos.js "qa/bancada-telas.html?para=1"` | uma foto de cada tela, e nela: nenhuma letra abaixo de 13, nenhum botão abaixo de 44, nada fora (`TELA=360x640`, `SO=mapa,vitoria`) | um minuto |
+| `node qa/foto.js SAIDA celular qa/comeco.js` | a barra que anda, os bocados do fio principal, os megas de cada pasta, a luz da placa apagada e acesa | minutos |
+
+## O que vem
+
+Pensado, medido e ainda não feito. Cada um com o caminho.
+
+- **Ver de novo o golpe.** A mesa guarda os lances, não os quadros: `R.refaz` até ao lance anterior ao que decidiu, `T.Mesa.partida({ retoma })` sem dedos, e a fita da rodada tocada uma vez com `T.Cena.tempo(.5)`. O botão mora no resultado, ao lado d'«A tabuleta da partida».
+- **As minhas glórias.** Uma folha por vitória (a tabuleta, o rival, o placar, a frase), feita pelo `T.TelasArte.face` numa folha que se olha e se mostra. Guardar no máximo doze, só os dados: a figura se refaz. Sem botão de baixar.
+- **O livro dos encontros.** Uma página do Álbum com os sessenta destinos: os vistos com os dois rostos, o nome e a linha; os outros, dois vultos e o fio. `g.destinos` já guarda os vistos, e o `T.Jornada.pares` diz os que as suas tabuletas podem fazer.
+- **A última rodada valendo 5.** Não se fez de propósito: a Coroa já decide 28 % das partidas com 4, e com 5 o começo da mesa pesa menos. Para experimentar: `R.OFERENDAS.coroa.v`, `node qa/equilibrio.js 400`, e só fica se todo povo continuar entre 47 e 53.
+- **Astecas contra gregos.** O único par fora da promessa (59,7 a 40,3 em 201 partidas; a promessa é de 43 a 57): o sacrifício asteca engorda com as pequenas que os gregos lhe matam. O remédio provável é uma tabuleta grega comum que apague chamas; medir os quinze pares depois.
+- **A arca que diz onde a nova entrou.** Quando uma tabuleta da arca entra sozinha no baralho, dizer «entrou no lugar de…» no pé dela (`js/telas-arca.js`).

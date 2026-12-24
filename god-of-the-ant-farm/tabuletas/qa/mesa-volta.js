@@ -6,7 +6,8 @@ module.exports = async c => {
   const comeca = (o, volta) => page.evaluate(([o, volta]) => { window.LANCES = volta ? volta.slice() : []; window.PREMIO = null;
     return comeca(Object.assign({}, o, { mais: Object.assign({ retoma: volta || null, aoLance: l => { window.LANCES = l.lances.slice(); }, aoAcabar: r => { window.PREMIO = r; } }, o.mais || {}) })); }, [o, volta || null]);
   const sinal = () => T('T.Regra.sinal(T._M.s)');
-  const nasce = async () => { await page.waitForFunction(() => T._M.rolo || T._M.fase === 'escolha' || T._M.fase === 'troca', null, { timeout: 230000 }); };
+  // (a cena parada não anda sozinha: o letreiro «De volta à mesa» espera pelo relógio do jogo)
+  const nasce = async () => { for (let i = 0; i < 400; i++) { if (await T("!!(T._M.rolo || T._M.fase === 'escolha' || T._M.fase === 'troca')")) return; await D.passa(.3); await page.waitForTimeout(250); } throw new Error('a mesa não nasceu'); };
   const joga = async () => { const e = await D.est(); if (e.pergunta) { await page.waitForTimeout(400); const b = e.pergunta.find(x => x.id === 'sim') || e.pergunta[0]; await D.toca(b.x, b.y); return; }
     if (e.fase === 'troca') { await D.toca(e.trocar.x, e.trocar.y); return; } if (e.fase === 'escolha') { await page.evaluate(() => { const M = T._M, m = M.mao[0]; if (M.sel !== m) M.escolheSel(m); M.joga(m); }); } };
   const pede = () => D.ate(e => e.fase === 'troca' || e.fase === 'escolha' || e.pergunta || window.fim, 120);

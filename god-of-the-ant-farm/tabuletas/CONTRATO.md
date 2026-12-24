@@ -30,7 +30,7 @@ Cada um tem **vinte tabuletas** e cinco na mão. São **sete rodadas**. Em cada 
 - **A chama.** Cada um começa com uma e ganha uma por rodada (no máximo cinco). Gastar as chamas que a tabuleta pede a joga **acesa**: além do poder, acontece o segundo, mais forte. O outro vê quantas chamas você tem, não se gastou — até virar.
 - **O milagre** do povo do seu baralho, uma vez por partida (§2.4).
 
-E o **dobrar**: a partir da terceira rodada, uma vez por partida, cada um pode dobrar o que está em jogo; o outro aceita ou entrega a partida.
+E o **nó** (na regra, `dobra`): a partir da terceira rodada, uma vez por partida, cada um pode dobrar o prêmio da mesa; o outro aceita ou entrega a partida. Quem perde não paga. Na tela, «dobro» e «vale» são só do altar.
 
 ### 2.1 As oferendas
 Sete por partida, sempre valendo **1, 1, 2, 2, 3, 3, 4** (16 de glória). O que cada uma é vem de um sorteio pela semente, e cada uma tem o seu jeito, numa frase. A da vez e as **duas seguintes** estão à vista; as outras, debaixo do pano (o valor se vê).
@@ -213,7 +213,7 @@ dobra {lado, vale}  responde {lado, aceita}  desiste {lado}  destinofinal {ids, 
 **Os efeitos — `T.Efeitos`** (`js/efeitos*.js`): `toca(nome, { de, para, forca, povo, cor, tabuletas })` → `{ contato, fim }` (Promises; o contato é o instante em que o número muda) · `poe(nome, objeto, opcoes)` → desfaz (os que ficam: a chama na borda, as brasas, a neve) · `limpa()`.
 **As oferendas — `T.Oferendas`** (`js/oferendas.js`): `nova(chave)` → THREE.Group, a origem no pé, até 0,55 de alto e 0,6 de largo · `icone(chave, lado)` → canvas.
 **O som — `T.Som`** (`js/som.js`): `acorda()` (no primeiro toque) · `toca(nome, { de, vol, tom })` · `musica(nome | null, segundos)` · `tensao(k)` (0 a 1: a música aperta) · `volume({ musica, efeitos })`.
-**A mesa — `T.Mesa`** (`js/mesa*.js`): `partida({ voce, outro, semente, casa, aposta, roteiro, forca })` → Promise de `{ vence, gloria, por, conta }` · `toca(fita)` → Promise · `sai()`. `voce`/`outro`: `{ povo, baralho, ouro, nome, rosto, jeito, falas }`.
+**A mesa — `T.Mesa`** (`js/mesa*.js`): `partida({ voce, outro, semente, casa, aposta, roteiro, forca })` → Promise de `{ vence, gloria, por, conta }` · `toca(fita)` → Promise · `sai()`. `voce`/`outro`: `{ povo, baralho, ouro, nome, rosto, jeito, falas }`. **A mesa que espera**: `aoLance(mesa)` a cada lance (a mesa em JSON: a semente, os baralhos, os lances) · `aoAcabar(resultado)` na hora em que a regra diz o fim, antes da festa · `retoma: lances` volta ao mesmo pé · `retomavel(mesa)` · `segura(1 | 0)` (o relógio da mesa parado).
 **A jornada — `T.Jornada`** (`js/jornada.js`, pura), **a coleção — `T.Colecao`** (`js/colecao.js`, pura), **o guardado — `T.Guarda`** (`js/guarda.js`), **as telas — `T.Telas`** (`js/telas*.js`: `abre(nome, o)` → Promise, `fecha()`; nomes `titulo, jornada, livre, album, baralho, arca, ajustes, resultado, carregando`), **o que ensina — `T.Ensina`** (`js/ensina.js`), **o fio de tudo — `T.Principal`** (`js/principal.js`).
 
 Um poder, um passo da fita ou um som sem o seu desenho cai no padrão (`padrao`), nunca numa quebra — e a prova o acusa.
@@ -226,7 +226,7 @@ E os grandes: o virar (o rufar, a luz que escapa pela borda), a **batida** (as d
 Os pacotes de arte dos palácios (`../js/nobre-<povo>*.js`; os nomes com `node <rascunho>/lista_pacote.js`; nunca imprimir um pacote), a oficina `../arte/nobre` (os guias `LEIA.md` e `LEIA-desenho.md`), a trilha `../arte/trilha.py` (os instrumentos de cada povo, já feitos por código), as fotos dos salões à noite (`<rascunho>/atelie-<povo>/final`), as regras, a festa e o guia de hoje (`../js/cartas.js`, `../js/jogo-fx.js`, `../js/jogos-ensina.js`) — como lição, não para copiar.
 
 ## 10. O guardado
-Um só objeto JSON (≤ 60 KB): a coleção, os baralhos, a Jornada, os destinos vistos, as contas, os ajustes; com versão e a hora. Fica no navegador (`localStorage`, sempre com try) e, quando a página o tem, também no banco dela (`await claude.use('db')` e `claude.use('user')`; documento `data/users/<id>/progresso`), para o telefone e o PC terem o mesmo. Ao abrir, junta os dois sem perder nada (a maior conta de cada tabuleta, o ponto mais longe da Jornada). Sem banco, tudo funciona. Um guardado de versão anterior sempre abre.
+Um só objeto JSON (≤ 60 KB): a coleção, os baralhos, a Jornada, os destinos vistos, as contas, os ajustes; com versão e a hora. Fica no navegador (`localStorage`, sempre com try) e, quando a página o tem, também no banco dela (`await claude.use('db')` e `claude.use('user')`; documento `data/users/<id>/progresso`), para o telefone e o PC terem o mesmo. Ao abrir, junta os dois sem perder nada (a maior conta de cada tabuleta, o ponto mais longe da Jornada). Sem banco, tudo funciona. Um guardado de versão anterior sempre abre. A mesa em curso mora em `onde` (os lances, não a fotografia: a regra refaz a partida; se a regra mudou e os lances já não cabem, a mesa se perde e o resto não) e o prêmio ainda por mostrar em `porMostrar`. As chaves das tabuletas, dos rivais e das terras nunca mudam. Duas janelas abertas: a mais nova joga, a outra diz. Um guardado estragado volta ao de ontem, e a tela diz.
 
 ## 11. Arquivos e donos
 | quem | arquivos |

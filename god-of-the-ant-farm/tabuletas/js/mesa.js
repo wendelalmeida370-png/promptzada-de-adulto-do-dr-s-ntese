@@ -200,8 +200,8 @@
   const NEUTRA = 'romano.pretoriano', NOBRE = T.CARTAS_IDS.find(i => T.CARTAS[i].rar === 'lendaria' && !T.CARTAS[i].p) || 'romano.jupiter';
   // na última rodada, o que só serviria depois não serve
   const DEPOIS = { presagio: 1, estandarte: 1, maldicao: 1, visao: 1, vinho: 1, graca: 1, compra: 1, fio: 1, guia: 1, renasce: 1, chama: 1, furto: 1, devora: 1, aberta: 1 };
-  const DEPENDE = { eco: (f, n) => `Aqui, <b>a força da outra mais ${n}</b>.`, matador: (f, n) => `<b>Aqui, força ${f}</b>; contra criatura, ${f + n}.`, desafia: (f, n) => `<b>Aqui, força ${f}</b>; contra deus, ${f + n}.`,
-    usurpa: f => `<b>Aqui, força ${f}</b>, mais o que o poder dela der.`, mao: f => `<b>Aqui, força ${f}</b>.` };
+  const DEPENDE = { eco: (f, n) => `Aqui, <b>a força da outra mais ${n}</b>.`, matador: (f, n) => `<b>Aqui, força&nbsp;${f}</b>; contra criatura, ${f + n}.`, desafia: (f, n) => `<b>Aqui, força&nbsp;${f}</b>; contra deus, ${f + n}.`,
+    usurpa: f => `<b>Aqui, força&nbsp;${f}</b>, mais o que o poder dela der.`, mao: f => `<b>Aqui, força&nbsp;${f}</b>.` };
   M.daVez = (m, acesa) => { const j = { id: m.id, acesa: !!acesa }; if (M.armado) { j.milagre = true; if (M.armado.alvo) j.alvo = M.armado.alvo; } return j; };
   M.preve = (j, contra) => T.tenta('mesa.previsao', () => R().previsao(M.s, 0, j, contra || NEUTRA));
   // o que acender muda, dito no botão: { f: a força com a chama, sem: sem ela, vira: acesa ela leva e apagada não }
@@ -225,11 +225,11 @@
       const diz = v => (v === 0 ? 'você leva' : v === 1 ? 'você perde' : 'empate'), n = esc(T.CARTAS[contra].nome); t += ` <b>Contra ${n}: ${pv.f[0]} a ${pv.f[1]}, ${diz(pv.vence)}${pa && pa.vence === pv.vence ? ', mesmo se ela veio acesa' : ''}.</b>`;
       if (pa && pa.vence !== pv.vence) t += ` Se ela veio acesa, ${pa.f[0]} a ${pa.f[1]}: ${diz(pa.vence)}.`; }
     else if (pv && c.p === 'troca' && of !== 'mascara') t += ` <b>Aqui, a outra fica com ${pv.f[1]}</b>, e você com a força dela.`;
-    else if (pv && c.p === 'avesso') { const q = M.preve(j, NOBRE); t += q && q.f[0] !== pv.f[0] ? ` <b>Aqui, força ${Math.max(q.f[0], pv.f[0])}</b> se for a menos rara; senão, ${Math.min(q.f[0], pv.f[0])}.` : ` <b>Aqui, força ${pv.f[0]}</b>.`; }
+    else if (pv && c.p === 'avesso') { const q = M.preve(j, NOBRE); t += q && q.f[0] !== pv.f[0] ? ` <b>Aqui, força&nbsp;${Math.max(q.f[0], pv.f[0])}</b> se for a menos rara; senão, ${Math.min(q.f[0], pv.f[0])}.` : ` <b>Aqui, força&nbsp;${pv.f[0]}</b>.`; }
     else if (pv && DEPENDE[c.p]) t += ' ' + DEPENDE[c.p](pv.f[0], c.n | 0);
     else if (pv) { const f = pv.f[0], n = c.f + (ouro ? 1 : 0); const o = R().OFERENDAS[of] || {};
-      t += f === n ? ` <b>Força ${f}</b>${of === 'espelho' ? ' (hoje vence a mais fraca)' : ''}.` :
-        ` <b>Aqui, força ${f}</b>${o.tipo && o.tipo === c.tipo ? ' (com ' + esc(o.nome.replace(/^(O|A) /, q => q.toLowerCase()).replace(/^(?!o |a )/, '')) + ')' : ''}.`; } return t;
+      t += f === n ? ` <b>Força&nbsp;${f}</b>${of === 'espelho' ? ' (hoje vence a mais fraca)' : ''}.` :
+        ` <b>Aqui, força&nbsp;${f}</b>${o.tipo && o.tipo === c.tipo ? ' (com ' + esc(o.nome.replace(/^(O|A) /, q => q.toLowerCase()).replace(/^(?!o |a )/, '')) + ')' : ''}.`; } return t;
   };
 
   // ------------------------------ a tabuleta à cara ------------------------------

@@ -7,7 +7,7 @@ O que se decidiu, o que quebrou e por quê. O mais novo embaixo.
 - **A regra é uma fila de acontecimentos.** O `regra.js` resolve a rodada inteira de uma vez e devolve o que aconteceu, em ordem; a mesa só conta, uma coisa por vez. Por isso o que decide aparece sempre na ordem em que decidiu.
 - **A vitória diz por quê em cinco palavras** («13 a 6: Quetzalcóatl levou a Coroa»). A causa é a rodada que passou alguém à frente pela última vez; se ninguém passou, a oferenda mais gorda de quem ganhou.
 - **A lição é a primeira partida**, não um texto antes dela. A mesa é sempre a mesma; cada passo acende só o que se toca. Quem já sabe tem «Já sei jogar» na capa e debaixo do pergaminho. A página escrita fica em Ajustes, para quem prefere ler.
-- **Uma lição, uma ideia por rodada**: 1 a força, 2 o poder, 3 os dois juntos, 4 a chama, 5 a conta em ordem, 6 o milagre, 7 dobrar.
+- **Uma lição, uma ideia por rodada**: 1 a força, 2 o poder, 3 os dois juntos, 4 a chama, 5 a conta em ordem, 6 o milagre, 7 a chama guardada para a última.
 - **O segundo Jogar.** Escolher levanta a tabuleta e diz o que ela fará aqui; só o botão joga. Um toque errado nunca custa uma rodada.
 - **A capa são tabuletas de verdade**, de pé no feltro da mesa em que se vai jogar. Cada uma só se levanta quando a sua pintura chegou: nenhuma aparece em branco.
 - **A gentileza dos primeiros rivais** (`J.brando`). Medido: quem joga quase ao acaso ganhava 30 % das quatro primeiras mesas, e a campeã só 8 %. Um presente que começa com quatro derrotas não é um presente. Nas primeiras vitórias o rival às vezes joga uma qualquer; e quem perde seguidamente para o mesmo rival o encontra mais distraído. Hoje o novato ganha perto de 65 % da primeira mesa e 55 % das duas seguintes; quem pensa, de 72 a 95 %. Só na primeira roda e só na Jornada.
@@ -32,3 +32,15 @@ O que se decidiu, o que quebrou e por quê. O mais novo embaixo.
 - Uma partida: 178 a 185 segundos de mesa sem contar o tempo de pensar; perto de 16 por rodada (a rodada abre em 2,6, a virada 2,6, o duelo 2,8, cada poder 0,8, levar 1,6, comprar 1 a 1,5; um milagre ou uma dobra, 2,6; o destino final, 8,5). Com o tempo de pensar, uns quatro minutos.
 - A lição: perto de 160 segundos.
 - A liderança troca de mãos 1,1 vez por partida; 39 % de quem estava atrás na quarta rodada vira; a última rodada decide 28 %.
+
+## Depois dos quatro críticos (24/12)
+
+- **A partida guarda-se a cada lance**, como lances e não como fotografia: cabe em 1 KB, não envelhece com o desenho, e a regra a refaz. Quem fecha a página, troca de versão ou é interrompido encontra «Voltar à mesa de Tita, 3.ª rodada, 0 a 2» na capa.
+- **O prêmio entra no guardado antes da festa.** A regra diz o fim, o prêmio é escrito, e só depois as moedas voam: quem fecha no meio do louro não perde nada, e ao voltar vê o que ganhou.
+- **O nó paga.** Dobrar não dobrava nada que se visse. Agora dobra o pó e as contas, e quem perde não paga. O rival quase não foge: uma vitória por abandono na terceira rodada era a pior das vitórias.
+- **A lição ganha-se com a chama.** A sétima rodada ensinava a dobrar; ensina agora a acender a última, porque metade das derrotas de quem começa acabava com o braseiro cheio. A derrota diz a mesma coisa, medida: «Sobraram 5 chamas no seu braseiro».
+- **Uma mensagem de cada vez**, sempre no mesmo lugar: a frase espera que o grande acabe (`M.diz`), e o poder que já se vê no número não ganha frase.
+- **As costas são do baralho, não da tabuleta.** Uma de fora entregava-se de costas; e a lição, com tabuletas de seis povos, trazia da rede seis versos que ninguém via.
+- **A cena espera pela placa.** O primeiro quadro fazia sozinho todos os sombreadores e todas as figuras: um bocado só, de dezenas de segundos na máquina de provas. A cena fica parada até as figuras irem uma a uma, e a barra anda com elas.
+- **O altar vazio na primeira partida**: a qualidade baixava sozinha no meio da rodada e as medidas novas apagavam o que as letras tinham posto nas antigas. Se a tela não mudou de tamanho, ficam as de antes.
+- **A partida que não começava**: entregar com uma pergunta aberta deixava-a viva por baixo, a comer os toques da mesa seguinte. A pergunta é da partida que a fez (`M.vez`), e sair responde-lhe que não.
