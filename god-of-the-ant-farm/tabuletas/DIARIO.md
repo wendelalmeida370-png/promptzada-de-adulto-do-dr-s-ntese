@@ -26,6 +26,10 @@ O que se decidiu, o que quebrou e por quê. O mais novo embaixo.
 - **A fala do rival debaixo da fita do poder**, no celular: as duas moram no mesmo canto. Com a fita no ar, a fala espera.
 - **As oferendas ganhas numa caixa preta**: a sombra que se pôs debaixo de cada uma, no altar, entrou também no retrato pequeno. O retrato tira a sombra.
 - **A prova que parava o relógio da página**: parar o `requestAnimationFrame` inteiro travava as telas. As provas param só o relógio do jogo (`T.Cena.manual`).
+- **As coisas dos milagres eram desenhos de luz por cima das pinturas** (o arco, o punho, a boca do lobo). Agora são peças com volume, sombra e o material do povo, e o arco e o lobo ficam atrás das duas tabuletas (`E.atras`).
+- **A Maré tinha facetas**: a cara da água saía da inclinação de cada triângulo. Sai agora da própria conta da altura (`alt()`).
+- **O Álbum mostrava só um «?»**: o vulto é o mito talhado raso, lido do mapa de altura da pintura; as alturas pequenas de cada povo vão numa folha só, para o Álbum não baixar as pinturas inteiras.
+- **No mapa, as paradas eram botões sobre lugar nenhum**: cada uma tem a sua miniatura, o dia vai até onde se chegou, e a noite cobre o que falta.
 
 ## O que se mediu
 

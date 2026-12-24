@@ -23,7 +23,7 @@
     const par = k => J.rivais(k).map((r, i) => {
       const s = J.estado(e, r.k), [x, y] = PAR[k][i];
       return `<button class="ponto parada ${s} ${r.campeao ? 'campeao' : ''}" data-terra="${k}" data-ac="rival" data-som="tabuleta" data-r="${r.k}" style="left:${x}px;top:${y}px;--cor:${
-        A.cor(k)}" aria-label="${r.nome}, ${r.titulo}"><span class="fixa"><i class="monu" style="--c:${J.ORDEM.indexOf(k)};--l:${i}"></i>${A.medalhao(k, r.k, { t: r.campeao ? 66 : 56, classe: s === 'feita' ? '' : s === 'vez' ? 'bronze' : 'ferro',
+        A.cor(k)}" aria-label="${r.nome}, ${r.titulo}"><i class="monu" style="--c:${J.ORDEM.indexOf(k)};--l:${i}"></i><span class="fixa">${A.medalhao(k, r.k, { t: r.campeao ? 66 : 56, classe: s === 'feita' ? '' : s === 'vez' ? 'bronze' : 'ferro',
         mais: s === 'feita' ? `<i class="lacre feito">${A.icone('certo')}</i>` : s === 'fechada' ? `<i class="tranca">${A.icone('cadeado')}</i>` : '' })}${s === 'vez' ?
         '<i class="chaminha voce"></i>' : ''}<b class="nome">${r.nome}</b><small>${r.campeao ? 'guarda a relíquia' : r.titulo}</small></span></button>`;
     }).join('');

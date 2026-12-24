@@ -138,21 +138,22 @@
     f.em(0, 1.50, -.10, q => q.caixa(.22, .13, .12, .02)).em(0, 1.64, -.10, q => q.bola(.04, .10, .035, 8, 6)).em(0, 1.77, -.10, q => q.bola(.03, .034, .03, 8, 6));
   });
   // as mandíbulas da Devora, do que o povo tem: uma arcada em ferradura com os dentes para baixo (a de baixo é a mesma, virada); o fundo em −z
-  const MAXILA = { romano: ['#c98a48', .26, 1, '#f4ead2', '#6a1f1a'], grego: ['#b9773c', .28, 1, '#f4ead2', '#2a1610'], egipcio: ['#23508f', .34, 0, '#f0c04c', '#7a1f1a'], nordico: ['#6e4428', .6, 0, '#efe4cc', '#8a2a1a'],
+  const MAXILA = { romano: ['#7d4a24', .36, 1, '#f4ead2', '#6a1f1a'], grego: ['#6e4526', .38, 1, '#f4ead2', '#2a1610'], egipcio: ['#23508f', .34, 0, '#f0c04c', '#7a1f1a'], nordico: ['#4a3428', .62, 0, '#efe4cc', '#7a2216'],
     asteca: ['#e6d8b8', .5, 0, '#fbf4e0', '#1f8f84'], classico: ['#2a52b8', .3, 0, '#f0c04c', '#7a1f1a'], formigas: ['#5a2a14', .34, 0, '#e8b050', '#2a120a'] };
   for (const pv in MAXILA) for (const lado of ['', '-b']) P('maxila-' + pv + lado, f => {
     const [cor, ru, me, dente, dentro] = MAXILA[pv], N = 13, em = t => [Math.sin(t) * .50, 0, Math.cos(t) * .46 - .10], arc = (r, y) => [...Array(15)].map((_, i) => { const t = (i / 14 * 2 - 1) * 2.0, p = em(t); return [p[0] * r, y + .07 * Math.cos(t), p[2] * r]; });
     f.tinta(dentro, .7, 0).tubo(arc(.93, .035), .062, 8, { n: 30 }); f.tinta(cor, ru, me).tubo(arc(1.02, .10), w => [.085, .075], 10, { n: 32 }).tubo(arc(.72, .175), w => [.13, .035], 8, { n: 30 }).tubo(arc(1.09, .055), .020, 6, { n: 32 });
     if (!lado) {
-      const gato = pv === 'asteca', croco = pv === 'egipcio', longo = croco ? 1.25 : 1; f.tinta(cor, ru, me).em(0, .20, -.10, .22, 0, 0, 1, q => q.bola(.47, .20, .40 * longo, 20, 12)).em(0, .235, .20 * longo, q => q.bola(.21, .125, .20, 16, 10));
-      for (const s of [-1, 1]) { f.em(s * .235, .345, .06, 0, 0, s * -.35, 1, q => q.bola(.15, .055, .10, 12, 8));
-        if (gato) f.em(s * .33, .40, -.16, q => q.bola(.12, .13, .05, 12, 8)); else if (croco) f.em(s * .20, .40, -.05, q => q.bola(.10, .10, .10, 12, 8)); else f.em(s * .32, .34, -.14, .12, 0, s * -.26, 1, q => q.torno([[.115, 0], [.085, .14], [0, .36]], 10));
-        f.tinta('#120805', .7, 0).em(s * .075, .285, .375 * longo, q => q.bola(.032, .024, .02, 8, 6)); f.em(s * .215, .285, .19, 0, 0, s * -.30, 1, q => q.bola(.098, .052, .06, 12, 8)); f.tinta('#ffc23a', .12, 0).em(s * .205, .283, .228, q => q.bola(.050, .042, .034, 12, 8)); f.tinta('#1a0a04', .3, 0).em(s * .200, .283, .258, q => q.bola(.013, .034, .008, 8, 6)); f.tinta(cor, ru, me); }
-      f.tinta(me ? '#f0c878' : '#d9a441', .24, 1); for (const s of [-1, 0, 1]) f.tubo([[s * .05, .335, .26 * longo], [s * .09, .405, .02], [s * .14, .385, -.26]], .012, 6, { n: 8 }); f.tinta(cor, ru, me);
+      const gato = pv === 'asteca', croco = pv === 'egipcio', longo = croco ? 1.25 : 1; f.tinta(cor, ru, me).em(0, .26, -.12, .22, 0, 0, 1, q => q.bola(.44, .25, .38 * longo, 22, 14)).em(0, .20, .24 * longo, q => q.bola(.23, .13, .22, 18, 12));
+      for (const s of [-1, 1]) { f.em(s * .235, .345, .06, 0, 0, s * -.35, 1, q => q.bola(.16, .060, .16, 12, 8));
+        if (gato) f.em(s * .33, .40, -.16, q => q.bola(.12, .13, .05, 12, 8)); else if (croco) f.em(s * .20, .40, -.05, q => q.bola(.10, .10, .10, 12, 8)); else f.em(s * .32, .34, -.14, .12, 0, s * -.26, 1, q => q.torno([[.105, 0], [.070, .20], [0, .44]], 10));
+        f.tinta('#120805', .7, 0).em(s * .070, .205, .445 * longo, q => q.bola(.034, .026, .02, 8, 6)); f.em(s * .215, .345, .19, 0, 0, s * -.30, 1, q => q.bola(.098, .052, .06, 12, 8)); f.tinta('#ffc23a', .12, 0).em(s * .205, .343, .232, q => q.bola(.060, .040, .034, 12, 8)); f.tinta('#1a0a04', .3, 0).em(s * .200, .343, .262, q => q.bola(.013, .034, .008, 8, 6)); f.tinta(cor, ru, me); }
+      f.tinta(cor, ru, me); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) f.tubo([[s * (.17 + i * .055), .40 + .05 * Math.sin(i), .10 - i * .05], [s * (.21 + i * .058), .47 - i * .035, -.06 - i * .05], [s * (.30 + i * .055), .46 - i * .06, -.24 - i * .02]], w => .030 * Math.sin(Math.PI * Math.min(.96, w + .12)), 6, { n: 8 });
+      f.tinta(me ? '#f0c878' : '#d9a441', .24, 1); for (const s of [-1, 0, 1]) f.tubo([[s * .05, .335, .26 * longo], [s * .09, .490, .02], [s * .14, .500, -.22]], .012, 6, { n: 8 }); f.tinta(cor, ru, me);
     }
     f.tinta(me ? '#f0c878' : '#d9a441', .24, 1); for (let i = 0; i < 9; i++) { const t = (i / 8 * 2 - 1) * 1.75, p = em(t); f.em(p[0] * 1.10, .125 + .07 * Math.cos(t), p[2] * 1.10, q => q.bola(.020, .020, .020, 7, 5)); }
     for (let i = 0; i < N; i++) { const t = (i / (N - 1) * 2 - 1) * 1.7, p = em(t), presa = i === 4 || i === 8, h = presa ? .34 : .17 + .03 * (i % 2), y = .05 + .07 * Math.cos(t);
-      f.tinta(dente, .28, pv === 'egipcio' || pv === 'classico' ? 1 : 0).tubo([[p[0] * .98, y, p[2] * .98], [p[0] * 1.0, y - h * .55, p[2] * 1.02], [p[0] * .95, y - h, p[2] * .97]], w => (presa ? .054 : .042) * (1 - w * .92), 7, { n: 6 }); }
+      q0 = presa ? .056 : .044; f.tinta(dente, .28, pv === 'egipcio' || pv === 'classico' ? 1 : 0).em(p[0] * .98, y, p[2] * .98, Math.PI + p[2] * .22, 0, p[0] * .22, 1, q => q.torno([[q0, 0], [q0 * .96, h * .22], [q0 * .70, h * .58], [q0 * .34, h * .85], [0, h]], 9)); }
   });
   // o nó dos fios do destino
   P('no-ouro', f => { f.tinta('#e6ad48', .28, 1).tubo([...Array(48)].map((_, i) => { const t = i / 48 * TAU; return [(Math.sin(t) + 2 * Math.sin(2 * t)) / 3, (Math.cos(t) - 2 * Math.cos(2 * t)) / 3, -Math.sin(3 * t) / 2.2]; }), .17, 8, { n: 72, anel: true }); });

@@ -659,7 +659,7 @@ void main() {
   const ponto = (f, u, t, o) => { if (f.fn) { f.fn(u, t, o); return o; } const P = f.pts, x = T.prende(u, 0, 1) * (P.length - 1), i = Math.min(x | 0, P.length - 2);
     return o.copy(P[i]).lerp(P[i + 1], x - i); };
   const desenhaFita = (f, t) => {
-    let n = f.pts ? Math.max(2, Math.min(f.n || 99, f.nitido ? f.pts.length : Math.max(f.pts.length, 2))) : f.n; if (f.nitido) n = f.pts.length;
+    let n = f.pts ? Math.max(2, Math.min(f.n || 99, f.nitido ? f.pts.length : Math.max(f.pts.length, 2))) : f.n; if (f.nitido && f.pts) n = f.pts.length;
       if (f.a1 - f.a0 < .001 || fN + n * 2 > MAXF) return; const i0 = fN; const ty = TF[f.tipo], c = f.cor;
     for (let i = 0; i < n; i++) {
       const s = i / (n - 1), u = f.a0 + (f.a1 - f.a0) * s; ponto(f, u, t, pa); ponto(f, Math.min(u + .004, 1), t, pb); ponto(f, Math.max(u - .004, 0), t, pc); td.subVectors(pb, pc);

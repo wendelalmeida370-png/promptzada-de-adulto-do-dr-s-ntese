@@ -18,8 +18,8 @@
     u * .8).addScaledVector(cam.lado, .12 * Math.sin(u * 7 - tt * 4 + i * 2) * u) }); c.vai(t, t + .4, k => { f.a1 = sai(k); });
     c.vai(t + .4, t + .85, k => { f.alfa = .55 * (1 - k); f.a0 = k * .4; }); } }); return c; };
   def('egide', { dura: 1.3, contato: .62, faz(c) {                          // um domo de bronze em escamas canta sobre a sua; o poder da outra bate nele e se apaga
-    const L = c.A, m = c.poe(E.peca('domo', { aura: c3('#ffb45a'), solido: .20, brilho: 1.15, k: 0, pad: 2, esc: 1.1 })), h = .78, b0 = L.sob(-.006); m.position.copy(b0);
-      m.quaternion.copy(base(L.x, L.z, L.y.clone().negate())); c.vai(0, .38, k => { const e = mola(k); m.material.k = Math.min(1, k * 1.3) * 1.1; m.scale.set(.92, h * Math.max(.05, e), 1.06); });
+    const L = c.A, m = c.poe(E.peca('domo', { aura: c3('#ffb45a'), solido: .12, brilho: .62, k: 0, pad: 2, esc: 1.1 })), h = .78, b0 = L.sob(-.006); m.position.copy(b0);
+      m.quaternion.copy(base(L.x, L.z, L.y.clone().negate())); c.vai(0, .38, k => { const e = mola(k); m.material.k = Math.min(1, k * 1.3) * .60; m.scale.set(.92, h * Math.max(.05, e), 1.06); });
     c.anel(.02, L.sob(.02), { cor: c3('#ffb45a'), larg: 1.5, dura: .5 }); const topo = () => L.sob(-.006).addScaledVector(L.rumo(c.B.p), .64).addScaledVector(L.z, h * .72);
     const cor = c3('#c58bff'); fio(c, .22, .4, () => c.B.em(0, 0, .15), topo, { cor, larg: .11, lado: .3, luz: 2 });
       fio(c, .3, .33, () => c.B.em(.2, .3, .15), topo, { cor, larg: .06, lado: -.35 }); halo(c, .05, .55, c.B, { cor, luz: 1.2 });
@@ -28,8 +28,8 @@
     for (let i = 0; i < 3; i++) c.em(.62 + i * .1, () => { const p = topo(), n = L.rumo(c.B.p).addScaledVector(L.z, .7).normalize(), x = new V3().crossVectors(L.z, n).normalize(),
       y = new V3().crossVectors(n, x), q = c.cartao('anel', { p: p.clone().addScaledVector(n, .03), x, y, larg: .8, c1: c3('#ffd08a'), c2: CLARO, luz: 1.8, e: [0, .05, .02] });
       c.vai(.62 + i * .1, 1.06 + i * .1, k => { q.e[0] = sai(k); q.alfa = 1 - k; }); });
-    c.vai(.62, .82, k => { m.material.brilho = 1.4 + 3 * vaiVolta(k); m.scale.y = h * (1 - .05 * Math.sin(k * 14) * (1 - k)); }); apagou(c, .66, c.B);
-      c.vai(.95, 1.3, k => { m.material.k = 1.1 * (1 - k); }); c.jorra(.95, 1.2, K.po(c3('#ffb45a')), 100, p => E.daPeca(m, .2, .2)(p));
+    c.vai(.62, .82, k => { m.material.brilho = .62 + 1.3 * vaiVolta(k); m.scale.y = h * (1 - .05 * Math.sin(k * 14) * (1 - k)); }); apagou(c, .66, c.B);
+      c.vai(.95, 1.3, k => { m.material.k = .60 * (1 - k); }); c.jorra(.95, 1.2, K.po(c3('#ffb45a')), 100, p => E.daPeca(m, .2, .2)(p));
   } });
   def('escudo', { dura: 1.3, contato: .55, faz(c) {                         // o Ancile cai do céu, gira e assenta
     const L = c.A, m = c.poe(E.peca('escudo-romano', { aura: OURO, solido: .85, brilho: 1.2, k: 1.1 })), a = c.ceu(L.p, 2.2, 1.6), b = L.em(0, 0, .22); m.scale.setScalar(1.35);
@@ -42,7 +42,7 @@
     const L = c.B, d = c.A.rumo(L.p), n = c.pz, x = new V3().crossVectors(n, d), cv = c3('#d6f2ff');
     for (let i = 0; i < 7; i++) { const t = i * .045, o0 = (i - 3) * .26, hh = rr(.1, .5), am = rr(.08, .22), f0 = r() * 6;
       c.em(t, () => { const a = c.A.p.clone().addScaledVector(d, -.6),
-      f = c.fita({ tipo: 'seda', n: 40, cor: cv, luz: 1.1, larg: (u, s) => (i % 3 === 1 ? .34 : .07) * Math.sin(s * Math.PI), a1: 0, comp: 3,
+      f = c.fita({ tipo: 'seda', n: 40, cor: cv, luz: i % 3 === 1 ? 1.5 : 1.1, larg: (u, s) => (i % 3 === 1 ? .52 : .08) * Math.sin(s * Math.PI), a1: 0, comp: 3,
       fn: (u, tt, o) => { o.copy(a).addScaledVector(d, u * 4.6).addScaledVector(x, o0 + am * Math.sin(u * 7 + f0 - tt * 3)).addScaledVector(n, hh + .1 * Math.sin(u * 9 + f0));
       if (i % 3 === 0 && u > .5) { const w = (u - .5) * 11; o.addScaledVector(d, -Math.sin(w) * .2).addScaledVector(n, (1 - Math.cos(w)) * .16); } } });
       c.vai(t, t + .75, k => { const e = suave(k) * 1.5; f.a1 = Math.min(1, e); f.a0 = Math.max(0, e - .5); f.alfa = 1 - k * k; }); }); }
@@ -281,7 +281,7 @@ void main() {
     // as mandíbulas saem de trás de quem devora, abrem no caminho e se fecham na beira da mão do outro: osso, bronze ou madeira pintada, com peso e sombra
     const a = c.flutua ? E.naTela(.30, .70, 4.9) : maoDela(c, .55), z = E.longe(a) * (c.flutua ? .60 : 1.05), de = c.A.em(0, .15, -.25).clone(), mk = l => c.poe(E.peca('maxila-' + (PECA_DE[c.povo] ? c.povo : 'romano') + l, { aura: c3('#ff9a5a'), solido: 1, brilho: .16, k: 1.1 })),
       cima = mk(''), baixo = mk('-b'), so = c.cartao('sombra', { p: a, larg: .2, alto: .2, soma: 0, c1: c3('#0a0402'), c2: c3('#0a0402'), alfa: 0, perto: -.5 * z }), P = de.clone(), qb = new THREE.Quaternion(), qx = new THREE.Quaternion(), X1 = new V3(1, 0, 0); let ab = .05, es = .3, vira = 0;
-    const poe = () => { qb.copy(daTela()); for (const [m, s] of [[cima, 1], [baixo, -1]]) { m.position.copy(P).addScaledVector(cam.cima, s * (.05 + .12 * ab) * es); m.quaternion.copy(qb).multiply(qx.setFromAxisAngle(X1, .20 - s * .50 * ab)); if (s < 0) m.rotateZ(Math.PI); m.rotateZ(s * vira); m.scale.setScalar(es); }
+    const poe = () => { qb.copy(daTela()); for (const [m, s] of [[cima, 1], [baixo, -1]]) { m.position.copy(P).addScaledVector(cam.cima, s * (.05 + .12 * ab) * es); m.quaternion.copy(qb).multiply(qx.setFromAxisAngle(X1, .20 - s * .50 * ab)); if (s < 0) m.rotateZ(Math.PI); m.rotateZ(s * vira); m.scale.set(es * .84, es, es); }
       so.p.copy(P).addScaledVector(cam.cima, -.12 * es); so.larg = .78 * es; so.alto = .62 * es; };
     c.vai(0, .30, k => { P.copy(de).lerp(a, suave(k)).addScaledVector(cam.frente, .5 * vaiVolta(k)); es = mix(.30, 1, suave(k)) * z; ab = mix(.05, 1, sai(k)); vira = -.12 * (1 - k); so.alfa = .5 * k; poe(); });
     c.vai(.30, .50, k => { ab = 1 + .14 * suave(k); vira = .035 * Math.sin(k * 22); P.copy(a).addScaledVector(cam.cima, .07 * z * suave(k)); poe(); });

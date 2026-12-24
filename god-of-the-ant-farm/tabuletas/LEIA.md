@@ -66,3 +66,25 @@ As de navegador passam pelo `qa/foto.js` (`node qa/foto.js SAIDA celular|deitado
 | `node qa/som.js` | todo som que a página pede existe e está na altura certa | um minuto |
 | `node qa/foto.js SAIDA celular qa/partida.js` | do título à arca, pelo dedo, com uma foto de cada momento (ou `pc`, `deitado`; `SEMLICAO=1`, `POVO=grego`) | cinco minutos |
 | `qa/mesa-robusta.js`, `qa/mesa-medidas.js`, `qa/mesa-todas.js` (a linha de cada uma está no topo do arquivo) | a mesa: os casos ruins, os tamanhos, as 179 dos dois lados | minutos |
+
+## Refazer as figuras das telas e das mesas
+
+| o quê | como |
+|---|---|
+| as miniaturas da Jornada (uma por parada) | `oficina/telas_paradas.py` (o jogo de peças delas: `paradas_kit.py`); `--junta` só cola de novo → `arte/telas/paradas.webp` |
+| o mapa, de noite e de dia | depois das miniaturas: `oficina/telas_mapa.py` e `oficina/telas_mapa.py dia` (uns quatro minutos cada) |
+| os vultos do Álbum | `oficina/telas_vultos.py`, sempre que mudar uma pintura ou entrar uma tabuleta |
+| a mesa grega | `oficina/mesa.py` primeiro, `oficina/mesa_grega.py` depois (uma vez só por cima do tapete original) |
+| as arcas dos prêmios | `arte/telas/arca-*.webp` são fotografias da arca do jogo, recortadas: mudou a arca (`js/efeitos-arca.js`), fotografe-a de novo |
+
+## O que vem (a beleza que ficou por fazer, com o conserto descrito)
+
+1. **O bloco de gelo do golpe do Thor** ainda é cortado pela borda do cartão do efeito: fazer dele uma peça (`E.defPeca`, seis faces irregulares, branco-azulado, `solido: .6`), como o martelo.
+2. **Os vultos de luz que ainda são riscos**: o disco asteca, as sete tábuas e a barca egípcia já são coisas; a onda do milagre grego merece a pele lisa da Maré (`alt()` em `js/efeitos-poderes2.js`).
+3. **As velas se deitam com o Vento**: a mesa sabe apagar a luz do altar (`T.Cena.apaga`), não sabe inclinar a chama do braseiro. Falta uma porta `T.Cena.sopra(dir, forca)` lida pelo sombreador da chama.
+4. **A beira dos cacos** é reta: duas alturas só (`F.cacos`, `js/tabuleta-forma.js`). Pôr uma terceira volta de pontos, recuada de 0 a 12 milésimos pelo acaso de cada corte, dá a lasca.
+5. **Os prêmios ganhos, ao lado do louro**: já maiores; falta o valor de cada um e o toque que abre a lista (`M.dizGanhos`, `js/mesa-letras.js`).
+6. **A mão do rival**: descer uns 8 pontos o leque dele (`L.leque.y`, `js/mesa-lugar.js`) e juntar os três pontinhos do pensar à moldura do retrato, que hoje moram onde o leque iria.
+7. **Os dois reflexos queimados do tampo romano**, no PC: baixar a aspereza mínima do mármore em `oficina/mesa.py` (nunca abaixo de .34) e refazer `arte/mesa/romano-tampo-r.jpg`.
+8. **O ponto vermelho das abas do Álbum** devia sair quando a página foi vista, não quando cada tabuleta foi tocada (`K.viu`, `js/telas-album.js`).
+
