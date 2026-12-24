@@ -2,10 +2,10 @@
 // feito pela oficina/som_junta.py: não se escreve à mão
 (typeof window !== 'undefined' ? (window.T = window.T || {}) : (globalThis.T = globalThis.T || {})).SONS = {
   bancos: {
-    "mesa": {"arq": "som/mesa.mp3", "bytes": 917220},
+    "mesa": {"arq": "som/mesa.mp3", "bytes": 917090},
     "poderes": {"arq": "som/poderes.mp3", "bytes": 884814},
     "telas": {"arq": "som/telas.mp3", "bytes": 302819},
-    "gente": {"arq": "som/gente.mp3", "bytes": 624149},
+    "gente": {"arq": "som/gente.mp3", "bytes": 627717},
   },
   s: {
     "pega-pedra": { "c": 0.02, "g": 0.322, "f": -27, v: [
@@ -456,20 +456,20 @@
       {"b": "mesa", "o": 877444, "n": 3750, "d": 0.357, "a": 0.0318},
       {"b": "mesa", "o": 881194, "n": 3776, "d": 0.357, "a": 0.0383},
     ] },
-    "vira-bate": { "c": 0.012, "g": 1.119, "f": -15.5, "r": 0.28, "p": 0.45, "pd": 0.8, v: [
-      {"b": "mesa", "o": 884970, "n": 5959, "d": 0.838, "a": 0.0081},
+    "vira-bate": { "c": 0.012, "g": 1.033, "f": -17.0, "r": 0.28, "p": 0.45, "pd": 0.8, v: [
+      {"b": "mesa", "o": 884970, "n": 5829, "d": 0.838, "a": 0.0081},
     ] },
     "valor": { "c": 0.006, "g": 0.408, "f": -21.5, "r": 0.28, "fixo": 1, v: [
-      {"b": "mesa", "o": 890929, "n": 4891, "d": 0.993, "a": 0.0041},
+      {"b": "mesa", "o": 890799, "n": 4891, "d": 0.993, "a": 0.0041},
     ] },
     "gloria-menos": { "c": 0.01, "g": 0.371, "f": -26, "r": 0.2, "fixo": 1, v: [
-      {"b": "mesa", "o": 895820, "n": 2214, "d": 0.223, "a": 0.0062},
+      {"b": "mesa", "o": 895690, "n": 2214, "d": 0.223, "a": 0.0062},
     ] },
     "desce-oferenda": { "c": 0.55, "g": 0.234, "f": -25, "r": 0.3, v: [
-      {"b": "mesa", "o": 898034, "n": 5492, "d": 0.681, "a": 0.0267},
+      {"b": "mesa", "o": 897904, "n": 5492, "d": 0.681, "a": 0.0267},
     ] },
     "milagre-arma": { "c": 0.05, "g": 0.337, "f": -21.5, "r": 0.34, v: [
-      {"b": "mesa", "o": 903526, "n": 13694, "d": 1.575, "a": 0.0202},
+      {"b": "mesa", "o": 903396, "n": 13694, "d": 1.575, "a": 0.0202},
     ] },
     "perto": { "c": 0.08, "g": 0.194, "f": -25, "r": 0.24, v: [
       {"b": "telas", "o": 0, "n": 6117, "d": 0.937, "a": 0.0241},
@@ -619,69 +619,69 @@
       {"b": "gente", "o": 0, "n": 11792, "d": 1.35, "a": 0.0416},
       {"b": "gente", "o": 11792, "n": 11791, "d": 1.34, "a": 0.0745},
     ] },
-    "plateia-ri": { "c": 0.1, "g": 0.313, "f": -22.0, "r": 0.3, v: [
-      {"b": "gente", "o": 23583, "n": 20680, "d": 2.256, "a": 0.0803},
-      {"b": "gente", "o": 44263, "n": 17083, "d": 1.931, "a": 0.0774},
+    "plateia-ri": { "c": 0.1, "g": 0.355, "f": -22.0, "r": 0.3, v: [
+      {"b": "gente", "o": 23583, "n": 20339, "d": 2.252, "a": 0.0487},
+      {"b": "gente", "o": 43922, "n": 20992, "d": 2.3, "a": 0.0404},
     ] },
     "plateia-palmas": { "c": 0.05, "g": 0.626, "f": -21.5, "r": 0.34, v: [
-      {"b": "gente", "o": 61346, "n": 40059, "d": 2.511, "a": 0.0027},
-      {"b": "gente", "o": 101405, "n": 43951, "d": 2.508, "a": 0.0047},
+      {"b": "gente", "o": 64914, "n": 40059, "d": 2.511, "a": 0.0027},
+      {"b": "gente", "o": 104973, "n": 43951, "d": 2.508, "a": 0.0047},
     ] },
     "plateia-viva": { "c": 0.08, "g": 0.542, "f": -19.0, "r": 0.34, v: [
-      {"b": "gente", "o": 145356, "n": 34091, "d": 2.855, "a": 0.0348},
-      {"b": "gente", "o": 179447, "n": 33444, "d": 2.859, "a": 0.0297},
+      {"b": "gente", "o": 148924, "n": 34091, "d": 2.855, "a": 0.0348},
+      {"b": "gente", "o": 183015, "n": 33444, "d": 2.859, "a": 0.0297},
     ] },
     "plateia-ai": { "c": 0.1, "g": 0.283, "f": -23.0, "r": 0.3, v: [
-      {"b": "gente", "o": 212891, "n": 9501, "d": 1.089, "a": 0.0517},
+      {"b": "gente", "o": 216459, "n": 9501, "d": 1.089, "a": 0.0517},
     ] },
     "plateia-murmurio": { "c": 0.2, "g": 0.231, "f": -26, "r": 0.3, v: [
-      {"b": "gente", "o": 222392, "n": 20703, "d": 2.597, "a": 0.0985},
+      {"b": "gente", "o": 225960, "n": 20703, "d": 2.597, "a": 0.0985},
     ] },
     "fala-homem": { "c": 0.02, "g": 0.412, "f": -26, "r": 0.2, v: [
-      {"b": "gente", "o": 243095, "n": 3751, "d": 0.333, "a": 0.0149},
-      {"b": "gente", "o": 246846, "n": 5681, "d": 0.545, "a": 0.0165},
-      {"b": "gente", "o": 252527, "n": 3389, "d": 0.243, "a": 0.0139},
+      {"b": "gente", "o": 246663, "n": 3751, "d": 0.333, "a": 0.0149},
+      {"b": "gente", "o": 250414, "n": 5681, "d": 0.545, "a": 0.0165},
+      {"b": "gente", "o": 256095, "n": 3389, "d": 0.243, "a": 0.0139},
     ] },
     "fala-mulher": { "c": 0.02, "g": 0.263, "f": -26, "r": 0.2, v: [
-      {"b": "gente", "o": 255916, "n": 3281, "d": 0.312, "a": 0.0129},
-      {"b": "gente", "o": 259197, "n": 5517, "d": 0.586, "a": 0.0143},
-      {"b": "gente", "o": 264714, "n": 3618, "d": 0.362, "a": 0.0142},
+      {"b": "gente", "o": 259484, "n": 3281, "d": 0.312, "a": 0.0129},
+      {"b": "gente", "o": 262765, "n": 5517, "d": 0.586, "a": 0.0143},
+      {"b": "gente", "o": 268282, "n": 3618, "d": 0.362, "a": 0.0142},
     ] },
     "vitoria-romano": { "c": 0.0, "g": 0.841, "f": -14.0, "r": 0.2, "p": 0.9, "pd": 4.2, "fixo": 1, v: [
-      {"b": "gente", "o": 268332, "n": 42340, "d": 5.372, "a": 0.0203},
+      {"b": "gente", "o": 271900, "n": 42340, "d": 5.372, "a": 0.0203},
     ] },
     "vitoria-grego": { "c": 0.0, "g": 0.657, "f": -14.0, "r": 0.2, "p": 0.9, "pd": 4.2, "fixo": 1, v: [
-      {"b": "gente", "o": 310672, "n": 42265, "d": 5.354, "a": 0.0202},
+      {"b": "gente", "o": 314240, "n": 42265, "d": 5.354, "a": 0.0202},
     ] },
     "vitoria-egipcio": { "c": 0.0, "g": 0.891, "f": -14.0, "r": 0.2, "p": 0.9, "pd": 4.2, "fixo": 1, v: [
-      {"b": "gente", "o": 352937, "n": 50258, "d": 5.361, "a": 0.0203},
+      {"b": "gente", "o": 356505, "n": 50258, "d": 5.361, "a": 0.0203},
     ] },
     "vitoria-nordico": { "c": 0.0, "g": 0.859, "f": -14.0, "r": 0.2, "p": 0.9, "pd": 4.2, "fixo": 1, v: [
-      {"b": "gente", "o": 403195, "n": 44750, "d": 5.332, "a": 0.0203},
+      {"b": "gente", "o": 406763, "n": 44750, "d": 5.332, "a": 0.0203},
     ] },
     "vitoria-asteca": { "c": 0.0, "g": 0.891, "f": -14.0, "r": 0.2, "p": 0.9, "pd": 4.2, "fixo": 1, v: [
-      {"b": "gente", "o": 447945, "n": 46863, "d": 5.471, "a": 0.0203},
+      {"b": "gente", "o": 451513, "n": 46863, "d": 5.471, "a": 0.0203},
     ] },
     "vitoria-classico": { "c": 0.0, "g": 0.649, "f": -14.0, "r": 0.2, "p": 0.9, "pd": 4.2, "fixo": 1, v: [
-      {"b": "gente", "o": 494808, "n": 42710, "d": 5.395, "a": 0.0202},
+      {"b": "gente", "o": 498376, "n": 42710, "d": 5.395, "a": 0.0202},
     ] },
     "vitoria-formigas": { "c": 0.0, "g": 0.916, "f": -14.0, "r": 0.2, "p": 0.9, "pd": 4.2, "fixo": 1, v: [
-      {"b": "gente", "o": 537518, "n": 47775, "d": 5.482, "a": 0.0203},
+      {"b": "gente", "o": 541086, "n": 47775, "d": 5.482, "a": 0.0203},
     ] },
     "derrota": { "c": 0.0, "g": 0.35, "f": -20.5, "r": 0.24, "p": 0.85, "pd": 3.4, "fixo": 1, v: [
-      {"b": "gente", "o": 585293, "n": 38856, "d": 4.697, "a": 0.0201},
+      {"b": "gente", "o": 588861, "n": 38856, "d": 4.697, "a": 0.0201},
     ] },
   },
   m: {
-    "romano": {"calma": {"arq": "som/musica/romano-calma.mp3", "de": 0.25, "dura": 61.44}, "tensao": {"arq": "som/musica/romano-tensao.mp3", "de": 0.25, "dura": 20.48}, "g": 0.445, "gt": 1.403},
-    "grego": {"calma": {"arq": "som/musica/grego-calma.mp3", "de": 0.25, "dura": 60.48}, "tensao": {"arq": "som/musica/grego-tensao.mp3", "de": 0.25, "dura": 20.16}, "g": 0.537, "gt": 1.371},
-    "egipcio": {"calma": {"arq": "som/musica/egipcio-calma.mp3", "de": 0.25, "dura": 67.2}, "tensao": {"arq": "som/musica/egipcio-tensao.mp3", "de": 0.25, "dura": 22.4}, "g": 0.671, "gt": 1.449},
+    "romano": {"calma": {"arq": "som/musica/romano-calma.mp3", "de": 0.25, "dura": 61.44}, "tensao": {"arq": "som/musica/romano-tensao.mp3", "de": 0.25, "dura": 20.48}, "g": 0.517, "gt": 1.206},
+    "grego": {"calma": {"arq": "som/musica/grego-calma.mp3", "de": 0.25, "dura": 60.48}, "tensao": {"arq": "som/musica/grego-tensao.mp3", "de": 0.25, "dura": 20.16}, "g": 0.617, "gt": 1.194},
+    "egipcio": {"calma": {"arq": "som/musica/egipcio-calma.mp3", "de": 0.25, "dura": 67.2}, "tensao": {"arq": "som/musica/egipcio-tensao.mp3", "de": 0.25, "dura": 22.4}, "g": 0.706, "gt": 1.379},
     "nordico": {"calma": {"arq": "som/musica/nordico-calma.mp3", "de": 0.25, "dura": 66.24}, "tensao": {"arq": "som/musica/nordico-tensao.mp3", "de": 0.25, "dura": 22.08}, "g": 0.832, "gt": 1.067},
     "asteca": {"calma": {"arq": "som/musica/asteca-calma.mp3", "de": 0.25, "dura": 62.4}, "tensao": {"arq": "som/musica/asteca-tensao.mp3", "de": 0.25, "dura": 20.8}, "g": 0.66, "gt": 1.547},
-    "classico": {"calma": {"arq": "som/musica/classico-calma.mp3", "de": 0.25, "dura": 60.0}, "tensao": {"arq": "som/musica/classico-tensao.mp3", "de": 0.25, "dura": 20.0}, "g": 0.586, "gt": 1.528},
-    "titulo": {"calma": {"arq": "som/musica/titulo-calma.mp3", "de": 0.25, "dura": 53.76}, "g": 0.615},
+    "classico": {"calma": {"arq": "som/musica/classico-calma.mp3", "de": 0.25, "dura": 60.0}, "tensao": {"arq": "som/musica/classico-tensao.mp3", "de": 0.25, "dura": 20.0}, "g": 0.587, "gt": 1.524},
+    "titulo": {"calma": {"arq": "som/musica/titulo-calma.mp3", "de": 0.25, "dura": 53.76}, "g": 0.599},
     "album": {"calma": {"arq": "som/musica/album-calma.mp3", "de": 0.25, "dura": 35.52}, "g": 0.686},
-    "campeao": {"calma": {"arq": "som/musica/campeao-calma.mp3", "de": 0.25, "dura": 46.08}, "tensao": {"arq": "som/musica/campeao-tensao.mp3", "de": 0.25, "dura": 15.36}, "g": 0.724, "gt": 1.406},
+    "campeao": {"calma": {"arq": "som/musica/campeao-calma.mp3", "de": 0.25, "dura": 46.08}, "tensao": {"arq": "som/musica/campeao-tensao.mp3", "de": 0.25, "dura": 15.36}, "g": 0.686, "gt": 1.483},
     "ultimo": {"calma": {"arq": "som/musica/ultimo-calma.mp3", "de": 0.25, "dura": 57.6}, "tensao": {"arq": "som/musica/ultimo-tensao.mp3", "de": 0.25, "dura": 28.8}, "g": 0.733, "gt": 1.058},
   },
 };
