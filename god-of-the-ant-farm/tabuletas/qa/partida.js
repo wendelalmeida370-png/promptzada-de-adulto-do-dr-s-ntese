@@ -30,7 +30,8 @@ module.exports = async c => {
     const e = await page.evaluate(() => ['toca', 'vira', 'todas', 'segue', 'mais'].filter(a => [...document.querySelectorAll(`#telas [data-ac="${a}"]`)].some(x => x.getBoundingClientRect().width > 4 &&
       getComputedStyle(x).visibility !== 'hidden')));
       if (e.includes('segue') || e.includes('mais') && !e.includes('toca')) break; if (e.includes('todas')) { await ve(p + '-arca-tres', 1500, 2); await bota('[data-ac="todas"]');
-        await page.waitForTimeout(1500); await passa(2.5); await ve(p + '-arca-viradas', 1500); } else if (e.includes('toca')) await bota('[data-ac="toca"]'); await passa(.8); await page.waitForTimeout(500); }
+        await page.waitForTimeout(1500); await passa(2.5); await ve(p + '-arca-viradas', 1500); } else if (e.includes('toca')) await bota('[data-ac="toca"]').catch(() => 0);   // numa máquina cheia ela pode ter-se aberto entre o olhar e o toque: o laço olha outra vez
+      await passa(.8); await page.waitForTimeout(500); }
     await bota('[data-ac="segue"], [data-ac="mais"]'); await page.waitForTimeout(800); await passa(1); };
   if (process.env.SEMLICAO) { await ve('01-titulo', 1500, 3); await bota('button', 'Já sei jogar'); }
   else { await ve('01-titulo', 1500, 3); await bota('.t-jogar'); await require('./licao.js')(Object.assign({}, c, { semCapa: 1, foto: n => foto('02-licao-' + n) })); }
