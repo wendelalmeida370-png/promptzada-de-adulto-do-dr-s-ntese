@@ -184,7 +184,7 @@
   // middle (frame: b from its door's wall)
   function tesouro(Q, X) {
     const { W, N } = Q, RO = Q.povo === 'romano', ck = RO ? 'arca-ferro' : 'cofre', cw = RO ? 1.0 : 0.7; const n = X.n || 2, da = X.porta; const M = { papel: 'mordomo', faz: 'guardar' };
-    if (X.raso) { Q.en(ck, 'bN', r2(Math.min(W - cw / 2 - 0.05, da)), M, cw, 0.6); let a = r2(da - Math.max(0.6, cw / 2 + 0.1)); const s = 1.6; const lado = da > W / 2 ? 1 : -1; a = lado > 0 ? a - s / 2 : r2(da + Math.max(0.6, cw / 2 + 0.1) + s / 2); for (let q = 0; q < 3 && a - s / 2 > 0 && a + s / 2 < W; q++, a = r2(a - lado * (s + 0.05))) Q.en('estante-tesouro', 'bN', r2(a)); const la = r2(da + lado * (cw / 2 + 0.55)); Q.luz(Math.max(0.3, Math.min(W - 0.3, la)), r2(Q.N - 0.32)); return; } // (no window: a lamp stand by the chest, on its free side — D-1094)
+    if (X.raso) { Q.en(ck, 'bN', r2(Math.min(W - cw / 2 - 0.05, da)), M, cw, 0.6); let a = r2(da - Math.max(0.6, cw / 2 + 0.1)); const s = 1.6; const lado = da > W / 2 ? 1 : -1; a = lado > 0 ? a - s / 2 : r2(da + Math.max(0.6, cw / 2 + 0.1) + s / 2); for (let q = 0; q < 3 && a - s / 2 > 0 && a + s / 2 < W; q++, a = r2(a - lado * (s + 0.05))) Q.en('estante-tesouro', 'bN', r2(a)); if (X.luz) Q.luz(...X.luz); else Q.luz(Math.max(0.3, Math.min(W - 0.3, r2(da + lado * (cw / 2 + 0.55)))), r2(Q.N - 0.32)); return; } // (no window: a lamp stand by the chest, on its free side — D-1094)
     if (X.sala) { // (the great palace's: a room one goes into — the chests across from its door, the shelves at both ends, the window's light on them)
       for (let q = 0; q < 2; q++) Q.en(ck, 'fora', r2(X.sala - 0.4 + q * (cw + 0.1)), q ? null : M, cw, 0.6); Q.en('estante-tesouro', 'b0', r2(W - 1.65)); for (const a of [0.85, 2.5]) Q.en('estante-tesouro', 'bN', a); Q.luz(0.3, 0.3); return; }
     const t = (n * cw + (n - 1) * 0.12); for (let q = 0; q < n; q++) Q.en(ck, 'bN', r2(Math.max(0.55 + t / 2, Math.min(W - 0.55 - t / 2, da)) - t / 2 + cw / 2 + q * (cw + 0.12)), q ? null : M, cw, 0.6);
@@ -282,7 +282,7 @@
       if (R.big) { const [w, c] = Q.povo === 'romano' ? [1.0, 'arca-ferro'] : [0.7, 'cofre']; const n = 4, m = Q.pt.patio[0], M = { papel: 'mordomo', faz: 'guardar' }; // (the vault: its door in the wall of the court, the chests in a row across from it, the shelves at both ends)
         const p0 = r2(Math.min(Q.N - 0.7 - n * (w + 0.1) + 0.1, Math.max(0.7, m - n * (w + 0.1) / 2))); for (let q = 0; q < n; q++) Q.en(c, 'fora', r2(p0 + w / 2 + q * (w + 0.1)), q ? null : M, w, 0.6);
         for (const e of ['b0', 'bN']) for (const a of [2.3, 3.95]) Q.en('estante-tesouro', e, a); Q.at('mesa', 2.4, 3.0, 0.7, 1.1, 'a+', { papel: 'mordomo', faz: 'conferir' }); Q.luz(0.4, r2(m > 3 ? 1.0 : Q.N - 1.0)); return; }
-      if (NO) return tesouro(Q, { porta: d, raso: 1 });
+      if (NO) return tesouro(Q, { porta: d, raso: 1, luz: R.mid ? [0.3, 0.3] : null });
       if (R.mid) return tesouro(Q, { sala: Q.pt.patio[0] });
       return tesouro(Q, { porta: d, n: 2, estantes: [['patio', 2.6], ['patio', 0.95]], luz: [[r2(Q.W - 0.27), r2(Q.N - 0.3)]] }); }, { tras: !(NO && !R.mid) && !(R.mid && !NO) });
     // ---- the servants ----
