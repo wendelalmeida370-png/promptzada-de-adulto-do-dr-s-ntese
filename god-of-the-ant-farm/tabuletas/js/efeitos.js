@@ -6,7 +6,7 @@
 //      contato: o instante em que o número muda · fim: acabou e já não deixou nada · nome sem desenho cai no 'padrao'
 //   poe(nome, objeto, opcoes) → desfaz(): os que ficam (chama, brasas, aura, neve, poeira, firme, molhada, ferida)
 //   prepara() → Promise (as duas texturas e os programas da placa) · limpa(): nada fica
-//   nomes(): os que existem · tem(nome) · calmo: menos movimento · pressa(k): o tempo dos efeitos (um toque apressa)
+//  Os arquivos, nesta ordem: efeitos.js · -forma · -pecas · -poderes · -poderes2 · -grandes · -arca, e depois oferendas.js · oferendas-coisas.js
 //  Os arquivos, nesta ordem: efeitos.js · efeitos-forma.js · efeitos-pecas.js · efeitos-poderes.js · efeitos-grandes.js · efeitos-arca.js
 //  Tudo o que voa sai numa chamada de desenho só (os grãos), os cartões de luz noutra, as fitas noutra, as marcas na mesa noutra.
 //  Medidas: a tabuleta tem 1 de largura e 1,4 de altura; a mesa é o plano y = E.chao.
