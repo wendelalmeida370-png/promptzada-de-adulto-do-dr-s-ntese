@@ -4,6 +4,7 @@
 # Measures: the bust in squares of the canon (B, .118 m a square, its origin at the pit of the neck); the head in its own height (H: 0 the chin, 1 the crown).
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from carta import *
+from egipcio_fim import acaba                                        # (the finish of the whole people)
 from egipcio_a import f, ou, l, ct, ao_longo, pregas, braco, mao, linho, colar, faixa, folha_nova, LN, LF, LA, PREGA
 from egipcio_plano import AZUL, GESSO, VERM, OURO, TURQ, OCRE, VERDE, TINTA, SANG, VERDE2, AZUL2, OCRE2, VERM2, lotus, botao, borboleta
 

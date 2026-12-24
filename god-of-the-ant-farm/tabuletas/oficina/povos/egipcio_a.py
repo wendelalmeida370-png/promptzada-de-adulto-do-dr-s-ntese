@@ -13,8 +13,8 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from carta import *
 from tela import Tela, Lugar
-import egipcio_plano as ep, carta
-_grava = carta.grava
+import egipcio_plano as ep
+from egipcio_fim import acaba                                        # (the finish of the whole people)
 from egipcio_plano import AZUL, GESSO, VERM, OURO, TURQ, OCRE, VERDE, PRETO, TINTA, SANG, VERDE2, AZUL2, OCRE2, VERM2
 
 LN, LF = .0036, .0020                                                 # (the outline and the fine line, in the sheet's metres)
@@ -23,20 +23,6 @@ LA, SOMBRA, PREGA = '#f4ecd9', '#dccba8', '#a88f69'
 
 
 # ------------------------------ the sheet, the shapes, the lines ------------------------------
-def acaba(T, seda=.05, **k):
-    """This people's finish: flat clean colour, a firm cut, a breath of dust in the cuts and no wear at all (a flake never falls on a face)."""
-    F = T.folha(vario=seda, mao=.00028, corte=.0011); tempo(F, 0, 0, .03, '#c9b48a', .10, .05); a, n, o = F.assa(forca=.92, raios=(.003, .008, .022, .05))
-    c = a.mean(-1, keepdims=True); a = np.clip(c + (a - c) * 1.16, 0, 1); return [a, n, o, F.z.reshape(F.H, F.ss, F.W, F.ss).mean((1, 3))]
-
-
-def grava_leve(q, base, teto=228 * 1024):
-    """The three files at the best quality that fits under a picture's ceiling (the finest pictures weigh the most)."""
-    for a, b in ((84, 86), (83, 80), (82, 74), (80, 68), (78, 62), (74, 55)):
-        n = _grava(q, base, a, b)
-        if n <= teto: break
-    return n
-
-
 class TelaE(Tela):
     """A sheet that can be drawn dry: nothing is laid, only the outlines are kept (aro uses it to run a rim round a whole figure)."""
     seco, corte_ = None, 0
@@ -1201,6 +1187,5 @@ def medjay():
 
 FAZ = dict(ra=ra, horus=horus, osiris=osiris, seth=seth, isis=isis, thoth=thoth, sekhmet=sekhmet, sobek=sobek, medjay=medjay, escriba=escriba)
 if __name__ == '__main__':
-    carta.grava = grava_leve
     if '--cor' in sys.argv: cor_so('egipcio', FAZ, [a for a in sys.argv[1:] if not a.startswith('--')] or list(FAZ))
     else: banca('egipcio', FAZ)

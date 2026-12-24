@@ -4,6 +4,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from carta import *
 import egipcio_plano as ep
+from egipcio_fim import acaba                                        # (the finish of the whole people)
 from egipcio_plano import AZUL, GESSO, VERM, TURQ, OCRE, VERDE, AZUL2, OCRE2, VERM2, VERDE2, umbela, papiro, lotus, botao, garca, ibis
 
 TINTA = '#241a17'
@@ -26,41 +27,6 @@ def monte(L, x, y, r, h=.003, ry=None, g=0.):
     """A swelling with no edge at all — a cheek, a muscle, a hollow (h < 0): it lifts only the shape that is uppermost there now."""
     T = L if isinstance(L, Tela) else L.T; k = 1. if T is L else L.k; p = np.array([x, y]) if T is L else L.p([(x, y)])[0]; ry = ry or r; g = g if T is L else (-g if L.v else g) + L.g
     T.__dict__.setdefault('montes', []).append((p[0], p[1], r * k, ry * k, g, h, len(T.niv) - 1))
-
-
-def _alisa(F, i, niv, red, omb):
-    """The dome of a mass drawn anew without the creases its outline leaves in it (the engine rounds by the distance to the nearest edge)."""
-    m = F.ids == i; ys, xs = np.where(m.any(1))[0], np.where(m.any(0))[0]
-    if len(ys) < 4 or len(xs) < 4: return
-    q = (slice(max(0, ys[0] - 2), ys[-1] + 3), slice(max(0, xs[0] - 2), xs[-1] + 3)); m = m[q]; d = nd.distance_transform_edt(np.pad(m, 1), sampling=(1 / F.py, 1 / F.px))[1:-1, 1:-1]
-    s = red * np.sqrt(np.maximum(1 - (1 - np.clip(d / omb, 0, 1)) ** 2, 0)); e = min(omb, d.max()) * F.px * .30; w = nd.gaussian_filter(m.astype(np.float32), e)
-    b = nd.gaussian_filter((s * m).astype(np.float32), e) / np.maximum(w, 1e-3)
-    k = np.clip(d / (omb * .55), 0, 1); F.z[q] += np.where(m, (b - s) * k, 0)
-
-
-def acaba(T, anos=1., vario=.10, corte=.0013, mao=.0005, **k):
-    """The bench's own finish, after the masses are made smooth and the swellings raised."""
-    F = T.folha(vario=vario, mao=mao, corte=corte)
-    for i in getattr(T, 'macios', []): _alisa(F, i, T.niv[i], T.red[i], T.omb[i])
-    X = (np.arange(F.nx) + .5) / F.px; Y = F.h - (np.arange(F.ny) + .5) / F.py
-    for x, y, r, ry, g, h, i in getattr(T, 'montes', []):
-        R = 2.4 * max(r, ry); a = np.where(abs(X - x) < R)[0]; b = np.where(abs(Y - y) < R)[0]
-        if not len(a) or not len(b): continue
-        q = (slice(b[0], b[-1] + 1), slice(a[0], a[-1] + 1)); dx, dy = X[q[1]][None] - x, Y[q[0]][:, None] - y
-        u, v = (dx * cos(g) + dy * sin(g)) / r, (dy * cos(g) - dx * sin(g)) / ry; F.z[q] += np.where(F.ids[q] == i, h * np.exp(-1.6 * (u * u + v * v)), 0)
-    return _acaba(F, anos, **k)
-
-
-def _grava(q, base, q_cor=84, q_rel=86):
-    """The three files, never over what a page may carry: the relief gives way first, then the colour, a step at a time."""
-    for c, r in ((q_cor, q_rel), (82, 83), (80, 80), (77, 77), (74, 74)):
-        b = _grava0(q, base, c, r)
-        if b <= 228 * 1024: break
-    return b
-
-
-import carta
-_acaba, _grava0 = carta.acaba, carta.grava; carta.grava = _grava
 
 
 def _cor(h): return skia.Color(*(int(round(float(v) * 255)) for v in hexa(h)))

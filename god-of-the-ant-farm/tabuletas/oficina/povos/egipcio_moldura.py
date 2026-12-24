@@ -3,6 +3,7 @@
 #   bash py.sh oficina/povos/egipcio_moldura.py [moldura] [verso] [medalha]        (with no name: the three)
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from carta import *
+from egipcio_fim import acaba                                        # (the finish of the whole people)
 from egipcio_plano import AZUL, GESSO, VERM, OURO, TURQ, OCRE, VERDE, TINTA, VERDE2, AZUL2, OCRE2, VERM2, lotus, botao
 from egipcio_plano import umbela
 

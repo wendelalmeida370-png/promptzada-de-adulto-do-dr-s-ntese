@@ -3,6 +3,7 @@
 # Measures: metres of the sheet, y up; the people in squares of the canon (18 to the hairline), with the hand of egipcio_a; O = the sheet itself as a place.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from carta import *
+from egipcio_fim import acaba                                        # (the finish of the whole people)
 import egipcio_a as _a; _a.mix = lambda a, b, k: mix(FOLHA_OURO if a == 'ouro' else a, FOLHA_OURO if b == 'ouro' else b, k)          # (so a face may be of gold leaf too)
 from egipcio_a import f, ou, l, ct, ao_longo, pregas, braco, mao, perna, pe, linho, colar, faixa, tronco, cabeca, manga, folha_nova, ankh, estrelas, LN, LF, LA, PREGA, HOMEM, MULHER, NEGRO, VELHO
 from egipcio_plano import AZUL, GESSO, VERM, OURO, TURQ, OCRE, VERDE, TINTA, SANG, VERDE2, AZUL2, OCRE2, VERM2, lotus, botao, umbela, papiro, ziguezague, vaso, borboleta
