@@ -53,7 +53,7 @@
 
   // ------------------------------ pegar e largar ------------------------------
   M.escolheSel = (m, o) => {
-    if (M.fase !== 'escolha') return; if (m && M.armado && M.armado.alvo === m.id) return M.nega('Esta vai ao fogo. Toque na fita para tirá-la de lá', m); const antes = M.sel; if (antes === m) return; if (antes && M.acesa) { M.poeFogo(antes, 0); } M.sel = m || null; M.acesa = false; if (m) M.frase('');
+    if (M.fase !== 'escolha') return; if (m && M.armado && M.armado.alvo === m.id) return o && o.passou ? M.nega('Esta vai ao fogo. Toque nela para tirá-la de lá', m) : M.apertaMilagre(); const antes = M.sel; if (antes === m) return; if (antes && M.acesa) { M.poeFogo(antes, 0); } M.sel = m || null; M.acesa = false; if (m) M.frase('');
     M.sobre = -1; M.som(m ? 'pega' : 'larga', { de: m ? m.p.px().x / M.L.W * 2 - 1 : 0 }); M.arruma(); M.dizPainel(); M.dizMao(); T.diz('mesa.sel', m && m.id);
     if (o && o.teclado) M.teclado = true;
   };
@@ -134,7 +134,7 @@
     if (!d.eraSel && d.andou) { const i = M.debaixo(p.x, Math.max(p.y, M.L.mao.y - M.L.carta * .5));
       if (i >= 0 && i !== d.i && M.mao[i] !== M.sel) { d.i = i; d.m = M.mao[i]; d.t = M.t; M.sobre = i; M.arruma(); M.som('passa', { de: p.x / M.L.W * 2 - 1, vol: .5 }); } }
   };
-  const pega = d => { if (M.armado && M.armado.alvo === d.m.id) { d.soolha = 1; return M.nega('Esta vai ao fogo. Toque na fita para tirá-la de lá', d.m); } d.arrasta = 1; if (M.sel !== d.m) { if (M.sel && M.sel.acesa) M.poeFogo(M.sel, 0); M.sel = d.m; M.acesa = !!d.m.acesa; } M.sobre = -1;
+  const pega = d => { if (M.armado && M.armado.alvo === d.m.id) { d.soolha = 1; return M.nega('Esta vai ao fogo. Toque nela para tirá-la de lá', d.m); } d.arrasta = 1; if (M.sel !== d.m) { if (M.sel && M.sel.acesa) M.poeFogo(M.sel, 0); M.sel = d.m; M.acesa = !!d.m.acesa; } M.sobre = -1;
     M.som('pega', { de: d.x / M.L.W * 2 - 1 }); M.raiz.classList.add('arrasta'); M.dizPainel(); M.arruma(); leva(d); T.diz('mesa.pega', d.m.id); };
   // a que vai no dedo: um pouco acima dele (para se ver), inclinada para onde ele corre
   const leva = d => { const L = M.L, w = L.modo === 'pe' ? L.carta * 1.32 : L.carta * 1.12; const toque = L.modo !== 'pc'; d.m.p.mola = 24;
@@ -155,7 +155,7 @@
     if (cancela) { M.volta(d.m); return; }
     if (d.arrasta) { if (noAltar(p)) { M.joga(d.m); } else { M.som('larga'); M.volta(d.m); } return; }
     if (d.olhou) return; if (M.fase === 'troca') { M.marca(d.m); M.arruma(); return; } if (M.fase === 'alvo') { M.arruma(); if (M.aoAlvo) M.aoAlvo(d.m); return; }
-    if (d.eraSel) { if (!d.andou) M.olhaPerto(d.m.id, d.m); else M.volta(d.m); return; } M.escolheSel(d.m);
+    if (d.eraSel) { if (!d.andou) M.olhaPerto(d.m.id, d.m); else M.volta(d.m); return; } M.escolheSel(d.m, { passou: d.andou });
   };
   // o dedo parado em cima de uma: ela vem à cara
   M.sempreMao = () => { const d = M.dedo; if (d && !d.olha && !d.arrasta && !d.andou && d.m && !d.olhou && M.t - d.t > .42) {
@@ -182,7 +182,8 @@
         if (M.aoAlvo) M.aoAlvo(m); return; } if (M.sel === m) M.olhaPerto(m.id, m); else M.escolheSel(m, { teclado: 1 }); return; }
     if (k === 'ArrowLeft' || k === 'ArrowRight') { if (M.fase !== 'escolha' || !M.mao.length) return; feito();
       const i = M.sel ? M.mao.indexOf(M.sel) : (k === 'ArrowRight' ? -1 : 0);
-      M.escolheSel(M.mao[(i + (k === 'ArrowRight' ? 1 : -1) + M.mao.length) % M.mao.length], { teclado: 1 }); return; }
+      const passo = k === 'ArrowRight' ? 1 : -1, n = M.mao.length; let j = (i + passo + n) % n; if (M.armado && M.mao[j].id === M.armado.alvo) j = (j + passo + n) % n;
+      M.escolheSel(M.mao[j], { teclado: 1 }); return; }
     if (k === ' ' || k === 'Enter') { if (k === 'Enter' && noBotao) return; if (M.fase === 'troca') { feito(); return M.prontoTroca && M.prontoTroca(); } if (M.sel) {
         feito(); M.joga(M.sel); } return; }
     if (k === 'f' && M.sel) { feito(); M.acende(M.sel); return; } if (k === 'm') { feito(); M.apertaMilagre(); return; } if (k === 'd') {

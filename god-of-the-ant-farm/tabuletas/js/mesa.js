@@ -210,7 +210,7 @@
   M.textoAqui = (id, acesa, ouro) => {
     const s = M.s, c = T.CARTAS[id], P = R().PODERES, seco = r => r.replace(/\.$/, ''); const of = M.of.length ? M.of[M.of.length - 1].chave : null;
     const x = c.p ? P[c.p] : null; let t = '';
-    if (M.armado && M.armado.alvo === id) return 'Esta vai ao fogo, e a outra ganha a força. Toque no milagre para desfazer.';
+    if (M.armado && M.armado.alvo === id) return 'Esta vai ao fogo, e a outra ganha a força. Toque nela para tirá-la de lá.';
     const fim = s.r === R().RODADAS;
     if (of === 'mascara') return `Com a <b>Máscara</b> no altar, só a força vale: <b>${R().forcaDe(s, 0, id)}</b>.`;
     t = x && fim && DEPOIS[c.p] ? `É a última: aqui <b class="mz-poder">${esc(M.nomePoder(c.p, c.n))}</b> não serve.` : x ? `<b class="mz-poder">${esc(M.nomePoder(c.p, c.n))}:</b> ${esc(seco(R().texto(id)).replace(/^./, q => q.toLowerCase()))}.` : 'Sem poder: só a força.';
@@ -270,10 +270,10 @@
     const fora = M.s.sem && M.s.sem.milagre || M.roteiro && M.roteiro.semMilagre; e.style.display = fora ? 'none' : ''; e.classList.toggle('gasto', !!M.usouMilagre);
     e.classList.toggle('armado', !!M.armado); e.classList.toggle('pode', M.fase === 'escolha' && !M.armado && R().podeMilagre(M.s, 0) === true);
     e.setAttribute('aria-label', `O seu milagre: ${m.nome}. ${m.texto || ''}${M.armado ? ' Está armado.' : ''}`); };
-  // a fita «Vai ao fogo» em cima da que se deu; tocar nela (ou na tabuleta) desfaz
+  // a fita «Ao fogo» em cima da que se deu. Só se vê: o toque é o da tabuleta por baixo, que a tira de lá — larga como era, a fita da ponta comia o toque da vizinha
   M.dizFogoAlvo = () => { let e = M.el.fogoAlvo; const m = M.armado && M.armado.alvo ? M.naMao(M.armado.alvo) : null; if (!m) { if (e) e.remove(); M.el.fogoAlvo = null; return; }
-    if (!e) { e = M.el.fogoAlvo = document.createElement('button'); e.className = 'mz mz-aofogo'; e.innerHTML = `<span class="fita">${M.fig.chama}Vai ao fogo</span><small>tirar</small>`; M.raiz.appendChild(e); }
-    const p = m.p.px(); e.style.left = Math.min(M.L.W - 66, Math.max(66, p.x)) + 'px'; e.style.top = p.y + 'px'; };
+    if (!e) { e = M.el.fogoAlvo = document.createElement('button'); e.className = 'mz mz-aofogo'; e.innerHTML = `<span class="fita">${M.fig.chama}Ao fogo</span><small>tirar</small>`; M.raiz.appendChild(e); }
+    const p = m.p.px(); e.style.left = Math.min(M.L.W - 44, Math.max(44, p.x)) + 'px'; e.style.top = p.y + 'px'; };
   const faces = async (e, ids, w) => { for (const id of ids) {
       const b = e.querySelector(`[data-id="${CSS.escape(id)}"]`) || e.querySelector(`[data-ver="${CSS.escape(id)}"]`); if (!b || b.querySelector('canvas')) continue;
       const c = await T.tenta('mesa.face', () => (T.TelasArte && T.TelasArte.face ? T.TelasArte : T.Tabuleta).face(id, w || 220, {})); if (c) { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height;
@@ -281,7 +281,7 @@
   const listaHtml = (ids, attr) => `<div class="mz-lista">${ids.map(id => `<button ${attr}="${esc(id)}" aria-label="${esc(T.CARTAS[id].nome)}"><span>${esc(T.CARTAS[id].nome)}</span></button>`).join('')}</div>`;
   M.apertaMilagre = async () => {
     const m = R().MILAGRES[M.mil]; if (!m || !M.s) return;
-    if (M.armado) { const a = M.naMao(M.armado.alvo); M.armado = null; M.dizFogoAlvo(); if (a) { a.marcada = false; if (a.p.t.escurece) a.p.t.escurece(0); if (a.p.t.brilho) a.p.t.brilho(0); } M.som('larga'); M.dizMilagre();
+    if (M.armado) { const a = M.naMao(M.armado.alvo); M.armado = null; M.dizFogoAlvo(); if (a) { a.marcada = false; if (a.p.t.escurece) a.p.t.escurece(0); if (a.p.t.brilho) a.p.t.brilho(0); } M.som('larga'); M.convite = 'A sua vez'; M.convida(); M.dizMilagre();
       M.dizPainel(); M.arruma(); return; } if (M.cancelaAlvo) return M.cancelaAlvo();
     const pode = M.fase === 'escolha' ? R().podeMilagre(M.s, 0) : 'Espere a sua vez.';
     const q = { titulo: m.nome, texto: m.texto.charAt(0).toUpperCase() + m.texto.slice(1), fecha: 'nao' }; M.som('pega');
