@@ -136,17 +136,26 @@
   // (the sun with its wings in the half-moon at the head of a vault)
   function lua(S, K, yV) { const k = S.D >= S.W ? 'fundo' : 'esq', F = S.lados[k]; if (!parede(S, k) || !K.tem('modelo', 'sol-alado')) return; const h = S.H - yV, e = Math.min(F.len * 0.5 / 4.374, h * 0.8 / 0.86); K.modelo('sol-alado', { p: em(F, 0, yV + h * 0.44 - 0.575 * e, 0.016), ry: giro(F), k: e, corte: 'olho', sombra: false }); }
 
+  // where the marsh begins on a wall: the way that fewest of its great figures — the cat, the two herons — are cut by an opening or by a corner
+  // (their places along the picture, in parts of it, and how much each weighs)
+  const VULTOS = [[0.28, 0.45, 2], [0.5, 0.63, 2], [0.86, 1.01, 3], [0.1, 0.27, 1], [0.66, 0.85, 1]];
+  function rumo(S, K, k, e) {
+    const F = S.lados[k], M = G.Nobre3D.mural(S.povo, 'pantano'); if (!M) return 0; const L = M.m[0] * e - 0.04 * e, h = F.len / 2, V = K.vaos(k).map(v => [v.u0 - 0.14, v.u1 + 0.14]).concat([[-1e3, -h], [h, 1e3]]); let melhor = 0, conta = 1e9;
+    for (let i = 0; i < 32; i++) { const ini = -h + L * i / 32; let c = 0; for (let p = ini - L; p < h; p += L) for (const [a, b, peso] of VULTOS) { const x0 = p + a * L, x1 = p + b * L; if (x1 < -h || x0 > h) continue; let t = 0; for (const v of V) t += Math.max(0, Math.min(x1, v[1]) - Math.max(x0, v[0])); c += t > 0.02 ? peso * (0.3 + t) : -0.4 * peso; } if (c < conta - 1e-6) { conta = c; melhor = ini; } }
+    return melhor;
+  }
+
   // the ruler's chamber: the stars low over the bed, the ducks rising from the reeds on the sides the day comes in by, the others white, with their mats
   function aposento(S, K) {
     const cc = S.itens.some(q => q.kind === 'cama-casal'), yV = noite(S, K, 0.78, CEU), yk = coroa(S, K, yV, { gola: 0, kheker: 0.38 }), y0 = PE + DADO, e = Math.min(1, Math.max(0.6, (yk + 0.02 - y0) / 3.3)); pe(S, K); const luz = LADOS.filter(k => parede(S, k) && K.vaos(k, 'janela').length); if (!luz.length) luz.push('fundo');
-    LADOS.forEach((k, i) => { if (!parede(S, k)) return; if (luz.includes(k)) corrido(S, K, k, 'pantano', y0, yk + 0.02, -2.4 + i * 1.7, { cor: DIA, escala: e }); else { cal(S, K, k, y0, yk + 0.02); esteiras(S, K, k, y0 + 0.1, yk - 0.16, tapados(S, k), JUNCO, 0.95); } }); vaos(S, K, yk); K.pedra({ tile: 'reboco', cor: CLARO }); if (cc) lua(S, K, yV);
+    LADOS.forEach(k => { if (!parede(S, k)) return; if (luz.includes(k)) corrido(S, K, k, 'pantano', y0, yk + 0.02, rumo(S, K, k, e), { cor: DIA, escala: e }); else { cal(S, K, k, y0, yk + 0.02); esteiras(S, K, k, y0 + 0.1, yk - 0.16, tapados(S, k), JUNCO, 0.95); } }); vaos(S, K, yk); K.pedra({ tile: 'reboco', cor: CLARO }); if (cc) lua(S, K, yV);
     pecas(S, K); chao(S, K, 0.12, 0.34); const b = S.itens.find(q => q.kind === 'cama-casal'); if (b) { const v = Math.abs(Math.sin(b.ry)) > 0.7, n = [Math.sin(b.ry), Math.cos(b.ry)], w = (v ? b.d : b.w) / 2 + 0.42, d = (v ? b.w : b.d) / 2 + 0.42; tapete(S, K, [b.x - w + n[0] * 0.3, b.z - d + n[1] * 0.3, b.x + w + n[0] * 0.3, b.z + d + n[1] * 0.3]); } K.fachos({ k: 1 });
   }
   aposento.grupo = 'corte';
 
   // where the family sits and eats, and where a guest sleeps: white, a garland of lotus over the openings, the spirals overhead
   function clara(S, K, q) {
-    const yV = teto(S, K, q.teto, { cor: CEU }), yk = coroa(S, K, yV), y0 = PE + DADO, yb = Math.min(yk - 0.52, 2.98); pe(S, K); for (const k of LADOS) if (parede(S, k)) { cal(S, K, k, y0, yk + 0.02); if (k === q.pantano) corrido(S, K, k, 'pantano', y0, yb, -1.9, { cor: DIA, escala: 0.6 }); else esteiras(S, K, k, y0 + 0.1, yb - 0.14, tapados(S, k), JUNCO, 0.95); } K.linha('borda-piso', { y: yb, h: 0.4, sai: 0.034 }); vaos(S, K, yb); K.pedra({ tile: 'reboco', cor: CLARO }); pecas(S, K); chao(S, K, 0.12, 0.34); K.fachos({ k: 1 });
+    const yV = teto(S, K, q.teto, { cor: CEU }), yk = coroa(S, K, yV), y0 = PE + DADO, yb = Math.min(yk - 0.52, 2.98); pe(S, K); for (const k of LADOS) if (parede(S, k)) { cal(S, K, k, y0, yk + 0.02); if (k === q.pantano) corrido(S, K, k, 'pantano', y0, yb, rumo(S, K, k, 0.6), { cor: DIA, escala: 0.6 }); else esteiras(S, K, k, y0 + 0.1, yb - 0.14, tapados(S, k), JUNCO, 0.95); } K.linha('borda-piso', { y: yb, h: 0.4, sai: 0.034 }); vaos(S, K, yb); K.pedra({ tile: 'reboco', cor: CLARO }); pecas(S, K); chao(S, K, 0.12, 0.34); K.fachos({ k: 1 });
   }
   // (the side with the most whole wall between the dado and the garland: there the marsh is painted)
   const cheia = (S, K) => { const m = k => Math.max(0, ...livres(S, K, k, 1.1, 2.9).map(q => q[1] - q[0])); return LADOS.filter(k => parede(S, k)).sort((a, b) => m(b) - m(a))[0]; };
