@@ -38,7 +38,7 @@ def _():   # (um convite: duas cordas, a de cima fica no ar)
 
 @som('voa', 'mesa', 2, LEVE + 1, 0.42, 0.26)
 def _():   # (a oferenda voa para quem a ganhou: o ar que passa e um fio de ouro atrás)
-    F = Fita(0.95); F.poe(0, sopro(0.6, [(0, 500), (0.30, 1900), (0.6, 900)], 0.5, [(0, 0), (0.32, 1), (0.6, 0)]), 0.8); brilhos(F, 0.10, 0.42, 9, ('D6', 'E6', 'A6', 'B6'), 0.16); return F.y
+    F = Fita(0.95); F.poe(0, sopro(0.6, [(0, 500), (0.30, 1900), (0.6, 900)], 0.5, [(0, 0), (0.32, 1), (0.6, 0)]), 0.8); brilhos(F, 0.10, 0.42, 9, ('D6', 'E6', 'A6', 'B6'), 0.42); return F.y
 
 
 @som('recua', 'mesa', 2, MEDIO - 1, 0.30, 0.2)
@@ -66,7 +66,7 @@ def _():   # (uma glória que se vai: a moeda de madeira cai no fundo do saco)
 @som('desce-oferenda', 'mesa', 1, LEVE + 1, 0.55, 0.3)
 def _():   # (a oferenda desce para o altar girando: a luz primeiro, depois o peso no ar)
     F = Fita(0.72); F.poe(0, sopro(0.56, [(0, 2600), (0.56, 520)], 0.6, [(0, 0), (0.42, 1), (0.56, 0)]), 0.8)
-    for i, n in enumerate(('A6', 'E6', 'D6', 'A5')): F.poe(0.05 + 0.12 * i, sininho(hz(n), 0.6, 0.42, 0.4), 0.16)
+    for i, n in enumerate(('A6', 'E6', 'D6', 'A5')): F.poe(0.05 + 0.12 * i, sininho(hz(n), 0.6, 0.42, 0.4), 0.40)
     return F.y
 
 
@@ -105,7 +105,7 @@ def _():
 @p('forca', 0.30, MEDIO + 1.5)
 def _():   # (o punho fecha: a corda grossa estica, e o peito de couro leva a pancada boa)
     F = Fita(1.4); F.poe(0, range_madeira(0.29, (26, 52, 45), (430, 900, 1900)), 0.4); F.poe(0.30, pesa(soma(pele(98, 0.6, 0.42, 0.5), tampo(1.0, 0.5)), 2.2), 1.0)
-    for n, g in (('D4', 0.8), ('A4', 0.6), ('D5', 0.45)): F.poe(0.30, corda(n, 1.0, 0.68, 0.8), 0.5 * g)
+    for n, g in (('D4', 0.8), ('A4', 0.6), ('D5', 0.45)): F.poe(0.30, corda(n, 1.0, 0.68, 0.8), 0.95 * g)
     return F.y
 
 
@@ -128,9 +128,9 @@ def _():   # (os dois pratos sobem e descem procurando o mesmo peso, e as duas n
 @p('avesso', 0.60)
 def _():   # (o mundo de pernas para o ar: uma gargalhada de flautas que sobe, o tombo, e a mesma frase de trás para a frente)
     F = Fita(2.0)
-    for i, n in enumerate(('D5', 'E5', 'G5', 'A5', 'B5', 'D6')): F.poe(0.06 + 0.085 * i, trilha.flauta(hz(n), 0.13, 0.7), 0.42)
+    for i, n in enumerate(('D5', 'E5', 'G5', 'A5', 'B5', 'D6')): F.poe(0.06 + 0.085 * i, trilha.flauta(hz(n), 0.13, 0.7), 0.85)
     F.poe(0.60, soma(tampo(1.1, 0.5), tabua('madeira', 1.0, 1.4)), 1.0); F.poe(0.68, tabua('madeira', 0.6, 1.1), 0.5); F.poe(0.60, sopro(0.3, [(0, 2000), (0.3, 500)], 0.7, [(0, 1), (0.3, 0)]), 0.3)
-    for i, n in enumerate(('B4', 'A4', 'G4', 'E4', 'D4')): F.poe(0.72 + 0.075 * i, corda(n, 0.8, 0.6, 0.7), 0.5)
+    for i, n in enumerate(('B4', 'A4', 'G4', 'E4', 'D4')): F.poe(0.72 + 0.075 * i, corda(n, 0.8, 0.6, 0.7), 0.8)
     F.poe(1.12, modos(3200, [1, 1.5, 2.2], 0.1, 0.2, 0.8), 0.25); return F.y
 
 
@@ -155,15 +155,15 @@ def _():   # (o arco range e segura; a corda canta; três flechas e três pancad
 @p('desafia', 0.45)
 def _():   # (o punho no escudo, uma vez, duas; e a voz da trompa que pergunta: «quem?»)
     F = Fita(1.8); escudos(F, (0.05, 0.25), 0.7); F.poe(0.45, pesa(tampo(1.2, 0.6, 1.2), 2.3), 0.9); escudos(F, (0.45,), 1.0)
-    F.poe(0.45, trompa(hz('A3'), 0.42, 0.9), 0.55); F.poe(0.80, trompa(hz('E4'), 0.85, 0.9), 0.55); return F.y
+    F.poe(0.45, trompa(hz('A3'), 0.42, 0.9), 0.8); F.poe(0.80, trompa(hz('E4'), 0.85, 0.9), 1.25); return F.y
 
 
 @p('noite', 0.70, MEDIO + 2, r=0.42, p=0.5, pd=1.6)
 def _():   # (a noite cai como um pano; tudo se cala; depois, um grilo e as estrelas)
     F = Fita(2.9); F.poe(0, nuvem(0.9, lambda tt, f: sino_f(f, 2600 * np.exp(-tt * 3.0) + 160, 0.8) * np.interp(tt, [0, 0.55, 0.70, 0.9], [0, 0.8, 1, 0])), 0.8); F.poe(0.70, pesa(baque(58, 40, 0.8), 2), 0.7); F.poe(0.70, gongo(hz('D3'), 2.0, 0.15), 0.5)
-    for i, n in enumerate(('A5', 'D6', 'E6', 'A6')): F.poe(0.95 + 0.21 * i, sininho(hz(n), 1.4, 1.1, 0.35), 0.20)
+    for i, n in enumerate(('A5', 'D6', 'E6', 'A6')): F.poe(0.95 + 0.21 * i, sininho(hz(n), 1.4, 1.1, 0.35), 0.46)
     for t in (1.25, 1.95):
-        for k in range(4): F.poe(t + 0.045 * k, modos(3100, [1, 1.02], 0.05, 0.05, 0.6), 0.07)
+        for k in range(4): F.poe(t + 0.045 * k, modos(3100, [1, 1.02], 0.05, 0.05, 0.6), 0.13)
     return F.y
 
 
@@ -217,5 +217,5 @@ def _():   # (as formigas: milhares de passos que chegam de toda parte, se junta
 @p('mao', 0.80, GRANDE - 0.5, r=0.45, p=0.75, pd=2.4)
 def _():   # (um dedo enorme do outro lado do céu: o mundo prende o ar, o vidro inteiro soa, e alguma coisa imensa se afasta)
     F = Fita(3.7); F.poe(0, nuvem(0.82, lambda tt, f: sino_f(f, 130 + 420 * tt, 1.0) * (tt / 0.82) ** 2), 0.9); F.poe(0.80, pesa(soma(baque(44, 60, 1.2), tampo(1.5, 1.0, 1.6)), 2.6), 1.0)
-    for q, g in ((1, 1), (1.003, 0.8), (1.5, 0.4)): F.poe(0.80, modos(hz('D4') * q, [1, 2.32, 4.25, 6.63], 2.6, 2.8, 0.7, 0.002, 0.7, 0.6), 0.5 * g)
+    for q, g in ((1, 1), (1.003, 0.8), (1.5, 0.4)): F.poe(0.80, modos(hz('D4') * q, [1, 2.32, 4.25, 6.63], 2.6, 2.8, 0.7, 0.002, 0.7, 0.6), 0.9 * g)
     F.poe(0.86, atrito(1.0, 'vidro', [(0, 0), (0.3, 0.6), (1.0, 0)], 18), 0.10); F.poe(1.2, sopro(2.2, [(0, 700), (1.0, 240), (2.2, 150)], 0.9, [(0, 0), (0.6, 1), (2.2, 0)]), 0.55); return F.y

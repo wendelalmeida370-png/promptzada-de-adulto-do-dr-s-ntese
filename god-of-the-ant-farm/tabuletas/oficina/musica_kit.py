@@ -110,6 +110,14 @@ def berimbau_de_boca(f, d, abre):
 
 
 # ------------------------------ a fita que dá a volta ------------------------------
+def iguala(y, alvo=0.150):
+    """cada voz à mesma altura de ouvido (acima de 260 Hz, só enquanto soa): o osso não some, o oboé não grita."""
+    x = banda(y, 260, 6000, 1); q = max(1, len(x) // int(0.05 * K.SR)); m = (x[: len(x) // q * q].reshape(q, -1) ** 2).mean(1); m = m[m > m.max() * 0.05]; return y * alvo / np.sqrt(m.mean() + 1e-12)
+
+
+MEDIDAS = []
+
+
 class Obra:
     """uma música de n tempos de b segundos que acaba onde começa. balanco: a respiração do andamento, que se repete a cada `volta` tempos."""
     def __init__(s, tempos, b, volta=None, balanco=0.0, semente=1):
@@ -133,7 +141,7 @@ class Obra:
             q = (t % respira) / respira; forca = (0.72 + 0.28 * np.sin(np.pi * min(1, q * 1.15))) * (1.0 + (0.06 if abs(t - round(t)) < 0.01 else -0.04)) * u(0.94, 1.06); a = s.t(em + t) - t0 + (Sorte.r.normal(0, 0.007) if t else 0)
             fr = hz(ns[0]) if dobra is None else dobra(ns[0]); ev.append((max(0, a), s.t(em + t + d) - s.t(em + t), fr, forca, f))
         ev = [(a, (ev[i + 1][0] - a if i + 1 < len(ev) and abs(l[i + 1][0] - l[i][0] - l[i][1]) < 1e-6 else d), fr, q, f) for i, (a, d, fr, q, f) in enumerate(ev)]
-        s.poe(pista, em, canta(ev, voz, oit, liga, desafina), g, lado, 0, atraso)
+        s.poe(pista, em, iguala(canta(ev, voz, oit, liga, desafina)), g, lado, 0, atraso)
 
     def dedos(s, pista, em, texto, g=1.0, oit=0, soa=2.2, brilho=0.5, vida=1.0, ponto=0.18, zumbe=0.0, solto=0.007, arpejo=0.013, lado=None, forte=None):
         """cordas: cada nota do texto (ou acorde, com +), que soa além da sua duração."""
@@ -172,7 +180,7 @@ class Obra:
         seco = np.zeros((s.L, 2)); env_ = np.zeros((s.L, 2)); s.medida = {}
         for n, x in s.pistas.items():
             j = s.jeito[n]; y = s._filtra(x, j) * j['g']; s.medida[n] = 20 * np.log10(np.sqrt((y ** 2).mean()) + 1e-9); seco += y; env_ += y * j['sala']
-        y = seco + s.sala(env_, rt, brilho) * molhado; y = s._filtra(y, dict(eq=((120, -4.5, 0.9), (2600, 1.6, 1.1)) + tuple(eq), corta=(48, 14500)))
+        MEDIDAS.append({k: round(v, 1) for k, v in s.medida.items()}); y = seco + s.sala(env_, rt, brilho) * molhado; y = s._filtra(y, dict(eq=((120, -4.5, 0.9), (2600, 1.6, 1.1)) + tuple(eq), corta=(48, 14500)))
         # (o aperto suave, dado três vezes a volta para não ter começo)
         z = np.concatenate([y, y]); r = np.sqrt(lfilter([1 - np.exp(-1 / (0.15 * K.SR))], [1, -np.exp(-1 / (0.15 * K.SR))], (z ** 2).mean(1)) + 1e-10)[s.L:]; al = np.sqrt((y ** 2).mean()); y *= np.clip((al / np.maximum(r, al * 0.15)) ** aperto, 0.5, 1.7)[:, None]
         y *= forca / np.sqrt((y ** 2).mean()); return limita(y, 0.90, True)
