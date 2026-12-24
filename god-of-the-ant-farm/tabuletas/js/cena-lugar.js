@@ -166,7 +166,7 @@ totalEmissiveRadiance += vec3( 1., .33, .06 ) * ( 1. - canal ) * vTo * exp( - ab
       blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 vO;\nuniform float uK;\nvoid main() { vO = position; vec3 p = position; p.y = ( p.y + .5 ) * ( .05 + .26 * uK ); gl_Position = projectionMatrix * modelViewMatrix * vec4( p, 1. ); }',
       fragmentShader: 'varying vec3 vO;\nuniform float uT, uK;\n' + G3 + `void main() {
   float y = vO.y + .5; vec2 a = normalize( vO.xz ) * 3.4; float n = cb( a + vec2( 7., uT * .35 ) ) * .55 + cb( a * 3.1 + vec2( uT * .6, - 3. ) + y * .8 - uT * .9 ) * .7, h = smoothstep( .32, .95, n + uK * .16 );
-  float f = smoothstep( h, h - .55, y ) * step( .02, h ); vec3 c = vec3( 1., .26, .03 ) * f * 1.1 + vec3( 1., .62, .18 ) * pow( f * ( 1. - y ), 2. ) * 1.9; c *= ( .10 + uK * 1.1 ) * ( 1. - y * .5 );
+  float f = smoothstep( h, h - .75, y ) * smoothstep( .0, .22, h ); vec3 c = vec3( 1., .26, .03 ) * f * 1.1 + vec3( 1., .62, .18 ) * pow( f * ( 1. - y ), 2. ) * 1.9; c *= ( .10 + uK * 1.1 ) * ( 1. - y * .5 );
   gl_FragColor = vec4( c, 1. );
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -306,9 +306,9 @@ void main() { vec3 p = position; float t = uT * ( .05 + s * .06 ); p += vec3( si
   Lg.peso = () => G ? Object.values(G.F).reduce((a, t) => a + t.image.width * t.image.height * 4 * 1.33 / 1048576, 0) : 0;
   Lg.brasas = k => { brasaA = Math.max(0, k); };
   Lg.quadro = (dt, t) => {
-    Lg.uT.value = t % 1000; brasa += (brasaA - brasa) * (1 - Math.exp(-dt * 5)); Lg.uBrasa.value = brasa * (.92 + .16 * Ce.ruido(t * 3.1, 21)); if (!G) return; const calmo = Ce.pouco ? .3 : 1;
+    Lg.uT.value = t % 1000; brasa += (brasaA - brasa) * (1 - Math.exp(-dt * (brasaA < brasa ? 9 : 5))); const br = brasa < .45 ? brasa : .45 + (brasa - .45) * .5; Lg.uBrasa.value = br * (.92 + .16 * Ce.ruido(t * 3.1, 21)); if (!G) return; const calmo = Ce.pouco ? .3 : 1;
     if (G0) G0.userData.anda(t); G.fogos.forEach((l, i) => { l.intensity = 3.6 * (1 + (Ce.ruido(t * 6.5, 30 + i) * .20 + Ce.ruido(t * 14, 40 + i) * .08) * calmo); });
-      G.luz.intensity = (.25 + 2.9 * brasa) * (1 + Ce.ruido(t * 5.2, 50) * .22 * calmo); if (Ce.luz.userData.f0 == null) Ce.luz.userData.f0 = Ce.luz.intensity;
+      G.luz.intensity = (.25 + 2.7 * br) * (1 + Ce.ruido(t * 5.2, 50) * .22 * calmo); if (Ce.luz.userData.f0 == null) Ce.luz.userData.f0 = Ce.luz.intensity;
         Ce.luz.intensity = Ce.luz.userData.f0 * (1 + (Ce.ruido(t * 4.4, 60) * .045 + Ce.ruido(t * 11, 61) * .02) * calmo);
   };
 })(window.T = window.T || {});

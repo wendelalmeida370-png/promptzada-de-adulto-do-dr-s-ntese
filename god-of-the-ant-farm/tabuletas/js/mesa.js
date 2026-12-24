@@ -48,7 +48,7 @@
     M.acaso = new T.Acaso(T.mistura(T.semente(o.semente || 1), 977)); const a = lembra(); M.ritmo = a.ligeiro ? 1.75 : 1; M.poeTempo();
     if (T.Cena.Luz && T.Cena.Luz.vinheta != null) { M.vinheta = T.Cena.Luz.vinheta; T.Cena.Luz.vinheta = .34; }   // (a mão fica na beira da tela, e tem de se ler)
     M.mede(); M.montaLetras(o); M.montaBraseiro(); M.ouveDedo();
-    M.desfaz.push(T.Cena.cadaQuadro((dt, t) => { const v = M.velPosta || 1; M.quadro(Math.min(dt, .1 * v), t, v); })); M.sempre(M.sempreMao); M.sempre(M.etiquetasSeguem); M.sempre(M.placasSeguem); M.sempre(vigia);
+    M.desfaz.push(T.Cena.cadaQuadro((dt, t) => { const v = M.velPosta || 1; M.quadro(Math.min(dt, .1 * v), t, v); })); M.sempre(M.sempreMao); M.sempre(M.fiosSeguem); M.sempre(M.placasSeguem); M.sempre(vigia);
     const muda = () => { clearTimeout(M.mudaT); M.mudaT = setTimeout(() => { if (M.vivo) T.tenta('mesa.muda', remede); }, 60); }; addEventListener('resize', muda);
     addEventListener('orientationchange', muda); M.desfaz.push(() => { removeEventListener('resize', muda); removeEventListener('orientationchange', muda); }, T.ouve('cena:medida', muda));
     const some = () => { r.classList.toggle('parada', document.hidden); if (document.hidden && M.dedo) M.soltou({ pointerId: M.dedo.id, clientX: 0, clientY: 0 }, true); };
@@ -58,7 +58,7 @@
   const remede = () => {
     if (M.dedo) M.soltou({ pointerId: M.dedo.id, clientX: 0, clientY: 0 }, true); const antes = M.L; M.mede();
     // (a qualidade mudou e a tela não: as medidas de antes ficam, com o que as letras puseram nelas)
-    if (antes && antes.W === M.L.W && antes.H === M.L.H) { M.L = antes; return; } M.dizLugar(); M.dizCaminho(); M.olho(M.olhoAgora || 'mesa', .01); M.arruma({ ja: 1 }); M.arrumaDela(); M.poeSub(0); M.etiquetas();
+    if (antes && antes.W === M.L.W && antes.H === M.L.H) { M.L = antes; return; } M.dizLugar(); M.dizCaminho(); M.olho(M.olhoAgora || 'mesa', .01); M.arruma({ ja: 1 }); M.arrumaDela(); M.poeSub(0);
     [0, 1].forEach(l => { const q = M.duelo[l]; if (q && q.alvo && q.alvo.tela) { const d = M.L.duelo[l], t = q.alvo.tela; t.x = d.x; t.y = d.y; t.w = d.w;
           } else if (q && q.alvo && q.alvo.mundo) q.vai(M.noAltar(l), { ja: 1 }); });
     if (M.olhando) { const o = M.L.olha, t = M.olhando.p.alvo.tela; t.x = o.x; t.y = o.y; t.w = o.w; } if (M.topoSub) { const id = M.topoSub.id; M.topoSub.tira(0);

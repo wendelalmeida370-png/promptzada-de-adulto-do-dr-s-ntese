@@ -39,7 +39,7 @@
     poe('gloria0', 'mz-gloria eu', 'div', M.fig.louro + '<b>0</b>'); poe('ganhos0', 'mz-ganhos eu');
     poe('fogos0', 'mz-fogos eu'); poe('milagre', 'mz-milagre', 'button', (M.fig.milagre[o.voce.povo] || '') + '<i></i>');
     poe('monte0', 'mz-monte', 'button', '<b></b>'); poe('sub0', 'mz-sub', 'button', '<b></b>');
-    poe('etqs', 'mz-etqs'); poe('convite', 'mz-convite', 'div', ''); poe('painel', 'mz-painel painel'); poe('acao', 'mz-acao');
+    poe('fios', 'mz-fios'); poe('convite', 'mz-convite', 'div', ''); poe('painel', 'mz-painel painel'); poe('acao', 'mz-acao');
     poe('mao', 'mz-mao'); E.mao.setAttribute('role', 'list'); E.mao.setAttribute('aria-label', 'A sua mão');
     poe('grande', 'mz-grande'); poe('olha', 'mz-olha painel'); poe('pergunta', 'mz-pergunta'); poe('mestre', 'mz-mestre');
     M.dizLugar();

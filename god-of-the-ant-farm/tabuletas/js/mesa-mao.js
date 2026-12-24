@@ -22,25 +22,18 @@
       if (m === (M.dedo && M.dedo.arrasta && M.dedo.m)) return; let a;
       if (m === M.sel && M.fase === 'escolha') { const s = M.L.sel; a = { x: s.x, y: s.y, w: s.w, rz: 0, rx: 0, ry: 0, prof: M.PROF - .30 }; }
       else { a = lugarNoLeque(i, n, { sobre: M.sobre }); if (i === M.sobre && M.fase !== 'mostra' && M.fase !== 'fora') {
-          a.y -= a.w * (M.L.modo === 'pe' ? .30 : .36) + (M.L.mao.sobe || 0); a.w *= 1.16; a.rz *= .3; a.prof -= .16; a.rx = 0; } if (m.marcada) { a.y -= a.w * .28; } if (m.costas) a.ry = Math.PI; }
+          a.y -= a.w * (M.L.modo === 'pe' ? .30 : .36) + (M.L.mao.sobe || 0); a.w *= 1.16; a.rz *= .3; a.prof -= .16; a.rx = 0; } if (m.marcada) { a.y -= a.w * .28; } }
+      // o molde da mão: grande e à esquerda (a escolhida e a que se levanta mostram a cara inteira); e quem ainda não tem a pintura espera de costas
+      const t = m.p.t, viz = i + 1 < n ? (lugarNoLeque(i + 1, n, {}).x - lugarNoLeque(i, n, {}).x) / M.L.carta : 1;
+      if (t.mao) t.mao(m !== M.sel && i !== M.sobre && (M.L.modo !== 'pc' || viz < .85), viz * 1000, M.L.carta); if (t.temCara === false) { a.ry = Math.PI; t.aoTerCara = () => { if (m.p.vive && M.mao.includes(m)) M.arruma(); }; }
       m.p.mola = m === M.sel ? 11 : 15; m.p.vai({ tela: a }, { seg: o.seg && (!o.so || o.so === m) ? o.seg : 0, arco: o.arco || 0, ja: o.ja });
     });
     M.L.leito = null;
   };
-  // a etiqueta: na tira que a vizinha deixa à vista, o nome (se cabe) e o poder, sempre com letra de 13 px. Um fio roxo: esta tem história com uma do outro.
-  let regua = null; const larguras = {}, largo = (t, f) => { const k = f + t; if (larguras[k]) return larguras[k]; regua = regua || document.createElement('canvas').getContext('2d'); regua.font = f; const w = regua.measureText(t).width; if (document.fonts && document.fonts.status === 'loaded') larguras[k] = w; return w; };
-  M.etiquetas = () => {
-    const n = M.mao.length, l = M.L.mao, w = l.w, passo = n > 1 ? Math.min(w * .9, (l.larg - w) / (n - 1)) : w, precisa = passo < w * .84 || w < 134; const f = getComputedStyle(M.raiz), TX = f.getPropertyValue('--letra').trim() || 'Georgia, serif', c13 = '700 ' + Math.max(13, 13 * M.L.u) + 'px ' + TX;
-    M.mao.forEach((m, i) => {
-      if (!m.etq) { m.etq = document.createElement('div'); m.etq.className = 'mz mz-etq'; m.etq.setAttribute('aria-hidden', 'true'); M.el.etqs.appendChild(m.etq); } const c = T.CARTAS[m.id] || {}, x = c.p && T.Regra.PODERES[c.p], v = (i === n - 1 ? w * .97 : passo) - 5, g = M.fios && M.fios[m.id];
-      const linha = (t, max) => { const q = largo(t, c13), k = Math.min(1, max / q); return k < .7 ? null : `<b style="width:${Math.min(q, max)}px"><i style="transform:scaleX(${k})">${esc(t)}</i></b>`; };
-      const ic = x ? M.iconePoder(c.p) : '', num = x && x.num && c.n ? ' ' + c.n : '', nm = linha(c.nome.replace(/^(O|A|Os|As) /, ''), v - 5), pod = x && linha(x.palavra + num, v - 23);
-      const h = nm && (pod || !x) ? `<span>${nm}</span><span class="p">${x ? ic + pod : '<em>só a força</em>'}</span>` : x ? `<span class="p">${ic}<b>${num.trim()}</b></span><span class="p">${linha(x.palavra, v - 4) || ''}</span>` : `<span>${linha(c.nome.split(' ').pop(), v - 5) || ''}</span>`;
-      if (m.etqH !== h + v) { m.etqH = h + v; m.etq.innerHTML = h; m.etq.style.width = v + 'px'; } m.etq.classList.toggle('fio', !!g); m.etq.classList.toggle('chama', !!c.ac); m.precisa = precisa;
-    });
-  };
-  M.etiquetasSeguem = () => { const pega = M.dedo && M.dedo.arrasta; M.mao.forEach((m, i) => { const e = m.etq; if (!e) return; const c = m.p.cur, vira = !!(m.costas || !c || Math.abs(c.ry || 0) > .5), alta = m === M.sel || (i === M.sobre && M.fase !== 'mostra') || !m.precisa && !(M.fios && M.fios[m.id]) || pega && m === M.dedo.m, some = vira || alta || M.olhando || c.y > M.L.H + c.w * .1; if (some !== m.etqS) { m.etqS = some; e.classList.toggle('some', !!some); } if (some) return;
-      const s = Math.sin(-c.rz), k = Math.cos(c.rz), u = -c.w * .5 + 2, v = c.w * .7 - 3, t = `translate(${(c.x + u * k - v * s).toFixed(1)}px,${(c.y + u * s + v * k).toFixed(1)}px) rotate(${(-c.rz).toFixed(3)}rad) translateY(-100%)`; if (t !== m.etqT) { m.etqT = t; e.style.transform = t; } }); };
+  // o fio roxo no alto da que tem história com uma do outro: a mesa só diz que há; qual é, descobre-se jogando
+  M.poeFios = () => { for (const m of M.mao) { const ha = !!(M.fios && M.fios[m.id]); if (ha === !!m.fio) continue; if (!ha) { m.fio.remove(); m.fio = null; continue; } m.fio = document.createElement('div'); m.fio.className = 'mz mz-fio'; m.fio.setAttribute('aria-hidden', 'true'); M.el.fios.appendChild(m.fio); m.fioT = ''; } };
+  M.fiosSeguem = () => { M.mao.forEach((m, i) => { const e = m.fio, c = m.p.cur; if (!e || !c || c.x == null) return; const viz = M.mao[i + 1], alta = m === M.sel || i === M.sobre, w = c.w * (alta || !viz || !viz.p.cur || viz === M.sel ? 1 : T.prende((viz.p.cur.x - c.x) / c.w, .2, 1));
+      const s = Math.sin(-c.rz), k = Math.cos(c.rz), u = -c.w * .5, v = -c.w * .7, t = Math.abs(c.ry || 0) > .6 || M.olhando ? 'scale(0)' : `translate(${(c.x + u * k - v * s).toFixed(1)}px,${(c.y + u * s + v * k).toFixed(1)}px) rotate(${(-c.rz).toFixed(3)}rad)`; if (t === m.fioT && Math.abs(w - m.fioW) < .5) return; m.fioT = t; m.fioW = w; e.style.transform = t; e.style.width = w.toFixed(1) + 'px'; }); };
   // a que está debaixo do ponto (a de cima primeiro); folga: quantos pixels em volta ainda valem
   M.debaixo = (x, y) => {
     const n = M.mao.length; if (M.sel && M.fase === 'escolha') { const s = M.L.sel; if (Math.abs(x - s.x) < s.w * .54 && Math.abs(y - s.y) < s.w * .76) return M.mao.indexOf(M.sel); }
@@ -52,9 +45,9 @@
   };
   M.naMao = id => M.mao.find(m => m.id === id);
   M.poeNaMao = (id, peca, ouro) => { const m = { id, p: peca, ouro }; peca.id = id; M.mao.push(m); M.dizMao(); return m; };
-  M.tiraDaMao = m => { if (m.etq) { m.etq.remove(); m.etq = null; m.etqH = m.etqT = ''; } const i = M.mao.indexOf(m); if (i >= 0) M.mao.splice(i, 1); if (M.sel === m) { M.sel = null; M.acesa = false; } M.dizMao(); };
+  M.tiraDaMao = m => { if (m.fio) { m.fio.remove(); m.fio = null; } const i = M.mao.indexOf(m); if (i >= 0) M.mao.splice(i, 1); if (m.p.t.mao) m.p.t.mao(0); if (M.sel === m) { M.sel = null; M.acesa = false; } M.dizMao(); };
   // a mão também em palavras, para quem ouve a tela
-  M.dizMao = () => { if (!M.el.mao) return; T.tenta('mesa.etiquetas', M.etiquetas); M.el.mao.innerHTML = M.mao.map((m, i) => { const c = T.CARTAS[m.id]; return c ? `<button role="listitem" ` +
+  M.dizMao = () => { if (!M.el.mao) return; T.tenta('mesa.fios', M.poeFios); M.el.mao.innerHTML = M.mao.map((m, i) => { const c = T.CARTAS[m.id]; return c ? `<button role="listitem" ` +
     `tabindex="${M.fase === 'escolha' ? 0 : -1}" data-m="${i}">${esc(c.nome)}, força ${M.forcaDe(m)}</button>` : ''; }).join(''); };
   M.forcaDe = m => { const c = T.CARTAS[m.id] || {}; return (c.f || 0) + (m.ouro ? 1 : 0); };
 

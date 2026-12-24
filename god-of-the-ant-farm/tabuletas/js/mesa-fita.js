@@ -77,8 +77,7 @@
   };
   // uma tabuleta sai do seu monte e chega ao leque, virando a cara no caminho
   M.compraUma = (id, atraso) => {
-    const o = { ouro: !!(M.voce.ouro || {})[id], povo: povoDe(id) }; const p = M.nova(id, o); p.vai(doMonte(0), { ja: 1 }); const m = M.poeNaMao(id, p, o.ouro), vez = M.vez; m.costas = 1;
-    Promise.race([Promise.resolve(T.tenta('mesa.prepara', () => T.Tabuleta.prepara([id]))).catch(() => { }), T.espera(9000)]).then(() => M.dorme((atraso == null ? M.mao.indexOf(m) * .12 : atraso) + .3)).then(() => { if (vez !== M.vez || !m.costas) return; m.costas = 0; if (M.naMao(id) === m) { M.som('passa', { vol: .5, de: .1 }); M.arruma(); M.etiquetas(); } });
+    const o = { ouro: !!(M.voce.ouro || {})[id], povo: povoDe(id) }; const p = M.nova(id, o); p.vai(doMonte(0), { ja: 1 }); const m = M.poeNaMao(id, p, o.ouro);
     M.nMonte[0] = Math.max(0, M.nMonte[0] - 1); M.arruma(); const i = M.mao.length - 1; const alvo = p.alvo; p.vai(doMonte(0), { ja: 1 });
     M.dorme((atraso == null ? i * .11 : atraso) + .01).then(() => { M.som('compra', { de: .2 }); p.vai(alvo, { seg: .55, curva: M.curva.sai }); M.arruma(); }); M.dizMontes(); return m;
   };
@@ -291,10 +290,11 @@
     const perto = .52; await M.anda(.15, k => {
         [a, b].forEach((q, l) => { const d = D[l], s = l ? -1 : 1, x1 = c.x + s * d.w * perto, t = q.alvo.tela;
             q.cur.x = t.x = d.x + s * d.w * rec + (x1 - d.x - s * d.w * rec) * k; q.cur.y = t.y = d.y - sobe + (c.y - d.y + sobe) * k; q.cur.rz = t.rz = s * .14 * k; }); }, M.curva.entra);
-    const pt = M.pontoTela(c.x, c.y, M.aoAltar() * .66 - .15); T.Cena.treme(.95, .5); T.Cena.clarao('#fff0c4', .08, .2);
+    const pt = M.pontoTela(c.x, c.y, M.aoAltar() * .66 - .15); const dif = Math.min(7, Math.abs(fa - fb)); T.Cena.treme(.5 + dif * .08, .4);
     M.efeito('batida', { de: v >= 0 ? M.duelo[v].t : a.t, para: v >= 0 ? M.duelo[1 - v].t : b.t, ponto: pt, forca: Math.abs(fa - fb),
         povo: v >= 0 ? povoDe(M.lutam[v]) : '', tabuletas: [a.t, b.t], empate: v < 0 });
-    M.frase(M.sentenca(p), v < 0 ? '' : v === 0 ? 'bom' : 'mau');
+    // o contato se vê: oito centésimos parados, e a frase só quando a poeira baixa
+    const fala = () => M.frase(M.sentenca(p), v < 0 ? '' : v === 0 ? 'bom' : 'mau'); await M.dorme(.08); if (v < 0) M.dorme(.3).then(fala);
     if (v < 0) { M.som('empate'); await M.anda(.55, k => {
           [a, b].forEach((q, l) => { const d = D[l], s = l ? -1 : 1, t = q.alvo.tela; t.x = d.x + s * d.w * .10 * Math.sin(k * Math.PI); t.y = d.y; t.rz = l ? .035 : -.035;
               q.mola = 14; }); }, M.curva.sai); M.reage('empate', .5); T.Cena.escurece(0, .4); await M.dorme(1.1); return; }
@@ -302,7 +302,9 @@
     M.el['placa' + v].classList.add('vence'); M.el['placa' + (1 - v)].classList.add('perde');
     const s = v ? -1 : 1, dq = D[1 - v], dw = D[v]; w.mola = 13; w.alvo.tela.x = dw.x - s * dw.w * .10; w.alvo.tela.y = dw.y; w.alvo.tela.rz = 0; q.mola = 10;
     q.alvo.tela.x = dq.x - s * dq.w * .16; q.alvo.tela.y = dq.y + 10 * u; q.alvo.tela.rz = s * .16; if (q.apagaFogo) { T.tenta('mesa.fogo', q.apagaFogo); q.apagaFogo = null; }
-    await M.anda(.34, k => q.t.racha(k), M.curva.sai); M.som('racha', { povo: q.t.povo }); if (salva) { await M.dorme(.5); await M.anda(.4, k => q.t.racha(1 - k)); } else {
+    // a que venceu assenta com um pulinho
+    M.anda(.42, k => { w.alvo.tela.y = dw.y - Math.sin(k * Math.PI) * 15 * u; w.alvo.tela.w = dw.w * (1 + .05 * Math.sin(k * Math.PI)); }, M.curva.reta);
+    await M.anda(.34, k => q.t.racha(k), M.curva.sai); fala(); M.som('racha', { povo: q.t.povo }); if (salva) { await M.dorme(.5); await M.anda(.4, k => q.t.racha(1 - k)); } else {
       await M.dorme(.22); M.som('quebra', { povo: q.t.povo }); q.quebrou = 1;
       const fim = T.tenta('mesa.quebra', () => q.t.quebra({ de: pt, forca: Math.min(1.4, .5 + Math.abs(fa - fb) * .09) })); await ate(Promise.resolve(fim), .8); M.placa(1 - v, null); }
     if (v === 1) M.reage('venceu', .55); else M.reage('perdeu', .6); T.Cena.escurece(0, .5); await M.dorme(.55);
@@ -327,11 +329,11 @@
 
   P.leva = async p => {
     const alvo = M.el['gloria' + p.lado].getBoundingClientRect(), x1 = alvo.left - M.L.x0 + alvo.width / 2, y1 = alvo.top - M.L.y0 + alvo.height / 2;
-    M.raiz.classList.add('contando'); M.som('voa', { de: p.lado ? -.2 : .2 }); const todas = M.of.splice(0); const fim = M.pontoTela(x1, y1, 3.2);
+    M.raiz.classList.add('contando'); T.tenta('mesa.brasas', () => T.Cena.brasas(M.brasas = .13)); M.som('voa', { de: p.lado ? -.2 : .2 }); const todas = M.of.splice(0); const fim = M.pontoTela(x1, y1, 3.2);
     const dc = { lado: p.lado, id: M.lutam[p.lado], of: p.oferendas[p.oferendas.length - 1], pontos: p.pontos }; M.decidiu = dc;
     M.maior = M.maior || []; if (!(M.maior[p.lado] && M.maior[p.lado].pontos > dc.pontos)) M.maior[p.lado] = dc;
     if (p.lado === 0) { const id = M.lutam[0]; M.venceramMinhas.push(id); if (!M.melhor || p.pontos > M.melhor.pontos) M.melhor = { id, pontos: p.pontos, f: M.f[0] }; }
-    const e = M.efeito('gloria', { de: M.altarV().add(V(0, .4, 0)), para: fim, forca: p.pontos, povo: p.lado ? M.povoOutro : M.voce.povo, lado: p.lado });
+    const e = M.efeito('gloria', { de: M.altarV().add(V(0, .4, 0)), para: fim, forca: p.pontos, povo: p.lado ? M.povoOutro : M.voce.povo, lado: p.lado, inicio: .64 + (todas.length - 1) * .12 });   // (cada moeda chega quando o seu ponto se conta)
     await Promise.all(todas.map((o, i) => { const de = o.g.position.clone(), s0 = o.g.scale.x;
           return M.dorme(i * .12).then(() => M.anda(.62, k => { o.g.position.lerpVectors(de, fim, k); o.g.position.y += Math.sin(k * Math.PI) * .55; o.g.rotation.y = k * 5;
                 o.g.scale.setScalar(Math.max(.02, s0 * (1 - k * .82))); }, M.curva.vem)).then(() => { if (o.g.parent) o.g.parent.remove(o.g); }); }));
@@ -394,7 +396,7 @@
     M.frase(''); await M.grande(p.nome, `${p.linha || ''} ${p.lado ? M.nomeOutro + ' ganha' : 'Você ganha'} ${p.pontos} de glória.`, 'baixo ' + (p.lado ? 'perigo' : ''), 2.5); };
   P.gloria = async p => { const sobe = p.para > p.de;
     M.efeito('gloria', { de: M.altarV(), para: M.pontoTela(...M.lugarDe('gloria' + p.lado), 3.2), forca: Math.abs(p.para - p.de), povo: p.lado ? M.povoOutro : M.voce.povo,
-        lado: p.lado }); if (p.por !== 'conjunto') M.frase(`${esc(Quem(p.lado))}: <b>${sobe ? '+' : '−'}${Math.abs(p.para - p.de)}</b> de glória${porque(p.por)}`,
+        lado: p.lado, inicio: .5 }); if (p.por !== 'conjunto') M.frase(`${esc(Quem(p.lado))}: <b>${sobe ? '+' : '−'}${Math.abs(p.para - p.de)}</b> de glória${porque(p.por)}`,
           (p.lado === 0) === sobe ? 'bom' : 'mau'); await M.dorme(.45); await M.contaGloria(p.lado, p.de, p.para); await M.dorme(.7); };
   M.lugarDe = n => { const r = M.el[n].getBoundingClientRect(); return [r.left - M.L.x0 + r.width / 2, r.top - M.L.y0 + r.height / 2]; };
 
@@ -437,6 +439,7 @@
   P.fim = async p => {
     M.acabou = p; M.fase = 'fora'; M.convida(''); M.frase(''); M.dizAltar(null); M.raiz.classList.remove('trocando'); M.raiz.classList.add('fim', 'lutando');
     T.tenta('mesa.tensao', () => T.Som.tensao(0));
+    if (p.vence === 0 && M.contaVitoria) return M.contaVitoria(p, M.porque());   // (a vitória tem o seu próprio espetáculo: mesa-vitoria.js)
     M.olho('fim', 1.2); await M.dorme(.35); const v = p.vence === 0; T.tenta('mesa.musica', () => T.Som.musica(v ? 'vitoria' : 'derrota', .6));
     M.som(v ? 'vitoria' : 'derrota', { povo: v ? M.voce.povo : M.povoOutro }); M.reage(v ? 'perdeuPartida' : 'venceuPartida', 1);
     T.Cena.escurece(v ? .1 : .4, .8); const e = M.efeito(v ? 'vitoria' : 'derrota', { para: M.altarV(), povo: v ? M.voce.povo : M.povoOutro, forca: p.vale });

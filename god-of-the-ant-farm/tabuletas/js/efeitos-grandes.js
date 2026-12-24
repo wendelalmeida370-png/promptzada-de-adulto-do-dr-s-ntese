@@ -82,36 +82,36 @@
       for (const { L, luz } of v) c.anel(1.36, L.em(0, 0, .06), { x: L.x, y: L.y, larg: 1.7, cor: luz, dura: .5 });
   } });
 
-  def('batida', { dura: 1.5, contato: .03, faz(c) {                          // as duas se encontram: o clarão, a onda, as faíscas, o pó dos dois barros
-    const f = T.prende(.85 + c.f * .06, .8, 1.6), p = (c.o.ponto ? new E.Lugar(c.o.ponto).p : c.meio(.25)).clone(), pa = povoDe(c.A.tab) || c.povo, pb = povoDe(c.B.tab) || c.povo,
-      ca = c3(E.PALETA[pa].luz), cb = c3(E.PALETA[pb].luz), n = c.flutua ? cam.frente.clone() : U, x = c.flutua ? cam.lado : X, y = c.flutua ? cam.cima : Z;
-    c.em(0, () => { E.onda(p, { f: .06 * f, raio: 1, larg: .1, dura: .7 }); c.treme(.7 * f, .4); c.clarao(CLARO, .4 * f, .2);
-      c.graos(K.faisca(ca, { vida: [.3, .8] }), 70 * f, leque(p, n, 2.2, [2, 6.4], .1)); c.graos(K.faisca(cb, { vida: [.3, .8] }), 70 * f, leque(p, n, 2.2, [2, 6.4], .1));
-      for (const q of [pa, pb]) c.graos(K.lasca(c3(E.PALETA[q].cor).lerp(c3('#c9a27a'), .35), { t: [.03, .11] }), 18 * f, leque(p, n, 1.6, [1.5, 4], .15));
-      c.graos(K.fumaca(c3('#c9ab86'), { t: [.25, .5], alfa: .42, vida: [.6, 1.2] }), 20 * f, bola(p, .2, 2.4)); });
-    c.luzinha(0, .28, 'brilho', { p, perto: .1, larg: [1.5 * f, 2.2 * f], c1: c3('#ffdca0'), c2: CLARO, luz: 2, ataque: .02 });
-      c.luzinha(0, .55, 'raios', { p, perto: .08, larg: [.9 * f, 2.6 * f], c1: ca.clone().lerp(cb, .5), c2: CLARO, luz: 1.8, e: [8, 1.9, .05], ataque: .04 });
-    for (const [t, q, l] of [[0, ca, 3], [.05, cb, 2.3], [.12, CLARO, 1.5]]) c.anel(t, p, { x, y, larg: l * f, cor: q, dura: .55, grosso: .045, luz: 1.4 });
-      c.em(0, () => { const t = c.cartao('corte', { p, x: x.clone().multiplyScalar(.22).addScaledVector(y, .975), y: x.clone().multiplyScalar(-.975).addScaledVector(y, .22), larg: 1.5 * f,
-      perto: .12, c1: CLARO, c2: CLARO, luz: 2.2, e: [.3] }); c.vai(0, .24, k => { t.k = k; t.alfa = 1 - k * k; }); });
+  def('batida', { dura: 1.5, contato: .03, faz(c) {                          // as duas se encontram: o clarão só no ponto, as faíscas, o pó dos dois barros
+    // (a força cresce com a diferença: a vitória por um é um estalo; a de sete, um trovão. O clarão nunca passa de um terço da tela)
+    const f = T.prende(.72 + c.f * .09, .75, 1.4), z = c.A.esc, p = (c.o.ponto ? new E.Lugar(c.o.ponto).p : c.meio(.25)).clone(), pa = povoDe(c.A.tab) || c.povo, pb = povoDe(c.B.tab) || c.povo,
+      ca = c3(E.PALETA[pa].luz).lerp(OURO, .55), cb = c3(E.PALETA[pb].luz).lerp(OURO, .35), n = c.flutua ? cam.frente.clone() : U, x = c.flutua ? cam.lado : X, y = c.flutua ? cam.cima : Z, chao = E.noTampo(p, .014);
+    c.em(0, () => { E.onda(p, { f: .035 * f, raio: .6, larg: .08, dura: .5 }); c.treme(.55 * f, .35);
+      c.graos(K.faisca(ca, { vida: [.22, .6] }), 46 * f, leque(p, n, 2.4, [1.4 * z, 4.6 * z * f], .05)); c.graos(K.faisca(cb, { vida: [.22, .6] }), 46 * f, leque(p, n, 2.4, [1.4 * z, 4.6 * z * f], .05));
+      for (const q of [pa, pb]) c.graos(K.lasca(c3(E.PALETA[q].cor).lerp(c3('#c9a27a'), .35), { t: [.02, .07] }), 14 * f, leque(p, n, 1.7, [1.2, 3.2], .08)); });
+    c.luzinha(0, .2, 'brilho', { p, perto: .1, larg: [.30 * z * f, .52 * z * f], c1: c3('#ffdca0'), c2: CLARO, luz: 1.5, ataque: .02 });
+      c.luzinha(0, .4, 'raios', { p, perto: .08, larg: [.34 * z * f, .92 * z * f], c1: ca.clone().lerp(cb, .5), c2: CLARO, luz: 1.3, e: [8, 2.1, .05], ataque: .04 });
+    c.anel(.02, p.clone().addScaledVector(cam.frente, .14 * z), { x, y, larg: .62 * z * f, cor: ca, dura: .32, grosso: .05, luz: 1 });
+    // os anéis correm pela mesa, debaixo das tabuletas
+    for (const [t, q, l] of [[.02, ca, 1.9], [.12, cb, 1.4]]) c.anel(t, chao, { x: X, y: Z, larg: l * f, cor: q, dura: .7, grosso: .05, luz: .9 });
     if (!c.flutua) c.em(0, () => c.marca('rachas', { p: p.clone().setY(E.chao + .01), larg: .9, alfa: .6, c1: c3('#ffb35a'), c2: CLARO, luz: .8, e: [1], dura: 1.6 }));
-    // depois: o que sobra no ar, as brasas da que venceu
-    const L = c.o.empate ? null : c.A; if (L) { c.luzinha(.3, 1, 'raios', { p: L.em(0, 0, -.1), x: L.x, y: L.y, larg: [.9, 1.5], c1: ca, c2: CLARO, luz: .9, e: [7, 2.2, .25], ataque: .3 });
-      halo(c, .3, 1, L, { cor: ca }); c.em(.32, () => petalas(c, 24, daBorda(L, 1.6, 1.4))); } c.jorra(.05, .6, K.brasa({ g: -.5, vida: [.6, 1.2] }), 90, bola(p, .4, 1));
+    // depois: a que venceu assenta com um pulinho de pó, e a luz do povo dela fica na beira
+    const L = c.o.empate ? null : c.A; if (L) { halo(c, .34, 1, L, { cor: ca }); c.em(.5, () => { c.graos(K.poeira(c3('#d8bb90'), { t: [.02, .05], alfa: .5, vida: [.3, .7] }), 26, q => { const s = pm(.5); pinta(q, L.em(s, -.70, .05, tm)); tn.copy(L.x).multiplyScalar(s * 2.4 * z).addScaledVector(L.y, rr(-.1, .5) * z); q.vx = tn.x; q.vy = tn.y; q.vz = tn.z; });
+      petalas(c, 16, daBorda(L, 1.2, 1.1)); }); } c.jorra(.05, .5, K.brasa({ g: -.5, vida: [.5, 1], t: [.01, .022] }), 60, bola(p, .25 * z, .8));
   } });
   E.igual('duelo', 'batida');
 
   // ================================================================ a glória que voa: um cometa por ponto, e cada um que chega faz soar o seu anel
-  def('gloria', { dura: o => 1.05 + T.prende(o.forca || 1, 1, 14) * .07, contato: .62, faz(c, o) {
-    const n = T.prende(Math.round(c.f), 1, 14), a = c.A.p.clone(), b = c.B.p.clone(), za = E.longe(a), zb = E.longe(b), s0 = o.lado ? -1 : 1;
-      c.em(0, () => { c.graos(K.po(OURO, { g: -.6 }), 40, bola(a, .3 * za, 1.6)); }); c.luzinha(0, .5, 'brilho', { p: a, larg: [.4 * za, .9 * za], c1: OURO, c2: CLARO, luz: 1.2 });
-    for (let i = 0; i < n; i++) { const t = .02 + i * .07, lado = s0 * rr(.1, .75) * (i % 2 ? -1 : 1), alto = rr(.3, .9);
-      const p0 = a.clone().add(tm.set(pm(.3), pm(.15), pm(.3)).multiplyScalar(za)).clone(); fio(c, t, .6, p0, b, { cor: OURO, larg: .06, lado, alto, rabo: .5, luz: 1.5 });
-      c.em(t, () => c.graos(E.receita({ s: [1, 18, 19, 31], t: [.03, .06], vida: [.5, .72], cor: [c3('#fff2c0', 1.4), OURO, c3('#e08a1a', 1.2)], soma: .6, gira: 5, vira: 6, desce: .1 }), 9,
-      p => { pinta(p, tm.copy(p0)); p.x += pm(.12) * za; p.y += pm(.12) * za; p.z += pm(.12) * za; const l = lado + pm(.3), h = alto + pm(.2);
-      p.alvo = (q, w, out) => { const s = Math.sin(w * Math.PI), z = mix(za, zb, w); return out.copy(p0).lerp(b, w).addScaledVector(cam.frente, s * h * z).addScaledVector(cam.lado, s * l * z); };
-      })); c.em(t + .6, () => { c.graos(K.faisca(OURO, { t: [.012, .022] }), 7, bola(b, .02 * zb, 1.6 * zb)); }); c.anel(t + .6, b, { olho: 1, larg: .34 * zb, cor: OURO, dura: .22, luz: .9 }); }
-    c.luzinha(.6, .3 + n * .07, 'brilho', { p: b, larg: [.2 * zb, .34 * zb], c1: OURO, c2: CLARO, luz: 1.1, ataque: .1 });
+  // (o.inicio e o.cada: quando chega a primeira e o passo entre elas — o mesmo da conta no marcador, para o número saltar com a moeda)
+  def('gloria', { dura: o => (o.inicio == null ? .62 : o.inicio) + T.prende(o.forca || 1, 1, 14) * (o.cada || .17) + .5, contato: .62, faz(c, o) {
+    const n = T.prende(Math.round(c.f), 1, 14), a = c.A.p.clone(), b = c.B.p.clone(), za = E.longe(a), zb = E.longe(b), s0 = o.lado ? -1 : 1, t0 = o.inicio == null ? .62 : o.inicio, cada = o.cada || .17, voo = .58;
+      c.em(0, () => { c.graos(K.po(OURO, { g: -.6 }), 26, bola(a, .25 * za, 1.4)); }); c.luzinha(0, .5, 'brilho', { p: a, larg: [.3 * za, .7 * za], c1: OURO, c2: CLARO, luz: .9 });
+    for (let i = 0; i < n; i++) { const t1 = t0 + i * cada, t = Math.max(.02, t1 - voo), lado = s0 * (.34 + .10 * (i % 3)) * (i % 2 ? .55 : 1), alto = .34 + .08 * ((i * 2) % 3), giro = 2 + (i % 2), fz = r() * 6;
+      const p0 = a.clone().add(tm.set(pm(.22), rr(0, .15), pm(.18)).multiplyScalar(za)).clone(), q = c.cartao('moeda', { p: p0, larg: .01, c1: c3('#f0b13c'), c2: CLARO, luz: 1, soma: 0, alfa: 0, perto: .02, x: cam.lado.clone(), y: cam.cima.clone(), e: [0] });
+      c.vai(t, t1, (k, tt) => { const e = k * k * (2.2 - 1.2 * k), s = Math.sin(e * Math.PI), z = mix(za, zb, e), w = Math.cos(k * Math.PI * 2 * giro + fz * (1 - k)); q.p.copy(p0).lerp(b, e).addScaledVector(cam.cima, s * alto * z).addScaledVector(cam.lado, s * lado * z);
+        q.larg = E.pixels(q.p, 15) * Math.min(1, k * 6) * (1 - .25 * T.prende((k - .85) / .15, 0, 1)); q.x.copy(cam.lado).multiplyScalar(Math.max(.12, Math.abs(w))); q.y.copy(cam.cima); q.alfa = Math.min(1, k * 8); q.e[0] = -1.4 + 2.8 * (((tt * 1.3 + fz) % 1)); if (k >= 1) q.morto = 1;
+        if (r() < .5) c.graos(K.po(OURO, { vida: [.15, .4], t: [.008 * z, .02 * z] }), 1, bola(q.p.clone(), .02 * z, .2)); });
+      c.em(t1, () => c.graos(K.faisca(OURO, { t: [.012 * zb, .022 * zb] }), 6, bola(b, .02 * zb, 1.4 * zb))); }
   } });
   // as moedas que se ganham fora da mesa
   def('ouro', { dura: 1.4, contato: .6, faz(c) { const a = c.A.p.clone(), b = c.B.p.clone(), n = T.prende(c.f, 6, 60); c.voa(a, b, n, { s: [31, 18], t: [.04, .07], vida: [.6, 1] });
@@ -384,37 +384,59 @@ void main() {
     [x + .02, y - .2]]); } return L; };
 
   // ================================================================ a vitória: a sala se enche de ouro; e o fim engraçado, o cortejo das formigas
-  def('vitoria', { dura: 6.4, contato: .7, faz(c, o) {
-    const p = (c.altar ? c.altar.p : c.B.p).clone().setY(E.chao + .02), y = cam.cima, x = cam.lado; c.em(.05, () => { c.clarao(OURO, .5, .6); c.treme(.3, .4); });
-      for (let i = 0; i < 5; i++) { const a = (i - 2) * .32; c.em(.05 + Math.abs(i - 2) * .08,
-      () => { const q = c.cartao('coluna', { p: p.clone().addScaledVector(x, a * 1.6), pe: 1, eixo: y.clone().addScaledVector(x, a * .8).normalize(), larg: .34, alto: 9, c1: OURO, c2: CLARO, luz: .5,
-      alfa: 0, e: [1.5, .02, 1] }); c.sempre(t => { q.alfa = (.55 + .3 * Math.sin(t * 1.3 + i * 2)) * T.prende(t / .5, 0, 1) * T.prende((6.4 - t) / .9, 0, 1); }); }); }
-    fundoDe(c, .05, 6.3, 'raios', { larg: 2.5, e: [11, 1.6, .25], luz: .55 }); const dc = fundoDe(c, .2, 6.3, 'disco', { larg: 1.45, luz: .7, e: [36, .3, E.MOTIVO[c.povo]] });
-      c.sempre(t => { dc.rot = t * .12; });
-    // as oferendas ganhas sobem e dançam em roda
-    const lista = (o.oferendas && o.oferendas.length ? o.oferendas : ['taca', 'lira', 'coroa', 'anfora', 'cesta']).slice(0, 7),
-      V = lista.map(k => T.tenta('oferenda', () => T.Oferendas && T.Oferendas.nova(k))).filter(Boolean); V.forEach(m => { c.poe(m); m.scale.setScalar(.01); m.userData.soltaT = 1; });
-      c.sempre(t => V.forEach((m, i) => { const a = i / V.length * TAU + t * .75, h = suave(T.prende((t - .25 - i * .08) / .7, 0, 1)), f = T.prende((6.4 - t) / .6, 0, 1);
-      m.position.copy(p).add(tm.set(Math.cos(a) * 1.12 * h, .12 + .55 * h + .16 * Math.sin(t * 3 + i * 1.7), Math.sin(a) * 1.12 * h)); m.rotation.y = -a + t * 1.4;
-      m.scale.setScalar(Math.max(.01, 1.1 * h * f)); }));
-    // as fitas do povo, os jorros de pétalas dos dois lados, o ouro que cai
-    c.pal.petalas.forEach(([s, q], i) => { for (const l of [-1, 1]) for (let j = 0; j < 3;
-      j++) c.em(.15 + j * .75 + i * .08, () => c.graos(K.petala(s, q, { vida: [1.6, 2.8] }), 16,
+  // a tabuleta que decidiu se levanta do altar: uma poça de ouro, um feixe macio, e o pó que sobe com ela
+  def('levanta', { dura: 3.4, contato: .5, faz(c) {
+    const L = c.A, p = (c.altar ? c.altar.p : c.B.p).clone().setY(E.chao + .02), P = c.cartao('brilho', { p, x: X, y: Z, larg: 1.1, c1: OURO, c2: CLARO, luz: .7, alfa: 0 }),
+      q = c.cartao('raios', { p: L.em(0, 0, -.12), x: L.x, y: L.y, larg: 1, c1: OURO, c2: CLARO, luz: .55, alfa: 0, e: [9, 1.8, .3] });
+    c.sempre(t => { const a = suave(T.prende(t / .7, 0, 1)) * T.prende((3.4 - t) / .8, 0, 1); P.alfa = a * .8; q.p.copy(L.em(0, 0, -.12)); q.x = L.x; q.y = L.y; q.larg = L.esc * 1.25; q.rot = t * .1; q.alfa = a * .8 * T.prende((t - .5) / .8, 0, 1); });
+    c.jorra(.05, 1.9, K.po(OURO, { g: -.9, vida: [.5, 1.1], t: [.01, .024] }), 60, q => { const a = r() * TAU, R = rr(.1, .5); q.x = p.x + Math.cos(a) * R; q.z = p.z + Math.sin(a) * R; q.y = p.y + .03; q.vx = q.vz = 0; q.vy = rr(.4, 1.2); });
+    // (o ouro sobe pela face: o fio de faíscas vai com ele)
+    c.jorra(.7, 1.85, K.faisca(OURO, { t: [.01, .02], vida: [.25, .5] }), 130, (q, i, k) => { pinta(q, L.em(pm(.5), -.72 + 1.44 * k, .06, tm)); q.vx = pm(.25); q.vy = rr(.2, .9); q.vz = pm(.25); });
+  } });
+  // as oferendas ganhas: cada uma salta do altar, passa pelo louro e pousa nas costas da sua formiga. O relógio é o da mesa (o.agora): um toque salta
+  def('trofeus', { dura: 60, contato: .1, faz(c, o) {
+    const n = o.chaves.length; if (!n) return; const a = c.B.p.clone(), V = o.chaves.map(k => T.tenta('oferenda', () => T.Oferendas.nova(k)) || new THREE.Group()), foi = V.map(() => 0), o3 = new THREE.Object3D(),
+      im = c.poe(new THREE.InstancedMesh(E.pecaGeo('formiga'), E.luzida({ solido: 1, brilho: .8, aura: OURO, k: 1.1, cor: '#ffb060' }), n)), g = V.map((m, i) => c.cartao('brilho', { p: o.lugares[i].clone().setY(E.chao + .012), x: X, y: Z, larg: .3, c1: OURO, c2: CLARO, luz: .5, alfa: 0 }));
+    im.frustumCulled = false; im.renderOrder = 1020; im.onBeforeRender = E.vePano; V.forEach(m => { c.poe(m); m.userData.soltaT = 1; m.scale.setScalar(.001); m.visible = false; });
+    // (a câmara olha de cima: a coisa se inclina um pouco para trás e se mostra de frente)
+    const cai = -.42, esc = n > 5 ? .86 : n > 3 ? 1 : 1.12, tf = n > 5 ? 1.25 : 1.45, m0 = a.clone().setY(E.chao + .32), q = new V3();
+    c.sempre(() => { const t = o.agora(), fim = o.sai(), vai = fim ? Math.max(0, t - fim) : 0; for (let i = 0; i < n; i++) {
+      const L = o.lugares[i], t0 = o.quando(i), k = T.prende((t - t0) / o.voo, 0, 1), b = T.prende((t - t0 - o.voo) / .3, 0, 1), anda = vai * vai * 1.6 + vai * .5, chega = suave(T.prende((t - t0 + .55) / .5, 0, 1)), lado = L.x < a.x ? -1 : 1;
+      // a formiga corre para o seu lugar, espera, dança com o peso, e no fim leva tudo embora
+      const dan = t - t0 > o.voo ? Math.abs(Math.sin(t * 5.2 + i * 1.3)) : 0, amassa = Math.sin(Math.PI * b) * (1 - b), x = L.x + lado * (1 - chega) * 1.3 + anda * (L.x < a.x ? -1 : 1), y = E.chao + .03 * dan;
+      o3.position.set(x, y, L.z); o3.rotation.set(0, (lado > 0 ? 0 : Math.PI) + (vai || chega < 1 ? (chega < 1 ? Math.PI : 0) : .5 * lado), .10 * Math.sin(t * 5.2 + i)); o3.scale.set(tf, tf * (1 - .4 * amassa), tf).multiplyScalar(chega > 0 ? 1 : .0001); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix);
+      const m = V[i]; m.visible = k > 0; if (k > 0) { const e = suave(k), z = o.passa(); q.set(x, y + .10 * (1 - .4 * amassa), L.z - .03); // (a curva passa pelo louro a meio caminho)
+        m.position.copy(m0).multiplyScalar((1 - e) * (1 - e)).addScaledVector(z, 2 * e * (1 - e)).addScaledVector(q, e * e); const cres = suave(T.prende(k / .35, 0, 1));
+        m.scale.set(esc * (1 + .16 * amassa), esc * (1 - .28 * amassa), esc * (1 + .16 * amassa)).multiplyScalar(Math.max(.01, cres)); m.rotation.set(cai * e, (1 - e) * 5 * lado + .10 * Math.sin(t * 1.4 + i), .05 * Math.sin(t * 5.2 + i) * b); }
+      g[i].p.set(x, E.chao + .012, L.z); g[i].alfa = b * .8; g[i].larg = .3 + .5 * amassa;
+      if (k >= 1 && !foi[i]) { foi[i] = 1; if (t - t0 < o.voo + .3) c.graos(K.faisca(OURO, { t: [.01, .02] }), 16, leque(q.clone(), U, 1, [.6, 1.9], .05)); } } im.instanceMatrix.needsUpdate = true; });
+  } });
+
+  // «Vitória!»: a luz se abre atrás da tabuleta, o ouro chove, as fitas do povo sobem dos dois lados
+  def('vitoria', { dura: 8, contato: .7, faz(c, o) {
+    const p = (c.altar ? c.altar.p : c.B.p).clone().setY(E.chao + .02), y = cam.cima, x = cam.lado, D = 8, R = o.retrato ? new E.Lugar(o.retrato) : null, vive = t => suave(T.prende(t / .5, 0, 1)) * T.prende((D - t) / .9, 0, 1);
+    c.em(.02, () => { c.clarao(OURO, .4, .6); }); fundoDe(c, .05, D - .1, 'raios', { larg: 2.5, e: [11, 1.6, .25], luz: .34 });
+    if (R) { // o halo do povo, atrás dela: os raios macios giram devagar e a roda gravada fica
+      const q = c.cartao('raios', { p: R.em(0, 0, -.2), x: R.x, y: R.y, larg: 1, c1: OURO, c2: CLARO, luz: .7, alfa: 0, e: [13, 1.7, .22] }), b = c.cartao('brilho', { p: R.em(0, 0, -.22), x: R.x, y: R.y, larg: 1, c1: OURO, c2: OURO, luz: .34, alfa: 0 }),
+        d = c.cartao('disco', { p: R.em(0, 0, -.16), x: R.x, y: R.y, larg: 1, c1: OURO, c2: CLARO, luz: .6, alfa: 0, e: [36, .3, E.MOTIVO[c.povo]] });
+      c.sempre(t => { if (R.obj && R.obj.parent) R.le(); const a = vive(t), e = mola(T.prende(t / .7, 0, 1)); for (const [m, l, f] of [[q, 1.75, -.2], [b, 1.5, -.22], [d, 1.02, -.16]]) { m.p.copy(R.em(0, 0, f)); m.x = R.x; m.y = R.y; m.larg = R.esc * l * (.4 + .6 * e); } q.rot = t * .07; d.rot = -t * .05; q.alfa = a; b.alfa = a * .8; d.alfa = a * .7; });
+    } else { const dc = fundoDe(c, .2, D - .1, 'disco', { larg: 1.45, luz: .6, e: [36, .3, E.MOTIVO[c.povo]] }); c.sempre(t => { dc.rot = t * .12; }); }
+    for (const i of [-1, 1]) { const q = c.cartao('coluna', { p: p.clone().addScaledVector(x, i * .8).add(tm.set(0, 0, -.5)), pe: 1, eixo: y.clone().addScaledVector(x, i * .34).normalize(), larg: .5, alto: 7, c1: OURO, c2: CLARO, luz: .34, alfa: 0, e: [1.6, .2, 1] });
+      c.sempre(t => { q.alfa = (.6 + .25 * Math.sin(t * 1.1 + i * 2)) * vive(t); }); }
+    // as pétalas do povo saltam dos dois lados e depois só caem; o ouro chove
+    c.pal.petalas.forEach(([s, q], i) => { for (const l of [-1, 1]) for (let j = 0; j < 2;
+      j++) c.em(.05 + j * 1.1 + i * .08, () => c.graos(K.petala(s, q, { vida: [1.6, 2.8] }), 18,
       leque(p.clone().addScaledVector(x, l * 1.5).addScaledVector(cam.cima, -1), cam.cima.clone().addScaledVector(cam.frente, .7).addScaledVector(x, -l * .55), .5, [2.6, 5.2], .1)));
-      chuva(c, .5, 5.2, K.petala(s, q, { vida: [1.8, 3] }), 13, { alto: 2.6 }); }); chuva(c, .2, 5.4, GR.ouro(), 46, { alto: 2.8 });
-      chuva(c, .2, 5.6, K.po(OURO, { g: .12, vida: [1.2, 2.4] }), 26, { alto: 2 });
-    for (let i = 0; i < 8; i++) { const l = i % 2 ? 1 : -1, t = .2 + i * .45, q = c3(c.pal.petalas[i % 3][1], 1.1);
-      c.em(t, () => { const a = p.clone().addScaledVector(x, l * 1.7).addScaledVector(y, -1.1),
-      v = new V3().copy(x).multiplyScalar(-l * rr(.9, 1.9)).addScaledVector(y, rr(2.4, 3.2)).addScaledVector(cam.frente, rr(.2, .9)), fz = r() * 6,
-      f = c.fita({ tipo: 'seda', n: 40, cor: q, luz: 1.1, larg: .045, a1: 0, comp: 3, fn: (u, tt, o2) => { const w = u * 1.35;
-      o2.copy(a).addScaledVector(v, w).addScaledVector(y, -1.35 * w * w).addScaledVector(x, .07 * Math.sin(u * 40 + fz - tt * 4)).addScaledVector(cam.frente, .07 * Math.cos(u * 40 + fz)); } });
-      c.vai(t, t + 1.8, k => { const e = sai(k) * 1.5; f.a1 = Math.min(1, e); f.a0 = Math.max(0, e - .5); f.alfa = 1 - Math.pow(k, 4); if (k >= 1) f.morto = 1; }); }); }
-    for (let i = 0; i < 5; i++) { const t = .7 + i * .8; c.em(t, () => { const q = p.clone().addScaledVector(x, pm(1.3)).addScaledVector(y, rr(.9, 2));
-      c.graos(K.faisca(i % 2 ? c.luz : OURO, { vida: [.5, 1], g: 1.4 }), 56, bola(q, .02, 2.4));
-      c.luzinha(t, .45, 'brilho', { p: q, larg: [.3, .9], c1: i % 2 ? c.luz : OURO, c2: CLARO, luz: 1.4, ataque: .05 }); });
-      } const s = c.sinal(E.sinal(E.SINAL_DO_POVO[c.povo]), { p: p.clone().addScaledVector(y, 1.35), esc: .5, cor: OURO, larg: .05 }); c.vai(.25, .95, k => { s.k = suave(k); });
-      c.sempre(t => { s.esc = .5 * (1 + .03 * Math.sin(t * 5)); }); c.vai(5.7, 6.3, k => { s.alfa = 1 - k; });
-    cortejo(c, 1.1, 5.2, p.clone().add(tm.set(0, 0, 1.55)).clone());
+      chuva(c, .4, 6.6, K.petala(s, q, { vida: [1.8, 3] }), 8, { alto: 2.6 }); }); chuva(c, .05, 6.8, GR.ouro(), 44, { alto: 2.8 });
+      chuva(c, .1, 7, K.po(OURO, { g: .12, vida: [1.2, 2.4] }), 24, { alto: 2 });
+    // as fitas de seda: nascem curvas, engrossam no meio e somem nas pontas
+    for (let i = 0; i < 6; i++) { const l = i % 2 ? 1 : -1, t = .05 + i * .34, q = c3(c.pal.petalas[i % 3][1], 1);
+      c.em(t, () => { const a = p.clone().addScaledVector(x, l * rr(1.5, 1.9)).addScaledVector(y, -1.2),
+      v = new V3().copy(x).multiplyScalar(-l * rr(.5, 1.2)).addScaledVector(y, rr(2.7, 3.4)).addScaledVector(cam.frente, rr(.1, .5)), fz = r() * 6,
+      f = c.fita({ tipo: 'seda', n: 48, cor: q, luz: 1, larg: .085, a1: 0, comp: 3, fn: (u, tt, o2) => { const w = u * 1.35, g = .05 + .10 * u;
+      o2.copy(a).addScaledVector(v, w).addScaledVector(y, -1.35 * w * w).addScaledVector(x, g * Math.sin(u * 22 + fz - tt * 4)).addScaledVector(cam.frente, g * Math.cos(u * 22 + fz)); } });
+      c.vai(t, t + 2.1, k => { const e = sai(k) * 1.6; f.a1 = Math.min(1, e); f.a0 = Math.max(0, e - .6); f.larg = .085 * suave(Math.min(1, k * 5)); f.alfa = 1 - Math.pow(k, 3); if (k >= 1) f.morto = 1; }); }); }
+    if (!o.retrato) cortejo(c, 1.1, 6.6, p.clone().add(tm.set(0, 0, 1.55)).clone());
   } });
   // o cortejo das formigas: uma fila que passa dançando com um grão de ouro na cabeça; a do meio leva a coroa, e a última corre atrás
   const cortejo = (c, a, b, p) => {
