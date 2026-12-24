@@ -105,7 +105,7 @@
   function assento(S, K, it) { const M = G.Nobre3D.modelo(S.povo, 'trono'); if (!M) return false; const b = M.box, k = it.kind === 'trono-estado' ? [1, 1.1, 1] : Array(3).fill(Math.min(1, Math.max(it.w / (b[3] - b[0]), it.d / (b[5] - b[2])))); const fundo = -S.D / 2 + 0.075 - b[2] * k[2], perto = Math.abs(it.ry) < 0.1 && it.z < 0; return K.item(perto ? Object.assign({}, it, { z: Math.max(it.z, fundo) }) : it, 'trono', { k, cor: TOM.trono }); }
   // the feast's jars: three of turned wood on a carved stand
   function jarros(S, K, it) { const w = it.w / 2, d = it.d / 2, lz = it.d > it.w, L = Math.max(w, d), h = it.h - 0.42; K.toma(it); caixa(K, it, [-w, 0.012, -d, w, h, d], { trim: 'entalhe', topo: 'prancha' }); for (let i = -1; i <= 1; i++) { const q = i * L * 0.62, r = Math.min(w, d) * (0.62 + 0.12 * S.dado(i + 61)), a = 0.40 - 0.05 * (i & 1); K.torno([[r * 0.62, 0], [r * 0.95, a * 0.28], [r, a * 0.45], [r * 0.8, a * 0.72], [r * 0.5, a * 0.86], [r * 0.6, a], [r * 0.42, a], [r * 0.3, a * 0.8]], { p: noMovel(it, lz ? 0 : q, h, lz ? q : 0), tile: 'tabua-teto', cor: i ? '#a56a3c' : '#c08a52', n: 20 }); } }
-  const pecas = (S, K) => { for (const it of S.itens) { if (it.as === 'trono') assento(S, K, it); else if (it.kind === 'idolo' && !K.tem('modelo', 'estatua-deus')) continue; else if (PECAS[it.kind]) K.item(it, PECAS[it.kind], { ajusta: !!AJUSTA[it.kind], cor: TOM[PECAS[it.kind]] }); else if (it.kind === 'jarros') jarros(S, K, it); else if (/^cama/.test(it.kind)) leito(S, K, it); else if (it.kind === 'arca' || it.kind === 'cofre') arcaz(S, K, it); else if (it.kind === 'mesa' || it.kind === 'mesa-escriba') tabuleiro(S, K, it); } };
+  const pecas = (S, K) => { for (const it of S.itens) { if (it.as === 'trono') assento(S, K, it); else if (it.kind === 'idolo' && !K.tem('modelo', 'estatua-deus')) continue; else if (it.kind === 'banco' && it.w > 2.2 && K.tem('modelo', 'banco-festa')) K.item(it, 'banco-festa', { k: [it.w / 3, 1, 1] }); else if (PECAS[it.kind]) K.item(it, PECAS[it.kind], { ajusta: !!AJUSTA[it.kind], cor: TOM[PECAS[it.kind]] }); else if (it.kind === 'jarros') jarros(S, K, it); else if (/^cama/.test(it.kind)) leito(S, K, it); else if (it.kind === 'arca' || it.kind === 'cofre') arcaz(S, K, it); else if (it.kind === 'mesa' || it.kind === 'mesa-escriba') tabuleiro(S, K, it); } };
   // the dais on the plan's own steps: a braid on each riser, boards on its treads
   function estrado(S, K) {
     const e = S.itens.find(q => q.kind === 'estrado-trono'); if (!e) return null; const n = 3, h = e.h / n, p = 0.3, x0 = e.x - e.w / 2, x1 = e.x + e.w / 2, z0 = e.z - e.d / 2, z1 = e.z + e.d / 2; K.toma(e);
@@ -140,20 +140,22 @@
     // (behind the high seat the sail, the prow out of it, the two pillars at its sides)
     const meio = t && e && Math.abs(t.x) < 0.3, estado = meio && t.kind === 'trono-estado'; if (meio) { if (S.tem('la')) vela(S, K, t.x, 3.1, e.h + 0.02, A.yB - 0.05); else bicho(S, K, 'fundo', t.x, e.h + 1.0, 3.0); K.modelo('proa', { p: [t.x, e.h, -D + 0.05], k: [1.12, 1.1, 1.05], cor: [2.7, 2.35, 1.85] }); for (const s of [-1, 1]) K.modelo('poste-alto', { p: [t.x + s * 1.2, e.h + 0.012, -D + 0.30], ry: -s * 0.12, cor: [1.25, 1.18, 1.08] }); passadeira(S, K, t, e, estado ? 1.2 : 0.8); }
     fila(S, K, A.est, 1.12, 0.86, { fora: (k, a, b) => (meio && k === 'fundo' && a < 2.4 && b > -2.4) || (t && Math.abs(t.x) > S.W / 2 - 1.2 && k === (t.x < 0 ? 'esq' : 'dir') && Math.abs(em(S.lados[k], (a + b) / 2, 0, 0)[2] - t.z) < (b - a) / 2 + 0.6) });
-    historia(S, K, A, A.yB - 0.06, ['navios', 'mesnada', 'caca', 'carro', 'cavaleiros', 'arvore', 'partida', 'luta'], ['dir', 'esq', 'frente']);
+    historia(S, K, A, A.yB - 0.06, emFesta(S) && K.tem('trim', 'tapete-festa') ? FESTA : ['navios', 'mesnada', 'caca', 'carro', 'cavaleiros', 'arvore', 'partida', 'luta'], ['dir', 'esq', 'frente']);
     // (the hides before the high seat and by the fire; the rushes in the aisles, inside a sill of oak)
     if (meio) { pelego(S, K, t.x - 1.95, e.z1 + 1.35, 0.55, 1.22, [0.52, 0.38, 0.29]); pelego(S, K, t.x + 1.95, e.z1 + 1.4, -0.6, 1.15, [1.25, 1.18, 1.08]); }
     const f = S.itens.find(q => q.kind === 'fogo-comprido'); if (f) { const lx = Math.abs(Math.sin(f.ry)) > 0.5 ? f.d / 2 : f.w / 2, lz = Math.abs(Math.sin(f.ry)) > 0.5 ? f.w / 2 : f.d / 2, m = 0.36; K.cercadura('soleira', { r: [f.x - lx - m, f.z - lz - m, f.x + lx + m, f.z + lz + m], w: m + 0.03, y: 0.022 }); }
     // (the great door's own jambs: the row of windows over it leaves its frame no width)
     if (paredeDe(S, 'frente')) for (const v of K.vaos('frente')) if (v.tipo !== 'janela' && v.u1 - v.u0 > 1.5 && Math.min(...K.vaos('frente').filter(q => q !== v && q.y0 > 1).map(q => q.y0), 9) < v.y1 + 0.3) for (const s of [-1, 1]) estaca(S, K, 'frente', s < 0 ? v.u0 - R0 - 0.02 : v.u1 + R0 + 0.02, 0.02, v.y1 - 0.12);
     if (xs.length) for (const s of [-1, 1]) { const a = Math.max(...xs) + 0.42, b = W - 0.1, r = s < 0 ? [-b, -D + 0.1, -a, D - 0.1] : [a, -D + 0.1, b, D - 0.1]; K.piso({ tile: 'junco', r, y: 0.018, cor: '#b39474' }); K.cercadura('degrau', { r, w: 0.12, y: 0.02 }); }
-    pecas(S, K); K.fachos(); void X;
+    pecas(S, K); festa(S, K); K.fachos(); void X;
   }
   // (a flat ceiling: the boards on carved beams)
   function plano(S, K, o) { o = o || {}; K.teto({ tile: 'tabua-teto', cor: o.cor || CLARO }); K.vigas({ eixo: S.W < S.D ? 'x' : 'z', passo: o.passo || 1.2, sec: [0.2, 0.24], trim: 'frechal' }); for (const [i, c] of S.colunas.entries()) poste(S, K, c, S.H - 0.27, i); }
 
   // the woven story round a room, a scene to a bay: from one stave to the next, a man's height long, its foot over the shields; where there is no wool the great beast cut in the board
-  const CENAS = { casa: ['tapete-longo', 0.32, 1.84], partida: ['tapete-longo', 1.22, 2.42], navios: ['tapete-longo', 2.42, 4.02], frota: ['tapete-longo', 3.98, 5.44], mesnada: ['tapete-longo', 5.36, 6.48], cavaleiros: ['tapete-longo', 6.46, 7.98], caca: ['tapete-longo-2', 0.04, 1.86], carro: ['tapete-longo-2', 1.92, 3.42], arvore: ['tapete-longo-2', 3.28, 4.78], luta: ['tapete-longo-2', 4.94, 6.04], bardo: ['tapete-longo-2', 6.02, 7.16], senhor: ['tapete-longo-2', 6.72, 7.92] };
+  const CENAS = { casa: ['tapete-longo', 0.32, 1.84], partida: ['tapete-longo', 1.22, 2.42], navios: ['tapete-longo', 2.42, 4.02], frota: ['tapete-longo', 3.98, 5.44], mesnada: ['tapete-longo', 5.36, 6.48], cavaleiros: ['tapete-longo', 6.46, 7.98], caca: ['tapete-longo-2', 0.04, 1.86], carro: ['tapete-longo-2', 1.92, 3.42], arvore: ['tapete-longo-2', 3.28, 4.78], luta: ['tapete-longo-2', 4.94, 6.04], bardo: ['tapete-longo-2', 6.02, 7.16], senhor: ['tapete-longo-2', 6.72, 7.92],
+    // (the second tapestry's, the lived palace's: hung in the hall on a night of feast)
+    chegada: ['tapete-festa', 0.1, 2.52], salao: ['tapete-festa', 3.1, 5.55], mar: ['tapete-festa-2', 0.1, 2.2], jogo: ['tapete-festa-2', 2.2, 3.0], danca: ['tapete-festa-2', 3.0, 5.1], boda: ['tapete-festa-2', 5.1, 6.4] }, FESTA = ['danca', 'mar', 'salao', 'boda', 'chegada', 'jogo'];
   function historia(S, K, A, y, cenas, lados) { const h = 0.9, E = Math.min(1.5, (y - 1.78) / h); let n = 0; for (const k of lados || LADOS) if (paredeDe(S, k)) for (const [a, b] of baias(S, K, k, A.est, y - h * E, y + 0.02, 0.9)) { const L = b - a - 0.16, u = (a + b) / 2; if (!S.tem('la')) { const w = Math.min(L, 1.5 * E * h); bicho(S, K, k, u, y - w / 1.5 - 0.04, w); n++; continue; }
     const c = CENAS[cenas[n++ % cenas.length]], w = c[2] - c[1]; let e = Math.min(E, L / w), m = (c[1] + c[2]) / 2, t = w; if (e < E * 0.8) { e = E * 0.8; t = L / e; } pano(S, K, k, c[0], Math.max(0, m - t / 2), Math.min(8, m + t / 2), u, y, e); } }
   // (a picture of the great beast on a wall, w wide, its middle at u, its foot at y — where nothing opens)
@@ -167,20 +169,10 @@
     if (cab) pelego(S, K, cab.x - 0.2, cab.z + 0.05, 0.1, 0.92, [0.52, 0.38, 0.29], 0.02); historia(S, K, A, A.yB - 0.06, ['navios', 'mesnada', 'bardo', 'frota', 'luta'], ['dir', 'esq']); let n = 0;
     for (const k of ['frente', 'dir', 'esq']) if (paredeDe(S, k)) for (const [a, c] of baias(S, K, k, A.est, 1.25, 2.25, 1.0)) { const u = (a + c) / 2; if (k !== 'frente' && !K.vaos(k).some(v => v.tipo === 'janela' && v.u0 - 0.6 < u && v.u1 + 0.6 > u)) continue; trofeu(S, K, k, u, 1.78, 0.74, n++ * 3 + 1); } pecas(S, K); K.fachos();
   }
-  // the lord's own room: the bed as a ship, the great tree with the deer over it, hides on the boards; no shield, no weapon
-  function aposento(S, K) {
-    const A = paredes(S, K, S.H, { faixa: 'corvos', pinho: 2 }); if (S.telhado) telhado(S, K); else plano(S, K, { passo: 1.3, cor: [1.6, 1.52, 1.4] }); K.piso({ tile: 'tabua-chao', cor: [1.45, 1.4, 1.32] }); historia(S, K, A, A.yB - 0.06, ['arvore', 'casa', 'carro', 'partida', 'caca'], ['dir', 'esq']);
-    const F = S.lados.frente; if (paredeDe(S, 'frente') && !F.vaos.length && S.tem('la')) { const L = Math.min(2.4, F.len - 0.9), y1 = 2.98, y0 = 0.95; K.superficie({ tile: 'la', dupla: 1, nu: 18, nv: 4, f: (a, b) => em(F, (a - 0.5) * L, y0 + (y1 - y0) * b, 0.108 + 0.012 * Math.sin(a * L * 6) * (1.1 - b)), uv: (a, b) => [(a - 0.5) * L / 1.2, b * (y1 - y0) / 1.2 + 0.1], sh: a => 0.9 + 0.1 * Math.sin(a * L * 6) }); K.trave(em(F, -L / 2 - 0.12, y1, 0.105), em(F, L / 2 + 0.12, y1, 0.105), [0.05, 0.05], { trim: 'cordao', pontas: 1 }); }
-    const r = [-0.62, -S.D / 2 + 2.6, 0.62, S.D / 2 - 1.3]; if (S.D > 6 && S.W > 2.6 && S.tem('la')) { K.piso({ tile: 'la', r, y: 0.019, corte: 'olho' }); K.cercadura('degrau', { r, w: 0.1, y: 0.021 }); } const c = S.itens.find(q => q.kind === 'cama-casal'); if (c) { const m = c.x > 0 ? -1 : 1, x = c.x + m * (c.w / 2 + 0.55); pelego(S, K, x, c.z + c.d / 2 + 0.2, 0.7 * m, 0.72, [1.25, 1.18, 1.08], 0.02); } pecas(S, K); K.fachos();
-  }
   // where people wait and are heard: calm planks, the story of the ships, one row of shields; a seat, where there is one, between the two pillars
   function audiencia(S, K) {
     const A = paredes(S, K, S.H), e = estrado(S, K), t = S.itens.find(q => q.as === 'trono'); if (S.telhado) telhado(S, K); else plano(S, K); K.piso({ tile: 'tabua-chao' }); if (t && e) { for (const s of [-1, 1]) K.modelo('poste-alto', { p: [t.x + s * 1.12, e.h + 0.012, -S.D / 2 + 0.26], ry: -s * 0.12 }); passadeira(S, K, t, e, 1.2); }
     if (t) bicho(S, K, 'fundo', t.x, (e ? e.h : 0) + 1.2, 2.1); historia(S, K, A, A.yB - 0.06, ['navios', 'casa', 'mesnada', 'carro', 'arvore', 'cavaleiros']); if (!t) fila(S, K, A.est, 1.15, 0.86, { lados: ['frente'] }); pecas(S, K); K.fachos();
-  }
-  // the feast: the liveliest walls — shields all round, the bard, the wagon and the hunt over them, the ravens over all; rushes on the floor
-  function banquete(S, K) {
-    const A = paredes(S, K, S.H, { faixa: 'corvos' }); if (S.telhado) telhado(S, K); else plano(S, K, { passo: 1.05 }); K.piso({ tile: 'tabua-chao' }); const r = inteiro(S, 0.5); K.piso({ tile: 'junco', r, y: 0.018, cor: '#b39474' }); K.cercadura('degrau', { r, w: 0.13, y: 0.02 }); fila(S, K, A.est, 1.12, 0.86); historia(S, K, A, A.yB - 0.06, ['bardo', 'caca', 'senhor', 'arvore', 'luta', 'navios']); pecas(S, K); K.fachos();
   }
   // the way in: the boards bare, the shields of the house at a hand's reach, one length of the story
   function vestibulo(S, K) { const A = paredes(S, K, S.H); if (S.telhado) telhado(S, K); else plano(S, K); K.piso({ tile: 'tabua-chao' }); fila(S, K, A.est, 1.12, 0.86); historia(S, K, A, A.yB - 0.06, ['casa', 'mesnada', 'navios', 'partida'], ['fundo', 'esq', 'dir']); pecas(S, K); K.fachos(); }
@@ -208,5 +200,17 @@
   }
   nave.aberta = true; // (its roof is the shell's own, open over it: Sa.telhado)
 
-  Sa.estilo('nordico', { nave, trono, conselho, audiencia, banquete, vestibulo, aposento });
+  // the night of feast (§9, D-1084): the boards on their trestles and the long benches the world has set up in the hall, a checked cloth over each bench. Without them, nothing
+  const emFesta = S => S.itens.some(q => q.kind === 'mesa-cavalete' && q.d > 0.3);
+  function festa(S, K) {
+    for (const it of S.itens) if (it.kind === 'mesa-cavalete') { if (it.d < 0.3) K.item(it, 'mesa-cavalete-guardada'); else K.item(it, 'mesa-cavalete', { k: [Math.min(1, it.w / 3), 1, Math.min(1, it.d / 0.79)] }); }
+    if (emFesta(S) && S.tem('la')) for (const it of S.itens) if ((it.kind === 'banco' || it.kind === 'banco-corte') && it.w > 2) forra(S, K, it);
+  }
+  trono.quer = (p, m) => { const n = p.items.filter(q => q.room === m.id && q.kind === 'mesa-cavalete' && q.d > 0.3).length; return n ? { grupo: 'corte', sinal: 'festa' + n } : null; };
+  // (a cloth over a bench: laid on its seat, its two falls a hand long, a little uneven)
+  function forra(S, K, it, tile) { const w = it.w / 2 - 0.09, d = it.d / 2 + 0.008, h = it.h + 0.008, q = 0.14, f0 = S.dado(Math.round(it.x * 10 + it.z * 100)) * 6, T = d * 2 + q * 2; K.superficie({ tile: tile || (K.tem('tile', 'trama') ? 'trama' : 'la'), dupla: 1, corte: 'trama', nu: Math.max(8, Math.round(w * 10)), nv: 9, f: (a, b) => { const s = b * T - q, e = 0.006 * Math.sin(a * w * 24 + f0), cai = s < 0 ? -s : s > d * 2 ? s - d * 2 : 0, z = s < 0 ? d + e * (cai / q) : s > d * 2 ? -d - e * (cai / q) : d - s; return noMovel(it, (a * 2 - 1) * w, h - cai * (1 + 0.1 * Math.sin(a * w * 9 + f0)), z); }, sh: (a, b) => { const s = b * T; return s < q || s > T - q ? 0.82 + 0.1 * Math.sin(a * w * 24 + f0) : 1; } }); }
+
+  // (the workshop's bench, for the people's lived rooms: js/sala-nordico-corte.js)
+  Sa.oficina = Sa.oficina || {}; Sa.oficina.nordico = Object.assign(Sa.oficina.nordico || {}, { sala: { LADOS, paredeDe, em, giro, MP, MJ, R0, CLARO, FESTA, livres, rit, baias, paredes, estaca, pano, escudo, fila, historia, bicho, pelego, poste, PECAS, caixa, noMovel, leito, arcaz, tabuleiro, jarros, pecas, telhado, plano, inteiro, festa, forra } });
+  Sa.estilo('nordico', { nave, trono, conselho, audiencia, vestibulo });
 })(window.G);

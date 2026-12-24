@@ -542,7 +542,8 @@ def _unicos(ms, tam, ao=.22):
 @feito
 def cofre_e(tam=1024): ms, mp, dens = assado('cofre_e', lambda: _unicos([cofre()], tam)); entrega('cofre_e', ms, pinta(t.Tela(mp, dens), 1))
 @feito
-def cama_e(tam=1024): ms, mp, dens = assado('cama_e', lambda: _unicos(camas(), tam, .35)); entrega('cama_e', ms, pinta(t.Tela(mp, dens), 3))
+# (the first closed bed and its cloth are the feast hand's, carved deeper: nordico_festa.py — one name, one file, D-1094)
+def cama_e(tam=1024): ms, mp, dens = assado('cama_e', lambda: _unicos([m for m in camas() if m.nome not in ('cama-fechada', 'cama-la')], tam, .35)); entrega('cama_e', ms, pinta(t.Tela(mp, dens), 3))
 @feito
 def mesa_e(tam=1024): ms, mp, dens = assado('mesa_e', lambda: _unicos(mesas(), tam)); entrega('mesa_e', ms, pinta(t.Tela(mp, dens), 5))
 @feito

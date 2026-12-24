@@ -517,8 +517,10 @@ void main() {
   // (a room whose recipe draws with a group of the pack waits for it, and no other room does: the halls are dressed first, and that one comes in
   // when its things have — D-1206. What each room is made of, the building's and its group's; and the set of the rooms that can be made now)
   const chegou = (b, m) => { const p = Sa.povoDe(b), g = Sa.grupo(p, m.fn); return !g || G.Nobre3D.want(p, g); };
-  const sigSala = (b, m, sig) => { const p = Sa.povoDe(b), g = Sa.grupo(p, m.fn); return g ? sig + '|' + g + G.Nobre3D.gen(p, g) : sig; };
-  const sigSalas = (b, p, sig) => { const L = new Set(); for (const m of Sa.rooms(b, p)) if (Sa.grupo(Sa.povoDe(b), m.fn) && chegou(b, m)) L.add(sigSala(b, m, '')); return [sig, ...L].join(''); };
+  // (a recipe may want a group only some nights — trono.quer(p, m) tells it: the hall's tables of the feast —: it does not wait for it, and is made again when it is in; the sign of what it draws then goes with it — D-1094)
+  const quer = (b, p, m) => { const c = Sa.povoDe(b), f = Sa.receita(c, m.fn), q = f && f.quer ? f.quer(p, m) : null; return q ? '|' + q.sinal + (G.Nobre3D.want(c, q.grupo) ? G.Nobre3D.gen(c, q.grupo) : '') : ''; };
+  const sigSala = (b, p, m, sig) => { const c = Sa.povoDe(b), g = Sa.grupo(c, m.fn); return (g ? sig + '|' + g + G.Nobre3D.gen(c, g) : sig) + quer(b, p, m); };
+  const sigSalas = (b, p, sig) => { const L = new Set(); for (const m of Sa.rooms(b, p)) if (chegou(b, m)) L.add(sigSala(b, p, m, '')); return [sig, ...L].join(''); };
   const deveSalas = (o, sig) => { if (!Sa.rooms(o.b, o.p).length) return false; const q = sigSalas(o.b, o.p, sig); if (o.salaErro === q || !Sa.rooms(o.b, o.p).some(m => chegou(o.b, m))) return false; if (o.salaN && o.salaN.base === sig) return !o.salaN.inteira; return !o.sala || o.sala.sig !== q; }; // (a set begun goes to its end though a group comes meanwhile: the next takes its rooms over)
   Sa.due = function (o) { if (!vestida(o.b, o.p) || !G.Nobre3D.want(Sa.povoDe(o.b))) return false; const sig = Sa.sigOf(o.b); return devePortas(o, sig) || deveSalas(o, sig); };
   // (does the noble room draw this piece of the plan — then the boxes and the models of the furniture leave it out: K.toma, K.item)
@@ -540,7 +542,7 @@ void main() {
       if (!o.salaN || o.salaN.base !== sig) { larga(o.salaN); o.salaN = null; const s = { sig: qs, base: sig, obras: [], herda: new Set(), toma: new Set(), grp: new (TR().Group)(), inteira: false, k: 0 }; s.grp.name = 'salas'; s.grp.matrixAutoUpdate = false; o.salaN = s;
         // (a recipe that breaks leaves its own room as it was, and only it: one of them had undressed the whole palace — L-2608. A room that is drawn now and
         // is made of the same as then is not made again: it goes over to the new set as the set comes in — D-1206)
-        for (const m of Sa.rooms(o.b, o.p)) if (chegou(o.b, m)) { const k = sigSala(o.b, m, sig), fn = Sa.receita(povo, m.fn), v = o.sala && o.sala.obras.find(q => q.S.m === m && q.k === k && q.fn === fn); if (v) { s.obras.push(v); s.herda.add(v); } else tenta(() => { const ob = Sa.comeca(o.b, o.p, m, luz); ob.k = k; ob.fn = fn; s.obras.push(ob); }); } }
+        for (const m of Sa.rooms(o.b, o.p)) if (chegou(o.b, m)) { const k = sigSala(o.b, o.p, m, sig), fn = Sa.receita(povo, m.fn), v = o.sala && o.sala.obras.find(q => q.S.m === m && q.k === k && q.fn === fn); if (v) { s.obras.push(v); s.herda.add(v); } else tenta(() => { const ob = Sa.comeca(o.b, o.p, m, luz); ob.k = k; ob.fn = fn; s.obras.push(ob); }); } }
       const s = o.salaN; while (s.k < s.obras.length) { const ob = s.obras[s.k]; if (s.herda.has(ob)) { for (const id of ob.toma) s.toma.add(id); s.k++; continue; } let fim = false; if (!tenta(() => { fim = ob.anda(fatia()); })) { ob.larga(); s.obras.splice(s.k, 1); continue; } if (!fim) { bom = true; return; } for (const id of ob.toma) s.toma.add(id); if (ob.fachos) ob.ar = fazAr(ob, ob.fachos); s.grp.add(ob.grp); s.k++; if (s.k < s.obras.length) { bom = true; return; } }
       if (!s.obras.length) return; s.inteira = true; o.itemsDue = true; bom = true; });
     if (!bom) { larga(o.salaN); o.salaN = null; o.salaErro = qs; } // (counted by tryRun; the inside as before, not tried again until something changes)
