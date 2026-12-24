@@ -11,13 +11,13 @@ import subprocess
 import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
-KBPS, MUS, TEN = os.environ.get('SOM_KBPS', '80k'), os.environ.get('SOM_MUS', '80k'), os.environ.get('SOM_TEN', '64k')
+KBPS, MUS, TEN = os.environ.get('SOM_KBPS', 'q5'), os.environ.get('SOM_MUS', '72k'), os.environ.get('SOM_TEN', '56k')   # (q5: a taxa que cada som pede)
 # (quanto a música fica debaixo dos efeitos, em dB, medida como eles)
 ALVO_MUSICA = -23.5
 
 
 def mp3(arq, taxa, canais, sr=None):
-    c = ['ffmpeg', '-nostdin', '-v', 'error', '-i', arq, '-ac', str(canais)] + (['-ar', str(sr)] if sr else []) + ['-c:a', 'libmp3lame', '-b:a', taxa, '-compression_level', '0', '-id3v2_version', '0', '-write_xing', '1', '-map_metadata', '-1', '-fflags', '+bitexact', '-f', 'mp3', '-']
+    c = ['ffmpeg', '-nostdin', '-v', 'error', '-i', arq, '-ac', str(canais)] + (['-ar', str(sr)] if sr else []) + ['-c:a', 'libmp3lame', '-q:a' if taxa[0] == 'q' else '-b:a', taxa.lstrip('q'), '-compression_level', '0', '-id3v2_version', '0', '-write_xing', '1', '-map_metadata', '-1', '-fflags', '+bitexact', '-f', 'mp3', '-']
     return subprocess.run(c, check=True, stdout=subprocess.PIPE).stdout
 
 
