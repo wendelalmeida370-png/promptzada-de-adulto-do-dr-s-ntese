@@ -5,7 +5,7 @@
 //   node qa/padrao.js cadeia            um tipo (ou vários: palacio,paco); sai com 1 se algum critério não passa
 //   node qa/padrao.js todos             todos os tipos com planta, e escreve o qa/padrao-marcas.md (uns 20 min de CPU com o olho e a gente)
 //   MARCAS=a.json … e depois JUNTA=a.json,b.json MEDE=nada node qa/padrao.js todos     em pedaços, numa máquina ocupada
-//   MEDE=planta | mundo | corpo         só essa parte (vírgulas); N=6 os prédios de amostra por povo e degrau (4 no «todos»); MUNDOS=metropole,mega,vitrine
+//   MEDE=planta | mundo | corpo         só essa parte (vírgulas); N=6 os prédios de amostra por povo e degrau (os mesmos num tipo e no «todos»); MUNDOS=metropole,mega,vitrine
 // Da PLANTA (amostras de cada povo × degrau, sem mundo):
 //   valida     toda planta se arma
 //   corredor   da porta do cômodo principal, um caminho de 1 m inteiro (um quadriculado de 10 cm) até toda peça que se usa ali e ao pé da
@@ -17,10 +17,12 @@
 //   arranjos   três arranjos ou mais por povo e degrau, e nenhum par igual entre os N — o lado da rua, a frente livre e a riqueza variam como
 //              numa cidade (as da qa/taverna-padrao.js), e a planta é vista da sua rua: a mesma virada para outro lado é a mesma
 //   assento    ninguém sentado no ar, nem quem usa a peça nem quem tem o posto (regra 271)
-//   postos     nenhum posto pedido ao prédio falta (qa/postos-lista.js)
+//   postos     nenhum posto pedido ao prédio falta: todas as linhas da qa/postos-lista.js, as do patch que ainda vem também (dois lugares a menos
+//              de meio metro contam por um). Só fica de fora a que espera um material sem fonte no mundo (D-440) — e é dita, com o material
 //   moveis     toda peça pelo modelo do seu povo (G.Movel3D, ou a arte nobre onde ela veste a sala), nenhuma pelas caixas
 //   casca      a casca de longe é a da planta
-//   tempo      a planta mais cara em 400 ms de CPU
+//   tempo      a planta mais cara em 400 ms de CPU de uma máquina livre: cada tipo contra uma taverna de referência medida na mesma hora
+//              (62 ms na máquina livre), porque com a máquina ocupada até o tempo de CPU cresce
 // Do MUNDO (até três prédios do tipo, nos mundos prontos; o primeiro mundo que tem):
 //   decoracao  20 coisas ou mais por 100 m², postas pela regra do uso dele (G.Atmos.withinRule), nenhuma sem causa (QA.dentro)
 //   luz        com alguém acordado lá dentro à noite, uma fonte com causa no cômodo principal; de dia, o céu ou um fogo nele
@@ -29,7 +31,9 @@
 // Do CORPO (as provas que já havia, com a lista aberta):
 //   olho       a quarta parede no cômodo principal (ONLY=o3 TIPOS=… qa/olho-dentro.js: o QA.eye, a mediana a 1 m do ombro, metade
 //              do chão à vista no PC e um terço no celular em pé)
-//   gente      quem entra e sai anda pela porta, ninguém num móvel nem numa parede (ONLY=d1 TIPO=… qa/dentro-gente.js) — e alguém entra
+//   gente      num dia inteiro do mundo, todo afazer que entra e que sai anda pela porta, e uma entrada e uma saída vistas no desenho, sem salto
+//              nem ninguém num móvel ou numa parede (ONLY=d1 TIPO=… qa/dentro-gente.js). Um dia sem ninguém: não passa
+// Três respostas: passa, não passa, e «não medido» (?), que não passa — nunca uma marca pelo que não se viu.
 // O que ela não mede, e a onda prova por conta própria: o som, os gestos, a barra do lugar, a vida com os casos ruins, a beleza (a foto).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -37,12 +41,12 @@ const T = require('./visual/tres-node.js'); const { G, M } = T.load({});
 const In = G.Interiors, L3 = G.Luz3D, A = require('./postos-amostra.js')(G), LISTA = require('./postos-lista.js');
 const ARG = process.argv[2] || 'taverna', TODOS = ARG === 'todos'; const TIPOS = TODOS ? A.TIPOS : ARG.split(',');
 for (const t of TIPOS) if (!In.TYPES[t]) { console.log(`padrao: «${t}» não é um tipo com planta (${A.TIPOS.join(', ')})`); process.exit(2); }
-const MEDE = (process.env.MEDE || 'planta,mundo,corpo').split(','), mede = k => MEDE.includes(k); const N = Math.max(3, +(process.env.N || (TODOS ? 4 : 6)));
+const MEDE = (process.env.MEDE || 'planta,mundo,corpo').split(','), mede = k => MEDE.includes(k); const N = Math.max(3, +(process.env.N || 6));
 const MUNDOS = (process.env.MUNDOS || 'metropole,mega,vitrine').split(',');
 const CRIT = { planta: ['valida', 'corredor', 'espaco', 'mobilia', 'degrau', 'arranjos', 'assento', 'postos', 'moveis', 'casca', 'tempo'], mundo: ['decoracao', 'luz', 'vaza', 'custo'], corpo: ['olho', 'gente'] };
 const NOME = { valida: 'a planta', corredor: 'o corredor de 1 m', espaco: 'o espaço por lugar', mobilia: 'a mobília', degrau: 'cresce com o degrau', arranjos: 'os arranjos', assento: 'o assento na peça', postos: 'os postos', moveis: 'os móveis modelados', casca: 'a casca de longe', tempo: 'o tempo da planta', decoracao: 'a decoração com causa', luz: 'a luz com causa', vaza: 'a luz não vaza', custo: 'o custo do desenho', olho: 'o olho de dentro', gente: 'quem entra pela porta' };
-// (MARCA: type → criterion → { v: 1 passa, 0 não, null: nada a medir; t: the number and what falls short })
-const MARCA = {}; const diz = (t, k, v, x) => { (MARCA[t] = MARCA[t] || {})[k] = { v: v === null ? null : v ? 1 : 0, t: x }; };
+// (MARCA: type → criterion → { v: 1 passa, 0 não, -1 não medido, null: nada a medir; t: the number and what falls short })
+const MARCA = {}; const diz = (t, k, v, x) => { (MARCA[t] = MARCA[t] || {})[k] = { v: v === null ? null : v === -1 ? -1 : v ? 1 : 0, t: x }; };
 const poucos = (a, n = 2) => (a.length ? ' — ' + [...new Set(a)].slice(0, n).join('; ') + (new Set(a).size > n ? ` (e mais ${new Set(a).size - n})` : '') : '');
 const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
 
@@ -85,6 +89,9 @@ const canon = p => { const W = p.lot.w, H = p.lot.d || p.lot.h || W, q = v => Ma
   const R = r => { const a = g(r[0], r[1]), b = g(r[2], r[3]); return [q(Math.min(a[0], b[0])), q(Math.min(a[1], b[1])), q(Math.max(a[0], b[0])), q(Math.max(a[1], b[1]))].join(','); };
   return p.items.filter(real).map(it => it.kind + ':' + it.lv + ':' + R(it.r)).sort().join(';') + '|' + p.rooms.map(m => m.fn + R(m.r)).sort().join(';'); };
 
+// (the reference: one tavern's plan, made now — how much dearer a plan's time is on the machine as it is. The cheapest of three, before and after a type)
+const REF_MS = 62; const ref = () => { let m = Infinity; for (let k = 0; k < 3; k++) { In.uncache(); m = Math.min(m, A.faz('taverna', 'romano', 3, { id: 70001, q: 1 }).ms); } return m; };
+
 const FRENTE = { 2: [3, 1, 2], 3: [7, 2, 1, 4, 3], 4: [15, 6, 1, 8, 3] };
 
 // ---------------------------------------------------------------- the noble art's pieces (the halls it dresses draw them themselves)
@@ -100,9 +107,9 @@ function nobres(b, p) {
 M.pronto(MUNDOS[0]); let CID = [...G.S.settlements.keys()][0];
 function planta(t) {
   const deg = A.degraus(t).filter(g => A.POVOS.some(c => A.vale(t, c, g.n))); if (!deg.length) { for (const k of CRIT.planta) diz(t, k, null, 'nenhum degrau'); return; }
-  const bad = { valida: [], corredor: [], espaco: [], assento: [], moveis: [], casca: [], tempo: [], arranjos: [], postos: [] }; let n = 0, nC = 0, okC = 0, m2 = [], ocu = [], dens = [], pior = 0, caro = [], arr = Infinity, igual = 0, grupos = 0, nMov = 0, boaMov = 0, nPosto = 0, falta = 0; const lug = {}, espera = new Set();
+  const bad = { valida: [], corredor: [], espaco: [], assento: [], moveis: [], casca: [], tempo: [], arranjos: [], postos: [] }; let n = 0, nC = 0, okC = 0, m2 = [], ocu = [], dens = [], pior = 0, caro = [], arr = Infinity, igual = 0, grupos = 0, nMov = 0, boaMov = 0, nPosto = 0, falta = 0; const lug = {}, espera = new Map(), carga = Math.max(1, ref() / REF_MS);
   for (const g of deg) for (const c of A.POVOS) { if (!A.vale(t, c, g.n)) continue; const sig = [];
-    for (let k = 0; k < N; k++) { const x = A.faz(t, c, g.n, { id: 70001 + deg.indexOf(g) * 100003 + A.POVOS.indexOf(c) * 10007 + k * 1613, q: k % 3, s: 'SEWN'[k % 4], o: FRENTE[g.n] ? FRENTE[g.n][k % FRENTE[g.n].length] : 0 }); x.b.set = CID; const p = x.p, nome = `${c} ${g.n * 4} m`; n++; if (x.ms > 400 && bad.tempo.length < 2) for (let r = 0; r < 3; r++) { In.uncache(); const c0 = process.cpuUsage(); In.make(x.b, x.b.ip); const c1 = process.cpuUsage(c0); x.ms = Math.min(x.ms, (c1.user + c1.system) / 1000); } /* (the dear ones again, the cheapest of four: a busy machine is not the plan's — until two have proved dear) */ caro.push(x.ms); if (x.ms > 400) bad.tempo.push(`${nome}: ${x.ms.toFixed(0)} ms`); if (!p.ok) { bad.valida.push(`${nome}: ${(p.errs || [])[0] || 'não se arma'}`); continue; }
+    for (let k = 0; k < N; k++) { const x = A.faz(t, c, g.n, { id: 70001 + deg.indexOf(g) * 100003 + A.POVOS.indexOf(c) * 10007 + k * 1613, q: k % 3, s: 'SEWN'[k % 4], o: FRENTE[g.n] ? FRENTE[g.n][k % FRENTE[g.n].length] : 0 }); x.b.set = CID; x.ms /= carga; const p = x.p, nome = `${c} ${g.n * 4} m`; n++; if (x.ms > 400 && bad.tempo.length < 2) for (let r = 0; r < 3; r++) { In.uncache(); const c0 = process.cpuUsage(); In.make(x.b, x.b.ip); const c1 = process.cpuUsage(c0); x.ms = Math.min(x.ms, (c1.user + c1.system) / 1000 / carga); } /* (the dear ones again, the cheapest of four: a busy machine is not the plan's — until two have proved dear) */ caro.push(x.ms); if (x.ms > 400) bad.tempo.push(`${nome}: ${x.ms.toFixed(0)} ms`); if (!p.ok) { bad.valida.push(`${nome}: ${(p.errs || [])[0] || 'não se arma'}`); continue; }
       sig.push(canon(p)); const m = principal(p); const K = corredor(p, m); nC += K.n; okC += K.n - K.why.length; for (const w of K.why) bad.corredor.push(`${nome}: ${w}`);
       const a = In.roomArea(m), L = lugares(p, m), O = p.items.filter(it => real(it) && it.room === m.id && it.lv === m.lv).flatMap(rects).reduce((s, r) => s + areaR(r), 0) / a; if (L) { m2.push(a / L); if (a / L < 1.8 && !(p.tiers || []).some(T0 => T0.room === m.id)) bad.espaco.push(`${nome}: ${(a / L).toFixed(1)} m² por lugar`); } ocu.push(O); if (O > 0.5) bad.espaco.push(`${nome}: ${(100 * O).toFixed(0)}% do chão tomado`);
       const chao = p.rooms.filter(q => !q.open).reduce((s, q) => s + In.roomArea(q), 0) || a; dens.push(100 * p.items.filter(real).length / chao); (lug[c] = lug[c] || {})[g.n] = Math.max((lug[c] || {})[g.n] || 0, lugares(p));
@@ -111,8 +118,8 @@ function planta(t) {
       if (k) continue; // (the rest looks at one building of each people and step)
       const des = G.Build3D.byForm && G.Build3D.byForm(x.b); const nb = nobres(x.b, p); for (const it of p.items.filter(real)) { nMov++; if ((des && it.form) || nb.has(it.id) || G.Movel3D.pick(it.kind, c, it.w, it.d, it.h, '')) boaMov++; else bad.moveis.push(it.kind); }
       const s1 = JSON.stringify(Object.assign({}, In.shellOf(x.b), { key: 0 })), s2 = In.shellOfPlan ? JSON.stringify(Object.assign({}, In.shellOfPlan(p), { key: 0 })) : s1; if (s1 !== s2) bad.casca.push(nome);
-      const rows = LISTA.LISTA.filter(r => !r.novo && LISTA.vale(r, t, g.n, c)), feitas = rows.filter(r => r.estrita); // (the list's rows for it: a wave done marks its own «estrita», and those are the ones judged — the others wait their patch and are told)
-      for (const r of rows) { const h = P.filter(q => LISTA.serve(r, q)).length >= LISTA.quantos(r, t, g.k), nm = `${r.papel.join('|')}/${r.faz.join('|')}`; if (feitas.length && !r.estrita) { if (!h) espera.add(nm); continue; } nPosto++; if (!h) { falta++; bad.postos.push(nm); } } }
+      // (every row of the list for it, those of a patch to come too; one waiting for a material nobody can have is left out, and told)
+      for (const r of LISTA.LISTA.filter(r => !r.novo && LISTA.vale(r, t, g.n, c))) { const h = In.postosCabem(P.filter(q => LISTA.serve(r, q))).length >= LISTA.quantos(r, t, g.k), nm = `${r.papel.join('|')}/${r.faz.join('|')}${r.fn ? '@' + r.fn[0] : ''}`; const e = h ? [] : LISTA.espera(G, r, c); if (e.length) { espera.set(nm, e.join(' e ')); continue; } nPosto++; if (!h) { falta++; bad.postos.push(nm); } } }
     if (sig.length > 1) { grupos++; const d = new Set(sig).size; arr = Math.min(arr, d); if (d < sig.length) igual++; if (d < 3 || d < sig.length) bad.arranjos.push(`${c} ${g.n * 4} m: ${d} de ${sig.length}`); } }
   pior = Math.max(...caro);
   diz(t, 'valida', !bad.valida.length, `${n} plantas, ${deg.length} degrau(s)${poucos(bad.valida)}`);
@@ -122,9 +129,9 @@ function planta(t) {
   { const cs = Object.keys(lug).filter(c => Object.keys(lug[c]).length > 1); const bd = []; for (const c of cs) { const v = Object.keys(lug[c]).sort((a, b) => a - b).map(k => lug[c][k]); if (v.some((q, i) => i && q <= v[i - 1])) bd.push(`${c}: ${v.join(' → ')}`); } const c0 = cs[0] || Object.keys(lug)[0]; diz(t, 'degrau', cs.length ? !bd.length : null, cs.length ? `${c0}: ${Object.values(lug[c0]).join(' → ')} lugares${poucos(bd)}` : `um degrau só (${c0 ? Object.values(lug[c0])[0] : 0} lugares)`); }
   diz(t, 'arranjos', grupos ? !bad.arranjos.length : null, `${arr === Infinity ? 0 : arr} diferentes de ${N} no pior; ${igual} de ${grupos} grupos com um par igual${poucos(bad.arranjos)}`);
   diz(t, 'assento', !bad.assento.length, bad.assento.length ? `no ar ou sem se alcançar${poucos(bad.assento)}` : 'todos na peça');
-  diz(t, 'postos', nPosto ? !falta : null, `${nPosto - falta} de ${nPosto} linhas da lista (povo × degrau)${falta ? '; faltam' : ''}${poucos(bad.postos.sort(), 4)}${espera.size ? `; à espera do seu patch: ${[...espera].join(', ')}` : ''}`);
+  diz(t, 'postos', nPosto ? !falta : null, `${nPosto - falta} de ${nPosto} linhas da lista (povo × degrau)${falta ? '; faltam' : ''}${poucos(bad.postos.sort(), 4)}${espera.size ? `; de fora, à espera de um material sem fonte: ${[...espera].map(([k, m]) => `${k} (${m})`).join(', ')}` : ''}`);
   { const cx = {}; for (const k of bad.moveis) cx[k] = (cx[k] || 0) + 1; diz(t, 'moveis', nMov ? !bad.moveis.length : null, `${nMov ? Math.round(100 * boaMov / nMov) : 0}% de ${nMov} peças${poucos(Object.entries(cx).sort((a, b) => b[1] - a[1]).map(e => e[0]), 5)}`); }
-  diz(t, 'casca', !bad.casca.length, bad.casca.length ? `outra${poucos(bad.casca)}` : 'a mesma'); diz(t, 'tempo', !bad.tempo.length, `mediana ${med(caro).toFixed(0)} ms, a mais cara ${pior.toFixed(0)} ms${poucos(bad.tempo)}`);
+  diz(t, 'casca', !bad.casca.length, bad.casca.length ? `outra${poucos(bad.casca)}` : 'a mesma'); diz(t, 'tempo', !bad.tempo.length, `mediana ${med(caro).toFixed(0)} ms, a mais cara ${pior.toFixed(0)} ms${poucos(bad.tempo)}${carga > 1.15 ? ` (numa máquina ocupada, ${carga.toFixed(1)} vezes mais lenta: descontado pela planta de referência)` : ''}`);
 }
 
 // ---------------------------------------------------------------- in the world
@@ -167,8 +174,8 @@ function mundo(tipos) {
 function corpo(tipos) {
   const tmp = path.join(require('os').tmpdir(), `padrao-${process.pid}.json`); const roda = (args, env) => { try { fs.unlinkSync(tmp); } catch (e) { void e; } cp.spawnSync(process.execPath, args, { cwd: path.join(__dirname, '..'), env: Object.assign({}, process.env, env, { SAIDA: tmp }), stdio: 'ignore' }); try { return JSON.parse(fs.readFileSync(tmp, 'utf8')); } catch (e) { return null; } };
   const sem = {}; let falta = tipos.slice(); for (const W of MUNDOS) { if (!falta.length) break; const R = roda(['qa/olho-dentro.js', W], { ONLY: 'o3', TIPOS: falta.join(','), POR: TODOS ? '1' : '2', VOLTAS: TODOS ? '4' : '8' }) || {}; for (const t of falta.slice()) { const q = R[t]; if (!q) continue; if (q.ok === null) { sem[t] = q.t; continue; } falta = falta.filter(x => x !== t); diz(t, 'olho', q.ok, q.t + ` [${W}]`); } guardaM(); } for (const t of falta) diz(t, 'olho', null, sem[t] || `nenhum em ${MUNDOS.join(', ')}`);
-  // (at the end of the afternoon, then in the morning; a building nobody goes into nor is in at either hour, in any world, is no lived place: not the mark)
-  falta = tipos.slice(); const vazio = {}; for (const [W, H] of MUNDOS.flatMap(w => [[w, '0.665'], [w, '0.42']])) { if (!falta.length) break; const R = roda(['qa/dentro-gente.js', W], { ONLY: 'd1', TIPO: falta.join(','), HORA: H, QUADROS: TODOS ? '300' : '600' }) || {}; for (const t of falta.slice()) { const q = R[t]; if (!q) continue; if (!q.n) { vazio[t] = q.t + ` [${W}]`; continue; } falta = falta.filter(x => x !== t); diz(t, 'gente', q.ok, q.t + ` [${W}]`); } guardaM(); } for (const t of falta) diz(t, 'gente', vazio[t] ? 0 : null, vazio[t] ? `ninguém — ${vazio[t]}` : `nenhum em ${MUNDOS.join(', ')}`);
+  // (a day of each world for the types still wanting an answer: a world where they went and the drawing caught none, or where nobody went at all, asks the next)
+  falta = tipos.slice(); const fica = {}; for (const W of MUNDOS) { if (!falta.length) break; const R = roda(['qa/dentro-gente.js', W], { ONLY: 'd1', TIPO: falta.join(',') }) || {}; for (const t of falta.slice()) { const q = R[t]; if (!q) continue; if (q.v < 0 || !q.n) { if (!fica[t] || q.n > fica[t].n) fica[t] = { v: q.n ? -1 : 0, n: q.n, t: (q.n ? '' : 'ninguém — ') + q.t + ` [${W}]` }; continue; } falta = falta.filter(x => x !== t); diz(t, 'gente', q.v, q.t + ` [${W}]`); } guardaM(); } for (const t of falta) diz(t, 'gente', fica[t] ? fica[t].v : null, fica[t] ? fica[t].t : `nenhum em ${MUNDOS.join(', ')}`);
 }
 
 // (JUNTA=a.json,b.json: the marks other runs saved with MARCAS=file — a part or some types each, a busy machine's pieces —, taken as measured
@@ -178,12 +185,12 @@ const guardaM = () => { if (process.env.MARCAS) fs.writeFileSync(process.env.MAR
 const t0 = Date.now(); if (mede('planta')) for (const t of TIPOS) { planta(t); guardaM(); if (TODOS || TIPOS.length > 5) console.error(`(${t}: ${Math.round((Date.now() - t0) / 1000)} s)`); }
 if (mede('mundo')) { mundo(TIPOS); guardaM(); } if (mede('corpo')) { corpo(TIPOS); guardaM(); }
 const ks = Object.keys(CRIT).filter(m => JUNTA.length || mede(m)).flatMap(m => CRIT[m]); let caem = 0;
-for (const t of TIPOS) { const R = MARCA[t] || {}; const ok = ks.filter(k => R[k] && R[k].v === 1).length, no = ks.filter(k => !R[k] || R[k].v === 0).length; caem += no; console.log(`\n${t}: passa em ${ok}, não passa em ${no}${ks.length - ok - no ? `, ${ks.length - ok - no} sem nada a medir` : ''}`); for (const k of ks) { const q = R[k] || { v: 0, t: 'não foi medido' }; console.log(`  ${q.v === null ? '  —   ' : q.v ? 'PASSA ' : 'NÃO   '} ${NOME[k].padEnd(24)} ${q.t}`); } }
+for (const t of TIPOS) { const R = MARCA[t] || {}; const ok = ks.filter(k => R[k] && R[k].v === 1).length, no = ks.filter(k => !R[k] || R[k].v === 0 || R[k].v === -1).length; caem += no; console.log(`\n${t}: passa em ${ok}, não passa em ${no}${ks.length - ok - no ? `, ${ks.length - ok - no} sem nada a medir` : ''}`); for (const k of ks) { const q = R[k] || { v: 0, t: 'não foi medido' }; console.log(`  ${q.v === null ? '  —   ' : q.v === 1 ? 'PASSA ' : q.v === -1 ? '  ?   ' : 'NÃO   '} ${NOME[k].padEnd(24)} ${q.t}`); } }
 const er = M.erros(); if (Object.keys(er.mod).length) { console.log(`ERRO DE MÓDULO: ${JSON.stringify(er.mod).slice(0, 300)}`); caem++; }
 if (TODOS && TIPOS.every(t => Object.values(CRIT).flat().every(k => MARCA[t] && MARCA[t][k]))) {
-  const L = ['# As marcas da prova padrão', '', '**Gerado por `node qa/padrao.js todos` — não se edita à mão.** O padrão da taverna medido em cada tipo de prédio com planta (D-1006): `x` passa, `·` não passa, `—` nada a medir. É a linha de base das ondas: uma onda acaba quando a linha do seu tipo só tem `x`. O que cada critério pede, e o que ela não mede, está no topo do `qa/padrao.js`; o «todos» olha 4 prédios de amostra por povo e degrau (um tipo só, 6).', '', `| Tipo | Passa | ${ks.map(k => NOME[k]).join(' | ')} |`, `|---|---|${ks.map(() => '---').join('|')}|`];
-  for (const t of TIPOS.slice().sort((a, b) => ks.filter(k => MARCA[b][k].v).length - ks.filter(k => MARCA[a][k].v).length || (a < b ? -1 : 1))) { const m = ks.filter(k => MARCA[t][k].v !== null); L.push(`| \`${t}\` | ${m.filter(k => MARCA[t][k].v).length} de ${m.length} | ${ks.map(k => (MARCA[t][k].v === null ? '—' : MARCA[t][k].v ? 'x' : '·')).join(' | ')} |`); }
-  L.push('', '## Os números', ''); for (const t of TIPOS) { L.push(`### \`${t}\``, ''); for (const k of ks) L.push(`- ${MARCA[t][k].v === null ? '—' : MARCA[t][k].v ? 'passa' : '**não**'} · ${NOME[k]}: ${MARCA[t][k].t}`); L.push(''); }
+  const L = ['# As marcas da prova padrão', '', '**Gerado por `node qa/padrao.js todos` — não se edita à mão.** O padrão da taverna medido em cada tipo de prédio com planta (D-1006): `x` passa, `·` não passa, `?` não medido (não conta como passa), `—` nada a medir. É a linha de base das ondas: uma onda acaba quando a linha do seu tipo só tem `x`. O que cada critério pede, e o que ela não mede, está no topo do `qa/padrao.js`; são ' + N + ' prédios de amostra por povo e degrau, no «todos» e num tipo só.', '', `| Tipo | Passa | ${ks.map(k => NOME[k]).join(' | ')} |`, `|---|---|${ks.map(() => '---').join('|')}|`];
+  for (const t of TIPOS.slice().sort((a, b) => ks.filter(k => MARCA[b][k].v === 1).length - ks.filter(k => MARCA[a][k].v === 1).length || (a < b ? -1 : 1))) { const m = ks.filter(k => MARCA[t][k].v !== null); L.push(`| \`${t}\` | ${m.filter(k => MARCA[t][k].v === 1).length} de ${m.length} | ${ks.map(k => (({ null: '—', 1: 'x', 0: '·' })[MARCA[t][k].v] || '?')).join(' | ')} |`); }
+  L.push('', '## Os números', ''); for (const t of TIPOS) { L.push(`### \`${t}\``, ''); for (const k of ks) L.push(`- ${({ null: '—', 1: 'passa', 0: '**não**' })[MARCA[t][k].v] || '**não medido**'} · ${NOME[k]}: ${MARCA[t][k].t}`); L.push(''); }
   fs.writeFileSync(path.join(__dirname, 'padrao-marcas.md'), L.join('\n').trimEnd() + '\n'); console.log('\n(escrito: qa/padrao-marcas.md)');
 }
 console.log(caem ? `\n${caem} marca(s) abaixo do padrão` : '\nTUDO PASSOU'); process.exit(caem ? 1 : 0);
