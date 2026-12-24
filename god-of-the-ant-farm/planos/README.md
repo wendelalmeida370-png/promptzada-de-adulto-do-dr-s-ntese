@@ -63,7 +63,8 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
   todas), as plantas em metros dos seis povos, a mancha de sol calculada pelo sol do jogo, e as cinco perguntas ao dono (§10).
 - [`interiores-3-onda-d.md`](interiores-3-onda-d.md) — a onda D dos interiores: o porto («o cais é a memória do mar»: cada coisa nele é um navio que
   chegou, que vai ou que falta), com os desenhos em `onda-d/`, as oito frentes (a D0, o chão sobre o mar, sozinha e primeiro), as medidas dos
-  portos que existem e as quatro perguntas ao dono com a recomendação.
+  portos que existem e as quatro perguntas ao dono com a recomendação. O livro para o dono, com as quatro escolhas que ele pode vetar (entregue
+  em 24/12/2026), é o [`pdf/interiores-3-onda-d.pdf`](pdf/interiores-3-onda-d.pdf).
 - [`../tabuletas/CONTRATO.md`](../tabuletas/CONTRATO.md) — as Tabuletas como um jogo à parte (pedido do dono de 23/12/2026, para ele se
   divertir enquanto o jogo é feito): as cartas novas, a chama, os milagres, os destinos do mito; as ideias que derem certo voltam para o
   [`tabuletas.md`](tabuletas.md).

@@ -130,7 +130,7 @@
   };
 
   // ------------------------------ going there ------------------------------
-  let card = null, bar = null, sheet = null, leg = null, sigBar = '', tCard = 0, chegou = null, vem = null, tArte = 0, topo = ''; const vistos = new Set(); // (vistos: the places seen for the first time already, this session's)
+  let card = null, bar = null, sheet = null, leg = null, sigBar = '', tCard = 0, chegou = null, vem = null, tArte = 0, topo = '', pe = ''; const vistos = new Set(); // (vistos: the places seen for the first time already, this session's)
   // (what the picture waits for behind the title: the people's art loaded, the front — or the rooms — dressed in it, and the light of the
   // building's rooms baked: a few seconds at most, the switch's own limit)
   // (a people whose art is not made yet, or did not come, is not waited for: every place of its palace stood nine seconds in the dark — L-2622)
@@ -143,6 +143,10 @@
   const espera = (b, id) => { const LZ = G.Luz3D; if (arte(b, id) === 'vindo' || vestindo(b, id)) return true; const q = LZ && LZ.state && G.Possess.body() && G.Possess.body().inside === b.id ? LZ.state(b.id) : null; return !!(q && (!q.sig || q.jsig)); };
   // (the longest it waits: for an art on its way, VEM; from when it came, FAZ more for the dressing)
   const prazo = (b, id) => { let t0 = -1, veio = -1; return () => { const t = G.Modes.t; if (t0 < 0 || t < t0) { t0 = t; veio = -1; } if (arte(b, id) === 'vindo') { veio = -1; return VEM; } if (veio < 0) veio = t - t0; return veio + FAZ; }; };
+  // (the first sight of a place is of the place: until the body takes a step there, the screen says nothing of what the hands would take — no card
+  // of the E, no gold round a chair: on the phone the two covered a third of the room one had come to see, L-2485)
+  let posto = null;
+  Pa.quieto = () => { if (!Pa.on || !posto) return false; const p = G.Avatar.pos(); if (!p) return true; if (posto === 'vem') { if (!escuro && G.Modes.inc()) posto = { X: p.X, Z: p.Z }; return true; } if (Math.hypot(p.X - posto.X, p.Z - posto.Z) > 0.25) posto = null; return !!posto; };
   Pa.vai = function (k, id, o) {
     const L = Pa.sedes(); if (!L.length) return false; k = ((k % L.length) + L.length) % L.length; const b = L[k]; id = id || 'fora';
     let at = Pa.ponto(b, id); if (!at && id !== 'fora') { id = 'trono'; at = Pa.ponto(b, id); } if (!at) { id = 'fora'; at = Pa.ponto(b, id); } if (!at) return false;
@@ -155,7 +159,7 @@
     if (M3.state === 'INC') { if (outro) titulo(b); if (!M3.switchTo(v, at)) { titulo(null); return false; } }
     else if (M3.state === 'GOD') { if (!M3.enter(v, at)) return false; chegou = () => { if (!espera(b, id)) { at.chega(); return; } titulo(b); M3.cortina(at); }; } // (the flight down from the god's view: once the eye is in the body — and the dark again, under the title, while the front is dressed)
     else return false;
-    Pa.on = true; Pa.k = k; Pa.onde = id; Pa.b = b.id; sigBar = '';
+    Pa.on = true; Pa.k = k; Pa.onde = id; Pa.b = b.id; sigBar = ''; posto = 'vem';
     if (G.Nobre3D && G.Nobre3D.want) { const nx = L[(k + 1) % L.length], N = G.Nobre3D, pv = povoDe(b); N.want(pv); if (!rua) for (const g of new Set(Pa.lugares(b).map(q => grupo(b, q.id)))) if (g) N.want(pv, g); if (nx !== b) N.want(povoDe(nx)); } // (once inside, the rooms one lives in; and the next one's art on its way)
     return true;
   };
@@ -388,6 +392,8 @@
     // (a phone upright: the bar under the panel of who one is, wherever that ends — a line more in it, what the arms carry, and the bar lay over
     // it, L-2621)
     if (vis) { const w = r.querySelector('.ih-who'), q = w && innerWidth <= 760 && innerHeight >= 500 ? w.getBoundingClientRect() : null; const t = q && q.height > 0 ? Math.ceil(q.bottom + 8) + 'px' : ''; if (t !== topo) { topo = t; if (t) r.style.setProperty('--ps-top', t); else r.style.removeProperty('--ps-top'); } }
+    // (and the news under the bar as it stands: with a height guessed for it, a news of two lines went under it — L-2485)
+    if (vis) { const q = bar.getBoundingClientRect(), h = q.height > 0 ? Math.ceil(q.bottom + 8) + 'px' : ''; if (h !== pe) { pe = h; if (h) r.style.setProperty('--ps-b', h); else r.style.removeProperty('--ps-b'); } }
     const mp = vis && Pa.temMapa(b); const sig = vis ? [Pa.b, Pa.onde, Pa.vitrine() ? (Pa.noite() ? 'n' : 'd') : '-', mp ? 'm' : '', G.Input3D.device].join('|') : ''; if (sig === sigBar) return; sigBar = sig;
     bar.classList.toggle('hidden', !vis); if (!vis) return; const N = Pa.nome(b), n = Pa.sedes().length;
     const k = a => (G.Input3D.device === 'touch' ? '' : `<kbd>${esc(G.Input3D.label(a))}</kbd>`);

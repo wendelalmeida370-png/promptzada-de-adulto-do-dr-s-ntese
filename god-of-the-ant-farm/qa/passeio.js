@@ -21,6 +21,7 @@
 //       toque e volta para trás dos ombros; e nada do mundo mudou
 //   p13 as salas de viver — o gabinete, o tesouro, a família, os hóspedes, o banquete e a câmara do segundo pacote (D-1228) —: no passeio só onde a arte
 //       do povo as veste, cada uma com a sua tomada livre, e a cortina espera também pelo segundo pacote
+//   p14 a primeira vista de cada lugar sem fichas por cima: até o corpo dar um passo ali, a tela não diz nada do que as mãos pegariam (L-2485)
 //   node qa/passeio.js [mundo ou save.json,…]        ONLY=p1,p2
 const path = require('path'), fs = require('fs'); const T = require(path.join(__dirname, 'visual', 'tres-node.js')); const { G, M, THREE } = T.load({ extra: [] });
 const Pa = G.Passeio, TL = G.Space.TILE; const has = k => fs.existsSync(path.join(__dirname, '..', 'worlds', k + '.js'));
@@ -114,6 +115,12 @@ for (const M0 of MUNDOS) {
         if (at) { ok(at.espera() && at.limite() === 30, `${W}: com o segundo pacote a caminho a cortina de ${id} abriu`); M3.t += 11; est = 'pronta'; ok(at.espera(), `${W}: com ${id} por vestir a cortina abriu`); ok(at.limite() > 19 && at.limite() < 21, `${W}: o prazo de ${id}: ${at.limite()}`); vest = true; ok(!at.espera(), `${W}: ${id} vestida e a cortina não abre`); est = 'falhou'; vest = false; ok(!at.espera(), `${W}: o pacote que não veio segura a cortina de ${id}`); }
       } finally { N.estado = g.e; N.want = g.w; Sa.pronta = g.s; M3.state = st; M3.switchTo = sw; M3.t = g.t; Pa.on = on0; Pa.fim(); } }
     if (W === 'vitrine') ok(povos.size >= 2, `${W}: as salas de viver só de ${[...povos]}`); console.log(`   as salas de viver: ${salas} no passeio, de ${povos.size} povos; o olho para no mínimo a ${perto.toFixed(1)} m do que mostra`); }
+  // (p14: the first sight of a place is of the place — L-2485: nothing of the hands' on the screen until the body takes a step there; the next place, the same)
+  if (on('p14')) { const M3 = G.Modes, st = M3.state, sw = M3.switchTo, pos = G.Avatar.pos, on0 = Pa.on; let X = 10; const b = L[0];
+    try { M3.state = 'INC'; M3.switchTo = () => true; G.Avatar.pos = () => ({ X, Y: 0, Z: 5 }); ok(!Pa.quieto(), `${W}: a tela calada sem passeio nenhum`);
+      for (const id of ['fora', 'trono']) { if (!ok(Pa.visita(b, id), `${W}: o passeio não vai a ${id}`)) continue; ok(Pa.quieto() && Pa.quieto(), `${W}: a chegada a ${id} com as fichas por cima`); X += 0.1; ok(Pa.quieto(), `${W}: um palmo já traz as fichas de volta (${id})`); X += 0.6; ok(!Pa.quieto(), `${W}: um passo dado, e a tela continua calada (${id})`); X -= 0.7; ok(!Pa.quieto(), `${W}: de volta ao lugar, a tela calou-se outra vez (${id})`); }
+      Pa.visita(b, 'fora'); Pa.fim(); ok(!Pa.quieto(), `${W}: o passeio acabou, e a tela continua calada`);
+    } finally { G.Avatar.pos = pos; M3.state = st; M3.switchTo = sw; Pa.on = on0; Pa.fim(); } console.log('   a primeira vista de cada lugar sem fichas por cima'); }
   if (on('p5')) { const t = G.S.time, m = G.S.mod.vitrine; delete G.S.mod.vitrine; Pa.hora(); ok(G.S.time === t, `${W}: a hora virou fora do mundo da vitrine`); G.mod('vitrine', 1); Pa.hora(); ok(G.S.time !== t, `${W}: a hora não virou no mundo da vitrine`); const alto = () => G.Ceu.sun(G.S.time).s, M3 = G.Modes, st = M3.state, sw = M3.switchTo, on0 = Pa.on, k0 = Pa.k, o0 = Pa.onde, b0 = Pa.b; let at = null;
     try { M3.state = 'INC'; M3.switchTo = (v, a) => { at = a; return true; };
       for (const b of L) for (const q of Pa.lugares(b)) { const K = `${W} #${b.id} (${b.style || ''}), ${q.id}`; for (const noite of [0, 1]) { Pa.hora(noite ? 21.6 : 9); at = null; if (!ok(Pa.visita(b, q.id) && at && at.antes, `${K}: o passeio não vai`)) continue; const a0 = G.S.time; at.antes(); if (noite) ok(G.S.time === a0 && Pa.noite(), `${K}: a visita de noite mudou a hora`); else { ok(Math.abs(G.S.time * 24 - Pa.sol(b, q.id)) < 1e-9, `${K}: a hora do lugar não veio (${(G.S.time * 24).toFixed(1)})`); ok(!Pa.noite() && alto() > 0.08, `${K}: na hora do lugar o sol está a ${alto().toFixed(2)}`); } } }
