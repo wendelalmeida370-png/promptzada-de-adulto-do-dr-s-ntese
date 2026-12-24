@@ -5,7 +5,11 @@
 //   · alcançado a pé da porta: o corpo cabe ali, ou ao lado da peça em que se senta ou se deita (S2);
 //   · quem trabalha sentado tem o assento sobre a peça, na altura dele — ninguém sentado no ar (S2: regra 271);
 //   · nada no corredor de 1 m que a receita guardou: nem a peça de um posto, nem quem fica de pé no seu (S2: regra 272);
-//   · dois postos nunca com o mesmo nome (S2); uma obra e uma ruína não têm posto (S2).
+//   · dois postos nunca com o mesmo nome (S2); uma obra e uma ruína não têm posto (S2);
+//   · nenhum posto de uma regra se perde (K.chao sem chão: list.semLugar, S2), e dois postos de pé no chão nunca a menos de meio metro
+//     um do outro — o repartidor só dá um deles (S2);
+//   · a lista guardada é a que a planta dá agora: uma regra que leia o mundo dá outra depois (S1: D-1000);
+//   · nenhuma pergunta torta às portas dos postos (In.postoErr, S2).
 //   QA.postosJulga(plano, postos) → as frases do que está errado (as provas perguntam a mesma coisa: qa/postos.js, qa/padrao.js)
 (function () {
   if (!window.QA || !QA.more) return;
@@ -25,6 +29,8 @@
   const deep = (a, z) => a[0] + CELL < z[2] && a[2] - CELL > z[0] && a[1] + CELL < z[3] && a[3] - CELL > z[1];
   QA.postosJulga = function (p, L) {
     const In = G.Interiors, why = [], ids = new Set(), its = new Map(p.items.map(it => [it.id, it])), Z = strips(p);
+    for (const w of L.semLugar || []) why.push(`${w}: posto perdido — a sala não tem chão livre para ele (a receita dá um P.marks ou um P.zone)`);
+    const floor = L.filter(q => q.item === null && q.de === 'regra'); floor.forEach((q, i) => { for (const e of floor.slice(0, i)) if (e.lv === q.lv && Math.hypot(e.x - q.x, e.z - q.z) < 0.5) why.push(`${q.papel}/${q.faz} e ${e.papel}/${e.faz}: dois postos no mesmo chão`); });
     for (const q of L) {
       const nm = `${q.papel}/${q.faz}@${q.fn}`; if (ids.has(q.id)) why.push(`dois postos «${q.id}»`); ids.add(q.id);
       if (!In.PAPEIS[q.papel]) why.push(`${nm}: o papel não está no In.PAPEIS`); if (!q.faz) why.push(`${nm}: sem o que se faz`);
@@ -40,10 +46,13 @@
   let turn = 0;
   const rule = function (add, s) {
     const In = G.Interiors; if (!In || !In.postos) return;
+    if (In.postoErr && In.postoErr.n) add('postos', 2, `${In.postoErr.n} pergunta(s) torta(s) às portas dos postos: ${In.postoErr.last}`);
     const all = [...s.buildings.values()].filter(b => b.ip && In.TYPES[b.ip.t]); if (!all.length) return;
     for (const b of all) if ((b.type === 'ruin' || !b.built) && In.postos(b).length) { add('postos', 2, `${b.type}#${b.id}: ${In.postos(b).length} postos num prédio ${b.type === 'ruin' ? 'em ruína' : 'em obra'}`); break; }
     const made = all.filter(b => b.built && b.type !== 'ruin' && In.ready(b));
-    for (let k = 0; k < Math.min(6, made.length); k++) { const b = made[(turn++ * 7919) % made.length]; const p = In.plan(b); if (!p || !p.ok) continue; for (const w of new Set(QA.postosJulga(p, In.postos(b)))) add('postos', 2, `${b.type}#${b.id} (${b.ip.c}): ${w}`); }
+    for (let k = 0; k < Math.min(6, made.length); k++) { const b = made[(turn++ * 7919) % made.length]; const p = In.plan(b); if (!p || !p.ok) continue;
+      if (JSON.stringify(In.postos(b)) !== JSON.stringify(In.postosDaPlanta(p))) add('postos', 1, `${b.type}#${b.id}: os postos guardados não são os que a planta dá agora — uma regra lê o mundo (int-postos.js: só a planta)`);
+      for (const w of new Set(QA.postosJulga(p, In.postos(b)))) add('postos', 2, `${b.type}#${b.id} (${b.ip.c}): ${w}`); }
   };
   QA.more.push(rule); QA.postos = rule;
 })();

@@ -32,13 +32,16 @@
   // bens: as chaves do armazém que o dão (uma basta) · sempre: do catálogo das coisas, tirado da madeira e do chão · sem: não há
   // fonte no mundo hoje, e por quê — o posto que o pede espera a fonte, nunca a inventa (D-440); com «bens» ao lado, os nomes que o bem
   // terá: no dia em que um deles existir na economia (G.Eco.GOODS), a prova o dá por achado e a matriz tira o negrito sozinha
+  // povo: o que o material é em cada povo, com o que ele ainda pede (outra chave daqui): escreve-se com tinta no papiro e no amate; na
+  // cera, no barro e na madeira risca-se, e nada falta
   const MATERIAIS = {
     madeira: { bens: ['wood'] }, lenha: { bens: ['wood'] }, pedra: { bens: ['stone'] }, agua: { nome: 'água', bens: ['water'] }, comida: { bens: ['food'] }, cereal: { bens: ['food'], nota: 'as partes de cereal da comida (G.Origem)' }, carne: { bens: ['food'], nota: 'a parte de carne' }, peixe: { bens: ['food'], nota: 'a parte de peixe' }, leite: { bens: ['food', 'queijo'], nota: 'a parte de leite' },
     la: { nome: 'lã', bens: ['la'] }, tecido: { bens: ['tecido'] }, couro: { bens: ['couro'] }, pele: { bens: ['peles', 'pele_rara', 'couro_exotico'] }, metal: { nome: 'metal (bronze ou ferro)', bens: ['minerio', 'cobre', 'ferramentas', 'armas'] }, ferramentas: { bens: ['ferramentas'] }, armas: { bens: ['armas'] },
     ouro: { bens: ['ouro'] }, joias: { bens: ['joias'] }, moedas: { bens: ['moedas'] }, argila: { bens: ['argila'] }, ceramica: { nome: 'cerâmica', bens: ['ceramica'] }, tijolo: { bens: ['tijolo', 'adobe'] },
     cera: { bens: ['cera'] }, mel: { bens: ['mel'] }, sal: { bens: ['sal'] }, seda: { bens: ['seda'] }, perola: { nome: 'pérola', bens: ['perolas'] }, incenso: { bens: ['incenso'] }, vinho: { bens: ['vinho'] }, bebida: { bens: ['cerveja', 'vinho', 'mel'] }, plumas: { bens: ['plumas'] }, marfim: { bens: ['marfim'] }, cacau: { nome: 'cacau, café, especiaria', bens: ['cacau', 'cafe', 'especiarias'] }, seco: { nome: 'carne-seca, bacalhau', bens: ['carne_seca', 'bacalhau', 'atum'] },
     luz: { nome: 'o que arde na luz de cada povo', bens: ['azeite', 'oleo', 'cera', 'wood'] }, vela: { nome: 'pano de vela', bens: ['tecido'] },
-    corda: { sempre: 1 }, vime: { sempre: 1 }, palha: { sempre: 1 }, osso: { sempre: 1, nota: 'onde o povo caça ou cria' }, escrita: { nome: 'material de escrever', sempre: 1, nota: 'papiro, amate, cera, barro ou madeira, pelo povo (as Tabuletas: D-867)' },
+    corda: { sempre: 1 }, vime: { sempre: 1 }, palha: { sempre: 1 }, osso: { sempre: 1, nota: 'onde o povo caça ou cria' }, escrita: { nome: 'material de escrever', sempre: 1, nota: 'o papiro só do povo com uma cidade à beira da água doce (G.Origem.junco), o amate da madeira, a tabuinha de cera e madeira, o barro cozido, a madeira riscada: D-867, D-868',
+      povo: { egipcio: { nome: 'papiro', pede: ['tinta'] }, asteca: { nome: 'amate', pede: ['tinta'] }, romano: { nome: 'tabuinha de cera', pede: ['cera'] }, grego: { nome: 'barro', pede: ['ceramica'] }, classico: { nome: 'barro', pede: ['ceramica'] }, nordico: { nome: 'madeira riscada', pede: ['madeira'] } } },
     tinta: { nome: 'tinta e pigmento', bens: ['tinta', 'pigmento', 'ocre'], sem: 'nenhum bem de cor no mundo (nem o ocre, nem a galha, nem a fuligem)' }, tintura: { nome: 'tintura (púrpura, índigo, ruiva)', bens: ['tintura', 'purpura', 'indigo', 'ruiva'], sem: 'nenhuma planta nem caramujo de tingir' }, vidro: { bens: ['vidro'], sem: 'nem a areia de vidro, nem a cinza, nem o forno' }, gemas: { nome: 'pedras brutas', bens: ['gemas', 'pedras_brutas'], sem: 'a veia da caverna já dá a joia pronta (ORIGEM.md §6 F)' }, cal: { nome: 'cal e gesso', bens: ['cal', 'gesso'], sem: 'nenhum forno de cal' },
     pergaminho: { bens: ['pergaminho'], sem: 'nenhuma receita do couro o faz' }, linho: { nome: 'linho e algodão', bens: ['linho', 'algodao'], sem: 'nenhuma lavoura de fibra (a frente V a faz)' }, chumbo: { bens: ['chumbo'], sem: 'nenhuma jazida' }, feno: { bens: ['feno'], sem: 'a manjedoura gasta comida do armazém (ORIGEM.md §6 E)' }, sebo: { nome: 'sebo e gordura', bens: ['sebo', 'gordura'], sem: 'o abate não o separa (D-1014)' }, 'oleo-de-peixe': { nome: 'óleo de peixe', bens: ['oleo_peixe'], sem: 'a salga não o faz (D-1014)' }, chifre: { nome: 'chifre de boi', bens: ['chifre'], sem: 'o abate não o separa (D-1014)' },
     ervas: { nome: 'ervas de remédio', bens: ['ervas'], sem: 'nenhuma colheita de erva' }, tanino: { nome: 'casca de curtir', bens: ['tanino', 'casca'], sem: 'o couro já chega curtido' }, garum: { nome: 'garum', bens: ['garum'], sem: 'a salga só faz bacalhau e atum' }, resina: { nome: 'breu e resina', bens: ['resina', 'breu'], sem: 'nenhuma árvore dá breu para calafetar' }, prata: { bens: ['prata'], sem: 'nenhuma jazida' }, areia: { nome: 'areia (relógio, arena)', sempre: 1 }, alambique: { nome: 'destilado', bens: ['destilado'], sem: 'nem o vidro, nem a arte' },
@@ -77,7 +80,10 @@
     [n>=3] taverneiro/hospedar · taverneiro · o balcão com o livro dos hóspedes e o cofre dos valores · madeira escrita
     recrutador/recrutar · mercenario, mateiro, pirata · a mesa de quem recruta · madeira escrita · #33
     carrasco/beber · carrasco · a mesa à parte · madeira · #34
-    pescador/registrar · pescador · a tábua dos recordes na parede · madeira escrita · #26`);
+    pescador/registrar · pescador · a tábua dos recordes na parede · madeira escrita · #26
+    fregues/conversar@fundos · espiao, pirata, ladrao · a sala dos fundos, com a mesa dela · madeira
+    fregues/riscar · bardo, f:quem deixa o nome · a parede dos rabiscos · -
+    [n>=3] servente/dormir · f:servente · o quarto de quem serve · madeira palha`, { achado: 'L-2245' }); // (o que falta à taverna feita: um achado aberto até existir — e no dia em que existe em todo povo, a linha passa às estritas: a p3 o cobra)
 
   // ================ onda A: o palácio vivido e a casa rica ================
   const PODER = 'palacio grande_palacio palacio_colossal';
@@ -92,24 +98,28 @@
     escriba|secretario/escrever@conselho · escriba · a mesa do taquígrafo · madeira escrita
     governante/selar · governante · o gabinete, a escrivaninha com o selo e o livro do reino · madeira cera escrita
     comandante/consultar · comandante · a mesa do mapa · madeira escrita · #33
-    conviva/comer|reclinar@banquete|jantar|trono ×12/24/40 · conselheiro, embaixador · as mesas do banquete (o romano e o grego deitados) · madeira comida
+    conviva|honra/comer|reclinar@banquete|trono ×12/24/40 · conselheiro, embaixador · as mesas do banquete (o romano e o grego deitados) · madeira comida
+    familia/comer|reclinar@jantar|familia ×4/6/8 · governante, c:herdeiro, c:familia · a mesa da família de quem governa · madeira comida
     musico/tocar · musico, bardo · o lugar dos músicos no banquete · madeira couro · #39
-    servente/servir ×1/2/3 · c:servo, f:servente · a copa e o provador · ceramica · #28
+    servente|criado|camareiro|provador/servir|provar ×1/2/3 · c:servo, f:servente · a copa e o provador · ceramica · #28
     cozinheiro/cozinhar@cozinha ×1/2/3 · cozinheiro, assassino · a cozinha do mestre-cuca · lenha comida · #28
-    tesoureiro/guardar ×1/2/2 · f:tesoureiro · os cofres do tesouro · madeira metal moedas
+    tesoureiro|mordomo/guardar ×1/2/2 · f:tesoureiro · os cofres do tesouro · madeira metal moedas
     guarda/vigiar@tesouro|antecamara · guarda · o posto diante do tesouro · armas
     guarda/armar@guarda ×1/2/2 · guarda · o armeiro da guarda · madeira armas
     guarda/dormir ×2/4/6 · guarda · os catres da guarda · madeira palha
-    servente/dormir ×6/10/16 · c:servo, escriba · o alojamento do pessoal · madeira palha
+    servente|pessoal/dormir ×6/10/16 · c:servo, escriba · o alojamento do pessoal · madeira palha
     hospede/dormir ×1/2/4 · embaixador, c:preso · a ala dos hóspedes (o embaixador, o refém) · madeira tecido
     familia/dormir ×6/8/10 · governante, c:herdeiro, c:viuvo · os aposentos de quem governa · madeira tecido
     familia/cuidar · c:familia · o berço e a ama · madeira
-    escriba/arquivar ×1/2/2 · escriba, espiao · a arca das cartas e o arquivo · madeira escrita
+    escriba|arquivista/arquivar ×1/2/2 · escriba, espiao · a arca das cartas e o arquivo · madeira escrita
     escriba/escrever@escritorio|estudo|gabinete|arquivo ×2/4/4 · escriba · as mesas dos escribas · madeira escrita
     sacerdote/oficiar · sacerdote · o oratório da casa · luz incenso · #38
     medico/curar · medico, curandeiro · a mesa do médico da corte · madeira ervas · #38
     astronomo/observar · astronomo · o terraço do astrólogo · escrita · #38
     juiz/julgar · juiz · a cadeira do juízo, na audiência · madeira · #34
+    acusado/ouvir|esperar · c:preso, c:foragido · o lugar do acusado, diante do juízo · madeira · #34
+    testemunha/depor · f:testemunha · o lugar da testemunha · madeira · #34
+    escriba|secretario/escrever@audiencia|trono · escriba · a mesa do escrivão, ao lado do juízo · madeira escrita · #34
     preso/esperar · c:preso · a cela de espera · metal · #34
     governante/falar · governante, f:arauto · a varanda sobre a multidão · -
     mensageiro/entregar · correio, f:mensageiro · a mesa do mestre do correio · madeira escrita · #37
@@ -488,6 +498,10 @@
 
   module.exports = { LISTA: L, NOVOS, OFICIOS, CONDICOES, SEM_PREDIO, MATERIAIS,
     ONDAS: { '—': 'a taverna (feita)', A: 'o palácio vivido e a casa rica', B: 'as casas do povo', C: 'a lei, a guarda e as armas', D: 'o porto e o fisco', E: 'o comércio', F: 'as oficinas', G: 'a fé, o saber e os banhos', H: 'o espetáculo', I: 'o campo, a mina, a administração e a praça' },
+    // (o que uma linha espera: os materiais dela sem fonte no mundo — e, no povo dito, os que o material de escrever dele ainda pede)
+    semFonte: (G, k) => { const m = MATERIAIS[k]; return !!(m && m.sem) && !(m.bens || []).some(b => G.Eco.GOODS[b]); }, // (a good that came since — the flax — is a source)
+    pede: (r, povo) => r.precisa.concat(...r.precisa.map(k => (((MATERIAIS[k].povo || {})[povo] || {}).pede || []))),
+    espera: (G, r, povo) => module.exports.pede(r, povo).filter(k => module.exports.semFonte(G, k)),
     // (o posto q do jogo serve à linha r)
     serve: (r, q) => q.ok && (r.papel[0] === '*' || r.papel.includes(q.papel)) && (r.faz[0] === '*' || r.faz.includes(q.faz)) && (!r.fn || r.fn.includes(q.fn)),
     // (a linha vale para este tipo, neste degrau e neste povo; e quantos pede)
