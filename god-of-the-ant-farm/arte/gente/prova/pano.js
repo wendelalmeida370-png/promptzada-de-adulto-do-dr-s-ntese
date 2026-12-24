@@ -94,13 +94,20 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
       ['f', '#include <aomap_fragment>', SALA],
     ]); }; m.customProgramCacheKey = () => 'gp:pano'; return m;
   }
+  // (where the wool lies near the skin, little of the sky comes in between: how near, for each point of the skin — 1 touching, gone at four centimetres. Measured once, at rest)
+  function encosto(pele, p, I) {
+    const v = pele.geometry.attributes.position, L = 0.03, G = new Map(), k = (x, y, z) => Math.floor(x / L) * 73856093 ^ Math.floor(y / L) * 19349663 ^ Math.floor(z / L) * 83492791, poe = (x, y, z) => { const c = k(x, y, z), l = G.get(c); if (l) l.push(x, y, z); else G.set(c, [x, y, z]); };
+    for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3; if (Math.max(p[a + 1], p[b + 1], p[c + 1]) < 1.38) continue; for (const [u, q, w] of [[1, 0, 0], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.333, 0.333, 0.334]]) poe(p[a] * u + p[b] * q + p[c] * w, p[a + 1] * u + p[b + 1] * q + p[c + 1] * w, p[a + 2] * u + p[b + 2] * q + p[c + 2] * w); }
+    const o = new Float32Array(v.count); for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i), z = v.getZ(i); if (y > 1.62) continue; let m = 0.0016; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const l = G.get(k(x + a * L, y + b * L, z + c * L)); if (l) for (let j = 0; j < l.length; j += 3) { const d = (l[j] - x) ** 2 + (l[j + 1] - y) ** 2 + (l[j + 2] - z) ** 2; if (d < m) m = d; } } const d = Math.sqrt(m) / 0.04; o[i] = (1 - d) * (1 - d); }
+    return o;
+  }
   GP.parte('pano', {
     ordem: 30,
     faz(c) {
       const d = c.pac('pano:' + c.quem); if (!d) return null; const X = c.THREE, k = d.niveis[Math.min(c.nivel || 0, d.niveis.length - 1)], n = k.nv, g = new X.BufferGeometry(), p = new Float32Array(n * 3), q = GP.abre(k.v, Uint16Array), i16 = (s, z) => { const a = GP.abre(s, Int16Array), o = new Float32Array(n * z); for (let i = 0; i < o.length; i++) o[i] = a[i] / 32767; return o; };
       for (let j = 0; j < 3; j++) { const a = k.caixa[j], s = (k.caixa[j + 3] - a) / 65535; for (let i = 0; i < n; i++) p[i * 3 + j] = a + q[i * 3 + j] * s; }
       const at = (nome, a, z) => g.setAttribute(nome, new X.BufferAttribute(a, z)); at('position', p, 3); at('normal', i16(k.n, 3), 3); at('tangent', i16(k.t, 4), 4); at('uv', GP.abre(k.uv, Float32Array), 2); at('gpBorda', new Float32Array(GP.abre(k.b)), 1); g.setIndex(new X.BufferAttribute(GP.abre(k.i, Uint32Array), 1));
-      const o = new X.Mesh(g, material(c, d)); o.name = 'pano';
+      const o = new X.Mesh(g, material(c, d)); o.name = 'pano'; const pl = c.grupo.children.find(m => m.name === 'pele'); if (pl) pl.geometry.setAttribute('gpLa', new X.BufferAttribute(encosto(pl, p, g.index.array), 1));
       // (the shade it throws is thrown from seven millimetres inside: the light mesh is a little proud of the fine cloth here and there, and scratched itself with small dark triangles)
       const s = new X.MeshBasicMaterial({ color: 0, side: X.DoubleSide }); s.colorWrite = false; s.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed -= normal * 0.0070;\n'); }; s.customProgramCacheKey = () => 'gp:pano-sombra'; o.userData.sombra = s;
       // (and in the sun's own picture of the city, a palm to a point, it stands a hand and a half further from the sun than it is: the ground still has its shade, its folds are not cut by it)
