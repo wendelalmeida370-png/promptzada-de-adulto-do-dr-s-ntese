@@ -408,7 +408,7 @@ def mao_da_caneca(H, can, C=(5, 80, -52.5), inclina=0., alca=(0, .12, -1.)):
 def braco_dado(H, W=(60., 1104, 275), dorso=(0, .95, .32), polo=(.35, -1, -.35)):
     """His left forearm, given: bent across the waist with its back upward and a little to who looks, a broad flat place to lean on; the hand at its end at rest, palm to his body, half closed."""
     S = np.array([186., 1424, -20]); W = np.array(W, float); E = cotovelo(S, W, H['P']['braco_L'], H['P']['ante_L'], polo); f = nrm(W - E); Y = nrm(f + [.04, .06, -.30]); R = quadro(Y, dorso)
-    return Braco(H, dict(dedos=[None, (-3, 38, 34, 14), (0, 48, 38, 16), (5, 53, 41, 17), (9, 55, 40, 17)], polegar=dict(fora=16, palma=40, rola=92, mcp=14, ip=16), concha=.6), S, E, W, R)
+    return Braco(H, dict(dedos=[None, (-1, 38, 34, 14), (0, 48, 38, 16), (3.4, 53, 41, 17), (8, 55, 40, 17)], polegar=dict(fora=16, palma=40, rola=92, mcp=14, ip=16), concha=.6), S, E, W, R)
 
 
 def assento(H, pose):

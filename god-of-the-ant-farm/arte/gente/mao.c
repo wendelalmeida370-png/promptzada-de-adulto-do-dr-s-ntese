@@ -243,7 +243,7 @@ static F pele(F x, F y, F z, int *mat) {
      bodies joined there, however softly, left a rim round the wrist like a glove's) */
   if (A < 900) { F t = mx(q[1] - 7, 0), s = smin(d, A + .0085f * t * t, P(pulso_k)), l = A + (d - A) * sst(P(punho_de), P(punho_ate), q[1]); d = s + (l - s) * sst(-17, 5, q[2]); }
   { F t = tenar(D, x, y, z), k = .001f + P(encosta_k) * sst(0, 9, D[0].y) + P(tenar_junta) * sst(16, 0, D[0].y) * (solo * .9f + .1f); d = smin(d, t, k); F te = teia(x, y, z); d = smin(d, te, P(teia_k)); }
-  if (bf >= 0 && fabsf(d) < 6 && D[bf].y > 4) { Dedo *E = D + bf; int n = bf ? 3 : 2; F g = 0; for (int j = 2; j <= n; j++) g += pregas(bf, j, E->q[j - 1], E->q[j], OS[4 * bf + j - 1].L, E->c[j]); d -= g * sst(.2f, 1.8f, seg - best); d = miudo(x, y, z, d); if (E->q[n][1] > 0) d = unha(bf, E->q[n], OS[4 * bf + n].L, d, mat); } else d = miudo(x, y, z, d);
+  if (bf >= 0 && fabsf(d) < 6 && D[bf].y > 4) { Dedo *E = D + bf; int n = bf ? 3 : 2; F g = 0; for (int j = 2; j <= n; j++) g += pregas(bf, j, E->q[j - 1], E->q[j], OS[4 * bf + j - 1].L, E->c[j]); d -= g * sst(.2f, 1.8f, seg - best); d = miudo(x, y, z, d); if (E->q[n][1] > 0) { int era = *mat; F u = unha(bf, E->q[n], OS[4 * bf + n].L, d, mat), so = sst(.4f, 2.6f, seg - best); d += (u - d) * so; if (so < .5f) *mat = era; } } else d = miudo(x, y, z, d);
   return d;
 }
 

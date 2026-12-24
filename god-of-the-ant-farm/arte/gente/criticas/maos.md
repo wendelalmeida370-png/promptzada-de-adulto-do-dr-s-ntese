@@ -224,3 +224,20 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
    - a bola do anelar e do mínimo → dois nós, o do mínimo mais baixo e mais atrás, com uma rampa para fora
    - os dedos nasciam da palma em ângulo reto → a primeira falange mais cheia na raiz
    - a cicatriz lia-se como um pau → só a costura baixa
+58. **O repouso, com as duas peles já encostadas**
+   - um fosso escuro entre o polegar e o indicador dela → a pele entre os dois pende mais para fora e mais para baixo, como numa mão frouxa, e assenta no braço: ficou um fio de sombra
+   - as marcas no braço dele, picadas → a rede do contato mais fina (1,4 mm em vez de 2)
+   - contas: nada entra mais de 0,2 mm, as cinco polpas a menos de 0,1 mm
+59. **A mão da caneca, inteira, ao lado da de antes**
+   - as veias ainda se liam como riscos → mais largas, com a ponta a morrer aos poucos
+   - as rugas da junta dobrada em listras → uma pele esticada não tem rugas: quase somem com a dobra
+   - a luz parava em cada canto da caneca → os mesmos planos, nenhum mexido, cortados em triângulos menores e com a normal a correr
+60. **As abertas, ao lado das de antes**
+   - os dedos por dentro ainda em segmentos de cano → as rugas mais largas, mais rasas e a morrer antes dos lados
+   - riscos soltos na palma → as linhas grandes começam fora da pele do polegar; três das pequenas foram embora
+   - a unha do polegar com uma quina → recua um nada
+61. **Um arranhão entre o indicador e o médio dele, nas três mãos**
+   - de perto, uma fenda de um décimo de milímetro → a pergunta «qual é o lado de fora deste dedo» saltava de um osso para o outro no nó; agora passa devagar. A caça aos saltos dá zero
+62. **As unhas encostadas ao dedo do lado, e os dedos da mão tocada**
+   - uma fresta escura e picada ao lado das unhas do anelar e do mínimo → a unha cavava a carne do vizinho: perto dele a sua conta apaga-se
+   - um fio de carne entre o indicador e o médio, e outro entre o médio e o anelar → os dedos afastam-se grau e meio e já não se colam
