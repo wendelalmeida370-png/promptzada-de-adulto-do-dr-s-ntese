@@ -113,7 +113,9 @@ function PAGINA(G) {
     if (k === 'detalhe' && n.length >= 6) return { e: w(n[0], n[1], n[2]), a: w(n[3], n[4], n[5]), fov: n[6] || 50 };
     throw new Error(`câmera desconhecida: «${nome}»`);
   }
-  const pousa = (b, x, z, dentro) => { const v = S().villagers.get(E.body), TL = Sp.TILE; G.inSim++; try { v.sleeping = false; v.inside = dentro ? b.id : 0; v.x = x / TL; v.y = z / TL; v.tx = v.x; v.ty = v.y; v.path = null; v.moving = false; } finally { G.inSim--; } G.Avatar.attach(v, 0); G.Cam3D.attach(G.Avatar.pos(), 0); if (dentro && v.inside !== b.id) throw new Error('o corpo do estúdio ficou preso noutro prédio (um trecho mexeu nele, como o passeio): feche o estúdio e abra de novo'); };
+  // (the body stands on the photographed room's own storey: left on the ground floor, the frame's real lights went to the lamps of the room below, and every
+  // chamber upstairs came out grey at night in the studio, and in the studio alone — T-2415)
+  const pousa = (b, x, z, dentro, lv) => { const v = S().villagers.get(E.body), TL = Sp.TILE, a = S().avatar; G.inSim++; try { if (a && a.id === v.id) { a.use = null; a.lv = dentro ? lv || 0 : null; a.via = dentro ? b.id : 0; } v.sleeping = false; v.inside = dentro ? b.id : 0; v.x = x / TL; v.y = z / TL; v.tx = v.x; v.ty = v.y; v.path = null; v.moving = false; } finally { G.inSim--; } G.Avatar.attach(v, 0); G.Cam3D.attach(G.Avatar.pos(), 0); if (dentro && v.inside !== b.id) throw new Error('o corpo do estúdio ficou preso noutro prédio (um trecho mexeu nele, como o passeio): feche o estúdio e abra de novo'); };
   // the hall made whole before a picture: its plan's light baked, its pack in and decoded, the recipe's room made, the chunks about it near
   async function assenta(b, fora, max) {
     const LZ = G.Luz3D, bu = LZ ? LZ.BUDGET : 0; if (LZ) LZ.BUDGET = 400; const t0 = performance.now(); let n = 0, why = ''; cala();
@@ -138,7 +140,7 @@ function PAGINA(G) {
       for (const hora of o.horas) {
         S().time = hora / 24; S().clock += 1.01; if (G.Atmos.flush) G.Atmos.flush();
         // (the body that holds the hall open: in the hall, or on the square before the front, by the eye)
-        if (!rua) { const In = G.Interiors, s = C.s; let at = null, bd = 1e9; for (let z = -s.D / 2 + 0.4; z < s.D / 2 - 0.3; z += 0.3) for (let x = -s.W / 2 + 0.4; x < s.W / 2 - 0.3; x += 0.3) { const q = C.w(x, 0, z); if (In.cell(b, s.lv, q[0] - b.x * TL, q[2] - b.y * TL) !== In.CELL.FLOOR) continue; const e = Math.hypot(x, z - s.D * 0.2); if (e < bd) { bd = e; at = q; } } at = at || C.w(0, 0, 0); pousa(b, at[0], at[2], true); }
+        if (!rua) { const In = G.Interiors, s = C.s; let at = null, bd = 1e9; for (let z = -s.D / 2 + 0.4; z < s.D / 2 - 0.3; z += 0.3) for (let x = -s.W / 2 + 0.4; x < s.W / 2 - 0.3; x += 0.3) { const q = C.w(x, 0, z); if (In.cell(b, s.lv, q[0] - b.x * TL, q[2] - b.y * TL) !== In.CELL.FLOOR) continue; const e = Math.hypot(x, z - s.D * 0.2); if (e < bd) { bd = e; at = q; } } at = at || C.w(0, 0, 0); pousa(b, at[0], at[2], true, s.lv); }
         else { const q = L[0][1].e; pousa(b, q[0], q[2], false); }
         const ss = o.ss || 1; E.tam(320, 180); const st = await assenta(b, rua, o.max || 260); E.tam(o.w * ss, o.h * ss);
         for (const [nome, c] of L) { const t0 = performance.now(); const cam = R3.camera(); if (rua) pousa(b, c.e[0], c.e[2], false); const f0 = G.Avatar.pos ? G.Avatar.pos() : null; const foco = rua ? { X: c.e[0], Y: c.e[1] - 1.6, Z: c.e[2] } : { X: f0.X, Y: f0.Y, Z: f0.Z };
