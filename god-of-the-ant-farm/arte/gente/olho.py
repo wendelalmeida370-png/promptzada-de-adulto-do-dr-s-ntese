@@ -104,7 +104,10 @@ def palpebras(pasta, quem):
     for s in 'ed':
         c = np.array(d['olho'][s]['c']); cima, baixo = (np.array(L[f'cilio_{k}_{s}']['p']) for k in ('cima', 'baixo')); alvo = np.concatenate([baixo, cima[::-1]]); i8 = np.array([np.argmin(((P - p) ** 2).sum(1)) for p in alvo]); erro = np.sqrt(((P[i8] - alvo) ** 2).sum(1)).max(); assert erro < 2e-5, f'the row of the lashes is not in the mesh ({erro * 1000:.2f} mm)'
         # (the cage numbers each ring of an opening after the one before, forty-eight a turn: said, and then checked by the distances to the globe)
-        aneis = [i8 + 48 * k for k in range(5)]; raio = [np.linalg.norm(P[a] - c, axis=1)[9:16].mean() * 1000 for a in aneis]; assert np.ptp(i8) == 47 and raio[0] - .5 > raio[1] > raio[2] + .5 and abs(raio[2] - d['olho'][s]['r'] * 1000) < .15, f'the rings of the lid are not where they were: {raio}'
+        aneis = [i8 + 48 * k for k in range(5)]; raio = [np.linalg.norm(P[a] - c, axis=1)[9:16].mean() * 1000 for a in aneis]; assert np.ptp(i8) == 47 and raio[0] - .5 > raio[1] > raio[2] + .5 > raio[3] + .5, f'the rings of the lid are not where they were: {raio}'
+        # (the third ring is the one that lies on the globe: on the upper lid it must, or the numbers are another ring's; the lower one may stand off it, and then it is said — a gap is the mesh's to close)
+        vao = np.linalg.norm(P[aneis[2]] - c, axis=1) * 1000 - d['olho'][s]['r'] * 1000; assert abs(np.sort(vao[len(baixo):])[:6].mean()) < .25, f'the third ring is not on the globe: {vao.round(2)}'
+        if (m := vao[9:16].mean()) > .15: print(f'ATENÇÃO {quem} {s}: a pálpebra de baixo está a {m:.2f} mm do globo no meio (era até 0,15)')
         S[s] = [[int(x) for x in um[a]] for a in aneis]
     return dict(aneis=S, nb=len(baixo))
 

@@ -47,9 +47,9 @@ float gpGrao( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711
 uniform vec2 gpNF; float gpZ( float q ) { return gpLuz.w > 0.5 ? gpNF.x * gpNF.y / ( gpNF.y - q * ( gpNF.y - gpNF.x ) ) : q * gpK.z; }
 float gpSombra( vec3 p, vec3 n ) {
 	if ( gpK.x < 0.5 ) return 1.0;
-	// (where the light skims a surface it asks from a finger's breadth nearer to the lamp: the nose, the hair and the other one still stand before it, its own swellings do not)
+	// (where the light skims a surface it asks from a little nearer to the lamp — by a flame almost a finger's breadth, by the sun a third of it: more, and the light came in under the nose —: the nose, the hair and the other one still stand before it, its own swellings do not)
 	vec3 l = gpLuz.w > 0.5 ? normalize( gpLuz.xyz - p ) : gpLuz.xyz; float cs = dot( n, l );
-	vec3 u = gpUV( p + n * gpK.y * 1.6 + l * 0.012 * ( 1.0 - smoothstep( 0.08, 0.42, cs ) ) ); if ( u.x <= 0.0 || u.y <= 0.0 || u.x >= 1.0 || u.y >= 1.0 || u.z >= 1.0 ) return 1.0;
+	vec3 u = gpUV( p + n * gpK.y * 1.6 + l * ( gpLuz.w > 0.5 ? 0.009 : 0.0035 ) * ( 1.0 - smoothstep( 0.08, 0.42, cs ) ) ); if ( u.x <= 0.0 || u.y <= 0.0 || u.x >= 1.0 || u.y >= 1.0 || u.z >= 1.0 ) return 1.0;
 	float z = gpZ( u.z ), pt = gpLuz.w > 0.5 ? gpK.y * z * 2.0 / ( gpNF.x + gpNF.y ) : gpK.y;   // (how deep it is, and how wide a point of the picture is there: metres)
 	float a = gpGrao( gl_FragCoord.xy ) * 6.2831853, px = 1.0 / ${LADO}.0, b = 0.0, nb = 0.0; mat2 R = mat2( cos( a ), sin( a ), - sin( a ), cos( a ) );
 	float viz = clamp( gpK.w * 0.12 / pt, 2.0, 24.0 );
