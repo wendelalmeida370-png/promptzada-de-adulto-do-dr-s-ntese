@@ -88,7 +88,7 @@ de onde; quem está fora; se há alguém com medo por ele. Se só se puder dizer
 
 **Um lugar, e não quatro prédios.** A linha do mar corre da esquerda para a direita. Em terra, lado a lado, com a porta para o cais: o
 estaleiro, a doca, a alfândega, o armazém; depois a rua, que desce até a beira. Na água rasa, à frente deles, o cais. A folha de cada
-povo mostra o lugar inteiro no degrau rico: é o alvo, não a condição. **Em quase nenhum mundo pronto cabem os quatro** (armazém, alfândega e
+povo mostra o lugar inteiro no degrau rico: é o alvo, não a condição. **Em menos de metade das docas de hoje cabem os quatro** (armazém, alfândega e
 estaleiro de 8 m juntos cabem em 16 de 38 docas, 23 derrubando o que a cidade já deixa derrubar [M §2]); o porto é bonito com o que
 couber, porque o cais, a fila de proas, os dez lugares e a peça do povo não pedem terra: há raso para 8 × 8 m diante de **todas as 38** [M §2].
 
@@ -165,9 +165,9 @@ cima, pelo terraço; o selo de barro no nó de cada saco.
 
 ![Asteca](onda-d/asteca.png)
 
-**Ao chegar.** Não há mastro nenhum. A água é um chão, e dela sobem quatro degraus brancos, baixos, de dezesseis metros. As canoas de
-proa quadrada encostam lado a lado, tão juntas que se anda de uma a outra. O olho vai ao branco, ao vermelho dos fardos, e para numa
-choça de palha: dois homens sentados e os cestos da parte.
+**Ao chegar.** Não há mastro nenhum. A água é um chão, na bruma, e dela sobem quatro degraus brancos, baixos, de dezesseis metros. As canoas
+de proa quadrada encostam lado a lado, carregadas de milho e de fruta. O olho segue a linha branca, passa pelo homem com o fardo preso à testa e
+para numa choça de palha: o guarda e os cestos da parte.
 
 **A peça.** O embarcadouro branco e a **casa da parte**. O plano dizia que o asteca não tinha alfândega; tinha. Cortés viu choças à entrada
 da cidade, onde guardas tiravam uma parte de cada coisa que chegava [H §0.1]. Não há balança: conta-se e mede-se. A medida falsa que os
@@ -180,8 +180,8 @@ juízes partiram está pendurada no esteio, à vista. **O que mais é só daqui:
 
 ![Nórdico](onda-d/nordico.png)
 
-**Ao chegar.** Uma colina de relva com uma boca, e, na boca, a proa curva de um navio comprido demais para ela. À frente, um cais largo
-de troncos onde se vende: aqui o cais era o mercado [H §7]. Peixe a secar, contra um céu frio.
+**Ao chegar.** Uma colina de relva com uma boca, e, na boca, a proa curva de um navio comprido demais para ela, com os escudos pendurados. À
+frente, um cais largo de troncos onde se vende: aqui o cais era o mercado [H §7]. Atrás, a montanha e um céu frio.
 
 **A peça.** O barracão de turfa, com o navio de treze metros a dormir e a proa de fora. **O que mais é só daqui:** os pés do cais, caixas
 de tronco cheias de pedra; o banco do homem do chefe, que escolhe primeiro o que quer comprar; os barcos puxados na praia; a peça mais
@@ -194,8 +194,9 @@ quente do porto, o fogo comprido da doca, com as redes por cima.
 
 ![Primeiras cidades](onda-d/classico.png)
 
-**Ao chegar.** Barro, junco e sol. Barcos de feixes de pontas erguidas; um monte de lingotes de cobre, abertos como couro de boi; uma
-porta baixa fechada com um selo de barro. E, encostada na parede, uma fila de pedras furadas.
+**Ao chegar.** Barro e sol. Aos seus pés, um monte de lingotes de cobre, abertos como couro de boi. O olho sobe pela fila de pedras furadas
+encostadas à parede, uma, duas, sete, doze, até a porta com o selo de barro, onde um homem confere o nó. À direita, dois barcos de junco de
+pontas erguidas, sobre a água parada.
 
 **A peça.** A fila das âncoras. Cada viagem comprida que voltou deixa ali a sua, até dezesseis; as mais velhas entram na parede. Em Ugarite
 estavam assim, no templo [H §0.9]. Uma cidade sem marinheiros tem a parede lisa; não precisa de mais nada para se saber. **O que mais é só daqui:** os
@@ -269,7 +270,7 @@ nascença de ninguém, nem o `G.Urban.peek`, nem o `valueAt`.
 | **a viagem** | `v.st.viagens`, a memória da doca (`b.voltas`, novo) | nas primeiras cidades, a fila de âncoras; nos outros, o sulco da corda no cabeço | a parede; a face | o navegador, o bardo |
 | **a lei** | a alfândega de pé, o lugar `i:` do livro | o depósito com o que foi tomado; vazio, a grade aberta | a alfândega | o fiscal, o contrabandista |
 | **a guarda** | uma ronda que passa no cais, ou alguém acordado na doca; o combustível do povo | a lanterna acesa, nos trechos da ronda; um trecho sem nenhuma | os postes | o pirata |
-| **quem espera** | o par, a mãe, o filho de quem está a bordo (`Nv.aboardOf`, `G.Vg.kin`), à hora da volta | uma pessoa no banco ou de pé, virada para a água | o banco da ponta | o corpo |
+| **quem espera** | o par, a mãe, o filho de quem está a bordo (`Nv.aboardOf`, `G.Lacos.kin`), à hora da volta | uma pessoa no banco ou de pé, virada para a água | o banco da ponta | o corpo |
 | **a maré** | `Sea.tide()` (`sea.js:248`) | a faixa escura e verde nas estacas e no muro; a prancha mais ou menos deitada | a face | quem marisca |
 
 **Uma causa inventada a menos em cada canto.** Saem do jogo na mesma onda: o guindaste que o deus pinta em toda doca (`arch.js:909–930`), as
@@ -277,7 +278,8 @@ caixas e os barris à porta do armazém (`harbor.js:164–165`), as três caixas
 cheia (`fx3d.js:628–655`), os varais que aparecem sem rede (`fishers.js`, `drawRack`; `props3d.js:582–592`) [V §7].
 
 **O breu.** O mundo não tem piche. Tem lenha. Um casco grande custa 28 de madeira; **duas delas** queimam devagar no forno do estaleiro,
-com o seu nome no livro (`breu`), e só depois disso o casco escurece. O total que o povo paga não muda. Betume, chumbo e cera de lacre
+com o seu nome no livro (`breu`), e só depois disso o casco escurece. O total que o povo paga não muda. No asteca e nas primeiras cidades não há breu: o
+tronco e o junco ficam claros. Betume, chumbo e cera de lacre
 não há, e não se fingem: o barco de junco é claro, o peso da rede é de barro ou pedra, o selo é de barro.
 
 ### 3.3 Quando duas causas querem o mesmo lugar
@@ -714,7 +716,7 @@ O zero é a linha do mar, na quina esquerda do estaleiro. O **x** corre ao longo
 | a rua | 32 a 36 | −12 a 0 | desce até a beira; é por ela que se chega |
 | o cais | 8 a 40 | 0 a 8 | quatro módulos de 8 × 8; oito casas de 4 na face |
 | os cabeços | na face | 7,7 | dois por vaga, a 0,62 da largura do casco de cada lado do eixo |
-| o pé da vaga | o eixo | 7,4 | onde a tripulação embarca: `quaySpot` 0 a 4 |
+| o pé da vaga | o eixo | 7,4 | onde a tripulação embarca (os números de `quaySpot`, 0 a 14, ficam os mesmos) |
 | a proa | o eixo | 8,35 | a prancha vai do 6,6 ao 10,6 |
 | os navios a fundear | — | 24 em diante | a 6 m um do outro, dentro do mesmo mar |
 
@@ -731,7 +733,7 @@ porta há um ou dois degraus de 0,18, da forma, onde é preciso: o corpo do joga
 |---|---|---|---|
 | canoa, jangada | 4 × 1,1 | 1,55 | 5 m |
 | pesca | 5 × 1,8 | 2,6 | 6 m |
-| explorador | 11 × 3,4 | 4,4 | 12 m |
+| explorador | 11 × 3,2 | 4,4 | 12 m |
 | mercante, transporte | 13 × 3,8 a 4 | 4,6 a 5 | 14 m, com 0,9 de fundo |
 | guerra | 15 × 4 | 5 | 16 m |
 
@@ -758,7 +760,8 @@ Onze balizas entre a proa e a popa; meia largura `B/2 · (1 − |2u−1|^2,4)^0,
 | até 0,85 | **só agora** as costelas | as travessas, o tirante | as bordas finas | as travessas | 1 |
 | até 1 | convés, breu, mastro ao lado | a cabine, o leme | a vara, o cesto | a âncora | 0 |
 
-No norte as tábuas sobrepõem-se 4 cm. A pilha é sempre `custo × (1 − s.prog)`. O breu queima entre 0,70 e 0,85.
+**O barco de junco** das primeiras cidades é a jangada e a canoa; os cascos maiores são de tábua, como no Mediterrâneo, porque o que o
+livro gasta neles é madeira. O feixe só aparece onde o povo tem a fibra (a frente Y). No norte as tábuas sobrepõem-se 4 cm. A pilha é sempre `custo × (1 − s.prog)`. O breu queima entre 0,70 e 0,85.
 
 ### 11.5 O guindaste
 
@@ -768,8 +771,8 @@ de um navio na vaga ao alcance de 7 m. Os raios da roda são vigas em «#», nun
 
 ### 11.6 Quem espera (a vontade `esperar-mar`)
 
-`G.Vg.want('esperar-mar', { urge, pri: 1, go })`. **Quem:** o par, o pai ou a mãe, e um filho de 6 a 13 anos com um adulto, de quem está a bordo de um navio **desta** doca.
-**Quando:** pescador, de 0,56 a 0,68; viagem, de 0,66 a 0,80, a partir do dia em que `Nv.espera(s).conta` acaba. **Quantos:** um por navio e quatro por cais (na metrópole de hoje, seis pessoas a
+`G.Vg.want('esperar-mar', { urge, pri: 1, go })`. **Quem:** o par, o pai ou a mãe, e um filho de 6 a 13 anos com um adulto, de quem está a bordo de um navio **desta** doca (pelo `G.Lacos.kin`, só leitura).
+**Quando:** pescador, de 0,56 a 0,68; viagem, de 0,66 a 0,80, a partir do dia em que `Nv.espera(s).conta` acaba. **Quantos:** uma pessoa (ou uma com a criança) por navio e quatro por cais (na metrópole de hoje, seis pessoas a
 bordo à meia-noite [V §0.5]). **O que impede:** a fome, a doença, as mãos ocupadas, a chuva forte, a guerra à porta, 25 casas de distância, a família do corpo. **O que faz:** senta-se no
 `banco-ponta` ou fica na marca; quando o navio dela entra a menos de 40 casas, levanta-se; quando ele encosta, vai ao pé da vaga, e os dois voltam juntos. Passado o prazo, vai um dia em
 três, até a notícia ou o luto. Nada é sorteado: o dia é do `G.hash`.
