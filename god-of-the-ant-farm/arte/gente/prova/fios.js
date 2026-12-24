@@ -54,9 +54,9 @@ void fiLuzes( vec3 l, vec3 v, vec3 n, vec3 col, inout vec3 dif, inout vec3 esp )
 	float j = ( fiN - 0.5 ) * 0.10, nl = dot( n, l );
 	// the first: white, narrow, toward the root
 	float f1 = 0.046 + 0.954 * pow( 1.0 - sqrt( saturate( 0.5 + 0.5 * dot( v, l ) ) ), 5.0 );
-	float R = fiG( 0.115, sl + sv + 0.085 + j ) * 0.25 * ch * f1 * 1.9;
+	float R = fiG( 0.115, sl + sv + 0.085 + j ) * 0.25 * ch * f1 * ( 1.9 - 0.9 * fiAlvura );
 	// the second: the colour of the strand, wider, toward the tip, broken strand by strand
-	vec3 c2 = pow( fiCor, vec3( 0.8 / max( cd, 0.3 ) ) ); c2 *= 1.0 / ( 1.0 + 2.5 * dot( c2, vec3( 0.333 ) ) );
+	vec3 c2 = pow( fiCor, vec3( 0.8 / max( cd, 0.3 ) ) ); c2 *= 1.0 / ( 1.0 + 2.5 * dot( c2, vec3( 0.333 ) ) ) * ( 1.0 - 0.35 * fiAlvura );
 	float TRT = 0.7 * fiG( 0.21, sl + sv - 0.13 + j * 2.2 ) * exp( 17.0 * cf - 16.78 ) * ( 0.35 + 1.3 * fiHash( floor( fiN * 23.0 ), 3.0 ) ) + fiG( 0.24, sl + sv - 0.12 + j * 2.0 ) * 0.055 * ch;
 	// through the lock, against the light
 	float TT = fiG( 0.17, sl + sv - 0.04 + j ) * exp( - 3.65 * cf - 3.98 ) * 1.6;
