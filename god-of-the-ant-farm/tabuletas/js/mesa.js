@@ -322,8 +322,9 @@
   // furo: o resto escurece · gesto [de, para]: uma luz mostra o caminho do dedo · botao null: quem fecha é o que se faz (toque: ou um toque em qualquer lugar)
   Me.conselho = (texto, o) => new Promise(ok => {
     o = o || {}; const e = M.el.mestre; if (!e) return ok(); if (e.classList.contains('viva')) Me.calaConselho(); const vez = M.vez;
-    const lugar = n => n === 'sel' ? (M.sel ? daCarta(M.sel) : null) : Me.onde(n), a = o.alvo ? lugar(o.alvo) : null; const cima = a ? a.y + a.h / 2 > M.L.y0 + M.L.H * .44 : true;
-    e.innerHTML = (a ? `<div class="mz-aro ${o.furo ? 'furo' : ''}"></div>` : o.furo ? '<div class="mz-meialuz"></div>' : '') + (o.gesto ? '<div class="mz-dedo"></div>' : '') +
+    const um = n => n === 'sel' ? (M.sel ? daCarta(M.sel) : null) : Me.onde(n), lugar = n => { if (!Array.isArray(n)) return um(n); const l = n.map(um).filter(Boolean); if (!l.length) return null; const x = Math.min(...l.map(q => q.x)), y = Math.min(...l.map(q => q.y));
+      return { x, y, w: Math.max(...l.map(q => q.x + q.w)) - x, h: Math.max(...l.map(q => q.y + q.h)) - y }; }, a = o.alvo ? lugar(o.alvo) : null; const cima = a ? a.y + a.h / 2 > M.L.y0 + M.L.H * .44 : true;
+    e.innerHTML = (a ? `<div class="mz-aro ${o.furo ? 'furo' : ''}"></div>` : o.furo && !o.toque ? '<div class="mz-meialuz"></div>' : '') + (o.gesto ? '<div class="mz-dedo"></div>' : '') +
       `<div class="mz-conselho ${cima ? 'cima' : 'baixo'}"><span class="medalhao">${M.rosto('romano', 'velho')}</span><div ` +
         `class="painel"><p>${esc(texto)}</p>${o.botao === null ? '' : `<button class="botao menor ouro">${esc(o.botao || 'Certo')}</button>`}</div></div>`;
     // o aro anda com aquilo que aponta (a tabuleta sobe quando se escolhe)

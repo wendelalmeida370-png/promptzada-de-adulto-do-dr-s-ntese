@@ -121,7 +121,7 @@
     E.sub0.setAttribute('aria-label', 'O seu submundo: ' + s + ' tabuletas'); };
 
   // a frase do meio: o porquê, em poucas palavras. Fica até a próxima
-  M.frase = (html, tom) => { const e = E.frase; if (!html) { e.classList.remove('viva'); return; } e.firstChild.innerHTML = html; e.dataset.tom = tom || '';
+  M.frase = (html, tom) => { const e = E.frase; if (!html) { e.classList.remove('viva'); return; } e.firstChild.innerHTML = html.replace(/^(<b>)?[a-zà-ú]/, q => q.toUpperCase().replace('<B>', '<b>')); e.dataset.tom = tom || '';
     e.classList.remove('viva'); void e.offsetWidth; e.classList.add('viva'); };
   // a fita com o nome do poder, em cima da tabuleta de quem o faz
   M.fita = (html, x, y, cor) => { const f = el('mz-fita', 'div', `<span class="fita">${html}</span>`); f.style.left = px(T.prende(x, 96 * M.L.u, M.L.W - 96 * M.L.u));
@@ -145,7 +145,8 @@
     e.classList.remove('viva'); void e.offsetWidth; e.classList.add('viva'); if (calou) calou(); let vivo = 1; calou = () => { vivo = 0; }; const vez = M.vez;
     M.anda(seg || Math.max(2.4, txt.length * .062), null, null, true).then(() => { if (vivo && vez === M.vez) e.classList.remove('viva'); }); };
   // as letras grandes: «Última rodada», a vitória
-  M.grande = async (titulo, linha, cls, seg) => { const e = E.grande; e.className = 'mz mz-grande ' + (cls || '');
+  M.grande = async (titulo, linha, cls, seg) => { const e = E.grande; M.frase('');   // (a faixa apaga a frase: nunca duas falas no mesmo lugar)
+    e.className = 'mz mz-grande ' + (cls || '');
     e.innerHTML = `<div><h2><span>${esc(titulo)}</span></h2>${linha ? `<p>${esc(linha)}</p>` : ''}</div>`; void e.offsetWidth; e.classList.add('viva');
     if (seg) { await M.dorme(seg); e.classList.remove('viva'); await M.dorme(.25); } };
   M.semGrande = () => E.grande.classList.remove('viva');
@@ -154,7 +155,7 @@
   M.pergunta = (o) => new Promise(fim => {
     if (M.fechaPergunta) M.fechaPergunta(null); const e = E.pergunta; const antes = document.activeElement;
     e.innerHTML = `<div class="mz-folha painel ${o.cls || ''}" role="dialog" aria-modal="true" ` +
-      `aria-label="${esc(o.titulo)}"><h3>${esc(o.titulo)}</h3>${o.texto ? `<p>${esc(o.texto)}</p>` : ''}${o.html || ''}<div ` +
+      `aria-label="${esc(o.titulo)}"><h3>${esc(o.titulo)}</h3>${o.texto ? `<p>${esc(o.texto.replace(/^[a-zà-ú]|[.!?] [a-zà-ú]/g, q => q.toUpperCase()))}</p>` : ''}${o.html || ''}<div ` +
         `class="mz-opcoes">${(o.opcoes || []).map(b => `<button class="botao ${b.cls || ''}" data-id="${esc(b.id)}" ` +
           `${b.nao ? 'disabled' : ''}><span>${esc(b.nome)}</span>${b.porque ? `<small>${esc(b.porque)}</small>` : ''}</button>`).join('')}</div></div>`;
     e.classList.add('viva'); M.perguntando = o; const sai = id => { if (!M.fechaPergunta) return; M.fechaPergunta = null; M.perguntando = null; e.classList.remove('viva');

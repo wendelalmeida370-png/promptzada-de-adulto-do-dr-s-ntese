@@ -91,8 +91,10 @@
 
   // a oferenda desce, pousa e diz o seu jeito numa frase
   const poeOferenda = (chave, i) => { const g = T.tenta('mesa.oferenda', () => T.Oferendas.nova(chave)) || new THREE.Group(); const a = M.altarV();
-    const topo = T.Cena.Lugar && T.Cena.Lugar.topo || 0; const fila = [[0, 0], [-.42, -.34], [.42, -.34], [0, -.5], [-.62, .1], [.62, .1]][i % 6];
-    g.position.set(a.x + fila[0], a.y + topo, a.z + fila[1]); g.scale.setScalar(i ? .72 : 1.12); T.Cena.cena.add(g); return { g, chave, y: g.position.y, base: g.scale.x }; };
+    const topo = T.Cena.Lugar && T.Cena.Lugar.topo || 0; const fila = [[0, .1], [-.62, -.42], [.62, -.42], [0, -.72], [-.86, .1], [.86, .1]][i % 6];
+    g.position.set(a.x + fila[0], a.y + topo, a.z + fila[1]); g.scale.setScalar(i ? .95 : 1.6);
+    // a câmara olha muito de cima: a coisa se inclina para trás até se ver de frente (a coroa é uma coroa, não um botão)
+    const d = T.Cena.camera.getWorldDirection(new THREE.Vector3()), cai = -Math.max(0, Math.asin(-d.y) - .36), dentro = new THREE.Group(); for (const q of g.children.slice()) if (q.name !== 'pe') dentro.add(q); dentro.rotation.x = cai; g.add(dentro); T.Cena.cena.add(g); return { g, chave, y: g.position.y, base: g.scale.x }; };
   P.rodada = async p => {
     M.rodada = p.r; M.vale = p.vale; M.raiz.classList.remove('lutando'); if (M.baixa) { M.baixa = 0; M.arruma(); } M.frase('');
     const o = T.Regra.oferenda(p.oferenda) || { nome: p.oferenda, texto: '', v: 0 }; M.olho('mesa', .7); M.dizAltar(null); M.tensiona(); M.dizCaminho();
@@ -100,8 +102,8 @@
     if (tudo) { M.som(p.r === 7 ? 'ultima' : 'fita'); if (p.r === 7) M.efeito('ultima', { para: M.altarV() });
       await M.grande(tudo[0], tudo[1], 'alto' + (p.r === 7 ? ' perigo' : ''), p.r === 1 ? 1.9 : 1.6); }
     // as que ficaram dos empates se afastam para dar lugar
-    M.of.forEach((x, i) => { const novo = [[-.42, -.34], [.42, -.34], [0, -.5], [-.62, .1], [.62, .1]][i % 5], a = M.altarV(), de = x.g.position.clone(), s0 = x.g.scale.x;
-        M.anda(.4, k => { x.g.position.set(de.x + (a.x + novo[0] - de.x) * k, x.y, de.z + (a.z + novo[1] - de.z) * k); x.g.scale.setScalar(s0 + (.72 - s0) * k); }); });
+    M.of.forEach((x, i) => { const novo = [[-.62, -.42], [.62, -.42], [0, -.72], [-.86, .1], [.86, .1]][i % 5], a = M.altarV(), de = x.g.position.clone(), s0 = x.g.scale.x;
+        M.anda(.4, k => { x.g.position.set(de.x + (a.x + novo[0] - de.x) * k, x.y, de.z + (a.z + novo[1] - de.z) * k); x.g.scale.setScalar(s0 + (.95 - s0) * k); }); });
     const x = poeOferenda(p.oferenda, 0); M.of.push(x); const y1 = x.y; x.g.position.y = y1 + 3.4; M.som('desce-oferenda', { ate: .55 });
     T.tenta('mesa.brasas', () => T.Cena.brasas(M.brasas = .35 + .12 * o.v));
     M.efeito('oferenda-desce', { para: V(x.g.position.x, y1, x.g.position.z), forca: o.v });

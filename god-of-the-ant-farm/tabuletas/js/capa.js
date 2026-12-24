@@ -11,8 +11,8 @@
   let l = [], larga = null, vez = 0;
   // onde fica cada uma nesta tela: em pé, juntas e um pouco umas sobre as outras; no largo, com folga
   const lugar = i => {
-    const pe = T.Cena.rel < 1, k = i - 2.5, s = pe ? .70 : .86, x = k * (pe ? .55 : .93), f = Math.abs(k) / 2.5;
-    return { s, x, z: (pe ? -1.62 : -1.75) + f * f * (pe ? .62 : .95), ry: -k * (pe ? .115 : .15), y: .7 * s * Math.cos(.13) + .02 };
+    const pe = T.Cena.rel < 1, k = i - 2.5, s = pe ? .98 : .95, x = k * (pe ? .60 : 1.0), f = Math.abs(k) / 2.5;
+    return { s, x, z: (pe ? -1.75 : -1.75) + f * f * (pe ? .5 : .95), ry: -k * (pe ? .115 : .15), y: .7 * s * Math.cos(.13) + .02 };
   };
   const quadro = (dt, t) => {
     for (const o of l) {
@@ -44,5 +44,5 @@
     if (!K.viva) return false; const o = T.Cena.pega(x, y, l.map(q => q.t)); const q = o && l.find(p => p.t === o); if (!q || q.salto > 0) return !!q;
     q.salto = 1; q.gira = 1; q.chama = 1; T.Cena.agita(2); const c = T.CARTAS[SEIS[q.i]]; T.tenta('capa.som', () => { T.Som.toca('pega', { povo: c.povo, vol: .7 }); T.Som.toca(c.p, { povo: c.povo, vol: .5, em: .25 }); }); return true;
   };
-  T.ouve('tela', n => { if (n === 'titulo') K.poe(); else if (n) K.tira(); });
+  T.ouve('tela', n => { if (n === 'titulo') K.poe(); else K.tira(); });
 })(window.T = window.T || {});

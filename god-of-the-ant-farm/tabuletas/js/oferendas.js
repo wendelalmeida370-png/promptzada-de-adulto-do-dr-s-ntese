@@ -226,10 +226,15 @@ void main() {
     const p = new THREE.PMREMGenerator(R), rt = p.fromScene(q, .015); p.dispose(); g.dispose(); M.forEach(m => m.material.dispose()); refl = { R, t: rt.texture }; const m = materia();
       m.envMap = rt.texture; m.needsUpdate = true; return rt.texture;
   };
+  let msombra = null; const sombra = () => { if (msombra) return msombra; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), q = x.createRadialGradient(64, 64, 6, 64, 64, 64);
+    q.addColorStop(0, 'rgba(22,8,2,.92)'); q.addColorStop(.45, 'rgba(22,8,2,.74)'); q.addColorStop(.75, 'rgba(22,8,2,.26)'); q.addColorStop(1, 'rgba(22,8,2,0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; msombra = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }); msombra.userData.fica = 1; return msombra; };
   O.luzes = luzes;
   O.nova = chave => {
     if (T.Cena && T.Cena.renderer) T.tenta('oferenda.luzes', () => luzes(T.Cena.renderer)); const G = new THREE.Group(); G.name = 'oferenda:' + chave;
       const k = O.MODELOS[chave] ? chave : 'taca', d = O.geo(k), m = new THREE.Mesh(d.g, materia()); m.castShadow = m.receiveShadow = true; G.add(m);
+    // a sombra larga do pé: sem ela o ouro se perde no disco aceso do altar
+    const so = new THREE.Mesh(placa, sombra()); so.rotation.x = -Math.PI / 2; so.position.y = .012; so.scale.setScalar(1.16); so.renderOrder = 2; so.name = 'pe'; G.add(so);
     for (const [x, y, z, l, h, f] of d.chamas) { const c = O.chama(l, h, f); c.position.set(x, y, z); G.add(c); }
     G.userData.oferenda = chave; G.userData.solta = () => { G.traverse(q => { if (q.userData.chama) q.material.dispose(); }); }; return G;
   };

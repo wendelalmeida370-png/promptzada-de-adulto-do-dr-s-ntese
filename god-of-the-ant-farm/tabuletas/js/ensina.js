@@ -11,7 +11,7 @@
 (function (T) {
   const N = T.Ensina = { passo: '', viva: false };
   // o placar que elas fazem: 1, 2, 4, 6 a 0; o trovão devolve 6 a 6; o milagre, 9 a 6; a Coroa, 13 a 6
-  const EU = ['classico.gilgamesh', 'egipcio.horus', 'grego.minotauro', 'grego.hidra', 'nordico.thor', 'grego.medusa', 'asteca.quetzalcoatl', 'grego.perseu', 'egipcio.ra', 'nordico.fenrir',
+  const EU = ['grego.minotauro', 'egipcio.horus', 'classico.gilgamesh', 'nordico.thor', 'grego.hidra', 'grego.medusa', 'asteca.quetzalcoatl', 'grego.perseu', 'egipcio.ra', 'nordico.fenrir',
     'romano.lupa', 'asteca.tonatiuh', 'classico.inanna', 'nordico.odin', 'romano.marte', 'egipcio.isis'];
   const ELE = ['grego.ciclope', 'classico.ereshkigal', 'romano.pretoriano', 'nordico.jotunn', 'romano.jupiter', 'asteca.cipactli', 'classico.humbaba', 'egipcio.sobek', 'egipcio.carro', 'classico.talo',
     'romano.fauno', 'romano.legionario', 'romano.triunfo', 'grego.hoplita', 'egipcio.medjay', 'nordico.einherjar'];
@@ -21,22 +21,24 @@
 
   // cada rodada: a que se joga, o que se diz antes, e o que se diz quando ela está escolhida
   const RODADAS = [null,
-    { id: EU[0], pega: 'Toque na mais forte da sua mão: Gilgamesh, força 8.', joga: 'Agora, jogue. Sem medo.' },
-    { id: EU[1], pega: 'Hórus tem força 6 e um poder. Pegue-o.', joga: 'Golpe 2: a outra perde 2 de força. Jogue.' },
-    { id: EU[2], antes: ['Leia a oferenda: hoje, toda criatura tem +2.', 'altar'], pega: 'O Minotauro é uma criatura. Feliz coincidência.', joga: 'Força 6, mais 2 do Touro. Jogue.' },
-    { id: EU[3], acesa: 1, antes: ['Toda rodada, uma chama nova no seu braseiro.', 'braseiro'], pega: 'A Hidra tem força 4. Fraquinha? Pegue.', acende: 'Acenda: gasta uma chama e ganha +4.', joga: 'Ficou com 8. Jogue antes que esfrie.' },
-    { id: EU[4], pega: 'Ouviu o trovão? Pegue Thor. Quero ver uma coisa.', joga: 'Jogue Thor. Confie em mim.' },
-    { id: EU[5], milagre: 1, antes: ['Seis a seis. Hora do milagre: um só por partida.', 'milagre'], armar: 'Toque no seu milagre.', arma2: 'Vencendo, +2 de glória. Use agora.', pega: 'Medusa olha, e a outra perde 2. Pegue.', joga: 'O milagre está armado. Jogue.' },
-    { livre: 1, antes: ['Última rodada: a Coroa vale 4. Quem levar, ganha.', 'altar'], dobro: 'Está confiante? Puxe o nó: a partida vale o dobro.', dobro2: 'Eu posso aceitar, ou entregar. Puxe.', pega: 'Agora é com você. As fortes estão aí.', joga: 'É esta? Então jogue.' },
+    { id: 'classico.gilgamesh', pega: 'Toque na mais forte da sua mão: Gilgamesh, força 8.', joga: 'Agora, jogue. Sem medo.' },
+    { id: 'egipcio.horus', pega: 'Hórus tem força 6 e um poder. Pegue-o.', joga: 'Golpe 2: a outra perde 2 de força. Jogue.' },
+    { id: 'grego.minotauro', antes: ['Leia a oferenda: hoje, toda criatura tem +2.', 'altar'], pega: 'O Minotauro é uma criatura. Feliz coincidência.', joga: 'Força 6, mais 2 do Touro. Jogue.' },
+    { id: 'grego.hidra', acesa: 1, antes: ['Toda rodada, uma chama nova no seu braseiro.', 'braseiro'], pega: 'A Hidra tem força 4. Fraquinha? Pegue.', acende: 'Acenda: gasta uma chama e ganha +4.', joga: 'Ficou com 8. Jogue antes que esfrie.' },
+    { id: 'nordico.thor', pega: 'Ouviu o trovão? Pegue Thor. Quero ver uma coisa.', joga: 'Jogue Thor. Confie em mim.' },
+    { id: 'grego.medusa', milagre: 1, antes: ['Seis a seis. Hora do milagre: um só por partida.', 'milagre'], armar: 'Toque no seu milagre.', pega: 'Medusa olha, e a outra perde 2. Pegue.', joga: 'O milagre está armado. Jogue.' },
+    { livre: 1, antes: ['Última rodada: a Coroa vale 4. Quem levar, ganha.', 'altar'], dobro: 'Está confiante? Puxe o nó: a partida vale o dobro.', pega: 'Agora é com você. As fortes estão aí.', joga: 'É esta? Então jogue.' },
   ];
   const FRACAS = f => T.CARTAS[f].f < 7;
 
   N.comeca = async () => {
     if (N.viva) return 'pulou'; N.viva = true; let pulou = false, larga = [], botao = null; const Me = T.Mesa, M = T._M, eu = N.viva = {}; const vivo = () => N.viva === eu && !pulou;
-    const fala = (txt, alvo, o) => vivo() ? Me.conselho(txt, Object.assign({ alvo, furo: 1 }, o || {})) : Promise.resolve();
+    // quem já sabe sai com um toque, a qualquer hora: a saída anda pendurada no pergaminho
+    botao = document.createElement('button'); botao.className = 'mz-pula'; botao.textContent = 'Já sei jogar'; botao.onclick = ev => { ev.stopPropagation(); if (N.pula) N.pula(); };
+    const fala = (txt, alvo, o) => { if (!vivo()) return Promise.resolve(); const p = Me.conselho(txt, Object.assign({ alvo, furo: 1 }, o || {})), e = M.el.mestre.querySelector('.mz-conselho'); if (e && N.passo !== 'fim') e.appendChild(botao); return p; };
     const aponta = (passo, txt, alvo, gesto) => { if (!vivo()) return; N.passo = passo; T.diz('ensina', passo); fala(txt, alvo, { botao: null, gesto }); };
     // uma frase que fica o tempo de ser lida e se vai; o toque a apressa
-    const conta = async (txt, alvo) => { if (!vivo()) return; N.passo = 'conta'; const p = fala(txt, alvo, { botao: null, toque: 1 }); M.dorme(1.1 + txt.length * .042).then(() => Me.calaConselho()); await p; };
+    const conta = async (txt, alvo) => { if (!vivo()) return; N.passo = 'conta'; const p = fala(txt, alvo, { botao: null, toque: 1, furo: 0 }); M.dorme(1.1 + txt.length * .042).then(() => Me.calaConselho()); await p; };
     let r = 0, disse = null;                                 // disse: o que se está pedindo agora
     const R = () => RODADAS[r] || {};
     const pede = async () => {
@@ -44,8 +46,9 @@
       let k; if (x.milagre && !M.armado) k = M.perguntando ? 'arma2' : 'armar'; else if (x.dobro && !N.dobrou) k = M.perguntando ? 'dobro2' : 'dobro';
       else if (!sel || (!x.livre && sel.id !== x.id)) k = 'pega'; else if (x.acesa && !sel.acesa) k = 'acende'; else k = 'joga';
       const ch = k + (sel ? sel.id : ''); if (disse === ch) return; disse = ch;
-      const alvo = { arma2: '.mz-pergunta .botao.ouro', armar: 'milagre', dobro: 'no', dobro2: '.mz-pergunta .botao', pega: x.livre ? 'mao' : x.id, acende: 'acender', joga: 'jogar' }[k]; N.alvo = alvo;
-      aponta(k, x[k], alvo, k === 'joga' ? ['sel', 'altar'] : null);
+      if (k === 'arma2' || k === 'dobro2') { Me.calaConselho(); N.passo = k; N.alvo = k === 'arma2' ? '.mz-pergunta .botao.ouro' : '.mz-pergunta .botao'; return; }   // (o pergaminho já diz)
+      const alvo = { armar: 'milagre', dobro: 'no', pega: x.livre ? 'mao' : x.id, acende: 'acender', joga: 'jogar' }[k]; N.alvo = alvo;
+      aponta(k, x[k], k === 'joga' || k === 'acende' ? ['sel', 'painel'] : alvo, k === 'joga' ? ['sel', 'oferenda'] : k === 'acende' ? ['braseiro', 'sel'] : null);
     };
     const roteiro = {
       semTroca: 1, mudo: 1, semDobrar: 0, opcoes: { montes: [EU, ELE], caminho: CAMINHO.slice(), dono: 0 },
@@ -76,8 +79,6 @@
       const g = T.Guarda.g; if (Me.ajusta) Me.ajusta({ ligeiro: false });
       const jogo = Me.partida({ voce: { povo: 'romano', baralho: EU.slice(), nome: 'Você' }, outro: { povo: 'romano', baralho: ELE.slice(), nome: 'o Velho', rosto: 'velho', jeito: T.Jornada.RIVAIS.velho.jeito }, semente: 'a primeira mesa',
         casa: null, forca: 1, lugar: 'A primeira partida', destinos: Object.keys(g.destinos || {}), roteiro });
-      // quem já sabe sai com um toque, a qualquer hora
-      T.espera(400).then(() => { const raiz = document.getElementById('mesa'); if (!vivo() || !raiz) return; botao = document.createElement('button'); botao.className = 'mz mz-pula'; botao.textContent = 'Já sei jogar'; botao.onclick = ev => { ev.stopPropagation(); N.pula(); }; raiz.appendChild(botao); });
       const res = await Promise.race([jogo, pular]); if (!res || pulou || res.por === 'desiste') { pulou = true; return 'pulou'; }
       if (g) { for (const k of res.conta.destinos || []) if (!g.destinos[k]) g.destinos[k] = 1; }
       N.passo = 'fim'; await Me.conselho('Ganhou de mim! Agora escolha um baralho que seja seu.', { botao: 'Quero o meu' }); return 'fez';

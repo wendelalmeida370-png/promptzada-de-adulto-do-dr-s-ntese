@@ -187,7 +187,8 @@
 .mz-convite .aviso { font-style: normal; padding: 6px 11px 7px; color: #ffe3d0; background: rgba(92, 19, 13, .95); border-radius: 9px; box-shadow: 0 0 0 1px #d4715a, 0 5px 14px rgba(0, 0, 0, .55); }
 #mesa[data-modo=pc] .mz-convite span { font-size: calc(20px * var(--u)); }
 #mesa.com-sel .mz-convite:not(.nao) { opacity: 0; }
-#mesa.com-sel[data-modo=pe] .mz-convite.nao { transform: translateY(calc(-150px * var(--u))); }
+#mesa .mz-convite.nao { overflow: visible; z-index: 11; } #mesa .mz-convite.nao .aviso { width: max-content; max-width: min(92vw, 460px); font-size: max(16px, calc(16px * var(--u))); padding: 9px 16px 10px; }
+#mesa[data-modo=pe] .mz-convite.nao { left: 0 !important; width: 100% !important; transform: translateY(calc(-4px * var(--u))); } #mesa[data-modo=pe].com-sel .mz-convite.nao { transform: translateY(calc(-150px * var(--u))); }
 
 #mesa[data-modo=pe] .mz-frase.viva ~ .mz-sub b, #mesa[data-modo=deitado] .mz-frase.viva ~ .mz-convite:not(.nao) { opacity: 0; }
 
@@ -337,7 +338,7 @@
 #mesa .mz-mestre.espera { pointer-events: auto; background: rgba(8, 3, 1, .36); }
 .mz-aro { position: absolute; border-radius: 14px; box-shadow: 0 0 0 3px #ffd67c, 0 0 0 5px rgba(20, 8, 2, .8), 0 0 30px 8px rgba(255, 180, 70, .65); animation: mz-aro 1.4s ease-in-out infinite; }
 .mz-conselho { position: absolute; left: 50%; width: min(94%, 460px); transform: translateX(-50%); display: flex; align-items: flex-start; }
-.mz-conselho.cima { top: 13%; } .mz-conselho.baixo { bottom: 9%; }
+.mz-conselho.cima { top: max(76px, calc(80px * var(--u))); } .mz-conselho.baixo { bottom: 9%; }
 .mz-conselho .medalhao { --t: 72px; z-index: 1; margin-right: -22px; flex: none; }
 .mz-conselho .painel { flex: 1; padding: 13px 18px 15px 34px; background-color: #e6d2a4; color: var(--tinta, #2a190e); }
 .mz-conselho .painel::before { display: none; }
@@ -347,7 +348,7 @@
 .mz-aro.furo::after { content: ''; position: absolute; inset: -5px; border-radius: 18px; border: 3px solid #ffe3a0; animation: mz-chama 1.5s ease-out infinite; }
 #mesa .mz-mestre.espera { background: none; } .mz-meialuz { position: absolute; inset: 0; background: rgba(8, 3, 1, .42); }
 .mz-dedo { position: absolute; left: 0; top: 0; width: 0; height: 0; } .mz-dedo::before { content: ''; position: absolute; width: 58px; height: 58px; margin: -29px; border-radius: 50%; background: radial-gradient(closest-side, #fffbe8 12%, rgba(255, 214, 124, .85) 34%, rgba(255, 150, 50, .28) 66%, transparent); }
-#mesa button.mz-pula { right: 8px; top: calc(78px * var(--u)); min-height: 44px; padding: 6px 14px; z-index: 14; font-size: 16px; color: var(--osso-2, #d9c39a); text-shadow: 0 1px 4px #000, 0 0 8px #000; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(219, 165, 72, .6); }
+#mesa button.mz-pula { position: absolute; right: 10px; top: 100%; min-height: 44px; padding: 4px 10px 10px; pointer-events: auto; font-size: 16px; color: #f0dcb0; text-shadow: 0 1px 3px #000, 0 0 8px #000, 0 0 3px #000; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(219, 165, 72, .6); }
 @keyframes mz-chama { from { transform: none; opacity: 1; } to { transform: scale(1.12); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mz-aro.furo::after { animation: none; } }
 @keyframes mz-aro { 50% { box-shadow: 0 0 0 4px #ffe8b0, 0 0 0 6px rgba(20, 8, 2, .8), 0 0 40px 14px rgba(255, 180, 70, .85); } }
