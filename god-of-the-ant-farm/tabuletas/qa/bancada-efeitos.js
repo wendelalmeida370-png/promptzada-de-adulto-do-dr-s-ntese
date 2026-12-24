@@ -31,7 +31,7 @@
   B.arma = (nome, o) => Object.assign({ povo: B.povo, de: B.tab[0], para: B.tab[1], tabuletas: B.tab, forca: 3, altar: new V3().copy(C.marcas().altar) }, B.caso && B.caso(nome) || {}, o || {});
   // a arca: sem as duas do duelo, com o olho que as telas usam para ela
   let ultimoCaso = ''; B.caso = nome => { if (ultimoCaso === 'arca' && nome !== 'arca') B.duelo(); ultimoCaso = nome;
-    const so = /^(arca|vitoria|derrota|milagre-|oferenda-desce|conjunto|dobra)/.test(nome); for (const t of B.tab) t.obj.visible = !so;
+    const so = !(/[?&]duelo/.test(location.search) && /^milagre-/.test(nome)) && /^(arca|vitoria|derrota|milagre-|oferenda-desce|conjunto|dobra)/.test(nome); for (const t of B.tab) t.obj.visible = !so;
     if (nome === 'arca') { C.camara('arca', .01); for (let i = 0; i < 3; i++) C.quadro(.02);
     const R = (q.get('rar') || 'incomum,rara,unica').split(','), meus = r => Object.values(T.CARTAS).filter(x => x.povo === B.povo && x.rar === r);
       return { para: null, de: null, tabuletas: null, tipo: q.get('tipo') || 'bronze', raridades: R, ids: R.map((r, i) => (meus(r)[i % Math.max(meus(r).length, 1)] || {}).id || null) }; } return {}; };

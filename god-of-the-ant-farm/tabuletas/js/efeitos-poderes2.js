@@ -277,7 +277,9 @@ void main() {
       c.em(1.05, () => c.graos(K.faisca(c3('#c9a6ff'), { g: 1 }), 24, bola(b, .1 * zb, 1.6 * zb)));
   } });
   def('devora', { dura: 1.2, contato: .6, faz(c) {                          // duas fileiras de dentes fecham na beira da mão do outro
-    const a = maoDela(c, .55), z = E.longe(a), b = c.cartao('boca', { p: a, larg: .2 * z, alto: .78, soma: 0, c1: c3('#fff0d6'), c2: c3('#a3121e'), luz: 1.05, e: [0, 5.5], perto: .3 * z });
+    // (a mesa traz a mordida para o meio da tela, a cinco passos do olho: a boca se abre ali, inteira, e não na beira de cima)
+    const a = c.flutua ? E.naTela(0, .2, 4.6) : maoDela(c, .55), z = E.longe(a),
+      b = c.cartao('boca', { p: a, larg: .2 * z, alto: .78, soma: 0, c1: c3('#fff0d6'), c2: c3('#a3121e'), luz: 1.05, e: [0, 5.5], perto: .3 * z });
       c.vai(0, .3, k => { b.larg = mix(.35, 1.15, mola(k)) * z; b.e[0] = mix(.05, 1, sai(k)); }); c.vai(.3, .5, k => { b.e[0] = 1 + .12 * suave(k); b.rot = .05 * Math.sin(k * 20); });
       c.vai(.5, .6, k => { b.e[0] = 1.12 * (1 - entra(k)); b.rot = 0; });
     c.em(.6, () => { c.treme(.55, .3); E.onda(a, { f: -.03, raio: .35 }); c.graos(K.lasca(c.cor.clone().lerp(CLARO, .3)), 26, leque(a, cam.frente, 1.5, [1.4, 3.4], .2));
@@ -468,10 +470,10 @@ void main() {
   vec3 V = normalize(cameraPosition - vP), H = normalize(V + uSol), R = reflect(-V, N);
   float fr = .04 + .96 * pow(1. - max(dot(N, V), 0.), 4.), sp = pow(max(dot(N, H), 0.), 90.);
   float ca = pow(o.y, 3.5) * 1.2 + pow(n.y, 6.);
-  float es = smoothstep(.1, 0., bo) * (.45 + .8 * o.x) + smoothstep(.5, .8, o.y) * smoothstep(.36, .04, bo) * .8 + smoothstep(.17, .3, vH) * o.x;
-  vec3 c = uCo * (.5 + .7 * max(dot(N, uSol), 0.)) + uCo * vec3(.5, 1.5, 1.7) * ca * .9 + vec3(1., .82, .55) * (sp * 2.5 + fr * exp(-pow((R.y - .6) * 3., 2.)) * .9);
+  float es = smoothstep(.1, 0., bo) * (.45 + .8 * o.x) + smoothstep(.5, .8, o.y) * smoothstep(.36, .04, bo) * .55 + smoothstep(.17, .3, vH) * o.x;
+  vec3 c = uCo * (.5 + .7 * max(dot(N, uSol), 0.)) + uCo * vec3(.5, 1.5, 1.7) * ca * .9 + vec3(1., .9, .72) * (sp * .8 + fr * exp(-pow((R.y - .6) * 3., 2.)) * .3);
   c = mix(c, vec3(.82, .93, .95), clamp(es, 0., 1.) * .85);
-  float lat = smoothstep(uM.x * .5, uM.x * .38, abs(vP.x - modelX())), a = mix(.62, .97, clamp(es + fr + sp, 0., 1.)) * smoothstep(0., .02, bo) * uAl * lat;
+  float lat = smoothstep(uM.x * .5, uM.x * .38, abs(vP.x - modelX())), a = mix(.62, .97, clamp(es + fr * .4 + sp, 0., 1.)) * smoothstep(0., .02, bo) * uAl * lat;
   gl_FragColor = sai(c, a, 0.);
 }
 `.replace('modelX()', 'uX').replace('uniform vec2 uM;', 'uniform vec2 uM;\nuniform float uX;') })); m.material.uniforms.uX = { value: 0 };

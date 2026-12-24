@@ -48,7 +48,7 @@
 
   // ---------------------------------------------------------------- a cena onde se desenha
   let lig = null, grupo = null, desl = null; const U = E.uniformes = {
-    uT: { value: 0 }, uR: { value: null }, uG: { value: null }, uChao: { value: 0 }, uLin: { value: 0 }, uSol: { value: new V3(.35, .85, .4).normalize() }, uSolV: { value: new V3() },
+    uT: { value: 0 }, uR: { value: null }, uG: { value: null }, uChao: { value: 0 }, uLin: { value: 0 }, uFr: { value: 1 }, uSol: { value: new V3(.35, .85, .4).normalize() }, uSolV: { value: new V3() },
       uTela: { value: null }, uRes: { value: new THREE.Vector2(1, 1) },
   };
   const cam = E.eixos = { p: new V3(0, 5, 4), cima: new V3(0, 1, 0), lado: new V3(1, 0, 0), frente: new V3(0, 0, 1) };   // os eixos da tela, no mundo
@@ -288,6 +288,7 @@ void main() {
 }
 `;
   const SF_C = `
+uniform float uFr;
 varying vec2 q;
 varying vec4 vK;
 varying vec4 vE;
@@ -515,7 +516,7 @@ void main() {
   // o que passaria por baixo do tampo fica rente a ele: nada de luz se corta na mesa
   float wF = 1. / gl_FragCoord.w;
   if (vMd.y < uChao + .012 && cameraPosition.y > uChao + .1) wF *= clamp((uChao + .012 - cameraPosition.y) / (vMd.y - cameraPosition.y), 0., 1.);
-  gl_FragDepth = clamp(vPr.x + vPr.y / wF, 0., 1.);
+  gl_FragDepth = clamp(vPr.x + vPr.y / wF, 0., 1.) * uFr;
   gl_FragColor = sai(c, a, soma);
 }
 `;
@@ -528,7 +529,7 @@ void main() {
         const geo = new THREE.InstancedBufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0]), 3));
           geo.setIndex([0, 1, 2, 0, 2, 3]); this.at = [];
         for (const k in tam) { const b = new THREE.InstancedBufferAttribute(dados[k], tam[k]); b.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(k, b); this.at.push(b); }
-        geo.instanceCount = 0; this.mat = this.mat || lote({ uniforms: prende({}, ['uT', 'uR', 'uLin', 'uChao']), vertexShader: SV_C, fragmentShader: SF_C, polygonOffset: marca,
+        geo.instanceCount = 0; this.mat = this.mat || lote({ uniforms: prende({}, ['uT', 'uR', 'uLin', 'uFr', 'uChao']), vertexShader: SV_C, fragmentShader: SF_C, polygonOffset: marca,
           polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
         this.malha = new THREE.Mesh(geo, this.mat); this.malha.frustumCulled = false; this.malha.renderOrder = ordem; this.malha.visible = false;
           this.malha.name = marca ? 'marcas' : 'cartões'; g.add(this.malha);
@@ -569,6 +570,7 @@ void main() {
   // ================================================================ as fitas: o raio, os rastos, os fios, os sinais riscados
   const MAXF = 7000; const fP = new Float32Array(MAXF * 3), fU = new Float32Array(MAXF * 4), fC = new Float32Array(MAXF * 4), fI = new Uint16Array(MAXF * 3); let fN = 0, iN = 0;
   const SF_F = `
+uniform float uFr;
 varying vec4 vU;
 varying vec4 vC;
 varying vec3 vMd;
@@ -618,7 +620,7 @@ void main() {
   // o que passaria por baixo do tampo fica rente a ele: nada de luz se corta na mesa
   float wF = 1. / gl_FragCoord.w;
   if (vMd.y < uChao + .012 && cameraPosition.y > uChao + .1) wF *= clamp((uChao + .012 - cameraPosition.y) / (vMd.y - cameraPosition.y), 0., 1.);
-  gl_FragDepth = clamp(vPr.x + vPr.y / wF, 0., 1.);
+  gl_FragDepth = clamp(vPr.x + vPr.y / wF, 0., 1.) * uFr;
   gl_FragColor = sai(c, a, soma);
 }
 `;
@@ -627,7 +629,7 @@ void main() {
     monta(g) {
       const geo = new THREE.BufferGeometry(); this.at = [[fP, 3, 'position'], [fU, 4, 'aU'], [fC, 4, 'aC']].map(([a, n, k]) => { const b = new THREE.BufferAttribute(a, n);
         b.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(k, b); return b; }); const ix = new THREE.BufferAttribute(fI, 1); ix.setUsage(THREE.DynamicDrawUsage); geo.setIndex(ix); this.ix = ix;
-      this.mat = this.mat || lote({ uniforms: prende({}, ['uT', 'uR', 'uLin', 'uChao']),
+      this.mat = this.mat || lote({ uniforms: prende({}, ['uT', 'uR', 'uLin', 'uFr', 'uChao']),
         vertexShader: 'attribute vec4 aU;\nattribute vec4 aC;\nvarying vec4 vU;\nvarying vec4 vC;\nvarying vec3 vMd;\nvarying vec2 vPr;\n' +
           'void main() { vMd = position; vPr = vec2(1. - projectionMatrix[2][2], projectionMatrix[3][2]) * .5; vU = aU; vC = aC; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
         fragmentShader: SF_F });
@@ -710,7 +712,12 @@ void main() {
   };
   const LOTES = [lMarcas, loteFitas, lCartoes, loteGraos, loteOnda];
   // a cena que pinta numa imagem de luz (para o brilho e o acabamento) recebe luz linear; a que pinta direto na tela, a cor já pronta
-  E.vePano = R => { U.uLin.value = R.getRenderTarget() ? 1 : 0; };
+  // o milagre acontece por cima das duas erguidas: enquanto dura, o que é meu cai na metade da frente da profundidade (e entre si guarda a ordem)
+  E.frente = null;
+  const devolve = R => { R.getContext().depthRange(0, 1); };
+  E.vePano = function (R) { U.uLin.value = R.getRenderTarget() ? 1 : 0; let f = E.frente; if (f && f.morto) f = E.frente = null;
+    U.uFr.value = f ? .4 : 1; if (!f) return;                                   // (os cartões e as fitas escrevem a própria profundidade: uFr)
+    R.getContext().depthRange(0, .4); this.onAfterRender = devolve; };
 
   // ================================================================ os atos: cada efeito que toca é um, com o seu relógio; ao acabar solta tudo o que pôs
   const FIOS = E.FEITOS = {}, FICAM = E.FICAM = {}, IGUAL = E.IGUAIS = {}; const atos = [];
@@ -725,6 +732,8 @@ void main() {
     for (let i = 0; i < 24 && q.clone().addScaledVector(cam.cima, alto).project(lig.camera).y > lim; i++) q.addScaledVector(cam.cima, -.08);
     return q;
   };
+  // o ponto que se vê em (x, y) da tela (de -1 a 1), a tantos passos do olho
+  E.naTela = (x, y, prof) => { const k = lig.camera, P = k.projectionMatrix.elements; k.updateMatrixWorld(); return new V3(x * prof / P[0], y * prof / P[5], -prof).applyMatrix4(k.matrixWorld); };
   E.longe = p => { const q = lig && lig.camera && lig.camera.position; return q ? T.prende(q.distanceTo(p) / 6.8, .2, 1.15) : 1; };
   // o ponto da mesa que se vê onde este se vê
   E.noTampo = (p, h) => { const y = E.chao + (h || 0), q = lig && lig.camera && lig.camera.position; if (!q || Math.abs(p.y - q.y) < .01 || Math.abs(p.y - y) < .12) return p.clone().setY(y);
