@@ -88,11 +88,11 @@ def pronta(T, anos=.30, raios=(.003, .008, .022, .05)):
     nomes = np.array(T.mats); fase = r.uniform(0, 6.28, n)[ids]; an = r.uniform(0, 3.14, n); dx, dy = np.cos(an)[ids], np.sin(an)[ids]; e = lambda *q: np.isin(nomes, q)[ids]; anda = X * dx + Y * dy
     k = e('concha', 'nacar'); irisa = np.where(e('nacar'), .15, .035) * k; ph = fase + nu * 5 + anda * 55
     F.c *= (1 + irisa[..., None] * np.stack([np.sin(ph), np.sin(ph + 2.1), np.sin(ph + 4.2)], -1)); cresce = np.sin(anda * 620 + nu * 14) * k; F.c *= (1 + cresce * .030 + fi * k * .05)[..., None]
-    k = e('lapis') & (F.c[..., 2] > F.c[..., 0] * 1.25); F.c *= (1 + k * (nu * .55 + fi * .30))[..., None]; bra = np.clip(nu * 1.3 + fi * 1.1 - 1.02, 0, .55) * k; F.c += (lin(hexa('#a9b6cc')) - F.c) * bra[..., None]
+    k = e('lapis') & (F.c[..., 2] > F.c[..., 0] * 1.25); F.c *= (1 + k * (nu * .55 + fi * .30))[..., None]; bra = np.clip(nu * 1.2 + fi * 1.1 - 1.12, 0, .30) * k; F.c += (lin(hexa('#a9b6cc')) - F.c) * bra[..., None]
     fm = up(ruido(F.H, F.W, .0052 * F.W / F.w, F.seed + 13, 2, False, False, .7)); pir = k & (fm + nu * .12 > .92); F.c = np.where(pir[..., None], lin(hexa(FOLHA_OURO)), F.c); F.m = np.where(pir, 1, F.m); F.r = np.where(pir, .36, F.r)
     k = e('corn'); F.c *= (1 + k * (nu * .42 + np.sin(anda * 130 + nu * 9 + fase) * .07))[..., None]; k = e('malaq'); F.c *= (1 + k * np.sin(anda * 260 + nu * 16 + fase) * .13)[..., None]
     k = e('faianca'); F.c *= (1 + k * (nu * .30 + fi * .12))[..., None]; k = e('pedra', 'pele'); F.c *= (1 + k * (nu * .10 + fi * .05))[..., None]; k = e('ouro'); F.z += k * (fi * .00016 + nu * .0004); F.r += k * fi * .05
-    F.c = np.clip(F.c, 0, .82); return acaba(F, anos=anos, raios=raios, alma='#4a3a2c', sujo=.05)
+    F.c = np.clip(F.c, 0, .82); return acaba(F, anos=anos, raios=raios, alma='#4a3a2c', sujo=.012)
 
 
 def _mancha(F, path, bl):
@@ -957,6 +957,7 @@ def shamash():
 
 def ereshkigal():
     T = nova_emb(seed=61); O = T.em(0, 0, 1); PE = '#d3cdbd'; PEDRAS[PE] = 'nacar'; cx = .40; LEAO = '#33487a'; PEDRAS[LEAO] = 'lapis'
+    campo(T, lambda x, y, r: None if y < .5 or hypot(x - cx, y - .5) < .42 else tons(LAPIS4, ARDOSIA2)(x, y, r), .027, ('aro', cx, .5))
     # seven gates, one inside the other, each darker than the last
     r = np.random.default_rng(4); TOM = [LAPIS3, LAPIS, '#1c3a80', LAPIS2, '#112453', LAPIS4, '#0a1330']
     for c in TOM: PEDRAS[c] = 'lapis'
@@ -995,10 +996,10 @@ def ereshkigal():
         pata_leao(q, -.015, .020, 0, .070, LEAO, .020)
         C = q.em(-.050, .225, .155, .05); juba(C, .05, .05, (.22, .54, .80, .98), .7, 5.4, 15, (OURO_, '#24386e', LAPIS3), .019); leao_cara(C, LEAO, .026, boca=.7)
     # one hand on the beast, the other raised: silence
-    braco(O, (.510, .500), (.600, .400), (.640, .300), (.044, .034, .031, .021), PE, .028)
+    braco(O, (.510, .500), (.592, .400), (.606, .300), (.044, .034, .031, .021), PE, .028)
     O.pc(cv([(.470, .556), (.525, .545), (.572, .490), (.606, .425), (.585, .392), (.540, .400), (.495, .46)], 6), LAPIS2, .030, red=.007, omb=.025, vol=.4, larg=.016)
-    barra(O, ab([(.618, .428), (.586, .386), (.534, .395)], 5), .026, 6, (OURO_, CORN), .033); bracelete(O, (.632, .322), -1.2, .025, .011, z=.033)
-    mao(O, .640, .302, -1.25, .095, 'segura', PE, .035, vira=True)
+    barra(O, ab([(.618, .428), (.586, .386), (.534, .395)], 5), .026, 6, (OURO_, CORN), .033); bracelete(O, (.604, .322), -1.5, .025, .011, z=.033)
+    mao(O, .606, .302, -1.55, .095, 'segura', PE, .035, vira=True)
     braco(O, (.290, .500), (.175, .385), (.180, .505), (.044, .034, .031, .021), PE, .028)
     O.pc(cv([(.330, .556), (.275, .545), (.225, .485), (.178, .430), (.190, .385), (.240, .390), (.300, .45)], 6), LAPIS2, .030, red=.007, omb=.025, vol=.4, larg=.016)
     barra(O, ab([(.170, .436), (.188, .380), (.243, .384)], 5), .026, 6, (OURO_, CORN), .033); bracelete(O, (.180, .480), pi / 2, .025, .011, z=.033)
@@ -1154,13 +1155,13 @@ def enkidu():
     [O.gr(ab([(.285 + .017 * i, .205 - .010 * i), (.292 + .017 * i, .188 - .010 * i)], 2), [.0014, .0004], CA) for i in range(4)]
     mao(O, .362, .146, -.22, .120, 'solta', PE, .028, vira=True)
     fiadas(O, [(.165, .500), (.125, .430), (.140, .330)], [(.300, .520), (.285, .430), (.262, .345)], 5, 5, 'onda', lambda i, j: PL[(i * 2 + j) % 4], .029, .05, risco_cor=OURO_)
-    braco(O, (.400, .440), (.470, .290), (.555, .420), (.068, .050, .046, .032), PE, .026, vol=.5); bracelete(O, (.540, .397), .99, .038, .013, z=.030); mao(O, .553, .418, .95, .125, 'segura', PE, .030, vira=True)
-    [O.pc(cv([(x, y + .017), (x + .0065, y), (x, y - .009), (x - .0065, y)], 4), CONCHA if i % 2 else TURQ2, .031, fio=.0016, red=.004) for i, (x, y) in enumerate(((.585, .395), (.600, .350), (.578, .330), (.592, .285), (.580, .245), (.560, .372)))]
+    braco(O, (.400, .440), (.445, .280), (.505, .400), (.068, .050, .046, .032), PE, .026, vol=.5); bracelete(O, (.492, .376), 1.10, .038, .013, z=.030); mao(O, .504, .398, 1.12, .125, 'segura', PE, .030, vira=True)
+    [O.pc(cv([(x, y + .017), (x + .0065, y), (x, y - .009), (x - .0065, y)], 4), CONCHA if i % 2 else TURQ2, .031, fio=.0016, red=.004) for i, (x, y) in enumerate(((.560, .420), (.578, .385), (.556, .350), (.572, .310), (.560, .262), (.584, .335)))]
     # the head bent to the hand: the hair of a woman, the beard of a beast, the clear eye
     L = T.em(.400, .600, .205, -.42); L.z0 = .016
-    fiadas(L, ab([(.02, .30), (-.10, .02), (-.18, -.30), (-.16, -.62)], 6), ab([(-.42, .42), (-.66, .06), (-.74, -.32), (-.62, -.72)], 6), 8, 5, 'cacho', lambda i, j: PL[(i + j) % 3], .010, risco_cor=OURO_)
     perfil(L, PE, nz=.7, ts=.2, bo=.5, iris=TURQ_, sobr=CA, z=.016); barba_perfil(L, CA, .44, 6, 6, .021, cor2=CA2)
-    fiadas(L, ab([(.36, .20), (.24, .40), (.02, .50)], 5), ab([(.10, .10), (.02, .14), (-.16, .16)], 5), 4, 4, 'cacho', lambda i, j: PL[(i + j) % 3], .024, risco_cor=OURO_)
+    fiadas(L, ab([(.24, .22), (.04, .13), (-.03, -.05), (-.04, -.30), (-.02, -.70)], 6), ab([(.06, .60), (-.34, .52), (-.62, .14), (-.72, -.30), (-.62, -.78)], 6), 10, 5, 'cacho', lambda i, j: PL[(i + j) % 3], .0225, risco_cor=OURO_)
+    fiadas(L, ab([(.36, .20), (.26, .42), (.05, .56)], 5), ab([(.12, .10), (.03, .16), (-.12, .24)], 5), 4, 4, 'cacho', lambda i, j: PL[(i + j) % 3], .024, risco_cor=OURO_)
     return pronta(T)
 
 
@@ -1171,7 +1172,7 @@ def utnapishtim():
         if y < .66 + r.uniform(-.05, .05) else tons('#6f8f93', '#5a7a83')(x, y, r), .027, ('aro', .70, .37), mat='concha')
     [O.pc(mo.poe(cv([(.055, -.0055), (.17, -.014), (.30, -.003), (.30, .003), (.17, .014), (.055, .0055)], 3), .70, .365, a), OURO_, .005, red=.003, fio=.0018) for a in np.linspace(.12, 2.4, 8)]
     O.pc(bola(.70, .365, .062, n=40), OURO_, .006, red=.008)
-    for i, (y, c) in enumerate(((.350, '#3f6f74'), (.315, '#356167'), (.275, '#2b5560'))): PEDRAS[c] = 'faianca'; mar(T, y, .026 + .006 * i, 9 - i, c, .006 + .0012 * i, fase=.3 * i, x0=.40, x1=.88)
+    for i, (y, c) in enumerate(((.350, '#3f6f74'), (.315, '#356167'), (.275, '#2b5560'), (.225, '#2f6068'), (.170, '#2b5560'))): PEDRAS[c] = 'faianca'; mar(T, y, .026 + .006 * i, 9 - i, c, .006 + .0012 * i, fase=.3 * i, x0=.40, x1=.88)
     # the ark: a cube of planks and pitch; the near wall, the far wall that goes away
     qx = .575
     for i in range(12): y0, y1 = .02 + i * .078, .02 + (i + 1) * .078; O.pc([(qx, y0), (qx + .085, .19 + (y0 - .19) * .86), (qx + .085, .19 + (y1 - .19) * .86), (qx, y1)], mix(MD[i % 4], '#160c08', .42), .011, red=.004, fio=.0030, mat='pele')
@@ -1221,7 +1222,7 @@ def utnapishtim():
     O.pc(cv([(.130, .455), (.180, .450), (.225, .385), (.290, .345), (.292, .285), (.230, .245), (.160, .275), (.125, .36)], 7), MG, .031, red=.008, omb=.03, vol=.45, larg=.018)
     barra(O, ab([(.302, .350), (.306, .282)], 4), .022, 5, (OURO_, CORN), .034); mao(O, .386, .331, .35, .118, 'aberta', PE, .035, vira=True)
     # the dove goes; the swallow is already far
-    ave(O.em(.655, .610, .215, .30), CONCHA, (CONCHA, NACAR), None, CORN2, z=.034, baixo=NACAR); ave(O.em(.705, .470, .095, -.15), LAPIS2, (LAPIS, LAPIS2), LAPIS2, CORN, z=.012, levanta=1.0, baixo=CORN2, garfo=True)
+    ave(O.em(.655, .610, .215, .30), CONCHA, (CONCHA, NACAR), None, CORN2, z=.034, baixo=NACAR); ave(O.em(.742, .510, .090, -.10), LAPIS2, (LAPIS, LAPIS2), LAPIS2, CORN, z=.012, levanta=1.0, baixo=CORN2, garfo=True)
     for i, (y, c) in enumerate(((.115, '#2f6068'), (.065, '#26525c'), (.012, '#1d434e'))): PEDRAS[c] = 'faianca'; mar(T, y, .040 + .006 * i, 7 - i, c, .026 + .002 * i, fase=.4 * i)
     return pronta(T)
 
@@ -1248,8 +1249,8 @@ def siduri():
     # the evening at the edge of the world
     CE = ('#fbe2a8', '#f4b97c', '#ea8f6c', '#d06870', '#a84a68', '#7c3a62'); [PEDRAS.setdefault(c, 'concha') for c in CE]
     campo(T, lambda x, y, r: CE[int(np.clip(hypot(x - sx, y - sy) / .085 + r.uniform(-.45, .45) - .5, 0, 5))], .027, ('aro', sx, sy), mat='concha'); O.pc(bola(sx, sy, .066, n=44), OURO_, .005, red=.008)
-    for i, (y, c) in enumerate(((.420, '#b0566a'), (.385, '#934663'), (.340, '#74395c'), (.285, '#572f54'))):
-        PEDRAS[c] = 'faianca'; mar(T, y, .024 + .006 * i, 11 - i, c, .006 + .001 * i, espuma=('#fbe2a8', '#f4c9a0', '#eab0a0', '#d89aa0')[i], fase=.35 * i)
+    for i, (y, c) in enumerate(((.420, '#b0566a'), (.385, '#934663'), (.340, '#74395c'), (.285, '#572f54'), (.225, '#4b2a50'), (.160, '#572f54'), (.090, '#4b2a50'), (.015, '#3f2346'))):
+        PEDRAS[c] = 'faianca'; mar(T, y, .024 + .005 * i, 11 - i, c, .006 + .001 * i, espuma=('#fbe2a8', '#f4c9a0', '#eab0a0', '#d89aa0')[min(3, i)], fase=.35 * i)
     [O.pc(cv([(sx - w, y), (sx, y + .006), (sx + w, y), (sx, y - .006)], 4), OURO_, .0125, fio=.0014, red=.003) for w, y in ((.050, .408), (.062, .376), (.040, .345), (.055, .305), (.030, .268))]
     # the tavern: brick, the door with the lamp inside
     BR = ('#b4694a', '#c98260', '#9a5140', '#d29470'); tijolos(T, [(-.03, -.03), (.400, -.03), (.400, .93), (-.03, .93)], BR, .036, .0125, 6)
