@@ -174,6 +174,21 @@ Miudezas: a força nunca passa abaixo de zero, nem a glória. Dois «vale o dobr
 | O barco já pronto | Utnapishtim × O Dilúvio | Riram do barco no seco. Depois choveu. A rodada vale o dobro. |
 | O olho de volta | Hórus × O Olho de Hórus | «Isso é meu.» E era. +1 de glória. |
 | Até tu | Os Idos de Março × Pretoriano | A guarda pediu folga justo hoje. |
+| Trovoada | Júpiter, Zeus × Thor, Tláloc, Marduk | Dois donos para o mesmo trovão. O barulho é o dobro, e a rodada também. |
+| A folga | duas entre Legionário, Hoplita, Medjay, Einherjar, Guerreiro-Jaguar, Lanceiro de Uruk | Nenhum dos dois lembrava por que brigava. Dividiram o pão: cada um compra uma. |
+| De novo? | duas entre Hidra, Bennu, Draugr, A Serpente da Planta, Fauno, Xipe Tótec | Nenhum dos dois sabe a hora de ir embora. Voltam os dois. |
+| O futuro discorda | duas entre O Triunfo, Oráculo de Delfos, O Escaravelho, As Runas, O Fogo Novo, As Tábuas do Destino | Um disse sim, o outro disse não. A resposta fica para depois, valendo o dobro. |
+| Dia ruim, dia ruim | duas entre Os Idos de Março, A Caixa de Pandora, Apófis, Fimbulvetr, O Eclipse, O Dilúvio | Azar com azar se cancela. Sobrou um pouco de sorte: uma chama para cada um. |
+| O senhor de baixo | duas entre Plutão, Hades, Osíris, Mictlantecuhtli, Ereshkigal | «Aqui embaixo mando eu.» «Engraçado, eu também.» Cede quem já tem mais glória. |
+| O elogio | duas entre Vênus, Freyja, Xochiquétzal, Inanna | Cada uma elogiou o colar da outra. Ninguém acreditou, mas houve presentes para os dois lados. |
+| A mesma coruja | Minerva × Atena | A mesma lança, a mesma coruja, outra cidade. Só a força decide, e vale o dobro. |
+| Modos à mesa | A Loba × Fenrir | O lobo que engole o sol levou uma mordida na orelha e lembrou que tinha modos. |
+| Mais uma montanha | Medusa × Jötunn | Era um gigante. Agora tem neve no alto e cabras do lado. |
+| Dois troncos | Sobek × Cipactli | Cada um achou que o outro era um tronco. Estão assim até agora. |
+| Dois touros | Minotauro × O Touro do Céu | Um baixou a cabeça, o outro também. A rodada vale o dobro. |
+| A resposta errada | Odisseu × Esfinge | «Quem vem lá?» «Ninguém.» A Esfinge procurou nos seus papéis e deixou passar. |
+| Queda de braço | duas entre Héracles, Enkidu, Berserker | Mesa, cotovelo e só a força. Apertaram a mão depois: 1 de glória para cada um. |
+| Este vai comigo | Valquíria × Anúbis | Os dois vieram buscar a mesma pessoa. Ela aproveitou e foi para casa. |
 
 ## Os conjuntos (+2 de glória na terceira)
 
