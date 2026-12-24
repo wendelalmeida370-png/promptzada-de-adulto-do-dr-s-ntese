@@ -27,8 +27,11 @@
         '38" fill="none" stroke="currentColor" stroke-width="4"/>',
     egipcio: '<path d="M6 42C24 24 70 22 95 40 84 36 78 38 72 42 60 56 34 58 18 46 14 44 10 43 6 42ZM21 42C34 50 56 49 66 40 52 31 34 32 21 42Z" fill-rule="evenodd"/><circle cx="45" cy="40" ' +
       'r="8.6"/><path d="M5 30C28 12 70 10 94 27 70 18 32 20 5 30ZM37 53 34 82 42 82C42 72 43 62 45 54ZM48 54C50 74 62 84 76 82 86 80 87 67 78 66 72 66 71 73 76 74 68 80 57 70 56 53Z"/>',
-    nordico: '<g fill="none" stroke="currentColor" stroke-width="6.4" stroke-linejoin="round"><path d="M50 10C30 26 26 48 34 62 42 76 62 82 86 74 82 50 68 36 52 34 34 32 18 48 14 74 38 82 58 76 66 62 ' +
-      '74 48 70 26 50 10Z"/><circle cx="50" cy="55" r="24"/></g>',
+    // (um navio comprido de vela listrada: nenhum nó de três voltas, que hoje quer dizer outras coisas)
+    nordico: '<path fill-rule="evenodd" d="M25 18C38 23 62 23 75 18 71 31 71 41 75 53 62 48 38 48 25 53 29 41 29 31 25 18ZM35 22.3C37.6 32 37.6 38 35 47.8L41.6 46.8C43.6 38 43.6 32 41.6 23.3Z' +
+      'M58.4 23.3C56.4 32 56.4 38 58.4 46.8L65 47.8C62.4 38 62.4 32 65 22.3Z"/><path d="M48 9H52V64H48Z"/><path fill-rule="evenodd" d="M9 63H91C87 76 77 84 62 84H38C23 84 13 76 9 63ZM25.6 72.5A4.6 4.6 0 1 0 34.8 72.5 ' +
+      '4.6 4.6 0 1 0 25.6 72.5ZM45.4 73.5A4.6 4.6 0 1 0 54.6 73.5 4.6 4.6 0 1 0 45.4 73.5ZM65.2 72.5A4.6 4.6 0 1 0 74.4 72.5 4.6 4.6 0 1 0 65.2 72.5Z"/><path d="M12 66C3 56 3 42 9 35 14 30 21 34 19 39 17.6 42 13.6 ' +
+      '41 13.8 38M88 66C97 56 97 42 91 35 86 30 79 34 81 39 82.4 42 86.4 41 86.2 38" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
     asteca: `<path fill-rule="evenodd" d="M50 21A29 29 0 1 0 50 79 29 29 0 1 0 50 21ZM50 28A22 22 0 1 1 50 72 22 22 0 1 1 50 28Z"/>${pol(8, 46, -Math.PI / 2, 50, 50).map(([x, y], i) => {
       const a = -Math.PI / 2 + i * Math.PI / 4; return `<path d="M${f1(x)} ${f1(y)}L${f1(50 + 32 * Math.cos(a - .24))} ${f1(50 + 32 * Math.sin(a - .24))}L${f1(50 + 32 * Math.cos(a + .24))} ${
       f1(50 + 32 * Math.sin(a + .24))}Z"/>`; }).join('')}<path d="M37 41H46V47H37ZM54 41H63V47H54ZM45 50H55L53 55H47ZM39 58H61V61C58 67 55 68 53.5 72H46.5C45 68 42 67 39 61Z"/>${pol(8, 41,
