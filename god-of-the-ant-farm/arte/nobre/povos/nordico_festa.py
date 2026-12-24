@@ -73,11 +73,16 @@ def d_poste():
     w, h = .098, 1.500; T = nt.Talha(w, h, PPM, fundo_cor=PRETO, alto=.009); nt.corrente(T, w / 2, .015, h - .03, .024, 19, .0140, (AMAR, '#a03a28'), ('veio', 'risca'), .055, False); return T.campos()   # (no gilt here: on ochre and red it only blurred them)
 
 
+def volta(T, L, sobra):
+    """A band drawn longer than its turn at both ends, cut to it: no ribbon ends at the joint."""
+    c = T.campos(); m = c['h'].shape[1]; k = m / T.w; a, n = int(round(sobra * k)), int(round(L * k)); return {q: (x[:, a:a + n] if isinstance(x, np.ndarray) else x) for q, x in c.items()} | dict(w=L, roda=True)
+
+
 def d_faixa(cores=(AMAR, LA), fundo=VERM, h=.110, L=.60):
     """A running band: one broad ribbon that waves, a beaded one round it, small leaves in the bays (it closes on itself)."""
-    T = nt.Talha(L, h, PPM, True, fundo_cor=fundo, alto=.012); x = np.linspace(-.02, L + .02, 240); n = 3
-    for a, q, l, c, e in ((.27, 0, h * .135, cores[0], 'veio'), (.27, PI, h * .105, cores[1], 'perola')): T.fio(np.stack([x, h / 2 + a * h * np.sin(x / L * TAU * n + q)], 1), l, c, e, liso=False)
-    T.recheio = (.010, .0032, None); return T.campos()
+    so = .10; T = nt.Talha(L + 2 * so, h, PPM, fundo_cor=fundo, alto=.012); x = np.linspace(-.05, L + 2 * so + .05, 320); n = 3
+    for a, q, l, c, e in ((.27, 0, h * .135, cores[0], 'veio'), (.27, PI, h * .105, cores[1], 'perola')): T.fio(np.stack([x, h / 2 + a * h * np.sin((x - so) / L * TAU * n + q)], 1), l, c, e, liso=False)
+    T.recheio = (.010, .0032, None); return volta(T, L, so)
 
 
 def d_empena():
@@ -89,9 +94,9 @@ def d_empena():
 
 def d_ombro():
     """The field of a stave cup and of a horn's collar: small serpents run round."""
-    L, h = .36, .050; T = nt.Talha(L, h, PPM * 2, True, fundo_cor=PRETO, alto=.004); x = np.linspace(-.01, L + .01, 200)
-    for q, l, c, e in ((0, .0085, AMAR, 'veio'), (PI, .0070, VERM, 'perola')): T.fio(np.stack([x, h / 2 + .013 * np.sin(x / L * TAU * 4 + q)], 1), l, c, e, liso=False)
-    return T.campos()
+    L, h, so = .36, .050, .045; T = nt.Talha(L + 2 * so, h, PPM * 2, fundo_cor=PRETO, alto=.004); x = np.linspace(-.02, L + 2 * so + .02, 260)
+    for q, l, c, e in ((0, .0085, AMAR, 'veio'), (PI, .0070, VERM, 'perola')): T.fio(np.stack([x, h / 2 + .013 * np.sin((x - so) / L * TAU * 4 + q)], 1), l, c, e, liso=False)
+    return volta(T, L, so)
 
 
 DES = dict(porta_a=d_porta_a, porta_b=d_porta_b, soleira=d_soleira, verga=d_verga, poste=d_poste, faixa=d_faixa, empena=d_empena, ombro=d_ombro); _FEITO = {}
@@ -227,8 +232,8 @@ def _cama(tam):
 
 
 def cantos(l):
-    """A box from afar: of each face's 4 × 4 points its four corners (its place in the picture the same)."""
-    n = len(l.V) // 16; k = (np.arange(n)[:, None] * 16 + [0, 3, 12, 15]).ravel(); V, N, U = l.V[k], l.N[k], l.uv[k]; q = np.arange(n)[:, None] * 4; T = np.concatenate([q + [0, 2, 3], q + [0, 3, 1]]); c = np.einsum('ij,ij->i', np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), N[T[:, 0]]) < 0; T[c] = T[c][:, ::-1]; return f.Malha(V, T, uv=U, N=N)
+    """A box from afar: of each face's 4 × 4 points its four corners, flat (its place in the picture the same)."""
+    n = len(l.V) // 16; k = (np.arange(n)[:, None] * 16 + [0, 3, 12, 15]).ravel(); V, N, U = l.V[k], np.repeat(l.N[np.arange(n) * 16 + 5], 4, 0), l.uv[k]; q = np.arange(n)[:, None] * 4; T = np.concatenate([q + [0, 2, 3], q + [0, 3, 1]]); c = np.einsum('ij,ij->i', np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), N[T[:, 0]]) < 0; T[c] = T[c][:, ::-1]; return f.Malha(V, T, uv=U, N=N)
 
 
 def niveis(ps, longe=None, frac=.20):
@@ -401,7 +406,7 @@ def festa(tam=0):
 def miudos(tam=0):
     p, m, dens = assado('miudos', lambda: _miudos(tam or (TAM or 2048))); T = t.Tela(m, dens); no.carvalhos(T, (3, 5), ()); cl = T.id(5) * 1.; T.alt = T.alt * .3; T.poe(t.madeira(T, (1, 0, 0), '#b98a55', '#7a4f28', esc=.0030, rug=.50, s=63), cl); T.alt = T.alt * (1 - .8 * cl); T.poe(t.madeira(T, (0, 1, 0), '#c79a5c', '#7d5630', esc=.004, rug=.55, s=61), T['gasto'] * .9)   # (what touches food is maple, scrubbed; the withies, peeled)
     tinge(T, (), (), (), 37, 4); n = t.ruido(T.P * [1, 1, 1], .030, 71, 4)[..., None]; x = t.passo(-.12, .10, T.P[..., 0:1] + .06 * (n - .5)); ch = t.mist(t.lin('#cdb58a') * (.75 + .5 * n), t.lin('#2a1a12') * (.7 + .7 * n), x[..., 0]); T.poe((ch, .24, 0., 0.), T.id(10)); T.poe(t.bronze(T, rug=.28, quanto=.40, s=5), T.id(11)); T.suja('#1c120a', .5, .05, T.id(10, 11), longe=.1); tex = T.fim(ao=.95); tex = no.meia(tex) if tex[0].shape[0] > 1024 else tex
-    L_ = lambda q: [x for x in p if x.modelo == q]; lg = dict(tonel=80, tampo=24, pega=0, torneira=0, chave=0, liga=0, fera=50, concha=16, cabo=8, corno=44, bocal=26, ponta=6, caneco=52, asa=14, prato=40, **{'forca-a': 6, 'forca-b': 6, 'pes-t': 0, 'fera-t': 60})
+    L_ = lambda q: [x for x in p if x.modelo == q]; lg = dict(tonel=80, tampo=52, pega=0, torneira=0, chave=0, liga=0, fera=50, concha=16, cabo=8, corno=44, bocal=26, ponta=6, caneco=52, asa=14, prato=40, **{'forca-a': 6, 'forca-b': 6, 'pes-t': 0, 'fera-t': 60})
     guarda('miudos', {'miudos-corte': dict(t=tex)}, {n: dict(lods=niveis(L_(q), lg), anc=a) for n, q, a in (('barril', 'b', dict(apoio1=(0, .850, .09, .20, .12), torneira=(0, .32, .345))), ('chifre', 'h', {}), ('caneca', 'c', {}), ('prato', 'p', dict(apoio1=(0, .011, 0, .16, .16))), ('tabua-carne', 't', dict(apoio1=(-.055, .036, 0, .42, .22))))})
 
 
