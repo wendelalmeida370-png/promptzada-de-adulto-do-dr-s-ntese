@@ -294,6 +294,43 @@ def colar(L, P, larg=.034, z=.030, ln=LN, contas=6, cores=(PLUMA2, OCRE, VERM2),
     [joia(L, p[0], p[1], larg * .38, z + .005, (OCRE, CREME, VERM), ouro, .8, ln * .7) for p, a in ao_longo(P, contas)]
 
 
+def cravo(L, x, y, r, a0=0., cores=('#e2702a', '#f29a35', '#ffc85a'), z=.03, ln=LN):
+    """The flower of the dead and of the feasts, from above: three rounds of cut petals."""
+    c = L.em(x, y, r, a0)
+    for j, (R, n_) in enumerate(((1, 11), (.70, 9), (.40, 6))):
+        a = np.arange(n_ * 3) * 2 * pi / n_ / 3; q = np.where(np.arange(n_ * 3) % 3 == 2, .80, 1.) * R; c.forma(cv(np.stack([np.cos(a) * q, np.sin(a) * q], 1), 3), cores[j], z + .004 * j, .006, .008, linha=(ln * .7 / c.k, TINTA))
+
+
+def fumaca(T, P, w, r, lado, cor, dentro_, z=.05, volta=1.5, ln=LN):
+    """A living breath of smoke along P: born of nothing, it swells, and rolls itself up at its end. w: its greatest width; r: the radius of the roll."""
+    P = ab(P, 14); d = P[-1] - P[-3]; a = atan2(d[1], d[0]); c = P[-1] + r * vet(-sin(a), cos(a)) * lado; t = np.linspace(.04, 1, 60); b = a - lado * pi / 2 + lado * t * 2 * pi * volta; R = r * (1 - t) ** .75 + r * .05
+    Q = np.vstack([P, np.stack([c[0] + np.cos(b) * R, c[1] + np.sin(b) * R], 1)]); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]); u = s / s[-1]; m = len(P); W = w * np.minimum(1, .06 + u / .30) ** .9 * np.where(
+        u > u[m - 1], 1 - .78 * np.clip((u - u[m - 1]) / (1 - u[m - 1]), 0, 1) ** .55, 1.)
+    q = np.linspace(0, 1, 110); Q = np.stack([np.interp(q, u, Q[:, k]) for k in (0, 1)], 1); W = np.interp(q, u, W)
+    T.forma(mo.fita(Q, W, (0, 0)), cor, z, .012, .026, linha=(ln, TINTA))
+    T.linha(Q[8:100], W[8:100] * .34, dentro_)
+
+
+def colar_(L, P, jeito, larg=.030, z=.030, ln=LN, n=11, fora=1):
+    """A collar along a line, in one of five ways: 'jade' (great beads, a gold one in the middle), 'conchas' (shells on a red cord), 'guizos' (gold bells),
+    'flores' (open flowers), 'algodao' (a plain woven band with a fringe)."""
+    P = ab(P, 12); A = ao_longo(P, n, .5); w = ln * .8
+    if jeito == 'algodao':
+        f = mo.fita(P, larg, (1, 1)); [L.linha([p + vet(sin(a), -cos(a)) * fora * larg * .4, p + vet(sin(a), -cos(a)) * fora * larg * .95], larg * .20, VERM2) for p, a in ao_longo(P, n * 2, .4)]
+        L.forma(f, CREME, z, .006, .010, linha=(ln, TINTA)); L.forma(mo.fita(P, larg * .34, (1, 1)), VERM, z + .004, .002, .004, linha=(w * .7, TINTA)); return
+    L.linha(P, larg * .22, VERM if jeito != 'flores' else PLUMA)
+    for i, (p, a) in enumerate(A):
+        meio = i == n // 2; G = L.em(p[0], p[1], 1, a - fora * pi / 2)
+        if jeito == 'jade':
+            r = larg * (.62 if meio else .46); (L.ouro(bola(*p, r, n=30), z + .003, .008, .012, (w, TINTA)) if meio else L.forma(bola(*p, r, n=26), (JADE, JADE2)[i % 2], z, .009, .013, linha=(w, TINTA)))
+            L.mancha(bola(p[0] - r * .3, p[1] + r * .35, r * .2, n=10), '#eaf6df', .8); meio and L.forma(bola(*p, r * .45, n=20), TURQ, z + .012, .003, .006, linha=(w * .8, TINTA))
+        elif jeito == 'conchas': concha(L.em(p[0], p[1], larg * .62, a - fora * pi / 2 + pi / 2), 1., z + .001 * (i % 2), w / larg / .62)
+        elif jeito == 'guizos':
+            G.linha([(0, 0), (larg * .3, 0)], larg * .2, OCRE2); G.ouro(bola(larg * .62, 0, larg * .40, larg * .36, n=24), z, .008, .012, (w, TINTA))
+            G.linha([(larg * .62, 0), (larg * .98, 0)], w * 1.2, TINTA, .5); G.mancha(bola(larg * .62, 0, larg * .09, n=10), TINTA)
+        else: cravo(L, p[0], p[1], larg * .52, i * .4, ((VERM2, '#e0533a', OCRE2), (OCRE, OCRE2, VERM2), (ROSA, '#f0a0b0', OCRE2))[i % 3], z + .002 * (i % 2), ln)
+
+
 def mosaico(L, f, passo, cores=(TURQ, TURQ2, '#1f7f86', '#3fb0a8'), z=.020, ln=LN * .4, seed=3, junta=TINTA, red=.0014):
     """Small cut stones set side by side inside an outline, each its own tone and lean."""
     path = f if isinstance(f, skia.Path) else mo.via(np.asarray(f, float), True); b = path.getBounds(); g = np.random.default_rng(seed)
@@ -913,6 +950,10 @@ def mictlantecuhtli():
     pele = '#6d5a7c'; pano_ = '#1f1a2b'
     # the throne of steps, its two owls
     F.forma([(-.05, -.05), (-.05, .60), (.120, .60), (.120, .245), (.335, .245), (.335, .130), (.420, .130), (.420, -.05)], '#8a2f36', .006, .010, .02, linha=(LN, TINTA))
+    for y in np.arange(.045, .56, .052):                               # (the throne is all of fretted stone, red over red, a bone in every other course)
+        for X in np.arange(.0, .42, .066):
+            if (X < .07 or y < .20) and X + .05 < (.120 if y > .23 else .335 if y > .11 else .42) and not (y < .13 and .05 < X < .36):
+                F.forma(une(caixa(X, y, X + .046, y + .012), caixa(X + .012, y + .011, X + .046, y + .024), caixa(X + .026, y + .023, X + .046, y + .036)), '#a8444a', .010, .003, .006, linha=(LN * .5, '#5a1a22'))
     barra(F, [(-.05, .578), (.120, .578)], .044, ((0, 1, OCRE), (.3, .7, CREME)), .010); barra(F, [(.098, .555), (.098, .245)], .040, ((0, 1, TURQ),), .010)
     barra(F, [(.12, .228), (.335, .228)], .034, ((0, 1, OCRE), (.3, .7, CREME)), .010); barra(F, [(.335, .113), (.420, .113)], .034, ((0, 1, TURQ),), .010)
     caveirinha(F, .200, .062, .044); [coruja(F.em(x, .010, .108), LN * .8, .012, '#e0a83c', '#b8742c', CREME) for x in (.095, .305)]
@@ -925,10 +966,11 @@ def mictlantecuhtli():
     a = braco_(F, (.440, .400), (.560, .330), (.650, .405), .070, esc(pele, .2), .012); pulseira(F, (.612, .372), (.634, .392), .050, z=.024)
     mao(F.em(.654, .410, .108, a + .20), 'aberta', esc(pele, .1), z=.022)
     # the lap and the legs under a skirt of paper and dark cotton
+    pe(F.em(.470, .078, .108, .06), esc(pele, .30), VERM2, z=.004); perna_(F, (.300, .185), (.490, .215), (.462, .080), .096, esc(pele, .30), .003, 1)
     pe(F.em(.560, .070, .120), pele, VERM); perna_(F, (.300, .190), (.545, .215), (.555, .075), .105, pele, .012, 1)
     f = cv([(.190, .300), (.330, .290), (.500, .275), (.580, .245), (.590, .180), (.560, .115), (.480, .120), (.440, .160), (.300, .150), (.180, .165)], 8)
     pano(F, f, '#3a2a55', ([(.45, .265), (.505, .21), (.520, .125)], [(.38, .265), (.45, .215), (.480, .130)], [(.30, .27), (.37, .22), (.41, .165)]), .018, LN, .012, .04, .020)
-    e = ab([(.585, .240), (.590, .180), (.560, .115), (.480, .120), (.440, .160), (.300, .150)], 10); barra(F, e[:42], .026, ((0, 1, CREME), (.35, .65, VERM)), .026)
+    e = ab([(.585, .240), (.590, .180), (.560, .115), (.480, .120), (.440, .160), (.300, .150)], 10); barra(F, e[:42], .040, ((0, 1, CREME), (.12, .88, VERM)), .026); [F.forma(mo.poe([(-.015, -.011), (-.015, -.004), (-.005, -.004), (-.005, .003), (.005, .003), (.005, .011), (.015, .011), (.015, -.011)], p[0], p[1], a), CREME, .034, .002, .004, linha=(LN * .5, TINTA)) for p, a in ao_longo(e[:42], 9)]
     # the coat, dark as the ninth floor, sewn with bones and stars
     f = cv([(.225, .455), (.300, .500), (.420, .500), (.470, .440), (.450, .350), (.440, .260), (.175, .250), (.190, .350)], 8)
     pano(F, f, pano_, ([(.27, .44), (.265, .35), (.245, .27)], [(.35, .44), (.345, .35), (.340, .27)], [(.41, .43), (.405, .35), (.405, .28)]), .020, LN, .016, .06, .018)
@@ -953,12 +995,13 @@ def mictlantecuhtli():
     [olho_solto(F, x, y, .012, .030, LN * .7) for x, y in ((.250, .205), (.400, .205), (.530, .215))]
     mao(F.em(.372, .274, .105, a - .10), 'plana', pele, z=.040)
     # the stars that go in
-    [F.mancha(bola(.700, .565, q, n=60), '#f7dfa0', .13) for q in (.15, .12, .09, .06)]
-    for x, y, r in ((.735, .560, .030), (.660, .610, .024), (.690, .500, .020), (.610, .565, .018), (.570, .592, .013), (.745, .655, .018)):
+    [F.mancha(bola(.700, .565, q, n=60), '#f7dfa0', .13) for q in (.15, .12, .09, .06)]; [F.mancha(bola(.672, .285, q, n=40), '#f7dfa0', .12) for q in (.075, .055, .038)]
+    for x, y, r in ((.735, .560, .030), (.660, .610, .024), (.690, .500, .020), (.610, .565, .018), (.570, .592, .013), (.745, .655, .018), (.672, .285, .024)):
         for a in np.arange(8) * pi / 4 + .2:
             F.forma(mo.poe([(r * .7, -r * .30), (r * 1.65, 0), (r * .7, r * .30)], x, y, a), ('#fff3c4', OCRE2)[int(a / pi * 4) % 2], .008, .002, .004, linha=(LN * .6, TINTA))
         olho_solto(F, x, y, r * .86, .012, LN * .8)
-    return acaba(T)
+    avental(F, [(.455, .300), (.500, .215), (.512, .150)], .050, .066, CREME, .040)
+    return acaba(T, .12)
 
 
 def caveirinha(L, x, y, r, z=.012, ln=LN * .8):
@@ -1208,8 +1251,8 @@ def _capacete_aguia(H, l, z=.040):
 def aguia():
     """The soldier of the sun leaps from the height of the steps, the mantle of plumes open: for a moment he flies."""
     T = nova('#9ccdd2', 101); T.pena = .30; T.mancha(caixa(-1, -1, 2, 2), ('#d3ebe0', '#5aa3b4', (.46, .62), .62)); X, Y = .445, .600
-    T.mancha(bola(X, Y, .292, n=90), VERM2); T.mancha(bola(X, Y, .276, n=90), '#f3c45a'); T.mancha(bola(X, Y, .215, n=90), '#fbe6a4')
-    [T.mancha(mo.poe([(.222, -.020), (.268, 0), (.222, .020)], X, Y, 2 * pi * (i + .5) / 18), (VERM2, '#e08a32')[i % 2]) for i in range(18)]
+    T.mancha(bola(X, Y, .292, n=90), '#e2703a'); T.mancha(bola(X, Y, .278, n=90), '#fdf3d4'); T.mancha(bola(X, Y, .215, n=90), '#fffbee'); T.risco(bola(X, Y, .212, n=90), .003, '#eec98a')
+    [T.mancha(mo.poe([(.222, -.020), (.268, 0), (.222, .020)], X, Y, 2 * pi * (i + .5) / 18), ('#e2703a', '#f0a64a')[i % 2]) for i in range(18)]
     # the city far below, the steps he left
     [T.forma(P, c, .002, .004, .01, linha=(LN * .7, esc(c, .5))) for P,
         c in (([(.50, -.05), (.50, .060), (.55, .060), (.55, .085), (.60, .085), (.60, .110), (.68, .110), (.68, .085), (.73, .085), (.73, .060), (.78, .060), (.78, -.05)], '#c98f6a'),
@@ -1224,7 +1267,7 @@ def aguia():
     CORES = dict(rem=['#6a452c', '#8a5c38'], ponta='#241a17', cob=['#efe2c4'], cob2=[OCRE], braco='#a87444', fio=OCRE2, raque='#2a1c14', ponta1='#6a452c')
     # the wings of his mantle
     asa(T, (.420, .545), (.565, .690), (.735, .700), (-pi / 2 + .25, .05), (.250, .270, .190), (6, 7), CORES, .008, 1.05, (LN, TINTA))
-    asa(T, (.360, .545), (.215, .680), (.050, .660), (-pi / 2 - .25, pi - .05), (.250, .270, .190), (6, 7), CORES, .008, 1.05, (LN, TINTA))
+    asa(T, (.360, .530), (.225, .645), (.085, .620), (-pi / 2 - .25, pi - .05), (.225, .235, .160), (6, 7), CORES, .008, 1.05, (LN, TINTA))
     # the farther leg behind him, the farther arm to the spear
     a = perna_(T, (.385, .300), (.250, .245), (.150, .330), .100, esc(pele, .18), .014, 1); pe(T.em(.147, .334, .110, a + pi / 2 + .1), esc(pele, .18), VERM, z=.018)
     joelheira(T, (.226, .262), a, .064)
@@ -1240,6 +1283,8 @@ def aguia():
         for j in range(8, -1, -1):
             [pena(T, (x + (.0125 if j % 2 else 0), .560 - j * .034), -pi / 2, .056, .029, ('#f1e6cc', '#a87444', '#7a5233')[(i + j) % 3], .030 + .0003 * (9 - j), 0, (LN * .7, TINTA),
                 None if (i + j) % 3 == 0 else OCRE2, None, .72) for i, x in enumerate(np.arange(.300, .500, .025))]
+        for i, (a, b) in enumerate(((.345, .520), (.445, .525), (.395, .470), (.350, .440), (.455, .455), (.400, .405), (.345, .385), (.448, .385))):   # (balls of white down)
+            [T.forma(bola(a + cos(q) * .0085, b + sin(q) * .0085, .0085, n=12), '#fffaf0', .040, .004, .006, linha=(LN * .5, '#8a7a62')) for q in np.arange(5) * 2 * pi / 5 + i]; T.mancha(bola(a, b, .011, n=12), '#fffaf0')
     T.risco(f, LN, TINTA)
     [pena(T, (x, .335), -pi / 2 + (x - .40) * 3.4 - .15, .100, .034, ((VERM2, OCRE), (PLUMA, PLUMA2))[j][i % 2], .034 + .001 * j, .1, (LN * .8, TINTA), CREME) for j in (0,) for i,
         x in enumerate(np.linspace(.330, .458, 7))]
@@ -1262,7 +1307,7 @@ def aguia():
     [pena(T, (.290 - i * .014, .452 - i * .014), -pi / 2 - .35, .062, .022, c, .048, 0, (LN * .7, TINTA), CREME) for i, c in enumerate((VERM2, OCRE, TURQ))]
     pulseira(T, (.296, .455), (.278, .437), .088, z=.052); pulseira(T, (.300, .387), (.324, .386), .060, z=.052); mao(T.em(.348, .385, .100, a + .80), 'punho', pele, z=.052)
     mao(T.em(.582, .322, .096, -pi / 2 - .35), 'punho', esc(pele, .08), z=.052)
-    return acaba(T)
+    return acaba(T, .4)
 
 
 FAZ = dict(huitzilopochtli=huitzilopochtli, tlaloc=tlaloc, tezcatlipoca=tezcatlipoca, coatlicue=coatlicue, mictlantecuhtli=mictlantecuhtli, xipe=xipe, xochiquetzal=xochiquetzal,

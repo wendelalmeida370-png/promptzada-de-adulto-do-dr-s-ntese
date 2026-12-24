@@ -25,33 +25,6 @@ def fogo(T, x, y, k, z=.040, ln=LF, larg=1.):
         lingua(T, (x + d * k * larg, y), a, K * k, W * k * larg, c, z + dz, s, ln, m, .9)
 
 
-def cravo(L, x, y, r, a0=0., cores=('#e2702a', '#f29a35', '#ffc85a'), z=.03, ln=LF):
-    """The flower of the dead and of the feasts, from above: three rounds of cut petals."""
-    c = L.em(x, y, r, a0)
-    for j, (R, n_) in enumerate(((1, 11), (.70, 9), (.40, 6))):
-        a = np.arange(n_ * 3) * 2 * pi / n_ / 3; q = np.where(np.arange(n_ * 3) % 3 == 2, .80, 1.) * R; c.forma(cv(np.stack([np.cos(a) * q, np.sin(a) * q], 1), 3), cores[j], z + .004 * j, .006, .008, linha=(ln * .7 / c.k, TINTA))
-
-
-def colar_(L, P, jeito, larg=.030, z=.030, ln=LF, n=11, fora=1):
-    """A collar along a line, in one of five ways: 'jade' (great beads, a gold one in the middle), 'conchas' (shells on a red cord), 'guizos' (gold bells),
-    'flores' (open flowers), 'algodao' (a plain woven band with a fringe)."""
-    P = ab(P, 12); A = ao_longo(P, n, .5); w = ln * .8
-    if jeito == 'algodao':
-        f = mo.fita(P, larg, (1, 1)); [L.linha([p + vet(sin(a), -cos(a)) * fora * larg * .4, p + vet(sin(a), -cos(a)) * fora * larg * .95], larg * .20, VERM2) for p, a in ao_longo(P, n * 2, .4)]
-        L.forma(f, CREME, z, .006, .010, linha=(ln, TINTA)); L.forma(mo.fita(P, larg * .34, (1, 1)), VERM, z + .004, .002, .004, linha=(w * .7, TINTA)); return
-    L.linha(P, larg * .22, VERM if jeito != 'flores' else PLUMA)
-    for i, (p, a) in enumerate(A):
-        meio = i == n // 2; G = L.em(p[0], p[1], 1, a - fora * pi / 2)
-        if jeito == 'jade':
-            r = larg * (.62 if meio else .46); (L.ouro(bola(*p, r, n=30), z + .003, .008, .012, (w, TINTA)) if meio else L.forma(bola(*p, r, n=26), (JADE, JADE2)[i % 2], z, .009, .013, linha=(w, TINTA)))
-            L.mancha(bola(p[0] - r * .3, p[1] + r * .35, r * .2, n=10), '#eaf6df', .8); meio and L.forma(bola(*p, r * .45, n=20), TURQ, z + .012, .003, .006, linha=(w * .8, TINTA))
-        elif jeito == 'conchas': concha(L.em(p[0], p[1], larg * .62, a - fora * pi / 2 + pi / 2), 1., z + .001 * (i % 2), w / larg / .62)
-        elif jeito == 'guizos':
-            G.linha([(0, 0), (larg * .3, 0)], larg * .2, OCRE2); G.ouro(bola(larg * .62, 0, larg * .40, larg * .36, n=24), z, .008, .012, (w, TINTA))
-            G.linha([(larg * .62, 0), (larg * .98, 0)], w * 1.2, TINTA, .5); G.mancha(bola(larg * .62, 0, larg * .09, n=10), TINTA)
-        else: cravo(L, p[0], p[1], larg * .52, i * .4, ((VERM2, '#e0533a', OCRE2), (OCRE, OCRE2, VERM2), (ROSA, '#f0a0b0', OCRE2))[i % 3], z + .002 * (i % 2), ln)
-
-
 def quente(H, box, x, y, r, k=.55, cor='#ffb452'):
     """The light of a flame on what is drawn there (call it inside the shape)."""
     for i in range(10): H.mancha(bola(x, y, r * (1 - i * .09), n=40), cor, k * .16)
