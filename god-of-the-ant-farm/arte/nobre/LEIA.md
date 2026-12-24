@@ -152,6 +152,19 @@ A folha de acanto é uma só: `acanto(largura, altura, lobos=)` desenha, `folha_
 
 A espiral corrida deste povo é uma só, `espirais()` (a altura, o olho e a folha dos cantos), e o lírio também, `lirio(X, Y, ox, oy, tamanho, H, M)`: desenham-se num campo de alturas e passam a um `torno`, a uma `caixa_alta` ou a um `recorte` com as suas máscaras.
 
+A festa (`povos/classico_festa.py`, o grupo «corte»), «a sala das mil taças»: os móveis vão vazios, com as âncoras do que se põe neles:
+
+| modelo | o que é | triângulos |
+|---|---|---|
+| `parede-tacas` | o herói: seis fileiras de três vãos entre quatro colunas vermelhas, cada fileira com o seu fundo pintado (azul, mel, rosa); `nicho1`…`nicho18` (de baixo para cima, da esquerda para a direita) e `fila1`…`fila6` | 5,7 mil |
+| `mesa-banquete` `banquinho` `banquinho-almofada` | a mesinha oval de três pés, as ondas em volta e o mar dentro; o banquinho de dobrar; a almofada, à parte, só com a lã | 1,9 · 1,2 · 0,9 mil |
+| `aparador-tacas` `estrado-musico` | a bancada dos juncos com dois poços (`nicho1`, `nicho2`); o estrado do músico, com o banquinho dele | 1,7 e 1,3 mil |
+| `cadeira` `banco` `esteira-comer` `tear` `tear-pano` | o resto da casa; o pano do tear, à parte, só com a lã | ≤ 1,8 mil |
+| `taca` `copinho` `jarra` `rhyton` `prato` | a taça do polvo, o copinho molhado de vermelho, a jarra dos juncos, o vaso-touro, o prato da roseta | ≤ 900 |
+
+O desenho é pintado em metros e lido pelo lugar na peça (`Mao.cola`). A densidade de um atlas é a da sua faixa mais comprida: uma cornija de 2,4 m vai em
+três compridos iguais, uma beira redonda em duas metades — inteira, a mesa inteira saía a 168 pontos por metro; em metades, a 288.
+
 ## O peso do pacote
 
 O pacote inteiro de um povo tem um teto (`TOTAL` no `pacote.py`), e a escultura divide-o com a arte plana e a fachada. As figuras no peso de sempre passam dele: no `atelie.py`, `leva` tira do relevo o grão menor que um ponto e guarda a sombra e o polimento com metade do detalhe (em WebP) — o metal, inteiro, no alfa da mesma figura, e `Q` diz a qualidade de cada jogo — um relevo de fios finos (a juba) pede mais. Mexeu num número: `grego.py pacote`, `pacote.py confere grego`, e olhe a peça de perto antes de guardar.
