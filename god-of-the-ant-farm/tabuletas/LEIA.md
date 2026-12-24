@@ -79,12 +79,10 @@ As de navegador passam pelo `qa/foto.js` (`node qa/foto.js SAIDA celular|deitado
 
 ## O que vem (a beleza que ficou por fazer, com o conserto descrito)
 
-1. **O bloco de gelo do golpe do Thor** ainda é cortado pela borda do cartão do efeito: fazer dele uma peça (`E.defPeca`, seis faces irregulares, branco-azulado, `solido: .6`), como o martelo.
-2. **Os vultos de luz que ainda são riscos**: o disco asteca, as sete tábuas e a barca egípcia já são coisas; a onda do milagre grego merece a pele lisa da Maré (`alt()` em `js/efeitos-poderes2.js`).
-3. **As velas se deitam com o Vento**: a mesa sabe apagar a luz do altar (`T.Cena.apaga`), não sabe inclinar a chama do braseiro. Falta uma porta `T.Cena.sopra(dir, forca)` lida pelo sombreador da chama.
-4. **A beira dos cacos** é reta: duas alturas só (`F.cacos`, `js/tabuleta-forma.js`). Pôr uma terceira volta de pontos, recuada de 0 a 12 milésimos pelo acaso de cada corte, dá a lasca.
-5. **Os prêmios ganhos, ao lado do louro**: já maiores; falta o valor de cada um e o toque que abre a lista (`M.dizGanhos`, `js/mesa-letras.js`).
-6. **A mão do rival**: descer uns 8 pontos o leque dele (`L.leque.y`, `js/mesa-lugar.js`) e juntar os três pontinhos do pensar à moldura do retrato, que hoje moram onde o leque iria.
-7. **Os dois reflexos queimados do tampo romano**, no PC: baixar a aspereza mínima do mármore em `oficina/mesa.py` (nunca abaixo de .34) e refazer `arte/mesa/romano-tampo-r.jpg`.
-8. **O ponto vermelho das abas do Álbum** devia sair quando a página foi vista, não quando cada tabuleta foi tocada (`K.viu`, `js/telas-album.js`).
+1. **Os vultos de luz que ainda são riscos**: o disco asteca, as sete tábuas e a barca egípcia já são coisas; a onda do milagre grego merece a pele lisa da Maré (`alt()` em `js/efeitos-poderes2.js`).
+2. **As velas se deitam com o Vento**: a mesa sabe apagar a luz do altar (`T.Cena.apaga`), não sabe inclinar a chama do braseiro. Falta uma porta `T.Cena.sopra(dir, forca)` lida pelo sombreador da chama.
+3. **Os prêmios ganhos, ao lado do louro**: já maiores; falta o valor de cada um e o toque que abre a lista (`M.dizGanhos`, `js/mesa-letras.js`).
+4. **A mão do rival**: descer uns 8 pontos o leque dele (`L.leque.y`, `js/mesa-lugar.js`) e juntar os três pontinhos do pensar à moldura do retrato, que hoje moram onde o leque iria.
+5. **Os dois reflexos queimados do tampo romano**, no PC: baixar a aspereza mínima do mármore em `oficina/mesa.py` (nunca abaixo de .34) e refazer `arte/mesa/romano-tampo-r.jpg`.
+6. **O ponto vermelho das abas do Álbum** devia sair quando a página foi vista, não quando cada tabuleta foi tocada (`K.viu`, `js/telas-album.js`).
 

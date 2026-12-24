@@ -36,3 +36,6 @@ O que se decidiu, o que quebrou e por quê. O mais novo embaixo.
 - Uma partida: 178 a 185 segundos de mesa sem contar o tempo de pensar; perto de 16 por rodada (a rodada abre em 2,6, a virada 2,6, o duelo 2,8, cada poder 0,8, levar 1,6, comprar 1 a 1,5; um milagre ou uma dobra, 2,6; o destino final, 8,5). Com o tempo de pensar, uns quatro minutos.
 - A lição: perto de 160 segundos.
 - A liderança troca de mãos 1,1 vez por partida; 39 % de quem estava atrás na quarta rodada vira; a última rodada decide 28 %.
+- A tabuleta do prêmio, na placa do mapa, nunca se pintava (o `innerHTML` da placa não chamava o `A.liga`): ficava um quadrado escuro. Todo HTML com `A.peq` precisa do `A.liga` logo a seguir.
+- O «bloco de gelo» do golpe nórdico era o machado visto de topo: a lâmina entra agora enviesada (`DEITA`, em `js/efeitos-poderes.js`), com o fio polido e o laço de ouro.
+- As três arcas eram a mesma madeira com outra tinta: a de bronze e a de ouro são folheadas; a tampa asteca é um mosaico, pedra a pedra (uma cor por vértice borrava uma na outra).

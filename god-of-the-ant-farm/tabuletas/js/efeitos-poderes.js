@@ -97,7 +97,7 @@
   } });
 
   // o golpe do povo: a arma sobe do lado de quem joga e desce por cima da mesa (a lança vem de ponta). [o ponto que bate, na arma; a volta do cabo]
-  const BATE = { romano: [.27, -.1], grego: null, egipcio: [.21, -.12], nordico: [.4, .0], asteca: [.15, -.2], classico: [.18, -.08], formigas: [.18, -.08] };
+  const DEITA = { nordico: .95, egipcio: .9, asteca: .5 }, BATE = { romano: [.27, -.1], grego: null, egipcio: [.21, -.12], nordico: [.4, .0], asteca: [.15, -.2], classico: [.18, -.08], formigas: [.18, -.08] };
   def('golpe', { dura: 1.15, contato: .44, faz(c) {
     const m = c.poe(E.peca('arma-' + c.povo, { aura: c.luz, solido: 1, brilho: .22, k: 0 })), g = 1.12, cor = c.luz, bat = c.B.em(0, 0, .09), n = c.B.z.clone(), h = c.B.rumo(c.A.p),
       pb = BATE[c.povo]; let rasto = null;
@@ -111,6 +111,8 @@
     } else {
       const d = h.clone().multiplyScalar(.86).addScaledVector(n, .5).normalize(), base = new THREE.Quaternion(), tg = new V3().crossVectors(d, ei).normalize(); if (tg.dot(n) > 0) tg.negate();
         M4.makeBasis(tg, d, new V3().crossVectors(tg, d)); base.setFromRotationMatrix(M4);
+        // a lâmina entra enviesada: de topo, o machado e a espada curva eram só um risco cinzento
+        if (DEITA[c.povo]) base.multiply(q.setFromAxisAngle(U, DEITA[c.povo]));
       const L0 = new V3(pb[0], pb[1], 0).multiplyScalar(g), pivL = new V3(0, 1.05 * g, 0), o0 = bat.clone().sub(L0.clone().applyQuaternion(base)),
         piv = o0.clone().add(pivL.clone().applyQuaternion(base)), w = new V3();
       const sg = new V3().crossVectors(ei, d.clone().negate()).dot(n) > 0 ? 1 : -1, ALTO = 2.6;

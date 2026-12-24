@@ -96,7 +96,11 @@
       const tri = THREE.ShapeUtils.triangulateShape(V.map(p => new THREE.Vector2(p.x, p.y)), []);
       for (const t of tri) { for (const k of t) poe(V[k].x, V[k].y, Z, 0, 0, 1, 0); for (const k of [t[0], t[2], t[1]]) poe(V[k].x, V[k].y, -Z, 0, 0, -1, 1); }
       for (let k = 0; k < V.length; k++) { const a = V[k], b = V[(k + 1) % V.length], d = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = (b.y - a.y) / d, ny = -(b.x - a.x) / d, l = B[k] ? 3 : 2;
-        for (const [p, z] of [[a, Z], [a, -Z], [b, -Z], [a, Z], [b, -Z], [b, Z]]) poe(p.x, p.y, z, nx, ny, 0, l); }
+        if (l === 2) { for (const [p, z] of [[a, Z], [a, -Z], [b, -Z], [a, Z], [b, -Z], [b, Z]]) poe(p.x, p.y, z, nx, ny, 0, l); continue; }
+        // a quebra não é um corte de faca: duas voltas no meio da espessura recuam cada uma o seu tanto, e a beira fica lascada
+        const fundo = (p, j) => { const z = Z * [1, .42, -.30, -1][j], q = j % 3 ? .003 + .013 * h1(p.x * 91 + p.y * 57 + j * 7.3) : 0, g = Math.hypot(cx - p.x, cy - p.y) || 1; return [p.x + (cx - p.x) / g * q, p.y + (cy - p.y) / g * q, z, q]; };
+        for (let j = 0; j < 3; j++) { const a0 = fundo(a, j), a1 = fundo(a, j + 1), b0 = fundo(b, j), b1 = fundo(b, j + 1), dz = a0[2] - a1[2], sobe = (a1[3] + b1[3] - a0[3] - b0[3]) / 2 / dz, nl = Math.hypot(1, sobe);
+          for (const p of [a0, a1, b1, a0, b1, b0]) poe(p[0], p[1], p[2], nx / nl, ny / nl, -sobe / nl, l); } }
       const pts = V.filter((_, k) => k % Math.max(1, Math.floor(V.length / 7)) === 0).map(p => [p.x - cx, p.y - cy]);
         lista.push({ x: cx, y: cy, area: Math.abs(ar / 2), pts, raio: Math.max(...V.map(p => Math.hypot(p.x - cx, p.y - cy))) });
     });
