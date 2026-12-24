@@ -35,10 +35,10 @@ O que se decidiu, o que quebrou e por quê. O mais novo embaixo.
 
 ## Depois dos quatro críticos (24/12)
 
-- **A partida guarda-se a cada lance**, como lances e não como fotografia: cabe em 1 KB, não envelhece com o desenho, e a regra a refaz. Quem fecha a página, troca de versão ou é interrompido encontra «Voltar à mesa de Tita, 3.ª rodada, 0 a 2» na capa.
+- **A partida guarda-se a cada lance**, como lances e não como fotografia: é pouca coisa, não envelhece com o desenho, e a regra a refaz. Quem fecha a página, troca de versão ou é interrompido encontra «Voltar à mesa de Tita, 3.ª rodada, 0 a 2» na capa.
 - **O prêmio entra no guardado antes da festa.** A regra diz o fim, o prêmio é escrito, e só depois as moedas voam: quem fecha no meio do louro não perde nada, e ao voltar vê o que ganhou.
 - **O nó paga.** Dobrar não dobrava nada que se visse. Agora dobra o pó e as contas, e quem perde não paga. O rival quase não foge: uma vitória por abandono na terceira rodada era a pior das vitórias.
-- **A lição ganha-se com a chama.** A sétima rodada ensinava a dobrar; ensina agora a acender a última, porque metade das derrotas de quem começa acabava com o braseiro cheio. A derrota diz a mesma coisa, medida: «Sobraram 5 chamas no seu braseiro».
+- **A lição ganha-se com a chama.** A sétima rodada ensinava a dobrar; ensina agora a acender a última, porque quem começa chega ao fim com o braseiro cheio e não percebe por que perdeu. A derrota diz a mesma coisa, medida: «Sobraram 5 chamas no seu braseiro».
 - **Uma mensagem de cada vez**, sempre no mesmo lugar: a frase espera que o grande acabe (`M.diz`), e o poder que já se vê no número não ganha frase.
 - **As costas são do baralho, não da tabuleta.** Uma de fora entregava-se de costas; e a lição, com tabuletas de seis povos, trazia da rede seis versos que ninguém via.
 - **A cena espera pela placa.** O primeiro quadro fazia sozinho todos os sombreadores e todas as figuras: um bocado só, de dezenas de segundos na máquina de provas. A cena fica parada até as figuras irem uma a uma, e a barra anda com elas.
