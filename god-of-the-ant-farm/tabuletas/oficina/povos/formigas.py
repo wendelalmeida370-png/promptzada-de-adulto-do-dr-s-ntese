@@ -671,9 +671,9 @@ def operarias():
         y = .753 + .006 * sin(x * 9); [folha_viva_mini(V, x, y, r), semente(V, x, y + .004, .012, .3), folha_viva_mini(V, x, y, r)][i % 3]
     for x in (.12, .27, .38, .52, .66): semente(V, x, .088, .010, r.uniform(-.5, .5), '#e8cf8a')
     # who goes before: her back, and the leaf she carries like a sail
-    C = Corpo(V); M = pele(C, '#1f0d08', '#2c1209', '#3e1a0c'); formiga(C, Posto(.850, .560, .37, gira(.30, .05, .33), .0, .3), M, passo_=2.2); C.pinta(LUZ_DE_FORA, ambiente(), sombra=.08)
+    C = Corpo(V); M = pele(C, '#1f0d08', '#2c1209', '#3e1a0c'); formiga(C, Posto(.822, .552, .35, gira(.30, .05, .33), .0, .3), M, passo_=2.2); C.pinta(LUZ_DE_FORA, ambiente(), sombra=.08)
     pelos(V, C, 90)
-    folha_viva(V, [(.775, .580), (.742, .645), (.690, .715), (.640, .788)], [.014, .064, .076, .050, .004], .06, luz=1.05)
+    folha_viva(V, [(.742, .570), (.712, .635), (.664, .705), (.618, .778)], [.014, .064, .076, .050, .004], .06, luz=1.05)
     # who comes after: only her head and her haste, a grain of wheat in her jaws
     C = Corpo(V); M = pele(C, '#241009', '#30150a'); formiga(C, Posto(-.085, .165, .46, gira(.35, .05, .28), .0, .3), M, cab=(.25, .10, 0), passo_=4.0, boca=.5)
     C.pinta(LUZ_DE_FORA, ambiente(), sombra=.08); pelos(V, C, 90); semente(V, .165, .218, .046, .55, '#e9c46a')

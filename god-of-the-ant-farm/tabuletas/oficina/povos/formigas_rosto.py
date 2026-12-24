@@ -94,15 +94,15 @@ def deus():
     X, Y = (X - para[0]) / kk + de[0], (Y - para[1]) / kk + de[1]
     g_ = []   # (the ones that come straight at the glass are short, and out of focus)
     for t in np.linspace(.07, .975, 31) + r.normal(0, .007, 31):
-        k = r.integers(2, 4); pico = r.normal(0, .06); L0 = (.060 + .044 * t) * r.uniform(.86, 1.10) * min(1, t * 5) * (1 - .30 * np.exp(-((t - .47) / .16) ** 2))
+        k = r.integers(2, 4); no = np.exp(-((t - .47) / .13) ** 2); pico = r.normal(0, .06 + .16 * no); k = k - 1 if no > .5 else k; L0 = (.060 + .044 * t) * r.uniform(.86, 1.10) * min(1, t * 5) * (1 - .30 * np.exp(-((t - .47) / .16) ** 2))
         for i in range(k):
             e = i - (k - 1) / 2; p = S[int(np.clip(t + e * .0085, 0, .999) * len(S))]; a0 = pi / 2 + (.47 - t) * 2.3 + pico; L = L0 * (1 - .13 * abs(e)) * r.uniform(.92, 1.05); lado_ = float(np.clip((t - .47) / .22, -1, 1))
-            fim = p + np.array([cos(a0), sin(a0)]) * L - np.array([e * .0052, 0]); meio = p + np.array([cos(a0 - lado_ * .55), sin(a0 - lado_ * .55) * .70]) * L * .50
-            (g_ if abs(t - .47) < .15 else f).append(mo.fita(ab([p - [0, .002], meio, fim], 8), [.0052, .0036, .0004]))
+            fim = p + np.array([cos(a0), sin(a0)]) * L - np.array([e * .0052 * (1 - 1.8 * no), 0]); meio = p + np.array([cos(a0 - lado_ * .55), sin(a0 - lado_ * .55) * .70]) * L * .50
+            (g_ if abs(t - .47) < .15 else f).append(mo.fita(ab([p - [0, .002], meio, fim], 8), np.array([.0052, .0036, .0004]) * (1 - .30 * no)))
     for t in np.linspace(.18, .95, 40) + r.normal(0, .008, 40):
         p = I[int(np.clip(t, 0, .999) * len(I))]; a0 = -pi / 2 - (.5 - t) * 1.5 + r.normal(0, .12); L = (.026 + .016 * t) * r.uniform(.7, 1.1)
         f2_.append(mo.fita(ab([p, p + np.array([cos(a0), sin(a0) * .8]) * L * .5, p + np.array([cos(a0 + (t - .4) * .5), sin(a0)]) * L], 6), [.0028, .0021, .0004]))
-    lm = np.maximum(V.masc(*f), V.masc(*g_, borrao=.0022) * .88); V.vezes(1 - V.borra(desloca(lm, 5, 14), .004) * .35); V.g *= (1 - lm)[..., None]; V.poe(lm, '#140a07'); V.poe(np.clip(lm - desloca(lm, 0, -2), 0, 1), '#c98a4a', .35)
+    lm = np.maximum(V.masc(*f), V.masc(*g_, borrao=.0016) * .82); V.vezes(1 - V.borra(desloca(lm, 5, 14), .004) * .35); V.g *= (1 - lm)[..., None]; V.poe(lm, '#140a07'); V.poe(np.clip(lm - desloca(lm, 0, -2), 0, 1), '#c98a4a', .35)
     lm2 = V.masc(*f2_); V.poe(lm2, '#26130c', .85)
     # farther from the glass, softer: only the eye itself is in focus
     dof = passo(.30, .46, np.hypot((X - .392) * .92, (Y - .50) * 1.12)); bl = np.stack([V.borra(V.c[..., i], .014) for i in range(3)], -1); V.c += (bl - V.c) * dof[..., None]
