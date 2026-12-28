@@ -41,9 +41,9 @@ def mestra(mulher=0.):
              ponta_y=m(-37.4, -35.4), ponta_z=m(113.8, 114.5), ponta_r=m(8.2, 7.0), ponta_l=m(6.5, 5.2), ponta_d=m(3.2, 2.9), ponta_dr=m(5.9, 4.7), nariz_sub_y=m(-45.6, -44.0), nariz_sub_z=m(100.3, 95.5), asa_x=m(12.8, 12.8), asa_y=m(-37.0, -36.1), asa_z=m(97, 95.0), asa_e=m(4.9, 4.2), asa_a=m(6.2, 5.1), narina_x=m(7.4, 6.8), narina_z=m(2.6, 2.6), narina_a=m(3.2, 3.0), narina_giro=.40, narina_e=m(2.9, 2.2), narina_l=m(5.4, 4.5),
              boca_y=m(-68.2, -67.9), boca_l=m(26.5, 25.3), boca_torta=.4, boca_fundo=1.1, boca_sobe=m(.6, .7), sulco_mento=m(10, 9.5),
              orelha_t=1., orelha_l=m(1.12, 1.2), orelha_x=m(70, 69), orelha_y=-15, orelha_z=-1, orelha_abre=.42, orelha_tomba=.30, orelha_lobulo=0,
-             laringe_y=-130, laringe_z=m(41.5, 15), fossa_y=m(-177, -180), fossa_z=m(28, 22.5), clav_mole=m(0, 4), pescoco_junta=m(10, 15), pele_fina=m(.045, .015),
+             laringe_y=-130, laringe_z=m(43, 15), fossa_y=m(-177, -180), fossa_z=m(28, 22.5), clav_mole=m(0, 4), pescoco_junta=m(10, 15), pele_fina=m(.045, .015),
              gola_y=m(-152, -158), gola_z=-28, gola_l=m(92, 95), gola_a=m(56, 66), gola_f=m(78, 82), pano_e=2.4, peito=m(0, 38), ombro_x=m(124, 110), ombro_y=m(-232, -232), prega_xs=132, prega_ys=-176, prega_x=0, prega_ladeira=6, quebra=0, quebra_x=30, prega_vv=0, toga_h=0, toga_x=66, toga_y=-158, toga_barriga=0, busto_y=m(-300, -296), busto_sobe=m(52, 52),
-             nariz_rol=m(.05, .11), columela=m(1.6, 1.0), asa_c=m(11.4, 10.8), asa_k=4.6, ponta_sobe=m(4, 5), nariz_desvio=m(.5, -.4), ombros_sobem=m(16, 21), arcada_fz=m(68.2, 65.8), pele_larga=m(.12, .10), palpebra_borda=m(.5, .38), iris_risco=.42, iris_fundo=.3, sobr_h=m(0, .62), casaco_h=0, casaco_n=5.5, calvo=0, giro=0, tomba=0, olhar_l=0, bolsa_torta=0,
+             nariz_rol=m(.05, .11), columela=m(1.6, 1.0), asa_c=m(11.4, 10.8), asa_k=4.6, ponta_sobe=m(4, 5), nariz_desvio=m(.5, -.4), ombros_sobem=m(16, 21), arcada_fz=m(68.2, 65.8), pele_larga=m(.12, .10), palpebra_borda=m(.5, .38), palpebra_quina=.75, palpebra_beira=9., labio_fio=m(.10, 0), ponta_k=m(7, 8.5), columela_l=m(2.5, 2.2), laringe_l=m(11, 8.5), laringe_a=m(18, 15), laringe_k=m(11, 12), iris_risco=.42, iris_fundo=.3, sobr_h=m(0, .62), casaco_h=0, casaco_n=5.5, calvo=0, giro=0, tomba=0, olhar_l=0, bolsa_torta=0,
              torto_x=.9, torto_y=.7, cabelo_junta=.8)
     T = dict(  # y: the front, the back, the half width, where it is widest, how square
         rosto_f={-150: 80, -125: 88, -112: m(91, 87.5), -98: m(93, 89.5), -84: m(91.5, 89), -70: m(94.5, 92.5), -55: m(95, 93.5), -45: 92.5, -30: 87, -15: 84.5, 0: 85, 12: 87, 30: 86, 60: 78, 90: 60},
@@ -74,10 +74,12 @@ def mestra(mulher=0.):
         prega_v={-22: 0, -16: .5, -8: 1.0, 0: 1.2, 8: 1.4, 14: 1.0, 19: m(.4, .2), 24: 0, 30: 0}, prega_c={-22: 0, -17: m(.2, .1), -10: m(.8, .5), 0: m(.9, .65), 8: m(.75, .5), 13: m(.25, .08), 16: 0, 30: 0},
         bolsa_y={-22: -5, -14: -8.5, -5: -13, 5: -14, 14: -11, 22: -6}, bolsa_v={-22: 0, -12: .4, 0: .5, 10: .3, 18: 0, 30: 0}, bolsa_c={-22: 0, -16: .2, -10: .35, -2: .2, 8: .05, 18: 0, 30: 0},
         # the neck and the shoulders
-        tronco_f={-500: 60, -345: m(66, 55), -300: m(64, 55), -262: m(55, 48), -230: m(44, 37), -204: m(38, 32), -186: m(33, 27), -174: m(32, 28), -160: m(42.5, 32), -145: m(43, 33), -130: m(43, 36), -115: m(45.5, 39), -98: m(47.5, 42), -70: 40, -20: 30, 10: 20},
+        tronco_f={-500: 60, -345: m(66, 55), -300: m(64, 55), -262: m(55, 48), -230: m(44, 37), -204: m(40, 32), -186: m(38, 27), -174: m(37.5, 28), -160: m(40.5, 32), -145: m(43, 33), -130: m(43, 36), -115: m(45.5, 39), -98: m(47.5, 42), -70: 40, -20: 30, 10: 20},
         tronco_b={-500: -112, -345: m(-124, -112), -250: m(-125, -113), -210: m(-118, -107), -180: m(-93, -86), -160: m(-83.5, -76), -140: m(-79.5, -71.5), -120: m(-78, -69.5), -100: m(-73.5, -66), -80: m(-72, -65), -60: m(-73, -67), -40: -70, 10: -60},
         tronco_l={-500: 170, -345: m(186, 166), -300: m(198, 175), -262: m(199, 175), -230: m(189, 165), -211: m(174, 151), -199: m(159, 138), -188: m(141, 123), -177: m(121, 101), -167: m(103, 87), -157: m(87.5, 76.5), -146: m(76, 68), -132: m(67.4, 60.2), -118: m(62.6, 55.2), -103: m(59, 52.4), -88: m(57, 52.2), -70: m(57, 52.4), -40: 55, 10: 50},
         tronco_z={-500: -30, -292: -32, -232: -42, -192: -42, -162: -34, -140: -26, -100: -20, 10: -16}, tronco_n={-500: 2.3, -252: 2.3, -192: 2.1, -155: 1.95, -120: 1.78, -90: 1.8, 10: 2},
+        # the muscle of the neck, from behind the ear to the pit of the throat: where its middle is at each height, how thick
+        ecm_x={-30: 44, -46: m(52, 52), -60: m(52.3, 51.5), -75: m(48.6, 46.5), -90: m(44.5, 41), -105: m(39.5, 35.5), -120: m(35, 30.5), -135: m(29.5, 26), -150: m(23, 20.5), -165: m(16, 14.5), -180: m(10.5, 9.5), -195: 8}, ecm_z={-30: -22, -46: -17, -60: m(-10, -10), -75: m(-2, -3), -90: m(5, 3), -105: m(10.5, 8), -120: m(15, 12), -135: m(19, 15.5), -150: m(22.5, 18.5), -165: m(24, 20), -180: m(23, 18.5), -195: 14}, ecm_r={-30: 1, -46: 6.5, -60: m(8.3, 8.2), -90: m(9, 8), -120: m(8.2, 7), -150: m(6.6, 5.6), -168: m(5.2, 4.4), -182: 2.6, -195: 1},
              # the folds of the tunic over the arm, by the angle round the shoulder (before and behind: tunica)
              prega_braco={-1.8: 0, -1.0: .2, -.62: 3.2, -.45: 1.0, -.2: .2, .2: .2, .50: 1.2, .68: 3.6, .86: .6, 1.2: .2, 2: 0})
     B = [  # lumps: (name, centre, half sizes along [dir, across, out], height, dir)
@@ -86,7 +88,9 @@ def mestra(mulher=0.):
         ('infraorbital', (24, -19, 82), (15, 6, 14), m(-1.2, .9), (1, -.45, -.2)), ('asa_macia', (18, -30, 91), (6, 6, 7), m(2.2, 1.6), (.6, .5, .6)), ('sob_canto', (m(20, 24), m(-13, -15.5), 82), (m(10, 14), m(7, 8), 14), m(0, 3.0), (1, -.4, 0)), ('malar_alto', (49, -18, 72), (17, 9, 16), m(0, 2.2), (1, .28, -1)), ('sob_malar', (47, -43, 68), (14, 11, 16), m(0, 0), (1, .3, -.8)), ('canto_osso', (55, 6, 58), (9, 13, 12), m(0, 2.0)), ('bochecha', (m(47, 38), m(-45, -51), m(62, 73)), (m(27, 23), m(22, 20), 20), m(.8, 5.4), (0.3, 1, 0)), ('meio_do_osso', (40, -90, 48), (19, 11, 18), m(0, 2.3), (-.2, .3, 1)), ('masseter', (56, -56, 20), (24, 14, 14), m(2.0, .6), (-.15, 1, -.2)),
         ('canto_boca', (m(27.4, 26.6), m(-68.2, -67.8), 86), (4.8, 4.2, 9), m(-1.3, -.35)), ('modiolo', (m(34.5, 34), -69.5, 82), (m(9, 9), m(10, 10), 10), m(.3, .2)), ('sob_labio', (0, -85, 95), (12, 7, 11), m(-1.5, -.9)), ('mento_lado', (25, -92, 78), (10, 10, 12), m(0, 1.8)), ('mento_canto', (m(13, 9.5), m(-102, -98.5), 90), (8, 7.5, 10), m(1.2, 1.1)), ('mento_cova', (0, -98, 94), (4.5, 6.5, 9), m(-1.6, -.4)),
         ('covinha_philtro', (0, m(-55, -51.5), 100), (m(3.4, 3.6), m(9, 4.6), 9), m(-1.0, -.62)), ('philtro_borda', (4.6, m(-56, -52.5), 100), (m(8, 6), 2.6, 9), m(.6, .3), (0.12, 1, 0)), ('botao', (0, m(-64, -61.5), 100), (5, 4.5, 8), m(.4, .9)), ('raiz', (0, 7, 92), (9, 7, 9), -.8), ('raiz_lado', (13, 2, 84), (6, 8, 8), m(-2.2, -1.3)),
-        ('sob_queixo_mole', (0, m(-122, -112), m(58, 53)), (24, 16, m(22, 20)), m(5.5, 9.3)), ('nuca', (0, -50, -76), (26, 14, 18), -1), ('occipital', (0, 6, -100), (30, 22, 20), 1.5), ('angulo', (52, m(-63, -67), 14), (m(13, 15), m(12, 14), 16), m(.8, 2.4)), ('sob_queixo', (20, -116, 50), (24, 14, 14), m(-1.5, -.5), (0, 0, 1)), ('fossa_ext', (0, m(-178, -181), m(30, 24.5)), (m(9, 12), m(10, 7), 12), m(-5.5, -3.2)), ('supraclav', (46, -168, -6), (24, 10, 16), -4)]  # (his jaw's side is hers with other numbers)
+        ('sob_queixo_mole', (0, m(-122, -112), m(58, 53)), (24, 16, m(22, 20)), m(5.5, 9.3)), ('nuca', (0, -50, -76), (26, 14, 18), -1), ('occipital', (0, 6, -100), (30, 22, 20), 1.5), ('angulo', (52, m(-63, -67), 14), (m(13, 15), m(12, 14), 16), m(.8, 2.4)), ('sob_queixo', (20, -116, 50), (24, 14, 14), m(-1.5, -.5), (0, 0, 1)), ('fossa_ext', (0, m(-178, -181), m(30, 24.5)), (m(9, 12), m(10, 7), 12), m(-5.5, -3.2)), ('supraclav', (46, -168, -6), (24, 10, 16), -4),
+        # the neck's own, behind: the two cords and the furrow between them, the last bone
+        ('pescoco_corda', (15, -112, m(-76, -70)), (34, 8, 14), m(1.4, 1.5), (0, 1, 0)), ('pescoco_sulco', (0, -106, m(-78, -72)), (26, 6, 14), m(-1.6, -1.6), (0, 1, 0)), ('pescoco_vertebra', (0, -160, m(-85, -78)), (9, 9, 10), m(2.4, 2.2))]  # (his jaw's side is hers with other numbers)
     return dict(P=P, T=T, B=[list(b) + ([(1, 0, 0)] if len(b) < 5 else []) for b in B], L=[], G={}, lado={})
 
 
@@ -131,7 +135,7 @@ class Cabeca:
         r = []
         for nome, c, raios, h, d in B:
             c = np.array(c, float); out = nrm(np.array([c[0], c[1] * .5, c[2]])) if abs(c[0]) + abs(c[2]) > 1 else np.array([0, 1., 0]); a = np.array(d, float); a = nrm(a - out * (a @ out)); b = np.cross(out, a); M = np.stack([a / raios[0], b / raios[1], out / raios[2]]); k = s.H['lado'].get(nome, 0.); meio = .5 if abs(c[0]) < 1e-6 else 1.; r.append(np.r_[c, M.ravel(), h * meio * (1 + k), h * meio * (1 - k)])
-        r = np.array(r, F32).reshape(-1, 14); lib().poe_bolas(_p(r), _l(len(r)))
+        o = [i for i, b in enumerate(B) if not b[0].startswith('pescoco_')] + [i for i, b in enumerate(B) if b[0].startswith('pescoco_')]; r = np.array(r, F32).reshape(-1, 14)[o]; lib().poe_bolas(_p(r), _l(len(r)), _l(sum(b[0].startswith('pescoco_') for b in B)))
 
     def talha(s, S, passo=4., voltas=5):
         """Cut the flesh to the sections wanted, as a sculptor does with his templates: S = dict(x=…, y=…, z=rows (one a height), peso=f(x, y) in 0…1). What is missing is laid on by the two sides' mean."""
@@ -236,7 +240,7 @@ def rugas_dele(H, q=1.):
 
 
 def cordoes(H, alto):
-    """The two cords of the neck, from the bone behind the ear to the pit, and the quiet hollow before each."""
+    """The two cords of the neck, from the bone behind the ear to the pit, and the quiet hollow before each: only the edge of the muscle — its body is in the form (ecm_x, ecm_z, ecm_r)."""
     sobe = H['P']['ombros_sobem']
     for l in (1, -1):
         linha(H, 'ecm%d' % l, [(58 * l, -44, -16), (53 * l, -72, 2), (45 * l, -102, 16), (33 * l, -131, 25), (19 * l, -157 + sobe * .8, 24), (11 * l, -174 + sobe, 23)], [-.2 * alto, -.8 * alto, -.95 * alto, -alto, -alto, -.3 * alto], 0, wv=3.4, e=5.5, lado=2)
@@ -280,25 +284,57 @@ def _degrau(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 
 
 
 # her cheek, cut by its sections: how far forward the skin is at each height (rows) and each distance from the middle (columns), mm of the master. It never lies flat to the light: from the nose
-# it rounds back all the way, fullest under the outer half of the eye (the bone), leaner over the corner of the jaw; nowhere hollow
+# it rounds back all the way, fullest under the outer half of the eye (the bone), leaner over the corner of the jaw. The cheek has two faces that turn on a line from the outer corner of the eye to the
+# corner of the mouth, and a light hollow under the bone
 FACE_DELA = dict(x=[16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56], y=[-8, -14, -20, -26, -32, -38, -44, -50, -56, -62, -68, -74, -80, -86], z=[
     [85.1, 83.9, 83.1, 82.4, 81.5, 80.7, 79.4, 77.4, 74.5, 71.1, 67.5], [87.2, 86.4, 85.8, 85.1, 84.3, 83.3, 81.9, 79.9, 77.1, 73.7, 69.5], [88.5, 87.8, 87.0, 86.2, 85.3, 84.3, 83.0, 81.0, 78.1, 74.6, 69.8],
-    [89.2, 88.6, 87.8, 87.0, 85.9, 84.7, 83.0, 80.6, 77.5, 73.2, 67.5], [89.8, 89.0, 88.0, 87.0, 85.6, 83.9, 81.6, 78.6, 74.9, 70.0, 62.5], [90.3, 89.3, 88.1, 86.6, 84.8, 82.6, 79.6, 76.0, 71.5, 65.6, 55.5],
-    [91.0, 89.8, 88.2, 86.4, 84.1, 81.2, 77.6, 73.3, 68.1, 60.8, 48.9], [92.2, 90.5, 88.4, 86.1, 83.4, 80.1, 75.9, 71.0, 64.7, 55.6, 41.9], [93.3, 91.0, 88.4, 85.6, 82.3, 78.6, 74.1, 68.3, 60.8, 49.9, 34.2],
-    [94.0, 91.3, 88.2, 84.9, 81.2, 76.9, 71.9, 65.4, 56.8, 44.4, 28.0], [92.0, 90.0, 87.0, 83.3, 79.0, 74.0, 68.0, 60.6, 51.0, 37.5, 21.0], [90.0, 88.0, 84.9, 81.0, 76.3, 70.8, 64.0, 55.5, 44.5, 31.0, 14.0],
-    [87.5, 85.0, 81.6, 77.6, 72.6, 66.6, 59.3, 50.0, 38.0, 24.0, 8.0], [84.5, 82.0, 78.3, 73.8, 68.0, 61.0, 52.5, 42.0, 30.0, 17.0, 2.0]],
+    [89.2, 88.6, 87.8, 87.0, 85.9, 84.7, 83.0, 80.6, 77.5, 73.2, 67.5], [89.8, 89.0, 88.1, 87.1, 85.7, 84.0, 81.6, 78.5, 74.7, 69.7, 62.0], [90.4, 89.5, 88.4, 86.9, 85.1, 82.7, 79.4, 75.6, 70.9, 64.8, 54.4],
+    [91.0, 90.0, 88.7, 87.0, 84.7, 81.4, 77.3, 72.5, 66.8, 59.0, 46.8], [92.2, 90.8, 89.1, 86.9, 84.1, 80.2, 75.5, 69.9, 62.9, 53.2, 39.2], [93.3, 91.4, 89.2, 86.5, 83.0, 78.6, 73.4, 66.8, 58.4, 46.7, 30.5],
+    [93.4, 91.3, 88.6, 85.3, 81.2, 76.3, 70.5, 63.2, 53.6, 40.2, 22.5], [92.0, 90.1, 87.3, 83.5, 78.7, 73.2, 66.5, 58.2, 47.5, 32.6, 13.5], [90.2, 88.0, 84.8, 80.7, 75.5, 69.3, 61.6, 51.8, 38.8, 23.0, 5.0],
+    [87.6, 85.0, 81.4, 76.9, 71.3, 64.3, 55.6, 44.0, 28.0, 11.0, 0], [84.4, 81.6, 77.6, 72.6, 66.2, 58.2, 48.0, 34.5, 18.0, 2.0, 0]],
     peso=lambda x, y: _degrau(13, 19, x) * _degrau(60, 52, x) * _degrau(-4, -11, y) * _degrau(-90, -80, y) * (1 - _degrau(-24, -29, y) * _degrau(-47, -42, y) * _degrau(23, 18, x)) * (1 - _degrau(-54, -60, y) * _degrau(-82, -77, y) * _degrau(36, 27, x)) * (1 - _degrau(-74, -82, y) * _degrau(30, 20, x)) * _degrau(-96, -82, y - np.maximum(x - 34, 0) * .9))
+
+
+def linha_de(H, nome, **k):
+    """Change a fold by name."""
+    for l in H['L']:
+        if l['nome'] == nome: l.update(k)
+
+
+def rosto_dela(H):
+    """What the eyes that read her asked for: at the height of the mouth a face narrower than its bones, the corner of the jaw higher and soft, a small round chin that carries its lowest point under its front, no
+    rim to its pad; a neck finer than the jaw, that opens slowly into shoulders a finger lower. At rest she is kind: the inner ends of the brows a millimetre and a half up, the corners of the mouth up and
+    tucked in, the lids a little more open, the lower one a soft curve with its lowest place in the outer third."""
+    P, T = H['P'], H['T']; T['rosto_l'] = {-150: 32, -118: 35, -98: 39, -80: 46.4, -65: 52, -45: 58.2, -25: 61.2, -10: 63.5, 10: 64.5, 30: 64, 60: 60, 90: 50}
+    T['mandibula'] = {-40: -57, -10: -62.6, 8: -72.4, 25: -83.2, 45: -93.2, 65: -101.4, 80: -105.8, 95: -107, 120: -112}; P.update(mandibula_quina=20, queixo_l=11.8, ombros_sobem=6, ponta_k=11, asa_k=6.5, columela=1.9)
+    for n, h in dict(mento_lado=.5, mento_canto=.35, mento_cova=0, meio_do_osso=1., angulo=.8, masseter=1., sob_maca=-.6, tempora=1.6, canto_boca=-2.6, modiolo=.9).items(): bola(H, n, h=h)
+    bola(H, 'sob_queixo_mole', c=(0, -111, 43), r=(22, 16, 20), h=4.); bola(H, 'sob_labio', c=(0, -84, 95), r=(11, 5.5, 11), h=-1.5)
+    T['tronco_l'].update({-188: 121, -177: 97, -167: 79.5, -157: 67, -146: 58.5, -132: 52, -118: 48.6, -103: 47.2, -88: 47.6, -70: 49.5}); T['ecm_x'].update({-46: 46.5, -60: 45.8, -75: 42.6, -90: 38.6, -105: 34.4}); T['ecm_r'].update({-46: 5.5, -60: 7, -90: 7.4})
+    # (the lips: a third as high as they are wide, the upper two thirds of the lower)
+    T['boca_cima'] = {0: 6.0, .11: 6.35, .22: 7.0, .33: 6.7, .5: 5.3, .75: 2.7, .95: .5, 1.05: 0, 1.5: 0}; T['boca_baixo'] = {0: -11.0, .25: -10.8, .5: -9.0, .75: -5.3, .95: -1.3, 1.05: -.8, 1.5: -.8}; canto = [(1., .75, .3)]; soma(H, boca_meio=canto, boca_cima=canto, boca_baixo=canto)
+    T['sobr_y'] = {4: 15.9, 11: 17.7, 18: 19.7, 28: 22.1, 38: 23.2, 46.5: 21.4, 53: 17.2, 62: 10}; T['palpebra_c'].update({-9: 2.75, -3: 4.65, 2: 4.65, 8: 3.35}); T['palpebra_b'].update({-12: -2.6, -6: -4.5, 0: -6.4, 5: -7.2, 10: -5.4, 13: -2.7})
+    linha_de(H, 'vale_ponta', a=[0, .35, .42, .2], wv=3.2, e=2.2); linha_de(H, 'domos', a=[0, -.3, 0]); linha_de(H, 'vale_meio', a=[0, .15, 0]); return H   # (the ball and the wings one form)
+
+
+def rosto_dele(H):
+    """Tired, kind, a little amused: the upper lip almost a line, the lower a third thinner, the corners not down, the lower lids at rest; the root of the nose narrow on the bone, with two planes."""
+    P, T = H['P'], H['T']; T['boca_cima'] = {x: .62 * v for x, v in T['boca_cima'].items()}; T['boca_baixo'] = {x: .74 * v for x, v in T['boca_baixo'].items()}; T['boca_vb'] = {x: .85 * v for x, v in T['boca_vb'].items()}
+    canto = [(1., .9, .3)]; soma(H, boca_meio=canto, boca_cima=canto, boca_baixo=canto, palpebra_b=[(3, -.5, 9)]); linha_de(H, 'marionete', a=[0, .3, 0], b=[0, -.25, 0])
+    T['nariz_a'].update({-12: 4.4, -3: 4.2, 4: 4.2}); P['nariz_quina'] = 3.8; bola(H, 'raiz_lado', h=-1.3)
+    # (the cords of the throat stand clear of the apple, and the rings of the neck pass under it)
+    linha_de(H, 'corda', p=[(13, -117, 44), (16, -133, 38), (19, -150, 30), (22, -163, 24)], a=[-.8, -2.3, -1.9, 0], wv=3.2, e=3); linha_de(H, 'corda2', p=[(-14, -119, 44), (-18, -134, 37), (-22, -148, 28)], a=[-.7, -1.9, 0], wv=3.2, e=3)
+    linha_de(H, 'colar1', p=[(-46, -122, 20), (-27, -136, 33), (-6, -144, 38), (14, -141, 37)], a=[0, .5, .35, 0], e=2.4); linha_de(H, 'colar2', p=[(4, -157, 33), (22, -151, 28), (42, -138, 15)], a=[0, .45, 0], e=2.4); return H
 
 
 def pessoa(nome):
     if nome == 'um':
-        H = mestra(0.); familia(H, 1.); anos(H, 62); rugas_dele(H); sorriso(H, 1.4); cordoes(H, 3.2); sulcos_asa(H, .7); vales(H, 1.0, 1.9); soma(H, labio_cima=[(.22, .9, .16)]); bola(H, 'bossa', c=(4.5, -14, 104), r=(4, 8, 7), h=.6); H['lado']['bossa'] = 1.; H['P'].update(giro=-.165, tomba=.045, prega_x=6, prega_ladeira=9, quebra=11, quebra_x=44)
+        H = mestra(0.); familia(H, 1.); anos(H, 62); rugas_dele(H); sorriso(H, 1.4); cordoes(H, 1.1); sulcos_asa(H, .7); vales(H, 1.0, 1.9); soma(H, labio_cima=[(.22, .9, .16)]); bola(H, 'bossa', c=(4.5, -14, 104), r=(4, 8, 7), h=.6); H['lado']['bossa'] = 1.; H['P'].update(giro=-.165, tomba=.045, prega_x=6, prega_ladeira=9, quebra=11, quebra_x=44)
         H['P']['casaco_h'] = 3.0; H['T']['borda'] = BORDA_DELE; H['P'].update(toga_h=4.5, toga_barriga=30, toga_x=100, toga_y=-160); H['pregas'] = [
             [(28, 8, 2.8, -1.5, .3, 5, 0, 0), (46, 15, 6.5, -1.5, 1.5, 0, 0, 0), (66, 7, 2.6, -.75, .5, 8, 0, 0), (84, 11, 5, -1.5, 1.5, -4, 0, 0), (84, 8, 3.4, -.5, 1.5, -4, 15, -.5), (116, 18, 8, -1.5, 1.5, 3, 0, 0), (143, 8, 3, -.9, .1, -8, 0, 0), (166, 14, 6, -1.5, 1.5, 0, 0, 0), (205, 17, 5, -1.5, 1.5, 0, 0, 0)],
-            [(20, 13, 6.5, -1, 2, 0, 0, 0), (38, 7, 2.6, .12, .95, 5, 0, 0), (55, 18, 8.5, -1, 2, -4, 0, 0), (55, 9, 4.2, .28, 2, -4, 17, .28), (88, 8, 3, .02, .62, 4, 0, 0), (104, 13, 6, -1, 2, 0, 0, 0), (130, 19, 8, -1, 2, 3, 0, 0), (152, 8, 2.8, .3, .9, -6, 0, 0), (176, 14, 5.5, -1, 2, 0, 0, 0), (212, 20, 7, -1, 2, 0, 0, 0), (250, 12, 4, -1, 2, 0, 0, 0), (290, 20, 5, -1, 2, 0, 0, 0)]]; H['T']['prega_costas'] = dobras([(48, 6, 14, 8), (88, 8, 20, 9), (140, 7, 22, 11), (200, 5, 24, 12)]); return H
-    H = mestra(1.); familia(H, .56); anos(H, 30); sorriso(H, 1.5); cordoes(H, 2.4); sulcos_asa(H, .55); nariz_dela(H); H['secoes'] = FACE_DELA; H['P'].update(giro=.18, tomba=-.05, prega_x=-24, prega_ladeira=-13, quebra=-5, quebra_x=-40, prega_xs=112, prega_vv=.75)
+            [(20, 13, 6.5, -1, 2, 0, 0, 0), (38, 7, 2.6, .12, .95, 5, 0, 0), (55, 18, 8.5, -1, 2, -4, 0, 0), (55, 9, 4.2, .28, 2, -4, 17, .28), (88, 8, 3, .02, .62, 4, 0, 0), (104, 13, 6, -1, 2, 0, 0, 0), (130, 19, 8, -1, 2, 3, 0, 0), (152, 8, 2.8, .3, .9, -6, 0, 0), (176, 14, 5.5, -1, 2, 0, 0, 0), (212, 20, 7, -1, 2, 0, 0, 0), (250, 12, 4, -1, 2, 0, 0, 0), (290, 20, 5, -1, 2, 0, 0, 0)]]; H['T']['prega_costas'] = dobras([(48, 6, 14, 8), (88, 8, 20, 9), (140, 7, 22, 11), (200, 5, 24, 12)]); return rosto_dele(H)
+    H = mestra(1.); familia(H, .56); anos(H, 30); sorriso(H, 1.5); cordoes(H, .8); sulcos_asa(H, .55); nariz_dela(H); H['secoes'] = FACE_DELA; H['P'].update(giro=.18, tomba=-.05, prega_x=-24, prega_ladeira=-13, quebra=-5, quebra_x=-40, prega_xs=112, prega_vv=.75)
     H['pregas'] = [
-        [(38, 7, 2.2, -.8, .35, 5, 0, 0), (52, 11, 4.4, -1.5, 1.5, 0, 0, 0), (69, 6, 2.2, .0, 1.4, -7, 0, 0), (84, 18, 7, -1.5, 1.5, 3, 0, 0), (84, 8, 3.2, .1, 1.5, 3, 15, .1), (112, 7, 2.4, -1.2, .15, 6, 0, 0), (128, 12, 5, -1.5, 1.5, -4, 0, 0), (156, 18, 7, -1.5, 1.5, 0, 0, 0), (178, 7, 2.6, -.5, .8, 8, 0, 0), (196, 12, 4.5, -1.5, 1.5, 0, 0, 0), (232, 18, 5, -1.5, 1.5, 0, 0, 0)], []]; H['T']['prega_costas'] = dobras([(40, 5, 13, 8), (74, 7, 18, 9), (120, 6, 22, 11), (176, 5, 24, 12)]); return H
+        [(38, 7, 2.2, -.8, .35, 5, 0, 0), (52, 11, 4.4, -1.5, 1.5, 0, 0, 0), (69, 6, 2.2, .0, 1.4, -7, 0, 0), (84, 18, 7, -1.5, 1.5, 3, 0, 0), (84, 8, 3.2, .1, 1.5, 3, 15, .1), (112, 7, 2.4, -1.2, .15, 6, 0, 0), (128, 12, 5, -1.5, 1.5, -4, 0, 0), (156, 18, 7, -1.5, 1.5, 0, 0, 0), (178, 7, 2.6, -.5, .8, 8, 0, 0), (196, 12, 4.5, -1.5, 1.5, 0, 0, 0), (232, 18, 5, -1.5, 1.5, 0, 0, 0)], []]; H['T']['prega_costas'] = dobras([(40, 5, 13, 8), (74, 7, 18, 9), (120, 6, 22, 11), (176, 5, 24, 12)]); return rosto_dela(H)
 
 
 # ------------------------------------------------------------------ the hair: masses, then locks, then strands ------------------------------------------------------------------
