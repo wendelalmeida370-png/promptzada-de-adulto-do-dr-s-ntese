@@ -9,7 +9,8 @@
 //       câmera e pela própria imagem), sem cortina nem mapa pelo meio, sem erro nenhum
 //   a4  do mundo ao menu — a abertura outra vez, no mesmo instante — e do menu ao mundo; e «Continuar» depois de uma visita abre o mundo de quem joga
 //   a5  menos movimento pedido: a noite, parada; e a sala tocada sobe sem nada a deslizar
-//   bash qa/navegador.sh node qa/visual/abertura.js PASTA        ONLY=a1,a5 (segundos; a página só com os dois arquivos da abertura); a2 ≈ 1 min; a3 e a4 com o 3D
+//   a6  o celular virado na mão: em pé uma sala, deitado as seis, e outra vez em pé; e a sala que espera o seu mundo enche a tela dos dois modos
+//   bash qa/navegador.sh node qa/visual/abertura.js PASTA        ONLY=a1,a5,a6 (segundos; a página só com os dois arquivos da abertura); a2 ≈ 1 min; a3 e a4 com o 3D
 //   env: POVOS=romano:noite:960x540,egipcio:dia:390x844,nordico:noite:844x390 (os três do a3)  Q=media  TELAS=390x844,1920x1080 (só estas no a1)  FOTOS=0 (não guarda as fotografias)
 'use strict';
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright'); const path = require('path'), fs = require('fs'); const OUT = path.resolve(process.argv[2] || '.'), ROOT = path.resolve(__dirname, '..', '..'); fs.mkdirSync(OUT, { recursive: true });
@@ -139,8 +140,19 @@ async function a5() {
     const v = await page.evaluate(() => new Promise(z => { const A = G.Abertura, a = A.vai.anda[0], t0 = performance.now(); let some = -1; a.addEventListener('finish', () => { some = A.vai ? A.figs.filter(f => f.i !== 1 && f.e.style.visibility === 'hidden').length : 0; }); A.volta(); a.finish(); const olha = () => (A.vai && performance.now() - t0 < 5000 ? setTimeout(olha, 30) : z([some, !A.vai])); olha(); })); ok(v[0] === 0 && v[1], `${nome}: na volta, com a sala já fora, ${v[0]} das outras cinco sumidas${v[1] ? '' : ', e ela não acabou'}`);
     ok(!errs.length, `${nome}: ${errs.slice(0, 3).join(' | ')}`); console.log(`${s()} ${nome}: a noite, parada; a volta sem um clarão preto`); await ctx.close(); }
 }
+// the phone turned in the hand: one hall upright, the six lying down, and back; and a hall that waits for its world covers the screen whichever way it is held
+async function a6() {
+  const { ctx, page, errs } = await pagina(390, 844, { nota: NOTA, dpr: 1 }), P = await page.evaluate(() => G.Abertura.POVOS); ok(await vieram(page, 12), 'a6: as fotografias não vieram');
+  const vira = async (w, h) => { await page.setViewportSize({ width: w, height: h }); await espera(page, `innerWidth === ${w} && (!!G.Abertura.vai || G.Abertura.uma() === ${h >= w})`); await assenta(page); };
+  const seis = async (w, h, q) => { const nome = `a6 ${w}×${h}, ${q}`, em = await page.evaluate(([w, h]) => [0, 1, 2, 3, 4, 5].map(i => { const e = document.elementFromPoint((i + 0.5) * w / 6, h * 0.3), k = e && e.closest('.ab-sala'); return k && k.dataset.povo; }), [w, h]), a = await page.evaluate(() => G.Abertura.agora());
+    ok(em.every((p, i) => p === (w > h ? P[i] : P[a])), `${nome}: vê-se ${em}`); ok(await page.evaluate(() => G.Abertura.figs.every(f => f.anda.length === 4 && f.anda.every(a => a.playState === 'running'))), `${nome}: o dia parou`); confere(nome, await caixas(page), w, h); await foto(page, `a6-${w}x${h}-${q.replace(/ /g, '-')}`); };
+  await seis(390, 844, 'em pé'); await vira(844, 390); await seis(844, 390, 'virado'); await vira(390, 844); await seis(390, 844, 'outra vez em pé');
+  await page.evaluate(() => { G.Ready = { busca() { } }; G.Passeio = { chama() { } }; G.Main = { mode: 'menu', toMenu() { } }; G.Abertura.nasce(); G.Abertura.entra(2); }); await assenta(page);
+  const cobre = async (w, h, q) => { const r = await page.evaluate(() => { const f = G.Abertura.figs[2], a = f.janela.getBoundingClientRect(), b = f.q.getBoundingClientRect(), o = [Math.max(a.left, b.left), Math.max(a.top, b.top), Math.min(a.right, b.right), Math.min(a.bottom, b.bottom)]; return { o, meio: b.left + b.width / 2, menu: +getComputedStyle(document.querySelector('#menu')).opacity }; }); ok(r.o[0] <= 0.5 && r.o[1] <= 0.5 && r.o[2] >= w - 0.5 && r.o[3] >= h - 0.5 && Math.abs(r.meio - w / 2) < 1 && r.menu < 0.02, `a6 ${w}×${h}, ${q}: a sala que espera não cobre a tela, ou não está no meio: ${JSON.stringify(r)}`); await foto(page, `a6-${w}x${h}-espera`); };
+  await cobre(390, 844, 'à espera'); await vira(844, 390); await cobre(844, 390, 'à espera, virado'); await page.evaluate(() => { G.Abertura.volta(); }); await espera(page, '!G.Abertura.vai'); await assenta(page); await seis(844, 390, 'depois da volta'); ok(!errs.length, 'a6: ' + errs.slice(0, 3).join(' | ')); console.log(`${s()} a6: o celular virado — uma sala em pé, as seis deitado, e a sala que espera enche a tela dos dois modos`); await ctx.close();
+}
 (async () => {
   const tresD = on('a3') || on('a4'); nav = await chromium.launch({ args: tresD ? ['--js-flags=--max-old-space-size=8192', '--enable-unsafe-swiftshader'] : [] });
-  for (const [k, f] of [['a1', a1], ['a5', a5], ['a2', a2], ['a3', a3], ['a4', a4]]) if (on(k)) { try { await f(); } catch (e) { ok(false, `${k} caiu: ${(e.stack || e).toString().slice(0, 700)}`); } }
+  for (const [k, f] of [['a1', a1], ['a5', a5], ['a6', a6], ['a2', a2], ['a3', a3], ['a4', a4]]) if (on(k)) { try { await f(); } catch (e) { ok(false, `${k} caiu: ${(e.stack || e).toString().slice(0, 700)}`); } }
   await nav.close(); console.log(bad.length ? `FALHOU: ${bad.length} de ${n}` : `PASSOU: ${n} conferências (${s()})`); process.exit(bad.length ? 1 : 0);
 })();
