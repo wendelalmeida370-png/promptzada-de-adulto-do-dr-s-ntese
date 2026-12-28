@@ -80,7 +80,13 @@
       float d = smoothstep(0.0, 0.10 + 0.16 * v, g) * (1.0 - 0.55 * smoothstep(0.2, 0.7, g)) * (1.0 - smoothstep(0.88, 1.04, r));
       return vec3(d, clamp(g * 1.7 + 0.06, 0.0, 1.0), g);
     }`;
-  const FRAG = `precision highp sampler3D; uniform sampler3D uN; uniform float uT; uniform float uK; uniform vec3 uFogC; uniform float uPassos;
+  // (over a finished picture — the Média: no post-processing — the card sums a light in the screen's own scale, where two half-lights make white: the same fire came out
+  // yellow beside the Alta's, and a small glow a disc with an edge — L-2319k. There, where uDireto says so, each is given as what it adds to a picture of that much
+  // brightness (meio), and the card lays it on as a screen — blendDst: one less the colour —, never past white. The tongues, the wicks and the glows of fx3d.js too)
+  Fg.TELA = `
+      if (uDireto > 0.5) { const float meio = 0.25; gl_FragColor.rgb = max(sqrt(gl_FragColor.rgb * gl_FragColor.rgb + meio * meio * (1.0 - gl_FragColor.a)) - meio, 0.0) / (1.0 - meio); }
+`;
+  const FRAG = `precision highp sampler3D; uniform float uDireto; uniform sampler3D uN; uniform float uT; uniform float uK; uniform vec3 uFogC; uniform float uPassos;
     varying vec3 vP; flat varying vec3 vC; flat varying vec4 vA; flat varying vec4 vS; varying float vFog;
     ${FOGO}
     void main() {
@@ -107,6 +113,7 @@
       gl_FragColor = vec4(L, A * 0.62); // (it adds its light, and hides some of what is behind it: seen by day, glowing by night)
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
+      ${Fg.TELA}
     }`;
   Fg.GLSL = { VERT, FRAG };
   function monta() {
@@ -119,7 +126,7 @@
   // ------------------------------ the doors ------------------------------
   // (pu: the shared uniforms of fx3d.js — the fog's, the grade's)
   Fg.init = function (three, realm, pu) { THREE = three; R3 = realm; M = new THREE.Matrix4(); malha = null; quer = false; Fg.n = 0;
-    U = { uN: { value: null }, uT: R3.U.time, uK: { value: 1 }, uPassos: { value: 24 }, uFogN: pu.uFogN, uFogF: pu.uFogF, uFogC: pu.uFogC, gxGr: pu.gxGr, gxTn: pu.gxTn }; };
+    U = { uN: { value: null }, uT: R3.U.time, uK: { value: 1 }, uPassos: { value: 24 }, uFogN: pu.uFogN, uFogF: pu.uFogF, uFogC: pu.uFogC, uDireto: pu.uDireto || { value: 0 }, gxGr: pu.gxGr, gxTn: pu.gxTn }; };
   // (how many steps the eye takes through a fire, by the quality: none on the lightest)
   Fg.PASSOS = [0, 14, 28, 42];
   Fg.nivel = q => (!q || !q.lights ? 0 : q.lights >= 4 ? 3 : q.lights >= 3 ? 2 : 1);
@@ -136,7 +143,7 @@
   };
   // (the frame's fires handed over: exp, how far the hour has opened the eye)
   Fg.fecha = function (exp) {
-    if (!malha) return; malha.count = Fg.n; U.uPassos.value = Fg.PASSOS[Fg.nivel(R3.Q())]; U.uK.value = Fg.claro(exp);
+    if (!malha) return; malha.count = Fg.n; U.uPassos.value = Fg.PASSOS[Fg.nivel(R3.Q())]; U.uK.value = Fg.claro(exp); malha.material.blendDst = U.uDireto.value ? THREE.OneMinusSrcColorFactor : THREE.OneMinusSrcAlphaFactor;
     if (Fg.n) { malha.instanceMatrix.needsUpdate = true; malha.geometry.attributes.aA.needsUpdate = true; malha.geometry.attributes.aS.needsUpdate = true; }
   };
   // (a flame as bright as the eye sees it: held against the opening of the eye at night, or it burns to white)

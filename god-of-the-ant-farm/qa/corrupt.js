@@ -32,8 +32,9 @@ const seed = +(process.argv[2] || 7);
     let bad; try { bad = fn(good); } catch (e) { console.log(`  ${name}: (não deu para montar o caso: ${e.message})`); continue; }
     const r = await page.evaluate(async bad => {
       G.Main.toMenu(); try { localStorage.setItem('gotaf-save-v1', bad); } catch (e) { return { st: 'quota' }; }
-      let threw = null; try { G.Main.continueGame(); } catch (e) { threw = e.message; }
-      if (bad.startsWith('gz1:')) await new Promise(r => setTimeout(r, 2500)); // (a compressed save opens a moment later)
+      // (a compressed save opens a moment later, and how long that moment is belongs to the machine: the read is followed to its end, never timed — L-2319j)
+      let threw = null; const lido = new Promise(r => { const f = G.Save.read; G.Save.read = cb => { G.Save.read = f; f(o => { try { cb(o); } catch (e) { threw = e.message; } r(1); }); }; });
+      try { G.Main.continueGame(); if (!await Promise.race([lido, new Promise(r => setTimeout(r, 120000, 0))])) threw = 'o mundo guardado não acabou de ser lido em dois minutos'; } catch (e) { threw = e.message; }
       const loaded = G.Main.mode === 'game';
       let ran = 0, stepErr = null;
       const t = performance.now();
@@ -45,7 +46,8 @@ const seed = +(process.argv[2] || 7);
       return { st: loaded ? 'carregou' : 'recusou', threw, ran, stepErr, menuOk, mods, ms: Math.round(performance.now() - t), viol: loaded ? QA.check().filter(q => q.sev <= 1).slice(0, 3).map(q => q.msg) : [] };
     }, bad);
     const e = [...new Set(errs)].filter(t => !/save: prédio de tipo desconhecido|load failed|corrupt save/.test(t));
-    const broke = r.threw || r.stepErr || r.menuOk !== true || Object.keys(r.mods).length || (r.st === 'carregou' && e.length);
+    const trocado = /^comprimido/.test(name) && (r.st === 'carregou') !== (name === 'comprimido bom'); // (the good one loads, the broken ones are refused)
+    const broke = trocado || r.threw || r.stepErr || r.menuOk !== true || Object.keys(r.mods).length || (r.st === 'carregou' && e.length);
     if (r.st === 'recusou') res.recusou++; else res.rodou++;
     if (broke) res.quebrado.push(name);
     console.log(`${broke ? 'FALHA' : 'ok   '} ${name}: ${r.st}${r.threw ? ' EXCEÇÃO ' + r.threw : ''}${r.stepErr ? ' PASSO ' + r.stepErr : ''}${r.menuOk !== true ? ' MENU QUEBRADO ' + r.menuOk : ''}${Object.keys(r.mods).length ? ' módulos ' + JSON.stringify(r.mods) : ''}${r.viol.length ? ' S0/S1: ' + r.viol.join(' | ') : ''}${e.length ? '\n      ' + e.slice(0, 4).join('\n      ') : ''}`);

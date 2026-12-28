@@ -466,9 +466,12 @@ void main() {
   float s0 = dot(q, n) / dn, s1 = dot(r, n) / dn; vec3 a0 = q - uD * s0, a1 = r - uD * s1; float ax = dot(a0, vU), bx = dot(a1, vU), ay = deitada ? a0.z : a0.y, by = deitada ? a1.z : a1.y;
   bool dentro = s0 > 0.0 && ax > 0.0 && ax < vS.x && ay > 0.0 && ay < vS.y; if (gl_FrontFacing == dentro) discard;
   float t0 = 0.0, t1 = 60.0; corta(ax, bx, 0.0, vS.x, t0, t1); corta(ay, by, 0.0, vS.y, t0, t1); corta(s0, s1, 0.0, 40.0, t0, t1); corta(uE.x, r.x, -uB.x, uB.x, t0, t1); corta(uE.y, r.y, 0.0, uB.y, t0, t1); corta(uE.z, r.z, -uB.z, uB.z, t0, t1);
-  float l = t1 - t0; if (l <= 0.0) discard; float m = 0.0;
+  float l = t1 - t0; if (l <= 0.0) discard; float m = 0.0, w = 0.0;
+  // (the prism's own form at eight fixed points of the ray; the sun's share of it, w, at sixteen, each point of the picture with its own start)
   float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-  for (int i = 0; i < 8; i++) { float t = t0 + l * (float(i) + j) / 8.0; float x = ax + bx * t, y = ay + by * t, s = s0 + s1 * t; float p = 0.03 + s * 0.016; m += smoothstep(0.0, p, min(x, vS.x - x)) * smoothstep(0.0, p, min(y, vS.y - y)) * exp(-s * 0.05) * chega(uE + r * t, vec2(fract(j * 7.0 + float(i) * 0.618), fract(j * 13.0 + float(i) * 0.382)) * 2.0 - 1.0); }
+  for (int i = 0; i < 8; i++) { float t = t0 + l * (float(i) + 0.5) / 8.0; float x = ax + bx * t, y = ay + by * t, s = s0 + s1 * t; float p = 0.03 + s * 0.016, k = smoothstep(0.0, p, min(x, vS.x - x)) * smoothstep(0.0, p, min(y, vS.y - y)) * exp(-s * 0.05);
+    vec2 o = vec2(fract(j * 7.0 + float(i) * 0.618), fract(j * 13.0 + float(i) * 0.382)) * 2.0 - 1.0; m += k; w += k * (chega(uE + r * (t + l * (j - 1.0) / 16.0), o) + chega(uE + r * (t + l * j / 16.0), -o)) * 0.5; }
+  w /= max(m, 1e-4); m *= w * smoothstep(0.3, 0.65, w); // (a thread of sun is no light in the air: one point meets it and its neighbours do not, a scatter of dots)
   float c = dot(r, uSol), g = 0.5; float ph = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5);
   gl_FragColor = vec4(uCol * (m * 0.125 * min(l, 3.5) * ph * vS.z), 1.0);
   #include <tonemapping_fragment>
