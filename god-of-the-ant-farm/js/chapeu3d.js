@@ -215,13 +215,15 @@
     const FUNDURA = R ? 0.001 : -0.001, chao = (i, a) => { const l = D[i * 4 + 3]; return pele ? Math.max(0, Math.min(a, l - naSala(pele, D[i * 4], D[i * 4 + 1], D[i * 4 + 2]) - FUNDURA)) : a; };
     for (let i = 0; i < n; i++) { let a = 0; for (let k = 0; k < 3; k++) { const l = D[i * 4 + 3] - a; if (l < 0.04) break; const e = sobra(D[i * 4] * l, D[i * 4 + 1] * l, D[i * 4 + 2] * l); if (e <= 1e-5) break; a = Math.min(a + e, D[i * 4 + 3]); } s[i] = chao(i, a); }
     // (only the triangles near the hat: the others stay as they are)
-    const T = []; for (let t = 0; t < I.length; t += 3) { let far = 1e9, L = 0, mexe = false; for (let k = 0; k < 3; k++) { const i = I[t + k], l = D[i * 4 + 3] - s[i], j = I[t + (k + 1) % 3]; mexe = mexe || s[i] > 0; far = Math.min(far, -sobra(D[i * 4] * l, D[i * 4 + 1] * l, D[i * 4 + 2] * l)); L = Math.max(L, Math.hypot(P[i * 3] - P[j * 3], P[i * 3 + 1] - P[j * 3 + 1], P[i * 3 + 2] - P[j * 3 + 2])); } if (mexe || far < L * 0.7) T.push(t, L > 0.012 ? AMOSTRA.length : 4); }
+    const E = new Float32Array(n); for (let i = 0; i < n; i++) { const l = D[i * 4 + 3] - s[i]; E[i] = -sobra(D[i * 4] * l, D[i * 4 + 1] * l, D[i * 4 + 2] * l); }
+    const T = []; for (let t = 0; t < I.length; t += 3) { let far = 1e9, L = 0, mexe = false; for (let k = 0; k < 3; k++) { const i = I[t + k], j = I[t + (k + 1) % 3]; mexe = mexe || s[i] > 0; far = Math.min(far, E[i]); L = Math.max(L, Math.hypot(P[i * 3] - P[j * 3], P[i * 3 + 1] - P[j * 3 + 1], P[i * 3 + 2] - P[j * 3 + 2])); } if (mexe || far < L * 0.7) T.push(t, L > 0.012 ? AMOSTRA.length : 4); }
+    const V = new Int8Array(n).fill(-1); // (the round each point last moved in: a triangle none of whose points moved since it was looked at is as it was)
     for (let volta = 0; volta < 9; volta++) { let mexeu = 0;
-      for (let j = 0; j < T.length; j += 2) for (let h = 0; h < T[j + 1]; h++) { const w = AMOSTRA[h], t = T[j]; let x = 0, y = 0, z = 0, x0 = 0, y0 = 0, z0 = 0;
+      for (let j = 0; j < T.length; j += 2) if (!volta || Math.max(V[I[T[j]]], V[I[T[j] + 1]], V[I[T[j] + 2]]) >= volta - 1) for (let h = 0; h < T[j + 1]; h++) { const w = AMOSTRA[h], t = T[j]; let x = 0, y = 0, z = 0, x0 = 0, y0 = 0, z0 = 0;
         for (let k = 0; k < 3; k++) { const i = I[t + k] * 4, l0 = w[k] * D[i + 3], l = l0 - w[k] * s[I[t + k]]; x += D[i] * l; y += D[i + 1] * l; z += D[i + 2] * l; x0 += D[i] * l0; y0 += D[i + 1] * l0; z0 += D[i + 2] * l0; }
         const e = sobra(x, y, z); let d = e;
         if (e < 0.0003) { if (!pele || e > -0.0005 || volta > 6) continue; const c = naSala(pele, x, y, z) + 0.0008; d = Math.max(Math.hypot(x, y, z) - c, e); if (d > -0.0002 || Math.hypot(x0, y0, z0) < c + 0.0008) continue; } // (sunk under the skin where the hat leaves it room: lifted)
-        mexeu++; const q = w[0] * w[0] + w[1] * w[1] + w[2] * w[2]; for (let k = 0; k < 3; k++) s[I[t + k]] = Math.max(0, s[I[t + k]] + d * w[k] / q * 0.8); }
+        const q = w[0] * w[0] + w[1] * w[1] + w[2] * w[2]; for (let k = 0; k < 3; k++) { const i = I[t + k], a = Math.max(0, s[i] + d * w[k] / q * 0.8); if (Math.abs(a - s[i]) > 1e-6) { s[i] = a; V[i] = volta; mexeu++; } } }
       if (!mexeu) break; }
     const B = new Uint8Array(n); for (let i = 0; i < n; i++) B[i] = Math.min(255, Math.ceil(Math.sqrt(Math.max(0, chao(i, s[i]) - 1e-5) / FUNDO) * 255)); return B;
   };

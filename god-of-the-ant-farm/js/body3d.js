@@ -723,8 +723,8 @@ float b3aba() {
   }
   // ------------------------------ the hat on the hair (js/chapeu3d.js; L-2836, D-1440) ------------------------------
   // What a hat and a hair worn together ask, made the first time somebody wears the two in this level and kept: which mesh is the hat's — a ring has one of its own for each
-  // hair, a twin of the modelled one that shares its points' shapes —, its place among the numbers of the hair's points (0: none), and whether there is no hair at all. Who
-  // stands near has it at once; of the others four a frame, and until then their hat is drawn without the hair
+  // hair, a twin of the modelled one that shares its points' shapes —, its place among the numbers of the hair's points (0: none), and whether there is no hair at all. It
+  // takes some milliseconds: one near pair a frame, or two of a few steps off, or four of far away; until its turn comes, some frames, a pair is drawn as it was modelled
   const POSTO = {}, ESPACO = {}; let novos = 0; const SEM = { malha: null, vaga: 0, raspa: false };
   const peca = name => { const M = MESH[name]; return { pos: M.pos, idx: M.geo.index.array, zone: M.zone, nor: M.geo.attributes.normal.array }; };
   const guardado = (o, k, f) => (o[k] === undefined ? (o[k] = f()) : o[k]);
@@ -732,7 +732,7 @@ float b3aba() {
     const a = POSTO[hat] || (POSTO[hat] = {}), b = a[hair || ''] || (a[hair || ''] = []); if (b[lv]) return b[lv];
     const C = G.Chapeu3D, A = C && C.ASSENTO[hat], nm = LVL[hat] ? LVL[hat][lv] : hat; if (!A || !MESH[nm]) return (b[lv] = { malha: nm, vaga: 0, raspa: false });
     if (A.raspa) return (b[lv] = { malha: nm, vaga: 0, raspa: true });
-    if (lv > 0 && novos >= 4) return { malha: nm, vaga: 0, raspa: true }; novos++;
+    if (novos >= 4) return { malha: nm, vaga: 0, raspa: false }; novos += 4 >> lv;
     const cab = hair && LVL[hair] ? LVL[hair][lv] : null, corpo = LVL.corpoM[lv], pele = guardado(ESPACO, corpo, () => C.pele(peca(corpo))); let malhaDe = nm, R = null, sala;
     if (A.anel) {
       R = C.anel(hat, peca('corpoM'), cab ? peca(hair) : null, lv ? peca(corpo) : null); const o = C.poe(hat, peca(nm), R, peca('corpoM')); malhaDe = nm + '~' + (hair || '') + (lv ? '~' + lv : ''); if (!MESH[malhaDe]) gemea(malhaDe, nm, o); sala = cab ? C.sala(o, pele) : null;
