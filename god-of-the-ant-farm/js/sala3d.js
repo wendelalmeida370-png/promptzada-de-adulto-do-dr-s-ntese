@@ -420,7 +420,8 @@
   // ------------------------------ the sun one sees: the shafts and their dust ------------------------------
   // (a window the sun comes in at lights a slanting prism of the hall's air: on the qualities with a light in the air — Post3D's, that walks
   // the sun's own picture of the shadows — the hall only tells it how much dust it holds (Sa.ar); on the one without, each prism is drawn, its
-  // light the length of it the eye looks through. The motes drift in the prisms on both. Only with the sun over the horizon, on the window's
+  // light the length of it the eye looks through, where that same picture lets the sun (`chega`). The motes drift in the prisms on both, lit there
+  // and nowhere else. Only with the sun over the horizon, on the window's
   // side, no roof of a neighbour before it: as strong as the sun is, nothing by night or under the rain.
   // The opening of a lantern in the roof (S.lanternas, D-1245) lies flat: its prism goes down from what the sun reaches of it under the cap,
   // twice as thick: the air over a hearth)
@@ -446,12 +447,19 @@
     for (let t = 0.9; t < 42; t += 0.7) { const wx = X + d[0] / h * t, wz = Z + d[2] / h * t; const x = Math.floor(wx / T), z = Math.floor(wz / T); if (x < 0 || z < 0 || x >= n || z >= n) return false; const id = occ[z * n + x]; if (!id || id === was) continue;
       if (id === S.id) { if (tetoEm(S, wx - S.b.x * T, wz - S.b.y * T) > p[1] + d[1] / h * t) return true; continue; }
       was = id; const b = G.S.buildings.get(id); const q = b && b.built && G.Build3D && G.Build3D.shellOf && G.Build3D.shellOf(b); if (!q) continue; let top = 0; for (const l of q.levels) top = Math.max(top, l.y + (l.h || 0)); if (G.Space.plinth(b).y0 + top > Y + d[1] / h * t) return true; } return false; }
+  // (does the sun reach a place of the room: its own picture of the shadows says it, as it says it of the floor and of the light in the air of the finer
+  // qualities — the carved front before the windows, a column, a roof the plan knows nothing of: a beam stood where the floor under it had no sun, L-2319i —;
+  // no such picture, the whole prism. o: so many of that picture's points aside — a hand's breadth each at the Média —, that the edge of a shade is a grain, not a stair)
+  const CHEGA = `uniform sampler2D uSom; uniform mat4 uSomM; uniform float uSomT;
+#include <packing>
+float chega(vec3 p, vec2 o) { if (uSomT < 0.5) return 1.0; vec4 s = uSomM * vec4(p, 1.0); s.xy += o / vec2(textureSize(uSom, 0)); if (s.x < 0.0 || s.y < 0.0 || s.x > 1.0 || s.y > 1.0 || s.z > 1.0) return 1.0; return step(s.z - 0.002, unpackRGBAToDepth(texture2D(uSom, s.xy))); }
+`;
   function arMat(THREE) {
-    if (ARM) return ARM; const U = { uD: { value: new THREE.Vector3(0, -1, 0) }, uSol: { value: new THREE.Vector3(0, 1, 0) }, uCol: { value: new THREE.Color(0) }, uE: { value: new THREE.Vector3() }, uB: { value: new THREE.Vector3(7, 9, 5) } };
+    if (ARM) return ARM; const Q = { uSom: { value: null }, uSomM: { value: new THREE.Matrix4() }, uSomT: { value: 0 } }; const U = Object.assign({ uD: { value: new THREE.Vector3(0, -1, 0) }, uSol: { value: new THREE.Vector3(0, 1, 0) }, uCol: { value: new THREE.Color(0) }, uE: { value: new THREE.Vector3() }, uB: { value: new THREE.Vector3(7, 9, 5) } }, Q);
     const facho = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, uniforms: U,
       vertexShader: `attribute vec3 aO; attribute vec3 aU; attribute vec4 aS; uniform vec3 uD; varying vec3 vP; varying vec3 vO; varying vec3 vU; varying vec4 vS;
 void main() { vec3 c = aO + aU * (position.x * aS.x) + (aS.w > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0)) * (position.y * aS.y); float L = (c.y - 0.03) / max(0.02, -uD.y); vP = c + uD * (position.z * min(L, 24.0)); vO = aO; vU = aU; vS = aS; gl_Position = projectionMatrix * modelViewMatrix * vec4(vP, 1.0); }`,
-      fragmentShader: `uniform vec3 uD; uniform vec3 uSol; uniform vec3 uCol; uniform vec3 uE; uniform vec3 uB; varying vec3 vP; varying vec3 vO; varying vec3 vU; varying vec4 vS;
+      fragmentShader: `${CHEGA}uniform vec3 uD; uniform vec3 uSol; uniform vec3 uCol; uniform vec3 uE; uniform vec3 uB; varying vec3 vP; varying vec3 vO; varying vec3 vU; varying vec4 vS;
 void corta(float a, float b, float lo, float hi, inout float t0, inout float t1) { if (abs(b) < 1e-5) { if (a < lo || a > hi) t1 = -1.0; return; } float x = (lo - a) / b, y = (hi - a) / b; t0 = max(t0, min(x, y)); t1 = min(t1, max(x, y)); }
 void main() {
   bool deitada = vS.w > 0.5; vec3 n = deitada ? vec3(0.0, -1.0, 0.0) : vec3(-vU.z, 0.0, vU.x); float dn = max(1e-3, dot(uD, n)); vec3 r = normalize(vP - uE), q = uE - vO;
@@ -459,14 +467,15 @@ void main() {
   bool dentro = s0 > 0.0 && ax > 0.0 && ax < vS.x && ay > 0.0 && ay < vS.y; if (gl_FrontFacing == dentro) discard;
   float t0 = 0.0, t1 = 60.0; corta(ax, bx, 0.0, vS.x, t0, t1); corta(ay, by, 0.0, vS.y, t0, t1); corta(s0, s1, 0.0, 40.0, t0, t1); corta(uE.x, r.x, -uB.x, uB.x, t0, t1); corta(uE.y, r.y, 0.0, uB.y, t0, t1); corta(uE.z, r.z, -uB.z, uB.z, t0, t1);
   float l = t1 - t0; if (l <= 0.0) discard; float m = 0.0;
-  for (int i = 0; i < 4; i++) { float t = t0 + l * (float(i) + 0.5) / 4.0; float x = ax + bx * t, y = ay + by * t, s = s0 + s1 * t; float p = 0.03 + s * 0.016; m += smoothstep(0.0, p, min(x, vS.x - x)) * smoothstep(0.0, p, min(y, vS.y - y)) * exp(-s * 0.05); }
+  float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  for (int i = 0; i < 8; i++) { float t = t0 + l * (float(i) + j) / 8.0; float x = ax + bx * t, y = ay + by * t, s = s0 + s1 * t; float p = 0.03 + s * 0.016; m += smoothstep(0.0, p, min(x, vS.x - x)) * smoothstep(0.0, p, min(y, vS.y - y)) * exp(-s * 0.05) * chega(uE + r * t, vec2(fract(j * 7.0 + float(i) * 0.618), fract(j * 13.0 + float(i) * 0.382)) * 2.0 - 1.0); }
   float c = dot(r, uSol), g = 0.5; float ph = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5);
-  gl_FragColor = vec4(uCol * (m * 0.25 * min(l, 3.5) * ph * vS.z), 1.0);
+  gl_FragColor = vec4(uCol * (m * 0.125 * min(l, 3.5) * ph * vS.z), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }` });
-    const po = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, uniforms: { uCol: { value: new THREE.Color(0) }, uScale: { value: 500 } },
-      vertexShader: `attribute float aK; uniform float uScale; varying float vK; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; float px = uScale * 0.011 / max(0.3, -mv.z); vK = aK * min(1.0, px * px / 2.2) * (1.0 - smoothstep(7.0, 13.0, -mv.z)) * smoothstep(0.35, 0.8, -mv.z); gl_PointSize = clamp(px, 1.5, 7.0); }`,
+    const po = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, uniforms: Object.assign({ uCol: { value: new THREE.Color(0) }, uScale: { value: 500 } }, Q),
+      vertexShader: `${CHEGA}attribute float aK; uniform float uScale; varying float vK; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; float px = uScale * 0.011 / max(0.3, -mv.z); vK = aK * min(1.0, px * px / 2.2) * (1.0 - smoothstep(7.0, 13.0, -mv.z)) * smoothstep(0.35, 0.8, -mv.z) * chega(position, vec2(0.0)); gl_PointSize = clamp(px, 1.5, 7.0); }`,
       fragmentShader: `uniform vec3 uCol; varying float vK; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(uCol * vK * smoothstep(1.0, 0.1, d), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -480,6 +489,8 @@ void main() {
     const facho = new THREE.Mesh(g, M.facho); facho.frustumCulled = false; facho.renderOrder = 3; facho.matrixAutoUpdate = false; facho.name = 'sala:facho'; facho.visible = false;
     const gp = new THREE.BufferGeometry(), PP = new Float32Array(NG * 3), PK = new Float32Array(NG); gp.setAttribute('position', new THREE.BufferAttribute(PP, 3).setUsage(THREE.DynamicDrawUsage)); gp.setAttribute('aK', new THREE.BufferAttribute(PK, 1).setUsage(THREE.DynamicDrawUsage)); gp.setDrawRange(0, 0);
     const po = new THREE.Points(gp, M.po); po.frustumCulled = false; po.renderOrder = 4; po.matrixAutoUpdate = false; po.name = 'sala:poeira'; po.visible = false; ob.grp.add(facho); ob.grp.add(po);
+    // (as they are drawn, the picture of the shadows and its matrix are this very frame's)
+    facho.onBeforeRender = po.onBeforeRender = () => { const s = G.Realm.sun, m = s && s.castShadow && s.shadow.map, U = M.U; U.uSomT.value = m ? 1 : 0; U.uSom.value = m ? m.texture : null; if (m) U.uSomM.value.multiplyMatrices(s.shadow.matrix, ob.grp.matrixWorld); };
     const A = { on: 0, k: q.k, S }; let t0 = -9, vis = []; const h = (i, k) => (G.hash(S.id, i * 7 + k, 919) % 4096) / 4096;
     A.quadro = function (rdt, perto) {
       const R = G.Realm, Q = R.Q(); const now = R.U.time.value; const sol = perto ? solDe(S) : null; A.on = 0; if (!sol) { facho.visible = po.visible = false; vis = []; t0 = -9; return; } const d = [-sol.d[0], -sol.d[1], -sol.d[2]];
