@@ -3511,6 +3511,18 @@ float m3scale(float p) {
         if (yb + 0.08 < H) { const c = P(h.at, yb, o); K.box(c[0], c[1], c[2], h1 - h0 + 0.16, 0.08, 0.04, IDARK, ry); }
         if (ya <= 0.001) { const c = P(h.at, FLOOR_UP, 0); K.box(c[0], c[1], c[2], h1 - h0, 0.02, t, IDARK, ry); } else { const c = P(h.at, ya - 0.04, o); K.box(c[0], c[1], c[2], h1 - h0 + 0.12, 0.04, 0.08, IWOOD, ry); } } });
   }
+  // a wall under a storey (sobre: the storeys over its own): the joists stand on it and the boards are a hand over their feet, so it goes on between
+  // the joists up to the boards, a hair behind its face. Ended at the joists' feet, it left a strip of 7 cm open all round the room, and the street
+  // or the sky in it as a line of light under the ceiling: L-2906
+  function wallUp(K, plan, w, l, sobre) {
+    if (w.kind === 'borda' || w.kind === 'guarda-corpo') return; const ax = w.b[0] - w.a[0], az = w.b[1] - w.a[1], L = Math.hypot(ax, az); if (L < 0.02) return;
+    const tx = ax / L, tz = az / L, H = w.h, t = w.t, P = (s, y, o) => [w.a[0] + tx * s - tz * o, l.y + y, w.a[1] + tz * s + tx * o], k = Math.abs(tx) > 0.99 ? 0 : Math.abs(tz) > 0.99 ? 1 : -1;
+    for (const q of sobre) { const S = slabOf(K, q, l); if (!S.jh || Math.abs(l.y + H - S.yb) > 0.03) continue;
+      const [pat, col] = innerMat(K, w.mat || plan.shell.mat), sg = w.outer && !roomsBoth(plan, w) ? sideIn(plan, w, l) : 0, y0 = H - 0.01, y1 = S.yb + S.jh + 0.004 - l.y;
+      for (const r of [q.area, ...(q.areas || []).filter(e => !clipR(e, q.area))]) { let s0 = 0, s1 = L; // (only along what of it is under that storey)
+        if (k >= 0) { const m = t + 0.06, c = w.a[1 - k], d = k ? tz : tx; if (c < r[1 - k] - m || c > r[3 - k] + m) continue; const u = (r[k] - m - w.a[k]) / d, v = (r[2 + k] + m - w.a[k]) / d; s0 = Math.max(0, Math.min(u, v)); s1 = Math.min(L, Math.max(u, v)); if (s1 - s0 < 0.02) continue; }
+        K.as(pat, () => { for (const e of sg ? [sg] : [1, -1]) { const o = e * (t / 2 - 0.003); K.quad(P(s0, y0, o), P(s1, y0, o), P(s1, y1, o), P(s0, y1, o), col, [-tz * e, 0, tx * e]); } }); } }
+  }
   // the ring of a round hut: its inner face from the floor to the eaves, open where the straight piece with the door stands
   function inRing(K, plan, l) {
     const sh = plan.shell; const ri = sh.r - sh.t; const [pat, col] = innerMat(K, sh.mat); const H = sh.eave - l.y; if (H <= 0) return;
@@ -3546,6 +3558,8 @@ float m3scale(float p) {
       const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; const tx = (w.b[0] - w.a[0]) / L, tz = (w.b[1] - w.a[1]) / L;
       K.box(w.a[0] + tx * h.at, l.y, w.a[1] + tz * h.at, h.w, FLOOR_UP + 0.008, w.t + 0.02, IDARK, Math.atan2(-tz, tx)); } });
   }
+  // (the slab of a storey over another: the feet of its joists — the ceiling of the room below — and how much higher the boards between them are)
+  const slabOf = (K, l, below) => { const th = l.slab > 0 ? l.slab : G.clamp(l.y - (below.y + below.h), 0.1, 0.3); return { yb: l.y - th, jh: K.fine ? Math.min(0.07, th - 0.03) : 0 }; };
   // a storey's floor over its area less the holes of the ladders and stairs that come up through it; where another storey
   // is under it, its slab — the underside (the ceiling of the room below), the edges (a loft's front, a hatch's sides), the
   // joists under it
@@ -3573,7 +3587,7 @@ float m3scale(float p) {
     if (!below) return;
     // (the slab the plan gives the storey — from y − slab to y —, the joists within it, their feet at the ceiling of the room
     // below — the boards between them a hand higher: the headroom drawn is the plan's)
-    const th = l.slab > 0 ? l.slab : G.clamp(l.y - (below.y + below.h), 0.1, 0.3), yb = l.y - th; const A = below.area; const more = (l.areas || []).filter(r => !clipR(r, l.area)); const wd = l.kind === 'jirau' ? IWOOD : dim(ICEIL, 0.95); const jh = K.fine ? Math.min(0.07, th - 0.03) : 0;
+    const { yb, jh } = slabOf(K, l, below); const A = below.area; const more = (l.areas || []).filter(r => !clipR(r, l.area)); const wd = l.kind === 'jirau' ? IWOOD : dim(ICEIL, 0.95);
     K.as('tabuado', () => {
       for (const r of pieces) { const q = clipR(r, A); if (q) flatQ(K, q, yb + jh, wd, -1); }
       // (the edges: of the storey's own area where it stands free over the room, and round each hole)
@@ -3744,7 +3758,8 @@ float m3scale(float p) {
   // the stairs between the storeys, the ladders up to a loft and down to a cellar, the steps from the ground to the door
   // (into a sunken floor, up to a house on stilts): each over its footprint, from its foot to its top as Interiors.floorY has it
   function inStair(K, plan, s) {
-    const lv = lv => plan.levels.find(l => l.lv === lv); const r = s.r; const dx = s.dir[0], dz = s.dir[1];
+    if (s.volta) { voltaStair(K, plan, s); return; }
+    const lv = lv => plan.levels.find(l => l.lv === lv) || (s.ys && { y: s.ys[lv === s.lv0 ? 0 : 1] }); const r = s.r; const dx = s.dir[0], dz = s.dir[1];
     const len = dx ? r[2] - r[0] : r[3] - r[1], wid = dx ? r[3] - r[1] : r[2] - r[0];
     // (a point along it — from the end it starts at — and across it, at a height)
     const at = (t, a, y) => { const sx0 = dx > 0 ? r[0] : r[2], sz0 = dz > 0 ? r[1] : r[3]; return dx ? [sx0 + dx * t, y, (r[1] + r[3]) / 2 + a] : [(r[0] + r[2]) / 2 + a, y, sz0 + dz * t]; };
@@ -4098,7 +4113,41 @@ float m3scale(float p) {
   // it comes up to, but at its far end, where the flight comes up, and where a wall stands along it. The plan's rule, one for the
   // plan's grid — its void there —, the 3D and the body: Interiors.grandWell, L-562)
   const grandWell = s => !!(G.Interiors && G.Interiors.grandWell && G.Interiors.grandWell(s));
+  // (the rail round a turning stair's well on the storey it comes up to: on the sides no wall stands along, but the mouth of the lane one comes out
+  // of — and, where the stair goes on from here in the same well, the mouth of the next one's first lane)
+  function voltaRail(K, plan, s, l) {
+    const r = s.hole, y = l.y + FLOOR_UP, H = 0.95; const g = plan.grid, C = G.Interiors.CELL, lg = g && g.lv[l.lv]; const segue = plan.stairs.some(q => q !== s && q.volta && q.lv0 === l.lv && Math.abs(q.r[0] - s.r[0]) + Math.abs(q.r[1] - s.r[1]) < 0.05);
+    const cega = (x, z) => { if (!lg) return false; const i = Math.floor(x / g.cs), j = Math.floor(z / g.cs); if (i < 0 || j < 0 || i >= g.n || j >= g.n) return true; const k = lg[j * g.n + i]; return k === C.WALL || k === C.OUT; };
+    const [dx, dz] = s.dir, L1 = s.volta.l1, borda = dx ? (dx > 0 ? r[0] : r[2]) : dz > 0 ? r[1] : r[3]; const T = [];
+    for (const [a, b2, o] of [[[r[0], r[1]], [r[2], r[1]], [0, -1]], [[r[2], r[1]], [r[2], r[3]], [1, 0]], [[r[2], r[3]], [r[0], r[3]], [0, 1]], [[r[0], r[3]], [r[0], r[1]], [-1, 0]]]) {
+      if (o[0] * dx + o[1] * dz < -0.5) { if (!segue) T.push(dx ? [[borda, L1[1]], [borda, L1[3]], o] : [[L1[0], borda], [L1[2], borda], o]); }
+      else if (!cega((a[0] + b2[0]) / 2 + o[0] * 0.15, (a[1] + b2[1]) / 2 + o[1] * 0.15)) T.push([a, b2, o]);
+    }
+    K.as('beam', () => { for (const [a, b2, o] of T) { const A = [a[0] + o[0] * 0.04, a[1] + o[1] * 0.04], B = [b2[0] + o[0] * 0.04, b2[1] + o[1] * 0.04]; const len = Math.hypot(B[0] - A[0], B[1] - A[1]);
+      K.log([A[0], y + H, A[1]], [B[0], y + H, B[1]], 0.03, IWOOD); K.log([A[0], y + 0.1, A[1]], [B[0], y + 0.1, B[1]], 0.022, IDARK);
+      const n = Math.max(2, Math.round(len / (K.fine ? 0.2 : 0.6))); for (let q = 0; q <= n; q++) { const f = q / n, e = q === 0 || q === n; const p = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]; K.log([p[0], y, p[1]], [p[0], y + H, p[1]], e ? 0.035 : 0.016, e ? IDARK : IWOOD); } } });
+  }
+  // a turning stair (Interiors' P.volta, D-1494): its two lanes as two open stairs of wood, the landing between them on its own posts and joists, the
+  // newel where they turn and the rail between the lanes
+  function voltaStair(K, plan, s) {
+    const y = l => (plan.levels.find(q => q.lv === l) || { y: 0 }).y; const V = s.volta, y0 = y(s.lv0), y1 = y(s.lv1), ym = (y0 + y1) / 2; const WD = (G.Movel3D && G.Movel3D.WOOD[K.st]) || [IWOOD, IDARK];
+    const lance = (r, dir, a, c) => inStair(K, { levels: [], grid: null }, { kind: 'escada', lv0: 100, lv1: 101, ys: [a, c], r, dir, hole: null });
+    lance(V.l1, s.dir, y0, ym); lance(V.l2, V.dt, ym, y1);
+    const p = V.pat, c = [(p[0] + p[2]) / 2, (p[1] + p[3]) / 2], sx = p[2] - p[0], sz = p[3] - p[1], de = sx > sz; // (the landing's boards lie across the way one comes, its joists under their ends)
+    const put = (x, yb, z, w, h, d, col, ch) => K.g.put(bevelGeo(w, h, d, ch), R3.mat(K.x0 + x, K.y0 + yb, K.z0 + z, 0), K.c(col));
+    K.as('plankH', () => { const n = Math.max(3, Math.round((de ? sz : sx) / 0.17)); for (let k = 0; k < n; k++) { const f = (k + 0.5) / n; put(de ? c[0] : p[0] + sx * f, ym - 0.045, de ? p[1] + sz * f : c[1], de ? sx : sx / n - 0.004, 0.045 + FLOOR_UP, de ? sz / n - 0.004 : sz, WD[0], 0.006); } });
+    K.as('beam', () => {
+      for (const f of [0.06, 0.94]) put(de ? p[0] + sx * f : c[0], ym - 0.16, de ? c[1] : p[1] + sz * f, de ? 0.07 : sx, 0.115, de ? sz : 0.07, WD[1], 0.006);
+      for (const [x, z] of [[p[0], p[1]], [p[2], p[1]], [p[0], p[3]], [p[2], p[3]]]) put(x + Math.sign(c[0] - x) * 0.045, y0, z + Math.sign(c[1] - z) * 0.045, 0.075, ym - y0 - 0.05, 0.075, WD[1], 0.008);
+      // (the newel at the turn, and the rail from it down the first lane and up the second)
+      const A = V.via, nx = (A[1][0] + A[4][0]) / 2, nz = (A[1][1] + A[4][1]) / 2, ex = (A[0][0] + A[5][0]) / 2, ez = (A[0][1] + A[5][1]) / 2; const H = 0.86, t = 0.86; // (to near the lanes' ends)
+      put(nx, y0, nz, 0.08, ym - y0 + H + 0.1, 0.08, WD[1], 0.01); const lx = nx + (ex - nx) * t, lz = nz + (ez - nz) * t;
+      K.log([lx, y0 + (ym - y0) * (1 - t) + H, lz], [nx, ym + H, nz], 0.024, WD[0]); K.log([lx, y0, lz], [lx, y0 + (ym - y0) * (1 - t) + H + 0.02, lz], 0.03, WD[1]);
+      const q = Math.min(t, (y1 - 0.25 - H - ym) / (y1 - ym)); if (q > 0.15) K.log([nx, ym + H + 0.02, nz], [nx + (ex - nx) * q, ym + (y1 - ym) * q + H, nz + (ez - nz) * q], 0.022, WD[0]);
+    });
+  }
   function wellRail(K, plan, s, l) {
+    if (s.volta) { voltaRail(K, plan, s, l); return; }
     const r = s.hole, dx = s.dir[0], dz = s.dir[1]; const y = l.y + FLOOR_UP, H = 0.95; const g = plan.grid, C = G.Interiors.CELL; const lg = g && g.lv[l.lv];
     const blocked = (x, z) => { if (!lg) return false; const i = Math.floor(x / g.cs), j = Math.floor(z / g.cs); if (i < 0 || j < 0 || i >= g.n || j >= g.n) return true; const k = lg[j * g.n + i]; return k === C.WALL || k === C.SOLID || k === C.OUT; };
     // (its sides — N, E, S, W —, each [a, b, out]; the far end along the climb left open)
@@ -4190,7 +4239,8 @@ float m3scale(float p) {
       const K = Ks[l.lv]; const g = out.lv[l.lv];
       if (shellOn) {
         if (CP) closedFloor(K, plan, l, CP); else inFloor(K, plan, l, under(l)); yield;
-        if (!CP) for (const w of plan.walls) if (w.lv === l.lv && l.kind !== 'terraco' && !formWall(b, plan, w)) { inWall(K, plan, w, l); yield; }
+        const sobre = levels.filter(q => under(q) === l);
+        if (!CP) for (const w of plan.walls) if (w.lv === l.lv && l.kind !== 'terraco' && !formWall(b, plan, w)) { inWall(K, plan, w, l); wallUp(K, plan, w, l, sobre); yield; }
         if (round && l.lv === levels[0].lv) inRing(K, plan, l);
         for (const s of plan.stairs) if ((s.kind === 'degraus' ? s.lv1 : s.lv0) === l.lv && !outSteps.has(s) && inCP(l.lv, s.r)) { inStair(K, plan, s); yield; }
         for (const s of plan.stairs) if (s.lv1 === l.lv && grandWell(s) && inCP(l.lv, s.r)) { wellRail(K, plan, s, l); yield; }

@@ -1572,9 +1572,9 @@
   // plan's own rule for its walk), the eight neighbours — never across a corner —, then pulled straight where the floor between two
   // of its points is open; [[x, z]…] from a to c, or null where c is not reached. A search of the view, made when a place changes
   const GW = { n: 0 };
-  function cellWay(p, lv, a, c) {
+  function cellWay(p, lv, a, c, fora) { // (fora: a test of a point nobody's feet go through now — a mat someone sleeps on: D-1492)
     const In = G.Interiors, CS = In.CS, n = p.grid.n; if (!p.grid.lv[lv]) return null;
-    const pass = (x, z) => In.passable(p, lv, x, z);
+    const pass = fora ? (x, z) => In.passable(p, lv, x, z) && !fora((x + 0.5) * CS, (z + 0.5) * CS) : (x, z) => In.passable(p, lv, x, z);
     const near = (x, z) => { const cx = Math.floor(x / CS), cz = Math.floor(z / CS); if (pass(cx, cz)) return cz * n + cx; let best = -1, bd = 1e9;
       for (let r = 1; r <= 4 && best < 0; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) { const X = cx + dx, Z = cz + dz; if (!pass(X, Z)) continue; const d = Math.hypot((X + 0.5) * CS - x, (Z + 0.5) * CS - z); if (d < bd) { bd = d; best = Z * n + X; } }
       return best; };
@@ -1665,6 +1665,7 @@
     const door = pl.q && pl.q.use === 'saida'; if (door) pts.push(D.O);
     return { kind: door ? 'door-out' : 'move', b, p, pts: mend(b, p, pl.fy, clean(pts)) };
   }
+  P3.wayPoints = mend; // (for the proofs: a way's points as they are walked — round the landing of a stair that turns, D-1494)
   // the way out of a building drawn open, by its door: off the place one is at, the plan's walk back to the doorway — or from where
   // one is drawn by the cells —, the point before the door; then the world's way since (w.hist), caught up
   function wayOut(s, v, b, p, fy) {
@@ -1687,12 +1688,20 @@
   const BLOCK = new Set([2, 3, 4, 7]); // (Interiors.CELL: WALL, SOLID, LOW, VOID)
   function openLine(p, lv, a, c) { const CS = G.Interiors.CS, g = p.grid.lv[lv], n = p.grid.n; if (!g) return true; const d = Math.hypot(c[0] - a[0], c[1] - a[1]); const m = Math.max(1, Math.ceil(d / 0.08));
     for (let i = 1; i < m; i++) { const x = Math.floor((a[0] + (c[0] - a[0]) * i / m) / CS), z = Math.floor((a[1] + (c[1] - a[1]) * i / m) / CS); if (x >= 0 && z >= 0 && x < n && z < n && BLOCK.has(g[z * n + x])) return false; } return G.Interiors.stepsLine(p, lv, a, c); }
+  // (the mats of the night someone lies on now, on a storey: who goes by in the night goes round them where the plan has a way round, else over —
+  // the last mat of a full house is before its door, planos/interiores-3-onda-b.md §4)
+  const dormidas = (b, p) => { if (!p.items.some(i => i.noite)) return null; const M = G.Interiors.esteiras(b).filter(e => e.deitados.length).map(e => e.it); if (!M.length) return null; return (lv, x, z) => M.some(it => it.lv === lv && x > it.r[0] + 0.04 && x < it.r[2] - 0.04 && z > it.r[1] + 0.04 && z < it.r[3] - 0.04); };
   function mend(b, p, fy, pts) {
-    if (!p || !p.grid) return pts; const TL = G.Space.TILE, out = [pts[0]];
+    if (!p || !p.grid) return pts; const TL = G.Space.TILE, na = dormidas(b, p);
+    if (na) pts = pts.filter((q, i) => !(i && i < pts.length - 1 && q[3] >= 0 && !q[4] && pts[i - 1][3] === q[3] && pts[i + 1][3] === q[3] && pts[i + 1][4] !== 'sit' && na(q[3], q[0] - b.x * TL, q[1] - b.y * TL)));
+    const pisa = (lv, a, c) => { const m = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 0.08)); for (let i = 1; i < m; i++) if (na(lv, a[0] + (c[0] - a[0]) * i / m, a[1] + (c[1] - a[1]) * i / m)) return true; return false; }; const out = [pts[0]];
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], c = pts[i]; const lv = a[3];
+      // (from storey to storey by a stair that turns: round by its landing, D-1494 — the flight whose end one is at)
+      if (lv >= 0 && c[3] >= 0 && c[3] !== lv) { const x = a[0] - b.x * TL, z = a[1] - b.y * TL; const st = p.stairs.find(q => q.volta && ((q.lv0 === lv && q.lv1 === c[3] && Math.hypot(q.a[0] - x, q.a[1] - z) < 0.9) || (q.lv1 === lv && q.lv0 === c[3] && Math.hypot(q.b[0] - x, q.b[1] - z) < 0.9))); for (const q of st ? G.Interiors.viaOf(p, st, lv) : []) out.push([b.x * TL + q[0], b.y * TL + q[1], fy + q[2], st.lv0, '']); }
       if (!(lv >= 0) || c[3] !== lv || c[4] === 'sit' || c[4] === 'rise' || a[4] === 'sit') { out.push(c); continue; }
       const A = [a[0] - b.x * TL, a[1] - b.y * TL], C = [c[0] - b.x * TL, c[1] - b.y * TL];
+      if (na && pisa(lv, A, C)) { const w = cellWay(p, lv, A, C, (x, z) => na(lv, x, z)); if (w) { for (const q of w.slice(1, -1)) out.push(ptOf(b, p, fy, q[0], q[1], lv)); out.push(c); continue; } }
       if (!openLine(p, lv, A, C)) { const w = cellWay(p, lv, A, C); if (w) for (const q of w.slice(1, -1)) out.push(ptOf(b, p, fy, q[0], q[1], lv)); else P3.ways.straight++; }
       out.push(c);
     }

@@ -3998,6 +3998,22 @@ for (const f of files) if (!/^(citygifts|dragon|devmode)\.js$/.test(f)) src[f].f
 // 609. "o que o mundo não tem não soa": o bastão do arauto, a concha e o tambor das horas só pelo ato de alguém (o quadro CORTE_ATO; o instrumento na mão, A.instrumentoDe) — nunca pelo relógio nem por um prédio
 { for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\b(emit|ring|play|at)\([^;]*'(bastao|concha|horas)'/.test(c)) fails.push(`o que o mundo não tem não soa: ${f}:${k + 1} toca o bastão, a concha ou as horas à mão (regra 609)`); if (f === 'audio-src.js' && /s: '(bastao|concha|horas)'/.test(c) && !/anunciar:|'toque-horas':/.test(c)) fails.push(`o que o mundo não tem não soa: audio-src.js:${k + 1} soa o bastão, a concha ou as horas sem o ato de alguém (regra 609)`); }); }
 
+// === as casas do povo: o motor da casa e os nomes (planos/interiores-3-onda-b.md, a frente B0; D-1490 a D-1499) ===
+// 930. "a esteira da noite não é uma parede, e de quem ela é só o In.beds diz" (D-1491): uma peça `noite` nunca é sólida no catálogo; quem quer saber de quem é, ou se está aberta,
+// pergunta ao In.esteiras (a partilha das camas) — nenhum outro arquivo tira o dono de uma esteira por conta própria
+{ (src['int-moveis.js'] || []).forEach((l, k) => { const c = semC(l); if (/\bnoite: 1\b/.test(c) && /\b(solid|tall): 1\b/.test(c)) fails.push(`a esteira da noite não é uma parede: int-moveis.js:${k + 1} tem uma peça noite sólida (regra 930)`); });
+  const I = (src['interiors.js'] || []).join('\n'); if (!/if \(it\.lv !== lv \|\| it\.niche \|\| flat\(it\)\) continue; const code = it\.low/.test(I)) fails.push('a esteira da noite não é uma parede: o interiors.js marca no chão da planta uma peça noite (o flat no carimbo das peças; regra 930)');
+  for (const f of files) if (!/^(interiors|int-[\w-]+)\.js$/.test(f)) (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\.noite\b/.test(c) && /\.(home|partner|villagers|inside)\b/.test(c)) fails.push(`de quem é a esteira só o In.beds diz: ${f}:${k + 1} (pergunte ao In.esteiras; regra 930): ${l.trim().slice(0, 110)}`); }); }
+// 931. "a chave da planta não lê a hora nem a família" (D-1493): a planta de uma casa é uma só, de dia e de noite, com quem morar nela — o que muda com a hora e com a gente é o que se
+// põe e se tira (as esteiras, a mesa), nunca a planta; e o quadro (int-quadro.js) é conta da porta, sem o mundo, sem sorteio
+{ const RE = /\b(time|hour|clock|day|villagers|res|home|family|partner|age)\b/; const l = (src['interiors.js'] || []).find(q => /^  const planKey = /.test(q)); if (!l || RE.test(semC(l))) fails.push('a chave da planta não lê a hora nem a família: o planKey do interiors.js (regra 931)');
+  (src['int-quadro.js'] || []).forEach((q, k) => { if (/\bG\.(S|W|Lar|Vg|Casa|Atmos|R|rr|ri|pick|chance|VR|hash)\b|Math\.random|\.res\b/.test(semC(q))) fails.push(`a chave da planta não lê a hora nem a família: int-quadro.js:${k + 1} lê o mundo ou sorteia (regra 931)`); }); }
+// 932. "a escada que dá a volta tem um caminho só" (D-1494): os lanços, o patamar e os pontos por onde os pés vão são do interiors.js (voltaOf); quem anda, desenha ou pergunta por eles
+// lê a planta ou o In.viaOf / In.peDe / In.topoDe — ninguém faz outro caminho
+{ for (const f of files) if (f !== 'interiors.js') (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\.volta\s*=\s*\{|\bvolta\s*[:=]\s*\{[^}]*\b(via|l1|l2|pat)\b|\.volta\.(via|l1|l2|pat|dt)\s*=[^=]/.test(c) || (/\.volta\.via\b/.test(c) && f !== 'build3d.js')) fails.push(`a escada que dá a volta tem um caminho só: ${f}:${k + 1} (In.viaOf; regra 932): ${l.trim().slice(0, 110)}`); }); }
+// 933. "a casa das provas é das provas": a família prova-casa (qa/casa-prova.js) nunca entra no jogo — nenhum arquivo do jogo a conhece
+for (const f of files) (src[f] || []).forEach((l, k) => { if (/prova-casa/.test(l)) fails.push(`a casa das provas é das provas: ${f}:${k + 1} (regra 933)`); });
+
 // === o manual por assunto (562; D-1239) ===
 // 562. "o manual não se perde": as portas e as provas do projeto moram em regras/FUNDACOES.md e regras/PROVAS.md, e cada mão lê só o que o qa/regras.js acha pelo nome do arquivo que vai tocar — um parágrafo
 // que não diz arquivo nem porta nunca seria achado, e um que fala de um arquivo que já não há mente; e a página que todos leem (o CLAUDE.md) continua curta: o que é de um arquivo só vai para os livros
