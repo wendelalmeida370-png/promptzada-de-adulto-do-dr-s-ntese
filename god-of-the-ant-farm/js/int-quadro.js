@@ -13,8 +13,10 @@
 //     at a side nothing goes up by, by the ceiling over the people's
 //     own wall —, never a party wall nor one with an annex against
 //     it. o: { lv (0), area (the room, the storey's area if not
-//     said), paredes (P.outer), jir }. In.shellOf runs the shell of
-//     every house seen from afar: no piece is laid to know it.
+//     said), paredes (P.outer), jir, cega (k => 1 for a wall that
+//     opens nowhere, by its name in paredes: In.HOME.cega's word if
+//     not said) }. In.shellOf runs the shell of every house seen
+//     from afar: no piece is laid to know it.
 //
 //   P.quadro(povo, subida, o) → the account below, or null
 //     povo: the people's style (In.QUADRO: the ones it knows; any
