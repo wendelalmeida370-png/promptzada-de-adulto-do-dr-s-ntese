@@ -2,7 +2,7 @@
 # tablets between its red columns, the coffer on whose lid an octopus sleeps, the tables, the niches of the treasure, the great jar, the
 # ruler's bed, the shrine of the horns, the strong door; what the family has in its rooms; and the small things (the group «corte» of
 # the pack, its third file).
-#   VENV/bin/python arte/nobre/povos/classico_estado.py est_arquivo [est_cofre est_mesas est_camara est_cama est_familia est_porta] [ver] [tinta]   sculpts, bakes, paints (kept in NOBRE_RASCUNHO)
+#   VENV/bin/python arte/nobre/povos/classico_estado.py est_arquivo [est_cofre est_mesas est_camara est_cama est_familia est_arca est_porta] [ver] [tinta]   sculpts, bakes, paints (kept in NOBRE_RASCUNHO)
 #   VENV/bin/python arte/nobre/povos/classico_estado.py pacote      writes js/nobre-classico-corte-3.js
 # TAM=512 a quick bake. All of it is made empty: what stands on it, or in it, is the world's to say (the anchors tell where: apoio, a flat
 # place [x, y, z, w, d]; nicho, a hole [x, y of its floor, z, w, h, d]; gancho, a peg). The bench — the pieces, the bake, the far level,
@@ -13,6 +13,7 @@ import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path.dirname(AQUI)]
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
+from scipy.interpolate import LinearNDInterpolator
 import forma as f, tinta as t, tela as tl, roupas as ro, classico_plano as cp, asteca_estado as ae
 from atelie import Atelie
 from forma import TAU, passo, v3, u
@@ -174,7 +175,7 @@ class Banca(ae.Banca):
     def torno(self, n, *pf, lados=16, h=.0014, relevo=None, voltas=0, quina=48, **k):
         if pf[-1][0] != 'd': return super().torno(n, *pf, lados=lados, h=h, relevo=relevo, voltas=voltas, quina=quina, **k)
         P, C = f.perfil(*pf[:-1], h=h); (R, y0), y1, m = P[-1], pf[-1][1], pf[-1][2]; arco = lambda t: np.stack([np.maximum(R * np.cos(t), 1e-5), y0 + (y1 - y0) * np.sin(t)], 1); L = max(R, abs(y1 - y0)); alta = f.torno(np.vstack([P, arco(np.linspace(0, PI / 2, max(8, int(L * 1.6 / h))))[1:]]), voltas or 180, relevo)
-        l = f.torno_leve(C, lados, quina=quina); t_ = np.linspace(0, PI / 2, m + 1); an = np.linspace(0, TAU, lados + 1); Q = arco(t_); nn = np.stack([np.cos(t_) / R, np.sin(t_) / (y1 - y0)], 1); nn /= np.linalg.norm(nn, axis=1, keepdims=True); G = lambda q: np.stack([np.outer(np.sin(an), q[:, 0]), np.broadcast_to(q[:, 1], (len(an), len(q))), np.outer(np.cos(an), q[:, 0])], -1); g = f.grade(G(Q), uv=np.stack([np.outer(np.sin(an), Q[:, 0]) + R, np.outer(np.cos(an), Q[:, 0]) + R + l.uv[:, 1].max() + .01], -1)); g.N = G(nn).reshape(-1, 3); g = f.limpa(g)     # (the cap's picture is seen from above: rolled round its pole it made a star)
+        l = f.torno_leve(C, lados, quina=quina); t_ = np.linspace(0, PI / 2, m + 1); an = np.linspace(0, TAU, lados + 1); Q = arco(t_); Q[-1, 0] = 0; nn = np.stack([np.cos(t_) / R, np.sin(t_) / (y1 - y0)], 1); nn /= np.linalg.norm(nn, axis=1, keepdims=True); G = lambda q: np.stack([np.outer(np.sin(an), q[:, 0]), np.broadcast_to(q[:, 1], (len(an), len(q))), np.outer(np.cos(an), q[:, 0])], -1); g = f.grade(G(Q), uv=np.stack([np.outer(np.sin(an), Q[:, 0]) + R, np.outer(np.cos(an), Q[:, 0]) + R + l.uv[:, 1].max() + .01], -1)); g.N = G(nn).reshape(-1, 3); g = f.limpa(g)     # (the cap's picture is seen from above: rolled round its pole it made a star)
         self.add(n, alta, f.junta(l, g), **k)
     def corte(self, n, w, h, forma, esp=.02, quinas=80, miolo=8, ppm=900, alto=.005, verso=True, **k):
         """(a painted board's light one is a flat plate as thick as the board: bellied, its picture was thrown sideways at the rim and ran in streaks)"""
@@ -277,7 +278,8 @@ def camas(b):
     poste(b, 'f-poste', .498, .030, 12, peso=.6, voltas=120); poste(b, 'f-poste2', .310, .025, 10, peso=.6, voltas=120); b.corte('f-testa', .77, .33, testa(.77, .33), .032, 34, 6, 700, .003, peso=.95); b.longe_corte('f-testa', .010); b.parte('f-barra', .040, .085, 1.82, 1, 2, r=.004, faces='xXyYZ', peso=.70); b.cx('f-pe', .755, .190, .032, .004, 'zZyY', peso=.85); b.cx('f-lastro', .76, .016, 1.80, .003, 'YyZz', peso=.28)
     b.monta('cama', ('f-poste', M(.398, 0, -.925), M(-.398, 0, -.925)), ('f-poste2', M(.396, 0, .920), M(-.396, 0, .920)), ('f-testa', M(0, .165, -.935)), ('f-barra', *[q for s in (1, -1) for q in (M(s * .394, .255), vira(M(s * .394, .255), 2))]), ('f-pe', M(0, .195, .936)), ('f-lastro', M(0, .300)), anc=dict(apoio1=(0, .308, 0, .70, 1.7)))
     colchao(b, 'f-colchao', .378, .310, .465, -.898, -.34, peso=.55); manta(b, 'f-colcha', 'f', 1250, peso=.90); manta(b, 'f-colcha2', 'g', 1250, peso=.90); b.add('f-almofada', *ro.almofada(.56, .35, .125, seed=4, dente=(.03, .01, .13, .09, .026), tri=300), g=.012, peso=.95)
-    for nome, c, g in (('cama-roupa', 'f-colcha', .04), ('cama-roupa-2', 'f-colcha2', -.07)): b.monta(nome, ('f-colchao', M()), (c, M()), ('f-almofada', M(0, .491, -.700, g, -.06)), anc=dict(apoio1=(0, .478, .2, .66, 1.0)))
+    quina_colchao(b, 'f-canto', .378, .310, .465, peso=.7)
+    for nome, c, g in (('cama-roupa', 'f-colcha', .04), ('cama-roupa-2', 'f-colcha2', -.07)): b.monta(nome, ('f-canto', M(.378, 0, .892), M(-.378, 0, .892, -q90)), ('f-colchao', M()), (c, M()), ('f-almofada', M(0, .491, -.700, g, -.06)), anc=dict(apoio1=(0, .478, .2, .66, 1.0)))
 
 
 def d_testa(w, h, casal=True):
@@ -355,10 +357,10 @@ def leito(T, p, w, L, hb, hp, pe, barra, am, y0, y1, tipo):
     m = T.i(n('colchao'), n('canto')); a = np.abs(u_); e1, e2 = beira(am, y0, y1)[3:]; T.pano(m, u_, v_, '#e6d8b8', w=.007, listras=lambda x, y: {mix(AZUL, CREME, .12): T.risco((x + 10) % .072 - .036, .0075), mix(VERM, CREME, .10): T.risco(np.abs((x + 10) % .072 - .036) - .0135, .0018)}); [T.tin(m * T.risco(a - e, .0062), VERM, .85, .08) for e in (e1, e2)]
 
 
-FIO = .0046                                                            # (the weaver's step: a drawing in wool goes by whole threads)
+FIO = .0046                                                            # (the weaver's thread, half a step of the loom)
 def pinta_manta(T, n, S, D, forro='#eadbb8', c1=VERM, c2=AZUL):
     """A cover: its drawing on the face of it, a plain lining with two lines where its head is turned back, the loom over all."""
-    m = T.i(n); u_, v_ = T['u'], T['v']; aba = S.aba; H = S.H - aba; g = lambda q: (np.floor(q / FIO) + .5) * FIO; T.papel(D, g(u_), H / 2 - g(v_ - aba), m * (v_ > aba)); q = m * (v_ <= aba + .001); T.tin(q, forro, .88, .08); [T.tin(q * T.risco(v_ - y, e), c, .88, .08) for y, e, c in ((.030, .0085, c1), (.048, .0035, c2), (.012, .0030, c2))]; b_ = S.L / 2 - np.abs(u_); T.tin(q * T.risco(b_ - .020, .006), c1, .88, .08); T.tin(m * (v_ > aba) * (S.recorte(u_, v_) < .0085), c1, .9, .08); T.la(m, u_, v_, FIO * 2, .13)
+    m = T.i(n); u_, v_ = T['u'], T['v']; aba = S.aba; H = S.H - aba; T.papel(D, u_, H / 2 - (v_ - aba), m * (v_ > aba)); q = m * (v_ <= aba + .001); T.tin(q, forro, .88, .08); [T.tin(q * T.risco(v_ - y, e), c, .88, .08) for y, e, c in ((.030, .0085, c1), (.048, .0035, c2), (.012, .0030, c2))]; b_ = S.L / 2 - np.abs(u_); T.tin(q * T.risco(b_ - .020, .006), c1, .88, .08); T.tin(m * (v_ > aba) * (S.recorte(u_, v_) < .0085), c1, .9, .08); T.la(m, u_, v_, FIO * 2, .13)
 
 
 def pinta_acolchoado(T, n, w, d):
@@ -377,14 +379,14 @@ def pinta_almofada(T, ns, w, d, c1, c2, c3='#f0e4c8'):
 @feito
 def est_camara(tam=TAM):
     r = assado('est_camara', lambda: assa((cama_casal,), tam)); T = Tinta(r); T.coluna('b-poste', .55, .034); T.coluna('b-poste2', .335, .028); leito(T, 'b', 1.25, 1.8, .40, .27, (1.23, 3), (1.80, .115), .600, .342, .477, 'corre'); S = pano('b')
-    pinta_manta(T, 'b-colcha', S, d_manta(round(S.L, 3), round(S.H - S.aba, 3), 0)); pinta_almofada(T, ('b-almofada', 'b-almofada2'), .55, .35, VERM, AZUL); T.fecha(.55, ('b-colcha', 'b-almofada', 'b-almofada2', 'b-colchao')); entrega('est_camara', r, T)
+    pinta_manta(T, 'b-colcha', S, d_manta(round(S.L, 3), round(S.H - S.aba, 3), 0)); pinta_almofada(T, ('b-almofada', 'b-almofada2'), .55, .35, VERM, AZUL); T.fecha(.55, ('b-colcha', 'b-almofada', 'b-almofada2', 'b-colchao', 'b-canto')); entrega('est_camara', r, T)
 
 
 @feito
 def est_cama(tam=TAM):
     r = assado('est_cama', lambda: assa((camas,), tam)); T = Tinta(r); T.coluna('f-poste', .498, .030); T.coluna('f-poste2', .31, .025); leito(T, 'f', .77, 1.8, .33, .19, (.755, 2), (1.82, .085), .378, .310, .465, 'onda')
     for n, q, j, f_, a, c in (('f-colcha', 'f', 1, '#eadbb8', VERM, AZUL), ('f-colcha2', 'g', 2, '#d9a441', AZUL, VERM)): S = pano(q); pinta_manta(T, n, S, d_manta(round(S.L, 3), round(S.H - S.aba, 3), j), f_, a, c)
-    pinta_almofada(T, ('f-almofada',), .56, .35, AZUL, VERM); T.fecha(.55, ('f-colcha', 'f-colcha2', 'f-almofada', 'f-colchao')); entrega('est_cama', r, T)
+    pinta_almofada(T, ('f-almofada',), .56, .35, AZUL, VERM); T.fecha(.55, ('f-colcha', 'f-colcha2', 'f-almofada', 'f-colchao', 'f-canto')); entrega('est_cama', r, T)
 
 
 # ------------------------------ what the family has in its rooms ------------------------------
@@ -403,8 +405,15 @@ def berco(b):
     b.pele('c-casco', casco(0), 14, 3, 300, 80, ref=(0, .3, 0), peso=1.25); b.pele('c-dentro', casco(.016), 11, 2, 140, 40, ref=(0, .3, 0), dentro=True, peso=.5); b.cx('c-fundo', .22, .016, .48, .003, 'Y', peso=.3)
     aro = lambda n: casco(.007)(np.linspace(0, 2, n + 1)[:-1][:, None], np.ones((n, 1)))[0][:, 0]; b.add('c-borda', f.varre(f.redonda(20, .0125), aro(260), None, (0, 1, 0), fecha=True, relevo=lambda U, V: .0020 * np.sin(U * 240 + V * 160)), f.fecha_normais(f.varre(f.redonda(6, .0130), aro(28), None, (0, 1, 0), fecha=True, emenda=True), 80), peso=.8)
     arco = lambda c, p: c.drawPath(mo.via(np.vstack([[(x, .062 * abs((x - .265) / .265) ** 2.2) for x in np.linspace(0, .53, 20)], mo.curva([(.53, .062), (.520, .098), (.470, .095), (.390, .088), (.330, .118), (.200, .118), (.140, .088), (.060, .095), (.010, .098), (0, .062)], 5)]), True), p); b.corte('c-balanco', .53, .125, arco, .036, 30, 4, 800, .003, peso=.8)
-    a, l = ro.almofada(.31, .40, .105, 31, (0, -.10, .10, .07, .016), 300, (.10, .08), relevo=lambda s, t_: -.0050 * np.exp(-(losango(s, t_) / .0052) ** 2), baixo=.34); b.add('c-manta', a, l, g=.02, peso=.95); a, l = ro.almofada(.235, .165, .080, 32, (0, 0, .060, .045, .018), 170); b.add('c-travesseiro', a, l, g=.016, peso=.8); b.cx('c-lencol', .23, .02, .50, .004, 'Y', peso=.12)
-    b.monta('berco', ('c-casco', M(), vira(M())), ('c-dentro', M(), vira(M())), ('c-borda', M()), ('c-fundo', M(0, .165)), ('c-balanco', M(0, 0, .22), M(0, 0, -.22))); b.monta('berco-roupa', ('c-manta', M(0, .212, .062)), ('c-lencol', M(0, .186)), ('c-travesseiro', M(0, .228, -.235, 0, -.16)))
+    U, V = np.meshgrid(np.linspace(0, 1, 260), np.linspace(0, 1, 110), indexing='ij'); H = casco(.016)(U, V)[0].reshape(-1, 3); meia = LinearNDInterpolator(H[:, 1:], H[:, 0], 0.)
+    def cabe(m, w, y, z, rx=0):
+        """What lies in the boat has the boat's shape: it is drawn in where the hull is narrower than it (the light one's normals with it)."""
+        c, s_ = math.cos(rx), math.sin(rx); k = np.maximum(meia(y + m.V[:, 1] * c - m.V[:, 2] * s_, z + m.V[:, 1] * s_ + m.V[:, 2] * c) - .007, .02) * 2 / w; r = (1 + k ** -8.) ** -.125; m.V = m.V * np.c_[r, r * 0 + 1, r * 0 + 1]
+        if m.N is not None: m.N = u(m.N / np.c_[r, r * 0 + 1, r * 0 + 1])
+        return m
+    a, l = ro.almofada(.33, .385, .110, 31, (0, -.10, .10, .07, .016), 330, (.10, .08), relevo=lambda s, t_: -.0050 * np.exp(-(losango(s, t_) / .0052) ** 2), baixo=.34); b.add('c-manta', cabe(a, .33, .214, .068), cabe(l, .33, .214, .068), g=.02, peso=.95)
+    a, l = ro.almofada(.225, .150, .085, 32, (0, 0, .060, .045, .018), 170); b.add('c-travesseiro', cabe(a, .225, .236, -.188, .30), cabe(l, .225, .236, -.188, .30), g=.016, peso=.8); b.cx('c-lencol', .17, .02, .42, .004, 'Y', peso=.12)
+    b.monta('berco', ('c-casco', M(), vira(M())), ('c-dentro', M(), vira(M())), ('c-borda', M()), ('c-fundo', M(0, .165)), ('c-balanco', M(0, 0, .22), M(0, 0, -.22))); b.monta('berco-roupa', ('c-manta', M(0, .214, .068)), ('c-lencol', M(0, .186, -.02)), ('c-travesseiro', M(0, .236, -.188, 0, .30)))
 
 
 def banco_cama(b):
@@ -446,7 +455,7 @@ def onda_p(x, L, h, k=1.):
 
 def onda_c(b, n, L, h, **k):
     """One wave sawn out of a board, to be set in a row (crista)."""
-    b.corte(n, L * 1.12, h, lambda c, p: c.drawPath(mo.via(onda_p(L * .56 + L * .06, L, h), True), p), .034, 26, 5, 900, .003, **k); b.longe_corte(n, h * .055)
+    b.corte(n, L * 1.12, h, lambda c, p: c.drawPath(mo.via(onda_p(L * .56 + L * .06, L, h), True), p), .034, 38, 5, 900, .003, **k); b.longe_corte(n, h * .055)
 def crista(n, k, L, y, z): return (n, *[M((i - (k - 1) / 2) * L - L * .06, y, z) for i in range(k)])
 
 
@@ -516,10 +525,10 @@ def d_tampo(w, h, q=.066, fundo=None, corda=True):
 
 @feito
 def est_familia(tam=TAM):
-    r = assado('est_familia', lambda: assa((berco, banco_cama, mesa_casa, arca, armario), tam)); T = Tinta(r); X, Y, Z = T.X, T.Y, T.Z; N = T.N; ax, ay, az = (np.abs(N[..., i]) for i in range(3)); u_, v_ = T['u'], T['v']
+    r = assado('est_familia', lambda: assa((berco, banco_cama, mesa_casa), tam)); T = Tinta(r); X, Y, Z = T.X, T.Y, T.Z; N = T.N; ax, ay, az = (np.abs(N[..., i]) for i in range(3)); u_, v_ = T['u'], T['v']
     # the boat
     m = T.i('c-casco'); T.pau('c-casco', (0, 0, 1)); T.papel(d_casco(), u_, v_, m, .55, .165); T.pau(('c-dentro', 'c-fundo'), (0, 0, 1)); m = T.i('c-borda'); a = np.arctan2(X, Z); T.tin(m, VERM, .8, .08); T.tin(m * (np.sin(a * 60 + Y * 200) > .55), OCRE, .8, .05); T.pau('c-balanco', (1, 0, 0)); m = T.i('c-balanco'); T.tin(m * (az < .55), VERM, .46); T.tin(m * (az > .55) * (np.abs(np.abs(X) - .115) < .030) * (Y > .04), OCRE, .46, .05)
-    pinta_acolchoado(T, 'c-manta', .31, .40); pinta_almofada(T, ('c-travesseiro',), .235, .165, AZUL, VERM); T.pano(T.i('c-lencol'), X, Z, '#e8dabd')
+    pinta_acolchoado(T, 'c-manta', .33, .385); pinta_almofada(T, ('c-travesseiro',), .225, .150, AZUL, VERM); T.pano(T.i('c-lencol'), X, Z, '#e8dabd')
     # the bench of the wall
     T.cal(T.i('n-corpo', 'n-lado')); T.gesso(T.i('n-laje')); T.face('n-corpo', d_banco(.70, .375), '+Z'); T.cal(T.i('n-sob')); m = T.i('n-colchao'); a = np.abs(u_); T.pano(m, u_, v_, '#a83a2b', w=.007, listras=lambda x, y: {CREME: np.maximum(T.risco(np.abs((x + 10) % .112 - .056) - .017, .0042), T.risco(np.abs((x + 10) % .112 - .056) - .031, .0018)), AZUL: T.risco((x + 10) % .112 - .056, .0085)}); [T.tin(m * T.risco(a - e, .0062), OCRE, .85, .08) for e in beira(.336, .415, .505)[3:]]
     for i, (c1, c2, c3) in enumerate(((CREME, OCRE, AZUL), (VERM, AZUL, '#dfa648'))): pinta_almofada(T, ('n-almofada%d' % i,), .52, .33, c1, c2, c3)
@@ -527,13 +536,18 @@ def est_familia(tam=TAM):
     T.pau(('h-tampo', 'h-trava', 'h-banco'), (0, 0, 1), 'cipreste'); T.pau(('h-aba', 'h-pe2', 'h-bpe2'), (1, 0, 0), 'escuro'); T.pau(('h-pe', 'h-bpe'), (0, 1, 0)); D = d_tampo(.57, 1.00); T.tin(T.i('h-tampo') * (N[..., 1] > .6) * ((np.abs(X) > .285 - .064) | (np.abs(Z) > .50 - .064)), '#5a3020', .42, .05); T.face('h-tampo', D, '+Y'); T.tin(T.i('h-tampo', 'h-banco') * (ay < .5), VERM, .46); [T.face('h-aba', Des(w, .070, lambda q, w=w, k=k: (risca(q, 0, .005, VERM, .002), risca(q, .065, .070, VERM, .002), corre(q, 0, w, .007, .063, k, CREME, OCRE, .002)), AZUL, 59), e) for w, k, e in ((.88, 13, 'X'), (.46, 7, 'Z'))]
     T.tin(T.i('h-banco') * (N[..., 1] > .6) * (np.abs(np.abs(X) - .112) < .008), CREME, .5, .1); T.tin(T.i('h-banco') * (N[..., 1] > .6) * (np.abs(X) > .124), AZUL, .5, .12)
     for n, h, w in (('h-pe', .615, .46), ('h-bpe', .365, .27)): m = T.i(n) * (az > .55); T.face(n, Des(w, h, lambda q, w=w, h=h: (ondas(q, 0, w, 0, h * .20, 2, (VERM, OCRE, CREME)), ondas(q, 0, w, h * .80, h, 2, (CREME, OCRE, VERM)), rosa(q, w / 2, h / 2, w * .20, 10)), AZUL, 61), 'Z', 0, h / 2); T.tin(T.i(n) * (az < .55), VERM, .46)
+    T.fecha(.55, ('c-manta', 'c-travesseiro', 'c-lencol', 'n-colchao', 'n-almofada0', 'n-almofada1')); entrega('est_familia', r, T)
+
+
+@feito
+def est_arca(tam=TAM):
+    r = assado('est_arca', lambda: assa((arca, armario), tam)); T = Tinta(r); X, Y, Z = T.X, T.Y, T.Z; N = T.N; ax, ay = (np.abs(N[..., i]) for i in (0, 1))
     # the chest
     T.pau(('q-corpo', 'q-lado', 'q-chao', 'q-barra', 'q-tampa', 'q-tampa2'), (1, 0, 0)); T.face('q-corpo', d_arca(.76, .374), '+Z'); T.face('q-lado', d_arca(.36, .374, True), '+Z'); canto(T, 'q-canto', .45); T.tin(T.i('q-barra') * (ay < .5), OCRE, .46); T.face('q-tampa', faixa(.90, .060, 'corre'), 'Z'); T.face('q-tampa', faixa(.50, .060, 'corre'), 'X'); m = T.i('q-tampa') * (N[..., 1] > .6); T.tin(m, VERM, .46, .10); T.tin(T.i('q-tampa2'), VERM, .46, .10); m = T.i('q-tampa2') * (N[..., 1] > .6); q = np.maximum(np.abs(X) - .38, np.abs(Z) - .185); T.tin(m * (np.abs(q + .022) < .006), CREME, .46, .08); T.tin(m * (q < -.040), AZUL, .46, .14)
     T.face('q-tampa2', Des(.66, .27, lambda q: corre(q, 0, .66, .02, .25, 3, CREME, OCRE, .0010), AZUL, 62), '+Y'); T.tin(T.i('q-tampa2') * (ay < .5), OCRE, .46); T.tin(T.i('q-botao', 'r-botao'), PRETO, .34, .04, OCRE); T.tin(T.i('q-corda'), '#c9a566', .85, .05); T.tin(T.i('q-selo'), '#9a5a3c', .7, .05); m = T.i('q-selo') * (N[..., 1] > .6); T.tin(m * (np.abs(np.hypot(X, Z) - .007) < .0012), '#6a3826', .7, 0)
     # the cupboard
     T.pau(('r-lado', 'r-fundo', 'r-porta'), (0, 1, 0)); T.pau(('r-base', 'r-verga', 'r-crista'), (1, 0, 0), 'escuro'); T.tin(T.i('r-porta', 'r-lado'), VERM, .46); T.face('r-porta', d_portas(.492, 1.40), '+Z'); m = T.i('r-fundo'); T.tin(m, VERM, .50, .16); q = np.maximum(np.abs(X) - .51, np.abs(Y) - .71); T.tin(m * (np.abs(q + .055) < .016), OCRE, .5, .12); D = Des(.40, 1.42, lambda q: (ondas(q, 0, .40, 0, .24, 2, (VERM, OCRE, CREME, AZUL)), cp.papiro(Mao(q, .0014), .20, .22, .86, 3, 7), corre(q, .02, .38, 1.24, 1.39, 2, CREME, OCRE), orla(q, 0, .016, VERM, CREME, .006)), MARE, 63, ppm=min(PPM, 500)); T.face('r-lado', D, '+X'); T.coluna('r-coluna', 1.42, .034)
-    T.face('r-base', faixa(1.10, .080, 'onda'), 'Z'); T.face('r-base', faixa(.50, .080, 'onda'), 'X'); T.face('r-verga', faixa(1.10, .110, 'viga', fundo=OCRE), 'Z'); T.face('r-verga', faixa(.48, .110, 'viga', fundo=OCRE), 'X'); tinta_crista(T, 'r-crista', .209, .170)
-    T.fecha(.55); entrega('est_familia', r, T)
+    T.face('r-base', faixa(1.10, .080, 'onda'), 'Z'); T.face('r-base', faixa(.50, .080, 'onda'), 'X'); T.face('r-verga', faixa(1.10, .110, 'viga', fundo=OCRE), 'Z'); T.face('r-verga', faixa(.48, .110, 'viga', fundo=OCRE), 'X'); tinta_crista(T, 'r-crista', .209, .170); T.fecha(.55); entrega('est_arca', r, T)
 
 
 # ------------------------------ the archive of the clay tablets, the hero of the study ------------------------------
@@ -656,7 +670,7 @@ def figura(b):
     P = [E_((0, .262, 0), (.040, .046, .027)), C_((0, .215, 0), (0, .24, 0), .034, .034, .012), E_((0, .292, 0), (.050, .019, .024), .010), C_((0, .305, .0), (0, .325, .002), .013, .012, .006), E_((0, .350, .005), (.0235, .0295, .0255), .004), E_((0, .347, .030), (.0040, .0062, .0050), .002), E_((0, .352, -.010), (.0285, .032, .0245), .004), C_((0, .335, -.022), (0, .270, -.028), .017, .012, .006)]
     for s in (1, -1): P += [T_([(s * .044, .294, 0), (s * .082, .288, .006), (s * .100, .325, .010), (s * .104, .372, .010)], [.0135, .0115, .0100, .0085], .006), E_((s * .105, .392, .011), (.0100, .0175, .0050), .003), T_([(s * .024, .344, .006), (s * .029, .322, .012), (s * .031, .300, .018), (s * .027, .284, .021)], [.0050, .0048, .0044, .0030], .001)]
     P += [f.u(f.Tubo([(math.sin(a) * .0265, .375, math.cos(a) * .0255) for a in np.linspace(0, TAU, 17)], [.0058] * 17), .002)] + [E_((math.sin(a) * .012, .398 + .004 * math.cos(a * 2), .010), (.0050, .020, .0045), .002) for a in (0,)] + [T_([(math.sin(a) * .010, .382, .010), (math.sin(a) * .030, .382 + math.cos(a) * .032, .008)], [.0050, .0075], .0015) for a in (-1.15, -.6, .6, 1.15)]
-    b.barro('s-corpo', P, .0013, 1050, .0021, g=.004, peso=2.6)
+    b.barro('s-corpo', P, .0013, 1050, .0021, g=.004, peso=3.2)
 
 
 def oratorio(b):
@@ -692,7 +706,8 @@ def est_cofre(tam=TAM):
     T.tin(m * (k < .20) * (Y < .205), CREME, .5, .04); T.tin(m * (np.abs(k - .24) < .045) * (Y < .205), PRETO, .5, .02); T.tin(m * (Y > .205), VERM, .5, .03)
     m = T.i('s-corpo'); aX = np.abs(X); T.tin(m, '#d9a07c', .5, .03); vest = ((Y < .298) & (aX < .078)) | ((aX > .034 - .0) & (aX < .078) & (Y < .325)); T.tin(m * vest, AZUL, .5, .04); T.tin(m * vest * (np.abs(aX - .012 - (Y - .235) * .45) < .0052) * (Z > 0), CREME, .5, .03); T.tin(m * vest * (np.abs(aX - .012 - (Y - .235) * .45) < .0022) * (Z > 0), VERM, .5, .02); T.tin(m * (np.abs(aX - .0755) < .0045) * (Y < .325), CREME, .5, .03); T.tin(m * (np.abs(Y - .362) < .0036) * (aX > .085), OCRE, .5, .02)
     cab = (Y > .268) * ((Z < .012) | (Y > .366)) * (aX < .036) * ((Y > .318) | (Z < -.012)); T.tin(m * cab, PRETO, .45, .03); T.tin(m * (aX > .0215) * (aX < .037) * (Y > .280) * (Y < .352) * (Z > .001), PRETO, .45, .03); T.tin(m * (Y > .3685) * (Y < .3815) * (aX < .036), OCRE, .45, .03); T.tin(m * (Y > .3815) * (aX < .05), ROSA, .45, .03); T.tin(m * (Y > .3815) * (aX < .05) * (np.abs(np.sin(np.arctan2(X, Y - .372) * 7)) < .3), VERM, .45, .03)
-    fr = m * (Z > .016) * (Y > .325) * (Y < .366); T.tin(fr * (np.hypot((aX - .0092) / .0050, (Y - .3535) / .0026) < 1), BRANCO, .35, 0); T.tin(fr * (np.hypot((aX - .0090) / .0024, (Y - .3535) / .0026) < 1), PRETO, .3, 0); T.tin(fr * (np.abs(Y - .3605 + (aX - .009) ** 2 * 40) < .0011) * (aX > .003) * (aX < .017), PRETO, .4, 0); T.tin(fr * (np.hypot(X / .0062, (Y - .3365) / .0018) < 1), VERM, .4, 0); T.fecha(.55); entrega('est_cofre', r, T)
+    fr = m * (Z > .012) * (Y > .325) * (Y < .3675); k = T.dens * 3.2; oval = lambda cx, cy, rx, ry: np.clip((1 - np.hypot((aX - cx) / rx, (Y - cy) / ry)) * min(rx, ry) * k + .5, 0, 1); fio = lambda d, e: np.clip((e - np.abs(d)) * k + .5, 0, 1)
+    T.tin(fr * oval(.0094, .3537, .0067, .0039), PRETO, .4, 0); T.tin(fr * oval(.0094, .3535, .0053, .0026), BRANCO, .35, 0); T.tin(fr * oval(.0090, .3536, .0024, .0027), PRETO, .3, 0); T.tin(fr * fio(Y - .3617 + (aX - .009) ** 2 * 40, .0010) * (aX > .003) * (aX < .0175), PRETO, .4, 0); T.tin(fr * oval(0, .3366, .0066, .0021), VERM, .4, 0); T.tin(fr * fio(Y - .3366, .0004) * (aX < .0060), '#6d2a20', .4, 0); T.tin(fr * oval(.0165, .3440, .0042, .0036) * .45, '#cf7a5c', .5, 0); T.fecha(.55); entrega('est_cofre', r, T)
 
 
 # ------------------------------ the tables ------------------------------
@@ -793,7 +808,7 @@ def miudos(b):
     hide = lambda c, p: c.drawPath(mo.via(mo.curva([(.030, .012), (.075, .036), (.215, .046), (.355, .036), (.400, .012), (.424, .036), (.396, .080), (.388, .140), (.396, .200), (.424, .244), (.400, .268), (.355, .244), (.215, .234), (.075, .244), (.030, .268), (.006, .244), (.034, .200), (.042, .140), (.034, .080), (.006, .036)], 7, True), True), p); b.corte('l-pele', .43, .28, hide, .036, 44, 7, 800, .004, peso=1.1); b.monta('lingote', ('l-pele', M(0, .022, .14, 0, -q90)))
     D = Des(.044, .044, lambda T: ave(Mao(T, .0), .022, .020, .0165, False, '#8a3a2c', '#8a3a2c'), '#8a3a2c', 98, corte=.0010, ppm=5000); b.Ds = D; rel = lambda U, V, an, y: 0 * U; b.torno('l-selo', ('p', .001, 0), ('r', .021, .0075, .5, 3), ('p', .021, .0085), ('d', .0165, 4), lados=22, h=.0005, peso=8)
     a = np.linspace(.06, TAU - .06, 160); cordao(b, 'l-cordao', np.stack([.016 + .046 * (1 - np.cos(a)) * .9 + .004 * np.sin(a * 3), .0040 + .0040 * np.exp(-(np.minimum(a, TAU - a) / .5) ** 2) + 0 * a, .036 * np.sin(a) * (1 + .2 * np.sin(a * 2))], 1), .0026, 1.0); b.torno('l-conta', ('p', .001, 0), ('r', .0062, .005, .5, 2), ('d', .010, 2), lados=8, peso=1.4)
-    b.monta('sinete', ('l-selo', M(0, 0)), ('l-cordao', M()), ('l-conta', M(.094, .0005, .016), M(.100, .0005, -.006)))
+    b.monta('sinete', ('l-selo', M(0, .0068)), ('l-cordao', M()), ('l-conta', M(.094, .0005, .016), M(.100, .0005, -.006)))
 
 
 @feito
