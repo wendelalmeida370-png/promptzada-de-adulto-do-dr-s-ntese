@@ -101,10 +101,10 @@
   const tomba = a => { const c = Math.cos(a), n = Math.sin(a), h = 0.075 * Math.abs(n); return [c, n, 0, 0, -n, c, 0, 0, 0, 0, 1, 0, 0, h * 0.55, 0, 1]; };
   function salaTesouro(ctx, K, R, m) {
     const { b, W } = ctx, Q = W.poder, M = Q.moeda, Gd = Q.grande; const sups = R.tops(m, ['estante-tesouro']), lista = [], h = i => K.hv(b, 810 + i); const parte = Q.parte > 1 ? `, a parte de uma de ${Q.parte} sedes` : '';
-    if (M) { const nome = M.fio && FIO.classico ? FIO.classico : MONTE[M.forma] || MONTE.disco; const why = `as moedas do tesouro do povo (${M.nome}${parte})`, pm = M.forma === 'grao' ? 0 : 'iron', o = { bem: 'moedas', pm }, c = { moeda: M.cor }; const resta = { g: M.g, m: M.m, p: M.p, sacos: M.sacos }; let ns = 0;
+    if (M) { const nome = M.fio && FIO.classico ? FIO.classico : MONTE[M.forma] || MONTE.disco; const why = `as moedas do tesouro do povo (${M.nome}${parte})`, pm = M.forma === 'grao' ? 0 : 'bronze', o = { bem: 'moedas', pm }, c = { moeda: M.cor }; const resta = { g: M.g, m: M.m, p: M.p, sacos: M.sacos }; let ns = 0;
       const monte = (z, i) => ({ k: `${nome}-${z}`, key: 'moedas-' + z + i, why, c, ry: (h(i) - 0.5) * 2.4, o }), saco = i => ({ k: 'saco-selado', key: 'saco' + i, why: `${why}: cem num saco selado`, ry: (h(20 + i) - 0.5) * 1.5, o: { bem: 'moedas', pre: tomba((h(30 + i) - 0.5) * 0.3) } });
       // (the board where it is counted, in the houses that have one: a heap half told, its coins in columns, the tally of who tells them, a light)
-      const banca = R.tops(m, ['mesa', 'mesa-escriba']).filter(s => s.k === 'tampo' && s.w > 0.5)[0], z0 = resta.p ? 'p' : resta.m ? 'm' : resta.g ? 'g' : ''; if (banca && z0) { resta[z0]--; const q = monte(z0, 90), A = Q.arq; const L = [Object.assign(q, { at: [-banca.w * 0.14, 0.03], why: `${why}: o monte que se conta` })];
+      const banca = inteira(R.tops(m, ['mesa', 'mesa-escriba']).filter(s => s.k === 'tampo' && s.w > 0.5)), z0 = resta.p ? 'p' : resta.m ? 'm' : resta.g ? 'g' : ''; if (banca && z0) { resta[z0]--; const q = monte(z0, 90), A = Q.arq; const L = [Object.assign(q, { at: [-banca.w * 0.14, 0.03], why: `${why}: o monte que se conta` })];
         if (nome === MONTE.disco && D.has('moedas-colunas')) L.push({ k: 'moedas-colunas', key: 'colunas', why: `${why}: já contadas, em colunas`, at: [banca.w * 0.1, 0.06], ry: 0.12, c, o }); else if (Q.balanca && D.has('balanca')) L.push({ k: 'balanca', key: 'balanca', why: `a balança em que o dinheiro do povo se pesa (${M.nome}), de ${Q.balanca}`, at: [banca.w * 0.14, -banca.d * 0.16], ry: 0.2, c: { metal: METAL[Q.balanca] }, o: { bem: 'moedas', mt: Q.balanca, pm: Q.balanca === 'ferro' ? 'iron' : 'bronze' } });
         if (A.aberto) L.push(papel(ctx, A.tipos[0], A.aberto, 'conta', `${A.nome}: a conta do tesouro`, [banca.w * 0.32, 0.08], -0.14)); K.scatter(ctx, banca, L); luz(ctx, K, banca, 'tesouro'); }
       // (the bags: on a chest whose lid is flat, two; by its side, on the floor, where they were set down; the others in the hoard, their feet in the coin)
@@ -115,8 +115,14 @@
       else lista.unshift({ y: 1.05, k: 'grande', n: { g: Gd.g || 0, m: Gd.m || 0, p: Gd.p || 0, sacos: 0 }, arr: tesouroDeMoedas(MONTE.disco), faz: (q, i) => ({ key: 'grande-' + q.slice(-1) + i, why, sc: 0.86, c: { moeda: Gd.cor }, o: { bem: 'moedas', pm: 'bronze' } }) }); }
     for (const q of Q.tes) { const T = TESOURO[q.k]; if (T.barro && !W.barro) continue; const why = `${T.nome}: ${q.nome} do armazém do povo${Q.parte > 1 ? ` (a parte de uma de ${Q.parte} sedes)` : ''}`, o = { bem: q.k, pm: T.pm, pt: T.pt, mt: T.mt };
       const c = q.k === 'tecido' ? { tinto: tinge((W.pano && W.pano.cor) || [186, 150, 110]) } : T.c || null; const tom = i => (c && c.tinto && q.k === 'tecido' ? { tinto: cor(c.tinto).map((v, j) => Math.min(255, Math.round(i % 3 === 1 ? v * 0.45 + [228, 212, 180][j] * 0.55 : v * [1, 1, 0.78][i % 3]))) } : c); // (of its cloth, some dyed, some as it left the loom)
-      lista.push({ y: T.y, k: q.k, n: q.n, vezes: T.pilha ? 2 : 1, arr: ARR[T.m] || fila(T.m, 0.03, 0.3), faz: (t, i) => ({ key: q.k + (t === T.m ? '' : 'P') + i, why, c: tom(i), o }) }); }
+      const tm = T.fino ? fino(ctx, T.fino, T.m, 0.4) : T.m; lista.push({ y: T.y, k: q.k, n: q.n, vezes: T.pilha ? 2 : 1, arr: ARR[tm] || fila(tm, 0.03, 0.3), faz: (t, i) => ({ key: q.k + (t === tm ? '' : 'P') + i, why, c: tom(i), o }) }); }
     estantes(ctx, K, sups, lista);
+  }
+  // (a table whose maker marked several free places on one top — the middle, the corners —, taken whole: what lies between them and is not free, kept off)
+  function inteira(tops) {
+    const a = tops.slice().sort((x, z) => z.w * z.d - x.w * x.d)[0]; if (!a) return null; const T = tops.filter(s => s.it === a.it && s.k === a.k && Math.abs(s.y - a.y) < 0.01); if (T.length < 2) return a;
+    const x0 = Math.min(...T.map(s => s.x - s.w / 2)), x1 = Math.max(...T.map(s => s.x + s.w / 2)), z0 = Math.min(...T.map(s => s.z - s.d / 2)), z1 = Math.max(...T.map(s => s.z + s.d / 2)), avoid = (a.avoid || []).slice();
+    for (let x = x0 + 0.04; x < x1; x += 0.08) for (let z = z0 + 0.04; z < z1; z += 0.08) if (!T.some(s => Math.abs(x - s.x) <= s.w / 2 + 0.03 && Math.abs(z - s.z) <= s.d / 2 + 0.03)) avoid.push([x, z, 0.03]); return Object.assign({}, a, { x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0, avoid });
   }
   // (one writing, open or closed, of a people's own stuff)
   const papel = (ctx, tipo, k, key, why, at, ry) => { const e = ESC(ctx.W.civ, tipo); return { k, key, why, at, ry: ry || 0, c: e.c ? { papel: e.c } : null, o: { arq: 1 } }; };
@@ -134,7 +140,7 @@
     if (!est.length) { const top = R.tops(m, ['arca', 'armario'])[0]; if (top && n) { const q = doc(0); q.k = fino(ctx, 'varas', tipoDe(0), 0.5, 'varas-conta'); q.at = [-top.w * 0.12, 0]; q.ry = 0.2; K.scatter(ctx, top, [q]); } }
     // (the desk, as who sits at it left it: the writing before the chair, turned to be read from there; the pen by the hand that writes, the light on its other
     // side, the seal and what waits its turn beyond, towards who comes in)
-    const mesa = R.tops(m, ['mesa-gabinete']).sort((a, z) => z.w * z.d - a.w * a.d)[0]; if (mesa) { const e = ESC(W.civ, A.tipos[0]), it = mesa.it, c = Math.cos(it.ry || 0), n = Math.sin(it.ry || 0), cad = R.pecas(m).filter(q => q.id !== it.id && /^(cadeira|banco|tamborete|assento|trono|esteira)/.test(q.kind)).map(q => [Math.hypot(q.x - it.x, q.z - it.z), (q.x - it.x) * n + (q.z - it.z) * c]).sort((a, z) => a[0] - z[0])[0];
+    const mesa = inteira(R.tops(m, ['mesa-gabinete'])); if (mesa) { const e = ESC(W.civ, A.tipos[0]), it = mesa.it, c = Math.cos(it.ry || 0), n = Math.sin(it.ry || 0), cad = R.pecas(m).filter(q => q.id !== it.id && /^(cadeira|banco|tamborete|assento|trono|esteira)/.test(q.kind)).map(q => [Math.hypot(q.x - it.x, q.z - it.z), (q.x - it.x) * n + (q.z - it.z) * c]).sort((a, z) => a[0] - z[0])[0];
       const F = cad && cad[0] < 1.6 && cad[1] > 0.1 ? 1 : -1, mao = F * (K.hv(b, 905) < 0.12 ? -1 : 1), vira = F < 0 ? Math.PI : 0, ab = fino(ctx, 'varas', A.aberto, 0.5, 'varas-conta'), Mb = D.medida(ab) || { w: 0.3, d: 0.2 }; const zb = F * Math.max(0, Math.min(mesa.d * 0.2, mesa.d / 2 - Mb.d / 2 - 0.03)), xb = mao * -mesa.w * 0.03; // (F: which side of it the chair is)
       const L = [Object.assign(papel(ctx, A.tipos[0], ab, 'aberto', `${A.nome}: o que se escreve agora`, [xb, zb], vira + 0.06 * mao))];
       if (A.pena) L.push({ k: A.pena, key: 'pena', why: 'a pena e a tinta de quem escreve', at: [xb + mao * (Mb.w / 2 + 0.12), zb + F * 0.02], ry: vira + 0.4 * mao, o: { arq: 1 } });
@@ -251,22 +257,31 @@
     mastros(ctx, K, R, m, L.slice(0, Q.festa ? 4 : 6)); if (Q.festa) festoes(ctx, K, R, m);
   }
   function salaBanquete(ctx, K, R, m) {
-    const { b, W } = ctx, B = W.poder.banquete; const mesas = R.tops(m, ['mesa-banquete', 'mesinha-banquete', 'esteira-banquete', 'mesa-cavalete']); const taca = fino(ctx, 'taca', K.cupOf(W), 0.2);
+    const { b, W } = ctx, B = W.poder.banquete; const mesas = R.tops(m, ['mesa-banquete', 'mesinha-banquete', 'esteira-banquete', 'mesa-cavalete']); const taca = fino(ctx, 'taca', K.cupOf(W), 0.24);
     if (B) { let n = B.n; const why = B.why; mesas.forEach((s, i) => { if (!n) return; const lug = lim(Math.floor(s.w / 0.7), 1, 6); const L = []; for (let j = 0; j < lug && n > 0; j++, n--) { const x = (j + 0.5) / lug * s.w - s.w / 2; const de = B.comida[(i + j) % Math.max(1, B.comida.length)]; if (de) L.push({ k: K.dishOf(de), key: 'prato' + j, why, at: [x - 0.08, 0.04], o: { st: 0, banq: 1 } }); if (B.bebida) L.push({ k: taca, key: 'taca' + j, why, at: [x + 0.14, -0.05], c: { liquido: K.DRINK[B.bebida] || K.DRINK.vinho }, o: { banq: 1 } }); } K.scatter(ctx, s, L); }); return; }
-    if (m.fn !== 'banquete') return; const ap = R.tops(m, ['aparador-tacas', 'parede-tacas']); if (!ap.length || !W.barro) return; const why = 'a louça do salão, guardada entre um banquete e outro (o povo tem a olaria)';
-    const L = Array.from({ length: Math.min(6, 2 + R.pecas(m, ['leito-banquete', 'assento-junco', 'banco-corte', 'cadeira-alta']).length) }, (_, i) => ({ k: taca, key: 'g' + i, why, c: { liquido: [42, 30, 24] }, two: 1, gap: 0.05, o: { aparador: 1 } })); guarda(ctx, K, ap, [[0.95, L]]);
+    if (m.fn !== 'banquete') return; const ap = R.tops(m, ['aparador-tacas', 'parede-tacas']); if (!ap.length || !W.barro) return; const why = 'a louça do salão, guardada entre um banquete e outro (o povo tem a olaria)', h = i => K.hv(b, 1070 + i), o = { aparador: 1 }, c = { liquido: [42, 30, 24] };
+    // (the cups by the seats of the hall, two rows where the board is deep; a jug among them, a small pile of the dishes one in another — of the people's own, where its pack has them)
+    const L = Array.from({ length: Math.min(6, 2 + R.pecas(m, ['leito-banquete', 'assento-junco', 'banco-corte', 'cadeira-alta', 'cadeira-leao', 'banquinho']).length) }, (_, i) => ({ k: taca, key: 'g' + i, why, c, two: 1, gap: 0.05, o })); const jarra = fino(ctx, 'jarra', '', 0.3), prato = fino(ctx, 'prato', '', 0.3);
+    if (jarra) L.splice(h(0) < 0.5 ? 1 : L.length - 1, 0, { k: jarra, key: 'jarra', why, ry: h(1) * 6, o }); if (prato) L.push({ k: prato, key: 'prato', why, ry: h(2), o }); const n0 = ctx.out.length; guarda(ctx, K, ap, [[0.95, L]]);
+    const base = prato && ctx.out.slice(n0).find(t => t.k === prato); if (base) for (let i = 1, em = base, y = D.medida(prato).h; i < 4; i++) em = ctx.put(prato, base.x + (h(10 + i) - 0.5) * 0.012, base.y + i * y * 0.62, base.z + (h(20 + i) - 0.5) * 0.012, base.ry + i * 1.3, { lv: base.lv, on: 'pilha', it: base.it, sobre: em.key, key: `${base.key}/${i}`, why, aparador: 1 }) || em;
   }
   function salaQuarto(ctx, K, R, m, filhos) {
     const { b, W } = ctx, Q = W.poder; const arca = R.tops(m, ['arca'])[0]; if (arca && Q.moram && (W.weave || W.couro)) K.pack(ctx, arca.it, arca, [{ k: 'roupa-dobrada', key: 'roupa', why: W.weave ? 'a roupa de quem dorme aqui, dobrada sobre a arca (o povo tece)' : 'as peles de vestir sobre a arca', c: { tinto: tinge((W.pano && W.pano.cor) || [168, 140, 104]) }, o: { pt: W.weave ? 'linen' : 'fur' } }], { room: arca.room, from: 0.08 });
     if (filhos && Q.filhos) { const c = R.pecas(m, ['cama', 'berco'])[0]; if (c) K.near(ctx, c, ['brinquedo', 'it:' + Q.bola].slice(0, Q.filhos > 1 ? 2 : 1).map((k, i) => ({ k, key: 'brinq' + i, why: `o brinquedo de quem é criança nesta casa (${Q.filhos})`, ry: K.hv(b, 1040 + i) * 3, o: { filho: 1 } })), m.r); }
   }
+  // (where the family sits: the fruit of the house's larder on its table, a cup or two left there by who lives in it; the day's yarn by the loom — or by the
+  // couch, where a spindle is turned all day)
   function salaFamilia(ctx, K, R, m) {
-    const { W } = ctx; const t = R.pecas(m, ['tear'])[0]; if (t && W.weave && W.poder.moram && D.has('novelos')) K.near(ctx, t, [{ k: 'novelos', key: 'novelos', why: 'os novelos do dia, junto do tear de quem mora na casa', c: { tinto: tinge((W.pano && W.pano.cor) || [196, 172, 132]) }, o: { pt: 'wool' } }], m.r);
+    const { b, W } = ctx, Q = W.poder; const t = R.pecas(m, ['tear', 'banco-cama', 'banco'])[0]; if (t && W.weave && Q.moram && D.has('novelos')) K.near(ctx, t, [{ k: 'novelos', key: 'novelos', why: `os novelos do dia, junto ${t.kind === 'tear' ? 'do tear' : 'do assento'} de quem mora na casa`, c: { tinto: tinge((W.pano && W.pano.cor) || [196, 172, 132]) }, o: { pt: 'wool' } }], m.r);
+    const mesa = R.tops(m, ['mesa-casa', 'esteira-comer', 'mesa'])[0]; if (!mesa) return; const L = [], fr = W.comida.find(q => q.k === 'fruta'), lado = K.hv(b, 1060) < 0.5 ? -1 : 1;
+    if (fr) L.push({ k: 'cesto', key: 'fruta', why: `${fr.why}: a fruta da casa, à mão de quem passa`, at: [-lado * mesa.w * 0.08, mesa.d * 0.03], c: { conteudo: K.FRUIT[W.civ] || K.FRUIT.classico } });
+    if (W.louca) for (let i = 0; i < Math.min(2, W.louca.n); i++) L.push({ k: K.cupOf(W), key: 'copo' + i, why: `a louça de quem mora na casa (${W.louca.n}): ${W.why.louca}`, at: [lado * (i ? -1 : 1) * mesa.w * 0.3, (i ? -1 : 1) * mesa.d * 0.31], c: { liquido: [42, 30, 24] } }); // (at two places of it: who sat across whom)
+    if (L.length) K.scatter(ctx, mesa, L);
   }
   // (the flowers: a pot of them where the family sits or by the bed of who rules — from the garden of the town or the court of the house, never in the cold)
   function flores(ctx, K, R) {
     const { W } = ctx, Q = W.poder; if (!Q.flor || !W.barro || Q.luto) return; const why = Q.flor === 'horta' ? 'flores da horta da cidade, num jarro' : 'flores do pátio da casa, num jarro'; let n = 0;
-    for (const fn of ['familia', 'aposento', 'audiencia']) for (const m of R.salas(fn)) { if (n >= 2) return; const s = R.tops(m, ['mesa-casa', 'mesa', 'arca', 'oratorio', 'esteira-comer', 'mesa-escriba']).sort((a, z) => z.w * z.d - a.w * a.d)[0]; if (s && K.scatter(ctx, s, [{ k: 'vaso-flores', key: 'flores', why, at: [s.w * 0.28, 0] }]).length) { n++; break; } }
+    for (const fn of ['familia', 'aposento', 'audiencia']) for (const m of R.salas(fn)) { if (n >= 2) return; const s = R.tops(m, ['mesa-casa', 'mesa', 'arca', 'oratorio', 'esteira-comer', 'mesa-escriba']).sort((a, z) => z.w * z.d - a.w * a.d)[0]; if (s && !ctx.out.some(t => t.it === s.it.id && t.k === 'cesto') && K.scatter(ctx, s, [{ k: 'vaso-flores', key: 'flores', why, at: [s.w * 0.28, 0] }]).length) { n++; break; } } // (not beside the fruit: one thing at a time)
   }
   // (no room of the house black at night: where the plan put no lamp stand and nothing burns, the people's lamp on its little shelf on the wall — the ocote
   // of the lake in its holder —, lit as every lamp: with something to burn and somebody awake)

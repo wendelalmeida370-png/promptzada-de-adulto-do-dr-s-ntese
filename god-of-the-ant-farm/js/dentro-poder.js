@@ -39,7 +39,7 @@
   // ------------------------------ the tables ------------------------------
   // a good of the people's store that shows in its treasury: m the thing (the pile of several: pilha, of n), vale how many units a piece is,
   // max the pieces at most, y the height of the shelf it is kept at (the eyes: what is counted every day; the floor: what weighs), c its
-  // colours, pm the pattern of its metal, mt which metal it is
+  // colours, pm the pattern of its metal (the polished one: 'iron' is the smith's black), mt which metal it is, fino the people's own noble thing of it, where its pack has one
   const TESOURO = P.TESOURO = {
     ouro: { m: 'lingote', pilha: ['lingotes', 6], vale: 5, max: 14, y: 1.05, c: { metal: [226, 176, 74] }, pm: 'bronze', mt: 'ouro', nome: 'barras de ouro' },
     joias: { m: 'cofrinho', vale: 5, max: 3, y: 1.05, c: { metal: [226, 176, 74] }, pm: 'bronze', mt: 'ouro', nome: 'o cofrinho das joias' },
@@ -47,17 +47,17 @@
     coral: { m: 'tigela-contas', vale: 5, max: 2, y: 1.05, c: { tinto: [206, 78, 62] }, nome: 'a tigela do coral' },
     marfim: { m: 'presas', vale: 4, max: 3, y: 0.17, nome: 'as presas de marfim' },
     cobre: { m: 'lingote-boi', vale: 12, max: 10, y: 0.17, c: { metal: [178, 98, 58] }, pm: 'bronze', mt: 'cobre', nome: 'os lingotes de cobre' },
-    estanho: { m: 'lingote', pilha: ['lingotes', 6], vale: 8, max: 12, y: 0.17, c: { metal: [178, 182, 186] }, pm: 'iron', mt: 'estanho', nome: 'as barras de estanho' },
+    estanho: { m: 'lingote', pilha: ['lingotes', 6], vale: 8, max: 12, y: 0.17, c: { metal: [178, 182, 186] }, pm: 'bronze', mt: 'estanho', nome: 'as barras de estanho' },
     seda: { m: 'rolo-pano', vale: 3, max: 4, y: 1.49, c: { tinto: [232, 214, 176] }, nome: 'os rolos de seda' },
     tecido: { m: 'tecidos', vale: 8, max: 5, y: 1.49, nome: 'as pilhas de pano' },
     pele_rara: { m: 'pele-rolo', vale: 1, max: 2, y: 1.49, c: { tinto: [128, 92, 58] }, pt: 'fur', nome: 'as peles raras' },
     plumas: { m: 'plumas-feixe', vale: 2, max: 3, y: 1.49, nome: 'os feixes de plumas' },
     incenso: { m: 'pote-selado', vale: 4, max: 3, y: 0.61, c: { tinto: [226, 208, 150] }, nome: 'os potes de incenso', barro: 1 },
     especiarias: { m: 'pote-selado', vale: 4, max: 3, y: 0.61, c: { tinto: [188, 84, 44] }, nome: 'os potes de especiarias', barro: 1 },
-    cacau: { m: 'cesto', vale: 8, max: 3, y: 0.61, c: { conteudo: [122, 68, 38] }, nome: 'os cestos de cacau' },
+    cacau: { m: 'cesto', fino: 'cacau', vale: 8, max: 3, y: 0.61, c: { conteudo: [122, 68, 38] }, nome: 'os cestos de cacau' },
   };
   // (silver in bars, where the world has that good: it comes with the money of each people)
-  if (G.Eco && G.Eco.GOODS && G.Eco.GOODS.prata) TESOURO.prata = { m: 'lingote', pilha: ['lingotes', 6], vale: 6, max: 12, y: 1.05, c: { metal: [206, 206, 204] }, pm: 'iron', mt: 'prata', nome: 'barras de prata' };
+  if (G.Eco && G.Eco.GOODS && G.Eco.GOODS.prata) TESOURO.prata = { m: 'lingote', pilha: ['lingotes', 6], vale: 6, max: 12, y: 1.05, c: { metal: [206, 206, 204] }, pm: 'bronze', mt: 'prata', nome: 'barras de prata' };
   // (the heap of each form of money — G.Moeda: disco, anel, barra, grao —, at three sizes and the coins in each; the wire in coils a form of its own)
   const MONTE = P.MONTE = { disco: 'moedas-disco', anel: 'moedas-anel', barra: 'moedas-barra', grao: 'moedas-grao' }, FIO = P.FIO = { classico: 'moedas-fio' }; const VALE = { g: 150, m: 60, p: 20, saco: 100 };
   P.monte = function (n) {

@@ -4080,7 +4080,7 @@
   for (const k in CAUSA) if (/^comida-/.test(k) && !DP[k]) { const f = CAUSA[k]; DP[k] = (W, t, b) => (t.banq ? (!!W.poder && !!W.poder.banquete) || 'mesa posta sem banquete' : f(W, t, b)); } // (the banquet's dishes: rule 595)
   Object.assign(CAUSA, DP);
   // (the hands' catalogue: an arm of those the people forged — no more of a kind than its share —, a ball of a child's; a noble pack's small thing has the cause of the workshop's)
-  const PODER = t => (/^it:bola/.test(t.k) ? DP.brinquedo : /^it:/.test(t.k) ? (W, q, b) => (tem(b, 'armas') && W.arsenal.some(a => 'it:' + a.k === q.k)) || 'arma que o povo não tem no armazém' : /^nb:.*\/taca$/.test(t.k) ? CAUSA.taca : /^nb:.*\/selo$/.test(t.k) ? DP.selo : /^nb:.*\/varas$/.test(t.k) ? DP['varas-conta'] : null);
+  const PODER = t => (/^it:bola/.test(t.k) ? DP.brinquedo : /^it:/.test(t.k) ? (W, q, b) => (tem(b, 'armas') && W.arsenal.some(a => 'it:' + a.k === q.k)) || 'arma que o povo não tem no armazém' : /^nb:.*\/taca$/.test(t.k) ? CAUSA.taca : /^nb:.*\/(?:prato|jarra)$/.test(t.k) ? (W, q) => (!!q.aparador && !!W.poder && W.barro) || 'louça do salão fora do aparador, ou sem a olaria do povo' : /^nb:.*\/selo$/.test(t.k) ? DP.selo : /^nb:.*\/varas$/.test(t.k) ? DP['varas-conta'] : /^nb:.*\/cacau$/.test(t.k) ? bem(['cacau'], 'cacau') : null);
   QA.dentroCausa = CAUSA; // (for the guard: every thing of the file has its cause here — rule 296)
   // (the walls' faces of a storey, as the plan has them: the distance of a point to the nearest face)
   // (the distance to the nearest face of a wall of the storey — and to the ring of a round hut, the shell's inner face on its ground storey:
