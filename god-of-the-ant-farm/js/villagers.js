@@ -1378,8 +1378,16 @@
   // (the stone a builder of the gang of a great work breaks goes straight to a work that waits for it — the builders' own choice,
   // the great work first on its days —, never round by the store: D-174. Anyone else's, to the store, as it always went)
   function haulStone(v) {
-    if (v.role === 'construtor' && v.carry && Vg.plainLoad(v) && G.Village.keeps(G.S.settlements.get(v.set)) > 0) { const t = buildTask(v); if (t) return t; }
+    if (v.role === 'construtor' && v.carry && Vg.plainLoad(v) && (G.Village.keeps(G.S.settlements.get(v.set)) > 0 || G.Village.cashWork(v.set))) { const t = buildTask(v); if (t) return t; }
     return deliverTask(v);
+  }
+  // (the stone the mine of the awaited money still lacks and the store has none of — village.js, V.cashWork: four at the most, and one trip
+  // brings the four —: one builder of its town at a time breaks it before he lays or paves anything. The idle ones pave, the streets are never
+  // finished, and the silver mine of a Hedeby stood five years for its four, with four builders and forty-nine rocks about it: L-2415c)
+  function cashStone(v) {
+    const b = G.Village.cashWork(v.set); if (!b || !((b.need.stone || 0) - coming(b, 'stone') - freeFor(b, 'stone') > 1e-6)) return null;
+    for (const o of G.S.villagers.values()) if (o !== v && o.set === v.set && o.role === 'construtor' && ((o.task && (o.task.type === 'mine' || o.task.type === 'quarry')) || (o.carry && o.carry.k === 'stone'))) return null;
+    return mineTask(v);
   }
   function exploreTask(v) {
     const S = G.S; const set = S.settlements.get(v.set);
@@ -1482,7 +1490,7 @@
       // decades; but a street is a third faster under every foot, and with every idle builder at the quarry two worlds from
       // scratch had a fifth fewer people at the year 50: only the great work takes hands from the streets. D-174)
       case 'construtor': {
-        t = buildTask(v); if (t) break;
+        t = cashStone(v) || buildTask(v); if (t) break;
         const gang = G.hash(v.id * 13 + G.S.day) < 0.5 && G.Village.quarries(G.S.settlements.get(v.set));
         t = (gang && mineTask(v)) || (G.City && G.City.paveTask(v, H)) || (worksWaitStone(v.set) && mineTask(v)) || (need('wood') && chopTask(v)) || (need('stone') && mineTask(v)); break;
       }
