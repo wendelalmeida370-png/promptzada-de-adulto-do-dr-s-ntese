@@ -753,7 +753,7 @@ class Peca:
     def de_longe(self, m):
         """The far one laid by hand, its points some of the light one's (the same uv, in metres): the packing gives them the same place in the
         picture — a long moulding keeps its drawing from afar, where a decimation crushes it."""
-        from scipy.spatial import cKDTree; m = m if m.N is not None else fecha_normais(m, 38); d, i = cKDTree(self.leve.uv).query(m.uv); assert d.max() < 1e-6, self.nome; self._longe = (m, i); return self
+        from scipy.spatial import cKDTree; m = m if m.N is not None else fecha_normais(m, 38); i = cKDTree(np.c_[self.leve.uv, self.leve.V * 1e-5]).query(np.c_[m.uv, m.V * 1e-5])[1]; assert np.abs(self.leve.uv[i] - m.uv).max() < 1e-6, self.nome; self._longe = (m, i); return self   # (the two faces of a board have the same metres and two places in the picture: the nearer point is its own, L-2690)
 
 
 def ilhas(uv, F):
