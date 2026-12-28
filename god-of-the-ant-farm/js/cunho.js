@@ -109,7 +109,8 @@
       + (t.fem ? '' : `<g ${ok} stroke="${S}" stroke-width="1.300" opacity=".55"><path d="M22 50c2.500 1.500 2.500 4 5 5.200M23.500 55.500c2 1 2.800 3 5 4M26 61c1.500 .8 2.300 2 4 2.600M28.500 50c1 2.500 3.500 3 4.200 5.500M30.500 57c.8 2 2.600 2.600 3 4.500M35 47.500c.3 2.500 2 3.200 2 5.200"/></g>`)
       + (t.fem ? `<g ${ok} stroke="${S}" stroke-width="1.300" opacity=".6"><path d="M18.500 57C22 53 29 52.500 33 56M17.500 61.500C22 58 29 58 33 60.500M20.500 65.500C24 63 28 63 31 64"/><path d="M59 26.500C54 27.500 47 33 42 41M56 20.500C48 22 40 29 35.500 40"/></g>` : '')
       + `<g transform="translate(44.500 47.500) scale(${r1(1 + t.orelha * 0.18)}) translate(-44.500 -47.500)"><path d="M43 41.500C47 40.500 49 44 48 48C47.400 51 46 54 43.800 54.300C42 54.300 42.300 51 41.600 48.500C41 45.500 41 42.300 43 41.500Z" fill="${pele}" stroke="${S}" stroke-width=".9" filter="url(#${Rf})"/><path d="M43.500 44C46 43.500 46.600 46 45.400 48.600" ${ok} stroke="${S}" stroke-width="1"/></g>${t.fem ? `<circle cx="44.300" cy="57.500" r="1.900" fill="${H}" stroke="${S}" stroke-width=".8"/>` : ''}`
-      + (fita ? `<g fill="${c[0]}" stroke="${S}" stroke-width=".6" stroke-opacity=".7" filter="url(#${Rf})">${fita}</g>` : '');
+      // (the laurel is struck of the coin's own metal, only a tone lighter: in the pure light of the edge it stood white upon the gold)
+      + (fita ? `<g fill="${tom(c[0], c[1], 0.7)}" stroke="${S}" stroke-width=".6" stroke-opacity=".7" filter="url(#${Rf})">${fita}</g>` : '');
   };
 
   // the invented signs round the edge: a small alphabet of marks, dealt by the ruler's own number — nobody's letters
