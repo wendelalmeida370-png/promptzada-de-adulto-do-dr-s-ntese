@@ -38,6 +38,8 @@ float oPalp( vec3 p, vec3 d, float m, out float pestana ) {
 	return smoothstep( - m, m, yu - q.y ) * smoothstep( - m, m, q.y - oCurva( 1, q.x ) + 0.25 ) * smoothstep( 0.5, 3.0, q.z );
 }
 float oPalp( vec3 p, vec3 d, float m ) { float e; float v = oPalp( p, d, m, e ); v = mix( v, 0.3 + 0.35 * v, smoothstep( 8.5, 13.0, abs( p.x ) ) ); return v * ( 1.0 - 0.52 * e ); }
+// (by a flame the white is still a white: the part of the orange that the skin round it leaves out of the light, the eye leaves too, or it stands yellow in a face of gold)
+vec3 oOuro( vec3 e ) { float y = dot( e, vec3( 0.2126, 0.7152, 0.0722 ) ); if ( y < 1e-5 ) return e; vec3 g = y * pow( max( e / y, vec3( 0.02 ) ), vec3( 0.60, 0.45, 0.62 ) ); g *= y / max( dot( g, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ); return mix( e, g, smoothstep( 1.15, 2.6, e.r / max( e.b, 1e-5 ) ) ); }
 // a light, on the matter of the eye. L: its way, of the view
 vec3 oDifusa( vec3 Lv, vec3 cor ) {
 	vec3 L = Lv * oV; float md = 0.30 + 5.0 * oQ.w;
@@ -142,7 +144,7 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
 	}`;
   const INDIRETA = `{
 		// (the sky's blue half taken off: a part of what reaches the white has crossed the flesh of the lids)
-		vec3 oIr = mix( irradiance, dot( irradiance, vec3( 0.30, 0.55, 0.15 ) ) * vec3( 1.07, 1.0, 0.90 ), 0.55 ); vec3 oB = oIr * vec3( 0.40, 0.22, 0.17 ) * ( 1.0 - oCeu ) * 0.6;
+		vec3 oI0 = oOuro( irradiance ), oIr = mix( oI0, dot( oI0, vec3( 0.30, 0.55, 0.15 ) ) * vec3( 1.07, 1.0, 0.90 ), 0.55 ); vec3 oB = oIr * vec3( 0.40, 0.22, 0.17 ) * ( 1.0 - oCeu ) * 0.6;
 		reflectedLight.indirectDiffuse += RECIPROCAL_PI * ( oIr * oCeu * mix( oAlb, oIri * 0.85, oMi ) + oB * mix( oAlb, oIri * 0.4, oMi ) );
 	}`;
   // (the second shadow asked from a place out of the lids, straight ahead of the face: the brow's, the nose's, the hair's; the lids' own is oPalp's)
@@ -157,7 +159,7 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
       ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra + FRAG_PARS], ...RECEBE,
       ['l', 'directionalLightShadow.shadowBias', 'directionalLightShadow.shadowBias - oPuxa.x'], ['l', 'pointLightShadow.shadowBias', 'pointLightShadow.shadowBias - oPuxa.y / ( pointLightShadow.shadowCameraFar - pointLightShadow.shadowCameraNear )'],
       ['l', 'gxIn = gxVolAt( gxWP, gxNW, gxV, gxVD, gxVS );', 'gxIn = gxVolAt( gxWP, gxNW, gxV, gxVD, gxVS ); oDentro = gxIn;'], ['f', '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG], ['f', '#include <lights_fragment_maps>', LUZ],
-      ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'reflectedLight.directDiffuse += oDifusa( directLight.direction, directLight.color ) * RECIPROCAL_PI;'],
+      ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'reflectedLight.directDiffuse += oDifusa( directLight.direction, oOuro( directLight.color ) ) * RECIPROCAL_PI;'],
       ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'reflectedLight.directSpecular += oBrilho( directLight.direction, directLight.color );'],
       ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', INDIRETA],
     ]); }; m.customProgramCacheKey = () => 'gp:olho'; return m;

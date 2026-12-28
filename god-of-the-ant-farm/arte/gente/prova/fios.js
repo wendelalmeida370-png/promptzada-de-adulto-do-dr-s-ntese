@@ -35,7 +35,7 @@ float fiHash( float a, float b ) { return fract( sin( a * 127.1 + b * 311.7 ) * 
   const FRAG_P = FURO + `
 varying vec3 vFT;
 uniform vec3 fiRaiz; uniform vec3 fiPonta; uniform vec3 fiAlvo; uniform float fiFino;
-vec3 fiTg; vec4 fiA; float fiN; float fiLuz; float fiPara; vec3 fiCor; float fiAlvura; float fiBrilho;
+vec3 fiTg; vec4 fiA; float fiN; float fiLuz; float fiPara; vec3 fiCor; float fiAlvura; float fiBrilho; float fiRente;
 // (light in the hair: what stands before the point, as a thickness — it dies little by little, the blue first)
 vec3 fiPassa( vec3 p, vec3 n ) {
 	if ( gpK.x < 0.5 ) return vec3( 1.0 );
@@ -53,7 +53,7 @@ float fiG( float b, float x ) { return exp( - 0.5 * x * x / ( b * b ) ) / ( 2.50
 void fiLuzes( vec3 l, vec3 v, vec3 n, vec3 col, inout vec3 dif, inout vec3 esp ) {
 	float sl = clamp( dot( fiTg, l ), - 1.0, 1.0 ), sv = clamp( dot( fiTg, v ), - 1.0, 1.0 ), cd = cos( 0.5 * abs( asin( sv ) - asin( sl ) ) );
 	vec3 lp = l - fiTg * sl, vp = v - fiTg * sv; float cf = dot( lp, vp ) * inversesqrt( dot( lp, lp ) * dot( vp, vp ) + 1e-4 ), ch = sqrt( saturate( 0.5 + 0.5 * cf ) );
-	col = fiOuro( col ); float j = ( fiN - 0.5 ) * 0.10, nl = dot( n, l );
+	float j = ( fiN - 0.5 ) * 0.10, nl = dot( n, l ); col = fiOuro( col ) * mix( 1.0, smoothstep( - 0.10, 0.34, nl ), fiRente ); // (a shaven hair stands a millimetre out of the cheek: where the cheek has turned from the light, so has it)
 	// the first: white, narrow, toward the root
 	float f1 = 0.046 + 0.954 * pow( 1.0 - sqrt( saturate( 0.5 + 0.5 * dot( v, l ) ) ), 5.0 );
 	float R = fiG( 0.115, sl + sv + 0.085 + j ) * 0.25 * ch * f1 * ( 1.9 - 0.9 * fiAlvura );
@@ -81,7 +81,7 @@ if ( fiCobre < 0.02 ) discard;
 float fiS = fiHash( floor( vFF.y * 255.0 ), 9.0 ); vec3 fiEsc = mix( fiRaiz, fiPonta, smoothstep( 0.05, 1.0, fiPara ) ) * ( 0.72 + 0.56 * mix( fiN, 0.5, saturate( fiLod * 0.25 ) ) ) * ( 0.90 + 0.20 * fiS );
 float fiQ = 0.10 + 0.13 * min( fiLod, 4.0 ); fiAlvura = 1.0 - smoothstep( vFF.z - fiQ, vFF.z + fiQ, fract( fiN * 7.0 + vFF.y ) * 0.999 ); fiAlvura = mix( fiAlvura, vFF.z, saturate( fiLod * 0.3 - 0.3 ) ); fiAlvura *= step( 0.004, vFF.z );
 fiCor = mix( fiEsc, fiAlvo * ( 0.85 + 0.25 * fiN ), fiAlvura );
-fiBrilho = 1.0; if ( fiTipo > 1.5 && fiTipo < 2.5 ) { fiCor *= 0.22; fiBrilho = 0.02; } // (a lash is darker than the hair of the head)
+fiRente = fiTipo > 2.5 ? 1.0 : 0.0; fiBrilho = 1.0; if ( fiTipo > 1.5 && fiTipo < 2.5 ) { fiCor *= 0.22; fiBrilho = 0.02; } // (a lash is darker than the hair of the head)
 // how much light comes to it: its place in the hair, and its place in its lock
 fiLuz = ( fiTipo > 2.5 ? 0.8 : fiTipo > 1.5 ? 0.45 : 1.0 ) * vFF.x * mix( 0.34, 1.0, smoothstep( 0.05, 0.85, fiCasco ? fiA.r * 0.6 : fiA.r ) );
 diffuseColor = vec4( fiCor, fiCobre );
