@@ -4,12 +4,12 @@
      node arte/gente/cavalo/pagina.js PASTA QUADROS.f32 SAIDA.f32      the frames that juiz.js wrote, dressed here: pele.py confere holds them against its own */
 (function (raiz, faz) { if (typeof module === 'object' && module.exports) module.exports = faz(); else (raiz.GENTE = raiz.GENTE || {}).peleCavalo = faz(); })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const { sqrt, atan2, acos, min, max } = Math, lim = x => min(1, max(0, x)), TIPO = { v: Int16Array, n: Int8Array, c: Uint8Array, k: Uint8Array, i: Uint8Array, w: Uint8Array, reg: Uint8Array, F: Int16Array, O: Int16Array, tg: Int8Array, f: Uint16Array }, ESC = { v: 1 / 12000, c: 1 / 255, k: 1 / 255, F: 1 / 400000, O: 1e-6, tg: 1 / 127, n: 1 / 127 };
+  const { sqrt, atan2, acos, min, max } = Math, lim = x => min(1, max(0, x)), TIPO = { i8: Int8Array, u8: Uint8Array, i16: Int16Array, u16: Uint16Array };
 
   /** The model: numbers of life size, out of the whole numbers of the file. */
   function abre(j, buf) {
     const m = { n: j.pontos, ossos: j.ossos, I: Object.fromEntries(j.ossos.map((a, i) => [a, i])) };
-    for (const a in j.listas) { const l = j.listas[a], q = new TIPO[a](buf, l.inicio, l.por * l.quantos); m[a === 'n' ? 'normal' : a] = ESC[a] ? Float32Array.from(q, x => x * ESC[a]) : q; }
+    for (const a in j.listas) { const l = j.listas[a], q = new TIPO[l.tipo](buf, l.inicio, l.por * l.quantos); m[a === 'n' ? 'normal' : a] = l.um ? Float32Array.from(q, x => x / l.um) : q; }
     const n = m.n, w = new Float32Array(4 * n); for (let p = 0; p < n; p++) { let s = 0; for (let k = 0; k < 4; k++) s += m.w[p * 4 + k]; for (let k = 0; k < 4; k++) w[p * 4 + k] = m.w[p * 4 + k] / s; } m.w = w; m.tp = new Uint8Array(n); for (let p = 0; p < n; p++) { let x = 0; for (let k = 0; k < 4; k++) if (m.i[p * 4 + k] === m.I.topete1 || m.i[p * 4 + k] === m.I.topete2) x += w[p * 4 + k]; m.tp[p] = x > .3 ? 1 : 0; }
     m.pele = 0; while (m.pele < n && m.reg[m.pele] !== 255) m.pele++;  // (the skin comes first: eyes and hair take no correction)
     m.regioes = j.regioes.map((bs, r) => ({ b: bs.map(a => m.I[a]), G: Float64Array.from(j.chamadas[r].flat()) })); m.obras = j.obras; m.nf = m.F.length / n / 3; m.no = m.O.length / n; m.pelo = j.pelo; m.ch = new Float64Array(6 * m.nf); m.ob = new Float64Array(2 * m.no); m.q = new Float64Array(72); m.M = new Float64Array(12); m.n0 = saidas(m); return m;

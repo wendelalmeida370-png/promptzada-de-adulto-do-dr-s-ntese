@@ -37,18 +37,18 @@ def fases(m, nome, saida, tmp, n=12, w=740, h=600):
 
 def filma(m, nome, saida, tmp, seg=None, w=1280, h=720, fps=30):
     v = VEL[nome]; n = int((seg or max(2.2, 2.2 * {'passo': 1.69, 'trote': 2.36, 'galope': 5.6}[nome] / v)) * fps); q = P.quadros(os.path.join(tmp, nome + 'f.f32'), v=v, n=n, fps=fps)
-    lampada.mira(LUZ, -90, 5); return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -2.9, 3.1)], n, fps, w, h, 96, 560, giro=-90, alto=5, nome=LUZ, alvo=(0, .98, .20), campo=2.45, fov=14, legenda=LEG[nome])
+    lampada.mira(LUZ, -90, 5); return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -2.9, 3.1)], n, fps, w, h, 72, 420, giro=-90, alto=5, nome=LUZ, alvo=(0, .98, .20), campo=2.45, fov=14, legenda=LEG[nome])
 
 
 def volta(m, saida, tmp, seg=5.6, w=1280, h=720, fps=30):
     n = int(seg * fps); q = P.quadros(os.path.join(tmp, 'volta.f32'), v=3.6, n=n, fps=fps)
     def olho(i): g, a = -40 - 360 * i / n, 9 + 5 * math.sin(2 * math.pi * i / n); lampada.mira(LUZ, g, a); return g, a
-    return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -3.3, 3.3, -3.3, 3.3, .04, 3.2)], n, fps, w, h, 96, 600, foto=lambda i: dict(zip(('giro', 'alto'), olho(i)),  nome=LUZ, alvo=(0, .98, .12), campo=2.7, fov=22))
+    return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -3.3, 3.3, -3.3, 3.3, .04, 3.2)], n, fps, w, h, 72, 450, foto=lambda i: dict(zip(('giro', 'alto'), olho(i)),  nome=LUZ, alvo=(0, .98, .12), campo=2.7, fov=22))
 
 
 def parado(m, saida, tmp, seg=4.5, w=1280, h=720, fps=30, desde=58.9):
     n0 = int(desde * fps); n = int(seg * fps); q = P.quadros(os.path.join(tmp, 'parado.f32'), v=0, n=n0 + n, fps=fps)
-    lampada.mira(LUZ, -62, 6); return barro.filme(saida, lambda i: [veste(m, q, n0 + i), terra(q['w'][0], -3.3, 3.3, -3.3, 3.3, .04, 3.2)], n, fps, w, h, 96, 560, giro=-62, alto=6, nome=LUZ, alvo=(0, 1.0, .18), campo=2.5, fov=18)
+    lampada.mira(LUZ, -62, 6); return barro.filme(saida, lambda i: [veste(m, q, n0 + i), terra(q['w'][0], -3.3, 3.3, -3.3, 3.3, .04, 3.2)], n, fps, w, h, 72, 420, giro=-62, alto=6, nome=LUZ, alvo=(0, 1.0, .18), campo=2.5, fov=18)
 
 
 # ---------------------------------------------------------------- Marey's trace

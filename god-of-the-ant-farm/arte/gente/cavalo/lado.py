@@ -22,4 +22,4 @@ if __name__ == '__main__':
     lampada.mira(F.LUZ, -90, 5); jeito = dict(giro=-90, alto=5, nome=F.LUZ, alvo=(0, 1.0, 0), campo=3.92, fov=14)
     def pinta(im, i): barro._escreve(im, (14, 10), LEG[quer[min(i // n, len(quer) - 1)]], tam=18); barro._escreve(im, (238, 684), 'o cavalo do jogo, hoje', tam=18); barro._escreve(im, (837, 684), 'o cavalo novo, no barro', tam=18); return im
     if 'foto' in k: i = int(k['foto']); pinta(barro.Cena(C[i // n](i % n), 96, 800).foto(w=W, h=H, **jeito), i).save(saida, quality=92)
-    else: print(barro.filme(saida, lambda i: C[i // n](i % n), n * len(quer), FPS, W, H, 96, 800, pinta=pinta, **jeito), '%.0f s' % (time.time() - t))
+    else: print(barro.filme(saida, lambda i: C[i // n](i % n), n * len(quer), FPS, W, H, 72, 800, pinta=pinta, **jeito), '%.0f s' % (time.time() - t))
