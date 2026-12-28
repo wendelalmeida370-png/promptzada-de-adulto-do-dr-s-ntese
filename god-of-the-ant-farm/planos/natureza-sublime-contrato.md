@@ -621,6 +621,12 @@ cabelo com vento próprio; um raio a mais pela beleza.
 - **A luz de fora tem pouco contraste:** nas fotos das fachadas, a sombra e o sol quase se igualam ao meio-dia. É da mesma frente, com a curva de tom.
 - **O linho e o algodão** (`js/fibra3d.js`, D-979) nasceram no estilo de hoje, de poucas faces; entram com o trigo e o capim na frente das plantas.
 - **O vento das nuvens pula logo depois de abrir um jogo** (tarefa aberta: S4): some com o relógio único do vento.
+- **A ladeira calçada (28/12/2026, a rua dos astecas da vitrine às 10 h; é da terra, F5).** Duas coisas num lugar só. (1) *A malha de pontinhos:* o relevo do
+  chão sai da derivada da tela da altura (`dFdx(gHgt)`, `js/ground3d.js`), e a altura vem de imagens de oito bits: de perto, um ponto da imagem cobre vários da
+  tela, a derivada anda aos saltos e a pedra ganha uma trama fina e bordas em ziguezague. A cura é ler a inclinação na própria imagem (a diferença entre dois
+  pontos dela, com um passo nunca menor do que um ponto da imagem), ou guardá-la já pronta nos dois canais livres, e não na tela. (2) *A pedra esticada:* o calçamento
+  é posto de cima, e num barranco de quarenta graus a laje estica até ao dobro. Numa rua de verdade o barranco calçado é escada, rampa de lajes atravessadas ou
+  muro de arrimo com um patamar: a forma vem do chão, e a laje segue-a. As duas já eram assim na versão 31.
 
 ## 14. As referências (as que os estudos usaram)
 
