@@ -14,6 +14,7 @@
 //     boa puxa a vontade da noite
 //  c9 os casos ruins: o deus tira o grão da tulha no meio de uma brassagem; o cozinheiro morre no meio da panela; a taverna cai (o que as
 //     despensas guardavam sai pelo livro, as operações acabam, os postos se vão)
+//  c10 quatro gestos de cada vez, e a leva seguinte no mesmo lugar: ninguém vai à rua e volta entre duas levas da mesma cuba ou da mesma panela (L-2319)
 //  e nenhum erro de módulo nem aviso no console.
 //   node qa/taverna-cadeia.js        (≈ 3 min)
 const M = require('./nodemundo.js'); const G = M.load({ qa: true });
@@ -28,11 +29,15 @@ const r2 = x => Math.round(x * 100) / 100;
 // town that changes hands changes its tavern's people, and on a feast nobody works: what this proof measures is the house's chain)
 const calm = () => { const w = S().weather; w.rain = 0; if (w.storm) w.storm = 0; if (!(S().divinePeace > G.DAY_LEN * 0.5)) god(() => G.Politics.divinePeace()); for (const s of S().settlements.values()) { if (s.alarmT > 0) s.alarmT = 0; s.festPlan = { day: S().day, key: null, done: true }; } };
 // (the skip, a while of the world's seconds: the long waits — the memory of a trade, two days of fermentation)
-const skip = sec => { const t0 = S().clock; G.Skip.on = true; G.FX.off = true; try { while (S().clock < t0 + sec) { if (Math.floor(S().clock) % 10 === 0) calm(); G.Main.skipStep(1); } } finally { G.Skip.on = false; G.FX.off = false; } };
+const skip = sec => { const t0 = S().clock; G.Skip.on = true; G.FX.off = true; try { while (S().clock < t0 + sec) { if (Math.floor(S().clock) % 10 === 0) calm(); G.Main.skipStep(1); passo(); } } finally { G.Skip.on = false; G.FX.off = false; } };
 // (the ledger's lines as they are written: [n, day, clock, from, to, good, n, op, code, by] — and the purse of the house's keeper then)
 let bid = 0; const kOf = () => { const t = bid && S().buildings.get(bid); return t ? T.keeperOf(t) : null; };
 const led = []; D.onMove.push(e => { const k = kOf(); led.push({ day: S().day, from: e[3], to: e[4], k: e[5], n: e[6], op: e[7], c: e[8], by: e[9], kp: k ? E.coinRef(k) : null, kid: k ? k.id : 0 }); });
 const hands = new Set(); // (who held a post of this house during the proof)
+// (one errand after another at the same batch, with nothing else between the two: at the vat, at the fire all along — c10)
+const postoDe = new Map(); let levas = 0, rua = 0;
+const passo = () => { for (const id of hands) { const v = S().villagers.get(id), t = v && v.task; if (!v) continue; const p = postoDe.get(id);
+  if (t && t.type === 'tavoficio' && t.op) { if (p && p.op === t.op && p.t !== t) { levas++; if (p.fora || v.inside !== bid) rua++; } postoDe.set(id, { op: t.op, t, fora: false }); } else if (t) postoDe.delete(id); else if (p && v.inside !== bid) p.fora = true; } };
 // (the rules of the chain and of what it stands on: the S3 and worse of its own system, the S2 of the origin and of the trades, and
 // the tavern's own of this house; the tavern's elsewhere are said, not counted — they are the night's, P7's)
 const bad = [], other = []; const watch = () => { for (const q of QA.check()) { const mine = (q.sys === 'tavcadeia' && q.sev <= 3) || (q.sev <= 2 && (q.sys === 'origem' || q.sys === 'oficio')) || (q.sev <= 2 && q.sys === 'taverna' && q.msg.includes('#' + bid)); const m = `S${q.sev} ${q.sys}: ${q.msg}`; if (mine) { if (bad.length < 10 && !bad.includes(m)) bad.push(m); } else if (q.sev <= 2 && q.sys === 'taverna' && other.length < 4 && !other.includes(m)) other.push(m); } };
@@ -83,6 +88,9 @@ console.log(`   a casa: #${b.id} em ${set.name} (${f.civ}, ${adults(set.id)} adu
 // ---------------- c1b the world: the trades come by the repartidor ----------------
 // (the nights of a busy house, provoked — the memory of three nights of nine plates and nine rounds —, and the house decides; then the
 // world lives: the town's memory of the trades, the newest hand, the post of the town's day)
+// (a ready world whose house hired on its own before the proof began: three quiet nights first, the house does without them and the town takes them back — T-2434)
+let vago = 0; if (TO.staff(b).cozinheiro || TO.staff(b).cervejeiro) { while (vago < 300 && (TO.staff(b).cozinheiro || TO.staff(b).cervejeiro)) { god(() => { b.tvo = Object.assign(b.tvo || {}, { n: 3, ref: 0, rb: 0, rl: 0, sc: 0, sb: 0, dev: 0, pausa: 0, fecha: 0 }); TO.decideNow(b); }); skip(10); vago += 10; } console.log(`   a casa já tinha a sua gente: sem ela aos ${vago} s do mundo`); }
+const jaTinham = new Set([...S().villagers.values()].filter(v => v.role === 'cozinheiro' || v.role === 'cervejeiro').map(v => v.id)); // (those of other houses)
 god(() => { b.tvo = Object.assign(b.tvo || {}, { n: 3, ref: 9, rb: 9, sc: 0, sb: 0, ck: 0, cv: 0, dev: 0, pausa: 0, fecha: 0 }); TO.decideNow(b); });
 const log0 = V.tradeLog.length; let waited = 0;
 while (waited < 400 && !(TO.staff(b).cozinheiro && TO.staff(b).cervejeiro)) { skip(20); waited += 20; }
@@ -90,7 +98,7 @@ const staff = TO.staff(b); let cook = staff.cozinheiro, brewer = staff.cervejeir
 {
   const L = V.tradeLog.slice(log0).filter(e => e.to === 'cozinheiro' || e.to === 'cervejeiro');
   const byRep = p => !!p && L.some(e => e.id === p.id && e.to === p.role);
-  const others = [...S().villagers.values()].filter(v => (v.role === 'cozinheiro' || v.role === 'cervejeiro') && v !== cook && v !== brewer && !L.some(e => e.id === v.id));
+  const others = [...S().villagers.values()].filter(v => (v.role === 'cozinheiro' || v.role === 'cervejeiro') && v !== cook && v !== brewer && !jaTinham.has(v.id) && !L.some(e => e.id === v.id));
   ok('c1b pelo repartidor', !!cook && !!brewer && byRep(cook) && byRep(brewer) && cook.job === b.id && brewer.job === b.id && !others.length,
     `${waited} s do mundo: ${cook ? cook.name + ' cozinheiro' : 'sem cozinheiro'}, ${brewer ? brewer.name + ' cervejeiro' : 'sem cervejeiro'}; as trocas: ${L.map(e => `#${e.id} ${e.from || '—'}→${e.to} (${e.why})`).join(', ') || 'nenhuma'}; ${others.length} com o ofício sem troca do repartidor`);
 }
@@ -234,6 +242,7 @@ if (cook) cook = S().villagers.get(cook.id) || cook; if (brewer) brewer = S().vi
   ok('c9 os casos ruins', rsvOK && potOK && Math.abs(lostN - hadN) < 1e-3 && !opsGone && !posts && !bad.length, L.join('; ') + (bad.length ? ' / ' + bad.join(' / ') : ''));
 }
 
+ok('c10 a leva seguinte no mesmo lugar', levas >= 2 && !rua, `${levas} levas seguidas da mesma cuba ou panela; ${rua ? rua + ' com uma ida à rua no meio' : 'nenhuma com ida à rua no meio'}`);
 if (other.length) console.log(`   (a taverna noutras casas, da noite — não desta prova: ${other.join(' / ')})`);
 const er = M.erros(); ok('sem erro', !Object.keys(er.mod).length && !er.console.length, `módulos ${JSON.stringify(er.mod)}; console ${er.console.slice(0, 3).join(' / ') || 'limpo'}`);
 console.log(`   cpu ${Math.round(clock() - c0)} s`);

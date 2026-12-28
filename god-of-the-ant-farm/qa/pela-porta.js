@@ -14,6 +14,7 @@
 //     parede, do trono, da fileira —, com os metros da linha dele, por nenhuma parede, e nenhuma porta de dentro fica de fora (L-2289).
 //  q6 o que chama quem está na cama (D-1044, D-1045, L-2289): a cadeia da justiça, a execução, o golpe, a fuga do exército — cada um anda até a
 //     porta, os de pressa correndo —; a guerra em casa e a que chega a quem já se levantava (ninguém sai para se esconder: dá meia-volta);
+//     a casa em chamas e o inimigo à porta, no passo e no salto: a correr até a porta uma vez só (L-2548, L-2549);
 //     o corpo tomado no meio da saída; o desmaiado levado para casa pelos dois; o preso sem guarda na rua e a fuga da noite; o fogo com
 //     alguém no vão; a troca de lugar depois de um load; a sala de quem ainda anda; a tranca de um ofício que recusa quem não tem a
 //     chave, na rua e por dentro; a regra que quebra, contada, sem derrubar as outras portas.
@@ -123,6 +124,17 @@ if (on('q3')) {
           const solto = !w.jail && !(w.task && w.task.type === 'levado') && !(g.task && g.task.type === 'levar'); bom = bom && solto && ali; dito = `; a que acaba na corda: ${solto ? `${w.name} solto na rua${ali ? '' : ', LONGE dali'}, ${g.name} largou a corda` : `${w.name} NÃO foi solto`}`; break;
         }
         bom = bom && ia; info += dito; }
+      // (two of them, each in a cell; a save and a load: the same cells — the errand is not in the save, and the cells were given again in the order of the ids, at
+      // every look —; one let go, the other stays where they are: through the bars before, L-2699)
+      { for (const q of [...G.S.villagers.values()]) if (q.jail) god(() => { q.jail = 0; q.jailUntil = 0; Vg.endTask(q); }); M.viver(1); const dois = [...G.S.villagers.values()].filter(o => o.set === set.id && livre(o)).sort((a, b) => b.id - a.id).slice(0, 2); const [ax, ay] = Vg.door(jail);
+        // (the one of the greater id goes in first: by the order of the ids they would change cells)
+        for (const q of dois) { god(() => { Vg.endTask(q); q.jail = jail.id; q.jailUntil = G.S.day + 3; q.x = ax; q.y = ay; q.path = null; q.traits = q.traits.filter(t => t !== 'Corajoso'); Vg.setTask(q, { type: 'wander', pri: 0 }); }); let g = 0; while (g++ < 300 && !(q.inside === jail.id && !Vg.onWay(q))) { if (g % 10 === 0) paz(); M.viver(0.1); } }
+        // (a save of before, without the list: each takes for theirs the cell they are in, whichever it is, and stays there)
+        const soVelho = ids => { const q = G.S.villagers.get(ids[1]), j = G.S.buildings.get(jail.id), [px, py] = Vg.door(j); god(() => { Vg.endTask(q); q.jail = j.id; q.jailUntil = G.S.day + 3; q.x = px; q.y = py; q.path = null; Vg.setTask(q, { type: 'wander', pri: 0 }); }); let g = 0; while (g++ < 300 && !(q.inside === j.id && !Vg.onWay(q))) { if (g % 10 === 0) paz(); M.viver(0.1); }
+          const o = JSON.parse(G.Save.serialize()); delete o.celas; M.abrir(o); paz(); M.viver(0.5); const b0 = onde(); god(() => { G.S.villagers.get(ids[1]).jailUntil = G.S.day; }); M.viver(0.2); const b1 = onde(); const ok2 = !/sem|fora/.test(b0.join()) && b0[0] !== b0[1] && b1[0] === b0[0]; bom = bom && ok2; velho = `; um save de antes, sem a lista: ${b0.join(' e ')}; solto o segundo, o primeiro em ${b1[0]}${ok2 ? '' : ' — ATRAVESSOU as grades'}`; }; let velho = '';
+        const ids = dois.map(q => q.id), onde = () => ids.map(id => { const q = G.S.villagers.get(id), pl = q && q.inside === jail.id ? In.placeOf(q) : null; return pl ? `${pl.item}/${pl.q}` : q && q.inside ? 'sem lugar' : 'fora'; });
+        const a0 = onde(); M.salvarCarregar(); const b2 = G.S.buildings.get(jail.id); void b2; const a1 = onde(); paz(); M.viver(0.5); const a2 = onde(); god(() => { G.S.villagers.get(ids[1]).jailUntil = G.S.day; }); M.viver(0.2); const a3 = onde();
+        const certo = a0[0] !== a0[1] && !/sem|fora/.test(a0.join()) && a1.join() === a0.join() && a2.join() === a0.join() && a3[0] === a0[0]; bom = bom && certo; soVelho(ids); info += `; dois presos (#${ids[0]} e #${ids[1]}) nas celas ${a0.join(' e ')}, depois do load ${a2.join(' e ')}${a2.join() === a0.join() ? '' : ' — TROCARAM'}; solto o segundo, o primeiro em ${a3[0]}${a3[0] === a0[0] ? '' : ' — ATRAVESSOU as grades'}${velho}`; }
     } else info = 'ninguém livre com caminho até a cadeia';
   }
   ok('q3 o preso entra pela porta da cadeia e pela grade da cela, e sai por elas', bom, info);
@@ -220,6 +232,23 @@ if (on('q6')) {
     caso('a guerra a quem está em casa', viu > 20 && !saiu, info); }
   { const v = cama(1, 4, q => q.home)[0]; let ok1 = false, info = 'ninguém'; if (v) { const h = v.inside; god(() => Vg.endTask(v)); G.S.clock += Vg.wayIn(v) ? Vg.wayIn(v).s * 0.4 : 0; const t = { type: 'hide', pri: 4.4, kind: 'hide', st: 2, stay: h }; god(() => Vg.setTask(v, t)); const volta = Vg.wayIn(v); const de = P.em ? P.em(v) : null; let rua = 0; for (let k = 0; k < 30; k++) { t.age = 0; t.chk = 5; M.viver(0.1); if (v.inside !== h) rua++; } ok1 = !rua && !!volta && !volta.out && v.task === t; info = `${v.name}, já a caminho da porta: ${volta && !volta.out ? `deu meia-volta, ${volta.s.toFixed(1)} s até o lugar (de ${de ? de.x.toFixed(1) + ';' + de.z.toFixed(1) : '?'})` : 'NÃO deu meia-volta'}; ${rua ? 'POSTO NA RUA' : 'ficou dentro'}`; god(() => { Vg.endTask(v); Vg.putOut(v, 'deus'); }); G.S.clock += 0.01; }
     caso('a guerra chega a quem já se levantou', ok1, info + limpo()); }
+  // (driven out by a danger that goes on: the house on fire, an enemy at its door who lives before the one inside in the list of the people. Out at a run, once: in the
+  // step the walk ends one is at the door, whoever speaks first in it. The danger read before the walk's end began it again from the bed for as long as it
+  // lasted (L-2548), and at the skip who was put out by the enemy turned back to hide at every half-step (L-2549): both at the step and at the skip)
+  const foge = (v, faz, salto) => { const h = v.inside, c0 = G.S.clock, w = In.walkIn(G.S.buildings.get(h), In.placeOf(v)) / Vg.walkMS(v) / Vg.RUN; let t = -1, n = 0, ult = 0, dono = 0; const ds = salto ? 1 : 0.1;
+    for (let k = 0; k < 16 / ds && t < 0; k++) { faz(); if (salto) G.Main.skipStep(1); else G.debug.step(0.1); if (!G.S.villagers.has(v.id)) return { t: -1, n, w, morto: 1 }; if (v.saiT > ult + 1e-6) { n++; ult = v.saiT; } if (v.task && v.task.type === 'hide') dono++; if (v.inside !== h) t = G.S.clock - c0; } return { t, n, w, dono }; };
+  // (from the place of the house the farthest from its door: a walk one can count)
+  const longe = v => { const b = G.S.buildings.get(v.inside); god(() => In.hold(v, b, ['deitar', 'sentar', 'estar'], L => L.filter(p => Number.isFinite(p.din)).sort((p, q) => q.din - p.din)[0] || null)); };
+  const contaFuga = (v, r) => `${v.name}, a ${(r.w || 0).toFixed(1)} s da porta: ${r.t < 0 ? `NUNCA saiu em 16 s${r.morto ? ' (morreu)' : ''}, ${r.n} caminhadas começadas` : `na rua aos ${r.t.toFixed(1)} s, ${r.n} caminhada(s)`}${r.dono ? `, ${r.dono} meias-voltas a esconder-se` : ''}`;
+  for (const salto of [0, 1]) { const v = cama(1, 3, q => q.home)[0]; let certo = false, info = 'ninguém';
+    if (v) { longe(v); const h = G.S.buildings.get(v.inside), k = h.y * G.N + h.x, hp = h.hp, f0 = G.S.fire[k]; v.hunger = 10; const r = foge(v, () => { G.S.fire[k] = 0.6; h.hp = hp; v.hp = 100; }, salto); G.S.fire[k] = f0; h.hp = hp; certo = r.t >= 0 && r.n <= 1 && r.t < r.w + (salto ? 1.6 : 0.5); info = contaFuga(v, r); god(() => { Vg.endTask(v); if (v.inside) Vg.putOut(v, 'deus'); }); }
+    caso(`a casa em chamas, ${salto ? 'no salto' : 'no passo'}`, certo, info); limpo(); }
+  { const ordem = new Map([...G.S.villagers.keys()].map((id, i) => [id, i])); const povoDe = q => G.Fac.idOfV(q);
+    for (const salto of [0, 1]) { const o = [...G.S.villagers.values()].find(q => livre(q) && povoDe(q) > 0 && q.role !== 'guerreiro'); const v = o && cama(1, 3, q => ordem.get(q.id) > ordem.get(o.id) && povoDe(q) > 0 && povoDe(q) !== povoDe(o) && q.role !== 'guerreiro' && q.role !== 'cacador' && q.courage < 0.5 && !q.fury)[0]; let certo = false, info = 'ninguém';
+      if (v) { longe(v); const h = G.S.buildings.get(v.inside), [dx, dy] = Vg.door(h), meu = povoDe(v), dele = povoDe(o); const R0 = G.Fac.rel(meu, dele).st; v.hunger = 10;
+        const r = foge(v, () => { god(() => { const R = G.Fac.rel(meu, dele); R.st = 'guerra'; G.S.divinePeace = 0; if (!o.task || o.task.type !== 'combat' || o.task.id !== v.id) { if (o.inside) Vg.putOut(o, 'deus'); o.task = { type: 'combat', id: v.id, pri: 9, age: 0, any: true, prova: 1 }; } }); o.x = dx; o.y = dy; o.path = null; o.hp = 100; o.downT = 0; v.hp = 100; }, salto);
+        certo = r.t >= 0 && r.t < r.w + (salto ? 2.1 : 0.7); info = `${contaFuga(v, r)} (${o.name} #${o.id}, antes de #${v.id} na lista)`; god(() => { G.Fac.rel(meu, dele).st = R0; Vg.endTask(o); Vg.endTask(v); if (v.inside) Vg.putOut(v, 'deus'); G.Politics.divinePeace(); }); }
+      caso(`o inimigo à porta, ${salto ? 'no salto' : 'no passo'}`, certo, info); limpo(); } }
   // the body the god takes in the middle of the way out, and lets go in the room
   { const v = cama(1, 4, q => !q.captive)[0]; let certo = false, info = 'ninguém'; if (v && G.Possess) { const h = v.inside; god(() => Vg.endTask(v)); G.S.clock += Vg.wayIn(v) ? Vg.wayIn(v).s * 0.4 : 0; const em = P.em ? P.em(v) : null; const r = god(() => G.Possess.take(v)); const b = G.S.buildings.get(h); const px = [(v.x - b.x) * 4, (v.y - b.y) * 4]; const d = em ? Math.hypot(px[0] - em.x, px[1] - em.z) : 99; const relogio = v.saiT > 0; M.viver(0.3); const ficou = v.inside === h; god(() => G.Possess.release('deus')); const x0 = [v.x, v.y, v.inside]; G.debug.step(0.05); const salto = x0[2] && !v.inside; certo = r && r.ok && !relogio && !salto && ficou && d < 1.5; info = `${v.name}: tomado ${r && r.ok ? 'a ' + d.toFixed(1) + ' m de onde andava' : 'NÃO'}, o relógio da saída ${relogio ? 'FICOU nele' : 'desfeito'}; solto, ${salto ? 'POSTO NA RUA num passo' : 'segue de onde está'}`; }
     caso('o corpo tomado e solto na saída', certo, info + limpo()); }
@@ -261,7 +290,7 @@ if (on('q6')) {
     P.regra('prova-quebrada', b => b.nada.x); P.regra('prova-aberta', (b, d) => (b === h && d.id === e ? 'aberta' : null)); let st = '', lanca = ''; try { st = In.doorState(h, e).state; P.lista(h); } catch (x) { lanca = x.message; } const conta = G.modErr['Porta: prova-quebrada'] || 0; P.semRegra('prova-quebrada'); P.semRegra('prova-aberta'); delete G.modErr['Porta: prova-quebrada'];
     caso('a tranca de um ofício', !!recusa, `${h.type}#${h.id}: ${v.name}, sem a chave, ${V1.in ? 'ENTROU' : 'recusado à porta'}${V1.rec ? ` (${V1.rec.nome}, o afazer ${V1.rec.afazer} acabou)` : ''}; ${dono.name}, de casa, ${D1.in ? 'entrou' : 'RECUSADO'}`);
     caso('a regra que quebra', !lanca && st === 'aberta' && conta > 0, `${lanca ? 'DERRUBOU a porta: ' + lanca : `a outra regra respondeu «${st}»`}; contada ${conta} vez(es) no G.modErr`); }
-  ok('q6 o que chama quem está na cama, a pé até a porta; a guerra, o corpo, o desmaiado, o preso, o fogo, o load, a sala, a tranca e a regra que quebra', casos.every(c => c[1]), casos.map(c => `${c[1] ? '' : 'RUIM — '}${c[0]}: ${c[2]}`).join(' | '));
+  ok('q6 o que chama quem está na cama, a pé até a porta; a guerra, a casa em chamas, o inimigo à porta, o corpo, o desmaiado, o preso, o fogo, o load, a sala, a tranca e a regra que quebra', casos.every(c => c[1]), casos.map(c => `${c[1] ? '' : 'RUIM — '}${c[0]}: ${c[2]}`).join(' | '));
 }
 
 console.log(fails.length ? `PELA-PORTA: FALHOU (${fails.length}: ${fails.join(', ')})` : 'PELA-PORTA: PASSOU'); process.exit(fails.length ? 1 : 0);

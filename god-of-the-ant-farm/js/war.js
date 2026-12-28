@@ -665,7 +665,10 @@
       }
       // (a shelter's barred door holds the one at it till it gives — D-814)
       for (const sh of Wr.shelters) if (sh.door && sh.door(v, t, bd, dt, H)) return;
-      { const sai = G.Vg.leaving(o); G.Vg.endTask(o, { run: 1 }); if (!sai) G.Vg.emote(o, 'fear', 2.5); } // (driven out of the house: at a run, to the door the enemy is at)
+      // (driven out of the house: at a run, to the door the enemy is at — once, with what they will do there, to fight or to flee, waiting at it. With no
+      // errand at all who does not fight turned back to hide at every half-step of the skip, and never came out: L-2549. The god's body is the player's: it stays)
+      if (G.S.avatar && G.S.avatar.id === o.id) return;
+      if (!(G.Vg.leaving(o) && o.task && (o.task.type === 'flee' || o.task.type === 'combat'))) { G.Vg.endTask(o, { run: 1 }); Wr.react(o, v); G.Vg.emote(o, 'fear', 2.5); }
       return;
     }
     const d = G.dist(v.x, v.y, o.x, o.y);

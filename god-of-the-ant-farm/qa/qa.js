@@ -4827,6 +4827,7 @@
 //   · quem está dentro de um prédio está num prédio que existe e está de pé (S1), e o mundo o guarda no ponto da porta dele (S3; não o
 //     corpo do deus, que tem os seus pés, nem o bebê no colo);
 //   · a caminhada de dentro é de quem está naquele prédio, tem começo e fim, e não passa da mais longa (S2);
+//   · quem sai chega à rua: ninguém começou mais de cinco saídas do mesmo prédio, uma atrás da outra, sem lá ter chegado (S2, G.Vg.saidas — L-2548, L-2549);
 //   · quem está num vão de dentro o acha aberto — a porta de dentro abre para quem passa, D-1041 (S2);
 //   · o preso na cadeia está sobre a palha de uma cela, sozinho nela enquanto há celas (S3), e a caminho da cadeia vai pela rua, nunca
 //     dentro dela sem ter chegado à porta (S2);
@@ -4845,6 +4846,7 @@
       if (!b || !(b.built || G.Village.livable(b))) { // (a house the town raises further over the family stands: L-371)
         add('porta', 1, `${nm}: dentro do prédio #${v.inside}, que ${b ? 'não está de pé' : 'não existe'}`); continue; }
       if (!corpo && !v.carried && v.age >= 2) { const d = Vg.door(b); if (Math.hypot(v.x - d[0], v.y - d[1]) > 1.6 && late('p' + v.id, s)) add('porta', 3, `${nm}: dentro de ${b.type}#${b.id} e o mundo o guarda a ${(Math.hypot(v.x - d[0], v.y - d[1]) * 4).toFixed(1)} m da porta`); }
+      { const n = Vg.saidas(v); if (n > 5) add('porta', 2, `${nm}: ${n} saídas de ${b.type}#${b.id} começadas uma atrás da outra, sem chegar à rua (L-2548, L-2549)`); }
       const w = Vg.wayIn(v);
       if (w) {
         if (!(w.s >= 0) || !(w.pace > 0) || w.until - s.clock > w.s + 0.11) add('porta', 2, `${nm}: uma caminhada dentro de ${b.type}#${b.id} sem começo ou sem fim (${w.s} s, faltam ${(w.until - s.clock).toFixed(1)})`);
