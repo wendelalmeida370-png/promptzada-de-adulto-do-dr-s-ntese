@@ -48,7 +48,7 @@ aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esfor
   de gente crescida.
 - **Nas mãos agora:** a versão 32 (**a moeda de cada povo**, com o rosto de quem governa; **o mundo pela porta**; a luz na pele e no pelo; o custo
   medido); o palácio vivido das primeiras cidades; a decoração com causa e os quartos do serviço dos palácios, a casa do chefe e o paço; o motor das
-  casas do povo (a onda B); e, ao lado, o patch G: o pai e a filha (a prova de que se faz gente bonita só com código), as mãos, o cavalo, o pano que
+  casas do povo (a onda B); o templo egípcio por dentro, «do branco ao escuro» (o único dos seis que estava nu: `vitrine.md` §9b); e, ao lado, o patch G: o pai e a filha (a prova de que se faz gente bonita só com código), as mãos, o cavalo, o pano que
   cai — as ondas de verdade esperam o «sim» do dono.
 - **Desenhado e à espera de vez:** a lei (a onda C), o porto (D) e as oficinas (F). Por desenhar: o comércio (E), a fé e o saber (G), o espetáculo
   (H), os prédios sem interior (I).

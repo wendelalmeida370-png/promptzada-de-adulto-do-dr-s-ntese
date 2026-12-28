@@ -312,6 +312,25 @@ bronze dourado.
 - **Fogo:** a lamparina de pedra de pé alto; os braseiros de bronze. **De fora:** a parede de recortes, as colunas vermelhas, o relevo
   de dois grifos sobre o portal, os chifres de pedra no alto, os touros alados na porta.
 
+## 9b. O templo egípcio por dentro: «do branco ao escuro» (28/12/2026)
+
+As fotografias dos seis templos, tiradas a 28/12 (de dia e de noite, por fora e por dentro), mostraram cinco vestidos e um nu: o egípcio é majestoso
+da rua e pobre por dentro — os cômodos dele chamam-se `patio`, `hipostila`, `santuario` e `camara`, e nenhuma receita tinha esses nomes; de noite a
+sala das colunas é uma tela preta. A ideia, que as frentes seguem:
+
+- **O templo é uma máquina de tirar a luz**, passo a passo, até a única coisa que brilha ser o deus. O pátio (já feito) é branco e aberto.
+- **A sala das colunas** é o pântano da primeira manhã: colunas de papiro, abertas junto do eixo, em botão na sombra; o chão é a água; o teto é a noite,
+  com os abutres de asas abertas a voar para o deus e as barcas das estrelas dos lados. Pelas grades de pedra do alto entram umas lâminas de sol,
+  que andam com a hora: mais nada é claro.
+- **O santuário** é pequeno, alto, escuro — e de ouro: a barca do deus com o véu de linho, o sacrário de pedra escura aberto sobre a figura, duas lamparinas.
+  Da porta grande, no eixo, por entre as colunas, vê-se esse brilho pequeno no fundo do escuro: é a fotografia.
+- **O escuro é uma cor, nunca uma tela preta** (a luminância média das fotos, de 0 a 255: a sala 45 a 70 às 10 h, com as lâminas acima de 180; o santuário 40 a 70, com o ouro
+  acima de 150; de noite 30 a 50 e 45 a 75). A noite só tem luz com causa: duas lamparinas da planta, de um lado e do outro do portal do santuário.
+- **Não é o palácio outra vez**: o palácio é um pântano de dia, pintado para gente; o templo é de pedra, mais velho e mais pesado, para quem não é gente.
+- O pacote vai num terceiro grupo do povo, `templo` (≤ 6 MB, D-1206), que só estas salas pedem.
+
+As filas de bancos das naves (nenhum dos seis povos se sentava em bancos diante de um deus) ficam para a onda G, a fé e o saber.
+
 ## 10. Quem faz o quê, os números e as regras de trabalho
 
 | Frente | Arquivos (só dela) | Regras | D- | L- | T- |
@@ -324,6 +343,7 @@ bronze dourado.
 | **V5** o palco, o estúdio, a fachada | `qa/visual/palco.js`, `qa/visual/estudio.js`, `js/fachada3d.js`; no `build3d.js`, o gancho da fachada | 720–729 | 1230–1239 | 2540–2549 | 2430–2439 |
 | **Os seis ateliês** (grego, egípcio, romano, asteca, nórdico, clássico) | `arte/nobre/povos/<povo>.py`, `js/nobre-<povo>*.js`, `js/sala-<povo>.js` | 740–759 | 1250–1279, cinco a cada um | 2550–2597, oito a cada um | 2450–2497, oito a cada um |
 | **O supervisor** | a junção, este arquivo, o `CLAUDE.md` | 730–739 | 1240–1249 | 2492–2499 | 2440–2449 |
+| **O templo egípcio por dentro** (28/12, o §9b) | `js/sala-egipcio-nave.js`, `js/nobre-egipcio-templo*.js`, `arte/nobre/povos/egipcio_{colunas,santuario,templo_plano}.py`; as duas lamparinas na planta (`js/int-civicos.js`, só o templo com «hipostila») | 583, 584 | 1229, com letras | 2509–2519 | 2541–2549 |
 
 - **Um ramo por frente** (`vitrine-v1` … `vitrine-v6`, `vitrine-<povo>`), no seu próprio worktree; commits pequenos; ninguém empurra para o
   GitHub (o supervisor junta e empurra). Precisa do que outra frente já fez? `git merge vitrine-v2` no seu ramo.
