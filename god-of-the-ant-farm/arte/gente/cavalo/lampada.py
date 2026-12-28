@@ -1,5 +1,5 @@
 """lampada: the horse's own studio light. One broad lamp, high and well to the side, so that muscle and bone throw their own small shadow (a lamp before the face makes any hide porcelain).
-Half of the directions the studio looks along are spent inside the lamp itself: its shadows come soft and whole, not as a stair of three or four hard ones."""
+More than half of the directions the studio looks along are spent inside the lamp itself and inside the light from behind: their shadows come soft and whole, not as a stair of three or four hard ones."""
 import ctypes, hashlib, math, os, subprocess, sys, tempfile
 import numpy as np
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
@@ -13,18 +13,23 @@ _esfera, _luz = barro.esfera, barro.luz; MIRA, LAMP = [None], [None]
 
 def mira(nome=None, giro=0, alto=0, lamp=None):
     """The lamp goes with the lens: say where the lens will stand before the scene is made. No name: the old even sphere. lamp: another place for it (degrees round, degrees up)."""
-    a, e = math.radians(giro), math.radians(alto); z = np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)]); x = barro.nrm(np.cross([0, 1, 0], z)); LAMP[0] = lamp or LUZ.get(nome, {}).get('k'); MIRA[0] = None if nome not in LUZ else (nome, de(*LAMP[0]) @ np.stack([x, np.cross(z, x), z]))
+    a, e = math.radians(giro), math.radians(alto); z = np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)]); x = barro.nrm(np.cross([0, 1, 0], z)); L = np.stack([x, np.cross(z, x), z]); LAMP[0] = lamp or LUZ.get(nome, {}).get('k'); MIRA[0] = None if nome not in LUZ else (nome, de(*LAMP[0]) @ L, de(*LUZ[nome]['volta']) @ L)
+
+
+def reparte(n): m, b = int(n * .42), max(n // 7, 3); return n - m - b, m, b  # (how many directions look all round, into the lamp, into the light from behind)
+def _roda(k, raio, m):
+    """m directions spread inside a round lamp that stands at k."""
+    i = np.arange(m) + .5; c = 1 - (1 - math.cos(math.radians(raio))) * i / m; s = np.sqrt(1 - c * c); a = math.pi * (1 + 5 ** .5) * i; x = barro.nrm(np.cross(k, (0, 1, .01))); y = np.cross(k, x); return c[:, None] * k + (s * np.cos(a))[:, None] * x + (s * np.sin(a))[:, None] * y
 
 
 def esfera(n):
     if MIRA[0] is None: return _esfera(n)
-    nome, k = MIRA[0]; m = n // 2; i = np.arange(m) + .5; c = 1 - (1 - math.cos(math.radians(LUZ[nome]['raio']))) * i / m; s = np.sqrt(1 - c * c); a = math.pi * (1 + 5 ** .5) * i; x = barro.nrm(np.cross(k, (0, 1, .01))); y = np.cross(k, x)
-    return np.concatenate([_esfera(n - m), c[:, None] * k + (s * np.cos(a))[:, None] * x + (s * np.sin(a))[:, None] * y]).astype(np.float32)
+    nome, k, tras = MIRA[0]; u, m, b = reparte(n); return np.concatenate([_esfera(u), _roda(k, LUZ[nome]['raio'], m), _roda(tras, 18, b)]).astype(np.float32)
 
 
 def luz(nome, D, R):
     if nome not in LUZ: return _luz(nome, D, R)
-    q = LUZ[nome]; m = len(D) // 2; u = len(D) - m; y = np.maximum(D[:, 1], 0); L = D @ R.T; w = np.zeros((len(D), 3)); w[:u] = (q['base'][0] + q['base'][1] * y[:u])[:, None] * np.array([.90, 1., 1.14]) * 4 * math.pi / u + barro._disco(L[:u], de(*q['volta']), 18, q['v']); w[u:] = np.array(q['c']) / m; return w, R.T @ de(*LAMP[0]), q['c']
+    q = LUZ[nome]; u, m, b = reparte(len(D)); y = np.maximum(D[:u, 1], 0); w = np.empty((len(D), 3)); w[:u] = (q['base'][0] + q['base'][1] * y)[:, None] * np.array([.90, 1., 1.14]) * 4 * math.pi / u; w[u:u + m] = np.array(q['c']) / m; w[u + m:] = np.array(q['v']) / b; return w, R.T @ de(*LAMP[0]), q['c']
 
 
 def chao(raio=4.2, de_=1.15, ate=3.5, centro=(0, .10), passo=.05, cor=(.30, .29, .28)):
@@ -48,19 +53,32 @@ def lib():
     return _LIB[0]
 
 
+_QUIETO = {}
+def _tampa(v):
+    """A flat floor told in few triangles: its outline, cut in halves and halves again."""
+    from scipy.spatial import ConvexHull; h = ConvexHull(v[:, [0, 2]]).vertices; h = h[np.unique(np.linspace(0, len(h) - 1, min(len(h), 33)).astype(int))]
+    def corta(i, j): m = (i + j) // 2; return [] if j - i < 2 else [(h[i], h[m], h[j])] + corta(i, m) + corta(m, j)
+    return np.array(corta(0, len(h) - 1), np.int32)
+
+
 class Cena(barro.Cena):
     """The studio's scene, with what clay alone has not: hair, along which the light slides (and which the lens never lets grow thinner than it can draw), and eyes that are wet. A model says so by itself: tg, the way each point's strand runs; lg, how far the point stands from its strand's line; a roughness k under a fifth is water."""
-    def __init__(s, modelos, dirs=512, *a, **k):
-        super().__init__(modelos, dirs, *a, **k); res = k.get('res', a[0] if a else 900); nada = lambda m, q: np.asarray(m[q], float) if m.get(q) is not None else np.zeros((len(m['v']), 3)); m_ = [m if isinstance(m, dict) else dict(np.load(m)) for m in modelos]; s.tg, s.lg = [np.concatenate([nada(m, q) for m in m_]) for q in ('tg', 'lg')]; s.foge = np.concatenate([np.asarray(m['foge'], float) if m.get('foge') is not None else np.zeros(len(m['v'])) for m in m_])
-        for a in ('v', 'n', 'c', 'k', 'tg', 'lg', 'foge'): setattr(s, a, np.asarray(getattr(s, a), np.float32))
-        s._aquieta(res)
-        if MIRA[0] is not None: u = dirs - dirs // 2; s.ao = np.clip(s.O[:, :u].sum(1, dtype=np.int64) / 255. * (4 / u), 0, 1)  # (how open a point is, is asked of the even half alone)
+    def __init__(s, modelos, dirs=512, res=900, folga=None):
+        F32 = np.float32; p, l, f_ = barro._p, barro._l, ctypes.c_float; m_ = [m if isinstance(m, dict) else dict(np.load(m)) for m in modelos]; L = [barro.leva(m) for m in m_]; o = np.cumsum([0] + [len(a[0]) for a in L]); s.v, s.n, s.c, s.k = [np.ascontiguousarray(np.concatenate([a[j] for a in L]), F32) for j in (0, 2, 3, 4)]; s.f = np.ascontiguousarray(np.concatenate([a[1] + b for a, b in zip(L, o)]), np.int32)
+        nada = lambda m, q, d: np.asarray(m[q], F32) if m.get(q) is not None else np.zeros((len(m['v']),) + d, F32); s.tg, s.lg, s.foge = [np.concatenate([nada(m, q, d) for m in m_]) for q, d in (('tg', (3,)), ('lg', (3,)), ('foge', ()))]; s.meio = (s.v.min(0) + s.v.max(0)) / 2; s.R = float(np.linalg.norm(s.v - s.meio, axis=1).max()) * 1.01; s.D = barro.esfera(dirs)
+        # (the lamps look at what stands on the floor, not at the floor's far ends: their squares are twice as small so. And a flat floor hides as much with a few big triangles as with its thousands)
+        ch = [m.get('foge') is not None for m in m_]; v = np.concatenate([a[0] for a, c in zip(L, ch) if not c] or [a[0] for a in L]); meio = (v.min(0) + v.max(0)) / 2; R = float(np.linalg.norm(v - meio, axis=1).max()) * 1.01; F = np.ascontiguousarray(np.concatenate([(_tampa(a[0]) if c and np.ptp(a[0][:, 1]) < 1e-9 else a[1]) + b for a, b, c in zip(L, o, ch)]), np.int32)
+        s.O = np.empty((len(s.v), dirs), np.uint8); lib().olha(p(np.ascontiguousarray(s.v - meio, F32)), p(s.n), l(len(s.v)), p(F), l(len(F)), p(s.D), l(dirs), l(res), f_(R), f_(folga or max(2.2 * R / res, .0006)), p(s.O))
+        s._aquieta(2.2 * R / res, res); u = dirs if MIRA[0] is None else reparte(dirs)[0]; s.ao = np.clip(s.O[:, :u].sum(1, dtype=np.int64) / 255. * (4 / u), 0, 1)  # (how open a point is, is asked of the even ones alone)
 
-    def _aquieta(s, res, voltas=3):
-        """Where the net is finer than the studio's own grain (its lamps see the scene in squares of 2 R / res) each point would take a shade of its own, and the skin would look scaly: there it is shared among neighbours that look the same way. Not on hair."""
-        from scipy.sparse import csr_matrix; grao = 2.2 * s.R / res; f = s.f; e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); l = np.linalg.norm(s.v[e[:, 0]] - s.v[e[:, 1]], axis=1); N = len(s.v); g = np.maximum(np.bincount(e[:, 0], minlength=N), 1); miudo = (np.bincount(e[:, 0], l, N) / g < grao) & (np.abs(s.lg).sum(1) == 0) & (s.foge == 0); e = e[miudo[e].all(1)]
-        if not len(e): return
-        a, b = np.concatenate([e, e[:, ::-1]]).T; q, a = np.unique(a, return_inverse=True); b = np.searchsorted(q, b); p = np.maximum((s.n[q[a]] * s.n[q[b]]).sum(1), 0) ** 6; A = csr_matrix((p, (a, b)), (len(q), len(q)), np.float32); d = np.asarray(A.sum(1)).ravel(); A = A.multiply((1 / (d + 1.5))[:, None]).tocsr(); c = (1.5 / (d + 1.5)).astype(np.float32)[:, None]
+    def _aquieta(s, grao, res, voltas=3):
+        """Where the net is finer than the studio's own grain (the squares in which its lamps see the scene) each point would take a shade of its own, and the skin would look scaly: there it is shared among neighbours that look the same way. Not on hair. (Who shares with whom is found once for each net: a film has one.)"""
+        from scipy.sparse import csr_matrix; f = s.f; chave = (len(s.v), len(f), res, hash(f[::211].tobytes()))
+        if chave not in _QUIETO:
+            e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); d = np.linalg.norm(s.v[e[:, 0]] - s.v[e[:, 1]], axis=1); N = len(s.v); g = np.maximum(np.bincount(e[:, 0], minlength=N), 1); miudo = (np.bincount(e[:, 0], d, N) / g < grao) & (np.abs(s.lg).sum(1) == 0) & (s.foge == 0); e = e[miudo[e].all(1)]; _QUIETO.clear(); _QUIETO[chave] = None
+            if len(e): a, b = np.concatenate([e, e[:, ::-1]]).T; q, a = np.unique(a, return_inverse=True); b = np.searchsorted(q, b); w = np.maximum((s.n[q[a]] * s.n[q[b]]).sum(1), 0) ** 6; A = csr_matrix((w, (a, b)), (len(q), len(q)), np.float32); d = np.asarray(A.sum(1)).ravel(); _QUIETO[chave] = q, A.multiply((1 / (d + 1.5))[:, None]).tocsr(), (1.5 / (d + 1.5)).astype(np.float32)[:, None]
+        if _QUIETO[chave] is None: return
+        q, A, c = _QUIETO[chave]
         for j in range(0, s.O.shape[1], 64):
             O = s.O[q, j:j + 64].astype(np.float32)
             for _ in range(voltas): O = A @ O + c * O
@@ -71,13 +89,14 @@ class Cena(barro.Cena):
         F32 = np.float32; nrm = barro.nrm; W, H = w * ss, h * ss; alvo = s.meio if alvo is None else np.asarray(alvo, float); campo = campo or 2 * s.R; a, e = math.radians(giro), math.radians(alto)
         if olho is None: olho = alvo + campo / 2 / math.tan(math.radians(fov) / 2) * np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)])
         olho = np.asarray(olho, float); z = nrm(olho - alvo); x = nrm(np.cross([0, 1, 0], z)); y = np.cross(z, x); R = np.stack([x, y, z]); foc = H / 2 / math.tan(math.radians(fov) / 2)
-        def poe(p): q = p - olho; d = -(q @ z); ok = d > .02; d1 = np.where(ok, d, 1.); S = np.stack([W / 2 + (q @ x) / d1 * foc, H / 2 - (q @ y) / d1 * foc, -1 / d1], 1); S[~ok] = -1e6; return S, d1
-        S, d1 = poe(s.v); fio = np.flatnonzero(np.abs(s.lg).sum(1) > 0)
+        # (a triangle that goes by the eye, one corner behind it, is not drawn: a wide floor hid the horse from a near lens)
+        def poe(p): q = p - olho; d = -(q @ z); ok = d > .02; d1 = np.where(ok, d, 1.); S = np.stack([W / 2 + (q @ x) / d1 * foc, H / 2 - (q @ y) / d1 * foc, -1 / d1], 1); S[~ok] = -1e6; return S, d1, ok
+        S, d1, ok = poe(s.v); f = s.f if ok.all() else np.ascontiguousarray(np.where(ok[s.f].all(1)[:, None], s.f, 0), np.int32); fio = np.flatnonzero(np.abs(s.lg).sum(1) > 0)
         if len(fio): Sa = poe(s.v[fio] - s.lg[fio])[0]; d = S[fio, :2] - Sa[:, :2]; l = np.linalg.norm(d, axis=1); S[fio, :2] += d * np.clip(.62 / np.maximum(l, .02) - 1, 0, 30)[:, None]
-        Z = np.full(W * H, 1e30, F32); T = np.full(W * H, -1, np.int32); B = np.zeros((W * H, 2), F32); p_ = barro._p; barro.lib().traca(p_(np.ascontiguousarray(S, F32)), p_(s.f), barro._l(len(s.f)), barro._l(W), barro._l(H), p_(Z), p_(T), p_(B))
+        Z = np.full(W * H, 1e30, F32); T = np.full(W * H, -1, np.int32); B = np.zeros((W * H, 2), F32); p_ = barro._p; barro.lib().traca(p_(np.ascontiguousarray(S, F32)), p_(f), barro._l(len(f)), barro._l(W), barro._l(H), p_(Z), p_(T), p_(B))
         L, k, forca = barro.luz(nome, s.D, R); E = np.zeros_like(s.v)
         for i in range(0, len(E), 20000): E[i:i + 20000] = s.O[i:i + 20000].astype(F32) @ (L / 255.).astype(F32)
-        def ve(k_): near = np.argsort(-(s.D @ k_))[:max(3, len(s.D) // 80)]; return np.clip(s.O[:, near].mean(1) / 255. / np.maximum(s.n @ k_, .06), 0, 1)
+        def ve(k_): near = np.argsort(-(s.D @ k_))[:max(3, len(s.D) // 16)]; return np.clip(s.O[:, near].mean(1) / 255. / np.maximum(s.n @ k_, .06), 0, 1)
         vk = ve(k); media = (E * s.ao[:, None]).mean(0); E = E + (1 - s.ao)[:, None] * s.c * (media * .55 + E * .55)
         c0, c1 = [np.array(v, F32) for v in (fundo or barro.FUNDO[nome])]; q = LUZ.get(nome); tras = R.T @ de(*q['volta']) if q else k; vt = ve(tras) if q and s.tg.any() else vk; a, b, brilho, ceu = JANELA.get(nome, JANELA['atelie']); ko = R.T @ de(*BRILHO) if nome in ('picadeiro', 'sela', 'atelie') else k; xo = nrm(np.cross([0, 1, .001], ko))
         p = np.concatenate([olho, k, np.broadcast_to(forca, 3), tras, np.array(q['v']) * 1.5 if q else np.zeros(3), ko, xo, np.cross(ko, xo), [a, b, brilho, ceu, a > 10, q is not None]]).astype(F32); im = np.empty((H, W, 3), np.uint8); q_ = lambda a: p_(np.ascontiguousarray(a, F32))

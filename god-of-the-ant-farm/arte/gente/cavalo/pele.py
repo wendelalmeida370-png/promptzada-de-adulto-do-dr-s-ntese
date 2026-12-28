@@ -5,10 +5,10 @@ departs from it (point of the shoulder, stifle, throat, flank) the difference is
     VENV/bin/python arte/gente/cavalo/pele.py faz PASTA [h=.0034]       -> PASTA/cavalo-estudio.npz (fine), PASTA/cavalo-pagina.npz (for a page), and the page's own cavalo-pagina.bin + .json (pagina.js opens them)
     VENV/bin/python arte/gente/cavalo/pele.py confere PASTA             the page's file dressed by pagina.js against the same frames dressed here
 """
-import json, math, os, subprocess, sys, time
+import ctypes, json, math, os, subprocess, sys, time
 import numpy as np
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
-import barro, cavalo as C, crina as cr
+import barro, cavalo as C, crina as cr, massa
 from massa import ABRE, CORDA, FECHA, LOFT, OVO, RELEVO, Campo, nrm
 from scipy.sparse import coo_matrix, csr_matrix, diags
 AQUI = os.path.dirname(os.path.abspath(__file__)); NOMES = [o[0] for o in C.OSSOS]; IDX = {n: i for i, n in enumerate(NOMES)}; F32 = np.float32
@@ -89,6 +89,7 @@ def mistura(W, R, t):
     """W: a sparse n×72. Each point's own turn and shift: n×12."""
     return W @ np.concatenate([R.reshape(72, 9), t], 1)
 def leva(v, B): return np.einsum('nij,nj->ni', B[:, :9].reshape(-1, 3, 3), v) + B[:, 9:]
+def normais(v, f): v = np.ascontiguousarray(v, float); n = np.empty_like(v); massa.lib().normais(massa._p(v), ctypes.c_long(len(v)), massa._p(np.ascontiguousarray(f, np.int32)), ctypes.c_long(len(f)), massa._p(n)); return n
 def volta(d, B): return np.einsum('nji,nj->ni', B[:, :9].reshape(-1, 3, 3), d)
 def esparsa(i, w): n, k = i.shape; return csr_matrix((w.ravel(), i.ravel().astype(int), np.arange(0, n * k + 1, k)), (n, 72))
 
@@ -209,7 +210,7 @@ def veste(m, R, t, ajuste=None):
     if ajuste is not None:
         g = m['_g'][PELO]; v[g] += SOPRO * np.einsum('k,nkj->nj', np.asarray(ajuste)[DO_AR:DO_AR + FORMAS], m['F'][g]); a = np.asarray(ajuste); p = m['partes'][0]; O = m['O'][:p]; e = m['v'][:p, 0] >= 0; ld = lambda k: np.where(e, a[k], a[k + 1]); d = O[:, 0] * (a[0] - .3) * 1.4 + O[:, 1] * a[1] + O[:, 2] * np.where(e, a[2], a[3]) + O[:, 3] * (ld(4) - .15) * 1.5 + O[:, 4] * (ld(6) - .15) * 1.5 + O[:, 5] * (ld(8) - .15) * 1.5 + O[:, 6] * (ld(10) - .15) * 1.5 + O[:, 7] * a[12] + O[:, 8] * (a[13] if len(a) > 13 else 0) + O[:, 9] * np.where(e, *[np.clip((-q[IDX['femur' + l]] - .20) / .38, 0, 1) for l in 'ED']) + O[:, 10] * np.where(e, *[np.clip((q[IDX['tibia' + l]] - .45) / .6, 0, 1) * np.clip((q[IDX['femur' + l]] + .35) / .35, 0, 1) for l in 'ED']); v[:p] += d[:, None] * m['n0'][:p]
     if '_t' not in m: m['_t'] = np.flatnonzero(np.where((m['i'] == IDX['topete1']) | (m['i'] == IDX['topete2']), m['w'], 0).sum(1) > .3)
-    T = mistura(m['_W'], R, t); V = leva(v, T); n1 = barro.normais(V, m['f'], 0); gira = lambda a: np.einsum('nij,nj->ni', T[:, :9].reshape(-1, 3, 3), a.astype(float)); r = dict(v=V, f=m['f'], n=nrm(n1 + gira(m['n'] - m['n0'])), c=m['c'], k=m['k']); a = m['_t']; r['n'][a] *= np.where(r['n'][a, 1:2] < 0, -1, 1); return r if 'tg' not in m else dict(r, tg=gira(m['tg']), lg=gira(m['lg']))  # (blown over the poll the forelock shows its other side: a strand is lit on the side it shows)
+    T = mistura(m['_W'], R, t); V = leva(v, T); n1 = normais(V, m['f']); gira = lambda a: np.einsum('nij,nj->ni', T[:, :9].reshape(-1, 3, 3), a.astype(float)); r = dict(v=V, f=m['f'], n=nrm(n1 + gira(m['n'] - m['n0'])), c=m['c'], k=m['k']); a = m['_t']; r['n'][a] *= np.where(r['n'][a, 1:2] < 0, -1, 1); return r if 'tg' not in m else dict(r, tg=gira(m['tg']), lg=gira(m['lg']))  # (blown over the poll the forelock shows its other side: a strand is lit on the side it shows)
 
 
 def faz(pasta, h=.0034, tmp=None, pele=130000, pagina=18450):

@@ -103,3 +103,11 @@ void assenta(const int*I, const f*K, const f*B, const f*D, long n, f *V, f *N, l
         f l = sqrtf(g[0]*g[0]+g[1]*g[1]+g[2]*g[2]) + 1e-12f; if (w == voltas) { for (int k = 0; k < 3; k++) N[3*i+k] = g[k]/l; break; }
         f passo = m/fmaxf(l/(4*e), .4f); for (int k = 0; k < 3; k++) { p[k] -= passo*g[k]/l; f x = p[k]-o[k]; p[k] = o[k] + fmaxf(-.6f*h, fminf(.6f*h, x)); } } }
     free(L); } }
+/* The smooth normals of a net, by the angles (as barro.normais, for the frames of a film: a hundredth of its time). */
+void normais(const double *V, long nv, const int *F, long nf, double *N) {
+  memset(N, 0, sizeof(double)*3*nv);
+  for (long t = 0; t < nf; t++) { const int *g = F+3*t; double e[3][3], l[3], n[3];
+    for (int k = 0; k < 3; k++) { const double *p = V+3*(long)g[k], *q = V+3*(long)g[(k+1)%3]; for (int c = 0; c < 3; c++) e[k][c] = q[c]-p[c]; l[k] = sqrt(e[k][0]*e[k][0]+e[k][1]*e[k][1]+e[k][2]*e[k][2]) + 1e-15; }
+    for (int c = 0; c < 3; c++) n[c] = e[2][(c+1)%3]*e[0][(c+2)%3] - e[2][(c+2)%3]*e[0][(c+1)%3]; double a = sqrt(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]); if (!(a > 1e-18)) continue;
+    for (int k = 0; k < 3; k++) { int j = (k+2)%3; double c = -(e[k][0]*e[j][0]+e[k][1]*e[j][1]+e[k][2]*e[j][2])/(l[k]*l[j]), w = acos(c < -1 ? -1 : c > 1 ? 1 : c)/a, *o = N+3*(long)g[k]; for (int m = 0; m < 3; m++) o[m] += w*n[m]; } }
+  for (long i = 0; i < nv; i++) { double *o = N+3*i, a = sqrt(o[0]*o[0]+o[1]*o[1]+o[2]*o[2]); a = a > 1e-12 ? 1/a : 0; o[0] *= a; o[1] *= a; o[2] *= a; } }
