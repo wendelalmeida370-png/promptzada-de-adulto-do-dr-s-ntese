@@ -54,9 +54,16 @@
     for (const par of [0, 1]) { const l = cria('i', 'ab-lume', olho); l.style.background = c ? lume(c.fogo, par) : 'none'; f.lumes.push(l); }
     f.luz = cria('span', 'ab-dia', olho); f.dia = figura(f.luz); figs[i] = f;
   }
+  // (the first picture is on its way since the page's head, a preload: an <img> that took it up while it comes would make the page's load wait for it — it is
+  // taken up when it is here, or once the page has loaded without it)
+  const PRE = [...document.querySelectorAll('link[rel="preload"][as="image"]')];
+  function poeSrc(im, src) {
+    const l = PRE.find(l => l.getAttribute('href') === src && quer(l.media).matches); let foi = false; const vai = () => { if (!foi) { foi = true; im.src = src; } };
+    if (!l || l.dataset.v || document.readyState === 'complete' || performance.getEntriesByName(l.href).length) { vai(); return; } l.addEventListener('load', vai); l.addEventListener('error', vai); window.addEventListener('load', vai);
+  }
   function vem1([im, src]) {
     emvoo++; let solta = false; const larga = () => { if (!solta) { solta = true; emvoo--; anda(); } }, veio = () => { im.classList.add('veio'); larga(); };
-    im.onload = () => { if (im.decode) im.decode().then(veio, veio); else veio(); }; im.onerror = () => { im.dataset.f = 1; larga(); }; im.src = src; setTimeout(larga, 6000); // (one that hangs gives its place in the queue)
+    im.onload = () => { if (im.decode) im.decode().then(veio, veio); else veio(); }; im.onerror = () => { im.dataset.f = 1; larga(); }; poeSrc(im, src); setTimeout(larga, 6000); // (one that hangs gives its place in the queue)
   }
   const anda = () => { while (emvoo < 3 && fila.length) vem1(fila.shift()); };
   function pede(im, src, ja) { if (im.dataset.p) return; im.dataset.p = 1; if (ja) vem1([im, src]); else { fila.push([im, src]); anda(); } }

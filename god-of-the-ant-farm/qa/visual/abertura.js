@@ -2,7 +2,7 @@
 //   a1  em sete telas — o PC, o PC pequeno, a tela muito larga, o celular em pé (dois) e deitado, o tablete —, de noite, no meio da onda e de dia: nada
 //       por cima de nada, nada fora da tela, letra nenhuma com menos de 13 px, porta nenhuma com menos de 44, e cada palavra com contraste sobre o que tem
 //       por baixo (4,5; 3 nas grandes), medido no que se vê. As seis portas têm nome para quem as ouve; as setas vão de umas às outras, o Escape volta;
-//       no celular um dedo passa de uma sala à outra. E, antes de a primeira fotografia chegar, as quatro portas já se ouvem
+//       no celular um dedo passa de uma sala à outra. E, com as fotografias penduradas na rede, a página acaba de carregar e as quatro portas já se ouvem
 //   a2  o jogo inteiro com a rede morta: nenhuma fotografia, nenhum mundo — a abertura abre-se nas cores das salas, nada partido à vista, a porta tocada
 //       antes de o jogo estar de pé abre-se assim que está, e um trono tocado volta com palavras e deixa tudo a funcionar
 //   a3  três tronos: o toque acaba na sala certa, à hora da fotografia, com o corpo lá dentro, o trono onde a fotografia o tinha (a 1,5 % da altura, pela
@@ -22,7 +22,7 @@ async function pagina(w, h, o = {}) {
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !cala(m.text())) errs.push('console: ' + m.text().slice(0, 240)); });
   await page.addInitScript(([nota, jogo]) => { try { localStorage.clear(); if (nota) localStorage.setItem('gotaf-save-v1:info', JSON.stringify(nota)); } catch (e) { } if (jogo) { window.requestAnimationFrame = () => 0; window.AudioContext = window.webkitAudioContext = undefined; } }, [o.nota || null, !!o.jogo]);
   if (!o.jogo) await page.route(/\/js\//, r => (/js\/(capa|abertura)\.js/.test(r.request().url()) ? r.continue() : r.abort())); if (o.rota) await o.rota(page);
-  await page.goto('file://' + path.join(ROOT, 'index.html'), { timeout: 600000, waitUntil: o.jogo ? 'commit' : 'load' }); return { ctx, page, errs, cel };
+  await page.goto('file://' + path.join(ROOT, 'index.html'), { timeout: 600000, waitUntil: o.jogo ? 'commit' : 'domcontentloaded' }); return { ctx, page, errs, cel };
 }
 // the day held still at a second of it (of the first hall's), the eye too
 const para = (page, t) => page.evaluate(t => { for (const f of G.Abertura.figs) for (const a of f.anda) { a.pause(); a.currentTime = a === f.vai_ ? 9000 : t * 1000; } }, t);
@@ -81,7 +81,7 @@ async function a1() {
       await dedo('pointerdown', w * 0.5, y); await dedo('pointermove', w * 0.44, y); await page.waitForTimeout(300); await dedo('pointermove', w * 0.45, y); await dedo('pointerup', w * 0.45, y); await assenta(page); ok(await page.evaluate(() => G.Abertura.agora()) === a1, `${nome}: um dedo que mal andou mudou de sala`); }
     ok(!errs.length, `${nome}: ${errs.slice(0, 3).join(' | ')}`); console.log(`${s()} ${nome}: ${uma ? 'uma sala por vez' : 'as seis'}; o pior contraste ${JSON.stringify(pior)}`); await ctx.close(); }
   // the pictures still on their way, for ever: the words are there, and a door pressed is heard, and opens when the game is up
-  for (const [w, h] of [[1920, 1080], [390, 844]]) { const { ctx, page, errs } = await pagina(w, h, { nota: NOTA, rota: p => p.route(/\/capa\//, () => { }) }); await page.waitForTimeout(400); confere(`a1 ${w}×${h}, sem figura nenhuma`, await caixas(page), w, h); ok(await page.evaluate(() => [...document.querySelectorAll('.ab-olho img')].every(i => +getComputedStyle(i).opacity === 0)), `a1 ${w}×${h}: uma figura que não veio vê-se`); await foto(page, `a1-${w}x${h}-sem-figuras`);
+  for (const [w, h] of [[1920, 1080], [390, 844]]) { const { ctx, page, errs } = await pagina(w, h, { nota: NOTA, rota: p => p.route(/\/capa\//, () => { }) }); ok(await espera(page, () => document.readyState === 'complete', 30000), `a1 ${w}×${h}: as figuras que não chegam seguram a página, e o jogo não começa (L-2319e)`); await page.waitForTimeout(400); confere(`a1 ${w}×${h}, sem figura nenhuma`, await caixas(page), w, h); ok(await page.evaluate(() => [...document.querySelectorAll('.ab-olho img')].every(i => +getComputedStyle(i).opacity === 0)), `a1 ${w}×${h}: uma figura que não veio vê-se`); await foto(page, `a1-${w}x${h}-sem-figuras`);
     await page.click('#btn-ready'); const d = await page.evaluate(() => [document.querySelector('.ab-diz').textContent, document.querySelector('#btn-ready').className]); ok(/instante/.test(d[0]) && /ouvido/.test(d[1]), `a1 ${w}×${h}: a porta tocada antes de o jogo chegar não se ouve (${d})`); const abriu = await page.evaluate(() => { let k = 0; document.querySelector('#btn-ready').addEventListener('click', () => { k++; }); G.Main = { mode: 'menu' }; G.Abertura.nasce(); return k; }); ok(abriu === 1, `a1 ${w}×${h}: a porta ouvida abriu-se ${abriu} vezes`); ok(!errs.length, `a1 ${w}×${h}, sem figuras: ${errs.slice(0, 3).join(' | ')}`); await ctx.close(); }
 }
 
