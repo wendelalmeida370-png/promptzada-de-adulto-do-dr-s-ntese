@@ -3917,6 +3917,9 @@ for (const f of files) (src[f] || []).forEach((l, k) => { if (/prova-casa/.test(
 // 935. "a luz da casa não se pendura atrás de quem entra" (L-2904i): onde fica a luz única de uma casa — o ocote na parede, a lâmpada no seu suporte — é o umaLuz do dentro3d.js que diz
 { const L = (src['dentro3d.js'] || []).map(semC), i = L.findIndex(l => /^\s*function umaLuz\(/.test(l)), fim = i < 0 ? -1 : L.findIndex((l, k) => k > i && /^ {2}\}\s*$/.test(l)); if (i < 0) fails.push('a luz da casa não se pendura atrás de quem entra: o dentro3d.js não tem mais o umaLuz (regra 935)');
   L.forEach((l, k) => { if (/\b(wallSpots|ringSpots)\(ctx, \w+, 1,/.test(l) && !(k > i && k < fim)) fails.push(`a luz da casa não se pendura atrás de quem entra: dentro3d.js:${k + 1} escolhe o lugar de uma luz só fora do umaLuz (regra 935)`); }); }
+// 936. "o que cresce num prédio cede com ele" (L-2904t): as plantas de um prédio — a relva do telhado, os vasos do terraço, o que cresce no campo — desenham-se no material que lê o
+// corte da cidade (B3.plantMat); no da relva do mundo, ficavam no ar diante do olho da porta quando a parede cedia
+if (!/addMesh\(grp, bg\.plants, MAT\.plantB,/.test((src['realm3d.js'] || []).map(semC).join('\n')) || !/B3\.plantMat = M => \{[\s\S]{0,900}CUTFRAG\.replace/.test((src['build3d.js'] || []).join('\n'))) fails.push('o que cresce num prédio cede com ele: as plantas de um prédio fora do material que lê o corte (B3.plantMat, MAT.plantB; regra 936)');
 
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);

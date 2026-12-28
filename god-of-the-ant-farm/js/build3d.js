@@ -548,6 +548,19 @@ float m3scale(float p) {
     mat.needsUpdate = true;
   };
   B3.glassMat = () => glass;
+  // (the plants on a building — the grass of a turf roof, the pots of a terrace, a field's crop — give way in the town's cut like its walls and its panes: a
+  // material of their own, the grass of the world pays nothing. Left whole, the tufts of a Nordic eave hung before the eye at the door, green spikes in the
+  // air, the log they grow on cut away: L-2904t)
+  B3.plantMat = M => {
+    const m = M.clone();
+    m.onBeforeCompile = (sh, rn) => {
+      M.onBeforeCompile(sh, rn); Object.assign(sh.uniforms, { uCutA: CUTU.a, uCutB: CUTU.b, uCutN: CUTU.n, uCutLo: CUTU.lo, uCutHi: CUTU.hi });
+      sh.vertexShader = 'varying vec3 vGW;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vGW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'varying vec3 vGW;\nuniform vec3 uCutA[' + CUT_N + ']; uniform vec3 uCutB[' + CUT_N + ']; uniform int uCutN; uniform vec3 uCutLo; uniform vec3 uCutHi;\n' + sh.fragmentShader
+        .replace('#include <clipping_planes_fragment>', CUTFRAG.replace(/vPP/g, 'vGW').replace('#ifdef M3CUT', '#if 1') + '#include <clipping_planes_fragment>');
+    };
+    return m;
+  };
   // (the windows light up at night: the hour's light, only seen)
   B3.night = k => { if (glass) glass.emissiveIntensity = k * 0.9; if (k > 0.02) { const t = performance.now(); if (t - paneT > 250 || t < paneT) { paneT = t; B3.paneStep(); } } };
   // the panes of the chunks drawn near, by building: a window is lit at night only with someone awake behind it (G.Atmos.lit,
@@ -4049,7 +4062,12 @@ float m3scale(float p) {
     // (the low hearths of the small houses, till their models come — the interiors 3, B5 —: open, the ash seen in them and the flame over it. By the box of what has no drawing
     // the light of the evening came out of a closed lid, and a flame was seen in the north's houses only: L-2904l)
     'lareira-redonda'(F, it) { const r = Math.min(it.w, it.d) / 2, n = 12; F.cyl(0, 0, 0, r - 0.1, 0.05, IASH, 'soil'); for (let k = 0; k < n; k++) { const a = TAU * k / n; F.box(Math.cos(a) * (it.w / 2 - 0.07), 0, Math.sin(a) * (it.d / 2 - 0.07), 0.14, it.h * (0.5 + F.hv(k) * 0.12), TAU * r / n + 0.01, dim(ICLAY, 0.8 + F.hv(k + 5) * 0.14), 'mud', -a); } },
-    'lareira-baixa'(F, it) { FURN['lareira-redonda'](F, it); },
+    'lareira-baixa'(F, it) { FURN['lareira-redonda'](F, it); }, 'fogo-canto'(F, it) { FURN['lareira-redonda'](F, it); },
+    'forno-cupula'(F, it) { FURN.forno(F, it); }, // (the game's oven, its dome and its mouth to the room)
+    // (the north's long fire where its model, made for the hall's three metres, does not reach — a house's metre —: a kerb of stones, the ash and the embers between them)
+    'fogo-comprido'(F, it) { const { w, d, h } = it, m = Math.max(3, Math.round(w / 0.3)), q = Math.max(1, Math.round((d - 0.28) / 0.3)); F.box(0, 0, 0, w - 0.2, h * 0.38, d - 0.2, IASH, 'soil'); F.box(0, h * 0.38, 0, w * 0.6, 0.03, d * 0.34, IEMBER);
+      for (const s of [0, 1]) { for (let k = 0; k < m; k++) F.box(w * ((k + 0.5) / m - 0.5), 0, (s - 0.5) * (d - 0.14), w / m - 0.012, h * (0.84 + F.hv(k + s * 13) * 0.16), 0.14, dim(ISTONE, 0.8 + F.hv(k + s * 13 + 5) * 0.2), 'stone');
+        for (let k = 0; k < q; k++) F.box((s - 0.5) * (w - 0.14), 0, (d - 0.28) * ((k + 0.5) / q - 0.5), 0.14, h * (0.84 + F.hv(k + s * 13 + 40) * 0.16), (d - 0.28) / q - 0.012, dim(ISTONE, 0.8 + F.hv(k + s * 13 + 45) * 0.2), 'stone'); } },
     'tres-pedras'(F, it) { const r = Math.min(it.w, it.d) / 2; F.cyl(0, 0, 0, r - 0.06, 0.03, IASH, 'soil'); for (let k = 0; k < 3; k++) { const a = TAU * (k / 3 + 0.0833 + F.hv(k) * 0.03); F.box(Math.cos(a) * (r - 0.13), 0, Math.sin(a) * (r - 0.13), 0.19, it.h * 0.78, 0.22, dim(ISTONE, 0.82 + F.hv(k + 3) * 0.16), 'stone', -a); } },
     'lar-redondo'(F, it) { const { w, h } = it; const r = w / 2; F.cyl(0, 0, 0, r - 0.12, h * 0.4, IASH, 'soil'); const n = 16; for (let k = 0; k < n; k++) { const a = TAU * k / n; F.box(Math.cos(a) * (r - 0.16), 0, Math.sin(a) * (r - 0.16), 0.3, h * (0.92 + F.hv(k) * 0.08), TAU * (r - 0.16) / n - 0.02, dim(ISTONE, 0.92 + F.hv(k + 5) * 0.14), 'stone', -a); }
       F.cyl(0, h * 0.4, 0, r * 0.42, 0.05, IEMBER); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4 + 0.3; F.log(Math.cos(a) * r * 0.5, h * 0.4 + 0.06, Math.sin(a) * r * 0.5, -Math.cos(a) * r * 0.5, h * 0.4 + 0.1 + k * 0.03, -Math.sin(a) * r * 0.5, 0.06, IDARK, 'bark'); } },

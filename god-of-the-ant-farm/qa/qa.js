@@ -4785,8 +4785,8 @@
 //     quem tem a sua dorme nela, nunca no chão com outro deitado na sua — salvo quem já lá estava (v.task.lugar) (S2: L-2904g); e a porta das
 //     esteiras (In.esteiras: deitados) diz aberta a que tem alguém, e só essa (S2: L-2904f);
 //   · ninguém dorme sobre a louça: com alguém numa esteira que cobre a de comer (plan.quadro.cobre), a mesa da casa está vazia (S3: L-2904k);
-//   · a planta de uma casa com quadro: o fogo nunca debaixo do jirau (S2), a peça do povo na planta, e nenhuma esteira da noite sobre
-//     uma peça de pé, um lance ou um alçapão (S2)
+//   · a planta de uma casa com quadro: o fogo nunca debaixo do jirau (S2), a peça do povo na planta, nenhuma esteira da noite sobre
+//     uma peça de pé, um lance ou um alçapão, e nada pendurado, à altura de uma cabeça, por cima de onde se anda (S2: L-2904v)
 // QA.casaPlanta(p) → [o que está errado numa planta], para as provas das plantas (qa/casa-planta.js) e para as frentes que vêm depois
 (function () {
   if (!window.QA || !QA.more) return;
@@ -4803,6 +4803,9 @@
     const Q = p.quadro; if (Q) {
       const J = p.levels.find(l => l.kind === 'jirau'), leito = J && p.rooms.find(m => m.lv === J.lv); if (leito) for (const i of de) if (i.lv === Q.lv && queima(i.kind) && cruza(i.r, leito.r, 0.05)) out.push(`o fogo (${i.kind}) debaixo do jirau`);
       if (!p.items.some(i => i.id === Q.heroi)) out.push('um quadro sem a peça do povo');
+      // (o que pende sem parede atrás e sem peça debaixo, mais baixo que uma cabeça: quem passa atravessa-o — L-2904v)
+      const encosta = i => p.walls.some(w => w.lv === i.lv && w.kind !== 'guarda-corpo' && (Math.abs(w.a[1] - w.b[1]) < 1e-6) === (i.r[2] - i.r[0] >= i.r[3] - i.r[1]) && cruza([Math.min(w.a[0], w.b[0]) - w.t / 2, Math.min(w.a[1], w.b[1]) - w.t / 2, Math.max(w.a[0], w.b[0]) + w.t / 2, Math.max(w.a[1], w.b[1]) + w.t / 2], i.r, -0.06));
+      for (const i of p.items) if (i.lv === Q.lv && i.y > 0.3 && i.y < In.BODY.h && !encosta(i) && !de.some(d => d !== i && d.lv === i.lv && !(d.y > 0.3) && d.r[0] < i.r[0] + 0.1 && d.r[2] > i.r[2] - 0.1 && cruza(d.r, i.r, 0))) out.push(`${i.kind} pendurado a ${i.y} m por cima de onde se anda: quem passa atravessa-o`);
     }
     return out;
   };

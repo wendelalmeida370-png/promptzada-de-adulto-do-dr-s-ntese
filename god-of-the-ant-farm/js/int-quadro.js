@@ -40,9 +40,10 @@
 //     What judges it is the eye of the book: the lens of who plays,
 //     0.95 m behind who stopped in the doorway, a pace to the far
 //     side. The way up goes by the side the door says (subidaDe:
-//     the windows stand off it); only where from there that eye
-//     loses the people's piece, their wall or the sign does it go
-//     by the other.
+//     the windows stand off it, and a flight never hides more than
+//     a tenth of the people's piece); only where from there that
+//     eye loses that piece, their wall or the sign does it go by
+//     the other.
 //
 //     { povo, subida, lv, room, espelho: 1 in the mirror, nivel: 1
 //       the Roman's second try, a bench where the table had no wall,
@@ -83,6 +84,7 @@
   const cl = (v, a, b) => Math.max(a, Math.min(b, v));
   const over = (a, b, e) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > (e || 0) + 1e-9 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > (e || 0) + 1e-9;
   const r3 = v => Math.round(v * 1000) / 1000, FIO = 0.001; // (two pieces side by side in a recipe touch: the hair of a shift each has — q.can — is no overlap)
+  const CABECA = In.BODY.h + 0.15; // (what hangs over a way, over a head: L-2904v)
   const FACE = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }, ESPELHO = { S: 'S', N: 'N', E: 'W', W: 'E' };
   const seq = (a, b, s) => { const out = []; if (s > 0) for (let v = a; v <= b + 1e-6; v += s) out.push(r3(v)); else for (let v = a; v >= b - 1e-6; v += s) out.push(r3(v)); return out; };
   // (the middle first, then a little to either side of it, never past what holds it)
@@ -100,11 +102,17 @@
   };
   const caixa = c => [c[0], c[1], c[0] + c[2], c[1] + c[3]], lado = (c, q) => (c[0] < 0.1 ? 'E' : c[0] + c[2] > q.W - 0.1 ? 'D' : 'M'); // (by which wall: E the near one, D the far one, M the middle of the room)
   // the side a way up takes: the near one — the door's own dark corner, §2.1 —, wherever the people's piece, moved no farther than it moves,
-  // leaves that corner and its foot free; else the far one. Told by the door alone, for the windows are opened with the shell, before a piece
-  // is laid (P.janelas); P.quadro tries that side first, so what goes up stands off the windows: before, it stood before one in 353 of 451 (L-2904c)
+  // leaves that corner and its foot free; else the far one. A flight takes it only where the eye still has the people's piece past it, all but a tenth: with the
+  // door in the corner it stood across the Roman's stove (the book's R2 — the same house, the flight by the far wall: L-2904u). Told by the door alone, for the windows are opened with the
+  // shell, before a piece is laid (P.janelas); P.quadro tries that side first, so what goes up stands off the windows: before, it stood before one in 353 of 451 (L-2904c)
+  const degraus = (c, H) => { const [x, y, w, d] = c, out = [], n = Math.max(2, Math.round(H / 0.19)), T = 0.055, nariz = f => H / n + H * f - 0.005; for (let k = 0; k < n; k++) out.push([x + T, y + d * k / n, H * (k + 1) / n - 0.045, x + w - T, y + d * (k + 1) / n, H * (k + 1) / n]);
+    for (const a of [x, x + w - T]) for (let k = 0; k < 14; k++) out.push([a, y + d * k / 14, Math.max(0, nariz(k / 14) - 0.26), a + T, y + d * (k + 1) / 14, Math.min(H, nariz((k + 1) / 14))]); return out; }; // (a flight of so high, step by step and its two strings: one sees between them)
+  // (how much of the people's piece it takes from the eye: rays to its front and, as far as it lies to the eye, to its top — the steps are thin, few rays pass or hit them by luck)
+  const risca = (q, c, H, he) => { const p = he.c, h = he.it.h, E = q.olho, cima = p[3] * Math.max(0, E[2] - h) / Math.max(1, p[1] + p[3] / 2 - E[1]), R = []; for (let i = 0; i < 24; i++) for (let j = 0; j < 9; j++) { const x = p[0] + p[2] * (i + 0.5) / 24, s = (h + cima) * (j + 0.5) / 9; R.push(s < h ? [x, p[1], s] : [x, p[1] + p[3] * (s - h) / cima, h]); }
+    const v = ve(q, [], R); return v ? 1 - ve(q, [{ p: null, b: [c[0], c[1], 0, c[0] + c[2], c[1] + c[3], H], partes: degraus(c, H) }], R) / v : 0; };
   const subidaDe = q => {
-    const S = SOBE[q.sub] ? SOBE[q.sub](q) : []; if (!S.length) return ''; const H = RECEITA[q.povo](q, 0).map((t, k) => (Array.isArray(t.c) && (t.nome === 'heroi' || t.nome === 'fogo') ? (k ? t.c.slice(0, 3) : t.c) : null)).filter(Boolean), so = [q.u - q.dw / 2 - 0.12, 0, q.u + q.dw / 2 + 0.12, 0.85];
-    for (const l of ['E', 'D']) for (const c of S) { const b = caixa(c), pe = [(b[0] + b[2]) / 2 - 0.4, c[1] - 0.8, (b[0] + b[2]) / 2 + 0.4, c[1]]; if (lado(c, q) !== l || c[1] < 0.66 || (l === 'E' && q.sub === 'telhado' && c[1] > 1.3) || over(b, so) || !H.every(c => c.some(h => !over(caixa(h), b) && !over(caixa(h), pe)))) continue; return l; } // (a ladder farther in, past the fire, is no first place: the walls there are the jars' and the altar's)
+    const S = SOBE[q.sub] ? SOBE[q.sub](q) : []; if (!S.length) return ''; const H = RECEITA[q.povo](q, 0).map((t, k) => (Array.isArray(t.c) && (t.nome === 'heroi' || t.nome === 'fogo') ? { h: (t.x && t.x.h) || IT[t.k].h || 0.5, c: k ? t.c.slice(0, 3) : t.c } : null)).filter(Boolean), so = [q.u - q.dw / 2 - 0.12, 0, q.u + q.dw / 2 + 0.12, 0.85];
+    for (const l of ['E', 'D']) for (const c of S) { const b = caixa(c), pe = [(b[0] + b[2]) / 2 - 0.4, c[1] - 0.8, (b[0] + b[2]) / 2 + 0.4, c[1]]; if (lado(c, q) !== l || c[1] < 0.66 || (l === 'E' && q.sub === 'telhado' && c[1] > 1.3) || over(b, so) || !H.every(t => { const h = t.c.find(h => !over(caixa(h), b) && !over(caixa(h), pe)); return h && !(l === 'E' && q.sub === 'lanco' && risca(q, c, q.pe + 0.2, { c: h, it: { h: t.h } }) > 0.1); })) continue; return l; } // (a ladder farther in, past the fire, is no first place: the walls there are the jars' and the altar's)
     return 'D';
   };
   // how each people opens its room to the day — vao: [width, height, sill] of a window by the street and at a side; alta: [width, sill] of the one in the wall
@@ -280,23 +288,29 @@
     quadro(povo, subida, o) {
       o = o || {}; const lv = o.lv || 0, room = o.room !== undefined ? o.room : (this.rooms.find(m => m.lv === lv) || {}).id, R = this.rooms[room]; if (!R || R.circ || !this.entrance) return null;
       const q = this._conta(povo, subida, o, lv, R.r), faz = RECEITA[q.povo], vaos = this._vaos(q, lv, R.r), l = subidaDe(q), lados = l ? [l, l === 'E' ? 'D' : 'E'].concat(q.sub === 'jirau' ? ['M'] : []) : [''], era = this.umAnel, f0 = this._foto(); this.naoCabe = ''; this._longe = -1;
-      this.umAnel = q.flip ? 2 : 1; // (the walk from the street, and the body's places, asked as of the plan made — walks, bodyFits —; 2: in the mirror)
+      this.umAnel = q.flip ? 2 : 1; let melhor = null; // (the walk from the street, and the body's places, asked as of the plan made — walks, bodyFits —; 2: in the mirror)
       for (let nivel = 0; nivel < (NIVEIS[q.povo] || 1); nivel++) for (const [vez, t] of TENTATIVAS.entries()) {
         q.justo = t.justo; const T = faz(q, nivel), mm = T.findIndex(p => p.mesa); if (mm < 0 ? t.mesa === 0 && (t.tudo || t.largo < 99) : false) continue; if (!t.tudo && t.justo && !T.some(p => p.op)) continue; // (the same try as one before it)
         if (!t.mesa && mm > 0) T.splice(T.findIndex(p => p.subida) + 1, 0, T.splice(mm, 1)[0]);
         // (by the side the door says, and — where from there the eye loses the people's piece or the sign, a window stands behind what goes up, or fewer than asked sleep in
         // the room (o.lugares) — by the other, then with the Nile's trunk and the people's piece at their other places, by the side that showed more: the picture that has the most of it all)
         let bom = null; const tenta = (T, s) => {
-          const Q = this._poe(q, T, t, s, vaos, lv, room, o); if (!Q) return null; Q.nivel = nivel; Q.vez = vez; const nota = this._assina(q, Q, vaos), v = Q.visto - (o.lugares ? 0.06 * Math.max(0, o.lugares - this._dormem(lv, room, o)) : 0);
-          if (v >= 1) return nota; if (!bom || v > bom.v + 0.05) { bom = this._guarda(nota, v); bom.s = s; bom.he = Q.postos.find(p => p.nome === 'heroi').c; } this._volta(f0); return null;
+          const Q = this._poe(q, T, t, s, vaos, lv, room, o); if (!Q) return null; Q.nivel = nivel; Q.vez = vez; const nota = this._assina(q, Q, vaos), sono = o.lugares ? Math.max(0, o.lugares - this._dormem(lv, room, o)) : 0, v = Q.visto - 0.06 * sono;
+          if (v >= 1) return nota; if (!bom || v > bom.v + 0.05) { bom = this._guarda(nota, v); bom.s = s; bom.sono = sono; bom.falha = Q.falha; bom.he = Q.postos.find(p => p.nome === 'heroi').c; } this._volta(f0); return null;
         };
         for (const s of lados) { const nota = tenta(T, s); if (nota) return (this.quadroFeito = nota); }
         if (bom) {
           const { s, he: ja } = bom, so = (nome, c) => T.map(p => (p.nome === nome ? Object.assign({}, p, { c }) : p)), tr = T.find(p => p.nome === 'tronco');
-          for (const U of (tr ? [1, 2].map(k => so('tronco', ja => tr.c(ja).slice(k))) : []).concat(T.find(p => p.nome === 'heroi').c.slice(0, 8).filter(c => c !== ja).map(c => so('heroi', [c])))) { const nota = tenta(U, s); if (nota) return (this.quadroFeito = nota); }
+          // (fewer asleep on the floor than asked, in a house of one room: a piece by the walls farther along them, where the floor it leaves is in one piece — the moves that gave a
+          // mat more in the sweep of the doors, L-2904h —, before the rest)
+          const cama = !bom.sono ? [] : [['arca', 9], ['arca', 2], ['banco', 8], ['jarros', 2], ['fogo', 3]].map(([n, k]) => { const p = T.find(p => p.nome === n); return p && so(n, typeof p.c === 'function' ? ja => p.c(ja).slice(k) : p.c.slice(k)); }).filter(Boolean);
+          for (const U of cama.concat(tr ? [1, 2].map(k => so('tronco', ja => tr.c(ja).slice(k))) : [], T.find(p => p.nome === 'heroi').c.slice(0, 8).filter(c => c !== ja).map(c => so('heroi', [c])))) { const nota = tenta(U, s); if (nota) return (this.quadroFeito = nota); }
+          // (where what goes up stands before a window, or across the people's piece, the picture waits for what a looser try gives — a chest a hand shorter, by the side the door says: L-2904u)
+          if (bom.falha) { if (!melhor || bom.v > melhor.v + 0.05) melhor = bom; continue; }
           this._repoe(bom); return (this.quadroFeito = bom.nota);
         }
       }
+      if (melhor) { this._repoe(melhor); return (this.quadroFeito = melhor.nota); }
       this.umAnel = era; return null; // (P.naoCabe: the piece none of whose places would do — the recipe says it)
     },
     // (how many sleep in a room as it is laid: the beds of its pieces, and the mats its floor takes — opened and folded again)
@@ -311,7 +325,9 @@
         passos++; if (pedidos > teto) return false; if (i === T.length) return true; const p = T[i]; if (i > this._longe) { this._longe = i; this.naoCabe = p.nome || 'subida'; }
         if (p.subida) {
           if (!p.c.length) return vai(i + 1);
-          for (const c of p.c.filter(c => lado(c, q) === s).sort((a, b) => diante(a) - diante(b))) { const f = this._foto(); if (!this._sobe(c, q.can(c, i), q.sub, lv, o)) continue; postos.push({ nome: 'subida', c }); const t0 = teto; teto = Math.min(t0, pedidos + t.cada); if (vai(i + 1)) return true; teto = t0; postos.pop(); this._volta(f); }
+          // (first where it stands neither before a window nor across the people's piece: farther from the wall or nearer the street, by the same side)
+          const he = postos.find(k => k.nome === 'heroi'), mau = c => diante(c) + (q.sub === 'lanco' && he && risca(q, c, q.pe + 0.2, he) > 0.1 ? 1 : 0);
+          for (const [, c] of p.c.filter(c => lado(c, q) === s).map(c => [mau(c), c]).sort((a, b) => a[0] - b[0])) { const f = this._foto(); if (!this._sobe(c, q.can(c, i), q.sub, lv, o)) continue; postos.push({ nome: 'subida', c }); const t0 = teto; teto = Math.min(t0, pedidos + t.cada); if (vai(i + 1)) return true; teto = t0; postos.pop(); this._volta(f); }
           return false;
         }
         // (its places in order, those where it would stand between the eye and the people's piece the last: a chest by the street hid the lower half of the brazier behind it)
@@ -344,12 +360,15 @@
     // corner the mats are rolled up in; then the account of it all, for the drawing (plan.quadro), and what of it the eye sees (Q.visto: 1, all it should)
     _assina(q, Q, vaos) {
       const { lv, room, postos } = Q, { W, D, can, olha } = q, he = postos.find(p => p.nome === 'heroi'), h = he.c, sobe = postos.find(p => p.nome === 'subida'); const rolos = this._rolos(q, Q), T0 = this._tapam(q, Q, lv); let T = T0.concat(folhaDe(q, 'perto'));
-      const livre = (k, c, y, a) => { const [fu, fv] = olha(c[4]); return this._livre(k, lv, can(c), fu, fv, y, a); }, pende = (k, c, L, x) => { const [fu, fv] = olha(c[4]); return this.item(k, lv, room, can(c), fu, fv, Object.assign({ niche: 1, y: L.y, h: L.h, casa: 1 }, x || {})); };
+      const livre = (k, c, y, a, alto) => { const [fu, fv] = olha(c[4]); return this._livre(k, lv, can(c), fu, fv, y, a, alto); }, pende = (k, c, L, x) => { const [fu, fv] = olha(c[4]); return this.item(k, lv, room, can(c), fu, fv, Object.assign({ niche: 1, y: L.y, h: L.h, casa: 1 }, x || {})); };
       // the sign, §2.1: before the eye, on the wall over against the door — on the far side of the people's own wall (P) first, as wide as goes —; in the north
-      // under the loft's beam; else at any depth of the far wall; on the near one, behind who comes in, last of all: in 87 doors of 449 it hung there (L-2904d)
+      // from the loft: under its beam where a head passes below it, and under a low one — the north's own houses, their eaves at 2.20 — on its guard, over the beam (hung at
+      // the height of a face over the way to the bench, whoever passed went through it: L-2904v); else at any depth of the far wall; on the near one, behind who comes in,
+      // last of all: in 87 doors of 449 it hung there (L-2904d)
       const sinalDe = P => {
-        let m = null; const tenta = (c, peso, y, a) => { const L = livre('parede-oficio', c, y, a); if (!L) return false; const n = ve(q, T, face(c, L.y, L.y + L.h)) * peso; if (!m || n > m.n + 1e-9) m = { c, L, n }; return n >= 0.9 * peso; };
-        if (q.sub === 'jirau' && q.povo === 'nordico') for (const x of seq(W - 0.95, h[0] + h[2] + 0.2, -0.1)) if (tenta([x, q.jir - 0.08, 0.9, 0.08, 'S'], 1, r3(q.viga - 0.4), 0.4)) return m;
+        let m = null; const tenta = (c, peso, y, a, alto) => { const L = livre('parede-oficio', c, y, a, alto); if (!L) return false; const n = ve(q, T, face(c, L.y, L.y + L.h)) * peso; if (!m || n > m.n + 1e-9) m = { c, L, n }; return n >= 0.9 * peso; };
+        if (q.sub === 'jirau' && q.povo === 'nordico') { const J = this.levels.find(l => l.kind === 'jirau'), leito = J ? r3(J.y - this.lvl(lv).y) : 0, baixo = q.viga - 0.4 < CABECA - 1e-6;
+          for (const x of seq(W - 0.95, h[0] + h[2] + 0.2, -0.1)) if (baixo ? tenta([x, q.jir - 0.11, 0.9, 0.08, 'S'], 1, r3(leito + 0.02), 0.55, leito + 0.9) : tenta([x, q.jir - 0.08, 0.9, 0.08, 'S'], 1, r3(q.viga - 0.4), 0.4)) return m; }
         const cheio = (P && P[4] === 'S' ? [P] : []).concat(postos.filter(p => p.it && p.c[1] + p.c[3] > D - 0.06 && (p.nome === 'altar' || p.it.h > 1)).map(p => p.c)).map(c => [c[0] - 0.05, c[0] + c[2] + 0.05]).sort((a, b) => a[0] - b[0]);
         const L = []; let a = 0.05; for (const [x0, x1] of cheio.concat([[W - 0.05, 99]])) { if (x0 - a >= 0.8 - 1e-6) L.push([a, x0]); a = Math.max(a, x1); }
         for (const [x0, x1] of L.reverse()) for (const w of [...new Set([1.1, 1.0, 0.9, 0.8].map(w => r3(Math.min(w, x1 - x0))))]) for (const x of [r3((x0 + x1 - w) / 2), r3(x1 - w), x0, ...seq(r3(x1 - w - 0.1), x0, -0.1)]) if (tenta([x, D - 0.08, w, 0.08, 'S'], 1)) return m;
@@ -368,7 +387,9 @@
       // the way of who comes in (on the other it stood across nine ways in ten into the room), unless the far one hides clearly less. It was a coin's (P.door): D-1496
       const R = rosto(he, 10), S = a.s ? face(a.s.c, a.s.L.y, a.s.L.y + a.s.L.h, 12, 5) : null, visto = f => { T = T0.concat(folhaDe(q, f)); return [ve(q, T, R, he), S ? ve(q, T, S) : 0]; }; let v = visto('perto'), folha = 'perto'; if (2 * v[0] + v[1] < 2.7) { const l = visto('longe'); if (2 * l[0] + l[1] > 2 * v[0] + v[1] + 0.1) { v = l; folha = 'longe'; } }
       const d = this.doors[this.entrance.door], r = this.rooms[room].r, xa = this.ptOn(d.wall, d.at - d.w / 2)[0] - r[0], esq = (q.flip ? W - xa : xa) < q.u; d.hinge = esq === (folha === 'perto') ? 'a' : 'b';
-      Q.visto = (Math.min(1, v[0] / 0.66) + Math.min(1, v[1] / 0.75)) / 2 - (v[0] < 0.6 ? 0.3 : 0) - (v[1] < 0.5 ? 0.3 : 0) - (sobe && diantede(sobe.c, q, vaos) ? 0.2 : 0) - (kp && !parede ? 0.3 : 0);
+      const cruza = sobe && q.sub === 'lanco' ? risca(q, sobe.c, (T0.find(o => o.p === sobe) || { b: [] }).b[5] || q.pe, he) : 0;
+      Q.falha = (sobe && diantede(sobe.c, q, vaos) ? 1 : 0) + (cruza > 0.1 ? 1 : 0); // (what goes up before a window, across the people's piece, or both)
+      Q.visto = (Math.min(1, v[0] / 0.66) + Math.min(1, v[1] / 0.75)) / 2 - (v[0] < 0.6 ? 0.3 : 0) - (v[1] < 0.5 ? 0.3 : 0) - 0.2 * Q.falha - (kp && !parede ? 0.3 : 0);
       return { povo: q.povo, subida: q.sub, heroi: he.it, nivel: Q.nivel, vez: Q.vez, falta, espelho: q.flip ? 1 : 0, passos: Q.passos, lv, room, rolos, sinal, parede, folha, postos: Object.fromEntries(postos.filter(p => p.it).map(p => [p.nome, p.it])) };
     },
     // (what stands between the eye and the walls of a picture, in boxes [x0, y0, z0, x1, y1, z1] with whose they are: the pieces, the way up — step by step, rung by
@@ -376,7 +397,7 @@
     _tapam(q, Q, lv) {
       const out = []; for (const p of Q.postos) { const [x, y, w, d] = p.c; if (p.it) { if (p.it.h > 0.05) out.push({ p, b: [x, y, 0, x + w, y + d, p.it.h] }); continue; }
         const s = this.stairs.find(s => s.lv0 === lv && s.kind !== 'degraus'), yl = l => (this.lvl(l) || { y: 0 }).y, H = s ? yl(s.lv1) - yl(lv) : 2.5, cx = (x0, y0, z0, x1, y1, z1) => partes.push([x0, y0, z0, x1, y1, z1]), partes = []; let topo = H;
-        if (q.sub === 'lanco') { const n = Math.max(2, Math.round(H / 0.19)), T = 0.055, nariz = f => H / n + H * f - 0.005; for (let k = 0; k < n; k++) cx(x + T, y + d * k / n, H * (k + 1) / n - 0.045, x + w - T, y + d * (k + 1) / n, H * (k + 1) / n); for (const a of [x, x + w - T]) for (let k = 0; k < 14; k++) cx(a, y + d * k / 14, Math.max(0, nariz(k / 14) - 0.26), a + T, y + d * (k + 1) / 14, Math.min(H, nariz((k + 1) / 14))); }
+        if (q.sub === 'lanco') partes.push(...degraus(p.c, H));
         else { topo = q.sub === 'jirau' ? H + 0.9 : H; const n = Math.max(2, Math.round(topo / 0.28)), a = f => y + 0.08 + (d - 0.16) * f; for (let k = 0; k < 14; k++) for (const e of [x + 0.03, x + w - 0.09]) cx(e, a(k / 14) - 0.02, topo * k / 14, e + 0.06, a((k + 1) / 14) + 0.02, topo * (k + 1) / 14); for (let k = 1; k < n; k++) cx(x + 0.06, a(k / n) - 0.02, topo * k / n - 0.02, x + w - 0.06, a(k / n) + 0.02, topo * k / n + 0.02); }
         out.push({ p, b: [x, y, 0, x + w, y + d, topo], partes }); }
       const cx = (l, f, z0, z1) => out.push({ p: null, b: [q.u - l / 2, -q.fora - f / 2, z0, q.u + l / 2, -q.fora + f / 2, z1] }); cx(0.46, 0.24, 0.85, 1.45); cx(0.36, 0.22, 0, 0.85); cx(0.17, 0.2, 1.45, 1.72);
@@ -388,10 +409,10 @@
       for (const c of paredes(q, Q.postos.filter(p => p.it), 0.75, 0.22, 'REDF', 1)) { const rr = q.can(c); if (F.solid.some(it => over(rr, it.r)) || F.mats.some(it => over(rr, it.r)) || F.zones.some(z => over(rr, z))) continue; const [fu, fv] = q.olha(c[4]); this.zone(Q.lv, rr); return { r: rr, face: [fu, fv] }; }
       return null;
     },
-    // where a piece hangs on a wall at rr — y over the floor, the catalogue's or the one asked —: { y, h }, as high as goes under the ceiling; or null — on an
+    // where a piece hangs on a wall at rr — y over the floor, the catalogue's or the one asked —: { y, h }, as high as goes under the ceiling (alto: one of its own, the top of a loft's guard); or null — on an
     // opening of its wall, behind what stands as high before it, in the head of who climbs
-    _livre(kind, lv, rr, fu, fv, y, h) {
-      const D = IT[kind], eu = this.lvl(lv), teto = Math.min(this.headOver(lv, rr), (eu && eu.h) || Infinity), Y = y === undefined ? D.y : y; let H = h || D.h; if (Y + H > teto + 0.005) { H = r3(teto - Y); if (H < 0.5) return null; }
+    _livre(kind, lv, rr, fu, fv, y, h, alto) {
+      const D = IT[kind], eu = this.lvl(lv), teto = alto || Math.min(this.headOver(lv, rr), (eu && eu.h) || Infinity), Y = y === undefined ? D.y : y; let H = h || D.h; if (Y + H > teto + 0.005) { H = r3(teto - Y); if (H < 0.5) return null; }
       const across = fv !== 0; const F = this.floorOf(lv);
       for (const ho of this.holes) { const w = this.walls[ho.wall]; if (w.lv !== lv) continue; const hz = Math.abs(w.a[1] - w.b[1]) < 1e-6; if (hz !== across) continue; const edge = across ? (fv > 0 ? rr[1] : rr[3]) : fu > 0 ? rr[0] : rr[2]; if (Math.abs((across ? w.a[1] : w.a[0]) - edge) > w.t / 2 + 0.06) continue;
         const p = this.ptOn(ho.wall, ho.at), m = across ? p[0] : p[1]; const a0 = across ? rr[0] : rr[1], a1 = across ? rr[2] : rr[3]; if (m + ho.w / 2 + 0.06 > a0 && m - ho.w / 2 - 0.06 < a1 && ho.sill < Y + H && ho.sill + ho.h > Y) return null; }
@@ -421,7 +442,7 @@
       const mm = v => Math.round(v * 1000), A = r.map(mm), vira = this.umAnel === 2, esp = z => (vira ? [A[0] + A[2] - z[2], z[1], A[0] + A[2] - z[0], z[3]] : z), H = duro.map(z => esp(z.map(mm)));
       const lugares = (kind, [mw, md]) => {
         const out = []; for (const [w, d] of [[mm(mw), mm(md)], [mm(md), mm(mw)]]) for (let u = A[0]; u <= A[2] - w; u += 50) um: for (let v = A[1]; v <= A[3] - d; v += 50) {
-          const x = u + w, y = v + d; for (const z of H) if (Math.min(x, z[2]) > Math.max(u, z[0]) && Math.min(y, z[3]) > Math.max(v, z[1])) continue um;
+          const x = u + w, y = v + d; for (const z of H) if (Math.min(x, z[2]) > Math.max(u, z[0]) && Math.min(y, z[3]) > Math.max(v, z[1])) { v = A[1] + Math.ceil((z[3] - A[1]) / 50) * 50 - 50; continue um; } // (on past the piece it is on, not a hand at a time)
           const c = esp([u, v, x, y]).map(k => k / 1000); if (R.circ && !In.inCirc(c, R.circ, -In.FLEX)) continue; if (this.headOK && !this.headOK(lv, c, kind)) continue; if (chega(c)) out.push(u, v, x, y);
         }
         return out;

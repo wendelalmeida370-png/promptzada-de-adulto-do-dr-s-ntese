@@ -21,7 +21,7 @@
 //      quem fica de pé nunca dentro da esteira de quem dorme; o corpo parado numa esteira: não é dada; um save no meio da noite, cada um na sua;
 //      um que morre na esteira; a casa que cai com todos dentro
 //   c7 o caminho desenhado de quem anda na noite dá a volta às esteiras de quem dorme, onde a planta a tem (ESTRAGA=1: o caminho sempre a direito — a prova da prova: cai)
-//   c6 o verificador vê: a esteira sobre um banco, sobre a escada, junto do fogo; o fogo sob o jirau; alguém parado na esteira de quem dorme; a
+//   c6 o verificador vê: a esteira sobre um banco, sobre a escada, junto do fogo; o fogo sob o jirau; o sinal à altura da cara; alguém parado na esteira de quem dorme; a
 //      esteira de quem dorme dita enrolada; o dono no chão com outro na sua; a louça posta debaixo de quem dorme
 //   c9 a casa cheia: seis, oito e doze da mesma casa (quatro, seis e oito na de uma sala só), os mais novos primeiro e os mais velhos primeiro, em portas dos seis povos: todos com lugar, cada um
 //      na sua esteira antes de alguém se deitar na de outro, e a porta das esteiras a dizer as que têm gente
@@ -41,11 +41,11 @@ const dorme = p => p.items.filter(i => i.noite).reduce((a, i) => a + (i.kind ===
 const mal = p => (p.errs || []).concat(p.items ? QA.casaPlanta(p) : []);
 // (what the eye of the book does not see of it: qa/casa-olho.js)
 const COM = { romano: 1, grego: 1, egipcio: 1, classico: 1 }; // (the peoples with a wall of their own over their piece)
-const olhar = (p, m) => { const out = [], v = O.ve(p); if (v.heroi < 60) out.push(`da peça do povo o olho vê ${v.heroi} em 100`); if (v.sinal === null) out.push('sem o lugar do sinal'); else if (v.sinal < 50) out.push(`do sinal o olho vê ${v.sinal} em 100`); if (COM[p.quadro.povo] && v.parede === null) out.push('sem a parede do povo'); for (const d of O.diante(p)) out.push(`${d.oque} diante de uma janela`); if (m) { m.heroi = Math.min(m.heroi || 100, v.heroi); m.sinal = Math.min(m.sinal || 100, v.sinal || 0); } return out; };
+const olhar = (p, m) => { const out = [], v = O.ve(p); if (v.heroi < 60) out.push(`da peça do povo o olho vê ${v.heroi} em 100`); if (v.sinal === null) out.push('sem o lugar do sinal'); else if (v.sinal < 50) out.push(`do sinal o olho vê ${v.sinal} em 100`); if (COM[p.quadro.povo] && v.parede === null) out.push('sem a parede do povo'); if (v.fogo > 10) out.push(`a subida risca a peça do povo: ${v.fogo} em 100 dela`); for (const d of O.diante(p)) out.push(`${d.oque} diante de uma janela`); if (m) { m.risca = Math.max(m.risca || 0, v.fogo); m.heroi = Math.min(m.heroi || 100, v.heroi); m.sinal = Math.min(m.sinal || 100, v.sinal || 0); } return out; };
 // (the smallest room of the day each people's recipe makes, by the way up: asked of it house by house — ONLY=c0, which says so when one of them is smaller than this table
 // has it —, and of the doors of the two ready towns, c2; the north's rooms are a hand and a half less deep than wide: «long»)
 const MENOR = { romano: { terreo: 3.38, jirau: 3.14, lanco: 3.18 }, grego: { terreo: 3.32, jirau: 3.08, lanco: 3.14 }, egipcio: { terreo: 3.18, telhado: 2.92, lanco: 2.98 }, asteca: { terreo: 3.38, jirau: 3.38, telhado: 3.0, lanco: 2.96 },
-  nordico: { terreo: 3.38, jirau: 3.32, lanco: 3.4 }, classico: { terreo: 3.36, jirau: 3.28, lanco: 3.28 } };
+  nordico: { terreo: 3.32, jirau: 3.32, lanco: 3.4 }, classico: { terreo: 3.36, jirau: 3.28, lanco: 3.28 } };
 const menor = (povo, sub) => MENOR[povo][sub], fundo = (povo, sub, W) => (In.TRAD[povo].long && W === menor(povo, sub) ? r2(W - 0.28) : W);
 const lote = (W, D) => (Math.max(W, D) > 3.45 ? 2 : 1); // (a room of more than three and a half, with its walls, is a house of a lot of two)
 // (what a people's picture holds, by the names of js/int-quadro.js, and what a room may not have the walls for)
@@ -72,7 +72,7 @@ if (want('c1')) {
   vazio(); const out = [], conta = {}, sem = [], m = {}; let n = 0;
   for (const povo of C.POVOS) for (const sub of SOBEM[povo]) { const w0 = menor(povo, sub); for (const W of TUDO ? [w0, 3.6, 4.2] : [w0, 4.2]) { const D = fundo(povo, sub, W), a = 0.45 + 0.02, b = W / 2, N = TUDO ? 8 : 3; // (the other half is the mirror: c3)
     for (let k = 0; k <= N; k++) { const u = a + (b - a) * k / N, p = casa(povo, W, D, u, sub), tag = `${povo} ${sub} ${W} porta ${r2(u)}`; n++; const q = conta[povo] = conta[povo] || [0, 0]; q[1]++; if (!p.quadro) { sem.push(tag + ' (' + p.errs[0] + ')'); continue; } q[0]++; for (const e of mal(p).slice(0, 1).concat(olhar(p, m))) out.push(`${tag}: ${e}`); } } } // (and three sleep in it at the least: the shack's own beds, which the validator asks)
-  ok('c1 a porta varrida', !out.length && !sem.length, `${n} casas; ${Object.entries(conta).map(([k, q]) => `${k} ${q[0]}/${q[1]}`).join(', ')} · o olho vê ao menos ${m.heroi} em 100 da peça do povo, ${m.sinal} do sinal${sem.length ? ' · sem quadro: ' + some(sem) : ''}${out.length ? ' · ' + some(out) : ''}`);
+  ok('c1 a porta varrida', !out.length && !sem.length, `${n} casas; ${Object.entries(conta).map(([k, q]) => `${k} ${q[0]}/${q[1]}`).join(', ')} · o olho vê ao menos ${m.heroi} em 100 da peça do povo, ${m.sinal} do sinal; a subida tapa da peça no máximo ${m.risca}${sem.length ? ' · sem quadro: ' + some(sem) : ''}${out.length ? ' · ' + some(out) : ''}`);
 }
 // ---------------------------------------------------------------- c2
 if (want('c2')) {
@@ -85,7 +85,7 @@ if (want('c2')) {
     // (as the house of six, by the engine's whole law — its beds, a metre and a half of floor a head —: how many it refuses, and for what)
     const c = C.planta(q0); if (!c.ok) { recusadas++; const w = c.errs[0].replace(/[\d.,]+/g, '#'); recusa[w] = (recusa[w] || 0) + 1; } });
   const teto = TUDO ? 34 : 7; if (recusadas > teto) out.push(`o motor recusa ${recusadas} como casa de seis (eram ${teto})`);
-  ok('c2 as portas de verdade', !out.length && !sem.length, `${n - sem.length} de ${n} com o seu quadro${sem.length ? ' · sem: ' + some(sem) : ''}${out.length ? ' · ' + some(out) : ''} · o olho vê ao menos ${m.heroi} em 100 da peça do povo, ${m.sinal} do sinal · dormem nas esteiras ${Object.entries(soma).map(([k, s]) => `${k} ${r2(s[0] / s[1])}`).join(', ')} · sem uma peça das que podem faltar: ${Object.entries(soma).filter(([, s]) => s[2]).map(([k, s]) => `${k} ${s[2]} de ${s[1]}`).join(', ') || 'nenhuma'} · a folha da porta no batente de longe em ${Object.values(soma).reduce((a, s) => a + s[3], 0)} · como casa de seis o motor recusa ${recusadas}: ${JSON.stringify(recusa)}`);
+  ok('c2 as portas de verdade', !out.length && !sem.length, `${n - sem.length} de ${n} com o seu quadro${sem.length ? ' · sem: ' + some(sem) : ''}${out.length ? ' · ' + some(out) : ''} · o olho vê ao menos ${m.heroi} em 100 da peça do povo, ${m.sinal} do sinal; a subida tapa da peça no máximo ${m.risca} · dormem nas esteiras ${Object.entries(soma).map(([k, s]) => `${k} ${r2(s[0] / s[1])}`).join(', ')} · sem uma peça das que podem faltar: ${Object.entries(soma).filter(([, s]) => s[2]).map(([k, s]) => `${k} ${s[2]} de ${s[1]}`).join(', ') || 'nenhuma'} · a folha da porta no batente de longe em ${Object.values(soma).reduce((a, s) => a + s[3], 0)} · como casa de seis o motor recusa ${recusadas}: ${JSON.stringify(recusa)}`);
 }
 // ---------------------------------------------------------------- c3
 if (want('c3')) {
@@ -100,7 +100,7 @@ if (want('c3')) {
     if (A.length !== B.length || A.some(a => !B.some(b => par(a, b)))) out.push(tag + ': o espelho não é o mesmo'); if (p.quadro.espelho || !e.quadro.espelho) out.push(tag + ': o espelho não se diz');
     const J = vaos(p), K = vaos(e); if (J.length !== K.length || J.some(a => !K.some(b => a.lv === b.lv && Math.abs(L - b.x - a.x) < 0.03 && ['z', 's', 'w', 'h'].every(k => Math.abs(a[k] - b[k]) < 0.03)))) out.push(tag + ': as janelas não se espelham');
     const f = q => q.doors[q.entrance.door].hinge; if (p.quadro.folha !== e.quadro.folha || f(p) === f(e)) out.push(`${tag}: a folha da porta não se espelha (${p.quadro.folha} ${f(p)}, ${e.quadro.folha} ${f(e)})`); }
-  ok('c3 o olhar e o espelho', !out.length && n > 50, `${n} casas e os seus espelhos; o olho vê ao menos ${m.heroi} em 100 da peça do povo, ${m.sinal} do sinal${out.length ? ' · ' + some(out) : ''}`);
+  ok('c3 o olhar e o espelho', !out.length && n > 50, `${n} casas e os seus espelhos; o olho vê ao menos ${m.heroi} em 100 da peça do povo, ${m.sinal} do sinal; a subida tapa da peça no máximo ${m.risca}${out.length ? ' · ' + some(out) : ''}`);
 }
 // ---------------------------------------------------------------- c9
 if (want('c9')) {
@@ -172,15 +172,16 @@ if (want('c7')) {
 if (want('c6')) {
   const ve = [], b = nova({ u: 1.4, casais: 1 }), p = b && In.plan(b); if (!p || !p.ok) ve.push('a casa da prova não se armou: ' + JSON.stringify(p && p.errs)); else {
     const cl = () => { const q = Object.assign({}, p); q.items = p.items.map(i => Object.assign({}, i, { r: i.r.slice() })); q.levels = p.levels.map(l => Object.assign({}, l)); q.rooms = p.rooms.map(m => Object.assign({}, m, { r: m.r.slice() })); return q; }; if (QA.casaPlanta(p).length) ve.push('acusou uma casa boa: ' + QA.casaPlanta(p)[0]);
-    const caso = (w, f, re) => { const q = cl(); f(q); if (!QA.casaPlanta(q).some(x => re.test(x))) ve.push(w); }; const N = q => q.items.find(i => i.noite), de = (q, k) => q.items.find(i => new RegExp(k).test(i.kind) && !i.niche);
+    const caso = (w, f, re) => { const q = cl(); f(q); if (!QA.casaPlanta(q).some(x => re.test(x))) ve.push(w); }; const N = q => q.items.find(i => i.noite), de = (q, k) => q.items.find(i => new RegExp(k).test(i.kind) && !i.niche), de0 = (q, k) => q.items.find(i => i.kind === k);
     caso('sobre um banco', q => { const c = de(q, 'banco'), n = N(q); n.lv = c.lv; n.r = [c.r[0], c.r[1], c.r[0] + 0.7, c.r[1] + 1.8]; }, /sobre banco/); caso('sobre a escada', q => { const s = q.stairs[0], n = N(q); n.lv = s.lv0; n.r = s.r.slice(); }, /sobre a escada/);
     caso('junto do fogo', q => { const f = de(q, 'lareira'), n = N(q); n.lv = f.lv; n.r = [f.r[2] + 0.05, f.r[1], f.r[2] + 0.75, f.r[1] + 1.8]; }, /do fogo/); caso('o fogo sob o jirau', q => { q.levels.find(l => l.lv === 1).kind = 'jirau'; }, /debaixo do jirau/);
+    caso('o sinal à altura da cara, um passo para dentro da porta', q => { const s = de0(q, 'parede-oficio'), e = q.entrance, z = q.rooms.find(m => m.lv === 0).r[3] - 0.9; s.r = [e.x - 0.45, z - 0.08, e.x + 0.45, z]; s.y = 1.4; }, /quem passa atravessa-o/);
     const L = gente.slice(0, 3); L.forEach(v => poe(v, b, 1)); L[2].sleeping = false; G.S.clock += 0.01; const real = In.places; const by = real(b).by, D = [...by].find(([, q]) => q.it && q.it.noite); if (!D) ve.push('ninguém se deitou'); else { const m = new Map(by); m.set(L[2].id, { b, lv: D[1].lv, x: (D[1].it.r[0] + D[1].it.r[2]) / 2, z: (D[1].it.r[1] + D[1].it.r[3]) / 2, it: null }); In.places = q => (q === b ? { by: m, with: new Map() } : real(q)); const e = []; for (let k = 0; k < 40 && !e.length; k++) QA.casa((s, v, t) => { if (/parado dentro/.test(t)) e.push(t); }, G.S); In.places = real; if (!e.length) ve.push('alguém parado na esteira de quem dorme');
       // (what a door that lies would say: the mat of who sleeps said rolled up; its owner on the floor with another on it; the dishes laid under who sleeps)
       const acusa = re => { const e = []; for (let k = 0; k < 40 && !e.length; k++) QA.casa((s, v, t) => { if (re.test(t)) e.push(t); }, G.S); return e.length; }; if (acusa(/L-2904[fgk]/)) ve.push('acusou uma noite boa');
       { const era = In.esteiras; In.esteiras = b => era(b).map(e => Object.assign({}, e, { deitados: [] })); if (!acusa(/diz enrolada/)) ve.push('a esteira de quem dorme dita enrolada'); In.esteiras = era; }
       { const O2 = [...by].filter(([, q]) => q.it && q.it.noite); if (O2.length > 1) { const [[a, qa], [c]] = O2, m = new Map(by); m.set(c, Object.assign({}, qa)); m.set(a, Object.assign({}, qa, { it: null, item: null, x: -9, z: -9 })); In.places = q => (q === b ? { by: m, with: new Map() } : real(q)); if (!acusa(/deitado na sua esteira/)) ve.push('o dono no chão, com outro na sua esteira'); In.places = real; } else ve.push('menos de dois nas esteiras'); }
       { const it = D[1].it, m = p.items.find(i => !i.noite && !i.niche), era = p.quadro.cobre, W = G.Atmos.within, { r, lv } = m; p.quadro.cobre = [m.id]; m.r = it.r.slice(); m.lv = it.lv; G.Atmos.within = b => Object.assign({}, W(b), { casa: Object.assign({}, G.Atmos.CASA, { mesa: [{ k: 'tigela' }] }) }); if (!acusa(/sobre a louça/)) ve.push('a louça debaixo de quem dorme'); p.quadro.cobre = era; m.r = r; m.lv = lv; G.Atmos.within = W; } } }
-  ok('c6 o verificador vê', !ve.length, ve.length ? 'não viu: ' + some(ve) : 'a esteira sobre um banco, sobre a escada e junto do fogo, o fogo sob o jirau, alguém parado na esteira de quem dorme, a dita enrolada com alguém nela, o dono no chão com outro na sua, a louça debaixo de quem dorme');
+  ok('c6 o verificador vê', !ve.length, ve.length ? 'não viu: ' + some(ve) : 'a esteira sobre um banco, sobre a escada e junto do fogo, o fogo sob o jirau, o sinal pendurado à altura da cara, alguém parado na esteira de quem dorme, a dita enrolada com alguém nela, o dono no chão com outro na sua, a louça debaixo de quem dorme');
 }
 console.log(fails.length ? `FALHOU (${fails.join(', ')})` : 'PASSOU'); process.exit(fails.length ? 1 : 0);
