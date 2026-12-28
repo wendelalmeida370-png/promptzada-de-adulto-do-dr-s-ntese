@@ -830,7 +830,7 @@
   R3.setDepth = k => { if (scene) scene.scale.y = k; };
   R3.frame = function (rdt, focus, budget) {
     if (!R3.on || !renderer) return;
-    G.Medidor.comeca(); U.time.value += rdt; G.Niveis.quadro();
+    G.Medidor.comeca(); U.time.value += rdt; G.Niveis.quadro(rdt);
     // (the hour's light, the sky, the air; the sun's picture of the shadows round the focus: the sky's — ceu3d.js, 21d)
     const LK = G.Ceu3D.light(focus);
     // (the water: the key light on it, the sky's light on it, the bed under it)

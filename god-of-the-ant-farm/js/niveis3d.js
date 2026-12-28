@@ -63,10 +63,14 @@
   Nv.degrau = degrau;
   // who had which step — by the id the world gives both people and beasts —, and in which frame it was said. ONE ANSWER A FRAME: the body,
   // the head, the hair, the clothes and the shadow of somebody each ask with a distance of their own, and all are told the same (D-1410)
-  const MEM = new Map(); let quadro = 0;
-  const memo = id => { let m = MEM.get(id); if (!m) MEM.set(id, m = { l: -1, f: -1, fora: false }); return m; };
+  const MEM = new Map(); let quadro = 0, agora = 0;
+  const memo = id => { let m = MEM.get(id); if (!m) MEM.set(id, m = { l: -1, f: -1, t: -9, p: -1, fora: false }); return m; };
+  // (t: when it last changed step; p: the step its distance asked for. Whoever has just changed keeps the new step for FICAM seconds, whichever way it went: in a square where everybody
+  // runs, the few dear places of the Leve went from hand to hand, and somebody lost one and had it back six frames later. When the eye jumps — what is asked goes two steps in one
+  // frame —, or a wall leaves the front of somebody, the step is taken at once: L-2811b)
+  const FICAM = Nv.FICAM = 0.6; const muda = (m, l) => { if (l !== m.l && l >= 0 && m.l >= 0) m.t = agora; m.l = l; m.f = quadro; };
   // a new frame: what was said of everybody may be said again (whom nobody asked for in ten seconds is forgotten)
-  Nv.quadro = function () { quadro++; vagas(); if (quadro % 600 === 0) for (const [id, m] of MEM) if (quadro - m.f > 600) MEM.delete(id); return quadro; };
+  Nv.quadro = function (rdt) { quadro++; agora += rdt > 0 ? Math.min(rdt, 0.1) : 1 / 30; vagas(); if (quadro % 600 === 0) for (const [id, m] of MEM) if (quadro - m.f > 600) MEM.delete(id); return quadro; };
   // de(v, d) → the name of the step of v (a person, a beast, or an id) at d metres from the eye. tamanho: a beast's height at the
   // shoulder or its length in metres, over a person's (a bear is itself from farther)
   Nv.de = function (v, d, tamanho) { return NOMES[Nv.nivel(v, d, tamanho)] || null; }; // (null: no place left for them in this frame — reparte's)
@@ -91,22 +95,24 @@
   const arruma = L => { for (let i = 1; i < L.length; i++) { const p = L[i]; let j = i - 1; while (j >= 0 && (L[j].o > p.o || (L[j].o === p.o && L[j].id > p.id))) { L[j + 1] = L[j]; j--; } L[j + 1] = p; } };
   Nv.reparte = function (lista) {
     const q = Q(), k = q ? q.lod : 1, cap = ESCADA.quantos[qn()]; cheio.fill(0); PED.length = 0; let at = 0; const DITO = [0, 0, 0, 0, 0], FORA = [];
-    for (let i = 0; i < lista.length; i++) { const e = lista[i], m = memo(e[1].id); if (m.f === quadro) { if (m.l >= 0) DITO[m.l]++; continue; } m.fora = e[2] === false; if (m.fora) { FORA.push(m); continue; } const d = Math.sqrt(e[0]); PED.push({ m, l: degrau(m.l < 0 ? 0 : m.l, d, k), d, o: d, id: e[1].id, era: m.l }); }
+    for (let i = 0; i < lista.length; i++) { const e = lista[i], m = memo(e[1].id); if (m.f === quadro) { if (m.l >= 0) DITO[m.l]++; continue; } m.fora = e[2] === false; if (m.fora) { FORA.push(m); continue; } const d = Math.sqrt(e[0]); let l = degrau(m.l < 0 ? 0 : m.l, d, k); const preso = m.l >= 0 && agora - m.t < FICAM && Math.abs(l - m.p) < 2; m.p = l; if (preso) l = m.l; PED.push({ m, l, d, o: d, id: e[1].id, era: m.l, preso }); }
     for (let l = 0; l < 5 && at < PED.length; l++) {
       // (who asks for this step or could not have a better one, before those who ask for a farther one)
-      const F = ESCADA.folga[l] || ESCADA.folga[3]; const PEDEM = RESTO; PEDEM.length = 0; const LONGE = []; for (let i = at; i < PED.length; i++) { const p = PED[i]; if (p.l <= l) { p.o = p.d - (p.era >= 0 && p.era <= l ? F : 0); PEDEM.push(p); } else LONGE.push(p); }
+      const F = ESCADA.folga[l] || ESCADA.folga[3]; const PEDEM = RESTO; PEDEM.length = 0; const LONGE = []; for (let i = at; i < PED.length; i++) { const p = PED[i]; if (p.l <= l) { p.o = p.d - (p.preso ? 1e3 : p.era >= 0 && p.era <= l ? F : 0); PEDEM.push(p); } else LONGE.push(p); }
       if (PEDEM.length > cap[l]) arruma(PEDEM); const n = Math.min(Math.max(0, cap[l] - DITO[l]), PEDEM.length);
-      for (let i = 0; i < n; i++) { PEDEM[i].m.l = l; PEDEM[i].m.f = quadro; } cheio[l] = n;
+      for (let i = 0; i < n; i++) muda(PEDEM[i].m, l); cheio[l] = n;
       RESTO = PED; PED = PEDEM; for (const p of LONGE) PED.push(p); at = n;
     }
     for (let i = at; i < PED.length; i++) { PED[i].m.l = -1; PED[i].m.f = quadro; } PED.length = RESTO.length = 0; // (no place left: not drawn)
-    for (const m of FORA) { m.l = cheio[4] + DITO[4] < cap[4] ? 4 : -1; m.f = quadro; if (m.l === 4) cheio[4]++; } for (let l = 0; l < 5; l++) cheio[l] += DITO[l];
+    for (const m of FORA) { m.t = -9; m.l = cheio[4] + DITO[4] < cap[4] ? 4 : -1; m.f = quadro; if (m.l === 4) cheio[4]++; } for (let l = 0; l < 5; l++) cheio[l] += DITO[l];
     return cheio.slice();
   };
   // is anything of a body of so many metres, its feet at X, Y, Z of the drawing, shown by the room the eye is in? (in the open air: yes)
   Nv.ve = (X, Y, Z, alto, largo) => { const f = G.Realm && G.Realm.vista, r = largo || 0.6; return !f || f(X - r, Y - 0.2, Z - r, X + r, Y + (alto || 2), Z + r); };
   Nv.fora = v => { const m = MEM.get(typeof v === 'object' ? v.id : v); return !!m && m.f === quadro && !!m.fora; }; // (who was dealt as not seen, in this frame: drawn for the sun's shadow alone)
-  Nv.conta = () => { const n = [0, 0, 0, 0, 0]; for (const m of MEM.values()) if (m.f === quadro && m.l >= 0) n[m.l]++; return n; };
+  // how many people of this frame are in each step (today's bodies do not ask here: theirs are counted where they are drawn, by the new names, and the crowd's figures after them)
+  Nv.conta = () => { const n = [0, 0, 0, 0, 0], B = G.Body3D, P = G.People3D; if (!nova()) { for (let r = 0; B && r < B.rows; r++) { const a = B.at(r); if (a) n[[0, 2, 3][a[7] | 0]]++; } n[4] = (P && P.crowd) | 0; return n; }
+    for (const m of MEM.values()) if (m.f === quadro && m.l >= 0) n[m.l]++; return n; };
 
   // ------------------------------ the places there are few of ------------------------------
   // one dear place a frame (D-1412: the skin seen by its pores, the hair strand by strand, the second shadow — a face OR a horse OR a bear),
@@ -118,6 +124,6 @@
   function vagas() { for (const k in LUGARES) { const P = PEDE[k], T = TEM[k]; const L = [...P].map(([id, d]) => [id, d - (T.includes(id) ? FICA : 0)]).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)); TEM[k] = L.slice(0, LUGARES[k]).map(e => e[0]); P.clear(); } }
 
   const nova = () => !!(G.Gente3D && G.Gente3D.nova === 'nova');
-  Nv.limpa = function () { MEM.clear(); quadro = 0; for (const k in LUGARES) { PEDE[k].clear(); TEM[k] = []; } };
+  Nv.limpa = function () { MEM.clear(); quadro = 0; agora = 0; for (const k in LUGARES) { PEDE[k].clear(); TEM[k] = []; } };
   if (G.worldHooks) G.worldHooks.push(Nv.limpa);
 })(window.G);

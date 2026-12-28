@@ -342,8 +342,11 @@ G.Gente3D.nova                      // a chave: 'velha' | 'nova'
 ```js
 G.Medidor.liga(k)  G.Medidor.abre(nome)  G.Medidor.fecha(nome)   // ms de placa por tarefa, com EXT_disjoint_timer_query_webgl2; sem ela, o quadro inteiro
 G.Fila.pede(nome, { prio, perto, passo })                        // passo(ms) → true ao acabar; 2 ms por quadro PARA TODOS: molde perto da câmera → natureza → pacotes
-G.Niveis.de(v, d)                                                // → 'perto' | 'rua' | 'praca' | 'longe' | 'multidao', com histerese; a pessoa INTEIRA troca junta
+G.Niveis.de(v, d)                                                // → 'perto' | 'rua' | 'praca' | 'longe' | 'multidao', com histerese (e quem acaba de mudar fica 0,6 s: L-2811b); a pessoa INTEIRA troca junta
 ```
+
+**O que a onda 0 acrescentou a estas portas:** um `perto()` que responde `null` diz que quem pediu já não existe, e o trabalho sai calado; o `G.Niveis.reparte` vem **antes** de toda
+pergunta do quadro, com o terceiro valor `false` para quem nenhuma abertura mostra; e na vista do deus a fila só anda o que é da página (`pagina: true`).
 
 **Com o olho numa sala, quem está do lado de fora só conta se uma abertura à vista o mostra**: `G.Realm.vista(x0, y0, z0, x1, y1, z1)` responde (L-2682; `true`
 com o olho ao ar livre) — a pessoa, o bicho ou a coisa atrás das paredes não gasta molde, vaga nem triângulo. A sombra do sol continua inteira: o que se esconde
