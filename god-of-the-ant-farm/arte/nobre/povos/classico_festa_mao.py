@@ -135,6 +135,20 @@ def estrela(T, x, y, R, g, cor=VERM, n=5):
     for i in range(n):
         a = g + TAU * i / n
         for q in (.25, .45, .64): T.d(x + R * q * math.cos(a + .05 * q), y + R * q * math.sin(a + .05 * q), R * .055 * (1.25 - q), CAL2, None)
+# ---- against a wall ----
+FOLGA = .065   # (how far off a room's wall a piece set against it stands: its plinth, its slabs and its bands come out of it up to 7 cm — inside a row of shelves with its back on the plaster one saw them, among the cups)
+
+
+def afasta(L, fecha=None):
+    """The levels of a piece, moved FOLGA off the wall. fecha(P): of the edges at its very back (their points), those that go on to the wall and close the slit; the colour is the edge's."""
+    r = []
+    for V, N, U, F in L:
+        V, F = np.array(V, float), np.asarray(F).reshape(-1, 3); z0 = V[:, 2].min(); n = len(V)
+        if fecha is None: r.append((V + [0, 0, FOLGA], N, U, F)); continue
+        _, w = np.unique(np.round(V, 5), axis=0, return_inverse=True); w = w.ravel(); E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); a, b = w[E].T; k = np.minimum(a, b) * n + np.maximum(a, b); _, i, c = np.unique(k, return_inverse=True, return_counts=True)
+        e = E[(c[i.ravel()] == 1) & (V[E][..., 2] < z0 + .009).all(1) & (N[E][..., 2] > -.5).all(1)]; e = e[fecha(V[e])]; u, j = np.unique(e, return_inverse=True); j = j.reshape(-1, 2) + n; P = V[u] * [1, 1, 0] + [0, 0, z0 - FOLGA]; q = N[u] * [1, 1, 0]
+        r.append((np.concatenate([V, P]) + [0, 0, FOLGA], np.concatenate([N, f.nrm(q + 1e-12)]), np.concatenate([U, U[u]]), np.concatenate([F, np.stack([e[:, 1], e[:, 0], j[:, 0]], 1), np.stack([e[:, 1], j[:, 0], j[:, 1]], 1)])))
+    return r
 # ============================== THE WALL OF A THOUSAND CUPS (2.4 × 0.35 × 2.1) ==============================
 # Six rows of plastered boards in three bays between four red columns that taper downward; under every board the edge hangs in a wave turned
 # over — each hollow of it one cup's place —, along every board the running spiral with its eyes of gold; the two sides deep as the sea, the

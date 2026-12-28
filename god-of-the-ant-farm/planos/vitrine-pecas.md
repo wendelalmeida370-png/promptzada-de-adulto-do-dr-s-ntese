@@ -194,16 +194,20 @@ com a bancada em `classico_festa_mao.py` e a parede em `classico_festa_tacas.py`
 
 | peça | medida | âncoras | onde |
 |---|---|---|---|
-| `parede-tacas` | 2,40 × 2,10 × 0,35 | `fila1` a `fila6` (y 0,10 · 0,475 · 0,79 · 1,075 · 1,34 · 1,58; 2,245 de largura, 0,253 de fundo), `nicho1` a `nicho17` (de baixo para cima, da esquerda para a direita) | o herói: encostada à parede do fundo, vista da outra sala pelo vão largo. O `nicho11` (0,52 × 0,36) é a gruta do polvo: fica livre |
+| `parede-tacas` | 2,40 × 2,10 × 0,35 | `fila1` a `fila6` (y 0,10 · 0,475 · 0,79 · 1,075 · 1,34 · 1,58; z 0,0265; 2,245 de largura, 0,253 de fundo), `nicho1` a `nicho17` (de baixo para cima, da esquerda para a direita) | o herói: encostada à parede do fundo, vista da outra sala pelo vão largo. O `nicho11` (0,52 × 0,36; z 0,045) é a gruta do polvo: fica livre |
 | `mesa-banquete` | 0,99 × 0,50 × 0,69 | `apoio1` [0; 0,493; 0; 0,62; 0,42] | no meio de quatro banquinhos |
 | `banquinho` + `banquinho-almofada` | 0,37 × 0,45 × 0,40 | `assento` a 0,427; com a almofada, a 0,470 | a almofada, na mesma origem, **só com** `S.tem('la')` |
-| `aparador-tacas` | 1,40 × 1,07 × 0,45 (o tampo a 0,78) | `apoio1` [0; 0,78; 0,02; 0,42; 0,34], `nicho1` e `nicho2` [∓0,43; 0,653; 0; 0,18; 0,30; 0,18] | os dois nichos são os poços do tampo: uma jarra em cada um, metida até ao bojo |
+| `aparador-tacas` | 1,40 × 1,07 × 0,45 (o tampo a 0,78) | `apoio1` [0; 0,78; 0,085; 0,42; 0,34], `nicho1` e `nicho2` [∓0,43; 0,653; 0,065; 0,18; 0,30; 0,18] | os dois nichos são os poços do tampo: uma jarra em cada um, metida até ao bojo |
 | `estrado-musico` | 1,60 × 0,70 × 1,20 (o estrado, 0,25) | `assento` [0; 0,677; -0,36], `apoio1` [0; 0,25; 0,20; 1,30; 0,60] | o canto do músico; o banquinho dele é da peça |
 | `cadeira` · `banco` | 0,50 × 0,90 × 0,51 · 1,10 × 0,45 × 0,36 | `assento` a 0,443 · `assento` e `apoio1` a 0,45 | o resto da casa |
 | `esteira-comer` | 0,83 × 0,03 × 0,83 | `apoio1` [0; 0,021; 0; 0,72; 0,72] | no chão, onde se come |
 | `tear` + `tear-pano` | 1,32 × 1,60 × 0,80 | — | o pano, os fios e os pesos, na mesma origem, **só com** `S.tem('la')`; sem lã, o tear fica armado e nu |
 | `taca` · `copinho` · `pilha-copinhos` | 0,23 × 0,18 × 0,17 · ⌀ 0,09 × 0,07 · ⌀ 0,09 × 0,12 | — | a taça do polvo; o copinho molhado de vermelho; cinco deles, um dentro do outro (fileiras 1 a 5) |
 | `jarra` · `rhyton` · `prato` | 0,17 × 0,30 × 0,21 · 0,21 × 0,24 × 0,21 · ⌀ 0,26 × 0,04 | — | a jarra dos juncos, com o bico para +z; a cabeça de touro (ouro: só com `S.precioso`); o prato da roseta |
+
+**As duas peças de parede** (`parede-tacas`, `aparador-tacas`) guardam 6,5 cm entre si e a parede da sala: o rodapé, as lajes e as faixas dela saem até 7, e com as
+costas no reboco viam-se por dentro das fileiras, entre as taças (foi a fotografia no jogo que o mostrou). A origem continua a ser a do plano — `K.item`, sem
+mexer em nada — e a frente sai 6,5 cm do lugar dela; na parede das taças, a beira das costas segue até ao reboco e fecha a fresta.
 
 **A parede vestida** (a receita da folha de provas: 130 peças, e nenhuma atravessa outra — medido nas malhas, em seis sorteios; 45 mil triângulos com a
 parede se as taças, as jarras e as cabeças seguem o nível da sala e os copinhos e as pilhas vão com `lod: 1`, 26 mil com tudo em `lod: 1`). Cada fileira tem
@@ -212,12 +216,12 @@ k de 0 a 6). As contas, contadas do meio de cada vão:
 
 | fileira | o que leva |
 |---|---|
-| 1 | três por vão, em x = −0,24 · 0 · 0,24 (no do meio, 0,2475), z −0,010: jarra, cabeça de touro, jarra nos lados; cabeça, jarra, cabeça no meio. A asa vai para dentro (ry −0,2 a −0,8 na da esquerda, +0,2 a +0,8 nas outras); as cabeças de frente (ry ±0,10). A jarra, de 0,295, cabe atrás da beira de bicos |
-| 2 | três taças por vão (`k` 0,98) em x = −0,215 · 0 · 0,215 (no meio, 0,22), z −0,004, as asas de viés e todas para o mesmo lado num vão (ry −0,42 nos lados, +0,42 no meio, ±0,08); quatro copinhos atrás, z −0,110, em ±0,1075 e ±0,275 (no meio, ±0,33) |
-| 3 | taças (0,86; z −0,005; ry ±0,5) nos anéis 1 e 4 dos lados e 1, 3 e 5 do meio; em cada um dos outros, dois copinhos, z 0,022 e −0,080 |
-| 4 | só os lados (no meio está a gruta): em cada anel, uma `pilha-copinhos` (z 0,012) e um copinho atrás (−0,090) |
-| 5 | só os lados: taças (0,80; z −0,010; ry ±0,4) nos anéis 1 e 3 à esquerda, 2 e 4 à direita; um copinho (z 0,020) nos outros |
-| 6 | copinhos em duas linhas (z 0,020 e −0,088), com uma falha aqui e ali |
+| 1 | três por vão, em x = −0,24 · 0 · 0,24 (no do meio, 0,2475), z 0,055: jarra, cabeça de touro, jarra nos lados; cabeça, jarra, cabeça no meio. A asa vai para dentro (ry −0,2 a −0,8 na da esquerda, +0,2 a +0,8 nas outras); as cabeças de frente (ry ±0,10). A jarra, de 0,295, cabe atrás da beira de bicos |
+| 2 | três taças por vão (`k` 0,98) em x = −0,215 · 0 · 0,215 (no meio, 0,22), z 0,061, as asas de viés e todas para o mesmo lado num vão (ry −0,42 nos lados, +0,42 no meio, ±0,08); quatro copinhos atrás, z −0,045, em ±0,1075 e ±0,275 (no meio, ±0,33) |
+| 3 | taças (0,86; z 0,060; ry ±0,5) nos anéis 1 e 4 dos lados e 1, 3 e 5 do meio; em cada um dos outros, dois copinhos, z 0,087 e −0,015 |
+| 4 | só os lados (no meio está a gruta): em cada anel, uma `pilha-copinhos` (z 0,077) e um copinho atrás (−0,025) |
+| 5 | só os lados: taças (0,80; z 0,055; ry ±0,4) nos anéis 1 e 3 à esquerda, 2 e 4 à direita; um copinho (z 0,085) nos outros |
+| 6 | copinhos em duas linhas (z 0,085 e −0,023), com uma falha aqui e ali |
 
 Cada copinho foge até 4 mm do seu anel e vira-se como calhar. Um pouco menos do que cabe, e nenhuma virada igual à outra: uma parede que se usa.
 

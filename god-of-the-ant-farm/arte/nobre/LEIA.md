@@ -83,6 +83,9 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
   tampo), as duas folhas de um pano viradas uma para a outra, a beira do assento, o tampo que não chegava à quina, a pilha de copinhos aberta entre um
   bordo e o outro. Antes de entregar, nada acima de 0,3 % sem explicação (as costas de um relevo de parede são uma:
   com `frente` no fim, olha-se só da frente, que é o que ele mostra).
+- **Uma estante funda não tem 7 cm para dar:** o rodapé, as lajes e as faixas de uma parede saem dela até 7 cm, e quem se encosta ao reboco tem-nos dentro das
+  prateleiras. A parede das mil taças precisa do fundo inteiro (duas linhas de copinhos): em vez de encolher por dentro, fica afastada (`afasta`, em
+  `classico_festa_mao.py`: a origem continua a do plano, as costas ficam a 6,5 cm, e a beira delas segue até à parede). Nenhuma folha o mostrava: foi a sala do jogo.
 - **Preto onde devia haver ouro:** a sombra (AO) saiu zero. Quase sempre a face da alta está do avesso (`m.normais()` aponta para dentro) ou é uma
   folha de um lado só vista por trás. Pano, pena e folha precisam de dois lados: `grosso(m, forma, espessura)`, `folha(…, esp=…)`.
 - **O modelo leve perde pedaços:** o `leve_de` estende uma pele de voxels, e a pele não segura uma forma aberta. Feche o pano (`veste(…, tampa=True)`).
@@ -164,7 +167,7 @@ Os móveis vão vazios; as medidas, as âncoras e como se veste a parede estão 
 
 | modelo | o que é | triângulos |
 |---|---|---|
-| `parede-tacas` | o herói: entre quatro colunas vermelhas que afinam para o pé, seis fileiras de fundos de cor com as sombras das taças pintadas neles, as tábuas de beira em bicos, a gruta do polvo no meio e a crista dourada das ondas, dos pássaros e do lírio | 8,9 mil |
+| `parede-tacas` | o herói: entre quatro colunas vermelhas que afinam para o pé, seis fileiras de fundos de cor com as sombras das taças pintadas neles, as tábuas de beira em bicos, a gruta do polvo no meio e a crista dourada das ondas, dos pássaros e do lírio | 9 mil |
 | `taca` `copinho` `pilha-copinhos` `jarra` `rhyton` `prato` | a louça de barro claro: a taça do polvo, o copinho molhado de vermelho, cinco deles um dentro do outro, a jarra dos juncos, a cabeça de touro de pedra escura com os chifres dourados, o prato da roseta | ≤ 900 |
 | `mesa-banquete` `banquinho` `banquinho-almofada` | a mesinha oval de três pés, o friso das espirais em volta e o mar dentro; o banquinho de dobrar; a almofada, à parte, só com a lã | 2,4 · 2,5 · 1,2 mil |
 | `aparador-tacas` `estrado-musico` | a bancada das garças com os seus dois poços e o sol que sai das ondas; o estrado do músico, com o banquinho dele | 4,2 · 2,8 mil |

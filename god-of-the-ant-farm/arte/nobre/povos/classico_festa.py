@@ -13,9 +13,9 @@ import forma as f, tinta as t, motivos as mo, classico_plano as cp
 from classico_plano import Tela, forma, discos_, of, curva, fita, andorinha, folha_doce, poe_oval, VERM, AZUL, OCRE, PRETO
 from forma import TAU, mat, rot_x, v3
 from scipy import ndimage as nd
-from classico_festa_mao import (A, CAL, CAL2, CASTANHO, CEU, D_, EX, EZ, F32, I4, MAR, MEL, OSSO, PI, S2, TAM, _alto, _doura, _risca, _tinge, _vaga, assado,
-                                at, chapa, cima, corrida, erva, estrela, feito, fitas, folha, guarda, lascas, lin_, Mao, murta, Obra, polvo, quina, rosa,
-                                terra, velha, via)
+from classico_festa_mao import (A, CAL, CAL2, CASTANHO, CEU, D_, EX, EZ, F32, FOLGA, I4, MAR, MEL, OSSO, PI, S2, TAM, _alto, _doura, _risca, _tinge, _vaga,
+                                afasta, assado, at, chapa, cima, corrida, erva, estrela, feito, fitas, folha, guarda, lascas, lin_, Mao, murta, Obra, polvo,
+                                quina, rosa, terra, velha, via)
 from classico_festa_tacas import festa_tacas      # (the wall, the hero of the room: its own file)
 
 
@@ -678,8 +678,8 @@ def festa_aparador(tam=TAM):
     Ft = d_ap_tampo(d); T.cola('ap-tampo', Ft, lambda P, N: (P[:, 0], APD / 2 - P[:, 2]), lambda P, N: N[:, 1] > .5); T.cola('ap-coluna', d_ap_coluna(d, Sc), lambda P, N: (np.mod(np.arctan2(P[:, 0], P[:, 2]), TAU) * .0265, P[:, 3])); c = de('ap-coluna'); tinge(T, '#ded0b6', c * fx(T, s_, -1, Sc[4] - .0004), .5); doura(T, c * fx(T, s_, Sc[5], Sc[7])); tinge(T, '#2a2422', c * fx(T, s_, Sc[8] - .0006, 9), .34)
     p = de('ap-poco'); tinge(T, VERM, p * fx(T, s_, -1, So[5]), .36); tinge(T, '#c98a5a', p * fx(T, s_, So[6], 9), .62); q = (T.P[..., 1] - (YL - .152)) / .15; T.cor *= (1 - .55 * p * (s_ > So[6]) * (1 - np.clip(q, 0, 1)) ** .7)[..., None].astype(F32); a = np.arctan2(T.P[..., 0], T.P[..., 2]); tinge(T, CAL2, p * np.clip((.0052 - np.hypot((np.mod(a * 16 / TAU, 1) - .5) * TAU * .121 / 16, s_ - So[2] - .001)) * d + .5, 0, 1), .4)
     Fc = _COSTA[0]; T.pinta(VERM, 'ap-costa', rug=.45); T.cola('ap-costa', Fc, lambda P, N: (P[:, 0], P[:, 1] - YL + .0015), lambda P, N: np.abs(N[:, 2]) > .5); tinge(T, VERM, de('ap-pe') * fx(T, T.P[..., 1], .052, .061) * (np.abs(T.NO[..., 1]) < .6)); tinge(T, AZUL, de('ap-pe') * fx(T, T.P[..., 1], .044, .0475) * (np.abs(T.NO[..., 1]) < .6)); lascas(T, 'ap-aba', 'ap-corpo', 'ap-costa')
-    a, n, o = T.fecha(.42, .12, ao=.78); print('  níveis', {k: [len(x[3]) for x in O.lods(k)] for k in O.de}, flush=True); guarda('festa_aparador', dict(festa_aparador=dict(t=(a, n, o))), {'aparador-tacas': dict(lods=O.lods('aparador-tacas'), anc=ANC_AP)})
-ANC_AP = dict(apoio1=(0, YL, .02, .42, .34), nicho1=(-FUX, YL - .127, 0, .18, .30, .18), nicho2=(FUX, YL - .127, 0, .18, .30, .18))   # (a jug hangs in the well by its belly, its foot a hand's breadth above the bottom: at this height nothing of it goes through the clay)
+    a, n, o = T.fecha(.42, .12, ao=.78); print('  níveis', {k: [len(x[3]) for x in O.lods(k)] for k in O.de}, flush=True); guarda('festa_aparador', dict(festa_aparador=dict(t=(a, n, o))), {'aparador-tacas': dict(lods=afasta(O.lods('aparador-tacas')), anc=ANC_AP)})
+ANC_AP = dict(apoio1=(0, YL, FOLGA + .02, .42, .34), nicho1=(-FUX, YL - .127, FOLGA, .18, .30, .18), nicho2=(FUX, YL - .127, FOLGA, .18, .30, .18))   # (a jug hangs in the well by its belly, its foot a hand's breadth above the bottom: at this height nothing of it goes through the clay)
 # ============================== THE HOUSE'S OWN: THE CHAIR, THE BENCH, THE EATING MAT, THE LOOM ==============================
 BW, BD, BH = 1.10, .36, .45; TEX = .555; TL = .94; CEW, CEH, CEE = .206, .300, .020; PBW, PBH, PBE = .150, .398, .070     # (the bench; the loom's posts, its web; half the chair's back board; half the bench's foot)
 CADP = f.perfil(('p', .0008, 0), ('p', .0135, 0), ('r', .0145, .0130, .45, 2), ('p', .0105, .0185), ('r', .0105, .0275, .9, 2), ('p', .0165, .1500), ('p', .0210, .2900), ('p', .0165, .3560), ('r', .0165, .3680, .8, 2), ('p', .0205, .3740), ('p', .0205, .4460), ('r', .0008, .4590, .35, 2), h=.0011)     # (the front leg)
@@ -803,6 +803,18 @@ def d_pano(dens):
     I = np.round(S_.makeImageSnapshot().toarray()[..., 2].astype(float) / 40).astype(int); I = I if I.max() else np.round(S_.makeImageSnapshot().toarray()[..., 0].astype(float) / 40).astype(int); I = I[::-1][s // 2::s, s // 2::s]; return tecido(folha(.94, .41, dens * 1.6, seed=107), p, lambda i, j, a, c: I[np.clip(j, 0, ny - 1), np.clip(i, 0, nx - 1)] - 1, ('#a83f2b', '#efe0bd', '#2f6786', '#d9a441'), .0008, 9, rug=.92)
 
 
+def ourela(L):
+    """The two sides of the web on the loom closed, from the front sheet to the one behind it: a strip a few millimetres wide, of the colour of the front's edge."""
+    r = []
+    for V, N, U, F in L:
+        V, N, U, F = np.asarray(V, float), np.asarray(N, float), np.asarray(U, float), np.asarray(F).reshape(-1, 3)
+        for s in (1, -1):
+            i = np.where((V[:, 0] * s > .455) & (V[:, 2] > .0400) & (V[:, 1] > 1.13) & (N[:, 2] > 0))[0]; i = i[np.argsort(V[i, 1])]; A_ = V[i]; assert len(i) == 4, 'the web has four points down each side'; B_ = np.stack([0 * A_[:, 0] + s * TL / 2, A_[:, 1], 0 * A_[:, 0] + .0375], 1); n = len(V); k = np.arange(3); q = np.concatenate([np.stack([k, k + 4, k + 1], 1), np.stack([k + 1, k + 4, k + 5], 1)])
+            V, N, U, F = np.concatenate([V, A_, B_]), np.concatenate([N, np.tile([s, 0., 0.], (8, 1))]), np.concatenate([U, U[i], U[i]]), np.concatenate([F, n + (q if s > 0 else q[:, ::-1])])
+        r.append((V, N, U, F))
+    return r
+
+
 @feito
 def festa_casa(tam=TAM):
     O, m, d = assado('festa_casa', lambda: _casa(tam)); T = Mao(O, m, d); _CAD[:] = _CAD or folha_encosto(1500); _PEB[:] = _PEB or folha_pe_banco(1300); _TRE[:] = _TRE or folha_treno(900); y, s_ = m['y'], m['s']; de = lambda *n: T.de(*n).astype(F32); fr = lambda P, N: np.abs(N[:, 2]) > .5
@@ -824,7 +836,7 @@ def festa_casa(tam=TAM):
         for a, b, cor in ((-.034, -.028, OCRE), (-.026, .026, VERM), (-.016, -.013, CAL2), (-.012, .012, AZUL), (.013, .016, CAL2), (.028, .034, OCRE)): laca(T, cor, 'tear-poste', eixo=1, sem=7, rug=.46, onde=de('tear-poste') * fx(T, yp - y0, a, b))
     Fw = d_pano(d); T.cola('pano', Fw, lambda P, N: (P[:, 0] + .47, P[:, 1] - 1.135)); T.cola('pano-tras', Fw, lambda P, N: (P[:, 0] + .47, P[:, 1] - 1.135), luz=.62); T.poe(t.pano(T, '#e6d5ab'), de('fio', 'fio-tras')); barro_ = de('peso'); T.poe(t.tinta_terra(T, '#c48a5c', .74, .16, '#8a5230', 3), barro_); ra = np.hypot(T.P[..., 0], T.P[..., 2]); tinge(T, CASTANHO, barro_ * fx(T, ra, .0255, .0290), .62); tinge(T, CASTANHO, barro_ * fx(T, ra, -1, .0085), .7)
     lascas(T, 'cad-encosto', 'ban-pe', cor='#96633a'); a, n, o = T.fecha(.40, .12, ao=.78); q = T.de('fio', 'fio-tras'); o[q, 0] = .75 + .25 * o[q, 0]; L = O.lods; print('  níveis', {k: [len(x[3]) for x in L(k)] for k in O.de}, flush=True)
-    guarda('festa_casa', dict(festa_casa=dict(t=(a, n, o))), {'cadeira': dict(lods=L('cadeira'), anc=dict(assento=(0, .443, .007, .40, .40))), 'banco': dict(lods=L('banco'), anc=dict(assento=(0, BH, 0, 1.04, .30), apoio1=(0, BH, 0, 1.04, .30))), 'esteira-comer': dict(lods=L('esteira-comer'), anc=dict(apoio1=(0, .021, 0, .72, .72))), 'tear': dict(lods=L('tear')), 'tear-pano': dict(lods=L('tear-pano'))})
+    guarda('festa_casa', dict(festa_casa=dict(t=(a, n, o))), {'cadeira': dict(lods=L('cadeira'), anc=dict(assento=(0, .443, .007, .40, .40))), 'banco': dict(lods=L('banco'), anc=dict(assento=(0, BH, 0, 1.04, .30), apoio1=(0, BH, 0, 1.04, .30))), 'esteira-comer': dict(lods=L('esteira-comer'), anc=dict(apoio1=(0, .021, 0, .72, .72))), 'tear': dict(lods=L('tear')), 'tear-pano': dict(lods=ourela(L('tear-pano')))})
 
 
 if __name__ == '__main__': A.main()

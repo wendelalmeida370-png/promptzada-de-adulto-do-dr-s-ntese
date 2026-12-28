@@ -10,9 +10,9 @@ import forma as f, tinta as t, motivos as mo, classico_plano as cp
 from classico_plano import Tela, forma, discos_, of, borra, curva, fita, andorinha, poe_oval, VERM, AZUL, OCRE, PRETO
 from forma import TAU
 from scipy import ndimage as nd
-from classico_festa_mao import (BC, BL, BRASA, CAL, CAL2, CEU, D_, EX, F32, I4, MAR, MEL, PAS, PI, PO, S2, TAM, W_, XL, _alto, _doura, _fio, _onde, _risca,
-                                _tinge, _vaga, assado, at, baixo, chapa, cima, corrida, erva, estrela, feito, fitas, folha, guarda, lascas, lin_, Mao,
-                                mistura, murta, Obra, polvo, quina, rosa, terra, teto, velha, via)
+from classico_festa_mao import (BC, BL, BRASA, CAL, CAL2, CEU, D_, EX, F32, FOLGA, I4, MAR, MEL, PAS, PI, PO, S2, TAM, W_, XL, _alto, _doura, _fio, _onde,
+                                _risca, _tinge, _vaga, afasta, assado, at, baixo, chapa, cima, corrida, erva, estrela, feito, fitas, folha, guarda, lascas,
+                                lin_, Mao, mistura, murta, Obra, polvo, quina, rosa, terra, teto, velha, via)
 VAO = (.325, .265, .235, .215, .190, .170); TB = .050; Y0 = .100; YP = [Y0 + sum(VAO[:i]) + TB * i for i in range(6)]; YC = YP[5] + VAO[5]    # (the rows, the greatest pots at the foot; their floors; the head of the columns)
 ZT, ZF = -.165, .100; ZP = ZF - .012; XC, ZC = (-1.144, -.42375, .42375, 1.144), .119; NG = 3; HG = VAO[NG] + TB + VAO[NG + 1]                 # (the plastered back, the boards' fronts, their floors' end; the columns; the great niche: the fourth row and the fifth in one)
 AB0, AB1 = .012, .050; CRW, CRH, CRE, CRY, CRZ = 2.36, .250, .020, YC + .100, .134                                                             # (the hanging edge at its hollows, at its drips; the crest: its sheet, its thickness, its foot, its depth)
@@ -104,11 +104,11 @@ def _tacas(tam, res=1.):
 
 def lugares_tacas():
     """Where the cups stand, bottom to top and left to right: each niche its floor's middle, its breadth, height and depth; each row whole; the great niche is the eleventh."""
-    a = {}; k = 0; zm = (ZP + ZT) / 2
+    a = {}; k = 0; zm = (ZP + ZT) / 2 + FOLGA
     for i in range(6):
         for x, w in ((-XL, BL), (0, BC), (XL, BL)):
             if x == 0 and i == NG + 1: continue
-            k += 1; g = x == 0 and i == NG; a['nicho%d' % k] = (x, YP[i], -.02 if g else zm, .52 if g else w, .36 if g else VAO[i] - AB1 * (i < 5 or 1), .20 if g else ZP - ZT)
+            k += 1; g = x == 0 and i == NG; a['nicho%d' % k] = (x, YP[i], FOLGA - .02 if g else zm, .52 if g else w, .36 if g else VAO[i] - AB1 * (i < 5 or 1), .20 if g else ZP - ZT)
         a['fila%d' % (i + 1)] = (0, YP[i], zm, 2 * BL + BC + 2 * PO, ZP - ZT)
     return a
 PASSARO = [(-1.66, 1.44), (-1.40, 1.60), (-1.17, 1.76), (-.90, 1.66), (-.66, 1.38), (-.20, 1.20), (.35, 1.02), (1.00, .78), (1.80, .60), (2.60, .56), (3.24, .66), (3.30, .56), (2.70, .32), (1.90, .24), (1.10, .26), (.45, .22), (-.20, .26), (-.72, .52), (-1.02, .92), (-1.20, 1.24), (-1.40, 1.40)]
@@ -297,7 +297,7 @@ def festa_tacas(tam=TAM):
     T.cola('cornija', d_cornija(d * 1.35), lambda P, N: (np.where(N[:, 0] > .7, W_ / 2 - .007 + (D_ / 2 - .007 - P[:, 2]), P[:, 0]), P[:, 1] - YC), lambda P, N: np.abs(N[:, 1]) < .75); G_ = (0, YP[NG], ZF - .004); T.cola('gruta', d_gruta(d * 1.3), lambda P, N: (P[:, 0] + BC / 2, P[:, 1] - G_[1])); T.poe(t.ouro(T, lin_('#f2c25c'), .26), (T.de('gruta') & (T.P[..., 2] > G_[2] + .0012)).astype(F32)); T.pinta('#8f2f20', 'gruta', onde=lambda P, N: (P[..., 2] < G_[2] - .0008).astype(F32)); T.cola('concha', d_concha(d * 1.05), lambda P, N: xy_concha(P - [0, G_[1], G_[2] - .028]))
     _CRISTA[:] = _CRISTA or _folha_crista(); Fc = _CRISTA[0]; T.pinta('#e0ab4e', 'crista'); T.cola('crista', Fc, lambda P, N: (P[:, 0] + CRW / 2, P[:, 1] - CRY), lambda P, N: P[:, 2] > CRZ + .004); lascas(T, 'abaco', 'cornija', 'crista'); T.cor *= (1 - .30 * f.passo(.075, .0, T.P[..., 1]) * T.de('soco') * f.passo(.30, .62, t.ruido(T.P, .045, 21, 4)))[..., None].astype(F32); a, n, o = T.fecha(.24, .16, ao=.5)     # (no chips on the boards of the shelves: one picture serves them all, and the same chip on ten boards is no wear)
     q = T.de(*no('fundo'), *no('chao'), *no('baixo'), 'meia', 'concha', 'teto'); a[q] = teto(a[q] * F32((1.20, 1.19, 1.17))); o[q, 0] = .45 + .55 * o[q, 0]   # (the light that the lime gives back within a niche: the wall is the lightest thing of the room)
-    anc = lugares_tacas(); guarda('festa_tacas', dict(festa_tacas=dict(t=(a, n, o))), {'parede-tacas': dict(lods=(L_ := O.lods('parede-tacas')), anc=anc)}); print('  níveis', [len(q[3]) for q in L_], flush=True)
+    anc = lugares_tacas(); guarda('festa_tacas', dict(festa_tacas=dict(t=(a, n, o))), {'parede-tacas': dict(lods=(L_ := afasta(O.lods('parede-tacas'), lambda P: (np.abs(P[..., 0].sum(1)) > 2.34) | (P[..., 1] > 1.83).all(1))), anc=anc)}); print('  níveis', [len(q[3]) for q in L_], flush=True)
 
 
 def _folha_crista():
