@@ -15,7 +15,7 @@ if tem par; then foto par-salao "$D $T w=860 h=1100 $O"; foto par-rua "fundo=rua
 if tem longe; then foto longe "fundo=rua hora=14 hoje=1 cams=par@0,3.4,18.8,-0.145 w=1680 h=700 $O"; foto longe12 "fundo=rua hora=14 hoje=1 cams=par@0,12,6.8,0.02 w=1400 h=400 $O"
   foto nivel1 "fundo=rua hora=14 nivel=1 hoje=1 cams=par@0,4,16,-0.12 w=1400 h=600 $O"; foto nivel2 "fundo=rua hora=14 nivel=2 hoje=1 cams=par@0,12,6.8,0.02 w=1400 h=400 $O"; vai; fi
 if tem olhos; then foto olhos "fundo=cinza hora=9.5 cams=pai@12,0.35;filha@-12,0.35 w=900 h=560 vida=olha:camera"; foto olhos-salao "fundo=salao hora=21.5 gira=80 cams=pai@12,0.35;filha@-12,0.35 w=900 h=560 vida=olha:camera"; vai; fi
-if tem cabelo; then foto cabelo "fundo=rua hora=14 cams=filha@180,0.8;filha@150,0.6,30,-0.05;filha@-90,0.5;pai@20,0.7,30,0.08,0.95;pai@180,0.8 w=640 h=720 vida=olha:frente"; vai; fi
+if tem cabelo; then foto cabelo "fundo=rua hora=14 cams=filha@180,0.8;filha@150,0.6,30,-0.05;filha@-94,0.5;pai@20,0.7,30,0.08,0.95;pai@180,0.8 w=640 h=720 vida=olha:frente"; vai; fi
 if tem pisca; then foto pisca "fundo=cinza hora=9.5 cams=filha@-15,0.35|pisca:0.5;filha@-15,0.35|pisca:1;pai@15,0.35|pisca:0.5;pai@15,0.35|pisca:1 w=700 h=480"; vai; fi
 if tem sorriso; then foto sorriso "fundo=cinza hora=9.5 cams=pai@25,0.7|olha:camera+sorriso:0.4;filha@-25,0.7|olha:camera+sorriso:0.4 w=640 h=760"; vai; fi
 if tem fogo; then foto fogo "fundo=salao hora=21.5 gira=82 encara=30 cams=par@-3,1.3,34,-0.02 w=1100 h=800 ss=2 vida=olha:outro+vira:0.55+pai.sorriso:0.2+filha.sorriso:0.3"; foto fogo-olha "fundo=salao hora=21.5 gira=82 encara=30 cams=par@-3,1.3,34,-0.03 ss=2 w=1280 h=1000 vida=pai.olha:outro+pai.vira:0.55+filha.olha:camera+filha.sorriso:0.2"; vai; fi
