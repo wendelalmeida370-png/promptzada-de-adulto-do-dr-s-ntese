@@ -15,7 +15,7 @@ from atelie import Atelie
 
 TAM = next((int(a[4:]) for a in sys.argv if a.startswith('tam=')), 1024); sys.argv = [a for a in sys.argv if not a.startswith('tam=')]
 A = Atelie('classico', grupo='corte', herois=('festa_tacas',), relevo=dict(festa_tacas=.4, festa_mesa=.45, festa_aparador=.45, festa_casa=.5, festa_barro=.5),
-           Q=dict(festa_tacas=dict(a=76, n=62, o=58), festa_mesa=dict(a=76, n=60, o=56), festa_aparador=dict(a=76, n=60, o=56), festa_casa=dict(a=66, n=52, o=50), festa_barro=dict(a=78, n=56, o=56)))
+           Q=dict(festa_tacas=dict(a=62, n=('webp', 72), o=48), festa_mesa=dict(a=76, n=('webp', 72), o=56), festa_aparador=dict(a=76, n=('webp', 72), o=56), festa_casa=dict(a=66, n=('webp', 66), o=50), festa_barro=dict(a=78, n=('webp', 80), o=56)))
 feito, assado, guarda = A.feito, A.assado, A.guarda
 lin_ = lambda h: lin(hexa(h)); via = mo.via
 PI = math.pi; F32 = np.float32; I4 = np.eye(4); P_ = f.passo; S2 = (1, -1); EX, EZ = np.diag([-1., 1, 1, 1]), np.diag([1., 1, -1, 1])
@@ -229,5 +229,6 @@ def chapa(H, D, w, h, esp, quinas=300, miolo=60, passo_=.0020, tol=.0011):
     for i0, k_ in seg:   # (the sawn edge: strips of its own in the picture)
         i = np.concatenate([np.arange(k_) + i0, [i0]]); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(bor[i], axis=0), axis=1))]); co = np.unique(np.searchsorted(s, np.linspace(0, s[-1], max(1, math.ceil(s[-1] / (w * .45))) + 1)).clip(0, k_))
         for a, b in zip(co[:-1], co[1:]):
-            e = i[a:b + 1]; Q = np.stack([np.concatenate([bor[e], np.full((len(e), 1), zz)], 1) for zz in (esp / 2, -esp / 2)], 1); r = f.grade(Q, uv=np.stack([np.stack([s[a:b + 1] - s[a]] * 2, 1), np.broadcast_to([y0 + esp, y0], (len(e), 2))], -1)); y0 += esp * 1.6; t_ = r.tri(); nr = np.cross(r.V[t_[0, 1]] - r.V[t_[0, 0]], r.V[t_[0, 2]] - r.V[t_[0, 0]]); c = r.V[t_[0]].mean(0)[None, :2]; fora = le(D, c + f.nrm(nr[None])[:, :2] * .003)[0] < le(D, c - f.nrm(nr[None])[:, :2] * .003)[0]; r.F = t_ if fora else t_[:, ::-1]; be.append(f.fecha_normais(r, 50))
+            e = i[a:b + 1]; Q = np.stack([np.concatenate([bor[e], np.full((len(e), 1), zz)], 1) for zz in (esp / 2, -esp / 2)], 1); r = f.grade(Q, uv=np.stack([np.stack([s[a:b + 1] - s[a]] * 2, 1), np.broadcast_to([y0 + esp, y0], (len(e), 2))], -1)); y0 += esp * 1.6; t_ = r.tri(); nr = np.cross(r.V[t_[:, 1]] - r.V[t_[:, 0]], r.V[t_[:, 2]] - r.V[t_[:, 0]]); c, u, l_ = r.V[t_].mean(1)[:, :2], f.nrm(nr)[:, :2] * .003, np.linalg.norm(nr, axis=1); fora = (l_ * (le(D, c - u) - le(D, c + u))).sum() > 0; r.F = t_ if fora else t_[:, ::-1]     # (which way is out, told by the whole strip: its first bit alone, where the board is cut for its mirrored half, reads nothing)
+            be.append(f.fecha_normais(r, 50))
     al = f.junta(frente, frente.move(np.diag([1., 1, 0, 1])).move(at(z=-esp / 2)), *[f.Malha(b.V, b.F) for b in be]); return al, f.junta(fr, tr, *be)

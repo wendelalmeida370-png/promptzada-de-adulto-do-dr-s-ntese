@@ -12,6 +12,7 @@ outra. A cor vem depois, pintada por máscaras. Nada é baixado, nada é copiado
 | `tinta.py` | a `Tela`: as máscaras gravadas viram mármore, bronze, madeira, marfim, ouro, pano, tinta |
 | `ver.py` (e `ver.c`) | a olhada honesta, em segundos: dia, noite, de perto; a mesma conta de luz do jogo, sem navegador |
 | `pacote.py` | o pacote que o jogo lê (V1) |
+| `avesso.py` | os buracos que só o jogo mostra: cada modelo do pacote visto a toda a volta, e de onde se vê uma face do avesso |
 | `povos/grego.py` | o conjunto grego: só as peças dele — o molde das peças dos outros |
 
 A arte plana (molduras, frisos, mosaicos, pinturas) é outra oficina: `LEIA-desenho.md`.
@@ -76,6 +77,12 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 
 ## Armadilhas (todas já custaram uma gravação)
 
+- **Um buraco que só o jogo mostra:** `ver.folha` desenha os dois lados de uma face; o jogo, só o que está virado para o olho. `python arte/nobre/avesso.py POVO [modelo…]`
+  olha cada modelo do pacote a toda a volta, nos dois níveis, e diz que parte dele mostra uma face do avesso, e de onde. Na festa das primeiras
+  cidades havia-os de cinco feitios, e nenhuma folha os mostrava: a tira da beira de uma tábua recortada cosida ao contrário (a travessa do tear sem
+  tampo), as duas folhas de um pano viradas uma para a outra, a beira do assento, o tampo que não chegava à quina, a pilha de copinhos aberta entre um
+  bordo e o outro. Antes de entregar, nada acima de 0,3 % sem explicação (as costas de um relevo de parede são uma:
+  com `frente` no fim, olha-se só da frente, que é o que ele mostra).
 - **Preto onde devia haver ouro:** a sombra (AO) saiu zero. Quase sempre a face da alta está do avesso (`m.normais()` aponta para dentro) ou é uma
   folha de um lado só vista por trás. Pano, pena e folha precisam de dois lados: `grosso(m, forma, espessura)`, `folha(…, esp=…)`.
 - **O modelo leve perde pedaços:** o `leve_de` estende uma pele de voxels, e a pele não segura uma forma aberta. Feche o pano (`veste(…, tampa=True)`).
