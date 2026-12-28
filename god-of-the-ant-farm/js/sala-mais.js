@@ -66,7 +66,10 @@
         const comp = g => { const L = [0]; for (let i = 1; i <= 24; i++) L.push(L[i - 1] + Math.hypot(...sub(g(i / 24), g((i - 1) / 24)))); return L; }; const lu = comp(t => F(t, 0.5)), lv = comp(t => F(0.5, t)); const le = (L, t) => { const x = lim(t, 0, 1) * 24, i = Math.min(23, Math.floor(x)); return mix(L[i], L[i + 1], x - i); };
         const m = metros(T, lu[24], lv[24]); const conta = (L, p) => { const n = Math.max(1, Math.round(L / p)); return q.inteiro || Math.abs(L / n / p - 1) < 0.1 ? L / n : p; }; const mu = conta(lu[24], m[0]), mv = conta(lv[24], m[1]);
         const uv = q.uv || (T.trim ? (u, v) => [(le(lu, u) - lu[24] / 2) / (T.trim.len * lv[24] / T.trim.h), mix(T.trim.v[0], T.trim.v[1], lim(v, 0.004, 0.996))] : T.mural ? (u, v) => [mix(T.mural.uv[0], T.mural.uv[2], u), mix(T.mural.uv[1], T.mural.uv[3], v)] : (u, v) => [(le(lu, u) - lu[24] / 2) / mu, le(lv, v) / mv]);
-        M.grade(nu + 1, nv + 1, (i, j) => { const u = i / nu, v = j / nv, p = F(u, v); const du = sub(F(Math.min(1, u + e), v), F(Math.max(0, u - e), v)), dv = sub(F(u, Math.min(1, v + e)), F(u, Math.max(0, v - e))); let n = cruz(du, dv); if (Math.hypot(...n) < 1e-12) { const u2 = lim(u, 0.02, 0.98), v2 = lim(v, 0.02, 0.98); n = cruz(sub(F(u2 + e, v2), F(u2 - e, v2)), sub(F(u2, v2 + e), F(u2, v2 - e))); }
+        M.grade(nu + 1, nv + 1, (i, j) => { const u = i / nu, v = j / nv, p = F(u, v); const du = sub(F(Math.min(1, u + e), v), F(Math.max(0, u - e), v)), dv = sub(F(u, Math.min(1, v + e)), F(u, Math.max(0, v - e))); let n = cruz(du, dv);
+          // (where the surface closes on itself — a leaf's tip, a cone's — the direction is that of the nearest place inside where it has one: at one step of 2 % only,
+          // the tips of the leaves of the Egyptian arbour stayed without any, and a normal of zero is «not a number» on the card: L-2489)
+          for (let d = 0.02; Math.hypot(...n) < 1e-12 && d < 0.5; d *= 1.6) { const u2 = lim(u, d, 1 - d), v2 = lim(v, d, 1 - d); n = cruz(sub(F(u2 + e, v2), F(u2 - e, v2)), sub(F(u2, v2 + e), F(u2, v2 - e))); }
           n = un(n).map(c => c * sg); const t = uv(u, v); return [p, n, t[0], t[1], q.sh ? q.sh(u, v, p) : 1]; }, q.tem, cor); }); };
 
     // ---- the vault: a barrel over the rectangle r, its springing at y, its rise flecha (half its span: a half circle), its axis along z (or

@@ -73,9 +73,10 @@ if (quer('v2')) for (const { nome, S, ob } of salas.filter((q, k) => /^trono/.te
   ok('v2', !n, `${nome}: de ${alvo.length} olhadas, nenhuma acha a casca${n ? ` — ${n} acham (${onde})` : ''}`); }
 
 if (quer('v3')) for (const { nome, S, ob } of salas) { let area = 0, fora = 0, pior = {}; const P0 = N.pack(POVO); const TR = Object.entries(P0.trims);
-  // (a plain ground — 'liso…': one colour, no figure — has no measure to keep. A border that goes round the four walls is stretched by the kit up to 14 % to close on
+  // (a plain ground — 'liso…': one colour, no figure — has no measure to keep: it counts as wall in its measure, or the thin lips of a room weigh more than they do, T-2427.
+  // A border that goes round the four walls is stretched by the kit up to 14 % to close on
   // itself without a seam, and so its figure is off by up to 1/0.86: the limit is that)
-  cadaTri(ob, (D, P, U) => { const a = P[1].map((q, k) => q - P[0][k]), c = P[2].map((q, k) => q - P[0][k]); const X = [a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0]], A = Math.hypot(...X) / 2; if (A < 0.004) return; const t = Object.entries(P0.tiles).find(q => q[1].set === D.set); if (t && /^liso/.test(t[0])) return; let mu, mv, nm;
+  cadaTri(ob, (D, P, U) => { const a = P[1].map((q, k) => q - P[0][k]), c = P[2].map((q, k) => q - P[0][k]); const X = [a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0]], A = Math.hypot(...X) / 2; if (A < 0.004) return; const t = Object.entries(P0.tiles).find(q => q[1].set === D.set); if (t && /^liso/.test(t[0])) { area += A; return; } let mu, mv, nm;
     if (t) { [mu, mv] = t[1].m; nm = t[0]; } else { const v = (U[0][1] + U[1][1] + U[2][1]) / 3; const r = TR.find(q => q[1].set === D.set && v >= q[1].v[0] - 1e-4 && v <= q[1].v[1] + 1e-4); if (!r) return; mu = r[1].len; mv = r[1].h / (r[1].v[1] - r[1].v[0]); nm = r[0]; }
     // (the coffers are fitted to the room: square, their size near the picture's.) (metres of the wall a metre of the picture takes, along it and across: the two axes of the picture on the triangle)
     const u1 = U[1][0] - U[0][0], v1 = U[1][1] - U[0][1], u2 = U[2][0] - U[0][0], v2 = U[2][1] - U[0][1], d = u1 * v2 - u2 * v1; if (Math.abs(d) < 1e-9) return; const du = a.map((q, k) => (q * v2 - c[k] * v1) / d), dv = a.map((q, k) => (c[k] * u1 - q * u2) / d); const eu = Math.hypot(...du) / mu, ev = Math.hypot(...dv) / mv;
@@ -191,7 +192,7 @@ if (quer('v18')) for (const { nome, ob } of salas) { let n = 0, onde = ''; ob.gr
 
 if (quer('v10')) { const outros = new Map(); for (const q of S0.buildings.values()) { if (!q.built || !q.ip || Sa.CASAS.has(q.type)) continue; const p = Sp.planNow(q), t = q.type; if (p && p.rooms.some(m => Sa.receita(POVO, m.fn)) && !outros.has(t)) outros.set(t, [q, p]); }
   const quem = Sa.povoDe, want = N.want; let pediu = 0; Sa.povoDe = q => (outros.has(q.type) ? POVO : quem(q)); N.want = p => { pediu++; return want(p); };
-  if (!outros.size && /palco|\.json$/.test(WORLD)) console.log('  –     v10 um palco só com palácios e templos: a v10 vê-se num mundo pronto (T-2233)'); else try { ok('v10', outros.size > 0, `prédios comuns com um cômodo de nome conhecido: ${[...outros].map(([t, [, p]]) => `${t} (${[...new Set(p.rooms.filter(m => Sa.receita(POVO, m.fn)).map(m => m.fn))].join(', ')})`).join(', ')}`);
+  if (!outros.size && /palco|\.json$|^vitrine$/.test(WORLD)) console.log('  –     v10 um palco só com palácios e templos: a v10 vê-se num mundo pronto (T-2233)'); else try { ok('v10', outros.size > 0, `prédios comuns com um cômodo de nome conhecido: ${[...outros].map(([t, [, p]]) => `${t} (${[...new Set(p.rooms.filter(m => Sa.receita(POVO, m.fn)).map(m => m.fn))].join(', ')})`).join(', ')}`);
     for (const [t, [q, p]] of outros) { pediu = 0; const o = { b: q, p, grp: new THREE.Group(), lod: 0, leaves: [{ f: { id: 0 } }] }; ok('v10', !Sa.rooms(q, p).length && !Sa.due(o) && !pediu, `${t}: não se veste, a porta fica a sua e o pacote do povo não é pedido`); }
     ok('v10', Sa.rooms(b, Sp.planNow(b)).length > 0, 'e o palácio se veste'); } finally { Sa.povoDe = quem; N.want = want; } }
 // v12. no face is asked for two pictures (L-2596): with a tile and a trim in one call the tile hides the trim, and a chest, a bed, a table loses its band in silence

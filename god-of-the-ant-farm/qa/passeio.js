@@ -103,7 +103,12 @@ for (const M0 of MUNDOS) {
   // person's height, never nearer than a stride to what it looks at; the three that only a visit sees are not in the film; and the second pack of
   // pieces holds the curtain as the first does, asked for once inside, not from the street)
   if (on('p13')) { const VIVE = ['gabinete', 'tesouro', 'familia', 'filhos', 'hospedes'], Sa = G.Sala3D, N = G.Nobre3D, M3 = G.Modes; let salas = 0, perto = 99; const povos = new Set();
-    for (const b of L) { const povo = b.style || 'classico', Q = Pa.lugares(b).map(q => q.id), p = G.Space.planNow(b), P = Pa.planos(b), K = `${W} #${b.id} (${povo}, ${b.w})`;
+    // (the takes are asked for as the game asks: the body in the palace, the camera new there and open to it. Another palace left open behind — the p10's own
+    // camera — makes every room of this one solid, and no room had its take: T-2428)
+    const C3 = G.Cam3D, cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 2000), solta = () => C3.attach({ X: -900, Y: 900, Z: -900 }, 0), risco = R => JSON.stringify(R.map(r => [r.sala || '', r.e0, r.e1, r.E]));
+    const noPalacio = b => { solta(); const livre = Pa.planos(b), at = Pa.ponto(b, 'trono'), v = Pa.corpo(b); let R = null; if (at && v && G.Possess.take(v).ok) { try { if (G.Possess.pousa(at) === true) { G.Avatar.attach(v, at.yaw); C3.attach(G.Avatar.pos(), at.yaw); for (let i = 0; i < 12; i++) C3.update(0.033, Object.assign({ h: 1.75 }, G.Avatar.pos()), cam);
+      const o = C3.open(); ok(o && o.b.id === b.id, `${W} #${b.id}: com o corpo no salão a câmera não se abriu ao palácio dele`); R = Pa.planos(b); ok(risco(R) === risco(livre), `${W} #${b.id}: as tomadas mudam com o corpo lá dentro`); G.Avatar.detach(); } } finally { G.Possess.release(); solta(); } } return ok(R, `${W} #${b.id}: o corpo não chegou ao salão`) ? R : livre; };
+    for (const b of L) { const povo = b.style || 'classico', Q = Pa.lugares(b).map(q => q.id), p = G.Space.planNow(b), P = noPalacio(b), K = `${W} #${b.id} (${povo}, ${b.w})`;
       for (const id of VIVE) ok(Q.includes(id) === (p.rooms.some(m => m.fn === id) && !!Sa.receita(povo, id)), `${K}: ${id} no passeio: ${Q.includes(id)}, e vestida: ${!!Sa.receita(povo, id)}`);
       for (const id of Q) { if (!Sa.grupo(povo, id)) continue; salas++; povos.add(povo); const R = P.filter(r => r.sala === id), q = R[0]; if (!ok(R.length === 1, `${K}: ${id} com ${R.length} tomadas`)) continue; let toca = 0;
         for (let i = 0; i <= 60; i++) { const e = q.e0.map((v, k) => v + (q.e1[k] - v) * i / 60); if (G.Cam3D.solidAll(e[0], e[1], e[2])) toca++; } ok(!toca, `${K}: o olho de ${id} atravessa um sólido em ${toca} de 61 pontos`);

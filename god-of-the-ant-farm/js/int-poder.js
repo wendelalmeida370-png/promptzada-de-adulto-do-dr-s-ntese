@@ -273,7 +273,7 @@
     // ---- the study and the treasury ----
     yield; sala('gabinete', Q => { const { W, N } = Q, ta = Q.pt.b0[0], d = Q.pt.patio;
       if (NO && R.mid) return gabinete(Q, { tesouro: ta, eixo: 2.3 });
-      if (NO && !R.big) return gabinete(Q, { tesouro: ta, mesa: d[0], outros: [['banco', 'b0', 0.65], ['arca', 'patio', r2(N - 0.6)]], luz: [[W - 0.28, r2(Math.min(N - 0.85, d[0] + 1.05))]], guarda: [r2(ta - 0.75), 0.42, 'b+'] }); // (its light by the wall of the great tree, past the desk's end: D-1094)
+      if (NO && !R.big) return gabinete(Q, { tesouro: ta, mesa: d[0], outros: [['banco', 'b0', 0.65], ['arca', 'patio', r2(N - 0.6)]], luz: [[W - 0.26, r2(N - 0.26)]], guarda: [r2(ta - 0.75), 0.42, 'b+'] }); // (its light by the wall of the great tree, D-1094: in the corner — past the desk's end it stood in the way to the ruler's chair, 35 cm left of it, L-2508)
       if (R.big) return gabinete(Q, { tesouro: ta, mesa: d[0], mapa: [3.0, d[1]], estantes: [['b0', 1.39], ['b0', 3.02], ['bN', 1.0], ['bN', 2.65]], escribas: NO ? [] : [['patio', 4.0], ['fora', 4.2]], outros: NO ? [['arca', 'b0', 1.39], ['arca', 'bN', 1.0]] : [], luz: [[W - 0.3, 3.2], [0.3, 0.75], [W - 0.3, 5.3], [0.3, N - 0.75]], guarda: [r2(ta - 0.8), 0.42, 'b+'] });
       if (R.mid) return gabinete(Q, { tesouro: ta, mesa: d[0], mapa: [1.05, 2.6], estantes: [['b0', 2.55], ['b0', 4.17], ['bN', 0.85], ['bN', 4.17]], escribas: [['fora', 2.35], ['patio', r2(d[0] + 1.75)]], luz: [[3.0, d[0] - 1.1], [W - 0.3, d[0] + 1.35], [0.3, d[0] - 0.85]] });
       return gabinete(Q, { tesouro: ta, mesa: d[0], mapa: [0.65, 1.05], estantes: [['bN', 2.6]], outros: [['arca', 'fora', 1.65]], luz: [[W - 0.3, 2.35], [0.28, 2.3]], guarda: [r2(ta - 0.85), 0.42, 'b+'] }); }, { tras: R.big || (NO && !R.mid) });
