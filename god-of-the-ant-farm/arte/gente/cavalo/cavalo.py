@@ -121,8 +121,11 @@ def tronco_massas():
     a(ovo('patela', (.178, .940, -.326), (.031, .042, .032), 'femurE:.5 tibiaE:.5', k=.042))
     for dx, h_ in ((-.017, .0032), (.000, .0042), (.017, .0034)): a(relevo('cordas-da-patela', [(.182 + dx, .945, -.30, .0003, .007), (.178 + dx * .9, .905, -.31, h_, .0062), (.170 + dx * .6, .860, -.335, h_ * .8, .0060), (.162 + dx * .3, .815, -.365, .0003, .006)], ['femurE:.5 tibiaE:.5', 'tibiaE', 'tibiaE', 'tibiaE'], proj=(-.3, -.1, -1)))
     a(musculo('ligamento-da-patela', [(.180, .915, -.322, .010, .020), (.176, .885, -.332, .012, .022), (.168, .845, -.360, .010, .018), (.160, .80, -.392, .004, .010)], ['femurE:.4 tibiaE:.6', 'tibiaE', 'tibiaE', 'tibiaE'], fora=(.3, .2, 1), k=.028))
-    # the last ribs, faint, and the arch where they end
-    for i, (q, w_) in enumerate(((.25, 0), (.55, .003), (.85, -.002), (1., .002), (.8, -.003), (.5, .002))): zt = .06 - .050 * i + w_; a(relevo('costela', [(.24, 1.27, zt + .010, .0, .015), (.26, 1.17, zt - .018, .0022 * q, .017), (.265, 1.07, zt - .046, .0044 * q, .0165), (.26, .985, zt - .060, .0038 * q, .017), (.24, .93, zt - .052, .0, .019)], 'torax1' if zt > .02 else 'lombar3', proj=(-1, 0, 0)))
+    # the ribs of a horse in work: none under the shoulder's flesh, one by one towards the loins, and the arch where they end
+    for i, (q, w_) in enumerate(((.20, .001), (.42, 0), (.70, .003), (.95, -.002), (1., .002), (.82, -.003), (.50, .002))): zt = .11 - .050 * i + w_; a(relevo('costela', [(.23, 1.325, zt + .022, .0002, .014), (.25, 1.255, zt + .006, .0026 * q, .0155), (.26, 1.17, zt - .018, .0050 * q, .0160), (.265, 1.07, zt - .046, .0066 * q, .0160), (.26, .985, zt - .060, .0050 * q, .0165), (.24, .93, zt - .052, .0002, .018)], 'torax1' if zt > .02 else 'lombar3', proj=(-1, 0, 0)))
+    # what holds the chest between the shoulders: its fingers come down over the ribs behind the elbow; and over them the edge of the broad flat one, from the back to the arm
+    for i, (y_, z_, dz, q) in enumerate(((1.095, .262, -.034, .75), (1.112, .212, -.048, 1.), (1.132, .162, -.062, .95), (1.156, .110, -.074, .65))): a(relevo('serratil', [(.25, y_, z_, .0002, .011), (.26, y_ - .050, z_ + .42 * dz, .0032 * q, .0125), (.265, y_ - .100, z_ + .80 * dz, .0030 * q, .0125), (.26, y_ - .140, z_ + dz, .0002, .011)], 'torax2' if z_ > .15 else 'torax1', proj=(-1, 0, 0)))
+    for dy, q in ((.0, .0026), (-.026, -.0024)): a(relevo('grande-dorsal', [(.20, 1.352 + dy, -.165, .0002 * q / abs(q), .015), (.22, 1.300 + dy, -.050, .8 * q, .0145), (.24, 1.245 + dy, .060, q, .0140), (.25, 1.190 + dy, .165, q, .0135), (.25, 1.135 + dy, .250, .7 * q, .0130), (.24, 1.095 + dy, .300, .0002 * q / abs(q), .013)], ['lombar3', 'torax1', 'torax1', 'torax2', 'torax2', 'torax2'], proj=(-1, 0, 0)))
     a(relevo('vazio-do-flanco', [(.24, 1.27, -.215, -.002, .048), (.25, 1.19, -.240, -.0075, .050), (.25, 1.11, -.255, -.005, .044)], 'lombar2', proj=(-1, 0, 0)))
     a(relevo('arco-das-costelas', [(.25, 1.14, -.268, .003, .022), (.26, 1.03, -.232, .006, .022), (.24, .945, -.135, .006, .024), (.18, .875, -.01, .004, .026)], 'lombar3', proj=(-1, .1, 0)))
     a(relevo('espinha-da-espadua', [(.09, 1.40, .380, .0005, .012), (.13, 1.30, .440, .0060, .010), (.15, 1.20, .508, .0072, .010), (.16, 1.11, .575, .0040, .011), (.16, 1.05, .620, .0004, .012)], 'escapulaE', proj=(-1, 0, 0)))
@@ -180,12 +183,13 @@ def perna_frente():
     a(relevo('veia-da-perna', [(.07, .74, .52, .0003, .004), (.07, .66, .518, .0020, .0038), (.07, .58, .505, .0022, .0036), (.07, .52, .488, .0014, .0036), (.07, .47, .470, .0003, .004)], 'antebracoE', proj=(1, 0, 0)))
     acerta(m, [0, .088, .217, .452, .86, 3], [0, .088, .180, .446, .86, 3], (.486, .62, .188, .440)); m += pe('F'); return m
 
+PAREDE = [(0., .035, .073, .066, .0625, .061, 2.15), (.03, .025, .059, .060, .0575, .056, 2.15)]  # (the hoof's wall at the ground and three centimetres up: height, how far before the coffin joint its middle is, four half-breadths, how square)
 def pe(q):
     """The pastern and the hoof, fore (F) or hind (T)."""
     T = q == 'T'; A = ARTIC; suf = 'TE' if T else 'E'; b, c = np.array(A['quartela' + ('T' if T else '')]), np.array(A['casco' + ('T' if T else '')]); m = []; a = m.append; d = c - b; at = lambda t, dz=0., dy=0.: tuple(b + d * t + (0, dy, dz)); q1, q2 = 'quartela' + suf, 'casco' + suf; n = nrm((0, -d[2], d[1])) * -1
     a(musculo('quartela', mergulho=0, pts=[(*at(.0), .027, .030, .030, .030), (*at(.22), .025, .0315, .0290, .0290), (*at(.5), .0255, .0315, .0305, .0305), (*at(.75), .028, .033, .0355, .0355), (*at(1.0), .031, .032, .040, .040)], osso=[q1, q1, q1, q1, q2], fora=(0, .8, .6), k=0.024))
     z, x = c[2], c[0]; w = .94 if T else 1.
-    est = [(0., .035, .073, .066, .0625, .061, 2.15), (.03, .025, .059, .060, .0575, .056, 2.15), (.06, .014, .047, .050, .052, .051, 2.1), (.080, .006, .038, .040, .0475, .0465, 2.1), (.089, .002, .030, .032, .040, .040, 2.)]; Zf = (0, 0, 1)
+    est = [PAREDE[0], PAREDE[1], (.06, .014, .047, .050, .052, .051, 2.1), (.080, .006, .038, .040, .0475, .0465, 2.1), (.089, .002, .030, .032, .040, .040, 2.)]; Zf = (0, 0, 1)
     a(loft('casco', [((x, y, z + dz), X, Zf, quadrantes(F, B, L * w, M * w, e)) for y, dz, F, B, L, M, e in est], q2, k=.006, passo=.006))
     a(ovo('talao', (x + .021 * w, .052, z - .012), (.022, .030, .024), q2, k=.034)); a(ovo('talao-dentro', (x - .021 * w, .052, z - .012), (.022, .030, .024), q2, k=.034))
     # under it: the sole hollow, the frog a wedge with its cleft
@@ -335,6 +339,14 @@ def borda_do_olho(p):
     """1 on the lids' rims, 0 off them, along the almond of the opening (p: in the head's frame at the bind)."""
     G = H(OLHO['s'], OLHO['t'], OLHO['x']); q = np.c_[np.abs(p[:, 0]), p[:, 1:]] - G
     r = np.sqrt((q @ OE1 / .0246) ** 2 + ((q @ OE2 - .0012) / .0190) ** 2); return np.clip((1.40 - r) / .36, 0, 1) * (np.linalg.norm(q, axis=1) < .047)
+CASCOS = ('cascoE', 'cascoD', 'cascoTE', 'cascoTD')
+def _chifre(v, M, larga=.010):
+    """How much of each point is horn (0..1), darker, under the coronet: high before, low at the heels. The short hair of the pastern goes into it within a finger's breadth."""
+    w = np.zeros(len(v))
+    for o in CASCOS: R, t = M[o]; q = (v - t) @ R - ESQ.cab[o]; b = (np.linalg.norm(q * (1, 0, 1), axis=1) < .13) & (np.abs(q[:, 1]) < .1); w = np.maximum(w, b * np.clip((-.008 + .42 * (q[:, 2] - .040) - q[:, 1]) / larga + .5, 0, 1))
+    return w * w * (3 - 2 * w)
+
+
 def esculpe(h=.004, pose='repouso', regiao=None, relevos=True, tensao=.010):
     """The horse as a model of the studio: v, f, n, c. regiao: (lo, hi) for a part alone, finer."""
     M = ESQ.quadros(POSES[pose] if isinstance(pose, str) else pose); L = massas(relevos); c = Campo(L, M); v, f, n = c.pele(h, *(regiao or (None, None)))
@@ -350,8 +362,7 @@ def esculpe(h=.004, pose='repouso', regiao=None, relevos=True, tensao=.010):
         for _ in range(5): np.maximum.at(no, f.ravel(), np.repeat(no[f].max(1), 4) * .97)
         v = tensiona(v, f, no, .016, h)
     ruim = np.maximum(ruim, beira); n2 = barro.normais(v, f3, 0); a = np.maximum(.85 - w, 0) * (1 - ruim); n = nrm(n2 * (1 - a)[:, None] + n * a[:, None])
-    cor = np.tile((.40, .375, .35), (len(v), 1)); casco = np.zeros(len(v))  # (the horn, darker, under the coronet: high before, low at the heels)
-    for o in ('cascoE', 'cascoD', 'cascoTE', 'cascoTD'): R, t = M[o]; q = (v - t) @ R - ESQ.cab[o]; b = (np.linalg.norm(q * (1, 0, 1), axis=1) < .13) & (np.abs(q[:, 1]) < .1); casco = np.maximum(casco, b * np.clip((-.008 + .42 * (q[:, 2] - .040) - q[:, 1]) / .004 + .5, 0, 1))
+    cor = np.tile((.40, .375, .35), (len(v), 1)); casco = _chifre(v, M)
     # (and the bare skin of the lids' rims, darker as in every horse: without it the eye reads round and startled from ten paces)
     R, t = M['cabeca']; casco = np.maximum(casco, 1.8 * borda_do_olho((v - t) @ R))
     cor = cor * (1 - .34 * casco[:, None])
@@ -466,6 +477,31 @@ def _palpebra_fina(m, M, raio=.036):
     v[q] = x; k = w * de_acordo; fora = nrm(fora + .7 * media(fora)); n[q] = nrm(nrm(n[q]) * (1 - w) + w * nrm(barro.normais(x, fq, 0)) * (1 - k) + fora * k); j = cKDTree(velho).query(v)[1]; h = m.get('k'); return dict(m, v=v, f=f, n=n, c=np.asarray(m['c'], float)[j], **({} if h is None else dict(k=np.asarray(h)[j])))
 
 
+def _parede(o, M):
+    """The wall of a hoof, unrolled. Returns three functions: a point to (angle about the wall's middle, height, how far outside the wall, whether it is of this foot) in the standing square; back again; and the wall's way out there."""
+    R, t = M[o]; T = 'T' in o; sx = np.array([-1. if o.endswith('D') else 1., 1, 1]); w = .94 if T else 1.; c = np.array(ARTIC['cascoT' if T else 'casco'], float); P, Q = PAREDE
+    def raio(g, e): s, k = np.sin(g), np.cos(g); return (np.abs(k / np.where(k >= 0, e[2], e[3])) ** e[6] + np.abs(s / np.where(s >= 0, e[4] * w, e[5] * w)) ** e[6]) ** (-1 / e[6])
+    meio = lambda y: P[1] + (Q[1] - P[1]) * np.clip(y / Q[0], 0, 1); ate = lambda g, y: raio(g, P) + (raio(g, Q) - raio(g, P)) * np.clip(y / Q[0], 0, 1)
+    def vai(p): q = (p - t) @ R * sx - c * (1, 0, 1); z = q[:, 2] - meio(q[:, 1]); g = np.arctan2(q[:, 0], z); return g, q[:, 1], np.hypot(q[:, 0], z) - ate(g, q[:, 1]), (np.hypot(q[:, 0], q[:, 2]) < .13) & (np.abs(q[:, 1]) < .1)
+    def volta(g, y, d): r = ate(g, y) + d; return (np.stack([r * np.sin(g), y, meio(y) + r * np.cos(g)], 1) + c * (1, 0, 1)) * sx @ R.T + t
+    def fora(g, y): e = 1e-4; a, b = volta(g + e, y, 0 * g) - volta(g - e, y, 0 * g), volta(g, y + e, 0 * g) - volta(g, y, 0 * g); return nrm(nrm(np.cross(a, b)) * sx[0] - R[:, 1] * (.45 * np.clip(1 - y / .004, 0, 1))[:, None])  # (worn round where it treads)
+    return vai, volta, fora
+
+
+def _casco(m, M, corta=True):
+    """The hooves: the wall meets the ground in one clean line, where the net left a saw of two millimetres. What lies about that line goes to the wall, to the ground, or (what stands between them) to the line itself; corta: with the triangles there, and those of the coronet, cut twice as small first."""
+    from scipy.spatial import cKDTree; v, f, n = np.array(m['v'], float), np.asarray(m['f']), np.array(m['n'], float); velho = v.copy(); pes = [_parede(o, M) for o in CASCOS]
+    if corta:
+        h = _chifre(v, M); quer = (h[f].min(1) < .97) & (h[f].max(1) > .03)
+        for vai, _, _ in pes: g, y, d, b = vai(v); quer |= (b & (np.hypot(np.maximum(y, 0), d) < .008))[f].any(1)
+        v, f, n = _miuda(v, f, n, quer)
+    seu = np.zeros(len(v), bool)
+    for vai, volta, fora in pes:
+        g, y, d, b = vai(v); seu |= b; larga = .0022 if corta else .0035; q = np.flatnonzero(b & (y < .012) & (d > -.012)); g, y, d = g[q], np.maximum(y[q], 0), np.minimum(d[q], 0); perto = lambda x: np.clip((.012 - x) / .007, 0, 1); linha = (np.abs(y + d) < larga) & (y < .007)
+        parede = ~linha & (y > -d); Y, D = np.where(parede, y, y * (1 - perto(-d))), np.where(parede, d * (1 - perto(y)), d); Y[linha] = D[linha] = 0; v[q] = volta(g, Y, D); a = np.where(linha, 1, parede * perto(y))[:, None]; n[q] = nrm(n[q] * (1 - a) + a * fora(g, Y))
+    j = cKDTree(velho).query(v)[1]; cor = np.asarray(m['c'], float)[j]; cor[seu] = np.array([.40, .375, .35]) * (1 - .34 * _chifre(v[seu], M)[:, None]); h = m.get('k'); return dict(m, v=v, f=f, n=n, c=cor, **({} if h is None else dict(k=np.asarray(h)[j])))
+
+
 def alisa(m, M, n=10, fina=None):
     """After the collapse: evens the teeth it leaves on the thin edges (Taubin's two strokes, which do not shrink) — whole on the head, half on the body, nothing on the hooves, whose edges are sharp."""
     import barro; f = np.asarray(m['f']); a = f.ravel(); b = np.roll(f, -1, 1).ravel(); a, b = np.concatenate([a, b]), np.concatenate([b, a]); v = np.array(m['v'], float); g = np.maximum(np.bincount(a, minlength=len(v)), 1)[:, None]
@@ -477,7 +513,8 @@ def alisa(m, M, n=10, fina=None):
     for _ in range(12): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * no * .8
     g2 = barro.normais(v, f); torto |= (no[:, 0] > 0) & ((g2 * m['n']).sum(1) < .93); v = _desvira(v, f, m['n']); n = _concorda(np.where((w > 0) & ~torto[:, None], g2, m['n']), a, b); m = dict(m, v=v, f=f, n=n)
     if fina == 'corta': m = _palpebra_fina(m, M)
-    return _beira_fina(m, M, fina == 'corta') if fina else m
+    if fina: m = _beira_fina(m, M, fina == 'corta')
+    return _casco(m, M, fina == 'corta')
 
 
 def junta_corpos(L):
