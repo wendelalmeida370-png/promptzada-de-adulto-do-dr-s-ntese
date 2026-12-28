@@ -18,7 +18,7 @@
 //  v11 a porta para o 3D (por ligar): nada enquanto se bate, e depois as duas texturas, com todas as direções inteiras
 //  v12 o trabalhador que dorme: o que diz logo bom dia bate as duas; o que acorda tarde acha a primeira já batida pela página, e bate a segunda; o que nunca acorda, ou é proibido, não faz falta
 //  v13 cada peça no seu lugar: numa página que se redesenha, com as moedas que forem, nenhuma nasce esquecida, e lembram-se os seis últimos lugares
-//  v14 quanto se desenha de cada vez: em máquinas e páginas rápidas e lentas, o que só respira nunca por alto, nenhum pente entre duas metades, e a peça atirada ao ar cai a tempo, do outro lado
+//  v14 quanto se desenha de cada vez: em máquinas e páginas rápidas e lentas, o que só respira nunca por alto, as duas metades de uma peça sempre do mesmo momento, e a atirada ao ar cai a tempo
 //  No navegador: p1 quem bate é o trabalhador, fora da página · p2 sozinha respira, poucos graus · p3 vai com o dedo, para o lado do dedo, e a página não corre por baixo dele · p4 a página
 //  redesenhada no meio do gesto não a larga · p5 um toque a vira: a outra face, as outras palavras, um som · p6 fechada, tapada ou fora da tela, nada corre · p7 a quem pediu menos movimento:
 //  parada, inclinada, e responde ao toque · p8 nenhum erro de página, de console ou de módulo · p9 no voo desenha-se metade das linhas, e a peça está onde estava, com a mesma luz
@@ -215,18 +215,20 @@ parte('v13', () => {
   ok('v13 cada peça no seu lugar', !mau.length, mau.slice(0, 4).join('; ') || 'páginas de uma, seis e oito moedas, redesenhadas: nenhuma nasce esquecida; e lembram-se os seis últimos lugares');
 });
 
-// (how much of the piece each picture draws, where a whole one costs so many milliseconds and the page shows so many pictures a second: ten seconds of breathing, one throw, two seconds after it)
+// (how much of the piece each frame draws, where a whole one costs so many milliseconds and the page shows so many pictures a second: ten seconds of breathing, one throw, two seconds after it.
+// -1 all of it; 0 and 1 its even and its odd rows, in two frames; 2 half of the rows, twice as tall)
 parte('v14', () => {
   const mau = [], conta = [];
-  for (const [nome, vez, custo] of [['máquina rápida', 16.7, 2], ['sessenta quadros', 16.7, 6], ['trinta quadros', 33.4, 6], ['telefone lento, dez quadros', 100, 14], ['cinco quadros', 200, 6]]) {
-    const P = mesa(48), W = P.V.oficina(), vira = W.vira, L = []; let antes = null; const e = P.peca('bolsa'); e.isConnected = true; e.connectedCallback();
-    W.vira = (a, b, x, y, out, larga, o) => { const c = o ? o.campo : -1; P.agora += custo * (c < 0 ? 1 : 0.53); const q = P.V.visto('bolsa'); L.push({ c, t: P.agora, salto: antes ? Math.max(Math.abs(q.a - antes.a), Math.abs(q.b - antes.b)) : 0, no: q.z > 0 || Math.abs(q.a) > 0.4 }); antes = { a: q.a, b: q.b }; return vira(a, b, x, y, out, larga, o); };
+  for (const [nome, vez, custo] of [['máquina rápida', 16.7, 2], ['sessenta quadros', 16.7, 6], ['trinta quadros', 33.4, 6], ['telefone lento', 16.7, 14], ['telefone lento, dez quadros', 100, 18], ['cinco quadros', 200, 6]]) {
+    const P = mesa(48), W = P.V.oficina(), vira = W.vira, L = []; const e = P.peca('bolsa'); e.isConnected = true; e.connectedCallback();
+    W.vira = (a, b, x, y, out, larga, o) => { const c = o ? o.campo : -1; P.agora += custo * (c < 0 ? 1 : 0.53); L.push({ c, x, y }); return vira(a, b, x, y, out, larga, o); };
     let hora = 0; const anda = seg => { const fim = hora + seg * 1000; while (hora < fim) { hora = Math.max(hora + vez, P.agora); P.agora = hora; const Q = P.fila.splice(0); for (const f of Q) f(hora); } }; anda(3); const n0 = L.length; anda(10); const calma = L.slice(n0); P.V.vira('bolsa', 1); const n1 = L.length; anda(0.45); const voo = L.slice(n1); anda(2.5); const fica = L.slice(-6);
-    const n = c => calma.filter(q => q.c === c).length, gasto = calma.reduce((s, q) => s + custo * (q.c < 0 ? 1 : 0.53), 0) / 10, diz = `${nome}: a respirar ${n(-1)} inteiros e ${n(0) + n(1)} metades (${gasto.toFixed(0)} ms por segundo), no ar ${voo.length} quadros, ${voo.filter(q => q.c === 2).length} por alto`; conta.push(diz);
-    if (n(2)) mau.push(`${nome}: a respirar, ${n(2)} quadros por alto`); if (fica.some(q => q.c === 2)) mau.push(`${nome}: pousada, e ainda por alto`); const pente = L.filter(q => q.c >= 0 && q.c < 2 && q.salto > 0.0121); if (pente.length) mau.push(`${nome}: ${pente.length} metades com um pente (a moeda andou ${Math.max(...pente.map(q => q.salto)).toFixed(3)} entre as duas)`);
-    if (!calma.length || !voo.length) mau.push(nome + ': nada se desenhou'); if (custo < 3 && L.some(q => q.c >= 0)) mau.push(nome + ': metades onde o inteiro cabe'); if (vez >= 200 && L.some(q => q.c >= 0)) mau.push(nome + ': metades numa página que tem tempo'); if (vez < 40 && custo > 3 && (n(-1) > calma.length * 0.1 || voo.filter(q => q.c < 0).length > 1)) mau.push(`${nome}: ${n(-1)} inteiros de ${calma.length} a respirar, e ${voo.filter(q => q.c < 0).length} no ar, onde só cabe metade`); if (P.V.visto('bolsa').f !== 1 || P.V.visto('bolsa').z) mau.push(nome + ': atirada ao ar, e três segundos depois não está pousada do outro lado'); if (gasto > 180) mau.push(`${nome}: ${gasto.toFixed(0)} ms em cada segundo`);
+    const n = c => calma.filter(q => q.c === c).length, gasto = calma.reduce((s, q) => s + custo * (q.c < 0 ? 1 : 0.53), 0) / 100, vistas = (n(-1) + n(1)) / 10; conta.push(`${nome}: a respirar ${vistas.toFixed(0)} por segundo${n(1) ? ', cada uma em dois quadros' : ''} (${gasto.toFixed(0)}% do tempo), no ar ${voo.length} quadros, ${voo.filter(q => q.c === 2).length} por alto`);
+    const pente = L.filter((q, i) => q.c === 1 && !(i && L[i - 1].c === 0 && L[i - 1].x === q.x && L[i - 1].y === q.y)).length; if (pente) mau.push(`${nome}: ${pente} vezes com as duas metades de momentos diferentes`); if (n(2)) mau.push(`${nome}: a respirar, ${n(2)} quadros por alto`); if (fica.some(q => q.c === 2)) mau.push(nome + ': pousada, e ainda por alto');
+    if (vistas < Math.min(9, 990 / vez) || !voo.length) mau.push(`${nome}: só ${vistas} imagens por segundo`); if (gasto > 24) mau.push(`${nome}: ${gasto.toFixed(0)}% do tempo só para respirar`); if (custo < 3 && L.some(q => q.c >= 0)) mau.push(nome + ': metades onde o inteiro cabe'); if (vez >= 200 && L.some(q => q.c >= 0)) mau.push(nome + ': metades numa página que tem tempo');
+    if (vez < 40 && custo > 5 && (n(-1) || voo.filter(q => q.c < 0).length > 1)) mau.push(`${nome}: ${n(-1)} inteiros num quadro só a respirar, e ${voo.filter(q => q.c < 0).length} no ar, onde só cabe metade`); if (P.V.visto('bolsa').f !== 1 || P.V.visto('bolsa').z) mau.push(nome + ': atirada ao ar, e três segundos depois não está pousada do outro lado');
   }
-  ok('v14 quanto se desenha de cada vez', !mau.length, `${conta.join('; ')}; ${mau.slice(0, 4).join('; ') || 'só o que voa se desenha por alto'}`);
+  ok('v14 quanto se desenha de cada vez', !mau.length, `${conta.join('; ')}; ${mau.slice(0, 4).join('; ') || 'só o que vai depressa se desenha por alto, e nunca se vê uma peça feita de dois momentos'}`);
 });
 
 // ------------------------------ the sheets for the eye ------------------------------

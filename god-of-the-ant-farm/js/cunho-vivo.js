@@ -1211,7 +1211,7 @@
   // <moeda-viva>: a piece of the page that lives by itself. Put in the page by its own words (G.CunhoVivo.palco), it wakes; taken away, or out of sight, it stops, and nothing of it
   // runs. How it lies — its side, its angle — is of the place, not of the element: a page that is drawn again under the finger finds the coin as the finger holds it
   const PI = Math.PI, LARGA = 1.42, AR = 0.135, BR = 0.045, VOO = 0.5, ALTO = 0.42, QUEDA = 8 * ALTO / (VOO * VOO); // (the picture's width in widths of the coin — it is thrown up, and it has a shadow —; how far it breathes, in radians: eight degrees, two and a half; how long it is in the air when it is thrown, how high — a third of that in widths of itself —, and the weight that brings it back)
-  const LUGAR = new Map(), VIVAS = new Set(), CHAVES = new Map(); let raf = 0, olho = null, antes = 0, sabe = false; // (sabe: whoever turned one over once needs no more telling)
+  const LUGAR = new Map(), VIVAS = new Set(), CHAVES = new Map(); let raf = 0, olho = null, antes = 0, ritmo = 17, sabe = false; // (ritmo: the milliseconds the page takes from one picture to the next; sabe: whoever turned one over once needs no more telling)
   const quieto = () => !!(G.JogoFX && G.JogoFX.menos ? G.JogoFX.menos() : typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   G.worldHooks.push(() => { LUGAR.clear(); CHAVES.clear(); });
@@ -1228,42 +1228,49 @@
   CV.gaveta = f => { const M = G.Moeda.de(f), g = G.Moeda.grande(f); return `<details class="rm-moeda"><summary>Ver ${M.g === 'f' ? 'a' : 'o'} ${esc(M.curto)} de perto</summary>${CV.palco(M, { lugar: 'reino' + f.id })}${g ? CV.palco(g, { lugar: 'grande' + f.id }) : ''}</details>`; };
 
   function nasce(lg) {
-    const c = document.createElement('canvas'), e = { lg, c, x: c.getContext('2d'), k: '', pk: null, P: null, par: null, W: 0, out: null, img: null, pc: null, px: null, x0: 0, x1: -1, y0: 0, y1: -1, H: 0, campo: -1, voa: false, pa: 9, pb: 9, qa: 9, qb: 9, pz: 0, a: 0, va: 0, alvo: 0, b: 0, vb: 0, z: 0, vz: 0, f: 0, t: (G.hash ? G.hash(lg.length * 31 + 7) : 0) * 6, dedo: null, voo: 0, ha: 0, hb: 0, da: 0, db: 0, el: null, vista: true, sujo: true, feito: 0, ms: 0, mi: 99, saiu: -1e9, s: null, sx: null };
+    const c = document.createElement('canvas'), e = { lg, c, x: c.getContext('2d'), k: '', pk: null, P: null, par: null, W: 0, out: null, img: null, pc: null, px: null, x0: 0, x1: -1, H: 0, voa: false, fina: false, meia: 0, ma: 0, mb: 0, m0: 0, m1: 0, mt: 0, pa: 9, pb: 9, pz: 0, a: 0, va: 0, alvo: 0, b: 0, vb: 0, z: 0, vz: 0, f: 0, t: (G.hash ? G.hash(lg.length * 31 + 7) : 0) * 6, dedo: null, voo: 0, ha: 0, hb: 0, da: 0, db: 0, el: null, vista: true, sujo: true, feito: 0, ms: 0, mi: 99, saiu: -1e9, s: null, sx: null };
     c.style.width = c.style.height = LARGA * 100 + '%'; e.s = document.createElement('canvas'); e.s.width = e.s.height = 48; e.sx = e.s.getContext('2d'); LUGAR.set(lg, e); for (const [k, q] of LUGAR) if (LUGAR.size > 6 && k !== lg && !(q.el && q.el.isConnected)) LUGAR.delete(k); return e; // (its two pictures weigh a megabyte: the last six places are remembered, and all that are on the page. A page drawn again wakes the new pieces before it tells the old ones to go)
   }
   // (the two faces on the table: their picture's memory, once for each size)
   function veste(e, F) {
-    const O = oficina(), W = N1 + 2 * O.margem(F[0], F[1]); e.par = F; e.sujo = true; if (W === e.W) return; e.W = W; e.pc = document.createElement('canvas'); e.pc.width = W; e.pc.height = N1; e.px = e.pc.getContext('2d'); e.out = new Uint32Array(W * N1); e.img = new ImageData(new Uint8ClampedArray(e.out.buffer), W, N1); e.x0 = e.y0 = 0; e.x1 = e.y1 = -1; e.H = 0;
+    const O = oficina(), W = N1 + 2 * O.margem(F[0], F[1]); e.par = F; e.sujo = true; if (W === e.W) return; e.W = W; e.pc = document.createElement('canvas'); e.pc.width = W; e.pc.height = N1; e.px = e.pc.getContext('2d'); e.out = new Uint32Array(W * N1); e.img = new ImageData(new Uint8ClampedArray(e.out.buffer), W, N1); e.x0 = 0; e.x1 = -1; e.H = 0;
   }
   const busca = e => { if (!e.P) return; const F = par(e.P.lados, 2, e.volta || (e.volta = () => { if (e.el) busca(e); })); if (F) { veste(e, F); e.pk = e.k; const i = e.el && e.el.querySelector('.cv-espera'); if (i) { i.className = 'cv-vai'; e.c.classList.add('cv-vem'); setTimeout(() => i.remove(), 600); } acorda(); } return !!F; };
   const acorda = () => { if (!raf && VIVAS.size) { antes = 0; raf = requestAnimationFrame(quadro); } };
 
   function quadro(t) {
-    raf = 0; const dt = antes ? Math.min(0.1, (t - antes) / 1000) : 1 / 60; antes = t; let anda = false;
+    raf = 0; const dt = antes ? Math.min(0.1, (t - antes) / 1000) : 1 / 60; if (antes) ritmo += (Math.min(250, t - antes) - ritmo) * 0.2; antes = t; let anda = false;
     for (const e of VIVAS) { if (!e.vista || !e.par || !e.el.offsetParent) continue; if (passo(e, dt, t)) anda = true; }
     if (anda && !document.hidden) raf = requestAnimationFrame(quadro); // (nothing on the table moves, nothing is asked of the next frame)
   }
   // a spring toward the side it lies on, with what the finger gave it; thrown, it turns freely and falls on the side it was thrown for; under the finger, the finger
   function passo(e, dt, t) {
-    const calmo = quieto(), a0 = e.a; let vivo_ = true;
+    const calmo = quieto(), a0 = e.a, b0 = e.b; let vivo_ = true;
     if (e.dedo) { const k = 1 - Math.exp(-dt * 30); e.a += (e.da - e.a) * k; e.b += (e.db - e.b) * k; e.va = e.va * 0.6 + (e.a - a0) / dt * 0.4; e.voo = e.vz = 0; e.z *= Math.exp(-dt * 14); if (e.z < 0.004) e.z = 0; }
     else {
       e.t += dt; const sa = calmo ? -0.20 : AR * Math.sin(e.t * 0.92) + e.ha, sb = calmo ? 0.07 : BR * Math.sin(e.t * 0.61 + 1) + 0.025 + e.hb, n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
       for (let i = 0; i < n; i++) { if (e.voo > 0) { e.voo -= h; if (e.voo <= 0) e.va *= 0.42; } else e.va += (44 * (e.alvo + sa - e.a) - 8.8 * e.va) * h; e.a += e.va * h; e.vb += (44 * (sb - e.b) - 9.5 * e.vb) * h; e.b += e.vb * h; if (e.z > 0 || e.vz > 0) { e.vz -= QUEDA * h; e.z += e.vz * h; if (e.z < 0) { e.z = 0; e.vz = e.vz < -1.4 ? -e.vz * 0.26 : 0; } } }
       if (calmo && Math.abs(e.va) < 0.004 && Math.abs(e.alvo + sa - e.a) < 0.002 && Math.abs(e.vb) < 0.004 && !e.z) vivo_ = false; // (whoever asked for less movement: it lies still, tilted, until it is touched)
     }
-    const corre = e.dedo || Math.abs(e.va) > 0.3 || e.z > 0 || Math.abs(e.vb) > 0.12; // (it breathes thirty times a second, or less where the hand is slow; it follows the finger at every frame)
-    if (!e.sujo && !corre && vivo_ && t - e.feito < (e.ms > 9 ? 60 : 31)) return true; if (!e.sujo && vivo_ && e.z === e.pz && Math.abs(e.a - e.pa) + Math.abs(e.b - e.pb) + Math.abs(e.a - e.qa) + Math.abs(e.b - e.qb) < 6e-4) return true; // (a finger that holds it still: it is as it was drawn)
-    // (how much of it is drawn: all of it, where the machine does it in CHEIO milliseconds. Where not: the even rows and then the odd ones, while two pictures are so near that no comb is seen
-    // between them; when it goes faster than that, half of the rows, drawn twice as tall; and the whole again when it slows down, or when all has changed. But a page that shows few pictures
-    // a second leaves each of them long before the eye, and has the time for it: there it is whole, if that takes a twelfth of the time the picture stands; and what only breathes is never coarse)
-    const w = Math.max(Math.abs(e.a - e.pa), Math.abs(e.b - e.pb)), voava = e.campo === 2; e.voa = w > (e.voa ? 0.007 : 0.012); e.campo = e.sujo || !vivo_ || e.mi < Math.max(CHEIO, (t - e.feito) / 12) || (e.voa ? !corre : voava) ? -1 : e.voa ? 2 : e.campo ? 0 : 1; e.feito = t; e.sujo = false; pinta(e, e.campo); return vivo_;
+    // (how much of it a frame draws: all of it, where the machine does it in CHEIO milliseconds — or in more, where the page shows few pictures a second: it has the time, and each of them
+    // stands long before the eye. Where not, a whole one in two frames, the even rows and then the odd ones as the piece was a frame ago, shown when both are there: two moments are
+    // never seen woven in one. And when it goes fast — the finger that takes it, the tap that throws it —, half of the rows at each frame, drawn twice as tall)
+    const corre = e.dedo || Math.abs(e.va) > 0.3 || e.z > 0 || Math.abs(e.vb) > 0.12, anda = Math.max(Math.abs(e.a - a0), Math.abs(e.b - b0)) / dt * ritmo / 500; e.voa = !!corre && anda > (e.voa ? 0.018 : 0.030); // (anda: how far it would go between two of those whole ones)
+    if (!e.sujo && vivo_) {
+      if (e.meia && !e.voa) { pinta(e, 1); return true; }
+      if (!corre && t - e.feito < Math.max(31, Math.min(100, 5 * e.mi))) return true; // (it breathes thirty times a second, or less where the hand is slow; it follows the finger at every frame)
+      if (e.fina && e.z === e.pz && Math.abs(e.a - e.pa) + Math.abs(e.b - e.pb) < 3e-4) return true; // (a finger that holds it still: it is as it was drawn)
+    }
+    const campo = e.sujo || !vivo_ || e.mi < Math.max(CHEIO, (ritmo - 20) / 4) ? -1 : e.voa ? 2 : 0; e.feito = t; e.sujo = false; pinta(e, campo); return vivo_;
   }
   const ORDEM = { campo: -1 }, CHEIO = 3;
+  // campo: -1 all of it; 0 its even rows, which nobody sees yet; 1 the odd ones of that same moment, and there it is; 2 half of the rows, twice as tall
   function pinta(e, campo) {
-    const t0 = relogio(), O = oficina(), f = Math.cos(e.a) >= 0 ? 0 : 1; let a = e.a - Math.round(e.a / (2 * PI)) * 2 * PI; if (f) a = a > 0 ? a - PI : a + PI; if (f !== e.f) { e.f = f; diz(e); }
-    ORDEM.campo = campo >= 0 ? campo : -1; const S = O.vira(e.par[f], e.par[1 - f], a, e.b, e.out, e.W, ORDEM), H = campo === 2 ? N1 / 2 : N1, muda = H !== e.H, u0 = muda ? 0 : Math.min(S.x0, e.x0, e.y0), u1 = muda ? e.W - 1 : Math.max(S.x1, e.x1, e.y1); if (muda && H < N1) e.px.clearRect(0, H, e.W, N1 - H); if (u1 >= u0) e.px.putImageData(e.img, 0, 0, u0, 0, u1 - u0 + 1, H); e.y0 = e.x0; e.y1 = e.x1; e.x0 = S.x0; e.x1 = S.x1; e.H = H; // (what was touched by the last two pictures is laid again; under the half picture nothing is left of the whole one: the page's drawing takes a breath of the row below)
-    e.qa = e.pa; e.qb = e.pb; e.pa = e.a; e.pb = e.b; e.pz = e.z; const Y0 = -N1 / 2 - (campo === 2 ? 0.5 : 0); // (of half of the rows, each stands for itself and the one under it)
+    const t0 = relogio(), O = oficina(), A = campo === 1 ? e.ma : e.a, B = campo === 1 ? e.mb : e.b, f = Math.cos(A) >= 0 ? 0 : 1; let a = A - Math.round(A / (2 * PI)) * 2 * PI; if (f) a = a > 0 ? a - PI : a + PI;
+    ORDEM.campo = campo; const S = O.vira(e.par[f], e.par[1 - f], a, B, e.out, e.W, ORDEM), x0 = campo === 1 ? Math.min(S.x0, e.m0) : S.x0, x1 = campo === 1 ? Math.max(S.x1, e.m1) : S.x1; e.meia = 0;
+    if (campo === 0) { e.meia = 1; e.ma = A; e.mb = B; e.m0 = x0; e.m1 = x1; e.mt = relogio() - t0; e.ms = e.ms * 0.9 + e.mt * 0.1; return; } if (f !== e.f) { e.f = f; diz(e); }
+    const H = campo === 2 ? N1 / 2 : N1, muda = H !== e.H, u0 = muda ? 0 : Math.min(x0, e.x0), u1 = muda ? e.W - 1 : Math.max(x1, e.x1); if (muda && H < N1) e.px.clearRect(0, H, e.W, N1 - H); if (u1 >= u0) e.px.putImageData(e.img, 0, 0, u0, 0, u1 - u0 + 1, H); e.x0 = x0; e.x1 = x1; e.H = H; // (what the last picture touched is laid again; under the half picture nothing is left of the whole one: the page's drawing takes a breath of the row below)
+    e.fina = campo !== 2; e.pa = A; e.pb = B; e.pz = e.z; const Y0 = -N1 / 2 - (campo === 2 ? 0.5 : 0); // (of half of the rows, each stands for itself and the one under it)
     // (the page's picture: as many dots as the screen has, up to two for each px of the page)
     const d = e.el.offsetWidth || 176, r = Math.min(2, typeof devicePixelRatio === 'number' && devicePixelRatio || 1), w = Math.round(d * LARGA * r); if (e.c.width !== w) { e.c.width = e.c.height = w; e.x.imageSmoothingQuality = 'high'; }
     const x = e.x, k = d * r / N1, m = w / 2, up = e.z * d * r * 0.30, g = k * (1 + e.z * 0.16); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, w);
@@ -1271,7 +1278,7 @@
     const s = e.sx, q = 40 / e.W; s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, 48, 48); s.setTransform(S.sx * q, S.sh * q, 0, S.sy * q, 24, 24); s.drawImage(e.pc, 0, 0, e.W, H, -e.W / 2, Y0, e.W, N1); s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#0a0503'; s.fillRect(0, 0, 48, 48);
     const l = 48 / q * k; for (const [c, dx, dy, al] of [[1.01, 0.010, 0.030, 0.55 * Math.max(0, 1 - 2.6 * e.z)], [1.07 + 0.25 * e.z, 0.030 + 0.10 * e.z, 0.075 + 0.17 * e.z, 0.42 / (1 + 1.6 * e.z)]]) { x.globalAlpha = al; x.drawImage(e.s, m + dx * d * r - l * c / 2, m + dy * d * r - l * c / 2, l * c, l * c); }
     x.globalAlpha = 1; x.setTransform(S.sx * g, S.sh * g, 0, S.sy * g, m, m - up); x.drawImage(e.pc, 0, 0, e.W, H, -e.W / 2, Y0, e.W, N1); x.setTransform(1, 0, 0, 1, 0, 0);
-    const ms = relogio() - t0; e.ms = e.ms * 0.9 + ms * 0.1; if (campo < 0) e.mi = Math.min(ms, e.mi * 1.12);
+    const ms = relogio() - t0; e.ms = e.ms * 0.9 + ms * 0.1; if (campo < 2) e.mi = Math.min(ms + (campo === 1 ? e.mt : 0), e.mi * 1.12); // (mi: what a whole one costs here, the least of late)
   }
   const diz = e => { const p = e.el && e.el.closest('.cv-palco'); if (p) { p.classList.toggle('cv-verso', !!e.f); p.classList.toggle('cv-sabe', sabe); } };
 
@@ -1313,7 +1320,7 @@
   if (typeof customElements !== 'undefined' && !customElements.get('moeda-viva')) customElements.define('moeda-viva', class extends HTMLElement { connectedCallback() { entra(this); } disconnectedCallback() { sai_(this); } });
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', acorda);
   // (for the proofs and the photographs: how the coin of a place lies; put at an angle, it is drawn there at once)
-  CV.visto = lg => { const e = LUGAR.get(lg); return e ? { a: e.a, b: e.b, z: e.z, f: e.f, pronta: !!e.par, k: e.k, corre: !!raf, viva: VIVAS.has(e) && e.vista, ms: e.ms, dedo: !!e.dedo } : null; };
-  CV.poe = function (lg, a, b, z, campo) { const e = LUGAR.get(lg); if (!e || !e.par || !e.el) return false; cancelAnimationFrame(raf); raf = 0; e.a = a; e.b = b || 0; e.z = z || 0; e.va = e.vb = e.vz = e.voo = 0; e.alvo = Math.round(a / PI) * PI; e.campo = -1; if (campo === 2) e.campo = 2; pinta(e, e.campo); return true; };
+  CV.visto = lg => { const e = LUGAR.get(lg); return e ? { a: e.a, b: e.b, z: e.z, f: e.f, pronta: !!e.par, k: e.k, corre: !!raf, voa: e.voa, viva: VIVAS.has(e) && e.vista, ms: e.ms, dedo: !!e.dedo } : null; };
+  CV.poe = function (lg, a, b, z, campo) { const e = LUGAR.get(lg); if (!e || !e.par || !e.el) return false; cancelAnimationFrame(raf); raf = 0; e.a = a; e.b = b || 0; e.z = z || 0; e.va = e.vb = e.vz = e.voo = 0; e.alvo = Math.round(a / PI) * PI; pinta(e, campo === 2 ? 2 : -1); return true; };
   CV.lembra = k => CHAVES.has(k); CV.anda = acorda; CV.vira = (lg, s) => { const e = LUGAR.get(lg); if (e) vira(e, s); };
 })(window.G);
