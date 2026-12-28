@@ -79,6 +79,9 @@
   N.want = function (povo, g) { // (each of its files that did not come is asked for again: L-2503. A group is drawn with the first one's things too, which come before it)
     const c = tag(povo, g); if (!N.FEITOS.includes(c)) return false; const base = !g || N.want(povo); uso.set(c, VIDA); ask(povo, 'nobre-' + povo + (g ? '-' + g : '') + '.js', g);
     const P = packs.get(povo); for (const f of (P && (g ? P.grupos[g] : P.mais)) || []) ask(povo, f, g); return N.ready(povo, g) && base; };
+  // (the goods a house of power shows — coin, cloth, writings —: one pack for every people, 'bens', each money in a group of its own (D-1107); asked for by who
+  // lays them, js/dentro3d.js, by this door alone, only where the noble material is drawn. True when what is asked can be drawn)
+  N.bens = g => !!(N.on() && N.want('bens', g || undefined));
   // (how a people's art stands, for who waits for it behind a title: 'sem' — none made, or none drawn at this quality: nothing to wait for —,
   // 'pronta', 'vindo' — on its way —, 'falhou' — a file of it did not come. Asking asks for it, as N.want. With g, a group's)
   N.estado = function (povo, g) { if (!N.on() || !N.FEITOS.includes(tag(povo, g))) return 'sem'; if (N.want(povo, g)) return 'pronta'; for (const [, q] of files) if (q.povo === povo && q.g === (g || '') && !q.ok && q.dito) return 'falhou'; return 'vindo'; };
@@ -425,7 +428,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     const ren = R3.renderer(), sc = R3.scene && R3.scene(), cam = R3.camera && R3.camera(); if (!ren || !ren.compileAsync || !sc || !cam) return true; const k = String(N.nivel()); const q = AQ.get(k); if (q) return q.ok;
     const T = texOf(povo, set); if (!T) return false; const e = { ok: false }; AQ.set(k, e);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(6), 2)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(9), 3));
-    const grp = new THREE.Group(), ms = []; for (const [o, inst] of [[{ corte: 'olho', vcor: 1 }, 0], [{ corte: 'olho' }, 0], [{ corte: 'olho' }, 1], [{ corte: 'trama' }, 1]]) { const m = faz(T, o); ms.push(m); const h = inst ? new THREE.InstancedMesh(g, m, 1) : new THREE.Mesh(g, m); h.receiveShadow = true; grp.add(h); }
+    const grp = new THREE.Group(), ms = []; for (const [o, inst] of [[{ corte: 'olho', vcor: 1 }, 0], [{ corte: 'olho' }, 0], [{ corte: 'olho' }, 1], [{ corte: 'trama' }, 1], [{ corte: 'trama', vcor: 1 }, 0]]) { const m = faz(T, o); ms.push(m); const h = inst ? new THREE.InstancedMesh(g, m, 1) : new THREE.Mesh(g, m); h.receiveShadow = true; grp.add(h); }
     const rt = ren.getRenderTarget(); if (G.Post3D && G.Post3D.on) ren.setRenderTarget(QUADRO || (QUADRO = new THREE.WebGLRenderTarget(1, 1))); // (as the frame is drawn: into the post-processing's picture, or straight to the screen)
     e.ms = ms; const fim = () => { e.ok = true; g.dispose(); for (const h of grp.children) if (h.isInstancedMesh) h.dispose(); }; 
     let pr = null; try { if (ren.extensions.has('KHR_parallel_shader_compile')) pr = ren.compileAsync(grp, cam, sc); else ren.compile(grp, cam, sc); } finally { ren.setRenderTarget(rt); } if (pr) pr.then(fim, () => { falha('o material nobre não compila'); fim(); }); else fim(); return e.ok;

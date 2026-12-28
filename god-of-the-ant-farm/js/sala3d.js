@@ -600,7 +600,7 @@ void main() {
   let _VP = null; const NENHUMA = []; Sa.ocultas = 0;
   Sa.oculta = function (cam) { Sa.ocultas = 0; if (!VIDA.size || !G.Build3D.comodos) return NENHUMA; let out = NENHUMA;
     for (const o of VIDA.values()) { const s = o.sala; if (!s || s.obras.length < 2) continue; if (!_VP) _VP = new (TR().Matrix4)(); cam.updateMatrixWorld(); _VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); const q = G.Build3D.comodos(o, cam.position, _VP.elements); if (!q) continue; if (out === NENHUMA) out = [];
-      for (const ob of s.obras) { const k = ob.S.p.rooms.indexOf(ob.S.m); if (k < 0 || q.vistos.has(k) || !ob.grp) continue; ob.grp.userData.semSol = !q.luz.has(k); out.push(ob.grp); Sa.ocultas++; } } return out; };
+      for (const ob of s.obras) { const k = ob.S.p.rooms.indexOf(ob.S.m); if (k < 0 || q.vistos.has(k) || !ob.grp) continue; ob.grp.userData.semSol = !q.luz.has(k); out.push(ob.grp); Sa.ocultas++; } if (G.Dentro3D && G.Dentro3D.oculta) G.Dentro3D.oculta(o, q, out); } return out; }; // (and what lies in them: D-1107)
   if (G.Realm && G.Realm.dentro) G.Realm.dentro(cam => Sa.oculta(cam));
   G.worldHooks.push(() => { AR = null; VIDA.clear(); });
 })(window.G);

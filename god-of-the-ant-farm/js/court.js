@@ -454,7 +454,14 @@
   P.crown = function (f) { const r = oldCrown.apply(this, arguments); if (G.inSim && f && !f.aud) Co.audiencia(f, 'coroacao'); return r; };
   const oldDeliver = P.deliver;
   // (an envoy who arrived and lives: the one put to death at the gate is heard by nobody)
-  P.deliver = function (from, to, msg, envoy) { const r = oldDeliver.apply(this, arguments); if (G.inSim && envoy && G.S.villagers.has(envoy.id) && to && to.alive !== false && !to.aud) Co.audiencia(to, 'embaixada'); return r; };
+  // (and what it brought is before who rules while it is heard: the gift itself went into the store — aud.dom only says whose, how much and of what
+  // food it was, D-1106)
+  P.deliver = function (from, to, msg, envoy) {
+    const n0 = to && to.stock ? to.stock.food || 0 : 0; const r = oldDeliver.apply(this, arguments);
+    if (G.inSim && envoy && G.S.villagers.has(envoy.id) && to && to.alive !== false && !to.aud && Co.audiencia(to, 'embaixada') && msg === 'contato' && to.aud) {
+      const n = Math.floor((to.stock.food || 0) - n0 + 1e-6), pt = n > 0 && G.Origem && G.Origem.parts ? G.Origem.parts('f:' + from.id, 'food') : null; if (n > 0) to.aud.dom = { de: from.id, n, p: pt ? Object.keys(pt).filter(k => pt[k] > 0).sort((a, z) => pt[z] - pt[a] || (a < z ? -1 : 1)).slice(0, 2) : [] }; }
+    return r;
+  };
   // (the save: f.aud goes with the faction; who was in it — on the way or inside — comes back by setTask, as the mutiny, L-190)
   (G.saveHooks = G.saveHooks || []).push({
     save(out) { const L = []; for (const v of G.S.villagers.values()) { const t = v.task; if (t && t.type === 'assembly' && t.kind === 'audiencia') L.push([v.id, t.fid, t.b, t.st, t.throne ? 1 : 0, v.inside === t.b ? 1 : 0, t.at || 0]); } out.audiencia = L; },

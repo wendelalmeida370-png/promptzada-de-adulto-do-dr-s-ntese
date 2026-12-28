@@ -39,15 +39,15 @@
   // ------------------------------ the tables ------------------------------
   // a good of the people's store that shows in its treasury: m the thing (the pile of several: pilha, of n), vale how many units a piece is,
   // max the pieces at most, y the height of the shelf it is kept at (the eyes: what is counted every day; the floor: what weighs), c its
-  // colours, pm the pattern of its metal
+  // colours, pm the pattern of its metal, mt which metal it is
   const TESOURO = P.TESOURO = {
-    ouro: { m: 'lingote', pilha: ['lingotes', 6], vale: 5, max: 14, y: 1.05, c: { metal: [226, 176, 74] }, pm: 'bronze', nome: 'barras de ouro' },
-    joias: { m: 'cofrinho', vale: 5, max: 3, y: 1.05, c: { metal: [226, 176, 74] }, pm: 'bronze', nome: 'o cofrinho das joias' },
+    ouro: { m: 'lingote', pilha: ['lingotes', 6], vale: 5, max: 14, y: 1.05, c: { metal: [226, 176, 74] }, pm: 'bronze', mt: 'ouro', nome: 'barras de ouro' },
+    joias: { m: 'cofrinho', vale: 5, max: 3, y: 1.05, c: { metal: [226, 176, 74] }, pm: 'bronze', mt: 'ouro', nome: 'o cofrinho das joias' },
     perolas: { m: 'tigela-contas', vale: 4, max: 2, y: 1.05, c: { tinto: [238, 232, 222] }, nome: 'a tigela das pérolas' },
     coral: { m: 'tigela-contas', vale: 5, max: 2, y: 1.05, c: { tinto: [206, 78, 62] }, nome: 'a tigela do coral' },
     marfim: { m: 'presas', vale: 4, max: 3, y: 0.17, nome: 'as presas de marfim' },
-    cobre: { m: 'lingote-boi', vale: 12, max: 10, y: 0.17, c: { metal: [178, 98, 58] }, pm: 'bronze', nome: 'os lingotes de cobre' },
-    estanho: { m: 'lingote', pilha: ['lingotes', 6], vale: 8, max: 12, y: 0.17, c: { metal: [178, 182, 186] }, pm: 'iron', nome: 'as barras de estanho' },
+    cobre: { m: 'lingote-boi', vale: 12, max: 10, y: 0.17, c: { metal: [178, 98, 58] }, pm: 'bronze', mt: 'cobre', nome: 'os lingotes de cobre' },
+    estanho: { m: 'lingote', pilha: ['lingotes', 6], vale: 8, max: 12, y: 0.17, c: { metal: [178, 182, 186] }, pm: 'iron', mt: 'estanho', nome: 'as barras de estanho' },
     seda: { m: 'rolo-pano', vale: 3, max: 4, y: 1.49, c: { tinto: [232, 214, 176] }, nome: 'os rolos de seda' },
     tecido: { m: 'tecidos', vale: 8, max: 5, y: 1.49, nome: 'as pilhas de pano' },
     pele_rara: { m: 'pele-rolo', vale: 1, max: 2, y: 1.49, c: { tinto: [128, 92, 58] }, pt: 'fur', nome: 'as peles raras' },
@@ -56,6 +56,8 @@
     especiarias: { m: 'pote-selado', vale: 4, max: 3, y: 0.61, c: { tinto: [188, 84, 44] }, nome: 'os potes de especiarias', barro: 1 },
     cacau: { m: 'cesto', vale: 8, max: 3, y: 0.61, c: { conteudo: [122, 68, 38] }, nome: 'os cestos de cacau' },
   };
+  // (silver in bars, where the world has that good: it comes with the money of each people)
+  if (G.Eco && G.Eco.GOODS && G.Eco.GOODS.prata) TESOURO.prata = { m: 'lingote', pilha: ['lingotes', 6], vale: 6, max: 12, y: 1.05, c: { metal: [206, 206, 204] }, pm: 'iron', mt: 'prata', nome: 'barras de prata' };
   // (the heap of each form of money — G.Moeda: disco, anel, barra, grao —, at three sizes and the coins in each; the wire in coils a form of its own)
   const MONTE = P.MONTE = { disco: 'moedas-disco', anel: 'moedas-anel', barra: 'moedas-barra', grao: 'moedas-grao' }, FIO = P.FIO = { classico: 'moedas-fio' }; const VALE = { g: 150, m: 60, p: 20, saco: 100 };
   P.monte = function (n) {
@@ -72,17 +74,18 @@
     classico: [{ mat: ['barro'], doc: 'tabuas-barro', aberto: 'tabua-barro', pena: 'estilete', nome: 'tábuas de barro' }],
   };
   const TABUA = fz({ mat: ['madeira'], doc: 'tabuletas', aberto: 'tabuleta-aberta', pena: 'estilete', nome: 'tabuletas de madeira', c: [196, 160, 110] }), VARA = fz({ mat: ['madeira'], doc: 'varas-conta', aberto: 'varas-conta', pena: null, nome: 'varas de conta', nos: 1 });
+  ESCRITA.nordico = [VARA]; // (runes are cut on a stone or a blade; an account, a debt and a year are notches and knots)
 
   // ------------------------------ what the world says, once a moment ------------------------------
   // (one pass over the buildings and one over the people for all the seats: which share of a store each shows, who is on duty in each, who
   // works and which children live there)
-  let cS = null, cK = -1, C0 = null; const GENTE = () => ({ guardas: 0, ajuda: 0, filhos: 0 });
+  let cS = null, cK = -1, C0 = null; const GENTE = () => ({ guardas: 0, ajuda: 0, filhos: 0, moram: 0 });
   function conta() {
     const S = G.S; if (C0 && cS === S && cK === S.clock) return C0; cS = S; cK = S.clock; const sedes = new Map(), quarteis = new Map(), g = new Map(), hortas = new Set();
     for (const b of S.buildings.values()) { if (!b.built) continue; const s = SEDES[b.type], q = b.type === 'quartel'; if (b.type === 'horta') hortas.add(b.set); if (!s && !q) continue; const f = G.Fac.ofSet(b.set); if (!f) continue; if (s) { sedes.set(f.id, (sedes.get(f.id) || 0) + 1); g.set(b.id, GENTE()); } else quarteis.set(f.id, (quarteis.get(f.id) || 0) + 1); }
     if (g.size) for (const v of S.villagers.values()) {
       if (v.captive || v.aboard) continue; const d = v.inside ? g.get(v.inside) : null; if (d && v.role === 'guerreiro') d.guardas++;
-      const j = v.job ? g.get(v.job) : null; if (j && v.role !== 'guerreiro') j.ajuda++; const lar = v.home ? g.get(v.home) : null; if (lar && v.age >= 1 && v.age < 12) lar.filhos++; }
+      const j = v.job ? g.get(v.job) : null; if (j && v.role !== 'guerreiro') j.ajuda++; const lar = v.home ? g.get(v.home) : null; if (lar) { if (v.age >= 12) lar.moram++; else if (v.age >= 1) lar.filhos++; } }
     return (C0 = { sedes, quarteis, g, hortas });
   }
   P.conta = conta; At.drops.push(() => { C0 = null; cS = null; });
@@ -103,11 +106,19 @@
     for (const k in TESOURO) { const T = TESOURO[k], n = Math.floor((s[k] || 0) * parte); if (n < 1) continue; out.push(fz({ k, nome: G.Eco.name(k), n: Math.min(T.max, Math.ceil(n / T.vale)) })); }
     return fz(out);
   }
-  // the people's money as its treasury keeps it: the coins of its store, of the form its people struck (G.Moeda)
+  // the people's money as its treasury keeps it: the coins of its store, of the form its people struck (G.Moeda) — a people that knows no coin barters, and
+  // has none to show (troca) —; the money of the great value, where it was truly struck (G.Moeda.grande: the gold, the folded mantle), told apart by the
+  // part of the people's coins that was born of it (f.din.n, the money's own count: js/dinheiro.js — no such count, one money)
   function dinheiro(f, parte) {
-    const n = Math.floor((f.stock && f.stock.moedas || 0) * parte); const M = P.monte(n); if (!M || !G.Moeda) return null; const T = G.Moeda.de(f);
-    return fz({ sacos: M.sacos, g: M.g, m: M.m, p: M.p, forma: T.forma, fio: T.forma === 'barra' && FIO[T.civ] ? 1 : 0, cor: T.cores[1], nome: T.plural, chave: T.chave });
+    const Mo = G.Moeda; let n = Math.floor((f.stock && f.stock.moedas || 0) * parte), grande = null; if (!Mo || n < 1) return NADA; const T = G.Moeda.de(f); if (T.troca) return NADA;
+    const g = Mo.grande ? Mo.grande(f) : null, F = g && f.din && f.din.n ? f.din.n : null;
+    if (F) { let tot = 0; for (const k in F) tot += Math.max(0, F[k]); const q = tot > 0 ? Math.floor(n * Math.min(1, g.feito / tot) / g.vale) : 0; if (q > 0) { n -= q * g.vale; const pano = g.forma !== 'disco', H = pano ? null : P.monte(Math.min(q, 290));
+      grande = fz({ nome: g.plural, chave: g.chave, cor: g.cores[1], pano: pano ? 1 : 0, pecas: pano ? lim(Math.ceil(q / 5), 1, 4) : 0, g: H ? H.g : 0, m: H ? H.m : 0, p: H ? H.p : 0 }); } }
+    const M = P.monte(n); return { moeda: M ? fz({ sacos: M.sacos, g: M.g, m: M.m, p: M.p, forma: T.forma, fio: T.forma === 'barra' && FIO[T.civ] ? 1 : 0, cor: T.cores[1], nome: T.plural, chave: T.chave }) : null, grande };
   }
+  const NADA = fz({ moeda: null, grande: null });
+  // (the gifts of an embassy, while it is heard in this house: what it brought stands on the floor before who rules — G.Court.audiencia, f.aud.dom)
+  function presentes(b, f) { const a = f.aud, d = a && a.b === b.id ? a.dom : null; if (!d || !(d.n > 0)) return null; const q = G.Fac.get(d.de); return fz({ de: d.de, n: lim(Math.ceil(d.n / 4), 1, 3), p: fz((d.p || NONE).slice(0, 2)), nome: q ? q.name : '' }); }
   // the writings: as many as the people's years and what who rules decided — a reign, a law, a war, a town —, in piles of five
   function arquivo(b, c) {
     const f = c.f, S = G.S, esc = !!(c.known && c.known.escrita); let E = [];
@@ -130,9 +141,10 @@
   function poder(b, c) {
     const f = c.f; if (!f || !f.stock) return null; const K = conta(), eu = K.g.get(b.id); if (!eu) return null; const ns = Math.max(1, K.sedes.get(f.id) || 1), nq = K.quarteis.get(f.id) || 0; const T = G.TavernaContexto;
     const luto = T && T.luto ? T.luto(f.id) : null; const set = G.S.settlements.get(b.set); const p0 = set && set.festPlan; const festa = !!set && (set.feast > 0 || !!(p0 && p0.day === G.S.day && p0.key && !p0.cancel)) && !luto; // (the feast of the city: the festivals' own plan of the day, D-668)
-    const cold = At.cold ? At.cold(b.x + b.w / 2, b.y + b.h / 2) : 0; const flor = cold < 2; const r = G.Politics && G.Politics.ruler ? G.Politics.ruler(f) : null; const arq = arquivo(b, c);
-    return { poder: fz({ parte: ns, tes: tesouro(b, f, 1 / ns), moeda: dinheiro(f, 1 / ns), arq, cor: G.Fac.hex(f.id), bola: eu.filhos ? c.ler.coisa('bola', f.id) || 'bola.vime' : '', selo: r && arq.esc && !r.captive ? r.id : 0, mantos: c.weave || c.couro ? Math.min(4, eu.guardas) : 0,
-      vencidos: vencidos(f.id), luto: luto ? fz({ id: luto.id, quem: luto.quem }) : null, festa: festa ? 1 : 0, flor: flor ? (K.hortas.has(b.set) ? 'horta' : 'patio') : '', ajuda: Math.min(12, eu.ajuda), filhos: Math.min(4, eu.filhos), banquete: banqueteDe(b) }), arsenal: armas(b, c, 1 / (ns + nq)) };
+    const cold = At.cold ? At.cold(b.x + b.w / 2, b.y + b.h / 2) : 0; const flor = cold < 2, din = dinheiro(f, 1 / ns); // (in the cold the feast is hung with green boughs, as the wood came with them)
+    const r = G.Politics && G.Politics.ruler ? G.Politics.ruler(f) : null; const arq = arquivo(b, c);
+    return { poder: fz({ parte: ns, tes: tesouro(b, f, 1 / ns), moeda: din.moeda, grande: din.grande, balanca: din.moeda ? ['bronze', 'cobre', 'ferro'].find(q => c.ok(q)) || '' : '', arq, cor: G.Fac.hex(f.id), bola: eu.filhos ? c.ler.coisa('bola', f.id) || 'bola.vime' : '', selo: r && arq.pena && !r.captive ? r.id : 0, mantos: c.weave || c.couro ? Math.min(4, eu.guardas) : 0,
+      vencidos: vencidos(f.id), luto: luto ? fz({ id: luto.id, quem: luto.quem }) : null, festa: !festa ? '' : flor ? 'flores' : (f.stock.wood || 0) >= 1 ? 'ramos' : '', dom: presentes(b, f), flor: flor ? (K.hortas.has(b.set) ? 'horta' : 'patio') : '', ajuda: Math.min(12, eu.ajuda), filhos: Math.min(4, eu.filhos), moram: Math.min(6, eu.moram), banquete: banqueteDe(b) }), arsenal: armas(b, c, 1 / (ns + nq)) };
   }
   for (const u of USOS) At.withinRule(u, poder, { campos: { poder: null, arsenal: NONE } });
   // (the barracks' racks hold the people's arms as the guards' room does — its share of the store —, never the boxes' own spears: L-2340)

@@ -216,7 +216,7 @@ def varre(sec, C, escala=None, up=None, giro=None, fecha=False, sec_fecha=True, 
 
 def vara(sec, C, escala=None, up=None, giro=None, fecha=False, pontas=False):
     """The light one of what varre sweeps — a rope, a handle, a ring —: its picture unrolled once round from an open seam. (varre sews its last side to its
-    first, and in the picture that side lies back over all the others: every side then wore the last one's relief — L-2343.) pontas: its two ends closed,
+    first, and in the picture that side lies back over all the others: every side then wore the last one's relief — L-2345.) pontas: its two ends closed,
     each in its own place of the picture."""
     s = np.asarray(sec, float); C = np.asarray(C, float); k, n = len(C), len(s); P = varre(s, C, escala, up, giro, fecha, tampas=False).V.reshape(k, n, 3); P = np.concatenate([P, P[:, :1]], 1)
     if fecha: P = np.concatenate([P, P[:1]])
