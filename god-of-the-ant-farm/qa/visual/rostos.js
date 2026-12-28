@@ -15,6 +15,12 @@
 //   r8 a criança      a child's proportions (D-639): the head bigger, the legs and arms shorter, the height of the age kept, all
 //                     smooth in the years and 1 in a grown one; the look carries them for the rig (L.headK, legK, armK, trunkK);
 //                     and the grey of the years (D-635) from the gene's age, never before it
+//   r9 a luz segue a forma  the normal of a shaped face and body is the shaped surface's, not the modelled head's (D-1426, L-2812)
+//   r10 o tronco da criança  from three to seventeen, boy and girl: a belly no deeper than the chest (two centimetres), no waist, the hips
+//                     no wider than the chest by a hand — nobody under eighteen reads as a pregnant woman nor as a grown man (L-2819)
+//   r11 a trança      a braid lies on the chest of everyone who wears one, never inside it (L-2820)
+//   r12 a cor de quem está longe  the skin and the hair as the body paints them, for the crowd's simple heads (L-2827)
+//   r13 a pele sem fresta  the skin as the game draws it is one closed surface: no gap at the mouth's corners, no triangle turned about (L-2834)
 //   node qa/visual/rostos.js
 const path = require('path'), fs = require('fs'), vm = require('vm');
 const L0 = require('./corpo-rig.js'); const { G, THREE, P3, B3, A, bend, MESH } = L0;
@@ -82,25 +88,34 @@ else {
   }
   // ------------------------------ r2 the lids ------------------------------
   if (want('r2')) {
-    const cases = [['nenhum', w0()]]; for (const n of EXT) for (const s of [-2, 2]) cases.push([`${n} ${s > 0 ? '+' : '−'}`, Object.assign(w0(), { [X[n]]: s * 0.45 })]);
+    // (the globe as it is drawn — a child's is lower, greater and nearer the nose —: how much it grew and where its middle went, by its own points)
+    const globo = w => { const m = MESH.corpoM, d = B3.morphOf('corpoM', w), at = (i, k) => m.pos[i * 3 + k] + d[i * 3 + k]; return face.eyes.map(c => { let a = -1, b = -1, far = 0;
+      for (let i = 0; i < m.n; i++) { if ((m.zone[i] !== 26 && m.zone[i] !== 27) || Math.sign(m.pos[i * 3]) !== Math.sign(c[0])) continue; if (a < 0) a = i; const l = Math.hypot(m.pos[i * 3] - m.pos[a * 3], m.pos[i * 3 + 1] - m.pos[a * 3 + 1], m.pos[i * 3 + 2] - m.pos[a * 3 + 2]); if (l > far) { far = l; b = i; } }
+      const k = Math.hypot(at(b, 0) - at(a, 0), at(b, 1) - at(a, 1), at(b, 2) - at(a, 2)) / far; return { k, c: [0, 1, 2].map(j => at(a, j) - k * (m.pos[a * 3 + j] - c[j])) }; }); };
+    const crescido = Object.assign(w0(), { [X.dobra]: 1 }), crianca = tam => Object.assign(w0(), { [X.infancia]: 1, [X.crianca]: 1, [X.olhoTam]: tam });
+    const cases = [['nenhum', w0()], ['a dobra do crescido', crescido], ['criança', crianca(2.2)], ['criança, olho pequeno', crianca(1.3)], ['criança, olho grande', crianca(3.6)]];
+    for (const n of EXT) for (const s of [-2, 2]) cases.push([`${n} ${s > 0 ? '+' : '−'}`, Object.assign(w0(), { [X.dobra]: 1, [X[n]]: s * 0.45 })]);
     let leak = 0, seen = 0, worst = '', shot = 0;
     for (const [name, w] of cases) for (const [blink, mustSee] of [[1, false], [0, true]]) {
       posed({ w, face: { blink } }); const P = bentM('corpoM', w);
-      const H = [near('corpoM', P, [-0.09, 1.64, 0.02], [0.09, 1.77, 0.2])];
+      const H = [near('corpoM', P, [-0.09, 1.61, 0.02], [0.09, 1.77, 0.2])];
       let eye = 0, rays = 0;
-      for (const sd of [1, -1]) { const c = face.eyes[sd > 0 ? 0 : 1];
-        for (let i = -6; i <= 6; i++) for (let j = -5; j <= 5; j++) { const o = [c[0] + i * 0.0018, c[1] + j * 0.0018, 0.4]; const [t, z] = hit(H, o, [0, 0, -1]); rays++; if (z === 26 || z === 27) eye++; } }
+      for (const { k, c } of globo(w))
+        for (let i = -6; i <= 6; i++) for (let j = -5; j <= 5; j++) { const o = [c[0] + i * k * 0.0018, c[1] + j * k * 0.0018, 0.4]; const [t, z] = hit(H, o, [0, 0, -1]); rays++; if (z === 26 || z === 27) eye++; }
       shot += rays; if (mustSee) { if (eye > 20) seen++; } else if (eye > 0) { leak++; if (!worst) worst = `${name}: ${eye} de ${rays} raios acham o olho`; }
     }
     ok('r2 a pálpebra fechada cobre o globo', leak === 0 && seen === cases.length,
-      `${cases.length} rostos (os extremos dos genes do olho e da testa): fechados, ${leak ? 'O OLHO À MOSTRA — ' + worst : 'nenhum raio acha o olho'}; abertos, ${seen} de ${cases.length} veem o olho · ${shot} raios`);
-    // (the calm eye, D-557, D-558: at rest the upper lid over the top of the iris — a tenth or so of it — and the lower one at its rim, no
-    // white above or below; wide, the white above it — rays from the front down the middle of each eye, against the painted iris)
-    const r = face.eyeR, iris = r * Math.sqrt(1 - 0.809 * 0.809), col = f => { posed({ w: w0(), face: f }); const P = bentM('corpoM', w0()); const H = [near('corpoM', P, [-0.09, 1.64, 0.02], [0.09, 1.77, 0.2])]; const out = [];
-      for (const c of face.eyes) { let top = -1, bot = 1; for (let j = -60; j <= 60; j++) { const dy = j * 0.0004; const [t, z] = hit(H, [c[0], c[1] + dy, 0.4], [0, 0, -1]); if (z === 26 || z === 27) { top = Math.max(top, dy); bot = Math.min(bot, dy); } } out.push([(iris - top) / (2 * iris), (bot + iris) / (2 * iris)]); } return out; };
-    const rest = col({}), wide = col({ wide: 1 });
-    const calm = rest.every(([u, l]) => u >= 0.07 && u <= 0.2 && Math.abs(l) <= 0.07), awe = wide.every(([u]) => u < -0.02);
-    ok('r2 o olho calmo no repouso, o branco só no arregalado', calm && awe, `em repouso a pálpebra de cima cobre ${rest.map(([u]) => (u * 100).toFixed(0) + '%').join(' e ')} da íris (de 7 a 20%), a de baixo a ${rest.map(([, l]) => (l * 100).toFixed(0) + '%').join(' e ')} da borda dela (até 7%) · arregalado: ${wide.map(([u]) => (u < 0 ? 'branco acima, ' + (-u * 100).toFixed(0) + '%' : 'SEM branco acima')).join(' e ')}`);
+      `${cases.length} rostos (a dobra do crescido com os extremos dos genes do olho e da testa, a criança com três olhos): fechados, ${leak ? 'O OLHO À MOSTRA — ' + worst : 'nenhum raio acha o olho'}; abertos, ${seen} de ${cases.length} veem o olho · ${shot} raios`);
+    // (the calm eye, D-557, D-558: at rest the upper lid over the top of the iris — a tenth or so of it, a child's less, wider awake: L-2821 — and the lower one at its rim, no
+    // white above or below; wide, the white above it — rays from the front down the middle of each eye, against the painted iris. And over the lid's edge its fold, L-2831: some of the
+    // lid and then the brow's flesh, not the whole dome of it bare — against the globe's own radius, 19 mm here and 12 in life: these heads have great eyes)
+    const r = face.eyeR, col = (f, w) => { posed({ w, face: f }); const P = bentM('corpoM', w); const H = [near('corpoM', P, [-0.09, 1.61, 0.02], [0.09, 1.77, 0.2])]; const out = [];
+      for (const { k, c } of globo(w)) { const iris = r * k * Math.sqrt(1 - 0.809 * 0.809); let top = -1, bot = 1, nua = 0; for (let j = -60; j <= 60; j++) { const dy = j * 0.0004; const [t, z] = hit(H, [c[0], c[1] + dy, 0.4], [0, 0, -1]); if (z === 26 || z === 27) { top = Math.max(top, dy); bot = Math.min(bot, dy); } else if (j > 0 && (z === 22 || z === 28)) nua++; } out.push([(iris - top) / (2 * iris), (bot + iris) / (2 * iris), nua * 0.0004 / (r * k)]); } return out; };
+    const rest = col({}, crescido), wide = col({ wide: 1 }, crescido), menor = col({}, crianca(2.2)), susto = col({ wide: 1 }, crianca(2.2)), antes = col({}, w0());
+    const calm = rest.every(([u, l]) => u >= 0.07 && u <= 0.2 && Math.abs(l) <= 0.07) && menor.every(([u, l]) => u >= 0.02 && u <= 0.15 && Math.abs(l) <= 0.07), awe = [...wide, ...susto].every(([u]) => u < -0.02);
+    const dobra = [...rest, ...menor].every(q => q[2] >= 0.1 && q[2] <= 0.6), pc = (l, i) => l.map(q => (q[i] * 100).toFixed(0) + '%').join(' e ');
+    ok('r2 o olho calmo no repouso, o branco só no arregalado', calm && awe, `em repouso a pálpebra de cima cobre ${pc(rest, 0)} da íris (de 7 a 20%), a de baixo a ${pc(rest, 1)} da borda dela (até 7%); na criança, ${pc(menor, 0)} (de 2 a 15%) e ${pc(menor, 1)} · arregalado: ${[...wide, ...susto].map(([u]) => (u < 0 ? 'branco acima, ' + (-u * 100).toFixed(0) + '%' : 'SEM branco acima')).join(', ')}`);
+    ok('r2 a dobra da pálpebra', dobra, `a pálpebra à mostra acima do olho, no meio dele, em raios do globo: ${rest.map(q => q[2].toFixed(2)).join(' e ')} no crescido, ${menor.map(q => q[2].toFixed(2)).join(' e ')} na criança (de 0,1 a 0,6; a cabeça como modelada, sem dobra, ${antes.map(q => q[2].toFixed(2)).join(' e ')})`);
   }
   // ------------------------------ r3 the mouth ------------------------------
   if (want('r3')) {
@@ -135,8 +150,9 @@ else {
     const scalp = MESH.corpoM; const scalpIdx = []; for (let i = 0; i < scalp.n; i++) if (scalp.zone[i] === 0 && scalp.pos[i * 3 + 1] > 1.72) scalpIdx.push(i);
     const pieces = (process.env.DBGP ? [process.env.DBGP] : ['curto', 'longo', 'trancas', 'coque', 'rabo', 'chanel', 'peruca', 'entradas', 'crespo', 'cacheado', 'ondulado', 'gorro', 'elmo', 'chapeu', 'capuz', 'lenco', 'galea', 'nemes', 'coroa', 'louro', 'penacho']).filter(n => MESH[n]);
     const HAIR = new Set(['curto', 'longo', 'trancas', 'coque', 'rabo', 'chanel', 'peruca', 'entradas', 'crespo', 'cacheado', 'ondulado']), OPEN = new Set(['penacho', 'louro', 'coroa']);
-    const faces = [['nenhum', w0()]]; for (const n of ['cranio', 'testa', 'orelhas', 'rostoLongo']) for (const s of [-2.2, 2.2]) faces.push([`${n} ${s > 0 ? '+' : '−'}`, Object.assign(w0(), { [X[n]]: s * 0.4 })]);
-    faces.push(['criança', Object.assign(w0(), { [X.infancia]: 1 })], ['criança 6', Object.assign(w0(), { [X.infancia]: 1 - 0.352 })], ['velho', Object.assign(w0(), { [X.velho]: 1, [X.anciao]: 1 })]);
+    // (none: the grown head as everyone wears it, with the fold of the lid — flesh over the eye, under every rim; no hat and no hair moves with it, L-2831)
+    const faces = [['nenhum', Object.assign(w0(), { [X.dobra]: 1 })]]; for (const n of ['cranio', 'testa', 'orelhas', 'rostoLongo']) for (const s of [-2.2, 2.2]) faces.push([`${n} ${s > 0 ? '+' : '−'}`, Object.assign(w0(), { [X.dobra]: 1, [X[n]]: s * 0.4 })]);
+    faces.push(['criança', Object.assign(w0(), { [X.infancia]: 1 })], ['criança 6', Object.assign(w0(), { [X.infancia]: 1 - 0.352 })], ['velho', Object.assign(w0(), { [X.dobra]: 1, [X.velho]: 1, [X.anciao]: 1 })]);
     for (let k = 0; k < 30; k++) faces.push(['genoma ' + k, Fe.of({ id: 9000 + k, age: 30, g: k % 2 ? 'f' : 'm', genoma: G.Genoma.founder(9000 + k, ['nordico', 'grego', 'romano', 'egipcio', 'asteca'][k % 5], 0, 4242) }).w]);
     const base = {}, report = []; let worse = 0, tested = 0;
     for (const [fname, w] of faces) {
@@ -220,6 +236,67 @@ if (want('r8')) {
   let greyOk = true; const ages = []; for (let k = 0; k < 60; k++) { const gg = Ge.founder(9000 + k, 'grego', 0, 5); let prev = -1; for (let a = 20; a <= 90; a++) { const o = Fe.of({ id: 9000 + k, age: a, g: 'm', genoma: gg }); if (o.greyT < prev - 1e-9 || (a < o.cinza && o.greyT > 0)) greyOk = false; prev = o.greyT; } ages.push(Fe.of({ id: 9000 + k, age: 50, g: 'm', genoma: gg }).cinza); }
   ages.sort((a, b) => a - b); const spread = ages[ages.length - 1] - ages[0];
   ok('r8 a criança e o grisalho', mono && adult && keep < 1e-6 && carried && greyOk && spread > 15, `${rows.join(' · ')} · a altura guardada: o maior desvio ${keep.toExponential(1)} · liso e crescendo: ${mono ? 'sim' : 'NÃO'} · 1 no crescido: ${adult ? 'sim' : 'NÃO'} · o retrato os leva: ${carried ? 'sim' : 'NÃO'} · o grisalho de 60 gregos começa dos ${ages[0].toFixed(0)} aos ${ages[ages.length - 1].toFixed(0)} anos, nunca antes do gene: ${greyOk ? 'sim' : 'NÃO'}`);
+}
+// ------------------------------ r9 the light follows the form ------------------------------
+// The surface is worked out again from the triangles of the shaped mesh — the points of one place welded, each corner by its angle — and
+// the modelled normal is turned as the surface turned: that is the light's truth. Against it, the normal the shader makes (B3.normalOf)
+// and the one the shader used until now (the modelled head's, whoever wore it).
+if (want('r9')) {
+  const surf = (m, P) => { // (the smooth normal of each welded place)
+    if (!m._weld) { const map = new Map(), id = new Int32Array(m.n); for (let i = 0; i < m.n; i++) { const k = `${Math.round(m.pos[i * 3] * 2e4)},${Math.round(m.pos[i * 3 + 1] * 2e4)},${Math.round(m.pos[i * 3 + 2] * 2e4)}`; let q = map.get(k); if (q === undefined) map.set(k, q = map.size); id[i] = q; } m._weld = { id, n: map.size }; }
+    const W = m._weld, N = new Float64Array(W.n * 3); const v = [0, 0, 0];
+    for (let t = 0; t < m.idx.length; t += 3) for (let c = 0; c < 3; c++) { const a = m.idx[t + c] * 3, b = m.idx[t + (c + 1) % 3] * 3, d = m.idx[t + (c + 2) % 3] * 3; const e = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], f = [P[d] - P[a], P[d + 1] - P[a + 1], P[d + 2] - P[a + 2]];
+      v[0] = e[1] * f[2] - e[2] * f[1]; v[1] = e[2] * f[0] - e[0] * f[2]; v[2] = e[0] * f[1] - e[1] * f[0]; const l = Math.hypot(...v), g = l < 1e-14 ? 0 : Math.atan2(l, e[0] * f[0] + e[1] * f[1] + e[2] * f[2]) / l; const q = W.id[m.idx[t + c]] * 3; for (let k = 0; k < 3; k++) N[q + k] += v[k] * g; }
+    for (let i = 0; i < W.n; i++) { const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; for (let k = 0; k < 3; k++) N[i * 3 + k] /= l; } return N; };
+  const rot = (a, b, n) => { const c = a[0] * b[0] + a[1] * b[1] + a[2] * b[2], v = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; if (c < -0.99) return n; const d = (v[0] * n[0] + v[1] * n[1] + v[2] * n[2]) / (1 + c); return [n[0] * c + v[1] * n[2] - v[2] * n[1] + v[0] * d, n[1] * c + v[2] * n[0] - v[0] * n[2] + v[1] * d, n[2] * c + v[0] * n[1] - v[1] * n[0] + v[2] * d]; };
+  const DG = 180 / Math.PI, ang = (a, b, i) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[i] + a[1] * b[i + 1] + a[2] * b[i + 2]))) * DG;
+  const FACE = i => m => m.zone[i] === 0 && m.pos[i * 3 + 1] > 1.6 && m.pos[i * 3 + 2] > 0; const med = (l, q) => { l.sort((a, b) => a - b); return l.length ? l[Math.min(l.length - 1, Math.floor(l.length * q))] : 0; };
+  const mede = (name, w, sel) => { const m = MESH[name], d = B3.morphOf(name, w), P = m.pos, Q = new Float32Array(P.length); for (let i = 0; i < Q.length; i++) Q[i] = P[i] + d[i]; const A0 = surf(m, P), A1 = surf(m, Q), id = m._weld.id, NN = B3.normalOf(name, w), N0 = B3.normalOf(name, null); const novo = [], velho = [];
+    for (let i = 0; i < m.n; i++) { if (!sel(i)(m)) continue; const q = id[i] * 3, t = rot(A0.subarray(q, q + 3), A1.subarray(q, q + 3), N0.subarray(i * 3, i * 3 + 3)); velho.push(ang(t, N0, i * 3)); novo.push(ang(t, NN, i * 3)); } return { novo, velho }; };
+  // the faces of a hundred and twenty real genomes, and the child, the old, the fat, the pregnant bodies
+  const nv = [], vv = []; let pior = 0, piorQ = ''; const Ge = G.Genoma, civs = ['nordico', 'grego', 'romano', 'egipcio', 'asteca'];
+  for (let k = 0; k < 120; k++) { const age = [30, 8, 70, 45, 4][k % 5], g = k % 2 ? 'f' : 'm'; const w = Fe.of({ id: 8800 + k, age, g, role: 'agricultor', hunger: 20, hp: 100, genoma: Ge.founder(8800 + k, civs[k % 5], 0, 5) }).w; const r = mede(g === 'f' && age >= 16 ? 'corpoF' : 'corpoM', w, FACE); nv.push(...r.novo); vv.push(...r.velho); const p = med(r.novo, 0.95); if (p > pior) { pior = p; piorQ = `${age} anos, ${civs[k % 5]}`; } }
+  const corpo = {}; for (const [nome, t, name] of [['gordo', 'gordo', 'corpoM'], ['grávida', 'gravida', 'corpoF'], ['magro', 'magro', 'corpoM'], ['criança', 'infancia', 'corpoM']]) { if (X[t] === undefined) continue; const r = mede(name, Object.assign(w0(), { [X[t]]: 1 }), i => m => m.zone[i] === 0); corpo[nome] = [med(r.velho, 0.95), med(r.novo, 0.95)]; }
+  const m0 = med(vv, 0.5), m1 = med(nv, 0.5), p0 = med(vv, 0.95), p1 = med(nv, 0.95); let ruim = 0; const Mo = B3._morph; let usado = 0; for (let h = 0; h < Mo.hdr.length; h += 4) if (Mo.hdr[h] >= 0) usado = Math.max(usado, Mo.hdr[h] + Mo.hdr[h + 2]); for (let i = 3; i < usado * 4; i += 4) { const u = Mo.half[i] & 0x7fff; if (u < 0x400 || u > 0x7bff) ruim++; }
+  ok('r9 a luz segue a forma', p1 < 0.4 * p0 && m1 < 2 && p1 < 6 && ruim === 0 && Object.values(corpo).every(([a, b]) => b < 0.5 * a || b < 3), `120 rostos: a normal erra ${m1.toFixed(1)}° no meio e ${p1.toFixed(1)}° nos piores 5 % (a de antes, da cabeça modelada: ${m0.toFixed(1)}° e ${p0.toFixed(1)}°) · o pior rosto ${pior.toFixed(1)}° (${piorQ}) · o corpo, os piores 5 %: ${Object.entries(corpo).map(([k, [a, b]]) => `${k} ${a.toFixed(1)}° → ${b.toFixed(1)}°`).join(', ')} · números fora dos meios finitos: ${ruim}`);
+}
+// ------------------------------ r10 the child's trunk ------------------------------
+if (want('r10')) {
+  const m = MESH.corpoM, B = B3.bones(), braco = new Uint8Array(m.n); for (let i = 0; i < m.n; i++) { let a = 0; for (let k = 0; k < 4; k++) if (/^(sh|el|hd|fg|tb)/.test(B[m.bi[i * 4 + k]])) a += m.bw[i * 4 + k]; braco[i] = a > 100 ? 1 : 0; }
+  const corte = (w, y) => { const P = m._q; let x1 = 0, f = -9, b = 9; for (let i = 0; i < m.n; i++) { if (m.zone[i] || braco[i] || Math.abs(m.pos[i * 3 + 1] - y) > 0.02) continue; if (Math.abs(P[i * 3]) > 0.27) continue; x1 = Math.max(x1, Math.abs(P[i * 3])); f = Math.max(f, P[i * 3 + 2]); b = Math.min(b, P[i * 3 + 2]); } return [x1 * 200, (f - b) * 100, f * 100]; };
+  const out = []; let bom = true;
+  for (const age of [3, 6, 8, 10, 12, 14, 15, 16]) for (const g of ['m', 'f']) { let pior = -9, cint = 9, quad = 0; for (let k = 0; k < 12; k++) { const w = Fe.of({ id: 9900 + age * 40 + k, age, g, role: 'crianca', hunger: 20, hp: 100, genoma: G.Genoma.founder(9900 + k, ['nordico', 'grego', 'egipcio', 'asteca'][k % 4], 0, 5) }).w; const d = B3.morphOf('corpoM', w); m._q = m.pos.map((q, i) => q + d[i]);
+      const peito = corte(w, 1.3), meio = [1.18, 1.12, 1.06].map(y => corte(w, y)), quadril = corte(w, 0.9); pior = Math.max(pior, ...meio.map(c => c[1] - peito[1])); cint = Math.min(cint, ...meio.map(c => c[0] / peito[0])); quad = Math.max(quad, quadril[0] / peito[0]); }
+    const c = pior <= (age < 8 ? 3.5 : 2) && cint > (age <= 14 ? 0.89 : 0.8) && quad < 1.2; if (!c) bom = false; out.push(`${age}${g} ${pior.toFixed(1)}/${cint.toFixed(2)}/${quad.toFixed(2)}${c ? '' : ' RUIM'}`); }
+  ok('r10 o tronco da criança', bom, `o ventre mais fundo que o peito (cm: até 2 dos 8 anos em diante, 3,5 antes) / a cintura pelo peito (de 0,89 para cima até os 14 anos, de 0,8 aos 16; a do homem feito, 0,74) / os quadris pelo peito (até 1,2), o pior de doze genomas: ${out.join(' · ')}`);
+}
+// ------------------------------ r11 the braids ------------------------------
+if (want('r11')) {
+  const front = (m, P, x, y) => { let best = -9; const I = m.idx; for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3; if ((P[a] < x && P[b] < x && P[c] < x) || (P[a] > x && P[b] > x && P[c] > x) || (P[a + 1] < y && P[b + 1] < y && P[c + 1] < y) || (P[a + 1] > y && P[b + 1] > y && P[c + 1] > y)) continue; const d = (P[b + 1] - P[c + 1]) * (P[a] - P[c]) + (P[c] - P[b]) * (P[a + 1] - P[c + 1]); if (Math.abs(d) < 1e-12) continue; const u = ((P[b + 1] - P[c + 1]) * (x - P[c]) + (P[c] - P[b]) * (y - P[c + 1])) / d, v = ((P[c + 1] - P[a + 1]) * (x - P[c]) + (P[a] - P[c]) * (y - P[c + 1])) / d; if (u < 0 || v < 0 || u + v > 1) continue; best = Math.max(best, u * P[a + 2] + v * P[b + 2] + (1 - u - v) * P[c + 2]); } return best; };
+  const out = []; let bom = true; for (const [age, g, body] of [[3, 'f', 'corpoM'], [9, 'f', 'corpoM'], [15, 'f', 'corpoM'], [17, 'f', 'corpoM'], [30, 'f', 'corpoF'], [30, 'm', 'corpoM']]) { const w = Fe.of({ id: 9150 + age, age, g, hunger: 20, hp: 100, role: 'crianca', genoma: G.Genoma.founder(70005, 'asteca', 0.4, 4242) }).w; const mv = n => { const d = B3.morphOf(n, w); return MESH[n].pos.map((q, i) => q + d[i]); }; const P = mv(body), H = mv('trancas'), T = MESH.trancas;
+    // (the front half of the rope, height by height: what of it is under the chest)
+    let n = 0, dentro = 0, fundo = 0; for (let i = 0; i < T.n; i++) { if (T.pos[i * 3 + 1] > 1.42 || Math.abs(T.pos[i * 3]) < 0.04 || T.pos[i * 3 + 2] < 0) continue; n++; const z = front(MESH[body], P, H[i * 3], H[i * 3 + 1]) - H[i * 3 + 2]; if (z > 0.004) dentro++; if (z > fundo) fundo = z; }
+    const c = dentro / n < 0.15 && fundo < 0.012; if (!c) bom = false; out.push(`${age}${g} ${dentro}/${n}, até ${(fundo * 1000).toFixed(0)} mm${c ? '' : ' RUIM'}`); }
+  ok('r11 a trança sobre o peito', bom, `pontos da trança mais de 4 mm dentro do peito (até 15 %, e nenhum a mais de 12 mm): ${out.join(' · ')}`);
+}
+// ------------------------------ r12 the colour of who is far ------------------------------
+if (want('r12')) {
+  // (the far crowd's colours by the body's own door, G.Body3D.corDe, L-2827: the same numbers as the shader's, an orange gene no longer one, no brighter nor darker, nothing of chance;
+  // a pale skin may show the blood under it, L-2833 — up to the saturation of a rosy one, 0.45, never past it)
+  const b = fs.readFileSync(path.join(ROOT, 'js/body3d.js'), 'utf8'); const mesmas = /smoothstep\(0\.25, 0\.7, ch\) \* smoothstep\(0\.015, 0\.12, l\)/.test(b) && /sm\(0\.25, 0\.7, ch\) \* sm\(0\.015, 0\.12, l\)/.test(b) && /skin = b3hum\(skin\); skin \*= mix\(vec3\(1\.02, 0\.99, 1\.0\), vec3\(1\.03, 0\.965, 0\.9\), smoothstep\(0\.3, 0\.7, dot\(skin, vec3\(0\.2126, 0\.7152, 0\.0722\)\)\)\); skin \*= 1\.0 \+ 0\.5 \* smoothstep\(0\.17, 0\.04,/.test(b) && /const t = sm\(0\.3, 0\.7, lum\(\)\); r \*= 1\.02 \+ 0\.01 \* t; g \*= 0\.99 - 0\.025 \* t; b \*= 1 - 0\.1 \* t; const q = 1 \+ 0\.5 \* \(1 - sm\(0\.04, 0\.17, lum\(\)\)\);/.test(b);
+  const lum = c => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722, S = c => 1 - Math.min(c.r, c.g, c.b) / Math.max(c.r, c.g, c.b, 1e-6); const out = []; let bom = mesmas;
+  for (const [nome, hex] of [['rosada', '#f7e0cc'], ['azeitona', '#cd9869'], ['morena', '#a3704a'], ['escura', '#553924']]) { const a = new THREE.Color(hex), c = B3.corDe(hex, 'pele'), d = B3.corDe(hex, 'pele', c); const k = lum(c) / lum(a); if (!(S(c) <= Math.max(S(a) + 0.02, 0.45) && k > 0.96 && k < 1.55 && d === c && c.r >= c.g && c.g >= c.b)) bom = false; out.push(`${nome} ${S(a).toFixed(2)} → ${S(c).toFixed(2)}`); }
+  ok('r12 a cor de quem está longe', bom, `a saturação dos genes e a pintada (linear): ${out.join(' · ')} · as contas do sombreador e da porta, as mesmas: ${mesmas ? 'sim' : 'NÃO'}`);
+}
+// ------------------------------ r13 no gap in the skin ------------------------------
+if (want('r13')) {
+  // (welded by place, every edge of the skin is run as often one way as the other: closed — whatever a shape or a word does to it, no tooth and no sky shows through. A corner
+  // left on the middle of another's edge, or a triangle turned about, leaves edges alone: the two of the mouth were so in the file)
+  const soltas = (m, I) => { const mp = new Map(), id = i => { const k = [0, 1, 2].map(a => Math.round(m.pos[i * 3 + a] * 2e4)).join(); if (!mp.has(k)) mp.set(k, mp.size); return mp.get(k); }, E = new Map(); let n = 0;
+    for (let t = 0; t < I.length; t += 3) { if (m.zone[I[t]] !== 0) continue; const v = [id(I[t]), id(I[t + 1]), id(I[t + 2])]; for (let c = 0; c < 3; c++) { const a = v[c], b = v[(c + 1) % 3]; if (a === b) continue; const k = Math.min(a, b) * 1e6 + Math.max(a, b); E.set(k, (E.get(k) || 0) + (a < b ? 1 : -1)); } }
+    for (const q of E.values()) if (q) n += Math.abs(q); return n; };
+  const nomes = Object.keys(MESH).filter(n => /^corpo/.test(n)), jogo = nomes.map(n => soltas(MESH[n], B3.indice(n))), ficheiro = nomes.map(n => soltas(MESH[n], MESH[n].idx));
+  ok('r13 a pele sem fresta', jogo.every(n => n === 0) && nomes.length >= 6, `as arestas soltas da pele que o jogo desenha: ${nomes.map((n, i) => `${n} ${jogo[i]}`).join(' · ')} (no ficheiro, ${ficheiro.join(', ')}: os dois cantos da boca)`);
 }
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU');
 process.exit(fails.length ? 1 : 0);

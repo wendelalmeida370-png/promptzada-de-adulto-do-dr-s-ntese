@@ -25,7 +25,7 @@
   const NP = 29; // texels of coat a row (18 of the coat of the kind, 4 of the marks of the beast: D-283, 5 of the face of its mesh and 2 more of the coat: D-321)
   const NC = 18; // (the coat's own)
   const FT = NC + 4, NF = 5, CT2 = FT + NF; // (the face's texels — the eye's centre and axis, the mouth, the nostril — and after them the coat's two more: the ring round the eye, the eye's white)
-  F3.MAXR = MAXR; F3.MAXS = MAXS; F3.MAXD = MAXD; F3.ROWS = ROWS; F3.rim = (G.Body3D && G.Body3D.rim) || { value: 0.2 }; F3.frame = 0;
+  F3.MAXR = MAXR; F3.MAXS = MAXS; F3.MAXD = MAXD; F3.ROWS = ROWS; F3.rim = (G.Body3D && G.Body3D.rim) || { value: 0.2 }; F3.frame = 0; F3.pelo = { value: { x: 0.4, y: 0, z: 0, w: 0.87 } }; // (the light on a coat: how much of its colour is left out · - · - · how much of a tawny coat's chroma is painted — the picture's curve gives the rest back, L-2872)
   const MESH = {}; // name → { mesh, geo, rows, ra, n, tris }
   const FORM = {}; // mesh name → { J: Float32Array(NB*3) the bind joints, box, meta }
 
@@ -391,17 +391,26 @@ vec3 f3paint() {
     const pb = '#define PB ' + PB + '\n';
     mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     mat.onBeforeCompile = sh => {
-      sh.uniforms.uFauna = F3.U; sh.uniforms.uRim = F3.rim;
-      sh.vertexShader = pb + SKIN + VARY + ZONES + sh.vertexShader
+      sh.uniforms.uFauna = F3.U; sh.uniforms.uRim = F3.rim; sh.uniforms.uPelo = F3.pelo;
+      sh.vertexShader = pb + SKIN + 'vec4 f3T0(int k) { return texelFetch(uFauna, ivec2(PB + k, int(aRow + 0.5)), 0); }\n' + VARY + ZONES + sh.vertexShader
         .replace('#include <beginnormal_vertex>', `vec3 f3P, f3N; f3skin(position, normal, f3P, f3N);
           vec3 objectNormal = f3N;
           #ifdef USE_TANGENT
           vec3 objectTangent = vec3( tangent.xyz );
           #endif
           vBind = position; vBindN = normal; vAO = aAO; vReg = aReg; vReg2 = aReg2; vRowI = int(aRow + 0.5); vZoneI = int(aZone + 0.5); f3marksV();`)
-        .replace('#include <begin_vertex>', 'vec3 transformed = f3P;');
-      sh.fragmentShader = pb + 'uniform highp sampler2D uFauna; uniform float uRim;\n' + VARY + PAINT + sh.fragmentShader
-        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = vZoneI == 1 || vZoneI == 2 ? f3paint() : f3marks(f3paint()); diffuseColor.rgb *= mix(1.0, vAO, 0.7);')
+        .replace('#include <begin_vertex>', 'vec3 transformed = f3P;')
+        // (the shade of the houses, the trees and the other beasts, never its own: D-1476, the people's own rule — G.Body3D.sombra)
+        .replace('#include <shadowmap_vertex>', G.Body3D && G.Body3D.sombra ? G.Body3D.sombra('0.5 * f3T0(16).y', '1.15 * f3T0(16).y - position.y') : '#include <shadowmap_vertex>');
+      // (of the light's colour a coat takes a share only, as the skin does: the sun and the tone's curve made of a straw dog a gold one — L-2872)
+      const LC = THREE.ShaderChunk.lights_lambert_pars_fragment, LA = 'vec3 irradiance = dotNL * directLight.color;', LB = 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );';
+      if (LC.indexOf(LA) < 0 || LC.indexOf(LB) < 0) console.warn('3D: a luz do three.js mudou — o pelo fica sem a sua');
+      const LIGHT = `// (a tawny coat — straw, sand, fox, never a parrot's red nor a green — keeps its brightness and gives up part of its chroma)
+vec3 f3tawny(vec3 c) { float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), ch = (mx - mn) / max(mx, 1e-4), t = (c.g - c.b) / max(c.r - c.b, 1e-4);
+  float k = smoothstep(0.3, 0.8, ch) * step(c.g, c.r) * step(c.b, c.g) * smoothstep(0.06, 0.18, t) * (1.0 - smoothstep(0.75, 0.92, t)); return mix(c, max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, uPelo.w), 0.0), k); }
+` + 'vec3 f3olho(vec3 c) { return mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), uPelo.x); }\n' + LC.replace(LA, 'vec3 irradiance = dotNL * f3olho( directLight.color );').replace(LB, 'reflectedLight.indirectDiffuse += f3olho( irradiance ) * BRDF_Lambert( material.diffuseColor );');
+      sh.fragmentShader = pb + 'uniform highp sampler2D uFauna; uniform float uRim; uniform vec4 uPelo;\n' + VARY + PAINT + sh.fragmentShader.replace('#include <lights_lambert_pars_fragment>', LIGHT)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = vZoneI == 1 || vZoneI == 2 ? f3paint() : f3tawny(f3marks(f3paint())); diffuseColor.rgb *= mix(1.0, vAO, 0.7);')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  normal = f3bump(normal, vViewPosition, faceDirection);')
         .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim * (1.0 + 2.5 * f3wet) + vec3(0.92, 0.94, 1.0) * f3gl * 0.4 + f3em;
           #if NUM_DIR_LIGHTS > 0
@@ -413,7 +422,7 @@ vec3 f3paint() {
           #endif
           #include <opaque_fragment>`);
     };
-    mat.customProgramCacheKey = () => 'fauna3d-v6';
+    mat.customProgramCacheKey = () => 'fauna3d-v8';
     depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     depth.onBeforeCompile = sh => {
       sh.uniforms.uFauna = F3.U;
@@ -436,7 +445,7 @@ vec3 f3paint() {
       shaders();
       for (const name in D.meshes) {
         const o = geometryOf(D.meshes[name]);
-        const m = new THREE.Mesh(o.g, mat); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = false; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.visible = false;
+        const m = new THREE.Mesh(o.g, mat); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.visible = false;
         scene.add(m); MESH[name] = { mesh: m, geo: o.g, rows: o.rows, ra: o.ra, n: 0, tris: o.tris, u: o.u };
       }
       for (const name in D.forms) { const f = D.forms[name]; FORM[name] = { J: new Float32Array(f.bind), box: f.box, meta: f.meta, ft: faceOf(f.meta) }; }

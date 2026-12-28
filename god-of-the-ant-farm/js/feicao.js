@@ -63,6 +63,108 @@
     const w = a * armpit * k * sm(0.3, 0.2, d); o[0] += x / d * w; o[2] += (z * 1.2) / d * w;
     if (belly) o[2] += belly * g2(x * 0.7, y - 1.02, 0, 0.16) * sm(-0.02, 0.06, z) * armpit;
   }
+  // a child's trunk (D-1428, L-2816, L-2819): a straight tunic of a body — as wide at the middle as at the chest and the hips, as deep, the back's
+  // hollow filled; no waist, no chest's V, no shoulders yet. The girth at each height is told by how much of the grown one's it keeps, so
+  // nothing swells: rings pushed out from the middle made a pear of it, that read as a pregnancy on a girl of fourteen.
+  // (from 1.54 m down, every eight centimetres of the grown body: the side, the front, the back; a smooth curve through them)
+  const MENINO = [[1, 1, 1], [1, 1, 1], [1.017, 0.903, 0.952], [1.013, 0.861, 0.928], [0.866, 0.968, 0.914], [1.083, 1.044, 1.088], [1.121, 0.969, 1.162], [1.036, 0.962, 1.073], [0.917, 0.95, 0.915], [0.956, 1.008, 1.011], [1, 1, 1]];
+  const curva = (T, u, k) => { const i = clamp(Math.floor(u), 0, T.length - 2), f = clamp(u - i, 0, 1), b = T[i][k], c = T[i + 1][k], a = i ? T[i - 1][k] : b, d = i < T.length - 2 ? T[i + 2][k] : c; return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a))); };
+  function menino(o, x, y, z) {
+    if (y < 0.5) { const l = LEG(x < 0 ? -1 : 1); return limb(o, x, y, z, l[0], l[1], 0.12, t => -0.01 * g2(t - 0.72, 0, 0, 0.13)); } // (the calf is a grown man's muscle)
+    if (y < 0.72 || y > 1.62) return; const ax = Math.abs(x);
+    const u = (1.54 - y) / 0.08, kf = curva(MENINO, u, 1), kb = curva(MENINO, u, 2);
+    const t = (ax - SH[0]) * AD[0] + (y - SH[1]) * AD[1], q = Math.hypot(ax - SH[0] - AD[0] * t, y - SH[1] - AD[1] * t); // (along the arm, and off its axis)
+    const lado = sm(0.27, 0.22, ax) * (ax > 0.1 && y < 1.44 ? sm(0.05, 0.085, q) : 1); // (not the arms hanging by it)
+    o[0] += x * (curva(MENINO, u, 0) - 1) * lado; o[2] += z * (kb + (kf - kb) * sm(-0.03, 0.03, z) - 1) * lado;
+    // (the shoulders in and down, the whole arm with them: by where they are to be with the arm hanging — the bind holds it away from the body, and a push straight in
+    // there lifted the shoulder's ball over the neck's slope as it came down; and little by little from the chest to the arm: beginning at one line, it folded the chest on itself
+    // beside the armpit — a dark smudge there, L-2832)
+    const sd = Math.sign(x), fora = q < 0.16 ? sm(0.16, 0.1, q) * (1 - 0.35 * sm(0.3, 0.6, t)) : 0, br = fora * sm(0.07, 0.18, ax), solto = sm(-0.05, 0.05, t), c = 1 + (Math.cos(ROLL) - 1) * solto, n = Math.sin(ROLL) * solto;
+    const w = Math.max(br * sm(-0.1, 0.0, t), sm(0.1, 0.24, ax) * sm(1.24, 1.38, y) * sm(1.6, 1.5, y));
+    o[0] -= sd * w * (OMBRO[0] * c - OMBRO[1] * n); o[1] -= w * (OMBRO[0] * n + OMBRO[1] * c);
+    limb(o, x, y, z, [0, 1.46, -0.012], [0, 1.545, 0], 0.085, () => -0.011);
+    o[1] += 0.02 * sm(1.36, 1.465, y) * sm(1.56, 1.47, y) * sm(0.2, 0.08, ax) * sm(-0.09, -0.02, z); // (and a short one: the flesh of the shoulders comes up to it)
+    if (ax > 0.12) limb(o, x, y, z, [sd * SH[0], SH[1], z * 0], [sd * (SH[0] + AD[0] * 0.54), SH[1] + AD[1] * 0.54, 0], 0.09, f => -0.007 - 0.012 * sm(0.55, 0.1, f)); // (no grown man's arms)
+    if (ax > 0.3) { const a = ARM(sd); limb(o, x, y, z, a[0], a[1], 0.09, f => -0.006 * g2(f - 0.66, 0, 0, 0.12)); }
+  }
+  const OMBRO = [0.055, 0.012]; // (how far in, how far down)
+  // (and the grown man's chest taken out of it, as it is seen with the arms hanging: the breast's edge by the armpit, the shoulder's ball and the dip between it and the neck, the shoulder blades — by places, as the face below)
+  const TRONCO = [
+    [59, 1559, 8, 0, 0, 0], [37, 1559, 82, 0, 0, 0], [43, 1546, -57, 0, 0, 0], [91, 1521, -8, 0, 0, 0], [42, 1505, -71, -0.5, -0.5, 2.5], [133, 1503, 0, -3.5, -5, -3.5], [91, 1496, 10, -1, -1.5, -3],
+    [135, 1491, -56, -4, -4, 5], [204, 1489, -15, 1.5, 6, 0], [233, 1489, 15, 0.5, -2.5, -1], [266, 1487, -20, 0, 0, 0], [16, 1484, -75, 1, 1.5, -6.5], [291, 1460, 44, 1, 1.5, 1.5],
+    [72, 1459, 23, 2.5, 3.5, 7], [0, 1451, 58, 0, 0, 0], [125, 1446, 23, -1.5, 1.5, 7], [76, 1444, -71, 2, 3, -8], [32, 1441, -87, 0.5, 1.5, -4.5], [107, 1440, 31, 1.5, 1.5, 3],
+    [65, 1438, 50, 3, 1.5, 1], [138, 1433, 30, -4, 1, 7.5], [327, 1430, 32, -3.5, -1.5, -1.5], [104, 1427, 52, 0.5, -1.5, -6], [78, 1419, 67, 0, -1.5, -5], [189, 1418, 33, 0, 0, 1.5],
+    [162, 1418, 31, 1, 0.5, 10], [152, 1417, -71, -1.5, -1, -8], [224, 1417, 57, 2, 0.5, -3], [133, 1412, 52, -5.5, -3, 5], [104, 1411, 65, -6, -3.5, -3.5], [157, 1400, 46, 3.5, -1.5, 11],
+    [108, 1392, -106, -1, -0.5, 12.5], [124, 1388, 69, -8, -4, 11], [62, 1388, 88, -0.5, -0.5, -1.5], [96, 1386, 83, -5.5, -2, -3], [185, 1385, -56, 1, 0, -0.5], [0, 1384, -117, 0, -0.5, 5],
+    [151, 1381, 53, 8.5, -2.5, 12.5], [86, 1380, -114, -2, -1, 10.5], [137, 1375, -99, -11.5, -7, -1.5], [143, 1371, 65, 6, -3, 11], [165, 1367, 39, 11, -1, 8], [190, 1366, 8, 1, 0, 0.5],
+    [83, 1364, 100, -1.5, 0, -9], [114, 1363, 93, -2.5, 0, -9], [328, 1362, 53, 3, 1, 3.5], [156, 1359, 53, 8.5, -2.5, 7.5], [334, 1356, -50, 2, 0.5, -3], [135, 1355, 85, -3, -3, -3.5],
+    [90, 1348, 107, -2, 0, -11], [119, 1345, 100, -4.5, -1, -11.5], [240, 1342, -26, 1.5, 1, 0.5], [159, 1340, 38, 9, -0.5, 5], [153, 1339, 73, -3, -4.5, -1], [16, 1337, 105, 0, 0, 1.5],
+    [178, 1334, -11, 12.5, 1, 1], [140, 1333, 90, -8.5, -3.5, -9.5], [71, 1332, 113, -2.5, 0, -8], [113, 1330, -116, -5, -0.5, 14], [113, 1328, 106, -7, -1.5, -14], [0, 1328, -118, 0, 0, -3.5],
+    [180, 1327, -53, 1.5, 0, -0.5], [157, 1323, 61, -2.5, -2.5, -2], [133, 1315, 95, -8.5, -2, -11.5], [97, 1314, 110, -5.5, -1, -10], [144, 1305, 80, -8, -1, -9.5],
+    [145, 1302, -106, -13.5, -0.5, 18.5], [123, 1297, 95, -6, -0.5, -9], [169, 1296, -85, -16, -1, 13], [102, 1294, 105, -5, -0.5, -7.5], [361, 1289, 52, 0, 0, 0], [73, 1286, 109, -2.5, -0.5, -5],
+    [132, 1272, 71, 1.5, 0, 1.5], [170, 1261, 11, 1, 0, 0.5], [104, 1243, 83, 3.5, 0, 7], [154, 1236, 36, 10.5, 0, 7], [0, 1235, -125, 0, 0, -2], [23, 1224, 105, 0, 0, 0],
+    [179, 1219, -39, 2.5, 0, -0.5], [109, 1217, -117, -2.5, 0, 6], [160, 1200, 10, 13, -1, 3.5], [123, 1172, 50, 9.5, -0.5, 9], [160, 1170, -53, -10, 1, 5], [139, 1162, 21, 6, -0.5, 2],
+    [74, 1156, 84, 0, 0, 0], [133, 1150, -77, -10.5, 2, 12], [130, 1122, -43, -2, 0.5, 1], [451, 1110, -49, 0, 0, 0], [92, 1099, -71, 0.5, 0, -1], [103, 1070, 78, -1, 0, -1.5],
+    [156, 973, 0, 0, 0, 0], [33, 955, 111, 0, 0, 0], [595, 954, 22, 0, 0, 0], [13, 953, -109, 0, 0, 0]];
+  // a child's face (L-2829), by its places: where each place of the grown head goes on a child of four — [x, y, z of the place, and how far it goes], in millimetres, the
+  // two sides alike. By the growth tables (the face's height, the nose, the mouth, the eyes against the skull): the skull is nearly grown and the face under it is not — so
+  // the eyes come down to the middle of the head, the forehead is high and round, the nose short and low, the mouth small and near it, the chin next to nothing, the cheeks full
+  // and low, the jaw's corner gone, and the head sits low on the neck
+  const INFANTE = [
+    [0, 1825, -5, 0, -20, 0], [0, 1795, 55, 0, -19, 4], [0, 1765, 84, 0, -19, 5], [0, 1745, 104, 0, -19.5, 6], [0, 1725, 113, 0, -21.5, -1], [0, 1708, 118, 0, -28, -9], [0, 1688, 127, 0, -26, -15],
+    [0, 1660, 143, 0, -17, -17], [0, 1645, 114, 0, -13, -7], [0, 1630, 114, 0, -10, -5], [0, 1620, 116, 0, -8, -4], [0, 1614.5, 112, 0, -7.5, -4.5], [0, 1607, 112, 0, -6.5, -5],
+    [0, 1592, 106, 0, -3, -6], [0, 1572, 109, 0, 2, -13], [0, 1550, 88, 0, 8, -9], [0, 1545, 60, 0, 5, -4], [0, 1530, 57, 0, 1, -2], [0, 1500, 55, 0, 0, 0], [16, 1729, 108, -1, -18, -3],
+    [36, 1738, 98, -2.5, -20.5, -3], [62, 1732, 75, -4, -22.5, -1], [35, 1760, 82, 0, -19, 5], [82, 1735, 25, 1, -21, 1], [90, 1755, -20, 4, -20, 0], [55, 1808, -10, 3, -20, 0],
+    [55, 1680, 75, -4, -24, -4], [80, 1685, 40, -6, -22, -2], [92, 1680, 0, -1, -18, 2], [104, 1690, -20, -1, -18, 2], [94, 1655, -5, 0, -15, 2], [37, 1672, 90, -3, -22, -5],
+    [55, 1645, 76, 0, -16, 3], [60, 1620, 62, 2, -9, 7], [55, 1598, 60, 1, -3, 4], [80, 1605, 5, -7, -4, 2], [60, 1575, 45, -9, 3, -3], [22, 1562, 95, -4, 4, -11], [32, 1640, 98, -2, -14, -1],
+    [18.5, 1655, 117, -3, -16, -9], [12, 1648, 117, -2, -14, -8], [24, 1614.5, 104, -4, -7, -2], [36, 1614.5, 92, -2, -7, 2], [28, 1595, 94, -3, -3, -3], [14, 1680, 112, -2, -25, -9],
+    [17, 1700, 99, -3.5, -28, -5], [0, 1620, -85, 0, -10, 2], [0, 1570, -60, 0, -3, 0], [0, 1530, -71, 0, 0, 0], [0, 1690, -122, 0, -19, -2], [0, 1760, -112, 0, -20, -2], [55, 1530, 0, 0, 0, 0],
+    [60, 1560, 0, -2, -1, 0], [72, 1600, -30, -4, -7, 0], [85, 1640, -45, -2, -14, 0], [85, 1700, -70, 2, -19, -1]];
+  // (and the bones it has not yet: the cheekbone, the hollow under it, the fold by the nose, the jaw's edge taken out, the cheeks filled — it keeps this face until the body grows, at fifteen or so)
+  const MACIO = [
+    [57.5, 1597, 73.5, 3.5, -0.5, 2.5], [56, 1643, 89.5, 1.5, -1, 2], [81, 1627, 43, 2, -0.5, 1], [30, 1603.5, 95.5, 1, 0, 1.5], [81, 1654, 62.5, 1, -0.5, 0], [67.5, 1629, 68, 4, -1, 2.5],
+    [67.5, 1673, 94.5, -0.5, 0, -1], [51, 1619, 84.5, 2.5, -0.5, 3], [71, 1605, 55, 3, -0.5, 1.5], [56.5, 1577, 61.5, 1, -0.5, 0.5], [27, 1652, 108.5, 1.5, -1, 2], [85, 1660, 42.5, 1, 0, 0],
+    [72, 1653.5, 81.5, 1, -0.5, 1], [76.5, 1601, 36.5, 1, -0.5, 0.5], [49, 1575.5, 77.5, 1, -0.5, 0.5], [46.5, 1601, 85, 2.5, 0, 3], [80, 1644.5, 50, 2, -0.5, 0.5], [65, 1589.5, 56.5, 1.5, -1, 0.5],
+    [85.5, 1639, 34.5, 1, 0, 0.5], [81.5, 1664.5, 77.5, -1, 0.5, -0.5], [37.5, 1617.5, 94, 1, -0.5, 2], [24.5, 1666.5, 110.5, 1, 1, 1.5], [62.5, 1609.5, 70, 3.5, -0.5, 2.5],
+    [59.5, 1629.5, 79, 3.5, -1.5, 3], [73, 1591.5, 27.5, 0, 0, 0], [33.5, 1630.5, 100.5, 0, 0, 0], [16.5, 1679.5, 111.5, 0, 0, 0], [90.5, 1645.5, 21, 0, 0, 0], [48, 1654.5, 100, 0, 0, 0],
+    [86.5, 1670.5, 60.5, 0, 0, 0], [71, 1689.5, 86.5, 0, 0, 0], [41, 1674, 103.5, 0, 0, 0], [39, 1578.5, 94, 0, 0, 0], [17.5, 1658, 127.5, 0, 0, 0], [37.5, 1558.5, 82.5, 0, 0, 0],
+    [88.5, 1622.5, 20, 0, 0, 0], [88.5, 1680.5, 31.5, 0, 0, 0], [10, 1598.5, 107, 0, 0, 0], [9.5, 1636, 110, 0, 0, 0], [46.5, 1560.5, 46, 0, 0, 0], [81, 1604.5, 6.5, 0, 0, 0],
+    [85, 1696, 45.5, 0, 0, 0], [6.5, 1696.5, 121, 0, 0, 0], [19.5, 1569.5, 105, 0, 0, 0], [56, 1565.5, 25, 0, 0, 0], [25.5, 1546.5, 57, 0, 0, 0], [69, 1715.5, 70, 0, 0, 0], [0, 1718.5, 113, 0, 0, 0],
+    [0, 1545, 61, 0, 0, 0], [55, 1733.5, 96.5, 0, 0, 0], [80.5, 1722.5, 46, 0, 0, 0], [89.5, 1726.5, 19, 0, 0, 0]];
+  const INFEYE = [-0.004, -0.029, -0.004]; // (the eyes, whole)
+  // a smooth web through the places of a list (a multiquadric and the turn and stretch of the whole): what each goes by, and all between them
+  function teia(T, c) {
+    const P = []; for (const q of T) { const t = q.map(v => v / 1000); P.push(t); if (q[0]) P.push([-t[0], t[1], t[2], -t[3], t[4], t[5]]); }
+    const n = P.length, N = n + 4, M = P.map((a, i) => { const r = P.map(b => Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 + c * c)); r.push(1, a[0], a[1], a[2], a[3], a[4], a[5]); return r; });
+    for (let k = 0; k < 4; k++) { const r = P.map(b => (k ? b[k - 1] : 1)); r.push(0, 0, 0, 0, 0, 0, 0); M.push(r); }
+    for (let i = 0; i < N; i++) { let p = i; for (let j = i + 1; j < N; j++) if (Math.abs(M[j][i]) > Math.abs(M[p][i])) p = j; [M[i], M[p]] = [M[p], M[i]]; for (let j = 0; j < N; j++) { if (j === i) continue; const f = M[j][i] / M[i][i]; if (f) for (let k = i; k < N + 3; k++) M[j][k] -= f * M[i][k]; } }
+    const C = new Float64Array(n * 6), L = M.slice(n).map((r, i) => [0, 1, 2].map(k => r[N + k] / r[n + i])); P.forEach((a, i) => { for (let k = 0; k < 3; k++) { C[i * 6 + k] = a[k]; C[i * 6 + 3 + k] = M[i][N + k] / M[i][i]; } });
+    return (o, x, y, z) => { let a = L[0][0] + L[1][0] * x + L[2][0] * y + L[3][0] * z, b = L[0][1] + L[1][1] * x + L[2][1] * y + L[3][1] * z, d = L[0][2] + L[1][2] * x + L[2][2] * y + L[3][2] * z;
+      for (let i = 0; i < C.length; i += 6) { const r = Math.sqrt((x - C[i]) ** 2 + (y - C[i + 1]) ** 2 + (z - C[i + 2]) ** 2 + c * c); a += C[i + 3] * r; b += C[i + 4] * r; d += C[i + 5] * r; } o[0] = a; o[1] = b; o[2] = d; };
+  }
+  const INFW = teia(INFANTE, 0.012), MACW = teia(MACIO, 0.012), TROW = teia(TRONCO, 0.02), IW = [0, 0, 0];
+  function tronco(o, x, y, z) {
+    const ax = Math.abs(x), t = (ax - SH[0]) * AD[0] + (y - SH[1]) * AD[1]; const k = sm(0.98, 1.06, y) * sm(1.56, 1.53, y) * (ax > 0.16 ? sm(0.2, 0.13, t) : 1); if (!k) return;
+    TROW(IW, x, y, z); for (let i = 0; i < 3; i++) o[i] += IW[i] * k;
+  }
+  function macio(o, x, y, z) { const k = sm(-0.01, 0.02, z) * sm(1.54, 1.56, y) * sm(1.725, 1.7, y); if (!k) return; MACW(IW, x, y, z); for (let i = 0; i < 3; i++) o[i] += IW[i] * k; }
+  function infante(o, x, y, z) {
+    const k = sm(1.49, 1.53, y); if (!k) return; INFW(IW, x, y, z);
+    const sd = x >= 0 ? 1 : -1, e = sm(0.036, 0.024, Math.hypot(x - EYE[0] * sd, y - EYE[1], z - EYE[2])); // (round each eye all of one piece with it: its lids lie on this flesh)
+    o[0] += (IW[0] + (INFEYE[0] * sd - IW[0]) * e) * k; o[1] += (IW[1] + (INFEYE[1] - IW[1]) * e) * k; o[2] += (IW[2] + (INFEYE[2] - IW[2]) * e) * k;
+    cova(o, x - EYE[0] * sd, y - EYE[1], z - EYE[2], sd, COVA);
+    const l = Math.hypot(o[0], o[1], o[2]); if (l > 0.033) { const q = (0.033 + 0.0018 * (1 - Math.exp((0.033 - l) / 0.0018))) / l; o[0] *= q; o[1] *= q; o[2] *= q; } // (no place goes further than 3.5 cm: the foot of the pocket under the lid, unseen, asked for a millimetre more)
+  }
+  // the socket filled: the modelled one is a grown man's — the brow's flesh ends at the ball's equator and leaves the whole dome of the lid bare, with a hollow over it: heavy, tired
+  // eyes on a child, and on the grown ones no lid but a bare dome, half shut (L-2831). The skin's ring comes round the ball to near the lid's edge, and what is left bare is a lid's few
+  // millimetres (d: from the eye's middle; the ball grows with olhoTam; what lies behind the ball is never seen and left alone). COVA is the child's, over its own face; DOBRA the grown one's
+  const COVA = { cima: 48, baixo: 60, dentro: 68, fora: 90, raio: 0.0224, fim: 0.033, anel: 0.0185 }, DOBRA = { cima: 46, baixo: 58, dentro: 70, fora: 88, raio: 0.0209, fim: 0.032, anel: 0.0185 };
+  function cova(o, dx, dy, dz, sd, K) {
+    const r = Math.hypot(dx, dy, dz); if (r < 0.0145 || r > K.fim) return;
+    const psi = Math.acos(clamp(dz / r, -1, 1)), h = Math.hypot(dx, dy) || 1e-6, c = dx * sd / h, up = dy / h, alvo = ((c > 0 ? K.fora : K.dentro) * c * c + (up > 0 ? K.cima : K.baixo) * up * up) * Math.PI / 180; if (psi <= alvo) return;
+    const f = clamp((K.fim - r) / (K.fim - K.anel), 0, 1), w = (f + sm(0, 1, f)) / 2, s = sm(0.0145, 0.0151, r) * sm(2.2, 2.0, psi), p2 = psi + (alvo - psi) * w * s, r2 = r + (K.fim - (K.fim - K.raio) * f - r) * s;
+    o[0] += dx / h * Math.sin(p2) * r2 - dx; o[1] += dy / h * Math.sin(p2) * r2 - dy; o[2] += Math.cos(p2) * r2 - dz;
+  }
   // the stump of a lost limb: what is past the cut closes in a round end at it
   function stump(o, x, y, z, a, b, at, r0, rFar) {
     const ab0 = b[0] - a[0], ab1 = b[1] - a[1], ab2 = b[2] - a[2], L = Math.hypot(ab0, ab1, ab2), u0 = ab0 / L, u1 = ab1 / L, u2 = ab2 / L;
@@ -102,10 +204,10 @@
     ['queixoLargo', 'id', (o, x, y, z) => { const w = g2(x * 0.6, y - CHIN[1], z - CHIN[2], 0.022); o[0] += x * 0.4 * w; }, FACEBOX],
     ['bochechas', 'id', (o, x, y, z) => blob(o, x, y, z, [0.055, 1.62, 0.05], 0.03, [0.01, 0, 0.005]), FACEBOX],
     // the face of the years (the identity stays under them: the same person at five and at seventy)
-    ['infancia', 'idade', (o, x, y, z) => {
-      const f = faceK(x, y, z) * sm(1.75, 1.7, y); o[0] -= x * 0.12 * f; o[1] -= (y - 1.66) * 0.18 * f + 0.006 * f; o[2] -= (z - 0.04) * 0.1 * f;
-      const k = headK(y) * sm(1.66, 1.74, y); o[0] += x * 0.05 * k; o[2] += (z + 0.01) * 0.04 * k; o[1] += 0.004 * k;
-      blob(o, x, y, z, [0.05, 1.63, 0.07], 0.022, [0.003, 0, 0.005]); swell(o, x, y, z, TIP, 0.02, -0.3); blob(o, x, y, z, CHIN, 0.02, [0, 0.003, -0.005]); }, HEADBOX],
+    // (a child's face, L-2821, L-2829: the grown one's places taken to where a child of four has them; nearly all of it at six, four fifths at nine, half at twelve, a fifth at fifteen)
+    ['infancia', 'idade', (o, x, y, z) => infante(o, x, y, z), HEADBOX, 'move'],
+    // (the fold of the lid, L-2831: of everyone, as the child's own goes away)
+    ['dobra', 'idade', (o, x, y, z) => { const sd = x >= 0 ? 1 : -1; cova(o, x - EYE[0] * sd, y - EYE[1], z - EYE[2], sd, DOBRA); }, FACEBOX],
     ['adolescente', 'idade', (o, x, y, z) => { swell(o, x, y, z, TIP, 0.02, 0.1); blob(o, x, y, z, JAWA, 0.03, [-0.002, 0, 0]); }, FACEBOX],
     ['maduro', 'idade', (o, x, y, z) => { blob(o, x, y, z, [0.03, 1.64, 0.1], 0.012, [0, 0, -0.0015]); blob(o, x, y, z, [0.05, 1.64, 0.07], 0.02, [0, -0.002, 0]); blob(o, x, y, z, [EYE[0], 1.716, 0.1], 0.011, [0, -0.0015, 0]); }, FACEBOX],
     // (22a wave 2, D-637: the skin that gives — the jowls and the chin's fold down, the cheeks down and hollow under the bone, the
@@ -133,6 +235,7 @@
       blob(o, x, y, z, [0.215, 1.43, 0], 0.06, [0.018, 0.006, 0]); blob(o, x, y, z, [0.08, 1.3, 0.1], 0.06, [0.003, 0, 0.016]); blob(o, x, y, z, [0.1, 1.475, -0.02], 0.045, [0.006, 0.009, 0]);
       for (const sd of [1, -1]) { const a = ARM(sd); limb(o, x, y, z, a[0], a[1], 0.09, t => (t < 0.55 ? 0.017 : 0.009)); const l = LEG(sd); limb(o, x, y, z, l[0], l[1], 0.12, t => 0.016 * sm(0.75, 0.3, t) + 0.009 * g2(t - 0.7, 0, 0, 0.12)); } }, BODYBOX],
     ['ombros', 'corpo', (o, x, y, z) => { const ax = Math.abs(x); if (y < 1.0) return; o[0] += Math.sign(x) * 0.027 * sm(0.08, 0.22, ax) * sm(1.2, 1.36, y) * sm(1.6, 1.5, y); }, BODYBOX],
+    ['crianca', 'corpo', (o, x, y, z) => { menino(o, x, y, z); tronco(o, x, y, z); macio(o, x, y, z); }, [BODYBOX[0], [0.75, 1.725, 0.36]]],
     ['gestante', 'corpo', (o, x, y, z) => { o[2] += 0.15 * g2(x * 0.85, (y - 1.03) * 0.85, 0, 0.13) * sm(-0.03, 0.07, z); o[1] -= 0.02 * g2(x, y - 0.98, 0, 0.12) * sm(0.0, 0.08, z); }, BODYBOX],
     ['cotoBracoE', 'corpo', (o, x, y, z) => { if (x < 0.15) return; const a = ARM(1); stump(o, x, y, z, a[0], a[1], 0.42, 0.045, 0.13); }, BODYBOX],
     ['cotoBracoD', 'corpo', (o, x, y, z) => { if (x > -0.15) return; const a = ARM(-1); stump(o, x, y, z, a[0], a[1], 0.42, 0.045, 0.13); }, BODYBOX],
@@ -193,18 +296,18 @@
     w[X.bocaLarga] = (zs(P[I.labios]) - zs(P[I.mandibula])) * 0.25 * idK; w[X.testa] = (zs(P[I.cranio]) - zs(P[I.arcada])) * 0.32 * idK;
     w[X.narizPonta] = (zs(P[I.narizPonte]) - zs(P[I.narizLongo])) * 0.25 * idK; w[X.olhosFundos] = (zs(P[I.arcada]) - zs(P[I.olhoTam])) * 0.22 * idK;
     w[X.queixoLargo] = (zs(P[I.mandibula]) - zs(P[I.queixo])) * 0.22 * idK; w[X.bochechas] = (zs(P[I.macas]) + zs(P[I.massa])) * 0.2 * idK;
-    w[X.infancia] = 1 - sm(0, 14, aQ); w[X.adolescente] = sm(11, 15, aQ) * (1 - sm(17, 22, aQ));
+    w[X.infancia] = 1 - sm(5, 19, aQ); w[X.dobra] = 1 - w[X.infancia]; w[X.olhoTam] = clamp(w[X.olhoTam], -0.9, 1.4) + 2.2 * w[X.infancia]; w[X.adolescente] = sm(11, 15, aQ) * (1 - sm(17, 22, aQ));
     w[X.maduro] = sm(32, 50, aQ); w[X.velho] = sm(52, 74, aQ); w[X.anciao] = sm(72, 90, aQ);
     // (the body: the genes, and a little of the life — never «the rich are fat»: the house plays no part, D-548)
     const grown = sm(10, 18, aQ); const mass = zs(P[I.massa]) * 0.45 - hungry * 0.45, musc = zs(P[I.musculo]) * 0.4 + heavy * 0.35 * grown - (aQ > 65 ? 0.25 : 0);
-    w[X.gordo] = clamp(mass, 0, 1.2) * (0.5 + 0.5 * grown); w[X.magro] = clamp(-mass, 0, 1) * (0.5 + 0.5 * grown);
-    w[X.musculo] = clamp(musc, -0.4, 1.1) * grown * (v.g === 'f' ? 0.75 : 1); w[X.ombros] = zs(P[I.ombros]) * 0.4 * grown;
+    w[X.gordo] = clamp(mass, 0, 1.2) * (0.22 + 0.78 * sm(15, 22, aQ)) + 0.2 * (1 - sm(3, 7, aQ)); w[X.magro] = clamp(-mass, 0, 1) * (0.5 + 0.5 * grown);
+    w[X.musculo] = clamp(musc, -0.4, 1.1) * grown * (v.g === 'f' ? 0.75 : 1); w[X.ombros] = zs(P[I.ombros]) * 0.4 * grown; w[X.crianca] = 1 - sm(v.g === 'f' ? 16.5 : 14.5, 19, aQ); // (a small child's softness, gone by seven; the genes' fat comes with the years: its belly under a girl's tunic was read as another thing; a girl keeps the plain trunk until the woman's form is hers, at eighteen: between the two there was a grown man's chest — L-2819)
     // (a pregnancy: the belly grows over its half-day — 0.55 of a day, villagers.js)
     w[X.gestante] = preg ? clamp(1 - Math.ceil(preg / 8) * 8 / ((G.DAY_LEN || 200) * 0.55), 0, 1) * 0.85 + 0.15 : 0;
     // (a limb lost: the stump, only where the world has the cause — v.lost; which leg, by the id, as the god's view draws it)
     if (lost) { if (lost.armL) w[X.cotoBracoE] = 1; if (lost.armR) w[X.cotoBracoD] = 1; if (lost.leg) w[(v.id || 0) % 2 ? X.cotoPernaD : X.cotoPernaE] = 1; }
     // (the hair's kind — 0 straight, 1 wavy, 2 curly, 3 tight curls —, how early it goes from the temples, how thick the beard)
-    o.paint = [clamp((P[I.sardas] - 0.45) / 0.35, 0, 1), clamp(P[I.sobrancelha], 0, 1)]; // (the freckles, the brows' weight: the paint of the genes)
+    o.paint = [clamp((P[I.sardas] - 0.45) / 0.35, 0, 1), clamp(P[I.sobrancelha], 0, 1) * (1 - 0.7 * w[X.infancia])]; // (the freckles, the brows' weight: the paint of the genes)
     const tx = P[I.cabeloTextura]; o.tex = tx < 0.42 ? 0 : tx < 0.52 ? 1 : tx < 0.62 ? 2 : 3; o.calv = zs(P[I.calvicie]); o.barba = zs(P[I.barbaDens]);
     // (the grey of the years, D-635: from the age the gene says — a spread either way is eight years —, salt and pepper and then
     // white over twenty-two years; by whole years, as the look is kept)

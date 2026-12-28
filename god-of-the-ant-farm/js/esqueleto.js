@@ -68,7 +68,8 @@
   { const lug = H.lugares(); H.OSSOS = HL.map(([nome, pai, j], i) => ({ i, nome, pai, lado: /R$/.test(nome) ? 1 : /L$/.test(nome) ? 0 : -1, j, p: lug[i] })); }
   // a child's proportions against a grown one of the same scale, by the years (D-639): the head bigger, the legs and the arms shorter,
   // the trunk as long as keeps the height
-  H.proporcao = idade => { const ch = 1 - sm(0, 15, idade), hk = 1 - sm(0, 13, idade); const cabeca = 1 + 0.3 * hk, perna = 1 - 0.22 * ch, braco = 1 - 0.12 * ch;
+  // (the head by what is measured in children: 1.55 at three, 1.34 at six, 1.17 at nine, 1.05 at twelve — with 1.3 at birth and gone by thirteen a child of nine had a small man's head, and read as one: D-1429)
+  H.proporcao = idade => { const ch = 1 - sm(0, 15, idade); const cabeca = 1 + 0.8 * Math.pow(1 - Math.min(1, idade / 15), 1.7), perna = 1 - 0.22 * ch, braco = 1 - 0.12 * ch;
     return { cabeca, perna, braco, tronco: (M.altura - M.bacia * perna - M.topo * cabeca) / M.troncoTodo }; };
 
   // ------------------------------ the 96 places of the new body ------------------------------
