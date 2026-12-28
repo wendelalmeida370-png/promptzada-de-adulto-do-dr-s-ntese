@@ -45,8 +45,10 @@
 //    a strike comes out: a height field sculpted with exact distances, and what each grain of it needs to be
 //    lit again at every frame — which way it looks, how much sky its fold sees, how high the horizon stands
 //    around it, its colour, its wear. The turning (vira) shows the relief itself from the side: the nose
-//    hides the cheek, and the rim is seen. A new deed for the other face: a die in FEITOS, and who reads it
-//    in feito(f); a new people's money: its two sides in PECAS, and its line in lados(M).
+//    hides the cheek, and the rim is seen. What a page shows first is struck in half a second; a worker then
+//    strikes it once more by a finer hand (fino), at twice the size and four grains made one, and it takes the
+//    place of the first unseen: a hair finer than a grain is a line there. A new deed for the other face: a die
+//    in FEITOS, and who reads it in feito(f); a new people's money: its two sides in PECAS, and its line in lados(M).
 // ============================================================
 (function (G) {
   const CV = G.CunhoVivo = {};
@@ -165,14 +167,14 @@
     // folds, and which way the metal ran under the blow (the rays of the field: when a struck coin is tipped, two sheaves of light turn over it like the spokes of a wheel).
     // p: { N, k, H, A (what is there, 0 to 1), M (the material of each pixel, or nothing), cx, cy (where the blow fell) }
     function* assa(p, o) {
-      o = o || {}; const { N, k, H } = p, n = N * N, z = (o.z || 1) * k; const nx = new Float32Array(n), ny = new Float32Array(n), nz = new Float32Array(n), oclu = new Float32Array(n), glo = new Float32Array(n), R = new Float32Array(n), Gn = new Float32Array(n), B = new Float32Array(n), raio = new Uint8Array(n), lus = new Float32Array(n);
-      const hor = []; for (let d = 0; d < 8; d++) hor.push(new Uint8Array(n));
+      o = o || {}; let { N, k, H } = p, n = N * N; const z = (o.z || 1) * k, fi = o.fino ? 1 : 0; let nx = new Float32Array(n), ny = new Float32Array(n), nz = new Float32Array(n), oclu = new Float32Array(n), glo = new Float32Array(n), R = new Float32Array(n), Gn = new Float32Array(n), B = new Float32Array(n), raio = new Uint8Array(n), lus = new Float32Array(n);
+      let hor = []; for (let d = 0; d < 8; d++) hor.push(new Uint8Array(n));
       // (the ground's mean about each point: the wear and the folds are told against it)
       const m1 = Float32Array.from(H), bb = { N, n, k }; yield* macio(bb, m1, 3.0); const m2 = Float32Array.from(H); yield* macio(bb, m2, 0.6);
       const PAS = [1, 2, 3.2, 5, 8, 12.5, 19, 28].map(s => s * N / 256), ST = []; for (let d = 0; d < 8; d++) for (const s of PAS) { const x = Math.round(Math.cos(d * PI / 4) * s), y = Math.round(Math.sin(d * PI / 4) * s); ST.push([x, y, 1 / Math.max(1, Math.hypot(x, y))]); }
       const DX = [0, 1, 2, 3, 4, 5, 6, 7].map(d => Math.cos(d * PI / 4)), DY = DX.map((_, d) => Math.sin(d * PI / 4)); // (of a body in the round, the sky is counted from the slope itself: its own steepness hides nothing from it)
-      const seed = o.semente || 1, dorso = o.dorso || 0; const A = p.A, V = A ? Float32Array.from(A) : null; if (V) yield* macio(bb, V, 1.6); // (V: the outline, softened: which way it looks, and how near it is)
-      const M = p.M, mats = NM.map(m => MAT[m]), base = mats[NM.indexOf(o.mat || 'prata')], CX = p.cx === undefined ? 50 : p.cx, CY = p.cy === undefined ? 50 : p.cy;
+      const seed = o.semente || 1, dorso = o.dorso || 0; let A = p.A, V = A ? Float32Array.from(A) : null, RD = p.R; if (V) yield* macio(bb, V, 1.6); // (V: the outline, softened: which way it looks, and how near it is)
+      let M = p.M; const mats = NM.map(m => MAT[m]), base = mats[NM.indexOf(o.mat || 'prata')], CX = p.cx === undefined ? 50 : p.cx, CY = p.cy === undefined ? 50 : p.cy;
       const longe = p.longe, outra = (i, j) => A[j] <= 0 || M[j] !== M[i] && Math.abs(H[j] - H[i]) > 0.9, viz = (i, j, o) => (!outra(i, i + j) ? H[i + j] : outra(i, i + o) ? H[i] : 2 * H[i] - H[i + o]); // (of two things that lie one on the other, the slope of each is measured against itself)
       for (let y = 0; y < N; y++) {
         const ym = y > 0 ? -N : 0, yp = y < N - 1 ? N : 0;
@@ -188,37 +190,59 @@
           const ao = lerp(1 - s / 8, 1, we), cav = c / 24 * (1 - we), mt = M ? mats[M[i]] : base, fo = mt.fosco;
           // (the wear: what stands over the ground round it, polished by the fingers; the patina: what lies under it)
           const alto = H[i] - m1[i], g0 = grao(x * 0.05 * 256 / N + 50, y * 0.05 * 256 / N + 50, seed + 3), w = lerp(sm(-0.1, 1.2, alto * 0.7 + 0.12 - cav * 0.8), 0.45, we), wd = dorso ? sm(dorso * 0.35, dorso * 0.95, H[i] + g0 * dorso * 0.22) * sm(0.12, 0.02, cav) : 0, fundo = sm(0.16, 0.72, 1 - ao) * 0.62 + sm(0.02, 0.5, (m2[i] - H[i]) * 1.7 * (1 - we) + cav * 0.5) * 0.85, g = grao(x * 0.045 * 256 / N, y * 0.045 * 256 / N, seed) * 0.5 + 0.5;
-          const pt = cl(fundo * (1 - 0.45 * w) + 0.06 * g, 0, 0.96) * (fo ? 0.85 : 1), v = mt.verde ? sm(0.45, 0.9, fundo + (g - 0.5) * 0.7) * 0.75 : 0, gr = (1 + (no(x, y, seed) - 0.5) * (fo ? 0.05 : 0.075) * (1 - 0.7 * w)) * (mt.nuvem ? 1 + mt.nuvem * (0.62 * grao(x * 0.026 * 256 / N + 30, y * 0.026 * 256 / N + 30, seed + 7) + 0.38 * grao(x * 0.085 * 256 / N + 30, y * 0.085 * 256 / N + 30, seed + 8)) * (1 - 0.5 * w) : 1);
+          const pt = cl(fundo * (1 - 0.45 * w) + 0.06 * g, 0, 0.96) * (fo ? 0.85 : 1), v = mt.verde ? sm(0.45, 0.9, fundo + (g - 0.5) * 0.7) * 0.75 : 0, gr = (1 + (no(x >> fi, y >> fi, seed) - 0.5) * (fo ? 0.05 : 0.075) * (1 - 0.7 * w)) * (mt.nuvem ? 1 + mt.nuvem * (0.62 * grao(x * 0.026 * 256 / N + 30, y * 0.026 * 256 / N + 30, seed + 7) + 0.38 * grao(x * 0.085 * 256 / N + 30, y * 0.085 * 256 / N + 30, seed + 8)) * (1 - 0.5 * w) : 1);
           // (old silver: where no finger comes the skin turns gold, then rose, then a steel blue, as a thin film does)
           const tm = mt.tom ? cl(0.10 + 0.85 * sm(0.12, 0.75, 1 - ao) + 0.30 * (g - 0.5) + 0.28 * sm(33, 46, Math.hypot(PX(p, i) - 50, PY(p, i) - 50)) - 0.5 * w, 0, 1) : 0;
           for (let q = 0; q < 3; q++) { let a = lerp(mt.fundo[q], mt.cor[q], fo ? 0.5 + 0.5 * w : 0.2 + 0.8 * Math.max(w, 0.42 * wd)); a = lerp(a, mt.dobra[q], pt); if (v) a = lerp(a, mt.verde[q], v); if (tm) a *= 1 + mt.tom * (filme(tm, q) - 1); (q === 0 ? R : q === 1 ? Gn : B)[i] = a * gr; }
           oclu[i] = (0.22 + 0.78 * ao) * ao; glo[i] = (0.06 + 0.94 * Math.max(w, 0.7 * wd)) * (1 - pt * 0.8) * (1 - fo * 0.985) * (mt.liso || 1); // (liso: a dry skin is not even as smooth as clay)
           const X = PX(p, i) - CX, Y = PY(p, i) - CY; raio[i] = Math.round((Math.atan2(Y, X) + PI) / (2 * PI) * 255) & 255; lus[i] = (1 - fo) * (1 - pt) * sm(8, 30, Math.hypot(X, Y)) * (0.35 + 0.65 * sm(0.75, 0.97, l)) * (1 - 0.5 * w);
         }
-        if ((y & 7) === 7) yield;
+        if ((y & (fi ? 3 : 7)) === (fi ? 3 : 7)) yield;
+      }
+      // (struck at twice the size, four grains into one: the sky they see, their colour and their wear, the mean of what there is of each. And where they look: when the four do not look
+      // the same way — the two sides of a furrow finer than a grain, the brink of a leaf — they are parted in two, and the grain has two looks, each with its own sky and its own wear and
+      // its share of the place. A light then gives each its answer, and the eye their mean: a hair finer than a grain is a line, and not a row of dots)
+      let dois = null, duas = null;
+      if (fi) {
+        const m = N >> 1, q = m * m, D = [0, 1, N, N + 1], F = [nx, ny, nz, oclu, glo, R, Gn, B, lus], S = F.map(() => new Float32Array(q)), ho = hor.map(() => new Uint8Array(q)), h = new Float32Array(q), a = A && new Float32Array(q), v = A && new Float32Array(q), mt = M && new Uint8Array(q), rd = RD && new Uint8Array(q), ra = new Uint8Array(q), X = new Float64Array(9), p = [1, 1, 1, 1], L2 = []; dois = new Uint16Array(q);
+        // (of the grains j + D[e] whose bit is in b, their sum, weighed by what there is of them; → how far they look one way)
+        const junta = (j, b) => { X[0] = X[1] = X[2] = 0; for (let e = 0; e < 4; e++) if (b >> e & 1) { const t = j + D[e], u = p[e]; X[0] += u * nx[t]; X[1] += u * ny[t]; X[2] += u * nz[t]; } return Math.sqrt(X[0] * X[0] + X[1] * X[1] + X[2] * X[2]); };
+        const media = (j, b, w, f0, f1) => { const l = junta(j, b); X[0] /= l; X[1] /= l; X[2] /= l; for (let f = f0; f < f1; f++) { let r = 0; for (let e = 0; e < 4; e++) if (b >> e & 1) r += p[e] * F[f][j + D[e]]; X[f] = r / w; } X[4] *= l * l / (w * w); };
+        for (let y = 0; y < m; y++) {
+          for (let x = 0, i = y * m; x < m; x++, i++) {
+            const j = (y * N + x) * 2; let w = 0, s = 0, b = j, c = -1; for (let e = 0; e < 4; e++) { const t = j + D[e], u = p[e] = A ? A[t] : 1; w += u; s += u * H[t]; if (u > c) { c = u; b = t; } }
+            if (A) { a[i] = w / 4; v[i] = (V[j] + V[j + 1] + V[j + N] + V[j + N + 1]) / 4; } if (M) mt[i] = M[b]; if (RD) rd[i] = RD[b]; ra[i] = raio[b]; if (w <= 0) { S[2][i] = 1; h[i] = H[j]; continue; } h[i] = s / w;
+            for (let d = 0; d < 8; d++) { const T = hor[d]; ho[d][i] = (p[0] * T[j] + p[1] * T[j + 1] + p[2] * T[j + N] + p[3] * T[j + N + 1]) / w; }
+            const l = junta(j, 15); let k2 = 0, me = l + 0.02 * w; if (l < 0.98 * w && L2.length < 65000 * 9) for (let e = 1; e < 8; e++) { const r = junta(j, e) + junta(j, 15 - e); if (r > me) { me = r; k2 = e; } }
+            let wa = w, wb = 0; if (k2) { for (let e = 0; e < 4; e++) if (k2 >> e & 1) wb += p[e]; if (wb > w / 2) { wb = w - wb; k2 = 15 - k2; } wa = w - wb; if (wb < 0.05 * w) { k2 = 0; wa = w; } }
+            media(j, 15 - k2, wa, 3, 9); for (let f = 0; f < 9; f++) S[f][i] = X[f]; if (k2) { media(j, k2, wb, 3, 8); dois[i] = L2.length / 9 + 1; for (let f = 0; f < 8; f++) L2.push(X[f]); L2.push(wb / w); }
+          }
+          if ((y & 15) === 15) yield;
+        }
+        N = m; n = q; k /= 2; H = h; A = a; V = v; M = mt; RD = rd; raio = ra; hor = ho; [nx, ny, nz, oclu, glo, R, Gn, B, lus] = S; duas = new Uint32Array(L2.length / 3 + 3); duas.L = L2;
       }
       // (piso: a body meets its other side at the middle of its thickness — no cut goes deeper —, unless something lies behind it: atras)
       // (each row's first and last grain; and all that a light asks of a grain, in three words: where it looks — a cell of the half of the sky, the last bit thrown by the dice so
       // that no band is seen on a smooth cheek —, the sky it sees and its polish; the ray it lies on, its sheen, how much of it there is, how little of a metal it is; its colour)
-      const de = new Int16Array(N), ate = new Int16Array(N), usa = new Uint8Array(NQ * NQ), P1 = new Uint32Array(n), P2 = new Uint32Array(n), P3 = new Uint32Array(n), piso = A && !o.atras ? 0 : -120; let alt = 0, baixo = 0, matte = 0, metal = 0;
+      const de = new Int16Array(N), ate = new Int16Array(N), usa = new Uint8Array(NQ * NQ), P1 = new Uint32Array(n), P2 = new Uint32Array(n), P3 = new Uint32Array(n), olha = (x, y, z, i) => { const e = 0.5 / Math.sqrt(1 + z), u = cl(((x * e + 0.5) * NQ + hash(i * 3 + 1) - 0.5) | 0, 0, NQ - 1), v = cl(((y * e + 0.5) * NQ + hash(i * 3 + 2) - 0.5) | 0, 0, NQ - 1), c = v * NQ + u; usa[c] = 1; return c; }, ceu = (o, g) => Math.round(o * 511) << 14 | Math.round(cl(g, 0, 1) * 511) << 23, tinge3 = (r, g, b) => (Math.round(cl(r / COR, 0, 1) * 2047) | Math.round(cl(g / COR, 0, 1) * 2047) << 11 | Math.round(cl(b / COR, 0, 1) * 1023) << 22) >>> 0, piso = A && !o.atras ? 0 : -120; let alt = 0, baixo = 0, matte = 0, metal = 0;
       for (let y = 0; y < N; y++) {
         let a = N, z1 = -1; for (let x = 0, i = y * N; x < N; x++, i++) {
           const al = A ? Math.round(cl(A[i], 0, 1) * 255) : 255; if (!al) continue; if (x < a) a = x; z1 = x; if (H[i] > alt) alt = H[i]; if (H[i] < baixo && baixo > piso) baixo = Math.max(H[i], piso); const t = M ? mats[M[i]] : base, fo = Math.round(t.fosco * 255); if (fo) matte = 1; if (fo < 255) metal = 1;
-          const e = 0.5 / Math.sqrt(1 + nz[i]), u = cl(((nx[i] * e + 0.5) * NQ + hash(i * 3 + 1) - 0.5) | 0, 0, NQ - 1), v = cl(((ny[i] * e + 0.5) * NQ + hash(i * 3 + 2) - 0.5) | 0, 0, NQ - 1), c = v * NQ + u; usa[c] = 1;
+          const c = olha(nx[i], ny[i], nz[i], i);
           const sh = t.brilho ? t.brilho : fo ? 0.06 : lus[i]; // (of a thing that is no metal: the sheen of a seed's skin)
-          P1[i] = (c | Math.round(oclu[i] * 511) << 14 | Math.round(cl(glo[i], 0, 1) * 511) << 23) >>> 0; P2[i] = (raio[i] | Math.round(cl(sh, 0, 1) * 255) << 8 | al << 16 | fo << 24) >>> 0;
-          P3[i] = (Math.round(cl(R[i] / COR, 0, 1) * 2047) | Math.round(cl(Gn[i] / COR, 0, 1) * 2047) << 11 | Math.round(cl(B[i] / COR, 0, 1) * 1023) << 22) >>> 0;
+          P1[i] = (c | ceu(oclu[i], glo[i])) >>> 0; P2[i] = (raio[i] | Math.round(cl(sh, 0, 1) * 255) << 8 | al << 16 | (fo & 254) << 24) >>> 0; P3[i] = tinge3(R[i], Gn[i], B[i]);
+          const g = dois ? dois[i] : 0; if (g) { const e = (g - 1) * 9, T = duas.L; P2[i] = (P2[i] | 1 << 24) >>> 0; duas[g * 3] = (olha(T[e], T[e + 1], T[e + 2], i) | ceu(T[e + 3], T[e + 4])) >>> 0; duas[g * 3 + 1] = tinge3(T[e + 5], T[e + 6], T[e + 7]); duas[g * 3 + 2] = Math.round(T[e + 8] * 256); }
         } de[y] = a; ate[y] = z1; if ((y & 7) === 7) yield;
       }
       const U = []; for (let c = 0; c < NQ * NQ; c++) if (usa[c]) U.push(c);
       // (the outline: which way it looks, for the grains near it; the last bit says whether the thing is round there — its two sides close over the edge — or has a wall between them)
-      const nor = new Int16Array(n); if (A) { for (let y = 2; y < N - 2; y++) { for (let x = 2, i = y * N + 2; x < N - 2; x++, i++) { if (A[i] <= 0 || (A[i - 2] > 0 && A[i + 2] > 0 && A[i - 2 * N] > 0 && A[i + 2 * N] > 0)) continue; nor[i] = (Math.round(Math.atan2(V[i - N] - V[i + N], V[i - 1] - V[i + 1]) / PI * 16383) || 1) * 2 | (o.redondo || p.R && p.R[i] ? 1 : 0); } if ((y & 63) === 63) yield; } }
+      const nor = new Int16Array(n); if (A) { for (let y = 2; y < N - 2; y++) { for (let x = 2, i = y * N + 2; x < N - 2; x++, i++) { if (A[i] <= 0 || (A[i - 2] > 0 && A[i + 2] > 0 && A[i - 2 * N] > 0 && A[i + 2 * N] > 0)) continue; nor[i] = (Math.round(Math.atan2(V[i - N] - V[i + N], V[i - 1] - V[i + 1]) / PI * 16383) || 1) * 2 | (o.redondo || RD && RD[i] ? 1 : 0); } if ((y & 63) === 63) yield; } }
       // (the last two grains before the edge look where the ones behind them look: there the slope falls into the void, and it would be a dark thread between the face and the rim)
-      if (A && !o.redondo) for (let i = 0; i < n; i++) { const t = nor[i] / 32767 * PI; if (!nor[i]) continue; const j = i - Math.round(Math.cos(t) * 3) - Math.round(Math.sin(t) * 3) * N; if (j < 0 || j >= n || nor[j] || A[j] <= 0) continue; P1[i] = P1[j]; P2[i] = (P2[i] & 0xff0000 | P2[j] & 0xff00ffff) >>> 0; P3[i] = P3[j]; for (let q = 0; q < 8; q++) hor[q][i] = hor[q][j]; }
+      if (A && !o.redondo) for (let i = 0; i < n; i++) { const t = nor[i] / 32767 * PI; if (!nor[i]) continue; const j = i - Math.round(Math.cos(t) * 3) - Math.round(Math.sin(t) * 3) * N; if (j < 0 || j >= n || nor[j] || A[j] <= 0) continue; P1[i] = P1[j]; P2[i] = (P2[i] & 0xff0000 | P2[j] & 0xff00ffff) >>> 0; P3[i] = P3[j]; if (dois) dois[i] = dois[j]; for (let q = 0; q < 8; q++) hor[q][i] = hor[q][j]; }
       // (the rim, seen when the piece tips: how the hammer left it, by the angle)
       const aro = new Float32Array(1024); for (let j = 0; j < 512; j++) { const t = j / 512 * 2 * PI, x = Math.cos(t), y = Math.sin(t); aro[j * 2] = 0.88 + 0.12 * grao(x * 7 + 40, y * 7 + 40, seed) + 0.05 * grao(x * 26 + 90, y * 26 + 90, seed + 1); aro[j * 2 + 1] = 0.15 * grao(x * 8 + 60, y * 8 + 60, seed + 2) + 0.02 * grao(x * 27 + 60, y * 27 + 60, seed + 3); }
       const Q = new Int16Array(n); for (let i = 0; i < n; i++) Q[i] = A && Math.round(cl(A[i], 0, 1) * 255) === 0 ? NADA : Math.round(cl(H[i], piso, 120) * 256); const c3 = q => (cl(lerp(base.fundo[q], base.cor[q], 0.55) / COR, 0, 1));
-      return { N, k, T: o.T || 0, corpo: dorso ? 1 : 0, camadas: o.camadas || 0, redondo: o.redondo ? 1 : 0, longe: p.longe ? 1 : 0, sala: dorso ? 1 : 0, metalAro: (Math.round(c3(0) * 2047) | Math.round(c3(1) * 2047) << 11 | Math.round(c3(2) * 1023) << 22) >>> 0, H: Q, P1, P2, P3, hor, de, ate, alt, baixo, matte, metal, usa: Uint16Array.from(U), aro, nor };
+      return { N, k, fino: fi, T: o.T || 0, corpo: dorso ? 1 : 0, camadas: o.camadas || 0, redondo: o.redondo ? 1 : 0, longe: p.longe ? 1 : 0, sala: dorso ? 1 : 0, metalAro: (Math.round(c3(0) * 2047) | Math.round(c3(1) * 2047) << 11 | Math.round(c3(2) * 1023) << 22) >>> 0, H: Q, P1, P2, P3, dois, duas: duas && Uint32Array.from(duas), hor, de, ate, alt, baixo, matte, metal, usa: Uint16Array.from(U), aro, nor };
     }
     // ------------------------------ the light ------------------------------
     // The room stands still and the piece turns in it. What a metal sees where it looks: a broad window up on the left, the grey of the walls, a tall narrow window far on
@@ -311,18 +335,26 @@
       } return n;
     }
     // the light the grains a to z of the row give back. Of a metal first (the hot road), then of things that shine little
-    function cores(q, P, fr, a, z) { if (q.matte) coresMistas(q, P, fr, a, z); else coresMetal(q.P1, q.P2, q.P3, P.h0, P.h1, P.m, P.som, P.roda, P.df | 0, fr, a, z); }
-    function coresMetal(P1, P2, P3, H0, H1, M, SOM, RODA, df, fr, a, z) {
+    // (a grain of a finer strike may have two looks — the bit 24 of P2 —: dois says which of duas is the second, with its sky, its colour and its share of the place, in 256ths)
+    const NAOD = new Uint16Array(1), NAOS = new Uint32Array(3);
+    function cores(q, P, fr, a, z) { if (q.matte) coresMistas(q, P, fr, a, z); else coresMetal(q.P1, q.P2, q.P3, q.dois || NAOD, q.duas || NAOS, P.h0, P.h1, P.m, P.som, P.roda, P.df | 0, fr, a, z); }
+    function coresMetal(P1, P2, P3, DO, DU, H0, H1, M, SOM, RODA, df, fr, a, z) {
       const dg = 256 - df | 0; for (let j = a; j < z; j++) { const i = GI[j]; if (i < 0) continue; const p1 = P1[i], p2 = P2[i], p3 = P3[i], g = (p1 >>> 23) * I5, oc = ((p1 >>> 14) & 511) * I5, o = (p1 & 16383) << 3, s = SOM[(Math.imul(H0[i], dg) + Math.imul(H1[i], df)) >> 8];
         let l = (((M[o] + g * M[o + 4]) * (0.38 + 0.62 * s) + M[o + 3] + g * M[o + 7]) * oc + (M[o + 1] * g + M[o + 2] + RODA[p2 & 255] * ((p2 >>> 8) & 255)) * s) * fr; if (l > LM) l = LM;
-        GR[j] = TOM[((p3 & 2047) * M[o + 5] * l) | 0] | TOM[((p3 >>> 22) * M[o + 6] * l) | 0] << 16; GV[j] = TOM[(((p3 >>> 11) & 2047) * E1 * l) | 0] | (p2 & 0xff0000); }
+        GR[j] = TOM[((p3 & 2047) * M[o + 5] * l) | 0] | TOM[((p3 >>> 22) * M[o + 6] * l) | 0] << 16; GV[j] = TOM[(((p3 >>> 11) & 2047) * E1 * l) | 0] | (p2 & 0xff0000);
+        if (p2 & 0x1000000) {
+          const e = DO[i] * 3 | 0, q1 = DU[e], q3 = DU[e + 1], w = DU[e + 2] | 0, u = 256 - w | 0, g2 = (q1 >>> 23) * I5, o2 = (q1 & 16383) << 3; let l2 = (((M[o2] + g2 * M[o2 + 4]) * (0.38 + 0.62 * s) + M[o2 + 3] + g2 * M[o2 + 7]) * ((q1 >>> 14) & 511) * I5 + (M[o2 + 1] * g2 + M[o2 + 2] + RODA[p2 & 255] * ((p2 >>> 8) & 255)) * s) * fr; if (l2 > LM) l2 = LM;
+          GR[j] = (Math.imul(GR[j], u) + Math.imul(TOM[((q3 & 2047) * M[o2 + 5] * l2) | 0] | TOM[((q3 >>> 22) * M[o2 + 6] * l2) | 0] << 16, w)) >>> 8 & 0xff00ff; GV[j] = (Math.imul(GV[j] & 255, u) + Math.imul(TOM[(((q3 >>> 11) & 2047) * E1 * l2) | 0], w)) >>> 8 | (p2 & 0xff0000);
+        } }
     }
     function coresMistas(q, P, fr, a, z) {
-      const P1 = q.P1, P2 = q.P2, P3 = q.P3, H0 = P.h0, H1 = P.h1, F = P.f, M = P.m, SOM = P.som, RODA = P.roda, df = P.df | 0, dg = 256 - df | 0;
-      for (let j = a; j < z; j++) { const i = GI[j]; if (i < 0) continue; const p1 = P1[i], p2 = P2[i], p3 = P3[i], g = (p1 >>> 23) * I5, oc = ((p1 >>> 14) & 511) * I5, o = (p1 & 16383) << 3, s = SOM[(Math.imul(H0[i], dg) + Math.imul(H1[i], df)) >> 8], fo = p2 >>> 24; let t0, t1, t2;
-        if (fo) { const mk = fo * I2, k0 = (F[o + 3] * g + F[o + 4] * ((p2 >>> 8) & 255) * I2) * s, k1 = k0 * mk * 1024 * fr, kb = k1 / (1 + k1 * 0.0005); let l = ((F[o] * mk + F[o + 2] * (1 - mk) + F[o + 5]) * oc + F[o + 1] * s * mk + k0 * (1 - mk)) * fr; if (l > LM) l = LM; t0 = ((p3 & 2047) * F[o + 6] * l + kb * 0.62) | 0; t1 = (((p3 >>> 11) & 2047) * E1 * l + kb * 0.60) | 0; t2 = ((p3 >>> 22) * F[o + 7] * l + kb * 0.55) | 0; }
+      const P1 = q.P1, P2 = q.P2, P3 = q.P3, H0 = P.h0, H1 = P.h1, F = P.f, M = P.m, SOM = P.som, RODA = P.roda, DO = q.dois, DU = q.duas, df = P.df | 0, dg = 256 - df | 0;
+      for (let j = a; j < z; j++) { const i = GI[j]; if (i < 0) continue; const p2 = P2[i], s = SOM[(Math.imul(H0[i], dg) + Math.imul(H1[i], df)) >> 8], fo = p2 >>> 25; let p1 = P1[i], p3 = P3[i], w = 0;
+        for (;;) { const g = (p1 >>> 23) * I5, oc = ((p1 >>> 14) & 511) * I5, o = (p1 & 16383) << 3; let t0, t1, t2;
+        if (fo) { const mk = fo / 127, k0 = (F[o + 3] * g + F[o + 4] * ((p2 >>> 8) & 255) * I2) * s, k1 = k0 * mk * 1024 * fr, kb = k1 / (1 + k1 * 0.0005); let l = ((F[o] * mk + F[o + 2] * (1 - mk) + F[o + 5]) * oc + F[o + 1] * s * mk + k0 * (1 - mk)) * fr; if (l > LM) l = LM; t0 = ((p3 & 2047) * F[o + 6] * l + kb * 0.62) | 0; t1 = (((p3 >>> 11) & 2047) * E1 * l + kb * 0.60) | 0; t2 = ((p3 >>> 22) * F[o + 7] * l + kb * 0.55) | 0; }
         else { let l = (((M[o] + g * M[o + 4]) * (0.38 + 0.62 * s) + M[o + 3] + g * M[o + 7]) * oc + (M[o + 1] * g + M[o + 2] + RODA[p2 & 255] * ((p2 >>> 8) & 255)) * s) * fr; if (l > LM) l = LM; t0 = ((p3 & 2047) * M[o + 5] * l) | 0; t1 = (((p3 >>> 11) & 2047) * E1 * l) | 0; t2 = ((p3 >>> 22) * M[o + 6] * l) | 0; }
-        GR[j] = TOM[t0 > 4096 ? 4096 : t0] | TOM[t2 > 4096 ? 4096 : t2] << 16; GV[j] = TOM[t1 > 4096 ? 4096 : t1] | (p2 & 0xff0000); }
+        const c = TOM[t0 > 4096 ? 4096 : t0] | TOM[t2 > 4096 ? 4096 : t2] << 16, v = TOM[t1 > 4096 ? 4096 : t1]; if (w) { GR[j] = (Math.imul(GR[j], 256 - w) + Math.imul(c, w)) >>> 8 & 0xff00ff; GV[j] = (Math.imul(GV[j] & 255, 256 - w) + Math.imul(v, w)) >>> 8 | (p2 & 0xff0000); break; }
+        GR[j] = c; GV[j] = v | (p2 & 0xff0000); if (!(p2 & 0x1000000)) break; const e = DO[i] * 3; p1 = DU[e]; p3 = DU[e + 1]; w = DU[e + 2]; if (!w) break; } }
     }
     // the edges of the thing: a grain that is only half there is weighed by what there is of it — but not where the rim shows, for there the face is joined to it
     function beiras(F, n) { const v = FA.v, nor = F.q.nor, junta = F.aba || F.volta; for (let j = 0; j < n; j++) { const g = GV[j], al = g >>> 16; if (al === 255) continue; const i = GI[j], t = i < 0 ? 0 : nor[i] * (PI / 32767); if (i >= 0 && junta && Math.cos(t) * v[0] + Math.sin(t) * v[1] > 0.02) { GV[j] = (g & 255) | 0xff0000; continue; } const c = GR[j]; GR[j] = ((c & 255) * al * I2 | 0) | ((c >>> 16) * al * I2 | 0) << 16; GV[j] = ((g & 255) * al * I2 | 0) | al << 16; } }
@@ -966,7 +998,8 @@
     // the reverse
     function* verso(job) { const q = MAO[job.povo], d = dados(job.semente), m = yield* disco(job.N, q.disco, d), b = banca(job.N, 0, 0, 100); b.D = m.D; yield* FEITOS[job.feito](b, m, Object.assign({ povo: job.povo, job }, q), d, SINAIS[job.povo]); m.E.fill(0); m.e = 0; if (b.leg) yield* legenda(m, SINAIS[job.povo], d, b.leg, b); yield* assenta(m, b, q.alto * 0.92, q); yield* marcas(m, d, 14); return m; }
     const PECAS = { rei, verso, anel, barra, grao: grao1, manta, espira };
-    function* golpe(job) { const m = yield* PECAS[job.peca](job); return yield* assa(m, { z: job.z || 1.25, mat: job.mat || 'prata', semente: palavra(String(job.semente)) % 997, dorso: m.corpo ? 8 : 0, atras: m.atras, redondo: m.redondo, camadas: m.camadas, T: job.povo && !m.corpo ? MAO[job.povo].T : 0 }); }
+    // (fino: struck at twice the size and brought down four grains into one: it takes four times as long, and it is a finer hand)
+    function* golpe(job) { const m = yield* PECAS[job.peca](job.fino ? Object.assign({}, job, { N: job.N * 2 }) : job); return yield* assa(m, { fino: job.fino, z: job.z || 1.25, mat: job.mat || 'prata', semente: palavra(String(job.semente)) % 997, dorso: m.corpo ? 8 : 0, atras: m.atras, redondo: m.redondo, camadas: m.camadas, T: job.povo && !m.corpo ? MAO[job.povo].T : 0 }); }
     // ------------------------------ what leaves the workshop ------------------------------
     // a small figure: the strike lit at rest, for reduz to bring down to its size. alto: of a struck coin, what stands on its field (0 the field, 255 the figure; the rim between)
     function* miuda(job) {
@@ -1147,13 +1180,13 @@
     try {
       fala = URL.createObjectURL(new Blob([`const O=(${OFICINA})();postMessage({ola:1});onmessage=e=>{const{n,job}=e.data;try{const g=O.faz(job);let r;do r=g.next();while(!r.done);postMessage({n,v:r.value},O.leva(r.value))}catch(x){postMessage({n,erro:String(x&&x.stack||x)})}}`], { type: 'text/javascript' }));
       const m = new Worker(fala); mao = m; viva = false; nasceu = relogio(); vigia = setTimeout(desiste, PACIENCIA * 1000);
-      m.onmessage = e => { if (m !== mao) return; if (e.data.ola) { viva = true; cala(); if (em && em.espera) manda(); return; } if (em && em.fora && e.data.n === em.n) { if (e.data.erro) falha(e.data.erro); pronto(e.data.v || null); } };
+      m.onmessage = e => { if (m !== mao) return; if (e.data.ola) { viva = true; cala(); if (em && em.espera) manda(); CV.anda(true); return; } if (em && em.fora && e.data.n === em.n) { if (e.data.erro) falha(e.data.erro); pronto(e.data.v || null); } };
       m.onerror = e => { if (e.preventDefault) e.preventDefault(); if (m === mao) desiste(); };
     } catch (e) { semMao = true; mao = null; cala(); }
     return mao;
   }
   const manda = () => { clearTimeout(em.espera); em.espera = 0; em.fora = true; mao.postMessage({ n: em.n, job: em.job }); };
-  const desiste = () => { const m = mao; mao = null; viva = false; semMao = true; cala(); if (m) m.terminate(); if (em && (em.espera || em.fora)) aosPoucos(); }; // (the page forbids it, or it never answers: the slices)
+  const desiste = () => { const m = mao; mao = null; viva = false; semMao = true; cala(); if (m) m.terminate(); for (let i = FILA.length; i--;) if (FILA[i].job.fino) FILA.splice(i, 1); if (em && em.job.fino) { em = null; anda(); } else if (em && (em.espera || em.fora)) aosPoucos(); }; // (the page forbids it, or it never answers: the slices)
   // (on the page itself, FATIA milliseconds at each frame — and where a frame takes a quarter of a second, an eighth of it: four milliseconds would strike a coin in a minute)
   function aosPoucos() {
     const e = em, g = oficina().faz(e.job); clearTimeout(e.espera); e.espera = 0; e.fora = false; let antes = relogio();
@@ -1163,7 +1196,7 @@
     clearTimeout(sai); if (em) return; if (!FILA.length) { if (mao) sai = setTimeout(() => { if (mao && !em) { mao.terminate(); mao = null; viva = false; cala(); } }, OCIO * 1000); return; }
     const e = em = FILA.shift(); e.n = ++conta; if (!trabalhador()) aosPoucos(); else if (viva) manda(); else e.espera = setTimeout(() => { if (e === em && e.espera) aosPoucos(); }, Math.max(0, nasceu + SONO * 1000 - relogio())); // (one that is still getting up is waited for a moment, and then the page strikes what is asked and leaves it the next)
   }
-  function pronto(v) { const e = em; em = null; if (v) { e.poe(v); for (const f of e.fim) f(); } else MAUS.add(e.k); anda(); }
+  function pronto(v) { const e = em; em = null; if (v) { e.poe(v); for (const f of e.fim) f(v, e.k); } else MAUS.add(e.k); anda(); }
   // (vez: 2 what is on the page now, 1 a small figure, 0 what may be asked for soon; poe: where the strike is kept; fim: who else waits for it. A die that broke is not struck again in this world)
   function pede(k, job, vez, poe, fim) {
     if (MAUS.has(k)) return; let q = em && em.k === k ? em : FILA.find(x => x.k === k); if (!q) FILA.push(q = { k, job, vez, poe, fim: new Set() }); else q.vez = Math.max(q.vez, vez); if (fim) q.fim.add(fim);
@@ -1179,8 +1212,11 @@
     const F = L.map(l => { const q = COFRE.get(l.k); return q ? guarda(COFRE, l.k, q, GRANDES) : null; }); if (F[0] && F[1]) return F;
     L.forEach((l, i) => { if (!F[i]) pede(l.k, Object.assign({ N: N1 }, l.job), vez, q => guarda(COFRE, l.k, q, GRANDES), fim); }); return null;
   }
+  // and then each of the pair F once more, by the finer hand (the job's fino), which takes the place of the first when it is ready. It works some four times as long, and so only in a worker
+  // that is up: never on the page
+  function afina(L, F, vez, fim) { if (viva) L.forEach((l, i) => { if (!F[i].fino) pede(l.k + '+', Object.assign({ N: N1, fino: 1 }, l.job), vez, v => { if (COFRE.has(l.k)) guarda(COFRE, l.k, v, GRANDES); }, fim && fim[i]); }); }
   // (the money one lives by is struck large as well, before its page is opened — if there is a worker to do it, and nobody's frame pays)
-  CV.prepara = function (x) { if (typeof document === 'undefined' || semMao) return; const L = CV.de(x).lados; par(L, 0); };
+  CV.prepara = function (x) { if (typeof document === 'undefined' || semMao) return; const L = CV.de(x).lados, f = () => { const F = par(L, 0); if (F) afina(L, F, 0); return F; }; if (!f()) par(L, 0, f); };
 
   // ---- the small ones: what G.Moeda shows between 25 and 64 px. Null: not yet, and it is being struck
   const pequeno = px => px >= MENOR && px <= MAIOR && typeof document !== 'undefined';
@@ -1205,7 +1241,7 @@
   CV.texturas = function (x, lado, n) { const L = CV.de(x).lados, F = par(L, 0); return F ? oficina().texturas(F[lado ? 1 : 0], n || 256) : null; };
   // (for the proofs: a strike from its job, at once; what the mint is doing)
   CV.forja = function (job, passo) { const g = oficina().faz(job); for (;;) { const t = passo ? relogio() : 0, r = g.next(); if (passo) passo(relogio() - t); if (r.done) return r.value; } };
-  CV.casa = () => ({ fila: FILA.length + (em ? 1 : 0), mao: !!mao, grandes: COFRE.size, miudas: MINI.size, prontas: [...MINI.values()].filter(e => e.v).length }); Object.assign(CV, { oficina, OFICINA, FUNDO, N1, FATIA, fachada, OBRAS: Object.keys(GLORIA) });
+  CV.casa = () => ({ fila: FILA.length + (em ? 1 : 0), mao: !!mao, grandes: COFRE.size, miudas: MINI.size, prontas: [...MINI.values()].filter(e => e.v).length, finas: [...COFRE.values()].filter(q => q.fino).length }); Object.assign(CV, { oficina, OFICINA, FUNDO, N1, FATIA, fachada, OBRAS: Object.keys(GLORIA) });
 
   // ============================== the coin in the hand ==============================
   // <moeda-viva>: a piece of the page that lives by itself. Put in the page by its own words (G.CunhoVivo.palco), it wakes; taken away, or out of sight, it stops, and nothing of it
@@ -1235,7 +1271,10 @@
   function veste(e, F) {
     const O = oficina(), W = N1 + 2 * O.margem(F[0], F[1]); e.par = F; e.sujo = true; if (W === e.W) return; e.W = W; e.pc = document.createElement('canvas'); e.pc.width = W; e.pc.height = N1; e.px = e.pc.getContext('2d'); e.out = new Uint32Array(W * N1); e.img = new ImageData(new Uint8ClampedArray(e.out.buffer), W, N1); e.x0 = 0; e.x1 = -1; e.H = 0;
   }
-  const busca = e => { if (!e.P) return; const F = par(e.P.lados, 2, e.volta || (e.volta = () => { if (e.el) busca(e); })); if (F) { veste(e, F); e.pk = e.k; const i = e.el && e.el.querySelector('.cv-espera'); if (i) { i.className = 'cv-vai'; e.c.classList.add('cv-vem'); setTimeout(() => i.remove(), 600); } acorda(); } return !!F; };
+  // (the finer strike of a side: it takes its place on the table, in the finger's own hand)
+  const afia = e => { if (!e.fia) e.fia = [0, 1].map(i => (v, k) => { if (e.par && e.pk === e.k && e.P.lados[i].k + '+' === k) { const F = e.par.slice(); F[i] = v; veste(e, F); acorda(); } }); afina(e.P.lados, e.par, 0.5, e.fia); };
+  const busca = e => { if (!e.P) return; const F = par(e.P.lados, 2, e.volta || (e.volta = () => { if (e.el) busca(e); })); if (F) { veste(e, F); e.pk = e.k; afia(e); const i = e.el && e.el.querySelector('.cv-espera'); if (i) { i.className = 'cv-vai'; e.c.classList.add('cv-vem'); setTimeout(() => i.remove(), 600); } acorda(); } return !!F; };
+  CV.anda = nova => { if (nova) for (const e of VIVAS) if (e.par && e.pk === e.k) afia(e); acorda(); }; // (nova: a worker has just got up, later than the first strikes)
   const acorda = () => { if (!raf && VIVAS.size) { antes = 0; raf = requestAnimationFrame(quadro); } };
 
   function quadro(t) {
@@ -1320,7 +1359,7 @@
   if (typeof customElements !== 'undefined' && !customElements.get('moeda-viva')) customElements.define('moeda-viva', class extends HTMLElement { connectedCallback() { entra(this); } disconnectedCallback() { sai_(this); } });
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', acorda);
   // (for the proofs and the photographs: how the coin of a place lies; put at an angle, it is drawn there at once)
-  CV.visto = lg => { const e = LUGAR.get(lg); return e ? { a: e.a, b: e.b, z: e.z, f: e.f, pronta: !!e.par, k: e.k, corre: !!raf, voa: e.voa, viva: VIVAS.has(e) && e.vista, ms: e.ms, dedo: !!e.dedo } : null; };
+  CV.visto = lg => { const e = LUGAR.get(lg); return e ? { a: e.a, b: e.b, z: e.z, f: e.f, pronta: !!e.par, fino: !!e.par && !!e.par[0].fino && !!e.par[1].fino, k: e.k, corre: !!raf, voa: e.voa, viva: VIVAS.has(e) && e.vista, ms: e.ms, dedo: !!e.dedo } : null; };
   CV.poe = function (lg, a, b, z, campo) { const e = LUGAR.get(lg); if (!e || !e.par || !e.el) return false; cancelAnimationFrame(raf); raf = 0; e.a = a; e.b = b || 0; e.z = z || 0; e.va = e.vb = e.vz = e.voo = 0; e.alvo = Math.round(a / PI) * PI; pinta(e, campo === 2 ? 2 : -1); return true; };
-  CV.lembra = k => CHAVES.has(k); CV.anda = acorda; CV.vira = (lg, s) => { const e = LUGAR.get(lg); if (e) vira(e, s); };
+  CV.lembra = k => CHAVES.has(k); CV.vira = (lg, s) => { const e = LUGAR.get(lg); if (e) vira(e, s); };
 })(window.G);
