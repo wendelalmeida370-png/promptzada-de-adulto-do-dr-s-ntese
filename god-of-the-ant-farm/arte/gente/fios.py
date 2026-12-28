@@ -325,6 +325,22 @@ def leva(S, p, raiz=None, cima=0):
     return O
 
 
+def cilios(H, S, lin, nv, A, F, r):
+    """The lashes: born on the edge of the lid, they leave it forward, sag a little and only then curl up; tufts of two to four that lean to one tip, no two as long, with gaps between them, and short ones
+    that fill the root; longest past the middle, toward the outer corner."""
+    q_, L = nv['q'], nv['larg']; mm = lambda k, c='p': (np.array(lin[k][c]) - ([0, 1.7, 0] if c == 'p' else 0)) * (1000 if c == 'p' else 1)
+    for lado, sg in (('e', 1), ('d', -1)):
+        for nome, cima, nn, comp, curtos in (('cilio_cima_', 1, H['cilios'][0], H['cilios'][2], H['cilios'][4]), ('cilio_baixo_', -1, H['cilios'][1], H['cilios'][3], 0)):
+            p, n = mm(nome + lado), mm(nome + lado, 'n'); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; comprida = s[-1]; s /= s[-1]; nn, curtos = (int(k * (1 if q_ > .9 else .6)) for k in (nn, curtos)); k = 5 if q_ > .9 else 4; u = np.linspace(0, 1, k)
+            g = np.repeat(np.arange(nn), r.integers(2, 5, nn))[:nn]; passo = r.uniform(.7, 1.1, nn) + np.r_[0, (np.diff(g) > 0) * r.uniform(.3, .9, nn - 1)]; x1 = .03 + .955 * (np.cumsum(passo) - passo[0] / 2) / passo.sum(); meio = np.array([x1[g == a].mean() for a in g])
+            T = [(x, r.uniform(.70, 1.16), (m - x) * comprida * .7, 1.) for x, m in zip(x1, meio)] + [(x, r.uniform(.34, .56), r.normal(0, .6), .8) for x in r.uniform(.05, .97, curtos)]
+            for x, cc, junta_, lg in T:
+                at = lambda V: np.array([np.interp(x, s, V[:, k]) for k in range(3)]); p0, n0 = at(p), nrm(at(n)); c = comp * cc * np.interp(x, [0, .15, .45, .75, .93, 1], [.40, .60, .84, 1.08, .98, .70])
+                frente = nrm(np.array([n0[0] * .55, 0, 1.0])); lateral = np.array([sg, 0, 0]) * (np.interp(x, [0, .3, .6, 1], [-.42, -.10, .22, .75]) + junta_ / c + r.normal(0, .05)); alto = np.array([0, 1., 0]) * cima
+                P = p0 + c * (np.outer(u - .16 * u ** 3, nrm(frente + lateral)) + np.outer((-.30 * u + .76 * u ** 2.3) if cima > 0 else (.42 * u - .05 * u ** 2), alto)) - n0 * .25 * (1 - u[:, None]); ng = nrm(np.cross(np.gradient(P, axis=0), np.array([1., 0, 0]))) * -cima; b = len(A.p)
+                A.fita(P, ng, 1.25 * lg * r.uniform(.8, 1.2) * (1 if cima > 0 else .5) * L ** .5, 'cilio', r.integers(4), col=1, arco=0, v=(0, 1), num=r.random(), branco=H['branco_cilio'], tipo=CILIO, gira=r.normal(0, .25), espelha=r.random() < .5, ao_longo=(0, .3)); F.append(leva(S, A.p[b], p0, cima))
+
+
 def rosto(Cp, H, S, lin, bar, nv, seed=5):
     """The brows, the lashes and the beard at a level, with their forms."""
     import cabeca as cb, malha as mh
@@ -335,15 +351,8 @@ def rosto(Cp, H, S, lin, bar, nv, seed=5):
             p, n, w = [np.asarray(m[k], float) for k in 'pnr']
             if r.random() > q_ ** .5: continue
             k = 4 if q_ > .9 else 3; u = np.linspace(0, 1, k); at = lambda V: np.stack([np.interp(u, np.linspace(0, 1, len(V)), V[:, j]) for j in range(3)], 1); P, n = at(p) * e, at(n); vivo = H['rebelde'] * r.random() ** 2; P = P + n * (np.interp(u, [0, .3, 1], [-.35, .35, .35 + 1.6 * vivo]) * (.6 + .8 * r.random()))[:, None]; b = len(A.p); A.fita(P, n, 2.5 * L * r.uniform(.8, 1.2), 'sobrancelha', r.integers(4), col=1, arco=0, v=(0, 1), fundo=r.uniform(.6, .95), num=r.random(), branco=H['branco_sobrancelha'], tipo=PELO, gira=r.normal(0, .35), ao_longo=(.3, .9)); F.append(leva(S, A.p[b]))
-    # the lashes: born on the outer edge of the lid, each its own curve, opening like a fan
-    if q_ > .2:
-        for lado, sg in (('e', 1), ('d', -1)):
-            for nome, cima, nn, comp in (('cilio_cima_', 1, H['cilios'][0], H['cilios'][2]), ('cilio_baixo_', -1, H['cilios'][1], H['cilios'][3])):
-                p, n = mm(nome + lado), mm(nome + lado, 'n'); nn = int(nn * (1 if q_ > .9 else .6)); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; s /= s[-1]
-                for j in range(nn):
-                    x = np.clip((j + (.30 if j % 2 else .70) + r.normal(0, .12)) / nn, .03, .985); at = lambda V: np.array([np.interp(x, s, V[:, k]) for k in range(3)]); p0, n0 = at(p), nrm(at(n)); k = 5 if q_ > .9 else 4; u = np.linspace(0, 1, k); c = comp * np.interp(x, [0, .15, .45, .75, .93, 1], [.42, .62, .88, 1.05, .92, .7]) * r.uniform(.84, 1.12) * (1 if j % 4 else .72)
-                    frente = nrm(np.array([n0[0] * .55, 0, 1.0])); lateral = np.array([sg, 0, 0]) * (np.interp(x, [0, .3, .6, 1], [-.42, -.10, .22, .75]) + r.normal(0, .05) + sg * (-.12 if j % 2 else .12) + .05 * math.sin(j * 1.7)); alto = np.array([0, 1., 0]) * cima
-                    P = p0 + c * (np.outer(u - .16 * u ** 3, nrm(frente + lateral)) + np.outer((-.20 * u + .84 * u ** 1.9) if cima > 0 else (.42 * u - .05 * u ** 2), alto)) - n0 * .25 * (1 - u[:, None]) ; ng = nrm(np.cross(np.gradient(P, axis=0), np.array([1., 0, 0]))) * -cima; b = len(A.p); A.fita(P, ng, 1.3 * (1 if cima > 0 else .65) * L ** .5, 'cilio', r.integers(4), col=1, arco=0, v=(0, 1), num=r.random(), branco=H['branco_cilio'], tipo=CILIO, gira=r.normal(0, .25), ao_longo=(0, .3)); F.append(leva(S, A.p[b], p0, cima))
+    # the lashes
+    if q_ > .2: cilios(H, S, lin, nv, A, F, np.random.default_rng(seed + 100))
     # three days of beard: squares of short hairs laid like shingles, their tips a millimetre out
     if bar is not None:
         for p, n, d, w in zip(*bar(r, int(H['barba'] * (1 if q_ > .9 else .45 if q_ > .2 else 0)))):
@@ -416,9 +425,9 @@ def Preso_rumo(Cp, H, q):
 
 PESSOAS = {  # the line of numbers of a person's hair
     'filha': dict(quem='dois', faz=dela, ondas=3.5, balanco=9.5, fundura=.30, mechas=1.5, volume=1., no=1., soltos=13, branco=.0, raiz=[.049, .029, .0195], ponta=[.130, .078, .049], alvo=[.62, .56, .48], nasce=12, fios_cm2=230, raiz_mm=5.5, sombra_couro=.34,
-                  sobrancelha=([(10.5, 15.4), (18, 17.6), (28, 20.6), (38, 22.3), (46.5, 20.2), (53, 15.4)], .72, .55, 80, .8), rebelde=.2, branco_sobrancelha=0., branco_cilio=0., cilios=(56, 24, 7.6, 3.0), barba=0),
+                  sobrancelha=([(10.5, 15.4), (18, 17.6), (28, 20.6), (38, 22.3), (46.5, 20.2), (53, 15.4)], .72, .55, 80, .8), rebelde=.2, branco_sobrancelha=0., branco_cilio=0., cilios=(46, 16, 7.6, 2.4, 18), barba=0),
     'pai': dict(quem='um', faz=dele, mechas=3750, compr=25, volume=4.6, soltos=60, ralo=.80, branco=.50, raiz=[.066, .044, .027], ponta=[.088, .060, .037], alvo=[.62, .53, .41], nasce=10, fios_cm2=150, raiz_mm=3.2, sombra_couro=.80,
-                sobrancelha=([(9.5, 10.5), (17, 12.6), (27, 14.8), (37, 15.2), (46, 11.8), (53, 6)], 1.12, .85, 100, 1.6), rebelde=1.6, branco_sobrancelha=.32, branco_cilio=.12, cilios=(46, 18, 6.6, 2.8), barba=250)}
+                sobrancelha=([(9.5, 10.5), (17, 12.6), (27, 14.8), (37, 15.2), (46, 11.8), (53, 6)], 1.12, .85, 100, 1.6), rebelde=1.6, branco_sobrancelha=.32, branco_cilio=.55, cilios=(24, 8, 4.2, 1.8, 0), barba=250)}
 
 
 def malha64(M):
