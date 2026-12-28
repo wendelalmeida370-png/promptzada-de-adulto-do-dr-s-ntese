@@ -26,7 +26,8 @@ const WORLD = process.argv[2] || 'metropole', SEG = Number(process.env.SEG || 12
 const In = G.Interiors, P = G.Portas, Vg = G.Vg, V = G.Village; const god = f => { G.inSim++; try { return f(); } finally { G.inSim--; } };
 const ruins = () => QA.check().filter(q => q.sev <= 2 || q.sys === 'porta').map(q => `[S${q.sev}] ${q.sys}: ${q.msg}`);
 const novas = base => ruins().filter(q => !base.includes(q));
-const livre = v => v.age >= 18 && v.age < 55 && v.hp > 60 && !v.captive && !v.jail && !v.aboard && !v.ug && !v.held && !v.inside && !(v.role === 'pescador' || v.role === 'marinheiro') && !G.Crime.law(v) && !(v.task && v.task.pri >= 3);
+const solto = v => v.age >= 18 && v.age < 55 && v.hp > 60 && !v.captive && !v.jail && !v.aboard && !v.ug && !v.held && !(v.role === 'pescador' || v.role === 'marinheiro') && !G.Crime.law(v) && !(v.task && v.task.pri >= 3);
+const livre = v => solto(v) && !v.inside;
 const paz = () => { if (!(G.S.divinePeace > G.DAY_LEN * 0.5)) god(() => G.Politics.divinePeace()); for (const s of G.S.settlements.values()) { if (s.alarmT > 0) s.alarmT = 0; if (!(s.festPlan && s.festPlan.day === G.S.day && s.festPlan.done)) s.festPlan = { day: G.S.day, key: null, done: true }; } };
 const nome = t => (t ? t.type : '-');
 
@@ -190,7 +191,9 @@ if (on('q6')) {
     // (the place is the sleeper's — read in the step, as asleep —: read as of one awake it was a bed, and the case began on the floor by the door, T-2187)
     const w = Vg.wayIn(v); let pl = null; god(() => { v.sleeping = true; pl = In.placeOf(v); v.sleeping = false; }); if (v.inside !== h.id || !w || !pl || !['deitar', 'chao'].includes(pl.use) || !(In.walkIn(h, pl) >= m)) { god(() => { Vg.endTask(v); Vg.putOut(v, 'deus'); }); return null; } G.S.clock += w.s + 0.05; v.sleeping = true; return h; };
   const L = f => [...G.S.villagers.values()].filter(v => livre(v) && (!f || f(v))).sort((a, b) => a.id - b.id);
-  const cama = (n, m, f) => { const out = []; for (const q of [m, m / 2]) for (const v of L(f)) { if (out.length >= n) return out; if (!out.includes(v) && deita(v, q)) out.push(v); } return out; };
+  // (to be put to bed: of the street, or at home already — the town's world opens past midnight, and of its first people all but one were indoors, T-2187)
+  const deCasa = f => [...G.S.villagers.values()].filter(v => solto(v) && (!v.inside || v.inside === v.home) && (!f || f(v))).sort((a, b) => a.id - b.id);
+  const cama = (n, m, f) => { const out = []; for (const q of [m, m / 2]) for (const v of deCasa(f)) { if (out.length >= n) return out; if (!out.includes(v) && deita(v, q)) out.push(v); } return out; };
   // (after a call: still inside, on foot to the door — not in the street in the same step —, then out in the seconds of the walk)
   const olha = vs => { const m = vs.map(v => { const w = Vg.wayIn(v); return { v, h: v.inside, ok: v.inside > 0 && Vg.leaving(v) && !!w && w.s > 0.15, s: w ? w.s : 0, pressa: !!(w && w.run) }; }); let fora = 0; const t0 = G.S.clock; while (G.S.clock - t0 < Vg.WALK_MAX + 1 && m.some(q => q.ok && !q.t)) { paz(); M.viver(0.1); for (const q of m) if (!q.t && q.v.inside !== q.h) { q.t = G.S.clock - t0; fora++; } } return { ok: m.length > 0 && m.every(q => q.ok && q.t && q.t > q.s - 0.15 && q.t < q.s + 0.25), txt: m.map(q => `${q.v.name} ${q.ok ? `${q.s.toFixed(1)} s ${q.pressa ? 'a correr' : 'a pé'}, na rua aos ${q.t ? q.t.toFixed(1) : '—'}` : q.v.inside ? `NÃO saiu a pé (uma caminhada de ${q.s.toFixed(2)} s)` : 'NA RUA no mesmo passo'}`).join(', ') || 'ninguém', pressa: m.every(q => q.pressa) }; };
   const fac = f => v => G.Fac.idOfV(v) === f.id;
@@ -226,7 +229,9 @@ if (on('q6')) {
   // one on the way to the jail alone: no cell to break from; the guard called away with another of the watch near: the other takes the rope
   { const [set, jail] = cadeia(); let certo = false, info = 'nenhuma cadeia'; if (jail) { const [dx, dy] = Vg.door(jail); const v = L(q => q.set === set.id && G.W.canWalk(q.x, q.y, dx, dy) && G.dist(q.x, q.y, dx, dy) > 12)[0]; const gs = L(q => q.set === set.id && q !== v); if (v && gs.length > 1) { const tr = v.traits, r0 = gs.slice(0, 2).map(q => q.role), h0 = G.S.time; const perto = [v.x, v.y];
         god(() => { v.traits = ['Corajoso']; gs[0].role = gs[1].role = 'vigia'; for (const q of gs.slice(0, 2)) { Vg.endTask(q); q.x = perto[0]; q.y = perto[1]; q.path = null; q.think = 9; } v.jail = jail.id; v.jailUntil = G.S.day + 3; Vg.setTask(v, { type: 'levado', by: gs[0].id, pri: 5.4, kind: 'levado' }); Vg.setTask(gs[0], { type: 'levar', id: v.id, jail: jail.id, pri: 3.2, kind: 'levar', st: 0 }); });
-        M.viver(0.3); god(() => { Vg.endTask(gs[0]); gs[0].role = 'agricultor'; }); M.viver(0.3); const tomou = v.task && v.task.type === 'levado' && v.task.by === gs[1].id && gs[1].task && gs[1].task.type === 'levar';
+        M.viver(0.3); god(() => { Vg.endTask(gs[0]); gs[0].role = 'agricultor'; });
+        // (the town gives its people their trades back within the second: the other of the watch held to the watch, T-2187)
+        for (let k = 0; k < 3; k++) { gs[1].role = 'vigia'; M.viver(0.1); } const tomou = v.task && v.task.type === 'levado' && v.task.by === gs[1].id && gs[1].task && gs[1].task.type === 'levar';
         for (const q of L(q => q.set === set.id)) if (q !== v && ['vigia', 'guerreiro'].includes(q.role)) { q._r = q.role; q.role = 'agricultor'; } const cr = gs[1]; cr._r = r0[1]; cr.role = 'agricultor'; god(() => Vg.endTask(cr)); M.viver(0.3); const fugiu = !v.jail && !v.inside; for (const q of G.S.villagers.values()) if (q._r) { q.role = q._r; delete q._r; } gs[0].role = r0[0]; gs[1].role = r0[1];
         // (the night's draw forced: every bold prisoner breaks out that can)
         const R = G.R; god(() => { v.jail = jail.id; v.jailUntil = G.S.day + 3; Vg.setTask(v, { type: 'cela', id: jail.id, pri: 5.3, kind: 'cela', st: 0 }); }); G.S.time = 0.95; let solto = false; for (let k = 0; k < 40 && !solto; k++) { G.R = () => 0.001; try { G.inSim++; G.Crime.update(0.5); } finally { G.inSim--; G.R = R; } if (!v.jail) solto = true; } G.S.time = h0;

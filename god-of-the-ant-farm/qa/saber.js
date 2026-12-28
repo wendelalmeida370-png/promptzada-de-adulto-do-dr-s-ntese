@@ -310,6 +310,9 @@ const capitais = () => [...new Set(G.Fac.all().filter(f => f.alive).map(f => G.F
 const said = L => (L.length ? ' (' + L.slice(0, 2).map(q => `S${q.sev} ${q.sys}: ${q.msg.slice(0, 110)}`).join('; ') + ')' : '');
 function b7() {
   const WORLD = process.env.MUNDO || 'metropole'; M.pronto(WORLD); const V = G.Village; let S = G.S; const q0 = qaS(); const res = [];
+  // (the sky held clear by the test's hand: the ready metrópole opens in a storm, which sends everyone home — three free to read in
+  // the fullest capital, the others under their roofs — and whose bolts put a reader on the way to flight, T-2188)
+  const passo = () => { S.weather.rain = 0; if (S.weather.storm) S.weather.storm = 0; G.debug.step(0.1); };
   for (const set of capitais()) { const civ = G.Civ.idOfFac(set.fac); const b = sim(() => V.handFound(set, T, 'grande', { built: true, R: 60 })); if (!b) continue;
     const p = Sp.planNow(b); const rep = p && p.ok ? In.report(b, p, {}).filter(q => q.k === 'FALHA') : [{ what: 'sem planta' }];
     res.push({ set, civ, b, ok: !!p && p.ok && b.w === N && b.esc === 'grande' && b.ip.f === FAM && b.ip.n === N && !rep.length && In.entrySaid(b) !== false, why: `${civ} #${b.id} em ${b.x},${b.y} lado ${b.ip.s}: ${p && p.ok ? 'planta ok' : 'planta NÃO: ' + (p ? p.errs[0] : '-')}${rep.length ? ', ' + rep[0].what : ''}, a entrada ${In.entrySaid(b)}` }); }
@@ -334,7 +337,7 @@ function b7() {
   // (the readers: the free of the town within 35 tiles of the door, nearest first — the capital with the most of them, of those
   // whose library stands within reach)
   // (and eight seconds more, the longest walk there is inside a building: who wakes in a house leaves it on foot now, D-1040 — T-2188)
-  S.time = 0.33; for (let k = 0; k < 140; k++) G.debug.step(0.1);
+  S.time = 0.33; for (let k = 0; k < 140; k++) passo();
   const LER = { type: 'ler', pri: 2 };
   const freeR = v => !(v.age < 16 || v.captive || v.jail || v.aboard || v.sleeping || v.inside || v.merchant || (v.carry && v.carry.n > 1e-6) || G.Vg.busy(v, LER));
   const nearOf = r => { const d = G.Vg.door(r.b); return [...S.villagers.values()].filter(v => v.set === r.b.set && freeR(v) && G.dist2(v.x, v.y, d[0], d[1]) <= 35 * 35).length; };
@@ -346,7 +349,7 @@ function b7() {
   // (in the book from the door on: seated, once the walk to the table is over)
   const look = () => { const ids = Object.keys(Bi.book(lib).quem).map(Number).filter(id => !G.Vg.onWay(S.villagers.get(id))); const pl = ids.map(id => In.placeOf(S.villagers.get(id))); const keys = new Set(pl.map(q => (q ? q.item + ':' + q.q : '-'))); if (pl.some(q => !q || q.use !== 'ler')) wrong++; if (ids.length > most) { most = ids.length; mostKeys = keys.size; } return ids; };
   let saved = null;
-  for (let k = 0; k < 1500; k++) { G.debug.step(0.1); if (S.time > 0.6) S.time = 0.4; // (the library's hours held by the test's hand: the walk across a capital takes its time)
+  for (let k = 0; k < 1500; k++) { passo(); if (S.time > 0.6) S.time = 0.4; // (the library's hours held by the test's hand: the walk across a capital takes its time)
     if (k % 5 === 0) { const ids = look(); if (!saved && ids.length >= 9) { saved = ids.slice(); break; } }
     if (k % 50 === 0) for (const q of qaS()) bad.push(q); if (rs.every(v => !(v.task && v.task.type === 'ler'))) break; }
   ok('b7b os leitores pela porta do jogo, andando de verdade: mais de oito sentados ao mesmo tempo (a clássica senta oito no máximo), cada um num lugar de ler', rs.length >= 10 && most >= 9 && mostKeys === most && !wrong && !bad.length, `${rs.length} mandados ler em ${r0.set.name} (${r0.civ}): ${most} sentados ao mesmo tempo em ${mostKeys} lugares diferentes; olhares com alguém fora de um lugar de ler: ${wrong}; o verificador${bad.length ? said(bad) : ' limpo'}`);
@@ -354,7 +357,7 @@ function b7() {
   if (saved) { const id = lib.id; M.salvarCarregar(); S = G.S; const lib2 = S.buildings.get(id); const back = saved.filter(v => { const p = S.villagers.get(v); return p && p.task && p.task.type === 'ler' && p.inside === id; }).length;
     // (the load gives the reading back as the lightest errand of the world, 0.35: held above the day's calls by the test's hand, as before the save)
     for (const v of saved) { const p = S.villagers.get(v); if (p && p.task && p.task.type === 'ler') { p.task.kind = 'work'; p.task.leisure = true; p.task.pri = 2.9; p.energy = Math.max(p.energy, 70); p.hunger = Math.min(p.hunger, 30); } }
-    const l0 = Bi.book(lib2).lidos; for (let k = 0; k < 600; k++) { G.debug.step(0.1); if (S.time > 0.6) S.time = 0.4; if (!Object.keys(Bi.book(lib2).quem).length) break; } const q2 = qaS();
+    const l0 = Bi.book(lib2).lidos; for (let k = 0; k < 600; k++) { passo(); if (S.time > 0.6) S.time = 0.4; if (!Object.keys(Bi.book(lib2).quem).length) break; } const q2 = qaS();
     ok('b7c salvar e carregar com eles sentados: os mesmos de volta à mesa, e a leitura segue até o fim', back === saved.length && Bi.book(lib2).lidos - l0 >= saved.length - 1 && !q2.length && In.plan(lib2).ok, `${back} de ${saved.length} de volta; depois, ${Bi.book(lib2).lidos - l0} leituras contadas (o livro do dia: ${Bi.book(lib2).lidos}); o verificador ${q2.length ? said(q2) : 'limpo'}`);
   } else ok('b7c salvar e carregar com eles sentados', false, 'nunca houve nove sentados');
   // ---- the god's body: a reader who walked in is taken in the reading room — inside, on the plan's floor —; its hands take a
@@ -368,7 +371,7 @@ function b7() {
     const cand = [...S.villagers.values()].filter(v => v.set === lib2.set && v.age >= 16 && !v.captive && !v.jail && !v.aboard && !v.sleeping && v.inside !== lib2.id && !v.merchant && !(v.carry && v.carry.n > 1e-6) && !G.Vg.busy(v, { type: 'ler', pri: 2 }) && v.readDay !== S.day && Po.can(v).ok)
       .sort((a, c) => G.dist2(a.x, a.y, dr2[0], dr2[1]) - G.dist2(c.x, c.y, dr2[0], dr2[1]) || a.id - c.id);
     let me = null; for (const v of cand.slice(0, 4)) { const t = Bi.visit(v, lib2); if (t) { t.kind = 'work'; t.leisure = true; t.pri = 2.9; v.energy = Math.max(v.energy, 70); v.hunger = Math.min(v.hunger, 30); me = v; break; } }
-    let seated = false; if (me) for (let k = 0; k < 1500 && !seated; k++) { G.debug.step(0.1); if (S.time > 0.6) S.time = 0.4; const pl = me.inside === lib2.id ? In.placeOf(me) : null; seated = !!pl && pl.use === 'ler' && !G.Vg.onWay(me) && Bi.book(lib2).quem[me.id] !== undefined; if (!seated && !(me.task && me.task.type === 'ler')) break; }
+    let seated = false; if (me) for (let k = 0; k < 1500 && !seated; k++) { passo(); if (S.time > 0.6) S.time = 0.4; const pl = me.inside === lib2.id ? In.placeOf(me) : null; seated = !!pl && pl.use === 'ler' && !G.Vg.onWay(me) && Bi.book(lib2).quem[me.id] !== undefined; if (!seated && !(me.task && me.task.type === 'ler')) break; }
     let told = '';
     if (!me || !seated) out.push(me ? `${me.name} não chegou à mesa` : 'ninguém para ler');
     else { const r = sim(() => Po.take(me)); const a = S.avatar;
@@ -384,7 +387,7 @@ function b7() {
           told = `${me.name} tomado na sala (piso ${a.lv}), senta em ${pl.item}:${pl.q}, «${rr.ok ? rr.msg : rr.why}» (o livro do dia ${l0} → ${Bi.book(lib2).lidos})`;
           sim(() => Po.unuse(me)); }
         const q4 = qaS(); if (q4.length) out.push('o verificador com o corpo dentro' + said(q4));
-        sim(() => Po.release('deus')); let outside = false; for (let k = 0; k < 900 && !outside; k++) { G.debug.step(0.1); outside = !me.inside; }
+        sim(() => Po.release('deus')); let outside = false; for (let k = 0; k < 900 && !outside; k++) { passo(); outside = !me.inside; }
         if (S.avatar) out.push('o corpo não foi devolvido'); if (!outside) out.push(`devolvido, ${me.name} não saiu (tarefa ${me.task ? me.task.type : 'nenhuma'})`);
         const q5 = qaS(); if (q5.length) out.push('o verificador depois' + said(q5)); told += `; devolvido, sai pela porta: ${outside ? 'sim' : 'NÃO'}`; } }
     ok('b7e o corpo do deus: um leitor tomado na sala de leitura fica dentro, num chão da planta; as mãos dele tomam um lugar de ler livre, lê pelo ato do corpo (o livro do dia conta), e, devolvido, sai pela porta; o verificador limpo', !out.length && M.limpo(), out.length ? out.join(' / ') : told); }
