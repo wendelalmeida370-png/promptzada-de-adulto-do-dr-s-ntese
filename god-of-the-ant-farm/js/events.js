@@ -268,10 +268,12 @@
     let couple = false;
     if (r < 0.6 || empty) {
       couple = true;
-      const a = G.ri(22, 34);
-      people.push({ g: 'f', age: a }, { g: 'm', age: a + G.ri(-3, 5) });
-      const kids = empty ? G.ri(1, 2) : G.ri(0, 2);
-      for (let k = 0; k < kids; k++) people.push({ g: G.R() < 0.5 ? 'f' : 'm', age: G.ri(2, 10), kid: true });
+      const a = G.ri(22, 34), h = a + G.ri(-3, 5);
+      people.push({ g: 'f', age: a }, { g: 'm', age: h });
+      // (both were grown when each child was born, D-1196, and the second is two years younger at the least: a man of nineteen
+      // stepped ashore with a son of ten — L-2544)
+      const kids = empty ? G.ri(1, 2) : G.ri(0, 2); let top = Math.min(10, Math.min(a, h) - G.Vg.LOVE_AGE - 1);
+      for (let k = 0; k < kids && top >= 0; k++) { const g = G.R() < 0.5 ? 'f' : 'm', y = G.ri(Math.min(2, top), top); people.push({ g, age: y, kid: true }); top = y - 2; }
       if (empty) people.push({ g: G.R() < 0.5 ? 'f' : 'm', age: G.ri(18, 26) }, { g: G.R() < 0.5 ? 'f' : 'm', age: G.ri(18, 26) });
     } else {
       const n = G.ri(2, 3); for (let k = 0; k < n; k++) people.push({ g: G.R() < 0.5 ? 'f' : 'm', age: G.ri(18, 30) });

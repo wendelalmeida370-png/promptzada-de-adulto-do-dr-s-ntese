@@ -120,8 +120,9 @@
       const a = G.Vg.create({ set: set.id, x: p0[0], y: p0[1], age: G.rr(19, 36), g: 'm' });
       const b = G.Vg.create({ set: set.id, x: p0[0] + 0.4, y: p0[1], age: G.rr(18, 34), g: 'f' });
       if (a && b) { G.Vg.pair(a, b, 'dev'); made += 2; }
-      // (a child born at least 12 years after each parent — the family rule of the checker is 11, L-219)
-      for (let c = 0, nc = Math.floor(G.rr(0, 3)); c < nc && a && b; c++) { const kid = G.Vg.create({ set: set.id, x: p0[0], y: p0[1] + 0.4, age: G.rr(1, Math.min(14, a.age - 12, b.age - 12)), mother: b.id, father: a.id }); if (kid) { (a.kids = a.kids || []).push(kid.id); (b.kids = b.kids || []).push(kid.id); made++; } }
+      // (a child born when both parents were grown — D-1196, L-219, L-2544: the youngest couple has none yet)
+      const top = a && b ? Math.min(14, a.age - G.Vg.LOVE_AGE, b.age - G.Vg.LOVE_AGE) : 0;
+      for (let c = 0, nc = Math.floor(G.rr(0, 3)); c < nc && top > 0.5; c++) { const kid = G.Vg.create({ set: set.id, x: p0[0], y: p0[1] + 0.4, age: G.rr(Math.min(1, top / 2), top), mother: b.id, father: a.id }); if (kid) { (a.kids = a.kids || []).push(kid.id); (b.kids = b.kids || []).push(kid.id); made++; } }
     }
     return made;
   }

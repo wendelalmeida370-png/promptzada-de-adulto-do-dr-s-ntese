@@ -22,6 +22,11 @@
   const EPS = 1e-4;
   const ORE = { minerio: 1, cobre: 1, estanho: 1, ouro: 1 };
   const ORE_OK = { mina: 1, desfeito: 1, teste: 1 };
+  // (the one find that is no mine's: what an old people left in a cave when the world was made — a green bronze sword, an idol of gold —,
+  // each treasure once, on its own day, and no more than it holds: T-2550)
+  const doCave = (k, n, day) => { const C = G.Caves, T = C && C.TREASURE; if (!T) return false;
+    for (const cv of C.all()) for (const t of cv.treasures || []) { const d = t.found && T[t.kind]; if (d && d.good === k && Math.abs(t.found - day) < 1.01 && n <= d.n + EPS) return true; }
+    return false; };
   const METAL_GOOD = { armas: 1, ferramentas: 1 };
   const FIELD = { linho: 1, algodao: 1 }, FIELD_OK = { colheita: 1, desfeito: 1, teste: 1 }, FIBRE = ['la', 'linho', 'algodao'], GROWS = { flax: 'linho', cotton: 'algodao' };
   let seenN = 0, seenS = null; // (the ledger's count at the last look)
@@ -89,7 +94,7 @@
       const e = L[i]; if (e[0] <= from) continue;
       if (e[3] !== '@mundo') continue;
       const k = e[5], code = e[8];
-      if (ORE[k] && !ORE_OK[code]) add('origem', 2, `${k} feito do nada (código «${code}», para ${e[4]}): o minério só sai da mina`);
+      if (ORE[k] && !ORE_OK[code] && !(code === 'achado' && doCave(k, e[6], e[1]))) add('origem', 2, `${k} feito do nada (código «${code}», para ${e[4]}): o minério só sai da mina`);
       if (FIELD[k] && !FIELD_OK[code]) add('origem', 2, `${k} feito do nada (código «${code}», para ${e[4]}): a fibra só nasce do campo`);
       if (k === 'tecido' && code !== 'desfeito' && code !== 'teste') {
         if (code === 'fornada') { const op = G.Act.get(e[7]); const R = op && G.Oficio ? G.Oficio.rx(op) : null; if (op && (!R || R.k !== k || !FIBRE.includes(R.mat) || !(op.data.usado > EPS))) add('origem', 2, `tecido de uma fornada que não gastou fibra (op ${op.id})`); else if (!op && !e[7]) add('origem', 2, `tecido de uma fornada sem operação (para ${e[4]})`); }

@@ -30,11 +30,12 @@
       if (n++ > 40) break; const o = F.of(v); if (!o) continue;
       if (!/^#[0-9a-f]{6}$/.test(o.skin) || !/^#[0-9a-f]{6}$/.test(o.hair) || !/^#[0-9a-f]{6}$/.test(o.iris) || !(Math.abs(o.alt - 1) <= 0.0801)) { add('genoma', 4, `a feição desenhada de ${v.name} #${v.id} sem números (pele ${o.skin}, cabelo ${o.hair}, íris ${o.iris}, altura ×${o.alt})`); break; }
     }
+    // (a child's eye is greater than its genes' by what the childhood gives it, D-1428: the box is of what the genes say — T-2551)
     // (the shape: every weight a number in its box; a stump only on who lost that limb, a pregnant belly only on who carries a child —
     // the mark always with its cause in the world, D-556)
     const X = F.IDX; let wb = 0, wc = 0, ew = '', ec = '';
     for (const v of s.villagers.values()) { const o = F.of(v); if (!o || !o.w) continue; const w = o.w, lo = v.lost || {};
-      for (let i = 0; i < w.length; i++) if (!(Math.abs(w[i]) <= 1.6)) { if (!wb++) ew = `${v.name} #${v.id} (${F.ALVOS[i].name} ${w[i]})`; break; }
+      for (let i = 0; i < w.length; i++) if (!(Math.abs(w[i] - (i === X.olhoTam ? 2.2 * w[X.infancia] : 0)) <= 1.6)) { if (!wb++) ew = `${v.name} #${v.id} (${F.ALVOS[i].name} ${w[i]})`; break; }
       if (!(o.greyT >= 0 && o.greyT <= 0.92) || (o.greyT > 0 && (v.age || 0) < o.cinza)) { if (!wb++) ew = `${v.name} #${v.id} (o grisalho ${o.greyT} aos ${v.age | 0} anos, o gene diz ${o.cinza})`; } // (the grey only from the gene's age, D-635)
       const leg = (v.id || 0) % 2 ? X.cotoPernaD : X.cotoPernaE, other = leg === X.cotoPernaD ? X.cotoPernaE : X.cotoPernaD;
       const bad = (w[X.cotoBracoE] > 0 && !lo.armL) || (w[X.cotoBracoD] > 0 && !lo.armR) || (w[leg] > 0 && !lo.leg) || w[other] > 0 || (w[X.gestante] > 0 && !(v.preg > 0));
