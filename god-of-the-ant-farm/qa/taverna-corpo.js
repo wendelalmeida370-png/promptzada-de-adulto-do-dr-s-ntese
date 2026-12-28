@@ -50,10 +50,11 @@ while (S().time < 0.6) { calm(); M.viver(1); }
 const taverns = () => [...S().buildings.values()].filter(b => b.type === 'taverna' && b.built && In.has(b) && T.dia(b) && T.aberta(b));
 const SNAP = G.Save.serialize();
 const fresh = () => { seen.length = 0; if (Po.body()) Po.release('deus'); G.Avatar.detach(); M.reseed(4242); G.Save.apply(JSON.parse(SNAP)); G.Main.mode = 'game'; if (G.UI && G.UI.setSpeed) G.UI.setSpeed(0); calm(); };
-// (the body: a grown one of the tavern's people, awake and free, with coin for a few rounds — the keeper never)
+// (the body: a grown one of the tavern's people, awake and free, with coin for a few rounds and nothing in the hands — a hunter with a fur is told
+// «suas mãos estão ocupadas», T-2188 —; the keeper never)
 function bodyFor(b) {
   const fid = G.Village.facOfSet(b.set); const kp = T.keeperOf(b);
-  const L = [...S().villagers.values()].filter(o => o !== kp && o.age >= 18 && o.age < 55 && !o.sleeping && !o.inside && G.Fac.idOfV(o) === fid && Po.can(o).ok && D.get(G.Eco.coinRef(o), 'moedas') >= 2 && D.strength(o) > 0)
+  const L = [...S().villagers.values()].filter(o => o !== kp && o.age >= 18 && o.age < 55 && !o.sleeping && !o.inside && !(o.carry && o.carry.n > 0) && G.Fac.idOfV(o) === fid && Po.can(o).ok && D.get(G.Eco.coinRef(o), 'moedas') >= 2 && D.strength(o) > 0)
     .sort((a, c) => G.dist(a.x, a.y, b.x, b.y) - G.dist(c.x, c.y, b.x, b.y) || a.id - c.id);
   return L[0] || null;
 }
@@ -82,10 +83,12 @@ for (const b of taverns()) { const kp = T.keeperOf(b); if (!kp || !T.atHand(b)) 
 if (!PICK) { ok('o retrato', false, 'nenhuma taverna aberta com taverneiro, balcão e um corpo com moedas'); process.exit(1); }
 const B = () => S().buildings.get(PICK.b); const OP = () => T.dia(B());
 const mine = () => { const v = Po.body(); const op = OP(); return v && op ? op.data.mesa[v.id] : null; };
+// (plates to order, from the town's store: the evening's people eat the three or four there are before the body's turn comes, T-2188)
+const pratos = () => god(() => { const r = 'b:' + B().id, f = 'f:' + G.Village.facOfSet(B().set), n = Math.floor(Math.min(8 - D.free(r, 'food'), D.free(f, 'food'), D.room(r, 'food'))); if (n > 0) D.move(f, r, 'food', n, { code: 'teste' }); });
 // (seated and the menu open: the common start of the cases)
 function toMenu() {
   const v = S().villagers.get(PICK.v); const r = seatIn(B(), v); if (!r.ok) return Object.assign({ fail: true }, r);
-  const got = until(() => { const s = T.corpo(Po.body()); return s && s.cv === 'carta'; }, 90);
+  const got = until(() => { const s = T.corpo(Po.body()); return s && s.cv === 'carta'; }, 90); pratos();
   return Object.assign(r, { got, s: T.carta(Po.body()) });
 }
 const order = (pred) => { const v = Po.body(); const s = T.carta(v); const it = s && s.items.find(x => x.ok && pred(x)); if (!it) return { it: null }; const ask = Po.apply(w => T.order(w, s.op, it.k, it.of)); until(() => !!ask.res, 2); return { it, r: ask.res }; };
