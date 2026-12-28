@@ -102,6 +102,7 @@ bash arte/gente/prova/serie.sh ESTUDIO MESA SAIDA [PARTE …]     (a série inte
 O `junta.sh` fotografa por cima da escultura nova **e** da velha: uma mesa por barro, nunca uma mesa escrita em cima da outra. No pedido, `vida=` dá a
 pose à mão (`olha:camera;vira:0.5;pisca:0.5;sorriso:0.4;pai.olha:outro`), ou só a de uma câmera (`cams=pai@15,0.35|pisca:1+sorriso:0.2`);
 sem ela, vive a cena de vinte segundos do `vida.js` (`t=`, ou o sexto número da câmera). `hoje=1` põe duas pessoas de hoje do jogo ao lado; `mede=1` conta o custo.
+Vários pedidos de uma vez, separados por ` // `, esperam pelo navegador da máquina uma vez só (é o que o `serie.sh` faz com cada parte); o registro de cada um fica em `SAIDA/<tag>.txt`.
 
 **O par ao fogo fica diante do trono**: `lugar=-2.30,-0.90 gira=-33.4` (o chão da sala: a origem é o meio dela, a porta para `+z`, o trono para `-z`), com a lente perto e
 aberta, baixa e a direito (`par@2,1.3,43.5,-0.114,-0.016`). Assim o trono cabe inteiro entre os dois perfis, cada perfil tem a parede vermelha atrás, e o braço do trono passa
