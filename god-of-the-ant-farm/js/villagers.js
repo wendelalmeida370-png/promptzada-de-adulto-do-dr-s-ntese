@@ -1388,8 +1388,9 @@
     return deliverTask(v);
   }
   // (the stone the mine of the awaited money still lacks and the store has none of — village.js, V.cashWork: four at the most, and one trip
-  // brings the four; or the roof it is made under —: one builder of its town at a time breaks it before he lays or paves anything. The idle ones pave, the streets are never
-  // finished, and the silver mine of a Hedeby stood five years for its four, with four builders and forty-nine rocks about it: L-2415c)
+  // brings the four; or the roof it is made under —: one builder of its town at a time breaks it before he lays or paves anything. The idle
+  // ones pave, the streets are never finished, and the silver mine of a Hedeby stood five years for its four, with four builders and
+  // forty-nine rocks about it: L-2415c)
   function cashStone(v) {
     const b = G.Village.cashWork(v.set); if (!b || !((b.need.stone || 0) - coming(b, 'stone') - freeFor(b, 'stone') > 1e-6)) return null;
     for (const o of G.S.villagers.values()) if (o !== v && o.set === v.set && o.role === 'construtor' && ((o.task && (o.task.type === 'mine' || o.task.type === 'quarry')) || (o.carry && o.carry.k === 'stone'))) return null;

@@ -162,9 +162,10 @@
   };
   Di.frase = function (f) {
     if (!f || !has(f.id, 'moeda')) return 'Sem moeda.'; const P = Di.do(f), m = NOME[P.k];
-    if (!E.coinage(f.id) && f.stock.moedas >= 1) return `Tem no tesouro moedas de outros povos, mas ainda não a sua, por falta de ${m}: entre os seus, troca coisa por coisa.`;
-    // (the stuff is there, the house is not: said as it is — L-2415g)
-    if (!E.coinage(f.id) && Di.pode(f) && !Di.casa(f)) return `Sabe o que é uma moeda e já tem ${m}, mas não há ${{ cunha: 'oficina nem forja onde se bata', pesa: 'armazém nem mercado onde se pese', conta: 'armazém nem mercado onde se conte' }[P.modo]}: troca coisa por coisa.`;
+    // (with the stuff there and no house to make it in, it says so: L-2415g)
+    const teto = !E.coinage(f.id) && Di.pode(f) && !Di.casa(f) ? { cunha: 'oficina nem forja onde se bata', pesa: 'armazém nem mercado onde se pese', conta: 'armazém nem mercado onde se conte' }[P.modo] : '';
+    if (!E.coinage(f.id) && f.stock.moedas >= 1) return `Tem no tesouro moedas de outros povos, mas ainda não a sua, ${teto ? 'porque não há ' + teto : 'por falta de ' + m}: entre os seus, troca coisa por coisa.`;
+    if (teto) return `Sabe o que é uma moeda e já tem ${m}, mas não há ${teto}: troca coisa por coisa.`;
     if (!E.coinage(f.id)) return `Sabe o que é uma moeda, mas ainda não teve ${m}: troca coisa por coisa.`;
     const como = { romano: 'de prata, com o rosto de quem governa', grego: 'de prata, com o rosto de quem governa', nordico: 'prata cortada, paga na balança', classico: 'prata pesada pelo escriba e anotada no barro', egipcio: 'cobre pesado na balança', asteca: 'cacau contado grão a grão' }[f.civ] || 'prata pesada';
     const g = P.grande && f.din.n[P.grande.k] ? ` Para o valor grande, ${P.grande.nome[1]}.` : '';
