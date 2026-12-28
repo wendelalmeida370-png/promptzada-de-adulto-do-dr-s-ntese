@@ -140,7 +140,8 @@ As emendas têm dono aqui, e cada uma já foi um defeito que se via:
 - **O alto do ombro da túnica não tem buraco nem faixa preta.** A dobra que nascia na ponta da fenda virava-se para dentro logo na beira, e via-se o avesso dela, preto: ali abre-se, e só um palmo abaixo volta a ser dobra (`abre`, no `pano.py`).
   A costura vai até onde o pescoço começa (`fecha`): antes, a frente e as costas ficavam a três dedos uma da outra. No ombro em que a gola dela cai aberta, nada disto se faz. A sombra que o pano faz é
   lançada de sete milímetros para dentro (`pano.js`), menos a da bainha: essa olha para dentro, e empurrada saía por cima do ombro numa faixa preta.
-- **A bainha virada do decote** é lisa: à volta da beira a imagem da trama é um só lugar esticado, e cada fio era um dente branco (`pano.js`).
+- **A bainha virada do decote** é lisa: à volta da beira a imagem da trama é um só lugar esticado, e cada fio era um dente branco (`pano.js`). E segue o pano a que está cosida, com três fileiras de
+  pontos entre a beira e o fim (`meio`, em `veste`, no `pano.py`): numa tira direita de três centímetros, as ondas do pano atravessavam-na em manchas com forma de letra.
 - **O remendo dele** é outro fio na mesma trama, metade mais grosso e um décimo mais claro, com cada ponta onde calhou: um quadriculado grande e claro lê-se como defeito da imagem.
 - **O pelo curto da testa dela não sobe pela massa do cabelo** (`risco`, em `dela`, no `fios.py`): atravessado, ao fogo, era um arranhão claro.
 

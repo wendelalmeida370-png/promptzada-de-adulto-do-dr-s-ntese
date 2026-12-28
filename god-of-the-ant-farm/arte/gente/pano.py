@@ -311,10 +311,16 @@ def veste(pano, x, sp, pac, pasta, niveis=(5450, 2300, 760)):
             den = np.zeros_like(p); fun = np.zeros_like(p); nf = np.zeros_like(p)
             for l in range(2): w = ls == l; den[w] = amostra(Q, l, kk[w, 0] + dx * .008, kk[w, 1] + dj * .008); fun[w] = amostra(Q, l, kk[w, 0] + dx * fundo, kk[w, 1] + dj * fundo); nf[w] = nrm(amostra(NL, l, kk[w, 0] + dx * fundo, kk[w, 1] + dj * fundo))
             e_ = p - den; e_ = nrm(e_ - (e_ * n).sum(1, keepdims=True) * n); cc = p - n * R
-            perfil = [(p, n), (cc + R * (.707 * n + .707 * e_), nrm(.7 * n + .7 * e_)), (cc + R * (-.707 * n + .707 * e_), nrm(-.7 * n + .7 * e_)), (cc - R * n, -n), (fun - nf * (2 * R + .0006), -nf)] if ni == 0 else [(p, n), (cc + R * e_, e_), (fun - nf * (2 * R + .001), -nf)] if ni == 1 else []
+            # (round the neck the turned-in band follows the cloth it is sewn to: in one flat strip an inch wide the cloth's own swellings came through it, in hooked marks that looked like letters)
+            meio = []
+            for f_ in (.22, .45, .72) if dj == 1 else ():
+                pm = np.zeros_like(p); nm_ = np.zeros_like(p)
+                for l in range(2): w = ls == l; pm[w] = amostra(Q, l, kk[w, 0], kk[w, 1] + fundo * f_); nm_[w] = nrm(amostra(NL, l, kk[w, 0], kk[w, 1] + fundo * f_))
+                meio.append((pm - nm_ * (2 * R + .0006), -nm_, f_))
+            perfil = [(p, n, 0), (cc + R * (.707 * n + .707 * e_), nrm(.7 * n + .7 * e_), 0), (cc + R * (-.707 * n + .707 * e_), nrm(-.7 * n + .7 * e_), 0), (cc - R * n, -n, 0), *meio, (fun - nf * (2 * R + .0006), -nf, 1)] if ni == 0 else [(p, n, 0), (cc + R * e_, e_, 0), *meio, (fun - nf * (2 * R + .001), -nf, 1)] if ni == 1 else []
             if not perfil: continue
             b = base + sum(len(a[0]) for a in extra); k_ = len(perfil); tt = nrm(np.roll(p, -1, 0) - np.roll(p, 1, 0))
-            for w, (pp, nn) in enumerate(perfil): extra.append((pp, nn, tt, uv[ids] + (np.array([dx, dj]) * (.0 if w < k_ - 1 else fundo) * F.S / LADO)[None], np.full(m, 1.0)))
+            for pp, nn, f_ in perfil: extra.append((pp, nn, tt, uv[ids] + (np.array([dx, dj]) * f_ * fundo * F.S / LADO)[None], np.full(m, 1.0)))
             for w in range(k_ - 1):
                 i = np.arange(m); o = (i + 1) % m; a, b1, c1, d1 = b + w * m + i, b + w * m + o, b + (w + 1) * m + i, b + (w + 1) * m + o; f_ = np.concatenate([np.stack([a, b1, d1], 1), np.stack([a, d1, c1], 1)]); 
                 A = np.concatenate([perfil[w][0], perfil[w + 1][0]]); loc = f_ - (b + w * m); cr = np.cross(A[loc[:, 1]] - A[loc[:, 0]], A[loc[:, 2]] - A[loc[:, 0]]); nm = np.concatenate([perfil[w][1], perfil[w + 1][1]])[loc].sum(1)
