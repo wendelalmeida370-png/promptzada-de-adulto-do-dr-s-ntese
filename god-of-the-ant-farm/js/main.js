@@ -80,27 +80,39 @@
   M.lastOpts = (() => { const d = { type: 'ilha', size: 80, tribes: 3, temper: 'normal', classic: 0, civs: [], clima: 'variado' }; try { return Object.assign(d, JSON.parse(localStorage.getItem('gotaf-setup') || 'null') || {}); } catch (e) { return d; } })();
 
   // ------------------------------ modes ------------------------------
+  // (M.visita: the world open now is only visited — a throne of the opening, D-1079 —: what is not asked for does not save it, and the one left yesterday stays
+  // the one «Continuar» opens)
+  M.visita = false;
+  // the menu is the opening (js/abertura.js), over everything: it is there at once, and the small world that keeps the place of the one left — whoever reads G.S
+  // goes on finding a world — is made right after it is painted. Nobody sees that world: it is neither stepped nor drawn (frame)
+  let vez = 0;
   M.toMenu = function () {
     G.Cinema.stop(); G.Photo.stop();
-    M.mode = 'menu';
+    const S0 = G.S, eu = ++vez; M.mode = 'menu'; M.visita = false;
     G.UI.showHUD(false); G.UI.select(null); G.UI.setPower(null); G.UI.closeModal();
+    G.Modes && G.Modes.larga();
+    $('#menu').classList.remove('hidden', 'fade');
+    $('#intro').classList.add('hidden');
+    refreshMenu(); G.Abertura && G.Abertura.mostra();
+    if (!S0) pequeno(); else setTimeout(() => { if (eu === vez && M.mode === 'menu' && G.S === S0) pequeno(); }, 60);
+  };
+  const fechaMenu = ms => { $('#menu').classList.add('fade'); setTimeout(() => { const v = G.Abertura && G.Abertura.vai; if (M.mode !== 'menu' && !(v && v.volta)) $('#menu').classList.add('hidden'); }, ms); }; // (back in it meanwhile, or on the way back, it stays)
+  function pequeno() {
     setupWorld((Math.random() * 1e9) | 0, { type: 'ilha', size: 64, tribes: 2 });
     const S = G.S;
     G.Render.centerOn(S.start[0], S.start[1], 1.35);
     M.menuBase = [G.Render.cam.x, G.Render.cam.y];
     G.speed = 1;
-    $('#menu').classList.remove('hidden', 'fade');
-    $('#intro').classList.add('hidden');
-    refreshMenu();
-  };
+  }
   function refreshMenu() {
     const info = G.Save.info();
     const b = $('#btn-continue');
-    b.disabled = !info;
-    $('#continue-info').textContent = info ? `Dia ${info.day} · ${info.pop} ${info.pop === 1 ? 'habitante' : 'habitantes'} · ${G.ERAS[info.era] || ''}` : 'Nenhum mundo salvo';
+    b.disabled = !info; const era = info && G.ERAS[info.era];
+    $('#continue-info').innerHTML = info ? `Dia ${+info.day} · ${+info.pop} ${info.pop === 1 ? 'habitante' : 'habitantes'}${era ? `<span class="ab-era"> · ${era}</span>` : ''}` : 'Nenhum mundo salvo'; // (the age: where there is room for it)
+    G.Abertura && G.Abertura.porta();
   }
   M.newGame = function (opts) {
-    G.Audio.init();
+    G.Audio.init(); M.visita = false; vez++;
     opts = Object.assign({}, opts || M.lastOpts);
     // (a world asked for by its seed — the dev mode, the tests — is made from it; the seed is not kept for the next game)
     const fixed = Number.isFinite(opts.seed) ? opts.seed >>> 0 : null; delete opts.seed;
@@ -109,8 +121,7 @@
     setupWorld(fixed !== null ? fixed : (Date.now() ^ (Math.random() * 1e9)) >>> 0, opts);
     G.UI.viewFac = G.Fac.all()[0].id;
     const S = G.S;
-    $('#menu').classList.add('fade');
-    setTimeout(() => $('#menu').classList.add('hidden'), 900);
+    fechaMenu(900);
     G.UI.showHUD(false);
     M.mode = 'intro'; M.introT = 0;
     G.UI.setSpeed(1);
@@ -152,25 +163,25 @@
   M.continueGame = function () {
     G.Save.read(o => enterSaved(() => { if (!o) return false; try { G.Save.apply(o); return true; } catch (e) { console.error('corrupt save', e); return false; } }, () => `Bem-vindo de volta. Dia ${G.S.day}, ${G.S.villagers.size} habitantes.`));
   };
-  // a world from elsewhere (a ready-made one): loaded like the last save, then kept as the last save
-  M.openSave = function (o, welcome) {
-    enterSaved(() => { try { G.Save.apply(o); return true; } catch (e) { console.error('corrupt save', e); return false; } }, () => welcome);
-    if (M.mode === 'game' && G.S && G.S.day === o.day) G.Save.save(true);
+  // a world from elsewhere (a ready-made one): loaded like the last save, then kept as the last save — unless it is only visited (visita: nothing said, nothing kept)
+  M.openSave = function (o, welcome, visita) {
+    const ok = enterSaved(() => { try { G.Save.apply(o); return true; } catch (e) { console.error('corrupt save', e); return false; } }, () => welcome, visita);
+    if (!visita && M.mode === 'game' && G.S && G.S.day === o.day) G.Save.save(true); return ok;
   };
-  function enterSaved(load, welcome) {
-    G.Audio.init();
+  function enterSaved(load, welcome, visita) {
+    G.Audio.init(); vez++;
     G.UI.closeModal(); G.UI.select(null); G.UI.setPower(null);
     G.FX.list.length = 0; G.FX.floaters.length = 0;
     const S0 = G.S;
-    if (!load()) { if (G.S !== S0) { try { M.toMenu(); } catch (e) { console.warn('menu', e); } } G.UI.toast('Não foi possível carregar', 'O save parece corrompido ou inexistente.', 'skull'); return; }
-    $('#menu').classList.add('fade');
-    setTimeout(() => $('#menu').classList.add('hidden'), 700);
+    // (in the menu the notices of the game are silent: there the opening says it — L-2319c)
+    if (!load()) { if (G.S !== S0) { try { M.toMenu(); } catch (e) { console.warn('menu', e); } } if (visita) return false; G.UI.toast('Não foi possível carregar', 'O save parece corrompido ou inexistente.', 'skull'); if (M.mode === 'menu' && G.Abertura) G.Abertura.diz('Não foi possível abrir o mundo guardado: parece danificado ou inexistente.', 9); return false; }
+    M.visita = !!visita; fechaMenu(700);
     $('#intro').classList.add('hidden');
     M.mode = 'game';
     G.UI.setSpeed(1);
     G.UI.showHUD(true); G.Minimap.reset();
     G.UI.viewFac = (G.Fac.all().sort((a, b) => G.Fac.pop(b.id) - G.Fac.pop(a.id))[0] || {}).id || 0;
-    G.UI.notice(welcome(), 'eye');
+    if (!visita) G.UI.notice(welcome(), 'eye'); return true;
   }
 
   // ------------------------------ simulation ------------------------------
@@ -541,6 +552,10 @@
     const rdt = Math.min(0.1, Math.max(0, (now - lastT) / 1000)); lastT = now;
     // the years are being skipped: the world only lives, nothing is drawn
     if (G.S && G.Skip && G.Skip.on) { G.Skip.frame(rdt); requestAnimationFrame(loop); return; }
+    // the opening is before the eye (D-1079): the small world behind it is neither lived nor drawn — a phone left on the menu spends nothing on it —, and no place is
+    // heard, there or under the photograph of a hall that is still being made ready
+    const Ab = G.Abertura; G.Audio.fundo(Ab && Ab.on() && (M.mode === 'menu' || Ab.cobre()) ? 0 : 1);
+    if (M.mode === 'menu' && Ab && Ab.on()) { requestAnimationFrame(loop); return; }
     if (G.S) {
       const cam = G.Render.cam;
       let sp = G.speed;
@@ -606,6 +621,7 @@
     setupInput();
     M.toMenu();
     requestAnimationFrame(loop);
+    G.Abertura && G.Abertura.nasce(); // (the four doors and the six thrones open from now on; the one pressed before it, at once)
     // fonts can load late; redraw texts
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { });
   });

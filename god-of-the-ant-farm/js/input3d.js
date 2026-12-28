@@ -197,6 +197,8 @@
   In.free = function () { if (In.locked) want = true; In.unlock(); };
   In.regain = function () { if (!want) return; want = false; if (G.Modes && G.Modes.is('INC') && !G.Modes.panel()) lockIt(); };
   In.wantsLock = () => want; // (for the proofs)
+  // (the hands are fingers: their stick and their buttons on the screen — from the first touch on the picture, or from the one that opened a throne's door: D-1079)
+  In.dedos = () => { In.touch = true; In.device = 'touch'; G.IncUI && G.IncUI.touchOn(); };
   In.init = function (cv) {
     if (canvas) return; canvas = cv;
     cv.addEventListener('mousedown', e => {
@@ -234,7 +236,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) In.release(); });
     // fingers: the left part is the stick, the right part turns the camera
     cv.addEventListener('touchstart', e => {
-      if (!live()) return; e.preventDefault(); In.touch = true; In.device = 'touch'; G.IncUI && G.IncUI.touchOn();
+      if (!live()) return; e.preventDefault(); In.dedos();
       for (const t of e.changedTouches) {
         if (t.clientX < window.innerWidth * 0.45 && !stick) stick = { id: t.identifier, ox: t.clientX, oy: t.clientY, x: 0, y: 0, m: 0, on: true, run: false };
         else if (!look) look = { id: t.identifier, x: t.clientX, y: t.clientY };

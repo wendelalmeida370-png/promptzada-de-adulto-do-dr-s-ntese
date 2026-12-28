@@ -130,6 +130,17 @@
     M3.state = 'INC'; M3.t = 0; quickT = 0.9;
     G.IncUI.show(true); G.IncUI.fade(1, 0, 0.9); G.IncUI.toast(`Você desperta no corpo de ${v.name}.`);
   };
+  // straight into a body, the god's view never seen: a picture that is already before the eye takes the place of the dark — the photograph of a throne's
+  // hall, in the opening of the game (js/abertura.js, D-1079). at: as in switchTo; what is under the picture is made ready behind the same dark, and
+  // chega() is told when it is
+  M3.direto = function (v, at) {
+    if (!M3.can(v).ok || !G.Realm.ready()) return false; const cam = G.Render.cam; if (!G.Possess.take(v).ok) return false;
+    god = { x: cam.x, y: cam.y, zoom: Math.min(cam.tz, 1.6), follow: 0, speed: 1, sel: 0 }; G.UI.select(null);
+    if (at.antes) at.antes(); G.Possess.pousa(at); person = v.id; M3.n++;
+    begin3D(v, at.yaw); G.Cam3D.attach(G.Avatar.pos(), at.olhar); G.Cam3D.pitch = at.tomba; G.Realm.setDepth(1); G.Realm.setOpacity(1);
+    document.body.classList.add('inc-ui', 'inc-on'); M3.state = 'INC'; M3.t = 0; G.IncUI.show(true);
+    segura(at, () => { G.IncUI.fade(1, 0, 0.01); at.chega(); }); return true;
+  };
   // ------------------------------ going back up ------------------------------
   // (the body stays where it was left while the eye goes up — still, the player's — and goes back to its own life only
   // when the god's view is back: the god sees it exactly there, and sees it take up its life again)
@@ -341,14 +352,15 @@
     dying = null; god = null; msg = '';
     G.IncUI.closeAll();
   }
-  // a new world, or a save opened: whatever the eye was doing stops, the god's view comes back
-  G.worldHooks.push(() => {
+  // a new world, or a save opened, or the menu: whatever the eye was doing stops, the god's view comes back
+  M3.larga = () => {
     if (M3.state === 'GOD') return;
     G.Input3D && G.Input3D.unlock(); G.Realm && G.Realm.stop(); G.Avatar && G.Avatar.detach();
     document.body.classList.remove('inc-ui', 'inc-on');
     M3.state = 'GOD'; M3.t = 0; fromPose = toPose = null; dying = null; god = null; menuOpen = false; panel = null; M3._zoomed = false; giveBack = null;
     G.IncUI && G.IncUI.closeAll(); G.IncUI && G.IncUI.show(false); G.IncUI && G.IncUI.deathOff && G.IncUI.deathOff(); // (a death's words go with the world they were of)
-  });
+  };
+  G.worldHooks.push(M3.larga);
 
   // ------------------------------ the keys ------------------------------
   // (main.js gives every key here first; true when it belonged to the body)
