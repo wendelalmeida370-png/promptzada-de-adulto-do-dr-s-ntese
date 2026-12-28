@@ -7,6 +7,9 @@
 //                     the teeth, the tongue; and the open jaw does not go into the neck
 //   r4 o cabelo e o chapéu  no hair and no hat lets the head through it, for every face of the genes taken to its edge and a
 //                     hundred faces of real genomes (counted against the same hair on the head of no shape)
+//   r14 o chapéu sobre o cabelo  every hat with every hair the game's own clothes put on one head (P3.outfit, asked of thousands of people), drawn by the game and
+//                     looked at over the faces of r4: no hair comes through a closed hat (2 mm), no part of a crown, a laurel, a band of feathers is under
+//                     the hair or the skin (2 mm), the ring touches what it lies on at the brow and the temples (3 mm); and from far, half a pixel (L-2836)
 //   r5 o pano         the skirts, the toga, the blouse keep a fat body and a pregnant one inside them (against the same cloth on
 //                     the body of no shape)
 //   r6 o coto         a lost arm, a lost leg: what was past the cut is gone into a round end near it
@@ -154,6 +157,14 @@ else {
       for (let a = Math.floor(a0); a <= Math.floor(a1); a++) for (let b = Math.max(0, Math.floor(b0)); b <= Math.min(NB - 1, Math.floor(b1)); b++) B[((a % NA) + NA) % NA * NB + b].push(t); }
     return { m, P, B, NA, NB, key }; };
   const hitB = (H, o, d, k, far) => { const a = ((Math.floor(k[0]) % H.NA) + H.NA) % H.NA, b = Math.max(0, Math.min(H.NB - 1, Math.floor(k[1]))); return hit([{ m: H.m, P: H.P, tris: H.B[a * H.NB + b] }], o, d, far); };
+  // (the points of a mesh the game draws, with the shape w and no pose: a head is one bone)
+  const pontos = (name, w) => { const P = Float32Array.from(B3.pontos(name)), d = B3.morphOf(name, w); if (d) for (let i = 0; i < P.length; i++) P[i] += d[i]; return P; };
+  const rostosR4 = () => {
+    // (none: the grown head as everyone wears it, with the fold of the lid — flesh over the eye, under every rim; no hat and no hair moves with it, L-2831)
+    const faces = [['nenhum', Object.assign(w0(), { [X.dobra]: 1 })]]; for (const n of ['cranio', 'testa', 'orelhas', 'rostoLongo']) for (const s of [-2.2, 2.2]) faces.push([`${n} ${s > 0 ? '+' : '−'}`, Object.assign(w0(), { [X.dobra]: 1, [X[n]]: s * 0.4 })]);
+    faces.push(['criança', Object.assign(w0(), { [X.infancia]: 1 })], ['criança 6', Object.assign(w0(), { [X.infancia]: 1 - 0.352 })], ['velho', Object.assign(w0(), { [X.dobra]: 1, [X.velho]: 1, [X.anciao]: 1 })]);
+    for (let k = 0; k < 30; k++) faces.push(['genoma ' + k, Fe.of({ id: 9000 + k, age: 30, g: k % 2 ? 'f' : 'm', genoma: G.Genoma.founder(9000 + k, ['nordico', 'grego', 'romano', 'egipcio', 'asteca'][k % 5], 0, 4242) }).w]);
+    return faces; };
   if (want('r4')) {
     // (a point of the scalp out past the hair or the hat that covers it: along the ray from the head's middle, the scalp farther
     // than the piece — counted for the head of no shape and for each face; a face may never let more through than none)
@@ -162,19 +173,17 @@ else {
     const scalp = MESH.corpoM; const scalpIdx = []; for (let i = 0; i < scalp.n; i++) if (scalp.zone[i] === 0 && scalp.pos[i * 3 + 1] > 1.72) scalpIdx.push(i);
     const pieces = (process.env.DBGP ? [process.env.DBGP] : ['curto', 'longo', 'trancas', 'coque', 'rabo', 'chanel', 'peruca', 'entradas', 'crespo', 'cacheado', 'ondulado', 'gorro', 'elmo', 'chapeu', 'capuz', 'lenco', 'galea', 'nemes', 'coroa', 'louro', 'penacho']).filter(n => MESH[n]);
     const HAIR = new Set(['curto', 'longo', 'trancas', 'coque', 'rabo', 'chanel', 'peruca', 'entradas', 'crespo', 'cacheado', 'ondulado']), OPEN = new Set(['penacho', 'louro', 'coroa']);
-    // (none: the grown head as everyone wears it, with the fold of the lid — flesh over the eye, under every rim; no hat and no hair moves with it, L-2831)
-    const faces = [['nenhum', Object.assign(w0(), { [X.dobra]: 1 })]]; for (const n of ['cranio', 'testa', 'orelhas', 'rostoLongo']) for (const s of [-2.2, 2.2]) faces.push([`${n} ${s > 0 ? '+' : '−'}`, Object.assign(w0(), { [X.dobra]: 1, [X[n]]: s * 0.4 })]);
-    faces.push(['criança', Object.assign(w0(), { [X.infancia]: 1 })], ['criança 6', Object.assign(w0(), { [X.infancia]: 1 - 0.352 })], ['velho', Object.assign(w0(), { [X.dobra]: 1, [X.velho]: 1, [X.anciao]: 1 })]);
-    for (let k = 0; k < 30; k++) faces.push(['genoma ' + k, Fe.of({ id: 9000 + k, age: 30, g: k % 2 ? 'f' : 'm', genoma: G.Genoma.founder(9000 + k, ['nordico', 'grego', 'romano', 'egipcio', 'asteca'][k % 5], 0, 4242) }).w]);
+    const faces = rostosR4();
     const base = {}, report = []; let worse = 0, tested = 0;
     for (const [fname, w] of faces) {
-      posed({ w }); const S = bentM('corpoM', w);
+      posed({ w }); const S0 = bentM('corpoM', w), S1 = pontos('corpoM', w);
       for (const name of pieces) {
         // (the baby's face only under hair; a child's — six years — under the hood and the cap of the cold and a child ruler's crown:
         // the helmets and the hats of the trades are the grown ones', look3d.js)
         if (fname === 'criança' && !HAIR.has(name)) continue;
         if (fname === 'criança 6' && !HAIR.has(name) && !['capuz', 'gorro', 'coroa'].includes(name)) continue;
-        const H = binned(MESH[name], bentM(name, w), sph, NA, NB); let out = 0;
+        // (an open one: as the game lays it on a bare head, js/chapeu3d.js)
+        const aro = OPEN.has(name) && B3.posto ? B3.posto(name, null, 0).malha : null, S = aro ? S1 : S0, H = aro ? binned({ idx: B3.indice(aro), zone: [] }, pontos(aro, w), sph, NA, NB) : binned(MESH[name], bentM(name, w), sph, NA, NB); let out = 0;
         for (const i of scalpIdx) { const x = S[i * 3], y = S[i * 3 + 1], z = S[i * 3 + 2]; const dx = x - HC[0], dy = y - HC[1], dz = z - HC[2], l = Math.hypot(dx, dy, dz);
           const [t] = hitB(H, HC, [dx / l, dy / l, dz / l], sph(x, y, z), true); tested++; if (t > 0.06 && t < 1 && l > t + 0.001) { out++; if (process.env.DBG && fname === process.env.DBG && name === process.env.DBGP) console.log('out', name, fname, scalp.pos[i * 3].toFixed(3), scalp.pos[i * 3 + 1].toFixed(3), scalp.pos[i * 3 + 2].toFixed(3), 'scalp', l.toFixed(4), 'piece', t.toFixed(4)); } } // (past the piece's outer face: the last it meets)
         // (an open headdress — the feathers, the laurel, a crown — does not cover the head: only the band must not sink in, a little)
@@ -182,6 +191,48 @@ else {
       }
     }
     ok('r4 o cabelo e o chapéu sem a cabeça passar', worse === 0, `${pieces.length} peças × ${faces.length} rostos (os extremos do crânio, da testa, das orelhas, do rosto, a criança, o velho, trinta genomas), ${tested} raios: ${worse ? report.join(' · ') : 'nenhum deixa passar mais que a cabeça sem forma'}`);
+  }
+  // ------------------------------ r14 the hats on the hair ------------------------------
+  if (want('r14')) {
+    // the pairs, from the game's own clothes: every people and trade, both sexes, from a child to the old, poor and rich, who governs, who is cold, who wears an order's robe
+    const pares = new Map(), PAPEIS = ['agricultor', 'pastor', 'pescador', 'vinhateiro', 'cacador', 'guerreiro', 'sacerdote', 'anciao', 'escriba', 'lenhador', 'construtor', 'mercador', 'ferreiro', 'tecelao', 'contrabandista', 'reina', 'ordem']; let gente = 0;
+    { const kF = G.Fac.ofV, kE = G.Eco, kA = G.Atmos, d0 = P3.dressOf({}); let frio = 0, posses = 0; G.Fac.ofV = v => v._fac || null; G.Eco = { homeOf: v => v._home || null }; G.Atmos = Object.assign({}, kA || {}, { dress: () => Object.assign({}, d0, { code: 100 + frio * 10 + posses, cold: frio, rich: posses }) });
+      try { for (const civ of ['nordico', 'romano', 'grego', 'egipcio', 'asteca', 'classico']) for (const g of ['m', 'f']) for (const age of [6, 12, 16, 24, 45, 64]) for (const papel of PAPEIS) for (const f of [0, 2]) for (let k = 0; k < 6; k++) {
+        const id = 2000 + gente++; frio = f; posses = k % 4; const v = { id, g, age, role: papel === 'reina' || papel === 'ordem' ? 'mercador' : papel, civ, home: 1, _home: { type: k % 2 ? 'hut' : 'sobrado', coin: k % 3 * 100 }, genoma: G.Genoma.founder(id, civ, 0, 5) }; if (papel === 'reina') v._fac = { id: 1, civ, leader: id }; if (papel === 'ordem') v.robe = '#5a4a3a';
+        const o = P3.outfit(v); if (o.hatM) { const n = o.hatM + ' ' + (o.hairM || ''); pares.set(n, (pares.get(n) || 0) + 1); } } } finally { G.Fac.ofV = kF; G.Eco = kE; G.Atmos = kA; } }
+    // the rays: from the middle of the head all round (three degrees), and level ones from its axis at the height of the brow (five degrees, three millimetres)
+    const HC = [0, 1.69, -0.012], NA = 120, NB = 60, TAU = Math.PI * 2, DIR = []; for (let a = 0; a < NA; a++) for (let b = 0; b < NB; b++) { const g = (a + 0.5) / NA * TAU, e = ((b + 0.5) / NB - 0.5) * Math.PI; DIR.push([Math.sin(g) * Math.cos(e), Math.sin(e), Math.cos(g) * Math.cos(e)]); }
+    const raios = (P, I, f) => { const V = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], g = [0, 0, 0], e = [0, 0, 0]; for (let t = 0; t < I.length; t += 3) {
+      for (let k = 0; k < 3; k++) { const i = I[t + k] * 3, q = V[k]; for (let c = 0; c < 3; c++) q[c] = P[i + c] - HC[c]; g[k] = Math.atan2(q[0], q[2]); e[k] = Math.atan2(q[1], Math.hypot(q[0], q[2])); if (k && g[k] - g[0] > Math.PI) g[k] -= TAU; if (k && g[0] - g[k] > Math.PI) g[k] += TAU; }
+      let a0 = Math.min(...g), a1 = Math.max(...g), b0 = Math.min(...e), b1 = Math.max(...e); const cc = Math.cos(Math.min(1.5, (a1 - a0) / 2)); if (b1 > 0) b1 = Math.atan(Math.tan(b1) / cc); if (b0 < 0) b0 = Math.atan(Math.tan(b0) / cc); if (a1 - a0 > 2.4) { a0 = 0; a1 = TAU - 1e-6; if (b1 > 0) b1 = 1.57; else b0 = -1.57; }
+      if (b1 < -0.8) continue; const [A, B, C] = V, ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, N = nx * nx + ny * ny + nz * nz, D = nx * A[0] + ny * A[1] + nz * A[2]; if (N < 1e-20) continue;
+      for (let b = Math.max(0, Math.ceil((b0 / Math.PI + 0.5) * NB - 0.5)); b <= Math.min(NB - 1, Math.floor((b1 / Math.PI + 0.5) * NB - 0.5)); b++) for (let a = Math.ceil(a0 / TAU * NA - 0.5); a <= Math.floor(a1 / TAU * NA - 0.5); a++) {
+        const o = (((a % NA) + NA) % NA) * NB + b, d = DIR[o], q = nx * d[0] + ny * d[1] + nz * d[2]; if (Math.abs(q) < 1e-14) continue; const s = D / q; if (s <= 0) continue; const x = d[0] * s - A[0], y = d[1] * s - A[1], z = d[2] * s - A[2];
+        const u = ((y * vz - z * vy) * nx + (z * vx - x * vz) * ny + (x * vy - y * vx) * nz) / N, w = ((uy * z - uz * y) * nx + (uz * x - ux * z) * ny + (ux * y - uy * x) * nz) / N; if (u >= 0 && w >= 0 && u + w <= 1) f(o, s, q / Math.sqrt(N), nx * d[0] + nz * d[2]); } } };
+    // (the farthest the rays meet; of a hat only its outer side, that looks at us — of a ring, what looks away from the head's axis: its inside is in the hair —, and of a hood the nearest: past its neck there is its collar)
+    const longe = (P, I, ate) => { const R = new Float32Array(NA * NB).fill(-1); raios(P, I, (o, s) => { if (s > R[o] && s < (ate || 9)) R[o] = s; }); return R; };
+    const fora = (P, I, perto, aro) => { const R = new Float32Array(NA * NB).fill(-1); raios(P, I, (o, s, c, h) => { if (c > 0.35 && s > 0.03 && (!aro || h > 0) && (R[o] < 0 || (perto ? s < R[o] : s > R[o]))) R[o] = s; }); return R; };
+    const NF = 72, NY = 40, Y0 = 1.72, DY = 0.003, Z0 = -0.018, fatias = (P, I, dentro) => { const R = new Float32Array(NF * NY).fill(dentro ? 9 : -1), D = TAU / NF, q = [0, 0, 0, 0]; for (let t = 0; t < I.length; t += 3) { const v = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], y0 = Math.min(P[v[0] + 1], P[v[1] + 1], P[v[2] + 1]), y1 = Math.max(P[v[0] + 1], P[v[1] + 1], P[v[2] + 1]);
+      for (let k = Math.max(0, Math.ceil((y0 - Y0) / DY)); k <= Math.min(NY - 1, Math.floor((y1 - Y0) / DY)); k++) { const y = Y0 + k * DY; let n = 0; for (let e = 0; e < 3 && n < 4; e++) { const a = v[e], b = v[(e + 1) % 3]; if ((P[a + 1] < y) === (P[b + 1] < y)) continue; const f = (y - P[a + 1]) / (P[b + 1] - P[a + 1]); q[n++] = P[a] + (P[b] - P[a]) * f; q[n++] = P[a + 2] + (P[b + 2] - P[a + 2]) * f - Z0; }
+        if (n < 4) continue; let g0 = Math.atan2(q[0], q[1]), g1 = Math.atan2(q[2], q[3]); if (g1 - g0 > Math.PI) g1 -= TAU; else if (g0 - g1 > Math.PI) g0 -= TAU; const dx = q[2] - q[0], dz = q[3] - q[1];
+        for (let j = Math.ceil(Math.min(g0, g1) / D); j <= Math.floor(Math.max(g0, g1) / D); j++) { const s = Math.sin(j * D), c = Math.cos(j * D), den = s * dz - c * dx; if (Math.abs(den) < 1e-12) continue; const w = (q[0] * dz - q[1] * dx) / den, o = (((j % NF) + NF) % NF) * NY + k; if (w > 0.03 && (dentro ? w < R[o] : w > R[o])) R[o] = w; } } } return R; };
+    // what the game draws of a person in the two, in a level: its meshes, and which of the hats' numbers the row tells the hair (texel 24.w; js/body3d.js)
+    const PB = B3.bones().length * 3, desenha = (hat, hair, lv) => { const out = Object.assign({}, P3.outfit({ id: 7, g: 'm', age: 30, civ: 'nordico', role: 'anciao' }), { hatM: hat, hairM: hair || null, beard: null }); posed({ look: { out, lod: lv } });
+      const on = B3.meshes().filter(m => m.n > 0).map(m => m.name), de = n => on.find(m => n && (m === n || m.startsWith(n + '_') || m.startsWith(n + '~'))) || null; return { pele: de('corpoM'), hat: de(hat), hair: de(hair), vaga: B3._buf()[(PB + 24) * 4 + 3] | 0 }; };
+    const ABERTO = new Set(['coroa', 'louro', 'penacho']), CRIANCA = new Set(['capuz', 'gorro', 'coroa']), TOL = [[2, 3], [6.4, 6.4], [13.9, 13.9]], faces = rostosR4(), poucas = new Set(['nenhum', 'cranio +', 'cranio −', 'criança 6', 'velho', 'genoma 1']), res = {}, mal = []; let casos = 0;
+    for (const lv of [0, 1, 2]) { const ds = [...pares.keys()].map(p => { const [hat, hair] = p.split(' '); return [p, hat, desenha(hat, hair, lv)]; });
+      for (const [fname, w] of faces) { if (fname === 'criança' || (lv && !poucas.has(fname))) continue; const pn = ds[0][2].pele, Ps = pontos(pn, w), Is = B3.indice(pn), pele = longe(Ps, Is, 0.17), peleF = fatias(Ps, Is), chapeus = {}, cabelos = {};
+        for (const [p, hat, d] of ds) { if (fname === 'criança 6' && !CRIANCA.has(hat)) continue; casos++; const c = chapeus[d.hat] = chapeus[d.hat] || { P: pontos(d.hat, w), I: B3.indice(d.hat) }; c.fora = c.fora || fora(c.P, c.I, hat === 'capuz', ABERTO.has(hat)); const e = res[p] = res[p] || [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+          const h = d.hair ? (cabelos[d.hair] = cabelos[d.hair] || { P: pontos(d.hair, w), I: B3.indice(d.hair) }) : null, Ph = h ? (d.vaga && B3.apertado ? B3.apertado(d.hair, d.vaga, h.P.slice()) : h.P) : null, Ih = h && h.I, R = Ph ? longe(Ph, Ih) : pele; let a = 0, vao = 0, nu = 0, onde = '';
+          for (let o = 0; o < R.length; o++) { const f = c.fora[o]; if (f < 0 || f < pele[o] - 0.0005) { if (ABERTO.has(hat) && f > 0 && pele[o] - f > a) { a = pele[o] - f; onde = 'pele'; } continue; } if (R[o] - f > a) { a = R[o] - f; onde = `${Math.round((Math.floor(o / NB) + 0.5) / NA * 360)}°,${Math.round(((o % NB + 0.5) / NB - 0.5) * 180)}°`; } }
+          if (hat === 'nemes' && d.hair) { a = Math.max(a, 0.05); onde = 'cabelo sob o nemes'; }
+          if (ABERTO.has(hat)) { c.dentro = c.dentro || fatias(c.P, c.I, true); const F = Ph ? fatias(Ph, Ih) : null; for (let j = -14; j <= 14; j++) { const o = ((j + NF) % NF) * NY; let k0 = -1, m = 9; for (let k = 0; k < NY; k++) { const q = c.dentro[o + k]; if (q > 8) continue; if (k0 < 0) k0 = k; if (hat !== 'louro' && k > k0 + 9) break; m = Math.min(m, q - Math.max(peleF[o + k], F ? F[o + k] : -1)); } if (m < 9 && m > vao) vao = m; } }
+          else if (Ph && d.vaga) { const Q = h.longe = h.longe || longe(h.P, Ih); for (let o = 0; o < Q.length; o++) if (c.fora[o] < 0 && pele[o] > 0 && Q[o] > pele[o] + 0.002 && R[o] < pele[o]) nu++; }
+          if (a * 1000 > TOL[lv][0]) mal.push([a * 1000 / TOL[lv][0], `${p} com ${fname} (nível ${lv}): ${(a * 1000).toFixed(1)} mm ${ABERTO.has(hat) ? 'enterrado' : 'para fora'}, ${onde}`]); if (vao * 1000 > TOL[lv][1]) mal.push([vao * 1000 / TOL[lv][1], `${p} com ${fname} (nível ${lv}): ${(vao * 1000).toFixed(1)} mm de luz`]);
+          e[lv][0] = Math.max(e[lv][0], a * 1000); e[lv][1] = Math.max(e[lv][1], vao * 1000); e[lv][2] = Math.max(e[lv][2], nu); } } }
+    if (process.env.TABELA) for (const p of [...pares.keys()].sort()) console.log(`  ${p.padEnd(18)} ${String(pares.get(p)).padStart(5)} pessoas | ${res[p].map(e => `${e[0].toFixed(1)} / ${e[1].toFixed(1)} / ${e[2]}`).join(' | ')}`);
+    mal.sort((a, b) => b[0] - a[0]); const pior = (i, j) => Math.max(...Object.values(res).map(e => e[i][j])).toFixed(1);
+    ok('r14 o chapéu sobre o cabelo', !mal.length && pares.size > 20, `${pares.size} pares que a roupa do jogo veste (${gente} pessoas), ${casos} casos; o que sai do chapéu ou fica por cima do aro, de perto e nos dois níveis de longe: ${[0, 1, 2].map(i => pior(i, 0)).join(' / ')} mm; a luz entre o aro e a cabeça: ${[0, 1, 2].map(i => pior(i, 1)).join(' / ')} mm${mal.length ? ` — ${mal.length} casos maus: ${mal.slice(0, 5).map(m => m[1]).join(' · ')}` : ''}`);
   }
   // ------------------------------ r5 the cloth ------------------------------
   if (want('r5')) {
