@@ -92,6 +92,10 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
   sombra e o polimento vão com metade do lado.
 - **Um corte escuro no meio de uma forma lisa:** a ilha do uv dobrou-se sobre si mesma e dois lugares da peça leem os mesmos pontos. O `decima` e o `abre`
   recortam sozinhos os triângulos que caem uns sobre os outros (`desdobra`, L-2610).
+- **Uma haste redonda (um cordão, uma borda, um braço) com a figura toda manchada:** a tira que fecha a seção lê a figura inteira ao contrário, e o forno grava-a por cima. A leve de
+  uma varredura fechada leva `varre(…, emenda=True)`: a tira tem o seu lugar (L-2689).
+- **Uma face com a cor da peça ao lado, ou lida da sua própria beira:** nenhum raio lhe chegou, e o ponto foi enchido com o vizinho do atlas. O forno diz quais são («sem raio: chifre 61 %»): a gaiola (`g=`)
+  não alcança a escultura — uma tábua grossa, um casco curvo com poucos lados —, ou a peça está aberta (T-2534).
 - **Um ponto claro entre o ouro e a tinta:** a tinta parava antes da borda do ouro, e a pedra aparecia no meio. A tinta passa por baixo: `T.sob(tinta, ouro)` (L-2611).
 - **Asa, folha e pena grossas ou rasgadas:** o `leve_de` não segura uma chapa fina. Desenhe a frente (`asa_plana` no `grego.py`) e corte-a pelo contorno das pontas (`recorte(…, verso=True)`).
 - **Nada de sorteio solto:** só `np.random.default_rng(semente)` (o `guard.js`, regra 708). A mesma receita dá o mesmo pacote.
@@ -149,6 +153,20 @@ A folha de acanto é uma só: `acanto(largura, altura, lobos=)` desenha, `folha_
 | `trono` | alabastro: o encosto é uma folha de borda ondulada com o lírio dentro, os braços descem numa onda e enrolam-se, o arco de duas curvas na frente | ≤ 20 mil |
 | `grifo` `grifo-esq` | o grifo deitado, sem asas, a crista de plumas, o colar de flores; um olha para +x, o outro para −x, com as mesmas figuras | 5,8 mil |
 | `moldura-gruta` | a rocha pintada em ondas, aberta por baixo (`anc.campo`) | 2,7 mil |
+
+O Estado e o aposento (`povos/classico_estado.py`, o terceiro arquivo do grupo «corte»): marcenaria de cipreste pintada de vermelho, creme e azul entre colunas vermelhas que
+afinam para o pé, com o mar e o jardim dos afrescos do salão nas faces. Tudo vazio, com as âncoras do que se põe em cada coisa; as medidas estão no `planos/vitrine-pecas.md` §5.
+
+| modelo | o que é | triângulos |
+|---|---|---|
+| `estante-arquivo` `tabletes-prateleira` `tabletes` | o herói do gabinete: entre quatro colunas, nove vãos inclinados para as tabuinhas, os três cestos de junco com o seu selo de barro, a crista de ondas; as tabuinhas de um vão; as que estão numa mesa, na sua bandeja | 4,1 · 0,9 · 0,7 mil |
+| `cofre` `estante-tesouro` `folha-tesouro` `pithos` `lingote` `sinete` | o tesouro: o polvo que dorme sobre a tampa selada; os nove nichos pintados; a porta forte dos escudos; o jarro grande; a pele de cobre; o selo na sua corda | 4,6 · 0,1 · 2,6 · 2,8 · 0,3 · 0,9 mil |
+| `mesa-gabinete` `mesa-mapa` `mesa-escriba` | as três mesas de quem governa | 2,7 · 0,6 · 1,4 mil |
+| `cama-casal` `cama` `berco` `banco-cama` e as suas `-roupa` | as camas, e à parte a roupa delas: o colchão, a coberta que cai pelo seu peso, as almofadas | ≤ 2,6 mil |
+| `oratorio` `armario` `arca` `mesa-casa` | o altar dos chifres com a senhora de mãos erguidas; o resto da casa | 3,2 · 1,7 · 0,5 · 1,5 mil |
+
+**A roupa de uma cama** é de todos os povos (`arte/nobre/roupas.py`): `cobre(…)` faz a coberta cair sobre a meia cama, fio a fio e sem esticar — a barra é cortada mais larga, por isso tem dobras —, com a
+cabeça virada (`Pano.vira`) e os cantos do pé cortados para os postes (`corta=`); `almofada(…)` é um saco cheio, franzido na costura, com a cova da cabeça. A alta e a leve vêm do mesmo pano.
 
 A espiral corrida deste povo é uma só, `espirais()` (a altura, o olho e a folha dos cantos), e o lírio também, `lirio(X, Y, ox, oy, tamanho, H, M)`: desenham-se num campo de alturas e passam a um `torno`, a uma `caixa_alta` ou a um `recorte` com as suas máscaras.
 
