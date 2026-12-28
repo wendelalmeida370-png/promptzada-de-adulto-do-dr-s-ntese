@@ -29,6 +29,7 @@ vec3 gpNr; vec3 gpNg; vec3 gpNb; vec3 gpNw; vec3 gpBr; vec3 gpSv; float gpFina; 
 vec3 gpBeira( vec3 c, vec3 b ) { vec3 q = clamp( c + b, vec3( 0.0 ), 2.0 * b ); return max( q * q / ( 4.0 * b ), c * step( b, c ) ); }
 // (between two lips the light walks from flesh to flesh: a crease that narrow is a deep red, never black. What it keeps of the light that falls before it)
 const vec3 gpVk = vec3( 0.34, 0.10, 0.065 );
+vec3 gpVa() { return mix( gpVk, vec3( 1.15, 0.78, 0.62 ), smoothstep( 0.12, 0.50, gpOco ) ); }   // (deep in the middle of the mouth; toward its corner the line lets the skin's own light in, and is gone before it)
 // (what is left of a light after d millimetres of flesh)
 vec3 gpCarne( float d ) { return 0.62 * exp( - d * vec3( 0.21, 0.72, 1.25 ) ) + 0.38 * exp( - d * vec3( 0.62, 2.2, 3.6 ) ); }
 // (a warm light e, its colour drawn back towards gold: the green most, then the blue; a white or a cold one stays what it is)
@@ -75,7 +76,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
   const DIRETA = `{
 		vec3 gpC3 = gpBeira( vec3( dot( gpNr, directLight.direction ), dot( gpNg, directLight.direction ), dot( gpNb, directLight.direction ) ), gpBr );
 		float gpNL = dot( geometryNormal, directLight.direction ), gpNl = dot( gpNm, directLight.direction );
-		reflectedLight.directDiffuse += ( gpC3 * gpSv + gpVf * gpVk * saturate( 0.6 + 0.4 * gpNl ) ) * directLight.color * BRDF_Lambert( material.diffuseColor );
+		reflectedLight.directDiffuse += max( gpC3 * gpSv, gpVf * gpVa() * saturate( 0.6 + 0.4 * gpNl ) ) * directLight.color * BRDF_Lambert( material.diffuseColor );
 		PhysicalMaterial gpS2 = material; gpS2.roughness = gpSeco;
 		// (nearly along the skin, the light behind it, a ripple of the relief would shine a hundred times over: there too the form alone)
 		float gpRa = 1.0 - saturate( dot( gpNm, geometryViewDir ) ); vec3 gpNd = normalize( mix( geometryNormal, gpNm, 0.9 * gpRa * gpRa ) ); gpNd = normalize( gpNd + geometryViewDir * max( 0.0, 0.10 - dot( gpNd, geometryViewDir ) ) ); gpNL = min( dot( gpNd, directLight.direction ), gpNl + 0.12 );
@@ -111,7 +112,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
   // (in a hollow the light has bounced from skin to skin: each bounce takes the blue and leaves the red; so in the shadow a nose throws, beside the lit cheek)
   const COVA = `{
 		vec3 al = min( material.diffuseColor * vec3( 1.15, 1.0, 0.95 ), vec3( 0.9 ) ); float a = pow( gpCeuK, 0.8 ); vec3 gpM3 = max( vec3( a ), ( ( a * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * a + ( 2.7552 * al + 0.6903 ) ) * a );
-		gpM3 = max( mix( gpM3, pow( gpM3, vec3( 0.92, 1.0, 1.02 ) ), 0.8 ), gpVinco * gpVk ); reflectedLight.indirectDiffuse *= gpM3 * ( gpLuz.w > 0.5 ? vec3( 1.0 ) : mix( vec3( 1.24, 1.09, 0.94 ), vec3( 1.15, 1.08, 1.0 ), gpSs ) ); reflectedLight.directDiffuse *= mix( vec3( 1.0 ), gpM3, 0.45 );
+		gpM3 = max( mix( gpM3, pow( gpM3, vec3( 0.92, 1.0, 1.02 ) ), 0.8 ), gpVinco * gpVa() ); reflectedLight.indirectDiffuse *= gpM3 * ( gpLuz.w > 0.5 ? vec3( 1.0 ) : mix( vec3( 1.24, 1.09, 0.94 ), vec3( 1.15, 1.08, 1.0 ), gpSs ) ); reflectedLight.directDiffuse *= mix( vec3( 1.0 ), gpM3, 0.45 );
 		reflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 4.0 ) );
 		// (a flame gilds a skin, it does not bake it: an eye that lives in the hall has taken half of the orange out of its light already, and more of it in the shade, where the night's blue comes back)
 		vec3 gpAl = max( material.diffuseColor, vec3( 0.02 ) ) * RECIPROCAL_PI, gpEd = reflectedLight.directDiffuse / gpAl, gpEi = reflectedLight.indirectDiffuse / gpAl;
