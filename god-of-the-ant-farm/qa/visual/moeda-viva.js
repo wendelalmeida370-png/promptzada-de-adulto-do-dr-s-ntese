@@ -6,7 +6,7 @@
 //   bash qa/navegador.sh node qa/visual/moeda-viva.js filme PASTA             vira.mp4: seis segundos, quadro a quadro pelo relógio da prova (respira, o dedo a inclina, o toque a vira)
 //  v1  o mesmo cunho duas vezes, byte por byte — aos pedaços e de uma vez, e pelo texto da oficina sozinho, como o trabalhador (Worker) o recebe
 //  v2  nenhum ponto quebrado: as alturas são números; na luz, nada branco estourado nem preto morto, em qualquer inclinação; nada desenhado fora do quadro, e acenando nada do corpo se perde
-//  v3  cinco governantes, cinco cunhos: cada um a sua chave e o seu relevo; o mesmo governante, o mesmo cunho; e quem governa agora é quem está na moeda
+//  v3  cinco governantes, cinco cunhos: cada um a sua chave, o seu relevo e o seu cabelo; o mesmo governante, o mesmo cunho; e quem governa agora é quem está na moeda
 //  v4  outro feito, outro verso: a cidade tomada (pela porta da guerra), a batalha ganha, o reinado novo, a grande obra, o porto, o grão, a ferramenta — cada um com as suas palavras,
 //      o mais pesado primeiro, e o que passou deixa a moeda; cada grande obra dos dois tem a sua fachada, e a que outro povo ergueu na cidade tomada não é deles
 //  v5  um save no meio: as mesmas duas faces depois de abrir; a oficina larga o que fazia para o mundo de antes
@@ -18,6 +18,7 @@
 //  v11 a porta para o 3D (por ligar): nada enquanto se bate, e depois as duas texturas, com todas as direções inteiras
 //  v12 o trabalhador que dorme: o que diz logo bom dia bate as duas; o que acorda tarde acha a primeira já batida pela página, e bate a segunda; o que nunca acorda, ou é proibido, não faz falta
 //  v13 cada peça no seu lugar: numa página que se redesenha, com as moedas que forem, nenhuma nasce esquecida, e lembram-se os seis últimos lugares
+//  v14 quanto se desenha de cada vez: em máquinas e páginas rápidas e lentas, o que só respira nunca por alto, nenhum pente entre duas metades, e a peça atirada ao ar cai a tempo, do outro lado
 //  No navegador: p1 quem bate é o trabalhador, fora da página · p2 sozinha respira, poucos graus · p3 vai com o dedo, para o lado do dedo, e a página não corre por baixo dele · p4 a página
 //  redesenhada no meio do gesto não a larga · p5 um toque a vira: a outra face, as outras palavras, um som · p6 fechada, tapada ou fora da tela, nada corre · p7 a quem pediu menos movimento:
 //  parada, inclinada, e responde ao toque · p8 nenhum erro de página, de console ou de módulo · p9 no voo desenha-se metade das linhas, e a peça está onde estava, com a mesma luz
@@ -79,8 +80,10 @@ parte('v3', () => {
   mundo(); const mau = [], diz = [];
   for (const civ of ['romano', 'grego']) {
     const f = povo(civ), K = new Set(), P = []; REIS.forEach((q, i) => { const v = reina(f, i), d = CV.de(f), l = d.lados[0]; if (l.rei !== v.id) mau.push(`${civ}: governa ${v.name}, na moeda está ${l.rei}`); if (!l.t.includes(v.name)) mau.push(`${civ}: a página não diz ${v.name}: «${l.t}»`); K.add(l.k); if (chave(f, 0) !== l.k) mau.push(`${civ}: o mesmo governante, duas chaves`); if ((l.job.t.fem ? 'f' : 'm') !== q[0]) mau.push(`${civ}: ${v.name} com o sexo trocado`); P.push(luz(forja(l.job, 96), 0, 0).out); });
-    if (K.size !== 5) mau.push(`${civ}: cinco governantes, ${K.size} chaves`); let menor = 1; for (let i = 0; i < 5; i++) for (let j = 0; j < i; j++) { let d = 0, n = 0; for (let p = 0; p < P[i].length; p++) { const a = P[i][p], b = P[j][p]; if (!(a >>> 24)) continue; n++; if (Math.abs((a & 255) - (b & 255)) > 24) d++; } menor = Math.min(menor, d / n); }
+    if (K.size !== 5) mau.push(`${civ}: cinco governantes, ${K.size} chaves`); const dif = (X, Y) => { let d = 0, n = 0; for (let p = 0; p < X.length; p++) { if (!(X[p] >>> 24)) continue; n++; if (Math.abs((X[p] & 255) - (Y[p] & 255)) > 24) d++; } return d / n; }; let menor = 1; for (let i = 0; i < 5; i++) for (let j = 0; j < i; j++) menor = Math.min(menor, dif(P[i], P[j]));
     if (menor < 0.12) mau.push(`${civ}: dois governantes quase iguais (${(menor * 100).toFixed(0)}% dos pontos)`); diz.push(`${civ}: os dois mais parecidos diferem em ${(menor * 100).toFixed(0)}% dos pontos`);
+    // (two people of the very same features, men or women: each a head of hair of its own, and not one wig)
+    for (const i of [1, 3]) { reina(f, i); const j = CV.de(f).lados[0].job, c = dif(P[i], luz(forja(Object.assign({}, j, { quem: j.quem + 1 }), 96), 0, 0).out); if (j.quem !== f.leader || c < 0.04) mau.push(`${civ}: duas pessoas da mesma feição com o mesmo cabelo (${(c * 100).toFixed(1)}% dos pontos)`); }
     // (a day later, the same person: the same die, unless the years changed the face)
     const v = reina(f, 1), a = CV.de(f).lados[0]; S().day++; CV.esquece(); if (JSON.stringify(a.job.t) === JSON.stringify(CV.de(f).lados[0].job.t) && chave(f, 0) !== a.k) mau.push(`${civ}: um dia depois, a mesma cara e outra chave (${v.name})`); S().day--;
   }
@@ -195,14 +198,35 @@ parte('v12', () => {
   for (const q of ['cedo', 'tarde', 'nunca', 'proibido']) casa(q); ok('v12 o trabalhador que dorme', !mau.length, `${conta.join('; ')}; ${mau.slice(0, 4).join('; ') || 'as duas faces batidas em todos os casos, e ninguém espera por quem não vem'}`);
 });
 
-// (the places of the pieces: a page drawn again wakes the new ones before it tells the old ones to go; here the elements are plain things)
+// (the table read a second time, in a page of the proof's own: its elements are plain things, and its frames and its clock are held here. pecas: how many grains across the pieces are struck)
+const mesa = pecas => {
+  mundo(); const P = { fila: [], agora: 0 }, H = Object.create(G), L = fs.readFileSync(path.join(ROOT, 'js/cunho-vivo.js'), 'utf8'), texto = pecas ? L.replace('N1 = 352', `N1 = ${pecas}`) : L, classes = { add() {}, remove() {}, toggle() {} }; H.worldHooks = []; if (pecas && texto === L) throw new Error('já não há N1 = 352');
+  const nada = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'style' ? {} : k === 'classList' ? classes : nada), set: () => true, apply: () => nada }), doc = { createElement: () => nada, addEventListener() {}, querySelectorAll: () => [], hidden: false }; let K = null;
+  const Coisa = class { constructor() { this.dataset = {}; this.isConnected = false; this.offsetParent = {}; this.classList = classes; } appendChild() {} addEventListener() {} querySelector() { return null; } closest() { return null; } };
+  new Function('window', 'document', 'customElements', 'HTMLElement', 'requestAnimationFrame', 'cancelAnimationFrame', 'ImageData', 'performance', texto)({ G: H }, doc, { get: () => null, define: (n, c) => { K = c; } }, Coisa, f => P.fila.push(f), () => {}, class {}, { now: () => P.agora });
+  P.V = H.CunhoVivo; P.k = (P.V.palco(povo('grego')).match(/data-k="([^"]+)"/) || [])[1].replace(/&amp;/g, '&'); P.peca = l => { const e = new K(); e.dataset = { lugar: l, k: P.k }; return e; }; return P;
+};
+
+// (the places of the pieces: a page drawn again wakes the new ones before it tells the old ones to go)
 parte('v13', () => {
-  mundo(); const mau = [], H = Object.create(G), texto = fs.readFileSync(path.join(ROOT, 'js/cunho-vivo.js'), 'utf8'); H.worldHooks = []; let K = null; const lixo = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'style' ? {} : k === 'classList' ? { add() {}, remove() {}, toggle() {} } : lixo), set: () => true, apply: () => lixo });
-  const doc = { createElement: () => lixo, addEventListener() {}, querySelectorAll: () => [], hidden: false }; new Function('window', 'document', 'customElements', 'HTMLElement', 'requestAnimationFrame', 'cancelAnimationFrame', texto)({ G: H }, doc, { get: () => null, define: (n, c) => { K = c; } }, class { constructor() { this.dataset = {}; this.isConnected = false; this.offsetParent = {}; this.classList = { add() {}, remove() {}, toggle() {} }; } appendChild() {} addEventListener() {} querySelector() { return null; } closest() { return null; } }, () => 1, () => {});
-  const V = H.CunhoVivo, k = (V.palco(povo('grego')).match(/data-k="([^"]+)"/) || [])[1].replace(/&amp;/g, '&'); const peca = l => { const e = new K(); e.dataset = { lugar: l, k }; return e; }, pagina = (velhas, L) => { const N = L.map(peca); for (const e of velhas) e.isConnected = false; for (const e of N) e.isConnected = true; for (const e of N) e.connectedCallback(); for (const e of velhas) e.disconnectedCallback(); return N; }, falta = L => L.filter(l => !V.visto(l));
+  const mau = [], { V, peca } = mesa(), pagina = (velhas, L) => { const N = L.map(peca); for (const e of velhas) e.isConnected = false; for (const e of N) e.isConnected = true; for (const e of N) e.connectedCallback(); for (const e of velhas) e.disconnectedCallback(); return N; }, falta = L => L.filter(l => !V.visto(l));
   let P = pagina([], ['bolsa', 'grande']); for (const L of [['a', 'b', 'c', 'd', 'e', 'f'], ['a', 'b', 'c', 'd', 'e', 'f'], ['m', 'n', 'o', 'p', 'q', 'r', 's', 't'], ['bolsa']]) { P = pagina(P, L); const q = falta(L); if (q.length) mau.push(`uma página de ${L.length}: sem lugar ${q.join(', ')}`); }
   for (let i = 0; i < 30; i++) P = pagina(P, ['x' + i]); const ficam = [...'abcdefmnopqrst'].concat('bolsa', 'grande', ...Array.from({ length: 30 }, (_, i) => 'x' + i)).filter(l => V.visto(l)); if (ficam.length !== 6 || falta(['x24', 'x25', 'x26', 'x27', 'x28', 'x29']).length) mau.push(`lembra ${ficam.length} lugares: ${ficam.join(' ')}`);
   ok('v13 cada peça no seu lugar', !mau.length, mau.slice(0, 4).join('; ') || 'páginas de uma, seis e oito moedas, redesenhadas: nenhuma nasce esquecida; e lembram-se os seis últimos lugares');
+});
+
+// (how much of the piece each picture draws, where a whole one costs so many milliseconds and the page shows so many pictures a second: ten seconds of breathing, one throw, two seconds after it)
+parte('v14', () => {
+  const mau = [], conta = [];
+  for (const [nome, vez, custo] of [['máquina rápida', 16.7, 2], ['sessenta quadros', 16.7, 6], ['trinta quadros', 33.4, 6], ['telefone lento, dez quadros', 100, 14], ['cinco quadros', 200, 6]]) {
+    const P = mesa(48), W = P.V.oficina(), vira = W.vira, L = []; let antes = null; const e = P.peca('bolsa'); e.isConnected = true; e.connectedCallback();
+    W.vira = (a, b, x, y, out, larga, o) => { const c = o ? o.campo : -1; P.agora += custo * (c < 0 ? 1 : 0.53); const q = P.V.visto('bolsa'); L.push({ c, t: P.agora, salto: antes ? Math.max(Math.abs(q.a - antes.a), Math.abs(q.b - antes.b)) : 0, no: q.z > 0 || Math.abs(q.a) > 0.4 }); antes = { a: q.a, b: q.b }; return vira(a, b, x, y, out, larga, o); };
+    let hora = 0; const anda = seg => { const fim = hora + seg * 1000; while (hora < fim) { hora = Math.max(hora + vez, P.agora); P.agora = hora; const Q = P.fila.splice(0); for (const f of Q) f(hora); } }; anda(3); const n0 = L.length; anda(10); const calma = L.slice(n0); P.V.vira('bolsa', 1); const n1 = L.length; anda(0.45); const voo = L.slice(n1); anda(2.5); const fica = L.slice(-6);
+    const n = c => calma.filter(q => q.c === c).length, gasto = calma.reduce((s, q) => s + custo * (q.c < 0 ? 1 : 0.53), 0) / 10, diz = `${nome}: a respirar ${n(-1)} inteiros e ${n(0) + n(1)} metades (${gasto.toFixed(0)} ms por segundo), no ar ${voo.length} quadros, ${voo.filter(q => q.c === 2).length} por alto`; conta.push(diz);
+    if (n(2)) mau.push(`${nome}: a respirar, ${n(2)} quadros por alto`); if (fica.some(q => q.c === 2)) mau.push(`${nome}: pousada, e ainda por alto`); const pente = L.filter(q => q.c >= 0 && q.c < 2 && q.salto > 0.0121); if (pente.length) mau.push(`${nome}: ${pente.length} metades com um pente (a moeda andou ${Math.max(...pente.map(q => q.salto)).toFixed(3)} entre as duas)`);
+    if (!calma.length || !voo.length) mau.push(nome + ': nada se desenhou'); if (custo < 3 && L.some(q => q.c >= 0)) mau.push(nome + ': metades onde o inteiro cabe'); if (vez >= 200 && L.some(q => q.c >= 0)) mau.push(nome + ': metades numa página que tem tempo'); if (vez < 40 && custo > 3 && (n(-1) > calma.length * 0.1 || voo.filter(q => q.c < 0).length > 1)) mau.push(`${nome}: ${n(-1)} inteiros de ${calma.length} a respirar, e ${voo.filter(q => q.c < 0).length} no ar, onde só cabe metade`); if (P.V.visto('bolsa').f !== 1 || P.V.visto('bolsa').z) mau.push(nome + ': atirada ao ar, e três segundos depois não está pousada do outro lado'); if (gasto > 180) mau.push(`${nome}: ${gasto.toFixed(0)} ms em cada segundo`);
+  }
+  ok('v14 quanto se desenha de cada vez', !mau.length, `${conta.join('; ')}; ${mau.slice(0, 4).join('; ') || 'só o que voa se desenha por alto'}`);
 });
 
 // ------------------------------ the sheets for the eye ------------------------------
@@ -217,10 +241,10 @@ const folha = (file, D, cols, jobs) => {
 };
 if (modo === 'folha') {
   const OUT = path.resolve(process.argv[3] || '.'); fs.mkdirSync(OUT, { recursive: true }); mundo(); const r = povo('romano'), g = povo('grego');
-  const F = (c, v) => CV.de(c).lados[v].job, alvo = G.Fac.settlementsOf(g.id)[0], careca = f => { for (let k = 0; k < gente(f).length; k++) { reina(f, 2, k); if (F(f, 0).t.calvo === 2) return; } }; reina(g, 1); careca(r); S().day = 60; alvo.origFac = r.id; alvo.conq = 58; CV.esquece(); console.log(`o grego de ${REIS[1][1]} anos, ${CV.feito(g).t}; o romano de ${REIS[2][1]}, o Coliseu`);
+  const F = (c, v) => CV.de(c).lados[v].job, alvo = G.Fac.settlementsOf(g.id)[0], acha = (f, i, c) => { const n = gente(f).length; for (let k = 0; k < n; k++) { reina(f, i, i + k); if (c(F(f, 0).t)) return; } }, moco = f => acha(f, 0, t => !t.barba && !t.calvo), barbudo = f => acha(f, 1, t => t.barba === 3), careca = f => acha(f, 2, t => t.calvo === 2); barbudo(g); careca(r); S().day = 60; alvo.origFac = r.id; alvo.conq = 58; CV.esquece(); console.log(`o grego de ${REIS[1][1]} anos, ${CV.feito(g).t}; o romano de ${REIS[2][1]}, o Coliseu`);
   const obra = { peca: 'verso', povo: 'romano', feito: 'obra', fachada: CV.fachada(G.Forma.of('maravilha', 'romano', 10)), semente: 'obra' };
   folha(path.join(OUT, 'folha.png'), 360, 4, [F(g, 0), F(g, 1), F(r, 0), obra, F('egipcio', 0), F('egipcio', 1), F('nordico', 0), F('nordico', 1), F('asteca', 0), F('asteca', 1), { peca: 'manta', lado: 0, semente: 'm' }, { peca: 'manta', lado: 1, semente: 'm' }, F('classico', 0), F('classico', 1), Object.assign({}, F(r, 0), { mat: 'ouro' }), { peca: 'verso', povo: 'grego', feito: 'porto', semente: 'p' }]);
-  const L = []; for (const f of [g, r]) REIS.forEach((q, i) => { if (i === 2) careca(f); else reina(f, i); L.push(F(f, 0)); }); folha(path.join(OUT, 'reis.png'), 360, 5, L); process.exit(0);
+  const L = []; for (const f of [g, r]) REIS.forEach((q, i) => { if (i === 0) moco(f); else if (i === 1) barbudo(f); else if (i === 2) careca(f); else reina(f, i); L.push(F(f, 0)); }); folha(path.join(OUT, 'reis.png'), 360, 5, L); process.exit(0);
 }
 // ------------------------------ in the page ------------------------------
 if (modo === 'tela' || modo === 'filme') (async () => {
@@ -232,8 +256,9 @@ if (modo === 'tela' || modo === 'filme') (async () => {
   const nova = async filme => {
     const p = await b.newPage(PC ? { viewport: { width: 1280, height: 860 } } : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); p.setDefaultTimeout(240000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.text().slice(0, 200)); });
     await p.setContent(`<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style><style>html,body{margin:0;height:100%;background:radial-gradient(120% 90% at 30% 10%,#7b8b86,#46554a 45%,#1f261f)!important}</style></head><body><div id="inc-root"><div id="inc-card" class="panel diario"></div></div></body></html>`, { waitUntil: 'commit' });
-    // (the film goes by its own clock: a frame of the page when the proof says so, a thirtieth of a second each, however slow the machine is)
-    if (filme) await p.evaluate(() => { let Q = [], t = 0; window.requestAnimationFrame = f => Q.push(f); window.cancelAnimationFrame = () => { Q = []; }; window.__anda = ms => { t += ms; const L = Q; Q = []; for (const f of L) f(t); for (const a of document.getAnimations()) { a.pause(); a.currentTime = Math.min((a.currentTime || 0) + ms, a.effect.getComputedTiming().endTime); if (a.currentTime >= a.effect.getComputedTiming().endTime) a.finish(); } }; });
+    // (the film goes by its own clock: a frame of the piece when the proof says so, a thirtieth of a second each, however slow the machine is. The mint's slices are not held: on a full machine
+    // the page strikes by itself, and with its frames held it would wait for ever)
+    if (filme) await p.evaluate(() => { let Q = [], t = 0; const R = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => (f.name === 'quadro' ? Q.push(f) : R(f)); window.cancelAnimationFrame = () => { Q = []; }; window.__anda = ms => { t += ms; const L = Q; Q = []; for (const f of L) f(t); for (const a of document.getAnimations()) { a.pause(); a.currentTime = Math.min((a.currentTime || 0) + ms, a.effect.getComputedTiming().endTime); if (a.currentTime >= a.effect.getComputedTiming().endTime) a.finish(); } }; });
     for (const c of ['window.G=window.G||{};', le('js/util.js'), 'window.__sons=[];G.Moeda={de:x=>x,src:M=>M.svg,grande:()=>null};G.Audio={ui:(n,o)=>{__sons.push(n+" "+(o&&o.mat||""))}};', le('js/cunho-vivo.js'), 'G.CunhoVivo.de=m=>m.P;']) await p.addScriptTag({ content: c });
     await p.evaluate(C => { window.__C = C; for (const q of C) for (const m of [q.M, q.g]) if (m) G.CunhoVivo.palco(m, { lugar: 'x' }); window.__poe = h => { document.getElementById('inc-card').innerHTML = window.__h = h; }; window.__abre = i => __poe(`<button class="x">×</button><div class="ic-head"><div><h3>Diário de Vida</h3><div class="sub">${C[i].quem}</div></div></div>${C[i].h}`); }, casos); return p;
   };
