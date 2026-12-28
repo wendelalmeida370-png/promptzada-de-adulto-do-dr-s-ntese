@@ -3,7 +3,7 @@
 # abertura do jogo (js/abertura.js, D-1079), em WebP: a larga (16:9, o PC e o tablete) e a alta (9:16, o meio da mesma fotografia: o celular),
 # cada conjunto debaixo do seu peso — a mesma qualidade para as doze, a maior que cabe —, e o js/capa.js, o que a abertura precisa de saber
 # delas antes de as ver: a hora de cada uma, onde fica o trono, as cores da sala enquanto a figura não chega, e onde estão as chamas.
-#   python arte/capa/corta.py PASTA [--jogo PASTA_DO_JOGO] [--larga 1920] [--alta 1440] [--mb 2.95] [--mb-alta 1.2] [--ver FOLHA.jpg] [--so-dados]
+#   python arte/capa/corta.py PASTA [--jogo PASTA_DO_JOGO] [--larga 1920] [--alta 1440] [--mb 2.95] [--mb-alta 1.45] [--ver FOLHA.jpg] [--so-dados]
 #   (--q N, --q-alta N: começa por essa qualidade em vez de a procurar)
 # A PASTA tem <povo>-dia.png e <povo>-noite.png (16:9; nunca se amplia o que é menor) e o fotos.json (arte/capa/medidas.js: as horas, o trono e
 # as chamas de cada sala, na fração da fotografia). Precisa do Pillow (com WebP) e do NumPy.
@@ -16,7 +16,7 @@ HORAS = ['noite', 'dia']
 ap = argparse.ArgumentParser(description='as figuras da abertura, das doze fotografias')
 ap.add_argument('pasta'); ap.add_argument('--jogo', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 ap.add_argument('--larga', type=int, default=1920); ap.add_argument('--alta', type=int, default=1440)
-ap.add_argument('--mb', type=float, default=2.95); ap.add_argument('--mb-alta', type=float, default=1.2)
+ap.add_argument('--mb', type=float, default=2.95); ap.add_argument('--mb-alta', type=float, default=1.45)
 ap.add_argument('--q', type=int, default=0); ap.add_argument('--q-alta', type=int, default=0); ap.add_argument('--ver'); ap.add_argument('--so-dados', action='store_true')
 A = ap.parse_args(); SAI = os.path.join(A.jogo, 'capa'); DADOS = os.path.join(A.jogo, 'js', 'capa.js')
 
