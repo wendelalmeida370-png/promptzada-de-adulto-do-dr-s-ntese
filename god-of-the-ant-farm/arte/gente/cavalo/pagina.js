@@ -10,9 +10,9 @@
   function abre(j, buf) {
     const m = { n: j.pontos, ossos: j.ossos, I: Object.fromEntries(j.ossos.map((a, i) => [a, i])) };
     for (const a in j.listas) { const l = j.listas[a], q = new TIPO[a](buf, l.inicio, l.por * l.quantos); m[a === 'n' ? 'normal' : a] = ESC[a] ? Float32Array.from(q, x => x * ESC[a]) : q; }
-    const n = m.n, w = new Float32Array(4 * n); for (let p = 0; p < n; p++) { let s = 0; for (let k = 0; k < 4; k++) s += m.w[p * 4 + k]; for (let k = 0; k < 4; k++) w[p * 4 + k] = m.w[p * 4 + k] / s; } m.w = w;
+    const n = m.n, w = new Float32Array(4 * n); for (let p = 0; p < n; p++) { let s = 0; for (let k = 0; k < 4; k++) s += m.w[p * 4 + k]; for (let k = 0; k < 4; k++) w[p * 4 + k] = m.w[p * 4 + k] / s; } m.w = w; m.tp = new Uint8Array(n); for (let p = 0; p < n; p++) { let x = 0; for (let k = 0; k < 4; k++) if (m.i[p * 4 + k] === m.I.topete1 || m.i[p * 4 + k] === m.I.topete2) x += w[p * 4 + k]; m.tp[p] = x > .3 ? 1 : 0; }
     m.pele = 0; while (m.pele < n && m.reg[m.pele] !== 255) m.pele++;  // (the skin comes first: eyes and hair take no correction)
-    m.regioes = j.regioes.map((bs, r) => ({ b: bs.map(a => m.I[a]), G: Float64Array.from(j.chamadas[r].flat()) })); m.obras = j.obras; m.nf = m.F.length / n / 3; m.no = m.O.length / n; m.ch = new Float64Array(5 * m.nf); m.ob = new Float64Array(2 * m.no); m.q = new Float64Array(72); m.M = new Float64Array(12); m.n0 = saidas(m); return m;
+    m.regioes = j.regioes.map((bs, r) => ({ b: bs.map(a => m.I[a]), G: Float64Array.from(j.chamadas[r].flat()) })); m.obras = j.obras; m.nf = m.F.length / n / 3; m.no = m.O.length / n; m.pelo = j.pelo; m.ch = new Float64Array(6 * m.nf); m.ob = new Float64Array(2 * m.no); m.q = new Float64Array(72); m.M = new Float64Array(12); m.n0 = saidas(m); return m;
   }
   /** The ways out of the bare form (by the angles of the faces): the works push along these. */
   function saidas(m) {
@@ -32,16 +32,17 @@
     for (let b = 0; b < 72; b++) { const p = PAI[b]; if (p < 0) { q[b] = 0; continue; } const P = p * 9, B = b * 9; q[b] = atan2(R[P + 2] * R[B + 1] + R[P + 5] * R[B + 4] + R[P + 8] * R[B + 7], R[P + 2] * R[B + 2] + R[P + 5] * R[B + 5] + R[P + 8] * R[B + 8]); }
     // what the joints of each region call: a line and its bend, for each of the shapes
     for (let r = 0; r < 5; r++) { const { b, G } = m.regioes[r], nb = b.length; for (let k = 0; k < nf; k++) { let x = G[k]; for (let i = 0; i < nb; i++) { const u = q[b[i]]; x += u * G[(1 + i) * nf + k] + u * u * G[(1 + nb + i) * nf + k]; } ch[r * nf + k] = x; } }
+    for (let k = 0; k < nf; k++) ch[5 * nf + k] = m.pelo.vezes * a[m.pelo.ajuste + k];  // (the hair's shapes are called by the air)
     // the works, left and right: breath, nostrils, lids, breast, triceps, buttock, thigh, belly, the shiver; and the two that the thigh and the shin call
     for (let l = 0; l < 2; l++) { const o = l * no, L = l ? 'D' : 'E', fe = q[I['femur' + L]], ti = q[I['tibia' + L]]; ob[o] = (a[0] - .3) * 1.4; ob[o + 1] = a[1]; ob[o + 2] = a[2 + l]; for (let k = 0; k < 4; k++) ob[o + 3 + k] = (a[4 + k * 2 + l] - .15) * 1.5; ob[o + 7] = a[12]; ob[o + 8] = a[13]; ob[o + 9] = lim((-fe - .20) / .38); ob[o + 10] = lim((ti - .45) / .6) * lim((fe + .35) / .35); }
     const v = m.v, F = m.F, O = m.O, n0 = m.n0, w = m.w, bi = m.i, reg = m.reg, M = m.M, nn = m.normal, tg = m.tg;
     for (let p = 0, e = 0; p < m.n; p++, e += 3) {
       let x = v[e], y = v[e + 1], z = v[e + 2]; const r = reg[p];
-      if (r < 5) { const o = r * nf; for (let k = 0, f = e * nf; k < nf; k++, f += 3) { const c = ch[o + k]; x += c * F[f]; y += c * F[f + 1]; z += c * F[f + 2]; } }
+      if (r < 6) { const o = r * nf; for (let k = 0, f = e * nf; k < nf; k++, f += 3) { const c = ch[o + k]; x += c * F[f]; y += c * F[f + 1]; z += c * F[f + 2]; } }
       if (p < m.pele) { let d = 0; const o = v[e] >= 0 ? 0 : no; for (let k = 0, f = p * no; k < no; k++) d += ob[o + k] * O[f + k]; x += d * n0[e]; y += d * n0[e + 1]; z += d * n0[e + 2]; }
       M.fill(0); for (let k = 0; k < 4; k++) { const u = w[p * 4 + k]; if (!u) continue; const b = bi[p * 4 + k], B = b * 9, D = b * 3; for (let i = 0; i < 9; i++) M[i] += u * R[B + i]; M[9] += u * t[D]; M[10] += u * t[D + 1]; M[11] += u * t[D + 2]; }
       V[e] = M[0] * x + M[1] * y + M[2] * z + M[9]; V[e + 1] = M[3] * x + M[4] * y + M[5] * z + M[10]; V[e + 2] = M[6] * x + M[7] * y + M[8] * z + M[11];
-      if (N) gira(M, nn, N, e); if (T) gira(M, tg, T, e);
+      if (N) { gira(M, nn, N, e); if (m.tp[p] && N[e + 1] < 0) { N[e] = -N[e]; N[e + 1] = -N[e + 1]; N[e + 2] = -N[e + 2]; } } if (T) gira(M, tg, T, e);  // (blown over the poll the forelock shows its other side)
     }
     return V;
   }

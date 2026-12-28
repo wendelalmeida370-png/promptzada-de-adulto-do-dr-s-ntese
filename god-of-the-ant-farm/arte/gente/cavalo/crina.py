@@ -48,19 +48,25 @@ def mecha(c, P, G, raizes, w, grosso, rng, m, k=3, larg=1., folga=.004, q=4, so=
     if c is not None: Z = S[2:].reshape(-1, 3); D, g = _campo(c, Z); Z = Z + g * np.clip(folga - D, 0, .03)[:, None]; S[2:] = Z.reshape(n - 2, m, 3); S[2:-1] = .25 * S[1:-2] + .5 * S[2:-1] + .25 * S[3:]
     # (as many strands as cover the lock twice over: a page has few, each a flat lock as broad as those it stands for)
     l = larg * 2.3 * w / m * rng.uniform(.65, 1.35, m) * np.interp(u, [0, .12, .7, 1], [.8, 1.1, 1, .8])[:, None]; r = fios(S, nrm(N[:, None] + B[:, None] * (d * .55 + b * .35)[:, None]), l, l * (.30 if m < 9 else .60), q, so=so, ponta=.40)
-    r['m'] = r['t'] * comp * np.minimum(fim, 1)[r['fio']]; r['tom'] = (1 + .10 * rng.normal(0, 1, k))[j][r['fio']] * (1 + .10 * rng.normal(0, 1, m))[r['fio']] * (.88 + .26 * r['t'] ** 1.3); return r
+    r['m'] = r['t'] * comp * np.minimum(fim, 1)[r['fio']]; r['t0'] = r['m'] / comp; r['tom'] = (1 + .10 * rng.normal(0, 1, k))[j][r['fio']] * (1 + .10 * rng.normal(0, 1, m))[r['fio']] * (.88 + .26 * r['t'] ** 1.3); return r
+
+
+def sopra(g, rng, abre, dirw, amp, onda=.55, cedo=0., largo=.30, e0=1.5, rabo=False):
+    """What moves a lock by itself, over and above the bones: g['sop'], six shapes (n, 6, 3), metres when full. The first three are the tail's, the other three the mane's and the forelock's: how the wind of the way opens the lock (abre: the way each of its stations goes, whole), and a wave that runs down it, told by its two quarters (dirw: the way it swings; amp: how far). No two locks go as far or at the same moment."""
+    n = len(abre); j = np.clip(g['t0'] * (n - 1), 0, n - 1); i = np.minimum(j.astype(int), n - 2); u = (j - i)[:, None]; em = lambda a: a[i] * (1 - u) + a[i + 1] * u; d = g['m'] + cedo; e = np.clip((d - .5 * cedo) / largo, 0, 1.30)[:, None] ** e0; so = np.clip(1 + .25 * rng.normal(0, 1, g['fio'].max() + 1), .5, 1.6)[g['fio']][:, None]; k = 2 * math.pi / onda; fase = rng.uniform(0, 2 * math.pi); q = g['sop'] = np.zeros((len(d), 6, 3)); o = 0 if rabo else 3
+    q[:, o] = em(abre) * e * so; w = em(dirw) * e * amp * so ** .5; q[:, o + 1] = w * np.cos(k * d - fase)[:, None]; q[:, o + 2] = w * np.sin(k * d - fase)[:, None]
 
 
 def _junta(L):
     o = 0; out = {}
     for m, dono in L:
-        n = len(m['v']); m = dict(m, dono=np.broadcast_to(np.asarray(dono, float), (n,)), f=m['f'] + o); m.setdefault('m', m['t'] * .3); m.setdefault('tom', np.ones(n)); m.setdefault('lg', np.zeros((n, 3))); m.pop('fio', None); o += n
+        n = len(m['v']); m = dict(m, dono=np.broadcast_to(np.asarray(dono, float), (n,)), f=m['f'] + o); m.setdefault('m', m['t'] * .3); m.setdefault('tom', np.ones(n)); m.setdefault('lg', np.zeros((n, 3))); m.setdefault('sop', np.zeros((n, 6, 3))); [m.pop(a, None) for a in ('fio', 't0')]; o += n
         for a, x in m.items(): out.setdefault(a, []).append(x)
     return {a: np.concatenate(x) for a, x in out.items()}
 
 
 # ---- the mane, from the withers to the poll
-COMPRIDA = lambda u: np.interp(u, [0, .06, .16, .32, .58, .80, .92, 1], [.085, .130, .190, .245, .275, .262, .215, .165])  # (how long it is along the crest: short on the withers, longest at the middle of the neck, short again behind the ears)
+COMPRIDA = lambda u: np.interp(u, [0, .06, .16, .32, .58, .80, .92, 1], [.090, .145, .225, .300, .340, .318, .250, .180])  # (how long it is along the crest: short on the withers, longest at the middle of the neck, short again behind the ears)
 def _mechas():
     """The locks: where each is born along the crest, how much of the crest it gathers, its length, half breadth, how far over the skin it rides, its side (1 the animal's right, where the mane falls; -1 the few that stay on the left), how it strays along the neck, its smaller locks. By a table of its own, so it is the same mane every day."""
     r = np.random.default_rng(23); L = []
@@ -86,7 +92,7 @@ def crina(c, M, est, H, semente=7, m=24, n=34, q=6, so=None, olho=None):
     for i, a in enumerate(A):  # (the low ones are born first, the high ones lie over their edges)
         mm = max(int(round(m * (w[i] / .024) ** .8)), 3 if pagina else 4 if a[7] > 1 else 1); x = np.linspace(-1, 1, mm) if mm > 1 else np.zeros(1); ra, ta, ua, sa = base(u[i] + junta[i] * .8 * x); R = ra + sa * (lado[i] * rng.uniform(-.010, .010, mm))[:, None] - ua * .004
         direto = np.dot(nrm(np.cross(nrm(P[6, i] - P[4, i]), G[5, i])), ta[mm // 2]) > 0; g = mecha(c, P[:, i], G[:, i], R[::1 if direto else -1], w[i], .004 + .15 * w[i], rng, mm, k=a[7] if not pagina else min(a[7], 2), q=q, so=so, comp=comp[i], folga=.0032 + alto[i] * .55 + perto[i], onda=.004 + .024 * comp[i], larg=1.45 if pagina else 1.)
-        uf = np.clip(u[i] + junta[i] * .8 * x, 0, 1)[::1 if direto else -1]; g['tom'] = g['tom'] * (.80 + 12 * min(alto[i], .015)); out.append((g, uf[g['fio']] + (10 if lado[i] < 0 else 0)))  # (each strand hangs from its own root)
+        uf = np.clip(u[i] + junta[i] * .8 * x, 0, 1)[::1 if direto else -1]; g['tom'] = g['tom'] * (.80 + 12 * min(alto[i], .015)); be = rng.uniform(0, 6.28); sopra(g, rng, G[:, i] * rng.uniform(.030, .070) - tg[i] * rng.uniform(.03, .13), G[:, i] * .35 * math.cos(be) + tg[i] * math.sin(be), rng.uniform(.012, .024)); out.append((g, uf[g['fio']] + (10 if lado[i] < 0 else 0)))  # (each strand hangs from its own root)
     # the roots: short hair born on the whole breadth of the crest, most of it a little to the left, rising aslant and going over to lie on the locks; and what has just grown, that stands
     for quantos, L0, sobe, tomba, fino in ((7.4 if pagina else 17, .105, .50, 1., 1.), (0 if pagina else 15, .028, 1.0, .75, .34)):
         mm = int(m * quantos)
@@ -99,7 +105,7 @@ def crina(c, M, est, H, semente=7, m=24, n=34, q=6, so=None, olho=None):
     for x0, s0, L, w_, desvio, alto, k in ((-.013, .006, .205, .017, -.30, .005, 3), (.012, .004, .225, .018, .26, .006, 3), (-.002, .000, .275, .019, -.05, .011, 3), (.007, -.012, .250, .012, .13, .016, 2), (-.010, -.014, .300, .011, -.17, .017, 2), (.017, -.004, .165, .009, .46, .010, 2), (-.019, -.002, .150, .008, -.52, .010, 2)):
         mm = max(int(round(m * (w_ / .020))), 2 if pagina else 6); p0 = R @ H(.014 + s0, .002, x0) + t0; P2, G2 = cai(c, p0[None], (fr * .62 + fo * (.42 + 12 * alto) + X * desvio)[None], np.array([L]), np.array([alto]), rng.uniform(.35, .6, 1), rng.uniform(0, 1, 1), n=n, peso=.15, leva=X * desvio * .45); x = np.linspace(-1, 1, mm); rz = np.array([R @ H(.008 + s0 + .010 * math.sin(i * 2.4), -.004, x0 + .012 * z) + t0 for i, z in enumerate(x)])
         if np.dot(nrm(np.cross(P2[6, 0] - P2[4, 0], G2[5, 0])), X) < 0: rz = rz[::-1]
-        g = mecha(c, P2[:, 0], G2[:, 0], rz, w_, .0065, rng, mm, k=k if not pagina else 1, q=q, so=so, comp=L, folga=.003 + alto * .4, onda=.006, curto=.30, abre=.6, larg=1.3 if pagina else 1.); out.append((g, 2.))
+        g = mecha(c, P2[:, 0], G2[:, 0], rz, w_, .0065, rng, mm, k=k if not pagina else 1, q=q, so=so, comp=L, folga=.003 + alto * .4, onda=.006, curto=.30, abre=.6, larg=1.3 if pagina else 1.); sopra(g, rng, X * (-.60 * ((P2[:, 0] - p0) @ X) + rng.uniform(-.008, .008) * np.linspace(0, 1, n))[:, None] + fo * rng.uniform(.006, .018), np.tile(X * .8 + fo * .3, (n, 1)), rng.uniform(.010, .018), largo=.12, e0=1.); out.append((g, 2.))  # (the wind that puts it back over the poll gathers it: it goes between the ears)
     # the lashes of the upper lid: a row of long stiff hairs, out and down, longest past the middle
     if olho:
         mm = 9 if pagina else 34
@@ -117,19 +123,19 @@ def cauda(c, M, ossos, semente=11, m=24, n=44, q=6, so=None):
     def tubo(y, rx, rz):
         """A closed body round the heart of the tail: y from 0 to 1 along it."""
         k = len(y); ax = np.where(y[:, None] < 0, ln(0.) + (ln(.01) - ln(0.)) * 100 * y[:, None] * tot, ln(np.clip(y, 0, 1) * tot)); tg = nrm(np.gradient(ax, axis=0)); N = np.cross(np.tile(X, (k, 1)), tg); a = np.linspace(0, 2 * math.pi, 8 if pagina else 16, endpoint=False); e = len(a); i = np.arange(k - 1)[:, None] * e + np.arange(e); j = np.arange(k - 1)[:, None] * e + (np.arange(e) + 1) % e
-        return dict(v=(ax[:, None] + rx[:, None, None] * np.cos(a)[None, :, None] * X + rz[:, None, None] * np.sin(a)[None, :, None] * N[:, None]).reshape(-1, 3), f=np.stack([i, i + e, j + e, j], -1).reshape(-1, 4), t=np.repeat(np.clip(y, 0, 1), e), tg=np.repeat(tg, e, 0), tom=np.full(k * e, .62))
+        return dict(v=(ax[:, None] + rx[:, None, None] * np.cos(a)[None, :, None] * X + rz[:, None, None] * np.sin(a)[None, :, None] * N[:, None]).reshape(-1, 3), f=np.stack([i, i + e, j + e, j], -1).reshape(-1, 4), t=np.repeat(np.clip(y, 0, 1), e), tg=np.repeat(tg, e, 0), tom=np.full(k * e, .62), sop=np.concatenate([((rx[:, None, None] * np.cos(a)[None, :, None] * X + rz[:, None, None] * np.sin(a)[None, :, None] * N[:, None]) * (.8 * np.clip((y - .12) / .5, 0, 1) ** 1.5)[:, None, None]).reshape(-1, 1, 3), np.zeros((k * e, 5, 3))], 1))
     LX, LZ = lambda y: np.interp(y, [0, .10, .26, .50, .75, 1.], [.030, .042, .064, .083, .086, .078]), lambda y: np.interp(y, [0, .10, .26, .50, .75, 1.], [.028, .038, .054, .068, .070, .064])  # (half its breadth from behind, half its depth from the side)
     y = np.linspace(-.05, .30, 16); out.append((tubo(y, np.interp(y, [-.05, 0, .1, .30], [.030, .030, .024, .012]), np.interp(y, [-.05, 0, .1, .30], [.028, .028, .022, .011])), 3.)); y = np.linspace(.08, .74, 14 if pagina else 22); g = np.interp(y, [.08, .2, .55, .74], [.45, .62, .54, .06]); out.append((tubo(y, LX(y) * g, LZ(y) * g), 3.))  # (under the strands one body of hair, so that no gap between them opens on the dark)
     # the locks: a ring round the heart, each born over a stretch of the dock, the outer ones from its top; ang: from behind (0) round by the side
-    MECHAS_ = [(ang + rng.uniform(-.2, .2), u0, ate, w, dentro) for ang, u0, ate, w, dentro in ((-2.5, .02, .86, .030, .98), (-1.75, .00, 1.0, .034, 1.0), (-1.05, .01, .80, .028, 1.05), (-.45, .00, .93, .033, 1.0), (.15, .01, 1.0, .036, 1.04), (.75, .00, .84, .030, 1.0), (1.35, .015, .96, .033, 1.03), (2.0, .00, .78, .029, .98), (2.65, .02, .92, .031, .96), (-3.05, .06, 1.0, .032, .92),
-        (-2.2, .15, .97, .034, .70), (-1.3, .18, .88, .032, .74), (-.2, .16, 1.0, .036, .72), (.95, .20, .94, .034, .72), (1.75, .17, 1.0, .034, .70), (2.9, .14, .90, .034, .68), (-.7, .24, .98, .036, .42), (1.2, .26, 1.0, .036, .40), (2.4, .24, .96, .034, .42),
+    MECHAS_ = [(ang + rng.uniform(-.2, .2), u0, ate, w, dentro) for ang, u0, ate, w, dentro in ((-2.5, .02, .76, .030, .98), (-1.75, .00, .90, .034, 1.0), (-1.05, .01, .72, .028, 1.05), (-.45, .00, .83, .033, 1.0), (.15, .01, .92, .036, 1.04), (.75, .00, .75, .030, 1.0), (1.35, .015, .87, .033, 1.03), (2.0, .00, .70, .029, .98), (2.65, .02, .82, .031, .96), (-3.05, .06, .90, .032, .92),
+        (-2.2, .15, .97, .034, .70), (-1.3, .18, .84, .032, .74), (-.2, .16, .98, .036, .72), (.95, .20, .90, .034, .72), (1.75, .17, .96, .034, .70), (2.9, .14, .86, .034, .68), (-.7, .24, 1.0, .036, .42), (1.2, .26, 1.0, .036, .40), (2.4, .24, 1.0, .034, .42),
         (-1.5, .02, .62, .014, 1.14), (.5, .03, .70, .016, 1.16), (1.9, .02, .58, .014, 1.12), (-.1, .05, .88, .013, 1.18), (-2.0, .10, .90, .012, 1.16), (1.1, .12, .98, .012, 1.17))]
     for i, (ang, u0, ate, w, dentro) in enumerate(MECHAS_):
         if pagina and i in (19, 21, 23): continue
         y = np.linspace(u0, ate, n); ax = ln(y * tot); tg = nrm(np.gradient(ax, axis=0)); N = np.cross(np.tile(X, (n, 1)), tg); N *= -np.sign(N[:, 2:] + 1e-9); t = np.linspace(0, 1, n); an = ang + (.34 * np.sin(2.4 * t + i * 1.7) + rng.uniform(-.25, .25)) * t; e = np.clip(t / .3, 0, 1); e = e * e * (3 - 2 * e); fase = rng.uniform(0, 6.28)
         rad = nrm(np.sin(an)[:, None] * X + np.cos(an)[:, None] * N); fecha = np.interp(y, [.60, .85, 1.0], [1, .92, .80]); P = ax + X * (((.016 * (1 - e) + e * LX(y) * .74 * dentro) * np.sin(an)) * fecha + .016 * np.sin(4.6 * t * ate + fase) * t ** 1.3)[:, None] + N * (((.016 * (1 - e) + e * LZ(y) * .74 * dentro) * np.cos(an)) * fecha + .012 * np.sin(5.2 * t * ate + fase * 1.7) * t ** 1.3)[:, None]
         mm = max(int(round(m * (w / .028) ** .8)), 3 if pagina else 5); z = np.linspace(-1, 1, mm); b0 = nrm(np.cross(nrm(np.gradient(P, axis=0)), rad)); Rz = P[0] + b0[0] * (z * w * .55)[:, None] - rad[0] * (.010 * z ** 2)[:, None] + tg[0] * (rng.uniform(0, .13, mm) * (u0 > .1) + rng.uniform(0, .03, mm))[:, None]
-        g = mecha(None, P, rad, Rz, w, .012, rng, mm, k=(2 if i > 18 else 3 if i % 3 else 4) if not pagina else 2, q=q, so=so, comp=(ate - u0) * tot, onda=.011, curto=.26, abre=.50, solta=.50, ponta=.09, larg=1.35 if pagina else 1.); g['t'] = u0 + g['m'] / tot; g['tom'] = g['tom'] * (.80 if dentro < .5 else .92 if dentro < .9 else 1.); out.append((g, 3.))
+        g = mecha(None, P, rad, Rz, w, .012, rng, mm, k=(2 if i > 18 else 3 if i % 3 else 4) if not pagina else 2, q=q, so=so, comp=(ate - u0) * tot, onda=.011, curto=.26, abre=.50, solta=.50, ponta=.09, larg=1.35 if pagina else 1.); be = rng.uniform(0, 6.28); lx = (rad @ X)[:, None] * X; sopra(g, rng, (lx * .55 + (rad - lx) * 1.15) * rng.uniform(.6, 1.35) * (.066 if dentro > .9 else .046 if dentro > .5 else .026), N * math.cos(be) + X * .7 * math.sin(be), rng.uniform(.018, .034), onda=.60, cedo=u0 * tot + .12, largo=.80, rabo=True); g['t'] = u0 + g['m'] / tot; g['tom'] = g['tom'] * (.80 if dentro < .5 else .92 if dentro < .9 else 1.); out.append((g, 3.))
     # the short hair of the dock, lying down its top and its sides
     mm = int(m * (2.4 if pagina else 5)); an = np.linspace(-2.2, 2.2, mm) + rng.uniform(-.1, .1, mm); y0 = .002 + .15 * rng.uniform(0, 1, mm) ** 1.5; L = rng.uniform(.10, .22, mm); P = []; tt = np.linspace(0, 1, 10)
     for t in tt: y = y0 + t * L; ax = ln(y); tg = nrm(ln(y + .01) - ln(np.maximum(y - .01, 0))); N = np.cross(np.tile(X, (mm, 1)), tg); N *= -np.sign(N[:, 2:] + 1e-9); f = y / tot; P.append(ax + np.sin(an)[:, None] * X * (LX(f) * (.86 + .22 * t))[:, None] + np.cos(an)[:, None] * N * (LZ(f) * (.86 + .22 * t))[:, None])

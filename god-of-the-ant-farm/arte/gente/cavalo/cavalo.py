@@ -455,6 +455,17 @@ def _beira_fina(m, M, corta=True):
     w = w > 0; n[w] = barro.normais(v, f, 0)[w]; from scipy.spatial import cKDTree; j = cKDTree(m['v']).query(v)[1]; k = m.get('k'); return dict(m, v=v, f=f, n=n, c=c[j], **({} if k is None else dict(k=np.asarray(k)[j])))
 
 
+def _palpebra_fina(m, M, raio=.036):
+    """The lids and the folds about them: two millimetres deep on triangles of three, a fold is a torn edge. Round each eye the net is cut twice as small, laid on the masses again point by point (where net and masses look the same way) and evened within the skin; the way out is the masses' own."""
+    from crina import _campo; from scipy.spatial import cKDTree; import barro; c = Campo(massas(), M); R, t = M['cabeca']; G = [R @ H(OLHO['s'], OLHO['t'], x) + t for x in (OLHO['x'], -OLHO['x'])]; longe = lambda v: np.minimum(*[np.linalg.norm(v - g, axis=1) for g in G]); velho = np.array(m['v'], float); v, f, n = velho.copy(), np.asarray(m['f']), np.array(m['n'], float)
+    v, f, n = _miuda(v, f, n, longe(v)[f].max(1) < raio); w = np.clip((raio - .003 - longe(v)) / .006, 0, 1); fq = f[(w[f] > 0).all(1)]; q = np.unique(fq); ao = np.full(len(v), -1); ao[q] = np.arange(len(q)); fq = ao[fq]
+    e = np.concatenate([fq[:, [0, 1]], fq[:, [1, 2]], fq[:, [2, 0]]]); a, b = np.concatenate([e, e[:, ::-1]]).T; g = np.maximum(np.bincount(a, minlength=len(q)), 1)[:, None]; media = lambda x: np.stack([np.bincount(a, x[b, j], len(q)) for j in range(x.shape[1])], 1) / g; x, w = v[q], w[q][:, None]
+    for i in range(8):
+        D, fora = _campo(c, x, .0008); de_acordo = np.clip(((barro.normais(x, fq, 0) * fora).sum(1, keepdims=True) - .55) / .3, 0, 1); de_acordo = np.minimum(de_acordo, media(de_acordo)); x -= fora * np.clip(D, -.0015, .0015)[:, None] * w * de_acordo
+        if i < 7: d = media(x) - x; x += (d - fora * (d * fora).sum(1, keepdims=True) * de_acordo * .9) * .5 * w
+    v[q] = x; k = w * de_acordo; fora = nrm(fora + .7 * media(fora)); n[q] = nrm(nrm(n[q]) * (1 - w) + w * nrm(barro.normais(x, fq, 0)) * (1 - k) + fora * k); j = cKDTree(velho).query(v)[1]; h = m.get('k'); return dict(m, v=v, f=f, n=n, c=np.asarray(m['c'], float)[j], **({} if h is None else dict(k=np.asarray(h)[j])))
+
+
 def alisa(m, M, n=10, fina=None):
     """After the collapse: evens the teeth it leaves on the thin edges (Taubin's two strokes, which do not shrink) — whole on the head, half on the body, nothing on the hooves, whose edges are sharp."""
     import barro; f = np.asarray(m['f']); a = f.ravel(); b = np.roll(f, -1, 1).ravel(); a, b = np.concatenate([a, b]), np.concatenate([b, a]); v = np.array(m['v'], float); g = np.maximum(np.bincount(a, minlength=len(v)), 1)[:, None]
@@ -464,7 +475,9 @@ def alisa(m, M, n=10, fina=None):
     g2 = barro.normais(v, f); no = ((g2 * m['n']).sum(1) < .7).astype(float)[:, None]; quieto = np.stack([np.bincount(a, m['n'][b, k], len(v)) for k in range(3)], 1) / g; no *= np.linalg.norm(quieto, axis=1)[:, None] > .93; torto = no[:, 0] > 0
     for _ in range(2): np.maximum.at(no, a, no[b] * .8)
     for _ in range(12): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * no * .8
-    g2 = barro.normais(v, f); torto |= (no[:, 0] > 0) & ((g2 * m['n']).sum(1) < .93); v = _desvira(v, f, m['n']); n = _concorda(np.where((w > 0) & ~torto[:, None], g2, m['n']), a, b); return _beira_fina(dict(m, v=v, f=f, n=n), M, fina == 'corta') if fina else dict(m, v=v, n=n)
+    g2 = barro.normais(v, f); torto |= (no[:, 0] > 0) & ((g2 * m['n']).sum(1) < .93); v = _desvira(v, f, m['n']); n = _concorda(np.where((w > 0) & ~torto[:, None], g2, m['n']), a, b); m = dict(m, v=v, f=f, n=n)
+    if fina == 'corta': m = _palpebra_fina(m, M)
+    return _beira_fina(m, M, fina == 'corta') if fina else m
 
 
 def junta_corpos(L):

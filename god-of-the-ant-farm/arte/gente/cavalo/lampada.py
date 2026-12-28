@@ -51,9 +51,20 @@ def lib():
 class Cena(barro.Cena):
     """The studio's scene, with what clay alone has not: hair, along which the light slides (and which the lens never lets grow thinner than it can draw), and eyes that are wet. A model says so by itself: tg, the way each point's strand runs; lg, how far the point stands from its strand's line; a roughness k under a fifth is water."""
     def __init__(s, modelos, dirs=512, *a, **k):
-        super().__init__(modelos, dirs, *a, **k); nada = lambda m, q: np.asarray(m[q], float) if m.get(q) is not None else np.zeros((len(m['v']), 3)); m_ = [m if isinstance(m, dict) else dict(np.load(m)) for m in modelos]; s.tg, s.lg = [np.concatenate([nada(m, q) for m in m_]) for q in ('tg', 'lg')]; s.foge = np.concatenate([np.asarray(m['foge'], float) if m.get('foge') is not None else np.zeros(len(m['v'])) for m in m_])
+        super().__init__(modelos, dirs, *a, **k); res = k.get('res', a[0] if a else 900); nada = lambda m, q: np.asarray(m[q], float) if m.get(q) is not None else np.zeros((len(m['v']), 3)); m_ = [m if isinstance(m, dict) else dict(np.load(m)) for m in modelos]; s.tg, s.lg = [np.concatenate([nada(m, q) for m in m_]) for q in ('tg', 'lg')]; s.foge = np.concatenate([np.asarray(m['foge'], float) if m.get('foge') is not None else np.zeros(len(m['v'])) for m in m_])
         for a in ('v', 'n', 'c', 'k', 'tg', 'lg', 'foge'): setattr(s, a, np.asarray(getattr(s, a), np.float32))
+        s._aquieta(res)
         if MIRA[0] is not None: u = dirs - dirs // 2; s.ao = np.clip(s.O[:, :u].sum(1, dtype=np.int64) / 255. * (4 / u), 0, 1)  # (how open a point is, is asked of the even half alone)
+
+    def _aquieta(s, res, voltas=3):
+        """Where the net is finer than the studio's own grain (its lamps see the scene in squares of 2 R / res) each point would take a shade of its own, and the skin would look scaly: there it is shared among neighbours that look the same way. Not on hair."""
+        from scipy.sparse import csr_matrix; grao = 2.2 * s.R / res; f = s.f; e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); l = np.linalg.norm(s.v[e[:, 0]] - s.v[e[:, 1]], axis=1); N = len(s.v); g = np.maximum(np.bincount(e[:, 0], minlength=N), 1); miudo = (np.bincount(e[:, 0], l, N) / g < grao) & (np.abs(s.lg).sum(1) == 0) & (s.foge == 0); e = e[miudo[e].all(1)]
+        if not len(e): return
+        a, b = np.concatenate([e, e[:, ::-1]]).T; q, a = np.unique(a, return_inverse=True); b = np.searchsorted(q, b); p = np.maximum((s.n[q[a]] * s.n[q[b]]).sum(1), 0) ** 6; A = csr_matrix((p, (a, b)), (len(q), len(q)), np.float32); d = np.asarray(A.sum(1)).ravel(); A = A.multiply((1 / (d + 1.5))[:, None]).tocsr(); c = (1.5 / (d + 1.5)).astype(np.float32)[:, None]
+        for j in range(0, s.O.shape[1], 64):
+            O = s.O[q, j:j + 64].astype(np.float32)
+            for _ in range(voltas): O = A @ O + c * O
+            s.O[q, j:j + 64] = np.clip(O + .5, 0, 255)
 
     def foto(s, giro=0., alto=0., nome='atelie', w=420, h=520, alvo=None, campo=None, fov=16., ss=2, olho=None, fundo=None):
         """As barro.Cena.foto, and hair and water besides."""
