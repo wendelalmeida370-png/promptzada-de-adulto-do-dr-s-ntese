@@ -85,19 +85,23 @@ const P0 = pick();
 // too — in the metropole of the generation 15 it made Tales a builder on his way to the face of m4, before the save, and his
 // next shift, after the load, never came: T-522)
 let hold = true; // (m8 lets go of them: the world's own dealing is the case)
-if (P0) { const viver0 = M.viver; M.viver = s => { const r = viver0(s); if (hold) for (const id of P0.ms) { const v = S().villagers.get(id); if (v && (v.role !== 'mineiro' || v.job !== P0.b.id)) { v.role = 'mineiro'; v.job = P0.b.id; } } return r; }; }
+// (in the skip too, and the sky clear over them: a storm at the second step of m2 sent her home, the night, a festival and a quarrel kept
+// her there, and two days on the town had opened the mine of the silver its people waits for and given it to her — a right shift, of
+// another mine: T-2315)
+const firme = () => { if (!hold) return; const w = S().weather; w.storm = 0; w.rain = 0; for (const id of P0.ms) { const v = S().villagers.get(id); if (v && (v.role !== 'mineiro' || v.job !== P0.b.id)) { v.role = 'mineiro'; v.job = P0.b.id; } } };
+if (P0) { const viver0 = M.viver; M.viver = s => { const r = viver0(s); firme(); return r; }; }
 if (!P0) { console.log(`FALHOU | mina mundo | ${world}: nenhuma mina com veio, galeria possível e mineiro`); process.exit(1); }
 const town = S().settlements.get(P0.b.set); const F0 = G.Fac.get(V.facOfSet(P0.b.set));
 console.log(`${world}: a mina #${P0.b.id} de ${town.name} (${F0.civ}${E.coinage(F0.id) ? ', de moeda' : ''}), veio de ${P0.o.kind} com ${r2(P0.o.amt)}, ${P0.ms.length} mineiro(s)${handMade.length ? ' (o ofício dado pela mão do deus)' : ''}`);
-// (each case from the same world: the mine, its deposit, its miners by id; coins in the treasury for the pay; by day)
+// (each case from the same world: the mine, its deposit, its miners by id; coins in the treasury for the pay; by day, under a clear sky)
 function setup() {
   fresh();
   const b = S().buildings.get(P0.b.id), o = (S().ores || []).find(q => q.id === P0.o.id), f = G.Fac.get(F0.id);
   const ms = P0.ms.map(id => S().villagers.get(id)).filter(Boolean);
   if (E.coinage(f.id) && D.get('f:' + f.id, 'moedas') < 20) D.make('f:' + f.id, 'moedas', 20, { code: 'teste', part: true });
-  S().time = 0.3; S().weather.rain = 0;
+  S().time = 0.3; S().weather.rain = 0; S().weather.storm = 0;
   seen.length = 0; counted.length = 0; pithead.length = 0;
-  return { b, o, f, ms, amt0: o.amt, k: o.kind === 'ouro' ? 'ouro' : 'minerio', base: base() };
+  return { b, o, f, ms, amt0: o.amt, k: E.oreGood(o.kind), base: base() };
 }
 // (the checker's S0–S2 now, to tell what a case brought: only what was not there before counts)
 function base() { return new Set(QA.check().filter(q => q.sev <= 2).map(q => `${q.sys}|${q.msg}`)); }
@@ -115,7 +119,7 @@ function toFace(v) { for (let k = 0; k < 1600; k++) { M.viver(0.1); if (!S().vil
 // (the books of a case: what left the vein, what the world counted for it — in the gallery and at the pithead —, the ledger's
 // 'mina' lines into hands, the pay, the deliveries)
 const lines = (code, f) => seen.filter(e => e[8] === code && (!f || f(e)));
-const wage = (k, n) => Math.round((E.PRICE[k] || 0.3) * n * 0.35 * 100) / 100;
+const wage = (f, k, n) => Math.round(G.Dinheiro.preco(f, k) * n * 0.35 * 100) / 100; // (what his people holds it worth: D-1174)
 function books(P) {
   const out = r2(P.amt0 - P.o.amt);
   const inGal = counted.filter(c => c.dep === P.o.id); const atPit = pithead.filter(c => c.b === P.b.id);
@@ -142,7 +146,7 @@ const say = (P, B) => `o veio deu ${B.out}, o povo contou ${B.sum} em ${B.n} tur
     const faceOk = B0.out === B0.sum && !B0.unbacked && o0.counted === 0 && o0.pay === 0 && o0.mina === 0;
     let got = false; for (let q = 0; q < 1800 && !got; q++) { M.viver(0.1); got = of(v.id, P).store > 0; }
     const B = books(P); const o1 = of(v.id, P); const bad = newBad(P);
-    const want = E.coinage(P.f.id) ? wage(P.k, n) : 0;
+    const want = E.coinage(P.f.id) ? wage(P.f, P.k, n) : 0;
     ok('m1', faceOk && got && B.out === B.sum && !B.unbacked && o1.counted === 1 && o1.mina === 1 && Math.abs(o1.pay - want) < 0.011 && Math.abs(o1.store - n) < 1e-6 && !bad.length,
       `${v.name} #${v.id} na face com ${n} de ${P.k}: ali o veio deu ${B0.out}, contado ${o0.counted}, pago ${o0.pay}; na saída ${o1.mina} linha 'mina', contado ${o1.counted}×, salário ${o1.pay} (o certo: ${want}), ao armazém ${o1.store}; ${say(P, B)}${bad.length ? '; ' + bad.join(' · ') : ''}`);
   }
@@ -151,9 +155,9 @@ const say = (P, B) => `o veio deu ${B.out}, o povo contou ${B.sum} em ${B.n} tur
 {
   const P = setup(); const v = P.ms[0]; const W0 = W.pathGreed;
   G.Skip.on = true; G.FX.off = true; W.pathGreed = 1.3; let got = false; let t0;
-  try { t0 = send(P, v); for (let q = 0; q < 400 && !got; q++) { G.Main.skipStep(1); got = of(v.id, P).store > 0; } } finally { G.Skip.on = false; G.FX.off = false; W.pathGreed = W0; }
+  try { t0 = send(P, v); for (let q = 0; q < 400 && !got; q++) { G.Main.skipStep(1); firme(); got = of(v.id, P).store > 0; } } finally { G.Skip.on = false; G.FX.off = false; W.pathGreed = W0; }
   const B = books(P); const o1 = of(v.id, P); const n = r2(lines('mina', e => e[9] === v.id).reduce((s, e) => s + e[6], 0)); const bad = newBad(P);
-  const want = E.coinage(P.f.id) ? wage(P.k, n) : 0;
+  const want = E.coinage(P.f.id) ? wage(P.f, P.k, n) : 0;
   ok('m2', got && B.out === B.sum && !B.unbacked && o1.counted === 1 && o1.mina === 1 && Math.abs(o1.pay - want) < 0.011 && Math.abs(o1.store - n) < 1e-6 && !(v.ug) && !bad.length,
     `no salto (${t0 ? t0.type : 'sem tarefa'}): ${o1.mina} linha 'mina' de ${n}, contado ${o1.counted}×, salário ${o1.pay} (o certo: ${want}), ao armazém ${o1.store}; ${say(P, B)}${bad.length ? '; ' + bad.join(' · ') : ''}`);
 }

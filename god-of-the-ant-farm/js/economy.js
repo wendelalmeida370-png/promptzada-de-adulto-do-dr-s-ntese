@@ -376,7 +376,12 @@
     if (!tot || tot <= capN) return out;
     const ask = {}; for (const k of keys) ask[k] = out[k];
     const got = {}; let given = 0;
-    for (const k of keys.slice().sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1))) { if (given >= capN) break; got[k] = 1; given++; }
+    // (the mine of the money a people still waits for has its first hand before any craft — one hand, till the first batch is made; a hungry
+    // town none: in a town of ten grown hands the ceiling is three, the collector with nothing to collect, the potter and the butcher took
+    // them all, and the silver mine a Rome opened in its third year had nobody down it till the thirteenth: L-2415b)
+    const cash = !hungry && ask.mineiro > 0 && G.Dinheiro ? G.Dinheiro.espera(fac) : null; const first = cash && E.hasMine(set.id, cash) ? 'mineiro' : null;
+    const rk = k => (k === first ? -1 : rank(k));
+    for (const k of keys.slice().sort((a, b) => rk(a) - rk(b) || (a < b ? -1 : 1))) { if (given >= capN) break; got[k] = 1; given++; }
     // (then the quay's hands, whole, while the ceiling holds them: as many as the crates waiting on it ask — harbor.js, up to
     // three a store —, the flow a ship brings; by the remainder, a town at its ceiling gave a ship's eight crates two of the
     // three dockers they ask, and sent one home with six still on the quay. A clean quay asks one, its first hand: L-428)
