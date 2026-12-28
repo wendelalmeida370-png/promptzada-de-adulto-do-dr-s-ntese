@@ -55,6 +55,36 @@ def _uri(im, fmt, q):
     return 'data:image/%s;base64,%s' % (fmt, base64.b64encode(f.getvalue()).decode())
 
 
+# The fine press (D-1095e). WebP keeps the colour at half the picture's size: a red lily a line thick on blue comes back magenta, the edge of a carving smeared of
+# what is beside it. The picture is bent beforehand, so that what the reader gives back is right: at every texel what counts most — a picture's light, a relief's two
+# slopes —, and the colour of every four taken together. Measured on the first cities' coffer: a picture, at the same quality, 6 % heavier and a tenth less of its colour
+# lost (a red line a texel thick, a quarter less); a relief 7 % lighter, and its worst hundredth 17.7 degrees out instead of 22.
+_YUV = np.array([[.25678824, .50412941, .09790588], [-.14822290, -.29099279, .43921569], [.43921569, -.36778831, -.07142737]]); _RGB = np.linalg.inv(_YUV); _ZERO = np.array([16., 128, 128])
+LUZ, ENCOSTAS = (.299, .587, .114), (1., 1., .3)
+
+
+def _dobra(c):
+    """The half-size colour as the reader gives it back: nine parts of its own, three of each neighbour, one of the corner's."""
+    p = np.pad(c, ((1, 1), (1, 1), (0, 0)), 'edge'); h, w = c.shape[:2]; o = np.empty((h * 2, w * 2, c.shape[2]))
+    for i, a in ((0, 0), (1, 2)):
+        for j, b in ((0, 0), (1, 2)): o[i::2, j::2] = (9 * c + 3 * p[a:a + h, 1:-1] + 3 * p[1:-1, b:b + w] + p[a:a + h, b:b + w]) / 16
+    return o
+
+
+def fino(x, conta=LUZ, voltas=8):
+    """A picture (uint8) bent for WebP; conta: what of its three numbers must come back exact at every texel."""
+    x = np.asarray(x, np.float64); h, w = x.shape[:2]; k = np.array(conta) / np.sum(conta); meia = lambda c: c.reshape(h // 2, 2, w // 2, 2, 2).mean((1, 3)); volta = lambda y, c: (np.concatenate([y, c], -1) - _ZERO) @ _RGB.T
+    q = x @ _YUV.T + _ZERO; y, c = q[..., :1], meia(q[..., 1:])
+    for _ in range(voltas): e = x - volta(y, _dobra(c)); y = y + (e @ k)[..., None] / 1.164; c = c + meia((e @ _YUV.T)[..., 1:])
+    return np.clip(np.round(volta(np.clip(y, 16, 235), c.repeat(2, 0).repeat(2, 1))), 0, 255).astype(np.uint8)
+
+
+def _figura(x, q, fmt, conta):
+    """A picture pressed: q its quality, or its format too — ('webp', 62), ('jpeg', 90), ('fino', 50)."""
+    fmt, q = q if isinstance(q, tuple) else (fmt, q)
+    return _uri(Image.fromarray(fino(x, conta) if fmt == 'fino' else x), 'webp' if fmt == 'fino' else fmt, q)
+
+
 def _leve(o, q):
     """AO and roughness in R and G, and the metal as the alpha's upper half (128 none, 255 metal — never nought: a browser that multiplies the
     colour by its alpha must still be able to give the shadow back). WebP keeps an alpha to the letter: ten thousand bytes for a set's gold."""
@@ -85,11 +115,12 @@ class Pacote:
         assert not grupo or grupo in GRUPOS, 'não sei do grupo «%s» (%s)' % (grupo, ', '.join(GRUPOS)); self.povo, self.grupo = povo, grupo; self.d = dict(tex={}, modelos={}, trims={}, tiles={}, murais={})
 
     def tex(self, nome, a, n, o, heroi=False, q=None, leve=False):
-        """q: the qualities; n alone may say its format too, ('webp', 62): half the weight, a tenth of the steepness lost — for a relief that is broad.
+        """q: the qualities; a and n may say their format too: ('webp', 62) — for a broad relief: half the JPEG's weight, a tenth of the steepness lost —,
+        ('fino', 50) — WebP by the fine press: thin drawing and carved edges keep their own colour.
         leve: the AO and the polish in WebP and the metal, whole, in its alpha (D-1214) — a third of the JPEG's weight, and the gold's edges exact."""
         q = dict(Q, **(q or {})); a, n, o = _u8(a), _nor8(n), _u8(o); h, w = a.shape[:2]
         for s in (w, h): assert s in (128, 256, 512, 1024, 2048), 'lado %d: potência de 2 até 2048' % s
-        t = dict(w=w, h=h, a=_uri(Image.fromarray(a), 'webp', q['a']), n=_uri(Image.fromarray(n), *(q['n'] if isinstance(q['n'], tuple) else ('jpeg', q['n']))), o=_leve(o, q['o']) if leve else _uri(Image.fromarray(o), 'jpeg', q['o']))
+        t = dict(w=w, h=h, a=_figura(a, q['a'], 'webp', LUZ), n=_figura(n, q['n'], 'jpeg', ENCOSTAS), o=_leve(o, q['o']) if leve else _uri(Image.fromarray(o), 'jpeg', q['o']))
         if heroi: t['heroi'] = 1
         self.d['tex'][nome] = t; return t
 
@@ -286,6 +317,8 @@ def prova():
             M = Pacote('prova'); M.modelo('mesa', 'muro', peca); quieto(M.grava, sufixo='-3', pasta=D); r = quieto(confere, 'prova', D); ok('acusa o mesmo nome em dois grupos, e o arquivo que ninguém pede', any('mesa: em dois' in q for q in r) and any(q.startswith('nobre-prova-3.js: ninguém o pede') for q in r))
             f = os.path.join(D, 'nobre-prova-corte.js'); q = open(f, encoding='utf-8').read(); open(f, 'w', encoding='utf-8').write(q.replace('"g":"corte",', '')); r = quieto(confere, 'prova', D); ok('acusa o arquivo que não diz o seu grupo', any('diz um grupo que não é o do nome' in x for x in r))
             def cubo(k): v = np.array([[x, y, z] for x in (0, k) for y in (0, k) for z in (0, k)], float); return (v, np.tile([0, 0, 1.], (8, 1)), v[:, :2], np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]]))
+            y, x = np.mgrid[:128, :128]; q = np.where(((x + y // 2) % 16 < 1)[..., None], (150, 40, 26), (31, 75, 102)).astype(np.uint8); perto = lambda u: float(np.abs(figura(u).astype(float) - q)[..., :3][q[..., 0] == 150].mean()); g, h = _figura(q, 60, 'webp', LUZ), _figura(q, ('fino', 60), 'webp', LUZ)
+            ok('a prensa fina: o fio vermelho no azul erra um quinto menos (%.1f contra %.1f), e sem ela nada muda' % (perto(h), perto(g)), perto(h) < perto(g) * .8 and g == _uri(Image.fromarray(q), 'webp', 60) and _figura(q, 60, 'jpeg', ENCOSTAS) == _uri(Image.fromarray(q), 'jpeg', 60))
             ok('o contorno: o longe inteiro não perde nada, o que encolhe um terço perde mais do que pode', contorno(cubo(1.), cubo(1.)) == 0 and contorno(cubo(1.), cubo(.7)) > CONTORNO)  # (L-2695)
         finally: PARTE = parte; GRUPOS.update(tudo)
     print('PASSOU' if not ruim else 'FALHOU: ' + '; '.join(ruim)); return ruim
