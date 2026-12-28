@@ -17,8 +17,8 @@ sst = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a),
 # melanina, sangue: how much of each in the quiet skin (0.2 a northern girl … 3 the deepest); oleo: the shine; sol: the sums of the sun: tan by place, spots;
 # idade: the unevenness, the vessels, the dryness; barba: days of beard under the skin (0 none, 1 dark and close); sarda: freckles; lado: which side is redder
 GENTE = dict(
-    pai=dict(melanina=.66, sangue=.38, oleo=.7, sol=.85, idade=62, barba=.62, sarda=0., pelo=(.55, .5, .42), ralo=.55, tom=0., labio=.2, rubor=.48, lado=1, semente=62),
-    filha=dict(melanina=.38, sangue=.34, oleo=.7, sol=.22, idade=30, barba=0., sarda=.35, pelo=(1.5, 1.7, 1.9), ralo=0., tom=.36, labio=.52, rubor=.78, lado=-1, semente=30))
+    pai=dict(melanina=.66, sangue=.38, oleo=.7, sol=.85, idade=62, barba=.62, sarda=0., pelo=(.55, .5, .42), ralo=.55, tom=0., prega=0., pescoco=dict(largo=1.07, musculo=3., osso=2.4, corda=2.2, covinha=2.8, maca=2.6, prega=.6, linhas=3), labio=.2, rubor=.48, lado=1, semente=62),
+    filha=dict(melanina=.38, sangue=.34, oleo=.7, sol=.22, idade=30, barba=0., sarda=.35, pelo=(1.5, 1.7, 1.9), ralo=0., tom=.36, prega=.9, pescoco=dict(largo=1., musculo=2.3, osso=2., corda=0., covinha=2.8, maca=0., prega=.3, linhas=2), labio=.52, rubor=.78, lado=-1, semente=30))
 
 # ------------------------------------------------------------------ the light the pigments take ------------------------------------------------------------------
 DERME = np.array([.85, .750, .655], F)          # (collagen, bloodless and pale: a warm white)
@@ -45,7 +45,7 @@ class Rosto:
         b = s.lin['boca']; s.boca = b[len(b) // 2]; s.canto = [b[np.argmax(b[:, 0])], b[np.argmin(b[:, 0])]]
         q = rosto & (np.abs(s.x) < 8) & (s.y < s.boca[1] - 18) & (s.y > s.boca[1] - 45); i = np.argmax(np.where(q, s.z, -1e9)); s.queixo = s.p.reshape(-1, 3)[i]
         s.asa = [s.p[(s.zona == 4) & (s.x * k > 0)].mean(0) + np.array([k * 8, 4, -3.]) for k in (1, -1)]; s.testa_y = max(s.lin['sobrancelha_e'][:, 1].max(), s.lin['sobrancelha_d'][:, 1].max())
-        s.arvore = None; s.sem_risco(); s.sem_costura()
+        s.arvore = None; s.sem_risco(); s.sem_costura(); s.sem_cicatriz()
 
     def sem_risco(s):
         """Between nose and lip two strips of the cage meet, and the bake leaves a scratch there, one texel wide and alone between two sides that agree: the sides speak for it."""
@@ -57,6 +57,12 @@ class Rosto:
         The hollow stays, the thread goes."""
         onde = np.isin(s.zona, (0, 7)) * sst(33, 38, np.abs(s.x)) * sst(-36, -43, s.y) * sst(-104, -92, s.y) * sst(38, 28, s.z); g = s.rel[..., :2] / np.maximum(s.rel[..., 2:], .05); b = np.stack([nd.gaussian_filter(g[..., k], 11) for k in (0, 1)], -1)
         w = (onde * sst(.01, .04, nd.gaussian_filter(np.linalg.norm(g - b, axis=-1), 4)))[..., None]; q = w[..., 0] > .02; s.rel[q] = nrm(np.dstack([g + (b - g) * w, np.ones(g.shape[:2], F)]))[q]
+
+    def sem_cicatriz(s):
+        """The crease of the mouth ran on four or five millimetres past each corner, as a cut with a pale rim. The mesh lets it die there (malha.py, `morre`); so does the relief: past the corner it is its own mean over three millimetres."""
+        for c, k in ((s.canto[0], 1), (s.canto[1], -1)):
+            d, e = (s.x - c[0]) * k, s.y - c[1] - .5; w = sst(-.4, 1.2, d) * sst(12, 7, d) * np.exp(-(e / 4.5) ** 4) * (s.zona < 2) * (s.z > c[2] - 22); j, i = np.where(w > .002); B = (slice(max(j.min() - 40, 0), j.max() + 40), slice(max(i.min() - 40, 0), i.max() + 40))
+            v = ((s.zona[B] < 2) & (np.abs(s.p[B] - c).max(-1) < 32)).astype(F); b = np.stack([nd.gaussian_filter(s.rel[B][..., n] * v, 9) for n in range(3)], -1) / np.maximum(nd.gaussian_filter(v, 9), 1e-3)[..., None]; r = nrm(s.rel[B] * (1 - w[B][..., None]) + b * w[B][..., None]); m = w[B] > .002; s.rel[B][m] = r[m]
 
     def perto(s, c, r):
         """1 at the place c, falling away over r (mm, one or three): a soft patch."""
@@ -130,22 +136,46 @@ def relevo(R, h):
 # ------------------------------------------------------------------ the folds ------------------------------------------------------------------
 def dobras(R, lab):
     """Where a face folds or grows a hair, as a painter sees it. The line of the mouth: deep in the middle, thinner on its way, gone before the corner, which has its own dimple; and the red of the lips dies before it too (tinta). The nostril: how far
-    within it a point lies (0 at the rim, 1 in the depth). Under a brow: the tone of the short hairs that its strokes leave out."""
+    within it a point lies (0 at the rim, 1 in the depth). Under a brow: the tone of the short hairs that its strokes leave out. Over an eye: the fold where the lid goes in, a thread deeper and redder than the skin."""
     b = R.lin['boca']; lin = np.abs(R.y - np.interp(R.x, b[:, 0], b[:, 1])); u = np.abs(R.x - .5 * (R.canto[0][0] + R.canto[1][0])) / (.5 * (R.canto[0][0] - R.canto[1][0])); some = 1 - sst(.50, .98, u)
     tom = np.zeros_like(R.x)
     for lado, k in (('e', 1), ('d', -1)):
         q = R.lin['sobrancelha_' + lado]; x = q[:, 0] * k; o = np.argsort(x); x, y = x[o], q[o, 1]; X = R.x * k; w = np.interp(X, [x[0], x[0] + 12, x[-1] - 12, x[-1]], [2.2, 2.0, 1.6, 1.0])
         tom += np.exp(-((R.y - np.interp(X, x, y)) / w) ** 2) * sst(x[0] - 2.5, x[0] + 7, X) * (1 - sst(x[-1] - 5, x[-1] + 3, X)) * (R.zona == 0) * (R.z > 40)
-    return dict(lin=lin, fundo=np.exp(-(lin / 2.6) ** 2) * (.45 + .55 * some), fenda=np.exp(-(lin / (.45 + .40 * some)) ** 2) * lab * some, canto=sum(R.perto(c, 2.3) for c in R.canto) * (R.zona < 2), nariz=sst(0, 2.4, nd.distance_transform_edt(R.zona == 4) * .25), tom=tom, tinta=lab * (1 - .75 * sst(.78, 1., u)))
+    prega = np.zeros_like(R.x)
+    for lado, k in (('e', 1), ('d', -1)):
+        q = R.lin['cilio_cima_' + lado]; x = q[:, 0] * k; o = np.argsort(x); X = R.x * k; dy = R.y - np.interp(X, x[o], q[o, 1]); prega += sst(.10, .34, nd.gaussian_filter(R.cavo, 1.)) * sst(1.6, 2.8, dy) * sst(10, 7, dy) * sst(x.min() - 3, x.min() + 5, X) * sst(x.max() + 8, x.max(), X) * (R.zona == 0)
+    return dict(prega=prega, lin=lin, fundo=np.exp(-(lin / 2.6) ** 2) * (.45 + .55 * some), fenda=np.exp(-(lin / (.45 + .40 * some)) ** 2) * lab * some, canto=sum(R.perto(c, 2.3) for c in R.canto) * (R.zona < 2), nariz=sst(0, 2.4, nd.distance_transform_edt(R.zona == 4) * .25), tom=tom, tinta=lab * (1 - .75 * sst(.78, 1., u)))
 
 
 def oco(R, D):
     """How much of the sky and of the room a point sees. The bake says it; a nostril is painted (a round rim, a soft shade within, never a hole: where the rim folds upon itself the bake finds no light at all)."""
     z = R.zona; dentro = z == 4; chao = np.maximum(nd.gaussian_filter(R.ceu, 4) * .8, .3) * ((z == 0) | (z == 6))
-    return np.clip(np.where(dentro, .42 - .30 * D['nariz'], np.maximum(R.ceu * (1 - .45 * R.cavo), chao) * (1 - .45 * nd.gaussian_filter(dentro.astype(F), 4)) * (1 - .8 * D['fenda']) * (1 - .25 * D['canto'])), 0, 1)
+    return np.clip(np.where(dentro, .42 - .30 * D['nariz'], np.maximum(R.ceu * (1 - .45 * R.cavo), chao) * (1 - .45 * nd.gaussian_filter(dentro.astype(F), 4)) * (1 - .8 * D['fenda']) * (1 - .25 * D['canto']) * (1 - .45 * D['prega'])), 0, 1)
 
 
-LINHA, COVA, NARIZ = np.array([.52, .58, .58], F), np.array([.08, .13, .13], F), .20   # what the line of the mouth and its corner take of the colour; how much blood a nostril's skin shows less
+LINHA, COVA, PREGA, NARIZ = np.array([.52, .58, .58], F), np.array([.08, .13, .13], F), np.array([.26, .42, .44], F), .20   # what the line of the mouth, its corner and the fold of a lid take of the colour; how much blood a nostril's skin shows less
+
+
+# ------------------------------------------------------------------ the neck ------------------------------------------------------------------
+def colo(R, H):
+    """What holds the head, laid over a neck that the clay leaves a pipe: on each side the muscle that comes from behind the ear to the hollow between the collar bones, the hollow, the two bones with the soft pits over them, and the lines a neck
+    folds in, lying down; on an old man also the two cords under the chin and the apple. Returns the height (mm) and how much of the light the pits keep."""
+    N = H['pescoco']; yq = R.queixo[1]; meio = (np.abs(R.x) < 4) & (R.y < yq - 45) & (R.y > yq - 85) & (R.z > 0); ys = np.arange(yq - 82, yq - 48, 2.); y0 = float(ys[np.argmin([R.z[meio & (np.abs(R.y - y) < 1.5)].max() for y in ys])])   # (the hollow is where the front of the neck is deepest)
+    onde = (R.zona != 6) & (R.zona != 1) & (R.y < -30) & (R.y > y0 - 50) & (np.abs(R.x) < 105) & (R.z > -45); x, y, z = R.x[onde], R.y[onde], R.z[onde]; h = np.zeros(len(x), F)
+    c = sst(y0 + 14, y0 - 12, y); X = np.arctan2(x, z + 35) * 58 * (1 - c) + x * c; P = np.stack([X, y], 1)   # (the neck unrolled, a cylinder about its own bone; below the hollow the breast lies flat)
+    def fio(Q, A, s):   # (a cord along a line of the neck: how high and how wide it is, from its one end to the other)
+        Q = np.array(Q, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; t = np.linspace(0, 1, int(d[-1])); q = np.stack([nd.gaussian_filter1d(np.interp(t * d[-1], d, Q[:, k]), 7, mode='nearest') for k in (0, 1)], 1)
+        dist, i = cKDTree(q).query(P, distance_upper_bound=40, workers=2); i = np.minimum(i, len(t) - 1); ao = lambda V: np.interp(t[i], np.linspace(0, 1, len(V)), V); return ao(A) * np.exp(-np.minimum(dist / ao(s), 6.) ** 2)
+    yo = -48.; e = N['largo']; perna = lambda k, d=0.: [(k * (72 * e - d), yo), (k * (59 * e - d), yo - .30 * (yo - y0)), (k * (45 * e - d), yo - .56 * (yo - y0)), (k * (26 * e - d), yo - .80 * (yo - y0)), (k * (14 - .5 * d), yo - .95 * (yo - y0)), (k * 7., y0 + 1)]
+    for k in (1, -1):
+        h += N['musculo'] * (fio(perna(k), (.2, .8, 1., 1.05, .9, .5), (10, 9.5, 8.5, 7, 4.8, 3.4)) - .4 * fio(perna(k, 14.), (.0, .5, .9, .9, .5, .0), (7, 7, 7, 6, 4, 3)))
+        h += N['osso'] * (fio([(k * 12, y0 - 6), (k * 34, y0 - 6.5), (k * 60, y0 - 1), (k * 88, y0 + 6)], (.8, 1., .9, .5), (4.6, 4.6, 5.4, 6.4)) - 1.1 * fio([(k * 27, y0 + 9), (k * 48, y0 + 12), (k * 72, y0 + 17)], (.5, 1., .7), (6.5, 8.5, 9)))
+        if N['corda']: h += N['corda'] * fio([(k * 10, yq - 14), (k * 12, yq - 32), (k * 14, y0 + 16), (k * 18, y0 + 2)], (.3, 1., .9, .2), (4., 4.2, 4.2, 4.))
+    h -= N['covinha'] * np.exp(-((X / 8.5) ** 2 + ((y - y0) / 7.) ** 2)); h += N['maca'] * np.exp(-((X / 8.) ** 2 + ((y - (y0 + .46 * (yq - y0))) / 9.) ** 2))
+    for j, (a, forca) in enumerate(((.40, 1.), (.66, .75), (.80, .5))[:N['linhas']]): xk = np.linspace(-46, 46, 47); h -= N['prega'] * forca * fio(np.c_[xk, y0 + a * (yq - y0) + .0042 * xk ** 2 + 1.2 * np.sin(xk * .11 + j * 2.1)], (0, .7, 1., .6, .9, .7, 0), (1.2,) * 2)
+    fora = np.maximum(sst(yq + 30, yq - 6, y + .9 * np.maximum(z - 20, 0)), sst(40, 52, np.abs(x))); H_ = np.zeros_like(R.x); H_[onde] = h * fora * sst(-45, -30, z); H_ = nd.gaussian_filter(H_, 1.5); return H_, 1 - .055 * np.clip(-nd.gaussian_filter(H_, 4), 0, 3)
+
 
 # ------------------------------------------------------------------ the painter ------------------------------------------------------------------
 def pinta(R, H):
@@ -180,7 +210,7 @@ def pinta(R, H):
     # ---- the vessels that broke on the nose and the cheeks
     if velho > .3: b += vasos(R, sum(R.perto(q + np.array([0, 2, 2]), (11, 9, 14)) for q in ma) + 1.1 * sum(R.perto(a, (5, 6, 6)) for a in R.asa) + .5 * R.perto(R.nariz, 8), int(70 * velho), s + 41) * .85 * velho
     # ---- the lips: thin skin over blood, nothing brown; paler at the rim, darker where they meet
-    D = dobras(R, lab); lin, fundo, fenda = D['lin'], D['fundo'], D['fenda']; riso = ruido(p * np.array([1, .16, .16], F), .85, s + 51); riso2 = ruido(p * np.array([1, .25, .25], F), 2.1, s + 52)
+    D = dobras(R, lab); D['prega'] *= H['prega']; lin, fundo, fenda = D['lin'], D['fundo'], D['fenda']; riso = ruido(p * np.array([1, .16, .16], F), .85, s + 51); riso2 = ruido(p * np.array([1, .25, .25], F), 2.1, s + 52)
     bl = (.62 + .52 * H['labio']) * (1 - .30 * fundo + .10 * riso2 + .10 * ruim(6, 53) - .10 * velho); t = D['tinta']; b = b * (1 - t) + t * bl; m = m * (1 - t) + t * H['melanina'] * (.62 + .45 * velho + .55 * fundo); v += t * (.10 + .30 * velho + .10 * fundo)
     q = (zona == 3) | (zona == 2); u = nd.gaussian_filter((zona == 3).astype(F), 1.2); b = b * (1 - u) + u * .55; m *= 1 - .4 * u; u = nd.gaussian_filter((zona == 2).astype(F), 1.); b = b * (1 - .5 * u) + .5 * u * (.34 + .14 * velho); b *= 1 - NARIZ * nd.gaussian_filter((zona == 4).astype(F), 1.5)   # (the shade within is what darkens it: painted red, it was a wound)
     # ---- the hair under the skin: the beard's grey bloom and its cut ends, the root of the head's hair
@@ -192,16 +222,16 @@ def pinta(R, H):
     q, k = R.pontos(np.clip(dens, 0, 1) * .55, s + 72, .7); a, i = pintas(R, q, r.uniform(.2, .34, max(len(q), 1))[:len(q)], .1); escuro = np.array(H['pelo'], F); risca = np.exp(-((R.x - .0) / 2.2) ** 2) * sst(0, 6, R.beira(zona == 5)) if H['ralo'] == 0 else 0
     sombra = np.clip(dens * (.40 - .16 * H['ralo']) * (1 - .85 * risca) + a * dens * .45, 0, 1.2); m *= 1 - .18 * raiz * (H['ralo'] == 0)
     C = cor(np.maximum(m, .02), np.maximum(b, .05), np.maximum(v, 0), pl) * np.exp(-(sombra + H['tom'] * D['tom'] * (1 + .25 * ruim(1.6, 75)))[..., None] * escuro)
-    C *= (1 - fenda[..., None] * LINHA) * (1 - D['canto'][..., None] * COVA)   # (where the lips meet no light has come: the middle of a mouth's line is the darkest of a face)
+    C *= (1 - fenda[..., None] * LINHA) * (1 - D['canto'][..., None] * COVA) * (1 - D['prega'][..., None] * PREGA)   # (where the lips meet no light has come: the middle of a mouth's line is the darkest of a face)
     # ---- the fine relief: what is broader than a pore and finer than the sculpture
-    h = (.03 + .02 * velho) * ruim(3.2, 81) * (1 - lab) * (1 - .6 * couro) + (.012 + .02 * velho) * ruim(1.4, 82) + lab * ((.055 + .05 * velho) * (1 - np.abs(riso)) ** 2 + .05 * riso2 * (1 - fundo)); h -= .05 * toco
+    h = (.03 + .02 * velho) * ruim(3.2, 81) * (1 - lab) * (1 - .6 * couro) + (.012 + .02 * velho) * ruim(1.4, 82) + lab * ((.055 + .05 * velho) * (1 - np.abs(riso)) ** 2 + .05 * riso2 * (1 - fundo)); h -= .05 * toco; hp, sp = colo(R, H); h += hp
     rel = relevo(R, h)
     # ---- the matter: the thickness, the oil, the pore, the down
     oleo = .40 + .30 * testa * (1 - .7 * velho) + .45 * R.perto(R.nariz + [0, 5, -3], (10, 14, 14)) + .18 * R.perto(R.queixo, 12) - .16 * sum(R.perto(q + np.array([(9, -9)[i], -6, -4]), (18, 16, 20)) for i, q in enumerate(ma)) + .14 * sum(R.perto(q + np.array([-q[0] * .1, 9, 3]), (12, 6, 12)) for q in ma) + .10 * couro + .06 * ruim(8, 91) - .12 * pescoco - .10 * orelha - .10 * velho * (1 - testa)
     oleo += lab * (.30 * (R.y < R.boca[1]) + .06 - .22 * velho) + .5 * nd.gaussian_filter((q3 := (zona == 3)).astype(F), 1.5) + .3 * nd.gaussian_filter((zona == 2).astype(F), 1.2); oleo = np.clip(oleo * (.55 + .45 * H['oleo']), 0, 1)
     poro = np.clip(.42 + .55 * R.perto(R.nariz, (13, 15, 16)) + .32 * sum(R.perto(q + np.array([-q[0] * .35, 0, 6]), (12, 12, 14)) for q in ma) + .12 * testa + .22 * velho + .10 * R.perto(R.queixo, 13) - .30 * pescoco - .15 * orelha, 0, 1) * (1 - lab) * (1 - nd.gaussian_filter(((zona == 2) | q3).astype(F), 2)) * (1 - .5 * sum(R.perto(a + np.array([0, 0, 2]), (15, 11, 12)) for a in meio).clip(0, 1))
     velo = np.clip(.45 + .55 * sum(R.perto(q + np.array([(14, -14)[i], -14, -14]), (22, 24, 26)) for i, q in enumerate(ma)), 0, 1) * (1 - lab) * (1 - .75 * barba) * (1 - couro) * (1 - .5 * velho) * (1 - .6 * orelha)
-    ceu = oco(R, D); e6 = np.where(zona == 6, np.minimum(R.esp, 5.5), R.esp); esp = np.clip(e6 + 9 * lab + 14 * R.ate(zona == 4, 20.) + 9 * nd.gaussian_filter(((zona == 2) | (zona == 3)).astype(F), 2), 0, 20) / 20; K = np.sqrt(np.clip(curvatura(R, 4.5), 0, .5) / .5); rub = np.clip((b / H['sangue'] - .8) * .7, 0, 1)
+    ceu = oco(R, D) * sp; e6 = np.where(zona == 6, np.minimum(R.esp, 5.5), R.esp); esp = np.clip(e6 + 9 * lab + 14 * R.ate(zona == 4, 20.) + 9 * nd.gaussian_filter(((zona == 2) | (zona == 3)).astype(F), 2), 0, 20) / 20; K = np.sqrt(np.clip(curvatura(R, 4.5), 0, .5) / .5); rub = np.clip((b / H['sangue'] - .8) * .7, 0, 1)
     u8 = lambda a: np.clip(np.round(a * 255), 0, 255).astype(np.uint8); T = [np.dstack([np.sqrt(np.clip(C, 0, 1)), rub]), np.dstack([rel[..., 0] * .5 + .5, rel[..., 1] * .5 + .5, K, ceu]), np.dstack([esp, oleo, poro, velo])]; return [u8(t) for t in T], C
 
 
