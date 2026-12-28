@@ -99,19 +99,22 @@
   // (where the window of the one that comes is, and what it shows, the other way: p, how much of the way is left; d, 1 from the right. ALEM: px past the edge — the joint's shadow comes with it)
   const ALEM = 60, em = (d, p) => { const a = (d * p * 100).toFixed(3), b = (d * p * ALEM).toFixed(1); return [`translateX(${a}%) translateX(${b}px)`, `translateX(${-a}%) translateX(${-b}px)`]; };
   const janelaEm = (f, d, p) => { const [a, b] = p ? em(d, p) : ['', '']; f.janela.style.transform = a; f.fixo.style.transform = b; };
-  function comecaVem(i, d) { if (vem) acabaVem(vem.i); vem = { i, d, p: 1, a: null, dedo: false }; const f = figs[i]; sala(i); janelaEm(f, d, 1); f.e.classList.add('vem'); raiz.classList.add('muda'); return vem; }
-  function acabaVem(i) { const v = vem; vem = null; if (!v) return; if (v.a) for (const a of v.a) { a.onfinish = null; a.cancel(); } janelaEm(figs[v.i], v.d, 0); agora = i; poeUma(); sala((agora + 1) % N); }
-  function leva(alvo, ms) {
-    const v = vem, f = figs[v.i], fica = alvo ? agora : v.i; if (alvo) raiz.classList.remove('muda'); if (!f.janela.animate || quieto) { acabaVem(fica); return; }
-    const [a0, b0] = em(v.d, v.p), [a1, b1] = em(v.d, alvo), o = { duration: ms, easing: v.dedo ? 'cubic-bezier(.2,.7,.3,1)' : 'cubic-bezier(.5,.05,.25,1)', fill: 'both' };
+  function comecaVem(i, d) { acabaVem(); vem = { i, d, p: 1, a: null, dedo: false, antes: 0, fica: i }; const f = figs[i]; sala(i); janelaEm(f, d, 1); f.e.classList.add('vem'); raiz.classList.add('muda'); return vem; }
+  // (at once: to the hall its window was going to — or, still under the finger or waiting past the edge, the hall that is seen)
+  function acabaVem(i) { const v = vem; vem = null; if (!v) return; if (i === undefined) i = v.a && !(v.a[0].currentTime < v.antes) ? v.fica : agora; if (v.a) for (const a of v.a) { a.onfinish = null; a.cancel(); } janelaEm(figs[v.i], v.d, 0); agora = i; poeUma(); sala((agora + 1) % N); }
+  function leva(alvo, ms, antes = 0) {
+    const v = vem, f = figs[v.i], fica = v.fica = alvo ? agora : v.i; v.antes = antes; if (alvo) raiz.classList.remove('muda'); if (!f.janela.animate || quieto) { acabaVem(fica); return; }
+    const [a0, b0] = em(v.d, v.p), [a1, b1] = em(v.d, alvo), o = { duration: ms, delay: antes, easing: v.dedo ? 'cubic-bezier(.2,.7,.3,1)' : 'cubic-bezier(.5,.05,.25,1)', fill: 'both' };
     v.a = [f.janela.animate([{ transform: a0 }, { transform: a1 }], o), f.fixo.animate([{ transform: b0 }, { transform: b1 }], o)]; v.a[0].onfinish = () => { if (vem === v) acabaVem(fica); };
   }
-  function vaiA(i, d) { if (!uma || Ab.vai || (vem && vem.dedo && !vem.a)) return; i = (i + N) % N; if (vem) acabaVem(vem.i); if (i === agora) return; comecaVem(i, d || ((i - agora + N) % N <= N / 2 ? 1 : -1)); leva(0, 1150); troca(); }
+  function vaiA(i, d, antes) { if (!uma || Ab.vai || (vem && vem.dedo && !vem.a)) return; i = (i + N) % N; acabaVem(); if (i === agora) return; comecaVem(i, d || ((i - agora + N) % N <= N / 2 ? 1 : -1)); leva(0, 1150, antes); troca(); }
   Ab.agora = () => agora; Ab.vaiA = vaiA;
-  // (the next change: the next noon, or the next midnight; the hand has just chosen a hall: nine seconds of it at least)
+  // (the next change: the next noon, or the next midnight; the hand has just chosen a hall: nine seconds of it at least. A hall that comes by itself waits a
+  // moment past the edge: a slow phone paints it whole before it is seen — its photograph never comes in without the shade under the words)
+  const ANTES = Ab.ANTES = 500;
   function troca() {
     clearTimeout(tTroca); const f = figs[0]; if (!uma || quieto || Ab.vai || !f || !f.dia_ || f.dia_.playState !== 'running') return;
-    const T = soma(LUZ1) * 1000, meio = (LUZ1.noite + LUZ1.manha + LUZ1.dia / 2) * 1000, t = (f.dia_.currentTime || 0) % T, min = Math.max(60, 9000 - (agoraMs() - tocou)); tTroca = setTimeout(() => vaiA(agora + 1, 1), [meio, T, T + meio, 2 * T].map(x => x - t).find(x => x > min));
+    const T = soma(LUZ1) * 1000, meio = (LUZ1.noite + LUZ1.manha + LUZ1.dia / 2) * 1000, t = (f.dia_.currentTime || 0) % T, min = Math.max(60, 9000 - (agoraMs() - tocou)); tTroca = setTimeout(() => vaiA(agora + 1, 1, ANTES), [meio, T, T + meio, 2 * T].map(x => x - t).find(x => x > min));
   }
 
   // ------------------------------ the hand and the keys ------------------------------
@@ -132,7 +135,7 @@
       if (!dedo || ev.pointerId !== dedo.id || Ab.vai) return; const dx = ev.clientX - dedo.x, t = agoraMs(); if (t > dedo.t1) { dedo.v = dedo.v * 0.4 + 0.6 * (ev.clientX - dedo.x1) / (t - dedo.t1); dedo.x1 = ev.clientX; dedo.t1 = t; }
       if (!dedo.foi && Math.hypot(dx, ev.clientY - dedo.y) < 10) return; dedo.foi = true;
       if (!uma) { const x = ev.clientX, k = SALAS.findIndex(e => { const r = e.getBoundingClientRect(); return x >= r.left && x < r.right + 3; }); if (k !== aberta) abre(k); return; }
-      const d = dx < 0 ? 1 : -1; if (!vem || !vem.dedo || vem.a || vem.d !== d) { if (vem) acabaVem(vem.dedo && !vem.a ? agora : vem.i); comecaVem((agora + d + N) % N, d).dedo = true; clearTimeout(tTroca); }
+      const d = dx < 0 ? 1 : -1; if (!vem || !vem.dedo || vem.a || vem.d !== d) { acabaVem(); comecaVem((agora + d + N) % N, d).dedo = true; clearTimeout(tTroca); }
       vem.p = Math.max(0, 1 - Math.abs(dx) / raiz.clientWidth); janelaEm(figs[vem.i], vem.d, vem.p);
     };
     const larga = ev => {
@@ -173,7 +176,7 @@
   const poeEm = (x, y, k) => `translate(-50%, 0px) translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${k.toFixed(5)})`, noFim = f => { const { H, h } = cobre(f), h0 = f.q.offsetHeight || h; return poeEm(0, H / 2 - h0 / 2, h / h0); };
   Ab.entra = function (i) {
     if (Ab.vai || !N || painel() || menu.classList.contains('fade')) return false; if (!tem3D()) { Ab.diz('Este navegador não consegue desenhar em 3D: os palácios ficam na fotografia.', 9); return false; }
-    if (vem) acabaVem(vem.i); if (uma && i !== agora) { agora = i; poeUma(); } const f = figs[i], c = CAPA && CAPA.povos[f.p]; if (ouvido) { ouvido.classList.remove('ouvido'); ouvido = null; }
+    acabaVem(); if (uma && i !== agora) { agora = i; poeUma(); } const f = figs[i], c = CAPA && CAPA.povos[f.p]; if (ouvido) { ouvido.classList.remove('ouvido'); ouvido = null; }
     const o0 = +getComputedStyle(f.luz).opacity || 0, dia = o0 > 0.5, v = Ab.vai = { i, povo: f.p, dia, hora: c ? (dia ? c.dia : c.noite) : dia ? 9.5 : 21.6, dedos, t0: agoraMs(), t: [], anda: [], luz: null, foi: false, dentro: false, pede: false };
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); clearTimeout(tTroca); Ab.diz('');
     if (G.Audio && Ab.viva) { G.Audio.init(); G.Audio.play('click'); }
@@ -239,7 +242,7 @@
   };
   Ab.mostra = function () { if (!N) return; if (Ab.vai) { if (!Ab.viva) return; limpa(Ab.vai); } if (!ouvido) Ab.diz(''); Ab.porta(); pedeTodas(); acende(); };
   // (the screen turned, or made taller than wide: the other way of showing the six)
-  function forma() { if (Ab.vai || uma === EMPE.matches) return; if (vem) acabaVem(vem.i); uma = EMPE.matches; raiz.classList.toggle('uma', uma); abre(-1); apaga(); pedeTodas(); acende(); }
+  function forma() { if (Ab.vai || uma === EMPE.matches) return; acabaVem(); uma = EMPE.matches; raiz.classList.toggle('uma', uma); abre(-1); apaga(); pedeTodas(); acende(); }
   function comeca() {
     raiz.classList.toggle('alta', conjunto === 'alta'); raiz.classList.toggle('uma', uma); SALAS.forEach(arma); poeMarcas(); linha = cria('p', 'ab-diz', raiz); linha.setAttribute('role', 'status'); const b = cria('button', 'ab-volta', raiz); b.type = 'button'; b.textContent = 'Voltar'; b.addEventListener('click', () => Ab.volta());
     poeUma(); nota(); mao(); pedeTodas(); acende(); document.addEventListener('click', ouveAntes, true); window.addEventListener('keydown', teclas, true); document.addEventListener('visibilitychange', pausa);
