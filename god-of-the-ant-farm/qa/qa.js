@@ -4889,6 +4889,11 @@
 //   · a esteira em que alguém dorme é a que a partilha das camas lhe deu (In.beds: regra 930) ou, de quem não é da casa, a que tomou (S2);
 //   · a planta de uma casa com quadro: o fogo nunca debaixo do jirau (S2), a peça do povo na planta, e nenhuma esteira da noite sobre
 //     uma peça de pé, um lance ou um alçapão (S2)
+// E o que uma casa sabe de si (a frente B1: D-1500 a D-1504), em todas as casas e, os cômodos, numas poucas por volta das que têm a planta feita:
+//   · como nasceu (b.nasceu), os riscos das crianças (b.riscos, doze no máximo), de quem é cada cômodo (b.lote) e o que se gastou (h.uso) na
+//     forma combinada, e a memória das mudanças de cada um (v.moves) com o seu código, seis no máximo (S2);
+//   · o degrau de uma casa é 0, 1 ou 2 (S2); quem mora nela está num cômodo, e num só; uma cama é de um cômodo só; uma família não tem dois; e a cama
+//     que a partilha dá a cada um é uma cama só de um (os dois de uma cama de casal, dois lugares) (S2)
 // QA.casaPlanta(p) → [o que está errado numa planta], para as provas das plantas (qa/casa-planta.js) e para as frentes que vêm depois
 (function () {
   if (!window.QA || !QA.more) return;
@@ -4922,7 +4927,36 @@
         const e = deita.find(([, d]) => d.lv === q.lv && q.x > d.it.r[0] + 0.02 && q.x < d.it.r[2] - 0.02 && q.z > d.it.r[1] + 0.02 && q.z < d.it.r[3] - 0.02); if (e) add('casa', 2, `${nm}: ${v.name || id} parado dentro da esteira em que alguém dorme (D-1492)`); }
     }
   };
-  QA.more.push(regra); QA.casa = regra;
+  // (what a house knows of itself: the records' forms in every house — a glance at each —, the rooms and the beds in a few)
+  const COMO = { povo: 1, maos: 1, comprada: 1, dada: 1, aluguel: 1 }, MUDA = { comprou: 1, alugou: 1, levantou: 1, cedida: 1, maos: 1, paco: 1, voltou: 1, saiu: 1, par: 1, deixou: 1, vendeu: 1, paredes: 1, casa: 1 };
+  const obj = o => !!o && typeof o === 'object' && !Array.isArray(o), int = n => Number.isInteger(n) && n >= 0;
+  QA.casaSabe = function (b, s) { // → [what is wrong in the record of one house]
+    const out = [], n = b.nasceu, R = b.riscos, Q = b.lote, U = b.uso;
+    if (n && !(obj(n) && COMO[n.como] && int(n.dia) && n.dia <= s.day && int(n.quem))) out.push('nasceu ' + JSON.stringify(n));
+    if (R) { const k = obj(R) ? Object.keys(R) : ['?']; if (!obj(R) || k.length > 12) out.push(k.length + ' riscos, ou de outra forma'); else for (const i of k) { const r = R[i]; if (!(Array.isArray(r) && int(r[0]) && int(r[1]) && (!r[1] || r[1] >= r[0]))) { out.push(`o risco de ${i}: ${JSON.stringify(r)}`); break; } } }
+    if (Q && !(obj(Q) && Object.keys(Q).every(k => int(+k) && int(Q[k])))) out.push('lote ' + JSON.stringify(Q).slice(0, 80));
+    if (U && !(obj(U) && Object.keys(U).every(k => Array.isArray(U[k]) && U[k][0] > 0 && int(U[k][1]) && U[k][1] <= s.day))) out.push('uso ' + JSON.stringify(U).slice(0, 80));
+    if (b.ip && b.ip.q !== undefined && !(b.ip.q === 0 || b.ip.q === 1 || b.ip.q === 2)) out.push('degrau ' + b.ip.q);
+    return out;
+  };
+  QA.casaComodos = function (b, mora) { // → [what is wrong in the rooms and the beds of one house, its plan made]; mora: the ids of who lives there
+    const out = [], C = G.Lar.comodos(b), visto = new Set(), camas = new Set(), fams = new Set();
+    for (const c of C) { for (const id of c.fam) { if (visto.has(id)) out.push(`${id} em dois cômodos`); visto.add(id); if (!mora.includes(id)) out.push(`${id} num cômodo de casa que não é a sua`); } for (const q of c.camas) { const k = q.join(':'); if (camas.has(k)) out.push(`a cama ${k} de dois cômodos`); camas.add(k); } for (const f of c.familias || []) { if (fams.has(f)) out.push(`a família ${f} em dois cômodos`); fams.add(f); } }
+    for (const id of mora) if (!visto.has(id)) out.push(`${id} sem cômodo`);
+    const r = G.Interiors.beds(b), de = new Map(); for (const [id, q] of r.by) { const k = q.it.id + ':' + q.q; if (de.has(k)) out.push(`a cama ${k} dada a ${de.get(k)} e a ${id}`); de.set(k, id); }
+    const livre = r.places.some(q => !q.crib && !de.has(q.it.id + ':' + q.q)); if (livre && r.floor.some(id => mora.includes(id))) out.push('um da casa no chão com cama livre');
+    return out;
+  };
+  let vez = 0;
+  const sabe = function (add, s) {
+    const In = G.Interiors; if (!G.Lar || !G.Lar.comodos || !In) return; const casas = [];
+    for (const b of s.buildings.values()) { if (!b.built || !G.BDEF[b.type] || !G.BDEF[b.type].housing) continue; casas.push(b); for (const q of QA.casaSabe(b, s)) add('casa', 2, `${b.type}#${b.id}: ${q} (D-1500)`); }
+    for (const v of s.villagers.values()) { const M = v.moves; if (!M) continue; if (!Array.isArray(M) || M.length > 6 || M.some(m => !Array.isArray(m) || !(m[0] <= s.day) || typeof m[1] !== 'string' || (m[2] !== undefined && !MUDA[m[2]]))) add('casa', 2, `${v.name}#${v.id}: a memória das mudanças de outra forma ${JSON.stringify(M).slice(0, 90)} (D-1503)`); }
+    const feitas = casas.filter(b => b.type !== 'ruin' && b.ip && In.ready && In.ready(b)); if (!feitas.length) return; const olha = []; for (let k = 0; k < Math.min(4, feitas.length); k++) olha.push(feitas[(vez++ * 7919) % feitas.length]);
+    const mora = new Map(olha.map(b => [b.id, []])); for (const v of s.villagers.values()) { const l = v.home && mora.get(v.home); if (l) l.push(v.id); }
+    for (const b of new Set(olha)) for (const q of QA.casaComodos(b, mora.get(b.id))) add('casa', 2, `${b.type}#${b.id}: ${q} (D-1501)`);
+  };
+  QA.more.push(regra); QA.casa = regra; QA.more.push(sabe); QA.casaSabeRegra = sabe;
 })();
   // ==== fim das invariantes dos sistemas novos ====
   // (the executions a load keeps: one in its aftermath, or with nobody left to execute, is over — the load of justice.js drops it,

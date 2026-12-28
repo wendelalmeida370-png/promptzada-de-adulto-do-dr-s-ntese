@@ -240,7 +240,7 @@
   // the moments of a life that change its standing go into the person's story
   const bio = (v, third, first) => G.Life && G.Life.bio(v, 'note', third, first);
   function note(set, v, what) {
-    const S = G.S; (v.moves || (v.moves = [])).push([S.day, what]); if (v.moves.length > 6) v.moves.shift();
+    const S = G.S; G.Casa.moved(v, what);
     if ((set.tier || 0) >= 3 && G.R() < 0.35 && !(set.urb && set.urb.moveNews >= S.day - 3)) { (set.urb || (set.urb = { d: [], names: [] })).moveNews = S.day; log(`Em ${set.name}, ${v.name} ${what}.`, 'city', v.x, v.y); }
   }
   const E = G.Eco; const oldRun = E.run, oldText = E.taskText;

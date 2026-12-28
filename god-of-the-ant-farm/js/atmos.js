@@ -515,7 +515,7 @@
   // ground — the town's portrait of the day, derived and never saved — changed with a save (L-2258). A wave whose building shows the
   // wealth of a house says which by the rule dono of its use (G.Atmos.withinRule), as the tavern says its keeper's.
   // The same thresholds as the furniture's (G.Movel3D.rico)
-  const ofHouse = h => (!h ? 1 : h.elite ? 2 : (h.coin || 0) >= 150 ? 2 : (h.coin || 0) >= 40 ? 1 : 0);
+  const ofHouse = h => (!h ? 1 : h.ip ? h.ip.q | 0 : 0); // (the step of its record — In.wealthRule('casa'), act-lar.js —, and nothing else: rule 941)
   At.rich = function (b) {
     const S = G.S; if (!S || !b) return 1;
     if (housing(b)) return ofHouse(b);

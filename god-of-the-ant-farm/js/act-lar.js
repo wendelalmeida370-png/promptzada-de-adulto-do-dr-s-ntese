@@ -14,19 +14,41 @@
 //  trabalho, o mar, a guerra, a festa, a cadeia —, lida, nunca
 //  inventada (G.Lar.why, G.Lar.roster).
 //
-//  O que uma casa sabe de si (os interiores 3, a onda B; puro, e
-//  cada um com o seu vazio num save de antes):
+//  O que uma casa sabe de si (os interiores 3, a onda B, a frente B1;
+//  tudo puro, e cada um com o seu vazio num save de antes):
 //    L.comodos(b)  [{ id, andar, porta, fam: [ids], camas: [[peça,
-//                  lugar]] }] — de quem é cada cômodo; até haver o
-//                  lote (b.lote), um só, de todos;
-//    L.nasceu(b)   { como, dia, quem } ou null — como a casa nasceu:
-//                  'povo', 'maos', 'comprada', 'dada', 'aluguel';
-//    L.riscos(b)   { id: [o ano em que chegou, o ano em que saiu ou 0] }
-//                  — as alturas das crianças no batente, até doze;
-//    L.lote(b)     { família: cômodo };
-//    L.uso(b)      { bem: [quanto, o dia] } — o que se gastou;
-//    L.mudou(v)    o código da última mudança de alguém, ou ''.
-//  Quem os escreve é só o act-casa.js; quem os lê lê por aqui.
+//                  lugar]], salas: [cômodos], familias: [ids] }] — de
+//                  quem é cada cômodo: um por família, no lote dela
+//                  (b.lote); id é o cômodo da planta onde ela começa,
+//                  salas os que são dela, familias quem encabeça cada
+//                  família dali (mais de uma só onde há mais famílias
+//                  do que cômodos: os parentes primeiro). Um só, de
+//                  todos, onde mora uma família; fam vazia, ninguém;
+//    L.familias(b) [{ id, gente: [ids] }] — as famílias de uma casa: o
+//                  casal (só de gente crescida), os filhos sem par, o
+//                  velho sozinho com o filho, o órfão com o tutor;
+//    L.loteia(b)   { família: cômodo }, o lote como ele é hoje, ou null
+//                  (uma família só) — o dia da cidade o escreve
+//                  (act-casa.js), quando o que há já não vale para todas
+//                  (L.loteVale(b));
+//    L.nasceu(b)   { como, dia, quem } ou null — como a casa veio a
+//                  quem mora nela: 'povo', 'maos', 'comprada', 'dada',
+//                  'aluguel'; quem 0: ninguém ainda;
+//    L.riscos(b)   { id: [o ano em que chegou, o ano em que saiu ou 0,
+//                  o ano em que nasceu] } — as alturas das crianças no
+//                  batente, até doze, os de quem já saiu também;
+//    L.lote(b)     { família: cômodo }, como o dia o deixou;
+//    L.uso(b)      { bem: [quanto, o dia] } — o que se gastou por último;
+//    L.mudou(v)    o código da última mudança de alguém, ou ''
+//                  (K.moved, act-casa.js, diz quais são);
+//    L.noiteEmCasa()  o corpo do deus acordado na própria casa, do
+//                  acender do fogo até o último se deitar;
+//    L.ANO, L.ano(dia)  os dias de um ano da casa, e o ano de um dia.
+//  A bolsa que se vê (o degrau 0, 1, 2 de uma casa) é a regra do motor
+//  In.wealthRule('casa', …), registrada aqui; lê-a o G.Atmos.rich(b).
+//  Quem escreve estes campos é só o act-casa.js (e o consumo, o
+//  economy.js); quem os lê, lê por aqui. Nada disto decide o que uma
+//  pessoa faz, a quem ama ou o que recebe.
 // ============================================================
 (function (G) {
   const A = G.Act, D = G.Depot; if (!A || !D) return;
@@ -385,25 +407,139 @@
     return out;
   };
 
-  // ------------------------------ whose each room is, and what a house knows of itself (the interiors 3, wave B) ------------------------------
-  // the rooms of a building where people live, each with whose it is: [{ id, andar (its storey), porta (the door that shuts it, the
-  // plan's id), fam: [ids], camas: [[piece, place]] }]. Until the lots are drawn (b.lote, { family: room }: the wave's front B1) a
-  // house is one room, everybody's: with every bed of its plan. Pure, asked of the plan as it is
+  // ------------------------------ whose each room is, and what a house knows of itself (the interiors 3, wave B: B1) ------------------------------
+  // the years a house counts (the children's marks, how long a family has lived there): the days of one of them, in this one
+  // place — today a day is a year; the approved calendar will say four
+  L.ANO = 1; L.ano = d => Math.floor((Number.isFinite(d) ? d : 0) / L.ANO);
+  const residentes = b => { const out = []; for (const v of G.S.villagers.values()) if (v.home === b.id) out.push(v); return out; };
+  const moradia = b => !!(b && G.BDEF[b.type] && G.BDEF[b.type].housing); // (a house of the town's: the seat of who rules has its own beds, L-2326)
+  const crescido = v => (G.Vg && G.Vg.grown ? G.Vg.grown(v) : v.age >= 18); // (rule 745: a couple is of grown people only)
+  const doVelho = (x, y) => (y.age >= 18) - (x.age >= 18) || y.age - x.age || x.id - y.id; // (the grown first, the eldest first)
+  // THE FAMILIES OF A HOUSE, as they sleep: a couple living there, both grown; whoever has no partner there goes with their mother, or
+  // their father, at any age; a little one with neither, with who has them in charge (G.Tutela), a grandparent, a grown brother or
+  // sister; an old one alone with their child there; a grown one alone with a brother or sister; whoever is left is a family of one. Each: { id (who
+  // heads it: the eldest grown), gente: [the people] }, the house's owner's first, then the eldest's. Pure; it only says where one sleeps and
+  // whose a door is — never who one is, may be or loves (rules 194, 745)
+  const FAM = function (b, gente) {
+    const S = G.S; const P = gente.slice().sort((x, y) => x.id - y.id); const aqui = new Map(P.map(v => [v.id, v])); const de = new Map();
+    for (const v of P) de.set(v.id, [v]);
+    const junta = (v, o) => { const a = de.get(v.id), c = de.get(o.id); if (a === c) return; for (const m of a) { c.push(m); de.set(m.id, c); } };
+    const at = id => (id ? aqui.get(id) || null : null);
+    const par = v => { const o = at(v.partner); return o && o !== v && o.partner === v.id && crescido(v) && crescido(o) ? o : null; };
+    const irmaos = (v, o) => v !== o && ((!!v.mother && v.mother === o.mother) || (!!v.father && v.father === o.father));
+    const avos = v => { const out = []; for (const pid of [v.mother, v.father]) { const q = pid ? S.villagers.get(pid) || S.dead.get(pid) : null; if (q) for (const id of [q.mother, q.father]) if (at(id)) out.push(at(id)); } return out; };
+    for (const v of P) { const o = par(v); if (o) junta(v, o); }
+    for (const v of P) { if (par(v)) continue; const o = at(v.mother) || at(v.father); if (o && o !== v) junta(v, o); }
+    for (const v of P) { const f = de.get(v.id); if (crescido(v) || f.some(crescido)) continue;
+      const t = G.Tutela && G.Tutela.de ? G.Tutela.de(v) : null; const o = (t && at(t.id)) || avos(v)[0] || P.filter(q => crescido(q) && irmaos(v, q)).sort(doVelho)[0]; if (o) junta(v, o); }
+    for (const v of P) { if (de.get(v.id).length > 1 || !crescido(v)) continue;
+      const o = P.filter(q => q !== v && (q.mother === v.id || q.father === v.id)).sort(doVelho)[0] || P.filter(q => crescido(q) && irmaos(v, q)).sort(doVelho)[0]; if (o) junta(v, o); }
+    const out = [...new Set(de.values())].map(l => { l.sort(doVelho); return { id: l[0].id, gente: l }; });
+    const dono = f => b.dono > 0 && f.gente.some(m => m.id === b.dono); // (the owner's family, the first of the house)
+    return out.sort((f, g) => dono(g) - dono(f) || doVelho(f.gente[0], g.gente[0]));
+  };
+  L.familias = b => (b && G.S ? FAM(b, residentes(b)).map(f => ({ id: f.id, gente: f.gente.map(v => v.id) })) : []);
+  // THE ROOMS WITH BEDS, from the ground up (of In.beds' places: the plan's), and WHOSE EACH IS. A family has the room its lot says
+  // (b.lote: { who heads it: the room }) and the ones above it up to the next family's — the first, the ones below too —: a child born
+  // or a death moves nobody else. With no lot yet, the families are laid along the rooms so that the fewest are left without a bed, and the
+  // fewest couples without one for two, the owner's and the eldest lowest; with more families than rooms, those of one blood share one first.
+  // Pure: the same answer whoever asks, at any hour; the town's day writes the lot down (act-casa.js)
+  function salasDe(lugares) {
+    const m = new Map();
+    for (const q of lugares) { const k = q.it.room; let r = m.get(k); if (!r) m.set(k, r = { id: k, lv: q.it.lv, lug: [] }); r.lug.push(q); }
+    return [...m.values()].sort((x, y) => x.lv - y.lv || x.id - y.id);
+  }
+  const camasDe = r => r.lug.filter(q => !q.crib).length;
+  function duplas(r) { // (the beds a couple may share: a double one, or two mats of the night that touch)
+    const In = G.Interiors; let n = r.lug.filter(q => q.double && !q.crib).length >> 1; const M = r.lug.filter(q => q.it.noite && q.n === 1 && !q.crib);
+    while (M.length > 1) { const a = M.shift(); const k = In.touching ? M.findIndex(o => In.touching(a.it, o.it)) : -1; if (k >= 0) { M.splice(k, 1); n++; } }
+    return n;
+  }
+  const casais = l => l.filter(v => v.partner && v.id < v.partner && l.some(o => o.id === v.partner && o.partner === v.id && crescido(o)) && crescido(v)).length;
+  const parentes = (f, g) => !!(G.Casa && G.Casa.kin) && f.gente.some(v => g.gente.some(o => G.Casa.kin(v, o)));
+  // (how ill a family — or the ones that share a room — is housed in these beds: who has none, then the couples with no bed for two, then the crowding)
+  const aperto = (n, k, camas, dup) => Math.max(0, n - camas) * 100 + Math.max(0, k - dup) * 10 + (camas ? n / camas : 9);
+  const pede = l => { const gente = [].concat(...l.map(f => f.gente)); return { n: gente.filter(v => v.age >= 2).length, k: l.reduce((s, f) => s + casais(f.gente), 0) }; };
+  // (→ [[families, first room, past the last], …] in the rooms' order: every room somebody's)
+  function reparte(F, R) {
+    let g = F.map(f => [f]);
+    while (g.length > R.length) { // (more families than rooms: two that share one — of one blood first, the fewest people)
+      let best = null, bs = Infinity;
+      for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) { const s = (g[i].some(f => g[j].some(h => parentes(f, h))) ? 0 : 1000) + pede(g[i].concat(g[j])).n; if (s < bs) { bs = s; best = [i, j]; } }
+      g[best[0]] = g[best[0]].concat(g[best[1]]); g.splice(best[1], 1);
+    }
+    const n = g.length, m = R.length; const Q = g.map(pede); const C = [0], U = []; for (const r of R) C.push(C[C.length - 1] + camasDe(r)); U.push(0); for (const r of R) U.push(U[U.length - 1] + duplas(r));
+    const custo = (i, a, z) => aperto(Q[i].n, Q[i].k, C[z] - C[a], U[z] - U[a]);
+    // (few enough to try every order: the best of all, a family put before one that goes first costing a little; else in their order)
+    const livre = n <= 7, tudo = livre ? (1 << n) - 1 : n; const memo = new Map();
+    const anda = (feito, a) => { // (the least cost of the families not yet housed along the rooms from a on)
+      if (feito === tudo) return a === m ? [0] : [Infinity];
+      const key = feito * 64 + a; let r = memo.get(key); if (r) return r; r = [Infinity];
+      const faltam = livre ? n - cont(feito) : n - feito;
+      for (let i = 0; i < n; i++) { if (livre ? feito & (1 << i) : i !== feito) continue;
+        let passa = 0; if (livre) for (let j = 0; j < i; j++) if (!(feito & (1 << j))) passa++;
+        for (let z = a + 1; z <= m - (faltam - 1); z++) { const q = anda(livre ? feito | (1 << i) : feito + 1, z); const c = custo(i, a, z) + passa * 0.02 + q[0]; if (c < r[0] - 1e-9) r = [c, i, z]; } }
+      memo.set(key, r); return r;
+    };
+    const out = []; let feito = 0, a = 0; for (let k = 0; k < n; k++) { const r = anda(feito, a); out.push([g[r[1]], a, r[2]]); feito = livre ? feito | (1 << r[1]) : feito + 1; a = r[2]; }
+    return out;
+  }
+  const cont = x => { let n = 0; for (; x; x &= x - 1) n++; return n; };
+  // (the lot as it stands, over the families and the rooms of now: → the same list as reparte's. A family's lot is the one of any of its
+  // people — the eldest's —, or the one of a head who is there no more — dead, gone — and was of theirs: the widow, the children)
+  function aLotes(b, F, R) {
+    const lote = L.lote(b), onde = new Map(R.map((r, i) => [r.id, i]));
+    const tem = new Map(); const seu = k => (onde.has(lote[k]) ? onde.get(lote[k]) : -1);
+    for (const f of F) { const h = f.gente.find(v => seu(v.id) >= 0); if (h) { f.id = h.id; tem.set(f, seu(h.id)); } }
+    const aqui = new Set(); for (const f of F) for (const v of f.gente) aqui.add(v.id);
+    for (const k of Object.keys(lote)) { const id = +k; if (aqui.has(id) || seu(k) < 0) continue;
+      const f = F.find(q => !tem.has(q) && q.gente.some(v => v.partner === id || v.widow === id || v.mother === id || v.father === id || v.tutor === id)); if (f) tem.set(f, seu(k)); }
+    if (!tem.size) return reparte(F, R);
+    const monta = T => { const I = [...new Set(T.values())].sort((x, y) => x - y); return I.map((i, k) => [F.filter(f => T.get(f) === i), k ? i : 0, k + 1 < I.length ? I[k + 1] : R.length, i]); };
+    // (a family new to the house: a room nobody's lot begins in, the one that leaves everybody best housed; with none, with the ones
+    // of its blood, or where there is most to spare)
+    const mal = T => monta(T).reduce((s, [l, a, z]) => { const q = pede(l); let c = 0, d = 0; for (let i = a; i < z; i++) { c += camasDe(R[i]); d += duplas(R[i]); } return s + aperto(q.n, q.k, c, d); }, 0);
+    for (const f of F) { if (tem.has(f)) continue; let best = -1, bs = Infinity; const cheios = new Set(tem.values());
+      for (let i = 0; i < R.length; i++) { if (cheios.size < R.length && cheios.has(i)) continue;
+        const T = new Map(tem); T.set(f, i); const c = mal(T) + (cheios.has(i) && !F.some(g => tem.get(g) === i && parentes(f, g)) ? 50 : 0); if (c < bs - 1e-9) { bs = c; best = i; } }
+      tem.set(f, best); }
+    return monta(tem);
+  }
+  // the lot of a house as it is now: { who heads each family: the room it begins in }, or null — one family, or nobody. It asks for the house's plan; the
+  // one kept (b.lote) is asked first, with no plan: L.loteVale — the lot tidied of who left, while it answers for every family there; undefined, it has
+  // to be drawn again (a family with no room of its own yet); null, no lot needed. The town's day keeps it (act-casa.js, the only one that writes it)
+  L.loteia = function (b, gente) {
+    const In = G.Interiors; if (!In || !b || !b.built || !b.ip || !moradia(b)) return null; const F = FAM(b, gente || residentes(b)); if (F.length < 2) return null;
+    const R = salasDe(In.beds(b).places), out = {}; if (R.length < 2) { for (const f of F) out[f.id] = R.length ? R[0].id : 0; return out; } // (all in the one room there is)
+    for (const [l, a, , i] of aLotes(b, F, R)) for (const f of l) out[f.id] = R[i === undefined ? a : i].id; return out;
+  };
+  L.loteVale = function (b, gente) {
+    const F = b && moradia(b) ? FAM(b, gente || residentes(b)) : []; if (F.length < 2) return null; const q = L.lote(b), out = {};
+    for (const f of F) { const h = f.gente.find(v => q[v.id] !== undefined); if (!h) return undefined; out[h.id] = q[h.id]; } return out;
+  };
+  // the rooms of a house, each with whose it is (the head of this file says the form)
   L.comodos = function (b) {
-    const S = G.S, In = G.Interiors; if (!S || !b || !b.built) return []; const fam = [];
-    for (const v of S.villagers.values()) if (v.home === b.id) fam.push(v.id);
-    const p = In && b.ip ? In.plan(b) : null; const camas = p && p.ok ? In.beds(b).places.map(q => [q.it.id, q.q]) : [];
-    return [{ id: 0, andar: p && p.ok ? p.entryLv || 0 : 0, porta: p && p.entrance ? p.entrance.door : null, fam: fam.sort((x, y) => x - y), camas }];
+    const S = G.S, In = G.Interiors; if (!S || !b || !b.built) return []; const gente = residentes(b);
+    const p = In && b.ip ? In.plan(b) : null, tem = !!(p && p.ok); const lug = tem ? In.beds(b).places : [];
+    const ids = l => l.map(v => v.id).sort((x, y) => x - y), camas = l => l.map(q => [q.it.id, q.q]); const F = FAM(b, gente), R = salasDe(lug);
+    // (one family, nobody, beds in one room, the seat of who rules: the house is one, by the door of the street)
+    const rua = tem && p.entrance ? p.entrance.door : null;
+    if (F.length < 2 || R.length < 2 || !moradia(b)) { const e = tem && Number.isInteger(rua) && p.doors[rua] ? p.doors[rua].rooms.find(r => r >= 0) : undefined; return [{ id: e === undefined ? (R[0] ? R[0].id : 0) : e, andar: tem ? p.entryLv || 0 : 0, porta: rua, fam: ids(gente), camas: camas(lug), salas: R.map(r => r.id), familias: F.map(f => f.id) }]; }
+    // (the door of a family's rooms: one of the plan between them and what is not theirs — not the street's, where there is another; none
+    // where they are reached by a flight of stairs alone)
+    const porta = S => { const q = p.doors.filter(d => d.kind !== 'grade' && S.includes(d.rooms[0]) !== S.includes(d.rooms[1])); const d = q.find(o => !o.outer) || q.find(o => o.id === rua); return d ? d.id : null; };
+    return aLotes(b, F, R).map(([l, a, z, i]) => { const D = R.slice(a, z), r = R[i === undefined ? a : i], S = D.map(q => q.id);
+      return { id: r.id, andar: r.lv, porta: porta(S), fam: ids([].concat(...l.map(f => f.gente))), camas: camas([].concat(...D.map(q => q.lug))), salas: S, familias: l.map(f => f.id) }; });
   };
   // (what a house keeps of its own life, each with the empty value a save of before has — nothing is shown of it —: how it was born,
   // { como: 'povo' | 'maos' | 'comprada' | 'dada' | 'aluguel', dia, quem }; the marks of the children on its door post,
   // { id: [the year they came, the year they left or 0] }, twelve at the most; whose room each family's is, { family: room }; what was
   // used of each good, { good: [how much, the day] }. Written by the wave's front B1 — js/act-casa.js —, read by everyone here)
   const NADA = Object.freeze({});
-  L.nasceu = b => (b && b.nasceu) || null;
-  L.riscos = b => (b && b.riscos) || NADA;
-  L.lote = b => (b && b.lote) || NADA;
-  L.uso = b => (b && b.uso) || NADA;
+  L.nasceu = b => (b && b.nasceu && typeof b.nasceu === 'object' && b.nasceu.como ? b.nasceu : null);
+  L.riscos = b => (b && b.riscos && typeof b.riscos === 'object' ? b.riscos : NADA);
+  L.lote = b => (b && b.lote && typeof b.lote === 'object' && !Array.isArray(b.lote) ? b.lote : NADA);
+  L.uso = b => (b && b.uso && typeof b.uso === 'object' ? b.uso : NADA);
   // (the code of a person's last move — v.moves[i][2] —, never its prose; '' where none was kept)
   L.mudou = v => { const M = v && v.moves; const m = M && M.length ? M[M.length - 1] : null; return (m && m[2]) || ''; };
 
@@ -451,7 +587,7 @@
       order.push(v.id);
       if (!own(v)) { floor.add(v.id); continue; }
       const o = v.partner && here.has(v.partner) ? S.villagers.get(v.partner) : null;
-      if (o && own(o) && !pair.has(v.id)) { pair.set(v.id, o.id); pair.set(o.id, v.id); }
+      if (o && own(o) && crescido(v) && crescido(o) && !pair.has(v.id)) { pair.set(v.id, o.id); pair.set(o.id, v.id); } // (a couple is of the grown only: rule 745)
     }
     babies.sort((x, y) => own(y) - own(x) || x.id - y.id);
     for (const v of babies) {
@@ -468,6 +604,60 @@
   if (G.Interiors && G.Interiors.doorRule) G.Interiors.doorRule('templo', b => { if (G.isNight && G.isNight()) return null; for (const v of G.S.villagers.values()) if (v.role === 'sacerdote' && v.set === b.set && v.set > 0 && !v.captive && !v.jail && !(v.aboard > 0)) return 'aberta'; return null; });
   if (G.Interiors && G.Interiors.placeRule) { G.Interiors.placeRule('casa', (b, v) => L.want(v, b)); G.Interiors.placeRule('templo', (b, v) => L.want(v, b)); }
   if (G.Interiors && G.Interiors.bedRule) G.Interiors.bedRule((b, people) => L.beds(b, people));
+  // THE BEDS BY FAMILY (the wave B's front B1, D-1501): where two families or more live and the beds are in two rooms or more, each family sleeps in
+  // the rooms of its lot (aLotes): of its beds the couple takes the one for two — or two mats of the night that touch —, then the others the
+  // eldest first, the single beds before half of a double one, the baby in the cradle or with its mother; with none left there, a free one of the
+  // house before the floor. A house of one family, a hut of one room, the seat of who rules: as the engine gives them, untouched. Pure, as the
+  // engine's own share-out, asked by the same door (In.beds)
+  function porFamilia(b, r, todos, lotes, R) {
+    const In = G.Interiors, S = G.S, w = L.beds(b, todos); const by = new Map(), usado = new Set(), floor = [], withM = new Map(), sobra = [];
+    const toma = (v, q) => { by.set(v.id, q); usado.add(q); };
+    const dois = l => { const a = l.find(q => q.double && l.some(o => o !== q && o.it === q.it)); if (a) return [a, l.find(o => o !== a && o.it === a.it)];
+      const M = l.filter(q => q.it.noite && q.n === 1); for (const e of M) { const c = M.find(o => o !== e && In.touching && In.touching(e.it, o.it)); if (c) return [e, c]; } return null; };
+    const ordem = w.order.map(id => S.villagers.get(id)).filter(v => v && !w.floor.has(v.id));
+    for (const [fams, a, z] of lotes) {
+      const seus = new Set([].concat(...fams.map(f => f.gente)).map(v => v.id)); const salas = new Set(R.slice(a, z).map(q => q.id));
+      const lug = r.places.filter(q => salas.has(q.it.room)), gente = ordem.filter(v => seus.has(v.id)); const livres = () => lug.filter(q => !usado.has(q) && !q.crib);
+      for (const v of gente) { const o = w.pair.has(v.id) && !by.has(v.id) ? S.villagers.get(w.pair.get(v.id)) : null; if (!o || by.has(o.id)) continue; const ab = dois(livres()); if (ab) { toma(v, ab[0]); toma(o, ab[1]); } }
+      for (const v of gente) {
+        if (by.has(v.id)) continue;
+        if (w.crib.has(v.id)) { const c = lug.find(q => q.crib && !usado.has(q)); if (c) { toma(v, c); continue; } }
+        if (w.with.has(v.id)) { withM.set(v.id, w.with.get(v.id)); continue; }
+        const l = livres(); const q = l.find(e => !e.double) || l[0]; if (q) toma(v, q); else sobra.push(v);
+      }
+    }
+    for (const v of sobra) { const q = r.places.find(e => !usado.has(e) && !e.crib); if (q) toma(v, q); else floor.push(v.id); }
+    for (const id of w.order) if (w.floor.has(id)) floor.push(id); // (the guests: on the floor, the beds are the house's people's)
+    return { by, floor, with: withM, places: r.places };
+  }
+  if (G.Interiors && G.Interiors.beds) {
+    const In = G.Interiors, dar = In.beds;
+    In.beds = function (b) {
+      const r = dar.apply(this, arguments); if (!moradia(b) || r.places.length < 2) return r;
+      const R = salasDe(r.places); if (R.length < 2) return r;
+      // (everybody the engine gave a bed, the floor or their mother's side: who lives there, and the guests asleep)
+      const todos = [...r.by.keys(), ...r.floor, ...r.with.keys()].map(id => G.S.villagers.get(id)).filter(Boolean); const F = FAM(b, todos.filter(v => v.home === b.id)); if (F.length < 2) return r;
+      return porFamilia(b, r, todos, aLotes(b, F, R), R);
+    };
+  }
+  // THE PURSE THAT SHOWS (planos/interiores-3-onda-b.md §3.5, D-1502): the step of a house — 0, 1, 2 —, by the engine's rule of the wealth of now and
+  // its patience, from the signs of a good life in it, a point each: four coins for each grown one, twelve for each; leather in the house;
+  // pottery; cloth; a house of its own for thirty days or more. None, step 0; one, 1; two or more, or the banner of a merchant house, 2. What it
+  // holds (keep) is counted with a little to spare — two and a half coins, eight; the last of a good not yet gone —, so that a purse about a mark does not
+  // turn the walls back and forth. An empty house keeps the step of who left it; the seat of who rules has none
+  L.BOLSA = [4, 12]; L.BOLSA_FICA = [2.5, 8]; L.PROPRIA = 30;
+  L.sinais = function (b, fica) { // (the signs, for the rule, the proofs and the panel: [coins, many coins, leather, pottery, cloth, its own])
+    const ref = 'h:' + b.id, tem = k => D.get(ref, k) >= (fica ? 0.01 : 1), m = fica ? L.BOLSA_FICA : L.BOLSA; const g = entry(b).res.filter(v => v.age >= 16).length, c = D.get(ref, 'moedas') / Math.max(1, g);
+    const n = L.nasceu(b), desde = Math.max(b.born || 0, n && n.quem && Number.isFinite(n.dia) ? n.dia : 0); const K = G.Casa;
+    return [c >= m[0], c >= m[1], tem('couro'), tem('ceramica'), tem('tecido'), !!b.dono && !(K && K.landlord(b)) && G.S.day - desde >= L.PROPRIA];
+  };
+  if (G.Interiors && G.Interiors.wealthRule) {
+    const In = G.Interiors, conta = l => l.reduce((s, x) => s + (x ? 1 : 0), 0);
+    In.wealthRule('casa', b => {
+      if (!moradia(b) || !entry(b).res.length) return null; const elite = !!b.elite, pontos = conta(L.sinais(b)), ficam = conta(L.sinais(b, 1));
+      return { up: elite || pontos >= 2 ? 2 : pontos, keep: elite || ficam >= 2 ? 2 : ficam, moedas: D.get('h:' + b.id, 'moedas'), pontos, elite };
+    });
+  }
 
   // ------------------------------ the faithful inside the temple (L-224) ------------------------------
   // (a place free to pray in the temple's plan — the mats and the benches for the faithful, the places where they stand before
@@ -502,6 +692,17 @@
     return null;
   }
   const atHome = v => { const h = homeOf(v); return h && v.inside === h.id ? h : null; };
+  // the evening at home of the god's body (the question of a cause of the day's pace, the body's own — G.linger, rule 476: js/casa-ui.js, B7 —, asked at
+  // each step; it only reads): the body awake inside its own house, in the evening's hours, from the lighting of the fire — the supper of today on
+  // it, or cooked, or someone sat by it — until the last of the house there goes to bed; alone up, until its own hour of bed
+  L.NOITE = [0.6, 0.86]; // (from the evening to the end of the hours of the supper: who cannot sleep does not hold the night)
+  L.noiteEmCasa = function () {
+    const S = G.S, a = S && S.avatar; if (!a || !(S.time > L.NOITE[0] && S.time < L.NOITE[1])) return false;
+    const v = S.villagers.get(a.id); if (!v || v.sleeping || v.ebrioD > 0) return false; const h = atHome(v); if (!h || !h.built) return false;
+    let acordados = 0, cozinha = 0; for (const o of S.villagers.values()) { if (o.inside !== h.id || o.sleeping || o.id === v.id || o.home !== h.id) continue; if (o.age >= 3) acordados++; if (o.task && o.task.type === 'lar' && o.task.what === 'cozinhar') cozinha = 1; }
+    if (!(L.cooked(h) || cozinha || (G.Atmos && G.Atmos.fire && G.Atmos.fire(h)))) return false;
+    return acordados > 0 || !L.sleepy(v);
+  };
   // (a baby of the body's house — or its own child — within reach of it, and the arms of the house within reach of the baby)
   const ofHouse = (v, b) => b.mother === v.id || b.father === v.id || (!!v.home && b.home === v.home);
   const freeHands = v => !(v.carry && v.carry.n > 1e-6);
