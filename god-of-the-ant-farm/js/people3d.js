@@ -361,7 +361,10 @@
     // (the people's own ways)
     const Wy = WAYS[civ]; if (Wy) { if (Wy.form && Wy.form[form]) form = Wy.form[form]; if (Wy.grip && !(Wy.keep && Wy.keep[form])) grip = (Wy.grip[form] || Wy.grip[grip] || grip); }
     if (form === 'barril' && grip === 'ombro') grip = 'abraco';
-    return { form, grip, kg: +kg.toFixed(1), tint: tint ? lc(tint) : null, n, hands: HANDS[grip] || '', size: FORM[form].sz, gear: !!gear };
+    // (too wide for any shoulder — half of it and half a head would put its middle past the arm's joint, where only the hand would keep it
+    // up —: a bale goes on the back, by its ropes, swung there over the shoulder: L-2855)
+    const larga = grip === 'ombro' && Anim.largo(FORM[form].sz) / 2 + 0.07 > MD.ombroX + OMB.alem; if (larga) grip = 'costas';
+    return { larga, form, grip, kg: +kg.toFixed(1), tint: tint ? lc(tint) : null, n, hands: HANDS[grip] || '', size: FORM[form].sz, gear: !!gear };
   }
   // the forms' shapes, made once — each in its own frame: its middle at the origin, +Y up, +Z away from the one who holds it,
   // +X to their left; the wood, the clay, the iron in the vertex colours (a part that shows what it holds — the fish, the
@@ -950,11 +953,13 @@
   };
   // ------------------------------ a load on the shoulder ------------------------------
   // One rule, by the size of the thing and never by its name (L-2854): its long side lies along the body, front to back — what is
-  // tall lies down with its top (an amphora's neck, a haunch's bone) forward, where the hand is —; it goes out from the neck until the
-  // head, with the hair, the hat or the helmet it wears, is a finger clear of it; it rests on the shoulder's line, its middle a little
+  // tall lies down with its top (an amphora's neck, a haunch's bone) forward, where the hand is, and up, so that nothing runs out of it —;
+  // it goes out from the neck until the head, with the hair, the hat or the helmet it wears, is a finger clear of it, and no farther than
+  // the shoulder holds it: its middle four centimetres past the arm's joint at the most (OMB.alem). Where that is not enough the head leans
+  // more (up to twenty degrees), and then what is soft on it — a straw brim, a hood, the hair — gives, never the head; it rests on the shoulder's line, its middle a little
   // behind the neck; and the hand takes it near its front end, from below and outside. What is wide is cleared by the head too, which
   // leans from it as a porter's does (Anim.foraDaCarga, in the pose of the hold). A shape is measured once, from the mesh drawn
-  const OMB = { dy: 0.02, n: 40, finger: 0.008, back: -0.05, min: 0.15, sink: 0.007, hand: 0.034, headZ: [-0.2, 0.2], chin: 0.035 };
+  const OMB = { alem: 0.04, inclina: 0.35, dy: 0.02, n: 40, finger: 0.008, back: -0.05, min: 0.15, sink: 0.007, hand: 0.034, headZ: [-0.2, 0.2], chin: 0.035 };
   // (the shoulder's line in the trunk's frame, the arm up on a load: how far out from the neck, its height on a man and on a woman — the
   // skin's own, measured in that posture; a stout one's is higher at the arm's end, a child's lower and narrower)
   const OMB_LINE = [[0.09, 0.555, 0.54], [0.13, 0.535, 0.511], [0.15, 0.52, 0.498], [0.17, 0.514, 0.498], [0.21, 0.51, 0.498], [0.25, 0.503, 0.498], [0.29, 0.49, 0.486], [0.33, 0.445, 0.43]];
@@ -963,7 +968,8 @@
   // foot), foot (its underside by how far out), low, half (its length), palm (in its own frame) }
   function ombroForm(form) {
     let o = OMBF.get(form); if (o) return o; const V = window.THREE.Vector3, [w, h, d] = FORM[form].sz, gs = P3.heldGeo(form) || [];
-    const turn = new THREE.Matrix4(); if (h > d && h >= w) turn.makeRotationX(Math.PI / 2); else if (w > d) turn.makeRotationY(Math.PI / 2);
+    const turn = new THREE.Matrix4(); if (h > d && h >= w) turn.makeRotationX(Math.PI / 2 - HOLDS.ombro.tilt - 0.42); // (twenty-four degrees up, the hold's own dip taken back)
+    else if (w > d) turn.makeRotationY(Math.PI / 2);
     // (its triangles in the hold's frame, and points thick enough on them)
     const T = []; for (const g of gs) { const p = g.attributes.position, I = g.index.array; for (let i = 0; i < I.length; i++) T.push(new V().fromBufferAttribute(p, I[i]).applyMatrix4(turn)); }
     o = { turn, side: new Float32Array(OMB.n).fill(-9), foot: new Float32Array(OMB.n).fill(9), low: 9, half: 0, palm: [0, 0, 0] };
@@ -988,26 +994,34 @@
     if (p) for (let i = 0; i < p.length; i += 3) { const y = p[i + 1] - y0; if (y < OMB.chin) continue; const j = Math.floor(y / OMB.dy); if (j < OMB.n) o[j] = Math.max(o[j], Math.abs(p[i])); }
     if (p) OMBH.set(key, o); return o;
   }
+  const OMBD = new Set(['elmo', 'galea', 'coroa', 'penacho']); // (of what the skin wears on its head, the metal: it does not give)
   const OAT = [0, 0, 0], ONP = [null, null, null, null];
   // where the middle of a load on the shoulder is, in the trunk's frame (body units; s the body's size)
-  function ombroAt(L, s, H) {
+  function ombroAt(L, s, H) { const Y = ombroDe(L, s, H); OAT[0] = Y.x; OAT[1] = Y.y; OAT[2] = OMB.back; return OAT; }
+  P3.ombroLado = (L, H) => (window.THREE ? ombroDe(L, L.s, H).t : Anim.foraDaCarga(H)); // (how far its head leans from it)
+  // (one person under one load: worked out once — kept in the look while neither it nor what is on the head changes)
+  function ombroDe(L, s, H) {
     const F = ombroForm(H.form), Y = L.omb || (L.omb = {}), u = L.out || null, hr = u && u.hairM, ht = u && u.hatM, el = L.inv && L.inv.cabeca;
-    if (Y.f === F && Y.hr === hr && Y.ht === ht && Y.el === el && Y.s === s && Y.tk === TK && Y.hk === L.headK && Y.fe === L.fe && Y.fem === L.fem) { OAT[0] = Y.x; OAT[1] = Y.y; OAT[2] = OMB.back; return OAT; }
-    const t = Anim.foraDaCarga(H), c = Math.cos(t), n = Math.sin(t), hs = s * (L.headK || 1);
-    ONP[0] = cabecaLado('corpoM'); ONP[1] = hr ? cabecaLado(hr) : null; ONP[2] = ht ? cabecaLado(ht) : null; ONP[3] = el ? cabecaLado(el, true) : null;
-    let x = 0.3 * s, y = 0;
+    if (Y.f === F && Y.hr === hr && Y.ht === ht && Y.el === el && Y.s === s && Y.hk === L.headK && Y.fe === L.fe && Y.fem === L.fem) return Y;
+    ONP[0] = cabecaLado('corpoM'); ONP[1] = el ? cabecaLado(el, true) : null; ONP[2] = hr ? cabecaLado(hr) : null; ONP[3] = ht ? cabecaLado(ht) : null;
+    const teto = (MD.ombroX + OMB.alem) * s; let t = Anim.foraDaCarga(H); for (;;) { ombroPoe(L, s, F, t, teto, Y); if (Y.pede <= teto || t >= OMB.inclina) break; t = Math.min(OMB.inclina, t + 0.03); }
+    Y.t = t; Y.x = -Y.X / s; Y.y = (Y.Y - F.low) / s;
+    if (F.low < 9 && OMBH.has('corpoM')) { Y.f = F; Y.hr = hr; Y.ht = ht; Y.el = el; Y.s = s; Y.hk = L.headK; Y.fe = L.fe; Y.fem = L.fem; } return Y;
+  }
+  // (the head leaning t: how far out all it wears asks the thing to be — O.pede —, and where it goes — O.X, O.Y, its foot)
+  function ombroPoe(L, s, F, t, teto, O) {
+    const c = Math.cos(t), n = Math.sin(t), hs = s * (L.headK || 1), py = MD.pescoco * (L.trunkK > 0 ? L.trunkK : 1) * s; let x = 0.3 * s, y = 0;
     for (let it = 0; it < 3; it++) {
       // (down on the shoulder: as low as the line of it lets the thing's underside come)
       y = -9; for (let j = 0; j < OMB.n; j++) { if (F.foot[j] > 8) continue; const X = x - (j - OMB.n / 2) * OMB.dy; const h = ombroY(X / s, L) * s - F.foot[j]; if (h > y) y = h; }
       y -= OMB.sink;
-      // (out from the neck: as far as each height of the head asks of the thing at that height)
-      let far = OMB.min * s;
-      for (let k = 0; k < 4; k++) { const P = ONP[k]; if (!P) continue; for (let j = 0; j < OMB.n; j++) { if (!P[j]) continue; const hw = P[j] * hs, hy = (j + 0.5) * OMB.dy * hs, X = hw * c - hy * n, i = (hw * n + hy * c + MD.pescoco * TK * s - y) / OMB.dy;
-        for (let q = Math.floor(i - 0.5 * hs); q <= Math.floor(i + 0.5 * hs); q++) if (q >= 0 && q < OMB.n && F.side[q] > -9) far = Math.max(far, X + F.side[q] + OMB.finger); } }
-      x = far;
+      // (out from the neck: as far as each height of the head asks of the thing at that height — the skull and a helmet, then what is soft)
+      let duro = OMB.min * s, mole = 0;
+      for (let k = 0; k < 4; k++) { const P = ONP[k]; if (!P) continue; let far = 0; for (let j = 0; j < OMB.n; j++) { if (!P[j]) continue; const hw = P[j] * hs, hy = (j + 0.5) * OMB.dy * hs, X = hw * c - hy * n, i = (hw * n + hy * c + py - y) / OMB.dy;
+        for (let q = Math.floor(i - 0.5 * hs); q <= Math.floor(i + 0.5 * hs); q++) if (q >= 0 && q < OMB.n && F.side[q] > -9) far = Math.max(far, X + F.side[q] + OMB.finger); } if (k < 2 || (k === 3 && OMBD.has(L.out.hatM))) duro = Math.max(duro, far); else mole = Math.max(mole, far); }
+      O.pede = Math.max(duro, mole); x = Math.max(duro, Math.min(mole, teto));
     }
-    OAT[0] = -x / s; OAT[1] = (y - F.low) / s; OAT[2] = OMB.back;
-    if (F.low < 9 && OMBH.has('corpoM')) { Y.f = F; Y.hr = hr; Y.ht = ht; Y.el = el; Y.s = s; Y.tk = TK; Y.hk = L.headK; Y.fe = L.fe; Y.fem = L.fem; Y.x = OAT[0]; Y.y = OAT[1]; } return OAT;
+    O.X = x; O.Y = y;
   }
   function ombroY(x, L) {
     const T = OMB_LINE, k = L.fem ? 2 : 1, kid = G.clamp(((L.headK || 1) - 1) / 0.2, 0, 1), g = (L.fe ? L.fe.girth - 1 : 0) * (L.fem ? 0.3 : 1); x *= 1 + 0.08 * kid; if (x > T[T.length - 1][0]) return -9; if (x <= T[0][0]) return T[0][k] - 0.002 * kid;
@@ -1015,6 +1029,7 @@
   }
   const HANG = { balde: 0.29, peixe: 0.17, cambada: 0.31, bolsa: 0.07 }; // (a thing hanging from the fist: how far above its middle the fist is)
   const HP = { p: [0, 0, 0], t: [null, null], tw: [[0, 0, 0], [0, 0, 0]], pole: null, mode: '', up: 0, turn: null };
+  let MEIA = null; // (a bale on the back went half round the body: objFrame)
   const PL = [0, 0, 0], SH0 = [0, 0, 0]; // (the elbow's pole and the shoulder's joint, for one arm: reused)
   // (a point of the trunk's frame into the world and back; the trunk's inverse kept for the frame)
   const V3 = { a: null, b: null };
@@ -1025,13 +1040,17 @@
     if (g === 'lado') { HP.mode = 'hand'; return; }
     if (g === 'chao') { HP.mode = 'ground'; return; }
     const D = HOLDS[g] || HOLDS.peito; const w = H.size[0] / s, h = H.size[1] / s, d = H.size[2] / s;
-    const at = D.at(w, h, d, k, L, s, H); HP.p[0] = at[0]; HP.p[1] = at[1]; HP.p[2] = at[2]; HP.mode = D.up ? 'up' : 'trunk'; HP.tilt = D.tilt || 0; HP.turn = D.turn ? D.turn(H.form) : null;
+    const at = D.at(w, h, d, k, L, s, H); HP.p[0] = at[0]; HP.p[1] = at[1]; HP.p[2] = at[2]; HP.mode = D.up ? 'up' : 'trunk'; HP.tilt = D.tilt || 0; HP.turn = D.turn ? D.turn(H.form) : H.larga ? MEIA || (MEIA = new THREE.Matrix4().makeRotationY(Math.PI)) : null;
     HP.pole = D.pole;
     // (the object's frame: in the trunk, or — reaching for a point of the world — on its way between there and that point)
     objFrame(R, L, s, H);
-    if (D.strap) { HP.t[0] = [0.07, 0.4, 0.15]; HP.t[1] = [-0.07, 0.4, 0.15]; return; }
+    if (D.strap) { HP.t[0] = [0.07, 0.4, 0.15]; HP.t[1] = [-0.07, 0.4, 0.15]; if (H.larga && L.reach && L.reach.w > 0.001) pelasCordas(R, H, G.smooth(0.2, 0.7, L.reach.w)); return; }
     const P = D.palm(H.size[0], H.size[1], H.size[2], H.form, k);
     for (let q = 0; q < 2; q++) { if (!P[q]) continue; V3.a.set(P[q][0], P[q][1], P[q][2]).applyMatrix4(R[B.carry]).applyMatrix4(M.ci); HP.t[q] = HP.tw[q]; HP.t[q][0] = V3.a.x; HP.t[q][1] = V3.a.y; HP.t[q][2] = V3.a.z; }
+  }
+  // (a bale on its way to the back or down from it: the hands on it, then on its ropes before the chest)
+  function pelasCordas(R, H, q) {
+    for (let k = 0; k < 2; k++) { V3.a.set((k ? -1 : 1) * (H.size[0] / 2 + 0.012), -H.size[1] * 0.3, 0).applyMatrix4(R[B.carry]).applyMatrix4(M.ci); const T = HP.t[k]; T[0] += (V3.a.x - T[0]) * q; T[1] += (V3.a.y - T[1]) * q; T[2] += (V3.a.z - T[2]) * q; }
   }
   // (the held thing's frame in the world, unscaled: the rig's 'carry' bone)
   function objFrame(R, L, s, H) {
@@ -1039,7 +1058,7 @@
     // its place in the trunk, tilted with it (on the head and in a reach, upright)
     C.copy(R[B.chest]); M.b.makeTranslation(HP.p[0], HP.p[1], HP.p[2]); C.multiply(M.b); if (HP.tilt) { M.b.makeRotationX(HP.tilt); C.multiply(M.b); } if (HP.turn) C.multiply(HP.turn); M.b.makeScale(1 / s, 1 / s, 1 / s); C.multiply(M.b);
     if (up || (r && r.w > 0.001)) {
-      const w = r && r.w > 0.001 ? G.smooth(0, 1, r.w) : 0;
+      const w = r && r.w > 0.001 ? G.smooth(0, 1, r.w) : 0; let giro = null;
       // (toward the point: in the trunk's own frame — the place in the trunk and the point are both in the arms' reach, and so
       // is all the way between them; the world sees the thing come up with the body that lifts it)
       if (w > 0) {
@@ -1048,12 +1067,15 @@
         const ground = L.ground !== undefined ? L.ground : r.Y; const D = Anim.reachDepth(H, L, r.Y - ground, 1); const hipF = (MD.bacia - 0.72 * D.sq * MD.bacia + MD.tronco) * LK, ln = 1.05 * D.bw;
         V3.b.set(r.X, r.Y, r.Z).applyMatrix4(M.k.copy(M.root).invert()); V3.b.y -= hipF; { const c = Math.cos(-ln), sn = Math.sin(-ln), y = V3.b.y, z = V3.b.z; V3.b.y = c * y - sn * z; V3.b.z = sn * y + c * z; }
         V3.a.set(HP.p[0], HP.p[1], HP.p[2]).lerp(V3.b, w);
+        // (a bale to the back goes round the body by its right side, its long side along the way, never through it)
+        if (H.larga) { giro = Math.PI * (1 - w); const d = G.lerp(Math.hypot(HP.p[0], HP.p[2]), Math.hypot(V3.b.x, V3.b.z), w) + 0.1 * Math.sin(giro), g0 = giro + w * Math.atan2(-V3.b.x, V3.b.z); V3.a.x = -d * Math.sin(g0); V3.a.z = d * Math.cos(g0); }
         const e = G.smooth(0.88, 1, r.w); if (e > 0) { V3.b.set(r.X, r.Y, r.Z).applyMatrix4(M.ci); V3.a.lerp(V3.b, e); }
-        V3.a.applyMatrix4(R[B.chest]);
+        V3.a.applyMatrix4(R[B.chest]); if (giro !== null) V3.a.y = Math.max(V3.a.y, Math.min(r.Y, ground + H.size[1] / 2)); // (over the ground all the way round)
       } else V3.a.setFromMatrixPosition(C);
       // (upright, facing as the body faces — or the trunk's tilt, eased out as it goes toward the point)
       Q.a.setFromRotationMatrix(M.b.extractRotation(C)); Q.b.setFromAxisAngle(M.yAx || (M.yAx = new THREE.Vector3(0, 1, 0)), L.yaw0 === undefined ? 0 : L.yaw0);
-      if (!up) Q.a.slerp(Q.b, w); else Q.a.copy(Q.b);
+      if (giro !== null) { Q.c.setFromRotationMatrix(MEIA); Q.a.multiply(Q.c).slerp(Q.b, w); Q.c.setFromAxisAngle(M.yAx, -giro); Q.a.multiply(Q.c); }
+      else if (!up) Q.a.slerp(Q.b, w); else Q.a.copy(Q.b);
       C.makeRotationFromQuaternion(Q.a); C.setPosition(V3.a);
     }
   }
@@ -1116,7 +1138,7 @@
     const tx = pose.lean, ty = pose.twist * 0.7 - pel * 1.7, tz = -(pose.sway || 0) * 0.6 - prl * 0.8 + (pose.tilt || 0);
     fr(R[B.chest], R[B.pel], 0, MD.tronco * TK, 0, tx, ty, tz); fr(R[B.spine], R[B.pel], 0, MD.tronco * TK, 0, tx / 2, ty / 2, tz / 2);
     // (with a wide load by the ear the head turns only so far — a brim, a crest or a beard would go into it —, the eyes do the rest: L-2854)
-    let look = pose.lookY || 0; if (L.held && L.held.grip === 'ombro' && Anim.foraDaCarga(L.held) > 0) { const m = 0.5 + (L.reach ? 1.2 * L.reach.w : 0); look = G.clamp(look, -m, m); }
+    let look = pose.lookY || 0; if (L.held && L.held.grip === 'ombro' && Anim.foraDaCarga(L.held, L) > 0) { const m = (L.omb && L.omb.pede > (MD.ombroX + OMB.alem) * s ? 0.2 : 0.5) + (L.reach ? 1.2 * L.reach.w : 0); look = G.clamp(look, -m, m); }
     const nx = pose.neck, ny = look - (pose.twist - pel * 0.7) * 0.85;
     const nz = pose.headR || 0; fr(R[B.head], R[B.chest], 0, MD.pescoco * TK, 0, nx, ny, nz); fr(R[B.neck], R[B.chest], 0, MD.pescoco * TK, 0, nx / 2, ny / 2, nz / 2);
     // (a child's head is big for the body; the grip of the hands: what they hold, the run's fists, the wave's open palm)
@@ -1303,11 +1325,15 @@
   const BLADE = new Set(['espada', 'faca']);
   // (the item art's place (G.ItemArt.stow: the bone, the grip's point `at` for a body of 1.75 m, the thing's Y and Z in the
   // bone's frame) — the bone's frame carries the body's size, a child's and an elder's alike; L-1116)
-  // (`m`: 1 as it always hangs, -1 the other way across the back)
-  function stowOn(out, R, st, m = 1) { const a = st.at; return frameOn(out, R[st.bone === 'pel' ? B.pel : B.chest], a[0] * m, a[1], a[2], st.y[0] * m, st.y[1], st.y[2], st.z[0] * m, st.z[1], st.z[2]); }
-  function backFrame(out, R, key, m = 1) {
+  function stowOn(out, R, st) { const a = st.at; return frameOn(out, R[st.bone === 'pel' ? B.pel : B.chest], a[0], a[1], a[2], st.y[0], st.y[1], st.y[2], st.z[0], st.z[1], st.z[2]); }
+  // (q, from 0 to 1: how much a load has the place — on the right shoulder: what rises over that shoulder crosses to the other, what
+  // hangs in the middle of the back slides down and to that side, what already rises over the other stays; a bale on the back, `fora`
+  // deep: all of it over the bale, under its ropes — L-2854, L-2855)
+  function backFrame(out, R, key, q = 0, fora = 0) {
     const st = G.ItemArt && G.ItemArt.stow ? G.ItemArt.stow(key, 'costas') : null; const k = itemKind(key);
-    if (st && st.at && st.y && st.z) return stowOn(out, R, st, m);
+    if (st && st.at && st.y && st.z) { const a = st.at, sobe = Math.abs(st.y[1]) < 0.5 ? 0 : st.y[0] * Math.sign(st.y[1]), m = !fora && sobe < 0 ? 1 - 2 * q : 1, dx = fora || sobe > 0 ? 0 : sobe ? 0.06 * q : 0.11 * q, dy = fora || sobe ? 0 : -0.14 * q;
+      return frameOn(out, R[B.chest], a[0] * m + dx, a[1] + dy, a[2] - fora * q, st.y[0] * m, st.y[1], st.y[2], st.z[0] * m, st.z[1], st.z[2]); }
+    const m = fora ? 1 : 1 - 2 * q;
     if (k === 'escudo') return frameOn(out, R[B.chest], 0, 0.27, -0.17, 0, 1, 0, 0, 0, -1);
     if (BLADE.has(k)) return frameOn(out, R[B.chest], -0.02 * m, 0.36, -0.15, 0.38 * m, -0.92, 0, 0, 0, -1); // (the hilt over the right shoulder, the blade down to the left)
     return frameOn(out, R[B.chest], 0, 0.28, -0.15, -0.42 * m, 0.9, 0, 0, 0, -1); // (the business end over the right shoulder)
@@ -1318,6 +1344,13 @@
     const sd = k === 'espada' ? 1 : -1; // (a sword at the left hip, for the right hand to draw; the tools at the right)
     return frameOn(out, R[B.pel], sd * 0.175, 0.01, 0.03, 0, -0.94, -0.33, 0, -0.33, 0.94);
   }
+  const cargaNoLugar = L => (L.held && (L.held.grip === 'ombro' || (L.held.larga && L.held.grip === 'costas')) ? 1 - (L.reach ? G.smooth(0, 1, L.reach.w) : 0) : 0);
+  // the room a load takes from what is on the back, as the view remembers it for one person (in m): with the gesture, and in a third of a
+  // second when the world gives or takes the load with none — a hoe does not jump from one shoulder to the other (L-2854)
+  P3.abreCostas = function (m, L, dt) {
+    const C = m.costas || (m.costas = { q: cargaNoLugar(L), fora: 0 }), H = L.held, d = cargaNoLugar(L) - C.q; if (H && H.grip === 'ombro' && C.q < 0.01) C.fora = 0; if (H && H.larga) C.fora = H.size[2];
+    C.q += G.clamp(d, -dt / 0.3, dt / 0.3); if (C.q < 1e-4) C.q = 0; L.costas = C;
+  };
   function itemFrames(R, L, pose, yaw, s, kR, gR, kL, gL, free) {
     if (!RX.mao) { RX.mao = new THREE.Matrix4(); RX.outra = new THREE.Matrix4(); RX.costas = new THREE.Matrix4(); RX.cinto = new THREE.Matrix4(); RX.cabeca = new THREE.Matrix4(); RX.corpo = new THREE.Matrix4(); RX.alg = new THREE.Matrix4(); RX.x = new THREE.Vector3(); RX.y = new THREE.Vector3(); RX.z = new THREE.Vector3(); }
     RX.kR = RX.kL = RX.kB = RX.kC = RX.kH = RX.kT = null; RX.kA = 0; RX.nCup = 0; if (L.bind) return;
@@ -1364,11 +1397,10 @@
     // (stowed: what the body keeps on its back and at its belt — and the thing a load took out of the hand, put there)
     let kB = inv.costas, kC = inv.cinto;
     if (inv.mao && !kR && free && !pose.tool && G.Itens) { if (!kB && G.Itens.fits(inv.mao, 'costas')) kB = inv.mao; else if (!kC && G.Itens.fits(inv.mao, 'cinto')) kC = inv.mao; }
-    // (the net or the oar already on the shoulder is not on the back too: one thing, drawn once — L-2854. What stays on the back goes to
-    // the free shoulder while a load rests on the other, and crosses with the lift: a spear does not run through the haunch)
+    // (the net or the oar already on the shoulder is not on the back too: one thing, drawn once — L-2854. What stays on the back makes room
+    // for the load, backFrame's q: with the lift — or, where the view keeps it (P3.abreCostas), at a hand's own pace)
     const Hd = L.held; if (Hd && kB && itemKind(kB) === Hd.form) kB = null;
-    const cross = Hd && Hd.grip === 'ombro' ? 1 - 2 * (1 - (L.reach ? G.smooth(0, 1, L.reach.w) : 0)) : 1;
-    if (kB && !(pose.lie > 0.4)) { RX.kB = kB; backFrame(RX.costas, R, kB, cross); }
+    if (kB && !(pose.lie > 0.4)) { RX.kB = kB; const C = L.costas; backFrame(RX.costas, R, kB, C ? C.q : cargaNoLugar(L), C ? C.fora / s : Hd && Hd.larga ? Hd.size[2] / s : 0); }
     if (kC) { RX.kC = kC; beltFrame(RX.cinto, R, kC); if ((L.lod | 0) < 2) keepOffThighs(RX.cinto, R, kC, s, L.fem); }
   }
   // (a thing at the belt kept off the thighs: the thigh that swings into it — a stride, a run, a crouch — turns it about where
@@ -1940,7 +1972,7 @@
       Lv.pair = pr;
       if (pr) { Lv.torch = false; Lv.lantern = false; Lv.inv = NO_INV; if (pr.help === v.id) { Lv.held = null; Lv.carry = false; } }
       // (the load in the hands and the hands reaching: the view's own memory of the lift and the setting down — reachOf)
-      Lv.ground = swim || v.z > 0.05 ? undefined : Y; Lv.plant = s.plant; Lv.gnd = pl || swim || wayOn ? null : npcFloor; if (fresh) reachOf(s, v, Lv, s.X, Y, s.Z, dtA);
+      Lv.ground = swim || v.z > 0.05 ? undefined : Y; Lv.plant = s.plant; Lv.gnd = pl || swim || wayOn ? null : npcFloor; if (fresh) { reachOf(s, v, Lv, s.X, Y, s.Z, dtA); P3.abreCostas(s, Lv, dtA); }
       // (and the drink, where the world has them drunk and on their feet: the additive stagger — inside, at their place, they sit)
       const dk = pl ? 0 : Lv.drunk || 0; s.dk = dk;
       Lv.lod = s.lod; Lv.duo = du && du.k > 0.001 ? duoAim(s, du, Y) : null;
