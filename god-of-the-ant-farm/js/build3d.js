@@ -3989,8 +3989,7 @@ float m3scale(float p) {
     // ---- the barracks: the cots, the weapons' rack, the training post
     catre(F, it) { const { w, d } = it; F.legs(w, d, 0.3, 0.03, IDARK); F.box(0, 0.3, 0, w, 0.05, d, IWOOD, 'plankH'); F.box(0, 0.35, 0.02, w - 0.08, 0.07, d - 0.12, ILINEN, 'linen');
       F.box(0, 0.42, d / 2 - 0.32, w - 0.1, 0.03, 0.4, F.hv(1) < 0.5 ? IWOOL : [118, 98, 72], 'wool'); },
-    armeiro(F, it) { const { w, d, h } = it; for (const e of [-1, 1]) F.box(e * (w / 2 - 0.04), 0, -d / 2 + 0.06, 0.07, h, 0.07, IDARK, 'beam'); for (const y of [0.25, h * 0.55, h - 0.12]) F.box(0, y, -d / 2 + 0.06, w, 0.06, 0.06, IWOOD, 'beam');
-      const n = Math.max(3, Math.floor(w / 0.22)); for (let k = 0; k < n; k++) { const a = -w / 2 + 0.16 + (w - 0.32) * k / (n - 1); F.log(a, 0.05, -d / 2 + 0.2, a, h - 0.16, -d / 2 + 0.1, 0.015, IDARK); F.box(a, h - 0.16, -d / 2 + 0.1, 0.03, 0.12, 0.012, IIRON, 'iron'); } },
+    armeiro(F, it) { const { w, d, h } = it; for (const e of [-1, 1]) F.box(e * (w / 2 - 0.04), 0, -d / 2 + 0.06, 0.07, h, 0.07, IDARK, 'beam'); for (const y of [0.25, h * 0.55, h - 0.12]) F.box(0, y, -d / 2 + 0.06, w, 0.06, 0.06, IWOOD, 'beam'); }, // (the rack alone: the arms on it are the people's own — js/dentro-poder.js, L-2340)
     manequim(F, it) { const { w, h } = it; for (const r of [0, Math.PI / 2]) F.box(0, 0, 0, w, 0.08, 0.1, IDARK, 'beam', r); F.cyl(0, 0.08, 0, 0.06, h - 0.1, IWOOD, 'bark'); F.box(0, h * 0.72, 0, w * 0.95, 0.07, 0.08, IWOOD, 'beam');
       F.sph(0, h * 0.42, 0, 0.17, ISTRAW, 0.24, 'wicker'); F.sph(0, h - 0.12, 0, 0.11, ISTRAW, 0.11, 'wicker'); },
     // ---- the jail: the straw to sleep on, the bucket, the board of the keys

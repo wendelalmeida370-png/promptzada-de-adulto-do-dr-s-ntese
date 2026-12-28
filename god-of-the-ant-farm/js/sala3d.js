@@ -146,7 +146,7 @@
   // building builds with it too (js/fachada3d.js): a side may say its neighbours (viz: [left, right] names or null) and its corners
   // (cantos: [left, right], 1 the corner of a room, −1 one that comes out, 0 none)
   Sa.obra = function (povo, S, o) {
-    o = o || {}; const N = G.Nobre3D; const matOf = o.mat || N.mat; const ob = { povo, S, fila: [], falta: new Set(), dobra: new Set(), toma: new Set(), malhas: new Map(), inst: new Map(), geos: [], grp: null, custo: { chamadas: 0, tri: 0 }, pronto: false, erro: null, lod: o.lod | 0, panos: [], vivos: [], luz: [], bicos: new Map(), portas: new Map(), ms: 0, fatia: 0 }; // (vivos: what lives in the room after it is made — the map on the table —: { quadro(rdt, perto), larga() })
+    o = o || {}; const N = G.Nobre3D; const matOf = o.mat || N.mat; const ob = { povo, S, fila: [], falta: new Set(), dobra: new Set(), toma: new Set(), malhas: new Map(), inst: new Map(), feitos: [], geos: [], grp: null, custo: { chamadas: 0, tri: 0 }, pronto: false, erro: null, lod: o.lod | 0, panos: [], vivos: [], luz: [], bicos: new Map(), portas: new Map(), ms: 0, fatia: 0 }; // (vivos: what lives in the room after it is made — the map on the table —: { quadro(rdt, perto), larga() })
     const MOL = new Map(), SOM = {}, PEDRA = new Map(), FORRO = new Set(); let forrado = false; // (PEDRA: each side's facings of stone, as the recipe lays them; FORRO: the openings whose lining is told)
     const viz = (F, k) => { const n = F.viz ? F.viz[k] : (VIZ[F.lado] || [])[k]; const V = n && S.lados[n]; return V && !V.aberto ? V : null; }; const canto = (F, k) => (F.cantos ? F.cantos[k] : viz(F, k) ? 1 : 0);
     const lado = f => (typeof f === 'string' ? S.lados[f] : f); const pt = (F, u, y, s) => [F.o[0] + F.u[0] * u + F.n[0] * s, (F.y || 0) + y, F.o[1] + F.u[1] * u + F.n[1] * s];
@@ -182,7 +182,7 @@
     // ---- the pieces of the pack (sombra: false — it throws none: a grille finer than a grain of the sun's picture of the shadows would shut its window)
     K.modelo = function (nome, q) { q = q || {}; if (!acha('modelo', nome)) return false; const p = q.p || [0, 0, 0], k = q.k === undefined ? [1, 1, 1] : Array.isArray(q.k) ? q.k : [q.k, q.k, q.k]; const c = Math.cos(q.ry || 0), s = Math.sin(q.ry || 0);
       const corte = q.corte === undefined ? 'trama' : q.corte; const key = nome + '|' + corte + '|' + (q.lod === undefined ? '' : q.lod) + (q.sombra === false ? '|s' : ''); let I = ob.inst.get(key); if (!I) ob.inst.set(key, I = { nome, corte, lod: q.lod, list: [], cor: false, sombra: q.sombra !== false });
-      const cor = linCor(q.cor); if (cor) I.cor = true; I.list.push({ m: [c * k[0], 0, -s * k[0], 0, 0, k[1], 0, 0, s * k[2], 0, c * k[2], 0, p[0], p[1], p[2], 1], cor: cor || [1, 1, 1] }); return true; };
+      ob.feitos.push([nome, p, q.ry || 0, k]); const cor = linCor(q.cor); if (cor) I.cor = true; I.list.push({ m: [c * k[0], 0, -s * k[0], 0, 0, k[1], 0, 0, s * k[2], 0, c * k[2], 0, p[0], p[1], p[2], 1], cor: cor || [1, 1, 1] }); return true; };
     K.tem = (kind, nome) => !!N[kind](povo, nome); // (has the pack this — 'modelo' | 'trim' | 'tile' | 'mural': a recipe with a second way)
     K.toma = it => { if (it) ob.toma.add(it.id); return true; };
     // (the plan's piece with a model's face: as big as the model is, or — ajusta — as wide and as deep as the piece)
@@ -523,6 +523,11 @@ void main() {
   Sa.due = function (o) { if (!vestida(o.b, o.p) || !G.Nobre3D.want(Sa.povoDe(o.b))) return false; const sig = Sa.sigOf(o.b); return devePortas(o, sig) || deveSalas(o, sig); };
   // (does the noble room draw this piece of the plan — then the boxes and the models of the furniture leave it out: K.toma, K.item)
   Sa.owns = (o, it) => { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); return !!(s && s.toma.has(it.id)); };
+  // (where the room whole now has the model of a piece of the plan — for what is laid on it, js/dentro3d.js (D-1101): the model of the piece's own
+  // name — or one that begins with it — nearest its place: { nome, p (the lot's frame, y over the plinth), ry, k }, or null: not drawn by a room)
+  Sa.posta = (b, it) => { const o = VIDA.get(b.id), s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); if (!s || !s.toma.has(it.id)) return null; const T = G.Space.TILE, y0 = G.Space.plinth(b).y0; let bom = null, bd = 0.6;
+    for (const { S, feitos, toma } of s.obras) if (toma.has(it.id)) { const c = Math.cos(S.yaw), t = Math.sin(S.yaw); for (const [nome, p, ry, k] of feitos) { if (!nome.startsWith(it.kind)) continue; const x = S.o[0] + p[0] * c + p[2] * t - b.x * T, z = S.o[2] - p[0] * t + p[2] * c - b.y * T; const d = Math.hypot(x - it.x, z - it.z); if (d < bd) { bd = d; bom = { nome, p: [x, S.o[1] + p[1] - y0, z], ry: ry + S.yaw, k }; } } }
+    return bom; };
   // (the wicks of a piece a noble room draws, in the world: [[X, Y, Z], …] — or null: Build3D's flames, D-1303)
   Sa.bicos = (o, id) => { const s = o && o.sala; if (s) for (const { S, bicos } of s.obras) { const B = bicos.get(id); if (B) { const c = Math.cos(S.yaw), t = Math.sin(S.yaw); return B.map(p => [S.o[0] + p[0] * c + p[2] * t, S.o[1] + p[1], S.o[2] - p[0] * t + p[2] * c]); } } return null; };
   // (a set let go: its works too, but the ones that live on in the next — fica — and the ones it only borrowed for when it would be in, s.herda)
@@ -563,6 +568,7 @@ void main() {
   // (are the leaves of an open inside hung — the front keeps its own, shut, until then: Fachada3D)
   Sa.penduradas = id => { const o = VIDA.get(id); return !!o && !!(o.folhas || o.folhasErro); };
   // (is a noble room of this building drawn now? — the flames of its lamps ask: js/fx3d.js)
+  let VEZ = 0; Sa.vez = id => { const o = VIDA.get(id), s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); return s ? s.vez || (s.vez = ++VEZ) : 0; }; // (which set of rooms stands in it now: a number of its own a set)
   Sa.vestida = id => { const o = VIDA.get(id); return !!(o && o.sala); };
   // (which leaf stands at each door: a room's own before the building's — the planks' where the room wants them —; the planks' out of sight, l.nobre)
   function arruma(o) { const dono = new Map(); for (const s of [o.folhas, o.sala]) for (const q of (s && s.portas) || []) dono.set(q.l, q); for (const l of o.leaves || []) { const q = dono.get(l); l.nobre = !!(q && q.folhas); if (l.nobre) l.m.visible = false; } for (const s of [o.folhas, o.sala]) for (const q of (s && s.portas) || []) q.vale = dono.get(q.l) === q; gira(o); }
