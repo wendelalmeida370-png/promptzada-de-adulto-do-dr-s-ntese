@@ -262,7 +262,11 @@
   function toca1(P, c, k, o, soMira) {
     let W0 = 0, S = 0, dela = 0; ALVO.p.fill(0); for (let i = 0; i < 3; i++) ALVO.d[i] = o.d[k * 4] * o.d[k * 4 + 1 + i]; let first = 1;
     for (let r = 0; r < NC; r++) { const w = o.w[k * NC + r]; if (!(w > 0.001)) continue; const h = (k * NC + r) * 3, j = (k * NC + r) * 4; let x = o.p[h], y = o.p[h + 1], z = o.p[h + 2];
-      moveu(MV, r, x, y, z); x += MV[0]; y += MV[1]; z += MV[2]; esc(r, c.prop, ES); x *= ES[0]; y = r === 5 ? sobeEm(c.prop, y) : y * ES[1]; z *= ES[2];
+      moveu(MV, r, x, y, z); x += MV[0]; y += MV[1]; z += MV[2];
+      // (a child's bigger head takes along what is its own, the skin and the lips; how far off them the hand is belongs to the hand: on its way from the mouth it was put
+      // half as far again, out of a short arm's reach, and let go from one frame to the next, L-2879)
+      if (r === 0 && c.prop.cabeca !== 1) { gira(U, 0, o.q, j, ALVO.d[0], ALVO.d[1], ALVO.d[2]); const X = x + U[0], Y = y + U[1] - 0.1, Z = z + U[2], fora = Math.max(0, 1 - 1.12 / Math.hypot(X / 0.085, Y / 0.125, Z / 0.1)) * (1 - 1 / c.prop.cabeca); x -= X * fora; y -= Y * fora; z -= Z * fora; }
+      esc(r, c.prop, ES); x *= ES[0]; y = r === 5 ? sobeEm(c.prop, y) : y * ES[1]; z *= ES[2];
       if (r === 5) { euler(M1, 0, 0, P.yaw, 0); gira(V, 0, M1, 0, x, y, z); V[0] = P.x + P.s * V[0]; V[1] = P.y + P.s * V[1]; V[2] = P.z + P.s * V[2]; mul(M2, 0, M1, 0, o.q, j); }
       else { const b = RI[r]; gira(V, 0, P.g, b * 4, x, y, z); V[0] = P.l[b * 3] + P.s * V[0]; V[1] = P.l[b * 3 + 1] + P.s * V[1]; V[2] = P.l[b * 3 + 2] + P.s * V[2]; mul(M2, 0, P.g, b * 4, o.q, j); }
       gira(U, 0, M2, 0, ALVO.d[0], ALVO.d[1], ALVO.d[2]); for (let i = 0; i < 3; i++) V[i] += P.s * U[i] * (r === 0 ? c.prop.cabeca : 1); // (a child's bigger head: the cup is at the lips it has)
