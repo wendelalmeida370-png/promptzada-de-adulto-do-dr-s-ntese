@@ -2395,20 +2395,33 @@
   const walkTo = (W, lv, x, z, rad) => { const d = W.D[lv]; if (!d) return Infinity; const n = W.n; const cx = Math.floor(x / CS), cz = Math.floor(z / CS); const k = Math.ceil(rad / CS); let best = Infinity;
     for (let dz = -k; dz <= k; dz++) for (let dx = -k; dx <= k; dx++) { const X = cx + dx, Z = cz + dz; if (X < 0 || Z < 0 || X >= n || Z >= n) continue; const m = d[Z * n + X]; if (m === Infinity) continue; const s = Math.hypot((X + 0.5) * CS - x, (Z + 0.5) * CS - z); if (s <= rad + CS && m + s < best) best = m + s; }
     return best; };
-  // (the cell a walk to a point ends at, and the metres to the point by it — [the cell, the metres], or null —: of the cells near the point that see
+  // (the cell a walk to a point ends at, and the metres to the point by it — [the cell, the metres, seen from the point], or null —: of the cells near the point that see
   // it — the next ones, or in a straight line but for the last steps, In.STAND: the last leg never goes round a corner, L-1920 — within a step of its
   // floor, the one the walk comes to first; then of those a little farther — a standing point wedged between two pieces —; then any. One rule for
   // the metres and for the line of the way, In.pathIn: measured to the nearest floor, a shelf against a thin wall was in the next room, three
   // metres short, and a row of a theatre in the row below, L-2289)
   function fimDe(p, W, lv, x, z) {
-    const D = W.D[lv]; if (!D) return null; const n = W.n, gx = Math.floor(x / CS), gz = Math.floor(z / CS), at = [x, z];
+    const D = W.D[lv]; if (!D) return null; const n = W.n, gx = Math.floor(x / CS), gz = Math.floor(z / CS), at = [r2(x), r2(z)]; // (to the centimetre, as the line has them: by a hair more it went through a stool's corner)
     for (const [ve, R] of FIM) {
       let end = -1, eb = Infinity;
       for (let dz = -R; dz <= R; dz++) for (let dx = -R; dx <= R; dx++) { const X = gx + dx, Z = gz + dz; if (X < 0 || Z < 0 || X >= n || Z >= n) continue; const m = D[Z * n + X]; if (m === Infinity) continue; const s = m + Math.hypot((X + 0.5) * CS - x, (Z + 0.5) * CS - z);
-        if (s < eb && (!ve || (dx * dx + dz * dz <= 2 && In.steps(p, lv, gx, gz, X, Z)) || sight(p, lv, at, [(X + 0.5) * CS, (Z + 0.5) * CS], In.STAND))) { eb = s; end = Z * n + X; } }
-      if (end >= 0) return [end, eb];
+        if (s < eb && (!ve || (dx * dx + dz * dz <= 2 && In.steps(p, lv, gx, gz, X, Z)) || sight(p, lv, at, [r2((X + 0.5) * CS), r2((Z + 0.5) * CS)], In.STAND))) { eb = s; end = Z * n + X; } }
+      if (end >= 0) return [end, eb, ve];
     }
     return null;
+  }
+  // where one of the world stands to get onto a place on a piece, and off it (In.beside): one point of a place, for whoever comes and goes — the
+  // metres of the walks, the line of the way and the drawing have the same. Of the piece's standing points, where the feet stand (fitItem), the ones
+  // the walk from the door ends at in a straight line first; the nearest to the place — one gets onto a bench by one's seat, into a bed by one's
+  // side —; of those as near, a hand's breadth, the one it comes to first: by the body's own rule (dePe: its whole rim) a stool at a table had only
+  // the side away from it, and one walked round it, through its corner. None the walk comes to: the body's
+  const chegadas = new WeakMap(); // (the walk's end at each standing point of a piece, once a piece)
+  function aoLado(p, pl) {
+    const it = pl.it; let L = chegadas.get(it); if (!L) { const W = fieldOf(p), way = ontoOf(it); L = it.spots.map(sp => (sp.on || !sp.ok || !way.includes(sp) ? null : fimDe(p, W, it.lv, sp.x, sp.z))); chegadas.set(it, L); }
+    const longe = sp => Math.hypot(sp.x - pl.x, sp.z - pl.z), ve = L.some(q => q && q[2]); let lim = Infinity, best = Infinity, r = null;
+    it.spots.forEach((sp, j) => { if (L[j] && (L[j][2] || !ve)) lim = Math.min(lim, longe(sp) + 0.1); });
+    it.spots.forEach((sp, j) => { if (!L[j] || (ve && !L[j][2]) || longe(sp) > lim) return; const m = L[j][1] + longe(sp); if (m < best - 1e-6) { best = m; r = [sp.x, sp.z]; } });
+    return r || dePe(p, pl, pl.x, pl.z);
   }
   const FIM = [[true, 2], [true, 3], [false, 2]], walkVe = (p, W, lv, x, z) => { const q = fimDe(p, W, lv, x, z); return q ? q[1] : Infinity; };
   // the places of a plan, made once a record — never the plan itself, which its cache lets go: every piece's places of use but
@@ -2859,17 +2872,17 @@
   }
   // (a place on a piece — a bed, a bench —: not a mark on the floor nor a row of seats, where one stands at the place itself)
   const noMovel = q => { const sp = q.it && !q.it.mark && !q.it.tier && q.it.spots[q.q]; return !!(sp && sp.on); };
-  // (where a walk from a place begins: on a piece, where one stands up beside it (dePe, In.standFor's), d metres off it; at the height of the floor there. From
+  // (where a walk from a place begins: on a piece, where one stands up beside it (aoLado), d metres off it; at the height of the floor there. From
   // the place itself, the side of a double bed by the wall had no floor in reach — one was at the fire in the same step —, a throne high on its
   // dais none either, and through a thin wall or the back of a bench the floor behind was the nearest: L-2289)
   function deOnde(p, a) {
-    const lv = a.lv || 0, s = noMovel(a) ? dePe(p, a, a.x, a.z) : [a.x, a.z], row = a.it && a.it.tier && a.it.spots[a.q];
+    const lv = a.lv || 0, s = noMovel(a) ? aoLado(p, a) : [a.x, a.z], row = a.it && a.it.tier && a.it.spots[a.q];
     return { lv, x: s[0], z: s[1], y: row ? row.y || 0 : hAt(p, lv, s[0], s[1]), d: Math.hypot(s[0] - a.x, s[1] - a.z) };
   }
   // (and the metres to one, by the same measure: on a piece, to where one gets onto it for that place and the step onto it; one that the walk does
   // not come to, by the nearest of the piece's standing points)
   function ate(p, W, c) {
-    const lv = c.lv || 0; if (!noMovel(c)) return walkVe(p, W, lv, c.x, c.z); const s = dePe(p, c, c.x, c.z), d = walkVe(p, W, lv, s[0], s[1]); if (d < Infinity) return d + Math.hypot(s[0] - c.x, s[1] - c.z);
+    const lv = c.lv || 0; if (!noMovel(c)) return walkVe(p, W, lv, c.x, c.z); const s = aoLado(p, c), d = walkVe(p, W, lv, s[0], s[1]); if (d < Infinity) return d + Math.hypot(s[0] - c.x, s[1] - c.z);
     let m = Infinity; for (const q of ontoOf(c.it)) if (q.ok) m = Math.min(m, walkVe(p, W, lv, q.x, q.z)); return m + 0.6;
   }
   In.walkBetween = function (b, a, c) {
@@ -2919,6 +2932,8 @@
   // controller's own), reached from the door, the nearest the point asked from: by a piece, one of its standing points (its
   // own uses, where one gets onto it); failing those — or at a place where one stands that is too tight for the rim, between a
   // table and a wall —, the nearest such point round the place, up to 0.7 m; the place itself where there is none
+  // (the world's: aoLado, and the drawing's; standFor, with the point one asks from, is the body's)
+  In.beside = function (b, pl) { const p = b && pl ? In.plan(b) : null; return !p || !p.ok || !p.grid ? (pl ? [pl.x, pl.z] : null) : noMovel(pl) ? aoLado(p, pl) : dePe(p, pl, pl.x, pl.z); };
   In.standFor = function (b, pl, x, z) { const p = b && pl ? In.plan(b) : null; return !p || !p.ok || !p.grid ? (pl ? [pl.x, pl.z] : null) : dePe(p, pl, x, z); };
   function dePe(p, pl, x, z) {
     const lv = pl.lv; const okAt = rimOn(p, lv); // (the plan's own rule for it: rimNear, L-430)
@@ -2961,7 +2976,7 @@
     const o = from ? deOnde(p, from) : null, W = o ? fieldFrom(p, o) : fieldOf(p); const n = W.n;
     // (the point walked to: the place, standing; on a piece, where one gets onto it for that place — or, where the walk does not come to it, the
     // standing point of the piece it comes to first)
-    let goal = [pl.x, pl.z]; const s0 = noMovel(pl) ? dePe(p, pl, pl.x, pl.z) : null;
+    let goal = [pl.x, pl.z]; const s0 = noMovel(pl) ? aoLado(p, pl) : null;
     if (s0 && walkVe(p, W, pl.lv, s0[0], s0[1]) < Infinity) goal = s0;
     else if (pl.it) { let best = Infinity, any = false; for (const sp of ontoOf(pl.it)) { const f = fitStand(p, pl.it.lv, sp.x, sp.z, pl.it.niche ? null : pl.it.r); if (!f) continue; const d = walkVe(p, W, pl.it.lv, f[0], f[1]); if (d < best || !any) { best = d; goal = f; any = true; } } if (!(pl.it.spots[pl.q] || {}).on) goal = [pl.x, pl.z]; }
     // (the cell the walk ends at, near it; then back cell by cell to the door)

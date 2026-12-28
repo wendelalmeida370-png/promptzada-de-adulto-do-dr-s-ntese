@@ -1530,9 +1530,9 @@
   }
   // (where one stands at a place to get onto it: the plan's walk to it ends there — its last point but the place on a piece)
   const onPiece = q => !!(q && q.it && (q.it.spots[q.q] || {}).on);
-  // (on a piece, the plan's own point nearest the place — Interiors.standFor: one gets onto a bench by the seat, not along it —; a place
+  // (on a piece, the world's own point beside the place — Interiors.beside: one gets onto a bench by the seat, not along it —; a place
   // one stands at, itself)
-  function standOf(b, q) { if (!onPiece(q)) return [q.x, q.z, q.lv]; const a = G.Interiors.standFor ? G.Interiors.standFor(b, q, q.x, q.z) : null; return a ? [a[0], a[1], q.lv] : null; }
+  function standOf(b, q) { if (!onPiece(q)) return [q.x, q.z, q.lv]; const a = G.Interiors.beside(b, q); return a ? [a[0], a[1], q.lv] : null; }
   // (from a point of the street to another, round the building's lot where the straight line would cross it: by the lot's corners
   // half a metre out, the shorter way round — the world walks people to a door from the side of a building, and puts them in from
   // there)
@@ -1670,12 +1670,12 @@
     return true;
   }
   // (one the world has brawling at their place stands up for it: on the floor where one stands to get onto the piece — the plan's
-  // own point, Interiors.standFor —, a place of its own for the walk; the seat again when the brawl is over, D-752)
+  // own point, Interiors.beside —, a place of its own for the walk; the seat again when the brawl is over, D-752)
   const UPS = new Map(); G.worldHooks.push(() => UPS.clear());
   function upOf(v, pl) {
     if (!pl || v.sleeping || !pl.q || !pl.q.it) return pl; const a0 = Anim.stateOf(v, 0, null); if (!G.Vida3D.UP.has(a0) && !a0.startsWith('cb-')) return pl;
     const key = pl.b.id + ':' + pl.k; let u = UPS.get(key);
-    if (!u) { const a = G.Interiors.standFor ? G.Interiors.standFor(pl.b, pl.q, pl.q.x, pl.q.z) : null; if (!a) return pl; const P = ptOf(pl.b, pl.p, pl.fy, a[0], a[1], pl.lv); u = { X: P[0], Z: P[1], Y: P[2] }; UPS.set(key, u); if (UPS.size > 400) UPS.delete(UPS.keys().next().value); }
+    if (!u) { const a = G.Interiors.beside(pl.b, pl.q); if (!a) return pl; const P = ptOf(pl.b, pl.p, pl.fy, a[0], a[1], pl.lv); u = { X: P[0], Z: P[1], Y: P[2] }; UPS.set(key, u); if (UPS.size > 400) UPS.delete(UPS.keys().next().value); }
     return Object.assign({}, pl, { X: u.X, Z: u.Z, Y: u.Y, k: pl.k + '^', st: 'idle', q: Object.assign({}, pl.q, { it: null, x: u.X - pl.b.x * G.Space.TILE, z: u.Z - pl.b.y * G.Space.TILE }) });
   }
   // (a baby in the arms of who carries it is where they are, drawn in no place of its own — out of doors, and inside a building too:
