@@ -693,6 +693,7 @@
       if (dear && G.Urban.valueAt(set, fx, fy) < dear) continue;
       if (reach && !reach(x, y)) continue;
       if (resOver(set, type, x, y, def.w, def.h, def.blocks)) continue; // (a lot kept for a great work — another's, or this town's for another work: D-121)
+      if (G.Eco.overVein(x, y, def.w, def.h)) continue; // (a vein is its mine's: L-2415d)
       let ok = true, trees = 0, fert = 0, gone = null, cost = 0, beds = 0, streets = false;
       for (let ty = y; ty < y + def.h && ok; ty++) for (let tx = x; tx < x + def.w; tx++) {
         const i = ty * N + tx; const t = S.type[i];
@@ -895,7 +896,7 @@
   function lotFor(set, def, x, y, own, counts, lim) {
     const S = G.S; const n = def.w;
     if (x < 2 || y < 2 || x + n > N - 2 || y + n > N - 2) return null;
-    if (resOver(set, def.rt, x, y, n, n, def.blocks)) return null; // (a lot kept for another great work: D-121)
+    if (resOver(set, def.rt, x, y, n, n, def.blocks) || G.Eco.overVein(x, y, n, n)) return null; // (a lot kept for another great work: D-121; a vein's: L-2415d)
     const gone = []; let beds = 0, cost = 0, trees = 0, streets = false;
     const take = o => { if (gone.includes(o.id)) return true; if (!o.built || o.set !== set.id || !OPEN[o.type]) return false; gone.push(o.id); cost += OPEN[o.type]; beds += G.BDEF[o.type].housing || 0; return gone.length <= lim.bld && beds <= lim.beds; };
     for (let ty = y; ty < y + n; ty++) for (let tx = x; tx < x + n; tx++) {
@@ -1074,6 +1075,7 @@
   // comes, or the work waits — Argos let go of its lot of 40 m for the fire in its wheat, year 21 of a life from scratch)
   function resFits(set, type, x, y, n, keep, kept) {
     const S = G.S; if (x < 2 || y < 2 || x + n > N - 2 || y + n > N - 2) return false;
+    if (!kept && G.Eco.overVein(x, y, n, n)) return false; // (a lot is chosen off the veins; one kept from before stays the work's: L-2415d)
     let streets = false;
     for (let ty = y - 1; ty <= y + n; ty++) for (let tx = x - 1; tx <= x + n; tx++) {
       const i = ty * N + tx; const inLot = tx >= x && tx < x + n && ty >= y && ty < y + n; const o = S.occ[i] ? S.buildings.get(S.occ[i]) : null;
@@ -1774,7 +1776,8 @@
   //     only for the emergency, then who has the fewest days in it (v.roleDay), the youngest between equals; no chance is
   //     drawn. The old hands keep their trade; and a trade taken for good is kept V.TRADE_MIN days at least;
   // (3) the emergencies pass over the memory — hunger (less than a day of bread in the people's store), a war, a great work
-  //     with its turn (D-174): the trades that feed, the soldiers, the work's gang ask what the instant asks and take from
+  //     with its turn (D-174) or a mine of the awaited money with nobody down it (its first hand only, L-2415f): the trades that
+  //     feed, the soldiers, the work's gang, that one miner ask what the instant asks and take from
   //     whoever the instant has to spare, three hands a dealing as before. Who is pulled so keeps the trade he left
   //     (v.roleBack) and the days he had in it, and goes back to it first when the memory lets go.
   // Who has no trade yet — the young at sixteen, who arrives, who is set free — takes at once the one that asks the most.
@@ -1783,12 +1786,12 @@
   // (the days a person has had the trade they have: one who never had the day written — a save of before — since sixteen)
   V.tenure = v => Math.max(0, v.roleDay === undefined || v.roleDay === null ? v.age - 16 : G.S.day - v.roleDay);
   // (the last changes of trade and why — 'novo' no trade before, 'falta' the need that lasted, 'volta' back from an emergency,
-  // 'fome' 'guerra' 'obra' pulled by one, 'longe' a builder who reaches no work (L-389) —, for whoever asks: the proofs, the
+  // 'fome' 'guerra' 'obra' 'mina' pulled by one, 'longe' a builder who reaches no work (L-389) —, for whoever asks: the proofs, the
   // developer. Never the world's: nothing reads it in the step, it is not saved, and it starts over with each world)
   V.tradeLog = []; G.worldHooks.push(() => { V.tradeLog.length = 0; });
   // (and what the instant asked of each trade at a town's last dealing — the same: for whoever asks, never the world's)
   const asked = new Map(); G.worldHooks.push(() => asked.clear()); V.tradeAsked = id => asked.get(id) || null;
-  const PULL = { fome: 1, guerra: 1, obra: 1 };
+  const PULL = { fome: 1, guerra: 1, obra: 1, mina: 1 };
   // (a trade taken: the day and the trade left for an emergency are written here and nowhere else — the guard, rule 73)
   function took(v, from, why, n) {
     if (v.roleBack && v.roleBack === v.role) v.roleBack = null; // (back to its own: the days in it still count)
@@ -1845,7 +1848,10 @@
     // workplaces: shepherds, weavers, smiths, merchants... — what they ask, under the ceiling of the trades once (D-090)
     const eco = G.Eco ? (G.Eco.share ? G.Eco.share(G.Eco.demand(set, fac, A), set, fac, A) : G.Eco.demand(set, fac, A)) : {};
     let ecoN = 0; for (const r in eco) { if (r === 'mineiro') continue; want[r] = eco[r]; ecoN += eco[r]; }
-    const mineJobs = eco.mineiro || 0;
+    // (the first hand of the mine of the awaited money is one of the trades', not a quarryman's or a woodcutter's to spare: a Rome of twenty-six,
+    // with its fishers, its quay, its tavern and its fields, had neither, and seven years after its silver mine was ready nobody had dug a load of it — L-2415f)
+    const dig = eco.mineiro > 0 && G.Eco.firstHand(set, fac) ? 1 : 0; ecoN += dig;
+    const mineJobs = (eco.mineiro || 0) - dig;
     want.sacerdote = templeBuilt ? (pop >= 45 ? 2 : 1) : 0;
     want.guerreiro = G.War.warriorWant(set, fac, A);
     // full granaries send half the farmers to the quarries and the woods (sooner in years of plenty) — by degrees (D-210): two
@@ -1902,12 +1908,19 @@
       want.mineiro = Math.round(rest * wS / tot);
       want.lenhador = Math.max(0, rest - want.coletor - want.mineiro);
     }
+    want.mineiro += dig;
     // the mines take their crews from the quarrymen and woodcutters
     if (mineJobs) { const m = Math.min(mineJobs, want.lenhador + want.coletor - 1); if (m > 0) { want.mineiro += m; const fromL = Math.min(m, want.lenhador); want.lenhador -= fromL; want.coletor -= m - fromL; } }
     // current counts
     const have = {}; for (const r of WORK_ROLES) have[r] = [];
     const none = [];
     for (const v of adults) { if (v.role) have[v.role].push(v); else none.push(v); }
+    // (that first hand, in a town whose trades ask for more hands than it has: nobody is to spare, so the trade with the most gives one up, never
+    // its last — the fields and the nets only with the store full, the army only in peace —, and at once: urgent, below)
+    if (dig && !keep && !have.mineiro.length && !none.length && !WORK_ROLES.some(r => want[r] - have[r].length <= -1 && pickHand(have[r], 'mineiro'))) {
+      const gives = q => (q === 'guerreiro' ? !G.Fac.enemiesOf(fac.id).length : fed || (q !== 'agricultor' && q !== 'coletor' && !G.Eco.FOOD_TRADES[q]));
+      const r = WORK_ROLES.filter(q => have[q].length > 1 && gives(q) && pickHand(have[q], 'mineiro')).sort((a, b) => have[b].length - have[a].length)[0]; if (r) want[r] = have[r].length - 1;
+    }
     // (the need that lasts, D-210: the town's memory of what each trade asks comes a little closer to what the instant asks, by
     // the time since the last dealing — el; the salto deals half as often and each of its dealings counts double. A load keeps
     // the memory as it was saved; a town with none yet — a new one, a save of before — starts from the instant's (from the
@@ -1924,13 +1937,14 @@
     // (what passes over it, D-211: with less than a day of bread, at war, or with a great work that has its turn, the trades that
     // feed, the soldiers and the builders ask what the instant asks, at once — up and down: with the memory held at the most
     // the instant had asked, an army kept the soldiers of its best hour through the weariness and the hunger that send them
-    // home, and six worlds of forty years had 414 dead of war where they had 287)
+    // home, and six worlds of forty years had 414 dead of war where they had 287 —; and so does the first hand of that mine)
     const urgent = {};
     if (!keep) {
       if (st.food < totalPop * V.TRADE_BREAD) { urgent.coletor = urgent.agricultor = 1; if (G.Eco) for (const r in G.Eco.FOOD_TRADES) if (want[r] !== undefined) urgent[r] = 1; }
       if (G.Fac.enemiesOf(fac.id).length) urgent.guerreiro = 1;
       if (V.keeps(set) > 0) urgent.construtor = 1;
       for (const r in urgent) mem[r] = want[r];
+      if (dig && !have.mineiro.length) { urgent.mineiro = 1; mem.mineiro = Math.max(mem.mineiro, 1); } // (the first hand, and no other)
     }
     const ask = r => (mem && mem[r] !== undefined ? mem[r] : want[r]);
     const gap = r => ask(r) - have[r].length; // (how many hands the trade asks, by the memory, past the ones it has)
@@ -1976,11 +1990,11 @@
       let v = null, from = null, to = null, why = null;
       // (the emergencies first, D-211: by the instant's count, from the trade the instant has most to spare, as the dealing
       // always did — another emergency's too: a hungry people sends its soldiers back to the fields)
-      const call = Object.keys(urgent).filter(r => short(r) >= 1).sort((a, b) => short(b) - short(a));
+      const call = Object.keys(urgent).filter(r => short(r) >= 1 && (r !== 'mineiro' || !have[r].length)).sort((a, b) => short(b) - short(a));
       if (call.length) {
         const sur = WORK_ROLES.filter(r => short(r) <= -1).sort((a, b) => short(a) - short(b));
         for (const r of call) { for (const q of sur) { v = pickHand(have[q], r, fits); if (v) { from = q; to = r; break; } } if (v) break; }
-        if (v) why = v.roleBack === to ? 'volta' : to === 'guerreiro' ? 'guerra' : to === 'construtor' ? 'obra' : 'fome';
+        if (v) why = v.roleBack === to ? 'volta' : to === 'guerreiro' ? 'guerra' : to === 'construtor' ? 'obra' : to === 'mineiro' ? 'mina' : 'fome';
       }
       // (then the need that lasted, D-210: the memory and the instant agree — the trade that asks is short of a hand now and
       // of half a hand by the memory, the one that gives is not short now and has a quarter to spare —, and they are

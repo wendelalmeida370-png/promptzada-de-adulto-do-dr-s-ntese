@@ -29,6 +29,8 @@
 //      ainda pede são dela no armazém e nas mãos do construtor, e os construtores levam-nas a ela primeiro; a mina de outro metal, e a de quem
 //      já tem dinheiro, não guardam nada; a cidade com as obras no teto e outra mina a meio começa a de prata assim que a espera — não com
 //      alguém sem casa, com fome, ou com o dinheiro já feito —; e, sem pedra no armazém, um construtor quebra as quatro e leva-as da rocha à mina
+//  d21 um veio que dá não é lote (L-2415d): nem de um prédio, nem de um degrau maior, nem do campo de uma obra grande; a mina não se abre no chão
+//      onde vivem feras havendo outro veio (L-2415e); e a primeira mão da mina do dinheiro é um ofício da cidade, não uma sobra (L-2415f)
 //  d10 nada do nada: num mundo de dez anos, toda moeda que nasceu nasceu do material, e a soma das moedas do mundo fecha com o livro
 const M = require('./nodemundo.js'); const G = M.load({ qa: true, extra: ['js/feicao.js'] });
 const D = G.Depot, E = G.Eco, V = G.Village, Di = G.Dinheiro;
@@ -183,6 +185,35 @@ parte('d20', () => {
   for (; s < 240 && m.need.stone > 0; s++) { for (const v of dois) { v.role = 'construtor'; v.job = 0; v.hunger = 10; v.energy = 90; v.sleeping = false; const q = v.task ? v.task.type : 'nada'; faz[q] = (faz[q] || 0) + 1; } f.stock.food = 400; set.vez = 1; if (f.targets) f.targets.stone = 0; if (SS.time > 0.6) SS.time = 0.32; M.viver(0.5); }
   const armazem = r2(linhas.filter(x => x[5] === 'stone' && x[3] === e.F).reduce((n, x) => n + x[6], 0)), dela = r2(linhas.filter(x => x[5] === 'stone' && x[4] === 'o:' + m.id).reduce((n, x) => n + x[6], 0)), quem = [...new Set(linhas.filter(x => x[5] === 'stone' && x[4] === 'o:' + m.id).map(x => SS.villagers.get(+x[3].slice(2))))].map(v => (v ? `${v.name}, ${v.role}` : '?')), mal = bad();
   ok('d20 a pedra que falta quebra-se', rochas >= 4 && dela === 4 && !(m.need.stone > 0) && armazem === 0 && !mal.length && M.limpo(), `armazém sem pedra, ${rochas} rochas à volta, ${obras()} obras à espera só de pedra: a mina de prata recebeu ${dela} em ${r2(s / 2)} s (${quem.join('; ') || 'ninguém'}), ${armazem} do armazém; dois construtores, por olhares: ${Object.entries(faz).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => k + ' ' + n).join(', ')}${mal.length ? ' ' + JSON.stringify(mal[0]) : ''}`);
+});
+
+parte('d21', () => {
+  // (the lots a town would take now for each thing it builds: a vein put under one of them, and the search asked again and again)
+  const c = povo('romano', 23), { S, f, set } = c; S.ores.length = 0; G.inSim++; const diz = []; let mal = 0, pede = 0;
+  const lote = (t, n) => { set._noSite = {}; return V.findSite(set, t, undefined, n); }, sobre = (o, p, w) => o.x >= p[0] && o.x < p[0] + w && o.y >= p[1] && o.y < p[1] + w;
+  for (const [t, n] of [['house'], ['farm'], ['storehouse'], ['temple'], ['temple', G.Escala.steps('temple').map(q => q.n).find(q => q > G.BDEF.temple.w)]]) {
+    const w = n || G.BDEF[t].w; S.ores.length = 0; const p = lote(t, n); if (!p) { mal++; diz.push(`${t} ${w}: sem lote`); continue; }
+    const o = { id: S.nextId++, x: p[0] + ((w - 1) >> 1), y: p[1] + ((w - 1) >> 1), kind: 'prata', amt: 80, max: 80, mine: 0 }; S.ores.push(o); let em = 0, nada = 0; for (let k = 0; k < 8; k++) { const q = lote(t, n); pede++; if (!q) nada++; else if (sobre(o, q, w)) em++; } if (em || nada) mal++; diz.push(`${t} de ${w} ${em} de 8${nada ? ` (${nada} sem lote)` : ''}`);
+  }
+  // (and the field a capital keeps for its great work; a vein with nothing more to give bars no lot)
+  let campo = null; S.ores.length = 0; for (let y = 4; y < G.N - 12 && !campo; y++) for (let x = 4; x < G.N - 12; x++) if (V.resFits(set, 'maravilha', x, y, 6)) { campo = [x, y]; break; }
+  const oc = campo && { id: S.nextId++, x: campo[0] + 2, y: campo[1] + 3, kind: 'prata', amt: 80, max: 80, mine: 0 }; if (oc) S.ores.push(oc); const guarda = campo && V.resFits(set, 'maravilha', campo[0], campo[1], 6); if (oc) oc.amt = 0; const gasto = campo && V.resFits(set, 'maravilha', campo[0], campo[1], 6); G.inSim--;
+  ok('d21 um veio não é lote', !mal && !!campo && guarda === false && gasto === true, `em ${pede} buscas, lotes em cima do veio de prata: ${diz.join('; ')}; o campo de uma obra grande com o veio dentro ${guarda ? 'escolhe-se' : 'não se escolhe'}, e com ele esgotado ${gasto ? 'escolhe-se' : 'não'}`);
+  // (two veins, the nearer on ground where crocodiles live: the mine is begun on the other. A lion gone by, whose own ground is elsewhere, moves
+  // nothing; a deer nobody dreads, neither; and with beasts on both, the money is worth the fear: the one with fewer)
+  const d = povo('grego', 17), Sd = d.S; Sd.ores.length = 0; for (const k of ['prata', 'moedas']) poe(d, k, 0); delete d.f.din; const a = veio(d, 'prata', 6, 14), z = a && veio(d, 'prata', 8, 22, 80, (x, y) => G.dist(x, y, a.x + 0.5, a.y + 0.5) > 11 && G.dist(x, y, d.set.cx, d.set.cy) < G.dist(a.x, a.y, d.set.cx, d.set.cy) + 5);
+  const bicho = (kind, o, r, hx, hy) => { const q = G.Animals.spawn(kind, o.x + 0.5 + r, o.y + 0.5, { age: G.Animals.DEF[kind].life * 0.5, grown: 1, hunger: 0 }); q.hx = hx === undefined ? q.x : hx; q.hy = hy === undefined ? q.y : hy; return q; }, fora = L => { for (const q of L) G.Animals.remove(q); }, rio = (o, n) => Array.from({ length: n }, (_, i) => bicho('croc', o, i - 1));
+  G.inSim++; const qual = L => { const o = z && E.cashVein(d.set, d.f); fora(L || []); return o === a ? 'o mais perto' : o === z ? 'o outro' : 'nenhum'; };
+  const R = z ? [qual(), qual(rio(a, 3)), qual([bicho('lion', a, 1, a.x + 40, a.y + 40)]), qual([bicho('deer', a, 1), bicho('deer', a, 2)]), qual([...rio(a, 3), bicho('lion', z, 1)]), qual([bicho('croc', a, 1), ...rio(z, 3)])] : []; G.inSim--;
+  ok('d21 o chão das feras', R.join() === 'o mais perto,o outro,o mais perto,o mais perto,o outro,o mais perto', z ? `dois veios de prata, um ${r2(G.dist(z.x, z.y, d.set.cx, d.set.cy) - G.dist(a.x, a.y, d.set.cx, d.set.cy))} casas mais longe; sem feras abre-se ${R[0]}; com três crocodilos a viver no mais perto, ${R[1]}; com um leão que só ali passa, ${R[2]}; com dois veados, ${R[3]}; três crocodilos no mais perto e um leão no outro, ${R[4]}; um no mais perto e três no outro, ${R[5]}` : 'sem chão para os dois veios');
+  // (a town whose nets ask for every hand it has, no woodcutter nor forager to spare: the mine of the awaited money calls one of them, and one
+  // only; a hungry town, or one whose people has its money, sends him back to his own trade)
+  const h = povo('romano', 29), fh = h.f, sh = h.set; h.S.ores.length = 0; for (const k of ['prata', 'moedas']) poe(h, k, 0); delete fh.din; const vh = veio(h, 'prata', 5, 16); G.inSim++; const mh = vh && V.addBuilding('mina', vh.x, vh.y, sh.id, true); if (mh) E.onPlaced(mh); h.S.clock += 2;
+  const dem = E.demand; let maos = 0; E.demand = (s, f, A) => ({ mineiro: maos, pescador: A }); const gente = [...h.S.villagers.values()].filter(v => v.set === sh.id && v.age >= 16 && v.age < 62); for (const v of gente) { v.role = null; v.job = 0; }
+  const n = r => gente.filter(v => v.role === r).length, reparte = (quer, comida, tem) => { maos = quer; fh.stock.food = comida; if (tem) Di.prova(fh).n.prata = 6; else delete fh.din; const l = V.tradeLog.length; for (let i = 0; i < 6; i++) V.forceUpdate(); return { m: n('mineiro'), p: n('pescador'), L: V.tradeLog.slice(l).map(e => `${e.from || 'sem ofício'} → ${e.to} (${e.why})`).join(', ') }; };
+  const antes = reparte(0, 400), espera = reparte(2, 400), quem = gente.find(v => v.role === 'mineiro'), faminta = reparte(2, 3), outra = reparte(2, 400), rica = reparte(2, 400, true); E.demand = dem; G.inSim--;
+  const chama = 'pescador → mineiro (mina)', volta = 'mineiro → pescador (volta)';
+  ok('d21 a primeira mão', !!mh && antes.p >= 6 && antes.m === 0 && espera.m === 1 && espera.L === chama && faminta.m === 0 && faminta.L === volta && outra.L === chama && rica.m === 0 && rica.L === volta && !!quem && !quem.roleBack, `${gente.length} adultos, ${antes.p} nas redes e nenhum a sobrar; com a mina de prata do povo que espera o seu dinheiro: ${espera.L || 'ninguém'}; com fome: ${faminta.L || 'ninguém'}; outra vez com pão: ${outra.L || 'ninguém'}; com o dinheiro já feito: ${rica.L || 'ninguém'}`);
 });
 
 parte('d13', () => {

@@ -389,10 +389,12 @@ run('c11', () => {
       return { irma: m.irma.name, t, quebras, dasCasas, daObraN, chegou: w ? (V.delivered(w).stone || 0) - ini : -1, falta: w && !w.built ? w.need.stone || 0 : 0, pronta: !!w && w.built, salvo, q, nome: f.name };
     } finally { V.stoneFor = f0; const k = D.onMove.indexOf(fn); if (k >= 0) D.onMove.splice(k, 1); }
   };
-  const T = +(process.env.C11_T || 700); const com = vive(false, T);
+  // (the last five are one more trip of the gang: with every people's money said from the opening — T-2319 — the town's day is another, and the
+  // work had its twentieth stone in the second 707; 700 was the limit)
+  const T = +(process.env.C11_T || 1000); const com = vive(false, T);
   if (!ok('c11e vivido, sem a roda: as casas não tocam nas últimas pedras e a obra as recebe — também das mãos dos construtores dela, do armazém', !!com && com.quebras === 0 && com.falta < 1e-6 && com.chegou >= V.LAST - 1e-6 && com.daObraN > 0 && com.q.ok,
     com ? `a pedra do povo chegando uma a uma (nunca mais de 5 no armazém), a obra de ${com.nome} à espera de ${V.LAST}, as casas em obra de uma cidade-irmã à espera de 12: em ${com.t} s a obra recebeu ${com.chegou} (nas mãos dos construtores dela: ${com.daObraN}), falta ${com.falta}${com.pronta ? ', e ficou pronta' : ''}; as casas levaram ${com.dasCasas} sem nunca deixar o armazém abaixo do que é da obra (${com.quebras} quebras); o save aos ${com.salvo} s; ${com.q.txt}` : 'sem chão ou sem a vez')) return;
-  const sem = vive(true, Math.max(T, com.t + 60));
+  const sem = vive(true, Math.max(Math.min(T, 700), com.t + 60));
   ok('c11f o mesmo sem a regra (o controle): as casas levam a pedra da obra', !!sem && sem.quebras > 0, sem ? `em ${sem.t} s: ${sem.quebras} vez(es) uma casa levou a pedra que era da obra (${sem.dasCasas} de pedra para as casas antes de a obra ter as suas); a obra recebeu ${sem.chegou}, falta ${sem.falta}` : 'sem chão');
   // (the work that loses its turn keeps nothing: read off the world, nothing stored)
   a = monta(); if (a) { const { set, b } = a; a.falta(5); a.so(9); const h = a.casas[0]; const tinha = [V.lastStone(set), V.stoneFor(h)]; set.vez = 0; const sv = [V.lastStone(set), V.stoneFor(h)]; set.vez = 1;
