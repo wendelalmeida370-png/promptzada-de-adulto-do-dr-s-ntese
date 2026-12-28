@@ -7,6 +7,7 @@
 //   node qa/regras.js busca riqueza posto         the paragraphs that hold all these words (or pieces of words)
 //   node qa/regras.js ler 42 'a forma'            these paragraphs, whole: by number, or by words of the title
 //   node qa/regras.js indice                      every title, with its number
+//   node qa/regras.js prova casa-cheia            what qa/README.md says of a tool: how it is run, what it proves (that list is 370 KB: never read it whole)
 //   node qa/regras.js confere                     (a proof) each paragraph is found by some file, no name in them is of a file that is gone
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const LIVROS = path.join(__dirname, '..', 'regras'), le = f => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return ''; } };
@@ -85,6 +86,7 @@ if (require.main === module) {
   if (cmd === 'indice') { let t = ''; for (const p of todos) { if (p.letra + p.tema !== t) { t = p.letra + p.tema; console.log(`\n## ${p.letra === 'F' ? '' : 'Provas — '}${p.tema}`); } console.log(`[${p.letra}${p.n}] ${p.tit}`); } }
   else if (cmd === 'busca') { const w = r.map(plano); const v = todos.filter(p => { const s = plano(p.txt); return w.every(x => s.includes(x)); }); console.log(`${v.length} parágrafos com ${r.join(' + ')}`); for (const p of v) console.log(v.length <= 8 ? mostra(p) : `[${p.letra}${p.n}] ${p.tit}`); if (v.length > 8) console.log('(inteiros: node qa/regras.js ler NÚMERO…)'); }
   else if (cmd === 'ler') for (const x of r) { const m = x.match(/^([FP]?)(\d+)$/i); const v = todos.filter(p => m ? p.n === +m[2] && (!m[1] || p.letra === m[1].toUpperCase()) : plano(p.tit).includes(plano(x))); if (!v.length) console.log('não achei: ' + x); for (const p of v) console.log(mostra(p)); }
+  else if (cmd === 'prova') for (const x of r) { const v = le(path.join(__dirname, 'README.md')).split('\n').filter(l => /^\| `/.test(l) && plano(l.split('|')[1]).includes(plano(x).replace(/\.js$/, ''))); console.log(v.length ? v.map(l => '\n' + l).join('') : 'não achei no qa/README.md: ' + x); }
   else if (cmd === 'confere') {
     const T = git(['ls-files']).split('\n').filter(Boolean).map(acha), J = T.filter(f => /^js\/[^/]+\.js$/.test(f) && !/^js\/(nobre-|movelmesh|decomesh|tex3d|mesh-|int-catalogo|bodymesh|faunamesh|itemicons)/.test(f)), orf = J.filter(f => { const ps = portas(f); return !todos.some(p => fala(p, f, ps)); });
     console.log(`${F.length} fundações, ${P.length} provas; ${J.length} módulos, ${orf.length} de que nenhum parágrafo fala: ${orf.map(f => f.slice(3, -3)).join(', ')}`);

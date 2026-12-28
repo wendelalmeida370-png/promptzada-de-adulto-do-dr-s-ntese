@@ -1,6 +1,6 @@
 # God of the Ant Farm — como trabalhar neste projeto
 
-O jogo está em `god-of-the-ant-farm/` (HTML + JavaScript puro, sem build: abra `index.html`). As ferramentas de teste estão em `god-of-the-ant-farm/qa/` (leia `qa/README.md`). O histórico de bugs, reformas e decisões está em `qa/AUDIT.md`; o relatório da estabilização, em `qa/RELATORIO.md`.
+O jogo está em `god-of-the-ant-farm/` (HTML + JavaScript puro, sem build: abra `index.html`). As ferramentas de teste estão em `god-of-the-ant-farm/qa/` (a lista delas, com o que cada uma prova, é o `qa/README.md`). O histórico de bugs, reformas e decisões está em `qa/AUDIT.md` (dois livros compridos: procure neles, não os leia de ponta a ponta); o relatório da estabilização, em `qa/RELATORIO.md`.
 
 **Os planos do que vem** (as ideias do dono, os brainstorms, os patches planejados e a ordem deles) ficam em `god-of-the-ant-farm/planos/` — leia o `planos/README.md` antes de planejar ou de começar um patch; ideia nova do dono entra lá.
 
@@ -16,6 +16,7 @@ node god-of-the-ant-farm/qa/regras.js                                as do que e
 node god-of-the-ant-farm/qa/regras.js provas                         só o que rodar
 node god-of-the-ant-farm/qa/regras.js busca riqueza posto            por palavra (antes de inventar uma porta, procure se já há)
 node god-of-the-ant-farm/qa/regras.js ler F42 "a forma"              um parágrafo inteiro; «indice» lista os títulos
+node god-of-the-ant-farm/qa/regras.js prova casa-cheia               como se roda uma prova, e o que ela prova
 ```
 
 (Numa árvore que nasceu antes de 28/12/2026 a ferramenta e os livros ainda não estão: rode os da pasta principal do repositório, ou junte o tronco.) O que está nos livros vale tanto quanto o que está aqui. Fundação nova e prova nova entram neles, com o nome do arquivo entre crases — é por ele que a ferramenta as acha —, e só vem para esta página o que todo mundo precisa saber sempre.
