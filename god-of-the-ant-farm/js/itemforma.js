@@ -132,8 +132,24 @@
   // o: axis (a fixed tangent: a lathe, a straight extrusion), open (the section is not a loop), loop (the path is a loop),
   // cap0 / cap1 (close an end: true flat, or a point [x,y,z] the end narrows to), flat, jit (the knapped facets' depth, a
   // fraction of the section), m(k, t, j) (a material a vertex), f(k, t, j, u, v, p) (more for the colour: ao, e, w, gl)
+  // (the frame of each ring: along a path that bends across the reference's own direction a reference chosen ring by ring jumps a
+  // quarter or a half turn from one ring to the next, and the tube comes out wrung there — the cup's handle, a helmet's rim. A path
+  // that would jump carries its first frame along instead, turned only by the bend; a closed one shares out what is left. L-2853)
+  F.frames = function (path, o, nr) {
+    const Ts = path.map((q, k) => nrm(o.axis || (o.loop ? sub(path[(k + 1) % nr], path[(k + nr - 1) % nr]) : sub(path[Math.min(nr - 1, k + 1)], path[Math.max(0, k - 1)]))));
+    const own = T => { const ref = o.ax || (Math.abs(T[0]) > 0.9 ? [0, 0, 1] : [1, 0, 0]); let X = sub(ref, mul(T, dot(ref, T))); if (len(X) < 1e-6) X = Math.abs(T[1]) < 0.9 ? crs([0, 1, 0], T) : crs([1, 0, 0], T); return nrm(X); };
+    // (X turned with the bend from A to B, and by nothing else; a path that doubles back turns round X itself)
+    const bend = (X, A, B) => { const w = crs(A, B), c = dot(A, B), s2 = dot(w, w); if (s2 < 1e-12) return X; const wx = dot(w, X) * (1 - c) / s2; return nrm(add(add(mul(X, c), crs(w, X)), mul(w, wx))); };
+    const Xs = Ts.map(own); const last = o.loop ? nr : nr - 1; let jumps = false;
+    for (let k = 0; k < last && !jumps; k++) { const q = (k + 1) % nr; jumps = dot(bend(Xs[k], Ts[k], Ts[q]), Xs[q]) < 0.9; }
+    if (!jumps) return { Ts, Xs };
+    for (let k = 1; k < nr; k++) Xs[k] = bend(Xs[k - 1], Ts[k - 1], Ts[k]);
+    if (o.loop) { const E = bend(Xs[nr - 1], Ts[nr - 1], Ts[0]); const h = Math.atan2(dot(crs(E, Xs[0]), Ts[0]), dot(E, Xs[0]));
+      if (Math.abs(h) > 1e-6) for (let k = 1; k < nr; k++) { const g = h * k / nr; Xs[k] = nrm(add(mul(Xs[k], Math.cos(g)), mul(crs(Ts[k], Xs[k]), Math.sin(g)))); } }
+    return { Ts, Xs };
+  };
   function loft(M, path, sec, m, o = {}) {
-    const v0 = M.P.length / 3, i0 = M.I.length, nr = path.length;
+    const v0 = M.P.length / 3, i0 = M.I.length, nr = path.length; const fr = F.frames(path, o, nr);
     let L = 0; const Ls = [0]; for (let k = 1; k < nr; k++) { L += len(sub(path[k], path[k - 1])); Ls.push(L); }
     const S0 = sec(0, 0); const ns = S0.length; const closedS = !o.open;
     // (which way the section turns: its area in (u, v) — the triangles face out either way)
@@ -145,8 +161,7 @@
     const rows = [];
     for (let k = 0; k < nr; k++) {
       const t = L > 0 ? Ls[k] / L : k / Math.max(1, nr - 1);
-      let T = o.axis || (o.loop ? sub(path[(k + 1) % nr], path[(k + nr - 1) % nr]) : sub(path[Math.min(nr - 1, k + 1)], path[Math.max(0, k - 1)])); T = nrm(T);
-      let ref = o.ax || (Math.abs(T[0]) > 0.9 ? [0, 0, 1] : [1, 0, 0]); let X = sub(ref, mul(T, dot(ref, T))); if (len(X) < 1e-6) X = Math.abs(T[1]) < 0.9 ? crs([0, 1, 0], T) : crs([1, 0, 0], T); X = nrm(X);
+      const T = fr.Ts[k], X = fr.Xs[k];
       const Z = crs(X, T); const S = k ? sec(k, t) : S0; const row = [];
       for (let j = 0; j < ns; j++) {
         let [u, v, fl] = S[j]; fl = fl || '';
