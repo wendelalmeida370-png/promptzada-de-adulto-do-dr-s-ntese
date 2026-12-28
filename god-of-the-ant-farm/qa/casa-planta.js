@@ -7,8 +7,9 @@
 //      cada sete, ou todas com TUDO=1; quantas se armam, quantos dormem nelas, e o que cada quadro tem: toda peça da receita do seu povo, menos
 //      as duas que a sala pode não comportar — a mó do Nilo, o segundo banco do Norte —, que a planta então diz (plan.quadro.falta) —, e os
 //      postos lidos dela (js/int-postos.js): onde se cozinha, se come e se dorme, sem nada que o verificador deles acuse
-//   c3 o olhar: do olho na soleira, a peça do povo no terço do meio do quadro e o sinal do ofício dentro dele; e o espelho: a porta à direita dá
-//      a mesma casa, virada, com a folha da porta no outro batente (D-1496)
+//   c3 o olhar: do olho na soleira e do olho do livro (0,95 m atrás de quem para nela, 0,60 m para o lado largo), a peça do povo no terço do
+//      meio do quadro e o sinal do ofício dentro dele; e o espelho: a porta à direita dá a mesma casa, virada, com a folha da porta no outro
+//      batente (D-1496)
 //   c4 a chave: a planta e a chave dela iguais de dia e de noite, com gente e sem ninguém (regra 931)
 //   c5 quem dorme em qual, num mundo: seis na casa de seis; doze na casa de seis; ninguém; o casal em duas esteiras juntas; quem chega tarde e
 //      quem fica de pé nunca dentro da esteira de quem dorme; o corpo parado numa esteira: não é dada; um save no meio da noite, cada um na sua;
@@ -56,7 +57,9 @@ if (want('c3')) {
   for (const povo of C.POVOS) for (const sub of SOBEM[povo]) for (const [W, u] of [[3.2, 1.1], [4.2, 0.9], [4.2, 1.9]]) {
     const p = casa(povo, W, W, u, sub), e = casa(povo, W, W, W - u, sub), tag = `${povo} ${sub} ${W} porta ${u}`; if (!p.quadro || !e.quadro) { if (!!p.quadro !== !!e.quadro) out.push(tag + ': só de um lado'); continue; } n++;
     const c = (p, i) => { const it = p.items.find(q => q.id === i); return it && [(it.r[0] + it.r[2]) / 2, (it.r[1] + it.r[3]) / 2]; }; 
-    const L = 4 * lote(W, W), u0 = (L - W) / 2 + u, v0 = L - 0.1, visto = (p, i) => { const q = c(p, i); return q && Math.abs((q[0] - u0) / (v0 - q[1])) / TERCO; };
+    const L = 4 * lote(W, W), u0 = (L - W) / 2 + u, v0 = L - 0.1;
+    // (the two eyes: on the sill, and the book's, 0.95 m behind who stops on it and 0.60 m to the wide side, §2.1 — the worse of them)
+    const olhos = [[u0, v0], [u0 + 0.6, v0 + 0.95]], visto = (p, i) => { const q = c(p, i); return q && Math.max(...olhos.map(([x, z]) => Math.abs((q[0] - x) / (z - q[1])))) / TERCO; };
     const h = visto(p, p.quadro.heroi); if (h <= 0.34) meio++; else if (!(povo === 'romano' && sub === 'jirau')) out.push(`${tag}: a peça do povo a ${r2(h)} de meia tela do meio`); // (the Roman's under a loft cooks at the wall by it)
     if (!p.quadro.sinal) out.push(tag + ': sem o lugar do sinal'); else if (visto(p, p.quadro.sinal) > 1.05) out.push(`${tag}: o sinal fora do quadro (${r2(visto(p, p.quadro.sinal))})`);
     // (the mirror: the same pieces, each across)
