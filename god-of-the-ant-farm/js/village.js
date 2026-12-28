@@ -1459,11 +1459,12 @@
   // (and the stone the mine of the money a people still waits for lacks — E.cashMine, four at the most —: its own before any other work's,
   // the great one's too. With its timber in, the silver mine of an Argos stood twelve years for those four while every stone of the people
   // went to a palace that asked for two hundred, and the Greeks went without a drachma: L-2415c)
-  const cashWork = fid => (G.Eco && G.Eco.cashMine ? G.Eco.cashMine(G.Fac.get(fid)) : null);
+  // (or, with the silver in the store and nowhere to strike it, the roof it waits for — E.cashRoof, L-2415g)
+  const cashWork = fid => { if (!G.Eco || !G.Eco.cashMine) return null; const f = G.Fac.get(fid), r = G.Eco.cashRoof(f); return r ? r.b : G.Eco.cashMine(f); };
   const lacks = b => (b ? Math.max(0, (b.need.stone || 0) - ((b.incoming && b.incoming.stone) || 0)) : 0);
-  // (that mine in this town, while the town has the turn to raise it — set.vez, below; or null: what its builders ask, villagers.js)
+  // (that work in this town, while the town has the turn to raise it — set.vez, below; or null: what its builders ask, villagers.js)
   V.cashWork = function (setId) { const s = G.S.settlements.get(setId), m = s && s.vez ? cashWork(s.fac) : null; return m && m.set === setId ? m : null; };
-  // (what the great works of a people keep of its store's stone, and that mine)
+  // (what the great works of a people keep of its store's stone, and that work)
   V.stoneKept = function (fid) { let n = lacks(cashWork(fid)); for (const s of G.S.settlements.values()) if (s.fac === fid && s.vez && s.gw) n += V.keeps(s); return n; };
   // (the people's stone left for what is not a work's: the paving, the carts)
   V.stoneSpare = function (fid) { const f = G.Fac.get(fid); return f ? Math.max(0, (f.stock.stone || 0) - V.stoneKept(fid)) : 0; };
@@ -1519,7 +1520,7 @@
   // timber and stone, once in the life of a people. With its stones kept in the store and a palace never out of work, nobody carried them;
   // and the copper mine of a Mênfis with no great work, nineteen tiles out, waited three years for its timber behind every house — L-2415c)
   V.workPri = (b, v) => {
-    const cash = b.type === 'mina' && !b.built && cashWork(V.facOfSet(b.set)) === b;
+    const cash = !b.built && cashWork(V.facOfSet(b.set)) === b;
     if (!cash && !great(b)) return 0; const s = G.S.settlements.get(b.set); if (!s || !s.vez) return 0;
     if (cash) return -V.GREAT_PRI * 10;
     if (!v || G.hash(v.id * 17 + G.S.day) >= V.GREAT_SHARE) return -V.GREAT_PRI;
@@ -1527,11 +1528,11 @@
   };
   // (a great work of the town under way — asked only when a public work of it is, c.siteTypes)
   const greatUp = (set, c) => { let any = false; for (const k in c.siteTypes) if (publicWork(k)) { any = true; break; } if (!any) return false; for (const b of G.S.buildings.values()) if (b.set === set.id && great(b)) return true; return false; };
-  const cashUp = (set, c) => { const m = c.siteTypes.mina ? cashWork(set.fac) : null; return !!m && m.set === set.id; };
-  // (the turn of a town's great work, set.vez — its planner's, each time it plans it: with a great work under way, or the mine of the
-  // money its people waits for, its people's food safe and nobody grown of it without a home. → 1 or 0)
+  const cashUp = set => { const m = cashWork(set.fac); return !!m && m.set === set.id; };
+  // (the turn of a town's great work, set.vez — its planner's, each time it plans it: with a great work under way, or the work the
+  // money of its people waits for, its people's food safe and nobody grown of it without a home. → 1 or 0)
   V.vez = function (set, c, hi) {
-    c = c || counts(set.id); hi = hi || housingInfo(set.id); const gw = greatUp(set, c) || cashUp(set, c);
+    c = c || counts(set.id); hi = hi || housingInfo(set.id); const gw = greatUp(set, c) || cashUp(set);
     if (gw || set.vez) set.vez = gw && !hi.homeless && V.foodSafe(V.facOfSet(set.id)) ? 1 : 0;
     return set.vez || 0;
   };
@@ -1658,6 +1659,8 @@
     // (the mine of the money its people still waits for, before any other work and whatever is under way — in a town of the size of a mine,
     // fed and housed: L-2415c)
     const veio = pop >= 14 && !hi.homeless && G.Eco && V.foodSafe(fac.id) ? G.Eco.cashVein(set, fac) : null; if (veio && V.startProject(set, 'mina', [veio.x, veio.y])) return;
+    // (and the roof to make it under, with the stuff in the store and none standing nor going up: the capital's — L-2415g)
+    const teto = pop >= 14 && isMain && !hi.homeless && G.Eco && V.foodSafe(fac.id) ? G.Eco.cashRoof(fac) : null; if (teto && !teto.b && V.startProject(set, teto.type)) return;
     if (c.sites >= maxSites) return;
     const st = fac.stock; const cap = V.cap(fac.id);
     const workshop = facHas('workshop');
