@@ -4973,6 +4973,15 @@ A regra 745 do guard mudou de número com a L-2816: o peito nu do 3D é `ad >= 1
 | T-2713 | limite de prova (acompanhou a mudança) | As provas em Node que carregam o `people3d.js` pelo `nodemundo.js` carregam o `feras3d.js` logo depois dele, na ordem da página (a marca `G-G8` do `index.html`); a `corpo-rig` e a `maos`, que carregam à mão, também. A `bichos-pose` lê a tabela de quem se senta no arquivo novo, e a caça aos defeitos e o relatório do 3D (`caca.js`, `vistas.js`, `guarda3d.js`, `relatorio.js`) o conhecem. |
 | T-2714 | limite de prova (de antes) | **O f7 da `corpo-fera` falha na prova inteira, e passa sozinho** (na inteira, o leão faminto só espreita: «gestos no corpo: stalk»): as duas saídas inteiras, a do commit de antes e a de agora, são iguais linha por linha, e `ONLY=f7` passa nas duas e na árvore junta (23/12/2026). É o mundo que as partes de antes deixam (o corpo escolhido, a hora: T-1392, T-1478), não o desenho nem a caça; quem precisar dele roda a parte sozinha. |
 
+### G — O pai e a filha em barro: os rostos e as mãos (a prova que vem antes das ondas; só ferramentas, em `arte/gente/`)
+
+| código | o quê | |
+|---|---|---|
+| L-2845 | S4 (`arte/gente/cabeca.py`, `cabeca.c`; consertado) | **A linha da boca do busto do pai era um serrote.** A régua que assenta os pontos da malha no barro (`pousa`, 0,8 mm) era mais larga do que o fundo do sulco dos lábios: lia as duas paredes ao mesmo tempo e atirava pontos até 1,78 mm para fora da pele; e a faixa fina da malha não seguia a linha torta de cada boca. Agora o sulco assenta-se com uma régua de 0,2 mm (`deita`), e a faixa segue a linha de cada um: nenhum ponto da boca a mais de 0,020 mm da pele. |
+| L-2846 | S4 (`arte/gente/cabeca.c`; consertado) | **Triângulos dobrados nos bustos: 1.331 no dela, 92 no dele.** Por onde passavam duas paredes na mesma célula, a malha dava um ponto só, e as duas nasciam coladas por um fio. Agora há um ponto por parede (`descola`, `desdobra`), e o programa diz «0 folded» nos dois. |
+| T-2678 | limite da ferramenta (`arte/gente/cabeca.py`) | **Uma cabeça de cada vez.** A biblioteca do `cabeca.c` só guarda os números da última `Cabeca` feita: a mais antiga responde com os da outra. O aviso está no texto da classe; quem precisa das duas faz um processo por pessoa. |
+| T-2679 | limite da ferramenta (`arte/gente/mao.py`; aberto) | **Um punho fechado pedido só por graus rasga-se na palma** (515 faces vazias, 167 viradas, depois de 61 remendos). A mão que agarra pede-se pela coisa que ela agarra (`fecha`), que se resolve pelo contacto; o `mao.py confere` apanha o rasgo. Nenhum gesto do par precisa de um punho; o primeiro que precisar conserta isto. |
+
 ### B0 — O motor da casa e os nomes (os interiores 3, a onda B: as casas do povo)
 
 | código | o quê | |
