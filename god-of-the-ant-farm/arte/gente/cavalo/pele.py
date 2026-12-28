@@ -55,7 +55,7 @@ def poucos(W, n):
 
 
 def pesos_pelo(g):
-    """The hair: its root on the crest, its fall on the hangers. t: down the lock, dono: the place along the crest (2 the forelock, 3 the tail)."""
+    """The hair: its root on the crest, its fall on the hangers. t: down the lock, dono: the place along the crest (2 the forelock, 3 the tail, 4 the lashes: on the lids)."""
     t, d = g['t'], g['dono']; W = np.zeros((len(t), 72), F32); est = [o for _, o in C.CRISTA]; s = np.linalg.norm(np.diff(np.array([p for p, _ in C.CRISTA]), axis=0), axis=1); s = np.concatenate([[0], np.cumsum(s)]); s /= s[-1]
     from massa import pesos; T = np.zeros((len(est), 72), F32)
     for k, o in enumerate(pesos(est, len(est))):
@@ -65,7 +65,8 @@ def pesos_pelo(g):
     c = np.interp(x, onde, np.arange(6)); fora = np.maximum(onde[0] - x, 0) + np.maximum(x - onde[-1], 0); j = np.minimum(c.astype(int), 4); u = c - j  # (between two hangers the share is straight: so, when both turn, the roots between them stay on the crest)
     sol = np.zeros_like(raiz); r = np.arange(len(x)); sol[r, IDX['crina1'] + j] = 1 - u; sol[r, IDX['crina1'] + j + 1] += u; q = np.clip(t[m] / .45, 0, 1); q = (q * q * (3 - 2 * q) * (1 - np.clip(fora * 3.5, 0, .6)))[:, None]; W[m] = raiz * (1 - q) + sol * q
     m = (d > 1.5) & (d < 2.5); q = np.clip(t[m] / .2, 0, 1); z = np.clip((t[m] - .25) / .4, 0, 1); a = np.flatnonzero(m); W[a, IDX['cabeca']] = 1 - q; W[a, IDX['topete1']] = q * (1 - z); W[a, IDX['topete2']] = q * z
-    m = d > 2.5; a = np.flatnonzero(m); y = np.array([C.ESQ.cab['cauda%d' % i] for i in range(1, 7)]); e = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(y, axis=0), axis=1))]); x = t[m] * (e[-1] + cr.PONTA); c = np.interp(x, e, np.arange(6)); c = np.clip(c - .5, -.5, 5); j = np.clip(np.floor(c).astype(int), 0, 4); u = np.clip(c - j, 0, 1); W[a, IDX['cauda1'] + j] = 1 - u; W[a, IDX['cauda1'] + j + 1] += u
+    m = d > 3.5; W[m & (g['v'][:, 0] >= 0), IDX['palpebraE']] = 1; W[m & (g['v'][:, 0] < 0), IDX['palpebraD']] = 1
+    m = (d > 2.5) & (d < 3.5); a = np.flatnonzero(m); y = np.array([C.ESQ.cab['cauda%d' % i] for i in range(1, 7)]); e = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(y, axis=0), axis=1))]); x = t[m] * (e[-1] + cr.PONTA); c = np.interp(x, e, np.arange(6)); c = np.clip(c - .5, -.5, 5); j = np.clip(np.floor(c).astype(int), 0, 4); u = np.clip(c - j, 0, 1); W[a, IDX['cauda1'] + j] = 1 - u; W[a, IDX['cauda1'] + j + 1] += u
     b = np.clip(-c, 0, .5) ; W[a] *= (1 - b)[:, None]; W[a, IDX['bacia']] += b
     return W
 
