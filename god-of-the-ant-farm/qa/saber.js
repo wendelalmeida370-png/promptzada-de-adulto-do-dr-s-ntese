@@ -333,7 +333,8 @@ function b7() {
   // half a morning, their errands gave out on the road, and one sat — «1 sentados ao mesmo tempo», T-1245)
   // (the readers: the free of the town within 35 tiles of the door, nearest first — the capital with the most of them, of those
   // whose library stands within reach)
-  S.time = 0.33; for (let k = 0; k < 60; k++) G.debug.step(0.1);
+  // (and eight seconds more, the longest walk there is inside a building: who wakes in a house leaves it on foot now, D-1040 — T-2188)
+  S.time = 0.33; for (let k = 0; k < 140; k++) G.debug.step(0.1);
   const LER = { type: 'ler', pri: 2 };
   const freeR = v => !(v.age < 16 || v.captive || v.jail || v.aboard || v.sleeping || v.inside || v.merchant || (v.carry && v.carry.n > 1e-6) || G.Vg.busy(v, LER));
   const nearOf = r => { const d = G.Vg.door(r.b); return [...S.villagers.values()].filter(v => v.set === r.b.set && freeR(v) && G.dist2(v.x, v.y, d[0], d[1]) <= 35 * 35).length; };
@@ -342,7 +343,8 @@ function b7() {
   for (const v of [...S.villagers.values()].filter(v => v.set === lib.set).sort((a, c) => far(a) - far(c) || a.id - c.id)) { if (rs.length >= 14) break; if (!freeR(v)) continue;
     const t = Bi.visit(v, lib); if (t) { v.energy = Math.max(v.energy, 70); v.hunger = Math.min(v.hunger, 30); t.kind = 'work'; t.leisure = true; t.pri = 2.9; rs.push(v); } }
   let most = 0, mostKeys = 0, wrong = 0; const bad = [];
-  const look = () => { const ids = Object.keys(Bi.book(lib).quem).map(Number); const pl = ids.map(id => In.placeOf(S.villagers.get(id))); const keys = new Set(pl.map(q => (q ? q.item + ':' + q.q : '-'))); if (pl.some(q => !q || q.use !== 'ler')) wrong++; if (ids.length > most) { most = ids.length; mostKeys = keys.size; } return ids; };
+  // (in the book from the door on: seated, once the walk to the table is over)
+  const look = () => { const ids = Object.keys(Bi.book(lib).quem).map(Number).filter(id => !G.Vg.onWay(S.villagers.get(id))); const pl = ids.map(id => In.placeOf(S.villagers.get(id))); const keys = new Set(pl.map(q => (q ? q.item + ':' + q.q : '-'))); if (pl.some(q => !q || q.use !== 'ler')) wrong++; if (ids.length > most) { most = ids.length; mostKeys = keys.size; } return ids; };
   let saved = null;
   for (let k = 0; k < 1500; k++) { G.debug.step(0.1); if (S.time > 0.6) S.time = 0.4; // (the library's hours held by the test's hand: the walk across a capital takes its time)
     if (k % 5 === 0) { const ids = look(); if (!saved && ids.length >= 9) { saved = ids.slice(); break; } }
@@ -366,7 +368,7 @@ function b7() {
     const cand = [...S.villagers.values()].filter(v => v.set === lib2.set && v.age >= 16 && !v.captive && !v.jail && !v.aboard && !v.sleeping && v.inside !== lib2.id && !v.merchant && !(v.carry && v.carry.n > 1e-6) && !G.Vg.busy(v, { type: 'ler', pri: 2 }) && v.readDay !== S.day && Po.can(v).ok)
       .sort((a, c) => G.dist2(a.x, a.y, dr2[0], dr2[1]) - G.dist2(c.x, c.y, dr2[0], dr2[1]) || a.id - c.id);
     let me = null; for (const v of cand.slice(0, 4)) { const t = Bi.visit(v, lib2); if (t) { t.kind = 'work'; t.leisure = true; t.pri = 2.9; v.energy = Math.max(v.energy, 70); v.hunger = Math.min(v.hunger, 30); me = v; break; } }
-    let seated = false; if (me) for (let k = 0; k < 1500 && !seated; k++) { G.debug.step(0.1); if (S.time > 0.6) S.time = 0.4; const pl = me.inside === lib2.id ? In.placeOf(me) : null; seated = !!pl && pl.use === 'ler' && Bi.book(lib2).quem[me.id] !== undefined; if (!seated && !(me.task && me.task.type === 'ler')) break; }
+    let seated = false; if (me) for (let k = 0; k < 1500 && !seated; k++) { G.debug.step(0.1); if (S.time > 0.6) S.time = 0.4; const pl = me.inside === lib2.id ? In.placeOf(me) : null; seated = !!pl && pl.use === 'ler' && !G.Vg.onWay(me) && Bi.book(lib2).quem[me.id] !== undefined; if (!seated && !(me.task && me.task.type === 'ler')) break; }
     let told = '';
     if (!me || !seated) out.push(me ? `${me.name} não chegou à mesa` : 'ninguém para ler');
     else { const r = sim(() => Po.take(me)); const a = S.avatar;
@@ -388,9 +390,10 @@ function b7() {
     ok('b7e o corpo do deus: um leitor tomado na sala de leitura fica dentro, num chão da planta; as mãos dele tomam um lugar de ler livre, lê pelo ato do corpo (o livro do dia conta), e, devolvido, sai pela porta; o verificador limpo', !out.length && M.limpo(), out.length ? out.join(' / ') : told); }
   // ---- the work saved in the middle and finished; the grand library pulled down by the god
   { const out = []; const sets = capitais(); const set = sets[sets.length - 1]; const b = sim(() => G.Village.handFound(set, T, 'grande', { built: false, R: 60, x: set.cx + 6, y: set.cy + 6 }));
-    if (!b) out.push('a obra sem lote'); else { const id = b.id; M.salvarCarregar(); S = G.S; const b1 = S.buildings.get(id);
+    if (!b) out.push('a obra sem lote'); else { const id = b.id, terra = b.terra || 0; M.salvarCarregar(); S = G.S; const b1 = S.buildings.get(id);
       if (!b1 || b1.built || b1.w !== N || b1.esc !== 'grande') out.push(`a obra depois do save: ${b1 ? `${b1.w} casas, ${b1.esc}, ${b1.built ? 'pronta' : 'em obra'}` : 'sumiu'}`);
-      else { const bill = Es.bill(T, Es.steps(T).find(s => s.n === N)); if (G.Village.workOf(b1) !== bill.work) out.push(`o trabalho ${G.Village.workOf(b1)} (o degrau: ${bill.work})`);
+      else { const bill = Es.bill(T, Es.steps(T).find(s => s.n === N)), work = bill.work + terra * G.Village.EARTH; // (the step's and the earth its lot moved: D-217)
+        if (G.Village.workOf(b1) !== work) out.push(`o trabalho ${G.Village.workOf(b1)} (o degrau: ${bill.work}; a terra aplainada: ${terra})`);
         sim(() => G.Village.completeBuilding(b1)); const p = In.plan(b1); if (!p || !p.ok || b1.ip.f !== FAM) out.push(`a obra acabada: ${b1.ip ? b1.ip.f : 'sem registro'}, ${p && p.ok ? 'planta ok' : 'planta NÃO'}`); } }
     const victim = [...S.buildings.values()].find(q => q.type === T && q.w === N && q.built && q.id !== lib.id);
     if (!victim) out.push('nenhuma para derrubar'); else { const id = victim.id; sim(() => G.Village.destroyBuilding(victim, 'deus')); const r = S.buildings.get(id); const p = r && In.plan(r);

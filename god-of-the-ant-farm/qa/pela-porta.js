@@ -110,6 +110,13 @@ if (on('q3')) {
         const vinha = v.inside === jail.id && Vg.entering(v); if (vinha) M.viver(0.1); const falta = vinha && Vg.entering(v) ? v.task.inW - G.S.clock : 0, a = P.em(v); god(() => { v.jailUntil = G.S.day; }); M.viver(0.1); const c = P.em(v), pulo = a && c ? Math.hypot(a.x - c.x, a.z - c.z) : 0;
         const solto = !v.jail && (Vg.leaving(v) || !v.inside); bom = bom && falta > 0.1 && solto && pulo < 1; info += `; a pena que acaba a caminho da palha, a ${falta.toFixed(1)} s dela: ${solto ? `solto ali${c ? `, a ${pulo.toFixed(2)} m de onde ia` : ''}` : `${v.name} NÃO foi solto (ainda a caminho da cela)`}`;
       }
+      // (and one led on the rope whose sentence ends on the road: let go there, and the one who led goes back to their day — L-2286)
+      { const L = [...G.S.villagers.values()].filter(o => o !== v && o.set === set.id && livre(o)).sort((a, b) => G.dist2(b.x, b.y, dx, dy) - G.dist2(a.x, a.y, dx, dy) || a.id - b.id), w = L[0], g = L.slice(1).filter(o => G.W.canWalk(o.x, o.y, dx, dy)).sort((a, b) => G.dist2(a.x, a.y, w.x, w.y) - G.dist2(b.x, b.y, w.x, w.y) || a.id - b.id)[0];
+        if (w && g) {
+          god(() => { w.jail = jail.id; w.jailUntil = G.S.day + 2; Vg.setTask(w, { type: 'levado', by: g.id, pri: 5.4, kind: 'levado', anda: 1 }); Vg.setTask(g, { type: 'levar', id: w.id, jail: jail.id, pri: 3.2, kind: 'levar', st: 0 }); }); paz(); M.viver(1);
+          const ia = !!w.task && w.task.type === 'levado' && !w.inside; const wx = w.x, wy = w.y; god(() => { w.jailUntil = G.S.day; }); M.viver(0.2); const ali = G.dist(w.x, w.y, wx, wy) < 1;
+          const solto = !w.jail && !(w.task && w.task.type === 'levado') && !(g.task && g.task.type === 'levar'); bom = bom && ia && solto && ali; info += `; a que acaba na corda: ${!ia ? `${w.name} NÃO ia levado` : solto ? `${w.name} solto na rua${ali ? '' : ', LONGE dali'}, ${g.name} largou a corda` : `${w.name} NÃO foi solto`}`;
+        } else info += '; sem dois livres para a corda'; }
     } else info = 'ninguém livre com caminho até a cadeia';
   }
   ok('q3 o preso entra pela porta da cadeia e pela grade da cela, e sai por elas', bom, info);

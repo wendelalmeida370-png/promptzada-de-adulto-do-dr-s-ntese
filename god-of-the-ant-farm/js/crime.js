@@ -330,6 +330,8 @@
   function runLevado(v, t, dt, H) {
     const S = G.S; const g = S.villagers.get(t.by);
     if (!v.jail) return H.end(v);
+    // (served on the way: let go there, at the end of the rope too — the one who leads has nobody to lead, and goes back to their day, L-2286)
+    const jb = S.buildings.get(v.jail); if (jb && S.day >= (v.jailUntil || 0)) return release(v, jb, 'cumpriu', H);
     // (the guard was called away, or fell: on to the cell, on foot — and the cell just given is not ended with the walk, L-723)
     // (another of the watch near takes the rope; with nobody of the law about, a bold one is not still there — on the street, by no
     // chance but their own mettle —, and the others go on to the cell they were given, L-2289)
