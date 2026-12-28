@@ -198,20 +198,33 @@ def quadros(C, up=None, fecha=False):
     return T, N, np.cross(T, N)
 
 
-def varre(sec, C, escala=None, up=None, giro=None, fecha=False, sec_fecha=True, relevo=None, A=None, tampas=True):
+def varre(sec, C, escala=None, up=None, giro=None, fecha=False, sec_fecha=True, relevo=None, A=None, tampas=True, emenda=False):
     """A section sec [(n, b)] (counter-clockwise seen against the way: its outside outward) swept along the path C: a stem, a
-    volute's band, a moulding. escala a number (or (sn, sb)) a point of the path; giro an angle; relevo(u, v) metres outward."""
+    volute's band, a moulding. escala a number (or (sn, sb)) a point of the path; giro an angle; relevo(u, v) metres outward.
+    emenda (for a light one): where the section closes, and the path, the first point is said again — the strip that closes them has then a place of its
+    own in the picture; without it that strip reads the whole picture backwards, and the oven lays it over all the others (L-2689)."""
     C = np.asarray(C, float); s = np.asarray(sec, float); T, N, B = quadros(C, up, fecha); k = len(C); e = np.ones((k, 2)) if escala is None else np.broadcast_to(np.asarray(escala, float).reshape(k, -1), (k, 2))
     if giro is not None: g = np.broadcast_to(np.asarray(giro, float), (k,)); N, B = N * np.cos(g)[:, None] + B * np.sin(g)[:, None], B * np.cos(g)[:, None] - N * np.sin(g)[:, None]
     q = s[None] * e[:, None]; dv = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]); ss = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(s, axis=0), axis=1))]); U, V = np.meshgrid(dv, ss, indexing='ij')
     if relevo is not None:
         t = nrm(np.roll(s, -1, 0) - np.roll(s, 1, 0)) if sec_fecha else nrm(np.gradient(s, axis=0)); o = np.stack([t[:, 1], -t[:, 0]], 1); q = q + o[None] * np.asarray(relevo(U, V))[..., None]
-    P = C[:, None] + N[:, None] * q[..., :1] + B[:, None] * q[..., 1:]; m = grade(P, fecha_u=fecha, fecha_v=sec_fecha, vira=True, uv=np.stack([U, V], -1), A={k2: np.broadcast_to(v if np.ndim(v) != 1 or len(v) != k else np.asarray(v)[:, None], U.shape).ravel() for k2, v in (A or {}).items()})
+    P = C[:, None] + N[:, None] * q[..., :1] + B[:, None] * q[..., 1:]
+    if emenda: return _emenda(P, dv, ss, s, C, fecha, sec_fecha, tampas)
+    m = grade(P, fecha_u=fecha, fecha_v=sec_fecha, vira=True, uv=np.stack([U, V], -1), A={k2: np.broadcast_to(v if np.ndim(v) != 1 or len(v) != k else np.asarray(v)[:, None], U.shape).ravel() for k2, v in (A or {}).items()})
     if tampas and sec_fecha and not fecha:
         c = [P[0].mean(0), P[-1].mean(0)]; n = len(m.V); ns = len(s); i = np.arange(ns); j = (i + 1) % ns; l = (k - 1) * ns
         F = np.concatenate([m.tri(), np.stack([np.full(ns, n), j, i], 1), np.stack([np.full(ns, n + 1), l + i, l + j], 1)])
         m = Malha(np.concatenate([m.V, c]), F, {q2: np.concatenate([v, [v[0], v[-1]]]) for q2, v in m.A.items()}, np.concatenate([m.uv, m.uv[[0, -1]]]))
     return m
+
+
+def _emenda(P, dv, ss, s, C, fecha, sec_fecha, tampas):
+    """The swept light one whose closing strips have their own uv (varre)."""
+    if sec_fecha: P = np.concatenate([P, P[:, :1]], 1); ss = np.r_[ss, ss[-1] + np.linalg.norm(s[0] - s[-1])]
+    if fecha: P = np.concatenate([P, P[:1]]); dv = np.r_[dv, dv[-1] + np.linalg.norm(C[0] - C[-1])]
+    k, n = P.shape[:2]; m = grade(P, vira=True, uv=np.stack(np.meshgrid(dv, ss, indexing='ij'), -1))
+    if not (tampas and sec_fecha and not fecha): return m
+    i = np.arange(n - 1); c = len(m.V); l = (k - 1) * n; return Malha(np.concatenate([m.V, [P[0, :-1].mean(0), P[-1, :-1].mean(0)]]), np.concatenate([m.tri(), np.stack([np.full(n - 1, c), i + 1, i], 1), np.stack([np.full(n - 1, c + 1), l + i, l + i + 1], 1)]), None, np.concatenate([m.uv, m.uv[[0, l]]]))
 
 
 def redonda(n, r=1.0, r2=None): a = np.arange(n) * TAU / n; return np.stack([np.cos(a) * r, np.sin(a) * (r2 or r)], 1)
