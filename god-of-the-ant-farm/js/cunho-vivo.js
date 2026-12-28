@@ -146,7 +146,7 @@
     // what a strike is made of. cor: what it gives back of the light where it is worn bright; fundo: over the field; dobra: what lies in its folds (the patina);
     // fosco: 0 a metal, 1 a thing that shines little (clay, skin, cloth). All in light, not in the page's numbers
     const MAT = {
-      prata: { cor: [0.965, 0.95, 0.92], dobra: [0.17, 0.145, 0.20], fundo: [0.735, 0.71, 0.70], tom: 0.62, fosco: 0 },
+      prata: { cor: [0.965, 0.95, 0.92], dobra: [0.140, 0.124, 0.142], fundo: [0.600, 0.578, 0.572], tom: 0.62, fosco: 0 },
       pratafria: { cor: [0.915, 0.94, 0.96], dobra: [0.09, 0.105, 0.15], fundo: [0.505, 0.54, 0.585], tom: 0.45, nuvem: 0.16, fosco: 0 },
       pratavelha: { cor: [0.945, 0.925, 0.885], dobra: [0.085, 0.072, 0.10], fundo: [0.47, 0.445, 0.435], tom: 0.75, nuvem: 0.20, fosco: 0 },
       ouro: { cor: [1.0, 0.78, 0.335], dobra: [0.42, 0.125, 0.035], fundo: [0.95, 0.655, 0.235], fosco: 0 },
@@ -186,15 +186,20 @@
           const l = 1 / Math.sqrt(1 + gx * gx + gy * gy); nx[i] = -gx * l; ny[i] = -gy * l; nz[i] = l;
           // (at the edge of a body that is round all about it turns away to the side, where the other half of it begins: no slope is asked of the last grains. What was cut or cast keeps its own bevel to the end)
           const we = !o.redondo ? 0 : longe ? 0.6 * sm(0.72, 0.58, V[i]) : sm(0.985, 0.70, V[i]); if (we && y > 0 && y < N - 1 && x > 0 && x < N - 1) { const ex = V[i - 1] - V[i + 1], ey = V[i - N] - V[i + N], el = we / (Math.hypot(ex, ey) || 1), X = nx[i] * (1 - we) + ex * el, Y = ny[i] * (1 - we) + ey * el, Z = nz[i] * (1 - we) + (longe ? 0.28 : 0.10) * we, L = 1 / Math.hypot(X, Y, Z); nx[i] = X * L; ny[i] = Y * L; nz[i] = Z * L; }
+          // (a metal that was handled is no mirror: a fine grain, thicker here than there, breaks what it sees)
+          const as = grao(x * 0.036 * 256 / N + 110, y * 0.036 * 256 / N + 110, seed + 11) * 0.5 + 0.5; if (o.lixa && !(M && mats[M[i]].fosco)) { const j = o.lixa * (0.35 + 0.65 * as), X = nx[i] + (hash(i * 5 + seed) - 0.5) * j, Y = ny[i] + (hash(i * 5 + seed + 2) - 0.5) * j, L = 1 / Math.hypot(X, Y, nz[i]); nx[i] = X * L; ny[i] = Y * L; nz[i] *= L; }
           let s = 0, c = 0; const h0 = H[i]; for (let d = 0; d < 8; d++) { let m = 0; for (let q = 0; q < 8; q++) { const e = ST[d * 8 + q], X = x + e[0], Y = y + e[1]; if (X < 0 || Y < 0 || X >= N || Y >= N) break; const t = (H[Y * N + X] - h0) * z * e[2]; if (t > m) m = t; if (q < 3) c += t; } hor[d][i] = (m > 3.98 ? 255 : m * 64) * (1 - we); let f = m * m / (1 + m * m); if (dorso) { const t = gx * DX[d] + gy * DY[d]; if (t > 0) f = Math.max(0, f - t * t / (1 + t * t)); } s += f; }
           const ao = lerp(1 - s / 8, 1, we), cav = c / 24 * (1 - we), mt = M ? mats[M[i]] : base, fo = mt.fosco;
           // (the wear: what stands over the ground round it, polished by the fingers; the patina: what lies under it)
-          const alto = H[i] - m1[i], g0 = grao(x * 0.05 * 256 / N + 50, y * 0.05 * 256 / N + 50, seed + 3), w = lerp(sm(-0.1, 1.2, alto * 0.7 + 0.12 - cav * 0.8), 0.45, we), wd = dorso ? sm(dorso * 0.35, dorso * 0.95, H[i] + g0 * dorso * 0.22) * sm(0.12, 0.02, cav) : 0, fundo = sm(0.16, 0.72, 1 - ao) * 0.62 + sm(0.02, 0.5, (m2[i] - H[i]) * 1.7 * (1 - we) + cav * 0.5) * 0.85, g = grao(x * 0.045 * 256 / N, y * 0.045 * 256 / N, seed) * 0.5 + 0.5;
-          const pt = cl(fundo * (1 - 0.45 * w) + 0.06 * g, 0, 0.96) * (fo ? 0.85 : 1), v = mt.verde ? sm(0.45, 0.9, fundo + (g - 0.5) * 0.7) * 0.75 : 0, gr = (1 + (no(x >> fi, y >> fi, seed) - 0.5) * (fo ? 0.05 : 0.075) * (1 - 0.7 * w)) * (mt.nuvem ? 1 + mt.nuvem * (0.62 * grao(x * 0.026 * 256 / N + 30, y * 0.026 * 256 / N + 30, seed + 7) + 0.38 * grao(x * 0.085 * 256 / N + 30, y * 0.085 * 256 / N + 30, seed + 8)) * (1 - 0.5 * w) : 1);
+          const alto = H[i] - m1[i], g0 = grao(x * 0.05 * 256 / N + 50, y * 0.05 * 256 / N + 50, seed + 3), w = lerp(sm(-0.1, 1.2, alto * 0.7 + 0.12 - cav * 0.8), 0.45, we), wd = dorso ? sm(dorso * 0.35, dorso * 0.95, H[i] + g0 * dorso * 0.22) * sm(0.12, 0.02, cav) : 0, fundo = sm(0.16, 0.72, 1 - ao) * 0.62 + sm(0.03, 0.62, (m2[i] - H[i]) * 1.5 * (1 - we) + cav * 0.5) * 0.80, g = grao(x * 0.045 * 256 / N, y * 0.045 * 256 / N, seed) * 0.5 + 0.5;
+          // (and it is no line drawn round things: it lies thick here and thin there, as it was rubbed; half as much on the side the light comes from, where the fingers slide off the figure; and
+          // round a small sign, or a bead, there is hardly a corner for it to stay in)
+          let su = 1; if (!fo) { const a2 = x > 1 && x < N - 2 && y > 1 && y < N - 2 ? (m1[i + 2] - m1[i - 2]) * 0.6 + (m1[i + 2 * N] - m1[i - 2 * N]) * 0.8 : 0, b2 = sm(1.5, 0.5, H[i]); su = (0.50 + 0.50 * sm(-0.5, 0.4, grao(x * 0.022 * 256 / N + 70, y * 0.022 * 256 / N + 70, seed + 9) + 0.35 * grao(x * 0.09 * 256 / N + 70, y * 0.09 * 256 / N + 70, seed + 10))) * lerp(1, 0.5, sm(0.0, 0.12, a2 * N / 256) * b2) * lerp(1, 0.45, b2 * sm(1.5, 0.5, m1[i] - H[i])); }
+          const pt = cl(fundo * su * (1 - 0.45 * w) + 0.06 * g, 0, 0.96) * (fo ? 0.85 : 1), v = mt.verde ? sm(0.45, 0.9, fundo + (g - 0.5) * 0.7) * 0.75 : 0, gr = (1 + (no(x >> fi, y >> fi, seed) - 0.5) * (fo ? 0.05 : 0.075) * (1 - 0.7 * w)) * (mt.nuvem ? 1 + mt.nuvem * (0.62 * grao(x * 0.026 * 256 / N + 30, y * 0.026 * 256 / N + 30, seed + 7) + 0.38 * grao(x * 0.085 * 256 / N + 30, y * 0.085 * 256 / N + 30, seed + 8)) * (1 - 0.5 * w) : 1);
           // (old silver: where no finger comes the skin turns gold, then rose, then a steel blue, as a thin film does)
           const tm = mt.tom ? cl(0.10 + 0.85 * sm(0.12, 0.75, 1 - ao) + 0.30 * (g - 0.5) + 0.28 * sm(33, 46, Math.hypot(PX(p, i) - 50, PY(p, i) - 50)) - 0.5 * w, 0, 1) : 0;
           for (let q = 0; q < 3; q++) { let a = lerp(mt.fundo[q], mt.cor[q], fo ? 0.5 + 0.5 * w : 0.2 + 0.8 * Math.max(w, 0.42 * wd)); a = lerp(a, mt.dobra[q], pt); if (v) a = lerp(a, mt.verde[q], v); if (tm) a *= 1 + mt.tom * (filme(tm, q) - 1); (q === 0 ? R : q === 1 ? Gn : B)[i] = a * gr; }
-          oclu[i] = (0.22 + 0.78 * ao) * ao; glo[i] = (0.06 + 0.94 * Math.max(w, 0.7 * wd)) * (1 - pt * 0.8) * (1 - fo * 0.985) * (mt.liso || 1); // (liso: a dry skin is not even as smooth as clay)
+          oclu[i] = (0.22 + 0.78 * ao) * ao; glo[i] = (0.06 + 0.94 * Math.max(w, 0.7 * wd)) * (1 - pt * 0.8) * (1 - fo * 0.985) * (mt.liso || 1) * (o.lixa && !fo ? 1 - 0.45 * as : 1); // (liso: a dry skin is not even as smooth as clay)
           const X = PX(p, i) - CX, Y = PY(p, i) - CY; raio[i] = Math.round((Math.atan2(Y, X) + PI) / (2 * PI) * 255) & 255; lus[i] = (1 - fo) * (1 - pt) * sm(8, 30, Math.hypot(X, Y)) * (0.35 + 0.65 * sm(0.75, 0.97, l)) * (1 - 0.5 * w);
         }
         if ((y & (fi ? 3 : 7)) === (fi ? 3 : 7)) yield;
@@ -412,84 +417,93 @@
     // A head looks to the right in a frame of a hundred: the brow near (65, 38), the chin near (67, 71), the ear near (44, 49). First the great volumes, then the
     // line of the profile, then the lids, the wing of the nose, the lips, the ear; then the hair, lock over lock. t: the numbers of the person (G.Cunho.traco and a
     // few more); each of them moves the line and the volumes together
-    const cru = { fem: 0, id: 45, tex: 1, calvo: 0, barba: 0, testa: 0, arcada: 0, ponte: 0, nariz: 0, ponta: 0, labios: 0, queixo: 0, mandibula: 0, longo: 0, cranio: 0, orelha: 0, gordo: 0, macas: 0, fundo: 0, olho: 0, asa: 0 };
+    const cru = { fem: 0, id: 45, tex: 1, calvo: 0, barba: 0, testa: 0, arcada: 0, ponte: 0, nariz: 0, ponta: 0, labios: 0, queixo: 0, mandibula: 0, longo: 0, cranio: 0, orelha: 0, gordo: 0, macas: 0, fundo: 0, olho: 0, asa: 0, pent: 0 };
     // desde: the age at which this hand begins to cut the years
     function perfil(t, desde) {
-      const f = t.fem, velho = cl((t.id - (desde || 46)) / 28, 0, 1), jovem = cl((27 - t.id) / 9, 0, 1), L = y => y + (y - 41) * 0.06 * t.longo - f * (y > 41 ? (y - 41) * 0.052 : 0);
-      const bx = 65.4 + t.arcada * 1.9 * (f ? 0.5 : 1) - f * 0.9 - jovem * 0.5, gr = Math.max(0, t.nariz), nx = 72.6 + t.nariz * (1 - 0.17 * Math.abs(t.nariz)) * (f ? 2.1 : 2.5) - f * 2.0 - jovem * 0.8 + velho * 0.5, ny = L(54.3 + t.nariz * 0.9 + gr * 0.55 - t.ponta * 1.4 + velho * 1.2 - f * 1.0), pb = t.ponte * 1.7 - f * 0.75, la = t.labios * (f ? 0.40 : 0.95) - f * 0.45 - velho * 0.9 * (f ? 0.7 : 1), qx = 67.2 + t.queixo * (f ? 1.7 : 2.6) - f * 1.75 - jovem * 0.4 + velho * 0.4, tx = t.testa * 1.6, go = Math.max(0, t.gordo), pa = velho * 1.1 + go * 1.8;
-      const frente = [[45, 13], [52, 15], [57.8 + tx * 0.4, 19.5], [61.6 + tx * 0.8, 25.4], [63.9 + tx, 31.2], [lerp(65, bx, 0.75) + tx * 0.3, 35.8], [bx, 38.5], [64.7 + pb * 0.75 + (bx - 65.4) * 0.35, 41.2], [66.2 + pb + t.nariz * 0.5, L(44.8)], [lerp(66.2 + pb, nx, 0.45) + pb * 0.42 + t.nariz * 0.2, L(49.1)], [nx - 0.62 - gr * 0.12, ny - 1.85 - gr * 0.35], [nx, ny - 0.15], [nx - 0.30, ny + 1.3 + gr * 0.12], [nx - 1.85 - gr * 0.2, ny + 2.3 + gr * 0.28], [69 + t.nariz * 0.9 - f, L(57) + velho * 0.4 + gr * 0.45], [67.1 - f * 0.5, L(57.3), 1], [67.3 + la * 0.25 - f * 0.55, L(59)], [68.5 + la - f * 0.35, L(60.9)], [68.3 + la * 0.9 - f * 0.35, L(62.1)], [66.9 - f * 0.5, L(62.65), 1], [67.9 + la - f * 0.5, L(64)], [67.7 + la * 0.9 - f * 0.5, L(65.4)], [65.9 + (qx - 67.2) * 0.3 - f * 0.45, L(67.7)], [qx + 0.1, L(71)], [qx - 0.3 - f * 0.2, L(73.9)], [qx - 3.4 + f * 0.5, L(76.7) - f * 0.3], [59.2, L(78) + pa * 0.8 - f * 0.7], [56.4 + pa * 0.7, L(80.2) + pa], [56.8 + go * 1.4 + velho * 0.8, 84.4], [58.6 + go, 88.4], [62.4 + go * 0.5, 92.4], [68, 98], [74, 108, 1]];
-      const c = t.cranio * 0.9, nu = f ? 1.6 : 0; const nuca = [[16, 108, 1], [24, 95], [29.2 + nu - go, 85], [31.2 + nu - go, 78.6], [31.2 + nu - go * 1.2, 72.6], [28 + nu * 0.6, 66], [22.7 - c * 0.5, 59], [19.7 - c, 48], [20.2 - c, 36.5], [24.2 - c * 0.7, 26], [32, 17 - c * 0.4]];
+      const f = t.fem, velho = cl((t.id - (desde || 46)) / 28, 0, 1), moco = cl((29 - t.id) / 10, 0, 1), L = y => y + (y - 41) * 0.06 * t.longo - (y > 41 ? (y - 41) * (f * 0.080 + moco * 0.018 * (1 - f)) : 0);
+      const bx = 65.4 + t.arcada * 1.9 * (f ? 0.45 : 1) - f * 1.1 - moco * 0.5, gr = Math.max(0, t.nariz), nx = 72.4 + t.nariz * (1 - 0.20 * Math.abs(t.nariz)) * (f ? 1.7 : 2.0) - f * 2.0 - moco * 0.7 + velho * 0.5, ny = L(54.3 + t.nariz * 0.6 + gr * 0.25 - t.ponta * 1.4 + velho * 1.1 - f * 1.1), pb = t.ponte * 1.7 - f * 0.65, la = t.labios * (f ? 0.42 : 0.95) - f * 0.20 - velho * 0.9 * (f ? 0.9 : 1), qx = 67.2 + t.queixo * (f ? 1.5 : 2.4) - f * 2.2 - moco * 0.5 + velho * 0.5, tx = t.testa * 1.6 + f * 0.5 + moco * 0.3, go = Math.max(0, t.gordo), pa = velho * 1.1 + go * 1.8, nf = f * 2.0 + moco * (1 - f) * 0.9;
+      const frente = [[45, 13], [52, 15], [57.8 + tx * 0.4, 19.5], [61.7 + tx * 0.8, 25.4], [64.0 + tx, 31.2], [lerp(65, bx, 0.75) + tx * 0.35, 35.6], [bx, 38.4], [64.8 + pb * 0.75 + (bx - 65.4) * 0.35, 41.3], [66.2 + pb + t.nariz * 0.4, L(44.8)], [lerp(66.2 + pb, nx, 0.45) + pb * 0.42 + t.nariz * 0.15, L(49.1)], [nx - 0.60 - gr * 0.12, ny - 2.15 - gr * 0.3], [nx, ny - 0.35], [nx - 0.22, ny + 1.15 + gr * 0.1], [nx - 1.60 - gr * 0.2, ny + 2.25 + gr * 0.2], [69 + t.nariz * 0.8 - f, L(57) + velho * 0.4 + gr * 0.4], [67.1 - f * 0.5, L(57.3), 1], [67.3 + la * 0.25 - f * 0.55, L(59)], [68.5 + la - f * 0.35, L(60.9)], [68.3 + la * 0.9 - f * 0.35, L(62.1)], [66.9 - f * 0.5, L(62.65), 1], [67.9 + la - f * 0.5, L(64)], [67.7 + la * 0.9 - f * 0.5, L(65.4)], [65.9 + (qx - 67.2) * 0.3 - f * 0.45, L(67.7)], [qx + 0.1, L(71)], [qx - 0.35 - f * 0.25, L(73.8)], [qx - 3.4 + f * 0.6, L(76.7) - f * 0.3], [59.2, L(78.2) + pa * 0.8 - f * 0.6], [55.6 + pa * 0.7 - f * 0.4, L(81.0) + pa], [55.6 + go * 1.4 + velho * 0.8 - f * 0.7, 85.0], [57.4 + go - f * 0.6, 89], [61.8 + go * 0.5, 93], [68, 98], [74, 108, 1]];
+      // (the back of the head: a skull is nearly as deep, from the brow to the nape, as it is high)
+      const c = t.cranio * 0.9 + 1.6; const nuca = [[16, 108, 1], [24, 95], [28.8 + nf - go, 85], [30.4 + nf - go, 78.6], [30.2 + nf - go * 1.2, 72.6], [27 + nf * 0.6, 66], [22.7 - c * 0.5, 59], [19.7 - c, 48], [20.2 - c, 36.5], [24.2 - c * 0.7, 26], [32, 17 - c * 0.3]];
       const corte = [[-40, 72, 1], [22, 77.6, 1], [30, 83.4], [38.6, 88], [47.6, 90.2], [56, 89.8], [63.4, 87.4, 1], [120, 60, 1], [120, -40, 1], [-40, -40, 1]]; // (where the neck is cut: one clean curve)
-      return { L, velho, jovem, bx, nx, ny, qx, la, go, frente, nuca, corte, todo: frente.concat(nuca) };
+      return { L, velho, moco, bx, nx, ny, qx, la, go, cr: c, frente, nuca, corte, todo: frente.concat(nuca) };
     }
     // the bare head: b, a bench whose window is in the head's own frame; q: how the hand of this people works — { alto: how high, seco: how dry the cuts }
     function* rosto(b, t, F, q) {
-      const { H, N, n, k } = b, L = F.L, f = t.fem, vl = F.velho, go = F.go; const d = yield* dentro(b, F.todo, 16), dt = yield* dentro(b, F.corte, 4); const IN = new Float32Array(n), V0 = new Float32Array(n);
-      for (let i = 0; i < n; i++) { const D = d[i]; if (D <= 0) continue; IN[i] = cl(D / 1.6, 0, 1); const X = PX(b, i), Y = PY(b, i);
-        // (how fast the form turns away from its outline: quick at the nose and the lips, slow at the skull and the neck)
-        const nz = Math.exp(-(((X - 69.5) / 5.5) ** 2 + ((Y - 50) / 9) ** 2)), bo = Math.exp(-(((X - 67) / 6) ** 2 + ((Y - 65) / 10) ** 2)), R = cl(9.5 - 5.2 * nz - 3.2 * bo + 6 * sm(50, 26, X), 3, 15.5), e = Math.min(1, D / R); V0[i] = Math.sqrt(1 - (1 - e) * (1 - e)); }
-      yield; yield* macio(b, V0, 1.1);
-      for (let i = 0; i < n; i++) { const w = cl(d[i] / 1.3, 0, 1); H[i] = d[i] <= -0.2 ? 0 : 2.4 * Math.sqrt(1 - (1 - w) * (1 - w)) + 4.2 * V0[i]; if (dt[i] < 4) IN[i] *= cl(dt[i] / 1.2, 0, 1); } yield;
+      const { H, N, n, k } = b, L = F.L, f = t.fem, vl = F.velho, go = F.go, mo = F.moco; const d = yield* dentro(b, F.todo, 16), dt = yield* dentro(b, F.corte, 4); const IN = new Float32Array(n), V0 = new Float32Array(n);
+      // (half a head cut down its middle: the line of the profile is where it is thinnest, and from there it rises toward the ear, the nose and the mouth lower than the cheek. It leaves the
+      // field by a short shoulder, never by a wall)
+      for (let i = 0; i < n; i++) { const D = d[i]; if (D <= 0) continue; IN[i] = cl(D / 1.6, 0, 1); const e = Math.min(1, D / (15.5 + 1.5 * sm(56, 66, PX(b, i)))); V0[i] = e * (2 - e); }
+      yield; yield* macio(b, V0, 1.0);
+      for (let i = 0; i < n; i++) { const w = cl(d[i] / 1.7, 0, 1); H[i] = d[i] <= -0.2 ? 0 : 1.25 * Math.sqrt(1 - (1 - w) * (1 - w)) + 5.9 * V0[i]; if (dt[i] < 4) IN[i] *= cl(dt[i] / 1.2, 0, 1); } yield;
       const M = (x, y, rx, ry, a, h) => monte(b, x, L(y), rx, ry, a, h, IN);
-      // the skull, the forehead, the temple's hollow
-      M(38, 34, 21, 20, 0, 2.0); M(57.5, 28.5, 7.5, 8.5, 0.4, 0.6 + 0.25 * t.testa); M(53.6, 36.8, 4.2, 5.6, 0.25, -0.75 - 0.55 * vl); yield;
-      // the cheekbone and its arch to the ear; the hollow under it; the jaw's mass, the muzzle, the chin
-      const ma = 1 + 0.45 * t.macas - f * 0.1; M(55.8, 50.4, 6.4, 3.9, -0.32, 1.45 * ma + 0.25 * vl); M(48, 48.8, 7.4, 3, 0.05, 0.8 * ma); M(50.5, 66.8, 8, 8.4, 0.5, 0.85 + 0.6 * t.mandibula - f * 0.5 + go * 0.5); M(56.2, 60.4, 4.4, 5.6, 0.5, -0.75 - 0.65 * vl + 0.8 * go + f * 0.55); yield;
-      M(63.8, 62.2, 5.4, 6.4, 0, 0.75); M(F.qx - 2.7 - f * 0.3, 71.7, 3.6 - f * 0.5, 3.3 - f * 0.5, 0.1, 1.3 + 0.35 * t.queixo - f * 0.2);
-      // the socket, deepest by the bridge; the flank of the nose and its ridge
-      const fu = 1 + 0.3 * t.fundo + 0.2 * vl; M(63.3, 42.7, 3, 3.4, 0.15, -2.05 * fu); M(58.2, 43.1, 5.8, 3.1, -0.12, -1.35 * fu); M(66.6, 49.6, 2.2, 6, -0.62, -0.75); M(F.nx - 3.3, 50.2, 1.05, 5.4, -0.6, 0.5); yield;
-      // the brow: the forehead's own shelf, that breaks over the socket; its hairs
-      const ar = 1 + 0.4 * t.arcada - f * 0.42; const sob = [[F.bx + 0.4, 39.9], [F.bx - 2.2, 38.2], [59.6, 37.4 + vl * 0.4], [55.6, 39.1 + vl * 0.9], [52.4, 43 + vl * 0.6]];
-      risco(b, sob, [2.4, 3.6, 3.6, 3.0, 1.4].map(w => w * (1 - f * 0.2)), (i, u, s) => { const e = u < 0 ? (1 + u) * (1 + u) * (1 - 2 * u) : u < 0.6 ? Math.pow(1 - (u / 0.6) ** 2, 0.7) : 0; H[i] += (1.55 - 0.65 * s) * ar * e * IN[i]; });
-      if (q.pelo !== 0) for (let j = 0; j < 9; j++) { const s = j / 8, x = lerp(F.bx - 1.6, 54.2, s), y = 38.6 - Math.sin(s * PI * 0.8) * 1.5 + s * 1.9 + vl * 0.6; risco(b, [[x + 0.9, y + 0.7], [x - 0.2, y - 0.5], [x - 1.7, y - 0.9 + s * 0.6]], [0.18, 0.42, 0.1], (i, u) => { H[i] -= (0.26 - f * 0.12) * colina(u) * IN[i]; }); } yield;
+      // the skull, the bosses of the forehead, the temple's hollow behind the brow
+      M(37, 33, 22, 20, 0, 1.5); M(58, 28.5, 8, 9, 0.3, 0.55 + 0.25 * t.testa + 0.35 * f); M(52.6, 37.4, 4.6, 6.6, 0.2, -0.85 - 0.75 * vl + 0.25 * f); yield;
+      // the cheekbone: a long ridge that comes down from the ear to the wing of the nose; the plane of the cheek under it, hollow in the lean; the mass of the jaw before the ear; the muzzle; the chin
+      const ma = 1 + 0.45 * t.macas; risco(b, [[45.5, L(47.4)], [50, L(48.6)], [55, L(50.9)], [59.6, L(54.6)]], [3.4, 4.2, 4.4, 3.0], (i, u, s) => { H[i] += (0.95 - 0.27 * f + 0.2 * vl) * ma * colina(u) * sm(0, 0.3, s) * sm(1, 0.72, s) * IN[i]; });
+      M(48.6, 63.6, 5.2, 8.2, -0.2, 0.62 + 0.5 * t.mandibula - 0.42 * f + 0.3 * go); M(55.2, 60.6, 4.0, 7.2, 0.45, -0.62 - 0.85 * vl + 0.8 * go + 0.38 * f - 0.25 * t.macas); if (f) M(57.6, 55.6, 5.0, 4.6, 0.3, 0.34 * (1 - vl)); yield;
+      M(62.6, 61.6, 6.2, 6.6, 0, 0.42); M(F.qx - 3.2 - f * 0.2, 71.4, 4.4 - f * 0.7, 4.0 - f * 0.6, 0.1, 1.0 + 0.35 * t.queixo - f * 0.22);
+      // the socket: under the brow, deepest by the bridge, and it comes up into the cheek without an edge
+      const fu = 1 + 0.3 * t.fundo + 0.25 * vl - 0.12 * f; M(62.8, 43.0, 3.2, 3.8, 0.1, -1.25 * fu); M(57.8, 43.4, 6.2, 3.7, -0.10, -1.05 * fu); M(65.6, 49.6, 1.9, 6.4, -0.42, -0.55); M(F.nx - 3.7, L(50.6), 1.3, 5.6, -0.55, 0.34); M(F.nx - 2.3, F.ny - 0.2, 2.3, 2.1, 0, 0.55); yield;
+      // the brow: the forehead's own shelf, that breaks over the socket and goes down behind into the temple; its hairs
+      const ar = 1 + 0.4 * t.arcada - f * 0.55; const sob = [[F.bx + 0.2, 39.7], [F.bx - 2.4, 38.3], [59.4, 37.7 + vl * 0.5], [55.4, 39.3 + vl * 1.0], [52.2, 42.8 + vl * 0.6]];
+      risco(b, sob, [2.2, 3.4, 3.4, 2.8, 1.4].map(w => w * (1 - f * 0.15)), (i, u, s) => { const e = u < 0 ? (1 + u) * (1 + u) * (1 - 2 * u) : u < 0.7 ? Math.pow(1 - (u / 0.7) ** 2, 1.1) : 0; H[i] += (1.15 - 0.5 * s) * ar * e * IN[i]; });
+      if (q.pelo !== 0) for (let j = 0; j < 9; j++) { const s = j / 8, x = lerp(F.bx - 1.8, 54.4, s), y = 38.5 - Math.sin(s * PI * 0.8) * 1.3 + s * 1.9 + vl * 0.6; risco(b, [[x + 0.9, y + 0.6], [x - 0.2, y - 0.5], [x - 1.7, y - 0.8 + s * 0.6]], [0.16, 0.38, 0.1], (i, u) => { H[i] -= (0.24 - f * 0.11) * colina(u) * IN[i]; }); } yield;
       yield* olho(b, t, F, q);
       // the wing of the nose, the groove that goes round it, the nostril
-      const as = 1 + 0.25 * t.asa - f * 0.14; M(67.3 - f * 0.4, F.ny + 0.3 - (F.ny - L(54.6)) * 0.4, 2.0 * as, 1.75 * as, 0.3, 1.45);
-      risco(b, [[67.1, L(57.5)], [64.9 - t.asa * 0.4, L(56.7)], [63.9 - t.asa * 0.5, L(54.2)], [65.1, L(51.8)], [66.9, L(50.4)]], [0.4, 0.8, 0.9, 0.65, 0.15], (i, u) => { H[i] -= 0.95 * colina(u) * IN[i]; });
-      risco(b, [[67.6, L(56.6)], [69.2, L(55.9)], [F.nx - 1.9, F.ny + 1.1]], [0.3, 0.62, 0.3], (i, u) => { H[i] -= 1.25 * colina(u) * IN[i]; }); yield;
+      const as = 1 + 0.22 * t.asa - f * 0.16; M(67.2 - f * 0.4, F.ny + 0.3 - (F.ny - L(54.6)) * 0.4, 1.9 * as, 1.6 * as, 0.3, 1.25);
+      risco(b, [[67.0, L(57.5)], [65.0 - t.asa * 0.4, L(56.8)], [64.1 - t.asa * 0.5, L(54.4)], [65.0, L(52.3)], [66.4, L(51.0)]], [0.35, 0.75, 0.9, 0.7, 0.15], (i, u) => { H[i] -= 0.72 * colina(u) * IN[i]; });
+      risco(b, [[67.6, L(56.6)], [69.1, L(56.0)], [F.nx - 2.0, F.ny + 1.1]], [0.3, 0.58, 0.3], (i, u) => { H[i] -= 1.0 * colina(u) * IN[i]; }); yield;
       // the mouth: two quiet rolls that lose themselves in the corner, the cut between them, the hollow under the lower one
-      const lb = (1 + 0.3 * t.labios + f * 0.2) * (1 - 0.45 * vl), cx = 60.7 - (t.boca || 0) * 0.7 + f * 0.7, my = L(62.75);
-      M(65, 59.6, 2.6, 2.4, 0.1, 0.35);
-      risco(b, [[69.4 + F.la, L(60.9)], [67.2, L(60.65)], [64.6, L(61.35)], [cx + 0.6, my + 0.1]], [1.2, 1.25 * lb, 0.95 * lb, 0.25], (i, u, s) => { H[i] += 0.92 * lb * (1 - s * 0.6) * Math.pow(1 - u * u, 0.8) * IN[i]; });
-      risco(b, [[68.8 + F.la, L(64.35)], [66.5, L(64.7)], [64, L(64.35)], [cx + 0.8, my + 0.5]], [1.2, 1.4 * lb, 1.1 * lb, 0.25], (i, u, s) => { H[i] += 1.05 * lb * (1 - s * 0.6) * Math.pow(1 - u * u, 0.8) * IN[i]; });
-      risco(b, [[68.6, L(62.65)], [65.8, L(62.7)], [63.2, L(62.95)], [cx, my + 0.15], [cx - 0.9, my + 0.5 + vl * 0.7]], [0.42, 0.5, 0.48, 0.42, 0.15], (i, u, s) => { H[i] -= 1.25 * colina(u) * (1 - 0.3 * s) * cl(d[i] / 0.7, 0, 1); });
-      M(cx - 1.6, 63.6, 1.9, 2.8, 0.2, -0.34); M(64.4, 67.7, 2.9, 1.2, 0.05, -0.8 + f * 0.15); yield;
-      // the fold from the wing to beside the mouth: a cut on the side of the lip, the cheek's roll on the other; deeper with the years and the fat
-      const su = 0.30 - f * 0.17 + 0.8 * vl + 0.3 * go - F.jovem * (f ? 0.1 : 0.2) + cl((t.id - 34) / 20, 0, 1) * (0.2 + f * 0.1); risco(b, [[64.0, L(56.4)], [61.2, L(58.3)], [58.6, L(61.4)], [57.3, L(65.6)], [57.4, L(68)]], [0.6, 1.5, 1.9, 1.5, 0.3], (i, u, s) => { H[i] += su * (u < 0 ? -(1 + u) * (1 + u) * (u > -0.25 ? -u / 0.25 : 1) * 1.1 : 0.55 * Math.sin(PI * u) * (1 - u)) * sm(0, 0.12, s) * sm(1, 0.6, s); });
-      // the neck, under the jaw and behind it; its cord from the ear to the pit of the throat; the apple
-      { const J = yield* dentro(b, [[76, L(79.8) + go], [64.5, L(78.4) + go * 1.4], [57.8, L(77.8) + go * 1.6 + vl * 0.7], [52, L(74.8) + go], [47.6 - t.mandibula * 0.9, L(70)], [45.4 - t.mandibula * 0.8, L(62.5)], [43.4, 55], [38, 50], [10, 48], [-12, 60], [-12, 112], [86, 112]], 10); const a = f ? 0.8 : 1;
-        for (let i = 0; i < n; i++) if (d[i] > 0 && J[i] > -1.5) { const u = sm(-1.35, 1.1, J[i]) * sm(52, 62, PY(b, i)); H[i] -= (2.9 * a - 1.4 * sm(1.1, 10, J[i])) * u * cl(d[i] / 5, 0, 1); } } yield;
-      risco(b, [[38.8, 55], [41.4, 65], [46.4, 78], [54.8, 91]], [0.4, 3.0, 3.4, 2.4], (i, u, s) => { H[i] += (f ? 0.75 : 1.3) * (1 - 0.4 * go) * colina(u) * sm(0, 0.25, s) * IN[i]; });
-      M(52.4, 82.5, 2.5, 6, -0.5, -0.8 + 0.4 * go); if (!f) M(56.2 + go, 84, 1.8, 2.3, 0, 0.75 - go * 0.4); yield;
-      yield* anos(b, t, F, IN);
-      // (the cut of the neck: a brink a little raised, then straight down to the field)
-      for (let i = 0; i < n; i++) { if (dt[i] >= 4) continue; const w = cl(dt[i] / 1.0 + 0.1, 0, 1); H[i] = (H[i] + 0.35 * Math.exp(-(((dt[i] - 1.1) / 0.6) ** 2)) * IN[i]) * Math.sqrt(1 - (1 - w) * (1 - w)); d[i] = Math.min(d[i], dt[i]); } yield;
+      const lb = (1 + 0.3 * t.labios + f * 0.34) * (1 - 0.5 * vl), cx = 60.9 - (t.boca || 0) * 0.7 + f * 0.9, my = L(62.75);
+      M(65, 59.6, 2.6, 2.4, 0.1, 0.25);
+      risco(b, [[69.4 + F.la, L(60.9)], [67.2, L(60.65)], [64.6, L(61.35)], [cx + 0.6, my + 0.1]], [1.2, 1.3 * lb, 1.0 * lb, 0.25], (i, u, s) => { H[i] += 0.78 * lb * (1 - s * 0.7) * Math.pow(1 - u * u, 0.9) * IN[i]; });
+      risco(b, [[68.8 + F.la, L(64.35)], [66.5, L(64.7)], [64, L(64.35)], [cx + 0.8, my + 0.5]], [1.2, 1.5 * lb, 1.2 * lb, 0.25], (i, u, s) => { H[i] += 0.95 * lb * (1 - s * 0.7) * Math.pow(1 - u * u, 0.9) * IN[i]; });
+      risco(b, [[68.6, L(62.65)], [65.8, L(62.7)], [63.2, L(62.95)], [cx, my + 0.15], [cx - 0.9, my + 0.5 + vl * 0.7]], [0.38, 0.46, 0.44, 0.38, 0.15], (i, u, s) => { H[i] -= 1.0 * colina(u) * (1 - 0.3 * s) * cl(d[i] / 0.7, 0, 1); });
+      M(cx - 1.4, 63.5, 2.0, 2.9, 0.2, -0.30); M(64.6, 67.7, 3.0, 1.4, 0.05, -0.55 + f * 0.1); yield;
+      // the fold from the wing to beside the mouth: nobody has it under thirty-five; then a cut on the side of the lip and the cheek's roll on the other
+      const su = 0.95 * vl + 0.3 * go + cl((t.id - 35) / 14, 0, 1) * (0.34 - f * 0.10); if (su > 0) risco(b, [[64.4, L(55.6)], [62.0, L(57.4)], [59.2, L(60.8)], [57.8, L(65.0)], [58.0, L(69)]], 4.2, (i, u, s) => { const x = u * 4.2; H[i] += su * (x < 0 ? -0.62 * Math.exp(-((x / 1.9) ** 2)) : 1.0 * Math.exp(-(((x - 1.7) / 1.5) ** 2)) - 0.62 * Math.exp(-((x / 0.6) ** 2))) * sm(0, 0.30, s) * sm(1, 0.45, s) * IN[i]; });
+      // the neck: it begins under the edge of the jaw, which stands clear from the chin to its angle under the ear and there goes into the neck without a line
+      { const J = linha([[69, L(77.4) + go], [62.6, L(77.7) + go], [57.4, L(76.7) + go * 1.4 + vl * 0.5 - f * 0.4], [52.0 + f * 0.4, L(73.8) + go * 1.2 + vl * 0.6 - f * 1.3], [47.9 - t.mandibula * 0.8 + f * 0.8, L(69.4) - f * 2.0], [45.9 - t.mandibula * 0.8 + f * 0.7, L(64.6) - f * 1.7], [44.6 + f * 0.4, L(58.6) - f], [43.6, L(53)]], false, 0.6), fdo = rampa([2.3, 2.5, 2.6, 2.4, 1.9, 1.15, 0.5, 0]), mol = rampa([0.9, 0.9, 1.0, 1.4, 2.3, 3.4, 4, 4]), a = f ? 0.80 : 1; let B = null; for (let j = 0, m = J.length / 2; j < m; j += 8) { B = perto(b, J, 13, false, j, j + 8, B); yield; }
+        for (let y = B.y0; y <= B.y1; y++) for (let i = y * N + B.x0, z = y * N + B.x1; i <= z; i++) { if (b.E[i] !== B.e || d[i] <= 0) continue; const s = b.S[i] < 0 ? Math.sqrt(b.D[i]) : -Math.sqrt(b.D[i]), T = b.T[i], w = mol(T); if (s <= -w) continue; const D = Math.sqrt(b.D[i]); H[i] -= fdo(T) * a * (1 - 0.35 * go) * sm(-w * 0.7, w, s) * sm(13, 2.5, D) * cl(d[i] / 4, 0, 1); } } yield;
+      M(53, 84, 7, 9, 0, -1.0 * (f ? 0.8 : 1)); // (the throat, lower than the nape)
+      risco(b, [[38.6, 56], [41.2, 65], [46.0, 77.5], [54.2, 90.6]], [0.6, 3.4, 3.8, 2.4], (i, u, s) => { H[i] += (f ? 0.48 : 1.15) * (1 - 0.4 * go) * (1 - 0.35 * mo) * colina(u) * sm(0, 0.3, s) * IN[i]; });
+      M(52.0, 83, 2.6, 6.4, -0.5, -0.55 + 0.4 * go); if (!f) M(56.4 + go, 83.6, 1.8, 2.5, 0, (0.62 - go * 0.4) * (1 - 0.5 * mo)); yield;
+      yield* anos(b, t, F, IN); { const s = palavra('pele' + t.id + t.nariz + t.queixo) % 977; for (let i = 0; i < n; i++) if (IN[i] > 0) H[i] += IN[i] * (0.10 * grao(PX(b, i) * 0.21 + 30, PY(b, i) * 0.21 + 30, s) + 0.035 * grao(PX(b, i) * 0.7 + 30, PY(b, i) * 0.7 + 30, s + 1)); } yield; // (a hand cut it: no skin is a perfect curve)
+      // (the cut of the neck: a brink a little raised, then down to the field)
+      for (let i = 0; i < n; i++) { if (dt[i] >= 4) continue; const w = cl(dt[i] / 1.9 + 0.1, 0, 1); H[i] = (H[i] + 0.35 * Math.exp(-(((dt[i] - 1.9) / 0.7) ** 2)) * IN[i]) * Math.sqrt(1 - (1 - w) * (1 - w)); d[i] = Math.min(d[i], dt[i]); } yield;
       return d;
     }
     // the eye, seen from the side as the old dies cut it: the globe between two lids that meet behind; the upper one a roll with its fold, the lower finer
     function* olho(b, t, F, q) {
-      const { H, k, n } = b, f = t.fem, vl = F.velho, g = 1 + 0.08 * (t.olho || 0) + f * 0.05 + F.jovem * 0.03, X = x => 59.2 + (x - 59.2) * g + (F.bx - 65.4) * 0.3 - t.fundo * 0.25, Y = y => 44.2 + (y - 44.2) * g, p = (x, y, c) => (c ? [X(x), Y(y), 1] : [X(x), Y(y)]);
-      const A = p(54.3, 45.5), P = p(56.8, 42.7 + vl * 0.5), Q = p(60, 41.5 + vl * 0.3), F1 = p(62.9, 42.3), F2 = p(61.8, 46.5), G2 = p(58.5, 47.3), cx = X(59.5), cy = Y(44.3);
-      const da = yield* dentro(b, [[A[0], A[1], 1], P, Q, [F1[0], F1[1], 1], p(63.5, 44.2), [F2[0], F2[1], 1], G2], 3, 0.4);
-      for (let i = 0; i < n; i++) { if (da[i] < -0.3) continue; const c = cl(da[i] * k + 0.5, 0, 1), w = ((PX(b, i) - cx) / 5.2) ** 2 + ((PY(b, i) - cy) / 4.1) ** 2; H[i] = H[i] * (1 - c) + (3.75 + 1.95 * Math.sqrt(Math.max(0, 1 - w))) * c; } yield;
-      // (the iris, a ring cut fine, and the pupil drilled: the glance)
-      risco(b, [p(61.2, 42.2), p(60.35, 44), p(60.9, 46.2)], [0.25, 0.42, 0.25], (i, u) => { H[i] -= 0.5 * colina(u); }, { passo: 0.3 }); risco(b, [p(61.85, 43.25), p(61.75, 44.65)], [0.62, 0.72], (i, u) => { H[i] -= 1.15 * colina(u); }, { passo: 0.3 });
-      // (the fold over the lid; the lid)
-      risco(b, [p(53.2, 43.7 + vl * 0.7), p(55.8, 41 + vl * 0.6), p(59.8, 39.75 + vl * 0.3), p(63.3, 40.6)], [0.2, 0.72, 0.78, 0.4], (i, u) => { H[i] -= (0.85 + 0.3 * t.fundo) * colina(u); });
-      risco(b, [[A[0] - 0.9, A[1] + 0.3], P, Q, F1, p(63.7, 43.3)], [0.2, 0.9, 1.12, 1.02, 0.45], (i, u, s, c) => { const e = u < 0 ? Math.pow(1 - u * u, 0.6) : Math.pow(1 - u * u * u * u, 0.5); H[i] = lerp(H[i], Math.max(H[i], 5.0 + 0.95 * e + 0.4 * Math.sin(s * 3)), c); }, { passo: 0.3, m: 0.5, f2: (i, v, s) => { H[i] -= 0.35 * (1 - v) * sm(0, 0.15, s) * sm(1, 0.85, s); } }); yield;
-      risco(b, [[A[0], A[1] + 0.3], G2, p(60.4, 47.3), F2], [0.2, 0.62, 0.68, 0.36], (i, u, s, c) => { H[i] = lerp(H[i], Math.max(H[i], 4.7 + 0.75 * cupula(u)), c); }, { passo: 0.3 });
-      risco(b, [p(54.6, 47.5), p(57.5, 49.7), p(61.2, 49.4), p(63.4, 47.3)], [0.4, 1.1, 1.1, 0.4], (i, u) => { H[i] -= (0.16 + 0.42 * vl) * colina(u); }); yield;
+      const { H, k, n } = b, f = t.fem, vl = F.velho, g = 0.96 + 0.07 * (t.olho || 0) + f * 0.05 + F.moco * 0.02, X = x => 60 + (x - 60) * g + (F.bx - 65.4) * 0.4 - t.fundo * 0.25, Y = y => 44.3 + (y - 44.3) * g, p = (x, y, c) => (c ? [X(x), Y(y), 1] : [X(x), Y(y)]);
+      // (the opening: a wedge, its point behind, open toward the nose, where the ball itself is the edge)
+      const A = p(55.9, 45.7), P1 = p(58.0, 43.5 + vl * 0.35), P2 = p(60.6, 42.55 + vl * 0.35), P3 = p(62.8, 43.0), Q1 = p(62.4, 45.9), Q2 = p(59.7, 46.5), cx = X(60.2), cy = Y(44.4), S0 = Float32Array.from(H);
+      const bola = i => 1.30 * Math.sqrt(Math.max(0, 1 - ((PX(b, i) - cx) / (4.9 * g)) ** 2 - ((PY(b, i) - cy) / (4.2 * g)) ** 2)); // (the ball: it stands low in its socket)
+      const da = yield* dentro(b, [[A[0], A[1], 1], P1, P2, [P3[0], P3[1], 1], p(63.35, 44.35), [Q1[0], Q1[1], 1], Q2], 3, 0.4);
+      for (let i = 0; i < n; i++) { if (da[i] < -0.3) continue; H[i] = lerp(H[i], S0[i] - 0.30 + bola(i), cl(da[i] * k + 0.5, 0, 1)); } yield;
+      // (the glance: one arc cut shallow, and the drill's point before it, half under the lid)
+      risco(b, [p(61.5, 42.5), p(60.7, 44.2), p(61.2, 46.3)], [0.1, 0.34, 0.1], (i, u) => { H[i] -= 0.17 * colina(u); }, { passo: 0.3 }); risco(b, [p(62.2, 43.55), p(62.2, 44.3)], [0.60, 0.62], (i, u) => { H[i] -= 0.62 * colina(u); }, { passo: 0.3 });
+      // (the upper lid: it goes round the ball and hangs over it, and runs on past the corner toward the temple; over it, its fold. The lower one, thinner, ends under it)
+      const roda = (P, w, h, e0) => risco(b, P, w, (i, u, s, c) => { const e = u > 0 ? Math.pow(1 - u * u * u * u, 0.6) : Math.pow(1 - u * u, 0.8); H[i] = lerp(H[i], Math.max(H[i], S0[i] - 0.15 + bola(i) + h * e * (e0 ? sm(1, 0.72, s) * 0.75 + 0.25 : sm(0, 0.12, s))), c); }, { passo: 0.3 });
+      roda([p(53.9, 46.1), [A[0] - 0.1, A[1] - 0.35], [P1[0] - 0.1, P1[1] - 0.55], [P2[0], P2[1] - 0.6], [P3[0] + 0.1, P3[1] - 0.4], p(63.8, 43.4)], [0.2, 0.55, 0.85, 0.92, 0.75, 0.3], 0.62); yield;
+      risco(b, [p(54.0, 44.3 + vl * 0.5), p(56.6, 41.8 + vl * 0.6), p(60, 40.6 + vl * 0.5), p(63.1, 41.2)], [0.2, 0.75, 0.75, 0.3], (i, u) => { H[i] -= (0.42 + 0.2 * t.fundo) * colina(u); });
+      roda([[A[0], A[1] + 0.35], [Q2[0], Q2[1] + 0.35], [Q1[0], Q1[1] + 0.35]], [0.2, 0.55, 0.38], 0.40, 1);
+      if (vl > 0) risco(b, [p(55.4, 47.9), p(58.4, 49.5), p(61.8, 48.9)], [0.4, 1.1, 0.4], (i, u) => { H[i] -= 0.4 * vl * colina(u); }); yield;
     }
     // the years: the lines of the forehead, the crow's feet, the bag under the eye, the jowl, the cords of the neck
     function* anos(b, t, F, IN) {
-      const H = b.H, L = F.L, v = F.velho, m = cl((t.id - 34) / 14, 0, 1) * (t.fem ? 0.5 : 1); const c = (P, w, h) => risco(b, P, w, (i, u) => { H[i] -= h * colina(u) * IN[i]; });
-      if (m > 0) { c([[F.bx - 2.6, 33.6], [59.5, 33], [55.5, 34.2]], [0.2, 0.62, 0.15], 0.28 * m + 0.3 * v); c([[F.bx - 1.2, 37.4], [F.bx - 2.6, 35.7]], [0.4, 0.2], 0.4 * m); }
+      const H = b.H, L = F.L, v = F.velho, f = t.fem, m = cl((t.id - 34) / 14, 0, 1) * (f ? 0.4 : 1); const c = (P, w, h) => risco(b, P, w, (i, u) => { H[i] -= h * colina(u) * IN[i]; });
+      // (a line of the years is no cut: a soft trough, the skin risen a little beside it)
+      const ruga = (P, w, h) => { const W = rampa(w); risco(b, P, s => W(s) * 2.2, (i, u, s) => { const x = u * 2.2; H[i] -= h * (Math.exp(-x * x * 1.6) - 0.42 * Math.exp(-(((Math.abs(x) - 1.35) / 0.55) ** 2))) * sm(0, 0.25, s) * sm(1, 0.7, s) * IN[i]; }); };
+      if (m > 0) { ruga([[F.bx - 2.0, 33.4], [59.5, 32.8], [54.5, 34.4]], [0.5, 0.75, 0.4], 0.20 * m + 0.26 * v); ruga([[F.bx - 1.0, 37.7], [F.bx - 2.2, 34.8]], [0.5, 0.4], 0.34 * m); }
       if (v > 0) {
-        c([[F.bx - 3.4, 30], [59, 29.3], [54.5, 30.6]], [0.2, 0.6, 0.15], 0.5 * v); c([[F.bx - 4.4, 26.6], [57.6, 26.1], [54, 27.4]], [0.15, 0.5, 0.1], 0.4 * v);
-        for (const [x, y] of [[50.6, 43], [50, 45.6], [50.8, 48.2]]) c([[54, 45.4 + (y - 45.6) * 0.45], [52.2, 45.5 + (y - 45.5) * 0.8], [x, y]], [0.42, 0.42, 0.08], 0.5 * v);
-        risco(b, [[55, 48.6], [58.4, 50.2], [62.4, 49]], [0.3, 1.0, 0.3], (i, u) => { H[i] += 0.55 * v * colina(u); }); c([[54.4, 49.8], [58.4, 51.9], [62.4, 50.6]], [0.2, 0.7, 0.2], 0.55 * v); yield;
-        monte(b, 55, L(73.6), 3.6, 3.2, 0.3, 0.8 * v, IN); c([[57.4, L(69)], [57.2, L(72)], [58.6, L(75.4)]], [0.4, 1.3, 0.4], 0.55 * v); c([[59.9, L(64.2)], [59.2, L(66.4)], [59.4, L(69)]], [0.5, 1.2, 0.4], 0.45 * v);
-        risco(b, [[57.4, L(80.5)], [56.4, 85.5], [57.8, 91]], [0.5, 1.2, 0.6], (i, u) => { H[i] += 0.8 * v * colina(u) * IN[i]; }); c([[54.4, L(79)], [53.8, 85], [55.4, 91]], [0.4, 0.9, 0.4], 0.6 * v); yield;
+        ruga([[F.bx - 3.0, 29.8], [59, 29.0], [53.5, 30.8]], [0.5, 0.75, 0.4], 0.42 * v); ruga([[F.bx - 4.0, 26.4], [57.6, 25.8], [53, 27.4]], [0.4, 0.65, 0.3], 0.32 * v);
+        for (const [x, y] of [[50.0, 42.4], [49.2, 45.8], [50.4, 49.2]]) ruga([[54.2, 45.6 + (y - 45.8) * 0.30], [52.2, 45.7 + (y - 45.8) * 0.72], [x, y]], [0.45, 0.5, 0.3], 0.34 * v);
+        risco(b, [[54.8, 48.4], [58.4, 50.4], [62.4, 49.4]], [0.6, 1.7, 0.5], (i, u) => { H[i] += 0.42 * v * colina(u); }); ruga([[54.0, 50.0], [58.2, 52.4], [62.6, 51.2]], [0.5, 0.9, 0.4], 0.40 * v); yield;
+        // (the flesh that has come down: beside the chin, over the edge of the jaw, in the cords of the throat)
+        monte(b, 54.6, L(73.4), 4.6, 3.6, 0.35, (0.85 + 0.2 * f) * v, IN); ruga([[58.4, L(68.6)], [57.9, L(72)], [59.0, L(76)]], [0.6, 1.0, 0.7], 0.50 * v);
+        risco(b, [[57.0, L(80.5)], [55.8, 85.5], [57.0, 91]], [0.6, 1.4, 0.8], (i, u) => { H[i] += (0.7 + 0.25 * f) * v * colina(u) * IN[i]; }); ruga([[53.6, L(79)], [52.8, 85], [54.2, 91]], [0.6, 1.0, 0.6], 0.55 * v); yield;
       }
     }
     // the ear: the rim turned over, the inner fold that forks above, the shell, the small flap before it, the lobe
@@ -516,9 +530,9 @@
     }
     // the mass the locks lie on: the region R (a closed line) swollen, the ground outside it for the points that hang free
     function* massa(b, R, o) {
-      const { H, n } = b, dh = yield* dentro(b, R, 14), m = new Float32Array(n);
-      for (let i = 0; i < n; i++) { const e = cl((dh[i] + 1) / (o.fim || 12), 0, 1); m[i] = dh[i] > -5 ? o.chao + o.massa * Math.sqrt(1 - (1 - e) * (1 - e)) : 0; } yield; yield* macio(b, m, 1.2); if (o.sobre) for (let i = 0; i < n; i++) if (dh[i] > -5) m[i] = Math.max(m[i], H[i] + o.sobre * sm(-0.5, 2.5, dh[i]));
-      for (let i = 0; i < n; i++) { const c = sm(-0.7, 0.4, dh[i]); if (c > 0) H[i] = lerp(H[i], Math.max(H[i] * 0.35 + m[i] * 0.65, m[i] - 0.3), c); if (dh[i] < 0.6) m[i] = lerp(Math.max(H[i] + 0.3, o.solo || 1.6), Math.max(m[i], H[i]), sm(-2.2, 0.6, dh[i])); if (i % 40000 === 39999) yield; } yield; return { m, dh };
+      const { H, n } = b, dh = yield* dentro(b, R, 16), m = new Float32Array(n);
+      for (let i = 0; i < n; i++) { if (dh[i] <= -5) continue; const e = cl((dh[i] + 0.6) / o.fim, 0, 1), w = cl((dh[i] + 0.9) / 1.8, 0, 1); m[i] = o.chao * Math.sqrt(1 - (1 - w) * (1 - w)) + o.massa * e * (2 - e); } yield; yield* macio(b, m, 1.1); for (let i = 0; i < n; i++) if (dh[i] > -5) m[i] = Math.max(m[i], H[i] + o.sobre * sm(-0.5, 2.5, dh[i]));
+      for (let i = 0; i < n; i++) { const c = sm(-0.7, 0.4, dh[i]); if (c > 0) H[i] = lerp(H[i], Math.max(H[i] * 0.35 + m[i] * 0.65, m[i] - 0.3), c); if (dh[i] < 0.6) m[i] = lerp(Math.max(H[i] + 0.3, o.solo || 0.9), Math.max(m[i], H[i]), sm(-2.2, 0.6, dh[i])); if (i % 40000 === 39999) yield; } yield; return { m, dh };
     }
     // a fan of locks: from the line of the roots to the line of the points, n of them, by tufts whose points draw together; each an S and then a hook.
     // o: a lock's own and { w, s: how far it sways, gancho: how far the point turns (in half turns), lado: which way (1, -1, 0: by tufts), tufo: how near the points of a tuft come, ordem }
@@ -539,7 +553,7 @@
 
     // ------------------------------ what a ruler wears on the head ------------------------------
     // (the way of the band, over the brow to the knot behind; the skull and the hair that goes back move it)
-    const cinta = (t, F, rec) => [[65.4 - rec * 0.5, 23], [60.8 - rec * 0.5, 24.8], [54.6 - rec * 0.3, 27.4], [46.6, 30.8], [37.6, 34.8], [28.4, 39.2], [19.6 - t.cranio * 0.9, 43.4]];
+    const cinta = (t, F, rec) => [[65.4 - rec * 0.5, 23], [60.8 - rec * 0.5, 24.8], [54.6 - rec * 0.3, 27.4], [46.6, 30.8], [37.6, 34.8], [28.4, 39.2], [19.6 - F.cr, 43.4]];
     // a ribbon that falls: P its way, w half its width, h where it lies; it folds as it goes
     function tira(b, P, w, h, fr) {
       const H = b.H; risco(b, P, s => w * (0.55 + 0.45 * sm(0, 0.3, s)) * (1 - 0.30 * Math.abs(Math.sin(s * 6.3 + fr))), (i, u, s, c) => { const z = Math.max(h, H[i] * 0.45 + h * 0.65) + 0.8 * Math.sin(s * 6.3 + fr) * u + 0.5 + 0.40 * Math.exp(-(((Math.abs(u) - 0.74) / 0.15) ** 2)) - 0.28 * Math.exp(-((u / 0.2) ** 2)); H[i] = lerp(H[i], z, c); }, { m: 0.55, f2: (i, v, s, c) => { if (H[i] > 1.4) H[i] -= 0.55 * (1 - v) * (1 - c); } });
@@ -573,8 +587,9 @@
       for (let y = 0; y < N; y++) { for (let x = 0, i = y * N; x < N; x++, i++) {
         const X = (x + 0.5) / k - 50, Y = (y + 0.5) / k - 50, r = Math.hypot(X, Y), a = Math.atan2(Y, X), e = (R(a) - r); b.D2[i] = e; A[i] = cl(e * k + 0.5, 0, 1); if (e < -1.5) continue; // (a hair outside as well: a slope is measured against the metal, not against the void)
         const rd = Math.hypot(X - ex, Y - ey), w = cl(e / o.gume, 0, 1); H[i] = 0.9 - 0.75 * (1 - (r / o.r) ** 2) + o.labio * sm(Rd - 1.3, Rd + 1.2, rd) - o.gume * 0.95 * (1 - Math.sqrt(1 - (1 - w) * (1 - w)));
-        // (the metal that ran: fine rays toward the edge; the skin of the metal, the hand's unevenness)
-        H[i] += 0.028 * (grao(a * 46 + 200, r * 0.05, fl) + 0.7 * grao(a * 97 + 400, r * 0.08, fl + 1)) * sm(16, 42, r) + 0.011 * grao(X * 1.05 + 90, Y * 1.05 + 90, fl + 2) + 0.075 * grao(X * 0.16 + 60, Y * 0.16 + 60, fl + 3);
+        // (the metal that ran, near the edge: broken rays, each of its own length, a little bent; the skin of the metal; the hand's unevenness)
+        const q = a + 0.05 * grao(r * 0.10 + 30, a * 1.6 + 30, fl + 4), c = sm(0.02, 0.42, grao(a * 3.1 + 60, r * 0.13 + 60, fl + 5)) * sm(25, 41, r);
+        H[i] += o.corre * c * (grao(q * 46 + 200, r * 0.05, fl) + 0.7 * grao(q * 97 + 400, r * 0.08, fl + 1)) + 0.012 * grao(X * 1.05 + 90, Y * 1.05 + 90, fl + 2) + o.onda * (0.5 * grao(X * 0.16 + 60, Y * 0.16 + 60, fl + 3) + grao(X * 0.062 + 60, Y * 0.062 + 60, fl + 6));
       } if ((y & 7) === 7) yield; }
       for (const [P, w] of rac) { risco(b, P, [w * 1.7, w * 1.15, w * 0.6, w * 0.3, 0.06], (i, u, s, c) => { H[i] -= (2.6 * (1 - s) + 0.5) * (1 - u * u) * c; if (s < 0.34) A[i] *= 1 - c * sm(0.34, 0.22, s) * sm(1, 0.55, Math.abs(u)); }, { m: 0.9, f2: (i, v, s, c) => { H[i] -= 0.5 * (1 - v) * (1 - v) * (1 - c) * (1 - s); } }); yield; }
       if (o.perolas) { const { n: q, r, w } = o.perolas; for (let j = 0; j < q; j++) { const a = j / q * 2 * PI + d() * 0.008, x = 50 + ex + Math.cos(a) * r, y = 50 + ey + Math.sin(a) * r; if (R(Math.atan2(y - 50, x - 50)) - Math.hypot(x - 50, y - 50) < 0.4) continue; conta(b, x, y, w * (1 + d() * 0.12), 0.95); if (j % 6 === 5) yield; } }
@@ -907,8 +922,8 @@
     // how each hand cuts: the Greek deep and full, few and large locks, the field empty; the Roman lower and drier, short hair combed forward, pearls round the field, the years cut
     // sooner and deeper. nuca: between what and what the hair is cut short behind (0: to the root of the neck)
     const MAO = {
-      grego: { T: 5.4, s: 1.03, cy: 49.8, alto: 0.80, gasto: 0.08, disco: { r: 46.6, irr: 0.017, fora: 1.4, gume: 2.8, labio: 0.8, racha: 2, dado: 44.8 }, fita: 'faixa', nuca: [-0.10, 0.20], sinais: [[-42, 44, 7, 39.2], [203, 222, 2, 39.4]], k: { w: 2.15, h: 1.9, alto: 1.35, fundo: 0.75, sulcos: 3 }, vezes: 1, s1: 0.13, gancho: 0.75 },
-      romano: { T: 3.6, s: 0.95, cy: 49.8, alto: 0.64, gasto: 0.12, disco: { r: 46.4, irr: 0.014, fora: 1.0, gume: 2.3, labio: 0.6, racha: 1, dado: 45, perolas: { n: 64, r: 42.7, w: 0.98 } }, fita: 'louro', nuca: [-0.02, 0.46], anos: 38, sinais: [[-46, 47, 8, 37.4], [147, 214, 6, 37.4]], k: { w: 1.62, h: 1.35, alto: 1.0, fundo: 0.55, sulcos: 2 }, vezes: 1.4, s1: 0.09, gancho: 0.55 },
+      grego: { T: 5.4, s: 1.03, cy: 49.8, alto: 0.80, gasto: 0.08, disco: { r: 46.6, irr: 0.017, fora: 1.4, gume: 2.8, labio: 0.8, racha: 2, dado: 44.8, corre: 0.016, onda: 0.16 }, fita: 'faixa', nuca: [-0.10, 0.20], sinais: [[-42, 44, 7, 39.2], [203, 222, 2, 39.4]], k: { w: 2.15, h: 1.9, alto: 1.35, fundo: 0.75, sulcos: 3 }, vezes: 1, s1: 0.13, gancho: 0.75 },
+      romano: { T: 3.6, s: 0.95, cy: 49.8, alto: 0.64, gasto: 0.12, disco: { r: 46.4, irr: 0.014, fora: 1.0, gume: 2.3, labio: 0.6, racha: 1, dado: 45, corre: 0.012, onda: 0.07, perolas: { n: 64, r: 42.7, w: 0.98 } }, fita: 'louro', nuca: [-0.02, 0.46], anos: 38, sinais: [[-46, 47, 8, 37.4], [147, 214, 6, 37.4]], k: { w: 1.62, h: 1.35, alto: 1.0, fundo: 0.55, sulcos: 2 }, vezes: 1.4, s1: 0.09, gancho: 0.55 },
     };
     // the head of hair that is this person's own, all the life of it: where the whorl stands and which way it turns, how short it is cut behind, how thick its locks and how far
     // they sway, what they do over the brow (0 forward, 1 few and full, 2 parted, 3 cut even), how far down before the ear; of a woman the waves, the knot, what fell loose
@@ -916,12 +931,16 @@
     // the hair of a man, fan over fan: the nape, the temple, the brow; then the crown over the band's place, from the band up to the whorl
     // c: what is this person's own (cabeleira)
     function* cabeloHomem(b, t, F, q, d, c) {
-      const v = t.tex >= 2 ? 0.8 : 0, rec = t.calvo === 1 ? 7.5 : F.velho * 2, cr = t.cranio * 0.9, rente = lerp(q.nuca[0], q.nuca[1], c.nuca) * (1 - 0.6 * F.jovem) * (t.tex >= 2 ? 0.6 : 1), D = (x, y) => [x - cr * cl((45 - x) / 25, 0, 1) * (y < 60 ? 1 : 0.4) + t.testa * 1.1 * cl((x - 50) / 12, 0, 1) - rec * cl((x - 45) / 15, 0, 1) * (y < 40 ? 1 : 0.3), y > 52 && x < 44 ? 52 + (y - 52) * (1 - rente) : y], T = P => P.map(p => D(p[0], p[1])), K = Object.assign({}, q.k, { base: null, w: q.k.w * c.grosso * (1 - 0.1 * F.velho) }), calvo = t.calvo === 2;
+      const v = t.tex === 3 ? 1.7 : t.tex === 2 ? 0.8 : 0, rec = t.calvo === 1 ? 7.5 : F.velho * 2, cr = F.cr, pe = t.calvo === 2 ? 0 : t.pent, rente = pe === 2 ? -0.62 - 0.16 * c.nuca : pe === 4 ? -0.2 : lerp(q.nuca[0], q.nuca[1], c.nuca) * (1 - 0.6 * F.moco) * (t.tex >= 2 ? 0.6 : 1), D = (x, y) => [x - cr * cl((45 - x) / 25, 0, 1) * (y < 60 ? 1 : 0.4) + t.testa * 1.1 * cl((x - 50) / 12, 0, 1) - rec * cl((x - 45) / 15, 0, 1) * (y < 40 ? 1 : 0.3), y > 52 && x < 44 ? 52 + (y - 52) * (1 - rente) : y], T = P => P.map(p => D(p[0], p[1])), K = Object.assign({}, q.k, { base: null, w: q.k.w * c.grosso * (1 - 0.1 * F.velho) }), calvo = t.calvo === 2;
       // (the crown, moved with its whorl; the line of the skull stays)
       const Tw = P => P.map(p => { const w = Math.exp(-(((p[0] - 31) / 13) ** 2) - ((p[1] - 21) / 9) ** 2) * sm(12, 19, p[1]) * sm(18.5, 25, p[0]); return D(p[0] + c.rx * w, p[1] + c.ry * w); });
       const R = calvo ? T([[47.5, 39], [50.6, 43.4], [50, 51.6], [47.4, 51.4], [46.6, 45], [43, 42], [39.6, 45.6], [38.8, 53.4], [37, 61], [33, 67], [26.6, 65.4], [21, 57.6], [18.2, 47.5], [18.4, 38.6], [21.4, 33.4], [29, 32.8], [38, 35]]) : T([[60.4, 20], [62.6, 25.4], [60.4, 30.6], [56, 33.6], [54, 39.4], [51, 44.4], [50, 52], [47.4, 51.6], [46.6, 45], [43, 41.6], [39.6, 45], [38.6, 53.4], [36.8, 61.4], [32.8, 67.4], [26.4, 66], [20.4, 58], [17.6 - v, 47.5], [17.6 - v, 35.4], [21.6 - v, 24], [30, 14.4 - v], [41.6, 10.4 - v], [52.6, 12.8 - v]]);
-      const { m, dh } = yield* massa(b, R, { chao: 3.2, massa: 3.5, sobre: calvo ? 0.7 : 0 }); K.base = m; const cor = cinta(t, F, rec), tx = t.tex, sw = ([0.05, 1, 1.1, 1.0][tx] * q.s1 + (tx === 0 ? 0.03 : 0)) * c.ginga, gz = [0.42, 1, 1.4, 1.8][tx] * q.gancho * c.ginga, nv = q.vezes * (tx >= 2 ? 1.12 : 1) / c.grosso, N = n => Math.max(2, Math.round(n * nv));
+      const { m, dh } = yield* massa(b, R, { chao: 1.1, massa: 6.6, fim: 15, sobre: 0.6 }); K.base = m; const cor = cinta(t, F, rec), tx = t.tex, sw = ([0.05, 0.62, 1.1, 1.0][tx] * q.s1 + (tx === 0 ? 0.03 : 0)) * c.ginga, gz = [0.30, 0.72, 1.4, 1.8][tx] * q.gancho * c.ginga, nv = q.vezes * (tx >= 2 ? 1.12 : 1) / c.grosso, N = n => Math.max(2, Math.round(n * nv));
       if (!calvo) risco(b, cor, 4.8, (i, u) => { m[i] -= 1.0 * colina(u); }); // (the band presses the hair it is tied over)
+      if (tx === 3) { // (a tight head: snail curls, row under row, the small ones about the face)
+        const e = 5.0 * c.grosso / Math.sqrt(q.vezes), C = [], em = (x, y) => { const X = Math.round((x - b.x0) * b.k), Y = Math.round((y - b.y0) * b.k); return X < 0 || Y < 0 || X >= b.N || Y >= b.N ? -9 : dh[Y * b.N + X]; }; for (let j = 0; j < 17; j++) for (let i = 0; i < 14; i++) { const x = 12 + (i + (j & 1) * 0.5) * e + d() * 0.5, y = 8 + j * e * 0.84 + d() * 0.5, g = em(x, y); if (g > 0.9) C.push([x, y, g]); }
+        C.sort((p, w) => p[1] - w[1] || p[0] - w[0]); for (const [x, y, g] of C) { caracol(b, x, y, e * (g < 3 ? 0.50 : 0.60) * (1 + d() * 0.08), x > 40 ? 1 : -1, d() * PI, Object.assign({}, K, { alto: 0.25, h: K.h * 0.92, corte: 0.7 }), d); yield; }
+        if (pe === 3) yield* rabo(b, T, K, d); if (calvo) for (let i = 0; i < b.n; i++) dh[i] = Math.max(dh[i], b.dc[i]); return { m, dh, cor }; }
       const L = (ra, po, n, o, Q, Z) => leque(b, (Q || T)(ra), (Z || Q || T)(po), N(n), Object.assign({ k: K, s: sw, gancho: gz }, o), d), vai = tx < 2 ? c.vai : 0;
       // (the nape: three falls, the longest first, their ends turned)
       yield* L([[37, 53], [32, 56], [25, 54], [21, 48]], [[37.4, 63], [33.4, 69.4], [27, 69.4], [21.4, 62]], 6, { w: 1.02 });
@@ -938,41 +957,61 @@
         // (the crown: what goes back from the whorl; what ends under the band; what comes forward; the line of the skull; the whorl)
         yield* L([[41.6, 14.4], [34, 16], [28.4, 18.6], [26.2, 24.4]], [[26.8, 15], [20.4, 21.2], [17.5, 29.6], [17.1, 39.8]], 6, { w: 1.12, tufo: 0.1, lado: -1, ordem: 1 }, Tw, T); // (from the whorl along the skull's own line, wherever the whorl stands)
         yield* L([[52, 14.6], [43, 20.4], [34, 26], [21.4, 33]], [[60, 24], [49, 29.8], [36, 35.4], [19.4, 42.4]], 9, { lado: vai }, Tw);
-        yield* L([[36, 14.4], [36, 20], [31, 25.6], [23.4, 25]], [[51, 14.6], [46, 24], [33.6, 33.4], [18.4, 34.6]], 8, { lado: vai }, Tw);
+        yield* L([[33.4, 15], [33.2, 19.4], [30, 22.4], [24.4, 22.2]], [[50, 14.6], [45, 24], [33.2, 32.8], [18.6, 33.8]], 8, { lado: vai }, Tw);
         yield* L([[49, 12.4], [40.6, 12], [32, 15.4]], [[61.6, 18.4], [53, 12.2], [43.6, 10.6]], 3, { w: 1.0, lado: 1, ordem: 1, tufo: 0 }); yield* L([[25.6, 20], [21, 26]], [[18, 31.6], [16.8, 39.4]], 2, { w: 1.0, lado: -1, ordem: -1, tufo: 0 });
-        for (let j = 0; j < 7; j++) { const a = j / 7 * 2 * PI + 0.3, o = Tw([[30.4, 20.2]])[0], P = []; for (let i = 0; i <= 10; i++) { const s = i / 10, e = a + s * 1.25 * c.gira, r = 0.5 + 6.6 * s; P.push(o[0] + Math.cos(e) * r, o[1] + Math.sin(e) * r * 0.92); } mecha(b, P, K.w * 0.86, K, d); } yield;
+        { const o = T([[28.4 + 0.5 * c.rx, 18.0 + 0.3 * c.ry]])[0]; for (const j of [4, 0, 3, 1, 2]) { const a = (c.gira > 0 ? -0.35 : 0.35) + j * 0.62 + d() * 0.16, l = 3.4 + 3.2 * d.u() + (j === 0 ? 1.6 : 0), P = []; for (let i = 0; i <= 10; i++) { const s = i / 10, e = a + s * 0.95 * c.gira, r = 0.6 + l * s; P.push(o[0] + Math.cos(e) * r, o[1] + Math.sin(e) * r * 0.94); } mecha(b, P, K.w * (0.66 + 0.16 * d.u()), K, d); } } yield;
       }
+      if (pe === 3) yield* rabo(b, T, K, d);
       if (calvo) for (let i = 0; i < b.n; i++) dh[i] = Math.max(dh[i], b.dc[i]); return { m, dh, cor };
     }
     // the hair of a woman: long strands waved together, drawn from the brow over the ear to the knot at the nape; two that fell loose; the knot wound on itself
     function* cabeloMulher(b, t, F, q, d, c) {
-      const cr = t.cranio * 0.9, D = (x, y) => [x - cr * cl((45 - x) / 25, 0, 1) * (y < 60 ? 1 : 0.4) + t.testa * 1.0 * cl((x - 50) / 12, 0, 1), y], T = P => P.map(p => D(p[0], p[1])), tx = t.tex, onda = [0.35, 1, 1.15, 1.2][tx] * c.funda;
-      const R = T([[60.6, 19.4], [62.4, 24], [60, 28.6], [56.6, 32.6], [53.4, 37.6], [50.8, 43], [47, 45.4], [42.6, 43.8], [39, 47.4], [35.6, 53], [30.6, 58], [25, 59.4], [19.8, 56], [17.2, 47.5], [17.4, 35.4], [21.4, 24], [30, 14.4], [41.6, 10.4], [52.6, 12.6]]);
-      const { m, dh } = yield* massa(b, R, { chao: 3.4, massa: 3.4 }); const K = Object.assign({}, q.k, { base: m, alto: 0.55, corte: 0.7, inc: 0.12 }), cor = cinta(t, F, 0); risco(b, cor, 4.6, (i, u) => { m[i] -= 0.9 * colina(u); });
-      const G0 = linha(T([[62, 24.6], [58.8, 30.4], [54.6, 35.6], [50, 40.6], [43.4, 42.4], [37, 46.4], [30, 52], [23.6, 54.6]]), false, 0.7), G1 = linha(T([[60.4, 19.2], [53, 13.4], [43, 11.2], [32, 14.6], [24, 22.4], [19, 33], [17.8, 43], [20, 52]]), false, 0.7), n = Math.round(9 * (q.vezes > 1 ? 1.35 : 1) / c.grosso), am = 0.95 * onda;
+      const cr = F.cr, D = (x, y) => [x - cr * cl((45 - x) / 25, 0, 1) * (y < 60 ? 1 : 0.4) + t.testa * 1.0 * cl((x - 50) / 12, 0, 1), y], T = P => P.map(p => D(p[0], p[1])), tx = t.tex, onda = [0.35, 1, 1.15, 1.2][tx] * c.funda;
+      const pe = t.pent, baixo = [[[30.6, 58], [25, 59.4], [19.8, 56]], [[32, 58], [27, 61.5], [21.4, 57.4]], [[35.6, 62], [35.4, 72], [35.6, 81.4], [30.4, 87.6], [22.6, 86.6], [18.4, 78.6], [17.6, 68], [17.6, 57.6]], [[30.6, 57], [25, 58], [19.4, 54.4]]][pe];
+      const R = T([[61.2, 18], [62.6, 23.4], [60, 28.6], [56.6, 32.6], [53.4, 37.6], [50.8, 43], [47, 45.4], [42.6, 43.8], [39, 47.4], [35.6, 53]].concat(baixo, [[17.2, 47.5], [17.4, 35.4], [21.4, 24], [30.4, 13.8], [42.4, 9.8], [54, 11.8]]));
+      const { m, dh } = yield* massa(b, R, { chao: 1.1, massa: 6.6, fim: 15, sobre: 0.6 }); const K = Object.assign({}, q.k, { base: m, alto: 0.55, corte: 0.7, inc: 0.12 }), cor = cinta(t, F, 0); risco(b, cor, 4.6, (i, u) => { m[i] -= 0.9 * colina(u); });
+      const G0 = linha(T([[62, 24.6], [58.8, 30.4], [54.6, 35.6], [50, 40.6], [43.4, 42.4], [37, 46.4], [30, 52], [23.6, 54.6]]), false, 0.7), G1 = linha(T([[61, 18], [54.4, 12.4], [43.4, 10.4], [32, 14.2], [24, 22.4], [19, 33], [17.8, 43], [20, 52]]), false, 0.7), n = Math.round(9 * (q.vezes > 1 ? 1.35 : 1) / c.grosso), am = 0.95 * onda;
       for (const so of [1, 0]) for (let j = 0; j < n; j++) { const f = (j + (so ? 0 : 0.5)) / n, P = [], M = 44, fz = d() * 0.05; for (let i = 0; i <= M; i++) { const s = i / M, a = EM(G0, s), z = EM(G1, s), a1 = EM(G0, Math.min(1, s + 0.02)), z1 = EM(G1, Math.min(1, s + 0.02)); const e = f + 0.10 * Math.sin(f * PI) * (1 - s), x = lerp(a[0], z[0], e), y = lerp(a[1], z[1], e); let tx1 = lerp(a1[0], z1[0], e) - x, ty1 = lerp(a1[1], z1[1], e) - y; const l = Math.hypot(tx1, ty1) || 1; const o = am * Math.sin(2 * PI * (s * c.ondas + fz) + f * 0.8) * sm(0, 0.08, s) * sm(1, 0.85, s); P.push(x - ty1 / l * o, y + tx1 / l * o); }
         const esp = (q.vezes > 1 ? 1.75 : 2.35) * c.grosso; longa(b, P, esp * (so ? 1.2 : 1), so ? Object.assign({}, K, { h: K.h * 0.5, corte: 0.2 }) : K, d); if (j % 2) yield; }
       // (of some, the hair about the face is rolled on itself, from the brow over the ear to the knot)
       if (c.rolo) { const H = b.H, rolo = T([[61.4, 23.8], [58, 29.2], [53.8, 34.2], [49.2, 38.9], [43, 40.8], [36.4, 44.8], [29.6, 50.2], [23.4, 53]]), nr = q.vezes > 1 ? 23 : 18, ha = q.k.h / 1.9;
         risco(b, rolo, [1.5, 2.5, 2.7, 2.6, 2.4, 2.1, 1.6], (i, u, s, k1) => { const f = s * nr + u * 0.6, e = f - Math.floor(f), g = Math.abs(2 * e - 1), z = m[i] + 0.5 + ha * (2.5 * cupula(u * 0.96) * (1 - 0.30 * g * g * g) - 0.16 * (1 + Math.cos(2 * PI * e * 3)) * cupula(u)); H[i] = lerp(H[i], z, k1); }, { m: 0.6, f2: (i, v, s, k1) => { H[i] -= 0.9 * (1 - v) * (1 - k1); } }); yield; }
+      // (what the 3D has her wear at the nape: the knot is the coque's; a braid that comes from behind the ear over the shoulder; the hair loose; or tied in a tail)
+      if (pe === 2) { const K2 = Object.assign({}, K, { alto: 0.7 }), nl = Math.round(7 * (q.vezes > 1 ? 1.3 : 1) / c.grosso); for (const so of [1, 0]) for (let j = 0; j < nl; j++) { const f = (j + (so ? 0 : 0.5)) / nl, P = [], x0 = lerp(38.4, 18.6, f), y0 = lerp(50.5, 47, f) + 5 * Math.sin(f * PI), x1 = lerp(35.2, 18.4, f), y1 = 80.5 + 6 * Math.sin(f * PI * 0.9) + d() * 1.2; for (let i = 0; i <= 26; i++) { const s = i / 26; P.push(...D(lerp(x0, x1, s) + 1.25 * onda * Math.sin(2 * PI * (s * 2.6 + f * 0.25)) * sm(0, 0.15, s) - 1.6 * Math.sin(s * PI) * (0.5 - f), lerp(y0, y1, s))); } longa(b, P, (q.vezes > 1 ? 1.5 : 2.0) * c.grosso * (so ? 1.2 : 1), so ? Object.assign({}, K2, { h: K.h * 0.5, corte: 0.2 }) : K2, d); if (j % 2) yield; } }
+      if (pe === 1) { const base = Float32Array.from(b.H); tranca(b, T([[27.5, 53.6], [32.6, 58.6], [34.0, 65.6], [33.6, 73.6], [36.0, 81.4], [41.6, 89]]), [3.2, 3.3, 3.1, 2.8, 2.4, 1.9], base, 0.9, 11 / c.grosso); yield; laco(b, T([[36.4, 82.2], [37.6, 84.2]]), 2.7, base); yield; }
+      if (pe === 3) yield* rabo(b, T, K, d);
       return { m, dh, cor, D };
+    }
+    // the hair drawn back and tied: a tail that swells below its ribbon and ends thin
+    function* rabo(b, T, K, d) {
+      const base = Float32Array.from(b.H), Q = linha(T([[20.6, 51.4], [14.4, 56.6], [12.6, 65], [14.4, 73.4], [12.6, 81.4]]), false, 0.5), K2 = Object.assign({}, K, { base, alto: 0.9 }), m2 = Q.length / 2;
+      for (const [e, g] of [[-1.9, 1.25], [1.9, 1.3], [-0.9, 1.1], [1.0, 1.1], [0, 1]]) { const L = []; for (let j = 0; j < m2; j += 3) { const s = j / m2, k2 = Math.min(m2 - 1, j + 1), k0 = Math.max(0, k2 - 1), a = Math.atan2(Q[k2 * 2 + 1] - Q[k0 * 2 + 1], Q[k2 * 2] - Q[k0 * 2]), o = e * (0.35 + 0.95 * Math.sin(PI * Math.min(1, s * 1.05))) + 0.7 * Math.sin(s * 9 + e); L.push(Q[j * 2] - Math.sin(a) * o, Q[j * 2 + 1] + Math.cos(a) * o); } longa(b, L, 1.75 * g, K2, d); yield; }
+      laco(b, T([[17.6, 53.8], [16.2, 55.3]]), 3.1, base); yield;
+    }
+    // the ribbon round a braid or a tail: two turns across it
+    function laco(b, at, l, base) {
+      const H = b.H, a = Math.atan2(at[1][1] - at[0][1], at[1][0] - at[0][0]); for (const e of [-0.6, 0.6]) { const x = at[0][0] + Math.cos(a) * e * 1.5, y = at[0][1] + Math.sin(a) * e * 1.5; risco(b, [[x - Math.sin(a) * l, y + Math.cos(a) * l], [x + Math.cos(a) * 0.5, y + Math.sin(a) * 0.5], [x + Math.sin(a) * l, y - Math.cos(a) * l]], [0.55, 0.8, 0.55], (i, u, s, c) => { H[i] = lerp(H[i], H[i] * 0.5 + base[i] * 0.5 + 1.9 + 0.7 * cupula(u), c); }, { m: 0.4, f2: (i, v, s, c) => { H[i] -= 0.4 * (1 - v) * (1 - c); } }); }
+    }
+    // a braid of three: two rows of pads that lean to the middle, each a lock with its own hairs, one row half a step behind the other. P its way, w half its width, n how many to a side
+    function tranca(b, P, w, base, z, n) {
+      const H = b.H, W = rampa(w); risco(b, P, w, (i, u, s, c) => { const v = Math.abs(u), lado = u < 0 ? 0 : 0.5, f = s * n + lado + 0.62 * v, e = f - Math.floor(f), p = 1 - (2 * e - 1) * (2 * e - 1), o = W(s); H[i] = lerp(H[i], base[i] + z + o * (0.52 * Math.sqrt(Math.max(0, 1 - v * v)) + 0.26 * Math.sqrt(Math.max(0, p))) - 0.13 * o * (0.5 + 0.5 * Math.cos(e * 6 * PI)) * p, c); }, { m: 0.55, f2: (i, v, s, c) => { if (H[i] > 0.4) H[i] = Math.max(0.3, H[i] - 0.65 * (1 - v) * (1 - c)); } });
     }
     // a long strand: of one width almost to its end
     function longa(b, L, w, o, d) { const W = s => w * (0.62 + 0.38 * sm(0, 0.12, s)) * (1 - 0.45 * sm(0.82, 1, s)); const { H } = b, sl = o.sulcos, SU = []; for (let q = 1; q <= sl; q++) SU.push([-1 + 2 * q / (sl + 1) + d() * 0.1, 0.24 / (sl + 1) + 0.045, 0.7 + 0.45 * d.u()]); const px = 0.8 / (b.k * w), B = o.base;
       risco(b, L, W, (i, u, s, c) => { let g = 0; for (const [p, l0, f] of SU) { const l = Math.max(l0, px), e = (u - p) / l; if (e < 2 && e > -2) g += f * l0 / l * (1 - Math.abs(e) * 0.5) * (1 - Math.abs(e) * 0.5); } H[i] = lerp(H[i], B[i] + o.alto + o.h * 0.9 * Math.pow(1 - u * u, 0.5) * (1 - (o.inc || 0) * u) - o.fundo * g, c); }, { m: 0.5, f2: (i, v, s, c) => { H[i] -= (o.corte || 0.5) * (1 - v) * (1 - c); } }); }
     // the knot at the nape: strands wound one inside the other, tied at the root
     function* coque(b, r, q, d, seu) {
-      const { H, N } = b, c = r.D(18.6 + 0.8 * seu.no, 56 + 2.6 * seu.alto), rx = 7.6 * (1 + 0.13 * seu.no), ry = 6.6 * (1 + 0.13 * seu.no), B = new Float32Array(b.n), E = Array.from({ length: 16 }, (_, j) => [c[0] + Math.cos(j / 8 * PI) * rx, c[1] + Math.sin(j / 8 * PI) * ry]), de = yield* dentro(b, E, 7); for (let i = 0; i < b.n; i++) { B[i] = de[i] > -1.4 ? 2.2 + 3.4 * Math.sqrt(1 - (1 - cl((de[i] + 0.6) / 6, 0, 1)) ** 2) : 1.6; if (de[i] > 0) H[i] = Math.max(H[i] * 0.3 + B[i] * 0.7, B[i]); else if (de[i] > -0.9) H[i] -= 0.7 * (1 + de[i] / 0.9); }
+      const { H, N } = b, c = r.D(18.6 + 0.8 * seu.no, 56 + 2.6 * seu.alto), rx = 7.6 * (1 + 0.13 * seu.no), ry = 6.6 * (1 + 0.13 * seu.no), B = new Float32Array(b.n), E = Array.from({ length: 16 }, (_, j) => [c[0] + Math.cos(j / 8 * PI) * rx, c[1] + Math.sin(j / 8 * PI) * ry]), de = yield* dentro(b, E, 7); for (let i = 0; i < b.n; i++) { const e = cl((de[i] + 0.6) / 6.4, 0, 1), w1 = cl((de[i] + 0.9) / 1.8, 0, 1); B[i] = de[i] > -1.4 ? 1.0 * Math.sqrt(1 - (1 - w1) * (1 - w1)) + 4.0 * e * (2 - e) : 0.9; if (de[i] > 0) H[i] = Math.max(H[i] * 0.3 + B[i] * 0.7, B[i]); else if (de[i] > -0.9 && H[i] > 0.5) H[i] -= 0.5 * (1 + de[i] / 0.9); }
       const K = Object.assign({}, q.k, { base: B, alto: 0.3, inc: 0.1, corte: 0.65 }), w = q.vezes > 1 ? 1.55 : 1.95; for (const [r0, r1, a0, vo] of [[0.93, 0.80, 2.5, 1.02], [0.80, 0.62, 5.6, 1.1], [0.60, 0.36, 1.6, 1.2], [0.36, 0.05, 4.2, 1.1]]) { const P = []; for (let i = 0; i <= 26; i++) { const s = i / 26, a = a0 - s * vo * 2 * PI, e = lerp(r0, r1, s) - 0.10; P.push(c[0] + Math.cos(a) * rx * e, c[1] + Math.sin(a) * ry * e); } longa(b, P, w, K, d); yield; }
       for (const s of [-1, 0, 1]) { const x = c[0] + rx * 0.86, y = c[1] - 1.6; risco(b, [[x + s * 1.15 - 0.6, y - 4.4], [x + s * 1.15 + 0.5, y], [x + s * 1.15 - 0.4, y + 4.6]], [0.5, 0.72, 0.5], (i, u, t1, c1) => { H[i] = lerp(H[i], 7.4 + 0.8 * cupula(u), c1); }, { m: 0.4, f2: (i, v, s1, c1) => { H[i] -= 0.5 * (1 - v) * (1 - c1); } }); } yield;
     }
-    function* mechasSoltas(b, r, q, d, c) { const K = Object.assign({}, q.k, { base: Float32Array.from(b.H), alto: 0.8, h: q.k.h * 0.8, sulcos: 2 }); for (const P of [[[36.8, 54], [36, 58.6], [37, 62.6], [35.6, 66.8], [36.4, 70.6]], [[34.2, 55.6], [33.2, 60.4], [34.2, 64.8], [32.6, 69.2], [33.4, 73.4]]].slice(0, c.soltas)) { longa(b, linha(P.map(p => r.D(p[0], p[1])), false, 0.5), 1.15, K, d); yield; } }
+    function* mechasSoltas(b, r, q, d, c) { const K = Object.assign({}, q.k, { base: Float32Array.from(b.H), alto: 0.5, h: q.k.h * 0.75, sulcos: 2 }); for (const P of [[[38.4, 51], [36.6, 55.6], [37.4, 60.4], [35.4, 65.2], [36.8, 69.6], [39.2, 71.4]], [[35.8, 53], [33.6, 58], [34.6, 63], [32.4, 68], [33.4, 72.6], [35.6, 74.8]]].slice(0, c.soltas)) { mecha(b, linha(P.map(p => r.D(p[0], p[1])), false, 0.5), 1.0, K, d); yield; } }
     // the beard: 1 the moustache, 2 a short one, 3 a full one: fan over fan from the edge of the jaw up to the cheek
     function* barba(b, t, F, q, d) {
       const L = F.L, dq = F.qx - 67.2, D = (x, y) => [x + dq * cl((x - 54) / 12, 0, 1), L(y)], T = P => P.map(p => D(p[0], p[1])), tx = t.tex, sw = [0.05, 0.11, 0.12, 0.1][tx], gz = [0.45, 0.75, 1.05, 1.5][tx];
       if (t.barba >= 2) {
         const c = t.barba === 3, R = T(c ? [[50.4, 48], [52.8, 55.4], [57, 61], [61, 64.4], [63.4, 67.2], [66.4, 67.6], [68.6, 70.6], [69.6, 76], [66.4, 81.6], [59.6, 83.4], [52.8, 80.6], [46.6, 75], [43.4, 67.6], [43.8, 59], [46.8, 52]] : [[50.2, 48], [52, 56.6], [55.8, 63], [60.8, 66.4], [64.4, 67.8], [67.8, 70.6], [68, 74.8], [64.2, 78.2], [57.6, 79.4], [50.6, 76], [45.2, 70], [43.8, 60], [46.8, 52]]);
-        const { m } = yield* massa(b, R, { chao: c ? 4.6 : 4.9, massa: c ? 2.0 : 1.1, fim: 7, solo: 1.6 }); const K = Object.assign({}, q.k, { base: m, alto: c ? 1.15 : 0.5, h: q.k.h * (c ? 0.92 : 0.5), fundo: q.k.fundo * (c ? 1 : 0.5), w: q.k.w * (c ? 0.86 : 0.62), sulcos: c ? q.k.sulcos : 1 }), nv = q.vezes * (c ? 1 : 1.5), LQ = (ra, po, n, o) => leque(b, T(ra), T(po), Math.round(n * nv), Object.assign({ k: K, s: sw, gancho: gz * (c ? 1 : 0.6) }, o), d);
+        const { m } = yield* massa(b, R, { chao: 1.0, massa: c ? 4.6 : 3.8, fim: c ? 10 : 8, sobre: c ? 0.9 : 0.5 }); const K = Object.assign({}, q.k, { base: m, alto: c ? 1.15 : 0.5, h: q.k.h * (c ? 0.92 : 0.5), fundo: q.k.fundo * (c ? 1 : 0.5), w: q.k.w * (c ? 0.86 : 0.62), sulcos: c ? q.k.sulcos : 1 }), nv = q.vezes * (c ? 1 : 1.5), LQ = (ra, po, n, o) => leque(b, T(ra), T(po), Math.round(n * nv), Object.assign({ k: K, s: sw, gancho: gz * (c ? 1 : 0.6) }, o), d);
         if (c) {
           yield* LQ([[46, 68], [52, 74], [59, 76.6], [66, 74]], [[47.4, 77.4], [54, 83.4], [62.4, 84.6], [69.8, 79.4]], 7, { w: 1.06 }); yield* LQ([[45, 61], [50.6, 68], [58, 71.6], [66.6, 70.4]], [[45, 71.6], [51.4, 78.4], [60.4, 80.6], [70.4, 75.6]], 7, {});
           yield* LQ([[46.6, 55], [50.6, 61], [56.6, 65.6], [62, 68]], [[45.4, 64.6], [50.4, 71.4], [57.6, 74.8], [65.4, 74.6]], 7, { w: 0.92 }); yield* LQ([[49, 49.6], [51.8, 56], [56.4, 61.4]], [[46.8, 57.6], [50.4, 65], [57, 69]], 5, { w: 0.8 });
@@ -999,11 +1038,11 @@
     // the obverse: who governs
     function* rei(job) {
       const q = MAO[job.povo], N = job.N, d = dados(job.semente), t = Object.assign({}, cru, job.t), F = perfil(t, q.anos), c = cabeleira(job.quem || 0); const m = yield* disco(N, q.disco, d); const s = q.s, b = banca(N, 44.6 - 50 / s, q.cy - 50 / s, 100 / s); b.D = m.D;
-            const dc = yield* rosto(b, t, F, q); b.dc = dc; let r; if (t.fem) { yield* orelha(b, t, F, 6.6); r = yield* cabeloMulher(b, t, F, q, d, c); yield* mechasSoltas(b, r, q, d, c); } else { r = yield* cabeloHomem(b, t, F, q, d, c); if (t.barba) yield* barba(b, t, F, q, d); yield* orelha(b, t, F, 7.6); } const { m: base, cor, dh } = r;
+            const dc = yield* rosto(b, t, F, q); b.dc = dc; let r; if (t.fem) { yield* orelha(b, t, F, 6.6); r = yield* cabeloMulher(b, t, F, q, d, c); if (t.pent === 0 || t.pent === 3) yield* mechasSoltas(b, r, q, d, c); } else { r = yield* cabeloHomem(b, t, F, q, d, c); if (t.barba) yield* barba(b, t, F, q, d); yield* orelha(b, t, F, 7.6); } const { m: base, cor, dh } = r;
       if (t.fem) { baga(b, 43.5, 58.7, 1.0, null, 5.6); baga(b, 43.4, 61.2, 1.35, null, 5.4); for (let j = 0; j < 12; j++) { const s = j / 11, x = lerp(31.4, 57.6, s), y = 77.6 + 5.4 * Math.sin(s * PI) + s * 3.4; if (dc[Math.round((y - b.y0) * b.k) * N + Math.round((x - b.x0) * b.k)] > 0.3) baga(b, x, y, 0.95, b.H, 0.1); } yield; }
       const nk = cor[cor.length - 1]; if (q.fita === 'faixa') { yield* faixa(b, cor, base, { dh }); tira(b, [[nk[0] + 0.4, nk[1] + 0.4], [nk[0] - 5, nk[1] + 5], [nk[0] - 5.4, nk[1] + 12], [nk[0] - 9, nk[1] + 19]], 1.75, 1.5, 0.4); tira(b, [[nk[0] + 0.8, nk[1] + 0.4], [nk[0] - 2.2, nk[1] + 8], [nk[0] - 0.4, nk[1] + 17], [nk[0] - 3.4, nk[1] + 27]], 1.75, 2.0, 1.9); }
       else { yield* louro(b, cor, base, { n: 7, l: 11, w: 2.15, z: 1.2, h: 1.05 }, d); tira(b, [[nk[0] + 0.4, nk[1] + 0.4], [nk[0] - 4, nk[1] + 6], [nk[0] - 3.4, nk[1] + 13], [nk[0] - 6.8, nk[1] + 19]], 1.15, 1.4, 0.4); tira(b, [[nk[0] + 0.8, nk[1] + 0.4], [nk[0] - 1.2, nk[1] + 9], [nk[0] + 1, nk[1] + 17], [nk[0] - 1.6, nk[1] + 25]], 1.15, 1.9, 1.9); }
-      yield; for (const [e, w] of [[-0.9, 1.35], [0.9, 1.35]]) risco(b, [[nk[0] + 0.6, nk[1]], [nk[0] - 1.6 + e, nk[1] + e * 2.4], [nk[0] + 0.8 + e * 0.4, nk[1] + e * 2.9], [nk[0] + 0.8, nk[1]]], [0.7, w * 0.62, w * 0.6, 0.6], (i, u, s2, c) => { b.H[i] = lerp(b.H[i], Math.max(b.H[i], 5.4 + 1.0 * cupula(u)), c); }, { m: 0.5, f2: (i, v, s2, c) => { b.H[i] -= 0.6 * (1 - v) * (1 - c); } }); yield; if (t.fem) yield* coque(b, r, q, d, c); // (last: the ribbons fall behind it)
+      yield; for (const [e, w] of [[-0.9, 1.35], [0.9, 1.35]]) risco(b, [[nk[0] + 0.6, nk[1]], [nk[0] - 1.6 + e, nk[1] + e * 2.4], [nk[0] + 0.8 + e * 0.4, nk[1] + e * 2.9], [nk[0] + 0.8, nk[1]]], [0.7, w * 0.62, w * 0.6, 0.6], (i, u, s2, c) => { b.H[i] = lerp(b.H[i], Math.max(b.H[i], 5.4 + 1.0 * cupula(u)), c); }, { m: 0.5, f2: (i, v, s2, c) => { b.H[i] -= 0.6 * (1 - v) * (1 - c); } }); yield; if (t.fem && !t.pent) yield* coque(b, r, q, d, c); // (last: the ribbons fall behind it)
       { const v = { N, H: b.H, k: b.k * 1, x0: 50 + (b.x0 - 44.6) * s, y0: 50 + (b.y0 - q.cy) * s }; v.k = N / 100; yield* legenda(m, SINAIS[job.povo], d, q.sinais, v); }
       yield* assenta(m, b, s * q.alto, q); yield* marcas(m, d, 16); return m;
     }
@@ -1011,7 +1050,7 @@
     function* verso(job) { const q = MAO[job.povo], d = dados(job.semente), m = yield* disco(job.N, q.disco, d), b = banca(job.N, 0, 0, 100); b.D = m.D; yield* FEITOS[job.feito](b, m, Object.assign({ povo: job.povo, job }, q), d, SINAIS[job.povo]); m.E.fill(0); m.e = 0; if (b.leg) yield* legenda(m, SINAIS[job.povo], d, b.leg, b); yield* assenta(m, b, q.alto * 0.92, q); yield* marcas(m, d, 14); return m; }
     const PECAS = { rei, verso, anel, barra, grao: grao1, manta, espira };
     // (fino: struck at twice the size and brought down four grains into one: it takes four times as long, and it is a finer hand)
-    function* golpe(job) { const m = yield* PECAS[job.peca](job.fino ? Object.assign({}, job, { N: job.N * 2 }) : job); return yield* assa(m, { fino: job.fino, z: job.z || 1.25, mat: job.mat || 'prata', semente: palavra(String(job.semente)) % 997, dorso: m.corpo ? 8 : 0, atras: m.atras, redondo: m.redondo, camadas: m.camadas, T: job.povo && !m.corpo ? MAO[job.povo].T : 0 }); }
+    function* golpe(job) { const m = yield* PECAS[job.peca](job.fino ? Object.assign({}, job, { N: job.N * 2 }) : job); return yield* assa(m, { fino: job.fino, z: job.z || 1.25, mat: job.mat || 'prata', semente: palavra(String(job.semente)) % 997, dorso: m.corpo ? 8 : 0, atras: m.atras, redondo: m.redondo, camadas: m.camadas, T: job.povo && !m.corpo ? MAO[job.povo].T : 0, lixa: 0.13 }); }
     // ------------------------------ what leaves the workshop ------------------------------
     // a small figure: the strike lit at rest, for reduz to bring down to its size. alto: of a struck coin, what stands on its field (0 the field, 255 the figure; the rim between)
     function* miuda(job) {
@@ -1097,7 +1136,14 @@
   const vivo = id => (id && G.S && G.S.villagers.get(id)) || null;
   function feicao(v) {
     const t = v && G.Cunho && G.Cunho.traco(v); if (!t) return null; const w = G.Feicao.of(v).w, X = G.Feicao.IDX, o = Object.assign({}, t);
-    for (const k in MAIS) o[k] = Math.min(1.4, Math.max(-1.4, Math.round(w[X[MAIS[k]]] * 5) / 5)); return o;
+    for (const k in MAIS) o[k] = Math.min(1.4, Math.max(-1.4, Math.round(w[X[MAIS[k]]] * 5) / 5)); o.pent = penteado(v, o); return o;
+  }
+  // How that head wears its hair: as the 3D has it, by its own table and the same dice (look3d.js: HAIRWAYS, hairWay, outfitOf — who governs stands high, whatever the birth). 0 the knot of a
+  // woman, a man's short cut; 1 a braid; 2 long and loose; 3 tied in a tail; 4 cut even at the jaw
+  const PENTE = { coque: 0, curto: 0, trancas: 1, longo: 2, rabo: 3, chanel: 4 };
+  function penteado(v, t) {
+    const f = G.Fac.ofV(v), W = f && G.Look3D && G.Look3D.HAIRWAYS && G.Look3D.HAIRWAYS[f.civ]; if (!W) return 0; const a = v.age || 30, ok = W[t.fem ? 'f' : 'm'].filter(([, c]) => (!c.a || (a >= c.a[0] && a <= c.a[1])) && (!c.wed || v.partner) && !c.work);
+    const p = ok.map(([, c]) => (c.hi || c.wed ? 2 : 1)); let x = G.hash((v.id || 0) * 13 + 48 * 7919) * p.reduce((m, n) => m + n, 0); for (let i = 0; i < ok.length; i++) { x -= p[i]; if (x < 0) return PENTE[ok[i][0]] || 0; } return 0;
   }
   const povoDe = M => (M.fac && G.S && G.S.factions.get(M.fac)) || null;
   const reiDe = f => (f && G.Politics && G.Politics.ruler && G.S.villagers ? G.Politics.ruler(f) : null);
