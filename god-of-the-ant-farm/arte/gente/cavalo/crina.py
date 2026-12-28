@@ -76,6 +76,10 @@ MECHAS = _mechas()
 def crina(c, M, est, H, semente=7, m=24, n=34, q=6, so=None, olho=None):
     """est: the crest in the bind pose [(point, bone)]. m: the strands of a lock of middling breadth."""
     rng = np.random.default_rng(semente); from scipy.interpolate import Akima1DInterpolator as Ak; Q = _posa(np.array([e[0] for e in est], float), pesos([e[1] for e in est], len(est)), M); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]); s /= s[-1]; ln = Ak(s, Q); out = []; pagina = m < 10
+    # (the crest's line is laid on the skin of the day: a root that starts a finger under the hide shows no short hair)
+    u = np.linspace(0, 1, 60); Q = ln(u); tg = nrm(np.gradient(Q, axis=0)); up = nrm(np.cross(np.cross(tg, (0, 1, 0)), tg))
+    for _ in range(4): Q = Q - up * np.clip(_campo(c, Q)[0], -.008, .008)[:, None]
+    ln = Ak(u, Q)
     def base(u): u = np.clip(u, 0, 1); r = ln(u); tg = nrm(ln(np.minimum(u + .02, 1)) - ln(np.maximum(u - .02, 0))); up = nrm(np.cross(np.cross(tg, (0, 1, 0)), tg)); sd = np.cross(tg, up); sd *= -np.sign(sd[:, :1]); return r, tg, up, sd
     A = [a for a in MECHAS if not (pagina and a[3] < .0065)]; u, junta, comp, w, alto, lado, desvio = [np.array([a[i] for a in A], float) for i in range(7)]; r, tg, up, sd = base(u); sd = sd * lado[:, None]; perto = .005 * np.clip((u - .6) / .2, 0, 1)
     P, G = cai(c, r - up * .003 + sd * .004, sd * 1.0 + up * (.02 + 18 * alto)[:, None] + tg * (-.22 + desvio * .6)[:, None], comp, alto + .003 + perto, rng.uniform(.30, .72, len(A)), rng.uniform(0, 1, len(A)), n=n, peso=.28, leva=tg * desvio[:, None] * .55, freio=tg, prende=.55)
@@ -84,7 +88,7 @@ def crina(c, M, est, H, semente=7, m=24, n=34, q=6, so=None, olho=None):
         direto = np.dot(nrm(np.cross(nrm(P[6, i] - P[4, i]), G[5, i])), ta[mm // 2]) > 0; g = mecha(c, P[:, i], G[:, i], R[::1 if direto else -1], w[i], .004 + .15 * w[i], rng, mm, k=a[7] if not pagina else min(a[7], 2), q=q, so=so, comp=comp[i], folga=.0032 + alto[i] * .55 + perto[i], onda=.004 + .024 * comp[i], larg=1.45 if pagina else 1.)
         uf = np.clip(u[i] + junta[i] * .8 * x, 0, 1)[::1 if direto else -1]; g['tom'] = g['tom'] * (.80 + 12 * min(alto[i], .015)); out.append((g, uf[g['fio']] + (10 if lado[i] < 0 else 0)))  # (each strand hangs from its own root)
     # the roots: short hair born on the whole breadth of the crest, most of it a little to the left, rising aslant and going over to lie on the locks; and what has just grown, that stands
-    for quantos, L0, sobe, tomba, fino in ((7.4 if pagina else 17, .105, .50, 1., 1.), (0 if pagina else 9, .036, 1.0, .42, .62)):
+    for quantos, L0, sobe, tomba, fino in ((7.4 if pagina else 17, .105, .50, 1., 1.), (0 if pagina else 15, .028, 1.0, .75, .34)):
         mm = int(m * quantos)
         if not mm: continue
         x = np.clip((np.arange(mm) + rng.uniform(0, 1, mm)) / mm, .002, .998); ra, ta, ua, sa = base(x); onde = .5 + .5 * np.sin(x * 23 + 1) * np.sin(x * 9 + 1); L = L0 * (.75 + .5 * onde) * np.interp(x, [0, .05, .9, 1], [.45, 1, 1, .8]) * rng.uniform(.55, 1.35, mm)
@@ -100,7 +104,7 @@ def crina(c, M, est, H, semente=7, m=24, n=34, q=6, so=None, olho=None):
     if olho:
         mm = 9 if pagina else 34
         for sx in (1, -1):
-            x = np.linspace(-.0195, .0165, mm); y = lambda i, k: k * np.sqrt(np.clip(1 - (i / .0262) ** 2, 0, 1)); a = np.stack([olho(i, y(i, .0158), .0205 - 14 * (i + .002) ** 2) for i in x]); fora = nrm(np.stack([olho(i * 1.25, y(i, .0118) - .001, .040) for i in x]) - np.stack([olho(i, y(i, .0118), .0205) for i in x])); lg_ = .0165 * (1 - ((x + .004) / .031) ** 2) * rng.uniform(.75, 1.12, mm); tt = np.linspace(0, 1, 5 if pagina else 7)[:, None, None]
+            x = np.linspace(-.0205, .0178, mm); y = lambda i, k: k * np.sqrt(np.clip(1 - (i / .0272) ** 2, 0, 1)); a = np.stack([olho(i, y(i, .0190), .0212 - 15 * (i + .001) ** 2) for i in x]); fora = nrm(np.stack([olho(i * 1.25, y(i, .0165) + .001, .040) for i in x]) - np.stack([olho(i, y(i, .0165), .0205) for i in x])); lg_ = .0165 * (1 - ((x + .004) / .031) ** 2) * rng.uniform(.75, 1.12, mm); tt = np.linspace(0, 1, 5 if pagina else 7)[:, None, None]
             Pl = a[None] + fora[None] * lg_[None, :, None] * tt + np.array([0, -.0052, 0]) * tt ** 1.7; Pl = (Pl * (sx, 1, 1)) @ R.T + t0; g = fios(Pl, np.tile(R[:, 1], (len(tt), mm, 1)), np.full(mm, .0011 if pagina else .00052), np.full(mm, .0008 if pagina else .00052), 3, ponta=.15, raiz=1.); g['t'] = g['t'] * 0; g['tom'] = np.full(len(g['v']), .22); out.append((g, 4.))
     return _junta(out)
 

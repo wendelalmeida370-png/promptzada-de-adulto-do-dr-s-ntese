@@ -19,7 +19,7 @@ def terra(w, z0=-3.2, z1=3.4, x0=-2.2, x1=2.2, passo=.03, roda=0):
     a, b = np.round(X / passo).astype(np.int64).ravel(), np.round(Z / passo).astype(np.int64).ravel(); h = lambda s, e: _acaso((a // e) * 73856093 ^ (b // e) * 19349663 ^ s * 83492791); r = .5 * h(1, 1) + .3 * h(2, 3) + .2 * h(3, 8); marca = (h(4, 1) > .985) * 1.; c = np.array([.150, .128, .108]) * (.80 + .34 * r + .55 * marca * h(5, 1))[:, None]
     f = np.stack([i, i + n, i + n + 1, i + 1], 1)
     if roda: d = np.hypot(v[:, 0], v[:, 2]); f = f[(d[f] < roda).any(1)]; e = np.minimum(1, roda / np.maximum(d, 1e-6)); v[:, 0] *= e; v[:, 2] *= e; c *= (1 - .45 * np.clip((d - roda + .06) / .05, 0, 1))[:, None]
-    return dict(v=v, f=f, n=np.tile([0., 1, 0], (len(v), 1)), c=c, k=np.full(len(v), .95))
+    return dict(v=v, f=f, n=np.tile([0., 1, 0], (len(v), 1)), c=c, k=np.full(len(v), .95), foge=lampada.some(np.hypot(v[:, 0], v[:, 2]), .45 * roda, .97 * roda) if roda else lampada.some(v[:, 0], .75, .97 * x1))
 def _acaso(x): x = (x ^ (x >> 13)) * 1274126177 & 0x7fffffff; x = (x ^ (x >> 16)) * 668265263 & 0x7fffffff; return ((x ^ (x >> 15)) & 0xffffff) / 0xffffff
 
 
@@ -35,18 +35,18 @@ def fases(m, nome, saida, tmp, n=12, w=740, h=600):
     im.save(saida, quality=91); g2 = Image.new('RGB', (w * 4, h * 3)); [g2.paste(a, (i % 4 * w, i // 4 * h)) for i, a in enumerate(L)]; return g2
 
 
-def filma(m, nome, saida, tmp, seg=None, w=1280, h=720, fps=24):
+def filma(m, nome, saida, tmp, seg=None, w=1280, h=720, fps=30):
     v = VEL[nome]; n = int((seg or max(2.2, 2.2 * {'passo': 1.69, 'trote': 2.36, 'galope': 5.6}[nome] / v)) * fps); q = P.quadros(os.path.join(tmp, nome + 'f.f32'), v=v, n=n, fps=fps)
     lampada.mira(LUZ, -90, 5); return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -2.9, 3.1)], n, fps, w, h, 96, 560, giro=-90, alto=5, nome=LUZ, alvo=(0, .98, .20), campo=2.45, fov=14, legenda=LEG[nome])
 
 
-def volta(m, saida, tmp, seg=5.6, w=1280, h=720, fps=24):
+def volta(m, saida, tmp, seg=5.6, w=1280, h=720, fps=30):
     n = int(seg * fps); q = P.quadros(os.path.join(tmp, 'volta.f32'), v=3.6, n=n, fps=fps)
     def olho(i): g, a = -40 - 360 * i / n, 9 + 5 * math.sin(2 * math.pi * i / n); lampada.mira(LUZ, g, a); return g, a
     return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -3.3, 3.3, -3.3, 3.3, .04, 3.2)], n, fps, w, h, 96, 600, foto=lambda i: dict(zip(('giro', 'alto'), olho(i)),  nome=LUZ, alvo=(0, .98, .12), campo=2.7, fov=22))
 
 
-def parado(m, saida, tmp, seg=4.5, w=1280, h=720, fps=24, desde=58.9):
+def parado(m, saida, tmp, seg=4.5, w=1280, h=720, fps=30, desde=58.9):
     n0 = int(desde * fps); n = int(seg * fps); q = P.quadros(os.path.join(tmp, 'parado.f32'), v=0, n=n0 + n, fps=fps)
     lampada.mira(LUZ, -62, 6); return barro.filme(saida, lambda i: [veste(m, q, n0 + i), terra(q['w'][0], -3.3, 3.3, -3.3, 3.3, .04, 3.2)], n, fps, w, h, 96, 560, giro=-62, alto=6, nome=LUZ, alvo=(0, 1.0, .18), campo=2.5, fov=18)
 

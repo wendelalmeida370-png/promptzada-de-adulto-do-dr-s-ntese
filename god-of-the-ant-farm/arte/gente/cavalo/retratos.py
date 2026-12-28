@@ -12,5 +12,5 @@ if __name__ == '__main__':
     for n in so:
         if n not in FOTOS: continue
         q = {'nome': 'sela', **FOTOS[n]}; lampada.mira(q['nome'], q['giro'], q['alto'], q.pop('lamp', None))  # (the studio's fire burns below the lens: a floor would hide the legs from it)
-        barro.Cena([m] + ([] if n == 'fogo' else [barro.chao(-1.6, 1.6, -1.9, 2.2, .03)]), dirs, int(k.get('res', 1400))).foto(**q).save(os.path.join(r[1], n + '.jpg'), quality=93); print(n, '%.0f s' % (time.time() - t), flush=True)
+        barro.Cena([m] + ([] if n == 'fogo' else [lampada.chao()]), dirs, int(k.get('res', 1400))).foto(**q).save(os.path.join(r[1], n + '.jpg'), quality=93); print(n, '%.0f s' % (time.time() - t), flush=True)
     if 'folha' in so: lampada.mira(); barro.folha(os.path.join(r[1], 'folha.jpg'), [('', m)], lado=430, dirs=dirs, campo=2.5, alvo=(0, 1.02, .1), prop=1.0); print('folha', '%.0f s' % (time.time() - t))

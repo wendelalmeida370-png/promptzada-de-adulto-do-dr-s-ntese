@@ -2,7 +2,8 @@
 The sculpture itself says both. Each mass of the form knows the bones that carry it, so a point of the skin follows the masses it lies on, spread over a
 few centimetres (skin is not nailed to the flesh). And the masses, posed and grown together again, are the horse sculpted in that pose: where the turned skin
 departs from it (point of the shoulder, stifle, throat, flank) the difference is learnt over many moments of the three gaits, as a few shapes that the joints' angles call.
-    VENV/bin/python arte/gente/cavalo/pele.py faz PASTA [h=.0034]       -> PASTA/cavalo-estudio.npz (fine), PASTA/cavalo-pagina.npz (for a page), and the page's own cavalo-pagina.bin + .json
+    VENV/bin/python arte/gente/cavalo/pele.py faz PASTA [h=.0034]       -> PASTA/cavalo-estudio.npz (fine), PASTA/cavalo-pagina.npz (for a page), and the page's own cavalo-pagina.bin + .json (pagina.js opens them)
+    VENV/bin/python arte/gente/cavalo/pele.py confere PASTA             the page's file dressed by pagina.js against the same frames dressed here
 """
 import json, math, os, subprocess, sys, time
 import numpy as np
@@ -46,7 +47,17 @@ def pesos_pele(v, f, L, tau=.007, carnuda=.042, justa=.010, larga=.062):
     W /= W.sum(1, keepdims=True); A = _vizinhos(f, len(v)); f = np.asarray(f); aresta = np.linalg.norm(v[f] - v[np.roll(f, -1, 1)], axis=2).mean(); carne = C.seco(L, C.ESQ.quadros({}), v)
     perna = np.clip((v[:, 1] - .62) / .25, 0, 1); casco = np.clip((v[:, 1] - .075) / .05, .0, 1); cab = np.linalg.norm(v - np.array(C.H(.30, -.05)), axis=1) < .34; dentro = np.exp(-((v[:, 1] - 1.0) / .13) ** 2 - ((v[:, 2] + .50) / .15) ** 2) * np.clip((.125 - np.abs(v[:, 0])) / .05, 0, 1); flanco = np.exp(-((v[:, 1] - 1.0) / .11) ** 2 - ((v[:, 2] + .26) / .10) ** 2) * (np.abs(v[:, 0]) > .10); k = (justa ** 2 + (carnuda ** 2 + (larga ** 2 - carnuda ** 2) * np.maximum(dentro, flanco) - justa ** 2) * (carne * perna) ** 1.5) * casco; k = np.where(cab, justa ** 2, k); n = max(int(larga ** 2 / (.25 * aresta ** 2) + .5), 1); k = (.5 * np.sqrt(k / larga ** 2))[:, None].astype(F32)
     for _ in range(n): W += k * (A @ W - W)
-    return W
+    return nas_palpebras(v, W)
+
+
+def palpebras(p):
+    """The upper lids (p: at the bind). They go round the globe: how much of the lid's turn each point takes (all of it at the rim, midway between the corners; none at the corners, none at the fold under the brow, none on the lower lid), and what the straight blend of two turns would lose of its distance from the globe (metres, eyes shut), with the way it lies."""
+    G = C.H(C.OLHO['s'], C.OLHO['t'], C.OLHO['x']); q = np.c_[np.abs(p[:, 0]), p[:, 1:]] - G; i, j, h = q @ C.OE1, q @ C.OE2, q[:, 0]; r = np.linalg.norm(q, axis=1); ro = np.hypot(j, h); te = np.arctan2(j, h); a = np.clip(1 - np.abs((i - .0005) / .0236) ** 1.9, 0, 1) ** (1 / 1.8); cima, baixo = np.arcsin(.0163 * a / .0262), np.arcsin(.0139 * a / .0262); A = math.radians(70)
+    w = np.clip((cima + baixo) / A, 0, 1); f = np.clip((te - cima - .05) / np.maximum(1.42 - cima - .05, .1), 0, 1); w = w * (1 - f * f * (1.6 - .6 * f)) * (te > (cima - baixo) / 2) * np.clip((.041 - r) / .006, 0, 1) * (h > -.004); perde = ro * (1 - np.sqrt(np.maximum(1 - 2 * w * (1 - w) * (1 - math.cos(A)), 0)))
+    fora = (h[:, None] * np.array([1., 0, 0]) + j[:, None] * C.OE2) / np.maximum(ro, 1e-6)[:, None]; fora[:, 0] *= np.where(p[:, 0] < 0, -1, 1); return w, perde, fora
+def nas_palpebras(v, W):
+    """The lids' own share put in the table of who carries each point: the upper one turns, the lower one stays on the head."""
+    w = palpebras(v)[0].astype(F32); W = W.copy(); b = IDX['palpebraE'], IDX['palpebraD']; W[:, IDX['cabeca']] += W[:, b[0]] + W[:, b[1]]; W[:, b] = 0; g = np.flatnonzero(w > 0); W[g] *= (1 - w[g])[:, None]; W[g, np.where(v[g, 0] >= 0, *b)] = w[g]; return W
 
 
 def poucos(W, n):
@@ -67,7 +78,7 @@ def pesos_pelo(g):
     for k, w in ((0, 1 - u), (1, u)): sol[r, IDX['crina1'] + j + k] += w * (1 - z); sol[r, IDX['crina4'] + j + k] += w * z
     sol[esq] = 0; sol[esq, IDX['crinaE']] = 1; q = np.where(esq, sobe((m[a] - .004) / .080) * np.clip((.125 - np.abs(x - eu)) / .04, 0, 1), q)[:, None]; W[a] = raiz * (1 - q) + sol * q
     a = np.flatnonzero((d > 1.5) & (d < 2.5)); q = sobe(m[a] / .045); z = sobe((m[a] - .060) / .100); W[a, IDX['cabeca']] = 1 - q; W[a, IDX['topete1']] = q * (1 - z); W[a, IDX['topete2']] = q * z
-    a = (d > 3.5) & (d < 5); W[a & (g['v'][:, 0] >= 0), IDX['palpebraE']] = 1; W[a & (g['v'][:, 0] < 0), IDX['palpebraD']] = 1
+    a = np.flatnonzero((d > 3.5) & (d < 5)); w = palpebras(g['v'][a] - g['tg'][a] * m[a][:, None])[0]; W[a, IDX['cabeca']] = 1 - w; W[a, np.where(g['v'][a, 0] >= 0, IDX['palpebraE'], IDX['palpebraD'])] = w  # (a lash goes with the rim it grows on)
     a = np.flatnonzero((d > 2.5) & (d < 3.5)); y = np.array(C.RABO); e = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(y, axis=0), axis=1))]); x = g['t'][a] * e[-1]; c = np.clip(np.interp(x, e, np.arange(7)) - .5, -.5, 5); j = np.clip(np.floor(c).astype(int), 0, 4); u = np.clip(c - j, 0, 1); W[a, IDX['cauda1'] + j] = 1 - u; W[a, IDX['cauda1'] + j + 1] += u
     b = np.clip(-c, 0, .5); W[a] *= (1 - b)[:, None]; W[a, IDX['bacia']] += b
     return W
@@ -143,7 +154,7 @@ def obras(v, n, L):
         d = Campo([m for m in L if m.nome.rstrip("'") in nomes and m.sinal > 0 and m.tipo not in (ABRE, FECHA, RELEVO)]).mede(v); return np.exp(-np.maximum(d - .004, 0) ** 2 / larga ** 2)
     x, y, z = v.T; O = np.zeros((len(v), len(OBRA)), F32); lado = np.abs(n[:, 0])
     O[:, 0] = .009 * np.exp(-((z - .02) / .26) ** 2 - ((y - 1.10) / .20) ** 2) * lado - .012 * np.exp(-((z + .24) / .08) ** 2 - ((y - 1.17) / .13) ** 2) * lado  # (the ribs open, the flank falls in: then the other way)
-    s = np.abs(x)[:, None] * (1, 0, 0) + np.stack([0 * x, y, z], 1); q = s - np.array(C.H(.525, -.045, .040)); fora = nrm(v - np.stack([0 * x, y, z], 1) * 1.) ; O[:, 1] = .0080 * np.exp(-(q ** 2).sum(1) / .020 ** 2)
+    s = np.abs(x)[:, None] * (1, 0, 0) + np.stack([0 * x, y, z], 1); q = s - np.array(C.H(.525, -.045, .040)); fora = nrm(v - np.stack([0 * x, y, z], 1) * 1.) ; O[:, 1] = .0080 * np.exp(-(q ** 2).sum(1) / .020 ** 2); _, perde, r_ = palpebras(v); O[:, 2] = (perde * 1.06) * (n * r_).sum(1)
     for i, nomes, a, w in ((3, ('peitoral', 'braquiocefalico'), .007, .018), (4, ('triceps-longo', 'triceps-lateral'), .014, .020), (5, ('gluteo', 'biceps-femoral', 'semitendinoso', 'fascia-lata'), .016, .024), (6, ('perna', 'gastrocnemio', 'extensor-longo'), .006, .014)): O[:, i] = a * perto(nomes, w)
     O[:, 3] *= _liso(z, .50, .60) * (1 - _liso(y, 1.16, 1.36)); O[:, 5] *= _liso(y, .80, 1.0); O[:, 6] *= _liso(y, .62, .74) * (1 - _liso(y, .92, 1.0))
     O[:, 7] = -.040 * (1 - _liso(y, .90, 1.12)) * _liso(y, .70, .80) * np.exp(-((z + .02) / .25) ** 4) * np.maximum(-n[:, 1], 0) ** .5 * _liso(z, -.34, -.16) * (1 - _liso(z, .22, .36))
@@ -174,7 +185,7 @@ def veste(m, R, t, ajuste=None):
     v = m['v'].astype(float).copy(); q = dobras(R)
     for r, (_, bs) in enumerate(REGIOES): g = m['_g'][r]; v[g] += np.einsum('k,nkj->nj', chamada(q, bs) @ m['cham%d' % r], m['F'][g])
     if ajuste is not None:
-        a = np.asarray(ajuste); p = m['partes'][0]; O = m['O'][:p]; e = m['v'][:p, 0] >= 0; ld = lambda k: np.where(e, a[k], a[k + 1]); d = O[:, 0] * (a[0] - .3) * 1.4 + O[:, 1] * a[1] + O[:, 3] * (ld(4) - .15) * 1.5 + O[:, 4] * (ld(6) - .15) * 1.5 + O[:, 5] * (ld(8) - .15) * 1.5 + O[:, 6] * (ld(10) - .15) * 1.5 + O[:, 7] * a[12] + O[:, 8] * (a[13] if len(a) > 13 else 0) + O[:, 9] * np.where(e, *[np.clip((-q[IDX['femur' + l]] - .20) / .38, 0, 1) for l in 'ED']) + O[:, 10] * np.where(e, *[np.clip((q[IDX['tibia' + l]] - .45) / .6, 0, 1) * np.clip((q[IDX['femur' + l]] + .35) / .35, 0, 1) for l in 'ED']); v[:p] += d[:, None] * m['n0'][:p]
+        a = np.asarray(ajuste); p = m['partes'][0]; O = m['O'][:p]; e = m['v'][:p, 0] >= 0; ld = lambda k: np.where(e, a[k], a[k + 1]); d = O[:, 0] * (a[0] - .3) * 1.4 + O[:, 1] * a[1] + O[:, 2] * np.where(e, a[2], a[3]) + O[:, 3] * (ld(4) - .15) * 1.5 + O[:, 4] * (ld(6) - .15) * 1.5 + O[:, 5] * (ld(8) - .15) * 1.5 + O[:, 6] * (ld(10) - .15) * 1.5 + O[:, 7] * a[12] + O[:, 8] * (a[13] if len(a) > 13 else 0) + O[:, 9] * np.where(e, *[np.clip((-q[IDX['femur' + l]] - .20) / .38, 0, 1) for l in 'ED']) + O[:, 10] * np.where(e, *[np.clip((q[IDX['tibia' + l]] - .45) / .6, 0, 1) * np.clip((q[IDX['femur' + l]] + .35) / .35, 0, 1) for l in 'ED']); v[:p] += d[:, None] * m['n0'][:p]
     T = mistura(m['_W'], R, t); V = leva(v, T); n1 = barro.normais(V, m['f'], 0); gira = lambda a: np.einsum('nij,nj->ni', T[:, :9].reshape(-1, 3, 3), a.astype(float)); r = dict(v=V, f=m['f'], n=nrm(n1 + gira(m['n'] - m['n0'])), c=m['c'], k=m['k']); return r if 'tg' not in m else dict(r, tg=gira(m['tg']), lg=gira(m['lg']))
 
 
@@ -184,13 +195,13 @@ def faz(pasta, h=.0034, tmp=None, pele=130000, pagina=18450):
     guarda = os.path.join(tmp, 'forma-%g.npz' % h); c = Campo(L, M)
     if not os.path.exists(guarda): g, _, _ = C.esculpe(.006, {}); W0 = pesos_pele(g['v'], g['f'], L); fina, _, _ = C.esculpe(h, {}); np.savez(guarda, W0=W0.astype(np.float16), **{'g_' + a: g[a] for a in 'vfnc'}, **{'f_' + a: fina[a] for a in 'vfnc'})  # (kept: throw it away when the sculpture changes)
     z = np.load(guarda); W0 = z['W0'].astype(F32); g, fina = [{a: z[q + a] for a in 'vfnc'} for q in ('g_', 'f_')]; fala('the skin at the bind, %d points' % len(fina['v'])); ol = C.globos(M)
-    poupar = C.poupa(fina, M); est = C.alisa(C.reduz(fina, pele, poupar), M, fina='alisa'); W, = _passa(g, est['v'], est['n'], W0); W /= W.sum(1, keepdims=True); fala('the studio\'s skin: %d points, %d triangles' % (len(est['v']), len(est['f'])))
+    poupar = C.poupa(fina, M); est = C.alisa(C.reduz(fina, pele, poupar), M, fina='alisa'); W, = _passa(g, est['v'], est['n'], W0); W = nas_palpebras(est['v'], W / W.sum(1, keepdims=True)); fala('the studio\'s skin: %d points, %d triangles' % (len(est['v']), len(est['f'])))
     guarda = os.path.join(tmp, 'licao-%d.npz' % pele)
     if not os.path.exists(guarda): reg, F, cham = aprende(est['v'], est['f'], W, L, tmp); np.savez(guarda, v=est['v'], reg=reg, F=F, cham=np.array(cham, object))
     z = np.load(guarda, allow_pickle=True); assert len(z['v']) == len(est['v']) and np.abs(z['v'] - est['v']).max() < 1e-6, 'the lesson kept is of another sculpture'; reg, F, cham = z['reg'], z['F'], [np.array(q, float) for q in z['cham']]; O = obras(est['v'], est['n'], L); fala('the corrections')
     a = junta(est, ol, [C.de_pelo(q) for q in C.pelos(c, M, m=30, so=13, q=3)], W, reg, F, cham, O, 8); np.savez_compressed(os.path.join(pasta, 'cavalo-estudio.npz'), **a); fala('the studio\'s model: %d points, %d triangles' % (len(a['v']), len(a['f'])))
     # the page's
-    pag = C.alisa(C.reduz(fina, pagina, poupar), M, 6); w, f2, o2 = _passa(est, pag['v'], pag['n'], W, F, O); from scipy.spatial import cKDTree; r2 = reg[cKDTree(est['v']).query(pag['v'])[1]]; w /= w.sum(1, keepdims=True); ol2 = [_olho_simples(q) for q in ol]; pe2 = [C.de_pelo(q) for q in C.pelos(c, M, m=4, so=7, q=3)]; fala('hair for a page: %s triangles' % [len(_tri(q['f'])) for q in pe2])
+    pag = C.alisa(C.reduz(fina, pagina, poupar), M, 6); w, f2, o2 = _passa(est, pag['v'], pag['n'], W, F, O); from scipy.spatial import cKDTree; r2 = reg[cKDTree(est['v']).query(pag['v'])[1]]; w = nas_palpebras(pag['v'], w / w.sum(1, keepdims=True)); o2[:, 2] = obras(pag['v'], pag['n'], L)[:, 2]; ol2 = [_olho_simples(q) for q in ol]; pe2 = [C.de_pelo(q) for q in C.pelos(c, M, m=4, so=7, q=3)]; fala('hair for a page: %s triangles' % [len(_tri(q['f'])) for q in pe2])
     b = junta(pag, ol2, pe2, w, r2, f2, cham, o2, 4); assert len(b['f']) <= 30000, len(b['f']); np.savez_compressed(os.path.join(pasta, 'cavalo-pagina.npz'), **b); escreve_pagina(pasta, b); fala('the page\'s model: %d points, %d triangles' % (len(b['v']), len(b['f'])))
 
 
@@ -201,10 +212,18 @@ def _olho_simples(q, passo=4):
 
 def escreve_pagina(pasta, m):
     """The page's file: a .bin of plain arrays and a .json that says where each begins."""
-    p = lambda a, e: np.clip(np.round(a * e), -32767, 32767).astype('<i2'); partes = [('v', p(m['v'], 12000), 'i16 /12000 m'), ('n', np.clip(np.round(m['n'] * 127), -127, 127).astype('i1'), 'i8 /127'), ('c', np.clip(np.round(m['c'] * 255), 0, 255).astype('u1'), 'u8 /255'), ('i', m['i'].astype('u1'), 'u8 bone'), ('w', np.clip(np.round(m['w'] * 255), 0, 255).astype('u1'), 'u8 /255'), ('reg', m['reg'], 'u8 region of the corrections (255: none)'), ('F', p(m['F'].reshape(len(m['v']), -1), 400000), 'i16 /400000 m: %d shapes' % FORMAS), ('O', p(m['O'], 1e6), 'i16 /1e6 m: the works, along the normal; the last two are called by the thigh and the shin (their turns on their fathers, radians): nadega clamp((-femur - .20) / .38); corvejao clamp((tibia - .45) / .6) * clamp((femur + .35) / .35)'), ('f', m['f'].astype('<u2'), 'u16')]
+    p = lambda a, e: np.clip(np.round(a * e), -32767, 32767).astype('<i2'); partes = [('v', p(m['v'], 12000), 'i16 /12000 m'), ('n', np.clip(np.round(m['n'] * 127), -127, 127).astype('i1'), 'i8 /127'), ('c', np.clip(np.round(m['c'] * 255), 0, 255).astype('u1'), 'u8 /255'), ('k', np.clip(np.round(m['k'] * 255), 0, 255).astype('u1'), 'u8 /255: how rough; a fifth or less is water'), ('tg', np.clip(np.round(m['tg'] * 127), -127, 127).astype('i1'), 'i8 /127: the way the hair runs (nothing on the skin)'), ('i', m['i'].astype('u1'), 'u8 bone'), ('w', np.clip(np.round(m['w'] * 255), 0, 255).astype('u1'), 'u8 /255'), ('reg', m['reg'], 'u8 region of the corrections (255: none)'), ('F', p(m['F'].reshape(len(m['v']), -1), 400000), 'i16 /400000 m: %d shapes' % FORMAS), ('O', p(m['O'], 1e6), 'i16 /1e6 m: the works, along the normal (pisca: ajuste[2] at the left, x >= 0, ajuste[3] at the right); the last two are called by the thigh and the shin (their turns on their fathers, radians): nadega clamp((-femur - .20) / .38); corvejao clamp((tibia - .45) / .6) * clamp((femur + .35) / .35)'), ('f', m['f'].astype('<u2'), 'u16')]
     o, B, j = 0, [], dict(pontos=len(m['v']), triangulos=len(m['f']), ossos=NOMES, regioes=[bs for _, bs in REGIOES], chamadas=[m['cham%d' % r].round(5).tolist() for r in range(5)], obras=OBRA, listas={})
     for n, a, t in partes: a = np.ascontiguousarray(a); b = a.tobytes(); b += b'\0' * (-len(b) % 4); j['listas'][n] = dict(inicio=o, por=int(a.size // len(a)), quantos=len(a), tipo=t); o += len(b); B.append(b)
     open(os.path.join(pasta, 'cavalo-pagina.bin'), 'wb').write(b''.join(B)); json.dump(j, open(os.path.join(pasta, 'cavalo-pagina.json'), 'w'), separators=(',', ':'))
+
+
+def confere(pasta, tmp=None):
+    """The page's file, opened and dressed by pagina.js, against the same frames dressed here: they may differ by what the whole numbers round off, less than a millimetre."""
+    tmp = tmp or pasta; m = abre(os.path.join(pasta, 'cavalo-pagina.npz')); mau = 0
+    for v, n, fps in ((0, 4, 3), (1.7, 5, 6), (3.6, 5, 9), (11, 5, 12)):
+        a = os.path.join(tmp, 'confere.f32'); q = quadros(a, v=v, n=n, fps=fps); fala = subprocess.run(['node', os.path.join(AQUI, 'pagina.js'), pasta, a, a + '.v'], check=True, capture_output=True, text=True).stdout.strip(); J = np.fromfile(a + '.v', F32).reshape(n, -1, 3); d = max(np.linalg.norm(veste(m, q['R'][i], q['t'][i], q['ajuste'][i])['v'] - J[i], axis=1).max() for i in range(n)); mau += d > .001; print('%4.1f m/s: greatest difference %.2f mm; %s%s' % (v, d * 1e3, fala, '   <<' if d > .001 else ''))
+    return mau
 
 
 def abre(arquivo): z = np.load(arquivo); return {k: z[k] for k in z.files}
@@ -213,3 +232,4 @@ def abre(arquivo): z = np.load(arquivo); return {k: z[k] for k in z.files}
 if __name__ == '__main__':
     k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]
     if r[0] == 'faz': faz(r[1], float(k.get('h', .0034)))
+    if r[0] == 'confere': sys.exit(1 if confere(r[1], k.get('tmp')) else 0)

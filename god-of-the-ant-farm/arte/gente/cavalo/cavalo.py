@@ -72,7 +72,7 @@ def tronco():
 
 PESCOCO = [(0, 1), (.17, .985), (.28, .90), (.44, .62), (.69, .22), (.92, -.16), (1, -.42), (.94, -.66), (.73, -.85), (.42, -.965), (0, -1)]
 def pescoco():
-    est = [ombro_a_ombro((1.476, .33), (.99, .715), PESCOCO, .146), ombro_a_ombro((1.502, .44), (1.11, .768), PESCOCO, .114), ombro_a_ombro((1.556, .530), (1.250, .784), PESCOCO, .090), ombro_a_ombro((1.706, .614), (1.393, .811), PESCOCO, .077), ombro_a_ombro((1.846, .727), (1.514, .850), PESCOCO, .073),
+    est = [ombro_a_ombro((1.476, .33), (1.004, .686), PESCOCO, .146), ombro_a_ombro((1.500, .44), (1.128, .745), PESCOCO, .114), ombro_a_ombro((1.554, .530), (1.262, .768), PESCOCO, .090), ombro_a_ombro((1.706, .614), (1.393, .811), PESCOCO, .077), ombro_a_ombro((1.846, .727), (1.514, .850), PESCOCO, .073),
            ombro_a_ombro((1.944, .852), (1.646, .892), PESCOCO, .067), ombro_a_ombro((1.982, .950), (1.752, .920), PESCOCO, .064), ombro_a_ombro((1.968, 1.014), (1.775, .974), PESCOCO, .058)]
     return loft('pescoco', est, ['torax2', 'torax2:.6 pescoco1:.4', 'pescoco1', 'pescoco2', 'pescoco3', 'pescoco4', 'pescoco4:.5 cabeca:.5', 'cabeca'], k=.085)
 
@@ -82,23 +82,24 @@ def tronco_massas():
     # the neck: the splenius and the rhomboid above, the long arm-to-head band, the breast-to-jaw band under it (between the two, the vein's furrow), the serratus before the blade
     a(musculo('esplenio', [(.016, 1.455, .455, .010, .035), (.030, 1.555, .555, .018, .065), (.037, 1.655, .645, .022, .082), (.037, 1.76, .738, .022, .085), (.034, 1.87, .850, .018, .07), (.034, 1.93, .95, .010, .040)], ['torax2', 'pescoco1', 'pescoco1:.5 pescoco2:.5', 'pescoco2:.5 pescoco3:.5', 'pescoco3:.5 pescoco4:.5', 'pescoco4'], k=.10))
     a(musculo('serratil-cervical', [(.090, 1.30, .53, .02, .07), (.070, 1.42, .62, .026, .080), (.052, 1.55, .715, .020, .062), (.045, 1.66, .80, .012, .04)], ['torax2', 'pescoco1', 'pescoco2', 'pescoco3'], k=.10))
-    a(musculo('braquiocefalico', [(.056, 1.86, .985, .010, .022), (.055, 1.72, .915, .013, .040), (.057, 1.56, .848, .014, .052), (.072, 1.39, .785, .018, .060), (.100, 1.22, .740, .024, .066), (.130, 1.09, .705, .024, .060), (.140, .98, .662, .014, .044)], ['cabeca', 'pescoco4', 'pescoco3', 'pescoco2', 'pescoco1', 'torax2', 'umeroE'], fora=(1, 0, .45), k=.055))
-    a(musculo('esternocefalico', [(.044, 1.735, .968, .007, .014), (.036, 1.635, .917, .013, .028), (.034, 1.475, .871, .019, .041), (.036, 1.32, .829, .020, .043), (.030, 1.17, .784, .014, .032), (.015, 1.08, .738, .008, .020)], ['cabeca', 'pescoco4', 'pescoco3', 'pescoco2', 'pescoco1', 'torax2'], fora=(.7, 0, .7), k=.055))
+    a(musculo('braquiocefalico', [(.056, 1.86, .985, .010, .022), (.055, 1.72, .915, .013, .040), (.057, 1.56, .848, .014, .052), (.072, 1.39, .785, .018, .060), (.100, 1.22, .740, .024, .066), (.130, 1.09, .698, .024, .060), (.140, .98, .656, .014, .044)], ['cabeca', 'pescoco4', 'pescoco3', 'pescoco2', 'pescoco1', 'torax2', 'umeroE'], fora=(1, 0, .45), k=.055))
+    a(musculo('esternocefalico', [(.044, 1.735, .968, .007, .014), (.036, 1.635, .917, .013, .028), (.034, 1.475, .869, .020, .042), (.031, 1.32, .820, .022, .044), (.025, 1.17, .766, .016, .034), (.014, 1.08, .722, .008, .020)], ['cabeca', 'pescoco4', 'pescoco3', 'pescoco2', 'pescoco1', 'torax2'], fora=(.7, 0, .7), k=.055))
     a(relevo('sulco-da-jugular', [(.056, 1.68, .930, -.0004, .010), (.056, 1.59, .893, -.0045, .011), (.056, 1.47, .850, -.0070, .012), (.062, 1.35, .812, -.0060, .012), (.075, 1.22, .772, -.0006, .012)], ['pescoco4', 'pescoco3', 'pescoco2', 'pescoco1', 'torax2'], proj=(-1, 0, -.5)))
-    a(corda('traqueia', [(0, 1.755, .928, .026), (0, 1.635, .884, .029), (0, 1.485, .842, .030), (0, 1.33, .801, .031), (0, 1.18, .752, .032), (0, 1.07, .690, .028)], ['pescoco4', 'pescoco4', 'pescoco3', 'pescoco2', 'pescoco1', 'torax2'], k=.045))
+    a(corda('traqueia', [(0, 1.755, .928, .025), (0, 1.635, .884, .028), (0, 1.485, .838, .029), (0, 1.33, .786, .030), (0, 1.18, .724, .030), (0, 1.07, .655, .027)], ['pescoco4', 'pescoco4', 'pescoco3', 'pescoco2', 'pescoco1', 'torax2'], k=.045))
     a(musculo('parotida', [(.052, 1.880, .978, .008, .026), (.050, 1.81, .964, .013, .038), (.042, 1.735, .955, .014, .038), (.028, 1.67, .940, .010, .030)], 'cabeca:.5 pescoco4:.5', k=.04))
     a(musculo('asa-do-atlas', [(.040, 1.945, 1.005, .006, .016), (.052, 1.915, .985, .013, .020), (.055, 1.880, .968, .012, .018), (.046, 1.850, .955, .004, .012)], 'cabeca:.4 pescoco4:.6', k=.035))
-    a(ovo('peito-base', (0, 1.02, .625), (.135, .150, .090), 'torax2', k=.05))
+    a(ovo('peito-base', (0, 1.02, .612), (.135, .150, .090), 'torax2', k=.05))
     # the breast: two masses, a furrow between them
-    a(ovo('manubrio', (0, 1.075, .715), (.016, .030, .016), 'torax2', k=.030))
-    a(musculo('peitoral', [(.030, 1.140, .684, .016, .030), (.058, 1.070, .698, .042, .054), (.086, .990, .682, .046, .058), (.108, .910, .634, .038, .054), (.118, .835, .575, .024, .042), (.116, .76, .540, .010, .026)], ['torax2', 'torax2', 'torax2:.85 umeroE:.15', 'torax2:.65 umeroE:.35', 'torax2:.35 umeroE:.3 antebracoE:.35', 'antebracoE'], fora=(.25, 0, 1), k=.040))
+    a(ovo('manubrio', (0, 1.075, .698), (.016, .030, .016), 'torax2', k=.030))
+    a(ovo('fossa-da-jugular', (.060, 1.155, .682), (.036, .062, .034), 'torax2', k=.050))  # (where the vein goes into the breast, a hollow and not a pit)
+    a(musculo('peitoral', [(.030, 1.140, .674, .016, .030), (.058, 1.070, .688, .042, .054), (.086, .990, .675, .046, .058), (.108, .910, .634, .038, .054), (.118, .835, .575, .024, .042), (.116, .76, .540, .010, .026)], ['torax2', 'torax2', 'torax2:.85 umeroE:.15', 'torax2:.65 umeroE:.35', 'torax2:.35 umeroE:.3 antebracoE:.35', 'antebracoE'], fora=(.25, 0, 1), k=.040))
     a(relevo('sulco-do-peito', [(.0, 1.10, .74, -.0010, .013), (.0, 1.04, .74, -.0090, .015), (.0, .96, .71, -.0120, .016), (.0, .88, .65, -.0040, .016)], 'torax2', proj=(0, 0, -1)))
-    a(relevo('prega-do-braco', [(.115, 1.04, .72, -.0005, .010), (.128, .965, .69, -.0025, .012), (.140, .90, .64, -.0030, .012), (.146, .85, .60, -.0005, .009)], 'umeroE', proj=(0, 0, -1)))
+    a(relevo('prega-do-braco', [(.112, 1.02, .72, -.0002, .014), (.126, .955, .69, -.0008, .015), (.139, .895, .64, -.0028, .013), (.146, .85, .60, -.0005, .010)], 'umeroE', proj=(0, 0, -1)))
     # the shoulder: the blade under two muscles, its spine between them, the point, the arm's three heads
     a(musculo('espadua', [(.066, 1.395, .372, .016, .05), (.090, 1.33, .392, .038, .10), (.122, 1.22, .430, .058, .14), (.140, 1.06, .510, .064, .150), (.142, .94, .520, .056, .115)], ['escapulaE', 'escapulaE', 'escapulaE', 'escapulaE:.5 umeroE:.5', 'umeroE'], k=.085))
     a(musculo('supraespinal', [(.062, 1.42, .405, .008, .022), (.094, 1.33, .480, .020, .040), (.120, 1.21, .560, .030, .050), (.136, 1.10, .628, .032, .050), (.140, 1.03, .672, .022, .038)], 'escapulaE', fora=(1, .15, .35), k=.040))
     a(musculo('infraespinal', [(.056, 1.405, .330, .008, .035), (.114, 1.31, .388, .024, .054), (.150, 1.20, .450, .030, .056), (.158, 1.09, .540, .028, .038), (.156, 1.01, .610, .014, .028)], 'escapulaE', fora=(1, .2, 0), k=.055))
-    a(ovo('ponta-do-ombro', (.147, 1.036, .680), (.036, .046, .041), 'umeroE', k=.034))
+    a(ovo('ponta-do-ombro', (.145, 1.036, .671), (.040, .056, .044), 'umeroE', k=.060))
     a(musculo('deltoide', [(.150, 1.22, .400, .008, .022), (.170, 1.13, .450, .016, .036), (.182, 1.04, .515, .017, .036), (.178, .95, .570, .010, .022)], ['escapulaE', 'escapulaE:.7 ombroE:.3', 'umeroE:.6 ombroE:.4', 'umeroE'], k=.035))
     a(musculo('triceps-longo', [(.100, 1.33, .275, .006, .035), (.146, 1.23, .300, .028, .066), (.170, 1.11, .350, .040, .078), (.174, .99, .396, .034, .062), (.160, .885, .420, .014, .026)], ['escapulaE', 'escapulaE', 'escapulaE:.45 ombroE:.2 antebracoE:.35', 'escapulaE:.2 umeroE:.15 ombroE:.25 antebracoE:.4', 'antebracoE'], k=.085))
     a(musculo('triceps-lateral', [(.168, 1.10, .455, .010, .030), (.180, 1.03, .470, .020, .050), (.180, .95, .462, .021, .046), (.164, .880, .432, .010, .022)], ['umeroE', 'umeroE', 'umeroE', 'antebracoE'], k=.040))
@@ -231,7 +232,7 @@ def cabeca():
     a(fecha('queixada', k=.006)); a(relevo('filtro', [(*H(.548, -.036, 0), -.0002, .005), (*H(.568, -.055, 0), -.0030, .0046), (*H(.586, -.085, 0), -.0034, .0042), (*H(.590, -.100, 0), -.0010, .004)], 'focinho', proj=-Hn - .6 * Hd))
     return m
 
-OLHO = dict(s=.246, t=-.056, x=.0765, r=.0240)  # (the globe: its centre in the head's frame, its radius)
+OLHO = dict(s=.246, t=-.056, x=.0770, r=.0251)  # (the globe: its centre in the head's frame, its radius)
 OE1, OE2 = .848 * Hd + .530 * Hn, -.530 * Hd + .848 * Hn  # (the eye's own axes: toward its inner corner, low and forward, eighteen degrees under the level; and up across the opening)
 def cabeca_lados():
     m = []; a = m.append; G = H(OLHO['s'], OLHO['t'], OLHO['x']); lado = -np.array(X, float); E = lambda i, j, x=0.: G + OE1 * i + OE2 * j + np.array([x, 0, 0])
@@ -240,16 +241,16 @@ def cabeca_lados():
     a(corda('zigoma', [(*H(.088, -.076, .058), .009), (*H(.130, -.067, .0665), .0095), (*H(.172, -.057, .0725), .010), (*H(.212, -.047, .0745), .011)], 'cabeca', k=.036)); a(ovo('junta-da-queixada', H(.088, -.080, .058), (.017, .016, .014), 'cabeca', eixos=[Hd, Hn, X], k=.034))
     a(relevo('oco-do-olho', [H(.158, -.014, .066), H(.182, -.012, .070), H(.200, -.010, .070)], 'cabeca', h=-.0042, w=.018, proj=-Hn - 1.2 * np.array(X)))
     # the eye: a shell over the globe, cut open as an almond — the lids are what the cut leaves —; the brow's bone only above and behind; a fold over the upper lid, a small flesh in the inner corner
-    a(ovo('orbita', E(0, .003, -.0115), (.046, .037, .0325), 'cabeca', eixos=[OE1, OE2, X], k=.020))
-    a(ovo('palpebras', E(.001, .0015, .0016), (.0275, .0262, .0262), 'palpebraE', eixos=[OE1, OE2, X], k=.010))
-    a(corda('palpebra-de-cima', [(*E(-.0235, -.0005, .0115), .0030), (*E(-.0165, .0108, .0195), .0042), (*E(-.004, .0150, .0222), .0048), (*E(.0080, .0140, .0218), .0045), (*E(.0185, .0075, .0175), .0036), (*E(.0265, -.0015, .0095), .0024)], 'palpebraE', k=.006))
-    a(corda('palpebra-de-baixo', [(*E(-.0245, -.0020, .0105), .0026), (*E(-.0170, -.0095, .0185), .0034), (*E(-.0060, -.0142, .0216), .0038), (*E(.0060, -.0142, .0216), .0038), (*E(.0160, -.0100, .0188), .0034), (*E(.0245, -.0030, .0120), .0026)], 'palpebraE', k=.006))  # (the lower lid's rim: without it the lid is thinner than the net and the globe breaks through)
-    a(relevo('dobra-da-palpebra', [(*E(-.024, .010, .03), -.0004, .003), (*E(-.014, .0225, .03), -.0030, .0030), (*E(.001, .0270, .03), -.0034, .0032), (*E(.016, .0215, .03), -.0028, .0030), (*E(.027, .0100, .03), -.0004, .003)], 'cabeca', proj=lado))
-    a(relevo('dobra-de-baixo', [(*E(-.018, -.019, .03), -.0002, .003), (*E(.000, -.0235, .03), -.0016, .0032), (*E(.018, -.0185, .03), -.0002, .003)], 'cabeca', proj=lado))
-    a(musculo('fenda-do-olho', [(*E(.0005, 0, .002), .0116, .0118, .0226, .0214, (1.8, 1.7, 1.8, 2.0)), (*E(.0005, 0, .012), .0116, .0118, .0226, .0214, (1.8, 1.7, 1.8, 2.0)), (*E(.0005, 0, .040), .0128, .0130, .0241, .0228, (1.8, 1.7, 1.8, 2.0))], 'palpebraE', fora=OE2, lat=OE1, tampa=0, k=.0022, sinal=-1, passo=.004))
-    a(ovo('soquete', G, (OLHO['r'] - .0004,) * 3, 'cabeca', k=.0015, sinal=-1)); a(ovo('caruncula', E(.0205, -.0010, .0125), (.0042, .0030, .0036), 'cabeca', eixos=[OE1, OE2, X], k=.002))
-    a(relevo('arcada', [(*E(.026, .022, .02), .0010, .010), (*E(.008, .036, .02), .0055, .0095), (*E(-.014, .036, .02), .0070, .0095), (*E(-.033, .021, .02), .0060, .010), (*E(-.042, .002, .02), .0025, .010)], 'cabeca', proj=-Hn - 1.6 * np.array(X)))
-    a(relevo('lagrimal', [(*E(.0275, -.004, .02), -.0022, .0040), (*E(.036, -.010, .02), -.0030, .0048), (*E(.050, -.018, .02), -.0003, .006)], 'cabeca', proj=lado))
+    a(ovo('orbita', E(0, .004, -.0115), (.048, .040, .0325), 'cabeca', eixos=[OE1, OE2, X], k=.020))
+    a(ovo('palpebras', E(.001, .0022, .0016), (.0290, .0278, .0272), 'palpebraE', eixos=[OE1, OE2, X], k=.010))
+    a(corda('palpebra-de-cima', [(*E(-.0250, -.0004, .0118), .0030), (*E(-.0195, .0118, .0157), .0042), (*E(-.0072, .0184, .0198), .0048), (*E(.0052, .0186, .0204), .0046), (*E(.0178, .0122, .0176), .0038), (*E(.0272, -.0012, .0100), .0024)], 'palpebraE', k=.006))
+    a(corda('palpebra-de-baixo', [(*E(-.0255, -.0018, .0110), .0026), (*E(-.0182, -.0112, .0172), .0034), (*E(-.0064, -.0162, .0216), .0038), (*E(.0060, -.0163, .0217), .0038), (*E(.0168, -.0116, .0186), .0034), (*E(.0255, -.0028, .0120), .0026)], 'palpebraE', k=.006))  # (the lower lid's rim: without it the lid is thinner than the net and the globe breaks through)
+    a(relevo('dobra-da-palpebra', [(*E(-.026, .0115, .03), -.0004, .004), (*E(-.0152, .0254, .03), -.0024, .0044), (*E(.001, .0304, .03), -.0029, .0048), (*E(.0172, .0246, .03), -.0022, .0044), (*E(.0284, .0112, .03), -.0004, .004)], 'cabeca', proj=lado))
+    a(relevo('dobra-de-baixo', [(*E(-.019, -.0208, .03), -.0002, .003), (*E(.000, -.0258, .03), -.0018, .0032), (*E(.019, -.0202, .03), -.0002, .003)], 'cabeca', proj=lado))
+    a(musculo('fenda-do-olho', [(*E(.0005, 0, .002), .0163, .0139, .0240, .0230, (1.8, 1.8, 1.9, 2.0)), (*E(.0005, 0, .012), .0163, .0139, .0240, .0230, (1.8, 1.8, 1.9, 2.0)), (*E(.0005, 0, .040), .0175, .0151, .0255, .0244, (1.8, 1.8, 1.9, 2.0))], 'palpebraE', fora=OE2, lat=OE1, tampa=0, k=.0022, sinal=-1, passo=.004))
+    a(ovo('soquete', G, (OLHO['r'] - .0004,) * 3, 'cabeca', k=.0015, sinal=-1)); a(ovo('caruncula', E(.0216, -.0012, .0118), (.0040, .0030, .0036), 'cabeca', eixos=[OE1, OE2, X], k=.002))
+    a(relevo('arcada', [(*E(.027, .025, .02), .0010, .010), (*E(.008, .0395, .02), .0055, .0095), (*E(-.014, .0395, .02), .0070, .0095), (*E(-.035, .0235, .02), .0060, .010), (*E(-.0445, .003, .02), .0025, .010)], 'cabeca', proj=-Hn - 1.6 * np.array(X)))
+    a(relevo('lagrimal', [(*E(.0288, -.0044, .02), -.0022, .0040), (*E(.0372, -.0104, .02), -.0030, .0048), (*E(.051, -.018, .02), -.0003, .006)], 'cabeca', proj=lado))
     # the crest of the face, straight and hard, side by side with the line of the nose; the cheek hollow under it; the veins, low
     a(relevo('crista-facial', [(*H(.262, -.099, .078), .0016, .0100), (*H(.300, -.096, .072), .0060, .0086), (*H(.345, -.092, .064), .0072, .0078), (*H(.385, -.088, .056), .0052, .0078), (*H(.415, -.085, .05), .0003, .009)], 'cabeca', proj=lado))
     a(relevo('sob-a-crista', [(*H(.300, -.118, .07), -.001, .014), (*H(.345, -.114, .06), -.0042, .015), (*H(.40, -.110, .05), -.002, .015)], 'cabeca', proj=lado))
@@ -333,7 +334,7 @@ def _entre(v, f, M, h, w_):
 def borda_do_olho(p):
     """1 on the lids' rims, 0 off them, along the almond of the opening (p: in the head's frame at the bind)."""
     G = H(OLHO['s'], OLHO['t'], OLHO['x']); q = np.c_[np.abs(p[:, 0]), p[:, 1:]] - G
-    r = np.sqrt((q @ OE1 / .0235) ** 2 + (q @ OE2 / .0165) ** 2); return np.clip((1.42 - r) / .40, 0, 1) * (np.linalg.norm(q, axis=1) < .045)
+    r = np.sqrt((q @ OE1 / .0246) ** 2 + ((q @ OE2 - .0012) / .0190) ** 2); return np.clip((1.40 - r) / .36, 0, 1) * (np.linalg.norm(q, axis=1) < .047)
 def esculpe(h=.004, pose='repouso', regiao=None, relevos=True, tensao=.010):
     """The horse as a model of the studio: v, f, n, c. regiao: (lo, hi) for a part alone, finer."""
     M = ESQ.quadros(POSES[pose] if isinstance(pose, str) else pose); L = massas(relevos); c = Campo(L, M); v, f, n = c.pele(h, *(regiao or (None, None)))
@@ -365,7 +366,7 @@ def globos(M):
     for sx, nome in ((1, 'cabeca'), (-1, 'cabeca')):
         a = np.concatenate([np.linspace(0, 1.1, 44, endpoint=False), np.linspace(1.1, math.pi, 8)]); b = np.linspace(0, 2 * math.pi, 64, endpoint=False); A, B = np.meshgrid(a, b, indexing='ij'); ax = nrm(np.array([1, .02, .12])); up = nrm(np.array([0, 1, 0]) - ax * ax[1]); fr = np.cross(ax, up) * -1
         d = np.cos(A)[..., None] * ax + np.sin(A)[..., None] * (np.cos(B)[..., None] * fr + np.sin(B)[..., None] * up); q = d.reshape(-1, 3); o = OLHO; v = H(o['s'], o['t'], o['x']) + q * o['r']; w = len(b); i = (np.arange(len(a) - 1)[:, None] * w + np.arange(w)).ravel(); j = np.where((i + 1) % w == 0, i + 1 - w, i + 1); f = np.stack([i, i + w, j + w, j], 1)
-        e = np.hypot((q @ fr) / .42, (q @ up) / .19); iris = np.hypot(q @ fr, q @ up); s = lambda x, m, l: np.clip((x - m) / l + .5, 0, 1)[:, None]; cor = np.array([.30, .275, .25]) * s(iris, .80, .1) + (1 - s(iris, .80, .1)) * (np.array([.010, .009, .009]) * (1 - s(e, 1, .12)) + np.array([.058, .037, .023]) * s(e, 1, .12)); n = q.copy()
+        e = np.hypot((q @ fr) / .42, (q @ up) / .19); iris = np.hypot(q @ fr, q @ up); s = lambda x, m, l: np.clip((x - m) / l + .5, 0, 1)[:, None]; fundo = s(-(q @ up), .08, .95); fibra = 1 + .10 * np.sin(B.ravel() * 19 + 2 * np.sin(B.ravel() * 5))[:, None]; castanho = (np.array([.030, .019, .013]) * (1 - fundo) + np.array([.078, .043, .022]) * fundo) * fibra * (1 - .62 * s(iris, .74, .16)); cor = np.array([.30, .275, .25]) * s(iris, .82, .08) + (1 - s(iris, .82, .08)) * (np.array([.008, .008, .009]) * (1 - s(e, 1, .14)) + castanho * s(e, 1, .14)); n = q.copy()  # (the light comes in from above, goes through the water and strikes the iris below: there it is amber)
         if sx < 0: v = v * (-1, 1, 1); n = n * (-1, 1, 1); f = f[:, ::-1]
         R, t = M[nome]; out.append(dict(v=v @ R.T + t, n=n @ R.T, f=f, c=cor, k=np.full(len(v), .16)))
     return out
@@ -435,6 +436,15 @@ def _ao_longo(v, n, w, longe=.009, perto=.0022):
     v = v.copy(); v[q] += N * (np.clip(y, -.002, .002) * w[q])[:, None]; return v
 
 
+def _desvira(v, f, n):
+    """The slivers that the collapse folded over (a grain of black in the middle of the neck): their shortest edge is welded, and they are nothing."""
+    for _ in range(8):
+        a, b, c = f.T; x = np.cross(v[b] - v[a], v[c] - v[a]); A = np.linalg.norm(x, axis=1); mau = np.flatnonzero((A > 1e-12) & ((x * (n[a] + n[b] + n[c])).sum(1) < .25 * A * np.linalg.norm(n[a] + n[b] + n[c], axis=1)))
+        if not len(mau): break
+        e = f[mau][:, [[0, 1], [1, 2], [2, 0]]]; k = np.argmin(np.linalg.norm(v[e[..., 0]] - v[e[..., 1]], axis=2) + 9 * (e[..., 0] == e[..., 1]), 1); i, j = e[np.arange(len(mau)), k].T; m = (v[i] + v[j]) / 2; v[i] = m; v[j] = m
+    return v
+
+
 def _beira_fina(m, M, corta=True):
     """The rims of the ears: a cord of four millimetres on triangles of four is a saw. They are cut twice as small and evened along themselves."""
     import barro; v, f, n = np.array(m['v'], float), np.asarray(m['f']), np.array(m['n'], float); c = np.asarray(m['c'], float); w = _nas_orelhas(v, M)
@@ -454,7 +464,7 @@ def alisa(m, M, n=10, fina=None):
     g2 = barro.normais(v, f); no = ((g2 * m['n']).sum(1) < .7).astype(float)[:, None]; quieto = np.stack([np.bincount(a, m['n'][b, k], len(v)) for k in range(3)], 1) / g; no *= np.linalg.norm(quieto, axis=1)[:, None] > .93; torto = no[:, 0] > 0
     for _ in range(2): np.maximum.at(no, a, no[b] * .8)
     for _ in range(12): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * no * .8
-    g2 = barro.normais(v, f); torto |= (no[:, 0] > 0) & ((g2 * m['n']).sum(1) < .93); n = _concorda(np.where((w > 0) & ~torto[:, None], g2, m['n']), a, b); return _beira_fina(dict(m, v=v, f=f, n=n), M, fina == 'corta') if fina else dict(m, v=v, n=n)
+    g2 = barro.normais(v, f); torto |= (no[:, 0] > 0) & ((g2 * m['n']).sum(1) < .93); v = _desvira(v, f, m['n']); n = _concorda(np.where((w > 0) & ~torto[:, None], g2, m['n']), a, b); return _beira_fina(dict(m, v=v, f=f, n=n), M, fina == 'corta') if fina else dict(m, v=v, n=n)
 
 
 def junta_corpos(L):
