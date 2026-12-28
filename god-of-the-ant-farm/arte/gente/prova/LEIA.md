@@ -109,7 +109,7 @@ aberta, baixa e a direito (`par@2,1.3,43.5,-0.114,-0.016`). Assim o trono cabe i
 por baixo do queixo dela; mais longe, ou mais alta, a lente encosta o nariz dele no cavalo-marinho do espaldar e o braço no nariz dela. O braseiro fica a vinte e cinco graus da
 lente, fora do quadro: cada rosto tem o seu fogo e nenhuma chama passa pela frente. Sem `lugar=`, o palco procura
 sozinho o chão mais livre em volta da brasa, e a chama pode entrar na fotografia. Nenhum quadro desce abaixo do cordão: os dois ainda acabam ali, sem braços nem pernas.
-O filme é este mesmo quadro, vivo. Quem se olha pede `encara=30`: cada corpo volta-se trinta graus para o outro, a cabeça dá o seu giro (até 39°) e ao olho ficam 22°. Sem isso (17°), a íris ia
+O quadro é em pé: um quadro largo apanha o leão dourado à esquerda do trono, e ele grita. O filme é este mesmo quadro, vivo. Quem se olha pede `encara=30`: cada corpo volta-se trinta graus para o outro, a cabeça dá o seu giro (até 39°) e ao olho ficam 22°. Sem isso (17°), a íris ia
 a 34°, encostada no canto, e ninguém olha assim sem virar a cabeça.
 
 As emendas têm dono aqui, e cada uma já foi um defeito que se via:
@@ -117,7 +117,12 @@ As emendas têm dono aqui, e cada uma já foi um defeito que se via:
 - **A sombra que manda é uma só** (a segunda sombra): a do jogo só traz o que está a mais de 60 cm (`gpLonge`) — antes, a sombra larga dele achava a própria
   pele da pessoa e a cobria de areia. A da chama é medida em metros (`gpZ`): a profundidade dela não é igual em toda a figura, e a face escurecia aos pontos.
 - **Um toque de fogo por olho**, à mesma altura e do mesmo lado nos dois; o mundo refletido se cala dentro de casa.
-- **O cílio não brilha** (é o escuro do olho), e na pálpebra fechada a borda das duas é a linha dos cílios, não um cordão claro.
+- **O cílio não brilha** (é o escuro do olho), e na pálpebra fechada a borda das duas é a linha dos cílios, não um cordão claro. Os dela são tufos quase pretos, desiguais, com
+  falhas entre eles, mais compridos para fora (`cilios`, no `fios.py`), e a pele não se vê através deles (o `fios.js` fecha-lhes o véu); os dele, curtos, ralos e cinzentos.
+- **A linha da boca** é funda e vermelha no meio, afina a caminho do canto e some antes dele, onde fica só a covinha (`dobras`, no `pele.py`; `gpVa`, no `pele.js`). O mesmo traço
+  escuro de ponta a ponta é uma máscara. **A narina** é pintada, não assada: uma beira redonda e uma sombra macia lá dentro, sem vermelho.
+- **O relevo da escultura traz as emendas dela**: o risco entre o nariz e o lábio (`sem_risco`) e o fio que desce do lóbulo da orelha ao canto da mandíbula (`sem_costura`) alisam-se
+  quando a pele é pintada; a cova fica, o fio não.
 
 ## As leis
 
