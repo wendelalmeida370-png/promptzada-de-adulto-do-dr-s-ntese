@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'); const JS = path.join(__dirname, '..', '..', 'js');
 let bad = 0; const ok = (c, t) => { console.log((c ? '  ok    ' : '  FALHA ') + t); if (!c) bad++; };
 
-// o jogo só com o que esta porta usa: o util e o realm3d, um navegador de mentira e um three.js que para logo depois da tela feita
+// o jogo só com o que esta porta usa: o util, o realm3d e os que ele abre com a tela (o medidor, os blocos, a pilha: G-G1), um navegador de mentira e um three.js que para logo depois da tela feita
 function jogo(o) {
   const mem = new Map(Object.entries(o.mem || {})); const ditos = [];
   const localStorage = o.semMemoria ? new Proxy({}, { get() { throw new Error('sem memória'); } }) : { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
@@ -20,7 +20,7 @@ function jogo(o) {
     document: { createElement: el, getElementById: () => ({ nextSibling: null }), querySelector: () => null, body: { insertBefore: noop }, addEventListener: noop },
     THREE: { WebGLRenderer: Renderer, Scene: class { }, PerspectiveCamera: Cam, Vector3: V, Vector4: V, Color: V, SRGBColorSpace: '', NeutralToneMapping: 0, PCFSoftShadowMap: 0 } }));
   ctx.window = ctx; vm.runInContext('var G = window.G = window.G || {};', ctx);
-  for (const f of ['util.js', 'realm3d.js']) vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), ctx, { filename: f });
+  for (const f of ['util.js', 'medidor.js', 'blocos3d.js', 'pilha3d.js', 'realm3d.js']) vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), ctx, { filename: f });
   const G = ctx.G; const vistas = [];
   G.Ceu3D = { toon: noop, init() { throw new Error('basta: a tela está feita'); }, quality: () => vistas.push(G.Realm.q) }; G.Ground3D = { init: noop, quality: noop }; G.Agua3D = { quality: noop };
   G.Input3D = { label: () => 'Esc' }; G.IncUI = { toast: t => ditos.push(t) }; G.Realm.shapes = noop;
