@@ -22,12 +22,16 @@ G.Depot.onMove.push(e => {
   else if (['prata', 'cobre', 'ouro', 'cacau'].includes(e[5]) && e[4][0] === '@') add(dug, e[5] + ' −' + e[8], e[6]);
 });
 const grown = v => v.age >= 16 && v.age < 62 && !v.captive;
+// (the wars of each world, with the cause and, in a war for riches, the good: is it the money that sends the peoples to war?)
+let wars = []; const war0 = G.Politics.declareWar;
+G.Politics.declareWar = function (a, b, why) { const r = a && b && G.Fac.rel(a.id, b.id), era = r && r.st === 'guerra'; const out = war0.apply(this, arguments); if (r && !era && r.st === 'guerra') wars.push(`${Math.floor(G.S.day - ano0)}: ${a.name} × ${b.name}, ${why || '?'}${(why === 'riqueza' || why === 'rota') && G.Trade ? ' (' + (G.Trade._whyK || '?') + ')' : ''}`); return out; };
+let ano0 = 0;
 const line = o => Object.keys(o).sort((a, b) => o[b] - o[a]).map(k => `${k} ${r1(o[k])}`).join(', ') || 'nada';
 const SOMA = { gente: 0, fome: 0, guerra: 0, tesouro: 0, casas: 0, salarios: 0, semDinheiro: 0, comMoeda: 0, comida: 0, predios: 0, cidades: 0 }; const NASCE = {}, ACABA = {}, CAVA = {}, GOV = { g: 0, a: 0 }, POR = {};
 let bad = false; const T0 = process.hrtime();
 for (const w of WORLDS) {
   if (PRONTO) M.pronto(w.pronto); else M.novo({ seed: w.seed, type: TYPE, size: SIZE, tribes: w.civs.length, civs: w.civs, clima: 'variado' });
-  dead = {}; born = {}; gone = {}; dug = {}; wage = {}; const S = G.S; const P = new Map(); const ano0 = S.day;
+  dead = {}; born = {}; gone = {}; dug = {}; wage = {}; wars = []; const S = G.S; const P = new Map(); ano0 = S.day;
   for (let y = 1; y <= YEARS; y++) {
     M.saltar(1);
     for (const f of S.factions.values()) {
@@ -48,6 +52,7 @@ for (const w of WORLDS) {
   }
   SOMA.gente += S.villagers.size; SOMA.cidades += S.settlements.size; for (const b of S.buildings.values()) if (b.built && b.type !== 'ruin') SOMA.predios++;
   for (const f of S.factions.values()) if (G.Origem && G.Origem.KEPT.moedas && G.Fac.pop(f.id)) console.log(`     o dinheiro de ${f.name}: no tesouro ${line(G.Origem.parts('f:' + f.id, 'moedas'))}`);
+  console.log(`  as guerras (o ano, quem a quem, a causa): ${wars.join('; ') || 'nenhuma'}`);
   console.log(`  nasceram moedas: ${line(born)}\n  acabaram: ${line(gone)}\n  o que entrou e o que se gastou: ${line(dug)}`);
   for (const [a, b] of [[born, NASCE], [gone, ACABA], [dug, CAVA]]) for (const k in a) add(b, k, a[k]);
   if (!M.limpo()) { bad = true; console.log('  ERROS: ' + JSON.stringify(M.erros()).slice(0, 400)); }

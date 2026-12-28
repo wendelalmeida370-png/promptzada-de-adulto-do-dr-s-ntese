@@ -18,7 +18,8 @@
 //  THE DOORS (all read only, but the two said to act)
 //    G.Dinheiro.POVO[civ]        the table: { k, lote, por, modo, guarda, grande }
 //    G.Dinheiro.do(x)            → that line, for a people, its number or a civilization
-//    G.Dinheiro.quer(fid, k)     → is k the stuff of this people's money, and does it know the coin (the mine asks)
+//    G.Dinheiro.quer(fid, k)     → is k the stuff of this people's money, and does it know the coin (the mine asks, and the raider at an
+//                                enemy's store: economy.js, war.js)
 //    G.Dinheiro.pode(f)          → { k, n, por, moedas, modo, of, grande } the batch that can be made now — or null
 //    G.Dinheiro.reserva(f, k)    → how much of k the people keeps back from its merchants for its money
 //    G.Dinheiro.feito(f)         → { material: coins born of it } since the people has money

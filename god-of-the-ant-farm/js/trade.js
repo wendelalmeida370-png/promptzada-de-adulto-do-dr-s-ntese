@@ -266,18 +266,21 @@
 
   // ------------------------------ coveting the source ------------------------------
   // what a people that buys something and cannot make it thinks of the people that sells it
-  const PLACE = { cafe: 'os cafezais', cacau: 'os cacauais', especiarias: 'os pimentais', vinho: 'os vinhedos', azeite: 'os olivais', incenso: 'os bosques de olíbano', tamaras: 'os palmeirais', seda: 'a seda', marfim: 'o marfim', perolas: 'os recifes de pérolas', sal: 'as salinas', bacalhau: 'os pesqueiros', mel: 'os apiários', peles: 'as peles', coral: 'os recifes de coral' };
+  const PLACE = { cafe: 'os cafezais', cacau: 'os cacauais', especiarias: 'os pimentais', vinho: 'os vinhedos', azeite: 'os olivais', incenso: 'os bosques de olíbano', tamaras: 'os palmeirais', seda: 'a seda', marfim: 'o marfim', perolas: 'os recifes de pérolas', sal: 'as salinas', bacalhau: 'os pesqueiros', mel: 'os apiários', peles: 'as peles', coral: 'os recifes de coral', prata: 'as minas de prata', ouro: 'as minas de ouro', cobre: 'as minas de cobre', estanho: 'as minas de estanho' };
+  // (a metal is coveted at its source: a people that sold the few pieces of silver one of its own had found has nothing there to be taken, and
+  // a Rome that did not even know the coin went to war with the Norse for them — L-2417b)
+  const sourceOf = (f, k) => E.ORE_GOOD[k] !== k || G.Fac.settlementsOf(f.id).some(s => E.hasMine(s.id, k));
   Tr.covet = function (a, b) {
     const dep = a.dep || {}; let best = null;
     const pa = P.leaderPe(a); const vain = G.Court ? G.Court.vanity(P.ruler(a)) : 0.4;
     for (const k in dep) {
       const d = dep[k]; if (d.from !== b.id || G.S.day - d.day > 6) continue;
-      const made = a.eco && a.eco.last && a.eco.last.made && a.eco.last.made[k] || 0; if (made > 1) continue;
+      const made = a.eco && a.eco.last && a.eco.last.made && a.eco.last.made[k] || 0; if (made > 1 || !sourceOf(b, k)) continue;
       const w = Math.min(0.35, G.Dinheiro.preco(a, k) * d.n / 120) * (0.4 + pa.amb * 0.6 + vain * 0.4) * (Tr.monopolyOf(k) === b.id ? 1.6 : 1);
       if (!best || w > best.w) best = { w, k };
     }
     if (!best) return null;
-    best.why = `para tomar ${PLACE[best.k] || E.name(best.k)} de ${b.name}`; Tr._whyK = best.k;
+    best.why = `para tomar ${PLACE[best.k] || R.the(best.k)} de ${b.name}`; Tr._whyK = best.k;
     return best;
   };
 

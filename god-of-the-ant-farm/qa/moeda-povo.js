@@ -19,6 +19,8 @@
 //  d15 o que se conta é o que se pagou: o tributo da paz com o armazém cheio, a fala do suborno sem moeda
 //  d16 a prata do saque: de um bando que saqueia, o primeiro a chegar ao armazém leva o material do dinheiro do seu povo (a prata; o cacau do
 //      asteca), se o inimigo o tem e o seu povo sabe a moeda; os outros, a comida; pelo livro até o armazém de casa, e a crônica o diz
+//  d17 a guerra pela prata: quem compra a prata de um povo que tem a mina dela cobiça a mina — nunca dez pedaços que alguém achou e vendeu —,
+//      e a guerra, a causa e a história dizem o bem com o seu artigo
 //  d10 nada do nada: num mundo de dez anos, toda moeda que nasceu nasceu do material, e a soma das moedas do mundo fecha com o livro
 const M = require('./nodemundo.js'); const G = M.load({ qa: true, extra: ['js/feicao.js'] });
 const D = G.Depot, E = G.Eco, V = G.Village, Di = G.Dinheiro;
@@ -178,6 +180,20 @@ parte('d16', () => {
   const certo = x => x.prata === 1 && x.maos.filter(y => /food/.test(y)).length === 2 && x.tomou.length === 1 && x.tomou[0] >= 1 && x.resta === 5 - x.tomou[0] && x.casa === x.tomou[0] && x.chegou === x.tomou[0] && !x.q.length;
   const a = saque(true, 'nordico', 'prata'), c = saque(true, 'asteca', 'cacau'), z = saque(false, 'nordico', 'prata');
   ok('d16 a prata do saque', certo(a) && certo(c) && /Saqueando prata/.test(a.diz) && a.cr.includes(`${a.tomou[0]} de prata`) && z.prata === 0 && !z.tomou.length && z.resta === 5 && !z.q.length && M.limpo(), `quem paga em prata: ${a.maos.join(', ')} — «${a.diz}» —, e ${a.chegou} de prata no armazém de casa; «${a.cr}»; quem conta em cacau, com prata e cacau à vista: ${c.maos.join(', ')}; quem não sabe a moeda: ${z.maos.join(', ')}${a.q.concat(c.q, z.q).slice(0, 2).map(x => ' — ' + x.msg).join('')}`);
+});
+
+parte('d17', () => {
+  M.novo({ seed: 7, type: 'continente', size: 64, tribes: 2, civs: ['egipcio', 'romano'] }); M.viver(2); const S = G.S; const [A, B] = [...S.factions.values()], r = G.Fac.rel(A.id, B.id); r.met = true; S.divinePeace = 0; const mau = [], diz = [];
+  const cobica = k => { A.dep = { [k]: { from: B.id, n: 60, day: S.day } }; if (A.eco && A.eco.last && A.eco.last.made) A.eco.last.made[k] = 0; return G.Trade.covet(A, B); };
+  // (the mine of a metal, in the seller's capital, by the hand)
+  const mina = k => { const s = G.Fac.capitalOf(B.id), p = V.findSite(s, 'house'); G.inSim++; const b = V.addBuilding('mina', p[0], p[1], s.id, true), o = { id: S.nextId++, kind: k, x: b.x, y: b.y, amt: 60, mine: b.id }; S.ores.push(o); b.ore = o.id; G.inSim--; return o; };
+  for (const [k, o, lugar] of [['prata', 'a prata', 1], ['ouro', 'o ouro', 1], ['cobre', 'o cobre', 1], ['estanho', 'o estanho', 1], ['joias', 'as joias'], ['tecido', 'o tecido'], ['ceramica', 'a cerâmica'], ['peles', 'as peles']]) {
+    const de = o.replace(/^o/, 'do').replace(/^as/, 'das').replace(/^a(?= )/, 'da'), T = de.replace(/ (.)/, (m, c) => ' ' + c.toUpperCase()), quer = lugar ? `as minas de ${E.name(k)}` : o; const w0 = G.Wars.warOf(A.id, B.id); if (w0) w0.end = S.day; r.st = 'paz'; S.saga.seeds = []; S.saga.stories = [];
+    if (lugar) { for (const q of S.ores) if (q.kind === k && q.mine) q.amt = 0; if (cobica(k)) mau.push(`${k}: cobiçado sem mina nenhuma`); const v = mina(k); v.amt = 0; if (cobica(k)) mau.push(`${k}: cobiçado com a mina esgotada`); v.amt = 60; }
+    const c = cobica(k); G.inSim++; G.Trade._why = c && c.why; G.Politics.declareWar(A, B, 'riqueza'); G.Stories.update(0.5); const sd = S.saga.seeds.find(q => q.type === 'guerra-rica'), h = S.saga.stories.find(q => q.type === 'guerra-rica') || sd && G.Stories._promote(sd); G.inSim--;
+    const w = G.Wars.warOf(A.id, B.id); if (!c || c.why !== `para tomar ${quer} de ${B.name}`) mau.push(`${k}: «${c && c.why}»`); if (!w || !w.name.endsWith(`Guerra ${de}`)) mau.push(`${k}: «${w && w.name}»`); if (!h || !(h.title === `A Guerra ${T}` || /^A Cobiça de /.test(h.title))) mau.push(`${k}: «${h && h.title}»`); if (h && !h.log.includes(`tomar ${quer} de`)) mau.push(`${k}: «${h.log}»`); if (c && w && h) diz.push(`${w.name} («${h.title}», ${c.why.replace(` de ${B.name}`, '')})`);
+  }
+  ok('d17 a guerra pela prata', !mau.length && diz.length === 8 && M.limpo(), mau.length ? 'FALTA: ' + mau.slice(0, 4).join('; ') : diz.join(', '));
 });
 
 parte('d6', () => {
