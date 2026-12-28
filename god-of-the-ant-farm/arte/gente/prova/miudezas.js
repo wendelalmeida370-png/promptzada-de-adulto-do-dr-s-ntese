@@ -1,7 +1,7 @@
 // miudezas: o que os dois usam e levam além da lã (o pacote é do miudezas.py) — dele, as botas de vaca com as correias, as faixas das canelas e o
 // anel de ferro; dela, os sapatos de cabra, a agulha de osso no coque, os brincos e o fio de contas. Um material só para tudo, com três imagens (a
-// cor; o relevo com o céu que cada ponto vê; a aspereza, o metal e a poeira). O vidro não tem imagem nem malha: de cada conta vai um disco virado
-// para quem olha, e o programa atravessa-a como a luz faz — entra, tinge-se pelo caminho, junta-se na parede do outro lado e brilha lá dentro.
+// cor; o relevo com o céu que cada ponto vê; a aspereza, o metal e a poeira). O vidro não tem imagem nem malha: de cada conta (e de cada gota) vai um disco
+// virado para quem olha, e o programa atravessa-a como a luz faz — entra, tinge-se pelo caminho, junta-se na parede do outro lado e brilha lá dentro.
 // A barra da túnica faz sombra no pé (a segunda sombra do palco não chega ao chão): a sua forma é perguntada à própria lã. No chão, por baixo das
 // solas, uma folha que só escurece. Os brincos balançam: um pêndulo que responde à cabeça do instante — e de há pouco —, sem guardar nada.
 //   malhas: 'miudezas' (o que assenta no corpo: calçado, faixas, contas), 'miudezas-anel', 'miudezas-cabeca' (rígida: agulha e brincos), 'miudezas-chao'
@@ -36,10 +36,17 @@ void mzBase( vec3 d, vec3 a, float r, float h, out vec3 e, out vec3 f1, out vec3
 	#endif
 	if ( mzQ > 12.5 ) {
 		mat3 mv = mat3( modelViewMatrix ); float s = length( mv[ 0 ] ); vec3 a = mv * mzE.xyz / s, d = isOrthographic ? vec3( 0.0, 0.0, 1.0 ) : normalize( - ( modelViewMatrix * vec4( transformed, 1.0 ) ).xyz );
-		if ( mzQ < 13.5 ) { vec3 e, f1, f2; mzBase( d, a, mzR.x, mzR.y, e, f1, f2 ); vec3 o = f1 * mzR.z + f2 * mzR.w; o = o * mzR.x + a * dot( a, o ) * ( mzR.y - mzR.x ); transformed += ( o * mv ) / s; vMe = vec4( a, mzE.w ); vMd = d; }
 		#ifdef MZ_CABECA
-		else if ( mzQ < 14.5 ) { int k = mzF.x > 0.0 ? 0 : 1; vec3 c = mzFuro[ k ] + mzVira( mzE.xyz - mzFuro[ k ], mzBal[ k ] ); vMd = mv * ( transformed - c ) / s; vMe = vec4( mv * mzVira( vec3( 0.0, 1.0, 0.0 ), mzBal[ k ] ) / s, mzE.w ); }
+		if ( mzQ > 13.5 && mzQ < 14.5 ) a = mv * mzVira( mzE.xyz, mzBal[ mzF.x > 0.0 ? 0 : 1 ] ) / s;
 		#endif
+		#ifdef MZ_SOMBRA
+		if ( mzQ < 14.5 ) {
+		#else
+		if ( mzQ < 13.5 ) {
+		#endif
+			vec3 e, f1, f2; mzBase( d, a, mzR.x, mzR.y, e, f1, f2 ); vec3 o = f1 * mzR.z + f2 * mzR.w; o = o * mzR.x + a * dot( a, o ) * ( mzR.y - mzR.x ); transformed += ( ( o + d * mzR.x * 0.45 ) * mv ) / s;   // (a little before its middle: the skin it rests on would cut it)
+		 vMe = vec4( a, mzE.w ); vMd = d; }
+		else if ( mzQ < 14.5 ) { vec3 f1 = normalize( cross( abs( d.y ) < 0.9 ? vec3( 0.0, 1.0, 0.0 ) : vec3( 1.0, 0.0, 0.0 ), d ) ), o = ( f1 * mzR.z + cross( d, f1 ) * mzR.w ) * mzR.y * 1.02; transformed += ( ( o + d * mzR.x * 0.45 ) * mv ) / s; vMe = vec4( a, mzE.w ); vMd = o; }
 		else if ( mzQ > 14.5 ) { vec3 l = normalize( cross( a, d ) ); transformed += ( l * mzR.x * mzR.z * mv ) / s; vMe = vec4( l, mzE.w ); vMd = d; }
 		vMr = mzR;
 	}
@@ -59,8 +66,9 @@ uniform vec4 mzHc;
 uniform mat3 mzMundo3;
 uniform vec4 mzVd[ 4 ];
 uniform vec3 mzLeite;
-// mzHem: the hem of the tunic, by the hour of its circle: how far out, how high; mzHc: its middle (x, z), 1 where there is one, how high the ground is. mzMundo3: from the world's ways to the person's. mzVd: the glasses
-float mzAO, mzRug, mzMet, mzPel, mzLit, mzCam, mzGl;
+uniform vec4 mzGt;
+// mzGt: the drop — its ball, how far over its middle that ball is, the small ball of its neck, and where. mzHem: the hem of the tunic, by the hour of its circle: how far out, how high; mzHc: its middle (x, z), 1 where there is one, how high the ground is. mzMundo3: from the world's ways to the person's. mzVd: the glasses
+float mzAO, mzRug, mzMet, mzPel, mzPed, mzLit, mzCam, mzGl;
 vec3 mzU, mzS, mzNo;
 vec3 mzAbs;
 float mzH3( vec3 p ) { p = fract( p * 0.3183099 + vec3( 0.71, 0.113, 0.419 ) ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
@@ -69,6 +77,13 @@ float mzH2( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 437
 void mzBase( vec3 d, vec3 a, float r, float h, out vec3 e, out vec3 f1, out vec3 f2 ) { e = normalize( d / r + a * dot( a, d ) * ( 1.0 / h - 1.0 / r ) ); f1 = normalize( cross( abs( e.y ) < 0.9 ? vec3( 0.0, 1.0, 0.0 ) : vec3( 1.0, 0.0, 0.0 ), e ) ); f2 = cross( e, f1 ); }
 // (from the grain of glass to the ball it was drawn out of, where every way is easy)
 vec3 mzBola( vec3 v ) { return v / vMr.x + vMe.xyz * dot( vMe.xyz, v ) * ( 1.0 / vMr.y - 1.0 / vMr.x ); }
+// (how far a point is from the skin of the drop: a ball, a small one over it, the cone that touches the two; n: its way out)
+float mzGota( vec3 p, vec3 a, out vec3 n ) {
+	float h = mzGt.w - mzGt.y, b = ( mzGt.x - mzGt.z ) / h, c = sqrt( 1.0 - b * b ), y = dot( p, a ) - mzGt.y; vec3 q = p - a * dot( p, a ); float x = max( length( q ), 1e-7 ), k = y * c - x * b;
+	if ( k < 0.0 ) { n = normalize( q + a * y ); return length( vec2( x, y ) ) - mzGt.x; }
+	if ( k > c * h ) { n = normalize( q + a * ( y - h ) ); return length( vec2( x, y - h ) ) - mzGt.z; }
+	n = q / x * c + a * b; return x * c + y * b - mzGt.x;
+}
 // how much of a light that comes the way l (the person's own) gets under the hem to this foot: up through the hem's round it meets the wool, outside of it the day
 float mzBarra( vec3 l ) {
 	if ( mzHc.z < 0.5 || l.y < 0.02 || vMq > 12.5 ) return 1.0;
@@ -80,19 +95,23 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
 `;
   // the matter, before the light
   const MAPA = `
-	vec4 mzT = texture2D( mzCor, vMu ), mzM = texture2D( mzMat, vMu ); vec3 mzN3 = texture2D( normalMap, vMu ).xyz; vec2 mzInc = vec2( 0.0 ); float mzPx = length( fwidth( vMp ) ); mzAO = mzN3.z; mzRug = mzM.r; mzMet = mzM.g > 0.5 ? 1.0 : 0.0; mzPel = mzM.b; mzGl = 0.0; mzNo = vec3( 0.0 ); mzLit = 0.0; vec3 mzC = mzT.rgb;
+	vec4 mzT = texture2D( mzCor, vMu ), mzM = texture2D( mzMat, vMu ); vec3 mzN3 = texture2D( normalMap, vMu ).xyz; vec2 mzInc = vec2( 0.0 ); float mzPx = length( fwidth( vMp ) ); mzAO = mzN3.z; mzRug = mzM.r; mzMet = mzM.g > 0.5 ? 1.0 : 0.0; mzPel = mzM.b; mzPed = 0.0; mzGl = 0.0; mzNo = vec3( 0.0 ); mzLit = 0.0; vec3 mzC = mzT.rgb;
 	if ( vMq > 14.5 ) {
 		// (linen thread, two strands)
 		float b = fract( vMf.x * 900.0 + vMr.z * 0.5 ); mzC = vec3( 0.40, 0.33, 0.235 ) * ( 0.6 + 0.5 * sin( b * 3.1416 ) ); mzNo = normalize( vMe.xyz * vMr.z + vMd * sqrt( max( 1.0 - vMr.z * vMr.z, 0.05 ) ) ); mzAO = 0.6; mzRug = 0.9; mzMet = 0.0; mzPel = 0.3;
 	} else if ( vMq > 12.5 ) {
-		vec3 P; if ( vMq < 13.5 ) { float q2 = dot( vMr.zw, vMr.zw ); if ( q2 > 1.0 ) discard; vec3 e, f1, f2; mzBase( vMd, vMe.xyz, vMr.x, vMr.y, e, f1, f2 ); vec3 u = f1 * vMr.z + f2 * vMr.w + e * sqrt( max( 1.0 - q2, 0.0 ) ); mzNo = normalize( mzBola( u ) ); P = u * vMr.x + vMe.xyz * dot( vMe.xyz, u ) * ( vMr.y - vMr.x ); } else { mzNo = normalize( vNormal ); P = vMd; }
+		vec3 P; if ( vMq < 13.5 ) { float q2 = dot( vMr.zw, vMr.zw ); if ( q2 > 1.0 ) discard; vec3 e, f1, f2; mzBase( vMd, vMe.xyz, vMr.x, vMr.y, e, f1, f2 ); vec3 u = f1 * vMr.z + f2 * vMr.w + e * sqrt( max( 1.0 - q2, 0.0 ) ); mzNo = normalize( mzBola( u ) ); P = u * vMr.x + vMe.xyz * dot( vMe.xyz, u ) * ( vMr.y - vMr.x ); } else { vec3 rd = - normalize( vViewPosition ); float d = 1.0, s = 0.0; P = vMd - rd * vMr.y * 1.5; for ( int i = 0; i < 24; i ++ ) { d = mzGota( P, vMe.xyz, mzNo ); if ( d < 4e-6 || s > vMr.y * 3.2 ) break; P += rd * d; s += d; } if ( d > 4e-5 ) discard; }
 		int k = int( vMe.w + 0.5 ); vec4 vd = mzVd[ k ]; mzAbs = vd.xyz; mzLit = vd.w; mzGl = 1.0; mzAO = 0.9; mzRug = 0.16; mzMet = 0.0; mzPel = 0.0;
 		// (the grain is of the wheel: it is a hair out of true, and its skin has gone a little dull in the ground of a pocket)
-		vec3 V = normalize( vViewPosition ), t = refract( - V, mzNo, 0.66 ), u = mzBola( P ), w = mzBola( t ); float A = dot( w, w ), B = dot( u, w ), C = min( dot( u, u ) - 1.0, 0.0 ); mzCam = max( ( - B + sqrt( max( B * B - A * C, 0.0 ) ) ) / A, 0.0 ); mzU = normalize( u + w * mzCam ); mzS = t; mzC = mzLeite;
+		vec3 V = normalize( vViewPosition ), t = refract( - V, mzNo, 0.66 ), u = mzBola( P ), w = mzBola( t ); float A = dot( w, w ), B = dot( u, w ), C = min( dot( u, u ) - 1.0, 0.0 ); mzCam = max( ( - B + sqrt( max( B * B - A * C, 0.0 ) ) ) / A, 0.0 ); mzU = normalize( u + w * mzCam ); vec3 sa = normalize( mzBola( mzU ) ); mzC = mzLeite;
+		if ( vMq > 13.5 ) { vec3 n; float s = 0.0; P -= mzNo * 2e-5; for ( int i = 0; i < 12; i ++ ) { float d = - mzGota( P + t * s, vMe.xyz, n ); if ( d < 4e-6 ) break; s += d; } mzCam = s; mzU = normalize( mzBola( P + t * s ) ); sa = n; }
+		// (and out on the other side, bent once more: a ball of glass shows the day at its foot and the ground at its head)
+		mzS = refract( t, - sa, 1.515 ); if ( dot( mzS, mzS ) < 0.5 ) mzS = reflect( t, sa );
 	} else if ( vMq > 3.5 && vMq < 4.5 || vMq > 11.5 ) {
 		// (the band: a plain web of thick yarn, each thread its own shade of sheep; the sock is of a finer one)
-		vec2 pas = vMq > 11.5 ? vec2( 0.85 ) : vec2( 1.35, 1.05 ), g = vMf / pas, gi = floor( g ), e = fract( g ) - 0.5; float px = 1.0 / max( length( fwidth( g ) ), 1e-4 ), vz = smoothstep( 1.3, 3.2, px ), k = step( 0.5, fract( ( gi.x + gi.y ) * 0.5 ) ), a = k > 0.5 ? e.x : e.y, b = k > 0.5 ? e.y : e.x, to = mzH2( k > 0.5 ? vec2( gi.x, 1.7 ) : vec2( gi.y, 6.1 ) );
-		mzInc = ( k > 0.5 ? vec2( a * 1.35, b * 0.75 ) : vec2( b * 0.75, a * 1.35 ) ) * 0.95 * vz; mzC *= mix( 1.0, ( 1.17 - 1.55 * a * a - 0.75 * b * b ) * ( 0.87 + 0.26 * to ), vz ); mzAO *= mix( 1.0, 1.0 - 1.1 * a * a - 0.5 * b * b, vz * 0.6 );
+		vec2 pas = vMq > 11.5 ? vec2( 0.85 ) : vec2( 1.35, 1.05 ), g = vMf / pas + 0.55 * vec2( mzR3( vec3( vMf.x * 0.16, vMf.y * 0.9, 3.0 ) ), mzR3( vec3( vMf.x * 0.9, vMf.y * 0.16, 9.0 ) ) ), gi = floor( g ), e = fract( g ) - 0.5; float px = 1.0 / max( length( fwidth( g ) ), 1e-4 ), vz = smoothstep( 1.3, 3.2, px ), k = step( 0.5, fract( ( gi.x + gi.y ) * 0.5 ) ), a = k > 0.5 ? e.x : e.y, b = k > 0.5 ? e.y : e.x, to = mzH2( k > 0.5 ? vec2( gi.x, 1.7 ) : vec2( gi.y, 6.1 ) );
+		mzInc = ( k > 0.5 ? vec2( a * 1.35, b * 0.75 ) : vec2( b * 0.75, a * 1.35 ) ) * 0.95 * vz; mzC *= mix( 1.0, ( 1.12 - 1.05 * a * a - 0.55 * b * b ) * ( 0.84 + 0.32 * to ), vz ); mzAO *= mix( 1.0, 1.0 - 1.1 * a * a - 0.5 * b * b, vz * 0.6 );
+	} else if ( vMq > 4.5 && vMq < 5.5 ) { mzPed = mzPel; mzPel = 0.0;   // (iron; and the stone in it, that is not wool: its number is how much light goes in)
 	} else if ( vMq < 3.5 || vMq > 8.5 ) {
 		// (the grain of the hide: small cushions with a crease between them, that open where it was bent; it is there from an arm's length in)
 		float vz = smoothstep( 1.1, 2.6, 0.00085 / max( mzPx, 1e-6 ) ); if ( vz > 0.0 ) { vec3 p = vMp * 1150.0; float d = 0.35, n0 = mzR3( p ) + 0.45 * mzR3( p * 2.3 + 7.0 ); vec3 g = vec3( mzR3( p + vec3( d, 0, 0 ) ), mzR3( p + vec3( 0, d, 0 ) ), mzR3( p + vec3( 0, 0, d ) ) ) - mzR3( p ); mzNo = g / d * 0.30 * vz * ( 1.0 - 0.65 * mzPel ); float cr = smoothstep( 0.62, 0.38, n0 / 1.45 ); mzC *= 1.0 - 0.20 * cr * vz; mzRug = clamp( mzRug + ( cr - 0.4 ) * 0.10 * vz, 0.1, 1.0 ); }
@@ -117,7 +136,12 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
 		vec3 lu = normalize( mzBola( directLight.direction ) ); float ju = exp( ( - dot( mzU, lu ) - 1.0 ) * 3.6 ), ca = mzCam + vMr.x * ( 1.0 - 0.55 * dot( mzU, - lu ) ); vec3 den = exp( - mzAbs * ca ) * ( 0.05 + 1.0 * ju ) * 0.30;
 		float dw = saturate( ( mzNL + 0.35 ) / 1.35 ); vec3 lei = mzLeite * dw * dw * 0.92 * RECIPROCAL_PI; reflectedLight.directDiffuse += mzL * mix( den, lei, mzLit );
 	} else {
-		float w = mzPel > 0.02 ? 0.10 + 0.14 * mzPel : 0.08, d = saturate( ( mzNL + w ) / ( 1.0 + w ) ); mzL *= mix( 1.0, smoothstep( 0.04, 0.5, mzAO ), 0.7 ); reflectedLight.directDiffuse += mzL * d * d * ( 1.0 - 0.04 ) * mix( 1.0, 1.0 / max( d, 0.25 ), 0.55 ) * BRDF_Lambert( material.diffuseColor );
+		float w = mzPel > 0.02 ? 0.10 + 0.14 * mzPel : 0.08, d = saturate( ( mzNL + w ) / ( 1.0 + w ) ); d *= d * mix( 1.0, 1.0 / max( d, 0.25 ), 0.55 );
+		#ifdef MZ_LUZ
+		d = gpLarga( mzNL );
+		#endif
+		mzL *= mix( 1.0, smoothstep( 0.04, 0.5, mzAO ), 0.7 ); reflectedLight.directDiffuse += mzL * d * ( 1.0 - 0.04 ) * BRDF_Lambert( material.diffuseColor );
+		if ( mzPed > 0.02 ) { vec3 ax = normalize( vNormal ), lt = directLight.direction - ax * dot( ax, directLight.direction ); reflectedLight.directDiffuse += mzPed * mzL * vec3( 0.150, 0.0150, 0.0040 ) * ( 0.25 + 1.6 * smoothstep( 0.02, -0.30, dot( geometryNormal, lt ) ) ) * smoothstep( -0.1, 0.4, dot( ax, directLight.direction ) ); }   // (a carnelian: what goes in on one side burns on the other)
 		reflectedLight.directSpecular += mzL * vec3( 0.42, 0.36, 0.28 ) * mzPel * pow( 1.0 - mzNV, 3.0 ) * ( 0.06 + 0.35 * pow( saturate( - dot( directLight.direction, geometryViewDir ) ), 2.0 ) ) * smoothstep( - 0.6, 0.3, mzNL );
 	}
 	reflectedLight.directSpecular += mzL * saturate( mzNL ) * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material ) * ( mzGl > 0.5 ? 1.0 : 1.0 - 0.75 * mzPel );
@@ -129,15 +153,21 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
 		#ifndef MZ_LUZ
 		if ( gpLuz.w > 0.5 ) irr = mix( irr, vec3( dot( irr, vec3( 0.30, 0.59, 0.11 ) ) ), 0.30 );
 		#endif
-		float nv = saturate( dot( geometryNormal, geometryViewDir ) ), fr = 0.04 + 0.96 * pow( 1.0 - nv, 5.0 );
-		vec3 r = ( vec4( reflect( - geometryViewDir, geometryNormal ), 0.0 ) * viewMatrix ).xyz; float la = 0.03 + 0.55 * mzRug * mzRug + 0.25 * mzRug, li = 0.06 + 0.05 * sin( atan( r.x, r.z ) * 3.0 + 1.0 ); vec3 em = irr;
+		float nv = saturate( dot( geometryNormal, geometryViewDir ) ), fr = 0.04 + ( mzGl > 0.5 ? 0.40 : 0.96 ) * pow( 1.0 - nv, 5.0 );
+		vec3 r = ( vec4( reflect( - geometryViewDir, geometryNormal ), 0.0 ) * viewMatrix ).xyz; float la = mzGl > 0.5 ? 0.30 : 0.03 + 0.55 * mzRug * mzRug + 0.25 * mzRug, li = 0.06 + 0.05 * sin( atan( r.x, r.z ) * 3.0 + 1.0 ); vec3 em = irr;
 		#ifdef MZ_LUZ
 		em = gpCeu( r ) * RECIPROCAL_PI;
 		#endif
 		vec3 mu = em * mix( vec3( 0.42, 0.38, 0.34 ), vec3( 1.55 ) + 1.1 * pow( saturate( 1.0 - abs( r.y - 0.25 ) ), 6.0 ), smoothstep( li - la, li + la, r.y ) );
 		if ( mzGl > 0.5 ) {
-			// (what is seen through it: the skin, or the wool, on which it lies; and the day above)
-			vec3 f = ( vec4( mzS, 0.0 ) * viewMatrix ).xyz, at = irr * mix( vec3( 0.55, 0.36, 0.27 ), vec3( 1.5 ), smoothstep( 0.0, 0.7, f.y ) ) * exp( - mzAbs * mzCam ) * 0.85;
+			// (what is seen through it: the neck, if the way through meets it — a drop hangs free of it, and takes the day from behind —, the shoulders below, the day)
+			vec3 f = ( vec4( mzS, 0.0 ) * viewMatrix ).xyz, q = mzMundo3 * f, dia = irr;
+			#ifdef MZ_LUZ
+			dia = gpCeu( f ) * RECIPROCAL_PI;
+			#endif
+			vec2 o = vMp.xz + vec2( 0.0, 0.015 ); float a = max( dot( q.xz, q.xz ), 1e-4 ), b = dot( o, q.xz ), pe = b < 0.0 ? smoothstep( -0.0006, 0.0006, b * b / a - dot( o, o ) + 0.0034 ) : 0.0; pe = max( pe, vMq > 13.5 ? smoothstep( -0.15, -0.60, q.y ) : smoothstep( 0.35, -0.25, q.y ) );
+			vec3 at = mix( dia * mix( vec3( 0.42, 0.38, 0.34 ), vec3( 1.5 ), smoothstep( -0.25, 0.30, f.y ) ), irr * vec3( 0.55, 0.36, 0.27 ), pe ) * exp( - mzAbs * mzCam ) * 0.70;
+			at += irr * exp( - mzAbs * ( mzCam + vMr.x * 0.4 ) ) * 0.95 * exp( - ( 1.0 + dot( mzU, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ) * 1.5 );   // (the sky comes in by its head and is gathered in its foot)
 			reflectedLight.indirectDiffuse = mix( at, irr * mzLeite * 0.95, mzLit ) * mix( 1.0, 0.72, smoothstep( 0.6, - 0.8, ( vec4( mzNo, 0.0 ) * viewMatrix ).y ) ); reflectedLight.indirectSpecular = mu * fr;
 		} else {
 			vec3 al = min( material.diffuseColor, vec3( 0.9 ) ), mb = max( vec3( 0.06 + 0.94 * mzAO ), ( ( mzAO * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * mzAO + ( 2.7552 * al + 0.6903 ) ) * mzAO ); reflectedLight.indirectDiffuse = irr * material.diffuseColor * mb;
@@ -146,7 +176,7 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
 	}
 `;
   // (what throws a shade: the same net, turned to the lamp)
-  const vira = (m, chave, U, cabeca) => { m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); if (cabeca) sh.vertexShader = '#define MZ_CABECA\n' + sh.vertexShader; GP.remenda(sh, [['v', '#include <common>', '#include <common>\n' + VPARS], ['v', '#include <begin_vertex>', '#include <begin_vertex>\n{ vec2 uv = vec2( 0.0 );\n' + VERT + '}\n']]); }; m.customProgramCacheKey = () => chave + (cabeca ? ':cabeca' : ''); return m; };
+  const vira = (m, chave, U, cabeca) => { m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = '#define MZ_SOMBRA\n' + (cabeca ? '#define MZ_CABECA\n' : '') + sh.vertexShader; GP.remenda(sh, [['v', '#include <common>', '#include <common>\n' + VPARS], ['v', '#include <begin_vertex>', '#include <begin_vertex>\n{ vec2 uv = vec2( 0.0 );\n' + VERT + '}\n']]); }; m.customProgramCacheKey = () => chave + (cabeca ? ':cabeca' : ''); return m; };
 
   function material(c, d, cabeca) {
     const X = c.THREE, m = new X.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 1, normalMap: d.t.relevo }), U = d.U;
@@ -185,7 +215,9 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
   // the hem, asked of the wool: for each hour of its circle, how far out and how high the lowest of it is. What the wool's hand says of its net may change: without it, the bell that the shades were baked with
   function barra(c, d) {
     const h = d.hem || { c: [0, 0], r: [0.21, 0.19], y: 0.2 }, H = new Float32Array(48), C = [h.c[0], h.c[1], 1, d.chao.y]; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; H[k * 2] = 1 / Math.hypot(Math.sin(a) / h.r[0], Math.cos(a) / h.r[1]); H[k * 2 + 1] = h.y; }
-    try { const k = c.pac('pano:' + c.quem).niveis[0], q = GP.abre(k.v, Uint16Array), P = (i, j) => k.caixa[j] + q[i * 3 + j] * (k.caixa[j + 3] - k.caixa[j]) / 65535, B = []; if (k.caixa[1] > 0.7) return { H, C }; for (let i = 0; i < k.nv; i++) { const y = P(i, 1); if (y > 0.7) continue; const x = P(i, 0) - C[0], z = P(i, 2) - C[1], n = (Math.round(Math.atan2(x, z) / (Math.PI * 2) * 24) + 24) % 24; if (!B[n] || y < B[n][1]) B[n] = [Math.hypot(x, z), y]; } for (let n = 0; n < 24; n++) { let a = B[n]; for (let j = 1; !a && j < 6; j++) a = B[(n + j) % 24] || B[(n + 24 - j) % 24]; if (!a) return { H, C }; H[n * 2] = a[0]; H[n * 2 + 1] = a[1]; } } catch (e) { /* no wool on the table: the bell of the oven */ } return { H, C };
+    const la = c.pac('pano:' + c.quem), k = la && la.niveis && la.niveis[0]; if (!k || !k.v || !k.caixa || k.caixa[1] > 0.7) return { H, C };   // (no wool on the table, or a bust's: the bell of the oven)
+    const q = GP.abre(k.v, Uint16Array), P = (i, j) => k.caixa[j] + q[i * 3 + j] * (k.caixa[j + 3] - k.caixa[j]) / 65535, B = []; for (let i = 0; i < k.nv; i++) { const y = P(i, 1); if (y > 0.7) continue; const x = P(i, 0) - C[0], z = P(i, 2) - C[1], n = (Math.round(Math.atan2(x, z) / (Math.PI * 2) * 24) + 24) % 24; if (!B[n] || y < B[n][1]) B[n] = [Math.hypot(x, z), y]; }
+    for (let n = 0; n < 24; n++) { let a = B[n]; for (let j = 1; !a && j < 6; j++) a = B[(n + j) % 24] || B[(n + 24 - j) % 24]; if (a) { H[n * 2] = a[0]; H[n * 2 + 1] = a[1]; } } return { H, C };
   }
 
   // the ground under the soles, and the skin under the string: a sheet that only darkens what lies behind it
@@ -204,11 +236,11 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
     faz(c) {
       const d = c.pac('miudezas:' + c.quem); if (!d) return null; const X = c.THREE, nv = c.nivel || 0, T = a => a[Math.min(nv, a.length - 1)], v3 = a => new X.Vector3(...a);
       d.t = { cor: GP.imagem(d.cor, { cor: 1, vira: 1 }), relevo: GP.imagem(d.relevo, { vira: 1 }), mat: GP.imagem(d.materia, { vira: 1 }) }; const B = barra(c, d), b = d.brincos || { e: { furo: [0, 0, 0] }, d: { furo: [0, 0, 0] } };
-      d.U = { mzCor: { value: d.t.cor }, mzMat: { value: d.t.mat }, mzHem: { value: Array.from({ length: 24 }, (_, i) => new X.Vector2(B.H[i * 2], B.H[i * 2 + 1])) }, mzHc: { value: new X.Vector4(...B.C) }, mzMundo3: { value: new X.Matrix3() }, mzVd: { value: VIDROS.map(([a, l]) => new X.Vector4(...a, l)) }, mzLeite: { value: v3(LEITE) }, mzBal: { value: [new X.Vector4(0, 0, 0, 1), new X.Vector4(0, 0, 0, 1)] }, mzFuro: { value: [v3(b.e.furo), v3(b.d.furo)] } };
+      d.U = { mzCor: { value: d.t.cor }, mzMat: { value: d.t.mat }, mzHem: { value: Array.from({ length: 24 }, (_, i) => new X.Vector2(B.H[i * 2], B.H[i * 2 + 1])) }, mzHc: { value: new X.Vector4(...B.C) }, mzMundo3: { value: new X.Matrix3() }, mzVd: { value: VIDROS.map(([a, l]) => new X.Vector4(...a, l)) }, mzLeite: { value: v3(LEITE) }, mzGt: { value: new X.Vector4(...(d.gota || [0.0038, -0.0026, 0.0008, 0.0056])) }, mzBal: { value: [new X.Vector4(0, 0, 0, 1), new X.Vector4(0, 0, 0, 1)] }, mzFuro: { value: [v3(b.e.furo), v3(b.d.furo)] } };
       const m = material(c, d, false), O = [], malha = (nome, L, mt) => { const o = new X.Mesh(soma(X, L), mt); o.name = nome; const s = new X.MeshBasicMaterial({ color: 0, side: X.DoubleSide }); s.colorWrite = false; o.userData.sombra = vira(s, 'gp:miudezas-sombra', d.U, mt !== m); O.push(o); return o; };
       const corpo = [abre(T(d.malhas.pes))]; if (d.contas && nv < 2) corpo.push(contas(d.contas, nv)); malha('miudezas', corpo, m); if (d.malhas.anel && nv < 2) malha('miudezas-anel', [abre(T(d.malhas.anel))], m);
       if (d.malhas.cabeca && nv < 2) {
-        const L = [abre(T(d.malhas.cabeca))]; L[0].f.fill(0); for (const [k, s] of [['e', 1], ['d', -1]]) { const a = abre(T(d.malhas['brinco-' + k])); for (let i = 0; i < a.n; i++) a.f[i * 2] = s; const q = b[k], z = nv ? contas([[...q.meio, 0, 1, 0, q.raio[1], q.raio[0], 3, 0]], nv) : abre(d.malhas['gota-' + k][0]); for (let i = 0; i < z.n; i++) { z.f[i * 2] = s; if (nv) continue; z.q[i] = GOTA; z.e.set([...q.meio, 3], i * 4); z.r.set([q.raio[0], q.raio[1], 0, 0], i * 4); } L.push(a, z); }   // (from the street the drop is a bead like the others)
+        const L = [abre(T(d.malhas.cabeca))]; L[0].f.fill(0); for (const [k, s] of [['e', 1], ['d', -1]]) { const a = abre(T(d.malhas['brinco-' + k])); for (let i = 0; i < a.n; i++) a.f[i * 2] = s; const q = b[k], z = contas([[...q.meio, 0, 1, 0, q.raio[1], q.raio[0], 3, 0]], nv); for (let i = 0; i < z.n; i++) { z.f[i * 2] = s; if (!nv) z.q[i] = GOTA; } L.push(a, z); }   // (from the street the drop is a bead like the others)
         malha('miudezas-cabeca', L, material(c, d, true)).userData.rigida = true;
       }
       O.push(sombra(c, d, nv)); c.miudezas = { U: d.U, b: d.brincos }; return O;
