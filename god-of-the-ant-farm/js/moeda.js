@@ -15,6 +15,8 @@
 //    G.Moeda.fig(x, px)   → the figure, as HTML of px pixels (an <img> of an SVG: sharp at any size)
 //    G.Moeda.src(x[, px]) → the same, as an address (for CSS, for an <image>); px: how big it will be seen (up to 32, the die of the small)
 //    G.Moeda.imagem(x[, px]) → the same, as a picture for a canvas — null until it is ready
+//                           (from 25 to 64 px fig, src and imagem give the struck relief of js/cunho-vivo.js once it is ready, and the page's own
+//                           figures take it then; the piece one turns in the fingers is G.CunhoVivo.palco)
 //    G.Moeda.grande(x)    → the money of the great value (the Roman's gold, the Aztec's mantle) of a people that has struck it, or null:
 //                           fig, src and imagem take what it answers
 //
@@ -157,7 +159,7 @@
   };
   Mo.grande = function (x) {
     const f = facOf(x), D = G.Dinheiro; const q = f && D && D.do(f).grande, g = f && GRANDE[f.civ]; if (!q || !g || !f.din || !f.din.n[q.k]) return null; const m = Mo.de(f);
-    return { chave: 'grande:' + m.chave, nome: q.nome[0], plural: q.nome[1], vale: q.lote * q.por, feito: f.din.n[q.k], forma: f.civ === 'asteca' ? 'barra' : 'disco', cores: g.cores, desenha: () => g.desenha(g, m), miudo: g.miudo && m.rei ? () => g.miudo(g, m) : undefined };
+    return { chave: 'grande:' + m.chave, civ: f.civ, fac: f.id, rei: m.rei, nome: q.nome[0], plural: q.nome[1], vale: q.lote * q.por, feito: f.din.n[q.k], forma: f.civ === 'asteca' ? 'barra' : 'disco', cores: g.cores, desenha: () => g.desenha(g, m), miudo: g.miudo && m.rei ? () => g.miudo(g, m) : undefined };
   };
 
   // ------------------------------ a sum, written ------------------------------
@@ -176,12 +178,12 @@
   Mo.MIUDO = 32; const eMiudo = (M, px) => px > 0 && px <= Mo.MIUDO && !!M.miudo;
   Mo.svg = function (x, px) { const M = x && x.desenha && x.chave ? x : Mo.de(x); return `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">${(eMiudo(M, px) ? M.miudo : M.desenha)(M).replace(/(\.\d*?[1-9])0+(?=\D)/g, '$1').replace(/\.0+(?=\D)/g, '')}</svg>`; }; // (the noughts at the end of a number are only weight)
   // (x may be a money itself: what Mo.de or Mo.grande answered)
-  Mo.src = function (x, px) { const M = x && x.desenha && x.chave ? x : Mo.de(x), k = (eMiudo(M, px) ? 'miudo:' : '') + M.chave; let s = SRC.get(k); if (!s) { s = 'data:image/svg+xml,' + encodeURIComponent(Mo.svg(M, px)).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'); if (SRC.size > 40) SRC.clear(); SRC.set(k, s); } return s; };
-  Mo.fig = function (x, px, cls) { const M = x && x.desenha && x.chave ? x : Mo.de(x); return `<img class="mo-fig${cls ? ' ' + cls : ''}" data-forma="${M.forma}" src="${Mo.src(M, px)}" width="${px}" height="${px}" alt="" draggable="false" decoding="sync">`; };
+  Mo.src = function (x, px) { const M = x && x.desenha && x.chave ? x : Mo.de(x), k = (eMiudo(M, px) ? 'miudo:' : '') + M.chave; let s = (G.CunhoVivo && G.CunhoVivo.figura(M, px)) || SRC.get(k); if (!s) { s = 'data:image/svg+xml,' + encodeURIComponent(Mo.svg(M, px)).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'); if (SRC.size > 40) SRC.clear(); SRC.set(k, s); } return s; };
+  Mo.fig = function (x, px, cls) { const M = x && x.desenha && x.chave ? x : Mo.de(x); return `<img class="mo-fig${cls ? ' ' + cls : ''}" data-forma="${M.forma}" data-k="${M.chave}" src="${Mo.src(M, px)}" width="${px}" height="${px}" alt="" draggable="false" decoding="sync">`; };
   // (the figure drawn once into its own picture: a canvas that drew the SVG itself would trace every curve and every shade again, coin by
   // coin and frame by frame — a pot of forty made the cup skip its count)
   Mo.imagem = function (x, px) {
-    const s = Mo.src(x, px); let e = IMG.get(s); if (!e) { e = { i: new Image(), c: null }; e.i.src = s; if (IMG.size > 40) IMG.clear(); IMG.set(s, e); }
+    const M = x && x.desenha && x.chave ? x : Mo.de(x), r = G.CunhoVivo && G.CunhoVivo.imagem(M, px); if (r) return r; const s = Mo.src(M, px); let e = IMG.get(s); if (!e) { e = { i: new Image(), c: null }; e.i.src = s; if (IMG.size > 40) IMG.clear(); IMG.set(s, e); }
     if (!e.c && e.i.complete === true && e.i.naturalWidth > 0) { e.c = document.createElement('canvas'); e.c.width = e.c.height = 160; e.c.getContext('2d').drawImage(e.i, 0, 0, 160, 160); }
     return e.c;
   };
