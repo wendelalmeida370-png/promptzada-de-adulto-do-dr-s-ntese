@@ -137,6 +137,93 @@ function measure(H, R) {
     if (!(loc.z < -0.12)) bad.push(`nas costas: o saco não está atrás do tronco (z ${loc.z.toFixed(2)})`); info.push('costas'); }
   ok('no ombro, na cabeça, pendurado da mão e nas costas: cada coisa onde a pegada diz, a mão nela', !bad.length, bad.slice(0, 4).join(' · ') || info.join(', ')); }
 
+// ------------------------------ 3b. the load and the head: the shoulder it rests on, the palm on it (L-2854) ------------------------------
+// (every load the game's own tables give — each good, each mark the load's reader looks at, each gear, in the hands of each people —, on the
+// thinnest, the stoutest, the tallest, the smallest body of a people's founders and a woman's, standing and at four moments of the walk and
+// of the run; with every hair, beard, hat and helmet there is. The shapes are the ones drawn: the thing's own triangles, the skin's own points)
+{ const B3 = G.Body3D, BM = G.BODYMESH, bytes = s => new Uint8Array(Buffer.from(s, 'base64'));
+  if (!G.Rosto) run('js/rosto.js'); if (!G.Genoma) run('js/genoma.js'); if (!G.ItemArt) { run('js/itemforma.js'); run('js/itemarte.js'); }
+  const TR = new THREE.Triangle(), Q1 = V();
+  // the thing: its triangles; what of it is over a point — inside (its winding number, by a ray) and how far the skin of it is
+  const THING = {}; const thing = f => { if (THING[f]) return THING[f]; const T = [], bb = new THREE.Box3(); for (const g of P3.heldGeo(f)) { g.computeBoundingBox(); bb.union(g.boundingBox); const p = g.attributes.position.array, I = g.index.array; for (let i = 0; i < I.length; i += 3) { TR.setFromAttributeAndIndices(g.attributes.position, I[i], I[i + 1], I[i + 2]); if (TR.getArea() > 1e-9) for (let k = 0; k < 3; k++) T.push(p[I[i + k] * 3], p[I[i + k] * 3 + 1], p[I[i + k] * 3 + 2]); } } return (THING[f] = { T, bb }); };
+  const inside = (F, p) => { if (!F.bb.containsPoint(p)) return false; const T = F.T; let n = 0; // (a ray a little off the axes)
+    const dx = 0.013, dy = 1, dz = 0.0071; for (let i = 0; i < T.length; i += 9) { const ax = T[i] - p.x, ay = T[i + 1] - p.y, az = T[i + 2] - p.z, bx = T[i + 3] - p.x, by = T[i + 4] - p.y, bz = T[i + 5] - p.z, cx = T[i + 6] - p.x, cy = T[i + 7] - p.y, cz = T[i + 8] - p.z;
+      const u = dx * (cy * bz - cz * by) + dy * (cz * bx - cx * bz) + dz * (cx * by - cy * bx), v = dx * (ay * cz - az * cy) + dy * (az * cx - ax * cz) + dz * (ax * cy - ay * cx), w = dx * (by * az - bz * ay) + dy * (bz * ax - bx * az) + dz * (bx * ay - by * ax);
+      if (!((u >= 0 && v >= 0 && w >= 0) || (u <= 0 && v <= 0 && w <= 0))) continue; const det = u + v + w; if (!det) continue;
+      if ((u * (ax * dx + ay * dy + az * dz) + v * (bx * dx + by * dy + bz * dz) + w * (cx * dx + cy * dy + cz * dz)) / det > 0) n += det > 0 ? 1 : -1; }
+    return n !== 0; };
+  const near = (F, p, max) => { let d = max === undefined ? 9 : max; const T = F.T; for (let i = 0; i < T.length; i += 9) { let out = false; for (let k = 0; k < 3; k++) { const q = k === 0 ? p.x : k === 1 ? p.y : p.z; if (Math.min(T[i + k], T[i + 3 + k], T[i + 6 + k]) - q > d || q - Math.max(T[i + k], T[i + 3 + k], T[i + 6 + k]) > d) { out = true; break; } } if (out) continue;
+    TR.a.set(T[i], T[i + 1], T[i + 2]); TR.b.set(T[i + 3], T[i + 4], T[i + 5]); TR.c.set(T[i + 6], T[i + 7], T[i + 8]); TR.closestPointToPoint(p, Q1); d = Math.min(d, Q1.distanceTo(p)); } return d; };
+  // the skin: the points of a mesh of the body, moved by a person's shape, bent by the rows the drawing wrote
+  const SK = {}; const sk = n => SK[n] || (SK[n] = { n: BM.meshes[n].n, pos: B3.pontos(n), bi: bytes(BM.meshes[n].bi), bw: bytes(BM.meshes[n].bw) });
+  const pts = (n, keep, max) => { const m = sk(n), o = []; for (let i = 0; i < m.n; i++) if (keep(m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2], m, i)) o.push(i); const st = Math.max(1, Math.floor(o.length / (max || 1e9))); return o.filter((x, k) => k % st === 0); };
+  const skin = (n, L, list) => { const m = sk(n), buf = B3._buf(), d = L.fe ? B3.morphOf(n, L.fe.w) : null; return list.map(i => { let x = 0, y = 0, z = 0; const px = m.pos[i * 3] + (d ? d[i * 3] : 0), py = m.pos[i * 3 + 1] + (d ? d[i * 3 + 1] : 0), pz = m.pos[i * 3 + 2] + (d ? d[i * 3 + 2] : 0);
+    for (let k = 0; k < 4; k++) { const w = m.bw[i * 4 + k] / 255; if (!w) continue; const o = m.bi[i * 4 + k] * 12; x += w * (buf[o] * px + buf[o + 1] * py + buf[o + 2] * pz + buf[o + 3]); y += w * (buf[o + 4] * px + buf[o + 5] * py + buf[o + 6] * pz + buf[o + 7]); z += w * (buf[o + 8] * px + buf[o + 9] * py + buf[o + 10] * pz + buf[o + 11]); } return V(x, y, z); }); };
+  const CRANIO = {}, OMBRO = {}, BRACO = {}; const iB = n => BM.bones.indexOf(n), arm = new Set(['faR', 'elHR'].map(iB)), mao = new Set(['hdR', 'fgR', 'tbR'].map(iB)), MAO = {};
+  for (const c of ['corpoM', 'corpoF']) { CRANIO[c] = pts(c, (x, y) => y > 1.575, 400); OMBRO[c] = pts(c, (x, y, z) => x < -0.05 && x > -0.34 && y > 1.4 && y < 1.575); BRACO[c] = pts(c, (x, y, z, m, i) => arm.has(m.bi[i * 4]), 200); MAO[c] = pts(c, (x, y, z, m, i) => mao.has(m.bi[i * 4]), 200); }
+  // (what goes on a head: every mesh of the skin that reaches over the chin and is not a body; every helmet of the catalogue)
+  const PECAS = Object.keys(BM.meshes).filter(n => !/_\d$/.test(n) && !/^corpo/.test(n) && B3.pontos(n) && BM.meshes[n].n && (() => { const p = B3.pontos(n); let h = 0; for (let i = 1; i < p.length; i += 3) h = Math.max(h, p[i]); return h > 1.62; })());
+  const ELMOS = G.Itens.KINDS.elmo.mats.map(m => 'elmo.' + m); const PP = {}; for (const n of PECAS) PP[n] = pts(n, (x, y) => y > 1.575, 300);
+  // the loads, asked of the code: the goods' table, the marks and the gears its reader names, the peoples
+  const src = fs.readFileSync(path.join(ROOT, 'js/people3d.js'), 'utf8'), rd = src.slice(src.indexOf('function loadForm('), src.indexOf('function mergeParts(')); const marks = [...new Set([...rd.matchAll(/\bc\.([a-zA-Z]+)\b/g)].map(m => m[1]))].filter(m => !['k', 'n', 'fishCol'].includes(m)), gears = [...new Set([...rd.matchAll(/gear === '(\w+)'/g)].map(m => m[1]))];
+  const povos = [...new Set(['classico', ...Object.keys(G.CIVS || G.Civ && G.Civ.CIVS || {})])]; for (const c of ['nordico', 'grego', 'romano', 'egipcio', 'asteca']) if (!povos.includes(c)) povos.push(c);
+  const CARGAS = new Map(); for (const civ of povos) { const put = o => { const H = P3.held(person(o), civ); if (H) { const q = CARGAS.get(H.form + '/' + H.grip); if (!q || H.kg > q.kg) CARGAS.set(H.form + '/' + H.grip, H); } };
+    for (const n of [1, 4]) { for (const k in P3.GOOD) put({ carry: { k, n } }); for (const m of marks) put({ carry: { k: 'food', n, [m]: 1 } }); } for (const g of gears) put({ gear: g }); }
+  const OMB = [...CARGAS.values()].filter(H => H.grip === 'ombro');
+  // the bodies: of a few hundred founders, those at the edges
+  const FO = []; for (let i = 0; i < 360; i++) for (const [age, g] of [[10, 'm'], [14, 'f'], [30, 'm'], [30, 'f'], [66, 'm']]) { const civ = povos[i % povos.length], v = person({ id: 50000 + i, age, g, genoma: G.Genoma.founder(50000 + i, civ, 0.4, 4242) }); const L = P3.look(v); if (L.fe) FO.push({ v: Object.assign({}, v), s: L.s, girth: L.fe.girth }); }
+  const by = (f, l) => l.reduce((a, b) => (f(b) > f(a) ? b : a)), ad = FO.filter(q => q.v.age >= 18); const CORPOS = [['a mais magra', by(q => -q.girth, ad)], ['a mais gorda', by(q => q.girth, ad)], ['a mais alta', by(q => q.s, FO)], ['a mais baixa que carrega', by(q => -q.s, FO)], ['uma mulher', by(q => -Math.abs(q.girth - 1), ad.filter(q => q.v.g === 'f'))]];
+  const MOM = [['carry', 0.7, 0], ...[0, 1.57, 3.14, 4.71].map(t => ['carryWalk', t, 1.3]), ...[0, 1.57, 3.14, 4.71].map(t => ['run', t, 3.2])];
+  const NADA = Object.assign({}, P3.NO_INV);
+  const veste = (q, o) => { const v = person(Object.assign({}, q.v, { id: q.v.id })); const L = P3.look(v); L.torch = L.lantern = false; L.ground = 0; L.plant = [{ on: 0 }, { on: 0 }]; L.inv = Object.assign({}, NADA, { cabeca: o && o.elmo || null }); L.out = Object.assign({}, L.out, { hatM: null, hairM: null, beard: null }, o && o.peca ? { [/^(barba|curta|bigode)$/.test(o.peca) ? 'beard' : PP[o.peca].cabelo ? 'hairM' : 'hatM']: o.peca } : null); return L; };
+  { const HA = new Set([].concat(...Object.values(G.Look3D.HAIRS || {})).filter(x => typeof x === 'string')); for (const n of PECAS) PP[n].cabelo = HA.has(n) || /^(curto|chanel|longo|ondulado|cacheado|crespo|coque|trancas|rabo|entradas|peruca|careca)$/.test(n); }
+  const poe = (H, L, [st, t, sp], look) => { L.held = H; L.carry = true; const pose = Object.assign(A.POSE0(), A.hold(A.pose(st, t, sp), L, st, t, sp)); pose.holdW = 1; if (look) pose.lookY = look; let R; B3.begin(); const r0 = P3.rig; P3.rig = function (...a) { return (R = r0.apply(this, a)); }; try { P3.body(0, 0, 0, 0, Math.PI / 2, pose, L, null); } finally { P3.rig = r0; } B3.end(); return { R, pose, inv: R[B.carry].clone().invert() }; };
+  const dentro = (F, P, inv) => { let n = 0, deep = 0; for (const p of P) { p.applyMatrix4(inv); if (inside(F, p)) { n++; deep = Math.max(deep, near(F, p)); } } return [n, deep]; };
+  const pecas = (o, L, R) => { if (o.peca) return skin(o.peca, L, PP[o.peca]); const b = G.ItemArt.raw(o.elmo, 0).pos, a = []; for (let i = 0; i < b.length; i += 9) if (b[i + 1] > 0.035) a.push(V(b[i], b[i + 1], b[i + 2]).applyMatrix4(R[B.head])); return a; };
+  const TAB = {}, bad = []; let casos = 0; const row = k => TAB[k] || (TAB[k] = { cr: 0, crN: 0, pe: 0, peQ: '', sink: 0, far: 0, palm: 0, elb: [999, 0], arm: 0, mao: 0, reach: 0 });
+  // (the head, in every grip — bare, and what rides ON a head sits in the crown of it by a finger's breadth, as it always has; on the shoulder with everything worn too)
+  for (const H of CARGAS.values()) { const F = thing(H.form), T = row(H.form + '/' + H.grip);
+    for (const [cn, q] of CORPOS) { const L = veste(q), body = L.fem ? 'corpoF' : 'corpoM';
+      for (const m of MOM) { const { R, inv } = poe(H, L, m); casos++;
+        const [n, deep] = dentro(F, skin(body, L, CRANIO[body]), inv); if (n > T.crN) T.crN = n; T.cr = Math.max(T.cr, deep); if (deep > (H.grip === 'cabeca' ? 0.015 : 0.01)) bad.push(`${H.form}/${H.grip}, ${cn}, ${m[0]}: ${n} de ${CRANIO[body].length} pontos da cabeça dentro da coisa, até ${(deep * 100).toFixed(1)} cm`);
+        if (H.grip !== 'ombro') continue;
+        // (the shoulder: how deep in the thing its skin goes, how far the thing is from it)
+        let sink = 0, far = 9; for (const p of skin(body, L, OMBRO[body])) { p.applyMatrix4(inv); if (inside(F, p)) { sink = Math.max(sink, near(F, p)); far = 0; } else if (far > 0) far = near(F, p, far); }
+        T.sink = Math.max(T.sink, sink); T.far = Math.max(T.far, far); if (sink > 0.02) bad.push(`${H.form} no ombro, ${cn}, ${m[0]}: ${(sink * 100).toFixed(1)} cm afundada nele`); if (far > 0.006) bad.push(`${H.form} no ombro, ${cn}, ${m[0]}: a ${(far * 100).toFixed(1)} cm dele, no ar`);
+        // (the hand: the middle of the palm at the thing's skin, near its front; the arm as one keeps it: the elbow under the shoulder, bent
+        // but not folded; no forearm through the thing)
+        const p = P3.palms(R)[1], pl = p.clone().applyMatrix4(inv), dp = near(F, pl); T.palm = Math.max(T.palm, dp); if (dp > 0.035) bad.push(`${H.form} no ombro, ${cn}, ${m[0]}: a palma a ${(dp * 100).toFixed(1)} cm dela`);
+        const c = V().setFromMatrixPosition(R[B.carry]).applyMatrix4(R[B.chest].clone().invert()), pc = p.clone().applyMatrix4(R[B.chest].clone().invert()); if (pc.z < 0.08 / L.s) bad.push(`${H.form} no ombro, ${cn}, ${m[0]}: a mão não está à frente (${(pc.z * 100).toFixed(0)} cm)`); if (c.z > 0.001) bad.push(`${H.form} no ombro: o peso à frente do pescoço`);
+        const S = V().setFromMatrixPosition(R[B.shR]), E = V().setFromMatrixPosition(R[B.faR]), W = V().setFromMatrixPosition(R[B.hdR]); const an = S.clone().sub(E).angleTo(W.clone().sub(E)) * 180 / Math.PI; T.elb = [Math.min(T.elb[0], an), Math.max(T.elb[1], an)]; if (an < 35 || an > 150 || E.y > S.y) bad.push(`${H.form} no ombro, ${cn}, ${m[0]}: o cotovelo a ${an.toFixed(0)}°${E.y > S.y ? ', acima do ombro' : ''}`);
+        { const [, d2] = dentro(F, skin(body, L, BRACO[body]), inv); T.arm = Math.max(T.arm, d2); if (d2 > 0.02) bad.push(`${H.form} no ombro, ${cn}, ${m[0]}: o antebraço ${(d2 * 100).toFixed(1)} cm dentro dela`);
+          // (the fingers close on it: no deeper than their own thickness and a little)
+          const [, d3] = dentro(F, skin(body, L, MAO[body]), inv); T.mao = Math.max(T.mao, d3); if (d3 > 0.04) bad.push(`${H.form} no ombro, ${cn}, ${m[0]}: os dedos ${(d3 * 100).toFixed(1)} cm dentro dela`); }
+        // (how far it reaches out from the body's middle — the wall, the door)
+        for (let i = 0; i < F.T.length; i += 9) { const w = V(F.T[i], F.T[i + 1], F.T[i + 2]).applyMatrix4(R[B.carry]); T.reach = Math.max(T.reach, Math.abs(w.x)); }
+      } }
+    if (H.grip !== 'ombro') continue;
+    // (all there is to wear on a head: on a grown body and on the smallest)
+    for (const q of [CORPOS[4][1], CORPOS[3][1]]) for (const o of [...PECAS.map(peca => ({ peca })), ...ELMOS.map(elmo => ({ elmo }))]) { const L = veste(q, o); for (const m of [MOM[0], MOM[1], MOM[3], MOM[6]]) { const { R, inv } = poe(H, L, m); casos++;
+      const P = pecas(o, L, R);
+      const [n, deep] = dentro(F, P, inv); if (deep > T.pe) { T.pe = deep; T.peQ = o.peca || o.elmo; } if (deep > 0.01) bad.push(`${H.form} no ombro: ${n} de ${P.length} pontos de «${o.peca || o.elmo}» dentro da coisa, até ${(deep * 100).toFixed(1)} cm`); } }
+  }
+  const c1 = x => (x * 100).toFixed(1); console.log(`  a carga e a cabeça: ${CARGAS.size} cargas (${OMB.length} ao ombro), ${CORPOS.map(([n, q]) => `${n} ${(q.s * 1.75).toFixed(2)} m, corpo ${q.girth.toFixed(2)}`).join('; ')}; ${PECAS.length} cabelos, barbas e chapéus, ${ELMOS.length} elmos; ${casos} posturas`);
+  for (const k in TAB) { const T = TAB[k]; console.log(`  ${k.padEnd(20)} cabeça: ${String(T.crN).padStart(3)} pontos dentro, até ${c1(T.cr).padStart(4)} cm` + (k.endsWith('/ombro') ? ` · o que ela veste: até ${c1(T.pe)} cm ${T.peQ} · ombro: afunda ${c1(T.sink)}, longe ${c1(T.far)} cm · palma ${c1(T.palm)} cm · cotovelo ${T.elb.map(x => x.toFixed(0)).join('–')}° · antebraço dentro ${c1(T.arm)}, dedos ${c1(T.mao)} cm · alcança ${(T.reach * 100).toFixed(0)} cm para o lado` : '')); }
+  if (process.env.QA_VERB) { const Z = {}; for (const b of bad) { const k = b.replace(/[\d.]+/g, '#'); Z[k] = [(Z[k] ? Z[k][0] : 0) + 1, Math.max(Z[k] ? Z[k][1] : 0, +(b.match(/([\d.]+)(?: cm|°)/) || [0, 0])[1])]; } for (const k in Z) console.log('   ', k, Z[k].join(' × ')); }
+  ok('a cabeça livre em toda pegada, a carga pousada no ombro (nem no ar nem afundada), a palma nela, à frente, o braço como se aguenta uma hora', !bad.length, bad.length ? `${bad.length} faltas: ` + bad.filter((x, i, a) => a.findIndex(y => y.slice(0, 12) === x.slice(0, 12)) === i).slice(0, 9).join(' · ') : `${CARGAS.size} cargas, ${CORPOS.length} corpos, ${MOM.length} momentos, ${PECAS.length + ELMOS.length} coisas na cabeça`); 
+  // (and turned to look at someone, toward the load or away from it: the head still out of it, what it wears no deeper than the brim bends)
+  { const vira = []; for (const H of OMB) { const F = thing(H.form); for (const q of [CORPOS[2][1], CORPOS[4][1]]) for (const o of [null, ...PECAS.map(peca => ({ peca })), ...ELMOS.map(elmo => ({ elmo }))]) for (const ly of [-1, 1]) { const L = veste(q, o), body = L.fem ? 'corpoF' : 'corpoM', { R, inv } = poe(H, L, MOM[0], ly);
+      const [, d] = dentro(F, !o ? skin(body, L, CRANIO[body]) : pecas(o, L, R), inv); if (d > (o ? 0.02 : 0.01)) vira.push(`${H.form}, olhando ${ly < 0 ? 'para a' : 'para longe da'} carga, ${o ? o.peca || o.elmo : 'a cabeça nua'}: ${(d * 100).toFixed(1)} cm`); } }
+    ok('quem leva a carga e olha para o lado não mete a cabeça nela', !vira.length, vira.slice(0, 9).join(' · ') || 'para os dois lados, com tudo o que se usa na cabeça'); }
+  // (one thing, drawn once: whoever has on the shoulder the very thing the trade keeps on the back — the fisher of a people of nets, the sailor with the
+  // oar — is not drawn with two; and what stays on the back is on the free side, crossing with the lift, not through the load)
+  { const dois = [], cruza = []; let n = 0; const so = (k, L, w) => { L.reach = w ? { X: 0.4, Y: 0, Z: 0, w } : null; poe(k, L, MOM[0]); return P3.RX; };
+    for (const H of OMB) for (const key of ['rede', 'remo', 'lanca.' + (G.Itens.KINDS.lanca.mats || ['pedra'])[0], 'enxada.madeira']) { const L = veste(CORPOS[4][1]); L.inv = Object.assign({}, NADA, { costas: key }); n++;
+      const X = so(H, L, 0); if (key.split('.')[0] === H.form) { if (X.kB) dois.push(`${key} no ombro e nas costas`); continue; } if (!X.kB) { dois.push(`${key} sumiu das costas de quem leva ${H.form}`); continue; }
+      const F = thing(H.form), g = P3.toolGeo(key, 0), p = g.attributes.position; const R = poe(H, L, MOM[0]).R, ic = R[B.carry].clone().invert(), at = P3.RX.costas.clone(); let hit = 0; const q = V(); for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i).applyMatrix4(at).applyMatrix4(ic); if (inside(F, q)) hit++; } if (hit) cruza.push(`${key} por dentro de ${H.form} (${hit} de ${p.count} pontos)`);
+      let last = null, max = 0; for (let k = 0; k <= 40; k++) { so(H, L, k / 40); const e = P3.RX.costas.elements, u = V(e[4], e[5], e[6]).normalize(); if (last) max = Math.max(max, u.angleTo(last)); last = u; } if (max > 0.12) cruza.push(`${key} salta ${(max * 57.3).toFixed(0)}° de lado ao levantar ${H.form}`); }
+    ok('uma coisa só: a rede e o remo do ombro não se veem também nas costas, e o que fica nas costas vai do lado livre', !dois.length && !cruza.length, [...new Set(dois), ...cruza].slice(0, 5).join(' · ') || `${n} casos`); } }
+
 // ------------------------------ 4. the weight in the pose ------------------------------
 { const light = P3.held(person({ carry: { k: 'food', n: 1, berries: 1 } }), 'nordico'), heavy = P3.held(person({ carry: { k: 'stone', n: 4 } }), 'nordico'), crate = P3.held(person({ carry: { k: 'food', n: 4, crate: 1 } }), 'nordico');
   const lean = H => stand(H).pose.lean, knee = H => stand(H).pose.knL;

@@ -944,12 +944,77 @@
     baixo: { at: (w, h, d, k) => [0, -0.01 - 0.03 * k, 0.13 + d / 2], palm: (w, h, d) => [[w / 2 + 0.012, -h * 0.3, 0], [-(w / 2 + 0.012), -h * 0.3, 0]], pole: [0.8, -1, -0.4] },
     abraco: { at: (w, h, d, k) => [0, 0.1 - 0.04 * k, 0.13 + d / 2], palm: (w, h, d) => [[w * 0.33, 0.02, d * 0.4], [-w * 0.33, 0.02, d * 0.4]], pole: [0.9, -0.9, -0.2] },
     bracos: { at: (w, h, d, k) => [0, 0.16 - 0.04 * k, 0.15 + d / 2], palm: (w, h, d) => [[0.22, -h * 0.5 - 0.01, 0.03], [-0.22, -h * 0.5 - 0.01, 0.03]], pole: [0.8, -1, -0.3] },
-    ombro: { at: (w, h, d, k) => [-0.15, 0.5 + h / 2 + 0.01, -0.02], tilt: 0.12, palm: (w, h, d, f) => [null, f === 'remo' ? [0, -0.03, 0.34] : f === 'marfim' ? [0, -0.06, 0.2] : f === 'ferramentas' ? [0, -0.04, 0.3] : [0.02, -h * 0.42, Math.min(0.3, d * 0.32)]], pole: [0.35, -1, 0.35] },
+    ombro: { at: (w, h, d, k, L, s, H) => ombroAt(L, s, H), tilt: 0.12, turn: f => ombroForm(f).turn, palm: (w, h, d, f) => [null, ombroForm(f).palm], pole: [0.35, -1, 0.35] }, // (by the thing's own shape: below)
     cabeca: { at: (w, h, d, k) => [0, 0.86 + h / 2, 0.03], up: 1, palm: (w, h, d, f, k) => [[w * 0.47 + 0.01, -h * 0.05, 0], k > 0.55 ? [-(w * 0.47 + 0.01), -h * 0.05, 0] : null], pole: [1, -0.15, 0.25] },
     costas: { at: (w, h, d, k) => [0, 0.26, -(0.14 + d / 2)], strap: 1, palm: () => [null, null], pole: [0.8, -1, -0.2] },
   };
+  // ------------------------------ a load on the shoulder ------------------------------
+  // One rule, by the size of the thing and never by its name (L-2854): its long side lies along the body, front to back — what is
+  // tall lies down with its top (an amphora's neck, a haunch's bone) forward, where the hand is —; it goes out from the neck until the
+  // head, with the hair, the hat or the helmet it wears, is a finger clear of it; it rests on the shoulder's line, its middle a little
+  // behind the neck; and the hand takes it near its front end, from below and outside. What is wide is cleared by the head too, which
+  // leans from it as a porter's does (Anim.foraDaCarga, in the pose of the hold). A shape is measured once, from the mesh drawn
+  const OMB = { dy: 0.02, n: 40, finger: 0.008, back: -0.05, min: 0.15, sink: 0.007, hand: 0.034, headZ: [-0.2, 0.2], chin: 0.035 };
+  // (the shoulder's line in the trunk's frame, the arm up on a load: how far out from the neck, its height on a man and on a woman — the
+  // skin's own, measured in that posture; a stout one's is higher at the arm's end, a child's lower and narrower)
+  const OMB_LINE = [[0.09, 0.555, 0.54], [0.13, 0.535, 0.511], [0.15, 0.52, 0.498], [0.17, 0.514, 0.498], [0.21, 0.51, 0.498], [0.25, 0.503, 0.498], [0.29, 0.49, 0.486], [0.33, 0.445, 0.43]];
+  const OMBF = new Map(), OMBH = new Map();
+  // a form as it lies on the shoulder: { turn (its own frame → the hold's), side (how far it reaches toward the neck, by height over its
+  // foot), foot (its underside by how far out), low, half (its length), palm (in its own frame) }
+  function ombroForm(form) {
+    let o = OMBF.get(form); if (o) return o; const V = window.THREE.Vector3, [w, h, d] = FORM[form].sz, gs = P3.heldGeo(form) || [];
+    const turn = new THREE.Matrix4(); if (h > d && h >= w) turn.makeRotationX(Math.PI / 2); else if (w > d) turn.makeRotationY(Math.PI / 2);
+    // (its triangles in the hold's frame, and points thick enough on them)
+    const T = []; for (const g of gs) { const p = g.attributes.position, I = g.index.array; for (let i = 0; i < I.length; i++) T.push(new V().fromBufferAttribute(p, I[i]).applyMatrix4(turn)); }
+    o = { turn, side: new Float32Array(OMB.n).fill(-9), foot: new Float32Array(OMB.n).fill(9), low: 9, half: 0, palm: [0, 0, 0] };
+    for (const q of T) { o.low = Math.min(o.low, q.y); o.half = Math.max(o.half, q.z); }
+    const q = new V(); const az = Math.min(0.3, o.half - 0.052), box = [9, -9, 9, -9];
+    for (let i = 0; i < T.length; i += 3) { const m = Math.max(4, Math.ceil(Math.max(T[i].distanceTo(T[i + 1]), T[i + 1].distanceTo(T[i + 2]), T[i + 2].distanceTo(T[i])) / 0.04)); for (let a = 0; a <= m; a++) for (let b = 0; b <= m - a; b++) {
+      q.copy(T[i]).multiplyScalar(a / m).addScaledVector(T[i + 1], b / m).addScaledVector(T[i + 2], (m - a - b) / m);
+      if (Math.abs(q.z - az) < 0.04) { box[0] = Math.min(box[0], q.x); box[1] = Math.max(box[1], q.x); box[2] = Math.min(box[2], q.y); box[3] = Math.max(box[3], q.y); }
+      const z = q.z + OMB.back; if (z > OMB.headZ[0] && z < OMB.headZ[1]) { const j = Math.floor((q.y - o.low) / OMB.dy); if (j < OMB.n) o.side[j] = Math.max(o.side[j], q.x); }
+      if (Math.abs(z) < 0.04) { const j = Math.round(q.x / OMB.dy) + OMB.n / 2; if (j >= 0 && j < OMB.n) o.foot[j] = Math.min(o.foot[j], q.y - o.low); } } }
+    // (the hand: on the skin of the thing, out from its middle line toward below and outside, a hand short of its front end and no
+    // farther than an arm goes; a ray through its triangles)
+    const A = new V((box[0] + box[1]) / 2, (box[2] + box[3]) / 2, az), D = new V(-0.7, -0.714, 0), ray = new THREE.Ray(A, D), hit = new V(); let far = 0;
+    for (let i = 0; i < T.length; i += 3) if (ray.intersectTriangle(T[i], T[i + 1], T[i + 2], false, hit)) far = Math.max(far, hit.distanceTo(A));
+    q.copy(A).addScaledVector(D, far + OMB.hand).applyMatrix4(turn.clone().transpose()); o.palm = [q.x, q.y, q.z];
+    if (T.length) OMBF.set(form, o); return o;
+  }
+  P3.ombroForm = ombroForm; // (for the tests)
+  // the side of what is on a head — a piece of the body's skin worn there, or a helmet of the inventory's —, by height over the head's joint
+  function cabecaLado(key, item) {
+    let o = OMBH.get(key); if (o) return o; o = new Float32Array(OMB.n).fill(0); const B3 = G.Body3D, g = item && G.ItemArt && G.ItemArt.geo ? G.ItemArt.geo(key, 0) : null; const p = item ? g && g.attributes.position.array : B3 && B3.pontos ? B3.pontos(key) : null, y0 = item ? 0 : MD.cabeca;
+    if (p) for (let i = 0; i < p.length; i += 3) { const y = p[i + 1] - y0; if (y < OMB.chin) continue; const j = Math.floor(y / OMB.dy); if (j < OMB.n) o[j] = Math.max(o[j], Math.abs(p[i])); }
+    if (p) OMBH.set(key, o); return o;
+  }
+  const OAT = [0, 0, 0], ONP = [null, null, null, null];
+  // where the middle of a load on the shoulder is, in the trunk's frame (body units; s the body's size)
+  function ombroAt(L, s, H) {
+    const F = ombroForm(H.form), Y = L.omb || (L.omb = {}), u = L.out || null, hr = u && u.hairM, ht = u && u.hatM, el = L.inv && L.inv.cabeca;
+    if (Y.f === F && Y.hr === hr && Y.ht === ht && Y.el === el && Y.s === s && Y.tk === TK && Y.hk === L.headK && Y.fe === L.fe && Y.fem === L.fem) { OAT[0] = Y.x; OAT[1] = Y.y; OAT[2] = OMB.back; return OAT; }
+    const t = Anim.foraDaCarga(H), c = Math.cos(t), n = Math.sin(t), hs = s * (L.headK || 1);
+    ONP[0] = cabecaLado('corpoM'); ONP[1] = hr ? cabecaLado(hr) : null; ONP[2] = ht ? cabecaLado(ht) : null; ONP[3] = el ? cabecaLado(el, true) : null;
+    let x = 0.3 * s, y = 0;
+    for (let it = 0; it < 3; it++) {
+      // (down on the shoulder: as low as the line of it lets the thing's underside come)
+      y = -9; for (let j = 0; j < OMB.n; j++) { if (F.foot[j] > 8) continue; const X = x - (j - OMB.n / 2) * OMB.dy; const h = ombroY(X / s, L) * s - F.foot[j]; if (h > y) y = h; }
+      y -= OMB.sink;
+      // (out from the neck: as far as each height of the head asks of the thing at that height)
+      let far = OMB.min * s;
+      for (let k = 0; k < 4; k++) { const P = ONP[k]; if (!P) continue; for (let j = 0; j < OMB.n; j++) { if (!P[j]) continue; const hw = P[j] * hs, hy = (j + 0.5) * OMB.dy * hs, X = hw * c - hy * n, i = (hw * n + hy * c + MD.pescoco * TK * s - y) / OMB.dy;
+        for (let q = Math.floor(i - 0.5 * hs); q <= Math.floor(i + 0.5 * hs); q++) if (q >= 0 && q < OMB.n && F.side[q] > -9) far = Math.max(far, X + F.side[q] + OMB.finger); } }
+      x = far;
+    }
+    OAT[0] = -x / s; OAT[1] = (y - F.low) / s; OAT[2] = OMB.back;
+    if (F.low < 9 && OMBH.has('corpoM')) { Y.f = F; Y.hr = hr; Y.ht = ht; Y.el = el; Y.s = s; Y.tk = TK; Y.hk = L.headK; Y.fe = L.fe; Y.fem = L.fem; Y.x = OAT[0]; Y.y = OAT[1]; } return OAT;
+  }
+  function ombroY(x, L) {
+    const T = OMB_LINE, k = L.fem ? 2 : 1, kid = G.clamp(((L.headK || 1) - 1) / 0.2, 0, 1), g = (L.fe ? L.fe.girth - 1 : 0) * (L.fem ? 0.3 : 1); x *= 1 + 0.08 * kid; if (x > T[T.length - 1][0]) return -9; if (x <= T[0][0]) return T[0][k] - 0.002 * kid;
+    let i = 1; while (x > T[i][0]) i++; const a = T[i - 1], b = T[i]; return a[k] + (b[k] - a[k]) * (x - a[0]) / (b[0] - a[0]) + Math.max(0, x - 0.15) * 1.1 * g - 0.002 * kid;
+  }
   const HANG = { balde: 0.29, peixe: 0.17, cambada: 0.31, bolsa: 0.07 }; // (a thing hanging from the fist: how far above its middle the fist is)
-  const HP = { p: [0, 0, 0], t: [null, null], tw: [[0, 0, 0], [0, 0, 0]], pole: null, mode: '', up: 0 };
+  const HP = { p: [0, 0, 0], t: [null, null], tw: [[0, 0, 0], [0, 0, 0]], pole: null, mode: '', up: 0, turn: null };
   const PL = [0, 0, 0], SH0 = [0, 0, 0]; // (the elbow's pole and the shoulder's joint, for one arm: reused)
   // (a point of the trunk's frame into the world and back; the trunk's inverse kept for the frame)
   const V3 = { a: null, b: null };
@@ -960,7 +1025,7 @@
     if (g === 'lado') { HP.mode = 'hand'; return; }
     if (g === 'chao') { HP.mode = 'ground'; return; }
     const D = HOLDS[g] || HOLDS.peito; const w = H.size[0] / s, h = H.size[1] / s, d = H.size[2] / s;
-    const at = D.at(w, h, d, k); HP.p[0] = at[0]; HP.p[1] = at[1]; HP.p[2] = at[2]; HP.mode = D.up ? 'up' : 'trunk'; HP.tilt = D.tilt || 0;
+    const at = D.at(w, h, d, k, L, s, H); HP.p[0] = at[0]; HP.p[1] = at[1]; HP.p[2] = at[2]; HP.mode = D.up ? 'up' : 'trunk'; HP.tilt = D.tilt || 0; HP.turn = D.turn ? D.turn(H.form) : null;
     HP.pole = D.pole;
     // (the object's frame: in the trunk, or — reaching for a point of the world — on its way between there and that point)
     objFrame(R, L, s, H);
@@ -972,7 +1037,7 @@
   function objFrame(R, L, s, H) {
     const C = R[B.carry]; const r = L.reach; const up = HP.mode === 'up';
     // its place in the trunk, tilted with it (on the head and in a reach, upright)
-    C.copy(R[B.chest]); M.b.makeTranslation(HP.p[0], HP.p[1], HP.p[2]); C.multiply(M.b); if (HP.tilt) { M.b.makeRotationX(HP.tilt); C.multiply(M.b); } M.b.makeScale(1 / s, 1 / s, 1 / s); C.multiply(M.b);
+    C.copy(R[B.chest]); M.b.makeTranslation(HP.p[0], HP.p[1], HP.p[2]); C.multiply(M.b); if (HP.tilt) { M.b.makeRotationX(HP.tilt); C.multiply(M.b); } if (HP.turn) C.multiply(HP.turn); M.b.makeScale(1 / s, 1 / s, 1 / s); C.multiply(M.b);
     if (up || (r && r.w > 0.001)) {
       const w = r && r.w > 0.001 ? G.smooth(0, 1, r.w) : 0;
       // (toward the point: in the trunk's own frame — the place in the trunk and the point are both in the arms' reach, and so
@@ -1050,7 +1115,9 @@
     }
     const tx = pose.lean, ty = pose.twist * 0.7 - pel * 1.7, tz = -(pose.sway || 0) * 0.6 - prl * 0.8 + (pose.tilt || 0);
     fr(R[B.chest], R[B.pel], 0, MD.tronco * TK, 0, tx, ty, tz); fr(R[B.spine], R[B.pel], 0, MD.tronco * TK, 0, tx / 2, ty / 2, tz / 2);
-    const nx = pose.neck, ny = (pose.lookY || 0) - (pose.twist - pel * 0.7) * 0.85;
+    // (with a wide load by the ear the head turns only so far — a brim, a crest or a beard would go into it —, the eyes do the rest: L-2854)
+    let look = pose.lookY || 0; if (L.held && L.held.grip === 'ombro' && Anim.foraDaCarga(L.held) > 0) { const m = 0.5 + (L.reach ? 1.2 * L.reach.w : 0); look = G.clamp(look, -m, m); }
+    const nx = pose.neck, ny = look - (pose.twist - pel * 0.7) * 0.85;
     const nz = pose.headR || 0; fr(R[B.head], R[B.chest], 0, MD.pescoco * TK, 0, nx, ny, nz); fr(R[B.neck], R[B.chest], 0, MD.pescoco * TK, 0, nx / 2, ny / 2, nz / 2);
     // (a child's head is big for the body; the grip of the hands: what they hold, the run's fists, the wave's open palm)
     if (L.headK && L.headK !== 1) { M.b.makeScale(L.headK, L.headK, L.headK); R[B.head].multiply(M.b); }
@@ -1236,13 +1303,14 @@
   const BLADE = new Set(['espada', 'faca']);
   // (the item art's place (G.ItemArt.stow: the bone, the grip's point `at` for a body of 1.75 m, the thing's Y and Z in the
   // bone's frame) — the bone's frame carries the body's size, a child's and an elder's alike; L-1116)
-  function stowOn(out, R, st) { const a = st.at; return frameOn(out, R[st.bone === 'pel' ? B.pel : B.chest], a[0], a[1], a[2], st.y[0], st.y[1], st.y[2], st.z[0], st.z[1], st.z[2]); }
-  function backFrame(out, R, key) {
+  // (`m`: 1 as it always hangs, -1 the other way across the back)
+  function stowOn(out, R, st, m = 1) { const a = st.at; return frameOn(out, R[st.bone === 'pel' ? B.pel : B.chest], a[0] * m, a[1], a[2], st.y[0] * m, st.y[1], st.y[2], st.z[0] * m, st.z[1], st.z[2]); }
+  function backFrame(out, R, key, m = 1) {
     const st = G.ItemArt && G.ItemArt.stow ? G.ItemArt.stow(key, 'costas') : null; const k = itemKind(key);
-    if (st && st.at && st.y && st.z) return stowOn(out, R, st);
+    if (st && st.at && st.y && st.z) return stowOn(out, R, st, m);
     if (k === 'escudo') return frameOn(out, R[B.chest], 0, 0.27, -0.17, 0, 1, 0, 0, 0, -1);
-    if (BLADE.has(k)) return frameOn(out, R[B.chest], -0.02, 0.36, -0.15, 0.38, -0.92, 0, 0, 0, -1); // (the hilt over the right shoulder, the blade down to the left)
-    return frameOn(out, R[B.chest], 0, 0.28, -0.15, -0.42, 0.9, 0, 0, 0, -1); // (the business end over the right shoulder)
+    if (BLADE.has(k)) return frameOn(out, R[B.chest], -0.02 * m, 0.36, -0.15, 0.38 * m, -0.92, 0, 0, 0, -1); // (the hilt over the right shoulder, the blade down to the left)
+    return frameOn(out, R[B.chest], 0, 0.28, -0.15, -0.42 * m, 0.9, 0, 0, 0, -1); // (the business end over the right shoulder)
   }
   function beltFrame(out, R, key) {
     const st = G.ItemArt && G.ItemArt.stow ? G.ItemArt.stow(key, 'cinto') : null; const k = itemKind(key);
@@ -1296,7 +1364,11 @@
     // (stowed: what the body keeps on its back and at its belt — and the thing a load took out of the hand, put there)
     let kB = inv.costas, kC = inv.cinto;
     if (inv.mao && !kR && free && !pose.tool && G.Itens) { if (!kB && G.Itens.fits(inv.mao, 'costas')) kB = inv.mao; else if (!kC && G.Itens.fits(inv.mao, 'cinto')) kC = inv.mao; }
-    if (kB && !(pose.lie > 0.4)) { RX.kB = kB; backFrame(RX.costas, R, kB); }
+    // (the net or the oar already on the shoulder is not on the back too: one thing, drawn once — L-2854. What stays on the back goes to
+    // the free shoulder while a load rests on the other, and crosses with the lift: a spear does not run through the haunch)
+    const Hd = L.held; if (Hd && kB && itemKind(kB) === Hd.form) kB = null;
+    const cross = Hd && Hd.grip === 'ombro' ? 1 - 2 * (1 - (L.reach ? G.smooth(0, 1, L.reach.w) : 0)) : 1;
+    if (kB && !(pose.lie > 0.4)) { RX.kB = kB; backFrame(RX.costas, R, kB, cross); }
     if (kC) { RX.kC = kC; beltFrame(RX.cinto, R, kC); if ((L.lod | 0) < 2) keepOffThighs(RX.cinto, R, kC, s, L.fem); }
   }
   // (a thing at the belt kept off the thighs: the thigh that swings into it — a stride, a run, a crouch — turns it about where
