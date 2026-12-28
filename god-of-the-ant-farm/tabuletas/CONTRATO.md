@@ -30,7 +30,7 @@ Cada um tem **vinte tabuletas** e cinco na mão. São **sete rodadas**. Em cada 
 - **A chama.** Cada um começa com uma e ganha uma por rodada (no máximo cinco). Gastar as chamas que a tabuleta pede a joga **acesa**: além do poder, acontece o segundo, mais forte. O outro vê quantas chamas você tem, não se gastou — até virar.
 - **O milagre** do povo do seu baralho, uma vez por partida (§2.4).
 
-E o **dobrar**: a partir da terceira rodada, uma vez por partida, cada um pode dobrar o que está em jogo; o outro aceita ou entrega a partida.
+E o **nó** (na regra, `dobra`): a partir da terceira rodada, uma vez por partida, cada um pode dobrar o prêmio da mesa; o outro aceita ou entrega a partida. Quem perde não paga. Na tela, «dobro» e «vale» são só do altar.
 
 ### 2.1 As oferendas
 Sete por partida, sempre valendo **1, 1, 2, 2, 3, 3, 4** (16 de glória). O que cada uma é vem de um sorteio pela semente, e cada uma tem o seu jeito, numa frase. A da vez e as **duas seguintes** estão à vista; as outras, debaixo do pano (o valor se vê).
@@ -138,6 +138,43 @@ asteca: `tochtli` Tochtli, o Mercador de Cacau · `xoco` Xoco, a Tecelã de Plum
 Primeiras Cidades: `zizi` Zizi, a Pisadora de Barro · `puzur` Puzur, o Medidor de Cevada · `adad` Adad, o Pastor do Telhado · `kubau` Kubau, a Taverneira que Virou Rainha (campeã).
 E ainda: `velho` o Velho Taverneiro (quem ensina; no jeito romano, em `gente/romano/velho`), `deus` Quem Olha pelo Vidro (em `gente/formigas/deus`: não um rosto — um olho e uma mão, imensos, do outro lado do vidro).
 
+### 5b. Notas do diretor, vendo as primeiras pinturas (valem para todas; o crítico confere, o acabamento conserta)
+O nível está dado: a serpente do mundo com o pôr do sol dentro da volta (`jormungandr`), a pirâmide e a serpente emplumada, o disco do sol asteca, a hidra com duas cabeças a nascer do coto, Tiamat e a sua ninhada, Anúbis. O que falta para todas chegarem ali:
+1. **O gasto nunca numa cara.** As lascas e as manchas do tempo (`acaba`) caem hoje sobre rostos, olhos, mãos e o céu limpo, e parecem sujeira. Ficam nas bordas e no fundo, menos e menores; nenhuma num rosto, num olho, numa mão, no ouro que manda na cena.
+2. **As juntas são redondas.** Onde o braço dobra (o cotovelo do Tlaloc e do Huitzilopochtli, a pata da frente do Pégaso, o ombro do Zeus) aparecem triângulos rasgados e pontas: a dobra é uma forma só, com a prega riscada em cima.
+3. **O pescoço sai do ombro.** O do Zeus está solto e comprido: cabeça um pouco maior, a nuca na linha das costas, o ombro do braço que atira levantado até a orelha.
+4. **Bicho com cara de bicho.** O leão tem focinho largo e curto, testa funda, juba que começa na orelha e patas de leão (nunca mãos): hoje os dois parecem cachorros. O lobo tem focinho mais curto e grosso, orelhas que se veem, gengiva por baixo dos dentes. Mandíbula de crocodilo ondula, não é régua.
+5. **A cara do herói à vista.** O Héracles esconde o rosto atrás da juba; quem dá nome à tabuleta mostra a cara (ou a máscara, ou o elmo) inteira.
+6. **O pano cai, não se quebra.** Manto e toga com pregas que nascem de um ponto e se abrem, sem facetas de papel dobrado (a manta do `tochtli`). O avental da cintura é largo, reto e com desenho: uma tira branca solta entre as pernas lê-se como outra coisa (`huitzilopochtli`).
+7. **O que manda na cena cabe na janela.** A mandíbula da serpente do mundo sai por baixo; a cauda presa entre os dentes, que é a ideia dela, tem de se ver.
+8. **A mesma mão em cada povo.** O rosto da `kubau` e o da `medusa` parecem de outro pintor: na oficina do embutido, a pele também são placas de concha com linha escura e risco fino; na do vaso, o rosto também é risco sobre barro.
+9. **Fundo com ideia, não chapado.** Nuvem não é bola: é a voluta do oleiro. Pedra, água, noite e poeira têm cada uma o seu desenho no jeito do povo.
+10. **De longe.** Ao lado das outras vinte, a 90 pixels, cada uma se conhece pela silhueta e pela cor. Quando duas do mesmo povo se confundem, muda a que tem menos.
+11. **A ponta do pano da cintura não é um rolo.** (Segunda vista, às 23:45.) No `macuahuitl` (a barra vermelha arredondada) e no `aguia` (a branca) o pano pende como um cilindro de ponta redonda, e lê-se como outra coisa. É pano chato: retângulo largo de cantos vivos, com a barra bordada e a franja embaixo, uma prega no meio, caído de lado ou batido pelo vento. Conferir em todo homem de tanga, de qualquer povo.
+12. **A mão segura o que segura.** A da `melita` está embaixo da taça sem tocá-la; a do `nilo` é pequena demais para o braço e sai solta da manga; as do `ciclope` parecem luvas de dedos compridos; as do `draugr` param no pulso. Mão do tamanho do rosto (do queixo à testa), o punho entra na manga ou na pulseira, os dedos dão a volta na coisa.
+13. **O Minotauro ainda não está de pé.** O ombro de trás está rasgado do corpo e as costas dobram ao meio: um touro-homem em pé, o tronco de frente, a cabeça de lado baixa para investir, um braço no batente do labirinto. É uma das mais esperadas: refazer a pose, não remendar.
+14. **Perfil que não faz bico.** Na `nefret` e um pouco no `uraeus` a boca salta mais que o nariz. No perfil egípcio a boca fica atrás da linha que vai da ponta do nariz ao queixo.
+15. **O meio de baixo do `thor`** (os bodes, a mão, o cinto e o carro embolados) e **os cascos do `sleipnir`** (quadrados pretos e pingos): contar as formas de novo, cada uma com a sua borda e o seu escuro atrás; oito pernas que se contam.
+16. **O fogo do `uraeus`** hoje lê-se como penas: línguas de fogo no jeito da pintura egípcia, da boca da naja para fora, com o miolo claro.
+17. **O gatinho da `bastet`** tem braços e cara de gente: é um gato.
+18. **Letra de verdade não entra.** (Terceira vista, à 00:15.) A barra do manto da `volva` tem runas reais (uma delas, a do «Z», virou sinal de grupo de ódio; a do «O» também): trocar pelos sinais inventados da `runas`, que estão certos. O mesmo no papel do `ratatoskr`, no pingente da `yggdrasil` e em qualquer barra, escudo ou vela: nenhuma runa real, nenhum sol negro, nenhuma suástica nem em grega de canto — sinais nossos, de três traços.
+19. **A boca aberta mora na cara.** Na `tita` a boca com os dentes está deslocada para o queixo e a mandíbula some: os lábios em volta dos dentes, o canto da boca debaixo do meio do olho, a bochecha que se dobra. Se não couber em barro, ela sorri de boca fechada com o bolo na mão.
+20. **O leão do `gilgamesh`** tem barriga, braço e perna de gente sentada: é um filhote de leão pendurado pelo braço do rei, como nos relevos de lá — o tronco comprido, as patas de trás soltas, o rabo.
+21. **O peito do `ptah`** faz um bico no perfil: o corpo dele é liso, envolto, só o colar e a barba saem da linha.
+22. O que já está pronto e serve de régua para os outros: as cinco das formigas (o olho do deus com a janela e o formigueiro dentro), `fenrir`, `yggdrasil`, `jormungandr`, `fimbulvetr`, `sekhmet`, `carro`, `espelho`, `axolote`, `quetzal`, `zigurate`, `urshanabi`, `inanna`, `perseu`, `pandora`, `delfos`. Não mexer nelas a não ser por erro que se aponte com o dedo.
+23. **Nenhum sinal que se confunda.** O escudo das três pernas (`hoplita`) vira um golfinho ou um javali. Nas cartas nórdicas, a barra da `volva`, a tabuinha dos `corvos` e os paus das `runas` ainda têm letras de verdade: trocam-se por desenhos (um peixe, um barco, uma estrela de pontas, uma espiral, um nó, uma folha), nunca por traços retos que pareçam runa.
+24. **Roma, o que a mão C ainda deve** (vi a prova de meio caminho): as cabeças fora do corpo no `saturno`, no `eneias` e no `auriga`; o manto dos `idos` parece vinil — é lã pesada, com pregas que caem pelos degraus, sem brilho; a `lupa` tem juba de leão — cabeça estreita, orelhas em pé, o pescoço de loba, e os dois meninos inteiros à vista; o leopardo do `baco` é um porquinho de louça; as asas dos `gansos` parecem conchas: penas em três fileiras.
+25. **As caras dos rivais são o que mais se vê** (a tela de escolha, o mapa, a mesa): o `velho`, o `severo`, a `domicia`, a `kubau`, a `zizi`, a `ragna` e o `ipi` estão ótimos e são a régua; a `gudrun` e o `orm` pedem o mesmo cuidado nos olhos (a pálpebra que cobre o alto da íris) e na boca.
+26. **O conjunto já é lindo**: as Primeiras Cidades em mosaico e os astecas são os mais inteiros de todos. Quem acaba os outros abre a folha deles ao lado da sua e pergunta: a minha tem o mesmo peso de cor, a mesma figura grande que se lê a três centímetros, a mesma surpresa pequena para quem olha de perto?
+A medida de tudo é a dos salões dos palácios: o dono viu o filme deles e disse «essa é a direção de arte que eu quero; essa é a direção do projeto».
+27. **Roma, mão A, visto às 02:15** (o esmalte sobre o barro ficou lindo: Júpiter com a águia arreada e o raio na mão é a melhor de Roma; é a medida
+    das outras). O que ainda trai: **o fogo de Vesta** é uma trança de pão e **a lenha** são salsichas — a chama é a coisa mais importante daquela
+    tabuleta: língua de fogo com a base clara e a ponta que se desfaz, a brasa por baixo, e a lenha com casca, anéis no corte e o canto queimado —;
+    **os braços** de Plutão, de Vesta e de Marte são balões sem pulso nem cotovelo (o músculo, o osso do cotovelo, o pulso mais fino que a mão);
+    **o escudo de Marte**, com um sol de raios tortos em roda, pode ser lido como o que não é: ponha ali a loba, uma coroa de louros ou a cabeça de
+    um lobo — nada de sol girando —; **o nariz e o queixo** de Marte, Vulcano e do áugure colam no lábio (a boca precisa do seu lugar); as pedras do
+    tesouro de Plutão são caixas (o ouro debaixo da terra é a cena: rocha de verdade, com a gema presa nela); a fila de casas do áugure é brinquedo.
+
 ---
 
 ## 6. A mesa, a câmera, a luz
@@ -176,7 +213,7 @@ dobra {lado, vale}  responde {lado, aceita}  desiste {lado}  destinofinal {ids, 
 **Os efeitos — `T.Efeitos`** (`js/efeitos*.js`): `toca(nome, { de, para, forca, povo, cor, tabuletas })` → `{ contato, fim }` (Promises; o contato é o instante em que o número muda) · `poe(nome, objeto, opcoes)` → desfaz (os que ficam: a chama na borda, as brasas, a neve) · `limpa()`.
 **As oferendas — `T.Oferendas`** (`js/oferendas.js`): `nova(chave)` → THREE.Group, a origem no pé, até 0,55 de alto e 0,6 de largo · `icone(chave, lado)` → canvas.
 **O som — `T.Som`** (`js/som.js`): `acorda()` (no primeiro toque) · `toca(nome, { de, vol, tom })` · `musica(nome | null, segundos)` · `tensao(k)` (0 a 1: a música aperta) · `volume({ musica, efeitos })`.
-**A mesa — `T.Mesa`** (`js/mesa*.js`): `partida({ voce, outro, semente, casa, aposta, roteiro, forca })` → Promise de `{ vence, gloria, por, conta }` · `toca(fita)` → Promise · `sai()`. `voce`/`outro`: `{ povo, baralho, ouro, nome, rosto, jeito, falas }`.
+**A mesa — `T.Mesa`** (`js/mesa*.js`): `partida({ voce, outro, semente, casa, aposta, roteiro, forca })` → Promise de `{ vence, gloria, por, conta }` · `toca(fita)` → Promise · `sai()`. `voce`/`outro`: `{ povo, baralho, ouro, nome, rosto, jeito, falas }`. **A mesa que espera**: `aoLance(mesa)` a cada lance (a mesa em JSON: a semente, os baralhos, os lances) · `aoAcabar(resultado)` na hora em que a regra diz o fim, antes da festa · `retoma: lances` volta ao mesmo pé · `retomavel(mesa)` · `segura(1 | 0)` (o relógio da mesa parado).
 **A jornada — `T.Jornada`** (`js/jornada.js`, pura), **a coleção — `T.Colecao`** (`js/colecao.js`, pura), **o guardado — `T.Guarda`** (`js/guarda.js`), **as telas — `T.Telas`** (`js/telas*.js`: `abre(nome, o)` → Promise, `fecha()`; nomes `titulo, jornada, livre, album, baralho, arca, ajustes, resultado, carregando`), **o que ensina — `T.Ensina`** (`js/ensina.js`), **o fio de tudo — `T.Principal`** (`js/principal.js`).
 
 Um poder, um passo da fita ou um som sem o seu desenho cai no padrão (`padrao`), nunca numa quebra — e a prova o acusa.
@@ -189,7 +226,7 @@ E os grandes: o virar (o rufar, a luz que escapa pela borda), a **batida** (as d
 Os pacotes de arte dos palácios (`../js/nobre-<povo>*.js`; os nomes com `node <rascunho>/lista_pacote.js`; nunca imprimir um pacote), a oficina `../arte/nobre` (os guias `LEIA.md` e `LEIA-desenho.md`), a trilha `../arte/trilha.py` (os instrumentos de cada povo, já feitos por código), as fotos dos salões à noite (`<rascunho>/atelie-<povo>/final`), as regras, a festa e o guia de hoje (`../js/cartas.js`, `../js/jogo-fx.js`, `../js/jogos-ensina.js`) — como lição, não para copiar.
 
 ## 10. O guardado
-Um só objeto JSON (≤ 60 KB): a coleção, os baralhos, a Jornada, os destinos vistos, as contas, os ajustes; com versão e a hora. Fica no navegador (`localStorage`, sempre com try) e, quando a página o tem, também no banco dela (`await claude.use('db')` e `claude.use('user')`; documento `data/users/<id>/progresso`), para o telefone e o PC terem o mesmo. Ao abrir, junta os dois sem perder nada (a maior conta de cada tabuleta, o ponto mais longe da Jornada). Sem banco, tudo funciona. Um guardado de versão anterior sempre abre.
+Um só objeto JSON (≤ 60 KB): a coleção, os baralhos, a Jornada, os destinos vistos, as contas, os ajustes; com versão e a hora. Fica no navegador (`localStorage`, sempre com try) e, quando a página o tem, também no banco dela (`await claude.use('db')` e `claude.use('user')`; documento `data/users/<id>/progresso`), para o telefone e o PC terem o mesmo. Ao abrir, junta os dois sem perder nada (a maior conta de cada tabuleta, o ponto mais longe da Jornada). Sem banco, tudo funciona. Um guardado de versão anterior sempre abre. A mesa em curso mora em `onde` (os lances, não a fotografia: a regra refaz a partida; se a regra mudou e os lances já não cabem, a mesa se perde e o resto não) e o prêmio ainda por mostrar em `porMostrar`. As chaves das tabuletas, dos rivais e das terras nunca mudam. Duas janelas abertas: a mais nova joga, a outra diz. Um guardado estragado volta ao de ontem, e a tela diz.
 
 ## 11. Arquivos e donos
 | quem | arquivos |
@@ -212,3 +249,30 @@ Ninguém escreve no arquivo de outro; o que faltar numa porta, pede-se no relat�
 - Nenhum resultado sem o porquê à vista; nenhum toque perdido; nenhuma espera sem alguma coisa bonita acontecendo; tudo alcançável com o polegar (alvos de 44 px); contraste de leitura; quem pede menos movimento é atendido.
 - Ganha-se jogando: nada se compra com dinheiro de verdade, nada pressiona.
 - `T.erros` vazio e o console limpo, sempre.
+
+## 13. Para quem junta e quem ensina (o diretor, 24/12)
+O dono vai jogar isto no telefone enquanto espera o jogo grande. **Se ele jogar três partidas seguidas sem pensar, está pronto.** Ele já disse três coisas
+do jogo de dentro, e as três valem aqui: «o texto ficou amassado», «não entendi como joga», «pq 10 x 8 é empate?» — e que ganhar tem de dar gosto.
+1. **Primeiro, jogável de ponta a ponta; depois, polido.** Antes de qualquer requinte: título → lição → partida inteira → vitória → arca → mapa, sem um só erro,
+   no telefone em pé. Guarde essa versão num commit com o nome «A PRIMEIRA INTEIRA»: é a que o diretor abre primeiro.
+2. **Tudo que se toca fica nos dois terços de baixo** do telefone em pé; o placar, o altar e as duas tabuletas da rodada leem-se sem óculos a um braço.
+3. **Quem ganha sente**: a última rodada, o contar da glória e a vitória são um crescendo de três ou quatro segundos (o som sobe junto), nunca um letreiro que
+   aparece; e sempre se diz por quê, em cinco palavras: «8 contra 5: Tlaloc levou a Coroa». **Quem perde quer outra**: curto, bonito, com a revanche à mão.
+4. **O que decide aparece na ordem em que acontece**, um de cada vez, com o número a mudar no lugar dele. Nada muda sem que se veja quem mudou.
+5. **A arca no telefone**: ela desce e some, as três tabuletas crescem até o meio da tela, o botão fica embaixo, no polegar — nunca sobre elas.
+6. **As cidades do mapa** têm 44 px de alvo e dizem o nome ao toque. **As velas da capa** não ficam atrás das letras do título.
+7. **A luz não tem borda**: nenhum clarão cortado em linha reta onde encontra o tampo.
+8. **Menos é mais entre as rodadas**: a mesa respira; o barulho fica para o golpe, o destino, o conjunto, o milagre e o fim.
+9. **A página no celular do dono é pesada só uma vez**: a capa e a lição abrem com o que elas mostram; as pinturas dos outros povos vêm depois, em segundo
+   plano, uma de cada vez, e nada espera por elas (a tabuleta sem pintura mostra o selo do povo).
+10. **Já está ensaiado** (05:35 de 24/12): o ramo **`tab-previa`** tem as seis mãos e as sete pinturas acabadas (`tab-<povo>-fim`, `tab-formigas-fim`) juntas **sem
+    um conflito**, e a página `qa/bancada-telas.html?jogo=1` já toca tudo: título → povo → arca → mapa → antes da mesa → partida inteira → vitória → arca → mapa,
+    com o dedo, 275 s, `T.erros` vazio (`qa/ensaio-inteiro.js`; as fotos em `$P/tab/r/previa/`). Comece dele (ou junte igual: **só os ramos `-fim`**, nunca
+    os `-a`, `-b`, `-c`, que são mais velhos). As mãos podem ter gravado um último commit depois: junte de novo cada ramo. O que falta é a `index.html`, o `principal.js`,
+    a lição e o acabamento — por isso **«A PRIMEIRA INTEIRA» sai cedo** (a primeira hora do seu trabalho): o dono acorda por volta das 11 h UTC, e é ela que ele abre.
+11. O que ainda estava torto no ensaio: a faixa («DOBRO!») cai por cima da frase que ainda estava lá (lê-se «Tita vê a sua mão nesta rodada» por trás dela):
+    **a faixa apaga a frase**; «A sua mão está cheia: não cabe outra» sai numa tira vermelha de cinco linhas, tapando a mão: uma linha larga, acima dela;
+    na escolha do povo, o leque chega um ou dois segundos depois do texto: as dezoito daquela tela carregam enquanto o título se mostra; a Coroa, no altar,
+    tem de se ver coroa (dourada, alta, sobre a almofada) assim que o painel diz «A Coroa».
+12. **O selo dos nórdicos agora é um navio** (era um nó de três voltas; nenhum nó de três voltas, três pernas ou cruz em roda em lugar nenhum do jogo).
+

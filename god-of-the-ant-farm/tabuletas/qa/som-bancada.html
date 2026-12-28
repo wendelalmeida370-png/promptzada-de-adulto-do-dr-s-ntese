@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A bancada do som</title>
+<style>
+  body { margin: 0; padding: 14px; background: #1b120c; color: #ecd9b4; font: 15px/1.4 Georgia, serif } h2 { font-size: 16px; margin: 18px 0 6px; color: #d9a34a }
+  button { font: inherit; font-size: 13px; margin: 2px; padding: 7px 10px; background: #3a2617; color: inherit; border: 1px solid #6b4a2a; border-radius: 6px } input { width: 60% }
+</style>
+<body><b>A bancada do som</b> <span id="agora"></span><p>A tensão da partida <input id="t" type="range" min="0" max="1" step=".01" value="0"></p><div id="l"></div>
+<script src="../js/base.js"></script><script src="../js/som-indice.js"></script><script src="../js/som.js"></script>
+<script>
+  // Todos os sons e todas as músicas, um botão cada: para ouvir com o dedo, e para a prova de navegador (qa/som-roteiro.js).
+  window.TAB_BASE = '../'; const S = T.Som, l = document.getElementById('l'), bancos = {};
+  const poe = (titulo, itens) => { const h = document.createElement('h2'); h.textContent = titulo; l.append(h); for (const [n, f] of itens) { const b = document.createElement('button'); b.textContent = n;
+    b.onclick = f; l.append(b); } };
+  poe('as músicas', Object.keys(T.SONS.m).map(n => [n, () => S.musica(n, .8)]).concat([['silêncio', () => S.musica(null, .8)]]));
+  poe('cenas', [['a glória conta 7', () => S.conta(7)], ['batida', () => S.toca('batida', { povos: ['romano', 'nordico'], forca: 9 })], ['destino', () => S.toca('destino', { povos: ['egipcio', 'asteca'] })],
+    ['o rufar em 1,5 s', () => { S.toca('rufar', { ate: 1.5 }); S.toca('vira', { ate: 1.5 }); S.toca('vira-bate', { ate: 1.66 }); }],
+    ['a arca lendária', () => { S.toca('arca.abre', { raridade: 3 }); setTimeout(() => S.toca('arca.vira', { raridade: 3 }), 2600); }]]);
+  for (const n in T.SONS.s) { const b = T.SONS.s[n].v[0].b; (bancos[b] = bancos[b] || []).push([n, () => S.toca(n)]); } for (const b in bancos) poe(b, bancos[b]);
+  document.getElementById('t').oninput = e => S.tensao(+e.target.value); setInterval(() => { document.getElementById('agora').textContent = S.tocando() ? '— ' + S.tocando() : ''; }, 300);
+</script></body></html>
