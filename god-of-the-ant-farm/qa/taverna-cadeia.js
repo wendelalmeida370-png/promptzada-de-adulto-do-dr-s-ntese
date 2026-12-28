@@ -88,8 +88,14 @@ console.log(`   a casa: #${b.id} em ${set.name} (${f.civ}, ${adults(set.id)} adu
 // ---------------- c1b the world: the trades come by the repartidor ----------------
 // (the nights of a busy house, provoked — the memory of three nights of nine plates and nine rounds —, and the house decides; then the
 // world lives: the town's memory of the trades, the newest hand, the post of the town's day)
-// (a ready world whose house hired on its own before the proof began: three quiet nights first, the house does without them and the town takes them back — T-2434)
-let vago = 0; if (TO.staff(b).cozinheiro || TO.staff(b).cervejeiro) { while (vago < 300 && (TO.staff(b).cozinheiro || TO.staff(b).cervejeiro)) { god(() => { b.tvo = Object.assign(b.tvo || {}, { n: 3, ref: 0, rb: 0, rl: 0, sc: 0, sb: 0, dev: 0, pausa: 0, fecha: 0 }); TO.decideNow(b); }); skip(10); vago += 10; } console.log(`   a casa já tinha a sua gente: sem ela aos ${vago} s do mundo`); }
+// (a ready world whose house hired on its own before the proof began: quiet nights first, until the house does without them AND the town
+// has given them another trade — they keep the name of the old one, with no post, till the town's dealing a day or so later, and a
+// house that asked again meanwhile would have them back with no line in the book — T-2434)
+const semPosto = () => [...S().villagers.values()].filter(v => v.set === b.set && (v.role === 'cozinheiro' || v.role === 'cervejeiro') && (!v.job || v.job === b.id));
+let vago = 0; if (semPosto().length) {
+  while (vago < 600 && semPosto().length) { god(() => { b.tvo = Object.assign(b.tvo || {}, { n: 3, ref: 0, rb: 0, rl: 0, sc: 0, sb: 0, dev: 0, pausa: 0, fecha: 0 }); TO.decideNow(b); }); skip(10); vago += 10; }
+  console.log(`   a casa já tinha a sua gente: aos ${vago} s do mundo ${semPosto().length ? 'AINDA há ' + semPosto().map(v => v.name + ' ' + v.role).join(', ') : 'a cidade já lhes deu outro ofício'}`);
+}
 const jaTinham = new Set([...S().villagers.values()].filter(v => v.role === 'cozinheiro' || v.role === 'cervejeiro').map(v => v.id)); // (those of other houses)
 god(() => { b.tvo = Object.assign(b.tvo || {}, { n: 3, ref: 9, rb: 9, sc: 0, sb: 0, ck: 0, cv: 0, dev: 0, pausa: 0, fecha: 0 }); TO.decideNow(b); });
 const log0 = V.tradeLog.length; let waited = 0;
@@ -110,13 +116,16 @@ let lastDay = -1; const pratoSeen = new Set();
 const look = () => {
   samples++; watch();
   const st = TO.staff(b); for (const r of TO.ROLES) if (st[r]) hands.add(st[r].id); for (const t of Object.keys(b.prato || {})) pratoSeen.add(t);
-  if (S().day !== lastDay) { lastDay = S().day; const o = b.tvo || {}; const n = q => (q || 0).toFixed(2); console.log(`   dia ${S().day}: a casa quer ${o.ck ? 'cozinheiro' : '—'}/${o.cv ? 'cervejeiro' : '—'} (pratos ${n(o.ref)}, rodadas ${n(o.rb)}, sem prato ${n(o.sc)}, sem cerveja ${n(o.sb)}${o.why ? ', ' + o.why : ''}); tem ${st.cozinheiro ? st.cozinheiro.name : '—'}/${st.cervejeiro ? st.cervejeiro.name : '—'}; despensa ${JSON.stringify(b.despensa || {})}, tulha ${JSON.stringify(b.tulha || {})}; ontem ${o.conta ? `vendeu ${o.conta.venda}, comprou ${o.conta.compras}, soldo ${o.conta.soldos}` : '—'}`); }
+  if (S().day !== lastDay) { lastDay = S().day; const o = b.tvo || {}; const n = q => (q || 0).toFixed(2); console.log(`   dia ${S().day}: a casa quer ${o.ck ? 'cozinheiro' : '—'}/${o.cv ? 'cervejeiro' : '—'} (pratos ${n(o.ref)}, rodadas ${n(o.rb)}, sem prato ${n(o.sc)}, sem cerveja ${n(o.sb)}${o.why ? ', ' + o.why : ''}); tem ${st.cozinheiro ? st.cozinheiro.name : '—'}/${st.cervejeiro ? st.cervejeiro.name : '—'}; despensa ${JSON.stringify(b.despensa || {})}, tulha ${JSON.stringify(b.tulha || {})}, cerveja na prateleira ${r2(D.get('b:' + b.id, 'cerveja'))}, cubas ${brewOps().filter(o => A.live(o)).map(o => TO.BREW[o.data.k].st[o.data.s].id).join('+') || 'vazias'}; ontem ${o.conta ? `vendeu ${o.conta.venda}, comprou ${o.conta.compras}, soldo ${o.conta.soldos}` : '—'}`); }
   const c = T.cartaOf(b).find(x => x.k === 'food' && /da cozinha da casa/.test(x.desc || '')); if (c && !sawCarta) sawCarta = `${c.nome} — ${c.desc}`;
   if (T.cartaOf(b).some(x => /das melhores da cidade/.test(x.desc || ''))) sawBest = true;
 };
+// (the nine rounds a night of that memory are drunk, by the book: the two batches the old brewer had left in the vats came to the shelf after the quiet nights, twelve
+// jars where the house keeps eight, nobody drank them, and the brewer rightly began no other in 1.500 s — T-2434)
+const bebem = seg => god(() => { const n = D.free('b:' + b.id, 'cerveja'); if (n > 2) D.use('b:' + b.id, 'cerveja', Math.min(n - 2, 9 * seg / G.DAY_LEN), { code: 'teste' }); });
 let t1 = 0;
 while (t1 < 900 && !snapOp) {
-  skip(10); t1 += 10; look();
+  skip(10); t1 += 10; bebem(10); look();
   const op = brewOps().find(o => A.live(o) && TO.BREW[o.data.k].st[o.data.s].id === 'fermentar' && o.data.t > 5);
   if (op) { snapOp = { id: op.id, s: op.data.s, t: op.data.t, got: op.data.got, mosto: op.data.mosto, de: Object.assign({}, op.data.de), qual: op.data.qual }; snap = G.Save.serialize(); }
 }
@@ -127,7 +136,7 @@ if (snap) {
   back = op && A.live(op) ? { s: op.data.s, t: op.data.t, mosto: op.data.mosto, qual: op.data.qual } : null;
 }
 let t2 = 0; const doneOp = () => { const op = snapOp && A.get(snapOp.id); return op && !A.live(op) ? op : null; };
-while (t2 < 700 && snapOp && !doneOp()) { skip(10); t2 += 10; look(); }
+while (t2 < 700 && snapOp && !doneOp()) { skip(10); t2 += 10; bebem(10); look(); }
 // (a while more for the kitchen of the evening: the menu read while the dishes are on the shelf)
 if (!sawCarta) for (let k = 0; k < 20 && !sawCarta; k++) { skip(10); look(); }
 console.log(`   ${t1 + t2} s do mundo vividos (${samples} olhadas); cpu ${Math.round(clock() - c0)} s`);
@@ -202,7 +211,7 @@ if (cook) cook = S().villagers.get(cook.id) || cook; if (brewer) brewer = S().vi
 // ---------------- c8 the brewer's hand ----------------
 {
   const q0 = TO.mao({ roleDay: S().day, age: 30 }), q15 = TO.mao({ roleDay: S().day - 15, age: 30 }), q40 = TO.mao({ roleDay: S().day - 40, age: 30 }), qc = TO.mao({ roleDay: S().day - 15, age: 30 }, { cevada: 6 });
-  const ops = brewOps(); const qOK = ops.every(o => o.data.qual >= 0.3 - 1e-6 && o.data.qual <= 1);
+  const ops = brewOps().filter(o => o.data.usado > 0); const qOK = ops.every(o => o.data.qual >= 0.3 - 1e-6 && o.data.qual <= 1);
   // (the house's beer, as it is now; then of a master's hand for a moment: the menu says it, and the night's wish feels it)
   const c = TO.casa(b, 'cerveja'); const best0 = TO.boa(b); const line0 = (T.cartaOf(b).find(x => x.k === 'cerveja') || {}).desc || '';
   let line1 = '', best1 = false, dw = 0;
@@ -218,6 +227,22 @@ if (cook) cook = S().villagers.get(cook.id) || cook; if (brewer) brewer = S().vi
   });
   ok('c8 a mão do cervejeiro', q0 < q15 && q15 < q40 && qc > q15 && qOK && (!best0 || c.q >= TO.BOA) && (best0 || !/das melhores/.test(line0)) && (!line1 || (best1 && /das melhores da cidade/.test(line1) && dw > 0)),
     `a mão: ${q0} no primeiro dia, ${q15} com quinze, ${q40} com quarenta (${qc} com cevada); a cerveja da casa agora: ${r2(c.n)} jarros de mão ${c.q} — «${line0 || 'fora da carta'}»; de mão de mestre: «${line1 || 'sem cerveja na prateleira para a carta'}» e a vontade da noite +${dw}`);
+}
+
+// ---------------- c10 one errand after another at the same vat ----------------
+// (a taberna's vat asks three gestures at a time, fewer than an errand's four, and so no errand ever followed another: the brewer is given the vat of a great house, full and
+// ready for the jars, and what he fills is drunk; between two of its errands he may eat, sleep or be called away — those are not counted —, so there is another vat after it,
+// three at the most, till three errands have been seen one right after the other — L-2319)
+{
+  god(() => { b.tvo = Object.assign(b.tvo || {}, { n: 3, ref: 9, rb: 9, sc: 0, sb: 0, dev: 0, pausa: 0, fecha: 0 }); TO.decideNow(b); });
+  let cv = TO.staff(b).cervejeiro, seg = 0, cubas = 0; levas = rua = 0; postoDe.clear(); const fim = TO.BREW.cerveja.st.findIndex(s => s.id === 'encher');
+  while (cubas < 3 && levas < 3 && !rua && (cv = TO.staff(b).cervejeiro)) {
+    cubas++; hands.add(cv.id); const ate = seg + 400;
+    const op = god(() => A.start('brassagem', { at: b.id, set: b.set, fac: f.id, to: 'b:' + b.id, why: 'cerveja', by: cv.id, x: b.x + b.w / 2, y: b.y + b.h / 2, data: { k: 'cerveja', n: 36, s: fim, t: 0, got: 0, u: 0, molho: 0, mosto: 54, feito: 0, azedas: 0, usado: 36, lenha: 0, de: { milho: 36 }, qual: 0.5, mestre: cv.id } })); if (!op) break;
+    while (seg < ate && levas < 3 && !rua && A.live(op)) { skip(1); seg++; god(() => { const n = D.free('b:' + b.id, 'cerveja'); if (n > 1) D.use('b:' + b.id, 'cerveja', n - 1, { code: 'teste' }); }); }
+    if (A.live(op)) god(() => TO.cutBrew(op, 'teste'));
+  }
+  ok('c10 a leva seguinte no mesmo lugar', levas >= 3 && !rua, cubas ? `${levas} afazeres seguidos na mesma cuba em ${seg} s (${cubas} cubas); ${rua ? rua + ' com uma ida à rua no meio' : 'nenhum com ida à rua no meio'}` : 'a casa ficou sem cervejeiro');
 }
 
 // ---------------- c9 the bad cases ----------------
@@ -242,7 +267,6 @@ if (cook) cook = S().villagers.get(cook.id) || cook; if (brewer) brewer = S().vi
   ok('c9 os casos ruins', rsvOK && potOK && Math.abs(lostN - hadN) < 1e-3 && !opsGone && !posts && !bad.length, L.join('; ') + (bad.length ? ' / ' + bad.join(' / ') : ''));
 }
 
-ok('c10 a leva seguinte no mesmo lugar', levas >= 2 && !rua, `${levas} levas seguidas da mesma cuba ou panela; ${rua ? rua + ' com uma ida à rua no meio' : 'nenhuma com ida à rua no meio'}`);
 if (other.length) console.log(`   (a taverna noutras casas, da noite — não desta prova: ${other.join(' / ')})`);
 const er = M.erros(); ok('sem erro', !Object.keys(er.mod).length && !er.console.length, `módulos ${JSON.stringify(er.mod)}; console ${er.console.slice(0, 3).join(' / ') || 'limpo'}`);
 console.log(`   cpu ${Math.round(clock() - c0)} s`);

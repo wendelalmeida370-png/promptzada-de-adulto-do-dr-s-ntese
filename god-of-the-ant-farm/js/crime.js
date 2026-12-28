@@ -382,7 +382,7 @@
     v.moving = false; if (G.Vg.onWay(v)) { v.act = 'bound'; v.sleeping = false; return; }
     // (behind the bars with no cell of their own yet — put there by a force, or by the load of an old save —: the one they are in is theirs from now on, L-2699;
     // with more of them than cells, asked again in a while)
-    if (!(t.sua > S.clock)) { const In = G.Interiors, p = In && In.placeOf && b.ip ? In.placeOf(v) : null, c = !!(p && p.item && p.use === 'deitar'); if (c) In.holdAt(v, b, p.item, p.q); t.sua = c ? Infinity : S.clock + 2; }
+    if (!(t.sua > S.clock)) { const In = G.Interiors, p = In && In.placeOf && b.ip ? In.placeOf(v) : null, c = !!(p && p.item && p.use === 'deitar'); if (c) In.holdAt(v, b, p.item, p.q); t.sua = c ? 1e9 : S.clock + 2; }
     const night = G.isNight(); v.sleeping = night; v.act = night ? 'sleep' : 'sit';
   }
   // the bread of whoever is held — in a cell, bound, condemned —, from the town's store: one rule for every hand that
