@@ -277,7 +277,7 @@
       if (!best || w > best.w) best = { w, k };
     }
     if (!best) return null;
-    best.why = `para tomar ${PLACE[best.k] || E.name(best.k)} de ${b.name}`; Tr._whyK = best.k;
+    best.why = `para tomar ${PLACE[best.k] || R.the(best.k)} de ${b.name}`; Tr._whyK = best.k;
     return best;
   };
 

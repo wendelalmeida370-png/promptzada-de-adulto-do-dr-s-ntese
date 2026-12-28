@@ -17,7 +17,7 @@
   const K = (k, d) => St.storylet(k, d);
   const DAY = () => G.DAY_LEN;
   const alive = id => !!(id && G.S.villagers.has(id));
-  const goodThe = k => (G.Riches && G.Riches.is(k) ? G.Riches.the(k) : G.Eco.name(k));
+  const goodThe = k => (G.Riches ? G.Riches.the(k) : G.Eco.name(k));
   const goodName = k => G.Eco.name(k);
   // "do café", "das especiarias", "da seda"
   const deGood = k => goodThe(k).replace(/^o /, 'do ').replace(/^a /, 'da ').replace(/^os /, 'dos ').replace(/^as /, 'das ');
