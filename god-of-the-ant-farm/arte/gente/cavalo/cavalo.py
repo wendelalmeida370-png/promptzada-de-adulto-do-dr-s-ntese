@@ -523,14 +523,25 @@ def _voltas(q, P, fim, m, k, sob=.0022):
     f = np.concatenate([np.where(reto, np.stack([a, b, c], 1), np.stack([a, b, d], 1)), np.where(reto, np.stack([a, c, d], 1), np.stack([b, c, d], 1))]); w = (np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]) * n[f].sum(1)).sum() < 0; return dict(v=v, n=n, c=X[:, 6:], f=f[:, ::-1] if w else f)
 
 
-def _palpebra_fina(m, M, voltas=None, h=.0014, raio=.051):
-    """The lids are three millimetres of flesh, and the body's net is as coarse as that: it tore the lower one in two. Round each eye the skin is cut out and laid in again on a fine net of its own, straight from the masses (voltas: for a page, a net of so many meridians and loops), without the back of the socket, which nobody sees; the body's skin comes to meet it over a finger's breadth, and the two are sewn along a ring."""
-    from scipy.spatial import cKDTree; R, t = M['cabeca']; X = {a: np.array(m[a], float) for a in ('v', 'n', 'c', 'k') if m.get(a) is not None}; f = np.asarray(m['f']); vem = raio + .011; tri = lambda f: np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]])
+def _divide(X, f, onde, l):
+    """Every edge longer than l between two points of onde halved, again and again, on both its sides: a finer net without a crack."""
+    while True:
+        v = X['v']; u, i = np.unique(np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1), axis=0, return_inverse=True); i = i.reshape(3, -1).T; c = (np.linalg.norm(v[u[:, 0]] - v[u[:, 1]], axis=1) > l) & onde[u].all(1)
+        if not c.any(): return X, f
+        novo = np.full(len(u), -1); novo[c] = len(v) + np.arange(c.sum()); a, b = u[c].T; X = {k: np.concatenate([x, (x[a] + x[b]) / 2]) for k, x in X.items()}; onde = np.concatenate([onde, np.ones(len(a), bool)]); v = X['v']; g = novo[i]; q = (g >= 0).sum(1); F = [f[q == 0]]
+        for k in range(3):  # (the triangle turned so that what is cut stands first: one side, two, all three)
+            a, b, c = f[:, k], f[:, (k + 1) % 3], f[:, (k + 2) % 3]; ab, bc, ca = g[:, k], g[:, (k + 1) % 3], g[:, (k + 2) % 3]; T = lambda s, *t: F.extend(np.stack([x[s] for x in y], 1) for y in t); T((q == 1) & (ab >= 0), (a, ab, c), (ab, b, c)); s = (q == 2) & (ca < 0); T(s, (ab, b, bc)); s1 = s.copy(); s1[s] = np.linalg.norm(v[ab[s]] - v[c[s]], axis=1) < np.linalg.norm(v[a[s]] - v[bc[s]], axis=1); T(s1, (a, ab, c), (ab, bc, c)); T(s & ~s1, (a, ab, bc), (a, bc, c))
+            if k == 0: T(q == 3, (a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca))
+        f = np.concatenate(F)
+def _palpebra_fina(m, M, voltas=None, h=.0014, raio=.051, roda=0):
+    """The lids are three millimetres of flesh, and the body's net is as coarse as that: it tore the lower one in two. Round each eye the skin is cut out and laid in again on a fine net of its own, straight from the masses (voltas: for a page, a net of so many meridians and loops), without the back of the socket, which nobody sees; the body's skin comes to meet it over a finger's breadth, and the two are sewn along a ring. roda: so far out from it the body's own net is halved down to a like fineness, and laid on the masses too (for the portrait that looks from a palm away)."""
+    from scipy.spatial import cKDTree; R, t = M['cabeca']; X = {a: np.array(m[a], float) for a in ('v', 'n', 'c', 'k') if m.get(a) is not None}; f = np.asarray(m['f']); vem = raio + roda + .011; lado = raio + .011 + .004 + h * math.ceil(roda / h); tri = lambda f: np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]])
     for sx in (1, -1):
         g = H(OLHO['s'], OLHO['t'], sx * OLHO['x']); G = R @ g + t
         def mede(v): q = (v - t) @ R - g; i, j = q @ OE1, q @ OE2; r = np.hypot(i, j); return np.where(q[:, 0] * sx > -.045, r, 9.), (i[:, None] * OE1 + j[:, None] * OE2) / np.maximum(r, 1e-9)[:, None] @ R.T  # (seen from the side: so the ring is one ring, whatever the brow does)
-        q, _, _ = esculpe(h, regiao=(G - vem - .004, G + vem + .004), M=M); fq = tri(q['f']); fora = np.flatnonzero(np.linalg.norm(q['v'] - G, axis=1) > OLHO['r'] - .00015); T = cKDTree(q['v'][fora]); fundo = T.query(q['v'])[0] > .004; fq = fq[~fundo[fq].any(1) & (mede(q['v'])[0][fq] < raio + .003).any(1)]
-        v = X['v']; d = mede(v)[0]; a = np.flatnonzero((d < vem) & (d > raio - .012)); D, j = T.query(v[a], k=6); p = 1 / (D + 1e-5) ** 2; p /= p.sum(1, keepdims=True); j = fora[j]; w = np.clip((vem - d[a]) / (vem - raio), 0, 1); w = (w * w * (3 - 2 * w))[:, None]; nq = nrm(np.einsum('nk,nkj->nj', p, q['n'][j])); v[a] += nq * ((np.einsum('nk,nkj->nj', p, q['v'][j]) - v[a]) * nq).sum(1, keepdims=True) * w; X['n'][a] = nrm(X['n'][a] * (1 - w) + nq * w)
+        q, _, _ = esculpe(h, regiao=(G - lado, G + lado), M=M); fq = tri(q['f']); fora = np.flatnonzero(np.linalg.norm(q['v'] - G, axis=1) > OLHO['r'] - .00015); T = cKDTree(q['v'][fora]); fundo = T.query(q['v'])[0] > .004; fq = fq[~fundo[fq].any(1) & (mede(q['v'])[0][fq] < raio + .003).any(1)]
+        if roda: X, f = _divide(X, f, mede(X['v'])[0] < raio + roda, .0026)
+        v = X['v']; d = mede(v)[0]; a = np.flatnonzero((d < vem) & (d > raio - .012)); D, j = T.query(v[a], k=6); p = 1 / (D + 1e-5) ** 2; p /= p.sum(1, keepdims=True); j = fora[j]; w = np.clip((vem - d[a]) / (vem - raio - roda), 0, 1); w = (w * w * (3 - 2 * w))[:, None]; nq = nrm(np.einsum('nk,nkj->nj', p, q['n'][j])); v[a] += nq * ((np.einsum('nk,nkj->nj', p, q['v'][j]) - v[a]) * nq).sum(1, keepdims=True) * w; X['n'][a] = nrm(X['n'][a] * (1 - w) + nq * w)
         u, fq = np.unique(fq, return_inverse=True); q = dict({k: q[k][u] for k in 'vnc'}, f=fq.reshape(-1, 3))
         e = np.median(np.linalg.norm(v[f] - v[np.roll(f, -1, 1)], axis=2)[(d < raio)[f].any(1) & (d > raio)[f].any(1)]); dentro = raio - .55 * e; p = (q['v'] - t) @ R - g; q = _voltas(q, np.stack([p @ OE1, p @ OE2], 1), dentro, *voltas) if voltas else q; vq, fq, sq = _no_anel(q['v'], q['f'], q['n'], mede, dentro, -1); v, f, sv = _no_anel(v, f, X['n'], mede, raio, 1); mais = lambda x, s: np.concatenate([x, x[s[0]] + (x[s[1]] - x[s[0]]) * (s[2][:, None] if x.ndim == 2 else s[2])])
         q = {k: mais(vq if k == 'v' else np.asarray(q[k], float) if k in q else np.full(len(vq), .55), sq) for k in X}; X = {k: mais(v if k == 'v' else x, sv) for k, x in X.items()}; fq = fq + len(X['v']); X = {k: np.concatenate([x, q[k]]) for k, x in X.items()}; v = X['v']; d = mede(v)[0]
@@ -551,24 +562,28 @@ def _pousa(P, N, v, f, k=10, vira=.0025):
         d = np.linalg.norm(x - u[..., None] * e1 - w[..., None] * e2, axis=2); lado = (fn[t] * n[:, None]).sum(2); j = (d + vira * (1 - lado)).argmin(1); r = np.arange(len(p)); Q.append((t[r, j], np.stack([1 - u - w, u, w], 2)[r, j], np.where(lado[r, j] > .1, d[r, j], 9.)))
     return [np.concatenate(q) for q in zip(*Q)]
 def _dos_olhos(v, M): R, t = M['cabeca']; return np.min([np.linalg.norm(v - R @ H(OLHO['s'], OLHO['t'], s * OLHO['x']) - t, axis=1) for s in (1, -1)], 0)
-def arestas_do_fino(m, fino, M, menos=6e-5):
-    """A page's net has few triangles, and what they show depends on the way their edges run. Each edge between two of them is turned to the other diagonal of their square where that one lies nearer the fine skin: along the ridges and the furrows, not across them (the crest of the face was a string of beads, the hoof's line on the ground a saw). The eyes' loops stay as they were laid."""
+def arestas_do_fino(m, fino, M, poses=(), menos=6e-5):
+    """A page's net has few triangles, and what they show depends on the way their edges run. Each edge between two of them is turned to the other diagonal of their square where that one lies nearer the fine skin: along the ridges and the furrows, not across them (the crest of the face was a string of beads, the hoof's line on the ground a saw). The eyes' loops stay as they were laid. poses: the same points, and their ways out, in moments of the gaits — a fold that shuts must not turn a triangle over because its edge was turned (a third of a millimetre is worth a triangle that no longer does)."""
     from scipy.spatial import cKDTree; v, n, f, P, N = m['v'], m['n'], np.array(m['f']), fino['v'], fino['n']; T = cKDTree(P); K = len(v); onde = _dos_olhos(v, M) > .050
     def longe(a, b):
         r = 0
         for u in (.25, .5, .75): x = v[a] * (1 - u) + v[b] * u; d, i = T.query(x, k=6); i = i[np.arange(len(x)), np.where((N[i] * (n[a] * (1 - u) + n[b] * u)[:, None]).sum(2) > .3, d, 9.).argmin(1)]; r = r + np.abs(((x - P[i]) * N[i]).sum(1))
         return r / 3
-    canto = lambda a, b, c: np.arccos(np.clip((nrm(v[b] - v[a]) * nrm(v[c] - v[a])).sum(1), -1, 1)); agudo = lambda a, b, c: np.minimum(np.minimum(canto(a, b, c), canto(b, c, a)), canto(c, a, b)); concorda = lambda a, b, c: (nrm(np.cross(v[b] - v[a], v[c] - v[a])) * nrm(n[a] + n[b] + n[c])).sum(1) > .55
+    canto = lambda a, b, c: np.arccos(np.clip((nrm(v[b] - v[a]) * nrm(v[c] - v[a])).sum(1), -1, 1)); agudo = lambda a, b, c: np.minimum(np.minimum(canto(a, b, c), canto(b, c, a)), canto(c, a, b)); concorda = lambda a, b, c, v=v, n=n: (nrm(np.cross(v[b] - v[a], v[c] - v[a])) * nrm(n[a] + n[b] + n[c])).sum(1)
+    def pior(a, b, c):
+        r = np.full(len(a), .3)
+        for V, W in poses: r = np.minimum(r, concorda(a, b, c, V, W))
+        return r
     for _ in range(12):
-        e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]).astype(np.int64); o = np.concatenate([f[:, 2], f[:, 0], f[:, 1]]); t = np.tile(np.arange(len(f)), 3); k = e.min(1) * K + e.max(1); s = np.argsort(k, kind='stable'); u, i, q = np.unique(k[s], return_index=True, return_counts=True); i = i[q == 2]; A, B = s[i], s[i + 1]; a, b, c, d = e[A, 0], e[A, 1], o[A], o[B]; j = onde[a] & onde[b] & onde[c] & onde[d] & (e[B, 0] == b) & ~np.isin(np.minimum(c, d) * K + np.maximum(c, d), u) & concorda(c, a, d) & concorda(d, b, c); novo = np.minimum(agudo(c, a, d), agudo(d, b, c)); j = np.flatnonzero(j & ((novo > .19) | (novo > np.minimum(agudo(a, b, c), agudo(b, a, d))))); g = longe(a[j], b[j]) - longe(c[j], d[j]); usado = set(); feitas = set()
+        e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]).astype(np.int64); o = np.concatenate([f[:, 2], f[:, 0], f[:, 1]]); t = np.tile(np.arange(len(f)), 3); k = e.min(1) * K + e.max(1); s = np.argsort(k, kind='stable'); u, i, q = np.unique(k[s], return_index=True, return_counts=True); i = i[q == 2]; A, B = s[i], s[i + 1]; a, b, c, d = e[A, 0], e[A, 1], o[A], o[B]; j = onde[a] & onde[b] & onde[c] & onde[d] & (e[B, 0] == b) & ~np.isin(np.minimum(c, d) * K + np.maximum(c, d), u) & (concorda(c, a, d) > .55) & (concorda(d, b, c) > .55); novo = np.minimum(agudo(c, a, d), agudo(d, b, c)); j = np.flatnonzero(j & ((novo > .19) | (novo > np.minimum(agudo(a, b, c), agudo(b, a, d))))); a, b, c, d = a[j], b[j], c[j], d[j]; g, antes, novo = longe(a, b) - longe(c, d), np.minimum(pior(a, b, c), pior(b, a, d)), np.minimum(pior(c, a, d), pior(d, b, c)); g = np.where((novo >= .3) | (novo > antes), g + 4e-4 * (novo - antes), -1); usado = set(); feitas = set()
         for x in np.argsort(-g):
-            y = j[x]; t1, t2 = int(t[A[y]]), int(t[B[y]]); k = min(c[y], d[y]), max(c[y], d[y])
+            t1, t2 = int(t[A[j[x]]]), int(t[B[j[x]]]); k = min(c[x], d[x]), max(c[x], d[x])
             if g[x] < menos: break
-            if t1 not in usado and t2 not in usado and k not in feitas: f[t1], f[t2] = (c[y], a[y], d[y]), (d[y], b[y], c[y]); usado |= {t1, t2}; feitas.add(k)
+            if t1 not in usado and t2 not in usado and k not in feitas: f[t1], f[t2] = (c[x], a[x], d[x]), (d[x], b[x], c[x]); usado |= {t1, t2}; feitas.add(k)
         if len(feitas) < 3: break
     return dict(m, f=f)
-def luz_do_fino(m, fino, M, solto=.03, macio=.15):
-    """The fine skin's light on a page's: the normals which, spread over its triangles, come nearest to the fine one's everywhere (least squares), and not only at the points, where a muscle narrower than a triangle is lost. The hooves and the eyes keep theirs."""
+def luz_do_fino(m, fino, M, solto=.3, macio=.15):
+    """The fine skin's light on a page's: the normals which, spread over its triangles, come nearest to the fine one's everywhere (least squares), and not only at the points, where a muscle narrower than a triangle is lost. solto, macio: how much of its own and of its neighbours' each point keeps (with less, every triangle shows its creases). The hooves and the eyes keep theirs."""
     from scipy.sparse import coo_matrix, diags; from scipy.sparse.linalg import splu; v, f, n0 = m['v'], np.asarray(m['f']), nrm(m['n']); P, N, g = fino['v'], nrm(fino['n']), np.asarray(fino['f']); K = len(v); a = np.bincount(g.ravel(), np.repeat(np.linalg.norm(np.cross(P[g[:, 1]] - P[g[:, 0]], P[g[:, 2]] - P[g[:, 0]]), axis=1), 3), len(P)); t, u, d = _pousa(P, N, v, f); q = np.flatnonzero((d < .006) & (a > 0)); B = coo_matrix((u[q].ravel(), (np.repeat(np.arange(len(q)), 3), f[t[q]].ravel())), (len(q), K)).tocsr(); w = np.asarray(B.T @ a[q]); w = np.maximum(w, 1e-3 * np.median(w))
     e = np.unique(np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1), axis=0); i, j = e.T; k = macio * np.minimum(w[i], w[j]) / 3; L = coo_matrix((np.concatenate([k, k, -k, -k]), (np.concatenate([i, j, i, j]), np.concatenate([i, j, j, i]))), (K, K)); n = nrm(splu((B.T @ diags(a[q]) @ B + L + diags(solto * w)).tocsc()).solve(np.asarray(B.T @ (a[q][:, None] * N[q])) + solto * w[:, None] * n0)); seu = (_chifre(v, M) > .02) | (_dos_olhos(v, M) < .040); n[seu] = n0[seu]; return dict(m, n=n)
 
@@ -598,8 +613,8 @@ def _casco(m, M, corta=True):
     j = cKDTree(velho).query(v)[1]; cor = np.asarray(m['c'], float)[j]; cor[seu] = np.array([.40, .375, .35]) * (1 - .34 * _chifre(v[seu], M)[:, None]); h = m.get('k'); return dict(m, v=v, f=f, n=n, c=cor, **({} if h is None else dict(k=np.asarray(h)[j])))
 
 
-def alisa(m, M, n=10, fina=None, olho=None):
-    """After the collapse: evens the teeth it leaves on the thin edges (Taubin's two strokes, which do not shrink) — whole on the head, half on the body, nothing on the hooves, whose edges are sharp. fina: with the ears', the hooves' and the eyes' own finer nets; olho: the eyes' alone, so many meridians and loops each (a page's)."""
+def alisa(m, M, n=10, fina=None, olho=None, roda=0):
+    """After the collapse: evens the teeth it leaves on the thin edges (Taubin's two strokes, which do not shrink) — whole on the head, half on the body, nothing on the hooves, whose edges are sharp. fina: with the ears', the hooves' and the eyes' own finer nets; olho: the eyes' alone, so many meridians and loops each (a page's); roda: how far about the eyes the body's net is made fine too (a portrait's)."""
     import barro; f = np.asarray(m['f']); a = f.ravel(); b = np.roll(f, -1, 1).ravel(); a, b = np.concatenate([a, b]), np.concatenate([b, a]); v = np.array(m['v'], float); g = np.maximum(np.bincount(a, minlength=len(v)), 1)[:, None]
     R, t = M['cabeca']; c = np.linalg.norm(v - R @ np.array(H(.28, -.08, 0)) - t, axis=1); w = np.maximum(np.clip((.46 - c) / .10, 0, 1), .5 * np.clip((v[:, 1] - .10) / .05, 0, 1))[:, None]
     for i in range(2 * n): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * w * (.5 if i % 2 == 0 else -.52)
@@ -608,7 +623,7 @@ def alisa(m, M, n=10, fina=None, olho=None):
     for _ in range(2): np.maximum.at(no, a, no[b] * .8)
     for _ in range(12): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * no * .8
     g2 = barro.normais(v, f); torto |= (no[:, 0] > 0) & ((g2 * m['n']).sum(1) < .93); v = _desvira(v, f, m['n']); n = _concorda(np.where((w > 0) & ~torto[:, None], g2, m['n']), a, b); m = dict(m, v=v, f=f, n=n)
-    if fina == 'corta' or olho: m = _palpebra_fina(m, M, olho)
+    if fina == 'corta' or olho: m = _palpebra_fina(m, M, olho, roda=roda)
     if fina: m = _beira_fina(m, M, fina == 'corta')
     return _casco(m, M, fina == 'corta')
 
@@ -622,5 +637,5 @@ def junta_corpos(L):
 
 if __name__ == '__main__':
     k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; t = time.time(); L = modelo(float(k.get('h', .003)), k.get('pose', 'repouso'), crina=k.get('crina', '1') != '0', m=int(k.get('m', 30)), so=int(k.get('so', 13)), q=3); t1 = time.time() - t
-    if int(k.get('pele', 290000)): M = ESQ.quadros(POSES[k.get('pose', 'repouso')]); L[0] = alisa(reduz(L[0], int(k.get('pele', 290000)), poupa(L[0], M)), M, fina='corta')
+    if int(k.get('pele', 290000)): M = ESQ.quadros(POSES[k.get('pose', 'repouso')]); L[0] = alisa(reduz(L[0], int(k.get('pele', 290000)), poupa(L[0], M)), M, fina='corta', roda=.026)
     m = junta_corpos(L); np.savez_compressed(r[0], **m); print('%d points, %d triangles; %.1f s the sculpture, %.1f s in all' % (len(m['v']), len(m['f']), t1, time.time() - t))

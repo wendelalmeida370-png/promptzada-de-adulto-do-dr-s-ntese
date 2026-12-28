@@ -1,6 +1,7 @@
 /* passo: how the horse moves. From its speed and the way it has gone to the place and the turn of every bone (the 72 of the contract), by arithmetic alone:
    no page, no chance, nothing made in memory from one frame to the next.
      const P = require('./passo.js'), s = P.cria(); P.anda(s, 3.6, 1 / 60);      // s.R: nine numbers a bone, s.t: three — x' = R x + t, from the bind pose to the world
+   The horse travels: the way it has gone, s.w metres toward +z, is in those places. Who draws it on the spot takes s.w off (and moves the ground instead).
    The feet command. Each hoof has its own hour; where it lands it stays, to the thousandth, till it rolls over its toe and leaves; between two prints it flies.
    The legs are solved from the ground up — the coffin bone, the pastern (the weight lays it down), the cannon, and then what the leg can do: before, the knee
    locked under weight and the blade sliding on the ribs; behind, stifle and hock tied to one another. The trunk rides on what the feet do; the neck, the
