@@ -59,7 +59,8 @@
   const oldCreate = G.Fac.create;
   G.Fac.create = function (o) { const f = oldCreate(o); E.ensure(f); return f; };
   G.Fac._nullStock = Object.assign(G.Fac._nullStock, Object.fromEntries(E.KEYS.map(k => [k, 0])));
-  function made(f, k, n) { E.ensure(f); f.eco.made[k] = (f.eco.made[k] || 0) + n; }
+  // (and the last day this people made each thing, f.eco.fez, kept with it: who covets a good asks whether it comes from there — trade.js, L-2417b)
+  function made(f, k, n) { E.ensure(f); f.eco.made[k] = (f.eco.made[k] || 0) + n; if (n > 0) (f.eco.fez || (f.eco.fez = {}))[k] = G.S.day; }
   function used(f, k, n) { E.ensure(f); f.eco.used[k] = (f.eco.used[k] || 0) + n; }
   E.made = made; E.used = used;
 
@@ -1407,7 +1408,7 @@
     const goods = E.KEYS.filter(k => k !== 'moedas' && (st[k] || 0) >= 1).map(k => `<span title="${E.GOODS[k].title}"><i style="background:${E.GOODS[k].col}"></i>${esc(E.GOODS[k].title)} <b>${Math.floor(st[k])}</b></span>`).join('');
     const coin = E.coinage(f.id);
     let homes = 0; for (const h of G.S.buildings.values()) if (h.coin && G.Village.facOfSet(h.set) === f.id) homes += h.coin;
-    const made = Object.keys(L.made || {}).filter(k => L.made[k] >= 1).map(k => `${Math.round(L.made[k])} ${E.name(k)}`).join(', ');
+    const made = Object.keys(L.made || {}).filter(k => L.made[k] >= 1).map(k => `${Math.round(L.made[k])} de ${E.name(k)}`).join(', ');
     const rate = Math.round(E.taxRate(f) * 100);
     return `<div class="rm-eco">${goods ? `<div class="rm-goods">${goods}</div>` : ''}
       <div class="rm-money">${coin ? `${G.Moeda.fig(f, 22)} Tesouro <b>${esc(G.Moeda.quanto(Math.floor(st.moedas), f))}</b> · famílias <b>${Math.floor(homes)}</b> · imposto <b>${rate}%</b>${(g => (g ? ` · ${G.Moeda.fig(g, 22)} também ${esc(g.plural)}` : ''))(G.Moeda.grande(f))}` : `${esc(G.Dinheiro.frase(f))} Tudo vai ao armazém e é repartido${rate ? ` · tributo <b>${rate}%</b>` : ''}`}</div>

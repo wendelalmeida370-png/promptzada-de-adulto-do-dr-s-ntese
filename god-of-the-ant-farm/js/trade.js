@@ -267,9 +267,10 @@
   // ------------------------------ coveting the source ------------------------------
   // what a people that buys something and cannot make it thinks of the people that sells it
   const PLACE = { cafe: 'os cafezais', cacau: 'os cacauais', especiarias: 'os pimentais', vinho: 'os vinhedos', azeite: 'os olivais', incenso: 'os bosques de olíbano', tamaras: 'os palmeirais', seda: 'a seda', marfim: 'o marfim', perolas: 'os recifes de pérolas', sal: 'as salinas', bacalhau: 'os pesqueiros', mel: 'os apiários', peles: 'as peles', coral: 'os recifes de coral', prata: 'as minas de prata', ouro: 'as minas de ouro', cobre: 'as minas de cobre', estanho: 'as minas de estanho' };
-  // (a metal is coveted at its source: a people that sold the few pieces of silver one of its own had found has nothing there to be taken, and
-  // a Rome that did not even know the coin went to war with the Norse for them — L-2417b)
-  const sourceOf = (f, k) => E.ORE_GOOD[k] !== k || G.Fac.settlementsOf(f.id).some(s => E.hasMine(s.id, k));
+  // (a thing is coveted where it comes from, not where it is sold: a metal at a mine that still gives; any other, of a people that has made it
+  // in these years — f.eco.fez, economy.js. A Rome that did not even know the coin went to war for the few pieces of silver a people without a
+  // mine had found, and for «the pepper groves» of a city that had none, and had bought its spices from Rome itself — L-2417b)
+  const sourceOf = (f, k) => (E.ORE_GOOD[k] === k ? G.Fac.settlementsOf(f.id).some(s => E.hasMine(s.id, k)) : G.S.day - (((f.eco || {}).fez || {})[k] || -99) <= 6);
   Tr.covet = function (a, b) {
     const dep = a.dep || {}; let best = null;
     const pa = P.leaderPe(a); const vain = G.Court ? G.Court.vanity(P.ruler(a)) : 0.4;

@@ -424,7 +424,7 @@
     if (s.make) {
       const n = Math.round(out); let sour = 0; for (let j = 0; j < n; j++) if (G.hash(Math.imul(op.id | 0, 7919) + (d.feito + d.azedas + j) * 31 + 17) < TO.AZEDA * (1 - (d.qual || 0))) sour++;
       const good = r2(out - sour);
-      if (good > EPS) { const r = D.make('b:' + b.id, R.k, good, { op: op.id, code: 'fornada', by: v.id, key: key + ':m' }); if (r.ok) { d.feito = r2(d.feito + r.n); if (G.Urban) G.Urban.noteB(b, 'oficio', 1); } }
+      if (good > EPS) { const r = D.make('b:' + b.id, R.k, good, { op: op.id, code: 'fornada', by: v.id, key: key + ':m' }); if (r.ok) { d.feito = r2(d.feito + r.n); const f = G.Fac.get(op.fac); if (f) E.made(f, R.k, r.n); if (G.Urban) G.Urban.noteB(b, 'oficio', 1); } } // (in the people's tally: L-2417c)
       d.azedas = r2(d.azedas + sour);
       msg = `${Math.round(good)} ${Math.round(good) === 1 ? R.one : R.name} na prateleira${sour ? `, ${sour} azedo${sour > 1 ? 's' : ''}` : ''}.`;
     } else { d[s.to] = r2((d[s.to] || 0) + out); msg = ({ molho: 'Você põe o grão de molho na cuba.', mosto: 'Você mexe o malte na água quente.', diluir: 'Você mexe o mel na água da cuba.' })[s.id] || 'Feito.'; }
