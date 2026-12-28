@@ -114,15 +114,29 @@ a 34°, encostada no canto, e ninguém olha assim sem virar a cabeça.
 
 As emendas têm dono aqui, e cada uma já foi um defeito que se via:
 
+- **Não chove na fotografia**: um aguaceiro que passava pela cidade desenhava os seus fios à volta da lente, dentro da sala, e um deles ficava na testa dela como um arranhão (`palco.js`).
 - **A sombra que manda é uma só** (a segunda sombra): a do jogo só traz o que está a mais de 60 cm (`gpLonge`) — antes, a sombra larga dele achava a própria
   pele da pessoa e a cobria de areia. A da chama é medida em metros (`gpZ`): a profundidade dela não é igual em toda a figura, e a face escurecia aos pontos.
 - **Um toque de fogo por olho**, à mesma altura e do mesmo lado nos dois; o mundo refletido se cala dentro de casa.
-- **O cílio não brilha** (é o escuro do olho), e na pálpebra fechada a borda das duas é a linha dos cílios, não um cordão claro. Os dela são tufos quase pretos, desiguais, com
-  falhas entre eles, mais compridos para fora (`cilios`, no `fios.py`), e a pele não se vê através deles (o `fios.js` fecha-lhes o véu); os dele, curtos, ralos e cinzentos.
+- **O cílio não brilha** (é o escuro do olho), e na pálpebra fechada a borda das duas é a linha dos cílios, não um cordão claro. Os dela saem da borda para a frente, um pouco para baixo, e só o
+  último terço sobe (`cilios`, no `fios.py`): de frente vê-se a raiz como uma linha escura e, acima dela, só pontas finíssimas — nunca um pente sobre a pálpebra. São tufos de dois ou três,
+  nenhum do comprimento do outro, mais longos para fora; em baixo, nela, nenhum: a esta distância eram pontinhos. Os dele, curtos, ralos e cinzentos.
+- **A prega da pálpebra dela** é uma linha funda, com a sombra só junto dela, da cor da pele mais escura e mais vermelha (`PREGA`, no `pele.py`): uma faixa larga e castanha lê-se como pintura de festa.
 - **A linha da boca** é funda e vermelha no meio, afina a caminho do canto e some antes dele, onde fica só a covinha (`dobras`, no `pele.py`; `gpVa`, no `pele.js`). O mesmo traço
-  escuro de ponta a ponta é uma máscara. **A narina** é pintada, não assada: uma beira redonda e uma sombra macia lá dentro, sem vermelho.
+  escuro de ponta a ponta é uma máscara; e o vinco que passava o canto, com a beira clara, era uma cicatriz: a normal da malha (`morre`, no `malha.py`) e o relevo (`sem_cicatriz`, no `pele.py`) morrem ali. **A narina** é pintada, não assada: uma beira redonda e uma sombra macia lá dentro, sem vermelho.
 - **O relevo da escultura traz as emendas dela**: o risco entre o nariz e o lábio (`sem_risco`) e o fio que desce do lóbulo da orelha ao canto da mandíbula (`sem_costura`) alisam-se
   quando a pele é pintada; a cova fica, o fio não.
+- **A beira da sombra na pele** é macia e é o mais vermelho do rosto: `gpMole` diz quantos pontos da fotografia ela leva, pelo menos (a pele 2,1; o olho 2,8), e assim não mostra os dentes do mapa.
+  Dentro da sombra volta a luz que bateu no peito e na roupa, e a pele que olha para baixo (`gpBaixo`, no `pele.js`) recebe-a neutra: nem o roxo do céu, nem o laranja do chão.
+- **Um corpo não tem contorno.** Ao pé do fogo, a beira do queixo e a asa do nariz, vistas de través, viravam-se para o escuro num só ponto da imagem e faziam uma linha de caneta. O peito aceso devolve
+  a luz ao queixo, e a maçã do rosto à asa do nariz (`gpVt`, no `pele.js`; o rumo da frente do corpo, `gpFrente`, vem do `vida.js`): a sombra começa em nada na carne e só escurece junto do pescoço.
+- **O pescoço segura a cabeça**: o músculo de trás da orelha à covinha entre as clavículas, os dois ossos, as pregas deitadas e, nele, as duas cordas e o pomo são relevo pintado (`colo`, no `pele.py`).
+  Dão a luz e a sombra, não o contorno: esse é da escultura. A parede ao lado da laringe dele (onze milímetros em oito) abre-se em rampa (`alisa`, no `malha.py`): uma sombra pode ter um lado duro, o do fogo, nunca os dois.
+- **O alto do ombro da túnica não tem buraco nem faixa preta.** A dobra que nascia na ponta da fenda virava-se para dentro logo na beira, e via-se o avesso dela, preto: ali abre-se, e só um palmo abaixo volta a ser dobra (`abre`, no `pano.py`).
+  A costura vai até onde o pescoço começa (`fecha`): antes, a frente e as costas ficavam a três dedos uma da outra. No ombro em que a gola dela cai aberta, nada disto se faz. A sombra que o pano faz é
+  lançada de sete milímetros para dentro (`pano.js`), menos a da bainha: essa olha para dentro, e empurrada saía por cima do ombro numa faixa preta.
+- **O remendo dele** é outro fio na mesma trama, metade mais grosso e um décimo mais claro, com cada ponta onde calhou: um quadriculado grande e claro lê-se como defeito da imagem.
+- **O pelo curto da testa dela não sobe pela massa do cabelo** (`risco`, em `dela`, no `fios.py`): atravessado, ao fogo, era um arranhão claro.
 
 ## As leis
 

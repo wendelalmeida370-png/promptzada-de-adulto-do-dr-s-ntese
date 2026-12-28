@@ -151,6 +151,8 @@ float gpManda( vec3 p, vec3 n, vec3 L ) { vec3 w = ( vec4( L, 0.0 ) * viewMatrix
     if (o.fundo === 'cinza') { const cic = ciclorama(); GP.raiz.add(cic); cic.rotation.y = -GP.raiz.rotation.y + GP.raiz.rotation.y; }
     sc.updateMatrixWorld(true); const cam = r3.camera(), camadas = cam.layers.mask, ren = g.Post3D && g.Post3D.render, cover = g.Ceu.cover, out = []; const calc = { X: lugar[0], Y: lugar[1], Z: lugar[2] };
     let custo = null; const luzes = () => sc.traverse(l => { if (l.isLight) l.layers.enable(CAMADA); });
+    // (dry weather for the photograph: a shower that passes over the town drew its streaks round the eye, and one lay on a forehead like a scratch)
+    const chove = g.Nature && g.Nature.rainAt, molha = S.weather ? S.weather.rain : 0; if (chove) g.Nature.rainAt = () => 0; if (S.weather) S.weather.rain = 0;
     try {
       if (o.fundo === 'cinza') { cam.layers.set(CAMADA); g.Ceu.cover = () => 0; } else cam.layers.enable(CAMADA);
       // (hoje=1: two of the game's people of today, of this very town, stand by the pair for the photograph — put there for the drawing's eyes alone, and given back)
@@ -170,7 +172,7 @@ float gpManda( vec3 p, vec3 n, vec3 L ) { vec3 w = ( vec4( L, 0.0 ) * viewMatrix
         const inf = r3.memory(); out.push({ n: c0.n, png: tela.toDataURL('image/png'), ms: Math.round(performance.now() - t0), tris: inf.tris, calls: inf.calls, chave: GP.chave });
         if (o.mede && !i) custo = mede(calc, luzes, olha);
       } } finally { if (rosto) g.Anim3D.face = rosto; for (const v of seguros) v.held = null; for (const [v, f] of vizinhos) Object.assign(v, f); E.semGente = semG; }
-    } finally { for (const m of velhos) if (m !== GP.barro) m.dispose(); cam.layers.mask = camadas; g.Ceu.cover = cover; if (ren) g.Post3D.render = ren; E.tam(320, 180); sc.remove(GP.raiz); }
+    } finally { for (const m of velhos) if (m !== GP.barro) m.dispose(); cam.layers.mask = camadas; g.Ceu.cover = cover; if (chove) g.Nature.rainAt = chove; if (S.weather) S.weather.rain = molha; if (ren) g.Post3D.render = ren; E.tam(320, 180); sc.remove(GP.raiz); }
     const me = JSON.stringify(g.modErr || {}); return JSON.stringify({ custo, fotos: out, erros: GP.erros.concat(me === '{}' ? [] : ['módulo: ' + me]) });
   };
 })();
