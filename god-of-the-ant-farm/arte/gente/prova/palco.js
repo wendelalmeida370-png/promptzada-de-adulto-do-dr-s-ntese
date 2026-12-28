@@ -45,6 +45,7 @@ vec3 gpUV( vec3 p ) { vec4 q = gpMat * vec4( p, 1.0 ); return q.xyz / q.w * 0.5 
 float gpGrao( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
 // (a depth of the picture in metres: a flame's is not even — near it a hand's breadth is a tenth of the picture, and a cheek turned from it shaded itself in specks)
 uniform vec2 gpNF; float gpZ( float q ) { return gpLuz.w > 0.5 ? gpNF.x * gpNF.y / ( gpNF.y - q * ( gpNF.y - gpNF.x ) ) : q * gpK.z; }
+float gpMole = 1.0;   // (how wide the edge of a shade is at the least, in points of the picture: one, and its steps were a saw on a lip and a stair across the white of an eye — a skin and an eye ask for more)
 float gpSombra( vec3 p, vec3 n ) {
 	if ( gpK.x < 0.5 ) return 1.0;
 	// (where the light skims a surface it asks from a little nearer to the lamp — by a flame almost a finger's breadth, by the sun a third of it: more, and the light came in under the nose —: the nose, the hair and the other one still stand before it, its own swellings do not)
@@ -52,12 +53,12 @@ float gpSombra( vec3 p, vec3 n ) {
 	vec3 u = gpUV( p + n * gpK.y * 1.6 + l * ( gpLuz.w > 0.5 ? 0.009 : 0.0035 ) * ( 1.0 - smoothstep( 0.08, 0.42, cs ) ) ); if ( u.x <= 0.0 || u.y <= 0.0 || u.x >= 1.0 || u.y >= 1.0 || u.z >= 1.0 ) return 1.0;
 	float z = gpZ( u.z ), pt = gpLuz.w > 0.5 ? gpK.y * z * 2.0 / ( gpNF.x + gpNF.y ) : gpK.y;   // (how deep it is, and how wide a point of the picture is there: metres)
 	float a = gpGrao( gl_FragCoord.xy ) * 6.2831853, px = 1.0 / ${LADO}.0, b = 0.0, nb = 0.0; mat2 R = mat2( cos( a ), sin( a ), - sin( a ), cos( a ) );
-	float viz = clamp( gpK.w * 0.12 / pt, 2.0, 24.0 );
+	float viz = clamp( gpK.w * 0.12 / pt, max( 2.0, gpMole + 0.7 ), 24.0 );
 	// (a neighbour of the picture is nearer to the lamp by the slope alone, and is no shade: each step aside is forgiven what the slope gives it)
 	cs = clamp( cs, 0.10, 1.0 ); float rampa = min( sqrt( 1.0 - cs * cs ) / cs, 7.0 ) * pt;
 	for ( int i = 0; i < 12; i ++ ) { float f = float( i ) + 0.5, r = sqrt( f / 12.0 ), t = f * 2.3999632; vec2 o = R * vec2( cos( t ), sin( t ) ) * r * viz * px; float d = gpZ( texture2D( gpMapa, u.xy + o ).r ); if ( d < z - 0.002 - r * viz * rampa ) { b += d; nb += 1.0; } }
 	if ( nb < 0.5 ) return 1.0;   // (and what one look alone found is a hair or a lash: its shade comes in little by little, or it is a speck)
-	float larg = clamp( ( z - b / nb ) * gpK.w / pt, 1.0, 26.0 ), s = 0.0;
+	float larg = clamp( ( z - b / nb ) * gpK.w / pt, gpMole, 26.0 ), s = 0.0;
 	for ( int i = 0; i < 24; i ++ ) { float f = float( i ) + 0.5, r = sqrt( f / 24.0 ), t = f * 2.3999632; vec2 o = R * vec2( cos( t ), sin( t ) ) * r * larg * px; s += step( z - 0.002 - r * larg * max( rampa, pt * 0.35 ), gpZ( texture2D( gpMapa, u.xy + o ).r ) ); }
 	return mix( 1.0, s / 24.0, smoothstep( 0.5, 3.5, nb ) );
 }
