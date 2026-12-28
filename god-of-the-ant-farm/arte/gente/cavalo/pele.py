@@ -152,8 +152,8 @@ def _ensina(Y, Q, bs, lam=.35):
     return F, G, float(((Y - X @ G @ F) ** 2).sum() / max(float((Y ** 2).sum()), 1e-12))
 
 
-# where the flesh folds and the hide does not follow it down: behind the stifle when the thigh comes forward, before the elbow when the arm does (a place at the bind, how far about it, how much)
-PONTES = [((.160, .860, -.605), .25, 1.), ((.115, .830, .600), .17, .7)]
+# where the flesh folds and the hide does not follow it down (a place at the bind, how far about it, how much): behind the stifle when the thigh comes forward, before the elbow when the arm does, behind it, in the flank; and behind the knee, where it folds as skin does and is only kept from turning over
+PONTES = [((.160, .860, -.605), .25, 1.), ((.115, .830, .600), .17, .7), ((.125, .855, .385), .15, .6), ((.180, .930, -.215), .18, .5), ((.118, .475, .425), .08, .04)]
 def membrana(p, f, A, w, h, L):
     """The hide as a thin sheet over the flesh: where w is 1 it is drawn tight over L metres, bridges the hollows and never cuts into what lies beneath. Where the skin has been turned in upon itself it is first laid open. Returns how far each point leaves the flesh."""
     n = normais(p, f); m = n
