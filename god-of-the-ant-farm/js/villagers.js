@@ -362,7 +362,7 @@
   // To read who is at which door, what a door is, and to say what it is: G.Portas (portas.js, the manual at its head)
   // (out of a building by its door — the people's door, the plan's; the god's body stays where its own feet are)
   const isBodyId = v => !!(G.S.avatar && G.S.avatar.id === v.id);
-  function fora(v, ali) { const b = G.S.buildings.get(v.inside); if (b && !ali && !isBodyId(v)) { const [dx, dy] = V_door(b); v.x = dx; v.y = dy; } v.inside = 0; v.saiT = 0; ways.delete(v.id); }
+  function fora(v, ali) { const b = G.S.buildings.get(v.inside); if (b && !ali && !isBodyId(v)) { const [dx, dy] = V_door(b); v.x = dx; v.y = dy; } v.inside = 0; v.saiT = 0; ways.delete(v.id); saidas.delete(v.id); }
   // (the reasons there are to be put in or out with no walk. Said by who does it: the save that gives back who was inside; a force of the world
   // with no floor left to walk on, or no way on foot — a building that falls, the prisoner of an island —; the god's hand; a scene that
   // begins with one on the spot; death; a ship's deck. Found here, of who has no walk to make: a building with no plan, or none of
@@ -385,12 +385,16 @@
   Vg.wayIn = v => { const w = v ? ways.get(v.id) : null; return w && w.b === v.inside && w.until > G.S.clock ? w : null; };
   // (where one is on a walk now — a point of the plan's way, G.Portas.em — as a place of the plan to walk from; null: not on one)
   function midWay(v) { const q = Vg.wayIn(v) && G.Portas ? G.Portas.em(v) : null; return q ? { b: q.b, lv: q.lv, x: q.x, z: q.z, y: 0, use: 'caminho', item: null, it: null, q: -1 } : null; }
+  // (the walk out is over at this step, and one's own turn in it has not come yet: one is at the door, whoever speaks first — the fire read in the needs, the enemy
+  // earlier in the list of the people. The errand they gave began the walk again from the bed, at every arrival, for as long as the danger lasted: who
+  // fled a burning house never came out of it, L-2548)
+  const acabou = v => { const w = v.saiT && v.saiT <= G.S.clock ? ways.get(v.id) : null; return !!w && !!w.out && w.b === v.inside; };
   // the way out, on foot: from one's place in the plan to its door, in the seconds of one's walk, still inside till then — the next errand
   // waits at the door, D-765; at a run, from what cannot wait. One in the middle of a walk goes from where they are; one already on the
   // way out goes on, faster when they are to run (D-1044: the arrest, the coup, the refuge and the fire took one from the bed to the
   // street in the same step). o.now: at once, and why
   function leave(v, o) {
-    if (Vg.posto(v)) return;
+    if (Vg.posto(v)) return; if (acabou(v)) return fora(v);
     const S = G.S, run = !!(o && o.run); const w0 = Vg.wayIn(v); if (o && o.now) return outNow(v, o.now);
     if (w0 && w0.out && v.saiT > S.clock) { if (run && !w0.run) out(v, w0.from, (w0.until - S.clock) / Vg.RUN, w0.pace * Vg.RUN, 1, w0.m); return; }
     const In = G.Interiors, b = S.buildings.get(v.inside);
@@ -402,7 +406,11 @@
   }
   // (m: the metres of the whole walk, by the world's measure — what is left of them at its pace is where along the way one is, portas.js —; more than
   // this clock's, of one made to run half way)
-  function out(v, from, s, pace, run, m) { v.saiT = G.S.clock + s; ways.set(v.id, { b: v.inside, out: 1, from, to: null, s, pace, m: m || s * pace, until: v.saiT, run, x: v.x, y: v.y }); v.moving = false; v.path = null; }
+  // (and how many walks out one has begun, one after another, without having come to the street — for the checker: two at the most, a walk that turns into a run. One
+  // that begins again at each arrival has no end, L-2548, L-2549)
+  const saidas = new Map(); G.worldHooks.push(() => saidas.clear()); Vg.saidas = v => { const q = saidas.get(v.id); return q && q.b === v.inside && G.S.clock - q.t < 10 ? q.n : 0; };
+  const contaSaida = v => { const q = saidas.get(v.id), k = G.S.clock; if (q && q.b === v.inside && k >= q.t && k - q.t < 10) { q.n++; q.t = k; } else saidas.set(v.id, { b: v.inside, n: 1, t: k }); };
+  function out(v, from, s, pace, run, m) { contaSaida(v); v.saiT = G.S.clock + s; ways.set(v.id, { b: v.inside, out: 1, from, to: null, s, pace, m: m || s * pace, until: v.saiT, run, x: v.x, y: v.y }); v.moving = false; v.path = null; }
   // (put down somewhere else by a hand in the middle of the walk out — the god's, a proof's —: there they are, and out of the building; put
   // down inside its own lot, in it still, with no walk. The walk's end would have brought them back to the door)
   Vg.posto = function (v) {
@@ -415,8 +423,11 @@
   // on foot, to the place the errand gives them; to one still coming in: the walk goes on. Before, the clock of the way out ran on and
   // put them in the street with the enemy, L-2289)
   function goBack(v, t) {
+    const In = G.Interiors, b = G.S.buildings.get(v.inside);
+    // (at the door already: in again from there, on foot)
+    if (acabou(v)) { v.saiT = 0; const to = In.placeOf(v), w = walkOf(v, metros(b, to)); if (w) return walkTo(v, t, 'inW', null, to, w); return isAt(v, to); }
     const w0 = Vg.wayIn(v); if (!w0) { v.saiT = 0; return; } if (!w0.out) { t.ww = w0.until; return; }
-    const In = G.Interiors, b = G.S.buildings.get(v.inside); const mid = midWay(v); v.saiT = 0; const to = In.placeOf(v);
+    const mid = midWay(v); v.saiT = 0; const to = In.placeOf(v);
     if (mid && to) { const c = In.pathIn(b, to, mid), w = c && walkOf(v, c.len); if (w) return walkTo(v, t, 'ww', mid, to, w); } isAt(v, to);
   }
   function walkTo(v, t, k, from, to, w) { t[k] = G.S.clock + w.s; ways.set(v.id, { b: v.inside, out: 0, from, to, s: w.s, pace: w.pace, m: w.s * w.pace, until: t[k] }); return w.s; }

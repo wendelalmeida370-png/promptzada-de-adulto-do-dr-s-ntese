@@ -23,9 +23,14 @@
   const crimes = () => G.S.crimes || (G.S.crimes = []);
   const bio = (v, third, first) => G.Life && G.Life.bio(v, 'note', third, first);
   G.saveHooks.push({
-    save(out) { if (G.S.crimes && G.S.crimes.length) out.crimes = G.S.crimes; },
+    save(out) {
+      if (G.S.crimes && G.S.crimes.length) out.crimes = G.S.crimes;
+      // (whose cell is whose — the piece and its place —: the errand that holds it is not in the save, and opened again the cells were given in the order of the
+      // ids at every look: they changed cells, and one let go sent the others through the bars, L-2699)
+      const cl = []; for (const v of G.S.villagers.values()) { const h = v.jail && v.inside === v.jail && v.task && v.task.lugar; if (Array.isArray(h)) cl.push([v.id, h[0], h[1]]); } if (cl.length) out.celas = cl;
+    },
     load(o) {
-      G.S.crimes = Array.isArray(o.crimes) ? o.crimes : [];
+      G.S.crimes = Array.isArray(o.crimes) ? o.crimes : []; const cela = new Map((Array.isArray(o.celas) ? o.celas : []).filter(q => Array.isArray(q) && q.length === 3).map(q => [q[0], q]));
       // (a save forgets everyone's errand: the prisoners go back to their cells, the ones on the way there too)
       for (const v of G.S.villagers.values()) {
         if (!v.jail) continue;
@@ -33,7 +38,7 @@
         if (!b || b.type !== 'cadeia') { v.jail = 0; v.jailUntil = 0; continue; }
         // (a task as setTask makes it, with its clock: without one the cell's clock read NaN — L-084)
         // (where each one was is not in the save: all of them behind the bars, the bound one still in the street too)
-        G.Vg.putIn(v, b, 'save'); v.task = { type: 'cela', id: b.id, pri: 5.3, kind: 'cela', age: 0, st: 1 };
+        G.Vg.putIn(v, b, 'save'); v.task = { type: 'cela', id: b.id, pri: 5.3, kind: 'cela', age: 0, st: 1 }; const q = cela.get(v.id); if (q && G.Interiors && G.Interiors.holdAt) G.Interiors.holdAt(v, b, q[1], q[2]);
       }
     },
   });
@@ -375,6 +380,9 @@
       return;
     }
     v.moving = false; if (G.Vg.onWay(v)) { v.act = 'bound'; v.sleeping = false; return; }
+    // (behind the bars with no cell of their own yet — put there by a force, or by the load of an old save —: the one they are in is theirs from now on, L-2699;
+    // with more of them than cells, asked again in a while)
+    if (!(t.sua > S.clock)) { const In = G.Interiors, p = In && In.placeOf && b.ip ? In.placeOf(v) : null, c = !!(p && p.item && p.use === 'deitar'); if (c) In.holdAt(v, b, p.item, p.q); t.sua = c ? Infinity : S.clock + 2; }
     const night = G.isNight(); v.sleeping = night; v.act = night ? 'sleep' : 'sit';
   }
   // the bread of whoever is held — in a cell, bound, condemned —, from the town's store: one rule for every hand that

@@ -717,12 +717,14 @@
       const r = walkB(v, t, b, dt, H, false); if (r < 0) return H.end(v); if (r > 0) { t.st = 1; v.actT = 0; G.Vg.enter(v, b, t); } return;
     }
     if (G.Vg.entering(v)) { v.act = ''; return; }
-    const s = cuba ? stB(op) : stP(op); if (!s || s.kind !== 'mao' || op.data.s !== t.s) return H.end(v);
+    // (the errand over, one stays at the vat, at the fire: the next one goes on there, or walks out — as at the workshops. Out to the street and in again at every
+    // four gestures, since the way out is walked: L-2319)
+    const s = cuba ? stB(op) : stP(op); if (!s || s.kind !== 'mao' || op.data.s !== t.s) return G.Vg.pauseIn(v);
     const g = AN[s.anim]; if (!g) return H.end(v);
     v.act = g.act; if (v.actT < g.dur) return;
-    const r = cuba ? unitB(op, v) : unitP(op, v); if (!r.ok) return H.end(v);
+    const r = cuba ? unitB(op, v) : unitP(op, v); if (!r.ok) return G.Vg.pauseIn(v);
     v.actT = 0; t.n++;
-    if (t.n >= 4 || op.data.s !== t.s || !(cuba ? canUnitB(op, v) : canUnitP(op, v)).ok) return H.end(v); // (four gestures an errand)
+    if (t.n >= 4 || op.data.s !== t.s || !(cuba ? canUnitB(op, v) : canUnitP(op, v)).ok) return G.Vg.pauseIn(v); // (four gestures an errand)
   }
   const run0 = E.run;
   E.run = function (v, t, dt, H) { if (t.type === 'tavoficio') { runTask(v, t, dt, H); return true; } return run0(v, t, dt, H); };
