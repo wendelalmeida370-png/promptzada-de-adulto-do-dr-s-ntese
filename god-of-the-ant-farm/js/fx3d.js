@@ -343,8 +343,8 @@
   // (the source of a flame of an inside that is a light — a lamp, a candle, the ocote, the brazier of its decoration; the lamp stand of each
   // people, the altar's flame —: its colour, its flicker and the size of its flame (chama: a candle's, a lamp's, a torch's — the piece's own,
   // L-1882), as the volume of the inside was baked with it, G.Luz3D.state —, or null: a fire's, or a light not baked yet)
-  const srcOf = (bid, key) => { const st = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(bid) : null; if (!st || !st.src) return null; const pre = 'i' + bid + ':';
-    for (const s of st.src) if (pre + s.id === key) return s; return null; };
+  const srcOf = (bid, key) => { const st = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(bid) : null; if (!st || !st.src) return null; const id = String(key).slice(String(bid).length + 2);
+    for (const s of st.src) if (String(s.id) === id) return s; return null; };
   // (how many real lights the quality gives the flames: none in the lightest — the painted light carries them all there)
   const lampsOf = q => G.clamp(q && Number.isFinite(q.lights) ? q.lights | 0 : 2, 0, 6);
   const FIRE = [1, 0.54, 0.23], TORCH = [1, 0.63, 0.29], HEARTH = [1, 0.66, 0.36], CANDLE = [1, 0.76, 0.46];
@@ -379,8 +379,18 @@
   F3.shadeDue = () => lamps.filter(l => l.castShadow && l.userData.shDue);
   F3.lamps = () => lamps.map(l => ({ key: l.userData.key, i: +l.intensity.toFixed(2), at: [+l.position.x.toFixed(1), +l.position.y.toFixed(1), +l.position.z.toFixed(1)] }));
   // the sources of this frame ([score, key, X, Y, Z, intensity, reach, colour, flicker]) to the lamps
+  // (the lamps of a dressed room — s[13], and how many they are, s[14] — take the real lights together; where there are more of them than lights
+  // left, a pair of them — the two that stand alike, as near one as the other to the middle of them all —, never one alone: a glare on one side)
+  function escolhe(src) {
+    src.sort((a, b) => b[0] - a[0]); const top = [], grupos = new Set();
+    for (const s of src) { const livres = lamps.length - top.length; if (livres <= 0) break; const g = s[13]; if (!g) { top.push(s); continue; } if (grupos.has(g)) continue; grupos.add(g); const Z = src.filter(z => z[13] === g);
+      if (s[14] <= livres) top.push(...Z); else if (livres > 1) top.push(...par(Z)); }
+    return top;
+  }
+  function par(Z) { let x = 0, z = 0; for (const q of Z) { x += q[2] / Z.length; z += q[4] / Z.length; } const d = Z.map(q => Math.hypot(q[2] - x, q[4] - z)); let m = null, k = 1e9;
+    for (let i = 0; i < Z.length; i++) for (let j = i + 1; j < Z.length; j++) { const e = Math.abs(d[i] - d[j]) - 0.01 * (d[i] + d[j]); if (e < k - 1e-4) { k = e; m = [Z[i], Z[j]]; } } return m || []; }
   function lightUp(src, dt) {
-    src.sort((a, b) => b[0] - a[0]); const top = src.slice(0, lamps.length); const used = new Set();
+    const top = escolhe(src); const used = new Set();
     // (a lamp keeps its source while it is still among the strongest — a torch that moved a little is the same torch)
     for (const l of lamps) { const u = l.userData; if (!u.key) continue;
       let m = top.find(s => !used.has(s) && s[1] === u.key); if (!m && u.key[0] === 't') m = top.find(s => !used.has(s) && s[1][0] === 't' && (s[2] - u.X) ** 2 + (s[4] - u.Z) ** 2 < 2.5);
@@ -398,14 +408,17 @@
   // with a picture of the shadows first, then as they stand in the scene: a flame of an inside lights its own rooms, never the
   // street nor another building; every other light is of the open air, and comes into a room only through its openings —
   // G.Luz3D, D-701 —; and what each place of its storey sees of it: no light through a wall nor a shut leaf, D-1197. And which insides have a
-  // real light on one of their flames: the baked fill carries less of their fire there)
-  F3.litIn = new Set();
+  // real light on one of their flames, and how much of it the eye or the body has in sight, 0 to 1 — not known yet, all of it —: the baked fill
+  // carries less of their fire there. By the building alone, the basin of the throne hall took near half of the lamps' light from every chamber of
+  // the palace, the bedrooms upstairs too: L-2697)
+  F3.litIn = new Map(); let foco = null;
+  const aVista = u => { const Lz = G.Luz3D, c = R3.camera().position; if (!Lz || !Lz.ve) return 1; const a = Lz.ve(u.bid, u.key, c.x, c.y, c.z), d = foco ? Lz.ve(u.bid, u.key, foco.X, (foco.Y || c.y - 1.4) + 1.4, foco.Z) : null; return a === null && d === null ? 1 : Math.min(1, Math.max(a || 0, d || 0) * 4); };
   function lampMasks() {
     const GX = R3.GX; if (!GX || !GX.gxLamp) return; const M = GX.gxLamp.value, V = GX.gxLampV.value; const Lz = G.Luz3D; F3.litIn.clear();
     const pts = []; for (const o of scene.children) if (o.isPointLight) pts.push(o);
     pts.sort((a, c) => (c.castShadow ? 1 : 0) - (a.castShadow ? 1 : 0)); // (stable: three.js's own order)
     M.fill(-1); for (let k = 0; k < pts.length && k < 8; k++) { const u = pts[k].userData || {}; const s = u.bid && Lz && Lz.slotOf ? Lz.slotOf(u.bid) : -1;
-      M[k * 4] = u.mask = u.bid ? (s >= 0 ? s : 9) : -1; M[k * 4 + 1] = pts[k].castShadow ? 1 : 0; if (u.bid && u.cur > 0.3) F3.litIn.add(u.bid);
+      M[k * 4] = u.mask = u.bid ? (s >= 0 ? s : 9) : -1; M[k * 4 + 1] = pts[k].castShadow ? 1 : 0; if (u.bid && u.cur > 0.01) { const v = aVista(u) * Math.min(1, u.cur / 0.3); if (v > (F3.litIn.get(u.bid) || 0)) F3.litIn.set(u.bid, v); }
       // (the light a lit doorway or window throws on the street is its room's light going out: never back in through its own openings)
       const sp = u.spill && Lz && Lz.slotOf ? Lz.slotOf(u.spill) : -1; M[k * 4 + 2] = sp;
       const vi = u.bid && s >= 0 && u.key && Lz.vistaDe ? Lz.vistaDe(k, u.bid, u.key) : null; u.vista = vi ? k : -1; M[k * 4 + 3] = vi ? 1 : 0; for (let q = 0; q < 4; q++) V[k * 4 + q] = vi ? vi[q] : 0; }
@@ -511,11 +524,11 @@
   // (ship sizes, metres: [length, beam, mast])
   const SHIP = { pesca: [5, 1.8, 4], canoa: [4, 1.1, 0], jangada: [3.5, 2.4, 2], explorador: [11, 3.2, 9], mercante: [13, 3.8, 10], guerra: [15, 4, 12], transporte: [13, 4, 10] };
   F3.update = function (rdt, focus) {
-    if (!flame || !focus) return; mats();
+    if (!flame || !focus) return; mats(); foco = focus;
     const S = G.S; const L = G.Space.TILE, H = G.Space.HM; const t = performance.now() / 1000;
     // ---- fire: the burning tiles near the eye
     let n = 0, best = 0, bx = 0, by = 0, bz = 0, bi = -1; const src = [], olho = R3.camera().position; hN = 0; const Fg = G.Fogo3D, exp = R3.renderer().toneMappingExposure; if (Fg) { Fg.comeca(); PU.uFk.value = Fg.claro(exp); glow.material.color.setHex(0xffd27a).multiplyScalar(PU.uFk.value); }
-    const near2 = (X, Z) => (X - focus.X) ** 2 + (Z - focus.Z) ** 2;
+    const near2 = (X, Z) => (X - focus.X) ** 2 + (Z - focus.Z) ** 2, inB = G.Possess && G.Possess.body && G.Possess.body() ? G.Possess.body().inside || 0 : 0; // (the building the body is in)
     const x0 = Math.floor(focus.X / L), y0 = Math.floor(focus.Z / L), R = 16;
     if (G.Nature && G.Nature.fireSet && G.Nature.fireSet.size) {
       for (const i of G.Nature.fireSet) {
@@ -564,10 +577,11 @@
     // fires of camps and pyres, the hearths of the houses drawn open round the body — each a flame, a spark now and then,
     // and the nearest one lights round it)
     F3.torches = 0; let ti = 0;
-    // (the buildings where a wide fire burns: the real lights are its own; the lamps by it — always a pair, or more — light by the baked
-    // light, all alike: one of a pair with a real light and the other without was a glare on one side of the throne — L-2598)
-    const largos = new Set(); if (G.Build3D && G.Build3D.flames) for (const q of G.Build3D.flames) if (q[4] && !largos.has(q[4])) { const st = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(q[4]) : null; if (st && st.src && st.src.some(z => z.leito)) largos.add(q[4]); }
-    const inB = G.Possess && G.Possess.body && G.Possess.body() ? G.Possess.body().inside || 0 : 0;
+    // (the rooms where a wide fire burns: the real lights are its own; the lamps by it — always a pair, or more — light by the baked light, all
+    // alike: one of a pair with a real light and the other without was a glare on one side of the throne — L-2598. By the room, not by the
+    // building: with the basin of the throne hall burning, no lamp of the whole palace had a real light, and its bedchambers were flat and brown
+    // under three flames — L-2696. conta: how many lamps of the plan burn in each room)
+    const largos = new Set(), conta = new Map(); if (G.Build3D && G.Build3D.flames) for (const q of G.Build3D.flames) { const s = q[4] ? srcOf(q[4], q[5]) : null; if (!s || s.sala === undefined) continue; const k = q[4] + ':' + s.sala; if (s.leito) largos.add(k); else if (!s.fire) conta.set(k, (conta.get(k) || 0) + 1); }
     // (the building the body is in has its flames first, and of them the ones the eye or the body has in sight: in a chamber with one candle the
     // lights all went to the braziers of the hall behind its wall, and the candle lit nothing — D-1197)
     const vez = q => { if (q[4] !== inB) return 1; const Lz = G.Luz3D; if (!Lz || !Lz.ve) return 6; const a = Lz.ve(inB, q[5], olho.x, olho.y, olho.z), c = Lz.ve(inB, q[5], focus.X, (focus.Y || olho.y - 1.4) + 1.4, focus.Z); return a === null && c === null ? 6 : 0.3 + 5.7 * Math.min(1, Math.max(a || 0, c || 0) * 2.5); };
@@ -589,13 +603,16 @@
       // (a flame of an inside — Build3D's: its building and its own key —: the strongest lights go first to the room the body is in)
       // (its real light the colour and the flicker of what burns in it — the decoration's lamp of each people, the torch of ocote, the
       // brazier: its source's, G.Luz3D.LAMPS (D-1012) —; a fire's, the hearth's)
-      if (q[4]) { if (!(ls && ls.id === +ls.id && largos.has(q[4]))) src.push([8 * k / (1 + near2(q[0], q[2]) / 40) * vez(q), q[5], q[0], q[1] + (ls && ls.id === +ls.id && G.Sala3D && G.Sala3D.vestida(q[4]) ? 0.1 : 0.35), q[2], Math.min(8, 9 * k), 14, ls ? ls.cor : k < 0.4 ? CANDLE : HEARTH, ls ? ls.tremor : k < 0.4 ? 0.06 : 0.12, q[4]]); ti++; }
+      if (q[4]) { const da = ls && ls.sala !== undefined ? q[4] + ':' + ls.sala : '', nobre = !!da && !!(G.Sala3D && G.Sala3D.vestida(q[4])); if (!da || !largos.has(da)) src.push([8 * k / (1 + near2(q[0], q[2]) / 40) * vez(q), q[5], q[0], q[1] + (nobre ? 0.1 : 0.35), q[2], Math.min(8, 9 * k), 14, ls ? ls.cor : k < 0.4 ? CANDLE : HEARTH, ls ? ls.tremor : k < 0.4 ? 0.06 : 0.12, q[4], 0, 0, 0, nobre ? da : '', nobre ? conta.get(da) : 0]); ti++; }
       else src.push([8 * k / (1 + near2(q[0], q[2]) / 40), 't' + (ti++), q[0], q[1] + 0.35, q[2], Math.min(8, 9 * k), 16, TORCH, 0.12]);
       if (G.VR() < rdt * 1.6 * k) spawn(PG, { x: q[0], y: q[1] + 0.3 * k, z: q[2], vx: G.vrr(-0.2, 0.2), vy: G.vrr(0.8, 1.6), vz: G.vrr(-0.2, 0.2), life: G.vrr(0.5, 0.9), s0: 0.06, s1: 0.02, c: [1, 0.7, 0.3], a: 1, sh: 4, drag: 0.5, wob: 1 });
     }
     ember.count = embN; if (embN) { ember.instanceMatrix.needsUpdate = true; ember.geometry.attributes.aBed.needsUpdate = true; }
     flame.count = glow.count = n; flame.instanceMatrix.needsUpdate = glow.instanceMatrix.needsUpdate = true; flame.geometry.attributes.aSeed.needsUpdate = true; F3.fires = n; if (Fg) { Fg.fecha(exp); F3.fires += Fg.n; }
     stepHalos(nightK);
+    // (with the body under a roof, what burns out in the street — the bowls by the palace's door, a campfire, a lit doorway — comes after the lamps
+    // of its rooms: one bowl seen through a window took the third light of a dining room, and its three lamps had none — L-2696. A house on fire, never)
+    if (inB) for (const q of src) if (q[9] !== inB && q[1][0] !== 'f') q[0] *= 0.15;
     lightUp(src, rdt);
     // (the painted light of every flame round the body: at night, and by day where a fire burns)
     if (nightK > 0.02 || best > 0) paintLight(src, focus); else if (lmOn) { lmOn = false; R3.GX.gxLMB.value.w = 0; F3.lmSources = 0; }
@@ -644,7 +661,7 @@
       const put = (im, ox, oy, oz, sx, sy, sz, c) => { M.a.makeTranslation(X, wy - 0.4 + bob + sink, Z); M.b.makeRotationY(-v.yaw); M.a.multiply(M.b); M.b.makeRotationZ(pitch); M.a.multiply(M.b); M.b.makeRotationX(rock); M.a.multiply(M.b); M.b.makeTranslation(ox, oy, oz); M.a.multiply(M.b); M.b.makeScale(sx, sy, sz); M.a.multiply(M.b); im.setMatrixAt(m, M.a); im.setColorAt(m, M.c.set(c)); };
       put(hull, 0, -0.1, 0, D[0], 1.25, D[1], wood);
       put(deck, -D[0] * 0.25, 1.1, 0, D[0] * 0.25, D[0] > 6 ? 1.3 : 0.01, D[1] * 0.7, '#8a6a44');
-      if (D[2] && s.mast !== 0) { put(mast, 0, 1.1, 0, 0.25, D[2], 0.25, '#4a3424'); put(sail, 0.1, 1.1 + D[2] * 0.3, 0, 3, D[2] * 0.6 * G.clamp((s.sail || 100) / 100, 0.2, 1), D[1] * 1.3, hp < 0.4 ? '#8a8478' : col); }
+      if (D[2] && s.mast !== 0) { put(mast, 0, 1.1, 0, 0.25, D[2], 0.25, '#4a3424'); put(sail, 0.1, 1.1 + D[2] * 0.3, 0, 3, D[2] * 0.6 * G.clamp((s.sail || 100) / 100, 0.2, 1), D[1] * 1.3, hp < 0.4 ? '#8a8478' : G.Origem && G.Origem.velaCor ? G.Origem.velaCor(s.fac, col) : col); } // (the sail of the cloth its people has: V, D-1063)
       else { mast.setMatrixAt(m, M.z); sail.setMatrixAt(m, M.z); }
       m++;
     }

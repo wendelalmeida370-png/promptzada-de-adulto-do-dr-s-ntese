@@ -1,5 +1,5 @@
 // tipos: o inventário dos tipos de prédio — G.BDEF, a escada (G.Escala), a planta (In.TYPES), a forma (G.Forma)
-// node tipos.js > tipos.json   (só lê o jogo; nada escreve no repositório)
+//   node qa/sonda/tipos.js > tipos.json   (só lê o jogo; nada escreve no repositório)
 const M = require('../nodemundo.js');
 const G = M.load({ qa: true }); const In = G.Interiors; const Fo = G.Forma; const Es = G.Escala;
 const CIVS = Object.keys(In.TRAD);

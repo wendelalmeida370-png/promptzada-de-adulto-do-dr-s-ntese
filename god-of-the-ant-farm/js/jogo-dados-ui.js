@@ -88,7 +88,6 @@
     asteca: { top: 'petate', titulo: 'O copo', sub: 'os dados sobre o petate' },
     classico: { top: 'tabuas-claras', titulo: 'O copo', sub: 'o jogo de dados da taverna' },
   };
-  const COIN = { romano: 'denario', grego: 'dracma', egipcio: 'deben', nordico: 'prata', asteca: 'cacau', classico: 'bronze' };
   // (a small seeded generator for the painted grain of a table — the same table every frame, no chance of anyone's)
   const seeded = s => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -187,24 +186,20 @@
     c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.ellipse(cx - rr2 * 0.35, cy - rr2 * 0.4, rr2 * 0.3, rr2 * 0.16, -0.6, 0, 7); c.fill();
     c.restore();
   }
-  // the coins of the pot, in the people's money: silver denarii and drachmas, copper rings of deben, bits of hacksilver, cacao beans,
-  // bronze coins — n of them, piled in stacks
-  function coins(c, x, y, s, n, kind) {
-    const N = Math.min(42, n); const per = 7; const stacks = Math.ceil(N / per);
+  // the coins of the pot: n of them, piled in stacks, each the figure of the money of that people (G.Moeda: its one door) lying on the
+  // board — a coin flat with its edge under it, a bean or a bit of silver as it fell
+  function coins(c, x, y, s, n, M, img) {
+    const N = Math.min(42, n); const per = M.forma === 'disco' || M.forma === 'anel' ? 7 : 4; const stacks = Math.ceil(N / per);
     for (let i = 0; i < stacks; i++) {
       const a = i * 2.39996, d = i === 0 ? 0 : s * (0.9 + 0.55 * Math.sqrt(i)); const sx = x + Math.cos(a) * d, sy = y + Math.sin(a) * d * 0.8; const m = Math.min(per, N - i * per);
-      for (let k = 0; k < m; k++) coin(c, sx + Math.sin(k * 1.7 + i) * s * 0.06, sy - k * s * 0.17, s, kind, (i * 7 + k) % 5);
+      for (let k = 0; k < m; k++) coin(c, sx + Math.sin(k * 1.7 + i) * s * 0.06, sy - k * s * 0.17, s, M, (i * 7 + k) % 5, img);
     }
   }
-  function coin(c, x, y, s, kind, v) {
-    c.save(); c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(x + 1.5, y + 2.5, s * 0.55, s * 0.33, 0, 0, 7); c.fill();
-    if (kind === 'cacau') { c.translate(x, y); c.rotate(v * 0.6); const g = c.createLinearGradient(-s * 0.5, 0, s * 0.5, 0); g.addColorStop(0, '#4a2412'); g.addColorStop(0.5, '#7a3e1f'); g.addColorStop(1, '#3a1a0c'); c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, s * 0.5, s * 0.3, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,220,180,.25)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-s * 0.4, 0); c.quadraticCurveTo(0, -s * 0.06, s * 0.4, 0); c.stroke(); c.restore(); return; }
-    if (kind === 'prata') { c.translate(x, y); c.rotate(v); const g = c.createLinearGradient(-s * 0.4, -s * 0.2, s * 0.4, s * 0.2); g.addColorStop(0, '#e9ecef'); g.addColorStop(1, '#8e959c'); c.fillStyle = g; c.beginPath(); c.moveTo(-s * 0.5, -s * 0.1); c.lineTo(-s * 0.15, -s * 0.3); c.lineTo(s * 0.45, -s * 0.18); c.lineTo(s * 0.35, s * 0.22); c.lineTo(-s * 0.3, s * 0.28); c.closePath(); c.fill(); c.strokeStyle = 'rgba(60,64,70,.6)'; c.lineWidth = 0.8; c.stroke(); c.restore(); return; }
-    const M = { denario: ['#eef0f2', '#a9b0b7', '#7b838b'], dracma: ['#f2f2ee', '#b4b6ae', '#80827a'], deben: ['#e3955a', '#b0602e', '#7c3c18'], bronze: ['#e0a45e', '#a8682c', '#734214'] }[kind] || ['#e0a45e', '#a8682c', '#734214'];
-    c.fillStyle = M[2]; c.beginPath(); c.ellipse(x, y + s * 0.07, s * 0.52, s * 0.31, 0, 0, 7); c.fill();
-    const g = c.createLinearGradient(x - s * 0.5, y - s * 0.3, x + s * 0.5, y + s * 0.3); g.addColorStop(0, M[0]); g.addColorStop(1, M[1]); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, s * 0.52, s * 0.31, 0, 0, 7); c.fill();
-    if (kind === 'deben') { c.fillStyle = M[2]; c.beginPath(); c.ellipse(x, y, s * 0.22, s * 0.13, 0, 0, 7); c.fill(); }
-    else { c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = 0.8; c.beginPath(); c.ellipse(x, y, s * 0.38, s * 0.22, 0, 0, 7); c.stroke(); c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x + s * (v - 2) * 0.03, y, s * 0.13, s * 0.1, 0, 0, 7); c.fill(); }
+  function coin(c, x, y, s, M, v, img) {
+    const C = M.cores, chato = M.forma === 'disco' || M.forma === 'anel'; c.save(); c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(x + 1.5, y + 2.5, s * 0.55, s * 0.33, 0, 0, 7); c.fill();
+    if (M.forma === 'disco') { c.fillStyle = C[3]; c.beginPath(); c.ellipse(x, y + s * 0.08, s * 0.54, s * 0.33, 0, 0, 7); c.fill(); }
+    c.translate(x, y); if (chato) c.scale(1, 0.62); c.rotate(chato ? (v - 2) * 0.35 : (v - 2) * 0.7); const w = s * 1.2;
+    if (img) c.drawImage(img, -w / 2, -w / 2, w, w); else { c.fillStyle = C[1]; c.beginPath(); c.arc(0, 0, s * 0.5, 0, 7); c.fill(); } // (the figure not come yet: its colour)
     c.restore();
   }
 
@@ -349,11 +344,12 @@
     c.fillStyle = rim; rr(c, geo.mx - 5, geo.my - 5, geo.tw + 10, geo.th + 10, geo.m * 0.09); c.fill();
     const tx = tableTex(s.tema || 'classico', Math.round(geo.tw * dpr), Math.round(geo.th * dpr)); c.drawImage(tx, geo.mx, geo.my, geo.tw, geo.th);
     // (the pot in the middle: the people's coins)
+    const povo = P().body() || G.S.buildings.get(s.b) || s.tema, din = G.Moeda.de(povo), img = G.Moeda.imagem(povo);
     const potN = s.moeda ? Math.round((s.pote || 0) / 0.1) : 0; let flyK = 0;
     if (sc.coinsFly) flyK = clamp((performance.now() - sc.coinsFly.t) / 900, 0, 1);
-    if (potN > 0 && !(sc.coinsFly && flyK >= 1)) coins(c, geo.cx, geo.cy - geo.m * 0.02, geo.m * 0.075, potN, COIN[s.tema] || 'bronze');
+    if (potN > 0 && !(sc.coinsFly && flyK >= 1)) coins(c, geo.cx, geo.cy - geo.m * 0.02, geo.m * 0.075, potN, din, img);
     if (sc.coinsFly && sc.coinsFly.to > 0) { const i = L.findIndex(p => p.id === sc.coinsFly.to); const st = i >= 0 ? geo.seats[i] : null; const n = Math.max(3, Math.round((s.ganho || s.pote || 0.3) / 0.1));
-      if (st) for (let k = 0; k < Math.min(14, n); k++) { const t = clamp(flyK * 1.4 - k * 0.04, 0, 1); if (t <= 0 || t >= 1) continue; const e = ease(t); const x = geo.cx + (st.x - geo.cx) * e + Math.sin(k * 2.3) * geo.m * 0.05 * Math.sin(e * Math.PI), y = geo.cy + (st.y - geo.cy) * e - Math.sin(e * Math.PI) * geo.m * 0.15; coin(c, x, y, geo.m * 0.07, COIN[s.tema] || 'bronze', k % 5); } }
+      if (st) for (let k = 0; k < Math.min(14, n); k++) { const t = clamp(flyK * 1.4 - k * 0.04, 0, 1); if (t <= 0 || t >= 1) continue; const e = ease(t); const x = geo.cx + (st.x - geo.cx) * e + Math.sin(k * 2.3) * geo.m * 0.05 * Math.sin(e * Math.PI), y = geo.cy + (st.y - geo.cy) * e - Math.sin(e * Math.PI) * geo.m * 0.15; coin(c, x, y, geo.m * 0.07, din, k % 5, img); } }
     // (the cups and the dice of each one)
     const T = performance.now(); const shaking = s.fase === 'sacode' && T - sc.shake < 1100;
     const order = s.ordem && s.ordem.length ? s.ordem : L.map(p => p.id);
@@ -524,7 +520,8 @@
     const ban = panel.querySelector('.jd-banner'); const F = fimDe(s, L, por); const [t1, t2] = F.tit.split(' — '); fimMostrado = Object.assign({}, s, { fim: por || s.fim });
     const v = P().body(); const pu = v ? purse(v, s) : { n: Infinity }; const ganho = F.tipo === 'win' && s.moeda ? s.ganho || 0 : 0; const fx = JFX();
     const again = F.tipo === 'ver' ? '' : F.tipo === 'lose' ? '<button class="jd-go jfx-brilha" data-a="denovo">Revanche!</button><button class="jd-no" data-a="close">Sair</button>' : '<button class="jd-no" data-a="close">Sair</button><button class="jd-go jfx-brilha" data-a="denovo">Jogar de novo</button>';
-    const bolsa = ganho > 0 && Number.isFinite(pu.n) ? `<p class="jd-fim-bolsa">Na bolsa: <b>${esc(s.price(fx.menos() ? pu.n : Math.max(0, pu.n - ganho)))}</b></p>` : ganho > 0 ? `<p class="jd-fim-bolsa">+ <b>${esc(s.price(ganho))}</b></p>` : F.tipo === 'lose' && s.moeda && s.aposta ? `<p class="jd-fim-bolsa perde">− ${esc(s.price(s.aposta))}</p>` : '';
+    // (what the game left, of all it took and gave: the pot, the stake, the rent of the dice — D-1169)
+    const conta = v && s.moeda && s.eu ? G.BolsaUI.fim(v, { jogo: s.op, pote: ganho, aposta: F.tipo === 'win' || F.tipo === 'lose' ? s.aposta || 0 : 0 }) : '', bolsa = conta ? `<div class="jd-fim-bolsa">${conta}</div>` : '';
     const h = `<div class="jd-sol" aria-hidden="true"></div><div class="jd-fim ${F.tipo}"><h4 class="jd-fim-tit"><span class="jd-fim-t1">${esc(t1)}</span>${t2 ? `<span class="jd-fim-t2"><span class="jfx-leitor"> — </span>${esc(t2)}</span>` : ''}</h4>${F.sub ? `<p class="jd-fim-sub">${esc(F.sub)}</p>` : ''}${bolsa}<p class="jd-fim-ap" aria-live="polite"></p>
       <div class="jd-fim-btns">${again || '<button class="jd-no" data-a="close">Fechar</button>'}</div></div>`;
     ban.dataset.h = 'fim:' + s.op; ban.innerHTML = h; ban.classList.add('on', 'fim'); sig = ''; quer = false;
@@ -539,10 +536,10 @@
     fx.raios(panel.querySelector('.jd-sol'), true); fx.clarao('radial-gradient(circle at 50% 45%, rgba(255,228,150,.6), rgba(255,200,90,0) 64%)', 760);
     fx.chuva({ cores, n: 140, dur: 1.8 }); fx.em(t1, { tipo: 'faisca', n: 34, cores, sobe: true, forca: 1.05 }); fx.em(t1, { tipo: 'brilho', n: 9, cores }); snd('vitoria-fanfarra');
     await wait(450); if (t !== festaTok) return;
-    const para = card.querySelector('.jd-fim-bolsa b');
+    const para = card.querySelector('.jd-fim-bolsa .bo-conta');
     if (ganho > 0 && para && Number.isFinite(pu.n)) { const n = Math.max(3, Math.min(12, Math.round(ganho / 0.1))); const r = cv.getBoundingClientRect(); const g = scene && scene.geo;
       const de = { x: r.left + (g ? g.mx + g.tw / 2 : r.width / 2), y: r.top + (g ? g.my + g.th / 2 : r.height / 2) };
-      fx.conta(para, Math.max(0, pu.n - ganho), pu.n, n * 90 + 620, x => s.price(Math.round(x * 10) / 10));
+      fx.conta(para, G.BolsaUI.antes(P().body(), ganho), pu.n, n * 90 + 620, G.BolsaUI.fmt(pu.n));
       await fx.moedas(de, para, n, { passo: 90, cada: i => snd('moeda-bolsa', { i, ultima: i === n - 1 }) }); if (t !== festaTok) return; }
     const pl = plateia(s); if (pl > 0) { snd('aplauso', { n: pl, povo: s.tema }); const a = card.querySelector('.jd-fim-ap'); if (a) { a.textContent = pl > 1 ? 'A taverna aplaude!' : 'Alguém na sala aplaude!'; a.classList.add('on'); } }
   }
@@ -556,12 +553,11 @@
   }
 
   // ------------------------------ the controls (what the hands can do now) ------------------------------
-  // (the coins one has, as one knows them: one's own purse, or the house's — G.Possess.knows.house)
+  // (the coins one has, as one knows them: G.Bolsa, which asks G.Possess.knows)
   function purse(v, s) {
     if (!s.moeda) return { txt: 'O povo não usa moeda: joga-se pela glória.', n: Infinity };
-    const ref = G.Eco.coinRef(v); const home = ref[0] === 'h' ? G.S.buildings.get(+ref.slice(2)) : null;
-    const n = !home || G.Possess.knows.house(v, home) ? G.Depot.get(ref, 'moedas') : null; if (n === null) return { txt: '', n: Infinity };
-    return { txt: `${home ? 'Na bolsa da casa' : 'Na bolsa'}: <b>${esc(s.price(n))}</b>`, n };
+    const q = G.Bolsa.de(v); if (!q) return { txt: '', n: Infinity };
+    return { txt: G.BolsaUI.tem(v, G.S.buildings.get(s.b)), n: G.Bolsa.n(v) };
   }
   // (the free numbers nearest the sum one expects: the quick picks)
   function quick(s) { const e = s.espero === null ? (s.faixa[0] + s.faixa[1]) / 2 : s.espero; return s.livres.slice().sort((a, b) => Math.abs(a - e) - Math.abs(b - e) || a - b).slice(0, 5).sort((a, b) => a - b); }
@@ -575,17 +571,19 @@
     // (where the dice on the table come from — «dados da casa, emprestados», «os seus dados», «os dados de Orm» — and the rent paid: D-932)
     const fonte = s.set ? ` · ${s.set.de} (${s.set.mat === 'osso' ? 'de osso' : 'de madeira'})${s.set.alug ? `, aluguel ${s.price(s.set.alug)}` : s.set.vem ? `, aluguel ${s.price(s.set.vem)} ao começar` : ''}` : '';
     top.querySelector('h3').textContent = lk.titulo; top.querySelector('.jd-tit small').textContent = s.torneio ? `torneio da noite · prêmio ${s.price(s.torneio.premio)}${fonte}` : `${lk.sub}${fonte}`;
-    top.querySelector('.jd-pote b').textContent = s.moeda ? String(Math.round((s.pote || 0) * 10) / 10).replace('.', ',') : '—'; top.querySelector('.jd-pote small').textContent = s.moeda ? `no pote` : 'sem moeda';
+    top.querySelector('.jd-pote b').textContent = s.moeda ? G.Moeda.num(s.pote || 0) : '—'; top.querySelector('.jd-pote small').textContent = s.moeda ? `no pote` : 'sem moeda';
     const k = (n, t) => (touch ? '' : `<kbd>${t}</kbd>`);
     let h = '';
     if (s.fase === 'convite' && s.euHost) {
-      const chips = s.apostas.map((a, i) => `<button class="jd-chip${a === s.aposta ? ' sel' : ''}" data-a="aposta" data-n="${a}"${pu.n + 1e-6 >= a ? '' : ' disabled'}>${k(0, i + 1)}${esc(s.price(a))}</button>`).join('');
+      // (a stake fits with the rent of the dice one pays as the game begins; the one that does not stays in sight, dim, with its why)
+      const vem = (s.set && s.set.vem) || 0, cabe = a => pu.n + 1e-6 >= a + vem;
+      const chips = s.apostas.map((a, i) => `<button class="jd-chip${a === s.aposta ? ' sel' : ''}" data-a="aposta" data-n="${a}"${cabe(a) ? '' : ' disabled'}>${k(0, i + 1)}${esc(s.price(a))}${cabe(a) ? '' : `<small>${pu.n + 1e-6 >= a ? 'não chega, com o aluguel' : 'você não tem'}</small>`}</button>`).join('');
       const yes = s.convite.filter(x => x.sim).length;
-      h = `<div class="jd-sec">${s.moeda ? 'A aposta de cada um' : 'Pela glória: o povo não usa moeda'}</div>${s.moeda ? `<div class="jd-chips">${chips}</div>` : ''}
+      h = `<div class="jd-sec">${s.moeda ? 'A aposta de cada um' : 'Pela glória: o povo não usa moeda'}</div>${s.moeda ? `<div class="jd-chips">${chips}</div>${yes ? G.BolsaUI.vale(v, s.aposta, vem, yes + 1) : ''}` : ''}
         <div class="jd-who">${s.convite.length ? s.convite.map(x => `<span class="${x.sim ? 'sim' : 'nao'}">${x.sim ? '✓' : '✗'} ${esc(cap(x.nome))}${x.sim ? '' : ` <em>${esc(x.por)}</em>`}</span>`).join('') : '<span class="nao">Ninguém à mesa quer jogar.</span>'}</div>
         <div class="jd-btns"><button class="jd-no" data-a="sair">Agora não</button><button class="jd-go" data-a="comecar"${yes && !busy ? '' : ' disabled'}>${k(0, G.Input3D.label('interagir'))}Começar${yes ? ` (${yes + 1} à mesa)` : ''}</button></div>`;
     } else if (s.fase === 'convite' && !s.eu) {
-      h = `<div class="jd-wait">Chamam a mesa para o copo${s.moeda ? ` — aposta de ${esc(s.price(s.aposta))}` : ''}.</div><div class="jd-btns"><button class="jd-no" data-a="close">Agora não</button><button class="jd-go" data-a="entrar"${pu.n + 1e-6 >= s.aposta && !busy ? '' : ' disabled'}>${k(0, G.Input3D.label('interagir'))}Entrar</button></div>`;
+      h = `<div class="jd-wait">Chamam a mesa para o copo${s.moeda ? ` — aposta de ${esc(s.price(s.aposta))}` : ''}.</div><div class="jd-btns"><button class="jd-no" data-a="close">Agora não</button>${pu.n + 1e-6 >= s.aposta ? '' : `<span class="jd-falta">${esc(G.Bolsa.cabe(v, s.aposta))}</span>`}<button class="jd-go" data-a="entrar"${pu.n + 1e-6 >= s.aposta && !busy ? '' : ' disabled'}>${k(0, G.Input3D.label('interagir'))}Entrar</button></div>`;
     } else if (s.fase === 'convite') {
       h = `<div class="jd-wait">Esperando quem chamou começar…</div><div class="jd-btns"><button class="jd-no" data-a="sair">Sair do jogo</button></div>`;
     } else if (myTurn) {

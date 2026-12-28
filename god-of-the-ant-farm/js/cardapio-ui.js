@@ -159,12 +159,11 @@
   function subOf(it) { let s = it.desc || ''; if (it.ok && it.n <= 3) s += `${s ? ' · ' : ''}${it.n === 1 ? 'o último' : 'restam ' + it.n}`; return s; }
   // (the price as the people says it, the number large and the money small under it: «0,3» / «peças de prata»)
   const priceOf = (s, p) => { const t = s.price(p); const i = t.indexOf(' '); return i > 0 ? `<b>${esc(t.slice(0, i))}</b><small>${esc(t.slice(i + 1))}</small>` : `<b>${esc(t)}</b>`; };
-  // (the coins one has, as one knows them: one's own purse, or the house's — G.Possess.knows.house —; a people with no coin, none)
+  // (the coins one has, by the one door of the body's money — G.Bolsa, D-1162: the number in sight above and the one here are the same —; a
+  // people with no coin, none)
   function purse(v, s) {
     if (!s.moeda) return { txt: 'O povo não usa moeda: a taverna serve a quem chega.', n: Infinity };
-    const ref = G.Eco.coinRef(v); const home = ref[0] === 'h' ? G.S.buildings.get(+ref.slice(2)) : null;
-    const n = !home || G.Possess.knows.house(v, home) ? G.Depot.get(ref, 'moedas') : null; if (n === null) return { txt: '', n: Infinity };
-    return { txt: `${home ? 'Na bolsa da casa' : 'Na bolsa'}: <b>${esc(s.price(n))}</b>`, n };
+    const n = G.Bolsa.n(v); return n === null ? { txt: '', n: Infinity } : { txt: G.BolsaUI.tem(v), n };
   }
   // (who serves, as the body can say it — G.Possess.knows: «Tito, o taverneiro», or «o taverneiro» —, and the face: the 3D's portrait
   // where it can be made, else the god's drawing — G.Retrato3D, D-645)

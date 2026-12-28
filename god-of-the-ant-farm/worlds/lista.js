@@ -10,14 +10,14 @@ G.Ready.list({
   "map": "continente",
   "seed": 132,
   "city": {
-   "name": "Primeira Chama",
+   "name": "Tenochtitlan",
    "tier": 3,
-   "pop": 45
+   "pop": 46
   },
   "wars": 0,
   "ww": null,
   "world": "Zandun",
-  "bytes": 1389992,
+  "bytes": 1397720,
   "exposicao": 1
  },
  "cidade": {

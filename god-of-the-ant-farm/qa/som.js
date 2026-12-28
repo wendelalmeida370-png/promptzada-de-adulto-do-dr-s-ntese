@@ -55,6 +55,11 @@
 //     o estrondo da porta uma vez, na hora em que ela vira arrombada, as notas dos dois da banda, o baque quando a queda de braço acaba;
 //     f a porta de som da tela: cada nome da lista toca — os jogos e a festa das mesas (a frente F) —, o osso e a madeira, nada para um nome
 //     que não há nem com os efeitos desligados
+//  s17 o palácio pelas salas (A4, D-1110 a D-1119; ≈ 1 min): a cada sala tem o seu eco — o salão grande, o tesouro miúdo, o pátio sem cauda —, e o
+//     prédio de uma sala só o de sempre; a2 o eco que o tocador faz, medido (o tempo de morrer, a palavra que se entende); b a voz de outra sala
+//     pela porta, aberta e fechada, do lado dela, cada folha a sua, o passo no andar de cima; c do pátio ao tesouro a pé, sem salto; d o save no
+//     meio; e a corte que espera (a audiência do mundo) e o bastão só de quem anuncia; f a porta das ondas (G.Audio.salaDe); g o palácio que cai com o
+//     ouvido no salão; h uma folha, um som
 //  e nenhum erro de módulo nem aviso, e o verificador sem nada novo (as regras do som entre elas).
 const fs = require('fs'), path = require('path');
 const M = require('./nodemundo.js');
@@ -191,7 +196,9 @@ function day() {
     if (!hit) ok('s4a a-forja-viva', false, `nenhum ferreiro martelando em 260 s (${forges.length} forja(s) com ferreiro: ${forges.map(x => (G.Oficio.batches(x.b).map(op => (G.Oficio.stage(op) || {}).id).join('+') || 'sem fornada') + '/' + ((x.smith.task || {}).type || '-')).join(', ')})`);
     else {
       const b = hit.b, v = hit.smith; const [bx, by] = mid(b); const shutB = A.fechado(b.id) === b.id;
-      const out = earAt(v.x + 3, v.y + 0.5), inn = earAt(v.x + 3, v.y + 0.5, { inside: b.id });
+      // (the ear indoors stands in the plan, a step and a half from the anvil toward the middle of the smith's own air — a point twelve metres off was
+      // outside the lot, and no one is inside there)
+      const out = earAt(v.x + 3, v.y + 0.5), [wx, wy, wl] = A.ondeDe(v), MF = A.mapaDe(b), zf = MF && MF.salas[A.salaEm(MF, wl || 0, (wx - b.x) * 4, (wy - b.y) * 4)], cf = zf ? [b.x + (zf.r[0] + zf.r[2]) / 8, b.y + (zf.r[1] + zf.r[3]) / 8] : [bx, by], df = Math.hypot(cf[0] - wx, cf[1] - wy) || 1, pf = Math.min(df, 0.5), inn = earAt(wx + (cf[0] - wx) / df * pf, wy + (cf[1] - wy) / df * pf, { inside: b.id, lv: wl || 0 });
       const co = scene(out, 's4 rua'), ci = scene(inn, 's4 dentro');
       const fo = co.fontes.find(f => f.de.v === v.id), fi = ci.fontes.find(f => f.de.v === v.id);
       kept.forge = { out, b, v };
@@ -820,9 +827,10 @@ function s16() {
     try {
       // (and the feast of the tables, the front F — D-950 to D-959: each moment of a game, each a sound with nodes, with and without what it is given)
       const LISTA = ['dados-copo', 'dados-rolar', 'dados-parar', 'cartas-embaralhar', 'cartas-dar', 'cartas-jogar', 'cartas-virar', 'aposta', 'vitoria', 'derrota',
-        'pouso', 'suspense', 'rodada-ganha', 'rodada-perdida', 'rodada-empate', 'gloria-tique', 'moeda-bolsa', 'vitoria-fanfarra', 'aplauso', 'derrota-suave', 'cravou', 'dado-voa', 'tensao', 'dado-conta'];
+        'pouso', 'suspense', 'rodada-ganha', 'rodada-perdida', 'rodada-empate', 'gloria-tique', 'moeda-bolsa', 'vitoria-fanfarra', 'aplauso', 'derrota-suave', 'cravou', 'dado-voa', 'tensao', 'dado-conta',
+        'moeda-entra', 'moeda-sai']; // (the body's own coins: the front B, D-1164)
       for (const n of LISTA) { FakeAC.last.currentTime += 0.5; const m0 = mk(); const r = A.ui(n); const d = mk() - m0; if (!r || d <= 0) good = false; rows.push(`${n} ${d}`); }
-      for (const [n, o] of [['rodada-ganha', { n: 3 }], ['moeda-bolsa', { i: 4, ultima: 1 }], ['aplauso', { n: 9, povo: 'asteca' }], ['cravou', { n: 3, mat: 'osso', povo: 'grego' }], ['tensao', { n: 2 }], ['dado-conta', { i: 12, mat: 'madeira' }], ['gloria-tique', { i: 30 }]]) { FakeAC.last.currentTime += 0.5; const m0 = mk(); const r = A.ui(n, o); if (!r || mk() - m0 <= 0) { good = false; rows.push(`${n} com ${JSON.stringify(o)} CALADO`); } }
+      for (const [n, o] of [['rodada-ganha', { n: 3 }], ['moeda-bolsa', { i: 4, ultima: 1 }], ['aplauso', { n: 9, povo: 'asteca' }], ['cravou', { n: 3, mat: 'osso', povo: 'grego' }], ['tensao', { n: 2 }], ['dado-conta', { i: 12, mat: 'madeira' }], ['gloria-tique', { i: 30 }], ['moeda-entra', { n: 4 }], ['moeda-sai', { n: 3 }]]) { FakeAC.last.currentTime += 0.5; const m0 = mk(); const r = A.ui(n, o); if (!r || mk() - m0 <= 0) { good = false; rows.push(`${n} com ${JSON.stringify(o)} CALADO`); } }
       FakeAC.last.currentTime += 0.5; const bone = mk(); const rb = A.ui('dados-rolar', 'osso'); const nb = mk() - bone; FakeAC.last.currentTime += 0.5; const wood = mk(); const rw = A.ui('dados-rolar', { mat: 'madeira', n: 3 }); const nw = mk() - wood;
       const none = A.ui('nada-disso'); A.sfxOn = false; FakeAC.last.currentTime += 0.5; const off = A.ui('aposta');
       const fora = A.UI.filter(n => !LISTA.includes(n)); good = good && rb && rw && nb > 0 && nw > nb && none === false && off === false && A.UI.length === LISTA.length && !fora.length;
@@ -873,6 +881,113 @@ function s1c() {
 }
 
 // =============================================================================================================
+// s17 the palace by its rooms (A4, D-1110 to D-1119): the echo of the room one stands in, the doors and the walls between, the court
+// that waits, the pieces that sound, a save in the middle, the seat that falls
+// =============================================================================================================
+function s17() {
+  const S0 = G.S, In = G.Interiors; if (S0.time < 0.3 || S0.time > 0.6) skipTo(0.4); M.viver(1);
+  const TI = 4; const sede = () => { const L = [...G.S.buildings.values()].filter(b => /^(palacio|grande_palacio|palacio_colossal)$/.test(b.type) && b.built && b.ip && In.plan(b) && In.plan(b).items.some(i => i.kind === 'fonte')); for (const b of L) In.table(b); return L.sort((a, b) => b.w - a.w || a.id - b.id)[0]; };
+  let b = sede(); if (!b) return ok('s17 as-salas', false, 'nenhum palácio com pátio e fonte no mundo');
+  const Z = () => A.mapaDe(b), sala = fn => Z().salas.find(z => z.fn === fn); const meio = z => [(z.r[0] + z.r[2]) / 2, (z.r[1] + z.r[3]) / 2];
+  const em = (x, y, lv, yaw) => A.earOf({ x: b.x + x / TI, y: b.y + y / TI, yaw: yaw || 0, inside: b.id, lv: lv || 0 }); const naSala = (fn, yaw) => { const z = sala(fn); return em(...meio(z), z.lv, yaw); };
+  const tro = sala('trono') || sala('audiencia'), pat = sala('patio'), tes = sala('tesouro');
+  if (sub('s17a')) {
+    // ---- a the echo of the room: each its own, the hall great and the cupboard small, the court with none; of a building of one room, today's
+    const E = Z().salas.map(z => A.ecoDe(b, z.i, 0)); const eT = E[tro.i], eP = E[pat.i], eX = E[tes.i], cheia = A.ecoDe(b, tro.i, 40); const c = A.scene(naSala(tro.fn));
+    const dif = new Set(E.map(e => e.sig)).size; const um = [...G.S.buildings.values()].filter(x => /^(taverna|house|hut|workshop)$/.test(x.type) && x.built && x.ip && In.plan(x)).map(x => [x, A.mapaDe(x)]).filter(([, m]) => m && m.unica >= 0).slice(0, 60);
+    const iguais = um.filter(([x, m]) => JSON.stringify(A.ecoDe(x, m.unica)) === JSON.stringify(A.ecoDe(x)) && A.ecoDe(x).dim === undefined).length;
+    ok('s17a o-eco-de-cada-sala', eT.rt >= 1.2 && eT.rt <= 1.9 && eX.rt < eT.rt * 0.75 && eP.rt === 0 && eP.aberto === 1 && cheia.rt < eT.rt && c.sala.eco.sala === tro.i && dif >= 5 && um.length > 20 && iguais === um.length,
+      `${b.type} #${b.id} (${b.style || 'classico'}): ${tro.fn} ${eT.m2} m² × ${eT.h} m ${eT.rt} s (com quarenta dentro ${cheia.rt}); tesouro ${eX.m2} m² ${eX.rt} s; o pátio sem cauda; ${dif} ecos diferentes em ${E.length} salas; os ${um.length} prédios de uma sala só com o eco de sempre: ${iguais}`);
+    // ---- the echo itself, as the player makes it, measured: the time it takes to die (from its decay), and how clear a word stays in it
+    let sem = 9; const vr0 = G.VR; G.VR = () => (sem = (sem * 16807) % 2147483647) / 2147483647; const ctx = { sampleRate: 24000, createBuffer: (n, len) => { const d = [...Array(n)].map(() => new Float32Array(len)); return { length: len, getChannelData: k => d[k] }; } };
+    const mede = e => { const d = A.ecoIR(e, ctx).getChannelData(0), sr = ctx.sampleRate; const S2 = new Float64Array(d.length + 1); for (let i = d.length - 1; i >= 0; i--) S2[i] = S2[i + 1] + d[i] * d[i]; const db = i => 10 * Math.log10(S2[i] / S2[0]); let i5 = 0, i25 = 0; for (let i = 0; i < d.length; i++) { if (!i5 && db(i) < -5) i5 = i; if (!i25 && db(i) < -25) { i25 = i; break; } } const m2 = Math.pow(e.mix * A.GANHO.eco / A.GANHO.lugar, 2), k = Math.floor(0.05 * sr); const c50 = u => 10 * Math.log10((1 + m2 * u * u * (S2[0] - S2[k])) / Math.max(1e-9, m2 * u * u * S2[k])); let pk = 0, at = 0; for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > pk) { pk = Math.abs(d[i]); at = i; } return { rt: 3 * (i25 - i5) / sr, c4: c50(1), c8: c50(2), en: S2[0], at: at / sr }; };
+    let mT, mX, mP; try { mT = mede(eT); mX = mede(eX); mP = mede(eP); } finally { G.VR = vr0; }
+    ok('s17a2 o-eco-medido', Math.abs(mT.rt - eT.rt) < 0.08 * eT.rt && mT.c4 >= 3 && mT.c8 >= -2.5 && mX.rt < mT.rt && eX.mix > eT.mix * 1.1 && eT.mix * A.GANHO.eco / A.GANHO.lugar > 0.6 && mP.rt < 0.35 && mP.at < 0.12 && Math.abs(mP.en * 1 - 1) < 0.6, `${tro.fn}: morre em ${mT.rt.toFixed(2)} s, C50 a quatro metros ${mT.c4.toFixed(1)} dB e do outro lado do salão ${mT.c8.toFixed(1)}; tesouro ${mX.rt.toFixed(2)} s, e nele mais eco por voz (${eX.mix} contra ${eT.mix}); pátio ${mP.rt.toFixed(2)} s, o primeiro tapa a ${(mP.at * 1000).toFixed(0)} ms`);
+  }
+  if (sub('s17i')) {
+    // ---- i the open airs of the whole world: one answers only from a wall higher than the ear — never a terrace with its parapet, never a fence —, and never
+    // louder than a palace's court; each door leaf of a palace and of every building of rooms crossed a palm at a time, and each stair climbed, nothing jumps
+    const todos = [...G.S.buildings.values()].filter(x => x.built && x.ip && In.plan(x)).map(x => [x, A.mapaDe(x)]).filter(([, m]) => m && m.unica < 0); let mudos = 0, vivos = 0, mal = ''; const forte = [0, ''];
+    for (const [x, m] of todos) for (const z of m.salas) { if (!z.aberta) continue; const E = A.ecoDe(x, z.i, 0); const alto = m.P.walls.some(w => w.lv === z.lv && w.h >= 2.2 && !/^(colunata|arcada|borda|parapeito)$/.test(w.kind) && Math.max(w.a[0], w.b[0]) > z.r[0] - 1.2 && Math.min(w.a[0], w.b[0]) < z.r[2] + 1.2 && Math.max(w.a[1], w.b[1]) > z.r[1] - 1.2 && Math.min(w.a[1], w.b[1]) < z.r[3] + 1.2); if (E.mix > 0) vivos++; else mudos++; if (E.mix > 0 && !alto) mal = mal || `${x.type} #${x.id} «${z.fn}» responde ${E.mix} sem parede alta`; if (E.mix > forte[0]) { forte[0] = E.mix; forte[1] = x.type + ' ' + z.fn; } }
+    ok('s17i o-ar-livre', !mal && mudos > 0 && vivos > 0 && forte[0] * A.GANHO.eco / A.GANHO.lugar <= 0.63, mal || `${vivos} ares abertos com paredes, ${mudos} terraços e cercados calados; o mais forte (${forte[1]}) devolve ${(20 * Math.log10(forte[0] * A.GANHO.eco / A.GANHO.lugar)).toFixed(1)} dB da voz`);
+    const dB = (a, z) => Math.abs(20 * Math.log10(Math.max(0.02, a) / Math.max(0.02, z))); const visto = new Set(); let np = 0, nl = 0, pior = [0, ''], piorL = [0, ''], semL = 0;
+    for (const [x, m] of todos) { const ch = x.type + '|' + x.style; if (visto.has(ch)) continue; visto.add(ch); In.table(x); const r0 = x.ip.dr; x.ip.dr = Object.assign({}, r0); for (const k of m.pas) if (k.porta >= 0) x.ip.dr[k.porta] = 1; const F = m.salas.map(z => [...meio(z), z.lv]); const ear = (px, py, lv, lance) => A.earOf({ x: x.x + px / TI, y: x.y + py / TI, yaw: 0.7, inside: x.id, lv, lance }); const ouve = e => { const R = A.rotas(e); return F.map(q => A.porDentro(e, R, x.x + q[0] / TI, x.y + q[1] / TI, q[2], 1.2).gain); };
+      for (const k of m.pas) { if (k.escada) { let a = null; const n = Math.ceil(k.len / 0.1), p = u => [0, 1].map(i => k.p[0][i] + (k.p[1][i] - k.p[0][i]) * u), l0 = m.salas[k.l[0]].lv, l1 = m.salas[k.l[1]].lv; const passa = q => { if (a) q.forEach((g, i) => { const d = dB(a[i], g); if (d > piorL[0]) piorL = [d, `${ch} #${x.id}, a voz de «${m.salas[i].fn}» ${a[i]}→${g}`]; }); a = q; }; passa(ouve(ear(...p(0), l0))); for (let u = 0; u <= n; u++) passa(ouve(ear(...p(u / n), l0, { s: k.st, u: u / n }))); passa(ouve(ear(...p(1), l1))); nl++; const v0 = ouve(ear(...p(1), l0)), v1 = ouve(ear(...p(1), l1)); v0.forEach((g, i) => { semL = Math.max(semL, dB(g, v1[i])); }); continue; }
+        if (!(k.porta >= 0) || k.l.some(i => i < 0)) continue; const w = m.P.walls[m.P.doors[k.porta].wall], L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, nx = -(w.b[1] - w.a[1]) / L, ny = (w.b[0] - w.a[0]) / L; let a = null; np++; for (let s = -1; s <= 1.001; s += 0.1) { const q = ouve(ear(k.p[0][0] + nx * s, k.p[0][1] + ny * s, k.lv)); if (a) q.forEach((g, i) => { const d = dB(a[i], g); if (d > pior[0]) pior = [d, `${ch} #${x.id} porta ${k.porta}, a voz de «${m.salas[i].fn}» ${a[i]}→${g}`]; }); a = q; } }
+      if (r0) x.ip.dr = r0; else delete x.ip.dr; }
+    ok('s17i2 cada-porta-e-cada-lance', np > 20 && nl > 5 && pior[0] < 3.2 && piorL[0] < 2.5, `${np} portas atravessadas palmo a palmo, o maior passo ${pior[0].toFixed(1)} dB (${pior[1]}); ${nl} lances subidos, ${piorL[0].toFixed(1)} dB (${piorL[1]}) — sem o lance no ouvido, no patamar de uma vez, ${semL.toFixed(0)} dB`);
+  }
+  // (a door of the building set by the hand of the proof as a hand of the world sets it — the record of the doors a hand changed —, and undone)
+  const portaE = (x, y) => Z().pas.find(k => k.porta >= 0 && k.l.includes(x.i) && k.l.includes(y.i)); const comPorta = (k, st, fn) => { const r = b.ip.dr, d0 = r && r[k.porta]; if (!b.ip.dr) b.ip.dr = {}; b.ip.dr[k.porta] = st; try { return fn(); } finally { if (r) { if (d0 === undefined) delete r[k.porta]; else r[k.porta] = d0; } else b.ip.dr = r; } };
+  const estado = k => (In.doorState(b, k.porta) || {}).state; const abre = 1, fecha = 0; const ouveDe = (ear, x, y, lv, alc, pis) => A.porDentro(ear, A.rotas(ear), b.x + x / TI, b.y + y / TI, lv || 0, alc || 1.2, pis);
+  if (sub('s17b')) {
+    // ---- b the wall and the door: the court heard from the hall by the portal — shut, open —, from the side of the door; the treasury the most shut; upstairs
+    const k = portaE(tro, pat) || Z().pas.find(q => q.porta >= 0 && q.folha !== 'vao' && q.l.includes(pat.i) && q.l.every(i => i >= 0)); const dentro = Z().salas[k.l[0] === pat.i ? k.l[1] : k.l[0]]; const p = k.p[0], c0 = meio(dentro); const n = Math.hypot(c0[0] - p[0], c0[1] - p[1]); const ex = p[0] + (c0[0] - p[0]) / n * Math.min(3.5, n), ey = p[1] + (c0[1] - p[1]) / n * Math.min(3.5, n);
+    const px = p[0] - (c0[0] - p[0]) / n * 3, py = p[1] - (c0[1] - p[1]) / n * 3; const yaw = Math.atan2(p[1] - ey, p[0] - ex) - Math.PI / 2; const ear = em(ex, ey, 0, yaw);
+    const st = []; const ab = comPorta(k, abre, () => (st.push(estado(k)), ouveDe(ear, px, py))), fe = comPorta(k, fecha, () => (st.push(estado(k)), ouveDe(ear, px, py))); const perto = A.perto(ear, b.x + (ex + (px - ex)) / TI, b.y + (ey + (py - ey)) / TI, 1.2);
+    ok('s17b a-porta-de-dentro', st[0] === 'aberta' && st[1] === 'fechada' && ab.gain > fe.gain * 2.5 && fe.gain > 0 && ab.abafa < 0.4 && fe.abafa > 0.6 && fe.muf === 1 && ab.muf === 0 && ab.gain <= perto.gain && Math.sign(ab.pan) === Math.sign(perto.pan) && ab.via === k.porta,
+      `uma voz no pátio, ouvida de «${dentro.fn}» a ${Math.min(3.5, n).toFixed(1)} m da porta: aberta ${ab.gain} (abafa ${ab.abafa}, lado ${ab.pan}), fechada ${fe.gain} (abafa ${fe.abafa}); no mesmo ar seria ${perto.gain}`);
+    // (each leaf in turn, the same metres on each side of it)
+    const folha = k2 => { const q = k2.p[0], z2 = Z().salas[k2.l[0]], c = meio(z2), m = Math.hypot(c[0] - q[0], c[1] - q[1]) || 1, u = [(c[0] - q[0]) / m, (c[1] - q[1]) / m]; return comPorta(k2, fecha, () => ouveDe(em(q[0] + u[0] * 0.8, q[1] + u[1] * 0.8, k2.lv), q[0] - u[0] * 0.8, q[1] - u[1] * 0.8, k2.lv)); };
+    const kt = Z().pas.find(q => q.folha === 'tesouro'), kc = Z().pas.find(q => q.folha === 'porta' && q.l.every(i => i >= 0)), kl = Z().pas.find(q => q.folha === 'leve' && q.l.every(i => i >= 0)); const ft = kt && folha(kt), fc = kc && folha(kc), fl = kl && folha(kl);
+    const alto = Z().salas.find(z => z.lv > 0 && z.fn !== 'galeria'), comum = z => [Math.max(z.r[0], alto.r[0]), Math.max(z.r[1], alto.r[1]), Math.min(z.r[2], alto.r[2]), Math.min(z.r[3], alto.r[3])], chao = z => { const c = comum(z); return Math.max(0, c[2] - c[0]) * Math.max(0, c[3] - c[1]); }; const baixo = alto && Z().salas.filter(z => z.lv === 0 && !z.aberta && chao(z) > 1).sort((x, y) => chao(y) - chao(x))[0]; let pis = null, voz = null; if (alto && baixo) { const c = comum(baixo), ax = (c[0] + c[2]) / 2, ay = (c[1] + c[3]) / 2; pis = ouveDe(em(ax, ay, 0), ax, ay, alto.lv, 0.8, true); voz = ouveDe(em(ax, ay, 0), ax, ay, alto.lv, 0.8, false); } // (the room truly under it: the most floor shared, T-2258)
+    ok('s17b2 cada-folha-e-o-andar-de-cima', !!ft && !!fc && ft.gain < fc.gain * 0.6 && ft.abafa > fc.abafa && (!fl || fl.gain > fc.gain) && (!alto || (!!pis && pis.gain > voz.gain * 1.8 && pis.gain > 0.05)), `a mesma voz do outro lado da folha fechada: tesouro ${ft && ft.gain}, porta ${fc && fc.gain}, porta de quarto ${fl ? fl.gain : '—'}; de «${alto ? alto.fn : '—'}» por cima de «${baixo ? baixo.fn : '—'}»: o passo ${pis ? pis.gain : '—'}, a voz ${voz ? voz.gain : '—'}`);
+  }
+  if (sub('s17j')) {
+    // ---- j to and fro on a threshold: the room is the one the ear was in till a palm and a half past it (A.earOf's era), and a body standing on it does not
+    // flicker between two echoes; whoever comes from nowhere is where it stands
+    const k = portaE(tro, pat) || Z().pas.find(q => q.porta >= 0 && q.l.every(i => i >= 0) && Z().salas[q.l[0]].lv === Z().salas[q.l[1]].lv); const [i0, i1] = k.l, w = In.plan(b).walls[In.plan(b).doors[k.porta].wall], L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; let n = [-(w.b[1] - w.a[1]) / L, (w.b[0] - w.a[0]) / L]; const lado = m => A.salaEm(Z(), k.lv, k.p[0][0] + n[0] * m, k.p[0][1] + n[1] * m); if (lado(0.6) === i0) n = [-n[0], -n[1]]; // (n: from the first room into the second)
+    let trocas = 0, semEra = 0, era = null, ant = null, antS = null; for (let q = 0; q < 24; q++) { const m = q % 2 ? 0.12 : -0.12; const e = Object.assign(em(k.p[0][0] + n[0] * m, k.p[0][1] + n[1] * m, k.lv), { era }); const s0 = A.rotas(e).s0, s1 = A.rotas(Object.assign({}, e, { era: null })).s0; if (ant !== null && s0 !== ant) trocas++; if (antS !== null && s1 !== antS) semEra++; ant = s0; antS = s1; era = [b.id, s0]; }
+    const longe = A.rotas(Object.assign(em(k.p[0][0] + n[0] * 0.7, k.p[0][1] + n[1] * 0.7, k.lv), { era: [b.id, i0] })).s0; ok('s17j a-soleira', trocas === 0 && semEra > 10 && longe === i1, `num vaivém de um palmo na soleira entre «${Z().salas[i0].fn}» e «${Z().salas[i1].fn}», a sala troca ${trocas} vez(es) (sem a lembrança, ${semEra}); a setenta centímetros já é «${Z().salas[longe].fn}»`);
+  }
+  if (sub('s17c')) {
+    // ---- c the walk from the court to the treasury, a palm at a time, every door on the way open: the echo of each room in its order, and nothing jumps — the
+    // fountain dies away, never cut
+    const gab = Z().salas[Z().pas.find(q => q.folha === 'tesouro').l.find(i => i !== tes.i)]; const k1 = portaE(pat, gab) || Z().pas.find(q => q.l.includes(gab.i) && q.folha !== 'tesouro' && q.porta >= 0), k2 = Z().pas.find(q => q.folha === 'tesouro'); const f = In.plan(b).items.find(i => i.kind === 'fonte'); const pts = [[f.x + 1.5, f.z + 1.5], k1.p[0], k2.p[0], meio(tes)]; const ordem = []; let salto = 0, onde = '', g0 = null, gFim = 0, gIni = 0;
+    comPorta(k1, abre, () => comPorta(k2, abre, () => { for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], z = pts[i], L = Math.hypot(z[0] - a[0], z[1] - a[1]), n = Math.ceil(L / 0.1); for (let q = 0; q <= n; q++) { const u = q / n; const ear = em(a[0] + (z[0] - a[0]) * u, a[1] + (z[1] - a[1]) * u); const R = A.rotas(ear); const nome = Z().salas[R.s0].fn; if (ordem[ordem.length - 1] !== nome) ordem.push(nome); const g = A.porDentro(ear, R, b.x + f.x / TI, b.y + f.z / TI, 0, 1.2).gain; if (g0 === null) gIni = g; else if (g0 > 0.02 || g > 0.02) { const db = Math.abs(20 * Math.log10(Math.max(0.005, g) / Math.max(0.005, g0))); if (db > salto) { salto = db; onde = nome + ' ' + g0 + '→' + g; } } g0 = g; gFim = g; } } }));
+    ok('s17c do-patio-ao-tesouro', ordem[0] === 'patio' && ordem[ordem.length - 1] === 'tesouro' && ordem.includes('gabinete') && salto < 2.5 && gIni > 0.5 && gFim < gIni * 0.25, `${ordem.join(' → ')}; a fonte de ${gIni} a ${gFim}, e de um palmo a outro nunca mais de ${salto.toFixed(1)} dB (${onde})`);
+  }
+  if (sub('s17e')) {
+    // ---- e the court that waits: an audience of the world's own (Co.audiencia); the murmur as big as those inside, hushed with who rules on the throne
+    // (asked till who rules can come: one at the table or asleep says no, and the proof had asked once — T-2258)
+    const f = G.Fac.get(G.Village.facOfSet(b.set)); const s0 = G.Court.seatOf(f); let e0 = null; if (s0) { b = s0; if (!In.plan(b) || !A.mapaDe(b)) return ok('s17e a-corte', false, 'a sede sem salas'); In.table(b); }
+    for (let k = 0; k < 40 && !f.aud; k++) { stepIn(() => G.Court.audiencia(f, 'coroacao')); if (!f.aud) M.viver(3); } const dentroN = () => [...G.S.villagers.values()].filter(v => v.inside === b.id && v.task && v.task.kind === 'audiencia' && v.task.st && !v.task.throne && !v.sleeping); let N = 0; for (let k = 0; k < 40 && N < 3; k++) { M.viver(1); N = dentroN().length; if (!f.aud) break; }
+    const L = dentroN(); const rei = G.S.villagers.get(f.aud ? f.aud.ruler : 0); const lug = L.length ? A.ondeDe(L[0]) : null; const c = lug ? A.scene(A.earOf({ x: lug[0], y: lug[1], yaw: 0, inside: b.id, lv: lug[2] })) : null; const mu = c && c.fontes.filter(q => q.tipo === 'corte');
+    const guarda = L.map(v => [v, v.task]); let so2 = null; if (L.length >= 3) { for (const [v] of guarda.slice(2)) v.task = Object.assign({}, v.task, { st: 0 }); so2 = A.scene(c.ear).fontes.filter(q => q.tipo === 'corte').length; for (const [v, t] of guarda) v.task = t; }
+    // (the herald's act, by the hand of the proof in one of those there: the staff on this floor, three strokes at its contact — and only with one who does it)
+    let ar = null; if (L.length) { const v = L[0], a0 = v.act, t0 = v.actT; v.act = 'anunciar'; v.actT = 0.4; ar = A.scene(c.ear).fontes.find(q => q.de.v === v.id && q.s === 'bastao'); v.act = a0; v.actT = t0; }
+    const semAto = c ? !c.fontes.some(q => q.s === 'bastao') : false;
+    ok('s17e a-corte-que-espera', L.length >= 3 && !!mu && mu.length >= 1 && mu.reduce((n, q) => n + q.n, 0) <= L.length && so2 === 0 && !!ar && ar.q === 'contato' && !!ar.piso && semAto, `«${b.type}» #${b.id}: ${L.length} na audiência${rei && rei.task && rei.task.throne ? ' com quem governa no trono' : ''}; o burburinho de ${mu ? mu.map(q => q.n + ' (' + q.gain + ')').join(', ') : '—'}; com dois, ${so2 === 0 ? 'calado' : 'SOOU'}; o bastão do arauto só com quem anuncia (chão ${ar ? ar.piso : '—'})`);
+  }
+  if (sub('s17f')) {
+    // ---- f the door for the waves: a source registered for the use sounds where it is said, in its room; one with no number is refused and counted; and the scene writes nothing
+    const uso = In.TYPES[b.ip.t].use; const L0 = A.salasDe(uso); const z = sala('conselho') || tro, m = meio(z); const imp = () => JSON.stringify([G.S.rng, G.S.nextId, G.S.clock]); const i0 = imp(); let c1, c2, er;
+    try { A.salaDe(uso, c => [{ k: 'prova', s: 'fechadura', x: m[0], y: m[1], lv: z.lv, v: 0.5, alc: 0.6, cada: 2 }]); c1 = A.scene(naSala(z.fn)); c2 = A.scene(naSala(z.fn)); A.salaDe(uso, () => [{ k: 'ruim', s: 'fechadura', x: NaN, y: 0, v: 1 }]); A.scene(naSala(z.fn)); er = Object.assign({}, A.salaErr); } finally { A.salaDe.desfaz(uso, L0); for (const q in A.salaErr) delete A.salaErr[q]; }
+    const o = c1.fontes.find(q => q.s === 'fechadura'); ok('s17f a-porta-das-ondas', !!o && o.de.b === b.id && o.gain > 0.3 && JSON.stringify(c1) === JSON.stringify(c2) && er.fechadura > 0 && imp() === i0 && !A.scene(naSala(z.fn)).fontes.some(q => q.s === 'fechadura'), `«${uso}»: a fonte registrada soa em «${z.fn}» (${o ? o.gain : '—'}), a mesma cena duas vezes, a sem número recusada (${er.fechadura || 0}), o mundo intacto`);
+  }
+  if (sub('s17h')) {
+    // ---- h one leaf, one sound: the hinge the 3D turns and who passes through it ring once; the lock its own sound
+    if (!FakeAC.last) { global.AudioContext = FakeAC; G.Audio.init(); } const ac = FakeAC.last; const mute0 = A.mute, amb0 = A.ambOn, grv = A.gravar; const k = Z().pas.find(q => q.folha === 'nobre' && q.porta >= 0) || Z().pas.find(q => q.porta >= 0); const q = Z().salas[k.l.find(i => i >= 0)], c = meio(q), n = Math.hypot(c[0] - k.p[0][0], c[1] - k.p[0][1]) || 1;
+    A.ouvido = em(k.p[0][0] + (c[0] - k.p[0][0]) / n * 2, k.p[0][1] + (c[1] - k.p[0][1]) / n * 2, k.lv); A.mute = false; A.ambOn = true; A.gravar = true; A.tocou.length = 0; let t = [];
+    try { ac.currentTime += 5; A.porta(b, k.porta, 'abre'); ac.currentTime += 0.1; A.porta(b, k.porta, 'abre'); ac.currentTime += 3; A.porta(b, k.porta, 'fecha'); ac.currentTime += 3; A.porta(b, k.porta, 'tranca'); t = A.tocou.map(e => e.s); } finally { A.ouvido = null; A.mute = mute0; A.ambOn = amb0; A.gravar = grv; }
+    // (the body's own hand by the switch of the effects, another's by the ambience's — each with the other shut)
+    const sfx0 = A.sfxOn, mao = [], so = (minha, sf, am) => { A.ouvido = em(k.p[0][0] + (c[0] - k.p[0][0]) / n * 2, k.p[0][1] + (c[1] - k.p[0][1]) / n * 2, k.lv); A.mute = false; A.gravar = true; A.sfxOn = sf; A.ambOn = am; A.tocou.length = 0; ac.currentTime += 5; A.porta(b, k.porta, 'abre', minha); return A.tocou.length; };
+    try { mao.push(so(true, true, false), so(true, false, true), so(false, false, true), so(false, true, false)); } finally { A.ouvido = null; A.mute = mute0; A.ambOn = amb0; A.sfxOn = sfx0; A.gravar = grv; } ok('s17h2 a-mao-de-quem', mao.join() === '1,0,1,0', `a porta aberta pela mão do corpo com só os efeitos ligados ${mao[0]}, com só o ambiente ${mao[1]}; a de outro, com só o ambiente ${mao[2]}, com só os efeitos ${mao[3]}`);
+    const S2 = A.SOM_PORTA[k.folha] || A.SOM_PORTA.porta; ok('s17h uma-folha-um-som', t.join() === [S2[0], S2[1], 'fechadura'].join(), `a folha «${k.folha}» aberta duas vezes no mesmo instante, fechada e trancada: ${t.join(', ')}`);
+  }
+  if (sub('s17d')) {
+    // ---- d a save in the middle: the same ears in the same rooms hear the same rooms (the echo asked with nobody in: who stands inside between
+    // two errands the load leaves at the door, and that is the world's own)
+    const id = b.id; const lim = (c, q) => JSON.stringify([c.sala.fn, c.sala.sala, c.sala.rua, c.sala.porta, A.ecoDe(b, q, 0), c.fontes.filter(q => q.tipo === 'fogo' || q.tipo === 'sala' || q.tipo === 'agua').map(q => [q.k, q.gain, q.pan, q.abafa])]); const ears = Z().salas.map(z => [...meio(z), z.lv]); const antes = ears.map((e, q) => lim(A.scene(em(...e)), q));
+    M.salvarCarregar(); b = G.S.buildings.get(id); In.table(b); const depois = ears.map((e, q) => lim(A.scene(em(...e)), q)); const dif = antes.filter((x, i) => x !== depois[i]).length; ok('s17d o-save-no-meio', dif === 0 && !!b, `${ears.length} salas ouvidas antes e depois do load: ${dif ? dif + ' DIFERENTES: ' + antes.find((x, i) => x !== depois[i]).slice(0, 200) + ' / ' + depois.find((x, i) => x !== antes[i]).slice(0, 200) : 'as mesmas'}`);
+  }
+  if (sub('s17g')) {
+    // ---- g the seat that falls with the ear in its hall: no room, no fountain, no echo — and no error
+    const ear = naSala((sala('trono') || sala('audiencia')).fn), id = b.id; stepIn(() => G.Village.damageBuilding(b, 1e9, 'quake')); const q = G.S.buildings.get(id); const c = A.scene(A.earOf({ x: ear.x, y: ear.y, yaw: 0, inside: id })); ok('s17g o-palacio-que-cai', (!q || !q.built || q.type === 'ruin') && !c.sala && !c.fontes.some(f => f.de && f.de.b === id), `#${id} ${q ? q.type : 'sumiu'}: ${c.sala ? 'AINDA UMA SALA' : 'nenhuma sala'}, ${c.fontes.length} fonte(s) do mundo em volta`);
+  }
+}
+
+// =============================================================================================================
 const hr = () => Number(process.hrtime.bigint() / 1000000n); const t0 = hr();
 M.pronto(WORLD); M.viver(1); cover();
 if (on('s1')) { s1(); s1d(); }
@@ -883,6 +998,7 @@ if (on('s11')) { if (G.S.time > 0.6 || G.S.time < 0.2) skipTo(0.33); M.viver(2);
 if (on('s14')) { if (G.S.time > 0.6 || G.S.time < 0.2) skipTo(0.33); M.viver(2); s14(); }
 if (on('s15')) s15();
 if (on('s16')) s16();
+if (on('s17')) s17();
 if (on('s1') && (on('s3') || on('s4') || on('s5') || on('s6'))) s1c();
 if (on('s10')) ok('s10 toda-fonte-tem-dono', !orphans.length && (!!ONLY || (scenes > 10 && sources > 30)), `${scenes} cenas e ${sources} fontes olhadas ao longo da prova (as do s9 e do s7 entram no fim): ${orphans.length ? 'SEM DONO: ' + orphans.join(' · ') : 'cada uma de uma pessoa acordada num ato, um prédio com a operação viva, um navio que anda ou um bicho vivo'}`);
 { const bad = QA.check().filter(q => q.sev <= 2 || q.sys === 'som').map(q => `S${q.sev} ${q.sys}: ${q.msg}`); ok('verificador', !bad.length, bad.length ? bad.slice(0, 4).join(' · ') : `«${WORLD}» limpo depois do dia da prova`); }

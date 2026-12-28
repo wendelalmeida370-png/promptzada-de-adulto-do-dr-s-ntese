@@ -168,6 +168,23 @@
   Lk.roleDye = roleDye;
   const WASH = [0.6, 0.4, 0.2, 0.05]; // (how much of the undyed thread shows in the dye, by how well off the house is)
   const LINEN = ['#f1ead6', '#ece2c8', '#f4efe2', '#e8dcc0', '#efe6d2'];
+  // ------------------------------ the stuff of the cloth (V, D-1063) ------------------------------
+  // The one place the clothes read what their cloth is of: stuffOf(D, civ) — D, the world's word (G.Atmos.dress: fibra, the fibre of the
+  // people's cloth). For whoever remakes the people's look: call it, and take from it
+  //   fab    the weave the body draws (1 the wool, 2 the plain weave of the flax and the cotton);
+  //   cru    the thread undyed, by the person: the fleece's cream, grey and brown, the linen of the Nile, the cotton — white, and the
+  //          brown one the Aztecs grow so —; claro: the palest cloth of it, what a garment left white is of;
+  //   tinge  how a dye takes on it (1 the wool: deep; the flax hardly — G.Origem.FIBRA has the same numbers): fade(T, dye, raw).
+  // With nobody's world to ask (a portrait, a proof's bare person) each people in the cloth of its old custom — and only then
+  const STUFF = {
+    la: { fab: 1, cru: RAW, claro: ['#ded4bf', '#d6caae', '#e2d9c6', '#cfc2a4', '#dacfb8'], tinge: 1 },
+    linho: { fab: 2, cru: LINEN, claro: LINEN, tinge: 0.35 },
+    algodao: { fab: 2, cru: ['#f2ecdd', '#ece4d0', '#c79f70', '#f5f0e4', '#d9bd95'], claro: ['#f4efe2', '#f0e9d8', '#f6f2e8', '#ece4d0', '#f2ecdd'], tinge: 0.85 },
+  };
+  const OLD_STUFF = { egipcio: 'linho', asteca: 'algodao', grego: 'linho', romano: 'linho', classico: 'linho' };
+  const stuffOf = (D, civ) => STUFF[D.fibra || (D === (G.Atmos && G.Atmos.NEUTRAL) || D === DRESS0 ? OLD_STUFF[civ] : 'la')] || STUFF.la;
+  const fade = (T, dye, raw) => (T.tinge < 1 ? mixHex(dye, raw, (1 - T.tinge) * 0.4) : dye);
+  Lk.STUFF = STUFF; Lk.stuffOf = stuffOf;
   const HANDS_T = new Set(['ferreiro', 'acougueiro', 'taverneiro', 'oleiro', 'feirante', 'salgador', 'foguista', 'apicultor', 'tecelao', 'sericultor', 'salineiro', 'construtor', 'vinhateiro']);
   // (the ways of the hair, by people and sex: [style, the causes that ask for it — an age band (a: [min, max]), the standing (hi: noble,
   // merchant, priest; a well-off house), the married (wed), the work of the hands (work)] — those of a person's causes, the id picks)
@@ -201,6 +218,7 @@
     const wealth = v.captive ? 0 : ruler ? 3 : !home ? (v.home ? 1 : 0) : home.type === 'barraco' ? 0 : home.type === 'hut' ? 1 + ((home.coin || 0) > 25 ? 1 : 0) : 2 + ((home.coin || 0) > 40 || home.type === 'sobrado' ? 1 : 0);
     // (what the world says besides: the standing, the people's arts, the house's furs and jewels, the cold — one code)
     const D = P3.dressOf(v);
+    const T = stuffOf(D, civ); // (what the cloth is of)
     const inv = L.inv || P3.NO_INV, worn = `${inv.cabeca || ''}/${L.cuir ? inv.corpo : ''}`; // (what the inventory puts on the head and the trunk)
     const sig = `${v.role}|${Math.floor(v.age)}|${civ}|${v.captive ? 1 : 0}|${ruler ? 1 : 0}|${wealth}|${v.robe || ''}|${v.unmask ? 1 : 0}|${v.g}|${L.cloth}|${L.hair}|${worn}|${v.partner ? 1 : 0}|${D.code}`;
     let o = OUT.get(id); if (o && o.sig === sig) return o;
@@ -236,7 +254,7 @@
     o.blush = fem || kid ? 0.12 : 0.04; // (the warmth of the cheeks at rest: a little more in the women and the children — never rouge, L-1675)
     if (kid) { o.skirt = fem ? 'saiaL' : 'saiaC'; o.legs = fem ? 0 : 1; o.feetK = hh(14) < 0.45 ? 1 : 0; o.hairM = fem ? (hh(15) < 0.5 ? 'trancas' : 'longo') : 'curto'; o.motif = 0; o.sleeve = 0.45; }
     else if (civ === 'nordico') {
-      if (fem) { o.skirt = 'saiaL'; o.over = wool(base); o.cloth = ['#e8e0cc', '#d8cfb8', '#c8b898'][Math.floor(hh(16) * 3)]; o.overK = 1; o.legs = 0; if (hh(17) < 0.38 && ad >= 18) o.hatM = 'lenco', o.hat = ['#e8e2d0', '#c8b898', '#9a3a2a'][Math.floor(hh(18) * 3)]; }
+      if (fem) { o.skirt = 'saiaL'; o.over = wool(base); o.cloth = T.claro[Math.floor(hh(16) * 5)]; o.overK = 1; o.legs = 0; if (hh(17) < 0.38 && ad >= 18) o.hatM = 'lenco', o.hat = ['#e8e2d0', '#c8b898', '#9a3a2a'][Math.floor(hh(18) * 3)]; }
       else { o.skirt = 'saiaC'; o.legs = hh(19) < 0.7 ? 2 : 1; if (hh(20) < 0.3) o.hatM = 'gorro', o.hat = wool(['#7a3a2a', '#3a4a6a', '#5a5a3a', '#6a4a3a'][Math.floor(hh(21) * 4)]); }
       if (mantle && hh(22) < 0.6 || ad >= 50 && hh(22) < 0.5) o.cloakM = 'capa';
       o.bootTop = hh(23) < 0.4 ? 0.2 : 0.11;
@@ -248,15 +266,16 @@
       if (fem && civ === 'grego' && ad >= 13) o.topM = 'bata';
       if (mantle) { if (fem) o.cloakM = 'capa', o.cloak = wool(darker(base, 0.9)); else o.cloakM = 'toga', o.cloak = civ === 'romano' ? '#ebe5d5' : wool(darker(base, 0.9)); }
     } else if (civ === 'egipcio') {
-      o.cloth = '#f1ead6'; o.legs = 0; o.feetK = hh(25) < 0.5 ? 1 : 2; o.bootTop = 0; o.skirt = fem ? 'saiaL' : 'saiaC';
+      o.cloth = T.claro[0]; o.legs = 0; o.feetK = hh(25) < 0.5 ? 1 : 2; o.bootTop = 0; o.skirt = fem ? 'saiaL' : 'saiaC';
       if (!fem) { o.torso = wealth >= 2 || role === 'sacerdote' ? 2 : 1; o.beltY = 0.98; } else { o.sleeve = 0.04; o.torso = wealth >= 2 ? 0 : 0; }
       o.hairM = role === 'sacerdote' ? 'careca' : wealth >= 2 || (fem && hh(30) < 0.5) ? 'peruca' : 'chanel'; o.trim = CV.trim || '#2f8f8a'; o.beard = null;
     } else if (civ === 'asteca') {
-      o.cloth = mixHex('#e8dcc0', o.cloth, 0.3); o.legs = 0; o.feetK = 2; o.bootTop = 0; o.trim = CV.trim || '#2fae8f'; o.motif = 1;
+      const alvo = T.claro[Math.floor(hh(49) * 5)]; // (the white of its cloth: the cotton's, where it grows it)
+      o.cloth = mixHex(alvo, o.cloth, 0.3); o.legs = 0; o.feetK = 2; o.bootTop = 0; o.trim = CV.trim || '#2fae8f'; o.motif = 1;
       // (a woman: the huipil — a loose blouse with its woven panel — over the cueitl, a wrapped skirt of a dyed cotton; a man:
       // the maxtlatl, the loincloth, and the tilmatli knotted over the shoulder)
-      if (fem) { o.skirt = 'saiaL'; o.topM = 'bata'; o.overK = 3; o.over = ['#3a5a7a', '#8a3a2a', '#e8dcc0', '#4a6a3a', '#6a4a7a'][Math.floor(hh(31) * 5)]; o.sleeve = 0.18; o.hairM = hh(26) < 0.6 ? 'trancas' : 'longo'; }
-      else { o.skirt = 'tanga'; o.torso = 1; o.cloakM = 'capa'; o.cloak = mixHex('#e8dcc0', base, 0.5); o.hairM = 'chanel'; }
+      if (fem) { o.skirt = 'saiaL'; o.topM = 'bata'; o.overK = 3; o.over = ['#3a5a7a', '#8a3a2a', alvo, '#4a6a3a', '#6a4a7a'][Math.floor(hh(31) * 5)]; o.sleeve = 0.18; o.hairM = hh(26) < 0.6 ? 'trancas' : 'longo'; }
+      else { o.skirt = 'tanga'; o.torso = 1; o.cloakM = 'capa'; o.cloak = mixHex(alvo, base, T === STUFF.algodao ? 0.24 : 0.5); o.hairM = 'chanel'; }
     }
     // (the trades: the robe of the priest and the elder, the scribe's; aprons; the hats)
     if (!kid) {
@@ -281,9 +300,9 @@
     if (!kid && !v.captive) {
       const office = role === 'sacerdote' || role === 'guerreiro' || role === 'anciao' || role === 'escriba' || !!v.robe;
       if (!office && D.weave) {
-        const R = D.rich, raw = RAW[Math.floor(hh(44) * RAW.length)], dye = mixHex(wool(roleDye(role)), raw, WASH[R]);
+        const R = D.rich, raw = T.cru[Math.floor(hh(44) * T.cru.length)], dye = fade(T, mixHex(wool(roleDye(role)), raw, WASH[R]), raw);
         // (the linen of the Nile as it comes, whiter or creamier; a house well off dyes it a little — the red, the blue-green of its sheaths)
-        if (civ === 'egipcio') { o.cloth = LINEN[Math.floor(hh(49) * LINEN.length)]; if (R >= 2 && fem) o.cloth = mixHex(o.cloth, ['#b8402a', '#2f8f8a', '#c8a040', '#3a6ab0'][Math.floor(hh(51) * 4)], R >= 3 ? 0.42 : 0.24); }
+        if (civ === 'egipcio') { o.cloth = T.claro[Math.floor(hh(49) * T.claro.length)]; if (R >= 2 && fem) o.cloth = mixHex(o.cloth, ['#b8402a', '#2f8f8a', '#c8a040', '#3a6ab0'][Math.floor(hh(51) * 4)], R >= 3 ? 0.42 : 0.24); }
         // (the wool and the linen of the south: undyed — the fleece's own cream, grey or brown — in a poor house; the trade's colour as the
         // house can pay it, deeper the richer)
         else if (civ === 'grego' || civ === 'romano' || civ === 'classico') o.cloth = R === 0 ? mixHex(raw, CV.cloth || '#efe9dc', 0.35) : mixHex(CV.cloth || '#efe9dc', wool(base), [0, 0.34, 0.5, 0.66][R]);
@@ -339,15 +358,15 @@
       else if (civ === 'egipcio') { o.hatM = 'nemes'; o.cloakM = null; if (!fem) o.torso = 2; }
       else if (civ === 'asteca') { o.hatM = 'penacho'; o.cloak = '#2f7a8a'; } }
     if (v.captive) { o.cloakM = null; o.hatM = null; o.motif = 0; o.overK = 0; o.feetK = 1; o.trim = o.cloth; o.belt = '#6a5a4a'; o.cloakTrim = 0; }
-    // (what the clothes are made of: wool in the north and on soldiers, linen and cotton in the south, on the Nile and in the
-    // jungle — a northern woman's dress of linen under her apron-dress of wool; an apron of leather on the smith)
-    o.fab = (civ === 'nordico' && !(fem && o.overK === 1)) || role === 'guerreiro' ? 1 : 2; o.fabO = o.overK === 2 ? (role === 'ferreiro' ? 3 : 2) : o.overK === 3 ? 2 : 1;
+    // (what the clothes are made of: what the people's cloth is of — the wool of its sheep, the flax of its river, the cotton of its
+    // fields (V, D-1063) —, over and under alike; an apron of leather on the smith)
+    o.fab = T.fab; o.fabO = o.overK === 2 && role === 'ferreiro' ? 3 : T.fab;
     // (what the people can make. No loom standing among them and no cloth in the house: hides and the fleece as it comes
     // off the sheep — nothing dyed, no woven band; the robe of an order is the order's. Silk — the people have it and the
     // house is rich, or the house has a bolt of it —: a paler, finer cloth with a thread of gold)
     o.raw = 0; o.silk = 0;
     if (!D.weave && !v.robe) {
-      const raw = RAW[Math.floor(hh(44) * RAW.length)], hide = HIDE[Math.floor(hh(45) * HIDE.length)]; const leather = !fem && hh(46) < 0.5;
+      const raw = RAW[Math.floor(hh(44) * RAW.length)], hide = HIDE[Math.floor(hh(45) * HIDE.length)]; const leather = D.velo === false || (!fem && hh(46) < 0.5); // (no sheep and no fleece in the store: hides, all of them — D-1063)
       o.raw = leather ? 2 : 1; o.cloth = leather ? hide : raw; if (o.overK !== 2) o.over = mixHex(raw, hide, 0.35);
       o.trim = darker(o.cloth, 0.78); o.motif = 0; o.cloakTrim = 0; o.cloak = hide; o.pants = darker(hide, 0.85);
       if (o.hatM === 'gorro' || o.hatM === 'capuz' || o.hatM === 'lenco') o.hat = mixHex(raw, hide, 0.5);

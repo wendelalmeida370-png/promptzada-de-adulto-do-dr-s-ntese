@@ -58,8 +58,8 @@ def inclina(n):
 class Oficina:
     """The bench of one people. pedra, veio, nuvem: its marble (or lime, or wood) under the mouldings; fundo: the colour behind the ornament;
     ouro, aspero: its leaf of gold; volta: the length of a strip of moulding, in metres; mostra: masks may be shown on."""
-    def __init__(o, povo, pedra='#e9e3d8', veio='#9a958e', nuvem='#ddd3c2', fundo='#1c3d72', ouro='#f0c674', aspero=.33, volta=5.4, poeira=(.5, .2)):
-        o.povo, o.pedra_, o.veio, o.nuvem, o.fundo, o.cor_ouro, o.aspero, o.volta, o.poeira = povo, pedra, veio, nuvem, fundo, ouro, aspero, volta, poeira; o.dir = os.environ.get('NOBRE_RASCUNHO') or os.path.join(tempfile.gettempdir(), 'nobre-' + povo); o.colunas = 2048
+    def __init__(o, povo, pedra='#e9e3d8', veio='#9a958e', nuvem='#ddd3c2', fundo='#1c3d72', ouro='#f0c674', aspero=.33, volta=5.4, poeira=(.5, .2), grupo=''):
+        o.grupo = grupo; o.povo, o.pedra_, o.veio, o.nuvem, o.fundo, o.cor_ouro, o.aspero, o.volta, o.poeira = povo, pedra, veio, nuvem, fundo, ouro, aspero, volta, poeira; o.dir = os.environ.get('NOBRE_RASCUNHO') or os.path.join(tempfile.gettempdir(), 'nobre-' + povo); o.colunas = 2048
 
     # ---- the ground of a strip, and its gold
     def pedra(o, F, seed=1, forca=.42, cor=None, passo=.7):
@@ -144,6 +144,6 @@ class Oficina:
         for nome in nomes or ([k for k in todos if not os.path.exists(os.path.join(o.dir, k + '.json'))] if leva else todos):
             t = time.time(); P = Pacote(o.povo); a = FAZ[nome](P); o.confere(nome, *a); np.savez(os.path.join(o.dir, nome + '.npz'), a=np.uint8(np.clip(a[0], 0, 1) * 255 + .5), n=np.int8(np.round(a[1] * 127)), o=np.uint8(np.clip(a[2], 0, 1) * 255 + .5)); json.dump({k: P.d[k] for k in ('trims', 'tiles', 'murais')}, open(os.path.join(o.dir, nome + '.json'), 'w')); ver(a, os.path.join(o.dir, nome + '.png')); print('%s: %s, %.1f s' % (nome, a[0].shape, time.time() - t), flush=True)
         if leva:
-            P = Pacote(o.povo)
+            P = Pacote(o.povo, o.grupo)
             for nome in todos: o.guarda(P, nome, GUARDA[nome])
             P.grava(sufixo=sufixo, pasta=None if '--grava' in argv else o.dir)

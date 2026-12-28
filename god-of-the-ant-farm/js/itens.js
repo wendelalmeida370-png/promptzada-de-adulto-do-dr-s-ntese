@@ -222,7 +222,7 @@
   const CLAY = { caneca: 0.25, prato: 0.3, baralho: 0.2 };
   // (the wax of a deck's boards is the store's wax — the apiary's — and the boards its wood: T5, D-868)
   const WAX = { baralho: { cera: 0.1, wood: 0.1 } };
-  // (the loom's wool of a rag is the store's cloth — tecido; the bones of a carcass and a twist of straw are no good of a store: what
+  // (the loom's wool of a rag is the store's cloth — tecido —, of the wool's part of it (V, D-1062); the bones of a carcass and a twist of straw are no good of a store: what
   // they are made of is nothing it keeps — P7, D-805)
   const CLOTH = { pano: 0.05 };
   const NOGOOD = { osso: 1, palha: 1, papiro: 1 }; // (T5: the papyrus is the pith of the river's reed, cut where it grows — nothing a store keeps)
@@ -237,7 +237,7 @@
       else if (d.mat === 'couro' && BEAST[d.kind]) out = Object.keys(BEAST[d.kind]).map(g => ({ k: g, n: BEAST[d.kind][g], of: null }));
       else if (d.mat === 'couro' && HIDE[d.kind]) out = [{ k: 'couro', n: HIDE[d.kind], of: null }];
       else if (d.mat === 'barro' && CLAY[d.kind]) out = [{ k: 'ceramica', n: CLAY[d.kind], of: null }];
-      else if (d.mat === 'la' && CLOTH[d.kind]) out = [{ k: 'tecido', n: CLOTH[d.kind], of: null }];
+      else if (d.mat === 'la' && CLOTH[d.kind]) out = [{ k: 'tecido', n: CLOTH[d.kind], of: 'la' }];
       else if (d.mat === 'cera' && WAX[d.kind]) out = Object.keys(WAX[d.kind]).map(g => ({ k: g, n: WAX[d.kind][g], of: null }));
       else if (NOGOOD[d.mat]) out = [];
       else if (d.feito) out = Object.keys(d.feito).map(g => ({ k: g, n: d.feito[g], of: null }));

@@ -44,7 +44,8 @@
   // —, and the wholesale's share of the town's price)
   B.credit = z => (coin(z) ? Infinity : Math.max(0, r2(OWE_MAX - oweTotal(z)))); B.WHOLE = WHOLE;
   // the people's way of paying, as its people say it
-  B.money = function (fid) { const f = G.Fac.get(fid); const civ = f ? f.civ : 'classico'; const M = (G.Falas && G.Falas.MONEY[civ]) || ['moeda', 'moedas']; return { nome: M[0], plural: M[1], troca: !E.coinage(fid) }; };
+  B.money = function (fid) { const M = G.Moeda.de(fid); return { nome: M.nome, plural: M.plural, troca: !E.coinage(fid) }; };
+  const soma = (z, n) => G.Moeda.quanto(n, z.fac); // (a sum in the money of the banca's people)
   const fresh = d => ({ d, rev: 0, cost: 0, sold: {}, ref: {}, cust: 0, refus: 0, hag: 0, n: 0, open: 0 });
 
   // ------------------------------ where a stall is ------------------------------
@@ -468,7 +469,7 @@
           z.margin[k] = r2(G.clamp(m, -0.1, 0.8));
           z.want[k] = G.clamp(Math.round((z.want[k] || 0) + (sold > 0 && left < 1 ? 1 : !sold && left >= 2 ? -1 : 0)), -2, 4);
         }
-        if (d.n >= 3 && d.rev > d.cost) A.note(owner, 'memory', `Um bom dia na banca: ${d.n} vendas, ${r2(d.rev)} ${coin(z) ? B.money(z.fac).plural : 'em troca'}.`);
+        if (d.n >= 3 && d.rev > d.cost) A.note(owner, 'memory', `Um bom dia na banca: ${d.n} vendas, ${coin(z) ? soma(z, d.rev) : r2(d.rev) + ' em troca'}.`);
       }
     }
     z.prev = d; z.day = fresh(S.day);
@@ -560,11 +561,11 @@
         const open = B.manned(z);
         for (const g of B.display(z).slice(0, 4)) {
           const p = B.price(z, g.k); const n = qty(z, g.k); const total = r2(p * n);
-          const m = coin(z) ? `${String(total).replace('.', ',')} ${B.money(z.fac)[total === 1 ? 'nome' : 'plural']}` : says(z, h, g.k, total);
+          const m = coin(z) ? soma(z, total) : says(z, h, g.k, total);
           out.push({ id: 'negocio.comprar:' + z.id + ':' + g.k, act: 'comprar', biz: z.id, k: g.k, p, label: `Comprar ${n} de ${E.name(g.k)} por ${m}`, at: sp.buyer, anim: 'pagar', hands: 1, ok: open, why: open ? '' : 'Não há ninguém na banca.' });
-          const o = r2(p * 0.85); out.push({ id: 'negocio.pechinchar:' + z.id + ':' + g.k, act: 'pechinchar', biz: z.id, k: g.k, offer: o, label: `Oferecer ${coin(z) ? String(r2(o * n)).replace('.', ',') + ' ' + B.money(z.fac).plural : says(z, h, g.k, o * n)} por ${n} de ${E.name(g.k)}`, at: sp.buyer, anim: 'pechinchar', hands: 0, ok: open, why: open ? '' : 'Não há ninguém na banca.' });
+          const o = r2(p * 0.85); out.push({ id: 'negocio.pechinchar:' + z.id + ':' + g.k, act: 'pechinchar', biz: z.id, k: g.k, offer: o, label: `Oferecer ${coin(z) ? soma(z, r2(o * n)) : says(z, h, g.k, o * n)} por ${n} de ${E.name(g.k)}`, at: sp.buyer, anim: 'pechinchar', hands: 0, ok: open, why: open ? '' : 'Não há ninguém na banca.' });
         }
-        const q = pend.get(v.id); if (q && q.biz === z.id && G.S.clock - q.t < 20) out.push({ id: 'negocio.aceitarContra:' + z.id, act: 'aceitarContra', biz: z.id, k: q.k, p: q.p, label: `Aceitar ${coin(z) ? String(r2(q.p * qty(z, q.k))).replace('.', ',') + ' ' + B.money(z.fac).plural : says(z, h, q.k, q.p * qty(z, q.k))}`, at: sp.buyer, anim: 'pagar', hands: 1 });
+        const q = pend.get(v.id); if (q && q.biz === z.id && G.S.clock - q.t < 20) out.push({ id: 'negocio.aceitarContra:' + z.id, act: 'aceitarContra', biz: z.id, k: q.k, p: q.p, label: `Aceitar ${coin(z) ? soma(z, r2(q.p * qty(z, q.k))) : says(z, h, q.k, q.p * qty(z, q.k))}`, at: sp.buyer, anim: 'pagar', hands: 1 });
       }
       // at a store of its people, the owner of a stall buys for it
       const mine = B.of(v);
@@ -575,7 +576,7 @@
           const ks = E.MARKET_GOODS.filter(k => D.free('f:' + f.id, k) >= 1).sort((a, b) => (D.free('f:' + f.id, b) - D.free('f:' + f.id, a)) || (a < b ? -1 : 1)).slice(0, 4);
           // (a stall whose furniture is full buys nothing: one offer that says so, not four)
           if (ks.length && ks.every(k => D.room('z:' + mine.id, k) < 1)) out.push({ id: 'negocio.atacado:' + mine.id, act: 'atacado', biz: mine.id, k: ks[0], n: 0, label: 'Comprar no atacado para a banca', at: [fx, fy], ref: 'f:' + f.id, anim: 'examinar', hands: 2, ok: false, why: 'A banca está cheia: venda antes de comprar mais.' });
-          else for (const k of ks) { const n = Math.min(k === 'food' ? 8 : 4, Math.floor(D.free('f:' + f.id, k)), Math.floor(D.room('v:' + v.id, k, { to: 'z:' + mine.id })), Math.floor(D.room('z:' + mine.id, k) + EPS)); if (n < 1) continue; const cost = r2((E.PRICE[k] || 0.3) * n * WHOLE); out.push({ id: 'negocio.atacado:' + mine.id + ':' + k, act: 'atacado', biz: mine.id, k, n, label: `Comprar ${n} de ${E.name(k)} no atacado para a banca (${coin(mine) ? String(cost).replace('.', ',') + ' ' + B.money(mine.fac).plural : 'fiado, a pagar em troca'})`, at: [fx, fy], ref: 'f:' + f.id, anim: 'examinar', hands: 2 }); }
+          else for (const k of ks) { const n = Math.min(k === 'food' ? 8 : 4, Math.floor(D.free('f:' + f.id, k)), Math.floor(D.room('v:' + v.id, k, { to: 'z:' + mine.id })), Math.floor(D.room('z:' + mine.id, k) + EPS)); if (n < 1) continue; const cost = r2((E.PRICE[k] || 0.3) * n * WHOLE); out.push({ id: 'negocio.atacado:' + mine.id + ':' + k, act: 'atacado', biz: mine.id, k, n, label: `Comprar ${n} de ${E.name(k)} no atacado para a banca (${coin(mine) ? soma(mine, cost) : 'fiado, a pagar em troca'})`, at: [fx, fy], ref: 'f:' + f.id, anim: 'examinar', hands: 2 }); }
         } }
       }
       return out;
@@ -584,7 +585,7 @@
       atacado: {
         deed: 'compra',
         can(v, o) { const z = B.get(o.biz); if (!z || z.owner !== v.id) return { ok: false, why: 'A banca não é sua.' }; if (v.carry && v.carry.n > EPS) return { ok: false, why: 'Suas mãos já estão cheias.' }; return { ok: true }; },
-        run(v, o) { const z = B.get(o.biz); const r = wholesale(v, z, o.k, o.n); return r.ok ? { ok: true, n: r.n, msg: `Você compra ${r.n} de ${E.name(o.k)} no atacado${coin(z) ? ' por ' + String(r.cost).replace('.', ',') + ' ' + B.money(z.fac).plural : ', fiado'}. Agora é levar à banca.` } : r; },
+        run(v, o) { const z = B.get(o.biz); const r = wholesale(v, z, o.k, o.n); return r.ok ? { ok: true, n: r.n, msg: `Você compra ${r.n} de ${E.name(o.k)} no atacado${coin(z) ? ' por ' + soma(z, r.cost) : ', fiado'}. Agora é levar à banca.` } : r; },
       },
       abrir: { can(v, o) { const z = B.get(o.biz); return z && z.owner === v.id ? (B.hours() ? { ok: true } : { ok: false, why: 'O mercado está fechado a esta hora.' }) : { ok: false, why: 'A banca não é sua.' }; }, run(v, o) { const z = B.get(o.biz); z.open = 1; z.day.open = 1; say(v, 'abrir', {}); return { ok: true, msg: 'Você abre a banca.' }; } },
       fechar: { can(v, o) { const z = B.get(o.biz); return z && z.owner === v.id ? { ok: true } : { ok: false, why: 'A banca não é sua.' }; }, run(v, o) { const z = B.get(o.biz); z.open = 0; say(v, 'fechar', {}); return { ok: true, msg: 'Você fecha a banca por hoje.' }; } },
@@ -646,7 +647,7 @@
     if (!r.ok) { const txt = say(v, 'sem_dinheiro', {}); return { ok: false, why: txt || r.why }; }
     const d = z.day; d.rev = r2(d.rev + total); d.sold[k] = (d.sold[k] || 0) + n; d.cust++; d.n++; if (G.Urban) G.Urban.noteB(G.S.buildings.get(z.b), 'troca', 1);
     say(G.S.villagers.get(z.owner), 'agradecer', {});
-    return { ok: true, n, msg: `Você compra ${n} de ${E.name(k)} por ${coin(z) ? String(total).replace('.', ',') + ' ' + B.money(z.fac).plural : says(z, h, k, total)}.` };
+    return { ok: true, n, msg: `Você compra ${n} de ${E.name(k)} por ${coin(z) ? soma(z, total) : says(z, h, k, total)}.` };
   }
 
   // ------------------------------ the task machines of this file ------------------------------
@@ -671,7 +672,7 @@
   A.hooks.diary.push(function (v, out) {
     const z = B.of(v); if (!z) return;
     const d = z.prev; out.doing.push({ id: z.id, kind: 'doing', txt: B.text(z), day: z.since, biz: z.id });
-    if (d && (d.n || d.refus)) out.memories.push({ id: z.id, kind: 'memory', txt: `Ontem na banca: ${d.n} venda(s), ${d.refus} recusa(s), ${r2(d.rev)} ${coin(z) ? B.money(z.fac).plural : 'em troca'} de receita, ${r2(d.cost)} de custo.`, day: d.d });
+    if (d && (d.n || d.refus)) out.memories.push({ id: z.id, kind: 'memory', txt: `Ontem na banca: ${d.n} venda(s), ${d.refus} recusa(s), ${coin(z) ? soma(z, d.rev) : r2(d.rev) + ' em troca'} de receita, ${r2(d.cost)} de custo.`, day: d.d });
   });
   A.hooks.canon.push(['biz', () => all().filter(live).map(z => [z.id, z.owner, z.b, z.slot, z.st, Object.keys(z.inv).sort().map(k => k + '=' + Math.round(z.inv[k] * 100) / 100).join(','), z.day.n])]);
   // a sale at the counter is a leg under way — the buyer talking at it, the merchant with a line to serve —: an errand from

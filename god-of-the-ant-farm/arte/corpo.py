@@ -10,6 +10,7 @@
 import sys, os, json, base64, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from esqueleto import OSSOS
 from corpo_sdf import mesh_of, normals_of, field_at, project
 import corpo_forma as CF
 import corpo_roupa as CR
@@ -17,13 +18,8 @@ import rosto as RO
 
 OUT = os.path.join(HERE, '..', 'js', 'bodymesh.js')
 
-# the bones, in the order js/body3d.js writes them (the names are its contract)
-BONES = ['pel', 'spine', 'chest', 'neck', 'head',
-         'shL', 'shR', 'shHL', 'shHR', 'faL', 'faR', 'elHL', 'elHR', 'hdL', 'hdR', 'fgL', 'fgR', 'tbL', 'tbR',
-         'thL', 'thR', 'hpHL', 'hpHR', 'snL', 'snR', 'knHL', 'knHR', 'ftL', 'ftR', 'toeL', 'toeR',
-         'skF', 'skB', 'skL', 'skR', 'clk1', 'clk2', 'torch', 'tool', 'carry',
-         # (22a, D-553: the face's own, at the end — the indices of before kept: the jaw, the lids upper and lower of each eye)
-         'jaw', 'lidUL', 'lidUR', 'lidLL', 'lidLR']
+# the bones, in the order js/body3d.js writes them: js/esqueleto.js's table (D-1461)
+BONES = OSSOS
 BI = {b: i for i, b in enumerate(BONES)}
 # (parent, child) → the half bone between them
 HALF = [('pel', 'chest', 'spine'), ('chest', 'head', 'neck'),

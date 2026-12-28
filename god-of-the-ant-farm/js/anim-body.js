@@ -28,7 +28,7 @@
 //  or draws from its chance.
 // ============================================================
 (function (G) {
-  const Anim = G.Anim3D, Ga = G.Gait; const TAU = Math.PI * 2;
+  const Anim = G.Anim3D, Ga = G.Gait; const TAU = Math.PI * 2, MD = G.Esqueleto.HOJE.MED; // (D-1461)
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x), lerp = (a, b, t) => a + (b - a) * t;
   const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const wrapA = a => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
@@ -71,7 +71,7 @@
   function restOf(k, X, Z, yaw, s, wide, fwd, o) {
     const sd = k ? -1 : 1, c = Math.cos(yaw), n = Math.sin(yaw); // (the body's forward (c, n); its left (n, −c))
     const lat = sd * (wide || REST_W) * s, f = (fwd || 0) * s, ax = X + c * f + n * lat, az = Z + n * f - c * lat;
-    const fy = yaw + sd * TOE_OUT; o.dx = Math.cos(fy); o.dz = Math.sin(fy); o.x = ax - o.dx * 0.062 * s; o.z = az - o.dz * 0.062 * s; return o;
+    const fy = yaw + sd * TOE_OUT; o.dx = Math.cos(fy); o.dz = Math.sin(fy); o.x = ax - o.dx * MD.calcanhar * s; o.z = az - o.dz * MD.calcanhar * s; return o;
   }
   const RO = { x: 0, z: 0, dx: 0, dz: 0 };
   function feetStanding(a, L, I, dt, mode, stance) {
@@ -94,11 +94,11 @@
     }
     if (best < 0) return;
     const ft = P[best]; restOf(best, I.X, I.Z, I.yaw, s, wide, best ? fB : fA, RO);
-    const ax = ft.cx !== undefined ? ft.cx : RO.x, ay = ft.cy !== undefined ? ft.cy : (I.ground || 0) + 0.044 * s, az = ft.cz !== undefined ? ft.cz : RO.z;
+    const ax = ft.cx !== undefined ? ft.cx : RO.x, ay = ft.cy !== undefined ? ft.cy : (I.ground || 0) + MD.sola * s, az = ft.cz !== undefined ? ft.cz : RO.z;
     const gy = L.gnd ? L.gnd(RO.x, RO.z) : undefined; const y = Number.isFinite(gy) ? gy : I.ground || 0;
     const dist = Math.hypot(RO.x - ax, RO.z - az);
     // (and the ground's slope along it, where it stands)
-    const gb = L.gnd ? L.gnd(RO.x + RO.dx * 0.184 * s, RO.z + RO.dz * 0.184 * s) : undefined, gp = Number.isFinite(gb) ? Math.atan2(y - gb, 0.184 * s) : 0;
+    const gb = L.gnd ? L.gnd(RO.x + RO.dx * MD.pe * s, RO.z + RO.dz * MD.pe * s) : undefined, gp = Number.isFinite(gb) ? Math.atan2(y - gb, MD.pe * s) : 0;
     ft.step = { t: 0, dur: clamp(0.24 + dist * 0.35, 0.26, 0.42), ax, ay, az, adx: ft.on ? ft.dx : ft.cdx || RO.dx, adz: ft.on ? ft.dz : ft.cdz || RO.dz, x: RO.x, z: RO.z, dx: RO.dx, dz: RO.dz, y, gp: Math.abs(gp) < 0.6 ? gp : 0, h: clamp(0.03 + dist * 0.12, 0.035, 0.08) };
     ft.on = 0; ft.off = 0;
   }

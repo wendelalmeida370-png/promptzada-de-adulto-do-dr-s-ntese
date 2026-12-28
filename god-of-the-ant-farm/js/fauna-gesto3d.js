@@ -18,7 +18,7 @@
 //  each family turn the layers into the bones' turns. Two bodies
 //  meet: the holder's mouth reaches the point of the held one,
 //  the held one reads its holder. Only seen: reads the world and
-//  the view's memory of each beast (the bvis of People3D), writes
+//  the view's memory of each beast (the bvis of Feras3D), writes
 //  nothing of the world, draws from no chance (G.hash, the clock).
 // ============================================================
 (function (G) {
@@ -82,7 +82,7 @@
   FG.styleOf = styleOf;
 
   // ------------------------------ the gesture's clock ------------------------------
-  // the view keeps its own smooth clock of the gesture of each beast (in its memory s — People3D's bvis —, never in the
+  // the view keeps its own smooth clock of the gesture of each beast (in its memory s — Feras3D's bvis —, never in the
   // beast): restarted when the gesture changes or the world's clock of it drops (the same gesture begun again), eased in and
   // out; the gesture before fades while the new one comes in. impl: the gesture the old states mean when the world gives none
   FG.track = function (s, a, dt, impl) {

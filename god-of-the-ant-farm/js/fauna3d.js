@@ -13,13 +13,13 @@
 //  so the pattern stays where it belongs whatever the pose.
 //  One draw call a mesh for every beast of that kind.
 //  Only seen: nothing here is saved, nothing changes the world.
-//  If it cannot start (no data, a shader refused), People3D
+//  If it cannot start (no data, a shader refused), Feras3D
 //  keeps drawing its old pieces.
 // ============================================================
 (function (G) {
   const F3 = G.Fauna3D = { ready: false, failed: null, rows: 0, calls: 0, tris: 0, lod: true, live: false };
   let THREE = null, scene = null;
-  const MAXR = 64; // (rows: People3D's MAXA — the beasts drawn)
+  const MAXR = 64; // (rows: Feras3D's MAXA — the beasts drawn)
   const MAXS = 16, MAXD = 4, ROWS = MAXR + MAXS + MAXD; // (and after them, rows kept for the sea's beasts — Things3D, D-267 — and for the dragons — G.Dragon3D, D-270)
   let D = null, NB = 0, PB = 0, TW = 0, buf = null, tex = null, mat = null, depth = null, TU = null;
   const NP = 29; // texels of coat a row (18 of the coat of the kind, 4 of the marks of the beast: D-283, 5 of the face of its mesh and 2 more of the coat: D-321)
@@ -511,15 +511,15 @@ vec3 f3paint() {
   // ------------------------------ a frame ------------------------------
   const AT = []; // (where each row's beast stands, for the verifier: X, Y, Z, size, root X, Y, Z)
   F3.begin = function () { for (const k in MESH) MESH[k].n = 0; F3.rows = 0; F3.frame++; F3.live = true; };
-  // (a drawer after People3D's beasts in the same frame takes the next free row, puts its beast there and ends the frame again:
-  // the beasts' rows are People3D's MAXR; the sea's — Things3D, F3.take — the MAXS after them; the dragons' — G.Dragon3D,
+  // (a drawer after Feras3D's beasts in the same frame takes the next free row, puts its beast there and ends the frame again:
+  // the beasts' rows are Feras3D's MAXR; the sea's — Things3D, F3.take — the MAXS after them; the dragons' — G.Dragon3D,
   // F3.extra — whatever is left, the MAXD last ones always theirs; -1 when none is left or the frame was not opened. F3.frame
-  // counts the frames People3D began: one that did not begin a frame here — it fell back to its pieces — has no rows)
+  // counts the frames Feras3D began: one that did not begin a frame here — it fell back to its pieces — has no rows)
   F3.take = () => (F3.ready && F3.live && F3.rows < MAXR + MAXS ? F3.rows : -1);
   F3.extra = () => (F3.ready && F3.rows < ROWS ? F3.rows : -1);
   // a beast in row `row`: R its bones' frames in the world (G.FaunaAnim), its kind, its coat (G.FaunaAnim.coat), its level of
   // detail (0 near, 1 far)
-  // mk: the marks of this beast (16 numbers — People3D's marksOf: the blood on the muzzle, what is eaten of it, its bones, the eyes,
+  // mk: the marks of this beast (16 numbers — Feras3D's marksOf: the blood on the muzzle, what is eaten of it, its bones, the eyes,
   // the six wounds, the wet, the mud, the dust, the frost); none: no marks
   F3.put = function (row, R, kind, coat, lod, X, Y, Z, fly, mk) {
     const s = D.species[kind]; const mn = fly && s.fly ? s.fly : s.mesh; const f = FORM[mn]; const J = f.J; const o = row * TW * 4;

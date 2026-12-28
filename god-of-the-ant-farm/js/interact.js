@@ -602,7 +602,7 @@
           if (want === 'abrir' && G.Interiors.doorState(b, d.id).state === 'trancada') { const u = G.Interiors.useDoor(b, d.id, 'destrancar', w, within(w, b)); if (!u.ok) return u; }
           return G.Interiors.useDoor(b, d.id, want, w);
         },
-        then: () => { G.Audio && G.Audio.at && G.Audio.at(b.x + b.w / 2, b.y + b.h / 2, want === 'abrir' ? 'door' : 'doorShut'); if (bar && bar.msg && t.dentro) say(bar.msg, 4.2); }, fail: deny });
+        then: () => { if (G.Audio && G.Audio.porta) G.Audio.porta(b, d.id, want === 'abrir' ? 'abre' : 'fecha', true); if (bar && bar.msg && t.dentro) say(bar.msg, 4.2); }, fail: deny });
       return { ok: true };
     },
     // (20e: F — one's own door locked or unlocked with one's key; someone else's shut door knocked at before going in)
@@ -620,7 +620,7 @@
     const b = t.b, d = t.d; const { to, go } = walkUp(ctx, ctx.v, t.X, t.Z, 0.7); const goW = go * G.Space.TIME;
     G.Avatar.act({ world: true, anim: 'interact', dur: 0.6 + goW, contact: 0.35 + goW, face: face(ctx, t.X, t.Z), to, toT: go,
       op: w => { if (!G.S.buildings.has(b.id)) return { ok: false, why: 'Não existe mais.' }; const u = G.Interiors.useDoor(b, d.id, act, w, within(w, b)); if (u.ok) G.Possess.deed('porta'); return u.ok ? { ok: true, act } : { ok: false, why: G.cap(u.why || 'Não dá.') + '.' }; },
-      then: r => { G.Audio && G.Audio.at && G.Audio.at(b.x + b.w / 2, b.y + b.h / 2, 'doorShut'); say(r.act === 'trancar' ? 'Você tranca a porta.' : 'Você destranca a porta.'); }, fail: deny });
+      then: r => { if (G.Audio && G.Audio.porta) G.Audio.porta(b, d.id, 'tranca', true); say(r.act === 'trancar' ? 'Você tranca a porta.' : 'Você destranca a porta.'); }, fail: deny });
     return { ok: true };
   }
   // a knock at a door of someone else's (20e, D-399): the hand knocks — a step up to the door first —, and at the knock the world
@@ -700,10 +700,10 @@
   const USE_RULES = new Map();
   I.useRule = function (use, r) { if (r && typeof r === 'object') USE_RULES.set(use, r); else USE_RULES.delete(use); };
   I.useRuleOf = use => USE_RULES.get(use) || null; // (for the proofs: the rule of a use, read)
-  I.PURE = new Set(['sentar', 'comer', 'aquecer', 'assistir', 'falar', 'ouvir', 'conversar', 'ler', 'conselho', 'cabeceira']);
+  I.PURE = new Set(['sentar', 'comer', 'aquecer', 'assistir', 'falar', 'ouvir', 'conversar', 'ler', 'conselho', 'cabeceira', 'reclinar']);
   const pieceNm = pl => ((G.Interiors.ITEMS[pl.it.kind] || {}).name || 'lugar').toLowerCase();
   const em = pl => { const n = pieceNm(pl); return (G.gen(n) === 'a' ? 'na ' : 'no ') + n; };
-  const PLACE_TXT = { sentar: pl => `Sentar ${em(pl)}`, comer: () => 'Sentar à mesa', aquecer: pl => `Sentar junto ${G.gen(pieceNm(pl)) === 'a' ? 'à' : 'ao'} ${pieceNm(pl)}`, assistir: () => 'Sentar para assistir', falar: pl => `Subir ${em(pl)}`, ouvir: () => 'Parar para ouvir', conversar: () => 'Parar para conversar', ler: () => 'Sentar para ler', conselho: () => 'Sentar à mesa do conselho', cabeceira: () => 'Sentar à cabeceira do conselho' };
+  const PLACE_TXT = { sentar: pl => `Sentar ${em(pl)}`, comer: () => 'Sentar à mesa', aquecer: pl => `Sentar junto ${G.gen(pieceNm(pl)) === 'a' ? 'à' : 'ao'} ${pieceNm(pl)}`, assistir: () => 'Sentar para assistir', falar: pl => `Subir ${em(pl)}`, ouvir: () => 'Parar para ouvir', conversar: () => 'Parar para conversar', ler: () => 'Sentar para ler', conselho: () => 'Sentar à mesa do conselho', cabeceira: () => 'Sentar à cabeceira do conselho', reclinar: pl => `Reclinar-se ${em(pl)}` };
   I.add({
     id: 'lugar', prio: 4.1, reach: 2.2,
     find(ctx) {

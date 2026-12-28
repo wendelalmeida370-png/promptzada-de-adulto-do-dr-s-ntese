@@ -27,6 +27,7 @@
   const lived = b => G.Village.livable(b);
   const P = id => (id && G.S.villagers.get(id)) || null;
   const r2 = x => Math.round(x * 100) / 100;
+  const din = (v, n) => G.Moeda.quanto(n, v); // (a sum in the money of who it is said to: js/moeda.js, D-1169)
   const bio = (v, third, first) => G.Life && G.Life.bio(v, 'note', third, first);
   const coinPeople = set => E.coinage(set.fac);
   const NOTE = { src: 'casa' }; // (where a line of the diary came from: the house — the diary's page says it)
@@ -261,7 +262,7 @@
       // the patience that counts there, D-235)
       const theirs = !!h && !!h.poupa && rd.why === 'so' && rd.grown > 0 && leaversOf(h).some(m => m.id === h.poupa.by);
       if (h && !theirs) { h.poupa = { by: v.id, alvo: r2(plan.price + keep), d: h.poupa && who.some(m => m.id === h.poupa.by) ? h.poupa.d : S.day, why }; if (chao) h.poupa.chao = chao; }
-      return { ok: false, why: `Falta dinheiro: uma casa custa ${plan.price} moedas e a família tem ${Math.floor(has)}.`, saving: 1 };
+      return { ok: false, why: `Falta dinheiro: uma casa custa ${din(v, plan.price)} e a família tem ${Math.floor(has)}.`, saving: 1 };
     }
     if (plan.free) { const ok = buy(v, fam, plan.free, set, plan.price, why); if (ok && h) h.poupa = null; return ok ? { ok: true, b: plan.free, bought: 1, price: plan.price } : { ok: false, why: 'A compra não deu.' }; }
     const no = K.cannotRaise(set, plan.type);
@@ -427,7 +428,7 @@
     if (!pay(v, set, price, 'compra-casa')) return false;
     b.dono = v.id; b.custo = coinPeople(set) ? price : 0; move(fam, b, 'comprou');
     const nm = G.Village.buildName(b).toLowerCase();
-    bio(v, `Comprou ${art(nm)} ${nm} do povo${coinPeople(set) ? ' por ' + price + ' moedas' : ''} e se mudou com a família (${WHY[why]}).`, `Compramos ${art(nm)} ${nm} e nos mudamos — enfim um teto nosso`);
+    bio(v, `Comprou ${art(nm)} ${nm} do povo${coinPeople(set) ? ' por ' + din(v, price) : ''} e se mudou com a família (${WHY[why]}).`, `Compramos ${art(nm)} ${nm} e nos mudamos — enfim um teto nosso`);
     A.note(v, 'memory', `Compramos uma casa: ${nm}.`, NOTE);
     return true;
   }
@@ -437,8 +438,8 @@
     move(fam, b, 'alugou');
     b.aluga = { d: G.S.day, pago: G.S.day, deve: 0, por: v.id };
     const nm = G.Village.buildName(b).toLowerCase();
-    bio(v, `Alugou ${G.gen(nm) === 'a' ? 'a' : 'o'} ${nm} de ${o.name}, por ${rent} moedas ao ano, e se mudou com a família (${WHY[why]}).`, `Alugamos ${G.gen(nm) === 'a' ? 'a' : 'o'} ${nm} de ${o.name} — um teto, mesmo que não seja nosso`);
-    A.note(v, 'memory', `Alugamos a casa de ${o.name}: ${rent} moedas ao ano.`, NOTE);
+    bio(v, `Alugou ${G.gen(nm) === 'a' ? 'a' : 'o'} ${nm} de ${o.name}, por ${din(v, rent)} ao ano, e se mudou com a família (${WHY[why]}).`, `Alugamos ${G.gen(nm) === 'a' ? 'a' : 'o'} ${nm} de ${o.name} — um teto, mesmo que não seja nosso`);
+    A.note(v, 'memory', `Alugamos a casa de ${o.name}: ${din(v, rent)} ao ano.`, NOTE);
     A.note(o, 'memory', `Aluguei a minha casa vazia a ${v.name}.`, NOTE);
   }
   // the lease of a house as it is lived in now: made for a household that is no kin of an owner who lives elsewhere, undone
@@ -473,7 +474,7 @@
       const rb = to[0] === 'h' ? S.buildings.get(o.home) : null; const rf = rb ? G.Village.facOfSet(rb.set) : G.Fac.idOfV(o);
       const f = 'f:' + set.fac; const worth = E.coinage(rf) ? r2(Math.min(K.price(set, b.type) * 0.5, D.get(f, 'moedas'))) : 0;
       if (worth > EPS) D.move(f, to, 'moedas', worth, { code: 'venda-casa', by: o.id });
-      A.note(o, 'memory', `${head.name} não pagava o aluguel: vendi a casa ao povo${worth > EPS ? ` por ${worth} moedas` : ''}.`, NOTE);
+      A.note(o, 'memory', `${head.name} não pagava o aluguel: vendi a casa ao povo${worth > EPS ? ` por ${din(o, worth)}` : ''}.`, NOTE);
       for (const m of L) if (m.age >= 16) A.note(m, 'memory', `Devíamos o aluguel a ${o.name}: a casa passou ao povo.`, NOTE);
       b.dono = 0; b.aluga = null; b.custo = 0;
     }
@@ -493,8 +494,8 @@
     if (coinPeople(set) && !D.move(homeRef(v) || 'p:' + v.id, 'h:' + b.id, 'moedas', price, { code: 'obra-casa', by: v.id }).ok) { G.Village.removeBuilding(b); return false; }
     b.dono = v.id; b.encomenda = { fam: fam.map(m => m.id), d: G.S.day, paid: coinPeople(set) ? price : 0, by: v.id, why, fac: set.fac };
     const nm = G.Village.buildName(b).toLowerCase().replace(/ \(obra\)$/, '');
-    bio(v, `${coinPeople(set) ? `Pagou ${price} moedas pelos materiais de` : 'Pediu ao povo'} ${art(nm)} ${nm} para a família (${WHY[why]}); os construtores começaram a obra.`, `${coinPeople(set) ? 'Juntamos o bastante e pagamos' : 'O povo nos deu'} a madeira e a pedra de uma casa nossa`);
-    A.note(v, 'memory', coinPeople(set) ? `Pagamos ${price} moedas pelos materiais da nossa casa.` : 'O povo vai levantar a nossa casa.', NOTE);
+    bio(v, `${coinPeople(set) ? `Pagou ${din(v, price)} pelos materiais de` : 'Pediu ao povo'} ${art(nm)} ${nm} para a família (${WHY[why]}); os construtores começaram a obra.`, `${coinPeople(set) ? 'Juntamos o bastante e pagamos' : 'O povo nos deu'} a madeira e a pedra de uma casa nossa`);
+    A.note(v, 'memory', coinPeople(set) ? `Pagamos ${din(v, price)} pelos materiais da nossa casa.` : 'O povo vai levantar a nossa casa.', NOTE);
     return b;
   }
   // the people's empty house, given to a family too many for its beds and short of its price (D-221): what the family pays —
@@ -507,8 +508,8 @@
     b.dono = v.id; b.custo = pays > EPS ? pays : 0; move(fam, b, 'cedida');
     if (swap) { from.dono = 0; from.custo = 0; from.aluga = null; from.poupa = null; }
     const nm = G.Village.buildName(b).toLowerCase();
-    bio(v, `Recebeu do povo ${art(nm)} ${nm} que estava vazia${pays > EPS ? `, pelas ${pays} moedas que tinha` : ''}, e se mudou com a família (${WHY[why]})${swap ? '; a casa que tinha ficou para o povo' : ''}.`, why === 'rua' ? 'O povo nos deu a casa que tinha vazia — estávamos sem teto' : `O povo nos deu a casa que tinha vazia — não cabíamos mais onde estávamos`);
-    A.note(v, 'memory', `Não tínhamos o preço de uma casa: o povo nos deu a que tinha vazia (${nm})${pays > EPS ? `, pelas ${pays} moedas que tínhamos` : ''}.`, NOTE);
+    bio(v, `Recebeu do povo ${art(nm)} ${nm} que estava vazia${pays > EPS ? `, por ${din(v, pays)}, o que tinha` : ''}, e se mudou com a família (${WHY[why]})${swap ? '; a casa que tinha ficou para o povo' : ''}.`, why === 'rua' ? 'O povo nos deu a casa que tinha vazia — estávamos sem teto' : `O povo nos deu a casa que tinha vazia — não cabíamos mais onde estávamos`);
+    A.note(v, 'memory', `Não tínhamos o preço de uma casa: o povo nos deu a que tinha vazia (${nm})${pays > EPS ? `, por ${din(v, pays)}, o que tínhamos` : ''}.`, NOTE);
     return true;
   }
   // a hut raised with the family's own hands (D-222): the city says where — a house's lot by the planner's rules, on the cheaper
@@ -627,13 +628,13 @@
     const dear = (x, y) => G.Urban.valueAt(set, x + st.n / 2, y + st.n / 2) >= K.RICH_LAND;
     const pos = G.Village.findSite(set, 'house', dear, st.n); if (!pos || pos.demolish) return { ok: false, why: 'A cidade não tem terra cara livre para uma casa rica agora.' };
     const price = K.price(set, 'house', pos, st);
-    if (shareOf(v, fam) + EPS < price + K.RICH) return { ok: false, why: `Falta dinheiro: a casa rica custa ${price} moedas ali.` };
+    if (shareOf(v, fam) + EPS < price + K.RICH) return { ok: false, why: `Falta dinheiro: a casa rica custa ${din(v, price)} ali.` };
     const b = G.Village.startProject(set, 'house', pos, st); if (!b) return { ok: false, why: 'A cidade não achou lugar para a casa rica.' };
     if (!D.move('h:' + h.id, 'h:' + b.id, 'moedas', price, { code: 'obra-casa', by: v.id }).ok) { G.Village.removeBuilding(b); return { ok: false, why: 'O pagamento não deu.' }; }
     b.dono = v.id; b.encomenda = { fam: fam.map(m => m.id), d: S.day, paid: price, by: v.id, why: 'rica', fac: set.fac };
     const nm = G.Escala.of(b).nome.toLowerCase() || 'casa rica';
-    bio(v, `Pagou ${price} moedas pelos materiais e pelo chão de uma ${nm} para a família, em terra cara de ${set.name}; os construtores começaram a obra.`, 'Juntamos o bastante para uma casa à nossa altura');
-    A.note(v, 'memory', `Pagamos ${price} moedas por uma ${nm} em terra cara.`, NOTE);
+    bio(v, `Pagou ${din(v, price)} pelos materiais e pelo chão de uma ${nm} para a família, em terra cara de ${set.name}; os construtores começaram a obra.`, 'Juntamos o bastante para uma casa à nossa altura');
+    A.note(v, 'memory', `Pagamos ${din(v, price)} por uma ${nm} em terra cara.`, NOTE);
     return { ok: true, b, price };
   };
   // a commission that never started (no hands, no ground): the coins come back to the household that paid, in the ledger; and
@@ -683,7 +684,7 @@
     const kept = D.get('h:' + b.id, 'moedas'); const done = r2(kept * G.clamp(b.progress || 0, 0, 1)); const back = r2(kept - done);
     if (done > EPS && D.exists('f:' + fac)) D.move('h:' + b.id, 'f:' + fac, 'moedas', done, { code: 'obra-casa', by: v ? v.id : 0, part: true });
     if (back > EPS) D.move('h:' + b.id, v ? homeRef(v) || 'p:' + v.id : 'f:' + fac, 'moedas', back, { code: 'obra-devolvida', by: v ? v.id : 0, part: true });
-    if (v) A.note(v, 'memory', `A obra da nossa casa se perdeu (${how})${back > EPS ? `: ${back} moedas voltaram para nós` : ''}.`, NOTE);
+    if (v) A.note(v, 'memory', `A obra da nossa casa se perdeu (${how})${back > EPS ? `: ${din(v, back)} de volta para nós` : ''}.`, NOTE);
   }
   const remove0 = G.Village.removeBuilding;
   G.Village.removeBuilding = function (b) { if (b && b.encomenda) lost(b, 'o lugar foi desfeito'); return remove0.apply(this, arguments); };
@@ -928,7 +929,7 @@
       if (rd.kind === 'cede') return { ok: true, price: rd.pays, ceded: rd.b, why };
       if (plan.lease && has + EPS >= plan.rent * 3) return { ok: true, price: plan.price, rent: plan.rent, lease: plan.lease, why };
       if (rd.kind === 'maos') return { ok: true, price: rd.pays, hands: rd.type, why };
-      return { ok: false, why: `Falta dinheiro: uma casa custa uns ${Math.ceil(plan.price)} moedas e a família tem ${Math.floor(has)}.`, price: plan.price };
+      return { ok: false, why: `Falta dinheiro: uma casa custa perto de ${din(v, Math.ceil(plan.price))} e a família tem ${Math.floor(has)}.`, price: plan.price };
     }
     // (a new house: the people must be able to raise it now, as the decision asks — L-451)
     if (!plan.free) { const no = K.cannotRaise(set, plan.type); if (no) return { ok: false, why: no, price: plan.price }; }
@@ -969,10 +970,10 @@
       const [fx, fy] = G.Village.frontTile(d); if (G.dist(x, y, fx, fy) > r + 1) return [];
       const c = K.can(v); const set = G.S.settlements.get(v.set);
       const label = !coinPeople(set) ? 'Pedir ao povo uma casa para a família'
-        : c.ceded ? `Pedir ao povo a casa que ele tem vazia (${c.price > EPS ? Math.ceil(c.price) + ' moedas: o que a família tem' : 'a família não tem com que pagar'})`
-        : c.hands ? `Levantar a nossa cabana com as nossas mãos (a madeira do povo${c.price > EPS ? ', ' + Math.ceil(c.price) + ' moedas' : ''})`
-        : c.lease ? `Alugar a casa de ${K.landlord(c.lease).name} (${c.rent} moedas ao ano)`
-          : c.free ? `Comprar a casa vazia do povo (${Math.ceil(c.price)} moedas)` : `Pagar uma casa para a família (uns ${Math.ceil(c.price || 0)} moedas)`;
+        : c.ceded ? `Pedir ao povo a casa que ele tem vazia (${c.price > EPS ? din(v, Math.ceil(c.price)) + ': o que a família tem' : 'a família não tem com que pagar'})`
+        : c.hands ? `Levantar a nossa cabana com as nossas mãos (a madeira do povo${c.price > EPS ? ', ' + din(v, Math.ceil(c.price)) : ''})`
+        : c.lease ? `Alugar a casa de ${K.landlord(c.lease).name} (${din(v, c.rent)} ao ano)`
+          : c.free ? `Comprar a casa vazia do povo (${din(v, Math.ceil(c.price))})` : `Pagar uma casa para a família (perto de ${din(v, Math.ceil(c.price || 0))})`;
       return [{ id: 'casa.encomendar:' + v.id, act: 'encomendar', label, at: [fx, fy], anim: 'pagar', hands: 1, ok: c.ok, why: c.ok ? '' : c.why }];
     },
     acts: {
@@ -982,9 +983,9 @@
         run(v) {
           const r = K.order(v, { now: true }); if (!r.ok) return r;
           const nm = G.Village.buildName(r.b).toLowerCase().replace(/ \(obra\)$/, '');
-          if (r.ceded) return { ok: true, msg: `O povo dá à família ${G.gen(nm) === 'a' ? 'a' : 'o'} ${nm} que tinha vazia${r.price > EPS ? ` (${r.price} moedas)` : ''}: a família muda hoje.` };
-          if (r.hands) return { ok: true, msg: `A família vai levantar ${art(nm)} ${nm} com as próprias mãos, da madeira do povo${r.price > EPS ? ` (${r.price} moedas)` : ''}: a obra está marcada.` };
-          return { ok: true, msg: r.rented ? `Você aluga ${G.gen(nm) === 'a' ? 'a' : 'o'} ${nm} (${r.rent} moedas ao ano): a família muda hoje.` : r.bought ? `Você compra a casa que o povo tinha vazia (${r.price} moedas): a família muda hoje.` : `Você paga ${r.price} moedas pelos materiais: os construtores vão levantar ${art(nm)} ${nm}.` };
+          if (r.ceded) return { ok: true, msg: `O povo dá à família ${G.gen(nm) === 'a' ? 'a' : 'o'} ${nm} que tinha vazia${r.price > EPS ? ` (${din(v, r.price)})` : ''}: a família muda hoje.` };
+          if (r.hands) return { ok: true, msg: `A família vai levantar ${art(nm)} ${nm} com as próprias mãos, da madeira do povo${r.price > EPS ? ` (${din(v, r.price)})` : ''}: a obra está marcada.` };
+          return { ok: true, msg: r.rented ? `Você aluga ${G.gen(nm) === 'a' ? 'a' : 'o'} ${nm} (${din(v, r.rent)} ao ano): a família muda hoje.` : r.bought ? `Você compra a casa que o povo tinha vazia (${din(v, r.price)}): a família muda hoje.` : `Você paga ${din(v, r.price)} pelos materiais: os construtores vão levantar ${art(nm)} ${nm}.` };
         },
       },
     },
@@ -1036,7 +1037,7 @@
     const alvo = h && h.poupa && h.poupa.by === v.id ? h.poupa.alvo : r2(K.price(set, wantType(set)) + 2);
     // (the coins enough already — the family has not decided yet —: said so, never «52 of 18 saved», L-218)
     const has = K.savings(v);
-    const said = has + EPS >= alvo ? `já há moedas para ela (${Math.floor(has)} juntadas; bastam ${Math.ceil(alvo)})` : `juntadas ${Math.floor(has)} de ${Math.ceil(alvo)} moedas`;
+    const said = has + EPS >= alvo ? `já há com que pagar (a família juntou ${din(v, Math.floor(has))}; custa ${G.Moeda.num(Math.ceil(alvo))})` : `a família juntou ${Math.floor(has)} de ${din(v, Math.ceil(alvo))}`;
     // (short of the price and too many for the beds: the other road, with its cause — D-223)
     const more = has + EPS < alvo ? K.roadSays(K.road(v, { set, why })) : '';
     out.goals.push({ id: v.id, kind: 'goal', src: 'casa-nova', txt: `Uma casa para a família (${WHY[why]}): ${said}${more ? ' — ' + more : ''}.`, day: h && h.poupa ? h.poupa.d : G.S.day, prog: Math.min(1, has / alvo), drop: 'casa-nova' });
@@ -1070,7 +1071,7 @@
     else if (K.gaveUp(v)) txt = `${deV} deixou a casa nova para depois.`;
     else if (!coinPeople(set)) { const plan = K.plan(v, fam, set, null, e[1]); const no = plan.free ? '' : K.cannotRaise(set, plan.type); txt = no ? `${deV} pediu uma casa ao povo: ${esc(no.charAt(0).toLowerCase() + no.slice(1))}` : `${deV} espera a vez de pedir uma casa ao povo.`; }
     else {
-      const plan = K.plan(v, fam, set, null, e[1]); const has = K.savings(v); const preco = `${Math.floor(has)} de ${Math.ceil(plan.price + K.KEEP)} moedas`;
+      const plan = K.plan(v, fam, set, null, e[1]); const has = K.savings(v); const preco = `${Math.floor(has)} de ${din(v, Math.ceil(plan.price + K.KEEP))}`;
       if (has + EPS >= plan.price + K.KEEP) { const no = plan.free ? '' : K.cannotRaise(set, plan.type); txt = no ? `${deV} tem o preço de outra casa, mas ${esc(no.charAt(0).toLowerCase() + no.slice(1))}` : `${deV} tem o preço de outra casa e espera a vez (a cidade decide uma casa por dia).`; }
       else {
         const rd = K.road(v, { fam, set, plan, why: e[1] });

@@ -271,6 +271,43 @@
   // (nor a lot a town keeps for its great work, D-121: the wall passes by it as by the square, and the work, when it stands, is
   // the wall there as any building — Roma let go of its lot of 40 m for the wall laid across it, year 38 of a life from scratch)
   const keptAt = i => !!(G.Village.resOver && G.Village.resOver(null, 'muro', i % N, (i / N) | 0, 1, 1, false));
+  // ---- the square of a great building (L-2484) ----
+  // The ground before the door of a great building — a palace, a temple, a theatre, a wonder: four tiles a side and more — is its
+  // square: five tiles deep for the largest (24 m and more), three for the others. The line of a wall crossed it as any ground: Argos's
+  // stood across the whole front of its great palace, twelve metres from the door, and Roma's came up against the very door of its
+  // neighbour's — fifteen of the sixty-eight great buildings of the ready worlds had a wall in their square. A side of the line that would cross one
+  // moves: out, past the whole of the building, where it is the town's own and a wall can hold so much; else in, and the building stays
+  // before the wall. Where neither can be, the side stays. Pure: the buildings and the map
+  const SQUARE = n => (n >= 6 ? 5 : 3), LONG = 36, AROUND = 60; // (the longest side of a wall that takes a great building in, and two sides of it together)
+  Sg.squareOf = function (b) {
+    const p = b && b.type !== 'ruin' && Math.min(b.w, b.h) >= 4 ? SQUARE(Math.min(b.w, b.h)) : 0, x1 = b.x + b.w - 1, y1 = b.y + b.h - 1;
+    switch (p && b.ip ? b.ip.s : '') { case 'S': return [b.x, y1 + 1, x1, y1 + p]; case 'N': return [b.x, b.y - p, x1, b.y - 1]; case 'E': return [x1 + 1, b.y, x1 + p, y1]; case 'W': return [b.x - p, b.y, b.x - 1, y1]; default: return null; }
+  };
+  const inTown = (b, s) => b.set === s.id && b.type !== 'farm' && b.type !== 'cemetery' && b.type !== 'doca' && b.type !== 'ruin' && b.type !== 'cercado'; // (what a wall is raised round)
+  const crosses = (A, k, q) => (k & 1 ? A[k] >= q[1] && A[k] <= q[3] && q[0] <= A[2] && q[2] >= A[0] : A[k] >= q[0] && A[k] <= q[2] && q[1] <= A[3] && q[3] >= A[1]); // (side k of the box — west, north, east, south — over the square)
+  Sg.inSquares = function (A) { let n = 0; for (const b of G.S.buildings.values()) { const q = Sg.squareOf(b); if (q) for (let k = 0; k < 4; k++) if (crosses(A, k, q)) n++; } return n; };
+  // (and the other way round: how many of the four sides of a lot of n have a wall, standing or planned, where the square of a great
+  // building would be — who looks for the lot of one asks, V.findSite, V.openSite —, since its door may come to any of them)
+  Sg.walledSides = function (x, y, n) {
+    const S = G.S; if (n < 4 || !(S.walls || []).length) return 0; const p = SQUARE(n), plan = S.walls.filter(w => !w.done && w.box && w.box[0] <= x + n + p && w.box[2] >= x - p && w.box[1] <= y + n + p && w.box[3] >= y - p);
+    const has = (x0, y0, x1, y1) => { for (let b = y0; b <= y1; b++) for (let a = x0; a <= x1; a++) { if (!W.inb(a, b)) continue; const i = b * N + a; if ((S.wall[i] && S.wall[i] !== 3) || plan.some(w => w.tiles.includes(i))) return 1; } return 0; };
+    return has(x, y + n, x + n - 1, y + n - 1 + p) + has(x, y - p, x + n - 1, y - 1) + has(x + n, y, x + n - 1 + p, y + n - 1) + has(x - p, y, x - 1, y + n - 1);
+  };
+  function offSquares(s, box) {
+    const own = [], great = []; for (const b of G.S.buildings.values()) { if (inTown(b, s)) own.push(b); const q = Sg.squareOf(b); if (q) great.push([b, q]); }
+    const cx = Math.floor(s.cx), cy = Math.floor(s.cy);
+    // (a line that still holds the town: its heart two tiles in, five of its buildings whole inside)
+    const holds = A => { const w = A[2] - A[0], h = A[3] - A[1]; if (A[0] < 2 || A[1] < 2 || A[2] > N - 3 || A[3] > N - 3 || w < 5 || h < 5 || w > LONG || h > LONG || w + h > AROUND) return false;
+      return cx >= A[0] + 2 && cx <= A[2] - 2 && cy >= A[1] + 2 && cy <= A[3] - 2 && own.filter(b => b.x > A[0] && b.y > A[1] && b.x + b.w - 1 < A[2] && b.y + b.h - 1 < A[3]).length >= 5; };
+    // (one side moved, so that the line crosses fewer squares: the first that does, the buildings in the map's order)
+    const step = (A, m) => { for (const [b, q] of great) for (let k = 0; k < 4; k++) { if (!crosses(A, k, q)) continue;
+      const a = k & 1, low = k < 2, from = a ? b.y : b.x, to = (a ? b.y + b.h : b.x + b.w) - 1;
+      const past = low ? Math.min(from, q[a]) - 2 : Math.max(to, q[a + 2]) + 2, short = low ? q[a + 2] + 1 : q[a] - 1;
+      for (const v of b.set === s.id ? [past, short] : [short]) { const C = A.slice(); C[k] = v; if (holds(C) && Sg.inSquares(C) < m) return C; } }
+      return null; };
+    let A = box; for (let m = Sg.inSquares(A), C; m && (C = step(A, m)); m = Sg.inSquares(A)) A = C;
+    return A;
+  }
   function planWall(s, f, core) {
     const S = G.S;
     // (a town whose heart is inside another town's walls is walled already: what it would raise is a strip outside the other
@@ -278,7 +315,7 @@
     if (Sg.walledIn(W.idx(s.cx, s.cy), { set: s.id, id: Infinity })) return null;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0;
     for (const b of S.buildings.values()) {
-      if (b.set !== s.id || b.type === 'farm' || b.type === 'cemetery' || b.type === 'doca' || b.type === 'ruin' || b.type === 'cercado') continue;
+      if (!inTown(b, s)) continue;
       if (core && G.dist(b.x + b.w / 2, b.y + b.h / 2, s.cx, s.cy) > core) continue;
       x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w - 1); y1 = Math.max(y1, b.y + b.h - 1); n++;
     }
@@ -288,6 +325,7 @@
     x0 -= 2; y0 -= 2; x1 += 2; y1 += 2;
     if (x0 < 2 || y0 < 2 || x1 > N - 3 || y1 > N - 3) { x0 = Math.max(2, x0); y0 = Math.max(2, y0); x1 = Math.min(N - 3, x1); y1 = Math.min(N - 3, y1); }
     if (x1 - x0 > 30 || y1 - y0 > 30 || x1 - x0 < 5 || y1 - y0 < 5) return null;
+    [x0, y0, x1, y1] = offSquares(s, [x0, y0, x1, y1]); // (never across the square of a great building: L-2484)
     const tiles = [];
     const per = perimeter(x0, y0, x1, y1);
     for (const [x, y] of per) {
