@@ -264,6 +264,8 @@
   E.metalNear = (set, f) => { const st = f.stock; return (has(f.id, 'ferro') && ((st.minerio || 0) >= 4 || E.hasMine(set.id, 'ferro'))) || (has(f.id, 'bronze') && ((st.cobre || 0) >= 4 || E.hasMine(set.id, 'cobre'))); };
   E.hasMine = (setId, kind) => { for (const b of E.byType(setId, 'mina')) if (b.ore) { const o = G.S.ores.find(q => q.id === b.ore); if (o && o.kind === kind && o.amt > 0) return true; } return false; };
   const dug = (fid, k) => { for (const s of G.S.settlements.values()) if (s.fac === fid && E.hasMine(s.id, k)) return true; return false; }; // (a mine of the people's gives it already)
+  // (the stuff of the first money a people waits for and has not got: with a batch of it in the store it waits for no mine, for a roof — cashRoof)
+  const lack = f => { const k = f && G.Dinheiro ? G.Dinheiro.espera(f) : null; return k && !G.Dinheiro.pode(f) ? k : null; };
   // the veins a town would open a mine on now, the one it would take first at the head: what the people needs — the gold always; the
   // copper and the tin with the art of the bronze, the iron with the art of the iron, the metal of its money with the art of the coin —,
   // of which it has no store, on ground no roof stands on and its feet reach; the nearest first — each beast people dread that lives by one
@@ -272,7 +274,7 @@
   // money it still waits for, while none of its mines is on it: at the end of the line, behind every gold and copper of the hills, a Rome
   // with sixty of gold in store went forty years without a denarius (L-2415)
   E.veins = function (set, fac) {
-    const S = G.S; const cash = G.Dinheiro ? G.Dinheiro.espera(fac) : null; const L = E.oresNear(set, 22).filter(o => !E.oreTaken(o) && E.oreWanted(fac.id, o.kind) && !E.oreEnough(fac, o.kind) && !S.occ[o.y * N + o.x] && !S.wall[o.y * N + o.x] && W.townReaches(set, o.x, o.y));
+    const S = G.S; const cash = lack(fac); const L = E.oresNear(set, 22).filter(o => !E.oreTaken(o) && E.oreWanted(fac.id, o.kind) && !E.oreEnough(fac, o.kind) && !S.occ[o.y * N + o.x] && !S.wall[o.y * N + o.x] && W.townReaches(set, o.x, o.y));
     if (L.length > 1) { const far = new Map(L.map(o => [o, G.dist(o.x, o.y, set.cx, set.cy) + 3 * G.Vg.haunts(o.x + 0.5, o.y + 0.5)])); L.sort((a, b) => far.get(a) - far.get(b)); }
     if (!cash || !L.some(o => E.ORE_GOOD[o.kind] === cash) || dug(fac.id, cash)) return L;
     return L.filter(o => E.ORE_GOOD[o.kind] === cash).concat(L.filter(o => E.ORE_GOOD[o.kind] !== cash));
@@ -280,16 +282,26 @@
   // (the mine going up on that stuff while none of the people's gives it yet, or null: its timber and its four of stone come before any
   // other work's — village.js, V.workPri and V.stoneFor, L-2415c. Pure)
   E.cashMine = function (f) {
-    const cash = f && G.Dinheiro ? G.Dinheiro.espera(f) : null; if (!cash || dug(f.id, cash)) return null;
+    const cash = lack(f); if (!cash || dug(f.id, cash)) return null;
     for (const o of G.S.ores || []) { const b = o.mine && o.amt > 0 && E.ORE_GOOD[o.kind] === cash ? G.S.buildings.get(o.mine) : null; if (b && b.type === 'mina' && !b.built && G.Village.facOfSet(b.set) === f.id) return b; }
     return null;
   };
   // (and the vein this town would open it on, while no town of its people has it going up — or null: the planner begins it before any other
   // work. A tin mine half dug and four works under way kept the Greeks of the world 2024 six years beside a silver vein nobody had touched)
   E.cashVein = function (set, fac) {
-    const cash = G.Dinheiro ? G.Dinheiro.espera(fac) : null; if (!cash || dug(fac.id, cash) || E.cashMine(fac)) return null;
+    const cash = lack(fac); if (!cash || dug(fac.id, cash) || E.cashMine(fac)) return null;
     for (const o of E.veins(set, fac)) { if (E.ORE_GOOD[o.kind] !== cash) break; if (takes(set, o)) return o; }
     return null;
+  };
+  // (and with that stuff in the store and no house to make the money in, the roof it waits for, with the same turn: b, the one going up that lacks
+  // least, or null, and the type to begin — the last of the houses it may be made in, the one every town raises first. A Rome of thirty, its
+  // workshop lost in a war, held eight of silver for ten years behind a temple short of fifty-three of stone, while its silver mine came before
+  // every other work — L-2415g. Null for everyone else. Pure)
+  E.cashRoof = function (f) {
+    const Di = G.Dinheiro; if (!f || !Di || !Di.espera(f) || !Di.pode(f) || Di.casa(f)) return null;
+    const L = Di.ONDE[Di.do(f).modo]; let b = null, bs = 1e9;
+    for (const q of G.S.buildings.values()) { if (q.built || !L.includes(q.type) || G.Village.facOfSet(q.set) !== f.id) continue; let n = 0; for (const k in q.need) n += q.need[k] || 0; if (n < bs || (n === bs && q.id < b.id)) { bs = n; b = q; } }
+    return { b, type: L[L.length - 1] };
   };
   E.riverNear = function (set, R) {
     if (set._rvDay === G.S.day) return set._rv;
@@ -391,9 +403,9 @@
     for (const r of E.SERVICE) if (o[r] && ask[r] > 0) (k || (k = {}))[r] = Math.min(ask[r], o[r]);
     return k;
   };
-  // (whether that first hand is owed: a mine of the town on the stuff of the money its people waits for, and bread. Village.js counts it among
-  // the trades too, before it deals the rest: L-2415f)
-  E.firstHand = (set, fac) => { const cash = G.Dinheiro && (fac.stock.food || 0) >= G.Village.pop(set.id) * 1.5 ? G.Dinheiro.espera(fac) : null; return !!cash && E.hasMine(set.id, cash); };
+  // (whether that first hand is owed: a mine of the town on the stuff of the money its people waits for, and bread. Village.js asks it too, for a
+  // town with no quarryman nor woodcutter to send down: L-2415f)
+  E.firstHand = (set, fac) => { const cash = (fac.stock.food || 0) >= G.Village.pop(set.id) * 1.5 ? lack(fac) : null; return !!cash && E.hasMine(set.id, cash); };
   E.share = function (out, set, fac, A) {
     const pop = G.Village.pop(set.id); const hungry = (fac.stock.food || 0) < pop * 1.5;
     const capN = Math.floor(A * (hungry ? 0.18 : 0.38));

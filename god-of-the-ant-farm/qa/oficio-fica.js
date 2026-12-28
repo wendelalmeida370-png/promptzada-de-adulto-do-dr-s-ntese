@@ -362,9 +362,13 @@ if (on('x6')) {
   // 21 — Egil, gatherer, the instant asking no gatherer — had taken his trade a day before, and the tavern stood empty the day
   // of the case, as the rule has it: «em 1 dias ninguém tomou o ofício», T-1088)
   for (const c of cases) god(() => { const n = {}; for (const v of adults(o => o.set === c.set.id)) { n[v.role] = (n[v.role] || 0) + 1; if (V.tenure(v) < V.TRADE_MIN) v.roleDay = S.day - V.TRADE_MIN; } for (const r in c.set.ofm) c.set.ofm[r] = n[r] || 0; });
-  const T = watch(); for (const c of cases) god(() => V.kill(c.v, 'sick'));
+  // (and with their bread safe: a town short of it cuts every trade but the fields and the nets, the keeper of its one tavern too — D-102 —, and
+  // the case is the empty post, not the hunger. Hedeby's store stood at 5,03 a head, the mark is 5: one harvest to one side it had its taverner in
+  // an eighth of a day, to the other nobody in a whole one — T-2319b)
+  const pao = () => god(() => { for (const c of cases) { const f = G.Fac.get(c.set.fac); f.stock.food = Math.max(f.stock.food, G.Fac.pop(f.id) * 6); } });
+  const T = watch(); pao(); for (const c of cases) god(() => V.kill(c.v, 'sick'));
   let days = 0; const filled = c => adults(v => v.set === c.set.id && v.role === c.r && v.job === c.b)[0];
-  while (days < 1 && !cases.every(filled)) { T.live(0.125 * DAY); days += 0.125; }
+  while (days < 1 && !cases.every(filled)) { T.live(0.125 * DAY, pao); days += 0.125; }
   for (const c of cases) { const n = filled(c); const e = n && T.log().find(x => x.id === n.id && x.to === c.r);
     ok(`x6 a vaga: ${G.ROLE[c.r][0].toLowerCase()} de ${c.set.name}`, !!n && !!e, n ? `${c.v.name}, a única mão do ofício, morreu; ${n.name} tomou o ofício e o posto em até ${days} dias (${e ? `«${e.why}»: vinha de ${e.from || 'nenhum ofício'}` : 'sem causa dita'})` : `${c.v.name} morreu e em ${days} dias ninguém tomou o ofício (a memória da cidade pede ${Math.round((c.set.ofm[c.r] || 0) * 100) / 100})`); }
   // (and it is the dealing that gives the hand: half of the posts or more taken by one who had another trade, within half a
