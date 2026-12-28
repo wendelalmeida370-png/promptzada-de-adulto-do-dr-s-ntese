@@ -15,7 +15,8 @@ static inline f junta(f a, f b, f k) { f h = k - fabsf(a - b); if (h <= 0) retur
 static inline f cr(f a, f b, f c, f d, f t) { return b + .5f*t*(c - a + t*(2*a - 5*b + 4*c - d + t*(3*(b - c) + d - a))); }
 
 /* how far outside a loft's section a point stands, in that section's own plane: the section t of the way from station j to the next */
-static inline f corte(const f *D, int m, int q, int j, f t, const f *p) { const f *R = D + 12*m, *A = D + 12*j, *C = A + 12; f c[3], u[3], v[3]; for (int k = 0; k < 3; k++) { c[k] = A[k] + t*(C[k]-A[k]); u[k] = A[6+k] + t*(C[6+k]-A[6+k]); v[k] = A[9+k] + t*(C[9+k]-A[9+k]); }
+static inline f corte(const f *D, int m, int q, int j, f t, const f *p) { const f *R = D + 12*m, *A = D + 12*j, *C = A + 12, *Z = j ? A-12 : A, *W = j+2 < m ? C+12 : C; f c[3], u[3], v[3];
+  for (int k = 0; k < 3; k++) { c[k] = cr(Z[k], A[k], C[k], W[k], t); u[k] = cr(Z[6+k], A[6+k], C[6+k], W[6+k], t); v[k] = cr(Z[9+k], A[9+k], C[9+k], W[9+k], t); }  /* (a line broken at each station would be seen on the skin as steps, a hair high, one behind another) */
   f d[3] = { p[0]-c[0], p[1]-c[1], p[2]-c[2] }, x = d[0]*u[0]+d[1]*u[1]+d[2]*u[2], y = d[0]*v[0]+d[1]*v[1]+d[2]*v[2], r = sqrtf(x*x + y*y);
   f g = atan2f(x, y)/6.2831853f; if (g < 0) g += 1; g *= q; int e = (int)g; f w = g - e; if (e >= q) { e = 0; w = 0; } int e0 = (e+q-1)%q, e1 = (e+1)%q, e2 = (e+2)%q;
   f L[4]; for (int k = 0; k < 4; k++) { int o = j-1+k; if (o < 0) o = 0; if (o > m-1) o = m-1; const f *T = R + (long)q*o; L[k] = cr(T[e0], T[e], T[e1], T[e2], w); }
@@ -37,7 +38,7 @@ static f loft(const f *D, int m, int q, const f *p, f k) { f best = 1e9f, prev =
     else { prev = a; continue; }
     prev = a; if (z < best) best = z; }
   /* where the axis bends (its ends dive into the flesh) the planes cross one another beside it, and there one section takes a far point from another at a leap: the distance to the end's sections themselves carries over from one to the other, or a wide joint would show the leap as a dent on the skin */
-  if (k >= .045f && best > .004f) for (int i = 0; i < m; i++) { if (i == 7 && m > 14) i = m-7; const f *s = D + 12*i; f a = fabsf((p[0]-s[0])*s[3] + (p[1]-s[1])*s[4] + (p[2]-s[2])*s[5]); if (a >= best) continue; f z = corte0(D, m, q, i, p); z = z > 0 ? sqrtf(z*z + a*a) : a; if (z < best) best = z; }
+  if (k >= .02f && best > .004f) for (int i = 0; i < m; i++) { if (i == 7 && m > 14) i = m-7; const f *s = D + 12*i; f a = fabsf((p[0]-s[0])*s[3] + (p[1]-s[1])*s[4] + (p[2]-s[2])*s[5]); if (a >= best) continue; f z = corte0(D, m, q, i, p); z = z > 0 ? sqrtf(z*z + a*a) : a; if (z < best) best = z; }
   return best; }
 
 static f ovo(const f *D, const f *p) { f d[3] = { p[0]-D[0], p[1]-D[1], p[2]-D[2] }, a = 0, b = 0; for (int k = 0; k < 3; k++) { const f *e = D + 3 + 4*k; f q = (d[0]*e[0]+d[1]*e[1]+d[2]*e[2])/e[3]; a += q*q; q /= e[3]; b += q*q; } a = sqrtf(a); b = sqrtf(b); return b < 1e-9f ? -D[6] : a*(a-1)/b; }
