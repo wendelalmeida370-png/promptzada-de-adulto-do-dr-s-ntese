@@ -319,7 +319,7 @@
           if (dd < 1.5 || d.t > 12) {
             const n = rob(d, s);
             G.Render && G.Render.shake(0.25);
-            log(n > 0 ? `${d.name} mergulhou sobre ${s.name} e levou ${n >= 2 ? Math.round(n) + ' moedas' : 'o pouco ouro que havia'} nas garras.` : `${d.name} revirou ${s.name} atrás de ouro e não achou nada — o povo ri, de longe.`, 'gold', s.cx, s.cy);
+            log(n > 0 ? `${d.name} mergulhou sobre ${s.name} e levou ${n < 2 ? 'o pouco ouro que havia' : G.Eco.coinage(s.fac) ? G.Moeda.quanto(Math.round(n), G.Fac.get(s.fac)) : 'o ouro do armazém'} nas garras.` : `${d.name} revirou ${s.name} atrás de ouro e não achou nada — o povo ri, de longe.`, 'gold', s.cx, s.cy);
             d.st = 'volta'; d.t = 0;
           }
           break;

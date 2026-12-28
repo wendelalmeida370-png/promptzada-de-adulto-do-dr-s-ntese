@@ -49,7 +49,7 @@
     const r = rulerOf(s.data.fac); const RT = r ? titleOf(s.data.fac, r) : 'trono';
     if (n === 1) {
       yield c.say('p', pick([`Levaram tudo. O cofre, a bandeira, o nome da família.`, `Eles chamam de "tesouro do reino". Eu chamo de roubo.`, `Vinte anos de estrada. E um decreto levou em uma manhã.`]), { style: 'whisper' });
-      if (crew[0]) yield c.say(crew[0], pick([`E o que a gente pode fazer? Eles têm a guarda.`, `Eu tenho três filhos e nenhuma moeda.`, `Falar disso já é perigoso.`]), { style: 'whisper' });
+      if (crew[0]) yield c.say(crew[0], pick([`E o que a gente pode fazer? Eles têm a guarda.`, `Eu tenho três filhos e o pote vazio.`, `Falar disso já é perigoso.`]), { style: 'whisper' });
       c.pose('p', 'point');
       yield c.say('p', pick([`A guarda come o pão que a gente vende. Sem nós, não há pão.`, `Que ${r && r.g === 'f' ? 'a' : 'o'} ${RT} tente governar com os celeiros vazios.`]), { style: 'whisper' });
     } else {

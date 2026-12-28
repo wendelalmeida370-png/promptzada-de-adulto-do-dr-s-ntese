@@ -615,7 +615,7 @@
       });
       if (G.Eco && G.Eco.fairOpen() && tier >= 1) {
         const fb = G.Eco.byType(set.id, 'feira')[0];
-        if (fb) { const [x, y] = G.Village.center(fb); out.push({ key: 'fair:' + fb.id, kind: 'place', score: 44, zoom: 2.3, dur: 11, drift: 1, pos: () => [x, y, 4], alive: () => Sx.buildings.has(fb.id) && G.Eco.fairOpen(), kick: set.name, title: 'Dia de feira', sub: 'barracas, rebanhos, mercadores de fora — e quem regateia cada moeda' }); }
+        if (fb) { const [x, y] = G.Village.center(fb); out.push({ key: 'fair:' + fb.id, kind: 'place', score: 44, zoom: 2.3, dur: 11, drift: 1, pos: () => [x, y, 4], alive: () => Sx.buildings.has(fb.id) && G.Eco.fairOpen(), kick: set.name, title: 'Dia de feira', sub: 'barracas, rebanhos, mercadores de fora — e quem regateia cada preço' }); }
       }
     }
     const pr = Sx.prayer;

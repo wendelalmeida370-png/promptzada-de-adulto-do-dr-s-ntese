@@ -646,7 +646,7 @@
     const o = b.encomenda; const v = P(o.by) || o.fam.map(P).find(Boolean);
     const kept = D.get('h:' + b.id, 'moedas');
     if (kept > EPS) { const to = v ? homeRef(v) || 'p:' + v.id : 'f:' + set.fac; D.move('h:' + b.id, to, 'moedas', kept, { code: 'obra-devolvida', by: v ? v.id : 0, part: true }); }
-    if (v) A.note(v, 'memory', 'A obra da nossa casa nunca começou: as moedas voltaram para nós.', NOTE);
+    if (v) A.note(v, 'memory', 'A obra da nossa casa nunca começou: o dinheiro voltou para nós.', NOTE);
     b.encomenda = null; b.dono = 0;
     if (!b.progress) { G.Village.siteBack(b, 'obra-largada'); G.Village.removeBuilding(b); }
   }

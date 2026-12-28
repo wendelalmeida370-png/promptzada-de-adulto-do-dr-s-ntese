@@ -1382,7 +1382,7 @@
       case 'restock': return t.st < 2 ? `Buscando ${gn(t.k)} no armazém` : `Levando ${gn(t.k)} para ${bn(t.id)}`;
       case 'sell': return t.shady ? 'Vendendo mercadoria desviada' : t.fair ? 'Vendendo na feira' : 'Vendendo no mercado';
       case 'serve': return 'Servindo na taverna';
-      case 'desk': return v.role === 'cobrador' ? 'Contando moedas na coletoria' : 'Escrevendo registros';
+      case 'desk': { const f = G.Fac.ofV(v); return v.role !== 'cobrador' ? 'Escrevendo registros' : f && E.coinage(f.id) ? `Contando ${G.Moeda.nome(2, f)} na coletoria` : 'Contando o tributo na coletoria'; }
       case 'mint': return G.Dinheiro.fazendo(G.Fac.ofV(v), t);
       case 'taxes': return t.k < t.route.length ? 'Cobrando impostos de porta em porta' : 'Levando os impostos à coletoria';
       case 'steal': return t.st < 2 ? 'Esgueirando-se até o armazém' : 'Levando mercadoria roubada';
@@ -1405,11 +1405,13 @@
     const goods = E.KEYS.filter(k => k !== 'moedas' && (st[k] || 0) >= 1).map(k => `<span title="${E.GOODS[k].title}"><i style="background:${E.GOODS[k].col}"></i>${esc(E.GOODS[k].title)} <b>${Math.floor(st[k])}</b></span>`).join('');
     const coin = E.coinage(f.id);
     let homes = 0; for (const h of G.S.buildings.values()) if (h.coin && G.Village.facOfSet(h.set) === f.id) homes += h.coin;
-    const made = Object.keys(L.made || {}).filter(k => L.made[k] >= 1).map(k => `${Math.round(L.made[k])} de ${E.name(k)}`).join(', ');
+    const made = Object.keys(L.made || {}).filter(k => k !== 'moedas' && L.made[k] >= 1).map(k => `${Math.round(L.made[k])} de ${E.name(k)}`).join(', ');
+    // (the money by its own verb and name — «cunhou 18 dracmas», «contou 5 grãos de cacau» —, never «18 de moedas» among the goods)
+    const dec = n => G.Moeda.num(fmt(n)), cunho = (L.made || {}).moedas >= 1 ? `${{ cunha: 'cunhou', pesa: 'pesou', conta: 'contou' }[G.Dinheiro.do(f).modo]} ${G.Moeda.quanto(Math.round(L.made.moedas), f)}` : '';
     const rate = Math.round(E.taxRate(f) * 100);
     return `<div class="rm-eco">${goods ? `<div class="rm-goods">${goods}</div>` : ''}
       <div class="rm-money">${coin ? `${G.Moeda.fig(f, 22)} Tesouro <b>${esc(G.Moeda.quanto(Math.floor(st.moedas), f))}</b> · famílias <b>${Math.floor(homes)}</b> · imposto <b>${rate}%</b>${(g => (g ? ` · ${G.Moeda.fig(g, 22)} também ${esc(g.plural)}` : ''))(G.Moeda.grande(f))}` : `${esc(G.Dinheiro.frase(f))} Tudo vai ao armazém e é repartido${rate ? ` · tributo <b>${rate}%</b>` : ''}`}</div>
-      ${made || L.tax || L.sales ? `<div class="rm-day">Ontem: ${made ? 'produziu ' + esc(made) : 'nenhuma produção de ofício'}${L.tax ? ` · arrecadou ${fmt(L.tax)}` : ''}${L.wages ? ` · pagou ${fmt(L.wages)} em salários` : ''}${L.sales ? ` · vendeu ${fmt(L.sales)}` : ''}${L.stolen ? ` · <em class="neg">${fmt(L.stolen)} roubados</em>` : ''}</div>` : ''}</div>`;
+      ${made || cunho || L.tax || L.sales ? `<div class="rm-day">Ontem: ${made ? 'produziu ' + esc(made) : 'nenhuma produção de ofício'}${cunho ? ` · ${esc(cunho)}` : ''}${L.tax ? ` · arrecadou ${dec(L.tax)}` : ''}${L.wages ? ` · pagou ${dec(L.wages)} em salários` : ''}${L.sales ? ` · vendeu ${dec(L.sales)}` : ''}${L.stolen ? ` · <em class="neg">${dec(L.stolen)} roubados</em>` : ''}</div>` : ''}</div>`;
   };
   const ROLE_OF = b => (G.BDEF[b.type] || {}).role;
   E.buildingHTML = function (b, plink, esc) {
@@ -1435,7 +1437,7 @@
     if (b.type === 'mercado_negro') h += `<div class="doing">${b.raids ? `Já foi batido ${b.raids} ${b.raids > 1 ? 'vezes' : 'vez'} pelos guardas.` : 'Ninguém sabe de nada. Ninguém viu nada.'}</div>`;
     if (G.BDEF[b.type].housing && b.res) {
       const wants = Object.keys(HOUSE_WANTS).map(k => `${E.name(k)} ${fmt(I[k] || 0)}`).join(' · ');
-      h += `<div class="doing">Bem-estar da casa: <b>${Math.round((b.well === undefined ? 0.5 : b.well) * 100)}%</b>${b.coin ? ` · ${fmt(b.coin)} moedas guardadas` : ''}<br><span class="muted">${esc(wants)}${b.pantry ? ` · despensa ${fmt(b.pantry)}` : ''}</span></div>`;
+      h += `<div class="doing">Bem-estar da casa: <b>${Math.round((b.well === undefined ? 0.5 : b.well) * 100)}%</b>${b.coin >= 0.05 ? ` · ${esc(G.Moeda.quanto(fmt(b.coin), G.Fac.ofSet(b.set)))} no pote da casa` : ''}<br><span class="muted">${esc(wants)}${b.pantry ? ` · despensa ${fmt(b.pantry)}` : ''}</span></div>`;
     }
     const inv = E.KEYS.concat(['food', 'wood']).filter(k => (I[k] || 0) >= 1 && !(G.BDEF[b.type].housing && HOUSE_WANTS[k] !== undefined));
     if (inv.length && !G.BDEF[b.type].housing) h += `<div class="doing">Estoque aqui: ${inv.map(k => `<b>${Math.floor(I[k])}</b> ${esc(E.name(k))}`).join(', ')}</div>`;
