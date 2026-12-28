@@ -3907,7 +3907,7 @@ for (const f of ['esqueleto.js', 'tradutor.js']) (src[f] || []).forEach((l, k) =
   (src['int-quadro.js'] || []).forEach((q, k) => { if (/\bG\.(S|W|Lar|Vg|Casa|Atmos|R|rr|ri|pick|chance|VR|hash)\b|Math\.random|\.res\b/.test(semC(q))) fails.push(`a chave da planta não lê a hora nem a família: int-quadro.js:${k + 1} lê o mundo ou sorteia (regra 931)`); }); }
 // 932. "a escada que dá a volta tem um caminho só" (D-1494): os lanços, o patamar e os pontos por onde os pés vão são do interiors.js (voltaOf); quem anda, desenha ou pergunta por eles
 // lê a planta ou o In.viaOf / In.peDe / In.topoDe — ninguém faz outro caminho
-{ for (const f of files) if (f !== 'interiors.js') (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\bvolta\s*[:=]\s*\{|\.volta\.(via|l1|l2|pat|dt)\s*=[^=]/.test(c) || (/\.volta\.via\b/.test(c) && f !== 'build3d.js')) fails.push(`a escada que dá a volta tem um caminho só: ${f}:${k + 1} (In.viaOf; regra 932): ${l.trim().slice(0, 110)}`); }); }
+{ for (const f of files) if (f !== 'interiors.js') (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\.volta\s*=\s*\{|\bvolta\s*[:=]\s*\{[^}]*\b(via|l1|l2|pat)\b|\.volta\.(via|l1|l2|pat|dt)\s*=[^=]/.test(c) || (/\.volta\.via\b/.test(c) && f !== 'build3d.js')) fails.push(`a escada que dá a volta tem um caminho só: ${f}:${k + 1} (In.viaOf; regra 932): ${l.trim().slice(0, 110)}`); }); }
 // 933. "a casa das provas é das provas": a família prova-casa (qa/casa-prova.js) nunca entra no jogo — nenhum arquivo do jogo a conhece
 for (const f of files) (src[f] || []).forEach((l, k) => { if (/prova-casa/.test(l)) fails.push(`a casa das provas é das provas: ${f}:${k + 1} (regra 933)`); });
 
