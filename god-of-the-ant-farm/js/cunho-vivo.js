@@ -149,8 +149,9 @@
       ouro: { cor: [1.0, 0.78, 0.335], dobra: [0.42, 0.125, 0.035], fundo: [0.95, 0.655, 0.235], fosco: 0 },
       cobre: { cor: [0.95, 0.395, 0.195], dobra: [0.075, 0.036, 0.026], fundo: [0.43, 0.135, 0.064], verde: [0.085, 0.255, 0.20], nuvem: 0.36, fosco: 0 },
       barro: { cor: [0.47, 0.275, 0.165], dobra: [0.15, 0.075, 0.042], fundo: [0.41, 0.232, 0.135], nuvem: 0.16, fosco: 1 },
-      pele: { cor: [0.265, 0.100, 0.053], dobra: [0.040, 0.015, 0.010], fundo: [0.145, 0.050, 0.028], nuvem: 0.55, brilho: 0.055, fosco: 0.95 },
-      polpa: { cor: [0.105, 0.034, 0.028], dobra: [0.020, 0.008, 0.008], fundo: [0.070, 0.022, 0.018], nuvem: 0.2, brilho: 0.10, fosco: 0.9 },
+      pele: { cor: [0.262, 0.097, 0.047], dobra: [0.034, 0.012, 0.008], fundo: [0.128, 0.043, 0.023], nuvem: 0.52, brilho: 0.012, liso: 0.22, fosco: 1 },
+      seca: { cor: [0.400, 0.205, 0.112], dobra: [0.080, 0.034, 0.020], fundo: [0.245, 0.110, 0.060], nuvem: 0.35, brilho: 0.008, liso: 0.1, fosco: 1 },
+      polpa: { cor: [0.105, 0.038, 0.034], dobra: [0.018, 0.007, 0.008], fundo: [0.062, 0.021, 0.021], nuvem: 0.35, brilho: 0.030, liso: 0.6, fosco: 1 },
       algodao: { cor: [0.90, 0.835, 0.70], dobra: [0.36, 0.27, 0.17], fundo: [0.83, 0.755, 0.615], nuvem: 0.05, fosco: 1 },
       corda: { cor: [0.60, 0.42, 0.215], dobra: [0.17, 0.095, 0.04], fundo: [0.50, 0.335, 0.165], nuvem: 0.12, fosco: 1 },
       tinta1: { cor: [0.47, 0.040, 0.032], dobra: [0.14, 0.012, 0.012], fundo: [0.40, 0.034, 0.028], nuvem: 0.16, fosco: 1 },
@@ -178,8 +179,8 @@
           const xm = x > 0 ? -1 : 0, xp = x < N - 1 ? 1 : 0;
           const gx = (3 * (H[i + xp + ym] - H[i + xm + ym]) + 10 * (H[i + xp] - H[i + xm]) + 3 * (H[i + xp + yp] - H[i + xm + yp])) / 32 * z, gy = (3 * (H[i + xm + yp] - H[i + xm + ym]) + 10 * (H[i + yp] - H[i + ym]) + 3 * (H[i + xp + yp] - H[i + xp + ym])) / 32 * z; // (Scharr's weights: no direction steeper than another)
           const l = 1 / Math.sqrt(1 + gx * gx + gy * gy); nx[i] = -gx * l; ny[i] = -gy * l; nz[i] = l;
-          // (at the edge of a body in the round it turns away to the side, where the other half of it begins: no slope is asked of the last grains)
-          const we = dorso ? sm(0.985, 0.70, V[i]) : 0; if (we && y > 0 && y < N - 1 && x > 0 && x < N - 1) { const ex = V[i - 1] - V[i + 1], ey = V[i - N] - V[i + N], el = we / (Math.hypot(ex, ey) || 1), X = nx[i] * (1 - we) + ex * el, Y = ny[i] * (1 - we) + ey * el, Z = nz[i] * (1 - we) + 0.10 * we, L = 1 / Math.hypot(X, Y, Z); nx[i] = X * L; ny[i] = Y * L; nz[i] = Z * L; }
+          // (at the edge of a body that is round all about it turns away to the side, where the other half of it begins: no slope is asked of the last grains. What was cut or cast keeps its own bevel to the end)
+          const we = o.redondo ? sm(0.985, 0.70, V[i]) : 0; if (we && y > 0 && y < N - 1 && x > 0 && x < N - 1) { const ex = V[i - 1] - V[i + 1], ey = V[i - N] - V[i + N], el = we / (Math.hypot(ex, ey) || 1), X = nx[i] * (1 - we) + ex * el, Y = ny[i] * (1 - we) + ey * el, Z = nz[i] * (1 - we) + 0.10 * we, L = 1 / Math.hypot(X, Y, Z); nx[i] = X * L; ny[i] = Y * L; nz[i] = Z * L; }
           let s = 0, c = 0; const h0 = H[i]; for (let d = 0; d < 8; d++) { let m = 0; for (let q = 0; q < 8; q++) { const e = ST[d * 8 + q], X = x + e[0], Y = y + e[1]; if (X < 0 || Y < 0 || X >= N || Y >= N) break; const t = (H[Y * N + X] - h0) * z * e[2]; if (t > m) m = t; if (q < 3) c += t; } hor[d][i] = (m > 3.98 ? 255 : m * 64) * (1 - we); let f = m * m / (1 + m * m); if (dorso) { const t = gx * DX[d] + gy * DY[d]; if (t > 0) f = Math.max(0, f - t * t / (1 + t * t)); } s += f; }
           const ao = lerp(1 - s / 8, 1, we), cav = c / 24 * (1 - we), mt = M ? mats[M[i]] : base, fo = mt.fosco;
           // (the wear: what stands over the ground round it, polished by the fingers; the patina: what lies under it)
@@ -188,17 +189,18 @@
           // (old silver: where no finger comes the skin turns gold, then rose, then a steel blue, as a thin film does)
           const tm = mt.tom ? cl(0.10 + 0.85 * sm(0.12, 0.75, 1 - ao) + 0.30 * (g - 0.5) + 0.28 * sm(33, 46, Math.hypot(PX(p, i) - 50, PY(p, i) - 50)) - 0.5 * w, 0, 1) : 0;
           for (let q = 0; q < 3; q++) { let a = lerp(mt.fundo[q], mt.cor[q], fo ? 0.5 + 0.5 * w : 0.2 + 0.8 * Math.max(w, 0.42 * wd)); a = lerp(a, mt.dobra[q], pt); if (v) a = lerp(a, mt.verde[q], v); if (tm) a *= 1 + mt.tom * (filme(tm, q) - 1); (q === 0 ? R : q === 1 ? Gn : B)[i] = a * gr; }
-          oclu[i] = (0.22 + 0.78 * ao) * ao; glo[i] = (0.06 + 0.94 * Math.max(w, 0.7 * wd)) * (1 - pt * 0.8) * (1 - fo * 0.985);
+          oclu[i] = (0.22 + 0.78 * ao) * ao; glo[i] = (0.06 + 0.94 * Math.max(w, 0.7 * wd)) * (1 - pt * 0.8) * (1 - fo * 0.985) * (mt.liso || 1); // (liso: a dry skin is not even as smooth as clay)
           const X = PX(p, i) - CX, Y = PY(p, i) - CY; raio[i] = Math.round((Math.atan2(Y, X) + PI) / (2 * PI) * 255) & 255; lus[i] = (1 - fo) * (1 - pt) * sm(8, 30, Math.hypot(X, Y)) * (0.35 + 0.65 * sm(0.75, 0.97, l)) * (1 - 0.5 * w);
         }
         if ((y & 7) === 7) yield;
       }
+      // (piso: a body meets its other side at the middle of its thickness — no cut goes deeper —, unless something lies behind it: atras)
       // (each row's first and last grain; and all that a light asks of a grain, in three words: where it looks — a cell of the half of the sky, the last bit thrown by the dice so
       // that no band is seen on a smooth cheek —, the sky it sees and its polish; the ray it lies on, its sheen, how much of it there is, how little of a metal it is; its colour)
-      const de = new Int16Array(N), ate = new Int16Array(N), usa = new Uint8Array(NQ * NQ), P1 = new Uint32Array(n), P2 = new Uint32Array(n), P3 = new Uint32Array(n); let alt = 0, matte = 0, metal = 0;
+      const de = new Int16Array(N), ate = new Int16Array(N), usa = new Uint8Array(NQ * NQ), P1 = new Uint32Array(n), P2 = new Uint32Array(n), P3 = new Uint32Array(n), piso = A && !o.atras ? 0 : -120; let alt = 0, baixo = 0, matte = 0, metal = 0;
       for (let y = 0; y < N; y++) {
         let a = N, z1 = -1; for (let x = 0, i = y * N; x < N; x++, i++) {
-          const al = A ? Math.round(cl(A[i], 0, 1) * 255) : 255; if (!al) continue; if (x < a) a = x; z1 = x; if (H[i] > alt) alt = H[i]; const t = M ? mats[M[i]] : base, fo = Math.round(t.fosco * 255); if (fo) matte = 1; if (fo < 255) metal = 1;
+          const al = A ? Math.round(cl(A[i], 0, 1) * 255) : 255; if (!al) continue; if (x < a) a = x; z1 = x; if (H[i] > alt) alt = H[i]; if (H[i] < baixo && baixo > piso) baixo = Math.max(H[i], piso); const t = M ? mats[M[i]] : base, fo = Math.round(t.fosco * 255); if (fo) matte = 1; if (fo < 255) metal = 1;
           const e = 0.5 / Math.sqrt(1 + nz[i]), u = cl(((nx[i] * e + 0.5) * NQ + hash(i * 3 + 1) - 0.5) | 0, 0, NQ - 1), v = cl(((ny[i] * e + 0.5) * NQ + hash(i * 3 + 2) - 0.5) | 0, 0, NQ - 1), c = v * NQ + u; usa[c] = 1;
           const sh = t.brilho ? t.brilho : fo ? 0.06 : lus[i]; // (of a thing that is no metal: the sheen of a seed's skin)
           P1[i] = (c | Math.round(oclu[i] * 511) << 14 | Math.round(cl(glo[i], 0, 1) * 511) << 23) >>> 0; P2[i] = (raio[i] | Math.round(cl(sh, 0, 1) * 255) << 8 | al << 16 | fo << 24) >>> 0;
@@ -206,12 +208,14 @@
         } de[y] = a; ate[y] = z1; if ((y & 7) === 7) yield;
       }
       const U = []; for (let c = 0; c < NQ * NQ; c++) if (usa[c]) U.push(c);
-      // (the outline: which way it looks, for the grains near it)
-      const nor = new Int16Array(n); if (A) { for (let y = 2; y < N - 2; y++) { for (let x = 2, i = y * N + 2; x < N - 2; x++, i++) { if (A[i] <= 0 || (A[i - 2] > 0 && A[i + 2] > 0 && A[i - 2 * N] > 0 && A[i + 2 * N] > 0)) continue; nor[i] = Math.round(Math.atan2(V[i - N] - V[i + N], V[i - 1] - V[i + 1]) / PI * 32767); } if ((y & 63) === 63) yield; } }
+      // (the outline: which way it looks, for the grains near it; the last bit says whether the thing is round there — its two sides close over the edge — or has a wall between them)
+      const nor = new Int16Array(n); if (A) { for (let y = 2; y < N - 2; y++) { for (let x = 2, i = y * N + 2; x < N - 2; x++, i++) { if (A[i] <= 0 || (A[i - 2] > 0 && A[i + 2] > 0 && A[i - 2 * N] > 0 && A[i + 2 * N] > 0)) continue; nor[i] = (Math.round(Math.atan2(V[i - N] - V[i + N], V[i - 1] - V[i + 1]) / PI * 16383) || 1) * 2 | (o.redondo || p.R && p.R[i] ? 1 : 0); } if ((y & 63) === 63) yield; } }
+      // (the last two grains before the edge look where the ones behind them look: there the slope falls into the void, and it would be a dark thread between the face and the rim)
+      if (A && !o.redondo) for (let i = 0; i < n; i++) { const t = nor[i] / 32767 * PI; if (!nor[i]) continue; const j = i - Math.round(Math.cos(t) * 3) - Math.round(Math.sin(t) * 3) * N; if (j < 0 || j >= n || nor[j] || A[j] <= 0) continue; P1[i] = P1[j]; P2[i] = (P2[i] & 0xff0000 | P2[j] & 0xff00ffff) >>> 0; P3[i] = P3[j]; for (let q = 0; q < 8; q++) hor[q][i] = hor[q][j]; }
       // (the rim, seen when the piece tips: how the hammer left it, by the angle)
       const aro = new Float32Array(1024); for (let j = 0; j < 512; j++) { const t = j / 512 * 2 * PI, x = Math.cos(t), y = Math.sin(t); aro[j * 2] = 0.88 + 0.12 * grao(x * 7 + 40, y * 7 + 40, seed) + 0.05 * grao(x * 26 + 90, y * 26 + 90, seed + 1); aro[j * 2 + 1] = 0.15 * grao(x * 8 + 60, y * 8 + 60, seed + 2) + 0.02 * grao(x * 27 + 60, y * 27 + 60, seed + 3); }
-      const Q = new Int16Array(n); for (let i = 0; i < n; i++) Q[i] = A && Math.round(cl(A[i], 0, 1) * 255) === 0 ? NADA : Math.round(cl(H[i], -120, 120) * 256); const c3 = q => (cl(lerp(base.fundo[q], base.cor[q], 0.55) / COR, 0, 1));
-      return { N, k, T: o.T || 0, corpo: dorso ? 1 : 0, camadas: o.camadas || 0, sala: dorso ? 1 : 0, metalAro: (Math.round(c3(0) * 2047) | Math.round(c3(1) * 2047) << 11 | Math.round(c3(2) * 1023) << 22) >>> 0, H: Q, P1, P2, P3, hor, de, ate, alt, matte, metal, usa: Uint16Array.from(U), aro, nor };
+      const Q = new Int16Array(n); for (let i = 0; i < n; i++) Q[i] = A && Math.round(cl(A[i], 0, 1) * 255) === 0 ? NADA : Math.round(cl(H[i], piso, 120) * 256); const c3 = q => (cl(lerp(base.fundo[q], base.cor[q], 0.55) / COR, 0, 1));
+      return { N, k, T: o.T || 0, corpo: dorso ? 1 : 0, camadas: o.camadas || 0, redondo: o.redondo ? 1 : 0, sala: dorso ? 1 : 0, metalAro: (Math.round(c3(0) * 2047) | Math.round(c3(1) * 2047) << 11 | Math.round(c3(2) * 1023) << 22) >>> 0, H: Q, P1, P2, P3, hor, de, ate, alt, baixo, matte, metal, usa: Uint16Array.from(U), aro, nor };
     }
     // ------------------------------ the light ------------------------------
     // The room stands still and the piece turns in it. What a metal sees where it looks: a broad window up on the left, the grey of the walls, a tall narrow window far on
@@ -263,8 +267,8 @@
       const g = (w - 0.76) * 5.2, e = (SALA[q.sala][r <= -1 ? 0 : r >= 1 ? TB : ((r * 0.5 + 0.5) * TB) | 0] + (w > 0.2 ? 0.62 / (1 + g * g * g * g) + 0.13 * (w - 0.2) : 0)) * (0.66 + 0.22 * z) * q.aro[j * 2]; let q1 = a * -0.9375 + 1; const lb = 0.0625 / (q1 * q1) * 0.16; q1 = b * -0.9744 + 1; const l = (e + lb + 0.0256 / (q1 * q1) * 0.05) * fr; poeCor((p3 & 2047) * l * E1, ((p3 >>> 11) & 2047) * l * E1, (p3 >>> 22) * l * E2);
     }
     const larg = (x, F) => (F.x00 + (F.s > 0 ? x : F.q.N - 1 - x) * F.xa) >> 12; // (where a column of the drawing falls, before its height carries it)
-    // a run of grains begins at x: what comes before it (what the other side of a round thing shows past the edge, then the rim). → how far the row has reached
-    function comeca(F, y, x, X, h, prim) {
+    // a run of grains begins at x, with the grain g: what comes before it (what the other side of a round thing shows past the edge, then the rim). → how far the row has reached
+    function comeca(F, y, x, X, h, prim, g) {
       const q = F.q, r = F.r, N = q.N, de = q.de, ate = q.ate, s = F.s, hx = F.hx, vx = FA.v[0], vy = FA.v[1]; let st = X - hx, n = F.n; const n0 = n;
       if (F.aba && prim) { // (a struck piece: the rim from the one face to the other, which a nod carries over several rows of the drawing. The last grain of the outline is only partly there: the rim goes on to where the metal is)
         const zt = h / 256 + F.T, e = zt + F.Tb, m = Math.min(500, Math.max(1, Math.ceil(e * F.bx)));
@@ -272,21 +276,22 @@
       } else if (F.volta) {
         const RH = r.H, t = y * N + N - 1, lim = Math.min(240, Math.ceil(F.bx * r.alt / Math.max(0.03, F.ax)) + 2); let xo = x; for (let j = 0; j < 7 && RH[t - xo] === NADA && xo + s >= 0 && xo + s < N; j++) xo += s; if (RH[t - xo] === NADA) xo = x; else for (let j = 0; j < 7 && xo - s >= 0 && xo - s < N && RH[t - xo + s] !== NADA; j++) xo -= s;
         const hb = RH[t - xo] === NADA ? 0 : RH[t - xo], fundo = larg(xo, F) - hx - (Math.imul(hb, F.xz) >> 10) | 0; let xm = -1, best = fundo; for (let j = 0, xb = xo; j < lim && xb >= 0 && xb < N && RH[t - xb] !== NADA; j++, xb += s) { const X1 = larg(xb, F) - hx - (Math.imul(RH[t - xb], F.xz) >> 10); if (X1 < best) { best = X1; xm = xb; } }
-        if (best < st) st = best; if (xm >= 0) for (let xb = xm; ; xb -= s) { const i = t - xb; GI[n] = i; cores(r, FB, F.fr, n, n + 1); GV[n] |= 0xff0000; GI[n] = -1; GE[n++] = larg(xb, F) - hx - (Math.imul(RH[i], F.xz) >> 10) | 0; if (xb === xo) break; }
-        const esp = X - hx - fundo; if (esp > 40) { const m = Math.min(300, Math.ceil(esp / 256)), i = y * N + x; for (let j = 1; j <= m; j++) { beira(q, FA, i, (j - 0.5) / m * 2 - 1, F.fr); GE[n] = fundo + esp * j / m | 0; GR[n] = CR; GV[n] = CV; GI[n++] = -1; } }
+        if (best < st) st = best; if (xm >= 0) for (let xb = xm; ; xb -= s) { const i = t - xb; GI[n] = i; cores(r, FB, F.fr, n, n + 1); GV[n] |= 0xff0000; GI[n] = -2; GE[n++] = larg(xb, F) - hx - (Math.imul(RH[i], F.xz) >> 10) | 0; if (xb === xo) break; }
+        const esp = X - hx - fundo; const i = q.H[y * N + x] === NADA ? g : y * N + x; if (esp > 40 && !(q.nor[i] & 1)) { const m = Math.min(300, Math.ceil(esp / 256)); for (let j = 1; j <= m; j++) { beira(q, FA, i, (j - 0.5) / m * 2 - 1, F.fr); GE[n] = fundo + esp * j / m | 0; GR[n] = CR; GV[n] = CV; GI[n++] = -1; } }
       }
-      let mx = F.mx < st ? st : F.mx; if (mx < 0) mx = 0; let k = n0; for (let j = n0; j < n; j++) { const e = GE[j]; if (e <= mx) continue; GA[k] = mx; GE[k] = e; GR[k] = GR[j]; GV[k] = GV[j]; GI[k++] = -1; mx = e; } F.n = k; F.mx = mx;
+      let mx = F.mx < st ? st : F.mx; if (mx < 0) mx = 0; let k = n0; for (let j = n0; j < n; j++) { const e = GE[j]; if (e <= mx) continue; GA[k] = mx; GE[k] = e; GR[k] = GR[j]; GV[k] = GV[j]; GI[k++] = GI[j]; mx = e; } F.n = k; F.mx = mx;
     }
     // the grains of row y, when the piece does not nod
     function fila(F, y) {
       const q = F.q, N = q.N, H = q.H, s = F.s, xa = F.xa, xz = F.xz, hx = F.hx, tz = F.tz, x0 = q.de[y], x1 = q.ate[y]; let i = y * N + (s > 0 ? x0 : x1) | 0, xq = F.x00 + (s > 0 ? x0 : N - 1 - x1) * xa | 0, n = 0, mx = 0, corre = false, prim = true;
       for (let m = x1 - x0; m >= 0; m--, i = i + s | 0, xq = xq + xa | 0) {
         const h = H[i]; if (h === NADA) { corre = false; continue; } const X = (xq >> 12) + tz + (Math.imul(h, xz) >> 10) | 0, e = X + hx | 0;
-        if (!corre) { corre = true; F.n = n; F.mx = mx; comeca(F, y, i - y * N, X, h, prim); n = F.n; mx = F.mx; prim = false; }
+        if (!corre) { corre = true; F.n = n; F.mx = mx; comeca(F, y, i - y * N, X, h, prim, i); n = F.n; mx = F.mx; prim = false; }
         if (e <= mx) continue; GI[n] = i; GA[n] = mx; GE[n] = e; n++; mx = e;
       } return n;
     }
-    // … and when it nods: the height carries a grain up or down as well, so that each place asks which row of the drawing shows there; past the outline, the rim
+    // … and when it nods: the height carries a grain up or down as well, so that each place asks which row of the drawing shows there; past the outline, the rim (of a body, whose two
+    // sides meet at the middle of its thickness, the wall goes down to there and no further: what lies lower is another thing, behind it)
     function filaNod(F, y) {
       const q = F.q, N = q.N, n2 = N * N, H = q.H, s = F.s, by = F.by, yz = by / 256, np = F.np, e2 = F.T + F.Tb, off0 = F.off0, ra = F.ra, rb = F.rb; let x0 = q.de[y], x1 = q.ate[y]; for (let j = Math.max(0, y - rb); j <= y - ra && j < N; j++) { if (q.de[j] < x0) x0 = q.de[j]; if (q.ate[j] > x1) x1 = q.ate[j]; }
       // (off: how many rows the height carries what is seen here. From the neighbour's, up while the metal still stands over the eye's way, or down until it does)
@@ -294,10 +299,11 @@
       for (let m = x1 - x0, x = s > 0 ? x0 : x1, xq = F.x00 + (s > 0 ? x : N - 1 - x) * F.xa | 0; m >= 0; m--, x = x + s | 0, xq = xq + F.xa | 0) {
         const i0 = o1 + x | 0; let j = i0 - Math.imul(off, N) | 0, h = j >= 0 && j < n2 ? H[j] : NADA, zp = -1;
         if (h !== NADA && (h * yz + tb - off) * up >= -0.5) { for (;;) { const j2 = j - up * N | 0, h2 = j2 >= 0 && j2 < n2 ? H[j2] : NADA; if (h2 === NADA) { if (np && (h * yz + tb - off) * up > 0.75) zp = 0; break; } if ((h2 * yz + tb - off - up) * up < -0.5) break; j = j2; h = h2; off = off + up | 0; } }
-        else { let fora = h === NADA; for (;;) { if ((off - fim) * up <= 0) { j = -1; break; } off = off - up | 0; j = i0 - Math.imul(off, N) | 0; h = j >= 0 && j < n2 ? H[j] : NADA; if (h === NADA) { fora = true; continue; } if ((h * yz + tb - off) * up >= -0.5) { if (fora && np && (h * yz + tb - off) * up > 0.75) zp = 0; break; } fora = false; } if (j < 0) { off = off0; corre = false; continue; } }
+        else { let fora = h === NADA; for (;;) { if ((off - fim) * up <= 0) { j = -1; break; } off = off - up | 0; j = i0 - Math.imul(off, N) | 0; h = j >= 0 && j < n2 ? H[j] : NADA; if (h === NADA) { fora = true; continue; } if ((h * yz + tb - off) * up >= -0.5) { if (fora && (h * yz + tb - off) * up > 0.75) { if (np) zp = 0; else if (off * up < 0) continue; } break; } fora = false; } if (j < 0) { off = off0; corre = false; continue; } }
         if (zp === 0) zp = Math.min(1, Math.max(0, (F.T - off / by) / e2)); // (below the brink: the rim, and how far down it)
+        else if ((h * yz + tb - off) * up > 1.5) { if (corre) h = (off - tb) / yz | 0; const d = j + up * N | 0; if (d >= 0 && d < n2 && H[d] !== NADA) j = d; } // (below the brink of what has no rim, or of a thing that lies on another: its own side, at the height where the eye meets it — but where the row begins: comeca lays the whole side there)
         const X = zp >= 0 ? (xq >> 12) + ((F.T - e2 * zp) * F.bx * 256 | 0) | 0 : (xq >> 12) + F.tz + (Math.imul(h, F.xz) >> 10) | 0, e = X + F.hx | 0;
-        if (!corre) { corre = true; F.n = n; F.mx = mx; comeca(F, y, x, X, zp >= 0 ? 0 : h, prim); n = F.n; mx = F.mx; prim = false; }
+        if (!corre) { corre = true; F.n = n; F.mx = mx; comeca(F, y, x, X, zp >= 0 ? 0 : h, prim, j); n = F.n; mx = F.mx; prim = false; }
         if (e <= mx) continue; if (zp >= 0) { beira(q, FA, j, 1 - 2 * zp, F.fr); GR[n] = CR; GV[n] = CV; GI[n] = -1; } else GI[n] = j; GA[n] = mx; GE[n] = e; n++; mx = e;
       } return n;
     }
@@ -319,31 +325,38 @@
     function beiras(F, n) { const v = FA.v, nor = F.q.nor, junta = F.aba || F.volta; for (let j = 0; j < n; j++) { const g = GV[j], al = g >>> 16; if (al === 255) continue; const i = GI[j], t = i < 0 ? 0 : nor[i] * (PI / 32767); if (i >= 0 && junta && Math.cos(t) * v[0] + Math.sin(t) * v[1] > 0.02) { GV[j] = (g & 255) | 0xff0000; continue; } const c = GR[j]; GR[j] = ((c & 255) * al * I2 | 0) | ((c >>> 16) * al * I2 | 0) << 16; GV[j] = ((g & 255) * al * I2 | 0) | al << 16; } }
     // a place of the page not wholly covered: the colour is the mean of what covers it
     const meia = (c, g) => { const a = g >>> 24; if (a < 2) return 0; const f = 255 / ((g >>> 16) / 256) / 256; return (a << 24 | Math.min(255, (c >>> 16) * f) << 16 | Math.min(255, (g & 65535) * f) << 8 | Math.min(255, (c & 65535) * f)) >>> 0; };
-    // the grains laid in their row of the page, from place od on, dir the way it runs
-    function deita(out, od, dir, n, N) {
+    // the grains laid in their row of the page, from place od on, dir the way it runs. pulo: a grain drawn out wider than this is a cliff — one thing standing over another, the coil
+    // over the tablet —, and what is seen there is the side of the one that stands, going into the dark at its foot, never a blend of the two (nor: the outline's own grains are the foot of no
+    // cliff: there the thing itself rises)
+    function deita(out, od, dir, n, N, pulo, nor) {
       let p = -1, c = 0, g = 0; for (let j = 0; j < n; j++) {
-        let a = GA[j]; const e = GE[j], cr = GR[j], cv = GV[j], a0 = a, ing = e - a > 384 && j > 0 && GI[j] >= 0 && GI[j - 1] >= 0 && GI[j] % N - GI[j - 1] % N === dir; // (ing: a steep side, drawn out by the turn: it goes from the colour of its foot to that of its top)
+        let a = GA[j], e = GE[j], cr = GR[j], cv = GV[j], pr = 0, pv = 0; const a0 = a, ing = e - a > 384 && j > 0 && GI[j] >= 0 && (GI[j - 1] === -2 || GI[j - 1] >= 0 && GI[j] % N - GI[j - 1] % N === dir); // (ing: a steep side, drawn out by the turn: it goes from the colour of its foot to that of its top)
+        if (ing) {
+          pr = GR[j - 1]; pv = GV[j - 1]; let z = j, w = e - a; while (z < j + 2 && z + 1 < n && GI[z + 1] >= 0 && GE[z + 1] - GA[z + 1] > 384) { z++; if (GE[z] - GA[z] > w) w = GE[z] - GA[z]; }
+          if (w > pulo && GI[j - 1] >= 0 && !nor[GI[j - 1]]) { const t = z + 1 < n && GI[z + 1] >= 0 ? z + 1 : z; j = z; e = GE[z]; cr = GR[t]; cv = GV[t]; pr = (cr >>> 1) & 0x7f007f; pv = (cv >>> 1) & 0x7f | cv & 0xff0000; }
+        }
         while (a < e) { const u = a >> 8; if (u !== p) { if (p >= 0) out[od + Math.imul(dir, p)] = (g >>> 24) === 255 ? (0xff000000 | ((c >>> 8) & 0xff00ff) | (g & 0xff00)) >>> 0 : meia(c, g); p = u; c = 0; g = 0; } const u1 = (u + 1) << 8, f = (e < u1 ? e : u1) - a | 0;
-          if (ing) { const t = ((a + f / 2 - a0) * 256 / (e - a0)) | 0, w = 256 - t; c = c + Math.imul((Math.imul(GR[j - 1], w) + Math.imul(cr, t)) >>> 8 & 0xff00ff, f) | 0; g = g + Math.imul((Math.imul(GV[j - 1], w) + Math.imul(cv, t)) >>> 8 & 0xff00ff, f) | 0; } else { c = c + Math.imul(cr, f) | 0; g = g + Math.imul(cv, f) | 0; } a = a + f | 0; }
+          if (ing) { const t = ((a + f / 2 - a0) * 256 / (e - a0)) | 0, w = 256 - t; c = c + Math.imul((Math.imul(pr, w) + Math.imul(cr, t)) >>> 8 & 0xff00ff, f) | 0; g = g + Math.imul((Math.imul(pv, w) + Math.imul(cv, t)) >>> 8 & 0xff00ff, f) | 0; } else { c = c + Math.imul(cr, f) | 0; g = g + Math.imul(cv, f) | 0; } a = a + f | 0; }
       }
       if (p >= 0) out[od + Math.imul(dir, p)] = (g >>> 24) === 255 ? (0xff000000 | ((c >>> 8) & 0xff00ff) | (g & 0xff00)) >>> 0 : meia(c, g); return p;
     }
     // q, r: the bakes of the two faces (r may be missing); a: the turn (within a quarter of one from the face q: beyond it the caller gives the other face); b0: the nod; out: a
     // Uint32Array of W × N (W: N + 2 margem(q, r)), what is not the thing left clear.
     // → { sx, sy, sh, x0, x1 }: how the page draws it: x' = sx x, y' = sh x + sy y, about the middle; the columns that were touched. o.campo: 0 or 1, only the even rows or the odd
-    // ones: between two breaths of a piece at rest nothing moves by a tenth of a place, and half of the work shows it as well as the whole
-    const SAI = { sx: 1, sy: 1, sh: 0, x0: 0, x1: 0 }, LARGO = 1.35, margem = (q, r) => Math.ceil((Math.max(q.alt, r ? r.alt : 0) + q.T + 0.5) * q.k * 0.92) + 2;
+    // ones: between two breaths of a piece at rest nothing moves by a tenth of a place, and half of the work shows it as well as the whole; 2: the even rows, one under the other, a
+    // picture of half the height that the page draws twice as tall — of a thing that flies past nobody counts the rows
+    const SAI = { sx: 1, sy: 1, sh: 0, x0: 0, x1: 0 }, LARGO = 1.35, margem = (q, r) => Math.ceil((Math.max(q.alt, -q.baixo, r ? r.alt : 0, r ? -r.baixo : 0) + q.T + 0.5) * q.k * 0.92) + 2;
     function vira(q, r, a, b0, out, W, o) {
       const F = V0, N = q.N, k = q.k, ca = Math.max(0.0005, Math.cos(a)), sa = Math.sin(a), b = b0 * ca, cb = Math.cos(b), sb = Math.sin(b), g = Math.min(1 / ca, LARGO), ax = ca * g, bx = Math.abs(sa) * g * k, by = -sb / (ca * cb) * k, L0 = o && o.luz || LUZ.chave, v = FA.v;
       // (the room, told in the frame of each face)
       v[0] = 0; v[1] = 0; v[2] = 1; for (let j = 0; j < 3; j++) { v[3 + j] = LUZ.ceu[j]; v[6 + j] = LUZ.fenda[j]; v[9 + j] = L0[j]; v[15 + j] = LUZ.fria[j]; } uni(v, 15); for (let j = 0; j < 18; j += 3) { if (j === 12) continue; const x = v[j], y = v[j + 1], z = v[j + 2], y1 = y * cb + z * sb, z1 = z * cb - y * sb; v[j] = x * ca - z1 * sa; v[j + 1] = y1; v[j + 2] = x * sa + z1 * ca; }
       const volta = !!(r && r.corpo && bx > 0.02 * k); if (volta) for (let j = 0; j < 18; j += 3) { FB.v[j] = -v[j]; FB.v[j + 1] = v[j + 1]; FB.v[j + 2] = -v[j + 2]; } mira(FA, q); if (volta) mira(FB, r);
-      const passo = o && o.campo >= 0 ? 2 : 1; if (passo === 1) out.fill(0); SAI.sx = 1 / g; SAI.sy = cb; SAI.sh = sa * sb / (g * ca);
+      const campo = o && o.campo >= 0 ? o.campo : -1, passo = campo < 0 ? 1 : 2, junto = campo === 2 ? 1 : 0; if (passo === 1) out.fill(0); SAI.sx = 1 / g; SAI.sy = cb; SAI.sh = sa * sb / (g * ca);
       // (xa: a step of the drawing, in 2^20ths of a place; xz: what a unit of height carries a grain; tz: the half of the thickness)
       const nod = Math.abs(by) > 0.045; F.q = q; F.r = r; F.W = W; F.s = sa >= 0 ? 1 : -1; F.T = q.T; F.Tb = r ? r.T : q.T; F.fr = o && o.forca || 1; F.ax = ax; F.bx = bx; F.by = nod ? by : 0; F.xa = Math.round(ax * 1048576) | 0; F.xz = Math.round(bx * 1024) | 0; F.tz = Math.round(q.T * bx * 256) | 0; F.hx = Math.round(ax * 128) | 0; F.x00 = (Math.round((W / 2 - N / 2 * ax) * 1048576) + (F.xa >> 1)) | 0; F.aba = q.T > 0 && bx > 0.01; F.volta = volta;
-      if (nod) { const so = Math.round((q.alt + q.T) * by), d = Math.round(-(q.T ? F.Tb : 0) * by); F.ra = Math.min(so, d, 0) | 0; F.rb = Math.max(so, d, 0) | 0; F.np = q.T ? Math.ceil((q.T + F.Tb) * Math.abs(by)) | 0 : 0; F.off0 = Math.round(q.T * by) | 0; }
-      const s = F.s, dir = s > 0 ? 0 : W - 1; let c0 = W, c1 = -1;
-      for (let y = passo === 2 ? o.campo : 0; y < N; y += passo) { if (passo === 2) out.fill(0, y * W, y * W + W); if (!nod && q.ate[y] < q.de[y]) continue; const n = nod ? filaNod(F, y) : fila(F, y); if (!n) continue; cores(q, FA, F.fr, 0, n); beiras(F, n); const p1 = deita(out, y * W + dir, s, n, N), p0 = GA[0] >> 8, d0 = s > 0 ? p0 : W - 1 - p1, d1 = s > 0 ? p1 : W - 1 - p0; if (d0 < c0) c0 = d0; if (d1 > c1) c1 = d1; }
+      if (nod) { const so = Math.round((q.alt + q.T) * by), d = Math.round((q.T ? Math.min(q.baixo, -F.Tb) : q.baixo) * by); F.ra = Math.min(so, d, 0) | 0; F.rb = Math.max(so, d, 0) | 0; F.np = q.T ? Math.ceil((q.T + F.Tb) * Math.abs(by)) | 0 : 0; F.off0 = Math.round(q.T * by) | 0; }
+      const s = F.s, dir = s > 0 ? 0 : W - 1, pulo = Math.round(1970 * bx / k); let c0 = W, c1 = -1;
+      for (let y = campo === 1 ? 1 : 0; y < N; y += passo) { const od = (y >> junto) * W; if (passo === 2) out.fill(0, od, od + W); if (!nod && q.ate[y] < q.de[y]) continue; const n = nod ? filaNod(F, y) : fila(F, y); if (!n) continue; cores(q, FA, F.fr, 0, n); beiras(F, n); const p1 = deita(out, od + dir, s, n, N, pulo, q.nor), p0 = GA[0] >> 8, d0 = s > 0 ? p0 : W - 1 - p1, d1 = s > 0 ? p1 : W - 1 - p0; if (d0 < c0) c0 = d0; if (d1 > c1) c1 = d1; }
       SAI.x0 = c0; SAI.x1 = c1; return SAI;
     }
     // a face at rest, or tipped a little: straight from its own drawing. out: N × N
@@ -615,7 +628,7 @@
           placa(b, ret(29.6, 50.4, 70.4, 54.4), 3.4, { r: 1.2, h: 1.0 }); for (let j = 0; j < 9; j++) conta(b, 32.8 + j * 4.3, 52.4, 0.8, 0.9); placa(b, [[30, 50.6, 1], [31, 47.2], [40, 46], [50, 45.8], [60, 46], [69, 47.2], [70, 50.6, 1]], 3.0, { r: 2.6, h: 1.8 }); cava(b, [[31.4, 49.4], [50, 48.4], [68.6, 49.4]], 0.35, 0.45); for (const s of [-1, 1]) for (let j = 0; j < 4; j++) vara(b, [[50 + s * (19.4 + j * 0.2) - s * j * 0.7, 54.4], [50 + s * (19.8 + j * 0.3) - s * j * 0.7, 58.6]], 0.4, 2.2); yield;
           yield* coroa(b, 50, 32, 9.8, 2.0, { n: 7, l: 5.6, w: 1.45, abre: 0.02 }, d); } },
       // the great work: its own form seen from the front, cut in five planes. fachada: { w, h, els }, in metres from the middle of its foot
-      *obra(b, m, q, d, S) { const g = q.povo === 'grego', F = q.job.fachada, H = b.H, Rm = g ? 40.4 : 36.8, fora = []; for (const E of F.els) { const [k, , ...a] = E; if (k === 'q' || k === 'f' || k === 't') fora.push(...a[0]); else if (k === 'c') fora.push([a[0], a[2]]); else if (k === 'm') fora.push([a[0], a[2]], [a[0] + a[3] * 0.7, a[1] + (a[2] - a[1]) * 0.7]); else if (k === 'd' || k === 'e') fora.push([a[0], a[1] + a[2]]); else if (k === 'A') fora.push([a[0], a[1] * 0.3], [a[0] * 0.7, a[1] * 0.08], [a[0], a[2] + a[1] * 0.6], [a[0] * 0.7, a[2] + a[1] * 0.94]); else fora.push([a[0], a[1]], [a[2], a[3]], [a[0], a[3]]); }
+      *obra(b, m, q, d, S) { const g = q.povo === 'grego', F = q.job.fachada, H = b.H, Rm = g ? 40.4 : 36.8, fora = []; for (const E of F.els) { const [k, , ...a] = E; if (k === 'q' || k === 'f' || k === 't') fora.push(...a[0]); else if (k === 'c') fora.push([a[0], a[2]]); else if (k === 'm') fora.push([a[0], a[2]], [a[0] + a[3] * 0.7, a[1] + (a[2] - a[1]) * 0.7]); else if (k === 'd' || k === 'e') fora.push([a[0], a[1] + a[2]]); else if (k === 'A') fora.push([a[0], a[1] * 0.3], [a[0] * 0.7, a[1] * 0.08], [a[0], a[2] + a[1] * 0.6], [a[0] * 0.7, a[2] + a[1] * 0.94]); else if (k === 'T') { const [R, , yc, t, up, , , An] = a, h = yc + An[An.length - 1][1] * up; fora.push([R, 0], [R, h], [R * 0.87, h + R * 0.5 * t], [R * 0.5, h + R * 0.87 * t], [0, h + R * t]); } else fora.push([a[0], a[1]], [a[2], a[3]], [a[0], a[3]]); }
         // (as large as the field lets it: its feet and its shoulders inside the ring; its ground line where that asks for it)
         let e = 0, y0 = 70; for (let f = 15; f <= 26; f += 0.5) { let s = 1e3; for (const [x, y] of fora) { const q2 = x * x + y * y; if (q2 < 0.01) continue; const D = f * f * y * y - q2 * (f * f - Rm * Rm); s = Math.min(s, (f * y + Math.sqrt(Math.max(0, D))) / q2); } if (s > e) { e = s; y0 = 50 + f; } } const topo = y0 - F.h * e;
         yield* exergo(m, y0, S, d, y0 > 71 ? 3 : 4, F.els[0][0] === 'A'); if (g) { if (topo > 24) yield* coroa(b, 50, 50, 38.4, 0.9, { n: topo > 32 ? 9 : 7, de: topo > 32 ? 1.62 : 1.95, bagas: 1 }, d); } else { const l = Math.asin(cl((y0 - 55.5) / 37.4, -1, 1)) * 180 / PI; b.leg = [[180 - l, 360 + l, Math.round((180 + 2 * l) / 16), 37.4]]; }
@@ -629,11 +642,20 @@
           else if (k === 'l') placa(b, ret(X(a[0]), Y(a[3]), X(a[2]), Y(a[1])), z + 0.3, { r: 0.4, h: 0.4, corte: 0.3 }); else if (k === 'o') { const w = (a[2] - a[0]) * e, r = a[4]; if (w * b.k < 1.6) continue; const x0 = X(a[0]), x1 = X(a[2]), t = Y(a[3]), f = Y(a[1]); placa(b, r ? [[x0, f, 1], [x0, t + w * 0.5], [x0 + w * 0.15, t + w * 0.15], [(x0 + x1) / 2, t], [x1 - w * 0.15, t + w * 0.15], [x1, t + w * 0.5], [x1, f, 1]] : ret(x0, t, x1, f), Math.max(0.5, z - (w > 2.4 ? 1.3 : 0.8)), { r: 0.3, h: 0, corte: 0, m: 0 }); if (w > 2.2) vara(b, [[x0 - 0.3, f], [x0 - 0.3, t - 0.3], [x1 + 0.3, t - 0.3], [x1 + 0.3, f]].map(p => [p[0], p[1], 1]), 0.42, z + 0.1, { h: 0.5 }); }
           else if (k === 'd') { const r = Math.max(0.5, a[2] * e); conta(b, X(a[0]), Y(a[1]), 0, 0); baga(b, X(a[0]), Y(a[1]), r, null, z - 0.1); }
           else if (k === 'm') { const r = a[3] * e, h = (a[2] - a[1]) * e, x = X(a[0]), y = Y(a[1]); placa(b, Array.from({ length: 15 }, (_, j) => [x - Math.cos(j / 14 * PI) * r, y - Math.sin(j / 14 * PI) * h, j === 0 || j === 14 ? 1 : 0]), z, { r: r * 0.8, h: Math.min(3, r * 0.45), f: (o, u, w) => { const t = cl((y - w) / h, 0, 1), k1 = Math.sqrt(Math.max(0.01, 1 - t * t)); return -0.32 * Math.pow(Math.abs(Math.cos(Math.asin(cl((u - x) / (r * k1), -1, 1)) * 5)), 10); } }); }
-          else if (k === 'A') { const [ra, rb, h, nb, na] = a, A = ra * e, B = rb * e * 0.52, hh = h * e, cy = Y(h + rb * 0.52), x0 = 50, el = (r, u) => [x0 + Math.cos(u) * A * r, cy + Math.sin(u) * B * r], volta = (r, n) => Array.from({ length: n }, (_, j) => el(r, j / n * 2 * PI));
+          else if (k === 'A') { const [ra, rb, h, nb, na, at] = a, A = ra * e, B = rb * e * 0.52, hh = h * e, vr = Math.min(0.24, PI * A / nb * 0.34 / (hh / na)), cy = Y(h + rb * 0.52), x0 = 50, el = (r, u) => [x0 + Math.cos(u) * A * r, cy + Math.sin(u) * B * r], volta = (r, n) => Array.from({ length: n }, (_, j) => el(r, j / n * 2 * PI));
             placa(b, volta(1, 48), 2.2, { r: 0.7, h: 0.6, f: (o, x, y) => { const u = (x - x0) / A, w = (y - cy) / B, r = Math.hypot(u, w), t = Math.atan2(w, u); if (r > 0.95) return 0.7; const f = cl((r - 0.36) / 0.56, 0, 1); let q = -2.0 + 2.5 * f; q -= 0.34 * Math.pow(Math.abs(Math.cos(f * 6.5 * PI)), 6); q -= 0.5 * Math.pow(Math.abs(Math.cos(t * 8)), 40) * (r > 0.38 ? 1 : 0); return r < 0.36 ? -1.7 : q; } }); yield;
             for (let r = 0.42; r < 0.93; r += 0.0865) { const n = Math.round(r * 74); for (let j = 0; j < n; j++) { const u = (j + 0.5 * d.u()) / n * 2 * PI, p = el(r, u); if (Math.pow(Math.abs(Math.cos(u * 8)), 40) < 0.4 && d.u() < 0.86) conta(b, p[0], p[1], 0.52, 0.85); } } yield;
             const P = []; for (let j = 0; j <= 30; j++) { const u = PI * j / 30, p = el(1, u); P.push([p[0], p[1], j % 30 ? 0 : 1]); } for (let j = 30; j >= 0; j--) { const u = PI * j / 30, p = el(1, u); P.push([p[0], p[1] + hh, j % 30 ? 0 : 1]); }
-            placa(b, P, (x) => 1.6 + 3.0 * Math.sqrt(Math.max(0, 1 - ((x - x0) / A) ** 2)), { r: 0.5, h: 0.5, corte: 0.6, f: (o, x, y) => { const s1 = cl((x - x0) / A, -1, 1), th = Math.asin(s1) / PI * nb, y1 = (y - cy - B * Math.sqrt(1 - s1 * s1)) / hh * na, an = Math.floor(cl(y1, 0, na - 0.001)), v = y1 - an, u = th - Math.floor(th) - 0.5, lar = PI * A * Math.cos(Math.asin(s1)) / nb * 0.62; let q = v < 0.13 ? 0.55 : 0; q += 0.7 * Math.exp(-(((0.5 - Math.abs(u)) / 0.085) ** 2)); if (lar < 0.55 || v < 0.2) return q; if (an === 0) return Math.abs(u) < 0.15 && v > 0.42 && v < 0.74 ? q - 1.0 : q; const U = u / 0.30, Vv = (v - 0.52) / 0.24; return (Math.abs(U) < 1 && v > 0.52) || (v <= 0.52 && U * U + Vv * Vv < 1) ? -1.7 : q; } }); }
+            placa(b, P, (x) => 1.6 + 3.0 * Math.sqrt(Math.max(0, 1 - ((x - x0) / A) ** 2)), { r: 0.5, h: 0.5, corte: 0.6, f: (o, x, y) => { const s1 = cl((x - x0) / A, -1, 1), th = Math.asin(s1) / PI * nb, y1 = (y - cy - B * Math.sqrt(1 - s1 * s1)) / hh * na, an = Math.floor(cl(y1, 0, na - 0.001)), v = y1 - an, u = th - Math.floor(th) - 0.5, lar = PI * A * Math.cos(Math.asin(s1)) / nb * 0.62; let q = v < 0.13 ? 0.55 : 0; q += 0.7 * Math.exp(-(((0.5 - Math.abs(u)) / 0.085) ** 2)); if (lar < 0.55 || v < 0.2) return q; if (an === 0 && at) return Math.abs(u) < 0.15 && v > 0.42 && v < 0.74 ? q - 1.0 : q; const U = u / 0.30, Vv = (v - 0.28 - vr) / vr; return (Math.abs(U) < 1 && v > 0.28 + vr) || (v <= 0.28 + vr && U * U + Vv * Vv < 1) ? -1.7 : q; } }); }
+          else if (k === 'T') { // (the seats: every point of the slope finds how far from the floor it is and at which angle; each row its riser and its tread, the stairs cut through them)
+            const [R, r0, yc, t, up, a0, a1, An, Es] = a, Hh = An[An.length - 1][1], s = Hh * up / (R - r0), el = (r, u, h) => [50 + Math.cos(u) * r * e, Y(yc - Math.sin(u) * r * t + (h === undefined ? (r - r0) * s : h))], arco = (r, u0, u1, n, h) => Array.from({ length: n + 1 }, (_, j) => { const p = el(r, lerp(u0, u1, j / n), h); return j % n ? p : [p[0], p[1], 1]; }), w = Math.max(0.24, 1.5 / (b.k * e)), kz = 2.5 / Hh, tt = t * t - s * s;
+            placa(b, [...arco(R, a0, a1, 40), ...arco(r0, a1, a0, 24)], 0.9, { r: 0.4, h: 0, f: (o, x, y) => {
+              const dx = (x - 50) / e, dy = (y0 - y) / e - yc, q = dy + s * r0, r = (Math.sqrt(q * q * s * s + tt * (q * q + t * t * dx * dx)) - q * s) / tt, sn = -(dy - s * (r - r0)) / (t * r); let u = Math.atan2(sn, dx / r); if (u < a0 - 0.5) u += 2 * PI; let j = 0; while (j < An.length - 1 && r > An[j][0]) j++; const ri = j ? An[j - 1][0] : r0, hb = j ? An[j - 1][1] : 0, v = r - ri; let z = kz * (hb + (An[j][1] - hb) * sm(0, w, v)) - 0.16 * Math.exp(-((v / w) ** 2)) + 0.10 * Math.exp(-(((v - w * 1.5) / (w * 0.8)) ** 2));
+              for (const [ra, rb, U] of Es) if (r > ra && r < rb) for (const g of U) { const d = Math.abs(u - g) * r; if (d < 0.75) z -= 0.42 * (1 - sm(0.34, 0.75, d)) - 0.05 * Math.cos(v / Math.max(0.1, An[j][0] - ri) * 4 * PI) * (d < 0.5 ? 1 : 0); } return z; } }); yield;
+            placa(b, arco(r0 * 0.98, 0, 2 * PI, 40, 0).slice(0, -1), 0.95, { r: 0.4, h: 0.1 }); risco(b, arco(r0 * 0.80, 0, 2 * PI, 40, 0), 0.3, (i, u) => { H[i] -= 0.22 * colina(u); }); if (a0 < 3) { const p = el(0.01, 0, 0); placa(b, ret(p[0] - 1.1, p[1] - 1.5, p[0] + 1.1, p[1] + 0.8), 1.2, { r: 0.4, h: 0.6 }); placa(b, ret(p[0] - 1.5, p[1] - 2.0, p[0] + 1.5, p[1] - 1.3), 1.5, { r: 0.3, h: 0.4 }); } yield;
+            // (the two walls that hold the seats, down to the ground, with their coping; and the wall behind the last row)
+            for (const g of [1, -1]) { const G2 = g > 0 ? a0 : a1, Q = g > 0 ? PI : 2 * PI, P = [el(r0, G2, 0), el(R, G2)], C = Math.abs(Q - G2) > 0.05 ? arco(R, G2, Q, 6).slice(1) : [], x2 = 50 - g * R * e, fi = 2.4, lp = Math.max(0.16, 0.55 * px); placa(b, [[P[0][0], y0, 1], [P[0][0], P[0][1], 1], [P[1][0], P[1][1], 1], ...C, [x2, y0, 1]].map(p => [p[0], p[1], p[2] || 0]), 1.9, { r: 0.6, h: 0.5, corte: 0.4, f: (o, x, y) => { const q = (y0 - y) / fi, r = Math.floor(q), v = Math.min(q - r, 1 - q + r) * fi, u = Math.abs(((x - 50) / 5.0 + (r & 1) * 0.5) % 1), c = Math.min(u, 1 - u) * 5.0; return -0.22 * Math.max(Math.exp(-((v / lp) ** 2)), Math.exp(-((c / lp) ** 2))); } }); vara(b, P.map(p => [p[0], p[1], 1]), 0.7, 2.5, { h: 0.8 }); if (C.length) vara(b, [[P[1][0], P[1][1] + 0.4], [P[1][0], y0]], 0.5, 2.2, { h: 0.6 }); }
+            vara(b, arco(R, a0 < 3 ? PI : a0, a0 < 3 ? 2 * PI : a1, 40), 0.75, 3.3, { h: 0.9 }); yield; }
           else if (k === 'e') { const x = X(a[0]), y = Y(a[1]), h = a[2] * e, u = h / 10; if (h > 2) { if (a[3] && h > 7) lanca(b, x + 2.1 * u, y, -PI / 2, h * 0.92, z - 0.2);
             placa(b, muda([[-1.35, 0, 1], [-1.2, -2.6], [-1.0, -4.6], [-1.75, -6.4], [-1.5, -7.9], [-0.55, -8.3], [0.55, -8.3], [1.5, -7.9], [1.75, -6.4], [1.05, -4.6], [1.35, -2.6], [1.5, 0, 1]], x, y, u), z, { r: 1.3 * u, h: 1.3 * u, corte: 0.5 }); baga(b, x, y - h * 0.905, 0.8 * u, null, z + 0.25); if (h > 7) for (const P of [[[-1.3, -7.6], [-0.2, -5.4], [1.3, -4.6]], [[-1.3, -6.2], [-0.4, -4.2], [0.9, -3.4]], [[-0.7, -3.6], [-0.75, -0.3]], [[0.05, -3.2], [0.1, -0.3]], [[0.75, -3], [0.85, -0.3]]]) cava(b, muda(P, x, y, u), 0.2 * u, 0.32 * u); } }
           if (++c % 3 === 0) yield; }
@@ -641,19 +663,23 @@
       // a harbour: the bow of a ship on the waves, her eye open
       *porto(b, m, q, d, S) { const g = q.povo === 'grego', H = b.H; if (!g) b.leg = [[-52, -4, 5, 37.4], [176, 232, 6, 37.4]];
         for (let j = 0; j < 6; j++) { const x = 17 + j * 7.6; vara(b, [[x, 57], [x - 9.4, 77]], 0.62, 1.0); placa(b, muda([[-1.1, 0], [-1.2, 5], [0, 6.6], [1.2, 5], [1.1, 0]], x - 9, 76, 1, 0.44), 1.1, { r: 0.8, h: 0.6 }); } yield;
-        for (let j = 0; j < 6; j++) yield* escudo(b, 14.6 + j * 7.2, 43.2 + (j > 4 ? -0.8 : 0), 3.5, 3.5, 0, 1.3, 'grego');
+        if (g) for (let j = 0; j < 6; j++) yield* escudo(b, 14.6 + j * 7.2, 43.2 + (j > 4 ? -0.8 : 0), 3.5, 3.5, 0, 1.3, 'grego');
+        else { // (the Roman's, a ship that carries soldiers: the tower on its deck, and the cloth of the company on its pole)
+          const X = 25.4; vara(b, [[X, 47], [X, 21.4]], 0.62, 1.2); placa(b, muda([[-5.8, 0, 1], [5.8, 0, 1], [6.3, 10.8], [4.2, 11.7], [2.1, 10.8], [0, 11.8], [-2.1, 10.8], [-4.2, 11.7], [-6.3, 10.8]], X, 24.4, 1), 1.6, { r: 1.0, h: 0.8, f: (e, x, y) => 0.42 * Math.sin((x - X) * 0.95 + (y - 24) * 0.16) * sm(24.6, 30, y) }); cava(b, [[X - 5.7, 33.4], [X, 34.1], [X + 5.7, 33.4]], 0.35, 0.45); vara(b, [[X - 6.9, 24.2], [X + 6.9, 24.2]], 0.72, 2.5, { h: 0.7 }); baga(b, X, 20.6, 1.3, null, 1.5); yield;
+          placa(b, ret(37.6, 29.4, 53.4, 47.6), 1.4, { r: 1.4, h: 0.9, f: (e, x, y) => { const r = Math.floor((y - 29.4) / 2.3), c = (((x - 37.6) / 5.2 + (r & 1) * 0.5) % 1 + 1) % 1; return -(Math.abs(((y - 29.4) / 2.3) % 1) < 0.15 || c < 0.07 ? 0.38 : 0); } }); for (let j = 0; j < 4; j++) placa(b, ret(36.6 + j * 4.75, 25.2, 39.6 + j * 4.75, 29.6), 1.7, { r: 0.7, h: 0.7 }); vara(b, [[36.2, 30.2], [54.8, 30.2]], 0.85, 2.0, { h: 0.7 });
+          for (const x of [42.2, 48.8]) placa(b, [[x - 1.2, 40.6, 1], [x - 1.2, 35.4], [x, 33.8], [x + 1.2, 35.4], [x + 1.2, 40.6, 1]], 0.9, { r: 0.4, h: 0, corte: 0.3 }); yield; }
         placa(b, [[8, 45.4, 1], [28, 47], [46, 46.2], [58, 43], [66.4, 37], [70.4, 30.4, 1], [73.8, 31.2, 1], [73, 40], [72.6, 47], [74.4, 52.4], [80, 55.4, 1], [80, 60.6, 1], [72, 61.2], [62, 65.4], [48, 69], [28, 70.8], [8, 71, 1]], 2.0, { r: 9, h: 2.5, corte: 0.8, passo: 1.6 }); yield;
         cava(b, [[8, 63.4], [30, 63.8], [50, 62.4], [66, 58.4]], 0.4, 0.35); cava(b, [[8, 67.2], [30, 67.2], [48, 65.6], [60, 62.4]], 0.4, 0.35); vara(b, [[8, 46.6], [28, 48.4], [46, 47.6], [59, 44.2], [67.4, 38], [71.4, 31]], 0.95, 4.2, { h: 0.8 }); vara(b, [[8, 53.4], [28, 54.8], [46, 54], [62, 50.6], [72.4, 45.6]], 0.8, 4.4, { h: 0.7 }); vara(b, [[8, 59.6], [30, 60.6], [50, 59.4], [66, 57.6], [76, 57.8]], 1.05, 4.3, { h: 0.8 });
         for (const [y, t] of [[55.6, -0.05], [57.9, 0], [60.2, 0.05]]) placa(b, muda([[-7, -1.0, 1], [5.2, -1.15, 1], [7.4, 0, 1], [5.2, 1.15, 1], [-7, 1.0, 1]], 79, y, 1, t), 3.2, { r: 0.9, h: 0.8 }); yield;
         vara(b, [[70.8, 40], [73.4, 31], [73.2, 23.6], [68.8, 18.4], [63.4, 18.8], [62.2, 23], [65.6, 24.6], [67.2, 22.2]], t => 2.5 - 1.5 * t, 3.4, { h: 1.3 }); placa(b, [[58.2, 50.8, 1], [61.4, 48], [65.8, 47.4], [69.6, 49.6, 1], [66, 52.4], [61.6, 52.8]], 4.8, { r: 0.8, h: 0.8 }); cava(b, [[59.4, 50.8], [62, 49.2], [65.6, 48.8], [68.4, 49.7]], 0.3, 0.35); baga(b, 64.2, 50.3, 1.55, null, 4.7); cava(b, [[64.2, 50.2], [64.3, 50.4]], 0.6, 1.0); yield;
         for (let j = 0; j < 3; j++) { const y = 74.2 + j * 3.5, P = []; for (let i = 0; i <= 42; i++) { const x = 6 + i * 2.1; P.push([x, y + 1.05 * Math.sin(x * 0.52 + j * 1.9) + 0.4 * Math.sin(x * 1.04 + j)]); } risco(b, P, 1.0, (i, u, s1, c) => { H[i] = lerp(H[i], Math.max(H[i], 1.0 + (u < 0 ? 0.9 * (1 - u * u) : 0.9 * (1 - u))), c); }, { m: 0.4, f2: (i, v, s1, c) => { if (H[i] > 0.4) H[i] = Math.max(0.4, H[i] - 0.5 * (1 - v) * (1 - c)); } }); yield; }
-        golfinho(b, g ? 31 : 34, g ? 29.6 : 28, g ? 1.25 : 1.1, -0.12, 1.5); yield; },
+        if (g) golfinho(b, 31, 29.6, 1.25, -0.12, 1.5); yield; },
       // barns filled: the ear of what it sows, an ant on its leaf (the Greek); the measure with the ears in it (the Roman)
       *colheita(b, m, q, d, S) { const tipo = q.job.grao || 'trigo'; if (q.povo === 'grego') { b.leg = [[146, 214, 6, 38.6], [-46, -12, 3, 38.6]]; yield* espiga(b, [49.6, 92], [47.6, 40], 1.5, 2.0, tipo, d); folha(b, 50.2, 84, -0.92, 32, 3.5, { z0: 1.2, z: 0, h: 1.5, curva: 0.75 }); yield; formiga(b, 66.6, 63.8, 1.0, -0.72, 2.9); yield; }
         else { yield* exergo(m, 79, S, d, 4); b.leg = [[-30, 26, 5, 37.4], [154, 210, 5, 37.4]]; for (const [a, l] of [[-0.62, 0.9], [0.62, 0.9], [-0.32, 1], [0.32, 1], [0, 1.06]]) yield* espiga(b, [50 + Math.sin(a) * 6, 58], [50 + Math.sin(a) * 31 * l, 58 - Math.cos(a) * 31 * l], 0.62, 1.4 + (a === 0 ? 0.9 : 0) + (Math.abs(a) < 0.5 ? 0.4 : 0), tipo, d);
           for (const x of [-10.6, 0, 10.6]) placa(b, ret(50 + x - 2.1, 74, 50 + x + 2.1, 79), 1.4, { r: 0.8, h: 0.8 }); yield; placa(b, [[34.4, 51, 1], [65.6, 51, 1], [62.6, 75.6, 1], [37.4, 75.6, 1]], 2.6, { r: 9, h: 2.2, passo: 1.6, f: (o, x) => -0.35 * Math.pow(Math.abs(Math.cos((x - 50) * 0.62)), 12) }); for (const [y, w] of [[52.2, 17.2], [63, 15.6], [74.2, 14.2]]) { yield; vara(b, [[50 - w, y], [50, y + 0.9], [50 + w, y]], 1.15, 4.0, { h: 0.9, f: (u, t) => 0.9 * Math.sin(t * PI) - 0.9 }); for (let j = -2; j <= 2; j++) conta(b, 50 + j * w * 0.36, y + 0.85, 0.6, 0.9); } yield; } },
       // a people with nothing told yet: the tool it lives by
-      *ferramenta(b, m, q, d, S) { if (q.povo === 'grego') yield* coroa(b, 50, 50, 37.6, 0.9, { n: 14 }, d); else { b.leg = [[-50, 50, 9, 37.4], [130, 230, 9, 37.4]]; } const c = menor(b, q.povo === 'grego' ? 0.76 : 0.84, 48, 53); yield* FERR[q.job.x || 'arado'](c, d); yield; sobre(b, c); },
+      *ferramenta(b, m, q, d, S) { if (q.povo === 'grego') yield* coroa(b, 50, 50, 37.6, 0.9, { n: 14 }, d); else { b.leg = [[-50, 50, 9, 37.4], [130, 230, 9, 37.4]]; } const c = menor(b, q.povo === 'grego' ? 0.76 : 0.84, 48, 53); yield* (FERR[q.job.x] || FERR.arado)(c, d); yield; sobre(b, c); },
     };
     function golfinho(b, x, y, e, a, z) { placa(b, muda([[13.4, 4.6, 1], [10.2, 2.3], [9, 0.2], [6.2, -2.4], [2.6, -3.9], [0.6, -7.6, 1], [-1.8, -4.4], [-5.6, -3], [-9.4, 0.4], [-13.8, 0.2, 1], [-12, 3], [-13.2, 7, 1], [-9, 4], [-5.2, 1.6], [0, 0.9], [1.2, 4.6, 1], [3.4, 1.6], [6.6, 3], [9.6, 4.4], [12.8, 5.8, 1]], x, y, e, a), z, { r: 3, h: 1.9 }); const p = muda([[7.6, 0.9], [12.4, 5], [8.6, 3.2], [3, 0.1], [-6, 0]], x, y, e, a); conta(b, p[0][0], p[0][1], 0.55 * e, 0.8); cava(b, [p[1], p[2]], 0.25, 0.4); cava(b, [p[2], p[3], p[4]], 0.35, 0.3); }
     function formiga(b, x, y, e, a, z) { const P = Q => muda(Q, x, y, e, a); for (const Q of [[[1.2, 0.4], [2.4, 3.2], [4.4, 4.4]], [[0, 0.5], [0.2, 3.4], [-1.2, 5]], [[-0.9, 0.4], [-2.6, 2.8], [-4.6, 3.8]], [[1.2, -0.4], [2.4, -3.2], [4.4, -4.4]], [[0, -0.5], [0.2, -3.4], [-1.2, -5]], [[-0.9, -0.4], [-2.6, -2.8], [-4.6, -3.8]], [[4.4, -0.4], [6, -1.8], [7.8, -1.6]], [[4.4, 0.4], [6, 1.8], [7.8, 1.6]]]) vara(b, P(Q), 0.32, z, { h: 0.4 }); placa(b, P([[-1.8, 0], [-3.6, -1.7], [-6, -1.5], [-7.2, 0], [-6, 1.5], [-3.6, 1.7]]), z + 0.3, { r: 1.5, h: 1.3 }); placa(b, P([[2, 0], [0.6, -1.1], [-1.4, -0.8], [-2, 0], [-1.4, 0.8], [0.6, 1.1]]), z + 0.4, { r: 1, h: 1 }); placa(b, P([[5, 0], [4.2, -1.3], [2.6, -1.2], [1.9, 0], [2.6, 1.2], [4.2, 1.3]]), z + 0.4, { r: 1.1, h: 1.1 }); }
@@ -679,7 +705,8 @@
     };
     // ------------------------------ the money that is not struck ------------------------------
     // Bodies, not dies: their heights are told from the middle of their own thickness, so that the two sides of one thing meet at its edge.
-    const corpo = N => { const b = banca(N, 0, 0, 100); b.A = new Float32Array(b.n); b.M = new Uint8Array(b.n); b.cx = b.cy = 50; b.H.fill(-60); b.corpo = 1; return b; };
+    const corpo = (N, redondo) => { const b = banca(N, 0, 0, 100); b.redondo = redondo; // (round: its two sides close over the edge, with no wall between. Of what is round only here and there, R says where)
+      b.A = new Float32Array(b.n); b.M = new Uint8Array(b.n); b.cx = b.cy = 50; b.H.fill(-60); b.corpo = 1; return b; };
     // (one pixel of a body: laid if it stands over what is there)
     const poe = (b, i, z, c, mt) => { if (c <= 0) return; if (b.A[i] <= 0 || z > b.H[i]) { b.H[i] = b.A[i] <= 0 ? z : lerp(b.H[i], z, c); if (c > 0.5 || b.A[i] <= 0) b.M[i] = mt; } if (c > b.A[i]) b.A[i] = c; };
     // (the ground just outside a body takes the height of its edge: a slope is measured against the thing, not against the void)
@@ -702,7 +729,7 @@
     };
     // Egypt's: copper by weight, beaten round and closed end over end. lado 0: the punches of the scale; 1: the lap of the ends, the cut that tried the metal, the clay with the seal of who weighed it
     function* anel(job) {
-      const b = corpo(job.N), d = dados(job.semente), { N, k, H } = b, lado = job.lado ? 1 : 0, esp = lado ? -1 : 1, s = palavra(String(job.semente)) % 991, CO = NM.indexOf('cobre'), BA = NM.indexOf('barro'), Rm = 34.6, on = [0.5, 0.35, 0.25].map((a, j) => [j + 2, a, hash(s + j) * 6.3]);
+      const b = corpo(job.N, 1), d = dados(job.semente), { N, k, H } = b, lado = job.lado ? 1 : 0, esp = lado ? -1 : 1, s = palavra(String(job.semente)) % 991, CO = NM.indexOf('cobre'), BA = NM.indexOf('barro'), Rm = 34.6, on = [0.5, 0.35, 0.25].map((a, j) => [j + 2, a, hash(s + j) * 6.3]);
       const RC = t => { let r = Rm; for (const [j, a, f] of on) r += a * Math.cos(j * t + f); return r; }, LA = t => 10.5 - 1.2 * Math.exp(-((t / 0.7) ** 2)) + 0.4 * Math.cos(2 * t + 1);
       // (the blows of the hammer that beat the rod flat: four rows of shallow dishes, a crisp ridge where two of them meet)
       const GT = 29, GU = 4, BT = new Float32Array(GT * GU * 3); for (let j = 0; j < GT * GU; j++) { BT[j * 3] = (j % GT + 0.5 * (j / GT & 1) + 0.62 * hash(s + j * 3 + lado * 500)) / GT * 2 * PI - PI; BT[j * 3 + 1] = -0.78 + ((j / GT | 0) + 0.34 * hash(s + j * 3 + 1 + lado * 500)) * 0.47; BT[j * 3 + 2] = 0.42 * hash(s + j * 3 + 2 + lado * 500); }
@@ -723,19 +750,22 @@
         else { // (the chisel's cut across the band, bright; the tally of the weighings; the beaten planes)
           for (const [t, l, w] of [[-1.92, 0.95, 1.5], [-1.72, 0.5, 0.9]]) risco(c, [P(t, 1.02), P(t + 0.03, 1 - l * 0.6), P(t + 0.02, 1 - l * 1.1)], [w, w * 0.8, 0.1], (i, u, q) => { c.H[i] -= (3.4 * (1 - q) + 0.8) * (1 - Math.abs(u)); }, { m: 0.8, f2: (i, v, q, k1) => { c.H[i] += 0.35 * (1 - v) * (1 - k1) * (1 - q); } });
           for (let j = 0; j < 6; j++) { const p = P(1.25 + j * 0.135, -0.05 + 0.3 * (j % 2 ? 1 : -1)); monte(c, p[0], p[1], 1.7, 1.7, 0, -1.7); } yield; } });
-      if (lado) { // (a lump of river clay pressed over the band, and the seal in it: the lotus between two buds, in its ring)
-        const [cx, cy] = P(PI * 0.985, 0.02), LU = linha(Array.from({ length: 18 }, (_, j) => { const a = j / 9 * PI, r = 15.4 + d() * 0.9; return [cx + Math.cos(a) * r * 1.12, cy + Math.sin(a) * r * 0.90]; }), true, 0.7), de = yield* dentro(b, LU, 9), B2 = new Float32Array(b.n); for (let i = 0; i < b.n; i++) { const c = cl(de[i] * k + 0.5, 0, 1); if (c <= 0) continue; const e = cl(de[i] / 8, 0, 1), X = PX(b, i) - cx, Y = PY(b, i) - cy; B2[i] = 3.2 + 9.2 * Math.sqrt(1 - (1 - e) * (1 - e)) + 0.35 * grao(X * 0.35 + 30, Y * 0.35 + 30, s + 5) + 0.12 * grao(X * 1.3 + 30, Y * 1.3 + 30, s + 6); if (B2[i] > H[i] || b.A[i] <= 0) { H[i] = b.A[i] > 0 ? lerp(H[i], B2[i], c) : B2[i]; if (c > 0.5) b.M[i] = BA; b.A[i] = Math.max(b.A[i], c); } } yield;
+      const db = dados(job.semente + 'barro'), [cx, cy] = P(PI * 0.985, 0.02), LU = linha(Array.from({ length: 18 }, (_, j) => { const a = j / 9 * PI, r = 15.4 + db() * 0.9; return [cx - esp * Math.cos(a) * r * 1.12, cy + Math.sin(a) * r * 0.90]; }), true, 0.7), de = yield* dentro(b, LU, 9);
+      // (the lump of clay is pressed on the other side: from this one is seen what of its back passes the band, behind it)
+      if (!lado) { b.atras = 1; for (let i = 0; i < b.n; i++) { const c = cl(de[i] * k + 0.5, 0, 1); if (c <= 0 || b.A[i] >= 1) continue; if (b.A[i] <= 0) { const e = cl(de[i] / 3.5, 0, 1); H[i] = -3.0 - 1.5 * (1 - e) * (1 - e) + 0.3 * grao(PX(b, i) * 0.4 + 30, PY(b, i) * 0.4 + 30, s + 5); b.M[i] = BA; } b.A[i] = Math.max(b.A[i], c); } }
+      else { // (a lump of river clay pressed over the band, and the seal in it: the lotus between two buds, in its ring)
+        const B2 = new Float32Array(b.n); for (let i = 0; i < b.n; i++) { const c = cl(de[i] * k + 0.5, 0, 1); if (c <= 0) continue; const e = cl(de[i] / 8, 0, 1), X = PX(b, i) - cx, Y = PY(b, i) - cy; B2[i] = 3.2 + 9.2 * Math.sqrt(1 - (1 - e) * (1 - e)) + 0.35 * grao(X * 0.35 + 30, Y * 0.35 + 30, s + 5) + 0.12 * grao(X * 1.3 + 30, Y * 1.3 + 30, s + 6); if (B2[i] > H[i] || b.A[i] <= 0) { H[i] = b.A[i] > 0 ? lerp(H[i], B2[i], c) : B2[i]; if (c > 0.5) b.M[i] = BA; b.A[i] = Math.max(b.A[i], c); } } yield;
         yield* lavra(b, function* (c) { punca(c, cx, cy, 0, 1.9, 2.0, OVAL(5.5, 4.7), [[[[-3.4, 3.0], [0, 3.7], [3.4, 3.0]], 0.3]].concat(PUNCAS.lotus.map(([Q, w]) => [Q.map(p => [p[0] * 0.84, p[1] * 0.84]), w]), [-1, 1].map(q => [[[q * 4, 1.6]], 0.55]))); yield; for (const [a, r] of [[2.5, 12.6], [2.75, 13.4], [0.5, 12.8]]) monte(c, cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8, 3, 1.8, a, -0.8); }); }
       return b;
     }
     // the North's: silver by weight. A bar with the nicks of all who tried it; and the quarter of a coin from far away, with what is left of a king nobody here knew
     function* barra(job) {
-      const b = corpo(job.N), d = dados(job.semente), { N, k, H } = b, lado = job.lado ? 1 : 0, esp = lado ? -1 : 1, s = palavra(String(job.semente)) % 991, PR = NM.indexOf('pratafria'), E = x => (lado ? 100 - x : x);
+      const b = corpo(job.N), d = dados(job.semente), { N, k, H } = b, lado = job.lado ? 1 : 0, esp = lado ? -1 : 1, s = palavra(String(job.semente)) % 991, PR = NM.indexOf('pratafria'), E = x => (lado ? 100 - x : x); b.R = new Uint8Array(b.n);
       // (the bar: cast in a groove of stone, beaten; one end broken off)
       const a0 = -0.20, c0 = [45, 80.5], ca = Math.cos(a0), sa = Math.sin(a0), L2 = 41, W = u => 9.8 + 0.7 * Math.sin(u * 2.1 + 0.4) + 0.35 * Math.sin(u * 5.3);
       for (let y = 0; y < N; y++) { for (let x = 0, i = y * N; x < N; x++, i++) {
         const X = E((x + 0.5) / k) - c0[0], Y = (y + 0.5) / k - c0[1], u = X * ca + Y * sa, v = Y * ca - X * sa, uu = u / L2, w = W(uu); const fim = u > 0 ? L2 - 1.4 + 1.0 * grao(v * 0.5 + 20, 7, s) + 0.10 * v - u : L2 + u - 0.055 * v * v; const e = Math.min(w - Math.abs(v), fim); if (e < -1) continue;
-        const q = Math.min(1, Math.abs(v) / w), r = u > 0 ? sm(0, 1.6, fim) * 0.25 + 0.75 : Math.sqrt(1 - (1 - cl(fim / 7, 0, 1)) ** 2); const f = 0.5 * grao(u * 0.13 + 40, v * 0.12 + 40 + lado * 7, s) + 0.16 * grao(u * 0.5 + 40, v * 0.4 + 40, s + 1) + 0.05 * grao(u * 1.4 + 80, v * 1.4 + 80, s + 2); poe(b, i, (8.2 * Math.pow(Math.max(0, 1 - Math.pow(q, 3.0)), 0.5) + f * sm(1, 0.6, q)) * r, cl(e * k + 0.5, 0, 1), PR);
+        const q = Math.min(1, Math.abs(v) / w), r = u > 0 ? sm(0, 1.6, fim) * 0.25 + 0.75 : Math.sqrt(1 - (1 - cl(fim / 7, 0, 1)) ** 2); const f = 0.5 * grao(u * 0.13 + 40, v * 0.12 + 40 + lado * 7, s) + 0.16 * grao(u * 0.5 + 40, v * 0.4 + 40, s + 1) + 0.05 * grao(u * 1.4 + 80, v * 1.4 + 80, s + 2); poe(b, i, (8.2 * Math.pow(Math.max(0, 1 - Math.pow(q, 3.0)), 0.5) + f * sm(1, 0.6, q)) * r, cl(e * k + 0.5, 0, 1), PR); if (u < L2 - 3) b.R[i] = 1;
       } if ((y & 7) === 7) yield; }
       // (the quarter: the strike itself — another people's, of this very world when it has one —, cut with two blows)
       const M2 = yield* PECAS[job.moeda.peca](Object.assign({}, job.moeda, { N })), an = lado ? 0.55 : -0.30, ap = lado ? [E(38.5), 57.5] : [38.5, 57.5], mg = 1.17, cor = lado ? [PI - (0.16 + 0.04) - an, 1] : [0.16 - an, -1]; // (cor: where, on the coin, the lower cut runs)
@@ -743,7 +773,7 @@
         const X = (x + 0.5) / k - ap[0], Y = (y + 0.5) / k - ap[1], u = (X * c1 - Y * s1) / mg, v = (X * s1 + Y * c1) / mg; // (into the coin's own drawing)
         let a = (Math.atan2(v, u) - lo) * sg; a = ((a % (2 * PI)) + 2 * PI) % (2 * PI); if (a > PI) a -= 2 * PI; const r = Math.hypot(u, v), lim = 1.55 + 0.02 * Math.sin(r * 0.5); const e0 = r * Math.sin(Math.max(-1.5, Math.min(1.5, a))), e1 = r * Math.sin(Math.max(-1.5, Math.min(1.5, lim - a))) + 0.35 * grao(r * 0.35, 4, s + 7); const e = Math.min(a < -1.5 ? -9 : e0, a > lim + 1.5 ? -9 : e1); if (e < -0.6) continue;
         const px = u + 50, py = v + 50; if (px < 1 || py < 1 || px > 99 || py > 99) continue; const fx = px * k - 0.5, fy = py * k - 0.5, ix = Math.floor(fx), iy = Math.floor(fy), q = iy * N + ix, tx = fx - ix, ty = fy - iy; const am = A => lerp(lerp(A[q], A[q + 1], tx), lerp(A[q + N], A[q + N + 1], tx), ty); const al = am(M2.A); if (al <= 0.01) continue;
-        const chan = cl(e / 1.7, 0, 1); poe(b, i, T + am(M2.H) * (0.75 + 0.25 * chan) - 1.5 * (1 - chan) * (1 - chan), Math.min(al, cl(e * k + 0.5, 0, 1)), PR);
+        const chan = cl(e / 1.7, 0, 1); poe(b, i, T + am(M2.H) * (0.75 + 0.25 * chan) - 1.5 * (1 - chan) * (1 - chan), Math.min(al, cl(e * k + 0.5, 0, 1)), PR); b.R[i] = 0;
       } if ((y & 7) === 7) yield; } }
       yield* fecha(b); const P = (u, v) => { const X = u * ca - v * sa + c0[0], Y = u * sa + v * ca + c0[1]; return [E(X), Y]; };
       yield* lavra(b, function* (c) {
@@ -756,18 +786,20 @@
     }
     // Mexico's small money: the bean of the cacao, dry in its thin skin. lado 1: the scar where it hung, the skin cracked, the dark kernel in the crack
     function* grao1(job) {
-      const b = corpo(job.N), d = dados(job.semente), { N, k, H } = b, lado = job.lado ? 1 : 0, esp = lado ? -1 : 1, s = palavra(String(job.semente)) % 991, PE = NM.indexOf('pele'), PO = NM.indexOf('polpa'), a0 = -0.92, ca = Math.cos(a0), sa = Math.sin(a0);
+      const b = corpo(job.N, 1), d = dados(job.semente), { N, k, H } = b, lado = job.lado ? 1 : 0, esp = lado ? -1 : 1, s = palavra(String(job.semente)) % 991, PE = NM.indexOf('pele'), PO = NM.indexOf('polpa'), SE = NM.indexOf('seca'), a0 = -0.92, ca = Math.cos(a0), sa = Math.sin(a0);
       const MEIA = u => { const t = (u + 1) / 2; return 27.6 * Math.pow(Math.max(0, Math.sin(PI * Math.pow(t, 0.90))), 0.50) * (1 + 0.05 * Math.sin(u * 3.3)); }, EIXO = u => 2.6 * Math.cos(u * 1.5) - 1.6;
       for (let y = 0; y < N; y++) { for (let x = 0, i = y * N; x < N; x++, i++) {
         const X = ((x + 0.5) / k - 50) * esp, Y = (y + 0.5) / k - 50, u = (X * ca + Y * sa) / 45, v0 = Y * ca - X * sa; if (Math.abs(u) > 1.03) continue; const w = Math.max(0.01, MEIA(cl(u, -1, 1))), v = v0 - EIXO(u) * esp * 0 - EIXO(u), q = Math.abs(v) / w, e = Math.min((1 - q) * w * 0.94, (1 - Math.abs(u)) * 45 * 1.5); if (e < -1) continue;
         const qq = Math.min(1, q), th = v / w, dome = 17.5 * Math.sqrt(Math.max(0, 1 - Math.pow(qq, 2.25))) * Math.pow(Math.max(0, 1 - u * u * u * u), 0.42);
-        // (the fibres under the skin: they run from tip to tip and wander; the skin's own fine wrinkles across them)
-        const f = th * 6.2 + 0.80 * grao(u * 2.3 + 30, th * 1.5 + 30 + lado * 11, s) + 0.16 * grao(u * 8 + 30, th * 4 + 30, s + 9), g = Math.abs(f - Math.round(f)) * 2, vei = Math.pow(1 - g, 2.6) * (0.25 + 0.75 * sm(-0.5, 0.6, grao(u * 2.7 + 50, Math.round(f) * 7.3, s + 3))); const ru = 0.34 * grao(u * 5 + 60, th * 15 + 60 + 0.9 * f, s + 5) + 0.16 * grao(u * 14 + 60, th * 27 + 60, s + 4) + 0.10 * grao(u * 40 + 60, th * 24 + 60, s + 7) + 0.42 * grao(u * 3.3 + 60, th * 3.1 + 60, s + 6);
-        poe(b, i, dome + (0.72 * vei + ru) * sm(1, 0.75, qq) * sm(1, 0.86, Math.abs(u)), cl(e * k + 0.5, 0, 1), PE);
+        // (the fibres under the dry skin: they run from tip to tip, wander, and part in two; between them the skin sinks as paper does; its own fine wrinkles across; and
+        // what is left on it of the pulp it lay in, a paler dust that holds to the fibres)
+        const fio = (n, a, p, z) => { const f = th * n + a * grao(u * 2.1 + 30, th * 1.5 + 30 + lado * 11, s + z) + 0.14 * grao(u * 9 + 30, th * 5 + 30, s + z + 9), r = Math.round(f), g = Math.abs(f - r) * 2; return Math.pow(1 - g, p) * sm(-0.55, 0.35, grao(u * 2.4 + 50 + r * 3.7, r * 7.3, s + z + 3)); };
+        const v1 = fio(5.4, 0.95, 4.2, 0), v2 = fio(14, 1.5, 2.6, 20), ru = 0.10 * grao(u * 9 + 60, th * 22 + 60, s + 4) + 0.085 * grao(u * 42 + 60, th * 17 + 60, s + 7) + 0.50 * grao(u * 2.6 + 60, th * 2.4 + 60, s + 6), po = 0.55 * grao(u * 3.1 + 80, th * 3.4 + 80, s + 11) + 0.30 * grao(u * 13 + 80, th * 9 + 80, s + 12) + 0.36 * v1 + 0.26 * v2 + 0.95 * (no(x, y, s + 13) - 0.5);
+        poe(b, i, dome + (0.80 * v1 + 0.30 * v2 + ru) * sm(1, 0.75, qq) * sm(1, 0.86, Math.abs(u)), cl(e * k + 0.5, 0, 1), po > 0.40 ? SE : PE);
       } if ((y & 7) === 7) yield; }
       yield* fecha(b); const P = (u, v) => { const U = u * 45, V = v * MEIA(cl(u, -1, 1)) + EIXO(u); return [50 + (U * ca - V * sa) * esp, 50 + U * sa + V * ca]; };
       // (where the skin let go: the kernel, dark and smooth, a step under it; the edge of the skin lifted)
-      const lasca = function* (Q) { const L = linha(Q.map(q => P(q[0], q[1])), true, 0.5), de = yield* dentro(b, L, 2.2); for (let i = 0; i < b.n; i++) { if (de[i] <= -1.6 || b.A[i] <= 0) continue; const c = cl(de[i] * k + 0.5, 0, 1); if (c > 0) { H[i] -= c * (0.9 + 0.35 * sm(0, 1.6, de[i])); if (c > 0.5) b.M[i] = PO; } else H[i] += 0.28 * sm(-1.6, 0, de[i]); } yield; };
+      const lasca = function* (Q) { const L = linha(Q.map(q => P(q[0], q[1])), true, 0.5), de = yield* dentro(b, L, 2.2); for (let i = 0; i < b.n; i++) { if (de[i] <= -1.6 || b.A[i] <= 0) continue; const c = cl(de[i] * k + 0.5, 0, 1); if (c > 0) { const X = PX(b, i), Y = PY(b, i); H[i] -= c * (0.9 + 0.35 * sm(0, 1.6, de[i]) + 0.32 * grao(X * 0.9 + 40, Y * 0.9 + 40, s + 21) + 0.14 * grao(X * 2.6 + 40, Y * 2.6 + 40, s + 22)); if (c > 0.5) b.M[i] = PO; } else H[i] += 0.28 * sm(-1.6, 0, de[i]); } yield; };
       if (!lado) { yield* lasca([[0.52, -0.50], [0.60, -0.28], [0.70, -0.22], [0.74, -0.42], [0.66, -0.66], [0.57, -0.72]]); yield* lavra(b, function* (c) { risco(c, [P(-0.94, 0.1), P(-0.6, 0.56), P(-0.1, 0.72), P(0.4, 0.64), P(0.9, 0.12)], 1.3, (i, u) => { c.H[i] += 0.9 * colina(u); }); risco(c, [P(-0.94, 0.1), P(-0.6, 0.56), P(-0.1, 0.72), P(0.4, 0.64), P(0.9, 0.12)], 0.4, (i, u) => { c.H[i] -= 0.8 * colina(u); }); yield; }); }
       else { yield* lasca([[-0.46, -0.10], [-0.30, -0.04], [-0.16, -0.12], [0.02, -0.02], [0.20, -0.10], [0.42, -0.16], [0.24, -0.02], [0.10, 0.12], [-0.06, 0.10], [-0.2, 0.06], [-0.34, 0.10]]); yield* lavra(b, function* (c) { risco(c, [P(0.42, -0.16), P(0.56, -0.10), P(0.70, -0.16)], [0.5, 0.3, 0.05], (i, u) => { c.H[i] -= 1.1 * (1 - Math.abs(u)); }); risco(c, [P(-0.46, -0.10), P(-0.6, -0.02), P(-0.74, -0.06)], [0.5, 0.3, 0.05], (i, u) => { c.H[i] -= 1.1 * (1 - Math.abs(u)); });
         const h = P(-0.90, -0.02), E1 = Array.from({ length: 12 }, (_, j) => [h[0] + Math.cos(j / 6 * PI) * 3.6, h[1] + Math.sin(j / 6 * PI) * 2.7]); risco(c, linha(E1, true, 0.4), 0.8, (i, u) => { c.H[i] += 1.0 * colina(u); }); monte(c, h[0], h[1], 2.6, 2.0, 0, -1.9); conta(c, h[0], h[1], 0.8, 1); yield; }); }
@@ -800,7 +832,7 @@
     }
     // the first cities': a coil of thick silver wire, to be cut to the weight, on the scribe's tablet. lado 0: the coil and the sum pressed in the clay; 1: the tablet's back, a seal rolled over it
     function* espira(job) {
-      const b = corpo(job.N), d = dados(job.semente), { N, k, H } = b, lado = job.lado ? 1 : 0, s = palavra(String(job.semente)) % 991, PR = NM.indexOf('pratavelha'), BA = NM.indexOf('barro'), E = x => (lado ? 100 - x : x), ta = lado ? -0.09 : 0.09, tc = [E(60), 40], ca = Math.cos(ta), sa = Math.sin(ta);
+      const b = corpo(job.N, 1), d = dados(job.semente), { N, k, H } = b, lado = b.atras = job.lado ? 1 : 0, s = palavra(String(job.semente)) % 991, PR = NM.indexOf('pratavelha'), BA = NM.indexOf('barro'), E = x => (lado ? 100 - x : x), ta = lado ? -0.09 : 0.09, tc = [E(60), 40], ca = Math.cos(ta), sa = Math.sin(ta);
       const TX = (u, v) => [tc[0] + u * ca - v * sa, tc[1] + u * sa + v * ca], rx = 32.5, ry = 33;
       // (the wire: two turns and a half, one end cut slanting)
       const C = [E(33.5), 62], P = []; for (let j = 0; j <= 90; j++) { const t = j / 90, a = 0.6 + t * 2 * PI * 2.55, r = 26.4 - 17.6 * t + 0.5 * Math.sin(a * 2 + 1); P.push([C[0] + (lado ? -1 : 1) * Math.cos(a) * r, C[1] + Math.sin(a) * r * 0.97]); }
@@ -904,18 +936,18 @@
     // the obverse: who governs
     function* rei(job) {
       const q = MAO[job.povo], N = job.N, d = dados(job.semente), t = Object.assign({}, cru, job.t), F = perfil(t); const m = yield* disco(N, q.disco, d); const s = q.s, b = banca(N, 44.6 - 50 / s, q.cy - 50 / s, 100 / s); b.D = m.D;
-            const dc = yield* rosto(b, t, F, q); b.dc = dc; let r; if (t.fem) { yield* orelha(b, t, F, 6.6); r = yield* cabeloMulher(b, t, F, q, d); yield* mechasSoltas(b, r, q, d); yield* coque(b, r, q, d); } else { r = yield* cabeloHomem(b, t, F, q, d); if (t.barba) yield* barba(b, t, F, q, d); yield* orelha(b, t, F, 7.6); } const { m: base, cor, dh } = r;
+            const dc = yield* rosto(b, t, F, q); b.dc = dc; let r; if (t.fem) { yield* orelha(b, t, F, 6.6); r = yield* cabeloMulher(b, t, F, q, d); yield* mechasSoltas(b, r, q, d); } else { r = yield* cabeloHomem(b, t, F, q, d); if (t.barba) yield* barba(b, t, F, q, d); yield* orelha(b, t, F, 7.6); } const { m: base, cor, dh } = r;
       if (t.fem) { baga(b, 43.5, 58.7, 1.0, null, 5.6); baga(b, 43.4, 61.2, 1.35, null, 5.4); for (let j = 0; j < 12; j++) { const s = j / 11, x = lerp(31.4, 57.6, s), y = 77.6 + 5.4 * Math.sin(s * PI) + s * 3.4; if (dc[Math.round((y - b.y0) * b.k) * N + Math.round((x - b.x0) * b.k)] > 0.3) baga(b, x, y, 0.95, b.H, 0.1); } yield; }
       const nk = cor[cor.length - 1]; if (q.fita === 'faixa') { yield* faixa(b, cor, base, { dh }); tira(b, [[nk[0] + 0.4, nk[1] + 0.4], [nk[0] - 5, nk[1] + 5], [nk[0] - 5.4, nk[1] + 12], [nk[0] - 9, nk[1] + 19]], 1.75, 1.5, 0.4); tira(b, [[nk[0] + 0.8, nk[1] + 0.4], [nk[0] - 2.2, nk[1] + 8], [nk[0] - 0.4, nk[1] + 17], [nk[0] - 3.4, nk[1] + 27]], 1.75, 2.0, 1.9); }
       else { yield* louro(b, cor, base, { n: 7, l: 11, w: 2.15, z: 1.2, h: 1.05 }, d); tira(b, [[nk[0] + 0.4, nk[1] + 0.4], [nk[0] - 4, nk[1] + 6], [nk[0] - 3.4, nk[1] + 13], [nk[0] - 6.8, nk[1] + 19]], 1.15, 1.4, 0.4); tira(b, [[nk[0] + 0.8, nk[1] + 0.4], [nk[0] - 1.2, nk[1] + 9], [nk[0] + 1, nk[1] + 17], [nk[0] - 1.6, nk[1] + 25]], 1.15, 1.9, 1.9); }
-      yield; for (const [e, w] of [[-0.9, 1.35], [0.9, 1.35]]) risco(b, [[nk[0] + 0.6, nk[1]], [nk[0] - 1.6 + e, nk[1] + e * 2.4], [nk[0] + 0.8 + e * 0.4, nk[1] + e * 2.9], [nk[0] + 0.8, nk[1]]], [0.7, w * 0.62, w * 0.6, 0.6], (i, u, s2, c) => { b.H[i] = lerp(b.H[i], Math.max(b.H[i], 5.4 + 1.0 * cupula(u)), c); }, { m: 0.5, f2: (i, v, s2, c) => { b.H[i] -= 0.6 * (1 - v) * (1 - c); } }); yield;
+      yield; for (const [e, w] of [[-0.9, 1.35], [0.9, 1.35]]) risco(b, [[nk[0] + 0.6, nk[1]], [nk[0] - 1.6 + e, nk[1] + e * 2.4], [nk[0] + 0.8 + e * 0.4, nk[1] + e * 2.9], [nk[0] + 0.8, nk[1]]], [0.7, w * 0.62, w * 0.6, 0.6], (i, u, s2, c) => { b.H[i] = lerp(b.H[i], Math.max(b.H[i], 5.4 + 1.0 * cupula(u)), c); }, { m: 0.5, f2: (i, v, s2, c) => { b.H[i] -= 0.6 * (1 - v) * (1 - c); } }); yield; if (t.fem) yield* coque(b, r, q, d); // (last: the ribbons fall behind it)
       { const v = { N, H: b.H, k: b.k * 1, x0: 50 + (b.x0 - 44.6) * s, y0: 50 + (b.y0 - q.cy) * s }; v.k = N / 100; yield* legenda(m, SINAIS[job.povo], d, q.sinais, v); }
       yield* assenta(m, b, s * q.alto, q); yield* marcas(m, d, 16); return m;
     }
     // the reverse
     function* verso(job) { const q = MAO[job.povo], d = dados(job.semente), m = yield* disco(job.N, q.disco, d), b = banca(job.N, 0, 0, 100); b.D = m.D; yield* FEITOS[job.feito](b, m, Object.assign({ povo: job.povo, job }, q), d, SINAIS[job.povo]); m.E.fill(0); m.e = 0; if (b.leg) yield* legenda(m, SINAIS[job.povo], d, b.leg, b); yield* assenta(m, b, q.alto * 0.92, q); yield* marcas(m, d, 14); return m; }
     const PECAS = { rei, verso, anel, barra, grao: grao1, manta, espira };
-    function* golpe(job) { const m = yield* PECAS[job.peca](job); return yield* assa(m, { z: job.z || 1.25, mat: job.mat || 'prata', semente: palavra(String(job.semente)) % 997, dorso: m.corpo ? 8 : 0, camadas: m.camadas, T: job.povo && !m.corpo ? MAO[job.povo].T : 0 }); }
+    function* golpe(job) { const m = yield* PECAS[job.peca](job); return yield* assa(m, { z: job.z || 1.25, mat: job.mat || 'prata', semente: palavra(String(job.semente)) % 997, dorso: m.corpo ? 8 : 0, atras: m.atras, redondo: m.redondo, camadas: m.camadas, T: job.povo && !m.corpo ? MAO[job.povo].T : 0 }); }
     // ------------------------------ what leaves the workshop ------------------------------
     // a small figure: the strike lit at rest, for reduz to bring down to its size. alto: of a struck coin, what stands on its field (0 the field, 255 the figure; the rim between)
     function* miuda(job) {
@@ -958,25 +990,38 @@
   // the front of a building, from its own form (G.Forma), as plain numbers for the workshop: metres from the middle of its foot, five planes from the back to the front
   const r2 = x => Math.round(x * 100) / 100;
   function fachada(F) {
-    const E = [], L = F.L, X = u => r2(u - L / 2), add = (k, v, ...a) => E.push([k, v, ...a]);
-    for (const e of F.els) {
+    if (!F) return null; const L = F.L, X = u => r2(u - L / 2), T = F.els.filter(e => e.k === 'cavea' && e.arco && e.arco[1] - e.arco[0] > 1.5); if (T.length) return teatro(F, T); // (a ring of seats: seen a little from above, as the old dies showed it)
+    for (const e of F.els) { if (e.k === 'tambor') return { w: r2(2 * e.r), h: r2(e.y1 + e.r * 1.04), els: [['A', 0, e.r, e.r, r2(e.y1), Math.round(e.arcos * 0.5), e.andares, 0]] };
+      if (e.k === 'arcada') { let a = 0, b = 0; for (const p of e.pts) { a = Math.max(a, Math.abs(p[0] - L / 2)); b = Math.max(b, Math.abs(p[1] - L / 2)); } return { w: r2(2 * a), h: r2(e.y1 + b * 1.04), els: [['A', 0, r2(a), r2(b), r2(e.y1), Math.round(e.pts.length * 0.62), 4, 1]] }; } }
+    return planos(F.els, X, r => r[3]);
+  }
+  // the seats of a theatre rising round their floor, and before them the stage, turned to us with its columns, as a die-cutter turns it
+  function teatro(F, T) {
+    const c = T[0].c, A = T.map(t => t.arco), a0 = Math.max(...A.map(a => a[0]).filter(a => a < 3.2)), a1 = Math.min(...A.map(a => a[1]).filter(a => a > 6.2)), M = new Map(); for (const t of T) for (const [r, h] of t.aneis) M.set(r2(r), r2(h)); const An = [...M].sort((p, q) => p[0] - q[0]), r0 = r2(Math.min(...T.map(t => t.fundo))), [R, H] = An[An.length - 1];
+    const D = F.els.filter(e => (e.r && e.r.length === 4 ? e.r[1] : e.pts ? e.pts[0][1] : 0) > c[1] && !e.piso), W = D.filter(e => e.k === 'bloco'), col = D.find(e => e.k === 'colunata'), vira = !col || !W.length || col.pts[0][1] < W.reduce((s, e) => s + (e.r[1] + e.r[3]) / 2, 0) / W.length;
+    const S = planos(D, u => r2(u - c[0]), vira ? r => -r[1] : r => r[3]), t = 0.72, up = 0.9, yc = r2((S ? S.h : 0) + 0.32 * r0 * t), els = S ? S.els : []; for (const e of els) e[1] = 1.4 + e[1] * 0.65;
+    els.unshift(['T', 0, R, r0, yc, t, up, r2(a0), r2(a1), An, T.filter(q => q.escadas).map(q => [r2(q.fundo), r2(q.aneis[0][0]), q.escadas.a.map(r2)])]); return { w: r2(2 * R), h: r2(yc + R * t + H * up), els };
+  }
+  // what is square with the street, cut in planes: V, how near to us the front of a thing is
+  function planos(els, X, V) {
+    const E = [], add = (k, v, ...a) => E.push([k, v, ...a]), Vp = V([0, 1, 0, 1]);
+    for (const e of els) {
       if (e.oculto || e.piso || e.fino) continue;
-      if (e.k === 'bloco') { if (e.y1 - e.y0 > 0.1) add('r', e.r[3], X(e.r[0]), r2(e.y0), X(e.r[2]), r2(e.y1)); }
+      if (e.k === 'bloco') { if (e.y1 - e.y0 > 0.1) add('r', V(e.r), X(e.r[0]), r2(e.y0), X(e.r[2]), r2(e.y1)); }
       else if (e.k === 'talude') add('q', e.r[3], [[X(e.r[0]), r2(e.y0)], [X(e.r1[0]), r2(e.y1)], [X(e.r1[2]), r2(e.y1)], [X(e.r[2]), r2(e.y0)]]);
       else if (e.k === 'piramide') add('q', e.c[1] + e.e, [[X(e.c[0] - e.e), r2(e.y0)], [X(e.c[0]), r2(e.y1)], [X(e.c[0] + e.e), r2(e.y0)]]);
       else if (e.k === 'escalonada') for (const [s, y0, y1] of e.niveis) add('r', e.c[1] + s, X(e.c[0] - s), r2(y0), X(e.c[0] + s), r2(y1));
       else if (e.k === 'escada') add('s', Math.max(e.a[1], e.b[1]), X(e.a[0] - e.w / 2), r2(Math.min(e.a[2], e.b[2])), X(e.a[0] + e.w / 2), r2(Math.max(e.a[2], e.b[2])));
-      else if (e.k === 'colunata') { const m = new Map(); for (const p of e.pts) { const k = Math.round(p[0] * 5); if (!m.has(k) || m.get(k)[1] < p[1]) m.set(k, p); } for (const p of m.values()) add('c', p[1] + e.r, X(p[0]), r2(e.y0), r2(e.y1), e.r, 0); }
+      else if (e.k === 'colunata') { const m = new Map(); for (const p of e.pts) { const k = Math.round(p[0] * 5); if (!m.has(k) || m.get(k)[1] * Vp < p[1] * Vp) m.set(k, p); } for (const p of m.values()) add('c', p[1] * Vp + e.r, X(p[0]), r2(e.y0), r2(e.y1), e.r, 0); }
       else if (e.k === 'coluna') { if (e.y1 - e.y0 > 1.4) add('c', e.c[1] + e.r, X(e.c[0]), r2(e.y0), r2(e.y1), e.r, e.r > 1.4 ? 1 : 0); }
-      else if (e.k === 'telhado') { const o = e.ov || 0, a = X(e.r[0] - o), z = X(e.r[2] + o), m = (a + z) / 2, y0 = r2(e.y0), y1 = r2(e.y1); if (e.ao === 'v') add(e.quatro ? 't' : 'f', e.r[3] + o, [[a, y0], [m, y1], [z, y0]]); else { const c = e.quatro ? Math.min((z - a) / 2, (e.r[3] - e.r[1]) / 2 + o) : 0; add('t', e.r[3] + o, [[a, y0], [a + c, y1], [z - c, y1], [z, y0]]); } }
-      else if (e.k === 'faixa') add('l', e.r[3] + 0.05, X(e.r[0]), r2(e.y0), X(e.r[2]), r2(e.y1));
+      else if (e.k === 'telhado') { const o = e.ov || 0, a = X(e.r[0] - o), z = X(e.r[2] + o), m = (a + z) / 2, y0 = r2(e.y0), y1 = r2(e.y1); if (e.ao === 'v') add(e.quatro ? 't' : 'f', V(e.r) + o, [[a, y0], [m, y1], [z, y0]]); else { const c = e.quatro ? Math.min((z - a) / 2, (e.r[3] - e.r[1]) / 2 + o) : 0; add('t', V(e.r) + o, [[a, y0], [a + c, y1], [z - c, y1], [z, y0]]); } }
+      else if (e.k === 'faixa') add('l', V(e.r) + 0.05, X(e.r[0]), r2(e.y0), X(e.r[2]), r2(e.y1));
       else if (e.k === 'porta') { if (e.na === 'frente') add('o', e.v + 0.06, X(e.u - e.w / 2), r2(e.y0), X(e.u + e.w / 2), r2(e.y1), 0); }
       else if (e.k === 'janelas') { if (e.na === 'frente') { const n = e.n || 0, w = (e.ate - e.de) / (n ? 2 * n + 1 : 1); if (n) for (let j = 0; j < n; j++) add('o', e.em + 0.06, X(e.de + w * (2 * j + 1)), r2(e.y0), X(e.de + w * (2 * j + 2)), r2(e.y1), 0); else add('o', e.em + 0.06, X(e.de), r2(e.y0), X(e.ate), r2(e.y1), 0); } }
       else if (e.k === 'disco') { if (e.na === 'frente') add('d', e.v + 0.6, X(e.u), r2(e.y), e.r); }
       else if (e.k === 'bola') { if (e.mat !== 'turf') add('d', e.c[1] + e.r, X(e.c[0]), r2(e.c[2]), e.r); }
       else if (e.k === 'morro') add('m', e.c[1] + e.r, X(e.c[0]), r2(e.y0), r2(e.y1), e.r);
       else if (e.k === 'estatua') add('e', e.p[1] + 0.5, X(e.p[0]), r2(e.p[2]), r2(e.h), e.lanca ? 1 : 0);
-      else if (e.k === 'arcada') { let a = 0, b = 0; for (const p of e.pts) { a = Math.max(a, Math.abs(p[0] - L / 2)); b = Math.max(b, Math.abs(p[1] - L / 2)); } return { w: r2(2 * a), h: r2(e.y1 + b * 1.04), els: [['A', 0, r2(a), r2(b), r2(e.y1), Math.round(e.pts.length * 0.62), 4]] }; } // (a ring of seats: seen a little from above, as the old dies showed it)
     }
     if (!E.length) return null; E.sort((a, b) => a[1] - b[1]); let v0 = Infinity, v1 = -Infinity, w = 0, h = 0; for (const e of E) { if (e[0] !== 'd' && e[0] !== 'e') { v0 = Math.min(v0, e[1]); v1 = Math.max(v1, e[1]); } const P = e[0] === 'q' || e[0] === 'f' || e[0] === 't' ? e[2] : e[0] === 'c' ? [[e[2], e[4]]] : e[0] === 'm' ? [[Math.abs(e[2]) + e[5], e[4]]] : e[0] === 'd' ? [[e[2], e[3] + e[4]]] : e[0] === 'e' ? [[e[2], e[3] + e[4]]] : [[e[2], e[3]], [e[4], e[5]]]; for (const p of P) { w = Math.max(w, Math.abs(p[0]) * 2); h = Math.max(h, p[1]); } }
     for (const e of E) e[1] = Math.round(cl01((e[1] - v0) / Math.max(1, v1 - v0)) * 4); return { w: r2(w), h: r2(h), els: E };
@@ -1012,14 +1057,14 @@
     if (b && hoje - b.d <= 14) poe(93 - 2.6 * (hoje - b.d), { feito: b.naval ? 'porto' : 'batalha', k: 'b' + b.id, t: String(b.name), s: 'a vitória do povo' });
     // (who came to govern of late; the first of a people begins with it, and that is no news)
     const R = f.rulers && f.rulers[f.rulers.length - 1], v = reiDe(f); if (R && v && R.id === v.id && R.how !== 'fundacao' && hoje - R.from <= 5) poe(87 - 5 * (hoje - R.from), { feito: 'reinado', k: 'r' + v.id, t: `o começo do ${{ reino: 1, imperio: 1, parlamento: 1, tirania: 1 }[f.gov] ? 'reinado' : 'governo'} de ${v.name}`, s: 'o que o povo espera' });
-    // (the great building of the capital; then the port, the grain of the barns)
+    // (the great building of the capital — its own work: what it found standing in a town it took is another's —; then the port, the grain of the barns)
     const cap = S.settlements.get(f.capital); let o = null, og = 0, porto = null, celeiro = null; const G_ = {};
     for (const q of S.buildings.values()) {
-      if (!q.built || q.type === 'ruin') continue; const g = GLORIA[q.type]; if (g) { if (cap && q.set === cap.id) { const p = g(q.w); if (p > og && G.Forma && G.Forma.of(q.type, q.style, q.w)) { og = p; o = q; } } continue; }
+      if (!q.built || q.type === 'ruin') continue; const g = GLORIA[q.type]; if (g) { if (cap && q.set === cap.id && (q.style || f.civ) === f.civ) { const p = g(q.w); if (p > og && G.Forma && G.Forma.of(q.type, f.civ, q.w)) { og = p; o = q; } } continue; }
       if (q.type !== 'doca' && q.type !== 'celeiro' && q.type !== 'farm') continue; const s = S.settlements.get(q.set); if (!s || s.fac !== f.id) continue;
       if (q.type === 'doca') { if (!porto || s === cap) porto = s; } else if (q.type === 'celeiro') celeiro = s; else if (G.Estates && G.Estates.grainFor) { const h = G.Estates.grainFor(q), k = Object.keys(G.Estates.GRAIN).find(z => G.Estates.GRAIN[z] === h); if (k) G_[k] = (G_[k] || 0) + 1; }
     }
-    if (o) { const nm = G.Village.nameOf(o.type, o), em = / d[aeo]s? /.test(nm); poe(og, { feito: 'obra', k: `${o.type}.${o.style}.${o.w}`, obra: [o.type, o.style, o.w], t: `${artigo(nm)}${nm}${em ? ', em ' : ' de '}${cap.name}`, s: 'o que o povo ergueu' }); }
+    if (o) { const nm = G.Village.nameOf(o.type, o), em = / d[aeo]s? /.test(nm); poe(og, { feito: 'obra', k: `${o.type}.${f.civ}.${o.w}`, obra: [o.type, f.civ, o.w], t: `${artigo(nm)}${nm}${em ? ', em ' : ' de '}${cap.name}`, s: 'o que o povo ergueu' }); }
     if (porto) poe(46, { feito: 'porto', k: 'p' + porto.id, t: 'o porto de ' + porto.name, s: 'o que o povo abriu ao mar' });
     const gr = Object.keys(G_).sort((x, y) => G_[y] - G_[x] || (x < y ? -1 : 1))[0]; if (celeiro && gr) poe(35, { feito: 'colheita', grao: gr, k: gr, t: 'a colheita de ' + GRAO[gr], s: 'o que o povo guarda' });
     if (m) return m;
@@ -1071,29 +1116,33 @@
   // One strike at a time, by the hands of a worker made from the workshop's own words; where a page allows none, on the page itself in slices of FATIA milliseconds. The money that is
   // asked first is struck first; what is asked twice is struck once
   const N1 = 352, N0 = 256, FATIA = 4, MENOR = 25, MAIOR = 64; // (the grains across of the piece that turns, and of the one the small figures are brought down from; the px between which a figure is this relief)
-  const GRANDES = 4, MIUDAS = 12, OCIO = 25, PACIENCIA = 40; // (how many great faces and small figures are kept; the seconds after which an idle worker goes home, and those that a new one has to say good day: on some pages it never comes, and then the page strikes by itself)
+  const GRANDES = 4, MIUDAS = 12, OCIO = 25, SONO = 4, PACIENCIA = 40; // (how many great faces and small figures are kept; the seconds after which an idle worker goes home, those a new one is waited for, and those it has to say good day at all: on some pages it never comes, and then the page strikes by itself)
   let ofi = null; const oficina = () => ofi || (ofi = OFICINA());
   const relogio = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-  let mao = null, semMao = typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL, em = null, conta = 0, sai = 0, vigia = 0;
+  let mao = null, viva = false, fala = '', semMao = typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL, em = null, conta = 0, sai = 0, vigia = 0, nasceu = 0;
   const FILA = [], MAUS = new Set(), CEDE = typeof requestAnimationFrame !== 'undefined' ? f => requestAnimationFrame(f) : f => setTimeout(f, 0);
   const falha = e => G.tryRun('cunho-vivo', () => { throw e instanceof Error ? e : new Error(String(e)); }); // (a strike that breaks is told as any module's error, and the old figure stays)
+  const cala = () => { clearTimeout(vigia); if (fala) URL.revokeObjectURL(fala); fala = ''; }; // (its words are let go when it has said good day, never by the clock: on a busy machine it reads them late)
   function trabalhador() {
     if (mao || semMao) return mao;
     try {
-      const u = URL.createObjectURL(new Blob([`const O=(${OFICINA})();postMessage({ola:1});onmessage=e=>{const{n,job}=e.data;try{const g=O.faz(job);let r;do r=g.next();while(!r.done);postMessage({n,v:r.value},O.leva(r.value))}catch(x){postMessage({n,erro:String(x&&x.stack||x)})}}`], { type: 'text/javascript' }));
-      const m = new Worker(u); mao = m; vigia = setTimeout(desiste, PACIENCIA * 1000); m.onmessage = e => { if (m === mao && e.data.ola) { clearTimeout(vigia); return; } if (m === mao && em && e.data.n === em.n) { if (e.data.erro) falha(e.data.erro); pronto(e.data.v || null); } };
+      fala = URL.createObjectURL(new Blob([`const O=(${OFICINA})();postMessage({ola:1});onmessage=e=>{const{n,job}=e.data;try{const g=O.faz(job);let r;do r=g.next();while(!r.done);postMessage({n,v:r.value},O.leva(r.value))}catch(x){postMessage({n,erro:String(x&&x.stack||x)})}}`], { type: 'text/javascript' }));
+      const m = new Worker(fala); mao = m; viva = false; nasceu = relogio(); vigia = setTimeout(desiste, PACIENCIA * 1000);
+      m.onmessage = e => { if (m !== mao) return; if (e.data.ola) { viva = true; cala(); if (em && em.espera) manda(); return; } if (em && em.fora && e.data.n === em.n) { if (e.data.erro) falha(e.data.erro); pronto(e.data.v || null); } };
       m.onerror = e => { if (e.preventDefault) e.preventDefault(); if (m === mao) desiste(); };
-      setTimeout(() => URL.revokeObjectURL(u), 10000);
-    } catch (e) { semMao = true; mao = null; }
+    } catch (e) { semMao = true; mao = null; cala(); }
     return mao;
   }
-  const desiste = () => { clearTimeout(vigia); const m = mao; mao = null; semMao = true; if (m) m.terminate(); if (em) aosPoucos(); }; // (the page forbids it, or it never answers: the slices)
+  const manda = () => { clearTimeout(em.espera); em.espera = 0; em.fora = true; mao.postMessage({ n: em.n, job: em.job }); };
+  const desiste = () => { const m = mao; mao = null; viva = false; semMao = true; cala(); if (m) m.terminate(); if (em && (em.espera || em.fora)) aosPoucos(); }; // (the page forbids it, or it never answers: the slices)
+  // (on the page itself, FATIA milliseconds at each frame — and where a frame takes a quarter of a second, an eighth of it: four milliseconds would strike a coin in a minute)
   function aosPoucos() {
-    const e = em, g = oficina().faz(e.job); const passo = () => { if (e !== em) return; const t = relogio(); let r; try { do r = g.next(); while (!r.done && relogio() - t < FATIA); } catch (x) { falha(x); return pronto(null); } if (r.done) pronto(r.value); else CEDE(passo); }; CEDE(passo);
+    const e = em, g = oficina().faz(e.job); clearTimeout(e.espera); e.espera = 0; e.fora = false; let antes = relogio();
+    const passo = () => { if (e !== em) return; const t = relogio(), f = Math.max(FATIA, Math.min(40, (t - antes) * 0.12)); let r; antes = t; try { do r = g.next(); while (!r.done && relogio() - t < f); } catch (x) { falha(x); return pronto(null); } if (r.done) pronto(r.value); else CEDE(passo); }; CEDE(passo);
   }
   function anda() {
-    clearTimeout(sai); if (em) return; if (!FILA.length) { if (mao) sai = setTimeout(() => { if (mao && !em) { mao.terminate(); mao = null; } }, OCIO * 1000); return; }
-    em = FILA.shift(); em.n = ++conta; if (trabalhador()) mao.postMessage({ n: em.n, job: em.job }); else aosPoucos(); // (one that said good day is waited for as long as it takes: a strike is slow on a busy machine, and slower still on the page itself)
+    clearTimeout(sai); if (em) return; if (!FILA.length) { if (mao) sai = setTimeout(() => { if (mao && !em) { mao.terminate(); mao = null; viva = false; cala(); } }, OCIO * 1000); return; }
+    const e = em = FILA.shift(); e.n = ++conta; if (!trabalhador()) aosPoucos(); else if (viva) manda(); else e.espera = setTimeout(() => { if (e === em && e.espera) aosPoucos(); }, Math.max(0, nasceu + SONO * 1000 - relogio())); // (one that is still getting up is waited for a moment, and then the page strikes what is asked and leaves it the next)
   }
   function pronto(v) { const e = em; em = null; if (v) { e.poe(v); for (const f of e.fim) f(); } else MAUS.add(e.k); anda(); }
   // (vez: 2 what is on the page now, 1 a small figure, 0 what may be asked for soon; poe: where the strike is kept; fim: who else waits for it. A die that broke is not struck again in this world)
@@ -1104,7 +1153,7 @@
   // (a store that keeps the last n it was asked for)
   const guarda = (M, k, v, n) => { M.delete(k); M.set(k, v); while (M.size > n) M.delete(M.keys().next().value); return v; };
   let COFRE = new Map(), MINI = new Map();
-  G.worldHooks.push(() => { lidos.clear(); COFRE.clear(); MINI.clear(); MAUS.clear(); FILA.length = 0; em = null; }); // (another world: other rulers, other deeds. The strike in hand is let go)
+  G.worldHooks.push(() => { lidos.clear(); COFRE.clear(); MINI.clear(); MAUS.clear(); FILA.length = 0; if (em) clearTimeout(em.espera); em = null; }); // (another world: other rulers, other deeds. The strike in hand is let go)
 
   // the great faces of a money: [front, back], or null while one of them is still under the hammer (and then they are asked for)
   function par(L, vez, fim) {
@@ -1137,12 +1186,12 @@
   CV.texturas = function (x, lado, n) { const L = CV.de(x).lados, F = par(L, 0); return F ? oficina().texturas(F[lado ? 1 : 0], n || 256) : null; };
   // (for the proofs: a strike from its job, at once; what the mint is doing)
   CV.forja = function (job, passo) { const g = oficina().faz(job); for (;;) { const t = passo ? relogio() : 0, r = g.next(); if (passo) passo(relogio() - t); if (r.done) return r.value; } };
-  CV.casa = () => ({ fila: FILA.length + (em ? 1 : 0), mao: !!mao, grandes: COFRE.size, miudas: MINI.size, prontas: [...MINI.values()].filter(e => e.v).length }); Object.assign(CV, { oficina, OFICINA, FUNDO, N1, FATIA, fachada });
+  CV.casa = () => ({ fila: FILA.length + (em ? 1 : 0), mao: !!mao, grandes: COFRE.size, miudas: MINI.size, prontas: [...MINI.values()].filter(e => e.v).length }); Object.assign(CV, { oficina, OFICINA, FUNDO, N1, FATIA, fachada, OBRAS: Object.keys(GLORIA) });
 
   // ============================== the coin in the hand ==============================
   // <moeda-viva>: a piece of the page that lives by itself. Put in the page by its own words (G.CunhoVivo.palco), it wakes; taken away, or out of sight, it stops, and nothing of it
   // runs. How it lies — its side, its angle — is of the place, not of the element: a page that is drawn again under the finger finds the coin as the finger holds it
-  const PI = Math.PI, LARGA = 1.42, AR = 0.135, BR = 0.045; // (the picture's width in widths of the coin — it is thrown up, and it has a shadow —; how far it breathes, in radians: eight degrees, two and a half)
+  const PI = Math.PI, LARGA = 1.42, AR = 0.135, BR = 0.045, VOO = 0.5, ALTO = 0.42, QUEDA = 8 * ALTO / (VOO * VOO); // (the picture's width in widths of the coin — it is thrown up, and it has a shadow —; how far it breathes, in radians: eight degrees, two and a half; how long it is in the air when it is thrown, how high — a third of that in widths of itself —, and the weight that brings it back)
   const LUGAR = new Map(), VIVAS = new Set(), CHAVES = new Map(); let raf = 0, olho = null, antes = 0, sabe = false; // (sabe: whoever turned one over once needs no more telling)
   const quieto = () => !!(G.JogoFX && G.JogoFX.menos ? G.JogoFX.menos() : typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1151,7 +1200,7 @@
   // the piece and its words, for a page. x: whatever G.Moeda takes. o: { lugar: the place's name, quem: v => how the one who looks calls the one who governs ('' : by the title and the name),
   // classe: a class more }
   CV.palco = function (x, o) {
-    o = o || {}; const M = dinheiro(x), P = CV.de(M), v = o.quem && P.lados[0].rei ? vivo(P.lados[0].rei) : null, n = v && o.quem(v); guarda(CHAVES, P.chave, { P, M }, 24);
+    o = o || {}; const M = dinheiro(x), P = CV.de(M), v = o.quem && P.lados[0].rei ? vivo(P.lados[0].rei) : null, n = v && o.quem(v); guarda(CHAVES, P.chave, { P, M }, 64);
     const [a, b] = P.lados, ta = n || a.t, lado = (l, t) => `<span><b>${esc(G.cap ? G.cap(t) : t)}</b><small>${esc(l.s)}</small></span>`;
     return `<div class="cv-palco${o.classe ? ' ' + o.classe : ''}" data-forma="${P.forma}"><moeda-viva data-lugar="${esc(o.lugar || 'aqui')}" data-k="${esc(P.chave)}" role="button" tabindex="0" aria-label="${esc(`${G.cap ? G.cap(M.nome) : M.nome}: de um lado, ${ta} (${a.s}); do outro, ${b.t} (${b.s}). Toque para virar.`)}"></moeda-viva><div class="cv-diz" aria-hidden="true">${lado(a, ta)}${lado(b, b.t)}</div><em class="cv-dica" aria-hidden="true">toque para virar</em></div>`;
   };
@@ -1160,12 +1209,12 @@
   CV.gaveta = f => { const M = G.Moeda.de(f), g = G.Moeda.grande(f); return `<details class="rm-moeda"><summary>Ver ${M.g === 'f' ? 'a' : 'o'} ${esc(M.curto)} de perto</summary>${CV.palco(M, { lugar: 'reino' + f.id })}${g ? CV.palco(g, { lugar: 'grande' + f.id }) : ''}</details>`; };
 
   function nasce(lg) {
-    const c = document.createElement('canvas'), e = { lg, c, x: c.getContext('2d'), k: '', pk: null, P: null, par: null, W: 0, out: null, img: null, pc: null, px: null, x0: 0, x1: -1, y0: 0, y1: -1, campo: -1, a: 0, va: 0, alvo: 0, b: 0, vb: 0, z: 0, vz: 0, f: 0, t: (G.hash ? G.hash(lg.length * 31 + 7) : 0) * 6, dedo: null, ha: 0, hb: 0, da: 0, db: 0, el: null, vista: true, sujo: true, feito: 0, ms: 0, saiu: -1e9, s: null, sx: null };
-    c.style.width = c.style.height = LARGA * 100 + '%'; e.s = document.createElement('canvas'); e.s.width = e.s.height = 48; e.sx = e.s.getContext('2d'); LUGAR.set(lg, e); for (const [k, q] of LUGAR) if (LUGAR.size > 6 && !q.el) LUGAR.delete(k); return e; // (its two pictures weigh a megabyte: the last six places are remembered)
+    const c = document.createElement('canvas'), e = { lg, c, x: c.getContext('2d'), k: '', pk: null, P: null, par: null, W: 0, out: null, img: null, pc: null, px: null, x0: 0, x1: -1, y0: 0, y1: -1, H: 0, campo: -1, voa: false, pa: 9, pb: 9, qa: 9, qb: 9, pz: 0, a: 0, va: 0, alvo: 0, b: 0, vb: 0, z: 0, vz: 0, f: 0, t: (G.hash ? G.hash(lg.length * 31 + 7) : 0) * 6, dedo: null, voo: 0, ha: 0, hb: 0, da: 0, db: 0, el: null, vista: true, sujo: true, feito: 0, ms: 0, mi: 99, saiu: -1e9, s: null, sx: null };
+    c.style.width = c.style.height = LARGA * 100 + '%'; e.s = document.createElement('canvas'); e.s.width = e.s.height = 48; e.sx = e.s.getContext('2d'); LUGAR.set(lg, e); for (const [k, q] of LUGAR) if (LUGAR.size > 6 && k !== lg && !(q.el && q.el.isConnected)) LUGAR.delete(k); return e; // (its two pictures weigh a megabyte: the last six places are remembered, and all that are on the page. A page drawn again wakes the new pieces before it tells the old ones to go)
   }
   // (the two faces on the table: their picture's memory, once for each size)
   function veste(e, F) {
-    const O = oficina(), W = N1 + 2 * O.margem(F[0], F[1]); e.par = F; e.sujo = true; if (W === e.W) return; e.W = W; e.pc = document.createElement('canvas'); e.pc.width = W; e.pc.height = N1; e.px = e.pc.getContext('2d'); e.out = new Uint32Array(W * N1); e.img = new ImageData(new Uint8ClampedArray(e.out.buffer), W, N1); e.x0 = e.y0 = 0; e.x1 = e.y1 = -1;
+    const O = oficina(), W = N1 + 2 * O.margem(F[0], F[1]); e.par = F; e.sujo = true; if (W === e.W) return; e.W = W; e.pc = document.createElement('canvas'); e.pc.width = W; e.pc.height = N1; e.px = e.pc.getContext('2d'); e.out = new Uint32Array(W * N1); e.img = new ImageData(new Uint8ClampedArray(e.out.buffer), W, N1); e.x0 = e.y0 = 0; e.x1 = e.y1 = -1; e.H = 0;
   }
   const busca = e => { if (!e.P) return; const F = par(e.P.lados, 2, e.volta || (e.volta = () => { if (e.el) busca(e); })); if (F) { veste(e, F); e.pk = e.k; const i = e.el && e.el.querySelector('.cv-espera'); if (i) { i.className = 'cv-vai'; e.c.classList.add('cv-vem'); setTimeout(() => i.remove(), 600); } acorda(); } return !!F; };
   const acorda = () => { if (!raf && VIVAS.size) { antes = 0; raf = requestAnimationFrame(quadro); } };
@@ -1175,30 +1224,34 @@
     for (const e of VIVAS) { if (!e.vista || !e.par || !e.el.offsetParent) continue; if (passo(e, dt, t)) anda = true; }
     if (anda && !document.hidden) raf = requestAnimationFrame(quadro); // (nothing on the table moves, nothing is asked of the next frame)
   }
-  // a spring toward the side it lies on, with what the finger or the throw gave it; under the finger, the finger
+  // a spring toward the side it lies on, with what the finger gave it; thrown, it turns freely and falls on the side it was thrown for; under the finger, the finger
   function passo(e, dt, t) {
-    const calmo = quieto(); let vivo_ = true;
-    if (e.dedo) { const k = 1 - Math.exp(-dt * 30); const a = e.a; e.a += (e.da - e.a) * k; e.b += (e.db - e.b) * k; e.va = e.va * 0.6 + (e.a - a) / dt * 0.4; }
+    const calmo = quieto(), a0 = e.a; let vivo_ = true;
+    if (e.dedo) { const k = 1 - Math.exp(-dt * 30); e.a += (e.da - e.a) * k; e.b += (e.db - e.b) * k; e.va = e.va * 0.6 + (e.a - a0) / dt * 0.4; e.voo = e.vz = 0; e.z *= Math.exp(-dt * 14); if (e.z < 0.004) e.z = 0; }
     else {
       e.t += dt; const sa = calmo ? -0.20 : AR * Math.sin(e.t * 0.92) + e.ha, sb = calmo ? 0.07 : BR * Math.sin(e.t * 0.61 + 1) + 0.025 + e.hb, n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
-      for (let i = 0; i < n; i++) { e.va += (44 * (e.alvo + sa - e.a) - 8.8 * e.va) * h; e.a += e.va * h; e.vb += (44 * (sb - e.b) - 9.5 * e.vb) * h; e.b += e.vb * h; if (e.z > 0 || e.vz > 0) { e.vz -= 9.5 * h; e.z += e.vz * h; if (e.z < 0) { e.z = 0; e.vz = e.vz < -0.7 ? -e.vz * 0.28 : 0; } } }
+      for (let i = 0; i < n; i++) { if (e.voo > 0) { e.voo -= h; if (e.voo <= 0) e.va *= 0.42; } else e.va += (44 * (e.alvo + sa - e.a) - 8.8 * e.va) * h; e.a += e.va * h; e.vb += (44 * (sb - e.b) - 9.5 * e.vb) * h; e.b += e.vb * h; if (e.z > 0 || e.vz > 0) { e.vz -= QUEDA * h; e.z += e.vz * h; if (e.z < 0) { e.z = 0; e.vz = e.vz < -1.4 ? -e.vz * 0.26 : 0; } } }
       if (calmo && Math.abs(e.va) < 0.004 && Math.abs(e.alvo + sa - e.a) < 0.002 && Math.abs(e.vb) < 0.004 && !e.z) vivo_ = false; // (whoever asked for less movement: it lies still, tilted, until it is touched)
     }
     const corre = e.dedo || Math.abs(e.va) > 0.3 || e.z > 0 || Math.abs(e.vb) > 0.12; // (it breathes thirty times a second, or less where the hand is slow; it follows the finger at every frame)
-    if (!e.sujo && !corre && vivo_ && t - e.feito < (e.ms > 9 ? 60 : 31)) return true; e.campo = corre || e.sujo || !vivo_ ? -1 : e.campo ? 0 : 1; e.feito = t; e.sujo = false; pinta(e, e.campo); return vivo_; // (at rest, the even rows and then the odd ones)
+    if (!e.sujo && !corre && vivo_ && t - e.feito < (e.ms > 9 ? 60 : 31)) return true; if (!e.sujo && vivo_ && e.z === e.pz && Math.abs(e.a - e.pa) + Math.abs(e.b - e.pb) + Math.abs(e.a - e.qa) + Math.abs(e.b - e.qb) < 6e-4) return true; // (a finger that holds it still: it is as it was drawn)
+    // (how much of it is drawn: all of it, where the machine does it in CHEIO milliseconds. Where not: the even rows and then the odd ones, while two pictures are so near that no comb is seen
+    // between them; when it goes faster than that, half of the rows, drawn twice as tall; and the whole again when it slows down, or when all has changed)
+    const w = Math.max(Math.abs(e.a - e.pa), Math.abs(e.b - e.pb)), voava = e.campo === 2; e.voa = w > (e.voa ? 0.007 : 0.012); e.campo = e.sujo || !vivo_ || e.mi < CHEIO ? -1 : e.voa ? 2 : voava ? -1 : e.campo ? 0 : 1; e.feito = t; e.sujo = false; pinta(e, e.campo); return vivo_;
   }
-  const ORDEM = { campo: -1 };
+  const ORDEM = { campo: -1 }, CHEIO = 3;
   function pinta(e, campo) {
     const t0 = relogio(), O = oficina(), f = Math.cos(e.a) >= 0 ? 0 : 1; let a = e.a - Math.round(e.a / (2 * PI)) * 2 * PI; if (f) a = a > 0 ? a - PI : a + PI; if (f !== e.f) { e.f = f; diz(e); }
-    ORDEM.campo = campo >= 0 ? campo : -1; const S = O.vira(e.par[f], e.par[1 - f], a, e.b, e.out, e.W, ORDEM), u0 = Math.min(S.x0, e.x0, e.y0), u1 = Math.max(S.x1, e.x1, e.y1); if (u1 >= u0) e.px.putImageData(e.img, 0, 0, u0, 0, u1 - u0 + 1, N1); e.y0 = e.x0; e.y1 = e.x1; e.x0 = S.x0; e.x1 = S.x1; // (what was touched by the last two pictures is laid again)
+    ORDEM.campo = campo >= 0 ? campo : -1; const S = O.vira(e.par[f], e.par[1 - f], a, e.b, e.out, e.W, ORDEM), H = campo === 2 ? N1 / 2 : N1, muda = H !== e.H, u0 = muda ? 0 : Math.min(S.x0, e.x0, e.y0), u1 = muda ? e.W - 1 : Math.max(S.x1, e.x1, e.y1); if (muda && H < N1) e.px.clearRect(0, H, e.W, N1 - H); if (u1 >= u0) e.px.putImageData(e.img, 0, 0, u0, 0, u1 - u0 + 1, H); e.y0 = e.x0; e.y1 = e.x1; e.x0 = S.x0; e.x1 = S.x1; e.H = H; // (what was touched by the last two pictures is laid again; under the half picture nothing is left of the whole one: the page's drawing takes a breath of the row below)
+    e.qa = e.pa; e.qb = e.pb; e.pa = e.a; e.pb = e.b; e.pz = e.z; const Y0 = -N1 / 2 - (campo === 2 ? 0.5 : 0); // (of half of the rows, each stands for itself and the one under it)
     // (the page's picture: as many dots as the screen has, up to two for each px of the page)
     const d = e.el.offsetWidth || 176, r = Math.min(2, typeof devicePixelRatio === 'number' && devicePixelRatio || 1), w = Math.round(d * LARGA * r); if (e.c.width !== w) { e.c.width = e.c.height = w; e.x.imageSmoothingQuality = 'high'; }
     const x = e.x, k = d * r / N1, m = w / 2, up = e.z * d * r * 0.30, g = k * (1 + e.z * 0.16); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, w);
     // the shadow on the cloth: the piece's own outline, drawn very small and then large — a blur that costs two pictures —; near when it lies, wide and pale when it is up in the air
-    const s = e.sx, q = 40 / e.W; s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, 48, 48); s.setTransform(S.sx * q, S.sh * q, 0, S.sy * q, 24, 24); s.drawImage(e.pc, -e.W / 2, -N1 / 2); s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#0a0503'; s.fillRect(0, 0, 48, 48);
-    const l = 48 / q * k; for (const [c, dx, dy, al] of [[1.01, 0.010, 0.030, 0.55], [1.07 + 0.5 * e.z, 0.030 + 0.12 * e.z, 0.075 + 0.30 * e.z, 0.42 / (1 + 2.2 * e.z)]]) { x.globalAlpha = al; x.drawImage(e.s, m + dx * d * r - l * c / 2, m + dy * d * r - l * c / 2, l * c, l * c); }
-    x.globalAlpha = 1; x.setTransform(S.sx * g, S.sh * g, 0, S.sy * g, m, m - up); x.drawImage(e.pc, -e.W / 2, -N1 / 2); x.setTransform(1, 0, 0, 1, 0, 0);
-    e.ms = e.ms * 0.9 + (relogio() - t0) * 0.1;
+    const s = e.sx, q = 40 / e.W; s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, 48, 48); s.setTransform(S.sx * q, S.sh * q, 0, S.sy * q, 24, 24); s.drawImage(e.pc, 0, 0, e.W, H, -e.W / 2, Y0, e.W, N1); s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#0a0503'; s.fillRect(0, 0, 48, 48);
+    const l = 48 / q * k; for (const [c, dx, dy, al] of [[1.01, 0.010, 0.030, 0.55 * Math.max(0, 1 - 2.6 * e.z)], [1.07 + 0.25 * e.z, 0.030 + 0.10 * e.z, 0.075 + 0.17 * e.z, 0.42 / (1 + 1.6 * e.z)]]) { x.globalAlpha = al; x.drawImage(e.s, m + dx * d * r - l * c / 2, m + dy * d * r - l * c / 2, l * c, l * c); }
+    x.globalAlpha = 1; x.setTransform(S.sx * g, S.sh * g, 0, S.sy * g, m, m - up); x.drawImage(e.pc, 0, 0, e.W, H, -e.W / 2, Y0, e.W, N1); x.setTransform(1, 0, 0, 1, 0, 0);
+    const ms = relogio() - t0; e.ms = e.ms * 0.9 + ms * 0.1; if (campo < 0) e.mi = Math.min(ms, e.mi * 1.12);
   }
   const diz = e => { const p = e.el && e.el.closest('.cv-palco'); if (p) { p.classList.toggle('cv-verso', !!e.f); p.classList.toggle('cv-sabe', sabe); } };
 
@@ -1206,7 +1259,7 @@
   // a tap turns it over: it is thrown a little, it rings as what it is, and it falls on the other side
   const SOA = { grao: 'grao', manta: 'pano' };
   function vira(e, para) {
-    if (!sabe) { sabe = true; diz(e); } const s = para || (Math.sin(e.a) >= 0 ? 1 : -1); e.alvo = (Math.round(e.alvo / PI) + s) * PI; if (quieto()) { e.a = e.alvo - 0.20; e.va = 0; } else { e.va += s * 6.5; e.vz = 1.55; } e.sujo = true; if (G.Audio && G.Audio.ui) G.Audio.ui('moeda-vira', { mat: SOA[e.P && e.P.lados[0].job.peca] || 'metal' }); acorda();
+    if (!sabe) { sabe = true; diz(e); } const s = para || (Math.sin(e.a) >= 0 ? 1 : -1); e.alvo = (Math.round(e.alvo / PI) + s) * PI; if (quieto()) { e.a = e.alvo - 0.20; e.va = 0; } else { e.voo = VOO; e.va = (e.alvo + e.ha - e.a) / VOO; e.vb += 0.9; e.vz = QUEDA * VOO / 2; } e.sujo = true; if (G.Audio && G.Audio.ui) G.Audio.ui('moeda-vira', { mat: SOA[e.P && e.P.lados[0].job.peca] || 'metal' }); acorda();
   }
   function toque(e, el) {
     const D = () => (e.el || el).offsetWidth || 176, solta = ev => {
@@ -1241,6 +1294,6 @@
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', acorda);
   // (for the proofs and the photographs: how the coin of a place lies; put at an angle, it is drawn there at once)
   CV.visto = lg => { const e = LUGAR.get(lg); return e ? { a: e.a, b: e.b, z: e.z, f: e.f, pronta: !!e.par, k: e.k, corre: !!raf, viva: VIVAS.has(e) && e.vista, ms: e.ms, dedo: !!e.dedo } : null; };
-  CV.poe = function (lg, a, b, z) { const e = LUGAR.get(lg); if (!e || !e.par || !e.el) return false; cancelAnimationFrame(raf); raf = 0; e.a = a; e.b = b || 0; e.z = z || 0; e.va = e.vb = e.vz = 0; e.alvo = Math.round(a / PI) * PI; pinta(e); return true; };
-  CV.anda = acorda; CV.vira = (lg, s) => { const e = LUGAR.get(lg); if (e) vira(e, s); };
+  CV.poe = function (lg, a, b, z, campo) { const e = LUGAR.get(lg); if (!e || !e.par || !e.el) return false; cancelAnimationFrame(raf); raf = 0; e.a = a; e.b = b || 0; e.z = z || 0; e.va = e.vb = e.vz = e.voo = 0; e.alvo = Math.round(a / PI) * PI; e.campo = -1; if (campo === 2) e.campo = 2; pinta(e, e.campo); return true; };
+  CV.lembra = k => CHAVES.has(k); CV.anda = acorda; CV.vira = (lg, s) => { const e = LUGAR.get(lg); if (e) vira(e, s); };
 })(window.G);

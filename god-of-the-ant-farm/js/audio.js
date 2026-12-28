@@ -594,8 +594,8 @@
       nz(t + 0.05 + n * 0.06, 0.09, 0.035 * v, 'bandpass', 520, 1.4); osc('sine', 165, t + 0.05 + n * 0.06, 0.09, 0.05 * v, sfx, 105); },
     // the coin turned over in the fingers (js/cunho-vivo.js, D-1075): the nail on its edge, the ring of struck silver — partials out of tune with one another, each beating as the
     // piece spins —, and the palm it falls in; the bean ticks, the mantle rustles (mat: metal, grao, pano)
-    'moeda-vira': (t, v, o) => { const m = o.mat || 'metal'; if (m === 'pano') { nz(t, 0.16, 0.05 * v, 'bandpass', 900, 0.8, sfx, 420, 0.04); nz(t + 0.32, 0.07, 0.05 * v, 'lowpass', 500); return; } if (m === 'grao') { tick(t, 0.5 * v, 'madeira', 1.5); tick(t + 0.38, 0.3 * v, 'madeira', 1.2); return; }
-      nz(t, 0.004, 0.05 * v, 'bandpass', 6200, 3); for (const [f, a, d] of [[3140, 1, 0.62], [4870, 0.55, 0.44], [7210, 0.3, 0.3], [9380, 0.14, 0.2]]) for (const k of [1, 1.0045]) osc('sine', f * k, t, d, 0.016 * a * v, sfx, f * k * 0.9985); osc('sine', 190, t + 0.42, 0.06, 0.035 * v, sfx, 130); },
+    'moeda-vira': (t, v, o) => { const m = o.mat || 'metal'; if (m === 'pano') { nz(t, 0.16, 0.085 * v, 'bandpass', 900, 0.8, sfx, 420, 0.04); nz(t + 0.5, 0.07, 0.085 * v, 'lowpass', 500); return; } if (m === 'grao') { tick(t, 0.95 * v, 'madeira', 1.5); tick(t + 0.5, 0.55 * v, 'madeira', 1.2); return; }
+      nz(t, 0.004, 0.05 * v, 'bandpass', 6200, 3); for (const [f, a, d] of [[3140, 1, 0.62], [4870, 0.55, 0.44], [7210, 0.3, 0.3], [9380, 0.14, 0.2]]) for (const k of [1, 1.0045]) osc('sine', f * k, t, d, 0.016 * a * v, sfx, f * k * 0.9985); osc('sine', 190, t + 0.5, 0.06, 0.035 * v, sfx, 130); },
     // the fanfare of a game won: the brass up the major chord — sol, dó, mi — to the held chord, the drum under it, the lyre's run and the
     // coins' shimmer over it
     'vitoria-fanfarra': (t, v) => { const f0 = 261.63; for (const [r, at] of [[0.75, 0], [1, 0.12], [1.25, 0.24]]) metal(f0 * 2 * r, t + at, 0.1, 0.05 * v);
