@@ -102,14 +102,14 @@ bash arte/gente/prova/serie.sh ESTUDIO MESA SAIDA [PARTE …]     (a série inte
 O `junta.sh` fotografa por cima da escultura nova **e** da velha: uma mesa por barro, nunca uma mesa escrita em cima da outra. No pedido, `vida=` dá a
 pose à mão (`olha:camera;vira:0.5;pisca:0.5;sorriso:0.4;pai.olha:outro`), ou só a de uma câmera (`cams=pai@15,0.35|pisca:1+sorriso:0.2`);
 sem ela, vive a cena de vinte segundos do `vida.js` (`t=`, ou o sexto número da câmera). `hoje=1` põe duas pessoas de hoje do jogo ao lado; `mede=1` conta o custo.
-Vários pedidos de uma vez, separados por ` // `, esperam pelo navegador da máquina uma vez só (é o que o `serie.sh` faz com cada parte); o registro de cada um fica em `SAIDA/<tag>.txt`.
+Vários pedidos de uma vez, separados por ` // `, esperam pelo navegador da máquina uma vez só (é o que o `serie.sh` faz com cada parte, e com todas as que se pedem, com `JUNTO=1` à frente do comando); o registro de cada um fica em `SAIDA/<tag>.txt`.
 
 **O par ao fogo fica diante do trono**: `lugar=-2.30,-0.90 gira=-33.4` (o chão da sala: a origem é o meio dela, a porta para `+z`, o trono para `-z`), com a lente perto e
 aberta, baixa e a direito (`par@2,1.3,43.5,-0.114,-0.016`). Assim o trono cabe inteiro entre os dois perfis, cada perfil tem a parede vermelha atrás, e o braço do trono passa
 por baixo do queixo dela; mais longe, ou mais alta, a lente encosta o nariz dele no cavalo-marinho do espaldar e o braço no nariz dela. O braseiro fica a vinte e cinco graus da
 lente, fora do quadro: cada rosto tem o seu fogo e nenhuma chama passa pela frente. Sem `lugar=`, o palco procura
 sozinho o chão mais livre em volta da brasa, e a chama pode entrar na fotografia. Nenhum quadro desce abaixo do cordão: os dois ainda acabam ali, sem braços nem pernas.
-Quem se olha pede `encara=30`: cada corpo volta-se trinta graus para o outro, a cabeça dá o seu giro (até 39°) e ao olho ficam 22°. Sem isso (17°), a íris ia
+O filme é este mesmo quadro, vivo. Quem se olha pede `encara=30`: cada corpo volta-se trinta graus para o outro, a cabeça dá o seu giro (até 39°) e ao olho ficam 22°. Sem isso (17°), a íris ia
 a 34°, encostada no canto, e ninguém olha assim sem virar a cabeça.
 
 As emendas têm dono aqui, e cada uma já foi um defeito que se via:

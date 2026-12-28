@@ -2,8 +2,8 @@
 # serie.sh ESTUDIO MESA SAIDA [PARTE…] — as fotografias da junção, todas, por um comando só: os pacotes da MESA, as partes desta pasta, num estúdio aberto.
 #   PARTE: rosto contra par longe olhos cabelo pisca sorriso fogo retrato filme custo (sem nenhuma, todas, nesta ordem). O registro de cada pedido fica em SAIDA/<tag>.txt.
 E=$1; M=$2; S=$3; shift 3; A=$(cd "$(dirname "$0")" && pwd); PY=${PY:-python3}; mkdir -p "$S"; mau=0
-# (a request waits its turn for a browser on the machine, sometimes half an hour: each part goes whole, in one)
-L=; foto() { L="$L${L:+ // }$2 tag=$1"; }; vai() { [ -z "$L" ] || bash "$A/junta.sh" "$E" "$M" "$S" "$L" || mau=1; L=; }
+# (a request waits its turn for a browser on the machine, sometimes half an hour: each part goes whole, in one; with JUNTO=1 all the parts asked for go in one)
+L=; foto() { L="$L${L:+ // }$2 tag=$1"; }; vai() { [ -n "$JUNTO" ] && [ -z "$1" ] && return; [ -z "$L" ] || bash "$A/junta.sh" "$E" "$M" "$S" "$L" || mau=1; L=; }
 R="w=700 h=900 vida=olha:camera"; tem() { [ -z "$P" ] && return 0; case " $P " in *" $1 "*) return 0;; esac; return 1; }; P="$*"
 # (a studio just opened gives the first grey picture black: one small photograph of the street first wakes it)
 foto acorda "fundo=rua hora=15.5 cams=par@0,3 w=200 h=160 folha=0"
@@ -20,14 +20,16 @@ if tem pisca; then foto pisca "fundo=cinza hora=9.5 cams=filha@-15,0.35|pisca:0.
 if tem sorriso; then foto sorriso "fundo=cinza hora=9.5 cams=pai@25,0.7|olha:camera+sorriso:0.4;filha@-25,0.7|olha:camera+sorriso:0.4 w=640 h=760"; vai; fi
 if tem fogo; then foto fogo "fundo=salao hora=21.5 gira=82 encara=30 cams=par@-3,1.3,34,-0.02 w=1100 h=800 ss=2 vida=olha:outro+vira:0.55+pai.sorriso:0.2+filha.sorriso:0.3"; foto fogo-olha "fundo=salao hora=21.5 gira=82 encara=30 cams=par@-3,1.3,34,-0.03 ss=2 w=1280 h=1000 vida=pai.olha:outro+pai.vira:0.55+filha.olha:camera+filha.sorriso:0.2"; vai; fi
 if tem retrato; then foto retrato-pai "fundo=salao hora=21.5 gira=60 cams=pai@34,0.95,30,-0.02 ss=2 w=1000 h=1280 vida=olha:camera"; foto retrato-filha "fundo=salao hora=21.5 gira=100 cams=filha@-30,0.95,30,-0.02 ss=2 w=1000 h=1280 vida=olha:camera"; foto retrato-par "$D $T ss=2 w=1000 h=1280 $O"; vai; fi
-# (the film: seconds 4 to 14 of the scene, twelve pictures a second, forty to a request, and the pictures put in order)
-if tem filme; then for k in 0 1 2; do c=$($PY -c "print(';'.join('par@-3,1.3,32,-0.02,0.03,%.4f' % (4 + ($k * 40 + i) / 12) for i in range(40)))"); foto filme$k "fundo=salao hora=21.5 gira=82 encara=30 cams=$c w=420 h=360 folha=0"; done; vai
-  $PY - "$S" <<'PYF' || mau=1
+# (the film: seconds 4 to 14 of the scene, twelve pictures a second, forty to a request, and the pictures put in order: the pair before the throne, come alive)
+if tem filme; then for k in 0 1 2; do c=$($PY -c "print(';'.join('${T#cams=},%.4f' % (4 + ($k * 40 + i) / 12) for i in range(40)))"); foto filme$k "$D encara=30 cams=$c w=640 h=540 folha=0"; done; vai; fi
+if tem custo; then foto custo "fundo=rua hora=14 cams=par@0,2.4 w=1000 h=800 mede=1 vida=olha:outro"; vai; fi
+vai ja
+if tem filme; then $PY - "$S" <<'PYF' || mau=1
 import sys, os, glob, re, subprocess, shutil
 S = sys.argv[1]; L = sorted((f for f in glob.glob(S + '/filme[012]-*.png')), key=lambda f: float(re.search(r'_([\d.]+)\.png$', f)[1])); D = S + '/quadros'; os.makedirs(D, exist_ok=True)
 for i, f in enumerate(L): shutil.move(f, '%s/%04d.png' % (D, i))
 subprocess.run([shutil.which('ffmpeg') or __import__('imageio_ffmpeg').get_ffmpeg_exe(), '-y', '-loglevel', 'error', '-framerate', '12', '-i', D + '/%04d.png', '-pix_fmt', 'yuv420p', '-crf', '18', S + '/vida.mp4'], check=True); print(len(L), 'quadros')
 PYF
 fi
-if tem custo; then foto custo "fundo=rua hora=14 cams=par@0,2.4 w=1000 h=800 mede=1 vida=olha:outro"; vai; cat "$S/custo.txt"; fi
+if tem custo; then cat "$S/custo.txt"; fi
 exit $mau
