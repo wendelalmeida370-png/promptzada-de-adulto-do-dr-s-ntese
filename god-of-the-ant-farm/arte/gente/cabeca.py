@@ -2,7 +2,7 @@
 # LIKENESS (what is of the family and of the one) and the YEARS, each a function of its own that only moves numbers — two people are the
 # same sculpture with other numbers. Everything here in millimetres, the origin between the eyes; the model goes out in the game's frame
 # (metres, the eyes at y = 1.700).
-#   python arte/gente/cabeca.py PASTA [um|dois] [fina=1] [cabelo=0]      writes PASTA/um.npz, PASTA/dois.npz
+#   python arte/gente/cabeca.py PASTA [um|dois] [passo=.62] [teto=390000] [cabelo=0]      writes PASTA/um.npz, PASTA/dois.npz (the delivery: passo=.66)
 import ctypes, hashlib, itertools, math, os, re, subprocess, sys, tempfile, time
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator, Akima1DInterpolator
@@ -114,7 +114,7 @@ def soma(H, **k):
 
 # ------------------------------------------------------------------ building ------------------------------------------------------------------
 class Cabeca:
-    """A head ready to be asked: campo(points), assenta(points), malha(step)."""
+    """A head ready to be asked, in mm of the master: campo(points), pousa(points), malha(step). One at a time: the library keeps the numbers of the last one made, and an older one would answer with them."""
     def __init__(s, H):
         L = lib(); s.H = H; P = np.array([H['P'].get(n, 0) for n in NOMES], F32); L.poe_par(_p(P), _l(len(P))); s.e = H['P']['escala']
         for i, n in enumerate(TABS):
