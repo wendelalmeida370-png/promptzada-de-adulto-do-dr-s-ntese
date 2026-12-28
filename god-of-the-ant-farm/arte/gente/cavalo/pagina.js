@@ -1,5 +1,6 @@
 /* pagina: the horse's skin where there is no Python — it opens cavalo-pagina.json and .bin (pele.py writes them) and dresses the bones of passo.js with it, on the processor. No library, no DOM, no memory made per frame.
      const m = peleCavalo.abre(json, arrayBuffer), V = new Float32Array(3 * m.n), N = new Float32Array(3 * m.n), T = new Float32Array(3 * m.n);      m.f its triangles (u16), m.c its colours (0..1), m.k how rough (a fifth or less: water)
+     m.fita (4 a point) and FIO (GLSL): a page's hair is few broad ribbons; with these its shader draws in each the hairs it stands for, and lets the light through between them
      each frame: passoCavalo.anda(s, metresASecond, dt); peleCavalo.veste(m, s, passoCavalo.PAI, V, N, T);      V the places, N the ways out, T the way each hair runs (nothing where there is no hair)
      node arte/gente/cavalo/pagina.js PASTA QUADROS.f32 SAIDA.f32      the frames that juiz.js wrote, dressed here: pele.py confere holds them against its own */
 (function (raiz, faz) { if (typeof module === 'object' && module.exports) module.exports = faz(); else (raiz.GENTE = raiz.GENTE || {}).peleCavalo = faz(); })(typeof self !== 'undefined' ? self : this, function () {
@@ -11,6 +12,7 @@
     const m = { n: j.pontos, ossos: j.ossos, I: Object.fromEntries(j.ossos.map((a, i) => [a, i])) };
     for (const a in j.listas) { const l = j.listas[a], q = new TIPO[l.tipo](buf, l.inicio, l.por * l.quantos); m[a === 'n' ? 'normal' : a] = l.um ? Float32Array.from(q, x => x / l.um) : q; }
     const n = m.n, w = new Float32Array(4 * n); for (let p = 0; p < n; p++) { let s = 0; for (let k = 0; k < 4; k++) s += m.w[p * 4 + k]; for (let k = 0; k < 4; k++) w[p * 4 + k] = m.w[p * 4 + k] / s; } m.w = w; m.tp = new Uint8Array(n); for (let p = 0; p < n; p++) { let x = 0; for (let k = 0; k < 4; k++) if (m.i[p * 4 + k] === m.I.topete1 || m.i[p * 4 + k] === m.I.topete2) x += w[p * 4 + k]; m.tp[p] = x > .3 ? 1 : 0; }
+    if (m.fita) { const q = new Float32Array(4 * n); q.set(m.fita, 4 * n - m.fita.length); m.fita = q; }  // (across its ribbon, along it, the ribbon's number, its half breadth: nothing on the skin and the eyes)
     m.pele = 0; while (m.pele < n && m.reg[m.pele] !== 255) m.pele++;  // (the skin comes first: eyes and hair take no correction)
     m.regioes = j.regioes.map((bs, r) => ({ b: bs.map(a => m.I[a]), G: Float64Array.from(j.chamadas[r].flat()) })); m.obras = j.obras; m.nf = m.F.length / n / 3; m.no = m.O.length / n; m.pelo = j.pelo; m.ch = new Float64Array(6 * m.nf); m.ob = new Float64Array(2 * m.no); m.q = new Float64Array(72); m.M = new Float64Array(12); m.n0 = saidas(m); return m;
   }
@@ -48,7 +50,23 @@
   }
   function gira(M, de, para, e) { const x = de[e], y = de[e + 1], z = de[e + 2], a = M[0] * x + M[1] * y + M[2] * z, b = M[3] * x + M[4] * y + M[5] * z, c = M[6] * x + M[7] * y + M[8] * z, s = 1 / (sqrt(a * a + b * b + c * c) || 1); para[e] = a * s; para[e + 1] = b * s; para[e + 2] = c * s; }
 
-  return { abre, veste };
+  /** GLSL (ES 3.00, or 1.00 with the derivatives): the hairs of a ribbon. q: m.fita. Returns how much of the pixel is hair (it goes to the alpha, with alpha to coverage: no sorting, no blending), a number that is that hair's own (its tone, how its light runs) and where across it the pixel is, -1 to 1 (its roundness). They stand close at the root, part as they go down, and no two end at the same place; where many fit in a pixel, only their share is told. */
+  const FIO = `
+vec3 fiosDaFita(vec4 q) {
+  if (q.w < .004) return vec3(1., .5, 0.);
+  float n = clamp(floor(q.w * 40. + .5), 5., 26.);
+  float a = (q.x + .045 * sin(q.y * 8. + q.z * 44.) * q.y) * n;
+  float h = fract(sin(floor(a) * 12.9898 + floor(q.z * 255. + .5) * 78.233) * 43758.5453);
+  float x = fract(a) * 2. - 1.;
+  float fim = .55 + .45 * sqrt(h);
+  float larg = mix(1.3, .62, smoothstep(.10, .70, q.y)) * (1. - smoothstep(fim - .25, fim, q.y));
+  float w = max(fwidth(a), 1e-4);
+  float c = smoothstep(larg + w, larg - w, abs(x));
+  return vec3(mix(c, min(larg, 1.), smoothstep(.5, 1.5, w)), h, x);
+}
+`;
+
+  return { abre, veste, FIO };
 });
 if (typeof require === 'function' && require.main === module) {
   const fs = require('fs'), path = require('path'), P = require('./passo.js'), S = module.exports, [pasta, quadros, saida] = process.argv.slice(2), le = a => { const b = fs.readFileSync(a); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };

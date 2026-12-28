@@ -27,13 +27,13 @@ def cai(c, r, d, comp, folga, onda, fase, peso=.24, n=30, leva=(0, 0, 0), freio=
 
 
 def fios(P, N, larg, esp, q=3, ponta=.42, raiz=.28, so=None):
-    """The skin of the strands. P: their lines (n, m, 3); N: the way each turns its flat side; larg, esp: half breadth and half thickness; so: keep but so many stations of each line, closer at the root, where it goes over the crest. q = 3: a roof of two slopes (what lies under a strand nobody sees); more: a closed cord. Returns v, f, how far down each point is, the way its strand runs (tg), how far it stands from the strand's own line (lg: the lens never lets a strand get thinner than what it can draw), the strand it is of."""
+    """The skin of the strands. P: their lines (n, m, 3); N: the way each turns its flat side; larg, esp: half breadth and half thickness; so: keep but so many stations of each line, closer at the root, where it goes over the crest. q = 3: a roof of two slopes (what lies under a strand nobody sees); more: a closed cord. Returns v, f, how far down each point is, the way its strand runs (tg), how far it stands from the strand's own line (lg: the lens never lets a strand get thinner than what it can draw), the strand it is of; and, for who can draw but few and broad ones (a page), where across its flat side each point is (-1 to 1), how far along, the strand's number and its half breadth (fita)."""
     n, m = P.shape[:2]; T = nrm(np.gradient(P, axis=0)); B = nrm(np.cross(T, N)); N = np.cross(B, T); t = np.linspace(0, 1, n)[:, None]; teto = q == 3
     perfil = (raiz + (1 - raiz) * np.minimum(t / .12, 1)) * np.clip((1 - t) / (1 - ponta), 0, 1) ** .60; perfil[-1] = .10; a = np.array([math.pi, math.pi / 2, 0]) if teto else np.linspace(0, 2 * math.pi, q, endpoint=False); ca, sa = np.cos(a), np.sin(a)
     if so: i = np.unique(np.round(np.linspace(0, 1, so) ** 1.35 * (n - 1)).astype(int)); lg = lambda a: np.broadcast_to(a, (n, m))[i]; larg, esp = lg(larg), lg(esp); P, B, N, T, t, perfil, n = P[i], B[i], N[i], T[i], t[i], perfil[i], len(i)
     O = (perfil * larg)[..., None, None] * ca[:, None] * B[:, :, None] + (perfil * esp)[..., None, None] * sa[:, None] * N[:, :, None]; plano = lambda a: a.transpose(1, 0, 2, 3).reshape(-1, 3); k = np.arange(q - 1 if teto else q)
     i = np.arange(n - 1)[:, None] * q + k; j = np.arange(n - 1)[:, None] * q + (k + 1) % q; F = np.stack([i, j, j + q, i + q], -1).reshape(-1, 4)[:, ::1 if teto else -1]; F = np.concatenate([F + o * n * q for o in range(m)])
-    return dict(v=plano(P[:, :, None] + O), f=F, lg=plano(O), t=np.tile(np.repeat(t[:, 0], q), m), tg=np.repeat(T.transpose(1, 0, 2).reshape(-1, 3), q, 0), fio=np.repeat(np.arange(m), n * q))
+    return dict(v=plano(P[:, :, None] + O), f=F, lg=plano(O), t=np.tile(np.repeat(t[:, 0], q), m), tg=np.repeat(T.transpose(1, 0, 2).reshape(-1, 3), q, 0), fio=np.repeat(np.arange(m), n * q), fita=np.stack([np.tile(ca, n * m), np.tile(np.repeat(t[:, 0], q), m), np.repeat(np.arange(m), n * q), np.repeat(np.broadcast_to(larg, (n, m)).max(0), n * q)], 1))
 
 
 def mecha(c, P, G, raizes, w, grosso, rng, m, k=3, larg=1., folga=.004, q=4, so=None, curto=.34, abre=.45, solta=.35, onda=.008, ponta=.10, comp=.25, foge=.07, teto=0):
@@ -80,9 +80,10 @@ def _entre_orelhas(v, M, H, mole=.005):
 
 
 def _junta(L):
-    o = 0; out = {}
+    o = e = 0; out = {}
     for m, dono in L:
-        n = len(m['v']); m = dict(m, dono=np.broadcast_to(np.asarray(dono, float), (n,)), f=m['f'] + o); m.setdefault('m', m['t'] * .3); m.setdefault('tom', np.ones(n)); m.setdefault('lg', np.zeros((n, 3))); m.setdefault('sop', np.zeros((n, 6, 3))); [m.pop(a, None) for a in ('fio', 't0')]; o += n
+        n = len(m['v']); q = m['fita'].copy() if 'fita' in m else np.zeros((n, 4)); a = e; e += int(q[:, 2].max()) + 1; q[:, 2] = (q[:, 2] + a) * .618034 % 1; m = dict(m, fita=q)  # (each strand a number of its own, 0 to 1, far from its neighbours')
+        m = dict(m, dono=np.broadcast_to(np.asarray(dono, float), (n,)), f=m['f'] + o); m.setdefault('m', m['t'] * .3); m.setdefault('tom', np.ones(n)); m.setdefault('lg', np.zeros((n, 3))); m.setdefault('sop', np.zeros((n, 6, 3))); [m.pop(a, None) for a in ('fio', 't0')]; o += n
         for a, x in m.items(): out.setdefault(a, []).append(x)
     return {a: np.concatenate(x) for a, x in out.items()}
 
@@ -135,7 +136,7 @@ def crina(c, M, est, H, semente=7, m=24, n=34, q=6, so=None, olho=None):
         for sx in (1, -1):
             x = np.linspace(-.0205, .0178, mm); z, j = rng.uniform(-1, 1, (2, 4, mm)); z = so * (.45 * z + .75 * j[:, np.arange(mm) // 4]); y = lambda i, k: k * np.sqrt(np.clip(1 - (i / .0272) ** 2, 0, 1)); a = np.stack([olho(i, y(i, .0190 + .0007 * q), .0212 + .0003 * q - 15 * (i + .001) ** 2) for i, q in zip(x, fila)])
             fora = nrm(nrm(np.stack([olho(i * 1.25, y(i, .0165) + .001, .040) for i in x]) - np.stack([olho(i, y(i, .0165), .0205) for i in x])) + .10 * z[0][:, None] * e1 + .08 * z[1][:, None] * e2); lg_ = .0182 * (1 - ((x + .004) / .031) ** 2) * (1 - .13 * fila) * rng.uniform(.8, 1.1, mm); tt = np.linspace(0, 1, 7 if so else 3)[:, None, None]
-            Pl = a[None] + fora[None] * lg_[None, :, None] * tt + np.array([0, -.0056, 0]) * (1 + .35 * z[2])[None, :, None] * tt ** 1.7; Pl = (Pl * (sx, 1, 1)) @ R.T + t0; g = fios(Pl, np.tile(R[:, 1], (len(tt), mm, 1)), np.full(mm, r), np.full(mm, r * .9), 3, ponta=.15, raiz=1.); g['t'] = g['t'] * 0; g['tom'] = np.repeat(.22 + .05 * z[3], len(g['v']) // mm); out.append((g, 4.))
+            Pl = a[None] + fora[None] * lg_[None, :, None] * tt + np.array([0, -.0056, 0]) * (1 + .35 * z[2])[None, :, None] * tt ** 1.7; Pl = (Pl * (sx, 1, 1)) @ R.T + t0; g = fios(Pl, np.tile(R[:, 1], (len(tt), mm, 1)), np.full(mm, r), np.full(mm, r * .9), 3, ponta=.15, raiz=1.); g['t'] = g['t'] * 0; g['fita'] = g['fita'] * 0; g['tom'] = np.repeat(.22 + .05 * z[3], len(g['v']) // mm); out.append((g, 4.))
     return _junta(out)
 
 
