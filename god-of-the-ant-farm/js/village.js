@@ -1459,6 +1459,8 @@
   // went to a palace that asked for two hundred, and the Greeks went without a drachma: L-2415c)
   const cashWork = fid => (G.Eco && G.Eco.cashMine ? G.Eco.cashMine(G.Fac.get(fid)) : null);
   const lacks = b => (b ? Math.max(0, (b.need.stone || 0) - ((b.incoming && b.incoming.stone) || 0)) : 0);
+  // (that mine in this town, while the town has the turn to raise it — set.vez, below; or null: what its builders ask, villagers.js)
+  V.cashWork = function (setId) { const s = G.S.settlements.get(setId), m = s && s.vez ? cashWork(s.fac) : null; return m && m.set === setId ? m : null; };
   // (what the great works of a people keep of its store's stone, and that mine)
   V.stoneKept = function (fid) { let n = lacks(cashWork(fid)); for (const s of G.S.settlements.values()) if (s.fac === fid && s.vez && s.gw) n += V.keeps(s); return n; };
   // (the people's stone left for what is not a work's: the paving, the carts)
