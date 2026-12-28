@@ -166,7 +166,7 @@ custo), `qa/feicao-inv.js`; as do corpo de hoje (`corpo-rig`, `roupa`, `andar`, 
 
 **A criança de pernas curtas — quem faz o quê (22a com a 22c, onda 2; D-639).** A proporção é da forma; o andar, da passada:
 - **22a** dá os números, de uma fonte só: `G.Feicao.of(v).prop` (só se vê, pela idade, liso, 1 no adulto) — `cabeca` (a cabeça
-  maior: 1,3 no bebê, 1 aos 13), `perna` (0,78 no bebê, 1 aos 15), `braco` (0,88 no bebê) e `tronco` (o que guarda a altura que a
+  maior: 1,8 ao nascer, 1,55 aos três, 1,34 aos seis, 1,17 aos nove, 1 aos 15 — D-1429; era 1,3 no bebê e 1 aos 13), `perna` (0,78 no bebê, 1 aos 15), `braco` (0,88 no bebê) e `tronco` (o que guarda a altura que a
   idade dá: 0,92·perna + 0,62·tronco + 0,21·cabeca = 1,75, as medidas do `P3.rig`) —, e o retrato os leva na pessoa desenhada:
   `L.headK`, `L.legK`, `L.armK`, `L.trunkK` (o `look3d.js`). A forma do rosto da criança continua nos alvos dos anos (`infancia`).
 - **22c** põe os ossos por eles no `P3.rig` e anda com eles: o quadril na altura da perna curta, a coxa e a canela (e o alcance da

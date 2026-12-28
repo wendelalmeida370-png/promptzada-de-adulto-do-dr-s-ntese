@@ -20,6 +20,7 @@
 //                     no wider than the chest by a hand — nobody under eighteen reads as a pregnant woman nor as a grown man (L-2819)
 //   r11 a trança      a braid lies on the chest of everyone who wears one, never inside it (L-2820)
 //   r12 a cor de quem está longe  the skin and the hair as the body paints them, for the crowd's simple heads (L-2827)
+//   r13 a pele sem fresta  the skin as the game draws it is one closed surface: no gap at the mouth's corners, no triangle turned about (L-2834)
 //   node qa/visual/rostos.js
 const path = require('path'), fs = require('fs'), vm = require('vm');
 const L0 = require('./corpo-rig.js'); const { G, THREE, P3, B3, A, bend, MESH } = L0;
@@ -87,25 +88,34 @@ else {
   }
   // ------------------------------ r2 the lids ------------------------------
   if (want('r2')) {
-    const cases = [['nenhum', w0()]]; for (const n of EXT) for (const s of [-2, 2]) cases.push([`${n} ${s > 0 ? '+' : '−'}`, Object.assign(w0(), { [X[n]]: s * 0.45 })]);
+    // (the globe as it is drawn — a child's is lower, greater and nearer the nose —: how much it grew and where its middle went, by its own points)
+    const globo = w => { const m = MESH.corpoM, d = B3.morphOf('corpoM', w), at = (i, k) => m.pos[i * 3 + k] + d[i * 3 + k]; return face.eyes.map(c => { let a = -1, b = -1, far = 0;
+      for (let i = 0; i < m.n; i++) { if ((m.zone[i] !== 26 && m.zone[i] !== 27) || Math.sign(m.pos[i * 3]) !== Math.sign(c[0])) continue; if (a < 0) a = i; const l = Math.hypot(m.pos[i * 3] - m.pos[a * 3], m.pos[i * 3 + 1] - m.pos[a * 3 + 1], m.pos[i * 3 + 2] - m.pos[a * 3 + 2]); if (l > far) { far = l; b = i; } }
+      const k = Math.hypot(at(b, 0) - at(a, 0), at(b, 1) - at(a, 1), at(b, 2) - at(a, 2)) / far; return { k, c: [0, 1, 2].map(j => at(a, j) - k * (m.pos[a * 3 + j] - c[j])) }; }); };
+    const crescido = Object.assign(w0(), { [X.dobra]: 1 }), crianca = tam => Object.assign(w0(), { [X.infancia]: 1, [X.crianca]: 1, [X.olhoTam]: tam });
+    const cases = [['nenhum', w0()], ['a dobra do crescido', crescido], ['criança', crianca(2.2)], ['criança, olho pequeno', crianca(1.3)], ['criança, olho grande', crianca(3.6)]];
+    for (const n of EXT) for (const s of [-2, 2]) cases.push([`${n} ${s > 0 ? '+' : '−'}`, Object.assign(w0(), { [X.dobra]: 1, [X[n]]: s * 0.45 })]);
     let leak = 0, seen = 0, worst = '', shot = 0;
     for (const [name, w] of cases) for (const [blink, mustSee] of [[1, false], [0, true]]) {
       posed({ w, face: { blink } }); const P = bentM('corpoM', w);
-      const H = [near('corpoM', P, [-0.09, 1.64, 0.02], [0.09, 1.77, 0.2])];
+      const H = [near('corpoM', P, [-0.09, 1.61, 0.02], [0.09, 1.77, 0.2])];
       let eye = 0, rays = 0;
-      for (const sd of [1, -1]) { const c = face.eyes[sd > 0 ? 0 : 1];
-        for (let i = -6; i <= 6; i++) for (let j = -5; j <= 5; j++) { const o = [c[0] + i * 0.0018, c[1] + j * 0.0018, 0.4]; const [t, z] = hit(H, o, [0, 0, -1]); rays++; if (z === 26 || z === 27) eye++; } }
+      for (const { k, c } of globo(w))
+        for (let i = -6; i <= 6; i++) for (let j = -5; j <= 5; j++) { const o = [c[0] + i * k * 0.0018, c[1] + j * k * 0.0018, 0.4]; const [t, z] = hit(H, o, [0, 0, -1]); rays++; if (z === 26 || z === 27) eye++; }
       shot += rays; if (mustSee) { if (eye > 20) seen++; } else if (eye > 0) { leak++; if (!worst) worst = `${name}: ${eye} de ${rays} raios acham o olho`; }
     }
     ok('r2 a pálpebra fechada cobre o globo', leak === 0 && seen === cases.length,
-      `${cases.length} rostos (os extremos dos genes do olho e da testa): fechados, ${leak ? 'O OLHO À MOSTRA — ' + worst : 'nenhum raio acha o olho'}; abertos, ${seen} de ${cases.length} veem o olho · ${shot} raios`);
-    // (the calm eye, D-557, D-558: at rest the upper lid over the top of the iris — a tenth or so of it — and the lower one at its rim, no
-    // white above or below; wide, the white above it — rays from the front down the middle of each eye, against the painted iris)
-    const r = face.eyeR, iris = r * Math.sqrt(1 - 0.809 * 0.809), col = f => { posed({ w: w0(), face: f }); const P = bentM('corpoM', w0()); const H = [near('corpoM', P, [-0.09, 1.64, 0.02], [0.09, 1.77, 0.2])]; const out = [];
-      for (const c of face.eyes) { let top = -1, bot = 1; for (let j = -60; j <= 60; j++) { const dy = j * 0.0004; const [t, z] = hit(H, [c[0], c[1] + dy, 0.4], [0, 0, -1]); if (z === 26 || z === 27) { top = Math.max(top, dy); bot = Math.min(bot, dy); } } out.push([(iris - top) / (2 * iris), (bot + iris) / (2 * iris)]); } return out; };
-    const rest = col({}), wide = col({ wide: 1 });
-    const calm = rest.every(([u, l]) => u >= 0.07 && u <= 0.2 && Math.abs(l) <= 0.07), awe = wide.every(([u]) => u < -0.02);
-    ok('r2 o olho calmo no repouso, o branco só no arregalado', calm && awe, `em repouso a pálpebra de cima cobre ${rest.map(([u]) => (u * 100).toFixed(0) + '%').join(' e ')} da íris (de 7 a 20%), a de baixo a ${rest.map(([, l]) => (l * 100).toFixed(0) + '%').join(' e ')} da borda dela (até 7%) · arregalado: ${wide.map(([u]) => (u < 0 ? 'branco acima, ' + (-u * 100).toFixed(0) + '%' : 'SEM branco acima')).join(' e ')}`);
+      `${cases.length} rostos (a dobra do crescido com os extremos dos genes do olho e da testa, a criança com três olhos): fechados, ${leak ? 'O OLHO À MOSTRA — ' + worst : 'nenhum raio acha o olho'}; abertos, ${seen} de ${cases.length} veem o olho · ${shot} raios`);
+    // (the calm eye, D-557, D-558: at rest the upper lid over the top of the iris — a tenth or so of it, a child's less, wider awake: L-2821 — and the lower one at its rim, no
+    // white above or below; wide, the white above it — rays from the front down the middle of each eye, against the painted iris. And over the lid's edge its fold, L-2831: some of the
+    // lid and then the brow's flesh, not the whole dome of it bare — against the globe's own radius, 19 mm here and 12 in life: these heads have great eyes)
+    const r = face.eyeR, col = (f, w) => { posed({ w, face: f }); const P = bentM('corpoM', w); const H = [near('corpoM', P, [-0.09, 1.61, 0.02], [0.09, 1.77, 0.2])]; const out = [];
+      for (const { k, c } of globo(w)) { const iris = r * k * Math.sqrt(1 - 0.809 * 0.809); let top = -1, bot = 1, nua = 0; for (let j = -60; j <= 60; j++) { const dy = j * 0.0004; const [t, z] = hit(H, [c[0], c[1] + dy, 0.4], [0, 0, -1]); if (z === 26 || z === 27) { top = Math.max(top, dy); bot = Math.min(bot, dy); } else if (j > 0 && (z === 22 || z === 28)) nua++; } out.push([(iris - top) / (2 * iris), (bot + iris) / (2 * iris), nua * 0.0004 / (r * k)]); } return out; };
+    const rest = col({}, crescido), wide = col({ wide: 1 }, crescido), menor = col({}, crianca(2.2)), susto = col({ wide: 1 }, crianca(2.2)), antes = col({}, w0());
+    const calm = rest.every(([u, l]) => u >= 0.07 && u <= 0.2 && Math.abs(l) <= 0.07) && menor.every(([u, l]) => u >= 0.02 && u <= 0.15 && Math.abs(l) <= 0.07), awe = [...wide, ...susto].every(([u]) => u < -0.02);
+    const dobra = [...rest, ...menor].every(q => q[2] >= 0.1 && q[2] <= 0.6), pc = (l, i) => l.map(q => (q[i] * 100).toFixed(0) + '%').join(' e ');
+    ok('r2 o olho calmo no repouso, o branco só no arregalado', calm && awe, `em repouso a pálpebra de cima cobre ${pc(rest, 0)} da íris (de 7 a 20%), a de baixo a ${pc(rest, 1)} da borda dela (até 7%); na criança, ${pc(menor, 0)} (de 2 a 15%) e ${pc(menor, 1)} · arregalado: ${[...wide, ...susto].map(([u]) => (u < 0 ? 'branco acima, ' + (-u * 100).toFixed(0) + '%' : 'SEM branco acima')).join(', ')}`);
+    ok('r2 a dobra da pálpebra', dobra, `a pálpebra à mostra acima do olho, no meio dele, em raios do globo: ${rest.map(q => q[2].toFixed(2)).join(' e ')} no crescido, ${menor.map(q => q[2].toFixed(2)).join(' e ')} na criança (de 0,1 a 0,6; a cabeça como modelada, sem dobra, ${antes.map(q => q[2].toFixed(2)).join(' e ')})`);
   }
   // ------------------------------ r3 the mouth ------------------------------
   if (want('r3')) {
@@ -140,8 +150,9 @@ else {
     const scalp = MESH.corpoM; const scalpIdx = []; for (let i = 0; i < scalp.n; i++) if (scalp.zone[i] === 0 && scalp.pos[i * 3 + 1] > 1.72) scalpIdx.push(i);
     const pieces = (process.env.DBGP ? [process.env.DBGP] : ['curto', 'longo', 'trancas', 'coque', 'rabo', 'chanel', 'peruca', 'entradas', 'crespo', 'cacheado', 'ondulado', 'gorro', 'elmo', 'chapeu', 'capuz', 'lenco', 'galea', 'nemes', 'coroa', 'louro', 'penacho']).filter(n => MESH[n]);
     const HAIR = new Set(['curto', 'longo', 'trancas', 'coque', 'rabo', 'chanel', 'peruca', 'entradas', 'crespo', 'cacheado', 'ondulado']), OPEN = new Set(['penacho', 'louro', 'coroa']);
-    const faces = [['nenhum', w0()]]; for (const n of ['cranio', 'testa', 'orelhas', 'rostoLongo']) for (const s of [-2.2, 2.2]) faces.push([`${n} ${s > 0 ? '+' : '−'}`, Object.assign(w0(), { [X[n]]: s * 0.4 })]);
-    faces.push(['criança', Object.assign(w0(), { [X.infancia]: 1 })], ['criança 6', Object.assign(w0(), { [X.infancia]: 1 - 0.352 })], ['velho', Object.assign(w0(), { [X.velho]: 1, [X.anciao]: 1 })]);
+    // (none: the grown head as everyone wears it, with the fold of the lid — flesh over the eye, under every rim; no hat and no hair moves with it, L-2831)
+    const faces = [['nenhum', Object.assign(w0(), { [X.dobra]: 1 })]]; for (const n of ['cranio', 'testa', 'orelhas', 'rostoLongo']) for (const s of [-2.2, 2.2]) faces.push([`${n} ${s > 0 ? '+' : '−'}`, Object.assign(w0(), { [X.dobra]: 1, [X[n]]: s * 0.4 })]);
+    faces.push(['criança', Object.assign(w0(), { [X.infancia]: 1 })], ['criança 6', Object.assign(w0(), { [X.infancia]: 1 - 0.352 })], ['velho', Object.assign(w0(), { [X.dobra]: 1, [X.velho]: 1, [X.anciao]: 1 })]);
     for (let k = 0; k < 30; k++) faces.push(['genoma ' + k, Fe.of({ id: 9000 + k, age: 30, g: k % 2 ? 'f' : 'm', genoma: G.Genoma.founder(9000 + k, ['nordico', 'grego', 'romano', 'egipcio', 'asteca'][k % 5], 0, 4242) }).w]);
     const base = {}, report = []; let worse = 0, tested = 0;
     for (const [fname, w] of faces) {
@@ -270,11 +281,22 @@ if (want('r11')) {
 }
 // ------------------------------ r12 the colour of who is far ------------------------------
 if (want('r12')) {
-  // (the far crowd's colours by the body's own door, G.Body3D.corDe, L-2827: the same numbers as the shader's, an orange gene no longer one, no brighter nor darker, nothing of chance)
-  const b = fs.readFileSync(path.join(ROOT, 'js/body3d.js'), 'utf8'); const mesmas = /smoothstep\(0\.25, 0\.7, ch\) \* smoothstep\(0\.015, 0\.12, l\)/.test(b) && /sm\(0\.25, 0\.7, ch\) \* sm\(0\.015, 0\.12, l\)/.test(b) && /b3hum\(skin\) \* vec3\(1\.02, 0\.99, 1\.0\); skin \*= 1\.0 \+ 0\.5 \* smoothstep\(0\.17, 0\.04,/.test(b) && /r \*= 1\.02; g \*= 0\.99; const q = 1 \+ 0\.5 \* \(1 - sm\(0\.04, 0\.17, lum\(\)\)\);/.test(b);
+  // (the far crowd's colours by the body's own door, G.Body3D.corDe, L-2827: the same numbers as the shader's, an orange gene no longer one, no brighter nor darker, nothing of chance;
+  // a pale skin may show the blood under it, L-2833 — up to the saturation of a rosy one, 0.45, never past it)
+  const b = fs.readFileSync(path.join(ROOT, 'js/body3d.js'), 'utf8'); const mesmas = /smoothstep\(0\.25, 0\.7, ch\) \* smoothstep\(0\.015, 0\.12, l\)/.test(b) && /sm\(0\.25, 0\.7, ch\) \* sm\(0\.015, 0\.12, l\)/.test(b) && /skin = b3hum\(skin\); skin \*= mix\(vec3\(1\.02, 0\.99, 1\.0\), vec3\(1\.03, 0\.965, 0\.9\), smoothstep\(0\.3, 0\.7, dot\(skin, vec3\(0\.2126, 0\.7152, 0\.0722\)\)\)\); skin \*= 1\.0 \+ 0\.5 \* smoothstep\(0\.17, 0\.04,/.test(b) && /const t = sm\(0\.3, 0\.7, lum\(\)\); r \*= 1\.02 \+ 0\.01 \* t; g \*= 0\.99 - 0\.025 \* t; b \*= 1 - 0\.1 \* t; const q = 1 \+ 0\.5 \* \(1 - sm\(0\.04, 0\.17, lum\(\)\)\);/.test(b);
   const lum = c => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722, S = c => 1 - Math.min(c.r, c.g, c.b) / Math.max(c.r, c.g, c.b, 1e-6); const out = []; let bom = mesmas;
-  for (const [nome, hex] of [['rosada', '#f7e0cc'], ['azeitona', '#cd9869'], ['morena', '#a3704a'], ['escura', '#553924']]) { const a = new THREE.Color(hex), c = B3.corDe(hex, 'pele'), d = B3.corDe(hex, 'pele', c); const k = lum(c) / lum(a); if (!(S(c) <= S(a) + 0.02 && k > 0.96 && k < 1.55 && d === c && c.r >= c.g && c.g >= c.b)) bom = false; out.push(`${nome} ${S(a).toFixed(2)} → ${S(c).toFixed(2)}`); }
+  for (const [nome, hex] of [['rosada', '#f7e0cc'], ['azeitona', '#cd9869'], ['morena', '#a3704a'], ['escura', '#553924']]) { const a = new THREE.Color(hex), c = B3.corDe(hex, 'pele'), d = B3.corDe(hex, 'pele', c); const k = lum(c) / lum(a); if (!(S(c) <= Math.max(S(a) + 0.02, 0.45) && k > 0.96 && k < 1.55 && d === c && c.r >= c.g && c.g >= c.b)) bom = false; out.push(`${nome} ${S(a).toFixed(2)} → ${S(c).toFixed(2)}`); }
   ok('r12 a cor de quem está longe', bom, `a saturação dos genes e a pintada (linear): ${out.join(' · ')} · as contas do sombreador e da porta, as mesmas: ${mesmas ? 'sim' : 'NÃO'}`);
+}
+// ------------------------------ r13 no gap in the skin ------------------------------
+if (want('r13')) {
+  // (welded by place, every edge of the skin is run as often one way as the other: closed — whatever a shape or a word does to it, no tooth and no sky shows through. A corner
+  // left on the middle of another's edge, or a triangle turned about, leaves edges alone: the two of the mouth were so in the file)
+  const soltas = (m, I) => { const mp = new Map(), id = i => { const k = [0, 1, 2].map(a => Math.round(m.pos[i * 3 + a] * 2e4)).join(); if (!mp.has(k)) mp.set(k, mp.size); return mp.get(k); }, E = new Map(); let n = 0;
+    for (let t = 0; t < I.length; t += 3) { if (m.zone[I[t]] !== 0) continue; const v = [id(I[t]), id(I[t + 1]), id(I[t + 2])]; for (let c = 0; c < 3; c++) { const a = v[c], b = v[(c + 1) % 3]; if (a === b) continue; const k = Math.min(a, b) * 1e6 + Math.max(a, b); E.set(k, (E.get(k) || 0) + (a < b ? 1 : -1)); } }
+    for (const q of E.values()) if (q) n += Math.abs(q); return n; };
+  const nomes = Object.keys(MESH).filter(n => /^corpo/.test(n)), jogo = nomes.map(n => soltas(MESH[n], B3.indice(n))), ficheiro = nomes.map(n => soltas(MESH[n], MESH[n].idx));
+  ok('r13 a pele sem fresta', jogo.every(n => n === 0) && nomes.length >= 6, `as arestas soltas da pele que o jogo desenha: ${nomes.map((n, i) => `${n} ${jogo[i]}`).join(' · ')} (no ficheiro, ${ficheiro.join(', ')}: os dois cantos da boca)`);
 }
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU');
 process.exit(fails.length ? 1 : 0);

@@ -23,10 +23,11 @@
   const MAXR = 96; // (rows: People3D's MAX — the bodies drawn whole, the living and the dead)
   let D = null, NB = 0, PB = 0, TW = 0, buf = null, tex = null, mat = null, matL = null, depth = null, TU = null, JIDX = null;
   B3.rim = { value: 0.2 }; // (the edge light's strength: People3D sets it from the sky of the hour)
-  // the skin in the light (D-1426, L-2813): how much the eye takes the colour of the light for the light and not for the skin (0 all of it
-  // paints the skin, 1 none) · the blood near the surface · the sheen of the skin's own oil · how
-  // much of the genes' chroma is painted: the picture's own curve and grade give the rest back (measured: qa/visual/gente-luz.js pele)
-  B3.pele = { value: { x: 0.45, y: 1, z: 1, w: 0.72 } };
+  // the skin in the light (D-1426, L-2813): how much the eye takes the colour of a warm light for the light and not for the skin (0 all of it
+  // paints the skin, 1 none; a cool one has its own share, b3olho) · the blood near the surface · the sheen of the skin's own oil · how
+  // much of the genes' chroma is painted: the picture's own curve and grade give the rest back (measured: qa/visual/gente-luz.js pele. At 0.45
+  // and 0.72 the pale ones went a grey mauve in the shade and under the noon sun: L-2833)
+  B3.pele = { value: { x: 0.6, y: 1, z: 1, w: 0.82 } };
   // (the eye's opening, for the skin's own shoulder: a pale face two steps from a hall's fire was a white hole — it stops at a bright skin)
   B3.expo = { get value() { const r = G.Realm && G.Realm.renderer && G.Realm.renderer(); return r ? r.toneMappingExposure : 1; } };
   // (the body the player lives in, in a weave of holes when the eye comes near its head — a stair, a loft, a gap: G.Cam3D.bodyFade,
@@ -63,19 +64,28 @@
     g.setAttribute('aAO', new THREE.BufferAttribute(bytes(m.ao), 1, true));
     const zone = bytes(m.zone); const mo = new Float32Array(n * 2); for (let i = 0; i < n; i++) { mo[i * 2] = -1; mo[i * 2 + 1] = i; }
     g.setAttribute('aMorph', new THREE.BufferAttribute(mo, 2));
-    const ib = bytes(m.idx), idx = m.i32 ? new Uint32Array(ib.buffer) : new Uint16Array(ib.buffer);
-    // (a handful of the skin's triangles are wound against their own normals — holes under the ear —: turned; and a
-    // triangle between a lid and its rim of lashes is the lid's: the card gives the whole of it the zone of its last corner, and one eye had
-    // a saw of black teeth on the upper lid, the other on the lower — L-2818)
-    const nn = g.attributes.normal.array;
-    for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2], z = zone[a]; if ((z === 22 || z === 28) && zone[c] === 28) { if (z === 22) { idx[t] = b; idx[t + 1] = c; idx[t + 2] = a; } else if (zone[b] === 22) { idx[t] = c; idx[t + 1] = a; idx[t + 2] = b; } } if (z !== 0) continue;
-      const A = a * 3, B = b * 3, C = c * 3, e0 = pos[B] - pos[A], e1 = pos[B + 1] - pos[A + 1], e2 = pos[B + 2] - pos[A + 2], f0 = pos[C] - pos[A], f1 = pos[C + 1] - pos[A + 1], f2 = pos[C + 2] - pos[A + 2]; const x = e1 * f2 - e2 * f1, y = e2 * f0 - e0 * f2, w = e0 * f1 - e1 * f0;
-      if (x * nn[A] + y * nn[A + 1] + w * nn[A + 2] < 0 && x * nn[B] + y * nn[B + 1] + w * nn[B + 2] < 0 && x * nn[C] + y * nn[C + 1] + w * nn[C + 2] < 0) { idx[t + 1] = c; idx[t + 2] = b; } }
+    const ib = bytes(m.idx); let idx = m.i32 ? new Uint32Array(ib.buffer) : new Uint16Array(ib.buffer);
+    // (a triangle between a lid and its rim of lashes is the lid's: the card gives the whole of it the zone of its last corner, and one eye had a saw of
+    // black teeth on the upper lid, the other on the lower — L-2818. The skin's triangles stay as they come: a few lie folded under their neighbours,
+    // against their own normals, and turned about they left holes at the nose's bridge — L-2834)
+    for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2], z = zone[a]; if ((z !== 22 && z !== 28) || zone[c] !== 28) continue; if (z === 22) { idx[t] = b; idx[t + 1] = c; idx[t + 2] = a; } else if (zone[b] === 22) { idx[t] = c; idx[t + 1] = a; idx[t + 2] = b; } }
+    if (zone.includes(23)) idx = costura(pos, zone, idx);
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     const rows = new Float32Array(MAXR); const ra = new THREE.InstancedBufferAttribute(rows, 1); ra.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('aRow', ra); g.instanceCount = 0;
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
-    return { g, rows, ra, tris: m.tris, pos, zone, mo };
+    return { g, rows, ra, tris: idx.length / 3, pos, zone, mo };
+  }
+  // (each corner of the mouth was modelled on the middle of an edge of the cheek, a point of no triangle there: the edge stays straight while the
+  // corner goes with the face — its shape, its speech —, and through the hair of a gap a tooth or the sky showed, a pale point by the mouth of
+  // every child, L-2834. The triangle of that edge is cut in two at it: nothing can open)
+  function costura(P, Z, I) {
+    const L = lugares(P), E = new Map(), seg = t => (t % 3 === 2 ? t - 2 : t + 1), mais = [];
+    for (let t = 0; t < I.length; t++) { if (Z[I[t]] !== 0) continue; const a = L.id[I[t]], b = L.id[I[seg(t)]], k = Math.min(a, b) * L.n + Math.max(a, b); if (a !== b) E.set(k, E.has(k) ? -1 : t); }
+    const sos = [...E.values()].filter(t => t >= 0); // (the edges with a triangle on one side only)
+    for (const t of sos) { const a = I[t], b = I[seg(t)], d = [0, 1, 2].map(k => P[b * 3 + k] - P[a * 3 + k]), l2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+      for (const u of sos) { const v = I[u], q = [0, 1, 2].map(k => P[v * 3 + k] - P[a * 3 + k]), s = (q[0] * d[0] + q[1] * d[1] + q[2] * d[2]) / l2; if (s < 0.02 || s > 0.98 || Math.hypot(q[0] - s * d[0], q[1] - s * d[1], q[2] - s * d[2]) > 1e-4) continue; mais.push(v, b, I[seg(seg(t))]); I[seg(t)] = v; break; } }
+    const J = new I.constructor(I.length + mais.length); J.set(I); J.set(mais, I.length); return J;
   }
 
   // ------------------------------ the shaders ------------------------------
@@ -318,14 +328,14 @@ vec3 b3face(vec3 p, vec3 skin) {
     vec4 pp = b3T(B3_WT + ${NW - 1}); // (22a: the paint of the genes — the freckles, the brows' weight — at the shape's spare slots)
     // (22a: a shape, not stripes — full at the head, thinning to a point at the tail; up close, hairs: each strand of its own
     // slant, length and shade, slanting out and up as brows grow — a hash on the strand, the same every frame; far off, the shape)
-    float th = mix(0.0062, 0.0016, smoothstep(0.35, 1.0, u)) * (0.75 + 0.5 * pp.y) * (1.0 - 0.35 * inf) * (0.8 + 0.2 * smoothstep(0.0, 0.12, u));
+    float th = mix(0.0062, 0.0016, smoothstep(0.35, 1.0, u)) * (0.75 + 0.5 * pp.y) * (1.0 - 0.45 * inf) * (0.8 + 0.2 * smoothstep(0.0, 0.12, u));
     float sy = (p.y - yc) / max(th, 1e-4), sx = bx + (p.y - yc) * mix(-0.4, 1.1, u); float sid = floor(sx / 0.0011);
     float h1 = fract(sin(sid * 12.9898) * 43758.5453), h2 = fract(sin(sid * 78.233) * 12543.123);
     float nr0 = 1.0 - smoothstep(0.0003, 0.0012, fwidth(p.x)), sf = abs(fract(sx / 0.0011) - 0.5) * 2.0;
     float edge = th * (1.0 + nr0 * (0.35 * h1 - 0.15)); // (the outline broken by the hairs that stick out)
     float br = b3aa(abs(p.y - yc) - edge) * smoothstep(0.012, 0.0165, bx) * smoothstep(0.075, 0.068 - 0.004 * h2 * nr0, bx);
     vec3 bc = mix(min(hair * 0.5, skin * 0.3), hair * 0.78, clamp(pp.w * 0.85, 0.0, 1.0)); // (grey with the hair, D-635)
-    c = mix(c, bc, br * (0.95 - 0.4 * inf) * mix(1.0, (0.62 + 0.38 * h2) * (1.0 - 0.35 * sf * sf) * (1.0 - 0.25 * smoothstep(0.4, 1.0, abs(sy))), nr0));
+    c = mix(c, bc, br * (0.95 - 0.5 * inf) * mix(1.0, (0.62 + 0.38 * h2) * (1.0 - 0.35 * sf * sf) * (1.0 - 0.25 * smoothstep(0.4, 1.0, abs(sy))), nr0));
     // (the lips and the mouth: the corners up in a smile, down in grief and anger; open as it talks, laughs, gasps — the
     // teeth showing in a laugh)
     float mx = ax / (0.0262 + 0.003 * max(m.x, 0.0));
@@ -491,7 +501,7 @@ vec3 b3piece(vec3 p) {
 // (the modelled hollow of the eyes, half of it and less on a child — L-2823)
 float b3orb() { return vBind.y < 1.55 ? 1.0 : (1.0 - 0.5 * b3inf()) * mix(0.35, 1.0, smoothstep(0.02, 0.038, length(vec3(abs(vBind.x) - 0.0371, vBind.y - 1.7, vBind.z - 0.092)))); }
 vec3 b3paint() {
-  vec3 p = vBind; vec3 skin = b3T(4).rgb; skin = b3hum(skin) * vec3(1.02, 0.99, 1.0); skin *= 1.0 + 0.5 * smoothstep(0.17, 0.04, dot(skin, vec3(0.2126, 0.7152, 0.0722))); // (the genes' own colour: what it was multiplied by, warm, made of every skin under the sun an orange — L-2813)
+  vec3 p = vBind; vec3 skin = b3T(4).rgb; skin = b3hum(skin); skin *= mix(vec3(1.02, 0.99, 1.0), vec3(1.03, 0.965, 0.9), smoothstep(0.3, 0.7, dot(skin, vec3(0.2126, 0.7152, 0.0722)))); skin *= 1.0 + 0.5 * smoothstep(0.17, 0.04, dot(skin, vec3(0.2126, 0.7152, 0.0722))); // (the genes' own colour: what it was multiplied by, warm, made of every skin under the sun an orange — L-2813; a pale one with the blood that shows through it, L-2833)
   vec4 chP = b3T(B3_CH_PALE_T); float pale = chP[B3_CH_PALE_C]; skin = mix(skin, vec3(dot(skin, vec3(0.3, 0.59, 0.11))) * vec3(0.95, 0.97, 1.02), clamp(pale, 0.0, 1.0) * 0.45); // (22a: the colour gone in sickness and terror)
   if (vZoneI == 1 || vZoneI == 2) return b3eye(skin, false);
   if (vZoneI == 26 || vZoneI == 27) return b3eye(skin, true);
@@ -578,7 +588,7 @@ vec3 b3paint() {
   B3.corDe = function (hex, parte, out) {
     const c = (out || new THREE.Color()).set(hex); let r = c.r, g = c.g, b = c.b; const lum = () => r * 0.2126 + g * 0.7152 + b * 0.0722, sm = (a, z, x) => { const t = Math.min(1, Math.max(0, (x - a) / (z - a))); return t * t * (3 - 2 * t); };
     const mx = Math.max(r, g, b), ch = (mx - Math.min(r, g, b)) / Math.max(mx, 1e-4), l = lum(), k = 1 + (B3.pele.value.w - 1) * sm(0.25, 0.7, ch) * sm(0.015, 0.12, l); r = l + (r - l) * k; g = l + (g - l) * k; b = l + (b - l) * k;
-    if (parte !== 'cabelo') { r *= 1.02; g *= 0.99; const q = 1 + 0.5 * (1 - sm(0.04, 0.17, lum())); r *= q; g *= q; b *= q; }
+    if (parte !== 'cabelo') { const t = sm(0.3, 0.7, lum()); r *= 1.02 + 0.01 * t; g *= 0.99 - 0.025 * t; b *= 1 - 0.1 * t; const q = 1 + 0.5 * (1 - sm(0.04, 0.17, lum())); r *= q; g *= q; b *= q; }
     return c.setRGB(Math.max(0, r), Math.max(0, g), Math.max(0, b));
   };
   function shaders() {
@@ -613,7 +623,9 @@ vec3 b3paint() {
       const LC = THREE.ShaderChunk.lights_lambert_pars_fragment, LA = 'vec3 irradiance = dotNL * directLight.color;', LB = 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );';
       if (LC.indexOf(LA) < 0 || LC.indexOf(LB) < 0) console.warn('3D: a luz do three.js mudou — a pele fica sem a sua');
       const LIGHT = `float b3fundo = 1.0; // (how much of the light's colour is let go: less on a deep skin and by a fire — there the whole room is orange, and a face without it is a mask of clay; L-2824)
-vec3 b3olho(vec3 c) { float mx = max(c.r, max(c.g, c.b)), ch = (mx - min(c.r, min(c.g, c.b))) / max(mx, 1e-5); return mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), uPele.x * max(b3sk, b3hu) * b3fundo * mix(1.0, 0.45, smoothstep(0.4, 0.75, ch))); }
+// (and of a cool light — the open shade, the moon — more, for a little of the skin's own warmth: the blue of the sky made of a pale face a dead one, L-2833)
+vec3 b3olho(vec3 c) { float mx = max(c.r, max(c.g, c.b)), ch = (mx - min(c.r, min(c.g, c.b))) / max(mx, 1e-5), frio = b3sk * smoothstep(0.0, 0.12, (c.b - c.r) / max(mx, 1e-5)); vec3 n = dot(c, vec3(0.2126, 0.7152, 0.0722)) * mix(vec3(1.0), vec3(1.08, 0.984, 0.888), b3sk);
+  return mix(c, n, mix(uPele.x * max(b3sk, b3hu) * b3fundo * mix(1.0, 0.6, smoothstep(0.4, 0.75, ch)), 0.75, frio)); }
 float b3abaq = 0.0; // (the brim of a hat over a face: what of the sun it takes away — T-2652)
 float b3aba() {
 #if NUM_DIR_LIGHTS > 0
@@ -645,8 +657,8 @@ float b3aba() {
         // (by a flame a pale face keeps its shape: no channel at the top, L-2824)
         .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim * (1.0 - 0.8 * b3sk) + outgoingLight * (b3gl * 1.5);\n  if (b3sk > 0.0) { float b3L = max(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)), 0.72 * max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b))) * uExpo; if (b3L > 0.42) outgoingLight *= (0.42 + 0.4 * (1.0 - exp((0.42 - b3L) / 0.44))) / b3L; }\n#include <opaque_fragment>');
     };
-    mat.onBeforeCompile = acende(false); mat.customProgramCacheKey = () => 'body3d-v21';
-    matL = new THREE.MeshLambertMaterial({ color: 0xffffff }); matL.onBeforeCompile = acende(true); matL.customProgramCacheKey = () => 'body3d-longe-v21';
+    mat.onBeforeCompile = acende(false); mat.customProgramCacheKey = () => 'body3d-v22';
+    matL = new THREE.MeshLambertMaterial({ color: 0xffffff }); matL.onBeforeCompile = acende(true); matL.customProgramCacheKey = () => 'body3d-longe-v22';
     depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     depth.onBeforeCompile = sh => {
       sh.uniforms.uBody = B3.U; sh.uniforms.uTime = TU.time; sh.uniforms.uWind = TU.wind;
@@ -701,6 +713,7 @@ float b3aba() {
   }
   // (where a mesh rests before any shape: what a proof reads in place of the file's own points)
   B3.pontos = name => (MESH[name] ? MESH[name].pos : null);
+  B3.indice = name => (MESH[name] ? MESH[name].geo.index.array : null); // (and its triangles as drawn)
   // the bind: the rig in the pose the meshes were modelled in; its frames inverted turn a modelled point into one of the bone
   function bind() {
     const P3 = G.People3D, MD = G.Esqueleto.HOJE.MED; const pose = Object.assign(G.Anim3D.POSE0(), { elL: 0, elR: 0, knL: 0, knR: 0, shLr: MD.roll - 0.05, shRr: -(MD.roll - 0.05) });
@@ -738,8 +751,33 @@ float b3aba() {
   function turn(J, n0, n1, n2, o) {
     const a = 1 + J[o], b = J[o + 1], c = J[o + 2], d = J[o + 3], e = 1 + J[o + 4], f = J[o + 5], g = J[o + 6], h = J[o + 7], i = 1 + J[o + 8];
     const m0 = (e * i - f * h) * n0 + (f * g - d * i) * n1 + (d * h - e * g) * n2, m1 = (c * h - b * i) * n0 + (a * i - c * g) * n1 + (b * g - a * h) * n2, m2 = (b * f - c * e) * n0 + (c * d - a * f) * n1 + (a * e - b * d) * n2;
+    return passo(m0, m1, m2, n0, n1, n2);
+  }
+  function passo(m0, m1, m2, n0, n1, n2) {
     const q = m0 * n0 + m1 * n1 + m2 * n2, l = Math.hypot(m0, m1, m2); DN[0] = DN[1] = DN[2] = 0; if (l < 1e-9) return DN; const t0 = m0 - q * n0, t1 = m1 - q * n1, t2 = m2 - q * n2, t = Math.hypot(t0, t1, t2); if (t < 1e-9) return DN;
     const k = Math.min(q > 1e-6 ? t / q : 4, 4) / t; DN[0] = t0 * k; DN[1] = t1 * k; DN[2] = t2 * k; return DN; // (a stump's round end turns a normal all the way: kept at four, seventy-six degrees)
+  }
+  // on the skin itself the turn is the surface's own (L-2830): the smooth normal of each place of the shaped mesh against that of the modelled one. A field that bends inside
+  // one triangle — the fold filled over a child's eye — has a gradient there that no triangle of the mesh follows, and the light went dark and bright in specks round the eyes
+  function lugares(P) { const n = P.length / 3, mp = new Map(), id = new Int32Array(n); for (let i = 0; i < n; i++) { const k = `${Math.round(P[i * 3] * 2e4)},${Math.round(P[i * 3 + 1] * 2e4)},${Math.round(P[i * 3 + 2] * 2e4)}`; let q = mp.get(k); if (q === undefined) mp.set(k, q = mp.size); id[i] = q; } return { id, n: mp.size }; }
+  function lisa(I, L, P, d) { // (d none: the modelled one, and each corner's share of it kept, for the triangles a target leaves alone)
+    const N = new Float64Array(L.n * 3), C = d ? L.C : (L.C = new Float64Array(I.length * 3)), Q = d ? new Float32Array(P.length) : P; if (d) for (let i = 0; i < P.length; i++) Q[i] = P[i] + d[i];
+    const parado = i => !d[i] && !d[i + 1] && !d[i + 2];
+    for (let t = 0; t < I.length; t += 3) {
+      const i0 = I[t] * 3, i1 = I[t + 1] * 3, i2 = I[t + 2] * 3, velho = d && parado(i0) && parado(i1) && parado(i2);
+      for (let c = 0; c < 3; c++) {
+        const o = (t + c) * 3, a = c === 0 ? i0 : c === 1 ? i1 : i2, q = L.id[I[t + c]] * 3; if (velho) { N[q] += C[o]; N[q + 1] += C[o + 1]; N[q + 2] += C[o + 2]; continue; }
+        const b = c === 0 ? i1 : c === 1 ? i2 : i0, e = c === 0 ? i2 : c === 1 ? i0 : i1, e0 = Q[b] - Q[a], e1 = Q[b + 1] - Q[a + 1], e2 = Q[b + 2] - Q[a + 2], f0 = Q[e] - Q[a], f1 = Q[e + 1] - Q[a + 1], f2 = Q[e + 2] - Q[a + 2];
+        const x = e1 * f2 - e2 * f1, y = e2 * f0 - e0 * f2, z = e0 * f1 - e1 * f0, l = Math.sqrt(x * x + y * y + z * z); if (l < 1e-14) continue; const g = Math.atan2(l, e0 * f0 + e1 * f1 + e2 * f2) / l;
+        N[q] += x * g; N[q + 1] += y * g; N[q + 2] += z * g; if (!d) { C[o] = x * g; C[o + 1] = y * g; C[o + 2] = z * g; }
+      }
+    }
+    for (let i = 0; i < N.length; i += 3) { const l = Math.sqrt(N[i] * N[i] + N[i + 1] * N[i + 1] + N[i + 2] * N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; } return N;
+  }
+  // (n turned as a turns to b, the shortest way → its step)
+  function girada(A, B, o, n0, n1, n2) {
+    const a0 = A[o], a1 = A[o + 1], a2 = A[o + 2], b0 = B[o], b1 = B[o + 1], b2 = B[o + 2], c = a0 * b0 + a1 * b1 + a2 * b2; if (c < -0.99) { DN[0] = DN[1] = DN[2] = 0; return DN; }
+    const v0 = a1 * b2 - a2 * b1, v1 = a2 * b0 - a0 * b2, v2 = a0 * b1 - a1 * b0, k = (v0 * n0 + v1 * n1 + v2 * n2) / (1 + c); return passo(n0 * c + v1 * n2 - v2 * n1 + v0 * k, n1 * c + v2 * n0 - v0 * n2 + v1 * k, n2 * c + v0 * n1 - v1 * n0 + v2 * k, n0, n1, n2);
   }
   const axes = (n0, n1, n2, o) => { const s = n2 >= 0 ? 1 : -1, a = -1 / (s + n2), b = n0 * n1 * a; o[0] = 1 + s * n0 * n0 * a; o[1] = s * b; o[2] = -s * n0; o[3] = b; o[4] = s + n1 * n1 * a; o[5] = -n1; return o; }; // (the shader's own: b3nor)
   const bitsOf = c => (c < NHALF ? 0x0400 + c : 0x8400 + c - NHALF), codeOf = u => (u & 0x7fff) - 1024 + (u & 0x8000 ? NHALF : 0);
@@ -771,10 +809,12 @@ float b3aba() {
       const worn = !/^corpo/.test(name) && RN > 0; let NI = null;
       if (worn) { NI = new Int32Array(n); for (let i = 0; i < n; i++) NI[i] = nearest(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); }
       let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) { const q = P[i * 3 + a]; if (q < lo[a]) lo[a] = q; if (q > hi[a]) hi[a] = q; }
+      const I = M.geo.index.array, LG = worn ? null : lugares(P), A0 = worn ? null : lisa(I, LG, P, null);
       for (let k = 0; k < NT; k++) {
         const T = Fe.ALVOS[k], b = T.box;
-        if ((worn && /^coto/.test(T.name)) || hi[0] < b[0][0] || hi[1] < b[0][1] || hi[2] < b[0][2] || lo[0] > b[1][0] || lo[1] > b[1][1] || lo[2] > b[1][2]) { hdr.push(-1, 0, 0, 0); continue; }
+        if ((worn && /^coto|^dobra$/.test(T.name)) || hi[0] < b[0][0] || hi[1] < b[0][1] || hi[2] < b[0][2] || lo[0] > b[1][0] || lo[1] > b[1][1] || lo[2] > b[1][2]) { hdr.push(-1, 0, 0, 0); continue; }
         const d = new Float32Array(n * 3), tn = new Float32Array(n * 2); let first = -1, last = -1, big = 0; const RD = worn ? refD(k) : null;
+        const guarda = (i, g, n0, n1, n2) => { axes(n0, n1, n2, AX); const u = g[0] * AX[0] + g[1] * AX[1] + g[2] * AX[2], v = g[0] * AX[3] + g[1] * AX[4] + g[2] * AX[5]; tn[i * 2] = u; tn[i * 2 + 1] = v; big = Math.max(big, Math.abs(u), Math.abs(v)); };
         for (let i = 0; i < n; i++) {
           const z = Z[i], x = P[i * 3], y = P[i * 3 + 1], zz = P[i * 3 + 2]; let q;
           if (EYEZ.has(z) || LIDZ.has(z)) {
@@ -787,11 +827,13 @@ float b3aba() {
           if (Math.abs(q[0]) + Math.abs(q[1]) + Math.abs(q[2]) < 2e-5) continue;
           d[i * 3] = q[0]; d[i * 3 + 1] = q[1]; d[i * 3 + 2] = q[2]; if (first < 0) first = i; last = i;
           if (T.eye === 'move' && (EYEZ.has(z) || LIDZ.has(z))) continue; // (moved whole: turned by nothing)
+          if (!worn && z === 0) continue; // (the skin: below, when all of it has moved)
           const l = Math.hypot(NR[i * 3], NR[i * 3 + 1], NR[i * 3 + 2]) || 1, n0 = NR[i * 3] / l, n1 = NR[i * 3 + 1] / l, n2 = NR[i * 3 + 2] / l; let g;
           if (worn) g = turn(refJ(k, NI[i], RD), n0, n1, n2, NI[i] * 9); else { jac(Fe, k, x, y, zz, JC); g = turn(JC, n0, n1, n2, 0); }
-          axes(n0, n1, n2, AX); const u = g[0] * AX[0] + g[1] * AX[1] + g[2] * AX[2], v = g[0] * AX[3] + g[1] * AX[4] + g[2] * AX[5]; tn[i * 2] = u; tn[i * 2 + 1] = v; big = Math.max(big, Math.abs(u), Math.abs(v));
+          guarda(i, g, n0, n1, n2);
         }
         if (first < 0) { hdr.push(-1, 0, 0, 0); continue; }
+        if (!worn) { const A1 = lisa(I, LG, P, d); for (let i = first; i <= last; i++) { if (Z[i] !== 0 || !(d[i * 3] || d[i * 3 + 1] || d[i * 3 + 2])) continue; const l = Math.hypot(NR[i * 3], NR[i * 3 + 1], NR[i * 3 + 2]) || 1, n0 = NR[i * 3] / l, n1 = NR[i * 3 + 1] / l, n2 = NR[i * 3 + 2] / l; guarda(i, girada(A0, A1, LG.id[i] * 3, n0, n1, n2), n0, n1, n2); } }
         const cnt = last - first + 1; const st = big / (NQ >> 1); hdr.push(off, first, cnt, st); runs.push(d.subarray(first * 3, (last + 1) * 3)); turns.push([tn.subarray(first * 2, (last + 1) * 2), st]); rk.push(T.kind !== 'corpo' ? 'rosto' : /^coto/.test(T.name) ? 'coto' : 'corpo'); off += cnt;
       }
       for (let i = 0; i < n; i++) M.mo[i * 2] = base; M.geo.attributes.aMorph.needsUpdate = true;
@@ -907,7 +949,7 @@ float b3aba() {
     // (at rest the eye is calm — the upper lid over the top of the iris, a tenth or so of it, the lower one at its rim: the mesh's
     // own rest, rosto.py LID_REST_*; the white above and below it is the wide channel's, fear and awe, never the rest's: D-557)
     // (the upper lid that falls with the years — the old one's hooded eye, D-637; a little less since every lid rests lower, L-2815: he slept standing —, shut at a blink in the same place)
-    const fe = L && L.fe, FX = G.Feicao && G.Feicao.IDX, dr = fe && fe.w && FX ? fe.w[FX.velho] * 3 + fe.w[FX.anciao] * 2.5 - fe.w[FX.infancia] * 2.4 : 0; // (and a child's, wide awake: L-2821)
+    const fe = L && L.fe, FX = G.Feicao && G.Feicao.IDX, dr = fe && fe.w && FX ? fe.w[FX.velho] * 3 + fe.w[FX.anciao] * 2.5 - fe.w[FX.infancia] * 9 : 0; // (and a child's, wide awake: L-2821)
     FV.loA = -cl(bl * 14 + sq * 12 + Math.max(0, sm) * 4 + pn * 8 - wd * 4, -10, 26) * RAD;
     FV.upA = cl((dr + LID0) * (1 - bl) * (1 - wd) + bl * 56 + sq * 13 + sd * 6 + pn * 14 - wd * 22, -30, 56) * RAD;
     FV.jawA = cl(ch[RI.jaw], 0, 1) * 24 * RAD;
