@@ -214,6 +214,21 @@ def varre(sec, C, escala=None, up=None, giro=None, fecha=False, sec_fecha=True, 
     return m
 
 
+def vara(sec, C, escala=None, up=None, giro=None, fecha=False, pontas=False):
+    """The light one of what varre sweeps — a rope, a handle, a ring —: its picture unrolled once round from an open seam. (varre sews its last side to its
+    first, and in the picture that side lies back over all the others: every side then wore the last one's relief — L-2343.) pontas: its two ends closed,
+    each in its own place of the picture."""
+    s = np.asarray(sec, float); C = np.asarray(C, float); k, n = len(C), len(s); P = varre(s, C, escala, up, giro, fecha, tampas=False).V.reshape(k, n, 3); P = np.concatenate([P, P[:, :1]], 1)
+    if fecha: P = np.concatenate([P, P[:1]])
+    passo_ = lambda e: np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=e), axis=2).mean(1 - e))]); m = [grade(P, vira=True, uv=np.stack(np.meshgrid(passo_(0), passo_(1), indexing='ij'), -1))]
+    if pontas and not fecha:
+        for a, z in ((0, 1), (-1, -2)):
+            R = P[a, :-1]; c = R.mean(0); t = nrm(c - P[z, :-1].mean(0)); x = nrm(R[0] - c); y = np.cross(t, x); i = np.arange(n); F = np.stack([np.full(n, n), i, (i + 1) % n], 1); V = np.concatenate([R, [c]])
+            if np.cross(R[0] - c, R[1] - c) @ t < 0: F = F[:, ::-1]
+            m.append(Malha(V, F, uv=np.stack([(V - c) @ x, (V - c) @ y], 1) - [1.0 + a, 1.0]))
+    return m[0] if len(m) == 1 else junta(*m)
+
+
 def redonda(n, r=1.0, r2=None): a = np.arange(n) * TAU / n; return np.stack([np.cos(a) * r, np.sin(a) * (r2 or r)], 1)
 
 

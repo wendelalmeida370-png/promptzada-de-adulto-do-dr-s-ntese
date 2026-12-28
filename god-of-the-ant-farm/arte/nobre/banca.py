@@ -67,9 +67,9 @@ class Banca(dict):
         k.setdefault('gaiola', .007); return s.poe(n, f.placa(w, h, max(3, int(w / passo / FINO)), max(3, int(h / passo / FINO)), D.le if D is not None else None), f.placa(w, h, 2, 2), id=id, **k)
     def torno(s, n, prof, rel, lados, id=1, res=300, h=.0011, **k):
         P, C = f.perfil(*prof, h=h * FINO); k.setdefault('gaiola', .007); return s.poe(n, f.torno(P, int(res / FINO), rel), f.torno_leve(C, lados), id=id, **k)
-    def monta(s, nome, *partes, anc=None, lod=None):
-        """partes: (piece, where, where…)."""
-        s.montas[nome] = [outra(s[n], *vs) for n, *vs in partes if vs]; s.anc[nome] = (anc or {}, lod)
+    def monta(s, nome, *partes, anc=None, lod=None, duplo=False):
+        """partes: (piece, where, where…). duplo: a sheet alone, seen from both sides (a hanging cloth)."""
+        s.montas[nome] = [outra(s[n], *vs) for n, *vs in partes if vs]; s.anc[nome] = (anc or {}, lod) + ((True,) if duplo else ())
 
 
 def faces_altas(w, h, d, r, passo, rel):
@@ -146,7 +146,7 @@ def ao_longe(ps, tri=None, LONGE={}):
 def guarda(A, set_, r, tex, LONGE={}):
     M, _, _, anc, perto = r
     for k, ps in M.items(): ao_longe(ps, anc[k][1], LONGE)
-    A.guarda(set_, {set_: dict(t=tex)}, {k: dict(lods=(lambda q: q[:1] if len(q[0][3]) <= 120 else q)(f.lods(v, anc[k][1])), anc={a: [round(float(q), 4) for q in c] for a, c in anc[k][0].items()} or None) for k, v in M.items()}); pickle.dump(perto, open(A.em(set_ + '.perto'), 'wb'))
+    A.guarda(set_, {set_: dict(t=tex)}, {k: dict(lods=(lambda q: q[:1] if len(q[0][3]) <= 120 else q)(f.lods(v, anc[k][1])), anc={a: [round(float(q), 4) for q in c] for a, c in anc[k][0].items()} or None, **(dict(duplo=1) if len(anc[k]) > 2 else {})) for k, v in M.items()}); pickle.dump(perto, open(A.em(set_ + '.perto'), 'wb'))
 
 
 def olha(A, set_, lado=640, **kw):
