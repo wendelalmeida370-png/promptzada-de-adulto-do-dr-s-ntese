@@ -762,7 +762,8 @@
     // (a shelter open nearer than home — or the one one is in —: there, D-813)
     for (const sh of Wr.shelters) { const id = sh.take(v, e); if (id) { H.setTask(v, { type: 'hide', pri: 4.4, kind: 'hide', b: id, sh: sh.id, st: v.inside === id ? 2 : 0, stay: v.inside === id ? id : undefined }); G.Vg.emote(v, 'fear', 2.5); return true; } }
     const h = S.buildings.get(v.home);
-    if (h && h.built && h.type !== 'ruin' && G.dist(v.x, v.y, h.x, h.y) < 14 && bd > 9) { const la = v.inside === h.id; H.setTask(v, { type: 'hide', pri: 4.4, kind: 'hide', st: la ? 2 : 0, stay: la ? h.id : undefined }); // (at home already: there one hides — nobody goes out to come in, L-2289)
+    const la = !!h && v.inside === h.id; // (at home already: there one hides — nobody goes out to come in; with the enemy at three tiles from the bed too: who hid there ran out to the street and into them, L-2289)
+    if (h && h.built && h.type !== 'ruin' && G.dist(v.x, v.y, h.x, h.y) < 14 && (bd > 9 || la)) { H.setTask(v, { type: 'hide', pri: 4.4, kind: 'hide', st: la ? 2 : 0, stay: la ? h.id : undefined });
       G.Vg.emote(v, 'fear', 2.5); return true; }
     H.flee(v, e.x, e.y, 8, 'war'); G.Vg.emote(v, 'fear', 2.5); return true;
   };

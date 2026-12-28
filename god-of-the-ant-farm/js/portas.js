@@ -77,15 +77,18 @@
     if (w.out && way) { r.L = r.L.map(q => ({ id: q.id, d: way.len - q.d })).reverse(); } // (out: the same way, from its other end)
     feitos.set(w, r); return r;
   }
-  // (where along its way one is now: what is left of it is what is left of its time — one who turned back half way began in the middle)
-  const onde = (w, r) => r.len - (w.until - G.S.clock) * w.pace;
+  // (what is left of the way, in its own metres: the share of the walk's time that is left — of the whole walk, w.m, one made to run half way too. The
+  // line of a way is pulled straight and the world's metres go by the floor's squares: taken for the same, a door of the first steps was
+  // behind one before they began, and never opened for them, L-2289)
+  const resta = (w, len, s) => len * G.clamp((s === undefined ? w.until - G.S.clock : s) * w.pace / (w.m || len || 1), 0, 1);
+  const onde = (w, r) => r.len - resta(w, r.len);
   // (the point of the way one is at now: the plan's way of the walk, kept with it — of any building, a door inside or none —, cut at the
   // metres walked)
   const linhas = new WeakMap();
   P.em = function (v) {
     const w = Vg.wayIn(v); const b = w && G.S.buildings.get(w.b); if (!b || !(w.out ? w.from : w.to)) return null;
     let q = linhas.get(w); if (!q) { const way = w.out ? In.pathIn(b, w.from) : In.pathIn(b, w.to, w.from || null); linhas.set(w, q = { way }); } if (!q.way) return null;
-    const P0 = q.way.pts, left = (w.until - G.S.clock) * w.pace; let m = G.clamp(w.out ? left : q.way.len - left, 0, q.way.len); // (out: the same way, from its other end)
+    const P0 = q.way.pts, left = resta(w, q.way.len); let m = w.out ? left : q.way.len - left; // (out: the same way, from its other end)
     for (let i = 1; i < P0.length; i++) {
       const a = P0[i - 1], c = P0[i], up = a[2] !== c[2], d = Math.hypot(c[0] - a[0], c[1] - a[1], up ? In.plan(b).levels.reduce((h, l) => h + (l.lv === c[2] ? l.y : l.lv === a[2] ? -l.y : 0), 0) : 0);
       if (m > d) { m -= d; continue; } const k = d > 0 ? m / d : 0; if (up) return { b, lv: k < 0.5 ? a[2] : c[2], x: k < 0.5 ? a[0] : c[0], z: k < 0.5 ? a[1] : c[1] }; // (on a flight: the nearer end of it)
@@ -95,8 +98,8 @@
   };
   const r2 = x => Math.round(x * 100) / 100;
   P.caminho = function (v) {
-    const w = Vg.wayIn(v); const b = w && G.S.buildings.get(w.b); if (!b) return null; const r = portasDe(w, b); const x0 = r.len - w.s * w.pace;
-    return { b: w.b, out: w.out, until: w.until, portas: r.L.filter(q => q.d >= x0 - 0.01).map(q => ({ id: q.id, d: q.d - x0, t: w.until - (r.len - q.d) / w.pace })) };
+    const w = Vg.wayIn(v); const b = w && G.S.buildings.get(w.b); if (!b) return null; const r = portasDe(w, b); const k = (w.m || r.len) / (r.len || 1), x0 = r.len - resta(w, r.len, w.s); // (k: the world's metres in one of the line's)
+    return { b: w.b, out: w.out, until: w.until, portas: r.L.filter(q => q.d >= x0 - 0.01).map(q => ({ id: q.id, d: (q.d - x0) * k, t: w.until - (r.len - q.d) * k / w.pace })) };
   };
   // who goes through a door this moment: from ANTES metres before it to DEPOIS past it. The way in is one's from the first step to the
   // last (In.passage: the door of the street stays open for the whole walk, D-766)

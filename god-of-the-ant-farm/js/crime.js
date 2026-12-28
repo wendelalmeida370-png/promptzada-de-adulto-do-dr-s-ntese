@@ -361,8 +361,10 @@
     const S = G.S; const b = S.buildings.get(t.id);
     if (!b || !b.built || v.jail !== b.id) { v.jail = 0; v.jailUntil = 0; v.sleeping = false; return H.end(v); }
     Cr.feed(v, b.set);
+    // (served: let go wherever they are — on the street, between the jail's door and the straw, in the cell. Who was walking in was let go only
+    // once at the straw: L-2286)
+    if (S.day >= (v.jailUntil || 0)) return release(v, b, 'cumpriu', H);
     if (v.inside !== b.id) {
-      if (S.day >= (v.jailUntil || 0)) return release(v, b, 'cumpriu', H); // (served before the door: let go on the street)
       // (on the way, bound: to the door on foot. Only with no way there on foot — an island, a door walled up — is one put behind
       // the bars by the hand of the law, a force of the world and said so)
       v.act = 'bound';
@@ -372,7 +374,6 @@
     }
     v.moving = false; if (G.Vg.onWay(v)) { v.act = 'bound'; v.sleeping = false; return; }
     const night = G.isNight(); v.sleeping = night; v.act = night ? 'sleep' : 'sit';
-    if (S.day >= (v.jailUntil || 0)) return release(v, b, 'cumpriu', H);
   }
   // the bread of whoever is held — in a cell, bound, condemned —, from the town's store: one rule for every hand that
   // holds someone (the cells here; justice.js's bound and condemned, who waited for their hour with nothing — L-170)

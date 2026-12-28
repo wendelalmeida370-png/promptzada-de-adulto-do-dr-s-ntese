@@ -2232,7 +2232,7 @@ for (const f of files) { if (f === 'dentro3d.js' || DECOLIB.test(f)) continue; (
 // G.Vg.enter e o leave com a caminhada —, e o passo de quem está saindo espera a caminhada (o laço das pessoas)
 { for (const f of files) { if (f === 'villagers.js') continue; (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\.(saiT|inW)\s*(=(?!=)|\+=|-=)/.test(c)) fails.push(`entra e sai andando: ${f}:${k + 1} escreve a caminhada da porta à mão (G.Vg.enter, D-765): ${l.trim().slice(0, 110)}`); }); }
   const vg = (src['villagers.js'] || []).join('\n');
-  if (!/function out\(v, from, s, pace, run\) \{ v\.saiT = G\.S\.clock \+ s; ways\.set\(v\.id, \{ b: v\.inside, out: 1,/.test(vg) || !/if \(v\.saiT\) \{\n\s+v\.moving = false; v\.scan -= vdt;/.test(vg)) fails.push('entra e sai andando: o villagers.js sem a caminhada até a porta, ou sem a espera dela no passo (D-765)'); }
+  if (!/function out\(v, from, s, pace, run, m\) \{ v\.saiT = G\.S\.clock \+ s; ways\.set\(v\.id, \{ b: v\.inside, out: 1,/.test(vg) || !/if \(v\.saiT\) \{\n\s+v\.moving = false; v\.scan -= vdt;/.test(vg)) fails.push('entra e sai andando: o villagers.js sem a caminhada até a porta, ou sem a espera dela no passo (D-765)'); }
 // 312. "a noite da taverna sem sorteio" (D-760): quem vai à taverna hoje é a vontade de cada um e a sorte do dia pelo G.hash da pessoa
 // e do dia — T.wish, T.lot, T.hourOf, T.leaveOf, T.pick, T.urge e T.stays não tiram do acaso do mundo nem do que só se vê
 { const tv = (src['act-taverna.js'] || []).join('\n'); const body = (a, b) => { const i = tv.indexOf(a), j = b ? tv.indexOf(b, i + 1) : -1; return i < 0 ? null : tv.slice(i, j < 0 ? undefined : j); };

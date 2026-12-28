@@ -1492,8 +1492,8 @@
     const OX = d[0] * TL, OZ = d[1] * TL; return { O: [OX, OZ, npcFloor(OX, OZ), -1], E: [b.x * TL + e.x, b.y * TL + e.z, lotY(sh, f, e.lv || 0), e.lv || 0], lv: e.lv || 0 };
   }
   // (a point of the lot — metres, its storey — in the world's metres with its floor)
-  // (on a dais, over its steps: D-1220)
-  const daisY = (p, x, z, lv) => (p && p.estrados && lv >= 0 ? G.Interiors.hAt(p, lv, x, z) : 0);
+  // (on a dais, over its steps: D-1220 —, and up the rows of a theatre: one walked to a seat inside the stone, on the floor under it, D-1047)
+  const daisY = (p, x, z, lv) => (p && p.hgt && lv >= 0 ? G.Interiors.hAt(p, lv, x, z) : 0);
   const ptOf = (b, p, fy, x, z, lv) => [b.x * G.Space.TILE + x, b.y * G.Space.TILE + z, lotY(p, fy, lv) + daisY(p, x, z, lv), lv];
   const inLot = (b, X, Z) => { const TL = G.Space.TILE; return X > b.x * TL && Z > b.y * TL && X < (b.x + b.w) * TL && Z < (b.y + b.h) * TL; };
   // the walk of the plan's cells between two points of one storey (lot metres): the cells a body passes (Interiors.passable: the
@@ -1657,8 +1657,8 @@
     if (w.hist) { const h = w.hist[w.hist.length - 1], X = v.x * G.Space.TILE, Z = v.y * G.Space.TILE; if (Math.hypot(X - h[0], Z - h[1]) > 0.12) { w.hist.push([X, Z]); if (w.hist.length > 60) w.hist = w.hist.filter((q, i) => i % 2 === 0 || i === w.hist.length - 1); } }
     const more = Anim.walkWay(s, w, s.waySeat ? Math.min(sp, 0.7) : sp, dt); s.wayY = w.Y;
     { let i = 0; while (i < w.pts.length - 2 && w.cum[i + 1] <= w.d) i++; const lv = w.pts[i][3]; if (lv !== undefined && lv >= 0) s.wlv = lv; s.waySeat = more ? w.pts[i + 1][4] || '' : '';
-      // (over a dais the feet go up and down its steps as they are drawn, never the slope between two points of the way)
-      if (more && w.p && w.p.estrados && lv >= 0 && w.pts[i + 1][3] === lv && !s.waySeat && !w.pts[i][4]) s.wayY = lotY(w.p, G.Space.plinth(w.b).y0 + 0.012, lv) + daisY(w.p, s.X - w.b.x * G.Space.TILE, s.Z - w.b.y * G.Space.TILE, lv); } // (the storey the drawn place is on; on the step onto a seat or off it: sat down, got up)
+      // (over a dais, and on the stairs of a theatre, the feet go up and down the steps as they are drawn, never the slope between two points of the way)
+      if (more && w.p && w.p.hgt && lv >= 0 && w.pts[i + 1][3] === lv && !s.waySeat && !w.pts[i][4]) s.wayY = lotY(w.p, G.Space.plinth(w.b).y0 + 0.012, lv) + daisY(w.p, s.X - w.b.x * G.Space.TILE, s.Z - w.b.y * G.Space.TILE, lv); } // (the storey the drawn place is on; on the step onto a seat or off it: sat down, got up)
     if (more) return true;
     // (the way's end: at the place — the view's drawn place begun again there —; out of the door — on along the world's way since —;
     // at a door not drawn open — not drawn any more)

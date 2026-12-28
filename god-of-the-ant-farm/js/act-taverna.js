@@ -457,7 +457,7 @@
     // (the ones still at the tables at the closing drank together: a tie between each two — G.Lacos.ato, 22b D-575)
     if (G.Lacos) { const ids = Object.keys(d.mesa); for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const a = S.villagers.get(+ids[i]), c = S.villagers.get(+ids[j]); if (a && c) G.Lacos.ato(a, c, 'mesa'); } }
     // everyone out: what is still in the hands is finished in a hurry, and the last ones get up and walk out by the door (D-765)
-    for (const id of Object.keys(d.mesa)) { const v = S.villagers.get(+id); if (!v) continue; finishCup(v, op); if (v.task && v.task.type === 'tavern' && v.task.op === op.id) G.Vg.endTask(v, { walk: 1 }); }
+    for (const id of Object.keys(d.mesa)) { const v = S.villagers.get(+id); if (!v) continue; finishCup(v, op); if (v.task && v.task.type === 'tavern' && v.task.op === op.id) G.Vg.endTask(v); }
     d.mesa = {}; d.fila = []; d.mus = 0;
     // (what lies on the tables — the body's order waiting, a plate's rest —: back to the shelf, the rest to the slop; the vessels taken up;
     // and the day's book into the house's memory of its regulars, D-800, D-804)
@@ -1604,7 +1604,7 @@
     d.lavadas = (d.lavadas || 0) + n; tally(d, ch.kind === 'limpar' ? 'limpar-mesa' : 'recolher-canecas', ch.kind === 'limpar' ? 'mesa-deixada' : 'canecas-vazias');
   }
   // (one taken from the tables by another's hand: the cup finished, the entry let go, and out by the door, walking)
-  function outOf(o, op) { const d = op.data; finishCup(o, op); delete d.mesa[o.id]; d.fila = d.fila.filter(id => id !== o.id); if (d.mus === o.id) d.mus = 0; if (o.task && o.task.type === 'tavern' && o.task.op === op.id) G.Vg.endTask(o, { walk: 1 }); }
+  function outOf(o, op) { const d = op.data; finishCup(o, op); delete d.mesa[o.id]; d.fila = d.fila.filter(id => id !== o.id); if (d.mus === o.id) d.mus = 0; if (o.task && o.task.type === 'tavern' && o.task.op === op.id) G.Vg.endTask(o); }
   // (the keeper who puts a brawler out: grown, not old, with arms, not hurt, and of the índole for it — not nervous, quick to anger)
   T.BRAVO = 0.45; T.EXPULSA = 1.6;
   const brave = k => !A.isBody(k) && k.age >= 16 && k.age < 66 && D.strength(k) > 0 && (k.hp === undefined || k.hp > 40) && (1 - ax(k, 'neu')) * 0.6 + (G.Indole && G.Indole.faceta ? G.Indole.faceta(k, 'agressivo') : 0.5) * 0.4 >= T.BRAVO;

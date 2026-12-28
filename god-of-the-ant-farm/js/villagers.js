@@ -392,7 +392,7 @@
   function leave(v, o) {
     if (Vg.posto(v)) return;
     const S = G.S, run = !!(o && o.run); const w0 = Vg.wayIn(v); if (o && o.now) return outNow(v, o.now);
-    if (w0 && w0.out && v.saiT > S.clock) { if (run && !w0.run) out(v, w0.from, (w0.until - S.clock) / Vg.RUN, w0.pace * Vg.RUN, 1); return; }
+    if (w0 && w0.out && v.saiT > S.clock) { if (run && !w0.run) out(v, w0.from, (w0.until - S.clock) / Vg.RUN, w0.pace * Vg.RUN, 1, w0.m); return; }
     const In = G.Interiors, b = S.buildings.get(v.inside);
     if (!In || !In.walkIn || !b || !b.ip) return outNow(v, 'sem planta'); if (v.age < 2) return outNow(v, 'colo'); if (isBodyId(v)) return outNow(v, 'o corpo do deus');
     const mid = midWay(v), from = mid || (o && o.from) || In.placeOf(v); const c = mid ? In.pathIn(b, mid) : null;
@@ -400,7 +400,9 @@
     if (!w) return outNow(v, m > 0.05 ? 'sem caminho' : 'à porta');
     if (run) out(v, from, w.s / Vg.RUN, w.pace * Vg.RUN, 1); else out(v, from, w.s, w.pace, 0);
   }
-  function out(v, from, s, pace, run) { v.saiT = G.S.clock + s; ways.set(v.id, { b: v.inside, out: 1, from, to: null, s, pace, until: v.saiT, run, x: v.x, y: v.y }); v.moving = false; v.path = null; }
+  // (m: the metres of the whole walk, by the world's measure — what is left of them at its pace is where along the way one is, portas.js —; more than
+  // this clock's, of one made to run half way)
+  function out(v, from, s, pace, run, m) { v.saiT = G.S.clock + s; ways.set(v.id, { b: v.inside, out: 1, from, to: null, s, pace, m: m || s * pace, until: v.saiT, run, x: v.x, y: v.y }); v.moving = false; v.path = null; }
   // (put down somewhere else by a hand in the middle of the walk out — the god's, a proof's —: there they are, and out of the building; put
   // down inside its own lot, in it still, with no walk. The walk's end would have brought them back to the door)
   Vg.posto = function (v) {
@@ -417,7 +419,7 @@
     const In = G.Interiors, b = G.S.buildings.get(v.inside); const mid = midWay(v); v.saiT = 0; const to = In.placeOf(v);
     if (mid && to) { const c = In.pathIn(b, to, mid), w = c && walkOf(v, c.len); if (w) return walkTo(v, t, 'ww', mid, to, w); } isAt(v, to);
   }
-  function walkTo(v, t, k, from, to, w) { t[k] = G.S.clock + w.s; ways.set(v.id, { b: v.inside, out: 0, from, to, s: w.s, pace: w.pace, until: t[k] }); return w.s; }
+  function walkTo(v, t, k, from, to, w) { t[k] = G.S.clock + w.s; ways.set(v.id, { b: v.inside, out: 0, from, to, s: w.s, pace: w.pace, m: w.s * w.pace, until: t[k] }); return w.s; }
   // (where one is with no walk: written beside the walks, for the next one to begin there)
   function isAt(v, to) { ways.set(v.id, { b: v.inside, out: 0, from: null, to: to || null, s: 0, pace: 1, until: G.S.clock }); }
   // (one inside of whom no walk is known — given back there by a save, put there —: their place read before the errand is another. Without it
@@ -465,14 +467,15 @@
     const pl = In && In.walkBetween && b.ip ? In.placeOf(v) : null; if (pl && was && barrado(v, b, pl, was)) return recusa(v, was);
     const c = pl && was && was.use === 'caminho' ? In.pathIn(b, pl, was) : null; const m = !pl || !was ? Infinity : was.use === 'caminho' ? (c ? c.len : Infinity) : In.walkBetween(b, was, pl);
     const w = pl && was && (pl.item !== was.item || pl.q !== was.q || !pl.item) && m > 0.3 ? walkOf(v, m, o && o.passo) : null;
-    if (!w) { delete t.ww; if (pl) isAt(v, pl); return 0; }
+    // (no way of the plan between the two places: said — it was a jump inside the room nobody knew of, L-2289)
+    if (!w) { delete t.ww; if (pl && was && m === Infinity && (pl.item !== was.item || pl.q !== was.q)) salto(v, b.id, 0, 'sem caminho'); if (pl) isAt(v, pl); return 0; }
     return walkTo(v, t, 'ww', was, pl, w);
   };
   // the seconds of a walk inside b from a place to another one, for an errand that keeps its own clock of it (the round at the
   // tables: t.ww, t.mw): counted here, so that the doors of the way open for it too
   Vg.within = function (v, b, from, to) {
-    const m = from && to && G.Interiors && G.Interiors.walkBetween ? G.Interiors.walkBetween(b, from, to) : Infinity; if (!Number.isFinite(m)) return 0;
-    const pace = Vg.walkMS(v); const s = m / pace; ways.set(v.id, { b: b.id, out: 0, from, to, s, pace, until: G.S.clock + s }); return s;
+    const m = from && to && G.Interiors && G.Interiors.walkBetween ? G.Interiors.walkBetween(b, from, to) : Infinity; if (!Number.isFinite(m)) { if (from && to) salto(v, b.id, 0, 'sem caminho'); return 0; }
+    const pace = Vg.walkMS(v); const s = m / pace; ways.set(v.id, { b: b.id, out: 0, from, to, s, pace, m, until: G.S.clock + s }); return s;
   };
   Vg.entering = v => !!(v && v.task && v.task.inW > G.S.clock && v.inside > 0);
   Vg.leaving = v => !!(v && v.saiT > G.S.clock && v.inside > 0);
