@@ -160,7 +160,7 @@ afinam para o pé, com o mar e o jardim dos afrescos do salão nas faces. Tudo v
 | modelo | o que é | triângulos |
 |---|---|---|
 | `estante-arquivo` `tabletes-prateleira` `tabletes` | o herói do gabinete: entre quatro colunas, nove vãos inclinados para as tabuinhas, os três cestos de junco com o seu selo de barro, a crista de ondas; as tabuinhas de um vão; as que estão numa mesa, na sua bandeja | 4,1 · 0,9 · 0,7 mil |
-| `cofre` `estante-tesouro` `folha-tesouro` `pithos` `lingote` `sinete` | o tesouro: o polvo que dorme sobre a tampa selada; os nove nichos pintados; a porta forte dos escudos; o jarro grande; a pele de cobre; o selo na sua corda | 4,6 · 0,1 · 2,6 · 2,8 · 0,3 · 0,9 mil |
+| `cofre` `estante-tesouro` `folha-tesouro` `pithos` `lingote` `sinete` | o tesouro: o polvo que dorme sobre a tampa selada; os nove nichos pintados; a porta forte, com a roseta de bronze e o laço selado; o jarro grande; a pele de cobre; o selo na sua corda | 4,6 · 0,1 · 2,6 · 2,8 · 0,3 · 0,9 mil |
 | `mesa-gabinete` `mesa-mapa` `mesa-escriba` | as três mesas de quem governa | 2,7 · 0,6 · 1,4 mil |
 | `cama-casal` `cama` `berco` `banco-cama` e as suas `-roupa` | as camas, e à parte a roupa delas: o colchão, a coberta que cai pelo seu peso, as almofadas | ≤ 2,6 mil |
 | `oratorio` `armario` `arca` `mesa-casa` | o altar dos chifres com a senhora de mãos erguidas; o resto da casa | 3,2 · 1,7 · 0,5 · 1,5 mil |
