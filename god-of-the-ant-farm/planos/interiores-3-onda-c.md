@@ -59,7 +59,7 @@ E à noite, quando o sol já não ajuda, cada uma fica com **uma chama só**, a 
 
 ### Três coisas que vão fazer parar
 
-**1. A árvore das amarras.** À porta de cada cadeia há um tronco vivo, com brotos, e **enrolada nele, em faixas deitadas, a tira que atou cada pessoa que dali
+**1. A árvore das amarras.** À porta da cadeia de quatro dos povos (o romano, o grego, o asteca e o nórdico; o Egito conta com rolos de corda e as primeiras cidades com fichas de barro, §2) há um tronco vivo, com brotos, e **enrolada nele, em faixas deitadas, a tira que atou cada pessoa que dali
 saiu livre**. As velhas são cinzentas e já fazem parte da casca. A mais nova é clara e ainda tem a ponta solta. Quem sai enrola a sua, com as próprias
 mãos, à altura do peito. Os gregos faziam isso de verdade, no bosque de Fliunte (Pausânias 2.13 [H §1.2]). Uma cadeia nova tem a casca nua; uma antiga
 e justa está vestida até o chão. Lê-se da rua, sem uma palavra: **daqui se sai.**
@@ -118,7 +118,7 @@ torre de 4. As de 12 (e o quartel de 16) estão riscadas no §11 para a cidade q
 7. **Onde se ouve alguém é uma mesa e dois bancos iguais.** Nada mais. É onde se pergunta; nunca onde se faz doer. Na de 8 m é a própria mesa da guarda, com o segundo banco puxado; a de 12 tem um quarto para isso.
 8. **Ninguém trancado sem saída.** Se o prédio arde ou é tomado, quem guarda (ou a primeira pessoa que chega) abre a segunda porta, e o preso que
    foge do fogo não é fugitivo (§3.1).
-9. **Por fora, a mesma frase nos seis: um muro comprido e cego, uma abertura pequena, e debaixo dela um banco gasto** (na asteca, nem a abertura: só o muro e o banco). É o sinal da lei nesta onda. Não há emblema.
+9. **Por fora, a mesma frase nos seis: um muro comprido e cego, uma abertura pequena, e debaixo dela um banco gasto** (na asteca, nem a abertura: só o muro e o banco; na cadeia de uma cidade pobre, o degrau gasto da porta faz de banco, §3.5). É o sinal da lei nesta onda. Não há emblema.
 
 ![As seis cadeias de 8 m na rua, entre casas](onda-c/rua-da-lei.png)
 
@@ -763,7 +763,7 @@ A C2 faz primeiro **um pacote de prova** com seis modelos, mede-o, e só então 
 | cadeia: quarto de ouvir, dois bancos | `juiz`: `ouvir`; `testemunha`: `depor` | **contar o que viu** (hoje conta-se sozinho, sem querer: `js/crime.js:441–457`) | 34 |
 | cadeia: palha | `preso`: `deitar`, `olhar` | **cumprir a sua pena** (abaixo) | — |
 | cadeia: a árvore | `preso` solto: `enrolar` | **enrolar a sua tira** | — |
-| quartel: poste | `soldado`: `treinar`; `instrutor`: `mandar` | treinar (`js/act-servicos.js:731, 747`), agora no pátio | o guerreiro e o instrutor (29) |
+| quartel: poste | `soldado`: `treinar`; `instrutor`: `mandar` | treinar (`js/act-servicos.js:731, 747`), agora no chão que houver: o pátio do egípcio, a areia do grego, a rua em frente nos outros | o guerreiro e o instrutor (29) |
 | quartel: arca e mesa do soldo | `comandante`: `pagar` | — | o tesoureiro, o comandante (29, 33) |
 | quartel: mesa do mapa (12 e 16) | `comandante`: `olhar` | ver o mapa do reino (`G.MapaUI`) | o comandante (33) |
 | quartel de 16: catres dos feridos | `ferido`: `deitar`; ao lado, 0,45 × 0,45 livres | — | o curandeiro (38) |
