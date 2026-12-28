@@ -72,7 +72,7 @@ Três famílias inteiras de bugs foram eliminadas reconstruindo a base; código 
 - **O corpo que o jogador vive, e a tela:** O corpo encarnado · O movimento do corpo · O que o personagem sabe · A base do corpo · O combate do corpo · A interação · O trabalho das mãos do corpo · A interação clara · A tela de quem joga com os dedos · A barra do lugar.
 - **Os interiores: a planta, os móveis, a luz, o olho:** Os interiores 2.0 · A planta de cada prédio · A casa do povo · O kit da planta · Os prédios grandes aos pedaços · A riqueza de agora · Um lugar, uma pessoa · O lugar tomado e a porta · As portas de um prédio, a ler e a trancar · O degrau da porta e o da arquibancada · O posto de ofício · A tranca é do lado de dentro · Os móveis modelados · As bibliotecas dos modelos de dentro em pacotes · O que um prédio mostra por dentro · A decoração por uso e por ofício · A luz de cada povo · A luz de dentro · O olho dentro de casa · Quem está dentro, no desenho · As texturas altas dos interiores.
 - **A taverna e os seus jogos:** A taverna · A noite da taverna · A taverna no mundo que acontece · A bebedeira · A cadeia da taverna · A noite que dura para quem a vive · O jogo de dados · As Tabuletas · Os jogos da casa · Os jogos se ensinam · A festa das mesas.
-- **A vitrine: os palácios e os templos:** A vitrine · O material nobre · As oficinas dos seis povos · As salas nobres · A fachada nobre · De dentro de uma sala, a cidade escondida não é desenhada · O fogo tem corpo · A chama no pavio · O mapa do reino · O mapa de verdade · O salão do trono é da planta · As salas da corte · O palácio vivido de um povo · O passeio pelos palácios.
+- **A vitrine: os palácios e os templos:** A vitrine · O material nobre · As oficinas dos seis povos · As salas nobres · A fachada nobre · De dentro de uma sala, a cidade escondida não é desenhada · O fogo tem corpo · A chama no pavio · O mapa do reino · O mapa de verdade · O salão do trono é da planta · As salas da corte · O palácio vivido de um povo · O passeio pelos palácios · A abertura.
 - **O lado de fora, a natureza e o som:** O que se vê tem causa · O quintal · A ponte · A mata · O céu · O relevo e a água · O que se ouve.
 
 ## Para quem é o jogo
@@ -83,4 +83,4 @@ Três famílias inteiras de bugs foram eliminadas reconstruindo a base; código 
 ## Versões, commits e publicação
 
 - Desenvolva no branch indicado pela sessão; commit e push só depois do protocolo acima.
-- O dono acompanha o jogo pelo artefato publicado (claude.ai); atualize a página nos marcos, com as provas rápidas do que mudou (a regressão inteira, só quando ele pedir: D-666).
+- O dono acompanha o jogo pelo artefato publicado (claude.ai); atualize a página nos marcos, com as provas rápidas do que mudou (a regressão inteira, só quando ele pedir: D-666). A página leva a pasta `capa/` (as fotografias da abertura).
