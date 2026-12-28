@@ -317,7 +317,7 @@
         let bom = null; const tenta = (T, s) => {
           const Q = this._poe(q, T, t, s, vaos, lv, room, o); if (!Q) return null; Q.nivel = nivel; Q.vez = vez; const nota = this._assina(q, Q, vaos), sono = o.lugares ? Math.max(0, o.lugares - this._dormem(lv, room, o)) : 0, n = Q.falta.length, v = Q.visto - 0.06 * sono;
           if (v >= 1 && (!bom || n <= bom.n)) return nota; if (!bom || v - 0.1 * n > bom.v + (s === bom.s ? 0.01 : 0.05)) { bom = this._guarda(nota, v - 0.1 * n); bom.n = n; // (the other side only for clearly more; and never a piece less for a hand's breadth more of the sign: a house by the Nile lost its trunk so)
-            bom.s = s; bom.sono = sono; bom.falha = Q.falha; bom.he = Q.postos.find(p => p.nome === 'heroi').c; } this._volta(f0); return null;
+            bom.s = s; bom.sono = sono; bom.falha = Q.falha + Q.perde; bom.he = Q.postos.find(p => p.nome === 'heroi').c; } this._volta(f0); return null;
         };
         for (const s of lados) { const nota = tenta(T, s); if (nota) return (this.quadroFeito = nota); }
         if (bom) {
@@ -326,7 +326,7 @@
           // mat more in the sweep of the doors, L-2904h —, before the rest)
           const cama = !bom.sono ? [] : [['arca', 9], ['arca', 2], ['banco', 8], ['jarros', 2], ['fogo', 3]].map(([n, k]) => { const p = T.find(p => p.nome === n); return p && so(n, typeof p.c === 'function' ? ja => p.c(ja).slice(k) : p.c.slice(k)); }).filter(Boolean);
           for (const U of cama.concat(tr ? [1, 2].map(k => so('tronco', ja => tr.c(ja).slice(k))) : [], T.find(p => p.nome === 'heroi').c.slice(0, 8).filter(c => c !== ja).map(c => so('heroi', [c])))) { const nota = tenta(U, s); if (nota) return (this.quadroFeito = nota); }
-          // (where what goes up stands before a window, or across the people's piece, the picture waits for what a looser try gives — a chest a hand shorter, by the side the door says: L-2904u)
+          // (where what goes up stands before a window, or across the people's piece, or the eye loses that piece or the sign, the picture waits for what a looser try gives — a chest a hand shorter, by the side the door says: L-2904u)
           if (bom.falha) { if (!melhor || bom.v > melhor.v + 0.05) melhor = bom; continue; }
           this._repoe(bom); return (this.quadroFeito = bom.nota);
         }
@@ -412,7 +412,8 @@
       const d = this.doors[this.entrance.door], r = this.rooms[room].r, xa = this.ptOn(d.wall, d.at - d.w / 2)[0] - r[0], esq = (q.flip ? W - xa : xa) < q.u; d.hinge = esq === (folha === 'perto') ? 'a' : 'b';
       const cruza = sobe ? risca(q, sobe.c, this._sobeA(lv), he) : 0;
       Q.falha = (sobe && diantede(sobe.c, q, vaos) ? 1 : 0) + (cruza > RISCO ? 1 : 0); // (what goes up before a window, across the people's piece, or both)
-      Q.visto = (Math.min(1, v[0] / 0.66) + Math.min(1, v[1] / 0.75)) / 2 - (v[0] < 0.615 ? 0.3 : 0) - (v[1] < 0.5 ? 0.3 : 0) - 0.2 * Q.falha - (kp && !parede ? 0.3 : 0); // (0.60 is the law; this account says at most one and a half in a hundred more than the judge)
+      Q.perde = (v[0] < 0.615 ? 1 : 0) + (v[1] < 0.5 ? 1 : 0); // (0.60 is the law of the people's piece; this account says at most one and a half in a hundred more than the judge)
+      Q.visto = (Math.min(1, v[0] / 0.66) + Math.min(1, v[1] / 0.75)) / 2 - 0.3 * Q.perde - 0.2 * Q.falha - (kp && !parede ? 0.3 : 0);
       return { povo: q.povo, subida: q.sub, heroi: he.it, nivel: Q.nivel, vez: Q.vez, falta, espelho: q.flip ? 1 : 0, passos: Q.passos, lv, room, rolos, sinal, parede, folha, postos: Object.fromEntries(postos.filter(p => p.it).map(p => [p.nome, p.it])) };
     },
     // (what stands between the eye and the walls of a picture, in boxes [x0, y0, z0, x1, y1, z1] with whose they are: the pieces, the way up — step by step, rung by
